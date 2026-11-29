@@ -372,15 +372,7 @@ EXCEPTIONS: tuple[AllowedRow, ...] = (
 # Findings that the repo has today and that are not exceptions: (path, kind, legacy_id(value)).
 # They are warnings, so that the check can be switched on in CI; fix them, then delete the row.
 # The value is kept as a short hash, so that this table does not repeat the data it points at.
-LEGACY: frozenset[tuple[str, str, str]] = frozenset(
-    {
-        # the first name of a real person in a test fixture of /etc/passwd: use an invented one
-        ("gloxi/tests/test_people.py", "home", "22c1ad192e49"),
-        ("herkos/rs/crates/herkosd/src/passwd.rs", "home", "22c1ad192e49"),
-        # a real-looking user name in the test paths of check_md_links.py
-        ("tools/test_check_md_links.py", "home", "79aef7310914"),
-    }
-)
+LEGACY: frozenset[tuple[str, str, str]] = frozenset()
 
 KINDS = ("email", "phone", "iban", "home", "ip")
 

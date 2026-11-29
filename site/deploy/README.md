@@ -17,7 +17,7 @@
 Спершу потрібні запис A `acme.vilnaos.com` у deSEC і bunny (`dns.yml` пише його після злиття) і правило `/.well-known/acme-challenge/*` на statichost (публікується разом із сайтом). Перевірка: `curl -sI http://vilnaos.com/.well-known/acme-challenge/test` має віддати `302` з `Location: http://acme.vilnaos.com/...`, а не сторінку 404. Токенів DNS на сервері немає.
 
 ```sh
-ssh root@217.160.125.31 -i ~/.ssh/denis-agentique-win
+ssh <вхід адміністратора>@<адреса VPS>   # своїм ключем, адреса — у запису A acme.vilnaos.com
 cd /opt/VilnaOS && git pull
 sh reports/deploy/install.sh          # новий Caddyfile з рядком import sites/*.caddy
 sh site/deploy/install.sh
