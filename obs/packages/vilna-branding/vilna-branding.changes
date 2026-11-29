@@ -1,4 +1,12 @@
 -------------------------------------------------------------------
+Sun Nov 29 12:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 0.25
+- transactional-update uses dup (UPDATE_METHOD=dup in
+  50-vilna-desktop.conf), also where transactional-update-up-as-default
+  is already installed and sets up.
+
+-------------------------------------------------------------------
 Thu Nov 26 10:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Version 0.24

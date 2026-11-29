@@ -6,7 +6,7 @@
 #
 
 Name:           Vilna-release
-Version:        0.4
+Version:        0.5
 Release:        0
 Summary:        Vilna operating system identification
 License:        GPL-3.0-or-later
@@ -24,6 +24,9 @@ BuildArch:      noarch
 # pulls it in during the image phase instead.
 # One release package per system: replaces openSUSE-release / Aeon-release.
 Provides:       distribution-release
+# Tumbleweed is updated with dup, not up: without this transactional-update
+# pulls in transactional-update-up-as-default (UPDATE_METHOD=up).
+Provides:       product-update() = dup
 Conflicts:      Aeon-release
 Conflicts:      Kalpa-release
 Conflicts:      MicroOS-release

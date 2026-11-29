@@ -6,7 +6,7 @@
 #
 
 Name:           patterns-vilna
-Version:        0.17
+Version:        0.18
 Release:        0
 Summary:        Patterns for Vilna OS
 License:        GPL-3.0-or-later
@@ -247,7 +247,6 @@ Requires:       btrfsmaintenance
 Requires:       exfatprogs
 Requires:       gsettings-backend-dconf
 Requires:       libmbim
-Requires:       mokutil
 Requires:       wtmpdb
 Requires:       fcoe-utils
 Requires:       google-opensans-fonts
