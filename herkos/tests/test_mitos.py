@@ -46,15 +46,24 @@ def test_removed_record_is_found(tmp_path):
     assert not verify(p).ok
 
 
-def test_truncated_tail_is_not_found_but_rewrite_is(tmp_path):
-    # Cutting off the last records keeps a valid chain: that is a known limit
-    # of a local hash chain (documented in herkos/docs/protocol.md).
+def test_truncated_tail_is_found_by_the_head(tmp_path):
+    # Cutting off the last records keeps a valid chain; the head the journal
+    # writes beside it still names the last record (herkos/docs/protocol.md).
     p = tmp_path / "j.jsonl"
     j = Journal(p)
     for i in range(3):
         j.append("request", {"n": i})
-    p.write_text("\n".join(lines(p)[:2]) + "\n")
+    whole = p.read_text()
+    for keep in (2, 0):
+        p.write_text("".join(line + "\n" for line in lines(p)[:keep]))
+        result = verify(p)
+        assert not result.ok and "cut off" in result.problem, keep
+        p.write_text(whole)
+    p.unlink()
+    assert not verify(p).ok
+    p.write_text(whole)
     assert verify(p).ok
+    p.write_text("\n".join(lines(p)[:2]) + "\n")
     # ...but the running journal notices that its file changed under it.
     with pytest.raises(JournalError):
         j.append("request", {"n": 3})
