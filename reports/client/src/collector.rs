@@ -65,6 +65,11 @@ impl Collector {
         if report.state == State::Sent {
             return Ok(report);
         }
+        // Until the person answers whether reports may go, nothing is sent,
+        // not even by hand (the feedback window says so).
+        if self.consent().is_none() {
+            return Err("there is no answer yet whether reports may be sent; answer first".into());
+        }
         if self.spool.sent_last_day(now) >= MAX_SENT_PER_DAY {
             return Err("20 reports were sent today already; this one waits until tomorrow".into());
         }
@@ -334,6 +339,15 @@ pub(crate) mod tests {
         assert_eq!(c.send_waiting(100), MAX_SENT_PER_DAY);
         assert_eq!(c.send_waiting(200), 0);
         assert_eq!(c.send_waiting(100 + crate::spool::DAY), 5);
+    }
+
+    #[test]
+    fn nothing_is_sent_by_hand_before_any_answer() {
+        let (c, fake) = collector("noanswer", None);
+        let id = waiting(&c, "gedit", "f");
+        assert!(c.send(&id, 100).is_err());
+        assert!(fake.posted.lock().unwrap().is_empty());
+        assert_eq!(c.spool.get(&id).map(|r| r.state), Some(State::Waiting));
     }
 
     #[test]
