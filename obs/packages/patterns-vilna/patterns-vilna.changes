@@ -1,4 +1,13 @@
 -------------------------------------------------------------------
+Sun Nov 29 12:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.18: no longer require mokutil. Vilna boots with systemd-boot, not
+  shim, so the kernel key never needs enrolling as a MOK. With mokutil
+  installed, the kernel's %post runs mokutil --import --root-pw, which
+  fails because root has no password, and transactional-update throws
+  away the whole update on every new kernel.
+
+-------------------------------------------------------------------
 Fri Nov 27 13:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.17: require tailscale (openSUSE's package, ADR 0027): tailscaled
