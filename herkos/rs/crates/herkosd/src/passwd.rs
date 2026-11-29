@@ -53,12 +53,12 @@ mod tests {
     #[test]
     fn reads_passwd() {
         let text = "root:x:0:0:root:/root:/bin/bash\n# note\nbad line\n\
-                    denys:x:1000:1000:Denys:/home/denys:/bin/bash\n\
+                    bohdan:x:1000:1000:Bohdan:/home/bohdan:/bin/bash\n\
                     odd:x:abc:1:x:/home/odd:/bin/sh\nrel:x:5:5::home:/bin/sh\n";
         let all = parse(text);
         assert_eq!(all.len(), 2);
-        let d = find(&all, "denys").expect("denys");
-        assert_eq!((d.uid, d.home.as_path()), (1000, Path::new("/home/denys")));
+        let d = find(&all, "bohdan").expect("bohdan");
+        assert_eq!((d.uid, d.home.as_path()), (1000, Path::new("/home/bohdan")));
         assert_eq!(find(&all, "1000"), Some(d));
         assert!(find(&all, "nobody").is_none() && find(&all, "7").is_none());
     }

@@ -13,6 +13,13 @@
 //! which is what Python's `json.dumps(sort_keys=True, ensure_ascii=False,
 //! separators=(",", ":"))` writes for the strings, integers and booleans
 //! the records hold.
+//!
+//! The chain alone cannot tell that records were cut off the end: what is
+//! left is still a valid chain. So after every record the journal also
+//! writes its head, `<journal>.head` (`{"hash":…,"records":…}`), and
+//! `verify` refuses a journal shorter than its head or whose record at that
+//! place has another hash. Someone who can write both files can still cut
+//! both; in system mode both belong to root.
 
 use std::fs::{self, File, OpenOptions};
 use std::io::{BufRead, BufReader, Write};
@@ -114,8 +121,44 @@ pub struct Verified {
     pub last_hash: String,
 }
 
+/// Where the head of the journal at `path` is kept.
+pub fn head_path(path: &Path) -> PathBuf {
+    let mut name = path.as_os_str().to_owned();
+    name.push(".head");
+    PathBuf::from(name)
+}
+
+/// More than any head holds; a longer file is not a head.
+const MAX_HEAD_BYTES: u64 = 1024;
+
+/// `(records, hash)` from the head file, `None` when there is none.
+fn read_head(path: &Path) -> Result<Option<(u64, String)>, String> {
+    let file = match File::open(head_path(path)) {
+        Ok(f) => f,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(e) => return Err(format!("the head of the journal cannot be read: {e}")),
+    };
+    let mut text = Vec::new();
+    std::io::Read::read_to_end(
+        &mut std::io::Read::take(file, MAX_HEAD_BYTES + 1),
+        &mut text,
+    )
+    .map_err(|e| format!("the head of the journal cannot be read: {e}"))?;
+    let head: Option<(u64, String)> = serde_json::from_slice::<Value>(&text).ok().and_then(|v| {
+        let records = v.get("records")?.as_u64()?;
+        let hash = v.get("hash")?.as_str()?;
+        (hash.len() == 64 && hash.bytes().all(|b| b.is_ascii_hexdigit()))
+            .then(|| (records, hash.to_owned()))
+    });
+    match head {
+        Some(h) if text.len() as u64 <= MAX_HEAD_BYTES => Ok(Some(h)),
+        _ => Err("the head of the journal is not a head".into()),
+    }
+}
+
 /// Check the chain. On failure: the 1-based line and what is wrong with it.
 pub fn verify(path: &Path) -> Result<Verified, (usize, String)> {
+    let head = read_head(path).map_err(|why| (0, why))?;
     let records = match read_records(path) {
         Ok(r) => r,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Vec::new(),
@@ -140,6 +183,23 @@ pub fn verify(path: &Path) -> Result<Verified, (usize, String)> {
         }
         prev = hash;
         count += 1;
+        if head
+            .as_ref()
+            .is_some_and(|(n, h)| *n == count && *h != prev)
+        {
+            return Err((line, "the journal does not match its head".into()));
+        }
+    }
+    if let Some((n, _)) = head
+        && n > count
+    {
+        let line = usize::try_from(count)
+            .unwrap_or(usize::MAX)
+            .saturating_add(1);
+        return Err((
+            line,
+            format!("the end of the journal was cut off: {count} records, its head says {n}"),
+        ));
     }
     Ok(Verified {
         records: count,
@@ -204,6 +264,12 @@ impl Journal {
             .map_err(|e| JournalError(format!("cannot write {}: {e}", self.path.display())))??;
         tail.seq += 1;
         tail.prev = hash;
+        self.write_head(tail.seq, &tail.prev).map_err(|e| {
+            JournalError(format!(
+                "cannot write {}: {e}",
+                head_path(&self.path).display()
+            ))
+        })?;
         Ok(record)
     }
 
@@ -231,6 +297,23 @@ impl Journal {
         f.sync_all()?;
         Ok(Ok(()))
     }
+
+    /// Write the head after a record: a new file put in place in one step.
+    fn write_head(&self, records: u64, hash: &str) -> std::io::Result<()> {
+        let head = head_path(&self.path);
+        let mut temp = head.as_os_str().to_owned();
+        temp.push(".new");
+        let temp = PathBuf::from(temp);
+        let _ = fs::remove_file(&temp);
+        let mut f = OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .mode(0o600)
+            .open(&temp)?;
+        f.write_all(&canonical(&json!({"records": records, "hash": hash})))?;
+        f.sync_all()?;
+        fs::rename(&temp, &head)
+    }
 }
 
 /// The last line on disk is still the last record we wrote.
@@ -256,6 +339,43 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("herkosd-mitos-{}-{name}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         dir.join("journal.jsonl")
+    }
+
+    #[test]
+    fn a_cut_end_is_found_by_the_head() {
+        let path = temp("cut");
+        let j = Journal::open(&path).expect("journal test");
+        for n in 0..3 {
+            j.append("request", json!({"n": n}), None)
+                .expect("journal test");
+        }
+        let whole = fs::read_to_string(&path).expect("journal test");
+        assert_eq!(verify(&path).map(|v| v.records), Ok(3));
+        for keep in [2, 0] {
+            let cut: String = whole.lines().take(keep).map(|l| format!("{l}\n")).collect();
+            fs::write(&path, cut).expect("journal test");
+            let got = verify(&path);
+            assert!(
+                matches!(&got, Err((_, why)) if why.contains("cut off")),
+                "{keep}: {got:?}"
+            );
+        }
+        fs::remove_file(&path).expect("journal test");
+        assert!(verify(&path).is_err());
+        // Another chain of the same length is not this journal either.
+        fs::write(&path, &whole).expect("journal test");
+        let other = temp("cut-other");
+        let o = Journal::open(&other).expect("journal test");
+        for n in 10..13 {
+            o.append("request", json!({"n": n}), None)
+                .expect("journal test");
+        }
+        fs::copy(&other, &path).expect("journal test");
+        assert!(verify(&path).is_err());
+        fs::write(head_path(&path), "{\"records\": 1}").expect("journal test");
+        assert!(verify(&path).is_err());
+        let _ = fs::remove_dir_all(path.parent().expect("journal test"));
+        let _ = fs::remove_dir_all(other.parent().expect("journal test"));
     }
 
     #[test]

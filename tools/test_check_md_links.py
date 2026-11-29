@@ -214,9 +214,9 @@ class LocalPaths(unittest.TestCase):
 class AbsolutePaths(unittest.TestCase):
     def test_absolute_paths_are_errors(self) -> None:
         for target in (
-            "/home/denis/notes.md",
-            "C:\\Users\\Denis\\notes.md",
-            "c:/Users/Denis/notes.md",
+            "/home/user/notes.md",
+            "C:\\Users\\User\\notes.md",
+            "c:/Users/User/notes.md",
             "\\\\server\\share\\x.md",
             "file:///etc/passwd",
             "/docs/a.md",
@@ -230,7 +230,7 @@ class AbsolutePaths(unittest.TestCase):
         self.assertEqual(len(found), 2)
 
     def test_absolute_path_in_code_is_ignored(self) -> None:
-        self.assertEqual(errors({"a.md": "`[x](/home/denis/x.md)`\n\n```\n[x](C:\\x)\n```\n"}), [])
+        self.assertEqual(errors({"a.md": "`[x](/home/user/x.md)`\n\n```\n[x](C:\\x)\n```\n"}), [])
 
 
 class Slugs(unittest.TestCase):

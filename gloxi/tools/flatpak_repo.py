@@ -72,6 +72,8 @@ def flatpakrepo(url: str, key: str) -> str:
             "[Flatpak Repo]",
             "Title=Vilna",
             f"Url={url}",
+            # Every app in the repository is on stable (Gloxi and Tinta Office).
+            "DefaultBranch=stable",
             f"Homepage={HOMEPAGE}",
             "Comment=Apps made by Vilna OS",
             "Description=Gloxi and other apps of Vilna OS for any Linux with Flatpak",
@@ -81,7 +83,7 @@ def flatpakrepo(url: str, key: str) -> str:
     )
 
 
-def flatpakref(url: str, key: str, branch: str = "master") -> str:
+def flatpakref(url: str, key: str, branch: str = "stable") -> str:
     return "\n".join(
         [
             "[Flatpak Ref]",
@@ -100,7 +102,7 @@ def flatpakref(url: str, key: str, branch: str = "master") -> str:
     )
 
 
-def write(out: Path, url: str, key_path: Path, *, branch: str = "master", test: bool = False):
+def write(out: Path, url: str, key_path: Path, *, branch: str = "stable", test: bool = False):
     url = check_url(url, test=test)
     if not branch or not all(c.isalnum() or c in "._-" for c in branch):
         raise RepoError(f"not a Flatpak branch name: {branch!r}")
@@ -118,7 +120,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--url", required=True, help="where the OSTree repository is served")
     parser.add_argument("--key", required=True, type=Path, help="public key from gpg --export")
     parser.add_argument("--out", required=True, type=Path)
-    parser.add_argument("--branch", default="master")
+    parser.add_argument("--branch", default="stable")
     parser.add_argument("--test", action="store_true", help="also allow a file:// address")
     args = parser.parse_args(argv)
     try:

@@ -274,6 +274,48 @@ class AssignmentTests(unittest.TestCase):
         self.assertEqual(rules(text, "a.py"), ["secret-assignment", "secret-assignment"])
 
 
+class WaysAroundTests(unittest.TestCase):
+    """Secrets with no known prefix and no name the first rules knew."""
+
+    def test_other_names_of_a_secret(self) -> None:
+        for name in ("auth", "credential", "private_key", "db_credential", "auth.secret"):
+            with self.subTest(name=name):
+                self.assertEqual(rules(assignment(name, RANDOM), "a.toml"), ["secret-assignment"])
+        for name in ("author", "authors", "credentials_mgr_class"):
+            with self.subTest(name=name):
+                self.assertEqual(rules(assignment(name, RANDOM), "a.toml"), [])
+
+    def test_a_file_under_a_secret_name_is_no_secret(self) -> None:
+        line = assignment("ENROLL_PIN_CREDENTIAL", "etc/credstore.encrypted/enroll-x1.tpm2+pin")
+        self.assertEqual(rules(line, "a.py"), [])
+
+    def test_a_bearer_token(self) -> None:
+        for line in (
+            f'curl -H "Authorization: Bearer {RANDOM}" https://api.vilnaos.com/\n',
+            f"Authorization: bearer {RANDOM}\n",
+        ):
+            with self.subTest(line=line):
+                self.assertEqual(rules(line), ["bearer-token"])
+        self.assertEqual(rules("Authorization: Bearer $TOKEN\n"), [])
+        self.assertEqual(rules(f"Authorization: Bearer {RANDOM}  # fake\n"), [])
+
+    def test_a_password_in_an_address(self) -> None:
+        self.assertEqual(rules(f"url = https://anna:{RANDOM}@git.vilnaos.com/x\n"), ["url-credentials"])
+        for line in (
+            "http://u:p@127.0.0.1:8080/\n",
+            "https://anna:${PASSWORD}@host/\n",
+            "https://anna:<password>@host/\n",
+            f"https://anna:{RANDOM}@host/ # example\n",
+        ):
+            with self.subTest(line=line):
+                self.assertEqual(rules(line), [])
+
+    def test_no_value_is_repeated(self) -> None:
+        text = f"x = https://anna:{RANDOM}@host/\nAuthorization: Bearer {RANDOM}\n"
+        for finding in scan(text):
+            self.assertNotIn(RANDOM, str(finding))
+
+
 class MarkerTests(unittest.TestCase):
     def test_marker_inside_the_value(self) -> None:
         self.assertEqual(rules("s" + "k-" + "FAKE" + RANDOM + "\n"), [])

@@ -198,7 +198,7 @@ jobs:
           flatpak install -y --noninteractive --from check-ref/io.github.stdenis1980.Gloxi.flatpakref
           flatpak remote-ls --columns=application vilna | grep -x io.github.stdenis1980.Gloxi
           test "$(flatpak remote-info --show-ref vilna io.github.stdenis1980.Gloxi)" \
-            = app/io.github.stdenis1980.Gloxi/x86_64/master
+            = app/io.github.stdenis1980.Gloxi/x86_64/stable
           flatpak remotes -d --columns=name,options | grep '^vilna' | grep -v 'no-gpg-verify'
           flatpak run --command=gloxi io.github.stdenis1980.Gloxi --version
       - name: Tinta Office installs from that repository, signature checked, and starts

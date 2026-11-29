@@ -113,9 +113,13 @@ pub fn render(
     s.push_str("    udp sport 68 udp dport 67 accept\n");
     s.push_str("    udp sport 546 udp dport 547 accept\n");
     s.push_str("    icmpv6 type { nd-router-solicit, nd-neighbor-solicit, nd-neighbor-advert, mld2-listener-report } accept\n");
-    // The tunnels' own packets to their servers.
-    s.push_str("    ip daddr . udp dport @vpn4 accept\n");
-    s.push_str("    ip6 daddr . udp dport @vpn6 accept\n");
+    // The tunnels' own packets to their servers. A server on a DNS port
+    // (Mullvad offers WireGuard on 53) is reached only by the kernel's
+    // WireGuard and root, so that no program sends DNS past the tunnel.
+    s.push_str("    ip daddr . udp dport @vpn4 udp dport != { 53, 853, 5353 } accept\n");
+    s.push_str("    ip6 daddr . udp dport @vpn6 udp dport != { 53, 853, 5353 } accept\n");
+    s.push_str("    ip daddr . udp dport @vpn4 meta skuid 0 accept\n");
+    s.push_str("    ip6 daddr . udp dport @vpn6 meta skuid 0 accept\n");
     for service in services.iter().filter(|n| is_service_name(n)) {
         let _ = writeln!(
             s,
@@ -177,6 +181,27 @@ mod tests {
         let dns = script.find("dport { 53, 853, 5353 } drop").unwrap();
         let lan = script.find("@lan4 accept").unwrap();
         assert!(dns < lan);
+    }
+
+    #[test]
+    fn a_server_on_a_dns_port_is_only_for_the_kernel_and_root() {
+        let ends = parse_wg_endpoints("wg0\tK\t8.8.8.8:53\nwg1\tK\t[2001:db8::1]:853\n");
+        let script = render(&on(), 0, &ends, &[]);
+        let dns = script.find("dport { 53, 853, 5353 } drop").unwrap();
+        for set in ["@vpn4", "@vpn6"] {
+            // Every rule that lets a server through either leaves out the DNS
+            // ports or asks for uid 0, and comes before the DNS drop.
+            let rules: Vec<(usize, &str)> = script.match_indices(set).collect();
+            assert!(!rules.is_empty());
+            for (at, _) in rules {
+                let line = script[at..].lines().next().unwrap();
+                assert!(at < dns, "{line}");
+                assert!(
+                    line.contains("!= { 53, 853, 5353 }") || line.contains("meta skuid 0"),
+                    "{line}"
+                );
+            }
+        }
     }
 
     #[test]

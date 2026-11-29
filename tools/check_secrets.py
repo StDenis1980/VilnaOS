@@ -17,7 +17,12 @@ Every tracked text file is read line by line and checked for:
   character (3.0 with three kinds of characters when the value is shorter than 20). In
   source code (``.py .rs .js .ts .c .h .go .java``) only a quoted value counts; elsewhere an
   unquoted value followed by ``(`` or ``[`` is a call or an index, not a value. Names that end
-  in ``file``, ``path``, ``url``, ``name``, ``env``, ``id`` and the like are not looked at.
+  in ``file``, ``path``, ``url``, ``name``, ``env``, ``id`` and the like are not looked at;
+  the names ``credential``, ``private_key`` and ``auth`` (as a word of the name) count too;
+* ``bearer-token``: ``Bearer`` and a value that looks random as above (an
+  ``Authorization`` header in a command or a config);
+* ``url-credentials``: a password inside an address (``https://user:<password>@host``) of
+  at least 8 characters that is not a placeholder.
 
 A value is allowed when it is a test value with an explicit marker: ``FAKE``,
 ``EXAMPLE`` or ``TEST`` (any case) inside the value, or as a word that starts on the same
@@ -81,6 +86,8 @@ LEGACY: dict[tuple[str, str, str], str] = {
     # Made-up secrets that the hostile tests pass in on purpose.
     ("mcp/backup/tests/test_hostile_backup.py", "secret-assignment", "8d7661d4"): "made-up test value",
     ("mcp/desktop/tests/test_hostile_desktop.py", "secret-assignment", "8f7fd819"): "made-up test value",
+    # A made-up bearer token in the detector tests (the alphabet and digits in order).
+    ("privacy-gateway/tests/test_detectors.py", "bearer-token", "653bb124"): "made-up test value",
     # The header repeated 8000 times to test the detector on long input.
     ("privacy-gateway/tests/test_detectors.py", "private-key", "3021d90e"): "header only",
 }
@@ -98,6 +105,13 @@ AWS_KEY = re.compile(
 SLACK_TOKEN = re.compile(BOUNDARY + r"(?P<prefix>xox[a-z]-)(?P<body>[A-Za-z0-9-]{10,255})")
 PEM_HEADER = re.compile(r"-----BEGIN (?:[A-Z0-9]+ ){0,3}PRIVATE KEY(?: BLOCK)?-----")
 PEM_END = "-----END"
+# A bearer token in a header or a command: ``Authorization: Bearer <token>``.
+BEARER = re.compile(r"(?<![A-Za-z0-9_])Bearer\s+(?P<value>[A-Za-z0-9._~+/-]{12,512}=*)", re.IGNORECASE)
+# A user name and a password inside an address: ``https://user:<password>@host/``.
+URL_CREDENTIALS = re.compile(
+    r"(?<![A-Za-z0-9+.-])[A-Za-z][A-Za-z0-9+.-]{0,20}://(?P<user>[^\s/:@\"'<>]{1,64}):"
+    r"(?P<value>[^\s/@\"'<>]{1,512})@"
+)
 # A line of a PEM body: base64, or a header line such as "Proc-Type: 4,ENCRYPTED".
 PEM_BODY = re.compile(r"[A-Za-z0-9+/=]{16,}|[A-Za-z][A-Za-z0-9-]*: .*")
 
@@ -109,17 +123,22 @@ ASSIGNMENT = re.compile(
     r"(?:\"(?P<dq>[^\"\n]{1,N})\"|'(?P<sq>[^'\n]{1,N})'"
     r"|(?P<raw>[^\s\"'#;,()\[\]}\\]{8,N})(?P<after>.?))".replace("N", _VALUE_LIMIT)
 )
-NAME_WORDS = re.compile(r"token|password|passwd|secret|api[_-]?key", re.IGNORECASE)
+NAME_WORDS = re.compile(
+    r"token|password|passwd|secret|api[_-]?key|credential|private[_-]?key|(?<![a-z])auth(?![a-z])",
+    re.IGNORECASE,
+)
 # A name that ends in one of these holds a path, a label or a setting, not a secret.
 HARMLESS_ENDINGS = frozenset(
     {
         *("file", "path", "dir", "url", "uri", "name", "env", "var", "command", "cmd", "label"),
         *("prompt", "title", "text", "hint", "help", "length", "len", "type", "kind", "count"),
         *("max", "min", "field", "header", "placeholder", "desc", "description", "id"),
+        "class",
     }
 )
 MARKER = re.compile(r"(?<![A-Za-z0-9])(?:fake|example|test)", re.IGNORECASE)
 MARKER_IN_VALUE = re.compile(r"fake|example|test", re.IGNORECASE)
+RELATIVE_PATH = re.compile(r"[\w.+-]+(?:/[\w.+-]+)+")
 PLACEHOLDER = re.compile(r"\$|\{\{|\$\{|<[^>]*>|%\(|%s|^\{|^\[|^@|^\*+$|^x+$|^\.+$", re.IGNORECASE)
 
 RULES = (
@@ -129,6 +148,8 @@ RULES = (
     "slack-token",
     "private-key",
     "secret-assignment",
+    "bearer-token",
+    "url-credentials",
 )
 
 
@@ -189,6 +210,8 @@ def looks_random(value: str) -> bool:
         return False
     if value.startswith("./") or value.startswith("../"):
         return False
+    if RELATIVE_PATH.fullmatch(value) and "." in value.rsplit("/", 1)[-1]:
+        return False  # etc/credstore/name.tpm2: a file, not a secret
     kinds = char_kinds(value)
     if not any(c.isdigit() for c in value) and kinds < 3:
         return False  # words and snake_case names
@@ -260,6 +283,16 @@ def check_text(path: str, text: str) -> list[Finding]:
                 add(
                     number, "private-key", "-----BEGIN ... PRIVATE KEY-----", header.group(0) + body
                 )
+        bearer = [found.group("value") for found in BEARER.finditer(line)]
+        for found in BEARER.finditer(line):
+            value = found.group("value")
+            if looks_random(value) and not has_marker(line, value):
+                add(number, "bearer-token", "Bearer ...", value)
+        for found in URL_CREDENTIALS.finditer(line):
+            value = found.group("value")
+            if len(value) < 8 or PLACEHOLDER.search(value) or has_marker(line, value):
+                continue  # u:p in a test address, or ${PASSWORD}
+            add(number, "url-credentials", "://user:...@", value)
         for found in ASSIGNMENT.finditer(line):
             name = found.group("name")
             quoted = found.group("dq") is not None or found.group("sq") is not None
@@ -268,7 +301,7 @@ def check_text(path: str, text: str) -> list[Finding]:
                 continue  # a variable, or a call such as secrets.token_urlsafe(32)
             if not name_matches(name) or not looks_random(value):
                 continue
-            if any(token in value or value in token for token in prefixed):
+            if any(token in value or value in token for token in prefixed + bearer):
                 continue  # already reported by a prefix rule
             if has_marker(line, value):
                 continue

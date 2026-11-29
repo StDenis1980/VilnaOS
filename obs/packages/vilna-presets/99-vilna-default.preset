@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Vilna: every unit that no earlier preset names stays off (systemd.preset(5)).
+# Sorted last, so it only decides what the 50- and 90- files leave open.
+# openSUSE ships the same line; this copy keeps it if that file ever goes.
+disable *
