@@ -20,7 +20,7 @@
 
 ## Документація компонентів
 
-- Herkos: [`permissions.md`](../herkos/docs/permissions.md) (модель дозволів), [`protocol.md`](../herkos/docs/protocol.md), [`devices.md`](../herkos/docs/devices.md), [`keros-bench.md`](../herkos/docs/keros-bench.md).
+- Sandro: [`permissions.md`](../herkos/docs/permissions.md) (модель дозволів), [`protocol.md`](../herkos/docs/protocol.md), [`devices.md`](../herkos/docs/devices.md), [`keros-bench.md`](../herkos/docs/keros-bench.md).
 - Gloxi: [`service-protocol.md`](../gloxi/docs/service-protocol.md).
 - Образ і установник: [`composition.md`](../image/docs/composition.md), [`installer.md`](../image/docs/installer.md).
 - Копії: [`design.md`](../backup/docs/design.md).

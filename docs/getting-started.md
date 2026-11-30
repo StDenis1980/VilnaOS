@@ -8,7 +8,7 @@ What you will have at the end:
 
 1. A local model running on your computer through llama.cpp. Nothing leaves the computer.
 2. A chat with Gloxi in the terminal and, optionally, in a GTK window.
-3. Optionally, Gloxi working with files in `~/Documents` through Herkos-lite, which asks for your permission and keeps a journal.
+3. Optionally, Gloxi working with files in `~/Documents` through Sandro-lite, which asks for your permission and keeps a journal.
 4. Optionally, a cloud model with your own API key, with personal data masked before it leaves the computer.
 
 ## 1. What you need
@@ -75,7 +75,7 @@ uv run gloxi ask "What can you do?"
 uv run gloxi
 ```
 
-`uv sync` creates a virtual environment in `gloxi/.venv` with Gloxi, the privacy gateway, Herkos-lite and the files tool server.
+`uv sync` creates a virtual environment in `gloxi/.venv` with Gloxi, the privacy gateway, Sandro-lite and the files tool server.
 
 `uv run gloxi` opens an interactive chat. Each answer is marked with where it came from, for example `[local]`. Commands:
 
@@ -110,11 +110,11 @@ The local packages have to be listed explicitly, because pip does not read uv's 
 
 The window title shows whether the cloud is on. Above each answer you can see where it came from: "On this computer" or "Cloud: host, masked". The "+" button starts a new conversation. The interface follows the system language: Ukrainian or English for now, with more languages on the way.
 
-## 6. Files through Herkos (optional)
+## 6. Files through Sandro (optional)
 
-Gloxi itself never touches files. It asks Herkos-lite, which checks the risk level, asks you when needed, runs the files tool and writes every action to a journal. By default only `~/Documents` is allowed.
+Gloxi itself never touches files. It asks Sandro-lite, which checks the risk level, asks you when needed, runs the files tool and writes every action to a journal. By default only `~/Documents` is allowed.
 
-Start Herkos in a third terminal, from the `gloxi/` folder:
+Start Sandro in a third terminal, from the `gloxi/` folder:
 
 ```sh
 uv run herkos serve --confirm terminal      # asks for permission in this terminal
@@ -126,14 +126,14 @@ Then start Gloxi again (`uv run gloxi` or `.venv-gtk/bin/gloxi-gtk`) and ask, fo
 
 Good to know:
 
-- Gloxi 0.1 cannot delete files: deleting is risk level R3, and Herkos-lite carries out only R0 to R2.
-- After Gloxi has read or searched files, the conversation contains outside text, so Herkos refuses to change files until you start a new conversation (`/reset` or "+").
+- Gloxi 0.1 cannot delete files: deleting is risk level R3, and Sandro-lite carries out only R0 to R2.
+- After Gloxi has read or searched files, the conversation contains outside text, so Sandro refuses to change files until you start a new conversation (`/reset` or "+").
 - Every change keeps a backup for 30 days. To undo one, find its id in the journal and run `uv run herkos undo <action_id>`.
 - Other useful commands: `uv run herkos journal show`, `uv run herkos journal verify`, `uv run herkos permissions list`.
 - Allowed folders and other settings are in `~/.config/herkos/config.toml`, for example `allowed_roots = ["~/Documents", "~/Desktop"]`.
-- Without Herkos running, Gloxi simply chats. `GLOXI_TOOLS=0` turns the files tool off.
+- Without Sandro running, Gloxi simply chats. `GLOXI_TOOLS=0` turns the files tool off.
 
-Herkos-lite runs as your own user and does not isolate anything yet; that comes with the system Herkos in the Vilna image.
+Sandro-lite runs as your own user and does not isolate anything yet; that comes with the system Sandro in the Vilna image.
 
 ## 7. A cloud model with your own key (optional)
 
@@ -177,9 +177,9 @@ To measure how well a model handles Gloxi's 30 test commands, see [`benchmarks.m
 | Gloxi says it cannot reach the local model | Check that `llama-server` is running and listening on port 8080: `curl http://127.0.0.1:8080/v1/models`. For another address use `--url` or `GLOXI_LOCAL_URL` |
 | The first answer takes a long time | The model is loading or still downloading; watch the `llama-server` terminal. On 8 GB machines try the smaller model from step 3 |
 | The model writes long "thinking" before answering | `llama-server` was started without `--chat-template-kwargs '{"enable_thinking":false}'` |
-| Gloxi does not use the files tool | Herkos is not running, or `llama-server` was started without `--jinja` (older builds) |
-| `herkos: vilna-mcp-files is not installed; no files tool` | Start Herkos from the `gloxi/` folder after `uv sync`, or install `../mcp/files` into the GTK environment as in step 5 |
-| `XDG_RUNTIME_DIR is not set` | Herkos needs a desktop session, which sets it. Over ssh, log in to the desktop first, or run without Herkos |
+| Gloxi does not use the files tool | Sandro is not running, or `llama-server` was started without `--jinja` (older builds) |
+| `herkos: vilna-mcp-files is not installed; no files tool` | Start Sandro from the `gloxi/` folder after `uv sync`, or install `../mcp/files` into the GTK environment as in step 5 |
+| `XDG_RUNTIME_DIR is not set` | Sandro needs a desktop session, which sets it. Over ssh, log in to the desktop first, or run without Sandro |
 | `gloxi-gtk` fails with `No module named 'gi'` | The GTK environment was created without `--system-site-packages`, or PyGObject is not installed in the system (step 5) |
 
 Found something else? Please open an issue.
