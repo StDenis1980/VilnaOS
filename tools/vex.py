@@ -99,6 +99,9 @@ TOOLING = "tools/vex.py"
 DEFAULT_AUTHOR = "Vilna OS project"
 DEFAULT_STATEMENTS = "docs/security/vex-statements.toml"
 MAX_MATCHES_BYTES = 16 * 1024 * 1024
+# vuln_match output is two levels deep; refuse far deeper input before json.loads,
+# whose own recursion limit depends on the Python build and the stack size.
+MAX_JSON_DEPTH = 64
 MAX_STATEMENTS_BYTES = 1 * 1024 * 1024
 ECOSYSTEMS = {"pypi": "pypi", "cargo": "cargo"}
 STATUSES = ("not_affected", "affected", "fixed", "under_investigation")
@@ -231,6 +234,28 @@ def read_bytes(path: str, limit: int, problems: list[Problem]) -> bytes | None:
         return None
 
 
+def json_depth(text: str) -> int:
+    """The deepest bracket nesting in JSON text, counted without recursion."""
+    depth = deepest = 0
+    in_string = escaped = False
+    for char in text:
+        if in_string:
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == '"':
+                in_string = False
+        elif char == '"':
+            in_string = True
+        elif char in "[{":
+            depth += 1
+            deepest = max(deepest, depth)
+        elif char in "]}":
+            depth -= 1
+    return deepest
+
+
 def load_matches(path: str, problems: list[Problem]) -> list[Match] | None:
     """The findings of a vuln_match ``--json`` file; None when the file cannot be used."""
     raw = read_bytes(path, MAX_MATCHES_BYTES, problems)
@@ -238,6 +263,8 @@ def load_matches(path: str, problems: list[Problem]) -> list[Match] | None:
         return None
     try:
         text = raw.decode("utf-8")
+        if json_depth(text) > MAX_JSON_DEPTH:
+            raise ValueError(f"nested deeper than {MAX_JSON_DEPTH} levels")
         data = json.loads(text)
     except (UnicodeDecodeError, json.JSONDecodeError, RecursionError, ValueError) as err:
         problems.append(Problem(path, f"cannot read: {err}"))
