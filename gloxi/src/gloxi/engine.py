@@ -245,8 +245,11 @@ def download(
 def verified(model: ModelFile, dest_dir: Path) -> Path | None:
     """The model file if it is present with the right size (the hash was checked on download)."""
     path = dest_dir / model.filename
-    if path.is_file() and path.stat().st_size == model.size:
-        return path
+    try:
+        if path.is_file() and path.stat().st_size == model.size:
+            return path
+    except OSError:  # a folder without the right to look inside
+        return None
     return None
 
 

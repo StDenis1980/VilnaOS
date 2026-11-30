@@ -125,7 +125,11 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
     path = config_path(env) if path is None else path
 
     data: dict = {}
-    if path.is_file():
+    try:
+        exists = path.is_file()
+    except OSError as exc:  # its folder cannot be looked into
+        raise ConfigError(f"cannot read {path}: {exc}") from exc
+    if exists:
         try:
             data = tomllib.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError, RecursionError) as exc:  # also not UTF-8, too deep
