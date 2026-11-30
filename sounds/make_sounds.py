@@ -59,7 +59,7 @@ MOTIFS: dict[str, tuple[list[float], float, float]] = {
 THEMES: dict[str, dict[str, str]] = {
     "water": {
         "en": "Vilna Water",
-        "uk": "Vilna Вода",
+        "uk": "Вільна Вода",
         "es": "Vilna Agua",
         "pl": "Vilna Woda",
         "de": "Vilna Wasser",
@@ -76,7 +76,7 @@ THEMES: dict[str, dict[str, str]] = {
     },
     "air": {
         "en": "Vilna Air",
-        "uk": "Vilna Повітря",
+        "uk": "Вільна Повітря",
         "es": "Vilna Aire",
         "pl": "Vilna Powietrze",
         "de": "Vilna Luft",
@@ -93,7 +93,7 @@ THEMES: dict[str, dict[str, str]] = {
     },
     "birds": {
         "en": "Vilna Birds",
-        "uk": "Vilna Птахи",
+        "uk": "Вільна Птахи",
         "es": "Vilna Pájaros",
         "pl": "Vilna Ptaki",
         "de": "Vilna Vögel",
@@ -110,7 +110,7 @@ THEMES: dict[str, dict[str, str]] = {
     },
     "glass": {
         "en": "Vilna Glass",
-        "uk": "Vilna Скло",
+        "uk": "Вільна Скло",
         "es": "Vilna Cristal",
         "pl": "Vilna Szkło",
         "de": "Vilna Glas",
@@ -127,7 +127,7 @@ THEMES: dict[str, dict[str, str]] = {
     },
     "star": {
         "en": "Vilna Star",
-        "uk": "Vilna Зірка",
+        "uk": "Вільна Зірка",
         "es": "Vilna Estrella",
         "pl": "Vilna Gwiazda",
         "de": "Vilna Stern",
@@ -144,7 +144,7 @@ THEMES: dict[str, dict[str, str]] = {
     },
     "wood": {
         "en": "Vilna Wood",
-        "uk": "Vilna Дерево",
+        "uk": "Вільна Дерево",
         "es": "Vilna Madera",
         "pl": "Vilna Drewno",
         "de": "Vilna Holz",
@@ -161,7 +161,7 @@ THEMES: dict[str, dict[str, str]] = {
     },
     "bell": {
         "en": "Vilna Bell",
-        "uk": "Vilna Дзвіночок",
+        "uk": "Вільна Дзвіночок",
         "es": "Vilna Campanilla",
         "pl": "Vilna Dzwonek",
         "de": "Vilna Glöckchen",

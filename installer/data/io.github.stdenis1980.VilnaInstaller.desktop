@@ -2,7 +2,7 @@
 [Desktop Entry]
 Type=Application
 Name=Install Vilna
-Name[uk]=Встановити Vilna
+Name[uk]=Встановити систему Вільна
 Name[es]=Instalar Vilna
 Name[pl]=Zainstaluj Vilna
 Name[de]=Vilna installieren
@@ -17,7 +17,7 @@ Name[gl]=Instalar Vilna
 Name[eu]=Instalatu Vilna
 Name[pt]=Instalar Vilna
 Comment=Install Vilna on this computer
-Comment[uk]=Встановити Vilna на цей комп'ютер
+Comment[uk]=Встановити систему Вільна на цей комп'ютер
 Comment[es]=Instalar Vilna en este ordenador
 Comment[pl]=Zainstaluj Vilna na tym komputerze
 Comment[de]=Vilna auf diesem Computer installieren
@@ -35,5 +35,5 @@ Icon=vilna-installer
 Exec=vilna-installer
 Terminal=false
 Categories=GNOME;GTK;System;
-Keywords=install;installer;Vilna;встановити;установник;
+Keywords=install;installer;Vilna;Вільна;встановити;установник;
 StartupNotify=true

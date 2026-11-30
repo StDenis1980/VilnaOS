@@ -7,13 +7,13 @@
 
   <name>Antigravity</name>
   <summary>AI code editor by Google, official app in a Vilna package</summary>
-  <summary xml:lang="uk">Редактор коду з AI від Google, офіційна програма в пакунку Vilna</summary>
+  <summary xml:lang="uk">Редактор коду з AI від Google, офіційна програма в пакунку системи Вільна</summary>
 
   <!-- The packager, not the vendor: with the vendor's icon, the vendor's
        name here reads as an official package in GNOME Software (PR #233). -->
   <developer id="io.github.stdenis1980">
     <name>Vilna OS (packaging of Google’s app)</name>
-    <name xml:lang="uk">Vilna OS (пакунок програми Google)</name>
+    <name xml:lang="uk">Вільна (пакунок програми Google)</name>
   </developer>
 
   <description>
@@ -21,7 +21,7 @@
       Antigravity is Google’s code editor where AI agents plan, write and test code with you. This package is not made by Google. It is a small wrapper by Vilna OS: when you install it, your computer downloads Google’s own Linux app from Google’s apt repository and checks that it is exactly the published file.
     </p>
     <p xml:lang="uk">
-      Antigravity — редактор коду від Google, у якому AI-агенти разом з вами планують, пишуть і перевіряють код. Цей пакунок зробив не Google. Це невелика обгортка від Vilna OS: під час встановлення ваш комп'ютер завантажує власну програму Google для Linux зі сховища apt Google і перевіряє, що це саме опублікований файл.
+      Antigravity — редактор коду від Google, у якому AI-агенти разом з вами планують, пишуть і перевіряють код. Цей пакунок зробив не Google. Це невелика обгортка від системи Вільна: під час встановлення ваш комп'ютер завантажує власну програму Google для Linux зі сховища apt Google і перевіряє, що це саме опублікований файл.
     </p>
     <p>
       Antigravity is proprietary software and works with a Google account. Your code and prompts go to Google’s servers under Google’s terms. Antigravity can open the files in your home folder, and its terminal and agents run commands on your system as you.

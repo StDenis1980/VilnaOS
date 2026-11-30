@@ -126,7 +126,7 @@ msgstr "Не вдалося продовжити: {why}. Можемо повер
 
 #: src/gloxi/backup_intro.py
 msgid "I had Vilna before: restore from a backup"
-msgstr "У мене вже була Vilna: відновити з копії"
+msgstr "У мене вже була Вільна: відновити з копії"
 
 #: src/gloxi/backup_intro.py
 #, python-brace-format
@@ -213,7 +213,7 @@ msgstr "Робити резервні копії ваших даних, щоб �
 
 #: src/gloxi/backup_intro.py
 msgid "The Vilna cloud is not open yet in this preview. Choose another place."
-msgstr "Vilna хмара ще не відкрита в цій попередній версії. Виберіть інше місце."
+msgstr "Вільна хмара ще не відкрита в цій попередній версії. Виберіть інше місце."
 
 #: src/gloxi/backup_intro.py
 msgid "The last step is yours, because it is about keys: run this in a terminal. It shows the recovery key once; write it on paper and keep it away from the computer. Without it, backups cannot be restored if this computer is lost. The first backup starts right after."
@@ -237,7 +237,7 @@ msgstr "Відео"
 
 #: src/gloxi/backup_intro.py
 msgid "Vilna cloud (EU)"
-msgstr "Vilna хмара (ЄС)"
+msgstr "Вільна хмара (ЄС)"
 
 #: src/gloxi/backup_intro.py
 msgid "We are not talking about backups now."
@@ -440,7 +440,7 @@ msgstr "Запуск {name} на цьому комп'ютері…"
 
 #: src/gloxi/cli.py src/gloxi/gui/controller.py
 msgid "The VPN needs Vilna and Herkos, and Herkos is not running."
-msgstr "Для VPN потрібні Vilna і Herkos, а Herkos не запущений."
+msgstr "Для VPN потрібні Вільна і Herkos, а Herkos не запущений."
 
 #: src/gloxi/cli.py src/gloxi/gui/controller.py
 #, python-brace-format
@@ -1433,8 +1433,8 @@ msgstr "Так, рекомендовано"
 
 #: src/gloxi/vpn_intro.py
 msgid "You chose this while installing Vilna."
-msgstr "Ви обрали це під час встановлення Vilna."
+msgstr "Ви обрали це під час встановлення системи Вільна."
 
 #: src/gloxi/vpn_intro.py
 msgid "Your connection is already protected: Vilna encrypts DNS, so the network you are on does not see which sites you look up. Do you want even more protection with a VPN? It also hides the rest of your traffic from that network (a cafe, a hotel) and your address from websites. The VPN provider sees where you go, so I only suggest proven ones."
-msgstr "Ваше з’єднання вже захищене: Vilna шифрує DNS, тож мережа, у якій ви є, не бачить, які сайти ви шукаєте. Хочете ще більше захисту з VPN? Він приховує від цієї мережі (кав’ярня, готель) і решту трафіку, а вашу адресу — від сайтів. Провайдер VPN бачить, куди ви ходите, тому я пропоную лише перевірених."
+msgstr "Ваше з’єднання вже захищене: Вільна шифрує DNS, тож мережа, у якій ви є, не бачить, які сайти ви шукаєте. Хочете ще більше захисту з VPN? Він приховує від цієї мережі (кав’ярня, готель) і решту трафіку, а вашу адресу — від сайтів. Провайдер VPN бачить, куди ви ходите, тому я пропоную лише перевірених."

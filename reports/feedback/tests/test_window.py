@@ -85,7 +85,7 @@ def make(reportd, code="uk"):
 
 def test_the_window_speaks_the_persons_language(answering, reportd):
     win = make(reportd)
-    assert win.get_title() == "Відгук про Vilna"
+    assert win.get_title() == "Відгук про систему Вільна"
     assert win.send.get_label() == "Надіслати"
     assert spin(lambda: win.system == "Vilna 0.1 · 16 GB")
     assert win.add_system.get_subtitle() == "Vilna 0.1 · 16 GB"
