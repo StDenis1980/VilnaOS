@@ -20,6 +20,7 @@ import subprocess
 import sys
 import tempfile
 import urllib.error
+import urllib.parse
 from pathlib import Path
 
 sys.dont_write_bytecode = True
@@ -88,27 +89,61 @@ def verified_release() -> str:
 
 cd.verified_inrelease = verified_release
 
+# Warp's index points outside the repository folder: Filename is
+# ../../stable/v<version>/warp-terminal_<version>_amd64.deb, that is
+# https://releases.warp.dev/stable/... (CI, 2026-11-30).
+FILES = "https://releases.warp.dev/stable/"
+
 shared_newest = cd.newest
+shared_check_pins = cd.check_pins
 
 
 def newest(packages: str, deb_arch: str) -> dict[str, str]:
-    """The shared check, after taking off a leading "./" from Filename."""
+    """The shared checks of the index entry, for Warp's Filename outside pool/."""
     stanzas = cd.parse_stanzas(packages)
+    real = {}
     for s in stanzas:
-        if s.get("Package") == cd.PACKAGE and s.get("Filename", "").startswith("./"):
-            s["Filename"] = s["Filename"][2:]
+        name = s.get("Filename", "")
+        if s.get("Package") == cd.PACKAGE and name:
+            url = urllib.parse.urljoin(cd.REPO + "/", name)
+            if url.startswith(FILES) and ".." not in url:
+                s["Filename"] = "pool/" + url[len(FILES):]
+                real[s["Filename"]] = url
     text = "\n\n".join("\n".join(f"{k}: {v}" for k, v in s.items()) for s in stanzas)
     try:
-        return shared_newest(text, deb_arch)
+        best = shared_newest(text, deb_arch)
     except cd.PinError:
         # Say what the index has, so that the next fix is not a guess.
         for s in stanzas:
             if s.get("Package") == cd.PACKAGE:
                 print(f"warp: index has Filename={s.get('Filename')!r} SHA256={s.get('SHA256')!r}", file=sys.stderr)
         raise
+    return dict(best, URL=real.get(best["Filename"], ""))
+
+
+def latest_pins() -> dict[str, cd.Pin]:
+    hashes = cd.release_hashes(cd.verified_inrelease())
+    pins = {}
+    for arch, deb_arch in cd.ARCHES.items():
+        p = newest(cd.packages_index(hashes, deb_arch), deb_arch)
+        if not p["URL"]:
+            raise cd.PinError(f"{p['Filename']} is not under {FILES}")
+        pins[arch] = cd.Pin(arch, p["URL"], p["SHA256"], int(p["Size"]))
+    return pins
+
+
+def check_pins(pins: dict[str, cd.Pin]) -> list[str]:
+    """The shared checks, with Warp's file folder in place of the pool."""
+    problems = [p for p in shared_check_pins(pins) if f"is not in {cd.VENDOR}'s apt repository" not in p]
+    for arch, pin in sorted(pins.items()):
+        if not pin.url.startswith(FILES) or ".." in pin.url:
+            problems.append(f"{arch}: {pin.url} is not under {FILES}")
+    return problems
 
 
 cd.newest = newest
+cd.latest_pins = latest_pins
+cd.check_pins = check_pins
 
 if __name__ == "__main__":
     sys.exit(cd.main())

@@ -56,7 +56,7 @@ modules:
       - type: extra-data
         filename: app.deb
         only-arches: [x86_64]
-        url: https://releases.warp.dev/linux/deb/pool/main/w/warp-terminal/warp-terminal_0.0.0_amd64.deb
+        url: https://releases.warp.dev/stable/v0.0.0/warp-terminal_0.0.0_amd64.deb
         sha256: "0000000000000000000000000000000000000000000000000000000000000000"
         size: 1
       - type: file
