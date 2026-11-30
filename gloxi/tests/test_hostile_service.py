@@ -19,6 +19,7 @@ and no test is skipped or expected to fail. The groups:
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import os
@@ -80,6 +81,16 @@ def connect(path: Path, timeout: float = 5.0) -> socket.socket:
     sock.settimeout(timeout)
     sock.connect(str(path))
     return sock
+
+
+def send_to_stranger_gate(sock: socket.socket, data: bytes) -> None:
+    """Send to a service that may already have shut a stranger out.
+
+    The service closes a foreign connection without reading it, so the write
+    can race the close and meet a broken pipe: that, too, is no answer.
+    """
+    with contextlib.suppress(BrokenPipeError, ConnectionResetError):
+        sock.sendall(data)
 
 
 def recv_until_close(sock: socket.socket, timeout: float = 2.0) -> bytes:
@@ -275,7 +286,9 @@ def test_a_foreign_uid_gets_no_bytes_back(running):
     r = running(owner_uid=os.getuid() + 12345, allow_root=False)
     sock = connect(r.path, timeout=2)
     try:
-        sock.sendall(b'{"id": 1, "method": "hello", "params": {"uid": 0, "owner_uid": 0}}\n')
+        send_to_stranger_gate(
+            sock, b'{"id": 1, "method": "hello", "params": {"uid": 0, "owner_uid": 0}}\n'
+        )
         assert recv_until_close(sock, timeout=2) == b""
     finally:
         sock.close()
@@ -287,7 +300,9 @@ def test_many_foreign_connections_do_not_block_the_owner(tmp_path):
     try:
         for _ in range(16):
             sock = connect(foreign.path, timeout=2)
-            sock.sendall(b'{"id": 1, "method": "chat.submit", "params": {"text": "x"}}\n')
+            send_to_stranger_gate(
+                sock, b'{"id": 1, "method": "chat.submit", "params": {"text": "x"}}\n'
+            )
             assert recv_until_close(sock, timeout=1) == b""
             sock.close()
         assert foreign.controller.conversation.history == []
