@@ -17,7 +17,7 @@ from gloxi.tools import OPERATIONS, _from_answer
 
 PASSWORD = "FakePassw0rd!"
 CARD = "4111 1111 1111 1111"
-HOME = "/home/testuser"
+HOME = "/home/test"
 
 
 def test_the_crash_report_and_the_computer_lines_are_hidden_too():
