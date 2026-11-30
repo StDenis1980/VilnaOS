@@ -72,6 +72,10 @@ jobs:
         run: |
           python3 tools/sbom.py --check
           python3 tools/test_sbom.py
+      - name: The release SBOM is whole and valid CycloneDX 1.6 (docs/sbom.md)
+        run: |
+          python3 tools/sbom_cdx.py --check
+          python3 tools/test_sbom_cdx.py
       - name: Dependencies and lock files agree and come from known sources
         run: |
           python3 tools/check_deps.py
