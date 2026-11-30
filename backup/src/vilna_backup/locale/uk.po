@@ -300,7 +300,7 @@ msgid "Disk"
 msgstr "Диск"
 
 msgid "Vilna server"
-msgstr "Сервер Вільної"
+msgstr "Сервер системи Вільна"
 
 msgid "Already have backups?"
 msgstr "Уже маєте копії?"

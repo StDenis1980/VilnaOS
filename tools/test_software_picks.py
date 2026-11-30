@@ -47,7 +47,7 @@ class RealPicks(unittest.TestCase):
 
         section = ini["Deployment Featured Apps"]
         self.assertEqual(section["Selector"], "vilna")
-        self.assertEqual(section["Title[uk]"], "Рекомендовано Вільною")
+        self.assertEqual(section["Title[uk]"], "Рекомендує Вільна")
         for lang in build_picks.LANGUAGES:
             key = "Title" if lang == "en" else f"Title[{lang}]"
             self.assertTrue(section[key])

@@ -7,7 +7,7 @@
 
   <name>Claude</name>
   <summary>Anthropic’s AI assistant, official app in a Vilna package</summary>
-  <summary xml:lang="uk">AI-асистент від Anthropic, офіційна програма в пакунку Вільної</summary>
+  <summary xml:lang="uk">AI-асистент від Anthropic, офіційна програма в пакунку системи Вільна</summary>
   <summary xml:lang="es">Asistente de IA de Anthropic, la app oficial en un paquete de Vilna</summary>
   <summary xml:lang="pl">Asystent AI firmy Anthropic, oficjalna aplikacja w pakiecie Vilna</summary>
   <summary xml:lang="de">KI-Assistent von Anthropic, die offizielle App in einem Vilna-Paket</summary>
@@ -33,7 +33,7 @@
     </p>
     <p xml:lang="uk">
       Claude — AI-асистент від Anthropic: розмова, робота з файлами й код.
-      Цей пакунок зробила не Anthropic. Це невелика обгортка від Вільної:
+      Цей пакунок зробила не Anthropic. Це невелика обгортка від системи Вільна:
       під час встановлення ваш комп'ютер завантажує власну програму Anthropic
       для Linux з downloads.claude.ai і перевіряє, що це саме опублікований файл.
     </p>

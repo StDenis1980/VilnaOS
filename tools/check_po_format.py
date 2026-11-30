@@ -24,7 +24,7 @@ Every translated entry (a non-empty ``msgstr``; for a plural entry, every non-em
 * if ``msgid`` has Vilna, Gloxi, Herkos, Blavet or Tinta, ``msgstr`` has its stem
   (Viln, Glox, Herk, Blavet, Tinta): languages decline the names (warning). A language
   with its own spelling of a name may use that stem instead (``LOCAL_STEMS``: Ukrainian
-  writes Vilna as «Вільна», declined Вільної, Вільній, Вільну).
+  writes Vilna as «Вільна» and declines the word beside it: системи Вільна).
 
 Every catalogue: ``(msgctxt, msgid)`` twice is an error; a fuzzy entry is a warning;
 obsolete ``#~`` entries are one warning with their count; a line that is not valid
@@ -101,6 +101,8 @@ NAME_STEMS = (
 LOCAL_STEMS = {
     ("uk", "Vilna"): "Вільн",
 }
+# The Ukrainian name is never declined: the word beside it is (у системі Вільна).
+DECLINED_VILNA = re.compile(r"\bВільн(?:ої|ій|у|ою)\b")
 
 # Tags of Pango markup and of the HTML that GTK labels and Qt rich text understand.
 MARKUP_TAGS = frozenset(
@@ -484,6 +486,9 @@ def check_names(path: str, here: str, source: str, translation: str) -> list[Pro
         if local is not None and local.casefold() in folded:
             continue
         out.append(warn(path, f"{here}: msgid has {name}, msgstr has no {stem}…", "names"))
+    if lang == "uk" and DECLINED_VILNA.search(translation):
+        message = f"{here}: «Вільна» stays in the nominative (системи Вільна, not Вільної)"
+        out.append(warn(path, message, "names"))
     return out
 
 
