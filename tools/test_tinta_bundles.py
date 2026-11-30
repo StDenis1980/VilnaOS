@@ -60,8 +60,11 @@ class RealPins(unittest.TestCase):
             for line in text.splitlines()
             if "=" in line and not line.startswith("#")
         }
+        # Host programs Vilna ships itself (vilna-deb, ADR 0034) are not
+        # Flatpaks: their .desktop file must be in the repository instead.
+        host = {p.stem for p in (ROOT / "debapps" / "data").glob("*.desktop")}
         self.assertTrue(apps)
-        self.assertLessEqual(apps, ids)
+        self.assertLessEqual(apps, ids | host)
 
     def test_repository_file_is_the_published_one(self) -> None:
         # Copied unchanged from https://flatpak.vilnaos.com/vilna.flatpakrepo;
