@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: GPL-2.0-or-later */
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 /*
  * Vilna: how many fingerprint tries and how many seconds pam_fprintd
  * gives before it falls back to the password, read from

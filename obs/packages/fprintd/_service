@@ -1,4 +1,4 @@
-<!-- SPDX-License-Identifier: GPL-2.0-or-later -->
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- fprintd, the fingerprint service, from the upstream release tarball
      (the same file and SHA-256 as openSUSE:Factory/fprintd 1.94.5). OBS
      fetches it and checks the SHA-256; CI fetches it with

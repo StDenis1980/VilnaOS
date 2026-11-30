@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-or-later
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Tests for obs/packages/fprintd/vilna-fingerprint-settings and its C twin.
 
 The program writes /etc/vilna/fingerprint.conf; Vilna's pam_fprintd reads

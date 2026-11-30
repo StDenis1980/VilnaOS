@@ -31,6 +31,7 @@ import {
     CONF_PATH, HELPER_PATH, TIMEOUT_DEFAULT, TIMEOUT_MAX, TIMEOUT_MIN, TIMEOUT_STEP, TRIES_DEFAULT, TRIES_MAX, TRIES_MIN,
     fingerprintText, parseConf, saveCommand,
 } from './lib/fingerprint.js';
+import {prefsTitle} from './lib/prefsTitle.js';
 
 const DOCK_SCHEMA = 'org.gnome.shell.extensions.dash-to-dock';
 
@@ -68,6 +69,7 @@ function country() {
 
 export default class VilnaPreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
+        window.set_title(prefsTitle(GLib.get_language_names()));
         const settings = this.getSettings();
         const t = widgetText(GLib.get_language_names());
         const language = languageOf(GLib.get_language_names());

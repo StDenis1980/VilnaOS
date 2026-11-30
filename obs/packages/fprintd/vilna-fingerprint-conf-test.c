@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: GPL-2.0-or-later */
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Tests for vilna-fingerprint-conf.c, run in the %check of fprintd.spec. */
 
 #include "vilna-fingerprint-conf.h"

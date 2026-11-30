@@ -1,5 +1,5 @@
 #!/usr/bin/python3 -I
-# SPDX-License-Identifier: GPL-2.0-or-later
+# SPDX-License-Identifier: GPL-3.0-or-later
 """How many fingerprint tries and how many seconds before the password.
 
 Vilna's pam_fprintd reads /etc/vilna/fingerprint.conf

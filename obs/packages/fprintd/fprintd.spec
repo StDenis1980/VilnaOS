@@ -1,7 +1,7 @@
 #
 # spec file for package fprintd
 #
-# SPDX-License-Identifier: GPL-2.0-or-later
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (c) 2026 Vilna contributors
 #
 
@@ -12,6 +12,9 @@
 # is missing (upstream: 3 and 30, set only on the PAM line). The small
 # sensors of many laptops match the right finger about 7 times in 10, so
 # 3 tries often ended at the password (Denys, 2026-11-30).
+# The Vilna files (the config reader built into pam_fprintd, the helper and
+# the polkit action) are GPL-3.0-or-later like the rest of the repository,
+# so the package is GPL-2.0-or-later AND GPL-3.0-or-later and ships both texts.
 # vilna-fingerprint-settings shows and writes the file; the «Fingerprint»
 # page of the Vilna settings and Gloxi's settings tool run it through
 # pkexec (org.vilna.fingerprint.settings).
@@ -29,7 +32,7 @@ Name:           fprintd
 Version:        %{upstream_version}+vilna1
 Release:        0
 Summary:        D-Bus service for Fingerprint reader access
-License:        GPL-2.0-or-later
+License:        GPL-2.0-or-later AND GPL-3.0-or-later
 Group:          Productivity/Security
 URL:            https://fprint.freedesktop.org/
 # Fetched by OBS from gitlab.freedesktop.org and checked against its SHA-256 (_service).
@@ -39,6 +42,7 @@ Source2:        vilna-fingerprint-conf.h
 Source3:        vilna-fingerprint-conf-test.c
 Source4:        vilna-fingerprint-settings
 Source5:        org.vilna.fingerprint.settings.policy
+Source6:        LICENSE.GPL-3.0
 Patch0:         vilna-fingerprint-conf.patch
 BuildRequires:  c_compiler
 BuildRequires:  meson >= 0.46.1
@@ -62,6 +66,7 @@ patch that reads the PAM module's tries and timeout from
 
 %package pam
 Summary:        PAM module for fingerprint authentication
+License:        GPL-2.0-or-later AND GPL-3.0-or-later
 Group:          System/Libraries
 Requires:       %{name} = %{version}
 Requires:       python3-base
@@ -81,6 +86,7 @@ authentication, with Vilna's settings for tries and timeout
 %prep
 %autosetup -p1 -n fprintd-v%{upstream_version}
 cp %{SOURCE1} %{SOURCE2} pam/
+cp %{SOURCE6} .
 
 %build
 %meson -Dgtk_doc=false -Dpam=true -Dpam_modules_dir=%{_pam_moduledir}
@@ -120,7 +126,7 @@ if [ "$1" = "0" ]; then
 fi
 
 %files
-%license COPYING
+%license COPYING LICENSE.GPL-3.0
 %doc README AUTHORS TODO
 %{_sbindir}/rc%{name}
 %{_bindir}/fprintd-*
@@ -137,6 +143,7 @@ fi
 %files lang -f %{name}.lang
 
 %files pam
+%license COPYING LICENSE.GPL-3.0
 %doc pam/README
 %{_pam_moduledir}/pam_fprintd.so
 %{_mandir}/man8/pam_fprintd.8%{?ext_man}

@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: GPL-2.0-or-later */
+/* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Vilna: fingerprint tries and timeout from a file (vilna-fingerprint-conf.h). */
 
 #include "vilna-fingerprint-conf.h"
