@@ -281,9 +281,14 @@ jobs:
             exit 0
           fi
           sha256sum gloxi.flatpak > gloxi.flatpak.sha256
+          # The SBOM of this very bundle (CycloneDX 1.6, docs/sbom.md): the time is
+          # the commit's, so a re-run gives the same file.
+          export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
+          python3 tools/sbom_cdx.py --part gloxi --version "$VERSION" \
+            --artifact Gloxi=gloxi.flatpak --out "gloxi-$VERSION.cdx.json"
           flag=""
           if [ "$PRERELEASE" = true ]; then flag="--prerelease"; fi
-          gh release create "$GITHUB_REF_NAME" gloxi.flatpak gloxi.flatpak.sha256 \
+          gh release create "$GITHUB_REF_NAME" gloxi.flatpak gloxi.flatpak.sha256 "gloxi-$VERSION.cdx.json" \
             --verify-tag --title "Gloxi $VERSION" --notes-file notes.md $flag
 
   publish:
