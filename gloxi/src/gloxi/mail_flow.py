@@ -592,7 +592,7 @@ class MailFlow:
         reply = facts.reply if facts is not None else ""
         draft = self._draft(read.result, reply) if reply else None
         if draft is not None and draft.status == "done":
-            to = _reply_address(read.result)
+            to = _draft_to(draft) or _reply_address(read.result)
             lines.append(say["draft"].format(to=to) + "\n\n" + reply)
         else:
             lines.append(_joined(say["draft_failed"], self._why_not(say, draft)))
@@ -657,7 +657,7 @@ class MailFlow:
     def _facts(self, text: str, read: ToolOutcome) -> Facts | None:
         """Step 3: the meeting and the answer, from the email."""
         email = read.result if isinstance(read.result, dict) else {}
-        sent = _sent(email.get("date")) or self.today
+        sent = _sent(email.get("date"))
         letter = read.for_model
         if len(letter) > MAX_EMAIL_CHARS + 1000:
             letter = letter[: MAX_EMAIL_CHARS + 1000]
@@ -665,7 +665,12 @@ class MailFlow:
             {
                 "role": "system",
                 "content": f"{EXTRACT_PROMPT}\n\nToday is {_day(self.today)}. "
-                f"The email was sent on {_day(sent)}.",
+                + (
+                    f"The email was sent on {_day(sent)}."
+                    if sent is not None
+                    # An unreadable Date is not today: "tomorrow" in it is unknown.
+                    else "The day the email was sent is not known."
+                ),
             },
             {"role": "user", "content": f"The user asked: {text}\n\nThe email:\n{letter}"},
         ]
@@ -722,7 +727,10 @@ def _checked(answer: dict[str, Any], *, fallback_title: str) -> Facts:
 
     # A title and a place are one line in the Herkos window: no breaks or direction marks.
     title = plain_line(text("title", MAX_TITLE) or fallback_title)[:MAX_TITLE]
-    day, start_time, end_time = text("date", 10), text("start_time", 5), text("end_time", 5)
+    # One day only: "2026-11-27, 2026-11-28" is not the first of them.
+    day = text("date", 11)
+    day = day if len(day) <= 10 else ""
+    start_time, end_time = text("start_time", 5), text("end_time", 5)
     day = _fixed_day(day, text("weekday", 10), answer.get("day_of_month"))
     start = end = ""
     if _DAY.match(day) and _TIME.match(start_time):
@@ -768,6 +776,19 @@ def _fixed_day(day: str, weekday: str, day_of_month: Any) -> str:
             if fits(d):
                 return d.isoformat()
     return day
+
+
+def _draft_to(draft: ToolOutcome) -> str:
+    """Whom the saved draft is to: what the person saw in the Herkos window.
+
+    Gloxi may have put an address the person wrote in place of the email's
+    sender (tools._MailSeen); the answer has to name that one, not the sender.
+    """
+    arguments = draft.arguments if isinstance(draft.arguments, dict) else {}
+    to = arguments.get("to")
+    to = [to] if isinstance(to, str) else to if isinstance(to, list) else []
+    got = [a for _, a in getaddresses([str(t) for t in to]) if "@" in a]
+    return ", ".join(got)
 
 
 def _reply_address(email: dict[str, Any]) -> str:

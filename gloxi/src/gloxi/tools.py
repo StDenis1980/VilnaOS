@@ -175,6 +175,9 @@ class ToolOutcome:
     # What the program returned, for Gloxi's own fixed steps (gloxi.mail_flow);
     # the model gets only ``for_model``.
     result: Any = field(default=None, compare=False, repr=False)
+    # The arguments Herkos was asked with, after Gloxi filled them in: what
+    # the person saw in its window (gloxi.mail_flow tells them the same).
+    arguments: Any = field(default=None, compare=False, repr=False)
 
     def summary(self) -> str:
         what = f"{self.label}: {self.operation}"
@@ -595,7 +598,7 @@ class FileTools:
             return _error(op.name, where, f"Herkos refused the request: {exc}")
         if tool == MAIL_TOOL and isinstance(answer, dict) and answer.get("code") == "allowed":
             self._mail.note(op.name, answer.get("result"), arguments)
-        return _from_answer(op, where, answer, tool)
+        return replace(_from_answer(op, where, answer, tool), arguments=arguments)
 
     def heard(self, text: str) -> None:
         """The person's own message: the addresses they wrote are theirs to choose."""
@@ -851,6 +854,7 @@ class _MailSeen:
             elif len(self.accounts) == 1:
                 out["account"] = self.accounts[0]
         self._to_asked(operation, out)
+        self._copies_known(operation, out)
         # A send of the draft saved: the draft's people, whom the person saw in
         # its Herkos window, not ones the model wrote again (marcia@ for
         # marta@, Qwen3 4B, pl, VM check after PR #232).
@@ -917,6 +921,28 @@ class _MailSeen:
             and (same_people or moved)
             and self._like_draft(message)
         )
+
+    def _copies_known(self, operation: str, message: dict[str, Any]) -> None:
+        """Copies only to people the person named or who are on the email read.
+
+        A hidden copy is easy to miss in the Herkos window; one the model made
+        up (or an email told it to add) is left out.
+        """
+        if operation not in ("send", "save_draft"):
+            return
+        known = self.said | self.others | {self.sender}
+        for k in ("cc", "bcc"):
+            known |= _addresses(self.draft.get(k))
+        for k in ("cc", "bcc"):
+            value = message.get(k)
+            if value is None:
+                continue
+            items = [value] if isinstance(value, str) else value if isinstance(value, list) else []
+            kept = [v for v in items if parseaddr(str(v))[1].casefold() in known]
+            if kept:
+                message[k] = kept
+            else:
+                message.pop(k)
 
     def _to_asked(self, operation: str, message: dict[str, Any]) -> None:
         """The address the person wrote in this message, not the one the model fell back on.
