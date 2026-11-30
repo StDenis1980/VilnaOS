@@ -155,6 +155,41 @@ PRIVACY_TEXT = (
     "names and numbers before anything leaves the computer. One question here is yours "
     "alone, so I do not answer it for you: choose below."
 )
+# One question, one card (designer's P4, item 49): the answers the step has,
+# as buttons under Gloxi's question. A press saves the answer without the
+# model, like a typed «так»; writing to Gloxi still works.
+CHOICES = "Answers"
+RECOMMENDED = "Recommended"
+ERASES = "Erases everything on it"
+DISK_CHOICE = "{model}, {size} GB"
+DISK_UNNAMED = "Disk {name}, {size} GB"
+DISK_EMPTY = "Empty"
+DISK_HOLDS = "On it: {what}"
+ERASE_DISK = "Erase it and install Vilna"
+MANUAL_HINT = "Your own layout in the partition editor"
+WIFI_SECURED = "Wi-Fi with a password"
+WIFI_OPEN = "Wi-Fi without a password"
+OFFLINE_HINT = "Everything for installing is on the USB stick"
+TPM_HINT = "Opens by itself on this computer; a recovery key if something changes"
+TPM_PIN_HINT = "The same, plus a PIN at every start"
+PASS_HINT = "You type it at every start"
+NONE_HINT = "Anyone with the disk can read your files"
+TIME_YES = "Yes, that is right"
+TIME_OTHER = "Another time zone"
+TIME_OTHER_ASK = "Name your city or country, and I will find its time zone."
+BACK = "Back"
+# Old files (6) and old encrypted data (7) after «Erase it» on the card: a fixed
+# question with two answers, so the press does not wait for the model.
+OLD_FILES_QUESTION = (
+    "Everything on this disk will be erased: {what}. This version cannot move files, so "
+    "copy anything you need to another disk or a USB stick first. Go on?"
+)
+OLD_ENCRYPTED_QUESTION = (
+    "Part of this disk is encrypted. Once it is erased, nobody can read it, even with its "
+    "key. If you need files from it, start the old system and copy them first. Go on?"
+)
+OLD_GO = "Go on, I have what I need"
+OLD_OTHER = "Change the disk choice"
 # Crash reports (ADR 0018 section 3): one question for the whole system,
 # three equal answers and none chosen in advance. The wizard, the chat card,
 # the plan panel and the Herkos screen all use these words.
@@ -334,6 +369,30 @@ TEXTS = (
     CRASH_WHAT,
     CRASH_NEEDED,
     CRASH_SUMMARY,
+    CHOICES,
+    RECOMMENDED,
+    ERASES,
+    DISK_CHOICE,
+    DISK_UNNAMED,
+    DISK_EMPTY,
+    DISK_HOLDS,
+    ERASE_DISK,
+    MANUAL_HINT,
+    WIFI_SECURED,
+    WIFI_OPEN,
+    OFFLINE_HINT,
+    TPM_HINT,
+    TPM_PIN_HINT,
+    PASS_HINT,
+    NONE_HINT,
+    TIME_YES,
+    TIME_OTHER,
+    TIME_OTHER_ASK,
+    BACK,
+    OLD_FILES_QUESTION,
+    OLD_ENCRYPTED_QUESTION,
+    OLD_GO,
+    OLD_OTHER,
     *SECTIONS.values(),
 )
 
@@ -819,12 +878,25 @@ def wait_ready(
 
 
 @dataclass
+class Choice:
+    """One answer on a card: what it says, and the plan function a press calls."""
+
+    key: str
+    title: str
+    hint: str = ""
+    tag: str = ""  # "recommended" or "erases"
+    function: str | None = None  # None: the answer goes to Gloxi in words
+    args: dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass
 class Reply:
     text: str
     step: Step
     plan: dict[str, Any]
     needs: list[str]  # what the window must show: protected fields, the editor, confirm
     failed: bool = False
+    choices: list[Choice] = field(default_factory=list)  # the card under the question
 
 
 @dataclass
@@ -1046,12 +1118,23 @@ class Conversation:
                 return self._save("plan_set_time", self._suggested_time())
         return None
 
-    def _only_disk(self) -> dict[str, Any] | None:
+    def _disks(self) -> list[dict[str, Any]]:
+        """The disks Vilna can go on: not the USB stick it runs from, not an empty slot.
+
+        S7 on KLX (2026-11-20): a card reader showed a 0 B LUN next to the 119 GB
+        card, with the same by-id; Gloxi chose the empty one."""
         if self.state.survey is None:
             ok, data = self.tools.call("disks_survey")
             if ok and isinstance(data, dict):
                 self.state.survey = data
-        disks = [d for d in (self.state.survey or {}).get("disks", []) if not d.get("boot_medium")]
+        return [
+            d
+            for d in (self.state.survey or {}).get("disks", [])
+            if not d.get("boot_medium") and isinstance(d.get("size"), int) and d["size"] > 0
+        ]
+
+    def _only_disk(self) -> dict[str, Any] | None:
+        disks = self._disks()
         return disks[0] if len(disks) == 1 else None
 
     def _save(self, name: str, args: dict[str, Any], said: list[str] | None = None) -> Reply | None:
@@ -1066,6 +1149,10 @@ class Conversation:
         self.refresh()
         if self.state.focus == before:
             self.state.focus = None
+        return self._next_question(before, said)
+
+    def _next_question(self, before: str, said: list[str] | None) -> Reply:
+        """After an answer: a protected field, the next step's question, or the model."""
         said = list(said or [])
         new = [n for n in self.needs() if n in TYPE_SECRET]
         if new:
@@ -1173,6 +1260,208 @@ class Conversation:
             out.append("pin")
         return out
 
+    # one question, one card
+
+    def choices(self) -> list[Choice]:
+        """The answers of the current step, for buttons; none while a protected field
+        waits or when the step's answers are words (languages, the name)."""
+        step = self.current().key
+        if any(n in TYPE_SECRET for n in self.needs()):
+            return []
+        if step == "network":
+            return self._network_choices()
+        if step in ("survey", "disk"):
+            return self._disk_choices()
+        if step == "encryption":
+            return self._encryption_choices()
+        if step in ("old_files", "old_encrypted"):
+            go = Choice("old_go", self.texts(OLD_GO), "", "erases", "conversation_next")
+            other = Choice("old_other", self.texts(OLD_OTHER), "", "", "conversation_goto")
+            return [go, other]
+        if step == "time":
+            suggested = self._suggested_time()
+            return [
+                Choice(
+                    "time_yes",
+                    self.texts(TIME_YES),
+                    suggested["timezone"],
+                    "recommended",
+                    "plan_set_time",
+                    suggested,
+                ),
+                Choice("time_other", self.texts(TIME_OTHER)),
+            ]
+        return []
+
+    def _network_choices(self) -> list[Choice]:
+        ok, scan = self.tools.call("network_scan")
+        scan = scan if ok and isinstance(scan, dict) else {}
+        out = []
+        if scan.get("wired"):
+            out.append(
+                Choice("wired", self.texts(WIRED), "", "", "plan_set_network", {"mode": "wired"})
+            )
+        for net in (scan.get("wifi") or [])[:6]:
+            ssid = str(net.get("ssid") or "")
+            if not ssid:
+                continue
+            hint = self.texts(WIFI_SECURED if net.get("secured") else WIFI_OPEN)
+            args = {"mode": "wifi", "ssid": ssid}
+            out.append(Choice(f"wifi:{ssid}", ssid, hint, "", "plan_set_network", args))
+        offline = {"mode": "offline"}
+        hint = self.texts(OFFLINE_HINT)
+        out.append(Choice("offline", self.texts(OFFLINE), hint, "", "plan_set_network", offline))
+        return out
+
+    def disk_title(self, disk: dict[str, Any]) -> str:
+        """«Samsung SSD 970, 512 GB»: the model and size, not the by-id name (Denys, 20.11)."""
+        size = round(disk.get("size", 0) / (1 << 30))
+        if disk.get("model"):
+            return self.texts(DISK_CHOICE).format(model=disk["model"], size=size)
+        return self.texts(DISK_UNNAMED).format(name=disk.get("name"), size=size)
+
+    def disk_hint(self, disk: dict[str, Any]) -> str:
+        """What is on it: systems and the names of its volumes («KALI LINUX»)."""
+        parts = disk.get("partitions") or []
+        what = [str(s) for s in disk.get("systems") or []]
+        # Volumes a person named or knows («KALI LINUX»), not the boot or recovery ones.
+        named = [p for p in parts if p.get("label") and p.get("kind") in ("data", "unknown")]
+        what += [f"«{p['label']}»" for p in named]
+        if not what and any(p.get("holds_data") for p in parts):
+            what.append(self.texts(FILES))
+        if not what:
+            return self.texts(DISK_EMPTY)
+        return self.texts(DISK_HOLDS).format(what=", ".join(dict.fromkeys(what)))
+
+    def _disk_choices(self) -> list[Choice]:
+        out = []
+        disks = self._disks()
+        for disk in disks:
+            holds = bool(disk.get("systems")) or any(
+                p.get("holds_data") for p in disk.get("partitions") or []
+            )
+            title = self.disk_title(disk)
+            if len(disks) == 1:
+                title = self.texts(ERASE_DISK)
+            hint = self.disk_hint(disk)
+            if len(disks) == 1 and holds:
+                hint = f"{self.disk_title(disk)} · {hint}"
+            elif len(disks) == 1:
+                hint = self.disk_title(disk)
+            tag = "erases" if holds else ("recommended" if len(disks) == 1 else "")
+            args = {"target": disk["id"], "layout": "replace"}
+            out.append(Choice(f"replace:{disk['id']}", title, hint, tag, "plan_set_disk", args))
+        if len(disks) == 1:
+            args = {"target": disks[0]["id"], "layout": "manual"}
+            manual = Choice(
+                f"manual:{disks[0]['id']}",
+                self.texts(MANUAL),
+                self.texts(MANUAL_HINT),
+                "",
+                "plan_set_disk",
+                args,
+            )
+            out.append(manual)
+        return out
+
+    def _encryption_choices(self) -> list[Choice]:
+        ok, hw = self.tools.call("hardware_describe")
+        tpm = ok and isinstance(hw, dict) and hw.get("tpm") == 2
+        out = []
+        if tpm:
+            out += [
+                Choice(
+                    "tpm2",
+                    self.texts(ENCRYPT_TPM),
+                    self.texts(TPM_HINT),
+                    "recommended",
+                    "plan_set_encryption",
+                    {"method": "tpm2"},
+                ),
+                Choice(
+                    "tpm2-pin",
+                    self.texts(ENCRYPT_TPM_PIN),
+                    self.texts(TPM_PIN_HINT),
+                    "",
+                    "plan_set_encryption",
+                    {"method": "tpm2-pin"},
+                ),
+            ]
+        out += [
+            Choice(
+                "passphrase",
+                self.texts(ENCRYPT_PASS),
+                self.texts(PASS_HINT),
+                "" if tpm else "recommended",
+                "plan_set_encryption",
+                {"method": "passphrase"},
+            ),
+            Choice(
+                "none",
+                self.texts(NOT_ENCRYPTED),
+                self.texts(NONE_HINT),
+                "",
+                "plan_set_encryption",
+                {"method": "none"},
+            ),
+        ]
+        return out
+
+    def choose(self, key: str) -> Reply:
+        """The person pressed an answer on the card: saved as said, without the model."""
+        self.refresh()
+        self._fetched.clear()
+        choice = next((c for c in self.choices() if c.key == key), None)
+        if choice is None:
+            # The card is from an earlier question: say the current one again.
+            return self.resume()
+        self.history.append({"role": "user", "content": choice.title})
+        self._log("person", choice.title, self.current().key)
+        if choice.function is None:
+            ask = self.texts(TIME_OTHER_ASK)
+            self.history.append({"role": "assistant", "content": ask})
+            reply = self._reply(ask)
+            reply.choices = []  # the answer is words now
+            return reply
+        if choice.function == "conversation_next":
+            before = self.current().key
+            self.state.passed.add(before)
+            self.state.focus = None
+            return self._next_question(before, [])
+        if choice.function == "conversation_goto":
+            self.goto("disk")
+            return self.resume()
+        said = [self.texts(NO_ENCRYPTION)] if choice.args == {"method": "none"} else None
+        if choice.function == "plan_set_disk":
+            # A new disk: its old files are asked about again (as in _run).
+            self.state.passed.discard("old_files")
+            self.state.passed.discard("old_encrypted")
+        reply = self._save(choice.function, choice.args, said)
+        if reply is None:
+            # The plan refused it (the validator says why): the model explains.
+            return self._answer(fresh=True)
+        return reply
+
+    def previous(self) -> str | None:
+        """The step before the current one that the person can go back to, or None."""
+        keys = [s.key for s in STEPS]
+        now = self.current().key
+        for key in reversed(keys[: keys.index(now)]):
+            if key in ("intro", "survey", "install"):
+                continue
+            if key in ("old_files", "old_encrypted") and not self._applies(key):
+                continue
+            return key
+        return None
+
+    def back(self) -> Reply | None:
+        """«Back» or Esc: the step before, asked again; None at the first question."""
+        key = self.previous()
+        if key is None:
+            return None
+        self.goto(key)
+        return self.resume()
+
     def question(self, step: Step) -> str | None:
         """The step's first question as fixed text, or None when only the model can ask it."""
         key = step.key
@@ -1187,6 +1476,10 @@ class Conversation:
             # «Як ви хочете використовувати цей диск?» without a suggestion, and «так»
             # went nowhere. The fixed question says what is on it and what to do.
             return self._disk_question()
+        if key == "old_files" and self._applies(key):
+            return self.texts(OLD_FILES_QUESTION).format(what=self._old_what())
+        if key == "old_encrypted" and self._applies(key):
+            return self.texts(OLD_ENCRYPTED_QUESTION)
         if key == "encryption":
             ok, hw = self.tools.call("hardware_describe")
             tpm = ok and isinstance(hw, dict) and hw.get("tpm") == 2
@@ -1202,13 +1495,17 @@ class Conversation:
             return self.texts(PRIVACY_TEXT)
         return None
 
+    def _old_what(self) -> str:
+        """The systems on the chosen disk, or «files»."""
+        target = (self.plan.get("disk") or {}).get("target")
+        disks = (self.state.survey or {}).get("disks", [])
+        disk = next((d for d in disks if d.get("id") == target), {})
+        systems = [str(s) for s in disk.get("systems") or []]
+        return ", ".join(systems) if systems else self.texts(FILES)
+
     def _disk_question(self) -> str:
         """With one disk to choose, say what it holds, so «ok» is an answer to that."""
-        if self.state.survey is None:
-            ok, data = self.tools.call("disks_survey")
-            if ok and isinstance(data, dict):
-                self.state.survey = data
-        disks = [d for d in (self.state.survey or {}).get("disks", []) if not d.get("boot_medium")]
+        disks = self._disks()
         if len(disks) != 1:
             return self.texts(DISK_QUESTION)
         disk = disks[0]
@@ -1451,7 +1748,7 @@ class Conversation:
             return "not started yet"
 
     def _reply(self, text: str, *, failed: bool = False) -> Reply:
-        reply = Reply(text, self.current(), self.plan, self.needs(), failed)
+        reply = Reply(text, self.current(), self.plan, self.needs(), failed, self.choices())
         self._log("gloxi", text, reply.step.key)
         return reply
 

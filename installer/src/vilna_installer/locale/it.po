@@ -865,3 +865,69 @@ msgstr "Layout della tastiera: {name}"
 
 msgid "Write your name without «,» and «:», for example «Olena Shevchenko»."
 msgstr "Scrivi il tuo nome senza «,» e «:», per esempio «Olena Shevchenko»."
+
+msgid "Answers"
+msgstr "Risposte"
+
+msgid "Recommended"
+msgstr "Consigliato"
+
+msgid "Erases everything on it"
+msgstr "Cancella tutto ciò che contiene"
+
+msgid "{model}, {size} GB"
+msgstr "{model}, {size} GB"
+
+msgid "Disk {name}, {size} GB"
+msgstr "Disco {name}, {size} GB"
+
+msgid "On it: {what}"
+msgstr "Contiene: {what}"
+
+msgid "Erase it and install Vilna"
+msgstr "Cancellalo e installa Vilna"
+
+msgid "Your own layout in the partition editor"
+msgstr "La tua suddivisione nell'editor delle partizioni"
+
+msgid "Wi-Fi with a password"
+msgstr "Wi-Fi con password"
+
+msgid "Wi-Fi without a password"
+msgstr "Wi-Fi senza password"
+
+msgid "Everything for installing is on the USB stick"
+msgstr "Tutto il necessario per l'installazione è sulla chiavetta USB"
+
+msgid "Opens by itself on this computer; a recovery key if something changes"
+msgstr "Si apre da solo su questo computer; una chiave di ripristino se qualcosa cambia"
+
+msgid "The same, plus a PIN at every start"
+msgstr "Lo stesso, più un PIN a ogni avvio"
+
+msgid "You type it at every start"
+msgstr "La digiti a ogni avvio"
+
+msgid "Anyone with the disk can read your files"
+msgstr "Chiunque abbia il disco può leggere i tuoi file"
+
+msgid "Yes, that is right"
+msgstr "Sì, è giusto"
+
+msgid "Another time zone"
+msgstr "Un altro fuso orario"
+
+msgid "Name your city or country, and I will find its time zone."
+msgstr "Dimmi la tua città o il tuo paese e troverò il fuso orario."
+
+msgid "Everything on this disk will be erased: {what}. This version cannot move files, so copy anything you need to another disk or a USB stick first. Go on?"
+msgstr "Tutto ciò che è su questo disco verrà cancellato: {what}. Questa versione non può spostare i file, quindi copia prima ciò che ti serve su un altro disco o su una chiavetta USB. Continuiamo?"
+
+msgid "Part of this disk is encrypted. Once it is erased, nobody can read it, even with its key. If you need files from it, start the old system and copy them first. Go on?"
+msgstr "Una parte di questo disco è cifrata. Una volta cancellata, nessuno potrà leggerla, nemmeno con la sua chiave. Se ti servono file da lì, avvia il vecchio sistema e copiali prima. Continuiamo?"
+
+msgid "Go on, I have what I need"
+msgstr "Continua, ho ciò che mi serve"
+
+msgid "Change the disk choice"
+msgstr "Cambia la scelta del disco"

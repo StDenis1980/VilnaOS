@@ -865,3 +865,69 @@ msgstr "Teklatu-diseinua: {name}"
 
 msgid "Write your name without «,» and «:», for example «Olena Shevchenko»."
 msgstr "Idatzi zure izena «,» eta «:» gabe, adibidez «Olena Shevchenko»."
+
+msgid "Answers"
+msgstr "Erantzunak"
+
+msgid "Recommended"
+msgstr "Gomendatua"
+
+msgid "Erases everything on it"
+msgstr "Bertan dagoen guztia ezabatzen du"
+
+msgid "{model}, {size} GB"
+msgstr "{model}, {size} GB"
+
+msgid "Disk {name}, {size} GB"
+msgstr "{name} diskoa, {size} GB"
+
+msgid "On it: {what}"
+msgstr "Bertan: {what}"
+
+msgid "Erase it and install Vilna"
+msgstr "Ezabatu eta instalatu Vilna"
+
+msgid "Your own layout in the partition editor"
+msgstr "Zure banaketa partizio-editorean"
+
+msgid "Wi-Fi with a password"
+msgstr "Wi-Fi pasahitzarekin"
+
+msgid "Wi-Fi without a password"
+msgstr "Wi-Fi pasahitzik gabe"
+
+msgid "Everything for installing is on the USB stick"
+msgstr "Instalatzeko behar den guztia USB memorian dago"
+
+msgid "Opens by itself on this computer; a recovery key if something changes"
+msgstr "Ordenagailu honetan bere kabuz irekitzen da; berreskuratze-gakoa zerbait aldatzen bada"
+
+msgid "The same, plus a PIN at every start"
+msgstr "Gauza bera, eta PIN bat abiaraztean aldi oro"
+
+msgid "You type it at every start"
+msgstr "Abiaraztean aldi oro idazten duzu"
+
+msgid "Anyone with the disk can read your files"
+msgstr "Diskoa duen edonork irakur ditzake zure fitxategiak"
+
+msgid "Yes, that is right"
+msgstr "Bai, zuzena da"
+
+msgid "Another time zone"
+msgstr "Beste ordu-eremu bat"
+
+msgid "Name your city or country, and I will find its time zone."
+msgstr "Esan zure hiria edo herrialdea, eta haren ordu-eremua aurkituko dut."
+
+msgid "Everything on this disk will be erased: {what}. This version cannot move files, so copy anything you need to another disk or a USB stick first. Go on?"
+msgstr "Disko honetako guztia ezabatuko da: {what}. Bertsio honek ezin ditu fitxategiak lekuz aldatu; beraz, kopiatu lehenik behar duzuna beste disko batera edo USB memoria batera. Jarraituko dugu?"
+
+msgid "Part of this disk is encrypted. Once it is erased, nobody can read it, even with its key. If you need files from it, start the old system and copy them first. Go on?"
+msgstr "Disko honen zati bat zifratuta dago. Ezabatu ondoren, inork ezin izango du irakurri, ezta bere gakoarekin ere. Hango fitxategiak behar badituzu, abiarazi sistema zaharra eta kopiatu lehenik. Jarraituko dugu?"
+
+msgid "Go on, I have what I need"
+msgstr "Jarraitu, behar dudana badut"
+
+msgid "Change the disk choice"
+msgstr "Aldatu diskoaren aukera"

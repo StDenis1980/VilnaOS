@@ -451,3 +451,73 @@ def test_after_a_protected_field_the_focus_goes_to_the_message_entry(plan_path):
     focus = win.get_focus()
     assert focus is win.entry or (focus is not None and focus.is_ancestor(win.entry))
     assert spin(lambda: win.at_end)
+
+
+class Choosing(Talk):
+    """A conversation at the disk step with a card, and a step to go back to."""
+
+    def __init__(self, plan_path):
+        super().__init__(plan_path)
+        self.pressed = []
+        self.backs = 0
+        self.first = False
+
+    def _card_reply(self, text, step):
+        reply = self._reply(text, step)
+        reply.choices = [
+            conv.Choice("replace:x", "Erase it and install Vilna", "Demo SSD, 512 GB", "erases"),
+            conv.Choice("manual:x", "Manual layout", "Your own layout"),
+        ]
+        return reply
+
+    def opening(self):
+        return self._card_reply("What shall we do with the disk?", "disk")
+
+    def choose(self, key):
+        self.pressed.append(key)
+        return self._reply("Shall I encrypt it?", "encryption")
+
+    def previous(self):
+        return None if self.first else "network"
+
+    def back(self):
+        self.backs += 1
+        return self._card_reply("Shall we connect to a network now?", "network")
+
+
+def test_one_question_one_card_and_a_press_answers_it(plan_path):
+    """Designer's P4, item 49: the answers as buttons; the earlier card is history."""
+    talk = Choosing(plan_path)
+    win = window(plan_path, talk=talk)
+    assert spin(lambda: "What shall we do with the disk?" in bubbles(win))
+    (card,) = cards(win)
+    erase, manual = list(card)  # in the card's order
+    texts = [w.get_label() for w in descendants(erase) if isinstance(w, Gtk.Label)]
+    assert "Demo SSD, 512 GB" in texts and win._(conv.ERASES) in texts
+    erase.emit("clicked")
+    assert spin(lambda: not win.busy)
+    assert talk.pressed == ["replace:x"]
+    assert bubbles(win)[-2:] == ["Erase it and install Vilna", "Shall I encrypt it?"]
+    assert not card.get_sensitive() and win.choice_card is None
+    erase.emit("clicked")  # an answered card does nothing
+    spin(lambda: False, 0.2)
+    assert talk.pressed == ["replace:x"]
+
+
+def test_back_and_escape_ask_the_question_before(plan_path):
+    from gi.repository import Gdk
+
+    talk = Choosing(plan_path)
+    win = window(plan_path, talk=talk)
+    assert spin(lambda: "What shall we do with the disk?" in bubbles(win))
+    win.back.emit("clicked")
+    assert spin(lambda: not win.busy) and talk.backs == 1
+    assert bubbles(win)[-2:] == [win._(conv.BACK), "Shall we connect to a network now?"]
+    first, second = cards(win)
+    assert not first.get_sensitive() and second.get_sensitive()
+    assert win._on_key(None, Gdk.KEY_Escape, 0, Gdk.ModifierType(0))
+    assert spin(lambda: not win.busy) and talk.backs == 2
+    # At the first question Esc is left to whoever else wants it.
+    talk.first = True
+    assert not win._on_key(None, Gdk.KEY_Escape, 0, Gdk.ModifierType(0))
+    assert talk.backs == 2

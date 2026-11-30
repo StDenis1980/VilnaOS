@@ -865,3 +865,69 @@ msgstr "Rozložení klávesnice: {name}"
 
 msgid "Write your name without «,» and «:», for example «Olena Shevchenko»."
 msgstr "Napište jméno bez «,» a «:», například «Olena Shevchenko»."
+
+msgid "Answers"
+msgstr "Odpovědi"
+
+msgid "Recommended"
+msgstr "Doporučeno"
+
+msgid "Erases everything on it"
+msgstr "Smaže vše, co na něm je"
+
+msgid "{model}, {size} GB"
+msgstr "{model}, {size} GB"
+
+msgid "Disk {name}, {size} GB"
+msgstr "Disk {name}, {size} GB"
+
+msgid "On it: {what}"
+msgstr "Na něm: {what}"
+
+msgid "Erase it and install Vilna"
+msgstr "Smazat ho a nainstalovat Vilna"
+
+msgid "Your own layout in the partition editor"
+msgstr "Vlastní rozdělení v editoru oddílů"
+
+msgid "Wi-Fi with a password"
+msgstr "Wi-Fi s heslem"
+
+msgid "Wi-Fi without a password"
+msgstr "Wi-Fi bez hesla"
+
+msgid "Everything for installing is on the USB stick"
+msgstr "Vše pro instalaci je na USB disku"
+
+msgid "Opens by itself on this computer; a recovery key if something changes"
+msgstr "Na tomto počítači se otevře sám; klíč pro obnovení, pokud se něco změní"
+
+msgid "The same, plus a PIN at every start"
+msgstr "Totéž, navíc PIN při každém spuštění"
+
+msgid "You type it at every start"
+msgstr "Zadáváte ji při každém spuštění"
+
+msgid "Anyone with the disk can read your files"
+msgstr "Kdokoli s tímto diskem si přečte vaše soubory"
+
+msgid "Yes, that is right"
+msgstr "Ano, je to správně"
+
+msgid "Another time zone"
+msgstr "Jiné časové pásmo"
+
+msgid "Name your city or country, and I will find its time zone."
+msgstr "Napište své město nebo zemi a já najdu časové pásmo."
+
+msgid "Everything on this disk will be erased: {what}. This version cannot move files, so copy anything you need to another disk or a USB stick first. Go on?"
+msgstr "Vše na tomto disku bude smazáno: {what}. Tato verze neumí přesouvat soubory, proto nejdřív zkopírujte, co potřebujete, na jiný disk nebo flash disk. Pokračovat?"
+
+msgid "Part of this disk is encrypted. Once it is erased, nobody can read it, even with its key. If you need files from it, start the old system and copy them first. Go on?"
+msgstr "Část tohoto disku je šifrovaná. Po smazání ji nikdo nepřečte, ani s klíčem. Pokud z ní potřebujete soubory, spusťte starý systém a nejdřív je zkopírujte. Pokračovat?"
+
+msgid "Go on, I have what I need"
+msgstr "Pokračovat, mám, co potřebuji"
+
+msgid "Change the disk choice"
+msgstr "Změnit volbu disku"

@@ -392,3 +392,38 @@ def test_a_wifi_network_can_be_chosen_after_without_a_network(plan_path):
     assert not any(n.get_active() for n in networks)
     win.step(+1)
     assert plans.load(plan_path)["network"] == {"mode": "offline"}
+
+
+def test_the_wifi_password_is_above_the_list_of_networks(plan_path):
+    """S7 on KLX (2026-11-22, 25): under a long list the password field was out of sight."""
+    win = window(plan_path)
+    win.go("network", strict=False)
+    win.present()
+    radios = lambda: [c for c in _all(win, Gtk.CheckButton) if c.get_parent() is not None]  # noqa: E731
+    assert spin(lambda: len(radios()) > 1)
+    _offline, home, _cafe = radios()
+    home.set_active(True)  # DemoHome has a password
+    (password,) = [e for e in _all(win, Adw.PasswordEntryRow) if e.get_visible()]
+    groups = [g for g in _all(win, Adw.PreferencesGroup) if g.get_visible()]
+    above = next(g for g in groups if password.is_ancestor(g))
+    below = next(g for g in groups if home.is_ancestor(g))
+    assert groups.index(above) < groups.index(below)
+
+
+def test_the_network_the_live_session_is_on_is_chosen_and_needs_no_password(plan_path, monkeypatch):
+    """Build12.29 on KLX (2026-11-25): the connected network looked like the others."""
+    from vilna_mcp_installer.machine import DemoMachine
+
+    nets = [{"ssid": "Home", "secured": True, "signal": 70, "connected": True}]
+    monkeypatch.setattr(DemoMachine, "networks", lambda self: nets)
+    win = window(plan_path)
+    win.go("network", strict=False)
+    win.present()
+    radios = lambda: [c for c in _all(win, Gtk.CheckButton) if c.get_parent() is not None]  # noqa: E731
+    assert spin(lambda: len(radios()) > 1)
+    _offline, home = radios()
+    assert home.get_active()
+    assert not any(e.get_visible() for e in _all(win, Adw.PasswordEntryRow))
+    win.step(+1)
+    net = plans.load(plan_path)["network"]
+    assert (net["mode"], net["wifi"], net["secret"]) == ("wifi", "Home", plans.ENTERED)

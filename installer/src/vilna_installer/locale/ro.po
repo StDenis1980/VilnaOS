@@ -865,3 +865,69 @@ msgstr "Aranjamentul tastaturii: {name}"
 
 msgid "Write your name without «,» and «:», for example «Olena Shevchenko»."
 msgstr "Scrie numele fără «,» și «:», de exemplu «Olena Shevchenko»."
+
+msgid "Answers"
+msgstr "Răspunsuri"
+
+msgid "Recommended"
+msgstr "Recomandat"
+
+msgid "Erases everything on it"
+msgstr "Șterge tot ce este pe el"
+
+msgid "{model}, {size} GB"
+msgstr "{model}, {size} GB"
+
+msgid "Disk {name}, {size} GB"
+msgstr "Disc {name}, {size} GB"
+
+msgid "On it: {what}"
+msgstr "Pe el: {what}"
+
+msgid "Erase it and install Vilna"
+msgstr "Șterge-l și instalează Vilna"
+
+msgid "Your own layout in the partition editor"
+msgstr "Propria împărțire în editorul de partiții"
+
+msgid "Wi-Fi with a password"
+msgstr "Wi-Fi cu parolă"
+
+msgid "Wi-Fi without a password"
+msgstr "Wi-Fi fără parolă"
+
+msgid "Everything for installing is on the USB stick"
+msgstr "Tot ce trebuie pentru instalare este pe stick-ul USB"
+
+msgid "Opens by itself on this computer; a recovery key if something changes"
+msgstr "Se deschide singur pe acest calculator; o cheie de recuperare dacă se schimbă ceva"
+
+msgid "The same, plus a PIN at every start"
+msgstr "La fel, plus un PIN la fiecare pornire"
+
+msgid "You type it at every start"
+msgstr "O tastați la fiecare pornire"
+
+msgid "Anyone with the disk can read your files"
+msgstr "Oricine are discul vă poate citi fișierele"
+
+msgid "Yes, that is right"
+msgstr "Da, e corect"
+
+msgid "Another time zone"
+msgstr "Alt fus orar"
+
+msgid "Name your city or country, and I will find its time zone."
+msgstr "Spuneți-mi orașul sau țara și voi găsi fusul orar."
+
+msgid "Everything on this disk will be erased: {what}. This version cannot move files, so copy anything you need to another disk or a USB stick first. Go on?"
+msgstr "Tot ce este pe acest disc va fi șters: {what}. Această versiune nu poate muta fișiere, așa că mai întâi copiați ce vă trebuie pe alt disc sau pe un stick USB. Continuăm?"
+
+msgid "Part of this disk is encrypted. Once it is erased, nobody can read it, even with its key. If you need files from it, start the old system and copy them first. Go on?"
+msgstr "O parte din acest disc este criptată. După ștergere, nimeni nu o va mai putea citi, nici cu cheia ei. Dacă aveți nevoie de fișiere de acolo, porniți vechiul sistem și copiați-le mai întâi. Continuăm?"
+
+msgid "Go on, I have what I need"
+msgstr "Continuă, am tot ce îmi trebuie"
+
+msgid "Change the disk choice"
+msgstr "Schimbă alegerea discului"
