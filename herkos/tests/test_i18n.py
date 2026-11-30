@@ -130,7 +130,7 @@ def test_preview_of_an_app_reads_in_ukrainian(ukrainian):
     )
     assert lines == [
         "Підтверджено: ні: Flathub не перевіряв, хто її робить",
-        "У «Рекомендовано Vilna»: так (media)",
+        "У добірці «Рекомендує Вільна»: так (media)",
         "Матиме доступ до: інтернету й локальної мережі; теки xdg-download (лише читання)",
         "path: /home/a",
     ]

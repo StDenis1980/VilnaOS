@@ -923,7 +923,6 @@ fn dbus_paths_follow_the_specification() {
     let at_limit = format!("/{}", "a".repeat(254));
     for ok in [
         "/".to_owned(),
-        "/*".to_owned(),
         "/a".to_owned(),
         "/a/b_c/D9".to_owned(),
         "/a/*".to_owned(),
@@ -939,6 +938,7 @@ fn dbus_paths_follow_the_specification() {
     }
     for bad in [
         String::new(),
+        "/*".to_owned(),
         "a".to_owned(),
         "*".to_owned(),
         "//".to_owned(),

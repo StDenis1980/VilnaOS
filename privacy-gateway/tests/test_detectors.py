@@ -184,6 +184,13 @@ def test_one_phone_per_line():
     assert [v for k, v in kinds("\n".join(phones)) if k is Kind.PHONE] == phones
 
 
+@pytest.mark.parametrize("sep", ["0671112233 0501112234", "067 111 22 33 050 111 22 34"])
+def test_two_phones_with_only_a_space_between(sep):
+    # Read as one run with too many digits for a phone, both used to stay.
+    phones = [v for k, v in kinds(sep) if k is Kind.PHONE]
+    assert len(phones) == 2 and "".join(phones).replace(" ", "") == sep.replace(" ", "")
+
+
 @pytest.mark.parametrize(
     ("text", "kind"),
     [

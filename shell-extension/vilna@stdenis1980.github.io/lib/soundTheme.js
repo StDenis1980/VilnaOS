@@ -35,7 +35,7 @@ export function indexTheme(theme) {
     return [
         '[Sound Theme]',
         'Name=Vilna (my choice)',
-        'Name[uk]=Vilna (мій вибір)',
+        'Name[uk]=Вільна (мій вибір)',
         `Inherits=${baseTheme(theme)}`,
         'Directories=stereo',
         '',

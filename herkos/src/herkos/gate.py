@@ -143,6 +143,11 @@ def said_problems(said: dict[str, Any]) -> list[str]:
     return [f.description for f in scan(said)]
 
 
+def catalogue_problems(text: str) -> list[str]:
+    """Keros findings in a catalogue manifest's description or summary."""
+    return [f.description for f in scan(text)]
+
+
 def new_action_id() -> str:
     # Time-ordered and unique enough for one journal: ms timestamp + random.
     return f"{int(time.time() * 1000):013x}{secrets.token_hex(6)}"
@@ -195,6 +200,10 @@ class Gate:
             executor = self.tools.get(manifest.tool)
             if executor is None or not self.is_on(manifest.tool):
                 continue
+            # A catalogue manifest's own words reach the model and the
+            # question too: Keros reads them as it reads the server's.
+            builtin = self.manifests.is_builtin(manifest.tool)
+            told = [] if builtin else catalogue_problems(manifest.description)
             ops = []
             for name in sorted(manifest.operations):
                 op = manifest.operations[name]
@@ -204,6 +213,8 @@ class Gate:
                     continue
                 said = server_said(getattr(executor, "entry", lambda _n: None)(name))
                 why = said_problems(said)
+                if not builtin:
+                    why = list(dict.fromkeys([*why, *told, *catalogue_problems(op.summary)]))
                 if why:
                     hidden.append({"tool": manifest.tool, "operation": name, "why": why})
                     continue

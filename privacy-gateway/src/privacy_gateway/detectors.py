@@ -446,6 +446,41 @@ def looks_like_phone(raw: str) -> bool:
     return not _LONE_DATE_RE.search(raw) and not AMOUNT_RE.fullmatch(raw)
 
 
+_GAP_RE = re.compile(r"[^\S\n]+")
+# A phone in its national form: the trunk 0, then a digit that is not 0.
+_NATIONAL_RE = re.compile(r"\(?0[1-9]")
+
+
+def _phones(text: str) -> Iterator[Span]:
+    """Phone numbers, also two typed with only a space between them.
+
+    ``0671112233 0501112234`` reads as one candidate with too many digits for
+    a phone. Rather than drop it (and leave both numbers), it is cut at a space
+    where both sides start as national numbers (``0`` and a digit that is not
+    ``0``) and the left side is a phone; the search goes on after the cut. A
+    card (``4111 1111 1111 1112``) or a run of zeros is not cut.
+    """
+    pos = 0
+    while (m := PHONE_CANDIDATE_RE.search(text, pos)) is not None:
+        raw = m.group(0)
+        pos = m.end()
+        if looks_like_phone(raw):
+            yield m.span()
+            continue
+        if len(_digits(raw)) <= 15 or not _NATIONAL_RE.match(raw):
+            continue
+        for gap in _GAP_RE.finditer(raw):
+            piece = raw[: gap.start()]
+            if (
+                _NATIONAL_RE.match(raw, gap.end())
+                and PHONE_CANDIDATE_RE.fullmatch(piece)
+                and looks_like_phone(piece)
+            ):
+                yield m.start(), m.start() + gap.start()
+                pos = m.start() + gap.start()
+                break
+
+
 def ipv4_ok(raw: str) -> bool:
     parts = raw.split(".")
     return all(int(p) <= 255 and (p == "0" or not p.startswith("0")) for p in parts)
@@ -567,7 +602,7 @@ RULES: tuple[Rule, ...] = (
     Rule(Kind.TAX_ID, _nips),
     Rule(Kind.PASSPORT, _spans(PASSPORT_RE)),
     Rule(Kind.IP, _spans(IPV4_RE, ipv4_ok)),
-    Rule(Kind.PHONE, _spans(PHONE_CANDIDATE_RE, looks_like_phone)),
+    Rule(Kind.PHONE, _phones),
 )
 
 
@@ -674,7 +709,8 @@ def _key_word_near(text: str, start: int, end: int) -> bool:
 
 def _tied(text: str, found: list[Finding], known: frozenset[str]) -> list[Finding]:
     """Drop bare numbers that nothing ties to a person."""
-    bare = [f for f in found if is_bare(f.kind, f.value)]
+    # A set: a text with many bare numbers made list lookups quadratic.
+    bare = {f for f in found if is_bare(f.kind, f.value)}
     if not bare:
         return found
     tie_in_text = any(

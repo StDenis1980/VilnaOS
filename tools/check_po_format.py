@@ -22,7 +22,9 @@ Every translated entry (a non-empty ``msgstr``; for a plural entry, every non-em
   warning. Other ``<...>`` text, such as ``<text>`` in a usage line, is not markup;
 * ``\\n`` and a space at the start and at the end are as in ``msgid`` (warning);
 * if ``msgid`` has Vilna, Gloxi, Herkos, Blavet or Tinta, ``msgstr`` has its stem
-  (Viln, Glox, Herk, Blavet, Tinta): languages decline the names (warning).
+  (Viln, Glox, Herk, Blavet, Tinta): languages decline the names (warning). A language
+  with its own spelling of a name may use that stem instead (``LOCAL_STEMS``: Ukrainian
+  writes Vilna as «Вільна» and declines the word beside it: системи Вільна).
 
 Every catalogue: ``(msgctxt, msgid)`` twice is an error; a fuzzy entry is a warning;
 obsolete ``#~`` entries are one warning with their count; a line that is not valid
@@ -92,6 +94,15 @@ NAME_STEMS = (
     ("Blavet", "Blavet"),
     ("Tinta", "Tinta"),
 )
+
+# A language's own spelling of a name: its stem passes too (Denys, 2026-11-30:
+# the Ukrainian interface calls the system «Вільна»; logo, os-release, package
+# names and the domain stay Vilna).
+LOCAL_STEMS = {
+    ("uk", "Vilna"): "Вільн",
+}
+# The Ukrainian name is never declined: the word beside it is (у системі Вільна).
+DECLINED_VILNA = re.compile(r"\bВільн(?:ої|ій|у|ою)\b")
 
 # Tags of Pango markup and of the HTML that GTK labels and Qt rich text understand.
 MARKUP_TAGS = frozenset(
@@ -466,11 +477,19 @@ def check_edges(path: str, here: str, source: str, translation: str) -> list[Pro
 def check_names(path: str, here: str, source: str, translation: str) -> list[Problem]:
     """The names Vilna, Gloxi, Herkos, Blavet and Tinta keep their stem in a translation."""
     folded = translation.casefold()
-    return [
-        warn(path, f"{here}: msgid has {name}, msgstr has no {stem}…", "names")
-        for name, stem in NAME_STEMS
-        if name in source and stem.casefold() not in folded
-    ]
+    lang = language_of(path)
+    out = []
+    for name, stem in NAME_STEMS:
+        if name not in source or stem.casefold() in folded:
+            continue
+        local = LOCAL_STEMS.get((lang, name))
+        if local is not None and local.casefold() in folded:
+            continue
+        out.append(warn(path, f"{here}: msgid has {name}, msgstr has no {stem}…", "names"))
+    if lang == "uk" and DECLINED_VILNA.search(translation):
+        message = f"{here}: «Вільна» stays in the nominative (системи Вільна, not Вільної)"
+        out.append(warn(path, message, "names"))
+    return out
 
 
 # --- the file ------------------------------------------------------------------

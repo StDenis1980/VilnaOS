@@ -131,6 +131,7 @@ def test_dbus_calls_are_read_and_become_proxy_rules():
         {"path": "org/freedesktop"},
         {"path": "/org//x"},
         {"path": "/org/free-desktop"},
+        {"path": "/*"},
         {"call": "Notify"},
         {"call": "org.freedesktop.Notifications.*"},
         {"call": "org.freedesktop.Notifications.No-tify"},

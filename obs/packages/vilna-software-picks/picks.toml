@@ -28,7 +28,7 @@ selector = "vilna"
 
 [section.title]
 # Заголовок блоку на головній сторінці, основні мови (ADR 0009)
-uk = "Рекомендовано Vilna"
+uk = "Рекомендує Вільна"
 en = "Recommended by Vilna"
 es = "Recomendado por Vilna"
 pl = "Polecane przez Vilna"

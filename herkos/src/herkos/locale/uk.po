@@ -603,7 +603,7 @@ msgstr "Мені зрозуміло, що саме буде зроблено"
 
 # Інструмент «програми» (vilna-mcp-apps, ADR 0012)
 msgid "Look for apps on Flathub and in Vilna's repository"
-msgstr "Шукати програми на Flathub і у сховищі Vilna"
+msgstr "Шукати програми на Flathub і у сховищі системи Вільна"
 
 msgid "See what an app is and what it may reach"
 msgstr "Подивитися, що це за програма і до чого вона матиме доступ"
@@ -643,7 +643,7 @@ msgid "Verified"
 msgstr "Підтверджено"
 
 msgid "In Recommended by Vilna"
-msgstr "У «Рекомендовано Vilna»"
+msgstr "У добірці «Рекомендує Вільна»"
 
 msgid "Source"
 msgstr "Джерело"
@@ -664,13 +664,13 @@ msgid "yes"
 msgstr "так"
 
 msgid "a Vilna app"
-msgstr "програма Vilna"
+msgstr "програма системи Вільна"
 
 msgid "no: Flathub has not checked who makes it"
 msgstr "ні: Flathub не перевіряв, хто її робить"
 
 msgid "no: Vilna has not checked this app"
-msgstr "ні: Vilna цю програму не перевіряла"
+msgstr "ні: Вільна цю програму не перевіряла"
 
 msgid "not given"
 msgstr "не вказано"
