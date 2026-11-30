@@ -1,0 +1,71 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Flatpak wrapper for Warp's terminal.
+#
+# Warp's app is NOT in this Flatpak or in Vilna's repository. This is an
+# extra-data Flatpak: when a person installs it, Flatpak downloads Warp's own
+# .deb from its signed apt repository on that person's computer, checks its
+# size and SHA-256 against the pins below, and apply_extra.sh unpacks it into
+# /app/extra. Only this wrapper (launcher, .desktop, metainfo) is ours. See
+# thirdparty/warp/README.md.
+#
+#   python3 tools/warp.py latest --write
+#   flatpak-builder --user --install --force-clean build \
+#     thirdparty/warp/io.github.stdenis1980.Warp.yml
+#   flatpak run io.github.stdenis1980.Warp
+id: io.github.stdenis1980.Warp
+# Warp's apt repository has amd64 only, so this is an x86_64 Flatpak.
+runtime: org.freedesktop.Platform
+runtime-version: "25.08"
+sdk: org.freedesktop.Sdk
+branch: stable
+command: warp
+separate-locales: false
+
+finish-args:
+  - --share=ipc
+  - --share=network
+  # Warp draws with the GPU on X11 by default; on Wayland only when asked
+  # (WARP_ENABLE_WAYLAND), so it gets both sockets.
+  - --socket=x11
+  - --socket=wayland
+  - --device=dri
+  - --socket=pulseaudio
+  - --talk-name=org.freedesktop.Notifications
+  - --talk-name=org.freedesktop.secrets
+  # A terminal is for the person's own system: the home folder, removable
+  # drives, and the person's login shell on the system through
+  # flatpak-spawn --host (../electron-deb/host-shell.sh). GNOME Software
+  # marks this as potentially unsafe.
+  - --filesystem=home
+  - --filesystem=/media
+  - --filesystem=/run/media
+  - --talk-name=org.freedesktop.Flatpak
+
+modules:
+  - name: warp
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 apply_extra.sh /app/bin/apply_extra
+      - install -Dm755 warp.sh /app/bin/warp
+      - install -Dm755 host-shell.sh /app/bin/host-shell
+      - install -Dm644 io.github.stdenis1980.Warp.desktop -t /app/share/applications
+      - install -Dm644 io.github.stdenis1980.Warp.metainfo.xml -t /app/share/metainfo
+    sources:
+      # Warp's package, downloaded on the person's computer at install
+      # time. tools/warp.py keeps the pin.
+      - type: extra-data
+        filename: app.deb
+        only-arches: [x86_64]
+        url: https://releases.warp.dev/linux/deb/pool/main/w/warp-terminal/warp-terminal_0.0.0_amd64.deb
+        sha256: "0000000000000000000000000000000000000000000000000000000000000000"
+        size: 1
+      - type: file
+        path: apply_extra.sh
+      - type: file
+        path: warp.sh
+      - type: file
+        path: ../electron-deb/host-shell.sh
+      - type: file
+        path: io.github.stdenis1980.Warp.desktop
+      - type: file
+        path: io.github.stdenis1980.Warp.metainfo.xml

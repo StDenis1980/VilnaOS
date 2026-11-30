@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<component type="desktop-application">
+  <id>io.github.stdenis1980.Antigravity</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>LicenseRef-proprietary</project_license>
+
+  <name>Antigravity</name>
+  <summary>AI code editor by Google, official app in a Vilna package</summary>
+  <summary xml:lang="uk">Редактор коду з AI від Google, офіційна програма в пакунку Vilna</summary>
+
+  <!-- The packager, not the vendor: with the vendor's icon, the vendor's
+       name here reads as an official package in GNOME Software (PR #233). -->
+  <developer id="io.github.stdenis1980">
+    <name>Vilna OS (packaging of Google’s app)</name>
+    <name xml:lang="uk">Vilna OS (пакунок програми Google)</name>
+  </developer>
+
+  <description>
+    <p>
+      Antigravity is Google’s code editor where AI agents plan, write and test code with you. This package is not made by Google. It is a small wrapper by Vilna OS: when you install it, your computer downloads Google’s own Linux app from Google’s apt repository and checks that it is exactly the published file.
+    </p>
+    <p xml:lang="uk">
+      Antigravity — редактор коду від Google, у якому AI-агенти разом з вами планують, пишуть і перевіряють код. Цей пакунок зробив не Google. Це невелика обгортка від Vilna OS: під час встановлення ваш комп'ютер завантажує власну програму Google для Linux зі сховища apt Google і перевіряє, що це саме опублікований файл.
+    </p>
+    <p>
+      Antigravity is proprietary software and works with a Google account. Your code and prompts go to Google’s servers under Google’s terms. Antigravity can open the files in your home folder, and its terminal and agents run commands on your system as you.
+    </p>
+    <p xml:lang="uk">
+      Antigravity — невільна програма, працює з обліковим записом Google. Ваш код і запити йдуть на сервери Google за умовами Google. Antigravity бачить файли у вашій домашній теці, а його термінал і агенти запускають команди у вашій системі від вашого імені.
+    </p>
+  </description>
+
+  <launchable type="desktop-id">io.github.stdenis1980.Antigravity.desktop</launchable>
+  <url type="homepage">https://antigravity.google/</url>
+  <url type="vcs-browser">https://github.com/StDenis1980/VilnaOS/tree/main/thirdparty/antigravity</url>
+  <url type="bugtracker">https://github.com/StDenis1980/VilnaOS/issues</url>
+
+  <provides>
+    <binary>antigravity</binary>
+  </provides>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
+  <requires>
+    <internet>always</internet>
+  </requires>
+  <categories>
+    <category>Development</category>
+  </categories>
+  <content_rating type="oars-1.1"/>
+
+  <releases>
+    <release version="0.0.0" date="2026-11-30"/>
+  </releases>
+</component>

@@ -62,9 +62,11 @@ STORE: dict[str, tuple[str, str]] = {
     "blender": ("org.blender.Blender", "flathub"),
     "audacity": ("org.audacityteam.Audacity", "flathub"),
     # Vilna's own wrappers of vendor .deb files (thirdparty/, PR #233, #262)
+    "antigravity": ("io.github.stdenis1980.Antigravity", "vilna"),
     "claude-desktop": ("io.github.stdenis1980.ClaudeDesktop", "vilna"),
     "cursor": ("io.github.stdenis1980.Cursor", "vilna"),
     "devin-desktop": ("io.github.stdenis1980.DevinDesktop", "vilna"),
+    "warp-terminal": ("io.github.stdenis1980.Warp", "vilna"),
 }
 
 # Already a part of Vilna (ADR 0027 and the image): nothing to install.
