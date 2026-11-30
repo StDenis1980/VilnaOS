@@ -52,6 +52,7 @@ is checked. Exit code: 0 all good (warnings allowed), 1 problems found,
 
 from __future__ import annotations
 
+import functools
 import json
 import os
 import re
@@ -490,14 +491,19 @@ def word_pattern(term: str) -> re.Pattern[str]:
     return re.compile(escaped, re.IGNORECASE)
 
 
+@functools.cache
 def hype_patterns() -> tuple[tuple[str, re.Pattern[str]], ...]:
-    return tuple((term, word_pattern(term)) for term in hype_terms())
+    return tuple((term.casefold(), word_pattern(term)) for term in hype_terms())
 
 
 def check_hype(path: str, text: str) -> list[Problem]:
     problems: list[Problem] = []
     covered = [False] * len(text)
-    for _term, pattern in hype_patterns():
+    # Over 200 case-insensitive patterns: run only those whose term occurs at all.
+    folded = text.casefold()
+    for term, pattern in hype_patterns():
+        if term not in folded:
+            continue
         for match in pattern.finditer(text):
             if any(covered[i] for i in range(match.start(), match.end())):
                 continue

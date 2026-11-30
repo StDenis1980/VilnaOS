@@ -314,6 +314,29 @@ def _mentions_pam_change(text: str) -> bool:
     return False
 
 
+def join_from(lines: list[str], index: int) -> tuple[str, int]:
+    """``lines[index]`` with the lines its trailing backslashes continue, and the last index.
+
+    The same as repeating ``piece.rstrip()[:-1] + " " + next_line``, but the
+    pieces are kept in a list so a long run of continuations stays linear.
+    """
+    parts = [lines[index]]
+    while index + 1 < len(lines):
+        last = len(parts) - 1
+        while last >= 0 and not parts[last].rstrip():
+            last -= 1
+        if last < 0:
+            break
+        tail = parts[last].rstrip()
+        if not tail.endswith("\\"):
+            break
+        del parts[last + 1 :]
+        parts[last] = tail[:-1]
+        parts.append(" " + lines[index + 1])
+        index += 1
+    return "".join(parts), index
+
+
 def join_continuations(text: str) -> list[tuple[int, str]]:
     """Join lines that end in a backslash. The line number is the first line."""
     lines = text.splitlines()
@@ -321,10 +344,7 @@ def join_continuations(text: str) -> list[tuple[int, str]]:
     index = 0
     while index < len(lines):
         start = index + 1
-        piece = lines[index]
-        while piece.rstrip().endswith("\\") and index + 1 < len(lines):
-            piece = piece.rstrip()[:-1] + " " + lines[index + 1]
-            index += 1
+        piece, index = join_from(lines, index)
         out.append((start, piece))
         index += 1
     return out
@@ -530,11 +550,8 @@ def check_embedded_pam_lines(path: str, text: str) -> list[Problem]:
     index = 0
     while index < len(lines):
         number = index + 1
-        logical = lines[index]
         # Join backslash continuations for path / heredoc detection.
-        while logical.rstrip().endswith("\\") and index + 1 < len(lines):
-            logical = logical.rstrip()[:-1] + " " + lines[index + 1]
-            index += 1
+        logical, index = join_from(lines, index)
         code = _strip_shell_comment(logical)
         heredoc = HEREDOC.search(code)
         dest = PAM_DIR_IN_TEXT.search(code)
