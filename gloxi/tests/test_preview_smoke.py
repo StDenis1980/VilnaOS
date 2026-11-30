@@ -19,6 +19,7 @@ from pathlib import Path
 
 import pytest
 
+import gloxi
 from gloxi import __version__, ai_notice
 from gloxi.cli import HELP, LLAMA_HINT, main
 from gloxi.i18n import DOMAIN, LOCALE_DIR
@@ -93,6 +94,8 @@ def preview_env(tmp_path: Path, lang: str, *, via: str = "LANGUAGE") -> dict[str
         "GLOXI_LOCAL_URL": CLOSED_URL,
         "GLOXI_START_SERVER": "0",
         "PYTHONNOUSERSITE": "1",
+        # The gloxi this test imported, also where it is not installed (the RPM %check).
+        "PYTHONPATH": str(Path(gloxi.__file__).resolve().parent.parent),
     }
     if via == "LANGUAGE":
         env["LANGUAGE"] = lang
