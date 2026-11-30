@@ -166,6 +166,25 @@ mod tests {
     }
 
     #[test]
+    fn a_catalogue_manifest_cannot_take_a_builtin_unit() {
+        // The unit and its socket come from the program, the level from the
+        // manifest: files' unit under a catalogue tool's own levels.
+        let dir = temp("unit");
+        let text = GOOD.replace(
+            "[operations.read]",
+            "[launch]\nprogram = \"vilna-mcp-files\"\n[operations.read]",
+        );
+        write(&dir, "notes.toml", &text, 0o644);
+        let mut r = Registry::builtin().expect("builtin");
+        let problems = add_catalogue(&mut r, &dir, false);
+        assert!(
+            problems.iter().any(|p| p.contains("vilna-mcp-files")),
+            "{problems:?}"
+        );
+        assert!(r.get("org.example.notes").is_none());
+    }
+
+    #[test]
     fn untrusted_or_bad_files_are_skipped() {
         let big = format!("{GOOD}# {}\n", "x".repeat(70 * 1024));
         for (name, text, mode) in [

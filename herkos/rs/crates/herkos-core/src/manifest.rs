@@ -170,9 +170,10 @@ pub fn is_dbus_name(s: &str) -> bool {
         && !(s.ends_with(".*") && "org.freedesktop.DBus".starts_with(&s[..s.len() - 1]))
 }
 
-/// `/`, `/a/b_c`, `/a/*` or `/*`. As `_DBUS_PATH` in manifest.py.
+/// `/`, `/a/b_c` or `/a/*`. As `_DBUS_PATH` in manifest.py. Never `/*`:
+/// that is every object of the name, not a subtree.
 pub fn is_dbus_path(s: &str) -> bool {
-    if s == "/" || s == "/*" {
+    if s == "/" {
         return true;
     }
     let base = s.strip_suffix("/*").unwrap_or(s);
@@ -835,6 +836,21 @@ impl Registry {
     pub fn add(&mut self, manifest: Manifest) -> Result<(), ManifestError> {
         if self.by_tool.contains_key(&manifest.tool) {
             return bad(format!("duplicate manifest for {}", manifest.tool));
+        }
+        // One unit, one tool: the unit and its socket come from the program,
+        // the level from the manifest. A second manifest naming a program
+        // Herkos already starts would run that unit under its own levels.
+        if let Some(launch) = &manifest.launch {
+            if let Some(other) = self.by_tool.values().find(|m| {
+                m.launch
+                    .as_ref()
+                    .is_some_and(|l| l.program == launch.program)
+            }) {
+                return bad(format!(
+                    "{}: program {} already belongs to {}",
+                    manifest.tool, launch.program, other.tool
+                ));
+            }
         }
         self.by_tool.insert(manifest.tool.clone(), manifest);
         Ok(())
