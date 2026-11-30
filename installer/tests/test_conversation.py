@@ -100,7 +100,7 @@ def test_the_whole_simple_path_next_to_windows(plan_path):
         [call("plan_set_encryption", method="tpm2")],
         [call("plan_set_user", full_name="Олена Демо", username="olena", hostname="olena-pc")],
         [call("plan_set_time", timezone="Europe/Kyiv", region="uk_UA.UTF-8")],
-        "Ось план: стерти весь диск, встановити Vilna з шифруванням.",
+        "Ось план: стерти весь диск, встановити Вільну з шифруванням.",
     )
     texts = start.Texts("uk")
     try:
@@ -224,7 +224,7 @@ def test_each_request_starts_as_the_last_one_so_the_cache_holds(plan_path):
         [call("plan_set_languages", languages=["uk_UA.UTF-8"], keyboards=["ua", "us"])],
         [call("plan_set_network", mode="offline")],
         "На диску нічого немає. Що зробимо з ним?",
-        "Стерти весь диск і встановити Vilna.",
+        "Стерти весь диск і встановити Вільну.",
         "Тоді стираю?",
     )
     try:
@@ -799,7 +799,7 @@ class Warmed(Script):
 def test_the_start_is_read_into_the_cache_before_the_first_message(plan_path):
     """Build13.18: the first message sent 1,981 unread tokens, 44.8 s to the first word."""
     tools = InstallerTools(plan_path, demo="empty")
-    model = Warmed("Я допоможу встановити Vilna.")
+    model = Warmed("Я допоможу встановити Вільну.")
     c = Conversation(plan_path, tools, model)
     try:
         c.opening()

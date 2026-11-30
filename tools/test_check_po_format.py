@@ -405,13 +405,15 @@ class NameTests(unittest.TestCase):
             ("The Blavet release", "Versió Blavet", "ca"),
             ("Tinta bundles", "Tintas paketai", "lt"),
             ("No names here", "Тут немає назв", "uk"),
+            ("Welcome to Vilna", "Вітаємо у Вільній", "uk"),
+            ("Install Vilna", "Встановити Вільну", "uk"),
         ):
             with self.subTest(msgid=msgid):
                 self.assertEqual(self.problems(msgid, msgstr, lang), [])
 
     def test_a_translated_name_is_a_warning(self) -> None:
         for msgid, msgstr, stem in (
-            ("Welcome to Vilna", "Вітаємо у Вільна", "Viln"),
+            ("Welcome to Vilna", "Witamy w Wilnie", "Viln"),
             ("Ask Gloxi", "Запитайте Глокі", "Glox"),
             ("Herkos asks", "Геркос питає", "Herk"),
             ("Blavet release", "Випуск Блавет", "Blavet"),
@@ -424,8 +426,12 @@ class NameTests(unittest.TestCase):
                 self.assertIn(f"no {stem}", str(found[0]))
 
     def test_every_missing_name_is_listed(self) -> None:
-        found = self.problems("Gloxi in Vilna", "Глокі у Вільній")
+        found = self.problems("Gloxi in Vilna", "Глокі у Вільній", "lt")
         self.assertEqual(rules(found), ["names", "names"])
+
+    def test_only_ukrainian_may_write_vilna_in_cyrillic(self) -> None:
+        found = self.problems("Welcome to Vilna", "Sveiki atvykę į Вільну", "lt")
+        self.assertEqual(rules(found), ["names"])
 
 
 class CatalogueRuleTests(unittest.TestCase):

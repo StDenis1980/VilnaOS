@@ -100,7 +100,7 @@ def test_place_text():
     assert view.place_text("SFTP: me@nas:/b") == "SFTP: me@nas:/b"
     assert view.place_text(None) == "—"
     i18n.use(["uk"])
-    assert view.place_text("Vilna server: https://x/") == "Сервер Vilna: https://x/"
+    assert view.place_text("Vilna server: https://x/") == "Сервер Вільної: https://x/"
 
 
 def test_recovery_key_for_reading():

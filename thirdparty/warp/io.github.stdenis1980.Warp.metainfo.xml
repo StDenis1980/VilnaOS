@@ -7,13 +7,13 @@
 
   <name>Warp</name>
   <summary>Terminal with AI agents by Warp, official app in a Vilna package</summary>
-  <summary xml:lang="uk">Термінал з AI-агентами від Warp, офіційна програма в пакунку Vilna</summary>
+  <summary xml:lang="uk">Термінал з AI-агентами від Warp, офіційна програма в пакунку Вільної</summary>
 
   <!-- The packager, not the vendor: with the vendor's icon, the vendor's
        name here reads as an official package in GNOME Software (PR #233). -->
   <developer id="io.github.stdenis1980">
     <name>Vilna OS (packaging of Warp’s app)</name>
-    <name xml:lang="uk">Vilna OS (пакунок програми Warp)</name>
+    <name xml:lang="uk">Вільна (пакунок програми Warp)</name>
   </developer>
 
   <description>
@@ -21,7 +21,7 @@
       Warp is a terminal with blocks of commands and output, an editor for the command line and AI agents that can run commands for you. This package is not made by Warp. It is a small wrapper by Vilna OS: when you install it, your computer downloads Warp’s own Linux app from Warp’s apt repository and checks that it is exactly the published file.
     </p>
     <p xml:lang="uk">
-      Warp — термінал із блоками команд і виводу, редактором командного рядка й AI-агентами, які можуть запускати команди за вас. Цей пакунок зробив не Warp. Це невелика обгортка від Vilna OS: під час встановлення ваш комп'ютер завантажує власну програму Warp для Linux зі сховища apt Warp і перевіряє, що це саме опублікований файл.
+      Warp — термінал із блоками команд і виводу, редактором командного рядка й AI-агентами, які можуть запускати команди за вас. Цей пакунок зробив не Warp. Це невелика обгортка від Вільної: під час встановлення ваш комп'ютер завантажує власну програму Warp для Linux зі сховища apt Warp і перевіряє, що це саме опублікований файл.
     </p>
     <p>
       Warp’s client is open source under the AGPL; its AI features and accounts are Warp’s service under Warp’s terms, and what you send to them goes to Warp’s servers. The terminal opens your own shell on the system, with your files and programs.

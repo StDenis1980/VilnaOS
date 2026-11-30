@@ -7,7 +7,7 @@
 
   <name>Devin Desktop</name>
   <summary>AI code editor by Cognition, formerly Windsurf, official app in a Vilna package</summary>
-  <summary xml:lang="uk">Редактор коду з AI від Cognition, колишній Windsurf, офіційна програма в пакунку Vilna</summary>
+  <summary xml:lang="uk">Редактор коду з AI від Cognition, колишній Windsurf, офіційна програма в пакунку Вільної</summary>
   <summary xml:lang="es">Editor de código con IA de Cognition, antes Windsurf, la app oficial en un paquete de Vilna</summary>
   <summary xml:lang="pl">Edytor kodu z AI firmy Cognition, dawniej Windsurf, oficjalna aplikacja w pakiecie Vilna</summary>
   <summary xml:lang="de">KI-Code-Editor von Cognition, früher Windsurf, die offizielle App in einem Vilna-Paket</summary>
@@ -21,7 +21,7 @@
        name here reads as an official package in GNOME Software (PR #233). -->
   <developer id="io.github.stdenis1980">
     <name>Vilna OS (packaging of Cognition’s app)</name>
-    <name xml:lang="uk">Vilna OS (пакунок програми Cognition)</name>
+    <name xml:lang="uk">Вільна (пакунок програми Cognition)</name>
   </developer>
 
   <description>
@@ -29,7 +29,7 @@
       Devin Desktop, formerly Windsurf, is Cognition’s code editor with AI agents that read, write and run your code. This package is not made by Cognition. It is a small wrapper by Vilna OS: when you install it, your computer downloads Cognition’s own Linux app from its signed apt repository and checks that it is exactly the published file.
     </p>
     <p xml:lang="uk">
-      Devin Desktop, колишній Windsurf, — редактор коду від Cognition з AI-агентами, які читають, пишуть і запускають ваш код. Цей пакунок зробила не Cognition. Це невелика обгортка від Vilna OS: під час встановлення ваш комп'ютер завантажує власну програму Cognition для Linux з її підписаного сховища apt і перевіряє, що це саме опублікований файл.
+      Devin Desktop, колишній Windsurf, — редактор коду від Cognition з AI-агентами, які читають, пишуть і запускають ваш код. Цей пакунок зробила не Cognition. Це невелика обгортка від Вільної: під час встановлення ваш комп'ютер завантажує власну програму Cognition для Linux з її підписаного сховища apt і перевіряє, що це саме опублікований файл.
     </p>
     <p>
       Devin Desktop is proprietary software and works with a Devin account. Your code and prompts go to Cognition’s servers under Cognition’s terms. It can open the files in your home folder, and its terminal and agents run commands on your system as you.

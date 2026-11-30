@@ -51,7 +51,7 @@ def test_summary_puts_what_is_lost_first_in_the_persons_language(tmp_path):
     assert s.changes[-1].action == "create"
     windows = next(c.text for c in s.changes if "nvme0n1p3" in c.text)
     assert windows == "Буде стерто: nvme0n1p3 · 380 ГіБ · Windows, зашифровано BitLocker"
-    assert s.changes[-1].text == "Нове: Vilna, 512 ГіБ, зашифровано"
+    assert s.changes[-1].text == "Нове: Вільна, 512 ГіБ, зашифровано"
     assert s.disk == "Demo SSD 512 (nvme0n1, 512 ГіБ)"
     # The recovery key is the Herkos screen's own step: it never blocks reaching it.
     assert [p["code"] for p in report["problems"]] == ["recovery_key"]
@@ -68,7 +68,7 @@ def test_summary_says_what_blocks_and_what_is_missing():
     s = summary.summarize(plan, report, survey, UK)
     assert not s.ready
     assert s.problems[0].startswith("Ще не вирішено: Мови й клавіатура")
-    assert "З цієї флешки зараз працює Vilna. Виберіть інший диск." in s.problems
+    assert "З цієї флешки зараз працює Вільна. Виберіть інший диск." in s.problems
     unknown = summary.problem_text({"code": "brand_new", "message": "something"}, EN)
     assert unknown == "The plan cannot be installed yet: something"
 

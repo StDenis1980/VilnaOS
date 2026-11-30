@@ -60,7 +60,7 @@ function languageCode(name) {
 
 const TEXT = {
     en: ['Update undone', 'The last update did not start properly, so Vilna went back to a state that worked before. Your files were not changed.'],
-    uk: ['Оновлення скасовано', 'Останнє оновлення не запустилося як слід, тому Vilna повернулася до стану, який працював раніше. Ваші файли не змінено.'],
+    uk: ['Оновлення скасовано', 'Останнє оновлення не запустилося як слід, тому Вільна повернулася до стану, який працював раніше. Ваші файли не змінено.'],
     es: ['Actualización deshecha', 'La última actualización no arrancó bien, así que Vilna volvió a un estado que funcionaba antes. Tus archivos no se han modificado.'],
     pl: ['Aktualizacja cofnięta', 'Ostatnia aktualizacja nie uruchomiła się poprawnie, więc Vilna wróciła do stanu, który wcześniej działał. Twoje pliki nie zostały zmienione.'],
     de: ['Update zurückgenommen', 'Das letzte Update ist nicht richtig gestartet, daher ist Vilna zu einem Zustand zurückgekehrt, der vorher funktioniert hat. Ihre Dateien wurden nicht verändert.'],

@@ -7,13 +7,13 @@
 
   <name>Kiro</name>
   <summary>AI code editor by Amazon Web Services, official app in a Vilna package</summary>
-  <summary xml:lang="uk">Редактор коду з AI від Amazon Web Services, офіційна програма в пакунку Vilna</summary>
+  <summary xml:lang="uk">Редактор коду з AI від Amazon Web Services, офіційна програма в пакунку Вільної</summary>
 
   <!-- The packager, not the vendor: with the vendor's icon, the vendor's
        name here reads as an official package in GNOME Software (PR #233). -->
   <developer id="io.github.stdenis1980">
     <name>Vilna OS (packaging of the Kiro app by AWS)</name>
-    <name xml:lang="uk">Vilna OS (пакунок програми Kiro від AWS)</name>
+    <name xml:lang="uk">Вільна (пакунок програми Kiro від AWS)</name>
   </developer>
 
   <description>
@@ -21,7 +21,7 @@
       Kiro is a code editor by Amazon Web Services where AI agents turn a description into specifications, a plan and code. This package is not made by Amazon Web Services. It is a small wrapper by Vilna OS: when you install it, your computer downloads the Kiro Linux app from prod.download.desktop.kiro.dev and checks that it is exactly the published file.
     </p>
     <p xml:lang="uk">
-      Kiro — редактор коду від Amazon Web Services, у якому AI-агенти перетворюють опис на специфікацію, план і код. Цей пакунок зробила не Amazon Web Services. Це невелика обгортка від Vilna OS: під час встановлення ваш комп'ютер завантажує програму Kiro для Linux з prod.download.desktop.kiro.dev і перевіряє, що це саме опублікований файл.
+      Kiro — редактор коду від Amazon Web Services, у якому AI-агенти перетворюють опис на специфікацію, план і код. Цей пакунок зробила не Amazon Web Services. Це невелика обгортка від Вільної: під час встановлення ваш комп'ютер завантажує програму Kiro для Linux з prod.download.desktop.kiro.dev і перевіряє, що це саме опублікований файл.
     </p>
     <p>
       Kiro is proprietary software and works with a Kiro account. Your code and prompts go to the servers of Amazon Web Services under its terms. Kiro can open the files in your home folder, and its terminal and agents run commands on your system as you.
