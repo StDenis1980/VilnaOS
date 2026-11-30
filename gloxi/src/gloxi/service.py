@@ -608,6 +608,30 @@ def bind(path: Path) -> socket.socket:
     return sock
 
 
+# The background hash check of the models (engine.recheck_models): a while after
+# start, when the window has warmed the model, and then every few hours.
+RECHECK_DELAY = 120.0
+RECHECK_EVERY = 6 * 3600.0
+
+
+def check_models_weekly(
+    stop: threading.Event,
+    *,
+    delay: float = RECHECK_DELAY,
+    every: float = RECHECK_EVERY,
+    env: dict[str, str] | None = None,
+) -> None:
+    from gloxi.engine import models_dir, recheck_models
+
+    wait = delay
+    while not stop.wait(wait):
+        try:
+            recheck_models(models_dir(env))
+        except Exception as exc:  # noqa: BLE001 - never take the service down
+            print(f"gloxid: model check failed: {exc}", file=sys.stderr, flush=True)
+        wait = every
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="gloxid", description="Gloxi as a service (ADR 0025)")
     parser.add_argument(
@@ -638,6 +662,7 @@ def main(argv: list[str] | None = None) -> int:
     # the prompt and the functions while the person types.
     controller.warm()
     stop = threading.Event()
+    threading.Thread(target=check_models_weekly, args=(stop,), daemon=True).start()
     signal.signal(signal.SIGTERM, lambda *_a: stop.set())
     signal.signal(signal.SIGINT, lambda *_a: stop.set())
     print(f"gloxid {__version__}: serving uid {args.owner_uid}", file=sys.stderr, flush=True)
