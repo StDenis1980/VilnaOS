@@ -582,10 +582,12 @@ def test_translate_asks_the_local_model_alone(running):
             "params": {"text": "Orange warning: strong wind.", "language": "uk"},
         },
     )
-    assert answer["result"] == {
-        "text": "Помаранчеве попередження: сильний вітер.",
-        "language": "uk",
-    }
+    result = answer["result"]
+    assert result["text"] == "Помаранчеве попередження: сильний вітер."
+    assert result["language"] == "uk"
+    # The model wrote it, so it carries the same mark as a chat answer (ADR 0033).
+    assert result["mark"]["ai_generated"] is True
+    assert result["mark"]["model_location"] == "local"
     [request] = model.requests
     assert "Ukrainian" in request["messages"][0]["content"]
     assert request["messages"][1] == {"role": "user", "content": "Orange warning: strong wind."}

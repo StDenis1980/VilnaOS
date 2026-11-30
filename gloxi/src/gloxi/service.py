@@ -390,7 +390,9 @@ class Service:
         if self.translator is None:
             raise RequestError("unavailable", "no model on this computer")
         try:
-            return {"text": self.translator(text, language), "language": language}
+            translated = self.translator(text, language)
+            # The model wrote it, on this computer (ADR 0033, AI Act Art. 50(2)).
+            return {"text": translated, "language": language, "mark": ai_notice.mark("local")}
         except ModelError as exc:
             raise RequestError("unavailable", str(exc)) from exc
 
