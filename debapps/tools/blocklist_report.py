@@ -9,8 +9,7 @@
 The person supplies a local Packages (or Packages.gz) file; this tool never
 downloads one. Rules are imported from ``vilna_deb.checks``, not copied: a
 package is blocked when ``review()`` says so (Essential: yes, a name on the
-system list, or a foreign architecture). ``Priority: required`` is counted
-as a fact in the report, but is not a block reason in vilna-deb today.
+system list, ``Priority: required``, or a foreign architecture).
 
 Stdlib only. Exit codes: 0 on success, 1 when the file cannot be used, 2
 for usage.
@@ -46,12 +45,14 @@ MAX_PACKAGES_BYTES = 256 * 1024 * 1024
 
 REASON_ESSENTIAL = "essential"
 REASON_SYSTEM = "system"
+REASON_REQUIRED = "required"
 REASON_ARCHITECTURE = "architecture"
 REASON_OTHER = "other"
 
 REASON_TITLES = {
     REASON_ESSENTIAL: "Essential (Essential: yes)",
     REASON_SYSTEM: "System list (a part of Debian itself)",
+    REASON_REQUIRED: "Priority: required (a part of the base system)",
     REASON_ARCHITECTURE: "Foreign architecture",
     REASON_OTHER: "Other block reasons",
 }
@@ -121,6 +122,8 @@ def classify(pkg: Package, machine: str | None, findings: list[checks.Finding]) 
         tags.append(REASON_ESSENTIAL)
     if pkg.name in checks.SYSTEM_PACKAGES:
         tags.append(REASON_SYSTEM)
+    if pkg.fields.get("Priority", "").strip().lower() == "required":
+        tags.append(REASON_REQUIRED)
     if checks.blocked(findings) and not tags:
         tags.append(REASON_OTHER)
     return tuple(tags)
@@ -259,8 +262,8 @@ def report_to_dict(report: Report) -> dict[str, object]:
             "count": report.priority_required,
             "not_blocked": report.priority_required_not_blocked,
             "note": (
-                "Priority: required is not a block reason in vilna-deb; "
-                "only Essential, the system list, and architecture are."
+                "Priority: required is a block reason in vilna-deb, "
+                "like Essential, the system list and a foreign architecture."
             ),
         },
     }
@@ -320,7 +323,7 @@ def report_to_markdown(report: Report) -> str:
     lines.append("## Priority: required")
     lines.append("")
     lines.append(
-        "Priority: required is not a block reason in vilna-deb today. "
+        "Priority: required is a block reason in vilna-deb. "
         f"{report.priority_required} packages in this file have it; "
         f"{report.priority_required_not_blocked} of them are not blocked."
     )

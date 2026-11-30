@@ -179,18 +179,19 @@ def test_kernel_section_is_not_a_block():
 # --- Priority: required is recorded, not invented as a rule ----------------
 
 
-def test_priority_required_alone_is_not_a_block():
-    """vilna-deb does not refuse Priority: required unless another rule hits."""
+def test_priority_required_alone_is_a_block():
+    """vilna-deb refuses Priority: required: a base-system library (Denys, 30.11.2026)."""
     rep = built(packages(stanza("libgcc-s1", priority="required")))
-    assert names(rep) == []
+    assert names(rep) == ["libgcc-s1"]
+    assert reasons(rep, "libgcc-s1") == ("required",)
     assert rep.priority_required == 1
-    assert rep.priority_required_not_blocked == 1
+    assert rep.priority_required_not_blocked == 0
 
 
 def test_priority_required_essential_is_blocked_for_essential():
     rep = built(packages(stanza("base-files", essential="yes", priority="required")))
     assert "essential" in reasons(rep, "base-files")
-    assert "required" not in reasons(rep, "base-files")
+    assert "required" in reasons(rep, "base-files")
     assert rep.priority_required == 1
     assert rep.priority_required_not_blocked == 0
 
@@ -258,7 +259,7 @@ def test_fixture_counts_popular_and_blocks():
     assert "apt" in names(rep)
     assert "coreutils" in names(rep)
     assert "hello" not in names(rep)
-    assert "libgcc-s1" not in names(rep)
+    assert "libgcc-s1" in names(rep)
     assert "unusual" not in names(rep)
     assert "firefox" not in names(rep)
 
@@ -445,8 +446,8 @@ def test_main_writes_markdown_to_stdout(tmp_path: Path, capsys: pytest.CaptureFi
     assert "`apt`" in out
     assert "`vlc`" in out
     assert "Popular programs" in out
-    assert "Priority: required is not a block reason" in out
-    assert "libgcc-s1" not in out or "not blocked" in out
+    assert "Priority: required is a block reason" in out
+    assert "`libgcc-s1`" in out
 
 
 def test_main_json_and_output_file(tmp_path: Path):
@@ -458,14 +459,14 @@ def test_main_json_and_output_file(tmp_path: Path):
     assert data["machine"] == "x86_64"
     assert data["packages_read"] == 8
     blocked = {p["name"]: p for p in data["blocked_packages"]}
-    assert blocked["libc6"]["reasons"] == ["essential", "system"]
+    assert blocked["libc6"]["reasons"][:2] == ["essential", "system"]
     assert blocked["vlc"]["reasons"] == ["architecture"]
     assert "hello" not in blocked
-    assert "libgcc-s1" not in blocked
+    assert blocked["libgcc-s1"]["reasons"] == ["required"]
     assert data["popular"]["blocked"] == ["vlc"]
     assert "firefox" in data["popular"]["in_file"]
-    assert data["priority_required"]["not_blocked"] >= 1
-    assert "not a block reason" in data["priority_required"]["note"]
+    assert data["priority_required"]["not_blocked"] == 0
+    assert "is a block reason" in data["priority_required"]["note"]
 
 
 def test_main_output_markdown_file(tmp_path: Path):

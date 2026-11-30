@@ -85,7 +85,8 @@ def review(pkg: Package, machine: str | None = None) -> list[Finding]:
                 {"arch": pkg.architecture, "host": host_architecture(machine)},
             )
         )
-    if pkg.essential or pkg.name in SYSTEM_PACKAGES:
+    required = pkg.fields.get("Priority", "").strip().lower() == "required"
+    if pkg.essential or required or pkg.name in SYSTEM_PACKAGES:
         out.append(Finding("block", N_("This is a part of Debian itself, not a program.")))
     elif (taken := _takes_over(pkg)) is not None:
         out.append(
