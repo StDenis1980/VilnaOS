@@ -96,7 +96,7 @@ cp %{SOURCE6} .
 %meson_install
 install -d %{buildroot}%{_sbindir}
 ln -s %{_sbindir}/service %{buildroot}%{_sbindir}/rc%{name}
-find %{buildroot} -type f -name "*.la" -delete -print
+find %{buildroot} -type f -name "*.la" -delete
 mkdir -p %{buildroot}%{_localstatedir}/lib/fprint
 install -Dm 0755 %{SOURCE4} %{buildroot}%{_libexecdir}/vilna/fingerprint-settings
 install -Dm 0644 %{SOURCE5} %{buildroot}%{_datadir}/polkit-1/actions/org.vilna.fingerprint.settings.policy
