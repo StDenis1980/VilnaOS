@@ -6,7 +6,7 @@ import {PREFS_TITLE_LANGUAGES, prefsTitle} from '../vilna@stdenis1980.github.io/
 import {FINGERPRINT_LANGUAGES} from '../vilna@stdenis1980.github.io/lib/fingerprint.js';
 
 test('the window title follows the language and falls back to English', () => {
-    assert.equal(prefsTitle(['uk_UA.UTF-8', 'uk', 'C']), 'Налаштування Вільної');
+    assert.equal(prefsTitle(['uk_UA.UTF-8', 'uk', 'C']), 'Налаштування системи Вільна');
     assert.equal(prefsTitle(['ca_ES.UTF-8@valencia', 'C']), 'Configuració de Vilna');
     assert.equal(prefsTitle(['ja_JP.UTF-8', 'C']), 'Vilna settings');
     assert.equal(prefsTitle(undefined), 'Vilna settings');
