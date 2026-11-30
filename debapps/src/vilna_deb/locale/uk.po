@@ -1,0 +1,220 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# vilna-deb: programs from .deb files (uk).
+msgid ""
+msgstr "Language: uk\nContent-Type: text/plain; charset=UTF-8\nPlural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "Adding {name} to the menu…"
+msgstr "Додаємо {name} у меню…"
+
+msgid "Also remove the Debian container: this is the last such program"
+msgstr "Також видалити контейнер Debian: це остання така програма"
+
+msgid "Another program is being installed. Try again when it is done."
+msgstr "Зараз встановлюється інша програма. Спробуйте, коли вона закінчить."
+
+msgid "Cancel"
+msgstr "Скасувати"
+
+msgid "Close"
+msgstr "Закрити"
+
+msgid "Commands for the terminal: {names}."
+msgstr "Команди для терміналу: {names}."
+
+msgid "Debian could not be prepared."
+msgstr "Не вдалося підготувати Debian."
+
+msgid "Details"
+msgstr "Подробиці"
+
+msgid "File"
+msgstr "Файл"
+
+msgid "From"
+msgstr "Від кого"
+
+msgid "Install"
+msgstr "Встановити"
+
+msgid "Install a program"
+msgstr "Встановлення програми"
+
+msgid "Install {name}?"
+msgstr "Встановити {name}?"
+
+msgid "Installing {name}…"
+msgstr "Встановлюємо {name}…"
+
+msgid "No programs from .deb files."
+msgstr "Програм із файлів .deb немає."
+
+msgid "Not installed: add --yes to install without a question."
+msgstr "Не встановлено: додайте --yes, щоб встановити без питання."
+
+msgid "Open in the store"
+msgstr "Відкрити в магазині"
+
+msgid "Open {name}"
+msgstr "Відкрити {name}"
+
+msgid "Preparing Debian. The first time this downloads about 300 MB."
+msgstr "Готуємо Debian. Перший раз це близько 300 МБ завантаження."
+
+msgid "Press the button yourself, with the keyboard or the mouse: Vilna does not take presses from other programs."
+msgstr "Натисніть кнопку самі, клавіатурою чи мишею: Vilna не приймає натискань від інших програм."
+
+msgid "Program"
+msgstr "Програма"
+
+msgid "Programs from .deb files"
+msgstr "Програми з файлів .deb"
+
+msgid "Reading the package…"
+msgstr "Читаємо пакет…"
+
+msgid "Remove"
+msgstr "Видалити"
+
+msgid "Remove a program"
+msgstr "Видалення програми"
+
+msgid "Remove every program from .deb files and the Debian container?"
+msgstr "Видалити всі програми з файлів .deb і контейнер Debian?"
+
+msgid "Remove {name}?"
+msgstr "Видалити {name}?"
+
+msgid "Removing the Debian container…"
+msgstr "Видаляємо контейнер Debian…"
+
+msgid "Removing {name}…"
+msgstr "Видаляємо {name}…"
+
+msgid "Something went wrong."
+msgstr "Щось пішло не так."
+
+msgid "The Debian container could not be removed."
+msgstr "Не вдалося видалити контейнер Debian."
+
+msgid "The file cannot be read."
+msgstr "Файл не вдається прочитати."
+
+msgid "The first time, Vilna prepares a hidden Debian container for such programs: about 300 MB to download."
+msgstr "Перший раз Vilna готує для таких програм прихований контейнер Debian: близько 300 МБ завантаження."
+
+msgid "The package brings a driver for the kernel. It will not work in the container: install drivers for Vilna itself."
+msgstr "Пакет містить драйвер для ядра. У контейнері він не працюватиме: драйвери встановлюйте для самої Vilna."
+
+msgid "The package brought no source of updates: for a new version, open a new file. Its Debian libraries are updated every week."
+msgstr "Пакет не додав джерела оновлень: для нової версії відкрийте новий файл. Його бібліотеки Debian оновлюються щотижня."
+
+msgid "The package description is damaged."
+msgstr "Опис пакета пошкоджено."
+
+msgid "The package file is damaged."
+msgstr "Файл пакета пошкоджено."
+
+msgid "The package has no program for the menu."
+msgstr "У пакеті немає програми для меню."
+
+msgid "The package has system services ({names}); in the container they do not run."
+msgstr "У пакета є системні служби ({names}); у контейнері вони не запускаються."
+
+msgid "The package is too big."
+msgstr "Пакет завеликий."
+
+msgid "The package runs its own setup scripts inside the container."
+msgstr "Пакет запускає власні скрипти встановлення в контейнері."
+
+msgid "The program and what it installed in the Debian container are removed. Your own files in your home folder stay."
+msgstr "Програму і все, що вона встановила в контейнер Debian, буде видалено. Ваші власні файли в домашній теці залишаться."
+
+msgid "The program is removed."
+msgstr "Програму видалено."
+
+msgid "The program will run outside the sandbox: it sees your home folder and can do everything you can. Install it only if you trust where the file comes from."
+msgstr "Програма працюватиме поза пісочницею: вона бачить вашу домашню теку і може робити все, що можете ви. Встановлюйте, лише якщо довіряєте, звідки файл."
+
+msgid "The programs could not be updated."
+msgstr "Не вдалося оновити програми."
+
+msgid "There is not enough free space on the disk."
+msgstr "На диску замало вільного місця."
+
+msgid "This file is not a Debian package."
+msgstr "Цей файл не є пакетом Debian."
+
+msgid "This is a part of Debian itself, not a program."
+msgstr "Це частина самого Debian, а не програма."
+
+msgid "This package cannot be installed on Vilna."
+msgstr "Цей пакет не можна встановити у Vilna."
+
+msgid "This package has a format Vilna does not know."
+msgstr "Цей пакет має формат, якого Vilna не знає."
+
+msgid "This package is for {arch} computers, and this one is {host}."
+msgstr "Цей пакет для комп'ютерів {arch}, а цей комп'ютер — {host}."
+
+msgid "This package is packed with zstd, and the zstd program is missing."
+msgstr "Цей пакет стиснуто zstd, а програми zstd немає."
+
+msgid "This package uses a packing Vilna does not know: {name}."
+msgstr "Цей пакет стиснуто способом, якого Vilna не знає: {name}."
+
+msgid "This program is in the store as a Flatpak: it runs in its sandbox and updates by itself. Installing it from the store is safer."
+msgstr "Ця програма є в магазині як Flatpak: вона працює у своїй пісочниці й оновлюється сама. Встановити її з магазину безпечніше."
+
+msgid "This program is installed already from the store, in its sandbox."
+msgstr "Ця програма вже встановлена з магазину, у своїй пісочниці."
+
+msgid "This program was not installed from a .deb file."
+msgstr "Цю програму встановлено не з файлу .deb."
+
+msgid "Updates come from {hosts}; Vilna checks for them every week."
+msgstr "Оновлення приходять з {hosts}; Vilna перевіряє їх щотижня."
+
+msgid "Updating programs from .deb files…"
+msgstr "Оновлюємо програми з файлів .deb…"
+
+msgid "Version"
+msgstr "Версія"
+
+msgid "Version {version} is installed already; this file replaces it."
+msgstr "Версію {version} уже встановлено; цей файл її замінить."
+
+msgid "Website"
+msgstr "Сайт"
+
+msgid "Working"
+msgstr "Триває робота"
+
+msgid "not given"
+msgstr "не вказано"
+
+msgid "show the output of apt"
+msgstr "показувати вивід apt"
+
+msgid "{name} could not be installed."
+msgstr "Не вдалося встановити {name}."
+
+msgid "{name} could not be removed."
+msgstr "Не вдалося видалити {name}."
+
+msgid "{name} is already a part of Vilna: no need to install it."
+msgstr "{name} уже є у Vilna: встановлювати не треба."
+
+msgid "{name} is in the menu of programs."
+msgstr "{name} є в меню програм."
+
+msgid "{name} is installed"
+msgstr "{name} встановлено"
+
+msgid "{n} GB"
+msgstr "{n} ГБ"
+
+msgid "{n} KB"
+msgstr "{n} КБ"
+
+msgid "{n} MB"
+msgstr "{n} МБ"

@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Mon Nov 30 10:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Update to 0.8: .deb files open with vilna-deb, which installs the
+  program in a hidden Debian container (ADR 0034)
+
+-------------------------------------------------------------------
 Wed Nov 25 16:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Update to 0.7: after adding each remote, fetch its app catalogue

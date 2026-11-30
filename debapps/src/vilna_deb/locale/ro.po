@@ -1,0 +1,220 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# vilna-deb: programs from .deb files (ro). Review by a native speaker is welcome.
+msgid ""
+msgstr "Language: ro\nContent-Type: text/plain; charset=UTF-8\nPlural-Forms: nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100 > 0 && n%100 < 20)) ? 1 : 2);\nX-Vilna-Review: not reviewed by a native speaker\n"
+
+msgid "Adding {name} to the menu…"
+msgstr "Se adaugă {name} în meniu…"
+
+msgid "Also remove the Debian container: this is the last such program"
+msgstr "Elimină și containerul Debian: este ultimul program de acest fel"
+
+msgid "Another program is being installed. Try again when it is done."
+msgstr "Se instalează alt program. Încercați din nou după ce se termină."
+
+msgid "Cancel"
+msgstr "Anulează"
+
+msgid "Close"
+msgstr "Închide"
+
+msgid "Commands for the terminal: {names}."
+msgstr "Comenzi pentru terminal: {names}."
+
+msgid "Debian could not be prepared."
+msgstr "Debian nu a putut fi pregătit."
+
+msgid "Details"
+msgstr "Detalii"
+
+msgid "File"
+msgstr "Fișier"
+
+msgid "From"
+msgstr "De la"
+
+msgid "Install"
+msgstr "Instalează"
+
+msgid "Install a program"
+msgstr "Instalare program"
+
+msgid "Install {name}?"
+msgstr "Instalați {name}?"
+
+msgid "Installing {name}…"
+msgstr "Se instalează {name}…"
+
+msgid "No programs from .deb files."
+msgstr "Nu există programe din fișiere .deb."
+
+msgid "Not installed: add --yes to install without a question."
+msgstr "Neinstalat: adăugați --yes pentru a instala fără întrebare."
+
+msgid "Open in the store"
+msgstr "Deschide în magazin"
+
+msgid "Open {name}"
+msgstr "Deschide {name}"
+
+msgid "Preparing Debian. The first time this downloads about 300 MB."
+msgstr "Se pregătește Debian. Prima dată se descarcă aproximativ 300 MB."
+
+msgid "Press the button yourself, with the keyboard or the mouse: Vilna does not take presses from other programs."
+msgstr "Apăsați butonul chiar dumneavoastră, cu tastatura sau mouse-ul: Vilna nu acceptă apăsări de la alte programe."
+
+msgid "Program"
+msgstr "Program"
+
+msgid "Programs from .deb files"
+msgstr "Programe din fișiere .deb"
+
+msgid "Reading the package…"
+msgstr "Se citește pachetul…"
+
+msgid "Remove"
+msgstr "Elimină"
+
+msgid "Remove a program"
+msgstr "Eliminare program"
+
+msgid "Remove every program from .deb files and the Debian container?"
+msgstr "Eliminați toate programele din fișiere .deb și containerul Debian?"
+
+msgid "Remove {name}?"
+msgstr "Eliminați {name}?"
+
+msgid "Removing the Debian container…"
+msgstr "Se elimină containerul Debian…"
+
+msgid "Removing {name}…"
+msgstr "Se elimină {name}…"
+
+msgid "Something went wrong."
+msgstr "Ceva nu a mers bine."
+
+msgid "The Debian container could not be removed."
+msgstr "Containerul Debian nu a putut fi eliminat."
+
+msgid "The file cannot be read."
+msgstr "Fișierul nu poate fi citit."
+
+msgid "The first time, Vilna prepares a hidden Debian container for such programs: about 300 MB to download."
+msgstr "Prima dată, Vilna pregătește pentru astfel de programe un container Debian ascuns: aproximativ 300 MB de descărcat."
+
+msgid "The package brings a driver for the kernel. It will not work in the container: install drivers for Vilna itself."
+msgstr "Pachetul aduce un driver pentru kernel. Nu va funcționa în container: instalați driverele pentru Vilna însăși."
+
+msgid "The package brought no source of updates: for a new version, open a new file. Its Debian libraries are updated every week."
+msgstr "Pachetul nu a adus o sursă de actualizări: pentru o versiune nouă, deschideți un fișier nou. Bibliotecile sale Debian se actualizează săptămânal."
+
+msgid "The package description is damaged."
+msgstr "Descrierea pachetului este deteriorată."
+
+msgid "The package file is damaged."
+msgstr "Fișierul pachetului este deteriorat."
+
+msgid "The package has no program for the menu."
+msgstr "Pachetul nu are niciun program pentru meniu."
+
+msgid "The package has system services ({names}); in the container they do not run."
+msgstr "Pachetul are servicii de sistem ({names}); în container nu rulează."
+
+msgid "The package is too big."
+msgstr "Pachetul este prea mare."
+
+msgid "The package runs its own setup scripts inside the container."
+msgstr "Pachetul rulează propriile scripturi de instalare în container."
+
+msgid "The program and what it installed in the Debian container are removed. Your own files in your home folder stay."
+msgstr "Programul și ce a instalat în containerul Debian sunt eliminate. Fișierele dumneavoastră din dosarul personal rămân."
+
+msgid "The program is removed."
+msgstr "Programul a fost eliminat."
+
+msgid "The program will run outside the sandbox: it sees your home folder and can do everything you can. Install it only if you trust where the file comes from."
+msgstr "Programul va rula în afara mediului izolat: vede dosarul personal și poate face tot ce puteți face dumneavoastră. Instalați-l doar dacă aveți încredere în sursa fișierului."
+
+msgid "The programs could not be updated."
+msgstr "Programele nu au putut fi actualizate."
+
+msgid "There is not enough free space on the disk."
+msgstr "Nu există suficient spațiu liber pe disc."
+
+msgid "This file is not a Debian package."
+msgstr "Acest fișier nu este un pachet Debian."
+
+msgid "This is a part of Debian itself, not a program."
+msgstr "Este o parte din Debian însuși, nu un program."
+
+msgid "This package cannot be installed on Vilna."
+msgstr "Acest pachet nu poate fi instalat pe Vilna."
+
+msgid "This package has a format Vilna does not know."
+msgstr "Acest pachet are un format pe care Vilna nu îl cunoaște."
+
+msgid "This package is for {arch} computers, and this one is {host}."
+msgstr "Acest pachet este pentru calculatoare {arch}, iar acesta este {host}."
+
+msgid "This package is packed with zstd, and the zstd program is missing."
+msgstr "Acest pachet este comprimat cu zstd, iar programul zstd lipsește."
+
+msgid "This package uses a packing Vilna does not know: {name}."
+msgstr "Acest pachet folosește o comprimare pe care Vilna nu o cunoaște: {name}."
+
+msgid "This program is in the store as a Flatpak: it runs in its sandbox and updates by itself. Installing it from the store is safer."
+msgstr "Acest program este în magazin ca Flatpak: rulează în mediul său izolat și se actualizează singur. Instalarea din magazin este mai sigură."
+
+msgid "This program is installed already from the store, in its sandbox."
+msgstr "Acest program este deja instalat din magazin, în mediul său izolat."
+
+msgid "This program was not installed from a .deb file."
+msgstr "Acest program nu a fost instalat dintr-un fișier .deb."
+
+msgid "Updates come from {hosts}; Vilna checks for them every week."
+msgstr "Actualizările vin de la {hosts}; Vilna le verifică săptămânal."
+
+msgid "Updating programs from .deb files…"
+msgstr "Se actualizează programele din fișiere .deb…"
+
+msgid "Version"
+msgstr "Versiune"
+
+msgid "Version {version} is installed already; this file replaces it."
+msgstr "Versiunea {version} este deja instalată; acest fișier o înlocuiește."
+
+msgid "Website"
+msgstr "Site web"
+
+msgid "Working"
+msgstr "În lucru"
+
+msgid "not given"
+msgstr "neprecizat"
+
+msgid "show the output of apt"
+msgstr "afișează ieșirea apt"
+
+msgid "{name} could not be installed."
+msgstr "{name} nu a putut fi instalat."
+
+msgid "{name} could not be removed."
+msgstr "{name} nu a putut fi eliminat."
+
+msgid "{name} is already a part of Vilna: no need to install it."
+msgstr "{name} face deja parte din Vilna: nu trebuie instalat."
+
+msgid "{name} is in the menu of programs."
+msgstr "{name} este în meniul de programe."
+
+msgid "{name} is installed"
+msgstr "{name} este instalat"
+
+msgid "{n} GB"
+msgstr "{n} GB"
+
+msgid "{n} KB"
+msgstr "{n} KB"
+
+msgid "{n} MB"
+msgstr "{n} MB"

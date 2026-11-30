@@ -1,0 +1,220 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# vilna-deb: programs from .deb files (cs). Review by a native speaker is welcome.
+msgid ""
+msgstr "Language: cs\nContent-Type: text/plain; charset=UTF-8\nPlural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\nX-Vilna-Review: not reviewed by a native speaker\n"
+
+msgid "Adding {name} to the menu…"
+msgstr "Přidávání {name} do nabídky…"
+
+msgid "Also remove the Debian container: this is the last such program"
+msgstr "Odstranit i kontejner Debianu: je to poslední takový program"
+
+msgid "Another program is being installed. Try again when it is done."
+msgstr "Právě se instaluje jiný program. Zkuste to znovu, až skončí."
+
+msgid "Cancel"
+msgstr "Zrušit"
+
+msgid "Close"
+msgstr "Zavřít"
+
+msgid "Commands for the terminal: {names}."
+msgstr "Příkazy pro terminál: {names}."
+
+msgid "Debian could not be prepared."
+msgstr "Debian se nepodařilo připravit."
+
+msgid "Details"
+msgstr "Podrobnosti"
+
+msgid "File"
+msgstr "Soubor"
+
+msgid "From"
+msgstr "Od"
+
+msgid "Install"
+msgstr "Nainstalovat"
+
+msgid "Install a program"
+msgstr "Instalace programu"
+
+msgid "Install {name}?"
+msgstr "Nainstalovat {name}?"
+
+msgid "Installing {name}…"
+msgstr "Instalace {name}…"
+
+msgid "No programs from .deb files."
+msgstr "Žádné programy ze souborů .deb."
+
+msgid "Not installed: add --yes to install without a question."
+msgstr "Nenainstalováno: přidejte --yes pro instalaci bez dotazu."
+
+msgid "Open in the store"
+msgstr "Otevřít v obchodě"
+
+msgid "Open {name}"
+msgstr "Otevřít {name}"
+
+msgid "Preparing Debian. The first time this downloads about 300 MB."
+msgstr "Připravuje se Debian. Poprvé se stáhne asi 300 MB."
+
+msgid "Press the button yourself, with the keyboard or the mouse: Vilna does not take presses from other programs."
+msgstr "Stiskněte tlačítko sami, klávesnicí nebo myší: Vilna nepřijímá stisky od jiných programů."
+
+msgid "Program"
+msgstr "Program"
+
+msgid "Programs from .deb files"
+msgstr "Programy ze souborů .deb"
+
+msgid "Reading the package…"
+msgstr "Čtení balíčku…"
+
+msgid "Remove"
+msgstr "Odstranit"
+
+msgid "Remove a program"
+msgstr "Odstranění programu"
+
+msgid "Remove every program from .deb files and the Debian container?"
+msgstr "Odstranit všechny programy ze souborů .deb a kontejner Debianu?"
+
+msgid "Remove {name}?"
+msgstr "Odstranit {name}?"
+
+msgid "Removing the Debian container…"
+msgstr "Odstraňování kontejneru Debianu…"
+
+msgid "Removing {name}…"
+msgstr "Odstraňování {name}…"
+
+msgid "Something went wrong."
+msgstr "Něco se pokazilo."
+
+msgid "The Debian container could not be removed."
+msgstr "Kontejner Debianu se nepodařilo odstranit."
+
+msgid "The file cannot be read."
+msgstr "Soubor nelze přečíst."
+
+msgid "The first time, Vilna prepares a hidden Debian container for such programs: about 300 MB to download."
+msgstr "Poprvé Vilna pro takové programy připraví skrytý kontejner Debianu: asi 300 MB ke stažení."
+
+msgid "The package brings a driver for the kernel. It will not work in the container: install drivers for Vilna itself."
+msgstr "Balíček obsahuje ovladač pro jádro. V kontejneru fungovat nebude: ovladače instalujte pro samotnou Vilnu."
+
+msgid "The package brought no source of updates: for a new version, open a new file. Its Debian libraries are updated every week."
+msgstr "Balíček nepřinesl zdroj aktualizací: pro novou verzi otevřete nový soubor. Jeho knihovny Debianu se aktualizují každý týden."
+
+msgid "The package description is damaged."
+msgstr "Popis balíčku je poškozený."
+
+msgid "The package file is damaged."
+msgstr "Soubor balíčku je poškozený."
+
+msgid "The package has no program for the menu."
+msgstr "Balíček nemá žádný program pro nabídku."
+
+msgid "The package has system services ({names}); in the container they do not run."
+msgstr "Balíček má systémové služby ({names}); v kontejneru neběží."
+
+msgid "The package is too big."
+msgstr "Balíček je příliš velký."
+
+msgid "The package runs its own setup scripts inside the container."
+msgstr "Balíček v kontejneru spouští vlastní instalační skripty."
+
+msgid "The program and what it installed in the Debian container are removed. Your own files in your home folder stay."
+msgstr "Program a to, co nainstaloval do kontejneru Debianu, se odstraní. Vaše vlastní soubory v domovské složce zůstanou."
+
+msgid "The program is removed."
+msgstr "Program je odstraněn."
+
+msgid "The program will run outside the sandbox: it sees your home folder and can do everything you can. Install it only if you trust where the file comes from."
+msgstr "Program poběží mimo izolované prostředí: vidí vaši domovskou složku a může dělat vše, co vy. Instalujte jej, jen pokud důvěřujete původu souboru."
+
+msgid "The programs could not be updated."
+msgstr "Programy se nepodařilo aktualizovat."
+
+msgid "There is not enough free space on the disk."
+msgstr "Na disku není dost volného místa."
+
+msgid "This file is not a Debian package."
+msgstr "Tento soubor není balíček Debianu."
+
+msgid "This is a part of Debian itself, not a program."
+msgstr "Je to součást samotného Debianu, ne program."
+
+msgid "This package cannot be installed on Vilna."
+msgstr "Tento balíček nelze ve Vilně nainstalovat."
+
+msgid "This package has a format Vilna does not know."
+msgstr "Tento balíček má formát, který Vilna nezná."
+
+msgid "This package is for {arch} computers, and this one is {host}."
+msgstr "Tento balíček je pro počítače {arch} a tento je {host}."
+
+msgid "This package is packed with zstd, and the zstd program is missing."
+msgstr "Tento balíček je zabalen pomocí zstd a program zstd chybí."
+
+msgid "This package uses a packing Vilna does not know: {name}."
+msgstr "Tento balíček používá kompresi, kterou Vilna nezná: {name}."
+
+msgid "This program is in the store as a Flatpak: it runs in its sandbox and updates by itself. Installing it from the store is safer."
+msgstr "Tento program je v obchodě jako Flatpak: běží ve svém izolovaném prostředí a aktualizuje se sám. Instalace z obchodu je bezpečnější."
+
+msgid "This program is installed already from the store, in its sandbox."
+msgstr "Tento program je už nainstalován z obchodu, ve svém izolovaném prostředí."
+
+msgid "This program was not installed from a .deb file."
+msgstr "Tento program nebyl nainstalován ze souboru .deb."
+
+msgid "Updates come from {hosts}; Vilna checks for them every week."
+msgstr "Aktualizace přicházejí z {hosts}; Vilna je kontroluje každý týden."
+
+msgid "Updating programs from .deb files…"
+msgstr "Aktualizace programů ze souborů .deb…"
+
+msgid "Version"
+msgstr "Verze"
+
+msgid "Version {version} is installed already; this file replaces it."
+msgstr "Verze {version} je už nainstalována; tento soubor ji nahradí."
+
+msgid "Website"
+msgstr "Web"
+
+msgid "Working"
+msgstr "Probíhá práce"
+
+msgid "not given"
+msgstr "neuvedeno"
+
+msgid "show the output of apt"
+msgstr "zobrazit výstup apt"
+
+msgid "{name} could not be installed."
+msgstr "{name} se nepodařilo nainstalovat."
+
+msgid "{name} could not be removed."
+msgstr "{name} se nepodařilo odstranit."
+
+msgid "{name} is already a part of Vilna: no need to install it."
+msgstr "{name} už je součástí Vilny: není třeba jej instalovat."
+
+msgid "{name} is in the menu of programs."
+msgstr "{name} je v nabídce programů."
+
+msgid "{name} is installed"
+msgstr "{name} je nainstalován"
+
+msgid "{n} GB"
+msgstr "{n} GB"
+
+msgid "{n} KB"
+msgstr "{n} KB"
+
+msgid "{n} MB"
+msgstr "{n} MB"

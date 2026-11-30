@@ -153,6 +153,7 @@ TARBALLS: dict[str, Tarball] = {
     "vilna-mcp-desktop": Tarball(
         "mcp/desktop", pyproject_version("mcp/desktop"), extra=(("mcp/LICENSE", "LICENSE"),)
     ),
+    "vilna-deb": Tarball("debapps", pyproject_version("debapps"), extra=(("LICENSE", "LICENSE"),)),
     "python-vilna-privacy-gateway": Tarball(
         "privacy-gateway", pyproject_version("privacy-gateway")
     ),
