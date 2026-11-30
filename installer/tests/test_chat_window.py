@@ -504,6 +504,41 @@ def test_one_question_one_card_and_a_press_answers_it(plan_path):
     assert talk.pressed == ["replace:x"]
 
 
+def test_after_a_press_the_chat_shows_the_next_card_and_tab_brings_it_into_view(plan_path):
+    """VM check of #272 (2026-11-30): the next card stayed under the visible part."""
+    talk = Choosing(plan_path)
+    win = window(plan_path, talk=talk)
+    win.set_default_size(800, 400)
+    win.present()
+    assert spin(lambda: "What shall we do with the disk?" in bubbles(win))
+    for _ in range(12):
+        win._say("A long line of the conversation so far, to fill the chat. " * 3)
+    (*_, card) = cards(win)
+    erase = list(card)[0]
+    erase.grab_focus()
+    assert spin(lambda: win.get_focus() is erase)
+    erase.emit("clicked")
+    # At once, before the answer comes: the focus is not left on the disabled button
+    # (GTK moved it up the chat, and the chat followed it).
+    focus = win.get_focus()
+    assert focus is win.entry or (focus is not None and focus.is_ancestor(win.entry))
+    assert spin(lambda: not win.busy)
+    adj = win.scroll.get_vadjustment()
+    assert spin(lambda: adj.get_value() >= adj.get_upper() - adj.get_page_size() - 2)
+    # Scrolled up by hand, then Tab to an answer of the new card: the chat follows.
+    win._show(talk._card_reply("Shall we connect to a network now?", "network"))
+    assert spin(lambda: adj.get_value() >= adj.get_upper() - adj.get_page_size() - 2)
+    adj.set_value(0)
+    new = list(win.choice_card)[0]
+    # The chat follows the focus itself, whatever the viewport does with it.
+    assert spin(lambda: new.compute_bounds(win.list)[1].get_y() > adj.get_page_size())
+    adj.set_value(0)
+    win._bring_into_view(new)
+    assert adj.get_value() > 0
+    ok, bounds = new.compute_bounds(win.list)
+    assert ok and bounds.get_y() + bounds.get_height() <= adj.get_value() + adj.get_page_size() + 1
+
+
 def test_back_and_escape_ask_the_question_before(plan_path):
     from gi.repository import Gdk
 

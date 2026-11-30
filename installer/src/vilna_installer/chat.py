@@ -608,6 +608,11 @@ class ChatWindow(Adw.ApplicationWindow):
             button.set_child(row)
             button.update_property([Gtk.AccessibleProperty.LABEL], [". ".join(words)])
             button.connect("clicked", self._on_choice, choice)
+            # VM check of #272 (2026-11-30): Tab reached the answers under the visible
+            # part of the chat, and the chat did not follow. It does now.
+            focus = Gtk.EventControllerFocus()
+            focus.connect("enter", lambda c: self._bring_into_view(c.get_widget()))
+            button.add_controller(focus)
             card.append(button)
         self.list.append(card)
         self.choice_card = card
@@ -624,9 +629,26 @@ class ChatWindow(Adw.ApplicationWindow):
         if self.busy or self.conversation is None or not button.is_sensitive():
             return
         self.last_change = None
+        # VM check of #272 (2026-11-30): the pressed button was disabled with the focus
+        # on it; the focus went up the chat, the chat followed it, and the next question
+        # and its card were out of sight. The message entry takes it first (Build15.11).
+        self.entry.grab_focus()
         self._bubble(choice.title, True)
         self._settle_choices()
         self._turn(None, choice=choice.key)
+
+    def _bring_into_view(self, widget: Gtk.Widget) -> None:
+        """Scroll the chat just enough that the focused widget is seen."""
+        ok, bounds = widget.compute_bounds(self.list)
+        if not ok:
+            return
+        adj = self.scroll.get_vadjustment()
+        top, bottom = bounds.get_y(), bounds.get_y() + bounds.get_height()
+        value, page = adj.get_value(), adj.get_page_size()
+        if bottom > value + page:
+            adj.set_value(bottom - page)
+        elif top < value:
+            adj.set_value(top)
 
     def _on_back(self, *_args) -> None:
         if self.busy or self.conversation is None or self.conversation.previous() is None:
