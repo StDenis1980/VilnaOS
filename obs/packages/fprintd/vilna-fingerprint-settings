@@ -1,0 +1,126 @@
+#!/usr/bin/python3 -I
+# SPDX-License-Identifier: GPL-2.0-or-later
+"""How many fingerprint tries and how many seconds before the password.
+
+Vilna's pam_fprintd reads /etc/vilna/fingerprint.conf
+(vilna-fingerprint-conf.c); this program shows and writes it. Reading
+needs nothing; writing runs as root through pkexec (polkit action
+org.vilna.fingerprint.settings, an administrator's password or
+fingerprint), from the «Fingerprint» page of the Vilna settings or
+from Gloxi's settings tool.
+
+    vilna-fingerprint-settings get           {"max_tries": 5, "timeout": 30}
+    vilna-fingerprint-settings set 5 30      writes the file
+
+The ranges and defaults are the same as in vilna-fingerprint-conf.h.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+CONF = "/etc/vilna/fingerprint.conf"
+TRIES_DEFAULT, TIMEOUT_DEFAULT = 5, 30
+TRIES_MIN, TRIES_MAX = 1, 10
+TIMEOUT_MIN, TIMEOUT_MAX = 10, 120
+READ_LIMIT = 4096
+
+
+def number_in(text: str, low: int, high: int) -> int | None:
+    """A whole number from low to high written with 1 to 3 digits, or None."""
+    if not (1 <= len(text) <= 3) or not all("0" <= c <= "9" for c in text):
+        return None
+    value = int(text)
+    return value if low <= value <= high else None
+
+
+def parse(text: str) -> dict[str, int]:
+    """The values in a file's text, with the defaults where a value is missing or wrong."""
+    values = {"max_tries": TRIES_DEFAULT, "timeout": TIMEOUT_DEFAULT}
+    for line in text.encode("utf-8", "replace")[:READ_LIMIT].decode("utf-8", "replace").splitlines():
+        line = line.strip(" \t\r\n")
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = (part.strip(" \t") for part in line.split("=", 1))
+        if key == "MAX_TRIES" and (n := number_in(value, TRIES_MIN, TRIES_MAX)) is not None:
+            values["max_tries"] = n
+        elif key == "TIMEOUT" and (n := number_in(value, TIMEOUT_MIN, TIMEOUT_MAX)) is not None:
+            values["timeout"] = n
+    return values
+
+
+def read(path: str = CONF) -> dict[str, int]:
+    try:
+        with open(path, "rb") as f:
+            text = f.read(READ_LIMIT).decode("utf-8", "replace")
+    except OSError:
+        text = ""
+    return parse(text)
+
+
+def render(max_tries: int, timeout: int) -> str:
+    return (
+        "# Vilna: fingerprint tries and seconds before the password (pam_fprintd).\n"
+        "# Written by vilna-fingerprint-settings; change it in Settings → Fingerprint.\n"
+        f"MAX_TRIES={max_tries}\n"
+        f"TIMEOUT={timeout}\n"
+    )
+
+
+def write(max_tries: int, timeout: int, path: str = CONF) -> None:
+    """Writes the file atomically, readable by everyone, writable by root."""
+    folder = os.path.dirname(path)
+    os.makedirs(folder, mode=0o755, exist_ok=True)
+    fd, temp = tempfile.mkstemp(prefix=".fingerprint.", dir=folder)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(render(max_tries, timeout))
+            f.flush()
+            os.fsync(f.fileno())
+        os.chmod(temp, 0o644)
+        os.replace(temp, path)
+    except BaseException:
+        try:
+            os.unlink(temp)
+        except OSError:
+            pass
+        raise
+    restorecon = shutil.which("restorecon")
+    if restorecon and path == CONF:
+        subprocess.run([restorecon, path], check=False, capture_output=True)
+
+
+def main(argv: list[str]) -> int:
+    if argv == ["get"]:
+        print(json.dumps(read()))
+        return 0
+    if len(argv) == 3 and argv[0] == "set":
+        tries = number_in(argv[1], TRIES_MIN, TRIES_MAX)
+        timeout = number_in(argv[2], TIMEOUT_MIN, TIMEOUT_MAX)
+        if tries is None or timeout is None:
+            print(
+                f"tries must be {TRIES_MIN}–{TRIES_MAX} and seconds {TIMEOUT_MIN}–{TIMEOUT_MAX}",
+                file=sys.stderr,
+            )
+            return 2
+        if os.geteuid() != 0:
+            print("writing needs root: pkexec vilna-fingerprint-settings set …", file=sys.stderr)
+            return 1
+        try:
+            write(tries, timeout)
+        except OSError as e:
+            print(f"cannot write {CONF}: {e.strerror}", file=sys.stderr)
+            return 1
+        print(json.dumps({"max_tries": tries, "timeout": timeout}))
+        return 0
+    print("usage: vilna-fingerprint-settings get | set TRIES SECONDS", file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

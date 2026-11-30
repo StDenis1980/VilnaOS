@@ -2,7 +2,8 @@
 //
 // (з) Preferences of the Vilna extension: the desktop widgets, the
 // place for the weather, the sounds (theme, and each sound on or off) and
-// the dock (place, icon size, hiding, transparency, springy icons).
+// the dock (place, icon size, hiding, transparency, springy icons) and
+// the fingerprint (tries and seconds before the password).
 // The weather is for the capital of
 // the system's country and nothing about the person's location leaves
 // the computer. To change it the person either types a town (only that
@@ -26,6 +27,10 @@ import {SOUND_EVENTS, SOUND_THEMES, soundText} from './lib/soundTheme.js';
 import {
     HIDE_MODES, ICON_SIZE_MAX, ICON_SIZE_MIN, ICON_SIZE_STEP, POSITIONS, clampIconSize, dockText, hideKeys, hideMode,
 } from './lib/dock.js';
+import {
+    CONF_PATH, HELPER_PATH, TIMEOUT_DEFAULT, TIMEOUT_MAX, TIMEOUT_MIN, TIMEOUT_STEP, TRIES_DEFAULT, TRIES_MAX, TRIES_MIN,
+    fingerprintText, parseConf, saveCommand,
+} from './lib/fingerprint.js';
 
 const DOCK_SCHEMA = 'org.gnome.shell.extensions.dash-to-dock';
 
@@ -246,6 +251,91 @@ export default class VilnaPreferences extends ExtensionPreferences {
 
         window.add(this._soundsPage(settings));
         window.add(this._dockPage(settings));
+        window.add(this._fingerprintPage(window));
+    }
+
+    // The fingerprint (lib/fingerprint.js): how many tries and seconds
+    // pam_fprintd gives before the password. Read from the file anyone can
+    // read; saved by the helper as root through pkexec, so the polkit dialog
+    // asks for an administrator once per save, not at every click.
+    _fingerprintPage(window) {
+        const f = fingerprintText(GLib.get_language_names());
+        const page = new Adw.PreferencesPage({title: f.page, icon_name: 'auth-fingerprint-symbolic'});
+        const available = GLib.file_test(HELPER_PATH, GLib.FileTest.IS_EXECUTABLE);
+        const group = new Adw.PreferencesGroup({title: f.group, description: available ? f.groupHint : f.missing});
+        group.sensitive = available;
+
+        const saved = parseConf(readText(CONF_PATH));
+        const tries = Adw.SpinRow.new_with_range(TRIES_MIN, TRIES_MAX, 1);
+        tries.set({title: f.tries, subtitle: f.triesHint, value: saved.tries});
+        const timeout = Adw.SpinRow.new_with_range(TIMEOUT_MIN, TIMEOUT_MAX, TIMEOUT_STEP);
+        timeout.set({title: f.timeout, subtitle: f.timeoutHint, value: saved.timeout});
+        group.add(tries);
+        group.add(timeout);
+
+        const status = new Gtk.Label({wrap: true, xalign: 0, margin_top: 12, visible: false, css_classes: ['dim-label']});
+        const defaults = new Gtk.Button({label: f.defaults, valign: Gtk.Align.CENTER});
+        const save = new Gtk.Button({label: f.save, valign: Gtk.Align.CENTER, css_classes: ['suggested-action']});
+        const buttons = new Gtk.Box({spacing: 12, halign: Gtk.Align.END, margin_top: 12});
+        buttons.append(defaults);
+        buttons.append(save);
+        group.add(buttons);
+        group.add(status);
+
+        let current = saved;
+        const showChanged = () => {
+            save.sensitive = tries.value !== current.tries || timeout.value !== current.timeout;
+        };
+        tries.connect('notify::value', showChanged);
+        timeout.connect('notify::value', showChanged);
+        showChanged();
+        defaults.connect('clicked', () => {
+            tries.value = TRIES_DEFAULT;
+            timeout.value = TIMEOUT_DEFAULT;
+        });
+
+        const cancellable = new Gio.Cancellable();
+        window.connect('close-request', () => {
+            cancellable.cancel();
+            return false;
+        });
+        save.connect('clicked', () => {
+            save.sensitive = false;
+            status.visible = false;
+            let process;
+            try {
+                process = Gio.Subprocess.new(saveCommand(tries.value, timeout.value),
+                    Gio.SubprocessFlags.STDOUT_SILENCE | Gio.SubprocessFlags.STDERR_SILENCE);
+            } catch (e) {
+                console.warn(`Vilna prefs: cannot run the fingerprint helper: ${e.message}`);
+                status.label = f.failed;
+                status.visible = true;
+                showChanged();
+                return;
+            }
+            process.wait_check_async(cancellable, (_p, result) => {
+                let ok = false;
+                try {
+                    ok = process.wait_check_finish(result);
+                } catch (e) {
+                    // pkexec: 126 when the person cancels, 127 when not allowed.
+                    console.warn(`Vilna prefs: fingerprint settings not saved: ${e.message}`);
+                }
+                if (cancellable.is_cancelled())
+                    return;
+                current = parseConf(readText(CONF_PATH));
+                status.label = ok ? f.saved : f.failed;
+                status.visible = true;
+                if (!ok) {
+                    tries.value = current.tries;
+                    timeout.value = current.timeout;
+                }
+                showChanged();
+            });
+        });
+
+        page.add(group);
+        return page;
     }
 
     // The dock (lib/dock.js): its place, icon size and hiding are Dash to
