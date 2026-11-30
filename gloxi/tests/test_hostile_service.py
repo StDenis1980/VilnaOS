@@ -706,4 +706,3 @@ def test_every_translate_language_is_still_accepted_and_unknown_is_not(running):
         {"id": 99, "method": "text.translate", "params": {"text": "hello", "language": "xx"}},
     )
     assert bad["error"]["code"] == "bad_params"
-
