@@ -702,7 +702,7 @@ def main(argv: list[str] | None = None) -> int:
         root = Path.cwd() if args else ROOT
         all_files: list[str] | None
         if args:
-            indexes = args
+            indexes = list(dict.fromkeys(args))  # the same theme named twice is checked once
             all_files = None
             skip_sound = False
         else:
