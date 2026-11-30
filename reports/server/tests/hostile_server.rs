@@ -674,8 +674,13 @@ async fn the_same_report_id_with_a_different_body_is_not_counted_again() {
     let mut other = crash(ID1);
     other["program"]["name"] = json!("org.example.Other");
     other["signal"] = json!("SIGABRT");
-    let (status, _) = s.post("/v1/crash", other).await;
+    let (status, second) = s.post("/v1/crash", other).await;
     assert_eq!(status, StatusCode::OK);
+    assert_eq!(
+        second["signature"],
+        original.as_str(),
+        "the receipt describes the stored report"
+    );
 
     let (_, groups, _) = s.admin("GET", "/admin/v1/signatures", KEY).await;
     let groups = groups.as_array().unwrap();
