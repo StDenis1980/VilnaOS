@@ -15,7 +15,11 @@ warp-terminal from it.
 
 from __future__ import annotations
 
+import os
+import subprocess
 import sys
+import tempfile
+import urllib.error
 from pathlib import Path
 
 sys.dont_write_bytecode = True
@@ -40,6 +44,49 @@ cd.NAME = "warp"
 cd.VENDOR = "Warp"
 cd.TOOL = "tools/warp.py"
 cd.ARCHES = {"x86_64": "amd64"}
+
+signed_inrelease = cd.verified_inrelease
+
+
+def verified_release() -> str:
+    """InRelease if Warp's repository has one, else Release with Release.gpg.
+
+    Warp's repository has no InRelease (HTTP 404 in CI, 2026-11-30), so the
+    older pair is checked the same way: Warp's key, the pinned fingerprint,
+    and only the signed text goes on.
+    """
+    try:
+        return signed_inrelease()
+    except urllib.error.HTTPError as e:
+        if e.code != 404:
+            raise
+    key = cd.fetch(cd.KEY_URL)
+    release = cd.fetch(f"{cd.REPO}/dists/{cd.SUITE}/Release")
+    signature = cd.fetch(f"{cd.REPO}/dists/{cd.SUITE}/Release.gpg")
+    with tempfile.TemporaryDirectory() as home:
+        env = dict(os.environ, GNUPGHOME=home)
+        h = Path(home)
+        (h / "Release").write_bytes(release)
+        (h / "Release.gpg").write_bytes(signature)
+        subprocess.run(["gpg", "--batch", "--quiet", "--import"], input=key, env=env, check=True)
+        out = subprocess.run(
+            ["gpg", "--batch", "--status-file", str(h / "status"), "--verify", str(h / "Release.gpg"), str(h / "Release")],
+            env=env, capture_output=True,
+        )
+        status = (h / "status").read_text(encoding="utf-8", errors="replace") if (h / "status").exists() else ""
+    if out.returncode != 0:
+        raise cd.PinError("Release.gpg does not verify Release:\n" + out.stderr.decode("utf-8", "replace"))
+    sigs = []
+    for line in status.splitlines():
+        parts = line.split()
+        if parts[:2] == ["[GNUPG:]", "VALIDSIG"]:
+            sigs += [parts[-1], parts[2]] if len(parts) > 3 else parts[2:]
+    if cd.KEY_FINGERPRINT not in sigs:
+        raise cd.PinError(f"Release is signed by {sigs}, not Warp's key {cd.KEY_FINGERPRINT}")
+    return release.decode("utf-8")
+
+
+cd.verified_inrelease = verified_release
 
 if __name__ == "__main__":
     sys.exit(cd.main())

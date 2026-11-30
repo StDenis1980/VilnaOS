@@ -63,9 +63,9 @@ modules:
       - type: extra-data
         filename: app.deb
         only-arches: [x86_64]
-        url: https://us-central1-apt.pkg.dev/projects/antigravity-auto-updater-dev/pool/antigravity/antigravity_0.0.0_amd64.deb
-        sha256: "0000000000000000000000000000000000000000000000000000000000000000"
-        size: 1
+        url: https://us-central1-apt.pkg.dev/projects/antigravity-auto-updater-dev/pool/antigravity-debian/antigravity_1.23.2-1776332190_amd64_d29aa2e214aa69c5a7199fce43624422.deb
+        sha256: "bdd5f32d26791c36640bd2f713f5ebd6e78fe429c3cc27a72668fda6ad6317a4"
+        size: 159943712
       - type: file
         path: ../electron-deb/apply_extra.sh
       - type: file

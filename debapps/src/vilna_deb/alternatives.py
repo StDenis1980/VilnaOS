@@ -66,6 +66,7 @@ STORE: dict[str, tuple[str, str]] = {
     "claude-desktop": ("io.github.stdenis1980.ClaudeDesktop", "vilna"),
     "cursor": ("io.github.stdenis1980.Cursor", "vilna"),
     "devin-desktop": ("io.github.stdenis1980.DevinDesktop", "vilna"),
+    "kiro": ("io.github.stdenis1980.Kiro", "vilna"),
     "warp-terminal": ("io.github.stdenis1980.Warp", "vilna"),
 }
 
