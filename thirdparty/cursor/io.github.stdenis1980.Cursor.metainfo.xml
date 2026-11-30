@@ -61,6 +61,8 @@
 
   <releases>
 
+    <release version="3.32.24" date="2026-11-30"/>
+
     <release version="3.32.4" date="2026-11-27"/>
   </releases>
 </component>
