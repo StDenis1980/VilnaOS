@@ -326,3 +326,14 @@ def test_main_broken_config_and_ask_without_server(
     assert catalogue("uk", ai_notice.NOTICE) in text
     assert catalogue("uk", LLAMA_HINT) in text
     assert CANNOT_REACH in text
+
+
+def test_ask_at_a_terminal_says_it_is_an_ai_on_stdout(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys
+):
+    """2>/dev/null must not hide the notice from a person (Denys, 30.11.2026)."""
+    env = preview_env(tmp_path, "uk", via="LANGUAGE")
+    isolate_process_env(monkeypatch, env)
+    monkeypatch.setattr(sys.stdout, "isatty", lambda: True)
+    main(["ask", "hello"])
+    assert catalogue("uk", ai_notice.NOTICE) in capsys.readouterr().out

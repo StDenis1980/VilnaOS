@@ -472,9 +472,11 @@ def main(argv: list[str] | None = None) -> int:
         conversation = Conversation(router, settings.system_prompt, tools=tools)
         if args.command == "ask":
             force, text = split_command(" ".join(args.question))
-            # On stderr: a person at the terminal reads it, a script reading
-            # the answer from stdout gets only the answer.
-            print(ai_notice.notice(), file=sys.stderr)
+            # Before the answer, where the answer goes when a person reads it
+            # (stdout is a terminal), so 2>/dev/null does not hide it; a script
+            # reading the answer from a pipe gets it on stderr.
+            notice_to = sys.stdout if sys.stdout.isatty() else sys.stderr
+            print(ai_notice.notice(), file=notice_to, flush=True)
             return 0 if _answer(conversation, text, sys.stdout, force=force) else 1
         intro = backup_intro(settings.tools_enabled)
         if intro:
