@@ -88,5 +88,27 @@ def verified_release() -> str:
 
 cd.verified_inrelease = verified_release
 
+shared_newest = cd.newest
+
+
+def newest(packages: str, deb_arch: str) -> dict[str, str]:
+    """The shared check, after taking off a leading "./" from Filename."""
+    stanzas = cd.parse_stanzas(packages)
+    for s in stanzas:
+        if s.get("Package") == cd.PACKAGE and s.get("Filename", "").startswith("./"):
+            s["Filename"] = s["Filename"][2:]
+    text = "\n\n".join("\n".join(f"{k}: {v}" for k, v in s.items()) for s in stanzas)
+    try:
+        return shared_newest(text, deb_arch)
+    except cd.PinError:
+        # Say what the index has, so that the next fix is not a guess.
+        for s in stanzas:
+            if s.get("Package") == cd.PACKAGE:
+                print(f"warp: index has Filename={s.get('Filename')!r} SHA256={s.get('SHA256')!r}", file=sys.stderr)
+        raise
+
+
+cd.newest = newest
+
 if __name__ == "__main__":
     sys.exit(cd.main())
