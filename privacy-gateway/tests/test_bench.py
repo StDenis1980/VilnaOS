@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """The measurement code must score correctly before anyone pays for a run."""
 
+import os
 import re
 
 import pytest
@@ -182,6 +183,7 @@ def test_keys_file_sets_only_known_names(tmp_path, monkeypatch):
     assert "PATH_EXTRA" not in os.environ
 
 
+@pytest.mark.skipif(os.name != "posix", reason="Unix permission bits; Windows has ACLs instead")
 def test_keys_file_others_can_read_is_refused(tmp_path):
     from pg_bench.providers import load_keys
 
