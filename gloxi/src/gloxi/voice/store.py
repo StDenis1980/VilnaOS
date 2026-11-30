@@ -19,6 +19,7 @@ wheel only the named files are read, by name, and nothing else is opened.
 
 from __future__ import annotations
 
+import hashlib
 import os
 import re
 import shutil
@@ -50,6 +51,20 @@ def _folder(pack: Pack, base: Path) -> Path | None:
     return base / name
 
 
+def pinned(path: Path, model) -> bool:
+    """True when ``path`` is byte for byte the pinned file (size and SHA-256)."""
+    try:
+        if path.stat().st_size != model.size:
+            return False
+        digest = hashlib.sha256()
+        with path.open("rb") as fh:
+            while block := fh.read(1 << 20):
+                digest.update(block)
+    except OSError:
+        return False
+    return digest.hexdigest() == model.sha256
+
+
 def installed(pack: Pack, base: Path) -> Path | None:
     """The pack's folder if it was installed whole from the pinned file."""
     folder = _folder(pack, base)
@@ -77,8 +92,8 @@ def install(
 ) -> Path:
     """Download ``pack`` (resuming), verify it and put it in place.
 
-    ``fetch`` checks the pinned size and SHA-256 (``engine.download`` does);
-    the marker written here only records that it did.
+    The file ``fetch`` returns is checked against the pinned size and SHA-256
+    here too, whatever fetched it: the marker says the pack is the pinned one.
     """
     found = installed(pack, base)
     if found is not None:
@@ -88,6 +103,9 @@ def install(
         raise EngineError(f"the voice model has a bad folder name: {pack.folder!r}")
     downloads = base / ".downloads"
     path = fetch(pack.file, downloads, progress=progress, cancelled=cancelled)
+    if not pinned(path, pack.file):
+        path.unlink(missing_ok=True)
+        raise EngineError("the voice model is not the expected file")
     tmp = base / f".{pack.folder}.unpacking"
     shutil.rmtree(tmp, ignore_errors=True)
     try:

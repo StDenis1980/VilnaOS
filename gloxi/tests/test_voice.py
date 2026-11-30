@@ -643,6 +643,21 @@ def sync(job):
     job()
 
 
+# Stand-ins for the real packs cannot have the pinned SHA-256: only the files
+# _fetching made pass store.pinned that way; every other file is checked for real.
+_STAND_INS: set[Path] = set()
+
+
+@pytest.fixture(autouse=True)
+def _stand_ins_count_as_pinned(monkeypatch):
+    real = store.pinned
+    monkeypatch.setattr(
+        store, "pinned", lambda path, model: path in _STAND_INS or real(path, model)
+    )
+    yield
+    _STAND_INS.clear()
+
+
 def _fetching(tmp_path):
     """A fetch that 'downloads' tiny archives with the real packs' folder names."""
 
@@ -662,6 +677,7 @@ def _fetching(tmp_path):
                     zf.writestr(member, b"x")
         else:
             target.write_bytes(b"vad")
+        _STAND_INS.add(target)
         return target
 
     return fetch

@@ -42,6 +42,14 @@ def test_a_folder_name_cannot_leave_the_voice_folder(tmp_path, folder):
     assert not (tmp_path / "outside").exists()
 
 
+def test_a_download_that_is_not_the_pinned_file_is_not_installed(tmp_path):
+    base = tmp_path / "voice"
+    with pytest.raises(EngineError):
+        store.install(PACK, base, fetch=_fetch(PACK.folder))
+    assert store.installed(PACK, base) is None
+    assert not (base / PACK.folder).exists()
+
+
 def test_a_linked_pack_folder_is_not_trusted_and_remove_keeps_its_target(tmp_path):
     base = tmp_path / "voice"
     base.mkdir()
