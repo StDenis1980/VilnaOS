@@ -231,6 +231,7 @@ class Files:
 
     def write(self, path: str, text: str) -> dict:
         f = self.resolve(path)
+        self._own(path, f)
         data = _encode(text)
         if not f.is_file():
             raise FilesError(f"{path} is not an existing file (use create)")
@@ -282,6 +283,7 @@ class Files:
         ):
             raise FilesError(f"backup {backup_id} is damaged")
         target = self.resolve(meta["path"])
+        self._own(path, self.resolve(path))
         if target != self.resolve(path):
             raise FilesError(f"backup {backup_id} belongs to another file")
         if target != Path(meta["path"]):
