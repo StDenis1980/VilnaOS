@@ -284,6 +284,10 @@ class Files:
         target = self.resolve(meta["path"])
         if target != self.resolve(path):
             raise FilesError(f"backup {backup_id} belongs to another file")
+        if target != Path(meta["path"]):
+            # The file was backed up by its real name; a link there now would
+            # put the old content into another file.
+            raise FilesError(f"{meta['path']} is now a link; nothing is put back through it")
         undo = self._backup(target)
         if meta["existed"]:
             if not target.parent.is_dir():

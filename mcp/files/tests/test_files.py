@@ -92,6 +92,18 @@ def test_restore_is_bound_to_its_file_and_undoable(files):
     assert a.read_text() == "a2"
 
 
+def test_restore_does_not_go_through_a_link_put_in_place_of_the_file(files):
+    a, b = docs(files) / "a.txt", docs(files) / "b.txt"
+    a.write_text("a1")
+    b.write_text("b1")
+    out = files.write(str(b), "b2")
+    b.unlink()
+    b.symlink_to(a)
+    with pytest.raises(FilesError):
+        files.restore(str(b), out["backup_id"])
+    assert a.read_text() == "a1"
+
+
 def rpc(server, *msgs):
     out = io.StringIO()
     server.serve(io.StringIO("".join(json.dumps(m) + "\n" for m in msgs)), out)
