@@ -865,3 +865,69 @@ msgstr "Distribución do teclado: {name}"
 
 msgid "Write your name without «,» and «:», for example «Olena Shevchenko»."
 msgstr "Escribe o teu nome sen «,» nin «:», por exemplo «Olena Shevchenko»."
+
+msgid "Answers"
+msgstr "Respostas"
+
+msgid "Recommended"
+msgstr "Recomendado"
+
+msgid "Erases everything on it"
+msgstr "Borra todo o que contén"
+
+msgid "{model}, {size} GB"
+msgstr "{model}, {size} GB"
+
+msgid "Disk {name}, {size} GB"
+msgstr "Disco {name}, {size} GB"
+
+msgid "On it: {what}"
+msgstr "Contén: {what}"
+
+msgid "Erase it and install Vilna"
+msgstr "Borralo e instalar Vilna"
+
+msgid "Your own layout in the partition editor"
+msgstr "A túa propia distribución no editor de particións"
+
+msgid "Wi-Fi with a password"
+msgstr "Wifi con contrasinal"
+
+msgid "Wi-Fi without a password"
+msgstr "Wifi sen contrasinal"
+
+msgid "Everything for installing is on the USB stick"
+msgstr "Todo o necesario para instalar está na memoria USB"
+
+msgid "Opens by itself on this computer; a recovery key if something changes"
+msgstr "Ábrese só neste ordenador; unha chave de recuperación se algo cambia"
+
+msgid "The same, plus a PIN at every start"
+msgstr "O mesmo, máis un PIN en cada arranque"
+
+msgid "You type it at every start"
+msgstr "Escríbela en cada arranque"
+
+msgid "Anyone with the disk can read your files"
+msgstr "Calquera co disco pode ler os teus ficheiros"
+
+msgid "Yes, that is right"
+msgstr "Si, é correcto"
+
+msgid "Another time zone"
+msgstr "Outro fuso horario"
+
+msgid "Name your city or country, and I will find its time zone."
+msgstr "Dime a túa cidade ou o teu país e atoparei o seu fuso horario."
+
+msgid "Everything on this disk will be erased: {what}. This version cannot move files, so copy anything you need to another disk or a USB stick first. Go on?"
+msgstr "Borrarase todo o que hai neste disco: {what}. Esta versión non pode mover ficheiros, así que copia antes o que precises a outro disco ou a unha memoria USB. Seguimos?"
+
+msgid "Part of this disk is encrypted. Once it is erased, nobody can read it, even with its key. If you need files from it, start the old system and copy them first. Go on?"
+msgstr "Unha parte deste disco está cifrada. Unha vez borrada, ninguén poderá lela, nin sequera coa súa chave. Se precisas ficheiros dela, arrinca o sistema antigo e cópiaos antes. Seguimos?"
+
+msgid "Go on, I have what I need"
+msgstr "Seguir, xa teño o que preciso"
+
+msgid "Change the disk choice"
+msgstr "Cambiar a escolla do disco"

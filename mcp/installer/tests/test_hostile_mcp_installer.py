@@ -2641,3 +2641,15 @@ def test_the_guard_of_this_file_works_a_program_run_is_a_failure_and_not_a_quiet
         subprocess.run(["lsblk"], check=False)
     with pytest.raises(AssertionError, match="tried to run a program"):
         Machine().disks()
+
+
+def test_s7_a_mounted_usb_disk_is_offered_when_the_live_medium_is_known():
+    """KLX, 2026-11-22: GNOME mounted «KALI LINUX», and the disk vanished from the list."""
+    stick = lsblk_disk(
+        "sda", 64 * GiB, rm=1, children=[lsblk_part("sda1", GiB, mountpoints=["/run/live"])]
+    )
+    usb = lsblk_disk(
+        "sdc", 119 * GiB, rm=1, children=[lsblk_part("sdc1", GiB, mountpoints=["/run/media/x"])]
+    )
+    d = {x.name: x for x in machine.parse_lsblk(lsblk(stick, usb), boot_names=["sda"])}
+    assert d["sda"].boot_medium and not d["sdc"].boot_medium

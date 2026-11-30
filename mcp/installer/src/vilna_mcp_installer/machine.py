@@ -292,7 +292,11 @@ def parse_lsblk(
                 transport=_text(dev.get("tran")),
                 removable=_bool(dev.get("rm")),
                 read_only=_bool(dev.get("ro")),
-                boot_medium=name in boot or (any_mounted and _bool(dev.get("rm"))),
+                # Where the live system says what it started from, that alone
+                # counts. Guessing «removable and mounted» hid the person's own USB
+                # disk once GNOME mounted it (S7 on KLX, 2026-11-22); the guess stays
+                # for when the live system could not tell.
+                boot_medium=name in boot if boot else (any_mounted and _bool(dev.get("rm"))),
                 partitions=parts,
                 fstype=_text(dev.get("fstype")) if not parts else None,
             )

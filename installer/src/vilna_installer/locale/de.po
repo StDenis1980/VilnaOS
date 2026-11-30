@@ -865,3 +865,69 @@ msgstr "Tastaturbelegung: {name}"
 
 msgid "Write your name without «,» and «:», for example «Olena Shevchenko»."
 msgstr "Schreiben Sie Ihren Namen ohne «,» und «:», zum Beispiel «Olena Shevchenko»."
+
+msgid "Answers"
+msgstr "Antworten"
+
+msgid "Recommended"
+msgstr "Empfohlen"
+
+msgid "Erases everything on it"
+msgstr "Löscht alles darauf"
+
+msgid "{model}, {size} GB"
+msgstr "{model}, {size} GB"
+
+msgid "Disk {name}, {size} GB"
+msgstr "Festplatte {name}, {size} GB"
+
+msgid "On it: {what}"
+msgstr "Darauf: {what}"
+
+msgid "Erase it and install Vilna"
+msgstr "Löschen und Vilna installieren"
+
+msgid "Your own layout in the partition editor"
+msgstr "Eigene Aufteilung im Partitionseditor"
+
+msgid "Wi-Fi with a password"
+msgstr "WLAN mit Passwort"
+
+msgid "Wi-Fi without a password"
+msgstr "WLAN ohne Passwort"
+
+msgid "Everything for installing is on the USB stick"
+msgstr "Alles für die Installation ist auf dem USB-Stick"
+
+msgid "Opens by itself on this computer; a recovery key if something changes"
+msgstr "Öffnet sich auf diesem Computer von selbst; ein Wiederherstellungsschlüssel, falls sich etwas ändert"
+
+msgid "The same, plus a PIN at every start"
+msgstr "Dasselbe, dazu eine PIN bei jedem Start"
+
+msgid "You type it at every start"
+msgstr "Sie geben sie bei jedem Start ein"
+
+msgid "Anyone with the disk can read your files"
+msgstr "Jeder mit der Festplatte kann Ihre Dateien lesen"
+
+msgid "Yes, that is right"
+msgstr "Ja, das stimmt"
+
+msgid "Another time zone"
+msgstr "Andere Zeitzone"
+
+msgid "Name your city or country, and I will find its time zone."
+msgstr "Nennen Sie Ihre Stadt oder Ihr Land, dann finde ich die Zeitzone."
+
+msgid "Everything on this disk will be erased: {what}. This version cannot move files, so copy anything you need to another disk or a USB stick first. Go on?"
+msgstr "Alles auf dieser Festplatte wird gelöscht: {what}. Diese Version kann keine Dateien verschieben. Kopieren Sie also zuerst alles, was Sie brauchen, auf eine andere Festplatte oder einen USB-Stick. Weiter?"
+
+msgid "Part of this disk is encrypted. Once it is erased, nobody can read it, even with its key. If you need files from it, start the old system and copy them first. Go on?"
+msgstr "Ein Teil dieser Festplatte ist verschlüsselt. Nach dem Löschen kann ihn niemand mehr lesen, auch nicht mit dem Schlüssel. Wenn Sie Dateien daraus brauchen, starten Sie das alte System und kopieren Sie sie zuerst. Weiter?"
+
+msgid "Go on, I have what I need"
+msgstr "Weiter, ich habe alles, was ich brauche"
+
+msgid "Change the disk choice"
+msgstr "Festplattenwahl ändern"
