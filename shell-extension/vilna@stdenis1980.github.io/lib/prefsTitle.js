@@ -3,10 +3,11 @@
 // The title of the preferences window, in the languages of Vilna
 // (ADR 0009). Without it the window kept libadwaita's own title, which
 // showed «Preferences» in English above Ukrainian pages (Denys, 2026-11-30).
+// In Ukrainian the system is «Вільна» (Denys, 2026-11-30).
 
 const TITLE = {
     en: 'Vilna settings',
-    uk: 'Налаштування Vilna',
+    uk: 'Налаштування Вільної',
     es: 'Ajustes de Vilna',
     pl: 'Ustawienia Vilna',
     de: 'Vilna-Einstellungen',
