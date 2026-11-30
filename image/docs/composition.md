@@ -11,7 +11,7 @@
 1. **Vilna = Aeon + тонкий шар Vilna.** Беремо вимоги патерна `aeon_base` майже цілком (без брендування Aeon) у свій патерн `vilna_base`. Чим менше ми змінюємо Aeon, тим менше роботи при кожному оновленні Tumbleweed. Для одного розробника це головне правило.
 2. **Нічого не видаляємо з Aeon без причини.** Видалення пакета з базового патерна означає вічну підтримку розбіжності. Видаляємо лише те, що конфліктує з Vilna або порушує її обіцянки (приватність, безпека).
 3. **Замінюємо лише брендування.** Логотипи, назва ОС, шпалери, тема входу — через стандартні пакети `*-branding-*`, як це робить сам openSUSE.
-4. **Хост мінімальний, програми — Flatpak.** Як і в Aeon: у системному образі лише те, що мусить бути частиною ОС. Користувацькі програми ставляться як Flatpak, інструменти розробника — у Distrobox.
+4. **Хост мінімальний, програми — Flatpak.** Як і в Aeon: у системному образі лише те, що мусить бути частиною ОС. Користувацькі програми ставляться як Flatpak, інструменти розробника — у Distrobox, а програми з файлів `.deb` — у прихований контейнер Debian ([ADR 0034](../../docs/adr/0034-deb-apps.md)).
 5. **Компоненти Vilna — звичайні RPM-пакети** в нашому проєкті Open Build Service. Їх можна встановити й прибрати окремо, і вони оновлюються через `transactional-update` разом із системою.
 6. **Мала модель — в образі.** Ваги локальної моделі за замовчуванням (пропозиція — Qwen3 4B Q4_K_M, ≈2,5 ГБ, [ADR 0008](../../docs/adr/0008-default-local-model.md)) входять в ISO і систему, бо Gloxi веде встановлення без мережі ([ADR 0006](../../docs/adr/0006-conversational-installer.md), [`installer.md`](installer.md)). Більші моделі завантажуються за бажанням.
 
@@ -55,7 +55,7 @@
 | desktop-gnome | GNOME Shell (Wayland), gdm, Nautilus, gnome-software, flatpak, `xdg-desktop-portal-gnome`, `at-spi2-core`, `polkit-gnome`, `gnome-online-accounts`, `gnome-keyring`, `power-profiles-daemon`, шрифти Noto/DejaVu/Source | Portals і AT-SPI — інтерфейси Herkos (розд. 9 permissions.md); GNOME Online Accounts — джерело календаря й пошти для MCP-серверів |
 | x11 | xorg-x11-server, libinput | Сумісність для старих програм (XWayland) |
 | systemd-zram | `systemd-zram-service` | Важливо для 8 ГБ RAM з локальною моделлю |
-| Containers | podman, distrobox | Інструменти розробника поза незмінною системою |
+| Containers | podman, distrobox | Інструменти розробника і програми з файлів `.deb` ([ADR 0034](../../docs/adr/0034-deb-apps.md), пакет `vilna-deb`) поза незмінною системою |
 | TPM2 | tpm2.0-tools, tss | Шифрування диска; у майбутньому — захист ключів журналу Mitos |
 | Firstboot | ignition, combustion, `gnome-initial-setup` | Перший запуск; додаємо сторінки Vilna (розд. 4.6) |
 | Virtualisation | spice-vdagent, qemu-guest-agent | Тестування образу у віртуальних машинах |

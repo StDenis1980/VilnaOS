@@ -6,7 +6,7 @@
 #
 
 Name:           patterns-vilna
-Version:        0.18
+Version:        0.19
 Release:        0
 Summary:        Patterns for Vilna OS
 License:        GPL-3.0-or-later
@@ -54,6 +54,9 @@ Requires:       vilna-mcp-desktop
 # Programs through Gloxi and Herkos (ADR 0012).
 Requires:       vilna-mcp-apps
 Requires:       vilna-flatpak-defaults
+# A double click on a .deb file installs it in a hidden Debian container
+# (distrobox, below; ADR 0034).
+Requires:       vilna-deb
 Requires:       gnome-shell-extension-vilna
 # The dock (docs/design/desktop/README.md), set up in vilna-branding.
 Requires:       gnome-shell-extension-dash-to-dock

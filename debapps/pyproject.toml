@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+[project]
+name = "vilna-deb"
+version = "0.1.0.dev0"
+description = "Programs from .deb files on Vilna OS, in a hidden Debian container (distrobox)"
+readme = "README.md"
+license = "GPL-3.0-or-later"
+requires-python = ">=3.11"
+# Runtime: the standard library; the window uses GTK 4 and libadwaita through
+# PyGObject from the system (python3-gobject), the work distrobox and podman.
+dependencies = []
+
+[project.scripts]
+vilna-deb = "vilna_deb.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "ruff>=0.6",
+]
+
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/vilna_deb"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]

@@ -1,0 +1,220 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# vilna-deb: programs from .deb files (pl). Review by a native speaker is welcome.
+msgid ""
+msgstr "Language: pl\nContent-Type: text/plain; charset=UTF-8\nPlural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\nX-Vilna-Review: not reviewed by a native speaker\n"
+
+msgid "Adding {name} to the menu…"
+msgstr "Dodawanie {name} do menu…"
+
+msgid "Also remove the Debian container: this is the last such program"
+msgstr "Usuń też kontener Debiana: to ostatni taki program"
+
+msgid "Another program is being installed. Try again when it is done."
+msgstr "Trwa instalowanie innego programu. Spróbuj ponownie, gdy się zakończy."
+
+msgid "Cancel"
+msgstr "Anuluj"
+
+msgid "Close"
+msgstr "Zamknij"
+
+msgid "Commands for the terminal: {names}."
+msgstr "Polecenia dla terminala: {names}."
+
+msgid "Debian could not be prepared."
+msgstr "Nie udało się przygotować Debiana."
+
+msgid "Details"
+msgstr "Szczegóły"
+
+msgid "File"
+msgstr "Plik"
+
+msgid "From"
+msgstr "Od"
+
+msgid "Install"
+msgstr "Zainstaluj"
+
+msgid "Install a program"
+msgstr "Instalacja programu"
+
+msgid "Install {name}?"
+msgstr "Zainstalować {name}?"
+
+msgid "Installing {name}…"
+msgstr "Instalowanie {name}…"
+
+msgid "No programs from .deb files."
+msgstr "Brak programów z plików .deb."
+
+msgid "Not installed: add --yes to install without a question."
+msgstr "Nie zainstalowano: dodaj --yes, aby zainstalować bez pytania."
+
+msgid "Open in the store"
+msgstr "Otwórz w sklepie"
+
+msgid "Open {name}"
+msgstr "Otwórz {name}"
+
+msgid "Preparing Debian. The first time this downloads about 300 MB."
+msgstr "Przygotowywanie Debiana. Za pierwszym razem to około 300 MB do pobrania."
+
+msgid "Press the button yourself, with the keyboard or the mouse: Vilna does not take presses from other programs."
+msgstr "Naciśnij przycisk sam, klawiaturą lub myszą: Vilna nie przyjmuje naciśnięć od innych programów."
+
+msgid "Program"
+msgstr "Program"
+
+msgid "Programs from .deb files"
+msgstr "Programy z plików .deb"
+
+msgid "Reading the package…"
+msgstr "Odczytywanie pakietu…"
+
+msgid "Remove"
+msgstr "Usuń"
+
+msgid "Remove a program"
+msgstr "Usuwanie programu"
+
+msgid "Remove every program from .deb files and the Debian container?"
+msgstr "Usunąć wszystkie programy z plików .deb i kontener Debiana?"
+
+msgid "Remove {name}?"
+msgstr "Usunąć {name}?"
+
+msgid "Removing the Debian container…"
+msgstr "Usuwanie kontenera Debiana…"
+
+msgid "Removing {name}…"
+msgstr "Usuwanie {name}…"
+
+msgid "Something went wrong."
+msgstr "Coś poszło nie tak."
+
+msgid "The Debian container could not be removed."
+msgstr "Nie udało się usunąć kontenera Debiana."
+
+msgid "The file cannot be read."
+msgstr "Nie można odczytać pliku."
+
+msgid "The first time, Vilna prepares a hidden Debian container for such programs: about 300 MB to download."
+msgstr "Za pierwszym razem Vilna przygotowuje dla takich programów ukryty kontener Debiana: około 300 MB do pobrania."
+
+msgid "The package brings a driver for the kernel. It will not work in the container: install drivers for Vilna itself."
+msgstr "Pakiet zawiera sterownik jądra. W kontenerze nie zadziała: sterowniki instaluj dla samej Vilny."
+
+msgid "The package brought no source of updates: for a new version, open a new file. Its Debian libraries are updated every week."
+msgstr "Pakiet nie dodał źródła aktualizacji: po nową wersję otwórz nowy plik. Jego biblioteki Debiana są aktualizowane co tydzień."
+
+msgid "The package description is damaged."
+msgstr "Opis pakietu jest uszkodzony."
+
+msgid "The package file is damaged."
+msgstr "Plik pakietu jest uszkodzony."
+
+msgid "The package has no program for the menu."
+msgstr "Pakiet nie ma programu do menu."
+
+msgid "The package has system services ({names}); in the container they do not run."
+msgstr "Pakiet ma usługi systemowe ({names}); w kontenerze nie są uruchamiane."
+
+msgid "The package is too big."
+msgstr "Pakiet jest za duży."
+
+msgid "The package runs its own setup scripts inside the container."
+msgstr "Pakiet uruchamia własne skrypty instalacyjne w kontenerze."
+
+msgid "The program and what it installed in the Debian container are removed. Your own files in your home folder stay."
+msgstr "Program i to, co zainstalował w kontenerze Debiana, zostaną usunięte. Twoje pliki w folderze domowym zostają."
+
+msgid "The program is removed."
+msgstr "Program został usunięty."
+
+msgid "The program will run outside the sandbox: it sees your home folder and can do everything you can. Install it only if you trust where the file comes from."
+msgstr "Program będzie działał poza piaskownicą: widzi Twój folder domowy i może robić wszystko, co Ty. Instaluj tylko, jeśli ufasz źródłu pliku."
+
+msgid "The programs could not be updated."
+msgstr "Nie udało się zaktualizować programów."
+
+msgid "There is not enough free space on the disk."
+msgstr "Za mało wolnego miejsca na dysku."
+
+msgid "This file is not a Debian package."
+msgstr "Ten plik nie jest pakietem Debiana."
+
+msgid "This is a part of Debian itself, not a program."
+msgstr "To część samego Debiana, a nie program."
+
+msgid "This package cannot be installed on Vilna."
+msgstr "Tego pakietu nie można zainstalować w Vilnie."
+
+msgid "This package has a format Vilna does not know."
+msgstr "Ten pakiet ma format, którego Vilna nie zna."
+
+msgid "This package is for {arch} computers, and this one is {host}."
+msgstr "Ten pakiet jest dla komputerów {arch}, a ten komputer to {host}."
+
+msgid "This package is packed with zstd, and the zstd program is missing."
+msgstr "Ten pakiet jest spakowany zstd, a brakuje programu zstd."
+
+msgid "This package uses a packing Vilna does not know: {name}."
+msgstr "Ten pakiet używa kompresji, której Vilna nie zna: {name}."
+
+msgid "This program is in the store as a Flatpak: it runs in its sandbox and updates by itself. Installing it from the store is safer."
+msgstr "Ten program jest w sklepie jako Flatpak: działa w swojej piaskownicy i sam się aktualizuje. Instalacja ze sklepu jest bezpieczniejsza."
+
+msgid "This program is installed already from the store, in its sandbox."
+msgstr "Ten program jest już zainstalowany ze sklepu, w swojej piaskownicy."
+
+msgid "This program was not installed from a .deb file."
+msgstr "Ten program nie został zainstalowany z pliku .deb."
+
+msgid "Updates come from {hosts}; Vilna checks for them every week."
+msgstr "Aktualizacje pochodzą z {hosts}; Vilna sprawdza je co tydzień."
+
+msgid "Updating programs from .deb files…"
+msgstr "Aktualizowanie programów z plików .deb…"
+
+msgid "Version"
+msgstr "Wersja"
+
+msgid "Version {version} is installed already; this file replaces it."
+msgstr "Wersja {version} jest już zainstalowana; ten plik ją zastąpi."
+
+msgid "Website"
+msgstr "Strona"
+
+msgid "Working"
+msgstr "Trwa praca"
+
+msgid "not given"
+msgstr "nie podano"
+
+msgid "show the output of apt"
+msgstr "pokazuj wyjście apt"
+
+msgid "{name} could not be installed."
+msgstr "Nie udało się zainstalować {name}."
+
+msgid "{name} could not be removed."
+msgstr "Nie udało się usunąć {name}."
+
+msgid "{name} is already a part of Vilna: no need to install it."
+msgstr "{name} jest już częścią Vilny: nie trzeba go instalować."
+
+msgid "{name} is in the menu of programs."
+msgstr "{name} jest w menu programów."
+
+msgid "{name} is installed"
+msgstr "{name} zainstalowano"
+
+msgid "{n} GB"
+msgstr "{n} GB"
+
+msgid "{n} KB"
+msgstr "{n} KB"
+
+msgid "{n} MB"
+msgstr "{n} MB"

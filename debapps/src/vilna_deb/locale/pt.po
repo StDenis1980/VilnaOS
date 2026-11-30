@@ -1,0 +1,220 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# vilna-deb: programs from .deb files (pt). Review by a native speaker is welcome.
+msgid ""
+msgstr "Language: pt\nContent-Type: text/plain; charset=UTF-8\nPlural-Forms: nplurals=2; plural=(n != 1);\nX-Vilna-Review: not reviewed by a native speaker\n"
+
+msgid "Adding {name} to the menu…"
+msgstr "A adicionar {name} ao menu…"
+
+msgid "Also remove the Debian container: this is the last such program"
+msgstr "Remover também o contentor Debian: é o último programa deste tipo"
+
+msgid "Another program is being installed. Try again when it is done."
+msgstr "Está a ser instalado outro programa. Tente de novo quando terminar."
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Close"
+msgstr "Fechar"
+
+msgid "Commands for the terminal: {names}."
+msgstr "Comandos para o terminal: {names}."
+
+msgid "Debian could not be prepared."
+msgstr "Não foi possível preparar o Debian."
+
+msgid "Details"
+msgstr "Detalhes"
+
+msgid "File"
+msgstr "Ficheiro"
+
+msgid "From"
+msgstr "De"
+
+msgid "Install"
+msgstr "Instalar"
+
+msgid "Install a program"
+msgstr "Instalar um programa"
+
+msgid "Install {name}?"
+msgstr "Instalar {name}?"
+
+msgid "Installing {name}…"
+msgstr "A instalar {name}…"
+
+msgid "No programs from .deb files."
+msgstr "Não há programas de ficheiros .deb."
+
+msgid "Not installed: add --yes to install without a question."
+msgstr "Não instalado: acrescente --yes para instalar sem pergunta."
+
+msgid "Open in the store"
+msgstr "Abrir na loja"
+
+msgid "Open {name}"
+msgstr "Abrir {name}"
+
+msgid "Preparing Debian. The first time this downloads about 300 MB."
+msgstr "A preparar o Debian. Da primeira vez são transferidos cerca de 300 MB."
+
+msgid "Press the button yourself, with the keyboard or the mouse: Vilna does not take presses from other programs."
+msgstr "Prima o botão você mesmo, com o teclado ou o rato: o Vilna não aceita toques de outros programas."
+
+msgid "Program"
+msgstr "Programa"
+
+msgid "Programs from .deb files"
+msgstr "Programas de ficheiros .deb"
+
+msgid "Reading the package…"
+msgstr "A ler o pacote…"
+
+msgid "Remove"
+msgstr "Remover"
+
+msgid "Remove a program"
+msgstr "Remover um programa"
+
+msgid "Remove every program from .deb files and the Debian container?"
+msgstr "Remover todos os programas de ficheiros .deb e o contentor Debian?"
+
+msgid "Remove {name}?"
+msgstr "Remover {name}?"
+
+msgid "Removing the Debian container…"
+msgstr "A remover o contentor Debian…"
+
+msgid "Removing {name}…"
+msgstr "A remover {name}…"
+
+msgid "Something went wrong."
+msgstr "Algo correu mal."
+
+msgid "The Debian container could not be removed."
+msgstr "Não foi possível remover o contentor Debian."
+
+msgid "The file cannot be read."
+msgstr "Não é possível ler o ficheiro."
+
+msgid "The first time, Vilna prepares a hidden Debian container for such programs: about 300 MB to download."
+msgstr "Da primeira vez, o Vilna prepara um contentor Debian oculto para estes programas: cerca de 300 MB a transferir."
+
+msgid "The package brings a driver for the kernel. It will not work in the container: install drivers for Vilna itself."
+msgstr "O pacote traz um controlador para o núcleo. Não funcionará no contentor: instale os controladores para o próprio Vilna."
+
+msgid "The package brought no source of updates: for a new version, open a new file. Its Debian libraries are updated every week."
+msgstr "O pacote não trouxe nenhuma fonte de atualizações: para uma nova versão, abra um novo ficheiro. As suas bibliotecas Debian são atualizadas todas as semanas."
+
+msgid "The package description is damaged."
+msgstr "A descrição do pacote está danificada."
+
+msgid "The package file is damaged."
+msgstr "O ficheiro do pacote está danificado."
+
+msgid "The package has no program for the menu."
+msgstr "O pacote não tem nenhum programa para o menu."
+
+msgid "The package has system services ({names}); in the container they do not run."
+msgstr "O pacote tem serviços do sistema ({names}); no contentor não são executados."
+
+msgid "The package is too big."
+msgstr "O pacote é demasiado grande."
+
+msgid "The package runs its own setup scripts inside the container."
+msgstr "O pacote executa os seus próprios scripts de instalação dentro do contentor."
+
+msgid "The program and what it installed in the Debian container are removed. Your own files in your home folder stay."
+msgstr "O programa e o que instalou no contentor Debian são removidos. Os seus ficheiros na pasta pessoal ficam."
+
+msgid "The program is removed."
+msgstr "O programa foi removido."
+
+msgid "The program will run outside the sandbox: it sees your home folder and can do everything you can. Install it only if you trust where the file comes from."
+msgstr "O programa vai correr fora da sandbox: vê a sua pasta pessoal e pode fazer tudo o que você pode. Instale-o só se confiar na origem do ficheiro."
+
+msgid "The programs could not be updated."
+msgstr "Não foi possível atualizar os programas."
+
+msgid "There is not enough free space on the disk."
+msgstr "Não há espaço livre suficiente no disco."
+
+msgid "This file is not a Debian package."
+msgstr "Este ficheiro não é um pacote Debian."
+
+msgid "This is a part of Debian itself, not a program."
+msgstr "É uma parte do próprio Debian, não um programa."
+
+msgid "This package cannot be installed on Vilna."
+msgstr "Este pacote não pode ser instalado no Vilna."
+
+msgid "This package has a format Vilna does not know."
+msgstr "Este pacote tem um formato que o Vilna não conhece."
+
+msgid "This package is for {arch} computers, and this one is {host}."
+msgstr "Este pacote é para computadores {arch}, e este é {host}."
+
+msgid "This package is packed with zstd, and the zstd program is missing."
+msgstr "Este pacote está comprimido com zstd e falta o programa zstd."
+
+msgid "This package uses a packing Vilna does not know: {name}."
+msgstr "Este pacote usa uma compressão que o Vilna não conhece: {name}."
+
+msgid "This program is in the store as a Flatpak: it runs in its sandbox and updates by itself. Installing it from the store is safer."
+msgstr "Este programa está na loja como Flatpak: corre na sua sandbox e atualiza-se sozinho. Instalá-lo a partir da loja é mais seguro."
+
+msgid "This program is installed already from the store, in its sandbox."
+msgstr "Este programa já está instalado a partir da loja, na sua sandbox."
+
+msgid "This program was not installed from a .deb file."
+msgstr "Este programa não foi instalado a partir de um ficheiro .deb."
+
+msgid "Updates come from {hosts}; Vilna checks for them every week."
+msgstr "As atualizações vêm de {hosts}; o Vilna verifica-as todas as semanas."
+
+msgid "Updating programs from .deb files…"
+msgstr "A atualizar os programas de ficheiros .deb…"
+
+msgid "Version"
+msgstr "Versão"
+
+msgid "Version {version} is installed already; this file replaces it."
+msgstr "A versão {version} já está instalada; este ficheiro substitui-a."
+
+msgid "Website"
+msgstr "Site"
+
+msgid "Working"
+msgstr "A trabalhar"
+
+msgid "not given"
+msgstr "não indicado"
+
+msgid "show the output of apt"
+msgstr "mostrar a saída do apt"
+
+msgid "{name} could not be installed."
+msgstr "Não foi possível instalar {name}."
+
+msgid "{name} could not be removed."
+msgstr "Não foi possível remover {name}."
+
+msgid "{name} is already a part of Vilna: no need to install it."
+msgstr "{name} já faz parte do Vilna: não é preciso instalá-lo."
+
+msgid "{name} is in the menu of programs."
+msgstr "{name} está no menu de programas."
+
+msgid "{name} is installed"
+msgstr "{name} está instalado"
+
+msgid "{n} GB"
+msgstr "{n} GB"
+
+msgid "{n} KB"
+msgstr "{n} KB"
+
+msgid "{n} MB"
+msgstr "{n} MB"

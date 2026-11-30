@@ -71,7 +71,7 @@ LIST_KEYS = (
     "Implements",
 )
 # Icon theme names (not the app id) the desktop files may use: the Vilna icons in
-# docs/design/icons and one stock symbolic icon of the GNOME theme.
+# docs/design/icons and stock symbolic icons of the GNOME theme.
 KNOWN_THEME_ICONS = frozenset(
     {
         "vilna-backup",
@@ -81,6 +81,7 @@ KNOWN_THEME_ICONS = frozenset(
         "vilna-permissions",
         "vilna-permissions-symbolic",
         "mail-send-symbolic",
+        "system-software-install-symbolic",
     }
 )
 ICON_FILE_SUFFIXES = (".png", ".svg", ".svgz", ".xpm", ".ico")

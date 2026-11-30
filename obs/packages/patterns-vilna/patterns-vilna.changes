@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Mon Nov 30 10:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.19: require vilna-deb: a double click on a .deb file installs the
+  program in a hidden Debian container made by distrobox (ADR 0034)
+
+-------------------------------------------------------------------
 Sun Nov 29 12:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.18: no longer require mokutil. Vilna boots with systemd-boot, not

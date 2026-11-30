@@ -6,7 +6,7 @@
 #
 
 Name:           vilna-presets
-Version:        0.7
+Version:        0.8
 Release:        0
 Summary:        Vilna defaults for which systemd services are enabled
 License:        GPL-3.0-or-later
@@ -26,7 +26,8 @@ Service presets for Vilna: avahi, samba and openssh stay installed but
 are not enabled by default; the security layer's socket and its
 confirmation agent, Gloxi for every person, the shared local model and the first-boot install of default Flatpak apps and the finishing of
 new homes (vilna-home-setup) are enabled, and so is
-NetworkManager. Every unit that no preset names stays off.
+NetworkManager. For each person, the weekly update of programs from .deb
+files is enabled. Every unit that no preset names stays off.
 
 %prep
 
