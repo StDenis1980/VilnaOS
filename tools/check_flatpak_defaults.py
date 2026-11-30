@@ -83,6 +83,9 @@ ROOT = Path(__file__).resolve().parent.parent
 
 BRANCH = "stable"
 OWN_NAMESPACE = "io.github.stdenis1980."
+# Vilna's own host programs (RPM, not Flatpak) that gnome-mimeapps.list may name:
+# no Flatpak list installs them. vilna-deb opens .deb files (ADR 0034).
+HOST_APPS = frozenset({"io.github.stdenis1980.DebApps"})
 FLATHUB_REPO_URL = "https://dl.flathub.org/repo/flathub.flatpakrepo"
 # remote name -> the https host its repository file may point to (ADR 0024).
 REMOTE_HOSTS = {"flathub": "dl.flathub.org", "vilna": "flatpak.vilnaos.com"}
@@ -1058,7 +1061,7 @@ def cross_check(
         if not have_vilna_list:
             continue
         for app_id in sorted(ids):
-            if app_id.startswith(OWN_NAMESPACE) and app_id not in vilna_ids:
+            if app_id.startswith(OWN_NAMESPACE) and app_id not in vilna_ids | HOST_APPS:
                 problems.append(
                     Problem(
                         rel,
