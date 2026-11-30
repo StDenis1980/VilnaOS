@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """A folder Gloxi cannot look into gives a plain answer, never a traceback."""
 
 from __future__ import annotations

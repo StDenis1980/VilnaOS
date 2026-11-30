@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Voice files and text from outside stay inside the voice folder and the rules."""
 
 from __future__ import annotations

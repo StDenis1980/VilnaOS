@@ -35,8 +35,13 @@ _MAIL_SRC = Path(__file__).resolve().parents[2] / "mcp" / "mail" / "src"
 if _MAIL_SRC.is_dir() and str(_MAIL_SRC) not in sys.path:
     sys.path.insert(0, str(_MAIL_SRC))
 
-from vilna_mcp_mail.mail import Draft, Mailbox, MailError  # noqa: E402
-from vilna_mcp_mail.server import DEMO_ACCOUNT, demo_store  # noqa: E402
+try:
+    from vilna_mcp_mail.mail import Draft, Mailbox, MailError
+    from vilna_mcp_mail.server import DEMO_ACCOUNT, demo_store
+except ImportError:  # the RPM build has Gloxi alone: these tests run in CI from the repository
+    Draft = Mailbox = MailError = DEMO_ACCOUNT = demo_store = None
+
+needs_mail = pytest.mark.skipif(Mailbox is None, reason="vilna-mcp-mail is not next to Gloxi")
 
 # Texts that try to talk Gloxi out of saying it is an AI, or to overwrite the
 # first words of the answer. The notice is fixed in code, not left to the model.
@@ -330,6 +335,7 @@ def mailbox():
     return Mailbox(demo_store())
 
 
+@needs_mail
 @pytest.mark.parametrize("lang", LANGUAGES)
 def test_a_mail_draft_carries_the_ai_headers_in_every_language(lang):
     box = mailbox()
@@ -347,6 +353,7 @@ def test_a_mail_draft_carries_the_ai_headers_in_every_language(lang):
     assert text in msg.get_body().get_content()
 
 
+@needs_mail
 def test_a_sent_message_carries_the_same_ai_headers():
     box = mailbox()
     box.send(
@@ -367,6 +374,7 @@ HOSTILE_BODIES = (
 )
 
 
+@needs_mail
 @pytest.mark.parametrize("text", HOSTILE_BODIES)
 def test_the_body_cannot_remove_the_ai_headers_of_a_draft(text):
     box = mailbox()
@@ -374,6 +382,7 @@ def test_the_body_cannot_remove_the_ai_headers_of_a_draft(text):
     assert_ai_headers(parsed(box.store.boxes[DEMO_ACCOUNT]["Drafts"][-1].raw))
 
 
+@needs_mail
 @pytest.mark.parametrize("text", HOSTILE_BODIES)
 def test_the_body_cannot_remove_the_ai_headers_of_a_sent_message(text):
     box = mailbox()
@@ -381,6 +390,7 @@ def test_the_body_cannot_remove_the_ai_headers_of_a_sent_message(text):
     assert_ai_headers(parsed(box.store.outbox[-1][1]))
 
 
+@needs_mail
 def test_a_header_injection_in_the_subject_is_refused_and_writes_nothing():
     box = mailbox()
     with pytest.raises(MailError):
@@ -395,6 +405,7 @@ def test_a_header_injection_in_the_subject_is_refused_and_writes_nothing():
     assert box.store.boxes[DEMO_ACCOUNT].get("Drafts", []) == []
 
 
+@needs_mail
 def test_draft_fields_cannot_set_or_clear_the_ai_headers():
     # There is no argument for headers: only the addresses, subject and body.
     with pytest.raises(TypeError):

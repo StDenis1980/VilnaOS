@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """The day a letter was sent is the person's day, not the sender's."""
 
 from __future__ import annotations

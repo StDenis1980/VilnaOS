@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """A model is trusted by size and change time at start; its hash is checked in the background."""
 
 from __future__ import annotations

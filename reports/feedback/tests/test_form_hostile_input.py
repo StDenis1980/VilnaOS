@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """What the form sends is what the person sees, and catalogues come only from the package."""
 
 from __future__ import annotations
