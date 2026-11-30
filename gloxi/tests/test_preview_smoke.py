@@ -286,6 +286,10 @@ def test_invalid_router_mode_is_a_message_and_exit_2(tmp_path: Path, lang: str, 
     assert "banana" in err
 
 
+@pytest.mark.skipif(
+    not hasattr(os, "geteuid") or os.geteuid() == 0,
+    reason="root reads a file with mode 0 (the RPM %check runs as root)",
+)
 @pytest.mark.parametrize("via", ("LANGUAGE", "LC_ALL"))
 @pytest.mark.parametrize("lang", LANGUAGES)
 def test_unreadable_config_file_is_a_message_and_exit_2(
