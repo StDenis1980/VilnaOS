@@ -731,8 +731,17 @@ def _from_answer(
     if code == "tool_error":
         return _error(op.name, path, message or "the tool failed")
     note = {"denied_timeout": TIMEOUT_NOTE, "denied_error": ERROR_NOTE}.get(code, DENIED_NOTE)
-    payload = {"status": "denied", "code": code, "message": message, "note": note}
+    payload = {"status": "denied", "code": code, "message": _for_model(message), "note": note}
     return ToolOutcome(op.name, path, "denied", code, message, _json(payload))
+
+
+def _for_model(message: str) -> str:
+    """Herkos's reason, without passwords, cards or home folders, for the model."""
+    from privacy_gateway import Masker
+
+    from gloxi.feedback import home_paths
+
+    return Masker(strict=True).mask(home_paths(message[:1000]))
 
 
 def _external(
