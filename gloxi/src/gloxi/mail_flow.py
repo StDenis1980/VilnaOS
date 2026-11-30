@@ -26,12 +26,13 @@ fixed sentence in the language of their message, followed by the answer.
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import re
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, tzinfo
 from email.utils import getaddresses, parsedate_to_datetime
 from typing import Any
 
@@ -800,17 +801,23 @@ def _reply_address(email: dict[str, Any]) -> str:
     return ""
 
 
-def _sent(value: Any) -> date | None:
+def _sent(value: Any, zone: tzinfo | None = None) -> date | None:
+    """The day the email was sent, on the person's clock (``zone``, else this
+    computer's): "tomorrow" in a letter from another time zone is their day."""
     if not isinstance(value, str) or not value:
         return None
     try:
-        return datetime.fromisoformat(value).date()
+        sent = datetime.fromisoformat(value)
     except ValueError:
-        pass
-    try:
-        return parsedate_to_datetime(value).date()
-    except (TypeError, ValueError, IndexError):
-        return None
+        try:
+            sent = parsedate_to_datetime(value)
+        except (TypeError, ValueError, IndexError):
+            return None
+    if sent.tzinfo is not None and sent.utcoffset() is not None:
+        # A year at the end of the calendar cannot move: the day as written.
+        with contextlib.suppress(OverflowError, ValueError, OSError):
+            sent = sent.astimezone(zone)
+    return sent.date()
 
 
 def _day(day: date) -> str:

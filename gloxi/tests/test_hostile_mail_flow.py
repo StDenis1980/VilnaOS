@@ -19,7 +19,8 @@ is asserted, and no test is skipped or expected to fail. The groups:
 
 from __future__ import annotations
 
-from datetime import date
+import time
+from datetime import date, timedelta, timezone
 
 import pytest
 from fake_server import ScriptedLlamaServer
@@ -199,19 +200,32 @@ def test_a_bad_end_time_falls_back_to_one_hour_and_a_good_one_is_kept(end_time, 
     assert checked.end == expected_end
 
 
+# The person is in Madrid in winter (Denys, 30.11.2026: the day is the person's).
+MADRID = timezone(timedelta(hours=1))
+
+
+@pytest.fixture
+def in_madrid(monkeypatch):
+    monkeypatch.setenv("TZ", "Europe/Madrid")
+    time.tzset()
+    yield
+    monkeypatch.undo()
+    time.tzset()
+
+
 @pytest.mark.parametrize(
-    "value",
+    ("value", "day"),
     [
-        "2026-11-16",
-        "2026-11-16T09:12:00+01:00",
-        "2026-11-16T23:00:00-10:00",
-        "2026-11-16T23:00:00Z",
-        "Mon, 16 Nov 2026 23:30:00 -1000",
-        "Mon, 16 Nov 2026 23:30:00 HST",
+        ("2026-11-16", 16),
+        ("2026-11-16T09:12:00+01:00", 16),
+        ("2026-11-16T23:00:00-10:00", 17),
+        ("2026-11-16T23:00:00Z", 17),
+        ("Mon, 16 Nov 2026 23:30:00 -1000", 17),
+        ("Mon, 16 Nov 2026 23:30:00 HST", 16),  # an unknown zone: the day as written
     ],
 )
-def test_a_readable_date_header_is_parsed(value):
-    assert mail_flow._sent(value) == date(2026, 11, 16)
+def test_a_readable_date_header_is_parsed(value, day):
+    assert mail_flow._sent(value, MADRID) == date(2026, 11, day)
 
 
 @pytest.mark.parametrize(
@@ -234,26 +248,26 @@ def test_an_unreadable_date_header_is_not_a_day(value):
     assert mail_flow._sent(value) is None
 
 
-def test_a_date_in_another_timezone_is_told_to_the_model():
+def test_a_date_in_another_timezone_is_told_to_the_model_as_the_persons_day(in_madrid):
     box, server, _ = go(
         [facts()],
         overlay={"date": "2026-11-16T23:00:00-10:00"},
     )
-    assert "The email was sent on Monday, 2026-11-16" in sent_line(server)
+    assert "The email was sent on Tuesday, 2026-11-17" in sent_line(server)
     assert "Today is Tuesday, 2026-11-17" in sent_line(server)
     assert events(box)  # the scripted model still gave a real day
     assert "send" not in [c["operation"] for c in box.calls]
 
 
-def test_an_rfc822_date_in_a_far_timezone_is_told_as_that_headers_day():
+def test_an_rfc822_date_in_a_far_timezone_is_told_as_the_persons_day(in_madrid):
     _, server, _ = go(
         [facts()],
         overlay={"date": "Mon, 16 Nov 2026 23:30:00 -1000"},
     )
-    assert "Monday, 2026-11-16" in sent_line(server)
+    assert "Tuesday, 2026-11-17" in sent_line(server)
 
 
-def test_an_rfc822_date_in_the_persons_timezone_is_told_as_that_headers_day():
+def test_an_rfc822_date_in_the_persons_timezone_is_told_as_that_headers_day(in_madrid):
     _, server, _ = go(
         [facts()],
         overlay={"date": "Tue, 17 Nov 2026 09:30:00 +0100"},
