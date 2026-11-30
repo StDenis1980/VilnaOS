@@ -865,3 +865,69 @@ msgstr "Розкладка клавіатури: {name}"
 
 msgid "Write your name without «,» and «:», for example «Olena Shevchenko»."
 msgstr "Напишіть ім'я без «,» і «:», наприклад «Олена Шевченко»."
+
+msgid "Answers"
+msgstr "Відповіді"
+
+msgid "Recommended"
+msgstr "Радимо"
+
+msgid "Erases everything on it"
+msgstr "Зітре все, що на ньому"
+
+msgid "{model}, {size} GB"
+msgstr "{model}, {size} ГБ"
+
+msgid "Disk {name}, {size} GB"
+msgstr "Диск {name}, {size} ГБ"
+
+msgid "On it: {what}"
+msgstr "На ньому: {what}"
+
+msgid "Erase it and install Vilna"
+msgstr "Стерти його й установити Vilna"
+
+msgid "Your own layout in the partition editor"
+msgstr "Власна розмітка в редакторі розділів"
+
+msgid "Wi-Fi with a password"
+msgstr "Wi-Fi з паролем"
+
+msgid "Wi-Fi without a password"
+msgstr "Wi-Fi без пароля"
+
+msgid "Everything for installing is on the USB stick"
+msgstr "Усе для встановлення є на флешці"
+
+msgid "Opens by itself on this computer; a recovery key if something changes"
+msgstr "Відкривається сам на цьому комп'ютері; ключ відновлення, якщо щось зміниться"
+
+msgid "The same, plus a PIN at every start"
+msgstr "Те саме, плюс PIN-код під час кожного запуску"
+
+msgid "You type it at every start"
+msgstr "Вводите її під час кожного запуску"
+
+msgid "Anyone with the disk can read your files"
+msgstr "Будь-хто з цим диском прочитає ваші файли"
+
+msgid "Yes, that is right"
+msgstr "Так, усе правильно"
+
+msgid "Another time zone"
+msgstr "Інший часовий пояс"
+
+msgid "Name your city or country, and I will find its time zone."
+msgstr "Назвіть ваше місто або країну, і я знайду часовий пояс."
+
+msgid "Everything on this disk will be erased: {what}. This version cannot move files, so copy anything you need to another disk or a USB stick first. Go on?"
+msgstr "Усе на цьому диску буде стерто: {what}. Ця версія не вміє переносити файли, тож спершу скопіюйте потрібне на інший диск або флешку. Продовжуємо?"
+
+msgid "Part of this disk is encrypted. Once it is erased, nobody can read it, even with its key. If you need files from it, start the old system and copy them first. Go on?"
+msgstr "Частина цього диска зашифрована. Після стирання її не прочитає ніхто, навіть із ключем. Якщо вам потрібні файли з неї, запустіть стару систему й скопіюйте їх. Продовжуємо?"
+
+msgid "Go on, I have what I need"
+msgstr "Продовжити, усе потрібне в мене є"
+
+msgid "Change the disk choice"
+msgstr "Змінити вибір диска"

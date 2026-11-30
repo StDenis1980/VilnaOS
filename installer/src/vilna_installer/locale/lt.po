@@ -865,3 +865,69 @@ msgstr "Klaviatūros išdėstymas: {name}"
 
 msgid "Write your name without «,» and «:», for example «Olena Shevchenko»."
 msgstr "Vardą parašykite be «,» ir «:», pavyzdžiui, «Olena Shevchenko»."
+
+msgid "Answers"
+msgstr "Atsakymai"
+
+msgid "Recommended"
+msgstr "Rekomenduojama"
+
+msgid "Erases everything on it"
+msgstr "Ištrins viską, kas jame yra"
+
+msgid "{model}, {size} GB"
+msgstr "{model}, {size} GB"
+
+msgid "Disk {name}, {size} GB"
+msgstr "Diskas {name}, {size} GB"
+
+msgid "On it: {what}"
+msgstr "Jame yra: {what}"
+
+msgid "Erase it and install Vilna"
+msgstr "Ištrinti jį ir įdiegti Vilna"
+
+msgid "Your own layout in the partition editor"
+msgstr "Savas skaidymas skaidinių rengyklėje"
+
+msgid "Wi-Fi with a password"
+msgstr "„Wi-Fi“ su slaptažodžiu"
+
+msgid "Wi-Fi without a password"
+msgstr "„Wi-Fi“ be slaptažodžio"
+
+msgid "Everything for installing is on the USB stick"
+msgstr "Viskas, ko reikia diegimui, yra USB atmintuke"
+
+msgid "Opens by itself on this computer; a recovery key if something changes"
+msgstr "Šiame kompiuteryje atsidaro pats; atkūrimo raktas, jei kas nors pasikeistų"
+
+msgid "The same, plus a PIN at every start"
+msgstr "Tas pats, ir PIN kodas kiekvieną kartą paleidžiant"
+
+msgid "You type it at every start"
+msgstr "Ją įvedate kiekvieną kartą paleidžiant"
+
+msgid "Anyone with the disk can read your files"
+msgstr "Bet kas, turintis diską, perskaitys jūsų failus"
+
+msgid "Yes, that is right"
+msgstr "Taip, teisingai"
+
+msgid "Another time zone"
+msgstr "Kita laiko juosta"
+
+msgid "Name your city or country, and I will find its time zone."
+msgstr "Parašykite savo miestą ar šalį, ir aš rasiu laiko juostą."
+
+msgid "Everything on this disk will be erased: {what}. This version cannot move files, so copy anything you need to another disk or a USB stick first. Go on?"
+msgstr "Viskas šiame diske bus ištrinta: {what}. Ši versija negali perkelti failų, todėl pirmiausia nukopijuokite, ko reikia, į kitą diską ar USB atmintuką. Tęsti?"
+
+msgid "Part of this disk is encrypted. Once it is erased, nobody can read it, even with its key. If you need files from it, start the old system and copy them first. Go on?"
+msgstr "Dalis šio disko užšifruota. Ją ištrynus, niekas jos nebeperskaitys, net ir su raktu. Jei jums reikia iš jos failų, paleiskite senąją sistemą ir pirmiausia juos nukopijuokite. Tęsti?"
+
+msgid "Go on, I have what I need"
+msgstr "Tęsti, turiu, ko reikia"
+
+msgid "Change the disk choice"
+msgstr "Pakeisti disko pasirinkimą"

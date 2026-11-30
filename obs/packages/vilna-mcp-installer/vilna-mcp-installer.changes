@@ -1,4 +1,11 @@
 -------------------------------------------------------------------
+Mon Nov 30 20:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- A USB disk that GNOME mounted in the live session is offered when the
+  live medium is known: only the medium itself is hidden (S7 on a
+  laptop, 2026-11-22: a mounted «KALI LINUX» disk was hidden).
+
+-------------------------------------------------------------------
 Tue Nov 17 12:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - privacy.vpn: the person's VPN choice from the classic wizard
