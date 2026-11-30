@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import gettext
 import os
+import re
 import stat
 import subprocess
 import sys
@@ -43,7 +44,13 @@ LANGUAGES = (
 
 PASTE = "To paste into the feedback form:"
 TRACEBACK = "Traceback (most recent call last)"
-CANNOT_REACH = "cannot reach the model at"
+CANNOT_REACH = "cannot reach the model at {url}: {reason}"
+CANNOT_READ = "cannot read {path}: {reason}"
+NO_SERVER_HINT = (
+    "No language model answers at {url}, and Gloxi cannot start one here: "
+    "it will not be able to answer."
+)
+ROUTER_MODE = "router mode must be one of {modes}, got {value}"
 # A port that refuses connections immediately. No process listens here.
 CLOSED_URL = "http://127.0.0.1:1/v1"
 
@@ -53,6 +60,14 @@ def catalogue(lang: str, msgid: str) -> str:
     if lang == "en":
         return msgid
     return gettext.translation(DOMAIN, str(LOCALE_DIR), languages=[lang]).gettext(msgid)
+
+
+def assert_said(text: str, lang: str, msgid: str) -> None:
+    """Every fixed part of ``msgid`` in ``lang`` is in ``text``: shown, and translated."""
+    for part in re.split(r"\{\w+\}", catalogue(lang, msgid)):
+        part = part.strip(" :;()")
+        if part:
+            assert part in text, (lang, part)
 
 
 def preview_env(tmp_path: Path, lang: str, *, via: str = "LANGUAGE") -> dict[str, str]:
@@ -220,7 +235,9 @@ def test_chat_without_a_model_server_explains_and_stays_open(
     assert proc.returncode == 0
     assert_no_traceback(proc)
     text = output(proc)
-    assert CANNOT_REACH in text
+    # Said at the start, before any message is sent.
+    assert_said(text, lang, NO_SERVER_HINT)
+    assert_said(text, lang, CANNOT_REACH)
     assert CLOSED_URL in text
     assert catalogue(lang, LLAMA_HINT) in text
 
@@ -233,7 +250,7 @@ def test_ask_without_a_model_server_is_a_clear_failure(tmp_path: Path, lang: str
     assert_no_traceback(proc)
     text = output(proc)
     assert catalogue(lang, ai_notice.NOTICE) in text
-    assert CANNOT_REACH in text
+    assert_said(text, lang, CANNOT_REACH)
     assert CLOSED_URL in text
     assert catalogue(lang, LLAMA_HINT) in text
 
@@ -248,7 +265,7 @@ def test_broken_config_is_a_message_and_exit_2(tmp_path: Path, lang: str, via: s
     assert_no_traceback(proc)
     err = proc.stderr.strip()
     assert err.startswith("gloxi:")
-    assert "cannot read" in err
+    assert_said(err, lang, CANNOT_READ)
     assert str(path) in err
 
 
@@ -262,7 +279,7 @@ def test_invalid_router_mode_is_a_message_and_exit_2(tmp_path: Path, lang: str, 
     assert_no_traceback(proc)
     err = proc.stderr.strip()
     assert err.startswith("gloxi:")
-    assert "router mode" in err
+    assert_said(err, lang, ROUTER_MODE)
     assert "banana" in err
 
 
@@ -282,7 +299,7 @@ def test_unreadable_config_file_is_a_message_and_exit_2(
     assert_no_traceback(proc)
     err = proc.stderr.strip()
     assert err.startswith("gloxi:")
-    assert "cannot read" in err
+    assert_said(err, lang, CANNOT_READ)
     assert str(path) in err
     assert "Permission denied" in err
 
@@ -315,7 +332,7 @@ def test_main_broken_config_and_ask_without_server(
     assert main(["chat"]) == 2
     err = capsys.readouterr().err
     assert err.startswith("gloxi:")
-    assert "cannot read" in err
+    assert_said(err, "uk", CANNOT_READ)
     assert TRACEBACK not in err
 
     (Path(env["XDG_CONFIG_HOME"]) / "gloxi" / "config.toml").unlink()
@@ -325,7 +342,7 @@ def test_main_broken_config_and_ask_without_server(
     assert TRACEBACK not in text
     assert catalogue("uk", ai_notice.NOTICE) in text
     assert catalogue("uk", LLAMA_HINT) in text
-    assert CANNOT_REACH in text
+    assert_said(text, "uk", CANNOT_REACH)
 
 
 def test_ask_at_a_terminal_says_it_is_an_ai_on_stdout(
