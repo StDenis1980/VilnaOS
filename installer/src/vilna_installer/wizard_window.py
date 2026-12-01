@@ -589,6 +589,12 @@ class WizardWindow(Adw.ApplicationWindow):
         connect.add_css_class("suggested-action")
         password.add_suffix(connect)
         password_hint = hint_row(_, password)
+        # The password has a group of its own above the list, not after it: under a
+        # long list of networks it was out of sight (S7 on KLX, 2026-11-22 and 25).
+        secret = _group()
+        secret.set_visible(False)
+        secret.add(password)
+        secret.add(password_hint)
         # The Wi-Fi networks are a group of their own, kept apart from «Without a
         # network» by hand: in one group with it, only the chosen button was a Tab
         # stop and the arrows stopped at the end of the first list, so no Wi-Fi
@@ -604,6 +610,10 @@ class WizardWindow(Adw.ApplicationWindow):
             net = self.wizard.plan.get("network") or {}
             return net.get("wifi") == ssid and net.get("secret") == plans.ENTERED
 
+        def live(net: dict[str, Any]) -> bool:
+            """The live session is on it already: NetworkManager keeps its password."""
+            return bool(net.get("connected"))
+
         def no_wifi(button: Gtk.CheckButton) -> None:
             if not button.get_active():
                 return
@@ -611,6 +621,7 @@ class WizardWindow(Adw.ApplicationWindow):
                 check.set_active(False)
             state["chosen"] = None
             password.set_visible(False)
+            secret.set_visible(False)
 
         offline.connect("toggled", no_wifi)
         if wired is not None:
@@ -623,9 +634,10 @@ class WizardWindow(Adw.ApplicationWindow):
                 if way is not None:
                     way.set_active(False)
             state["chosen"] = net
-            need = net["secured"] and not connected(net["ssid"])
+            need = net["secured"] and not connected(net["ssid"]) and not live(net)
             password.set_title(_(conv.WIFI_PASSWORD).format(name=net["ssid"]))
             password.set_visible(need)
+            secret.set_visible(need)
             if need:
                 GLib.idle_add(_once(password.grab_focus))
 
@@ -642,7 +654,7 @@ class WizardWindow(Adw.ApplicationWindow):
                 sub = " · ".join(
                     [f"{net['signal']} %"]
                     + ([_(wiz.SECURED)] if net["secured"] else [])
-                    + ([_(wiz.CONNECTED)] if connected(net["ssid"]) else [])
+                    + ([_(wiz.CONNECTED)] if connected(net["ssid"]) or live(net) else [])
                 )
                 row, check = radio_row(net["ssid"], sub, wifi_leader)
                 if net["secured"]:
@@ -658,10 +670,10 @@ class WizardWindow(Adw.ApplicationWindow):
                 state["checks"].append(check)
                 if plan_net.get("mode") == "wifi" and plan_net.get("wifi") == net["ssid"]:
                     check.set_active(True)
-            for kept in (password, password_hint):
-                if kept.get_parent() is not None:
-                    wifi.remove(kept)
-                wifi.add(kept)
+                elif not plan_net.get("mode") and live(net):
+                    # Build12.29 on KLX (2026-11-25): the network the computer was
+                    # on looked like all the others; it is the one chosen now.
+                    check.set_active(True)
             return False
 
         def scan(*_args: Any) -> None:
@@ -694,6 +706,7 @@ class WizardWindow(Adw.ApplicationWindow):
             self.secrets.put("network", value)
             password.set_text("")
             password.set_visible(False)
+            secret.set_visible(False)
             self.error.set_visible(False)
             announce(password, _(wiz.CONNECTED))
             self._mark_steps()
@@ -714,11 +727,16 @@ class WizardWindow(Adw.ApplicationWindow):
             net = state["chosen"]
             if net is None:
                 return wiz.CHOOSE
+            if live(net):
+                error = self.wizard.set_network("wifi", net["ssid"], net["secured"])
+                if error is None and net["secured"]:
+                    self.wizard.mark_entered("network")
+                return error
             if net["secured"] and not connected(net["ssid"]):
                 return wiz.WIFI_NOT_CONNECTED
             return self.wizard.set_network("wifi", net["ssid"], net["secured"])
 
-        return self._page(ways, wifi), commit
+        return self._page(ways, secret, wifi), commit
 
     def _page_disk(self):
         _ = self._
@@ -1013,7 +1031,7 @@ class WizardWindow(Adw.ApplicationWindow):
     def _page_summary(self):
         _ = self._
         report = self.wizard.report()
-        lines = chat.describe(self.wizard.plan, _)
+        lines = chat.describe(self.wizard.plan, _, self.wizard.survey())
         plan_group = _group(_(conv.PLAN))
         for key, title in conv.SECTIONS.items():
             row = plain_row(title=_(title), subtitle=lines.get(key) or _(conv.NOT_DECIDED))

@@ -95,6 +95,13 @@ CSS = """
 /* The rounded bar shows the focus itself, so the entry's square ring does not. */
 .vilna-composer:focus-within { border-color: @accent_color;
     box-shadow: 0 0 0 1px @accent_color; }
+/* One question, one card: each answer a row with its hint and a mark. */
+.vilna-choice { padding: 10px 14px; border-radius: 12px; }
+.vilna-choice-hint { font-size: 0.9em; font-weight: 400; }
+.vilna-tag { font-size: 0.8em; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+.vilna-tag.recommended { background-color: alpha(@vilna_green, 0.16); color: @vilna_green_text; }
+.vilna-tag.erases { background-color: alpha(@vilna_red, 0.14); color: @vilna_red_text; }
+.vilna-answered { opacity: 0.55; }
 """
 
 
@@ -231,6 +238,7 @@ class ChatWindow(Adw.ApplicationWindow):
         self.set_title(_(start.TITLE))
         self.busy = False
         self.cards: set[str] = set()
+        self.choice_card: Gtk.Widget | None = None
         # The last «Change» pressed: a second press (a double click) asks nothing new.
         self.last_change: str | None = None
         talks = conversation is not None or starting is not None
@@ -282,7 +290,16 @@ class ChatWindow(Adw.ApplicationWindow):
         self.thinking.add_css_class("vilna-pending")
         bar = Gtk.Box(spacing=8, margin_top=8, margin_bottom=16, margin_start=24, margin_end=24)
         bar.add_css_class("vilna-composer")
+        # «Back» and Esc: the question before, asked again (designer's P4, item 5).
+        self.back = Gtk.Button(label=_(conv.BACK), tooltip_text="Esc")
+        self.back.add_css_class("flat")
+        self.back.add_css_class("pill")
+        self.back.connect("clicked", self._on_back)
+        keys = Gtk.EventControllerKey()
+        keys.connect("key-pressed", self._on_key)
+        self.add_controller(keys)
         bar.append(self.entry)
+        bar.append(self.back)
         bar.append(self.send)
         chat = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
         chat.append(self.scroll)
@@ -393,6 +410,7 @@ class ChatWindow(Adw.ApplicationWindow):
     def _ready(self, ready: bool) -> None:
         self.entry.set_sensitive(ready)
         self.send.set_sensitive(ready)
+        self.back.set_sensitive(ready)
 
     def _wait_for_model(
         self, starting: Callable[[], conv.Conversation | None] | None = None
@@ -544,13 +562,116 @@ class ChatWindow(Adw.ApplicationWindow):
         if reply.text:
             self._say(reply.text)
         self._show_plan(reply.plan, reply.step.key)
+        self._settle_choices()
         for need in reply.needs:
             if need not in self.cards:
                 self._card(need, reply.plan)
+        if reply.choices:
+            self._choices(reply.choices)
         GLib.idle_add(self._scroll_down)  # cards come after the bubble
 
+    # one question, one card
+
+    def _choices(self, choices: list[conv.Choice]) -> None:
+        """The step's answers under Gloxi's question; a press answers it."""
+        _ = self._
+        card = Gtk.Box(
+            orientation=Gtk.Orientation.VERTICAL,
+            spacing=6,
+            halign=Gtk.Align.START,
+            accessible_role=Gtk.AccessibleRole.GROUP,
+        )
+        card.add_css_class("vilna-card")
+        a11y.label(card, _(conv.CHOICES))
+        for choice in choices:
+            button = Gtk.Button(halign=Gtk.Align.FILL)
+            button.add_css_class("vilna-choice")
+            row = Gtk.Box(spacing=12)
+            texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
+            title = Gtk.Label(label=choice.title, xalign=0, wrap=True, max_width_chars=48)
+            title.add_css_class("vilna-section")
+            texts.append(title)
+            words = [choice.title]
+            if choice.hint:
+                hint = Gtk.Label(label=choice.hint, xalign=0, wrap=True, max_width_chars=56)
+                hint.add_css_class("vilna-choice-hint")
+                texts.append(hint)
+                words.append(choice.hint)
+            row.append(texts)
+            if choice.tag:
+                word = _(conv.RECOMMENDED if choice.tag == "recommended" else conv.ERASES)
+                tag = Gtk.Label(label=word, valign=Gtk.Align.CENTER)
+                tag.add_css_class("vilna-tag")
+                tag.add_css_class(choice.tag)
+                row.append(tag)
+                words.append(word)
+            button.set_child(row)
+            button.update_property([Gtk.AccessibleProperty.LABEL], [". ".join(words)])
+            button.connect("clicked", self._on_choice, choice)
+            # VM check of #272 (2026-11-30): Tab reached the answers under the visible
+            # part of the chat, and the chat did not follow. It does now.
+            focus = Gtk.EventControllerFocus()
+            focus.connect("enter", lambda c: self._bring_into_view(c.get_widget()))
+            button.add_controller(focus)
+            card.append(button)
+        self.list.append(card)
+        self.choice_card = card
+
+    def _settle_choices(self) -> None:
+        """A new turn: the earlier card is history, dimmed and no longer pressable."""
+        card, self.choice_card = self.choice_card, None
+        if card is not None:
+            card.set_sensitive(False)
+            card.add_css_class("vilna-answered")
+
+    def _on_choice(self, button, choice: conv.Choice) -> None:
+        # An answered card is history: its buttons answer nothing (a second click).
+        if self.busy or self.conversation is None or not button.is_sensitive():
+            return
+        self.last_change = None
+        # VM check of #272 (2026-11-30): the pressed button was disabled with the focus
+        # on it; the focus went up the chat, the chat followed it, and the next question
+        # and its card were out of sight. The message entry takes it first (Build15.11).
+        self.entry.grab_focus()
+        self._bubble(choice.title, True)
+        self._settle_choices()
+        self._turn(None, choice=choice.key)
+
+    def _bring_into_view(self, widget: Gtk.Widget) -> None:
+        """Scroll the chat just enough that the focused widget is seen."""
+        ok, bounds = widget.compute_bounds(self.list)
+        if not ok:
+            return
+        adj = self.scroll.get_vadjustment()
+        top, bottom = bounds.get_y(), bounds.get_y() + bounds.get_height()
+        value, page = adj.get_value(), adj.get_page_size()
+        if bottom > value + page:
+            adj.set_value(bottom - page)
+        elif top < value:
+            adj.set_value(top)
+
+    def _on_back(self, *_args) -> None:
+        if self.busy or self.conversation is None or self.conversation.previous() is None:
+            return
+        self.last_change = None
+        self._bubble(self._(conv.BACK), True)
+        self._turn(None, back=True)
+
+    def _on_key(self, _controller, keyval: int, _code: int, state) -> bool:
+        m = Gdk.ModifierType
+        mods = m.SHIFT_MASK | m.CONTROL_MASK | m.ALT_MASK
+        if keyval != Gdk.KEY_Escape or state & mods:
+            return False
+        if not self.back.get_sensitive() or self.conversation is None:
+            return False
+        if self.conversation.previous() is None:
+            return False
+        self._on_back()
+        return True
+
     def _show_plan(self, plan: dict[str, Any], step: str | None) -> None:
-        lines = describe(plan, self._)
+        survey = getattr(getattr(self.conversation, "state", None), "survey", None)
+        lines = describe(plan, self._, survey)
         for key, (row, value) in self.rows.items():
             text = lines.get(key)
             value.set_label(text or self._(conv.NOT_DECIDED))
@@ -793,8 +914,16 @@ class ChatWindow(Adw.ApplicationWindow):
         self._bubble(text, True)
         self._turn(text)
 
-    def _turn(self, text: str | None, entered: str | None = None) -> None:
-        """A message from the person, or None: go on after a protected field or «Change»."""
+    def _turn(
+        self,
+        text: str | None,
+        entered: str | None = None,
+        *,
+        choice: str | None = None,
+        back: bool = False,
+    ) -> None:
+        """A message from the person, an answer pressed on the card, «Back», or None:
+        go on after a protected field or «Change»."""
         if self.conversation is None:
             return
         self.busy = True
@@ -802,12 +931,20 @@ class ChatWindow(Adw.ApplicationWindow):
         self.thinking.set_visible(True)
         a11y.announce(self.thinking, self.thinking.get_label())
         self.send.set_sensitive(False)
+        self.back.set_sensitive(False)
         conversation = self.conversation
 
         live = not self.demo_kind
 
         def work() -> None:
-            reply = conversation.send(text) if text is not None else conversation.resume(entered)
+            if choice is not None:
+                reply = conversation.choose(choice)
+            elif back:
+                reply = conversation.back() or conversation.resume()
+            elif text is not None:
+                reply = conversation.send(text)
+            else:
+                reply = conversation.resume(entered)
             if live:
                 start.follow_time_zone(reply.plan)
             GLib.idle_add(self._turn_done, reply)
@@ -819,6 +956,7 @@ class ChatWindow(Adw.ApplicationWindow):
         self._set_owl("waiting")
         self.thinking.set_visible(False)
         self.send.set_sensitive(True)
+        self.back.set_sensitive(True)
         self._show(reply)
         self.entry.grab_focus()
         return False

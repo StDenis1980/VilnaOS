@@ -89,7 +89,8 @@ _DBUS_KEYS = {"bus", "name", "path", "call"}
 _DBUS_ELEMENT = r"[A-Za-z_-][A-Za-z0-9_-]*"
 # A well-known name (no unique ":1.42" names, not the bus itself); ".*" for a family.
 _DBUS_NAME = re.compile(rf"{_DBUS_ELEMENT}(\.{_DBUS_ELEMENT})+(\.\*)?")
-_DBUS_PATH = re.compile(r"/|(/[A-Za-z0-9_]+)+(/\*)?|/\*")
+# A subtree ("/org/mpris/*"), never "/*": that is every object of the name.
+_DBUS_PATH = re.compile(r"/|(/[A-Za-z0-9_]+)+(/\*)?")
 # interface.Method: the interface has two elements or more, no wildcards.
 _DBUS_CALL = re.compile(r"[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*){2,}")
 MAX_DBUS_PER_OPERATION = 16
@@ -483,6 +484,16 @@ class ManifestRegistry:
     def add(self, manifest: Manifest) -> None:
         if manifest.tool in self._by_tool:
             raise ManifestError(f"duplicate manifest for {manifest.tool}")
+        # One unit, one tool: the unit and its socket come from the program,
+        # the level from the manifest. A second manifest naming a program
+        # Herkos already starts would run that unit under its own levels.
+        if manifest.launch is not None:
+            for other in self._by_tool.values():
+                if other.launch is not None and other.launch.program == manifest.launch.program:
+                    raise ManifestError(
+                        f"{manifest.tool}: program {manifest.launch.program} "
+                        f"already belongs to {other.tool}"
+                    )
         self._by_tool[manifest.tool] = manifest
 
     def get(self, tool: str) -> Manifest | None:

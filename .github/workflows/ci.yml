@@ -112,6 +112,8 @@ jobs:
         run: |
           python3 tools/report_drivers.py > /dev/null
           python3 tools/test_report_drivers.py
+      - name: The fingerprint tries and timeout are read the same in Python and C
+        run: python3 tools/test_fingerprint_settings.py
       - name: The image SBOM is whole
         run: |
           python3 tools/sbom_image.py --check
@@ -195,6 +197,35 @@ jobs:
         run: |
           python3 tools/check_mcp_schemas.py
           python3 tools/test_check_mcp_schemas.py
+      - name: PAM never offers the fingerprint for passwords
+        run: |
+          python3 tools/check_pam.py
+          python3 tools/test_check_pam.py
+      - name: Third-party repositories are signed and pinned
+        run: |
+          python3 tools/check_thirdparty_repos.py
+          python3 tools/test_check_thirdparty_repos.py
+      - name: Public names and tone
+        run: |
+          python3 tools/check_site_terms.py
+          python3 tools/test_check_site_terms.py
+      - name: AI model card
+        run: |
+          python3 tools/model_card.py --check
+          python3 tools/test_model_card.py
+      - name: VEX
+        run: |
+          echo '[]' > "$RUNNER_TEMP/vuln-matches.json"
+          python3 tools/vex.py --matches "$RUNNER_TEMP/vuln-matches.json" --check
+          python3 tools/test_vex.py
+      - name: CycloneDX SBOM
+        run: |
+          python3 tools/sbom_cyclonedx.py --check > /dev/null
+          python3 tools/test_sbom_cyclonedx.py
+      - name: Technical documentation index
+        run: |
+          python3 tools/tech_doc_index.py
+          python3 tools/test_tech_doc_index.py
       - name: OBS packages are consistent
         run: |
           python3 tools/check_obs.py

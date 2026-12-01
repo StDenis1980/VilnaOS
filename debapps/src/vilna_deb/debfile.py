@@ -15,6 +15,8 @@ then the ``zstd`` program decompresses (Vilna has it); Python 3.14's
 
 from __future__ import annotations
 
+import bz2
+import contextlib
 import gzip
 import hashlib
 import io
@@ -24,6 +26,7 @@ import re
 import shutil
 import subprocess
 import tarfile
+import threading
 import zlib
 from dataclasses import dataclass, field
 
@@ -53,6 +56,13 @@ DEBIAN_ARCH = {
 }
 
 PACKAGE_NAME = re.compile(r"^[a-z0-9][a-z0-9+.-]+$")
+# Debian Policy 5.6.12: [epoch:]upstream[-revision], letters, digits and . + ~ - :
+VERSION = re.compile(r"^(?:[0-9]+:)?[0-9][A-Za-z0-9.+~:-]*$")
+ARCHITECTURE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
+# Where a package must never put a file or point a link: the folders that
+# the container shares with Vilna (the person's home and the host itself).
+SHARED_PREFIXES = ("home/", "var/home/", "root/", "run/host/", "mnt/", "media/", "tmp/")
+MAX_DATA_MEMBERS = 500_000
 
 
 class DebError(Exception):
@@ -81,6 +91,7 @@ class Package:
     essential: bool
     scripts: tuple[str, ...]  # maintainer scripts the package has
     fields: dict[str, str] = field(default_factory=dict)
+    setuid: tuple[str, ...] = ()  # files that run with their owner's rights
 
     @property
     def title(self) -> str:
@@ -204,6 +215,122 @@ def _int(value: str) -> int | None:
     return n if n >= 0 else None
 
 
+class _Slice(io.RawIOBase):
+    """``size`` bytes of ``fh`` from ``start``, read without loading them all."""
+
+    def __init__(self, fh: io.BufferedReader, start: int, size: int) -> None:
+        self._fh, self._left = fh, size
+        fh.seek(start)
+
+    def readable(self) -> bool:
+        return True
+
+    def readinto(self, buffer) -> int:  # type: ignore[no-untyped-def]
+        if self._left <= 0:
+            return 0
+        data = self._fh.read(min(len(buffer), self._left))
+        buffer[: len(data)] = data
+        self._left -= len(data)
+        return len(data)
+
+
+def _inside(name: str) -> str | None:
+    """The member's path inside the package's root, None when it leaves it."""
+    if name.startswith("/") or "\x00" in name:
+        return None
+    parts = [p for p in name.split("/") if p not in ("", ".")]
+    if any(p == ".." for p in parts):
+        return None
+    return "/".join(parts)
+
+
+def _shared(path: str) -> bool:
+    return any((path + "/").startswith(prefix) for prefix in SHARED_PREFIXES)
+
+
+def _link_target(member: tarfile.TarInfo, path: str) -> str | None:
+    """Where a link points, inside the root; None when it points outside it."""
+    target = member.linkname
+    if member.islnk():
+        return _inside(target)
+    if target.startswith("/"):
+        return _inside(target.lstrip("/"))
+    base = path.rsplit("/", 1)[0] if "/" in path else ""
+    return _inside(f"{base}/{target}" if base else target)
+
+
+def _data_stream(name: str, raw: io.BufferedReader):  # type: ignore[no-untyped-def]
+    """A readable stream of the data tar archive."""
+    if name == "data.tar":
+        return raw, None
+    if name == "data.tar.gz":
+        return gzip.GzipFile(fileobj=raw), None
+    if name == "data.tar.xz":
+        return lzma.LZMAFile(raw), None
+    if name == "data.tar.bz2":
+        return bz2.BZ2File(raw), None
+    if name == "data.tar.zst":
+        try:
+            from compression import zstd  # type: ignore[import-not-found]  # Python 3.14+
+
+            return zstd.ZstdFile(raw), None
+        except ImportError:
+            pass
+        program = shutil.which("zstd")
+        if program is None:
+            raise DebError(N_("This package is packed with zstd, and the zstd program is missing."))
+        proc = subprocess.Popen(  # noqa: S603 - a fixed program, the data on stdin
+            [program, "-dcq"], stdin=subprocess.PIPE, stdout=subprocess.PIPE
+        )
+
+        def feed() -> None:
+            try:
+                for chunk in iter(lambda: raw.read(1024 * 1024), b""):
+                    proc.stdin.write(chunk)  # type: ignore[union-attr]
+            except OSError:
+                pass
+            finally:
+                with contextlib.suppress(OSError):
+                    proc.stdin.close()  # type: ignore[union-attr]
+
+        threading.Thread(target=feed, daemon=True).start()
+        return proc.stdout, proc
+    raise DebError(N_("This package uses a packing Vilna does not know: {name}."), name=name)
+
+
+def _check_data(fh: io.BufferedReader, name: str, start: int, size: int) -> tuple[str, ...]:
+    """Read the file list of the data archive; refuse a package whose files
+    or links leave its root or reach the folders shared with Vilna.
+    Returns the files that are setuid or setgid."""
+    if size == 0:
+        return ()
+    stream, proc = _data_stream(name, io.BufferedReader(_Slice(fh, start, size)))
+    setuid: list[str] = []
+    try:
+        with tarfile.open(fileobj=stream, mode="r|") as tar:
+            for count, member in enumerate(tar):
+                if count >= MAX_DATA_MEMBERS:
+                    raise DebError(N_("The package file is damaged."))
+                path = _inside(member.name)
+                if path is None or _shared(path):
+                    raise DebError(N_("The package puts files outside its own folders."))
+                if member.issym() or member.islnk():
+                    target = _link_target(member, path)
+                    if target is None or _shared(target):
+                        raise DebError(N_("The package puts files outside its own folders."))
+                elif not (member.isfile() or member.isdir()):
+                    raise DebError(N_("The package puts files outside its own folders."))
+                if member.isfile() and member.mode & 0o6000:
+                    setuid.append("/" + path)
+    except (tarfile.TarError, OSError, EOFError, zlib.error, lzma.LZMAError, ValueError):
+        raise DebError(N_("The package file is damaged.")) from None
+    finally:
+        if proc is not None:
+            proc.kill()
+            proc.wait()
+    return tuple(sorted(setuid))
+
+
 def read(path: str | os.PathLike[str]) -> Package:
     """The control fields of the .deb at ``path``."""
     try:
@@ -231,6 +358,10 @@ def read(path: str | os.PathLike[str]) -> Package:
             raise DebError(N_("The package file is damaged."))
         fh.seek(start)
         raw = _decompress(name, fh.read(size))
+        data = [m for m in members if m[0].startswith("data.tar")]
+        if len(data) != 1:
+            raise DebError(N_("The package file is damaged."))
+        setuid = _check_data(fh, *data[0])
 
     control_text: str | None = None
     scripts: list[str] = []
@@ -258,7 +389,13 @@ def read(path: str | os.PathLike[str]) -> Package:
     name = fields.get("Package", "")
     version = fields.get("Version", "")
     arch = fields.get("Architecture", "")
-    if not PACKAGE_NAME.match(name) or not version or not arch or len(name) > 128:
+    if (
+        not PACKAGE_NAME.match(name)
+        or len(name) > 128
+        or not VERSION.match(version)
+        or len(version) > 256
+        or not ARCHITECTURE.match(arch)
+    ):
         raise DebError(N_("The package description is damaged."))
     summary, description = _description(fields.get("Description", ""))
     return Package(
@@ -276,6 +413,7 @@ def read(path: str | os.PathLike[str]) -> Package:
         essential=fields.get("Essential", "").lower() == "yes",
         scripts=tuple(sorted(scripts)),
         fields=fields,
+        setuid=setuid,
     )
 
 

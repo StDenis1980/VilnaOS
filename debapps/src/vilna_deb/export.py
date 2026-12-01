@@ -13,7 +13,11 @@ recorded, so removing the program removes exactly that:
   ``DBusActivatable`` go (they would look on Vilna, not in the container),
   ``StartupWMClass`` keeps the window under its icon in the dock, and the
   launcher gets the action "Uninstall" (right click in the dock and the
-  overview);
+  overview); a launcher never claims links, mail, folders or programs
+  (``MimeType``), never takes a system program's icon or window class,
+  keeps only the first of repeated keys, loses ``Path`` and localised
+  ``Exec``/``Icon``, and a name that a program of Vilna already has ends in
+  "(Debian)";
 - the package's hicolor icons go to ``~/.local/share/icons/hicolor``, its
   pixmaps to ``~/.local/share/icons``, and an icon given as a path to
   ``~/.local/share/vilna-deb/icons/<package>/``;
@@ -143,6 +147,51 @@ def _drop(lines: list[tuple[str, str] | str], keys: Iterable[str]) -> None:
     lines[:] = [x for x in lines if isinstance(x, str) or x[0] not in keys]
 
 
+# Links, mail and the files of Vilna itself stay with Vilna's own programs: a
+# launcher from the container never offers to open them.
+CLAIMED_TYPES = re.compile(
+    r"^(?:x-scheme-handler/(?:https?|mailto|file|ftps?|sftp|smb|ssh|tel|sms)"
+    r"|inode/directory|application/x-(?:executable|shellscript|desktop|sharedlib"
+    r"|pie-executable|msdownload)|application/vnd\.flatpak.*|text/x-shellscript)$",
+    re.IGNORECASE,
+)
+# Ids of the programs of the system: a launcher from the container does not
+# take their icon or their place in the dock.
+SYSTEM_IDS = re.compile(
+    r"^(?:org\.gnome\.|org\.freedesktop\.|org\.vilna|io\.github\.stdenis1980)", re.I
+)
+# Marks that change the direction or hide letters in a name.
+INVISIBLE = re.compile("[\u061c\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]")
+TEXT_KEYS = ("Name", "GenericName", "Comment", "Keywords", "X-GNOME-FullName")
+
+
+def _base(key: str) -> str:
+    return key.split("[", 1)[0]
+
+
+def _first_only(lines: list[tuple[str, str] | str]) -> None:
+    """The first of keys that repeat: a second ``Exec`` would run on Vilna."""
+    seen: set[str] = set()
+    out: list[tuple[str, str] | str] = []
+    for line in lines:
+        if not isinstance(line, str):
+            if line[0] in seen:
+                continue
+            seen.add(line[0])
+        out.append(line)
+    lines[:] = out
+
+
+def _clean_texts(lines: list[tuple[str, str] | str], taken: frozenset[str]) -> None:
+    for i, line in enumerate(lines):
+        if isinstance(line, str) or _base(line[0]) not in TEXT_KEYS:
+            continue
+        value = INVISIBLE.sub("", line[1]).strip()
+        if _base(line[0]) == "Name" and value.casefold() in taken:
+            value += " (Debian)"
+        lines[i] = (line[0], value)
+
+
 def rewrite_desktop(
     text: str,
     package: str,
@@ -150,25 +199,48 @@ def rewrite_desktop(
     container: str = NAME,
     icon_path: str | None = None,
     remove_command: str = "vilna-deb remove --gui",
+    taken_names: Iterable[str] = (),
 ) -> tuple[str, bool] | None:
     """The launcher for Vilna, and whether it shows in the menu.
 
     None when the file is not a launcher of a program (a link, a folder, a
-    broken file): nothing is exported for it.
+    broken file): nothing is exported for it. ``taken_names`` are the names
+    of Vilna's own programs: a launcher with such a name says it is from Debian.
     """
     groups = parse_desktop(text)
+    groups = [(n, ln) for n, ln in groups if n != f"Desktop Action {REMOVE_ACTION}"]
     entry = next((lines for name, lines in groups if name == "Desktop Entry"), None)
     if entry is None or _get(entry, "Type") != "Application" or not _get(entry, "Exec"):
         return None
+    taken = frozenset(n.casefold() for n in taken_names)
     enter = f"distrobox-enter -n {shlex.quote(container)} -- "
     for name, lines in groups:
+        _first_only(lines)
+        lines[:] = [
+            x
+            for x in lines
+            if isinstance(x, str) or not (x[0].startswith(("Exec[", "Icon[", "TryExec[")))
+        ]
+        _clean_texts(lines, taken)
         if name == "Desktop Entry" or name.startswith("Desktop Action "):
             exec_ = _get(lines, "Exec")
             if exec_:
                 _set(lines, "Exec", enter + exec_)
-            _drop(lines, ("TryExec", "DBusActivatable"))
+            _drop(lines, ("TryExec", "DBusActivatable", "Path"))
+            icon = _get(lines, "Icon")
+            if icon is not None and ("/" in icon or SYSTEM_IDS.match(icon)):
+                _drop(lines, ("Icon",))
+    mime = _get(entry, "MimeType")
+    if mime is not None:
+        kept = [m for m in mime.split(";") if m.strip() and not CLAIMED_TYPES.match(m.strip())]
+        _drop(entry, ("MimeType",))
+        if kept:
+            _set(entry, "MimeType", ";".join(kept) + ";")
     if icon_path is not None:
         _set(entry, "Icon", icon_path)
+    wm_class = _get(entry, "StartupWMClass")
+    if wm_class is not None and SYSTEM_IDS.match(wm_class):
+        _drop(entry, ("StartupWMClass",))
     if _get(entry, "StartupWMClass") is None:
         _set(entry, "StartupWMClass", desktop_id.removesuffix(".desktop"))
     hidden = (_get(entry, "NoDisplay") or "").lower() == "true" or (
@@ -176,10 +248,13 @@ def rewrite_desktop(
     ).lower() == "true"
     _set(entry, MARK, package)
     _set(entry, "X-Vilna-Deb-Container", container)
+    actions = [a for a in (_get(entry, "Actions") or "").split(";") if a and a != REMOVE_ACTION]
+    if actions:
+        _set(entry, "Actions", ";".join(actions) + ";")
+    else:
+        _drop(entry, ("Actions",))
     if not hidden:
-        actions = [a for a in (_get(entry, "Actions") or "").split(";") if a]
-        if REMOVE_ACTION not in actions:
-            actions.append(REMOVE_ACTION)
+        actions.append(REMOVE_ACTION)
         _set(entry, "Actions", ";".join(actions) + ";")
         lines: list[tuple[str, str] | str] = []
         for lang, words in REMOVE_NAMES.items():
@@ -267,6 +342,35 @@ def _write_icon(path: Path, data: bytes, written: list[str]) -> None:
     written.append(str(path))
 
 
+HOST_APPLICATIONS = (
+    Path("/usr/share/applications"),
+    Path("/usr/local/share/applications"),
+    Path("/var/lib/flatpak/exports/share/applications"),
+)
+
+
+def host_program_names(folders: Iterable[Path] = HOST_APPLICATIONS) -> set[str]:
+    """The names, in every language, of the programs Vilna itself has."""
+    names: set[str] = set()
+    for folder in folders:
+        try:
+            paths = sorted(folder.glob("*.desktop"))[:2000]
+        except OSError:
+            continue
+        for path in paths:
+            try:
+                if path.stat().st_size > 256 * 1024:
+                    continue
+                text = path.read_text(encoding="utf-8", errors="replace")
+            except OSError:
+                continue
+            for _group, lines in parse_desktop(text)[:2]:
+                for line in lines:
+                    if not isinstance(line, str) and _base(line[0]) == "Name" and line[1]:
+                        names.add(INVISIBLE.sub("", line[1]).strip().casefold())
+    return names
+
+
 def host_has_command(name: str, places: Places, which=shutil.which) -> bool:
     paths = [
         p
@@ -284,6 +388,7 @@ def export(
     container: str = NAME,
     previous: Iterable[str] = (),
     which=shutil.which,
+    system_names: Iterable[str] | None = None,
 ) -> Exported:
     """Writes the package's launchers, icons and commands for Vilna.
 
@@ -293,6 +398,7 @@ def export(
     """
     kinds = wanted(files)
     result = Exported(services=sorted(set(kinds["services"])))
+    taken = frozenset(host_program_names() if system_names is None else system_names)
     previous = list(previous)
 
     desktop_texts: dict[str, str] = {}
@@ -341,7 +447,9 @@ def export(
         desktop_id = PurePosixPath(path).name
         if not SAFE_NAME.match(desktop_id):
             continue
-        made = rewrite_desktop(text, package, desktop_id, container, icon_paths.get(path))
+        made = rewrite_desktop(
+            text, package, desktop_id, container, icon_paths.get(path), taken_names=taken
+        )
         if made is None:
             continue
         body, shown = made

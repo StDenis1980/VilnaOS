@@ -4,7 +4,7 @@ msgid ""
 msgstr "Content-Type: text/plain; charset=UTF-8\n"
 
 msgid "Welcome to Vilna"
-msgstr "Вітаємо у Vilna"
+msgstr "Вітаємо в системі Вільна"
 
 msgid "Blavet release"
 msgstr "Випуск Blavet"
@@ -22,7 +22,7 @@ msgid "Continue with Gloxi"
 msgstr "Далі з Gloxi"
 
 msgid "Install Vilna"
-msgstr "Встановлення Vilna"
+msgstr "Встановлення системи Вільна"
 
 msgid "Other languages"
 msgstr "Інші мови"
@@ -31,7 +31,7 @@ msgid "Search for a language"
 msgstr "Пошук мови"
 
 msgid "I am Gloxi, I will help you install Vilna. Nothing on the disk changes until you confirm the plan; you can see it on the left and change any item yourself."
-msgstr "Я Gloxi, допоможу встановити Vilna. Нічого на диску не зміниться, доки ви не підтвердите план; його видно ліворуч, і будь-який пункт можна змінити самостійно."
+msgstr "Я Gloxi, допоможу встановити систему Вільна. Нічого на диску не зміниться, доки ви не підтвердите план; його видно ліворуч, і будь-який пункт можна змінити самостійно."
 
 msgid "Which languages do you write in? I will add their keyboard layouts too, for example Ukrainian and English."
 msgstr "Якими мовами ви пишете? Я додам і їхні розкладки клавіатури, наприклад українську й англійську."
@@ -151,7 +151,7 @@ msgid "Shall we connect to a network now? It is not needed: everything for insta
 msgstr "Підключимося до мережі зараз? Це не обов'язково: усе для встановлення вже є на флешці. Назвіть свою мережу Wi-Fi або скажіть, що продовжимо без мережі."
 
 msgid "What shall we do with the disk? I suggest erasing the whole disk and installing Vilna; the other way is your own layout in the partition editor."
-msgstr "Що зробимо з диском? Раджу стерти весь диск і встановити Vilna; інший спосіб — власна розмітка в редакторі розділів."
+msgstr "Що зробимо з диском? Раджу стерти весь диск і встановити систему Вільна; інший спосіб — власна розмітка в редакторі розділів."
 
 msgid "Fine, the disk will not be encrypted. You can change this in the plan."
 msgstr "Добре, диск не шифруватиметься. Змінити це можна в плані."
@@ -216,7 +216,7 @@ msgid "Connected"
 msgstr "Підключено"
 
 msgid "Choose the disk for Vilna and what to do with it."
-msgstr "Виберіть диск для Vilna і що з ним зробити."
+msgstr "Виберіть диск для системи Вільна і що з ним зробити."
 
 msgid "Disks"
 msgstr "Диски"
@@ -225,7 +225,7 @@ msgid "What to do with the disk"
 msgstr "Що зробити з диском"
 
 msgid "Erase the whole disk and install Vilna"
-msgstr "Стерти весь диск і встановити Vilna"
+msgstr "Стерти весь диск і встановити систему Вільна"
 
 msgid "Choose the partitions yourself in the partition editor"
 msgstr "Самі виберіть розділи в редакторі розділів"
@@ -401,10 +401,10 @@ msgid "Used for {use} without formatting: {what}"
 msgstr "Використовується під {use} без форматування: {what}"
 
 msgid "New: Vilna, {size}"
-msgstr "Нове: Vilna, {size}"
+msgstr "Нове: Вільна, {size}"
 
 msgid "New: Vilna, {size}, encrypted"
-msgstr "Нове: Vilna, {size}, зашифровано"
+msgstr "Нове: Вільна, {size}, зашифровано"
 
 msgid "New partition for {use}: {size}"
 msgstr "Новий розділ під {use}: {size}"
@@ -446,16 +446,16 @@ msgid "The chosen disk is not in the computer now. Choose the disk again."
 msgstr "Вибраного диска зараз немає в комп'ютері. Виберіть диск ще раз."
 
 msgid "Two disks have the same id. Unplug the one that is not meant for Vilna."
-msgstr "Два диски мають однаковий ідентифікатор. Від'єднайте той, на який Vilna ставити не треба."
+msgstr "Два диски мають однаковий ідентифікатор. Від'єднайте той, на який систему Вільна ставити не треба."
 
 msgid "This is the USB stick Vilna is running from. Choose another disk."
-msgstr "З цієї флешки зараз працює Vilna. Виберіть інший диск."
+msgstr "З цієї флешки зараз працює Вільна. Виберіть інший диск."
 
 msgid "This disk is read-only. Choose another disk."
 msgstr "Цей диск лише для читання. Виберіть інший диск."
 
 msgid "There is not enough room: Vilna needs at least 40 GiB."
-msgstr "Замало місця: Vilna потрібно щонайменше 40 ГіБ."
+msgstr "Замало місця: системі Вільна потрібно щонайменше 40 ГіБ."
 
 msgid "There is not enough free space for these partitions."
 msgstr "Для цих розділів замало вільного місця."
@@ -464,7 +464,7 @@ msgid "The EFI system partition needs at least 256 MiB."
 msgstr "Системному розділу EFI потрібно щонайменше 256 МіБ."
 
 msgid "This disk has RAID, LVM or a filesystem Vilna does not know: only the partition editor can use it."
-msgstr "На цьому диску RAID, LVM або файлова система, якої Vilna не знає: його можна використати лише в редакторі розділів."
+msgstr "На цьому диску RAID, LVM або файлова система, якої Вільна не знає: його можна використати лише в редакторі розділів."
 
 msgid "Choose the partitions in the partition editor."
 msgstr "Виберіть розділи в редакторі розділів."
@@ -503,7 +503,7 @@ msgid "The disk has an EFI system partition already. Choose it (formatted or not
 msgstr "На диску вже є системний розділ EFI. Виберіть його (з форматуванням чи без) замість нового."
 
 msgid "This comes in a later version of Vilna."
-msgstr "Це буде в наступних версіях Vilna."
+msgstr "Це буде в наступних версіях системи Вільна."
 
 msgid "A login name starts with a Latin letter and has only small Latin letters, digits, «-» and «_»."
 msgstr "Ім'я для входу починається з латинської літери і має лише малі латинські літери, цифри, «-» і «_»."
@@ -518,19 +518,19 @@ msgid "Worth knowing"
 msgstr "Варто знати"
 
 msgid "Windows on this disk uses BitLocker. After Vilna is installed, Windows may ask for its recovery key (48 digits) once. Save the key before going on: it is in your Microsoft account or on the printout you made."
-msgstr "Windows на цьому диску використовує BitLocker. Після встановлення Vilna Windows може один раз попросити ключ відновлення (48 цифр). Збережіть ключ, перш ніж продовжити: він є у вашому обліковому записі Microsoft або на роздруківці, яку ви зробили."
+msgstr "Windows на цьому диску використовує BitLocker. Після встановлення системи Вільна Windows може один раз попросити ключ відновлення (48 цифр). Збережіть ключ, перш ніж продовжити: він є у вашому обліковому записі Microsoft або на роздруківці, яку ви зробили."
 
 msgid "The chosen disk cannot be written to."
 msgstr "На вибраний диск не можна записувати."
 
 msgid "The disk is too small: Vilna needs at least 40 GiB."
-msgstr "Диск замалий: Vilna потрібно щонайменше 40 ГіБ."
+msgstr "Диск замалий: системі Вільна потрібно щонайменше 40 ГіБ."
 
 msgid "The disk has RAID, LVM or a filesystem Vilna does not know: only your own layout in the partition editor is possible."
-msgstr "На диску RAID, LVM або файлова система, якої Vilna не знає: можлива лише власна розмітка в редакторі розділів."
+msgstr "На диску RAID, LVM або файлова система, якої Вільна не знає: можлива лише власна розмітка в редакторі розділів."
 
 msgid "This way of installing comes in a later version of Vilna."
-msgstr "Такий спосіб встановлення з'явиться в одній із наступних версій Vilna."
+msgstr "Такий спосіб встановлення з'явиться в одній із наступних версій системи Вільна."
 
 msgid "Make the layout in the partition editor first."
 msgstr "Спершу зробіть розмітку в редакторі розділів."
@@ -545,7 +545,7 @@ msgid "The disk passphrase is not entered yet."
 msgstr "Фразу для диска ще не введено."
 
 msgid "There is not enough free space for Vilna on the disk."
-msgstr "На диску замало вільного місця для Vilna."
+msgstr "На диску замало вільного місця для системи Вільна."
 
 msgid "This computer has no TPM 2.0 chip that can keep the disk key. Choose encryption with a passphrase instead."
 msgstr "У цьому комп'ютері немає чипа TPM 2.0, який може зберігати ключ диска. Виберіть натомість шифрування з фразою."
@@ -569,7 +569,7 @@ msgid "Confirm the installation"
 msgstr "Підтвердьте встановлення"
 
 msgid "Check what will happen. Nothing has changed on the disks yet; after you confirm, Vilna is installed and this cannot be undone."
-msgstr "Перевірте, що станеться. На дисках поки нічого не змінено; після підтвердження Vilna встановиться, і скасувати це буде неможливо."
+msgstr "Перевірте, що станеться. На дисках поки нічого не змінено; після підтвердження Вільна встановиться, і скасувати це буде неможливо."
 
 msgid "What happens to the disks"
 msgstr "Що станеться з дисками"
@@ -590,7 +590,7 @@ msgid "Recovery key"
 msgstr "Ключ відновлення"
 
 msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if the disk does not open by itself: after a change of the hardware or of Secure Boot, or when you forget the passphrase. Nobody else has it, not even Vilna."
-msgstr "Запишіть цей ключ або сфотографуйте його й зберігайте окремо від комп'ютера. Він знадобиться, якщо диск не відкриється сам: після зміни обладнання чи Secure Boot або якщо ви забудете фразу. Більше ні в кого його немає, навіть у Vilna."
+msgstr "Запишіть цей ключ або сфотографуйте його й зберігайте окремо від комп'ютера. Він знадобиться, якщо диск не відкриється сам: після зміни обладнання чи Secure Boot або якщо ви забудете фразу. Більше ні в кого його немає, навіть у команди проєкту Вільна."
 
 msgid "To show that you saved it, type the last group of the key (8 letters):"
 msgstr "Щоб підтвердити, що ключ збережено, введіть його останню групу (8 літер):"
@@ -632,16 +632,16 @@ msgid "This screen is shown by Herkos, not by Gloxi. Gloxi cannot press its butt
 msgstr "Цей екран показує Herkos, а не Gloxi. Gloxi не може натиснути його кнопки."
 
 msgid "Installing Vilna"
-msgstr "Встановлення Vilna"
+msgstr "Встановлення системи Вільна"
 
 msgid "This takes a few minutes. Do not switch the computer off and do not pull out the stick."
 msgstr "Це займе кілька хвилин. Не вимикайте комп'ютер і не виймайте флешку."
 
 msgid "Vilna is installed"
-msgstr "Vilna встановлено"
+msgstr "Систему Вільна встановлено"
 
 msgid "Take out the stick Vilna started from, then restart the computer. Vilna starts from the disk."
-msgstr "Вийміть флешку, з якої запущено Vilna, і перезапустіть комп'ютер. Vilna запуститься з диска."
+msgstr "Вийміть флешку, з якої запущено систему Вільна, і перезапустіть комп'ютер. Вільна запуститься з диска."
 
 msgid "The installation stopped"
 msgstr "Встановлення зупинилося"
@@ -650,7 +650,7 @@ msgid "Nothing on the disk has changed yet. You can close this window and try ag
 msgstr "На диску ще нічого не змінилося. Можна закрити це вікно й спробувати знову."
 
 msgid "The disk was already partly written: Vilna will not start from it, and what was on it before is erased. Close this window and start the installation again."
-msgstr "Диск уже частково записано: Vilna з нього не запуститься, а те, що було на ньому раніше, стерто. Закрийте це вікно й почніть встановлення знову."
+msgstr "Диск уже частково записано: Вільна з нього не запуститься, а те, що було на ньому раніше, стерто. Закрийте це вікно й почніть встановлення знову."
 
 msgid "Restart"
 msgstr "Перезапустити"
@@ -665,7 +665,7 @@ msgid "Checking the plan and the disk"
 msgstr "Перевірка плану й диска"
 
 msgid "Writing Vilna to the disk"
-msgstr "Запис Vilna на диск"
+msgstr "Запис системи Вільна на диск"
 
 msgid "Opening the new system"
 msgstr "Відкриття нової системи"
@@ -747,10 +747,10 @@ msgid "This computer is already connected to the network, so I keep that connect
 msgstr "Комп'ютер уже підключено до мережі, тож я лишаю це підключення; змінити його можна в плані."
 
 msgid "The disk for Vilna has {size} GB and is empty. I suggest giving all of it to Vilna; the other way is your own layout in the partition editor. Use the whole disk?"
-msgstr "Диск для Vilna має {size} ГБ і порожній. Раджу віддати його Vilna повністю; інший спосіб — власна розмітка в редакторі розділів. Використати весь диск?"
+msgstr "Диск для системи Вільна має {size} ГБ і порожній. Раджу віддати його системі Вільна повністю; інший спосіб — власна розмітка в редакторі розділів. Використати весь диск?"
 
 msgid "The disk for Vilna has {size} GB, and there is {what} on it. I suggest erasing it completely and installing Vilna: everything on it will be lost. The other way is your own layout in the partition editor. Erase this disk?"
-msgstr "Диск для Vilna має {size} ГБ, і на ньому є {what}. Раджу стерти його повністю й встановити Vilna: усе, що на ньому, буде втрачено. Інший спосіб — власна розмітка в редакторі розділів. Стерти цей диск?"
+msgstr "Диск для системи Вільна має {size} ГБ, і на ньому є {what}. Раджу стерти його повністю й встановити систему Вільна: усе, що на ньому, буде втрачено. Інший спосіб — власна розмітка в редакторі розділів. Стерти цей диск?"
 
 msgid "files"
 msgstr "файли"
@@ -771,7 +771,7 @@ msgid "VPN"
 msgstr "VPN"
 
 msgid "Your connection is already protected: Vilna encrypts DNS, so the network you are on does not see which sites you look up."
-msgstr "Ваше з’єднання вже захищене: Vilna шифрує DNS, тож мережа, у якій ви є, не бачить, які сайти ви шукаєте."
+msgstr "Ваше з’єднання вже захищене: Вільна шифрує DNS, тож мережа, у якій ви є, не бачить, які сайти ви шукаєте."
 
 msgid "Do you want even more protection with a VPN?"
 msgstr "Хочете ще більше захисту з VPN?"
@@ -804,7 +804,7 @@ msgid "You can turn on a VPN later: ask Gloxi, or type /vpn in its window."
 msgstr "VPN можна ввімкнути пізніше: попросіть Gloxi або наберіть /vpn у його вікні."
 
 msgid "You sign in only in the provider's own app: Vilna and Gloxi never see your password, account number or code."
-msgstr "Ви входите лише в застосунку самого провайдера: Vilna і Gloxi ніколи не бачать вашого пароля, номера акаунта чи коду."
+msgstr "Ви входите лише в застосунку самого провайдера: Вільна і Gloxi ніколи не бачать вашого пароля, номера акаунта чи коду."
 
 msgid "Choose an answer about the VPN."
 msgstr "Оберіть відповідь про VPN."
@@ -865,3 +865,69 @@ msgstr "Розкладка клавіатури: {name}"
 
 msgid "Write your name without «,» and «:», for example «Olena Shevchenko»."
 msgstr "Напишіть ім'я без «,» і «:», наприклад «Олена Шевченко»."
+
+msgid "Answers"
+msgstr "Відповіді"
+
+msgid "Recommended"
+msgstr "Радимо"
+
+msgid "Erases everything on it"
+msgstr "Зітре все, що на ньому"
+
+msgid "{model}, {size} GB"
+msgstr "{model}, {size} ГБ"
+
+msgid "Disk {name}, {size} GB"
+msgstr "Диск {name}, {size} ГБ"
+
+msgid "On it: {what}"
+msgstr "На ньому: {what}"
+
+msgid "Erase it and install Vilna"
+msgstr "Стерти його й установити Vilna"
+
+msgid "Your own layout in the partition editor"
+msgstr "Власна розмітка в редакторі розділів"
+
+msgid "Wi-Fi with a password"
+msgstr "Wi-Fi з паролем"
+
+msgid "Wi-Fi without a password"
+msgstr "Wi-Fi без пароля"
+
+msgid "Everything for installing is on the USB stick"
+msgstr "Усе для встановлення є на флешці"
+
+msgid "Opens by itself on this computer; a recovery key if something changes"
+msgstr "Відкривається сам на цьому комп'ютері; ключ відновлення, якщо щось зміниться"
+
+msgid "The same, plus a PIN at every start"
+msgstr "Те саме, плюс PIN-код під час кожного запуску"
+
+msgid "You type it at every start"
+msgstr "Вводите її під час кожного запуску"
+
+msgid "Anyone with the disk can read your files"
+msgstr "Будь-хто з цим диском прочитає ваші файли"
+
+msgid "Yes, that is right"
+msgstr "Так, усе правильно"
+
+msgid "Another time zone"
+msgstr "Інший часовий пояс"
+
+msgid "Name your city or country, and I will find its time zone."
+msgstr "Назвіть ваше місто або країну, і я знайду часовий пояс."
+
+msgid "Everything on this disk will be erased: {what}. This version cannot move files, so copy anything you need to another disk or a USB stick first. Go on?"
+msgstr "Усе на цьому диску буде стерто: {what}. Ця версія не вміє переносити файли, тож спершу скопіюйте потрібне на інший диск або флешку. Продовжуємо?"
+
+msgid "Part of this disk is encrypted. Once it is erased, nobody can read it, even with its key. If you need files from it, start the old system and copy them first. Go on?"
+msgstr "Частина цього диска зашифрована. Після стирання її не прочитає ніхто, навіть із ключем. Якщо вам потрібні файли з неї, запустіть стару систему й скопіюйте їх. Продовжуємо?"
+
+msgid "Go on, I have what I need"
+msgstr "Продовжити, усе потрібне в мене є"
+
+msgid "Change the disk choice"
+msgstr "Змінити вибір диска"

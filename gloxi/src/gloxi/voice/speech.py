@@ -27,6 +27,8 @@ SENTENCE_END = re.compile(r"(?<=[.!?…])\s+|\n+")
 # A sentence longer than this is cut at a comma or a space, so that the
 # first sound comes quickly and a run-on answer does not hold the voice.
 MAX_SENTENCE = 240
+# Control and direction marks: never heard, and a NUL can cut eSpeak's input.
+UNSPOKEN = re.compile("[\x00-\x08\x0b-\x1f\x7f\u200e\u200f\u202a-\u202e\u2066-\u2069]")
 
 PASSWORD_HIDDEN = N_("password hidden")
 LINK_WORD = N_("link")
@@ -41,6 +43,7 @@ def spoken(text: str) -> str:
     text = URL.sub(_(LINK_WORD), text)
     text = INLINE_CODE.sub(r"\1", text)
     text = MARKS.sub("", text)
+    text = UNSPOKEN.sub("", text)
     return re.sub(r"[ \t]+", " ", text).strip()
 
 
@@ -54,7 +57,7 @@ def sentences(text: str) -> list[str]:
             if cut < MAX_SENTENCE // 3:
                 cut = part.rfind(" ", 0, MAX_SENTENCE)
             if cut <= 0:
-                cut = MAX_SENTENCE
+                cut = MAX_SENTENCE - 1
             out.append(part[: cut + 1].strip())
             part = part[cut + 1 :].strip()
         if any(c.isalnum() for c in part):

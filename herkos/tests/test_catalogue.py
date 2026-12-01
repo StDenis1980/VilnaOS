@@ -58,6 +58,16 @@ def test_builtin_manifests_win(catalogue):
     assert reg.get("org.vilna.mcp.files").launch.program == "vilna-mcp-files"
 
 
+def test_a_catalogue_manifest_cannot_take_a_builtin_unit(catalogue):
+    # The unit and its socket come from the program, the level from the
+    # manifest: files' unit under a catalogue tool's own levels.
+    write(catalogue, "notes.toml", GOOD.replace("example-notes", "vilna-mcp-files"))
+    reg = ManifestRegistry.builtin()
+    (problem,) = reg.add_catalogue(catalogue)
+    assert "vilna-mcp-files" in problem
+    assert "org.example.notes" not in reg
+
+
 @pytest.mark.parametrize(
     ("name", "text", "mode"),
     [

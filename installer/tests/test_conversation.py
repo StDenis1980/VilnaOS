@@ -93,14 +93,12 @@ def test_the_whole_simple_path_next_to_windows(plan_path):
         [call("plan_set_network", mode="wifi", ssid="DemoHome")],
         "На диску 512 ГБ є Windows із BitLocker. Що зробимо з диском?",
         [call("plan_set_disk", target="nvme-Demo_SSD_512_0002", layout="replace")],
-        "Усе на диску буде стерто, зокрема Windows.",
         [call("conversation_next")],
-        "Зашифрований том BitLocker теж буде стерто.",
         [call("conversation_next")],
         [call("plan_set_encryption", method="tpm2")],
         [call("plan_set_user", full_name="Олена Демо", username="olena", hostname="olena-pc")],
         [call("plan_set_time", timezone="Europe/Kyiv", region="uk_UA.UTF-8")],
-        "Ось план: стерти весь диск, встановити Vilna з шифруванням.",
+        "Ось план: стерти весь диск, встановити систему Вільна з шифруванням.",
     )
     texts = start.Texts("uk")
     try:
@@ -115,9 +113,13 @@ def test_the_whole_simple_path_next_to_windows(plan_path):
         assert c.current().key == "survey"
         assert c.send("далі").step.key == "survey"
         assert "<external-data>" in model.last_system
-        assert c.send("стерти все").step.key == "old_files"
-        assert conv.MOVED_ON in model.last_system  # a step without a fixed question
-        assert c.send("файлів не треба").step.key == "old_encrypted"
+        reply = c.send("стерти все")
+        # Old files and old encrypted data have fixed questions too.
+        assert reply.step.key == "old_files"
+        assert reply.text == texts(conv.OLD_FILES_QUESTION).format(what="Windows")
+        reply = c.send("файлів не треба")
+        assert reply.step.key == "old_encrypted"
+        assert reply.text == texts(conv.OLD_ENCRYPTED_QUESTION)
         assert c.send("добре").step.key == "encryption"
         reply = c.send("з TPM")
         assert reply.step.key == "user"
@@ -224,7 +226,7 @@ def test_each_request_starts_as_the_last_one_so_the_cache_holds(plan_path):
         [call("plan_set_languages", languages=["uk_UA.UTF-8"], keyboards=["ua", "us"])],
         [call("plan_set_network", mode="offline")],
         "На диску нічого немає. Що зробимо з ним?",
-        "Стерти весь диск і встановити Vilna.",
+        "Стерти весь диск і встановити систему Вільна.",
         "Тоді стираю?",
     )
     try:
@@ -570,6 +572,21 @@ def test_the_plan_panel_shows_the_answer_only_once_given():
     assert _(conv.CRASH_ASK) in line and _(conv.CLOUD_OFF) in line
 
 
+def test_the_plan_panel_names_the_disk_as_the_card_does(plan_path):
+    """S7: the panel said «Стерти весь диск · nvme-Demo_SSD_512_0002»."""
+    c, model, tools = make(plan_path, "windows")
+    _ = start.Texts("uk")
+    try:
+        at_step(c, plan_path, "disk")
+        c.choose(c.choices()[0].key)
+        line = summary.describe(c.plan, _, c.state.survey)["disk"]
+        assert line == f"{_(conv.ERASE_ALL)} · Demo SSD 512, 512 ГБ"
+        # Without the survey (the disk is gone), the id is still better than nothing.
+        assert "nvme-Demo_SSD_512_0002" in summary.describe(c.plan, _)["disk"]
+    finally:
+        tools.close()
+
+
 CONSENT_TEXTS = (
     conv.PRIVACY_TEXT,
     conv.CLOUD_OFF,
@@ -799,7 +816,7 @@ class Warmed(Script):
 def test_the_start_is_read_into_the_cache_before_the_first_message(plan_path):
     """Build13.18: the first message sent 1,981 unread tokens, 44.8 s to the first word."""
     tools = InstallerTools(plan_path, demo="empty")
-    model = Warmed("Я допоможу встановити Vilna.")
+    model = Warmed("Я допоможу встановити систему Вільна.")
     c = Conversation(plan_path, tools, model)
     try:
         c.opening()
@@ -915,7 +932,7 @@ def test_the_models_cyrillic_names_are_saved_in_latin(plan_path):
 )
 def test_yes_to_the_disk_question_erases_that_disk(plan_path, answer, asked):
     """Build15.8: «встанови на весь диск» was not taken as the choice of the disk."""
-    c, model, tools = make(plan_path, "windows", "Усе на диску буде стерто, зокрема Windows.")
+    c, model, tools = make(plan_path, "windows")
     try:
         at_step(c, plan_path, "disk")
         if not asked:
@@ -923,8 +940,9 @@ def test_yes_to_the_disk_question_erases_that_disk(plan_path, answer, asked):
         reply = c.send(answer)
         assert c.plan["disk"]["layout"] == "replace"
         assert c.plan["disk"]["target"] == "nvme-Demo_SSD_512_0002"
-        assert reply.step.key == "old_files"  # the model explains what is erased
-        assert conv.MOVED_ON in model.last_system
+        # What is erased is fixed text: the model is not asked.
+        assert reply.step.key == "old_files" and model.seen == []
+        assert reply.text == start.Texts("uk")(conv.OLD_FILES_QUESTION).format(what="Windows")
     finally:
         tools.close()
 
@@ -999,5 +1017,152 @@ def test_yes_right_after_the_disk_is_described_erases_it(plan_path):
         reply = c.send("так")
         assert c.plan["disk"]["layout"] == "replace"
         assert reply.step.key == "old_files"
+    finally:
+        tools.close()
+
+
+# one question, one card (designer's P4, item 49)
+
+
+def test_the_network_card_lists_the_networks_and_a_press_saves_one(plan_path):
+    c, model, tools = make(plan_path, "empty")
+    try:
+        c.state.passed.add("intro")
+        p = plans.load(plan_path)
+        p["locale"] = {"languages": ["uk_UA.UTF-8"], "keyboards": ["ua", "us"]}
+        plans.save(p, plan_path)
+        c.refresh()
+        reply = c.resume()
+        assert reply.step.key == "network"
+        assert [ch.key for ch in reply.choices] == ["wifi:DemoHome", "wifi:Cafe Guest", "offline"]
+        reply = c.choose("wifi:DemoHome")
+        # A network with a password: the protected field, and no card over it.
+        assert reply.needs == ["wifi_password"] and reply.choices == [] and model.seen == []
+        assert c.plan["network"]["wifi"] == "DemoHome"
+    finally:
+        tools.close()
+
+
+def test_the_disk_card_names_the_disk_as_a_person_would(plan_path):
+    """S7 (2026-11-20): by-id names meant nothing; Denys asked for the model and size."""
+    c, model, tools = make(plan_path, "windows")
+    try:
+        at_step(c, plan_path, "disk")
+        replace, manual = c.choices()
+        assert replace.tag == "erases" and replace.function == "plan_set_disk"
+        assert "Demo SSD 512, 512 ГБ" in replace.hint and "Windows" in replace.hint
+        assert "nvme-" not in replace.hint + replace.title
+        assert manual.args == {"target": "nvme-Demo_SSD_512_0002", "layout": "manual"}
+        reply = c.choose(replace.key)
+        assert c.plan["disk"]["layout"] == "replace" and reply.step.key == "old_files"
+    finally:
+        tools.close()
+
+
+def test_after_erase_on_the_card_the_old_files_are_asked_about_without_the_model(plan_path):
+    """The press on «Стерти» waited for the model, and without it said only «не відповів»."""
+    c, model, tools = make(plan_path, "windows")
+    texts = start.Texts("uk")
+    try:
+        at_step(c, plan_path, "disk")
+        reply = c.choose(c.choices()[0].key)
+        assert reply.step.key == "old_files" and model.seen == []
+        assert reply.text == texts(conv.OLD_FILES_QUESTION).format(what="Windows")
+        assert [ch.key for ch in reply.choices] == ["old_go", "old_other"]
+        # «Змінити вибір диска»: the disk question again, and its old files asked again.
+        reply = c.choose("old_other")
+        assert reply.step.key == "disk" and reply.choices[0].key.startswith("replace:")
+        c.choose(reply.choices[0].key)
+        assert c.current().key == "old_files"
+        reply = c.choose("old_go")
+        assert reply.step.key == "old_encrypted"
+        assert reply.text == texts(conv.OLD_ENCRYPTED_QUESTION)
+        reply = c.choose("old_go")
+        assert reply.step.key == "encryption" and model.seen == []
+    finally:
+        tools.close()
+
+
+def test_an_empty_card_slot_and_the_usb_stick_are_not_choices(plan_path):
+    """S7: one USB reader showed a 0 B LUN; Gloxi chose it."""
+    c, model, tools = make(plan_path, "empty")
+    try:
+        at_step(c, plan_path, "disk")
+        survey = c.state.survey
+        slot = {**survey["disks"][0], "id": "usb-Reader-0:0", "name": "sdb", "size": 0}
+        survey["disks"].append(slot)
+        assert [d["id"] for d in c._disks()] == ["nvme-Demo_SSD_512_0001"]
+        assert all("usb-" not in ch.key for ch in c.choices())
+    finally:
+        tools.close()
+
+
+def test_the_encryption_card_offers_the_methods_the_computer_has(plan_path):
+    c, model, tools = make(plan_path, "empty")
+    try:
+        at_step(c, plan_path, "disk")
+        c.choose(c.choices()[0].key)
+        assert c.current().key == "encryption"
+        keys = [ch.key for ch in c.choices()]
+        assert keys == ["tpm2", "tpm2-pin", "passphrase", "none"]
+        reply = c.choose("none")
+        texts = start.Texts("uk")
+        assert c.plan["disk"]["encryption"]["method"] == "none"
+        assert reply.text.startswith(texts(conv.NO_ENCRYPTION)) and model.seen == []
+    finally:
+        tools.close()
+
+
+def test_the_time_card_takes_the_suggestion_or_asks_for_a_city(plan_path):
+    c, model, tools = make(plan_path, "empty")
+    texts = start.Texts("uk")
+    try:
+        at_step(c, plan_path, "time")
+        yes, other = c.choices()
+        assert yes.hint == "Europe/Kyiv" and yes.tag == "recommended"
+        reply = c.choose("time_other")
+        assert reply.text == texts(conv.TIME_OTHER_ASK) and reply.choices == []
+        assert not c.plan["locale"].get("timezone") and model.seen == []
+        reply = c.choose("time_yes")
+        assert c.plan["locale"]["timezone"] == "Europe/Kyiv"
+        assert reply.text == texts(conv.PRIVACY_TEXT)
+    finally:
+        tools.close()
+
+
+def test_a_press_on_an_old_card_asks_the_current_question_again(plan_path):
+    c, model, tools = make(plan_path, "empty")
+    try:
+        at_step(c, plan_path, "time")
+        reply = c.choose("wifi:DemoHome")
+        assert reply.step.key == "time" and not c.plan["network"].get("wifi")
+    finally:
+        tools.close()
+
+
+def test_back_asks_the_step_before_and_on_returns_where_it_was(plan_path):
+    c, model, tools = make(plan_path, "empty")
+    texts = start.Texts("uk")
+    try:
+        at_step(c, plan_path, "time")
+        assert c.previous() == "user"
+        reply = c.back()
+        assert reply.step.key == "user" and reply.text == texts(conv.USER_QUESTION)
+        assert c.previous() == "encryption"
+        reply = c.back()
+        assert reply.step.key == "encryption" and [ch.key for ch in reply.choices][-1] == "none"
+        c.choose("none")
+        # The steps after it were decided already: on to the first that is not.
+        assert c.current().key == "time"
+    finally:
+        tools.close()
+
+
+def test_there_is_nothing_before_the_first_question(plan_path):
+    c, model, tools = make(plan_path, "empty")
+    try:
+        c.opening()
+        assert c.current().key == "languages"
+        assert c.previous() is None and c.back() is None
     finally:
         tools.close()

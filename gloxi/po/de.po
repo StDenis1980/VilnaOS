@@ -371,6 +371,10 @@ msgstr "(unterbrochen)"
 msgid "Backups need Herkos, and it is not running."
 msgstr "Sicherungen brauchen Herkos, und Herkos läuft nicht."
 
+#: src/gloxi/cli.py
+msgid "Chat with Gloxi."
+msgstr "Mit Gloxi sprechen."
+
 #: src/gloxi/cli.py src/gloxi/gui/controller.py
 msgid "Checking how fast this computer runs the model (about a minute)…"
 msgstr "Es wird geprüft, wie schnell dieser Computer das Modell ausführt (etwa eine Minute) …"
@@ -419,6 +423,11 @@ msgstr ""
 "Läuft llama-server? Zum Beispiel:\n"
 "  llama-server -m model.gguf --port 8080\n"
 "oder geben Sie Gloxi mit GLOXI_LOCAL_URL eine andere Adresse."
+
+#: src/gloxi/cli.py
+#, python-brace-format
+msgid "No language model answers at {url}, and Gloxi cannot start one here: it will not be able to answer."
+msgstr "Unter {url} antwortet kein Sprachmodell, und Gloxi kann hier keins starten: Gloxi wird nicht antworten können."
 
 #: src/gloxi/cli.py src/gloxi/gui/controller.py
 msgid "Not downloaded. Gloxi will ask again next time."
@@ -486,6 +495,144 @@ msgstr "[Cloud: {host}, nicht maskiert]"
 #: src/gloxi/cli.py
 msgid "[local]"
 msgstr "[lokal]"
+
+#: src/gloxi/cli.py
+msgid "ask one question and exit"
+msgstr "eine Frage stellen und beenden"
+
+#: src/gloxi/cli.py
+msgid "for say: what to read aloud"
+msgstr "für say: was vorgelesen werden soll"
+
+#: src/gloxi/cli.py
+msgid "interactive chat (default)"
+msgstr "Unterhaltung (Standard)"
+
+#: src/gloxi/cli.py
+msgid "language code (uk, en, es, pl, de, fr, it, ro, cs, lt)"
+msgstr "Sprachcode (uk, en, es, pl, de, fr, it, ro, cs, lt)"
+
+#: src/gloxi/cli.py
+msgid "local OpenAI-compatible endpoint (default: llama-server)"
+msgstr "lokale OpenAI-kompatible Adresse (Standard: llama-server)"
+
+#: src/gloxi/cli.py
+msgid "local model name to request"
+msgstr "Name des lokalen Modells für die Anfrage"
+
+#: src/gloxi/cli.py
+msgid "speech on this computer: status, download, say, listen"
+msgstr "Sprache auf diesem Computer: status, download, say, listen"
+
+#: src/gloxi/cli.py
+msgid "start gloxid at login so it is ready (Vilna)"
+msgstr "gloxid bei der Anmeldung starten, damit es bereit ist (Vilna)"
+
+#: src/gloxi/cli.py
+msgid "where messages go (default: auto)"
+msgstr "wohin Nachrichten gehen (Standard: auto)"
+
+#: src/gloxi/cli.py
+msgid "will this computer run the local model well?"
+msgstr "Läuft das lokale Modell gut auf diesem Computer?"
+
+#: src/gloxi/config.py
+msgid "[cloud] needs a model name"
+msgstr "[cloud] braucht einen Modellnamen"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "cannot read the local model key {name}: not a file"
+msgstr "Der Schlüssel des lokalen Modells {name} kann nicht gelesen werden: keine Datei"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "cannot read the local model key {name}: {reason}"
+msgstr "Der Schlüssel des lokalen Modells {name} kann nicht gelesen werden: {reason}"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "cannot read {path}: {reason}"
+msgstr "{path} kann nicht gelesen werden: {reason}"
+
+#: src/gloxi/config.py
+msgid "cloud_allowed is on, but no [cloud] url is configured"
+msgstr "cloud_allowed ist eingeschaltet, aber in [cloud] ist keine url eingetragen"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "expected true or false, got {value}"
+msgstr "true oder false erwartet, erhalten: {value}"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "long_message_chars must be between 1 and {max}, got {value}"
+msgstr "long_message_chars muss zwischen 1 und {max} liegen, erhalten: {value}"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "must be an http:// or https:// address, got {url}"
+msgstr "muss eine http://- oder https://-Adresse sein, erhalten: {url}"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "must start with https://, got {url}"
+msgstr "muss mit https:// beginnen, erhalten: {url}"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "not an address: {url} ({reason})"
+msgstr "keine Adresse: {url} ({reason})"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "port 0 is not a port to listen on: {url}"
+msgstr "Port 0 taugt nicht für eine Verbindung: {url}"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "repeat_penalty must be between 1 and 2, got {value}"
+msgstr "repeat_penalty muss zwischen 1 und 2 liegen, erhalten: {value}"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "router mode must be one of {modes}, got {value}"
+msgstr "Der Routing-Modus muss einer von {modes} sein, erhalten: {value}"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "slot must be a whole number, got {value}"
+msgstr "slot muss eine ganze Zahl sein, erhalten: {value}"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "timeout must be a number of seconds, got {value}"
+msgstr "timeout muss eine Anzahl Sekunden sein, erhalten: {value}"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "timeout must be between 0 and {max} seconds, got {value}"
+msgstr "timeout muss zwischen 0 und {max} Sekunden liegen, erhalten: {value}"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "{name} must be a number, got {value}"
+msgstr "{name} muss eine Zahl sein, erhalten: {value}"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "{name} must be text, got {value}"
+msgstr "{name} muss Text sein, erhalten: {value}"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "{name} url {problem}"
+msgstr "Adresse von {name}: {problem}"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "{path}: [{name}] must be a table"
+msgstr "{path}: [{name}] muss eine Tabelle sein"
 
 #: src/gloxi/engine.py
 msgid "."
@@ -1142,6 +1289,11 @@ msgstr "Sie:"
 #: src/gloxi/gui/window.py
 msgid "Your own size. Drag an edge of the panel to change it."
 msgstr "Ihre eigene Größe. Ziehen Sie an einem Rand der Leiste, um sie zu ändern."
+
+#: src/gloxi/llm.py
+#, python-brace-format
+msgid "cannot reach the model at {url}: {reason}"
+msgstr "Das Modell unter {url} ist nicht erreichbar: {reason}"
 
 #: src/gloxi/network.py
 msgid "Gloxi checks whether it may reach the internet."

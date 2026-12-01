@@ -371,6 +371,10 @@ msgstr "(nutraukta)"
 msgid "Backups need Herkos, and it is not running."
 msgstr "Atsarginėms kopijoms reikia Herkos, o jis neveikia."
 
+#: src/gloxi/cli.py
+msgid "Chat with Gloxi."
+msgstr "Kalbėkitės su Gloxi."
+
 #: src/gloxi/cli.py src/gloxi/gui/controller.py
 msgid "Checking how fast this computer runs the model (about a minute)…"
 msgstr "Tikrinama, kaip greitai šis kompiuteris vykdo modelį (apie minutę)…"
@@ -419,6 +423,11 @@ msgstr ""
 "Ar veikia llama-server? Pavyzdžiui:\n"
 "  llama-server -m model.gguf --port 8080\n"
 "arba nurodykite Gloxi kitą adresą per GLOXI_LOCAL_URL."
+
+#: src/gloxi/cli.py
+#, python-brace-format
+msgid "No language model answers at {url}, and Gloxi cannot start one here: it will not be able to answer."
+msgstr "Adresu {url} neatsako joks kalbos modelis, o Gloxi čia jo paleisti negali: atsakyti negalės."
 
 #: src/gloxi/cli.py src/gloxi/gui/controller.py
 msgid "Not downloaded. Gloxi will ask again next time."
@@ -486,6 +495,144 @@ msgstr "[debesis: {host}, nemaskuota]"
 #: src/gloxi/cli.py
 msgid "[local]"
 msgstr "[vietinis]"
+
+#: src/gloxi/cli.py
+msgid "ask one question and exit"
+msgstr "užduoti vieną klausimą ir išeiti"
+
+#: src/gloxi/cli.py
+msgid "for say: what to read aloud"
+msgstr "say: ką perskaityti balsu"
+
+#: src/gloxi/cli.py
+msgid "interactive chat (default)"
+msgstr "pokalbis (numatytasis)"
+
+#: src/gloxi/cli.py
+msgid "language code (uk, en, es, pl, de, fr, it, ro, cs, lt)"
+msgstr "kalbos kodas (uk, en, es, pl, de, fr, it, ro, cs, lt)"
+
+#: src/gloxi/cli.py
+msgid "local OpenAI-compatible endpoint (default: llama-server)"
+msgstr "vietinis su OpenAI suderinamas adresas (numatytasis: llama-server)"
+
+#: src/gloxi/cli.py
+msgid "local model name to request"
+msgstr "vietinio modelio pavadinimas užklausoje"
+
+#: src/gloxi/cli.py
+msgid "speech on this computer: status, download, say, listen"
+msgstr "kalba šiame kompiuteryje: status, download, say, listen"
+
+#: src/gloxi/cli.py
+msgid "start gloxid at login so it is ready (Vilna)"
+msgstr "paleisti gloxid prisijungus, kad būtų pasiruošęs (Vilna)"
+
+#: src/gloxi/cli.py
+msgid "where messages go (default: auto)"
+msgstr "kur keliauja žinutės (numatytasis: auto)"
+
+#: src/gloxi/cli.py
+msgid "will this computer run the local model well?"
+msgstr "ar šis kompiuteris gerai paleis vietinį modelį?"
+
+#: src/gloxi/config.py
+msgid "[cloud] needs a model name"
+msgstr "[cloud] reikia modelio pavadinimo"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "cannot read the local model key {name}: not a file"
+msgstr "nepavyksta perskaityti vietinio modelio rakto {name}: tai ne failas"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "cannot read the local model key {name}: {reason}"
+msgstr "nepavyksta perskaityti vietinio modelio rakto {name}: {reason}"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "cannot read {path}: {reason}"
+msgstr "nepavyksta perskaityti {path}: {reason}"
+
+#: src/gloxi/config.py
+msgid "cloud_allowed is on, but no [cloud] url is configured"
+msgstr "cloud_allowed įjungtas, bet [cloud] nenurodytas url"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "expected true or false, got {value}"
+msgstr "tikėtasi true arba false, gauta {value}"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "long_message_chars must be between 1 and {max}, got {value}"
+msgstr "long_message_chars turi būti nuo 1 iki {max}, gauta {value}"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "must be an http:// or https:// address, got {url}"
+msgstr "turi būti http:// arba https:// adresas, gauta {url}"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "must start with https://, got {url}"
+msgstr "turi prasidėti https://, gauta {url}"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "not an address: {url} ({reason})"
+msgstr "tai ne adresas: {url} ({reason})"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "port 0 is not a port to listen on: {url}"
+msgstr "prievadas 0 netinka prisijungti: {url}"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "repeat_penalty must be between 1 and 2, got {value}"
+msgstr "repeat_penalty turi būti nuo 1 iki 2, gauta {value}"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "router mode must be one of {modes}, got {value}"
+msgstr "maršrutizavimo režimas turi būti vienas iš {modes}, gauta {value}"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "slot must be a whole number, got {value}"
+msgstr "slot turi būti sveikasis skaičius, gauta {value}"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "timeout must be a number of seconds, got {value}"
+msgstr "timeout turi būti sekundžių skaičius, gauta {value}"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "timeout must be between 0 and {max} seconds, got {value}"
+msgstr "timeout turi būti nuo 0 iki {max} sekundžių, gauta {value}"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "{name} must be a number, got {value}"
+msgstr "{name} turi būti skaičius, gauta {value}"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "{name} must be text, got {value}"
+msgstr "{name} turi būti tekstas, gauta {value}"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "{name} url {problem}"
+msgstr "{name} adresas: {problem}"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "{path}: [{name}] must be a table"
+msgstr "{path}: [{name}] turi būti lentelė"
 
 #: src/gloxi/engine.py
 msgid "."
@@ -1142,6 +1289,11 @@ msgstr "Jūs:"
 #: src/gloxi/gui/window.py
 msgid "Your own size. Drag an edge of the panel to change it."
 msgstr "Jūsų pačių dydis. Norėdami pakeisti, tempkite skydelio kraštą."
+
+#: src/gloxi/llm.py
+#, python-brace-format
+msgid "cannot reach the model at {url}: {reason}"
+msgstr "nepavyksta pasiekti modelio adresu {url}: {reason}"
 
 #: src/gloxi/network.py
 msgid "Gloxi checks whether it may reach the internet."

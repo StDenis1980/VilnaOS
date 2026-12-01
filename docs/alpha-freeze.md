@@ -12,7 +12,7 @@
 | --- | --- | --- |
 | Основа openSUSE Aeon (GNOME 49, Tumbleweed), патерн `vilna_base` | patterns-vilna 0.15 | входить |
 | Брендування: Vilna-release, логотипи, vilna-branding, vilna-presets, Plymouth, шпалери | 0.4 / 0.4 / 0.15 / 0.7 / 0.1 / 0.3 | входить |
-| Herkos: herkosd, herkos-agent, маніфести, дії polkit `org.vilna.herkos.*` | 0.1.0~dev0 | доробляється: polkit, портали, D-Bus і AT-SPI у VM (№25, №30) |
+| Sandro: herkosd, herkos-agent, маніфести, дії polkit `org.vilna.herkos.*` | 0.1.0~dev0 | доробляється: polkit, портали, D-Bus і AT-SPI у VM (№25, №30) |
 | Keros на моделі Gloxi, без окремого класифікатора | — | входить |
 | Mitos на знімках btrfs ([ADR 0026](adr/0026-mitos-btrfs-snapshots.md)) | — | доробляється: перевірка у VM |
 | Оновлення й автовідкат (В2) | — | доробляється: S7 на зовнішньому диску |
@@ -62,7 +62,7 @@
 - [ ] Звіти про збої (`auto-report`) Tinta закриті до заморожування версій.
 - [ ] Сценарій у VM на образі: перший запуск ставить усі п'ять, DOCX, XLSX, PPTX і PDF відкриваються й зберігаються.
 - [ ] Correo на GNOME 49: облікові записи GOA (Nextcloud наживо, Google, IMAP), події в панелі годинника, вхід Gmail із Flatpak; Microsoft 365 через GOA.
-- [ ] MCP чотирьох програм і Correo під Herkos у пісочниці з бандлами Preview 4 (`--allow-commands`, кілька коренів).
+- [ ] MCP чотирьох програм і Correo під Sandro у пісочниці з бандлами Preview 4 (`--allow-commands`, кілька коренів).
 - [ ] Десять мов Vilna повні в усіх п'яти й вичитані носіями (Texto lt, ro/cs/lt з AI, німецький правопис).
 - [ ] Закриті запити tintaoffice-web #15, #16, #27, #33.
 - [ ] З'ясувати, навіщо бандлам PDF, Texto і Calculo `org.freedesktop.Avahi` на системній шині, коли avahi у Vilna вимкнено.

@@ -11,6 +11,7 @@ import contextlib
 import json
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
+from gettext import gettext as _
 from typing import Any, Literal, NotRequired, TypedDict
 
 import httpx
@@ -166,7 +167,9 @@ class ChatClient:
             raise ModelUnavailable(self._unavailable_text(exc)) from exc
 
     def _unavailable_text(self, exc: Exception) -> str:
-        return f"cannot reach the model at {self.endpoint.url}: {exc}"
+        return _("cannot reach the model at {url}: {reason}").format(
+            url=self.endpoint.url, reason=exc
+        )
 
 
 def _raise_for_status(response: httpx.Response) -> None:

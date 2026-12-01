@@ -94,7 +94,7 @@ def test_tools_lists_the_running_tools_within_max_level(client):
 CATALOGUE_FILES = """tool = "org.example.files"
 description = "Files, from the catalogue"
 [launch]
-program = "vilna-mcp-files"
+program = "example-files"
 module = "vilna_mcp_files"
 args = ["backup_dir", "roots"]
 [operations.read]
@@ -122,7 +122,18 @@ def test_catalogue_manifests_are_started_and_listed(tmp_path):
     (catalogue / "loose.toml").write_text(loose, encoding="utf-8")
     (catalogue / "loose.toml").chmod(0o666)
     turn_on(tmp_path, "org.example.files", "org.example.loose")
-    with start_herkos(tmp_path, extra_env={"HERKOS_MANIFEST_DIR": str(catalogue)}) as h:
+    # A program of its own: one unit, one tool. herkosd starts it from PATH.
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    (bin_dir / "example-files").write_text(
+        f'#!/bin/sh\nexec "{shutil.which("vilna-mcp-files")}" "$@"\n', encoding="utf-8"
+    )
+    (bin_dir / "example-files").chmod(0o755)
+    env = {
+        "HERKOS_MANIFEST_DIR": str(catalogue),
+        "PATH": f"{bin_dir}{os.pathsep}{os.environ.get('PATH', '')}",
+    }
+    with start_herkos(tmp_path, extra_env=env) as h:
         client = Client(h.socket)
         try:
             client.hello()

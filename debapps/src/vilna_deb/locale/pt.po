@@ -218,3 +218,12 @@ msgstr "{n} KB"
 
 msgid "{n} MB"
 msgstr "{n} MB"
+
+msgid "The package puts files outside its own folders."
+msgstr "O pacote coloca ficheiros fora das suas próprias pastas."
+
+msgid "The package would replace or remove a part of Debian itself: {name}."
+msgstr "O pacote substituiria ou removeria uma parte do próprio Debian: {name}."
+
+msgid "Some of its programs run with extra rights: {files}."
+msgstr "Alguns dos seus programas são executados com permissões adicionais: {files}."

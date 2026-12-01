@@ -126,7 +126,7 @@ msgstr "Не вдалося продовжити: {why}. Можемо повер
 
 #: src/gloxi/backup_intro.py
 msgid "I had Vilna before: restore from a backup"
-msgstr "У мене вже була Vilna: відновити з копії"
+msgstr "У мене вже була Вільна: відновити з копії"
 
 #: src/gloxi/backup_intro.py
 #, python-brace-format
@@ -213,7 +213,7 @@ msgstr "Робити резервні копії ваших даних, щоб �
 
 #: src/gloxi/backup_intro.py
 msgid "The Vilna cloud is not open yet in this preview. Choose another place."
-msgstr "Vilna хмара ще не відкрита в цій попередній версії. Виберіть інше місце."
+msgstr "Вільна хмара ще не відкрита в цій попередній версії. Виберіть інше місце."
 
 #: src/gloxi/backup_intro.py
 msgid "The last step is yours, because it is about keys: run this in a terminal. It shows the recovery key once; write it on paper and keep it away from the computer. Without it, backups cannot be restored if this computer is lost. The first backup starts right after."
@@ -237,7 +237,7 @@ msgstr "Відео"
 
 #: src/gloxi/backup_intro.py
 msgid "Vilna cloud (EU)"
-msgstr "Vilna хмара (ЄС)"
+msgstr "Вільна хмара (ЄС)"
 
 #: src/gloxi/backup_intro.py
 msgid "We are not talking about backups now."
@@ -371,6 +371,10 @@ msgstr "(перервано)"
 msgid "Backups need Herkos, and it is not running."
 msgstr "Для резервних копій потрібен Herkos, а він не запущений."
 
+#: src/gloxi/cli.py
+msgid "Chat with Gloxi."
+msgstr "Розмова з Gloxi."
+
 #: src/gloxi/cli.py src/gloxi/gui/controller.py
 msgid "Checking how fast this computer runs the model (about a minute)…"
 msgstr "Перевіряю, як швидко цей комп'ютер працює з моделлю (близько хвилини)…"
@@ -420,6 +424,11 @@ msgstr ""
 "  llama-server -m model.gguf --port 8080\n"
 "або вкажіть Gloxi іншу адресу через GLOXI_LOCAL_URL."
 
+#: src/gloxi/cli.py
+#, python-brace-format
+msgid "No language model answers at {url}, and Gloxi cannot start one here: it will not be able to answer."
+msgstr "За адресою {url} жодна мовна модель не відповідає, а запустити її тут Gloxi не може: відповідати він не зможе."
+
 #: src/gloxi/cli.py src/gloxi/gui/controller.py
 msgid "Not downloaded. Gloxi will ask again next time."
 msgstr "Не завантажено. Gloxi спитає ще раз наступного разу."
@@ -440,7 +449,7 @@ msgstr "Запуск {name} на цьому комп'ютері…"
 
 #: src/gloxi/cli.py src/gloxi/gui/controller.py
 msgid "The VPN needs Vilna and Herkos, and Herkos is not running."
-msgstr "Для VPN потрібні Vilna і Herkos, а Herkos не запущений."
+msgstr "Для VPN потрібні Вільна і Herkos, а Herkos не запущений."
 
 #: src/gloxi/cli.py src/gloxi/gui/controller.py
 #, python-brace-format
@@ -486,6 +495,144 @@ msgstr "[хмара: {host}, без маскування]"
 #: src/gloxi/cli.py
 msgid "[local]"
 msgstr "[локально]"
+
+#: src/gloxi/cli.py
+msgid "ask one question and exit"
+msgstr "поставити одне запитання й вийти"
+
+#: src/gloxi/cli.py
+msgid "for say: what to read aloud"
+msgstr "для say: що прочитати вголос"
+
+#: src/gloxi/cli.py
+msgid "interactive chat (default)"
+msgstr "розмова (типово)"
+
+#: src/gloxi/cli.py
+msgid "language code (uk, en, es, pl, de, fr, it, ro, cs, lt)"
+msgstr "код мови (uk, en, es, pl, de, fr, it, ro, cs, lt)"
+
+#: src/gloxi/cli.py
+msgid "local OpenAI-compatible endpoint (default: llama-server)"
+msgstr "локальна адреса, сумісна з OpenAI (типово: llama-server)"
+
+#: src/gloxi/cli.py
+msgid "local model name to request"
+msgstr "назва локальної моделі для запиту"
+
+#: src/gloxi/cli.py
+msgid "speech on this computer: status, download, say, listen"
+msgstr "мовлення на цьому комп'ютері: status, download, say, listen"
+
+#: src/gloxi/cli.py
+msgid "start gloxid at login so it is ready (Vilna)"
+msgstr "запускати gloxid під час входу, щоб він був готовий (Vilna)"
+
+#: src/gloxi/cli.py
+msgid "where messages go (default: auto)"
+msgstr "куди йдуть повідомлення (типово: auto)"
+
+#: src/gloxi/cli.py
+msgid "will this computer run the local model well?"
+msgstr "чи добре цей комп'ютер запустить локальну модель?"
+
+#: src/gloxi/config.py
+msgid "[cloud] needs a model name"
+msgstr "для [cloud] потрібна назва моделі"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "cannot read the local model key {name}: not a file"
+msgstr "не вдалося прочитати ключ локальної моделі {name}: це не файл"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "cannot read the local model key {name}: {reason}"
+msgstr "не вдалося прочитати ключ локальної моделі {name}: {reason}"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "cannot read {path}: {reason}"
+msgstr "не вдалося прочитати {path}: {reason}"
+
+#: src/gloxi/config.py
+msgid "cloud_allowed is on, but no [cloud] url is configured"
+msgstr "cloud_allowed увімкнено, але адресу [cloud] не задано"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "expected true or false, got {value}"
+msgstr "очікувалося true або false, отримано {value}"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "long_message_chars must be between 1 and {max}, got {value}"
+msgstr "long_message_chars має бути від 1 до {max}, отримано {value}"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "must be an http:// or https:// address, got {url}"
+msgstr "має бути адресою http:// або https://, отримано {url}"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "must start with https://, got {url}"
+msgstr "має починатися з https://, отримано {url}"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "not an address: {url} ({reason})"
+msgstr "це не адреса: {url} ({reason})"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "port 0 is not a port to listen on: {url}"
+msgstr "порт 0 не годиться для з'єднання: {url}"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "repeat_penalty must be between 1 and 2, got {value}"
+msgstr "repeat_penalty має бути від 1 до 2, отримано {value}"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "router mode must be one of {modes}, got {value}"
+msgstr "режим маршрутизації має бути одним із {modes}, отримано {value}"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "slot must be a whole number, got {value}"
+msgstr "slot має бути цілим числом, отримано {value}"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "timeout must be a number of seconds, got {value}"
+msgstr "timeout має бути кількістю секунд, отримано {value}"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "timeout must be between 0 and {max} seconds, got {value}"
+msgstr "timeout має бути від 0 до {max} секунд, отримано {value}"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "{name} must be a number, got {value}"
+msgstr "{name} має бути числом, отримано {value}"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "{name} must be text, got {value}"
+msgstr "{name} має бути текстом, отримано {value}"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "{name} url {problem}"
+msgstr "адреса {name}: {problem}"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "{path}: [{name}] must be a table"
+msgstr "{path}: [{name}] має бути таблицею"
 
 #: src/gloxi/engine.py
 msgid "."
@@ -1143,6 +1290,11 @@ msgstr "Ви:"
 msgid "Your own size. Drag an edge of the panel to change it."
 msgstr "Ваш власний розмір. Щоб змінити, потягніть за край панелі."
 
+#: src/gloxi/llm.py
+#, python-brace-format
+msgid "cannot reach the model at {url}: {reason}"
+msgstr "не вдалося зв'язатися з моделлю за адресою {url}: {reason}"
+
 #: src/gloxi/network.py
 msgid "Gloxi checks whether it may reach the internet."
 msgstr "Gloxi перевіряє, чи може він виходити в інтернет."
@@ -1433,8 +1585,8 @@ msgstr "Так, рекомендовано"
 
 #: src/gloxi/vpn_intro.py
 msgid "You chose this while installing Vilna."
-msgstr "Ви обрали це під час встановлення Vilna."
+msgstr "Ви обрали це під час встановлення системи Вільна."
 
 #: src/gloxi/vpn_intro.py
 msgid "Your connection is already protected: Vilna encrypts DNS, so the network you are on does not see which sites you look up. Do you want even more protection with a VPN? It also hides the rest of your traffic from that network (a cafe, a hotel) and your address from websites. The VPN provider sees where you go, so I only suggest proven ones."
-msgstr "Ваше з’єднання вже захищене: Vilna шифрує DNS, тож мережа, у якій ви є, не бачить, які сайти ви шукаєте. Хочете ще більше захисту з VPN? Він приховує від цієї мережі (кав’ярня, готель) і решту трафіку, а вашу адресу — від сайтів. Провайдер VPN бачить, куди ви ходите, тому я пропоную лише перевірених."
+msgstr "Ваше з’єднання вже захищене: Вільна шифрує DNS, тож мережа, у якій ви є, не бачить, які сайти ви шукаєте. Хочете ще більше захисту з VPN? Він приховує від цієї мережі (кав’ярня, готель) і решту трафіку, а вашу адресу — від сайтів. Провайдер VPN бачить, куди ви ходите, тому я пропоную лише перевірених."

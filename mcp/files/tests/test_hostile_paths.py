@@ -451,12 +451,15 @@ def test_self_loop_and_two_link_loop_are_refused_without_hanging(env: Env) -> No
     assert os.path.islink(env.root / "self")
 
 
-def test_link_inside_the_root_works_and_stays_a_link_after_write(env: Env) -> None:
+def test_link_inside_the_root_is_read_but_not_written_through(env: Env) -> None:
+    # Denys, 30.11.2026: a change never lands on another file than the one named.
     target = env.root / "sub" / "inner.txt"
     ln = link(env, "to-inner", target)
     assert json.loads(text_of(env.call("read", path=str(ln))))["text"] == "inner"
-    assert env.call("write", path=str(ln), text="changed")["isError"] is False
+    assert env.call("write", path=str(ln), text="changed")["isError"] is True
     assert ln.is_symlink()
+    assert target.read_text(encoding="utf-8") == "inner"
+    assert env.call("write", path=str(target), text="changed")["isError"] is False
     assert target.read_text(encoding="utf-8") == "changed"
     assert not (env.outside / "inner.txt").exists()
 

@@ -865,3 +865,69 @@ msgstr "Distribució del teclat: {name}"
 
 msgid "Write your name without «,» and «:», for example «Olena Shevchenko»."
 msgstr "Escriu el teu nom sense «,» ni «:», per exemple «Olena Shevchenko»."
+
+msgid "Answers"
+msgstr "Respostes"
+
+msgid "Recommended"
+msgstr "Recomanat"
+
+msgid "Erases everything on it"
+msgstr "Esborra tot el que conté"
+
+msgid "{model}, {size} GB"
+msgstr "{model}, {size} GB"
+
+msgid "Disk {name}, {size} GB"
+msgstr "Disc {name}, {size} GB"
+
+msgid "On it: {what}"
+msgstr "Conté: {what}"
+
+msgid "Erase it and install Vilna"
+msgstr "Esborrar-lo i instal·lar Vilna"
+
+msgid "Your own layout in the partition editor"
+msgstr "La teua pròpia distribució en l'editor de particions"
+
+msgid "Wi-Fi with a password"
+msgstr "Wi-Fi amb contrasenya"
+
+msgid "Wi-Fi without a password"
+msgstr "Wi-Fi sense contrasenya"
+
+msgid "Everything for installing is on the USB stick"
+msgstr "Tot el necessari per a instal·lar està en la memòria USB"
+
+msgid "Opens by itself on this computer; a recovery key if something changes"
+msgstr "S'obri a soles en este ordinador; una clau de recuperació si alguna cosa canvia"
+
+msgid "The same, plus a PIN at every start"
+msgstr "El mateix, més un PIN a cada inici"
+
+msgid "You type it at every start"
+msgstr "L'escrius a cada inici"
+
+msgid "Anyone with the disk can read your files"
+msgstr "Qualsevol amb el disc pot llegir els teus fitxers"
+
+msgid "Yes, that is right"
+msgstr "Sí, és correcte"
+
+msgid "Another time zone"
+msgstr "Una altra zona horària"
+
+msgid "Name your city or country, and I will find its time zone."
+msgstr "Digues-me la teua ciutat o país i en trobaré la zona horària."
+
+msgid "Everything on this disk will be erased: {what}. This version cannot move files, so copy anything you need to another disk or a USB stick first. Go on?"
+msgstr "S'esborrarà tot el que hi ha en este disc: {what}. Esta versió no pot moure fitxers, així que copia abans el que necessites a un altre disc o a una memòria USB. Continuem?"
+
+msgid "Part of this disk is encrypted. Once it is erased, nobody can read it, even with its key. If you need files from it, start the old system and copy them first. Go on?"
+msgstr "Una part d'este disc està xifrada. Una vegada esborrada, ningú no la podrà llegir, ni tan sols amb la seua clau. Si en necessites fitxers, arranca el sistema antic i copia'ls abans. Continuem?"
+
+msgid "Go on, I have what I need"
+msgstr "Continua, ja tinc el que necessite"
+
+msgid "Change the disk choice"
+msgstr "Canvia l'elecció del disc"

@@ -202,6 +202,59 @@ fn phone_or_not(found: &str) -> bool {
             .any(|group| group.len() > 2)
 }
 
+/// A run of groups that holds more digits than one number: two numbers with
+/// only a space between them (`067 111 22 33 050 111 22 34`). Each number in
+/// it is judged on its own, from the left: the shortest run of whole groups
+/// that is a number becomes `<n>`; a group that starts no number stays.
+fn grouped_numbers(found: &str) -> String {
+    if phone_or_not(found) {
+        return "<n>".to_owned();
+    }
+    let digits = found.chars().filter(char::is_ascii_digit).count();
+    if digits <= 19 {
+        return found.to_owned();
+    }
+    let mut out = String::with_capacity(found.len());
+    let mut rest = found;
+    while !rest.is_empty() {
+        let spaces: Vec<usize> = rest.match_indices(' ').map(|(i, _)| i).collect();
+        let number = spaces
+            .iter()
+            .copied()
+            .chain(std::iter::once(rest.len()))
+            .find(|&end| {
+                rest.get(..end)
+                    .is_some_and(|p| !p.is_empty() && phone_or_not(p))
+            });
+        let end = match number {
+            Some(end) => {
+                out.push_str("<n>");
+                end
+            }
+            None => {
+                let end = spaces.first().copied().unwrap_or(rest.len());
+                out.push_str(rest.get(..end).unwrap_or(""));
+                end
+            }
+        };
+        // The space after it, if any, stays as it was.
+        let after = rest.get(end..).unwrap_or("");
+        let trimmed = after.trim_start_matches(' ');
+        out.push_str(after.get(..after.len() - trimmed.len()).unwrap_or(""));
+        rest = trimmed;
+    }
+    out
+}
+
+fn replace_grouped(text: &str) -> Option<String> {
+    SCRUB_GROUPED.as_ref().map(|r| {
+        r.replace_all(text, |caps: &regex::Captures<'_>| {
+            grouped_numbers(caps.get(0).map_or("", |m| m.as_str()))
+        })
+        .into_owned()
+    })
+}
+
 fn scrub_token(token: &str) -> String {
     // A Rust source place stays from its `crates/` folder on, as
     // `crates/x/src/y.rs:12`. Outside `crates/`, a place under folders we do
@@ -247,7 +300,7 @@ fn scrub_shapes(text: String) -> Option<String> {
     let t = replace_if(&SCRUB_IPV6, &t, "<ip>", ipv6_or_not)?;
     let t = replace(&SCRUB_IPV6_LEADING, &t, "${1}<ip>")?;
     let t = replace_if(&SCRUB_IBAN, &t, "<n>", enough_digits)?;
-    replace_if(&SCRUB_GROUPED, &t, "<n>", phone_or_not)
+    replace_grouped(&t)
 }
 
 /// The server's second pass over free text: e-mail addresses, IP and MAC

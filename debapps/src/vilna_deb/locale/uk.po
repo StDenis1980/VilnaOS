@@ -61,7 +61,7 @@ msgid "Preparing Debian. The first time this downloads about 300 MB."
 msgstr "Готуємо Debian. Перший раз це близько 300 МБ завантаження."
 
 msgid "Press the button yourself, with the keyboard or the mouse: Vilna does not take presses from other programs."
-msgstr "Натисніть кнопку самі, клавіатурою чи мишею: Vilna не приймає натискань від інших програм."
+msgstr "Натисніть кнопку самі, клавіатурою чи мишею: Вільна не приймає натискань від інших програм."
 
 msgid "Program"
 msgstr "Програма"
@@ -100,10 +100,10 @@ msgid "The file cannot be read."
 msgstr "Файл не вдається прочитати."
 
 msgid "The first time, Vilna prepares a hidden Debian container for such programs: about 300 MB to download."
-msgstr "Перший раз Vilna готує для таких програм прихований контейнер Debian: близько 300 МБ завантаження."
+msgstr "Перший раз Вільна готує для таких програм прихований контейнер Debian: близько 300 МБ завантаження."
 
 msgid "The package brings a driver for the kernel. It will not work in the container: install drivers for Vilna itself."
-msgstr "Пакет містить драйвер для ядра. У контейнері він не працюватиме: драйвери встановлюйте для самої Vilna."
+msgstr "Пакет містить драйвер для ядра. У контейнері він не працюватиме: драйвери встановлюйте для самої системи Вільна."
 
 msgid "The package brought no source of updates: for a new version, open a new file. Its Debian libraries are updated every week."
 msgstr "Пакет не додав джерела оновлень: для нової версії відкрийте новий файл. Його бібліотеки Debian оновлюються щотижня."
@@ -148,10 +148,10 @@ msgid "This is a part of Debian itself, not a program."
 msgstr "Це частина самого Debian, а не програма."
 
 msgid "This package cannot be installed on Vilna."
-msgstr "Цей пакет не можна встановити у Vilna."
+msgstr "Цей пакет не можна встановити у системі Вільна."
 
 msgid "This package has a format Vilna does not know."
-msgstr "Цей пакет має формат, якого Vilna не знає."
+msgstr "Цей пакет має формат, якого Вільна не знає."
 
 msgid "This package is for {arch} computers, and this one is {host}."
 msgstr "Цей пакет для комп'ютерів {arch}, а цей комп'ютер — {host}."
@@ -160,7 +160,7 @@ msgid "This package is packed with zstd, and the zstd program is missing."
 msgstr "Цей пакет стиснуто zstd, а програми zstd немає."
 
 msgid "This package uses a packing Vilna does not know: {name}."
-msgstr "Цей пакет стиснуто способом, якого Vilna не знає: {name}."
+msgstr "Цей пакет стиснуто способом, якого Вільна не знає: {name}."
 
 msgid "This program is in the store as a Flatpak: it runs in its sandbox and updates by itself. Installing it from the store is safer."
 msgstr "Ця програма є в магазині як Flatpak: вона працює у своїй пісочниці й оновлюється сама. Встановити її з магазину безпечніше."
@@ -172,7 +172,7 @@ msgid "This program was not installed from a .deb file."
 msgstr "Цю програму встановлено не з файлу .deb."
 
 msgid "Updates come from {hosts}; Vilna checks for them every week."
-msgstr "Оновлення приходять з {hosts}; Vilna перевіряє їх щотижня."
+msgstr "Оновлення приходять з {hosts}; Вільна перевіряє їх щотижня."
 
 msgid "Updating programs from .deb files…"
 msgstr "Оновлюємо програми з файлів .deb…"
@@ -202,7 +202,7 @@ msgid "{name} could not be removed."
 msgstr "Не вдалося видалити {name}."
 
 msgid "{name} is already a part of Vilna: no need to install it."
-msgstr "{name} уже є у Vilna: встановлювати не треба."
+msgstr "{name} уже є в системі Вільна: встановлювати не треба."
 
 msgid "{name} is in the menu of programs."
 msgstr "{name} є в меню програм."
@@ -218,3 +218,12 @@ msgstr "{n} КБ"
 
 msgid "{n} MB"
 msgstr "{n} МБ"
+
+msgid "The package puts files outside its own folders."
+msgstr "Пакет кладе файли поза власними теками."
+
+msgid "The package would replace or remove a part of Debian itself: {name}."
+msgstr "Пакет замінив би або прибрав би частину самого Debian: {name}."
+
+msgid "Some of its programs run with extra rights: {files}."
+msgstr "Деякі його програми працюють з додатковими правами: {files}."

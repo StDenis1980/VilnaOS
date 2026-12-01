@@ -123,7 +123,7 @@ msgid "The server address is not right: {why}"
 msgstr "Адреса сервера неправильна: {why}"
 
 msgid "Vilna cloud"
-msgstr "Vilna хмара"
+msgstr "Вільна хмара"
 
 msgid "In the EU · coming later"
 msgstr "У ЄС · з'явиться пізніше"
@@ -300,7 +300,7 @@ msgid "Disk"
 msgstr "Диск"
 
 msgid "Vilna server"
-msgstr "Сервер Vilna"
+msgstr "Сервер системи Вільна"
 
 msgid "Already have backups?"
 msgstr "Уже маєте копії?"
@@ -495,7 +495,7 @@ msgid "The backups were not moved: {why}"
 msgstr "Копії не перенесено: {why}"
 
 msgid "The stolen device may know the key of the backups. Vilna moves every backup under a new key and deletes the old copy; this can take a while. Then you write down a new recovery sheet, and your other devices connect again with a code."
-msgstr "Вкрадений пристрій міг знати ключ копій. Vilna перенесе всі копії під новий ключ і видалить стару копію; це може тривати довго. Потім ви запишете новий аркуш відновлення, а інші ваші пристрої підключите знову кодом."
+msgstr "Вкрадений пристрій міг знати ключ копій. Вільна перенесе всі копії під новий ключ і видалить стару копію; це може тривати довго. Потім ви запишете новий аркуш відновлення, а інші ваші пристрої підключите знову кодом."
 
 msgid "This device · added {when}"
 msgstr "Цей пристрій · підключено {when}"

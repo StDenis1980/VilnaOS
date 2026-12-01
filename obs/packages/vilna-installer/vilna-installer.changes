@@ -1,4 +1,27 @@
 -------------------------------------------------------------------
+Mon Nov 30 20:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Stage 2 of the conversation, after the designer's mockup P4: one
+  question, one card. Under Gloxi's question the answers the step has
+  are buttons (network, disk, old files, encryption, time), with
+  «Recommended» or «Erases everything on it» where it matters; a press
+  saves the answer without the model, and writing to Gloxi still works.
+  An answered card is dimmed and no longer reacts.
+- «Back» next to the message bar, and Esc, ask the step before again.
+- After a press the chat stays at its end (the focus goes to the message
+  bar, not up the chat), and Tab to an answer brings it into view (VM
+  check, 2026-11-30).
+- Disks are named as a person would («Demo SSD 512, 512 GB · On it:
+  Windows»), on the card and in the plan panel, not by their by-id
+  name. An empty card-reader slot (0 B) and the USB stick Vilna runs
+  from are not offered (S7, 2026-11-22).
+- Old files and old encrypted data have fixed questions, so the press
+  on «Erase» does not wait for the model.
+- Wizard: the Wi-Fi password field is above the list of networks, and
+  the network the live session is already on is chosen and needs no
+  password again (S7).
+
+-------------------------------------------------------------------
 Tue Nov 24 17:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - The keyboard layout under a password field is no longer dimmed: in
