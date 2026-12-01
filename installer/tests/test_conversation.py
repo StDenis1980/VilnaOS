@@ -1021,6 +1021,67 @@ def test_yes_right_after_the_disk_is_described_erases_it(plan_path):
         tools.close()
 
 
+def test_yes_to_the_encryption_question_takes_the_suggested_way(plan_path):
+    """Build15.30: to «так» after «Зашифрувати нову систему? Раджу…» the model asked
+    again after 180 s; «yes» is the way the question suggests."""
+    c, model, tools = make(plan_path, "empty")
+    try:
+        c.state.passed.update({"intro", "survey", "old_files", "old_encrypted"})
+        ok, survey = tools.call("disks_survey")
+        target = survey["disks"][0]["id"]
+        p = plans.load(plan_path)
+        p["locale"] = {"languages": ["uk_UA.UTF-8"], "keyboards": ["ua", "us"]}
+        p["network"] = {"mode": "offline"}
+        p["disk"] = {"target": target, "layout": "replace"}
+        plans.save(p, plan_path)
+        c.refresh()
+        assert c.current().key == "encryption"
+        c.history.append({"role": "assistant", "content": c.question(c.current())})
+        best = next(ch for ch in c.choices() if ch.tag == "recommended")
+        c.send("так")
+        assert model.seen == []
+        assert c.plan["disk"]["encryption"]["method"] == best.args["method"]
+    finally:
+        tools.close()
+
+
+def test_a_small_read_only_usb_disk_is_not_a_second_choice(plan_path):
+    """Build15.30 (VM, 2026-12-01): a read-only USB disk of a few megabytes stood next to
+    the empty 60 GB disk on the card, so «так» had no one disk to answer for."""
+    c, model, tools = make(plan_path, "empty")
+    try:
+        c.state.passed.add("intro")
+        p = plans.load(plan_path)
+        p["locale"] = {"languages": ["uk_UA.UTF-8"], "keyboards": ["ua", "us"]}
+        p["network"] = {"mode": "offline"}
+        plans.save(p, plan_path)
+        c.refresh()
+        ok, survey = tools.call("disks_survey")
+        assert ok
+        stick = {
+            "id": "usb-QEMU_HARDDISK-kit",
+            "name": "sda",
+            "size": 500 << 20,
+            "read_only": True,
+            "removable": True,
+            "boot_medium": False,
+            "partitions": [{"id": "sda1", "name": "sda1", "fstype": "vfat", "holds_data": True}],
+        }
+        survey["disks"] = [*survey["disks"], stick]
+        c.state.survey = survey
+        assert c.current().key == "survey"
+        reply = c.resume()
+        assert reply.text == c._disk_question() and model.seen == []
+        assert [ch.key for ch in reply.choices if ch.key.startswith("replace:")] == [
+            f"replace:{survey['disks'][0]['id']}"
+        ]
+        c.send("так")
+        assert c.plan["disk"]["layout"] == "replace"
+        assert c.plan["disk"]["target"] == survey["disks"][0]["id"]
+    finally:
+        tools.close()
+
+
 # one question, one card (designer's P4, item 49)
 
 
