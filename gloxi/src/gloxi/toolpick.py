@@ -1,0 +1,866 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Pick the eight program functions the model sees for a message.
+
+Gloxi offers the local model at most eight program functions at a time
+(``FileTools.programs``). The built-in score counts stem hits. This module
+keeps the same interface and the same sticky set (a function leaves only
+when a new one is clearly better, so the local server can keep its cache),
+but ranks operations with BM25 over:
+
+- the word stems in ``program_words.toml`` (fifteen languages);
+- the words of each operation's description;
+- short everyday example phrases in ``data/program_examples.toml``.
+
+The previous message of the conversation is counted with a lower weight, so
+a follow-up such as "and now the opposite" or "quieter" still knows which
+program the person was talking about, without drowning the new wording.
+
+Greetings and thanks do not move the set: a function may enter only when
+the message hits a stem or an example phrase, not on a faint match in a
+description alone.
+"""
+
+from __future__ import annotations
+
+import math
+import re
+import tomllib
+from collections import Counter
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field
+from functools import cache
+from pathlib import Path
+
+from gloxi.tools import (
+    MAX_PROGRAM_FUNCTIONS,
+    ProgramOperation,
+    _fold,
+    _folded_words,
+    _has,
+)
+
+# How this picker is named in config ``[tools] picker`` and GLOXI_TOOLS_PICKER.
+PICKER_STEMS = "stems"
+PICKER_BM25 = "bm25"
+PICKERS = (PICKER_STEMS, PICKER_BM25)
+
+# BM25 parameters. Documents are short (stems, a description, a few phrases),
+# so b is lower than the textbook 0.75: length normalisation would otherwise
+# punish operations that have more example phrases.
+BM25_K1 = 1.5
+BM25_B = 0.45
+
+# Term-frequency weights inside one operation's document.
+OP_STEM_TF = 3.0
+PROG_STEM_TF = 1.5
+EXAMPLE_TF = 2.0
+# Descriptions are English and often repeat the program name on every
+# operation. They are a fallback for programs that have no stems yet, and
+# only a whisper otherwise.
+DESC_TF = 1.0
+DESC_TF_WHEN_STEMS = 0.15
+
+# The previous message of the conversation, relative to the current one.
+PREVIOUS_WEIGHT = 0.35
+
+# A new function enters the set only when it beats the weakest member by
+# this ratio, or when that member scored nothing and the new score reaches
+# MIN_ENTER. "Clearly better" keeps the offered set still (Build15.2).
+STICKY_RATIO = 8.0
+MIN_ENTER = 6.0
+
+# A message longer than this is scored on its first slice only, so a pasted
+# book cannot stall the picker.
+MAX_QUERY_CHARS = 8000
+
+_EXAMPLES_NAME = "program_examples.toml"
+_WORD = re.compile(r"\w+", re.UNICODE)
+
+# Languages of the example file, in the same order as program_words.toml.
+LANGUAGES: tuple[str, ...] = (
+    "uk",
+    "en",
+    "es",
+    "pl",
+    "de",
+    "fr",
+    "it",
+    "ro",
+    "cs",
+    "lt",
+    "ca",
+    "ca@valencia",
+    "gl",
+    "eu",
+    "pt",
+)
+
+# Function words in the fifteen languages: they appear in almost every
+# example phrase ("the volume", "30 per cent") and must not move the set
+# on "thank you for the help" or "what can you do". Compared after folding.
+STOPWORDS = frozenset(
+    _fold(word)
+    for word in (
+        "the",
+        "for",
+        "and",
+        "are",
+        "was",
+        "were",
+        "been",
+        "mine",
+        "you",
+        "your",
+        "yours",
+        "our",
+        "they",
+        "them",
+        "their",
+        "its",
+        "this",
+        "that",
+        "these",
+        "those",
+        "what",
+        "which",
+        "who",
+        "whom",
+        "whose",
+        "how",
+        "when",
+        "where",
+        "why",
+        "does",
+        "did",
+        "can",
+        "could",
+        "would",
+        "should",
+        "will",
+        "shall",
+        "with",
+        "from",
+        "into",
+        "about",
+        "than",
+        "then",
+        "not",
+        "yes",
+        "just",
+        "now",
+        "here",
+        "there",
+        "too",
+        "very",
+        "also",
+        "please",
+        "tell",
+        "telling",
+        "say",
+        "said",
+        "ask",
+        "asked",
+        "give",
+        "donne",
+        "donner",
+        "gib",
+        "mir",
+        "mich",
+        "dir",
+        "dich",
+        "ola",
+        "los",
+        "las",
+        "una",
+        "del",
+        "que",
+        "como",
+        "por",
+        "pour",
+        "per",
+        "pela",
+        "pola",
+        "para",
+        "con",
+        "com",
+        "sin",
+        "son",
+        "esta",
+        "estan",
+        "esto",
+        "ese",
+        "eso",
+        "hay",
+        "cual",
+        "quien",
+        "der",
+        "die",
+        "das",
+        "den",
+        "dem",
+        "des",
+        "ein",
+        "eine",
+        "einer",
+        "einem",
+        "einen",
+        "und",
+        "oder",
+        "ins",
+        "auf",
+        "aus",
+        "von",
+        "mit",
+        "fur",
+        "zur",
+        "zum",
+        "ist",
+        "sind",
+        "war",
+        "als",
+        "auch",
+        "bei",
+        "nach",
+        "uber",
+        "unter",
+        "vor",
+        "wie",
+        "wer",
+        "wann",
+        "nicht",
+        "les",
+        "une",
+        "aux",
+        "dans",
+        "sur",
+        "par",
+        "avec",
+        "sans",
+        "sont",
+        "qui",
+        "quoi",
+        "dont",
+        "cet",
+        "cette",
+        "ces",
+        "elle",
+        "nous",
+        "vous",
+        "ils",
+        "elles",
+        "mon",
+        "mes",
+        "ton",
+        "tes",
+        "ses",
+        "pas",
+        "plus",
+        "comment",
+        "quand",
+        "gli",
+        "uno",
+        "della",
+        "dei",
+        "delle",
+        "alla",
+        "nel",
+        "nella",
+        "che",
+        "chi",
+        "cosa",
+        "quando",
+        "dove",
+        "questo",
+        "questa",
+        "questi",
+        "queste",
+        "non",
+        "cel",
+        "cea",
+        "cei",
+        "cele",
+        "niste",
+        "din",
+        "sau",
+        "cine",
+        "cum",
+        "cand",
+        "unde",
+        "este",
+        "sunt",
+        "meu",
+        "mea",
+        "mele",
+        "lui",
+        "lor",
+        "pentru",
+        "pro",
+        "jsou",
+        "kdo",
+        "kdy",
+        "kde",
+        "nebo",
+        "muj",
+        "ant",
+        "apie",
+        "kad",
+        "tai",
+        "tas",
+        "yra",
+        "nera",
+        "arba",
+        "bet",
+        "tavo",
+        "jos",
+        "kas",
+        "kaip",
+        "kada",
+        "kur",
+        "els",
+        "amb",
+        "sense",
+        "aixo",
+        "aquest",
+        "aquesta",
+        "meua",
+        "meva",
+        "uma",
+        "dos",
+        "nos",
+        "nas",
+        "onde",
+        "nao",
+        "minha",
+        "essa",
+        "isso",
+        "eta",
+        "edo",
+        "dira",
+        "baina",
+        "ala",
+        "nire",
+        "zure",
+        "bere",
+        "zer",
+        "noiz",
+        "nola",
+        "bat",
+        "batzuk",
+        "hori",
+        "hau",
+        "для",
+        "про",
+        "цей",
+        "той",
+        "мене",
+        "мені",
+        "мій",
+        "моя",
+        "моє",
+        "вони",
+        "його",
+        "так",
+        "або",
+        "але",
+        "був",
+        "була",
+        "було",
+        "були",
+        "скажи",
+        "скажіть",
+        "розкажи",
+        "jak",
+        "czy",
+        "sie",
+        "jest",
+        "lub",
+        "ale",
+        "nie",
+        "dime",
+        "dis",
+        "dimmi",
+        "spune",
+        "rekni",
+        "pasakyk",
+        "digues",
+        "esan",
+        "diz",
+        "powiedz",
+        "sag",
+    )
+)
+
+
+# Words that remain in greetings, thanks and joke requests after stopwords
+# are removed. If a message has no other content, it must not move the set.
+# "una hora más tarde" still has "hora", so it is not treated as a greeting.
+_PHATIC_WORDS = (
+    "hello",
+    "hallo",
+    "hola",
+    "ola",
+    "ciao",
+    "salut",
+    "ahoj",
+    "labas",
+    "kaixo",
+    "czesc",
+    "dziekuje",
+    "dziekuje",
+    "dziekuje",
+    "привіт",
+    "дякую",
+    "щиро",
+    "добрий",
+    "день",
+    "доброго",
+    "thanks",
+    "thank",
+    "merci",
+    "danke",
+    "gracias",
+    "grazie",
+    "multumesc",
+    "diky",
+    "dekuji",
+    "aciu",
+    "gracies",
+    "grazas",
+    "eskerrik",
+    "esker",
+    "obrigado",
+    "obrigada",
+    "aide",
+    "ayuda",
+    "ajuda",
+    "axuda",
+    "hilfe",
+    "aiuto",
+    "ajutor",
+    "help",
+    "pomoc",
+    "pagalba",
+    "laguntzagatik",
+    "afternoon",
+    "morning",
+    "evening",
+    "tarde",
+    "tardes",
+    "matin",
+    "soir",
+    "tag",
+    "giorno",
+    "ziua",
+    "diena",
+    "den",
+    "egun",
+    "boa",
+    "bona",
+    "buen",
+    "buenas",
+    "good",
+    "guten",
+    "bon",
+    "bun",
+    "dobry",
+    "dobra",
+    "dobry",
+    "dzien",
+    "laba",
+    "buna",
+    "dobry",
+    "joke",
+    "witz",
+    "blague",
+    "chiste",
+    "zart",
+    "dowcip",
+    "barzelletta",
+    "gluma",
+    "vtip",
+    "anekdot",
+    "acudit",
+    "txiste",
+    "piada",
+    "pokst",
+    "жарт",
+    "анекдот",
+    "scurta",
+    "kurzen",
+    "kurze",
+    "petite",
+    "corto",
+    "corta",
+    "short",
+    "labur",
+    "muchas",
+    "tante",
+    "beaucoup",
+    "vielen",
+    "moltes",
+    "moitas",
+    "muito",
+    "bardzo",
+    "labai",
+    "frumos",
+    "mila",
+    "szczere",
+    "щиро",
+)
+PHATIC = frozenset(_fold(word) for word in _PHATIC_WORDS)
+
+
+@dataclass
+class PickState:
+    """The sticky set of one conversation, the same fields FileTools keeps."""
+
+    chosen: list[str] = field(default_factory=list)
+    asked: dict[str, int] = field(default_factory=dict)
+    queries: int = 0
+    previous: str = ""
+
+
+@dataclass(frozen=True)
+class _Index:
+    """BM25 statistics for one snapshot of the offered operations."""
+
+    names: tuple[str, ...]
+    # function -> term -> tf
+    tf: dict[str, dict[str, float]]
+    df: dict[str, int]
+    avgdl: float
+    n: int
+    length: dict[str, float]
+    # For expanding a query word into stem terms.
+    op_stems: tuple[str, ...]
+    prog_stems: tuple[str, ...]
+    # Folded example words (no prefix); a hit here counts as support.
+    example_words: frozenset[str]
+    # Operation / program stem strings, for support checks.
+    all_stems: tuple[str, ...]
+
+
+class ToolPick:
+    """The eight program functions to offer now: same role as FileTools.programs."""
+
+    def __init__(
+        self,
+        ops: Mapping[str, ProgramOperation],
+        *,
+        max_functions: int = MAX_PROGRAM_FUNCTIONS,
+        previous_weight: float = PREVIOUS_WEIGHT,
+        examples: Mapping[tuple[str, str], Sequence[str]] | None = None,
+    ) -> None:
+        self._ops = dict(ops)
+        self._max = max(1, int(max_functions))
+        self._previous_weight = previous_weight
+        self._examples = examples
+        self.state = PickState()
+        self._index = build_index(self._ops, examples=examples)
+
+    def programs(self, query: str | None = None) -> list[ProgramOperation]:
+        """Other programs' operations to offer now, at most ``max_functions``."""
+        chosen, asked, queries, previous = apply(
+            self._ops,
+            query,
+            chosen=self.state.chosen,
+            asked=self.state.asked,
+            queries=self.state.queries,
+            previous=self.state.previous,
+            max_functions=self._max,
+            previous_weight=self._previous_weight,
+            examples=self._examples,
+            index=self._index,
+        )
+        self.state = PickState(chosen=chosen, asked=asked, queries=queries, previous=previous)
+        return [self._ops[name] for name in chosen]
+
+    def reset(self) -> None:
+        """A new conversation starts from the first functions again."""
+        self.state = PickState()
+
+
+def apply(
+    ops: Mapping[str, ProgramOperation],
+    query: str | None,
+    *,
+    chosen: Sequence[str],
+    asked: Mapping[str, int],
+    queries: int,
+    previous: str = "",
+    max_functions: int = MAX_PROGRAM_FUNCTIONS,
+    previous_weight: float = PREVIOUS_WEIGHT,
+    examples: Mapping[tuple[str, str], Sequence[str]] | None = None,
+    index: _Index | None = None,
+) -> tuple[list[str], dict[str, int], int, str]:
+    """One ``programs()`` step. Returns chosen, asked, queries, previous."""
+    order = list(ops)
+    limit = max(1, int(max_functions))
+    if len(order) <= limit:
+        return list(order), dict(asked), queries, previous
+    picked = [name for name in chosen if name in ops]
+    picked += [name for name in order if name not in picked][: limit - len(picked)]
+    next_previous = previous
+    next_asked = dict(asked)
+    next_queries = queries
+    if query:
+        next_queries = queries + 1
+        ranked = scores(
+            ops,
+            query,
+            previous=previous,
+            previous_weight=previous_weight,
+            examples=examples,
+            index=index,
+        )
+        support = support_hits(ops, query, examples=examples, index=index)
+        for name, score in ranked.items():
+            if name in picked and score and support.get(name):
+                next_asked[name] = next_queries
+        wanted = sorted(
+            (name for name, score in ranked.items() if support.get(name) and name not in picked),
+            key=lambda name: (-ranked[name], order.index(name)),
+        )
+        for name in wanted:
+            slot = min(
+                range(len(picked)),
+                key=lambda k: (ranked[picked[k]], next_asked.get(picked[k], 0), -k),
+            )
+            if not clearly_better(ranked[name], ranked[picked[slot]]):
+                break
+            picked[slot] = name
+            next_asked[name] = next_queries
+        next_previous = query
+    return picked, next_asked, next_queries, next_previous
+
+
+def clearly_better(
+    new: float, old: float, *, ratio: float | None = None, floor: float | None = None
+) -> bool:
+    """Whether ``new`` is clearly ahead of the member it would replace."""
+    ratio = STICKY_RATIO if ratio is None else ratio
+    floor = MIN_ENTER if floor is None else floor
+    if new <= 0:
+        return False
+    if old <= 0:
+        return new >= floor
+    return new >= old * ratio or new >= old + floor
+
+
+def scores(
+    ops: Mapping[str, ProgramOperation],
+    query: str,
+    *,
+    previous: str = "",
+    previous_weight: float = PREVIOUS_WEIGHT,
+    examples: Mapping[tuple[str, str], Sequence[str]] | None = None,
+    index: _Index | None = None,
+) -> dict[str, float]:
+    """BM25 score of each operation for ``query``, plus a weaker previous message."""
+    packed = index or build_index(ops, examples=examples)
+    current = _bm25(packed, query)
+    if not previous or previous_weight <= 0:
+        return current
+    earlier = _bm25(packed, previous)
+    return {name: current[name] + previous_weight * earlier[name] for name in packed.names}
+
+
+def is_phatic(query: str) -> bool:
+    """True when the message is only a greeting, thanks, or a joke request."""
+    words = [w for w in _query_words(query) if len(w) >= 3 and w not in STOPWORDS]
+    return bool(words) and all(word in PHATIC for word in words)
+
+
+def support_hits(
+    ops: Mapping[str, ProgramOperation],
+    query: str,
+    *,
+    examples: Mapping[tuple[str, str], Sequence[str]] | None = None,
+    index: _Index | None = None,
+) -> dict[str, bool]:
+    """Whether the message hits a stem or an example word of each operation.
+
+    Description-only matches are not support: they would move the set on
+    "hello" or "thanks" whenever a description shared a short common word.
+    """
+    packed = index or build_index(ops, examples=examples)
+    folded = _query_words(query)
+    out: dict[str, bool] = {name: False for name in packed.names}
+    if not folded or is_phatic(query):
+        return out
+    for name in packed.names:
+        op = ops[name]
+        if any(_has(folded, stem) for stem in (*op.stems, *op.program_stems)):
+            out[name] = True
+            continue
+        terms = packed.tf[name]
+        if any(f"e:{word}" in terms for word in folded):
+            out[name] = True
+    return out
+
+
+def build_index(
+    ops: Mapping[str, ProgramOperation],
+    *,
+    examples: Mapping[tuple[str, str], Sequence[str]] | None = None,
+) -> _Index:
+    """Document statistics for the operations, including example phrases."""
+    phrases = examples if examples is not None else load_examples()
+    tf: dict[str, dict[str, float]] = {}
+    df: Counter[str] = Counter()
+    length: dict[str, float] = {}
+    example_words: set[str] = set()
+    op_stems: set[str] = set()
+    prog_stems: set[str] = set()
+    names = tuple(ops)
+    for name, op in ops.items():
+        bag: Counter[str] = Counter()
+        has_stems = bool(op.stems or op.program_stems)
+        for stem in op.stems:
+            bag[f"~{stem}"] += OP_STEM_TF
+            op_stems.add(stem)
+        for stem in op.program_stems:
+            bag[f"#{stem}"] += PROG_STEM_TF
+            prog_stems.add(stem)
+        desc_weight = DESC_TF_WHEN_STEMS if has_stems else DESC_TF
+        if desc_weight:
+            for word in _content_words(f"{op.function} {op.description} {op.about}"):
+                bag[f"w:{word}"] += desc_weight
+        for phrase in phrases.get((op.tool, op.name), ()):
+            for word in _content_words(phrase):
+                bag[f"e:{word}"] += EXAMPLE_TF
+                example_words.add(word)
+        # Keep only positive weights.
+        clean = {term: weight for term, weight in bag.items() if weight > 0}
+        tf[name] = clean
+        length[name] = sum(clean.values()) or 1.0
+        for term in clean:
+            df[term] += 1
+    n = max(len(names), 1)
+    avgdl = (sum(length.values()) / n) if names else 1.0
+    return _Index(
+        names=names,
+        tf=tf,
+        df=dict(df),
+        avgdl=avgdl or 1.0,
+        n=n,
+        length=length,
+        op_stems=tuple(sorted(op_stems)),
+        prog_stems=tuple(sorted(prog_stems)),
+        example_words=frozenset(example_words),
+        all_stems=tuple(sorted(op_stems | prog_stems)),
+    )
+
+
+def load_examples(path: Path | None = None) -> dict[tuple[str, str], tuple[str, ...]]:
+    """``(tool, operation) -> phrases`` from ``program_examples.toml``."""
+    return _examples_from((path or _examples_path()).as_posix())
+
+
+def examples_path() -> Path:
+    return _examples_path()
+
+
+def _examples_path() -> Path:
+    return Path(__file__).resolve().parent / "data" / _EXAMPLES_NAME
+
+
+@cache
+def _examples_from(path: str) -> dict[tuple[str, str], tuple[str, ...]]:
+    try:
+        raw = Path(path).read_text(encoding="utf-8")
+        data = tomllib.loads(raw)
+    except (OSError, tomllib.TOMLDecodeError):
+        return {}
+    out: dict[tuple[str, str], tuple[str, ...]] = {}
+    if not isinstance(data, dict):
+        return {}
+    for tool, entry in data.items():
+        if not isinstance(tool, str) or not isinstance(entry, dict):
+            continue
+        operations = entry.get("operations")
+        if not isinstance(operations, dict):
+            continue
+        for name, block in operations.items():
+            if not isinstance(name, str) or not isinstance(block, dict):
+                continue
+            phrases: list[str] = []
+            # Language keys first, in the file's usual order, then any others.
+            keys = [lang for lang in LANGUAGES if lang in block] + [
+                key for key in block if key not in LANGUAGES
+            ]
+            for key in keys:
+                value = block[key]
+                if isinstance(value, str) and value.strip():
+                    phrases.append(value.strip())
+                elif isinstance(value, list):
+                    phrases.extend(
+                        item.strip() for item in value if isinstance(item, str) and item.strip()
+                    )
+            if phrases:
+                out[(tool, name)] = tuple(dict.fromkeys(phrases))
+    return out
+
+
+def _bm25(index: _Index, query: str) -> dict[str, float]:
+    terms = _query_terms(index, query)
+    out = {name: 0.0 for name in index.names}
+    if not terms:
+        return out
+    k1, b = BM25_K1, BM25_B
+    avgdl = index.avgdl or 1.0
+    n = index.n
+    for term in terms:
+        df = index.df.get(term, 0)
+        if df <= 0:
+            continue
+        idf = math.log(1.0 + (n - df + 0.5) / (df + 0.5))
+        if idf <= 0:
+            continue
+        for name in index.names:
+            freq = index.tf[name].get(term, 0.0)
+            if freq <= 0:
+                continue
+            denom = freq + k1 * (1.0 - b + b * (index.length[name] / avgdl))
+            out[name] += idf * (freq * (k1 + 1.0)) / denom
+    return out
+
+
+def _query_terms(index: _Index, query: str) -> tuple[str, ...]:
+    """Unique query terms: the words themselves, plus every stem they hit."""
+    folded = _query_words(query)
+    if not folded:
+        return ()
+    terms: list[str] = []
+    seen: set[str] = set()
+
+    def add(term: str) -> None:
+        if term not in seen:
+            seen.add(term)
+            terms.append(term)
+
+    for word in folded:
+        add(f"e:{word}")
+        add(f"w:{word}")
+        for stem in index.op_stems:
+            if _has({word}, stem):
+                add(f"~{stem}")
+        for stem in index.prog_stems:
+            if _has({word}, stem):
+                add(f"#{stem}")
+    return tuple(terms)
+
+
+def _query_words(query: str) -> set[str]:
+    text = query if len(query) <= MAX_QUERY_CHARS else query[:MAX_QUERY_CHARS]
+    return _folded_words(text)
+
+
+def _content_words(text: str) -> list[str]:
+    """Folded words of at least three letters, in order, with repeats kept."""
+    return [word for word in _WORD.findall(_fold(text)) if len(word) >= 3 and word not in STOPWORDS]
+
+
+def clear_example_cache() -> None:
+    """Tests reload the example file after writing a temporary one."""
+    _examples_from.cache_clear()
