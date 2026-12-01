@@ -259,7 +259,12 @@ class InstallFlow(Flow):
         Gtk = self.Gtk
         box = self.page()
         name = p.package.title
-        words = facts.tr("Install {name}?", {"name": name})
+        warnings = facts.warnings(p)
+        blocked = any(kind == "block" for kind, _line in warnings)
+        if blocked:
+            words = facts.tr("{name} cannot be installed", {"name": name})
+        else:
+            words = facts.tr("Install {name}?", {"name": name})
         box.append(self.text(words, "title-2"))
         if p.package.summary:
             box.append(self.text(p.package.summary, selectable=True))
@@ -286,9 +291,7 @@ class InstallFlow(Flow):
                 focus = open_store
             box.append(block)
 
-        blocked = False
-        for kind, line in facts.warnings(p):
-            blocked = blocked or kind == "block"
+        for kind, line in warnings:
             row = Gtk.Box(spacing=10)
             icon = Gtk.Image.new_from_icon_name(ICONS.get(kind, ICON_NOTE))
             icon.set_valign(Gtk.Align.START)

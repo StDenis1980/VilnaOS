@@ -39,6 +39,9 @@ msgstr "Instal·la"
 msgid "Install a program"
 msgstr "Instal·la un programa"
 
+msgid "{name} cannot be installed"
+msgstr "{name} no es pot instal·lar"
+
 msgid "Install {name}?"
 msgstr "Voleu instal·lar {name}?"
 

@@ -45,6 +45,9 @@ Requires:       vilna-model-default
 Requires:       vilna-mcp-files
 Requires:       vilna-backup
 Requires:       vilna-mcp-backup
+# Cloud folders kept on the device or on demand (ADR 0036).
+Requires:       vilna-cloudfolders
+Requires:       vilna-mcp-cloudfolders
 Requires:       vilna-mcp-settings
 Requires:       vilna-mcp-calendar
 # Mail through Gloxi: reading, drafts, sending only after a yes (ADR 0030).

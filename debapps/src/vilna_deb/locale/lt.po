@@ -39,6 +39,9 @@ msgstr "Įdiegti"
 msgid "Install a program"
 msgstr "Programos diegimas"
 
+msgid "{name} cannot be installed"
+msgstr "{name} negalima įdiegti"
+
 msgid "Install {name}?"
 msgstr "Įdiegti {name}?"
 

@@ -61,6 +61,10 @@ vilna:
     - {name: vilna-mcp-files,              license: Apache-2.0,       status: obs}
     - {name: vilna-backup,                 license: GPL-3.0-or-later, status: obs}      # копії: вікно «Копії» і таймери, backup/
     - {name: vilna-mcp-backup,             license: Apache-2.0,       status: obs}
+    - {name: vilna-cloudfolders,           license: GPL-3.0-or-later, status: obs}      # ADR 0036: вікно «Хмарні теки», cloudfolders/
+    - {name: vilna-mcp-cloudfolders,       license: Apache-2.0,       status: obs}
+    - {name: onedrive,                     license: GPL-3.0-only,     status: upstream} # ADR 0036: теки на пристрої
+    - {name: rclone,                       license: MIT,              status: upstream} # ADR 0036: теки на вимогу
     - {name: vilna-mcp-settings,           license: Apache-2.0,       status: obs}      # ADR 0023
     - {name: vilna-mcp-calendar,           license: Apache-2.0,       status: obs}      # ADR 0023
     - {name: vilna-mcp-mail,               license: Apache-2.0,       status: obs}      # ADR 0030

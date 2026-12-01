@@ -22,7 +22,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from vilna_cloudfolders import plan
+from vilna_cloudfolders import foreign, plan
 from vilna_cloudfolders.settings import (
     MAX_CACHE_GB,
     MIN_CACHE_GB,
@@ -295,6 +295,8 @@ class CloudFolders:
                 "this removes the copy on this device or stops syncing the folder: "
                 "the person has to confirm it"
             )
+        if mode == "local":
+            self.check_no_other_client(account)
         trashed = None
         if before == "local" and mode != "local":
             self._upload_pending(account, folder)
@@ -400,6 +402,19 @@ class CloudFolders:
 
     # -- applying ---------------------------------------------------------------------
 
+    @staticmethod
+    def check_no_other_client(account: Account) -> None:
+        """Refuse a folder on the device that another ``onedrive`` client already syncs."""
+        others = foreign.clashes(
+            account.sync_path(), foreign.candidate_configs(own=account.confdir())
+        )
+        if others:
+            raise CloudError(
+                f"another onedrive client already syncs into {account.sync_path()} "
+                f"(its settings: {others[0]}); stop that client, or remove this account "
+                "and add it again with another folder on the device (--on-device)"
+            )
+
     def write_files(self, account: Account) -> None:
         confdir = account.confdir()
         old_list = confdir / "sync_list"
@@ -428,6 +443,8 @@ class CloudFolders:
             return {"applied": True, "running": False}
         if not plan.needs_sync(account):
             self._units("stop", account, sync=True, mount=False)
+        elif sync:
+            self.check_no_other_client(account)
         problems = self._units(
             "restart", account, sync=sync and plan.needs_sync(account), mount=mount
         )
@@ -455,6 +472,7 @@ class CloudFolders:
         account = self._account(self.load(), account_id)
         if not plan.needs_sync(account):
             raise CloudError("no folder is kept on this device: nothing to sync")
+        self.check_no_other_client(account)
         cmd = ["onedrive", "--monitor", "--confdir", str(account.confdir())]
         mark = account.confdir() / RESYNC_MARK
         if mark.exists():
