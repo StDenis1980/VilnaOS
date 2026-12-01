@@ -106,6 +106,35 @@ def test_launchers_icons_and_commands_are_written(tmp_path):
     assert not (tmp_path / "etc").exists()
 
 
+def test_a_launcher_with_a_bare_command_name_runs_the_packages_program(tmp_path):
+    # The home is shared with the container, so the starter in ~/.local/bin
+    # comes first in its PATH; a bare name there found the starter, which
+    # needs distrobox-enter, and the menu entry did nothing (VM, 1.12.2026).
+    bare = DESKTOP.replace("Exec=/usr/bin/example %U", "Exec=example %U")
+    fs = {**FS, "/usr/share/applications/example.desktop": bare.encode()}
+    pl = places(tmp_path)
+    export.export("example", [*fs], reader(fs), pl, which=no_host_commands)
+    text = (pl.data / "applications/vilna-deb-example.desktop").read_text()
+    entry = dict(export.parse_desktop(text))["Desktop Entry"]
+    assert ("Exec", "distrobox-enter -n vilna-debian -- /usr/bin/example %U") in entry
+
+
+def test_a_name_the_package_does_not_have_is_left_as_written():
+    other = DESKTOP.replace("Exec=/usr/bin/example %U", "Exec=sh -c true")
+    text, _ = export.rewrite_desktop(other, "e", "e.desktop", commands=["/usr/bin/example"])
+    entry = dict(export.parse_desktop(text))["Desktop Entry"]
+    assert ("Exec", "distrobox-enter -n vilna-debian -- sh -c true") in entry
+
+
+def test_a_starter_run_inside_the_container_does_not_need_distrobox_enter(tmp_path):
+    pl = places(tmp_path)
+    export.export("example", FILES, reader(FS), pl, which=no_host_commands)
+    starter = (pl.bin / "example").read_text()
+    inside, _, outside = starter.partition("fi\n")
+    assert "/run/.containerenv" in inside and 'exec /usr/bin/example "$@"' in inside
+    assert "distrobox-enter" not in inside and "distrobox-enter" in outside
+
+
 def test_a_command_vilna_has_is_never_hidden(tmp_path):
     pl = places(tmp_path)
     out = export.export("example", FILES, reader(FS), pl, which=no_host_commands)

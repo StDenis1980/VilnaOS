@@ -41,6 +41,7 @@ Requires:       (herkos-selinux if selinux-policy-targeted)
 # The tools run as the person (vilna-mcp-*@.service); packaged separately.
 Recommends:     vilna-mcp-files
 Recommends:     vilna-mcp-backup
+Recommends:     vilna-mcp-cloudfolders
 Recommends:     vilna-mcp-settings
 Recommends:     vilna-mcp-calendar
 Recommends:     vilna-mcp-mail
@@ -142,6 +143,7 @@ install -Dm0644 systemd/herkosd.socket %{buildroot}%{_unitdir}/herkosd.socket
 install -Dm0644 systemd/herkosd.service %{buildroot}%{_unitdir}/herkosd.service
 install -Dm0644 systemd/vilna-mcp-files@.service %{buildroot}%{_unitdir}/vilna-mcp-files@.service
 install -Dm0644 systemd/vilna-mcp-backup@.service %{buildroot}%{_unitdir}/vilna-mcp-backup@.service
+install -Dm0644 systemd/vilna-mcp-cloudfolders@.service %{buildroot}%{_unitdir}/vilna-mcp-cloudfolders@.service
 install -Dm0644 systemd/vilna-mcp-settings@.service %{buildroot}%{_unitdir}/vilna-mcp-settings@.service
 install -Dm0644 systemd/vilna-mcp-calendar@.service %{buildroot}%{_unitdir}/vilna-mcp-calendar@.service
 install -Dm0644 systemd/vilna-mcp-mail@.service %{buildroot}%{_unitdir}/vilna-mcp-mail@.service
@@ -233,6 +235,7 @@ fi
 %{_unitdir}/herkosd.service
 %{_unitdir}/vilna-mcp-files@.service
 %{_unitdir}/vilna-mcp-backup@.service
+%{_unitdir}/vilna-mcp-cloudfolders@.service
 %{_unitdir}/vilna-mcp-settings@.service
 %{_unitdir}/vilna-mcp-calendar@.service
 %{_unitdir}/vilna-mcp-mail@.service

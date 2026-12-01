@@ -39,6 +39,9 @@ msgstr "Встановити"
 msgid "Install a program"
 msgstr "Встановлення програми"
 
+msgid "{name} cannot be installed"
+msgstr "{name} не можна встановити"
+
 msgid "Install {name}?"
 msgstr "Встановити {name}?"
 

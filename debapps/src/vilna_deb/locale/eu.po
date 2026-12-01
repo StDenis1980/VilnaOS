@@ -39,6 +39,9 @@ msgstr "Instalatu"
 msgid "Install a program"
 msgstr "Programa bat instalatu"
 
+msgid "{name} cannot be installed"
+msgstr "Ezin da {name} instalatu"
+
 msgid "Install {name}?"
 msgstr "{name} instalatu?"
 
