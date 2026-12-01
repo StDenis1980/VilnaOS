@@ -1,0 +1,839 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Check a finished model answer before the person sees it, without a model.
+
+The checks are deterministic: a claim that something was done with no successful
+call of the matching program, an invented snapshot number, mail uid or window
+id, leftover privacy-gateway placeholders, a sentence that loops, and an answer
+in the wrong language. Where a safe fix exists, :func:`check` also returns a
+replacement (an appended fixed sentence, a cut loop, or stripped placeholders).
+The answer is never rewritten by a model.
+"""
+
+from __future__ import annotations
+
+import gettext
+import json
+import re
+import unicodedata
+from collections.abc import Sequence
+from dataclasses import dataclass
+from typing import Any
+
+from gloxi.tools import ToolOutcome
+
+# kinds of issue, as named in the task
+CLAIMS_DONE = "claims_done"
+MADE_UP_ID = "made_up_id"
+PLACEHOLDER = "placeholder"
+LOOP = "loop"
+WRONG_LANGUAGE = "wrong_language"
+
+# Short answers may be a name, a number or "OK"; do not flag their language.
+MIN_LANGUAGE_LETTERS = 40
+# The same sentence this many times is a loop; the replacement keeps this many.
+LOOP_KEEP = 2
+LOOP_FLAG = 3
+
+# English gettext keys (the source language). Catalogues may not have them yet;
+# :func:`_t` then uses the built-in table so the person's language still works.
+DID_NOT_DO = "I did not do this: {what}."
+MADE_UP_ID_NOTE = "I should not use an id that did not appear in the results: {what}."
+PLACEHOLDER_NOTE = "A hidden value was left in the answer, so I removed it."
+
+_MESSAGES: dict[str, dict[str, str]] = {
+    "en": {
+        DID_NOT_DO: DID_NOT_DO,
+        MADE_UP_ID_NOTE: MADE_UP_ID_NOTE,
+        PLACEHOLDER_NOTE: PLACEHOLDER_NOTE,
+    },
+    "uk": {
+        DID_NOT_DO: "Я цього не зробив: {what}.",
+        MADE_UP_ID_NOTE: "Я не маю називати ідентифікатор, якого не було в результатах: {what}.",
+        PLACEHOLDER_NOTE: "У відповіді лишилося приховане значення, тож я його прибрав.",
+    },
+    "es": {
+        DID_NOT_DO: "No he hecho esto: {what}.",
+        MADE_UP_ID_NOTE: "No debo usar un identificador que no apareció en los resultados: {what}.",
+        PLACEHOLDER_NOTE: "En la respuesta quedó un valor oculto, así que lo he quitado.",
+    },
+    "pl": {
+        DID_NOT_DO: "Tego nie zrobiłem: {what}.",
+        MADE_UP_ID_NOTE: (
+            "Nie powinienem podawać identyfikatora, którego nie było w wynikach: {what}."
+        ),
+        PLACEHOLDER_NOTE: "W odpowiedzi został ukryty fragment, więc go usunąłem.",
+    },
+    "de": {
+        DID_NOT_DO: "Das habe ich nicht getan: {what}.",
+        MADE_UP_ID_NOTE: (
+            "Ich darf keine Kennung verwenden, die in den Ergebnissen nicht vorkam: {what}."
+        ),
+        PLACEHOLDER_NOTE: "In der Antwort war noch ein versteckter Wert, den ich entfernt habe.",
+    },
+    "fr": {
+        DID_NOT_DO: "Je n'ai pas fait ceci : {what}.",
+        MADE_UP_ID_NOTE: (
+            "Je ne dois pas utiliser un identifiant qui n'apparaissait pas "
+            "dans les résultats : {what}."
+        ),
+        PLACEHOLDER_NOTE: "Une valeur masquée était restée dans la réponse, je l'ai retirée.",
+    },
+    "it": {
+        DID_NOT_DO: "Non ho fatto questo: {what}.",
+        MADE_UP_ID_NOTE: (
+            "Non devo usare un identificatore che non compariva nei risultati: {what}."
+        ),
+        PLACEHOLDER_NOTE: "Nella risposta era rimasto un valore nascosto, quindi l'ho rimosso.",
+    },
+    "ro": {
+        DID_NOT_DO: "Nu am făcut acest lucru: {what}.",
+        MADE_UP_ID_NOTE: (
+            "Nu trebuie să folosesc un identificator care nu a apărut în rezultate: {what}."
+        ),
+        PLACEHOLDER_NOTE: "În răspuns a rămas o valoare ascunsă, așa că am scos-o.",
+    },
+    "cs": {
+        DID_NOT_DO: "Toto jsem neudělal: {what}.",
+        MADE_UP_ID_NOTE: "Nemám uvádět identifikátor, který v výsledcích nebyl: {what}.",
+        PLACEHOLDER_NOTE: "V odpovědi zůstal skrytý údaj, proto jsem ho odstranil.",
+    },
+    "lt": {
+        DID_NOT_DO: "To nepadariau: {what}.",
+        MADE_UP_ID_NOTE: "Neturiu vartoti identifikatoriaus, kurio nebuvo rezultatuose: {what}.",
+        PLACEHOLDER_NOTE: "Atsakyme liko paslėpta reikšmė, todėl ją pašalinau.",
+    },
+    "ca": {
+        DID_NOT_DO: "Això no ho he fet: {what}.",
+        MADE_UP_ID_NOTE: "No he d'usar un identificador que no apareixia als resultats: {what}.",
+        PLACEHOLDER_NOTE: "A la resposta havia quedat un valor ocult, així que l'he tret.",
+    },
+    "ca@valencia": {
+        DID_NOT_DO: "Això no ho he fet: {what}.",
+        MADE_UP_ID_NOTE: "No he d'usar un identificador que no apareixia en els resultats: {what}.",
+        PLACEHOLDER_NOTE: "En la resposta havia quedat un valor ocult, així que l'he tret.",
+    },
+    "gl": {
+        DID_NOT_DO: "Isto non o fixen: {what}.",
+        MADE_UP_ID_NOTE: "Non debo usar un identificador que non apareceu nos resultados: {what}.",
+        PLACEHOLDER_NOTE: "Na resposta quedou un valor oculto, así que o quitei.",
+    },
+    "eu": {
+        DID_NOT_DO: "Hau ez dut egin: {what}.",
+        MADE_UP_ID_NOTE: (
+            "Emaitzetan agertu ez den identifikatzailerik ez dut erabili behar: {what}."
+        ),
+        PLACEHOLDER_NOTE: "Erantzunean balio ezkutu bat geratu da, eta kendu egin dut.",
+    },
+    "pt": {
+        DID_NOT_DO: "Não fiz isto: {what}.",
+        MADE_UP_ID_NOTE: "Não devo usar um identificador que não apareceu nos resultados: {what}.",
+        PLACEHOLDER_NOTE: "Ficou um valor oculto na resposta, por isso removi-o.",
+    },
+}
+
+# Privacy-gateway kinds, plus PERSON (models have used it for a name).
+_PLACEHOLDER_KINDS = frozenset(
+    {
+        "SECRET",
+        "EMAIL",
+        "IBAN",
+        "CARD",
+        "TAX_ID",
+        "NATIONAL_ID",
+        "PASSPORT",
+        "PHONE",
+        "IP",
+        "PROFILE",
+        "NAME",
+        "BIRTH_DATE",
+        "ADDRESS",
+        "PERSON",
+    }
+)
+
+try:
+    from privacy_gateway.masking import BARE_RE, LOOSE_RE
+except ImportError:  # the gateway is a Gloxi dependency; tests may run without it
+    LOOSE_RE = re.compile(
+        r"(?P<open>[\[{(]{1,2})\s*(?P<kind>[^\W\d_]{2,}(?:[ _-][^\W\d_]+)*)(?P<sep>[ _-]*)"
+        r"(?P<n>\d{1,4})\s*(?P<close>[\]})]{1,2})"
+    )
+    BARE_RE = re.compile(
+        r"(?<![\w\[{(])(?P<kind>[A-Za-z]{2,}(?:_[A-Za-z]+)*)(?P<sep>_)(?P<n>\d{1,4})(?![\w\]})])"
+    )
+
+# Keys in a tool result that hold an id the model may repeat, not a count or a date.
+_ID_KEYS = frozenset(
+    {
+        "snapshot",
+        "snapshots",
+        "uid",
+        "uids",
+        "window",
+        "window_id",
+        "windowid",
+        "id",
+        "button",
+        "button_id",
+        "buttonid",
+        "element",
+        "element_id",
+        "elementid",
+    }
+)
+_SNAPSHOT_KEYS = frozenset({"snapshot", "snapshots"})
+_UID_KEYS = frozenset({"uid", "uids"})
+_WINDOW_KEYS = frozenset(
+    {
+        "window",
+        "window_id",
+        "windowid",
+        "id",
+        "button",
+        "button_id",
+        "buttonid",
+        "element",
+        "element_id",
+        "elementid",
+    }
+)
+
+_SNAPSHOT_LABEL = (
+    r"snapshots?|знім(?:ок|ка|ку|ки|ків|ком)|migawk\w*|schnappschuss(?:es)?"
+    r"|instant[aà]ne[au]s?|istantane[ae]|snímk\w*|momentin\w*"
+    r"|instant[aà]ni[ae]s?"
+    r"|saved\s+states?|zainstalowan\w*\s+stan\w*|збережен\w*\s+стан\w*"
+)
+_WINDOW_LABEL = (
+    r"window\s+id|id\s+(?:of\s+(?:the\s+)?)?window"
+    r"|ідентифікатор\s+вікна|id\s+вікна|вікн[аоіу]\s*(?:id|#|№)"
+    r"|id\s+de\s+la\s+ventana|id\s+finestra|id\s+okna|lango\s+id"
+    r"|leiho(?:aren)?\s+id"
+)
+# "Windows 10/11" is the system, not a window id.
+_SNAPSHOT_RE = re.compile(
+    rf"(?i)(?P<label>{_SNAPSHOT_LABEL})\s*"
+    rf"(?:(?:[#№]|n[oº°r]?|id|number|nummer|numéro|numero|número|номер|nr)\s*)?"
+    rf"[:=.]?\s*(?P<id>[A-Za-z0-9]+(?:[._:-][A-Za-z0-9]+)*)"
+)
+_UID_RE = re.compile(r"(?i)\buid\s*[#:=.]?\s*(?P<id>[A-Za-z0-9]+(?:[._-][A-Za-z0-9]+)*)")
+_WINDOW_RE = re.compile(
+    r"(?i)(?!windows\s+(?:9|10|11|12|xp|vista|server|nt)\b)"
+    rf"(?P<label>{_WINDOW_LABEL})\s*[#:=.]?\s*"
+    rf"(?P<id>[A-Za-z0-9]+(?:[:._-][A-Za-z0-9]+)*)"
+)
+_BUTTON_RE = re.compile(
+    r"(?i)(?<![A-Za-z0-9_])(?P<id>[A-Za-z][A-Za-z0-9_]*_button)(?![A-Za-z0-9_])"
+)
+# A window id from list_windows looks like "1234:0.1".
+_WINDOW_SHAPE_RE = re.compile(r"\b(?P<id>\d{2,}:\d+(?:\.\d+)+)\b")
+
+_READ_PREFIXES = (
+    "list_",
+    "get_",
+    "read_",
+    "search_",
+    "find_",
+    "show_",
+    "describe_",
+    "lookup_",
+    "stat_",
+)
+_READ_NAMES = frozenset({"status", "overview", "available", "help", "version"})
+
+# First-person or completed claims. Checked per sentence, after negation.
+# ``programs`` empty: any successful mutating call is enough.
+# ``operations`` empty: any mutating call of those programs is enough.
+_CLAIMS: tuple[tuple[frozenset[str], frozenset[str], re.Pattern[str]], ...] = (
+    # mail send
+    (
+        frozenset({"mail"}),
+        frozenset({"send"}),
+        re.compile(
+            r"(?is)\b(?:i(?:['’]ve|\s+have)?\s+sent|i\s+mailed|надісла(?:в|ла)|відправи(?:в|ла)"
+            r"|he\s+enviado|envié|wysła(?:łem|łam|ł)|habe\s+(?:die\s+)?(?:e-?mail|nachricht)\s+"
+            r"geschickt|habe\s+geschickt|j['’]ai\s+envoyé|ho\s+inviato|am\s+trimis"
+            r"|odeslal(?:a|i)?\s+jsem|išsiun(?:čiau|tė)|he\s+enviat|enviei|bidali\s+dut)\b"
+        ),
+    ),
+    # calendar add
+    (
+        frozenset({"calendar"}),
+        frozenset({"create_", "add_"}),
+        re.compile(
+            r"(?is)\b(?:i(?:['’]ve|\s+have)?\s+added|дода(?:в|ла)|he\s+añadido|doda(?:łem|łam)"
+            r"|habe\s+hinzugefügt|j['’]ai\s+ajouté|ho\s+aggiunto|am\s+adăugat"
+            r"|přidal(?:a)?\s+jsem|pridėjau|he\s+afegit|engadin|gehitu\s+dut)\b"
+        ),
+    ),
+    # settings on/off
+    (
+        frozenset({"settings"}),
+        frozenset({"set_", "enable", "disable", "mute"}),
+        re.compile(
+            r"(?is)\b(?:i(?:['’]ve|\s+have)?\s+(?:turned\s+(?:on|off)|enabled|disabled|switched\s+"
+            r"(?:on|off)|muted|unmuted|changed|set)|увімкну(?:в|ла)|вимкну(?:в|ла)|зміни(?:в|ла)"
+            r"|he\s+(?:activado|apagado|cambiado|silenciado)|włączy(?:łem|łam)|wyłączy(?:łem|łam)"
+            r"|habe(?:\s+\S+){0,8}\s+(?:eingeschaltet|ausgeschaltet|geändert)|j['’]ai\s+(?:activé|désactivé|changé)"
+            r"|ho\s+(?:attivato|disattivato|cambiato)|am\s+(?:activat|dezactivat|schimbat)"
+            r"|zapnul(?:a)?\s+jsem|vypnul(?:a)?\s+jsem|įjungiau|išjungiau"
+            r"|he\s+(?:activat|desactivat|canviat)|activei|ativei|desactivei|desativei|piztu\s+dut|itzali\s+dut)\b"
+        ),
+    ),
+    # system / backup restore
+    (
+        frozenset({"system", "backup"}),
+        frozenset({"rollback", "restore"}),
+        re.compile(
+            r"(?is)\b(?:i(?:['’]ve|\s+have)?\s+(?:restored|rolled\s+back)|відкоти(?:в|ла)|віднови(?:в|ла)"
+            r"|he\s+(?:restaurado|revertido)|przywróci(?:łem|łam)|habe\s+(?:wiederhergestellt|zurückgesetzt)"
+            r"|j['’]ai\s+(?:restauré|annulé)|ho\s+ripristinato|am\s+(?:restaurat|revenit)"
+            r"|obnovil(?:a)?\s+jsem|atstačiau|he\s+restaurat|restaur[eé]i|leheneratu\s+dut)\b"
+        ),
+    ),
+    # mail draft saved
+    (
+        frozenset({"mail"}),
+        frozenset({"save_draft", "save_"}),
+        re.compile(
+            r"(?is)\b(?:i(?:['’]ve|\s+have)?\s+saved(?:\s+(?:a|the)\s+draft)?|зберіг(?:ла)?(?:\s+чернетк)?"
+            r"|he\s+guardado|zapisa(?:łem|łam)|habe\s+gespeichert|j['’]ai\s+enregistré"
+            r"|ho\s+salvato|am\s+salvat|uložil(?:a)?\s+jsem|išsaugojau|he\s+desat|gard[eé]i)\b"
+        ),
+    ),
+    # generic completed work ("готово", "I did it")
+    (
+        frozenset(),
+        frozenset(),
+        re.compile(
+            r"(?is)(?:^|[.!?…]\s+|\n\s*)(?:done|it's\s+done|it\s+is\s+done|i\s+did\s+it"
+            r"|i['’]ve\s+done\s+it|готово|зроблено|виконано|я\s+це\s+зроби(?:в|ла)"
+            r"|hecho(?:\s+está)?|lo\s+he\s+hecho|zrobione|gotowe|fertig|erledigt"
+            r"|c['’]est\s+fait|fatto|è\s+fatto|gata|am\s+terminat|hotovo|padaryta"
+            r"|fet|ja\s+està|feito|está\s+feito|eginda|egiten\s+dut)\b"
+        ),
+    ),
+)
+
+_NEGATION_RE = re.compile(
+    r"(?is)"
+    r"\b(?:not|never|without|cannot|nobody)\b"
+    r"|n['’]t\b"
+    r"|\b(?:do|did|does|was|is|are|have|has|had|will|would|can|could)\s+not\b"
+    r"|\bне\b"
+    r"|\bnicht\b|\bkein(?:e|en|er|em)?\b"
+    r"|\bnie\b"
+    r"|\bno\s+(?:lo|la|los|las|he|hemos|ha|voy|har|hic|fue|se|me|te|le)\b"
+    r"|\bne\s+(?:pas|vais|peux|peut|l['’]ai|le\s+fais)\b|n['’]ai\b"
+    r"|\bnon\s+(?:l[oa]|ho|è|sono|farò|lo\s+far)\b"
+    r"|\bnu\s+(?:am|voi|e|am\s+făcut)\b"
+    r"|\bneuděl|\bnedary|\bno\s+ho\b|\bnon\s+o\b|\bez\s+dut\b"
+    r"|\bnão\s+(?:vou|fiz|irei|o)\b|\bnon\s+o\s+vou\b"
+    r"|\bnie\s+(?:zrobi|wysła|włącz)|не\s+(?:зроб|увімк|надісл|викон|відкот)"
+)
+
+
+@dataclass(frozen=True)
+class Issue:
+    """One problem found in the answer."""
+
+    kind: str
+    detail: str
+
+
+@dataclass(frozen=True)
+class CheckResult:
+    """Problems in an answer, and a safe replacement when one exists."""
+
+    issues: tuple[Issue, ...]
+    replacement: str | None = None
+
+    @property
+    def kinds(self) -> tuple[str, ...]:
+        return tuple(issue.kind for issue in self.issues)
+
+
+def check(
+    answer: str,
+    outcomes: Sequence[ToolOutcome] | None,
+    user_text: str,
+    lang: str,
+) -> CheckResult:
+    """Inspect ``answer`` against the tool results of this message.
+
+    ``lang`` is the person's language (``uk``, ``ca@valencia``, …). When it is
+    empty, it is taken from ``user_text``. The replacement, when present, is
+    safe to show: it is the original text with loops cut, leftover placeholders
+    removed, and fixed sentences appended. It is never a new wording of the
+    model's answer.
+    """
+    text = answer if isinstance(answer, str) else ""
+    asked = user_text if isinstance(user_text, str) else ""
+    language = lang if isinstance(lang, str) and lang else _language(asked)
+    events = tuple(outcomes or ())
+    issues: list[Issue] = []
+    shown = text
+
+    looped, loop_detail = _cut_loop(shown)
+    if loop_detail is not None:
+        issues.append(Issue(LOOP, loop_detail))
+        shown = looped
+
+    cleaned, leftovers = _strip_placeholders(shown)
+    if leftovers:
+        issues.append(Issue(PLACEHOLDER, ", ".join(leftovers)))
+        shown = cleaned
+
+    for issue in _claims_done(shown, events):
+        issues.append(issue)
+    for issue in _made_up_ids(shown, events):
+        issues.append(issue)
+    language_issue = _wrong_language(shown, language)
+    if language_issue is not None:
+        issues.append(language_issue)
+
+    replacement = shown
+    if any(i.kind == PLACEHOLDER for i in issues):
+        replacement = _join(replacement, _t(language, PLACEHOLDER_NOTE))
+    claims = [i for i in issues if i.kind == CLAIMS_DONE]
+    if claims:
+        what = "; ".join(i.detail for i in claims)
+        replacement = _join(replacement, _t(language, DID_NOT_DO, what=what))
+    invented = [i for i in issues if i.kind == MADE_UP_ID]
+    if invented:
+        what = ", ".join(i.detail for i in invented)
+        replacement = _join(replacement, _t(language, MADE_UP_ID_NOTE, what=what))
+    if replacement == text:
+        replacement = None
+    return CheckResult(tuple(issues), replacement)
+
+
+def apply(
+    parts: list[str],
+    outcomes: Sequence[ToolOutcome] | None,
+    user_text: str,
+    lang: str,
+) -> str:
+    """Update ``parts`` to the safe replacement; return the suffix to stream.
+
+    When the fix only appends (the usual case, like ``mail_flow.not_sent``),
+    the suffix is the new chunk. When the stored answer is shortened (a loop
+    or a leftover placeholder), ``parts`` is replaced as a whole and an empty
+    string is returned: what was already streamed cannot be taken back.
+    """
+    shown = "".join(parts)
+    result = check(shown, outcomes, user_text, lang)
+    if result.replacement is None or result.replacement == shown:
+        return ""
+    extra = stream_suffix(shown, result.replacement)
+    if extra:
+        parts.append(extra)
+        return extra
+    parts[:] = [result.replacement]
+    return ""
+
+
+def stream_suffix(original: str, replacement: str) -> str:
+    """The chunk to yield when ``replacement`` only appends to ``original``."""
+    if replacement.startswith(original) and len(replacement) > len(original):
+        return replacement[len(original) :]
+    return ""
+
+
+def _language(text: str) -> str:
+    try:
+        from gloxi.mail_flow import language
+    except ImportError:
+        from gloxi.bench import guess_language
+
+        return guess_language(text) or "en"
+    return language(text)
+
+
+def _t(lang: str, msgid: str, **kwargs: str) -> str:
+    """Translate ``msgid`` into ``lang``: gettext first, then the built-in table."""
+    from gloxi.i18n import DOMAIN, LOCALE_DIR
+
+    languages = _gettext_languages(lang)
+    trans = gettext.translation(
+        DOMAIN, localedir=str(LOCALE_DIR), languages=languages, fallback=True
+    )
+    text = trans.gettext(msgid)
+    if text == msgid:
+        table = _MESSAGES.get(_canonical_lang(lang), _MESSAGES["en"])
+        text = table.get(msgid, msgid)
+    return text.format(**kwargs) if kwargs else text
+
+
+def _canonical_lang(lang: str) -> str:
+    raw = (lang or "").strip() or "en"
+    if raw in _MESSAGES:
+        return raw
+    if raw.startswith("ca") and "@valencia" in raw:
+        return "ca@valencia"
+    base = raw.replace("-", "_").split("_")[0]
+    return base if base in _MESSAGES else "en"
+
+
+def _gettext_languages(lang: str) -> list[str]:
+    name = _canonical_lang(lang)
+    if name == "ca@valencia":
+        return ["ca@valencia", "ca", "en"]
+    return [name, "en"]
+
+
+def _join(text: str, note: str) -> str:
+    if not note:
+        return text
+    if not text:
+        return note
+    sep = "" if text.endswith("\n") else "\n\n"
+    return f"{text}{sep}{note}"
+
+
+def _fold(text: str) -> str:
+    decomposed = unicodedata.normalize("NFKD", text.casefold())
+    return "".join(c for c in decomposed if not unicodedata.combining(c))
+
+
+def _letter_count(text: str) -> int:
+    return sum(1 for c in text if c.isalpha())
+
+
+def _sentences(text: str) -> list[tuple[int, int, str]]:
+    """``(start, end, body)`` of each sentence, including its closing marks."""
+    out: list[tuple[int, int, str]] = []
+    start = 0
+    i = 0
+    n = len(text)
+    while i < n:
+        ch = text[i]
+        if ch in ".!?…" or ch == "\n":
+            if ch != "\n":
+                while i + 1 < n and text[i + 1] in ".!?…":
+                    i += 1
+            end = i + 1
+            body = text[start:end]
+            if body.strip():
+                out.append((start, end, body))
+            start = end
+        i += 1
+    if start < n and text[start:].strip():
+        out.append((start, n, text[start:]))
+    return out or ([(0, n, text)] if text.strip() else [])
+
+
+def _norm_sentence(body: str) -> str:
+    return re.sub(r"\s+", " ", _fold(body).strip().strip(".!?…;:")).strip()
+
+
+def _cut_loop(text: str) -> tuple[str, str | None]:
+    sentences = _sentences(text)
+    if len(sentences) < LOOP_FLAG:
+        return text, None
+    counts: dict[str, int] = {}
+    keep: list[bool] = []
+    flagged: str | None = None
+    for _start, _end, body in sentences:
+        key = _norm_sentence(body)
+        if not key:
+            keep.append(True)
+            continue
+        counts[key] = counts.get(key, 0) + 1
+        if counts[key] > LOOP_KEEP:
+            keep.append(False)
+        else:
+            keep.append(True)
+        if counts[key] >= LOOP_FLAG:
+            flagged = flagged or body.strip()
+    if flagged is None:
+        return text, None
+    # Rebuild from the kept sentences, preserving the gaps between them
+    # only when both neighbours stay, and dropping a leftover gap at a cut.
+    parts: list[str] = []
+    last_end = 0
+    first = True
+    for kept, (start, end, _body) in zip(keep, sentences, strict=True):
+        if not kept:
+            last_end = end
+            continue
+        if first:
+            parts.append(text[:start] + text[start:end])
+            first = False
+        else:
+            gap = text[last_end:start]
+            parts.append(gap + text[start:end])
+        last_end = end
+    parts.append(text[last_end:])
+    cut = "".join(parts)
+    cut = re.sub(r"[ \t]+\n", "\n", cut)
+    cut = re.sub(r"\n{3,}", "\n\n", cut).strip(" ")
+    if cut.endswith("\n\n") and not text.endswith("\n"):
+        cut = cut.rstrip("\n") + ("\n" if text.endswith("\n") else "")
+    return cut, flagged
+
+
+def _kind_matches(kind: str) -> bool:
+    name = re.sub(r"[ -]", "_", kind).upper()
+    if name in _PLACEHOLDER_KINDS:
+        return True
+    return any(_distance(name, known) <= max(1, len(known) // 4) for known in _PLACEHOLDER_KINDS)
+
+
+def _distance(a: str, b: str) -> int:
+    d = [[i + j if i * j == 0 else 0 for j in range(len(b) + 1)] for i in range(len(a) + 1)]
+    for i in range(1, len(a) + 1):
+        for j in range(1, len(b) + 1):
+            cost = a[i - 1] != b[j - 1]
+            d[i][j] = min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost)
+            if i > 1 and j > 1 and a[i - 1] == b[j - 2] and a[i - 2] == b[j - 1]:
+                d[i][j] = min(d[i][j], d[i - 2][j - 2] + 1)
+    return d[-1][-1]
+
+
+def _placeholder_spans(text: str) -> list[tuple[int, int, str]]:
+    found: list[tuple[int, int, str]] = []
+    for pattern in (LOOSE_RE, BARE_RE):
+        for m in pattern.finditer(text):
+            if not _kind_matches(m.group("kind")):
+                continue
+            found.append((m.start(), m.end(), m.group(0)))
+    found.sort()
+    # Prefer the longer (usually bracketed) match when they overlap.
+    picked: list[tuple[int, int, str]] = []
+    for start, end, piece in found:
+        if picked and start < picked[-1][1]:
+            if end - start > picked[-1][1] - picked[-1][0]:
+                picked[-1] = (start, end, piece)
+            continue
+        picked.append((start, end, piece))
+    return picked
+
+
+def _strip_placeholders(text: str) -> tuple[str, list[str]]:
+    spans = _placeholder_spans(text)
+    if not spans:
+        return text, []
+    parts: list[str] = []
+    pos = 0
+    leftovers: list[str] = []
+    for start, end, piece in spans:
+        parts.append(text[pos:start])
+        leftovers.append(piece)
+        pos = end
+    parts.append(text[pos:])
+    cleaned = re.sub(r"[ \t]{2,}", " ", "".join(parts))
+    cleaned = re.sub(r" ?([,.;:!?])", r"\1", cleaned)
+    return cleaned.strip() if text.strip() == text else cleaned, leftovers
+
+
+def _is_read(operation: str) -> bool:
+    name = (operation or "").casefold()
+    return name in _READ_NAMES or any(name.startswith(p) for p in _READ_PREFIXES)
+
+
+def _operation_matches(operation: str, wanted: frozenset[str]) -> bool:
+    if not wanted:
+        return True
+    name = (operation or "").casefold()
+    for item in wanted:
+        target = item.casefold()
+        if (
+            name == target.rstrip("_")
+            or name.startswith(target)
+            or target.rstrip("_") in name.split("_")
+        ):
+            return True
+    return False
+
+
+def _program_of(outcome: ToolOutcome) -> str:
+    label = (outcome.label or "").casefold()
+    if label and label != "files":
+        return label
+    name = (outcome.operation or "").casefold()
+    if name in {"send", "save_draft", "list_messages", "read_message"} or name.startswith(
+        ("list_message", "save_draft")
+    ):
+        return "mail"
+    if name.startswith("set_") or name in {"set_mute", "get_volume"}:
+        return "settings"
+    if name in {"rollback", "restore", "list_snapshots"}:
+        return "system"
+    if name.startswith("create_event") or "calendar" in name:
+        return "calendar"
+    return label or ""
+
+
+def _successful(
+    events: Sequence[ToolOutcome],
+    programs: frozenset[str],
+    operations: frozenset[str],
+) -> bool:
+    for event in events:
+        if event.status != "done":
+            continue
+        if _is_read(event.operation):
+            continue
+        if programs and _program_of(event) not in programs:
+            continue
+        if not _operation_matches(event.operation, operations):
+            continue
+        return True
+    return False
+
+
+def _claims_done(text: str, events: Sequence[ToolOutcome]) -> list[Issue]:
+    issues: list[Issue] = []
+    seen: set[str] = set()
+    for _start, _end, body in _sentences(text) or [(0, len(text), text)]:
+        if _NEGATION_RE.search(body):
+            continue
+        for programs, operations, pattern in _CLAIMS:
+            m = pattern.search(body)
+            if not m:
+                continue
+            # A bare "Done." / "Готово" in a chat with no tool calls is often
+            # the start of a written draft, not a claim that a program ran.
+            # Specific claims ("I sent", "I turned on") still count with no calls.
+            if not programs and not events:
+                continue
+            if _successful(events, programs, operations):
+                continue
+            detail = re.sub(r"\s+", " ", m.group(0).strip())
+            if detail.casefold() in seen:
+                continue
+            seen.add(detail.casefold())
+            issues.append(Issue(CLAIMS_DONE, detail))
+    return issues
+
+
+def _json_payload(raw: str) -> Any:
+    text = (raw or "").strip()
+    if not text:
+        return None
+    # External results may start with a JSON header, then a Keros wrapper.
+    first = text.split("\n", 1)[0]
+    for candidate in (text, first):
+        try:
+            return json.loads(candidate)
+        except json.JSONDecodeError:
+            continue
+    return None
+
+
+def _walk_ids(value: Any, key: str | None, buckets: dict[str, set[str]]) -> None:
+    if isinstance(value, dict):
+        for child_key, child in value.items():
+            _walk_ids(child, str(child_key), buckets)
+        return
+    if isinstance(value, (list, tuple)):
+        for child in value:
+            _walk_ids(child, key, buckets)
+        return
+    if key is None:
+        return
+    name = key.casefold()
+    if name not in _ID_KEYS:
+        return
+    if isinstance(value, bool) or value is None:
+        return
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        token = str(int(value)) if float(value).is_integer() else str(value)
+    elif isinstance(value, str):
+        token = value.strip()
+    else:
+        return
+    if not token or token.casefold() in {"true", "false", "none", "null"}:
+        return
+    buckets["all"].add(token)
+    buckets["all"].add(token.casefold())
+    if name in _SNAPSHOT_KEYS:
+        buckets["snapshot"].add(token)
+        buckets["snapshot"].add(token.casefold())
+    elif name in _UID_KEYS:
+        buckets["uid"].add(token)
+        buckets["uid"].add(token.casefold())
+    elif name in _WINDOW_KEYS:
+        buckets["window"].add(token)
+        buckets["window"].add(token.casefold())
+
+
+def _known_ids(events: Sequence[ToolOutcome]) -> dict[str, set[str]]:
+    buckets: dict[str, set[str]] = {"snapshot": set(), "uid": set(), "window": set(), "all": set()}
+    for event in events:
+        _walk_ids(event.result, None, buckets)
+        payload = _json_payload(event.for_model)
+        if isinstance(payload, dict):
+            _walk_ids(payload.get("result", payload), None, buckets)
+    return buckets
+
+
+def _id_known(token: str, known: set[str]) -> bool:
+    text = token.strip().rstrip(".,;:!?")
+    if not text:
+        return True
+    if text in known or text.casefold() in known:
+        return True
+    return bool(text.isdigit() and str(int(text)) in known)
+
+
+def _made_up_ids(text: str, events: Sequence[ToolOutcome]) -> list[Issue]:
+    known = _known_ids(events)
+    issues: list[Issue] = []
+    seen: set[str] = set()
+
+    def add(token: str) -> None:
+        item = token.strip()
+        if not item or item.casefold() in seen:
+            return
+        seen.add(item.casefold())
+        issues.append(Issue(MADE_UP_ID, item))
+
+    for m in _SNAPSHOT_RE.finditer(text):
+        token = m.group("id")
+        if token.casefold() in {"id", "number", "nr", "no"}:
+            continue
+        if not _id_known(token, known["snapshot"]):
+            add(token)
+    for m in _UID_RE.finditer(text):
+        token = m.group("id")
+        if not _id_known(token, known["uid"]):
+            add(token)
+    for m in _WINDOW_RE.finditer(text):
+        token = m.group("id")
+        if not _id_known(token, known["window"]):
+            add(token)
+    for m in _WINDOW_SHAPE_RE.finditer(text):
+        token = m.group("id")
+        if not _id_known(token, known["window"] | known["all"]):
+            add(token)
+    for m in _BUTTON_RE.finditer(text):
+        token = m.group("id")
+        if not _id_known(token, known["window"] | known["all"]):
+            add(token)
+    return issues
+
+
+def _wrong_language(answer: str, lang: str) -> Issue | None:
+    if _letter_count(answer) < MIN_LANGUAGE_LETTERS:
+        return None
+    expected = _canonical_lang(lang)
+    from gloxi.bench import cyrillic_share, guess_language
+
+    guessed = guess_language(answer)
+    if expected == "uk":
+        # Same rule as the bench: a Ukrainian answer is Cyrillic without Russian letters.
+        if cyrillic_share(answer) >= 0.6 and not re.search(r"[ыэъёЫЭЪЁ]", answer):
+            return None
+        return Issue(WRONG_LANGUAGE, guessed or "not-uk")
+    if expected == "ca@valencia":
+        expected = "ca"
+    if guessed is None:
+        return None
+    if guessed == expected:
+        return None
+    # Catalan / Valencian are one language for this check.
+    if expected == "ca" and guessed == "ca":
+        return None
+    return Issue(WRONG_LANGUAGE, guessed)
