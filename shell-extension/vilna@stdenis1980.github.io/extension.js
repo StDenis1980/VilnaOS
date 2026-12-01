@@ -9,7 +9,8 @@
 //    the sound theme, one notification after an automatic rollback of an update);
 //  - unlock-dialog: kept enabled while the screen is locked, so the
 //    password field of the lock screen gets the Latin layout too;
-//  - gdm: the login screen, where only the password layout runs.
+//  - gdm: the login screen: the password layout, and the person picked at
+//    once so that a finger on the sensor is enough (loginUser.js).
 
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
@@ -19,6 +20,7 @@ import {Dock} from './dock.js';
 import {DockLook} from './dockLook.js';
 import {DockMotion} from './dockMotion.js';
 import {KeepAbove} from './keepAbove.js';
+import {LoginUser} from './loginUser.js';
 import {PanelPlacement} from './panel.js';
 import {PasswordLayout} from './passwordLayout.js';
 import {RollbackNotice} from './rollbackNotice.js';
@@ -35,6 +37,7 @@ export default class VilnaExtension extends Extension {
         this._password = new PasswordLayout(this._settings);
         this._password.enable();
         this._userParts = null;
+        this._loginUser = null;
         this._sessionId = Main.sessionMode.connect('updated', () => this._syncSessionMode());
         this._syncSessionMode();
     }
@@ -45,6 +48,8 @@ export default class VilnaExtension extends Extension {
         Main.sessionMode.disconnect(this._sessionId);
         this._sessionId = 0;
         this._stopUserParts();
+        this._loginUser?.disable();
+        this._loginUser = null;
         this._password.disable();
         this._password = null;
         this._settings = null;
@@ -59,6 +64,13 @@ export default class VilnaExtension extends Extension {
             this._startUserParts();
         else if (greeter && this._userParts)
             this._stopUserParts();
+        if (greeter && !this._loginUser) {
+            this._loginUser = new LoginUser(this._settings);
+            this._loginUser.enable();
+        } else if (!greeter && this._loginUser) {
+            this._loginUser.disable();
+            this._loginUser = null;
+        }
     }
 
     _startUserParts() {
