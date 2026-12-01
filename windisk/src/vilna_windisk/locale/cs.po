@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # vilna-windisk: cloud folders on a Windows disk (cs).
 msgid ""
-msgstr "Language: cs\nContent-Type: text/plain; charset=UTF-8\n"
+msgstr "Language: cs\nContent-Type: text/plain; charset=UTF-8\nPlural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\nX-Vilna-Review: not reviewed by a native speaker\n"
 
 msgid "Files from the Windows disk that are not stored on it: {count}. They cannot be opened here. To have them in Vilna: in Windows, right-click the folder, choose “Always keep on this device”, wait until the files are downloaded and shut Windows down fully (not sleep or hibernation)."
 msgstr "Soubory z disku Windows, které na něm nejsou uložené: {count}. Tady je nelze otevřít. Aby byly i ve Vilně: ve Windows klikněte na složku pravým tlačítkem, zvolte „Vždy zachovat na tomto zařízení“, počkejte na stažení a Windows úplně vypněte (ne uspání ani hibernace)."
