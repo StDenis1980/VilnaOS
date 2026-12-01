@@ -152,7 +152,7 @@ class AllowedRow:
 
 # Tests that feed invented personal data in on purpose.
 HOSTILE_TESTS = (
-    "backup/tests/test_hostile_plan.py|backup/tests/test_robustness.py|herkos/tests/test_robustness.py|privacy-gateway/tests/test_robustness.py|gloxi/tests/test_hostile_router.py|herkos/rs/crates/herkos-core/tests/hostile_request.rs|herkos/rs/crates/herkosd/tests/hostile_daemon.rs|mcp/backup/tests/test_hostile_backup.py|reports/client/tests/hostile_client.rs|tools/test_check_branding.py|tools/test_check_obs.py|tools/test_check_reproducible.py|tools/test_check_shell_extension.py|tools/test_vuln_match.py"
+    "backup/tests/test_hostile_plan.py|backup/tests/test_robustness.py|herkos/tests/test_robustness.py|privacy-gateway/tests/test_robustness.py|gloxi/tests/test_hostile_router.py|herkos/rs/crates/herkos-core/tests/hostile_request.rs|herkos/rs/crates/herkosd/tests/hostile_daemon.rs|mcp/backup/tests/test_hostile_backup.py|reports/client/tests/hostile_client.rs|tools/test_check_branding.py|tools/test_check_obs.py|tools/test_check_reproducible.py|tools/test_check_shell_extension.py|tools/test_vuln_match.py|gloxi/tests/test_memory.py|gloxi/tests/test_smart_report.py|gloxi/tests/test_toolpick.py"
 )
 
 # Allowed findings with the reason. A real person's data never goes here.
@@ -181,7 +181,7 @@ EXCEPTIONS: tuple[AllowedRow, ...] = (
     AllowedRow(
         "home",
         HOSTILE_TESTS,
-        "abuild|alice|anna|bob|etc|it|olena|діма",
+        "abuild|alice|anna|bob|etc|eve|it|ola|olena|person|діма",
         "invented values that these tests pass in on purpose (hostile input, checks of checks)",
     ),
     AllowedRow(
@@ -189,6 +189,13 @@ EXCEPTIONS: tuple[AllowedRow, ...] = (
         HOSTILE_TESTS,
         "1.0.0.0|4::2|::ffff:8.8.8.8|67.123.45.67",
         "invented values that these tests pass in on purpose (hostile input, checks of checks)",
+    ),
+    AllowedRow(
+        "home",
+        "gloxi/src/gloxi/bench/agent_scenario.py|gloxi/src/gloxi/bench/pick.py"
+        "|gloxi/src/gloxi/bench/prompt_lab.py|gloxi/src/gloxi/bench/prompt_variants.toml",
+        "ola|person",
+        "the invented person of the gloxi-bench scenarios (all names there are made up)",
     ),
     AllowedRow(
         "home",
