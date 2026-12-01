@@ -104,6 +104,21 @@ class Check(unittest.TestCase):
         z = self.zone('[[rrset]]\nname = ""\ntype = "TXT"\nvalues = ["v=spf1 -all"]\n')
         self.assertTrue(sd.check(z))
 
+    def replaced(self, old: str, new: str) -> sd.Zone:
+        text = (ROOT / "site" / "dns" / "vilnaos.com.toml").read_text(encoding="utf-8")
+        self.assertIn(old, text)
+        with tempfile.NamedTemporaryFile("w", suffix=".toml", delete=False) as f:
+            f.write(text.replace(old, new))
+        return sd.load(Path(f.name))
+
+    def test_soft_spf_is_refused(self) -> None:
+        z = self.replaced("mailbox.org -all", "mailbox.org ~all")
+        self.assertTrue(any("SPF must end" in p for p in sd.check(z)))
+
+    def test_dmarc_without_enforcement_is_refused(self) -> None:
+        z = self.replaced("p=quarantine", "p=none")
+        self.assertTrue(any("DMARC policy" in p for p in sd.check(z)))
+
     def test_site_address_outside_site_table_is_refused(self) -> None:
         z = self.zone('[[rrset]]\nname = "www"\ntype = "A"\nvalues = ["192.0.2.1"]\n')
         self.assertTrue(any("[site]" in p for p in sd.check(z)))
