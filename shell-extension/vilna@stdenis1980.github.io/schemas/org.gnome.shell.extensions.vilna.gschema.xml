@@ -25,6 +25,11 @@
   </enum>
 
   <schema id="org.gnome.shell.extensions.vilna" path="/org/gnome/shell/extensions/vilna/">
+    <key name="login-pick-user" type="b">
+      <default>true</default>
+      <summary>Pick the person on the login screen</summary>
+      <description>The login screen picks the only person, or the one who logged in last, so a finger on the sensor is enough. Cancel shows the list.</description>
+    </key>
     <key name="password-latin-layout" type="b">
       <default>true</default>
       <summary>Latin layout in password fields</summary>

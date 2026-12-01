@@ -1,4 +1,12 @@
 -------------------------------------------------------------------
+Tue Dec  1 17:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.18: the login screen picks the person by itself (the only one, or
+  the one who logged in last), so a finger on the sensor is enough to
+  log in without clicking a name first (Denys, 2026-12-01). Once per
+  login screen; Cancel shows the list. Key login-pick-user.
+
+-------------------------------------------------------------------
 Thu Nov 26 13:40:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.17: the clock card shows the next alarm and up to two other time

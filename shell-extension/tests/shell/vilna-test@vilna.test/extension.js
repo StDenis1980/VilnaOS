@@ -13,6 +13,7 @@ import Shell from 'gi://Shell';
 import St from 'gi://St';
 
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
+import * as LoginDialog from 'resource:///org/gnome/shell/gdm/loginDialog.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as MessageTray from 'resource:///org/gnome/shell/ui/messageTray.js';
 import * as Keyboard from 'resource:///org/gnome/shell/ui/status/keyboard.js';
@@ -788,6 +789,63 @@ async function dockIcons(settings) {
     container.destroy();
 }
 
+// The login screen picks the person by itself (loginUser.js). The container
+// has no GDM, so a stand-in login dialog: GNOME's own _showUserList runs on
+// stubs, and the accounts are fakes with a name and a last login time.
+function fakeLoginDialog(users, {disabled = false} = {}) {
+    const items = new Map(users.map(([name]) => [name, {name}]));
+    const accounts = users.map(([name, time]) => ({get_user_name: () => name, get_login_time: () => time}));
+    const nothing = () => {};
+    const dialog = Object.create(LoginDialog.LoginDialog.prototype);
+    Object.assign(dialog, {
+        activated: [],
+        _userListLoaded: true,
+        _disableUserList: disabled,
+        _userSelectionBox: {visible: true},
+        _userManager: {list_users: () => accounts},
+        _userList: {
+            containsUser: u => items.has(u.get_user_name()),
+            getItemFromUserName: n => items.get(n) ?? null,
+            grab_key_focus: nothing,
+        },
+        _authPrompt: {hide: nothing},
+        _loginOptionsButton: {clearItems: nothing, updateSensitivity: nothing},
+        _sessionMenuButton: {updateSensitivity: nothing},
+        _notListedButton: {show: nothing},
+        _ensureUserListLoaded: nothing,
+        _hideBannerView: nothing,
+        _setUserListExpanded: nothing,
+    });
+    dialog._onUserListActivated = item => dialog.activated.push(item.name);
+    return dialog;
+}
+
+async function loginPick() {
+    const two = [['anna', 1764600000], ['denys', 1764700000]];
+    const dialog = fakeLoginDialog(two);
+    dialog._showUserList();
+    check('login screen: the person who logged in last is picked',
+        await waitFor(() => dialog.activated.length > 0, 3000) ? dialog.activated : [], ['denys']);
+    dialog._showUserList();
+    await sleep(500);
+    check('login screen: after Cancel the list stays', dialog.activated, ['denys']);
+    const one = fakeLoginDialog([['denys', 0]]);
+    one._showUserList();
+    check('login screen: the only person is picked before a first login',
+        await waitFor(() => one.activated.length > 0, 3000) ? one.activated : [], ['denys']);
+    const hidden = fakeLoginDialog(two, {disabled: true});
+    hidden._showUserList();
+    await sleep(500);
+    check('login screen: nothing picked without a list', hidden.activated, []);
+    const settings = vilnaSettings();
+    settings.set_boolean('login-pick-user', false);
+    const off = fakeLoginDialog(two);
+    off._showUserList();
+    await sleep(500);
+    check('login screen: nothing picked when turned off', off.activated, []);
+    settings.reset('login-pick-user');
+}
+
 // The login screen draws its background on the actor named lockDialogGroup
 // (screenShield.js). The container has no logind, so the Shell makes no
 // screen shield here: style a stand-in with the same name.
@@ -1029,6 +1087,7 @@ async function run() {
             ['vilna-light', 'vilna-dark'].some(c => Main.uiGroup.has_style_class_name(c)), false);
         check('login screen: no widgets', widgetsRoot(), null);
         await loginBackground();
+        await loginPick();
         return;
     }
     await dockColours(vilnaSettings());
