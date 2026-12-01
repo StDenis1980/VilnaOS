@@ -6,7 +6,7 @@
 #
 
 Name:           vilna-branding
-Version:        0.25
+Version:        0.26
 Release:        0
 Summary:        Vilna branding packages
 License:        GPL-3.0-or-later
