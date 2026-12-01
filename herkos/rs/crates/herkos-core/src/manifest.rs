@@ -60,7 +60,7 @@ const MAX_FIXED: usize = 16;
 const MAX_ROOT_FLAGS: usize = 4;
 
 /// The manifests shipped with Herkos: the same files Herkos-lite reads.
-const BUILTIN: [(&str, &str); 13] = [
+const BUILTIN: [(&str, &str); 14] = [
     (
         "org.vilna.gloxi.network.toml",
         include_str!("../../../../src/herkos/manifests/org.vilna.gloxi.network.toml"),
@@ -80,6 +80,10 @@ const BUILTIN: [(&str, &str); 13] = [
     (
         "org.vilna.mcp.calendar.toml",
         include_str!("../../../../src/herkos/manifests/org.vilna.mcp.calendar.toml"),
+    ),
+    (
+        "org.vilna.mcp.cloudfolders.toml",
+        include_str!("../../../../src/herkos/manifests/org.vilna.mcp.cloudfolders.toml"),
     ),
     (
         "org.vilna.mcp.desktop.toml",
