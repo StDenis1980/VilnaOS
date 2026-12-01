@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# vilna-windisk: cloud folders on a Windows disk (ro).
+msgid ""
+msgstr "Language: ro\nContent-Type: text/plain; charset=UTF-8\n"
+
+msgid "Files from the Windows disk that are not stored on it: {count}. They cannot be opened here. To have them in Vilna: in Windows, right-click the folder, choose “Always keep on this device”, wait until the files are downloaded and shut Windows down fully (not sleep or hibernation)."
+msgstr "Fișiere de pe discul Windows care nu sunt stocate pe el: {count}. Nu pot fi deschise aici. Ca să le aveți în Vilna: în Windows, faceți clic dreapta pe dosar, alegeți „Păstrați întotdeauna pe acest dispozitiv”, așteptați descărcarea și opriți complet Windows (nu repaus sau hibernare)."
+
+msgid "No cloud folders found."
+msgstr "Nu s-au găsit dosare cloud."
+
+msgid "Not a folder: {path}"
+msgstr "Nu este un dosar: {path}"
+
+msgid "Some files in {folder} are only in the cloud"
+msgstr "Unele fișiere din {folder} sunt doar în cloud"
+
+msgid "The folder {folder} from the Windows disk cannot be opened"
+msgstr "Dosarul {folder} de pe discul Windows nu poate fi deschis"
+
+msgid "Windows keeps it with “Files On-Demand” of a cloud app, and the NTFS driver in use cannot read such folders. Unmount the Windows disk in Files and open it again. If it still does not open, copy the files into an ordinary folder in Windows."
+msgstr "Windows îl păstrează cu „Fișiere la cerere” ale unei aplicații cloud, iar driverul NTFS folosit nu poate citi astfel de dosare. Demontați discul Windows în Fișiere și deschideți-l din nou. Dacă tot nu se deschide, copiați fișierele într-un dosar obișnuit în Windows."
+
+msgid "{folder}: all {count} files are on the disk"
+msgstr "{folder}: toate cele {count} fișiere sunt pe disc"

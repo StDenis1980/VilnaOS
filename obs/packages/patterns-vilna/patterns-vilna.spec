@@ -6,7 +6,7 @@
 #
 
 Name:           patterns-vilna
-Version:        0.19
+Version:        0.20
 Release:        0
 Summary:        Patterns for Vilna OS
 License:        GPL-3.0-or-later
@@ -57,6 +57,10 @@ Requires:       vilna-flatpak-defaults
 # A double click on a .deb file installs it in a hidden Debian container
 # (distrobox, below; ADR 0034).
 Requires:       vilna-deb
+# Windows next to Vilna: its internal NTFS partitions read-only through ntfs3,
+# so OneDrive and Dropbox folders open, and a note on files only in the cloud
+# (ADR 0035).
+Requires:       vilna-windisk
 Requires:       gnome-shell-extension-vilna
 # The dock (docs/design/desktop/README.md), set up in vilna-branding.
 Requires:       gnome-shell-extension-dash-to-dock

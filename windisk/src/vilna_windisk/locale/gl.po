@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# vilna-windisk: cloud folders on a Windows disk (gl).
+msgid ""
+msgstr "Language: gl\nContent-Type: text/plain; charset=UTF-8\n"
+
+msgid "Files from the Windows disk that are not stored on it: {count}. They cannot be opened here. To have them in Vilna: in Windows, right-click the folder, choose “Always keep on this device”, wait until the files are downloaded and shut Windows down fully (not sleep or hibernation)."
+msgstr "Ficheiros do disco de Windows que non están gardados nel: {count}. Aquí non se poden abrir. Para telos en Vilna: en Windows, prema co botón dereito no cartafol, escolla «Manter sempre neste dispositivo», agarde a que se descarguen e apague Windows por completo (non suspensión nin hibernación)."
+
+msgid "No cloud folders found."
+msgstr "Non se atoparon cartafoles na nube."
+
+msgid "Not a folder: {path}"
+msgstr "Non é un cartafol: {path}"
+
+msgid "Some files in {folder} are only in the cloud"
+msgstr "Algúns ficheiros de {folder} só están na nube"
+
+msgid "The folder {folder} from the Windows disk cannot be opened"
+msgstr "Non se pode abrir o cartafol {folder} do disco de Windows"
+
+msgid "Windows keeps it with “Files On-Demand” of a cloud app, and the NTFS driver in use cannot read such folders. Unmount the Windows disk in Files and open it again. If it still does not open, copy the files into an ordinary folder in Windows."
+msgstr "Windows gárdao cos «Ficheiros baixo demanda» dunha aplicación na nube e o controlador NTFS en uso non pode ler estes cartafoles. Desmonte o disco de Windows en Ficheiros e ábrao de novo. Se aínda non se abre, copie os ficheiros nun cartafol normal en Windows."
+
+msgid "{folder}: all {count} files are on the disk"
+msgstr "{folder}: os {count} ficheiros están no disco"

@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# vilna-windisk: cloud folders on a Windows disk (es).
+msgid ""
+msgstr "Language: es\nContent-Type: text/plain; charset=UTF-8\n"
+
+msgid "Files from the Windows disk that are not stored on it: {count}. They cannot be opened here. To have them in Vilna: in Windows, right-click the folder, choose “Always keep on this device”, wait until the files are downloaded and shut Windows down fully (not sleep or hibernation)."
+msgstr "Archivos del disco de Windows que no están guardados en él: {count}. Aquí no se pueden abrir. Para tenerlos en Vilna: en Windows, haga clic derecho en la carpeta, elija «Mantener siempre en este dispositivo», espere a que se descarguen y apague Windows por completo (no suspensión ni hibernación)."
+
+msgid "No cloud folders found."
+msgstr "No se han encontrado carpetas en la nube."
+
+msgid "Not a folder: {path}"
+msgstr "No es una carpeta: {path}"
+
+msgid "Some files in {folder} are only in the cloud"
+msgstr "Algunos archivos de {folder} solo están en la nube"
+
+msgid "The folder {folder} from the Windows disk cannot be opened"
+msgstr "No se puede abrir la carpeta {folder} del disco de Windows"
+
+msgid "Windows keeps it with “Files On-Demand” of a cloud app, and the NTFS driver in use cannot read such folders. Unmount the Windows disk in Files and open it again. If it still does not open, copy the files into an ordinary folder in Windows."
+msgstr "Windows la guarda con «Archivos a petición» de una aplicación en la nube y el controlador NTFS en uso no puede leer estas carpetas. Desmonte el disco de Windows en Archivos y vuelva a abrirlo. Si sigue sin abrirse, copie los archivos a una carpeta normal en Windows."
+
+msgid "{folder}: all {count} files are on the disk"
+msgstr "{folder}: los {count} archivos están en el disco"

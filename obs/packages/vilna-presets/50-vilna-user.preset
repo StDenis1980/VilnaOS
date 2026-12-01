@@ -7,3 +7,7 @@ enable herkos-agent.service
 # Weekly updates of programs installed from .deb files (ADR 0034); the
 # service does nothing until the person has installed one.
 enable vilna-deb-update.timer
+
+# A note when a cloud folder on a Windows disk has files only in the cloud
+# (ADR 0035); reads only.
+enable vilna-windisk.service

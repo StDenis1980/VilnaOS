@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# vilna-windisk: cloud folders on a Windows disk (lt).
+msgid ""
+msgstr "Language: lt\nContent-Type: text/plain; charset=UTF-8\n"
+
+msgid "Files from the Windows disk that are not stored on it: {count}. They cannot be opened here. To have them in Vilna: in Windows, right-click the folder, choose “Always keep on this device”, wait until the files are downloaded and shut Windows down fully (not sleep or hibernation)."
+msgstr "„Windows“ disko failai, kurių jame nėra: {count}. Čia jų atverti negalima. Kad jie būtų ir „Vilna“: „Windows“ sistemoje dešiniuoju pelės mygtuku spustelėkite aplanką, pasirinkite „Visada laikyti šiame įrenginyje“, palaukite, kol failai atsisiųs, ir visiškai išjunkite „Windows“ (ne miego ar užmigdymo režimas)."
+
+msgid "No cloud folders found."
+msgstr "Debesies aplankų nerasta."
+
+msgid "Not a folder: {path}"
+msgstr "Tai ne aplankas: {path}"
+
+msgid "Some files in {folder} are only in the cloud"
+msgstr "Dalis aplanko {folder} failų yra tik debesyje"
+
+msgid "The folder {folder} from the Windows disk cannot be opened"
+msgstr "Nepavyksta atverti „Windows“ disko aplanko {folder}"
+
+msgid "Windows keeps it with “Files On-Demand” of a cloud app, and the NTFS driver in use cannot read such folders. Unmount the Windows disk in Files and open it again. If it still does not open, copy the files into an ordinary folder in Windows."
+msgstr "„Windows“ jį laiko su debesies programos funkcija „Failai pagal poreikį“, o naudojama NTFS tvarkyklė tokių aplankų neskaito. Atjunkite „Windows“ diską programoje „Failai“ ir atverkite iš naujo. Jei vis tiek neatsiveria, „Windows“ sistemoje nukopijuokite failus į įprastą aplanką."
+
+msgid "{folder}: all {count} files are on the disk"
+msgstr "{folder}: visi failai ({count}) yra diske"

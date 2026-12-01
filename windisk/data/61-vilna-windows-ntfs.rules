@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Vilna: NTFS partitions on internal disks (Windows next to Vilna) are opened
+# with the ntfs3 driver and only for reading (docs/adr/0035-windows-disk.md).
+#
+# ntfs3 shows OneDrive and Dropbox folders with "Files On-Demand" as folders;
+# ntfs-3g shows them as broken links. ntfs3 does not check whether Windows is
+# hibernated or in fast startup, and writing then can lose data, so these
+# partitions are read-only. udisks reads UDISKS_MOUNT_OPTIONS_* (udisks 2.10):
+# drivers in order, then the options for every driver. ntfs-3g stays as the
+# fallback. Removable and USB disks keep the usual udisks behaviour (ntfs-3g,
+# which refuses to write to a hibernated Windows itself).
+
+ACTION=="remove", GOTO="vilna_windows_ntfs_end"
+SUBSYSTEM!="block", GOTO="vilna_windows_ntfs_end"
+ENV{DEVTYPE}!="partition", GOTO="vilna_windows_ntfs_end"
+ENV{ID_FS_TYPE}!="ntfs", GOTO="vilna_windows_ntfs_end"
+ENV{ID_BUS}=="usb|ieee1394|memstick", GOTO="vilna_windows_ntfs_end"
+KERNEL=="mmcblk*|sr*", GOTO="vilna_windows_ntfs_end"
+ATTRS{removable}=="1", GOTO="vilna_windows_ntfs_end"
+
+ENV{UDISKS_MOUNT_OPTIONS_NTFS_DRIVERS}="ntfs3,ntfs"
+ENV{UDISKS_MOUNT_OPTIONS_DEFAULTS}="ro"
+
+LABEL="vilna_windows_ntfs_end"

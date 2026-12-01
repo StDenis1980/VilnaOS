@@ -1,4 +1,11 @@
 -------------------------------------------------------------------
+Tue Dec  1 20:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.20: require vilna-windisk: Windows partitions on internal disks
+  open read-only through ntfs3, so OneDrive and Dropbox folders open
+  (ADR 0035)
+
+-------------------------------------------------------------------
 Mon Nov 30 10:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.19: require vilna-deb: a double click on a .deb file installs the
