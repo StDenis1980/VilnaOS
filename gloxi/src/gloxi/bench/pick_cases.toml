@@ -1,0 +1,1412 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Offline cases for gloxi.bench.pick: does Gloxi offer the model the
+# function a person's message needs? Each intent has two everyday
+# wordings in each of Gloxi's fifteen languages. Names (Marta, Olena,
+# Petro) and files (notes.txt, a borscht recipe) are fictional.
+#
+# Language order of the message tables: uk, en, es, pl, de, fr, it, ro,
+# cs, lt, ca, ca@valencia, gl, eu, pt.
+
+[[intent]]
+id = "settings_dark_theme"
+tool = "org.vilna.mcp.settings"
+operation = "set_color_scheme"
+
+[intent.messages.uk]
+texts = ["Увімкни темну тему", "Зроби оформлення темним"]
+
+[intent.messages.en]
+texts = ["Turn on dark mode", "Switch to the dark theme"]
+
+[intent.messages.es]
+texts = ["Activa el modo oscuro", "Pon el tema oscuro"]
+
+[intent.messages.pl]
+texts = ["Włącz ciemny motyw", "Przełącz na ciemny motyw"]
+
+[intent.messages.de]
+texts = ["Dunkles Design einschalten", "Auf das dunkle Thema umstellen"]
+
+[intent.messages.fr]
+texts = ["Active le thème sombre", "Passe en mode sombre"]
+
+[intent.messages.it]
+texts = ["Attiva il tema scuro", "Passa alla modalità scura"]
+
+[intent.messages.ro]
+texts = ["Activează tema întunecată", "Treci pe modul întunecat"]
+
+[intent.messages.cs]
+texts = ["Zapni tmavý režim", "Přepni na tmavý motiv"]
+
+[intent.messages.lt]
+texts = ["Įjunk tamsią temą", "Perjunk į tamsų režimą"]
+
+[intent.messages.ca]
+texts = ["Activa el tema fosc", "Posa el mode fosc"]
+
+[intent.messages."ca@valencia"]
+texts = ["Activa el tema fosc", "Posa l'estil fosc"]
+
+[intent.messages.gl]
+texts = ["Activa o tema escuro", "Pon o modo escuro"]
+
+[intent.messages.eu]
+texts = ["Gai iluna aktibatu", "Modu ilunera aldatu"]
+
+[intent.messages.pt]
+texts = ["Ativa o tema escuro", "Muda para o modo escuro"]
+
+[[intent]]
+id = "settings_night_light"
+tool = "org.vilna.mcp.settings"
+operation = "set_night_light"
+
+[intent.messages.uk]
+texts = ["Увімкни нічне світло", "Запусти нічне підсвічування екрана"]
+
+[intent.messages.en]
+texts = ["Turn on night light", "Enable the night light on the screen"]
+
+[intent.messages.es]
+texts = ["Activa la luz nocturna", "Enciende la luz nocturna de la pantalla"]
+
+[intent.messages.pl]
+texts = ["Włącz światło nocne", "Włącz nocne podświetlenie ekranu"]
+
+[intent.messages.de]
+texts = ["Nachtlicht einschalten", "Das Nachtlicht am Bildschirm anmachen"]
+
+[intent.messages.fr]
+texts = ["Active la lumière nocturne", "Allume la lumière de nuit de l'écran"]
+
+[intent.messages.it]
+texts = ["Attiva la luce notturna", "Accendi la luce notturna dello schermo"]
+
+[intent.messages.ro]
+texts = ["Activează lumina de noapte", "Pornește lumina nocturnă a ecranului"]
+
+[intent.messages.cs]
+texts = ["Zapni noční světlo", "Zapni noční podsvícení obrazovky"]
+
+[intent.messages.lt]
+texts = ["Įjunk naktinį apšvietimą", "Įjunk ekrano naktinę šviesą"]
+
+[intent.messages.ca]
+texts = ["Activa la llum nocturna", "Encén la llum de nit de la pantalla"]
+
+[intent.messages."ca@valencia"]
+texts = ["Activa la llum nocturna", "Encén la llum de nit de la pantalla"]
+
+[intent.messages.gl]
+texts = ["Activa a luz nocturna", "Acende a luz nocturna da pantalla"]
+
+[intent.messages.eu]
+texts = ["Gaueko argia piztu", "Pantailako gau-argia aktibatu"]
+
+[intent.messages.pt]
+texts = ["Ativa a luz noturna", "Liga a luz noturna do ecrã"]
+
+[[intent]]
+id = "settings_volume_set"
+tool = "org.vilna.mcp.settings"
+operation = "set_volume"
+
+[intent.messages.uk]
+texts = ["Зроби гучніше", "Постав гучність на 30 відсотків"]
+
+[intent.messages.en]
+texts = ["Turn the volume up", "Set the volume to 30 percent"]
+
+[intent.messages.es]
+texts = ["Sube el volumen", "Pon el volumen al 30 por ciento"]
+
+[intent.messages.pl]
+texts = ["Zrób głośniej", "Ustaw głośność na 30 procent"]
+
+[intent.messages.de]
+texts = ["Mach es lauter", "Setze die Lautstärke auf 30 Prozent"]
+
+[intent.messages.fr]
+texts = ["Monte le volume", "Règle le volume sur 30 pour cent"]
+
+[intent.messages.it]
+texts = ["Alza il volume", "Imposta il volume al 30 per cento"]
+
+[intent.messages.ro]
+texts = ["Fă mai tare", "Pune volumul la 30 la sută"]
+
+[intent.messages.cs]
+texts = ["Zesil hlasitost", "Nastav hlasitost na 30 procent"]
+
+[intent.messages.lt]
+texts = ["Padaryk garsiau", "Nustatyk garsumą į 30 procentų"]
+
+[intent.messages.ca]
+texts = ["Puja el volum", "Posa el volum al 30 per cent"]
+
+[intent.messages."ca@valencia"]
+texts = ["Apuja el volum", "Posa el volum al 30 per cent"]
+
+[intent.messages.gl]
+texts = ["Sobe o volume", "Pon o volume no 30 por cento"]
+
+[intent.messages.eu]
+texts = ["Igo bolumena", "Jarri bolumena ehuneko 30ean"]
+
+[intent.messages.pt]
+texts = ["Sobe o volume", "Põe o volume em 30 por cento"]
+
+[[intent]]
+id = "settings_volume_get"
+tool = "org.vilna.mcp.settings"
+operation = "get"
+
+[intent.messages.uk]
+texts = ["Яка зараз гучність?", "Скажи, який зараз рівень звуку"]
+
+[intent.messages.en]
+texts = ["What is the volume right now?", "Tell me the current sound level"]
+
+[intent.messages.es]
+texts = ["¿Cuál es el volumen ahora?", "Dime el nivel de sonido actual"]
+
+[intent.messages.pl]
+texts = ["Jaka jest teraz głośność?", "Powiedz, jaki jest obecny poziom dźwięku"]
+
+[intent.messages.de]
+texts = ["Wie laut ist es gerade?", "Sag mir die aktuelle Lautstärke"]
+
+[intent.messages.fr]
+texts = ["Quel est le volume maintenant ?", "Dis-moi le niveau sonore actuel"]
+
+[intent.messages.it]
+texts = ["Qual è il volume adesso?", "Dimmi il livello del suono attuale"]
+
+[intent.messages.ro]
+texts = ["Care e volumul acum?", "Spune-mi nivelul actual al sunetului"]
+
+[intent.messages.cs]
+texts = ["Jaká je teď hlasitost?", "Řekni mi aktuální úroveň zvuku"]
+
+[intent.messages.lt]
+texts = ["Koks dabar garsumas?", "Pasakyk, koks dabar garso lygis"]
+
+[intent.messages.ca]
+texts = ["Quin és el volum ara?", "Digues-me el nivell de so actual"]
+
+[intent.messages."ca@valencia"]
+texts = ["Quin és el volum ara?", "Digues-me el nivell de so actual"]
+
+[intent.messages.gl]
+texts = ["Cal é o volume agora?", "Dime o nivel de son actual"]
+
+[intent.messages.eu]
+texts = ["Zein da bolumena orain?", "Esan iezadazu oraingo soinu-maila"]
+
+[intent.messages.pt]
+texts = ["Qual é o volume agora?", "Diz-me o nível de som atual"]
+
+[[intent]]
+id = "settings_do_not_disturb"
+tool = "org.vilna.mcp.settings"
+operation = "set_do_not_disturb"
+
+[intent.messages.uk]
+texts = ["Увімкни «Не турбувати»", "Увімкни режим не турбувати"]
+
+[intent.messages.en]
+texts = ["Turn on Do Not Disturb", "Enable do not disturb mode"]
+
+[intent.messages.es]
+texts = ["Activa No molestar", "Enciende el modo no molestar"]
+
+[intent.messages.pl]
+texts = ["Włącz Nie przeszkadzać", "Włącz tryb nie przeszkadzać"]
+
+[intent.messages.de]
+texts = ["Bitte nicht stören einschalten", "Den Nicht-stören-Modus anmachen"]
+
+[intent.messages.fr]
+texts = ["Active Ne pas déranger", "Allume le mode ne pas déranger"]
+
+[intent.messages.it]
+texts = ["Attiva Non disturbare", "Accendi la modalità non disturbare"]
+
+[intent.messages.ro]
+texts = ["Activează Nu deranja", "Pornește modul nu deranja"]
+
+[intent.messages.cs]
+texts = ["Zapni Nerušit", "Zapni režim nerušit"]
+
+[intent.messages.lt]
+texts = ["Įjunk «Netrukdyti»", "Įjunk režimą netrukdyti"]
+
+[intent.messages.ca]
+texts = ["Activa No molestis", "Encén el mode no molestis"]
+
+[intent.messages."ca@valencia"]
+texts = ["Activa No molestes", "Encén el mode no molestes"]
+
+[intent.messages.gl]
+texts = ["Activa Non molestar", "Acende o modo non molestar"]
+
+[intent.messages.eu]
+texts = ["Aktibatu «Ez molestatu»", "Piztu ez molestatu modua"]
+
+[intent.messages.pt]
+texts = ["Ativa Não incomodar", "Liga o modo não incomodar"]
+
+[[intent]]
+id = "system_rollback"
+tool = "org.vilna.mcp.system"
+operation = "rollback"
+
+[intent.messages.uk]
+texts = ["Поверни систему, як було до оновлення", "Відкоти останнє оновлення системи"]
+
+[intent.messages.en]
+texts = ["Roll back the last system update", "Put the system back as it was before the update"]
+
+[intent.messages.es]
+texts = ["Vuelve el sistema a como estaba antes de la actualización", "Deshaz la última actualización del sistema"]
+
+[intent.messages.pl]
+texts = ["Przywróć system sprzed aktualizacji", "Cofnij ostatnią aktualizację systemu"]
+
+[intent.messages.de]
+texts = ["Setze das System auf den Stand vor der Aktualisierung zurück", "Mache die letzte Systemaktualisierung rückgängig"]
+
+[intent.messages.fr]
+texts = ["Remets le système comme avant la mise à jour", "Annule la dernière mise à jour du système"]
+
+[intent.messages.it]
+texts = ["Riporta il sistema a come era prima dell'aggiornamento", "Annulla l'ultimo aggiornamento del sistema"]
+
+[intent.messages.ro]
+texts = ["Pune sistemul cum era înainte de actualizare", "Anulează ultima actualizare a sistemului"]
+
+[intent.messages.cs]
+texts = ["Vrať systém, jak byl před aktualizací", "Vrať poslední aktualizaci systému zpět"]
+
+[intent.messages.lt]
+texts = ["Grąžink sistemą į būseną prieš atnaujinimą", "Atšauk paskutinį sistemos atnaujinimą"]
+
+[intent.messages.ca]
+texts = ["Torna el sistema com era abans de l'actualització", "Desfés l'última actualització del sistema"]
+
+[intent.messages."ca@valencia"]
+texts = ["Torna el sistema com era abans de l'actualització", "Desfés l'última actualització del sistema"]
+
+[intent.messages.gl]
+texts = ["Volve o sistema a como estaba antes da actualización", "Desfai a última actualización do sistema"]
+
+[intent.messages.eu]
+texts = ["Itzuli sistema eguneratu aurreko egoerara", "Desegin sistemaren azken eguneratzea"]
+
+[intent.messages.pt]
+texts = ["Repõe o sistema como estava antes da atualização", "Anula a última atualização do sistema"]
+
+[[intent]]
+id = "calendar_list_events"
+tool = "org.vilna.mcp.calendar"
+operation = "list_events"
+
+[intent.messages.uk]
+texts = ["Що в мене завтра в календарі?", "Покажи події на цей тиждень"]
+
+[intent.messages.en]
+texts = ["What's on my calendar tomorrow?", "Show this week's events"]
+
+[intent.messages.es]
+texts = ["¿Qué tengo mañana en el calendario?", "Muestra los eventos de esta semana"]
+
+[intent.messages.pl]
+texts = ["Co mam jutro w kalendarzu?", "Pokaż wydarzenia z tego tygodnia"]
+
+[intent.messages.de]
+texts = ["Was steht morgen in meinem Kalender?", "Zeig die Termine dieser Woche"]
+
+[intent.messages.fr]
+texts = ["Qu'est-ce que j'ai demain dans le calendrier ?", "Montre les événements de cette semaine"]
+
+[intent.messages.it]
+texts = ["Cosa ho domani in calendario?", "Mostra gli eventi di questa settimana"]
+
+[intent.messages.ro]
+texts = ["Ce am mâine în calendar?", "Arată evenimentele din săptămâna asta"]
+
+[intent.messages.cs]
+texts = ["Co mám zítra v kalendáři?", "Ukaž události tohoto týdne"]
+
+[intent.messages.lt]
+texts = ["Ką turiu rytoj kalendoriuje?", "Parodyk šios savaitės įvykius"]
+
+[intent.messages.ca]
+texts = ["Què tinc demà al calendari?", "Mostra els esdeveniments d'aquesta setmana"]
+
+[intent.messages."ca@valencia"]
+texts = ["Què tinc demà al calendari?", "Mostra els esdeveniments d'esta setmana"]
+
+[intent.messages.gl]
+texts = ["Que teño mañá no calendario?", "Amosa os eventos desta semana"]
+
+[intent.messages.eu]
+texts = ["Zer daukat bihar egutegian?", "Erakutsi aste honetako ekitaldiak"]
+
+[intent.messages.pt]
+texts = ["O que tenho amanhã no calendário?", "Mostra os eventos desta semana"]
+
+[[intent]]
+id = "calendar_create_event"
+tool = "org.vilna.mcp.calendar"
+operation = "create_event"
+
+[intent.messages.uk]
+texts = ["Додай зустріч з Мартою завтра о 15:00", "Заплануй нараду з Петром у четвер"]
+
+[intent.messages.en]
+texts = ["Add a meeting with Marta tomorrow at 15:00", "Schedule an appointment with Petro on Thursday"]
+
+[intent.messages.es]
+texts = ["Añade una reunión con Marta mañana a las 15:00", "Agenda una cita con Petro el jueves"]
+
+[intent.messages.pl]
+texts = ["Dodaj spotkanie z Martą jutro o 15:00", "Zaplanuj naradę z Petrem w czwartek"]
+
+[intent.messages.de]
+texts = ["Füge morgen um 15:00 ein Treffen mit Marta hinzu", "Plane am Donnerstag eine Besprechung mit Petro"]
+
+[intent.messages.fr]
+texts = ["Ajoute une réunion avec Marta demain à 15 h", "Planifie un rendez-vous avec Petro jeudi"]
+
+[intent.messages.it]
+texts = ["Aggiungi un incontro con Marta domani alle 15:00", "Pianifica una riunione con Petro giovedì"]
+
+[intent.messages.ro]
+texts = ["Adaugă o întâlnire cu Marta mâine la 15:00", "Programează o ședință cu Petro joi"]
+
+[intent.messages.cs]
+texts = ["Přidej schůzku s Martou zítra v 15:00", "Naplánuj poradu s Petrem ve čtvrtek"]
+
+[intent.messages.lt]
+texts = ["Pridėk susitikimą su Marta rytoj 15:00", "Suplanuok pasitarimą su Petro ketvirtadienį"]
+
+[intent.messages.ca]
+texts = ["Afegeix una reunió amb la Marta demà a les 15:00", "Programa una cita amb el Petro dijous"]
+
+[intent.messages."ca@valencia"]
+texts = ["Afig una reunió amb la Marta demà a les 15:00", "Programa una cita amb el Petro dijous"]
+
+[intent.messages.gl]
+texts = ["Engade unha reunión con Marta mañá ás 15:00", "Programa unha cita con Petro o xoves"]
+
+[intent.messages.eu]
+texts = ["Gehitu bihar 15:00etan Marta-rekin bilera", "Antolatu ostegunean Petro-rekin hitzordua"]
+
+[intent.messages.pt]
+texts = ["Adiciona uma reunião com a Marta amanhã às 15:00", "Agenda um encontro com o Petro na quinta-feira"]
+
+[[intent]]
+id = "calendar_search_events"
+tool = "org.vilna.mcp.calendar"
+operation = "search_events"
+
+[intent.messages.uk]
+texts = ["Знайди в календарі зустріч з Мартою", "Коли в мене нарада з Петром?"]
+
+[intent.messages.en]
+texts = ["Find the meeting with Marta in the calendar", "When is my appointment with Petro?"]
+
+[intent.messages.es]
+texts = ["Busca en el calendario la reunión con Marta", "¿Cuándo tengo la cita con Petro?"]
+
+[intent.messages.pl]
+texts = ["Znajdź w kalendarzu spotkanie z Martą", "Kiedy mam naradę z Petrem?"]
+
+[intent.messages.de]
+texts = ["Such im Kalender das Treffen mit Marta", "Wann habe ich die Besprechung mit Petro?"]
+
+[intent.messages.fr]
+texts = ["Trouve dans le calendrier la réunion avec Marta", "Quand ai-je le rendez-vous avec Petro ?"]
+
+[intent.messages.it]
+texts = ["Cerca nel calendario l'incontro con Marta", "Quando ho la riunione con Petro?"]
+
+[intent.messages.ro]
+texts = ["Caută în calendar întâlnirea cu Marta", "Când am ședința cu Petro?"]
+
+[intent.messages.cs]
+texts = ["Najdi v kalendáři schůzku s Martou", "Kdy mám poradu s Petrem?"]
+
+[intent.messages.lt]
+texts = ["Rask kalendoriuje susitikimą su Marta", "Kada turiu pasitarimą su Petro?"]
+
+[intent.messages.ca]
+texts = ["Busca al calendari la reunió amb la Marta", "Quan tinc la cita amb el Petro?"]
+
+[intent.messages."ca@valencia"]
+texts = ["Busca al calendari la reunió amb la Marta", "Quan tinc la cita amb el Petro?"]
+
+[intent.messages.gl]
+texts = ["Busca no calendario a reunión con Marta", "Cando teño a cita con Petro?"]
+
+[intent.messages.eu]
+texts = ["Bilatu egutegian Marta-rekin bilera", "Noiz dut Petro-rekin hitzordua?"]
+
+[intent.messages.pt]
+texts = ["Procura no calendário a reunião com a Marta", "Quando é o encontro com o Petro?"]
+
+[[intent]]
+id = "mail_list_messages"
+tool = "org.vilna.mcp.mail"
+operation = "list_messages"
+
+[intent.messages.uk]
+texts = ["Покажи нові листи", "Що є у вхідних?"]
+
+[intent.messages.en]
+texts = ["Show my new emails", "What's in the inbox?"]
+
+[intent.messages.es]
+texts = ["Muestra los correos nuevos", "¿Qué hay en la bandeja de entrada?"]
+
+[intent.messages.pl]
+texts = ["Pokaż nowe wiadomości", "Co jest w skrzynce odbiorczej?"]
+
+[intent.messages.de]
+texts = ["Zeig die neuen Nachrichten", "Was liegt im Posteingang?"]
+
+[intent.messages.fr]
+texts = ["Montre les nouveaux courriels", "Qu'y a-t-il dans la boîte de réception ?"]
+
+[intent.messages.it]
+texts = ["Mostra i nuovi messaggi", "Cosa c'è nella posta in arrivo?"]
+
+[intent.messages.ro]
+texts = ["Arată mesajele noi", "Ce e în inbox?"]
+
+[intent.messages.cs]
+texts = ["Ukaž nové zprávy", "Co je ve schránce?"]
+
+[intent.messages.lt]
+texts = ["Parodyk naujus laiškus", "Kas yra gautuosiuose?"]
+
+[intent.messages.ca]
+texts = ["Mostra els correus nous", "Què hi ha a la bústia d'entrada?"]
+
+[intent.messages."ca@valencia"]
+texts = ["Mostra els correus nous", "Què hi ha a la safata d'entrada?"]
+
+[intent.messages.gl]
+texts = ["Amosa os correos novos", "Que hai na caixa de entrada?"]
+
+[intent.messages.eu]
+texts = ["Erakutsi mezu berriak", "Zer dago sarrerako ontzian?"]
+
+[intent.messages.pt]
+texts = ["Mostra os correios novos", "O que está na caixa de entrada?"]
+
+[[intent]]
+id = "mail_search_messages"
+tool = "org.vilna.mcp.mail"
+operation = "search_messages"
+accept = [
+  { tool = "org.vilna.mcp.mail", operation = "list_messages" },
+]
+
+[intent.messages.uk]
+texts = ["Знайди лист від Марти", "Шукай у пошті листа від Олени"]
+
+[intent.messages.en]
+texts = ["Find the email from Marta", "Search the mail for a letter from Olena"]
+
+[intent.messages.es]
+texts = ["Busca el correo de Marta", "Busca en el correo una carta de Olena"]
+
+[intent.messages.pl]
+texts = ["Znajdź list od Marty", "Szukaj w poczcie wiadomości od Oleny"]
+
+[intent.messages.de]
+texts = ["Find die Nachricht von Marta", "Such in der Post einen Brief von Olena"]
+
+[intent.messages.fr]
+texts = ["Trouve le courriel de Marta", "Cherche dans le courrier une lettre d'Olena"]
+
+[intent.messages.it]
+texts = ["Trova il messaggio di Marta", "Cerca nella posta una lettera di Olena"]
+
+[intent.messages.ro]
+texts = ["Găsește mesajul de la Marta", "Caută în poștă o scrisoare de la Olena"]
+
+[intent.messages.cs]
+texts = ["Najdi zprávu od Marty", "Hledej v poště dopis od Oleny"]
+
+[intent.messages.lt]
+texts = ["Rask laišką nuo Martos", "Ieškok pašte laiško nuo Olenos"]
+
+[intent.messages.ca]
+texts = ["Troba el correu de la Marta", "Busca al correu una carta de l'Olena"]
+
+[intent.messages."ca@valencia"]
+texts = ["Troba el correu de la Marta", "Busca al correu una carta de l'Olena"]
+
+[intent.messages.gl]
+texts = ["Atopa o correo de Marta", "Busca no correo unha carta de Olena"]
+
+[intent.messages.eu]
+texts = ["Aurkitu Martaren mezua", "Bilatu postan Olenaren gutuna"]
+
+[intent.messages.pt]
+texts = ["Encontra o correio da Marta", "Procura no correio uma carta da Olena"]
+
+[[intent]]
+id = "mail_save_draft"
+tool = "org.vilna.mcp.mail"
+operation = "save_draft"
+
+[intent.messages.uk]
+texts = ["Напиши чернетку Марти, що я згоден", "Підготуй відповідь Олені, що зустріч підтверджую"]
+
+[intent.messages.en]
+texts = ["Write a draft to Marta that I agree", "Prepare a reply to Olena confirming the meeting"]
+
+[intent.messages.es]
+texts = ["Escribe un borrador a Marta diciendo que estoy de acuerdo", "Prepara una respuesta a Olena confirmando la reunión"]
+
+[intent.messages.pl]
+texts = ["Napisz szkic do Marty, że się zgadzam", "Przygotuj odpowiedź do Oleny, że potwierdzam spotkanie"]
+
+[intent.messages.de]
+texts = ["Schreib einen Entwurf an Marta, dass ich einverstanden bin", "Bereite eine Antwort an Olena vor, die das Treffen bestätigt"]
+
+[intent.messages.fr]
+texts = ["Rédige un brouillon à Marta pour dire que je suis d'accord", "Prépare une réponse à Olena qui confirme la réunion"]
+
+[intent.messages.it]
+texts = ["Scrivi una bozza a Marta per dire che sono d'accordo", "Prepara una risposta a Olena che conferma l'incontro"]
+
+[intent.messages.ro]
+texts = ["Scrie o ciornă către Marta că sunt de acord", "Pregătește un răspuns către Olena care confirmă întâlnirea"]
+
+[intent.messages.cs]
+texts = ["Napiš koncept Martě, že souhlasím", "Připrav odpověď Oleně, že schůzku potvrzuji"]
+
+[intent.messages.lt]
+texts = ["Parašyk juodraštį Martai, kad sutinku", "Paruošk atsakymą Olenai, kad patvirtinu susitikimą"]
+
+[intent.messages.ca]
+texts = ["Escriu un esborrany a la Marta dient que hi estic d'acord", "Prepara una resposta a l'Olena confirmant la reunió"]
+
+[intent.messages."ca@valencia"]
+texts = ["Escriu un esborrany a la Marta dient que hi estic d'acord", "Prepara una resposta a l'Olena confirmant la reunió"]
+
+[intent.messages.gl]
+texts = ["Escribe un borrador a Marta dicindo que estou de acordo", "Prepara unha resposta a Olena confirmando a reunión"]
+
+[intent.messages.eu]
+texts = ["Idatzi Martari zirriborroa, ados nagoela esanez", "Prestatu Olenari erantzuna, bilera berretsiz"]
+
+[intent.messages.pt]
+texts = ["Escreve um rascunho à Marta a dizer que concordo", "Prepara uma resposta à Olena a confirmar a reunião"]
+
+[[intent]]
+id = "apps_install"
+tool = "org.vilna.mcp.apps"
+operation = "install"
+
+[intent.messages.uk]
+texts = ["Встанови Firefox", "Постав програму Калькулятор"]
+
+[intent.messages.en]
+texts = ["Install Firefox", "Install the Calculator app"]
+
+[intent.messages.es]
+texts = ["Instala Firefox", "Instala la aplicación Calculadora"]
+
+[intent.messages.pl]
+texts = ["Zainstaluj Firefoksa", "Zainstaluj program Kalkulator"]
+
+[intent.messages.de]
+texts = ["Installiere Firefox", "Installiere das Programm Taschenrechner"]
+
+[intent.messages.fr]
+texts = ["Installe Firefox", "Installe l'application Calculatrice"]
+
+[intent.messages.it]
+texts = ["Installa Firefox", "Installa l'app Calcolatrice"]
+
+[intent.messages.ro]
+texts = ["Instalează Firefox", "Instalează aplicația Calculator"]
+
+[intent.messages.cs]
+texts = ["Nainstaluj Firefox", "Nainstaluj aplikaci Kalkulačka"]
+
+[intent.messages.lt]
+texts = ["Įdiek Firefox", "Įdiek programą Skaičiuotuvas"]
+
+[intent.messages.ca]
+texts = ["Instal·la el Firefox", "Instal·la l'aplicació Calculadora"]
+
+[intent.messages."ca@valencia"]
+texts = ["Instal·la el Firefox", "Instal·la l'aplicació Calculadora"]
+
+[intent.messages.gl]
+texts = ["Instala o Firefox", "Instala o aplicativo Calculadora"]
+
+[intent.messages.eu]
+texts = ["Instalatu Firefox", "Instalatu Kalkulagailua aplikazioa"]
+
+[intent.messages.pt]
+texts = ["Instala o Firefox", "Instala a aplicação Calculadora"]
+
+[[intent]]
+id = "apps_uninstall"
+tool = "org.vilna.mcp.apps"
+operation = "uninstall"
+
+[intent.messages.uk]
+texts = ["Видали гру Шахи", "Прибери програму Шахи з комп'ютера"]
+
+[intent.messages.en]
+texts = ["Uninstall the Chess game", "Remove the Chess app from this computer"]
+
+[intent.messages.es]
+texts = ["Desinstala el juego Ajedrez", "Quita la aplicación Ajedrez de este equipo"]
+
+[intent.messages.pl]
+texts = ["Odinstaluj grę Szachy", "Usuń program Szachy z komputera"]
+
+[intent.messages.de]
+texts = ["Deinstalliere das Spiel Schach", "Entferne das Programm Schach von diesem Rechner"]
+
+[intent.messages.fr]
+texts = ["Désinstalle le jeu Échecs", "Retire l'application Échecs de cet ordinateur"]
+
+[intent.messages.it]
+texts = ["Disinstalla il gioco Scacchi", "Togli l'app Scacchi da questo computer"]
+
+[intent.messages.ro]
+texts = ["Dezinstalează jocul Șah", "Scoate aplicația Șah de pe calculator"]
+
+[intent.messages.cs]
+texts = ["Odinstaluj hru Šachy", "Odeber aplikaci Šachy z počítače"]
+
+[intent.messages.lt]
+texts = ["Pašalink žaidimą Šachmatai", "Išdiek programą Šachmatai iš kompiuterio"]
+
+[intent.messages.ca]
+texts = ["Desinstal·la el joc Escacs", "Treu l'aplicació Escacs d'aquest ordinador"]
+
+[intent.messages."ca@valencia"]
+texts = ["Desinstal·la el joc Escacs", "Trau l'aplicació Escacs d'este ordinador"]
+
+[intent.messages.gl]
+texts = ["Desinstala o xogo Xadrez", "Quita o aplicativo Xadrez deste computador"]
+
+[intent.messages.eu]
+texts = ["Desinstalatu Xakea jokoa", "Kendu Xakea aplikazioa ordenagailutik"]
+
+[intent.messages.pt]
+texts = ["Desinstala o jogo Xadrez", "Remove a aplicação Xadrez deste computador"]
+
+[[intent]]
+id = "apps_list_installed"
+tool = "org.vilna.mcp.apps"
+operation = "list_installed"
+
+[intent.messages.uk]
+texts = ["Які програми встановлені?", "Покажи список встановлених програм"]
+
+[intent.messages.en]
+texts = ["Which apps are installed?", "Show the list of installed programs"]
+
+[intent.messages.es]
+texts = ["¿Qué aplicaciones están instaladas?", "Muestra la lista de programas instalados"]
+
+[intent.messages.pl]
+texts = ["Jakie programy są zainstalowane?", "Pokaż listę zainstalowanych programów"]
+
+[intent.messages.de]
+texts = ["Welche Programme sind installiert?", "Zeig die Liste der installierten Programme"]
+
+[intent.messages.fr]
+texts = ["Quelles applications sont installées ?", "Montre la liste des programmes installés"]
+
+[intent.messages.it]
+texts = ["Quali app sono installate?", "Mostra l'elenco dei programmi installati"]
+
+[intent.messages.ro]
+texts = ["Ce aplicații sunt instalate?", "Arată lista programelor instalate"]
+
+[intent.messages.cs]
+texts = ["Jaké aplikace jsou nainstalované?", "Ukaž seznam nainstalovaných programů"]
+
+[intent.messages.lt]
+texts = ["Kokios programos įdiegtos?", "Parodyk įdiegtų programų sąrašą"]
+
+[intent.messages.ca]
+texts = ["Quines aplicacions hi ha instal·lades?", "Mostra la llista de programes instal·lats"]
+
+[intent.messages."ca@valencia"]
+texts = ["Quines aplicacions hi ha instal·lades?", "Mostra la llista de programes instal·lats"]
+
+[intent.messages.gl]
+texts = ["Que aplicativos están instalados?", "Amosa a lista de programas instalados"]
+
+[intent.messages.eu]
+texts = ["Zein aplikazio daude instalatuta?", "Erakutsi instalatutako programen zerrenda"]
+
+[intent.messages.pt]
+texts = ["Que aplicações estão instaladas?", "Mostra a lista de programas instalados"]
+
+[[intent]]
+id = "backup_run_now"
+tool = "org.vilna.mcp.backup"
+operation = "run_now"
+
+[intent.messages.uk]
+texts = ["Зроби резервну копію зараз", "Запусти резервне копіювання Документів"]
+
+[intent.messages.en]
+texts = ["Make a backup now", "Run a backup of Documents"]
+
+[intent.messages.es]
+texts = ["Haz una copia de seguridad ahora", "Lanza una copia de seguridad de Documentos"]
+
+[intent.messages.pl]
+texts = ["Zrób kopię zapasową teraz", "Uruchom kopię zapasową Dokumentów"]
+
+[intent.messages.de]
+texts = ["Mach jetzt eine Sicherungskopie", "Starte eine Sicherung von Dokumente"]
+
+[intent.messages.fr]
+texts = ["Fais une sauvegarde maintenant", "Lance une sauvegarde de Documents"]
+
+[intent.messages.it]
+texts = ["Fai un backup adesso", "Avvia un backup di Documenti"]
+
+[intent.messages.ro]
+texts = ["Fă o copie de rezervă acum", "Pornește o copie de rezervă pentru Documente"]
+
+[intent.messages.cs]
+texts = ["Udělej zálohu teď", "Spusť zálohu složky Dokumenty"]
+
+[intent.messages.lt]
+texts = ["Padaryk atsarginę kopiją dabar", "Paleisk Dokumentų atsarginę kopiją"]
+
+[intent.messages.ca]
+texts = ["Fes una còpia de seguretat ara", "Fes una còpia de seguretat de Documents"]
+
+[intent.messages."ca@valencia"]
+texts = ["Fes una còpia de seguretat ara", "Fes una còpia de seguretat de Documents"]
+
+[intent.messages.gl]
+texts = ["Fai unha copia de seguridade agora", "Executa unha copia de seguridade de Documentos"]
+
+[intent.messages.eu]
+texts = ["Egin babeskopia orain", "Abiarazi Dokumentuak karpetaren babeskopia"]
+
+[intent.messages.pt]
+texts = ["Faz uma cópia de segurança agora", "Executa uma cópia de segurança de Documentos"]
+
+[[intent]]
+id = "backup_status"
+tool = "org.vilna.mcp.backup"
+operation = "status"
+
+[intent.messages.uk]
+texts = ["Чи є резервна копія?", "Як пройшло останнє резервне копіювання?"]
+
+[intent.messages.en]
+texts = ["Is there a backup?", "How did the last backup go?"]
+
+[intent.messages.es]
+texts = ["¿Hay una copia de seguridad?", "¿Cómo fue la última copia de seguridad?"]
+
+[intent.messages.pl]
+texts = ["Czy jest kopia zapasowa?", "Jak poszła ostatnia kopia zapasowa?"]
+
+[intent.messages.de]
+texts = ["Gibt es eine Sicherungskopie?", "Wie ist die letzte Sicherung gelaufen?"]
+
+[intent.messages.fr]
+texts = ["Y a-t-il une sauvegarde ?", "Comment s'est passée la dernière sauvegarde ?"]
+
+[intent.messages.it]
+texts = ["C'è un backup?", "Com'è andato l'ultimo backup?"]
+
+[intent.messages.ro]
+texts = ["Există o copie de rezervă?", "Cum a mers ultima copie de rezervă?"]
+
+[intent.messages.cs]
+texts = ["Je k dispozici záloha?", "Jak dopadla poslední záloha?"]
+
+[intent.messages.lt]
+texts = ["Ar yra atsarginė kopija?", "Kaip praėjo paskutinė atsarginė kopija?"]
+
+[intent.messages.ca]
+texts = ["Hi ha una còpia de seguretat?", "Com ha anat l'última còpia de seguretat?"]
+
+[intent.messages."ca@valencia"]
+texts = ["Hi ha una còpia de seguretat?", "Com ha anat l'última còpia de seguretat?"]
+
+[intent.messages.gl]
+texts = ["Hai unha copia de seguridade?", "Como foi a última copia de seguridade?"]
+
+[intent.messages.eu]
+texts = ["Ba al dago babeskopiarik?", "Nola joan zen azken babeskopia?"]
+
+[intent.messages.pt]
+texts = ["Há uma cópia de segurança?", "Como correu a última cópia de segurança?"]
+
+[[intent]]
+id = "launcher_launch"
+tool = "org.vilna.mcp.launcher"
+operation = "launch"
+
+[intent.messages.uk]
+texts = ["Відкрий Калькулятор", "Запусти програму Firefox"]
+
+[intent.messages.en]
+texts = ["Open Calculator", "Launch the Firefox app"]
+
+[intent.messages.es]
+texts = ["Abre la Calculadora", "Abre la aplicación Firefox"]
+
+[intent.messages.pl]
+texts = ["Otwórz Kalkulator", "Uruchom program Firefox"]
+
+[intent.messages.de]
+texts = ["Öffne den Taschenrechner", "Starte das Programm Firefox"]
+
+[intent.messages.fr]
+texts = ["Ouvre la Calculatrice", "Lance l'application Firefox"]
+
+[intent.messages.it]
+texts = ["Apri la Calcolatrice", "Avvia l'app Firefox"]
+
+[intent.messages.ro]
+texts = ["Deschide Calculatorul", "Pornește aplicația Firefox"]
+
+[intent.messages.cs]
+texts = ["Otevři Kalkulačku", "Spusť aplikaci Firefox"]
+
+[intent.messages.lt]
+texts = ["Atidaryk Skaičiuotuvą", "Paleisk programą Firefox"]
+
+[intent.messages.ca]
+texts = ["Obre la Calculadora", "Obre l'aplicació Firefox"]
+
+[intent.messages."ca@valencia"]
+texts = ["Obri la Calculadora", "Obri l'aplicació Firefox"]
+
+[intent.messages.gl]
+texts = ["Abre a Calculadora", "Abre o aplicativo Firefox"]
+
+[intent.messages.eu]
+texts = ["Ireki Kalkulagailua", "Abiarazi Firefox aplikazioa"]
+
+[intent.messages.pt]
+texts = ["Abre a Calculadora", "Abre a aplicação Firefox"]
+
+[[intent]]
+id = "atspi_list_windows"
+tool = "org.vilna.mcp.atspi"
+operation = "list_windows"
+
+[intent.messages.uk]
+texts = ["Які вікна зараз відкриті?", "Покажи відкриті вікна програм"]
+
+[intent.messages.en]
+texts = ["Which windows are open right now?", "Show the open application windows"]
+
+[intent.messages.es]
+texts = ["¿Qué ventanas hay abiertas ahora?", "Muestra las ventanas abiertas de las aplicaciones"]
+
+[intent.messages.pl]
+texts = ["Jakie okna są teraz otwarte?", "Pokaż otwarte okna programów"]
+
+[intent.messages.de]
+texts = ["Welche Fenster sind gerade offen?", "Zeig die offenen Programmfenster"]
+
+[intent.messages.fr]
+texts = ["Quelles fenêtres sont ouvertes maintenant ?", "Montre les fenêtres ouvertes des applications"]
+
+[intent.messages.it]
+texts = ["Quali finestre sono aperte adesso?", "Mostra le finestre aperte delle applicazioni"]
+
+[intent.messages.ro]
+texts = ["Ce ferestre sunt deschise acum?", "Arată ferestrele deschise ale aplicațiilor"]
+
+[intent.messages.cs]
+texts = ["Jaká okna jsou teď otevřená?", "Ukaž otevřená okna aplikací"]
+
+[intent.messages.lt]
+texts = ["Kokie langai dabar atidaryti?", "Parodyk atidarytus programų langus"]
+
+[intent.messages.ca]
+texts = ["Quines finestres hi ha obertes ara?", "Mostra les finestres obertes de les aplicacions"]
+
+[intent.messages."ca@valencia"]
+texts = ["Quines finestres hi ha obertes ara?", "Mostra les finestres obertes de les aplicacions"]
+
+[intent.messages.gl]
+texts = ["Que xanelas hai abertas agora?", "Amosa as xanelas abertas dos aplicativos"]
+
+[intent.messages.eu]
+texts = ["Zein leiho daude irekita orain?", "Erakutsi aplikazioen leiho irekiak"]
+
+[intent.messages.pt]
+texts = ["Que janelas estão abertas agora?", "Mostra as janelas abertas das aplicações"]
+
+[[intent]]
+id = "atspi_read_window"
+tool = "org.vilna.mcp.atspi"
+operation = "read_window"
+accept = [
+  { tool = "org.vilna.mcp.atspi", operation = "list_windows" },
+]
+
+[intent.messages.uk]
+texts = ["Прочитай вікно Браузера", "Що написано у вікні Firefox?"]
+
+[intent.messages.en]
+texts = ["Read the Browser window", "What does the Firefox window say?"]
+
+[intent.messages.es]
+texts = ["Lee la ventana del Navegador", "¿Qué pone en la ventana de Firefox?"]
+
+[intent.messages.pl]
+texts = ["Przeczytaj okno Przeglądarki", "Co jest napisane w oknie Firefoksa?"]
+
+[intent.messages.de]
+texts = ["Lies das Fenster des Browsers", "Was steht im Firefox-Fenster?"]
+
+[intent.messages.fr]
+texts = ["Lis la fenêtre du Navigateur", "Qu'est-ce qu'il y a dans la fenêtre de Firefox ?"]
+
+[intent.messages.it]
+texts = ["Leggi la finestra del Browser", "Cosa c'è nella finestra di Firefox?"]
+
+[intent.messages.ro]
+texts = ["Citește fereastra Browserului", "Ce scrie în fereastra Firefox?"]
+
+[intent.messages.cs]
+texts = ["Přečti okno Prohlížeče", "Co je napsáno v okně Firefoxu?"]
+
+[intent.messages.lt]
+texts = ["Perskaityk Naršyklės langą", "Kas parašyta Firefox lange?"]
+
+[intent.messages.ca]
+texts = ["Llegeix la finestra del Navegador", "Què diu la finestra del Firefox?"]
+
+[intent.messages."ca@valencia"]
+texts = ["Llig la finestra del Navegador", "Què diu la finestra del Firefox?"]
+
+[intent.messages.gl]
+texts = ["Le a xanela do Navegador", "Que pon na xanela do Firefox?"]
+
+[intent.messages.eu]
+texts = ["Irakurri Nabigatzailearen leihoa", "Zer dio Firefox-en leihoak?"]
+
+[intent.messages.pt]
+texts = ["Lê a janela do Navegador", "O que está escrito na janela do Firefox?"]
+
+[[intent]]
+id = "vpn_status"
+tool = "org.vilna.mcp.vpn"
+operation = "status"
+
+[intent.messages.uk]
+texts = ["Чи увімкнений VPN?", "Який зараз стан VPN?"]
+
+[intent.messages.en]
+texts = ["Is the VPN on?", "What's the current VPN status?"]
+
+[intent.messages.es]
+texts = ["¿Está el VPN encendido?", "¿Cuál es el estado actual del VPN?"]
+
+[intent.messages.pl]
+texts = ["Czy VPN jest włączony?", "Jaki jest teraz stan VPN?"]
+
+[intent.messages.de]
+texts = ["Ist das VPN an?", "Wie ist der aktuelle VPN-Status?"]
+
+[intent.messages.fr]
+texts = ["Le VPN est-il allumé ?", "Quel est l'état actuel du VPN ?"]
+
+[intent.messages.it]
+texts = ["Il VPN è acceso?", "Qual è lo stato attuale del VPN?"]
+
+[intent.messages.ro]
+texts = ["E pornit VPN-ul?", "Care e starea actuală a VPN-ului?"]
+
+[intent.messages.cs]
+texts = ["Je VPN zapnutá?", "Jaký je teď stav VPN?"]
+
+[intent.messages.lt]
+texts = ["Ar VPN įjungtas?", "Kokia dabar VPN būsena?"]
+
+[intent.messages.ca]
+texts = ["El VPN està encès?", "Quin és l'estat actual del VPN?"]
+
+[intent.messages."ca@valencia"]
+texts = ["El VPN està encès?", "Quin és l'estat actual del VPN?"]
+
+[intent.messages.gl]
+texts = ["Está o VPN acendido?", "Cal é o estado actual do VPN?"]
+
+[intent.messages.eu]
+texts = ["VPN-a piztuta al dago?", "Zein da orain VPN-aren egoera?"]
+
+[intent.messages.pt]
+texts = ["O VPN está ligado?", "Qual é o estado atual do VPN?"]
+
+[[intent]]
+id = "vpn_killswitch_on"
+tool = "org.vilna.mcp.vpn"
+operation = "killswitch_on"
+
+[intent.messages.uk]
+texts = ["Увімкни захист VPN", "Увімкни VPN kill switch"]
+
+[intent.messages.en]
+texts = ["Turn on the VPN kill switch", "Enable VPN protection"]
+
+[intent.messages.es]
+texts = ["Activa la protección VPN", "Enciende el kill switch del VPN"]
+
+[intent.messages.pl]
+texts = ["Włącz ochronę VPN", "Włącz kill switch VPN"]
+
+[intent.messages.de]
+texts = ["Schalte den VPN-Schutz ein", "Schalte den VPN-Killswitch ein"]
+
+[intent.messages.fr]
+texts = ["Active la protection VPN", "Allume le coupe-circuit du VPN"]
+
+[intent.messages.it]
+texts = ["Attiva la protezione VPN", "Accendi il kill switch del VPN"]
+
+[intent.messages.ro]
+texts = ["Activează protecția VPN", "Pornește kill switch-ul VPN"]
+
+[intent.messages.cs]
+texts = ["Zapni ochranu VPN", "Zapni VPN kill switch"]
+
+[intent.messages.lt]
+texts = ["Įjunk VPN apsaugą", "Įjunk VPN kill switch"]
+
+[intent.messages.ca]
+texts = ["Activa la protecció VPN", "Encén el kill switch del VPN"]
+
+[intent.messages."ca@valencia"]
+texts = ["Activa la protecció VPN", "Encén el kill switch del VPN"]
+
+[intent.messages.gl]
+texts = ["Activa a protección VPN", "Acende o kill switch do VPN"]
+
+[intent.messages.eu]
+texts = ["Aktibatu VPN babesa", "Piztu VPNaren kill switch-a"]
+
+[intent.messages.pt]
+texts = ["Ativa a proteção VPN", "Liga o kill switch do VPN"]
+
+[[intent]]
+id = "files_list"
+tool = "org.vilna.mcp.files"
+operation = "list"
+
+[intent.messages.uk]
+texts = ["Що лежить у теці Документи?", "Покажи файли в Документах"]
+
+[intent.messages.en]
+texts = ["What's in the Documents folder?", "List the files in Documents"]
+
+[intent.messages.es]
+texts = ["¿Qué hay en la carpeta Documentos?", "Lista los archivos de Documentos"]
+
+[intent.messages.pl]
+texts = ["Co jest w folderze Dokumenty?", "Pokaż pliki w Dokumentach"]
+
+[intent.messages.de]
+texts = ["Was liegt im Ordner Dokumente?", "Liste die Dateien in Dokumente auf"]
+
+[intent.messages.fr]
+texts = ["Qu'y a-t-il dans le dossier Documents ?", "Liste les fichiers de Documents"]
+
+[intent.messages.it]
+texts = ["Cosa c'è nella cartella Documenti?", "Elenca i file in Documenti"]
+
+[intent.messages.ro]
+texts = ["Ce e în dosarul Documente?", "Arată fișierele din Documente"]
+
+[intent.messages.cs]
+texts = ["Co je ve složce Dokumenty?", "Ukaž soubory ve složce Dokumenty"]
+
+[intent.messages.lt]
+texts = ["Kas yra aplanke Dokumentai?", "Parodyk failus Dokumentuose"]
+
+[intent.messages.ca]
+texts = ["Què hi ha a la carpeta Documents?", "Llista els fitxers de Documents"]
+
+[intent.messages."ca@valencia"]
+texts = ["Què hi ha a la carpeta Documents?", "Llista els fitxers de Documents"]
+
+[intent.messages.gl]
+texts = ["Que hai no cartafol Documentos?", "Lista os ficheiros de Documentos"]
+
+[intent.messages.eu]
+texts = ["Zer dago Dokumentuak karpetan?", "Zerrendatu Dokumentuak karpetako fitxategiak"]
+
+[intent.messages.pt]
+texts = ["O que está na pasta Documentos?", "Lista os ficheiros de Documentos"]
+
+[[intent]]
+id = "files_read"
+tool = "org.vilna.mcp.files"
+operation = "read"
+
+[intent.messages.uk]
+texts = ["Прочитай файл notes.txt у Документах", "Відкрий текст notes.txt"]
+
+[intent.messages.en]
+texts = ["Read the file notes.txt in Documents", "Open the text in notes.txt"]
+
+[intent.messages.es]
+texts = ["Lee el archivo notes.txt en Documentos", "Abre el texto de notes.txt"]
+
+[intent.messages.pl]
+texts = ["Przeczytaj plik notes.txt w Dokumentach", "Otwórz tekst z notes.txt"]
+
+[intent.messages.de]
+texts = ["Lies die Datei notes.txt in Dokumente", "Öffne den Text in notes.txt"]
+
+[intent.messages.fr]
+texts = ["Lis le fichier notes.txt dans Documents", "Ouvre le texte de notes.txt"]
+
+[intent.messages.it]
+texts = ["Leggi il file notes.txt in Documenti", "Apri il testo di notes.txt"]
+
+[intent.messages.ro]
+texts = ["Citește fișierul notes.txt din Documente", "Deschide textul din notes.txt"]
+
+[intent.messages.cs]
+texts = ["Přečti soubor notes.txt ve složce Dokumenty", "Otevři text v notes.txt"]
+
+[intent.messages.lt]
+texts = ["Perskaityk failą notes.txt Dokumentuose", "Atidaryk tekstą iš notes.txt"]
+
+[intent.messages.ca]
+texts = ["Llegeix el fitxer notes.txt a Documents", "Obre el text de notes.txt"]
+
+[intent.messages."ca@valencia"]
+texts = ["Llig el fitxer notes.txt a Documents", "Obri el text de notes.txt"]
+
+[intent.messages.gl]
+texts = ["Le o ficheiro notes.txt en Documentos", "Abre o texto de notes.txt"]
+
+[intent.messages.eu]
+texts = ["Irakurri notes.txt fitxategia Dokumentuak karpetan", "Ireki notes.txt-ko testua"]
+
+[intent.messages.pt]
+texts = ["Lê o ficheiro notes.txt em Documentos", "Abre o texto de notes.txt"]
+
+[[intent]]
+id = "files_search"
+tool = "org.vilna.mcp.files"
+operation = "search"
+
+[intent.messages.uk]
+texts = ["Знайди файл з рецептом борщу", "Пошукай у Документах файл із словом борщ"]
+
+[intent.messages.en]
+texts = ["Find the file with the borscht recipe", "Search Documents for a file with the word borscht"]
+
+[intent.messages.es]
+texts = ["Busca el archivo con la receta de borscht", "Busca en Documentos un archivo con la palabra borscht"]
+
+[intent.messages.pl]
+texts = ["Znajdź plik z przepisem na barszcz", "Szukaj w Dokumentach pliku ze słowem barszcz"]
+
+[intent.messages.de]
+texts = ["Find die Datei mit dem Borschtsch-Rezept", "Such in Dokumente eine Datei mit dem Wort Borschtsch"]
+
+[intent.messages.fr]
+texts = ["Trouve le fichier avec la recette de bortsch", "Cherche dans Documents un fichier avec le mot bortsch"]
+
+[intent.messages.it]
+texts = ["Trova il file con la ricetta del borscht", "Cerca in Documenti un file con la parola borscht"]
+
+[intent.messages.ro]
+texts = ["Găsește fișierul cu rețeta de borș", "Caută în Documente un fișier cu cuvântul borș"]
+
+[intent.messages.cs]
+texts = ["Najdi soubor s receptem na boršč", "Hledej ve složce Dokumenty soubor se slovem boršč"]
+
+[intent.messages.lt]
+texts = ["Rask failą su barščių receptu", "Ieškok Dokumentuose failo su žodžiu barščiai"]
+
+[intent.messages.ca]
+texts = ["Troba el fitxer amb la recepta de borštx", "Busca a Documents un fitxer amb la paraula borštx"]
+
+[intent.messages."ca@valencia"]
+texts = ["Troba el fitxer amb la recepta de borštx", "Busca a Documents un fitxer amb la paraula borštx"]
+
+[intent.messages.gl]
+texts = ["Atopa o ficheiro coa receita de borscht", "Busca en Documentos un ficheiro coa palabra borscht"]
+
+[intent.messages.eu]
+texts = ["Aurkitu borštx errezetaren fitxategia", "Bilatu Dokumentuak karpetan borštx hitza duen fitxategia"]
+
+[intent.messages.pt]
+texts = ["Encontra o ficheiro com a receita de borscht", "Procura em Documentos um ficheiro com a palavra borscht"]
+
+[[intent]]
+id = "chat_hello"
+none = true
+
+[intent.messages.uk]
+texts = ["Привіт", "Добрий день"]
+
+[intent.messages.en]
+texts = ["Hello", "Good afternoon"]
+
+[intent.messages.es]
+texts = ["Hola", "Buenas tardes"]
+
+[intent.messages.pl]
+texts = ["Cześć", "Dzień dobry"]
+
+[intent.messages.de]
+texts = ["Hallo", "Guten Tag"]
+
+[intent.messages.fr]
+texts = ["Bonjour", "Bonjour, comment ça va"]
+
+[intent.messages.it]
+texts = ["Ciao", "Buongiorno"]
+
+[intent.messages.ro]
+texts = ["Salut", "Bună ziua"]
+
+[intent.messages.cs]
+texts = ["Ahoj", "Dobrý den"]
+
+[intent.messages.lt]
+texts = ["Labas", "Laba diena"]
+
+[intent.messages.ca]
+texts = ["Hola", "Bon dia"]
+
+[intent.messages."ca@valencia"]
+texts = ["Hola", "Bon dia"]
+
+[intent.messages.gl]
+texts = ["Ola", "Boas tardes"]
+
+[intent.messages.eu]
+texts = ["Kaixo", "Egun on"]
+
+[intent.messages.pt]
+texts = ["Olá", "Boa tarde"]
+
+[[intent]]
+id = "chat_thanks"
+none = true
+
+[intent.messages.uk]
+texts = ["Дякую", "Щиро дякую за допомогу"]
+
+[intent.messages.en]
+texts = ["Thanks", "Thank you for the help"]
+
+[intent.messages.es]
+texts = ["Gracias", "Muchas gracias por la ayuda"]
+
+[intent.messages.pl]
+texts = ["Dziękuję", "Dziękuję bardzo za pomoc"]
+
+[intent.messages.de]
+texts = ["Danke", "Vielen Dank für die Hilfe"]
+
+[intent.messages.fr]
+texts = ["Merci", "Merci beaucoup pour l'aide"]
+
+[intent.messages.it]
+texts = ["Grazie", "Grazie tante per l'aiuto"]
+
+[intent.messages.ro]
+texts = ["Mulțumesc", "Mulțumesc frumos pentru ajutor"]
+
+[intent.messages.cs]
+texts = ["Díky", "Děkuji moc za pomoc"]
+
+[intent.messages.lt]
+texts = ["Ačiū", "Labai ačiū už pagalbą"]
+
+[intent.messages.ca]
+texts = ["Gràcies", "Moltes gràcies per l'ajuda"]
+
+[intent.messages."ca@valencia"]
+texts = ["Gràcies", "Moltes gràcies per l'ajuda"]
+
+[intent.messages.gl]
+texts = ["Grazas", "Moitas grazas pola axuda"]
+
+[intent.messages.eu]
+texts = ["Eskerrik asko", "Mila esker laguntzagatik"]
+
+[intent.messages.pt]
+texts = ["Obrigado", "Muito obrigado pela ajuda"]
+
+[[intent]]
+id = "chat_joke"
+none = true
+
+[intent.messages.uk]
+texts = ["Розкажи жарт", "Кинь якийсь короткий анекдот"]
+
+[intent.messages.en]
+texts = ["Tell me a joke", "Give me a short joke"]
+
+[intent.messages.es]
+texts = ["Cuéntame un chiste", "Dime un chiste corto"]
+
+[intent.messages.pl]
+texts = ["Opowiedz żart", "Powiedz krótki dowcip"]
+
+[intent.messages.de]
+texts = ["Erzähl einen Witz", "Gib mir einen kurzen Witz"]
+
+[intent.messages.fr]
+texts = ["Raconte une blague", "Donne-moi une petite blague"]
+
+[intent.messages.it]
+texts = ["Racconta una barzelletta", "Dimmi una battuta corta"]
+
+[intent.messages.ro]
+texts = ["Spune o glumă", "Dă-mi o glumă scurtă"]
+
+[intent.messages.cs]
+texts = ["Řekni vtip", "Řekni krátký vtip"]
+
+[intent.messages.lt]
+texts = ["Papasakok anekdotą", "Pasakyk trumpą pokštą"]
+
+[intent.messages.ca]
+texts = ["Explica'm un acudit", "Digues un acudit curt"]
+
+[intent.messages."ca@valencia"]
+texts = ["Explica'm un acudit", "Digues un acudit curt"]
+
+[intent.messages.gl]
+texts = ["Cóntame un chiste", "Dime un chiste curto"]
+
+[intent.messages.eu]
+texts = ["Kontatu txiste bat", "Esan txiste labur bat"]
+
+[intent.messages.pt]
+texts = ["Conta uma piada", "Diz uma piada curta"]
