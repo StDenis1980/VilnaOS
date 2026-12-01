@@ -31,6 +31,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -57,6 +58,8 @@ from vilna_installer.vault import Vault  # noqa: E402
 APP_ID = "io.github.stdenis1980.VilnaInstaller.Chat"
 EXIT_CONFIRM, EXIT_CLOSED, EXIT_WIZARD = 0, 1, 3
 MIN_PASSWORD = 8
+# How long after the chat grows it keeps going to its end while the layout settles.
+FOLLOW_SECONDS = 0.5
 
 CSS = """
 .vilna-chat { background-color: @view_bg_color; }
@@ -273,10 +276,25 @@ class ChatWindow(Adw.ApplicationWindow):
         # up and the crash report buttons were out of sight. While the chat is at its
         # end, it stays there whatever the layout does; scrolled up by hand, it stays.
         self.at_end = True
+        # Build15.30 (VM, 2026-12-01): the layout itself moved the chat back while a
+        # new answer grew, and that read as the person scrolling up: the chat stopped
+        # at the end of the answer before. For a moment after the chat grows it goes on
+        # to its end, whatever the layout does, until the person scrolls.
+        self.follow_until = 0.0
+        self.follow_tick = 0
         adj = self.scroll.get_vadjustment()
         adj.connect("value-changed", self._on_scrolled)
         adj.connect("notify::upper", self._keep_end)
         adj.connect("notify::page-size", self._keep_end)
+        wheel = Gtk.EventControllerScroll(flags=Gtk.EventControllerScrollFlags.BOTH_AXES)
+        wheel.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
+        wheel.connect("scroll", self._person_scrolls)
+        self.scroll.add_controller(wheel)
+        press = Gtk.GestureClick()
+        press.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
+        press.connect("pressed", self._person_scrolls)
+        self.scroll.get_vscrollbar().add_controller(press)
+        self.scroll.connect("scroll-child", self._person_scrolls)
         self.scroll.add_css_class("vilna-chat")
         self.entry = Gtk.Entry(hexpand=True, has_frame=False, placeholder_text=_(conv.MESSAGE))
         self.entry.update_property([Gtk.AccessibleProperty.LABEL], [_(conv.MESSAGE)])
@@ -545,14 +563,39 @@ class ChatWindow(Adw.ApplicationWindow):
         self.at_end = True
         adj = self.scroll.get_vadjustment()
         adj.set_value(adj.get_upper())
+        self._follow_end()
         return False
 
     def _on_scrolled(self, adj) -> None:
+        if time.monotonic() < self.follow_until:
+            return  # the layout moving, not the person
         self.at_end = adj.get_value() >= adj.get_upper() - adj.get_page_size() - 2
 
     def _keep_end(self, adj, _pspec) -> None:
         if self.at_end:
             adj.set_value(adj.get_upper() - adj.get_page_size())
+            self._follow_end()
+
+    def _follow_end(self) -> None:
+        """Go on to the end on the next frames too: the layout may still move the chat."""
+        self.follow_until = time.monotonic() + FOLLOW_SECONDS
+        if not self.follow_tick:
+            self.follow_tick = self.scroll.add_tick_callback(self._on_follow_tick)
+
+    def _on_follow_tick(self, _widget, _clock) -> bool:
+        adj = self.scroll.get_vadjustment()
+        end = adj.get_upper() - adj.get_page_size()
+        if self.at_end and adj.get_value() < end:
+            adj.set_value(end)
+        if time.monotonic() < self.follow_until and self.at_end:
+            return GLib.SOURCE_CONTINUE
+        self.follow_tick = 0
+        return GLib.SOURCE_REMOVE
+
+    def _person_scrolls(self, *_args) -> bool:
+        """The wheel, the scroll bar or a key: the person decides where the chat is."""
+        self.follow_until = 0.0
+        return False
 
     def _show(self, reply: conv.Reply) -> None:
         section = SECTION_OF_STEP.get(reply.step.key or "")
@@ -639,6 +682,7 @@ class ChatWindow(Adw.ApplicationWindow):
 
     def _bring_into_view(self, widget: Gtk.Widget) -> None:
         """Scroll the chat just enough that the focused widget is seen."""
+        self._person_scrolls()
         ok, bounds = widget.compute_bounds(self.list)
         if not ok:
             return
@@ -767,7 +811,6 @@ class ChatWindow(Adw.ApplicationWindow):
         about = Gtk.Label(label=_(conv.CRASH_EXPLAIN), xalign=0, wrap=True, max_width_chars=60)
         card.append(about)
         chosen = (plan.get("privacy") or {}).get("crash_reports")
-        first = None
         for answer, (title, hint) in conv.CRASH_ANSWERS.items():
             row = Gtk.Box(spacing=12)
             # The same look for all three: no answer is suggested.
@@ -782,15 +825,16 @@ class ChatWindow(Adw.ApplicationWindow):
             row.append(button)
             row.append(note)
             card.append(row)
-            first = first or button
         what = Gtk.Expander(label=_(conv.CRASH_WHAT))
         sample = Gtk.Label(label=conv.CRASH_EXAMPLE, xalign=0, selectable=True)
         sample.add_css_class("monospace")
         what.set_child(sample)
         card.append(what)
         self.list.append(card)
-        if first is not None:
-            GLib.idle_add(_once(first.grab_focus))
+        # Build15.30 (VM, 2026-12-01): the focus went to «Send automatically», and one
+        # stray Enter after the time question would have answered for the person. No
+        # answer is suggested (ADR 0018), so none has the focus: Tab reaches them.
+        GLib.idle_add(_once(self.entry.grab_focus))
 
     def _on_crash_answer(self, _button, answer: str, card) -> None:
         if self.busy:

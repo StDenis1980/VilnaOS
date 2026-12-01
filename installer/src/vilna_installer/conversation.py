@@ -1116,6 +1116,14 @@ class Conversation:
             question = self.question(BY_KEY["time"]) or ""
             if any(_agrees(s, asked.endswith(question)) for s in said):
                 return self._save("plan_set_time", self._suggested_time())
+        if step == "encryption":
+            # Build15.30 (VM, 2026-12-01): to «так» after the question that suggests a
+            # way, the model asked again after 180 s. «Yes» is the suggested way.
+            question = self.question(BY_KEY["encryption"]) or ""
+            if any(_agrees(s, asked.endswith(question)) for s in said):
+                best = next((c for c in self._encryption_choices() if c.tag == "recommended"), None)
+                if best is not None and best.function:
+                    return self._save(best.function, best.args)
         return None
 
     def _disks(self) -> list[dict[str, Any]]:
@@ -1127,10 +1135,18 @@ class Conversation:
             ok, data = self.tools.call("disks_survey")
             if ok and isinstance(data, dict):
                 self.state.survey = data
+        # Build15.30 (VM, 2026-12-01): a small read-only USB disk was offered next to the
+        # empty 60 GB one, so there was no «one disk» to say yes to. A disk the plan
+        # refuses (read-only, under its minimum) is not an answer.
+        from vilna_mcp_installer.plan import MIN_SYSTEM
+
         return [
             d
             for d in (self.state.survey or {}).get("disks", [])
-            if not d.get("boot_medium") and isinstance(d.get("size"), int) and d["size"] > 0
+            if not d.get("boot_medium")
+            and not d.get("read_only")
+            and isinstance(d.get("size"), int)
+            and d["size"] >= MIN_SYSTEM
         ]
 
     def _only_disk(self) -> dict[str, Any] | None:
