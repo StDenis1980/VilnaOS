@@ -24,7 +24,7 @@
 # written to the Windows disk: "laptop" reads attributes and links only.
 # The report stays on this machine (./windisk-report.txt).
 
-set -u
+set -euo pipefail
 
 HERE=$(cd "$(dirname "$0")" && pwd)
 REPO=$(cd "$HERE/../.." && pwd)            # windisk/
@@ -59,6 +59,8 @@ setup() {
     if rpm -q vilna-windisk >/dev/null 2>&1; then
         echo "vilna-windisk is installed; nothing to set up"
     else
+        # What the RPM would install; /etc so that cleanup can take it back
+        # without a new snapshot (the marker file says these are ours).
         install -Dm0644 "$REPO/data/60-blacklist_fs-ntfs3.conf" /etc/modprobe.d/60-blacklist_fs-ntfs3.conf
         install -Dm0644 "$REPO/data/61-vilna-windows-ntfs.rules" /etc/udev/rules.d/61-vilna-windows-ntfs.rules
         touch "$MARK"
@@ -66,7 +68,7 @@ setup() {
         echo "added /etc/modprobe.d/60-blacklist_fs-ntfs3.conf and /etc/udev/rules.d/61-vilna-windows-ntfs.rules"
     fi
     modinfo -F filename ntfs3 || echo "ntfs3 is NOT in this kernel: udisks will fall back to ntfs-3g"
-    modprobe ntfs3 && grep -w ntfs3 /proc/filesystems
+    if modprobe ntfs3; then grep -w ntfs3 /proc/filesystems; else echo "cannot load ntfs3"; fi
 }
 
 make_disk() {
@@ -114,7 +116,7 @@ make_disk() {
     umount "$mnt"
     rmdir "$mnt"
     losetup -d "$loop"
-    [ -n "${SUDO_USER:-}" ] && chown "$SUDO_USER" "$IMG"
+    if [ -n "${SUDO_USER:-}" ]; then chown "$SUDO_USER" "$IMG"; fi
     echo "made $IMG"
 }
 
@@ -132,16 +134,16 @@ check_run() {
     [ -f "$IMG" ] || die "no $IMG: run sudo $0 make-disk"
     : >"$REPORT"
     log "vilna-windisk check, $(date -Is), kernel $(uname -r)"
-    log "udisks $(udisksctl status >/dev/null 2>&1 && rpm -q udisks2 2>/dev/null)"
+    log "udisks: $(rpm -q udisks2 2>&1)"
     check "ntfs3 is in the kernel" modinfo ntfs3
 
     local loop part mnt mon watcher=""
-    loop=$(udisksctl loop-setup --no-user-interaction -f "$IMG" | sed -n 's/.* as \(\/dev\/loop[0-9]*\)\..*/\1/p')
+    loop=$(udisksctl loop-setup --no-user-interaction -f "$IMG" | sed -n 's/.* as \(\/dev\/loop[0-9]*\)\..*/\1/p') || true
     [ -n "$loop" ] || die "udisksctl loop-setup failed"
     sleep 2
     part=$(partition_of "$loop")
     log "image on $loop, partition $part"
-    udevadm info -q property -n "$part" | grep -E '^(ID_FS_TYPE|ID_BUS|UDISKS_MOUNT_OPTIONS)' | tee -a "$REPORT"
+    udevadm info -q property -n "$part" | grep -E '^(ID_FS_TYPE|ID_BUS|UDISKS_MOUNT_OPTIONS)' | tee -a "$REPORT" || true
     check "udev rule: drivers ntfs3,ntfs" sh -c "udevadm info -q property -n $part | grep -qx 'UDISKS_MOUNT_OPTIONS_NTFS_DRIVERS=ntfs3,ntfs'"
     check "udev rule: read-only" sh -c "udevadm info -q property -n $part | grep -qx 'UDISKS_MOUNT_OPTIONS_DEFAULTS=ro'"
 
@@ -167,7 +169,7 @@ check_run() {
     ls -la "$mnt/Users/Tester" "$mnt/Users/Tester/OneDrive" | tee -a "$REPORT"
 
     local json
-    json=$(windisk check --json "$mnt")
+    json=$(windisk check --json "$mnt") || json='[]'
     echo "$json" | tee -a "$REPORT"
     check "report: OneDrive has 2 files only in the cloud" python3 -I -c '
 import json, sys
@@ -178,7 +180,7 @@ assert "Documents" not in r' "$json"
 
     sleep 15
     log "notifications seen on the session bus:"
-    grep -A8 'member=Notify' "$mon" | grep 'string "' | tee -a "$REPORT"
+    grep -A8 'member=Notify' "$mon" | grep 'string "' | tee -a "$REPORT" || true
     check "one notification about OneDrive" grep -q 'OneDrive' "$mon"
     check "no notification about Dropbox" sh -c "! grep -q 'string \".*Dropbox' '$mon'"
 
@@ -188,7 +190,7 @@ assert "Documents" not in r' "$json"
         mnt=$(mount_point "$part")
         log "ntfs-3g: $(readlink "$mnt/Users/Tester/OneDrive" 2>&1)"
         check "ntfs-3g shows OneDrive as an unreadable link (the bug)" sh -c "readlink '$mnt/Users/Tester/OneDrive' | grep -q '^unsupported reparse'"
-        json=$(windisk check --json "$mnt")
+        json=$(windisk check --json "$mnt") || json='[]'
         check "report under ntfs-3g says OneDrive is unreadable" python3 -I -c '
 import json, sys
 r = {x["folder"].rsplit("/", 1)[1]: x for x in json.loads(sys.argv[1])}
@@ -198,7 +200,7 @@ assert r["OneDrive"]["unreadable"]' "$json"
         log "ntfs-3g mount through udisks refused; contrast skipped"
     fi
 
-    [ -n "$watcher" ] && kill "$watcher" 2>/dev/null
+    if [ -n "$watcher" ]; then kill "$watcher" 2>/dev/null || true; fi
     udisksctl loop-delete --no-user-interaction -b "$loop" >/dev/null
     rm -f "$mon"
     log "result: $PASS passed, $FAIL failed (report: $REPORT)"
@@ -213,8 +215,8 @@ laptop() {
     log "ntfs3 module: $(modinfo -F filename ntfs3 2>&1)"
     log "ntfs3 blacklist files: $(ls /usr/lib/modprobe.d/60-blacklist_fs-ntfs3.conf /etc/modprobe.d/60-blacklist_fs-ntfs3.conf 2>&1 | tr '\n' ' ')"
     log "mount: $(findmnt -no SOURCE,FSTYPE,OPTIONS "$disk")"
-    local src; src=$(findmnt -no SOURCE "$disk")
-    udevadm info -q property -n "$src" | grep -E '^(ID_FS_TYPE|ID_BUS|UDISKS_)' | tee -a "$REPORT"
+    local src; src=$(findmnt -no SOURCE "$disk" || true)
+    udevadm info -q property -n "$src" | grep -E '^(ID_FS_TYPE|ID_BUS|UDISKS_)' | tee -a "$REPORT" || true
     for home in "$disk"/Users/*/; do
         for f in "$home"OneDrive* "$home"Dropbox*; do
             [ -e "$f" ] || [ -L "$f" ] || continue
@@ -229,7 +231,7 @@ for name in ("system.ntfs_reparse_data", "system.ntfs_attrib_be"):
         print(" ", name, "-", e.strerror)' "$f" | tee -a "$REPORT"
         done
     done
-    windisk check --json "$disk" | tee -a "$REPORT"
+    windisk check --json "$disk" | tee -a "$REPORT" || log "vilna-windisk check failed"
     log "nothing was written to $disk"
 }
 
