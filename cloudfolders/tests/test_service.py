@@ -113,3 +113,32 @@ def test_cloud_unreachable_still_lists_own_choices(cf, runner):
     out = cf.list_folders()
     assert [r["folder"] for r in out["folders"]] == ["Work"]
     assert "could not read" in out["note"]
+
+
+def _other_client(home, sync_dir_line):
+    conf = home / ".config" / "onedrive"
+    conf.mkdir(parents=True, exist_ok=True)
+    (conf / "config").write_text(sync_dir_line, encoding="utf-8")
+    return conf / "config"
+
+
+def test_refuses_the_folder_another_onedrive_client_syncs(cf, home, runner):
+    _other_client(home, "# no sync_dir: the client uses ~/OneDrive\n")
+    with pytest.raises(CloudError, match="another onedrive client"):
+        cf.set_mode("Documents", "local")
+    assert cf.load().get(None).mode_of("Documents") != "local"
+    assert not runner.ran("restart", "vilna-cloud-sync@onedrive.service")
+
+
+def test_a_client_in_another_folder_is_no_clash(cf, home, runner):
+    _other_client(home, 'sync_dir = "~/OneDrive-old"\n')
+    out = cf.set_mode("Documents", "local")
+    assert out["mode"] == "local"
+    assert runner.ran("restart", "vilna-cloud-sync@onedrive.service")
+
+
+def test_sync_service_does_not_start_into_a_folder_in_use(cf, home):
+    cf.set_mode("Documents", "local")
+    _other_client(home, f"sync_dir = '{home}/OneDrive'\n")
+    with pytest.raises(CloudError, match="another onedrive client"):
+        cf.sync_command("onedrive")
