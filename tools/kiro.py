@@ -105,7 +105,7 @@ def write_pins(manifest: str, metainfo: str, new: dict[str, Pin], today: datetim
     manifest, _ = cd.write_pins(manifest, "", new, today)
     if cd.metainfo_version(metainfo) != version:
         metainfo = re.sub(
-            r"(\n(\s*)<releases>\n)",
+            r"(\n([ \t]*)<releases>\n)",
             lambda m: f'{m[1]}{m[2]}  <release version="{version}" date="{today.isoformat()}"/>\n',
             metainfo,
             count=1,

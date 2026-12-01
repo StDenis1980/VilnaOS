@@ -72,6 +72,7 @@ class Pins(unittest.TestCase):
         self.assertEqual(kiro.check_pins(new), [])
         self.assertEqual(kiro.cd.metainfo_version(meta), "1.4.154")
         self.assertNotIn('version="0.0.0"', meta)
+        self.assertNotIn("<releases>\n\n", meta)
 
     def test_pins_swapped_between_architectures_are_refused(self) -> None:
         swapped = {
