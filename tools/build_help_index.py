@@ -107,14 +107,16 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         if existing != rendered and render_index(existing_doc) != rendered:
             print(
-                f"{target} is stale: rebuild with python3 tools/build_help_index.py",
+                f"{target} is stale: rebuild with: "
+                "cd gloxi && uv run python ../tools/build_help_index.py",
                 file=sys.stderr,
             )
             return 1
         if existing != rendered:
             # Same passages, different whitespace or key order: still stale.
             print(
-                f"{target} is stale: rebuild with python3 tools/build_help_index.py",
+                f"{target} is stale: rebuild with: "
+                "cd gloxi && uv run python ../tools/build_help_index.py",
                 file=sys.stderr,
             )
             return 1
