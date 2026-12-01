@@ -1,0 +1,83 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Manifest for the "cloud folders" MCP server (mcp/cloudfolders), ADR 0036.
+#
+# Reading the state is R1: folder names in the cloud are the person's own data.
+# Keeping a folder on the device, the cache limit, pause and skipping build
+# folders are R2: nothing on the device is lost and nothing leaves it that was
+# not already syncing with the account the person signed in to. Removing the
+# copy on the device or stopping a folder from syncing is R3, asked every time:
+# the server passes --yes to the program only for these, after Herkos asked.
+tool = "org.vilna.mcp.cloudfolders"
+description = "Cloud folders kept on the device or opened on demand"
+
+# How Herkos starts the server (ADR 0017): the program on PATH, the Python
+# module for Herkos-lite, and what Herkos passes it.
+[launch]
+program = "vilna-mcp-cloudfolders"
+module = "vilna_mcp_cloudfolders"
+args = []
+
+[operations.status]
+level = "R1"
+summary = "See the cloud folders and whether they are syncing"
+
+[operations.list_folders]
+level = "R1"
+summary = "See the folders in the cloud"
+
+[operations.keep_on_device]
+level = "R2"
+summary = "Keep a cloud folder on this device"
+reversible = true
+
+[operations.show_on_demand]
+level = "R2"
+summary = "Show a cloud folder on demand"
+reversible = true
+
+[operations.set_cache_limit]
+level = "R2"
+summary = "Change how much space cloud files may take"
+reversible = true
+
+[operations.pause]
+level = "R2"
+summary = "Pause cloud folders"
+reversible = true
+
+[operations.resume]
+level = "R2"
+summary = "Resume cloud folders"
+reversible = true
+
+[operations.skip_build_folders]
+level = "R2"
+summary = "Stop syncing build folders"
+reversible = true
+
+[operations.remove_local_copy]
+level = "R3"
+summary = "Remove the copy of a cloud folder from this device"
+
+[operations.stop_syncing]
+level = "R3"
+summary = "Stop syncing a cloud folder"
+
+[operations.sync_build_folders]
+level = "R3"
+summary = "Sync build folders too"
+
+# For the person only, in the window or a terminal: Gloxi may not do these even with
+# a confirmation, and the server does not offer them.
+
+[operations.sign_in]
+level = "forbidden"
+summary = "Sign in to a cloud account"
+
+[operations.remove_account]
+level = "forbidden"
+summary = "Remove a cloud account from this device"
+
+[operations.clear_cache]
+level = "forbidden"
+summary = "Clear the cache of cloud files"

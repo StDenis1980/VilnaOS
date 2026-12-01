@@ -1,0 +1,166 @@
+# Ukrainian translation of the Vilna «Хмарні теки» window.
+# SPDX-License-Identifier: GPL-3.0-or-later
+msgid ""
+msgstr ""
+"Language: uk\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "A full copy here; works without the internet"
+msgstr "Повна копія тут; працює без інтернету"
+
+msgid "Account added"
+msgstr "Акаунт додано"
+
+msgid "Add OneDrive account"
+msgstr "Додати акаунт OneDrive"
+
+msgid "Add a folder inside the cloud, e.g. Documents/Work"
+msgstr "Додати теку з хмари, напр. Documents/Робота"
+
+msgid "Add an account, then sign in once in the terminal with “vilna-cloud-folders sign-in”."
+msgstr "Додайте акаунт, потім один раз увійдіть у терміналі командою «vilna-cloud-folders sign-in»."
+
+msgid "B"
+msgstr "Б"
+
+msgid "Build folders are skipped"
+msgstr "Теки збірки пропускаються"
+
+msgid "Build folders are synced"
+msgstr "Теки збірки синхронізуються"
+
+msgid "Cache cleared"
+msgstr "Кеш очищено"
+
+msgid "Cache for on-demand files, GB"
+msgstr "Кеш для файлів на вимогу, ГБ"
+
+msgid "Cache limit changed"
+msgstr "Ліміт кешу змінено"
+
+msgid "Cancel"
+msgstr "Скасувати"
+
+msgid "Changes in the folder are sent to the cloud first, then its copy here goes to the Trash. Files open on demand only while there is internet, or from the cache."
+msgstr "Спершу зміни в теці надсилаються в хмару, потім її копія тут іде в Кошик. Файли на вимогу відкриваються лише з інтернетом або з кешу."
+
+msgid "Choose for each folder where it lives."
+msgstr "Оберіть для кожної теки, де вона живе."
+
+msgid "Clear cache"
+msgstr "Очистити кеш"
+
+msgid "Clear the cache?"
+msgstr "Очистити кеш?"
+
+msgid "Cloud Folders"
+msgstr "Хмарні теки"
+
+msgid "Cloud folders could not be read"
+msgstr "Не вдалося прочитати хмарні теки"
+
+msgid "Don't sync"
+msgstr "Не синхронізувати"
+
+msgid "Downloaded when opened; takes space only in the cache"
+msgstr "Завантажується, коли відкриваєте; місце займає лише в кеші"
+
+msgid "Files opened on demand are downloaded again the next time."
+msgstr "Файли на вимогу завантажаться знову, коли ви їх відкриєте."
+
+msgid "Folder added: on demand"
+msgstr "Теку додано: на вимогу"
+
+msgid "Folders"
+msgstr "Теки"
+
+msgid "GB"
+msgstr "ГБ"
+
+msgid "Keep on this device"
+msgstr "Тримати на пристрої"
+
+msgid "Kept on this device"
+msgstr "На цьому пристрої"
+
+msgid "MB"
+msgstr "МБ"
+
+msgid "No cloud account yet"
+msgstr "Ще немає хмарного акаунта"
+
+msgid "Not running"
+msgstr "Не працює"
+
+msgid "Not signed in yet"
+msgstr "Ще не виконано вхід"
+
+msgid "On demand"
+msgstr "На вимогу"
+
+msgid "Paused"
+msgstr "Призупинено"
+
+msgid "Problems"
+msgstr "Проблеми"
+
+msgid "Remove copy"
+msgstr "Прибрати копію"
+
+msgid "Remove the copy of “{folder}” from this device?"
+msgstr "Прибрати копію «{folder}» з цього пристрою?"
+
+msgid "Skip build folders"
+msgstr "Пропускати теки збірки"
+
+msgid "Something went wrong"
+msgstr "Щось пішло не так"
+
+msgid "Space on this device"
+msgstr "Місце на пристрої"
+
+msgid "Stays in the cloud only; not shown on this device"
+msgstr "Лише в хмарі; на цьому пристрої не видно"
+
+msgid "Stop syncing"
+msgstr "Не синхронізувати"
+
+msgid "Stop syncing “{folder}”?"
+msgstr "Не синхронізувати «{folder}»?"
+
+msgid "Sync"
+msgstr "Синхронізація"
+
+msgid "Sync build folders too?"
+msgstr "Синхронізувати й теки збірки?"
+
+msgid "Sync paused"
+msgstr "Синхронізацію призупинено"
+
+msgid "Sync resumed"
+msgstr "Синхронізацію відновлено"
+
+msgid "Sync them"
+msgstr "Синхронізувати"
+
+msgid "TB"
+msgstr "ТБ"
+
+msgid "The cloud could not be reached; showing your choices."
+msgstr "Хмара недоступна; показано ваш вибір."
+
+msgid "The folder stays in the cloud but is no longer shown on this device. If a copy is kept here, its changes are sent to the cloud first and the copy goes to the Trash."
+msgstr "Тека лишається в хмарі, але на цьому пристрої її більше не видно. Якщо тут є її копія, спершу зміни надсилаються в хмару, а копія йде в Кошик."
+
+msgid "Up to date"
+msgstr "Усе синхронізовано"
+
+msgid "kB"
+msgstr "кБ"
+
+msgid "node_modules, target, .venv and similar folders can hold hundreds of thousands of files. Syncing them makes everything slow."
+msgstr "У node_modules, target, .venv і подібних теках бувають сотні тисяч файлів. З ними синхронізація стає дуже повільною."
+
+msgid "{used} of {limit} used"
+msgstr "Зайнято {used} із {limit}"

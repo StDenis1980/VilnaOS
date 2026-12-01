@@ -68,7 +68,11 @@ def test_tools_lists_the_running_tools_within_max_level(client):
     listing = client.call("herkos.tools")["result"]
     assert listing["hidden"] == []
     tools = listing["tools"]
-    assert [t["tool"] for t in tools] == ["org.vilna.mcp.backup", "org.vilna.mcp.files"]
+    assert [t["tool"] for t in tools] == [
+        "org.vilna.mcp.backup",
+        "org.vilna.mcp.cloudfolders",
+        "org.vilna.mcp.files",
+    ]
     files = next(t for t in tools if t["tool"] == "org.vilna.mcp.files")
     assert files["description"] == "Files in the folders the user allowed"
     ops = {op["name"]: op for op in files["operations"]}
@@ -141,6 +145,7 @@ def test_catalogue_manifests_are_started_and_listed(tmp_path):
             assert [t["tool"] for t in tools] == [
                 "org.example.files",
                 "org.vilna.mcp.backup",
+                "org.vilna.mcp.cloudfolders",
                 "org.vilna.mcp.files",
             ]
             assert tools[0]["description"] == "Files, from the catalogue"

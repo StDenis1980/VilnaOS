@@ -400,3 +400,27 @@ rollback = [
   "itzuli", "lehengoratu",
   "volt", "revert", "restaur",
 ]
+
+# Cloud folders (mcp/cloudfolders, ADR 0036): "Зроби теку Документи доступною
+# без інтернету", "скільки місця займає хмара".
+["org.vilna.mcp.cloudfolders"]
+words = [
+  "хмар", "onedrive", "синхроніз",
+  "cloud", "sync", "offline$",
+  "nube", "sincroniz",
+  "chmur", "synchroniz",
+  "synchronisier", "wolke",
+  "nuage", "synchronis",
+  "nuvol",
+  "sincroniz",
+  "cloudu", "synchroniz",
+  "debes", "sinchroniz",
+  "nuvol", "sincronitz",
+  "sincroniz",
+  "hodei", "sinkroniz",
+  "nuvem", "sincroniz",
+]
+
+["org.vilna.mcp.cloudfolders".operations]
+keep_on_device = ["офлайн", "інтернет", "offline", "intern"]
+set_cache_limit = ["кеш", "cache", "cach"]
