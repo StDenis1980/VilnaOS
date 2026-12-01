@@ -174,5 +174,5 @@ def apps(folder, hdd):
         "vilna-backup": ("Копії", BACKUP),
         "vilna-installer": ("Встановлення", INSTALLER),
         "vilna-permissions": ("Дозволи", PERMISSIONS),
-        "io.github.stdenis1980.VilnaCloudFolders": ("Хмарні теки", f'<g transform="translate(-8 -18) scale(.9)">{folder()}</g>' + CLOUD_FOLDER_CLOUD),
+        "vilna-cloud-folders": ("Хмарні теки", f'<g transform="translate(-8 -18) scale(.9)">{folder()}</g>' + CLOUD_FOLDER_CLOUD),
     }

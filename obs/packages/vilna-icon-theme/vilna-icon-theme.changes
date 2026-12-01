@@ -5,7 +5,7 @@ Tue Dec  1 22:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github
   folders (decision of Denys, 1.12.2026): Files, Settings, Software,
   Terminal, Text Editor, Image Viewer, Calculator, Clocks, Weather,
   System Monitor, Disks, and Vilna's Backups, Installer, Permissions
-  and Cloud folders (which had no icon). The theme wins over hicolor,
+  and Cloud folders. The theme wins over hicolor,
   so Flatpak programs show them too. Drawn by src/classic_apps.py;
   other companies' logos are not drawn.
 - Tinta Office in Vilna Classic: its five programs as glossy ink drops
