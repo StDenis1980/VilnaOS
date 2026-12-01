@@ -22,7 +22,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402
 
-from vilna_cloudfolders import view  # noqa: E402
+from vilna_cloudfolders import signin, view  # noqa: E402
 from vilna_cloudfolders.i18n import _  # noqa: E402
 from vilna_cloudfolders.service import CloudError, CloudFolders, needs_confirmation  # noqa: E402
 from vilna_cloudfolders.settings import MAX_CACHE_GB, MIN_CACHE_GB, SettingsError  # noqa: E402
@@ -36,7 +36,7 @@ def _in_thread(work: Callable[[], Any], done: Callable[[Any, Exception | None], 
     def run() -> None:
         try:
             result, error = work(), None
-        except (CloudError, SettingsError, OSError, ValueError) as e:
+        except (CloudError, SettingsError, signin.SignInError, OSError, ValueError) as e:
             result, error = None, e
         GLib.idle_add(lambda: done(result, error) and False)
 
@@ -90,10 +90,7 @@ class CloudWindow(Adw.ApplicationWindow):
         page = Adw.StatusPage(
             icon_name="folder-remote-symbolic",
             title=_("No cloud account yet"),
-            description=_(
-                "Add an account, then sign in once in the terminal with "
-                "“vilna-cloud-folders sign-in”."
-            ),
+            description=_("Add an account and sign in once in the browser."),
         )
         button = Gtk.Button(label=_("Add OneDrive account"), halign=Gtk.Align.CENTER)
         button.add_css_class("suggested-action")
@@ -103,7 +100,13 @@ class CloudWindow(Adw.ApplicationWindow):
         self.toasts.set_child(page)
 
     def _add_account(self, *_a: Any) -> None:
-        self._do(lambda: self.cf.add_account("onedrive", name="OneDrive"), _("Account added"))
+        def done(_r: Any, error: Exception | None) -> None:
+            if error is not None:
+                self.toasts.add_toast(Adw.Toast(title=str(error)))
+                return
+            self._sign_in("onedrive")
+
+        _in_thread(lambda: self.cf.add_account("onedrive", name="OneDrive"), done)
 
     # -- the account page -------------------------------------------------------------
 
@@ -116,6 +119,18 @@ class CloudWindow(Adw.ApplicationWindow):
         row.set_active(status["state"] != "paused")
         row.connect("notify::active", lambda r, _p: self._pause(account_id, not r.get_active()))
         group.add(row)
+        signed = status["signed_in"]
+        if not (signed["sync"] and signed["on_demand"]):
+            login = Adw.ActionRow(
+                title=_("Sign in"),
+                subtitle=_("Once, in the browser: for folders on demand and folders kept here"),
+            )
+            button = Gtk.Button(label=_("Sign in…"), valign=Gtk.Align.CENTER)
+            button.add_css_class("suggested-action")
+            button.connect("clicked", lambda *_a: self._sign_in(account_id))
+            login.add_suffix(button)
+            login.set_activatable_widget(button)
+            group.add(login)
         for title, path in (
             (_("Kept on this device"), status["folder_on_device"]),
             (_("On demand"), status["folder_on_demand"]),
@@ -273,6 +288,57 @@ class CloudWindow(Adw.ApplicationWindow):
             ),
             lambda: self._do(lambda: self.cf.clear_cache(account_id), _("Cache cleared")),
         )
+
+    # -- signing in -------------------------------------------------------------------
+
+    def _open_link(self, url: str) -> None:
+        GLib.idle_add(lambda: Gtk.UriLauncher.new(url).launch(self, None, None) and False)
+
+    def _ask_response(self) -> str | None:
+        """Called in the sign-in thread: ask on the GTK side and wait for the answer."""
+        answer: list[str | None] = [None]
+        done = threading.Event()
+
+        def ask() -> bool:
+            dialog = Adw.AlertDialog(
+                heading=_("Paste the address from the browser"),
+                body=_(
+                    "After signing in, the browser shows a blank page. Copy its whole "
+                    "address from the address bar and paste it here."
+                ),
+            )
+            entry = Gtk.Entry(placeholder_text="https://login.microsoftonline.com/…")
+            entry.update_property([Gtk.AccessibleProperty.LABEL], [_("Address")])
+            dialog.set_extra_child(entry)
+            dialog.add_response("cancel", _("Cancel"))
+            dialog.add_response("ok", _("Continue"))
+            dialog.set_response_appearance("ok", Adw.ResponseAppearance.SUGGESTED)
+            dialog.set_default_response("ok")
+            dialog.set_close_response("cancel")
+
+            def answered(_d: Adw.AlertDialog, response: str) -> None:
+                answer[0] = entry.get_text() if response == "ok" else None
+                done.set()
+
+            dialog.connect("response", answered)
+            dialog.present(self)
+            return False
+
+        GLib.idle_add(ask)
+        done.wait()
+        return answer[0]
+
+    def _sign_in(self, account_id: str) -> None:
+        self.toasts.add_toast(Adw.Toast(title=_("Signing in: continue in the browser")))
+
+        def work() -> Any:
+            account = self.cf.load().get(account_id)
+            self.cf.write_files(account)
+            signin.sign_in_rclone(account, self._open_link)
+            signin.sign_in_onedrive(account, self._open_link, self._ask_response)
+            return self.cf.apply(account)
+
+        self._do(work, _("Signed in"))
 
     def _open(self, path: str) -> None:
         Gtk.FileLauncher.new(Gio.File.new_for_path(path)).launch(self, None, None)

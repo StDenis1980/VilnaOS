@@ -1,4 +1,12 @@
 -------------------------------------------------------------------
+Tue Dec  1 21:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 0.26
+- Core dumps are limited (coredump.conf.d/50-vilna.conf: processed up
+  to 2 GB, kept up to 1 GB): a crashing Electron program began a 32 GB
+  core and nearly filled the disk.
+
+-------------------------------------------------------------------
 Sun Nov 29 12:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Version 0.25

@@ -126,6 +126,7 @@ ALPHA_ALIASES: tuple[tuple[str, tuple[str | None, ...]], ...] = (
         (
             "vilna-mcp-files",
             "vilna-mcp-backup",
+            "vilna-mcp-cloudfolders",
             "vilna-mcp-settings",
             "vilna-mcp-calendar",
             "vilna-mcp-mail",
@@ -134,6 +135,7 @@ ALPHA_ALIASES: tuple[tuple[str, tuple[str | None, ...]], ...] = (
         ),
     ),
     ("копії (restic)", ("vilna-backup",)),
+    ("хмарні теки", ("vilna-cloudfolders",)),
     ("живий iso", ("vilna-installer",)),
     ("vpn:", (None, "mullvad-vpn")),
     (

@@ -115,6 +115,18 @@ TARBALLS: dict[str, Tarball] = {
             ("docs/design/icons/vilna-backup-symbolic.svg", "data/vilna-backup-symbolic.svg"),
         ),
     ),
+    "vilna-cloudfolders": Tarball(
+        "cloudfolders",
+        pyproject_version("cloudfolders"),
+        extra=(
+            ("LICENSE", "LICENSE"),
+            ("docs/design/icons/vilna-cloud-folders.svg", "data/vilna-cloud-folders.svg"),
+            (
+                "docs/design/icons/vilna-cloud-folders-symbolic.svg",
+                "data/vilna-cloud-folders-symbolic.svg",
+            ),
+        ),
+    ),
     "vilna-installer": Tarball(
         "installer",
         pyproject_version("installer"),
@@ -130,6 +142,11 @@ TARBALLS: dict[str, Tarball] = {
     "vilna-mcp-backup": Tarball(
         "mcp/backup",
         pyproject_version("mcp/backup"),
+        extra=(("mcp/LICENSE", "LICENSE"),),
+    ),
+    "vilna-mcp-cloudfolders": Tarball(
+        "mcp/cloudfolders",
+        pyproject_version("mcp/cloudfolders"),
         extra=(("mcp/LICENSE", "LICENSE"),),
     ),
     "vilna-mcp-files": Tarball(
