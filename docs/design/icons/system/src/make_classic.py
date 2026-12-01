@@ -10,6 +10,8 @@
 import pathlib
 import sys
 
+import classic_apps
+
 DEFS = '''<defs>
 <filter id="sh" x="-20%" y="-20%" width="140%" height="150%"><feGaussianBlur in="SourceAlpha" stdDeviation="5"/><feOffset dy="7"/><feComponentTransfer><feFuncA type="linear" slope=".35"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 <linearGradient id="blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8DB2FF"/><stop offset=".45" stop-color="#3F7BFF"/><stop offset="1" stop-color="#1E4FC8"/></linearGradient>
@@ -23,8 +25,8 @@ DEFS = '''<defs>
 <linearGradient id="emboss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1A3E9E" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity=".35"/></linearGradient>
 </defs>'''
 
-def svg(name, body):
-    return f'<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><title>{name}</title>{DEFS}{body}</svg>\n'
+def svg(name, body, extra=""):
+    return f'<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><title>{name}</title>{DEFS}{extra}{body}</svg>\n'
 
 def folder(emblem=""):
     return ('<g filter="url(#sh)">'
@@ -122,10 +124,10 @@ PLACES = {"drive-harddisk", "drive-removable-media"}
 
 INDEX_THEME = """[Icon Theme]
 Name=Vilna Classic
-Comment=Vilna folders, trash and drives drawn as real objects; symbolic icons from Vilna
+Comment=Vilna folders, trash, drives and program icons drawn as real objects; symbolic icons from Vilna
 Inherits=Vilna,Adwaita,hicolor
 Example=folder
-Directories=scalable/places,scalable/devices
+Directories=scalable/places,scalable/devices,scalable/apps
 
 [scalable/places]
 Context=Places
@@ -140,6 +142,13 @@ Size=256
 MinSize=8
 MaxSize=512
 Type=Scalable
+
+[scalable/apps]
+Context=Applications
+Size=256
+MinSize=8
+MaxSize=512
+Type=Scalable
 """
 
 
@@ -149,6 +158,10 @@ def build() -> dict[str, str]:
     for name, body in ICONS.items():
         ctx = "devices" if name in PLACES else "places"
         files[f"scalable/{ctx}/{name}.svg"] = svg(name, body)
+    # Program icons (decision of Denys, 1.12.2026: real objects, like the folders).
+    # The theme wins over hicolor, where programs and Flatpak exports put theirs.
+    for name, (_, body) in classic_apps.apps(folder, HDD).items():
+        files[f"scalable/apps/{name}.svg"] = svg(name, body, classic_apps.EXTRA)
     return files
 
 

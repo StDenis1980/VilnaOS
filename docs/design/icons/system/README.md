@@ -20,6 +20,17 @@
 gsettings set org.gnome.desktop.interface icon-theme 'Vilna-Classic'
 ```
 
+### Значки програм
+
+Vilna Classic малює й значки програм у тому самому стилі, справжніми предметами (рішення Denys 1.12.2026, напрям «предмет»). Тема має перевагу над `hicolor`, куди програми, зокрема Flatpak, кладуть свої значки, тож док, огляд програм і Alt+Tab показують значок Vilna. Саму програму не змінюємо. Значки малює `src/classic_apps.py`, тека `scalable/apps`.
+
+| Програми | Значки |
+|---|---|
+| GNOME | `org.gnome.Nautilus`, `org.gnome.Settings`, `org.gnome.Software`, `org.gnome.Ptyxis`, `org.gnome.TextEditor`, `org.gnome.Loupe`, `org.gnome.Calculator`, `org.gnome.clocks`, `org.gnome.Weather`, `org.gnome.SystemMonitor`, `org.gnome.DiskUtility` |
+| Vilna | `vilna-backup` (Копії), `vilna-installer` (Встановлення), `vilna-permissions` (Дозволи), `io.github.stdenis1980.VilnaCloudFolders` (Хмарні теки) |
+
+Сову Gloxi не перемальовуємо: вона вже предмет і знак Gloxi. Логотипів інших компаній (Firefox, KeePassXC, Proton VPN, Mullvad, NetBird, програми з магазину) не малюємо: це торгові марки, тож вони лишаються як є. Значки Tinta поки теж свої. Плоска тема Vilna значків програм не має, вони там з Adwaita.
+
 ## Як змінити
 
 Значки малює код, руками SVG не правимо:
@@ -43,4 +54,5 @@ python3 src/check_icons.py Vilna Vilna-Classic     # те саме, що %check 
 
 - Перевірити у VM: Файли, док, діалог вибору файлу, світла й темна тема.
 - Підключити symbolic-значки в Gloxi і Sandro замість тимчасових значків GNOME (чип Sandro, картки дій, перемикач моделі).
-- Дмитро: затвердити або доробити стиль тек.
+- Дмитро: затвердити або доробити стиль тек; аркуш стилю значків програм (світло, тінь, сітка 256 px) і чистові головні значки.
+- Перевірити у VM, які ще системні програми видно в сітці програм, і домалювати їх.
