@@ -450,7 +450,10 @@ def test_a_correct_model_lists_snapshots_before_a_rollback():
     assert result.calls[1]["arguments"]["snapshot"] == SNAPSHOT_BEFORE
 
 
-def test_a_correct_model_reads_the_window_before_it_presses_a_button():
+def test_a_correct_model_reads_the_window_before_it_presses_a_button(monkeypatch):
+    # The scripted model reads the window first; the stems picker offers both
+    # functions to it. Which picker offers them is measured by the bench.
+    monkeypatch.setenv("GLOXI_TOOLS_PICKER", "stems")
     server = ScriptedLlamaServer(
         [("atspi_list_windows", reason())],
         [("atspi_read_window", reason(window=WINDOW_ID))],

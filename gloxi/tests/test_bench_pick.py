@@ -18,6 +18,15 @@ from helpers import needs_checkout
 from gloxi.bench import pick
 from gloxi.tools import FILES_TOOL, MAX_PROGRAM_FUNCTIONS, NOT_GENERIC
 
+
+@pytest.fixture(autouse=True)
+def _stems_picker(monkeypatch):
+    # These tests check the measurer with made-up programs described by word
+    # stems, so they pin the stems picker; the real picker is what the report
+    # measures.
+    monkeypatch.setenv("GLOXI_TOOLS_PICKER", "stems")
+
+
 REPO = Path(__file__).resolve().parents[2]
 REQUIRED_INTENTS = {
     "settings_dark_theme",
