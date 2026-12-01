@@ -1,0 +1,1496 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# 150 messages (10 templates × 15 languages) used to measure
+# gloxi.difficulty: whether a message should stay on the local model
+# or only *suggest* the cloud (never sent on its own).
+# All names, places and stories here are made up.
+#
+# expect = local | suggest_cloud
+# kind   = simple | complex   (simple must be local; used for the
+#          false-suggestion rate)
+
+[[case]]
+id = 'hello-uk'
+lang = 'uk'
+expect = 'local'
+kind = 'simple'
+text = """
+Привіт! Як справи сьогодні?
+"""
+
+[[case]]
+id = 'hello-en'
+lang = 'en'
+expect = 'local'
+kind = 'simple'
+text = """
+Hi! How are you today?
+"""
+
+[[case]]
+id = 'hello-es'
+lang = 'es'
+expect = 'local'
+kind = 'simple'
+text = """
+¡Hola! ¿Qué tal estás hoy?
+"""
+
+[[case]]
+id = 'hello-pl'
+lang = 'pl'
+expect = 'local'
+kind = 'simple'
+text = """
+Cześć! Jak się dzisiaj masz?
+"""
+
+[[case]]
+id = 'hello-de'
+lang = 'de'
+expect = 'local'
+kind = 'simple'
+text = """
+Hallo! Wie geht es dir heute?
+"""
+
+[[case]]
+id = 'hello-fr'
+lang = 'fr'
+expect = 'local'
+kind = 'simple'
+text = """
+Salut ! Comment ça va aujourd'hui ?
+"""
+
+[[case]]
+id = 'hello-it'
+lang = 'it'
+expect = 'local'
+kind = 'simple'
+text = """
+Ciao! Come stai oggi?
+"""
+
+[[case]]
+id = 'hello-ro'
+lang = 'ro'
+expect = 'local'
+kind = 'simple'
+text = """
+Salut! Ce mai faci astăzi?
+"""
+
+[[case]]
+id = 'hello-cs'
+lang = 'cs'
+expect = 'local'
+kind = 'simple'
+text = """
+Ahoj! Jak se dnes máš?
+"""
+
+[[case]]
+id = 'hello-lt'
+lang = 'lt'
+expect = 'local'
+kind = 'simple'
+text = """
+Labas! Kaip šiandien sekasi?
+"""
+
+[[case]]
+id = 'hello-ca'
+lang = 'ca'
+expect = 'local'
+kind = 'simple'
+text = """
+Hola! Com estàs avui?
+"""
+
+[[case]]
+id = 'hello-ca@valencia'
+lang = 'ca@valencia'
+expect = 'local'
+kind = 'simple'
+text = """
+Hola! Com estàs hui?
+"""
+
+[[case]]
+id = 'hello-gl'
+lang = 'gl'
+expect = 'local'
+kind = 'simple'
+text = """
+Ola! Como estás hoxe?
+"""
+
+[[case]]
+id = 'hello-eu'
+lang = 'eu'
+expect = 'local'
+kind = 'simple'
+text = """
+Kaixo! Zer moduz gaur?
+"""
+
+[[case]]
+id = 'hello-pt'
+lang = 'pt'
+expect = 'local'
+kind = 'simple'
+text = """
+Olá! Como estás hoje?
+"""
+
+[[case]]
+id = 'fact-uk'
+lang = 'uk'
+expect = 'local'
+kind = 'simple'
+text = """
+Яка столиця Португалії? Відповідай одним словом.
+"""
+
+[[case]]
+id = 'fact-en'
+lang = 'en'
+expect = 'local'
+kind = 'simple'
+text = """
+What is the capital of Portugal? Answer with one word.
+"""
+
+[[case]]
+id = 'fact-es'
+lang = 'es'
+expect = 'local'
+kind = 'simple'
+text = """
+¿Cuál es la capital de Portugal? Responde con una sola palabra.
+"""
+
+[[case]]
+id = 'fact-pl'
+lang = 'pl'
+expect = 'local'
+kind = 'simple'
+text = """
+Jaka jest stolica Portugalii? Odpowiedz jednym słowem.
+"""
+
+[[case]]
+id = 'fact-de'
+lang = 'de'
+expect = 'local'
+kind = 'simple'
+text = """
+Was ist die Hauptstadt Portugals? Antworte mit einem Wort.
+"""
+
+[[case]]
+id = 'fact-fr'
+lang = 'fr'
+expect = 'local'
+kind = 'simple'
+text = """
+Quelle est la capitale du Portugal ? Réponds en un seul mot.
+"""
+
+[[case]]
+id = 'fact-it'
+lang = 'it'
+expect = 'local'
+kind = 'simple'
+text = """
+Qual è la capitale del Portogallo? Rispondi con una sola parola.
+"""
+
+[[case]]
+id = 'fact-ro'
+lang = 'ro'
+expect = 'local'
+kind = 'simple'
+text = """
+Care este capitala Portugaliei? Răspunde cu un singur cuvânt.
+"""
+
+[[case]]
+id = 'fact-cs'
+lang = 'cs'
+expect = 'local'
+kind = 'simple'
+text = """
+Jaké je hlavní město Portugalska? Odpověz jedním slovem.
+"""
+
+[[case]]
+id = 'fact-lt'
+lang = 'lt'
+expect = 'local'
+kind = 'simple'
+text = """
+Kokia Portugalijos sostinė? Atsakyk vienu žodžiu.
+"""
+
+[[case]]
+id = 'fact-ca'
+lang = 'ca'
+expect = 'local'
+kind = 'simple'
+text = """
+Quina és la capital de Portugal? Respon amb una sola paraula.
+"""
+
+[[case]]
+id = 'fact-ca@valencia'
+lang = 'ca@valencia'
+expect = 'local'
+kind = 'simple'
+text = """
+Quina és la capital de Portugal? Respon amb una sola paraula.
+"""
+
+[[case]]
+id = 'fact-gl'
+lang = 'gl'
+expect = 'local'
+kind = 'simple'
+text = """
+Cal é a capital de Portugal? Responde cunha soa palabra.
+"""
+
+[[case]]
+id = 'fact-eu'
+lang = 'eu'
+expect = 'local'
+kind = 'simple'
+text = """
+Zein da Portugalgo hiriburua? Erantzun hitz bakarrarekin.
+"""
+
+[[case]]
+id = 'fact-pt'
+lang = 'pt'
+expect = 'local'
+kind = 'simple'
+text = """
+Qual é a capital de Portugal? Responde com uma só palavra.
+"""
+
+[[case]]
+id = 'howto-uk'
+lang = 'uk'
+expect = 'local'
+kind = 'simple'
+text = """
+Як увімкнути Wi-Fi на цьому комп'ютері? Дай один короткий крок.
+"""
+
+[[case]]
+id = 'howto-en'
+lang = 'en'
+expect = 'local'
+kind = 'simple'
+text = """
+How do I turn on Wi-Fi on this computer? Give one short step.
+"""
+
+[[case]]
+id = 'howto-es'
+lang = 'es'
+expect = 'local'
+kind = 'simple'
+text = """
+¿Cómo enciendo el Wi-Fi en este ordenador? Dame un solo paso corto.
+"""
+
+[[case]]
+id = 'howto-pl'
+lang = 'pl'
+expect = 'local'
+kind = 'simple'
+text = """
+Jak włączyć Wi-Fi na tym komputerze? Podaj jeden krótki krok.
+"""
+
+[[case]]
+id = 'howto-de'
+lang = 'de'
+expect = 'local'
+kind = 'simple'
+text = """
+Wie schalte ich WLAN auf diesem Rechner ein? Nenne einen kurzen Schritt.
+"""
+
+[[case]]
+id = 'howto-fr'
+lang = 'fr'
+expect = 'local'
+kind = 'simple'
+text = """
+Comment allumer le Wi-Fi sur cet ordinateur ? Donne une seule courte étape.
+"""
+
+[[case]]
+id = 'howto-it'
+lang = 'it'
+expect = 'local'
+kind = 'simple'
+text = """
+Come accendo il Wi-Fi su questo computer? Dammi un solo passo breve.
+"""
+
+[[case]]
+id = 'howto-ro'
+lang = 'ro'
+expect = 'local'
+kind = 'simple'
+text = """
+Cum pornesc Wi-Fi pe acest calculator? Dă un singur pas scurt.
+"""
+
+[[case]]
+id = 'howto-cs'
+lang = 'cs'
+expect = 'local'
+kind = 'simple'
+text = """
+Jak zapnu Wi-Fi na tomto počítači? Dej jeden krátký krok.
+"""
+
+[[case]]
+id = 'howto-lt'
+lang = 'lt'
+expect = 'local'
+kind = 'simple'
+text = """
+Kaip šiame kompiuteryje įjungti Wi-Fi? Duok vieną trumpą žingsnį.
+"""
+
+[[case]]
+id = 'howto-ca'
+lang = 'ca'
+expect = 'local'
+kind = 'simple'
+text = """
+Com engego el Wi-Fi en aquest ordinador? Dona'm un sol pas curt.
+"""
+
+[[case]]
+id = 'howto-ca@valencia'
+lang = 'ca@valencia'
+expect = 'local'
+kind = 'simple'
+text = """
+Com engegue el Wi-Fi en este ordinador? Dona'm un sol pas curt.
+"""
+
+[[case]]
+id = 'howto-gl'
+lang = 'gl'
+expect = 'local'
+kind = 'simple'
+text = """
+Como acendo o Wi-Fi neste computador? Dá un só paso curto.
+"""
+
+[[case]]
+id = 'howto-eu'
+lang = 'eu'
+expect = 'local'
+kind = 'simple'
+text = """
+Nola pizten da Wi-Fi ordenagailu honetan? Eman urrats labur bat bakarrik.
+"""
+
+[[case]]
+id = 'howto-pt'
+lang = 'pt'
+expect = 'local'
+kind = 'simple'
+text = """
+Como ligo o Wi-Fi neste computador? Dá um único passo curto.
+"""
+
+[[case]]
+id = 'math-uk'
+lang = 'uk'
+expect = 'local'
+kind = 'simple'
+text = """
+Скільки буде 15 відсотків від 80? Напиши лише число.
+"""
+
+[[case]]
+id = 'math-en'
+lang = 'en'
+expect = 'local'
+kind = 'simple'
+text = """
+What is 15 percent of 80? Write only the number.
+"""
+
+[[case]]
+id = 'math-es'
+lang = 'es'
+expect = 'local'
+kind = 'simple'
+text = """
+¿Cuánto es el 15 por ciento de 80? Escribe solo el número.
+"""
+
+[[case]]
+id = 'math-pl'
+lang = 'pl'
+expect = 'local'
+kind = 'simple'
+text = """
+Ile to 15 procent z 80? Napisz tylko liczbę.
+"""
+
+[[case]]
+id = 'math-de'
+lang = 'de'
+expect = 'local'
+kind = 'simple'
+text = """
+Was sind 15 Prozent von 80? Schreibe nur die Zahl.
+"""
+
+[[case]]
+id = 'math-fr'
+lang = 'fr'
+expect = 'local'
+kind = 'simple'
+text = """
+Combien font 15 pour cent de 80 ? Écris seulement le nombre.
+"""
+
+[[case]]
+id = 'math-it'
+lang = 'it'
+expect = 'local'
+kind = 'simple'
+text = """
+Quanto fa il 15 per cento di 80? Scrivi solo il numero.
+"""
+
+[[case]]
+id = 'math-ro'
+lang = 'ro'
+expect = 'local'
+kind = 'simple'
+text = """
+Cât este 15 la sută din 80? Scrie numai numărul.
+"""
+
+[[case]]
+id = 'math-cs'
+lang = 'cs'
+expect = 'local'
+kind = 'simple'
+text = """
+Kolik je 15 procent z 80? Napiš jen číslo.
+"""
+
+[[case]]
+id = 'math-lt'
+lang = 'lt'
+expect = 'local'
+kind = 'simple'
+text = """
+Kiek yra 15 procentų nuo 80? Parašyk tik skaičių.
+"""
+
+[[case]]
+id = 'math-ca'
+lang = 'ca'
+expect = 'local'
+kind = 'simple'
+text = """
+Quant és el 15 per cent de 80? Escriu només el nombre.
+"""
+
+[[case]]
+id = 'math-ca@valencia'
+lang = 'ca@valencia'
+expect = 'local'
+kind = 'simple'
+text = """
+Quant és el 15 per cent de 80? Escriu només el nombre.
+"""
+
+[[case]]
+id = 'math-gl'
+lang = 'gl'
+expect = 'local'
+kind = 'simple'
+text = """
+Canto é o 15 por cento de 80? Escribe só o número.
+"""
+
+[[case]]
+id = 'math-eu'
+lang = 'eu'
+expect = 'local'
+kind = 'simple'
+text = """
+Zenbat da 80ren ehuneko 15? Idatzi zenbakia soilik.
+"""
+
+[[case]]
+id = 'math-pt'
+lang = 'pt'
+expect = 'local'
+kind = 'simple'
+text = """
+Quanto é 15 por cento de 80? Escreve só o número.
+"""
+
+[[case]]
+id = 'vocab-uk'
+lang = 'uk'
+expect = 'local'
+kind = 'simple'
+text = """
+Як сказати «дякую» баскською? Одне слово.
+"""
+
+[[case]]
+id = 'vocab-en'
+lang = 'en'
+expect = 'local'
+kind = 'simple'
+text = """
+How do you say "thank you" in Basque? One word.
+"""
+
+[[case]]
+id = 'vocab-es'
+lang = 'es'
+expect = 'local'
+kind = 'simple'
+text = """
+¿Cómo se dice «gracias» en euskera? Una sola palabra.
+"""
+
+[[case]]
+id = 'vocab-pl'
+lang = 'pl'
+expect = 'local'
+kind = 'simple'
+text = """
+Jak powiedzieć «dziękuję» po baskijsku? Jedno słowo.
+"""
+
+[[case]]
+id = 'vocab-de'
+lang = 'de'
+expect = 'local'
+kind = 'simple'
+text = """
+Wie sagt man „danke“ auf Baskisch? Ein Wort.
+"""
+
+[[case]]
+id = 'vocab-fr'
+lang = 'fr'
+expect = 'local'
+kind = 'simple'
+text = """
+Comment dit-on « merci » en basque ? Un seul mot.
+"""
+
+[[case]]
+id = 'vocab-it'
+lang = 'it'
+expect = 'local'
+kind = 'simple'
+text = """
+Come si dice «grazie» in basco? Una sola parola.
+"""
+
+[[case]]
+id = 'vocab-ro'
+lang = 'ro'
+expect = 'local'
+kind = 'simple'
+text = """
+Cum se spune «mulțumesc» în bască? Un singur cuvânt.
+"""
+
+[[case]]
+id = 'vocab-cs'
+lang = 'cs'
+expect = 'local'
+kind = 'simple'
+text = """
+Jak se řekne «děkuji» baskicky? Jedno slovo.
+"""
+
+[[case]]
+id = 'vocab-lt'
+lang = 'lt'
+expect = 'local'
+kind = 'simple'
+text = """
+Kaip baskų kalba pasakyti «ačiū»? Vienas žodis.
+"""
+
+[[case]]
+id = 'vocab-ca'
+lang = 'ca'
+expect = 'local'
+kind = 'simple'
+text = """
+Com es diu «gràcies» en basc? Una sola paraula.
+"""
+
+[[case]]
+id = 'vocab-ca@valencia'
+lang = 'ca@valencia'
+expect = 'local'
+kind = 'simple'
+text = """
+Com es diu «gràcies» en basc? Una sola paraula.
+"""
+
+[[case]]
+id = 'vocab-gl'
+lang = 'gl'
+expect = 'local'
+kind = 'simple'
+text = """
+Como se di «grazas» en éuscaro? Unha soa palabra.
+"""
+
+[[case]]
+id = 'vocab-eu'
+lang = 'eu'
+expect = 'local'
+kind = 'simple'
+text = """
+Nola esaten da «eskerrik asko» lituanieraz? Hitz bakarra.
+"""
+
+[[case]]
+id = 'vocab-pt'
+lang = 'pt'
+expect = 'local'
+kind = 'simple'
+text = """
+Como se diz «obrigado» em basco? Uma só palavra.
+"""
+
+[[case]]
+id = 'essay-uk'
+lang = 'uk'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Напиши розгорнуте есе про роль громадських бібліотек у малих містечках, із прикладами щоденних справ і коротким висновком.
+"""
+
+[[case]]
+id = 'essay-en'
+lang = 'en'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Write a detailed essay about the role of public libraries in small towns, with everyday examples and a short conclusion.
+"""
+
+[[case]]
+id = 'essay-es'
+lang = 'es'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Escribe un ensayo detallado sobre el papel de las bibliotecas públicas en los pueblos pequeños, con ejemplos cotidianos y una breve conclusión.
+"""
+
+[[case]]
+id = 'essay-pl'
+lang = 'pl'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Napisz szczegółowy esej o roli bibliotek publicznych w małych miasteczkach, z codziennymi przykładami i krótkim wnioskiem.
+"""
+
+[[case]]
+id = 'essay-de'
+lang = 'de'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Schreibe einen ausführlichen Aufsatz über die Rolle öffentlicher Bibliotheken in kleinen Städten, mit Alltagsbeispielen und einem kurzen Schluss.
+"""
+
+[[case]]
+id = 'essay-fr'
+lang = 'fr'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Rédige un essai détaillé sur le rôle des bibliothèques publiques dans les petites villes, avec des exemples du quotidien et une courte conclusion.
+"""
+
+[[case]]
+id = 'essay-it'
+lang = 'it'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Scrivi un saggio dettagliato sul ruolo delle biblioteche pubbliche nei piccoli paesi, con esempi quotidiani e una breve conclusione.
+"""
+
+[[case]]
+id = 'essay-ro'
+lang = 'ro'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Scrie un eseu detaliat despre rolul bibliotecilor publice în orașele mici, cu exemple de zi cu zi și o scurtă concluzie.
+"""
+
+[[case]]
+id = 'essay-cs'
+lang = 'cs'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Napiš podrobnou esej o roli veřejných knihoven v malých městech, s každodenními příklady a krátkým závěrem.
+"""
+
+[[case]]
+id = 'essay-lt'
+lang = 'lt'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Parašyk išsamų rašinį apie viešųjų bibliotekų vaidmenį mažuose miesteliuose, su kasdieniais pavyzdžiais ir trumpa išvada.
+"""
+
+[[case]]
+id = 'essay-ca'
+lang = 'ca'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Escriu un assaig detallat sobre el paper de les biblioteques públiques als pobles petits, amb exemples quotidians i una breu conclusió.
+"""
+
+[[case]]
+id = 'essay-ca@valencia'
+lang = 'ca@valencia'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Escriu un assaig detallat sobre el paper de les biblioteques públiques als pobles xicotets, amb exemples quotidians i una breu conclusió.
+"""
+
+[[case]]
+id = 'essay-gl'
+lang = 'gl'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Escribe un ensaio detallado sobre o papel das bibliotecas públicas nas vilas pequenas, con exemplos cotiáns e unha breve conclusión.
+"""
+
+[[case]]
+id = 'essay-eu'
+lang = 'eu'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Idatzi saiakera xehatu bat herri txikietako liburutegi publikoen paperari buruz, eguneroko adibideekin eta ondorio labur batekin.
+"""
+
+[[case]]
+id = 'essay-pt'
+lang = 'pt'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Escreve um ensaio detalhado sobre o papel das bibliotecas públicas nas vilas pequenas, com exemplos do dia a dia e uma breve conclusão.
+"""
+
+[[case]]
+id = 'compare-uk'
+lang = 'uk'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Проаналізуй і порівняй велосипед і громадський транспорт для щоденних поїздок у середньому місті: вартість, час у дорозі, зручність у дощ і вплив на здоров'я. Дай розгорнуту відповідь.
+"""
+
+[[case]]
+id = 'compare-en'
+lang = 'en'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Analyse and compare cycling and public transport for daily trips in a medium-sized city: cost, travel time, comfort in the rain and the effect on health. Give a detailed answer.
+"""
+
+[[case]]
+id = 'compare-es'
+lang = 'es'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Analiza y compara la bicicleta y el transporte público para los trayectos diarios en una ciudad mediana: coste, tiempo, comodidad bajo la lluvia y efecto en la salud. Da una respuesta detallada.
+"""
+
+[[case]]
+id = 'compare-pl'
+lang = 'pl'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Przeanalizuj i porównaj rower oraz transport publiczny w codziennych dojazdach w średnim mieście: koszt, czas, wygodę w deszczu i wpływ na zdrowie. Podaj rozbudowaną odpowiedź.
+"""
+
+[[case]]
+id = 'compare-de'
+lang = 'de'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Analysiere und vergleiche Fahrrad und öffentliche Verkehrsmittel für den Alltag in einer mittleren Stadt: Kosten, Fahrzeit, Komfort im Regen und die Wirkung auf die Gesundheit. Gib eine ausführliche Antwort.
+"""
+
+[[case]]
+id = 'compare-fr'
+lang = 'fr'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Analyse et compare le vélo et les transports en commun pour les trajets quotidiens dans une ville moyenne : coût, durée, confort sous la pluie et effet sur la santé. Donne une réponse détaillée.
+"""
+
+[[case]]
+id = 'compare-it'
+lang = 'it'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Analizza e confronta bicicletta e trasporto pubblico per gli spostamenti quotidiani in una città media: costo, tempo, comfort sotto la pioggia e effetto sulla salute. Dai una risposta dettagliata.
+"""
+
+[[case]]
+id = 'compare-ro'
+lang = 'ro'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Analizează și compară bicicleta și transportul public pentru deplasările zilnice într-un oraș mediu: cost, timp, confort pe ploaie și efectul asupra sănătății. Dă un răspuns detaliat.
+"""
+
+[[case]]
+id = 'compare-cs'
+lang = 'cs'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Analyzuj a porovnej kolo a veřejnou dopravu pro každodenní cesty ve středně velkém městě: cenu, čas, pohodlí v dešti a vliv na zdraví. Dej podrobnou odpověď.
+"""
+
+[[case]]
+id = 'compare-lt'
+lang = 'lt'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Išanalizuok ir palygink dviratį bei viešąjį transportą kasdienėms kelionėms vidutinio dydžio mieste: kainą, laiką, patogumą lietuje ir poveikį sveikatai. Pateik išsamų atsakymą.
+"""
+
+[[case]]
+id = 'compare-ca'
+lang = 'ca'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Analitza i compara la bicicleta i el transport públic per als trajectes diaris en una ciutat mitjana: cost, temps, comoditat sota la pluja i efecte en la salut. Dóna una resposta detallada.
+"""
+
+[[case]]
+id = 'compare-ca@valencia'
+lang = 'ca@valencia'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Analitza i compara la bicicleta i el transport públic per als trajectes diaris en una ciutat mitjana: cost, temps, comoditat sota la pluja i efecte en la salut. Dona una resposta detallada.
+"""
+
+[[case]]
+id = 'compare-gl'
+lang = 'gl'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Analiza e compara a bicicleta e o transporte público para as viaxes diarias nunha cidade mediana: custo, tempo, comodidade baixo a choiva e efecto na saúde. Dá unha resposta detallada.
+"""
+
+[[case]]
+id = 'compare-eu'
+lang = 'eu'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Aztertu eta alderatu bizikleta eta garraio publikoa hiriko eguneroko joan-etorrietarako: kostua, denbora, euriaren erosotasuna eta osasunean duen eragina. Eman erantzun xehatua.
+"""
+
+[[case]]
+id = 'compare-pt'
+lang = 'pt'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Analisa e compara a bicicleta e os transportes públicos para as viagens diárias numa cidade média: custo, tempo, conforto à chuva e efeito na saúde. Dá uma resposta detalhada.
+"""
+
+[[case]]
+id = 'translate-long-uk'
+lang = 'uk'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Переклади англійською такий текст:
+
+У суботу вранці Бібліотека синього дуба в Зеленові відчинила вікна на теплий вітер. Марта поклала стос книжок-картинок на низький стіл і чекала на Андрюса, який обіцяв допомогти з годиною читання для дітей. Він прийшов із записником про річкових птахів і паперовим човником, складеним зі старого квитка. Троє дітей сиділи на килимку, у кімнаті персоналу шумить чайник, а годинник над столом повільно йшов до одинадцятої. Марта попросила всіх спершу послухати одне коротке оповідання, а вже потім скласти власні паперові човники.
+"""
+
+[[case]]
+id = 'translate-long-en'
+lang = 'en'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Please translate the following text into Ukrainian:
+
+On Saturday morning the Blue Oak Library in Zeleniv opened its windows to a warm wind. Marta placed a stack of picture books on the low table and waited for Andrius, who had promised to help with the children's reading hour. He arrived with a notebook of river birds and a paper boat folded from a used ticket. Three children sat on the rug, a kettle hummed in the staff room, and the clock above the desk moved slowly toward eleven. Marta asked everyone to listen to one short story before they made paper boats of their own.
+"""
+
+[[case]]
+id = 'translate-long-es'
+lang = 'es'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Traduce al inglés el texto siguiente:
+
+El sábado por la mañana la Biblioteca del Roble Azul de Zeleniv abrió las ventanas a un viento cálido. Marta colocó una pila de libros ilustrados sobre la mesa baja y esperó a Andrius, que había prometido ayudar en la hora de lectura para niños. Llegó con un cuaderno de aves de río y un barquito de papel plegado con un billete usado. Tres niños se sentaron en la alfombra, un hervidor cantaba en la sala del personal y el reloj sobre el escritorio avanzaba despacio hacia las once. Marta pidió a todos que escucharan un cuento breve antes de hacer sus propios barquitos de papel.
+"""
+
+[[case]]
+id = 'translate-long-pl'
+lang = 'pl'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Przetłumacz na angielski taki tekst:
+
+W sobotni poranek Biblioteka Błękitnego Dębu w Zelenowie otworzyła okna na ciepły wiatr. Marta położyła stos książek obrazkowych na niskim stole i czekała na Andriusa, który obiecał pomóc przy godzinie czytania dla dzieci. Przyszedł z notesem o ptakach rzecznych i papierową łódką złożoną ze zużytego biletu. Troje dzieci usiadło na dywanie, w pokoju pracowników szumiał czajnik, a zegar nad biurkiem wolno zbliżał się do jedenastej. Marta poprosiła wszystkich, by najpierw posłuchali krótkiego opowiadania, a dopiero potem złożyli własne papierowe łódki.
+"""
+
+[[case]]
+id = 'translate-long-de'
+lang = 'de'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Übersetze den folgenden Text ins Englische:
+
+Am Samstagmorgen öffnete die Blau-Eichen-Bibliothek in Zeleniv die Fenster einem warmen Wind. Marta legte einen Stapel Bilderbücher auf den niedrigen Tisch und wartete auf Andrius, der Hilfe bei der Vorlesestunde für Kinder versprochen hatte. Er kam mit einem Heft über Flussvögel und einem Papierboot aus einem gebrauchten Fahrschein. Drei Kinder saßen auf dem Teppich, im Personalraum summte ein Kessel, und die Uhr über dem Schreibtisch rückte langsam auf elf vor. Marta bat alle, zuerst eine kurze Geschichte zu hören, bevor sie eigene Papierboote falteten.
+"""
+
+[[case]]
+id = 'translate-long-fr'
+lang = 'fr'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Traduis le texte suivant en anglais :
+
+Le samedi matin, la Bibliothèque du Chêne bleu de Zeleniv ouvrit ses fenêtres à un vent tiède. Marta posa une pile d'albums sur la table basse et attendit Andrius, qui avait promis d'aider à l'heure du conte pour les enfants. Il arriva avec un carnet d'oiseaux de rivière et un bateau en papier plié dans un ancien ticket. Trois enfants s'assirent sur le tapis, une bouilloire chantait dans la salle du personnel, et l'horloge au-dessus du bureau avançait lentement vers onze heures. Marta demanda à tout le monde d'écouter d'abord une courte histoire avant de plier leurs propres bateaux en papier.
+"""
+
+[[case]]
+id = 'translate-long-it'
+lang = 'it'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Traduci in inglese il testo seguente:
+
+Sabato mattina la Biblioteca della Quercia blu di Zeleniv aprì le finestre a un vento tiepido. Marta posò una pila di libri illustrati sul tavolo basso e aspettò Andrius, che aveva promesso di aiutare all'ora della lettura per i bambini. Arrivò con un taccuino sugli uccelli di fiume e una barchetta di carta piegata da un vecchio biglietto. Tre bambini si sedettero sul tappeto, un bollitore canticchiava nella stanza del personale e l'orologio sopra la scrivania avanzava piano verso le undici. Marta chiese a tutti di ascoltare prima un breve racconto, poi di piegare le proprie barchette.
+"""
+
+[[case]]
+id = 'translate-long-ro'
+lang = 'ro'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Tradu în engleză textul următor:
+
+Sâmbătă dimineața, Biblioteca Stejarului Albastru din Zeleniv a deschis ferestrele unui vânt cald. Marta a așezat un teanc de cărți cu poze pe masa joasă și l-a așteptat pe Andrius, care promisese să ajute la ora de citit pentru copii. A venit cu un carnețel despre păsările de râu și o barcă de hârtie îndoită dintr-un bilet folosit. Trei copii s-au așezat pe covor, un ibric fredona în camera personalului, iar ceasul de deasupra biroului înainta încet spre ora unsprezece. Marta i-a rugat pe toți să asculte mai întâi o poveste scurtă, apoi să-și îndoaie propriile bărci de hârtie.
+"""
+
+[[case]]
+id = 'translate-long-cs'
+lang = 'cs'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Přelož do angličtiny tento text:
+
+V sobotu ráno otevřela Knihovna Modrého dubu v Zelenivu okna teplému větru. Marta položila stoh obrázkových knih na nízký stůl a čekala na Andriuse, který slíbil pomoct při hodině čtení pro děti. Přišel se zápisníkem o říčních ptácích a papírovou lodičkou složenou z použité jízdenky. Tři děti seděly na koberci, v zázemí bzučela konvice a hodiny nad stolem se pomalu posouvaly k jedenácté. Marta požádala všechny, aby nejdřív vyslechli krátký příběh, a teprve potom složili vlastní papírové lodičky.
+"""
+
+[[case]]
+id = 'translate-long-lt'
+lang = 'lt'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Išversk į anglų kalbą šį tekstą:
+
+Šeštadienio rytą Mėlynojo ąžuolo biblioteka Zeleneve atvėrė langus šiltiems vėjams. Marta padėjo krūvą paveikslėlių knygų ant žemo stalo ir laukė Andriaus, pažadėjusio padėti vaikų skaitymo valandėlėje. Jis atėjo su užrašų knygele apie upių paukščius ir popierine valtele, sulankstyta iš seno bilieto. Trys vaikai sėdėjo ant kilimėlio, personalo kambaryje šnypštė virdulys, o laikrodis virš stalo lėtai slinko link vienuoliktos. Marta paprašė visų pirma išklausyti trumpą istoriją ir tik tada lankstyti savas popierines valtis.
+"""
+
+[[case]]
+id = 'translate-long-ca'
+lang = 'ca'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Tradueix a l'anglès el text següent:
+
+Dissabte al matí, la Biblioteca del Roure Blau de Zeleniv va obrir les finestres a un vent càlid. Marta va deixar una pila de llibres il·lustrats sobre la taula baixa i va esperar Andrius, que havia promès ajudar a l'hora de lectura per als infants. Va arribar amb un quadern d'ocells de riu i un vaixell de paper plegat amb un bitllet usat. Tres criatures es van asseure a l'estora, un bullidor xiulava a la sala del personal i el rellotge de sobre l'escriptori avançava a poc a poc cap a les onze. Marta va demanar a tothom que primer escoltés un conte breu abans de plegar els seus propis vaixells de paper.
+"""
+
+[[case]]
+id = 'translate-long-ca@valencia'
+lang = 'ca@valencia'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Tradueix a l'anglés el text següent:
+
+Dissabte de matí, la Biblioteca del Roure Blau de Zeleniv va obrir les finestres a un vent càlid. Marta va deixar una pila de llibres il·lustrats sobre la taula baixa i va esperar Andrius, que havia promés ajudar a l'hora de lectura per als xiquets. Va arribar amb un quadern d'ocells de riu i un vaixell de paper plegat amb un bitllet usat. Tres xiquets es van asseure a l'estora, un bullidor xiulava a la sala del personal i el rellotge de sobre l'escriptori avançava a poc a poc cap a les onze. Marta va demanar a tothom que primer escoltara un conte breu abans de plegar els seus propis vaixells de paper.
+"""
+
+[[case]]
+id = 'translate-long-gl'
+lang = 'gl'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Traduce ao inglés o texto seguinte:
+
+O sábado pola mañá a Biblioteca do Carvalho Azul de Zeleniv abriu as xanelas a un vento quente. Marta colocou unha pila de libros ilustrados na mesa baixa e esperou por Andrius, que prometeu axudar na hora de lectura para nenos. Chegou cun caderno de aves de río e un barquiño de papel dobrado cun billete usado. Tres nenos sentaron na alfombra, un fervedor cantaba na sala do persoal e o reloxo sobre a mesa avanzaba devagar cara ás once. Marta pediu a todos que escoitasen primeiro un conto curto antes de faceren os seus propios barquiños de papel.
+"""
+
+[[case]]
+id = 'translate-long-eu'
+lang = 'eu'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Itzul ezazu hurrengo testua ingelesera:
+
+Larunbat goizean Zeleniveko Haritz Urdinaren Liburutegiak leihoak ireki zizkion haize epelari. Martak irudidun liburuen pila bat jarri zuen mahaia baxuan eta Andriusen zain gelditu zen, haurren irakurketa orduan laguntzeko hitza emana baitzuen. Ibaiko hegaztien koaderno batekin etorri zen, eta erabilitako tiket batekin tolestutako paper-ontzi batekin. Hiru haur eserita zeuden alfonbran, langileen gelan pitxerra xuxurlatzen ari zen, eta mahai gaineko erlojua poliki-poliki hurbiltzen zen hamaikak aldera. Martak denoi eskatu zien lehenbizi istorio labur bat entzuteko, eta gero beren paper-ontziak tolesteko.
+"""
+
+[[case]]
+id = 'translate-long-pt'
+lang = 'pt'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Traduz para inglês o texto seguinte:
+
+No sábado de manhã, a Biblioteca do Carvalho Azul de Zeleniv abriu as janelas a um vento quente. A Marta colocou uma pilha de livros ilustrados na mesa baixa e esperou pelo Andrius, que tinha prometido ajudar na hora de leitura para crianças. Chegou com um caderno de aves de rio e um barquinho de papel dobrado com um bilhete usado. Três crianças sentaram-se no tapete, um jarro cantava na sala da equipa e o relógio acima da secretária avançava devagar para as onze. A Marta pediu a todos que ouvissem primeiro uma história curta antes de fazerem os seus próprios barquinhos de papel.
+"""
+
+[[case]]
+id = 'summarize-long-uk'
+lang = 'uk'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Зроби короткий підсумок такого тексту:
+
+Містечко Зеленів готує річкове свято на першу неділю червня. Сусіди принесуть домашню випічку, Андрюс покаже паперові човники на стенді Бібліотеки синього дуба, а Марта прочитає коротке оповідання під дубом біля пристані. Організаторам ще потрібні волонтери на вранішнє прибирання, людина до скриньки загублених речей і хтось, хто годину пограє на акордеоні. Якщо піде дощ, програма перейде до читальної зали, а човники складатимуть за столами, а не на траві.
+"""
+
+[[case]]
+id = 'summarize-long-en'
+lang = 'en'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Please summarise the following text:
+
+The village of Zeleniv is preparing a river festival for the first Sunday of June. Neighbours will bring homemade pies, Andrius will show paper boats at the Blue Oak Library stand, and Marta will read a short story under the oak by the quay. The organisers still need volunteers for the morning tidy-up, a person to keep the lost-and-found box, and someone who can play the accordion for an hour. If it rains, the programme moves into the library hall, and the boats will be folded at the tables instead of on the grass.
+"""
+
+[[case]]
+id = 'summarize-long-es'
+lang = 'es'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Haz un resumen breve del texto siguiente:
+
+El pueblo de Zeleniv prepara un festival del río para el primer domingo de junio. Los vecinos traerán tartas caseras, Andrius mostrará barquitos de papel en el puesto de la Biblioteca del Roble Azul y Marta leerá un cuento breve bajo el roble del muelle. Los organizadores aún necesitan voluntarios para el arreglo de la mañana, una persona para la caja de objetos perdidos y alguien que toque el acordeón durante una hora. Si llueve, el programa pasa a la sala de la biblioteca y los barquitos se plegarán en las mesas, no en el césped.
+"""
+
+[[case]]
+id = 'summarize-long-pl'
+lang = 'pl'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Zrób krótkie podsumowanie takiego tekstu:
+
+Miasteczko Zelenów przygotowuje festiwal rzeki na pierwszą niedzielę czerwca. Sąsiedzi przyniosą domowe ciasta, Andrius pokaże papierowe łódki przy stoisku Biblioteki Błękitnego Dębu, a Marta przeczyta krótkie opowiadanie pod dębem przy nabrzeżu. Organizatorzy wciąż potrzebują ochotników do porannego porządkowania, osoby do skrzynki rzeczy znalezionych i kogoś, kto godzinę popgra na akordeonie. Jeśli spadnie deszcz, program przeniesie się do sali biblioteki, a łódki będą składane przy stołach, nie na trawie.
+"""
+
+[[case]]
+id = 'summarize-long-de'
+lang = 'de'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Erstelle eine kurze Zusammenfassung des folgenden Textes:
+
+Das Städtchen Zeleniv bereitet ein Flussfest für den ersten Sonntag im Juni vor. Nachbarn bringen selbst gebackene Kuchen, Andrius zeigt Papierboote am Stand der Blau-Eichen-Bibliothek, und Marta liest eine kurze Geschichte unter der Eiche am Kai. Die Organisatoren brauchen noch Freiwillige für das morgendliche Aufräumen, eine Person für die Fundkiste und jemand, der eine Stunde Akkordeon spielt. Bei Regen wandert das Programm in den Bibliothekssaal, und die Boote werden an den Tischen gefaltet, nicht auf dem Gras.
+"""
+
+[[case]]
+id = 'summarize-long-fr'
+lang = 'fr'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Fais un court résumé du texte suivant :
+
+Le village de Zeleniv prépare une fête de la rivière pour le premier dimanche de juin. Les voisins apporteront des gâteaux maison, Andrius montrera des bateaux en papier au stand de la Bibliothèque du Chêne bleu, et Marta lira une courte histoire sous le chêne du quai. Les organisateurs ont encore besoin de bénévoles pour le rangement du matin, d'une personne pour la boîte des objets trouvés, et de quelqu'un qui joue de l'accordéon pendant une heure. S'il pleut, le programme passe dans la salle de la bibliothèque, et les bateaux seront pliés sur les tables plutôt que sur l'herbe.
+"""
+
+[[case]]
+id = 'summarize-long-it'
+lang = 'it'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Fai un breve riassunto del testo seguente:
+
+Il paese di Zeleniv prepara una festa del fiume per la prima domenica di giugno. I vicini porteranno torte fatte in casa, Andrius mostrerà le barchette di carta allo stand della Biblioteca della Quercia blu e Marta leggerà un breve racconto sotto la quercia del molo. Gli organizzatori cercano ancora volontari per il riordino del mattino, una persona per la cassetta degli oggetti smarriti e qualcuno che suoni la fisarmonica per un'ora. Se piove, il programma si sposta nella sala della biblioteca e le barchette si piegano ai tavoli, non sull'erba.
+"""
+
+[[case]]
+id = 'summarize-long-ro'
+lang = 'ro'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Fă un rezumat scurt al textului următor:
+
+Orășelul Zeleniv pregătește un festival al râului pentru prima duminică din iunie. Vecinii vor aduce prăjituri de casă, Andrius va arăta bărci de hârtie la standul Bibliotecii Stejarului Albastru, iar Marta va citi o poveste scurtă sub stejarul de lângă chei. Organizatorii mai au nevoie de voluntari pentru curățenia de dimineață, de o persoană la cutia de obiecte găsite și de cineva care să cânte un ceas la acordeon. Dacă plouă, programul se mută în sala bibliotecii, iar bărcile vor fi îndoite la mese, nu pe iarbă.
+"""
+
+[[case]]
+id = 'summarize-long-cs'
+lang = 'cs'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Stručně shrň tento text:
+
+Městečko Zeleniv chystá říční slavnost na první neděli v červnu. Sousedé přinesou domácí koláče, Andrius ukáže papírové lodičky u stánku Knihovny Modrého dubu a Marta přečte krátký příběh pod dubem u přístaviště. Pořadatelé ještě potřebují dobrovolníky na ranní úklid, někoho ke skříňce ztrát a nálezů a člověka, který hodinu zahraje na akordeon. Když bude pršet, program se přesune do sálu knihovny a lodičky se budou skládat u stolů, ne na trávě.
+"""
+
+[[case]]
+id = 'summarize-long-lt'
+lang = 'lt'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Pateik trumpą šio teksto santrauką:
+
+Zelenevo miestelis rengia upės šventę pirmąjį birželio sekmadienį. Kaimynai atneš naminių pyragų, Andrius prie Mėlynojo ąžuolo bibliotekos stendo rodys popierines valtis, o Marta po ąžuolu prie prieplaukos skaitys trumpą istoriją. Organizatoriams dar reikia savanorių rytiniam tvarkymuisi, žmogaus rastų daiktų dėžutei ir ko nors, kas valandą pagrotų akordeonu. Jei lis, programa kelsis į bibliotekos salę, o valtys bus lankstomos prie stalų, ne ant žolės.
+"""
+
+[[case]]
+id = 'summarize-long-ca'
+lang = 'ca'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Fes un resum breu del text següent:
+
+El poble de Zeleniv prepara una festa del riu per al primer diumenge de juny. Els veïns portaran pastissos casolans, Andrius mostrarà vaixells de paper a la parada de la Biblioteca del Roure Blau i Marta llegirà un conte breu sota el roure del moll. Els organitzadors encara necessiten voluntaris per a la neteja del matí, una persona per a la caixa d'objectes trobats i algú que sàpiga tocar l'acordió durant una hora. Si plou, el programa es trasllada a la sala de la biblioteca i els vaixells es plegaran a les taules, no a l'herba.
+"""
+
+[[case]]
+id = 'summarize-long-ca@valencia'
+lang = 'ca@valencia'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Fes un resum breu del text següent:
+
+El poble de Zeleniv prepara una festa del riu per al primer diumenge de juny. Els veïns portaran pastissos casolans, Andrius mostrarà vaixells de paper a la parada de la Biblioteca del Roure Blau i Marta llegirà un conte breu sota el roure del moll. Els organitzadors encara necessiten voluntaris per a la neteja del matí, una persona per a la caixa d'objectes trobats i algú que sàpiga tocar l'acordió durant una hora. Si plou, el programa es trasllada a la sala de la biblioteca i els vaixells es plegaran a les taules, no a l'herba.
+"""
+
+[[case]]
+id = 'summarize-long-gl'
+lang = 'gl'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Fai un resumo breve do texto seguinte:
+
+A vila de Zeleniv prepara un festival do río para o primeiro domingo de xuño. Os veciños traerán tortas caseiras, Andrius mostrará barquiños de papel no posto da Biblioteca do Carvalho Azul e Marta lerá un conto curto baixo o carballo do peirao. Os organizadores aínda precisan voluntarios para a limpeza da mañá, unha persoa para a caixa de obxectos perdidos e alguén que toque o acordeón durante unha hora. Se chove, o programa pasa á sala da biblioteca e os barquiños dobraranse nas mesas, non na herba.
+"""
+
+[[case]]
+id = 'summarize-long-eu'
+lang = 'eu'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Egin hurrengo testuaren laburpen labur bat:
+
+Zeleniv herria ekaineko lehen igandeko ibai-jaia prestatzen ari da. Auzokoek etxeko opilak ekarriko dituzte, Andriusek paper-ontziak erakutsiko ditu Haritz Urdinaren Liburutegiko postuan, eta Martak istorio labur bat irakurriko du kai ondoko haritzaren azpian. Antolatzaileek oraindik boluntarioak behar dituzte goizeko garbiketarako, gauza galduen kutxaz arduratzeko pertsona bat, eta akordeoia ordubetez jo dezakeen norbait. Euria egiten badu, egitaraua liburutegiko aretora aldatuko da, eta ontziak mahaietan tolestuko dira, ez belarretan.
+"""
+
+[[case]]
+id = 'summarize-long-pt'
+lang = 'pt'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Faz um resumo breve do texto seguinte:
+
+A vila de Zeleniv prepara um festival do rio para o primeiro domingo de junho. Os vizinhos trarão tartes caseiras, o Andrius mostrará barquinhos de papel no stand da Biblioteca do Carvalho Azul e a Marta lerá uma história curta debaixo do carvalho do cais. Os organizadores ainda precisam de voluntários para a arrumação da manhã, de uma pessoa para a caixa de objetos perdidos e de alguém que toque acordeão durante uma hora. Se chover, o programa passa para a sala da biblioteca e os barcos serão dobrados nas mesas, não na relva.
+"""
+
+[[case]]
+id = 'multi-uk'
+lang = 'uk'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Зроби все з цього списку для свята в Зеленові:
+1. Проаналізуй короткі нотатки нижче.
+2. Порівняй два варіанти програми.
+3. Напиши план на наступні два тижні.
+4. Склади коротку промову на відкриття.
+Нотатки: Бібліотека синього дуба хоче ранкову й вечірню зміну.
+"""
+
+[[case]]
+id = 'multi-en'
+lang = 'en'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Please do all of the following for the festival in Zeleniv:
+1. Analyse the short notes below.
+2. Compare the two programme options.
+3. Write a plan for the next two weeks.
+4. Draft a short speech for the opening.
+Notes: the Blue Oak Library wants a morning slot and an evening slot.
+"""
+
+[[case]]
+id = 'multi-es'
+lang = 'es'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Haz todo esto para el festival de Zeleniv:
+1. Analiza las notas cortas de abajo.
+2. Compara las dos opciones de programa.
+3. Escribe un plan para las próximas dos semanas.
+4. Prepara un breve discurso para la inauguración.
+Notas: la Biblioteca del Roble Azul quiere un turno de mañana y uno de tarde.
+"""
+
+[[case]]
+id = 'multi-pl'
+lang = 'pl'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Zrób wszystko z tej listy na festiwal w Zelenowie:
+1. Przeanalizuj krótkie notatki poniżej.
+2. Porównaj dwa warianty programu.
+3. Napisz plan na następne dwa tygodnie.
+4. Przygotuj krótkie przemówienie na otwarcie.
+Notatki: Biblioteka Błękitnego Dębu chce zmianę poranną i wieczorną.
+"""
+
+[[case]]
+id = 'multi-de'
+lang = 'de'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Erledige alles aus dieser Liste für das Fest in Zeleniv:
+1. Analysiere die kurzen Notizen unten.
+2. Vergleiche die zwei Programmvarianten.
+3. Schreibe einen Plan für die nächsten zwei Wochen.
+4. Entwirf eine kurze Rede zur Eröffnung.
+Notizen: Die Blau-Eichen-Bibliothek möchte eine Morgen- und eine Abendschicht.
+"""
+
+[[case]]
+id = 'multi-fr'
+lang = 'fr'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Fais tout ceci pour la fête de Zeleniv :
+1. Analyse les courtes notes ci-dessous.
+2. Compare les deux options de programme.
+3. Établis un plan pour les deux prochaines semaines.
+4. Prépare un court discours pour l'ouverture.
+Notes : la Bibliothèque du Chêne bleu veut un créneau le matin et un le soir.
+"""
+
+[[case]]
+id = 'multi-it'
+lang = 'it'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Fai tutto questo per la festa di Zeleniv:
+1. Analizza le brevi note qui sotto.
+2. Confronta le due opzioni di programma.
+3. Scrivi un piano per le prossime due settimane.
+4. Prepara un breve discorso per l'apertura.
+Note: la Biblioteca della Quercia blu vuole un turno al mattino e uno alla sera.
+"""
+
+[[case]]
+id = 'multi-ro'
+lang = 'ro'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Fă toate acestea pentru festivalul din Zeleniv:
+1. Analizează scurturile note de mai jos.
+2. Compară cele două variante de program.
+3. Scrie un plan pentru următoarele două săptămâni.
+4. Pregătește un scurt discurs pentru deschidere.
+Note: Biblioteca Stejarului Albastru vrea un interval dimineața și unul seara.
+"""
+
+[[case]]
+id = 'multi-cs'
+lang = 'cs'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Udělej všechno z tohoto seznamu pro slavnost v Zelenivu:
+1. Analyzuj krátké poznámky níže.
+2. Porovnej dvě varianty programu.
+3. Napiš plán na příští dva týdny.
+4. Připrav krátký projev na zahájení.
+Poznámky: Knihovna Modrého dubu chce dopolední i večerní blok.
+"""
+
+[[case]]
+id = 'multi-lt'
+lang = 'lt'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Atlik visus šiuos darbus Zelenevo šventei:
+1. Išanalizuok trumpus užrašus žemiau.
+2. Palygink du programos variantus.
+3. Parašyk planą kitoms dviem savaitėms.
+4. Parenk trumpą kalbą atidarymui.
+Pastabos: Mėlynojo ąžuolo biblioteka nori rytinio ir vakarinio laiko.
+"""
+
+[[case]]
+id = 'multi-ca'
+lang = 'ca'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Fes tot això per a la festa de Zeleniv:
+1. Analitza les notes curtes de sota.
+2. Compara les dues opcions de programa.
+3. Escriu un pla per a les dues properes setmanes.
+4. Prepara un discurs breu per a la inauguració.
+Notes: la Biblioteca del Roure Blau vol un torn al matí i un al vespre.
+"""
+
+[[case]]
+id = 'multi-ca@valencia'
+lang = 'ca@valencia'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Fes tot això per a la festa de Zeleniv:
+1. Analitza les notes curtes de sota.
+2. Compara les dues opcions de programa.
+3. Escriu un pla per a les dos pròximes setmanes.
+4. Prepara un discurs breu per a la inauguració.
+Notes: la Biblioteca del Roure Blau vol un torn de matí i un de vesprada.
+"""
+
+[[case]]
+id = 'multi-gl'
+lang = 'gl'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Fai todo isto para o festival de Zeleniv:
+1. Analiza as notas curtas de abaixo.
+2. Compara as dúas opcións de programa.
+3. Escribe un plan para as vindeiras dúas semanas.
+4. Prepara un discurso curto para a inauguración.
+Notas: a Biblioteca do Carvalho Azul quere un quenda de mañá e outra de serán.
+"""
+
+[[case]]
+id = 'multi-eu'
+lang = 'eu'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Egin honako lan hauek guztiak Zelenivko jaietarako:
+1. Aztertu beheko ohar laburrak.
+2. Alderatu programaren bi aukerak.
+3. Idatzi hurrengo bi asterako plana.
+4. Prestatu irekierarako hitzaldi labur bat.
+Oharrak: Haritz Urdinaren Liburutegiak goizeko eta arratsaldeko txanda nahi ditu.
+"""
+
+[[case]]
+id = 'multi-pt'
+lang = 'pt'
+expect = 'suggest_cloud'
+kind = 'complex'
+text = """
+Faz tudo isto para o festival de Zeleniv:
+1. Analisa as notas curtas abaixo.
+2. Compara as duas opções de programa.
+3. Escreve um plano para as próximas duas semanas.
+4. Prepara um discurso curto para a abertura.
+Notas: a Biblioteca do Carvalho Azul quer um turno de manhã e outro à noite.
+"""
+

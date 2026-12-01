@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 from datetime import date
+from pathlib import Path
 
+import pytest
 from fake_server import FakeLlamaServer
 
 from gloxi.chat import Conversation
@@ -41,3 +43,14 @@ def make_conversation(local: FakeLlamaServer, **kwargs) -> Conversation:
 
 def ask(conv: Conversation, text: str, force=None) -> str:
     return "".join(conv.ask(text, conv.route(text, force=force)))
+
+
+# The whole VilnaOS checkout: the RPM %check builds and tests gloxi alone,
+# without the security layer's manifests, the other programs or the docs.
+REPO = Path(__file__).resolve().parents[2]
+IN_CHECKOUT = (REPO / "herkos" / "src" / "herkos" / "manifests").is_dir() and (
+    REPO / "tools" / "build_help_index.py"
+).is_file()
+needs_checkout = pytest.mark.skipif(
+    not IN_CHECKOUT, reason="needs the whole VilnaOS checkout, not gloxi alone"
+)

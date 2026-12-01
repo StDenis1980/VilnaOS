@@ -950,3 +950,13 @@ def test_function_definitions_stay_short():
     assert len(json.dumps(defs)) < 2000
     for d in defs:
         assert len(d["function"]["parameters"]["properties"]["reason"]["description"]) < 60
+
+
+def test_a_posix_path_without_a_drive_still_gets_a_file_address():
+    # gloxi-bench on Windows: /home/... has no drive there and as_uri() raises.
+    from pathlib import PureWindowsPath
+
+    from gloxi.tools import _file_uri
+
+    windows = _file_uri(PureWindowsPath("\\home\\ola\\a b.txt"))  # type: ignore[arg-type]
+    assert windows == Path("/home/ola/a b.txt").as_uri()

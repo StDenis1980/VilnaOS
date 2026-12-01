@@ -36,6 +36,7 @@ from functools import cache
 from gettext import gettext as _
 from pathlib import Path
 from typing import Any, Protocol
+from urllib.parse import quote
 
 FILES_TOOL = "org.vilna.mcp.files"
 MAIL_TOOL = "org.vilna.mcp.mail"
@@ -142,6 +143,18 @@ OPERATIONS = {
 # Herkos-lite runs. Deleting is R3, which Herkos-lite never runs.
 LITE_OPERATIONS = ("list", "search", "read", "create", "write")
 METHOD_NOT_FOUND = -32601
+
+
+def _file_uri(path: Path) -> str:
+    """The file:// address of ``path`` for the security layer.
+
+    On Linux this is ``Path.as_uri()``. On Windows, where gloxi-bench runs
+    against a stand-in, a POSIX path such as ``/srv/a.txt`` has no drive and
+    ``as_uri()`` raises ValueError; write it as the POSIX path it is.
+    """
+    if path.is_absolute():
+        return path.as_uri()
+    return "file://" + quote(path.as_posix())
 
 
 class HerkosLike(Protocol):
@@ -255,6 +268,7 @@ class FileTools:
         *,
         available: Callable[[], bool] = lambda: True,
         home: Path | None = None,
+        picker: str = "stems",
     ) -> None:
         self._connect = connect
         self.roots = tuple(roots)
@@ -274,6 +288,9 @@ class FileTools:
         self._chosen: list[str] = []
         self._asked: dict[str, int] = {}
         self._queries = 0
+        self._previous = ""
+        # stems: built-in _scores; bm25: gloxi.toolpick. Default is stems.
+        self.picker = picker
         # What the mail program said in this conversation (``_MailSeen``).
         self._mail = _MailSeen()
 
@@ -329,6 +346,7 @@ class FileTools:
         self._offer = tuple(n for n in OPERATIONS if n in names)
         self._programs = _program_operations(listed or [])
         self._chosen, self._asked = [], {}
+        self._previous = ""
         self._mail = _MailSeen()
         return self._offer
 
@@ -387,6 +405,22 @@ class FileTools:
         ops = self._programs
         if len(ops) <= MAX_PROGRAM_FUNCTIONS:
             return list(ops.values())
+        if self.picker == "bm25":
+            from gloxi.toolpick import apply
+
+            chosen, asked, queries, previous = apply(
+                ops,
+                query,
+                chosen=self._chosen,
+                asked=self._asked,
+                queries=self._queries,
+                previous=self._previous,
+            )
+            self._chosen = chosen
+            self._asked = asked
+            self._queries = queries
+            self._previous = previous
+            return [ops[name] for name in self._chosen]
         order = list(ops)
         chosen = [f for f in self._chosen if f in ops]
         chosen += [f for f in order if f not in chosen][: MAX_PROGRAM_FUNCTIONS - len(chosen)]
@@ -584,7 +618,7 @@ class FileTools:
                 tool=tool,
                 operation=op.name,
                 reason=reason,
-                resources=[p.as_uri() for p in paths],
+                resources=[_file_uri(p) for p in paths],
                 arguments=arguments,
                 user_turn=max(0, user_turn),
             )
@@ -663,6 +697,7 @@ class FileTools:
         self._offer = None
         self._programs = {}
         self._chosen, self._asked = [], {}
+        self._previous = ""
 
     def close(self) -> None:
         self._drop()
@@ -675,7 +710,9 @@ class FileTools:
                 self._client = None
 
 
-def file_tools(enabled: bool, *, owner_home: Path | None = None) -> FileTools | None:
+def file_tools(
+    enabled: bool, *, owner_home: Path | None = None, picker: str = "stems"
+) -> FileTools | None:
     """FileTools wired to the real Herkos, or None if tools are off or Herkos is missing.
 
     ``owner_home``: gloxid serving another person (ADR 0025). Their folders
@@ -702,7 +739,11 @@ def file_tools(enabled: bool, *, owner_home: Path | None = None) -> FileTools | 
         # No XDG_RUNTIME_DIR (e.g. an ssh shell or a container): no Herkos, just chat.
         return None
     return FileTools(
-        lambda: HerkosClient.connect(sock), roots, available=sock.exists, home=owner_home
+        lambda: HerkosClient.connect(sock),
+        roots,
+        available=sock.exists,
+        home=owner_home,
+        picker=picker,
     )
 
 

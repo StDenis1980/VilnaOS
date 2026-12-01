@@ -1,0 +1,1322 @@
+{
+  "org.vilna.mcp.settings": {
+    "get": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "set_color_scheme": {
+      "type": "object",
+      "properties": {
+        "scheme": {
+          "type": "string",
+          "enum": [
+            "light",
+            "dark"
+          ]
+        }
+      },
+      "required": [
+        "scheme"
+      ],
+      "additionalProperties": false
+    },
+    "set_accent_color": {
+      "type": "object",
+      "properties": {
+        "color": {
+          "type": "string",
+          "enum": [
+            "blue",
+            "teal",
+            "green",
+            "yellow",
+            "orange",
+            "red",
+            "pink",
+            "purple",
+            "slate"
+          ]
+        }
+      },
+      "required": [
+        "color"
+      ],
+      "additionalProperties": false
+    },
+    "set_text_scale": {
+      "type": "object",
+      "properties": {
+        "scale": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 3.0
+        }
+      },
+      "required": [
+        "scale"
+      ],
+      "additionalProperties": false
+    },
+    "set_night_light": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "automatic": {
+          "type": "boolean"
+        },
+        "from_hour": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 24
+        },
+        "to_hour": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 24
+        },
+        "temperature": {
+          "type": "integer",
+          "minimum": 1700,
+          "maximum": 4700
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "set_do_not_disturb": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "enabled"
+      ],
+      "additionalProperties": false
+    },
+    "set_volume": {
+      "type": "object",
+      "properties": {
+        "percent": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "percent"
+      ],
+      "additionalProperties": false
+    },
+    "set_mute": {
+      "type": "object",
+      "properties": {
+        "muted": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "muted"
+      ],
+      "additionalProperties": false
+    },
+    "set_output": {
+      "type": "object",
+      "properties": {
+        "output": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "output"
+      ],
+      "additionalProperties": false
+    },
+    "set_event_sounds": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "enabled"
+      ],
+      "additionalProperties": false
+    },
+    "set_sound_theme": {
+      "type": "object",
+      "properties": {
+        "theme": {
+          "type": "string",
+          "enum": [
+            "wood",
+            "bell",
+            "water",
+            "air",
+            "birds",
+            "glass",
+            "star",
+            "freedesktop"
+          ]
+        }
+      },
+      "required": [
+        "theme"
+      ],
+      "additionalProperties": false
+    },
+    "set_sound": {
+      "type": "object",
+      "properties": {
+        "event": {
+          "type": "string",
+          "enum": [
+            "message-new-instant",
+            "bell",
+            "dialog-warning",
+            "dialog-error",
+            "complete",
+            "screen-capture",
+            "audio-volume-change",
+            "device-added",
+            "device-removed",
+            "power-plug",
+            "power-unplug",
+            "battery-low",
+            "trash-empty",
+            "desktop-login",
+            "x-vilna-gloxi-listen",
+            "x-vilna-gloxi-done",
+            "x-vilna-gloxi-error",
+            "x-vilna-herkos-consent"
+          ]
+        },
+        "enabled": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "event",
+        "enabled"
+      ],
+      "additionalProperties": false
+    },
+    "restore": {
+      "type": "object",
+      "properties": {
+        "values": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "values"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "org.vilna.mcp.apps": {
+    "search": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 25
+        },
+        "language": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "additionalProperties": false
+    },
+    "describe": {
+      "type": "object",
+      "properties": {
+        "app_id": {
+          "type": "string"
+        },
+        "remote": {
+          "type": "string",
+          "enum": [
+            "flathub",
+            "vilna"
+          ]
+        },
+        "language": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "app_id"
+      ],
+      "additionalProperties": false
+    },
+    "list_installed": {
+      "type": "object",
+      "properties": {
+        "language": {
+          "type": "string"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "install": {
+      "type": "object",
+      "properties": {
+        "app_id": {
+          "type": "string"
+        },
+        "remote": {
+          "type": "string",
+          "enum": [
+            "flathub",
+            "vilna"
+          ]
+        }
+      },
+      "required": [
+        "app_id"
+      ],
+      "additionalProperties": false
+    },
+    "update": {
+      "type": "object",
+      "properties": {
+        "app_id": {
+          "type": "string"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "uninstall": {
+      "type": "object",
+      "properties": {
+        "app_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "app_id"
+      ],
+      "additionalProperties": false
+    },
+    "restore": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "install",
+            "uninstall"
+          ]
+        },
+        "app_id": {
+          "type": "string"
+        },
+        "remote": {
+          "type": "string",
+          "enum": [
+            "flathub",
+            "vilna"
+          ]
+        }
+      },
+      "required": [
+        "action",
+        "app_id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "org.vilna.mcp.backup": {
+    "status": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "list_snapshots": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "list_devices": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "overview": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "run_now": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "set_schedule": {
+      "type": "object",
+      "properties": {
+        "schedule": {
+          "type": "string",
+          "enum": [
+            "hourly",
+            "daily",
+            "weekly",
+            "off"
+          ]
+        }
+      },
+      "required": [
+        "schedule"
+      ],
+      "additionalProperties": false
+    },
+    "set_paths": {
+      "type": "object",
+      "properties": {
+        "preset": {
+          "type": "string",
+          "enum": [
+            "settings",
+            "documents",
+            "home",
+            "custom"
+          ]
+        },
+        "add": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "remove": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "gloxi_history": {
+          "type": "boolean"
+        },
+        "limit_gb": {
+          "type": "number"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "restore": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "type": "string"
+        },
+        "snapshot": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "target"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "org.vilna.mcp.calendar": {
+    "list_calendars": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "list_events": {
+      "type": "object",
+      "properties": {
+        "period": {
+          "type": "string",
+          "enum": [
+            "today",
+            "tomorrow",
+            "this_week",
+            "next_week",
+            "this_month",
+            "next_month"
+          ]
+        },
+        "start": {
+          "type": "string"
+        },
+        "end": {
+          "type": "string"
+        },
+        "calendars": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "search_events": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string"
+        },
+        "start": {
+          "type": "string"
+        },
+        "end": {
+          "type": "string"
+        },
+        "calendars": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "additionalProperties": false
+    },
+    "create_event": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "start": {
+          "type": "string"
+        },
+        "end": {
+          "type": "string"
+        },
+        "all_day": {
+          "type": "boolean"
+        },
+        "days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 366
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "calendar": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "start"
+      ],
+      "additionalProperties": false
+    },
+    "update_event": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "calendar": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "start": {
+          "type": "string"
+        },
+        "end": {
+          "type": "string"
+        },
+        "all_day": {
+          "type": "boolean"
+        },
+        "days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 366
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "delete_event": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "calendar": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "restore": {
+      "type": "object",
+      "properties": {
+        "token": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "token"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "org.vilna.mcp.files": {
+    "list": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "search": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "query": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "query"
+      ],
+      "additionalProperties": false
+    },
+    "read": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "create": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "write": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "delete": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "restore": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "backup_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "backup_id"
+      ],
+      "additionalProperties": false
+    },
+    "restore_snapshot": {
+      "type": "object",
+      "properties": {
+        "pre": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "post": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "pre",
+        "paths"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "org.vilna.mcp.mail": {
+    "list_accounts": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "list_folders": {
+      "type": "object",
+      "properties": {
+        "account": {
+          "type": "string"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "list_messages": {
+      "type": "object",
+      "properties": {
+        "account": {
+          "type": "string"
+        },
+        "folder": {
+          "type": "string"
+        },
+        "unread_only": {
+          "type": "boolean"
+        },
+        "limit": {
+          "type": "integer"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "search_messages": {
+      "type": "object",
+      "properties": {
+        "account": {
+          "type": "string"
+        },
+        "query": {
+          "type": "string"
+        },
+        "from": {
+          "type": "string"
+        },
+        "since": {
+          "type": "string"
+        },
+        "until": {
+          "type": "string"
+        },
+        "folder": {
+          "type": "string"
+        },
+        "unread_only": {
+          "type": "boolean"
+        },
+        "limit": {
+          "type": "integer"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "read_message": {
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "integer"
+        },
+        "account": {
+          "type": "string"
+        },
+        "folder": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "uid"
+      ],
+      "additionalProperties": false
+    },
+    "save_draft": {
+      "type": "object",
+      "properties": {
+        "account": {
+          "type": "string"
+        },
+        "to": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "cc": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "bcc": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "subject": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "in_reply_to": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "account",
+        "to",
+        "subject",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "send": {
+      "type": "object",
+      "properties": {
+        "account": {
+          "type": "string"
+        },
+        "to": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "cc": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "bcc": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "subject": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "in_reply_to": {
+          "type": "string"
+        },
+        "replaces_draft": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "account",
+        "to",
+        "subject",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "restore": {
+      "type": "object",
+      "properties": {
+        "account": {
+          "type": "string"
+        },
+        "folder": {
+          "type": "string"
+        },
+        "message_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "account",
+        "folder",
+        "message_id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "org.vilna.mcp.desktop": {
+    "battery": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "notify": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "body": {
+          "type": "string",
+          "maxLength": 1000
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "additionalProperties": false
+    },
+    "media_status": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "media_control": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "play_pause",
+            "play",
+            "pause",
+            "stop",
+            "next",
+            "previous"
+          ]
+        },
+        "player": {
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "additionalProperties": false
+    },
+    "lock_screen": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  "org.vilna.mcp.atspi": {
+    "list_windows": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "read_window": {
+      "type": "object",
+      "properties": {
+        "window": {
+          "type": "string",
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "window"
+      ],
+      "additionalProperties": false
+    },
+    "describe": {
+      "type": "object",
+      "properties": {
+        "element": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 1000
+        }
+      },
+      "required": [
+        "element",
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "activate": {
+      "type": "object",
+      "properties": {
+        "element": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "action": {
+          "type": "string",
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "element",
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "set_text": {
+      "type": "object",
+      "properties": {
+        "element": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 10000
+        }
+      },
+      "required": [
+        "element",
+        "name",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "restore": {
+      "type": "object",
+      "properties": {
+        "element": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 10000
+        }
+      },
+      "required": [
+        "element",
+        "name",
+        "text"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "org.vilna.mcp.portals": {
+    "list": {
+      "type": "object",
+      "properties": {
+        "app": {
+          "type": "string",
+          "maxLength": 255
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "revoke": {
+      "type": "object",
+      "properties": {
+        "app": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "permission": {
+          "type": "string",
+          "enum": [
+            "camera",
+            "microphone",
+            "speakers",
+            "location",
+            "notifications",
+            "background",
+            "screenshot"
+          ]
+        }
+      },
+      "required": [
+        "app",
+        "permission"
+      ],
+      "additionalProperties": false
+    },
+    "grant": {
+      "type": "object",
+      "properties": {
+        "app": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "permission": {
+          "type": "string",
+          "enum": [
+            "camera",
+            "microphone",
+            "speakers",
+            "location",
+            "notifications",
+            "background",
+            "screenshot"
+          ]
+        }
+      },
+      "required": [
+        "app",
+        "permission"
+      ],
+      "additionalProperties": false
+    },
+    "restore": {
+      "type": "object",
+      "properties": {
+        "app": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "permission": {
+          "type": "string",
+          "enum": [
+            "camera",
+            "microphone",
+            "speakers",
+            "location",
+            "notifications",
+            "background",
+            "screenshot"
+          ]
+        },
+        "previous": {
+          "type": "array",
+          "maxItems": 4
+        }
+      },
+      "required": [
+        "app",
+        "permission"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "org.vilna.mcp.launcher": {
+    "launch": {
+      "type": "object",
+      "properties": {
+        "app_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "app_id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "org.vilna.mcp.system": {
+    "list_snapshots": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "rollback": {
+      "type": "object",
+      "properties": {
+        "snapshot": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "snapshot"
+      ],
+      "additionalProperties": false
+    },
+    "restore": {
+      "type": "object",
+      "properties": {
+        "snapshot": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "snapshot"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "org.vilna.mcp.vpn": {
+    "status": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "killswitch_on": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "killswitch_off": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "allow_lan": {
+      "type": "object",
+      "properties": {
+        "network": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "network"
+      ],
+      "additionalProperties": false
+    },
+    "forget_lan": {
+      "type": "object",
+      "properties": {
+        "network": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "network"
+      ],
+      "additionalProperties": false
+    },
+    "open_portal": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "set_dns": {
+      "type": "object",
+      "properties": {
+        "resolver": {
+          "type": "string",
+          "enum": [
+            "quad9",
+            "mullvad"
+          ]
+        }
+      },
+      "required": [
+        "resolver"
+      ],
+      "additionalProperties": false
+    },
+    "start_provider": {
+      "type": "object",
+      "properties": {
+        "provider": {
+          "type": "string",
+          "enum": [
+            "mullvad"
+          ]
+        }
+      },
+      "required": [
+        "provider"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

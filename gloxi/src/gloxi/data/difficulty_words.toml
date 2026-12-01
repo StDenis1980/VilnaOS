@@ -1,0 +1,131 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Stems that mark a message as probably too hard for the local model
+# (gloxi.difficulty). Same folding as program_words.toml: letters are
+# compared without accents or case; a trailing "$" matches only the
+# whole word. The lists are signs for a suggestion, never an instruction
+# to send a message to a cloud.
+#
+# Order of the lines: uk, en, es, pl, de, fr, it, ro, cs, lt, ca (with
+# Valencian), gl, eu, pt.
+
+analyze = [
+  "проаналіз", "аналізуй", "проаналiз",
+  "analyz", "analys",
+  "analiz",
+  "przeanaliz", "analizuj",
+  "analysier",
+  "analys",
+  "analizz",
+  "analizeaz", "analiza$",
+  "analyzuj", "analysuj",
+  "isanalizu", "analizuok", "analizuoti",
+  "analitz",
+  "analiz",
+  "aztertu", "azter",
+  "analis",
+]
+
+compare = [
+  "порівня", "порiвня",
+  "compar",
+  "compar",
+  "porówn", "porown",
+  "vergleich",
+  "compar",
+  "confront", "compar",
+  "compar",
+  "porovn",
+  "palygink", "palygin",
+  "compar",
+  "compar",
+  "alderatu", "konpara",
+  "compar",
+]
+
+essay = [
+  "есе$", "твір$", "твир$", "твір", "твори$",
+  "essay", "dissertat",
+  "ensayo", "redaccion", "redacción",
+  "esej", "rozprawk",
+  "essay", "aufsatz", "abhandlung",
+  "dissert",
+  "saggio$",
+  "eseu", "redactar",
+  "esej", "uvaha$", "uvahe$",
+  "rasin", "rasini", "rase$",
+  "assaig",
+  "ensaio",
+  "saiakera",
+  "ensaio", "redacao", "redacção",
+]
+
+# "write an essay" and the like, for languages where the noun is ambiguous.
+essay_phrases = [
+  "напиши есе", "розгорнуте есе", "напиши твір", "напиши твiр",
+  "write an essay", "write a dissertation", "detailed essay",
+  "escribe un ensayo", "un ensayo detallado",
+  "napisz esej", "szczegolowy esej",
+  "schreibe einen aufsatz", "ausfuhrlichen aufsatz",
+  "redige un essai", "un essai detaille", "une dissertation",
+  "scrivi un saggio", "saggio dettagliato",
+  "scrie un eseu", "eseu detaliat",
+  "napis esej", "podrobnou esej",
+  "parasyk rasini", "issamu rasini",
+  "escriu un assaig", "assaig detallat",
+  "escribe un ensaio", "ensaio detallado",
+  "idatzi saiakera", "saiakera xehatu",
+  "escreve um ensaio", "ensaio detalhado",
+]
+
+# "plan for…", not a lone "plan" / "what's the plan tonight".
+plan_phrases = [
+  "план на", "склади план", "складi план", "напиши план", "детальний план",
+  "plan for", "write a plan", "make a plan", "detailed plan",
+  "plan para", "elabora un plan", "escribe un plan",
+  "plan na", "napisz plan", "szczegolowy plan",
+  "plan fur", "plan für", "erstelle einen plan", "schreibe einen plan",
+  "plan pour", "etablis un plan", "etablir un plan", "redige un plan",
+  "piano per", "scrivi un piano", "elabora un piano",
+  "plan pentru", "fa un plan", "scrie un plan",
+  "plan na", "napis plan", "sestav plan",
+  "planas savaitei", "planas menesiui", "parasyk plana", "sudaryk plana",
+  "pla per", "fes un pla", "escriu un pla",
+  "plan para", "fai un plan", "escribe un plan",
+  "plana egin", "idatzi plan",
+  "plano para", "faz um plano", "escreve um plano",
+]
+
+translate = [
+  "переклад", "переклади", "перекласти", "переклади$",
+  "translat",
+  "traduc",
+  "przetlumacz", "przetłumacz", "tlumacz", "tłumacz",
+  "ubersetz", "übersetz", "uebersetz",
+  "traduis", "traduire", "traduction",
+  "traduci", "tradurre", "traduzion",
+  "traduc",
+  "preloz", "přelož", "preklad", "překlad",
+  "isversk", "išversk", "isvers", "vertim", "versti",
+  "tradu",
+  "traduc",
+  "itzul",
+  "traduz",
+]
+
+summarize = [
+  "підсум", "пiдсум", "стисл", "резюм",
+  "summar", "summari", "tldr$",
+  "resum",
+  "podsum", "streszcz",
+  "zusammenfass", "kurzfassung",
+  "resum", "synthet", "synthét",
+  "riassum", "riassunt", "sinteti",
+  "rezum", "sumariz",
+  "shrn", "souhrn", "resum",
+  "apibendrin", "santrauk",
+  "resum",
+  "resum",
+  "laburbild", "laburpen",
+  "resum", "sintetiz",
+]

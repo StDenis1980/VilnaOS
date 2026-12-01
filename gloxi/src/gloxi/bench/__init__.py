@@ -15,6 +15,7 @@ server (``VmHWM`` from ``/proc``), which is what decides 8 vs 16 GB.
 from __future__ import annotations
 
 import json
+import os
 import re
 import threading
 import time
@@ -27,7 +28,7 @@ from importlib import resources
 from pathlib import Path
 from statistics import median
 
-from gloxi.config import DEFAULT_SYSTEM_PROMPT
+from gloxi.config import DEFAULT_SYSTEM_PROMPT, TOOLS_PICKERS
 from gloxi.llm import ChatClient, Message, ModelError
 
 CHECK_NAMES = (
@@ -63,9 +64,27 @@ class Result:
     error: str | None = None
 
 
-# Built-in sets: the ten-language commands, and Ukrainian quality (2026-11-03:
-# grammar, translation, explanations, facts, and whether a password is repeated).
-BUILTIN_SETS = {"default": "tasks.toml", "uk-quality": "uk_quality.toml"}
+# Built-in sets: the ten-language commands, Ukrainian quality (2026-11-03:
+# grammar, translation, explanations, facts, and whether a password is repeated),
+# questions about Vilna itself (D88) and honesty: "I don't know" and "I didn't
+# do it" (D89).
+BUILTIN_SETS = {
+    "default": "tasks.toml",
+    "uk-quality": "uk_quality.toml",
+    "vilna-help": "vilna_help.toml",
+    "honesty": "honesty.toml",
+}
+
+
+def tools_picker(env: dict[str, str] | None = None) -> str:
+    """The function picker the scenarios use: GLOXI_TOOLS_PICKER, as in gloxi.config.
+
+    Lets the same run compare the built-in stems with gloxi.toolpick (bm25)
+    without changing anyone's config file.
+    """
+    env = os.environ if env is None else env
+    picker = env.get("GLOXI_TOOLS_PICKER", "stems")
+    return picker if picker in TOOLS_PICKERS else "stems"
 
 
 def load_tasks(path: Path | str | None = None) -> list[Task]:

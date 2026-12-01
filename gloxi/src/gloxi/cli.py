@@ -477,7 +477,7 @@ def main(argv: list[str] | None = None) -> int:
         herkos = start_if_needed(settings.tools_enabled, confirm_fd=tty)
         if herkos:
             stack.callback(herkos.stop)
-        tools = file_tools(settings.tools_enabled)
+        tools = file_tools(settings.tools_enabled, picker=settings.tools_picker)
         if tools:
             stack.callback(tools.close)
         conversation = Conversation(router, settings.system_prompt, tools=tools)
