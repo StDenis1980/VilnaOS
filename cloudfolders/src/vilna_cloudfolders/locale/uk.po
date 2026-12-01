@@ -18,9 +18,6 @@ msgstr "Додати акаунт OneDrive"
 msgid "Add a folder inside the cloud, e.g. Documents/Work"
 msgstr "Додати теку з хмари, напр. Documents/Робота"
 
-msgid "Add an account, then sign in once in the terminal with “vilna-cloud-folders sign-in”."
-msgstr "Додайте акаунт, потім один раз увійдіть у терміналі командою «vilna-cloud-folders sign-in»."
-
 msgid "B"
 msgstr "Б"
 
@@ -164,3 +161,33 @@ msgstr "У node_modules, target, .venv і подібних теках буваю
 
 msgid "{used} of {limit} used"
 msgstr "Зайнято {used} із {limit}"
+
+msgid "Sign in"
+msgstr "Увійти"
+
+msgid "Signed in"
+msgstr "Вхід виконано"
+
+msgid "Once, in the browser: for folders on demand and folders kept here"
+msgstr "Один раз, у браузері: для тек на вимогу і тек на пристрої"
+
+msgid "Add an account and sign in once in the browser."
+msgstr "Додайте акаунт і один раз увійдіть у браузері."
+
+msgid "Sign in…"
+msgstr "Увійти…"
+
+msgid "Signing in: continue in the browser"
+msgstr "Вхід: продовжіть у браузері"
+
+msgid "Address"
+msgstr "Адреса"
+
+msgid "Continue"
+msgstr "Продовжити"
+
+msgid "After signing in, the browser shows a blank page. Copy its whole address from the address bar and paste it here."
+msgstr "Після входу браузер покаже порожню сторінку. Скопіюйте всю її адресу з рядка адреси і вставте сюди."
+
+msgid "Paste the address from the browser"
+msgstr "Вставте адресу з браузера"
