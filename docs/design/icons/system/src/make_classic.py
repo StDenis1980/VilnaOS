@@ -25,8 +25,11 @@ DEFS = '''<defs>
 <linearGradient id="emboss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1A3E9E" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity=".35"/></linearGradient>
 </defs>'''
 
-def svg(name, body, extra=""):
-    return f'<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><title>{name}</title>{DEFS}{extra}{body}</svg>\n'
+def svg(name, body, extra="", spdx=False):
+    # New icons carry their licence in the file (REUSE); the older ones are on
+    # the baseline of tools/check_reuse.py.
+    head = "<!-- SPDX-License-Identifier: GPL-3.0-or-later -->\n" if spdx else ""
+    return head + f'<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><title>{name}</title>{DEFS}{extra}{body}</svg>\n'
 
 def folder(emblem=""):
     return ('<g filter="url(#sh)">'
@@ -161,7 +164,7 @@ def build() -> dict[str, str]:
     # Program icons (decision of Denys, 1.12.2026: real objects, like the folders).
     # The theme wins over hicolor, where programs and Flatpak exports put theirs.
     for name, (_, body) in classic_apps.apps(folder, HDD).items():
-        files[f"scalable/apps/{name}.svg"] = svg(name, body, classic_apps.EXTRA)
+        files[f"scalable/apps/{name}.svg"] = svg(name, body, classic_apps.EXTRA, spdx=True)
     return files
 
 
