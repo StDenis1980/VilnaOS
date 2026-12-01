@@ -159,7 +159,12 @@ class Container:
         return self.enter(["true"], on_line)
 
     def delete(self, on_line: Line | None = None) -> Result:
-        return self.runner.run(["distrobox", "rm", "--force", self.name], on_line)
+        done = self.runner.run(["distrobox", "rm", "--force", self.name], on_line)
+        if done.ok:
+            # The Debian image (~250 MB) is of no use without the container.
+            # The manager keeps it while another container still uses it.
+            self.runner.run([self.manager, "image", "rm", self.image])
+        return done
 
     # --- inside it ----------------------------------------------------------
 

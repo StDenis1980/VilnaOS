@@ -35,7 +35,7 @@ import subprocess
 import sys
 from typing import Any
 
-from vilna_cloudfolders import plan
+from vilna_cloudfolders import signin
 from vilna_cloudfolders.service import CloudError, CloudFolders, needs_confirmation
 from vilna_cloudfolders.settings import MODES, SettingsError, clean_folder
 
@@ -125,17 +125,22 @@ def _sign_in(cf: CloudFolders, account_id: str | None) -> dict[str, Any]:
     settings = cf.load()
     account = settings.get(account_id)
     cf.write_files(account)
-    print("1/2 On-demand folders: the browser opens; sign in and allow access.")
-    subprocess.run(
-        ["rclone", "config", "create", account.id, account.kind, "--config",
-         str(plan.rclone_config_path(account))],
-        check=False,
-    )  # fmt: skip
-    print("2/2 Folders kept on this device: open the link shown, sign in, and paste back")
-    print("    the address the browser ends on.")
-    subprocess.run(
-        ["onedrive", "--confdir", str(account.confdir()), "--display-quota"], check=False
-    )
+
+    def open_link(url: str) -> None:
+        print(f"    {url}")
+        subprocess.run(["gio", "open", url], check=False, capture_output=True)
+
+    def ask() -> str | None:
+        try:
+            return input("    The address the browser ended on: ")
+        except EOFError:
+            return None
+
+    print("1/2 On-demand folders: sign in in the browser and allow access.")
+    signin.sign_in_rclone(account, open_link)
+    print("2/2 Folders kept on this device: sign in, then paste back the address the")
+    print("    browser ends on (a blank page).")
+    signin.sign_in_onedrive(account, open_link, ask)
     return {"account": account.id, "signed_in": CloudFolders.signed_in(account)}
 
 
@@ -204,7 +209,7 @@ def main(argv: list[str] | None = None, cf: CloudFolders | None = None) -> int:
     cf = cf or CloudFolders()
     try:
         out = run(args, cf)
-    except (CloudError, SettingsError) as e:
+    except (CloudError, SettingsError, signin.SignInError) as e:
         if args.json:
             print(json.dumps({"error": str(e)}, ensure_ascii=False))
         else:

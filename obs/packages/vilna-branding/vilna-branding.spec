@@ -6,7 +6,7 @@
 #
 
 Name:           vilna-branding
-Version:        0.25
+Version:        0.27
 Release:        0
 Summary:        Vilna branding packages
 License:        GPL-3.0-or-later
@@ -34,6 +34,7 @@ Source19:       50-vilna-last-working.conf
 Source20:       50-vilna-after-bless-boot.conf
 Source21:       vilna.palette
 Source22:       vilna-ptyxis.user-tmpfiles
+Source23:       50-vilna-coredump.conf
 BuildRequires:  systemd-rpm-macros
 # They own /usr/etc/sudoers.d (0750) and /usr/share/polkit-1/rules.d (0555).
 # The files below go there, but the directories stay theirs: a %%dir of our
@@ -53,7 +54,7 @@ Provides:       gnome-branding
 Conflicts:      gnome-branding-Aeon
 Conflicts:      gnome-branding-MicroOS
 Requires:       gnome-backgrounds
-Requires:       vilna-backgrounds
+Requires:       vilna-backgrounds >= 0.4
 Requires:       vilna-icon-theme
 Requires:       distribution-logos-Vilna >= 0.4
 Requires:       gnome-shell-extension-vilna
@@ -140,6 +141,7 @@ install -D -m 0644 %{SOURCE19} %{buildroot}%{_unitdir}/health-checker.service.d/
 install -D -m 0644 %{SOURCE20} %{buildroot}%{_unitdir}/sdbootutil-update-predictions.service.d/50-vilna-after-bless-boot.conf
 install -D -m 0644 %{SOURCE21} %{buildroot}%{_datadir}/vilna/ptyxis/vilna.palette
 install -D -m 0644 %{SOURCE22} %{buildroot}%{_datadir}/user-tmpfiles.d/vilna-ptyxis.conf
+install -D -m 0644 %{SOURCE23} %{buildroot}%{_prefix}/lib/systemd/coredump.conf.d/50-vilna.conf
 
 %files -n gnome-branding-Vilna
 %dir %{_datadir}/glib-2.0
@@ -160,6 +162,8 @@ install -D -m 0644 %{SOURCE22} %{buildroot}%{_datadir}/user-tmpfiles.d/vilna-pty
 %{_unitdir}/sdbootutil-update-predictions.service.d/50-vilna-after-bless-boot.conf
 %dir %{_prefix}/lib/systemd/logind.conf.d
 %{_prefix}/lib/systemd/logind.conf.d/zzz-vilna.conf
+%dir %{_prefix}/lib/systemd/coredump.conf.d
+%{_prefix}/lib/systemd/coredump.conf.d/50-vilna.conf
 %dir %{_datadir}/gnome-initial-setup
 %{_datadir}/gnome-initial-setup/vendor.conf
 %{_userunitdir}/distrobox-upgrade-all.service

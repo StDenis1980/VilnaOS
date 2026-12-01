@@ -60,6 +60,7 @@ MCP_OPERATION_SOURCES: dict[str, tuple[str, ...]] = {
     "org.vilna.mcp.atspi": ("mcp/desktop/src/vilna_mcp_desktop/atspi.py",),
     "org.vilna.mcp.backup": ("mcp/backup/src/vilna_mcp_backup/server.py",),
     "org.vilna.mcp.calendar": ("mcp/calendar/src/vilna_mcp_calendar/server.py",),
+    "org.vilna.mcp.cloudfolders": ("mcp/cloudfolders/src/vilna_mcp_cloudfolders/server.py",),
     "org.vilna.mcp.desktop": ("mcp/desktop/src/vilna_mcp_desktop/desktop.py",),
     "org.vilna.mcp.files": ("mcp/files/src/vilna_mcp_files/server.py",),
     "org.vilna.mcp.launcher": ("mcp/apps/src/vilna_mcp_apps/launcher.py",),
