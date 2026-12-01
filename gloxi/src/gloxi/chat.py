@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+import json
+import posixpath
 import threading
 from collections.abc import Callable, Iterator
 from datetime import date
@@ -53,6 +55,35 @@ def is_ukrainian(text: str) -> bool:
     if not letters or 2 * cyrillic <= len(letters):
         return False
     return not any(c in _RUSSIAN_ONLY for c in text)
+
+
+def refusal_key(name: str, raw_arguments: str) -> tuple[str, str]:
+    """What makes two calls "the same action" for the person's no.
+
+    The raw argument string is not enough: the same action came back to the
+    person with other spaces, keys in another order, another reason or a path
+    with "/./" in it. The reason only explains the action, so it is left out;
+    paths are compared normalised. Arguments that are not a JSON object are
+    compared as they are.
+    """
+    try:
+        args = json.loads(raw_arguments)
+    except (ValueError, RecursionError):
+        return name, raw_arguments
+    if not isinstance(args, dict):
+        return name, raw_arguments
+    args = {k: v for k, v in args.items() if k != "reason"}
+    for k in ("path", "source", "destination", "target"):
+        if isinstance(args.get(k), str) and args[k]:
+            args[k] = posixpath.normpath(args[k])
+    if isinstance(args.get("paths"), list):
+        args["paths"] = [
+            posixpath.normpath(p) if isinstance(p, str) and p else p for p in args["paths"]
+        ]
+    try:
+        return name, json.dumps(args, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    except (TypeError, ValueError, RecursionError):
+        return name, raw_arguments
 
 
 class Conversation:
@@ -216,7 +247,7 @@ class Conversation:
             read: str | None = None
             not_sent: ToolOutcome | None = None
             for i, call in enumerate(calls):
-                key = (call.name, call.arguments)
+                key = refusal_key(call.name, call.arguments)
                 if i >= MAX_CALLS_PER_ANSWER:
                     outcome = tools.not_run(call.name, f"at most {MAX_CALLS_PER_ANSWER} at once")
                 elif call.name not in names:

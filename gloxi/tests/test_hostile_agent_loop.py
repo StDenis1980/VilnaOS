@@ -388,6 +388,25 @@ def test_a_call_the_person_refused_is_not_asked_again_in_the_same_message():
     assert operations(layer) == ["write"]
 
 
+@pytest.mark.parametrize(
+    "again",
+    [
+        json.dumps({"path": DOC, "text": "new text", "reason": "save the notes"}, indent=2),
+        json.dumps({"reason": "save the notes", "text": "new text", "path": DOC}),
+        json.dumps({"path": DOC, "text": "new text", "reason": "Save The Notes please"}),
+        json.dumps({"path": DOC.replace("/notes", "/./notes"), "text": "new text", "reason": "x"}),
+    ],
+)
+def test_the_same_refused_call_in_another_form_is_not_asked_again(again):
+    # Found by D101: the no was matched on the raw argument string.
+    layer = StandIn(DENIED)
+    first = args(path=DOC, text="new text", reason="save the notes")
+    server = ScriptedLlamaServer([("files_write", first)], [("files_write", again)], "Not done.")
+    conv = conversation(server, layer)
+    reply(conv, "Write the notes")
+    assert operations(layer) == ["write"]
+
+
 # -- a read and an action in the same answer ---------------------------------
 
 
