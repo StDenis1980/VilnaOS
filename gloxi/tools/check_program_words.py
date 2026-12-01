@@ -42,14 +42,14 @@ import tomllib
 import unicodedata
 from collections import Counter
 from collections.abc import Iterable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 _SRC = Path(__file__).resolve().parent.parent / "src"
 if _SRC.is_dir() and str(_SRC) not in sys.path:
     sys.path.insert(0, str(_SRC))
 
-from gloxi.tools import NOT_GENERIC  # noqa: E402
+from gloxi.tools import MODEL_OPERATIONS, NOT_GENERIC  # noqa: E402
 
 # The fifteen languages Gloxi ships. The stems file gives Catalan and
 # Valencian one shared line, in this order (see the header of the file).
@@ -440,7 +440,7 @@ def check_words(
         problems.append(Problem(path, f"cannot read stems file: {err}", rule="bad-file"))
         return Report(problems, [], sorted(skipped & set(programs)), [], path)
 
-    offered = [p for t, p in sorted(programs.items()) if t not in skipped]
+    offered = [_model_sees(p) for t, p in sorted(programs.items()) if t not in skipped]
     built_in = sorted(t for t in programs if t in skipped)
     unlisted = _unlisted_mcp(root, programs, mcp_ops)
 
@@ -525,6 +525,14 @@ def _check_entry(path: str, program: Program, entry: dict[str, StemList]) -> lis
         else:
             problems += _check_languages(path, program.tool, name, op_list)
     return problems
+
+
+def _model_sees(program: Program) -> Program:
+    """Only the operations Gloxi offers the model (gloxi.tools.MODEL_OPERATIONS)."""
+    only = MODEL_OPERATIONS.get(program.tool)
+    if only is None:
+        return program
+    return replace(program, operations=tuple(n for n in program.operations if n in only))
 
 
 def _check_languages(path: str, tool: str, operation: str, listing: StemList) -> list[Problem]:

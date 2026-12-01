@@ -273,7 +273,7 @@ SCHEMAS: dict[tuple[str, str], dict[str, Any]] = {
 }
 EMPTY = {"type": "object", "properties": {}}
 # Built in, never offered as program functions (gloxi.tools.NOT_GENERIC).
-BUILT_IN = {"org.vilna.mcp.files", "org.vilna.mcp.backup", "org.vilna.gloxi.network"}
+BUILT_IN = {"org.vilna.mcp.files", "org.vilna.gloxi.network"}
 
 
 def vilna_programs(only: set[str] | None = None) -> list[dict[str, Any]]:
