@@ -76,6 +76,8 @@ KNOWN_THEME_ICONS = frozenset(
     {
         "vilna-backup",
         "vilna-backup-symbolic",
+        "vilna-cloud-folders",
+        "vilna-cloud-folders-symbolic",
         "vilna-installer",
         "vilna-installer-symbolic",
         "vilna-permissions",
