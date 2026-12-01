@@ -238,6 +238,10 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: uv run python tools/check_voice.py
+      - name: Every program the model sees has word stems in all languages
+        run: uv run python tools/check_program_words.py
+      - name: The packaged Vilna help index matches the documents
+        run: uv run python ../tools/build_help_index.py --check
       - run: uv run pytest
 
   herkos:
