@@ -16,7 +16,6 @@ import pytest
 pytest.importorskip("gloxi.toolpick")
 
 from gloxi.toolpick import ToolPick, apply, is_phatic, scores
-
 from gloxi.tools import ProgramOperation
 
 BIDI = "\u202e"

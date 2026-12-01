@@ -17,7 +17,6 @@ import pytest
 pytest.importorskip("gloxi.answer_check")
 
 from gloxi.answer_check import apply, check
-
 from gloxi.tools import ToolOutcome
 
 BIDI = "\u202e"

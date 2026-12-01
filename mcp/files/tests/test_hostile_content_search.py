@@ -27,7 +27,6 @@ from vilna_mcp_files.content_search import (
     query_stems,
     search,
 )
-
 from vilna_mcp_files.files import FilesError
 
 BIDI = "\u202e"

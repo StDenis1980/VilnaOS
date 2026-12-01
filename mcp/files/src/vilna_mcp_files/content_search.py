@@ -601,4 +601,3 @@ def _window(text: str, start: int, end: int, limit: int) -> str:
     body = text[lo:hi][:budget]
     out = ("…" if left_ell else "") + body + ("…" if right_ell else "")
     return out[:limit]
-

@@ -775,4 +775,3 @@ def test_stat_mode_used_so_symlink_dirs_are_not_entered(env: dict) -> None:
     assert stat.S_ISLNK(st.st_mode)
     out = run(env, "rental")
     assert out["matches"] == []
-
