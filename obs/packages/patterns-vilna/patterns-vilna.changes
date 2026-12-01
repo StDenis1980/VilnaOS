@@ -1,4 +1,12 @@
 -------------------------------------------------------------------
+Tue Dec  1 22:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.20: require fuse, for /usr/bin/fusermount. AppImages with the FUSE 2
+  runtime (Grok Bot, Cursor) need it to mount themselves; without it the
+  sign-in link back to Grok Bot failed with "Cannot mount AppImage,
+  please check your FUSE setup".
+
+-------------------------------------------------------------------
 Mon Nov 30 10:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.19: require vilna-deb: a double click on a .deb file installs the
