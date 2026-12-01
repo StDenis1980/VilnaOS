@@ -53,7 +53,7 @@ python3 tools/check_site.py
 Хостинг — [statichost.eu](https://statichost.eu/) (рішення Denys 3.11.2026). Публікує й змінює DNS лише Denys або за його згодою.
 
 - [`statichost.yml`](statichost.yml): збірки немає, публікується тека `public/` як є.
-- [`public/_headers`](public/_headers): заголовки безпеки для всього сайту (CSP без сторонніх джерел; `form-action` дозволяє лише сервер звітів і повернення на vilnaos.com; HSTS на тиждень, `no-referrer`). Через місяць без проблем — `Strict-Transport-Security: max-age=31536000; includeSubDomains`.
+- [`public/_headers`](public/_headers): заголовки безпеки для всього сайту (CSP без сторонніх джерел; `form-action` дозволяє лише сервер звітів і повернення на vilnaos.com; HSTS на тиждень, `no-referrer`). Через місяць без проблем — `Strict-Transport-Security: max-age=31536000; includeSubDomains`. Переадресації statichost з `www.vilnaos.com`, `vilnaos.es`, `.eu`, `.online` (відповідь 301) несуть власний заголовок платформи `max-age=31536000; includeSubDomains; preload`; `_headers` на них не діє. Він покриває лише ці імена та їхні підімена, не `flatpak` чи `reports`. У список preload браузерів ці домени не подаємо (пентест, хвиля B, 01.12.2026).
 - На кожній сторінці `<link rel="canonical">` на https://vilnaos.com/…, тож копії на інших адресах не заважають пошуку.
 
 ### Один раз у панелі statichost.eu
