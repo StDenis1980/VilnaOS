@@ -36,6 +36,7 @@ from functools import cache
 from gettext import gettext as _
 from pathlib import Path
 from typing import Any, Protocol
+from urllib.parse import quote
 
 FILES_TOOL = "org.vilna.mcp.files"
 MAIL_TOOL = "org.vilna.mcp.mail"
@@ -142,6 +143,18 @@ OPERATIONS = {
 # Herkos-lite runs. Deleting is R3, which Herkos-lite never runs.
 LITE_OPERATIONS = ("list", "search", "read", "create", "write")
 METHOD_NOT_FOUND = -32601
+
+
+def _file_uri(path: Path) -> str:
+    """The file:// address of ``path`` for the security layer.
+
+    On Linux this is ``Path.as_uri()``. On Windows, where gloxi-bench runs
+    against a stand-in, a POSIX path such as ``/home/ola/a.txt`` has no drive
+    and ``as_uri()`` raises ValueError; write it as the POSIX path it is.
+    """
+    if path.is_absolute():
+        return path.as_uri()
+    return "file://" + quote(path.as_posix())
 
 
 class HerkosLike(Protocol):
@@ -605,7 +618,7 @@ class FileTools:
                 tool=tool,
                 operation=op.name,
                 reason=reason,
-                resources=[p.as_uri() for p in paths],
+                resources=[_file_uri(p) for p in paths],
                 arguments=arguments,
                 user_turn=max(0, user_turn),
             )

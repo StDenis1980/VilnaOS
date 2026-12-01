@@ -473,13 +473,13 @@ stems = ["8 ГБ", "16 ГБ", "відеокарта не потрібна", "64-
 [[source]]
 id = "vilna-uk-folders"
 path = "docs/getting-started.uk.md"
-heading = "6. Файли через Herkos (за бажанням)"
+heading = "6. Файли через Sandro (за бажанням)"
 stems = ["файлів не торкається", "дозволено лише", "~/Documents"]
 
 [[source]]
 id = "vilna-uk-undo-file"
 path = "docs/getting-started.uk.md"
-heading = "6. Файли через Herkos (за бажанням)"
+heading = "6. Файли через Sandro (за бажанням)"
 stems = ["30 днів", "herkos undo", "резервна копія"]
 
 [[source]]
@@ -527,7 +527,7 @@ stems = ["cloud_allowed = true", "GLOXI_CLOUD_API_KEY", "environment variable"]
 [[source]]
 id = "vilna-en-after-read"
 path = "docs/getting-started.md"
-heading = "6. Files through Herkos (optional)"
+heading = "6. Files through Sandro (optional)"
 stems = ["refuses to change files", "/reset", "new conversation"]
 
 [[source]]
@@ -605,13 +605,13 @@ stems = ["/reset", "/exit", "/local", "/cloud"]
 [[source]]
 id = "vilna-es-folders"
 path = "docs/getting-started.es.md"
-heading = "6. Archivos a través de Herkos (opcional)"
+heading = "6. Archivos a través de Sandro (opcional)"
 stems = ["nunca toca los archivos", "~/Documents", "pide tu permiso"]
 
 [[source]]
 id = "vilna-es-undo"
 path = "docs/getting-started.es.md"
-heading = "6. Archivos a través de Herkos (opcional)"
+heading = "6. Archivos a través de Sandro (opcional)"
 stems = ["30 días", "herkos undo", "copia de seguridad"]
 
 [[source]]
@@ -797,7 +797,7 @@ stems = ["nieko nerenka", "IP adresų niekada nesaugome", "90 dienų"]
 [[source]]
 id = "vilna-uk-no-delete"
 path = "docs/getting-started.uk.md"
-heading = "6. Файли через Herkos (за бажанням)"
+heading = "6. Файли через Sandro (за бажанням)"
 stems = ["Видаляти файли Gloxi 0.1 не може", "R3"]
 
 [[source]]
@@ -827,7 +827,7 @@ stems = ["nunca recibe la herramienta de archivos"]
 [[source]]
 id = "vilna-es-no-isolate"
 path = "docs/getting-started.es.md"
-heading = "6. Archivos a través de Herkos (opcional)"
+heading = "6. Archivos a través de Sandro (opcional)"
 stems = ["todavía no aísla nada"]
 
 [[source]]
