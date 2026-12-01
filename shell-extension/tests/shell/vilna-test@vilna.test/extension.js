@@ -381,8 +381,12 @@ async function sidePanel(settings, [mx, mw, mh, top]) {
         pointer.notify_absolute_motion(GLib.get_monotonic_time(), x + w / 2, y + h / 2);
         await sleep(300);
         const picked = () => global.stage.get_actor_at_pos(Clutter.PickMode.REACTIVE, x + w / 2, y + h / 2);
-        if (!await waitFor(() => actor.contains(picked()), 3000))
-            lines.push(`NOTE click: under the pointer ${picked()?.constructor?.name} ${picked()?.name} ${picked()?.style_class}, panel open ${theDock()?.panel !== null}`);
+        if (!await waitFor(() => actor.contains(picked()), 3000)) {
+            const chain = [];
+            for (let a = picked(); a; a = a.get_parent())
+                chain.push(`${a.constructor?.name} ${a.name} ${a.get_size()}`);
+            lines.push(`NOTE click: under the pointer ${chain.join(' < ')}, starting up ${Main.layoutManager._startingUp}, panel open ${theDock()?.panel !== null}`);
+        }
         pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.PRESSED);
         await sleep(100);
         pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.RELEASED);
@@ -999,6 +1003,11 @@ async function run() {
     if (!ok)
         return;
     const mode = Main.sessionMode.currentMode;
+    // Until the startup animation ends, the Shell keeps an invisible pane
+    // over the whole stage that takes every click (a busy CI runner saw it
+    // under the top-bar button). Let the animation end on its own
+    // before closing the overview, so the test never cuts it short.
+    check('shell: the startup animation ends', await waitFor(() => !Main.layoutManager._startingUp, 20000), true);
     // A session starts in the overview with its search entry focused; when
     // the overview closes, focus goes back to the stage. Let that settle
     // first, or it takes focus from the first test field.
