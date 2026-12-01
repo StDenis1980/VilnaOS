@@ -284,7 +284,8 @@ def _evaluate(expr: str) -> Decimal:
         raise CalcError(f"the expression is nested deeper than {MAX_DEPTH}")
     try:
         tree = ast.parse(expr, mode="eval")
-    except SyntaxError:
+    except (SyntaxError, ValueError, UnicodeError):
+        # ValueError: a NUL byte; UnicodeError: a lone surrogate (D102).
         raise CalcError("the expression is not valid arithmetic") from None
     with localcontext() as ctx:
         ctx.prec = _PREC

@@ -94,10 +94,6 @@ def test_negative_numbers_that_are_legal_still_finish() -> None:
             assert float(value) == -2 or str(value) in {"-2", "-2.0"}
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="a lone surrogate must be a CalcError, not UnicodeEncodeError",
-)
 def test_a_lone_surrogate_is_refused() -> None:
     report = _report_or_error("1+\udcff")
     assert report["status"] == "error"
