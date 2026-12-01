@@ -797,3 +797,46 @@ msgstr "Елемент"
 
 msgid "Text now"
 msgstr "Текст зараз"
+
+# The cloud folders tool (ADR 0036).
+msgid "See the cloud folders and whether they are syncing"
+msgstr "Переглянути хмарні теки і чи вони синхронізуються"
+
+msgid "See the folders in the cloud"
+msgstr "Переглянути теки в хмарі"
+
+msgid "Keep a cloud folder on this device"
+msgstr "Тримати хмарну теку на цьому пристрої"
+
+msgid "Show a cloud folder on demand"
+msgstr "Показувати хмарну теку на вимогу"
+
+msgid "Change how much space cloud files may take"
+msgstr "Змінити, скільки місця можуть займати хмарні файли"
+
+msgid "Pause cloud folders"
+msgstr "Призупинити хмарні теки"
+
+msgid "Resume cloud folders"
+msgstr "Відновити хмарні теки"
+
+msgid "Stop syncing build folders"
+msgstr "Не синхронізувати теки збірки"
+
+msgid "Remove the copy of a cloud folder from this device"
+msgstr "Прибрати копію хмарної теки з цього пристрою"
+
+msgid "Stop syncing a cloud folder"
+msgstr "Не синхронізувати хмарну теку"
+
+msgid "Sync build folders too"
+msgstr "Синхронізувати й теки збірки"
+
+msgid "Sign in to a cloud account"
+msgstr "Увійти в хмарний акаунт"
+
+msgid "Remove a cloud account from this device"
+msgstr "Прибрати хмарний акаунт з цього пристрою"
+
+msgid "Clear the cache of cloud files"
+msgstr "Очистити кеш хмарних файлів"

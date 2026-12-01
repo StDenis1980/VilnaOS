@@ -797,3 +797,46 @@ msgstr "Zapnout nebo vypnout všechny zvuky událostí"
 
 msgid "Choose the sound theme"
 msgstr "Vybrat zvukový motiv"
+
+# The cloud folders tool (ADR 0036).
+msgid "See the cloud folders and whether they are syncing"
+msgstr "Zobrazit složky v cloudu a zda se synchronizují"
+
+msgid "See the folders in the cloud"
+msgstr "Zobrazit složky v cloudu"
+
+msgid "Keep a cloud folder on this device"
+msgstr "Ponechat složku z cloudu v tomto zařízení"
+
+msgid "Show a cloud folder on demand"
+msgstr "Zobrazovat složku z cloudu na vyžádání"
+
+msgid "Change how much space cloud files may take"
+msgstr "Změnit, kolik místa smějí soubory z cloudu zabírat"
+
+msgid "Pause cloud folders"
+msgstr "Pozastavit složky v cloudu"
+
+msgid "Resume cloud folders"
+msgstr "Obnovit složky v cloudu"
+
+msgid "Stop syncing build folders"
+msgstr "Přestat synchronizovat složky sestavení"
+
+msgid "Remove the copy of a cloud folder from this device"
+msgstr "Odebrat z tohoto zařízení kopii složky z cloudu"
+
+msgid "Stop syncing a cloud folder"
+msgstr "Přestat synchronizovat složku z cloudu"
+
+msgid "Sync build folders too"
+msgstr "Synchronizovat i složky sestavení"
+
+msgid "Sign in to a cloud account"
+msgstr "Přihlásit se k účtu v cloudu"
+
+msgid "Remove a cloud account from this device"
+msgstr "Odebrat účet v cloudu z tohoto zařízení"
+
+msgid "Clear the cache of cloud files"
+msgstr "Vyprázdnit mezipaměť souborů z cloudu"

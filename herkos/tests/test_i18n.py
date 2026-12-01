@@ -28,6 +28,7 @@ def used_messages() -> set[str]:
     for tool in (
         "org.vilna.mcp.files",
         "org.vilna.mcp.backup",
+        "org.vilna.mcp.cloudfolders",
         "org.vilna.mcp.settings",
         "org.vilna.mcp.calendar",
         "org.vilna.mcp.mail",

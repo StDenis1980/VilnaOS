@@ -797,3 +797,46 @@ msgstr "Attivare o disattivare tutti i suoni di evento"
 
 msgid "Choose the sound theme"
 msgstr "Scegliere il tema sonoro"
+
+# The cloud folders tool (ADR 0036).
+msgid "See the cloud folders and whether they are syncing"
+msgstr "Vedere le cartelle nel cloud e se si sincronizzano"
+
+msgid "See the folders in the cloud"
+msgstr "Vedere le cartelle nel cloud"
+
+msgid "Keep a cloud folder on this device"
+msgstr "Tenere una cartella del cloud su questo dispositivo"
+
+msgid "Show a cloud folder on demand"
+msgstr "Mostrare una cartella del cloud su richiesta"
+
+msgid "Change how much space cloud files may take"
+msgstr "Cambiare quanto spazio possono occupare i file del cloud"
+
+msgid "Pause cloud folders"
+msgstr "Mettere in pausa le cartelle nel cloud"
+
+msgid "Resume cloud folders"
+msgstr "Riprendere le cartelle nel cloud"
+
+msgid "Stop syncing build folders"
+msgstr "Non sincronizzare più le cartelle di compilazione"
+
+msgid "Remove the copy of a cloud folder from this device"
+msgstr "Togliere da questo dispositivo la copia di una cartella del cloud"
+
+msgid "Stop syncing a cloud folder"
+msgstr "Non sincronizzare più una cartella del cloud"
+
+msgid "Sync build folders too"
+msgstr "Sincronizzare anche le cartelle di compilazione"
+
+msgid "Sign in to a cloud account"
+msgstr "Accedere a un account cloud"
+
+msgid "Remove a cloud account from this device"
+msgstr "Togliere un account cloud da questo dispositivo"
+
+msgid "Clear the cache of cloud files"
+msgstr "Svuotare la cache dei file del cloud"

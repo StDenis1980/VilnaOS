@@ -25,6 +25,7 @@ dev = [
     # The tool servers, for the end-to-end tests.
     "vilna-mcp-files",
     "vilna-mcp-backup",
+    "vilna-mcp-cloudfolders",
     "vilna-mcp-settings",
     "vilna-mcp-calendar",
     "vilna-mcp-mail",
@@ -34,6 +35,7 @@ dev = [
 [tool.uv.sources]
 vilna-mcp-files = { path = "../mcp/files", editable = true }
 vilna-mcp-backup = { path = "../mcp/backup", editable = true }
+vilna-mcp-cloudfolders = { path = "../mcp/cloudfolders", editable = true }
 vilna-mcp-settings = { path = "../mcp/settings", editable = true }
 vilna-mcp-calendar = { path = "../mcp/calendar", editable = true }
 vilna-mcp-mail = { path = "../mcp/mail", editable = true }
