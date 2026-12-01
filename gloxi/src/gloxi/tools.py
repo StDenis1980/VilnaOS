@@ -149,8 +149,8 @@ def _file_uri(path: Path) -> str:
     """The file:// address of ``path`` for the security layer.
 
     On Linux this is ``Path.as_uri()``. On Windows, where gloxi-bench runs
-    against a stand-in, a POSIX path such as ``/home/ola/a.txt`` has no drive
-    and ``as_uri()`` raises ValueError; write it as the POSIX path it is.
+    against a stand-in, a POSIX path such as ``/srv/a.txt`` has no drive and
+    ``as_uri()`` raises ValueError; write it as the POSIX path it is.
     """
     if path.is_absolute():
         return path.as_uri()
