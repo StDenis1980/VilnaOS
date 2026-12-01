@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # Перевірка vilna-windisk на справжній Вільній
 
-Скрипт [`windisk-vm-check.sh`](windisk-vm-check.sh) перевіряє [ADR 0035](../../../docs/adr/0035-windows-disk.md) там, де CI не може: ядро, udev, udisks, сповіщення.
+Скрипти [`windisk-vm-check.sh`](windisk-vm-check.sh) (VM) і [`windisk-laptop-check.sh`](windisk-laptop-check.sh) (ноутбук, лише читання) перевіряють [ADR 0035](../../../docs/adr/0035-windows-disk.md) там, де CI не може: ядро, udev, udisks, сповіщення.
 
 ## У VM (без Windows)
 
@@ -30,7 +30,7 @@ sudo ./windisk-vm-check.sh cleanup
 ## На ноутбуці з Windows (лише читання)
 
 ```sh
-./windisk-vm-check.sh laptop /run/media/$USER/<диск Windows>
+./windisk-laptop-check.sh /run/media/$USER/<диск Windows>
 ```
 
 Ця команда нічого не монтує і на диск не пише. Вона показує, чи є модуль `ntfs3` і чи він заборонений, яким драйвером і з якими параметрами змонтовано диск, мітку й атрибути тек OneDrive і Dropbox, а також звіт `vilna-windisk check`. Перемонтовувати диск Windows через ntfs3 на ноутбуці варто лише після того, як Windows повністю вимкнено (у ньому є файл глибокого сну).

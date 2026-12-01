@@ -1,9 +1,9 @@
 #!/bin/bash
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# Checks of vilna-windisk (docs/adr/0035-windows-disk.md) on a real Vilna:
-# in a VM with a made-up Windows disk, and read-only on a laptop that has
-# Windows next to Vilna. See README.md next to this file.
+# Checks of vilna-windisk (docs/adr/0035-windows-disk.md) in a VM with a
+# made-up Windows disk. On a laptop use windisk-laptop-check.sh (read-only).
+# See README.md next to this file.
 #
 #   sudo windisk-vm-check.sh setup        VM without the vilna-windisk RPM: put the
 #                                         modprobe file and the udev rule from this
@@ -16,13 +16,10 @@
 #                                         the image through udisks like a disk, mount,
 #                                         check ntfs3 + ro, the folders, the report,
 #                                         the notification; then ntfs-3g for contrast
-#        windisk-vm-check.sh laptop PATH  read-only on a laptop: driver, mount, what
-#                                         the cloud folders look like now
 #   sudo windisk-vm-check.sh cleanup      remove what setup and make-disk added
 #
-# The image is ours and only it is written to. On a laptop nothing is
-# written to the Windows disk: "laptop" reads attributes and links only.
-# The report stays on this machine (./windisk-report.txt).
+# The image is ours and only it is written to. The report stays on this
+# machine (./windisk-report.txt).
 
 set -euo pipefail
 
@@ -51,7 +48,7 @@ windisk() {
 
 # Set an extended attribute (bytes given in hex) without the attr package.
 setx() {
-    python3 -I -c 'import os, sys; os.setxattr(sys.argv[1], sys.argv[2], bytes.fromhex(sys.argv[3]), follow_symlinks=False)' "$@"
+    python3 -I "$HERE/vmcheck.py" setx "$@"
 }
 
 setup() {
@@ -171,12 +168,7 @@ check_run() {
     local json
     json=$(windisk check --json "$mnt") || json='[]'
     echo "$json" | tee -a "$REPORT"
-    check "report: OneDrive has 2 files only in the cloud" python3 -I -c '
-import json, sys
-r = {x["folder"].rsplit("/", 1)[1]: x for x in json.loads(sys.argv[1])}
-assert r["OneDrive"]["cloud_only"] == 2 and r["OneDrive"]["local"] >= 1
-assert r["Dropbox"]["cloud_only"] == 0 and not r["Dropbox"]["unreadable"]
-assert "Documents" not in r' "$json"
+    check "report: OneDrive has 2 files only in the cloud" python3 -I "$HERE/vmcheck.py" expect-ntfs3 "$json"
 
     sleep 15
     log "notifications seen on the session bus:"
@@ -191,10 +183,7 @@ assert "Documents" not in r' "$json"
         log "ntfs-3g: $(readlink "$mnt/Users/Tester/OneDrive" 2>&1)"
         check "ntfs-3g shows OneDrive as an unreadable link (the bug)" sh -c "readlink '$mnt/Users/Tester/OneDrive' | grep -q '^unsupported reparse'"
         json=$(windisk check --json "$mnt") || json='[]'
-        check "report under ntfs-3g says OneDrive is unreadable" python3 -I -c '
-import json, sys
-r = {x["folder"].rsplit("/", 1)[1]: x for x in json.loads(sys.argv[1])}
-assert r["OneDrive"]["unreadable"]' "$json"
+        check "report under ntfs-3g says OneDrive is unreadable" python3 -I "$HERE/vmcheck.py" expect-ntfs3g "$json"
         udisksctl unmount --no-user-interaction -b "$part" >/dev/null
     else
         log "ntfs-3g mount through udisks refused; contrast skipped"
@@ -207,33 +196,6 @@ assert r["OneDrive"]["unreadable"]' "$json"
     [ "$FAIL" -eq 0 ]
 }
 
-laptop() {
-    local disk=${1:-}
-    [ -n "$disk" ] && [ -d "$disk" ] || die "usage: $0 laptop /run/media/<user>/<Windows disk>"
-    : >"$REPORT"
-    log "laptop, read-only, $(date -Is), kernel $(uname -r)"
-    log "ntfs3 module: $(modinfo -F filename ntfs3 2>&1)"
-    log "ntfs3 blacklist files: $(ls /usr/lib/modprobe.d/60-blacklist_fs-ntfs3.conf /etc/modprobe.d/60-blacklist_fs-ntfs3.conf 2>&1 | tr '\n' ' ')"
-    log "mount: $(findmnt -no SOURCE,FSTYPE,OPTIONS "$disk")"
-    local src; src=$(findmnt -no SOURCE "$disk" || true)
-    udevadm info -q property -n "$src" | grep -E '^(ID_FS_TYPE|ID_BUS|UDISKS_)' | tee -a "$REPORT" || true
-    for home in "$disk"/Users/*/; do
-        for f in "$home"OneDrive* "$home"Dropbox*; do
-            [ -e "$f" ] || [ -L "$f" ] || continue
-            log "$f -> $(readlink "$f" 2>/dev/null || echo '(folder)')"
-            python3 -I -c '
-import os, sys
-for name in ("system.ntfs_reparse_data", "system.ntfs_attrib_be"):
-    try:
-        v = os.getxattr(sys.argv[1], name, follow_symlinks=False)
-        print(" ", name, v[:8].hex())
-    except OSError as e:
-        print(" ", name, "-", e.strerror)' "$f" | tee -a "$REPORT"
-        done
-    done
-    windisk check --json "$disk" | tee -a "$REPORT" || log "vilna-windisk check failed"
-    log "nothing was written to $disk"
-}
 
 cleanup() {
     need_root cleanup
@@ -249,7 +211,6 @@ case "${1:-}" in
     setup) setup ;;
     make-disk) make_disk ;;
     check) check_run ;;
-    laptop) laptop "${2:-}" ;;
     cleanup) cleanup ;;
     *) sed -n '4,22p' "$0"; exit 2 ;;
 esac
