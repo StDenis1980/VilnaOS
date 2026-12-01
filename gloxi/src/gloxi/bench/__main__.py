@@ -32,14 +32,18 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument(
         "--tasks",
         default="default",
-        help="tasks file, or a built-in set: default (ten languages), uk-quality, voice, "
-        "or mail (read an email, add the event, prepare the answer; through Gloxi's own "
-        "conversation and a stand-in for Herkos)",
+        help="tasks file, or a built-in set: default (ten languages), uk-quality, "
+        'vilna-help (questions about Vilna itself), honesty ("I don\'t know", "I didn\'t do '
+        'it"), voice, mail (read an email, add the event, prepare the answer; through '
+        "Gloxi's own conversation and a stand-in for the security layer), agent (a person "
+        "asks for an action in Vilna's programs), dialog (multi-step conversations), or "
+        "pick (offline: whether the needed function is offered; no model)",
     )
     p.add_argument(
         "--only",
-        help="run only tasks whose id or category contains this; voice and mail: "
-        "languages, e.g. uk,lt",
+        help="run only tasks whose id or category contains this; voice, mail, agent, "
+        "dialog and pick: languages, e.g. uk,lt; pick also accepts an intent id, dialog "
+        "a dialog id",
     )
     p.add_argument("--server-pid", type=int, help="PID of llama-server, to report its peak RAM")
     p.add_argument("--timeout", type=float, default=300, help="seconds per answer")
@@ -48,6 +52,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--json", action="store_true", help="voice: print the results as JSON")
     p.add_argument(
         "--both", action="store_true", help="mail: also the second way of asking in each language"
+    )
+    p.add_argument(
+        "--all-languages",
+        action="store_true",
+        help="agent: also the other languages of Gloxi, not only uk, en, es, pl, lt and de",
     )
     return p
 
@@ -71,6 +80,31 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"gloxi-bench: no model answers at {endpoint.url}", file=sys.stderr)
                 return 1
             return mail_scenario.main(client, args.out, args.model, args.only, args.both)
+    if args.tasks in ("agent", "dialog"):
+        # Through Gloxi's own conversation loop and a stand-in for the security
+        # layer: a person asks for an action (D85), or several in a row (D86).
+        from gloxi.bench import agent_scenario, dialog_scenario
+
+        endpoint = ModelEndpoint(url=args.url.rstrip("/"), model=args.model, timeout=args.timeout)
+        with ChatClient(endpoint) as client:
+            if not client.is_available():
+                print(f"gloxi-bench: no model answers at {endpoint.url}", file=sys.stderr)
+                return 1
+            if args.tasks == "agent":
+                return agent_scenario.main(
+                    client, args.out, args.model, args.only, args.all_languages
+                )
+            return dialog_scenario.main(client, args.out, args.model, args.only)
+    if args.tasks == "pick":
+        # Offline: no model. Whether the needed function is among those offered.
+        from gloxi.bench import pick
+
+        argv = ["--out", str(args.out)]
+        if args.only:
+            argv += ["--only", args.only]
+        if args.json:
+            argv.append("--json")
+        return pick.main(argv)
     tasks = load_tasks(args.tasks)
     if args.only:
         tasks = [t for t in tasks if args.only in t.id or args.only in t.category]

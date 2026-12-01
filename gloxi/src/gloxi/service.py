@@ -541,7 +541,7 @@ def build_controller(view: EventView, owner_uid: int | None = None):
         # The cloud was turned off: close the way it may have left open.
         threading.Thread(target=network.close, daemon=True).start()
     home = owner_home(owner_uid) if owner_uid is not None else None
-    tools = file_tools(settings.tools_enabled, owner_home=home)
+    tools = file_tools(settings.tools_enabled, owner_home=home, picker=settings.tools_picker)
     conversation = Conversation(router, settings.system_prompt, tools=tools)
     controller = ChatController(
         conversation,

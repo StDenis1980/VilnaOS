@@ -41,7 +41,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
 
-from gloxi.bench import LANGUAGES, _lang_ok
+from gloxi.bench import LANGUAGES, _lang_ok, tools_picker
 
 DEFAULT_LANGUAGES = ("uk", "en", "es", "pl", "lt", "de")
 CASES_PATH = Path(__file__).parent / "agent_cases.toml"
@@ -898,7 +898,7 @@ def run_one(
     text = request if request is not None else case.messages[lang]
     refuse = {(case.tool, case.operation)} if case.deny and case.wants_tool else set()
     layer = SecurityLayer(listed, refuse=refuse)
-    tools = FileTools(lambda: layer, [DOCUMENTS], home=HOME)
+    tools = FileTools(lambda: layer, [DOCUMENTS], home=HOME, picker=tools_picker())
     conv = Conversation(
         Router(client, None, RouterPolicy()),
         DEFAULT_SYSTEM_PROMPT,

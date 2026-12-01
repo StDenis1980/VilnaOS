@@ -24,6 +24,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, TextIO
 
+from gloxi.bench import tools_picker
 from gloxi.tools import FILES_TOOL, MAX_PROGRAM_FUNCTIONS, NOT_GENERIC, FileTools
 
 # The fifteen languages Gloxi ships, in the order of program_words.toml.
@@ -399,7 +400,10 @@ def file_tools(
     """``FileTools`` wired to a fixed program list; files_* need a root."""
     listing = _Listing(listed)
     return FileTools(
-        lambda: listing, roots if roots is not None else (FILES_ROOT,), home=Path("/home/person")
+        lambda: listing,
+        roots if roots is not None else (FILES_ROOT,),
+        home=Path("/home/person"),
+        picker=tools_picker(),
     )
 
 

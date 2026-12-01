@@ -27,6 +27,7 @@ environment variables. The config file lives at
 
     [tools]
     enabled = true               # files tool through Herkos, when Herkos is running
+    picker = "stems"             # stems | bm25; bm25 uses gloxi.toolpick (off until measured)
 """
 
 from __future__ import annotations
@@ -92,6 +93,7 @@ class ModelEndpoint:
 
 
 ROUTER_MODES = ("auto", "local", "cloud")
+TOOLS_PICKERS = ("stems", "bm25")
 
 
 @dataclass(frozen=True)
@@ -110,6 +112,9 @@ class Settings:
     router: RouterPolicy = field(default_factory=RouterPolicy)
     system_prompt: str = DEFAULT_SYSTEM_PROMPT
     tools_enabled: bool = True
+    # stems: the built-in score; bm25: gloxi.toolpick. Default stays stems
+    # until the new picker has been measured on a machine with the model.
+    tools_picker: str = "stems"
     # Start the bundled llama-server (engine.py) when nothing answers at local.url.
     start_server: bool = True
 
@@ -173,6 +178,9 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
     if policy.cloud_allowed and cloud_endpoint is None:
         raise ConfigError("cloud_allowed is on, but no [cloud] url is configured")
 
+    picker = _get(env, "GLOXI_TOOLS_PICKER", tools, "picker", "stems")
+    if not isinstance(picker, str) or picker not in TOOLS_PICKERS:
+        raise ConfigError(f"tools picker must be one of {', '.join(TOOLS_PICKERS)}, got {picker!r}")
     system_prompt = _text(data.get("system_prompt") or DEFAULT_SYSTEM_PROMPT, "system_prompt")
     return Settings(
         local=local_endpoint,
@@ -180,6 +188,7 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
         router=policy,
         system_prompt=system_prompt,
         tools_enabled=_flag(_get(env, "GLOXI_TOOLS", tools, "enabled", True)),
+        tools_picker=picker,
         start_server=_flag(_get(env, "GLOXI_START_SERVER", local, "start_server", True)),
     )
 

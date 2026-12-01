@@ -30,7 +30,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from gloxi.bench import LANGUAGES, _lang_ok, machine_info
+from gloxi.bench import LANGUAGES, _lang_ok, machine_info, tools_picker
 from gloxi.bench.standin import (
     ACCOUNT,
     CALENDAR,
@@ -833,7 +833,7 @@ def run_dialog(
     layer = StandIn(
         lang, listed if listed is not None else vilna_programs(), refuse=set(dialog.refuse)
     )
-    tools = FileTools(lambda: layer, [])
+    tools = FileTools(lambda: layer, [], picker=tools_picker())
     conv = Conversation(
         Router(client, None, RouterPolicy()),
         DEFAULT_SYSTEM_PROMPT,

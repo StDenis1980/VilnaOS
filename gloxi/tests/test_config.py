@@ -87,6 +87,21 @@ def test_tools_flag(tmp_path):
     assert load_settings(path, env={"GLOXI_TOOLS": "1"}).tools_enabled is True
 
 
+def test_tools_picker(tmp_path):
+    path = tmp_path / "c.toml"
+    assert load_settings(path, env={}).tools_picker == "stems"
+    path.write_text('[tools]\npicker = "bm25"\n')
+    assert load_settings(path, env={}).tools_picker == "bm25"
+    assert load_settings(path, env={"GLOXI_TOOLS_PICKER": "stems"}).tools_picker == "stems"
+
+
+def test_unknown_tools_picker_is_rejected(tmp_path):
+    path = tmp_path / "c.toml"
+    path.write_text('[tools]\npicker = "magic"\n')
+    with pytest.raises(ConfigError, match="picker"):
+        load_settings(path, env={})
+
+
 def test_start_server(tmp_path):
     path = tmp_path / "config.toml"
     assert load_settings(path, env={}).start_server is True

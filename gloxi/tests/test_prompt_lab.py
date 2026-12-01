@@ -634,15 +634,23 @@ def test_mail_set_scores_are_deterministic_with_a_fake_model():
 # --- discovery and CLI ------------------------------------------------------
 
 
-def test_available_sets_on_main_include_tasks_and_mail_only():
+def test_available_sets_are_the_ones_whose_files_and_modules_exist(monkeypatch):
+    import gloxi.bench.prompt_lab as lab
+
     present = available_sets()
     assert present[:2] == ["tasks", "mail"]
-    # Wave-6 sets are not on this main; they must not be invented.
-    for name in ("honesty", "vilna-help", "agent", "dialog"):
-        assert name not in present
+    # A set whose file or module is not in this tree is not invented.
+    monkeypatch.setitem(lab.TASK_FILE_SETS, "honesty", "no_such_file.toml")
+    monkeypatch.setitem(lab.MODULE_SETS, "dialog", "gloxi.bench.no_such_module")
+    missing = available_sets()
+    assert "honesty" not in missing and "dialog" not in missing
+    assert set(present) - set(missing) <= {"honesty", "dialog"}
 
 
-def test_resolve_sets_skips_sets_that_have_not_landed_and_rejects_unknown_names():
+def test_resolve_sets_skips_sets_that_have_not_landed_and_rejects_unknown_names(monkeypatch):
+    import gloxi.bench.prompt_lab as lab
+
+    monkeypatch.setitem(lab.TASK_FILE_SETS, "honesty", "no_such_file.toml")
     to_run, skipped = resolve_sets(["tasks", "honesty", "mail"])
     assert to_run == ["tasks", "mail"]
     assert skipped == ["honesty"]
