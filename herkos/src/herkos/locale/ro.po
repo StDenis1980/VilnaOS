@@ -797,3 +797,46 @@ msgstr "Activează sau dezactivează toate sunetele de evenimente"
 
 msgid "Choose the sound theme"
 msgstr "Alege tema de sunete"
+
+# The cloud folders tool (ADR 0036).
+msgid "See the cloud folders and whether they are syncing"
+msgstr "Vedeți dosarele din cloud și dacă se sincronizează"
+
+msgid "See the folders in the cloud"
+msgstr "Vedeți dosarele din cloud"
+
+msgid "Keep a cloud folder on this device"
+msgstr "Păstrați un dosar din cloud pe acest dispozitiv"
+
+msgid "Show a cloud folder on demand"
+msgstr "Afișați un dosar din cloud la cerere"
+
+msgid "Change how much space cloud files may take"
+msgstr "Schimbați cât spațiu pot ocupa fișierele din cloud"
+
+msgid "Pause cloud folders"
+msgstr "Întrerupeți dosarele din cloud"
+
+msgid "Resume cloud folders"
+msgstr "Reluați dosarele din cloud"
+
+msgid "Stop syncing build folders"
+msgstr "Nu mai sincronizați dosarele de compilare"
+
+msgid "Remove the copy of a cloud folder from this device"
+msgstr "Eliminați de pe acest dispozitiv copia unui dosar din cloud"
+
+msgid "Stop syncing a cloud folder"
+msgstr "Nu mai sincronizați un dosar din cloud"
+
+msgid "Sync build folders too"
+msgstr "Sincronizați și dosarele de compilare"
+
+msgid "Sign in to a cloud account"
+msgstr "Conectați-vă la un cont din cloud"
+
+msgid "Remove a cloud account from this device"
+msgstr "Eliminați un cont din cloud de pe acest dispozitiv"
+
+msgid "Clear the cache of cloud files"
+msgstr "Goliți memoria cache a fișierelor din cloud"

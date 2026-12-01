@@ -798,3 +798,46 @@ msgstr "Aktibatu edo desaktibatu gertaeren soinu guztiak"
 
 msgid "Choose the sound theme"
 msgstr "Aukeratu soinu-gaia"
+
+# The cloud folders tool (ADR 0036).
+msgid "See the cloud folders and whether they are syncing"
+msgstr "Ikusi hodeiko karpetak eta sinkronizatzen diren"
+
+msgid "See the folders in the cloud"
+msgstr "Ikusi hodeiko karpetak"
+
+msgid "Keep a cloud folder on this device"
+msgstr "Mantendu hodeiko karpeta bat gailu honetan"
+
+msgid "Show a cloud folder on demand"
+msgstr "Erakutsi hodeiko karpeta bat eskatu ahala"
+
+msgid "Change how much space cloud files may take"
+msgstr "Aldatu hodeiko fitxategiek zenbat leku har dezaketen"
+
+msgid "Pause cloud folders"
+msgstr "Pausatu hodeiko karpetak"
+
+msgid "Resume cloud folders"
+msgstr "Berrekin hodeiko karpetei"
+
+msgid "Stop syncing build folders"
+msgstr "Utzi konpilazio-karpetak sinkronizatzeari"
+
+msgid "Remove the copy of a cloud folder from this device"
+msgstr "Kendu hodeiko karpeta baten kopia gailu honetatik"
+
+msgid "Stop syncing a cloud folder"
+msgstr "Utzi hodeiko karpeta bat sinkronizatzeari"
+
+msgid "Sync build folders too"
+msgstr "Sinkronizatu konpilazio-karpetak ere"
+
+msgid "Sign in to a cloud account"
+msgstr "Hasi saioa hodeiko kontu batean"
+
+msgid "Remove a cloud account from this device"
+msgstr "Kendu hodeiko kontu bat gailu honetatik"
+
+msgid "Clear the cache of cloud files"
+msgstr "Hustu hodeiko fitxategien cachea"

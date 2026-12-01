@@ -26,6 +26,9 @@ def test_builtin_manifests_say_how_to_start_their_tools():
     assert reg.get("org.vilna.mcp.backup").launch == Launch(
         "vilna-mcp-backup", "vilna_mcp_backup", ()
     )
+    assert reg.get("org.vilna.mcp.cloudfolders").launch == Launch(
+        "vilna-mcp-cloudfolders", "vilna_mcp_cloudfolders", ()
+    )
 
 
 def test_launch_is_optional():

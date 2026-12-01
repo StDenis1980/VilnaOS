@@ -798,3 +798,46 @@ msgstr "Activa o desactiva tots els sons d'esdeveniments"
 
 msgid "Choose the sound theme"
 msgstr "Tria el tema de so"
+
+# The cloud folders tool (ADR 0036).
+msgid "See the cloud folders and whether they are syncing"
+msgstr "Vore les carpetes al núvol i si se sincronitzen"
+
+msgid "See the folders in the cloud"
+msgstr "Vore les carpetes del núvol"
+
+msgid "Keep a cloud folder on this device"
+msgstr "Mantindre una carpeta del núvol en este dispositiu"
+
+msgid "Show a cloud folder on demand"
+msgstr "Mostrar una carpeta del núvol a demanda"
+
+msgid "Change how much space cloud files may take"
+msgstr "Canviar quant d’espai poden ocupar els fitxers del núvol"
+
+msgid "Pause cloud folders"
+msgstr "Posar en pausa les carpetes al núvol"
+
+msgid "Resume cloud folders"
+msgstr "Reprendre les carpetes al núvol"
+
+msgid "Stop syncing build folders"
+msgstr "Deixar de sincronitzar les carpetes de compilació"
+
+msgid "Remove the copy of a cloud folder from this device"
+msgstr "Llevar d’este dispositiu la còpia d’una carpeta del núvol"
+
+msgid "Stop syncing a cloud folder"
+msgstr "Deixar de sincronitzar una carpeta del núvol"
+
+msgid "Sync build folders too"
+msgstr "Sincronitzar també les carpetes de compilació"
+
+msgid "Sign in to a cloud account"
+msgstr "Iniciar la sessió en un compte al núvol"
+
+msgid "Remove a cloud account from this device"
+msgstr "Llevar un compte al núvol d’este dispositiu"
+
+msgid "Clear the cache of cloud files"
+msgstr "Buidar la memòria cau dels fitxers del núvol"
