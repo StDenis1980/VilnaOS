@@ -46,6 +46,7 @@ warnings fail the check too. Exit code: 0 all good (warnings allowed), 1 problem
 
 from __future__ import annotations
 
+import functools
 import posixpath
 import re
 import subprocess
@@ -64,6 +65,40 @@ ROADMAP = "docs/roadmap.md"
 SKIPPED_PREFIXES = ("docs/design/",)
 MIN_SUPPORT_YEARS = 5
 MIN_RETENTION_YEARS = 10
+
+def _lower_pattern(pattern: str) -> str:
+    """Lower-case a pattern's letters but not its escapes (\\b stays \\b)."""
+    out = []
+    escaped = False
+    for ch in pattern:
+        out.append(ch if escaped else ch.lower())
+        escaped = not escaped and ch == "\\"
+    return "".join(out)
+
+
+@functools.lru_cache(maxsize=4096)
+def _folded(text: str) -> str:
+    return text.lower()
+
+
+class Folded:
+    """A case-insensitive pattern that searches lower-cased text.
+
+    re.IGNORECASE on long Unicode alternations is 5-10 times slower than a
+    case-sensitive search of text lower-cased once, and every block of every
+    document goes through about twenty of these patterns: with IGNORECASE a
+    repository of 1200 copies of a 30 kB ADR took over 30 s
+    (test_hostile_checks.py, Growth)."""
+
+    def __init__(self, pattern: str) -> None:
+        self._rx = re.compile(_lower_pattern(pattern))
+
+    def search(self, text: str) -> re.Match[str] | None:
+        return self._rx.search(_folded(text))
+
+    def finditer(self, text: str) -> Iterator[re.Match[str]]:
+        return self._rx.finditer(_folded(text))
+
 
 FENCE_OPEN = re.compile(r"^ {0,3}(`{3,}|~{3,})")
 HEADING = re.compile(r"^ {0,3}#{1,6}\s")
@@ -94,7 +129,7 @@ _MONTHS = (
 MONTH_YEAR = (
     re.compile(r"(?<!\d)(20\d\d)-(0[1-9]|1[0-2])(?!\d)"),
     re.compile(r"(?<![\d/.])(0?[1-9]|1[0-2])[./](20\d\d)(?!\d)"),
-    re.compile(rf"(?<!\w)(?:{_MONTHS})\.?\s+(?:de\s+|del\s+)?(20\d\d)(?!\d)", re.IGNORECASE),
+    Folded(rf"(?<!\w)(?:{_MONTHS})\.?\s+(?:de\s+|del\s+)?(20\d\d)(?!\d)"),
 )
 ANY_YEAR = re.compile(r"(?<![\d-])(20[2-9]\d)(?![\d-])")
 NUMBER_WORDS = {
@@ -108,14 +143,13 @@ NUMBER_WORDS = {
     "ten": 10, "десять": 10, "diez": 10,
 }  # fmt: skip
 _UNITS = r"(?:years?|років|роки|рік|року|años?)"
-DURATION = re.compile(
-    rf"(?<![\w.-])(\d{{1,2}}|{'|'.join(map(re.escape, NUMBER_WORDS))})[\s-]*{_UNITS}(?!\w)",
-    re.IGNORECASE,
+DURATION = Folded(
+    rf"(?<![\w.-])(\d{{1,2}}|{'|'.join(map(re.escape, NUMBER_WORDS))})[\s-]*{_UNITS}(?!\w)"
 )
 
 
-def rx(pattern: str) -> re.Pattern[str]:
-    return re.compile(pattern, re.IGNORECASE)
+def rx(pattern: str) -> Folded:
+    return Folded(pattern)
 
 
 VULN = rx(r"vulnerab|вразливост|vulnerabilidad|security|безпек|seguridad")
@@ -165,7 +199,7 @@ class Report:
     answered: dict[str, tuple[str, int]] = field(default_factory=dict)
 
 
-def all_of(*patterns: re.Pattern[str]) -> Callable[[Block], bool]:
+def all_of(*patterns: Folded) -> Callable[[Block], bool]:
     return lambda block: all(p.search(block.text) for p in patterns)
 
 
