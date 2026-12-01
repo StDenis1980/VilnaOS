@@ -104,7 +104,8 @@ PIN_HINT = (
     "does not even reach the login screen."
 )
 NONE_HINT = "Anyone who has the disk can read your files."
-KEY_NEXT = "The next screen shows the recovery key; keep it safe."
+# The wizard shows the key on the Herkos screen, after the last step, not next.
+KEY_NEXT = "Before the installation starts, the Herkos screen shows the recovery key; keep it safe."
 FULL_NAME = "Your name"
 USERNAME = "Login name"
 HOSTNAME = "Computer name"
@@ -546,9 +547,22 @@ def editor_suggest(disk: dict[str, Any]) -> list[EditorRow]:
     else:
         rows.append(EditorRow("efi", None, True, EFI_SIZE))
         free -= EFI_SIZE
-    # Whole GiB, so that the spin button shows exactly what is written.
-    rows.append(EditorRow("system", None, True, max(free // GiB, 0) * GiB))
+    # Whole GiB, so that the spin button shows exactly what is written. Rounding
+    # down must not take it under the minimum the free space still holds: with
+    # 40.4 GiB free it offered 39 GiB, which «Save» refused (VM, Build15.30).
+    size = max(free // GiB, 0) * GiB
+    if size < plans.MIN_SYSTEM <= free:
+        size = plans.MIN_SYSTEM
+    rows.append(EditorRow("system", None, True, size))
     return rows
+
+
+def editor_problem(rows: list[EditorRow]) -> str | None:
+    """Why a suggested layout cannot be saved: said at once, not only on «Save»."""
+    for row in rows:
+        if row.use == "system" and row.partition is None and row.size < plans.MIN_SYSTEM:
+            return PROBLEM_TEXT["too_small"]
+    return None
 
 
 def editor_partitions(rows: list[EditorRow]) -> list[dict[str, Any]]:

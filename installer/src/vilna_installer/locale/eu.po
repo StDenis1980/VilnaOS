@@ -305,8 +305,8 @@ msgstr "Pasaesaldia idazten duzu ordenagailua pizten den bakoitzean."
 msgid "Anyone who has the disk can read your files."
 msgstr "Diskoa duen edonork irakur ditzake zure fitxategiak."
 
-msgid "The next screen shows the recovery key; keep it safe."
-msgstr "Hurrengo pantailak berreskuratze-gakoa erakusten du; gorde leku seguruan."
+msgid "Before the installation starts, the Herkos screen shows the recovery key; keep it safe."
+msgstr "Instalazioa hasi aurretik, Herkosen pantailak berreskuratze-gakoa erakusten du; gorde leku seguruan."
 
 msgid "Your name"
 msgstr "Zure izena"
@@ -583,8 +583,14 @@ msgstr "Kontuz"
 msgid "Recovery key"
 msgstr "Berreskuratze-gakoa"
 
-msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if the disk does not open by itself: after a change of the hardware or of Secure Boot, or when you forget the passphrase. Nobody else has it, not even Vilna."
-msgstr "Idatzi gako hau edo atera iezaiozu argazki bat, eta gorde ordenagailutik urrun. Beharko duzu diskoa bere kabuz irekitzen ez bada: hardwarea edo Secure Boot aldatu ondoren, edo pasaesaldia ahazten baduzu. Beste inork ez du, ezta Vilnak ere."
+msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if the disk does not open by itself: after a change of the hardware or of Secure Boot. Nobody else has it, not even Vilna."
+msgstr "Idatzi gako hau edo atera iezaiozu argazki bat, eta gorde ordenagailutik urrun. Beharko duzu diskoa bere kabuz irekitzen ez bada: hardwarea edo Secure Boot aldatu ondoren. Beste inork ez du, ezta Vilnak ere."
+
+msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if the disk does not open by itself: after a change of the hardware or of Secure Boot, or when you forget the start PIN. Nobody else has it, not even Vilna."
+msgstr "Idatzi gako hau edo atera iezaiozu argazki bat, eta gorde ordenagailutik urrun. Beharko duzu diskoa bere kabuz irekitzen ez bada: hardwarea edo Secure Boot aldatu ondoren, edo abioko PINa ahazten baduzu. Beste inork ez du, ezta Vilnak ere."
+
+msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if you forget the passphrase. Nobody else has it, not even Vilna."
+msgstr "Idatzi gako hau edo atera iezaiozu argazki bat, eta gorde ordenagailutik urrun. Pasaesaldia ahazten baduzu beharko duzu. Beste inork ez du, ezta Vilnak ere."
 
 msgid "To show that you saved it, type the last group of the key (8 letters):"
 msgstr "Gorde duzula baieztatzeko, idatzi gakoaren azken taldea (8 letra):"

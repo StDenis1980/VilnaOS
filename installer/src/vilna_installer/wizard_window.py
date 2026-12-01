@@ -291,6 +291,11 @@ class PartitionEditor(Adw.Dialog):
     def _on_suggest(self, _button: Gtk.Button) -> None:
         self.rows = wiz.editor_suggest(self.disk)
         self._fill()
+        problem = wiz.editor_problem(self.rows)
+        if problem:
+            self._show_error(self._(problem))
+        else:
+            self.error.set_visible(False)
 
     def _show_error(self, text: str) -> None:
         self.error.set_label(text)

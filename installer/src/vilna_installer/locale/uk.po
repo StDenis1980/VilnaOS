@@ -305,8 +305,8 @@ msgstr "Фразу треба вводити щоразу, коли комп'ю�
 msgid "Anyone who has the disk can read your files."
 msgstr "Будь-хто, у кого опиниться диск, зможе прочитати ваші файли."
 
-msgid "The next screen shows the recovery key; keep it safe."
-msgstr "Наступний екран покаже ключ відновлення; збережіть його в надійному місці."
+msgid "Before the installation starts, the Herkos screen shows the recovery key; keep it safe."
+msgstr "Перед початком встановлення екран Herkos покаже ключ відновлення; збережіть його в надійному місці."
 
 msgid "Your name"
 msgstr "Ваше ім'я"
@@ -589,8 +589,14 @@ msgstr "Зверніть увагу"
 msgid "Recovery key"
 msgstr "Ключ відновлення"
 
-msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if the disk does not open by itself: after a change of the hardware or of Secure Boot, or when you forget the passphrase. Nobody else has it, not even Vilna."
-msgstr "Запишіть цей ключ або сфотографуйте його й зберігайте окремо від комп'ютера. Він знадобиться, якщо диск не відкриється сам: після зміни обладнання чи Secure Boot або якщо ви забудете фразу. Більше ні в кого його немає, навіть у команди проєкту Вільна."
+msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if the disk does not open by itself: after a change of the hardware or of Secure Boot. Nobody else has it, not even Vilna."
+msgstr "Запишіть цей ключ або сфотографуйте його й зберігайте окремо від комп'ютера. Він знадобиться, якщо диск не відкриється сам: після зміни обладнання чи Secure Boot. Більше ні в кого його немає, навіть у команди проєкту Вільна."
+
+msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if the disk does not open by itself: after a change of the hardware or of Secure Boot, or when you forget the start PIN. Nobody else has it, not even Vilna."
+msgstr "Запишіть цей ключ або сфотографуйте його й зберігайте окремо від комп'ютера. Він знадобиться, якщо диск не відкриється сам: після зміни обладнання чи Secure Boot або якщо ви забудете PIN запуску. Більше ні в кого його немає, навіть у команди проєкту Вільна."
+
+msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if you forget the passphrase. Nobody else has it, not even Vilna."
+msgstr "Запишіть цей ключ або сфотографуйте його й зберігайте окремо від комп'ютера. Він знадобиться, якщо ви забудете фразу. Більше ні в кого його немає, навіть у команди проєкту Вільна."
 
 msgid "To show that you saved it, type the last group of the key (8 letters):"
 msgstr "Щоб підтвердити, що ключ збережено, введіть його останню групу (8 літер):"
