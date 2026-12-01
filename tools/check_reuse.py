@@ -132,6 +132,7 @@ LEGACY: frozenset[tuple[str, str]] = frozenset(
         ("docs/adr/0017-third-party-mcp-servers.md", "no-licence-info"),
         ("docs/adr/0018-error-reports-and-feedback.md", "no-licence-info"),
         ("docs/adr/0019-messengers.md", "no-licence-info"),
+        ("docs/adr/0020-gloxi-cloud-models.md", "no-licence-info"),
         ("docs/adr/0021-vilna-skia.md", "no-licence-info"),
         ("docs/adr/0022-call-recording-and-dictation.md", "no-licence-info"),
         ("docs/adr/0023-gloxi-calendar-settings-hotkey.md", "no-licence-info"),
