@@ -71,9 +71,11 @@ values = [
 ]
 
 [[rrset]]
+# Only mailbox.org sends mail as vilnaos.com; every other server is refused
+# (-all, pentest wave B, 2026-12-01). tools/site_dns.py check holds it there.
 name = ""
 type = "TXT"
-values = ["v=spf1 include:mailbox.org ~all"]
+values = ["v=spf1 include:mailbox.org -all"]
 
 [[rrset]]
 # mailbox.org's proof that the domain is ours; keep it while the mailbox lives.
@@ -82,9 +84,11 @@ type = "TXT"
 values = ["b70507eb5d51b22120ad5ca05773319e70186dac"]
 
 [[rrset]]
+# quarantine: a letter that fails both SPF and DKIM goes to spam. Next step,
+# after a few weeks of clean reports at postmaster@: p=reject.
 name = "_dmarc"
 type = "TXT"
-values = ["v=DMARC1; p=none; rua=mailto:postmaster@vilnaos.com"]
+values = ["v=DMARC1; p=quarantine; rua=mailto:postmaster@vilnaos.com"]
 
 [[rrset]]
 name = "MBO0001._domainkey"

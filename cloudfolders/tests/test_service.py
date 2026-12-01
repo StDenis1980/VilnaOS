@@ -1,0 +1,115 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+import pytest
+
+from vilna_cloudfolders.service import RESYNC_MARK, CloudError, Result
+
+
+def test_keeping_a_folder_on_device_starts_sync(cf, runner):
+    out = cf.set_mode("Documents", "local")
+    assert out["changed"] and out["mode"] == "local"
+    assert runner.ran("restart", "vilna-cloud-sync@onedrive.service")
+    account = cf.load().get(None)
+    assert "/Documents/" in (account.confdir() / "sync_list").read_text()
+
+
+def test_removing_the_copy_needs_confirmation(cf, runner):
+    cf.set_mode("Documents", "local")
+    runner.calls.clear()
+    with pytest.raises(CloudError, match="confirm"):
+        cf.set_mode("Documents", "ondemand")
+    assert cf.load().get(None).folders["Documents"] == "local"
+    assert not runner.ran("gio", "trash")
+
+
+def test_stopping_sync_needs_confirmation(cf):
+    with pytest.raises(CloudError, match="confirm"):
+        cf.set_mode("Photos", "off")
+
+
+def test_copy_goes_to_trash_only_after_upload(cf, runner, home):
+    cf.set_mode("Documents", "local")
+    local = cf.load().get(None).sync_path() / "Documents"
+    local.mkdir(parents=True)
+    runner.calls.clear()
+    out = cf.set_mode("Documents", "ondemand", confirmed=True)
+    upload = next(i for i, c in enumerate(runner.calls) if "--upload-only" in c)
+    trash = next(i for i, c in enumerate(runner.calls) if c[:2] == ["gio", "trash"])
+    assert upload < trash
+    assert out["local_copy_moved_to_trash"] == str(local)
+
+
+def test_failed_upload_changes_nothing(cf, runner):
+    cf.set_mode("Documents", "local")
+    runner.answers["--upload-only"] = Result(1, "", "network is down")
+    with pytest.raises(CloudError, match="nothing was changed"):
+        cf.set_mode("Documents", "off", confirmed=True)
+    assert cf.load().get(None).folders["Documents"] == "local"
+    assert not runner.ran("gio", "trash")
+
+
+def test_last_folder_off_device_stops_sync(cf, runner):
+    cf.set_mode("Documents", "local")
+    runner.calls.clear()
+    cf.set_mode("Documents", "ondemand", confirmed=True)
+    assert runner.ran("stop", "vilna-cloud-sync@onedrive.service")
+    assert not runner.ran("restart", "vilna-cloud-sync@onedrive.service")
+
+
+def test_changed_folder_list_asks_onedrive_to_recheck(cf):
+    cf.set_mode("A", "local")
+    cf.set_mode("B", "local")
+    account = cf.load().get(None)
+    assert (account.confdir() / RESYNC_MARK).exists()
+    cmd = cf.sync_command("onedrive")
+    assert "--resync" in cmd
+    # Only once.
+    assert "--resync" not in cf.sync_command("onedrive")
+
+
+def test_pause_stops_everything(cf, runner):
+    cf.set_mode("A", "local")
+    runner.calls.clear()
+    cf.set_paused(True)
+    assert runner.ran("stop", "vilna-cloud-sync@onedrive.service")
+    assert runner.ran("stop", "vilna-cloud-mount@onedrive.service")
+    assert cf.status()["accounts"][0]["state"] == "paused"
+
+
+@pytest.mark.parametrize("gb", [0, -1, 1.5, True, "10", 10**6])
+def test_bad_cache_limits_are_refused(cf, gb):
+    with pytest.raises(CloudError):
+        cf.set_cache_limit(gb)
+
+
+def test_syncing_build_folders_needs_confirmation(cf):
+    with pytest.raises(CloudError, match="confirm"):
+        cf.set_skip_build_dirs(False)
+    assert cf.set_skip_build_dirs(False, confirmed=True)["skip_build_dirs"] is False
+
+
+def test_status_shows_errors_and_never_the_token(cf, runner):
+    account = cf.load().get(None)
+    account.confdir().mkdir(parents=True, exist_ok=True)
+    (account.confdir() / "refresh_token").write_text("SECRET-TOKEN")
+    runner.answers["journalctl"] = Result(0, "Authentication failed\n")
+    out = cf.status()
+    assert "SECRET-TOKEN" not in repr(out)
+    assert out["accounts"][0]["signed_in"]["sync"] is True
+    assert out["accounts"][0]["state"] == "error"
+
+
+def test_folder_list_reads_the_cloud_and_skips_odd_names(cf, runner):
+    runner.answers["lsjson"] = Result(
+        0, '[{"Name": "Documents"}, {"Name": "x*y"}, {"Name": ".."}, 5]'
+    )
+    rows = cf.list_folders()["folders"]
+    assert [r["folder"] for r in rows] == ["Documents"]
+    assert rows[0]["mode"] == "ondemand"
+
+
+def test_cloud_unreachable_still_lists_own_choices(cf, runner):
+    cf.set_mode("Work", "local")
+    runner.answers["lsjson"] = Result(1, "", "couldn't connect")
+    out = cf.list_folders()
+    assert [r["folder"] for r in out["folders"]] == ["Work"]
+    assert "could not read" in out["note"]

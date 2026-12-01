@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# «Хмарні теки» (ADR 0036): on-demand folders of one account (%i), through rclone mount
+# with a VFS cache limited to the size the person chose. rclone unmounts itself on
+# SIGTERM, so no ExecStop is needed.
+[Unit]
+Description=Cloud folders on demand (%i)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=notify
+NotifyAccess=main
+ExecStart=/usr/bin/vilna-cloud-folders run-mount %i
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=default.target

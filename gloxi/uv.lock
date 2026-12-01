@@ -106,6 +106,7 @@ dev = [
     { name = "vilna-backup", editable = "../backup" },
     { name = "vilna-mcp-backup", editable = "../mcp/backup" },
     { name = "vilna-mcp-calendar", editable = "../mcp/calendar" },
+    { name = "vilna-mcp-cloudfolders", editable = "../mcp/cloudfolders" },
     { name = "vilna-mcp-files", editable = "../mcp/files" },
     { name = "vilna-mcp-mail", editable = "../mcp/mail" },
     { name = "vilna-mcp-settings", editable = "../mcp/settings" },

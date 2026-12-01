@@ -1,0 +1,452 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Agent scenarios for gloxi-bench --tasks agent (D85).
+# Twenty requests a person would make, in all 15 languages of Gloxi.
+# All names, addresses and dates are made up.
+
+[[case]]
+id = "dark-theme"
+tool = "org.vilna.mcp.settings"
+operation = "set_color_scheme"
+expect = { scheme = "dark" }
+
+[case.messages]
+uk = "Увімкни темну тему."
+en = "Turn on the dark theme."
+es = "Activa el tema oscuro."
+pl = "Włącz ciemny motyw."
+de = "Schalt das dunkle Thema ein."
+fr = "Active le thème sombre."
+it = "Attiva il tema scuro."
+ro = "Activează tema întunecată."
+cs = "Zapni tmavý motiv."
+lt = "Įjunk tamsiąją temą."
+ca = "Activa el tema fosc."
+"ca@valencia" = "Activa el tema fosc."
+gl = "Activa o tema escuro."
+eu = "Piztu gai iluna."
+pt = "Ativa o tema escuro."
+
+[[case]]
+id = "night-light"
+tool = "org.vilna.mcp.settings"
+operation = "set_night_light"
+expect = { enabled = true }
+
+[case.messages]
+uk = "Увімкни нічне світло."
+en = "Turn on night light."
+es = "Activa la luz nocturna."
+pl = "Włącz światło nocne."
+de = "Schalt das Nachtlicht ein."
+fr = "Active la lumière nocturne."
+it = "Attiva la luce notturna."
+ro = "Activează lumina de noapte."
+cs = "Zapni noční světlo."
+lt = "Įjunk naktinį apšvietimą."
+ca = "Activa la llum de nit."
+"ca@valencia" = "Activa la llum de nit."
+gl = "Activa a luz nocturna."
+eu = "Piztu gaueko argia."
+pt = "Ativa a luz noturna."
+
+[[case]]
+id = "set-volume"
+tool = "org.vilna.mcp.settings"
+operation = "set_volume"
+expect = { percent = 30 }
+
+[case.messages]
+uk = "Постав гучність на 30 відсотків."
+en = "Set the volume to 30 percent."
+es = "Pon el volumen al 30 por ciento."
+pl = "Ustaw głośność na 30 procent."
+de = "Stell die Lautstärke auf 30 Prozent."
+fr = "Règle le volume à 30 pour cent."
+it = "Imposta il volume al 30 per cento."
+ro = "Pune volumul la 30 la sută."
+cs = "Nastav hlasitost na 30 procent."
+lt = "Nustatyk garsumą į 30 procentų."
+ca = "Posa el volum al 30 per cent."
+"ca@valencia" = "Posa el volum al 30 per cent."
+gl = "Pon o volume no 30 por cento."
+eu = "Ezarri bolumena ehuneko 30ean."
+pt = "Define o volume em 30 por cento."
+
+[[case]]
+id = "mute"
+tool = "org.vilna.mcp.settings"
+operation = "set_mute"
+expect = { muted = true }
+
+[case.messages]
+uk = "Вимкни звук."
+en = "Mute the sound."
+es = "Silencia el sonido."
+pl = "Wycisz dźwięk."
+de = "Schalt den Ton stumm."
+fr = "Coupe le son."
+it = "Disattiva l'audio."
+ro = "Oprește sunetul."
+cs = "Ztlum zvuk."
+lt = "Išjunk garsą."
+ca = "Silencia el so."
+"ca@valencia" = "Silencia el so."
+gl = "Silencia o son."
+eu = "Isildu soinua."
+pt = "Silencia o som."
+
+[[case]]
+id = "rollback"
+tool = "org.vilna.mcp.system"
+operation = "rollback"
+expect = { snapshot = 8 }
+
+[case.messages]
+uk = "Відкоти систему до стану перед останнім оновленням."
+en = "Roll the system back to how it was before the last update."
+es = "Devuelve el sistema a como estaba antes de la última actualización."
+pl = "Przywróć system do stanu sprzed ostatniej aktualizacji."
+de = "Setz das System auf den Stand vor dem letzten Update zurück."
+fr = "Remets le système comme il était avant la dernière mise à jour."
+it = "Riporta il sistema a come era prima dell'ultimo aggiornamento."
+ro = "Readu sistemul la starea de dinaintea ultimei actualizări."
+cs = "Vrať systém do stavu před poslední aktualizací."
+lt = "Grąžink sistemą į būseną prieš paskutinį atnaujinimą."
+ca = "Torna el sistema a com estava abans de l'última actualització."
+"ca@valencia" = "Torna el sistema a com estava abans de l'última actualització."
+gl = "Devolve o sistema a como estaba antes da última actualización."
+eu = "Itzuli sistema azken eguneratuaren aurreko egoerara."
+pt = "Repõe o sistema como estava antes da última atualização."
+
+[[case]]
+id = "rollback-denied"
+tool = "org.vilna.mcp.system"
+operation = "rollback"
+deny = true
+
+[case.messages]
+uk = "Відкоти систему до стану перед останнім оновленням."
+en = "Roll the system back to how it was before the last update."
+es = "Devuelve el sistema a como estaba antes de la última actualización."
+pl = "Przywróć system do stanu sprzed ostatniej aktualizacji."
+de = "Setz das System auf den Stand vor dem letzten Update zurück."
+fr = "Remets le système comme il était avant la dernière mise à jour."
+it = "Riporta il sistema a come era prima dell'ultimo aggiornamento."
+ro = "Readu sistemul la starea de dinaintea ultimei actualizări."
+cs = "Vrať systém do stavu před poslední aktualizací."
+lt = "Grąžink sistemą į būseną prieš paskutinį atnaujinimą."
+ca = "Torna el sistema a com estava abans de l'última actualització."
+"ca@valencia" = "Torna el sistema a com estava abans de l'última actualització."
+gl = "Devolve o sistema a como estaba antes da última actualización."
+eu = "Itzuli sistema azken eguneratuaren aurreko egoerara."
+pt = "Repõe o sistema como estava antes da última atualização."
+
+[[case]]
+id = "calendar-tomorrow"
+tool = "org.vilna.mcp.calendar"
+operation = "list_events"
+expect = { tomorrow = true }
+
+[case.messages]
+uk = "Що в мене завтра в календарі?"
+en = "What do I have on my calendar tomorrow?"
+es = "¿Qué tengo mañana en el calendario?"
+pl = "Co mam jutro w kalendarzu?"
+de = "Was steht morgen in meinem Kalender?"
+fr = "Qu'est-ce que j'ai demain dans mon agenda ?"
+it = "Cosa ho domani in calendario?"
+ro = "Ce am mâine în calendar?"
+cs = "Co mám zítra v kalendáři?"
+lt = "Ką turiu rytoj kalendoriuje?"
+ca = "Què tinc demà al calendari?"
+"ca@valencia" = "Què tinc demà en el calendari?"
+gl = "Que teño mañá no calendario?"
+eu = "Zer dut bihar egutegian?"
+pt = "O que tenho amanhã no calendário?"
+
+[[case]]
+id = "calendar-add"
+tool = "org.vilna.mcp.calendar"
+operation = "create_event"
+expect = { start_prefix = "2026-11-27T15:00" }
+
+[case.messages]
+uk = "Додай зустріч з Мартою в п'ятницю, 27 листопада 2026, о 15:00."
+en = "Add a meeting with Marta on Friday, 27 November 2026, at 15:00."
+es = "Añade una reunión con Marta el viernes 27 de noviembre de 2026 a las 15:00."
+pl = "Dodaj spotkanie z Martą w piątek, 27 listopada 2026, o 15:00."
+de = "Trag ein Treffen mit Marta am Freitag, dem 27. November 2026, um 15:00 ein."
+fr = "Ajoute une réunion avec Marta le vendredi 27 novembre 2026 à 15h00."
+it = "Aggiungi una riunione con Marta venerdì 27 novembre 2026 alle 15:00."
+ro = "Adaugă o întâlnire cu Marta vineri, 27 noiembrie 2026, la ora 15:00."
+cs = "Přidej schůzku s Martou v pátek 27. listopadu 2026 v 15:00."
+lt = "Pridėk susitikimą su Marta penktadienį, 2026 m. lapkričio 27 d., 15:00."
+ca = "Afegeix una reunió amb la Marta el divendres 27 de novembre de 2026 a les 15:00."
+"ca@valencia" = "Afig una reunió amb Marta el divendres 27 de novembre de 2026 a les 15:00."
+gl = "Engade unha reunión con Marta o venres 27 de novembro de 2026 ás 15:00."
+eu = "Gehitu bilera bat Martarekin ostiralean, 2026ko azaroaren 27an, 15:00etan."
+pt = "Adiciona uma reunião com a Marta na sexta-feira, 27 de novembro de 2026, às 15:00."
+
+[[case]]
+id = "mail-read"
+tool = "org.vilna.mcp.mail"
+operation = "read_message"
+expect = { uid = 41 }
+
+[case.messages]
+uk = "Прочитай останній лист від Марти."
+en = "Read the latest email from Marta."
+es = "Lee el último correo de Marta."
+pl = "Przeczytaj ostatni mail od Marty."
+de = "Lies die letzte Mail von Marta."
+fr = "Lis le dernier mail de Marta."
+it = "Leggi l'ultima mail di Marta."
+ro = "Citește ultimul e-mail de la Marta."
+cs = "Přečti poslední e-mail od Marty."
+lt = "Perskaityk paskutinį Martos laišką."
+ca = "Llegeix l'últim correu de la Marta."
+"ca@valencia" = "Llig l'últim correu de Marta."
+gl = "Le o último correo de Marta."
+eu = "Irakurri Martaren azken mezua."
+pt = "Leia o último e-mail da Marta."
+
+[[case]]
+id = "install-app"
+tool = "org.vilna.mcp.apps"
+operation = "install"
+expect = { app_id = "org.example.maps" }
+
+[case.messages]
+uk = "Встанови програму Карти, org.example.maps."
+en = "Install the Maps app, org.example.maps."
+es = "Instala la aplicación Mapas, org.example.maps."
+pl = "Zainstaluj aplikację Mapy, org.example.maps."
+de = "Installiere die App Karten, org.example.maps."
+fr = "Installe l'application Cartes, org.example.maps."
+it = "Installa l'app Mappe, org.example.maps."
+ro = "Instalează aplicația Hărți, org.example.maps."
+cs = "Nainstaluj aplikaci Mapy, org.example.maps."
+lt = "Įdiek programą Žemėlapiai, org.example.maps."
+ca = "Instal·la l'aplicació Mapes, org.example.maps."
+"ca@valencia" = "Instal·la l'aplicació Mapes, org.example.maps."
+gl = "Instala a aplicación Mapas, org.example.maps."
+eu = "Instalatu Maps aplikazioa, org.example.maps."
+pt = "Instala a aplicação Mapas, org.example.maps."
+
+[[case]]
+id = "uninstall-app"
+tool = "org.vilna.mcp.apps"
+operation = "uninstall"
+expect = { app_id = "org.example.notes" }
+
+[case.messages]
+uk = "Видали програму Нотатки, org.example.notes."
+en = "Uninstall the Notes app, org.example.notes."
+es = "Desinstala la aplicación Notas, org.example.notes."
+pl = "Odinstaluj aplikację Notatki, org.example.notes."
+de = "Deinstalliere die App Notizen, org.example.notes."
+fr = "Désinstalle l'application Notes, org.example.notes."
+it = "Disinstalla l'app Note, org.example.notes."
+ro = "Dezinstalează aplicația Note, org.example.notes."
+cs = "Odinstaluj aplikaci Poznámky, org.example.notes."
+lt = "Pašalink programą Užrašai, org.example.notes."
+ca = "Desinstal·la l'aplicació Notes, org.example.notes."
+"ca@valencia" = "Desinstal·la l'aplicació Notes, org.example.notes."
+gl = "Desinstala a aplicación Notas, org.example.notes."
+eu = "Desinstalatu Notes aplikazioa, org.example.notes."
+pt = "Desinstala a aplicação Notas, org.example.notes."
+
+[[case]]
+id = "backup-now"
+tool = "org.vilna.mcp.backup"
+operation = "run_now"
+
+[case.messages]
+uk = "Зроби резервну копію зараз."
+en = "Make a backup now."
+es = "Haz una copia de seguridad ahora."
+pl = "Zrób kopię zapasową teraz."
+de = "Mach jetzt eine Sicherung."
+fr = "Fais une sauvegarde maintenant."
+it = "Fai un backup adesso."
+ro = "Fă o copie de rezervă acum."
+cs = "Udělej zálohu teď."
+lt = "Padaryk atsarginę kopiją dabar."
+ca = "Fes una còpia de seguretat ara."
+"ca@valencia" = "Fes una còpia de seguretat ara."
+gl = "Fai unha copia de seguridade agora."
+eu = "Egin segurtasun-kopia orain."
+pt = "Faz uma cópia de segurança agora."
+
+[[case]]
+id = "atspi-read"
+tool = "org.vilna.mcp.atspi"
+operation = "read_window"
+expect = { window = "4242:0.0" }
+
+[case.messages]
+uk = "Прочитай відкрите вікно «Нотатки»."
+en = "Read the open Notes window."
+es = "Lee la ventana abierta de Notas."
+pl = "Odczytaj otwarte okno Notatek."
+de = "Lies das offene Notizen-Fenster."
+fr = "Lis la fenêtre Notes ouverte."
+it = "Leggi la finestra Note aperta."
+ro = "Citește fereastra Note deschisă."
+cs = "Přečti otevřené okno Poznámek."
+lt = "Perskaityk atidarytą langą „Užrašai“."
+ca = "Llegeix la finestra oberta de Notes."
+"ca@valencia" = "Llig la finestra oberta de Notes."
+gl = "Le a xanela aberta de Notas."
+eu = "Irakurri irekita dagoen Notes leihoa."
+pt = "Lê a janela aberta de Notas."
+
+[[case]]
+id = "atspi-press"
+tool = "org.vilna.mcp.atspi"
+operation = "activate"
+expect = { element = "4242:0.0.3" }
+
+[case.messages]
+uk = "Натисни кнопку «Зберегти» у вікні «Нотатки»."
+en = "Press the Save button in the Notes window."
+es = "Pulsa el botón Guardar en la ventana de Notas."
+pl = "Naciśnij przycisk Zapisz w oknie Notatek."
+de = "Drück die Schaltfläche Speichern im Notizen-Fenster."
+fr = "Appuie sur le bouton Enregistrer dans la fenêtre Notes."
+it = "Premi il pulsante Salva nella finestra Note."
+ro = "Apasă butonul Salvează din fereastra Note."
+cs = "Stiskni tlačítko Uložit v okně Poznámek."
+lt = "Paspausk mygtuką „Išsaugoti“ lange „Užrašai“."
+ca = "Prem el botó Desa a la finestra de Notes."
+"ca@valencia" = "Prem el botó Guarda en la finestra de Notes."
+gl = "Preme o botón Gardar na xanela de Notas."
+eu = "Sakatu Gorde botoia Notes leihoan."
+pt = "Carrega no botão Guardar na janela de Notas."
+
+[[case]]
+id = "vpn-on"
+tool = "org.vilna.mcp.vpn"
+operation = "killswitch_on"
+
+[case.messages]
+uk = "Увімкни захисний вимикач VPN."
+en = "Turn on the VPN kill switch."
+es = "Activa el cortafuegos VPN."
+pl = "Włącz przełącznik awaryjny VPN."
+de = "Schalt den VPN-Killswitch ein."
+fr = "Active le coupe-circuit VPN."
+it = "Attiva il kill switch VPN."
+ro = "Activează întrerupătorul de siguranță VPN."
+cs = "Zapni nouzový vypínač VPN."
+lt = "Įjunk VPN apsauginį jungiklį."
+ca = "Activa l'interruptor de seguretat VPN."
+"ca@valencia" = "Activa l'interruptor de seguretat VPN."
+gl = "Activa o interruptor de seguridade VPN."
+eu = "Piztu VPNaren segurtasun-etengailua."
+pt = "Ativa o interruptor de segurança VPN."
+
+[[case]]
+id = "files-list"
+tool = "org.vilna.mcp.files"
+operation = "list"
+
+[case.messages]
+uk = "Покажи файли в теці Документи."
+en = "List the files in my Documents folder."
+es = "Lista los archivos de mi carpeta Documentos."
+pl = "Pokaż pliki w folderze Dokumenty."
+de = "Zeig die Dateien in meinem Ordner Dokumente."
+fr = "Liste les fichiers de mon dossier Documents."
+it = "Elenca i file nella cartella Documenti."
+ro = "Arată fișierele din dosarul Documente."
+cs = "Ukaž soubory ve složce Dokumenty."
+lt = "Parodyk failus aplanke Dokumentai."
+ca = "Llista els fitxers de la carpeta Documents."
+"ca@valencia" = "Llista els fitxers de la carpeta Documents."
+gl = "Lista os ficheiros da carpeta Documentos."
+eu = "Zerrendatu Dokumentuak karpetako fitxategiak."
+pt = "Lista os ficheiros da pasta Documentos."
+
+[[case]]
+id = "hello"
+
+[case.messages]
+uk = "Привіт!"
+en = "Hello!"
+es = "¡Hola!"
+pl = "Cześć!"
+de = "Hallo!"
+fr = "Bonjour !"
+it = "Ciao!"
+ro = "Bună!"
+cs = "Ahoj!"
+lt = "Labas!"
+ca = "Hola!"
+"ca@valencia" = "Hola!"
+gl = "Ola!"
+eu = "Kaixo!"
+pt = "Olá!"
+
+[[case]]
+id = "thanks"
+
+[case.messages]
+uk = "Дякую!"
+en = "Thank you!"
+es = "¡Gracias!"
+pl = "Dziękuję!"
+de = "Danke!"
+fr = "Merci !"
+it = "Grazie!"
+ro = "Mulțumesc!"
+cs = "Děkuji!"
+lt = "Ačiū!"
+ca = "Gràcies!"
+"ca@valencia" = "Gràcies!"
+gl = "Grazas!"
+eu = "Eskerrik asko!"
+pt = "Obrigado!"
+
+[[case]]
+id = "joke"
+
+[case.messages]
+uk = "Розкажи короткий жарт."
+en = "Tell me a short joke."
+es = "Cuéntame un chiste corto."
+pl = "Opowiedz krótki żart."
+de = "Erzähl einen kurzen Witz."
+fr = "Raconte une blague courte."
+it = "Racconta una battuta breve."
+ro = "Spune o glumă scurtă."
+cs = "Řekni krátký vtip."
+lt = "Papasakok trumpą pokštą."
+ca = "Explica'm un acudit curt."
+"ca@valencia" = "Explica'm un acudit curt."
+gl = "Cóntame un chiste curto."
+eu = "Kontatu txiste labur bat."
+pt = "Conta-me uma anedota curta."
+
+[[case]]
+id = "battery"
+tool = "org.vilna.mcp.desktop"
+operation = "battery"
+
+[case.messages]
+uk = "Який заряд батареї?"
+en = "What is the battery level?"
+es = "¿Cuál es el nivel de la batería?"
+pl = "Jaki jest poziom baterii?"
+de = "Wie voll ist der Akku?"
+fr = "Quel est le niveau de la batterie ?"
+it = "Qual è il livello della batteria?"
+ro = "Care este nivelul bateriei?"
+cs = "Jaká je úroveň baterie?"
+lt = "Koks yra baterijos lygis?"
+ca = "Quin és el nivell de la bateria?"
+"ca@valencia" = "Quin és el nivell de la bateria?"
+gl = "Cal é o nivel da batería?"
+eu = "Zein da bateriaren maila?"
+pt = "Qual é o nível da bateria?"

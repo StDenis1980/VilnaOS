@@ -797,3 +797,46 @@ msgstr "Įjungti arba išjungti visus įvykių garsus"
 
 msgid "Choose the sound theme"
 msgstr "Pasirinkti garsų temą"
+
+# The cloud folders tool (ADR 0036).
+msgid "See the cloud folders and whether they are syncing"
+msgstr "Peržiūrėti debesies aplankus ir ar jie sinchronizuojami"
+
+msgid "See the folders in the cloud"
+msgstr "Peržiūrėti aplankus debesyje"
+
+msgid "Keep a cloud folder on this device"
+msgstr "Laikyti debesies aplanką šiame įrenginyje"
+
+msgid "Show a cloud folder on demand"
+msgstr "Rodyti debesies aplanką pagal poreikį"
+
+msgid "Change how much space cloud files may take"
+msgstr "Pakeisti, kiek vietos gali užimti debesies failai"
+
+msgid "Pause cloud folders"
+msgstr "Pristabdyti debesies aplankus"
+
+msgid "Resume cloud folders"
+msgstr "Tęsti debesies aplankus"
+
+msgid "Stop syncing build folders"
+msgstr "Nebesinchronizuoti kompiliavimo aplankų"
+
+msgid "Remove the copy of a cloud folder from this device"
+msgstr "Pašalinti debesies aplanko kopiją iš šio įrenginio"
+
+msgid "Stop syncing a cloud folder"
+msgstr "Nebesinchronizuoti debesies aplanko"
+
+msgid "Sync build folders too"
+msgstr "Sinchronizuoti ir kompiliavimo aplankus"
+
+msgid "Sign in to a cloud account"
+msgstr "Prisijungti prie debesies paskyros"
+
+msgid "Remove a cloud account from this device"
+msgstr "Pašalinti debesies paskyrą iš šio įrenginio"
+
+msgid "Clear the cache of cloud files"
+msgstr "Išvalyti debesies failų podėlį"
