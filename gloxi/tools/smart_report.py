@@ -191,6 +191,9 @@ def set_name_of(data: Mapping[str, Any], path: Path, override: str | None) -> st
             value = meta.get(key)
             if isinstance(value, str) and value.strip():
                 return value.strip()
+    summary = data.get("summary")
+    if isinstance(summary, Mapping) and "by_dialog" in summary:
+        return "dialog"
     title = data.get("title")
     if isinstance(title, str) and "function pick" in title.lower():
         return "pick"
@@ -278,7 +281,12 @@ def _pick_set(name: str, block: Mapping[str, Any]) -> SetRun:
             intent = raw.get("intent")
             lang = raw.get("lang") if isinstance(raw.get("lang"), str) else UNKNOWN_LANG
             variant = raw.get("variant")
-            tag = variant if isinstance(variant, str) and variant else str(i)
+            # pick writes the variant as an int: a position in the list of
+            # misses would differ between runs and invent regressions.
+            if isinstance(variant, bool) or not isinstance(variant, (int, str)) or variant == "":
+                tag = str(i)
+            else:
+                tag = str(variant)
             if not isinstance(intent, str):
                 intent = f"miss-{i}"
             tasks.append(

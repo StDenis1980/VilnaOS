@@ -344,6 +344,49 @@ def test_pick_format_and_new_miss_is_a_regression(tmp_path: Path):
     assert "mail_send/uk/1" in worse
 
 
+def test_pick_misses_in_another_order_are_not_regressions(tmp_path: Path):
+    # pick writes "variant" as an int; the same misses in another order are
+    # the same misses.
+    def pick(misses: list[dict]) -> dict:
+        bucket = {"hit": 2, "total": 4, "rate": 0.5, "set_changes": 0}
+        block = {"overall": bucket, "by_language": {"uk": bucket}, "misses": misses}
+        return {
+            "title": "Gloxi function pick (offline)",
+            "languages": ["uk"],
+            "isolated": block,
+            "sequential": {**block, "misses": []},
+        }
+
+    a = {"intent": "mail_send", "lang": "uk", "variant": 0, "text": "надішли лист"}
+    b = {"intent": "calendar_add", "lang": "uk", "variant": 1, "text": "додай подію"}
+    base = write_json(tmp_path / "pick-before.json", pick([a, b]))
+    cand = write_json(tmp_path / "pick-after.json", pick([b, a]))
+    _, text, _ = run_main(tmp_path, str(base), str(cand))
+    worse = text.split("### Що стало гірше")[1].split("###")[0]
+    assert "mail_send" not in worse
+    assert "calendar_add" not in worse
+
+
+def test_dialog_results_are_named_dialog_without_a_set_in_meta(tmp_path: Path):
+    def dialog() -> dict:
+        return {
+            "meta": {"model": "local", "date": "2026-12-01_0100"},
+            "summary": {
+                "tasks": 1,
+                "passed": 1,
+                "by_language": {"uk": [1, 1]},
+                "by_dialog": {"undo-then-retry": [1, 1]},
+            },
+            "results": [{"id": "undo-then-retry", "lang": "uk", "passed": True, "failed": []}],
+        }
+
+    base = write_json(tmp_path / "local-dialog-2026-12-01_0100.json", dialog())
+    cand = write_json(tmp_path / "other-dialog-2026-12-01_0200.json", dialog())
+    _, text, _ = run_main(tmp_path, str(base), str(cand))
+    assert "| dialog | uk |" in text
+    assert "| default |" not in text
+
+
 def test_dialog_format_lang_field_and_summary_totals(tmp_path: Path):
     def dialog(passed_uk: bool) -> dict:
         return {
