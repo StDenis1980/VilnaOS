@@ -172,6 +172,7 @@ def wav_to_audio(data: bytes) -> Audio:
     while pos + 8 <= len(data):
         chunk, size = data[pos : pos + 4], int.from_bytes(data[pos + 4 : pos + 8], "little")
         body = pos + 8
+        size = min(size, len(data) - body)  # a header may claim more than is there
         if chunk == b"fmt " and size >= 16:
             fmt, channels, rate = struct.unpack_from("<HHI", data, body)
             bits = struct.unpack_from("<H", data, body + 14)[0]

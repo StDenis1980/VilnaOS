@@ -13,7 +13,7 @@
 //!
 //! Every failure along the way is a denial, never an allowance.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 use std::ops::{Deref, DerefMut};
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, TryRecvError, channel};
@@ -31,7 +31,7 @@ use serde_json::{Map, Value, json};
 use crate::config::Config;
 use crate::grants::{Duration, GrantStore, grant_listing, grant_record};
 use crate::keros_model::ModelCheck;
-use crate::mitos::{Journal, JournalError, digest, read_records};
+use crate::mitos::{Journal, JournalError, digest, read_records, verify};
 use crate::pins::PinStore;
 use crate::polkit::{Authority, Verdict};
 use crate::programs::ProgramStore;
@@ -450,6 +450,8 @@ pub struct Gate {
     confirmer: Box<dyn Confirmer>,
     /// One question on screen at a time.
     ask_lock: Mutex<()>,
+    /// Undos that are running now, by the id of the action they undo.
+    undoing: Mutex<HashSet<String>>,
     /// The local model check of Keros (ADR 0010), unless it is off.
     model_check: Option<Arc<ModelCheck>>,
     /// What catalogue tools said about their operations (ADR 0017, step 3).
@@ -499,6 +501,7 @@ impl Gate {
             journal,
             confirmer,
             ask_lock: Mutex::new(()),
+            undoing: Mutex::new(HashSet::new()),
             model_check: None,
             snapshots: None,
             authority: None,
@@ -1359,9 +1362,33 @@ impl Gate {
         json!({ "records": records.into_iter().skip(skip).collect::<Vec<_>>() })
     }
 
-    /// Undo an earlier action by its journal id: a new `restore` request that
-    /// goes through the gate like any other action.
+    /// Undo an earlier action by its journal id: a new `restore` request.
+    ///
+    /// Only a journal whose chain holds is read; the first result of the
+    /// action counts; an action that was already undone, or whose undo is
+    /// running now, is not undone again.
     pub fn undo(&self, action_id: &str, session: &mut Session) -> Outcome {
+        {
+            let mut undoing = self.undoing.lock().unwrap_or_else(|e| e.into_inner());
+            if !undoing.insert(action_id.to_owned()) {
+                return Outcome::new(
+                    &new_action_id(),
+                    false,
+                    None,
+                    "denied_unknown",
+                    "the undo is already running".into(),
+                );
+            }
+        }
+        let outcome = self.undo_once(action_id, session);
+        self.undoing
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .remove(action_id);
+        outcome
+    }
+
+    fn undo_once(&self, action_id: &str, session: &mut Session) -> Outcome {
         let nothing = || {
             Outcome::new(
                 &new_action_id(),
@@ -1371,22 +1398,60 @@ impl Gate {
                 "nothing to undo".into(),
             )
         };
+        let refuse = |code: &'static str, why: String| {
+            Outcome::new(&new_action_id(), false, None, code, why)
+        };
+        if let Err((line, why)) = verify(self.journal.path()) {
+            return refuse(
+                "denied_journal",
+                format!("the journal is broken (line {line}: {why})"),
+            );
+        }
         let Ok(records) = read_records(self.journal.path()) else {
             return nothing();
         };
-        let (mut tool, mut undo) = (None, None);
+        let undo_reason = format!("Undo action {action_id}");
+        let mut undo_requests: HashSet<String> = HashSet::new();
+        let (mut tool, mut undo, mut results) = (None, None, 0usize);
         for rec in records.into_iter().flatten() {
-            if rec.get("action_id").and_then(Value::as_str) != Some(action_id) {
-                continue;
-            }
+            let rec_id = rec.get("action_id").and_then(Value::as_str);
             let data = rec.get("data").cloned().unwrap_or(Value::Null);
-            match rec.get("kind").and_then(Value::as_str) {
-                Some("request") => {
-                    tool = data.get("tool").and_then(Value::as_str).map(str::to_owned)
+            let kind = rec.get("kind").and_then(Value::as_str);
+            match (kind, rec_id) {
+                (Some("request"), Some(id))
+                    if data.get("reason").and_then(Value::as_str) == Some(undo_reason.as_str()) =>
+                {
+                    undo_requests.insert(id.to_owned());
                 }
-                Some("result") => undo = data.get("undo").cloned(),
+                (Some("result"), Some(id))
+                    if undo_requests.contains(id)
+                        && data.get("ok").and_then(Value::as_bool) == Some(true) =>
+                {
+                    return refuse("denied_unknown", "already undone".into());
+                }
                 _ => {}
             }
+            if rec_id != Some(action_id) {
+                continue;
+            }
+            match kind {
+                Some("request") if tool.is_none() => {
+                    tool = data.get("tool").and_then(Value::as_str).map(str::to_owned)
+                }
+                Some("result") => {
+                    results += 1;
+                    if results == 1 {
+                        undo = data.get("undo").cloned();
+                    }
+                }
+                _ => {}
+            }
+        }
+        if results > 1 {
+            return refuse(
+                "denied_journal",
+                "the action has more than one result".into(),
+            );
         }
         let (Some(tool), Some(undo)) = (tool, undo) else {
             return nothing();
@@ -2220,6 +2285,34 @@ pub(crate) mod tests {
         assert_eq!(u.code, "allowed", "{u:?}");
         assert_eq!(g.undo("0123", &mut s).code, "denied_unknown");
         assert!(verify(g.journal().path()).is_ok());
+    }
+
+    #[test]
+    fn an_action_is_undone_once_and_never_from_a_changed_journal() {
+        let (g, docs) = gate("undo-once", Answer::Session);
+        let mut s = Session::default();
+        let o = g.handle(&files("write", &docs.join("a.txt")), &mut s);
+        let u = g.undo(&o.action_id, &mut s);
+        assert_eq!(u.code, "allowed", "{u:?}");
+        assert_eq!(g.undo(&o.action_id, &mut s).code, "denied_unknown");
+        // The undo itself can still be undone.
+        assert_eq!(g.undo(&u.action_id, &mut s).code, "allowed");
+
+        let o = g.handle(&files("write", &docs.join("b.txt")), &mut s);
+        let path = g.journal().path().to_path_buf();
+        let text = std::fs::read_to_string(&path).expect("journal");
+        let changed: Vec<String> = text
+            .lines()
+            .map(|line| {
+                let mut rec: Value = serde_json::from_str(line).expect("json");
+                if rec["action_id"] == o.action_id.as_str() && rec["kind"] == "result" {
+                    rec["data"]["undo"]["path"] = json!(docs.join("other.txt"));
+                }
+                rec.to_string()
+            })
+            .collect();
+        std::fs::write(&path, changed.join("\n") + "\n").expect("write");
+        assert_eq!(g.undo(&o.action_id, &mut s).code, "denied_journal");
     }
 
     #[test]

@@ -15,6 +15,7 @@ packages' frames or full paths.
 from __future__ import annotations
 
 import os
+import stat
 import sys
 import threading
 import time
@@ -67,9 +68,11 @@ def save(text: str, folder: Path | None = None, *, when: float | None = None) ->
     """Write one report, keeping the newest ``MAX_REPORTS``. None if it cannot."""
     folder = folder or crash_dir()
     try:
-        folder.mkdir(parents=True, exist_ok=True)
+        folder.mkdir(parents=True, exist_ok=True, mode=0o700)
         path = folder / time.strftime("crash-%Y%m%d-%H%M%S.txt", time.gmtime(when or time.time()))
-        path.write_text(text, encoding="utf-8")
+        flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW | os.O_CLOEXEC
+        with os.fdopen(os.open(path, flags, 0o600), "w", encoding="utf-8") as fh:
+            fh.write(text)
         for old in sorted(folder.glob("crash-*.txt"))[:-MAX_REPORTS]:
             old.unlink(missing_ok=True)
     except OSError:
@@ -93,10 +96,14 @@ def latest(folder: Path | None = None, *, now: float | None = None) -> Crash | N
         if not reports:
             return None
         path = reports[-1]
-        when = path.stat().st_mtime
-        if now - when > RECENT:
-            return None
-        return Crash(path, when, path.read_text(encoding="utf-8")[:4000])
+        # Only a file Gloxi wrote: never a link to another file.
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
+        with os.fdopen(fd, "rb") as fh:
+            st = os.fstat(fh.fileno())
+            if not stat.S_ISREG(st.st_mode) or now - st.st_mtime > RECENT:
+                return None
+            text = fh.read(16000).decode("utf-8", "replace")[:4000]
+        return Crash(path, st.st_mtime, text)
     except OSError:
         return None
 

@@ -19,6 +19,7 @@ question.
 from __future__ import annotations
 
 import json
+import os
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -231,18 +232,29 @@ def state_path(models_folder: Path) -> Path:
     return models_folder / STATE_FILE
 
 
+def _finite(value: str) -> float:
+    raise ValueError(f"not a number: {value}")
+
+
 def load_state(models_folder: Path) -> dict:
     try:
-        return json.loads(state_path(models_folder).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+        # Infinity or NaN would make any computer "fast enough" for a bigger model.
+        state = json.loads(
+            state_path(models_folder).read_text(encoding="utf-8"), parse_constant=_finite
+        )
+    except (OSError, ValueError, RecursionError):
         return {}
+    return state if isinstance(state, dict) else {}
 
 
 def save_state(models_folder: Path, state: dict) -> None:
     models_folder.mkdir(parents=True, exist_ok=True)
     path = state_path(models_folder)
     tmp = path.with_suffix(".tmp")
-    tmp.write_text(json.dumps(state, indent=2), encoding="utf-8")
+    tmp.unlink(missing_ok=True)
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_CLOEXEC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as fh:
+        fh.write(json.dumps(state, indent=2))
     tmp.replace(path)
 
 

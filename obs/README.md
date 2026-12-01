@@ -29,7 +29,7 @@
 | `vilna-software-picks` | Добірка «Рекомендовано Vilna» для GNOME Software (ADR 0012): метадані AppStream і заголовок блоку основними мовами, генеруються під час збірки з [`picks.toml`](packages/vilna-software-picks/picks.toml). Як додати програму — [`README`](packages/vilna-software-picks/README.md) пакета | — |
 | `plymouth-branding-Vilna` | Екран завантаження Vilna (тема Plymouth `vilna`): мазок замикається в коло, ластівка вилітає, у кутах виростають мотиви в манері петриківки; поле пароля диска в тому самому стилі. Картинки малюються під час збірки з логотипа ([`../image/plymouth/`](../image/plymouth/)), версія — з `image/plymouth/VERSION` | Тему `bgrt` (логотип виробника) |
 | `vilna-backup` | Зашифровані копії ([`../backup/`](../backup/)): команда `vilna-backup`, таймери й вікно «Копії» (`vilna-backup-gui`, значок `vilna-backup`). Тарбол — з папки `backup/`, версія — з її `pyproject.toml` | — |
-| `vilna-icon-theme` | Тема значків `Vilna` поверх Adwaita: теки, кошик, диски і symbolic-значки Gloxi та Herkos ([`../docs/design/icons/system/`](../docs/design/icons/system/README.md)). Значки малює `make_icons.py`, `%check` звіряє їх із генератором. Увімкнена в `gnome-branding-Vilna` (`icon-theme='Vilna'`) | — |
+| `vilna-icon-theme` | Тема значків `Vilna` поверх Adwaita: теки, кошик, диски і symbolic-значки Gloxi та Sandro ([`../docs/design/icons/system/`](../docs/design/icons/system/README.md)). Значки малює `make_icons.py`, `%check` звіряє їх із генератором. Увімкнена в `gnome-branding-Vilna` (`icon-theme='Vilna'`) | — |
 | `fprintd` | fprintd з тегу випуску (GPL-2.0-or-later) з латкою Vilna: `pam_fprintd` бере кількість спроб і час очікування з `/etc/vilna/fingerprint.conf` (за замовчуванням 5 спроб і 30 с; аргументи PAM мають перевагу). Помічник `/usr/libexec/vilna/fingerprint-settings` (через `pkexec`, дія polkit `org.vilna.fingerprint.settings`) записує файл зі сторінки «Відбиток» у налаштуваннях розширення Vilna. OBS і CI завантажують архів і звіряють SHA-256 з `_service`; `%check` перевіряє читання файла | `fprintd` з Factory (3 спроби, без налаштувань) |
 
 Пакет `gloxi` збирається з поточного коду `gloxi/`. Коли в Gloxi з'являться нові залежності, системний сервіс чи користувач `gloxi`, треба оновити `packages/gloxi/gloxi.spec`; CI на PR покаже, якщо spec відстав від коду.
@@ -100,7 +100,7 @@ python3 obs/tools/obs_sync.py assemble build/obs   # усі пакети в buil
 
 ## Образ
 
-`images/Vilna/` — перший каркас образу Vilna OS: опис KIWI на базі нашого патерна `vilna_base` (`packages/patterns-vilna`): основа openSUSE Aeon (GNOME, `transactional-update`, snapper, SELinux, Flatpak), пакети брендування Vilna замість пакетів Aeon і пакети Vilna з цього проєкту (Herkos, Gloxi, MCP «файли» й «копії», пресети служб, програми з Flathub, розширення GNOME Shell).
+`images/Vilna/` — перший каркас образу Vilna OS: опис KIWI на базі нашого патерна `vilna_base` (`packages/patterns-vilna`): основа openSUSE Aeon (GNOME, `transactional-update`, snapper, SELinux, Flatpak), пакети брендування Vilna замість пакетів Aeon і пакети Vilna з цього проєкту (Sandro, Gloxi, MCP «файли» й «копії», пресети служб, програми з Flathub, розширення GNOME Shell).
 
 - **Що виходить:** диск для віртуальної машини (`Vilna.x86_64-<версія>.qcow2`), UEFI, systemd-boot, btrfs зі знімками і коренем лише для читання, як в Aeon. Його можна відкрити в GNOME Boxes або virt-manager. Користувача створює `gnome-initial-setup` при першому запуску.
 - **Встановлення на диск:** ISO `Vilna-Live` з власним установником (нижче) несе цю саму систему як образ `tik-osimage-Vilna`, який рушій установника копіює на диск.
@@ -127,7 +127,7 @@ python3 obs/tools/obs_sync.py assemble build/obs   # усі пакети в buil
 - **SELinux** у живому сеансі в режимі permissive (`enforcing=0`): squashfs із накладкою ще не перевіряли в режимі enforcing. Встановлена система лишається enforcing.
 - **Вимкнено** те, що не має сенсу без btrfs-знімка: `transactional-update`, snapper, обслуговування btrfs, `health-checker`, kdump, `systemd-repart`, а також `vilna-flatpak-defaults` (інакше програми з Flathub завантажувалися б у пам'ять при кожному старті).
 - **Розмір:** ISO був близько 4,5 ГБ, бо `patterns-vilna` вимагає `vilna-model-default` (ваги моделі Gloxi, ~2,5 ГБ, ADR 0025): установник і Gloxi працюють без мережі. Образ системи для встановлення (`tik-osimage-Vilna`, без ваг) додає ще ~2–3 ГБ (оцінка до першої збірки). Для флешки потрібно щонайменше 8 ГБ.
-- **Поки що** установник має лише перший екран: мова, читач екрана, «Без асистента» / «Далі з Gloxi». Він записує початок плану в `$XDG_RUNTIME_DIR/vilna-installer/plan.json` і закривається, а живий стіл лишається, щоб спробувати Vilna. Розмова з Gloxi, перевірка плану, підтвердження Herkos і рушій — пункти 15–17.
+- **Поки що** установник має лише перший екран: мова, читач екрана, «Без асистента» / «Далі з Gloxi». Він записує початок плану в `$XDG_RUNTIME_DIR/vilna-installer/plan.json` і закривається, а живий стіл лишається, щоб спробувати Vilna. Розмова з Gloxi, перевірка плану, підтвердження Sandro і рушій — пункти 15–17.
 - **Перевірка у VM:** `qemu-system-x86_64 -enable-kvm -m 8G -machine q35 -bios /usr/share/qemu/ovmf-x86_64.bin -cdrom Vilna-Live*.iso` (або GNOME Boxes). Перевірити: тихе завантаження з Plymouth, автовхід, установник на шпалерах Blavet, `plan.json`, «Інші мови», `systemctl --failed`, `/sys/fs/selinux/enforce` = 0 (permissive; `getenforce` в образі немає).
 
 ## Що далі
@@ -137,4 +137,4 @@ python3 obs/tools/obs_sync.py assemble build/obs   # усі пакети в buil
 - Справжній логотип замість заглушки; решта пакетів `*-branding-Vilna` з [`composition.md`](../image/docs/composition.md), розд. 4.5.
 - Замінити пакети брендування Aeon, які ще лишаються в `vilna_base` (`gnome-branding-Aeon`, `gdm-branding-Aeon`, `systemd-presets-branding-Aeon`, `systemd-repart-branding-Aeon`, `x86_64_v3-branding-Aeon`, `aeon-check`), на пакети Vilna.
 - Репозиторій для `aarch64` і оптимізованої збірки x86-64-v3 — разом з образом на етапі 2.
-- Образ: рушій встановлення для `Vilna-Live` (tik чи свій, `image/docs/installer.md`), перевірка завантаження образу у VM в CI (Herkos і Gloxi стартують, відкат знімка), брендування як помилка, а не попередження.
+- Образ: рушій встановлення для `Vilna-Live` (tik чи свій, `image/docs/installer.md`), перевірка завантаження образу у VM в CI (Sandro і Gloxi стартують, відкат знімка), брендування як помилка, а не попередження.

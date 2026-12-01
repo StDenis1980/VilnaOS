@@ -17,6 +17,7 @@ says so.
 from __future__ import annotations
 
 import fcntl
+import json
 import os
 import socket
 import subprocess
@@ -51,9 +52,10 @@ def socket_file(env: dict[str, str] | None = None) -> Path | None:
 
 
 def _load(path: Path) -> dict:
+    """The config; a broken one counts as empty and is written anew on change."""
     try:
         return tomllib.loads(path.read_text(encoding="utf-8"))
-    except FileNotFoundError:
+    except (FileNotFoundError, tomllib.TOMLDecodeError, UnicodeDecodeError):
         return {}
 
 
@@ -63,7 +65,9 @@ def _toml_value(value) -> str:
     if isinstance(value, int | float):
         return repr(value)
     if isinstance(value, str):
-        return '"' + value.replace("\\", "\\\\").replace('"', '\\"') + '"'
+        # json's escapes are TOML's for a basic string: a line break or another
+        # control character in a folder name cannot start a new key.
+        return json.dumps(value, ensure_ascii=False)
     if isinstance(value, list | tuple):
         return "[" + ", ".join(_toml_value(v) for v in value) + "]"
     raise TypeError(f"cannot write {value!r} to the Herkos config")
@@ -76,7 +80,10 @@ def _save(path: Path, data: dict) -> None:
         *(f"{key} = {_toml_value(value)}" for key, value in data.items()),
     ]
     tmp = path.with_name(path.name + ".tmp")
-    tmp.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    tmp.unlink(missing_ok=True)
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_CLOEXEC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as fh:
+        fh.write("\n".join(lines) + "\n")
     tmp.replace(path)
 
 

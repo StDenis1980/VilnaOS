@@ -9,7 +9,7 @@
 
 **English** · [Українська](README.uk.md) · [Español](README.es.md)
 
-Vilna is a free Linux operating system for everyone in Europe, with a built-in AI assistant, **Gloxi**, and a security layer, **Herkos**, that every action of the assistant has to pass through.
+Vilna is a free Linux operating system for everyone in Europe, with a built-in AI assistant, **Gloxi**, and a security layer, **Sandro**, that every action of the assistant has to pass through.
 
 *Free as in freedom.*
 
@@ -19,7 +19,7 @@ Vilna is a free Linux operating system for everyone in Europe, with a built-in A
 
 - **Base:** openSUSE Aeon (GNOME) first, Kalpa (KDE) later. The system is immutable, updates are transactional and can be rolled back with btrfs snapshots. Fedora Atomic (bootc) is the fallback.
 - **Gloxi** is the assistant. It runs as a system service, can work with files, apps and settings, keeps your calendar and helps organise your time. It never touches the system directly.
-- **Herkos** is the security layer. Every action Gloxi wants to take goes through one permission gate, which checks the risk level, asks you when needed and writes a tamper-evident journal. It also includes a prompt-injection filter (Keros) and undo through journal and snapshots (Mitos). Specification: [`herkos/docs/permissions.md`](herkos/docs/permissions.md).
+- **Sandro** is the security layer. Every action Gloxi wants to take goes through one permission gate, which checks the risk level, asks you when needed and writes a tamper-evident journal. It also includes a prompt-injection filter (Keros) and undo through journal and snapshots (Mitos). Specification: [`herkos/docs/permissions.md`](herkos/docs/permissions.md).
 - **Privacy gateway.** Before anything goes to a cloud model, personal data (email addresses, phone numbers, IBANs, document numbers, keys and passwords) is replaced on your device with placeholders like `[EMAIL_1]`, and the real values are put back into the answer.
 - **Tools** are MCP servers: files, apps, settings, CalDAV calendar, IMAP mail.
 - **Models.** A router sends private and simple requests to a small local model, and complex ones to the cloud only if you turn the cloud on and give your own key. The default local model is Qwen3 4B ([ADR 0008](docs/adr/0008-default-local-model.md)); any OpenAI-compatible server can replace it.
@@ -39,7 +39,7 @@ uv sync
 uv run gloxi
 ```
 
-The full guide covers installing llama.cpp and uv, the GTK window, working with files through Herkos, an optional cloud model, and common problems: [docs/getting-started.md](docs/getting-started.md).
+The full guide covers installing llama.cpp and uv, the GTK window, working with files through Sandro, an optional cloud model, and common problems: [docs/getting-started.md](docs/getting-started.md).
 
 ## Roadmap
 
@@ -47,7 +47,7 @@ The full guide covers installing llama.cpp and uv, the GTK window, working with 
 | --- | --- |
 | December 2026 | **Gloxi 0.2 preview**: a Flatpak anyone can install, with an English guide; local model, privacy gateway, permission prompts, files with undo and GNOME settings |
 | January to February 2027 | Gloxi 0.3: outside testers in several languages, open model benchmarks in 10 languages |
-| until May 2027 | First Vilna image on openSUSE Aeon, Gloxi as a system service, system Herkos in Rust |
+| until May 2027 | First Vilna image on openSUSE Aeon, Gloxi as a system service, system Sandro in Rust |
 | June to September 2027 | Gloxi 1.0 for any Linux with GNOME, voice |
 | October to December 2027 | Open tests of local models in 15 European languages, checked by native speakers |
 | by January 2028 | Vilna alpha |
@@ -63,13 +63,13 @@ This is a monorepo: each component lives in its own top-level folder with its ow
 | Folder | Contents |
 | --- | --- |
 | [`gloxi/`](gloxi/) | The Gloxi assistant: terminal chat, GTK window, model router, files tool client |
-| [`herkos/`](herkos/) | Security layer: permission gate, Keros, Mitos. Herkos-lite (Python) for Gloxi 0.1 |
+| [`herkos/`](herkos/) | Security layer: permission gate, Keros, Mitos. Sandro-lite (Python) for Gloxi 0.1 |
 | [`privacy-gateway/`](privacy-gateway/) | Privacy gateway library: reversible on-device masking (Apache-2.0) |
 | [`mcp/`](mcp/) | MCP tool servers, starting with files (Apache-2.0) |
 | [`sdk/`](sdk/) | SDK for third-party developers (Apache-2.0) |
 | [`image/`](image/) | The Vilna system image on openSUSE Aeon / Kalpa |
 | [`shell-extension/`](shell-extension/) | GNOME Shell extension: Latin keyboard layout in password fields, Gloxi above other windows, Gloxi as a side panel of the Shell |
-| [`backup/`](backup/) | Encrypted backups of Vilna data (restic, keys in Herkos); prototype `vilna-backup` |
+| [`backup/`](backup/) | Encrypted backups of Vilna data (restic, keys in Sandro); prototype `vilna-backup` |
 | [`obs/`](obs/) | Vilna project and RPM packages in the Open Build Service |
 | [`docs/`](docs/) | Roadmap, [architecture decisions](docs/adr/), [benchmarks](docs/benchmarks.md), [design brief](docs/design/brief.md) |
 
@@ -81,4 +81,4 @@ The project is not accepting outside code contributions yet: a contributor licen
 
 ## Licence
 
-[GPL-3.0-or-later](LICENSE) by default: the OS, Gloxi and Herkos. Shared components meant to be used outside Vilna (privacy gateway, MCP servers, SDK) are Apache-2.0, each with its own `LICENSE` file. Details: [`LICENSING.md`](LICENSING.md).
+[GPL-3.0-or-later](LICENSE) by default: the OS, Gloxi and Sandro. Shared components meant to be used outside Vilna (privacy gateway, MCP servers, SDK) are Apache-2.0, each with its own `LICENSE` file. Details: [`LICENSING.md`](LICENSING.md).

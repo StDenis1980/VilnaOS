@@ -25,6 +25,17 @@ KINDS = ("bug", "idea", "other")
 # reports/protocol/src/lib.rs, MAX_CONVERSATION_CHARS: the end is kept.
 MAX_CONVERSATION = 16000
 MAX_CONVERSATION_FILE = 4 << 20
+# reports/protocol/src/lib.rs: an address is at most 254 characters.
+MAX_EMAIL = 254
+# Signs nobody sees: control characters (but line breaks and tabs), direction
+# marks and zero-width spaces. They would only hide what the text says.
+UNSEEN = re.compile(
+    "[\x00-\x08\x0b-\x1f\x7f\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]"
+)
+
+
+def _seen(text: str) -> str:
+    return UNSEEN.sub("", text).strip()
 
 
 @dataclass
@@ -42,11 +53,15 @@ class Form:
 
     def problem(self) -> str | None:
         """What keeps the form from being sent (a msgid), or None."""
-        if not self.text.strip():
+        text = _seen(self.text)
+        if not text:
             return t.EMPTY_TEXT
-        if len(self.text) > MAX_TEXT:
+        if len(text) > MAX_TEXT:
             return t.TOO_LONG
-        if self.reply and not EMAIL_RE.match(self.contact.strip()):
+        contact = self.contact.strip()
+        if self.reply and (
+            len(contact) > MAX_EMAIL or UNSEEN.search(contact) or not EMAIL_RE.match(contact)
+        ):
             return t.BAD_EMAIL
         return None
 
@@ -55,8 +70,8 @@ class Form:
         body: dict[str, Any] = {
             "kind": self.kind if self.kind in KINDS else "other",
             "channel": "window",
-            "text": self.text.strip(),
-            "locale": self.locale,
+            "text": _seen(self.text)[:MAX_TEXT],
+            "locale": self.locale if self.locale in t.CODES else "en",
             "program": "vilna-feedback",
             "may_publish": self.may_publish,
         }
@@ -64,8 +79,8 @@ class Form:
             body["system"] = self.system
         if self.reply and self.contact.strip():
             body["contact"] = self.contact.strip()
-        if self.add_conversation and self.conversation.strip():
-            body["conversation"] = self.conversation.strip()
+        if self.add_conversation and _seen(self.conversation):
+            body["conversation"] = _seen(self.conversation)
         return body
 
 

@@ -23,7 +23,7 @@
 | `chat.set_mode` | `mode`: `auto`, `local` або `cloud` | `ok`, `state` |
 | `chat.offer_intro` | `always`: `true` — розмова про копії на прохання людини (`/backup`) | `started` |
 | `chat.report_problem` | — | `started` |
-| `text.translate` | `text` (до 4000 символів), `language`: `uk`, `en`, `es`, `pl`, `de`, `fr`, `it`, `ro`, `cs` або `lt` | `text`, `language`: переклад моделлю на цьому комп'ютері, ніколи хмарою; без історії, системного промпту Gloxi й функцій ([`translate.py`](../src/gloxi/translate.py)). Нею розширення Vilna перекладає погодні попередження MeteoAlarm, коли служба не дала тексту мовою людини |
+| `text.translate` | `text` (до 4000 символів), `language`: `uk`, `en`, `es`, `pl`, `de`, `fr`, `it`, `ro`, `cs` або `lt` | `text`, `language`, `mark` (машинозчитувана позначка ШІ, як у відповідей чату, `model_location`: `local`): переклад моделлю на цьому комп'ютері, ніколи хмарою; без історії, системного промпту Gloxi й функцій ([`translate.py`](../src/gloxi/translate.py)). Нею розширення Vilna перекладає погодні попередження MeteoAlarm, коли служба не дала тексту мовою людини |
 
 `state`: `busy`, `cloud_status` (рядок для заголовка), `current` (вибраний режим), `choices` — `[{"mode", "label", "detail"}]` для перемикача моделі.
 

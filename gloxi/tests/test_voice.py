@@ -21,7 +21,9 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
+from voice_stand_ins import STAND_INS
 
+from gloxi import ai_notice
 from gloxi.bench import voice as bench
 from gloxi.engine import DownloadCancelled, EngineError, ModelFile
 from gloxi.voice import language, models, phonemes, speech, store, stress, tts
@@ -662,6 +664,7 @@ def _fetching(tmp_path):
                     zf.writestr(member, b"x")
         else:
             target.write_bytes(b"vad")
+        STAND_INS.add(target)  # counts as the pinned file (conftest.py)
         return target
 
     return fetch
@@ -772,6 +775,12 @@ def test_read_aloud_in_the_answers_language_without_the_password(tmp_path):
     synth = FakeSynth()
     view = View()
     ctl = make_controller(tmp_path, view, synthesizer=synth, prefs=VoicePrefs(read_aloud=True))
+    ctl.speak("Готово. Ваш пароль ••••••, збережено.")
+    said = [s for s, _ in synth.said]
+    # The first thing said aloud is the AI notice (ADR 0033).
+    assert said[0] == ai_notice.notice()
+    assert said[1:] == ["Готово.", "Ваш пароль password hidden, збережено."]
+    synth.said.clear()
     ctl.speak("Готово. Ваш пароль ••••••, збережено.")
     assert [s for s, _ in synth.said] == ["Готово.", "Ваш пароль password hidden, збережено."]
     assert {lang for _, lang in synth.said} == {"uk"}

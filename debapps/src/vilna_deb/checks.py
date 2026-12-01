@@ -45,6 +45,29 @@ DRIVER_DEPENDS = re.compile(
 )
 
 
+# Relations through which a package takes the place of another one, or makes
+# apt remove it.
+TAKEOVER_FIELDS = ("Provides", "Replaces", "Conflicts", "Breaks")
+
+
+def _relation_names(value: str) -> list[str]:
+    """Package names of a relation field (``a (>= 1), b:any | c``)."""
+    names = []
+    for alternative in re.split(r"[,|]", value):
+        word = alternative.strip().split(" ", 1)[0].split("(", 1)[0].split(":", 1)[0]
+        if word:
+            names.append(word.lower())
+    return names
+
+
+def _takes_over(pkg: Package) -> str | None:
+    for key in TAKEOVER_FIELDS:
+        for name in _relation_names(pkg.fields.get(key, "")):
+            if name in SYSTEM_PACKAGES:
+                return name
+    return None
+
+
 @dataclass(frozen=True)
 class Finding:
     kind: str  # "block" | "warn" | "note"
@@ -62,8 +85,17 @@ def review(pkg: Package, machine: str | None = None) -> list[Finding]:
                 {"arch": pkg.architecture, "host": host_architecture(machine)},
             )
         )
-    if pkg.essential or pkg.name in SYSTEM_PACKAGES:
+    required = pkg.fields.get("Priority", "").strip().lower() == "required"
+    if pkg.essential or required or pkg.name in SYSTEM_PACKAGES:
         out.append(Finding("block", N_("This is a part of Debian itself, not a program.")))
+    elif (taken := _takes_over(pkg)) is not None:
+        out.append(
+            Finding(
+                "block",
+                N_("The package would replace or remove a part of Debian itself: {name}."),
+                {"name": taken},
+            )
+        )
     depends = f"{pkg.pre_depends}, {pkg.depends}"
     if DRIVER_DEPENDS.search(depends) or pkg.section.split("/")[-1] == "kernel":
         out.append(
@@ -73,6 +105,14 @@ def review(pkg: Package, machine: str | None = None) -> list[Finding]:
                     "The package brings a driver for the kernel. It will not work in the "
                     "container: install drivers for Vilna itself."
                 ),
+            )
+        )
+    if pkg.setuid:
+        out.append(
+            Finding(
+                "warn",
+                N_("Some of its programs run with extra rights: {files}."),
+                {"files": ", ".join(pkg.setuid[:5]) + (" …" if len(pkg.setuid) > 5 else "")},
             )
         )
     if pkg.scripts:
