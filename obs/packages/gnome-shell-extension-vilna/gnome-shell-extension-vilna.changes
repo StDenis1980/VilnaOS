@@ -1,4 +1,12 @@
 -------------------------------------------------------------------
+Tue Dec  1 22:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.19: the «Fingerprint» page has a switch that lets a key sealed
+  in the TPM unlock the «Login» keyring after every login, so a
+  fingerprint login no longer leaves it locked (vilna-keyring-tpm).
+  It asks for the login password once and passes it on stdin.
+
+-------------------------------------------------------------------
 Tue Dec  1 17:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.18: the login screen picks the person by itself (the only one, or

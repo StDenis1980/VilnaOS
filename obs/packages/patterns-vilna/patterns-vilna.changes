@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Tue Dec  1 22:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.20: require vilna-keyring-tpm: after a fingerprint login the
+  «Login» keyring opens with a key sealed in the TPM, once turned on
+
+-------------------------------------------------------------------
 Mon Nov 30 10:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.19: require vilna-deb: a double click on a .deb file installs the

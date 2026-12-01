@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 
 import {
     FINGERPRINT_LANGUAGES, TIMEOUT_MAX, TIMEOUT_MIN, TRIES_MAX, TRIES_MIN, checkFingerprintTables, clampTimeout,
-    clampTries, fingerprintText, parseConf, saveCommand,
+    clampTries, fingerprintText, keyringCommand, keyringCredPath, keyringInput, keyringOutcome, parseConf,
+    parseKeyringReply, saveCommand,
 } from '../vilna@stdenis1980.github.io/lib/fingerprint.js';
 
 // The same cases as tools/test_fingerprint_settings.py (Python and C).
@@ -46,4 +47,39 @@ test('every language has every word', () => {
     assert.equal(fingerprintText(['uk_UA.UTF-8']).tries, 'Спроб до пароля');
     assert.equal(fingerprintText(['ca_ES.UTF-8@valencia']).save, 'Guarda');
     assert.equal(fingerprintText(['xx', 'C']).page, 'Fingerprint');
+});
+
+test('the keyring switch runs the program with the password on stdin', () => {
+    assert.deepEqual(keyringCommand(true), ['/usr/bin/vilna-keyring-tpm', 'on', '--password-stdin']);
+    assert.deepEqual(keyringCommand(false).slice(1), ['off', '--password-stdin']);
+    assert.ok(!keyringCommand(true).some(arg => arg.includes('secret')));
+    assert.equal(keyringInput('пароль 1'), 'пароль 1\n');
+    assert.equal(keyringInput(''), '\n');
+    assert.equal(keyringInput('two\nlines'), null);
+    assert.equal(keyringInput('nul\0'), null);
+    assert.equal(keyringCredPath('/home/d/.local/share/'), '/home/d/.local/share/vilna/keyring/login.cred');
+});
+
+test('the keyring program\'s answer is read safely', () => {
+    assert.deepEqual(parseKeyringReply('{"ok": true, "on": true}\n'), {ok: true, error: null});
+    assert.deepEqual(parseKeyringReply('{"ok": false, "error": "wrong-password"}'), {ok: false, error: 'wrong-password'});
+    for (const junk of ['', 'Traceback', '[]', '{"ok": "yes"}', null, '{"ok": true'])
+        assert.deepEqual(parseKeyringReply(junk), {ok: false, error: 'unknown'}, String(junk));
+    assert.equal(keyringOutcome(true, {ok: true, error: null}), 'keyringOn');
+    assert.equal(keyringOutcome(false, {ok: true, error: null}), 'keyringOff');
+    assert.equal(keyringOutcome(true, {ok: false, error: 'already-on'}), 'keyringOn');
+    assert.equal(keyringOutcome(false, {ok: false, error: 'not-on'}), 'keyringOff');
+    assert.equal(keyringOutcome(true, {ok: false, error: 'wrong-password'}), 'keyringWrong');
+    assert.equal(keyringOutcome(false, {ok: false, error: 'tpm'}), 'keyringFailed');
+});
+
+test('every language has the keyring words', () => {
+    for (const code of FINGERPRINT_LANGUAGES) {
+        const t = fingerprintText([code === 'ca@valencia' ? 'ca_ES@valencia' : code]);
+        for (const key of ['keyring', 'keyringHint', 'keyringSwitch', 'keyringAsk', 'cancel', 'confirm', 'keyringOn',
+            'keyringOff', 'keyringWrong', 'keyringFailed'])
+            assert.ok(t[key] && t[key].length > 1, `${code} ${key}`);
+    }
+    assert.equal(fingerprintText(['uk']).keyring, 'Сховище паролів');
+    assert.equal(fingerprintText(['ca_ES@valencia']).keyringHint.includes('guardades'), true);
 });

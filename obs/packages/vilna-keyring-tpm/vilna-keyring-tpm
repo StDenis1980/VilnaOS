@@ -1,0 +1,413 @@
+#!/usr/bin/python3 -I
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Unlock the «Login» keyring with a key from the TPM (Vilna).
+
+GNOME's «Login» keyring is encrypted with the login password, and
+pam_gnome_keyring unlocks it with the password typed at login. A finger on
+the sensor types none, so after a fingerprint login the keyring stayed
+locked and the first program that wanted a secret asked for the password
+(Denys, 2026-11-29). Decision of Denys, 2026-12-01 (option A): the keyring
+is re-encrypted once with a random key, sealed for this person by
+systemd-creds (TPM and the host key, user-scoped), and unlocked with it
+after every login, by finger or by password. The password itself is
+stored nowhere. Like Windows Hello: whoever can log in to the account on
+this computer can read its keyring; taking the disk elsewhere, or another
+person on the same computer, cannot unseal the key.
+
+    vilna-keyring-tpm status            {"on": false, "recovery": false}
+    vilna-keyring-tpm on                asks the login password (or --password-stdin)
+    vilna-keyring-tpm unlock            at login (autostart); silent
+    vilna-keyring-tpm off               the keyring goes back to the login password
+    vilna-keyring-tpm recover           when the TPM no longer opens the key
+
+Recovery: «on» also keeps the key encrypted with the login password of that
+moment (scrypt), so if the TPM is cleared or the motherboard replaced, that
+password gives the keyring back. It does not follow later password changes.
+
+Output for programs (the settings page) is one JSON line on stdout:
+{"ok": true, ...} or {"ok": false, "error": CODE}; a short English
+explanation goes to stderr. The codes are in ERRORS.
+"""
+
+from __future__ import annotations
+
+import base64
+import getpass
+import hashlib
+import hmac
+import json
+import os
+import secrets
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+from typing import Protocol
+
+CRED_NAME = "vilna-keyring"
+KEY_BYTES = 32
+# scrypt for the recovery copy: about 0.1 s and 32 MiB on a laptop.
+SCRYPT_N, SCRYPT_R, SCRYPT_P = 2**15, 8, 1
+SCRYPT_MAXMEM = 64 * 1024 * 1024
+READ_LIMIT = 64 * 1024
+PASSWORD_LIMIT = 4096
+
+ERRORS = {
+    "no-keyring": "there is no «Login» keyring to protect",
+    "wrong-password": "the keyring did not accept the password",
+    "already-on": "the keyring is already unlocked with the TPM",
+    "not-on": "the keyring is not unlocked with the TPM",
+    "tpm": "systemd-creds could not seal or open the key (TPM, host key)",
+    "no-recovery": "there is no recovery copy, or the password does not open it",
+    "keyring": "the keyring service did not answer",
+    "files": "the key files could not be written or read",
+    "usage": "wrong arguments",
+}
+
+
+class Failure(Exception):
+    def __init__(self, code: str, detail: str = "") -> None:
+        super().__init__(code)
+        self.code = code
+        self.detail = detail
+
+
+def folder() -> Path:
+    data = os.environ.get("XDG_DATA_HOME") or os.path.join(os.path.expanduser("~"), ".local", "share")
+    return Path(data) / "vilna" / "keyring"
+
+
+def cred_path() -> Path:
+    return folder() / "login.cred"
+
+
+def recovery_path() -> Path:
+    return folder() / "login.recovery"
+
+
+def new_key() -> str:
+    """A random key as text without NUL or newline (the keyring takes it as a password)."""
+    return base64.urlsafe_b64encode(secrets.token_bytes(KEY_BYTES)).decode("ascii").rstrip("=")
+
+
+def key_bytes(key: str) -> bytes:
+    raw = base64.urlsafe_b64decode(key + "=" * (-len(key) % 4))
+    if len(raw) != KEY_BYTES:
+        raise Failure("files", "the key has the wrong length")
+    return raw
+
+
+def key_text(raw: bytes) -> str:
+    return base64.urlsafe_b64encode(raw).decode("ascii").rstrip("=")
+
+
+# Files -----------------------------------------------------------------------
+
+
+def write_private(path: Path, data: bytes) -> None:
+    """Writes atomically, readable only by this person."""
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    os.chmod(path.parent, 0o700)
+    fd, temp = tempfile.mkstemp(prefix=".tmp.", dir=path.parent)
+    try:
+        os.fchmod(fd, 0o600)
+        with os.fdopen(fd, "wb") as f:
+            f.write(data)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(temp, path)
+    except BaseException:
+        try:
+            os.unlink(temp)
+        except OSError:
+            pass
+        raise
+
+
+def read_limited(path: Path) -> bytes:
+    with open(path, "rb") as f:
+        data = f.read(READ_LIMIT + 1)
+    if len(data) > READ_LIMIT:
+        raise Failure("files", f"{path.name} is too large")
+    return data
+
+
+def remove(path: Path) -> None:
+    try:
+        path.unlink()
+    except FileNotFoundError:
+        pass
+
+
+# Recovery copy: the key XOR scrypt(password), with an HMAC to tell a wrong password.
+
+
+def _derive(password: str, salt: bytes, n: int, r: int, p: int) -> bytes:
+    return hashlib.scrypt(
+        password.encode("utf-8"), salt=salt, n=n, r=r, p=p, maxmem=SCRYPT_MAXMEM, dklen=2 * KEY_BYTES
+    )
+
+
+def seal_recovery(key: str, password: str) -> bytes:
+    salt = secrets.token_bytes(16)
+    derived = _derive(password, salt, SCRYPT_N, SCRYPT_R, SCRYPT_P)
+    sealed = bytes(a ^ b for a, b in zip(key_bytes(key), derived[:KEY_BYTES]))
+    mac = hmac.new(derived[KEY_BYTES:], salt + sealed, hashlib.sha256).digest()
+    record = {
+        "v": 1,
+        "n": SCRYPT_N,
+        "r": SCRYPT_R,
+        "p": SCRYPT_P,
+        "salt": base64.b64encode(salt).decode(),
+        "key": base64.b64encode(sealed).decode(),
+        "mac": base64.b64encode(mac).decode(),
+    }
+    return (json.dumps(record) + "\n").encode()
+
+
+def open_recovery(data: bytes, password: str) -> str:
+    try:
+        record = json.loads(data.decode("utf-8"))
+        if not isinstance(record, dict) or record.get("v") != 1:
+            raise ValueError
+        n, r, p = record["n"], record["r"], record["p"]
+        # Only the parameters this program writes: a file must not make us burn memory.
+        if (n, r, p) != (SCRYPT_N, SCRYPT_R, SCRYPT_P):
+            raise ValueError
+        salt = base64.b64decode(record["salt"], validate=True)
+        sealed = base64.b64decode(record["key"], validate=True)
+        mac = base64.b64decode(record["mac"], validate=True)
+    except (ValueError, KeyError, TypeError, UnicodeDecodeError):
+        raise Failure("no-recovery", "the recovery copy is damaged") from None
+    if len(salt) != 16 or len(sealed) != KEY_BYTES or len(mac) != 32:
+        raise Failure("no-recovery", "the recovery copy is damaged")
+    derived = _derive(password, salt, n, r, p)
+    want = hmac.new(derived[KEY_BYTES:], salt + sealed, hashlib.sha256).digest()
+    if not hmac.compare_digest(want, mac):
+        raise Failure("no-recovery", "the password does not open the recovery copy")
+    return key_text(bytes(a ^ b for a, b in zip(sealed, derived[:KEY_BYTES])))
+
+
+# systemd-creds, user-scoped: only this uid can open it, and only on this computer.
+
+
+class Creds(Protocol):
+    def seal(self, key: str) -> bytes: ...
+
+    def open(self, sealed: bytes) -> str: ...
+
+
+class SystemdCreds:
+    # tpm2 alone is refused for user-scoped credentials (systemd 262); tpm2+host works.
+    def _run(self, args: list[str], data: bytes) -> bytes:
+        try:
+            done = subprocess.run(
+                ["systemd-creds", "--user", *args],
+                input=data,
+                capture_output=True,
+                timeout=60,
+                check=False,
+            )
+        except (OSError, subprocess.TimeoutExpired) as e:
+            raise Failure("tpm", str(e)) from None
+        if done.returncode != 0:
+            raise Failure("tpm", done.stderr.decode("utf-8", "replace").strip()[:300])
+        return done.stdout
+
+    def seal(self, key: str) -> bytes:
+        return self._run(["encrypt", "--with-key=tpm2+host", f"--name={CRED_NAME}", "-", "-"], key.encode())
+
+    def open(self, sealed: bytes) -> str:
+        key = self._run(["decrypt", f"--name={CRED_NAME}", "-", "-"], sealed).decode("ascii", "replace")
+        key_bytes(key)
+        return key
+
+
+# The keyring, through gnome-keyring's own D-Bus methods (Secret Service plain session).
+
+
+class Keyring(Protocol):
+    def exists(self) -> bool: ...
+
+    def locked(self) -> bool: ...
+
+    def change(self, old: str, new: str) -> None: ...
+
+    def unlock(self, secret: str) -> None: ...
+
+
+class GnomeKeyring:
+    BUS = "org.freedesktop.secrets"
+    PATH = "/org/freedesktop/secrets"
+    SERVICE = "org.freedesktop.Secret.Service"
+    INTERNAL = "org.gnome.keyring.InternalUnsupportedGuiltRiddenInterface"
+
+    def __init__(self) -> None:
+        try:
+            import gi
+
+            gi.require_version("Gio", "2.0")
+            from gi.repository import Gio, GLib
+        except (ImportError, ValueError) as e:
+            raise Failure("keyring", str(e)) from None
+        self.Gio, self.GLib = Gio, GLib
+        try:
+            self.bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+            reply = self._call(self.PATH, self.SERVICE, "OpenSession", GLib.Variant("(sv)", ("plain", GLib.Variant("s", ""))))
+            self.session = reply[1]
+            self.collection = self._call(self.PATH, self.SERVICE, "ReadAlias", GLib.Variant("(s)", ("login",)))[0]
+        except GLib.Error as e:
+            raise Failure("keyring", e.message) from None
+
+    def _call(self, path, interface, method, args):
+        return self.bus.call_sync(
+            self.BUS, path, interface, method, args, None, self.Gio.DBusCallFlags.NONE, 30000, None
+        ).unpack()
+
+    def _secret(self, text: str):
+        return (self.session, [], list(text.encode("utf-8")), "text/plain")
+
+    def exists(self) -> bool:
+        return self.collection not in ("", "/")
+
+    def locked(self) -> bool:
+        GLib = self.GLib
+        try:
+            value = self._call(
+                self.collection,
+                "org.freedesktop.DBus.Properties",
+                "Get",
+                GLib.Variant("(ss)", ("org.freedesktop.Secret.Collection", "Locked")),
+            )[0]
+        except GLib.Error as e:
+            raise Failure("keyring", e.message) from None
+        return bool(value)
+
+    def change(self, old: str, new: str) -> None:
+        GLib = self.GLib
+        args = GLib.Variant("(o(oayays)(oayays))", (self.collection, self._secret(old), self._secret(new)))
+        try:
+            self._call(self.PATH, self.INTERNAL, "ChangeWithMasterPassword", args)
+        except GLib.Error as e:
+            raise Failure("wrong-password", e.message) from None
+
+    def unlock(self, secret: str) -> None:
+        GLib = self.GLib
+        args = GLib.Variant("(o(oayays))", (self.collection, self._secret(secret)))
+        try:
+            self._call(self.PATH, self.INTERNAL, "UnlockWithMasterPassword", args)
+        except GLib.Error as e:
+            raise Failure("wrong-password", e.message) from None
+
+
+# The commands ----------------------------------------------------------------
+
+
+def status() -> dict:
+    return {"on": cred_path().is_file(), "recovery": recovery_path().is_file()}
+
+
+def turn_on(password: str, keyring: Keyring, creds: Creds) -> dict:
+    if cred_path().exists():
+        raise Failure("already-on")
+    if not keyring.exists():
+        raise Failure("no-keyring")
+    key = new_key()
+    sealed = creds.seal(key)
+    if creds.open(sealed) != key:
+        raise Failure("tpm", "the sealed key does not open to the same key")
+    try:
+        write_private(recovery_path(), seal_recovery(key, password))
+        write_private(cred_path(), sealed)
+    except OSError as e:
+        remove(cred_path())
+        remove(recovery_path())
+        raise Failure("files", e.strerror or str(e)) from None
+    try:
+        keyring.change(password, key)
+    except Failure:
+        # The keyring kept the old password: forget the new key.
+        remove(cred_path())
+        remove(recovery_path())
+        raise
+    return status()
+
+
+def key_from_tpm(creds: Creds) -> str:
+    try:
+        sealed = read_limited(cred_path())
+    except FileNotFoundError:
+        raise Failure("not-on") from None
+    except OSError as e:
+        raise Failure("files", e.strerror or str(e)) from None
+    return creds.open(sealed)
+
+
+def unlock(keyring: Keyring, creds: Creds) -> dict:
+    if not cred_path().is_file():
+        return {"unlocked": False}
+    if keyring.exists() and keyring.locked():
+        keyring.unlock(key_from_tpm(creds))
+        return {"unlocked": True}
+    return {"unlocked": False}
+
+
+def turn_off(password: str, keyring: Keyring, creds: Creds) -> dict:
+    keyring.change(key_from_tpm(creds), password)
+    remove(cred_path())
+    remove(recovery_path())
+    return status()
+
+
+def recover(old_password: str, password: str, keyring: Keyring) -> dict:
+    try:
+        data = read_limited(recovery_path())
+    except FileNotFoundError:
+        raise Failure("no-recovery") from None
+    except OSError as e:
+        raise Failure("files", e.strerror or str(e)) from None
+    keyring.change(open_recovery(data, old_password), password)
+    remove(cred_path())
+    remove(recovery_path())
+    return status()
+
+
+def read_passwords(count: int, from_stdin: bool) -> list[str]:
+    if from_stdin:
+        lines = sys.stdin.read(PASSWORD_LIMIT * count).split("\n")
+        if len(lines) < count:
+            raise Failure("usage", f"expected {count} password line(s) on stdin")
+        return lines[:count]
+    prompts = ["Login password: "] if count == 1 else ["Password when this was turned on: ", "Login password now: "]
+    return [getpass.getpass(p) for p in prompts]
+
+
+def main(argv: list[str], keyring_factory=GnomeKeyring, creds: Creds | None = None) -> int:
+    creds = creds or SystemdCreds()
+    args = [a for a in argv if a != "--password-stdin"]
+    from_stdin = "--password-stdin" in argv
+    try:
+        if args == ["status"]:
+            result = status()
+        elif args == ["on"]:
+            result = turn_on(read_passwords(1, from_stdin)[0], keyring_factory(), creds)
+        elif args == ["unlock"]:
+            # Without the key file, do not even start the keyring service.
+            result = unlock(keyring_factory(), creds) if cred_path().is_file() else {"unlocked": False}
+        elif args == ["off"]:
+            result = turn_off(read_passwords(1, from_stdin)[0], keyring_factory(), creds)
+        elif args == ["recover"]:
+            old, new = read_passwords(2, from_stdin)
+            result = recover(old, new, keyring_factory())
+        else:
+            raise Failure("usage", "vilna-keyring-tpm status | on | unlock | off | recover [--password-stdin]")
+    except Failure as e:
+        print(json.dumps({"ok": False, "error": e.code}))
+        print(f"vilna-keyring-tpm: {ERRORS.get(e.code, e.code)}" + (f": {e.detail}" if e.detail else ""), file=sys.stderr)
+        return 2 if e.code == "usage" else 1
+    print(json.dumps({"ok": True, **result}))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

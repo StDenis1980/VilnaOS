@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+[Desktop Entry]
+Type=Application
+Name=Vilna keyring unlock
+Comment=Unlocks the Login keyring with the key sealed in the TPM, after a fingerprint login too
+Exec=/usr/bin/vilna-keyring-tpm unlock
+OnlyShowIn=GNOME;
+NoDisplay=true
+X-GNOME-Autostart-Phase=Initialization
