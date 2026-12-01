@@ -1,4 +1,11 @@
 -------------------------------------------------------------------
+Tue Dec  1 21:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Cloud folders (ADR 0036): manifest org.vilna.mcp.cloudfolders, built
+  into herkosd too, and its unit vilna-mcp-cloudfolders@; the polkit
+  rule may start it.
+
+-------------------------------------------------------------------
 Fri Nov 20 12:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Desktop, portals and AT-SPI (ADR 0031): operations of a manifest may
