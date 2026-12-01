@@ -37,6 +37,19 @@ export function indicatorPosition(cursor, size, monitor, gap = 6) {
     return {x: Math.round(x), y: Math.round(y)};
 }
 
+/**
+ * Which monitor the Gloxi strip opens on: the first of the candidates that
+ * is a monitor now (the focused window's, then the pointer's), else the
+ * primary one.
+ */
+export function dockMonitor(candidates, count, primary) {
+    for (const i of candidates) {
+        if (Number.isInteger(i) && i >= 0 && i < count)
+            return i;
+    }
+    return primary;
+}
+
 /** Width of the Gloxi strip on a monitor of this width. */
 export function dockWidth(monitorWidth, size = 'one-sixth') {
     const fraction = DOCK_FRACTIONS[size] ?? DOCK_FRACTIONS['one-sixth'];
@@ -62,6 +75,34 @@ export function dockStrip(monitor, workArea, size = 'one-sixth') {
     const top = workArea && workArea.y >= monitor.y && workArea.y < bottom
         ? workArea.y : monitor.y;
     return {x: monitor.x + monitor.width - width, y: top, width, height: bottom - top};
+}
+
+/**
+ * Where a window goes so that the Gloxi strip does not cover it: moved left
+ * until its right edge meets the strip, and made narrower only when it is
+ * wider than the room left of the strip (never past the work area's left
+ * edge). Null when the window is clear of the strip already, or there is no
+ * room. A right strut moves only maximised and tiled windows, so the panel
+ * makes room for the others itself (Build12.29: a window stayed under it).
+ * canResize false: the window keeps its width and only moves.
+ */
+export function clearOfStrip(rect, strip, workArea, canResize = true) {
+    if (!rect || !strip)
+        return null;
+    const x = finite(rect.x), y = finite(rect.y);
+    const width = Math.max(0, finite(rect.width)), height = Math.max(0, finite(rect.height));
+    const limit = finite(strip.x);
+    if (x + width <= limit || y >= strip.y + strip.height || y + height <= strip.y)
+        return null;
+    const left = Math.min(finite(workArea?.x, limit), limit);
+    const room = limit - left;
+    if (room <= 0)
+        return null;
+    const newWidth = canResize ? Math.min(width, room) : width;
+    const newX = Math.max(left, Math.min(x, limit - newWidth));
+    if (newX === x && newWidth === width)
+        return null;
+    return {x: Math.round(newX), y, width: Math.round(newWidth), height};
 }
 
 // Stage A of the Gloxi window: an ordinary GTK window that the Shell keeps at
@@ -104,4 +145,26 @@ export function panelRect(workArea, size, current, margin = PANEL_MARGIN) {
     const x = wa.x + wa.width - m - width;
     const y = kind === 'compact' ? wa.y + wa.height - m - height : wa.y + m;
     return {x, y, width, height};
+}
+
+/**
+ * Where the layout indicator is anchored while focus stays in one password
+ * field: the first cursor place in it, where its text starts. Typing moves
+ * the cursor along the same line and the indicator stays put (Denys,
+ * 2026-11-24: «it must sit in one place and not slide away»). A cursor on
+ * another line is another field: the anchor moves there.
+ */
+export function indicatorAnchor(anchor, cursor) {
+    if (!cursor)
+        return anchor ?? null;
+    if (anchor && finite(anchor.y) === finite(cursor.y) &&
+        finite(anchor.height) === finite(cursor.height))
+        return anchor;
+    return cursor;
+}
+
+/** The Vilna installer's windows draw the layout under their own fields. */
+export function drawsOwnLayoutHint(wmClass) {
+    return typeof wmClass === 'string' &&
+        wmClass.startsWith('io.github.stdenis1980.VilnaInstaller');
 }

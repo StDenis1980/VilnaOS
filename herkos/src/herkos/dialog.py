@@ -17,12 +17,56 @@ from the keyboard or the pointer (``real_input``, docs/adr/0029); an AT-SPI
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
+import shutil
+import subprocess
 import sys
 
 from herkos.confirm import content_lines, readable_resource
 from herkos.i18n import _
+
+CONSENT_SOUND = "x-vilna-herkos-consent"
+
+
+def play_consent_sound(which=shutil.which, popen=subprocess.Popen, enabled=None) -> bool:
+    """The Vilna sound theme's signal that Herkos is asking (sounds/).
+
+    Played once through libcanberra's canberra-gtk-play, which follows the
+    chosen theme and its switched-off sounds; GNOME's switch for all event
+    sounds is checked here because that program ignores it. Without the
+    program (outside Vilna) nothing plays. Never blocks the window and
+    never touches stdout, where the answer goes. Returns whether it played.
+    """
+    program = which("canberra-gtk-play")
+    if program is None:
+        return False
+    try:
+        on = event_sounds_on() if enabled is None else enabled()
+    except Exception:  # noqa: BLE001 - a sound must never stop the question
+        on = True
+    if not on:
+        return False
+    with contextlib.suppress(OSError):
+        popen(
+            [program, "-i", CONSENT_SOUND, "-d", "Herkos"],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+        )
+        return True
+    return False
+
+
+def event_sounds_on() -> bool:
+    from gi.repository import Gio
+
+    source = Gio.SettingsSchemaSource.get_default()
+    if source is None or source.lookup("org.gnome.desktop.sound", True) is None:
+        return True
+    return Gio.Settings.new("org.gnome.desktop.sound").get_boolean("event-sounds")
 
 
 def translated_raises(question: dict) -> list[str]:
@@ -97,15 +141,15 @@ RISK_LABELS = {
     "R4": "R4 · cannot be undone",
 }  # translated when shown
 
-# A shape for each level, so the chip reads without colour (design system by
-# Dmytro Sizmin): circle, shield, undo arrow, triangle, stop sign. These are
-# standard symbolic icon names of the GNOME icon theme.
+# A shape for each level, so the chip reads without colour: the Herkos shield
+# with no, one, two or three dots, and a full shield for R4. The Vilna icons
+# (docs/design/icons/system), shipped in data/icons/hicolor (style.icon_dir).
 RISK_ICONS = {
-    "R0": "media-record-symbolic",
-    "R1": "security-high-symbolic",
-    "R2": "edit-undo-symbolic",
-    "R3": "dialog-warning-symbolic",
-    "R4": "process-stop-symbolic",
+    "R0": "vilna-risk-0-symbolic",
+    "R1": "vilna-risk-1-symbolic",
+    "R2": "vilna-risk-2-symbolic",
+    "R3": "vilna-risk-3-symbolic",
+    "R4": "vilna-risk-4-symbolic",
 }
 
 
@@ -113,6 +157,17 @@ def risk_level(question: dict) -> str:
     """The level as shown; anything unknown is shown as the strictest, R4."""
     level = str(question.get("level", "")).strip().upper()
     return level if level in RISK_LABELS else "R4"
+
+
+def risk_label(question: dict) -> str:
+    """The chip's words. An R4 change that can be undone (a return of the
+    system to a saved state) is R4 because it is big, not because it is
+    lost: the chip said "cannot be undone" above "Can be undone." (laptop,
+    2026-11-26)."""
+    level = risk_level(question)
+    if level == "R4" and question.get("undoable"):
+        return _("R4 · big change, can be undone")
+    return _(RISK_LABELS[level])
 
 
 def suspicious(question: dict) -> bool:
@@ -161,10 +216,10 @@ def main() -> int:
     try:
         question = json.loads(sys.stdin.read())
     except ValueError:
-        print("deny")
+        print("failed")
         return 1
     if not isinstance(question, dict):
-        print("deny")
+        print("failed")
         return 1
     import gi
 
@@ -174,7 +229,9 @@ def main() -> int:
 
     from herkos import real_input, style
 
-    answer = ["deny"]
+    # Until the person answers: a window that never showed is no "no" of
+    # theirs (VM check 2026-11-24: it was logged as denied_user).
+    answer = ["failed"]
     from gi.repository import Gio
 
     # One window per question: never ask the bus for a name (NON_UNIQUE).
@@ -203,7 +260,14 @@ def main() -> int:
     def build(app: Adw.Application) -> None:
         style.install()
         level = risk_level(question)
-        win = Adw.Window(application=app, title=_("Herkos: permission"), modal=True)
+        # A dialog to the screen reader: Orca reads the question when the window
+        # opens, not only the button that has the focus.
+        win = Adw.Window(
+            application=app,
+            title=_("Herkos: permission"),
+            modal=True,
+            accessible_role=Gtk.AccessibleRole.DIALOG,
+        )
         win.set_default_size(480, -1)
         win.connect("close-request", lambda *_: finish("deny") or False)
         gate = real_input.RealInput()
@@ -224,8 +288,10 @@ def main() -> int:
         title.set_hexpand(True)
         head.append(title)
         chip = Gtk.Box(spacing=6, valign=Gtk.Align.START)
-        chip.append(Gtk.Image.new_from_icon_name(RISK_ICONS[level]))
-        chip.append(Gtk.Label(label=_(RISK_LABELS[level])))
+        shape = Gtk.Image.new_from_icon_name(RISK_ICONS[level])
+        shape.set_accessible_role(Gtk.AccessibleRole.PRESENTATION)  # the words say it
+        chip.append(shape)
+        chip.append(Gtk.Label(label=risk_label(question)))
         chip.add_css_class("vilna-risk")
         chip.add_css_class(level.lower())
         head.append(chip)
@@ -279,6 +345,10 @@ def main() -> int:
                 finish(choice)
             else:
                 not_real.set_visible(True)
+                if hasattr(not_real, "announce"):  # GTK 4.14+
+                    not_real.announce(
+                        not_real.get_label(), Gtk.AccessibleAnnouncementPriority.MEDIUM
+                    )
 
         default = deny = Gtk.Button(label=_("Deny"))
         if needs_acknowledgement(question):
@@ -311,6 +381,7 @@ def main() -> int:
         win.set_default_widget(default)
         default.grab_focus()
         win.present()
+        play_consent_sound()
 
     app.connect("activate", build)
     app.run([])

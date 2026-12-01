@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The conversation window: chat with Gloxi on the left, the plan on the right.
+"""The conversation window: the plan on the left, chat with Gloxi on the right.
 
     vilna-installer-chat [--plan PATH] [--window] [--demo empty|windows]
 
@@ -42,7 +42,15 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, GLib, Gtk  # noqa: E402
 from vilna_mcp_installer import plan as plans  # noqa: E402
 
-from vilna_installer import confirm_window, install_window, start, style, summary  # noqa: E402
+from vilna_installer import (  # noqa: E402
+    a11y,
+    confirm_window,
+    install_window,
+    layout_hint,
+    start,
+    style,
+    summary,
+)
 from vilna_installer import conversation as conv  # noqa: E402
 from vilna_installer.vault import Vault  # noqa: E402
 
@@ -53,16 +61,47 @@ MIN_PASSWORD = 8
 CSS = """
 .vilna-chat { background-color: @view_bg_color; }
 .vilna-bubble { padding: 10px 14px; border-radius: 16px; }
-.vilna-gloxi { background-color: alpha(@accent_bg_color, 0.12); }
-.vilna-person { background-color: @accent_bg_color; color: @accent_fg_color; }
+.vilna-gloxi { background-color: alpha(@accent_bg_color, 0.12); border-top-left-radius: 4px; }
+.vilna-person { background-color: @accent_bg_color; color: @accent_fg_color;
+    border-bottom-right-radius: 4px; }
+.vilna-who { font-size: 0.85em; opacity: 0.65; }
 .vilna-card { padding: 14px; border-radius: 16px;
     border: 1px solid alpha(@view_fg_color, 0.15); background-color: @card_bg_color; }
-.vilna-plan { padding: 18px; background-color: @window_bg_color; }
-.vilna-plan-title { font-weight: 800; font-size: 15pt; }
+.vilna-plan { padding: 16px; background-color: @window_bg_color; }
+.vilna-steps-card { padding: 14px; border-radius: 16px; background-color: @card_bg_color; }
+.vilna-step-count { font-weight: 800; }
+.vilna-steps-bar trough { min-height: 4px; border-radius: 2px;
+    background-color: alpha(@view_fg_color, 0.12); }
+.vilna-steps-bar progress { min-height: 4px; border-radius: 2px; background-color: @vilna_gold; }
+.vilna-group { font-size: 0.75em; font-weight: 800; letter-spacing: 1px; opacity: 0.6;
+    margin-top: 10px; }
+.vilna-step-row { padding: 5px 8px; border-radius: 10px; }
 .vilna-section { font-weight: 700; }
-.vilna-value { opacity: 0.8; }
-.vilna-pending { opacity: 0.55; font-style: italic; }
-.vilna-current { border-left: 3px solid @accent_bg_color; padding-left: 8px; }
+.vilna-value { opacity: 0.75; font-size: 0.9em; }
+.vilna-pending { opacity: 0.55; font-style: italic; font-size: 0.9em; }
+.vilna-current { background-color: alpha(@accent_bg_color, 0.14); }
+.vilna-dot { min-width: 16px; min-height: 16px; border-radius: 999px;
+    border: 2px solid alpha(@view_fg_color, 0.35); }
+.vilna-dot.done { background-color: @vilna_green; border-color: @vilna_green;
+    color: @vilna_on_gold; }
+.vilna-dot.now { background-color: @vilna_gold; border-color: @vilna_gold; }
+.vilna-divider { font-size: 0.8em; font-weight: 800; letter-spacing: 2px; opacity: 0.7; }
+.vilna-seed { min-width: 7px; min-height: 7px; border-radius: 999px;
+    background-color: @vilna_gold; }
+.vilna-seed.leaf { min-width: 12px; background-color: @vilna_orange; }
+.vilna-composer { padding: 6px 6px 6px 14px; border-radius: 999px;
+    background-color: @card_bg_color; border: 1px solid alpha(@view_fg_color, 0.15); }
+.vilna-composer entry { background: none; box-shadow: none; outline: none; }
+/* The rounded bar shows the focus itself, so the entry's square ring does not. */
+.vilna-composer:focus-within { border-color: @accent_color;
+    box-shadow: 0 0 0 1px @accent_color; }
+/* One question, one card: each answer a row with its hint and a mark. */
+.vilna-choice { padding: 10px 14px; border-radius: 12px; }
+.vilna-choice-hint { font-size: 0.9em; font-weight: 400; }
+.vilna-tag { font-size: 0.8em; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+.vilna-tag.recommended { background-color: alpha(@vilna_green, 0.16); color: @vilna_green_text; }
+.vilna-tag.erases { background-color: alpha(@vilna_red, 0.14); color: @vilna_red_text; }
+.vilna-answered { opacity: 0.55; }
 """
 
 
@@ -150,6 +189,26 @@ SECTION_OF_STEP = {
     "old_encrypted": "disk",
 }
 
+# The steps panel groups the plan as the designer's «Розмова встановлення» does.
+GROUP_INTRO = "Getting to know each other"
+GROUP_DISK = "Disk and files"
+GROUP_YOU = "You and the system"
+GROUPS = (
+    (GROUP_INTRO, ("languages", "network")),
+    (GROUP_DISK, ("disk", "encryption")),
+    (GROUP_YOU, ("user", "time", "privacy")),
+)
+STEP_OF = "Step {n} of {total}"
+INSTALLATION = "Installation"
+CONVERSATION = "Conversation with Gloxi"  # the chat's name for the screen reader
+TEXTS = (GROUP_INTRO, GROUP_DISK, GROUP_YOU, STEP_OF, INSTALLATION, CONVERSATION)
+OWLS = Path(__file__).resolve().parent / "data" / "owl"
+
+
+def owl_file(state: str, dark: bool) -> Path:
+    """Dmytro Sizmin's Gloxi owl in one state (docs/design/owl-states/, CC-BY-SA-4.0)."""
+    return OWLS / f"gloxi-owl-{state}-{'dark' if dark else 'light'}.svg"
+
 
 class ChatWindow(Adw.ApplicationWindow):
     def __init__(
@@ -173,41 +232,74 @@ class ChatWindow(Adw.ApplicationWindow):
         plan = plans.load(plan_path)
         code = (plan.get("ui") or {}).get("language", "en")
         self._ = start.Texts(code if code in start.CODES else "en")
+        start.gtk_language(self._.code)
         _ = self._
         self.set_default_size(1280, 800)
         self.set_title(_(start.TITLE))
         self.busy = False
         self.cards: set[str] = set()
+        self.choice_card: Gtk.Widget | None = None
         # The last «Change» pressed: a second press (a double click) asks nothing new.
         self.last_change: str | None = None
         talks = conversation is not None or starting is not None
 
+        # Owl images follow the theme (dark or light drawing).
+        self.owls: list[tuple[Gtk.Image, str]] = []
+        manager = Adw.StyleManager.get_default()
+        handler = manager.connect("notify::dark", lambda *_a: self._show_owls())
+        self.connect("destroy", lambda *_a: manager.disconnect(handler))
+        self.section_shown: str | None = None
+
         header = Adw.HeaderBar()
-        header.set_title_widget(Gtk.Label(label=_(start.TITLE)))
-        without = Gtk.Button(label=_(start.WITHOUT))
-        without.connect("clicked", lambda *_a: self._without())
-        header.pack_end(without)
+        self.heading = Adw.WindowTitle(title=_(start.TITLE))
+        header.set_title_widget(self.heading)
         header.pack_start(style.theme_button(_))
 
         # The chat
-        self.list = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        # A group with a name: a scrolled window's own name is not read (GTK 4.14).
+        self.list = Gtk.Box(
+            orientation=Gtk.Orientation.VERTICAL,
+            spacing=10,
+            accessible_role=Gtk.AccessibleRole.GROUP,
+        )
+        a11y.label(self.list, _(CONVERSATION))
         self.list.set_margin_top(18)
         self.list.set_margin_bottom(18)
         self.list.set_margin_start(24)
         self.list.set_margin_end(24)
         self.scroll = Gtk.ScrolledWindow(vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER)
         self.scroll.set_child(self.list)
+        # Build15.8 (VM, 2026-11-26): after a keyboard layout switch the chat jumped
+        # up and the crash report buttons were out of sight. While the chat is at its
+        # end, it stays there whatever the layout does; scrolled up by hand, it stays.
+        self.at_end = True
+        adj = self.scroll.get_vadjustment()
+        adj.connect("value-changed", self._on_scrolled)
+        adj.connect("notify::upper", self._keep_end)
+        adj.connect("notify::page-size", self._keep_end)
         self.scroll.add_css_class("vilna-chat")
-        self.entry = Gtk.Entry(hexpand=True, placeholder_text=_(conv.MESSAGE))
+        self.entry = Gtk.Entry(hexpand=True, has_frame=False, placeholder_text=_(conv.MESSAGE))
         self.entry.update_property([Gtk.AccessibleProperty.LABEL], [_(conv.MESSAGE)])
         self.entry.connect("activate", self._on_send)
-        self.send = Gtk.Button(label=_(conv.SEND))
+        self.send = Gtk.Button(icon_name="go-up-symbolic", tooltip_text=_(conv.SEND))
+        self.send.update_property([Gtk.AccessibleProperty.LABEL], [_(conv.SEND)])
         self.send.add_css_class("suggested-action")
+        self.send.add_css_class("circular")
         self.send.connect("clicked", self._on_send)
         self.thinking = Gtk.Label(label=_(conv.THINKING), visible=False, xalign=0)
         self.thinking.add_css_class("vilna-pending")
-        bar = Gtk.Box(spacing=8, margin_top=8, margin_bottom=12, margin_start=24, margin_end=24)
+        bar = Gtk.Box(spacing=8, margin_top=8, margin_bottom=16, margin_start=24, margin_end=24)
+        bar.add_css_class("vilna-composer")
+        # «Back» and Esc: the question before, asked again (designer's P4, item 5).
+        self.back = Gtk.Button(label=_(conv.BACK), tooltip_text="Esc")
+        self.back.add_css_class("flat")
+        self.back.add_css_class("pill")
+        self.back.connect("clicked", self._on_back)
+        keys = Gtk.EventControllerKey()
+        keys.connect("key-pressed", self._on_key)
+        self.add_controller(keys)
         bar.append(self.entry)
+        bar.append(self.back)
         bar.append(self.send)
         chat = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
         chat.append(self.scroll)
@@ -216,42 +308,80 @@ class ChatWindow(Adw.ApplicationWindow):
         chat.append(thinking)
         chat.append(bar)
 
-        # The plan
-        panel = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, width_request=380)
+        # The plan, as the steps of the installation (designer's P4, item 49)
+        panel = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, width_request=340)
         panel.set_hexpand(False)
         panel.add_css_class("vilna-plan")
-        title = Gtk.Label(label=_(conv.PLAN), xalign=0)
-        title.add_css_class("vilna-plan-title")
-        panel.append(title)
+        steps = Gtk.Box(
+            orientation=Gtk.Orientation.VERTICAL,
+            spacing=4,
+            accessible_role=Gtk.AccessibleRole.GROUP,
+        )
+        a11y.label(steps, _(conv.PLAN))
+        steps.add_css_class("vilna-steps-card")
+        top = Gtk.Box(spacing=10)
+        self.owl = self._owl("waiting", 36)
+        top.append(self.owl)
+        self.step_count = Gtk.Label(xalign=0, hexpand=True)
+        self.step_count.add_css_class("vilna-step-count")
+        top.append(self.step_count)
+        steps.append(top)
+        self.progress = Gtk.ProgressBar(margin_top=6, margin_bottom=2)
+        self.progress.add_css_class("vilna-steps-bar")
+        self.progress.update_property([Gtk.AccessibleProperty.LABEL], [_(conv.PLAN)])
+        steps.append(self.progress)
         self.rows: dict[str, tuple[Gtk.Box, Gtk.Label]] = {}
-        for key, name in conv.SECTIONS.items():
-            row = Gtk.Box(spacing=8)
-            texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
-            head = Gtk.Label(label=_(name), xalign=0)
-            head.add_css_class("vilna-section")
-            value = Gtk.Label(xalign=0, wrap=True)
-            texts.append(head)
-            texts.append(value)
-            row.append(texts)
-            change = Gtk.Button(label=_(conv.CHANGE), valign=Gtk.Align.CENTER)
-            change.add_css_class("flat")
-            change.update_property([Gtk.AccessibleProperty.LABEL], [f"{_(conv.CHANGE)}: {_(name)}"])
-            change.connect("clicked", self._on_change, key)
-            change.set_visible(talks)  # «Change» talks to Gloxi
-            row.append(change)
-            panel.append(row)
-            self.rows[key] = (row, value)
-        panel.append(Gtk.Box(vexpand=True))
-        self.confirm = Gtk.Button(label=_(conv.CHECK_PLAN), visible=False)
+        self.dots: dict[str, Gtk.Box] = {}
+        for group, keys in GROUPS:
+            label = Gtk.Label(label=_(group).upper(), xalign=0)
+            label.add_css_class("vilna-group")
+            steps.append(label)
+            for key in keys:
+                name = conv.SECTIONS[key]
+                row = Gtk.Box(spacing=10)
+                row.add_css_class("vilna-step-row")
+                dot = Gtk.Box(valign=Gtk.Align.START, margin_top=2)
+                dot.add_css_class("vilna-dot")
+                row.append(dot)
+                self.dots[key] = dot
+                texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
+                head = Gtk.Label(label=_(name), xalign=0)
+                head.add_css_class("vilna-section")
+                value = Gtk.Label(xalign=0, wrap=True)
+                texts.append(head)
+                texts.append(value)
+                row.append(texts)
+                change = Gtk.Button(label=_(conv.CHANGE), valign=Gtk.Align.CENTER)
+                change.add_css_class("flat")
+                change.update_property(
+                    [Gtk.AccessibleProperty.LABEL], [f"{_(conv.CHANGE)}: {_(name)}"]
+                )
+                change.connect("clicked", self._on_change, key)
+                change.set_visible(talks)  # «Change» talks to Gloxi
+                row.append(change)
+                steps.append(row)
+                self.rows[key] = (row, value)
+        scroll_steps = Gtk.ScrolledWindow(vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER)
+        scroll_steps.set_child(steps)
+        panel.append(scroll_steps)
+        self.confirm = Gtk.Button(label=_(conv.CHECK_PLAN), visible=False, margin_top=8)
         self.confirm.add_css_class("vilna-go")
         self.confirm.add_css_class("pill")
         self.confirm.connect("clicked", self._on_confirm)
         panel.append(self.confirm)
+        without = Gtk.Button(halign=Gtk.Align.START, margin_top=6)
+        without_box = Gtk.Box(spacing=8)
+        without_box.append(Gtk.Image(icon_name="edit-undo-symbolic"))
+        without_box.append(Gtk.Label(label=_(start.WITHOUT)))
+        without.set_child(without_box)
+        without.add_css_class("flat")
+        without.connect("clicked", lambda *_a: self._without())
+        panel.append(without)
 
         body = Gtk.Box()
-        body.append(chat)
-        body.append(Gtk.Separator(orientation=Gtk.Orientation.VERTICAL))
         body.append(panel)
+        body.append(Gtk.Separator(orientation=Gtk.Orientation.VERTICAL))
+        body.append(chat)
         view = Adw.ToolbarView()
         view.add_top_bar(header)
         view.set_content(body)
@@ -280,6 +410,7 @@ class ChatWindow(Adw.ApplicationWindow):
     def _ready(self, ready: bool) -> None:
         self.entry.set_sensitive(ready)
         self.send.set_sensitive(ready)
+        self.back.set_sensitive(ready)
 
     def _wait_for_model(
         self, starting: Callable[[], conv.Conversation | None] | None = None
@@ -321,11 +452,13 @@ class ChatWindow(Adw.ApplicationWindow):
         self.thinking.set_visible(False)
         if self.conversation is not None:
             self._show(self.conversation.opening())
+            threading.Thread(target=self.conversation.warm, daemon=True).start()
             self._ready(True)
             self.entry.grab_focus()
         return False
 
     def _no_model(self) -> bool:
+        self._set_owl("error")
         self.thinking.set_visible(False)
         self._say(self._(conv.NO_MODEL))
         # The way on is right under the message, and the keyboard is on it.
@@ -344,32 +477,201 @@ class ChatWindow(Adw.ApplicationWindow):
 
     # showing
 
+    def _owl(self, state: str, size: int) -> Gtk.Image:
+        image = Gtk.Image(valign=Gtk.Align.START, pixel_size=size)
+        image.set_from_file(str(owl_file(state, Adw.StyleManager.get_default().get_dark())))
+        image.set_accessible_role(Gtk.AccessibleRole.PRESENTATION)
+        self.owls.append((image, state))
+        return image
+
+    def _show_owls(self) -> None:
+        dark = Adw.StyleManager.get_default().get_dark()
+        for image, state in self.owls:
+            image.set_from_file(str(owl_file(state, dark)))
+
+    def _set_owl(self, state: str) -> None:
+        """The owl at the top of the steps: waiting, thinking, or something went wrong."""
+        self.owls = [(i, s) for i, s in self.owls if i is not self.owl] + [(self.owl, state)]
+        self._show_owls()
+
     def _bubble(self, text: str, mine: bool) -> None:
-        label = Gtk.Label(label=text, wrap=True, xalign=0, max_width_chars=60)
+        label = Gtk.Label(label=text, wrap=True, xalign=0, max_width_chars=60, selectable=False)
         label.add_css_class("vilna-bubble")
         label.add_css_class("vilna-person" if mine else "vilna-gloxi")
-        label.set_halign(Gtk.Align.END if mine else Gtk.Align.START)
-        self.list.append(label)
+        if mine:
+            label.set_halign(Gtk.Align.END)
+            self.list.append(label)
+        else:
+            # Gloxi speaks with the owl beside it and its name above, as in the design.
+            row = Gtk.Box(spacing=10, halign=Gtk.Align.START)
+            row.add_css_class("vilna-gloxi-row")
+            row.append(self._owl("waiting", 28))
+            column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+            who = Gtk.Label(label="Gloxi", xalign=0)
+            who.add_css_class("vilna-who")
+            column.append(who)
+            label.set_halign(Gtk.Align.START)
+            column.append(label)
+            row.append(column)
+            self.list.append(row)
+            # Gloxi's words appear where the focus is not: say them (the chat
+            # has no live region in GTK 4).
+            a11y.announce(label, text)
         GLib.idle_add(self._scroll_down)
+
+    def _divider(self, section: str) -> None:
+        """A small Petrykivka-style divider with the name of the step that begins."""
+        row = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER, margin_top=6, margin_bottom=2)
+        row.add_css_class("vilna-divider-row")
+        seeds = Gtk.Box(spacing=3, valign=Gtk.Align.CENTER)
+        for leaf in (False, True, False):
+            seed = Gtk.Box(valign=Gtk.Align.CENTER)
+            seed.add_css_class("vilna-seed")
+            if leaf:
+                seed.add_css_class("leaf")
+            seeds.append(seed)
+        row.append(seeds)
+        _ = self._
+        text = f"{_(INSTALLATION)} · {_(conv.SECTIONS[section])}".upper()
+        label = Gtk.Label(label=text)
+        label.add_css_class("vilna-divider")
+        row.append(label)
+        self.list.append(row)
 
     def _say(self, text: str) -> None:
         self._bubble(text, False)
 
     def _scroll_down(self) -> bool:
+        self.at_end = True
         adj = self.scroll.get_vadjustment()
         adj.set_value(adj.get_upper())
         return False
 
+    def _on_scrolled(self, adj) -> None:
+        self.at_end = adj.get_value() >= adj.get_upper() - adj.get_page_size() - 2
+
+    def _keep_end(self, adj, _pspec) -> None:
+        if self.at_end:
+            adj.set_value(adj.get_upper() - adj.get_page_size())
+
     def _show(self, reply: conv.Reply) -> None:
+        section = SECTION_OF_STEP.get(reply.step.key or "")
+        if section and section != self.section_shown:
+            self.section_shown = section
+            self._divider(section)
         if reply.text:
             self._say(reply.text)
         self._show_plan(reply.plan, reply.step.key)
+        self._settle_choices()
         for need in reply.needs:
             if need not in self.cards:
                 self._card(need, reply.plan)
+        if reply.choices:
+            self._choices(reply.choices)
+        GLib.idle_add(self._scroll_down)  # cards come after the bubble
+
+    # one question, one card
+
+    def _choices(self, choices: list[conv.Choice]) -> None:
+        """The step's answers under Gloxi's question; a press answers it."""
+        _ = self._
+        card = Gtk.Box(
+            orientation=Gtk.Orientation.VERTICAL,
+            spacing=6,
+            halign=Gtk.Align.START,
+            accessible_role=Gtk.AccessibleRole.GROUP,
+        )
+        card.add_css_class("vilna-card")
+        a11y.label(card, _(conv.CHOICES))
+        for choice in choices:
+            button = Gtk.Button(halign=Gtk.Align.FILL)
+            button.add_css_class("vilna-choice")
+            row = Gtk.Box(spacing=12)
+            texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, hexpand=True)
+            title = Gtk.Label(label=choice.title, xalign=0, wrap=True, max_width_chars=48)
+            title.add_css_class("vilna-section")
+            texts.append(title)
+            words = [choice.title]
+            if choice.hint:
+                hint = Gtk.Label(label=choice.hint, xalign=0, wrap=True, max_width_chars=56)
+                hint.add_css_class("vilna-choice-hint")
+                texts.append(hint)
+                words.append(choice.hint)
+            row.append(texts)
+            if choice.tag:
+                word = _(conv.RECOMMENDED if choice.tag == "recommended" else conv.ERASES)
+                tag = Gtk.Label(label=word, valign=Gtk.Align.CENTER)
+                tag.add_css_class("vilna-tag")
+                tag.add_css_class(choice.tag)
+                row.append(tag)
+                words.append(word)
+            button.set_child(row)
+            button.update_property([Gtk.AccessibleProperty.LABEL], [". ".join(words)])
+            button.connect("clicked", self._on_choice, choice)
+            # VM check of #272 (2026-11-30): Tab reached the answers under the visible
+            # part of the chat, and the chat did not follow. It does now.
+            focus = Gtk.EventControllerFocus()
+            focus.connect("enter", lambda c: self._bring_into_view(c.get_widget()))
+            button.add_controller(focus)
+            card.append(button)
+        self.list.append(card)
+        self.choice_card = card
+
+    def _settle_choices(self) -> None:
+        """A new turn: the earlier card is history, dimmed and no longer pressable."""
+        card, self.choice_card = self.choice_card, None
+        if card is not None:
+            card.set_sensitive(False)
+            card.add_css_class("vilna-answered")
+
+    def _on_choice(self, button, choice: conv.Choice) -> None:
+        # An answered card is history: its buttons answer nothing (a second click).
+        if self.busy or self.conversation is None or not button.is_sensitive():
+            return
+        self.last_change = None
+        # VM check of #272 (2026-11-30): the pressed button was disabled with the focus
+        # on it; the focus went up the chat, the chat followed it, and the next question
+        # and its card were out of sight. The message entry takes it first (Build15.11).
+        self.entry.grab_focus()
+        self._bubble(choice.title, True)
+        self._settle_choices()
+        self._turn(None, choice=choice.key)
+
+    def _bring_into_view(self, widget: Gtk.Widget) -> None:
+        """Scroll the chat just enough that the focused widget is seen."""
+        ok, bounds = widget.compute_bounds(self.list)
+        if not ok:
+            return
+        adj = self.scroll.get_vadjustment()
+        top, bottom = bounds.get_y(), bounds.get_y() + bounds.get_height()
+        value, page = adj.get_value(), adj.get_page_size()
+        if bottom > value + page:
+            adj.set_value(bottom - page)
+        elif top < value:
+            adj.set_value(top)
+
+    def _on_back(self, *_args) -> None:
+        if self.busy or self.conversation is None or self.conversation.previous() is None:
+            return
+        self.last_change = None
+        self._bubble(self._(conv.BACK), True)
+        self._turn(None, back=True)
+
+    def _on_key(self, _controller, keyval: int, _code: int, state) -> bool:
+        m = Gdk.ModifierType
+        mods = m.SHIFT_MASK | m.CONTROL_MASK | m.ALT_MASK
+        if keyval != Gdk.KEY_Escape or state & mods:
+            return False
+        if not self.back.get_sensitive() or self.conversation is None:
+            return False
+        if self.conversation.previous() is None:
+            return False
+        self._on_back()
+        return True
 
     def _show_plan(self, plan: dict[str, Any], step: str | None) -> None:
-        lines = describe(plan, self._)
+        survey = getattr(getattr(self.conversation, "state", None), "survey", None)
+        lines = describe(plan, self._, survey)
         for key, (row, value) in self.rows.items():
             text = lines.get(key)
             value.set_label(text or self._(conv.NOT_DECIDED))
@@ -377,6 +679,23 @@ class ChatWindow(Adw.ApplicationWindow):
                 (value.add_css_class if on else value.remove_css_class)(css)
             current = SECTION_OF_STEP.get(step or "") == key
             (row.add_css_class if current else row.remove_css_class)("vilna-current")
+            dot = self.dots[key]
+            for css, on in (("done", bool(text) and not current), ("now", current)):
+                (dot.add_css_class if on else dot.remove_css_class)(css)
+            mark = dot.get_first_child()
+            if bool(text) and not current and mark is None:
+                dot.append(Gtk.Image(icon_name="object-select-symbolic", pixel_size=12))
+            elif (not text or current) and mark is not None:
+                dot.remove(mark)
+        decided = sum(1 for key in self.rows if lines.get(key))
+        total = len(self.rows)
+        keys = list(self.rows)
+        now = SECTION_OF_STEP.get(step or "")
+        n = keys.index(now) + 1 if now in keys else min(decided + 1, total)
+        count = self._(STEP_OF).format(n=n, total=total)
+        self.step_count.set_label(count)
+        self.heading.set_subtitle(count)
+        self.progress.set_fraction(decided / total if total else 0)
         needs = self.conversation.needs() if self.conversation else []
         self.confirm.set_visible("confirm" in needs)
 
@@ -399,7 +718,8 @@ class ChatWindow(Adw.ApplicationWindow):
         if need == "wifi_password":
             title = _(conv.WIFI_PASSWORD).format(name=(plan.get("network") or {}).get("wifi"))
         elif need == "user_password":
-            title = _(conv.PASSWORD).format(name=user.get("username", ""))
+            username = user.get("username") or ""
+            title = _(conv.PASSWORD).format(name=username) if username else _(conv.PASSWORD_ALONE)
         elif need == "pin":
             title = _(conv.PIN)
         else:
@@ -416,6 +736,8 @@ class ChatWindow(Adw.ApplicationWindow):
             second.set_property("placeholder-text", _(conv.REPEAT))
             second.update_property([Gtk.AccessibleProperty.LABEL], [_(conv.REPEAT)])
             card.append(second)
+        # Right under the fields, at their left edge: it never moves (layout_hint.py).
+        card.append(layout_hint.hint(_))
         note = Gtk.Label(label=_(conv.NOT_SEEN), xalign=0, wrap=True)
         note.add_css_class("dim-label")
         card.append(note)
@@ -519,7 +841,7 @@ class ChatWindow(Adw.ApplicationWindow):
         value = first.get_text()
         if need == "wifi_password":
             ssid = (plans.load(self.plan_path).get("network") or {}).get("wifi", "")
-            note.set_label(_(conv.CONNECTING))
+            self._note(note, _(conv.CONNECTING))
             button.set_sensitive(False)
 
             def work() -> None:
@@ -530,20 +852,25 @@ class ChatWindow(Adw.ApplicationWindow):
             return
         if need == "pin":
             if not plans.PIN_RE.match(value):
-                note.set_label(_(conv.BAD_PIN))
+                self._note(note, _(conv.BAD_PIN))
                 return
         elif len(value) < MIN_PASSWORD:
-            note.set_label(_(conv.SHORT))
+            self._note(note, _(conv.SHORT))
             return
         if second is not None and second.get_text() != value:
-            note.set_label(_(conv.MISMATCH))
+            self._note(note, _(conv.MISMATCH))
             return
         self._secret_done(need, card, note, button, True, value)
+
+    def _note(self, note: Gtk.Label, text: str) -> None:
+        """What went wrong with a protected field: shown under it and said aloud."""
+        note.set_label(text)
+        a11y.announce(note, text)
 
     def _secret_done(self, need, card, note, button, ok, value) -> bool:
         _ = self._
         if not ok:
-            note.set_label(_(conv.CONNECT_FAILED))
+            self._note(note, _(conv.CONNECT_FAILED))
             button.set_sensitive(True)
             return False
         which = {
@@ -556,7 +883,12 @@ class ChatWindow(Adw.ApplicationWindow):
         plan = plans.load(self.plan_path)
         plans.mark_entered(plan, which[need])
         plans.save(plan, self.plan_path)
+        # Build15.11 (VM, 2026-11-27): the focus left with the removed field went up the
+        # chat, the chat followed it, and the next question and its buttons were out of
+        # sight. The message entry under the chat takes it, and the chat goes to its end.
+        self.entry.grab_focus()
         self.list.remove(card)
+        GLib.idle_add(self._scroll_down)
         self.cards.discard(need)
         self.last_change = None
         self._turn(None, entered=which[need])
@@ -582,19 +914,37 @@ class ChatWindow(Adw.ApplicationWindow):
         self._bubble(text, True)
         self._turn(text)
 
-    def _turn(self, text: str | None, entered: str | None = None) -> None:
-        """A message from the person, or None: go on after a protected field or «Change»."""
+    def _turn(
+        self,
+        text: str | None,
+        entered: str | None = None,
+        *,
+        choice: str | None = None,
+        back: bool = False,
+    ) -> None:
+        """A message from the person, an answer pressed on the card, «Back», or None:
+        go on after a protected field or «Change»."""
         if self.conversation is None:
             return
         self.busy = True
+        self._set_owl("thinking")
         self.thinking.set_visible(True)
+        a11y.announce(self.thinking, self.thinking.get_label())
         self.send.set_sensitive(False)
+        self.back.set_sensitive(False)
         conversation = self.conversation
 
         live = not self.demo_kind
 
         def work() -> None:
-            reply = conversation.send(text) if text is not None else conversation.resume(entered)
+            if choice is not None:
+                reply = conversation.choose(choice)
+            elif back:
+                reply = conversation.back() or conversation.resume()
+            elif text is not None:
+                reply = conversation.send(text)
+            else:
+                reply = conversation.resume(entered)
             if live:
                 start.follow_time_zone(reply.plan)
             GLib.idle_add(self._turn_done, reply)
@@ -603,8 +953,10 @@ class ChatWindow(Adw.ApplicationWindow):
 
     def _turn_done(self, reply: conv.Reply) -> bool:
         self.busy = False
+        self._set_owl("waiting")
         self.thinking.set_visible(False)
         self.send.set_sensitive(True)
+        self.back.set_sensitive(True)
         self._show(reply)
         self.entry.grab_focus()
         return False

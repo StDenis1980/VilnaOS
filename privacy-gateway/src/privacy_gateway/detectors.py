@@ -15,7 +15,9 @@ is labelled (``Ім'я: ...``, ``Name: ...``).
 
 from __future__ import annotations
 
+import bisect
 import re
+import unicodedata
 from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
 from enum import StrEnum
@@ -56,25 +58,45 @@ EMAIL_RE = re.compile(
     r"(?<![\w.+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}"
 )
 
-PHONE_CANDIDATE_RE = re.compile(r"(?<![\w+])(?:\+|00)?(?:\(?\d{1,4}\)?[\s.\-]*){3,6}\d{2,4}(?!\w)")
+# A phone does not run across a line break: one per line is two numbers.
+# A "+" starts a number even right after a word ("tel+380 ..."); without it the
+# number must stand on its own.
+PHONE_CANDIDATE_RE = re.compile(
+    r"(?:(?<![\d+])\+|(?<![\w+])(?:00)?)(?:\(?\d{1,4}\)?(?:[^\S\n]|[.\-])*){3,6}\d{2,4}"
+    r"(?![\d_])"
+)
 DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}|\d{1,2}[./]\d{1,2}[./]\d{2,4}")
+# A date standing on its own: "dd.dd.dd" inside a dotted phone number is the phone's groups.
+_LONE_DATE_RE = re.compile(rf"(?<![\d.])(?:{DATE_RE.pattern})(?![\d.]?\d)")
 
 # A profile link: the site and a user name, nothing after it. Longer links
 # (a repository, a post) are left alone: they are usually what the user asks about.
+# It starts only where a word starts and the subdomain cannot give back what it
+# took: on a long run of letters the search stays linear (it was quadratic).
 PROFILE_RE = re.compile(
-    r"(?:https?://)?(?:[\w-]+\.)?"
+    r"(?<![\w.-])(?:https?://)?(?:[\w-]++\.)?"
     r"(?:linkedin\.com/in|t\.me|telegram\.me|github\.com|facebook\.com|fb\.com"
     r"|instagram\.com|twitter\.com|x\.com|threads\.net|tiktok\.com|mastodon\.social)"
     r"/@?[\w.%+-]++/?+(?![\w/])",
     re.I,
 )
 
-IPV4_RE = re.compile(r"(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?![\d.])")
+# A full stop after the address ends the sentence; only a fifth number makes it a version.
+IPV4_RE = re.compile(r"(?<!\d)(?<!\d\.)(?:\d{1,3}\.){3}\d{1,3}(?!\d|\.\d)")
 
 # --- identifiers and money ----------------------------------------------------
 
-IBAN_RE = re.compile(r"\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){2,7}(?: ?[A-Z0-9]{1,4})?\b")
-CARD_RE = re.compile(r"(?<![\d-])\d(?:[ -]?\d){12,18}(?![\d-])")
+# Groups split by a space or a hyphen, in either case; a country in capitals may
+# stand right after a word ("abcUA21..."), since a lower-case run there is a word.
+IBAN_RE = re.compile(
+    r"(?:(?<![A-Za-z0-9])[A-Za-z]{2}|(?<![A-Z0-9])[A-Z]{2})\d{2}"
+    r"(?:[ -]?[A-Za-z0-9]{4}){2,7}(?:[ -]?[A-Za-z0-9]{1,4})?"
+)
+# Digits split by a space, a hyphen, a tab or two spaces, or in dotted groups of four.
+CARD_RE = re.compile(
+    r"(?<![\d-])\d(?:(?:[ \t-]| {2})?\d){12,18}(?![\d-])"
+    r"|(?<![\d.])\d{4}(?:\.\d{4}){2}\.\d{4}(?:\.\d{3,4})?(?![\d.]?\d)"
+)
 TAX_ID_RE = re.compile(r"(?<!\d)\d{10}(?!\d)")
 # Ukrainian passport book: two Cyrillic capitals and six digits.
 PASSPORT_RE = re.compile(r"(?<![\w])[А-ЯІЇЄҐ]{2} ?\d{6}(?!\d)")
@@ -82,22 +104,27 @@ PASSPORT_RE = re.compile(r"(?<![\w])[А-ЯІЇЄҐ]{2} ?\d{6}(?!\d)")
 # --- secrets ------------------------------------------------------------------
 
 SECRET_RES = (
-    re.compile(r"\bsk-(?:proj-|ant-)?[A-Za-z0-9_-]{20,}"),  # OpenAI, Anthropic style keys
+    # The look-behinds start a key only where a run of key characters starts, so a
+    # long run of "sk-sk-sk-" is read once, not once per "sk-".
+    re.compile(r"(?<![\w-])(?i:sk)-(?:(?i:proj|ant)-)?[A-Za-z0-9_-]{20,}"),  # OpenAI, Anthropic
     re.compile(r"\bgh[pousr]_[A-Za-z0-9]{30,}"),  # GitHub tokens
     re.compile(r"\bgithub_pat_[A-Za-z0-9_]{40,}"),
     re.compile(r"\bAKIA[0-9A-Z]{16}\b"),  # AWS access key id
-    re.compile(r"\bxox[abprs]-[A-Za-z0-9-]{10,}"),  # Slack
+    re.compile(r"(?<![\w-])xox[abprs]-[A-Za-z0-9-]{10,}"),  # Slack
     re.compile(r"\bAIza[0-9A-Za-z_-]{35}\b"),  # Google API key
-    re.compile(r"(?<=Bearer )[A-Za-z0-9._~+/-]{20,}=*"),
-    re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]+?-----END [A-Z ]*PRIVATE KEY-----"),
+    # In any case, after any run of spaces: the key alone is hidden.
+    re.compile(r"(?<![\w-])(?i:bearer)[ \t]++(?P<value>[A-Za-z0-9._~+/-]{20,}=*)"),
 )
+PEM_BEGIN_RE = re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----")
+PEM_END_RE = re.compile(r"-----END [A-Z ]*PRIVATE KEY-----")
 
 # --- labelled fields: ``Label: value`` on one line ------------------------------
 
 
 def _labelled(labels: str) -> re.Pattern[str]:
     return re.compile(
-        rf"(?im)^[ \t]*(?:[-*•][ \t]*)?(?:{labels})[ \t]*[:\-–—][ \t]*(?P<value>\S[^\n]*?)[ \t]*$"
+        rf"(?im)^[ \t]*(?:[-*•][ \t]*)?(?:{labels})[ \t]*[:=\-–—][ \t]*"
+        r"(?P<value>[^\s=][^\r\n]*?)[ \t\r]*$"
     )
 
 
@@ -118,13 +145,14 @@ SECRET_LABEL_RE = _labelled(r"пароль|password|passwd|pin|PIN-код|api[ _
 #
 # A password word, then within a few words on the same line, a token that looks
 # like a password: letters with a digit or a symbol, or a PIN of digits. The
-# words cover the ten languages of ADR 0009. Ordinary words ("пароль від Wi-Fi
+# words cover the main languages of ADR 0009. Ordinary words ("пароль від Wi-Fi
 # сусіда") are left alone, so the model can still talk about passwords.
 
 PASSWORD_WORD_RE = re.compile(
     r"(?<!\w)(?:парол\w*|пін(?:-код\w*)?|pin(?:-код\w*|-code)?|password\w*|passwd|passphrase"
     r"|passcode|pwd|contraseñ\w*|clave|hasł\w*|hasl\w*|passwort\w*|kennwort\w*|mot de passe"
-    r"|mots de passe|parol\w*|hesl\w*|slaptažod\w*)(?!\w)",
+    r"|mots de passe|parol\w*|hesl\w*|slaptažod\w*|contrasenya\w*|contrasinal\w*|pasahitz\w*"
+    r"|palavras?-passe|senha\w*)(?!\w)",
     re.I,
 )
 PIN_WORD_RE = re.compile(r"(?i)pin|пін")
@@ -202,7 +230,7 @@ def luhn_ok(number: str) -> bool:
 
 
 def iban_ok(raw: str) -> bool:
-    iban = raw.replace(" ", "")
+    iban = raw.replace(" ", "").replace("-", "").upper()
     if not 15 <= len(iban) <= 34:
         return False
     moved = iban[4:] + iban[:4]
@@ -415,7 +443,42 @@ def looks_like_phone(raw: str) -> bool:
     digits = _digits(raw)
     if not 10 <= len(digits) <= 15:
         return False
-    return not DATE_RE.search(raw) and not AMOUNT_RE.fullmatch(raw)
+    return not _LONE_DATE_RE.search(raw) and not AMOUNT_RE.fullmatch(raw)
+
+
+_GAP_RE = re.compile(r"[^\S\n]+")
+# A phone in its national form: the trunk 0, then a digit that is not 0.
+_NATIONAL_RE = re.compile(r"\(?0[1-9]")
+
+
+def _phones(text: str) -> Iterator[Span]:
+    """Phone numbers, also two typed with only a space between them.
+
+    ``0671112233 0501112234`` reads as one candidate with too many digits for
+    a phone. Rather than drop it (and leave both numbers), it is cut at a space
+    where both sides start as national numbers (``0`` and a digit that is not
+    ``0``) and the left side is a phone; the search goes on after the cut. A
+    card (``4111 1111 1111 1112``) or a run of zeros is not cut.
+    """
+    pos = 0
+    while (m := PHONE_CANDIDATE_RE.search(text, pos)) is not None:
+        raw = m.group(0)
+        pos = m.end()
+        if looks_like_phone(raw):
+            yield m.span()
+            continue
+        if len(_digits(raw)) <= 15 or not _NATIONAL_RE.match(raw):
+            continue
+        for gap in _GAP_RE.finditer(raw):
+            piece = raw[: gap.start()]
+            if (
+                _NATIONAL_RE.match(raw, gap.end())
+                and PHONE_CANDIDATE_RE.fullmatch(piece)
+                and looks_like_phone(piece)
+            ):
+                yield m.start(), m.start() + gap.start()
+                pos = m.start() + gap.start()
+                break
 
 
 def ipv4_ok(raw: str) -> bool:
@@ -445,18 +508,61 @@ def _value_spans(pattern: re.Pattern[str]) -> Finder:
     return find
 
 
+def _private_keys(text: str) -> Iterator[Span]:
+    """PEM private keys. Each BEGIN looks for its END once: with no END left, no
+    later BEGIN can have one, so the search stops (a regex rescanned the rest of
+    the text for every BEGIN)."""
+    pos = 0
+    while begin := PEM_BEGIN_RE.search(text, pos):
+        end = PEM_END_RE.search(text, begin.end())
+        if end is None:
+            return
+        yield begin.start(), end.end()
+        pos = end.end()
+
+
 def _secrets(text: str) -> Iterator[Span]:
     for pattern in SECRET_RES:
         for m in pattern.finditer(text):
-            yield m.span()
+            yield m.span("value") if "value" in pattern.groupindex else m.span()
+    yield from _private_keys(text)
+
+
+def _digit_ends(raw: str) -> list[int]:
+    """For each digit of ``raw``, the offset just after it."""
+    return [i + 1 for i, c in enumerate(raw) if c.isdigit()]
 
 
 def _cards(text: str) -> Iterator[Span]:
     for m in CARD_RE.finditer(text):
-        digits = _digits(m.group(0))
+        raw = m.group(0)
+        digits = _digits(raw)
+        ends = _digit_ends(raw)
         # Card numbers start with 2-6 (Mastercard, Amex, Visa, Discover, UnionPay).
-        if 13 <= len(digits) <= 19 and digits[0] in "23456" and luhn_ok(digits):
+        if digits[:1] not in tuple("23456"):
+            continue
+        # The run may go on past the card: "4111 1111 1111 1111 12/28" (the expiry
+        # date) or "... 123" (the CVV). Take the longest start of it that passes
+        # the checksum and ends at a group break.
+        for n in range(min(len(digits), 19), 12, -1):
+            cut = ends[n - 1]
+            if (n == len(digits) or not raw[cut].isdigit()) and luhn_ok(digits[:n]):
+                yield m.start(), m.start() + cut
+                break
+
+
+def _ibans(text: str) -> Iterator[Span]:
+    for m in IBAN_RE.finditer(text):
+        raw = m.group(0)
+        if iban_ok(raw):
             yield m.span()
+            continue
+        # A short word after the IBAN ("... 2874 PLN", "... OK", "...001def") is
+        # taken as its last group; try without its last characters.
+        for cut in range(len(raw) - 1, max(14, len(raw) - 5), -1):
+            if raw[cut - 1] not in " -" and iban_ok(raw[:cut]):
+                yield m.start(), m.start() + cut
+                break
 
 
 def _tax_ids(text: str) -> Iterator[Span]:
@@ -484,7 +590,7 @@ RULES: tuple[Rule, ...] = (
     Rule(Kind.PASSPORT, _value_spans(PASSPORT_LABEL_RE)),
     Rule(Kind.EMAIL, _spans(EMAIL_RE)),
     Rule(Kind.PROFILE, _spans(PROFILE_RE)),
-    Rule(Kind.IBAN, _spans(IBAN_RE, iban_ok)),
+    Rule(Kind.IBAN, _ibans),
     Rule(Kind.CARD, _cards),
     Rule(Kind.TAX_ID, _tax_ids),
     Rule(Kind.NATIONAL_ID, _dnis),
@@ -496,7 +602,7 @@ RULES: tuple[Rule, ...] = (
     Rule(Kind.TAX_ID, _nips),
     Rule(Kind.PASSPORT, _spans(PASSPORT_RE)),
     Rule(Kind.IP, _spans(IPV4_RE, ipv4_ok)),
-    Rule(Kind.PHONE, _spans(PHONE_CANDIDATE_RE, looks_like_phone)),
+    Rule(Kind.PHONE, _phones),
 )
 
 
@@ -519,7 +625,10 @@ _OPERATOR = (
     r"|più|meno|moltiplicato\s+per|diviso\s+per|uguale\s+a"
     r"|ori|împărțit\s+la|egal\s+cu|egal"
     r"|mínus|krát|děleno|rovná\s+se"
-    r"|plius|kart|padalinti\s+iš|lygu)(?!\w))"
+    r"|plius|kart|padalinti\s+iš|lygu"
+    r"|més|menys|multiplicat\s+per|dividit\s+(?:per|entre)"
+    r"|máis|mais|vezes|dividido\s+por"
+    r"|gehi|ken|bider|zati|berdin)(?!\w))"
 )
 _OPERATOR_LEFT_RE = re.compile(rf"(?i)[\d)\]!]\s*{_OPERATOR}\s*$")
 _OPERATOR_RIGHT_RE = re.compile(rf"(?i)\s*{_OPERATOR}\s*[\d(\[]")
@@ -575,6 +684,9 @@ _KEY_WORD_RE = re.compile(
     # people
     r"|клієнт\w*|пацієнт\w*|особ\w*|громадян\w*|client\w*|cliente\w*|klient\w*|kunde\w*"
     r"|patient\w*|pacient\w*|pacjent\w*|paziente\w*|employee|працівник\w*|pracownik\w*"
+    # Catalan, Galician, Basque and Portuguese words the lines above miss
+    r"|nan|ifz|contribuinte\w*|utente\w*|zenbaki\w*|tel[èé]fon\w*|m[òó]bil\w*|telem[óo]vel\w*"
+    r"|trucar|truca\w*|truqu\w*|chama\w*|chame\w*|deitu\w*|ligue\w*|ligar|bezero\w*"
     r")(?!\w)"
 )
 _KEY_BEFORE = 40
@@ -597,7 +709,8 @@ def _key_word_near(text: str, start: int, end: int) -> bool:
 
 def _tied(text: str, found: list[Finding], known: frozenset[str]) -> list[Finding]:
     """Drop bare numbers that nothing ties to a person."""
-    bare = [f for f in found if is_bare(f.kind, f.value)]
+    # A set: a text with many bare numbers made list lookups quadratic.
+    bare = {f for f in found if is_bare(f.kind, f.value)}
     if not bare:
         return found
     tie_in_text = any(
@@ -610,6 +723,53 @@ def _tied(text: str, found: list[Finding], known: frozenset[str]) -> list[Findin
         for f in found
         if f not in bare or f.value in known or _key_word_near(text, f.start, f.end)
     ]
+
+
+# Characters that show nothing, often left by copying from a page or put in to
+# split a value: they are read as absent.
+_INVISIBLE = frozenset("\u200b\u200c\u200d\u2060\u2061\u2062\u2063\u2064\ufeff\u00ad\u180e")
+# Spaces that are not U+0020 (from PDFs and sites) are read as one.
+_SPACES = frozenset("\u00a0\u2007\u202f")
+
+
+def _plain_char(c: str) -> str:
+    """One character as the rules read it: full-width forms and other digits as ASCII."""
+    if c.isascii():
+        return c
+    if c in _SPACES:
+        return " "
+    if "\uff01" <= c <= "\uff5e":  # full-width ASCII: "４", "＠"
+        return chr(ord(c) - 0xFEE0)
+    if c.isdecimal():  # Arabic-Indic and other decimal digits
+        return str(unicodedata.decimal(c))
+    return c
+
+
+def plain(text: str) -> tuple[str, list[int]]:
+    """``text`` as the rules read it, and for each of its characters the index in ``text``.
+
+    Invisible characters are left out; full-width forms, other digits and
+    other spaces become ASCII. Each kept character maps to one character, so a
+    span found in the plain text maps back to the original.
+    """
+    out: list[str] = []
+    index: list[int] = []
+    for i, c in enumerate(text):
+        if c in _INVISIBLE:
+            continue
+        out.append(_plain_char(c))
+        index.append(i)
+    return "".join(out), index
+
+
+def _needs_plain(text: str) -> bool:
+    return not text.isascii() and any(
+        c in _INVISIBLE
+        or c in _SPACES
+        or "\uff01" <= c <= "\uff5e"
+        or (c.isdecimal() and not c.isascii())
+        for c in text
+    )
 
 
 def detect(
@@ -625,6 +785,27 @@ def detect(
     ``known`` holds values already hidden earlier in the conversation: a bare
     number among them stays hidden.
     """
+    if _needs_plain(text):
+        flat, index = plain(text)
+        return [
+            Finding(
+                f.kind,
+                index[f.start],
+                index[f.end - 1] + 1,
+                text[index[f.start] : index[f.end - 1] + 1],
+            )
+            for f in _detect(flat, kinds, strict=strict, known=known)
+        ]
+    return _detect(text, kinds, strict=strict, known=known)
+
+
+def _detect(
+    text: str,
+    kinds: Iterable[Kind] | None,
+    *,
+    strict: bool,
+    known: Iterable[str],
+) -> list[Finding]:
     wanted = set(kinds) if kinds is not None else set(Kind)
     candidates: list[tuple[int, int, int, Kind]] = []
     for rank, rule in enumerate(RULES):
@@ -637,12 +818,17 @@ def detect(
                 candidates.append((rank, start, end, rule.kind))
     candidates.sort(key=lambda c: (c[0], -(c[2] - c[1]), c[1]))
 
-    taken: list[Span] = []
+    # Taken spans never overlap, so sorted starts and ends find a clash in log time
+    # (a list scan made a text with many findings quadratic).
+    starts: list[int] = []
+    ends: list[int] = []
     found: list[Finding] = []
     for _, start, end, kind in candidates:
-        if any(start < t_end and t_start < end for t_start, t_end in taken):
+        i = bisect.bisect_right(starts, start)
+        if (i > 0 and ends[i - 1] > start) or (i < len(starts) and starts[i] < end):
             continue
-        taken.append((start, end))
+        starts.insert(i, start)
+        ends.insert(i, end)
         found.append(Finding(kind, start, end, text[start:end]))
     found.sort(key=lambda f: f.start)
     return found if strict else _tied(text, found, frozenset(known))

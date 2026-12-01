@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Vilna: every user unit that no earlier user preset names stays off.
+# Sorted last; the same line openSUSE ships, kept here in case that file goes.
+disable *

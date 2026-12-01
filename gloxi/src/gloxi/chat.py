@@ -7,14 +7,21 @@ import threading
 from collections.abc import Callable, Iterator
 from datetime import date
 
+from gloxi import mail_flow
 from gloxi.llm import Message, ModelError, ToolCall
 from gloxi.router import Route, Router, Target
 from gloxi.tools import FileTools, ToolOutcome
 
 # Small local models have small context windows; keep the tail of the talk.
 DEFAULT_MAX_TURNS = 20
-# Tool calls the model may make while answering one message.
-MAX_TOOL_ROUNDS = 4
+# Tool calls the model may make while answering one message. Milestone В3's
+# "read the email, add the event, prepare the answer" takes four (find, read,
+# add, save the draft), so four left no room for a model that first looks at
+# the accounts or the folders. Each round is one more request to the model.
+MAX_TOOL_ROUNDS = 6
+# Calls run from one answer of the model; a looping model may send hundreds,
+# and each could open a window for the person.
+MAX_CALLS_PER_ANSWER = 8
 
 # Letters Russian has and Ukrainian does not.
 _RUSSIAN_ONLY = frozenset("ыэъёЫЭЪЁ")
@@ -163,6 +170,24 @@ class Conversation:
             request[0] = {"role": "system", "content": request[0]["content"] + tools.prompt()}
 
         parts: list[str] = []
+        if tools:
+            tools.heard(text)
+        if tools and mail_flow.wants(tools, text):
+            # Milestone В3 as fixed steps: the model only reads and writes.
+            flow = mail_flow.MailFlow(
+                tools,
+                self.router.complete_local,
+                today=self.today(),
+                user_turn=self.user_turn,
+                on_tool=self.on_tool,
+            )
+            for piece in flow.run(text):
+                parts.append(piece)
+                yield piece
+            self.history.append(pending)
+            self.history.append({"role": "assistant", "content": "".join(parts)})
+            return
+        refused: set[tuple[str, str]] = set()  # the person said no, this message
         for round_ in range(MAX_TOOL_ROUNDS + 1):
             # The last round offers no tools, so the model has to answer in words.
             offered = tools.definitions(text) if tools and round_ < MAX_TOOL_ROUNDS else None
@@ -175,8 +200,9 @@ class Conversation:
                     said.append(event)
                     parts.append(event)
                     yield event
-            if not calls or tools is None:
-                break
+            if not calls or tools is None or not offered:
+                break  # in the last round no function was offered: none runs
+            names = {d["function"]["name"] for d in offered}
             request.append(
                 {
                     "role": "assistant",
@@ -184,13 +210,45 @@ class Conversation:
                     "tool_calls": [c.as_message_part() for c in calls],
                 }
             )
-            for call in calls:
-                outcome = tools.call(call.name, call.arguments, user_turn=self.user_turn)
-                if self.on_tool:
-                    self.on_tool(outcome)
+            # A model may read an email and, in the same answer, add the event
+            # it has not seen yet, with a date it guessed (gloxi-bench --tasks
+            # mail, 2026-11-23). After a read, the rest waits for the next round.
+            read: str | None = None
+            not_sent: ToolOutcome | None = None
+            for i, call in enumerate(calls):
+                key = (call.name, call.arguments)
+                if i >= MAX_CALLS_PER_ANSWER:
+                    outcome = tools.not_run(call.name, f"at most {MAX_CALLS_PER_ANSWER} at once")
+                elif call.name not in names:
+                    # Only what was offered this time (Herkos decides anyway).
+                    outcome = tools.not_run(call.name, "it was not offered now")
+                elif key in refused:
+                    outcome = tools.not_run(call.name, "the person already said no to this")
+                elif read is not None and not tools.reads_outside(call.name):
+                    outcome = tools.not_yet(call.name, read)
+                else:
+                    outcome = tools.call(call.name, call.arguments, user_turn=self.user_turn)
+                    if outcome.status == "denied":
+                        refused.add(key)
+                    if outcome.status == "done" and tools.reads_outside(call.name):
+                        read = call.name
+                    if self.on_tool:
+                        self.on_tool(outcome)
+                    if tools.sends_mail(call.name) and outcome.status != "done":
+                        not_sent = not_sent or outcome
                 request.append(
                     {"role": "tool", "tool_call_id": call.id, "content": outcome.for_model}
                 )
+            if not_sent is not None:
+                # After a send Herkos did not run, the models passed Gloxi's
+                # note on to the person, offered to try again, or answered in
+                # English (6 of 12 right, VM check after PR #232): Gloxi says
+                # it in fixed words, as on the steps of mail_flow.
+                told = mail_flow.not_sent(text, not_sent)
+                told = f"\n\n{told}" if parts else told
+                parts.append(told)
+                yield told
+                break
         # Tool messages are not kept: file contents stay out of the history,
         # which a later message may send to the cloud.
         self.history.append(pending)

@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// (з) Preferences of the Vilna extension: the desktop widgets and the
-// place for the weather. By default the weather is for the capital of
+// (з) Preferences of the Vilna extension: the desktop widgets, the
+// place for the weather, the sounds (theme, and each sound on or off) and
+// the dock (place, icon size, hiding, transparency, springy icons) and
+// the fingerprint (tries and seconds before the password).
+// The weather is for the capital of
 // the system's country and nothing about the person's location leaves
 // the computer. To change it the person either types a town (only that
 // text goes to Open-Meteo's search) or, after agreeing in a dialog, lets
@@ -19,8 +22,32 @@ import {
     geocodeUrl, homeCountry, languageOf, parseGeocode, roundForPrivacy, weatherPlace, widgetText,
 } from './lib/widgets.js';
 import {DISCLAIMER, SITE_URL, alertText} from './lib/alerts.js';
+import {clockText} from './lib/clockInfo.js';
+import {SOUND_EVENTS, SOUND_THEMES, soundText} from './lib/soundTheme.js';
+import {
+    HIDE_MODES, ICON_SIZE_MAX, ICON_SIZE_MIN, ICON_SIZE_STEP, POSITIONS, clampIconSize, dockText, hideKeys, hideMode,
+} from './lib/dock.js';
+import {
+    CONF_PATH, HELPER_PATH, TIMEOUT_DEFAULT, TIMEOUT_MAX, TIMEOUT_MIN, TIMEOUT_STEP, TRIES_DEFAULT, TRIES_MAX, TRIES_MIN,
+    fingerprintText, parseConf, saveCommand,
+} from './lib/fingerprint.js';
+import {prefsTitle} from './lib/prefsTitle.js';
+
+const DOCK_SCHEMA = 'org.gnome.shell.extensions.dash-to-dock';
+
+// GNOME Shell promisifies Soup in its own process only; the preferences
+// run in another one (org.gnome.Shell.Extensions), where without this the
+// call returns nothing, the town search threw and showed «Nothing found»
+// for every town (Denys, Sagunto, 2026-11-25).
+Gio._promisify(Soup.Session.prototype, 'send_and_read_async');
 
 const APP_ID = 'org.gnome.Shell.Extensions';
+
+// org.gnome.system.location, or null when the schema is not installed.
+function locationSettings() {
+    const schema = Gio.SettingsSchemaSource.get_default()?.lookup('org.gnome.system.location', true);
+    return schema ? new Gio.Settings({settings_schema: schema}) : null;
+}
 
 function readText(path) {
     try {
@@ -42,6 +69,7 @@ function country() {
 
 export default class VilnaPreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
+        window.set_title(prefsTitle(GLib.get_language_names()));
         const settings = this.getSettings();
         const t = widgetText(GLib.get_language_names());
         const language = languageOf(GLib.get_language_names());
@@ -57,7 +85,9 @@ export default class VilnaPreferences extends ExtensionPreferences {
         window.add(page);
 
         const shown = new Adw.PreferencesGroup({title: t.prefsTitle});
-        for (const [key, title] of [['widgets', t.showWidgets], ['weather', t.showWeather]]) {
+        const clock = clockText(GLib.get_language_names());
+        for (const [key, title] of [['widgets', t.showWidgets], ['clock-alarm', clock.showAlarm],
+            ['clock-zones', clock.showZones], ['weather', t.showWeather]]) {
             const row = new Adw.SwitchRow({title});
             settings.bind(key, row, 'active', Gio.SettingsBindFlags.DEFAULT);
             shown.add(row);
@@ -103,17 +133,19 @@ export default class VilnaPreferences extends ExtensionPreferences {
                 return;
             }
             let found = [];
+            let failed = false;
             try {
                 const message = Soup.Message.new('GET', geocodeUrl(query, language));
                 const bytes = await session.send_and_read_async(message, GLib.PRIORITY_DEFAULT, cancellable);
                 found = parseGeocode(new TextDecoder().decode(bytes.get_data()));
             } catch (e) {
                 console.warn(`Vilna prefs: town search failed: ${e.message}`);
+                failed = true;
             }
             if (mine !== token)
                 return;
             if (!found.length)
-                results.append(new Adw.ActionRow({title: t.notFound}));
+                results.append(new Adw.ActionRow({title: failed ? t.searchFailed : t.notFound}));
             for (const r of found) {
                 const row = new Adw.ActionRow({title: r.name, subtitle: r.detail, activatable: true});
                 row.connect('activated', () => {
@@ -134,7 +166,15 @@ export default class VilnaPreferences extends ExtensionPreferences {
         const status = new Gtk.Label({wrap: true, xalign: 0, margin_top: 6, visible: false, css_classes: ['dim-label']});
         where.add(status);
         mineButton.connect('clicked', () => {
-            const dialog = new Adw.AlertDialog({heading: t.consentTitle, body: t.consentBody});
+            // GNOME's location services are off unless someone turns them
+            // on: Vilna skips the privacy page of the first start
+            // (vilna-branding vendor.conf), where GNOME asks. While they are
+            // off GeoClue refuses every app, so the dialog says that
+            // agreeing turns them on; other apps still have to ask.
+            const location = locationSettings();
+            const servicesOff = location !== null && !location.get_boolean('enabled');
+            const body = servicesOff ? `${t.consentBody}\n\n${t.servicesOff}` : t.consentBody;
+            const dialog = new Adw.AlertDialog({heading: t.consentTitle, body});
             dialog.add_response('cancel', t.cancel);
             dialog.add_response('send', t.send);
             dialog.set_response_appearance('send', Adw.ResponseAppearance.SUGGESTED);
@@ -144,6 +184,16 @@ export default class VilnaPreferences extends ExtensionPreferences {
                 if (response !== 'send')
                     return;
                 status.visible = false;
+                if (servicesOff) {
+                    // GNOME Shell tells GeoClue the new limit over D-Bus; give
+                    // it a moment, or the first request may still be refused.
+                    location.set_boolean('enabled', true);
+                    Gio.Settings.sync();
+                    await new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, 500, () => {
+                        resolve();
+                        return GLib.SOURCE_REMOVE;
+                    }));
+                }
                 try {
                     const {default: Geoclue} = await import('gi://Geoclue');
                     const simple = await new Promise((resolve, reject) =>
@@ -154,9 +204,9 @@ export default class VilnaPreferences extends ExtensionPreferences {
                                 reject(e);
                             }
                         }));
-                    const location = simple.get_location();
-                    const lat = roundForPrivacy(location.latitude);
-                    const lon = roundForPrivacy(location.longitude);
+                    const found = simple.get_location();
+                    const lat = roundForPrivacy(found.latitude);
+                    const lon = roundForPrivacy(found.longitude);
                     if (lat === null || lon === null)
                         throw new Error('no coordinates');
                     choose(t.myPlace, lat, lon);
@@ -200,5 +250,279 @@ export default class VilnaPreferences extends ExtensionPreferences {
         source.connect('activated', () => Gio.AppInfo.launch_default_for_uri(SITE_URL, null));
         alerts.add(source);
         page.add(alerts);
+
+        window.add(this._soundsPage(settings));
+        window.add(this._dockPage(settings));
+        window.add(this._fingerprintPage(window));
+    }
+
+    // The fingerprint (lib/fingerprint.js): how many tries and seconds
+    // pam_fprintd gives before the password. Read from the file anyone can
+    // read; saved by the helper as root through pkexec, so the polkit dialog
+    // asks for an administrator once per save, not at every click.
+    _fingerprintPage(window) {
+        const f = fingerprintText(GLib.get_language_names());
+        const page = new Adw.PreferencesPage({title: f.page, icon_name: 'auth-fingerprint-symbolic'});
+        const available = GLib.file_test(HELPER_PATH, GLib.FileTest.IS_EXECUTABLE);
+        const group = new Adw.PreferencesGroup({title: f.group, description: available ? f.groupHint : f.missing});
+        group.sensitive = available;
+
+        const saved = parseConf(readText(CONF_PATH));
+        const tries = Adw.SpinRow.new_with_range(TRIES_MIN, TRIES_MAX, 1);
+        tries.set({title: f.tries, subtitle: f.triesHint, value: saved.tries});
+        const timeout = Adw.SpinRow.new_with_range(TIMEOUT_MIN, TIMEOUT_MAX, TIMEOUT_STEP);
+        timeout.set({title: f.timeout, subtitle: f.timeoutHint, value: saved.timeout});
+        group.add(tries);
+        group.add(timeout);
+
+        const status = new Gtk.Label({wrap: true, xalign: 0, margin_top: 12, visible: false, css_classes: ['dim-label']});
+        const defaults = new Gtk.Button({label: f.defaults, valign: Gtk.Align.CENTER});
+        const save = new Gtk.Button({label: f.save, valign: Gtk.Align.CENTER, css_classes: ['suggested-action']});
+        const buttons = new Gtk.Box({spacing: 12, halign: Gtk.Align.END, margin_top: 12});
+        buttons.append(defaults);
+        buttons.append(save);
+        group.add(buttons);
+        group.add(status);
+
+        let current = saved;
+        const showChanged = () => {
+            save.sensitive = tries.value !== current.tries || timeout.value !== current.timeout;
+        };
+        tries.connect('notify::value', showChanged);
+        timeout.connect('notify::value', showChanged);
+        showChanged();
+        defaults.connect('clicked', () => {
+            tries.value = TRIES_DEFAULT;
+            timeout.value = TIMEOUT_DEFAULT;
+        });
+
+        const cancellable = new Gio.Cancellable();
+        window.connect('close-request', () => {
+            cancellable.cancel();
+            return false;
+        });
+        save.connect('clicked', () => {
+            save.sensitive = false;
+            status.visible = false;
+            let process;
+            try {
+                process = Gio.Subprocess.new(saveCommand(tries.value, timeout.value),
+                    Gio.SubprocessFlags.STDOUT_SILENCE | Gio.SubprocessFlags.STDERR_SILENCE);
+            } catch (e) {
+                console.warn(`Vilna prefs: cannot run the fingerprint helper: ${e.message}`);
+                status.label = f.failed;
+                status.visible = true;
+                showChanged();
+                return;
+            }
+            process.wait_check_async(cancellable, (_p, result) => {
+                let ok = false;
+                try {
+                    ok = process.wait_check_finish(result);
+                } catch (e) {
+                    // pkexec: 126 when the person cancels, 127 when not allowed.
+                    console.warn(`Vilna prefs: fingerprint settings not saved: ${e.message}`);
+                }
+                if (cancellable.is_cancelled())
+                    return;
+                current = parseConf(readText(CONF_PATH));
+                status.label = ok ? f.saved : f.failed;
+                status.visible = true;
+                if (!ok) {
+                    tries.value = current.tries;
+                    timeout.value = current.timeout;
+                }
+                showChanged();
+            });
+        });
+
+        page.add(group);
+        return page;
+    }
+
+    // The dock (lib/dock.js): its place, icon size and hiding are Dash to
+    // Dock's own keys; the transparency and the springy icons are Vilna's.
+    _dockPage(settings) {
+        const d = dockText(GLib.get_language_names());
+        const page = new Adw.PreferencesPage({title: d.page, icon_name: 'user-desktop-symbolic'});
+        const source = Gio.SettingsSchemaSource.get_default();
+        const dock = source?.lookup(DOCK_SCHEMA, true) ? new Gio.Settings({schema_id: DOCK_SCHEMA}) : null;
+        const ids = [];
+        const timeouts = new Set();
+        page.connect('destroy', () => {
+            ids.forEach(([object, id]) => object.disconnect(id));
+            timeouts.forEach(id => GLib.source_remove(id));
+        });
+
+        // A slider in a row, named after the row for screen readers. The
+        // value is written a moment after the last move, so that the Shell
+        // does not rebuild the dock at every step.
+        const sliderRow = (title, subtitle, min, max, step, get, set, unit) => {
+            const row = new Adw.ActionRow({title, subtitle});
+            const scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, min, max, step);
+            scale.set({hexpand: true, width_request: 220, valign: Gtk.Align.CENTER, draw_value: true, digits: 0});
+            scale.set_format_value_func((_s, value) => `${Math.round(value)}${unit}`);
+            scale.update_property([Gtk.AccessibleProperty.LABEL], [title]);
+            for (let v = min; v <= max; v += (max - min) / 4)
+                scale.add_mark(Math.round(v), Gtk.PositionType.BOTTOM, null);
+            scale.set_value(get());
+            let pending = 0;
+            scale.connect('value-changed', () => {
+                if (pending)
+                    GLib.source_remove(pending);
+                timeouts.delete(pending);
+                pending = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 150, () => {
+                    timeouts.delete(pending);
+                    pending = 0;
+                    const value = Math.round(scale.get_value() / step) * step;
+                    if (value !== get())
+                        set(value);
+                    return GLib.SOURCE_REMOVE;
+                });
+                timeouts.add(pending);
+            });
+            row.add_suffix(scale);
+            row.activatable_widget = scale;
+            return [row, scale];
+        };
+
+        const look = new Adw.PreferencesGroup({title: d.groupLook});
+        const [transparencyRow, transparency] = sliderRow(d.transparency, d.transparencyHint, 0, 100, 1,
+            () => settings.get_int('dock-transparency'), v => settings.set_int('dock-transparency', v), ' %');
+        ids.push([settings, settings.connect('changed::dock-transparency',
+            () => transparency.set_value(settings.get_int('dock-transparency')))]);
+        look.add(transparencyRow);
+        if (dock) {
+            const [sizeRow, size] = sliderRow(d.size, d.sizeHint, ICON_SIZE_MIN, ICON_SIZE_MAX, ICON_SIZE_STEP,
+                () => clampIconSize(dock.get_int('dash-max-icon-size')),
+                v => dock.set_int('dash-max-icon-size', clampIconSize(v)), ' px');
+            ids.push([dock, dock.connect('changed::dash-max-icon-size',
+                () => size.set_value(clampIconSize(dock.get_int('dash-max-icon-size'))))]);
+            look.add(sizeRow);
+        }
+        const motion = new Adw.SwitchRow({title: d.motion, subtitle: d.motionHint});
+        motion.active = settings.get_string('dock-icon-motion') === 'spring';
+        motion.connect('notify::active', () => {
+            const value = motion.active ? 'spring' : 'off';
+            if (settings.get_string('dock-icon-motion') !== value)
+                settings.set_string('dock-icon-motion', value);
+        });
+        ids.push([settings, settings.connect('changed::dock-icon-motion',
+            () => (motion.active = settings.get_string('dock-icon-motion') === 'spring'))]);
+        look.add(motion);
+        page.add(look);
+
+        const place = new Adw.PreferencesGroup({title: d.groupPlace, description: dock ? '' : d.missing});
+        place.sensitive = Boolean(dock);
+        const position = new Adw.ComboRow({title: d.position, model: Gtk.StringList.new(POSITIONS.map(p => d.positions[p]))});
+        const hide = new Adw.ComboRow({title: d.hide, model: Gtk.StringList.new(HIDE_MODES.map(m => d.hides[m]))});
+        if (dock) {
+            const showPosition = () => {
+                const i = POSITIONS.indexOf(dock.get_string('dock-position'));
+                position.selected = i < 0 ? 0 : i;
+            };
+            const showHide = () => {
+                hide.selected = HIDE_MODES.indexOf(hideMode({
+                    dockFixed: dock.get_boolean('dock-fixed'), intellihide: dock.get_boolean('intellihide'),
+                }));
+            };
+            showPosition();
+            showHide();
+            position.connect('notify::selected', () => {
+                const value = POSITIONS[position.selected];
+                if (value && value !== dock.get_string('dock-position'))
+                    dock.set_string('dock-position', value);
+            });
+            hide.connect('notify::selected', () => {
+                const mode = HIDE_MODES[hide.selected];
+                if (!mode || mode === hideMode({
+                    dockFixed: dock.get_boolean('dock-fixed'), intellihide: dock.get_boolean('intellihide'),
+                }))
+                    return;
+                for (const [key, value] of Object.entries(hideKeys(mode)))
+                    dock.set_boolean(key, value);
+            });
+            ids.push([dock, dock.connect('changed::dock-position', showPosition)]);
+            for (const key of ['dock-fixed', 'intellihide'])
+                ids.push([dock, dock.connect(`changed::${key}`, showHide)]);
+        }
+        place.add(position);
+        place.add(hide);
+        page.add(place);
+        return page;
+    }
+
+    // Sounds (sounds.js, lib/soundTheme.js): the theme, all event sounds on
+    // or off (GNOME's own switch), and each sound on or off.
+    _soundsPage(settings) {
+        const s = soundText(GLib.get_language_names());
+        const sound = new Gio.Settings({schema_id: 'org.gnome.desktop.sound'});
+        const page = new Adw.PreferencesPage({title: s.page, icon_name: 'audio-speakers-symbolic'});
+
+        const themeGroup = new Adw.PreferencesGroup({title: s.groupTheme});
+        const all = new Adw.SwitchRow({title: s.all, subtitle: s.allHint});
+        sound.bind('event-sounds', all, 'active', Gio.SettingsBindFlags.DEFAULT);
+        themeGroup.add(all);
+        const themes = new Adw.ComboRow({
+            title: s.theme,
+            model: Gtk.StringList.new(SOUND_THEMES.map(theme => s.themes[theme])),
+        });
+        const showTheme = () => {
+            const i = SOUND_THEMES.indexOf(settings.get_string('sound-theme'));
+            themes.selected = i < 0 ? 0 : i;
+        };
+        showTheme();
+        themes.connect('notify::selected', () => {
+            const theme = SOUND_THEMES[themes.selected];
+            if (theme && theme !== settings.get_string('sound-theme'))
+                settings.set_string('sound-theme', theme);
+        });
+        themeGroup.add(themes);
+        page.add(themeGroup);
+
+        const events = new Adw.PreferencesGroup({title: s.groupEvents, description: s.eventsHint});
+        sound.bind('event-sounds', events, 'sensitive', Gio.SettingsBindFlags.GET);
+        const rows = new Map();
+        for (const event of SOUND_EVENTS) {
+            const row = new Adw.SwitchRow({title: s.events[event]});
+            const play = new Gtk.Button({
+                icon_name: 'media-playback-start-symbolic', tooltip_text: s.play, valign: Gtk.Align.CENTER,
+            });
+            play.add_css_class('flat');
+            play.connect('clicked', () => {
+                // The sound as the person's theme plays it now.
+                try {
+                    Gio.Subprocess.new(['canberra-gtk-play', '-i', event], Gio.SubprocessFlags.NONE);
+                } catch (e) {
+                    logError(e, 'Vilna: cannot play the sound');
+                }
+            });
+            row.add_prefix(play);
+            row.connect('notify::active', () => {
+                const off = new Set(settings.get_strv('disabled-sounds'));
+                if (row.active)
+                    off.delete(event);
+                else
+                    off.add(event);
+                const next = SOUND_EVENTS.filter(e => off.has(e));
+                if (next.join() !== settings.get_strv('disabled-sounds').join())
+                    settings.set_strv('disabled-sounds', next);
+            });
+            rows.set(event, row);
+            events.add(row);
+        }
+        const showEvents = () => {
+            const off = new Set(settings.get_strv('disabled-sounds'));
+            for (const [event, row] of rows)
+                row.active = !off.has(event);
+        };
+        showEvents();
+        const ids = [
+            settings.connect('changed::sound-theme', showTheme),
+            settings.connect('changed::disabled-sounds', showEvents),
+        ];
+        page.connect('destroy', () => ids.forEach(id => settings.disconnect(id)));
+        page.add(events);
+        return page;
     }
 }

@@ -27,8 +27,8 @@
 selector = "vilna"
 
 [section.title]
-# Заголовок блоку на головній сторінці, 10 основних мов (ADR 0009)
-uk = "Рекомендовано Vilna"
+# Заголовок блоку на головній сторінці, основні мови (ADR 0009)
+uk = "Рекомендує Вільна"
 en = "Recommended by Vilna"
 es = "Recomendado por Vilna"
 pl = "Polecane przez Vilna"
@@ -38,6 +38,11 @@ it = "Consigliato da Vilna"
 ro = "Recomandat de Vilna"
 cs = "Doporučeno Vilnou"
 lt = "Rekomenduoja Vilna"
+ca = "Recomanat per Vilna"
+"ca@valencia" = "Recomanat per Vilna"
+gl = "Recomendado por Vilna"
+eu = "Vilnak gomendatua"
+pt = "Recomendado pelo Vilna"
 
 [categories]
 work = "Робота"
@@ -500,12 +505,12 @@ default = false
 why = "Контейнери Podman без командного рядка."
 
 [[app]]
-id = "me.iepure.devtoolbox"
+id = "dev.zed.Zed"
 category = "development"
-license = "GPL-3.0-or-later"
-source = "flathub-verified"
+license = "AGPL-3.0-or-later AND Apache-2.0 AND GPL-3.0-or-later"
+source = "flathub-community"
 default = false
-why = "Дрібні інструменти розробника: JSON, Base64, хеші, регулярні вирази."
+why = "Швидкий вільний редактор коду з AI-помічником; неофіційна збірка спільноти Flathub (рішення Denys 27.11.2026)."
 
 # ---------------------------------------------------------------- Система і безпека
 

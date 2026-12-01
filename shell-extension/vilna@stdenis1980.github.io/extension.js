@@ -4,8 +4,9 @@
 //
 // It runs in three session modes:
 //  - user: everything (password layout, Gloxi above, Gloxi at the right
-//    edge, Gloxi strip, D-Bus, the VPN offer after a Wi-Fi login page,
-//    the light or dark Vilna colours of the dock, Vilna's window motion and rubber windows, the desktop widgets);
+//    edge, the Gloxi side panel, D-Bus, the VPN offer after a Wi-Fi login page,
+//    the light or dark Vilna colours of the dock, its transparency and springy icons, Vilna's window motion and rubber windows, the desktop widgets,
+//    the sound theme, one notification after an automatic rollback of an update);
 //  - unlock-dialog: kept enabled while the screen is locked, so the
 //    password field of the lock screen gets the Latin layout too;
 //  - gdm: the login screen, where only the password layout runs.
@@ -15,12 +16,16 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {ColorSchemeClass} from './colorScheme.js';
 import {Dock} from './dock.js';
+import {DockLook} from './dockLook.js';
+import {DockMotion} from './dockMotion.js';
 import {KeepAbove} from './keepAbove.js';
 import {PanelPlacement} from './panel.js';
 import {PasswordLayout} from './passwordLayout.js';
+import {RollbackNotice} from './rollbackNotice.js';
 import {VilnaShellService} from './dbus.js';
 import {VpnOffer} from './vpnOffer.js';
 import {WindowMotion} from './windowMotion.js';
+import {Sounds} from './sounds.js';
 import {Wobble} from './wobble.js';
 import {Widgets} from './widgets.js';
 
@@ -60,12 +65,16 @@ export default class VilnaExtension extends Extension {
         this._userParts = [
             new KeepAbove(this._settings),
             new PanelPlacement(this._settings),
-            new Dock(this._settings),
+            new Dock(this._settings, this.dir),
             new VilnaShellService(this._settings),
             new VpnOffer(this._settings),
+            new RollbackNotice(this._settings),
             new ColorSchemeClass(),
+            new DockLook(this._settings),
+            new DockMotion(this._settings),
             new WindowMotion(this._settings),
             new Wobble(this._settings),
+            new Sounds(this._settings),
             new Widgets(this._settings, () => this.openPreferences(), this.dir),
         ];
         for (const part of this._userParts)

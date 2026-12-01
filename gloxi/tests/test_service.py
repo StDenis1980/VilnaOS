@@ -12,8 +12,9 @@ from pathlib import Path
 import pytest
 from fake_server import FakeLlamaServer
 from helpers import make_conversation
-from test_gui_controller import RecordingView, sync
+from test_gui_controller import FIRST, RecordingView, sync
 
+from gloxi import ai_notice
 from gloxi.gui.controller import ChatController
 from gloxi.gui.remote import RemoteController, ServiceError, window_language
 from gloxi.service import EventView, Service, bind, inherited_listener, service_socket
@@ -82,7 +83,7 @@ def test_answer_streams_to_the_window_in_order(running):
     assert remote.submit("  привіт ")
     assert wait_for(lambda: ("busy", False) in view.events[1:])
     assert view.events[:3] == [("busy", True), ("user", "привіт"), ("start", "On this computer")]
-    assert view.answer() == "Привіт, я Gloxi."
+    assert view.answer() == FIRST + "Привіт, я Gloxi."
     assert view.kinds()[-2:] == ["finish", "busy"]
     assert not remote.busy
     # The conversation lives in the service.
@@ -125,6 +126,109 @@ def test_a_new_window_takes_over(running):
     assert second.submit("ти тут?")
     assert wait_for(lambda: ("finish",) in second_view.events)
     assert ("finish",) not in first_view.events
+
+
+class PanelClient:
+    """The Shell's side panel, as a raw client: hello with client=panel, events kept."""
+
+    def __init__(self, path):
+        self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        self.sock.connect(str(path))
+        self.events: list[dict] = []
+        self.results: dict[int, dict] = {}
+        self._reader = threading.Thread(target=self._read, daemon=True)
+        self._reader.start()
+        self.send(1, "hello", {"client": "panel", "language": "uk_UA.UTF-8"})
+        assert wait_for(lambda: 1 in self.results)
+
+    def send(self, rid, method, params=None):
+        line = {"id": rid, "method": method, "params": params or {}}
+        self.sock.sendall((json.dumps(line) + "\n").encode())
+
+    def _read(self):
+        buf = b""
+        while True:
+            try:
+                chunk = self.sock.recv(65536)
+            except OSError:
+                return
+            if not chunk:
+                return
+            buf += chunk
+            while b"\n" in buf:
+                raw, buf = buf.split(b"\n", 1)
+                msg = json.loads(raw)
+                if "event" in msg:
+                    self.events.append(msg)
+                else:
+                    self.results[msg["id"]] = msg
+
+    def names(self):
+        return [e["event"] for e in self.events]
+
+    def close(self):
+        self.sock.close()
+
+
+def test_the_panel_and_the_window_see_the_same_conversation(running):
+    r = running()
+    remote, view = r.client()
+    panel = PanelClient(r.path)
+    assert panel.results[1]["result"]["protocol"] >= 2
+    panel.send(2, "chat.submit", {"text": "з панелі"})
+    assert wait_for(lambda: "finish_answer" in panel.names() and ("finish",) in view.events)
+    assert {"event": "user_message", "text": "з панелі"} in panel.events
+    assert ("user", "з панелі") in view.events
+    # Neither took the other's place.
+    assert "replaced" not in panel.names()
+    assert ("note", "Gloxi is open in another window.") not in view.events
+    # And the window still talks.
+    assert remote.submit("а з вікна?")
+    assert wait_for(lambda: {"event": "user_message", "text": "а з вікна?"} in panel.events)
+    panel.close()
+
+
+def test_a_new_panel_takes_over_from_the_old_panel_only(running):
+    r = running()
+    _remote, view = r.client()
+    first = PanelClient(r.path)
+    second = PanelClient(r.path)
+    assert wait_for(lambda: "replaced" in first.names())
+    assert "replaced" not in second.names()
+    assert ("note", "Gloxi is open in another window.") not in view.events
+    first.close()
+    second.close()
+
+
+def test_hello_refuses_an_unknown_client(running):
+    r = running()
+    [answer] = raw_exchange(
+        r.path, {"id": 1, "method": "hello", "params": {"client": "everything"}}
+    )
+    assert answer["error"]["code"] == "bad_params"
+
+
+def test_a_link_opens_only_where_the_person_last_wrote():
+    view = EventView()
+    window, window_far = socket.socketpair()
+    panel, panel_far = socket.socketpair()
+    for s in (window_far, panel_far):
+        s.settimeout(0.2)
+    view.attach(window, "window")
+    view.attach(panel, "panel")
+    view.touch(window)
+    view.open_uri("https://vilnaos.com/")
+    view.show_note("для обох")
+    got_window = window_far.recv(65536).decode()
+    got_panel = panel_far.recv(65536).decode()
+    assert "open_uri" in got_window and "для обох" in got_window
+    assert "open_uri" not in got_panel and "для обох" in got_panel
+    # The window goes away: the panel is the one now.
+    view.detach(window)
+    view.open_uri("https://vilnaos.com/")
+    assert "open_uri" in panel_far.recv(65536).decode()
+    for s in (window, window_far, panel, panel_far):
+        s.close()
 
 
 def test_somebody_else_gets_no_answer(running):
@@ -191,7 +295,7 @@ def test_the_window_hears_when_the_service_goes_away(running):
     remote, view = r.client()
     r.close()
     # Closing the listener does not end live connections: end it from the service side.
-    conn = r.view._conn
+    conn = r.view._conns["window"]
     conn.shutdown(socket.SHUT_RDWR)
     assert wait_for(lambda: any(e[0] == "error" for e in view.events))
     assert not remote.submit("є хто?")  # nothing to reconnect to
@@ -343,8 +447,15 @@ def test_a_window_opened_again_shows_the_kept_conversation(running):
     # Build14.10: the window opened again was empty, yet gloxid remembered.
     remote, view = r.client(session=lambda: "4")
     assert wait_for(lambda: ("finish",) in view.events)
-    assert view.events[:2] == [("user", "привіт"), ("start", "Gloxi")]
-    assert view.answer() == "Привіт, я Gloxi."
+    # It starts again with Gloxi saying it is an AI (ADR 0033).
+    assert view.events[:5] == [
+        ("start", "Gloxi"),
+        ("piece", ai_notice.notice()),
+        ("finish",),
+        ("user", "привіт"),
+        ("start", "Gloxi"),
+    ]
+    assert view.answer() == ai_notice.notice() + "Привіт, я Gloxi."
     # Shown once: a reconnect does not show it twice.
     remote.close()
     remote._closed = False
@@ -365,7 +476,7 @@ def test_hello_sends_back_only_what_was_said_and_not_too_much(running):
     ]
     assert r.service.history() == [
         {"role": "user", "text": "нове"},
-        {"role": "assistant", "text": "відповідь"},
+        {"role": "assistant", "text": "відповідь", "mark": ai_notice.mark()},
     ]
 
 
@@ -403,11 +514,48 @@ def test_the_local_model_keeps_idle_slots_cached():
     assert "--no-cache-idle-slots" in exec_start
 
 
+def test_the_local_model_reads_the_prompt_on_the_graphics_chip():
+    # On the processor Gloxi reads ~44 tokens a second, and a turn with a long
+    # prompt waited 20-30 s; Vulkan on Iris Xe reads 141 (24.11.2026).
+    unit = (Path(__file__).resolve().parents[1] / "systemd" / "vilna-llm.service").read_text()
+    exec_start = unit.split("ExecStart=", 1)[1].split("\nWorkingDirectory=", 1)[0]
+    assert "--n-gpu-layers 99" in exec_start
+    # Without the group the sandboxed user cannot open /dev/dri/renderD*.
+    assert "\nSupplementaryGroups=render\n" in unit
+    assert "\nCacheDirectory=vilna-llm\n" in unit
+    assert "\nEnvironment=XDG_CACHE_HOME=%C/vilna-llm\n" in unit
+    assert unit.count("\nMemoryLow=65%\n") == 1
+
+
+GLOXI_SPEC = Path(__file__).resolve().parents[2] / "obs" / "packages" / "gloxi" / "gloxi.spec"
+
+
+@pytest.mark.skipif(not GLOXI_SPEC.is_file(), reason="needs the repository's obs/")
+def test_the_package_brings_the_vulkan_backend():
+    assert "\nRequires:       libggml-vulkan\n" in GLOXI_SPEC.read_text()
+
+
 def test_the_local_model_keeps_its_weights_in_memory():
     # On 8 GB the browser pushed the weights out and the first answer took
-    # 17 s instead of 6.5 s (image/docs/low-memory-check.md).
+    # 36 s instead of 6.8 s (image/docs/low-memory-check.md). A share of the RAM,
+    # not a fixed size: a fixed 5G choked a 6 GB computer (PSI full 47 %).
     unit = Path(__file__).resolve().parents[1] / "systemd" / "vilna-llm.service"
-    assert "\nMemoryLow=5G\n" in unit.read_text()
+    assert "\nMemoryLow=65%\n" in unit.read_text()
+
+
+def test_system_slice_lets_the_model_keep_its_protection():
+    # cgroup v2 protects a unit only up to its parent slice, and system.slice
+    # has memory.low=0: without this drop-in MemoryLow of vilna-llm did
+    # nothing on Build16.22 (memory.events "low 0").
+    systemd = Path(__file__).resolve().parents[1] / "systemd"
+    unit = (systemd / "vilna-llm.service").read_text()
+    assert "\nSlice=" not in unit
+    drop_in = (systemd / "system.slice.d" / "50-vilna-llm.conf").read_text()
+    assert "\n[Slice]\nMemoryLow=65%\n" in drop_in
+    # The slice must protect as much as the service asks for, no less.
+    service_low = unit.split("\nMemoryLow=", 1)[1].split("\n", 1)[0]
+    slice_low = drop_in.split("\nMemoryLow=", 1)[1].split("\n", 1)[0]
+    assert service_low == slice_low
 
 
 # -- text.translate (the weather warnings of the Shell extension) -------------------
@@ -434,10 +582,12 @@ def test_translate_asks_the_local_model_alone(running):
             "params": {"text": "Orange warning: strong wind.", "language": "uk"},
         },
     )
-    assert answer["result"] == {
-        "text": "Помаранчеве попередження: сильний вітер.",
-        "language": "uk",
-    }
+    result = answer["result"]
+    assert result["text"] == "Помаранчеве попередження: сильний вітер."
+    assert result["language"] == "uk"
+    # The model wrote it, so it carries the same mark as a chat answer (ADR 0033).
+    assert result["mark"]["ai_generated"] is True
+    assert result["mark"]["model_location"] == "local"
     [request] = model.requests
     assert "Ukrainian" in request["messages"][0]["content"]
     assert request["messages"][1] == {"role": "user", "content": "Orange warning: strong wind."}
@@ -491,3 +641,44 @@ def test_a_translation_drops_thinking_and_refuses_an_empty_answer():
         fake_translator(FakeLlamaServer("<think>hmm</think>"))("Fog.", "uk")
     with pytest.raises(ValueError):
         translate(None, "Fog.", "xx")
+
+
+def test_the_window_hands_the_installers_vpn_choice_to_gloxid(running, tmp_path):
+    """VM Build12.9: gloxid runs with ProtectHome=yes and its own state, so the
+    wizard's file in the person's home is handed on by the window."""
+    from test_vpn_intro import FakeHerkos as FakeVpn
+
+    from gloxi.vpn_intro import MULLVAD_APP, VpnIntro
+
+    r = running()
+    service_state = tmp_path / "service" / "vpn-intro.json"
+    r.controller.vpn = VpnIntro(FakeVpn(tunnels=(0, 1)), path=service_state)
+    home_state = tmp_path / "home" / "vpn-intro.json"
+    home_state.parent.mkdir()
+    home_state.write_text('{"status": "chosen", "choice": "mullvad"}')
+    remote, view = r.client(vpn_state=home_state)
+    assert remote.offer_intro()
+    assert wait_for(lambda: ("launch", MULLVAD_APP) in view.events)
+    assert "You chose this while installing Vilna." in view.answer()
+    assert json.loads(home_state.read_text())["status"] == "handed"
+    # Not handed again: the next start finds nothing to send.
+    assert json.loads(service_state.read_text())["choice"] == "mullvad"
+
+
+def test_gloxid_keeps_its_own_vpn_talk_over_a_handed_choice(running, tmp_path):
+    from test_vpn_intro import FakeHerkos as FakeVpn
+
+    from gloxi.vpn_intro import VpnIntro
+
+    r = running()
+    service_state = tmp_path / "vpn-service.json"
+    service_state.write_text('{"status": "declined", "time": 1}')
+    r.controller.vpn = VpnIntro(FakeVpn(), path=service_state)
+    answers = raw_exchange(
+        r.path,
+        {"id": 1, "method": "chat.offer_intro", "params": {"vpn_chosen": "proton"}},
+        {"id": 2, "method": "chat.offer_intro", "params": {"vpn_chosen": "nordvpn"}},
+    )
+    assert answers[0]["result"]["vpn_adopted"] is False
+    assert answers[1]["error"]["code"] == "bad_params"
+    assert json.loads(service_state.read_text())["status"] == "declined"

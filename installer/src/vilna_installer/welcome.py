@@ -86,6 +86,8 @@ CSS = """
     border: 1px solid alpha(@view_fg_color, 0.14); }
 .vilna-glass { background-color: alpha(@window_bg_color, 0.72);
     border: 1px solid alpha(@view_fg_color, 0.14); font-weight: 700; padding: 10px 18px; }
+/* The theme button sits over the ornament: opaque, so its beads do not show through. */
+.vilna-theme.vilna-glass { background-color: @window_bg_color; padding: 10px; }
 .vilna-lang:checked { background-color: @accent_bg_color; color: @accent_fg_color;
     border-color: transparent; }
 .vilna-other { font-weight: 700; border-radius: 12px; padding: 6px 16px;
@@ -144,6 +146,7 @@ class Welcome(Adw.ApplicationWindow):
         super().__init__(application=app)
         self.plan_path = plan_path
         self.texts = start.Texts(language)
+        start.gtk_language(language)
         self.locale: str | None = None  # set only by «Other languages»
         self.own_name, self.translated_name = language_names()
         self.others: list[tuple[str, str]] | None = None
@@ -344,6 +347,7 @@ class Welcome(Adw.ApplicationWindow):
         if button.get_active():
             self.locale = None
             self.texts = start.Texts(code)
+            start.gtk_language(code)
             self._relabel()
 
     def _ui_locale(self) -> str:
@@ -408,6 +412,7 @@ class Welcome(Adw.ApplicationWindow):
             button.set_active(False)
         self.locale = loc
         self.texts = start.Texts(code)
+        start.gtk_language(loc)  # GTK has words in more languages than ours
         self._relabel()
 
     def _show_theme(self) -> None:
@@ -423,6 +428,8 @@ class Welcome(Adw.ApplicationWindow):
         self.chip.set_label(_(start.RELEASE_CHIP))
         self.lead.set_label(_(start.LEAD))
         self.reader_label.set_label(_(start.SCREEN_READER))
+        # A button with an icon and a label inside has no name of its own.
+        self.reader.update_property([Gtk.AccessibleProperty.LABEL], [_(start.SCREEN_READER)])
         self.theme.relabel()
         self.without.set_label(_(start.WITHOUT))
         self.with_gloxi.set_label(_(start.WITH_GLOXI))

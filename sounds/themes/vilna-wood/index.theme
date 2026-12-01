@@ -1,0 +1,21 @@
+[Sound Theme]
+Name=Vilna Wood
+Name[uk]=Вільна Дерево
+Name[es]=Vilna Madera
+Name[pl]=Vilna Drewno
+Name[de]=Vilna Holz
+Name[fr]=Vilna Bois
+Name[it]=Vilna Legno
+Name[ro]=Vilna Lemn
+Name[cs]=Vilna Dřevo
+Name[lt]=Vilna Medis
+Name[ca]=Vilna Fusta
+Name[ca@valencia]=Vilna Fusta
+Name[gl]=Vilna Madeira
+Name[eu]=Vilna Egurra
+Name[pt]=Vilna Madeira
+Inherits=freedesktop
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo

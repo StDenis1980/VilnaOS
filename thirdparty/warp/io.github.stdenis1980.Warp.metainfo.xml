@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<component type="desktop-application">
+  <id>io.github.stdenis1980.Warp</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>AGPL-3.0-only AND LicenseRef-proprietary=https://www.warp.dev/terms-of-service</project_license>
+
+  <name>Warp</name>
+  <summary>Terminal with AI agents by Warp, official app in a Vilna package</summary>
+  <summary xml:lang="uk">Термінал з AI-агентами від Warp, офіційна програма в пакунку системи Вільна</summary>
+
+  <!-- The packager, not the vendor: with the vendor's icon, the vendor's
+       name here reads as an official package in GNOME Software (PR #233). -->
+  <developer id="io.github.stdenis1980">
+    <name>Vilna OS (packaging of Warp’s app)</name>
+    <name xml:lang="uk">Вільна (пакунок програми Warp)</name>
+  </developer>
+
+  <description>
+    <p>
+      Warp is a terminal with blocks of commands and output, an editor for the command line and AI agents that can run commands for you. This package is not made by Warp. It is a small wrapper by Vilna OS: when you install it, your computer downloads Warp’s own Linux app from Warp’s apt repository and checks that it is exactly the published file.
+    </p>
+    <p xml:lang="uk">
+      Warp — термінал із блоками команд і виводу, редактором командного рядка й AI-агентами, які можуть запускати команди за вас. Цей пакунок зробив не Warp. Це невелика обгортка від системи Вільна: під час встановлення ваш комп'ютер завантажує власну програму Warp для Linux зі сховища apt Warp і перевіряє, що це саме опублікований файл.
+    </p>
+    <p>
+      Warp’s client is open source under the AGPL; its AI features and accounts are Warp’s service under Warp’s terms, and what you send to them goes to Warp’s servers. The terminal opens your own shell on the system, with your files and programs.
+    </p>
+    <p xml:lang="uk">
+      Клієнт Warp має відкритий код під AGPL; функції AI і облікові записи — це служба Warp за умовами Warp, і те, що ви їм надсилаєте, йде на сервери Warp. Термінал відкриває вашу власну оболонку в системі, з вашими файлами й програмами.
+    </p>
+  </description>
+
+  <launchable type="desktop-id">io.github.stdenis1980.Warp.desktop</launchable>
+  <url type="homepage">https://www.warp.dev/</url>
+  <url type="vcs-browser">https://github.com/StDenis1980/VilnaOS/tree/main/thirdparty/warp</url>
+  <url type="bugtracker">https://github.com/StDenis1980/VilnaOS/issues</url>
+
+  <provides>
+    <binary>warp</binary>
+  </provides>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
+  <requires>
+    <internet>always</internet>
+  </requires>
+  <categories>
+    <category>System</category>
+    <category>TerminalEmulator</category>
+  </categories>
+  <content_rating type="oars-1.1"/>
+
+  <releases>
+
+    <release version="0.2026.11.18.08.17.stable.06" date="2026-11-30"/>
+  </releases>
+</component>

@@ -93,9 +93,14 @@ def test_send_builds_the_message_from_its_arguments_only(box):
     assert msg["Bcc"] is None  # never in the message itself
     assert msg["In-Reply-To"] == "<demo2@example.net>"
     assert msg.get_body().get_content().replace("\r\n", "\n") == "Yes, see you at 13:00.\n\nOla\n"
-    # Exactly these headers, nothing Gloxi did not give or the dialog did not show.
+    # Exactly these headers, nothing Gloxi did not give or the dialog did not
+    # show, except the marks that an AI wrote it (ADR 0033).
+    assert msg["X-AI-Generated"] == "yes"
+    assert msg["X-Digital-Source-Type"].endswith("/trainedAlgorithmicMedia")
     assert sorted(k.lower() for k in msg) == sorted(
         [
+            "x-ai-generated",
+            "x-digital-source-type",
             "from",
             "to",
             "subject",
@@ -175,6 +180,9 @@ def test_a_draft_is_saved_and_undone(box):
         "unread": 0,
     }
     assert box.store.outbox == []  # a draft is not sent
+    # Marked as written by an AI, like a message sent (ADR 0033).
+    (draft,) = box.store.boxes[DEMO_ACCOUNT]["Drafts"]
+    assert parsed(draft.raw)["X-AI-Generated"] == "yes"
     undone = box.restore(**out["undo_arguments"])
     assert undone["removed"] is True
     assert box.list_messages(folder="Drafts")["total"] == 0
@@ -239,3 +247,23 @@ def test_broken_mail_does_not_break_reading():
 
 def test_html_text_ignores_broken_markup():
     assert html_text("<p>a<p>b</div><").startswith("a\nb")
+
+
+def test_sending_a_reply_takes_its_own_draft_out_of_drafts(box):
+    reply = {
+        "account": DEMO_ACCOUNT,
+        "to": ["marta@example.com"],
+        "subject": "Re: Lunch on Friday?",
+        "text": "Yes.",
+    }
+    saved = box.save_draft(**reply)
+    assert [m["subject"] for m in box.list_messages(folder="Drafts")["messages"]] == [
+        "Re: Lunch on Friday?"
+    ]
+    out = box.send(**reply, replaces_draft=saved["message_id"])
+    assert out["sent"] is True and out["draft_removed"] is True
+    assert box.list_messages(folder="Drafts")["messages"] == []
+    # Only a draft Gloxi wrote; what is sent is built from the arguments alone.
+    with pytest.raises(MailError, match="replaces_draft"):
+        box.send(**reply, replaces_draft="<demo2@example.net>")
+    assert box.send(**reply, replaces_draft=saved["message_id"])["draft_removed"] is False

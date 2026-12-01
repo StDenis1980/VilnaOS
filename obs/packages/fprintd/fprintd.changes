@@ -1,0 +1,10 @@
+-------------------------------------------------------------------
+Mon Nov 30 21:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Initial package: fprintd 1.94.5, as in Tumbleweed, with
+  vilna-fingerprint-conf.patch: pam_fprintd takes its tries and
+  timeout from /etc/vilna/fingerprint.conf, 5 tries and 30 seconds
+  by default (upstream: 3 and 30)
+- vilna-fingerprint-settings (/usr/libexec/vilna/fingerprint-settings)
+  shows and writes the file; writing goes through pkexec
+  (org.vilna.fingerprint.settings)

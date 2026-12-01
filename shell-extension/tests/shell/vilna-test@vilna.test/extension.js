@@ -4,14 +4,17 @@
 // next to the Vilna extension, drives it, and writes PASS/FAIL lines to
 // $VILNA_TEST_OUT. Never installed outside the test.
 
+import Atk from 'gi://Atk';
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Meta from 'gi://Meta';
+import Shell from 'gi://Shell';
 import St from 'gi://St';
 
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import * as MessageTray from 'resource:///org/gnome/shell/ui/messageTray.js';
 import * as Keyboard from 'resource:///org/gnome/shell/ui/status/keyboard.js';
 
 const UUID = 'vilna@stdenis1980.github.io';
@@ -322,10 +325,138 @@ async function windows() {
     const [mx, mw, mh] = [0, 1920, 1080];
     check('monitor is 1920x1080', [Main.layoutManager.primaryMonitor.width, Main.layoutManager.primaryMonitor.height], [mw, mh]);
     const top = workArea()[1];
-    settings.set_boolean('gloxi-dock', true);
+    await sidePanel(settings, [mx, mw, mh, top]);
+    findWindow(GLOXI).minimize();
     await sleep(800);
+    check('motion: minimise in 450 ms', lastEase(GLOXI), [450, Mode.EASE_IN_OUT_CUBIC]);
+    findWindow(GLOXI).unminimize();
+    await sleep(800);
+    check('motion: unminimise in 450 ms', lastEase(GLOXI), [450, Mode.EASE_IN_OUT_CUBIC]);
+    check('motion: shown window settled', [findWindow(GLOXI).get_compositor_private()?.opacity,
+        findWindow(GLOXI).get_compositor_private()?.scale_x], [255, 1]);
+    findWindow(GLOXI).delete(global.get_current_time());
+    await sleep(1500);
+    check('motion: close in 196 ms', lastEase(GLOXI), [196, Mode.EASE_IN_CUBIC]);
+}
+
+const theDock = () => Main.extensionManager.lookup(UUID)?.stateObj?._userParts
+    ?.find(p => p.constructor.name === 'Dock') ?? null;
+
+// A whole-screen picture for the design review, when VILNA_TEST_SHOTS names
+// a folder (tests/shell/run.sh passes it on).
+async function shot(name) {
+    const dir = GLib.getenv('VILNA_TEST_SHOTS');
+    if (!dir)
+        return;
+    await sleep(600);
+    const file = Gio.File.new_for_path(`${dir}/${name}.png`);
+    const stream = file.replace(null, false, Gio.FileCreateFlags.NONE, null);
+    const shooter = new Shell.Screenshot();
+    await new Promise(resolve => shooter.screenshot(false, stream, (s, result) => {
+        try {
+            s.screenshot_finish(result);
+        } catch (e) {
+            console.warn(`vilna test: no screenshot: ${e.message}`);
+        }
+        stream.close(null);
+        resolve();
+    }));
+}
+
+// Stage B: the side panel the Shell draws in the strip, talking to gloxid.
+async function sidePanel(settings, [mx, mw, mh, top]) {
+    const seat = Clutter.get_default_backend().get_default_seat();
+    const keyboard = seat.create_virtual_device(Clutter.InputDeviceType.KEYBOARD_DEVICE);
+    const pointer = seat.create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
+    const press = async (...keys) => {
+        for (const k of keys)
+            keyboard.notify_keyval(GLib.get_monotonic_time(), k, Clutter.KeyState.PRESSED);
+        for (const k of [...keys].reverse())
+            keyboard.notify_keyval(GLib.get_monotonic_time(), k, Clutter.KeyState.RELEASED);
+        await sleep(400);
+    };
+    const click = async actor => {
+        const [x, y] = actor.get_transformed_position();
+        const [w, h] = actor.get_transformed_size();
+        pointer.notify_absolute_motion(GLib.get_monotonic_time(), x + w / 2, y + h / 2);
+        await sleep(300);
+        const picked = () => global.stage.get_actor_at_pos(Clutter.PickMode.REACTIVE, x + w / 2, y + h / 2);
+        if (!await waitFor(() => actor.contains(picked()), 3000))
+            lines.push(`NOTE click: under the pointer ${picked()?.constructor?.name} ${picked()?.name} ${picked()?.style_class}, panel open ${theDock()?.panel !== null}`);
+        pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.PRESSED);
+        await sleep(100);
+        pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.RELEASED);
+        await sleep(600);
+    };
+    const panelFocused = () => {
+        const focus = global.stage.get_key_focus();
+        return Boolean(focus && theDock()?.panel?.contains(focus));
+    };
+    const dock = theDock();
+
+    settings.set_boolean('gloxi-dock', true);
+    await sleep(500);
+    check('side panel: closed until opened', [dockPanel(), workArea()[2]], [null, mw]);
+    const button = Main.panel.statusArea['vilna-gloxi-panel'];
+    check('side panel: a button in the top bar with a name', Boolean(button?.accessible_name), true);
+
+    findWindow(OTHER).activate(global.get_current_time());
+    await sleep(300);
+    await press(Clutter.KEY_Super_L, Clutter.KEY_g);
+    await sleep(600);
+    check('side panel: Super+G opens it', settings.get_boolean('gloxi-panel-open'), true);
     check('strip: work area without it', workArea(), [mx, top, 1600, mh - top]);
     check('strip: panel below the top bar', dockPanel(), [1600, top, 320, mh - top]);
+    const view = dock.view;
+    check('side panel: said hello to gloxid as the panel', panelRequests[0]?.params?.client ?? null, 'panel');
+    // It starts again with Gloxi saying it is an AI (ADR 0033).
+    check('side panel: the kept conversation, only what was said',
+        await waitFor(() => view.chat.lines.length === 3, 3000) && view.chat.lines.map(l => `${l.kind}: ${l.text}`),
+        [`gloxi: ${view._t.aiNotice}`, 'user: Що сьогодні?', 'gloxi: О 15:00 зустріч з Дмитром.']);
+    check('side panel: ready to type', panelFocused(), true);
+    check('side panel: the field\'s name starts with what it shows',
+        Boolean(view.entry.accessible_name) && view.entry.hint_text.startsWith(view.entry.accessible_name), true);
+
+    // What Orca would read: the list's ATK notifications (AT-SPI Announcement).
+    const heard = [];
+    const listAccessible = view._list.get_accessible();
+    const hearing = listAccessible.connect('notification', (_a, words, politeness) => heard.push([words, politeness]));
+    view.entry.set_text('Увімкни темну тему');
+    await press(Clutter.KEY_Return);
+    check('side panel: Enter sends, the answer streams in',
+        await waitFor(() => view.chat.lines.length === 6 && !view.chat.busy, 3000) &&
+            view.chat.lines.slice(3).map(l => `${l.kind}: ${l.text}`),
+        ['user: Увімкни темну тему', 'gloxi: Готово: темну тему ввімкнено.', 'action: Settings: dark theme']);
+    check('side panel: the field is empty again', view.entry.get_text(), '');
+    // The field grows with long text, up to a few lines, and Shift+Enter
+    // starts a new line instead of sending (Build12.29: one short line).
+    const oneLine = view.fieldHeight;
+    view.entry.set_text('Нагадай мені завтра зранку '.repeat(3).trim());
+    await sleep(300);
+    const grown = view.fieldHeight;
+    view.entry.set_text('рядок\n'.repeat(60).trim());
+    await sleep(300);
+    const tall = view.fieldHeight;
+    check(`side panel: the field grows with long text, then stops growing (${oneLine}, ${grown}, ${tall} px)`,
+        [grown > oneLine * 1.5, tall > grown, tall < 400], [true, true, true]);
+    view.entry.set_text('перший рядок');
+    view.entry.clutter_text.set_cursor_position(-1);
+    const sent = panelRequests.filter(r => r.method === 'chat.submit').length;
+    await press(Clutter.KEY_Shift_L, Clutter.KEY_Return);
+    check('side panel: Shift+Enter starts a new line and sends nothing',
+        [view.entry.get_text(), panelRequests.filter(r => r.method === 'chat.submit').length],
+        ['перший рядок\n', sent]);
+    view.entry.set_text('');
+    await sleep(300);
+    check('side panel: empty, the field is one line again', view.fieldHeight, oneLine);
+    // The card as soon as the action is done, the answer once it is finished.
+    check('side panel: a screen reader hears the card, then the whole answer once',
+        heard.map(([w]) => w), ['Settings: dark theme · Done', 'Gloxi: Готово: темну тему ввімкнено.']);
+    check('side panel: politely', heard.every(([, p]) => p === Atk.Live.POLITE), true);
+    check('side panel: the owl is ready again, and says so', [view.chat.state, Boolean(view.actor.accessible_description)],
+        ['idle', true]);
+    check('side panel: the owl picture is there', view._owl.gicon?.get_file?.().query_exists(null) ?? false, true);
+
     const other = findWindow(OTHER);
     if (Meta.MaximizeFlags)
         other.maximize(Meta.MaximizeFlags.BOTH); // GNOME 46-48
@@ -337,24 +468,153 @@ async function windows() {
     Main.notify('Vilna test', 'Banner');
     await sleep(800);
     check('strip: banners laid out left of it', Main.messageTray.width, 1600);
+    await shot('gloxi-side-panel-light');
+    const iface = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
+    iface.set_string('color-scheme', 'prefer-dark');
+    await shot('gloxi-side-panel-dark');
+    iface.reset('color-scheme');
+
+    // Gloxi's own notifications: in the panel while it is open, no banner.
+    const gloxiSource = new MessageTray.Source({
+        title: 'Gloxi', policy: new MessageTray.NotificationApplicationPolicy('io.github.stdenis1980.Gloxi'),
+    });
+    Main.messageTray.add(gloxiSource);
+    const reminder = new MessageTray.Notification({source: gloxiSource, title: 'Нагадування', body: 'Зустріч о 15:00'});
+    gloxiSource.addNotification(reminder);
+    await sleep(300);
+    check('side panel: a Gloxi notification shows in it', view.chat.lines.at(-1), {kind: 'notice', text: 'Нагадування: Зустріч о 15:00'});
+    check('side panel: and gets no banner', [reminder.acknowledged, Main.messageTray._notification === reminder,
+        Main.messageTray._notificationQueue?.includes(reminder) ?? false], [true, false, false]);
+    check('side panel: it stays in the notification list', gloxiSource.notifications.includes(reminder), true);
+    check('side panel: a screen reader hears it instead of the banner', heard.at(-1)?.[0], 'Нагадування: Зустріч о 15:00');
+    // The same with the focus in a window, not in the panel (Build12.26:
+    // nothing was read then, and the panel stopped reading gloxid).
+    global.stage.set_key_focus(null);
+    findWindow(OTHER).activate(global.get_current_time());
+    await sleep(300);
+    const away = new MessageTray.Notification({source: gloxiSource, title: 'Нагадування', body: 'Обід о 13:00'});
+    gloxiSource.addNotification(away);
+    await sleep(300);
+    check('side panel: focus in a window, a Gloxi notification is still read, and no banner',
+        [panelFocused(), heard.at(-1)?.[0], away.acknowledged], [false, 'Нагадування: Обід о 13:00', true]);
+    listAccessible.disconnect(hearing);
+
     settings.set_string('gloxi-dock-size', 'one-third');
     await sleep(800);
     check('strip: one third', dockPanel(), [1280, top, 640, mh - top]);
-    findWindow(GLOXI).minimize();
+    settings.set_string('gloxi-dock-size', 'one-sixth');
+    await sleep(500);
+
+    view.focus();
+    await sleep(200);
+    await press(Clutter.KEY_Escape);
+    await sleep(500);
+    check('side panel: Escape closes it and gives the space back',
+        [settings.get_boolean('gloxi-panel-open'), workArea()[2]], [false, mw]);
+    check('side panel: no focus left in it', panelFocused(), false);
+    const later = new MessageTray.Notification({source: gloxiSource, title: 'Gloxi', body: 'Готово'});
+    gloxiSource.addNotification(later);
+    await sleep(300);
+    check('side panel: closed, a Gloxi notification is a banner again', later.acknowledged, false);
+    gloxiSource.destroy();
+    check('side panel: the strip is gone after sliding out', await waitFor(() => dockPanel() === null, 2000), true);
+
+    // A window that is not maximised: the strut alone leaves it under the
+    // panel (Build12.29), so the panel moves it out and back.
+    const loose = findWindow(OTHER);
+    if (Meta.MaximizeFlags)
+        loose.unmaximize(Meta.MaximizeFlags.BOTH);
+    else
+        loose.unmaximize();
+    await sleep(500);
+    loose.move_resize_frame(true, 1300, 200, 500, 400);
+    const placed = await waitFor(() => loose.get_frame_rect().x === 1300, 2000);
+    const rightOf = r => r.x + r.width;
+    settings.set_boolean('gloxi-panel-open', true);
     await sleep(800);
-    check('motion: minimise in 450 ms', lastEase(GLOXI), [450, Mode.EASE_IN_OUT_CUBIC]);
-    check('strip: released while Gloxi is minimised', dockPanel(), null);
-    findWindow(GLOXI).unminimize();
+    const stripX = dockPanel()?.[0] ?? 0;
+    check('strip: a window under it moves left of it, same width',
+        placed && await waitFor(() => rightOf(loose.get_frame_rect()) <= stripX, 2000) &&
+            loose.get_frame_rect().width, 500);
+    settings.set_boolean('gloxi-panel-open', false);
+    check('strip: closed, the window goes back',
+        await waitFor(() => loose.get_frame_rect().x === 1300, 2000), true);
+    settings.set_boolean('gloxi-panel-open', true);
     await sleep(800);
-    check('motion: unminimise in 450 ms', lastEase(GLOXI), [450, Mode.EASE_IN_OUT_CUBIC]);
-    check('motion: shown window settled', [findWindow(GLOXI).get_compositor_private()?.opacity,
-        findWindow(GLOXI).get_compositor_private()?.scale_x], [255, 1]);
-    check('strip: back when Gloxi is shown', Boolean(dockPanel()), true);
-    findWindow(GLOXI).delete(global.get_current_time());
-    await sleep(1500);
-    check('motion: close in 196 ms', lastEase(GLOXI), [196, Mode.EASE_IN_CUBIC]);
-    check('strip: released when Gloxi closes', [dockPanel(), workArea()[2]], [null, mw]);
+    global.display.emit('grab-op-begin', loose, Meta.GrabOp.MOVING);
+    global.display.emit('grab-op-end', loose, Meta.GrabOp.MOVING);
+    const kept = loose.get_frame_rect().x;
+    settings.set_boolean('gloxi-panel-open', false);
+    await sleep(800);
+    check('strip: a window the person moved meanwhile stays where they left it',
+        [kept < 1300, loose.get_frame_rect().x], [true, kept]);
+    await waitFor(() => dockPanel() === null, 2000);
+
+    await setShellProperty('GloxiPanelOpen', new GLib.Variant('b', true));
+    await sleep(800);
+    check('side panel: Gloxi opens it over D-Bus', Boolean(dockPanel()), true);
+    // Wait for the state, not a set time: on a busy CI runner the virtual
+    // pointer's press can arrive after the pause, and the next click then
+    // looked like it had done nothing.
+    await click(button);
+    check('side panel: the top-bar button closes it',
+        await waitFor(() => !settings.get_boolean('gloxi-panel-open'), 3000), true);
+    await click(button);
+    check('side panel: and opens it',
+        await waitFor(() => settings.get_boolean('gloxi-panel-open'), 3000), true);
+    await sleep(300);
+    check('side panel: a new panel says hello again', panelRequests.filter(r => r.method === 'hello').length >= 2, true);
+
+    // A second monitor: the panel opens where the focused window is, and
+    // only that monitor gives up the strip, also on the edge between them.
+    if (Main.layoutManager.monitors.length > 1) {
+        settings.set_boolean('gloxi-panel-open', false);
+        await sleep(800);
+        const second = Main.layoutManager.monitors[1];
+        const away = findWindow(OTHER);
+        if (Meta.MaximizeFlags)
+            away.unmaximize(Meta.MaximizeFlags.BOTH);
+        else
+            away.unmaximize();
+        away.move_to_monitor(1);
+        away.activate(global.get_current_time());
+        await sleep(500);
+        // What Super+G and the top-bar button call (both checked above). Not
+        // the key itself: by now the layout is 'ua', which has no keysym g
+        // for the virtual keyboard to send; a real keyboard sends the key.
+        theDock().toggle();
+        await sleep(800);
+        const strip = dockPanel();
+        const area = Main.layoutManager.getWorkAreaForMonitor(1);
+        check('second monitor: the panel opens on the focused window\'s monitor',
+            Boolean(strip) && [strip[0] > second.x, strip[0] + strip[2], strip[3]],
+            [true, second.x + second.width, second.height]);
+        check('second monitor: its work area stops at the strip, the primary keeps all of its width',
+            [area.x + area.width, workArea()[2]], [strip?.[0], mw]);
+        if (Meta.MaximizeFlags)
+            away.maximize(Meta.MaximizeFlags.BOTH);
+        else
+            away.maximize();
+        await sleep(800);
+        const r = away.get_frame_rect();
+        check('second monitor: a maximised window there stays left of the strip',
+            [r.x >= second.x, r.x + r.width <= (strip?.[0] ?? 0)], [true, true]);
+        check('second monitor: ready to type there too', panelFocused(), true);
+        await press(Clutter.KEY_Escape);
+        await sleep(600);
+        check('second monitor: closed, the space comes back',
+            [settings.get_boolean('gloxi-panel-open'), Main.layoutManager.getWorkAreaForMonitor(1).width],
+            [false, second.width]);
+        away.move_to_monitor(0);
+        settings.set_boolean('gloxi-panel-open', true);
+        await sleep(800);
+    }
+
     settings.set_boolean('gloxi-dock', false);
+    await sleep(800);
+    check('side panel: off, no strip and no button',
+        [dockPanel(), workArea()[2], Boolean(Main.panel.statusArea['vilna-gloxi-panel'])], [null, mw, false]);
+    settings.reset('gloxi-panel-open');
 }
 
 const theWidgets = () => Main.extensionManager.lookup(UUID)?.stateObj?._userParts
@@ -407,30 +667,120 @@ async function locked() {
     entry.destroy();
 }
 
-// The dock's Vilna colours (colorScheme.js and stylesheet.css). Dash to
-// Dock is not installed here: a stand-in with its names takes the styles.
-async function dockColours() {
+// The dock's Vilna colours (colorScheme.js, dockLook.js, lib/dock.js) and
+// its springy icons (dockMotion.js). Dash to Dock is not installed here: a
+// stand-in with its names and shape takes the styles and the motion.
+function fakeDock(side) {
+    const container = new St.Widget({name: 'dashtodockContainer', style_class: side, layout_manager: new Clutter.BinLayout()});
+    const dash = new St.Widget({name: 'dash', layout_manager: new Clutter.BinLayout()});
+    const background = new St.Widget({style_class: 'dash-background'});
+    const dashContainer = new St.BoxLayout({name: 'dashtodockDashContainer'});
+    const boxContainer = new St.BoxLayout({name: 'dashtodockBoxContainer'});
+    const box = new St.BoxLayout();
+    dash.add_child(background);
+    dash.add_child(dashContainer);
+    dashContainer.add_child(boxContainer);
+    boxContainer.add_child(box);
+    container.add_child(dash);
+    const icons = [];
+    for (let i = 0; i < 3; i++) {
+        const button = new St.Button({track_hover: true, reactive: true});
+        button.icon = new St.Widget({style_class: 'overview-icon', width: 48, height: 48});
+        button.set_child(button.icon);
+        const item = new St.Bin({child: button});
+        box.add_child(item);
+        icons.push(button);
+    }
+    Main.uiGroup.add_child(container);
+    return {container, background, icons};
+}
+
+const dockParts = () => Main.extensionManager.lookup(UUID)?.stateObj?._userParts ?? [];
+const theDockMotion = () => dockParts().find(p => p.constructor.name === 'DockMotion') ?? null;
+
+async function dockColours(settings) {
     const iface = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
     const classes = () => ['vilna-light', 'vilna-dark'].filter(c => Main.uiGroup.has_style_class_name(c));
-    const container = new St.Widget({name: 'dashtodockContainer', style_class: 'bottom'});
-    const dash = new St.Widget({name: 'dash'});
-    const background = new St.Widget({style_class: 'dash-background'});
-    dash.add_child(background);
-    container.add_child(dash);
-    Main.uiGroup.add_child(container);
-    const colour = () => background.get_theme_node().get_background_color().to_string();
+    let {container, background} = fakeDock('bottom');
+    const colour = () => background.get_theme_node().get_background_color();
+    const rgb = () => [colour().red, colour().green, colour().blue];
 
     iface.set_string('color-scheme', 'default');
     await waitFor(() => classes().length === 1 && classes()[0] === 'vilna-light');
     check('dock: light style by default', classes(), ['vilna-light']);
-    check('dock: cream glass in the light style', colour(), '#fffcf6dc');
+    check('dock: cream glass in the light style', rgb(), [255, 252, 246]);
+    const solid = colour().alpha;
+    check('dock: the glass is nearly solid by default', solid > 200 && solid < 255, true);
     iface.set_string('color-scheme', 'prefer-dark');
     await waitFor(() => classes()[0] === 'vilna-dark');
     check('dock: dark style follows the setting', classes(), ['vilna-dark']);
-    check('dock: night glass in the dark style', colour(), '#0e1a2ed1');
+    check('dock: night glass in the dark style', rgb(), [14, 26, 46]);
+
+    // Transparency: more of it, less of the glass; 100 % leaves none.
+    settings.set_int('dock-transparency', 50);
+    check('dock: more transparent at 50 %', await waitFor(() => colour().alpha < solid && colour().alpha > 0), true);
+    settings.set_int('dock-transparency', 100);
+    check('dock: no glass at 100 %', await waitFor(() => colour().alpha === 0), true);
+    settings.set_int('dock-transparency', 0);
+    check('dock: solid at 0 %', await waitFor(() => colour().alpha === 255), true);
+    settings.reset('dock-transparency');
+    await waitFor(() => colour().alpha === solid);
+
+    // Every side takes the glass, not only the bottom.
+    container.destroy();
+    const column = () => widgetsRoot()?.x ?? null;
+    const alone = column();
+    ({container, background} = fakeDock('left'));
+    check('dock: night glass on the left too', rgb(), [14, 26, 46]);
+    check('dock: widgets keep to the right of a dock on the left',
+        await waitFor(() => column() !== null && column() >= alone + container.width), true);
+    container.destroy();
+    check('dock: widgets back at the edge without it', await waitFor(() => column() === alone), true);
+
     iface.set_string('color-scheme', 'default');
     await waitFor(() => classes()[0] === 'vilna-light');
     check('dock: back to light', classes(), ['vilna-light']);
+}
+
+async function dockIcons(settings) {
+    // GNOME Shell turns animations off when it draws in software.
+    const softwareOnly = !St.Settings.get().enable_animations;
+    if (softwareOnly)
+        St.Settings.get().uninhibit_animations();
+    const {container, icons} = fakeDock('bottom');
+    const motion = theDockMotion();
+    const [a, b] = icons;
+    check('icons: the motion follows the stand-in', await waitFor(() => motion?.stateOf(a) === 'still'), true);
+
+    a.hover = true;
+    check('icons: an icon grows under the pointer', await waitFor(() => a.icon.scale_x > 1.05, 2000), true);
+    check('icons: it grows from the dock edge, upwards', [a.icon.pivot_point.x, a.icon.pivot_point.y], [0.5, 1]);
+    check('icons: the others stay as they are', b.icon.scale_x, 1);
+    a.hover = false;
+    check('icons: and settles when the pointer leaves', await waitFor(() => a.icon.scale_x === 1, 2000), true);
+
+    Main.overview.emit('item-drag-begin', a);
+    check('icons: the others sway while one is dragged',
+        await waitFor(() => motion.stateOf(b) === 'jiggle' && b.icon.rotation_angle_z !== 0, 2000), true);
+    check('icons: the dragged one does not', motion.stateOf(a) !== 'jiggle' && a.icon.rotation_angle_z === 0, true);
+    Main.overview.emit('item-drag-end');
+    check('icons: still after the drag', await waitFor(() => b.icon.rotation_angle_z === 0, 2000), true);
+
+    settings.set_string('dock-icon-motion', 'off');
+    a.hover = true;
+    await sleep(400);
+    check('icons: off by the setting', a.icon.scale_x, 1);
+    a.hover = false;
+    settings.reset('dock-icon-motion');
+
+    St.Settings.get().inhibit_animations();
+    a.hover = true;
+    await sleep(400);
+    check('icons: none with animations off', a.icon.scale_x, 1);
+    a.hover = false;
+    St.Settings.get().uninhibit_animations();
+    if (softwareOnly)
+        St.Settings.get().inhibit_animations();
     container.destroy();
 }
 
@@ -548,6 +898,36 @@ async function widgets() {
     check('widgets: weather can be hidden', widget('vilnaWeatherWidget')?.visible, false);
     settings.set_boolean('weather', true);
 
+    // The clock card: GNOME Clocks' settings (its Flatpak keyfile) bring
+    // the next alarm and the other time zones; Madrid is our own time.
+    const clockTexts = () => texts(widget('vilnaClock'));
+    check('clock: only time and date without Clocks', clockTexts().length, 2);
+    const clocksFile = GLib.build_filenamev([GLib.get_home_dir(), '.var', 'app', 'org.gnome.clocks', 'config',
+        'glib-2.0', 'settings', 'keyfile']);
+    GLib.mkdir_with_parents(GLib.path_get_dirname(clocksFile), 0o700);
+    const ring = GLib.DateTime.new_now_local().add_days(1);
+    const ringAt = GLib.DateTime.new_local(ring.get_year(), ring.get_month(), ring.get_day_of_month(), 7, 0, 0);
+    const place = (name, code, lat, lon) =>
+        `{'location': <(uint32 2, <('${name}', '${code}', true, [(${lat}, ${lon})], @a(dd) [])>)>}`;
+    GLib.file_set_contents(clocksFile, [
+        '[org/gnome/clocks]',
+        `alarms=[{'name': <'Work'>, 'id': <'a1'>, 'hour': <int32 7>, 'minute': <int32 0>, 'ring_time': <'${ringAt.format_iso8601()}'>, 'days': <@ai []>}, {'name': <'Off'>, 'hour': <int32 6>, 'minute': <int32 0>, 'days': <[1, 2]>}]`,
+        `world-clocks=[${[place('Madrid', 'LEMD', 0.7051, -0.0644), place('Kyiv', 'UKKK', 0.8802, 0.5292),
+            place('New York', 'KNYC', 0.7118, -1.2910), place('Tokyo', 'RJTT', 0.6227, 2.4405)].join(', ')}]`,
+        '',
+    ].join('\n'));
+    check('clock: the next alarm that is on, tomorrow', await waitFor(() => clockTexts()[3] === 'tomorrow · Work', 5000)
+        ? clockTexts()[2] : clockTexts(), '07:00');
+    check('clock: Clocks is closed, so the card warns', clockTexts()[4], 'Rings only while Clocks is open');
+    check('clock: two other zones, without our own', clockTexts().slice(5).filter((_, i) => i % 2 === 1),
+        ['Kyiv · +1 h', 'New York · −6 h']);
+    settings.set_boolean('clock-alarm', false);
+    check('clock: the alarm can be hidden', await waitFor(() => clockTexts()[2] !== '07:00', 2000), true);
+    settings.set_boolean('clock-zones', false);
+    check('clock: the zones can be hidden', await waitFor(() => clockTexts().length === 2, 2000), true);
+    settings.set_boolean('clock-alarm', true);
+    settings.set_boolean('clock-zones', true);
+
     check('widgets: Копії not set up yet', texts(widget('vilnaBackupWidget'))[0], 'Backups are not set up');
     const dir = GLib.build_filenamev([GLib.get_user_state_dir(), 'vilna-backup']);
     GLib.mkdir_with_parents(dir, 0o700);
@@ -564,6 +944,32 @@ async function widgets() {
     Main.overview.hide();
     await waitFor(() => !Main.overview.visible && !Main.overview.animationInProgress);
     check('widgets: back after the overview', widgetsRoot()?.visible, true);
+
+    // The clock card and its menu, on the desktop.
+    await shot('clock-card-light');
+    const clockInterface = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
+    clockInterface.set_string('color-scheme', 'prefer-dark');
+    await shot('clock-card-dark');
+    const clockMenu = theWidgets()?.clock?.menu;
+    widget('vilnaClock')?.emit('clicked', 1);
+    check('clock: a press opens the menu', await waitFor(() => clockMenu?.isOpen, 2000), true);
+    check('clock: menu items', clockMenu?._getMenuItems().map(i => i.label?.text).filter(Boolean),
+        ['Alarms', 'World clocks', 'Stopwatch', 'Timer', 'Date & time']);
+    check('clock: the first item has the focus', clockMenu?._getMenuItems()[0]?.has_key_focus(), true);
+    // Read both places inside the wait: right after the overview the card
+    // may not be laid out yet, and its place is then NaN.
+    const menuPlace = () => {
+        const card = widget('vilnaClock');
+        const [cardX, cardY] = card?.get_transformed_position() ?? [NaN, NaN];
+        const [x, y] = clockMenu?.actor.get_transformed_position() ?? [NaN, NaN];
+        return {ok: y + 20 >= cardY + (card?.height ?? 0) && x < cardX + (card?.width ?? 0) / 2,
+            got: [x, y, cardX, cardY, card?.width, card?.height]};
+    };
+    check('clock: the menu opens below the card, in the column',
+        await waitFor(() => menuPlace().ok, 3000) || menuPlace().got, true);
+    await shot('clock-menu-dark');
+    clockMenu?.close();
+    clockInterface.reset('color-scheme');
 
     settings.set_boolean('widgets', false);
     await sleep(200);
@@ -616,17 +1022,43 @@ async function run() {
         await loginBackground();
         return;
     }
-    await dockColours();
+    await dockColours(vilnaSettings());
+    await dockIcons(vilnaSettings());
     await widgets();
     await locked();
     await windows();
     await skyMotion();
 }
 
-// A stand-in for gloxid's text.translate (gloxi/docs/service-protocol.md)
-// on GLOXI_SERVICE_SOCKET: it answers "[uk] " + the text and keeps the
-// requests, so the checks see what the weather card asked.
+// A stand-in for gloxid (gloxi/docs/service-protocol.md) on
+// GLOXI_SERVICE_SOCKET. text.translate answers "[uk] " + the text and keeps
+// the requests, so the checks see what the weather card asked. The side
+// panel's hello gets a short history, and chat.submit an answer streamed
+// as events, as gloxid sends them.
 const gloxiRequests = [];
+const panelRequests = [];
+const PANEL_HISTORY = [{role: 'user', text: 'Що сьогодні?'}, {role: 'tool', text: 'never shown'},
+    {role: 'assistant', text: 'О 15:00 зустріч з Дмитром.'}];
+function fakeAnswer(request) {
+    if (request.method === 'text.translate') {
+        gloxiRequests.push(request);
+        // An event first, as a busy gloxid may send: it is not the answer.
+        return [{event: 'busy', busy: false},
+            {id: request.id, result: {text: `[${request.params.language}] ${request.params.text}`}}];
+    }
+    panelRequests.push(request);
+    if (request.method === 'hello')
+        return [{id: request.id, result: {protocol: 2, version: 'test', state: {busy: false}, history: PANEL_HISTORY}}];
+    if (request.method === 'chat.submit') {
+        return [{id: request.id, result: {accepted: true}}, {event: 'busy', busy: true},
+            {event: 'user_message', text: request.params.text}, {event: 'start_answer', label: 'On this computer'},
+            {event: 'append_answer', piece: 'Готово: '}, {event: 'append_answer', piece: 'темну тему ввімкнено.'},
+            {event: 'action', card: {status: 'done', program: 'Settings', operation: 'dark theme'}},
+            {event: 'finish_answer'}, {event: 'busy', busy: false}];
+    }
+    return [{id: request.id, error: {code: 'unknown_method', message: request.method}}];
+}
+
 function fakeGloxid() {
     const path = GLib.getenv('GLOXI_SERVICE_SOCKET');
     if (!path)
@@ -635,20 +1067,20 @@ function fakeGloxid() {
     service.add_address(Gio.UnixSocketAddress.new(path), Gio.SocketType.STREAM, Gio.SocketProtocol.DEFAULT, null);
     service.connect('incoming', (_s, conn) => {
         const input = new Gio.DataInputStream({base_stream: conn.get_input_stream()});
-        input.read_line_async(GLib.PRIORITY_DEFAULT, null, (_i, result) => {
+        const next = () => input.read_line_async(GLib.PRIORITY_DEFAULT, null, (_i, result) => {
             try {
                 const [line] = input.read_line_finish_utf8(result);
-                const request = JSON.parse(line);
-                gloxiRequests.push(request);
-                // An event first, as a busy gloxid may send: it is not the answer.
-                const lines = [{event: 'busy', busy: false},
-                    {id: request.id, result: {text: `[${request.params.language}] ${request.params.text}`}}];
+                if (line === null)
+                    return;
+                const lines = fakeAnswer(JSON.parse(line));
                 conn.get_output_stream().write_all(new TextEncoder().encode(
                     lines.map(l => `${JSON.stringify(l)}\n`).join('')), null);
+                next();
             } catch (e) {
                 console.warn(`vilna fake gloxid: ${e.message}`);
             }
         });
+        next();
         return true;
     });
     service.start();

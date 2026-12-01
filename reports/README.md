@@ -12,7 +12,7 @@
 
 Документи:
 
-- [`docs/protocol.md`](docs/protocol.md) — точки `/v1/*`, поля, відповіді, ліміти. З ним звіряються Gloxi 0.2, Herkos-lite, `vilna-reportd` і форма на сайті.
+- [`docs/protocol.md`](docs/protocol.md) — точки `/v1/*`, поля, відповіді, ліміти. З ним звіряються Gloxi 0.2, Sandro-lite, `vilna-reportd` і форма на сайті.
 - [`docs/deploy.md`](docs/deploy.md) — як підняти сервер у ЄС і що для цього має зробити Denys.
 - [`docs/operations.md`](docs/operations.md) — щоденна робота: переглянути збої, схвалити issue, позначити виправлення, видалити відгук.
 

@@ -22,10 +22,160 @@
   color: #f5c24a;
 }
 
-/* The strip reserved for the Gloxi panel (stage B scaffold). */
+/* The Gloxi side panel (stage B), drawn in the strip reserved for it.
+   Colours as the desktop widgets: cream glass in the light style, night
+   glass in the dark one; text at least 4.5:1 on both. */
 .vilna-gloxi-dock {
-  background-color: #1f345c; /* night #1F345C */
-  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  background-color: #fffcf6; /* cream */
+  border-left: 1px solid rgba(19, 33, 58, 0.12);
+  color: #13213a;
+}
+
+.vilna-dark .vilna-gloxi-dock {
+  background-color: #0e1a2e; /* night */
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+  color: #eef1f7;
+}
+
+.vilna-gloxi-panel {
+  padding: 12px;
+  spacing: 10px;
+}
+
+.vilna-gloxi-header {
+  spacing: 10px;
+}
+
+.vilna-gloxi-title {
+  font-weight: bold;
+  font-size: 12pt;
+}
+
+.vilna-gloxi-state,
+.vilna-gloxi-caption,
+.vilna-gloxi-empty {
+  font-size: 9pt;
+  color: #4d5d7a; /* muted, 6.5:1 on cream */
+}
+
+.vilna-dark .vilna-gloxi-state,
+.vilna-dark .vilna-gloxi-caption,
+.vilna-dark .vilna-gloxi-empty {
+  color: #aab4c8; /* 8.4:1 on night */
+}
+
+.vilna-gloxi-empty {
+  font-size: 12pt;
+  padding-top: 24px;
+}
+
+.vilna-gloxi-messages {
+  spacing: 8px;
+  padding-right: 4px;
+}
+
+.vilna-gloxi-line {
+  padding: 8px 10px;
+  border-radius: 12px;
+  spacing: 2px;
+}
+
+.vilna-gloxi-line.user {
+  background-color: rgba(45, 107, 255, 0.12);
+  margin-left: 24px;
+}
+
+.vilna-gloxi-line.gloxi,
+.vilna-gloxi-line.action {
+  background-color: rgba(19, 33, 58, 0.06);
+  margin-right: 24px;
+}
+
+.vilna-dark .vilna-gloxi-line.gloxi,
+.vilna-dark .vilna-gloxi-line.action {
+  background-color: rgba(255, 255, 255, 0.07);
+}
+
+.vilna-gloxi-line.notice {
+  border: 1px solid rgba(45, 107, 255, 0.5);
+}
+
+.vilna-gloxi-line.error {
+  border: 1px solid #b3261e;
+}
+
+.vilna-gloxi-line.notice .vilna-gloxi-text,
+.vilna-gloxi-line.note .vilna-gloxi-text {
+  font-size: 9pt;
+}
+
+.vilna-gloxi-caption.warning {
+  color: #8a5300; /* 6.2:1 on cream */
+}
+
+.vilna-dark .vilna-gloxi-caption.warning {
+  color: #ffc56b;
+}
+
+.vilna-gloxi-input {
+  spacing: 6px;
+}
+
+/* The scrolled field round the entry: grows with the text up to about
+   eight lines, then scrolls. It carries the border, so focus shows. */
+.vilna-gloxi-field {
+  border-radius: 12px;
+  background-color: #ffffff;
+  border: 1px solid rgba(19, 33, 58, 0.24);
+  max-height: 11em;
+}
+
+.vilna-dark .vilna-gloxi-field {
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+}
+
+.vilna-gloxi-field:focus {
+  border: 2px solid #2d6bff;
+}
+
+.vilna-gloxi-entry {
+  padding: 8px 10px;
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+  color: #13213a;
+}
+
+.vilna-dark .vilna-gloxi-entry {
+  color: #eef1f7;
+}
+
+.vilna-gloxi-entry StLabel.hint-text {
+  color: #4d5d7a;
+}
+
+.vilna-dark .vilna-gloxi-entry StLabel.hint-text {
+  color: #aab4c8;
+}
+
+.vilna-gloxi-entry:focus {
+  border: none;
+  box-shadow: none;
+}
+
+.vilna-gloxi-button {
+  border-radius: 99px;
+  padding: 8px;
+}
+
+.vilna-gloxi-button:hover,
+.vilna-gloxi-button:focus {
+  background-color: rgba(45, 107, 255, 0.16);
+}
+
+.vilna-gloxi-button:focus {
+  box-shadow: inset 0 0 0 2px #2d6bff;
 }
 
 /* The login screen (GDM). GNOME Shell always draws it dark; Vilna puts
@@ -53,42 +203,11 @@
 }
 
 /* The dock (Dash to Dock, docs/design/desktop/README.md) in the Vilna
-   colours of docs/design/style/vilna.css: glass on cream in the light
-   style, glass on night blue in the dark one. The style class on
-   Main.uiGroup comes from colorScheme.js. The selectors name .bottom so
-   that they outrank Dash to Dock's own (2 ids, 3+ classes). */
-.vilna-light #dashtodockContainer.bottom #dash .dash-background {
-  background-color: rgba(255, 252, 246, 0.86); /* glass light rgba(255,252,246,.72), more opaque without blur */
-  border: 1px solid rgba(19, 33, 58, 0.1);
-  border-radius: 24px;
-}
-
-.vilna-dark #dashtodockContainer.bottom #dash .dash-background {
-  background-color: rgba(14, 26, 46, 0.82); /* glass dark rgba(14,26,46,.62) */
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 24px;
-}
-
-.vilna-light #dashtodockContainer.bottom #dash .dash-separator {
-  background-color: rgba(19, 33, 58, 0.14);
-}
-
-.vilna-dark #dashtodockContainer.bottom #dash .dash-separator {
-  background-color: rgba(255, 255, 255, 0.12);
-}
-
-/* The app with the focused window, and the one under the pointer. */
-.vilna-light #dashtodockContainer.bottom #dash .dash-item-container .overview-tile.focused .overview-icon,
-.vilna-light #dashtodockContainer.bottom #dash .dash-item-container .overview-tile:hover .overview-icon,
-.vilna-light #dashtodockContainer.bottom #dash .dash-item-container .show-apps:hover .overview-icon {
-  background-color: rgba(19, 33, 58, 0.08);
-}
-
-.vilna-dark #dashtodockContainer.bottom #dash .dash-item-container .overview-tile.focused .overview-icon,
-.vilna-dark #dashtodockContainer.bottom #dash .dash-item-container .overview-tile:hover .overview-icon,
-.vilna-dark #dashtodockContainer.bottom #dash .dash-item-container .show-apps:hover .overview-icon {
-  background-color: rgba(255, 255, 255, 0.1);
-}
+   colours of docs/design/style/vilna.css. The glass, its border, the
+   separator and the hover tint depend on the transparency the person
+   chose, so dockLook.js loads them from lib/dock.js (dockStylesheet) for
+   every side of the screen. The style class on Main.uiGroup comes from
+   colorScheme.js. */
 
 /* Running apps: Dash to Dock draws its dots in this colour. Gold on
    night blue, rust on cream (gold is too pale there). */
@@ -166,6 +285,50 @@
 .vilna-widget-time {
   font-size: 40pt;
   font-weight: 800;
+}
+
+/* The clock card (clockCard.js): a button that opens the Clocks menu,
+   with the next alarm and other time zones below the date. */
+.vilna-widget-clock:hover {
+  border-color: #2d6bff; /* blue */
+}
+
+.vilna-widget-clock:focus {
+  border: 2px solid #2d6bff;
+}
+
+.vilna-clock-extra {
+  spacing: 4px;
+}
+
+.vilna-clock-extra-shown {
+  margin-top: 10px;
+  padding-top: 10px;
+}
+
+.vilna-light .vilna-clock-extra-shown {
+  border-top: 1px solid rgba(19, 33, 58, 0.1);
+}
+
+.vilna-dark .vilna-clock-extra-shown {
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.vilna-clock-row {
+  spacing: 8px;
+}
+
+.vilna-clock-icon {
+  icon-size: 16px;
+}
+
+.vilna-clock-row-time {
+  font-size: 11pt;
+  font-weight: bold;
+}
+
+.vilna-clock-warning {
+  font-style: italic;
 }
 
 .vilna-widget-date,

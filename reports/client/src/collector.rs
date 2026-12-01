@@ -43,7 +43,16 @@ impl Collector {
             Err(Skip::Invalid(why)) => return Err(why.to_string()),
         };
         let found_at = found.when_us.map(|us| us / 1_000_000).unwrap_or(now);
-        let report = Report::new(found.crash, found.uid, found_at.min(now));
+        let mut crash = found.crash;
+        // The server takes at most MAX_BODY_BYTES: frames from the end go
+        // first, so the report is not refused for good.
+        while !crash.frames.is_empty()
+            && serde_json::to_vec(&crash.to_wire()).map_or(0, |b| b.len())
+                > vilna_reports_protocol::MAX_BODY_BYTES
+        {
+            crash.frames.pop();
+        }
+        let report = Report::new(crash, found.uid, found_at.min(now));
         match self.spool.add(&report, now).map_err(|e| e.to_string())? {
             Added::Added => Ok(Some(id)),
             Added::Duplicate => Ok(None),
@@ -55,6 +64,11 @@ impl Collector {
         let mut report = self.spool.get(id).ok_or("there is no such report")?;
         if report.state == State::Sent {
             return Ok(report);
+        }
+        // Until the person answers whether reports may go, nothing is sent,
+        // not even by hand (the feedback window says so).
+        if self.consent().is_none() {
+            return Err("there is no answer yet whether reports may be sent; answer first".into());
         }
         if self.spool.sent_last_day(now) >= MAX_SENT_PER_DAY {
             return Err("20 reports were sent today already; this one waits until tomorrow".into());
@@ -97,6 +111,13 @@ impl Collector {
         waiting.reverse();
         let mut sent = 0;
         for r in waiting {
+            // The person may say "never" while these go: ask again each time.
+            if self.consent() != Some(Consent::Auto) {
+                break;
+            }
+            if self.spool.get(&r.crash.id).is_none() {
+                continue; // gone, or a file of another name: not a reason to stop
+            }
             match self.send(&r.crash.id, now) {
                 Ok(_) => sent += 1,
                 Err(_)
@@ -318,6 +339,15 @@ pub(crate) mod tests {
         assert_eq!(c.send_waiting(100), MAX_SENT_PER_DAY);
         assert_eq!(c.send_waiting(200), 0);
         assert_eq!(c.send_waiting(100 + crate::spool::DAY), 5);
+    }
+
+    #[test]
+    fn nothing_is_sent_by_hand_before_any_answer() {
+        let (c, fake) = collector("noanswer", None);
+        let id = waiting(&c, "gedit", "f");
+        assert!(c.send(&id, 100).is_err());
+        assert!(fake.posted.lock().unwrap().is_empty());
+        assert_eq!(c.spool.get(&id).map(|r| r.state), Some(State::Waiting));
     }
 
     #[test]

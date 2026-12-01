@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+[Desktop Entry]
+Type=Application
+Name=Warp
+GenericName=Terminal
+GenericName[uk]=Термінал
+Comment=Warp's terminal with AI agents (official app, packaged for Vilna)
+Comment[uk]=Термінал Warp з AI-агентами (офіційна програма в пакунку системи Вільна)
+Comment[es]=Terminal de Warp con agentes de IA (app oficial, empaquetada para Vilna)
+Comment[pl]=Terminal Warp z agentami AI (oficjalna aplikacja w pakiecie Vilna)
+Comment[de]=Warps Terminal mit KI-Agenten (offizielle App, für Vilna verpackt)
+Comment[fr]=Terminal de Warp avec agents IA (application officielle, empaquetée pour Vilna)
+Comment[it]=Terminale di Warp con agenti IA (app ufficiale, pacchettizzata per Vilna)
+Comment[ro]=Terminalul Warp cu agenți AI (aplicația oficială, împachetată pentru Vilna)
+Comment[cs]=Terminál Warp s agenty AI (oficiální aplikace zabalená pro Vilnu)
+Comment[lt]=„Warp“ terminalas su DI agentais (oficiali programa „Vilna“ pakete)
+Comment[ca]=Terminal de Warp amb agents d’IA (aplicació oficial, empaquetada per a Vilna)
+Comment[ca@valencia]=Terminal de Warp amb agents d’IA (aplicació oficial, empaquetada per a Vilna)
+Comment[gl]=Terminal de Warp con axentes de IA (aplicación oficial, empaquetada para Vilna)
+Comment[eu]=Warp terminala IA agenteekin (aplikazio ofiziala, Vilnarako paketatua)
+Comment[pt]=Terminal da Warp com agentes de IA (aplicação oficial, empacotada para o Vilna)
+Exec=warp %U
+Icon=io.github.stdenis1980.Warp
+Terminal=false
+Categories=System;TerminalEmulator;Development;
+Keywords=AI;terminal;shell;command;prompt;agent;
+MimeType=x-scheme-handler/warp;
+StartupNotify=true
+StartupWMClass=dev.warp.Warp

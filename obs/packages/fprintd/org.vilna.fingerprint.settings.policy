@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<!-- Vilna: changing how many fingerprint tries and seconds pam_fprintd gives
+     before the password (vilna-fingerprint-settings set). A security setting,
+     so it takes an administrator, kept for a few minutes. -->
+<policyconfig>
+  <vendor>Vilna OS</vendor>
+  <vendor_url>https://vilnaos.com</vendor_url>
+  <action id="org.vilna.fingerprint.settings">
+    <description>Change the fingerprint tries and waiting time</description>
+    <description xml:lang="uk">Змінити кількість спроб і час очікування відбитка</description>
+    <description xml:lang="es">Cambiar los intentos y el tiempo de espera de la huella</description>
+    <description xml:lang="pl">Zmienić liczbę prób i czas oczekiwania na odcisk palca</description>
+    <description xml:lang="de">Versuche und Wartezeit für den Fingerabdruck ändern</description>
+    <description xml:lang="fr">Modifier le nombre d’essais et le délai de l’empreinte</description>
+    <description xml:lang="it">Cambiare i tentativi e il tempo di attesa dell’impronta</description>
+    <description xml:lang="ro">Schimbă încercările și timpul de așteptare pentru amprentă</description>
+    <description xml:lang="cs">Změnit počet pokusů a dobu čekání na otisk prstu</description>
+    <description xml:lang="lt">Keisti piršto atspaudo bandymų skaičių ir laukimo laiką</description>
+    <description xml:lang="ca">Canvia els intents i el temps d’espera de l’empremta</description>
+    <description xml:lang="ca@valencia">Canvia els intents i el temps d’espera de l’empremta</description>
+    <description xml:lang="gl">Cambiar os intentos e o tempo de espera da pegada</description>
+    <description xml:lang="eu">Aldatu hatz-markaren saiakerak eta itxaronaldia</description>
+    <description xml:lang="pt">Alterar as tentativas e o tempo de espera da impressão digital</description>
+    <message>Authentication is required to change how the fingerprint is checked</message>
+    <message xml:lang="uk">Щоб змінити перевірку відбитка, потрібне підтвердження адміністратора</message>
+    <message xml:lang="es">Se necesita autenticación para cambiar cómo se comprueba la huella</message>
+    <message xml:lang="pl">Aby zmienić sprawdzanie odcisku palca, wymagane jest uwierzytelnienie</message>
+    <message xml:lang="de">Zum Ändern der Fingerabdruckprüfung ist eine Authentifizierung nötig</message>
+    <message xml:lang="fr">Une authentification est requise pour modifier la vérification de l’empreinte</message>
+    <message xml:lang="it">È richiesta l’autenticazione per cambiare la verifica dell’impronta</message>
+    <message xml:lang="ro">Este necesară autentificarea pentru a schimba verificarea amprentei</message>
+    <message xml:lang="cs">Ke změně ověřování otisku prstu je nutné ověření</message>
+    <message xml:lang="lt">Norint pakeisti piršto atspaudo tikrinimą, reikia patvirtinimo</message>
+    <message xml:lang="ca">Cal autenticar-se per a canviar la comprovació de l’empremta</message>
+    <message xml:lang="ca@valencia">Cal autenticar-se per a canviar la comprovació de l’empremta</message>
+    <message xml:lang="gl">Precísase autenticación para cambiar a comprobación da pegada</message>
+    <message xml:lang="eu">Autentifikazioa behar da hatz-markaren egiaztapena aldatzeko</message>
+    <message xml:lang="pt">É necessária autenticação para alterar a verificação da impressão digital</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/vilna/fingerprint-settings</annotate>
+  </action>
+</policyconfig>

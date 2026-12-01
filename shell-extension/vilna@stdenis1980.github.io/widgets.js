@@ -2,7 +2,8 @@
 //
 // (з) Desktop widgets (docs/design/desktop/README.md): a column of cards
 // on the left of the desktop, above the wallpaper and under every window.
-// The clock and date, Gloxi (a question goes to the Gloxi app), today in
+// The clock and date with the next alarm and other time zones
+// (clockCard.js), Gloxi (a question goes to the Gloxi app), today in
 // the calendar (GNOME's own calendar server, nothing leaves the computer),
 // the weather and the state of Копії (vilna-backup's own log).
 //
@@ -27,9 +28,12 @@ import {
     REFRESH_MINUTES, RETRY_MINUTES, askArgv, backupWhen, forecastUrl, homeCountry, lastBackup,
     parseForecast, todayEvents, weatherPlace, weatherScene, widgetText,
 } from './lib/widgets.js';
+import {clockText} from './lib/clockInfo.js';
 import {skyColours} from './lib/weatherSky.js';
+import {ClockCard} from './clockCard.js';
 import {Sky} from './sky.js';
 import {WeatherAlerts} from './weatherAlerts.js';
+import {verticalBox} from './vbox.js';
 
 const GLOXI = 'io.github.stdenis1980.Gloxi.desktop';
 const BACKUP = 'io.github.stdenis1980.VilnaBackup.desktop';
@@ -44,7 +48,7 @@ function label(text, style) {
 }
 
 function card(name, title) {
-    const box = new St.BoxLayout({vertical: true, style_class: 'vilna-widget', x_expand: true});
+    const box = verticalBox({style_class: 'vilna-widget', x_expand: true});
     if (name)
         box.name = name;
     if (title)
@@ -103,16 +107,13 @@ export class Widgets {
 
     _show() {
         const t = this._text;
-        this._root = new St.BoxLayout({vertical: true, style_class: 'vilna-widgets', width: WIDTH});
+        this._root = verticalBox({style_class: 'vilna-widgets', width: WIDTH});
         this._root.name = 'vilnaWidgets';
 
-        // Clock and date.
-        const clock = card('vilnaClock');
-        this._time = label('', 'vilna-widget-time');
-        this._date = label('', 'vilna-widget-date');
-        clock.add_child(this._time);
-        clock.add_child(this._date);
-        this._root.add_child(clock);
+        // Clock and date, the next alarm and other time zones; a menu
+        // opens Clocks.
+        this._clock = new ClockCard(this._settings, clockText(GLib.get_language_names()), this._dir);
+        this._root.add_child(this._clock.actor);
 
         // Gloxi: the field opens Gloxi; a suggestion asks it at once.
         const gloxi = card('vilnaGloxiWidget', t.gloxi);
@@ -136,7 +137,7 @@ export class Widgets {
 
         // Today in the calendar.
         this._events = card('vilnaCalendarWidget', t.today);
-        this._eventList = new St.BoxLayout({vertical: true});
+        this._eventList = verticalBox();
         this._events.add_child(this._eventList);
         this._root.add_child(this._events);
 
@@ -149,7 +150,7 @@ export class Widgets {
         this._weatherContent = card(null, t.weather);
         this._weatherCard.add_child(this._weatherContent);
         const row = new St.BoxLayout({x_expand: true});
-        const temps = new St.BoxLayout({vertical: true, x_expand: true});
+        const temps = verticalBox({x_expand: true});
         this._temp = label('—', 'vilna-widget-temp');
         this._weatherLine = label(t.noWeather, 'vilna-widget-line');
         temps.add_child(this._temp);
@@ -169,7 +170,7 @@ export class Widgets {
         // Копії.
         this._backupTitle = label('', 'vilna-widget-heading-small');
         this._backupLine = label('', 'vilna-widget-line');
-        const backupBox = new St.BoxLayout({vertical: true, x_expand: true});
+        const backupBox = verticalBox({x_expand: true});
         backupBox.add_child(this._backupTitle);
         backupBox.add_child(this._backupLine);
         const backupButton = new St.Button({child: backupBox, x_expand: true, style_class: 'vilna-widget-plain'});
@@ -206,6 +207,15 @@ export class Widgets {
         this._syncBackup();
 
         this._monitorsId = Main.layoutManager.connect('monitors-changed', () => this._place());
+        // A dock on the left (dock-position LEFT) would cover the column:
+        // follow the docks Dash to Dock builds and keep to the right of one.
+        this._docks = new Map();
+        this._dockIds = [
+            Main.uiGroup.connect('child-added', (_g, actor) => this._watchDock(actor)),
+            Main.uiGroup.connect('child-removed', (_g, actor) => this._forgetDock(actor)),
+        ];
+        for (const actor of Main.uiGroup.get_children())
+            this._watchDock(actor);
         this._overviewIds = [
             Main.overview.connect('showing', () => (this._root.visible = false)),
             Main.overview.connect('hidden', () => (this._root.visible = true)),
@@ -226,12 +236,19 @@ export class Widgets {
         this._session?.abort();
         this._session = null;
         Main.layoutManager.disconnect(this._monitorsId);
+        this._dockIds.forEach(id => Main.uiGroup.disconnect(id));
+        this._dockIds = [];
+        for (const [dock, ids] of this._docks)
+            ids.forEach(id => dock.disconnect(id));
+        this._docks.clear();
         for (const id of this._overviewIds)
             Main.overview.disconnect(id);
         this._wallClock.disconnect(this._clockIds[0]);
         this._interface.disconnect(this._clockIds[1]);
         this._wallClock.run_dispose?.();
         this._wallClock = null;
+        this._clock.destroy();
+        this._clock = null;
         this._calendar.disconnect(this._calendarId);
         this._calendar.destroy();
         this._calendar = null;
@@ -248,21 +265,48 @@ export class Widgets {
         this._root = null;
     }
 
+    _watchDock(actor) {
+        if (actor?.name !== 'dashtodockContainer' || this._docks.has(actor))
+            return;
+        this._docks.set(actor, [
+            actor.connect('notify::width', () => this._place()),
+            actor.connect('notify::x', () => this._place()),
+            actor.connect('notify::style-class', () => this._place()),
+        ]);
+        this._place();
+    }
+
+    _forgetDock(actor) {
+        const ids = this._docks?.get(actor);
+        if (!ids)
+            return;
+        ids.forEach(id => actor.disconnect(id));
+        this._docks.delete(actor);
+        this._place();
+    }
+
+    // Width of a dock on the left edge of the monitor, or 0.
+    _leftDock(monitor) {
+        let width = 0;
+        for (const dock of this._docks?.keys() ?? []) {
+            if (dock.has_style_class_name('left') && dock.x >= monitor.x && dock.x < monitor.x + monitor.width / 2)
+                width = Math.max(width, dock.x - monitor.x + dock.width);
+        }
+        return width;
+    }
+
     _place() {
         const monitor = Main.layoutManager.primaryMonitor;
         if (!monitor || !this._root)
             return;
         // New monitors bring new wallpapers; stay above them.
         this._root.get_parent()?.set_child_above_sibling(this._root, null);
-        this._root.set_position(monitor.x + MARGIN, monitor.y + Main.panel.height + MARGIN);
+        this._root.set_position(monitor.x + this._leftDock(monitor) + MARGIN, monitor.y + Main.panel.height + MARGIN);
     }
 
     _tick() {
         const now = GLib.DateTime.new_now_local();
-        const twelve = this._interface.get_string('clock-format') === '12h';
-        this._time.text = now.format(twelve ? '%l:%M' : '%H:%M').trim();
-        const date = now.format('%A, %-d %B') ?? '';
-        this._date.text = date.charAt(0).toLocaleUpperCase() + date.slice(1);
+        this._clock.tick(this._interface.get_string('clock-format') === '12h');
         // A new day: today's events change too.
         if (this._day !== now.get_day_of_year()) {
             this._day = now.get_day_of_year();
@@ -287,7 +331,7 @@ export class Widgets {
         }
         const time = d => GLib.DateTime.new_from_unix_local(Math.floor(d.getTime() / 1000)).format('%H:%M');
         for (const e of events) {
-            const box = new St.BoxLayout({vertical: true, style_class: 'vilna-widget-event'});
+            const box = verticalBox({style_class: 'vilna-widget-event'});
             box.add_child(label(e.summary, 'vilna-widget-event-title'));
             box.add_child(label(e.allDay ? this._text.allDay : `${time(e.start)}–${time(e.end)}`, 'vilna-widget-line'));
             this._eventList.add_child(box);
@@ -405,12 +449,16 @@ export class Widgets {
         this._weatherIcon.visible = !scene;
         if (!scene)
             return;
-        this._sky.show(scene.kind, scene.day);
+        this._sky.show(scene.kind, scene.day, scene.strength);
         content.add_style_class_name('vilna-widget-on-sky');
         content.add_style_class_name(`vilna-sky-ink-${skyColours(scene.kind, scene.day).ink}`);
     }
 
     // For the headless test.
+    get clock() {
+        return this._clock;
+    }
+
     get sky() {
         return this._sky;
     }

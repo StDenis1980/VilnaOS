@@ -13,3 +13,15 @@ def _environment(monkeypatch):
     monkeypatch.setenv("LANGUAGE", "en")
     # Never start a real llama-server from the tests, even if one is installed.
     monkeypatch.setenv("GLOXI_START_SERVER", "0")
+
+
+@pytest.fixture(autouse=True)
+def _voice_stand_ins_count_as_pinned(monkeypatch):
+    from voice_stand_ins import STAND_INS
+
+    from gloxi.voice import store
+
+    real = store.pinned
+    monkeypatch.setattr(store, "pinned", lambda path, model: path in STAND_INS or real(path, model))
+    yield
+    STAND_INS.clear()

@@ -132,6 +132,10 @@ def test_the_values_are_checked_before_the_plan_takes_them(tmp_path):
     assert w.set_user("Olena", "Olena", "pc") == wiz.BAD_USERNAME
     assert w.set_user("Olena", "root", "pc") == wiz.TAKEN_USERNAME
     assert w.set_user("Olena", "olena", "-pc") == wiz.BAD_HOSTNAME
+    # Refused here, not when the account is made after the disk is erased.
+    assert w.set_user("Shevchenko, Olena", "olena", "pc") == wiz.BAD_FULL_NAME
+    assert w.set_user("Olena", "olena\n", "pc") == wiz.BAD_USERNAME
+    assert w.set_user("Olena", "olena", "pc\n") == wiz.BAD_HOSTNAME
     assert w.set_languages([], None) == wiz.CHOOSE
     assert "unknown time zone" in w.set_time("Mars/Olympus", "uk_UA.UTF-8")
     assert "user" not in w.plan
@@ -163,7 +167,7 @@ def test_keyboards_follow_the_languages_with_a_latin_one_always_there():
     assert wiz.keyboards_for(["uk_UA.UTF-8"]) == ["ua", "us"]
     assert wiz.keyboards_for(["uk_UA.UTF-8", "pl_PL.UTF-8"]) == ["ua", "pl"]
     assert wiz.keyboards_for(["de_DE.UTF-8"], "ua") == ["de", "ua"]
-    assert wiz.keyboards_for(["pt_BR.UTF-8"]) == ["us"]
+    assert wiz.keyboards_for(["nl_NL.UTF-8"]) == ["us"]
 
 
 def test_replacing_a_disk_with_windows_says_what_is_lost(tmp_path):
@@ -260,8 +264,8 @@ def test_every_problem_the_wizard_can_meet_has_words():
     assert codes - set(wiz.PROBLEM_TEXT) - wiz.LATER_SCREEN - other == set()
 
 
-@pytest.mark.parametrize("code", ["uk"])
-def test_every_new_text_is_in_ukrainian(code):
+@pytest.mark.parametrize("code", [c for c in start.CODES if c != "en"])
+def test_every_new_text_is_translated(code):
     catalog = start.catalog(code)
     assert [t for t in wiz.TEXTS if t not in catalog] == []
 

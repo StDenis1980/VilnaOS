@@ -150,13 +150,28 @@ TARBALLS: dict[str, Tarball] = {
     "vilna-mcp-mail": Tarball(
         "mcp/mail", pyproject_version("mcp/mail"), extra=(("mcp/LICENSE", "LICENSE"),)
     ),
+    "vilna-mcp-desktop": Tarball(
+        "mcp/desktop", pyproject_version("mcp/desktop"), extra=(("mcp/LICENSE", "LICENSE"),)
+    ),
+    "vilna-deb": Tarball("debapps", pyproject_version("debapps"), extra=(("LICENSE", "LICENSE"),)),
     "python-vilna-privacy-gateway": Tarball(
         "privacy-gateway", pyproject_version("privacy-gateway")
     ),
     "gnome-shell-extension-vilna": Tarball(
         "shell-extension",
         extension_version("shell-extension/vilna@stdenis1980.github.io"),
+        # The owl of the Gloxi panel is Dmytro Sizmin's (CC-BY-SA-4.0, LICENSING.md).
+        extra=(("LICENSE", "LICENSE"), ("LICENSES/CC-BY-SA-4.0.txt", "LICENSE.CC-BY-SA-4.0")),
+    ),
+    "vilna-icon-theme": Tarball(
+        "docs/design/icons/system",
+        file_version("docs/design/icons/system/VERSION"),
         extra=(("LICENSE", "LICENSE"),),
+    ),
+    "vilna-sound-themes": Tarball(
+        "sounds",
+        file_version("sounds/VERSION"),
+        extra=(("LICENSE", "LICENSE"), ("LICENSES/CC-BY-SA-4.0.txt", "LICENSE.CC-BY-SA-4.0")),
     ),
     "plymouth-branding-Vilna": Tarball(
         "image/plymouth",

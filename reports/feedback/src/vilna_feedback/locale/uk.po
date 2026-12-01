@@ -4,7 +4,7 @@ msgid ""
 msgstr "Content-Type: text/plain; charset=UTF-8\n"
 
 msgid "Feedback about Vilna"
-msgstr "Відгук про Vilna"
+msgstr "Відгук про систему Вільна"
 
 msgid "Feedback"
 msgstr "Відгук"
@@ -13,7 +13,7 @@ msgid "Crash reports"
 msgstr "Звіти про збої"
 
 msgid "Tell us what went wrong, what surprised you or what you would like. Only the Vilna team reads it; nothing is published without your permission."
-msgstr "Розкажіть, що пішло не так, що здивувало або чого вам хочеться. Читає лише команда Vilna; без вашого дозволу нічого не публікується."
+msgstr "Розкажіть, що пішло не так, що здивувало або чого вам хочеться. Читає лише команда проєкту Вільна; без вашого дозволу нічого не публікується."
 
 msgid "What is it about?"
 msgstr "Про що це?"

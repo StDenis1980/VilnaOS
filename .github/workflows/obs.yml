@@ -116,7 +116,11 @@ jobs:
           credentials_mgr_class = osc.credentials.PlaintextConfigFileCredentialsManager
           EOF
       - name: Upload to OBS
+        # Through env, not into the script: a variable is data, never shell.
+        env:
+          OBS_PROJECT: ${{ vars.OBS_PROJECT }}
+          OBS_USER: ${{ vars.OBS_USER }}
         run: >
           python3 obs/tools/obs_sync.py upload
-          --project "${{ vars.OBS_PROJECT }}" --user "${{ vars.OBS_USER }}"
+          --project "$OBS_PROJECT" --user "$OBS_USER"
           --message "Update from git ${GITHUB_SHA::12}"

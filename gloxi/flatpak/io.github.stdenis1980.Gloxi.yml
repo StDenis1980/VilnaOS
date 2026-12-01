@@ -8,6 +8,8 @@
 # The Python wheels are the versions pinned in gloxi/uv.lock; tests/test_flatpak.py
 # checks that the two agree.
 id: io.github.stdenis1980.Gloxi
+# The same branch as every other app in the Vilna repository (Tinta Office).
+branch: stable
 runtime: org.gnome.Platform
 runtime-version: "50"
 sdk: org.gnome.Sdk

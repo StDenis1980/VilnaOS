@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Updates the programs a person installed from .deb files: apt inside the
+# hidden Debian container, then their launchers (docs/adr/0034-deb-apps.md).
+# A user unit: the container belongs to the person (rootless podman).
+# No NoNewPrivileges=: rootless podman needs newuidmap, which has file
+# capabilities, and the sandboxing keys of systemd do not fit user units.
+[Unit]
+Description=Update programs installed from .deb files
+ConditionPathExists=%h/.local/share/vilna-deb/installed.json
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/vilna-deb update
+Nice=10
+IOSchedulingClass=idle

@@ -11,7 +11,7 @@
 1. **Vilna = Aeon + тонкий шар Vilna.** Беремо вимоги патерна `aeon_base` майже цілком (без брендування Aeon) у свій патерн `vilna_base`. Чим менше ми змінюємо Aeon, тим менше роботи при кожному оновленні Tumbleweed. Для одного розробника це головне правило.
 2. **Нічого не видаляємо з Aeon без причини.** Видалення пакета з базового патерна означає вічну підтримку розбіжності. Видаляємо лише те, що конфліктує з Vilna або порушує її обіцянки (приватність, безпека).
 3. **Замінюємо лише брендування.** Логотипи, назва ОС, шпалери, тема входу — через стандартні пакети `*-branding-*`, як це робить сам openSUSE.
-4. **Хост мінімальний, програми — Flatpak.** Як і в Aeon: у системному образі лише те, що мусить бути частиною ОС. Користувацькі програми ставляться як Flatpak, інструменти розробника — у Distrobox.
+4. **Хост мінімальний, програми — Flatpak.** Як і в Aeon: у системному образі лише те, що мусить бути частиною ОС. Користувацькі програми ставляться як Flatpak, інструменти розробника — у Distrobox, а програми з файлів `.deb` — у прихований контейнер Debian ([ADR 0034](../../docs/adr/0034-deb-apps.md)).
 5. **Компоненти Vilna — звичайні RPM-пакети** в нашому проєкті Open Build Service. Їх можна встановити й прибрати окремо, і вони оновлюються через `transactional-update` разом із системою.
 6. **Мала модель — в образі.** Ваги локальної моделі за замовчуванням (пропозиція — Qwen3 4B Q4_K_M, ≈2,5 ГБ, [ADR 0008](../../docs/adr/0008-default-local-model.md)) входять в ISO і систему, бо Gloxi веде встановлення без мережі ([ADR 0006](../../docs/adr/0006-conversational-installer.md), [`installer.md`](installer.md)). Більші моделі завантажуються за бажанням.
 
@@ -55,7 +55,7 @@
 | desktop-gnome | GNOME Shell (Wayland), gdm, Nautilus, gnome-software, flatpak, `xdg-desktop-portal-gnome`, `at-spi2-core`, `polkit-gnome`, `gnome-online-accounts`, `gnome-keyring`, `power-profiles-daemon`, шрифти Noto/DejaVu/Source | Portals і AT-SPI — інтерфейси Herkos (розд. 9 permissions.md); GNOME Online Accounts — джерело календаря й пошти для MCP-серверів |
 | x11 | xorg-x11-server, libinput | Сумісність для старих програм (XWayland) |
 | systemd-zram | `systemd-zram-service` | Важливо для 8 ГБ RAM з локальною моделлю |
-| Containers | podman, distrobox | Інструменти розробника поза незмінною системою |
+| Containers | podman, distrobox | Інструменти розробника і програми з файлів `.deb` ([ADR 0034](../../docs/adr/0034-deb-apps.md), пакет `vilna-deb`) поза незмінною системою |
 | TPM2 | tpm2.0-tools, tss | Шифрування диска; у майбутньому — захист ключів журналу Mitos |
 | Firstboot | ignition, combustion, `gnome-initial-setup` | Перший запуск; додаємо сторінки Vilna (розд. 4.6) |
 | Virtualisation | spice-vdagent, qemu-guest-agent | Тестування образу у віртуальних машинах |
@@ -101,6 +101,8 @@
 | `vilna-mcp-settings` | MCP-сервер «налаштування GNOME»: тема, акцент, розмір тексту, нічне світло, «не турбувати», звук (GSettings і PipeWire, [ADR 0023](../../docs/adr/0023-gloxi-calendar-settings-hotkey.md)) | Apache-2.0 |
 | `vilna-mcp-calendar` | MCP-сервер «календар»: читання і запис простих подій (без повторів і запрошених), календарі GNOME і GNOME Online Accounts через Evolution Data Server ([ADR 0023](../../docs/adr/0023-gloxi-calendar-settings-hotkey.md)) | Apache-2.0 |
 | `vilna-mcp-mail` | MCP-сервер «пошта»: читання (IMAP), чернетки, надсилання (SMTP) лише після «так» людини щоразу; облікові записи з GNOME Online Accounts ([ADR 0030](../../docs/adr/0030-gloxi-mail.md)) | Apache-2.0 |
+| `vilna-mcp-desktop` | MCP-сервери стільниці: батарея, сповіщення, програвачі, блокування екрана (`vilna-mcp-desktop`), дозволи порталів Flatpak (`vilna-mcp-portals`), вікна інших програм через доступність AT-SPI без захищених програм (`vilna-mcp-atspi`); кожен за фільтром D-Bus зі свого маніфесту Herkos ([ADR 0031](../../docs/adr/0031-herkos-portals-dbus-atspi.md)) | Apache-2.0 |
+| `xdg-dbus-proxy` | Фільтр D-Bus для інструментів Herkos (ADR 0031) | LGPL-2.1-or-later |
 | `vilna-mcp-apps` | MCP-сервер «програми»: пошук, встановлення, оновлення і видалення Flatpak через libflatpak від системного користувача `vilna-apps` (polkit дає йому лише це, без нових джерел), і `vilna-mcp-launcher` — запуск встановленої програми; лише через Herkos ([ADR 0012](../../docs/adr/0012-recommended-apps-and-install-via-gloxi.md), [`mcp/apps`](../../mcp/apps/README.md)) | Apache-2.0 |
 | `vilna-software-picks` | Добірка «Рекомендовано Vilna»: метадані AppStream, за якими GNOME Software показує вибрані програми Flathub (ADR 0012) | GPL-3.0-or-later |
 | `vilna-mcp-mail` | MCP-сервер «пошта» (IMAP / SMTP) | Apache-2.0 |
@@ -194,4 +196,4 @@
 ## 8. Відкриті питання
 
 1. Яку локальну модель брати за замовчуванням і як перевіряти її ліцензію?
-2. ~~Tinta Office поряд із LibreOffice чи замість?~~ Вирішено 2.11.2026: замість ([ADR 0011](../../docs/adr/0011-default-office-suite.md)), за умови, що до виходу Vilna Tinta Office стабільний. Перевірити цю умову перед альфою.
+2. ~~Tinta Office поряд із LibreOffice чи замість?~~ Вирішено 2.11.2026: замість ([ADR 0011](../../docs/adr/0011-default-office-suite.md)), в альфі Blavet — остаточно, без умови стабільності (рішення Denys 23.11.2026; [склад альфи](../../docs/alpha-freeze.md)).

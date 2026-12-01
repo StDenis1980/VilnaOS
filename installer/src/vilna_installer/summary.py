@@ -67,6 +67,8 @@ PROBLEMS = {
     ),
     "later_stage": "This way of installing comes in a later version of Vilna.",
     "manual_needs_editor": "Make the layout in the partition editor first.",
+    "manual_home_swap_later": wiz.HOME_SWAP_LATER,
+    "manual_new_efi_beside_efi": wiz.NEW_EFI_BESIDE_EFI,
     "wifi_password": "The Wi-Fi password is not entered yet.",
     "user_password": "The account password is not entered yet.",
     "passphrase": "The disk passphrase is not entered yet.",
@@ -158,8 +160,13 @@ def size(n: Any, _: Texts) -> str:
     return _(MIB).format(n=round(n / (1 << 20)))
 
 
-def describe(plan: dict[str, Any], _: Texts) -> dict[str, str | None]:
-    """One line per part of the plan, in the person's language; None: not decided."""
+def describe(
+    plan: dict[str, Any], _: Texts, survey: dict[str, Any] | None = None
+) -> dict[str, str | None]:
+    """One line per part of the plan, in the person's language; None: not decided.
+
+    With the ``survey``, the disk is named as on the card («Demo SSD 512, 512 GB»), not
+    by its by-id name (S7, 2026-11-20)."""
     loc = plan.get("locale") or {}
     net = plan.get("network") or {}
     disk = plan.get("disk") or {}
@@ -178,7 +185,8 @@ def describe(plan: dict[str, Any], _: Texts) -> dict[str, str | None]:
         out["network"] = _(conv.WIRED) if mode == "wired" else _(conv.OFFLINE)
     if disk.get("layout"):
         what = _(conv.ERASE_ALL) if disk["layout"] == "replace" else _(conv.MANUAL)
-        out["disk"] = f"{what} · {disk.get('target')}"
+        name = short_disk_name(_find(survey or {}, disk.get("target")), _)
+        out["disk"] = f"{what} · {name or disk.get('target')}"
     method = enc.get("method")
     if method in ("tpm2", "tpm2-pin", "passphrase", "none"):
         out["encryption"] = {
@@ -199,6 +207,16 @@ def describe(plan: dict[str, Any], _: Texts) -> dict[str, str | None]:
         crash = _(conv.CRASH_SUMMARY).format(answer=_(answer[0]))
         out["privacy"] = f"{_(conv.CLOUD_OFF)} · {crash}"
     return out
+
+
+def short_disk_name(disk: dict[str, Any] | None, _: Texts) -> str | None:
+    """The model and size, as on the chat's disk card."""
+    if not disk:
+        return None
+    gib = round(disk.get("size", 0) / plans.GiB) if isinstance(disk.get("size"), int) else "?"
+    if disk.get("model"):
+        return _(conv.DISK_CHOICE).format(model=disk["model"], size=gib)
+    return _(conv.DISK_UNNAMED).format(name=disk.get("name"), size=gib)
 
 
 def disk_name(disk: dict[str, Any] | None, _: Texts) -> str | None:
@@ -315,7 +333,7 @@ def summarize(
     the recovery key and the confirmation itself are solved on the Herkos
     screen and never block reaching it.
     """
-    described = describe(plan, _)
+    described = describe(plan, _, survey)
     lines = [Line(key, _(title), described.get(key)) for key, title in conv.SECTIONS.items()]
     # Only the classic wizard asks about a VPN (ADR 0027 section 2): shown when chosen.
     vpn = wiz.vpn_text(plan, _)

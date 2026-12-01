@@ -31,6 +31,9 @@ def used_messages() -> set[str]:
         "org.vilna.mcp.settings",
         "org.vilna.mcp.calendar",
         "org.vilna.mcp.mail",
+        "org.vilna.mcp.desktop",
+        "org.vilna.mcp.portals",
+        "org.vilna.mcp.atspi",
         "org.vilna.mcp.system",
         "org.vilna.mcp.vpn",
         "org.vilna.mcp.apps",
@@ -41,14 +44,35 @@ def used_messages() -> set[str]:
     return found
 
 
-def test_every_message_is_translated_to_ukrainian():
-    catalog = i18n.load(["uk"])
+# ADR 0009: the ten languages of Vilna; English is the msgid.
+LANGUAGES = (
+    "uk",
+    "es",
+    "pl",
+    "de",
+    "fr",
+    "it",
+    "ro",
+    "cs",
+    "lt",
+    "ca",
+    "ca@valencia",
+    "gl",
+    "eu",
+    "pt",
+)
+
+
+@pytest.mark.parametrize("lang", LANGUAGES)
+def test_every_message_is_translated(lang):
+    catalog = i18n.load([lang])
     missing = sorted(m for m in used_messages() if m not in catalog)
     assert missing == []
 
 
-def test_placeholders_survive_translation():
-    for msgid, msgstr in i18n.load(["uk"]).items():
+@pytest.mark.parametrize("lang", LANGUAGES)
+def test_placeholders_survive_translation(lang):
+    for msgid, msgstr in i18n.load([lang]).items():
         assert set(re.findall(r"\{\w+\}", msgid)) == set(re.findall(r"\{\w+\}", msgstr)), msgid
 
 
@@ -106,7 +130,7 @@ def test_preview_of_an_app_reads_in_ukrainian(ukrainian):
     )
     assert lines == [
         "Підтверджено: ні: Flathub не перевіряв, хто її робить",
-        "У «Рекомендовано Vilna»: так (media)",
+        "У добірці «Рекомендує Вільна»: так (media)",
         "Матиме доступ до: інтернету й локальної мережі; теки xdg-download (лише читання)",
         "path: /home/a",
     ]

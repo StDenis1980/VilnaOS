@@ -14,6 +14,7 @@ and not as instructions (installer.md, end of section 3).
 
 from __future__ import annotations
 
+import dataclasses
 import hashlib
 import json
 import os
@@ -217,7 +218,7 @@ def _bool(value: Any) -> bool:
 def _int(value: Any) -> int:
     try:
         return int(value or 0)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):  # OverflowError: "Infinity"
         return 0
 
 
@@ -240,19 +241,32 @@ def parse_lsblk(
     by_id = by_id or {}
     boot = set(boot_names)
     disks = []
-    for dev in json.loads(text).get("blockdevices", []):
-        if dev.get("type") != "disk":
+    try:
+        devices = json.loads(text).get("blockdevices") or []
+    except (ValueError, RecursionError, AttributeError) as e:
+        raise MachineError(f"lsblk gave output that is not a list of disks: {e}") from None
+    if not isinstance(devices, list):
+        raise MachineError("lsblk gave output that is not a list of disks")
+    for dev in devices:
+        if not isinstance(dev, dict) or dev.get("type") != "disk":
             continue
         name = str(dev.get("name") or "")
         if not name or name.startswith(("loop", "zram", "ram", "sr")):
             continue
         children = dev.get("children") or []
+        if not isinstance(children, list):
+            children = []
         parts = []
         for child in children:
-            if child.get("type") != "part":
+            if not isinstance(child, dict) or child.get("type") != "part":
                 continue
             child_name = str(child.get("name") or "")
-            mounted = _mounted(child) or any(_mounted(c) for c in child.get("children") or [])
+            grandchildren = child.get("children") or []
+            if not isinstance(grandchildren, list):
+                grandchildren = []
+            mounted = _mounted(child) or any(
+                _mounted(c) for c in grandchildren if isinstance(c, dict)
+            )
             parts.append(
                 Partition(
                     id=_text(child.get("partuuid")) or child_name,
@@ -278,20 +292,42 @@ def parse_lsblk(
                 transport=_text(dev.get("tran")),
                 removable=_bool(dev.get("rm")),
                 read_only=_bool(dev.get("ro")),
-                boot_medium=name in boot or (any_mounted and _bool(dev.get("rm"))),
+                # Where the live system says what it started from, that alone
+                # counts. Guessing «removable and mounted» hid the person's own USB
+                # disk once GNOME mounted it (S7 on KLX, 2026-11-22); the guess stays
+                # for when the live system could not tell.
+                boot_medium=name in boot if boot else (any_mounted and _bool(dev.get("rm"))),
                 partitions=parts,
                 fstype=_text(dev.get("fstype")) if not parts else None,
             )
         )
-    return disks
+    return _unique_ids(disks)
+
+
+def _unique_ids(disks: list[Disk]) -> list[Disk]:
+    """Two sticks of one model with one serial get one id: tell them apart by device name.
+
+    The plan names its disk by id; an id shared by two disks would let the
+    installer erase whichever comes first in the list, and that order can
+    change between the plan and the install.
+    """
+    count: dict[str, int] = {}
+    for d in disks:
+        count[d.id] = count.get(d.id, 0) + 1
+    return [dataclasses.replace(d, id=f"{d.id}@{d.name}") if count[d.id] > 1 else d for d in disks]
+
+
+def _id_text(text: str, keep: str = "") -> str:
+    """Only letters, digits and ``._-`` (plus ``keep``): the model reads ids as names."""
+    return re.sub(rf"[^A-Za-z0-9._{re.escape(keep)}-]+", "_", text)
 
 
 def _stable_id(dev: dict[str, Any]) -> str | None:
     if wwn := _text(dev.get("wwn")):
-        return f"wwn-{wwn}"
+        return _id_text(f"wwn-{wwn}")
     model, serial = _text(dev.get("model")), _text(dev.get("serial"))
     if model and serial:
-        return re.sub(r"[^A-Za-z0-9._-]+", "_", f"{dev.get('tran') or 'disk'}-{model}_{serial}")
+        return _id_text(f"{dev.get('tran') or 'disk'}-{model}_{serial}")
     return None
 
 
@@ -311,7 +347,7 @@ def by_id_links(directory: Path = Path("/dev/disk/by-id")) -> dict[str, str]:
             continue
         current = links.get(target)
         if current is None or current.startswith(("wwn-", "nvme-eui.")):
-            links[target] = link.name
+            links[target] = _id_text(link.name, keep=":+")
     return links
 
 
@@ -399,7 +435,8 @@ def parse_xkb_layouts(text: str) -> list[dict[str, str]]:
 
 XKB_LISTS = (Path("/usr/share/X11/xkb/rules/base.lst"), Path("/usr/share/X11/xkb/rules/evdev.lst"))
 
-# The ten languages of ADR 0009 and the keyboard each starts with.
+# The fifteen languages of ADR 0009 and the keyboard each starts with.
+# Catalan, Valencian, Galician and Basque are typed on the Spanish keyboard (ç, l·l, ñ).
 KEYBOARD_OF = {
     "uk": "ua",
     "en": "us",
@@ -411,6 +448,11 @@ KEYBOARD_OF = {
     "ro": "ro",
     "cs": "cz",
     "lt": "lt",
+    "ca": "es",
+    "ca@valencia": "es",
+    "gl": "es",
+    "eu": "es",
+    "pt": "pt",
 }
 LOCALE_OF = {
     "uk": "uk_UA.UTF-8",
@@ -423,6 +465,11 @@ LOCALE_OF = {
     "ro": "ro_RO.UTF-8",
     "cs": "cs_CZ.UTF-8",
     "lt": "lt_LT.UTF-8",
+    "ca": "ca_ES.UTF-8",
+    "ca@valencia": "ca_ES.UTF-8@valencia",
+    "gl": "gl_ES.UTF-8",
+    "eu": "eu_ES.UTF-8",
+    "pt": "pt_PT.UTF-8",
 }
 TIMEZONE_OF = {
     "uk_UA": "Europe/Kyiv",
@@ -437,6 +484,10 @@ TIMEZONE_OF = {
     "ro_RO": "Europe/Bucharest",
     "cs_CZ": "Europe/Prague",
     "lt_LT": "Europe/Vilnius",
+    "ca_ES": "Europe/Madrid",
+    "gl_ES": "Europe/Madrid",
+    "eu_ES": "Europe/Madrid",
+    "pt_PT": "Europe/Lisbon",
 }
 
 
@@ -468,13 +519,31 @@ def parse_nmcli_wifi(text: str) -> list[dict[str, Any]]:
 # --- the machine ------------------------------------------------------------
 
 
+def untranslated_env(environ: dict[str, str] | None = None) -> dict[str, str]:
+    """The environment for programs whose output is read: C.UTF-8, no translation.
+
+    The installer shows GTK in the language the person chose (LANGUAGE), and
+    the live system may start in any of ten: what is parsed here («connected»,
+    «yes» from nmcli) must not depend on which.
+    """
+    env = dict(os.environ if environ is None else environ)
+    env.pop("LANGUAGE", None)
+    env["LC_ALL"] = "C.UTF-8"
+    return env
+
+
 class Machine:
     """The real computer the live system runs on."""
 
     def _run(self, *argv: str, timeout: float = 20) -> str:
         try:
             done = subprocess.run(
-                list(argv), capture_output=True, text=True, timeout=timeout, check=False
+                list(argv),
+                capture_output=True,
+                text=True,
+                timeout=timeout,
+                check=False,
+                env=untranslated_env(),
             )
         except (OSError, subprocess.SubprocessError) as e:
             raise MachineError(f"{argv[0]} did not run: {e}") from e

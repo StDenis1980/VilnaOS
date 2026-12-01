@@ -6,7 +6,7 @@
 #
 
 Name:           patterns-vilna
-Version:        0.14
+Version:        0.19
 Release:        0
 Summary:        Patterns for Vilna OS
 License:        GPL-3.0-or-later
@@ -49,9 +49,14 @@ Requires:       vilna-mcp-settings
 Requires:       vilna-mcp-calendar
 # Mail through Gloxi: reading, drafts, sending only after a yes (ADR 0030).
 Requires:       vilna-mcp-mail
+# The desktop, the portals' app permissions and other apps' windows (ADR 0031).
+Requires:       vilna-mcp-desktop
 # Programs through Gloxi and Herkos (ADR 0012).
 Requires:       vilna-mcp-apps
 Requires:       vilna-flatpak-defaults
+# A double click on a .deb file installs it in a hidden Debian container
+# (distrobox, below; ADR 0034).
+Requires:       vilna-deb
 Requires:       gnome-shell-extension-vilna
 # The dock (docs/design/desktop/README.md), set up in vilna-branding.
 Requires:       gnome-shell-extension-dash-to-dock
@@ -61,7 +66,7 @@ Requires:       gnome-shell-extension-dash-to-dock
 # in the VM test of Build15.6 GNOME Initial Setup, the search and the
 # rest of the Shell stayed in English after the person chose Українська.
 # Firefox and the other Flatpak apps get theirs from Flathub
-# (vilna-flatpak-defaults sets the ten languages of ADR 0009).
+# (vilna-flatpak-defaults sets the main languages of ADR 0009).
 Requires:       gnome-shell-lang
 Requires:       mutter-lang
 Requires:       gnome-initial-setup-lang
@@ -72,7 +77,7 @@ Requires:       gnome-desktop-lang
 Requires:       gdm-lang
 Requires:       nautilus-lang
 Requires:       gnome-software-lang
-Requires:       gnome-console-lang
+Requires:       ptyxis-lang
 Requires:       gtk4-lang
 Requires:       gtk3-lang
 Requires:       libadwaita-lang
@@ -83,6 +88,14 @@ Requires:       vilna-software-picks
 # Their services stay off until the person chooses one.
 Requires:       proton-vpn
 Requires:       mullvad-vpn
+# Tailscale (ADR 0027, a manual option): openSUSE's package. tailscaled
+# stays off (openSUSE's default preset) until the person turns it on;
+# its window is Trayscale from Flathub.
+Requires:       tailscale
+# NetBird (ADR 0027, a manual option): a WireGuard mesh from Germany whose
+# server can run in the EU; openSUSE's packages, service off until chosen.
+Requires:       netbird
+Requires:       netbird-ui
 # Branding (composition.md, section 4.5): Vilna's own packages where
 # Aeon or openSUSE set something for the distribution, the neutral
 # *-branding-upstream ones elsewhere. The Aeon and openSUSE ones are
@@ -155,7 +168,7 @@ Requires:       sudo
 Requires:       libgnomesu
 Requires:       samba
 Requires:       polkit-gnome
-Requires:       gnome-console
+Requires:       ptyxis
 Requires:       gnome-remote-desktop
 Requires:       nautilus-share
 Requires:       rpm
@@ -237,7 +250,6 @@ Requires:       btrfsmaintenance
 Requires:       exfatprogs
 Requires:       gsettings-backend-dconf
 Requires:       libmbim
-Requires:       mokutil
 Requires:       wtmpdb
 Requires:       fcoe-utils
 Requires:       google-opensans-fonts

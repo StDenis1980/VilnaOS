@@ -6,7 +6,7 @@
 #
 
 Name:           vilna-flatpak-defaults
-Version:        0.6
+Version:        0.8
 Release:        0
 Summary:        Installs Vilna's default Flatpak apps on first boot
 License:        GPL-3.0-or-later
@@ -32,7 +32,8 @@ Flatpaks once the computer is online: Firefox, the GNOME basics and
 KeePassXC from Flathub, and Tinta Office (ADR 0011) from Vilna's own
 signed Flatpak repository (ADR 0024). It retries on every boot until it
 succeeds. It also makes Tinta Office the default for office documents,
-PDF, mail, calendar files and contacts in GNOME.
+PDF, mail, calendar files and contacts in GNOME, and vilna-deb the default
+for .deb files (ADR 0034).
 
 %prep
 

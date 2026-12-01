@@ -448,6 +448,15 @@ msgstr "Вимкнути чи ввімкнути звук"
 msgid "Play sound through another output"
 msgstr "Виводити звук на інший пристрій"
 
+msgid "Turn all event sounds on or off"
+msgstr "Увімкнути чи вимкнути всі звуки подій"
+
+msgid "Choose the sound theme"
+msgstr "Обрати звукову тему"
+
+msgid "Turn one event sound on or off"
+msgstr "Увімкнути чи вимкнути окремий звук події"
+
 msgid "Undo an earlier change to the settings"
 msgstr "Скасувати попередню зміну налаштувань"
 
@@ -580,6 +589,9 @@ msgstr "R3 · важко скасувати"
 msgid "R4 · cannot be undone"
 msgstr "R4 · незворотно"
 
+msgid "R4 · big change, can be undone"
+msgstr "R4 · велика зміна, можна скасувати"
+
 msgid "Suspicious content"
 msgstr "Підозрілий вміст"
 
@@ -591,7 +603,7 @@ msgstr "Мені зрозуміло, що саме буде зроблено"
 
 # Інструмент «програми» (vilna-mcp-apps, ADR 0012)
 msgid "Look for apps on Flathub and in Vilna's repository"
-msgstr "Шукати програми на Flathub і у сховищі Vilna"
+msgstr "Шукати програми на Flathub і у сховищі системи Вільна"
 
 msgid "See what an app is and what it may reach"
 msgstr "Подивитися, що це за програма і до чого вона матиме доступ"
@@ -631,7 +643,7 @@ msgid "Verified"
 msgstr "Підтверджено"
 
 msgid "In Recommended by Vilna"
-msgstr "У «Рекомендовано Vilna»"
+msgstr "У добірці «Рекомендує Вільна»"
 
 msgid "Source"
 msgstr "Джерело"
@@ -652,13 +664,13 @@ msgid "yes"
 msgstr "так"
 
 msgid "a Vilna app"
-msgstr "програма Vilna"
+msgstr "програма системи Вільна"
 
 msgid "no: Flathub has not checked who makes it"
 msgstr "ні: Flathub не перевіряв, хто її робить"
 
 msgid "no: Vilna has not checked this app"
-msgstr "ні: Vilna цю програму не перевіряла"
+msgstr "ні: Вільна цю програму не перевіряла"
 
 msgid "not given"
 msgstr "не вказано"
@@ -731,3 +743,57 @@ msgstr "Заблокувати пристрій для копій"
 
 msgid "Let a new device open the backups"
 msgstr "Підключити новий пристрій до копій"
+
+msgid "See the battery charge"
+msgstr "Подивитися заряд батареї"
+
+msgid "Show a notification from Gloxi"
+msgstr "Показати сповіщення від Gloxi"
+
+msgid "See what the music and video players are playing"
+msgstr "Подивитися, що грають програвачі музики й відео"
+
+msgid "Play, pause or skip in a music or video player"
+msgstr "Увімкнути, призупинити чи перемкнути в програвачі музики чи відео"
+
+msgid "Lock the screen"
+msgstr "Заблокувати екран"
+
+msgid "See which apps may use the camera, microphone, location and more"
+msgstr "Подивитися, яким програмам можна камеру, мікрофон, місцезнаходження тощо"
+
+msgid "Take a permission away from an app"
+msgstr "Забрати дозвіл у програми"
+
+msgid "Give an app a permission"
+msgstr "Дати програмі дозвіл"
+
+msgid "Put an app's permissions back as they were"
+msgstr "Повернути дозволи програми, як були"
+
+msgid "See the open windows of other apps"
+msgstr "Подивитися відкриті вікна інших програм"
+
+msgid "Read a window of another app"
+msgstr "Прочитати вікно іншої програми"
+
+msgid "Say which app, window and button an action is about"
+msgstr "Сказати, про яку програму, вікно й кнопку йдеться"
+
+msgid "Press a button or menu item in another app"
+msgstr "Натиснути кнопку чи пункт меню в іншій програмі"
+
+msgid "Replace the text in a field of another app"
+msgstr "Замінити текст у полі іншої програми"
+
+msgid "Put back the text a field had before"
+msgstr "Повернути текст, який був у полі"
+
+msgid "Window"
+msgstr "Вікно"
+
+msgid "Control"
+msgstr "Елемент"
+
+msgid "Text now"
+msgstr "Текст зараз"

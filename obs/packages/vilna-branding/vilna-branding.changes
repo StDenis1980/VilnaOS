@@ -1,4 +1,105 @@
 -------------------------------------------------------------------
+Sun Nov 29 12:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 0.25
+- transactional-update uses dup (UPDATE_METHOD=dup in
+  50-vilna-desktop.conf), also where transactional-update-up-as-default
+  is already installed and sets up.
+
+-------------------------------------------------------------------
+Thu Nov 26 10:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 0.24
+- The dock's button to all apps comes first, before the pinned apps
+  (dash-to-dock show-apps-at-top=true)
+
+-------------------------------------------------------------------
+Thu Nov 26 09:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 0.23
+- Icon theme Vilna-Classic by default (icon-theme='Vilna-Classic'); it
+  inherits Vilna for the Gloxi and Herkos symbolic icons
+- Gloxi as the Shell side panel by default
+  (org.gnome.shell.extensions.vilna gloxi-dock=true)
+
+-------------------------------------------------------------------
+Wed Nov 25 17:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 0.22
+- A right click in Ptyxis pastes the clipboard, Shift + right click
+  opens the menu (org.vilna.Ptyxis right-click-paste, from the Vilna
+  build of Ptyxis)
+
+-------------------------------------------------------------------
+Wed Nov 25 15:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 0.21
+- Ptyxis shortcuts (copy, paste, new tab and the other letter
+  shortcuts) also work with the Ukrainian layout on: each is
+  «Latin|Cyrillic on the same key»
+
+-------------------------------------------------------------------
+Tue Nov 24 16:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 0.20
+- Super+Return opens Ptyxis again: it is now gnome-settings-daemon's
+  «Launch terminal» key (with Ctrl+Alt+T), not custom0, whose
+  relocatable schema the override could not fill (VM, Build12.26)
+- The terminal program is set in the real schema,
+  org.gnome.desktop.default-applications.terminal (0.18 named
+  org.gnome.desktop.applications.terminal, which does not exist)
+
+-------------------------------------------------------------------
+Tue Nov 24 13:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 0.19
+- Dock: Tinta Correo, Tinta Texto and the terminal (Ptyxis) pinned
+  after Files
+
+-------------------------------------------------------------------
+Tue Nov 24 10:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 0.18
+- The terminal is Ptyxis, not GNOME Console (Console has no
+  see-through background): one «Vilna» profile with the Vilna
+  palette and the background at 92 %; Super+Return opens it
+- The terminal for «Open in terminal» is set in the right schema,
+  org.gnome.desktop.applications.terminal (was a section GSettings
+  ignored)
+
+-------------------------------------------------------------------
+Mon Nov 23 22:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 0.17
+- Sound theme vilna-wood by default (vilna-sound-themes, provisional
+  until all themes are chosen); the Vilna Shell extension then keeps
+  the person's theme and switched-off sounds in vilna-user
+
+-------------------------------------------------------------------
+Mon Nov 23 15:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 0.16
+- gnome-branding-Vilna: the Vilna icon theme by default
+  (icon-theme='Vilna', requires vilna-icon-theme)
+
+-------------------------------------------------------------------
+Fri Nov 20 10:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 0.15
+- health-last-working leaves a note in /var/lib/misc/vilna-auto-rollback
+  (failed and restored snapshot, time) that the Vilna Shell extension
+  turns into one notification after the next login
+
+-------------------------------------------------------------------
+Thu Nov 19 13:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 0.14
+- health-last-working calls /usr/lib/systemd/systemd-bless-boot by
+  its path: it is not in PATH, so the check always said "not dirty"
+  and the next boot was left to systemd-boot (V2 VM test of
+  Build12.6)
+
+-------------------------------------------------------------------
 Wed Nov 18 17:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Version 0.13

@@ -1,6 +1,7 @@
 [Flatpak Repo]
 Title=Vilna
 Url=https://flatpak.vilnaos.com/repo/
+DefaultBranch=stable
 Homepage=https://vilnaos.com/gloxi/
 Comment=Apps made by Vilna OS
 Description=Gloxi and other apps of Vilna OS for any Linux with Flatpak

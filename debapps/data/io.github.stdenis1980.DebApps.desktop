@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Opens .deb files: a double click installs the program in the hidden Debian
+# container (docs/adr/0034-deb-apps.md). Not in the menu: only "Open with".
+[Desktop Entry]
+Type=Application
+Name=Install a program from a .deb file
+Name[uk]=Встановити програму з файлу .deb
+Name[es]=Instalar un programa desde un archivo .deb
+Name[pl]=Zainstaluj program z pliku .deb
+Name[de]=Programm aus einer .deb-Datei installieren
+Name[fr]=Installer un programme depuis un fichier .deb
+Name[it]=Installa un programma da un file .deb
+Name[ro]=Instalează un program dintr-un fișier .deb
+Name[cs]=Nainstalovat program ze souboru .deb
+Name[lt]=Įdiegti programą iš .deb failo
+Name[ca]=Instal·la un programa des d'un fitxer .deb
+Name[ca@valencia]=Instal·la un programa des d'un fitxer .deb
+Name[gl]=Instalar un programa desde un ficheiro .deb
+Name[eu]=Instalatu programa bat .deb fitxategi batetik
+Name[pt]=Instalar um programa a partir de um ficheiro .deb
+Comment=Programs packaged for Debian and Ubuntu, in a hidden container
+Comment[uk]=Програми, зібрані для Debian і Ubuntu, у прихованому контейнері
+Comment[es]=Programas empaquetados para Debian y Ubuntu, en un contenedor oculto
+Comment[pl]=Programy spakowane dla Debiana i Ubuntu, w ukrytym kontenerze
+Comment[de]=Für Debian und Ubuntu gepackte Programme, in einem versteckten Container
+Comment[fr]=Programmes empaquetés pour Debian et Ubuntu, dans un conteneur caché
+Comment[it]=Programmi pacchettizzati per Debian e Ubuntu, in un container nascosto
+Comment[ro]=Programe împachetate pentru Debian și Ubuntu, într-un container ascuns
+Comment[cs]=Programy zabalené pro Debian a Ubuntu, ve skrytém kontejneru
+Comment[lt]=Debian ir Ubuntu programos paslėptame konteineryje
+Comment[ca]=Programes empaquetats per a Debian i Ubuntu, en un contenidor ocult
+Comment[ca@valencia]=Programes empaquetats per a Debian i Ubuntu, en un contenidor ocult
+Comment[gl]=Programas empaquetados para Debian e Ubuntu, nun contedor agochado
+Comment[eu]=Debian eta Ubunturako paketatutako programak, ezkutuko edukiontzi batean
+Comment[pt]=Programas empacotados para Debian e Ubuntu, num contentor oculto
+Exec=vilna-deb open %f
+Icon=system-software-install-symbolic
+Terminal=false
+NoDisplay=true
+StartupNotify=true
+Categories=System;PackageManager;
+MimeType=application/vnd.debian.binary-package;application/x-deb;application/x-debian-package;

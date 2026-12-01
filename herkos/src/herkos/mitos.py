@@ -8,6 +8,11 @@ contents. Undo (7.2) is not part of this module yet.
 
 Record fields: ``seq``, ``time`` (UTC, ISO 8601), ``kind``, ``action_id``,
 ``data``, ``prev`` (hash of the previous record, or 64 zeros), ``hash``.
+
+The chain alone cannot tell that records were cut off the end, so after every
+record the journal also writes its head, ``<journal>.head``
+(``{"hash":…,"records":…}``), and ``verify`` refuses a journal shorter than its
+head or whose record at that place has another hash.
 """
 
 from __future__ import annotations
@@ -62,11 +67,50 @@ def read_records(path: Path) -> Iterator[tuple[int, dict[str, Any] | None]]:
                 yield n, None
 
 
+def head_path(path: Path) -> Path:
+    """Where the head of the journal at ``path`` is kept."""
+    return path.with_name(path.name + ".head")
+
+
+_MAX_HEAD_BYTES = 1024
+_HEX64 = frozenset("0123456789abcdefABCDEF")
+
+
+def _read_head(path: Path) -> tuple[int, str] | None:
+    """(records, hash) from the head file, None when there is none."""
+    try:
+        with head_path(path).open("rb") as f:
+            text = f.read(_MAX_HEAD_BYTES + 1)
+    except FileNotFoundError:
+        return None
+    except OSError as e:
+        raise ValueError(f"the head of the journal cannot be read: {e}") from None
+    try:
+        head = json.loads(text) if len(text) <= _MAX_HEAD_BYTES else None
+    except ValueError:
+        head = None
+    records = head.get("records") if isinstance(head, dict) else None
+    digest_ = head.get("hash") if isinstance(head, dict) else None
+    if (
+        isinstance(records, int)
+        and not isinstance(records, bool)
+        and records >= 0
+        and isinstance(digest_, str)
+        and len(digest_) == 64
+        and set(digest_) <= _HEX64
+    ):
+        return records, digest_
+    raise ValueError("the head of the journal is not a head")
+
+
 def verify(path: Path) -> VerifyResult:
-    if not path.exists():
-        return VerifyResult(ok=True, records=0)
+    try:
+        head = _read_head(path)
+    except ValueError as e:
+        return VerifyResult(False, 0, str(e), 0)
     prev, count = GENESIS, 0
-    for n, rec in read_records(path):
+    lines = read_records(path) if path.exists() else iter(())
+    for n, rec in lines:
         if not isinstance(rec, dict):
             return VerifyResult(False, count, "line is not a JSON object", n)
         if rec.get("prev") != prev:
@@ -76,6 +120,11 @@ def verify(path: Path) -> VerifyResult:
         if rec.get("hash") != record_hash(rec):
             return VerifyResult(False, count, "record does not match its hash", n)
         prev, count = rec["hash"], count + 1
+        if head is not None and head[0] == count and head[1] != prev:
+            return VerifyResult(False, count, "the journal does not match its head", n)
+    if head is not None and head[0] > count:
+        why = f"the end of the journal was cut off: {count} records, its head says {head[0]}"
+        return VerifyResult(False, count, why, count + 1)
     return VerifyResult(ok=True, records=count)
 
 
@@ -122,7 +171,25 @@ class Journal:
                 raise JournalError(f"cannot write {self.path}: {e}") from None
             self._seq += 1
             self._prev = record["hash"]
+            self._write_head()
             return record
+
+    def _write_head(self) -> None:
+        """Write the head after a record: a new file put in place in one step."""
+        head = head_path(self.path)
+        temp = head.with_name(head.name + ".new")
+        body = canonical({"records": self._seq, "hash": self._prev})
+        try:
+            temp.unlink(missing_ok=True)
+            fd = os.open(temp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            try:
+                os.write(fd, body)
+                os.fsync(fd)
+            finally:
+                os.close(fd)
+            os.replace(temp, head)
+        except OSError as e:
+            raise JournalError(f"cannot write {head}: {e}") from None
 
     def _tail_matches(self, fd: int) -> bool:
         """The last line on disk is still the last record we wrote."""

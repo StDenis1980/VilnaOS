@@ -10,7 +10,11 @@ import time
 
 import pytest
 
-gi = pytest.importorskip("gi")
+# "gi.repository", not "gi": a package can leave gi/overrides without
+# PyGObject, and that bare "gi" has no require_version.
+pytest.importorskip("gi.repository", exc_type=ImportError)
+import gi  # noqa: E402
+
 try:
     gi.require_version("Gtk", "4.0")
     gi.require_version("Adw", "1")
@@ -52,7 +56,7 @@ def test_the_demo_installation_ends_with_restart(tmp_path):
     assert not vault.has("recovery_key")  # handed over once
     assert not parent.get_visible()
     assert spin(lambda: win.ended)
-    assert win.restart.get_visible() and win.title.get_label() == "Vilna встановлено"
+    assert win.restart.get_visible() and win.title.get_label() == "Систему Вільна встановлено"
     assert all(r.get_label().startswith("✓") for r in win.rows.values())
 
 

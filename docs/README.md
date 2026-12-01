@@ -8,6 +8,7 @@
 
 - [`getting-started.uk.md`](getting-started.uk.md) — як зібрати й запустити Gloxi 0.1 preview з коду ([English](getting-started.md), [Español](getting-started.es.md)).
 - [`roadmap.md`](roadmap.md) — дорожня карта: етапи, віхи, залежності, ризики; перший випуск — Gloxi для Linux у січні 2027.
+- [`sbom.md`](sbom.md) — SBOM у кожному випуску (CycloneDX 1.6): що в ньому, де лежить і чого бракує до BSI TR-03183-2.
 - [`benchmarks.md`](benchmarks.md) — заміри локальної моделі на 8 і 16 ГБ RAM і вибір моделі за замовчуванням.
 - [`adr/`](adr/) — архітектурні рішення; повний перелік зі станами — у [`adr/README.md`](adr/README.md).
 
@@ -20,7 +21,7 @@
 
 ## Документація компонентів
 
-- Herkos: [`permissions.md`](../herkos/docs/permissions.md) (модель дозволів), [`protocol.md`](../herkos/docs/protocol.md), [`devices.md`](../herkos/docs/devices.md), [`keros-bench.md`](../herkos/docs/keros-bench.md).
+- Sandro: [`permissions.md`](../herkos/docs/permissions.md) (модель дозволів), [`protocol.md`](../herkos/docs/protocol.md), [`devices.md`](../herkos/docs/devices.md), [`keros-bench.md`](../herkos/docs/keros-bench.md).
 - Gloxi: [`service-protocol.md`](../gloxi/docs/service-protocol.md).
 - Образ і установник: [`composition.md`](../image/docs/composition.md), [`installer.md`](../image/docs/installer.md).
 - Копії: [`design.md`](../backup/docs/design.md).

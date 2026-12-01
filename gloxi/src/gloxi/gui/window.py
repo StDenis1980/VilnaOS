@@ -16,10 +16,10 @@ gi.require_version("Adw", "1")
 gi.require_version("Pango", "1.0")
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango  # noqa: E402
 
-from gloxi import crash  # noqa: E402
+from gloxi import ai_notice, crash  # noqa: E402
 from gloxi.backup_intro import BackupIntro, backup_intro  # noqa: E402
 from gloxi.chat import Conversation  # noqa: E402
-from gloxi.config import ConfigError, load_settings  # noqa: E402
+from gloxi.config import ConfigError, check_addresses, load_settings  # noqa: E402
 from gloxi.gui import (  # noqa: E402
     APP_ID,
     panel,
@@ -28,7 +28,9 @@ from gloxi.gui import (  # noqa: E402
 )
 from gloxi.gui import shell as vilna_shell  # noqa: E402
 from gloxi.gui.cards import card_view, starter_prompts  # noqa: E402
+from gloxi.gui.chime import Chime  # noqa: E402
 from gloxi.gui.controller import ChatController, ModelSetup  # noqa: E402
+from gloxi.gui.input import MessageInput  # noqa: E402
 from gloxi.gui.panel import OwlState, OwlStates, PanelPrefs  # noqa: E402
 from gloxi.gui.remote import RemoteController, ServiceError  # noqa: E402
 from gloxi.gui.shortcuts import FALLBACK_COMMAND, GlobalShortcut  # noqa: E402
@@ -72,6 +74,15 @@ CSS = """
 .owl.animated.waiting image { animation: gloxi-hop 0.6s ease-in-out 4 alternate; }
 
 window.gloxi-panel.compact .messages { margin: 6px 10px; }
+
+/* The message field (gloxi.gui.input): looks like an entry, grows with the text. */
+.gloxi-input {
+  border-radius: 12px;
+  background: @view_bg_color;
+  box-shadow: inset 0 0 0 1px alpha(currentColor, 0.24);
+}
+.gloxi-input:focus-within { box-shadow: inset 0 0 0 2px @accent_color; }
+.gloxi-input textview, .gloxi-input textview text { background: none; }
 """
 
 # The translucent panel: only the background; the bars sit on it without a
@@ -189,9 +200,9 @@ class ChatWindow(Adw.ApplicationWindow):
             lambda *_a: self.prefs.size == "compact" and GLib.idle_add(self._scroll_to_end),
         )
 
-        self.entry = Gtk.Entry(
-            hexpand=True,
-            placeholder_text=_("Ask Gloxi… (/local or /cloud to pick the model)"),
+        # Grows with the text; Enter sends, Shift+Enter starts a new line.
+        self.entry = MessageInput(
+            _("Ask Gloxi… (/local or /cloud to pick the model)"), hexpand=True
         )
         self.entry.connect("activate", self._on_send)
         self.send_button = Gtk.Button(icon_name="go-up-symbolic", tooltip_text=_("Send"))
@@ -200,8 +211,9 @@ class ChatWindow(Adw.ApplicationWindow):
         self.send_button.connect("clicked", self._on_send)
         # Voice (ADR 0015): press and speak; Stop while an answer is read aloud.
         self.voice: voice_session.VoiceController | None = None
+        self.chime = Chime()
         self.mic_button = Gtk.Button(
-            icon_name="audio-input-microphone-symbolic",
+            icon_name="vilna-mic-symbolic",
             tooltip_text=_("Speak instead of typing (Ctrl+M)"),
             visible=False,
         )
@@ -214,11 +226,17 @@ class ChatWindow(Adw.ApplicationWindow):
         )
         self.stop_button.add_css_class("circular")
         self.stop_button.connect("clicked", lambda *_a: self.voice and self.voice.stop_speaking())
-        bottom = Gtk.Box(spacing=8)
+        # The field on a line of its own, the whole width of the window; the
+        # model and the buttons on the line below (Build12.29: beside the
+        # model switch, the field was a few words wide in the side panel).
+        bottom = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         for side in ("top", "bottom", "start", "end"):
             getattr(bottom, f"set_margin_{side}")(12)
-        bottom.append(self.model_switch)
         bottom.append(self.entry)
+        controls = Gtk.Box(spacing=8)
+        controls.append(self.model_switch)
+        controls.append(Gtk.Box(hexpand=True))
+        bottom.append(controls)
         # Capture phase: the entry itself binds Ctrl+/ to "select all".
         shortcuts = Gtk.ShortcutController(propagation_phase=Gtk.PropagationPhase.CAPTURE)
         shortcuts.add_shortcut(
@@ -249,9 +267,9 @@ class ChatWindow(Adw.ApplicationWindow):
             )
         )
         self.add_controller(shortcuts)
-        bottom.append(self.stop_button)
-        bottom.append(self.mic_button)
-        bottom.append(self.send_button)
+        controls.append(self.stop_button)
+        controls.append(self.mic_button)
+        controls.append(self.send_button)
         focus = Gtk.EventControllerFocus()
         focus.connect("enter", lambda *_a: self._owl(lambda s: s.focus(True)))
         focus.connect("leave", lambda *_a: self._owl(lambda s: s.focus(False)))
@@ -319,6 +337,14 @@ class ChatWindow(Adw.ApplicationWindow):
         question = Gtk.Label(label=_("How can I help?"))
         question.add_css_class("title-2")
         box.append(question)
+        # Before the first message too, the person sees that Gloxi is an AI (ADR 0033).
+        notice = Gtk.Label(
+            label=ai_notice.notice(),
+            wrap=True,
+            justify=Gtk.Justification.CENTER,
+            max_width_chars=40,
+        )
+        box.append(notice)
         starts = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, max_children_per_line=3)
         starts.set_halign(Gtk.Align.CENTER)
         for text in starter_prompts():
@@ -429,6 +455,24 @@ class ChatWindow(Adw.ApplicationWindow):
             self.above_row.set_active(self.shell.keep_above)
         self.above_row.connect("notify::active", self._on_keep_above)
         rows.append(self.above_row)
+        # Stage B: the Shell draws Gloxi as a side panel of its own, which
+        # talks to gloxid; so only in Vilna, with the service.
+        side = (
+            self.shell is not None
+            and self.shell.has_side_panel
+            and isinstance(self.controller, RemoteController)
+        )
+        self.side_panel_row = Adw.SwitchRow(
+            title=_("Side panel of the desktop"),
+            subtitle=_(
+                "Gloxi stays at the right edge; windows make room. Super+G opens and closes it"
+            ),
+            visible=side,
+        )
+        if side:
+            self.side_panel_row.set_active(self.shell.side_panel)
+        self.side_panel_row.connect("notify::active", self._on_side_panel)
+        rows.append(self.side_panel_row)
         box.append(rows)
 
         # Voice: off until the person turns it on (ADR 0015, section 2).
@@ -526,6 +570,15 @@ class ChatWindow(Adw.ApplicationWindow):
         if self.shell is not None:
             self.shell.set_keep_above(row.get_active())
 
+    def _on_side_panel(self, row, _pspec) -> None:
+        if self.shell is None or row.get_active() == self.shell.side_panel:
+            return
+        self.shell.use_side_panel(row.get_active())
+        if row.get_active():
+            # The conversation goes on in the panel; this window comes back
+            # with the panel's button «Open the Gloxi window».
+            self.set_visible(False)
+
     # -- voice (ADR 0015) ------------------------------------------------------
 
     def enable_voice(self, voice: voice_session.VoiceController) -> None:
@@ -593,8 +646,10 @@ class ChatWindow(Adw.ApplicationWindow):
     @_idle
     def set_listening(self, listening: bool) -> None:
         self._owl(lambda s: s.set_mic(listening))
+        if listening:
+            self.chime.listening()
         self.mic_button.set_icon_name(
-            "media-record-symbolic" if listening else "audio-input-microphone-symbolic"
+            "media-record-symbolic" if listening else "vilna-mic-symbolic"
         )
         self.mic_button.set_tooltip_text(
             _("Listening… press again to finish (Esc to cancel)")
@@ -700,7 +755,11 @@ class ChatWindow(Adw.ApplicationWindow):
         detail.add_css_class("dim-label")
         words.append(detail)
         row.append(words)
-        chip = Gtk.Label(label=switcher.tag(choice.mode), valign=Gtk.Align.START)
+        chip = Gtk.Box(spacing=4, valign=Gtk.Align.START)
+        where = Gtk.Image.new_from_icon_name(switcher.icon(choice.mode))
+        where.set_accessible_role(Gtk.AccessibleRole.PRESENTATION)  # the tag says it
+        chip.append(where)
+        chip.append(Gtk.Label(label=switcher.tag(choice.mode)))
         chip.add_css_class("vilna-tag")
         chip.add_css_class(choice.mode)
         row.append(chip)
@@ -727,9 +786,14 @@ class ChatWindow(Adw.ApplicationWindow):
         """Brief 10.3, item 7: the earlier messages go to the cloud only if the person says so."""
         card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         card.add_css_class("vilna-consent-card")
+        head = Gtk.Box(spacing=8)
+        cloud = Gtk.Image.new_from_icon_name("vilna-cloud-symbolic")
+        cloud.set_accessible_role(Gtk.AccessibleRole.PRESENTATION)
+        head.append(cloud)
         title = Gtk.Label(label=_("Send the conversation to the cloud?"), xalign=0, wrap=True)
         title.add_css_class("heading")
-        card.append(title)
+        head.append(title)
+        card.append(head)
         card.append(
             Gtk.Label(
                 label=_(
@@ -1038,6 +1102,18 @@ class ChatWindow(Adw.ApplicationWindow):
         self._answer_label = self._bubble("…", "assistant", caption=label)
         self._answer_text = ""
 
+    def mark_answer(self, mark: dict) -> None:
+        """The answer just started is the model's: say so to AT-SPI (ADR 0033).
+
+        Not through ``_idle``: it comes on the main loop right after
+        ``start_answer``, and a short answer may finish before an idle call.
+        """
+        if self._answer_label is not None and mark.get("ai_generated"):
+            self._answer_label.update_property(
+                [Gtk.AccessibleProperty.DESCRIPTION], [_(ai_notice.WRITTEN_BY_AI)]
+            )
+            self._answer_label.add_css_class("ai-generated")
+
     @_idle
     def append_answer(self, piece: str) -> None:
         self._answer_text += piece
@@ -1053,11 +1129,14 @@ class ChatWindow(Adw.ApplicationWindow):
             self._answer_label.get_parent().get_parent().set_visible(False)
         if self._answer_label is not None and self._answer_text and self.voice is not None:
             self.voice.speak(self._answer_text)
+        if self._answer_label is not None and self._answer_text:
+            self.chime.answered(self.is_active())
         self._answer_label = None
 
     @_idle
     def show_error(self, text: str) -> None:
         self._owl(OwlStates.failed)
+        self.chime.failed()
         self.toasts.add_toast(Adw.Toast(title=text, timeout=6))
 
     @_idle
@@ -1215,7 +1294,15 @@ class GloxiApp(Adw.Application):
             self._bind_shortcut()
 
     def toggle(self) -> None:
-        """Hide Gloxi when it is in front; otherwise bring it up, ready to type."""
+        """Hide Gloxi when it is in front; otherwise bring it up, ready to type.
+
+        With the Shell's side panel on (stage B), the key opens and closes
+        the panel instead, and this window stays as it is.
+        """
+        shell = vilna_shell.connect()
+        if shell is not None and shell.side_panel:
+            shell.toggle_side_panel()
+            return
         window = self.get_active_window()
         if window is not None and window.get_visible() and window.is_active():
             window.set_visible(False)  # the conversation stays as it is
@@ -1238,7 +1325,7 @@ class GloxiApp(Adw.Application):
 
     def _build_window(self) -> ChatWindow | None:
         try:
-            settings = load_settings()
+            settings = check_addresses(load_settings())
         except ConfigError as exc:
             print(f"gloxi: {exc}", file=sys.stderr)
             self.quit()

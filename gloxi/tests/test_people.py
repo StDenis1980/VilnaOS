@@ -9,7 +9,7 @@ PASSWD = """\
 root:x:0:0:root:/root:/bin/bash
 herkos:x:476:476:Herkos permission gate:/var/lib/herkos:/usr/sbin/nologin
 gdm:x:477:477:Gnome Display Manager daemon:/var/lib/gdm:/usr/sbin/nologin
-denys:x:1000:100:Denys:/home/denys:/bin/bash
+bohdan:x:1000:100:Bohdan:/home/bohdan:/bin/bash
 anna:x:1001:100:Anna:/home/anna:/usr/bin/zsh
 service:x:1002:100::/home/service:/usr/sbin/nologin
 nobody:x:65534:65534:nobody:/var/lib/nobody:/bin/bash
@@ -41,14 +41,14 @@ def make(tmp_path, passwd, *, live=True, fail=()):
 
 
 def test_people_are_login_accounts_in_the_human_range():
-    assert people(PASSWD) == [Person("denys", 1000), Person("anna", 1001)]
+    assert people(PASSWD) == [Person("bohdan", 1000), Person("anna", 1001)]
 
 
 def test_system_toml_lists_each_person_and_their_gloxi():
-    text = system_toml([Person("denys", 1000), Person("anna", 1001)])
+    text = system_toml([Person("bohdan", 1000), Person("anna", 1001)])
     data = tomllib.loads(text)
     assert data["person"] == [
-        {"user": "denys", "gloxi": "gloxi-1000"},
+        {"user": "bohdan", "gloxi": "gloxi-1000"},
         {"user": "anna", "gloxi": "gloxi-1001"},
     ]
 
@@ -64,9 +64,9 @@ def test_first_run_creates_users_enables_sockets_and_restarts_herkos(tmp_path):
     assert "systemctl start gloxi@1001.socket" in rec.cmds
     assert rec.cmds[-1] == "systemctl try-restart herkosd.service"
     data = tomllib.loads((tmp_path / "herkos" / "system.toml").read_text())
-    assert [p["user"] for p in data["person"]] == ["denys", "anna"]
+    assert [p["user"] for p in data["person"]] == ["bohdan", "anna"]
     # No personal names in the system users' comments.
-    assert not any("Denys" in c for c in rec.cmds)
+    assert not any("Bohdan" in c for c in rec.cmds)
 
 
 def test_nothing_changes_the_second_time(tmp_path):

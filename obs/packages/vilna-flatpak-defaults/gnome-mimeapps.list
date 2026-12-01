@@ -26,3 +26,6 @@ application/vnd.ms-outlook=io.github.stdenis1980.ibercorreo.desktop
 text/calendar=io.github.stdenis1980.ibercorreo.desktop
 text/vcard=io.github.stdenis1980.ibercorreo.desktop
 text/x-vcard=io.github.stdenis1980.ibercorreo.desktop
+# A .deb file installs its program in a hidden Debian container (ADR 0034).
+application/vnd.debian.binary-package=io.github.stdenis1980.DebApps.desktop
+application/x-deb=io.github.stdenis1980.DebApps.desktop

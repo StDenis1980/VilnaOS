@@ -1,12 +1,13 @@
 # Протокол між вікном Gloxi і сервісом `gloxid`
 
-Стан: версія 1 (листопад 2026). Рішення — [ADR 0025](../../docs/adr/0025-gloxi-system-service.md). Код: сервіс [`src/gloxi/service.py`](../src/gloxi/service.py), вікно [`src/gloxi/gui/remote.py`](../src/gloxi/gui/remote.py), тести [`tests/test_service.py`](../tests/test_service.py).
+Стан: версія 2 (листопад 2026; у версії 2 з'явилася бічна панель). Рішення — [ADR 0025](../../docs/adr/0025-gloxi-system-service.md). Код: сервіс [`src/gloxi/service.py`](../src/gloxi/service.py), вікно [`src/gloxi/gui/remote.py`](../src/gloxi/gui/remote.py), тести [`tests/test_service.py`](../tests/test_service.py).
 
 ## З'єднання
 
 - Unix-сокет, потоковий. У Vilna `/run/gloxi/<uid>/gloxi.sock`: його тримає systemd (`gloxi@<uid>.socket`) і передає `gloxid` як stdin. Для розробки — `gloxid --socket <шлях>`, а вікно бере шлях зі змінної `GLOXI_SERVICE_SOCKET`.
 - `gloxid` дивиться, хто під'єднався (`SO_PEERCRED`), і відповідає лише людині, якій належить (`--owner-uid`), або root. Решті він не відповідає зовсім і закриває з'єднання.
-- Вікно водночас одне: з'єднання стає вікном зі своїм першим запитом (для вікна це `hello`), забирає події собі, а старе вікно отримує `{"event":"replaced"}` і закривається. З'єднання, яке шле лише `text.translate`, вікном не стає й вікна Gloxi не чіпає.
+- Клієнтів водночас щонайбільше два: вікно Gloxi і бічна панель, яку малює розширення Vilna для GNOME Shell (етап B). З'єднання стає клієнтом зі своїм першим запитом; панель каже про себе в `hello` (`"client": "panel"`), усе інше — вікно. Нове вікно забирає місце старого вікна, нова панель — старої панелі: старе отримує `{"event":"replaced"}` і закривається. Вікно й панель одне одного не витісняють і бачать ту саму розмову. З'єднання, яке шле лише `text.translate`, клієнтом не стає й нікого не чіпає.
+- Події йдуть обом клієнтам, крім `open_uri` і `launch_app`: їх отримує лише той, у якому людина писала останньою (запит `chat.*`), щоб посилання не відкрилося двічі.
 - Кожне повідомлення — один об'єкт JSON в UTF-8 в одному рядку. Рядок, довший за 1 МіБ, закриває з'єднання.
 
 ## Запити вікна
@@ -15,14 +16,14 @@
 
 | Метод | Параметри | Результат |
 | --- | --- | --- |
-| `hello` | `language` (необов'язково; значення `LANGUAGE`/`LANG` вікна, напр. `uk_UA.UTF-8`) | `protocol`, `version`, `state` |
+| `hello` | `language` (необов'язково; значення `LANGUAGE`/`LANG` вікна, напр. `uk_UA.UTF-8`), `client` (необов'язково: `window` або `panel`, з версії 2) | `protocol`, `version`, `state`, `history` |
 | `state` | — | `state` (нижче) |
 | `chat.submit` | `text` | `accepted`: чи взято повідомлення (не взято, коли Gloxi зайнятий, текст порожній або хмару вимкнено) |
 | `chat.reset` | — | `reset`: чи почато нову розмову |
 | `chat.set_mode` | `mode`: `auto`, `local` або `cloud` | `ok`, `state` |
 | `chat.offer_intro` | `always`: `true` — розмова про копії на прохання людини (`/backup`) | `started` |
 | `chat.report_problem` | — | `started` |
-| `text.translate` | `text` (до 4000 символів), `language`: `uk`, `en`, `es`, `pl`, `de`, `fr`, `it`, `ro`, `cs` або `lt` | `text`, `language`: переклад моделлю на цьому комп'ютері, ніколи хмарою; без історії, системного промпту Gloxi й функцій ([`translate.py`](../src/gloxi/translate.py)). Нею розширення Vilna перекладає погодні попередження MeteoAlarm, коли служба не дала тексту мовою людини |
+| `text.translate` | `text` (до 4000 символів), `language`: `uk`, `en`, `es`, `pl`, `de`, `fr`, `it`, `ro`, `cs` або `lt` | `text`, `language`, `mark` (машинозчитувана позначка ШІ, як у відповідей чату, `model_location`: `local`): переклад моделлю на цьому комп'ютері, ніколи хмарою; без історії, системного промпту Gloxi й функцій ([`translate.py`](../src/gloxi/translate.py)). Нею розширення Vilna перекладає погодні попередження MeteoAlarm, коли служба не дала тексту мовою людини |
 
 `state`: `busy`, `cloud_status` (рядок для заголовка), `current` (вибраний режим), `choices` — `[{"mode", "label", "detail"}]` для перемикача моделі.
 
@@ -44,7 +45,7 @@
 | `note` | `text` | коротке повідомлення (дія через Herkos, підказка) |
 | `error` | `text` | помилка |
 | `open_uri` | `url` | відкриває посилання; вікно бере лише `https://` і `mailto:` |
-| `replaced` | — | Gloxi відкрито в іншому вікні |
+| `replaced` | — | Gloxi відкрито в іншому вікні (або в іншій панелі) |
 
 ## Чого в протоколі ще немає
 

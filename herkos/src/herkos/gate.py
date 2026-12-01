@@ -31,13 +31,15 @@ from herkos.i18n import _
 from herkos.keros import scan
 from herkos.keros_model import ModelCheck
 from herkos.manifest import ManifestRegistry, Operation
-from herkos.mitos import Journal, JournalError, digest, read_records
+from herkos.mitos import Journal, JournalError, digest, read_records, verify
 from herkos.pins import PinStore
 from herkos.policy import Assessment, SessionState, assess
 from herkos.programs import ProgramStore
 from herkos.request import ActionRequest, RequestError, parse_request
 from herkos.risk import Level
 from herkos.tools import ToolError, ToolRegistry
+
+LATE_GRACE = 1.0  # seconds a confirmer may take past confirm_timeout to hand its answer
 
 JOURNAL_MAX_RESOURCES = 50
 
@@ -141,6 +143,11 @@ def said_problems(said: dict[str, Any]) -> list[str]:
     return [f.description for f in scan(said)]
 
 
+def catalogue_problems(text: str) -> list[str]:
+    """Keros findings in a catalogue manifest's description or summary."""
+    return [f.description for f in scan(text)]
+
+
 def new_action_id() -> str:
     # Time-ordered and unique enough for one journal: ms timestamp + random.
     return f"{int(time.time() * 1000):013x}{secrets.token_hex(6)}"
@@ -168,6 +175,9 @@ class Gate:
         self.programs = ProgramStore(config.state_dir / "programs.json")
         # One question on screen at a time.
         self._ask_lock = threading.Lock()
+        # Undos that are running now, by the id of the action they undo.
+        self._undo_lock = threading.Lock()
+        self._undoing: set[str] = set()
 
     def available_tools(self) -> list[dict]:
         return self.listing()["tools"]
@@ -190,6 +200,10 @@ class Gate:
             executor = self.tools.get(manifest.tool)
             if executor is None or not self.is_on(manifest.tool):
                 continue
+            # A catalogue manifest's own words reach the model and the
+            # question too: Keros reads them as it reads the server's.
+            builtin = self.manifests.is_builtin(manifest.tool)
+            told = [] if builtin else catalogue_problems(manifest.description)
             ops = []
             for name in sorted(manifest.operations):
                 op = manifest.operations[name]
@@ -199,6 +213,8 @@ class Gate:
                     continue
                 said = server_said(getattr(executor, "entry", lambda _n: None)(name))
                 why = said_problems(said)
+                if not builtin:
+                    why = list(dict.fromkeys([*why, *told, *catalogue_problems(op.summary)]))
                 if why:
                     hidden.append({"tool": manifest.tool, "operation": name, "why": why})
                     continue
@@ -466,10 +482,18 @@ class Gate:
             content=dict(request.arguments) if exact else None,
         )
         with self._ask_lock:
+            started = time.monotonic()
             try:
                 answer = self.confirmer.ask(question, self.config.confirm_timeout)
             except Exception:  # a broken dialog is a "no"
-                answer = Answer.DENY
+                answer = Answer.FAILED
+            # The gate keeps the time itself: an answer after it ran out is no answer.
+            if time.monotonic() - started > self.config.confirm_timeout + LATE_GRACE:
+                answer = Answer.TIMED_OUT if answer is not Answer.FAILED else answer
+        if answer is Answer.FAILED:
+            return Outcome(
+                action_id, False, a.level, "denied_error", "the question could not be shown"
+            )
         if answer is Answer.TIMED_OUT:
             return Outcome(
                 action_id, False, a.level, "denied_timeout", "the user did not answer in time"
@@ -516,12 +540,22 @@ class Gate:
         except Exception as e:  # the tool must not take the gate down with it
             name = type(e).__name__
             result, ok, code, message = None, False, "tool_error", f"tool failed: {name}"
+        recorded = None
+        if ok:
+            try:
+                recorded = digest(result)
+            except (TypeError, ValueError):  # a lone surrogate, or not JSON at all
+                result, ok, code = None, False, "tool_error"
+                message = "the tool's answer cannot be recorded"
         keros = None
-        record: dict[str, Any] = {"ok": ok, "code": code, "result": digest(result) if ok else None}
-        if ok and op.returns_external:
+        record: dict[str, Any] = {"ok": ok, "code": code, "result": recorded}
+        # A tool's error text is its content too: it reaches Gloxi through the same checks.
+        external = op.returns_external and (ok or code == "tool_error")
+        if external:
             source = f"{request.tool}.{request.operation}"
             session.taint(source)
-            findings = session.keros.inspect(source, result, model=self.model_check)
+            seen = result if ok else {"error": message}
+            findings = session.keros.inspect(source, seen, model=self.model_check)
             keros = {
                 "source": source,
                 "untrusted": True,
@@ -546,20 +580,63 @@ class Gate:
         """Undo an earlier action by its journal id: a new ``restore`` request.
 
         The undo goes through the gate like any other action (and is
-        journalled), so it is confirmed and can itself be undone.
+        journalled), so it is confirmed and can itself be undone. It reads
+        only a journal whose chain holds, uses the first result of the
+        action, and refuses an action that was already undone or whose undo
+        is running now.
         """
-        tool, undo = None, None
-        if self.config.journal_path.exists():
-            for _, rec in read_records(self.config.journal_path):
-                if not rec or rec.get("action_id") != action_id:
-                    continue
-                data = rec.get("data") or {}
-                if rec.get("kind") == "request":
-                    tool = data.get("tool")
-                elif rec.get("kind") == "result":
+        with self._undo_lock:
+            if action_id in self._undoing:
+                return Outcome(
+                    new_action_id(), False, None, "denied_unknown", "the undo is already running"
+                )
+            self._undoing.add(action_id)
+        try:
+            return self._undo(action_id, session)
+        finally:
+            with self._undo_lock:
+                self._undoing.discard(action_id)
+
+    def _undo(self, action_id: str, session: SessionState) -> Outcome:
+        nothing = Outcome(new_action_id(), False, None, "denied_unknown", "nothing to undo")
+        path = self.config.journal_path
+        if not path.exists():
+            return nothing
+        checked = verify(path)
+        if not checked.ok:
+            why = f"the journal is broken (line {checked.line}: {checked.problem})"
+            return Outcome(new_action_id(), False, None, "denied_journal", why)
+        tool, undo, results = None, None, 0
+        undo_reason = f"Undo action {action_id}"
+        undo_requests: set[str] = set()
+        for _line, rec in read_records(path):
+            if not rec:
+                continue
+            data = rec.get("data") or {}
+            kind = rec.get("kind")
+            rec_id = rec.get("action_id")
+            if kind == "request" and data.get("reason") == undo_reason and isinstance(rec_id, str):
+                undo_requests.add(rec_id)
+            elif kind == "result" and rec_id in undo_requests and data.get("ok") is True:
+                return Outcome(new_action_id(), False, None, "denied_unknown", "already undone")
+            if rec_id != action_id:
+                continue
+            if kind == "request" and tool is None:
+                tool = data.get("tool")
+            elif kind == "result":
+                results += 1
+                if results == 1:
                     undo = data.get("undo")
+        if results > 1:
+            return Outcome(
+                new_action_id(),
+                False,
+                None,
+                "denied_journal",
+                "the action has more than one result",
+            )
         if not tool or not isinstance(undo, dict):
-            return Outcome(new_action_id(), False, None, "denied_unknown", "nothing to undo")
+            return nothing
         if isinstance(undo.get("arguments"), dict):
             # A change the tool can put back itself (ADR 0023, section 3).
             resources, arguments = [], undo["arguments"]

@@ -1,4 +1,17 @@
 -------------------------------------------------------------------
+Mon Nov 30 10:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Update to 0.8: enable the user timer vilna-deb-update.timer (weekly
+  updates of programs from .deb files, ADR 0034)
+
+-------------------------------------------------------------------
+Sun Nov 29 16:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Update to 0.7: 99-vilna-default.preset (system and user) ends the
+  presets with "disable *", so a unit no preset names stays off even
+  without the openSUSE file that has the same line
+
+-------------------------------------------------------------------
 Thu Nov 12 20:40:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Update to 0.6: enable systemd-resolved.service (encrypted DNS to

@@ -53,7 +53,7 @@ def test_writes_both_files_with_the_key(tool, key, tmp_path):
     f = _ini(ref)["Flatpak Ref"]
     assert ref.name == "io.github.stdenis1980.Gloxi.flatpakref"
     assert f["Name"] == "io.github.stdenis1980.Gloxi"
-    assert f["Branch"] == "master"
+    assert f["Branch"] == "stable"
     assert f["Url"] == "https://flatpak.example.org/repo/"
     assert f["SuggestRemoteName"] == "vilna"
     assert f["IsRuntime"] == "false"
@@ -65,6 +65,17 @@ def test_the_app_id_matches_the_manifest(tool):
     manifest = ROOT / "flatpak" / f"{tool.APP_ID}.yml"
     assert manifest.is_file()
     assert f"id: {tool.APP_ID}\n" in manifest.read_text(encoding="utf-8")
+
+
+def test_the_branch_is_the_one_the_manifest_builds(tool, key, tmp_path):
+    # flatpak-builder builds the ref on the manifest's branch; a .flatpakref or
+    # a DefaultBranch naming another one would install nothing.
+    manifest = (ROOT / "flatpak" / f"{tool.APP_ID}.yml").read_text(encoding="utf-8")
+    lines = manifest.splitlines()
+    branch = next(line.split(":", 1)[1].strip() for line in lines if line.startswith("branch:"))
+    repo, ref = tool.write(tmp_path, "https://flatpak.example.org/repo", key)
+    assert _ini(ref)["Flatpak Ref"]["Branch"] == branch
+    assert _ini(repo)["Flatpak Repo"]["DefaultBranch"] == branch
 
 
 @pytest.mark.parametrize(

@@ -9,11 +9,15 @@ import time
 
 import pytest
 
-gi = pytest.importorskip("gi")
+# "gi.repository", not "gi": a package can leave gi/overrides without
+# PyGObject, and that bare "gi" has no require_version.
+pytest.importorskip("gi.repository", exc_type=ImportError)
+import gi  # noqa: E402
+
 try:
     gi.require_version("Gtk", "4.0")
     gi.require_version("Adw", "1")
-    from gi.repository import Adw, GLib, Gtk
+    from gi.repository import Adw, Gdk, GLib, Gtk
 except (ImportError, ValueError):
     pytest.skip("GTK 4 or libadwaita is missing", allow_module_level=True)
 if not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")) or not Gtk.init_check():
@@ -22,7 +26,7 @@ if not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")) or not G
 from vilna_mcp_installer import plan as plans  # noqa: E402
 from vilna_mcp_installer.machine import DemoMachine  # noqa: E402
 
-from vilna_installer import chat, confirm, start, welcome, wizard_window  # noqa: E402
+from vilna_installer import a11y, chat, confirm, start, welcome, wizard_window  # noqa: E402
 from vilna_installer import wizard as wiz  # noqa: E402
 
 Adw.init()
@@ -252,3 +256,174 @@ def test_tpm_with_a_pin_keeps_the_pin_in_the_vault_only(plan_path):
     assert enc == {"method": "tpm2-pin", "pin": "entered"}
     assert "246810" not in plan_path.read_text()
     assert win.secrets.take("pin") == "246810"
+
+
+def _press(check, keyval):
+    """What the key controller of a choice gets for an arrow key."""
+    return a11y._arrow(None, keyval, 0, Gdk.ModifierType(0), check)
+
+
+def test_the_arrows_reach_every_choice_after_one_is_made(plan_path):
+    """With one way chosen, GTK left the others out of Tab and the arrows (item 34)."""
+    win = window(plan_path)
+    win.wizard.tpm = lambda: True
+    win.go("encryption", strict=False)
+    win.present()
+    assert spin(lambda: win.get_mapped())
+    checks = [c for c in _all(win, Gtk.CheckButton) if c.get_parent() is not None]
+    assert all(c.get_accessible_role() == Gtk.AccessibleRole.RADIO for c in checks)
+    first = next(c for c in checks if c.get_active())
+    spin(lambda: False, 0.3)
+    reached, here = [], first
+    for _ in range(len(checks)):
+        assert _press(here, Gdk.KEY_Down)
+        here = win.get_focus()
+        reached.append(here)
+    assert set(reached) == set(checks)  # every way, and round again to the first
+    assert here is first and first.get_active()  # moving chose nothing
+    assert _press(first, Gdk.KEY_Up) and win.get_focus() is checks[-1]
+    assert not _press(first, Gdk.KEY_Tab)  # Tab stays GTK's own
+
+
+def test_tab_reaches_every_choice_after_one_is_made(plan_path):
+    """In the live image (Build12.19) the arrows went past them to «Back»: Tab is the way left."""
+    win = window(plan_path)
+    win.wizard.tpm = lambda: True
+    win.go("encryption", strict=False)
+    win.present()
+    assert spin(lambda: win.get_mapped())
+    spin(lambda: False, 0.3)
+    checks = [c for c in _all(win, Gtk.CheckButton) if c.get_mapped()]
+    assert len(checks) == 4
+    first = next(c for c in checks if c.get_active())
+    first.grab_focus()
+    reached = []
+    for _ in range(12):
+        win.emit("move-focus", Gtk.DirectionType.TAB_FORWARD)
+        spin(lambda: False, 0.05)
+        reached.append(win.get_focus())
+    assert set(checks) - {first} <= set(reached)
+    assert first.get_active()  # Tab chose nothing
+
+
+def test_tab_goes_past_the_keyboard_layout_hint(plan_path):
+    """Without a TPM the passphrase is chosen; Tab stopped at the hint under it (VM, Build12.26)."""
+    win = window(plan_path)
+    win.wizard.tpm = lambda: False
+    win.go("encryption", strict=False)
+    win.present()
+    assert spin(lambda: win.get_mapped())
+    spin(lambda: False, 0.3)
+    checks = [c for c in _all(win, Gtk.CheckButton) if c.get_mapped()]
+    chosen = next(c for c in checks if c.get_active())
+    last = checks[-1]
+    assert last is not chosen and last.is_sensitive()  # «Not encrypted», under the hint
+    chosen.grab_focus()
+    reached = []
+    for _ in range(8):
+        win.emit("move-focus", Gtk.DirectionType.TAB_FORWARD)
+        spin(lambda: False, 0.05)
+        reached.append(win.get_focus())
+    assert last in reached
+    last.grab_focus()
+    win.emit("move-focus", Gtk.DirectionType.TAB_BACKWARD)
+    spin(lambda: False, 0.05)
+    assert isinstance(win.get_focus().get_ancestor(Adw.PasswordEntryRow), Adw.PasswordEntryRow)
+
+
+def test_gtk_words_are_in_the_installers_language(tmp_path):
+    """«Show Password» stayed English in the English live session (VM, Build12.26)."""
+    start.gtk_language("uk")
+    if GLib.dgettext("libadwaita", "Show Password") == "Show Password":
+        pytest.skip("libadwaita has no Ukrainian here, or the locale is C")
+    start.gtk_language("en")  # a second choice is not kept from the first
+    assert GLib.dgettext("libadwaita", "Show Password") == "Show Password"
+    del os.environ["LANGUAGE"]
+    path = tmp_path / "plan.json"
+    start.write_plan(start.start_plan("uk", False, False), path)
+    win = window(path)
+    win.wizard.tpm = lambda: False
+    win.go("encryption", strict=False)
+    win.present()
+    assert spin(lambda: win.get_mapped())
+    spin(lambda: False, 0.3)
+    tips = {w.get_tooltip_text() for w in _all(win, Gtk.Widget) if w.get_mapped()}
+    assert "Show Password" not in tips
+
+
+def test_a_list_does_not_stop_at_the_hint():
+    """libadwaita 1.5 put the hint under the list; newer ones keep it in, where Tab stopped."""
+    win = Gtk.Window()
+    rows = Gtk.ListBox()
+    entry = Adw.PasswordEntryRow(title="Passphrase")
+    check = a11y.radio(wizard_window.radio_group(), label="Not encrypted")
+    after = Adw.ActionRow(title="Not encrypted")
+    after.add_prefix(check)
+    after.set_focusable(False)
+    for row in (entry, wizard_window.hint_row(start.Texts("en"), entry), after):
+        rows.append(row)
+    win.set_child(rows)
+    win.present()
+    assert spin(lambda: check.get_mapped())
+    entry.grab_focus()
+    reached = []
+    for _ in range(4):
+        win.emit("move-focus", Gtk.DirectionType.TAB_FORWARD)
+        spin(lambda: False, 0.05)
+        reached.append(win.get_focus())
+    assert check in reached
+    check.grab_focus()
+    win.emit("move-focus", Gtk.DirectionType.TAB_BACKWARD)
+    spin(lambda: False, 0.05)
+    assert win.get_focus().get_ancestor(Adw.PasswordEntryRow) is entry
+
+
+def test_a_wifi_network_can_be_chosen_after_without_a_network(plan_path):
+    win = window(plan_path)
+    win.go("network", strict=False)
+    win.present()
+    radios = lambda: [c for c in _all(win, Gtk.CheckButton) if c.get_parent() is not None]  # noqa: E731
+    assert spin(lambda: len(radios()) > 1)
+    offline, *networks = radios()
+    assert offline.get_active()
+    networks[0].set_active(True)
+    assert not offline.get_active()
+    offline.set_active(True)
+    assert not any(n.get_active() for n in networks)
+    win.step(+1)
+    assert plans.load(plan_path)["network"] == {"mode": "offline"}
+
+
+def test_the_wifi_password_is_above_the_list_of_networks(plan_path):
+    """S7 on KLX (2026-11-22, 25): under a long list the password field was out of sight."""
+    win = window(plan_path)
+    win.go("network", strict=False)
+    win.present()
+    radios = lambda: [c for c in _all(win, Gtk.CheckButton) if c.get_parent() is not None]  # noqa: E731
+    assert spin(lambda: len(radios()) > 1)
+    _offline, home, _cafe = radios()
+    home.set_active(True)  # DemoHome has a password
+    (password,) = [e for e in _all(win, Adw.PasswordEntryRow) if e.get_visible()]
+    groups = [g for g in _all(win, Adw.PreferencesGroup) if g.get_visible()]
+    above = next(g for g in groups if password.is_ancestor(g))
+    below = next(g for g in groups if home.is_ancestor(g))
+    assert groups.index(above) < groups.index(below)
+
+
+def test_the_network_the_live_session_is_on_is_chosen_and_needs_no_password(plan_path, monkeypatch):
+    """Build12.29 on KLX (2026-11-25): the connected network looked like the others."""
+    from vilna_mcp_installer.machine import DemoMachine
+
+    nets = [{"ssid": "Home", "secured": True, "signal": 70, "connected": True}]
+    monkeypatch.setattr(DemoMachine, "networks", lambda self: nets)
+    win = window(plan_path)
+    win.go("network", strict=False)
+    win.present()
+    radios = lambda: [c for c in _all(win, Gtk.CheckButton) if c.get_parent() is not None]  # noqa: E731
+    assert spin(lambda: len(radios()) > 1)
+    _offline, home = radios()
+    assert home.get_active()
+    assert not any(e.get_visible() for e in _all(win, Adw.PasswordEntryRow))
+    win.step(+1)
+    net = plans.load(plan_path)["network"]
+    assert (net["mode"], net["wifi"], net["secret"]) == ("wifi", "Home", plans.ENTERED)

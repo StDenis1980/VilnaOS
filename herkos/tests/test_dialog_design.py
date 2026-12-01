@@ -6,7 +6,13 @@ from pathlib import Path
 import pytest
 
 from herkos import style
-from herkos.dialog import default_choice, needs_acknowledgement, risk_level, shown_choices
+from herkos.dialog import (
+    default_choice,
+    needs_acknowledgement,
+    risk_label,
+    risk_level,
+    shown_choices,
+)
 
 REPO = Path(__file__).resolve().parents[2]
 
@@ -19,6 +25,14 @@ def test_level_is_shown_and_unknown_is_strictest():
     assert risk_level(question("r3")) == "R3"
     assert risk_level(question("R9")) == "R4"
     assert risk_level({}) == "R4"
+
+
+def test_an_r4_change_that_can_be_undone_does_not_say_it_cannot():
+    # A return of the system to a saved state: the chip said "cannot be
+    # undone" above "Can be undone." (laptop, 2026-11-26).
+    assert "cannot" not in risk_label({**question("R4"), "undoable": True})
+    assert "cannot" in risk_label(question("R4"))
+    assert risk_label({**question("R2"), "undoable": True}) != risk_label(question("R4"))
 
 
 def test_choices_come_from_herkos_unchanged_for_plain_questions():
@@ -76,3 +90,19 @@ def test_enter_presses_the_safest_button_for_the_level():
     tainted = {**plain, "level": "R2", "taint_sources": ["web"]}
     assert default_choice(tainted) == "deny"
     assert default_choice({"level": "R2", "choices": ["session"]}) == "deny"
+
+
+def test_risk_icons_ship_and_match_the_design_source():
+    """Each level's shield is in data/icons, the same file as in the Vilna icon theme."""
+    from herkos.dialog import RISK_ICONS
+
+    icons = Path(style.icon_dir() or "") / "hicolor" / "symbolic" / "apps"
+    theme = REPO / "docs" / "design" / "icons" / "system" / "Vilna" / "symbolic" / "status"
+    for name in RISK_ICONS.values():
+        shipped = icons / f"{name}.svg"
+        assert shipped.is_file(), f"{name}.svg missing from {icons}/"
+        source = theme / f"{name}.svg"
+        if source.exists():  # only in a checkout of the whole repository
+            assert shipped.read_bytes() == source.read_bytes(), (
+                f"copy {source.relative_to(REPO)} to {icons}/"
+            )

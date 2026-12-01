@@ -1,0 +1,402 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Words in the main languages of ADR 0009 that choose Vilna's own program
+# functions for a message (gloxi.tools.FileTools.programs, alpha item 31).
+#
+# Gloxi offers the local model at most eight program functions at a time and
+# picks them by the words of the person's message. The programs describe their
+# operations in English only, so without this file "Прочитай лист від Марти й
+# додай зустріч у календар" chose nothing, and the model was never given the
+# mail and calendar functions in nine of the ten languages.
+#
+# Each entry is the start of a word: "відповід" matches "відповідь" and
+# "відповісти" does not. An entry ending in "$" matches only the whole word.
+# Letters are compared without accents and case ("răspun" = "raspun"), so one
+# spelling is enough; letters that do not lose anything that way ("ł", "ß")
+# need both spellings. `words` count for every operation of the program, the
+# lists under `operations` only for that one.
+#
+# Order of the lines: uk, en, es, pl, de, fr, it, ro, cs, lt, ca (with
+# Valencian), gl, eu, pt.
+
+["org.vilna.mcp.mail"]
+words = [
+  "лист", "пошт", "мейл", "імейл", "email",
+  "mail", "letter", "inbox", "message",
+  "correo", "mensaj", "carta",
+  "poczt", "wiadomosc", "wiadomosci", "listu", "skrzynk",
+  "nachricht", "brief", "posteingang", "postfach",
+  "courriel", "courrier", "messag", "lettre",
+  "messagg", "lettera",
+  "mesaj", "posta", "scrisoar",
+  "zprav", "post", "dopis",
+  "laisk", "pastas", "pasto", "zinut",
+  "correu", "missatg", "bustia", "safata",
+  "mensax", "caixa",
+  "e-posta", "eposta", "mezu", "gutun", "postontzi",
+  "correio", "mensag", "caixa",
+]
+
+["org.vilna.mcp.mail".operations]
+list_messages = [
+  "останн", "нов$", "нові$", "новий$", "нових$", "нове$", "нова$", "непрочит", "вхідн",
+  "latest", "last$", "new$", "unread", "recent",
+  "ultim", "nuev", "bandeja",
+  "ostatni", "nowe$", "nowy$", "nowa$", "nowych$", "nieprzeczyt",
+  "letzt", "neu$", "neue$", "neuen$", "neues$", "ungelesen",
+  "dernier", "nouveau", "nouvel",
+  "ultim", "nuov",
+  "ultim", "nou$", "noi$", "necitit",
+  "posledn", "nove$", "novy$", "nova$", "novych$", "neprect",
+  "paskutin", "nauj", "neperskait",
+  "darrer", "nou$", "nous$", "nova$", "noves$",
+  "novo$", "novos$", "nova$", "novas$",
+  "azken", "berri",
+  "novo$", "novos$", "nova$", "novas$", "entrada",
+]
+# Finding, and someone who wrote, as for read_message: "Марта написала…"
+# needs her email found before it can be read.
+search_messages = [
+  "написал", "написав", "надіслал", "надіслав", "прислал", "прислав", "wrote", "escribio",
+  "napisał", "napisal", "geschrieben", "schrieb", "ecrit$", "scritto", "scris$", "trimis$",
+  "psal", "poslal", "parase", "atsiunt",
+  "знайд", "пошук", "шука",
+  "find", "search", "look",
+  "busca", "encuentr",
+  "znajdz", "szuk", "wyszuk",
+  "such", "find",
+  "cherch", "trouv", "recherch",
+  "cerca", "trova",
+  "caut", "gases",
+  "najdi", "najit", "hled",
+  "rask", "surask", "iesk",
+  "escrit$", "escriu$", "envia$", "busca", "troba",
+  "escribiu", "enviou", "busca", "atopa",
+  "idatzi", "bidali", "bilatu", "aurkitu",
+  "escreveu", "enviou", "procur", "encontr", "pesquis",
+]
+# Reading, and what someone did who wrote: "Марта написала мені…" is about
+# an email to read first.
+read_message = [
+  "прочит", "читай", "відкри", "написал", "написав", "надіслал", "надіслав", "прислал",
+  "прислав", "отримал", "отримав",
+  "read", "open", "wrote", "sent$", "received",
+  "lee$", "leer", "lea$", "abre", "escribio", "recibi",
+  "przeczyt", "czyta", "otworz", "napisał", "napisal", "wysłał", "wyslal", "dostał", "dostal",
+  "lies$", "lesen", "offne", "geschrieben", "schrieb", "bekommen", "erhalten",
+  "lis$", "lire", "lisez", "ouvr", "ecrit$", "recu$",
+  "legg", "apri", "scritto", "mandato", "ricevut",
+  "citest", "citi", "deschide", "scris$", "trimis$", "primit",
+  "prect", "cti$", "otevr", "psal", "poslal", "dostal",
+  "perskait", "skait", "atidar", "parase", "atsiunt", "gavau",
+  "llegeix", "llig", "llegir", "obre", "escrit$", "rebut", "rebud",
+  "le$", "ler$", "abre", "escribiu", "enviou", "recibi",
+  "irakurri", "ireki", "idatzi", "bidali", "jaso",
+  "le$", "ler$", "leia", "abre", "abra", "escreveu", "enviou", "recebi",
+]
+save_draft = [
+  "відповід", "відпиш", "чернет", "підготу", "напиш", "склади",
+  "reply", "answer", "respond", "draft", "prepare", "write",
+  "respond", "respuest", "contest", "borrador", "prepar", "escrib", "redact",
+  "odpowied", "odpowiedz", "odpisz", "szkic", "przygot", "napisz",
+  "antwort", "beantwort", "entwurf", "vorbereit", "bereite", "schreib",
+  "repon", "brouillon", "prepar", "redig", "ecri",
+  "rispond", "rispost", "bozza", "prepar", "scriv",
+  "raspun", "ciorn", "pregat", "scrie",
+  "odpoved", "odpovez", "koncept", "priprav", "napis",
+  "atsak", "juodras", "paruos", "paras",
+  "respon", "resposta", "contest", "esborrany", "prepar", "escriu", "redact",
+  "respond", "resposta", "contest", "borrador", "prepar", "escrib", "redact",
+  "erantzun", "zirriborro", "prestatu", "idatz",
+  "respond", "resposta", "rascunho", "prepar", "escrev", "redig",
+]
+send = [
+  "надішл", "надсил", "відправ",
+  "send",
+  "envia", "envie", "mand",
+  "wyslij", "wysył", "wysyl",
+  "send", "schick", "versend",
+  "envoi", "envoy",
+  "invia", "mand", "spedis",
+  "trimit",
+  "posli", "odesli", "odesl",
+  "sius", "issius", "nusius",
+  "envia", "envieu", "trames",
+  "envia", "manda",
+  "bidaltz",
+  "envia$", "envie", "mande",
+]
+
+["org.vilna.mcp.calendar"]
+words = [
+  "календар", "поді", "зустріч", "нарад",
+  "calendar", "event", "meeting", "appointment",
+  "calendari", "agenda", "evento", "reunion", "cita$",
+  "kalendarz", "wydarzeni", "spotkani", "termin",
+  "kalender", "termin", "ereignis", "treffen", "besprechung",
+  "calendrier", "agenda", "evenement", "reunion", "rendez",
+  "calendari", "agenda", "evento", "eventi", "riunion", "appuntament", "incontr",
+  "calendar", "eveniment", "intalnir", "sedint",
+  "kalendar", "udalost", "schuzk", "setkani",
+  "kalendor", "ivyk", "susitikim", "rengin",
+  "calendari", "agenda", "esdeveniment", "reunio", "cita$", "trobada",
+  "calendario", "axenda", "evento", "reunion", "cita$", "xuntanza",
+  "egutegi", "agenda", "ekitaldi", "bilera", "hitzordu",
+  "calendario", "agenda", "evento", "reuniao", "encontro", "compromisso",
+]
+
+["org.vilna.mcp.calendar".operations]
+list_events = [
+  "сьогодн", "завтра", "тижн", "тиждень",
+  "today", "tomorrow", "week",
+  "hoy$", "manana", "semana",
+  "dzis", "jutro", "tydzien", "tygodni",
+  "heute", "morgen", "woche",
+  "aujourd", "demain", "semaine",
+  "oggi", "domani", "settiman",
+  "azi$", "astazi", "maine", "saptaman",
+  "dnes", "zitra", "tyden", "tydn",
+  "siandien", "rytoj", "savait",
+  "avui", "hui$", "dema", "setmana",
+  "hoxe", "mana$", "semana",
+  "gaur", "bihar", "aste",
+  "hoje", "amanha", "semana",
+]
+search_events = [
+  "знайд", "пошук", "коли",
+  "find", "search", "when$",
+  "busca", "encuentr", "cuando",
+  "znajdz", "szuk", "kiedy",
+  "such", "find", "wann",
+  "cherch", "trouv", "quand",
+  "cerca", "trova", "quando",
+  "caut", "gases", "cand$",
+  "najdi", "najit", "hled", "kdy$",
+  "rask", "surask", "iesk", "kada",
+  "busca", "cerca", "troba", "quan$",
+  "busca", "atopa", "cando$",
+  "bilatu", "aurkitu", "noiz",
+  "procur", "encontr", "quando",
+]
+create_event = [
+  "дода", "запиш", "запис", "створ", "внес", "постав", "заплану",
+  "add$", "create", "put$", "schedule", "book",
+  "anad", "crea", "agend", "apunt", "pon$",
+  "dodaj", "utworz", "zapisz", "zaplan", "wpisz",
+  "hinzufug", "fug$", "fuge$", "fugen$", "fugt$", "erstell", "eintrag", "trag", "plan",
+  "ajout", "cree", "creer", "planifi", "note$", "inscri",
+  "aggiung", "crea", "inseris", "segna", "pianific",
+  "adaug", "crea", "programeaz", "noteaz",
+  "prid", "vytvor", "zapis", "naplan",
+  "prid", "sukurk", "iras", "suplan",
+  "afeg", "afig", "crea", "apunt", "posa", "program", "anota",
+  "engad", "crea", "apunt", "pon$", "anota", "program",
+  "gehitu", "gehi$", "sortu", "jarri", "programatu", "antolatu",
+  "adiciona", "acrescent", "cria", "marca", "agend", "anota", "poe$",
+]
+update_event = [
+  "змін", "перенес", "пересун",
+  "change", "move", "reschedule",
+  "cambi", "muev", "mover",
+  "zmien", "przenies", "przesun",
+  "andern", "anderung", "verschieb",
+  "modifi", "chang", "deplac",
+  "modific", "cambi", "spost",
+  "modific", "schimb", "muta",
+  "zmen", "presun",
+  "pakeis", "perkel",
+  "canvi", "mou$", "moure", "traslad", "ajorn",
+  "cambi", "move", "mover", "traslad", "adia",
+  "aldatu", "aldaketa", "mugitu", "atzeratu",
+  "muda$", "mudar$", "mude$", "mudes$", "alter", "move", "mover", "adia", "reagend",
+]
+delete_event = [
+  "видал", "скасу", "прибер",
+  "delete", "remove", "cancel",
+  "borr", "elimin", "cancel",
+  "usun", "odwoł", "odwol",
+  "losch", "entfern", "absag",
+  "supprim", "annul",
+  "cancell", "elimin", "annull",
+  "sterg", "anulea",
+  "smaz", "zrus",
+  "istrin", "atsauk",
+  "esborr", "elimin", "cancel", "anul",
+  "borr", "elimin", "cancel", "anul",
+  "ezabatu", "kendu", "ezeztatu",
+  "apag", "elimin", "cancel", "remov", "anul",
+]
+
+# The desktop's own settings (mcp/settings). Without these, "Увімкнути темну
+# тему" chose nothing of it, and the model pressed a made-up button through
+# AT-SPI instead (laptop, 2026-11-26).
+["org.vilna.mcp.settings"]
+words = [
+  "налаштув", "параметр",
+  "settings", "setting$",
+  "ajuste", "configur",
+  "ustawien",
+  "einstellung",
+  "parametr", "reglage",
+  "impostazion",
+  "setari", "setar",
+  "nastaven",
+  "nustatym",
+  "configur",
+  "axuste", "configur",
+  "ezarpen", "konfigur",
+  "definic", "configur",
+]
+
+["org.vilna.mcp.settings".operations]
+set_color_scheme = [
+  "темн", "світл",
+  "dark", "light$", "theme",
+  "oscur", "claro$", "clara$", "tema$",
+  "ciemn", "jasn", "motyw",
+  "dunkel", "dunkl", "hell$", "helle", "erscheinungsbild",
+  "sombre", "clair$", "claire$", "theme",
+  "scur", "chiar", "tema$",
+  "intunecat", "luminos", "tema$",
+  "tmav", "svetl", "motiv",
+  "tams", "sviesi", "sviesu", "tema$",
+  "fosc", "clar$", "clara$", "tema$",
+  "escur", "claro$", "clara$", "tema$",
+  "ilun", "argi$", "gaia$",
+  "escur", "claro$", "clara$", "tema$",
+]
+set_night_light = [
+  "нічн",
+  "night",
+  "nocturn",
+  "nocn",
+  "nachtlicht", "nachtmodus",
+  "nocturn", "nuit$",
+  "nottur",
+  "noapt", "nocturn",
+  "nocni",
+  "naktin", "nakties",
+  "nocturn",
+  "nocturn",
+  "gau$", "gaueko",
+  "noturn", "nocturn",
+]
+set_volume = [
+  "гучн", "тихіш", "голосніш",
+  "volume", "louder", "quieter",
+  "volum",
+  "glosn", "cisz",
+  "lautstark", "lauter", "leiser",
+  "volum",
+  "volum",
+  "volum",
+  "hlasit",
+  "garsum", "garsiau", "tyliau",
+  "volum",
+  "volum",
+  "bolumen",
+  "volum",
+]
+set_mute = [
+  "беззвуч", "заглуш",
+  "mute", "unmute",
+  "silenci",
+  "wycisz",
+  "stumm",
+  "muet", "sourdin",
+  "muto$", "silenzi",
+  "mut$",
+  "ztlum",
+  "nutild",
+  "silenci",
+  "silenci",
+  "isildu",
+  "silenci", "mudo$",
+]
+set_do_not_disturb = [
+  "турбув",
+  "disturb",
+  "molest",
+  "przeszkadz",
+  "storen",
+  "deranger",
+  "disturb",
+  "deranj",
+  "nerusit", "rusit",
+  "netrukd", "trukdy",
+  "molest",
+  "molest",
+  "molestatu",
+  "incomod",
+]
+set_text_scale = [
+  "шрифт",
+  "font$", "fonts$",
+  "fuente", "letra$",
+  "czcionk",
+  "schrift",
+  "police$",
+  "caratter",
+  "font$",
+  "pism",
+  "srift",
+  "lletra",
+  "letra$", "fonte$",
+  "letra$",
+  "letra$", "fonte$",
+]
+
+# Snapshots of the whole system (mcp/system, Mitos): "Поверни систему, як було
+# до оновлення" chose apps_* and not the return (laptop, 2026-11-26).
+["org.vilna.mcp.system"]
+words = [
+  "систем", "оновлен", "знімк",
+  "system", "update", "snapshot",
+  "sistema", "actualiz", "instantan",
+  "system", "aktualiz",
+  "system", "aktualisier", "update", "schnappschuss",
+  "systeme", "mise$", "jour$", "instantan",
+  "sistema", "aggiorn", "istantan",
+  "sistem", "actualiz", "instantan",
+  "system", "aktualiz",
+  "sistem", "atnaujin",
+  "sistema", "actualitz", "instantan",
+  "sistema", "actualiz", "instantan",
+  "sistema", "eguneratz", "argazki",
+  "sistema", "atualiz", "instantan",
+]
+
+["org.vilna.mcp.system".operations]
+list_snapshots = [
+  "знімк",
+  "snapshot",
+  "instantan",
+  "migawk",
+  "schnappschuss",
+  "instantan",
+  "istantan",
+  "instantan",
+  "snimk",
+  "momentin",
+  "instantan",
+  "instantan",
+  "argazki",
+  "instantan",
+]
+# A return asks only through Herkos (R4, every time, with the state shown).
+rollback = [
+  "поверн", "відкот", "відкат",
+  "rollback", "roll$", "revert", "restore",
+  "volv", "revert", "restaur",
+  "przywroc", "cofn",
+  "zuruck", "wiederherstell",
+  "revenir", "restaur",
+  "ripristin",
+  "revin", "restaur",
+  "vrat", "obnov",
+  "grazin", "atkurt",
+  "revert", "restaur",
+  "volv", "revert", "restaur",
+  "itzuli", "lehengoratu",
+  "volt", "revert", "restaur",
+]

@@ -113,7 +113,8 @@ def groups(key: str) -> list[str]:
 
 def normalize(typed: str) -> str:
     """What the person typed, without spaces and dashes, in lower case."""
-    return re.sub(r"[\s\-‐‑–—]+", "", typed).lower()
+    # Invisible characters (U+200B and the like) often come along when the key is copied.
+    return re.sub(r"[\s\-‐‑–—\u200b-\u200d\u2060\ufeff\u00ad]+", "", typed).lower()
 
 
 def check_group(key: str, typed: str, index: int) -> bool:
@@ -121,7 +122,11 @@ def check_group(key: str, typed: str, index: int) -> bool:
     parts = groups(key)
     if not 0 <= index < len(parts):
         return False
-    return secrets.compare_digest(normalize(typed), parts[index])
+    if not parts[index]:
+        return False
+    # Bytes, not str: compare_digest refuses a str with non-ASCII letters, and a
+    # Cyrillic «а» or «с» typed on a Ukrainian layout is a wrong letter, not an error.
+    return secrets.compare_digest(normalize(typed).encode(), parts[index].encode())
 
 
 def spoken(key: str) -> str:
@@ -158,9 +163,21 @@ def tpm_can_seal(
 
 
 def repart_definitions(
-    method: str, copy_files: str | None = None, copy_blocks: str | None = None
+    method: str,
+    copy_files: str | None = None,
+    copy_blocks: str | None = None,
+    *,
+    esp_size: int | bool = True,
+    root_min: int | None = None,
+    root_max: int | None = None,
 ) -> dict[str, str]:
     """systemd-repart definitions for «Erase the whole disk»: the ESP and the system.
+
+    A manual layout (``layout``) changes three things: ``esp_size`` False
+    leaves the ESP out (the person chose an existing one), a number makes it
+    that size instead of ``ESP_SIZE``; ``root_min`` and ``root_max`` (bytes)
+    bound the system partition, so that it lands in the space the person
+    freed or has the size they asked for.
 
     What fills the system partition is the engine's choice: ``copy_blocks``
     (a partition of the Vilna disk image, with its btrfs subvolumes and
@@ -173,13 +190,9 @@ def repart_definitions(
         raise ValueError(f"unknown encryption method {method!r}; one of {', '.join(METHODS)}")
     if copy_files and copy_blocks:
         raise ValueError("either copy_files or copy_blocks")
+    size = ESP_SIZE if esp_size is True else str(esp_size)
     esp = (
-        "[Partition]\n"
-        "Type=esp\n"
-        "Label=ESP\n"
-        "Format=vfat\n"
-        f"SizeMinBytes={ESP_SIZE}\n"
-        f"SizeMaxBytes={ESP_SIZE}\n"
+        f"[Partition]\nType=esp\nLabel=ESP\nFormat=vfat\nSizeMinBytes={size}\nSizeMaxBytes={size}\n"
     )
     # The engine grows the filesystem itself; systemd-growfs-root would fail
     # on the read-only snapshot at the first boot.
@@ -190,6 +203,12 @@ def repart_definitions(
         root += "Encrypt=key-file\n"
     if copy_files:
         root += f"CopyFiles={copy_files}\n"
+    if root_min is not None:
+        root += f"SizeMinBytes={int(root_min)}\n"
+    if root_max is not None:
+        root += f"SizeMaxBytes={int(root_max)}\n"
+    if esp_size is False:
+        return {"10-root.conf": root}
     return {"00-esp.conf": esp, "10-root.conf": root}
 
 
@@ -237,14 +256,15 @@ def before_layout() -> list[Step]:
     ]
 
 
-def repart_command(disk: str, definitions: Path, key_file: Path) -> Step:
+def repart_command(disk: str, definitions: Path, key_file: Path, empty: str = "force") -> Step:
+    """``empty`` "force" for «Erase the whole disk»; "refuse" keeps the partition table."""
     return Step(
         "lay out the disk and encrypt the system partition",
         (
             "systemd-repart",
             "--no-pager",
             "--pretty=no",
-            "--empty=force",
+            f"--empty={empty}",
             "--dry-run=no",
             f"--definitions={definitions}",
             f"--key-file={key_file}",
@@ -332,7 +352,11 @@ def steps(
         out.append(Step("add the recovery key", (*sdb, "--method=recovery-key", "enroll")))
     if method in WITH_TPM:
         out += first_boot_tpm2(
-            root, crypt_part=str(crypt_part), key_file=key_file, with_pin=method == "tpm2-pin"
+            root,
+            crypt_part=str(crypt_part),
+            crypt_uuid=str(crypt_uuid),
+            key_file=key_file,
+            with_pin=method == "tpm2-pin",
         )
     elif method == "passphrase":
         out.append(
@@ -368,7 +392,12 @@ def steps(
 
 
 def first_boot_tpm2(
-    root: str, *, crypt_part: str, key_file: Path | None, with_pin: bool = False
+    root: str,
+    *,
+    crypt_part: str,
+    crypt_uuid: str,
+    key_file: Path | None,
+    with_pin: bool = False,
 ) -> list[Step]:
     """TPM2 for the first boot to seal (see the module's text): what the live system leaves.
 
@@ -452,6 +481,12 @@ def first_boot_tpm2(
                 # enrollment key (VM test of milestone V2, Build12.2).
                 "RequiresMountsFor=/boot/efi\n"
                 "[Service]\n"
+                # sdbootutil-enroll ends with success also when it skipped:
+                # with another TPM (cleared, a disk moved) the credential
+                # does not decrypt, and nothing was sealed (VM test of
+                # Build12.19). Then the enrollment key is still on the disk:
+                # the unit fails and the credentials stay, to be seen.
+                f"ExecStartPost={not_sealed_check(crypt_uuid)}\n"
                 "ExecStartPost=/usr/bin/rm -f "
                 + " ".join(f"/{c}" for c in (*ENROLL_CREDENTIALS, ENROLL_PIN_CREDENTIAL))
                 + "\n"
@@ -461,6 +496,22 @@ def first_boot_tpm2(
             "seal with the TPM on the first boot", (*chroot, "systemctl", "enable", ENROLL_SERVICE)
         ),
     ]
+
+
+def not_sealed_check(crypt_uuid: str) -> str:
+    """A unit command that fails while the disk still has the enrollment key.
+
+    The first boot removes the token with the installer's key once it has
+    sealed the disk with the TPM, so the token left means it did not.
+    """
+    if not re.fullmatch(r"[0-9a-fA-F-]{8,64}", crypt_uuid):
+        raise ValueError(f"crypt_uuid {crypt_uuid!r} is not a UUID")
+    dump = f"/usr/sbin/cryptsetup luksDump --dump-json-metadata /dev/disk/by-uuid/{crypt_uuid}"
+    return (
+        f"/usr/bin/sh -c 'if {dump} | /usr/bin/grep -q enrollment-key; then "
+        'echo "The TPM did not seal the disk: the installer key is still there." >&2; '
+        "exit 1; fi'"
+    )
 
 
 def forget_keys() -> list[Step]:

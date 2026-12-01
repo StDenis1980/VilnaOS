@@ -1,0 +1,229 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# vilna-deb: programs from .deb files (es). Review by a native speaker is welcome.
+msgid ""
+msgstr "Language: es\nContent-Type: text/plain; charset=UTF-8\nPlural-Forms: nplurals=2; plural=(n != 1);\nX-Vilna-Review: not reviewed by a native speaker\n"
+
+msgid "Adding {name} to the menu…"
+msgstr "Añadiendo {name} al menú…"
+
+msgid "Also remove the Debian container: this is the last such program"
+msgstr "Eliminar también el contenedor de Debian: es el último programa de este tipo"
+
+msgid "Another program is being installed. Try again when it is done."
+msgstr "Se está instalando otro programa. Inténtalo de nuevo cuando termine."
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Close"
+msgstr "Cerrar"
+
+msgid "Commands for the terminal: {names}."
+msgstr "Órdenes para el terminal: {names}."
+
+msgid "Debian could not be prepared."
+msgstr "No se ha podido preparar Debian."
+
+msgid "Details"
+msgstr "Detalles"
+
+msgid "File"
+msgstr "Archivo"
+
+msgid "From"
+msgstr "De"
+
+msgid "Install"
+msgstr "Instalar"
+
+msgid "Install a program"
+msgstr "Instalar un programa"
+
+msgid "Install {name}?"
+msgstr "¿Instalar {name}?"
+
+msgid "Installing {name}…"
+msgstr "Instalando {name}…"
+
+msgid "No programs from .deb files."
+msgstr "No hay programas de archivos .deb."
+
+msgid "Not installed: add --yes to install without a question."
+msgstr "No instalado: añade --yes para instalar sin preguntar."
+
+msgid "Open in the store"
+msgstr "Abrir en la tienda"
+
+msgid "Open {name}"
+msgstr "Abrir {name}"
+
+msgid "Preparing Debian. The first time this downloads about 300 MB."
+msgstr "Preparando Debian. La primera vez se descargan unos 300 MB."
+
+msgid "Press the button yourself, with the keyboard or the mouse: Vilna does not take presses from other programs."
+msgstr "Pulsa el botón tú mismo, con el teclado o el ratón: Vilna no acepta pulsaciones de otros programas."
+
+msgid "Program"
+msgstr "Programa"
+
+msgid "Programs from .deb files"
+msgstr "Programas de archivos .deb"
+
+msgid "Reading the package…"
+msgstr "Leyendo el paquete…"
+
+msgid "Remove"
+msgstr "Eliminar"
+
+msgid "Remove a program"
+msgstr "Eliminar un programa"
+
+msgid "Remove every program from .deb files and the Debian container?"
+msgstr "¿Eliminar todos los programas de archivos .deb y el contenedor de Debian?"
+
+msgid "Remove {name}?"
+msgstr "¿Eliminar {name}?"
+
+msgid "Removing the Debian container…"
+msgstr "Eliminando el contenedor de Debian…"
+
+msgid "Removing {name}…"
+msgstr "Eliminando {name}…"
+
+msgid "Something went wrong."
+msgstr "Algo ha salido mal."
+
+msgid "The Debian container could not be removed."
+msgstr "No se ha podido eliminar el contenedor de Debian."
+
+msgid "The file cannot be read."
+msgstr "No se puede leer el archivo."
+
+msgid "The first time, Vilna prepares a hidden Debian container for such programs: about 300 MB to download."
+msgstr "La primera vez, Vilna prepara un contenedor oculto de Debian para estos programas: unos 300 MB de descarga."
+
+msgid "The package brings a driver for the kernel. It will not work in the container: install drivers for Vilna itself."
+msgstr "El paquete trae un controlador para el núcleo. No funcionará en el contenedor: instala los controladores para el propio Vilna."
+
+msgid "The package brought no source of updates: for a new version, open a new file. Its Debian libraries are updated every week."
+msgstr "El paquete no ha añadido ninguna fuente de actualizaciones: para una versión nueva, abre un archivo nuevo. Sus bibliotecas de Debian se actualizan cada semana."
+
+msgid "The package description is damaged."
+msgstr "La descripción del paquete está dañada."
+
+msgid "The package file is damaged."
+msgstr "El archivo del paquete está dañado."
+
+msgid "The package has no program for the menu."
+msgstr "El paquete no tiene ningún programa para el menú."
+
+msgid "The package has system services ({names}); in the container they do not run."
+msgstr "El paquete tiene servicios del sistema ({names}); en el contenedor no se ejecutan."
+
+msgid "The package is too big."
+msgstr "El paquete es demasiado grande."
+
+msgid "The package runs its own setup scripts inside the container."
+msgstr "El paquete ejecuta sus propios scripts de instalación dentro del contenedor."
+
+msgid "The program and what it installed in the Debian container are removed. Your own files in your home folder stay."
+msgstr "Se eliminan el programa y lo que instaló en el contenedor de Debian. Tus propios archivos de la carpeta personal se quedan."
+
+msgid "The program is removed."
+msgstr "El programa se ha eliminado."
+
+msgid "The program will run outside the sandbox: it sees your home folder and can do everything you can. Install it only if you trust where the file comes from."
+msgstr "El programa se ejecutará fuera del espacio aislado: ve tu carpeta personal y puede hacer todo lo que tú puedes. Instálalo solo si confías en el origen del archivo."
+
+msgid "The programs could not be updated."
+msgstr "No se han podido actualizar los programas."
+
+msgid "There is not enough free space on the disk."
+msgstr "No hay suficiente espacio libre en el disco."
+
+msgid "This file is not a Debian package."
+msgstr "Este archivo no es un paquete de Debian."
+
+msgid "This is a part of Debian itself, not a program."
+msgstr "Es una parte del propio Debian, no un programa."
+
+msgid "This package cannot be installed on Vilna."
+msgstr "Este paquete no se puede instalar en Vilna."
+
+msgid "This package has a format Vilna does not know."
+msgstr "Este paquete tiene un formato que Vilna no conoce."
+
+msgid "This package is for {arch} computers, and this one is {host}."
+msgstr "Este paquete es para ordenadores {arch}, y este es {host}."
+
+msgid "This package is packed with zstd, and the zstd program is missing."
+msgstr "Este paquete está comprimido con zstd y falta el programa zstd."
+
+msgid "This package uses a packing Vilna does not know: {name}."
+msgstr "Este paquete usa una compresión que Vilna no conoce: {name}."
+
+msgid "This program is in the store as a Flatpak: it runs in its sandbox and updates by itself. Installing it from the store is safer."
+msgstr "Este programa está en la tienda como Flatpak: se ejecuta en su espacio aislado y se actualiza solo. Instalarlo desde la tienda es más seguro."
+
+msgid "This program is installed already from the store, in its sandbox."
+msgstr "Este programa ya está instalado desde la tienda, en su espacio aislado."
+
+msgid "This program was not installed from a .deb file."
+msgstr "Este programa no se instaló desde un archivo .deb."
+
+msgid "Updates come from {hosts}; Vilna checks for them every week."
+msgstr "Las actualizaciones vienen de {hosts}; Vilna las busca cada semana."
+
+msgid "Updating programs from .deb files…"
+msgstr "Actualizando programas de archivos .deb…"
+
+msgid "Version"
+msgstr "Versión"
+
+msgid "Version {version} is installed already; this file replaces it."
+msgstr "La versión {version} ya está instalada; este archivo la sustituye."
+
+msgid "Website"
+msgstr "Sitio web"
+
+msgid "Working"
+msgstr "Trabajando"
+
+msgid "not given"
+msgstr "no indicado"
+
+msgid "show the output of apt"
+msgstr "mostrar la salida de apt"
+
+msgid "{name} could not be installed."
+msgstr "No se ha podido instalar {name}."
+
+msgid "{name} could not be removed."
+msgstr "No se ha podido eliminar {name}."
+
+msgid "{name} is already a part of Vilna: no need to install it."
+msgstr "{name} ya forma parte de Vilna: no hace falta instalarlo."
+
+msgid "{name} is in the menu of programs."
+msgstr "{name} está en el menú de programas."
+
+msgid "{name} is installed"
+msgstr "{name} está instalado"
+
+msgid "{n} GB"
+msgstr "{n} GB"
+
+msgid "{n} KB"
+msgstr "{n} KB"
+
+msgid "{n} MB"
+msgstr "{n} MB"
+
+msgid "The package puts files outside its own folders."
+msgstr "El paquete coloca archivos fuera de sus propias carpetas."
+
+msgid "The package would replace or remove a part of Debian itself: {name}."
+msgstr "El paquete sustituiría o quitaría una parte del propio Debian: {name}."
+
+msgid "Some of its programs run with extra rights: {files}."
+msgstr "Algunos de sus programas se ejecutan con permisos adicionales: {files}."

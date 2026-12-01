@@ -6,13 +6,15 @@
 #
 
 Name:           vilna-presets
-Version:        0.6
+Version:        0.8
 Release:        0
 Summary:        Vilna defaults for which systemd services are enabled
 License:        GPL-3.0-or-later
 URL:            https://github.com/StDenis1980/VilnaOS
 Source0:        50-vilna.preset
 Source1:        50-vilna-user.preset
+Source2:        99-vilna-default.preset
+Source3:        99-vilna-default-user.preset
 BuildRequires:  systemd-rpm-macros
 BuildArch:      noarch
 # Adds Vilna's changes on top of the Aeon presets. Becomes
@@ -21,10 +23,11 @@ BuildArch:      noarch
 
 %description
 Service presets for Vilna: avahi, samba and openssh stay installed but
-are not enabled by default; the Herkos socket, the Herkos confirmation
-agent, Gloxi for every person, the shared local model and the first-boot install of default Flatpak apps and the finishing of
+are not enabled by default; the security layer's socket and its
+confirmation agent, Gloxi for every person, the shared local model and the first-boot install of default Flatpak apps and the finishing of
 new homes (vilna-home-setup) are enabled, and so is
-NetworkManager.
+NetworkManager. For each person, the weekly update of programs from .deb
+files is enabled. Every unit that no preset names stays off.
 
 %prep
 
@@ -33,9 +36,13 @@ NetworkManager.
 %install
 install -D -m 0644 %{SOURCE0} %{buildroot}%{_presetdir}/50-vilna.preset
 install -D -m 0644 %{SOURCE1} %{buildroot}%{_userpresetdir}/50-vilna.preset
+install -D -m 0644 %{SOURCE2} %{buildroot}%{_presetdir}/99-vilna-default.preset
+install -D -m 0644 %{SOURCE3} %{buildroot}%{_userpresetdir}/99-vilna-default.preset
 
 %files
 %{_presetdir}/50-vilna.preset
 %{_userpresetdir}/50-vilna.preset
+%{_presetdir}/99-vilna-default.preset
+%{_userpresetdir}/99-vilna-default.preset
 
 %changelog

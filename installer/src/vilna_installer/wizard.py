@@ -25,7 +25,7 @@ from vilna_mcp_installer import machine as machines
 from vilna_mcp_installer import plan as plans
 
 from vilna_installer import conversation as conv
-from vilna_installer import start
+from vilna_installer import layout, start
 
 GiB = plans.GiB
 MiB = plans.MiB
@@ -44,8 +44,8 @@ STEPS = (
     "summary",
 )
 
-# Texts (msgids of locale/*.po). New ones are in uk only for now; the
-# translation thread adds the other eight.
+# Texts (msgids of locale/*.po). A new one needs every translation
+# (ADR 0009); the tests fail without them.
 SUMMARY = "Summary"
 STEP_OF = "Step {number} of {count}: {title}"
 BACK = "Back"
@@ -60,6 +60,7 @@ WIFI_NETWORKS = "Wi-Fi networks"
 SCAN_AGAIN = "Look for networks again"
 NO_WIFI = "No Wi-Fi networks found."
 CONNECTED = "Connected"
+SECURED = "Password-protected"
 DISK_LEAD = "Choose the disk for Vilna and what to do with it."
 DISKS = "Disks"
 WHAT_TO_DO = "What to do with the disk"
@@ -82,6 +83,8 @@ SUGGEST = "Suggest a layout"
 USE = "Use"
 FORMAT = "Format (erase)"
 SIZE_GIB = "Size, GiB"
+# What the screen reader says for a new partition's use, size and «Remove» (several look alike).
+NEW_PARTITION = "New partition {n}"
 NOT_USED = "Not used, keep"
 USE_EFI = "EFI system partition"
 USE_SYSTEM = "System"
@@ -95,6 +98,7 @@ TPM_HINT = (
 )
 NO_TPM = "This computer has no TPM 2.0 chip, so this way is not available."
 PASSPHRASE_HINT = "You type the passphrase every time the computer starts."
+PASSWORD_TITLE = "Password"
 PIN_HINT = (
     "Like the first way, plus a PIN of 6 to 20 digits at every start: a stolen computer "
     "does not even reach the login screen."
@@ -127,6 +131,7 @@ CHANGE_USE = "{name} ({size}) is used as {use}, its files stay"
 CHANGE_CREATE = "A new partition of {size} is created{use}"
 CHANGE_MANUAL = "Partitions are chosen in the partition editor"
 NAME_NEEDED = "Type your name."
+BAD_FULL_NAME = "Write your name without «,» and «:», for example «Olena Shevchenko»."
 BAD_USERNAME = (
     "A login name starts with a Latin letter and has only small Latin letters, digits, «-» and «_»."
 )
@@ -138,7 +143,7 @@ WIFI_NOT_CONNECTED = "Connect to the Wi-Fi network first, or choose another way.
 # The VPN step (ADR 0027 section 2): DNS is encrypted already, so the step
 # offers more protection and never promises anonymity. Only the classic
 # wizard has it; after the conversation Gloxi asks on the first start. In all
-# ten languages, like the crash reports question.
+# main languages, like the crash reports question.
 VPN_TITLE = "VPN"
 VPN_LEAD = (
     "Your connection is already protected: Vilna encrypts DNS, so the network you are on "
@@ -193,6 +198,16 @@ USE_TEXT = {
     "swap": USE_SWAP,
 }
 
+# What this version's engine cannot write yet (``layout.problems``).
+HOME_SWAP_LATER = (
+    "This version installs only the EFI and the system partition. Leave home folders and "
+    "swap unused for now."
+)
+NEW_EFI_BESIDE_EFI = (
+    "The disk has an EFI system partition already. Choose it (formatted or not) instead "
+    "of a new one."
+)
+
 # The validator's codes (vilna_mcp_installer.plan) in words for the person.
 PROBLEM_TEXT = {
     "wifi_password": "Type the Wi-Fi password and connect.",
@@ -201,6 +216,7 @@ PROBLEM_TEXT = {
     "pin": "Type the start PIN for the disk.",
     "disks_changed": "The disks changed (a disk added or removed?). Choose the disk again.",
     "no_target": "The chosen disk is not in the computer now. Choose the disk again.",
+    "ambiguous_target": "Two disks have the same id. Unplug the one that is not meant for Vilna.",
     "boot_medium": "This is the USB stick Vilna is running from. Choose another disk.",
     "read_only": "This disk is read-only. Choose another disk.",
     "too_small": "There is not enough room: Vilna needs at least 40 GiB.",
@@ -222,9 +238,12 @@ PROBLEM_TEXT = {
     "partition_twice": "A partition is chosen twice.",
     "one_home": "Choose at most one partition for home folders.",
     "one_swap": "Choose at most one swap partition.",
+    layout.LATER_HOME_SWAP: HOME_SWAP_LATER,
+    layout.NEW_EFI_BESIDE_EFI: NEW_EFI_BESIDE_EFI,
     "later_stage": "This comes in a later version of Vilna.",
     "bitlocker_recovery_key": BITLOCKER_KEY,
     "reserved_username": TAKEN_USERNAME,
+    "bad_full_name": BAD_FULL_NAME,
     "bad_username": BAD_USERNAME,
     "bad_hostname": BAD_HOSTNAME,
     "bad_crash_reports": conv.CRASH_NEEDED,
@@ -248,6 +267,7 @@ TEXTS = (
     SCAN_AGAIN,
     NO_WIFI,
     CONNECTED,
+    SECURED,
     DISK_LEAD,
     DISKS,
     WHAT_TO_DO,
@@ -267,6 +287,8 @@ TEXTS = (
     USE,
     FORMAT,
     SIZE_GIB,
+    NEW_PARTITION,
+    PASSWORD_TITLE,
     NOT_USED,
     USE_EFI,
     USE_SYSTEM,
@@ -597,7 +619,7 @@ class Wizard:
         return (self.plan.get("ui") or {}).get("locale") or "en_US.UTF-8"
 
     def language_choices(self) -> list[tuple[str, str]]:
-        """(locale, own name): the ten languages, and the person's own when it is another."""
+        """(locale, own name): the main languages, and the person's own when it is another."""
         rows = [(lang.locale, lang.name) for lang in start.LANGUAGES]
         ui = self.ui_locale()
         if ui not in start.MAIN_LOCALES:
@@ -647,6 +669,8 @@ class Wizard:
     def set_user(self, full_name: str, username: str, hostname: str) -> str | None:
         if not full_name.strip():
             return NAME_NEEDED
+        if not plans.full_name_ok(" ".join(full_name.split())):
+            return BAD_FULL_NAME
         if not plans.USERNAME_RE.match(username):
             return BAD_USERNAME
         if username in plans.RESERVED_USERS or username.startswith("gloxi-"):
@@ -678,7 +702,14 @@ class Wizard:
     # the end
 
     def report(self) -> dict[str, Any]:
-        return plans.validate(self.plan, self.survey(), stage=self.stage)
+        survey = self.survey()
+        report = plans.validate(self.plan, survey, stage=self.stage)
+        # What the plan allows but this version's engine cannot write yet: said
+        # here, not after the person confirmed (KLX laptop, 23.11.2026).
+        later = layout.problems(self.plan, survey)
+        if later:
+            report = {**report, "valid": False, "problems": [*report["problems"], *later]}
+        return report
 
     def to_do(self, report: dict[str, Any] | None = None) -> list[dict[str, str]]:
         """What still blocks the plan here; the Herkos screen settles the rest."""

@@ -1,0 +1,6 @@
+-------------------------------------------------------------------
+Mon Nov 30 10:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- First package, 0.1.0~dev0 (ADR 0034): programs from .deb files in a
+  hidden Debian container, the window for a double click, the weekly
+  update timer and the "Uninstall" action of their launchers

@@ -23,6 +23,7 @@ use std::thread;
 use std::time::Duration;
 
 use herkos_core::policy::Raise;
+use herkos_core::request::shown;
 
 use crate::gate::{Answer, Confirmer, Question};
 
@@ -66,12 +67,12 @@ fn spawn(program: &Path) -> Option<std::process::Child> {
 impl Confirmer for Window {
     fn ask(&self, question: &Question, timeout: f64) -> Answer {
         let Some(mut child) = spawn(&self.program) else {
-            return Answer::Deny;
+            return Answer::Failed;
         };
         let (Some(mut stdin), Some(stdout)) = (child.stdin.take(), child.stdout.take()) else {
             let _ = child.kill();
             let _ = child.wait();
-            return Answer::Deny;
+            return Answer::Failed;
         };
         let input = serde_json::to_vec(&question.to_json()).unwrap_or_default();
         let (tx, rx) = channel();
@@ -89,15 +90,8 @@ impl Confirmer for Window {
         let Ok(out) = out else {
             return Answer::TimedOut;
         };
-        let last = out
-            .lines()
-            .map(str::trim)
-            .rfind(|l| !l.is_empty())
-            .unwrap_or("");
-        match Answer::parse(last) {
-            Some(a) if question.choices.contains(&a) => a,
-            _ => Answer::Deny,
-        }
+        let last = out.lines().map(str::trim).rfind(|l| !l.is_empty());
+        Answer::of_reply(last, &question.choices)
     }
 }
 
@@ -106,7 +100,7 @@ fn label(a: Answer) -> &'static str {
         Answer::Once => "[o] allow once",
         Answer::Session => "[s] allow for this session",
         Answer::Always => "[a] always allow",
-        Answer::Deny | Answer::TimedOut => "[n] deny",
+        Answer::Deny | Answer::TimedOut | Answer::Failed => "[n] deny",
     }
 }
 
@@ -115,10 +109,15 @@ pub fn render(q: &Question) -> String {
     let mut lines = vec![
         String::new(),
         "─── Herkos: Gloxi asks for permission ───".to_owned(),
-        format!("  {}  ({})", q.summary, q.level),
-        format!("  Gloxi's reason: {}", q.reason),
+        format!("  {}  ({})", shown(&q.summary), q.level),
+        format!("  Gloxi's reason: {}", shown(&q.reason)),
     ];
-    lines.extend(q.resources.iter().take(10).map(|r| format!("    • {r}")));
+    lines.extend(
+        q.resources
+            .iter()
+            .take(10)
+            .map(|r| format!("    • {}", shown(r))),
+    );
     if q.resources.len() > 10 {
         lines.push(format!("    … and {} more", q.resources.len() - 10));
     }
@@ -133,12 +132,12 @@ pub fn render(q: &Question) -> String {
     lines.extend(
         q.raises
             .iter()
-            .map(|r| format!("  Riskier than usual: {}.", Raise::text(r))),
+            .map(|r| format!("  Riskier than usual: {}.", shown(&Raise::text(r)))),
     );
     if let Some(content) = &q.content {
         let text = serde_json::to_string_pretty(content).unwrap_or_default();
         lines.push("  Exactly this will be done:".to_owned());
-        lines.extend(text.lines().take(40).map(|l| format!("    {l}")));
+        lines.extend(text.lines().take(40).map(|l| format!("    {}", shown(l))));
         if text.lines().count() > 40 {
             lines.push("    …".to_owned());
         }
@@ -146,7 +145,7 @@ pub fn render(q: &Question) -> String {
     if !q.taint_sources.is_empty() {
         lines.push(format!(
             "  Untrusted content came from: {}",
-            q.taint_sources.join(", ")
+            shown(&q.taint_sources.join(", "))
         ));
     }
     let mut options: Vec<&str> = q.choices.iter().map(|c| label(*c)).collect();
@@ -167,11 +166,11 @@ impl Confirmer for Terminal {
             .custom_flags(i32::try_from(noctty).unwrap_or(0))
             .open("/dev/tty")
         else {
-            return Answer::Deny;
+            return Answer::Failed;
         };
         let _ = tty.write_all(render(question).as_bytes());
         let Ok(reader) = tty.try_clone() else {
-            return Answer::Deny;
+            return Answer::Failed;
         };
         let (tx, rx) = channel();
         thread::spawn(move || {
@@ -261,14 +260,20 @@ mod tests {
             says("noise", "cat >/dev/null; echo hello; echo session"),
             Answer::Session
         );
-        assert_eq!(says("bogus", "cat >/dev/null; echo yes"), Answer::Deny);
-        assert_eq!(says("silent", "cat >/dev/null"), Answer::Deny);
+        assert_eq!(says("no", "cat >/dev/null; echo deny"), Answer::Deny);
+        // No answer of the person's: a "no" nobody said (denied_error).
+        assert_eq!(says("bogus", "cat >/dev/null; echo yes"), Answer::Failed);
+        assert_eq!(says("silent", "cat >/dev/null"), Answer::Failed);
+        assert_eq!(
+            says("failed", "cat >/dev/null; echo failed"),
+            Answer::Failed
+        );
         // Not offered: "always" for an R4 action is a "no".
         let w = Window::new(&script("always", "cat >/dev/null; echo always"));
         assert_eq!(w.ask(&question(vec![Answer::Once]), 5.0), Answer::Deny);
         assert_eq!(
             Window::new(Path::new("/no/such/window")).ask(&question(all), 5.0),
-            Answer::Deny
+            Answer::Failed
         );
     }
 

@@ -33,12 +33,15 @@ says so and the person goes on in the classic wizard with the same plan.
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
+import re
 import subprocess
 import sys
 import threading
 import time
+import unicodedata
 import urllib.error
 import urllib.request
 from collections.abc import Callable
@@ -81,13 +84,18 @@ ENGLISH_NAMES = {
     "ro": "Romanian",
     "cs": "Czech",
     "lt": "Lithuanian",
+    "ca": "Catalan",
+    "ca@valencia": "Valencian (the Valencian standard of Catalan)",
+    "gl": "Galician",
+    "eu": "Basque",
+    "pt": "European Portuguese",
 }
 
-# Fixed texts (msgids of locale/*.po). New ones are in uk only for now; the
-# translation thread adds the other eight.
+# Fixed texts (msgids of locale/*.po). A new one needs every translation
+# (ADR 0009); the tests fail without them.
 INTRO = (
     "I am Gloxi, I will help you install Vilna. Nothing on the disk changes until you "
-    "confirm the plan; you can see it on the right and change any item yourself."
+    "confirm the plan; you can see it on the left and change any item yourself."
 )
 FIRST_QUESTION = (
     "Which languages do you write in? I will add their keyboard layouts too, for example "
@@ -125,6 +133,11 @@ ENCRYPT_PASS_QUESTION = (
     "with a passphrase you type at every start. Without encryption, anyone with the disk "
     "can read your files."
 )
+NAMES_SAVED = (
+    "The login name is {username}, and the computer's name is {hostname}; you can change "
+    "them in the plan."
+)
+NO_ENCRYPTION = "Fine, the disk will not be encrypted. You can change this in the plan."
 KEEP_KEY = (
     "Keep the recovery key safe: without it nobody, not even you, can open the disk if "
     "something in this computer changes."
@@ -142,6 +155,41 @@ PRIVACY_TEXT = (
     "names and numbers before anything leaves the computer. One question here is yours "
     "alone, so I do not answer it for you: choose below."
 )
+# One question, one card (designer's P4, item 49): the answers the step has,
+# as buttons under Gloxi's question. A press saves the answer without the
+# model, like a typed «так»; writing to Gloxi still works.
+CHOICES = "Answers"
+RECOMMENDED = "Recommended"
+ERASES = "Erases everything on it"
+DISK_CHOICE = "{model}, {size} GB"
+DISK_UNNAMED = "Disk {name}, {size} GB"
+DISK_EMPTY = "Empty"
+DISK_HOLDS = "On it: {what}"
+ERASE_DISK = "Erase it and install Vilna"
+MANUAL_HINT = "Your own layout in the partition editor"
+WIFI_SECURED = "Wi-Fi with a password"
+WIFI_OPEN = "Wi-Fi without a password"
+OFFLINE_HINT = "Everything for installing is on the USB stick"
+TPM_HINT = "Opens by itself on this computer; a recovery key if something changes"
+TPM_PIN_HINT = "The same, plus a PIN at every start"
+PASS_HINT = "You type it at every start"
+NONE_HINT = "Anyone with the disk can read your files"
+TIME_YES = "Yes, that is right"
+TIME_OTHER = "Another time zone"
+TIME_OTHER_ASK = "Name your city or country, and I will find its time zone."
+BACK = "Back"
+# Old files (6) and old encrypted data (7) after «Erase it» on the card: a fixed
+# question with two answers, so the press does not wait for the model.
+OLD_FILES_QUESTION = (
+    "Everything on this disk will be erased: {what}. This version cannot move files, so "
+    "copy anything you need to another disk or a USB stick first. Go on?"
+)
+OLD_ENCRYPTED_QUESTION = (
+    "Part of this disk is encrypted. Once it is erased, nobody can read it, even with its "
+    "key. If you need files from it, start the old system and copy them first. Go on?"
+)
+OLD_GO = "Go on, I have what I need"
+OLD_OTHER = "Change the disk choice"
 # Crash reports (ADR 0018 section 3): one question for the whole system,
 # three equal answers and none chosen in advance. The wizard, the chat card,
 # the plan panel and the Herkos screen all use these words.
@@ -193,6 +241,7 @@ CONNECT = "Connect"
 CONNECTING = "Connecting…"
 CONNECT_FAILED = "Could not connect. Check the password and try again."
 PASSWORD = "Password for {name}"
+PASSWORD_ALONE = "Password"  # no user name yet: «Password for» alone reads cut off
 REPEAT = "Repeat the password"
 MISMATCH = "The passwords are not the same."
 SHORT = "At least 8 characters."
@@ -269,6 +318,8 @@ TEXTS = (
     FILES,
     ENCRYPT_TPM_QUESTION,
     ENCRYPT_PASS_QUESTION,
+    NO_ENCRYPTION,
+    NAMES_SAVED,
     KEEP_KEY,
     USER_QUESTION,
     TIME_QUESTION,
@@ -288,6 +339,7 @@ TEXTS = (
     CONNECTING,
     CONNECT_FAILED,
     PASSWORD,
+    PASSWORD_ALONE,
     REPEAT,
     MISMATCH,
     SHORT,
@@ -317,6 +369,30 @@ TEXTS = (
     CRASH_WHAT,
     CRASH_NEEDED,
     CRASH_SUMMARY,
+    CHOICES,
+    RECOMMENDED,
+    ERASES,
+    DISK_CHOICE,
+    DISK_UNNAMED,
+    DISK_EMPTY,
+    DISK_HOLDS,
+    ERASE_DISK,
+    MANUAL_HINT,
+    WIFI_SECURED,
+    WIFI_OPEN,
+    OFFLINE_HINT,
+    TPM_HINT,
+    TPM_PIN_HINT,
+    PASS_HINT,
+    NONE_HINT,
+    TIME_YES,
+    TIME_OTHER,
+    TIME_OTHER_ASK,
+    BACK,
+    OLD_FILES_QUESTION,
+    OLD_ENCRYPTED_QUESTION,
+    OLD_GO,
+    OLD_OTHER,
     *SECTIONS.values(),
 )
 
@@ -332,7 +408,8 @@ RULES = (
     "returns an error, explain it simply and offer what is allowed. Messages may start "
     "with <installer-notes>: the current step, the plan and data from the installer, not "
     "the person's words. The latest notes are what holds now. Call only the functions "
-    "they name for the step."
+    "they name for the step. Never say the plan is confirmed or that installing has "
+    "begun: only the person confirms it, on the Herkos screen after the summary."
 )
 # Where the notes start and end. The system prompt and the functions stay the
 # same for the whole conversation, and what changes (the step, the plan, the
@@ -540,6 +617,41 @@ NOT_SAVED = (
     "person said what they want, call the function for it now. If not, ask what they want."
 )
 ENCRYPTED_METHODS = ("tpm2", "tpm2-pin", "passphrase")
+# «Do not encrypt» in the installer's languages, looked for inside the answer.
+NO_ENCRYPTION_WORDS = (
+    "без шифр",
+    "не шифр",
+    "шифрувати не",
+    "шифрування не треба",
+    "шифрування не потрібн",
+    "no encryption",
+    "without encryption",
+    "not encrypt",
+    "don't encrypt",
+    "unencrypted",
+    "bez szyfrowania",
+    "nie szyfruj",
+    "ohne verschlüsselung",
+    "nicht verschlüsseln",
+    "sin cifrar",
+    "sin cifrado",
+    "no cifrar",
+    "sans chiffrement",
+    "pas de chiffrement",
+    "ne pas chiffrer",
+    "senza crittografia",
+    "non cifrare",
+    "fără criptare",
+    "fara criptare",
+    "bez šifrování",
+    "nešifrovat",
+    "be šifravimo",
+    "nešifruoti",
+)
+# A bare «no» right after the fixed question «Shall I encrypt the new system?».
+NO_WORDS = frozenset(
+    ["ні", "не", "не треба", "no", "nope", "nie", "nein", "non", "ne", "nu", "não"]
+)
 QUESTION_MARKS = ("?", "？", "¿")
 # The encryption step on a computer without a TPM 2.0: the model recommended
 # TPM2 anyway, and only the Herkos screen stopped it (Build8.9).
@@ -553,6 +665,12 @@ AFTER_SECRET = (
     "The person has just done this in the installer window themselves; "
     "do not ask for it again. Go on with the current step."
 )
+# Build12.26 (VM, 2026-11-24): «свободного простору», «будь-хім», «буде замінятий»:
+# the small model drifts into Russian words, as Gloxi's chat saw too.
+NOT_RUSSIAN = {
+    "Ukrainian": "Use only Ukrainian words and grammar, never Russian ones "
+    "(«вільного місця», not «свободного простору»)."
+}
 # Named for the model when the plan holds the marker "entered" for them.
 ENTERED_NAMES = {
     "network": "the Wi-Fi password (the computer is connected)",
@@ -695,7 +813,20 @@ class LocalModel:
             return False
         return True
 
+    def warm(self, messages: list[dict[str, Any]], tools: list[dict[str, Any]]) -> None:
+        """Read the start of the conversation into the cache now, while the person reads
+        and types; one token is generated and thrown away."""
+        self._request("/chat/completions", self._body(messages, tools) | {"max_tokens": 1})
+
     def chat(self, messages: list[dict[str, Any]], tools: list[dict[str, Any]]) -> ModelReply:
+        out = self._request("/chat/completions", self._body(messages, tools))
+        try:
+            message = out["choices"][0]["message"]
+        except (KeyError, IndexError, TypeError) as e:
+            raise ModelError(f"unexpected answer: {str(out)[:200]}") from e
+        return ModelReply(message.get("content") or "", message.get("tool_calls") or [])
+
+    def _body(self, messages: list[dict[str, Any]], tools: list[dict[str, Any]]) -> dict[str, Any]:
         # Slot 0, as Gloxi's own conversation (PR #152): its cached prompt is
         # this conversation's, and Keros checks use the last slot.
         body: dict[str, Any] = {
@@ -707,12 +838,7 @@ class LocalModel:
         }
         if tools:
             body["tools"] = tools
-        out = self._request("/chat/completions", body)
-        try:
-            message = out["choices"][0]["message"]
-        except (KeyError, IndexError, TypeError) as e:
-            raise ModelError(f"unexpected answer: {str(out)[:200]}") from e
-        return ModelReply(message.get("content") or "", message.get("tool_calls") or [])
+        return body
 
 
 def unit_failed(unit: str = MODEL_UNIT) -> bool:
@@ -752,12 +878,25 @@ def wait_ready(
 
 
 @dataclass
+class Choice:
+    """One answer on a card: what it says, and the plan function a press calls."""
+
+    key: str
+    title: str
+    hint: str = ""
+    tag: str = ""  # "recommended" or "erases"
+    function: str | None = None  # None: the answer goes to Gloxi in words
+    args: dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass
 class Reply:
     text: str
     step: Step
     plan: dict[str, Any]
     needs: list[str]  # what the window must show: protected fields, the editor, confirm
     failed: bool = False
+    choices: list[Choice] = field(default_factory=list)  # the card under the question
 
 
 @dataclass
@@ -809,6 +948,21 @@ class Conversation:
         self.state.passed.add("intro")
         self.history.append({"role": "assistant", "content": text})
         return self._reply(text)
+
+    def warm(self) -> None:
+        """After opening(): the rules, the functions and the greeting go into the model's
+        cache before the person's first message.
+
+        Build13.18 (VM, 8 GB, 2026-11-25): the first «Привіт, що ти вмієш?» sent 1,981
+        tokens the model had never read; at 44 tokens/s the first word came after 44.8 s.
+        Every later request starts with the same messages, so only the new part is read."""
+        warm = getattr(self.model, "warm", None)
+        if warm is None:
+            return
+        system = [{"role": "system", "content": self.system_prompt()}]
+        # A failure only costs time: the first answer then reads it all.
+        with contextlib.suppress(ModelError):
+            warm(system + self.history[self._start :], self.offered())
 
     def current(self) -> Step:
         if self.state.focus:
@@ -921,9 +1075,139 @@ class Conversation:
                 f"\n\n(The installer: this looks typed in the wrong keyboard layout; in "
                 f"the Ukrainian layout it reads «{mistyped}».)"
             )
+        asked = self._last_said()
         self.history.append({"role": "user", "content": content})
         self._log("person", text, self.current().key)
+        if self._declines_encryption(text, mistyped, asked):
+            return self._without_encryption()
+        direct = self._direct(text, mistyped, asked)
+        if direct is not None:
+            return direct
         return self._answer(fresh=True)
+
+    def _direct(self, text: str, mistyped: str | None, asked: str) -> Reply | None:
+        """A plain answer to the installer's own question, saved without the model.
+
+        Build15.8 (VM, 2026-11-26): the model suggested «Тестер» as the computer's name,
+        then refused it, and asked again on «тестер»; it did not take «встанови на весь
+        диск» as the choice of the disk, and on «так» at the time step it repeated the
+        error about the name. Each of these answers says all the step needs."""
+        step = self.current().key
+        said = [s for s in (text, mistyped) if s]
+        if step == "user" and asked.endswith(self.texts(USER_QUESTION)):
+            name = _person_name(text)
+            if name:
+                login = latin_name(name.split()[0]) or "user"
+                if not _free_login(login):
+                    login += "1"
+                return self._save(
+                    "plan_set_user",
+                    {"full_name": name, "username": login, "hostname": f"{login}-pc"},
+                    [self.texts(NAMES_SAVED).format(username=login, hostname=f"{login}-pc")],
+                )
+        if step in ("survey", "disk"):
+            disk = self._only_disk()
+            question = self._disk_question()
+            if disk and any(
+                _agrees(s, asked.endswith(question)) or _says(s, WHOLE_DISK_WORDS) for s in said
+            ):
+                return self._save("plan_set_disk", {"target": disk["id"], "layout": "replace"})
+        if step == "time":
+            question = self.question(BY_KEY["time"]) or ""
+            if any(_agrees(s, asked.endswith(question)) for s in said):
+                return self._save("plan_set_time", self._suggested_time())
+        return None
+
+    def _disks(self) -> list[dict[str, Any]]:
+        """The disks Vilna can go on: not the USB stick it runs from, not an empty slot.
+
+        S7 on KLX (2026-11-20): a card reader showed a 0 B LUN next to the 119 GB
+        card, with the same by-id; Gloxi chose the empty one."""
+        if self.state.survey is None:
+            ok, data = self.tools.call("disks_survey")
+            if ok and isinstance(data, dict):
+                self.state.survey = data
+        return [
+            d
+            for d in (self.state.survey or {}).get("disks", [])
+            if not d.get("boot_medium") and isinstance(d.get("size"), int) and d["size"] > 0
+        ]
+
+    def _only_disk(self) -> dict[str, Any] | None:
+        disks = self._disks()
+        return disks[0] if len(disks) == 1 else None
+
+    def _save(self, name: str, args: dict[str, Any], said: list[str] | None = None) -> Reply | None:
+        """Call a plan function for the person; then the next step's question, or the model."""
+        before = self.current().key
+        try:
+            ok, _ = self.tools.call(name, args)
+        except ToolsError:
+            return None
+        if not ok:
+            return None  # the model explains the error
+        self.refresh()
+        if self.state.focus == before:
+            self.state.focus = None
+        return self._next_question(before, said)
+
+    def _next_question(self, before: str, said: list[str] | None) -> Reply:
+        """After an answer: a protected field, the next step's question, or the model."""
+        said = list(said or [])
+        new = [n for n in self.needs() if n in TYPE_SECRET]
+        if new:
+            said.append(self.texts(TYPE_SECRET[new[0]]))
+        elif self.current().key != before:
+            question = self.question(self.current())
+            if question:
+                said.append(question)
+            else:
+                self._note = MOVED_ON
+                return self._answer(fresh=True)
+        answer = "\n\n".join(said)
+        self.history.append({"role": "assistant", "content": answer})
+        return self._reply(answer)
+
+    def _last_said(self) -> str:
+        last = next((m for m in reversed(self.history) if m["role"] == "assistant"), None)
+        return (last or {}).get("content") or ""
+
+    def _declines_encryption(self, text: str, mistyped: str | None, asked: str) -> bool:
+        """At the encryption step, the person said not to encrypt.
+
+        Build12.26 (VM, 2026-11-24): to «без шифрування» the model saved a passphrase
+        in all three runs and asked for it, so this answer does not go through it."""
+        if self.current().key != "encryption":
+            return False
+        for said in filter(None, (text, mistyped)):
+            low = " ".join(said.lower().split())
+            if any(mark in low for mark in QUESTION_MARKS):
+                continue
+            if any(no in low for no in NO_ENCRYPTION_WORDS):
+                return True
+            questions = (self.texts(ENCRYPT_TPM_QUESTION), self.texts(ENCRYPT_PASS_QUESTION))
+            if low.strip(".,!") in NO_WORDS and asked.endswith(questions):
+                return True
+        return False
+
+    def _without_encryption(self) -> Reply:
+        """Save «none» as the person said, then the next step's question."""
+        try:
+            ok, _ = self.tools.call("plan_set_encryption", {"method": "none"})
+        except ToolsError:
+            ok = False
+        if not ok:
+            return self._answer(fresh=True)
+        self.refresh()
+        if self.state.focus == "encryption":
+            self.state.focus = None
+        said = [self.texts(NO_ENCRYPTION)]
+        question = self.question(self.current())
+        if question:
+            said.append(question)
+        answer = "\n\n".join(said)
+        self.history.append({"role": "assistant", "content": answer})
+        return self._reply(answer)
 
     def resume(self, entered: str | None = None) -> Reply:
         """Go on without a new message: after a protected field (``entered`` names it:
@@ -976,6 +1260,208 @@ class Conversation:
             out.append("pin")
         return out
 
+    # one question, one card
+
+    def choices(self) -> list[Choice]:
+        """The answers of the current step, for buttons; none while a protected field
+        waits or when the step's answers are words (languages, the name)."""
+        step = self.current().key
+        if any(n in TYPE_SECRET for n in self.needs()):
+            return []
+        if step == "network":
+            return self._network_choices()
+        if step in ("survey", "disk"):
+            return self._disk_choices()
+        if step == "encryption":
+            return self._encryption_choices()
+        if step in ("old_files", "old_encrypted"):
+            go = Choice("old_go", self.texts(OLD_GO), "", "erases", "conversation_next")
+            other = Choice("old_other", self.texts(OLD_OTHER), "", "", "conversation_goto")
+            return [go, other]
+        if step == "time":
+            suggested = self._suggested_time()
+            return [
+                Choice(
+                    "time_yes",
+                    self.texts(TIME_YES),
+                    suggested["timezone"],
+                    "recommended",
+                    "plan_set_time",
+                    suggested,
+                ),
+                Choice("time_other", self.texts(TIME_OTHER)),
+            ]
+        return []
+
+    def _network_choices(self) -> list[Choice]:
+        ok, scan = self.tools.call("network_scan")
+        scan = scan if ok and isinstance(scan, dict) else {}
+        out = []
+        if scan.get("wired"):
+            out.append(
+                Choice("wired", self.texts(WIRED), "", "", "plan_set_network", {"mode": "wired"})
+            )
+        for net in (scan.get("wifi") or [])[:6]:
+            ssid = str(net.get("ssid") or "")
+            if not ssid:
+                continue
+            hint = self.texts(WIFI_SECURED if net.get("secured") else WIFI_OPEN)
+            args = {"mode": "wifi", "ssid": ssid}
+            out.append(Choice(f"wifi:{ssid}", ssid, hint, "", "plan_set_network", args))
+        offline = {"mode": "offline"}
+        hint = self.texts(OFFLINE_HINT)
+        out.append(Choice("offline", self.texts(OFFLINE), hint, "", "plan_set_network", offline))
+        return out
+
+    def disk_title(self, disk: dict[str, Any]) -> str:
+        """«Samsung SSD 970, 512 GB»: the model and size, not the by-id name (Denys, 20.11)."""
+        size = round(disk.get("size", 0) / (1 << 30))
+        if disk.get("model"):
+            return self.texts(DISK_CHOICE).format(model=disk["model"], size=size)
+        return self.texts(DISK_UNNAMED).format(name=disk.get("name"), size=size)
+
+    def disk_hint(self, disk: dict[str, Any]) -> str:
+        """What is on it: systems and the names of its volumes («KALI LINUX»)."""
+        parts = disk.get("partitions") or []
+        what = [str(s) for s in disk.get("systems") or []]
+        # Volumes a person named or knows («KALI LINUX»), not the boot or recovery ones.
+        named = [p for p in parts if p.get("label") and p.get("kind") in ("data", "unknown")]
+        what += [f"«{p['label']}»" for p in named]
+        if not what and any(p.get("holds_data") for p in parts):
+            what.append(self.texts(FILES))
+        if not what:
+            return self.texts(DISK_EMPTY)
+        return self.texts(DISK_HOLDS).format(what=", ".join(dict.fromkeys(what)))
+
+    def _disk_choices(self) -> list[Choice]:
+        out = []
+        disks = self._disks()
+        for disk in disks:
+            holds = bool(disk.get("systems")) or any(
+                p.get("holds_data") for p in disk.get("partitions") or []
+            )
+            title = self.disk_title(disk)
+            if len(disks) == 1:
+                title = self.texts(ERASE_DISK)
+            hint = self.disk_hint(disk)
+            if len(disks) == 1 and holds:
+                hint = f"{self.disk_title(disk)} · {hint}"
+            elif len(disks) == 1:
+                hint = self.disk_title(disk)
+            tag = "erases" if holds else ("recommended" if len(disks) == 1 else "")
+            args = {"target": disk["id"], "layout": "replace"}
+            out.append(Choice(f"replace:{disk['id']}", title, hint, tag, "plan_set_disk", args))
+        if len(disks) == 1:
+            args = {"target": disks[0]["id"], "layout": "manual"}
+            manual = Choice(
+                f"manual:{disks[0]['id']}",
+                self.texts(MANUAL),
+                self.texts(MANUAL_HINT),
+                "",
+                "plan_set_disk",
+                args,
+            )
+            out.append(manual)
+        return out
+
+    def _encryption_choices(self) -> list[Choice]:
+        ok, hw = self.tools.call("hardware_describe")
+        tpm = ok and isinstance(hw, dict) and hw.get("tpm") == 2
+        out = []
+        if tpm:
+            out += [
+                Choice(
+                    "tpm2",
+                    self.texts(ENCRYPT_TPM),
+                    self.texts(TPM_HINT),
+                    "recommended",
+                    "plan_set_encryption",
+                    {"method": "tpm2"},
+                ),
+                Choice(
+                    "tpm2-pin",
+                    self.texts(ENCRYPT_TPM_PIN),
+                    self.texts(TPM_PIN_HINT),
+                    "",
+                    "plan_set_encryption",
+                    {"method": "tpm2-pin"},
+                ),
+            ]
+        out += [
+            Choice(
+                "passphrase",
+                self.texts(ENCRYPT_PASS),
+                self.texts(PASS_HINT),
+                "" if tpm else "recommended",
+                "plan_set_encryption",
+                {"method": "passphrase"},
+            ),
+            Choice(
+                "none",
+                self.texts(NOT_ENCRYPTED),
+                self.texts(NONE_HINT),
+                "",
+                "plan_set_encryption",
+                {"method": "none"},
+            ),
+        ]
+        return out
+
+    def choose(self, key: str) -> Reply:
+        """The person pressed an answer on the card: saved as said, without the model."""
+        self.refresh()
+        self._fetched.clear()
+        choice = next((c for c in self.choices() if c.key == key), None)
+        if choice is None:
+            # The card is from an earlier question: say the current one again.
+            return self.resume()
+        self.history.append({"role": "user", "content": choice.title})
+        self._log("person", choice.title, self.current().key)
+        if choice.function is None:
+            ask = self.texts(TIME_OTHER_ASK)
+            self.history.append({"role": "assistant", "content": ask})
+            reply = self._reply(ask)
+            reply.choices = []  # the answer is words now
+            return reply
+        if choice.function == "conversation_next":
+            before = self.current().key
+            self.state.passed.add(before)
+            self.state.focus = None
+            return self._next_question(before, [])
+        if choice.function == "conversation_goto":
+            self.goto("disk")
+            return self.resume()
+        said = [self.texts(NO_ENCRYPTION)] if choice.args == {"method": "none"} else None
+        if choice.function == "plan_set_disk":
+            # A new disk: its old files are asked about again (as in _run).
+            self.state.passed.discard("old_files")
+            self.state.passed.discard("old_encrypted")
+        reply = self._save(choice.function, choice.args, said)
+        if reply is None:
+            # The plan refused it (the validator says why): the model explains.
+            return self._answer(fresh=True)
+        return reply
+
+    def previous(self) -> str | None:
+        """The step before the current one that the person can go back to, or None."""
+        keys = [s.key for s in STEPS]
+        now = self.current().key
+        for key in reversed(keys[: keys.index(now)]):
+            if key in ("intro", "survey", "install"):
+                continue
+            if key in ("old_files", "old_encrypted") and not self._applies(key):
+                continue
+            return key
+        return None
+
+    def back(self) -> Reply | None:
+        """«Back» or Esc: the step before, asked again; None at the first question."""
+        key = self.previous()
+        if key is None:
+            return None
+        self.goto(key)
+        return self.resume()
+
     def question(self, step: Step) -> str | None:
         """The step's first question as fixed text, or None when only the model can ask it."""
         key = step.key
@@ -985,6 +1471,15 @@ class Conversation:
             return self.texts(NETWORK_QUESTION)
         if key == "disk":
             return self._disk_question()
+        if key == "survey" and self._only_disk():
+            # Build15.11 (VM, 2026-11-27): the model described the one disk and asked
+            # «Як ви хочете використовувати цей диск?» without a suggestion, and «так»
+            # went nowhere. The fixed question says what is on it and what to do.
+            return self._disk_question()
+        if key == "old_files" and self._applies(key):
+            return self.texts(OLD_FILES_QUESTION).format(what=self._old_what())
+        if key == "old_encrypted" and self._applies(key):
+            return self.texts(OLD_ENCRYPTED_QUESTION)
         if key == "encryption":
             ok, hw = self.tools.call("hardware_describe")
             tpm = ok and isinstance(hw, dict) and hw.get("tpm") == 2
@@ -1000,13 +1495,17 @@ class Conversation:
             return self.texts(PRIVACY_TEXT)
         return None
 
+    def _old_what(self) -> str:
+        """The systems on the chosen disk, or «files»."""
+        target = (self.plan.get("disk") or {}).get("target")
+        disks = (self.state.survey or {}).get("disks", [])
+        disk = next((d for d in disks if d.get("id") == target), {})
+        systems = [str(s) for s in disk.get("systems") or []]
+        return ", ".join(systems) if systems else self.texts(FILES)
+
     def _disk_question(self) -> str:
         """With one disk to choose, say what it holds, so «ok» is an answer to that."""
-        if self.state.survey is None:
-            ok, data = self.tools.call("disks_survey")
-            if ok and isinstance(data, dict):
-                self.state.survey = data
-        disks = [d for d in (self.state.survey or {}).get("disks", []) if not d.get("boot_medium")]
+        disks = self._disks()
         if len(disks) != 1:
             return self.texts(DISK_QUESTION)
         disk = disks[0]
@@ -1026,6 +1525,10 @@ class Conversation:
             return self._reply(self.texts(MODEL_FAILED), failed=True)
         finally:
             self._note = ""
+        answer = _spoken(answer)
+        if not answer:
+            # The model said nothing but the notes: the step's own question, if any.
+            answer = self.question(self.current()) or self.texts(MODEL_FAILED)
         answer = "\n\n".join([*self._said, answer])
         self.history.append({"role": "assistant", "content": answer})
         return self._reply(answer)
@@ -1096,7 +1599,7 @@ class Conversation:
                         said.append(self.texts(KEEP_KEY))
                     return "\n\n".join([*said, question])
                 note = MOVED_ON
-        # Out of rounds: say what was done, the plan on the right shows the rest.
+        # Out of rounds: say what was done, the plan on the left shows the rest.
         return reply.text.strip() or self.texts(MODEL_FAILED)
 
     def _window(self) -> list[dict[str, Any]]:
@@ -1125,6 +1628,8 @@ class Conversation:
             return None
         # The notes are English and come right before the answer; a small
         # model then drifted into English (S7 on KLX, 2026-11-17).
+        if self.reply_language in NOT_RUSSIAN:
+            parts.append(NOT_RUSSIAN[self.reply_language])
         parts.append(f"Reply in {self.reply_language}.")
         text = f"{NOTES_START}\n" + "\n\n".join(parts) + f"\n{NOTES_END}"
         return text, (context if context != known else "")
@@ -1172,6 +1677,8 @@ class Conversation:
                 return "Error: unknown step."
             self.goto(target)
             return f"Now at step: {BY_KEY[target].title}. {BY_KEY[target].goal}"
+        if name == "plan_set_user":
+            args = _latin_names(args)
         ok, result = self.tools.call(name, args)
         if not ok:
             return f"Error: {result}"
@@ -1207,6 +1714,8 @@ class Conversation:
             if name == "disks_survey":
                 self.state.survey = data
                 data = _short_survey(data)
+            elif name == "locale_list":
+                data = _short_locales(data)
             text = json.dumps(data, ensure_ascii=False)[:MAX_DATA_CHARS]
             parts.append(f"{name}: " + (_external(text) if name in EXTERNAL else text))
         if step.key == "encryption":
@@ -1239,7 +1748,7 @@ class Conversation:
             return "not started yet"
 
     def _reply(self, text: str, *, failed: bool = False) -> Reply:
-        reply = Reply(text, self.current(), self.plan, self.needs(), failed)
+        reply = Reply(text, self.current(), self.plan, self.needs(), failed, self.choices())
         self._log("gloxi", text, reply.step.key)
         return reply
 
@@ -1333,6 +1842,227 @@ def wrong_layout(text: str) -> str | None:
     return read
 
 
+# Build12.26 (VM, 2026-11-24): at the encryption step Gloxi wrote the whole
+# «<installer-notes> Step 8 of 13 … </installer-notes>» block into the chat.
+_NOTES_RE = re.compile(
+    re.escape(NOTES_START) + r".*?(?:" + re.escape(NOTES_END) + r"|\Z)", re.DOTALL
+)
+
+
+def _spoken(text: str) -> str:
+    """What the model said, without the installer's notes it echoed back."""
+    text = _NOTES_RE.sub("", text).replace(NOTES_END, "")
+    return re.sub(r"\n{3,}", "\n\n", text).strip()
+
+
+# Ukrainian letters in Latin, after the official transliteration (2010), simplified:
+# the position rules for «є», «ї», «й», «ю», «я» at the start of a word are left out.
+_LATIN = {
+    "а": "a", "б": "b", "в": "v", "г": "h", "ґ": "g", "д": "d", "е": "e", "є": "ie",
+    "ж": "zh", "з": "z", "и": "y", "і": "i", "ї": "i", "й": "i", "к": "k", "л": "l",
+    "м": "m", "н": "n", "о": "o", "п": "p", "р": "r", "с": "s", "т": "t", "у": "u",
+    "ф": "f", "х": "kh", "ц": "ts", "ч": "ch", "ш": "sh", "щ": "shch", "ь": "", "ю": "iu",
+    "я": "ia", "'": "", "’": "", "ʼ": "",
+    # Russian and Belarusian letters a name may have
+    "ё": "io", "ъ": "", "ы": "y", "э": "e", "ў": "u",
+}  # fmt: skip
+YES_WORDS = frozenset(
+    [
+        "так",
+        "ок",
+        "окей",
+        "добре",
+        "гаразд",
+        "давай",
+        "згоден",
+        "згодна",
+        "звісно",
+        "авжеж",
+        "yes",
+        "yeah",
+        "ok",
+        "okay",
+        "sure",
+        "fine",
+        "tak",
+        "dobrze",
+        "ja",
+        "gut",
+        "sí",
+        "si",
+        "vale",
+        "oui",
+        "d'accord",
+        "sì",
+        "certo",
+        "da",
+        "bine",
+        "ano",
+        "sim",
+        "bai",
+        "taip",
+    ]
+)
+# «Мене звати Олена»: the words before the name.
+NAME_INTROS = ("мене звати", "моє ім'я", "моє ім’я", "я", "my name is", "i am", "i'm")
+NEGATIONS = frozenset(
+    ["ні", "не", "no", "not", "don't", "nie", "nein", "non", "ne", "nu", "não", "ez"]
+)
+# What turns «erase the whole disk» or «ok» into a «no», in the main languages; more
+# than NEGATIONS, which also keeps names out («Mai» is a name, «mai» is «never»).
+REFUSALS = NEGATIONS | frozenset(
+    [
+        "нет",
+        "ніколи",
+        "нічого",
+        "never",
+        "nothing",
+        "won't",
+        "cannot",
+        "can't",
+        "dont",
+        "cancel",
+        "stop",
+        "wait",
+        "скасуй",
+        "стоп",
+        "зачекай",
+        "nicht",
+        "kein",
+        "keine",
+        "nie",
+        "niemals",
+        "nichts",
+        "pas",
+        "jamais",
+        "rien",
+        "nunca",
+        "nada",
+        "mai",
+        "niente",
+        "niciodată",
+        "nimic",
+        "nigdy",
+        "nic",
+        "nikdy",
+        "niekada",
+        "nieko",
+        "inoiz",
+        "ezer",
+        "res",
+    ]
+)
+# Short answers that are not a name.
+NOT_NAMES = frozenset(["далі", "пропусти", "потім", "навіщо", "skip", "next", "later", "why"])
+# «Erase the whole disk» in the installer's languages, looked for inside the answer.
+WHOLE_DISK_WORDS = (
+    "весь диск",
+    "цілий диск",
+    "стерти",
+    "стирай",
+    "сотри",
+    "whole disk",
+    "entire disk",
+    "erase",
+    "cały dysk",
+    "ganze festplatte",
+    "todo el disco",
+    "tout le disque",
+    "tutto il disco",
+    "tot discul",
+    "celý disk",
+    "visą diską",
+    "tot el disc",
+    "todo o disco",
+    "disko osoa",
+)
+
+
+def latin_name(text: str) -> str:
+    """A login or computer name from a person's name: lower-case Latin, digits, '-'."""
+    out = []
+    for ch in text.strip().lower():
+        if ch in _LATIN:
+            out.append(_LATIN[ch])
+        elif ch.isascii() and ch.isalnum():
+            out.append(ch)
+        elif ch in " -_.":
+            out.append("-")
+        else:
+            # Latin letters with marks: «ł», «ș», «é» → their base letter, if it has one
+            base = unicodedata.normalize("NFKD", ch)[0]
+            if base.isascii() and base.isalnum():
+                out.append(base)
+            elif ch == "ł":
+                out.append("l")
+    name = re.sub(r"-{2,}", "-", "".join(out)).strip("-")
+    name = name.lstrip("0123456789-")  # a login starts with a letter
+    return name[:31].rstrip("-")
+
+
+def _latin_names(args: dict[str, Any]) -> dict[str, Any]:
+    """The model's names in Latin: it suggested «Тестер» and then the plan refused it."""
+    out = dict(args)
+    for key in ("username", "hostname"):
+        value = out.get(key)
+        if isinstance(value, str) and value and not re.fullmatch(r"[a-z0-9_-]+", value):
+            out[key] = latin_name(value) or value
+    return out
+
+
+def _free_login(login: str) -> bool:
+    from vilna_mcp_installer import plan as plans
+
+    return login not in plans.RESERVED_USERS and not login.startswith("gloxi-")
+
+
+def _person_name(text: str) -> str | None:
+    """«Олена Демо», not «а навіщо?» or «залиш як є»: one to four words of letters."""
+    name = " ".join(text.strip().strip(".!").split())
+    for intro in NAME_INTROS:
+        if name.lower().startswith(intro + " "):
+            name = name[len(intro) + 1 :]
+            break
+    words = name.split()
+    if not 1 <= len(words) <= 4 or any(m in name for m in QUESTION_MARKS):
+        return None
+    if not all(w.replace("-", "").replace("'", "").replace("’", "").isalpha() for w in words):
+        return None
+    low = {w.lower() for w in words}
+    if low & (YES_WORDS | NEGATIONS | NOT_NAMES) or len(name) > 60:
+        return None
+    return name
+
+
+def _words(low: str) -> list[str]:
+    """The words of a lower-case answer, with a typographic apostrophe as «'»."""
+    return re.findall(r"[\w']+", low.replace("’", "'").replace("ʼ", "'"))
+
+
+def _refuses(words: list[str]) -> bool:
+    """«не», «don't», «nicht», «jamais», or the French «n'effacez»."""
+    return any(w in REFUSALS or w.startswith("n'") for w in words)
+
+
+def _agrees(text: str, after_question: bool) -> bool:
+    """A bare «так» or «ok» right after the installer's own question."""
+    low = " ".join(text.lower().split()).strip(".,!")
+    if not after_question or not low.isprintable() or any(m in low for m in QUESTION_MARKS):
+        return False
+    words = _words(low)
+    return bool(words) and len(words) <= 3 and words[0] in YES_WORDS and not _refuses(words)
+
+
+def _says(text: str, phrases: tuple[str, ...]) -> bool:
+    """One of the phrases, in a statement without «не»/«no»."""
+    low = " ".join(text.lower().split())
+    if any(m in low for m in QUESTION_MARKS):
+        return False
+    if _refuses(_words(low)):
+        return False
+    return any(p in low for p in phrases)
+
+
 def _without_notes(content: str) -> str:
     """A message without the installer's notes at its start."""
     if not content.startswith(NOTES_START) or NOTES_END not in content:
@@ -1347,6 +2077,27 @@ def _external(text: str) -> str:
 def _compact(plan: dict[str, Any]) -> dict[str, Any]:
     """The plan without what the model does not need (and without the step-0 settings)."""
     return {k: v for k, v in plan.items() if k not in ("ui", "assistant", "version")}
+
+
+def _short_locales(listed: dict[str, Any]) -> dict[str, Any]:
+    """Each locale with its keyboard and time zone on one short line.
+
+    Fifteen languages as full objects filled the history of a small model at
+    the second step, and it was cut (and read again) a turn early.
+    """
+    rows = listed.get("languages")
+    if not isinstance(rows, list):
+        return listed
+    short = {}
+    for row in rows:
+        if isinstance(row, dict) and row.get("locale"):
+            short[row["locale"]] = ", ".join(
+                str(row[k]) for k in ("keyboard", "timezone") if row.get(k)
+            )
+    out = {"locale: keyboard, time zone": short}
+    if listed.get("note"):
+        out["note"] = listed["note"]
+    return out
 
 
 def _short_survey(survey: dict[str, Any]) -> dict[str, Any]:

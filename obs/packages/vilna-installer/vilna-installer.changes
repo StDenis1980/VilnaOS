@@ -1,4 +1,70 @@
 -------------------------------------------------------------------
+Mon Nov 30 20:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Stage 2 of the conversation, after the designer's mockup P4: one
+  question, one card. Under Gloxi's question the answers the step has
+  are buttons (network, disk, old files, encryption, time), with
+  «Recommended» or «Erases everything on it» where it matters; a press
+  saves the answer without the model, and writing to Gloxi still works.
+  An answered card is dimmed and no longer reacts.
+- «Back» next to the message bar, and Esc, ask the step before again.
+- After a press the chat stays at its end (the focus goes to the message
+  bar, not up the chat), and Tab to an answer brings it into view (VM
+  check, 2026-11-30).
+- Disks are named as a person would («Demo SSD 512, 512 GB · On it:
+  Windows»), on the card and in the plan panel, not by their by-id
+  name. An empty card-reader slot (0 B) and the USB stick Vilna runs
+  from are not offered (S7, 2026-11-22).
+- Old files and old encrypted data have fixed questions, so the press
+  on «Erase» does not wait for the model.
+- Wizard: the Wi-Fi password field is above the list of networks, and
+  the network the live session is already on is chosen and needs no
+  password again (S7).
+
+-------------------------------------------------------------------
+Tue Nov 24 17:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- The keyboard layout under a password field is no longer dimmed: in
+  the light theme «en» was 3.2:1 on cream (VM check of Build12.26).
+
+-------------------------------------------------------------------
+Tue Nov 24 11:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Fixes from the VM check of Build12.19: Gloxi's greeting says the
+  plan is on the left, where the steps panel is (it said «on the
+  right»); the password card without a user name yet reads «Password»,
+  not «Password for»; the rounded message bar shows the focus itself,
+  without the entry's square ring; the theme button on the welcome
+  screen is opaque, so the ornament's beads do not show through it.
+- The keyboard layout of a password field («en») is shown by the
+  installer itself, right under the field at its left edge, in the
+  window's colours (layout_hint.py): it never moves while typing and
+  is readable in the light theme. Every password field: conversation,
+  wizard (account, encryption, Wi-Fi) and the Herkos screen.
+
+-------------------------------------------------------------------
+Tue Nov 24 10:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- TPM2 first boot: keep the enrollment credentials and fail
+  sdbootutil-enroll.service while the disk still has the enrollment
+  key. With another TPM the service skipped, ended with success and
+  the credentials went, so nothing was sealed and nobody saw it.
+
+-------------------------------------------------------------------
+Fri Nov 20 16:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- The conversation with Gloxi looks like Dmytro Sizmin's «Розмова
+  встановлення» (P4, item 49), first stage: the plan is a steps panel
+  on the left, grouped (getting to know each other, disk and files,
+  you and the system), with done/current marks, «Step N of 7» and a
+  gold progress bar; Gloxi speaks beside its owl (Dmytro's owl
+  states, CC-BY-SA-4.0, data/owl/) under its name; a small
+  Petrykivka-style divider names each step as it begins; the message
+  field is one rounded bar with a round send button; «Without the
+  assistant» sits under the steps. The conversation itself is
+  unchanged. Texts in all ten languages.
+
+-------------------------------------------------------------------
 Wed Nov 18 17:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - sdbootutil-enroll waits for /boot/efi (RequiresMountsFor= in the

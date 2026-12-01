@@ -1,0 +1,229 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# vilna-deb: programs from .deb files (lt). Review by a native speaker is welcome.
+msgid ""
+msgstr "Language: lt\nContent-Type: text/plain; charset=UTF-8\nPlural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);\nX-Vilna-Review: not reviewed by a native speaker\n"
+
+msgid "Adding {name} to the menu…"
+msgstr "{name} pridedama į meniu…"
+
+msgid "Also remove the Debian container: this is the last such program"
+msgstr "Taip pat pašalinti Debian konteinerį: tai paskutinė tokia programa"
+
+msgid "Another program is being installed. Try again when it is done."
+msgstr "Šiuo metu diegiama kita programa. Bandykite dar kartą, kai ji baigs."
+
+msgid "Cancel"
+msgstr "Atšaukti"
+
+msgid "Close"
+msgstr "Užverti"
+
+msgid "Commands for the terminal: {names}."
+msgstr "Komandos terminalui: {names}."
+
+msgid "Debian could not be prepared."
+msgstr "Nepavyko paruošti Debian."
+
+msgid "Details"
+msgstr "Išsami informacija"
+
+msgid "File"
+msgstr "Failas"
+
+msgid "From"
+msgstr "Nuo"
+
+msgid "Install"
+msgstr "Įdiegti"
+
+msgid "Install a program"
+msgstr "Programos diegimas"
+
+msgid "Install {name}?"
+msgstr "Įdiegti {name}?"
+
+msgid "Installing {name}…"
+msgstr "Diegiama {name}…"
+
+msgid "No programs from .deb files."
+msgstr "Programų iš .deb failų nėra."
+
+msgid "Not installed: add --yes to install without a question."
+msgstr "Neįdiegta: pridėkite --yes, kad įdiegtumėte be klausimo."
+
+msgid "Open in the store"
+msgstr "Atverti parduotuvėje"
+
+msgid "Open {name}"
+msgstr "Atverti {name}"
+
+msgid "Preparing Debian. The first time this downloads about 300 MB."
+msgstr "Ruošiamas Debian. Pirmą kartą atsisiunčiama apie 300 MB."
+
+msgid "Press the button yourself, with the keyboard or the mouse: Vilna does not take presses from other programs."
+msgstr "Paspauskite mygtuką patys, klaviatūra arba pele: Vilna nepriima kitų programų paspaudimų."
+
+msgid "Program"
+msgstr "Programa"
+
+msgid "Programs from .deb files"
+msgstr "Programos iš .deb failų"
+
+msgid "Reading the package…"
+msgstr "Skaitomas paketas…"
+
+msgid "Remove"
+msgstr "Pašalinti"
+
+msgid "Remove a program"
+msgstr "Programos šalinimas"
+
+msgid "Remove every program from .deb files and the Debian container?"
+msgstr "Pašalinti visas programas iš .deb failų ir Debian konteinerį?"
+
+msgid "Remove {name}?"
+msgstr "Pašalinti {name}?"
+
+msgid "Removing the Debian container…"
+msgstr "Šalinamas Debian konteineris…"
+
+msgid "Removing {name}…"
+msgstr "Šalinama {name}…"
+
+msgid "Something went wrong."
+msgstr "Kažkas nepavyko."
+
+msgid "The Debian container could not be removed."
+msgstr "Nepavyko pašalinti Debian konteinerio."
+
+msgid "The file cannot be read."
+msgstr "Failo nepavyksta perskaityti."
+
+msgid "The first time, Vilna prepares a hidden Debian container for such programs: about 300 MB to download."
+msgstr "Pirmą kartą Vilna tokioms programoms paruošia paslėptą Debian konteinerį: apie 300 MB atsisiuntimo."
+
+msgid "The package brings a driver for the kernel. It will not work in the container: install drivers for Vilna itself."
+msgstr "Pakete yra branduolio tvarkyklė. Konteineryje ji neveiks: tvarkykles diekite pačiai Vilnai."
+
+msgid "The package brought no source of updates: for a new version, open a new file. Its Debian libraries are updated every week."
+msgstr "Paketas nepridėjo atnaujinimų šaltinio: naujai versijai atverkite naują failą. Jo Debian bibliotekos atnaujinamos kas savaitę."
+
+msgid "The package description is damaged."
+msgstr "Paketo aprašas sugadintas."
+
+msgid "The package file is damaged."
+msgstr "Paketo failas sugadintas."
+
+msgid "The package has no program for the menu."
+msgstr "Pakete nėra programos meniu."
+
+msgid "The package has system services ({names}); in the container they do not run."
+msgstr "Paketas turi sistemos tarnybų ({names}); konteineryje jos neveikia."
+
+msgid "The package is too big."
+msgstr "Paketas per didelis."
+
+msgid "The package runs its own setup scripts inside the container."
+msgstr "Paketas konteineryje paleidžia savo diegimo scenarijus."
+
+msgid "The program and what it installed in the Debian container are removed. Your own files in your home folder stay."
+msgstr "Programa ir tai, ką ji įdiegė Debian konteineryje, bus pašalinta. Jūsų failai namų aplanke liks."
+
+msgid "The program is removed."
+msgstr "Programa pašalinta."
+
+msgid "The program will run outside the sandbox: it sees your home folder and can do everything you can. Install it only if you trust where the file comes from."
+msgstr "Programa veiks už smėliadėžės ribų: ji mato jūsų namų aplanką ir gali daryti viską, ką galite jūs. Diekite tik tada, jei pasitikite failo šaltiniu."
+
+msgid "The programs could not be updated."
+msgstr "Nepavyko atnaujinti programų."
+
+msgid "There is not enough free space on the disk."
+msgstr "Diske nepakanka laisvos vietos."
+
+msgid "This file is not a Debian package."
+msgstr "Šis failas nėra Debian paketas."
+
+msgid "This is a part of Debian itself, not a program."
+msgstr "Tai paties Debian dalis, o ne programa."
+
+msgid "This package cannot be installed on Vilna."
+msgstr "Šio paketo negalima įdiegti Vilnoje."
+
+msgid "This package has a format Vilna does not know."
+msgstr "Šio paketo formato Vilna nežino."
+
+msgid "This package is for {arch} computers, and this one is {host}."
+msgstr "Šis paketas skirtas {arch} kompiuteriams, o šis yra {host}."
+
+msgid "This package is packed with zstd, and the zstd program is missing."
+msgstr "Šis paketas suspaustas zstd, o programos zstd nėra."
+
+msgid "This package uses a packing Vilna does not know: {name}."
+msgstr "Šis paketas naudoja Vilnai nežinomą glaudinimą: {name}."
+
+msgid "This program is in the store as a Flatpak: it runs in its sandbox and updates by itself. Installing it from the store is safer."
+msgstr "Ši programa yra parduotuvėje kaip Flatpak: ji veikia savo smėliadėžėje ir atsinaujina pati. Įdiegti iš parduotuvės saugiau."
+
+msgid "This program is installed already from the store, in its sandbox."
+msgstr "Ši programa jau įdiegta iš parduotuvės, savo smėliadėžėje."
+
+msgid "This program was not installed from a .deb file."
+msgstr "Ši programa įdiegta ne iš .deb failo."
+
+msgid "Updates come from {hosts}; Vilna checks for them every week."
+msgstr "Atnaujinimai ateina iš {hosts}; Vilna juos tikrina kas savaitę."
+
+msgid "Updating programs from .deb files…"
+msgstr "Atnaujinamos programos iš .deb failų…"
+
+msgid "Version"
+msgstr "Versija"
+
+msgid "Version {version} is installed already; this file replaces it."
+msgstr "{version} versija jau įdiegta; šis failas ją pakeis."
+
+msgid "Website"
+msgstr "Svetainė"
+
+msgid "Working"
+msgstr "Vykdoma"
+
+msgid "not given"
+msgstr "nenurodyta"
+
+msgid "show the output of apt"
+msgstr "rodyti apt išvestį"
+
+msgid "{name} could not be installed."
+msgstr "Nepavyko įdiegti {name}."
+
+msgid "{name} could not be removed."
+msgstr "Nepavyko pašalinti {name}."
+
+msgid "{name} is already a part of Vilna: no need to install it."
+msgstr "{name} jau yra Vilnos dalis: diegti nereikia."
+
+msgid "{name} is in the menu of programs."
+msgstr "{name} yra programų meniu."
+
+msgid "{name} is installed"
+msgstr "{name} įdiegta"
+
+msgid "{n} GB"
+msgstr "{n} GB"
+
+msgid "{n} KB"
+msgstr "{n} KB"
+
+msgid "{n} MB"
+msgstr "{n} MB"
+
+msgid "The package puts files outside its own folders."
+msgstr "Paketas deda failus už savo aplankų ribų."
+
+msgid "The package would replace or remove a part of Debian itself: {name}."
+msgstr "Paketas pakeistų arba pašalintų paties Debian dalį: {name}."
+
+msgid "Some of its programs run with extra rights: {files}."
+msgstr "Kai kurios jo programos veikia su papildomomis teisėmis: {files}."

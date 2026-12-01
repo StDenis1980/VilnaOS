@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+[Desktop Entry]
+Type=Application
+Name=Antigravity
+GenericName=Code Editor
+GenericName[uk]=Редактор коду
+Comment=Google's AI code editor (official app, packaged for Vilna)
+Comment[uk]=Редактор коду з AI від Google (офіційна програма в пакунку системи Вільна)
+Comment[es]=Editor de código con IA de Google (app oficial, empaquetada para Vilna)
+Comment[pl]=Edytor kodu z AI firmy Google (oficjalna aplikacja w pakiecie Vilna)
+Comment[de]=KI-Code-Editor von Google (offizielle App, für Vilna verpackt)
+Comment[fr]=Éditeur de code avec IA de Google (application officielle, empaquetée pour Vilna)
+Comment[it]=Editor di codice con IA di Google (app ufficiale, pacchettizzata per Vilna)
+Comment[ro]=Editor de cod cu AI de la Google (aplicația oficială, împachetată pentru Vilna)
+Comment[cs]=Editor kódu s AI od Googlu (oficiální aplikace zabalená pro Vilnu)
+Comment[lt]=„Google“ kodo redaktorius su DI (oficiali programa „Vilna“ pakete)
+Comment[ca]=Editor de codi amb IA de Google (aplicació oficial, empaquetada per a Vilna)
+Comment[ca@valencia]=Editor de codi amb IA de Google (aplicació oficial, empaquetada per a Vilna)
+Comment[gl]=Editor de código con IA de Google (aplicación oficial, empaquetada para Vilna)
+Comment[eu]=Googleren IA duen kode-editorea (aplikazio ofiziala, Vilnarako paketatua)
+Comment[pt]=Editor de código com IA da Google (aplicação oficial, empacotada para o Vilna)
+Exec=antigravity %F
+Icon=io.github.stdenis1980.Antigravity
+Terminal=false
+Categories=Development;IDE;TextEditor;
+Keywords=AI;code;editor;IDE;programming;agent;
+MimeType=x-scheme-handler/antigravity;application/x-antigravity-workspace;text/plain;inode/directory;
+StartupNotify=true
+StartupWMClass=Antigravity

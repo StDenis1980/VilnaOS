@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+[Desktop Entry]
+Type=Application
+Name=Kiro
+GenericName=Code Editor
+GenericName[uk]=Редактор коду
+Comment=AI code editor by Amazon Web Services (official app, packaged for Vilna)
+Comment[uk]=Редактор коду з AI від Amazon Web Services (офіційна програма в пакунку системи Вільна)
+Comment[es]=Editor de código con IA de Amazon Web Services (app oficial, empaquetada para Vilna)
+Comment[pl]=Edytor kodu z AI od Amazon Web Services (oficjalna aplikacja w pakiecie Vilna)
+Comment[de]=KI-Code-Editor von Amazon Web Services (offizielle App, für Vilna verpackt)
+Comment[fr]=Éditeur de code avec IA d’Amazon Web Services (application officielle, empaquetée pour Vilna)
+Comment[it]=Editor di codice con IA di Amazon Web Services (app ufficiale, pacchettizzata per Vilna)
+Comment[ro]=Editor de cod cu AI de la Amazon Web Services (aplicația oficială, împachetată pentru Vilna)
+Comment[cs]=Editor kódu s AI od Amazon Web Services (oficiální aplikace zabalená pro Vilnu)
+Comment[lt]=„Amazon Web Services“ kodo redaktorius su DI (oficiali programa „Vilna“ pakete)
+Comment[ca]=Editor de codi amb IA d’Amazon Web Services (aplicació oficial, empaquetada per a Vilna)
+Comment[ca@valencia]=Editor de codi amb IA d’Amazon Web Services (aplicació oficial, empaquetada per a Vilna)
+Comment[gl]=Editor de código con IA de Amazon Web Services (aplicación oficial, empaquetada para Vilna)
+Comment[eu]=Amazon Web Servicesen IA duen kode-editorea (aplikazio ofiziala, Vilnarako paketatua)
+Comment[pt]=Editor de código com IA da Amazon Web Services (aplicação oficial, empacotada para o Vilna)
+Exec=kiro %F
+Icon=io.github.stdenis1980.Kiro
+Terminal=false
+Categories=Development;IDE;TextEditor;
+Keywords=AI;code;editor;IDE;programming;agent;spec;
+MimeType=x-scheme-handler/kiro;application/x-kiro-workspace;text/plain;inode/directory;
+StartupNotify=true
+StartupWMClass=kiro

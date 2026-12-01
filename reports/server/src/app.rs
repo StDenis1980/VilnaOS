@@ -252,7 +252,9 @@ async fn crash(State(state): State<Shared>, client: Client, body: Bytes) -> Resp
     };
     let receipt = CrashReceipt {
         id: crash.id,
-        signature,
+        // The stored report's group: a repeat of a known id with another body
+        // gets the receipt of what was kept, not of what it sent now.
+        signature: group.signature,
         status: status.to_owned(),
         fixed_in: group.fixed_in,
     };

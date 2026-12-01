@@ -21,8 +21,12 @@ from vilna_mcp_settings import __version__
 from vilna_mcp_settings.settings import (
     ACCENT_COLORS,
     COLOR,
+    DESKTOP_SOUND,
     INTERFACE,
     NOTIFICATIONS,
+    SHELL,
+    SOUND_EVENTS,
+    SOUND_THEMES,
     TEMPERATURE,
     MemoryBackend,
     MemorySound,
@@ -55,7 +59,7 @@ _CHANGE = {"readOnlyHint": False, "destructiveHint": False, "idempotentHint": Tr
 TOOLS = [
     _tool(
         "get",
-        "Current appearance, night light and notification settings",
+        "Current appearance, night light, notification and sound settings",
         {},
         [],
         readOnlyHint=True,
@@ -122,6 +126,27 @@ TOOLS = [
         **_CHANGE,
     ),
     _tool(
+        "set_event_sounds",
+        "Turn all event sounds (notifications, warnings, USB, Gloxi signals) on or off",
+        {"enabled": _BOOL},
+        ["enabled"],
+        **_CHANGE,
+    ),
+    _tool(
+        "set_sound_theme",
+        "Choose the sound theme of event sounds",
+        {"theme": {"type": "string", "enum": list(SOUND_THEMES)}},
+        ["theme"],
+        **_CHANGE,
+    ),
+    _tool(
+        "set_sound",
+        "Turn one event sound on or off, whatever the theme",
+        {"event": {"type": "string", "enum": list(SOUND_EVENTS)}, "enabled": _BOOL},
+        ["event", "enabled"],
+        **_CHANGE,
+    ),
+    _tool(
         "restore",
         "Undo a change: put settings back as they were before",
         {"values": {"type": "object"}},
@@ -137,6 +162,31 @@ _TYPES: dict[str, Callable[[Any], bool]] = {
     "number": lambda v: isinstance(v, int | float) and not isinstance(v, bool),
     "object": lambda v: isinstance(v, dict),
 }
+
+
+def _limit_problem(key: str, value: Any, prop: dict) -> str | None:
+    """What the limits the schema declares (minimum, maxLength, maxItems...) say about a
+    value: the schema promised them to the model, so they hold here too."""
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, (int, float)):
+        if value != value:  # NaN passes every comparison
+            return f"'{key}' must be a number"
+        if "minimum" in prop and value < prop["minimum"]:
+            return f"'{key}' must be at least {prop['minimum']}"
+        if "maximum" in prop and value > prop["maximum"]:
+            return f"'{key}' must be at most {prop['maximum']}"
+    elif isinstance(value, str):
+        if len(value) > prop.get("maxLength", len(value)):
+            return f"'{key}' must be at most {prop['maxLength']} characters"
+        if len(value) < prop.get("minLength", 0):
+            return f"'{key}' must be at least {prop['minLength']} characters"
+    elif isinstance(value, list):
+        if len(value) > prop.get("maxItems", len(value)):
+            return f"'{key}' must have at most {prop['maxItems']} items"
+        if len(value) < prop.get("minItems", 0):
+            return f"'{key}' must have at least {prop['minItems']} items"
+    return None
 
 
 def check_arguments(name: str, args: Any) -> dict:
@@ -155,6 +205,9 @@ def check_arguments(name: str, args: Any) -> dict:
             raise SettingsError(f"'{k}' must be a {prop['type']}")
         if "enum" in prop and v not in prop["enum"]:
             raise SettingsError(f"'{k}' must be one of {prop['enum']}")
+        problem = _limit_problem(k, v, prop)
+        if problem:
+            raise SettingsError(problem)
     return args
 
 
@@ -171,6 +224,9 @@ class Server:
             "set_volume": settings.set_volume,
             "set_mute": settings.set_mute,
             "set_output": settings.set_output,
+            "set_event_sounds": settings.set_event_sounds,
+            "set_sound_theme": settings.set_sound_theme,
+            "set_sound": settings.set_sound,
             "restore": settings.restore,
         }
 
@@ -203,8 +259,8 @@ class Server:
         return _error(id_, -32601, f"unknown method {method}")
 
     def call(self, name: Any, args: Any) -> dict:
-        if name not in self._handlers:
-            return _tool_error(f"unknown tool {name}")
+        if not isinstance(name, str) or name not in self._handlers:
+            return _tool_error(f"unknown tool {repr(name)[:100]}")
         try:
             out = self._handlers[name](**check_arguments(name, args))
         except SettingsError as e:
@@ -212,7 +268,7 @@ class Server:
         except Exception as e:  # GLib errors and the like: report, keep serving
             return _tool_error(f"{type(e).__name__}: {e}")
         return {
-            "content": [{"type": "text", "text": json.dumps(out, ensure_ascii=False)}],
+            "content": [{"type": "text", "text": dump(out)}],
             "structuredContent": out,
             "isError": False,
         }
@@ -223,13 +279,37 @@ class Server:
                 continue
             try:
                 msg = json.loads(line)
-            except ValueError:
+            except (ValueError, RecursionError):
                 response = _error(None, -32700, "not valid JSON")
             else:
-                response = self.handle(msg)
+                try:
+                    response = self.handle(msg)
+                except Exception as e:  # noqa: BLE001 - one bad call never ends the server
+                    id_ = msg.get("id") if isinstance(msg, dict) else None
+                    response = _error(_plain_id(id_), -32603, f"internal error: {type(e).__name__}")
             if response is not None:
-                stdout.write(json.dumps(response, ensure_ascii=False) + "\n")
+                stdout.write(dump(response) + "\n")
                 stdout.flush()
+
+
+def dump(value: Any) -> str:
+    """One JSON line that every reader splits the same way and every encoder can write.
+
+    U+0085, U+2028 and U+2029 are line breaks to ``str.splitlines``; a lone surrogate
+    (a name that is not UTF-8) cannot be written as UTF-8.
+    """
+    text = json.dumps(value, ensure_ascii=False)
+    try:
+        text.encode("utf-8")
+    except UnicodeEncodeError:
+        return json.dumps(value)
+    for sep in ("\x85", "\u2028", "\u2029"):
+        text = text.replace(sep, f"\\u{ord(sep):04x}")
+    return text
+
+
+def _plain_id(id_: Any) -> Any:
+    return id_ if isinstance(id_, str | int) and not isinstance(id_, bool) else None
 
 
 def _result(id_: Any, result: Any) -> dict:
@@ -257,6 +337,9 @@ def demo_backend() -> MemoryBackend:
             (COLOR, "night-light-schedule-to"): 6.0,
             (COLOR, "night-light-temperature"): 2700,
             (NOTIFICATIONS, "show-banners"): True,
+            (DESKTOP_SOUND, "event-sounds"): True,
+            (SHELL, "sound-theme"): "wood",
+            (SHELL, "disabled-sounds"): [],
         }
     )
 

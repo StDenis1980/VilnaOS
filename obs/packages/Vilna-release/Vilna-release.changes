@@ -1,4 +1,11 @@
 -------------------------------------------------------------------
+Sun Nov 29 12:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.5: provide product-update() = dup, like openSUSE-release for
+  Tumbleweed, so transactional-update updates with dup and does not
+  pull in transactional-update-up-as-default.
+
+-------------------------------------------------------------------
 Mon Nov  9 15:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.4: the first Vilna release is called Blavet: VERSION_CODENAME and
