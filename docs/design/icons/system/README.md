@@ -29,7 +29,7 @@ Vilna Classic малює й значки програм у тому самому
 | GNOME | `org.gnome.Nautilus`, `org.gnome.Settings`, `org.gnome.Software`, `org.gnome.Ptyxis`, `org.gnome.TextEditor`, `org.gnome.Loupe`, `org.gnome.Calculator`, `org.gnome.clocks`, `org.gnome.Weather`, `org.gnome.SystemMonitor`, `org.gnome.DiskUtility` |
 | Vilna | `vilna-backup` (Копії), `vilna-installer` (Встановлення), `vilna-permissions` (Дозволи), `io.github.stdenis1980.VilnaCloudFolders` (Хмарні теки) |
 
-Сову Gloxi не перемальовуємо: вона вже предмет і знак Gloxi. Логотипів інших компаній (Firefox, KeePassXC, Proton VPN, Mullvad, NetBird, програми з магазину) не малюємо: це торгові марки, тож вони лишаються як є. Значки Tinta поки теж свої. Плоска тема Vilna значків програм не має, вони там з Adwaita.
+Сову Gloxi не перемальовуємо: вона вже предмет і знак Gloxi. Логотипів інших компаній (Firefox, KeePassXC, Proton VPN, Mullvad, NetBird, програми з магазину) не малюємо: це торгові марки, тож вони лишаються як є. Tinta Office (рішення Denys 1.12.2026, `src/classic_tinta.py`): програми — велика глянцева крапля чорнила кольору програми зі знаком усередині (`io.github.stdenis1980.tintatexto`, `tintacalculo`, `tintapresenta`, `tintapdf`, `ibercorreo`), а файли — кремовий аркуш зі знаком і чорнильною плямою (`x-office-document`, `x-office-spreadsheet`, `x-office-presentation`, `application-pdf`, `message-rfc822`, тека `scalable/mimetypes`). Код Tinta не змінюємо, тож поза Вільною вона має свої плитки. Плоска тема Vilna значків програм не має, вони там з Adwaita.
 
 ## Як змінити
 

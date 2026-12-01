@@ -11,6 +11,7 @@ import pathlib
 import sys
 
 import classic_apps
+import classic_tinta
 
 DEFS = '''<defs>
 <filter id="sh" x="-20%" y="-20%" width="140%" height="150%"><feGaussianBlur in="SourceAlpha" stdDeviation="5"/><feOffset dy="7"/><feComponentTransfer><feFuncA type="linear" slope=".35"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
@@ -130,7 +131,7 @@ Name=Vilna Classic
 Comment=Vilna folders, trash, drives and program icons drawn as real objects; symbolic icons from Vilna
 Inherits=Vilna,Adwaita,hicolor
 Example=folder
-Directories=scalable/places,scalable/devices,scalable/apps
+Directories=scalable/places,scalable/devices,scalable/apps,scalable/mimetypes
 
 [scalable/places]
 Context=Places
@@ -152,6 +153,13 @@ Size=256
 MinSize=8
 MaxSize=512
 Type=Scalable
+
+[scalable/mimetypes]
+Context=MimeTypes
+Size=256
+MinSize=8
+MaxSize=512
+Type=Scalable
 """
 
 
@@ -165,6 +173,12 @@ def build() -> dict[str, str]:
     # The theme wins over hicolor, where programs and Flatpak exports put theirs.
     for name, (_, body) in classic_apps.apps(folder, HDD).items():
         files[f"scalable/apps/{name}.svg"] = svg(name, body, classic_apps.EXTRA, spdx=True)
+    # Tinta Office (decision of Denys, 1.12.2026): its programs as ink drops,
+    # documents, sheets, slides, PDF and mail as paper sheets with an ink blot.
+    for name, (_, body) in classic_tinta.apps().items():
+        files[f"scalable/apps/{name}.svg"] = svg(name, body, classic_apps.EXTRA, spdx=True)
+    for name, (_, body) in classic_tinta.mimetypes().items():
+        files[f"scalable/mimetypes/{name}.svg"] = svg(name, body, classic_apps.EXTRA, spdx=True)
     return files
 
 

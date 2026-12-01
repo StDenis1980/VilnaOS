@@ -8,6 +8,9 @@ Tue Dec  1 22:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github
   and Cloud folders (which had no icon). The theme wins over hicolor,
   so Flatpak programs show them too. Drawn by src/classic_apps.py;
   other companies' logos are not drawn.
+- Tinta Office in Vilna Classic: its five programs as glossy ink drops
+  in their colours, and documents, spreadsheets, presentations, PDF and
+  mail files as paper sheets with an ink blot (src/classic_tinta.py).
 
 -------------------------------------------------------------------
 Mon Nov 23 15:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>

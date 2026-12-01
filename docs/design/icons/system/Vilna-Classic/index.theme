@@ -3,7 +3,7 @@ Name=Vilna Classic
 Comment=Vilna folders, trash, drives and program icons drawn as real objects; symbolic icons from Vilna
 Inherits=Vilna,Adwaita,hicolor
 Example=folder
-Directories=scalable/places,scalable/devices,scalable/apps
+Directories=scalable/places,scalable/devices,scalable/apps,scalable/mimetypes
 
 [scalable/places]
 Context=Places
@@ -21,6 +21,13 @@ Type=Scalable
 
 [scalable/apps]
 Context=Applications
+Size=256
+MinSize=8
+MaxSize=512
+Type=Scalable
+
+[scalable/mimetypes]
+Context=MimeTypes
 Size=256
 MinSize=8
 MaxSize=512
