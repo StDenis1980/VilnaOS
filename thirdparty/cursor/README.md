@@ -27,6 +27,18 @@ python3 tools/cursor_apps.py latest --write cursor  # перенести зак�
 
 CI (`.github/workflows/cursor-apps.yml`) щотижня дивиться, чи не вийшла нова версія, збирає обгортку й перевіряє встановлення.
 
+## Зібрати локально
+
+`flatpak run org.flatpak.Builder --user --install …` для пакунків з extra-data не спрацює: вкладений bwrap у пісочниці Builder не може виконати `apply_extra`. Збирайте так, як CI: у сховище OSTree, потім встановіть на системі.
+
+```sh
+flatpak run org.flatpak.Builder --user --install-deps-from=flathub --force-clean --repo=repo build thirdparty/cursor/io.github.stdenis1980.Cursor.yml
+flatpak --user remote-add --no-gpg-verify --if-not-exists local-cursor repo
+flatpak --user install -y local-cursor io.github.stdenis1980.Cursor
+```
+
+Так само для Grok Bot і Devin Desktop (свій маніфест і назва сховища).
+
 ## Дозволи
 
 Редакторові коду потрібні проєкти й інструменти людини, тож доступ такий самий, як у Visual Studio Code на Flathub (рішення Denys 27.11.2026):
@@ -35,7 +47,7 @@ CI (`.github/workflows/cursor-apps.yml`) щотижня дивиться, чи �
 - `org.freedesktop.Flatpak`: термінал і агент Cursor запускають команди в системі через `flatpak-spawn --host` ([`host-shell.sh`](../electron-deb/host-shell.sh), у змінній `SHELL`), з git, компіляторами й іншими програмами людини;
 - мережа, Wayland, GPU, звук, сповіщення, сховище секретів, `login1`.
 
-GNOME Software позначає такий пакунок як «Потенційно небезпечна». Це правда: агент Cursor може змінювати файли й запускати команди від імені людини, і Herkos цього не бачить.
+GNOME Software позначає такий пакунок як «Потенційно небезпечна». Це правда: агент Cursor може змінювати файли й запускати команди від імені людини, і Sandro цього не бачить.
 
 ## Що ще не зроблено
 

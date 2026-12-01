@@ -218,3 +218,12 @@ msgstr "{n} KB"
 
 msgid "{n} MB"
 msgstr "{n} MB"
+
+msgid "The package puts files outside its own folders."
+msgstr "Balíček ukládá soubory mimo své vlastní složky."
+
+msgid "The package would replace or remove a part of Debian itself: {name}."
+msgstr "Balíček by nahradil nebo odstranil část samotného Debianu: {name}."
+
+msgid "Some of its programs run with extra rights: {files}."
+msgstr "Některé jeho programy běží s dalšími právy: {files}."

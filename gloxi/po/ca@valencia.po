@@ -372,6 +372,10 @@ msgstr "(interromput)"
 msgid "Backups need Herkos, and it is not running."
 msgstr "Les còpies necessiten Herkos, i no està en marxa."
 
+#: src/gloxi/cli.py
+msgid "Chat with Gloxi."
+msgstr "Parla amb Gloxi."
+
 #: src/gloxi/cli.py src/gloxi/gui/controller.py
 msgid "Checking how fast this computer runs the model (about a minute)…"
 msgstr "S'està comprovant com de ràpid executa el model este ordinador (cosa d'un minut)…"
@@ -420,6 +424,11 @@ msgstr ""
 "Està en marxa llama-server? Per exemple:\n"
 "  llama-server -m model.gguf --port 8080\n"
 "o indica a Gloxi una altra adreça amb GLOXI_LOCAL_URL."
+
+#: src/gloxi/cli.py
+#, python-brace-format
+msgid "No language model answers at {url}, and Gloxi cannot start one here: it will not be able to answer."
+msgstr "Cap model de llenguatge no respon a {url} i Gloxi no en pot iniciar cap ací: no podrà respondre."
 
 #: src/gloxi/cli.py src/gloxi/gui/controller.py
 msgid "Not downloaded. Gloxi will ask again next time."
@@ -487,6 +496,144 @@ msgstr "[núvol: {host}, sense emmascarar]"
 #: src/gloxi/cli.py
 msgid "[local]"
 msgstr "[local]"
+
+#: src/gloxi/cli.py
+msgid "ask one question and exit"
+msgstr "fes una pregunta i ix"
+
+#: src/gloxi/cli.py
+msgid "for say: what to read aloud"
+msgstr "per a say: què cal llegir en veu alta"
+
+#: src/gloxi/cli.py
+msgid "interactive chat (default)"
+msgstr "conversa (per defecte)"
+
+#: src/gloxi/cli.py
+msgid "language code (uk, en, es, pl, de, fr, it, ro, cs, lt)"
+msgstr "codi de llengua (uk, en, es, pl, de, fr, it, ro, cs, lt)"
+
+#: src/gloxi/cli.py
+msgid "local OpenAI-compatible endpoint (default: llama-server)"
+msgstr "adreça local compatible amb OpenAI (per defecte: llama-server)"
+
+#: src/gloxi/cli.py
+msgid "local model name to request"
+msgstr "nom del model local que es demana"
+
+#: src/gloxi/cli.py
+msgid "speech on this computer: status, download, say, listen"
+msgstr "veu en este ordinador: status, download, say, listen"
+
+#: src/gloxi/cli.py
+msgid "start gloxid at login so it is ready (Vilna)"
+msgstr "inicia gloxid en entrar perquè estiga a punt (Vilna)"
+
+#: src/gloxi/cli.py
+msgid "where messages go (default: auto)"
+msgstr "on van els missatges (per defecte: auto)"
+
+#: src/gloxi/cli.py
+msgid "will this computer run the local model well?"
+msgstr "este ordinador farà anar bé el model local?"
+
+#: src/gloxi/config.py
+msgid "[cloud] needs a model name"
+msgstr "[cloud] necessita un nom de model"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "cannot read the local model key {name}: not a file"
+msgstr "no es pot llegir la clau del model local {name}: no és un fitxer"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "cannot read the local model key {name}: {reason}"
+msgstr "no es pot llegir la clau del model local {name}: {reason}"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "cannot read {path}: {reason}"
+msgstr "no es pot llegir {path}: {reason}"
+
+#: src/gloxi/config.py
+msgid "cloud_allowed is on, but no [cloud] url is configured"
+msgstr "cloud_allowed està activat, però no hi ha cap url a [cloud]"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "expected true or false, got {value}"
+msgstr "s'esperava true o false, s'ha rebut {value}"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "long_message_chars must be between 1 and {max}, got {value}"
+msgstr "long_message_chars ha de ser entre 1 i {max}, s'ha rebut {value}"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "must be an http:// or https:// address, got {url}"
+msgstr "ha de ser una adreça http:// o https://, s'ha rebut {url}"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "must start with https://, got {url}"
+msgstr "ha de començar per https://, s'ha rebut {url}"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "not an address: {url} ({reason})"
+msgstr "no és una adreça: {url} ({reason})"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "port 0 is not a port to listen on: {url}"
+msgstr "el port 0 no serveix per connectar-se: {url}"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "repeat_penalty must be between 1 and 2, got {value}"
+msgstr "repeat_penalty ha de ser entre 1 i 2, s'ha rebut {value}"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "router mode must be one of {modes}, got {value}"
+msgstr "el mode d'encaminament ha de ser un de {modes}, s'ha rebut {value}"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "slot must be a whole number, got {value}"
+msgstr "slot ha de ser un nombre enter, s'ha rebut {value}"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "timeout must be a number of seconds, got {value}"
+msgstr "timeout ha de ser un nombre de segons, s'ha rebut {value}"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "timeout must be between 0 and {max} seconds, got {value}"
+msgstr "timeout ha de ser entre 0 i {max} segons, s'ha rebut {value}"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "{name} must be a number, got {value}"
+msgstr "{name} ha de ser un nombre, s'ha rebut {value}"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "{name} must be text, got {value}"
+msgstr "{name} ha de ser text, s'ha rebut {value}"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "{name} url {problem}"
+msgstr "adreça de {name}: {problem}"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "{path}: [{name}] must be a table"
+msgstr "{path}: [{name}] ha de ser una taula"
 
 #: src/gloxi/engine.py
 msgid "."
@@ -1143,6 +1290,11 @@ msgstr "Tu:"
 #: src/gloxi/gui/window.py
 msgid "Your own size. Drag an edge of the panel to change it."
 msgstr "La teua grandària. Arrossega una vora del tauler per a canviar-la."
+
+#: src/gloxi/llm.py
+#, python-brace-format
+msgid "cannot reach the model at {url}: {reason}"
+msgstr "no es pot contactar amb el model a {url}: {reason}"
 
 #: src/gloxi/network.py
 msgid "Gloxi checks whether it may reach the internet."

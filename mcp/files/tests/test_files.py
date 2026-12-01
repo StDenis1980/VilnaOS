@@ -92,6 +92,18 @@ def test_restore_is_bound_to_its_file_and_undoable(files):
     assert a.read_text() == "a2"
 
 
+def test_restore_does_not_go_through_a_link_put_in_place_of_the_file(files):
+    a, b = docs(files) / "a.txt", docs(files) / "b.txt"
+    a.write_text("a1")
+    b.write_text("b1")
+    out = files.write(str(b), "b2")
+    b.unlink()
+    b.symlink_to(a)
+    with pytest.raises(FilesError):
+        files.restore(str(b), out["backup_id"])
+    assert a.read_text() == "a1"
+
+
 def rpc(server, *msgs):
     out = io.StringIO()
     server.serve(io.StringIO("".join(json.dumps(m) + "\n" for m in msgs)), out)
@@ -266,3 +278,22 @@ def test_restore_snapshot_over_mcp(home, tmp_path):
     assert ok["structuredContent"]["restored"] == [p]
     for bad in ({"pre": "1", "paths": [p]}, {"pre": 1, "paths": p}, {"pre": 1, "paths": [1]}):
         assert server.call("restore_snapshot", bad)["isError"] is True
+
+
+def test_restore_is_not_done_through_a_link_named_by_the_caller(tmp_path):
+    from vilna_mcp_files.files import Files, FilesError
+
+    root = tmp_path / "root"
+    root.mkdir()
+    real = root / "a.txt"
+    real.write_text("one", encoding="utf-8")
+    store = Files([root], tmp_path / "backups")
+    backup = store.write(str(real), "two")["backup_id"]
+    (root / "alias.txt").symlink_to(real)
+    try:
+        store.restore(str(root / "alias.txt"), backup)
+    except FilesError:
+        pass
+    else:
+        raise AssertionError("restore went through the link")
+    assert real.read_text(encoding="utf-8") == "two"

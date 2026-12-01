@@ -167,6 +167,12 @@ EXCEPTIONS: tuple[AllowedRow, ...] = (
         "invented values that these tests pass in on purpose (hostile input, checks of checks)",
     ),
     AllowedRow(
+        "email",
+        "gloxi/tests/test_hostile_mail_flow.py",
+        "attacker@evil.com|hidden@evil.com|forged@evil.com",
+        "invented addresses of an attacker that the mail flow must never write to",
+    ),
+    AllowedRow(
         "phone",
         HOSTILE_TESTS,
         "380501234567|48123456789",
@@ -276,6 +282,18 @@ EXCEPTIONS: tuple[AllowedRow, ...] = (
         "anna|ana|ola|olah|olena|bohdan|hkt-anna|анна|anna kowalska",
         "invented first names of the test users (Anna, Ola, Olena, Bohdan) used in the "
         "fixtures of the safety layer, the reports and the installer; no such accounts exist",
+    ),
+    AllowedRow(
+        "home",
+        "gloxi/tests/test_bench_report.py",
+        "alice|bob|carol",
+        "invented user names in result files that the measurement report must strip",
+    ),
+    AllowedRow(
+        "home",
+        "gloxi/tests/test_hostile_gloxi_misc.py",
+        "testuser|bob|evil|bad|q|n|h|nis|service",
+        "invented user names and a hostile /etc/passwd fixture in the hostile tests of Gloxi",
     ),
     AllowedRow(
         "home",

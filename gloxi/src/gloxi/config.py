@@ -37,6 +37,7 @@ import os
 import stat
 import tomllib
 from dataclasses import dataclass, field
+from gettext import gettext as _
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -61,7 +62,9 @@ def _slot(value: object) -> int | None:
     try:
         slot = int(str(value))
     except ValueError as exc:  # also a number with 5000 digits
-        raise ConfigError(f"slot must be a whole number, got {value!r}") from exc
+        raise ConfigError(
+            _("slot must be a whole number, got {value}").format(value=repr(value))
+        ) from exc
     return slot if slot >= 0 else None
 
 
@@ -69,7 +72,9 @@ def _penalty(value: object) -> float | None:
     """A llama-server repeat penalty: 1 or less sends none (the server's default, off)."""
     penalty = _number(value, "repeat_penalty")
     if penalty != penalty or penalty > 2:  # NaN, or so high that answers stop making sense
-        raise ConfigError(f"repeat_penalty must be between 1 and 2, got {value!r}")
+        raise ConfigError(
+            _("repeat_penalty must be between 1 and 2, got {value}").format(value=repr(value))
+        )
     return penalty if penalty > 1 else None
 
 
@@ -130,11 +135,17 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
     path = config_path(env) if path is None else path
 
     data: dict = {}
-    if path.is_file():
+    try:
+        exists = path.is_file()
+    except OSError as exc:  # its folder cannot be looked into
+        raise ConfigError(_("cannot read {path}: {reason}").format(path=path, reason=exc)) from exc
+    if exists:
         try:
             data = tomllib.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError, RecursionError) as exc:  # also not UTF-8, too deep
-            raise ConfigError(f"cannot read {path}: {exc}") from exc
+            raise ConfigError(
+                _("cannot read {path}: {reason}").format(path=path, reason=exc)
+            ) from exc
 
     local = _table(data, "local", path)
     cloud = _table(data, "cloud", path)
@@ -163,11 +174,15 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
             or None,
         )
         if not cloud_endpoint.model:
-            raise ConfigError("[cloud] needs a model name")
+            raise ConfigError(_("[cloud] needs a model name"))
 
     mode = _get(env, "GLOXI_ROUTER_MODE", router, "mode", "auto")
     if not isinstance(mode, str) or mode not in ROUTER_MODES:
-        raise ConfigError(f"router mode must be one of {', '.join(ROUTER_MODES)}, got {mode!r}")
+        raise ConfigError(
+            _("router mode must be one of {modes}, got {value}").format(
+                modes=", ".join(ROUTER_MODES), value=repr(mode)
+            )
+        )
     policy = RouterPolicy(
         mode=mode,
         cloud_allowed=_flag(_get(env, "GLOXI_CLOUD_ALLOWED", router, "cloud_allowed", False)),
@@ -176,7 +191,7 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
         mask_strict=_flag(_get(env, "GLOXI_MASK_STRICT", router, "mask_strict", False)),
     )
     if policy.cloud_allowed and cloud_endpoint is None:
-        raise ConfigError("cloud_allowed is on, but no [cloud] url is configured")
+        raise ConfigError(_("cloud_allowed is on, but no [cloud] url is configured"))
 
     picker = _get(env, "GLOXI_TOOLS_PICKER", tools, "picker", "stems")
     if not isinstance(picker, str) or picker not in TOOLS_PICKERS:
@@ -201,7 +216,9 @@ def _key_file(name: str) -> str | None:
         # A pipe would never answer, a huge file would fill the memory: look first.
         info = os.stat(name)
         if not stat.S_ISREG(info.st_mode):
-            raise ConfigError(f"cannot read the local model key {name}: not a file")
+            raise ConfigError(
+                _("cannot read the local model key {name}: not a file").format(name=name)
+            )
         if info.st_size > MAX_KEY_FILE:
             raise ConfigError(f"{name} does not hold a key")
         key = Path(name).read_text(encoding="ascii").strip()
@@ -210,7 +227,9 @@ def _key_file(name: str) -> str | None:
         # starts and says the model is not running when asked.
         return None
     except (OSError, UnicodeDecodeError) as exc:
-        raise ConfigError(f"cannot read the local model key {name}: {exc}") from exc
+        raise ConfigError(
+            _("cannot read the local model key {name}: {reason}").format(name=name, reason=exc)
+        ) from exc
     if not key or len(key) > MAX_KEY or not all(c.isprintable() and not c.isspace() for c in key):
         raise ConfigError(f"{name} does not hold a key")
     return key
@@ -224,7 +243,7 @@ MAX_CHARS = 10_000_000
 
 def _text(raw, name: str) -> str:
     if not isinstance(raw, str):
-        raise ConfigError(f"{name} must be text, got {raw!r}")
+        raise ConfigError(_("{name} must be text, got {value}").format(name=name, value=repr(raw)))
     return raw
 
 
@@ -236,17 +255,17 @@ def address_problem(url: str, *, cloud: bool = False) -> str | None:
     """Why a client cannot use ``url``, or None. The cloud only over https."""
     try:
         parts = urlsplit(url)
-        _ = parts.port  # raises for a port that is not a number or out of range
+        parts.port  # noqa: B018 - raises for a port that is not a number or out of range
     except ValueError as exc:  # [::1 , :abc, 65536
-        return f"not an address: {url!r} ({exc})"
+        return _("not an address: {url} ({reason})").format(url=repr(url), reason=exc)
     host = parts.hostname or ""
     if parts.scheme not in ("http", "https") or not host or not host.isascii():
-        return f"must be an http:// or https:// address, got {url!r}"
+        return _("must be an http:// or https:// address, got {url}").format(url=repr(url))
     if parts.port == 0:
-        return f"port 0 is not a port to listen on: {url!r}"
+        return _("port 0 is not a port to listen on: {url}").format(url=repr(url))
     if cloud and parts.scheme != "https" and host not in ("127.0.0.1", "localhost", "::1"):
         # The key and every message would cross the internet unencrypted.
-        return f"must start with https://, got {url!r}"
+        return _("must start with https://, got {url}").format(url=repr(url))
     return None
 
 
@@ -256,30 +275,40 @@ def check_addresses(settings: Settings) -> Settings:
     for name, endpoint, cloud in endpoints:
         problem = address_problem(endpoint.url, cloud=cloud) if endpoint else None
         if problem:
-            raise ConfigError(f"{name} url {problem}")
+            raise ConfigError(_("{name} url {problem}").format(name=name, problem=problem))
     return settings
 
 
 def _seconds(raw) -> float:
     if isinstance(raw, bool):
-        raise ConfigError(f"timeout must be a number of seconds, got {raw!r}")
+        raise ConfigError(
+            _("timeout must be a number of seconds, got {value}").format(value=repr(raw))
+        )
     value = _number(raw, "timeout")
     if not 0 < value <= MAX_TIMEOUT:  # also NaN
-        raise ConfigError(f"timeout must be between 0 and {MAX_TIMEOUT:.0f} seconds, got {raw!r}")
+        raise ConfigError(
+            _("timeout must be between 0 and {max} seconds, got {value}").format(
+                max=f"{MAX_TIMEOUT:.0f}", value=repr(raw)
+            )
+        )
     return value
 
 
 def _characters(raw) -> int:
     value = _number(raw, "long_message_chars") if not isinstance(raw, bool) else math.nan
     if not 1 <= value <= MAX_CHARS:  # -1 or 0 would send every message to the cloud
-        raise ConfigError(f"long_message_chars must be between 1 and {MAX_CHARS}, got {raw!r}")
+        raise ConfigError(
+            _("long_message_chars must be between 1 and {max}, got {value}").format(
+                max=MAX_CHARS, value=repr(raw)
+            )
+        )
     return int(value)
 
 
 def _table(data: dict, name: str, path: Path) -> dict:
     value = data.get(name, {})
     if not isinstance(value, dict):
-        raise ConfigError(f"{path}: [{name}] must be a table")
+        raise ConfigError(_("{path}: [{name}] must be a table").format(path=path, name=name))
     return value
 
 
@@ -294,7 +323,9 @@ def _number(raw, name: str) -> float:
     try:
         return float(raw)
     except (TypeError, ValueError) as exc:
-        raise ConfigError(f"{name} must be a number, got {raw!r}") from exc
+        raise ConfigError(
+            _("{name} must be a number, got {value}").format(name=name, value=repr(raw))
+        ) from exc
 
 
 def _flag(raw) -> bool:
@@ -305,4 +336,4 @@ def _flag(raw) -> bool:
         return True
     if text in ("0", "false", "no", "off", ""):
         return False
-    raise ConfigError(f"expected true or false, got {raw!r}")
+    raise ConfigError(_("expected true or false, got {value}").format(value=repr(raw)))

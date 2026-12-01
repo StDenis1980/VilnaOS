@@ -241,6 +241,9 @@ class Service:
         translator: Callable[[str, str], str] | None = None,
     ) -> None:
         self.controller = controller
+        # The window and the panel may send at the same moment: one message
+        # at a time is checked against "busy" and accepted.
+        self._submit_lock = threading.Lock()
         # (text, language) -> text, by the model on this computer only
         # (gloxi.translate); None when there is none.
         self.translator = translator
@@ -335,7 +338,8 @@ class Service:
             raise RequestError("bad_params", "text must be a string")
         if len(text) > MAX_LINE // 2:
             raise RequestError("bad_params", "text is too long")
-        return {"accepted": self.controller.submit(text)}
+        with self._submit_lock:
+            return {"accepted": self.controller.submit(text)}
 
     def _reset(self, _params: dict) -> dict:
         busy = self.controller.busy
@@ -386,7 +390,9 @@ class Service:
         if self.translator is None:
             raise RequestError("unavailable", "no model on this computer")
         try:
-            return {"text": self.translator(text, language), "language": language}
+            translated = self.translator(text, language)
+            # The model wrote it, on this computer (ADR 0033, AI Act Art. 50(2)).
+            return {"text": translated, "language": language, "mark": ai_notice.mark("local")}
         except ModelError as exc:
             raise RequestError("unavailable", str(exc)) from exc
 
@@ -455,11 +461,13 @@ class Service:
             buf += chunk
             while b"\n" in buf:
                 raw, buf = buf.split(b"\n", 1)
+                if len(raw) > MAX_LINE:
+                    return  # too long a line closes the connection (service-protocol.md)
                 if not raw.strip():
                     continue
                 try:
                     request = json.loads(raw)
-                except ValueError:
+                except (ValueError, RecursionError):  # also nested too deep
                     response = {"id": None, "error": {"code": "bad_json", "message": "not JSON"}}
                 else:
                     method = request.get("method") if isinstance(request, dict) else None
@@ -580,6 +588,12 @@ def inherited_listener() -> socket.socket | None:
 
 def bind(path: Path) -> socket.socket:
     path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    folder = path.parent.stat()
+    if folder.st_uid == os.getuid() and folder.st_mode & 0o022:
+        os.chmod(path.parent, 0o700)
+    elif folder.st_mode & 0o002 and not folder.st_mode & stat.S_ISVTX:
+        # Anyone could put their own socket in place of this one.
+        raise SystemExit(f"gloxid: {path.parent} can be written by anyone")
     if path.exists() or path.is_symlink():
         if not stat.S_ISSOCK(path.lstat().st_mode):
             raise SystemExit(f"gloxid: {path} exists and is not a socket")
@@ -592,6 +606,30 @@ def bind(path: Path) -> socket.socket:
         os.umask(old)
     sock.listen(8)
     return sock
+
+
+# The background hash check of the models (engine.recheck_models): a while after
+# start, when the window has warmed the model, and then every few hours.
+RECHECK_DELAY = 120.0
+RECHECK_EVERY = 6 * 3600.0
+
+
+def check_models_weekly(
+    stop: threading.Event,
+    *,
+    delay: float = RECHECK_DELAY,
+    every: float = RECHECK_EVERY,
+    env: dict[str, str] | None = None,
+) -> None:
+    from gloxi.engine import models_dir, recheck_models
+
+    wait = delay
+    while not stop.wait(wait):
+        try:
+            recheck_models(models_dir(env))
+        except Exception as exc:  # noqa: BLE001 - never take the service down
+            print(f"gloxid: model check failed: {exc}", file=sys.stderr, flush=True)
+        wait = every
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -624,6 +662,7 @@ def main(argv: list[str] | None = None) -> int:
     # the prompt and the functions while the person types.
     controller.warm()
     stop = threading.Event()
+    threading.Thread(target=check_models_weekly, args=(stop,), daemon=True).start()
     signal.signal(signal.SIGTERM, lambda *_a: stop.set())
     signal.signal(signal.SIGINT, lambda *_a: stop.set())
     print(f"gloxid {__version__}: serving uid {args.owner_uid}", file=sys.stderr, flush=True)

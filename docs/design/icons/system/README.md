@@ -7,7 +7,7 @@
 | Теки | `folder`, `user-home`, `user-desktop`, `folder-documents`, `folder-download`, `folder-music`, `folder-pictures`, `folder-videos`, `folder-templates`, `folder-publicshare` | `scalable/places` |
 | Кошик | `user-trash`, `user-trash-full` | `scalable/places` |
 | Диски | `drive-harddisk`, `drive-removable-media` | `scalable/devices` |
-| Gloxi і Herkos (symbolic) | `vilna-masked`, `vilna-local`, `vilna-cloud`, `vilna-risk-0` … `vilna-risk-4` | `symbolic/status` |
+| Gloxi і Sandro (symbolic) | `vilna-masked`, `vilna-local`, `vilna-cloud`, `vilna-risk-0` … `vilna-risk-4` | `symbolic/status` |
 | | `vilna-consent`, `vilna-key`, `vilna-model`, `vilna-mic` | `symbolic/actions` |
 
 Стиль тек: задня стінка нічна синя `#1F345C`, аркуш кремовий `#F2E8D5`, передня стінка — градієнт синього `#5B8CFF → #2D6BFF`, по верхньому краю золота смуга `#F5C24A → #F0963A`, емблема кремова. Symbolic-значки мають 16×16 і один колір, як в Adwaita: GNOME сам перефарбовує їх під світлу й темну тему. Рівні ризику: R0 — порожній щит, R1–R3 — одна, дві, три крапки, R4 — повний щит.
@@ -42,5 +42,5 @@ python3 src/check_icons.py Vilna Vilna-Classic     # те саме, що %check 
 ## Що далі
 
 - Перевірити у VM: Файли, док, діалог вибору файлу, світла й темна тема.
-- Підключити symbolic-значки в Gloxi і Herkos замість тимчасових значків GNOME (чип Herkos, картки дій, перемикач моделі).
+- Підключити symbolic-значки в Gloxi і Sandro замість тимчасових значків GNOME (чип Sandro, картки дій, перемикач моделі).
 - Дмитро: затвердити або доробити стиль тек.

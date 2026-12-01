@@ -18,6 +18,7 @@ Rules:
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import shutil
 import subprocess
@@ -239,15 +240,110 @@ def download(
         part.unlink(missing_ok=True)
         raise EngineError("the downloaded file is damaged or not the expected one")
     part.replace(target)
+    _stamp(target, model)
     return target
 
 
+# A model's whole SHA-256 is checked on download, after an update of Gloxi and
+# then once a week in the background (Denys, 30.11.2026); start-up looks only at
+# the size and at the time the file last changed, which takes no time at all.
+RECHECK_SECONDS = 7 * 24 * 3600
+STAMP_SUFFIX = ".checked"
+
+
+def _stamp_path(path: Path) -> Path:
+    return path.with_name(path.name + STAMP_SUFFIX)
+
+
+def _read_stamp(path: Path) -> dict | None:
+    try:
+        stamp = json.loads(_stamp_path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError, RecursionError):
+        return None
+    return stamp if isinstance(stamp, dict) else None
+
+
+def _stamp(path: Path, model: ModelFile, *, good: bool = True) -> None:
+    """Record that ``path`` was checked whole: its hash, size and change time."""
+    try:
+        st = path.stat()
+        data = {
+            "sha256": model.sha256 if good else "",
+            "size": st.st_size,
+            "mtime_ns": st.st_mtime_ns,
+            "checked": time.time(),
+        }
+        tmp = _stamp_path(path).with_suffix(".tmp")
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            json.dump(data, fh)
+        tmp.replace(_stamp_path(path))
+    except OSError:
+        pass  # without a stamp the next background check hashes the file again
+
+
 def verified(model: ModelFile, dest_dir: Path) -> Path | None:
-    """The model file if it is present with the right size (the hash was checked on download)."""
+    """The model file if it is present with the right size and was not changed
+    since its hash was checked. A file with no check yet (Gloxi was just
+    updated) counts by its size until the background check has hashed it."""
     path = dest_dir / model.filename
-    if path.is_file() and path.stat().st_size == model.size:
+    try:
+        if not path.is_file():
+            return None
+        st = path.stat()
+    except OSError:  # a folder without the right to look inside
+        return None
+    if st.st_size != model.size:
+        return None
+    stamp = _read_stamp(path)
+    if stamp is None:
         return path
-    return None
+    if (
+        stamp.get("sha256") == model.sha256
+        and stamp.get("size") == st.st_size
+        and stamp.get("mtime_ns") == st.st_mtime_ns
+    ):
+        return path
+    return None  # changed after the check, or the check found another file
+
+
+def recheck_due(model: ModelFile, dest_dir: Path, now: float | None = None) -> bool:
+    """True when the model is there and its whole hash should be checked again."""
+    path = dest_dir / model.filename
+    try:
+        if not path.is_file():
+            return False
+    except OSError:
+        return False
+    stamp = _read_stamp(path)
+    if stamp is None:
+        return True
+    checked = stamp.get("checked")
+    if not isinstance(checked, (int, float)):
+        return True
+    return (time.time() if now is None else now) - checked >= RECHECK_SECONDS
+
+
+def recheck(model: ModelFile, dest_dir: Path) -> bool:
+    """Hash the whole file; afterwards ``verified`` trusts it only if it matched."""
+    path = dest_dir / model.filename
+    digest = hashlib.sha256()
+    try:
+        with path.open("rb") as fh:
+            while block := fh.read(CHUNK):
+                digest.update(block)
+    except OSError:
+        return False
+    good = digest.hexdigest() == model.sha256
+    _stamp(path, model, good=good)
+    return good
+
+
+def recheck_models(dest_dir: Path, models: tuple[ModelFile, ...] | None = None) -> None:
+    """The background check: every model that is due is hashed again."""
+    for model in MODELS if models is None else models:
+        if recheck_due(model, dest_dir):
+            recheck(model, dest_dir)
 
 
 # -- server -----------------------------------------------------------------------

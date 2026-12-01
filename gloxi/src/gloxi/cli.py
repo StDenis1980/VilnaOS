@@ -80,6 +80,11 @@ UPGRADE_CONSENT = N_(
     "about you is sent."
 )
 
+NO_SERVER_HINT = N_(
+    "No language model answers at {url}, and Gloxi cannot start one here: "
+    "it will not be able to answer."
+)
+
 NO_MODEL_HINT = N_("There is no language model yet. Run gloxi in a terminal once to download it.")
 
 NO_MODEL_EXIT = N_(
@@ -138,7 +143,11 @@ def prepare_engine(
     Raises ``NoModel`` if the model is needed and still missing afterwards.
     """
     p = planner(settings.local.url, start_server=settings.start_server)
-    if p.action in ("ready", "none"):
+    if p.action == "none":
+        # Said now, not only after the first message (gloxi chat without a model).
+        print(_(NO_SERVER_HINT).format(url=settings.local.url), file=out)
+        return None
+    if p.action == "ready":
         return None
     model_path = p.model_path
     if p.action == "download":
@@ -219,21 +228,23 @@ def _percent_printer(out):
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="gloxi", description="Chat with Gloxi.")
+    parser = argparse.ArgumentParser(prog="gloxi", description=_("Chat with Gloxi."))
     parser.add_argument("--version", action="version", version=f"gloxi {__version__}")
-    parser.add_argument("--url", help="local OpenAI-compatible endpoint (default: llama-server)")
-    parser.add_argument("--model", help="local model name to request")
-    parser.add_argument("--mode", choices=ROUTER_MODES, help="where messages go (default: auto)")
+    parser.add_argument("--url", help=_("local OpenAI-compatible endpoint (default: llama-server)"))
+    parser.add_argument("--model", help=_("local model name to request"))
+    parser.add_argument("--mode", choices=ROUTER_MODES, help=_("where messages go (default: auto)"))
     sub = parser.add_subparsers(dest="command")
-    sub.add_parser("chat", help="interactive chat (default)")
-    ask = sub.add_parser("ask", help="ask one question and exit")
+    sub.add_parser("chat", help=_("interactive chat (default)"))
+    ask = sub.add_parser("ask", help=_("ask one question and exit"))
     ask.add_argument("question", nargs="+")
-    sub.add_parser("check", help="will this computer run the local model well?")
-    sub.add_parser("wake", help="start gloxid at login so it is ready (Vilna)")
-    voice = sub.add_parser("voice", help="speech on this computer: status, download, say, listen")
+    sub.add_parser("check", help=_("will this computer run the local model well?"))
+    sub.add_parser("wake", help=_("start gloxid at login so it is ready (Vilna)"))
+    voice = sub.add_parser(
+        "voice", help=_("speech on this computer: status, download, say, listen")
+    )
     voice.add_argument("action", choices=("status", "download", "say", "listen"))
-    voice.add_argument("text", nargs="*", help="for say: what to read aloud")
-    voice.add_argument("--lang", help="language code (uk, en, es, pl, de, fr, it, ro, cs, lt)")
+    voice.add_argument("text", nargs="*", help=_("for say: what to read aloud"))
+    voice.add_argument("--lang", help=_("language code (uk, en, es, pl, de, fr, it, ro, cs, lt)"))
     return parser
 
 
@@ -472,9 +483,11 @@ def main(argv: list[str] | None = None) -> int:
         conversation = Conversation(router, settings.system_prompt, tools=tools)
         if args.command == "ask":
             force, text = split_command(" ".join(args.question))
-            # On stderr: a person at the terminal reads it, a script reading
-            # the answer from stdout gets only the answer.
-            print(ai_notice.notice(), file=sys.stderr)
+            # Before the answer, where the answer goes when a person reads it
+            # (stdout is a terminal), so 2>/dev/null does not hide it; a script
+            # reading the answer from a pipe gets it on stderr.
+            notice_to = sys.stdout if sys.stdout.isatty() else sys.stderr
+            print(ai_notice.notice(), file=notice_to, flush=True)
             return 0 if _answer(conversation, text, sys.stdout, force=force) else 1
         intro = backup_intro(settings.tools_enabled)
         if intro:

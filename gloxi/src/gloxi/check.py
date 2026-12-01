@@ -234,11 +234,11 @@ def cpu_info(cpuinfo: Path = Path("/proc/cpuinfo")) -> tuple[str, bool | None]:
 def free_space(folder: Path) -> int | None:
     """Free space where the models are kept, or on the nearest folder that exists."""
     for path in (folder, *folder.parents):
-        if path.exists():
-            try:
+        try:
+            if path.exists():
                 return shutil.disk_usage(path).free
-            except OSError:
-                return None
+        except OSError:  # a folder without the right to look inside
+            return None
     return None
 
 

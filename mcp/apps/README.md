@@ -2,12 +2,12 @@
 
 MCP-сервер «програми» для Gloxi ([ADR 0012](../../docs/adr/0012-recommended-apps-and-install-via-gloxi.md), розд. 3–6): пошук програм на Flathub і у сховищі Vilna, опис програми, список встановлених, встановлення, оновлення і видалення Flatpak-програм. Поруч — малий сервер `vilna-mcp-launcher`, який відкриває встановлену програму.
 
-У Vilna обидва запускає лише системний Herkos (маніфести `herkos/src/herkos/manifests/org.vilna.mcp.apps.toml` і `org.vilna.mcp.launcher.toml`), а не Gloxi. У Herkos-lite (Gloxi як Flatpak на іншому Linux) їх немає: встановлення — дія R3.
+У Vilna обидва запускає лише системний Sandro (маніфести `herkos/src/herkos/manifests/org.vilna.mcp.apps.toml` і `org.vilna.mcp.launcher.toml`), а не Gloxi. У Sandro-lite (Gloxi як Flatpak на іншому Linux) їх немає: встановлення — дія R3.
 
 | Операція | Рівень | Що робить |
 | --- | --- | --- |
 | `search` | R0 | Програми з каталогів AppStream Flathub і Vilna; «Рекомендовано Vilna» (`pick`) спершу, потім підтверджені на Flathub |
-| `describe` | R0 | Розробник, підтвердження, чи є в добірці, ліцензія, розмір, дозволи Flatpak понад пісочницю (`facts` — рядки для діалогу Herkos) |
+| `describe` | R0 | Розробник, підтвердження, чи є в добірці, ліцензія, розмір, дозволи Flatpak понад пісочницю (`facts` — рядки для діалогу Sandro) |
 | `list_installed` | R0 | Встановлені програми |
 | `install` | R3 | Встановити з Flathub чи Vilna; `undo_arguments` — видалити знову |
 | `update` | R3 | Оновити одну чи всі програми |
@@ -15,7 +15,7 @@ MCP-сервер «програми» для Gloxi ([ADR 0012](../../docs/adr/00
 | `restore` | R3 | Скасувати встановлення чи видалення |
 | `launch` (`vilna-mcp-launcher`) | R1 | Відкрити встановлену програму в сеансі людини |
 
-Перед кожним `install`, `update` і `uninstall` Herkos сам викликає `describe` з тими самими аргументами і показує людині його `facts` у діалозі (`preview` у маніфесті).
+Перед кожним `install`, `update` і `uninstall` Sandro сам викликає `describe` з тими самими аргументами і показує людині його `facts` у діалозі (`preview` у маніфесті).
 
 ## Чого цей сервер не вміє, навмисно
 

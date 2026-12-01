@@ -27,6 +27,7 @@ from gettext import gettext as _
 from pathlib import Path
 from typing import Protocol
 
+from gloxi import ai_notice
 from gloxi.config import config_path
 from gloxi.engine import DownloadCancelled, EngineError, download, human_size
 from gloxi.i18n import N_
@@ -165,6 +166,7 @@ class VoiceController:
         self._finishing = False
         self._speaking: audio.Player | None = None
         self._speech_id = 0
+        self._told = False  # the AI notice was read aloud (ADR 0033)
         self._downloading = False
         self._cancel = threading.Event()
         self._after_download: Callable[[], None] | None = None
@@ -354,6 +356,12 @@ class VoiceController:
             return
         if self.missing():
             return  # asked when read aloud was turned on; not again for every answer
+        # The first thing Gloxi says aloud is that it is an AI, whoever called
+        # speak and whatever the answer starts with (AI Act Art. 50(1)).
+        notice = ai_notice.notice()
+        if not self._told and notice not in text:
+            text = f"{notice}\n\n{text}"
+        self._told = True
         self.stop_speaking()
         with self._lock:
             self._speech_id += 1

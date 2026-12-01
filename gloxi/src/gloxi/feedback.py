@@ -101,6 +101,14 @@ def _yes(text: str) -> bool | None:
     return None
 
 
+_HOME = re.compile(r"(?:/var)?/home/[^/\s]+|/Users/[^/\s]+|[A-Za-z]:\\Users\\[^\\\s]+")
+
+
+def home_paths(text: str) -> str:
+    """A home folder names its person: it becomes ``~``."""
+    return _HOME.sub("~", text)
+
+
 @dataclass
 class Draft:
     kind: str = "bug"  # "bug" or "idea"
@@ -296,13 +304,21 @@ class FeedbackTalk:
         # leaves the computer, so every number that passes its check is hidden.
         masker = Masker(strict=True)
         hidden: list[str] = []
-        for name in ("what", "expected"):
-            value = getattr(self.draft, name)[:MAX_TEXT]
+
+        def hide(value: str) -> str:
             for finding in detect(value):
                 label = kind_name(str(finding.kind))
                 if label not in hidden:
                     hidden.append(label)
-            setattr(self.draft, name, masker.mask(value))
+            return masker.mask(home_paths(value))
+
+        # Everything that goes into the form: the person's words, the lines
+        # about the computer and the crash report.
+        for name in ("what", "expected"):
+            setattr(self.draft, name, hide(getattr(self.draft, name)[:MAX_TEXT]))
+        self.draft.system = [hide(line) for line in self.draft.system]
+        if self.draft.crash:
+            self.draft.crash = hide(self.draft.crash)
         self.draft.hidden = hidden
 
     def _on_confirm(self, text: str) -> Turn:

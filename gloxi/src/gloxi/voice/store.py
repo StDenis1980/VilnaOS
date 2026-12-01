@@ -19,7 +19,9 @@ wheel only the named files are read, by name, and nothing else is opened.
 
 from __future__ import annotations
 
+import hashlib
 import os
+import re
 import shutil
 import tarfile
 import zipfile
@@ -38,9 +40,36 @@ def voice_dir(env: dict[str, str] | None = None) -> Path:
     return models_dir(env) / "voice"
 
 
+_FOLDER = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]*$")
+
+
+def _folder(pack: Pack, base: Path) -> Path | None:
+    """The pack's folder right inside ``base``; None for a name that leaves it."""
+    name = pack.folder
+    if not isinstance(name, str) or not _FOLDER.match(name) or ".." in name:
+        return None
+    return base / name
+
+
+def pinned(path: Path, model) -> bool:
+    """True when ``path`` is byte for byte the pinned file (size and SHA-256)."""
+    try:
+        if path.stat().st_size != model.size:
+            return False
+        digest = hashlib.sha256()
+        with path.open("rb") as fh:
+            while block := fh.read(1 << 20):
+                digest.update(block)
+    except OSError:
+        return False
+    return digest.hexdigest() == model.sha256
+
+
 def installed(pack: Pack, base: Path) -> Path | None:
     """The pack's folder if it was installed whole from the pinned file."""
-    folder = base / pack.folder
+    folder = _folder(pack, base)
+    if folder is None or folder.is_symlink():
+        return None
     try:
         if (folder / MARKER).read_text(encoding="utf-8").strip() == pack.file.sha256:
             return folder
@@ -61,13 +90,22 @@ def install(
     cancelled: Callable[[], bool] = lambda: False,
     fetch: Callable[..., Path] = download,
 ) -> Path:
-    """Download ``pack`` (resuming), verify it and put it in place."""
+    """Download ``pack`` (resuming), verify it and put it in place.
+
+    The file ``fetch`` returns is checked against the pinned size and SHA-256
+    here too, whatever fetched it: the marker says the pack is the pinned one.
+    """
     found = installed(pack, base)
     if found is not None:
         return found
+    folder = _folder(pack, base)
+    if folder is None:
+        raise EngineError(f"the voice model has a bad folder name: {pack.folder!r}")
     downloads = base / ".downloads"
     path = fetch(pack.file, downloads, progress=progress, cancelled=cancelled)
-    folder = base / pack.folder
+    if not pinned(path, pack.file):
+        path.unlink(missing_ok=True)
+        raise EngineError("the voice model is not the expected file")
     tmp = base / f".{pack.folder}.unpacking"
     shutil.rmtree(tmp, ignore_errors=True)
     try:
@@ -79,6 +117,8 @@ def install(
             tmp.mkdir(parents=True)
             shutil.copyfile(path, tmp / pack.file.filename)
         (tmp / MARKER).write_text(pack.file.sha256 + "\n", encoding="utf-8")
+        if folder.is_symlink():
+            folder.unlink()
         shutil.rmtree(folder, ignore_errors=True)
         os.replace(tmp, folder)
     except OSError as exc:
@@ -137,4 +177,10 @@ def take(wheel: Path, dest: Path, members: tuple[str, ...], *, limit: int) -> No
 
 def remove(pack: Pack, base: Path) -> None:
     """Delete an installed pack (the "Remove voice models" button)."""
-    shutil.rmtree(base / pack.folder, ignore_errors=True)
+    folder = _folder(pack, base)
+    if folder is None:
+        return
+    if folder.is_symlink():
+        folder.unlink(missing_ok=True)  # the link goes, never what it points to
+        return
+    shutil.rmtree(folder, ignore_errors=True)
