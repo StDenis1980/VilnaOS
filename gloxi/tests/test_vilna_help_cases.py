@@ -9,8 +9,11 @@ from collections import Counter
 from pathlib import Path
 
 import pytest
+from helpers import needs_checkout
 
 from gloxi.bench import load_tasks, run_checks
+
+pytestmark = needs_checkout
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_CASES = REPO_ROOT / "gloxi" / "src" / "gloxi" / "bench" / "vilna_help.toml"

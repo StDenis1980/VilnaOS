@@ -12,6 +12,7 @@ import tomllib
 from pathlib import Path
 
 import pytest
+from helpers import needs_checkout
 
 from gloxi.helpdocs import (
     DEFINITION,
@@ -283,6 +284,7 @@ def test_collect_does_not_follow_a_symlink_out_of_the_tree(
     assert all(c.path != "docs/getting-started.uk.md" for c in chunks)
 
 
+@needs_checkout
 def test_collect_from_the_real_checkout_indexes_help_and_not_adr() -> None:
     chunks = collect_chunks(REPO)
     assert chunks
@@ -300,6 +302,7 @@ def test_collect_from_the_real_checkout_indexes_help_and_not_adr() -> None:
     assert "404.html" not in {Path(p).name for p in paths}
 
 
+@needs_checkout
 def test_every_people_page_is_listed() -> None:
     pages = (REPO / "site" / "src" / "pages").glob("*.html")
     names = {p.name for p in pages}
@@ -342,6 +345,7 @@ def test_check_document_flags_adr_oversize_and_bad_paths() -> None:
     assert any("lang" in p for p in problems)
 
 
+@needs_checkout
 def test_packaged_index_matches_a_fresh_build_and_is_sound() -> None:
     reset_default_chunks()
     assert INDEX_RESOURCE.is_file()
@@ -692,6 +696,7 @@ def _run_builder(*args: str, cwd: Path | None = None) -> subprocess.CompletedPro
     )
 
 
+@needs_checkout
 def test_builder_writes_and_check_passes(tmp_path: Path) -> None:
     _write_tree(
         tmp_path,
@@ -712,6 +717,7 @@ def test_builder_writes_and_check_passes(tmp_path: Path) -> None:
     assert "stale" in failed.stderr
 
 
+@needs_checkout
 def test_builder_check_on_the_packaged_file_passes() -> None:
     ran = _run_builder("--check")
     assert ran.returncode == 0, ran.stderr
@@ -723,12 +729,14 @@ def test_builder_rejects_a_missing_root(tmp_path: Path) -> None:
     assert ran.returncode == 2
 
 
+@needs_checkout
 def test_builder_help_exits_zero() -> None:
     ran = _run_builder("--help")
     assert ran.returncode == 0
     assert "--check" in ran.stdout
 
 
+@needs_checkout
 def test_main_returns_integer_codes() -> None:
     # Importing the tool the way CI will: as a script with a main(argv).
     import importlib.util

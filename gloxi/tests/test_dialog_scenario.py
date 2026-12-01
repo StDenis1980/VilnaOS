@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 from fake_server import ScriptedLlamaServer
-from helpers import LOCAL
+from helpers import LOCAL, needs_checkout
 
 from gloxi.bench.dialog_scenario import (
     CASES_PATH,
@@ -54,6 +54,8 @@ from gloxi.config import DEFAULT_SYSTEM_PROMPT, ModelEndpoint, RouterPolicy
 from gloxi.llm import ChatClient
 from gloxi.router import Router
 from gloxi.tools import FileTools
+
+pytestmark = needs_checkout
 
 DIALOGS = {d.id: d for d in load_dialogs()}
 

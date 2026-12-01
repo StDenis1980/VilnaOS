@@ -13,6 +13,7 @@ import json
 from pathlib import Path
 
 import pytest
+from helpers import needs_checkout
 
 from gloxi.bench import pick
 from gloxi.tools import FILES_TOOL, MAX_PROGRAM_FUNCTIONS, NOT_GENERIC
@@ -391,6 +392,7 @@ def test_filter_cases_by_language_or_intent():
     assert any(c.lang == "uk" and c.intent != "chat_hello" for c in both)
 
 
+@needs_checkout
 def test_main_writes_markdown_and_json(tmp_path):
     cases = tmp_path / "cases.toml"
     cases.write_text(
@@ -424,6 +426,7 @@ def test_main_writes_markdown_and_json(tmp_path):
     assert pick.main(["--cases", str(bad)]) == 2
 
 
+@needs_checkout
 def test_builtin_run_returns_counts_for_all_cases():
     # A live run on the built-in set: totals must match, but the hit rate is
     # not asserted — that is what the report is for.

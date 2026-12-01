@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 from fake_server import FakeLlamaServer
-from helpers import LOCAL
+from helpers import LOCAL, needs_checkout
 
 from gloxi.bench import Result, Task
 from gloxi.bench.prompt_lab import (
@@ -593,6 +593,7 @@ def test_canonical_tools_payload_is_deterministic_and_non_empty():
     assert variant_tokens(short, tools_prompt=prompt, tools_json=encoded) < with_tools
 
 
+@needs_checkout
 def test_mail_set_scores_are_deterministic_with_a_fake_model():
     from gloxi.bench.prompt_lab import run_mail_set
 

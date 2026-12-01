@@ -9,6 +9,7 @@ import textwrap
 from pathlib import Path
 
 import pytest
+from helpers import needs_checkout
 
 ROOT = Path(__file__).resolve().parents[2]
 CHECKER = Path(__file__).resolve().parents[1] / "tools" / "check_program_words.py"
@@ -113,6 +114,7 @@ def problems_by_rule(report) -> dict[str, list]:
     return out
 
 
+@needs_checkout
 def test_the_real_checkout_has_no_errors():
     report = check.check_words(root=ROOT, words=ROOT / check.WORDS_REL)
     errors = [p for p in report.problems if not p.warning]
@@ -125,6 +127,7 @@ def test_the_real_checkout_has_no_errors():
     assert any(p.rule == "unlisted" and "installer" in p.path for p in report.problems)
 
 
+@needs_checkout
 def test_cli_on_the_real_checkout_returns_zero():
     assert check.main(["--root", str(ROOT)]) == 0
 
@@ -152,6 +155,7 @@ def test_cli_missing_words_file_returns_two(tmp_path, capsys):
     assert "not found" in capsys.readouterr().err
 
 
+@needs_checkout
 def test_strict_turns_legacy_warnings_into_a_failure():
     assert check.main(["--root", str(ROOT), "--strict"]) == 1
 
@@ -578,6 +582,7 @@ def test_cli_on_a_new_gap_returns_one(tmp_path):
     assert check.main(["--root", str(root)]) == 1
 
 
+@needs_checkout
 def test_main_returns_zero_one_or_two():
     assert check.main(["--root", str(ROOT)]) in {0, 1}
     assert check.main(["--no-such-flag"]) == 2
