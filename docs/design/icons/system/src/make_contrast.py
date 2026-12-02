@@ -89,7 +89,7 @@ def apps(c):
         "org.gnome.Settings": gear_body(c),
         "org.gnome.Software": (line("M96 84 V66 Q96 36 128 36 Q160 36 160 66 V84", c, 12)
                                + line("M50 84 H206 L194 212 Q192 226 178 226 H78 Q64 226 62 212Z", c)
-                               + solid("M128 120 L140 146 L168 148 L147 166 L154 194 L128 179 L102 194 L109 166 L88 148 L116 146Z", c)),
+                               + solid(classic_apps.sparkle(128, 162, 42), c)),
         "org.gnome.Ptyxis": line(win, c) + line("M28 74 H228", c, 10) + line("M62 112 L96 138 L62 164", c, 16) + line("M114 168 H166", c, 14),
         "org.gnome.TextEditor": (line("M62 30 H160 L196 66 V222 Q196 228 190 228 H68 Q62 228 62 222Z", c)
                                  + line("M160 30 V66 H196", c, 10)

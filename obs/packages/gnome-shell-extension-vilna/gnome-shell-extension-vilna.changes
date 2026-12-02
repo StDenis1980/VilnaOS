@@ -1,4 +1,13 @@
 -------------------------------------------------------------------
+Wed Dec  2 21:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.22: the dock button «Show Apps» is called «Apps», in Ukrainian
+  «Програми» (decision of Denys, 2.12.2026, ADR 0037), in the 15
+  languages of Vilna; the store itself becomes «Крамниця». The label
+  and the accessible name change in GNOME's dash and in Dash to Dock;
+  «Unpin» while dragging and other languages keep GNOME's words.
+
+-------------------------------------------------------------------
 Wed Dec  2 18:45:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.21: icons follow the light or dark style (request of Denys,

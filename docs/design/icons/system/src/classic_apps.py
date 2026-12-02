@@ -73,12 +73,20 @@ SETTINGS = (G +
   '<path d="M104 112 A30 30 0 0 1 140 100" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".7"/>'
   '</g>')
 
+def sparkle(cx, cy, r):
+    """Чотирипроменева зірка-іскра (знак «Крамниці»)."""
+    k = r * 0.18
+    return (f'M{cx} {cy-r} Q{cx+k} {cy-k} {cx+r} {cy} Q{cx+k} {cy+k} {cx} {cy+r} '
+            f'Q{cx-k} {cy+k} {cx-r} {cy} Q{cx-k} {cy-k} {cx} {cy-r}Z')
+
+# «Крамниця» (магазин, ADR 0037; Denys 2.12.2026 обрав торбинку A): синя торбинка,
+# нічна ручка, золота іскра.
 SOFTWARE = (G +
-  '<path d="M96 84 V64 Q96 34 128 34 Q160 34 160 64 V84" fill="none" stroke="url(#gold)" stroke-width="12" stroke-linecap="round"/>'
+  '<path d="M96 84 V64 Q96 34 128 34 Q160 34 160 64 V84" fill="none" stroke="#1F345C" stroke-width="12" stroke-linecap="round"/>'
   '<path d="M48 82 H208 L196 212 Q194 228 178 228 H78 Q62 228 60 212Z" fill="url(#blue)"/>'
   '<path d="M48 82 H208 L204 122 Q128 108 52 122Z" fill="url(#gloss)" opacity=".8"/>'
   '<circle cx="96" cy="96" r="7" fill="#1F345C"/><circle cx="160" cy="96" r="7" fill="#1F345C"/>'
-  '<path d="M128 132 L138 154 L162 156 L144 172 L150 196 L128 183 L106 196 L112 172 L94 156 L118 154Z" fill="#F2E8D5"/>'
+  f'<path d="{sparkle(128, 164, 44)}" fill="url(#gold)"/>'
   '</g>')
 
 TERMINAL = (G +
@@ -162,7 +170,7 @@ def apps(folder, hdd):
     return {
         "org.gnome.Nautilus": ("Файли", folder()),
         "org.gnome.Settings": ("Налаштування", SETTINGS),
-        "org.gnome.Software": ("Програми", SOFTWARE),
+        "org.gnome.Software": ("Крамниця", SOFTWARE),
         "org.gnome.Ptyxis": ("Термінал", TERMINAL),
         "org.gnome.TextEditor": ("Текстовий редактор", TEXT),
         "org.gnome.Loupe": ("Перегляд зображень", PHOTO),
