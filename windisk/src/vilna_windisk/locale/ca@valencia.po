@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# vilna-windisk: cloud folders on a Windows disk (ca@valencia).
+msgid ""
+msgstr "Language: ca@valencia\nContent-Type: text/plain; charset=UTF-8\nPlural-Forms: nplurals=2; plural=(n != 1);\nX-Vilna-Review: not reviewed by a native speaker\n"
+
+msgid "Files from the Windows disk that are not stored on it: {count}. They cannot be opened here. To have them in Vilna: in Windows, right-click the folder, choose “Always keep on this device”, wait until the files are downloaded and shut Windows down fully (not sleep or hibernation)."
+msgstr "Fitxers del disc de Windows que no hi estan guardats: {count}. Ací no es poden obrir. Per a tindre’ls en Vilna: en Windows, feu clic dret en la carpeta, trieu «Mantén sempre en aquest dispositiu», espereu que es baixen i apagueu Windows del tot (no suspensió ni hibernació)."
+
+msgid "No cloud folders found."
+msgstr "No s’han trobat carpetes en el núvol."
+
+msgid "Not a folder: {path}"
+msgstr "No és una carpeta: {path}"
+
+msgid "Some files in {folder} are only in the cloud"
+msgstr "Alguns fitxers de {folder} només estan en el núvol"
+
+msgid "The folder {folder} from the Windows disk cannot be opened"
+msgstr "No es pot obrir la carpeta {folder} del disc de Windows"
+
+msgid "Windows keeps it with “Files On-Demand” of a cloud app, and the NTFS driver in use cannot read such folders. Unmount the Windows disk in Files and open it again. If it still does not open, copy the files into an ordinary folder in Windows."
+msgstr "Windows la guarda amb els «Fitxers a petició» d’una aplicació en el núvol i el controlador NTFS en ús no pot llegir estes carpetes. Desmunteu el disc de Windows en Fitxers i torneu a obrir-lo. Si encara no s’obri, copieu els fitxers a una carpeta normal en Windows."
+
+msgid "{folder}: all {count} files are on the disk"
+msgstr "{folder}: els {count} fitxers estan en el disc"

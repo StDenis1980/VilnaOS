@@ -105,6 +105,7 @@
 | `xdg-dbus-proxy` | Фільтр D-Bus для інструментів Herkos (ADR 0031) | LGPL-2.1-or-later |
 | `vilna-mcp-apps` | MCP-сервер «програми»: пошук, встановлення, оновлення і видалення Flatpak через libflatpak від системного користувача `vilna-apps` (polkit дає йому лише це, без нових джерел), і `vilna-mcp-launcher` — запуск встановленої програми; лише через Herkos ([ADR 0012](../../docs/adr/0012-recommended-apps-and-install-via-gloxi.md), [`mcp/apps`](../../mcp/apps/README.md)) | Apache-2.0 |
 | `vilna-software-picks` | Добірка «Рекомендовано Vilna»: метадані AppStream, за якими GNOME Software показує вибрані програми Flathub (ADR 0012) | GPL-3.0-or-later |
+| `vilna-windisk` | Диск Windows поруч ([ADR 0035](../../docs/adr/0035-windows-disk.md)): знімає заборону openSUSE на драйвер `ntfs3`, розділи NTFS на внутрішніх дисках відкриває через ntfs3 лише для читання (теки OneDrive і Dropbox з «Файлами на вимогу» стають теками), служба користувача каже про файли лише в хмарі | GPL-3.0-or-later |
 | `vilna-mcp-mail` | MCP-сервер «пошта» (IMAP / SMTP) | Apache-2.0 |
 | `llama.cpp` (`llama-server`) | Рушій локальної моделі. Перевірити, чи є актуальний пакет у Tumbleweed; якщо ні — збираємо самі | MIT (upstream) |
 | `vilna-model-default` | Ваги моделі за замовчуванням (GGUF; пропозиція — Qwen3 4B Q4_K_M, ≈2,5 ГБ, ADR 0008) у `/usr/share/vilna/models`; оновлюється рідко | Ліцензія моделі |
