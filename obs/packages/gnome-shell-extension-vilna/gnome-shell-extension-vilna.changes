@@ -1,4 +1,18 @@
 -------------------------------------------------------------------
+Tue Dec  1 22:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.19: the «Fingerprint» page has a switch that lets a key sealed
+  in the TPM unlock the «Login» keyring after every login, so a
+  fingerprint login no longer leaves it locked (vilna-keyring-tpm).
+  It asks for the login password once and passes it on stdin.
+- The «Fingerprint» page no longer has «Time to touch the sensor»:
+  the sensor waits as long as the login or lock screen is shown
+  (fprintd 1.94.5+vilna2).
+- The fingerprint hint of the login and lock screens is one sentence,
+  «Enter your password or place your finger on the sensor», in the 15
+  languages of Vilna; in others GNOME's hint stays, without brackets.
+
+-------------------------------------------------------------------
 Tue Dec  1 17:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.18: the login screen picks the person by itself (the only one, or

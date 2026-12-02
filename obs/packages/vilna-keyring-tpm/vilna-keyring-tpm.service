@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Unlocks the «Login» keyring with the key sealed in the TPM after every
+# login, by fingerprint or by password. A systemd user unit, not an XDG
+# autostart file: systemd-xdg-autostart-generator skips autostart files
+# with X-GNOME-Autostart-Phase, and without a phase they start together
+# with the programs that want the keyring (KLX, 2026-12-02). Ordered
+# before xdg-desktop-autostart.target so the keyring is open first.
+# Without the key file (the person has not turned it on) the program
+# exits at once and does not start the keyring service.
+
+[Unit]
+Description=Unlock the Login keyring with the key sealed in the TPM
+Documentation=https://github.com/StDenis1980/VilnaOS/tree/main/obs/packages/vilna-keyring-tpm
+PartOf=graphical-session.target
+After=graphical-session-pre.target
+Before=xdg-desktop-autostart.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/vilna-keyring-tpm unlock
+
+[Install]
+WantedBy=graphical-session.target

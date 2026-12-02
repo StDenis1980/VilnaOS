@@ -16,7 +16,16 @@ import pytest
 from helpers import needs_checkout
 
 from gloxi.bench import pick
-from gloxi.tools import FILES_TOOL, MAX_PROGRAM_FUNCTIONS, NOT_GENERIC
+from gloxi.tools import FILES_TOOL, MAX_PROGRAM_FUNCTIONS
+
+
+@pytest.fixture(autouse=True)
+def _stems_picker(monkeypatch):
+    # These tests check the measurer with made-up programs described by word
+    # stems, so they pin the stems picker; the real picker is what the report
+    # measures.
+    monkeypatch.setenv("GLOXI_TOOLS_PICKER", "stems")
+
 
 REPO = Path(__file__).resolve().parents[2]
 REQUIRED_INTENTS = {
@@ -300,35 +309,38 @@ def test_files_functions_are_always_offered_when_a_folder_is_allowed():
     assert "files_read" in turn.offered
 
 
-def test_backup_is_listed_but_not_offered_as_a_generic_function():
-    # FileTools never turns the backup program into a model function; the
-    # measurer must still record a miss when a case asks for one.
+def test_a_backup_operation_the_model_does_not_see_is_a_miss():
+    # Of the backup program the model sees only status and run_now
+    # (gloxi.tools.MODEL_OPERATIONS); the measurer still records a miss when
+    # a case asks for another operation, such as restore.
     listed, _words = _listing()
+
+    def op(name: str, summary: str) -> dict:
+        return {
+            "name": name,
+            "summary": summary,
+            "level": "R2",
+            "returns_external": False,
+            "input_schema": pick.EMPTY_SCHEMA,
+        }
+
     listed = [
         *listed,
         {
             "tool": "org.vilna.mcp.backup",
             "description": "Encrypted backups",
-            "operations": [
-                {
-                    "name": "run_now",
-                    "summary": "Make a backup now",
-                    "level": "R2",
-                    "returns_external": False,
-                    "input_schema": pick.EMPTY_SCHEMA,
-                }
-            ],
+            "operations": [op("run_now", "Make a backup now"), op("restore", "Restore files")],
         },
     ]
     tools = pick.file_tools(listed)
     tools.offered()
-    assert tools.function_for("org.vilna.mcp.backup", "run_now") is None
-    case = _case("backup_run_now", "make a backup now", "org.vilna.mcp.backup", "run_now")
+    assert tools.function_for("org.vilna.mcp.backup", "run_now") == "backup_run_now"
+    assert tools.function_for("org.vilna.mcp.backup", "restore") is None
+    case = _case("backup_restore", "restore my backup", "org.vilna.mcp.backup", "restore")
     turn = pick.run_isolated([case], listed)[0]
-    assert turn.expected == ("backup_run_now",)
+    assert turn.expected == ("backup_restore",)
     assert not turn.hit
-    assert "backup_run_now" not in turn.offered
-    assert "org.vilna.mcp.backup" in NOT_GENERIC
+    assert "backup_restore" not in turn.offered
 
 
 def test_report_and_markdown_are_deterministic(tmp_path):

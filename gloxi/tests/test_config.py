@@ -89,10 +89,10 @@ def test_tools_flag(tmp_path):
 
 def test_tools_picker(tmp_path):
     path = tmp_path / "c.toml"
-    assert load_settings(path, env={}).tools_picker == "stems"
-    path.write_text('[tools]\npicker = "bm25"\n')
     assert load_settings(path, env={}).tools_picker == "bm25"
-    assert load_settings(path, env={"GLOXI_TOOLS_PICKER": "stems"}).tools_picker == "stems"
+    path.write_text('[tools]\npicker = "stems"\n')
+    assert load_settings(path, env={}).tools_picker == "stems"
+    assert load_settings(path, env={"GLOXI_TOOLS_PICKER": "bm25"}).tools_picker == "bm25"
 
 
 def test_unknown_tools_picker_is_rejected(tmp_path):

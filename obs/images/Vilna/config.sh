@@ -184,8 +184,13 @@ done
 rpm -q gpg-pubkey-06386694 gpg-pubkey-29b700a4
 
 # The wallpaper 30_Vilna.gschema.override (gnome-branding-Vilna) sets.
-test -e /usr/share/backgrounds/vilna/vilna-sonce-light.jpg
-test -e /usr/share/backgrounds/vilna/vilna-sonce-dark.jpg
+# They are picture lists of the same picture in five shapes.
+for style in light dark; do
+    test -e /usr/share/backgrounds/vilna/vilna-sonce-$style.xml
+    for shape in '' -16x10 -3x2 -4x3 -21x9; do
+        test -e /usr/share/backgrounds/vilna/vilna-sonce-$style$shape.jpg
+    done
+done
 
 # zypper (inside transactional-update) installs only what is required,
 # as in Aeon: recommended packages do not slip into the system.

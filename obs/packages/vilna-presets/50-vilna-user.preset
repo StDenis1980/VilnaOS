@@ -8,6 +8,11 @@ enable herkos-agent.service
 # service does nothing until the person has installed one.
 enable vilna-deb-update.timer
 
+# The «Login» keyring opens with the key sealed in the TPM after a
+# fingerprint login; the service does nothing until the person turns it
+# on (vilna-keyring-tpm).
+enable vilna-keyring-tpm.service
+
 # A note when a cloud folder on a Windows disk has files only in the cloud
 # (ADR 0035); reads only.
 enable vilna-windisk.service

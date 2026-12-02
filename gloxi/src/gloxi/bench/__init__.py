@@ -83,8 +83,8 @@ def tools_picker(env: dict[str, str] | None = None) -> str:
     without changing anyone's config file.
     """
     env = os.environ if env is None else env
-    picker = env.get("GLOXI_TOOLS_PICKER", "stems")
-    return picker if picker in TOOLS_PICKERS else "stems"
+    picker = env.get("GLOXI_TOOLS_PICKER", "bm25")
+    return picker if picker in TOOLS_PICKERS else "bm25"
 
 
 def load_tasks(path: Path | str | None = None) -> list[Task]:

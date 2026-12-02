@@ -3,7 +3,8 @@
 // (з) Preferences of the Vilna extension: the desktop widgets, the
 // place for the weather, the sounds (theme, and each sound on or off) and
 // the dock (place, icon size, hiding, transparency, springy icons) and
-// the fingerprint (tries and seconds before the password).
+// the fingerprint (tries before the password, and whether a
+// key in the TPM unlocks the «Login» keyring after a fingerprint login).
 // The weather is for the capital of
 // the system's country and nothing about the person's location leaves
 // the computer. To change it the person either types a town (only that
@@ -28,8 +29,8 @@ import {
     HIDE_MODES, ICON_SIZE_MAX, ICON_SIZE_MIN, ICON_SIZE_STEP, POSITIONS, clampIconSize, dockText, hideKeys, hideMode,
 } from './lib/dock.js';
 import {
-    CONF_PATH, HELPER_PATH, TIMEOUT_DEFAULT, TIMEOUT_MAX, TIMEOUT_MIN, TIMEOUT_STEP, TRIES_DEFAULT, TRIES_MAX, TRIES_MIN,
-    fingerprintText, parseConf, saveCommand,
+    CONF_PATH, HELPER_PATH, TRIES_DEFAULT, TRIES_MAX, TRIES_MIN, KEYRING_TOOL, fingerprintText, keyringCommand, keyringCredPath, keyringInput, keyringOutcome, parseConf,
+    parseKeyringReply, saveCommand,
 } from './lib/fingerprint.js';
 import {prefsTitle} from './lib/prefsTitle.js';
 
@@ -256,8 +257,8 @@ export default class VilnaPreferences extends ExtensionPreferences {
         window.add(this._fingerprintPage(window));
     }
 
-    // The fingerprint (lib/fingerprint.js): how many tries and seconds
-    // pam_fprintd gives before the password. Read from the file anyone can
+    // The fingerprint (lib/fingerprint.js): how many tries pam_fprintd
+    // gives before the password; it waits without a time limit. Read from the file anyone can
     // read; saved by the helper as root through pkexec, so the polkit dialog
     // asks for an administrator once per save, not at every click.
     _fingerprintPage(window) {
@@ -270,10 +271,7 @@ export default class VilnaPreferences extends ExtensionPreferences {
         const saved = parseConf(readText(CONF_PATH));
         const tries = Adw.SpinRow.new_with_range(TRIES_MIN, TRIES_MAX, 1);
         tries.set({title: f.tries, subtitle: f.triesHint, value: saved.tries});
-        const timeout = Adw.SpinRow.new_with_range(TIMEOUT_MIN, TIMEOUT_MAX, TIMEOUT_STEP);
-        timeout.set({title: f.timeout, subtitle: f.timeoutHint, value: saved.timeout});
         group.add(tries);
-        group.add(timeout);
 
         const status = new Gtk.Label({wrap: true, xalign: 0, margin_top: 12, visible: false, css_classes: ['dim-label']});
         const defaults = new Gtk.Button({label: f.defaults, valign: Gtk.Align.CENTER});
@@ -286,14 +284,12 @@ export default class VilnaPreferences extends ExtensionPreferences {
 
         let current = saved;
         const showChanged = () => {
-            save.sensitive = tries.value !== current.tries || timeout.value !== current.timeout;
+            save.sensitive = tries.value !== current.tries;
         };
         tries.connect('notify::value', showChanged);
-        timeout.connect('notify::value', showChanged);
         showChanged();
         defaults.connect('clicked', () => {
             tries.value = TRIES_DEFAULT;
-            timeout.value = TIMEOUT_DEFAULT;
         });
 
         const cancellable = new Gio.Cancellable();
@@ -306,7 +302,7 @@ export default class VilnaPreferences extends ExtensionPreferences {
             status.visible = false;
             let process;
             try {
-                process = Gio.Subprocess.new(saveCommand(tries.value, timeout.value),
+                process = Gio.Subprocess.new(saveCommand(tries.value),
                     Gio.SubprocessFlags.STDOUT_SILENCE | Gio.SubprocessFlags.STDERR_SILENCE);
             } catch (e) {
                 console.warn(`Vilna prefs: cannot run the fingerprint helper: ${e.message}`);
@@ -330,14 +326,92 @@ export default class VilnaPreferences extends ExtensionPreferences {
                 status.visible = true;
                 if (!ok) {
                     tries.value = current.tries;
-                    timeout.value = current.timeout;
                 }
                 showChanged();
             });
         });
 
         page.add(group);
+        page.add(this._keyringGroup(window, f, cancellable));
         return page;
+    }
+
+    // The «Login» keyring (lib/fingerprint.js, vilna-keyring-tpm): after a
+    // fingerprint login no password is typed, so it stayed locked. With the
+    // switch on, a key sealed in the TPM for this person unlocks it after
+    // every login. The switch asks for the login password once and gives it
+    // to the program on stdin, never on the command line.
+    _keyringGroup(window, f, cancellable) {
+        const available = GLib.file_test(KEYRING_TOOL, GLib.FileTest.IS_EXECUTABLE);
+        const group = new Adw.PreferencesGroup({title: f.keyring, description: available ? f.keyringHint : f.missing});
+        group.sensitive = available;
+        const credPath = keyringCredPath(GLib.get_user_data_dir());
+        const isOn = () => GLib.file_test(credPath, GLib.FileTest.EXISTS);
+        const row = new Adw.SwitchRow({title: f.keyringSwitch, subtitle: f.keyringSwitchHint, active: isOn()});
+        group.add(row);
+        const status = new Gtk.Label({wrap: true, xalign: 0, margin_top: 12, visible: false, css_classes: ['dim-label']});
+        group.add(status);
+
+        // Shows the real state again; the switch moves before the program has run.
+        let settling = false;
+        const settle = text => {
+            settling = true;
+            row.active = isOn();
+            settling = false;
+            row.sensitive = true;
+            status.visible = Boolean(text);
+            status.label = text ?? '';
+        };
+
+        const run = (wantOn, input) => {
+            row.sensitive = false;
+            let process;
+            try {
+                process = Gio.Subprocess.new(keyringCommand(wantOn),
+                    Gio.SubprocessFlags.STDIN_PIPE | Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_SILENCE);
+            } catch (e) {
+                console.warn(`Vilna prefs: cannot run vilna-keyring-tpm: ${e.message}`);
+                settle(f.keyringFailed);
+                return;
+            }
+            process.communicate_utf8_async(input, cancellable, (_p, result) => {
+                let stdout = '';
+                try {
+                    [, stdout] = process.communicate_utf8_finish(result);
+                } catch (e) {
+                    console.warn(`Vilna prefs: vilna-keyring-tpm did not finish: ${e.message}`);
+                }
+                if (cancellable.is_cancelled())
+                    return;
+                settle(f[keyringOutcome(wantOn, parseKeyringReply(stdout))]);
+            });
+        };
+
+        row.connect('notify::active', () => {
+            if (settling || row.active === isOn())
+                return;
+            const wantOn = row.active;
+            status.visible = false;
+            const entry = new Gtk.PasswordEntry({show_peek_icon: true, activates_default: true});
+            const dialog = new Adw.AlertDialog({heading: f.keyringSwitch, body: f.keyringAsk, extra_child: entry});
+            dialog.add_response('cancel', f.cancel);
+            dialog.add_response('continue', f.confirm);
+            dialog.set_response_appearance('continue', Adw.ResponseAppearance.SUGGESTED);
+            dialog.set_default_response('continue');
+            dialog.set_close_response('cancel');
+            dialog.connect('response', (_d, response) => {
+                const input = keyringInput(entry.text);
+                entry.text = '';
+                if (response !== 'continue')
+                    settle(null);
+                else if (input === null)
+                    settle(f.keyringWrong);
+                else
+                    run(wantOn, input);
+            });
+            dialog.present(window);
+        });
+        return group;
     }
 
     // The dock (lib/dock.js): its place, icon size and hiding are Dash to

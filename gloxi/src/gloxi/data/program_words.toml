@@ -401,6 +401,60 @@ rollback = [
   "volt", "revert", "restaur",
 ]
 
+# Backups: only "status" and "run_now" are offered to the model
+# (gloxi.tools.MODEL_OPERATIONS); setting backups up stays in /backup.
+["org.vilna.mcp.backup"]
+words = [
+  "резервн", "бекап",
+  "backup", "back$",
+  "segurid", "respald",
+  "zapasow", "backup",
+  "sicherung", "backup",
+  "sauvegard",
+  "backup",
+  "rezerv", "backup",
+  "zaloh",
+  "atsargin",
+  "seguretat",
+  "seguridade",
+  "babeskopi",
+  "seguranc", "backup",
+]
+
+["org.vilna.mcp.backup".operations]
+status = [
+  "стан", "коли", "остан",
+  "status", "when$", "last$",
+  "estado", "cuando", "ultim",
+  "stan", "kiedy", "ostatni",
+  "status", "wann", "letzt",
+  "etat", "quand", "dernier",
+  "stato", "quando", "ultim",
+  "stare", "cand", "ultim",
+  "stav", "kdy", "posledn",
+  "busen", "kada", "paskutin",
+  "estat", "quan", "darrer",
+  "estado", "cando", "ultim",
+  "egoera", "noiz", "azken",
+  "estado", "quando", "ultim",
+]
+run_now = [
+  "зроби", "запуст", "зараз",
+  "make", "run$", "now$",
+  "haz$", "hacer", "ahora",
+  "zrob", "teraz", "uruchom",
+  "mach", "jetzt", "start",
+  "fais", "lance", "maintenant",
+  "fai$", "avvia", "adesso",
+  "fa$", "fac", "acum",
+  "udelej", "spust", "ted$",
+  "padaryk", "paleisk", "dabar",
+  "fes", "ara$", "inicia",
+  "fai$", "agora", "inicia",
+  "egin", "orain", "abiarazi",
+  "faz", "agora", "inicia",
+]
+
 # Cloud folders (mcp/cloudfolders, ADR 0036): "Зроби теку Документи доступною
 # без інтернету", "скільки місця займає хмара". The person-only operations
 # (sign_in, remove_account, clear_cache) have stems too, so Gloxi can say

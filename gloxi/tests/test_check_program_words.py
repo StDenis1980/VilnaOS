@@ -123,7 +123,9 @@ def test_the_real_checkout_has_no_errors():
     missing = [p for p in report.problems if p.rule in {"missing-program", "missing-operation"}]
     assert missing and all(p.warning and "(LEGACY)" in p.message for p in missing)
     assert any(p.rule == "not-offered" and "files" in p.message for p in report.problems)
-    assert any(p.rule == "not-offered" and "backup" in p.message for p in report.problems)
+    # Backups: the model sees only status and run_now, and those have stems.
+    assert not any(p.rule == "not-offered" and "backup" in p.message for p in report.problems)
+    assert not any("org.vilna.mcp.backup" in p.message for p in missing)
     assert any(p.rule == "unlisted" and "installer" in p.path for p in report.problems)
 
 
@@ -482,12 +484,12 @@ def test_built_in_tools_do_not_need_stems(tmp_path):
         manifests={
             "org.vilna.mcp.mail": ["read_message"],
             "org.vilna.mcp.files": ["list", "read"],
-            "org.vilna.mcp.backup": ["status"],
+            "org.vilna.gloxi.network": ["fetch"],
         },
     )
     report = run(root)
     assert "org.vilna.mcp.files" in report.built_in
-    assert "org.vilna.mcp.backup" in report.built_in
+    assert "org.vilna.gloxi.network" in report.built_in
     missing = [p for p in report.problems if p.rule.startswith("missing") and "files" in p.message]
     assert missing == []
     assert any(p.rule == "not-offered" for p in report.problems)

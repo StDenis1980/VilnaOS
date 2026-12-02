@@ -621,6 +621,7 @@ def apply(
             (name for name, score in ranked.items() if support.get(name) and name not in picked),
             key=lambda name: (-ranked[name], order.index(name)),
         )
+        entered: list[int] = []
         for name in wanted:
             slot = min(
                 range(len(picked)),
@@ -630,6 +631,15 @@ def apply(
                 break
             picked[slot] = name
             next_asked[name] = next_queries
+            entered.append(slot)
+        # The slots that changed in this step keep their places (the rest of
+        # the list, and the server's cache of it, stays as it was), but the
+        # best of the newcomers takes the first of them: small models tend to
+        # call the first fitting function they see.
+        slots = sorted(set(entered))
+        newcomers = sorted((picked[k] for k in slots), key=lambda name: -ranked[name])
+        for k, name in zip(slots, newcomers, strict=True):
+            picked[k] = name
         next_previous = query
     return picked, next_asked, next_queries, next_previous
 
