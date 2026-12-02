@@ -5,7 +5,9 @@
     python3 tools/check_site.py [site/public]
 
 - No page loads anything from another host: no <script> at all, and every
-  src, stylesheet, icon or preload is a local path. Links (<a href>) to
+  src, stylesheet, icon or preload is a local path. The one exception is
+  inline structured data (<script type="application/ld+json"> without src):
+  browsers never run it, and it must be valid JSON. Links (<a href>) to
   other sites are fine: following one is the visitor's choice.
 - No inline style or event-handler attributes, so a strict
   Content-Security-Policy (site/README.md) holds.
@@ -20,6 +22,7 @@ Stdlib only, so it runs anywhere CI does.
 
 from __future__ import annotations
 
+import json
 import sys
 from datetime import UTC, datetime
 from html.parser import HTMLParser
@@ -58,13 +61,18 @@ class Page(HTMLParser):
         self.resources: list[str] = []  # loaded by the browser: must be local
         self.problems: list[str] = []
         self.lang: str | None = None
+        self._ld_json: list[str] | None = None  # text of an open ld+json block
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         a = {k: v or "" for k, v in attrs}
         if tag == "html":
             self.lang = a.get("lang")
         if tag == "script":
-            self.problems.append("<script> is not allowed")
+            kind = a.get("type", "").strip().lower()
+            if kind == "application/ld+json" and "src" not in a:
+                self._ld_json = []
+            else:
+                self.problems.append("<script> is not allowed")
         if tag == "iframe":
             self.problems.append("<iframe> is not allowed")
         if tag == "base":
@@ -94,6 +102,19 @@ class Page(HTMLParser):
             else:
                 # <link rel=stylesheet>, <use href>, <image href>: the browser loads it.
                 self.resources.append(a[name])
+
+
+    def handle_data(self, data: str) -> None:
+        if self._ld_json is not None:
+            self._ld_json.append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "script" and self._ld_json is not None:
+            try:
+                json.loads("".join(self._ld_json))
+            except ValueError:
+                self.problems.append("application/ld+json is not valid JSON")
+            self._ld_json = None
 
 
 def read_page(page: Path) -> tuple[str | None, str]:
