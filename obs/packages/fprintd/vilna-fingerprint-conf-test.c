@@ -11,10 +11,10 @@
 static int failures = 0;
 
 static void
-check (const char *what, const char *text, unsigned want_tries, unsigned want_timeout)
+check (const char *what, const char *text, unsigned want_tries)
 {
   char path[] = "/tmp/vilna-fp-XXXXXX";
-  unsigned tries = 0, timeout = 0;
+  unsigned tries = 0;
   int fd = mkstemp (path);
   FILE *f;
 
@@ -26,11 +26,11 @@ check (const char *what, const char *text, unsigned want_tries, unsigned want_ti
   f = fdopen (fd, "w");
   fputs (text, f);
   fclose (f);
-  vilna_fingerprint_conf_read (path, &tries, &timeout);
+  vilna_fingerprint_conf_read (path, &tries);
   unlink (path);
-  if (tries != want_tries || timeout != want_timeout)
+  if (tries != want_tries)
     {
-      fprintf (stderr, "FAIL %s: got %u/%u, want %u/%u\n", what, tries, timeout, want_tries, want_timeout);
+      fprintf (stderr, "FAIL %s: got %u, want %u\n", what, tries, want_tries);
       failures++;
     }
 }
@@ -38,31 +38,41 @@ check (const char *what, const char *text, unsigned want_tries, unsigned want_ti
 int
 main (void)
 {
-  unsigned tries = 0, timeout = 0;
+  unsigned tries = 0;
   char big[8192];
 
-  vilna_fingerprint_conf_read ("/nonexistent/vilna/fingerprint.conf", &tries, &timeout);
-  if (tries != 5 || timeout != 30)
+  vilna_fingerprint_conf_read ("/nonexistent/vilna/fingerprint.conf", &tries);
+  if (tries != 5)
     {
-      fprintf (stderr, "FAIL missing file: got %u/%u\n", tries, timeout);
+      fprintf (stderr, "FAIL missing file: got %u\n", tries);
+      failures++;
+    }
+  /* No limit only on the login and lock screens; sudo and the rest 30 s. */
+  if (vilna_fingerprint_timeout ("gdm-fingerprint") != UINT_MAX
+      || vilna_fingerprint_timeout ("sudo") != 30
+      || vilna_fingerprint_timeout ("gdm-password") != 30
+      || vilna_fingerprint_timeout ("gdm-fingerprint-x") != 30
+      || vilna_fingerprint_timeout (NULL) != 30)
+    {
+      fprintf (stderr, "FAIL the time limit per PAM service\n");
       failures++;
     }
 
-  check ("written by the helper", "# Vilna\nMAX_TRIES=7\nTIMEOUT=45\n", 7, 45);
-  check ("spaces and CRLF", "  MAX_TRIES = 2 \r\n\tTIMEOUT\t=\t120\r\n", 2, 120);
-  check ("empty", "", 5, 30);
-  check ("out of range", "MAX_TRIES=0\nTIMEOUT=9\n", 5, 30);
-  check ("too big", "MAX_TRIES=11\nTIMEOUT=121\n", 5, 30);
-  check ("not numbers", "MAX_TRIES=-3\nTIMEOUT=30s\n", 5, 30);
-  check ("overflowing", "MAX_TRIES=99999999999999999999\nTIMEOUT=0x20\n", 5, 30);
-  check ("quoted and unknown keys", "MAX_TRIES=\"4\"\nFOO=1\nTIMEOUT\n=3\n", 5, 30);
-  check ("last one wins", "MAX_TRIES=3\nMAX_TRIES=8\n", 8, 30);
-  check ("commented out", "#MAX_TRIES=9\n", 5, 30);
+  check ("written by the helper", "# Vilna\nMAX_TRIES=7\nTIMEOUT=45\n", 7);
+  check ("spaces and CRLF", "  MAX_TRIES = 2 \r\n\tTIMEOUT\t=\t120\r\n", 2);
+  check ("empty", "", 5);
+  check ("out of range", "MAX_TRIES=0\nTIMEOUT=9\n", 5);
+  check ("too big", "MAX_TRIES=11\nTIMEOUT=121\n", 5);
+  check ("not numbers", "MAX_TRIES=-3\nTIMEOUT=30s\n", 5);
+  check ("overflowing", "MAX_TRIES=99999999999999999999\nTIMEOUT=0x20\n", 5);
+  check ("quoted and unknown keys", "MAX_TRIES=\"4\"\nFOO=1\nTIMEOUT\n=3\n", 5);
+  check ("last one wins", "MAX_TRIES=3\nMAX_TRIES=8\n", 8);
+  check ("commented out", "#MAX_TRIES=9\n", 5);
 
   /* A long junk line and a file over 4 KiB: no overflow, the rest ignored. */
   memset (big, 'x', sizeof big - 1);
   big[sizeof big - 1] = '\0';
-  check ("long line", big, 5, 30);
+  check ("long line", big, 5);
   {
     char text[9000];
     size_t i;
@@ -70,7 +80,7 @@ main (void)
     for (i = 0; i < 420; i++)
       strcat (text, "# padding\n");
     strcat (text, "MAX_TRIES=9\n");
-    check ("value after 4 KiB is ignored", text, 5, 30);
+    check ("value after 4 KiB is ignored", text, 5);
   }
 
   if (failures)

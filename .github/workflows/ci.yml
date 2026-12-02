@@ -114,6 +114,8 @@ jobs:
           python3 tools/test_report_drivers.py
       - name: The fingerprint tries and timeout are read the same in Python and C
         run: python3 tools/test_fingerprint_settings.py
+      - name: The keyring opens with the TPM key and only with it
+        run: python3 tools/test_keyring_tpm.py
       - name: The image SBOM is whole
         run: |
           python3 tools/sbom_image.py --check
