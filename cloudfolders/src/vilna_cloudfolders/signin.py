@@ -180,7 +180,7 @@ def sign_in_account(
 ) -> dict[str, Any]:
     """Sign the account in and start its services.
 
-    With Vilna's own Microsoft application (:mod:`vilna_cloudfolders.oauth`) the person
+    With the Tinta Drive application (:mod:`vilna_cloudfolders.oauth`) the person
     signs in once and copies nothing; without it, each program signs in on its own.
     """
     account = cf.load().get(account_id)

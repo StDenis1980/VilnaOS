@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""One sign-in through Vilna's own application: the browser and Microsoft stand-ins."""
+"""One sign-in through the Tinta Drive application: the browser and Microsoft stand-ins."""
 
 import contextlib
 import json

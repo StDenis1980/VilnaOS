@@ -139,7 +139,8 @@ def _sign_in(cf: CloudFolders, account_id: str | None) -> dict[str, Any]:
             return None
 
     if oauth.app_id():
-        print("Sign in in the browser; this window continues by itself.")
+        print("Sign in in the browser through Tinta Drive, the Tinta Office app for OneDrive;")
+        print("this window continues by itself.")
     else:
         print("1/2 On-demand folders: sign in in the browser and allow access.")
         print("2/2 Folders kept on this device: sign in, then paste back the address the")

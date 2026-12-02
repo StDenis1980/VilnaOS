@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""One sign-in for both programs, through Vilna's own Microsoft application (ADR 0036, 6).
+"""One sign-in for both programs, through the Tinta Drive application (ADR 0036, 6).
 
-With an application id registered for Vilna (a public client: no secret), the window
+With the Tinta Drive application id (a public client: no secret), the window
 signs in itself, the way desktop programs do:
 
 1. it opens Microsoft's sign-in page in the person's browser, with PKCE and a
@@ -50,9 +50,10 @@ SCOPES = "Files.ReadWrite.All Sites.ReadWrite.All offline_access User.Read"
 WAIT_SECONDS = 600
 HTTP_TIMEOUT = 30.0
 
-# Vilna's application id in Microsoft Entra; empty until it is registered. The
-# environment variable lets a test machine try an id before it is built in.
-VILNA_APP_ID = ""
+# "Tinta Drive", the Tinta Office application in Microsoft Entra (a public client, no
+# secret), registered 2.12.2026. The environment variable lets a test machine try
+# another id.
+VILNA_APP_ID = "eb8b6f80-d933-4de3-87f6-2dab35931246"
 
 Post = Callable[[str, dict[str, str]], dict[str, Any]]
 Get = Callable[[str, str], dict[str, Any]]

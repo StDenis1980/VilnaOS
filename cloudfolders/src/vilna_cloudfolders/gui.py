@@ -125,7 +125,10 @@ class CloudWindow(Adw.ApplicationWindow):
         if not (signed["sync"] and signed["on_demand"]):
             login = Adw.ActionRow(
                 title=_("Sign in"),
-                subtitle=_("Once, in the browser: for folders on demand and folders kept here"),
+                subtitle=_(
+                    "Once, in the browser, through Tinta Drive, the Tinta Office app "
+                    "for OneDrive: for folders on demand and folders kept here"
+                ),
             )
             button = Gtk.Button(label=_("Sign in…"), valign=Gtk.Align.CENTER)
             button.add_css_class("suggested-action")
