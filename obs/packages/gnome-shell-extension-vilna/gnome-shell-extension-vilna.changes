@@ -8,6 +8,8 @@ Tue Dec  1 22:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github
 - The «Fingerprint» page no longer has «Time to touch the sensor»:
   the sensor waits as long as the login or lock screen is shown
   (fprintd 1.94.5+vilna2).
+- The fingerprint hint of the login and lock screens has no brackets:
+  «Or place finger on reader» in the person's language.
 
 -------------------------------------------------------------------
 Tue Dec  1 17:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
