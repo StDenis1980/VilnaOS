@@ -286,6 +286,12 @@ async function windows() {
     await sleep(30);
     const bend = wobble()?.jelly.at(1, 1) ?? [0, 0];
     check('rubber: the window bends with the drag', Math.hypot(...bend) > 2, true);
+    // The area Clutter repaints covers the bent edges, or they stay on
+    // the screen as a trail behind the dragged window.
+    const [, paintBox] = otherActor.get_paint_box();
+    check('rubber: repaint covers the bend',
+        paintBox.get_width() >= otherActor.width * otherActor.scale_x + 2 * Math.abs(bend[0]) &&
+        paintBox.get_height() >= otherActor.height * otherActor.scale_y + 2 * Math.abs(bend[1]), true);
     global.display.emit('grab-op-end', findWindow(OTHER), Meta.GrabOp.MOVING);
     check('rubber: effect gone once settled', await waitFor(() => !wobble(), 3000), true);
     findWindow(OTHER).move_frame(true, other0.x, other0.y);

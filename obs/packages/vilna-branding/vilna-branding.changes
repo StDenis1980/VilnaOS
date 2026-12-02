@@ -1,4 +1,12 @@
 -------------------------------------------------------------------
+Wed Dec  2 18:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 0.28
+- Every window shows the Minimise, Maximise and Close buttons
+  (org.gnome.desktop.wm.preferences button-layout
+  'appmenu:minimize,maximize,close'), not only GNOME's Close.
+
+-------------------------------------------------------------------
 Tue Dec  1 22:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Version 0.27

@@ -9,7 +9,7 @@ Wed Dec  2 18:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github
   sets each object off a dark dock (src/make_classic_dark.py). Vilna Contrast and Vilna
   Contrast Dark: high-contrast icons in one colour, black for the light
   style and white for the dark, thick lines, no gradients or shadows
-  (src/make_contrast.py). The Vilna Shell extension (0.20) sets the
+  (src/make_contrast.py). The Vilna Shell extension (0.21) sets the
   theme of the pair that matches the style.
 
 -------------------------------------------------------------------
