@@ -115,11 +115,13 @@ class CloudWindow(Adw.ApplicationWindow):
         account_id = status["id"]
 
         group = Adw.PreferencesGroup(title=status["name"])
+        signed = status["signed_in"]
         row = Adw.SwitchRow(title=_("Sync"), subtitle=view.state_title(status))
         row.set_active(status["state"] != "paused")
+        # Before the first sign-in there is nothing to pause or resume.
+        row.set_sensitive(bool(signed["sync"] or signed["on_demand"]))
         row.connect("notify::active", lambda r, _p: self._pause(account_id, not r.get_active()))
         group.add(row)
-        signed = status["signed_in"]
         if not (signed["sync"] and signed["on_demand"]):
             login = Adw.ActionRow(
                 title=_("Sign in"),
@@ -156,7 +158,7 @@ class CloudWindow(Adw.ApplicationWindow):
         rows = (folders or {}).get("folders", [])
         note = (folders or {}).get("note")
         if note:
-            fgroup.set_description(_("The cloud could not be reached; showing your choices."))
+            fgroup.set_description(view.folders_note(status))
         titles = Gtk.StringList.new([view.mode_title(m) for m in view.MODE_ORDER])
         for item in rows:
             combo = Adw.ComboRow(title=item["folder"], model=titles)

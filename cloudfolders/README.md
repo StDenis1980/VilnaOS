@@ -31,6 +31,7 @@
 
 ```sh
 cd cloudfolders
+uv venv --system-site-packages   # вікну потрібен системний PyGObject (python3-gobject)
 uv sync
 uv run vilna-cloud-folders account add onedrive --name "OneDrive"
 uv run vilna-cloud-folders sign-in            # браузер: вхід для обох програм

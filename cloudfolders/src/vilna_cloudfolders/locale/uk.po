@@ -144,6 +144,9 @@ msgstr "Синхронізувати"
 msgid "TB"
 msgstr "ТБ"
 
+msgid "Sign in to see the folders in the cloud; showing your choices."
+msgstr "Увійдіть, щоб побачити теки в хмарі; показано ваш вибір."
+
 msgid "The cloud could not be reached; showing your choices."
 msgstr "Хмара недоступна; показано ваш вибір."
 

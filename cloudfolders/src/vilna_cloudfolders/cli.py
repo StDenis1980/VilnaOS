@@ -49,10 +49,14 @@ MODE_WORDS = {
 def _parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="vilna-cloud-folders", description="Cloud folders of Vilna")
     p.add_argument("--json", action="store_true", help="one JSON object on stdout")
+    # --json is also taken after the command ("status --json"); SUPPRESS keeps the
+    # value given before the command when it is not repeated after it.
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
     sub = p.add_subparsers(dest="command", required=True)
 
     def with_account(name: str, **kw: Any) -> argparse.ArgumentParser:
-        sp = sub.add_parser(name, **kw)
+        sp = sub.add_parser(name, parents=[common], **kw)
         sp.add_argument("--account", help="account id (needed when there are several)")
         return sp
 
@@ -74,15 +78,15 @@ def _parser() -> argparse.ArgumentParser:
     with_account("clear-cache", help="remove the files kept for on-demand folders")
     with_account("apply", help="write the settings and restart the services")
 
-    acc = sub.add_parser("account", help="add or remove an account")
+    acc = sub.add_parser("account", parents=[common], help="add or remove an account")
     acc_sub = acc.add_subparsers(dest="action", required=True)
-    add = acc_sub.add_parser("add")
+    add = acc_sub.add_parser("add", parents=[common])
     add.add_argument("id")
     add.add_argument("--name", default="OneDrive")
     add.add_argument("--kind", default="onedrive")
     add.add_argument("--on-device", dest="sync_dir")
     add.add_argument("--on-demand", dest="mount_dir")
-    rm = acc_sub.add_parser("remove")
+    rm = acc_sub.add_parser("remove", parents=[common])
     rm.add_argument("id")
 
     for name in ("run-sync", "run-mount"):

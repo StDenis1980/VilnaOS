@@ -39,6 +39,13 @@ def state_title(status: dict[str, Any]) -> str:
     }.get(state, _("Not running"))
 
 
+def folders_note(status: dict[str, Any]) -> str:
+    """Why the list shows only the person's own choices, not the folders in the cloud."""
+    if not status.get("signed_in", {}).get("on_demand"):
+        return _("Sign in to see the folders in the cloud; showing your choices.")
+    return _("The cloud could not be reached; showing your choices.")
+
+
 def human_size(n: int | float) -> str:
     units = (_("B"), _("kB"), _("MB"), _("GB"), _("TB"))
     value = float(max(n, 0))
