@@ -18,6 +18,7 @@
 # temporary folder, looked at and unmounted. Safe with a hibernated Windows.
 
 set -euo pipefail
+PATH=$PATH:/usr/sbin:/sbin                 # modinfo, blockdev for the person too
 
 HERE=$(cd "$(dirname "$0")" && pwd)
 REPO=$(cd "$HERE/../.." && pwd)
@@ -40,7 +41,10 @@ laptop() {
     : >"$REPORT"
     log "laptop, read-only, $(date -Is), kernel $(uname -r)"
     log "ntfs3 module: $(modinfo -F filename ntfs3 2>&1)"
-    log "ntfs3 blacklist files: $(ls /usr/lib/modprobe.d/60-blacklist_fs-ntfs3.conf /etc/modprobe.d/60-blacklist_fs-ntfs3.conf 2>&1 | tr '\n' ' ')"
+    local conf
+    for conf in /usr/lib/modprobe.d/60-blacklist_fs-ntfs3.conf /etc/modprobe.d/60-blacklist_fs-ntfs3.conf; do
+        if [ -f "$conf" ]; then log "$conf: $(grep -v '^#' "$conf" | tr '\n' ' ')"; fi
+    done
     log "mount: $(findmnt -no SOURCE,FSTYPE,OPTIONS "$disk")"
     local src; src=$(findmnt -no SOURCE "$disk" || true)
     udevadm info -q property -n "$src" | grep -E '^(ID_FS_TYPE|ID_BUS|UDISKS_)' | tee -a "$REPORT" || true
