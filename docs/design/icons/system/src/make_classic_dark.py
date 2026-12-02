@@ -66,13 +66,29 @@ INDEX_THEME = "# SPDX-License-Identifier: GPL-3.0-or-later\n" + (make_classic.IN
                .replace("Inherits=Vilna,", "Inherits=Vilna-Classic,Vilna,"))
 
 
+def _mix(colour: str, white: float) -> str:
+    """colour mixed with white (0: as is, 1: white)."""
+    rgb = [int(colour[i:i + 2], 16) for i in (1, 3, 5)]
+    return "#%02X%02X%02X" % tuple(round(c + (255 - c) * white) for c in rgb)
+
+
 def tinta_light_drop(text: str) -> str:
-    """Tinta: a light drop with the sign in the programme's colour (Denys)."""
-    m = re.search(r'fill="url\(#(rt\d)\)"/>', text)
+    """Tinta (Denys, 2.12.2026): the same glossy 3D drop as in Vilna Classic,
+    but light, a pale tint of the programme's colour, with the sign in that
+    colour; no outline."""
+    m = re.search(r'<radialGradient id="(rt\d)"[^>]*><stop offset="0" stop-color="(#[0-9A-F]{6})"/>'
+                  r'<stop offset=".55" stop-color="(#[0-9A-F]{6})"/><stop offset="1" stop-color="(#[0-9A-F]{6})"/>', text)
     if not m:
         return text
-    k = m.group(1)[1:]
-    text = text.replace(f'fill="url(#r{k})"/>', 'fill="url(#paper)" stroke="url(#c%s)" stroke-width="6"/>' % k, 1)
+    rid, light, main, dark = m.groups()
+    k = rid[1:]
+    pale = (f'<radialGradient id="p{k}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#FFFFFF"/>'
+            f'<stop offset=".5" stop-color="{_mix(light, .78)}"/><stop offset="1" stop-color="{_mix(main, .45)}"/></radialGradient>')
+    text = text.replace(m.group(0), pale + m.group(0), 1)
+    text = text.replace(f'fill="url(#r{k})"/>', f'fill="url(#p{k})"/>', 1)
+    # the highlight stays white and strong, as on glass
+    text = text.replace('stroke="#fff" stroke-width="10" stroke-linecap="round" fill="none" opacity=".45"',
+                        'stroke="#fff" stroke-width="10" stroke-linecap="round" fill="none" opacity=".9"')
     return text.replace('fill="#F2E8D5"', f'fill="url(#c{k})"')
 
 
