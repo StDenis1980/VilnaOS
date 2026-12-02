@@ -24,9 +24,13 @@ import tempfile
 import time
 from collections.abc import Callable
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
-from vilna_cloudfolders import plan
+from vilna_cloudfolders import oauth, plan
 from vilna_cloudfolders.settings import Account
+
+if TYPE_CHECKING:
+    from vilna_cloudfolders.service import CloudFolders
 
 RCLONE_LINK = re.compile(r"(http://127\.0\.0\.1:\d+/auth\?state=[A-Za-z0-9_\-]+)")
 # Where the Microsoft sign-in ends for the onedrive client (its "native client" address).
@@ -166,3 +170,29 @@ def _wait_for_link(auth: Path, p: subprocess.Popen, wait: float) -> str | None:
             return None
         time.sleep(0.2)
     return None
+
+
+def sign_in_account(
+    cf: CloudFolders,
+    account_id: str | None,
+    open_link: Callable[[str], None],
+    ask_response: Callable[[], str | None],
+) -> dict[str, Any]:
+    """Sign the account in and start its services.
+
+    With Vilna's own Microsoft application (:mod:`vilna_cloudfolders.oauth`) the person
+    signs in once and copies nothing; without it, each program signs in on its own.
+    """
+    account = cf.load().get(account_id)
+    client_id = oauth.app_id()
+    account = cf.set_app_id(account.id, client_id)
+    cf.write_files(account)
+    if client_id:
+        try:
+            oauth.sign_in(account, client_id, open_link)
+        except oauth.OAuthError as e:
+            raise SignInError(str(e)) from None
+    else:
+        sign_in_rclone(account, open_link)
+        sign_in_onedrive(account, open_link, ask_response)
+    return cf.apply(account)

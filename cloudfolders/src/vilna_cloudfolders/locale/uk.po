@@ -197,3 +197,9 @@ msgstr "Після входу браузер покаже порожню сто�
 
 msgid "Paste the address from the browser"
 msgstr "Вставте адресу з браузера"
+
+msgid "Signed in. You can close this tab and go back to Cloud Folders."
+msgstr "Вхід виконано. Цю вкладку можна закрити й повернутися до «Хмарних тек»."
+
+msgid "The sign-in did not finish. Go back to Cloud Folders and try again."
+msgstr "Вхід не завершився. Поверніться до «Хмарних тек» і спробуйте ще раз."

@@ -44,6 +44,9 @@ ACCOUNT_ID = re.compile(r"^[a-z0-9][a-z0-9-]{0,31}$")
 PATTERN_CHARS = set("*?[]{}\\")
 
 
+APP_ID_RE = re.compile(r"^[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$")
+
+
 class SettingsError(ValueError):
     """A value the person or Gloxi gave that cannot be used; the message says why."""
 
@@ -95,6 +98,9 @@ class Account:
     skip_build_dirs: bool = True
     paused: bool = False
     folders: dict[str, str] = field(default_factory=dict)
+    # Vilna's Microsoft application id the account signed in with ("" = the programs'
+    # own sign-in); onedrive must use the same id as the token it was given.
+    app_id: str = ""
 
     def mode_of(self, folder: str) -> str:
         """The mode a folder actually has: its own, or that of the nearest listed parent."""
@@ -155,6 +161,10 @@ def check_account(account: Account) -> Account:
             raise SettingsError(f"a mode is one of {list(MODES)}")
         folders[clean_folder(folder)] = mode
     account.folders = folders
+    if not isinstance(account.app_id, str) or (
+        account.app_id and not APP_ID_RE.match(account.app_id)
+    ):
+        raise SettingsError("the application id is not valid")
     account.skip_build_dirs = bool(account.skip_build_dirs)
     account.paused = bool(account.paused)
     return account

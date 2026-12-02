@@ -130,6 +130,18 @@ class CloudFolders:
         self._save(settings)
         return {"account": account.id, "added": True}
 
+    def set_app_id(self, account_id: str, app_id: str) -> Account:
+        """Record which application the account signed in with; returns the account."""
+        settings = self.load()
+        account = self._account(settings, account_id)
+        account.app_id = app_id
+        try:
+            check_account(account)
+        except SettingsError as e:
+            raise CloudError(str(e)) from None
+        self._save(settings)
+        return account
+
     def remove_account(self, account_id: str) -> dict[str, Any]:
         """For the person only: forget an account here. Files on the device stay."""
         settings = self.load()

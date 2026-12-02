@@ -34,6 +34,8 @@ def onedrive_config(account: Account) -> str:
         f"sync_dir = {_quote(str(account.sync_path()))}",
         f"monitor_interval = {_quote(str(ONEDRIVE_MONITOR_SECONDS))}",
     ]
+    if account.app_id:
+        lines.append(f"application_id = {_quote(account.app_id)}")
     if account.skip_build_dirs:
         lines.append(f"skip_dir = {_quote('|'.join(BUILD_DIRS))}")
     return "\n".join(lines) + "\n"

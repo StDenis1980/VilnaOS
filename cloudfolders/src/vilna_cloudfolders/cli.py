@@ -35,7 +35,7 @@ import subprocess
 import sys
 from typing import Any
 
-from vilna_cloudfolders import signin
+from vilna_cloudfolders import oauth, signin
 from vilna_cloudfolders.service import CloudError, CloudFolders, needs_confirmation
 from vilna_cloudfolders.settings import MODES, SettingsError, clean_folder
 
@@ -126,9 +126,7 @@ def _print_status(out: dict[str, Any]) -> None:
 
 
 def _sign_in(cf: CloudFolders, account_id: str | None) -> dict[str, Any]:
-    settings = cf.load()
-    account = settings.get(account_id)
-    cf.write_files(account)
+    account = cf.load().get(account_id)
 
     def open_link(url: str) -> None:
         print(f"    {url}")
@@ -140,11 +138,13 @@ def _sign_in(cf: CloudFolders, account_id: str | None) -> dict[str, Any]:
         except EOFError:
             return None
 
-    print("1/2 On-demand folders: sign in in the browser and allow access.")
-    signin.sign_in_rclone(account, open_link)
-    print("2/2 Folders kept on this device: sign in, then paste back the address the")
-    print("    browser ends on (a blank page).")
-    signin.sign_in_onedrive(account, open_link, ask)
+    if oauth.app_id():
+        print("Sign in in the browser; this window continues by itself.")
+    else:
+        print("1/2 On-demand folders: sign in in the browser and allow access.")
+        print("2/2 Folders kept on this device: sign in, then paste back the address the")
+        print("    browser ends on (a blank page).")
+    signin.sign_in_account(cf, account.id, open_link, ask)
     return {"account": account.id, "signed_in": CloudFolders.signed_in(account)}
 
 

@@ -334,11 +334,7 @@ class CloudWindow(Adw.ApplicationWindow):
         self.toasts.add_toast(Adw.Toast(title=_("Signing in: continue in the browser")))
 
         def work() -> Any:
-            account = self.cf.load().get(account_id)
-            self.cf.write_files(account)
-            signin.sign_in_rclone(account, self._open_link)
-            signin.sign_in_onedrive(account, self._open_link, self._ask_response)
-            return self.cf.apply(account)
+            return signin.sign_in_account(self.cf, account_id, self._open_link, self._ask_response)
 
         self._do(work, _("Signed in"))
 
