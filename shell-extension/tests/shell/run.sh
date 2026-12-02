@@ -27,6 +27,9 @@ extensions=$work/home/.local/share/gnome-shell/extensions
 mkdir -p "$extensions"
 cp -r "$extension" "$here/vilna-test@vilna.test" "$extensions/"
 glib-compile-schemas --strict "$extensions/vilna@stdenis1980.github.io/schemas"
+# The Vilna icon themes, so the extension can switch between them.
+mkdir -p "$work/home/.local/share/icons"
+cp -r "$here/../../../docs/design/icons/system/"Vilna* "$work/home/.local/share/icons/"
 
 if [[ $mode == gdm ]]; then
     gjs -m "$here/localed.js" >"$work/localed.log" 2>&1 &

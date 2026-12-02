@@ -48,6 +48,8 @@ modules:
     build-commands:
       - install -Dm755 apply_extra.sh /app/bin/apply_extra
       - install -Dm755 launch.sh /app/bin/launch
+      # Recolours xAI's icon on the person's computer for the Vilna themes.
+      - install -Dm644 theme_icons.py /app/bin/vilna-theme-icons
       - ln -s launch /app/bin/grok-bot
       - install -Dm644 io.github.stdenis1980.GrokBot.desktop -t /app/share/applications
       - install -Dm644 io.github.stdenis1980.GrokBot.metainfo.xml -t /app/share/metainfo
@@ -70,6 +72,8 @@ modules:
         path: ../electron-deb/apply_extra.sh
       - type: file
         path: ../electron-deb/launch.sh
+      - type: file
+        path: theme_icons.py
       - type: file
         path: io.github.stdenis1980.GrokBot.desktop
       - type: file

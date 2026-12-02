@@ -66,6 +66,12 @@ fi
 if [ -n "$icon" ]; then
   mkdir -p "export/share/icons/hicolor/$size/apps"
   cp "$icon" "export/share/icons/hicolor/$size/apps/$app_id.png"
+  # A Flatpak that ships /app/bin/vilna-theme-icons (Grok Bot) also gets
+  # recoloured copies of the vendor's icon for the light and dark Vilna
+  # icon themes; without Python it keeps only the vendor's icon.
+  if [ -f /app/bin/vilna-theme-icons ] && command -v python3 >/dev/null 2>&1; then
+    python3 /app/bin/vilna-theme-icons "$icon" "$app_id" export/share/icons || true
+  fi
 fi
 
 rm -rf deb

@@ -1,4 +1,17 @@
 -------------------------------------------------------------------
+Wed Dec  2 18:45:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.21: icons follow the light or dark style (request of Denys,
+  2.12.2026). GNOME keeps one icon theme for both styles; the extension
+  sets the Vilna theme of the pair that matches Settings ▸ Appearance:
+  Vilna-Classic or Vilna-Classic-Dark, Vilna-Contrast or
+  Vilna-Contrast-Dark (vilna-icon-theme 0.3). Another icon theme is
+  left alone. New «Icons» page in the Vilna settings: style (classic,
+  high contrast, flat) and «High contrast with Accessibility», which
+  uses the contrast icons when High Contrast is on, in the 15 languages
+  of Vilna. Keys icon-style and icons-follow-high-contrast.
+
+-------------------------------------------------------------------
 Wed Dec  2 18:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.20: a dragged window no longer leaves a trail behind it. The
