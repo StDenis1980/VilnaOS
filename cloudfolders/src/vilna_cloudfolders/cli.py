@@ -22,8 +22,9 @@ For the person only (in a terminal or the window):
     vilna-cloud-folders clear-cache [--account ID]
     vilna-cloud-folders apply [--account ID]
 
-For the systemd units: ``run-sync ID`` and ``run-mount ID`` replace themselves with
-``onedrive --monitor`` and ``rclone mount`` with the arguments of the settings.
+For the systemd units: ``run-sync ID`` syncs each folder kept on the device with
+``onedrive --sync --single-directory`` every few minutes; ``run-mount ID`` replaces
+itself with ``rclone mount`` with the arguments of the settings.
 """
 
 from __future__ import annotations
@@ -202,8 +203,11 @@ def run(args: argparse.Namespace, cf: CloudFolders) -> dict[str, Any]:
                 fields["mount_dir"] = args.mount_dir
             return cf.add_account(args.id, **fields)
         return cf.remove_account(args.id)
-    if c in ("run-sync", "run-mount"):
-        cmd = cf.sync_command(args.id) if c == "run-sync" else cf.mount_command(args.id)
+    if c == "run-sync":
+        cf.run_sync(args.id)
+        return {}
+    if c == "run-mount":
+        cmd = cf.mount_command(args.id)
         sys.stdout.flush()
         os.execvp(cmd[0], cmd)
     raise CloudError(f"unknown command {c}")

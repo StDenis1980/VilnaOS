@@ -50,7 +50,11 @@ MAX_ERRORS = 5
 MAX_LISTED = 300
 # What the onedrive client logs at the end of a full pass (2.4: "OneDrive", 2.5:
 # "Microsoft OneDrive").
-SYNC_COMPLETE = re.compile(r"Sync with (?:Microsoft )?OneDrive is complete", re.IGNORECASE)
+# The line run_sync logs after a pass over every folder kept here went through.
+PASS_DONE = "Vilna: every folder kept on this device is up to date"
+SYNC_COMPLETE = re.compile(
+    rf"{re.escape(PASS_DONE)}|Sync with (?:Microsoft )?OneDrive is complete", re.IGNORECASE
+)
 
 
 class CloudError(Exception):
@@ -531,17 +535,52 @@ class CloudFolders:
 
     # -- what the units run -----------------------------------------------------------
 
-    def sync_command(self, account_id: str) -> list[str]:
+    def sync_passes(self, account_id: str) -> list[list[str]]:
+        """One ``onedrive --sync --single-directory`` per folder kept here (ADR 0036, 2).
+
+        ``onedrive --monitor`` with a ``sync_list`` walks the whole account in the cloud
+        before it fetches anything (half an hour and more for a large account, seen in
+        the VM on 2.12.2026); with ``--single-directory`` it walks only that folder.
+        """
         account = self._account(self.load(), account_id)
         if not plan.needs_sync(account):
             raise CloudError("no folder is kept on this device: nothing to sync")
         self.check_no_other_client(account)
-        cmd = ["onedrive", "--monitor", "--confdir", str(account.confdir())]
-        mark = account.confdir() / RESYNC_MARK
-        if mark.exists():
-            cmd += ["--resync", "--resync-auth"]
-            mark.unlink(missing_ok=True)
-        return cmd
+        base = ["onedrive", "--sync", "--confdir", str(account.confdir())]
+        if (account.confdir() / RESYNC_MARK).exists():
+            base += ["--resync", "--resync-auth"]
+        return [[*base, "--single-directory", root] for root in plan.local_roots(account)]
+
+    def run_sync(
+        self,
+        account_id: str,
+        *,
+        call: Callable[[list[str]], int] = subprocess.call,
+        sleep: Callable[[float], None] = time.sleep,
+        passes: int | None = None,
+    ) -> None:
+        """What the sync unit runs: a pass over the folders kept here, then a pause.
+
+        A failed folder is logged as a warning (``<4>`` for journald), so the window
+        shows it, and is tried again on the next pass. ``passes`` limits the loop for tests.
+        """
+        done = 0
+        while passes is None or done < passes:
+            commands = self.sync_passes(account_id)
+            failed = []
+            for cmd in commands:
+                code = call(cmd)
+                if code != 0:
+                    failed.append(f"{cmd[-1]} (exit {code})")
+            if failed:
+                print(f"<4>Vilna: could not sync {', '.join(failed)}; trying again", flush=True)
+            else:
+                account = self._account(self.load(), account_id)
+                (account.confdir() / RESYNC_MARK).unlink(missing_ok=True)
+                print(PASS_DONE, flush=True)
+            done += 1
+            if passes is None or done < passes:
+                sleep(plan.SYNC_PASS_SECONDS)
 
     def mount_command(self, account_id: str) -> list[str]:
         account = self._account(self.load(), account_id)

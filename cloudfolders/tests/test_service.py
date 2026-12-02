@@ -60,10 +60,31 @@ def test_changed_folder_list_asks_onedrive_to_recheck(cf):
     cf.set_mode("B", "local")
     account = cf.load().get(None)
     assert (account.confdir() / RESYNC_MARK).exists()
-    cmd = cf.sync_command("onedrive")
-    assert "--resync" in cmd
-    # Only once.
-    assert "--resync" not in cf.sync_command("onedrive")
+    calls = []
+    cf.run_sync("onedrive", call=lambda c: calls.append(c) or 0, sleep=lambda _s: None, passes=2)
+    first, second = calls[:2], calls[2:]
+    assert all("--resync" in c for c in first)
+    # Only once, after a pass that went through.
+    assert second and not any("--resync" in c for c in second)
+
+
+def test_each_kept_folder_is_synced_on_its_own(cf):
+    cf.set_mode("Documents", "local")
+    cf.set_mode("Documents/Work", "local")  # inside a kept folder: no pass of its own
+    cf.set_mode("Photos", "ondemand")
+    cf.set_mode("Photos/2026", "local")
+    dirs = [c[c.index("--single-directory") + 1] for c in cf.sync_passes("onedrive")]
+    assert sorted(dirs) == ["Documents", "Photos/2026"]
+    assert all("--monitor" not in c for c in cf.sync_passes("onedrive"))
+
+
+def test_a_failed_folder_keeps_the_recheck_and_is_logged(cf, capsys):
+    cf.set_mode("A", "local")
+    cf.set_mode("B", "local")
+    cf.run_sync("onedrive", call=lambda c: 1, sleep=lambda _s: None, passes=1)
+    assert (cf.load().get(None).confdir() / RESYNC_MARK).exists()
+    out = capsys.readouterr().out
+    assert out.startswith("<4>") and "A" in out
 
 
 def test_pause_stops_everything(cf, runner):
@@ -141,7 +162,7 @@ def test_sync_service_does_not_start_into_a_folder_in_use(cf, home):
     cf.set_mode("Documents", "local")
     _other_client(home, f"sync_dir = '{home}/OneDrive'\n")
     with pytest.raises(CloudError, match="another onedrive client"):
-        cf.sync_command("onedrive")
+        cf.sync_passes("onedrive")
 
 
 def test_first_sync_is_not_reported_as_up_to_date(cf, runner):
