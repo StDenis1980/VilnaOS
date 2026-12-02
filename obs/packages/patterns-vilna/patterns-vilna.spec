@@ -268,6 +268,10 @@ Requires:       adobe-sourcesanspro-fonts
 Requires:       branding
 Requires:       build-key
 Requires:       fprintd-pam
+# The fingerprint's messages («Place your finger…») in the person's
+# language: openSUSE keeps them in fprintd-lang, which the image does not
+# install by itself (KLX, 2026-12-02: sudo asked in English).
+Requires:       fprintd-lang
 Requires:       gcr-ssh-agent
 Requires:       gstreamer-plugin-pipewire
 Requires:       hicolor-icon-theme-branding-Vilna

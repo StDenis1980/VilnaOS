@@ -3,6 +3,7 @@ Tue Dec  1 22:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github
 
 - 0.20: require vilna-keyring-tpm: after a fingerprint login the
   «Login» keyring opens with a key sealed in the TPM, once turned on
+- Require fprintd-lang: the fingerprint's messages were in English
 
 -------------------------------------------------------------------
 Tue Dec  1 21:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
