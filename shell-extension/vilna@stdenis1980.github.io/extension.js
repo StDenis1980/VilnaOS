@@ -10,7 +10,8 @@
 //  - unlock-dialog: kept enabled while the screen is locked, so the
 //    password field of the lock screen gets the Latin layout too;
 //  - in every mode: the fingerprint hint of the login and lock screens
-//    without brackets (loginHint.js);
+//    as one sentence, «Enter your password or place your finger on the
+//    sensor» (loginHint.js);
 //  - gdm: the login screen: the password layout, and the person picked at
 //    once so that a finger on the sensor is enough (loginUser.js).
 
