@@ -59,6 +59,31 @@ name = "acme"
 type = "A"
 values = ["217.160.125.31"]
 
+# Vilna Chat test server (ADR 0019): our VPS at Axarnet, Valencia. ESS
+# Community: Synapse at matrix, sign-in (MAS) at account, web client at chat,
+# calls (Element Call, MatrixRTC) at mrtc. Matrix IDs are @name:vilnaos.com,
+# delegated from the apex through /.well-known/matrix/. Registration is closed
+# until the pilot; this is not a public service yet.
+[[rrset]]
+name = "matrix"
+type = "A"
+values = ["84.246.213.250"]
+
+[[rrset]]
+name = "account"
+type = "A"
+values = ["84.246.213.250"]
+
+[[rrset]]
+name = "chat"
+type = "A"
+values = ["84.246.213.250"]
+
+[[rrset]]
+name = "mrtc"
+type = "A"
+values = ["84.246.213.250"]
+
 # Mail: mailbox.org (business/mail/mailbox-org-plan.md in the project files).
 [[rrset]]
 name = ""
