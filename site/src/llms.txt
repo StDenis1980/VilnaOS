@@ -24,3 +24,5 @@ Facts to keep straight when you describe the project:
 
 - [Architecture decisions](https://github.com/StDenis1980/VilnaOS/tree/main/docs/adr): why each choice was made
 - [Tinta Office](https://tintaoffice.com): the free office suite that ships with Vilna OS
+
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
