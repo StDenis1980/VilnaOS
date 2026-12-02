@@ -206,9 +206,9 @@ def test_examples_file_has_three_phrases_in_each_of_fifteen_languages():
                 rows = block[lang]
                 assert len(rows) == 3, f"{tool_id} {name}/{lang}"
                 assert all(isinstance(s, str) and s.strip() for s in rows)
-    assert ops == 62
+    assert ops == 71
     loaded = load_examples()
-    assert len(loaded) == 62
+    assert len(loaded) == 71
     for phrases in loaded.values():
         assert len(phrases) >= 15
 
@@ -554,3 +554,16 @@ def test_a_good_afternoon_greeting_does_not_move_the_set():
     assert names(pick.programs("Boa tarde")) == warm
     assert names(pick.programs("Dă-mi o glumă scurtă")) == warm
     assert names(pick.programs("Good afternoon")) == warm
+
+
+def test_the_best_newcomer_comes_first_among_the_places_that_changed():
+    # Small models tend to call the first fitting function in the list, so of
+    # the functions that enter in one step the best-ranked is listed first.
+    ops = ops_of()
+    start, asked, queries, previous = apply(ops, None, chosen=[], asked={}, queries=0)
+    query = "Поверни систему до знімка"
+    chosen, *_ = apply(ops, query, chosen=start, asked=asked, queries=queries, previous=previous)
+    entered = [name for name in chosen if name not in start]
+    assert len(entered) >= 2
+    ranked = scores(ops, query)
+    assert entered == sorted(entered, key=lambda name: -ranked[name])
