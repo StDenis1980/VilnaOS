@@ -1,4 +1,12 @@
 -------------------------------------------------------------------
+Wed Dec  2 10:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.21: require fuse, for /usr/bin/fusermount. AppImages with the FUSE 2
+  runtime (Grok Bot, Cursor) need it to mount themselves; without it the
+  sign-in link back to Grok Bot failed with "Cannot mount AppImage,
+  please check your FUSE setup".
+
+-------------------------------------------------------------------
 Tue Dec  1 22:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.20: require vilna-keyring-tpm: after a fingerprint login the
