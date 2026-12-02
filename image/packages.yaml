@@ -80,6 +80,8 @@ vilna:
     - {name: tailscale,                    license: BSD-3-Clause,     status: upstream}  # з Tumbleweed; tailscaled вимкнений, доки людина сама не ввімкне; вікно — Trayscale з Flathub (ADR 0027, доповнення 27.11.2026)
     - {name: netbird,                      license: BSD-3-Clause,     status: upstream}  # з Tumbleweed (0.83.2); WireGuard-мережа з ЄС, свій сервер можна в ЄС; служба вимкнена (доповнення ADR 0027, 27.11.2026)
     - {name: netbird-ui,                   license: BSD-3-Clause,     status: upstream}  # вікно NetBird; значок у панелі потребує StatusNotifierWatcher, якого у Vilna немає — перевірити у VM
+    # Сторонні AppImage, які людина ставить сама (Grok Bot, Cursor)
+    - {name: fuse,                         license: GPL-2.0-only,     status: upstream}  # /usr/bin/fusermount для FUSE2-runtime AppImage; без нього посилання входу в Grok Bot падало «Cannot mount AppImage» (ноутбук, 1.12.2026). libfuse2 і fusermount3 уже є в Aeon
     # Локальна модель
     - {name: llama.cpp,                    license: MIT,              status: upstream}
     - {name: vilna-model-default,          license: model,            status: obs}      # Qwen3 4B Q4_K_M в образі (ADR 0006, 0008)
