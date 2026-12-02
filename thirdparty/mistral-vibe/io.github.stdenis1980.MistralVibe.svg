@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Our own drawing for the Vilna package of Mistral Vibe: a terminal
+     window with a prompt and a spark. Not Mistral's mark. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <rect x="8" y="16" width="112" height="96" rx="14" fill="#241f31"/>
+  <rect x="8" y="16" width="112" height="20" rx="14" fill="#3d3846"/>
+  <rect x="8" y="28" width="112" height="8" fill="#3d3846"/>
+  <circle cx="24" cy="26" r="4" fill="#f66151"/>
+  <circle cx="38" cy="26" r="4" fill="#f8e45c"/>
+  <circle cx="52" cy="26" r="4" fill="#8ff0a4"/>
+  <path d="M26 56 L44 70 L26 84" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="52" y="80" width="28" height="8" rx="4" fill="#ffffff"/>
+  <path d="M96 48 L100 60 L112 64 L100 68 L96 80 L92 68 L80 64 L92 60 Z" fill="#ff7800"/>
+</svg>
