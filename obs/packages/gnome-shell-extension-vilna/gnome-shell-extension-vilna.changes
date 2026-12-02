@@ -1,4 +1,13 @@
 -------------------------------------------------------------------
+Wed Dec  2 18:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.20: a dragged window no longer leaves a trail behind it. The
+  rubber window effect bends the picture up to 40 px past the window,
+  but the area the Shell repainted was only the window's own box, so
+  the bent edges stayed on the screen (Denys, 2026-12-02). The effect
+  now widens that area by the same 40 px.
+
+-------------------------------------------------------------------
 Tue Dec  1 22:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.19: the «Fingerprint» page has a switch that lets a key sealed
