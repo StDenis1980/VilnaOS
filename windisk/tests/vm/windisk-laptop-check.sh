@@ -3,13 +3,19 @@
 #
 # Read-only look at a Windows disk next to Vilna (docs/adr/0035-windows-disk.md):
 #
-#   windisk-laptop-check.sh /run/media/<user>/<Windows disk>
+#        windisk-laptop-check.sh /run/media/<user>/<Windows disk>
+#   sudo windisk-laptop-check.sh --ntfs3 /dev/<partition>
 #
 # Shows whether the ntfs3 module is there and blacklisted, which driver and
 # options the disk is mounted with, the reparse tag and attributes of the
 # OneDrive and Dropbox folders, and the vilna-windisk report. It mounts
 # nothing and writes nothing to the Windows disk. The report stays on this
 # machine (./windisk-laptop-report.txt).
+#
+# --ntfs3 shows the same disk as Vilna will with ntfs3. Eject the disk in Files
+# first. The partition is first made read-only for the whole kernel (blockdev
+# --setro, until the next restart), then mounted with ntfs3 and ro in a
+# temporary folder, looked at and unmounted. Safe with a hibernated Windows.
 
 set -euo pipefail
 
@@ -49,4 +55,36 @@ laptop() {
     log "nothing was written to $disk"
 }
 
-laptop "${1:-}"
+with_ntfs3() {
+    local dev=${1:-} mnt json first
+    [ -b "$dev" ] || die "usage: sudo $0 --ntfs3 /dev/<partition>"
+    [ "$(id -u)" -eq 0 ] || die "run this with sudo"
+    [ "$(blkid -o value -s TYPE "$dev")" = ntfs ] || die "$dev is not NTFS"
+    ! findmnt -n --source "$dev" >/dev/null || die "$dev is mounted: eject the disk in Files first"
+    : >"$REPORT"
+    blockdev --setro "$dev"
+    log "ntfs3, read-only, $(date -Is), kernel $(uname -r); $dev read-only: $(blockdev --getro "$dev")"
+    modprobe ntfs3 || die "cannot load ntfs3"
+    mnt=$(mktemp -d)
+    mount -t ntfs3 -o ro "$dev" "$mnt" || { rmdir "$mnt"; die "ntfs3 mount failed (dmesg | tail)"; }
+    log "mount: $(findmnt -no FSTYPE,OPTIONS "$mnt")"
+    for f in "$mnt"/Users/*/OneDrive* "$mnt"/Users/*/Dropbox*; do
+        [ -e "$f" ] || [ -L "$f" ] || continue
+        if [ -L "$f" ]; then log "${f#"$mnt"/}: link"; else log "${f#"$mnt"/}: folder, $(find "$f" -maxdepth 1 | wc -l) entries on top"; fi
+    done
+    json=$(windisk check --json "$mnt") || json='[]'
+    echo "$json" >>"$REPORT"
+    python3 -I -c 'import json,sys
+for r in json.loads(sys.argv[1]): print(r["folder"].rsplit("/",1)[1], "cloud_only", r["cloud_only"], "local", r["local"], "unreadable", r["unreadable"] or r["unreadable_inside"], "complete", r["complete"])' "$json" | tee -a "$REPORT"
+    first=$(python3 -I -c 'import json,sys
+r=[r for r in json.loads(sys.argv[1]) if r["examples"] and r["cloud_only"]]
+print(r[0]["folder"]+"/"+r[0]["examples"][0] if r else "")' "$json")
+    if [ -n "$first" ]; then
+        log "a file only in the cloud reads as zeros: $(head -c 4096 "$first" | tr -d '\0' | wc -c | sed 's/^0$/yes/;s/^[1-9].*/no/')"
+    fi
+    umount "$mnt"
+    rmdir "$mnt"
+    log "unmounted; nothing was written to $dev (it stays read-only until a restart)"
+}
+
+if [ "${1:-}" = --ntfs3 ]; then with_ntfs3 "${2:-}"; else laptop "${1:-}"; fi
