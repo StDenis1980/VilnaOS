@@ -175,7 +175,7 @@ check_run() {
 
     udisksctl unmount --no-user-interaction -b "$part" >/dev/null || true
     if [ -n "$watcher" ]; then kill "$watcher" 2>/dev/null || true; fi
-    udisksctl loop-delete --no-user-interaction -b "$loop" >/dev/null
+    udisksctl loop-delete -b "$loop" >/dev/null || true   # polkit; cleanup frees it
     rm -f "$mon"
     log "result: $PASS passed, $FAIL failed (report: $REPORT)"
     [ "$FAIL" -eq 0 ]
@@ -208,6 +208,7 @@ cleanup() {
         udevadm control --reload
         echo "removed the test files from /etc"
     fi
+    if [ -f "$IMG" ]; then losetup -j "$IMG" | cut -d: -f1 | xargs -r -n1 losetup -d; fi
     rm -f "$IMG"
 }
 
