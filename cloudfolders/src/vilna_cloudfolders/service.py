@@ -14,10 +14,13 @@ person first; in a terminal, the command asks).
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import re
+import shutil
 import subprocess
+import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -143,12 +146,18 @@ class CloudFolders:
         return account
 
     def remove_account(self, account_id: str) -> dict[str, Any]:
-        """For the person only: forget an account here. Files on the device stay."""
+        """For the person only: forget an account here, with its sign-ins and cache.
+
+        The files kept on the device stay. The sign-ins go too: an account added again
+        under the same name must not find the old tokens and look signed in.
+        """
         settings = self.load()
         account = self._account(settings, account_id)
         self._units("stop", account, sync=True, mount=True)
         settings.accounts = [a for a in settings.accounts if a.id != account.id]
         self._save(settings)
+        for path in (account.confdir().parent, account.cache_dir()):
+            shutil.rmtree(path, ignore_errors=True)
         return {"account": account.id, "removed": True, "files_kept": str(account.sync_path())}
 
     # -- state ------------------------------------------------------------------------
@@ -158,10 +167,10 @@ class CloudFolders:
             self.run(["systemctl", "--user", "is-active", "--quiet", unit], QUICK).returncode == 0
         )
 
-    def _errors(self, unit: str) -> list[str]:
+    def _errors(self, unit: str, since: str) -> list[str]:
         r = self.run(
             [
-                "journalctl", "--user", "-u", unit, "-p", "warning", "--since", "-1d",
+                "journalctl", "--user", "-u", unit, "-p", "warning", "--since", since,
                 "-n", str(MAX_ERRORS), "-o", "cat", "--no-pager",
             ],
             QUICK,
@@ -191,6 +200,15 @@ class CloudFolders:
         if r.returncode != 0:
             return True
         return SYNC_COMPLETE.search(r.stdout) is not None
+
+    @staticmethod
+    def _since_sign_in(account: Account) -> str:
+        """``journalctl --since``: the last sign-in, or a day ago if that is later."""
+        newest = time.time() - 86400
+        for path in (account.confdir() / "refresh_token", plan.rclone_config_path(account)):
+            with contextlib.suppress(OSError):
+                newest = max(newest, path.stat().st_mtime)
+        return f"@{int(newest)}"
 
     @staticmethod
     def signed_in(account: Account) -> dict[str, bool]:
@@ -229,7 +247,12 @@ class CloudFolders:
         sync_unit, mount_unit = SYNC_UNIT.format(account.id), MOUNT_UNIT.format(account.id)
         sync_on = plan.needs_sync(account) and self._active(sync_unit)
         mount_on = self._active(mount_unit)
-        errors = self._errors(sync_unit) + self._errors(mount_unit)
+        signed = self.signed_in(account)
+        errors: list[str] = []
+        if signed["sync"] or signed["on_demand"]:
+            # Only what went wrong since the last sign-in: older failures are stale.
+            since = self._since_sign_in(account)
+            errors = self._errors(sync_unit, since) + self._errors(mount_unit, since)
         if account.paused:
             state = "paused"
         elif errors:
@@ -245,7 +268,7 @@ class CloudFolders:
             "kind": account.kind,
             "name": account.name,
             "state": state,
-            "signed_in": self.signed_in(account),
+            "signed_in": signed,
             "sync_running": sync_on,
             "mount_running": mount_on,
             "folder_on_device": str(account.sync_path()),

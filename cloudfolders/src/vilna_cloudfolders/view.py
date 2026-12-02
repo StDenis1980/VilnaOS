@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import locale
 from typing import Any
 
 from vilna_cloudfolders.i18n import _
@@ -52,7 +53,9 @@ def human_size(n: int | float) -> str:
     value = float(max(n, 0))
     for unit in units:
         if value < 1000 or unit == units[-1]:
-            return f"{value:.0f} {unit}" if unit == units[0] else f"{value:.1f} {unit}"
+            # The person's decimal sign: «16,4 кБ» in Ukrainian, "16.4 kB" in English.
+            number = locale.format_string("%.0f" if unit == units[0] else "%.1f", value)
+            return f"{number} {unit}"
         value /= 1000
     return ""  # not reached
 

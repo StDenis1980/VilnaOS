@@ -11,6 +11,8 @@ slow runs in a thread; results come back through ``GLib.idle_add``.
 
 from __future__ import annotations
 
+import contextlib
+import locale
 import sys
 import threading
 from collections.abc import Callable
@@ -88,7 +90,7 @@ class CloudWindow(Adw.ApplicationWindow):
 
     def _page_empty(self) -> None:
         page = Adw.StatusPage(
-            icon_name="folder-remote-symbolic",
+            icon_name="vilna-cloud-folders",
             title=_("No cloud account yet"),
             description=_("Add an account and sign in once in the browser."),
         )
@@ -117,9 +119,10 @@ class CloudWindow(Adw.ApplicationWindow):
         group = Adw.PreferencesGroup(title=status["name"])
         signed = status["signed_in"]
         row = Adw.SwitchRow(title=_("Sync"), subtitle=view.state_title(status))
-        row.set_active(status["state"] != "paused")
-        # Before the first sign-in there is nothing to pause or resume.
-        row.set_sensitive(bool(signed["sync"] or signed["on_demand"]))
+        # Before the first sign-in there is nothing to pause or resume: off and greyed.
+        any_sign_in = bool(signed["sync"] or signed["on_demand"])
+        row.set_active(any_sign_in and status["state"] != "paused")
+        row.set_sensitive(any_sign_in)
         row.connect("notify::active", lambda r, _p: self._pause(account_id, not r.get_active()))
         group.add(row)
         if not (signed["sync"] and signed["on_demand"]):
@@ -356,4 +359,6 @@ class CloudApp(Adw.Application):
 
 
 def main(argv: list[str] | None = None) -> int:
+    with contextlib.suppress(locale.Error):  # sizes with the person's decimal sign
+        locale.setlocale(locale.LC_ALL, "")
     return CloudApp().run(argv if argv is not None else sys.argv)

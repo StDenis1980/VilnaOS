@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 import pytest
 
-from vilna_cloudfolders.service import RESYNC_MARK, CloudError, Result
+from vilna_cloudfolders.service import RESYNC_MARK, CloudError, CloudFolders, Result
 
 
 def test_keeping_a_folder_on_device_starts_sync(cf, runner):
@@ -154,3 +154,18 @@ def test_first_sync_is_not_reported_as_up_to_date(cf, runner):
         0, "Starting a sync\nSync with Microsoft OneDrive is complete\n"
     )
     assert cf.status()["accounts"][0]["state"] == "ok"
+
+
+def test_removed_account_takes_its_sign_ins_along(cf):
+    account = cf.load().get(None)
+    account.confdir().mkdir(parents=True, exist_ok=True)
+    (account.confdir() / "refresh_token").write_text("x")
+    cf.remove_account(account.id)
+    cf.add_account("onedrive")
+    assert CloudFolders.signed_in(cf.load().get("onedrive")) == {"sync": False, "on_demand": False}
+
+
+def test_failures_from_before_the_sign_in_are_not_shown(cf, runner):
+    runner.answers["journalctl"] = Result(0, "vilna-cloud-mount@onedrive.service: Failed\n")
+    assert cf.status()["accounts"][0]["errors"] == []
+    assert cf.status()["accounts"][0]["state"] != "error"
