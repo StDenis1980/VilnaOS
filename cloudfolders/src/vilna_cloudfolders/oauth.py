@@ -129,7 +129,7 @@ def _handler(catch: _Catch) -> type[BaseHTTPRequestHandler]:
                 else _("The sign-in did not finish. Go back to Cloud Folders and try again.")
             )
             body = (
-                '<!doctype html><meta charset="utf-8"><title>Vilna</title>'
+                '<!doctype html><meta charset="utf-8"><title>Tinta Drive</title>'
                 f'<p style="font:1.2em sans-serif;margin:3em">{html.escape(text)}</p>'
             ).encode()
             self.send_response(200)

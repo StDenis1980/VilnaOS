@@ -33,6 +33,9 @@ def onedrive_config(account: Account) -> str:
         "# Written by Vilna «Хмарні теки» (vilna-cloud-folders). Changes here are replaced.",
         f"sync_dir = {_quote(str(account.sync_path()))}",
         f"monitor_interval = {_quote(str(ONEDRIVE_MONITOR_SECONDS))}",
+        # The client's own desktop notices are in English and say nothing the
+        # window does not; the window and Gloxi report the state.
+        'disable_notifications = "true"',
     ]
     if account.app_id:
         lines.append(f"application_id = {_quote(account.app_id)}")

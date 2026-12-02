@@ -202,13 +202,17 @@ class CloudWindow(Adw.ApplicationWindow):
 
     # -- actions ----------------------------------------------------------------------
 
-    def _do(self, work: Callable[[], Any], done_text: str) -> None:
+    def _do(self, work: Callable[[], Any], done_text: str, *, come_back: bool = False) -> None:
+        """Run ``work`` off the main loop; ``come_back`` raises the window when it ends
+        (after a sign-in the browser has the focus)."""
         self.busy = True
 
         def done(_result: Any, error: Exception | None) -> None:
             self.busy = False
             self.toasts.add_toast(Adw.Toast(title=str(error) if error else done_text))
             self.refresh()
+            if come_back:
+                self.present()
 
         _in_thread(work, done)
 
@@ -342,7 +346,7 @@ class CloudWindow(Adw.ApplicationWindow):
         def work() -> Any:
             return signin.sign_in_account(self.cf, account_id, self._open_link, self._ask_response)
 
-        self._do(work, _("Signed in"))
+        self._do(work, _("Signed in"), come_back=True)
 
     def _open(self, path: str) -> None:
         Gtk.FileLauncher.new(Gio.File.new_for_path(path)).launch(self, None, None)
