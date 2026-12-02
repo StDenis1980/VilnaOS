@@ -336,6 +336,13 @@ EXCEPTIONS: tuple[AllowedRow, ...] = (
     ),
     AllowedRow(
         "ip",
+        "site/dns/vilnaos.com.toml",
+        "84.246.213.250",
+        "the public address of the project's own Vilna Chat test server, published as the "
+        "A records of matrix, account, chat and mrtc.vilnaos.com; in the DNS for everyone",
+    ),
+    AllowedRow(
+        "ip",
         "obs/packages/vilna-branding/50-vilna-dns.conf",
         "9.9.9.9|149.112.112.112|2620:fe::fe|2620:fe::9",
         "the public resolvers of Quad9, which the image uses by name (DNS over TLS)",
