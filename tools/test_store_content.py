@@ -1,0 +1,177 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Tests for obs/packages/vilna-store-content/build_store.py (ADR 0037).
+
+Run: python3 tools/test_store_content.py
+"""
+
+from __future__ import annotations
+
+import copy
+import datetime as dt
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.dont_write_bytecode = True  # the package folder is copied to OBS as is
+ROOT = Path(__file__).resolve().parent.parent
+STORE_DIR = ROOT / "obs" / "packages" / "vilna-store-content"
+PICKS = ROOT / "obs" / "packages" / "vilna-software-picks" / "picks.toml"
+sys.path.insert(0, str(STORE_DIR))
+
+import build_store  # after sys.path.insert above
+
+
+def slot(page="games", position=1, kind="editorial", app="net.supertuxkart.SuperTuxKart",
+         start="2026-12-01", end=None, sponsor=None):
+    s = {"page": page, "position": position, "kind": kind, "app": app, "start": start,
+         "headline": {"uk": "Заголовок", "en": "Headline"}}
+    if end:
+        s["end"] = end
+    if sponsor:
+        s["sponsor"] = sponsor
+    return s
+
+
+SPONSOR = {"name": "Example Studio", "payer": "Example Studio S.L."}
+
+
+class Base(unittest.TestCase):
+    def setUp(self) -> None:
+        self.sections = build_store.load(STORE_DIR / "sections.toml")
+        self.picks = build_store.picked_apps(build_store.load(PICKS))
+
+    def errors(self, slots, enabled=True, picks=None):
+        showcase = {"sponsored_enabled": enabled, "slot": slots}
+        return build_store.validate_showcase(showcase, self.sections, self.picks if picks is None else picks)
+
+
+class RealData(Base):
+    """The committed sections and showcase follow ADR 0037."""
+
+    def test_committed_files_are_valid(self) -> None:
+        showcase = build_store.load(STORE_DIR / "showcase.toml")
+        self.assertEqual(build_store.validate_sections(self.sections), [])
+        self.assertEqual(build_store.validate_showcase(showcase, self.sections, self.picks), [])
+
+    def test_paid_promotion_is_off_until_decided(self) -> None:
+        showcase = build_store.load(STORE_DIR / "showcase.toml")
+        self.assertIs(showcase.get("sponsored_enabled"), False)
+
+    def test_build_writes_json_the_store_reads(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            rc = build_store.main(["build", tmp])
+            self.assertEqual(rc, 0)
+            data = json.loads((Path(tmp) / "showcase.json").read_text(encoding="utf-8"))
+        ids = [s["id"] for s in data["sections"]]
+        self.assertEqual(ids[-1], build_store.OTHER)
+        pages = [s["page"] for s in data["slots"]]
+        self.assertEqual(pages[0], build_store.HOME, "home slots come first")
+        order = {sid: n for n, sid in enumerate([build_store.HOME, *ids])}
+        self.assertEqual(pages, sorted(pages, key=order.__getitem__))
+
+
+class Sections(Base):
+    def test_unknown_categories_fall_into_other(self) -> None:
+        sections = self.sections["section"]
+        self.assertEqual(build_store.section_for(["NoSuchCategory"], sections), build_store.OTHER)
+        self.assertEqual(build_store.section_for([], sections), build_store.OTHER)
+        self.assertNotEqual(build_store.section_for(["Game"], sections), build_store.OTHER)
+
+    def test_other_must_stay_last(self) -> None:
+        data = copy.deepcopy(self.sections)
+        data["section"].insert(0, data["section"].pop())
+        self.assertTrue(any("last" in e for e in build_store.validate_sections(data)))
+
+    def test_without_other_a_program_could_be_lost(self) -> None:
+        data = copy.deepcopy(self.sections)
+        data["section"].pop()
+        self.assertTrue(build_store.validate_sections(data))
+
+    def test_a_category_belongs_to_one_section(self) -> None:
+        data = copy.deepcopy(self.sections)
+        data["section"][1]["categories"].append(data["section"][0]["categories"][0])
+        self.assertTrue(any("already" in e for e in build_store.validate_sections(data)))
+
+    def test_every_language_has_a_title(self) -> None:
+        data = copy.deepcopy(self.sections)
+        del data["section"][0]["title"]["eu"]
+        self.assertTrue(build_store.validate_sections(data))
+
+
+class Slots(Base):
+    def test_plain_editorial_slot_passes(self) -> None:
+        self.assertEqual(self.errors([slot()]), [])
+
+    def test_vilna_pick_only_for_picked_apps(self) -> None:
+        self.assertTrue(self.errors([slot(kind="vilna-pick", app="com.example.NotPicked")]))
+        picked = sorted(self.picks)[0]
+        self.assertEqual(self.errors([slot(kind="vilna-pick", app=picked)]), [])
+
+    def test_two_slots_cannot_share_a_position_on_the_same_days(self) -> None:
+        a = slot(end="2026-12-10")
+        b = slot(app="org.wesnoth.Wesnoth", start="2026-12-05", end="2026-12-20")
+        self.assertTrue(self.errors([a, b]))
+        b_later = slot(app="org.wesnoth.Wesnoth", start="2026-12-11")
+        self.assertEqual(self.errors([a, b_later]), [])
+
+    def test_slot_on_unknown_page_fails(self) -> None:
+        self.assertTrue(self.errors([slot(page="nowhere")]))
+
+
+class Sponsored(Base):
+    def paid(self, **kw):
+        kw.setdefault("end", "2026-12-07")
+        kw.setdefault("sponsor", SPONSOR)
+        kw.setdefault("app", "com.example.Paid")
+        return slot(kind="sponsored", **kw)
+
+    def test_well_formed_paid_slot_passes_when_enabled(self) -> None:
+        self.assertEqual(self.errors([self.paid()]), [])
+
+    def test_paid_slot_refused_while_disabled(self) -> None:
+        self.assertTrue(self.errors([self.paid()], enabled=False))
+
+    def test_paid_slot_names_advertiser_and_payer(self) -> None:
+        self.assertTrue(self.errors([self.paid(sponsor={"name": "Example Studio"})]))
+        no_sponsor = self.paid()
+        del no_sponsor["sponsor"]
+        self.assertTrue(self.errors([no_sponsor]))
+
+    def test_paid_slot_is_never_open_ended(self) -> None:
+        s = self.paid()
+        del s["end"]
+        self.assertTrue(self.errors([s]))
+
+    def test_one_paid_slot_per_page_per_day(self) -> None:
+        a = self.paid()
+        b = self.paid(position=2, app="com.example.Other", start="2026-12-06", end="2026-12-12")
+        self.assertTrue(self.errors([a, b]))
+        b_next_week = self.paid(position=2, app="com.example.Other", start="2026-12-08", end="2026-12-14")
+        self.assertEqual(self.errors([a, b_next_week]), [])
+        other_page = self.paid(page="music", app="com.example.Other")
+        self.assertEqual(self.errors([a, other_page]), [])
+
+    def test_paid_app_is_not_an_editorial_choice_on_the_same_days(self) -> None:
+        a = self.paid()
+        b = slot(page="home", app="com.example.Paid", start="2026-12-03")
+        self.assertTrue(self.errors([a, b]))
+        b_after = slot(page="home", app="com.example.Paid", start="2026-12-08")
+        self.assertEqual(self.errors([a, b_after]), [])
+
+    def test_only_sponsored_slots_carry_a_sponsor(self) -> None:
+        self.assertTrue(self.errors([slot(sponsor=SPONSOR)]))
+
+    def test_json_marks_paid_slot_as_ad_with_sponsor(self) -> None:
+        showcase = {"sponsored_enabled": True, "slot": [self.paid(), slot(page="music", app="org.musescore.MuseScore")]}
+        out = build_store.build(showcase, self.sections)
+        paid = [s for s in out["slots"] if s["kind"] == "sponsored"]
+        free = [s for s in out["slots"] if s["kind"] != "sponsored"]
+        self.assertTrue(paid and all(s.get("label") == "ad" and s["sponsor"]["payer"] for s in paid))
+        self.assertTrue(free and all("label" not in s and "sponsor" not in s for s in free))
+
+
+if __name__ == "__main__":
+    unittest.main()
