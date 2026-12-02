@@ -3,7 +3,7 @@
 // (з) Preferences of the Vilna extension: the desktop widgets, the
 // place for the weather, the sounds (theme, and each sound on or off) and
 // the dock (place, icon size, hiding, transparency, springy icons) and
-// the fingerprint (tries and seconds before the password, and whether a
+// the fingerprint (tries before the password, and whether a
 // key in the TPM unlocks the «Login» keyring after a fingerprint login).
 // The weather is for the capital of
 // the system's country and nothing about the person's location leaves
@@ -29,8 +29,7 @@ import {
     HIDE_MODES, ICON_SIZE_MAX, ICON_SIZE_MIN, ICON_SIZE_STEP, POSITIONS, clampIconSize, dockText, hideKeys, hideMode,
 } from './lib/dock.js';
 import {
-    CONF_PATH, HELPER_PATH, TIMEOUT_DEFAULT, TIMEOUT_MAX, TIMEOUT_MIN, TIMEOUT_STEP, TRIES_DEFAULT, TRIES_MAX, TRIES_MIN,
-    KEYRING_TOOL, fingerprintText, keyringCommand, keyringCredPath, keyringInput, keyringOutcome, parseConf,
+    CONF_PATH, HELPER_PATH, TRIES_DEFAULT, TRIES_MAX, TRIES_MIN, KEYRING_TOOL, fingerprintText, keyringCommand, keyringCredPath, keyringInput, keyringOutcome, parseConf,
     parseKeyringReply, saveCommand,
 } from './lib/fingerprint.js';
 import {prefsTitle} from './lib/prefsTitle.js';
@@ -258,8 +257,8 @@ export default class VilnaPreferences extends ExtensionPreferences {
         window.add(this._fingerprintPage(window));
     }
 
-    // The fingerprint (lib/fingerprint.js): how many tries and seconds
-    // pam_fprintd gives before the password. Read from the file anyone can
+    // The fingerprint (lib/fingerprint.js): how many tries pam_fprintd
+    // gives before the password; it waits without a time limit. Read from the file anyone can
     // read; saved by the helper as root through pkexec, so the polkit dialog
     // asks for an administrator once per save, not at every click.
     _fingerprintPage(window) {
@@ -272,10 +271,7 @@ export default class VilnaPreferences extends ExtensionPreferences {
         const saved = parseConf(readText(CONF_PATH));
         const tries = Adw.SpinRow.new_with_range(TRIES_MIN, TRIES_MAX, 1);
         tries.set({title: f.tries, subtitle: f.triesHint, value: saved.tries});
-        const timeout = Adw.SpinRow.new_with_range(TIMEOUT_MIN, TIMEOUT_MAX, TIMEOUT_STEP);
-        timeout.set({title: f.timeout, subtitle: f.timeoutHint, value: saved.timeout});
         group.add(tries);
-        group.add(timeout);
 
         const status = new Gtk.Label({wrap: true, xalign: 0, margin_top: 12, visible: false, css_classes: ['dim-label']});
         const defaults = new Gtk.Button({label: f.defaults, valign: Gtk.Align.CENTER});
@@ -288,14 +284,12 @@ export default class VilnaPreferences extends ExtensionPreferences {
 
         let current = saved;
         const showChanged = () => {
-            save.sensitive = tries.value !== current.tries || timeout.value !== current.timeout;
+            save.sensitive = tries.value !== current.tries;
         };
         tries.connect('notify::value', showChanged);
-        timeout.connect('notify::value', showChanged);
         showChanged();
         defaults.connect('clicked', () => {
             tries.value = TRIES_DEFAULT;
-            timeout.value = TIMEOUT_DEFAULT;
         });
 
         const cancellable = new Gio.Cancellable();
@@ -308,7 +302,7 @@ export default class VilnaPreferences extends ExtensionPreferences {
             status.visible = false;
             let process;
             try {
-                process = Gio.Subprocess.new(saveCommand(tries.value, timeout.value),
+                process = Gio.Subprocess.new(saveCommand(tries.value),
                     Gio.SubprocessFlags.STDOUT_SILENCE | Gio.SubprocessFlags.STDERR_SILENCE);
             } catch (e) {
                 console.warn(`Vilna prefs: cannot run the fingerprint helper: ${e.message}`);
@@ -332,7 +326,6 @@ export default class VilnaPreferences extends ExtensionPreferences {
                 status.visible = true;
                 if (!ok) {
                     tries.value = current.tries;
-                    timeout.value = current.timeout;
                 }
                 showChanged();
             });

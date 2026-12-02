@@ -5,6 +5,9 @@ Tue Dec  1 22:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github
   in the TPM unlock the «Login» keyring after every login, so a
   fingerprint login no longer leaves it locked (vilna-keyring-tpm).
   It asks for the login password once and passes it on stdin.
+- The «Fingerprint» page no longer has «Time to touch the sensor»:
+  the sensor waits as long as the login or lock screen is shown
+  (fprintd 1.94.5+vilna2).
 
 -------------------------------------------------------------------
 Tue Dec  1 17:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>

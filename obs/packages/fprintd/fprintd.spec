@@ -7,11 +7,14 @@
 
 # fprintd (GPL-2.0-or-later), the fingerprint service and its PAM module,
 # from the upstream release tarball with one Vilna patch: pam_fprintd
-# takes how many tries and how many seconds it gives before the password
-# from /etc/vilna/fingerprint.conf, 5 tries and 30 seconds when the file
-# is missing (upstream: 3 and 30, set only on the PAM line). The small
-# sensors of many laptops match the right finger about 7 times in 10, so
-# 3 tries often ended at the password (Denys, 2026-11-30).
+# takes how many tries it gives before the password from
+# /etc/vilna/fingerprint.conf, 5 when the file is missing (upstream: 3,
+# set only on the PAM line), and waits for a finger without a time limit
+# (upstream: 30 seconds). The small sensors of many laptops match the
+# right finger about 7 times in 10, so 3 tries often ended at the password
+# (Denys, 2026-11-30). After a timeout pam_fprintd returned
+# PAM_AUTHINFO_UNAVAIL and GNOME's login screen took the fingerprint for
+# unavailable until the screen was shown again (Denys, 2026-12-02).
 # The Vilna files (the config reader built into pam_fprintd, the helper and
 # the polkit action) are GPL-3.0-or-later like the rest of the repository,
 # so the package is GPL-2.0-or-later AND GPL-3.0-or-later and ships both texts.
@@ -29,7 +32,7 @@
 %global upstream_version 1.94.5
 
 Name:           fprintd
-Version:        %{upstream_version}+vilna1
+Version:        %{upstream_version}+vilna2
 Release:        0
 Summary:        D-Bus service for Fingerprint reader access
 License:        GPL-2.0-or-later AND GPL-3.0-or-later

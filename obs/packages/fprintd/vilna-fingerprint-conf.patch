@@ -1,8 +1,9 @@
-Vilna: pam_fprintd takes its tries and timeout from /etc/vilna/fingerprint.conf
-(vilna-fingerprint-conf.c, copied next to pam_fprintd.c in %prep), with 5 tries
-and 30 seconds when the file is missing. max-tries= and timeout= on the PAM
-line still win. The values are set again at every call, so a long-lived
-process such as gdm sees a change without a restart.
+Vilna: pam_fprintd takes its tries from /etc/vilna/fingerprint.conf
+(vilna-fingerprint-conf.c, copied next to pam_fprintd.c in %prep), 5 when the
+file is missing, and waits for a finger without a time limit (after a timeout
+GNOME's login screen took the fingerprint for unavailable). max-tries= and
+timeout= on the PAM line still win. The values are set again at every call,
+so a long-lived process such as gdm sees a change without a restart.
 
 --- a/pam/pam_fprintd.c
 +++ b/pam/pam_fprintd.c
@@ -16,11 +17,12 @@ process such as gdm sees a change without a restart.
  #define MIN_TIMEOUT 1
  
  #define DEBUG_MATCH "debug="
-@@ -846,6 +849,8 @@
+@@ -846,6 +849,9 @@
    if (pam_get_user (pamh, &username, NULL) != PAM_SUCCESS)
      return PAM_AUTHINFO_UNAVAIL;
  
-+  vilna_fingerprint_conf_read (VILNA_FINGERPRINT_CONF, &max_tries, &timeout);
++  vilna_fingerprint_conf_read (VILNA_FINGERPRINT_CONF, &max_tries);
++  timeout = VILNA_FINGERPRINT_TIMEOUT;
 +
    for (i = 0; i < argc; i++)
      {

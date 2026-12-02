@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* Vilna: fingerprint tries and timeout from a file (vilna-fingerprint-conf.h). */
+/* Vilna: fingerprint tries from a file (vilna-fingerprint-conf.h). */
 
 #include "vilna-fingerprint-conf.h"
 
@@ -40,14 +40,13 @@ vilna_strip (char *s)
 }
 
 void
-vilna_fingerprint_conf_read (const char *path, unsigned *tries, unsigned *timeout)
+vilna_fingerprint_conf_read (const char *path, unsigned *tries)
 {
   char line[256];
   size_t total = 0;
   FILE *file;
 
   *tries = VILNA_FINGERPRINT_TRIES;
-  *timeout = VILNA_FINGERPRINT_TIMEOUT;
 
   file = fopen (path, "re");
   if (file == NULL)
@@ -76,12 +75,6 @@ vilna_fingerprint_conf_read (const char *path, unsigned *tries, unsigned *timeou
           n = vilna_number_in (value, VILNA_FINGERPRINT_TRIES_MIN, VILNA_FINGERPRINT_TRIES_MAX);
           if (n > 0)
             *tries = (unsigned) n;
-        }
-      else if (strcmp (key, "TIMEOUT") == 0)
-        {
-          n = vilna_number_in (value, VILNA_FINGERPRINT_TIMEOUT_MIN, VILNA_FINGERPRINT_TIMEOUT_MAX);
-          if (n > 0)
-            *timeout = (unsigned) n;
         }
     }
   fclose (file);

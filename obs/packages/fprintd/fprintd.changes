@@ -1,4 +1,14 @@
 -------------------------------------------------------------------
+Wed Dec  2 08:45:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 1.94.5+vilna2: pam_fprintd waits for a finger without a time limit.
+  After the 30 seconds it returned PAM_AUTHINFO_UNAVAIL, and GNOME's
+  login and lock screens took the fingerprint for unavailable until
+  they were shown again. The TIMEOUT= key of
+  /etc/vilna/fingerprint.conf is ignored; vilna-fingerprint-settings
+  takes "set TRIES" (and still "set TRIES SECONDS", seconds ignored)
+
+-------------------------------------------------------------------
 Mon Nov 30 21:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Initial package: fprintd 1.94.5, as in Tumbleweed, with
