@@ -1,0 +1,98 @@
+SPDX-License-Identifier: GPL-3.0-or-later
+
+Vilna: an "Artificial Intelligence" category on the Explore page of the
+store, for AI assistants and AI coding tools (Denys, 2026-12-02).
+
+An app is in it when its AppStream metadata has the freedesktop.org
+category ArtificialIntelligence. The tile's name reuses GNOME Software's
+own translation of "Artificial Intelligence" (the subcategory of Learn), so
+it is translated in every language GNOME Software is; its subcategories are
+only "All" and "Featured", which GNOME Software translates by id. The icon,
+vilna-software-category-ai, is installed by the spec. The patch is ours to
+keep, like vilna-layout-search.patch.
+
+--- a/lib/gs-category.c
++++ b/lib/gs-category.c
+@@ -219,7 +219,13 @@
+ 	}
+ 
+ 	/* normal case */
+ 	if (category->desktop_data != NULL) {
++		/* Vilna: GNOME Software translates "Artificial Intelligence"
++		 * only as a subcategory of Learn; use that translation */
++		if (g_strcmp0 (category_id, "ai") == 0)
++			return g_dpgettext2 (GETTEXT_PACKAGE,
++					     "Menu of Education & Science",
++					     "Artificial Intelligence");
+ 		return gettext (category->desktop_data->name);
+ 	} else if (category->desktop_map != NULL) {
+ 		g_autofree gchar *msgctxt = g_strdup_printf ("Menu of %s", category->parent->desktop_data->name);
+--- a/lib/gs-desktop-data.c
++++ b/lib/gs-desktop-data.c
+@@ -275,9 +275,21 @@
+ 	{ "all",		NC_("Menu of Add-ons", "Localization"),
+ 					{ "Addon::Localization",
+ 					  NULL } },
+ 	{ NULL }
+ };
+ 
++/* Vilna: AI assistants and AI coding tools. The names of "all" and
++ * "featured" are translated by id in gs_category_get_name(). */
++static const GsDesktopMap map_ai[] = {
++	{ "all",		NC_("Menu of Artificial Intelligence", "All"),
++					{ "ArtificialIntelligence",
++					  NULL } },
++	{ "featured",		NC_("Menu of Artificial Intelligence", "Featured"),
++					{ "ArtificialIntelligence::Featured",
++					  NULL} },
++	{ NULL }
++};
++
+ /* main categories */
+ /* Please keep category name and subcategory context synchronized!!! */
+ static const GsDesktopData msdata[] = {
+@@ -293,6 +305,9 @@
+ 	{ "learn", map_learn, N_("Learn"), "org.gnome.Software.Learn", 60 },
+ 	/* Translators: this is a menu category */
+ 	{ "develop", map_develop, N_("Develop"), "org.gnome.Software.Develop", 50 },
++	/* Vilna: second on the Explore page, after Create (100); the name is
++	 * translated in gs_category_get_name() */
++	{ "ai", map_ai, "Artificial Intelligence", "vilna-software-category-ai", 95 },
+ 
+ 	/* Translators: this is a menu category */
+ 	{ "codecs", map_addon_codecs, N_("Codecs"), NULL, 10 },
+--- a/lib/gs-desktop-data.h
++++ b/lib/gs-desktop-data.h
+@@ -38,6 +38,6 @@
+  *
+  * Since: 40
+  */
+-#define GS_DESKTOP_DATA_N_ENTRIES 12
++#define GS_DESKTOP_DATA_N_ENTRIES 13
+ 
+ G_END_DECLS
+--- a/src/style.css
++++ b/src/style.css
+@@ -172,9 +172,22 @@
+ .category-tile.category-work:active {
+ 	background-color: shade(#fdf8d7, .93);
+ 	background-image: linear-gradient(shade(#deddda, .97) 1px, transparent 1px),
+ 	                  linear-gradient(90deg, shade(#deddda, .97) 1px, transparent 1px);
+ }
+ 
++/* Vilna: the Artificial Intelligence category. White text is 6.3:1 on
++   #1a5fb4 and 9.0:1 on #613583. */
++.category-tile.category-ai {
++	background: linear-gradient(135deg, #1a5fb4 0%, #613583 100%);
++	color: white;
++}
++.category-tile.category-ai:hover {
++	background: linear-gradient(135deg, shade(#1a5fb4, 1.07) 0%, shade(#613583, 1.07) 100%);
++}
++.category-tile.category-ai:active {
++	background: linear-gradient(135deg, shade(#1a5fb4, .95) 0%, shade(#613583, .95) 100%);
++}
++
+ /* The rest of the featured-tile CSS is loaded at runtime in gs-feature-tile.c */
+ .featured-tile {
+ 	all: unset;

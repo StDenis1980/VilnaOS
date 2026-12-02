@@ -15,7 +15,10 @@
 # tried again as the same keys would type in the person's other keyboard
 # layouts, so "ашкуащч" typed with the Ukrainian layout on finds Firefox
 # (Denys, 2026-11-27). The conversion is vilna-layout-search.c: no letter
-# tables, xkbcommon reads each layout from xkeyboard-config. The patch is
+# tables, xkbcommon reads each layout from xkeyboard-config. A second patch
+# adds an "Artificial Intelligence" category to the Explore page for AI
+# assistants and AI coding tools (Denys, 2026-12-02): apps whose AppStream
+# metadata has the category ArtificialIntelligence. Both patches are
 # ours to keep: follow Tumbleweed's version (_service) and check that it
 # still applies. "+vilnaN" keeps this build above Tumbleweed's of the
 # same version, so the image takes it.
@@ -24,7 +27,7 @@
 %global upstream_version 51.1
 
 Name:           gnome-software
-Version:        %{upstream_version}+vilna1
+Version:        %{upstream_version}+vilna2
 Release:        0
 Summary:        GNOME Software Store
 License:        GPL-2.0-or-later
@@ -35,7 +38,10 @@ Source0:        %{name}-%{upstream_version}.tar.xz
 Source1:        vilna-layout-search.c
 Source2:        vilna-layout-search.h
 Source3:        vilna-layout-search-test.c
+# The icon of the Artificial Intelligence category, drawn for Vilna.
+Source4:        vilna-software-category-ai.svg
 Patch0:         vilna-layout-search.patch
+Patch1:         vilna-ai-category.patch
 
 BuildRequires:  c_compiler
 BuildRequires:  fdupes
@@ -77,8 +83,9 @@ Recommends:     flatpak
 
 %description
 AppStore like management of Applications for your GNOME Desktop.
-This build carries the Vilna patch that also searches for what the same
-keys type in the other keyboard layouts.
+This build carries the Vilna patches that also search for what the same
+keys type in the other keyboard layouts and add an Artificial Intelligence
+category for AI assistants and AI coding tools.
 
 %package devel
 Summary:        Development files for the GNOME software store
@@ -121,6 +128,7 @@ cp %{SOURCE1} %{SOURCE2} src/
 %install
 %meson_install
 %find_lang %{name}
+install -Dm0644 %{SOURCE4} %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/vilna-software-category-ai.svg
 %fdupes %{buildroot}%{_datadir}/icons/hicolor/scalable/categories
 
 # Remove any piece of doc that ends up in non-standard locations and use the doc macro instead
@@ -138,6 +146,11 @@ gcc %{optflags} -Isrc -o vilna-layout-search-test %{SOURCE3} src/vilna-layout-se
 	$(pkg-config --cflags --libs gio-2.0 xkbcommon)
 ./vilna-layout-search-test
 grep -q 'vilna_layout_search_alternatives (self->value)' src/gs-search-page.c
+# The Artificial Intelligence category is in the table, counted, and has
+# its icon.
+grep -q '"ai", map_ai,' lib/gs-desktop-data.c
+grep -q 'GS_DESKTOP_DATA_N_ENTRIES 13' lib/gs-desktop-data.h
+test -f %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/vilna-software-category-ai.svg
 
 %files
 %license COPYING

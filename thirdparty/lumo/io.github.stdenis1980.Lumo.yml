@@ -1,0 +1,132 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Flatpak wrapper for Lumo, the AI assistant of Proton AG (Switzerland).
+#
+# Lumo's desktop app is free software (GPL-3.0, github.com/ProtonLumo/
+# lumo-desktop), but Proton publishes no source releases yet, only signed
+# .deb and .rpm files. So, like the other wrappers in thirdparty/, this is an
+# extra-data Flatpak: when a person installs it, Flatpak downloads Proton's
+# own .deb from lumo.protondownload.com on that person's computer, checks its
+# size and SHA-256 against the pins below (tools/lumo.py also checks Proton's
+# SHA-512 when it moves them), and apply_extra.sh unpacks it into /app/extra.
+# Only this wrapper is ours. See thirdparty/lumo/README.md.
+#
+#   python3 tools/lumo.py latest --write
+#   flatpak-builder --user --install --force-clean build \
+#     thirdparty/lumo/io.github.stdenis1980.Lumo.yml
+#   flatpak run io.github.stdenis1980.Lumo
+id: io.github.stdenis1980.Lumo
+# A Tauri app: GTK 3 and WebKitGTK (webkit2gtk-4.1), both in the GNOME runtime.
+runtime: org.gnome.Platform
+runtime-version: "50"
+sdk: org.gnome.Sdk
+branch: stable
+command: lumo
+separate-locales: false
+
+finish-args:
+  - --share=ipc
+  - --share=network
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  # Dictation and read-aloud.
+  - --socket=pulseaudio
+  - --talk-name=org.freedesktop.Notifications
+  # The sign-in session in the keyring (the .deb recommends gnome-keyring).
+  - --talk-name=org.freedesktop.secrets
+  # The icon in the top bar (Schedules keep running there).
+  - --talk-name=org.kde.StatusNotifierWatcher
+  # Files the person attaches come through the file chooser portal; answers
+  # Lumo saves go to Downloads. No home folder and no commands on the
+  # system: a privacy app gets the least (unlike the code editors here).
+  - --filesystem=xdg-download
+  - --env=GTK_USE_PORTAL=1
+
+modules:
+  # Tauri loads libayatana-appindicator3 for its tray icon at run time and
+  # stops when it is missing. As Flathub's shared module, without the
+  # patches: the SDK has gobject-introspection, and the valgrind check of
+  # libdbusmenu is answered through the environment.
+  - name: intltool
+    cleanup: ["*"]
+    sources:
+      - type: archive
+        url: https://launchpad.net/intltool/trunk/0.51.0/+download/intltool-0.51.0.tar.gz
+        sha256: 67c74d94196b153b774ab9f89b2fa6c6ba79352407037c8c14d5aeb334e959cd
+
+  - name: libdbusmenu
+    buildsystem: autotools
+    build-options:
+      cflags: -Wno-error
+      env:
+        HAVE_VALGRIND_TRUE: "#"
+        HAVE_VALGRIND_FALSE: ""
+    config-opts:
+      - --with-gtk=3
+      - --disable-dumper
+      - --disable-static
+      - --disable-tests
+      - --disable-gtk-doc
+      - --enable-introspection=no
+      - --disable-vala
+    cleanup: ["*.la", "/include", "/lib/pkgconfig", "/libexec", "/share/doc", "/share/gtk-doc"]
+    sources:
+      - type: archive
+        url: https://launchpad.net/libdbusmenu/16.04/16.04.0/+download/libdbusmenu-16.04.0.tar.gz
+        sha256: b9cc4a2acd74509435892823607d966d424bd9ad5d0b00938f27240a1bfa878a
+
+  - name: ayatana-ido
+    buildsystem: cmake-ninja
+    cleanup: ["/include", "/lib/pkgconfig"]
+    sources:
+      - type: git
+        url: https://github.com/AyatanaIndicators/ayatana-ido.git
+        tag: "0.10.4"
+        commit: f968079b09e2310fefc3fc307359025f1c74b3eb
+
+  - name: libayatana-indicator
+    buildsystem: cmake-ninja
+    cleanup: ["/include", "/lib/pkgconfig", "/libexec", "/share"]
+    sources:
+      - type: git
+        url: https://github.com/AyatanaIndicators/libayatana-indicator.git
+        tag: "0.9.5"
+        commit: 0db7877be8c61953b50540183d5932ab159181f1
+
+  - name: libayatana-appindicator
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DENABLE_BINDINGS_MONO=NO
+      - -DENABLE_BINDINGS_VALA=NO
+      - -DENABLE_GTKDOC=NO
+    cleanup: ["/include", "/lib/pkgconfig"]
+    sources:
+      - type: git
+        url: https://github.com/AyatanaIndicators/libayatana-appindicator.git
+        tag: "0.6.1"
+        commit: 836356daa20c833cbc051c77c6b4f97c94de5e61
+
+  - name: lumo
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 apply_extra.sh /app/bin/apply_extra
+      - install -Dm755 lumo.sh /app/bin/lumo
+      - install -Dm644 io.github.stdenis1980.Lumo.desktop -t /app/share/applications
+      - install -Dm644 io.github.stdenis1980.Lumo.metainfo.xml -t /app/share/metainfo
+    sources:
+      # Proton's package, downloaded on the person's computer at install
+      # time. tools/lumo.py keeps the pin. Proton builds Lumo for x86_64 only.
+      - type: extra-data
+        filename: app.deb
+        only-arches: [x86_64]
+        url: https://lumo.protondownload.com/linux/0.5.11/Lumo_0.5.11_amd64.deb
+        sha256: "06e1f6f8115ea88d78d7d519c13af7fdaa4a6f87d97eafbe8c6781a149a01be0"
+        size: 7419268
+      - type: file
+        path: apply_extra.sh
+      - type: file
+        path: lumo.sh
+      - type: file
+        path: io.github.stdenis1980.Lumo.desktop
+      - type: file
+        path: io.github.stdenis1980.Lumo.metainfo.xml

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<component type="desktop-application">
+  <id>io.github.stdenis1980.Lumo</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+
+  <name>Lumo</name>
+  <summary>Private AI assistant by Proton, Switzerland; official app in a Vilna package</summary>
+  <summary xml:lang="uk">Приватний AI-асистент від Proton, Швейцарія; офіційна програма в пакунку системи Вільна</summary>
+
+  <!-- The packager, not the vendor: with the vendor's icon, the vendor's
+       name here reads as an official package in GNOME Software (PR #233). -->
+  <developer id="io.github.stdenis1980">
+    <name>Vilna OS (packaging of the Lumo app by Proton)</name>
+    <name xml:lang="uk">Вільна (пакунок програми Lumo від Proton)</name>
+  </developer>
+
+  <description>
+    <p>
+      Lumo is the AI assistant of Proton AG, a company in Geneva, Switzerland. Proton says it keeps no logs of conversations on its servers, stores chat history with zero-access encryption and does not use conversations to train models. The desktop app adds connectors and schedules to the chat.
+    </p>
+    <p xml:lang="uk">
+      Lumo — AI-асистент компанії Proton AG із Женеви (Швейцарія). Proton каже, що не зберігає журналів розмов на своїх серверах, шифрує історію чатів так, що сам її не прочитає, і не вчить на розмовах моделі. Програма для комп'ютера додає до чату з'єднання з сервісами й розклад завдань.
+    </p>
+    <p>
+      This package is not made by Proton. It is a small wrapper by Vilna OS: when you install it, your computer downloads the Lumo Linux app from lumo.protondownload.com and checks that it is exactly the published file. The app is free software (GPL-3.0). It works with a Proton account; the free plan has limits.
+    </p>
+    <p xml:lang="uk">
+      Цей пакунок зробив не Proton. Це невелика обгортка від системи Вільна: під час встановлення ваш комп'ютер завантажує програму Lumo для Linux з lumo.protondownload.com і перевіряє, що це саме опублікований файл. Програма вільна (GPL-3.0). Працює з обліковим записом Proton; безкоштовний план має обмеження.
+    </p>
+    <p>
+      Your questions go to Proton's servers. In this package Lumo sees only the Downloads folder and the files you choose to attach, and it cannot run commands on your system.
+    </p>
+    <p xml:lang="uk">
+      Ваші запитання йдуть на сервери Proton. У цьому пакунку Lumo бачить лише теку «Завантаження» і файли, які ви самі прикріпите, і не може запускати команди у вашій системі.
+    </p>
+  </description>
+
+  <launchable type="desktop-id">io.github.stdenis1980.Lumo.desktop</launchable>
+  <url type="homepage">https://lumo.proton.me/</url>
+  <url type="vcs-browser">https://github.com/StDenis1980/VilnaOS/tree/main/thirdparty/lumo</url>
+  <url type="bugtracker">https://github.com/StDenis1980/VilnaOS/issues</url>
+
+  <provides>
+    <binary>lumo</binary>
+  </provides>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
+  <requires>
+    <internet>always</internet>
+  </requires>
+  <categories>
+    <category>Office</category>
+    <category>Utility</category>
+    <!-- The Artificial Intelligence category of the Vilna store
+         (obs/packages/gnome-software/vilna-ai-category.patch). -->
+    <category>ArtificialIntelligence</category>
+  </categories>
+  <keywords>
+    <keyword>AI</keyword>
+    <keyword>assistant</keyword>
+    <keyword>chat</keyword>
+    <keyword>Proton</keyword>
+    <keyword>privacy</keyword>
+    <keyword>Europe</keyword>
+  </keywords>
+  <content_rating type="oars-1.1"/>
+
+  <releases>
+    <release version="0.5.11" date="2026-12-01"/>
+  </releases>
+</component>
