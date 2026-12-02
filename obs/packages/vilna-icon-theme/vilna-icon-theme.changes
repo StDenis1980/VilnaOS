@@ -2,9 +2,11 @@
 Wed Dec  2 18:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.3: icons for the light and dark style (request of Denys,
-  2.12.2026). Vilna Classic Dark: the Vilna Classic objects with
-  lighter night-blue bodies and a thin light rim, so they stand out on
-  a dark dock (src/make_classic_dark.py). Vilna Contrast and Vilna
+  2.12.2026). Vilna Classic Dark: the Vilna Classic objects with the
+  colours swapped (decision of Denys): blue becomes light yellow, gold
+  becomes blue, night screens and bodies turn light, Tinta drops are
+  light with the sign in the programme's colour, and a thin light rim
+  sets each object off a dark dock (src/make_classic_dark.py). Vilna Contrast and Vilna
   Contrast Dark: high-contrast icons in one colour, black for the light
   style and white for the dark, thick lines, no gradients or shadows
   (src/make_contrast.py). The Vilna Shell extension (0.20) sets the

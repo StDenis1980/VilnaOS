@@ -1,28 +1,52 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Тема значків Vilna Classic Dark: ті самі предмети, що й у Vilna Classic, для
-темного режиму GNOME (прохання Denys 2.12.2026). Нічні сині тіла предметів
-(калькулятор, термінал, задня стінка теки, флешка) світлішають, щоб не
-зливатися з темним доком, а під кожним предметом, крім тіні, тонкий світлий
-обідок. Розширення Vilna вмикає цю тему разом із темним режимом.
+темного режиму GNOME (прохання Denys 2.12.2026), але кольори навпаки: синє
+стає світло-жовтим, золоте синім, нічні екрани й корпуси світлими, краплі
+Tinta світлими зі знаком кольору програми. Під кожним предметом, крім тіні,
+тонкий світлий обідок. Розширення Vilna вмикає цю тему разом із темним режимом.
 
 Запуск з docs/design/icons/system:
     python3 src/make_classic_dark.py Vilna-Classic-Dark
 """
 import pathlib
+import re
 import sys
 
 import make_classic
 
-# Нічні сині тіла предметів -> світліші. Чорнило (#1F345C) на папері,
-# циферблаті й екрані лишається, бо там тло світле.
-DARK_COLOURS = {
-    "#162A4F": "#2E4F8C",  # низ задньої стінки теки, флешка, Копії
-    "#2A4A85": "#4467A8",  # верх задньої стінки теки
-    "#14243F": "#2C4A80",  # калькулятор, низ «ночі»
-    "#34558F": "#5878B8",  # верх «ночі»
-    "#0D1830": "#24407A",  # основа термінала
-}
+# Кольори навпаки (рішення Denys 2.12.2026): сині корпуси стають світло-жовтими,
+# золоті смуги, ручки й важелі синіми, нічні екрани й корпуси світлими. Так
+# предмети світяться на темному доку, а не зливаються з ним. Чорнило (#1F345C)
+# лишається: на світло-жовтому воно добре видно.
+SWAP = [
+    # синій -> світло-жовтий (передні стінки тек, флешка, Копії, Дозволи)
+    ('stop-color="#8DB2FF"', 'stop-color="#FFF6D2"'),
+    ('stop-color="#3F7BFF"', 'stop-color="#FFE08A"'),
+    ('stop-color="#1E4FC8"', 'stop-color="#E2B445"'),
+    # задня стінка теки — темніше жовта
+    ('stop-color="#2A4A85"', 'stop-color="#D9AE4A"'),
+    ('stop-color="#162A4F"', 'stop-color="#A9801F"'),
+    ('fill="#162A4F"', 'fill="#A9801F"'),
+    # нічні корпуси й екрани (калькулятор, термінал, монітор, установник) -> світлі
+    ('stop-color="#34558F"', 'stop-color="#FFF3C4"'),
+    ('stop-color="#14243F"', 'stop-color="#EBCB72"'),
+    ('fill="#14243F"', 'fill="#C49A33"'),
+    ('fill="#0D1830"', 'fill="#C49A33"'),
+    ('fill="#34558F"', 'fill="#E7C977"'),
+    ('stroke="#34558F"', 'stroke="#E7C977"'),
+    ('fill="#9DBBFF"', 'fill="#2D6BFF"'),
+    # золото -> синій (смуги тек, ручки, важіль диска, кнопки); сонце лишається золотим
+    ('<stop offset="0" stop-color="#FFE29A"/><stop offset=".5" stop-color="#F5C24A"/><stop offset="1" stop-color="#C98A1E"/>',
+     '<stop offset="0" stop-color="#8DB2FF"/><stop offset=".5" stop-color="#3F7BFF"/><stop offset="1" stop-color="#1E4FC8"/>'),
+    ('stroke="#B37A18"', 'stroke="#163A9A"'),
+    ('fill="#F5C24A"', 'fill="#3F7BFF"'),
+    # витиснена емблема на жовтій теці — коричнево-золота
+    ('fill="#1A3E9E"', 'fill="#7A5A10"'),
+    # кремові знаки на жовтому губляться -> чорнило
+    ('fill="#F2E8D5"', 'fill="#1F345C"'),
+    ('stroke="#F2E8D5"', 'stroke="#1F345C"'),
+]
 
 LIGHT_SHADOW = ('<filter id="sh" x="-20%" y="-20%" width="140%" height="150%"><feGaussianBlur in="SourceAlpha" stdDeviation="5"/>'
                 '<feOffset dy="7"/><feComponentTransfer><feFuncA type="linear" slope=".35"/></feComponentTransfer>'
@@ -42,12 +66,23 @@ INDEX_THEME = "# SPDX-License-Identifier: GPL-3.0-or-later\n" + (make_classic.IN
                .replace("Inherits=Vilna,", "Inherits=Vilna-Classic,Vilna,"))
 
 
+def tinta_light_drop(text: str) -> str:
+    """Tinta: a light drop with the sign in the programme's colour (Denys)."""
+    m = re.search(r'fill="url\(#(rt\d)\)"/>', text)
+    if not m:
+        return text
+    k = m.group(1)[1:]
+    text = text.replace(f'fill="url(#r{k})"/>', 'fill="url(#paper)" stroke="url(#c%s)" stroke-width="6"/>' % k, 1)
+    return text.replace('fill="#F2E8D5"', f'fill="url(#c{k})"')
+
+
 def darken(text: str) -> str:
     if LIGHT_SHADOW not in text:
         raise ValueError("make_classic.py changed its shadow filter; update make_classic_dark.py")
     text = text.replace(LIGHT_SHADOW, DARK_SHADOW)
-    for light, dark in DARK_COLOURS.items():
-        text = text.replace(f'"{light}"', f'"{dark}"')
+    text = tinta_light_drop(text)
+    for light, dark in SWAP:
+        text = text.replace(light, dark)
     # Every icon of this theme is new, so each carries its licence (REUSE).
     if not text.startswith("<!-- SPDX"):
         text = "<!-- SPDX-License-Identifier: GPL-3.0-or-later -->\n" + text
