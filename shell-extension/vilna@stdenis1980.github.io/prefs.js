@@ -2,6 +2,7 @@
 //
 // (з) Preferences of the Vilna extension: the desktop widgets, the
 // place for the weather, the sounds (theme, and each sound on or off) and
+// the icons (Vilna style, light and dark sets) and
 // the dock (place, icon size, hiding, transparency, springy icons) and
 // the fingerprint (tries before the password, and whether a
 // key in the TPM unlocks the «Login» keyring after a fingerprint login).
@@ -25,6 +26,7 @@ import {
 import {DISCLAIMER, SITE_URL, alertText} from './lib/alerts.js';
 import {clockText} from './lib/clockInfo.js';
 import {SOUND_EVENTS, SOUND_THEMES, soundText} from './lib/soundTheme.js';
+import {ICON_STYLES, VILNA_ICON_THEMES, iconText, iconThemeFor} from './lib/iconTheme.js';
 import {
     HIDE_MODES, ICON_SIZE_MAX, ICON_SIZE_MIN, ICON_SIZE_STEP, POSITIONS, clampIconSize, dockText, hideKeys, hideMode,
 } from './lib/dock.js';
@@ -253,6 +255,7 @@ export default class VilnaPreferences extends ExtensionPreferences {
         page.add(alerts);
 
         window.add(this._soundsPage(settings));
+        window.add(this._iconsPage(settings));
         window.add(this._dockPage(settings));
         window.add(this._fingerprintPage(window));
     }
@@ -528,6 +531,59 @@ export default class VilnaPreferences extends ExtensionPreferences {
 
     // Sounds (sounds.js, lib/soundTheme.js): the theme, all event sounds on
     // or off (GNOME's own switch), and each sound on or off.
+    // The Vilna icon style (iconTheme.js sets the light or dark theme of it).
+    _iconsPage(settings) {
+        const t = iconText(GLib.get_language_names());
+        const desktop = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
+        const page = new Adw.PreferencesPage({title: t.page, icon_name: 'preferences-desktop-appearance-symbolic'});
+        const group = new Adw.PreferencesGroup({title: t.group, description: t.groupHint});
+        const styles = new Adw.ComboRow({
+            title: t.style,
+            model: Gtk.StringList.new(ICON_STYLES.map(style => t.styles[style])),
+        });
+        const showStyle = () => {
+            const i = ICON_STYLES.indexOf(settings.get_string('icon-style'));
+            styles.selected = i < 0 ? 0 : i;
+        };
+        showStyle();
+        styles.connect('notify::selected', () => {
+            const style = ICON_STYLES[styles.selected];
+            if (style && style !== settings.get_string('icon-style'))
+                settings.set_string('icon-style', style);
+        });
+        group.add(styles);
+        const follow = new Adw.SwitchRow({title: t.follow, subtitle: t.followHint});
+        settings.bind('icons-follow-high-contrast', follow, 'active', Gio.SettingsBindFlags.DEFAULT);
+        group.add(follow);
+        // Another icon theme (chosen with Tweaks or gsettings): say so, as
+        // the switch to light or dark no longer changes the icons.
+        // Activating the row (click, Enter or Space) brings the Vilna icons back.
+        const foreign = new Adw.ActionRow({title: t.foreign, activatable: true});
+        foreign.add_prefix(new Gtk.Image({icon_name: 'dialog-information-symbolic'}));
+        foreign.connect('activated', () => {
+            const a11y = Gio.SettingsSchemaSource.get_default()?.lookup('org.gnome.desktop.a11y.interface', true);
+            desktop.set_string('icon-theme', iconThemeFor({
+                style: settings.get_string('icon-style'),
+                colorScheme: desktop.get_string('color-scheme'),
+                highContrast: a11y?.has_key('high-contrast')
+                    ? new Gio.Settings({settings_schema: a11y}).get_boolean('high-contrast') : false,
+                followHighContrast: settings.get_boolean('icons-follow-high-contrast'),
+            }));
+        });
+        const showForeign = () => {
+            foreign.visible = !VILNA_ICON_THEMES.includes(desktop.get_string('icon-theme'));
+        };
+        showForeign();
+        group.add(foreign);
+        page.add(group);
+        const ids = [
+            [settings, settings.connect('changed::icon-style', showStyle)],
+            [desktop, desktop.connect('changed::icon-theme', showForeign)],
+        ];
+        page.connect('destroy', () => ids.forEach(([object, id]) => object.disconnect(id)));
+        return page;
+    }
+
     _soundsPage(settings) {
         const s = soundText(GLib.get_language_names());
         const sound = new Gio.Settings({schema_id: 'org.gnome.desktop.sound'});

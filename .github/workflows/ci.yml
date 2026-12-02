@@ -187,6 +187,7 @@ jobs:
         run: |
           python3 tools/check_icon_theme.py
           python3 tools/test_check_icon_theme.py
+          python3 tools/test_grok_theme_icons.py
       - name: Branding files are consistent
         run: |
           python3 tools/check_branding.py

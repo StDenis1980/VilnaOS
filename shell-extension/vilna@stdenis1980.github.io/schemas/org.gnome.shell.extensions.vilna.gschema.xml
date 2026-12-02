@@ -165,5 +165,20 @@
       <summary>Sounds turned off</summary>
       <description>Event sounds (freedesktop names, such as device-added) that stay silent whatever the theme. All sounds off is org.gnome.desktop.sound event-sounds.</description>
     </key>
+    <key name="icon-style" type="s">
+      <choices>
+        <choice value="classic"/>
+        <choice value="contrast"/>
+        <choice value="flat"/>
+      </choices>
+      <default>'classic'</default>
+      <summary>Icon style</summary>
+      <description>Vilna icons: classic (real objects), contrast (one colour, black or white) or flat. Each has a light and a dark theme (vilna-icon-theme); the extension sets org.gnome.desktop.interface icon-theme to the one that matches color-scheme. Another icon theme is left alone until a style is picked again.</description>
+    </key>
+    <key name="icons-follow-high-contrast" type="b">
+      <default>true</default>
+      <summary>Contrast icons with High Contrast</summary>
+      <description>When org.gnome.desktop.a11y.interface high-contrast is on, use the contrast icons whatever icon-style says.</description>
+    </key>
   </schema>
 </schemalist>

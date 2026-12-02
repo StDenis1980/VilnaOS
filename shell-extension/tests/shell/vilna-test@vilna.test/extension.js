@@ -747,6 +747,52 @@ async function dockColours(settings) {
     check('dock: back to light', classes(), ['vilna-light']);
 }
 
+// Icons that follow the light or dark style (iconTheme.js, lib/iconTheme.js).
+// run.sh puts the Vilna icon themes in the throwaway home.
+async function iconThemes(settings) {
+    const iface = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
+    const theme = () => iface.get_string('icon-theme');
+    iface.set_string('color-scheme', 'default');
+    iface.set_string('icon-theme', 'Vilna-Classic');
+    await sleep(300);
+    check('icons: classic in the light style', theme(), 'Vilna-Classic');
+    iface.set_string('color-scheme', 'prefer-dark');
+    check('icons: the dark set follows the dark style', await waitFor(() => theme() === 'Vilna-Classic-Dark'), true);
+    settings.set_string('icon-style', 'contrast');
+    check('icons: contrast style, white in the dark', await waitFor(() => theme() === 'Vilna-Contrast-Dark'), true);
+    iface.set_string('color-scheme', 'default');
+    check('icons: contrast style, black in the light', await waitFor(() => theme() === 'Vilna-Contrast'), true);
+    settings.reset('icon-style');
+    check('icons: back to classic', await waitFor(() => theme() === 'Vilna-Classic'), true);
+
+    // Another theme is the person's choice: the style switch leaves it.
+    iface.set_string('icon-theme', 'Adwaita');
+    iface.set_string('color-scheme', 'prefer-dark');
+    await sleep(500);
+    check('icons: another theme stays', theme(), 'Adwaita');
+    // Picking a Vilna style in the Vilna settings brings the Vilna icons back.
+    settings.set_string('icon-style', 'flat');
+    check('icons: a picked style replaces another theme', await waitFor(() => theme() === 'Vilna'), true);
+    settings.set_string('icon-style', 'classic');
+    check('icons: classic again, dark', await waitFor(() => theme() === 'Vilna-Classic-Dark'), true);
+
+    const a11y = Gio.SettingsSchemaSource.get_default()?.lookup('org.gnome.desktop.a11y.interface', true);
+    if (a11y?.has_key('high-contrast')) {
+        const hc = new Gio.Settings({settings_schema: a11y});
+        hc.set_boolean('high-contrast', true);
+        check('icons: High Contrast asks for the contrast set', await waitFor(() => theme() === 'Vilna-Contrast-Dark'), true);
+        settings.set_boolean('icons-follow-high-contrast', false);
+        check('icons: unless the person turned that off', await waitFor(() => theme() === 'Vilna-Classic-Dark'), true);
+        settings.reset('icons-follow-high-contrast');
+        hc.reset('high-contrast');
+        await sleep(300);
+    }
+    settings.reset('icon-style');
+    iface.set_string('color-scheme', 'default');
+    await waitFor(() => theme() === 'Vilna-Classic');
+    iface.reset('icon-theme');
+}
+
 async function dockIcons(settings) {
     // GNOME Shell turns animations off when it draws in software.
     const softwareOnly = !St.Settings.get().enable_animations;
@@ -1092,6 +1138,7 @@ async function run() {
     }
     await dockColours(vilnaSettings());
     await dockIcons(vilnaSettings());
+    await iconThemes(vilnaSettings());
     await widgets();
     await locked();
     await windows();
