@@ -1,4 +1,11 @@
 -------------------------------------------------------------------
+Wed Dec  2 08:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Update to 0.9: enable the user unit vilna-keyring-tpm.service (the
+  «Login» keyring opens with the key in the TPM after a fingerprint
+  login; it does nothing until the person turns it on)
+
+-------------------------------------------------------------------
 Mon Nov 30 10:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Update to 0.8: enable the user timer vilna-deb-update.timer (weekly

@@ -16,7 +16,7 @@ person on the same computer, cannot unseal the key.
 
     vilna-keyring-tpm status            {"on": false, "recovery": false}
     vilna-keyring-tpm on                asks the login password (or --password-stdin)
-    vilna-keyring-tpm unlock            at login (autostart); silent
+    vilna-keyring-tpm unlock            at login (vilna-keyring-tpm.service); silent
     vilna-keyring-tpm off               the keyring goes back to the login password
     vilna-keyring-tpm recover           when the TPM no longer opens the key
 

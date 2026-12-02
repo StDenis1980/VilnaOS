@@ -7,3 +7,8 @@ enable herkos-agent.service
 # Weekly updates of programs installed from .deb files (ADR 0034); the
 # service does nothing until the person has installed one.
 enable vilna-deb-update.timer
+
+# The «Login» keyring opens with the key sealed in the TPM after a
+# fingerprint login; the service does nothing until the person turns it
+# on (vilna-keyring-tpm).
+enable vilna-keyring-tpm.service

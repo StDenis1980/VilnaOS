@@ -10,9 +10,11 @@
 # secret asks for the password. Decision of Denys, 2026-12-01 (option A):
 # the person may turn on, on the «Fingerprint» page, a random key sealed
 # by systemd-creds for their user (TPM and host key) that the keyring is
-# re-encrypted with; the autostart entry unlocks the keyring with it after
-# every login. The password is stored nowhere. Nothing changes in PAM.
-# Off until the person turns it on.
+# re-encrypted with; the user unit vilna-keyring-tpm.service unlocks the
+# keyring with it after every login, before the autostarted programs.
+# The password is stored nowhere. Nothing changes in PAM. Off until the
+# person turns it on; vilna-presets enables the user unit, which does
+# nothing without the key file.
 
 Name:           vilna-keyring-tpm
 Version:        0.1
@@ -21,15 +23,16 @@ Summary:        Unlocks the GNOME Login keyring with a key sealed in the TPM
 License:        GPL-3.0-or-later
 URL:            https://github.com/StDenis1980/VilnaOS
 Source0:        vilna-keyring-tpm
-Source1:        vilna-keyring-tpm.desktop
-BuildRequires:  desktop-file-utils
+Source1:        vilna-keyring-tpm.service
 BuildRequires:  python3-base >= 3.11
+BuildRequires:  systemd-rpm-macros
 Requires:       gnome-keyring
 Requires:       python3-base >= 3.11
 Requires:       python3-gobject
 # systemd-creds --user (user-scoped credentials) came with systemd 256.
 Requires:       systemd >= 256
 BuildArch:      noarch
+%{?systemd_requires}
 
 %description
 vilna-keyring-tpm re-encrypts the «Login» keyring with a random key that
@@ -46,15 +49,19 @@ settings (or runs "vilna-keyring-tpm on").
 
 %install
 install -D -m 0755 %{SOURCE0} %{buildroot}%{_bindir}/vilna-keyring-tpm
-install -D -m 0644 %{SOURCE1} %{buildroot}%{_sysconfdir}/xdg/autostart/vilna-keyring-tpm.desktop
+install -D -m 0644 %{SOURCE1} %{buildroot}%{_userunitdir}/vilna-keyring-tpm.service
 
 %check
-desktop-file-validate %{buildroot}%{_sysconfdir}/xdg/autostart/vilna-keyring-tpm.desktop
 python3 -I %{buildroot}%{_bindir}/vilna-keyring-tpm status
+
+%post
+%systemd_user_post vilna-keyring-tpm.service
+
+%preun
+%systemd_user_preun vilna-keyring-tpm.service
 
 %files
 %{_bindir}/vilna-keyring-tpm
-%dir %{_sysconfdir}/xdg/autostart
-%config %{_sysconfdir}/xdg/autostart/vilna-keyring-tpm.desktop
+%{_userunitdir}/vilna-keyring-tpm.service
 
 %changelog

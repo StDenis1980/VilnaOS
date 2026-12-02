@@ -3,4 +3,7 @@ Tue Dec  1 22:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github
 
 - First package, 0.1: the «Login» keyring unlocked with a key sealed
   by systemd-creds (TPM and host key) after every login, so a
-  fingerprint login no longer leaves it locked; off until turned on
+  fingerprint login no longer leaves it locked; off until turned on.
+  The unlock runs as the user unit vilna-keyring-tpm.service before
+  the autostarted programs (an autostart file with a GNOME phase is
+  skipped by systemd)
