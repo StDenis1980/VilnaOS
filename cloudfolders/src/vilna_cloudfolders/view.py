@@ -33,6 +33,7 @@ def state_title(status: dict[str, Any]) -> str:
         return _("Not signed in yet")
     return {
         "ok": _("Up to date"),
+        "syncing": _("Syncing for the first time; folders kept here may not be complete yet"),
         "paused": _("Paused"),
         "error": _("Something went wrong"),
         "stopped": _("Not running"),

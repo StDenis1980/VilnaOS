@@ -144,6 +144,9 @@ msgstr "Синхронізувати"
 msgid "TB"
 msgstr "ТБ"
 
+msgid "Syncing for the first time; folders kept here may not be complete yet"
+msgstr "Перша синхронізація; теки на пристрої можуть бути ще неповні"
+
 msgid "Sign in to see the folders in the cloud; showing your choices."
 msgstr "Увійдіть, щоб побачити теки в хмарі; показано ваш вибір."
 

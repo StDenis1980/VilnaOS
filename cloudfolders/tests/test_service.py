@@ -142,3 +142,15 @@ def test_sync_service_does_not_start_into_a_folder_in_use(cf, home):
     _other_client(home, f"sync_dir = '{home}/OneDrive'\n")
     with pytest.raises(CloudError, match="another onedrive client"):
         cf.sync_command("onedrive")
+
+
+def test_first_sync_is_not_reported_as_up_to_date(cf, runner):
+    cf.set_mode("Documents", "local")
+    runner.answers["is-active"] = Result(0)
+    runner.answers["ActiveEnterTimestamp"] = Result(0, "@1700000000\n")
+    runner.answers["--since @1700000000"] = Result(0, "Starting a sync with Microsoft OneDrive\n")
+    assert cf.status()["accounts"][0]["state"] == "syncing"
+    runner.answers["--since @1700000000"] = Result(
+        0, "Starting a sync\nSync with Microsoft OneDrive is complete\n"
+    )
+    assert cf.status()["accounts"][0]["state"] == "ok"

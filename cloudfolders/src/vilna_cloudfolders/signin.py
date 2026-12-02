@@ -125,15 +125,32 @@ def sign_in_onedrive(
             if not response_looks_right(answer):
                 raise SignInError("that is not the address the sign-in ends on")
             response.write_text(answer.strip(), encoding="utf-8")
-            try:
-                code = p.wait(timeout=wait)
-            except subprocess.TimeoutExpired:
-                raise SignInError("the sign-in took too long") from None
-            if not (confdir / "refresh_token").is_file():
+            # After the token is written the client goes on to look at the whole
+            # account, which can take hours; the sign-in is done once the token is there.
+            if not _wait_for_token(confdir / "refresh_token", p, wait):
+                code = p.poll()
+                if code is None:
+                    raise SignInError("the sign-in took too long")
                 raise SignInError(f"the sign-in for folders kept here did not finish ({code})")
         finally:
             if p.poll() is None:
                 p.terminate()
+                try:
+                    p.wait(timeout=10)  # reap it, so no defunct process stays behind
+                except subprocess.TimeoutExpired:
+                    p.kill()
+                    p.wait()
+
+
+def _wait_for_token(token: Path, p: subprocess.Popen, wait: float) -> bool:
+    deadline = time.monotonic() + wait
+    while time.monotonic() < deadline:
+        if token.is_file():
+            return True
+        if p.poll() is not None:
+            return token.is_file()
+        time.sleep(0.2)
+    return token.is_file()
 
 
 def _wait_for_link(auth: Path, p: subprocess.Popen, wait: float) -> str | None:

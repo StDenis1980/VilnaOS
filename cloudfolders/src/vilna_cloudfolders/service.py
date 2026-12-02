@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
@@ -44,6 +45,9 @@ QUICK = 20.0
 UPLOAD_TIMEOUT = 40.0  # below the 50 s the MCP server gives one call
 MAX_ERRORS = 5
 MAX_LISTED = 300
+# What the onedrive client logs at the end of a full pass (2.4: "OneDrive", 2.5:
+# "Microsoft OneDrive").
+SYNC_COMPLETE = re.compile(r"Sync with (?:Microsoft )?OneDrive is complete", re.IGNORECASE)
 
 
 class CloudError(Exception):
@@ -154,6 +158,28 @@ class CloudFolders:
             return []
         return [line.strip()[:300] for line in r.stdout.splitlines() if line.strip()]
 
+    def _first_sync_done(self, unit: str) -> bool:
+        """Whether the sync service has finished a full pass since it last started.
+
+        The ``onedrive`` client first walks the whole account; until it logs that a
+        sync is complete, folders kept here may still be missing.
+        """
+        r = self.run(
+            ["systemctl", "--user", "show", "-p", "ActiveEnterTimestamp", "--value",
+             "--timestamp=unix", unit],
+            QUICK,
+        )  # fmt: skip
+        since = r.stdout.strip() if r.returncode == 0 else ""
+        if not since.startswith("@"):
+            return True  # cannot tell; do not claim a sync is running
+        r = self.run(
+            ["journalctl", "--user", "-u", unit, "--since", since, "-o", "cat", "--no-pager"],
+            QUICK,
+        )
+        if r.returncode != 0:
+            return True
+        return SYNC_COMPLETE.search(r.stdout) is not None
+
     @staticmethod
     def signed_in(account: Account) -> dict[str, bool]:
         """Whether each program has a sign-in. The tokens themselves are never read."""
@@ -196,6 +222,8 @@ class CloudFolders:
             state = "paused"
         elif errors:
             state = "error"
+        elif mount_on and sync_on and not self._first_sync_done(sync_unit):
+            state = "syncing"
         elif mount_on and (sync_on or not plan.needs_sync(account)):
             state = "ok"
         else:
