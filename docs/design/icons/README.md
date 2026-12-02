@@ -15,4 +15,4 @@
 
 Gloxi уже бере свої значки з `gloxi/data/icons/`, Копії — у пакеті `vilna-backup` (вікно `vilna-backup-gui`), Хмарні теки — у пакеті `vilna-cloudfolders` (вікно `vilna-cloud-folders-gui`). Значки Встановлення і Дозволів підуть у пакети цих програм, коли в них з'явиться вікно.
 
-Теки, кошик, диски і symbolic-значки Gloxi та Sandro — у темі значків Vilna: [`system/`](system/README.md).
+Теки, кошик, диски і symbolic-значки Gloxi та Sandro — у темі значків Vilna: [`system/`](system/README.md). Тема за замовчуванням Vilna Classic має й об'ємні значки Копій, Встановлення, Дозволів, Хмарних тек і програм GNOME; вони перекривають плоскі значки з цієї теки.
