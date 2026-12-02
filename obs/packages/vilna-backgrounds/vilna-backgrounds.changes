@@ -1,4 +1,18 @@
 -------------------------------------------------------------------
+Tue Dec  1 22:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.4: the Vilna sign moves to the bottom left corner of every
+  wallpaper (Сонце had it in the middle under the dock, Тюльпан at the
+  right, where the Gloxi panel opens), 5 % of the screen height from
+  the left and the bottom edge. Each picture comes in five shapes,
+  3840x2160 (16:9), 3456x2160 (16:10), 3240x2160 (3:2), 2880x2160 (4:3)
+  and 3840x1646 (21:9), cut from the same picture of Dmytro Sizmin (the
+  middle; Тюльпан from the left, so that the flower stays clear of the
+  sign), and vilna-<name>-<style>.xml lists them for GNOME, which shows
+  the shape closest to the monitor. Only the corner of the sign is
+  changed in the pictures; the recipe is in docs/design/wallpapers/README.md.
+
+-------------------------------------------------------------------
 Mon Nov 16 19:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.3: the final wallpapers by Dmytro Sizmin (CC-BY-SA-4.0): the

@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- One picture in five shapes: GNOME (gnome-bg) shows the one whose
+     aspect ratio is closest to the monitor's, so that the Vilna sign keeps
+     the same distance from the left and the bottom edge on every screen. -->
+<background>
+  <static>
+    <duration>8640000.0</duration>
+    <file>
+      <size width="3840" height="2160">/usr/share/backgrounds/vilna/vilna-skhid-dark.jpg</size>
+      <size width="3456" height="2160">/usr/share/backgrounds/vilna/vilna-skhid-dark-16x10.jpg</size>
+      <size width="3240" height="2160">/usr/share/backgrounds/vilna/vilna-skhid-dark-3x2.jpg</size>
+      <size width="2880" height="2160">/usr/share/backgrounds/vilna/vilna-skhid-dark-4x3.jpg</size>
+      <size width="3840" height="1646">/usr/share/backgrounds/vilna/vilna-skhid-dark-21x9.jpg</size>
+    </file>
+  </static>
+</background>

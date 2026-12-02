@@ -6,7 +6,7 @@
 #
 
 Name:           patterns-vilna
-Version:        0.20
+Version:        0.21
 Release:        0
 Summary:        Patterns for Vilna OS
 License:        GPL-3.0-or-later
@@ -167,6 +167,9 @@ Requires:       gnome-disk-utility
 Requires:       orca
 Requires:       xdg-user-dirs-gtk
 Requires:       fprintd
+# After a fingerprint login the «Login» keyring opens with a key sealed in
+# the TPM, when the person turns it on (Denys, 2026-12-01).
+Requires:       vilna-keyring-tpm
 Requires:       gnome-software
 Requires:       wget
 Requires:       gnome-initial-setup
@@ -272,6 +275,10 @@ Requires:       adobe-sourcesanspro-fonts
 Requires:       branding
 Requires:       build-key
 Requires:       fprintd-pam
+# The fingerprint's messages («Place your finger…») in the person's
+# language: openSUSE keeps them in fprintd-lang, which the image does not
+# install by itself (KLX, 2026-12-02: sudo asked in English).
+Requires:       fprintd-lang
 Requires:       gcr-ssh-agent
 Requires:       gstreamer-plugin-pipewire
 Requires:       hicolor-icon-theme-branding-Vilna

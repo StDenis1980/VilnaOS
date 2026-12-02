@@ -9,6 +9,9 @@
 //    the sound theme, one notification after an automatic rollback of an update);
 //  - unlock-dialog: kept enabled while the screen is locked, so the
 //    password field of the lock screen gets the Latin layout too;
+//  - in every mode: the fingerprint hint of the login and lock screens
+//    as one sentence, «Enter your password or place your finger on the
+//    sensor» (loginHint.js);
 //  - gdm: the login screen: the password layout, and the person picked at
 //    once so that a finger on the sensor is enough (loginUser.js).
 
@@ -20,6 +23,7 @@ import {Dock} from './dock.js';
 import {DockLook} from './dockLook.js';
 import {DockMotion} from './dockMotion.js';
 import {KeepAbove} from './keepAbove.js';
+import {LoginHint} from './loginHint.js';
 import {LoginUser} from './loginUser.js';
 import {PanelPlacement} from './panel.js';
 import {PasswordLayout} from './passwordLayout.js';
@@ -36,6 +40,8 @@ export default class VilnaExtension extends Extension {
         this._settings = this.getSettings();
         this._password = new PasswordLayout(this._settings);
         this._password.enable();
+        this._loginHint = new LoginHint();
+        this._loginHint.enable();
         this._userParts = null;
         this._loginUser = null;
         this._sessionId = Main.sessionMode.connect('updated', () => this._syncSessionMode());
@@ -50,6 +56,8 @@ export default class VilnaExtension extends Extension {
         this._stopUserParts();
         this._loginUser?.disable();
         this._loginUser = null;
+        this._loginHint.disable();
+        this._loginHint = null;
         this._password.disable();
         this._password = null;
         this._settings = null;

@@ -1,4 +1,12 @@
 -------------------------------------------------------------------
+Tue Dec  1 22:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 0.27
+- The wallpapers are the picture lists of vilna-backgrounds 0.4
+  (vilna-sonce-light.xml, vilna-sonce-dark.xml), so GNOME picks the
+  shape of the picture that fits the screen.
+
+-------------------------------------------------------------------
 Tue Dec  1 21:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Version 0.26

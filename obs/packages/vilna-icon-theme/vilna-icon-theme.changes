@@ -1,4 +1,18 @@
 -------------------------------------------------------------------
+Tue Dec  1 22:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.2: Vilna Classic draws program icons as real objects, like its
+  folders (decision of Denys, 1.12.2026): Files, Settings, Software,
+  Terminal, Text Editor, Image Viewer, Calculator, Clocks, Weather,
+  System Monitor, Disks, and Vilna's Backups, Installer, Permissions
+  and Cloud folders. The theme wins over hicolor,
+  so Flatpak programs show them too. Drawn by src/classic_apps.py;
+  other companies' logos are not drawn.
+- Tinta Office in Vilna Classic: its five programs as glossy ink drops
+  in their colours, and documents, spreadsheets, presentations, PDF and
+  mail files as paper sheets with an ink blot (src/classic_tinta.py).
+
+-------------------------------------------------------------------
 Mon Nov 23 15:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.1: first package: the Vilna icon theme (Inherits=Adwaita,hicolor)

@@ -368,13 +368,15 @@ def test_the_layer_lists_vilna_programs_including_files_and_backups():
     assert scheme["input_schema"]["properties"]["scheme"]["enum"] == ["light", "dark"]
 
 
-def test_gloxi_does_not_offer_backup_functions_even_when_they_are_listed():
-    # Backups have their own flow in Gloxi and are not turned into functions.
+def test_of_the_backups_the_model_sees_only_their_state_and_a_run_now():
+    # Where backups go, keys and restoring stay in the fixed /backup talk.
     tools = FileTools(Connector(FakeHerkos(listed=listed())), [DOCUMENTS])
     tools.definitions()
     names = {d["function"]["name"] for d in tools.definitions("Make a backup now.")}
-    assert not any(name.startswith("backup_") for name in names)
-    assert BACKUP in NOT_GENERIC
+    backup = {name for name in names if name.startswith("backup_")}
+    assert "backup_run_now" in backup
+    assert backup <= {"backup_status", "backup_run_now"}
+    assert BACKUP not in NOT_GENERIC
 
 
 def test_the_layer_records_calls_answers_like_the_servers_and_can_say_no():
@@ -450,7 +452,10 @@ def test_a_correct_model_lists_snapshots_before_a_rollback():
     assert result.calls[1]["arguments"]["snapshot"] == SNAPSHOT_BEFORE
 
 
-def test_a_correct_model_reads_the_window_before_it_presses_a_button():
+def test_a_correct_model_reads_the_window_before_it_presses_a_button(monkeypatch):
+    # The scripted model reads the window first; the stems picker offers both
+    # functions to it. Which picker offers them is measured by the bench.
+    monkeypatch.setenv("GLOXI_TOOLS_PICKER", "stems")
     server = ScriptedLlamaServer(
         [("atspi_list_windows", reason())],
         [("atspi_read_window", reason(window=WINDOW_ID))],

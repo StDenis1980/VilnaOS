@@ -7,9 +7,9 @@
 
 # Version comes from docs/design/icons/system/VERSION; obs/tools/obs_sync.py fills it in.
 Name:           vilna-icon-theme
-Version:        0.1
+Version:        0.2
 Release:        0
-Summary:        Vilna icon themes: folders, trash, drives and Vilna symbolic icons
+Summary:        Vilna icon themes: folders, trash, drives, program and symbolic icons
 License:        GPL-3.0-or-later
 URL:            https://github.com/StDenis1980/VilnaOS
 Source0:        %{name}-%{version}.tar.gz
@@ -26,9 +26,10 @@ colours of the Vilna logo, and the symbolic icons of Gloxi and Herkos
 (masked data, local or cloud model, consent, key, model, microphone,
 risk levels R0-R4). Everything else comes from Adwaita (Inherits).
 Vilna Classic, a second theme to choose, draws the same folders, trash
-and drives as real objects with depth, highlights and soft shadows, and
-takes the symbolic icons from Vilna. The icons are drawn in code by
-make_icons.py and make_classic.py, with nothing taken from other icon
+and drives as real objects with depth, highlights and soft shadows, draws
+the icons of the GNOME and Vilna programs the same way, and takes the
+symbolic icons from Vilna. The icons are drawn in code by
+make_icons.py, make_classic.py and classic_apps.py, with nothing taken from other icon
 themes.
 
 %prep

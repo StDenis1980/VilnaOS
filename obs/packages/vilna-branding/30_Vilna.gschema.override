@@ -14,16 +14,18 @@ font-antialiasing='rgba'
 icon-theme='Vilna-Classic'
 
 # Vilna wallpapers (vilna-backgrounds): Сонце by default, the light and
-# dark pictures switch with the style. config.sh fails the image build if
+# dark pictures switch with the style. Each is a picture list in five
+# shapes (16:9 to 21:9): GNOME shows the one that fits the screen, so the
+# Vilna sign stays in the same place. config.sh fails the image build if
 # these files are missing.
 [org.gnome.desktop.background]
-picture-uri='file:///usr/share/backgrounds/vilna/vilna-sonce-light.jpg'
-picture-uri-dark='file:///usr/share/backgrounds/vilna/vilna-sonce-dark.jpg'
+picture-uri='file:///usr/share/backgrounds/vilna/vilna-sonce-light.xml'
+picture-uri-dark='file:///usr/share/backgrounds/vilna/vilna-sonce-dark.xml'
 primary-color='#F7F0E3'
 secondary-color='#0D1830'
 
 [org.gnome.desktop.screensaver]
-picture-uri='file:///usr/share/backgrounds/vilna/vilna-sonce-dark.jpg'
+picture-uri='file:///usr/share/backgrounds/vilna/vilna-sonce-dark.xml'
 
 # The screen goes dark (and locks) after 15 minutes without input, not
 # GNOME's 5: in the VM test of Build15.6 it went dark in the first

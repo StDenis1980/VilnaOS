@@ -45,9 +45,16 @@ SETTINGS_TOOL = "org.vilna.mcp.settings"
 SYSTEM_TOOL = "org.vilna.mcp.system"
 ATSPI_TOOL = "org.vilna.mcp.atspi"
 # Built-in tools Gloxi does not turn into generic functions: files has its own
-# (files_*), backup has its own flow in Gloxi and is not offered to the model,
-# and the model never asks for the internet itself (gloxi.network, ADR 0025).
-NOT_GENERIC = frozenset({FILES_TOOL, "org.vilna.mcp.backup", "org.vilna.gloxi.network"})
+# (files_*), and the model never asks for the internet itself (gloxi.network,
+# ADR 0025).
+NOT_GENERIC = frozenset({FILES_TOOL, "org.vilna.gloxi.network"})
+# Vilna programs of which the model sees only some operations. Backups have
+# their own fixed talk (/backup, backup_intro.py) for where they go, keys and
+# restoring; "make a backup now" and "when was the last one" are everyday asks
+# the model may answer (decision 2026-12-01).
+MODEL_OPERATIONS: dict[str, frozenset[str]] = {
+    "org.vilna.mcp.backup": frozenset({"status", "run_now"}),
+}
 # Functions of other programs offered at once (ADR 0017, step 5). Small local
 # models choose worse among many functions; measure on gloxi-bench before raising.
 MAX_PROGRAM_FUNCTIONS = 8
@@ -1143,11 +1150,16 @@ def _program_operations(listed: Sequence[Any]) -> dict[str, ProgramOperation]:
         if not isinstance(t, dict):
             continue
         tool = t.get("tool")
-        if not isinstance(tool, str) or tool in NOT_GENERIC:
+        if not isinstance(tool, str):
             continue
+        if tool in NOT_GENERIC:
+            continue
+        only = MODEL_OPERATIONS.get(tool) if _own_tool(tool) else None
         label = _slug(tool.rsplit(".", 1)[-1]) or "program"
         about = str(t.get("description") or "")
         for op in _items(t.get("operations")):
+            if only is not None and not (isinstance(op, dict) and op.get("name") in only):
+                continue
             p = _program_operation(tool, label, about, op, out)
             if p is not None:
                 out[p.function] = p
