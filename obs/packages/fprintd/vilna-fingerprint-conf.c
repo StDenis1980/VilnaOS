@@ -79,3 +79,11 @@ vilna_fingerprint_conf_read (const char *path, unsigned *tries)
     }
   fclose (file);
 }
+
+unsigned
+vilna_fingerprint_timeout (const char *service)
+{
+  if (service != NULL && strcmp (service, VILNA_FINGERPRINT_LOGIN_SERVICE) == 0)
+    return VILNA_FINGERPRINT_LOGIN_TIMEOUT;
+  return VILNA_FINGERPRINT_TIMEOUT;
+}

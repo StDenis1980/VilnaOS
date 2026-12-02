@@ -47,9 +47,14 @@ main (void)
       fprintf (stderr, "FAIL missing file: got %u\n", tries);
       failures++;
     }
-  if (VILNA_FINGERPRINT_TIMEOUT != UINT_MAX)
+  /* No limit only on the login and lock screens; sudo and the rest 30 s. */
+  if (vilna_fingerprint_timeout ("gdm-fingerprint") != UINT_MAX
+      || vilna_fingerprint_timeout ("sudo") != 30
+      || vilna_fingerprint_timeout ("gdm-password") != 30
+      || vilna_fingerprint_timeout ("gdm-fingerprint-x") != 30
+      || vilna_fingerprint_timeout (NULL) != 30)
     {
-      fprintf (stderr, "FAIL the timeout is not pam_fprintd's no-limit value\n");
+      fprintf (stderr, "FAIL the time limit per PAM service\n");
       failures++;
     }
 

@@ -9,8 +9,9 @@
 # from the upstream release tarball with one Vilna patch: pam_fprintd
 # takes how many tries it gives before the password from
 # /etc/vilna/fingerprint.conf, 5 when the file is missing (upstream: 3,
-# set only on the PAM line), and waits for a finger without a time limit
-# (upstream: 30 seconds). The small sensors of many laptops match the
+# set only on the PAM line), and on the login and lock screens
+# (gdm-fingerprint) waits for a finger without a time limit; sudo, polkit
+# and the rest keep 30 seconds (upstream: 30 everywhere). The small sensors of many laptops match the
 # right finger about 7 times in 10, so 3 tries often ended at the password
 # (Denys, 2026-11-30). After a timeout pam_fprintd returned
 # PAM_AUTHINFO_UNAVAIL and GNOME's login screen took the fingerprint for
