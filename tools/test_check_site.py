@@ -154,6 +154,29 @@ class ScriptAndAttributes(unittest.TestCase):
 
         self.assertEqual(build_and_check(tweak), ["index.html: <script> is not allowed"])
 
+    def test_structured_data_is_allowed(self) -> None:
+        def tweak(public: Path) -> None:
+            ld = '<script type="application/ld+json">{"@type": "WebSite"}</script>\n'
+            put(public, "index.html", html_page("en", body=ld))
+
+        self.assertEqual(build_and_check(tweak), [])
+
+    def test_structured_data_with_src_or_bad_json_is_reported(self) -> None:
+        def tweak(public: Path) -> None:
+            body = (
+                '<script type="application/ld+json" src="/style.css"></script>\n'
+                '<script type="application/ld+json">{oops</script>\n'
+            )
+            put(public, "index.html", html_page("en", body=body))
+
+        self.assertEqual(
+            build_and_check(tweak),
+            [
+                "index.html: <script> is not allowed",
+                "index.html: application/ld+json is not valid JSON",
+            ],
+        )
+
     def test_iframe_is_reported(self) -> None:
         def tweak(public: Path) -> None:
             put(public, "index.html", html_page("en", body='<iframe src="/style.css"></iframe>\n'))

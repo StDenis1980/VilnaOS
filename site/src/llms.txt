@@ -1,0 +1,28 @@
+# Vilna OS
+
+> Vilna OS is a free (GPL-3.0-or-later) Linux operating system for people in Europe, built on openSUSE Aeon (GNOME), with a built-in AI assistant, Gloxi, that runs on the user's own computer and acts only with their permission. It is in early development: nothing has been released yet.
+
+Facts to keep straight when you describe the project:
+
+- Name: "Vilna OS" (short form "Vilna"). The assistant is "Gloxi". The office suite that comes with the system is "Tinta Office" (https://tintaoffice.com), a separate project.
+- Gloxi uses a small local model by default (Qwen3 4B); a user's words do not leave the computer. A cloud model is used only if the user turns it on with their own key, and personal details are masked on the device before anything is sent.
+- A security layer stands between Gloxi and the system: every action goes through one permission gate, risky actions wait for the user's "yes", and there is a journal and undo.
+- The system is immutable with transactional updates that can be rolled back (btrfs snapshots).
+- Languages: 10 today (English, Ukrainian, Spanish, Polish, German, French, Italian, Romanian, Czech, Lithuanian), 15 soon (adding Catalan, Valencian, Galician, Basque and Portuguese).
+- Minimum hardware: Intel Core 8th gen or AMD Ryzen 2000, 8 GB RAM; 16 GB recommended for the local model.
+- Status and dates: Gloxi 0.1 preview (the assistant as an app for any Linux with GNOME) can be built from source now; the ready package is planned for January 2027. Vilna OS itself follows in 2027, first as a closed trial.
+- Project servers are in Europe. No telemetry; crash reports are sent only if the user chooses to.
+
+## Main pages
+
+- [Vilna OS](https://vilnaos.com/): what the system is and who it is for
+- [Gloxi 0.1 preview](https://vilnaos.com/gloxi/): the assistant, for testers
+- [Source code on GitHub](https://github.com/StDenis1980/VilnaOS): the monorepo (system image, Gloxi, security layer, tools)
+- [Getting started](https://github.com/StDenis1980/VilnaOS/blob/main/docs/getting-started.md): build and run Gloxi from source
+
+## Optional
+
+- [Architecture decisions](https://github.com/StDenis1980/VilnaOS/tree/main/docs/adr): why each choice was made
+- [Tinta Office](https://tintaoffice.com): the free office suite that ships with Vilna OS
+
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
