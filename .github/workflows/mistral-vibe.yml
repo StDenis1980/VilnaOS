@@ -61,13 +61,16 @@ jobs:
         run: |
           set -eu
           flatpak install -y --noninteractive --user --bundle mistral-vibe.flatpak
-          check="$HOME/vibe-check"
+          # A folder the sandbox sees under the same path (the runner's
+          # $HOME is not the home folder Flatpak shares).
+          check="$PWD/vibe-check"
           rm -rf "$check"
-          flatpak run --env=VIBE_HOME="$check" "$APP" --version
+          mkdir "$check"
+          flatpak run --filesystem="$check" --env=VIBE_HOME="$check" "$APP" --version
           grep -qx 'enable_telemetry = false' "$check/config.toml"
           # A setting the person made is kept.
           printf 'enable_telemetry = true\n' > "$check/config.toml"
-          flatpak run --env=VIBE_HOME="$check" "$APP" --version
+          flatpak run --filesystem="$check" --env=VIBE_HOME="$check" "$APP" --version
           test "$(cat "$check/config.toml")" = "enable_telemetry = true"
           # The agent's shell is the shim that runs bash on the system.
           flatpak run --command=sh "$APP" -c '
