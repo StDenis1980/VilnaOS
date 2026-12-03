@@ -1,7 +1,7 @@
 -------------------------------------------------------------------
 Wed Dec  2 18:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
-- Version 51.1+vilna2: vilna-ai-category.patch adds an "Artificial
+- Version 51.1+vilna2: vilna-ai-category.py adds an "Artificial
   Intelligence" category to the Explore page, second after Create, for
   apps whose AppStream metadata has the category ArtificialIntelligence
   (AI assistants and AI coding tools); its name uses GNOME Software's

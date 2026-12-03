@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- The icon of the Artificial Intelligence category in the Vilna store
-     (vilna-ai-category.patch): a chat bubble with a four-point spark, drawn
+     (vilna-ai-category.py): a chat bubble with a four-point spark, drawn
      for Vilna in the 128px style of GNOME Software's category icons. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
   <defs>

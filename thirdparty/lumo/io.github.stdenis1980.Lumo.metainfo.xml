@@ -56,7 +56,7 @@
     <category>Office</category>
     <category>Utility</category>
     <!-- The Artificial Intelligence category of the Vilna store
-         (obs/packages/gnome-software/vilna-ai-category.patch). -->
+         (obs/packages/gnome-software/vilna-ai-category.py). -->
     <category>ArtificialIntelligence</category>
   </categories>
   <keywords>

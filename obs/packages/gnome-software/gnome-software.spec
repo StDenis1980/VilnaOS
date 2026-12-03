@@ -40,10 +40,12 @@ Source2:        vilna-layout-search.h
 Source3:        vilna-layout-search-test.c
 # The icon of the Artificial Intelligence category, drawn for Vilna.
 Source4:        vilna-software-category-ai.svg
+# The Artificial Intelligence category, applied in %%prep (anchored edits).
+Source5:        vilna-ai-category.py
 Patch0:         vilna-layout-search.patch
-Patch1:         vilna-ai-category.patch
 
 BuildRequires:  c_compiler
+BuildRequires:  python3-base
 BuildRequires:  fdupes
 BuildRequires:  gtk-doc
 BuildRequires:  itstool
@@ -112,6 +114,7 @@ the GNOME software store.
 %prep
 %autosetup -p1 -n %{name}-%{upstream_version}
 cp %{SOURCE1} %{SOURCE2} src/
+python3 %{SOURCE5}
 
 %build
 # As Tumbleweed (malcontent is off there too).
