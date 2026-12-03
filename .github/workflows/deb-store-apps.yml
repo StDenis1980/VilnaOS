@@ -1,10 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# The extra-data Flatpaks of Antigravity, Kiro and Warp (thirdparty/antigravity,
-# thirdparty/kiro, thirdparty/warp; ADR 0034, path 2): the pins are the newest
+# The extra-data Flatpaks of Antigravity, Kiro, Warp and Lumo
+# (thirdparty/antigravity, thirdparty/kiro, thirdparty/warp; ADR 0034, path 2;
+# thirdparty/lumo, the AI category of 2026-12-02): the pins are the newest
 # release, the wrappers build, and installing each one downloads the pinned
 # .deb, checks it and unpacks a runnable app. Nothing here publishes anything:
 # the apps are not in Vilna's repository.
-name: Antigravity, Kiro and Warp
+name: Antigravity, Kiro, Warp and Lumo
 
 on:
   push:
@@ -13,11 +14,14 @@ on:
       - "thirdparty/antigravity/**"
       - "thirdparty/kiro/**"
       - "thirdparty/warp/**"
+      - "thirdparty/lumo/**"
       - "thirdparty/electron-deb/**"
       - "tools/antigravity.py"
       - "tools/kiro.py"
       - "tools/test_kiro.py"
       - "tools/warp.py"
+      - "tools/lumo.py"
+      - "tools/test_lumo.py"
       - "tools/claude_desktop.py"
       - ".github/workflows/deb-store-apps.yml"
   pull_request:
@@ -25,11 +29,14 @@ on:
       - "thirdparty/antigravity/**"
       - "thirdparty/kiro/**"
       - "thirdparty/warp/**"
+      - "thirdparty/lumo/**"
       - "thirdparty/electron-deb/**"
       - "tools/antigravity.py"
       - "tools/kiro.py"
       - "tools/test_kiro.py"
       - "tools/warp.py"
+      - "tools/lumo.py"
+      - "tools/test_lumo.py"
       - "tools/claude_desktop.py"
       - ".github/workflows/deb-store-apps.yml"
   # Vendors remove old packages: a weekly look tells us when the pins need to
@@ -49,7 +56,8 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 tools/test_kiro.py
-      # Each step runs even when one before it failed, so one log shows all three.
+      - run: python3 tools/test_lumo.py
+      # Each step runs even when one before it failed, so one log shows all four.
       - name: "Antigravity: the pin is the newest version in Google's signed apt index"
         if: always()
         run: python3 tools/antigravity.py latest
@@ -59,17 +67,21 @@ jobs:
       - name: "Warp: the pin is the newest version in Warp's signed apt index"
         if: always()
         run: python3 tools/warp.py latest
+      - name: "Lumo: the pin is the newest stable release in Proton's feed, Proton's SHA-512 checked"
+        if: always()
+        run: python3 tools/lumo.py latest
       - name: The pins are well formed
         if: always()
         run: |
           python3 tools/antigravity.py check
           python3 tools/kiro.py check
           python3 tools/warp.py check
+          python3 tools/lumo.py check
       - name: What the packages carry (.desktop files, URL schemes, program folder)
         if: always()
         run: |
           set -eu
-          for tool in antigravity kiro warp; do
+          for tool in antigravity kiro warp lumo; do
             cp -r thirdparty /tmp/thirdparty-orig
             python3 "tools/$tool.py" latest --write >/dev/null 2>&1 || true
             url="$(sed -n 's|^ *url: \(https:.*\.deb\)$|\1|p' thirdparty/"$tool"/*.yml | head -n 1)"
@@ -92,14 +104,22 @@ jobs:
           - app: antigravity
             id: io.github.stdenis1980.Antigravity
             electron: true
+            image: freedesktop-25.08
           - app: kiro
             id: io.github.stdenis1980.Kiro
             electron: true
+            image: freedesktop-25.08
           - app: warp
             id: io.github.stdenis1980.Warp
             electron: false
+            image: freedesktop-25.08
+          # A Tauri app on the GNOME runtime (WebKitGTK).
+          - app: lumo
+            id: io.github.stdenis1980.Lumo
+            electron: false
+            image: gnome-50
     container:
-      image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-25.08
+      image: ghcr.io/flathub-infra/flatpak-github-actions:${{ matrix.image }}
       options: --privileged
     env:
       APP: ${{ matrix.id }}
@@ -137,6 +157,12 @@ jobs:
             fi
             echo "main program: $(readlink .main), $(du -sh . | cut -f1)"
             ls
+            # Lumo (Tauri): every library it links is in the GNOME runtime
+            # or the wrapper, and the tray library it loads at run time is there.
+            if [ "$(readlink .main)" = lumo-desktop ]; then
+              if ldd .main | grep "not found"; then exit 1; fi
+              test -e /app/lib/libayatana-appindicator3.so.1
+            fi
           '
           loc="$(flatpak info --show-location "$APP")"
           ls "$loc/export/share/applications/$APP.desktop"

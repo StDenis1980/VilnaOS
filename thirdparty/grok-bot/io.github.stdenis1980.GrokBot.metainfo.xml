@@ -56,6 +56,8 @@
   </requires>
   <categories>
     <category>Utility</category>
+    <!-- The Artificial Intelligence category of the Vilna store (vilna-ai-category.py). -->
+    <category>ArtificialIntelligence</category>
   </categories>
   <content_rating type="oars-1.1"/>
 
