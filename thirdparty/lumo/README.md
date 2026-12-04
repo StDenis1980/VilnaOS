@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # Lumo для Linux як Flatpak з extra-data
 
-Обгортка, щоб AI-асистента Lumo від Proton AG (Женева, Швейцарія) можна було поставити на Vilna з магазину. Перша європейська програма нового розділу «Штучний інтелект» (рішення Denys від 2.12.2026, [латка магазину](../../obs/packages/gnome-software/vilna-ai-category.py)).
+Обгортка, щоб AI-асистента Lumo від Proton AG (Женева, Швейцарія) можна було поставити на Vilna з магазину. Перша європейська програма нового розділу «Штучний інтелект» (рішення Denys від 2.12.2026, [латка магазину](../../obs/packages/gnome-software/vilna-store-sections.py)).
 
 ## Що це за програма
 

@@ -23,6 +23,13 @@ sys.path.insert(0, str(STORE_DIR))
 
 import build_store  # after sys.path.insert above
 
+import importlib.util
+
+GS_DIR = ROOT / "obs" / "packages" / "gnome-software"
+_spec = importlib.util.spec_from_file_location("vilna_store_sections", GS_DIR / "vilna-store-sections.py")
+store_sections = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(store_sections)
+
 
 def slot(page="games", position=1, kind="editorial", app="net.supertuxkart.SuperTuxKart",
          start="2026-12-01", end=None, sponsor=None):
@@ -199,6 +206,66 @@ class Sponsored(Base):
         free = [s for s in out["slots"] if s["kind"] != "sponsored"]
         self.assertTrue(paid and all(s.get("label") == "ad" and s["sponsor"]["payer"] for s in paid))
         self.assertTrue(free and all("label" not in s and "sponsor" not in s for s in free))
+
+
+class GnomeSoftwareSections(unittest.TestCase):
+    """vilna-store-sections.py makes GNOME Software show the store's sections (stage 4а)."""
+
+    def test_copy_in_gnome_software_matches(self) -> None:
+        # The gnome-software package builds from its own copy (OBS packages
+        # see only their own files); it must not drift from the original.
+        self.assertEqual((GS_DIR / "vilna-store-sections.toml").read_bytes(),
+                         (STORE_DIR / "sections.toml").read_bytes())
+
+    def test_every_section_but_other_becomes_a_category(self) -> None:
+        sections = store_sections.load_sections(STORE_DIR / "sections.toml")
+        ids = [s["id"] for s in build_store.load(STORE_DIR / "sections.toml")["section"]]
+        self.assertEqual([s["id"] for s in sections], [i for i in ids if i != build_store.OTHER])
+
+    def test_tile_text_reads_on_every_colour(self) -> None:
+        for s in store_sections.load_sections(STORE_DIR / "sections.toml"):
+            for color in s["colors"]:
+                dark = store_sections.darken(color)
+                ratio = store_sections.contrast(1.0, store_sections.luminance(dark))
+                self.assertGreaterEqual(ratio, store_sections.MIN_CONTRAST, (s["id"], color, dark))
+                self.assertLessEqual(store_sections.luminance(dark), store_sections.luminance(color))
+
+    def test_too_many_categories_for_gnome_software(self) -> None:
+        data = build_store.load(STORE_DIR / "sections.toml")
+        data["section"][0]["categories"] = [f"Cat{n}" for n in range(store_sections.FDO_CATS_MAX + 1)]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "sections.toml"
+            path.write_text(_toml(data), encoding="utf-8")
+            with self.assertRaises(SystemExit):
+                store_sections.load_sections(path)
+
+    def test_po_name_only_where_vilna_has_one(self) -> None:
+        entry = '#: src/gs-shell.ui:35\nmsgid "Software"\nmsgstr "{}"\n\nmsgctxt "x"\nmsgid "Software"\nmsgstr "y"\n'
+        with tempfile.TemporaryDirectory() as tmp:
+            uk, ja = Path(tmp) / "uk.po", Path(tmp) / "ja.po"
+            uk.write_text(entry.format("Програми"), encoding="utf-8")
+            ja.write_text(entry.format("ソフトウェア"), encoding="utf-8")
+            store_sections.po_set_name(uk)
+            store_sections.po_set_name(ja)
+            self.assertIn('msgid "Store"\nmsgstr "Крамниця"', uk.read_text(encoding="utf-8"))
+            self.assertIn('msgid "Store"\nmsgstr "ソフトウェア"', ja.read_text(encoding="utf-8"))
+            # The string with a context is another one and stays.
+            self.assertIn('msgctxt "x"\nmsgid "Software"', uk.read_text(encoding="utf-8"))
+
+
+def _toml(data: dict) -> str:
+    """Enough TOML for sections.toml: [[section]] with strings and lists."""
+    def val(v):
+        if isinstance(v, list):
+            return "[" + ", ".join(json.dumps(x, ensure_ascii=False) for x in v) + "]"
+        return json.dumps(v, ensure_ascii=False)
+    out = []
+    for s in data["section"]:
+        out.append("[[section]]")
+        out += [f"{k} = {val(v)}" for k, v in s.items() if k != "title"]
+        out.append("[section.title]")
+        out += [f"{json.dumps(k)} = {val(v)}" for k, v in s["title"].items()]
+    return "\n".join(out) + "\n"
 
 
 if __name__ == "__main__":

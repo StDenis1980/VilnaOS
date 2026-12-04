@@ -1,4 +1,17 @@
 -------------------------------------------------------------------
+Fri Dec  4 09:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 51.1+vilna3 (ADR 0037, stage 4а): vilna-store-sections.py,
+  which replaces vilna-ai-category.py, makes GNOME Software the Vilna
+  store «Крамниця»: the ten sections of vilna-store-sections.toml (a copy
+  of sections.toml of vilna-store-content) instead of the six main
+  categories, named in the 15 main languages of Vilna, with their colours
+  darkened where needed for white text at 4.5:1; the app is named Store
+  in English and Крамниця, Tienda, Sklepik, Laden, Boutique, Bottega,
+  Prăvălie, Krámek, Krautuvėlė, Botiga, Tenda, Denda, Mercearia in the
+  other main languages
+
+-------------------------------------------------------------------
 Wed Dec  2 18:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Version 51.1+vilna2: vilna-ai-category.py adds an "Artificial

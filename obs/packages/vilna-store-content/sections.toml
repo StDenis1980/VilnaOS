@@ -10,6 +10,10 @@
 # 2026-12-02). `colors` — дві барви градієнта позначки й карток розділу.
 #
 # Назви — мовами ADR 0009, усі 15 обов'язкові.
+#
+# Копія для збірки магазину: obs/packages/gnome-software/vilna-store-sections.toml
+# (з неї vilna-store-sections.py робить розділи GNOME Software). Після зміни
+# скопіюйте файл туди; tools/test_store_content.py перевіряє, що вони однакові.
 
 [[section]]
 id = "work"

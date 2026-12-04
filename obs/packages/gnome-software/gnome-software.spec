@@ -15,19 +15,19 @@
 # tried again as the same keys would type in the person's other keyboard
 # layouts, so "ашкуащч" typed with the Ukrainian layout on finds Firefox
 # (Denys, 2026-11-27). The conversion is vilna-layout-search.c: no letter
-# tables, xkbcommon reads each layout from xkeyboard-config. A second patch
-# adds an "Artificial Intelligence" category to the Explore page for AI
-# assistants and AI coding tools (Denys, 2026-12-02): apps whose AppStream
-# metadata has the category ArtificialIntelligence. Both patches are
-# ours to keep: follow Tumbleweed's version (_service) and check that it
-# still applies. "+vilnaN" keeps this build above Tumbleweed's of the
+# tables, xkbcommon reads each layout from xkeyboard-config. A script,
+# vilna-store-sections.py, makes it «Крамниця», the Vilna store (ADR 0037,
+# stage 4а): the sections of the store instead of the main categories of
+# the Explore page, with their names in the main languages of Vilna, and
+# the app named Store / Крамниця. Both are ours to keep: follow
+# Tumbleweed's version (_service) and check that they still apply. "+vilnaN" keeps this build above Tumbleweed's of the
 # same version, so the image takes it.
 
 %define gs_plugin_api 23
 %global upstream_version 51.1
 
 Name:           gnome-software
-Version:        %{upstream_version}+vilna2
+Version:        %{upstream_version}+vilna3
 Release:        0
 Summary:        GNOME Software Store
 License:        GPL-2.0-or-later
@@ -38,10 +38,12 @@ Source0:        %{name}-%{upstream_version}.tar.xz
 Source1:        vilna-layout-search.c
 Source2:        vilna-layout-search.h
 Source3:        vilna-layout-search-test.c
-# The icon of the Artificial Intelligence category, drawn for Vilna.
+# The icon of the Artificial Intelligence section, drawn for Vilna.
 Source4:        vilna-software-category-ai.svg
-# The Artificial Intelligence category, applied in %%prep (anchored edits).
-Source5:        vilna-ai-category.py
+# The sections and the name of the store, applied in %%prep (anchored edits).
+Source5:        vilna-store-sections.py
+# A copy of sections.toml of vilna-store-content (CI checks they match).
+Source6:        vilna-store-sections.toml
 Patch0:         vilna-layout-search.patch
 
 BuildRequires:  c_compiler
@@ -85,9 +87,9 @@ Recommends:     flatpak
 
 %description
 AppStore like management of Applications for your GNOME Desktop.
-This build carries the Vilna patches that also search for what the same
-keys type in the other keyboard layouts and add an Artificial Intelligence
-category for AI assistants and AI coding tools.
+This build is «Крамниця», the Vilna store: its sections by theme with
+names in the main languages of Vilna, the name Store, and a search that
+also tries what the same keys type in the other keyboard layouts.
 
 %package devel
 Summary:        Development files for the GNOME software store
@@ -114,7 +116,7 @@ the GNOME software store.
 %prep
 %autosetup -p1 -n %{name}-%{upstream_version}
 cp %{SOURCE1} %{SOURCE2} src/
-python3 %{SOURCE5}
+python3 %{SOURCE5} %{SOURCE6}
 
 %build
 # As Tumbleweed (malcontent is off there too).
@@ -149,10 +151,11 @@ gcc %{optflags} -Isrc -o vilna-layout-search-test %{SOURCE3} src/vilna-layout-se
 	$(pkg-config --cflags --libs gio-2.0 xkbcommon)
 ./vilna-layout-search-test
 grep -q 'vilna_layout_search_alternatives (self->value)' src/gs-search-page.c
-# The Artificial Intelligence category is in the table, counted, and has
-# its icon.
-grep -q '"ai", map_ai,' lib/gs-desktop-data.c
-grep -q 'GS_DESKTOP_DATA_N_ENTRIES 13' lib/gs-desktop-data.h
+# The sections of the store are in the table and named; the app is the Store.
+grep -q '"ai", map_vilna_ai,' lib/gs-desktop-data.c
+grep -q 'vilna_section_name (category_id)' lib/gs-category.c
+grep -q '^Name=Store$' %{buildroot}%{_datadir}/applications/org.gnome.Software.desktop
+grep -q '^Name\[uk\]=Крамниця$' %{buildroot}%{_datadir}/applications/org.gnome.Software.desktop
 test -f %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/vilna-software-category-ai.svg
 
 %files
