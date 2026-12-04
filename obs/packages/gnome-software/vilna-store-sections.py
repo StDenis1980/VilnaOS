@@ -28,9 +28,8 @@ It changes four things:
   and the metainfo. The other languages of GNOME Software keep their own
   translation of "Software".
 
-The icons of the sections that GNOME Software has no icon for are standard
-icons of the Adwaita theme, and vilna-software-category-ai (installed by the
-spec) for Artificial Intelligence. The tile colours are the two colours of
+The icons of the sections are their marks in the Vilna icon theme
+(vilna-store-<id>-symbolic, vilna-icon-theme 0.6), which the spec requires. The tile colours are the two colours of
 each section, darkened where needed so the white text reads at 4.5:1.
 
 A script, not a patch: each change is anchored on upstream code and fails
@@ -54,19 +53,11 @@ STORE_NAME = {
 }
 LANGUAGES = tuple(STORE_NAME)
 
-# Tile icons. Sections GNOME Software already draws keep its icons.
-ICONS = {
-    "work": "org.gnome.Software.Work",
-    "ai": "vilna-software-category-ai",
-    "development": "org.gnome.Software.Develop",
-    "internet": "org.gnome.Software.Socialize",
-    "creativity": "org.gnome.Software.Create",
-    "music": "applications-multimedia-symbolic",
-    "games": "org.gnome.Software.Play",
-    "learning": "org.gnome.Software.Learn",
-    "privacy": "security-high-symbolic",
-    "system": "applications-system-symbolic",
-}
+# The marks of the sections (vilna-icon-theme 0.6, symbolic/categories): each
+# its own shape, for the tiles and the side panel.
+ICONS = {sid: f"vilna-store-{sid}-symbolic" for sid in (
+    "work", "ai", "development", "internet", "creativity", "music", "games",
+    "learning", "privacy", "system")}
 OTHER = "other"
 UPSTREAM_MAIN = ("create", "work", "play", "socialize", "learn", "develop")
 FDO_CATS_MAX = 15  # GsDesktopMap.fdo_cats[16], NULL-terminated

@@ -1,4 +1,12 @@
 -------------------------------------------------------------------
+Fri Dec  4 11:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 51.1+vilna5 (ADR 0037, stage 4б): the tiles and the side
+  panel show the marks of the sections from vilna-icon-theme 0.6
+  (vilna-store-<id>-symbolic), each its own shape; requires
+  vilna-icon-theme >= 0.6
+
+-------------------------------------------------------------------
 Fri Dec  4 10:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Version 51.1+vilna4 (ADR 0037, stage 4а): the side panel of the

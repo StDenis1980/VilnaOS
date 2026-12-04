@@ -94,7 +94,7 @@ Name=Vilna
 Comment=Vilna folders, trash, drives and Vilna symbolic icons; everything else from Adwaita
 Inherits=Adwaita,hicolor
 Example=folder
-Directories=scalable/places,scalable/devices,scalable/emblems,symbolic/status,symbolic/actions,symbolic/emblems
+Directories=scalable/places,scalable/devices,scalable/emblems,symbolic/status,symbolic/actions,symbolic/emblems,symbolic/apps,symbolic/categories
 
 [scalable/places]
 Context=Places
@@ -137,6 +137,20 @@ Size=16
 MinSize=8
 MaxSize=512
 Type=Scalable
+
+[symbolic/apps]
+Context=Applications
+Size=16
+MinSize=8
+MaxSize=512
+Type=Scalable
+
+[symbolic/categories]
+Context=Categories
+Size=16
+MinSize=8
+MaxSize=512
+Type=Scalable
 """
 
 
@@ -173,6 +187,85 @@ SYMBOLIC = {
     },
 }
 
+
+def _gear(cx: float = 8, cy: float = 8, outer: float = 7.2, inner: float = 5.4,
+          hole: float = 2.3, teeth: int = 8) -> str:
+    """A gear of ``teeth`` flat teeth with a round hole (evenodd)."""
+    import math
+    pts = []
+    step = 2 * math.pi / teeth
+    for i in range(teeth):
+        a = i * step - math.pi / 2
+        for da, r in ((-0.36, inner), (-0.2, outer), (0.2, outer), (0.36, inner)):
+            pts.append(f"{cx + r * math.cos(a + da * step / 0.72 * 0.5):.2f} {cy + r * math.sin(a + da * step / 0.72 * 0.5):.2f}")
+    ring = "M" + " L".join(pts) + "Z"
+    return (f'<path d="{ring} M{cx - hole} {cy} A{hole} {hole} 0 1 0 {cx + hole} {cy} '
+            f'A{hole} {hole} 0 1 0 {cx - hole} {cy}Z" fill-rule="evenodd"/>')
+
+
+def _sparkle(cx: float, cy: float, r: float, waist: float = 0.1) -> str:
+    """A four-point star (the gold spark of the store's bag) as path data."""
+    w = r * waist
+    return (f"M{cx} {cy - r} Q{cx + w} {cy - w} {cx + r} {cy} Q{cx + w} {cy + w} {cx} {cy + r} "
+            f"Q{cx - w} {cy + w} {cx - r} {cy} Q{cx - w} {cy - w} {cx} {cy - r}Z")
+
+
+# «Крамниця» (етап 4б ADR 0037, 4.12.2026, без дизайнера): торбинка магазину і
+# знаки його 11 розділів (sections.toml). Кожен знак — своя форма, тож розділ
+# упізнається й без кольору; у бічній панелі GNOME Software кладе знак білим на
+# колір розділу. Лише заливки й вирізи evenodd.
+SYMBOLIC["apps"] = {
+    # Торбинка з ручкою та іскрою-вирізом, як значок «Крамниці» в Classic.
+    "org.gnome.Software": (
+        '<path d="M4.6 5.5 V4.6 A3.4 3.4 0 0 1 11.4 4.6 V5.5 H9.8 V4.6 A1.8 1.8 0 0 0 6.2 4.6 V5.5Z"/>'
+        f'<path d="M1.5 5.5 H14.5 L13.6 13.9 Q13.5 15 12.4 15 H3.6 Q2.5 15 2.4 13.9Z {_sparkle(8, 10.3, 3.1, 0.13)}" fill-rule="evenodd"/>'),
+}
+SYMBOLIC["categories"] = {
+    # Робота й офіс: портфель.
+    "vilna-store-work": (
+        '<path d="M5 5 V3.5 Q5 2.5 6 2.5 H10 Q11 2.5 11 3.5 V5 H9.6 V4 H6.4 V5Z"/>'
+        '<path d="M2.5 5 H13.5 Q15 5 15 6.5 V8.4 H1 V6.5 Q1 5 2.5 5Z"/>'
+        '<path d="M1 9.6 H6.8 V10.6 H9.2 V9.6 H15 V12.5 Q15 14 13.5 14 H2.5 Q1 14 1 12.5Z"/>'),
+    # Штучний інтелект: велика й мала іскри.
+    "vilna-store-ai": f'<path d="{_sparkle(6.5, 9.5, 5.5)} {_sparkle(12.5, 3.5, 2.5)}"/>',
+    # Розробка: кутові дужки й скісна риска.
+    "vilna-store-development": (
+        '<path d="M5 3.5 L6.4 4.9 L3.3 8 L6.4 11.1 L5 12.5 L0.5 8Z"/>'
+        '<path d="M11 3.5 L15.5 8 L11 12.5 L9.6 11.1 L12.7 8 L9.6 4.9Z"/>'
+        '<path d="M8.9 2.5 L10.3 2.9 L7.1 13.5 L5.7 13.1Z"/>'),
+    # Інтернет і спілкування: хмаринка розмови.
+    "vilna-store-internet": '<path d="M3 1.5 H13 Q15 1.5 15 3.5 V9.5 Q15 11.5 13 11.5 H8.2 L4.5 14.8 V11.5 H3 Q1 11.5 1 9.5 V3.5 Q1 1.5 3 1.5Z"/>',
+    # Творчість: олівець навскіс.
+    "vilna-store-creativity": (
+        '<g transform="rotate(45 8 8)"><path d="M6.4 0.5 H9.6 V11 H6.4Z"/><path d="M6.4 12 H9.6 L8 15.5Z"/></g>'),
+    # Музика й відео: нота.
+    "vilna-store-music": (
+        '<path d="M9.2 2 L14.5 3.4 V6.4 L10.8 5.4 V11.6 H9.2Z"/>'
+        '<path d="M4 11.8 A3 2.2 0 1 0 10 11.8 A3 2.2 0 1 0 4 11.8Z"/>'),
+    # Ігри: ігровий пульт із хрестиком і двома кнопками.
+    "vilna-store-games": (
+        '<path d="M4.5 3.8 H11.5 Q14.8 3.8 15.4 8 L15.8 11 Q16 13 14.3 13 Q13.3 13 12.4 11.8 L11.4 10.4 H4.6 L3.6 11.8 '
+        'Q2.7 13 1.7 13 Q0 13 0.2 11 L0.6 8 Q1.2 3.8 4.5 3.8Z '
+        'M3.9 5.6 H5.1 V6.9 H6.4 V8.1 H5.1 V9.4 H3.9 V8.1 H2.6 V6.9 H3.9Z '
+        'M10.4 6.4 A0.9 0.9 0 1 0 12.2 6.4 A0.9 0.9 0 1 0 10.4 6.4Z '
+        'M12 8.4 A0.9 0.9 0 1 0 13.8 8.4 A0.9 0.9 0 1 0 12 8.4Z" fill-rule="evenodd"/>'),
+    # Навчання й наука: розгорнута книжка.
+    "vilna-store-learning": (
+        '<path d="M0.8 3.2 Q4.4 2.2 7.3 4.2 V14 Q4.4 12.3 0.8 13Z"/>'
+        '<path d="M15.2 3.2 Q11.6 2.2 8.7 4.2 V14 Q11.6 12.3 15.2 13Z"/>'),
+    # Приватність і безпека: замок із замковою щілиною (щит уже мають рівні ризику).
+    "vilna-store-privacy": (
+        '<path d="M4.4 7 V5 A3.6 3.6 0 0 1 11.6 5 V7 H10 V5 A2 2 0 0 0 6 5 V7Z"/>'
+        '<path d="M4.5 7 H11.5 Q13 7 13 8.5 V13.5 Q13 15 11.5 15 H4.5 Q3 15 3 13.5 V8.5 Q3 7 4.5 7Z '
+        'M6.8 10.2 A1.2 1.2 0 1 0 9.2 10.2 A1.2 1.2 0 1 0 6.8 10.2Z M7.4 11.4 H8.6 V13 H7.4Z" fill-rule="evenodd"/>'),
+    # Система й утиліти: шестерня.
+    "vilna-store-system": _gear(),
+    # Інші: три крапки.
+    "vilna-store-other": (
+        '<path d="M1.2 8 A1.8 1.8 0 1 0 4.8 8 A1.8 1.8 0 1 0 1.2 8Z '
+        'M6.2 8 A1.8 1.8 0 1 0 9.8 8 A1.8 1.8 0 1 0 6.2 8Z '
+        'M11.2 8 A1.8 1.8 0 1 0 14.8 8 A1.8 1.8 0 1 0 11.2 8Z"/>'),
+}
 
 # «Хмарні теки» (4.12.2026, без дизайнера, хвиля 4 розд. 4): емблеми стану для
 # Файлів і вікна. Кожен стан — своя форма, а не лише колір: повна хмара з галочкою
