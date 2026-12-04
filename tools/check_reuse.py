@@ -374,6 +374,8 @@ LEGACY: frozenset[tuple[str, str]] = frozenset(
         ("obs/packages/vilna-software-picks/README.md", "no-licence-info"),
         ("obs/packages/vilna-software-picks/vilna-software-picks.changes", "no-licence-info"),
         ("obs/packages/vilna-sound-themes/vilna-sound-themes.changes", "no-licence-info"),
+        ("obs/packages/vilna-store-content/README.md", "no-licence-info"),
+        ("obs/packages/vilna-store-content/vilna-store-content.changes", "no-licence-info"),
         # Reports and lock files carry no header.
         ("reports/Cargo.lock", "no-licence-info"),
         ("reports/README.md", "no-licence-info"),

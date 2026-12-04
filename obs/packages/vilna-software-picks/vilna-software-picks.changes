@@ -1,4 +1,19 @@
 -------------------------------------------------------------------
+Fri Dec  4 13:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 0.7: a pick gets the category X-Vilna-Pick-<section> instead of
+  Featured, so it is highlighted only in its own section of the store
+  (Boxes and Bottles no longer under «Ігри», Denys 2026-12-04).
+
+-------------------------------------------------------------------
+Fri Dec  4 08:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 0.6: the picks follow the 10 sections of the «Крамниця» store
+  (ADR 0037): up to 12 apps per section, default apps not counted
+  (decision of Denys, 2026-12-02..04); 114 apps, 102 on the Explore page.
+  Dropped Rnote, AppFlowy and Logseq; new community builds Meld and Zotero
+
+-------------------------------------------------------------------
 Fri Nov 27 13:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Version 0.5: Zed (dev.zed.Zed, community build on Flathub) instead of

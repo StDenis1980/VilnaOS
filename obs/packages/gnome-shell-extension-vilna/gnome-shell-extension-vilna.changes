@@ -1,7 +1,7 @@
 -------------------------------------------------------------------
-Fri Dec  4 12:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+Fri Dec  4 14:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
-- 0.24: desktop widgets, stage 3: the modes of the panel (decisions of
+- 0.25: desktop widgets, stage 3: the modes of the panel (decisions of
   Denys, 4.12.2026). widgets-mode: always (on the desktop under the
   windows; widgets-above-windows draws it over them), hidden (only a
   «tiles» tab on the left edge, with the panel's own background) and
@@ -11,6 +11,15 @@ Fri Dec  4 12:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github
   it the keyboard; Escape or a click outside puts it back.
   widgets-reveal-on-hover opens it when the pointer reaches the tab or
   the strip. A «Panel» group in the settings, in the 15 languages.
+
+-------------------------------------------------------------------
+Fri Dec  4 13:45:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.24: the dock button «Show Apps» is called «Apps», in Ukrainian
+  «Програми» (decision of Denys, 2.12.2026, ADR 0037), in the 15
+  languages of Vilna; the store itself becomes «Крамниця». The label
+  and the accessible name change in GNOME's dash and in Dash to Dock;
+  «Unpin» while dragging and other languages keep GNOME's words.
 
 -------------------------------------------------------------------
 Fri Dec  4 11:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
