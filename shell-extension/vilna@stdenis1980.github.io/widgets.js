@@ -3,9 +3,12 @@
 // (з) Desktop widgets (docs/design/desktop/README.md): a column of cards
 // on the left of the desktop, above the wallpaper and under every window.
 // The clock and date with the next alarm and other time zones
-// (clockCard.js), Gloxi (a question goes to the Gloxi app), today in
-// the calendar (GNOME's own calendar server, nothing leaves the computer),
-// the weather and the state of Копії (vilna-backup's own log).
+// (clockCard.js), Gloxi (a short message from it and a field whose
+// question goes to the Gloxi side panel), today in the calendar (GNOME's
+// own calendar server, nothing leaves the computer), the weather and the
+// state of Копії (vilna-backup's own log). Each card can be turned off and
+// the order changed (widgets-order, widget-*); a right click on the
+// column, or the Menu key on a card, offers the preferences.
 //
 // The weather is for the capital of the system's country unless the
 // person picked a place in the preferences (lib/widgets.js says why): the
@@ -17,17 +20,20 @@ import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import GnomeDesktop from 'gi://GnomeDesktop';
+import Pango from 'gi://Pango';
 import Shell from 'gi://Shell';
 import Soup from 'gi://Soup?version=3.0';
 import St from 'gi://St';
 
 import * as Calendar from 'resource:///org/gnome/shell/ui/calendar.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {
-    REFRESH_MINUTES, RETRY_MINUTES, askArgv, backupWhen, forecastUrl, homeCountry, lastBackup,
-    parseForecast, todayEvents, weatherPlace, weatherScene, widgetText,
+    CARD_KEYS, REFRESH_MINUTES, RETRY_MINUTES, askArgv, backupWhen, cardOrder, forecastUrl, gloxiMessage,
+    homeCountry, lastBackup, parseForecast, todayEvents, weatherPlace, weatherScene, widgetText,
 } from './lib/widgets.js';
+import {isGloxiSource} from './lib/gloxiPanel.js';
 import {clockText} from './lib/clockInfo.js';
 import {skyColours} from './lib/weatherSky.js';
 import {ClockCard} from './clockCard.js';
@@ -66,11 +72,13 @@ function readText(path) {
 }
 
 export class Widgets {
-    // dir: the extension's directory, for alertZones.js.
-    constructor(settings, openPreferences, dir) {
+    // dir: the extension's directory, for alertZones.js; ask(text): hands
+    // a question to the Gloxi side panel, false when the panel is off.
+    constructor(settings, openPreferences, dir, ask = null) {
         this._settings = settings;
         this._openPreferences = openPreferences;
         this._dir = dir;
+        this._askPanel = ask;
         this._root = null;
     }
 
@@ -78,6 +86,8 @@ export class Widgets {
         this._text = widgetText(GLib.get_language_names());
         this._settingsIds = ['changed::widgets', 'changed::weather', 'changed::weather-location']
             .map(signal => this._settings.connect(signal, () => this._sync()));
+        for (const key of ['widgets-order', ...Object.values(CARD_KEYS)].filter(k => k !== 'weather'))
+            this._settingsIds.push(this._settings.connect(`changed::${key}`, () => this._arrange()));
         this._sync();
     }
 
@@ -100,7 +110,7 @@ export class Widgets {
         }
         if (!this._root)
             this._show();
-        this._weatherCard.visible = this._settings.get_boolean('weather');
+        this._arrange();
         this._refreshWeather();
         this._alerts.update();
     }
@@ -115,24 +125,19 @@ export class Widgets {
         this._clock = new ClockCard(this._settings, clockText(GLib.get_language_names()), this._dir);
         this._root.add_child(this._clock.actor);
 
-        // Gloxi: the field opens Gloxi; a suggestion asks it at once.
+        // Gloxi: a short message from it, and a field; Enter sends the
+        // question to the Gloxi side panel (or the Gloxi app without it).
         const gloxi = card('vilnaGloxiWidget', t.gloxi);
-        gloxi.add_child(label(t.help, 'vilna-widget-heading'));
-        const field = new St.Button({style_class: 'vilna-widget-field', x_expand: true,
-            child: new St.Label({text: t.askPlaceholder, x_align: Clutter.ActorAlign.START, x_expand: true})});
-        field.connect('clicked', () => this._launch(GLOXI));
-        gloxi.add_child(field);
-        // Two suggestions to a row, as in the mockup: long words fit.
-        let chips = null;
-        t.chips.forEach((question, i) => {
-            if (i % 2 === 0) {
-                chips = new St.BoxLayout({style_class: 'vilna-widget-chips'});
-                gloxi.add_child(chips);
-            }
-            const chip = new St.Button({label: question, style_class: 'vilna-widget-chip'});
-            chip.connect('clicked', () => this._ask(question));
-            chips.add_child(chip);
+        this._gloxiMessage = label('', 'vilna-widget-message');
+        this._gloxiMessage.clutter_text.set({line_wrap: true, ellipsize: Pango.EllipsizeMode.NONE});
+        gloxi.add_child(this._gloxiMessage);
+        this._gloxiEntry = new St.Entry({
+            style_class: 'vilna-widget-field', hint_text: t.askPlaceholder, can_focus: true, x_expand: true,
         });
+        this._gloxiEntry.clutter_text.connect('activate', () => this._askFromCard());
+        this._gloxiEntry.clutter_text.accessible_name = t.askPlaceholder;
+        gloxi.add_child(this._gloxiEntry);
+        this._gloxi = gloxi;
         this._root.add_child(gloxi);
 
         // Today in the calendar.
@@ -178,6 +183,46 @@ export class Widgets {
         const backup = card('vilnaBackupWidget');
         backup.add_child(backupButton);
         this._root.add_child(backup);
+
+        this._cards = {
+            clock: this._clock.actor, gloxi, calendar: this._events, weather: this._weatherCard, backup,
+        };
+        this._arrange();
+
+        // A right click on the column, or the Menu key (Shift+F10) on a
+        // card: «Set up the widgets…».
+        this._root.reactive = true;
+        this._root.connect('button-press-event', (_a, event) => {
+            if (event.get_button() !== Clutter.BUTTON_SECONDARY)
+                return Clutter.EVENT_PROPAGATE;
+            this._openMenu(...event.get_coords());
+            return Clutter.EVENT_STOP;
+        });
+        this._root.connect('key-press-event', (_a, event) => {
+            const key = event.get_key_symbol();
+            const shift = (event.get_state() & Clutter.ModifierType.SHIFT_MASK) !== 0;
+            if (key !== Clutter.KEY_Menu && !(shift && key === Clutter.KEY_F10))
+                return Clutter.EVENT_PROPAGATE;
+            const focus = global.stage.key_focus;
+            const [x, y] = focus && this._root.contains(focus) ? focus.get_transformed_position() : this._root.get_transformed_position();
+            this._openMenu(x, y);
+            return Clutter.EVENT_STOP;
+        });
+        this._menuAnchor = new St.Widget({width: 1, height: 1, opacity: 0});
+        Main.uiGroup.add_child(this._menuAnchor);
+        this._menu = new PopupMenu.PopupMenu(this._menuAnchor, 0, St.Side.TOP);
+        this._menu.addAction(t.customise, () => this._openPreferences?.());
+        Main.uiGroup.add_child(this._menu.actor);
+        this._menu.actor.hide();
+        this._menuManager = new PopupMenu.PopupMenuManager(this._menuAnchor);
+        this._menuManager.addMenu(this._menu);
+
+        // Gloxi's own notifications, for the message on its card.
+        this._notice = null;
+        this._sources = new Map();
+        this._trayIds = [Main.messageTray.connect('source-added', (_t, source) => this._watchSource(source))];
+        for (const source of Main.messageTray.getSources?.() ?? [])
+            this._watchSource(source);
 
         // The wallpapers live in their own group inside the window group, at
         // its bottom; the widgets go on top of them there, so that every
@@ -252,6 +297,18 @@ export class Widgets {
         this._calendar.disconnect(this._calendarId);
         this._calendar.destroy();
         this._calendar = null;
+        this._trayIds.forEach(id => Main.messageTray.disconnect(id));
+        this._trayIds = [];
+        for (const [source, ids] of this._sources)
+            ids.forEach(id => source.disconnect(id));
+        this._sources.clear();
+        this._menuManager.removeMenu(this._menu);
+        this._menu.destroy();
+        this._menu = null;
+        this._menuAnchor.destroy();
+        this._menuAnchor = null;
+        this._cards = null;
+        this._gloxi = this._gloxiMessage = this._gloxiEntry = null;
         if (this._backupMonitor) {
             this._backupMonitor.disconnect(this._backupMonitorId);
             this._backupMonitor.cancel();
@@ -307,6 +364,7 @@ export class Widgets {
     _tick() {
         const now = GLib.DateTime.new_now_local();
         this._clock.tick(this._interface.get_string('clock-format') === '12h');
+        this._syncMessage();
         // A new day: today's events change too.
         if (this._day !== now.get_day_of_year()) {
             this._day = now.get_day_of_year();
@@ -324,6 +382,8 @@ export class Widgets {
         const end = new Date(begin.getTime() + 86400000);
         this._calendar.requestRange(begin, end);
         const events = todayEvents(this._calendar.getEvents(begin, end), now);
+        this._todayEvents = events;
+        this._syncMessage();
         this._eventList.destroy_all_children();
         if (!events.length) {
             this._eventList.add_child(label(this._text.nothing, 'vilna-widget-line'));
@@ -420,6 +480,8 @@ export class Widgets {
     _showWeather(place, forecast) {
         const t = this._text;
         const scene = place ? weatherScene(forecast) : null;
+        this._weatherNow = scene ? {temp: forecast.temp, kind: t.kinds[scene.index]} : null;
+        this._syncMessage();
         this._setSky(scene);
         if (!place) {
             this._temp.text = '—';
@@ -469,6 +531,77 @@ export class Widgets {
             app.activate();
         else
             console.warn(`Vilna widgets: ${desktopId} is not installed`);
+    }
+
+    // Each card in widgets-order, shown when its key is on.
+    _arrange() {
+        if (!this._cards)
+            return;
+        cardOrder(this._settings.get_strv('widgets-order')).forEach((id, i) => {
+            const actor = this._cards[id];
+            this._root.set_child_at_index(actor, i);
+            actor.visible = this._settings.get_boolean(CARD_KEYS[id]);
+        });
+    }
+
+    _openMenu(x, y) {
+        if (!this._menu)
+            return;
+        this._menuAnchor.set_position(Math.round(x), Math.round(y));
+        this._menu.open(true);
+    }
+
+    _watchSource(source) {
+        if (this._sources.has(source) || !isGloxiSource(source?.policy?.id ?? source?.app?.get_id?.()))
+            return;
+        this._sources.set(source, [
+            source.connect('notification-added', (_s, notification) => {
+                this._notice = {
+                    title: notification.title ?? '',
+                    body: notification.body ?? notification.bannerBodyText ?? '',
+                    time: new Date(),
+                };
+                this._syncMessage();
+            }),
+            source.connect('destroy', () => this._sources?.delete(source)),
+        ]);
+    }
+
+    // For the headless test.
+    get gloxiCard() {
+        return this._gloxi ? {message: this._gloxiMessage.text, entry: this._gloxiEntry} : null;
+    }
+
+    _syncMessage() {
+        if (!this._gloxiMessage)
+            return;
+        const time = d => GLib.DateTime.new_from_unix_local(Math.floor(d.getTime() / 1000)).format('%H:%M');
+        const {text, fromGloxi} = gloxiMessage({
+            now: new Date(), notice: this._notice, events: this._todayEvents ?? [], weather: this._weatherNow ?? null,
+            time, t: this._text,
+        });
+        this._gloxiMessage.text = text;
+        if (fromGloxi)
+            this._gloxiMessage.add_style_class_name('vilna-widget-message-gloxi');
+        else
+            this._gloxiMessage.remove_style_class_name('vilna-widget-message-gloxi');
+    }
+
+    // Enter in the card's field: the side panel takes the question when it
+    // is on; else the Gloxi app asks it.
+    _askFromCard() {
+        const text = this._gloxiEntry.get_text().trim();
+        if (!text)
+            return;
+        let handled = false;
+        try {
+            handled = Boolean(this._askPanel?.(text));
+        } catch (e) {
+            console.warn(`Vilna widgets: the Gloxi panel did not take the question: ${e.message}`);
+        }
+        if (!handled)
+            this._ask(text);
+        this._gloxiEntry.set_text('');
     }
 
     _ask(question) {
