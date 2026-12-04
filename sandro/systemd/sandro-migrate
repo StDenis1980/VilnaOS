@@ -1,0 +1,39 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Sandro was called Herkos until December 2026 (docs/adr/README.md). On a
+# computer installed before the rename, each person's permissions and
+# Mitos journal are still in /var/lib/herkos, owned by the old system
+# user herkos. Move them once, before sandrod starts, so nobody loses a
+# permission or the history of what Gloxi did. The settings in
+# /etc/herkos/config.toml (written by hand, not by a package) move too.
+# Nothing here runs again: without /var/lib/herkos the unit is skipped.
+set -eu
+
+old=/var/lib/herkos
+new=/var/lib/sandro
+
+if [ -d "$old" ] && [ ! -L "$old" ]; then
+    # An empty /var/lib/sandro (a start of sandrod before this unit
+    # existed) may go; one with content stays, and so does the old folder.
+    if [ -d "$new" ] && [ -z "$(ls -A "$new")" ]; then
+        rmdir "$new"
+    fi
+    if [ ! -e "$new" ]; then
+        mv "$old" "$new"
+        chown -R sandro:sandro "$new"
+        chmod 0700 "$new"
+        if command -v restorecon >/dev/null 2>&1; then
+            restorecon -R "$new" || :
+        fi
+        echo "sandro-migrate: moved $old to $new"
+    else
+        echo "sandro-migrate: both $old and $new hold data; left $old as it is" >&2
+    fi
+fi
+
+if [ -f /etc/herkos/config.toml ] && [ ! -e /etc/sandro/config.toml ]; then
+    install -d -m 0755 /etc/sandro
+    cp -p /etc/herkos/config.toml /etc/sandro/config.toml
+    echo "sandro-migrate: copied /etc/herkos/config.toml to /etc/sandro/config.toml"
+fi

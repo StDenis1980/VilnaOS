@@ -41,7 +41,7 @@ in Vilna's own Flatpak repository, describes them (developer, verification,
 licence, size, Flatpak permissions) and installs, updates and removes them
 through libflatpak. Apps from «Рекомендовано Vilna» come first. It cannot
 add a source of apps or install from a file. Only Sandro starts it
-(vilna-mcp-apps@.service in the herkos package), as the system user
+(vilna-mcp-apps@.service in the sandro package), as the system user
 vilna-apps, whom polkit lets install, update and remove apps from Flathub
 and Vilna only. The second server, vilna-mcp-launcher, opens an installed
 app for the person.

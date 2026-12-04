@@ -2,7 +2,7 @@
 //! The system manifest catalogue (ADR 0017, step 1), same rules as
 //! `ManifestRegistry.installed` in Sandro-lite.
 //!
-//! A catalogue file is read only if nobody but root or this herkosd can change
+//! A catalogue file is read only if nobody but root or this sandrod can change
 //! it. A file that is not trusted, malformed, too big, or names a tool Sandro
 //! already knows is skipped and reported: the tool stays unknown, so denied.
 //! Built-in manifests always win.
@@ -12,20 +12,20 @@ use std::io::Read;
 use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
 use std::path::{Path, PathBuf};
 
-use herkos_core::manifest::{ManifestError, Registry, parse_manifest_str};
+use sandro_core::manifest::{ManifestError, Registry, parse_manifest_str};
 
-pub const SYSTEM_MANIFEST_DIR: &str = "/usr/share/herkos/manifests";
+pub const SYSTEM_MANIFEST_DIR: &str = "/usr/share/sandro/manifests";
 pub const MAX_MANIFEST_FILES: usize = 256;
 pub const MAX_MANIFEST_BYTES: u64 = 64 * 1024;
 
-/// The built-in manifests plus the catalogue (`HERKOS_MANIFEST_DIR`, or the system one).
+/// The built-in manifests plus the catalogue (`SANDRO_MANIFEST_DIR`, or the system one).
 pub fn installed() -> Result<Registry, ManifestError> {
-    let dir = std::env::var_os("HERKOS_MANIFEST_DIR")
+    let dir = std::env::var_os("SANDRO_MANIFEST_DIR")
         .filter(|d| !d.is_empty())
         .map_or_else(|| PathBuf::from(SYSTEM_MANIFEST_DIR), PathBuf::from);
     let mut registry = Registry::builtin()?;
     for problem in add_catalogue(&mut registry, &dir, false) {
-        eprintln!("herkosd: manifest catalogue: {problem}");
+        eprintln!("sandrod: manifest catalogue: {problem}");
     }
     Ok(registry)
 }
@@ -38,7 +38,7 @@ pub fn system_root_only() -> (Registry, Vec<String>) {
     (registry, problems)
 }
 
-/// Only root (or, unless `root_only`, this herkosd) owns it, and neither
+/// Only root (or, unless `root_only`, this sandrod) owns it, and neither
 /// group nor others may write.
 fn trusted(meta: &Metadata, root_only: bool) -> bool {
     let euid = rustix::process::geteuid().as_raw();
@@ -119,7 +119,7 @@ mod tests {
 
     fn temp(name: &str) -> PathBuf {
         let dir =
-            std::env::temp_dir().join(format!("herkosd-catalogue-{name}-{}", std::process::id()));
+            std::env::temp_dir().join(format!("sandrod-catalogue-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).expect("temp dir");
         fs::set_permissions(&dir, fs::Permissions::from_mode(0o755)).expect("chmod");
@@ -147,7 +147,7 @@ mod tests {
     #[test]
     fn a_missing_folder_is_no_problem() {
         let mut r = Registry::builtin().expect("builtin");
-        assert!(add_catalogue(&mut r, Path::new("/nonexistent/herkos"), false).is_empty());
+        assert!(add_catalogue(&mut r, Path::new("/nonexistent/sandro"), false).is_empty());
     }
 
     #[test]

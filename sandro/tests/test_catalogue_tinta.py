@@ -1,15 +1,15 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The catalogue Vilna ships (herkos/catalogue, package herkos-manifests):
+"""The catalogue Vilna ships (sandro/catalogue, package sandro-manifests):
 the Tinta Office programs (ADR 0017, stage 2, step 7)."""
 
 from pathlib import Path
 
 import pytest
 
-from herkos.manifest import EXT_PREFIX, MAX_MANIFEST_BYTES, ManifestRegistry, load_manifest
-from herkos.policy import SessionState, assess
-from herkos.request import parse_request
-from herkos.risk import Level
+from sandro.manifest import EXT_PREFIX, MAX_MANIFEST_BYTES, ManifestRegistry, load_manifest
+from sandro.policy import SessionState, assess
+from sandro.request import parse_request
+from sandro.risk import Level
 
 CATALOGUE = Path(__file__).resolve().parents[1] / "catalogue"
 TINTA = {

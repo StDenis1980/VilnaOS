@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Tools that act as the person, started by systemd (ADR 0013, step 6).
 //!
-//! The system `herkosd` has no right to become anybody. For each person it
+//! The system `sandrod` has no right to become anybody. For each person it
 //! asks systemd to start fixed template units, `vilna-mcp-files@<uid>.service`
 //! and `vilna-mcp-backup@<uid>.service`, which run the tool as that uid in a
-//! sandbox (`herkos/systemd/`). The polkit rule lets the user `herkos` start
+//! sandbox (`sandro/systemd/`). The polkit rule lets the user `sandro` start
 //! and stop only these units, and only for people's uids.
 //!
-//! The tool's stdin and stdout are a connection to a socket `herkosd` listens
-//! on in `/run/herkos-tools/<uid>/` (`StandardInput=file:` of the unit). The
+//! The tool's stdin and stdout are a connection to a socket `sandrod` listens
+//! on in `/run/sandro-tools/<uid>/` (`StandardInput=file:` of the unit). The
 //! socket is `0600`, so the person's own programs cannot pose as the tool.
 //! The files tool reads its allowed folders from `files.args` next to it
-//! (`@file` arguments): readable by the tool, writable only by `herkosd`.
+//! (`@file` arguments): readable by the tool, writable only by `sandrod`.
 
 use std::fs;
 use std::io::ErrorKind;
@@ -32,7 +32,7 @@ const CONNECT_TIMEOUT: Duration = Duration::from_secs(15);
 
 #[derive(Clone)]
 pub struct Units {
-    /// `RuntimeDirectory=herkos-tools` of herkosd.service.
+    /// `RuntimeDirectory=sandro-tools` of sandrod.service.
     pub dir: PathBuf,
     /// Runs as `<start> start --no-block <unit>`: `systemctl`, or a stand-in in tests.
     pub start: PathBuf,
@@ -66,18 +66,18 @@ impl Units {
         let dir = self.dir.join(uid.to_string());
         // 0711: the tool may read its files.args, nobody may list the folder.
         if let Err(e) = private_dir(&self.dir, 0o711).and_then(|()| private_dir(&dir, 0o711)) {
-            eprintln!("herkosd: no tools for {}: {e}", person.account.name);
+            eprintln!("sandrod: no tools for {}: {e}", person.account.name);
             return Box::new(tools);
         }
         // Undo backups belong to the person: they are copies of their files.
         let backups = person
             .account
             .home
-            .join(".local/state/herkos/backups/files");
+            .join(".local/state/sandro/backups/files");
         let Ok(manifests) = crate::catalogue::installed() else {
             return Box::new(tools);
         };
-        // From the manifests (ADR 0017). polkit lets herkos start only the
+        // From the manifests (ADR 0017). polkit lets sandro start only the
         // units it knows, so a manifest cannot make it start anything else.
         let programs = crate::programs::ProgramStore::new(&config.state_dir.join("programs.json"));
         for manifest in manifests.iter() {
@@ -109,14 +109,14 @@ impl Units {
             };
             match started {
                 Ok(t) => tools.add_relaunching(t, self.relaunch(name, unit, uid, &dir)),
-                Err(e) => eprintln!("herkosd: {name} for {}: {e}", person.account.name),
+                Err(e) => eprintln!("sandrod: {name} for {}: {e}", person.account.name),
             }
         }
         Box::new(tools)
     }
 
     /// Stops what is left of a tool that broke (it may hang rather than
-    /// exit), then starts its unit again. polkit lets `herkos` stop and start
+    /// exit), then starts its unit again. polkit lets `sandro` stop and start
     /// these units, not restart them.
     fn relaunch(&self, name: &str, unit: &str, uid: u32, dir: &Path) -> mcp::Relaunch {
         let units = self.clone();
@@ -141,7 +141,7 @@ impl Units {
             Ok(_) => return Err(format!("{} is not a socket", socket.display())),
             Err(_) => {}
         }
-        // Born 0600: only herkosd and systemd (root) can connect.
+        // Born 0600: only sandrod and systemd (root) can connect.
         let old = rustix::process::umask(rustix::fs::Mode::from_raw_mode(0o177));
         let bound = UnixListener::bind(&socket);
         rustix::process::umask(old);

@@ -3,7 +3,7 @@
 only through its socket, the way Gloxi does (ADR 0003, ADR 0005).
 
     uv run pytest conformance                                  # Sandro-lite
-    HERKOS_SERVE="rs/target/debug/herkosd serve --confirm deny" \\
+    SANDRO_SERVE="rs/target/debug/sandrod serve --confirm deny" \\
         uv run pytest conformance                              # Sandro in Rust
 
 The program gets private XDG folders and a config that allows one folder and
@@ -27,11 +27,11 @@ from pathlib import Path
 import pytest
 
 PROTOCOL = "0.1"
-DEFAULT_SERVE = [sys.executable, "-m", "herkos", "serve", "--confirm", "deny"]
+DEFAULT_SERVE = [sys.executable, "-m", "sandro", "serve", "--confirm", "deny"]
 
 
 def serve_command() -> list[str]:
-    value = os.environ.get("HERKOS_SERVE")
+    value = os.environ.get("SANDRO_SERVE")
     return shlex.split(value) if value else list(DEFAULT_SERVE)
 
 
@@ -69,7 +69,7 @@ class Client:
         return self.recv()
 
     def hello(self):
-        return self.call("herkos.hello", {"protocol": [PROTOCOL], "client": "conformance"})
+        return self.call("sandro.hello", {"protocol": [PROTOCOL], "client": "conformance"})
 
     def close(self) -> None:
         self.sock.close()
@@ -79,7 +79,7 @@ AGENT = """\
 #!{python}
 # A scripted confirmation window: logs each question, answers from a file.
 import json, os, sys
-d = os.environ["HERKOS_TEST_AGENT"]
+d = os.environ["SANDRO_TEST_AGENT"]
 q = json.load(sys.stdin)
 with open(os.path.join(d, "questions.jsonl"), "a", encoding="utf-8") as f:
     f.write(json.dumps(q, ensure_ascii=False) + "\\n")
@@ -108,12 +108,12 @@ class Agent:
 
 
 @contextlib.contextmanager
-def start_herkos(tmp_path: Path, extra_args=(), extra_env=None):
+def start_sandro(tmp_path: Path, extra_args=(), extra_env=None):
     runtime = tmp_path / "run"
     runtime.mkdir(mode=0o700)
     docs = tmp_path / "home" / "Documents"
     docs.mkdir(parents=True)
-    config = tmp_path / "config" / "herkos"
+    config = tmp_path / "config" / "sandro"
     config.mkdir(parents=True)
     (config / "config.toml").write_text(
         f'allowed_roots = ["{docs}"]\nkeros_model = "off"\n', encoding="utf-8"
@@ -129,12 +129,12 @@ def start_herkos(tmp_path: Path, extra_args=(), extra_env=None):
         LC_ALL="",
         LC_MESSAGES="",
         # No system catalogue (ADR 0017) unless a test gives one.
-        HERKOS_MANIFEST_DIR=str(tmp_path / "no-manifests"),
+        SANDRO_MANIFEST_DIR=str(tmp_path / "no-manifests"),
     )
     env.update(extra_env or {})
     env.pop("DISPLAY", None)
     env.pop("WAYLAND_DISPLAY", None)
-    path = runtime / "vilna" / "herkos.sock"
+    path = runtime / "vilna" / "sandro.sock"
     proc = subprocess.Popen(
         serve_command() + list(extra_args),
         env=env,
@@ -163,8 +163,8 @@ def start_herkos(tmp_path: Path, extra_args=(), extra_env=None):
 
 
 @pytest.fixture
-def herkos(tmp_path: Path):
-    with start_herkos(tmp_path) as h:
+def sandro(tmp_path: Path):
+    with start_sandro(tmp_path) as h:
         yield h
 
 
@@ -178,12 +178,12 @@ def with_agent(tmp_path: Path):
     script.chmod(0o700)
     agent = Agent(agent_dir)
     extra = ["--confirm-command", str(script)]
-    with start_herkos(tmp_path, extra, {"HERKOS_TEST_AGENT": str(agent_dir)}) as h:
+    with start_sandro(tmp_path, extra, {"SANDRO_TEST_AGENT": str(agent_dir)}) as h:
         yield h, agent
 
 
 @pytest.fixture
-def client(herkos: Sandro):
-    c = Client(herkos.socket)
+def client(sandro: Sandro):
+    c = Client(sandro.socket)
     yield c
     c.close()

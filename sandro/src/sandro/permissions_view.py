@@ -6,14 +6,14 @@ taken back) and the journal of Gloxi's actions in plain language (a change
 can be undone for 30 days). This module turns journal records and
 permissions into rows, and talks to Sandro:
 
-- the system ``herkosd`` (Vilna): the person's own connection to
-  ``/run/herkos/herkos.sock`` has ``herkos.permissions``, ``herkos.revoke``,
-  ``herkos.journal`` and ``herkos.undo``. Gloxi, another user, has none of
-  them except ``herkos.undo`` for its own session.
+- the system ``sandrod`` (Vilna): the person's own connection to
+  ``/run/sandro/sandro.sock`` has ``sandro.permissions``, ``sandro.revoke``,
+  ``sandro.journal`` and ``sandro.undo``. Gloxi, another user, has none of
+  them except ``sandro.undo`` for its own session.
 - Sandro-lite (the preview in the person's session): the window reads the
-  permissions and the journal from ``$XDG_STATE_HOME/herkos/`` itself, as
-  ``herkos permissions`` and ``herkos journal show`` do, and undoes through
-  a clean connection to the socket, as ``herkos undo`` does.
+  permissions and the journal from ``$XDG_STATE_HOME/sandro/`` itself, as
+  ``sandro permissions`` and ``sandro journal show`` do, and undoes through
+  a clean connection to the socket, as ``sandro undo`` does.
 """
 
 from __future__ import annotations
@@ -27,12 +27,12 @@ from datetime import UTC, date, datetime, timedelta
 from pathlib import Path, PurePosixPath
 from typing import Any
 
-from herkos import PROTOCOL_VERSION
-from herkos.confirm import readable_resource
-from herkos.i18n import _
-from herkos.manifest import ManifestRegistry
+from sandro import PROTOCOL_VERSION
+from sandro.confirm import readable_resource
+from sandro.i18n import _
+from sandro.manifest import ManifestRegistry
 
-SYSTEM_SOCKET = Path("/run/herkos/herkos.sock")
+SYSTEM_SOCKET = Path("/run/sandro/sandro.sock")
 UNDO_DAYS = 30  # how long the files tool keeps what it replaced (permissions.md 7.2)
 JOURNAL_LIMIT = 500
 FILES = "org.vilna.mcp.files"
@@ -40,7 +40,7 @@ BACKUP = "org.vilna.mcp.backup"
 SYSTEM = "org.vilna.mcp.system"
 VPN = "org.vilna.mcp.vpn"
 UNDO_PREFIX = "Undo action "
-# The operations Sandro itself sends to undo an action (herkos.undo).
+# The operations Sandro itself sends to undo an action (sandro.undo).
 UNDO_OPERATIONS = ("restore", "restore_snapshot")
 
 # What Gloxi did, in the past tense, for the built-in tools. A catalogue
@@ -352,7 +352,7 @@ def permission_subtitle(p: Permission) -> str:
 # -- talking to Sandro ----------------------------------------------------------
 
 
-class HerkosUnreachable(Exception):
+class SandroUnreachable(Exception):
     """Sandro is not running, or does not serve this account."""
 
 
@@ -366,11 +366,11 @@ class Connection:
             self.sock.connect(str(path))
         except OSError as e:
             self.sock.close()
-            raise HerkosUnreachable(f"{path}: {e}") from None
+            raise SandroUnreachable(f"{path}: {e}") from None
         self.file = self.sock.makefile("rwb")
         self.next_id = 0
         self.hello = self.call(
-            "herkos.hello", {"protocol": [PROTOCOL_VERSION], "client": "herkos-permissions"}
+            "sandro.hello", {"protocol": [PROTOCOL_VERSION], "client": "sandro-permissions"}
         )
 
     def call(self, method: str, params: Mapping[str, Any] | None = None) -> Any:
@@ -381,15 +381,15 @@ class Connection:
             self.file.flush()
             line = self.file.readline()
         except OSError as e:
-            raise HerkosUnreachable(str(e)) from None
+            raise SandroUnreachable(str(e)) from None
         if not line:
-            raise HerkosUnreachable("Sandro closed the connection")
+            raise SandroUnreachable("Sandro closed the connection")
         try:
             answer = json.loads(line)
         except ValueError:
-            raise HerkosUnreachable("Sandro sent something that is not JSON") from None
+            raise SandroUnreachable("Sandro sent something that is not JSON") from None
         if "error" in answer:
-            raise HerkosUnreachable(str(answer["error"].get("message", answer["error"])))
+            raise SandroUnreachable(str(answer["error"].get("message", answer["error"])))
         return answer.get("result")
 
     def close(self) -> None:
@@ -399,8 +399,8 @@ class Connection:
             self.sock.close()
 
 
-class SystemHerkos:
-    """The system ``herkosd``: everything through the person's own connection."""
+class SystemSandro:
+    """The system ``sandrod``: everything through the person's own connection."""
 
     def __init__(self, path: Path = SYSTEM_SOCKET) -> None:
         self.path = path
@@ -409,53 +409,53 @@ class SystemHerkos:
         c = Connection(self.path)
         try:
             if not isinstance(c.hello, Mapping) or c.hello.get("role") != "agent":
-                raise HerkosUnreachable(f"{self.path}: this account is not served")
+                raise SandroUnreachable(f"{self.path}: this account is not served")
             return c.call(method, params)
         finally:
             c.close()
 
     def permissions(self) -> list[Permission]:
-        answer = self._call("herkos.permissions")
+        answer = self._call("sandro.permissions")
         return permissions(answer.get("permissions", []) if isinstance(answer, Mapping) else [])
 
     def revoke(self, grant_id: str) -> bool:
-        answer = self._call("herkos.revoke", {"grant_id": grant_id})
+        answer = self._call("sandro.revoke", {"grant_id": grant_id})
         return isinstance(answer, Mapping) and answer.get("revoked") is True
 
     def records(self) -> list[Any]:
-        answer = self._call("herkos.journal", {"limit": JOURNAL_LIMIT})
+        answer = self._call("sandro.journal", {"limit": JOURNAL_LIMIT})
         recs = answer.get("records") if isinstance(answer, Mapping) else None
         return recs if isinstance(recs, list) else []
 
     def undo(self, action_id: str) -> dict[str, Any]:
-        answer = self._call("herkos.undo", {"action_id": action_id})
+        answer = self._call("sandro.undo", {"action_id": action_id})
         return answer if isinstance(answer, dict) else {}
 
 
-class LiteHerkos:
+class LiteSandro:
     """Sandro-lite: its files are the person's own, and undo goes through its socket."""
 
     def __init__(self, state_dir: Path | None = None, socket: Path | None = None) -> None:
-        from herkos.config import load_config, socket_path
+        from sandro.config import load_config, socket_path
 
         self.state_dir = state_dir or load_config().state_dir
         self.socket = socket
         self._socket_path = socket_path
 
     def permissions(self) -> list[Permission]:
-        from herkos.grants import GrantStore
+        from sandro.grants import GrantStore
 
         store = GrantStore(self.state_dir / "permissions.json")
         # Session permissions live in the running Sandro-lite and end with it.
         return permissions({**g.__dict__, "roots": list(g.roots)} for g in store.all())
 
     def revoke(self, grant_id: str) -> bool:
-        from herkos.grants import GrantStore
+        from sandro.grants import GrantStore
 
         return GrantStore(self.state_dir / "permissions.json").revoke(grant_id)
 
     def records(self) -> list[Any]:
-        from herkos.mitos import read_records
+        from sandro.mitos import read_records
 
         path = self.state_dir / "journal.jsonl"
         if not path.exists():
@@ -466,25 +466,25 @@ class LiteHerkos:
         # A clean connection: Gloxi's own may be tainted, and undo there is R3.
         c = Connection(self.socket or self._socket_path())
         try:
-            answer = c.call("herkos.undo", {"action_id": action_id})
+            answer = c.call("sandro.undo", {"action_id": action_id})
         finally:
             c.close()
         return answer if isinstance(answer, dict) else {}
 
 
-def find_herkos(system_socket: Path = SYSTEM_SOCKET) -> SystemHerkos | LiteHerkos:
+def find_sandro(system_socket: Path = SYSTEM_SOCKET) -> SystemSandro | LiteSandro:
     """The system Sandro when it serves this account, else Sandro-lite's files."""
     if system_socket.exists():
         try:
             c = Connection(system_socket, timeout=5.0)
-        except HerkosUnreachable:
+        except SandroUnreachable:
             pass
         else:
             role = c.hello.get("role") if isinstance(c.hello, Mapping) else None
             c.close()
             if role == "agent":
-                return SystemHerkos(system_socket)
-    return LiteHerkos()
+                return SystemSandro(system_socket)
+    return LiteSandro()
 
 
 def undo_message(answer: Mapping[str, Any]) -> str:

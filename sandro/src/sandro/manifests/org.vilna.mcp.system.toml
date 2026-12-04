@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Manifest for the "system" tool (herkosd system-tool, ADR 0026, section 5):
+# Manifest for the "system" tool (sandrod system-tool, ADR 0026, section 5):
 # the saved states of the whole system that transactional-update makes
 # (snapper config `root`), and a return to one of them.
 #
@@ -19,19 +19,19 @@ program = "vilna-mcp-system"
 args = []
 
 # After the person says yes, polkit asks for an administrator's password,
-# every time (org.vilna.herkos.policy, permissions.md 9.2).
+# every time (org.vilna.sandro.policy, permissions.md 9.2).
 [operations.list_snapshots]
 level = "R0"
 summary = "See the saved states of the system"
 
 [operations.rollback]
 level = "R4"
-polkit = "org.vilna.herkos.system.rollback"
+polkit = "org.vilna.sandro.system.rollback"
 summary = "Return the whole system to a saved state, after a restart"
 undoable = true
 
 [operations.restore]
 level = "R4"
-polkit = "org.vilna.herkos.system.rollback"
+polkit = "org.vilna.sandro.system.rollback"
 summary = "Undo a return of the system to a saved state"
 undoable = true

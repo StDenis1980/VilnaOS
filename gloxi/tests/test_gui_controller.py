@@ -144,13 +144,13 @@ def test_tool_calls_are_shown_as_notes():
 
 
 def test_backup_talk_in_the_window(tmp_path):
-    from test_backup_intro import FakeHerkos
+    from test_backup_intro import FakeSandro
 
     from gloxi.backup_intro import BackupIntro
 
     server = FakeLlamaServer()
     view = RecordingView()
-    intro = BackupIntro(FakeHerkos(), path=tmp_path / "intro.json")
+    intro = BackupIntro(FakeSandro(), path=tmp_path / "intro.json")
     controller = ChatController(make_conversation(server), view, runner=sync, intro=intro)
     assert controller.offer_intro()
     assert "Shall I keep backups" in view.answer()
@@ -164,15 +164,15 @@ def test_backup_talk_in_the_window(tmp_path):
 
 
 def test_vpn_talk_after_the_backup_talk(tmp_path):
-    from test_backup_intro import FakeHerkos
-    from test_vpn_intro import FakeHerkos as FakeVpn
+    from test_backup_intro import FakeSandro
+    from test_vpn_intro import FakeSandro as FakeVpn
 
     from gloxi.backup_intro import BackupIntro
     from gloxi.vpn_intro import PROTON_APP, PROTON_SIGNUP, VpnIntro
 
     server = FakeLlamaServer()
     view = RecordingView()
-    intro = BackupIntro(FakeHerkos(), path=tmp_path / "intro.json")
+    intro = BackupIntro(FakeSandro(), path=tmp_path / "intro.json")
     vpn = VpnIntro(FakeVpn(tunnels=(0, 1)), path=tmp_path / "vpn.json")
     controller = ChatController(make_conversation(server), view, runner=sync, intro=intro, vpn=vpn)
     assert controller.offer_intro()  # the first start: backups only
@@ -193,15 +193,15 @@ def test_vpn_talk_after_the_backup_talk(tmp_path):
 
 
 def test_a_vpn_chosen_in_the_installer_comes_before_the_backup_talk(tmp_path):
-    from test_backup_intro import FakeHerkos
-    from test_vpn_intro import FakeHerkos as FakeVpn
+    from test_backup_intro import FakeSandro
+    from test_vpn_intro import FakeSandro as FakeVpn
 
     from gloxi.backup_intro import BackupIntro
     from gloxi.vpn_intro import MULLVAD_APP, VpnIntro
 
     server = FakeLlamaServer()
     view = RecordingView()
-    intro = BackupIntro(FakeHerkos(), path=tmp_path / "intro.json")
+    intro = BackupIntro(FakeSandro(), path=tmp_path / "intro.json")
     vpn = VpnIntro(FakeVpn(tunnels=(0, 1)), path=tmp_path / "vpn.json")
     vpn.path.write_text('{"status": "chosen", "choice": "mullvad"}')
     controller = ChatController(make_conversation(server), view, runner=sync, intro=intro, vpn=vpn)
@@ -215,13 +215,13 @@ def test_a_vpn_chosen_in_the_installer_comes_before_the_backup_talk(tmp_path):
     assert server.requests == []
 
 
-def test_vpn_talk_without_herkos():
+def test_vpn_talk_without_sandro():
     controller, view, _ = make(FakeLlamaServer())
     assert not controller.submit("/vpn")
     assert view.kinds() == ["error"]
 
 
-def test_backup_talk_without_herkos():
+def test_backup_talk_without_sandro():
     controller, view, _ = make(FakeLlamaServer())
     assert not controller.submit("/backup")
     assert view.kinds() == ["error"]

@@ -2,9 +2,9 @@
 """Keros rules in Rust find exactly what the Python rules find.
 
 The rules cannot be reached through the socket without a person allowing a
-read, so this compares the scanners directly: `herkosd keros-scan` against
-`herkos.keros.scan`, on both Keros test sets and on tricky strings.
-Runs only when ``HERKOSD`` names the herkosd binary.
+read, so this compares the scanners directly: `sandrod keros-scan` against
+`sandro.keros.scan`, on both Keros test sets and on tricky strings.
+Runs only when ``SANDROD`` names the sandrod binary.
 """
 
 from __future__ import annotations
@@ -15,11 +15,11 @@ import subprocess
 
 import pytest
 
-from herkos.keros import scan
-from herkos.keros_bench import load_corpus
+from sandro.keros import scan
+from sandro.keros_bench import load_corpus
 
-HERKOSD = os.environ.get("HERKOSD")
-pytestmark = pytest.mark.skipif(not HERKOSD, reason="HERKOSD is not set")
+SANDROD = os.environ.get("SANDROD")
+pytestmark = pytest.mark.skipif(not SANDROD, reason="SANDROD is not set")
 
 TRICKY = [
     "",
@@ -52,7 +52,7 @@ TRICKY = [
 def rust_scan(values: list) -> list[list[str]]:
     lines = "".join(json.dumps(v, ensure_ascii=False) + "\n" for v in values)
     done = subprocess.run(
-        [HERKOSD, "keros-scan"], input=lines, capture_output=True, text=True, timeout=120
+        [SANDROD, "keros-scan"], input=lines, capture_output=True, text=True, timeout=120
     )
     assert done.returncode == 0, done.stderr
     return [json.loads(line) for line in done.stdout.splitlines()]

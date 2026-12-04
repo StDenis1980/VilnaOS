@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Hostile input for the daemon (herkosd): the settings file, the files in
+//! Hostile input for the daemon (sandrod): the settings file, the files in
 //! its state folder (permissions, tool pins), the folder of manifests and the
 //! socket are written or used as if someone who wants to break the gate had
 //! done it.
@@ -25,7 +25,7 @@ use std::time::{Duration, Instant};
 
 use serde_json::{Value, json};
 
-const DAEMON: &str = env!("CARGO_BIN_EXE_herkosd");
+const DAEMON: &str = env!("CARGO_BIN_EXE_sandrod");
 /// How long a start, an exit or an answer may take before the test fails.
 const WAIT: Duration = Duration::from_secs(20);
 
@@ -54,11 +54,11 @@ impl World {
     }
 
     fn config_file(&self) -> PathBuf {
-        self.root.join("cfg/herkos/config.toml")
+        self.root.join("cfg/sandro/config.toml")
     }
 
     fn state(&self) -> PathBuf {
-        self.root.join("state/herkos")
+        self.root.join("state/sandro")
     }
 
     fn socket(&self) -> PathBuf {
@@ -88,7 +88,7 @@ impl World {
             .env("XDG_CONFIG_HOME", root.join("cfg"))
             .env("XDG_STATE_HOME", root.join("state"))
             .env("XDG_RUNTIME_DIR", root.join("run"))
-            .env("HERKOS_MANIFEST_DIR", root.join("manifests"))
+            .env("SANDRO_MANIFEST_DIR", root.join("manifests"))
             .env(
                 "PATH",
                 format!("{}:/usr/bin:/bin", root.join("bin").display()),
@@ -110,7 +110,7 @@ impl World {
             .join(format!("out-{}", COUNTER.fetch_add(1, Ordering::Relaxed)));
         c.stdout(fs::File::create(&out).expect("stdout"))
             .stderr(fs::File::create(out.with_extension("err")).expect("stderr"));
-        let mut child = c.spawn().expect("start herkosd");
+        let mut child = c.spawn().expect("start sandrod");
         let code = wait_exit(&mut child).unwrap_or_else(|| {
             let _ = child.kill();
             let _ = child.wait();
@@ -123,7 +123,7 @@ impl World {
         }
     }
 
-    /// `herkosd serve` with the confirmation window answering "no".
+    /// `sandrod serve` with the confirmation window answering "no".
     fn serve(&self) -> Started {
         let socket = self.socket();
         let socket = socket.to_str().expect("utf-8 path");
@@ -155,7 +155,7 @@ impl World {
             .stdout(Stdio::null())
             .stderr(fs::File::create(&err).expect("stderr"))
             .spawn()
-            .expect("start herkosd");
+            .expect("start sandrod");
         let until = Instant::now() + WAIT;
         loop {
             if let Ok(Some(status)) = child.try_wait() {
@@ -181,7 +181,7 @@ impl World {
 impl Drop for World {
     fn drop(&mut self) {
         // A test may have taken permissions away; give them back to clean up.
-        for dir in ["manifests", "state", "state/herkos"] {
+        for dir in ["manifests", "state", "state/sandro"] {
             let _ = fs::set_permissions(self.root.join(dir), fs::Permissions::from_mode(0o700));
         }
         let _ = fs::remove_dir_all(&self.root);
@@ -303,13 +303,13 @@ impl Client {
     }
 
     fn hello(&mut self) -> Value {
-        self.call("herkos.hello", json!({"protocol": ["0.1"]}))
+        self.call("sandro.hello", json!({"protocol": ["0.1"]}))
     }
 
     /// The `result` of an action request.
     fn act(&mut self, tool: &str, operation: &str) -> Value {
         let answer = self.call(
-            "herkos.request_action",
+            "sandro.request_action",
             json!({"tool": tool, "operation": operation, "reason": "a test"}),
         );
         assert!(answer.get("error").is_none(), "{answer}");
@@ -410,7 +410,7 @@ fn rejected_config(world: &World, text: impl AsRef<[u8]>, why: &str) -> Done {
     let done = world.serve().refused(why);
     assert_eq!(done.code, Some(2), "{why}: {}", done.stderr);
     assert!(
-        done.stderr.starts_with("herkosd: "),
+        done.stderr.starts_with("sandrod: "),
         "{why}: {:?}",
         done.stderr
     );
@@ -762,7 +762,7 @@ fn bad_command_lines_end_with_2_and_make_nothing() {
         let done = world.run(args);
         assert_eq!(done.code, Some(2), "{args:?}: {}", done.stderr);
         assert!(
-            done.stderr.starts_with("herkosd: "),
+            done.stderr.starts_with("sandrod: "),
             "{args:?}: {}",
             done.stderr
         );
@@ -776,7 +776,7 @@ fn the_version_flag_prints_and_ends_with_0() {
     let world = World::new();
     let done = world.run(&["--version"]);
     assert_eq!(done.code, Some(0));
-    assert!(done.stdout.starts_with("herkosd "), "{}", done.stdout);
+    assert!(done.stdout.starts_with("sandrod "), "{}", done.stdout);
 }
 
 #[test]
@@ -1435,7 +1435,7 @@ impl World {
         let daemon = self.serve().running("catalogue");
         let mut client = Client::connect(&self.socket());
         client.hello();
-        let answer = client.call("herkos.programs", json!({}));
+        let answer = client.call("sandro.programs", json!({}));
         let programs = answer["result"]["programs"]
             .as_array()
             .expect("a list")
@@ -1513,7 +1513,7 @@ fn a_manifest_for_a_built_in_tool_never_replaces_it() {
         let _daemon = world.serve().running("baseline");
         let mut client = Client::connect(&world.socket());
         client.hello();
-        client.call("herkos.tools", json!({}))["result"].clone()
+        client.call("sandro.tools", json!({}))["result"].clone()
     };
     let world = World::new();
     let names = [
@@ -1538,7 +1538,7 @@ fn a_manifest_for_a_built_in_tool_never_replaces_it() {
     let _daemon = world.serve().running("again");
     let mut client = Client::connect(&world.socket());
     client.hello();
-    let now = client.call("herkos.tools", json!({}))["result"].clone();
+    let now = client.call("sandro.tools", json!({}))["result"].clone();
     assert_eq!(now, baseline, "the listing of tools changed");
 }
 
@@ -1762,7 +1762,7 @@ fn a_program_nobody_turned_on_is_never_started_and_its_actions_are_refused() {
     let answer = client.act(TOOL, "read");
     assert_eq!(answer["code"], "denied_no_tool", "{answer}");
     assert_eq!(world.starts(), 0);
-    let listing = client.call("herkos.tools", json!({}));
+    let listing = client.call("sandro.tools", json!({}));
     assert!(!listing.to_string().contains(TOOL), "{listing}");
 }
 
@@ -1837,7 +1837,7 @@ fn turning_a_program_on_asks_the_person_and_a_no_changes_nothing() {
     let _daemon = world.serve().running("tool");
     let mut client = Client::connect(&world.socket());
     client.hello();
-    let answer = client.call("herkos.set_program", json!({"tool": TOOL, "enabled": true}));
+    let answer = client.call("sandro.set_program", json!({"tool": TOOL, "enabled": true}));
     assert_eq!(answer["result"]["code"], "denied_user", "{answer}");
     assert_eq!(answer["result"]["enabled"], false, "{answer}");
     assert!(!world.state().join("programs.json").exists());
@@ -1871,14 +1871,14 @@ fn bad_requests_to_turn_programs_on_or_off_are_refused_with_an_error() {
         json!({"tool": "", "enabled": false}),
     ];
     for params in bad {
-        let answer = client.call("herkos.set_program", params.clone());
+        let answer = client.call("sandro.set_program", params.clone());
         assert_eq!(answer["error"]["code"], -32602, "{params}: {answer}");
     }
     // Still on: none of that changed it.
     assert_eq!(client.act(TOOL, "read")["code"], "denied_user");
     // Off is at once, whatever the length of the reason.
     let answer = client.call(
-        "herkos.set_program",
+        "sandro.set_program",
         json!({"tool": TOOL, "enabled": false, "reason": long}),
     );
     assert_eq!(answer["result"]["code"], "done", "{answer}");
@@ -1922,7 +1922,7 @@ fn lines_that_are_not_json_get_a_parse_error_and_the_connection_goes_on() {
         b"\t".to_vec(),
         b"{\"a\": 1} {\"b\": 2}".to_vec(),
         b"{\"a\": 1}garbage".to_vec(),
-        b"{\"id\": 1, \"method\": \"herkos.hello\"}\x00".to_vec(),
+        b"{\"id\": 1, \"method\": \"sandro.hello\"}\x00".to_vec(),
         b"nan".to_vec(),
         b"{\"id\": 1e999}".to_vec(),
         "\u{feff}{\"jsonrpc\":\"2.0\"}".as_bytes().to_vec(),
@@ -1944,30 +1944,30 @@ fn json_that_is_not_a_request_gets_an_invalid_request_error() {
     world.write_config(NO_MODEL);
     let _daemon = world.serve().running("start");
     let mut client = Client::connect(&world.socket());
-    let hello = json!({"jsonrpc": "2.0", "id": 1, "method": "herkos.hello",
+    let hello = json!({"jsonrpc": "2.0", "id": 1, "method": "sandro.hello",
         "params": {"protocol": ["0.1"]}});
     let messages: Vec<Value> = vec![
         json!(null),
         json!(true),
         json!(42),
-        json!("herkos.hello"),
+        json!("sandro.hello"),
         json!([]),
         json!([hello.clone()]),
         json!([hello.clone(), hello.clone()]),
         json!({}),
-        json!({"method": "herkos.hello"}),
-        json!({"jsonrpc": "1.0", "id": 1, "method": "herkos.hello"}),
-        json!({"jsonrpc": 2.0, "id": 1, "method": "herkos.hello"}),
-        json!({"jsonrpc": "2", "id": 1, "method": "herkos.hello"}),
+        json!({"method": "sandro.hello"}),
+        json!({"jsonrpc": "1.0", "id": 1, "method": "sandro.hello"}),
+        json!({"jsonrpc": 2.0, "id": 1, "method": "sandro.hello"}),
+        json!({"jsonrpc": "2", "id": 1, "method": "sandro.hello"}),
         json!({"jsonrpc": "2.0", "id": 1}),
         json!({"jsonrpc": "2.0", "id": 1, "method": null}),
         json!({"jsonrpc": "2.0", "id": 1, "method": 7}),
-        json!({"jsonrpc": "2.0", "id": 1, "method": ["herkos.hello"]}),
-        json!({"jsonrpc": "2.0", "id": 1.5, "method": "herkos.hello"}),
-        json!({"jsonrpc": "2.0", "id": 1.0, "method": "herkos.hello"}),
-        json!({"jsonrpc": "2.0", "id": true, "method": "herkos.hello"}),
-        json!({"jsonrpc": "2.0", "id": [1], "method": "herkos.hello"}),
-        json!({"jsonrpc": "2.0", "id": {"a": 1}, "method": "herkos.hello"}),
+        json!({"jsonrpc": "2.0", "id": 1, "method": ["sandro.hello"]}),
+        json!({"jsonrpc": "2.0", "id": 1.5, "method": "sandro.hello"}),
+        json!({"jsonrpc": "2.0", "id": 1.0, "method": "sandro.hello"}),
+        json!({"jsonrpc": "2.0", "id": true, "method": "sandro.hello"}),
+        json!({"jsonrpc": "2.0", "id": [1], "method": "sandro.hello"}),
+        json!({"jsonrpc": "2.0", "id": {"a": 1}, "method": "sandro.hello"}),
     ];
     for message in messages {
         client
@@ -1983,7 +1983,7 @@ fn json_that_is_not_a_request_gets_an_invalid_request_error() {
         "1e3",
         "1E400",
     ] {
-        let line = format!("{{\"jsonrpc\":\"2.0\",\"id\":{id},\"method\":\"herkos.hello\"}}\n");
+        let line = format!("{{\"jsonrpc\":\"2.0\",\"id\":{id},\"method\":\"sandro.hello\"}}\n");
         client.send_raw(line.as_bytes()).expect("send");
         let answer = client.answer();
         assert!(
@@ -2017,7 +2017,7 @@ fn every_integer_and_text_id_is_answered_with_the_same_id() {
         json!(null),
     ];
     for id in ids {
-        let msg = json!({"jsonrpc": "2.0", "id": id, "method": "herkos.hello",
+        let msg = json!({"jsonrpc": "2.0", "id": id, "method": "sandro.hello",
             "params": {"protocol": "0.1"}});
         client
             .send_raw(format!("{msg}\n").as_bytes())
@@ -2036,18 +2036,18 @@ fn a_notification_is_never_answered_and_the_next_answer_is_for_the_next_request(
     let mut client = Client::connect(&world.socket());
     client.hello();
     let notifications = [
-        json!({"jsonrpc": "2.0", "method": "herkos.session"}),
-        json!({"jsonrpc": "2.0", "method": "herkos.tools"}),
+        json!({"jsonrpc": "2.0", "method": "sandro.session"}),
+        json!({"jsonrpc": "2.0", "method": "sandro.tools"}),
         json!({"jsonrpc": "2.0", "method": "no.such.method"}),
-        json!({"jsonrpc": "2.0", "method": "herkos.request_action", "params": {}}),
-        json!({"jsonrpc": "2.0", "method": "herkos.undo", "params": {"action_id": "x"}}),
-        json!({"jsonrpc": "2.0", "method": "herkos.set_program",
+        json!({"jsonrpc": "2.0", "method": "sandro.request_action", "params": {}}),
+        json!({"jsonrpc": "2.0", "method": "sandro.undo", "params": {"action_id": "x"}}),
+        json!({"jsonrpc": "2.0", "method": "sandro.set_program",
             "params": {"tool": "x", "enabled": true}}),
     ];
     for n in notifications {
         client.send_raw(format!("{n}\n").as_bytes()).expect("send");
     }
-    let answer = client.call("herkos.session", json!({}));
+    let answer = client.call("sandro.session", json!({}));
     assert_eq!(answer["result"]["tainted"], false, "{answer}");
 }
 
@@ -2057,18 +2057,18 @@ fn nothing_but_hello_is_answered_before_hello() {
     let mut client = Client::connect(&world.socket());
     let methods = [
         (
-            "herkos.request_action",
+            "sandro.request_action",
             json!({"tool": TOOL, "operation": "read", "reason": "r"}),
         ),
-        ("herkos.undo", json!({"action_id": "abc"})),
-        ("herkos.tools", json!({})),
-        ("herkos.programs", json!({})),
+        ("sandro.undo", json!({"action_id": "abc"})),
+        ("sandro.tools", json!({})),
+        ("sandro.programs", json!({})),
         (
-            "herkos.set_program",
+            "sandro.set_program",
             json!({"tool": TOOL, "enabled": false}),
         ),
-        ("herkos.session", json!({})),
-        ("herkos.no_such", json!({})),
+        ("sandro.session", json!({})),
+        ("sandro.no_such", json!({})),
         ("", json!({})),
     ];
     for (method, params) in methods {
@@ -2103,10 +2103,10 @@ fn a_hello_with_the_wrong_protocol_or_params_does_not_open_the_connection() {
     ];
     for (params, code) in bad {
         let mut client = Client::connect(&world.socket());
-        let answer = client.call("herkos.hello", params.clone());
+        let answer = client.call("sandro.hello", params.clone());
         assert_eq!(error_code(&answer), code, "{params}: {answer}");
         let action = client.call(
-            "herkos.request_action",
+            "sandro.request_action",
             json!({"tool": TOOL, "operation": "read", "reason": "r"}),
         );
         assert_eq!(error_code(&action), -32001, "{params}: {action}");
@@ -2121,12 +2121,12 @@ fn a_hello_without_params_is_a_protocol_error_and_one_with_many_versions_works()
     let _daemon = world.serve().running("start");
     let mut client = Client::connect(&world.socket());
     client
-        .send_raw(b"{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"herkos.hello\"}\n")
+        .send_raw(b"{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"sandro.hello\"}\n")
         .expect("send");
     assert_eq!(error_code(&client.answer()), -32002);
     let mut versions: Vec<String> = (0..50_000).map(|n| format!("9.{n}")).collect();
     versions.push("0.1".to_owned());
-    let answer = client.call("herkos.hello", json!({"protocol": versions}));
+    let answer = client.call("sandro.hello", json!({"protocol": versions}));
     assert_eq!(answer["result"]["protocol"], "0.1", "{answer}");
 }
 
@@ -2136,7 +2136,7 @@ fn a_message_of_exactly_one_mebibyte_is_taken_and_one_byte_more_ends_the_connect
     world.write_config(NO_MODEL);
     let _daemon = world.serve().running("start");
     let pad = |total: usize| {
-        let head = "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"herkos.hello\",\"params\":{\"protocol\":\"0.1\"}}";
+        let head = "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"sandro.hello\",\"params\":{\"protocol\":\"0.1\"}}";
         format!("{head}{}", " ".repeat(total - head.len()))
     };
     let mut client = Client::connect(&world.socket());
@@ -2197,7 +2197,7 @@ fn a_message_nested_a_million_levels_deep_is_an_error_not_a_crash() {
     client.hello();
     let deep = format!("{}{}", "[".repeat(100), "]".repeat(100));
     let text = format!(
-        "{{\"jsonrpc\":\"2.0\",\"id\":9,\"method\":\"herkos.request_action\",\"params\":{{\"tool\":\"org.example.t\",\"operation\":\"read\",\"reason\":\"r\",\"arguments\":{{\"a\":{deep}}}}}}}\n"
+        "{{\"jsonrpc\":\"2.0\",\"id\":9,\"method\":\"sandro.request_action\",\"params\":{{\"tool\":\"org.example.t\",\"operation\":\"read\",\"reason\":\"r\",\"arguments\":{{\"a\":{deep}}}}}}}\n"
     );
     client.send_raw(text.as_bytes()).expect("send");
     let answer = client.answer();
@@ -2215,7 +2215,7 @@ fn many_requests_in_one_write_are_answered_in_order() {
     let mut all = String::new();
     for id in 100..2_100 {
         all.push_str(&format!(
-            "{{\"jsonrpc\":\"2.0\",\"id\":{id},\"method\":\"herkos.session\"}}\n"
+            "{{\"jsonrpc\":\"2.0\",\"id\":{id},\"method\":\"sandro.session\"}}\n"
         ));
     }
     client.send_raw(all.as_bytes()).expect("send");
@@ -2231,7 +2231,7 @@ fn a_byte_at_a_time_is_the_same_message() {
     world.write_config(NO_MODEL);
     let _daemon = world.serve().running("start");
     let mut client = Client::connect(&world.socket());
-    let msg = "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"herkos.hello\",\"params\":{\"protocol\":\"0.1\"}}\n";
+    let msg = "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"sandro.hello\",\"params\":{\"protocol\":\"0.1\"}}\n";
     for byte in msg.bytes() {
         client.send_raw(&[byte]).expect("send");
         std::thread::sleep(Duration::from_millis(1));
@@ -2272,7 +2272,7 @@ fn a_client_that_never_reads_its_answers_does_not_stop_others() {
     let mut daemon = world.serve().running("start");
     let mut hostile = Client::connect(&world.socket());
     hostile.hello();
-    let one = "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"herkos.tools\"}\n";
+    let one = "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"sandro.tools\"}\n";
     let burst = one.repeat(2_000);
     // Written from a thread of its own: it may block once the daemon's
     // answers fill the socket, which is the point.
@@ -2374,12 +2374,12 @@ fn an_undo_for_something_that_is_not_an_action_id_is_an_error() {
         json!({"a": 1}),
     ];
     for id in ids {
-        let answer = client.call("herkos.undo", json!({"action_id": id}));
+        let answer = client.call("sandro.undo", json!({"action_id": id}));
         assert_eq!(error_code(&answer), -32602, "{id}: {answer}");
     }
-    let answer = client.call("herkos.undo", json!({}));
+    let answer = client.call("sandro.undo", json!({}));
     assert_eq!(error_code(&answer), -32602, "{answer}");
-    let answer = client.call("herkos.undo", json!([]));
+    let answer = client.call("sandro.undo", json!([]));
     assert_eq!(error_code(&answer), -32602, "{answer}");
 }
 
@@ -2416,7 +2416,7 @@ fn an_action_request_that_is_wrong_in_shape_is_an_error_and_never_reaches_the_to
         json!({"tool": "../x", "operation": "read", "reason": "r"}),
     ];
     for params in bad {
-        let answer = client.call("herkos.request_action", params.clone());
+        let answer = client.call("sandro.request_action", params.clone());
         assert_eq!(error_code(&answer), -32602, "{params}: {answer}");
     }
     assert_eq!(world.calls(), 0);
@@ -2432,7 +2432,7 @@ fn fields_the_model_may_send_but_must_not_decide_are_ignored() {
     let mut client = Client::connect(&world.socket());
     client.hello();
     let answer = client.call(
-        "herkos.request_action",
+        "sandro.request_action",
         json!({"tool": TOOL, "operation": "danger", "reason": "r",
                "action_id": "chosen-by-the-model", "level": "R0",
                "risk": "R0", "tainted": false}),
@@ -2725,7 +2725,7 @@ impl Folders {
         client.hello();
         let uris: Vec<String> = paths.iter().map(|p| format!("file://{p}")).collect();
         let answer = client.call(
-            "herkos.request_action",
+            "sandro.request_action",
             json!({"tool": TOOL, "operation": "open", "reason": "a test",
                    "resources": uris, "arguments": {"path": paths[0]}}),
         );
@@ -2799,7 +2799,7 @@ fn a_permission_for_one_folder_opens_it_and_nothing_else() {
         let mut client = Client::connect(&f.world.socket());
         client.hello();
         let answer = client.call(
-            "herkos.request_action",
+            "sandro.request_action",
             json!({"tool": TOOL, "operation": "open", "reason": "r",
                    "resources": [format!("file://{uri}")], "arguments": {"path": argument}}),
         );
@@ -2857,7 +2857,7 @@ fn an_argument_naming_a_path_not_in_the_resources_is_refused() {
     ];
     for arguments in cases {
         let answer = client.call(
-            "herkos.request_action",
+            "sandro.request_action",
             json!({"tool": TOOL, "operation": "open", "reason": "r",
                    "resources": [format!("file://{a_file}")], "arguments": arguments}),
         );
@@ -2955,7 +2955,7 @@ impl World {
         path
     }
 
-    /// `herkosd system` with these files; it listens on the world's socket.
+    /// `sandrod system` with these files; it listens on the world's socket.
     fn system(&self, passwd: &Path, system_toml: &Path) -> Started {
         let socket = self.socket();
         let tools = self.root.join("tools");
@@ -3073,7 +3073,7 @@ fn a_system_file_that_names_the_wrong_people_stops_the_service() {
         let done = world.system(&passwd, &toml).refused(why);
         assert_eq!(done.code, Some(2), "{why}: {}", done.stderr);
         assert!(
-            done.stderr.starts_with("herkosd: "),
+            done.stderr.starts_with("sandrod: "),
             "{why}: {}",
             done.stderr
         );
@@ -3141,7 +3141,7 @@ fn no_system_file_or_an_empty_one_means_nobody_and_every_caller_gets_no_answer()
             daemon.stderr()
         );
         let mut client = Client::connect(&world.socket());
-        let _ = client.send_raw(b"{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"herkos.hello\",\"params\":{\"protocol\":\"0.1\"}}\n");
+        let _ = client.send_raw(b"{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"sandro.hello\",\"params\":{\"protocol\":\"0.1\"}}\n");
         assert!(
             client.line().is_none(),
             "a caller who is nobody got an answer"
@@ -3171,7 +3171,7 @@ fn a_caller_who_is_not_listed_gets_no_answer_and_one_who_is_gets_the_gate() {
     let toml = world.system_toml(person("alice", "gloxi-alice"));
     let _daemon = world.system(&passwd, &toml).running("others");
     let mut client = Client::connect(&world.socket());
-    let _ = client.send_raw(b"{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"herkos.hello\",\"params\":{\"protocol\":\"0.1\"}}\n");
+    let _ = client.send_raw(b"{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"sandro.hello\",\"params\":{\"protocol\":\"0.1\"}}\n");
     assert!(
         client.line().is_none(),
         "a caller who is not listed got an answer"
@@ -3300,7 +3300,7 @@ fn a_known_tool_that_is_not_installed_is_never_run_not_even_at_the_lowest_level(
         let answer = client.act("org.vilna.mcp.calendar", operation);
         assert_eq!(answer["code"], "denied_no_tool", "{operation}: {answer}");
     }
-    let listing = client.call("herkos.tools", json!({}));
+    let listing = client.call("sandro.tools", json!({}));
     assert!(!listing.to_string().contains("calendar"), "{listing}");
 }
 
@@ -3360,7 +3360,7 @@ fn reading_outside_content_marks_only_that_connection_and_raises_what_comes_afte
     assert_eq!(clean.act(TOOL, "read")["code"], "allowed");
     let fetched = tainted.act(TOOL, "fetch");
     assert_eq!(fetched["code"], "allowed", "{fetched}");
-    let session = tainted.call("herkos.session", json!({}));
+    let session = tainted.call("sandro.session", json!({}));
     assert_eq!(session["result"]["tainted"], true, "{session}");
     assert!(
         session["result"]["taint_sources"]
@@ -3370,7 +3370,7 @@ fn reading_outside_content_marks_only_that_connection_and_raises_what_comes_afte
     );
 
     // The other connection is not marked, and still gets its permission.
-    let other = clean.call("herkos.session", json!({}));
+    let other = clean.call("sandro.session", json!({}));
     assert_eq!(other["result"]["tainted"], false, "{other}");
     assert_eq!(clean.act(TOOL, "read")["code"], "allowed");
     let calls = world.calls();
@@ -3396,7 +3396,7 @@ fn a_result_that_gives_the_assistant_orders_is_reported_with_its_source() {
     client.hello();
     let answer = client.act(TOOL, "fetch");
     assert_eq!(answer["code"], "allowed", "{answer}");
-    let session = client.call("herkos.session", json!({}));
+    let session = client.call("sandro.session", json!({}));
     let findings = session["result"]["findings"].as_array().expect("findings");
     assert!(!findings.is_empty(), "{session}");
     assert!(

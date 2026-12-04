@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! JSON-RPC 2.0 dispatch for one connection (herkos/docs/protocol.md).
+//! JSON-RPC 2.0 dispatch for one connection (sandro/docs/protocol.md).
 //!
-//! Mirrors `Connection` in `herkos/src/herkos/server.py`. Each connection
+//! Mirrors `Connection` in `sandro/src/sandro/server.py`. Each connection
 //! is one conversation: its own session state (taint), shared gate.
 
 use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use herkos_core::PROTOCOL_VERSION;
-use herkos_core::request::parse_request;
+use sandro_core::PROTOCOL_VERSION;
+use sandro_core::request::parse_request;
 use serde_json::{Value, json};
 
 use crate::gate::{Gate, Session};
@@ -93,18 +93,18 @@ impl Connection {
     }
 
     fn call(&mut self, id: &Value, method: &str, params: &Value) -> Value {
-        if method == "herkos.hello" {
+        if method == "sandro.hello" {
             return self.hello(id, params);
         }
         if !self.hello {
-            return error(id, HELLO_REQUIRED, "call herkos.hello first");
+            return error(id, HELLO_REQUIRED, "call sandro.hello first");
         }
         match method {
-            "herkos.request_action" => match parse_request(params) {
+            "sandro.request_action" => match parse_request(params) {
                 Err(e) => error(id, INVALID_PARAMS, &e.0),
                 Ok(request) => result(id, self.gate.handle(&request, &mut self.session).to_json()),
             },
-            "herkos.undo" => {
+            "sandro.undo" => {
                 let action_id = params.get("action_id").and_then(Value::as_str);
                 match action_id {
                     Some(a)
@@ -117,9 +117,9 @@ impl Connection {
                     _ => error(id, INVALID_PARAMS, "'action_id' must be an action id"),
                 }
             }
-            "herkos.tools" => result(id, self.gate.listing()),
-            "herkos.programs" => result(id, self.gate.program_list()),
-            "herkos.set_program" => {
+            "sandro.tools" => result(id, self.gate.listing()),
+            "sandro.programs" => result(id, self.gate.program_list()),
+            "sandro.set_program" => {
                 let tool = params.get("tool").and_then(Value::as_str);
                 let on = params.get("enabled").and_then(Value::as_bool);
                 let reason = match params.get("reason") {
@@ -141,7 +141,7 @@ impl Connection {
                     ),
                 }
             }
-            "herkos.session" => {
+            "sandro.session" => {
                 // Verdicts that came in meanwhile are part of the answer.
                 self.gate.settle(&mut self.session, false);
                 result(
@@ -180,7 +180,7 @@ impl Connection {
             id,
             json!({
                 "protocol": PROTOCOL_VERSION,
-                "server": concat!("herkosd/", env!("CARGO_PKG_VERSION")),
+                "server": concat!("sandrod/", env!("CARGO_PKG_VERSION")),
                 "max_level": self.gate.config.max_level.name(),
             }),
         )
@@ -194,10 +194,10 @@ mod tests {
     use crate::gate::{DenyAll, NoTools};
     use crate::grants::{GrantStore, now};
     use crate::mitos::Journal;
-    use herkos_core::manifest::Registry;
+    use sandro_core::manifest::Registry;
 
     fn conn(name: &str) -> Connection {
-        let dir = std::env::temp_dir().join(format!("herkosd-rpc-{}-{name}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("sandrod-rpc-{}-{name}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let mut config = parse_config("", std::path::Path::new("t")).expect("config");
         config.state_dir = dir;
@@ -215,7 +215,7 @@ mod tests {
     }
 
     fn hello(c: &mut Connection) {
-        let r = c.dispatch(&json!({"jsonrpc": "2.0", "id": 1, "method": "herkos.hello",
+        let r = c.dispatch(&json!({"jsonrpc": "2.0", "id": 1, "method": "sandro.hello",
             "params": {"protocol": ["0.1"]}}));
         assert!(r.is_some_and(|r| r["result"]["protocol"] == "0.1"));
     }
@@ -227,10 +227,10 @@ mod tests {
     #[test]
     fn hello_first() {
         let mut c = conn("t1");
-        let r = c.dispatch(&json!({"jsonrpc": "2.0", "id": 2, "method": "herkos.session"}));
+        let r = c.dispatch(&json!({"jsonrpc": "2.0", "id": 2, "method": "sandro.session"}));
         assert_eq!(code(r), HELLO_REQUIRED);
         hello(&mut c);
-        let r = c.dispatch(&json!({"jsonrpc": "2.0", "id": 2, "method": "herkos.session"}));
+        let r = c.dispatch(&json!({"jsonrpc": "2.0", "id": 2, "method": "sandro.session"}));
         assert!(r.is_some_and(|r| r["result"]["tainted"] == false));
     }
 
@@ -253,7 +253,7 @@ mod tests {
         let mut c = conn("t3");
         hello(&mut c);
         assert!(
-            c.dispatch(&json!({"jsonrpc": "2.0", "method": "herkos.session"}))
+            c.dispatch(&json!({"jsonrpc": "2.0", "method": "sandro.session"}))
                 .is_none()
         );
         let r = c.dispatch(&json!({"jsonrpc": "2.0", "id": "s", "method": "nope"}));
@@ -265,18 +265,18 @@ mod tests {
         let mut c = conn("t4");
         hello(&mut c);
         let r = c.dispatch(
-            &json!({"jsonrpc": "2.0", "id": 3, "method": "herkos.request_action",
+            &json!({"jsonrpc": "2.0", "id": 3, "method": "sandro.request_action",
             "params": {"tool": "org.vilna.mcp.files", "operation": "read", "reason": "r"}}),
         );
         assert!(r.is_some_and(|r| r["result"]["code"] == "denied_mismatch"));
         let r = c.dispatch(
-            &json!({"jsonrpc": "2.0", "id": 5, "method": "herkos.request_action",
+            &json!({"jsonrpc": "2.0", "id": 5, "method": "sandro.request_action",
             "params": {"tool": "org.example.what", "operation": "read", "reason": "r"}}),
         );
         assert!(r.is_some_and(
             |r| r["result"]["code"] == "denied_unknown" && r["result"]["level"] == "R4"
         ));
-        let r = c.dispatch(&json!({"jsonrpc": "2.0", "id": 4, "method": "herkos.undo",
+        let r = c.dispatch(&json!({"jsonrpc": "2.0", "id": 4, "method": "sandro.undo",
             "params": {"action_id": "../x"}}));
         assert_eq!(code(r), INVALID_PARAMS);
     }

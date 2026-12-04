@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Programs from Flatpak as Sandro tools (ADR 0017, stage 2 step 2).
 //!
-//! The package `herkos-manifests` ships, next to each manifest with
+//! The package `sandro-manifests` ships, next to each manifest with
 //! `flatpak` in `[launch]`, a unit `vilna-mcp-ext-<name>@.service` made by
-//! `herkosd ext-unit` (polkit lets `herkos` start only `vilna-mcp-*` units,
+//! `sandrod ext-unit` (polkit lets `sandro` start only `vilna-mcp-*` units,
 //! and only root installs units). The unit runs, as the person,
-//! `herkosd ext-exec <program> <args file>`: it reads the manifest again from
-//! the system catalogue (files of root only, never what `herkosd` says), the
-//! allowed folders from the args file `herkosd` wrote, and becomes
+//! `sandrod ext-exec <program> <args file>`: it reads the manifest again from
+//! the system catalogue (files of root only, never what `sandrod` says), the
+//! allowed folders from the args file `sandrod` wrote, and becomes
 //! `flatpak run` of that program, which only sees those folders.
 
 use std::fs;
@@ -15,7 +15,7 @@ use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use herkos_core::manifest::{EXT_PREFIX, Flatpak, Manifest};
+use sandro_core::manifest::{EXT_PREFIX, Flatpak, Manifest};
 
 use crate::catalogue;
 
@@ -85,7 +85,7 @@ fn plain_root(line: &str) -> Option<PathBuf> {
     plain.then(|| PathBuf::from(line))
 }
 
-/// The folders in an args file `herkosd` wrote: one absolute path per line.
+/// The folders in an args file `sandrod` wrote: one absolute path per line.
 pub fn read_roots(text: &str) -> Result<Vec<PathBuf>, String> {
     let roots: Vec<PathBuf> = text
         .lines()
@@ -114,20 +114,20 @@ pub fn unit(manifest: &Manifest) -> Result<String, String> {
     };
     Ok(format!(
         "# SPDX-License-Identifier: GPL-3.0-or-later
-# Made by `herkosd ext-unit` from the manifest of {tool} (ADR 0017).
-# The system Sandro starts it for the person with uid %i (50-herkos.rules).
+# Made by `sandrod ext-unit` from the manifest of {tool} (ADR 0017).
+# The system Sandro starts it for the person with uid %i (50-sandro.rules).
 [Unit]
 Description={tool} for Gloxi, uid %i
-ConditionPathExists=/run/herkos-tools/%i/{short}.sock
+ConditionPathExists=/run/sandro-tools/%i/{short}.sock
 StopWhenUnneeded=no
 
 [Service]
 Type=simple
 User=%i
 Environment=XDG_RUNTIME_DIR=/run/user/%i
-ExecStart=/usr/bin/herkosd ext-exec {program} /run/herkos-tools/%i/{short}.args
-StandardInput=file:/run/herkos-tools/%i/{short}.sock
-StandardOutput=file:/run/herkos-tools/%i/{short}.sock
+ExecStart=/usr/bin/sandrod ext-exec {program} /run/sandro-tools/%i/{short}.args
+StandardInput=file:/run/sandro-tools/%i/{short}.sock
+StandardOutput=file:/run/sandro-tools/%i/{short}.sock
 StandardError=journal
 Restart=no
 
@@ -151,14 +151,14 @@ LockPersonality=yes
     ))
 }
 
-/// `herkosd ext-exec <program> <args file>`, in the unit: become `flatpak run`.
+/// `sandrod ext-exec <program> <args file>`, in the unit: become `flatpak run`.
 pub fn exec(program: &str, args_file: &Path) -> Result<(), String> {
     if !program.starts_with(EXT_PREFIX) {
         return Err(format!("{program}: not a program from Flatpak"));
     }
     let (registry, problems) = catalogue::system_root_only();
     for p in problems {
-        eprintln!("herkosd: manifest catalogue: {p}");
+        eprintln!("sandrod: manifest catalogue: {p}");
     }
     let manifest = registry
         .iter()
@@ -210,7 +210,7 @@ fn allowed_roots(args_file: &Path) -> Result<Vec<PathBuf>, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use herkos_core::manifest::parse_manifest_str;
+    use sandro_core::manifest::parse_manifest_str;
 
     const PDF: &str = "tool = \"org.tinta.pdf\"\ndescription = \"PDF\"\n[launch]\nprogram = \"vilna-mcp-ext-pdf\"\nflatpak = \"io.github.stdenis1980.tintapdf\"\ncommand = \"pdfcraft-cli\"\nfixed = [\"mcp\"]\nroot_flags = [\"--automation-read-root\", \"--automation-write-root\"]\nargs = [\"roots\"]\n[operations.read]\nlevel = \"R1\"\n";
 
@@ -292,11 +292,11 @@ mod tests {
         let text = unit(&pdf()).expect("unit");
         assert!(text.contains("User=%i\n"));
         assert!(text.contains(
-            "ExecStart=/usr/bin/herkosd ext-exec vilna-mcp-ext-pdf /run/herkos-tools/%i/ext-pdf.args\n"
+            "ExecStart=/usr/bin/sandrod ext-exec vilna-mcp-ext-pdf /run/sandro-tools/%i/ext-pdf.args\n"
         ));
-        assert!(text.contains("StandardInput=file:/run/herkos-tools/%i/ext-pdf.sock\n"));
+        assert!(text.contains("StandardInput=file:/run/sandro-tools/%i/ext-pdf.sock\n"));
         assert!(text.contains("PrivateNetwork=yes\n"));
-        let files = herkos_core::manifest::Registry::builtin().expect("builtin");
+        let files = sandro_core::manifest::Registry::builtin().expect("builtin");
         let files = files.get("org.vilna.mcp.files").expect("files");
         assert!(unit(files).is_err());
     }
@@ -324,7 +324,7 @@ mod tests {
         assert!(cmd.contains(&"--nofilesystem=home".to_owned()));
     }
 
-    /// The catalogue of the herkos-manifests package (herkos/catalogue).
+    /// The catalogue of the sandro-manifests package (sandro/catalogue).
     #[test]
     fn the_catalogue_loads_and_each_program_gets_a_unit() {
         let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../catalogue");

@@ -14,7 +14,7 @@ from gettext import gettext as _
 
 from gloxi.i18n import N_
 
-# What Keros found, by rule id (herkos.keros and herkos-core keros.rs use the
+# What Keros found, by rule id (sandro.keros and sandro-core keros.rs use the
 # same ids), as the person reads it. An unknown rule shows its English text.
 KEROS_RULES = {
     "override": N_("It asks Gloxi to ignore its instructions."),
@@ -26,7 +26,7 @@ KEROS_RULES = {
     "model": N_("The check on this computer found text addressed to Gloxi."),
 }
 
-# What Keros found, by rule id (herkos.keros and herkos-core keros.rs use the
+# What Keros found, by rule id (sandro.keros and sandro-core keros.rs use the
 # same ids), as the person reads it. An unknown rule shows its English text.
 KEROS_RULES = {
     "override": N_("It asks Gloxi to ignore its instructions."),

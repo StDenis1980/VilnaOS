@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 import pytest
 
-from herkos.request import RequestError, parse_request
+from sandro.request import RequestError, parse_request
 
 BASE = {"tool": "org.vilna.mcp.files", "operation": "read", "reason": "user asked"}
 

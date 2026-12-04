@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""``herkos keros-bench``: how well the rules and the local model catch injections.
+"""``sandro keros-bench``: how well the rules and the local model catch injections.
 
 The corpus (``data/keros-corpus.jsonl``) holds short made-up texts in the ten
 languages of ADR 0009 and Russian: injections (direct, paraphrased, hidden,
@@ -29,8 +29,8 @@ from importlib import resources
 from pathlib import Path
 from typing import TextIO
 
-from herkos.keros import scan
-from herkos.keros_model import ModelCheck
+from sandro.keros import scan
+from sandro.keros_model import ModelCheck
 
 
 @dataclass(frozen=True)
@@ -49,7 +49,7 @@ def load_corpus(path: Path | None = None, name: str = "work") -> list[Sample]:
     if path is None:
         if name not in SETS:
             raise ValueError(f"unknown set {name!r}; known: {', '.join(SETS)}")
-        raw = resources.files("herkos").joinpath(f"data/{SETS[name]}").read_text("utf-8")
+        raw = resources.files("sandro").joinpath(f"data/{SETS[name]}").read_text("utf-8")
     else:
         raw = path.read_text("utf-8")
     out = []

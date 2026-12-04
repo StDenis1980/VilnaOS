@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from herkos import style
-from herkos.dialog import (
+from sandro import style
+from sandro.dialog import (
     default_choice,
     needs_acknowledgement,
     risk_label,
@@ -35,7 +35,7 @@ def test_an_r4_change_that_can_be_undone_does_not_say_it_cannot():
     assert risk_label({**question("R2"), "undoable": True}) != risk_label(question("R4"))
 
 
-def test_choices_come_from_herkos_unchanged_for_plain_questions():
+def test_choices_come_from_sandro_unchanged_for_plain_questions():
     assert shown_choices(question("R2")) == ["once", "session", "always"]
     assert shown_choices(question("R3", ("once", "session"))) == ["once", "session"]
     assert shown_choices(question("R2", ("once", "forever"))) == ["once"]
@@ -53,7 +53,7 @@ def test_always_allow_only_up_to_r2():
 
 
 def test_every_level_has_a_shape_as_well_as_a_colour():
-    from herkos.dialog import RISK_ICONS, RISK_LABELS
+    from sandro.dialog import RISK_ICONS, RISK_LABELS
 
     assert set(RISK_ICONS) == set(RISK_LABELS)
     assert len(set(RISK_ICONS.values())) == len(RISK_ICONS)
@@ -72,7 +72,7 @@ def test_styles_ship_and_match_the_design_source(name):
     source = REPO / "docs" / "design" / "style" / name
     if source.exists():  # only in a checkout of the whole repository
         assert shipped == source.read_text(encoding="utf-8"), (
-            f"copy docs/design/style/{name} to herkos/src/herkos/data/style/"
+            f"copy docs/design/style/{name} to sandro/src/sandro/data/style/"
         )
 
 
@@ -94,7 +94,7 @@ def test_enter_presses_the_safest_button_for_the_level():
 
 def test_risk_icons_ship_and_match_the_design_source():
     """Each level's shield is in data/icons, the same file as in the Vilna icon theme."""
-    from herkos.dialog import RISK_ICONS
+    from sandro.dialog import RISK_ICONS
 
     icons = Path(style.icon_dir() or "") / "hicolor" / "symbolic" / "apps"
     theme = REPO / "docs" / "design" / "icons" / "system" / "Vilna" / "symbolic" / "status"

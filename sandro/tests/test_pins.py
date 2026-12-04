@@ -7,14 +7,14 @@ from dataclasses import replace
 
 from conftest import Env
 
-from herkos.confirm import Answer, Scripted
-from herkos.gate import Gate
-from herkos.manifest import ManifestRegistry, parse_manifest
-from herkos.pins import PinStore, fingerprint
-from herkos.policy import SessionState
-from herkos.request import parse_request
-from herkos.risk import Level
-from herkos.tools import ToolRegistry
+from sandro.confirm import Answer, Scripted
+from sandro.gate import Gate
+from sandro.manifest import ManifestRegistry, parse_manifest
+from sandro.pins import PinStore, fingerprint
+from sandro.policy import SessionState
+from sandro.request import parse_request
+from sandro.risk import Level
+from sandro.tools import ToolRegistry
 
 NOTES = {
     "tool": "org.example.notes",

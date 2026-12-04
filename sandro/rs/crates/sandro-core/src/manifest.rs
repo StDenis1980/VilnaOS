@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Tool manifests: what each tool operation is allowed to be. Mirrors
-//! `manifest.py`; the format is in herkos/docs/protocol.md.
+//! `manifest.py`; the format is in sandro/docs/protocol.md.
 //!
 //! Anything a manifest does not name is denied (permissions.md, principle 8).
 
@@ -28,8 +28,8 @@ const OPERATION_KEYS: [&str; 12] = [
     "dbus",
 ];
 /// Every polkit action an operation may name starts with this: Sandro's own
-/// actions in `org.vilna.herkos.policy` (permissions.md 9.2).
-pub const POLKIT_PREFIX: &str = "org.vilna.herkos.";
+/// actions in `org.vilna.sandro.policy` (permissions.md 9.2).
+pub const POLKIT_PREFIX: &str = "org.vilna.sandro.";
 /// A group of the program's commands in `[commands]`: `home.*`.
 const GROUP_SUFFIX: &str = ".*";
 pub const MAX_COMMANDS: usize = 4096;
@@ -63,59 +63,59 @@ const MAX_ROOT_FLAGS: usize = 4;
 const BUILTIN: [(&str, &str); 14] = [
     (
         "org.vilna.gloxi.network.toml",
-        include_str!("../../../../src/herkos/manifests/org.vilna.gloxi.network.toml"),
+        include_str!("../../../../src/sandro/manifests/org.vilna.gloxi.network.toml"),
     ),
     (
         "org.vilna.mcp.apps.toml",
-        include_str!("../../../../src/herkos/manifests/org.vilna.mcp.apps.toml"),
+        include_str!("../../../../src/sandro/manifests/org.vilna.mcp.apps.toml"),
     ),
     (
         "org.vilna.mcp.atspi.toml",
-        include_str!("../../../../src/herkos/manifests/org.vilna.mcp.atspi.toml"),
+        include_str!("../../../../src/sandro/manifests/org.vilna.mcp.atspi.toml"),
     ),
     (
         "org.vilna.mcp.backup.toml",
-        include_str!("../../../../src/herkos/manifests/org.vilna.mcp.backup.toml"),
+        include_str!("../../../../src/sandro/manifests/org.vilna.mcp.backup.toml"),
     ),
     (
         "org.vilna.mcp.calendar.toml",
-        include_str!("../../../../src/herkos/manifests/org.vilna.mcp.calendar.toml"),
+        include_str!("../../../../src/sandro/manifests/org.vilna.mcp.calendar.toml"),
     ),
     (
         "org.vilna.mcp.cloudfolders.toml",
-        include_str!("../../../../src/herkos/manifests/org.vilna.mcp.cloudfolders.toml"),
+        include_str!("../../../../src/sandro/manifests/org.vilna.mcp.cloudfolders.toml"),
     ),
     (
         "org.vilna.mcp.desktop.toml",
-        include_str!("../../../../src/herkos/manifests/org.vilna.mcp.desktop.toml"),
+        include_str!("../../../../src/sandro/manifests/org.vilna.mcp.desktop.toml"),
     ),
     (
         "org.vilna.mcp.files.toml",
-        include_str!("../../../../src/herkos/manifests/org.vilna.mcp.files.toml"),
+        include_str!("../../../../src/sandro/manifests/org.vilna.mcp.files.toml"),
     ),
     (
         "org.vilna.mcp.launcher.toml",
-        include_str!("../../../../src/herkos/manifests/org.vilna.mcp.launcher.toml"),
+        include_str!("../../../../src/sandro/manifests/org.vilna.mcp.launcher.toml"),
     ),
     (
         "org.vilna.mcp.mail.toml",
-        include_str!("../../../../src/herkos/manifests/org.vilna.mcp.mail.toml"),
+        include_str!("../../../../src/sandro/manifests/org.vilna.mcp.mail.toml"),
     ),
     (
         "org.vilna.mcp.portals.toml",
-        include_str!("../../../../src/herkos/manifests/org.vilna.mcp.portals.toml"),
+        include_str!("../../../../src/sandro/manifests/org.vilna.mcp.portals.toml"),
     ),
     (
         "org.vilna.mcp.settings.toml",
-        include_str!("../../../../src/herkos/manifests/org.vilna.mcp.settings.toml"),
+        include_str!("../../../../src/sandro/manifests/org.vilna.mcp.settings.toml"),
     ),
     (
         "org.vilna.mcp.system.toml",
-        include_str!("../../../../src/herkos/manifests/org.vilna.mcp.system.toml"),
+        include_str!("../../../../src/sandro/manifests/org.vilna.mcp.system.toml"),
     ),
     (
         "org.vilna.mcp.vpn.toml",
-        include_str!("../../../../src/herkos/manifests/org.vilna.mcp.vpn.toml"),
+        include_str!("../../../../src/sandro/manifests/org.vilna.mcp.vpn.toml"),
     ),
 ];
 
@@ -219,7 +219,7 @@ pub struct Operation {
     /// arguments before it asks, to show the person what the action is about
     /// (ADR 0012, section 5: the app, its developer, size and permissions).
     pub preview: Option<String>,
-    /// The polkit action (`org.vilna.herkos.*`) the person must also be
+    /// The polkit action (`org.vilna.sandro.*`) the person must also be
     /// authorized for after they said yes in Sandro's window: what changes
     /// the whole computer, not only the person's own things (permissions.md
     /// 9.2). Only for R3-R4 operations; only the system Sandro can check it.
@@ -229,7 +229,7 @@ pub struct Operation {
     pub dbus: Vec<DbusCall>,
 }
 
-/// `org.vilna.herkos.` and then lowercase words joined by `.` or `-`.
+/// `org.vilna.sandro.` and then lowercase words joined by `.` or `-`.
 pub fn is_polkit_action(id: &str) -> bool {
     let Some(rest) = id.strip_prefix(POLKIT_PREFIX) else {
         return false;
@@ -260,7 +260,7 @@ impl Operation {
 pub struct Launch {
     /// On PATH; the system Sandro starts the unit `<program>@<uid>`.
     pub program: String,
-    /// The Python module Sandro-lite runs; herkosd does not use it.
+    /// The Python module Sandro-lite runs; sandrod does not use it.
     pub module: Option<String>,
     /// Names from `LAUNCH_ARGS`, in that order.
     pub args: Vec<String>,
@@ -869,7 +869,7 @@ impl Registry {
         self.by_tool.values()
     }
 
-    /// Manifests shipped with Sandro (`herkos/src/herkos/manifests/*.toml`).
+    /// Manifests shipped with Sandro (`sandro/src/sandro/manifests/*.toml`).
     pub fn builtin() -> Result<Registry, ManifestError> {
         let mut r = Registry::default();
         for (name, text) in BUILTIN {
@@ -995,25 +995,25 @@ mod tests {
     }
 
     #[test]
-    fn a_polkit_action_is_herkos_s_own_and_only_for_r3_and_r4() {
+    fn a_polkit_action_is_sandro_s_own_and_only_for_r3_and_r4() {
         let base = "tool = \"t.x\"\n[operations.put]\n";
         let ok = parse_manifest_str(
-            &format!("{base}level = \"R3\"\npolkit = \"org.vilna.herkos.apps.change\"\n"),
+            &format!("{base}level = \"R3\"\npolkit = \"org.vilna.sandro.apps.change\"\n"),
             "t",
         )
         .expect("ok");
         assert_eq!(
             ok.operations["put"].polkit.as_deref(),
-            Some("org.vilna.herkos.apps.change")
+            Some("org.vilna.sandro.apps.change")
         );
         for wrong in [
-            "level = \"R2\"\npolkit = \"org.vilna.herkos.apps.change\"",
+            "level = \"R2\"\npolkit = \"org.vilna.sandro.apps.change\"",
             "level = \"R3\"\npolkit = \"org.freedesktop.systemd1.manage-units\"",
-            "level = \"R3\"\npolkit = \"org.vilna.herkos.\"",
-            "level = \"R3\"\npolkit = \"org.vilna.herkos.Apps\"",
-            "level = \"R3\"\npolkit = \"org.vilna.herkos..x\"",
+            "level = \"R3\"\npolkit = \"org.vilna.sandro.\"",
+            "level = \"R3\"\npolkit = \"org.vilna.sandro.Apps\"",
+            "level = \"R3\"\npolkit = \"org.vilna.sandro..x\"",
             "level = \"R4\"\npolkit = 3",
-            "level = \"forbidden\"\npolkit = \"org.vilna.herkos.x\"",
+            "level = \"forbidden\"\npolkit = \"org.vilna.sandro.x\"",
         ] {
             assert!(
                 parse_manifest_str(&format!("{base}{wrong}\n"), "t").is_err(),
@@ -1027,7 +1027,7 @@ mod tests {
                 .and_then(|m| m.operation(op))
                 .and_then(|o| o.polkit.clone())
         };
-        let apps = "org.vilna.herkos.apps.change";
+        let apps = "org.vilna.sandro.apps.change";
         for op in ["install", "update", "uninstall", "restore"] {
             assert_eq!(
                 action("org.vilna.mcp.apps", op).as_deref(),
@@ -1038,14 +1038,14 @@ mod tests {
         for op in ["rollback", "restore"] {
             assert_eq!(
                 action("org.vilna.mcp.system", op).as_deref(),
-                Some("org.vilna.herkos.system.rollback"),
+                Some("org.vilna.sandro.system.rollback"),
                 "{op}"
             );
         }
         for op in ["killswitch_off", "allow_lan", "open_portal"] {
             assert_eq!(
                 action("org.vilna.mcp.vpn", op).as_deref(),
-                Some("org.vilna.herkos.network.weaken"),
+                Some("org.vilna.sandro.network.weaken"),
                 "{op}"
             );
         }

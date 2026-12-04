@@ -5,17 +5,17 @@ import sys
 
 import pytest
 
-from herkos.config import Config
-from herkos.confirm import Answer, Scripted
-from herkos.gate import Gate
-from herkos.grants import GrantStore
-from herkos.manifest import ManifestRegistry
-from herkos.mcp_client import McpStdioExecutor
-from herkos.mitos import Journal
-from herkos.policy import SessionState
-from herkos.request import parse_request
-from herkos.risk import Level
-from herkos.tools import ToolRegistry
+from sandro.config import Config
+from sandro.confirm import Answer, Scripted
+from sandro.gate import Gate
+from sandro.grants import GrantStore
+from sandro.manifest import ManifestRegistry
+from sandro.mcp_client import McpStdioExecutor
+from sandro.mitos import Journal
+from sandro.policy import SessionState
+from sandro.request import parse_request
+from sandro.risk import Level
+from sandro.tools import ToolRegistry
 
 pytest.importorskip("vilna_mcp_calendar")
 TOOL = "org.vilna.mcp.calendar"
@@ -135,7 +135,7 @@ def test_after_reading_a_change_shows_exactly_what_will_be_written(gate):
     assert question.taint_sources
 
 
-def test_deleting_is_r3_and_not_done_by_herkos_lite(gate):
+def test_deleting_is_r3_and_not_done_by_sandro_lite(gate):
     g, _ = gate
     made = call(g, "create_event", SessionState(), title="Lunch", start="2030-01-02T13:00")
     out = call(g, "delete_event", SessionState(), id=made.result["created"]["id"])

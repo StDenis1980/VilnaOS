@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Tinta Texto (StDenis1980/wordcraft): its MCP server `wordcraft-cli mcp`,
-# docs/mcp.md there. ADR 0017, stage 2, step 7. Levels: herkos/docs/permissions.md 4.
+# docs/mcp.md there. ADR 0017, stage 2, step 7. Levels: sandro/docs/permissions.md 4.
 #
 # The server runs headless in Texto's own Flatpak, sees only the allowed
 # folders (read and write roots), and has no network. A document it opens

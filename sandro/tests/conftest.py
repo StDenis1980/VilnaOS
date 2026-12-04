@@ -5,14 +5,14 @@ from pathlib import Path
 
 import pytest
 
-from herkos.config import Config
-from herkos.confirm import Answer, Scripted
-from herkos.gate import Gate
-from herkos.grants import GrantStore
-from herkos.manifest import ManifestRegistry
-from herkos.mitos import Journal
-from herkos.request import ActionRequest
-from herkos.tools import ToolError, ToolRegistry
+from sandro.config import Config
+from sandro.confirm import Answer, Scripted
+from sandro.gate import Gate
+from sandro.grants import GrantStore
+from sandro.manifest import ManifestRegistry
+from sandro.mitos import Journal
+from sandro.request import ActionRequest
+from sandro.tools import ToolError, ToolRegistry
 
 
 class FakeFiles:

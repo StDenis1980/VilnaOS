@@ -8,15 +8,15 @@ import json
 import pytest
 from conftest import Env
 
-from herkos.confirm import Answer, Scripted
-from herkos.gate import Gate
-from herkos.manifest import ManifestRegistry, parse_manifest
-from herkos.mitos import read_records
-from herkos.policy import SessionState
-from herkos.programs import ProgramStore
-from herkos.request import parse_request
-from herkos.risk import Level
-from herkos.tools import ToolRegistry
+from sandro.confirm import Answer, Scripted
+from sandro.gate import Gate
+from sandro.manifest import ManifestRegistry, parse_manifest
+from sandro.mitos import read_records
+from sandro.policy import SessionState
+from sandro.programs import ProgramStore
+from sandro.request import parse_request
+from sandro.risk import Level
+from sandro.tools import ToolRegistry
 
 NOTES = {
     "tool": "org.example.notes",
@@ -95,7 +95,7 @@ def test_an_off_program_is_not_listed_and_its_actions_are_refused(env: Env):
     }
 
 
-def test_turning_a_program_on_asks_the_person_in_the_herkos_window(env: Env):
+def test_turning_a_program_on_asks_the_person_in_the_sandro_window(env: Env):
     g = gate(env, Answer.ONCE)
     answer = g.set_program("org.example.notes", True, "Ви ввімкнули її в налаштуваннях")
     assert answer == {
@@ -139,7 +139,7 @@ def test_turning_a_program_off_is_immediate_and_asks_nothing(env: Env):
     assert stored == {"enabled": []}
 
 
-def test_a_program_turned_on_but_not_running_starts_with_herkos(env: Env):
+def test_a_program_turned_on_but_not_running_starts_with_sandro(env: Env):
     manifests = ManifestRegistry.builtin()
     manifests.add(parse_manifest(NOTES, "notes"))
     g = Gate(env.config, manifests, ToolRegistry(), env.grants, env.journal, Scripted(Answer.ONCE))

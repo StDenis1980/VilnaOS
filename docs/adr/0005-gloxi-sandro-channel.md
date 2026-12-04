@@ -2,7 +2,7 @@
 
 - Стан: Прийнято
 - Дата: 2026-11-01
-- Пов'язано: [roadmap](../roadmap.md) розд. 2.1 (Р6), [`herkos/docs/permissions.md`](../../herkos/docs/permissions.md) розд. 3 і 9
+- Пов'язано: [roadmap](../roadmap.md) розд. 2.1 (Р6), [`sandro/docs/permissions.md`](../../sandro/docs/permissions.md) розд. 3 і 9
 
 ## Контекст
 
@@ -12,8 +12,8 @@
 
 - **Транспорт:** Unix-сокет (`SOCK_STREAM`). Sandro перевіряє співрозмовника через `SO_PEERCRED` (uid, gid, pid) і відхиляє з'єднання від неочікуваного uid.
 - **Формат повідомлень:** JSON-RPC 2.0, одне повідомлення на рядок (UTF-8, `\n` у кінці), так само як MCP через stdio. Методи й поля запиту дії — за permissions.md розд. 3; версія протоколу узгоджується першим викликом.
-- **Gloxi 0.1 (сеанс користувача):** сокет `$XDG_RUNTIME_DIR/vilna/herkos.sock`, каталог з правами `0700`, сокет `0600`; Sandro-lite приймає лише власний uid.
-- **Vilna (етап 2):** сокет у `/run/herkos/`, власник — системний користувач Sandro; дозволений uid — системний користувач Gloxi. Активація через systemd socket activation.
+- **Gloxi 0.1 (сеанс користувача):** сокет `$XDG_RUNTIME_DIR/vilna/sandro.sock`, каталог з правами `0700`, сокет `0600`; Sandro-lite приймає лише власний uid.
+- **Vilna (етап 2):** сокет у `/run/sandro/`, власник — системний користувач Sandro; дозволений uid — системний користувач Gloxi. Активація через systemd socket activation.
 
 ## Наслідки
 

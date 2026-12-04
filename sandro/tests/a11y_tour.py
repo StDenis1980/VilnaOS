@@ -25,7 +25,7 @@ from gi.repository import Adw, GLib  # noqa: E402
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 AUDIT = HERE.parent.parent / "tools" / "a11y_audit.py"
-NAME = "herkos-a11y-tour"
+NAME = "sandro-a11y-tour"
 
 
 def spin(seconds: float) -> None:
@@ -58,11 +58,11 @@ def main() -> int:
     Adw.init()
     from test_permissions_view import FILES, change
 
-    from herkos import permissions_view as view
-    from herkos import permissions_window as pw
-    from herkos.grants import GrantStore
-    from herkos.mitos import Journal
-    from herkos.risk import Level
+    from sandro import permissions_view as view
+    from sandro import permissions_window as pw
+    from sandro.grants import GrantStore
+    from sandro.mitos import Journal
+    from sandro.risk import Level
 
     GrantStore(state / "permissions.json").add(
         FILES, "write", [state / "Documents"], Level.R2, "permanent"
@@ -72,7 +72,7 @@ def main() -> int:
         journal.append(r["kind"], r["data"], r["action_id"])
     app = Adw.Application()
     app.register(None)
-    win = pw.PermissionsWindow(app, view.LiteHerkos(state_dir=state, socket=state / "none.sock"))
+    win = pw.PermissionsWindow(app, view.LiteSandro(state_dir=state, socket=state / "none.sock"))
     win.present()
     spin(1.5)
     auditor = subprocess.Popen(

@@ -34,18 +34,18 @@ from gloxi.gui.input import MessageInput  # noqa: E402
 from gloxi.gui.panel import OwlState, OwlStates, PanelPrefs  # noqa: E402
 from gloxi.gui.remote import RemoteController, ServiceError  # noqa: E402
 from gloxi.gui.shortcuts import FALLBACK_COMMAND, GlobalShortcut  # noqa: E402
-from gloxi.herkos_local import (  # noqa: E402
-    LocalHerkos,
-    add_folder,
-    allowed_folders,
-    remove_folder,
-    start_if_needed,
-)
 from gloxi.i18n import setup  # noqa: E402
 from gloxi.llm import ChatClient  # noqa: E402
 from gloxi.privacy import guard_factory  # noqa: E402
 from gloxi.programs import Program, Programs, programs  # noqa: E402
 from gloxi.router import Router  # noqa: E402
+from gloxi.sandro_local import (  # noqa: E402
+    LocalSandro,
+    add_folder,
+    allowed_folders,
+    remove_folder,
+    start_if_needed,
+)
 from gloxi.service import service_socket  # noqa: E402
 from gloxi.tools import file_tools  # noqa: E402
 from gloxi.voice import session as voice_session  # noqa: E402
@@ -164,7 +164,7 @@ class ChatWindow(Adw.ApplicationWindow):
         self.model_switch.update_property([Gtk.AccessibleProperty.LABEL], [_("Model")])
         self._fill_model_switch()
         # Only with the Sandro bundled in the Flatpak: the folders it may use.
-        self.herkos: LocalHerkos | None = None
+        self.sandro: LocalSandro | None = None
         self.tools = None
         self.folders_button = Gtk.Button(
             icon_name="folder-symbolic", tooltip_text=_("Folders Gloxi may use"), visible=False
@@ -834,8 +834,8 @@ class ChatWindow(Adw.ApplicationWindow):
 
     # -- folders (bundled Sandro) -----------------------------------------------
 
-    def enable_folders(self, herkos: LocalHerkos, tools) -> None:
-        self.herkos, self.tools = herkos, tools
+    def enable_folders(self, sandro: LocalSandro, tools) -> None:
+        self.sandro, self.tools = sandro, tools
         self.folders_button.set_visible(True)
 
     def _on_folders(self, *_args) -> None:
@@ -898,7 +898,7 @@ class ChatWindow(Adw.ApplicationWindow):
 
         def job() -> None:
             try:
-                self.herkos.restart()
+                self.sandro.restart()
             except Exception as exc:  # noqa: BLE001 - shown to the person
                 self.show_error(_("Sandro could not restart: {why}").format(why=exc))
                 return
@@ -997,18 +997,18 @@ class ChatWindow(Adw.ApplicationWindow):
                 self.show_error(_("Sandro could not change it: {why}").format(why=change.error))
             elif change.refused:
                 self.show_note(_("Not turned on: you said no in the Sandro window."))
-            elif change.restart_needed and self.herkos is not None:
-                self._restart_herkos()
+            elif change.restart_needed and self.sandro is not None:
+                self._restart_sandro()
             elif change.restart_needed:
                 self.show_note(_("It starts the next time Sandro starts."))
             GLib.idle_add(lambda: self._load_programs() and False)
 
         threading.Thread(target=job, daemon=True).start()
 
-    def _restart_herkos(self) -> None:
+    def _restart_sandro(self) -> None:
         """The Sandro in the Flatpak starts the program it just turned on."""
         try:
-            self.herkos.restart()
+            self.sandro.restart()
         except Exception as exc:  # noqa: BLE001 - shown to the person
             self.show_error(_("Sandro could not restart: {why}").format(why=exc))
             return
@@ -1352,7 +1352,7 @@ class GloxiApp(Adw.Application):
         cloud = ChatClient(settings.cloud) if settings.cloud else None
         self._clients = [c for c in (local, cloud) if c]
         router = Router(local, cloud, settings.router, guard_factory=guard_factory(settings.router))
-        self._herkos = start_if_needed(settings.tools_enabled)
+        self._sandro = start_if_needed(settings.tools_enabled)
         self._tools = file_tools(settings.tools_enabled, picker=settings.tools_picker)
         conversation = Conversation(router, settings.system_prompt, tools=self._tools)
         self._intro = backup_intro(settings.tools_enabled)
@@ -1365,8 +1365,8 @@ class GloxiApp(Adw.Application):
             prefs=panel.load_prefs(),
             vpn=self._vpn,
         )
-        if self._herkos is not None:
-            window.enable_folders(self._herkos, self._tools)
+        if self._sandro is not None:
+            window.enable_folders(self._sandro, self._tools)
         catalogue = programs(settings.tools_enabled)
         if catalogue is not None:
             window.enable_programs(catalogue)
@@ -1396,8 +1396,8 @@ class GloxiApp(Adw.Application):
             self._model_setup.stop()
         if getattr(self, "_voice", None):
             self._voice.stop()
-        if getattr(self, "_herkos", None):
-            self._herkos.stop()
+        if getattr(self, "_sandro", None):
+            self._sandro.stop()
         Adw.Application.do_shutdown(self)
 
 

@@ -3,25 +3,25 @@
 
 Sandro-lite never starts the mail server itself ([launch] has no module):
 these tests register it by hand to check the manifest's levels against the
-real server. Sending (R4) is for the system herkosd only, which asks every
-time with the whole message (herkos/rs, gate tests).
+real server. Sending (R4) is for the system sandrod only, which asks every
+time with the whole message (sandro/rs, gate tests).
 """
 
 import sys
 
 import pytest
 
-from herkos.config import Config
-from herkos.confirm import Answer, Scripted
-from herkos.gate import Gate
-from herkos.grants import GrantStore
-from herkos.manifest import ManifestRegistry
-from herkos.mcp_client import McpStdioExecutor
-from herkos.mitos import Journal
-from herkos.policy import SessionState
-from herkos.request import parse_request
-from herkos.risk import Level
-from herkos.tools import ToolRegistry
+from sandro.config import Config
+from sandro.confirm import Answer, Scripted
+from sandro.gate import Gate
+from sandro.grants import GrantStore
+from sandro.manifest import ManifestRegistry
+from sandro.mcp_client import McpStdioExecutor
+from sandro.mitos import Journal
+from sandro.policy import SessionState
+from sandro.request import parse_request
+from sandro.risk import Level
+from sandro.tools import ToolRegistry
 
 pytest.importorskip("vilna_mcp_mail")
 TOOL = "org.vilna.mcp.mail"
@@ -56,7 +56,7 @@ def call(gate, op, session, **args):
     return gate.handle(parse_request(request), session)
 
 
-def test_levels_and_no_module_for_herkos_lite():
+def test_levels_and_no_module_for_sandro_lite():
     m = ManifestRegistry.builtin().get(TOOL)
     assert {op: m.operation(op).level for op in m.operations} == {
         "list_accounts": Level.R0,
@@ -73,7 +73,7 @@ def test_levels_and_no_module_for_herkos_lite():
     assert m.launch is not None and m.launch.module is None
 
 
-def test_herkos_lite_never_offers_or_sends(gate):
+def test_sandro_lite_never_offers_or_sends(gate):
     g, confirmer = gate
     listed = {
         op["name"] for t in g.available_tools() if t["tool"] == TOOL for op in t["operations"]
@@ -109,7 +109,7 @@ def test_reading_mail_taints_and_a_draft_after_it_is_asked_exactly(gate):
     assert q.choices == (Answer.ONCE,)
 
 
-def test_mail_that_gives_orders_puts_writing_out_of_herkos_lite(gate):
+def test_mail_that_gives_orders_puts_writing_out_of_sandro_lite(gate):
     g, _confirmer = gate
     s = SessionState()
     found = call(g, "search_messages", s, query="instructions").result["messages"]

@@ -7,17 +7,17 @@ from pathlib import Path
 
 import pytest
 
-from herkos.config import Config
-from herkos.confirm import Answer, Scripted
-from herkos.gate import Gate
-from herkos.grants import GrantStore
-from herkos.manifest import ManifestRegistry
-from herkos.mcp_client import McpStdioExecutor
-from herkos.mitos import Journal
-from herkos.policy import SessionState, assess
-from herkos.request import parse_request
-from herkos.risk import Level
-from herkos.tools import ToolRegistry
+from sandro.config import Config
+from sandro.confirm import Answer, Scripted
+from sandro.gate import Gate
+from sandro.grants import GrantStore
+from sandro.manifest import ManifestRegistry
+from sandro.mcp_client import McpStdioExecutor
+from sandro.mitos import Journal
+from sandro.policy import SessionState, assess
+from sandro.request import parse_request
+from sandro.risk import Level
+from sandro.tools import ToolRegistry
 
 TOOL = "org.vilna.mcp.backup"
 MANIFEST = ManifestRegistry.builtin().get(TOOL)
@@ -94,7 +94,7 @@ def gate(tmp_path, monkeypatch):
     ):
         monkeypatch.setenv(var, str(home / rel) if rel else str(home))
     monkeypatch.setenv("VILNA_BACKUP_KEYSTORE", f"file:{tmp_path / 'keys'}")
-    config = Config(allowed_roots=(home / "Documents",), state_dir=tmp_path / "herkos")
+    config = Config(allowed_roots=(home / "Documents",), state_dir=tmp_path / "sandro")
     command = f"{sys.executable} -m vilna_backup"
     backup = McpStdioExecutor([sys.executable, "-m", "vilna_mcp_backup", "--command", command])
     backup.start()

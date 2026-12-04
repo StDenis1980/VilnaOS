@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Translations of what Sandro shows to people (the window, the terminal).
 
-Catalogues are plain gettext ``.po`` files in ``herkos/locale/`` and are read
+Catalogues are plain gettext ``.po`` files in ``sandro/locale/`` and are read
 directly (no compiled ``.mo`` files, no build step). The language comes from
 ``LANGUAGE``, ``LC_ALL``, ``LC_MESSAGES`` or ``LANG``, as in gettext.
 Messages for the model and the journal stay in English on purpose.
@@ -68,7 +68,7 @@ def languages() -> list[str]:
 
 
 def load(langs: list[str] | None = None) -> dict[str, str]:
-    folder = resources.files("herkos.locale")
+    folder = resources.files("sandro.locale")
     for lang in languages() if langs is None else langs:
         po = folder / f"{lang}.po"
         if po.is_file():

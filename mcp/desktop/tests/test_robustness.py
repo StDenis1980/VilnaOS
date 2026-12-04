@@ -107,9 +107,9 @@ def test_a_hidden_element_cannot_be_pressed():
 @pytest.mark.parametrize(
     "argv",
     [
-        ["python3", "-W", "ignore", "-m", "herkos.dialog"],
-        ["python3", "-X", "dev", "-m", "herkos.dialog"],
-        ["python3", "-u", "-u", "-u", "-u", "-u", "-u", "-u", "-u", "-m", "herkos.dialog"],
+        ["python3", "-W", "ignore", "-m", "sandro.dialog"],
+        ["python3", "-X", "dev", "-m", "sandro.dialog"],
+        ["python3", "-u", "-u", "-u", "-u", "-u", "-u", "-u", "-u", "-m", "sandro.dialog"],
     ],
 )
 def test_a_protected_module_is_seen_behind_python_options(tmp_path, argv):

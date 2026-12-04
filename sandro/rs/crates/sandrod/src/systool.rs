@@ -10,8 +10,8 @@
 //! `snapper rollback` is not for transactional systems; this tool never
 //! calls it.
 //!
-//! `herkosd system-tool <uid>` is an MCP server over stdio, started for a
-//! person by `vilna-mcp-system@<uid>.service` as root: herkosd itself has no
+//! `sandrod system-tool <uid>` is an MCP server over stdio, started for a
+//! person by `vilna-mcp-system@<uid>.service` as root: sandrod itself has no
 //! right to change the system. The uid comes from the unit's name, not from
 //! the request, and only a person in the group `wheel` (an administrator of
 //! the computer) may return the system to a saved state.
@@ -336,18 +336,18 @@ pub fn serve<R: BufRead>(
     }
 }
 
-/// `herkosd system-tool <uid>`: as root, for one person (vilna-mcp-system@.service).
+/// `sandrod system-tool <uid>`: as root, for one person (vilna-mcp-system@.service).
 pub fn main(args: &[String]) -> Result<(), String> {
     let uid: u32 = match args {
-        [uid] => uid.parse().map_err(|_| "usage: herkosd system-tool UID")?,
-        _ => return Err("usage: herkosd system-tool UID".into()),
+        [uid] => uid.parse().map_err(|_| "usage: sandrod system-tool UID")?,
+        _ => return Err("usage: sandrod system-tool UID".into()),
     };
     if !(1000..60000).contains(&uid) {
         return Err(format!("uid {uid} is not a person"));
     }
     let system = System::new(uid);
     if !Path::new(&system.transactional_update).is_file() {
-        eprintln!("herkosd system-tool: transactional-update is not installed; rollback will fail");
+        eprintln!("sandrod system-tool: transactional-update is not installed; rollback will fail");
     }
     let stdin = std::io::stdin();
     serve(&system, stdin.lock(), std::io::stdout())
@@ -389,7 +389,7 @@ mod tests {
 
     fn system(name: &str, uid: u32) -> (System, PathBuf) {
         let dir =
-            std::env::temp_dir().join(format!("herkosd-systool-{}-{name}", std::process::id()));
+            std::env::temp_dir().join(format!("sandrod-systool-{}-{name}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("mkdir");
         let state = dir.join("list.json");

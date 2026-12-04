@@ -321,17 +321,7 @@ DOCS_SUFFIXES = frozenset({".md", ".html", ".txt", ".json", ".css"})
 # Fix the file, then delete the pair from here.
 LEGACY: frozenset[tuple[str, str]] = frozenset(
     {
-        ("docs/alpha-freeze.md", "herkos"),
         ("docs/benchmarks.md", "hype"),
-        ("docs/design/sounds/README.md", "herkos"),
-        ("docs/design/style/vilna.css", "herkos"),
-        ("docs/getting-started.es.md", "herkos"),
-        ("docs/getting-started.md", "herkos"),
-        ("docs/getting-started.uk.md", "herkos"),
-        ("docs/roadmap.md", "herkos"),
-        ("gloxi/README.md", "herkos"),
-        ("herkos/README.md", "herkos"),
-        ("herkos/catalogue/README.md", "herkos"),
         ("privacy-gateway/README.md", "hype"),
     }
 )

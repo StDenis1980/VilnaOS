@@ -46,7 +46,7 @@ SOUND_EVENTS = [
     "x-vilna-gloxi-listen",
     "x-vilna-gloxi-done",
     "x-vilna-gloxi-error",
-    "x-vilna-herkos-consent",
+    "x-vilna-sandro-consent",
 ]
 ACCENT_COLORS = ["blue", "teal", "green", "yellow", "orange", "red", "pink", "purple", "slate"]
 PERIODS = ["today", "tomorrow", "this_week", "next_week", "this_month", "next_month"]

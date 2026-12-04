@@ -3,7 +3,7 @@
 //!
 //! Only what Gloxi *proposes* is read. Whatever decides the outcome (risk
 //! level, taint, the action id) is set by Sandro; if the model sends such
-//! fields, they are ignored. Mirrors `herkos/src/herkos/request.py`.
+//! fields, they are ignored. Mirrors `sandro/src/sandro/request.py`.
 
 use std::fmt;
 

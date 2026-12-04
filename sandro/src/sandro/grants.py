@@ -20,8 +20,8 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Literal
 
-from herkos.config import SESSION_IDLE_SECONDS
-from herkos.risk import Level
+from sandro.config import SESSION_IDLE_SECONDS
+from sandro.risk import Level
 
 Duration = Literal["session", "permanent"]
 PERMANENT_MAX_LEVEL = Level.R2
@@ -80,7 +80,7 @@ class GrantStore:
     # -- persistence -------------------------------------------------------
 
     def _refresh(self) -> None:
-        """Re-read the file if it changed, e.g. after ``herkos permissions revoke``."""
+        """Re-read the file if it changed, e.g. after ``sandro permissions revoke``."""
         try:
             st = self.path.stat()
             stamp = (st.st_mtime_ns, st.st_size)

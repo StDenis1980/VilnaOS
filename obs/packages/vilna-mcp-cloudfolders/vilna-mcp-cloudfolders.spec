@@ -32,7 +32,7 @@ the cloud folders and their state, keep a folder on the device, show one on
 demand, change the cache limit and pause syncing; removing the copy on the
 device or stopping a folder from syncing only after the person said yes.
 It never sees the sign-in tokens. Only Sandro starts it
-(vilna-mcp-cloudfolders@.service in the herkos package), as the person.
+(vilna-mcp-cloudfolders@.service in the sandro package), as the person.
 
 %prep
 %autosetup -p1

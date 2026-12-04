@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 from pathlib import Path
 
-from herkos.manifest import ManifestRegistry, parse_manifest
-from herkos.policy import SessionState, assess
-from herkos.request import parse_request
-from herkos.risk import Level
+from sandro.manifest import ManifestRegistry, parse_manifest
+from sandro.policy import SessionState, assess
+from sandro.request import parse_request
+from sandro.risk import Level
 
 FILES = ManifestRegistry.builtin().get("org.vilna.mcp.files")
 

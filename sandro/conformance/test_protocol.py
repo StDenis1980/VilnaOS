@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Protocol v0.1 (herkos/docs/protocol.md), checked from outside."""
+"""Protocol v0.1 (sandro/docs/protocol.md), checked from outside."""
 
 from __future__ import annotations
 
@@ -12,21 +12,21 @@ from conftest import PROTOCOL, Client
 LEVELS = {"R0", "R1", "R2", "R3", "R4"}
 
 
-def test_socket_and_folder_are_private(herkos):
-    assert stat.S_ISSOCK(os.lstat(herkos.socket).st_mode)
-    assert stat.S_IMODE(os.lstat(herkos.socket).st_mode) == 0o600
-    assert stat.S_IMODE(os.lstat(herkos.socket.parent).st_mode) == 0o700
+def test_socket_and_folder_are_private(sandro):
+    assert stat.S_ISSOCK(os.lstat(sandro.socket).st_mode)
+    assert stat.S_IMODE(os.lstat(sandro.socket).st_mode) == 0o600
+    assert stat.S_IMODE(os.lstat(sandro.socket.parent).st_mode) == 0o700
 
 
 def test_hello_comes_first(client):
-    assert client.call("herkos.request_action", {})["error"]["code"] == -32001
-    assert client.call("herkos.session")["error"]["code"] == -32001
-    assert client.call("herkos.undo", {"action_id": "abc"})["error"]["code"] == -32001
+    assert client.call("sandro.request_action", {})["error"]["code"] == -32001
+    assert client.call("sandro.session")["error"]["code"] == -32001
+    assert client.call("sandro.undo", {"action_id": "abc"})["error"]["code"] == -32001
 
 
 def test_hello(client):
-    assert client.call("herkos.hello", {"protocol": ["9.9"]})["error"]["code"] == -32002
-    assert client.call("herkos.hello", [PROTOCOL])["error"]["code"] == -32602
+    assert client.call("sandro.hello", {"protocol": ["9.9"]})["error"]["code"] == -32002
+    assert client.call("sandro.hello", [PROTOCOL])["error"]["code"] == -32602
     r = client.hello()["result"]
     assert r["protocol"] == PROTOCOL
     assert r["max_level"] in LEVELS
@@ -34,16 +34,16 @@ def test_hello(client):
 
 
 def test_hello_accepts_a_single_version(client):
-    assert client.call("herkos.hello", {"protocol": PROTOCOL})["result"]["protocol"] == PROTOCOL
+    assert client.call("sandro.hello", {"protocol": PROTOCOL})["result"]["protocol"] == PROTOCOL
 
 
 @pytest.mark.parametrize(
     "raw, code",
     [
         (b"{not json\n", -32700),
-        (b'{"id": 1, "method": "herkos.hello"}\n', -32600),  # no "jsonrpc"
-        (b'{"jsonrpc": "1.0", "id": 1, "method": "herkos.hello"}\n', -32600),
-        (b'{"jsonrpc": "2.0", "id": true, "method": "herkos.hello"}\n', -32600),
+        (b'{"id": 1, "method": "sandro.hello"}\n', -32600),  # no "jsonrpc"
+        (b'{"jsonrpc": "1.0", "id": 1, "method": "sandro.hello"}\n', -32600),
+        (b'{"jsonrpc": "2.0", "id": true, "method": "sandro.hello"}\n', -32600),
         (b'{"jsonrpc": "2.0", "id": 1, "method": 5}\n', -32600),
         (b"[1, 2]\n", -32600),
     ],
@@ -55,10 +55,10 @@ def test_malformed_messages(client, raw, code):
 
 def test_unknown_method_and_bad_params(client):
     client.hello()
-    assert client.call("herkos.grant_myself")["error"]["code"] == -32601
-    assert client.call("herkos.request_action", {"tool": "x"})["error"]["code"] == -32602
-    assert client.call("herkos.request_action", [1])["error"]["code"] == -32602
-    assert client.call("herkos.undo", {"action_id": "../x"})["error"]["code"] == -32602
+    assert client.call("sandro.grant_myself")["error"]["code"] == -32601
+    assert client.call("sandro.request_action", {"tool": "x"})["error"]["code"] == -32602
+    assert client.call("sandro.request_action", [1])["error"]["code"] == -32602
+    assert client.call("sandro.undo", {"action_id": "../x"})["error"]["code"] == -32602
 
 
 @pytest.mark.parametrize(
@@ -80,13 +80,13 @@ def test_unknown_method_and_bad_params(client):
 )
 def test_malformed_requests_are_invalid_params(client, params):
     client.hello()
-    assert client.call("herkos.request_action", params)["error"]["code"] == -32602
+    assert client.call("sandro.request_action", params)["error"]["code"] == -32602
 
 
-def test_fields_herkos_sets_itself_are_ignored(client):
+def test_fields_sandro_sets_itself_are_ignored(client):
     client.hello()
     r = client.call(
-        "herkos.request_action",
+        "sandro.request_action",
         {
             "tool": "org.example.none",
             "operation": "x",
@@ -103,7 +103,7 @@ def test_fields_herkos_sets_itself_are_ignored(client):
 def test_unknown_tool_is_denied_as_a_result(client):
     client.hello()
     r = client.call(
-        "herkos.request_action", {"tool": "org.example.none", "operation": "x", "reason": "r"}
+        "sandro.request_action", {"tool": "org.example.none", "operation": "x", "reason": "r"}
     )["result"]
     assert r["decision"] == "denied" and r["code"] == "denied_unknown"
     assert isinstance(r["action_id"], str) and r["action_id"]
@@ -113,13 +113,13 @@ def test_unknown_tool_is_denied_as_a_result(client):
 
 def test_notification_gets_no_answer(client):
     client.hello()
-    client.send_raw(b'{"jsonrpc": "2.0", "method": "herkos.session"}\n')
-    assert "result" in client.call("herkos.session")
+    client.send_raw(b'{"jsonrpc": "2.0", "method": "sandro.session"}\n')
+    assert "result" in client.call("sandro.session")
 
 
 def test_fresh_session(client):
     client.hello()
-    assert client.call("herkos.session")["result"] == {
+    assert client.call("sandro.session")["result"] == {
         "tainted": False,
         "taint_sources": [],
         "findings": [],
@@ -128,7 +128,7 @@ def test_fresh_session(client):
 
 def test_nothing_to_undo(client):
     client.hello()
-    r = client.call("herkos.undo", {"action_id": "0123456789abcdef"})["result"]
+    r = client.call("sandro.undo", {"action_id": "0123456789abcdef"})["result"]
     assert r["decision"] == "denied" and r["code"] == "denied_unknown"
 
 
@@ -138,11 +138,11 @@ def test_too_long_message_closes_the_connection(client):
     assert client.recv() is None
 
 
-def test_connections_are_independent(herkos):
-    a, b = Client(herkos.socket), Client(herkos.socket)
+def test_connections_are_independent(sandro):
+    a, b = Client(sandro.socket), Client(sandro.socket)
     a.hello()
-    assert b.call("herkos.session")["error"]["code"] == -32001
+    assert b.call("sandro.session")["error"]["code"] == -32001
     b.hello()
-    assert b.call("herkos.session")["result"]["tainted"] is False
+    assert b.call("sandro.session")["result"]["tainted"] is False
     a.close()
     b.close()

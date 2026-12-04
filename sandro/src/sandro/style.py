@@ -23,7 +23,7 @@ def icon_dir() -> str | None:
     is found in a theme folder, not as a loose file in the search path.
     """
     try:
-        path = resources.files("herkos") / "data" / "icons"
+        path = resources.files("sandro") / "data" / "icons"
         return str(path) if path.is_dir() else None
     except (OSError, ValueError, TypeError):
         return None
@@ -32,7 +32,7 @@ def icon_dir() -> str | None:
 def stylesheet(name: str) -> str:
     """The text of one of the shared style files, or "" if it is missing."""
     try:
-        return (resources.files("herkos") / "data" / "style" / name).read_text(encoding="utf-8")
+        return (resources.files("sandro") / "data" / "style" / name).read_text(encoding="utf-8")
     except (OSError, ValueError):
         return ""
 

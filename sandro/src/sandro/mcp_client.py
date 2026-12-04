@@ -18,10 +18,10 @@ import time
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from herkos import __version__
-from herkos.pins import fingerprint
-from herkos.request import ActionRequest
-from herkos.tools import ToolError
+from sandro import __version__
+from sandro.pins import fingerprint
+from sandro.request import ActionRequest
+from sandro.tools import ToolError
 
 MCP_PROTOCOL_VERSION = "2025-06-18"
 MAX_RESPONSE = 16 * 1024 * 1024
@@ -78,7 +78,7 @@ class McpStdioExecutor:
             {
                 "protocolVersion": MCP_PROTOCOL_VERSION,
                 "capabilities": {},
-                "clientInfo": {"name": "herkos-lite", "version": __version__},
+                "clientInfo": {"name": "sandro-lite", "version": __version__},
             },
         )
         if not isinstance(info, dict):

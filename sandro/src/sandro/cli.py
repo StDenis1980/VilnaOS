@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Command line of Sandro-lite.
 
-herkos serve                 run the gate on the socket
-herkos journal verify        check the journal's hash chain
-herkos journal show [-n N]   print the last records
-herkos permissions list      list the permissions the user gave
-herkos permissions revoke ID take one back
+sandro serve                 run the gate on the socket
+sandro journal verify        check the journal's hash chain
+sandro journal show [-n N]   print the last records
+sandro permissions list      list the permissions the user gave
+sandro permissions revoke ID take one back
 """
 
 from __future__ import annotations
@@ -19,18 +19,18 @@ import sys
 from collections import deque
 from pathlib import Path
 
-from herkos import PROTOCOL_VERSION, __version__
-from herkos.config import ConfigError, load_config, socket_path
-from herkos.confirm import DenyAll, Dialog, Terminal, default_confirmer
-from herkos.gate import Gate
-from herkos.grants import GrantStore
-from herkos.keros_model import LlamaServerJudge, ModelCheck
-from herkos.manifest import Manifest, ManifestError, ManifestRegistry
-from herkos.mcp_client import McpError, McpStdioExecutor
-from herkos.mitos import Journal, JournalError, read_records, verify
-from herkos.programs import ProgramStore
-from herkos.server import Server, SocketError
-from herkos.tools import ToolRegistry
+from sandro import PROTOCOL_VERSION, __version__
+from sandro.config import ConfigError, load_config, socket_path
+from sandro.confirm import DenyAll, Dialog, Terminal, default_confirmer
+from sandro.gate import Gate
+from sandro.grants import GrantStore
+from sandro.keros_model import LlamaServerJudge, ModelCheck
+from sandro.manifest import Manifest, ManifestError, ManifestRegistry
+from sandro.mcp_client import McpError, McpStdioExecutor
+from sandro.mitos import Journal, JournalError, read_records, verify
+from sandro.programs import ProgramStore
+from sandro.server import Server, SocketError
+from sandro.tools import ToolRegistry
 
 
 def _serve(args: argparse.Namespace) -> int:
@@ -46,18 +46,18 @@ def _serve(args: argparse.Namespace) -> int:
     try:
         journal = Journal(config.journal_path)
     except JournalError as e:
-        print(f"herkos: the journal is broken, refusing to start: {e}", file=sys.stderr)
+        print(f"sandro: the journal is broken, refusing to start: {e}", file=sys.stderr)
         return 1
     grants = GrantStore(config.grants_path)
     if grants.load_error:
-        print(f"herkos: ignoring unreadable permissions: {grants.load_error}", file=sys.stderr)
+        print(f"sandro: ignoring unreadable permissions: {grants.load_error}", file=sys.stderr)
     manifests = ManifestRegistry.installed()
     tools = ToolRegistry()
     started: list[McpStdioExecutor] = []
     programs = ProgramStore(config.state_dir / "programs.json")
     for manifest in manifests:
         if not manifests.is_builtin(manifest.tool) and not programs.enabled(manifest.tool):
-            print(f"herkos: {manifest.tool} is turned off in Gloxi; not started", file=sys.stderr)
+            print(f"sandro: {manifest.tool} is turned off in Gloxi; not started", file=sys.stderr)
             continue
         executor = start_tool(manifest, config)
         if executor is not None:
@@ -68,9 +68,9 @@ def _serve(args: argparse.Namespace) -> int:
         model_check = ModelCheck(LlamaServerJudge(config.keros_model), config.keros_budget)
     gate = Gate(config, manifests, tools, grants, journal, confirmer, model_check)
     path = socket_path()
-    journal.append("start", {"server": f"herkos-lite/{__version__}", "socket": str(path)})
+    journal.append("start", {"server": f"sandro-lite/{__version__}", "socket": str(path)})
     server = Server(gate, path)
-    print(f"herkos: listening on {path}", file=sys.stderr)
+    print(f"sandro: listening on {path}", file=sys.stderr)
     try:
         asyncio.run(server.serve_forever())
     except KeyboardInterrupt:
@@ -91,10 +91,10 @@ def launch_command(manifest: Manifest, config) -> list[str] | None:
     launch = manifest.launch
     name = manifest.tool
     if launch is None:
-        print(f"herkos: {name} has no [launch]; not started", file=sys.stderr)
+        print(f"sandro: {name} has no [launch]; not started", file=sys.stderr)
         return None
     if launch.module is None or not _installed(launch.module):
-        print(f"herkos: {launch.program} is not installed; no {name}", file=sys.stderr)
+        print(f"sandro: {launch.program} is not installed; no {name}", file=sys.stderr)
         return None
     command = [sys.executable, "-m", launch.module]
     if "backup_dir" in launch.args:
@@ -102,7 +102,7 @@ def launch_command(manifest: Manifest, config) -> list[str] | None:
     if "roots" in launch.args:
         roots = [r for r in config.allowed_roots if r.is_dir()]
         if not roots:
-            print(f"herkos: none of allowed_roots exists; no {name}", file=sys.stderr)
+            print(f"sandro: none of allowed_roots exists; no {name}", file=sys.stderr)
             return None
         for r in roots:
             command += ["--root", str(r)]
@@ -118,7 +118,7 @@ def start_tool(manifest: Manifest, config) -> McpStdioExecutor | None:
     try:
         executor.start()
     except McpError as e:
-        print(f"herkos: {manifest.tool} failed to start: {e}", file=sys.stderr)
+        print(f"sandro: {manifest.tool} failed to start: {e}", file=sys.stderr)
         executor.stop()
         return None
     return executor
@@ -140,8 +140,8 @@ def _undo(args: argparse.Namespace) -> int:
             answer = None
             for i, (method, params) in enumerate(
                 [
-                    ("herkos.hello", {"protocol": [PROTOCOL_VERSION], "client": "herkos-cli"}),
-                    ("herkos.undo", {"action_id": args.action_id}),
+                    ("sandro.hello", {"protocol": [PROTOCOL_VERSION], "client": "sandro-cli"}),
+                    ("sandro.undo", {"action_id": args.action_id}),
                 ],
                 start=1,
             ):
@@ -150,10 +150,10 @@ def _undo(args: argparse.Namespace) -> int:
                 f.flush()
                 answer = json.loads(f.readline())
                 if "error" in answer:
-                    print(f"herkos: {answer['error']['message']}", file=sys.stderr)
+                    print(f"sandro: {answer['error']['message']}", file=sys.stderr)
                     return 1
     except OSError as e:
-        print(f"herkos: is `herkos serve` running? ({e})", file=sys.stderr)
+        print(f"sandro: is `sandro serve` running? ({e})", file=sys.stderr)
         return 1
     result = answer["result"]
     print(f"{result['decision']}: {result['message']} (action {result['action_id']})")
@@ -182,7 +182,7 @@ def _journal_show(args: argparse.Namespace) -> int:
 def _permissions_list(args: argparse.Namespace) -> int:
     store = GrantStore(load_config().grants_path)
     if store.load_error:
-        print(f"herkos: {store.load_error}", file=sys.stderr)
+        print(f"sandro: {store.load_error}", file=sys.stderr)
         return 1
     for g in store.all():
         roots = ", ".join(g.roots) or "-"
@@ -195,13 +195,13 @@ def _permissions_revoke(args: argparse.Namespace) -> int:
     if store.revoke(args.id):
         print(f"revoked {args.id}")
         return 0
-    print(f"herkos: no permission {args.id}", file=sys.stderr)
+    print(f"sandro: no permission {args.id}", file=sys.stderr)
     return 1
 
 
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="herkos", description="Sandro-lite permission gate")
-    p.add_argument("--version", action="version", version=f"herkos-lite {__version__}")
+    p = argparse.ArgumentParser(prog="sandro", description="Sandro-lite permission gate")
+    p.add_argument("--version", action="version", version=f"sandro-lite {__version__}")
     sub = p.add_subparsers(dest="command", required=True)
 
     serve = sub.add_parser("serve", help="run the gate")
@@ -222,7 +222,7 @@ def build_parser() -> argparse.ArgumentParser:
     serve.add_argument(
         "--confirm-command",
         metavar="PATH",
-        help="a window program other than herkos.dialog: the question as JSON on its stdin, "
+        help="a window program other than sandro.dialog: the question as JSON on its stdin, "
         "the answer as the last line of its stdout (for tests)",
     )
     serve.set_defaults(func=_serve)
@@ -268,8 +268,8 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def _keros_bench(args: argparse.Namespace) -> int:
-    from herkos import keros_bench
-    from herkos.keros_model import require_loopback
+    from sandro import keros_bench
+    from sandro.keros_model import require_loopback
 
     url = args.model if args.model is not None else load_config().keros_model
     model = None
@@ -277,7 +277,7 @@ def _keros_bench(args: argparse.Namespace) -> int:
         try:
             url = require_loopback(url)
         except ValueError as e:
-            print(f"herkos: {e}", file=sys.stderr)
+            print(f"sandro: {e}", file=sys.stderr)
             return 1
         model = ModelCheck(LlamaServerJudge(url), args.budget)
     samples = keros_bench.load_corpus(args.corpus, args.set_name)
@@ -296,5 +296,5 @@ def main(argv: list[str] | None = None) -> int:
     try:
         return args.func(args)
     except (ConfigError, ManifestError, SocketError) as e:
-        print(f"herkos: {e}", file=sys.stderr)
+        print(f"sandro: {e}", file=sys.stderr)
         return 1

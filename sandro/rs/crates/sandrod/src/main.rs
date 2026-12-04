@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! herkosd: the Sandro service Gloxi talks to over a Unix socket.
+//! sandrod: the Sandro service Gloxi talks to over a Unix socket.
 //!
-//! Steps 2-3 of the Rust plan (docs/adr/0013-herkos-rust.md): the protocol,
+//! Steps 2-3 of the Rust plan (docs/adr/0013-sandro-rust.md): the protocol,
 //! the socket, the gate's decisions and the Mitos journal. Tools arrive in
 //! step 4; until then a known tool is `denied_no_tool`. Sandro-lite (Python)
 //! stays the reference;
-//! `herkos/conformance/` checks that both answer the same way.
+//! `sandro/conformance/` checks that both answer the same way.
 
 mod catalogue;
 mod config;
@@ -42,14 +42,14 @@ use serde_json::Value;
 /// A longer message closes the connection (protocol.md).
 const MAX_LINE: usize = 1024 * 1024;
 
-const USAGE: &str = "usage: herkosd serve [--socket PATH] [--confirm auto|gui|terminal|deny] [--confirm-command PATH]\n       herkosd system [--socket PATH] [--system-config PATH] [--config PATH] [--state DIR] [--passwd PATH] [--tools-dir DIR] [--start-command PATH] [--pkcheck-command PATH]\n       herkosd journal verify [--file PATH]\n       herkosd mitos-setup [--system-config PATH] [--passwd PATH]\n       herkosd system-tool UID\n       herkosd vpn-tool UID\n       herkosd ext-unit MANIFEST.toml\n       herkosd dbus-proxy TOOL DIR\n       herkosd ext-exec PROGRAM ARGS-FILE\n       herkosd --version";
+const USAGE: &str = "usage: sandrod serve [--socket PATH] [--confirm auto|gui|terminal|deny] [--confirm-command PATH]\n       sandrod system [--socket PATH] [--system-config PATH] [--config PATH] [--state DIR] [--passwd PATH] [--tools-dir DIR] [--start-command PATH] [--pkcheck-command PATH]\n       sandrod journal verify [--file PATH]\n       sandrod mitos-setup [--system-config PATH] [--passwd PATH]\n       sandrod system-tool UID\n       sandrod vpn-tool UID\n       sandrod ext-unit MANIFEST.toml\n       sandrod dbus-proxy TOOL DIR\n       sandrod ext-exec PROGRAM ARGS-FILE\n       sandrod --version";
 
 fn default_socket() -> Result<PathBuf, String> {
     let runtime = std::env::var_os("XDG_RUNTIME_DIR")
         .map(PathBuf::from)
         .filter(|p| p.is_absolute())
         .ok_or("XDG_RUNTIME_DIR is not set to an absolute path")?;
-    Ok(runtime.join("vilna").join("herkos.sock"))
+    Ok(runtime.join("vilna").join("sandro.sock"))
 }
 
 /// Create the socket's folder as 0700, make sure it is ours, clear a stale socket.
@@ -79,11 +79,11 @@ fn prepare_socket_dir(path: &Path) -> Result<(), String> {
 }
 
 /// A socket somebody still listens on is not stale: taking it over left the
-/// running herkosd without clients.
+/// running sandrod without clients.
 fn refuse_live(path: &Path) -> Result<(), String> {
     if std::os::unix::net::UnixStream::connect(path).is_ok() {
         return Err(format!(
-            "{}: another herkosd is listening there",
+            "{}: another sandrod is listening there",
             path.display()
         ));
     }
@@ -158,7 +158,7 @@ fn build_gate_from(
         .map_err(|e| format!("the journal is broken, refusing to start: {e}"))?;
     let grants = grants::GrantStore::new(&config.grants_path(), grants::now);
     if let Some(e) = &grants.load_error {
-        eprintln!("herkosd: permissions ignored: {e}");
+        eprintln!("sandrod: permissions ignored: {e}");
     }
     let manifests = catalogue::installed().map_err(|e| e.0)?;
     let model_check = match &config.keros_model {
@@ -169,7 +169,7 @@ fn build_gate_from(
                 config.keros_budget,
             )),
             Err(e) => {
-                eprintln!("herkosd: Keros model check off: {e}");
+                eprintln!("sandrod: Keros model check off: {e}");
                 None
             }
         },
@@ -181,8 +181,8 @@ fn build_gate_from(
 }
 
 /// Where the key of the shared local model is, when it wants one:
-/// herkosd.service sets it to vilna-llm's key (ADR 0025).
-const KEROS_KEY_FILE_ENV: &str = "HERKOS_KEROS_KEY_FILE";
+/// sandrod.service sets it to vilna-llm's key (ADR 0025).
+const KEROS_KEY_FILE_ENV: &str = "SANDRO_KEROS_KEY_FILE";
 
 /// The Keros judge with the model's key, when there is one to read. Without
 /// it the check stays on, and a server that wants a key answers
@@ -194,7 +194,7 @@ fn with_model_key(judge: keros_model::Judge) -> keros_model::Judge {
     match keros_model::read_key(Path::new(&path)) {
         Ok(key) => judge.with_key(key),
         Err(e) => {
-            eprintln!("herkosd: Keros model key not read: {e}");
+            eprintln!("sandrod: Keros model key not read: {e}");
             judge
         }
     }
@@ -219,7 +219,7 @@ fn start_tool(
     args: Vec<String>,
 ) -> Option<thread::JoinHandle<Option<Started>>> {
     let Some(path) = which(program) else {
-        eprintln!("herkosd: {program} is not installed; no {name}");
+        eprintln!("sandrod: {program} is not installed; no {name}");
         return None;
     };
     let mut command = vec![path.display().to_string()];
@@ -229,7 +229,7 @@ fn start_tool(
         match mcp::McpStdio::start(&name, &command, mcp::CALL_TIMEOUT) {
             Ok(t) => Some((t, name, command)),
             Err(e) => {
-                eprintln!("herkosd: {name} failed to start: {e}");
+                eprintln!("sandrod: {name} failed to start: {e}");
                 None
             }
         }
@@ -254,18 +254,18 @@ fn start_tools(config: &config::Config) -> mcp::McpTools {
     for manifest in manifests.iter() {
         if !manifests.is_builtin(&manifest.tool) && !programs.enabled(&manifest.tool) {
             eprintln!(
-                "herkosd: {} is turned off in Gloxi; not started",
+                "sandrod: {} is turned off in Gloxi; not started",
                 manifest.tool
             );
             continue;
         }
         let Some(launch) = &manifest.launch else {
-            eprintln!("herkosd: {} has no [launch]; not started", manifest.tool);
+            eprintln!("sandrod: {} has no [launch]; not started", manifest.tool);
             continue;
         };
         if launch.flatpak.is_some() {
             eprintln!(
-                "herkosd: {} runs only under the system Sandro; not started",
+                "sandrod: {} runs only under the system Sandro; not started",
                 manifest.tool
             );
             continue;
@@ -273,7 +273,7 @@ fn start_tools(config: &config::Config) -> mcp::McpTools {
         match mcp::launch_args(launch, &backups, &roots) {
             Some(args) => starting.extend(start_tool(&manifest.tool, &launch.program, args)),
             None => eprintln!(
-                "herkosd: none of allowed_roots exists; no {}",
+                "sandrod: none of allowed_roots exists; no {}",
                 manifest.tool
             ),
         }
@@ -299,16 +299,16 @@ fn serve(socket: &Path, confirmer: Box<dyn gate::Confirmer>) -> Result<(), Strin
     let listener = bound.map_err(|e| format!("{}: {e}", socket.display()))?;
     fs::set_permissions(socket, fs::Permissions::from_mode(0o600))
         .map_err(|e| format!("{}: {e}", socket.display()))?;
-    // Until step 6 herkosd serves one person: the uid that started it.
+    // Until step 6 sandrod serves one person: the uid that started it.
     let uid = rustix::process::getuid().as_raw();
     let start = serde_json::json!({
-        "server": concat!("herkosd/", env!("CARGO_PKG_VERSION")),
+        "server": concat!("sandrod/", env!("CARGO_PKG_VERSION")),
         "socket": socket.display().to_string(),
     });
     gate.journal()
         .append("start", start, None)
         .map_err(|e| e.0)?;
-    eprintln!("herkosd: listening on {}", socket.display());
+    eprintln!("sandrod: listening on {}", socket.display());
     for stream in listener.incoming() {
         match stream {
             Ok(s) => {
@@ -321,14 +321,14 @@ fn serve(socket: &Path, confirmer: Box<dyn gate::Confirmer>) -> Result<(), Strin
                     _ => {}
                 }
             }
-            Err(e) => eprintln!("herkosd: accept: {e}"),
+            Err(e) => eprintln!("sandrod: accept: {e}"),
         }
     }
     Ok(())
 }
 
 /// The listening socket systemd passes as stdin (`StandardInput=socket`
-/// in `herkosd.service`; adopting fd 3 instead would need `unsafe`).
+/// in `sandrod.service`; adopting fd 3 instead would need `unsafe`).
 fn socket_from_stdin() -> Result<UnixListener, String> {
     use std::os::fd::AsFd;
     let stdin = std::io::stdin();
@@ -338,7 +338,7 @@ fn socket_from_stdin() -> Result<UnixListener, String> {
     });
     if !is_socket || !rustix::net::sockopt::socket_acceptconn(fd).unwrap_or(false) {
         return Err(
-            "stdin is not a listening socket: start herkosd.socket, or pass --socket".into(),
+            "stdin is not a listening socket: start sandrod.socket, or pass --socket".into(),
         );
     }
     let owned = fd.try_clone_to_owned().map_err(|e| e.to_string())?;
@@ -346,7 +346,7 @@ fn socket_from_stdin() -> Result<UnixListener, String> {
 }
 
 /// A socket of our own for `system --socket` (tests, development): anybody
-/// may connect, as with `herkosd.socket`; the uid decides who gets answers.
+/// may connect, as with `sandrod.socket`; the uid decides who gets answers.
 fn bind_public(path: &Path) -> Result<UnixListener, String> {
     let folder = path.parent().ok_or("the socket path has no folder")?;
     fs::create_dir_all(folder).map_err(|e| format!("{}: {e}", folder.display()))?;
@@ -374,17 +374,17 @@ fn run_system(args: &[String]) -> Result<(), String> {
     let mut socket = None;
     let mut system_config = PathBuf::from(system::SYSTEM_CONFIG);
     let mut config_path = PathBuf::from(system::CONFIG);
-    // systemd's StateDirectory=herkos, else the usual place.
+    // systemd's StateDirectory=sandro, else the usual place.
     let mut state = std::env::var_os("STATE_DIRECTORY")
         .map(PathBuf::from)
         .filter(|p| p.is_absolute())
         .unwrap_or_else(|| PathBuf::from(system::STATE));
     let mut passwd_path = PathBuf::from("/etc/passwd");
-    // systemd's RuntimeDirectory=herkos-tools: where the tools connect.
+    // systemd's RuntimeDirectory=sandro-tools: where the tools connect.
     let mut tools_dir = std::env::var_os("RUNTIME_DIRECTORY")
         .map(PathBuf::from)
         .filter(|p| p.is_absolute())
-        .unwrap_or_else(|| PathBuf::from("/run/herkos-tools"));
+        .unwrap_or_else(|| PathBuf::from("/run/sandro-tools"));
     let mut start = PathBuf::from("systemctl");
     let mut pkcheck = PathBuf::from("pkcheck");
     let mut rest = args.iter();
@@ -407,7 +407,7 @@ fn run_system(args: &[String]) -> Result<(), String> {
     let people = system::load_system(&system_config, &accounts)?;
     if people.people.is_empty() {
         eprintln!(
-            "herkosd: nobody is listed in {}; every caller is refused",
+            "sandrod: nobody is listed in {}; every caller is refused",
             system_config.display()
         );
     }
@@ -425,7 +425,7 @@ fn run_system(args: &[String]) -> Result<(), String> {
     sys.pkcheck = pkcheck;
     let sys = Arc::new(sys);
     eprintln!(
-        "herkosd: system service for {} people",
+        "sandrod: system service for {} people",
         sys.config.people.len()
     );
     system::serve(&listener, sys);
@@ -450,13 +450,13 @@ fn run_mitos_setup(args: &[String]) -> Result<(), String> {
         .map(PathBuf::from)
         .find(|p| p.is_file());
     let Some(snapper) = snapper else {
-        // Not an error: without snapper, herkosd works as before, without snapshots.
-        eprintln!("herkosd mitos-setup: snapper is not installed; no snapshots of homes");
+        // Not an error: without snapper, sandrod works as before, without snapshots.
+        eprintln!("sandrod mitos-setup: snapper is not installed; no snapshots of homes");
         return Ok(());
     };
     let homes: Vec<passwd::Account> = people.people.into_iter().map(|p| p.account).collect();
     for line in snapshots::setup(&homes, &snapper, Path::new(system::SNAPPER_CONFIGS)) {
-        eprintln!("herkosd mitos-setup: {line}");
+        eprintln!("sandrod mitos-setup: {line}");
     }
     Ok(())
 }
@@ -464,7 +464,7 @@ fn run_mitos_setup(args: &[String]) -> Result<(), String> {
 fn run(args: &[String]) -> Result<(), String> {
     match args.first().map(String::as_str) {
         Some("--version") => {
-            println!("herkosd {}", env!("CARGO_PKG_VERSION"));
+            println!("sandrod {}", env!("CARGO_PKG_VERSION"));
             Ok(())
         }
         // For the conformance tests: Keros rules over JSON values, one per line.
@@ -472,7 +472,7 @@ fn run(args: &[String]) -> Result<(), String> {
             for line in std::io::stdin().lines() {
                 let line = line.map_err(|e| e.to_string())?;
                 let value: Value = serde_json::from_str(&line).map_err(|e| e.to_string())?;
-                let rules: Vec<String> = herkos_core::keros::scan(&value)
+                let rules: Vec<String> = sandro_core::keros::scan(&value)
                     .into_iter()
                     .map(|f| f.rule)
                     .collect();
@@ -481,7 +481,7 @@ fn run(args: &[String]) -> Result<(), String> {
             Ok(())
         }
         Some("system") => run_system(&args[1..]),
-        // As root, before herkosd starts: snapper configs of people's homes (ADR 0026).
+        // As root, before sandrod starts: snapper configs of people's homes (ADR 0026).
         Some("mitos-setup") => run_mitos_setup(&args[1..]),
         // As root, for one person: the system's saved states (vilna-mcp-system@.service).
         Some("system-tool") => systool::main(&args[1..]),
@@ -494,18 +494,18 @@ fn run(args: &[String]) -> Result<(), String> {
             (Some(program), Some(file), 3) if Path::new(file).is_absolute() => {
                 ext::exec(program, Path::new(file))
             }
-            _ => Err("usage: herkosd ext-exec PROGRAM /ABSOLUTE/ARGS-FILE".into()),
+            _ => Err("usage: sandrod ext-exec PROGRAM /ABSOLUTE/ARGS-FILE".into()),
         },
-        // For the herkos-manifests package: the unit of a manifest's program.
+        // For the sandro-manifests package: the unit of a manifest's program.
         Some("ext-unit") => match (args.get(1), args.len()) {
             (Some(file), 2) => {
                 let text = fs::read_to_string(file).map_err(|e| format!("{file}: {e}"))?;
                 let manifest =
-                    herkos_core::manifest::parse_manifest_str(&text, file).map_err(|e| e.0)?;
+                    sandro_core::manifest::parse_manifest_str(&text, file).map_err(|e| e.0)?;
                 print!("{}", ext::unit(&manifest)?);
                 Ok(())
             }
-            _ => Err("usage: herkosd ext-unit MANIFEST.toml".into()),
+            _ => Err("usage: sandrod ext-unit MANIFEST.toml".into()),
         },
         Some("journal") if args.get(1).map(String::as_str) == Some("verify") => {
             let path = match args.get(2).map(String::as_str) {
@@ -533,7 +533,7 @@ fn run(args: &[String]) -> Result<(), String> {
                         Some(m @ ("auto" | "gui" | "terminal" | "deny")) => mode = m.to_owned(),
                         _ => return Err("--confirm: auto, gui, terminal or deny".into()),
                     },
-                    // A window program other than herkos-dialog (for tests).
+                    // A window program other than sandro-dialog (for tests).
                     "--confirm-command" => match rest.next() {
                         Some(p) if Path::new(p).is_absolute() => window = Some(PathBuf::from(p)),
                         _ => return Err("--confirm-command needs an absolute path".into()),
@@ -547,14 +547,14 @@ fn run(args: &[String]) -> Result<(), String> {
                 None => default_socket()?,
             };
             let custom = window.is_some();
-            let window = window.or_else(|| which("herkos-dialog"));
+            let window = window.or_else(|| which("sandro-dialog"));
             let confirmer: Box<dyn gate::Confirmer> = match (mode.as_str(), window) {
                 // An explicit window program wins over the mode, as in Sandro-lite.
                 (_, Some(w)) if custom => Box::new(confirm::Window::new(&w)),
                 ("deny", _) => Box::new(gate::DenyAll),
                 ("terminal", _) => Box::new(confirm::Terminal),
                 ("gui", Some(w)) => Box::new(confirm::Window::new(&w)),
-                ("gui", None) => return Err("--confirm gui: herkos-dialog is not installed".into()),
+                ("gui", None) => return Err("--confirm gui: sandro-dialog is not installed".into()),
                 (_, w) => confirm::auto(w),
             };
             serve(&socket, confirmer)
@@ -568,7 +568,7 @@ fn main() -> ExitCode {
     match run(&args) {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
-            eprintln!("herkosd: {e}");
+            eprintln!("sandrod: {e}");
             ExitCode::from(2)
         }
     }
@@ -580,7 +580,7 @@ mod tests {
 
     #[test]
     fn a_socket_somebody_listens_on_is_not_taken_over() {
-        let dir = std::env::temp_dir().join(format!("herkosd-live-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("sandrod-live-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).expect("dir");
         fs::set_permissions(&dir, fs::Permissions::from_mode(0o700)).expect("chmod");

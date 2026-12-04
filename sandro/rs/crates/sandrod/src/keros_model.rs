@@ -20,7 +20,7 @@ use std::sync::Mutex;
 use std::sync::mpsc::{Receiver, RecvTimeoutError};
 use std::time::{Duration, Instant};
 
-use herkos_core::keros::Report;
+use sandro_core::keros::Report;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
@@ -182,7 +182,7 @@ impl Judge {
     pub fn new(url: &str) -> Result<Judge, String> {
         let url = require_loopback(url)?;
         let Some(rest) = url.strip_prefix("http://") else {
-            return Err("herkosd talks to the Keros model over plain http on loopback".into());
+            return Err("sandrod talks to the Keros model over plain http on loopback".into());
         };
         let split = rest.find('/').unwrap_or(rest.len());
         let (authority, base) = rest.split_at(split);
@@ -786,7 +786,7 @@ pub(crate) mod tests {
 
     #[test]
     fn key_files() {
-        let dir = std::env::temp_dir().join(format!("herkos-key-{}", random_hex(6)));
+        let dir = std::env::temp_dir().join(format!("sandro-key-{}", random_hex(6)));
         std::fs::create_dir_all(&dir).expect("dir");
         let file = dir.join("key");
         std::fs::write(&file, "0a1b2c\n").expect("write");

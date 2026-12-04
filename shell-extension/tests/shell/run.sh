@@ -67,7 +67,7 @@ dbus-run-session -- bash -c '
         # The helper asks for the windows once the Shell-only checks are done.
         if [[ $windows == no && -e $VILNA_TEST_OUT.windows ]]; then
             windows=yes
-            for app in io.github.stdenis1980.Gloxi:plain io.github.stdenis1980.Gloxi.HerkosDialog:plain org.example.Other:password; do
+            for app in io.github.stdenis1980.Gloxi:plain io.github.stdenis1980.Gloxi.SandroDialog:plain org.example.Other:password; do
                 WAYLAND_DISPLAY=wayland-0 GDK_BACKEND=wayland GSK_RENDERER=cairo \
                     gjs -m "$VILNA_TEST_HERE/window.js" "${app%%:*}" "${app##*:}" >/dev/null 2>&1 &
             done

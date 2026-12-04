@@ -1,4 +1,14 @@
 -------------------------------------------------------------------
+Fri Dec  4 10:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Renamed from herkos: the security layer is called Sandro. Packages
+  sandro, sandro-agent, sandro-selinux and sandro-manifests provide and
+  obsolete the herkos ones; the service is sandrod, the socket
+  /run/sandro/sandro.sock, polkit actions org.vilna.sandro.*, settings
+  in /etc/sandro. sandro-migrate.service moves /var/lib/herkos to
+  /var/lib/sandro once, before sandrod starts.
+
+-------------------------------------------------------------------
 Tue Dec  1 21:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Cloud folders (ADR 0036): manifest org.vilna.mcp.cloudfolders, built

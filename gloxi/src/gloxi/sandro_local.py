@@ -16,6 +16,7 @@ says so.
 
 from __future__ import annotations
 
+import contextlib
 import fcntl
 import json
 import os
@@ -27,7 +28,7 @@ import tomllib
 from pathlib import Path
 
 
-class HerkosStartError(Exception):
+class SandroStartError(Exception):
     pass
 
 
@@ -39,13 +40,18 @@ def in_flatpak(env: dict[str, str] | None = None) -> bool:
 def config_file(env: dict[str, str] | None = None) -> Path:
     env = os.environ if env is None else env
     base = env.get("XDG_CONFIG_HOME") or str(Path.home() / ".config")
-    return Path(base) / "herkos" / "config.toml"
+    folder = Path(base) / "sandro"
+    old = Path(base) / "herkos"  # Sandro's old name, until December 2026
+    if not folder.exists() and old.is_dir() and not old.is_symlink():
+        with contextlib.suppress(OSError):
+            old.rename(folder)  # keep the folders the person chose
+    return folder / "config.toml"
 
 
 def socket_file(env: dict[str, str] | None = None) -> Path | None:
     env = os.environ if env is None else env
     runtime = env.get("XDG_RUNTIME_DIR")
-    return Path(runtime) / "vilna" / "herkos.sock" if runtime else None
+    return Path(runtime) / "vilna" / "sandro.sock" if runtime else None
 
 
 # -- allowed folders ----------------------------------------------------------------
@@ -140,8 +146,8 @@ def alive(sock: Path) -> bool:
         return False
 
 
-class LocalHerkos:
-    """``herkos serve`` as a child of Gloxi, restarted when the folders change."""
+class LocalSandro:
+    """``sandro serve`` as a child of Gloxi, restarted when the folders change."""
 
     def __init__(
         self,
@@ -149,7 +155,7 @@ class LocalHerkos:
         env: dict[str, str] | None = None,
         confirm_fd: int | None = None,
     ):
-        self.command = command or [sys.executable, "-m", "herkos", "serve", "--confirm", "auto"]
+        self.command = command or [sys.executable, "-m", "sandro", "serve", "--confirm", "auto"]
         self.env = env
         # Gloxi's terminal, for asking when there is no desktop: Sandro runs in
         # its own session (Ctrl+C in the chat must not stop it), so it has no
@@ -169,7 +175,7 @@ class LocalHerkos:
             return
         sock = self.socket
         if sock is None:
-            raise HerkosStartError("XDG_RUNTIME_DIR is not set")
+            raise SandroStartError("XDG_RUNTIME_DIR is not set")
         if alive(sock):
             return  # another Gloxi in this sandbox already started it
         sock.unlink(missing_ok=True)  # a stale socket from a crash
@@ -197,12 +203,12 @@ class LocalHerkos:
         while time.monotonic() < deadline:
             if self._proc.poll() is not None:
                 code = self._proc.returncode
-                raise HerkosStartError(f"Sandro stopped while starting (exit {code})")
+                raise SandroStartError(f"Sandro stopped while starting (exit {code})")
             if alive(sock):
                 return
             time.sleep(0.1)
         self.stop()
-        raise HerkosStartError("Sandro did not start in time")
+        raise SandroStartError("Sandro did not start in time")
 
     def stop(self) -> None:
         proc, self._proc = self._proc, None
@@ -220,7 +226,7 @@ class LocalHerkos:
         self.start()
 
 
-def start_if_needed(tools_enabled: bool, confirm_fd: int | None = None) -> LocalHerkos | None:
+def start_if_needed(tools_enabled: bool, confirm_fd: int | None = None) -> LocalSandro | None:
     """In the Flatpak, start the bundled Sandro unless one already listens.
 
     ``confirm_fd`` is the terminal Sandro may ask on (the chat in a terminal).
@@ -231,10 +237,10 @@ def start_if_needed(tools_enabled: bool, confirm_fd: int | None = None) -> Local
     if sock is None:
         return None
     ensure_config()
-    herkos = LocalHerkos(confirm_fd=confirm_fd)
+    sandro = LocalSandro(confirm_fd=confirm_fd)
     try:
-        herkos.start()
-    except HerkosStartError as exc:
+        sandro.start()
+    except SandroStartError as exc:
         print(f"gloxi: {exc}", file=sys.stderr)
         return None
-    return herkos
+    return sandro

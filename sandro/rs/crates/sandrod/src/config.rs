@@ -4,11 +4,11 @@
 
 use std::path::{Path, PathBuf};
 
-use herkos_core::risk::Level;
+use sandro_core::risk::Level;
 use toml::{Table, Value};
 
-/// `herkosd serve` runs in the person's session, like Sandro-lite, and so
-/// isolates nothing more: R0-R2 only. `herkosd system` raises it to R4.
+/// `sandrod serve` runs in the person's session, like Sandro-lite, and so
+/// isolates nothing more: R0-R2 only. `sandrod system` raises it to R4.
 pub const MAX_LEVEL: Level = Level::R2;
 /// A "session" permission lapses after this much idle time (permissions.md 5.3).
 pub const SESSION_IDLE_SECONDS: f64 = 30.0 * 60.0;
@@ -50,7 +50,7 @@ fn xdg(var: &str, fallback: &str) -> PathBuf {
 
 pub fn default_config_path() -> PathBuf {
     xdg("XDG_CONFIG_HOME", ".config")
-        .join("herkos")
+        .join("sandro")
         .join("config.toml")
 }
 
@@ -72,11 +72,11 @@ pub struct Owner {
 }
 
 impl Owner {
-    /// The person running this herkosd, as Sandro-lite does it.
+    /// The person running this sandrod, as Sandro-lite does it.
     pub fn current() -> Owner {
         Owner {
             home: home(),
-            state_dir: xdg("XDG_STATE_HOME", ".local/state").join("herkos"),
+            state_dir: xdg("XDG_STATE_HOME", ".local/state").join("sandro"),
         }
     }
 }
@@ -174,7 +174,7 @@ pub fn parse_config_for(text: &str, source: &Path, owner: &Owner) -> Result<Conf
     Ok(c)
 }
 
-/// The longest settings or state file herkosd reads.
+/// The longest settings or state file sandrod reads.
 pub const MAX_FILE_BYTES: u64 = 16 * 1024 * 1024;
 
 /// A settings or state file of at most `limit` bytes. Only a plain file is
@@ -219,7 +219,7 @@ mod tests {
 
     #[test]
     fn a_pipe_or_a_device_is_not_read_as_a_settings_file() {
-        let dir = std::env::temp_dir().join(format!("herkosd-small-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("sandrod-small-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("dir");
         let fifo = dir.join("config.toml");

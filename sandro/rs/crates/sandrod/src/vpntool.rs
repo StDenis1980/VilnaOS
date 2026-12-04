@@ -2,8 +2,8 @@
 //! The "VPN" tool of Sandro (ADR 0027, sections 3-5): the kill switch of
 //! Vilna and the encrypted DNS resolver, through `vilna-netguard`.
 //!
-//! `herkosd vpn-tool <uid>` is an MCP server over stdio, started for a person
-//! by `vilna-mcp-vpn@<uid>.service` as root: herkosd itself may not change
+//! `sandrod vpn-tool <uid>` is an MCP server over stdio, started for a person
+//! by `vilna-mcp-vpn@<uid>.service` as root: sandrod itself may not change
 //! nftables or systemd-resolved. Sandro asks the person first (R2 for what
 //! makes protection stronger, R3 every time for what weakens it); this tool
 //! only checks the arguments and runs `vilna-netguard`, which checks them
@@ -247,12 +247,12 @@ pub fn serve<R: BufRead>(vpn: &Vpn, mut input: R, mut output: impl Write) -> Res
     }
 }
 
-/// `herkosd vpn-tool <uid>`: as root, for one person (vilna-mcp-vpn@.service).
+/// `sandrod vpn-tool <uid>`: as root, for one person (vilna-mcp-vpn@.service).
 /// The uid only says whose Sandro asked; the kill switch is the computer's.
 pub fn main(args: &[String]) -> Result<(), String> {
     let uid: u32 = match args {
-        [uid] => uid.parse().map_err(|_| "usage: herkosd vpn-tool UID")?,
-        _ => return Err("usage: herkosd vpn-tool UID".into()),
+        [uid] => uid.parse().map_err(|_| "usage: sandrod vpn-tool UID")?,
+        _ => return Err("usage: sandrod vpn-tool UID".into()),
     };
     if !(1000..60000).contains(&uid) {
         return Err(format!("uid {uid} is not a person"));
@@ -271,7 +271,7 @@ mod tests {
     /// A stand-in for vilna-netguard that logs its arguments and answers JSON.
     fn vpn(name: &str) -> (Vpn, PathBuf) {
         let dir =
-            std::env::temp_dir().join(format!("herkosd-vpntool-{}-{name}", std::process::id()));
+            std::env::temp_dir().join(format!("sandrod-vpntool-{}-{name}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("mkdir");
         let p = dir.join("vilna-netguard");

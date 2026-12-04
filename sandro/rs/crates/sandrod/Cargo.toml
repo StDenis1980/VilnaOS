@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 [package]
-name = "herkosd"
+name = "sandrod"
 description = "Sandro, the permission gate of Vilna OS: the service Gloxi talks to"
 version.workspace = true
 edition.workspace = true
@@ -9,7 +9,7 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
-herkos-core = { path = "../herkos-core" }
+sandro-core = { path = "../sandro-core" }
 serde_json.workspace = true
 rustix.workspace = true
 toml.workspace = true

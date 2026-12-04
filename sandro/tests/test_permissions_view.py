@@ -11,12 +11,12 @@ from pathlib import Path
 
 import pytest
 
-from herkos import i18n
-from herkos import permissions_view as view
-from herkos.grants import GrantStore
-from herkos.manifest import ManifestRegistry
-from herkos.mitos import Journal
-from herkos.risk import Level
+from sandro import i18n
+from sandro import permissions_view as view
+from sandro.grants import GrantStore
+from sandro.manifest import ManifestRegistry
+from sandro.mitos import Journal
+from sandro.risk import Level
 
 FILES = "org.vilna.mcp.files"
 NOW = datetime(2026, 11, 9, 14, 0, tzinfo=UTC)
@@ -200,16 +200,16 @@ def test_lite_reads_and_revokes_its_own_files(tmp_path: Path):
     journal = Journal(tmp_path / "journal.jsonl")
     for r in change("a1", "zvit.odt"):
         journal.append(r["kind"], r["data"], r["action_id"])
-    lite = view.LiteHerkos(state_dir=tmp_path, socket=tmp_path / "none.sock")
+    lite = view.LiteSandro(state_dir=tmp_path, socket=tmp_path / "none.sock")
     assert [p.grant_id for p in lite.permissions()] == [g.id]
     assert [a.action_id for a in view.actions(lite.records())] == ["a1"]
     assert lite.revoke(g.id) and lite.permissions() == []
-    with pytest.raises(view.HerkosUnreachable):
+    with pytest.raises(view.SandroUnreachable):
         lite.undo("a1")
 
 
-class FakeHerkosd:
-    """A socket that answers like herkosd does to the person's own connection."""
+class FakeSandrod:
+    """A socket that answers like sandrod does to the person's own connection."""
 
     def __init__(self, path: Path, role: str | None = "agent") -> None:
         self.path, self.role, self.calls = path, role, []
@@ -226,11 +226,11 @@ class FakeHerkosd:
                 msg = json.loads(line)
                 self.calls.append(msg["method"])
                 result = {
-                    "herkos.hello": {
+                    "sandro.hello": {
                         "protocol": "0.1",
                         **({"role": self.role} if self.role else {}),
                     },
-                    "herkos.permissions": {
+                    "sandro.permissions": {
                         "permissions": [
                             {
                                 "grant_id": "g1",
@@ -243,9 +243,9 @@ class FakeHerkosd:
                             }
                         ]
                     },
-                    "herkos.revoke": {"revoked": True},
-                    "herkos.journal": {"records": change("a1", "zvit.odt")},
-                    "herkos.undo": {"code": "allowed", "action_id": "u1"},
+                    "sandro.revoke": {"revoked": True},
+                    "sandro.journal": {"records": change("a1", "zvit.odt")},
+                    "sandro.undo": {"code": "allowed", "action_id": "u1"},
                 }[msg["method"]]
                 f.write(
                     json.dumps({"jsonrpc": "2.0", "id": msg["id"], "result": result}).encode()
@@ -255,19 +255,19 @@ class FakeHerkosd:
             conn.close()
 
 
-def test_system_herkos_through_the_person_s_connection(tmp_path: Path):
-    fake = FakeHerkosd(tmp_path / "s.sock")
-    h = view.find_herkos(tmp_path / "s.sock")
-    assert isinstance(h, view.SystemHerkos)
+def test_system_sandro_through_the_person_s_connection(tmp_path: Path):
+    fake = FakeSandrod(tmp_path / "s.sock")
+    h = view.find_sandro(tmp_path / "s.sock")
+    assert isinstance(h, view.SystemSandro)
     assert [p.grant_id for p in h.permissions()] == ["g1"]
     assert h.revoke("g1") is True
     assert view.actions(h.records())[0].action_id == "a1"
     assert view.undo_message(h.undo("a1")) == view.undo_message({"code": "allowed"})
-    assert "herkos.revoke" in fake.calls
+    assert "sandro.revoke" in fake.calls
 
 
 def test_a_socket_that_is_not_ours_falls_back_to_lite(tmp_path: Path, monkeypatch):
     monkeypatch.setenv("XDG_STATE_HOME", str(tmp_path))
-    FakeHerkosd(tmp_path / "s.sock", role=None)
-    assert isinstance(view.find_herkos(tmp_path / "s.sock"), view.LiteHerkos)
-    assert isinstance(view.find_herkos(tmp_path / "missing.sock"), view.LiteHerkos)
+    FakeSandrod(tmp_path / "s.sock", role=None)
+    assert isinstance(view.find_sandro(tmp_path / "s.sock"), view.LiteSandro)
+    assert isinstance(view.find_sandro(tmp_path / "missing.sock"), view.LiteSandro)

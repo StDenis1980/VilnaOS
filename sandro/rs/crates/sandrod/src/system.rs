@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! The system service (step 6 of ADR 0013): one `herkosd` for everybody.
+//! The system service (step 6 of ADR 0013): one `sandrod` for everybody.
 //!
-//! It runs as the system user `herkos` and tells callers apart by the uid
-//! the kernel reports for the socket (`SO_PEERCRED`). `/etc/herkos/system.toml`
+//! It runs as the system user `sandro` and tells callers apart by the uid
+//! the kernel reports for the socket (`SO_PEERCRED`). `/etc/sandro/system.toml`
 //! lists the people and, for each, the system user their Gloxi runs as:
 //!
 //! ```toml
@@ -13,7 +13,7 @@
 //!
 //! A connection from a person's Gloxi asks for actions on that person's
 //! behalf; a connection from the person is their session agent
-//! (`herkos-agent`), which shows Sandro's questions on their screen. Anybody
+//! (`sandro-agent`), which shows Sandro's questions on their screen. Anybody
 //! else gets no answer. Each person has their own permissions, journal and
 //! sessions in `<state>/<uid>/`, so one person's "always" never covers another.
 
@@ -37,12 +37,12 @@ use crate::polkit::Pkcheck;
 use crate::rpc;
 use crate::snapshots::{Snapper, Snapshots};
 
-pub const SYSTEM_CONFIG: &str = "/etc/herkos/system.toml";
-pub const CONFIG: &str = "/etc/herkos/config.toml";
-pub const STATE: &str = "/var/lib/herkos";
+pub const SYSTEM_CONFIG: &str = "/etc/sandro/system.toml";
+pub const CONFIG: &str = "/etc/sandro/config.toml";
+pub const STATE: &str = "/var/lib/sandro";
 pub const SNAPPER_CONFIGS: &str = "/etc/snapper/configs";
 /// How long a question may wait in all while the person's screen is locked
-/// or blank (`herkos.agent.away`): the person stepped away, they did not say
+/// or blank (`sandro.agent.away`): the person stepped away, they did not say
 /// no (Build15.6: the screen locked and the action was refused after two
 /// minutes). Time on a locked screen does not count towards
 /// `confirm_timeout`, up to this.
@@ -259,7 +259,7 @@ impl Agents {
         if let Ok(mut p) = pending.lock() {
             p.insert(id.clone(), tx);
         }
-        let request = json!({"jsonrpc": "2.0", "id": id, "method": "herkos.agent.ask", "params": question.to_json()});
+        let request = json!({"jsonrpc": "2.0", "id": id, "method": "sandro.agent.ask", "params": question.to_json()});
         let reply = if send(&writer, &request) {
             self.wait(&rx, &away, timeout)
         } else {
@@ -272,7 +272,7 @@ impl Agents {
             Ok(reply) => reply,
             Err(RecvTimeoutError::Timeout) => {
                 // Take the window away: the answer no longer counts.
-                let cancel = json!({"jsonrpc": "2.0", "method": "herkos.agent.cancel", "params": {"id": id}});
+                let cancel = json!({"jsonrpc": "2.0", "method": "sandro.agent.cancel", "params": {"id": id}});
                 send(&writer, &cancel);
                 return Answer::TimedOut;
             }
@@ -385,7 +385,7 @@ impl System {
         let mut config = crate::config::load_config_for(&self.config_path, &self.owner(person))?;
         // The system Sandro isolates Gloxi from the person: it carries out
         // R3-R4 too, asking every time (ADR 0013, step 7).
-        config.max_level = herkos_core::risk::Level::R4;
+        config.max_level = sandro_core::risk::Level::R4;
         let tools = (self.tools)(&config, person);
         let confirmer = AgentConfirmer {
             uid,
@@ -407,7 +407,7 @@ impl System {
                 .with_authority(Some(Box::new(authority))),
         );
         let start = json!({
-            "server": concat!("herkosd/", env!("CARGO_PKG_VERSION")),
+            "server": concat!("sandrod/", env!("CARGO_PKG_VERSION")),
             "mode": "system",
             "person": person.account.name,
             // Snapshots of the home (ADR 0026), or null: no undo through them.
@@ -428,7 +428,7 @@ pub fn serve(listener: &UnixListener, system: Arc<System>) {
                 let system = Arc::clone(&system);
                 thread::spawn(move || connection(s, &system));
             }
-            Err(e) => eprintln!("herkosd: accept: {e}"),
+            Err(e) => eprintln!("sandrod: accept: {e}"),
         }
     }
 }
@@ -440,7 +440,7 @@ fn connection(stream: UnixStream, system: &System) {
     match system.config.role(cred.uid.as_raw()) {
         Some(Role::Gloxi(person)) => match system.gate(person) {
             Ok(gate) => crate::serve_connection(stream, gate),
-            Err(e) => eprintln!("herkosd: {}: {e}", person.account.name),
+            Err(e) => eprintln!("sandrod: {}: {e}", person.account.name),
         },
         Some(Role::Agent(person)) => agent(stream, person, system),
         // Not one of ours: no answer at all.
@@ -449,7 +449,7 @@ fn connection(stream: UnixStream, system: &System) {
 }
 
 /// A connection from the person: their session agent, which says hello,
-/// registers, then answers `herkos.agent.ask` requests, or their «Дозволи»
+/// registers, then answers `sandro.agent.ask` requests, or their «Дозволи»
 /// window, which lists and revokes their permissions, reads their journal
 /// and undoes an action. Neither can ask for actions; Gloxi, a different
 /// user, can do none of this (protocol.md 2).
@@ -509,7 +509,7 @@ fn agent_loop(stream: UnixStream, uid: u32, agents: &Agents, person: &PersonMeth
         }
         let Some(id) = msg.get("id").cloned() else {
             // The person's screen locked or blank, or back in use.
-            if hello && msg.get("method").and_then(Value::as_str) == Some("herkos.agent.away") {
+            if hello && msg.get("method").and_then(Value::as_str) == Some("sandro.agent.away") {
                 if let Some(a) = msg.pointer("/params/away").and_then(Value::as_bool) {
                     away.store(a, Ordering::Relaxed);
                 }
@@ -518,17 +518,17 @@ fn agent_loop(stream: UnixStream, uid: u32, agents: &Agents, person: &PersonMeth
         };
         let method = msg.get("method").and_then(Value::as_str).unwrap_or("");
         let reply = match method {
-            "herkos.hello" => {
+            "sandro.hello" => {
                 let speaks = match msg.get("params").and_then(|p| p.get("protocol")) {
-                    Some(Value::String(v)) => v == herkos_core::PROTOCOL_VERSION,
-                    Some(Value::Array(vs)) => vs.iter().any(|v| v == herkos_core::PROTOCOL_VERSION),
+                    Some(Value::String(v)) => v == sandro_core::PROTOCOL_VERSION,
+                    Some(Value::Array(vs)) => vs.iter().any(|v| v == sandro_core::PROTOCOL_VERSION),
                     _ => false,
                 };
                 if speaks {
                     hello = true;
                     rpc::result(
                         &id,
-                        json!({"protocol": herkos_core::PROTOCOL_VERSION, "server": concat!("herkosd/", env!("CARGO_PKG_VERSION")), "role": "agent"}),
+                        json!({"protocol": sandro_core::PROTOCOL_VERSION, "server": concat!("sandrod/", env!("CARGO_PKG_VERSION")), "role": "agent"}),
                     )
                 } else {
                     rpc::error(
@@ -536,13 +536,13 @@ fn agent_loop(stream: UnixStream, uid: u32, agents: &Agents, person: &PersonMeth
                         rpc::PROTOCOL_MISMATCH,
                         &format!(
                             "this Sandro speaks protocol {}",
-                            herkos_core::PROTOCOL_VERSION
+                            sandro_core::PROTOCOL_VERSION
                         ),
                     )
                 }
             }
-            _ if !hello => rpc::error(&id, rpc::HELLO_REQUIRED, "call herkos.hello first"),
-            "herkos.agent.register" => {
+            _ if !hello => rpc::error(&id, rpc::HELLO_REQUIRED, "call sandro.hello first"),
+            "sandro.agent.register" => {
                 if serial.is_none() {
                     serial = Some(agents.register(
                         uid,
@@ -554,7 +554,7 @@ fn agent_loop(stream: UnixStream, uid: u32, agents: &Agents, person: &PersonMeth
                 }
                 rpc::result(&id, json!({"registered": true}))
             }
-            "herkos.permissions" | "herkos.revoke" | "herkos.journal" | "herkos.undo" => {
+            "sandro.permissions" | "sandro.revoke" | "sandro.journal" | "sandro.undo" => {
                 let params = msg.get("params").cloned().unwrap_or(Value::Null);
                 person(&id, method, &params)
             }
@@ -577,7 +577,7 @@ fn agent_loop(stream: UnixStream, uid: u32, agents: &Agents, person: &PersonMeth
     }
 }
 
-/// Most journal records one `herkos.journal` call returns.
+/// Most journal records one `sandro.journal` call returns.
 pub const JOURNAL_MAX: u64 = 1000;
 
 fn is_id(v: Option<&str>) -> Option<&str> {
@@ -587,8 +587,8 @@ fn is_id(v: Option<&str>) -> Option<&str> {
 /// The person's own methods (their «Дозволи» window).
 fn person_method(gate: &Gate, id: &Value, method: &str, params: &Value) -> Value {
     match method {
-        "herkos.permissions" => rpc::result(id, gate.permissions()),
-        "herkos.revoke" => match is_id(params.get("grant_id").and_then(Value::as_str)) {
+        "sandro.permissions" => rpc::result(id, gate.permissions()),
+        "sandro.revoke" => match is_id(params.get("grant_id").and_then(Value::as_str)) {
             Some(g) => match gate.revoke(g) {
                 Ok(revoked) => rpc::result(id, json!({ "revoked": revoked })),
                 Err(e) => rpc::error(id, rpc::INTERNAL_ERROR, &e),
@@ -599,7 +599,7 @@ fn person_method(gate: &Gate, id: &Value, method: &str, params: &Value) -> Value
                 "'grant_id' must be a permission id",
             ),
         },
-        "herkos.journal" => {
+        "sandro.journal" => {
             let limit = match params.get("limit") {
                 None => Some(200),
                 Some(v) => v.as_u64().filter(|n| (1..=JOURNAL_MAX).contains(n)),
@@ -613,7 +613,7 @@ fn person_method(gate: &Gate, id: &Value, method: &str, params: &Value) -> Value
                 ),
             }
         }
-        "herkos.undo" => match is_id(params.get("action_id").and_then(Value::as_str)) {
+        "sandro.undo" => match is_id(params.get("action_id").and_then(Value::as_str)) {
             // A clean session: the person asked, not a model that read something.
             Some(a) => rpc::result(id, gate.undo(a, &mut Session::default()).to_json()),
             None => rpc::error(id, rpc::INVALID_PARAMS, "'action_id' must be an action id"),
@@ -632,7 +632,7 @@ mod tests {
 
     fn accounts() -> Vec<Account> {
         passwd::parse(
-            "root:x:0:0::/root:/bin/sh\nherkos:x:990:990::/var/lib/herkos:/sbin/nologin\n\
+            "root:x:0:0::/root:/bin/sh\nsandro:x:990:990::/var/lib/sandro:/sbin/nologin\n\
              gloxi-a:x:991:991::/var/lib/gloxi:/sbin/nologin\ngloxi-b:x:992:992::/var/lib/gloxi:/sbin/nologin\n\
              anna:x:1000:1000::/home/anna:/bin/sh\nbohdan:x:1001:1001::/home/bohdan:/bin/sh\n",
         )
@@ -681,7 +681,7 @@ mod tests {
     }
 
     use crate::gate::Answer;
-    use herkos_core::risk::Level;
+    use sandro_core::risk::Level;
     use std::io::BufRead;
 
     fn question(choices: Vec<Answer>) -> Question {
@@ -719,14 +719,14 @@ mod tests {
                 reader: std::io::BufReader::new(ours.try_clone().expect("clone")),
                 writer: ours,
             };
-            fake.send(&json!({"jsonrpc": "2.0", "id": 1, "method": "herkos.agent.register"}));
+            fake.send(&json!({"jsonrpc": "2.0", "id": 1, "method": "sandro.agent.register"}));
             assert_eq!(fake.read()["error"]["code"], rpc::HELLO_REQUIRED);
-            fake.send(&json!({"jsonrpc": "2.0", "id": 2, "method": "herkos.hello", "params": {"protocol": herkos_core::PROTOCOL_VERSION}}));
+            fake.send(&json!({"jsonrpc": "2.0", "id": 2, "method": "sandro.hello", "params": {"protocol": sandro_core::PROTOCOL_VERSION}}));
             assert_eq!(fake.read()["result"]["role"], "agent");
             // An agent cannot ask for actions.
-            fake.send(&json!({"jsonrpc": "2.0", "id": 3, "method": "herkos.request_action", "params": {}}));
+            fake.send(&json!({"jsonrpc": "2.0", "id": 3, "method": "sandro.request_action", "params": {}}));
             assert_eq!(fake.read()["error"]["code"], rpc::METHOD_NOT_FOUND);
-            fake.send(&json!({"jsonrpc": "2.0", "id": 4, "method": "herkos.agent.register"}));
+            fake.send(&json!({"jsonrpc": "2.0", "id": 4, "method": "sandro.agent.register"}));
             assert_eq!(fake.read()["result"]["registered"], true);
             fake
         }
@@ -764,34 +764,34 @@ mod tests {
         assert!(o.allowed);
         let id = json!(1);
         let call = |m: &str, p: Value| person_method(&g, &id, m, &p);
-        let list = call("herkos.permissions", Value::Null);
+        let list = call("sandro.permissions", Value::Null);
         let gid = list["result"]["permissions"][0]["grant_id"].clone();
         assert_eq!(
-            call("herkos.journal", json!({"limit": 0}))["error"]["code"],
+            call("sandro.journal", json!({"limit": 0}))["error"]["code"],
             rpc::INVALID_PARAMS
         );
         assert_eq!(
-            call("herkos.journal", json!({"limit": 5000}))["error"]["code"],
+            call("sandro.journal", json!({"limit": 5000}))["error"]["code"],
             rpc::INVALID_PARAMS
         );
-        let recent = call("herkos.journal", json!({"limit": 2}));
+        let recent = call("sandro.journal", json!({"limit": 2}));
         assert_eq!(
             recent["result"]["records"].as_array().map(Vec::len),
             Some(2)
         );
         assert_eq!(
-            call("herkos.revoke", json!({"grant_id": "../x"}))["error"]["code"],
+            call("sandro.revoke", json!({"grant_id": "../x"}))["error"]["code"],
             rpc::INVALID_PARAMS
         );
         assert_eq!(
-            call("herkos.revoke", json!({"grant_id": gid}))["result"]["revoked"],
+            call("sandro.revoke", json!({"grant_id": gid}))["result"]["revoked"],
             true
         );
         assert_eq!(
-            call("herkos.undo", json!({"action_id": ""}))["error"]["code"],
+            call("sandro.undo", json!({"action_id": ""}))["error"]["code"],
             rpc::INVALID_PARAMS
         );
-        let undone = call("herkos.undo", json!({"action_id": o.action_id}));
+        let undone = call("sandro.undo", json!({"action_id": o.action_id}));
         assert_eq!(undone["result"]["code"], "allowed", "{undone}");
     }
 
@@ -799,7 +799,7 @@ mod tests {
     fn the_agent_connection_passes_the_person_s_methods_on() {
         let agents = Arc::new(Agents::default());
         let mut fake = FakeAgent::start(&agents);
-        fake.send(&json!({"jsonrpc": "2.0", "id": 9, "method": "herkos.permissions"}));
+        fake.send(&json!({"jsonrpc": "2.0", "id": 9, "method": "sandro.permissions"}));
         assert_eq!(fake.read()["result"]["person"], true);
     }
 
@@ -813,7 +813,7 @@ mod tests {
         let seen = FakeAgent::start(&agents).answer("session");
         assert_eq!(agents.ask(1000, &question(all()), 5.0), Answer::Session);
         let q = seen.join().expect("agent");
-        assert_eq!(q["method"], "herkos.agent.ask");
+        assert_eq!(q["method"], "sandro.agent.ask");
         assert_eq!(q["params"]["summary"], "Read a file");
         // Another person has no agent: their questions are not shown here.
         assert_eq!(agents.ask(1001, &question(all()), 1.0), Answer::Failed);
@@ -843,7 +843,7 @@ mod tests {
         });
         let mut fake = FakeAgent::start(&agents);
         fake.send(
-            &json!({"jsonrpc": "2.0", "method": "herkos.agent.away", "params": {"away": true}}),
+            &json!({"jsonrpc": "2.0", "method": "sandro.agent.away", "params": {"away": true}}),
         );
         let waiting = {
             let a = Arc::clone(&agents);
@@ -853,14 +853,14 @@ mod tests {
         // Well past the 0.5 s to answer, but the screen is locked.
         thread::sleep(Duration::from_millis(1500));
         fake.send(
-            &json!({"jsonrpc": "2.0", "method": "herkos.agent.away", "params": {"away": false}}),
+            &json!({"jsonrpc": "2.0", "method": "sandro.agent.away", "params": {"away": false}}),
         );
         fake.send(&json!({"jsonrpc": "2.0", "id": ask["id"], "result": {"answer": "once"}}));
         assert_eq!(waiting.join().expect("ask"), Answer::Once);
 
         // Locked all along: the question still ends, after the cap.
         fake.send(
-            &json!({"jsonrpc": "2.0", "method": "herkos.agent.away", "params": {"away": true}}),
+            &json!({"jsonrpc": "2.0", "method": "sandro.agent.away", "params": {"away": true}}),
         );
         thread::sleep(Duration::from_millis(100));
         let start = std::time::Instant::now();
@@ -885,7 +885,7 @@ mod tests {
         assert!(start.elapsed() < Duration::from_secs(3));
         let ask = fake.read();
         let cancel = fake.read();
-        assert_eq!(cancel["method"], "herkos.agent.cancel");
+        assert_eq!(cancel["method"], "sandro.agent.cancel");
         assert_eq!(cancel["params"]["id"], ask["id"]);
         // A late answer changes nothing.
         fake.send(&json!({"jsonrpc": "2.0", "id": ask["id"], "result": {"answer": "once"}}));

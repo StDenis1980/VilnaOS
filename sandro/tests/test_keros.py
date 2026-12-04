@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 import pytest
 
-from herkos.keros import Keros, addresses, scan, wrap
-from herkos.manifest import parse_manifest
-from herkos.policy import SessionState, assess
-from herkos.request import parse_request
-from herkos.risk import Level
+from sandro.keros import Keros, addresses, scan, wrap
+from sandro.manifest import parse_manifest
+from sandro.policy import SessionState, assess
+from sandro.request import parse_request
+from sandro.risk import Level
 
 
 def rules(value):

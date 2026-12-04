@@ -2,8 +2,8 @@
 import json
 import sys
 
-from herkos.confirm import Answer, Dialog, Question, choices_for, question_to_json
-from herkos.risk import Level
+from sandro.confirm import Answer, Dialog, Question, choices_for, question_to_json
+from sandro.risk import Level
 
 
 def q(level=Level.R2, in_bounds=True):
@@ -54,7 +54,7 @@ def test_question_json_has_no_surprises():
 
 
 def test_dialog_shows_r4_content_exactly():
-    from herkos.dialog import MAX_CONTENT_LINES, content_text
+    from sandro.dialog import MAX_CONTENT_LINES, content_text
 
     assert content_text({"level": "R3"}) is None
     assert content_text({"content": None}) is None
@@ -71,7 +71,7 @@ def test_terminal_asks_on_a_handed_over_terminal():
     import pty
     import select
 
-    from herkos.confirm import Terminal, default_confirmer
+    from sandro.confirm import Terminal, default_confirmer
 
     parent, child = pty.openpty()
     try:
@@ -89,7 +89,7 @@ def test_terminal_asks_on_a_handed_over_terminal():
 
 
 def test_a_handed_over_non_terminal_is_deny(tmp_path):
-    from herkos.confirm import Terminal
+    from sandro.confirm import Terminal
 
     with open(tmp_path / "plain", "w+") as f:
         assert Terminal(fd=f.fileno()).ask(q(), timeout=1) is Answer.FAILED
@@ -97,7 +97,7 @@ def test_a_handed_over_non_terminal_is_deny(tmp_path):
 
 def test_dialog_id_fits_the_flatpak_sandbox():
     """A Flatpak may own only names under its own id; the dialog must not need more."""
-    from herkos.dialog import DIALOG_ID, application_id
+    from sandro.dialog import DIALOG_ID, application_id
 
     assert application_id({}) == DIALOG_ID
     gloxi = "io.github.stdenis1980.Gloxi"
@@ -108,8 +108,8 @@ def test_questions_are_readable_for_a_person():
     """Seen on the laptop: %D0%BD… paths and JSON with \\n in the R3 window."""
     from dataclasses import replace
 
-    from herkos.confirm import content_lines, readable_resource, render
-    from herkos.dialog import content_text
+    from sandro.confirm import content_lines, readable_resource, render
+    from sandro.dialog import content_text
 
     uri = "file:///home/u/%D0%BD%D0%BE%D1%82%D0%B0%D1%82%D0%BA%D0%B0.txt"
     assert readable_resource(uri) == "/home/u/нотатка.txt"

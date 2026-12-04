@@ -21,11 +21,11 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::Instant;
 
-use herkos_core::keros::{Finding, Report, model_text};
-use herkos_core::manifest::{Operation, Registry};
-use herkos_core::policy::{Assessment, Limits, Raise, SessionState, assess};
-use herkos_core::request::{ActionRequest, normpath, parse_request};
-use herkos_core::risk::Level;
+use sandro_core::keros::{Finding, Report, model_text};
+use sandro_core::manifest::{Operation, Registry};
+use sandro_core::policy::{Assessment, Limits, Raise, SessionState, assess};
+use sandro_core::request::{ActionRequest, normpath, parse_request};
+use sandro_core::risk::Level;
 use serde_json::{Map, Value, json};
 
 use crate::config::Config;
@@ -215,7 +215,7 @@ fn said_problems(said: &Value) -> Vec<String> {
     if chars > MAX_SAID_CHARS {
         return vec!["the program describes this action at too great a length".to_owned()];
     }
-    herkos_core::keros::scan(said)
+    sandro_core::keros::scan(said)
         .into_iter()
         .map(|f| f.description)
         .collect()
@@ -223,7 +223,7 @@ fn said_problems(said: &Value) -> Vec<String> {
 
 /// Keros findings in a catalogue manifest's description or summary.
 fn catalogue_problems(text: &str) -> Vec<String> {
-    herkos_core::keros::scan(&Value::String(text.to_owned()))
+    sandro_core::keros::scan(&Value::String(text.to_owned()))
         .into_iter()
         .map(|f| f.description)
         .collect()
@@ -460,7 +460,7 @@ pub struct Gate {
     pub programs: ProgramStore,
     /// Snapshots of the person's home, where the system has them (ADR 0026).
     snapshots: Option<Box<dyn Snapshots>>,
-    /// polkit, for operations that name an `org.vilna.herkos.*` action. Only
+    /// polkit, for operations that name an `org.vilna.sandro.*` action. Only
     /// the system Sandro has it; without it such operations are refused.
     authority: Option<Box<dyn Authority>>,
 }
@@ -485,11 +485,11 @@ impl Gate {
     ) -> Gate {
         let pins = PinStore::new(&config.state_dir.join("tool-pins.json"));
         if let Some(e) = &pins.load_error {
-            eprintln!("herkosd: tool pins unreadable, every catalogue operation asks again: {e}");
+            eprintln!("sandrod: tool pins unreadable, every catalogue operation asks again: {e}");
         }
         let programs = ProgramStore::new(&config.state_dir.join("programs.json"));
         if let Some(e) = &programs.load_error {
-            eprintln!("herkosd: programs file unreadable, every catalogue program is off: {e}");
+            eprintln!("sandrod: programs file unreadable, every catalogue program is off: {e}");
         }
         Gate {
             pins,
@@ -508,7 +508,7 @@ impl Gate {
         }
     }
 
-    /// What Gloxi may offer the model: `herkos.tools` (protocol.md 2, ADR 0017).
+    /// What Gloxi may offer the model: `sandro.tools` (protocol.md 2, ADR 0017).
     ///
     /// Mirrors `Gate.available_tools` in Sandro-lite. A tool is listed only
     /// when Sandro has its manifest and the tool server is running; an
@@ -578,7 +578,7 @@ impl Gate {
         self.manifests.is_builtin(tool) || self.programs.enabled(tool)
     }
 
-    /// `herkos.programs`: every catalogue program, on or off, for Gloxi's settings.
+    /// `sandro.programs`: every catalogue program, on or off, for Gloxi's settings.
     pub fn program_list(&self) -> Value {
         let listing = self.listing();
         let hidden = listing["hidden"].as_array().cloned().unwrap_or_default();
@@ -604,7 +604,7 @@ impl Gate {
         json!({ "programs": programs })
     }
 
-    /// `herkos.set_program`: turning off is immediate; turning on asks the
+    /// `sandro.set_program`: turning off is immediate; turning on asks the
     /// person. A program turned on starts the next time Sandro starts its tools.
     pub fn set_program(&self, tool: &str, on: bool, reason: &str) -> Result<Value, String> {
         let manifest = match self.manifests.get(tool) {
@@ -811,7 +811,7 @@ impl Gate {
                 .journal
                 .append("keros_model", record, Some(&check.action_id))
             {
-                eprintln!("herkosd: Keros model verdict not journaled: {}", e.0);
+                eprintln!("sandrod: Keros model verdict not journaled: {}", e.0);
             }
             session.keros.record_model(&check.source, report);
         }
@@ -843,7 +843,7 @@ impl Gate {
                 }
             });
         if let Err(e) = started {
-            eprintln!("herkosd: Keros model check not started: {e}");
+            eprintln!("sandrod: Keros model check not started: {e}");
             return false;
         }
         session.pending.push(PendingCheck {
@@ -1237,7 +1237,7 @@ impl Gate {
         let post = pre.and_then(|p| {
             let s = self.snapshots.as_ref()?;
             s.after(p, &outcome.action_id)
-                .map_err(|e| eprintln!("herkosd: Mitos: no snapshot after the action: {e}"))
+                .map_err(|e| eprintln!("sandrod: Mitos: no snapshot after the action: {e}"))
                 .ok()
         });
         let mut record = Map::new();
@@ -1676,7 +1676,7 @@ pub(crate) mod tests {
     }
 
     pub(crate) fn gate(name: &str, answer: Answer) -> (Gate, PathBuf) {
-        let dir = std::env::temp_dir().join(format!("herkosd-gate-{}-{name}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("sandrod-gate-{}-{name}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let docs = dir.join("Documents");
         std::fs::create_dir_all(&docs).expect("mkdir");
@@ -1738,7 +1738,7 @@ pub(crate) mod tests {
         let mut manifests = Registry::builtin().expect("manifests");
         manifests
             .add(
-                herkos_core::manifest::parse_manifest_str(
+                sandro_core::manifest::parse_manifest_str(
                     "tool = \"org.example.notes\"\n[operations.read]\nlevel = \"R1\"\nsummary = \"Read\"",
                     "notes",
                 )
@@ -1795,7 +1795,7 @@ pub(crate) mod tests {
         let (base, _) = gate(name, Answer::Deny);
         let mut manifests = Registry::builtin().expect("manifests");
         manifests
-            .add(herkos_core::manifest::parse_manifest_str(manifest, "notes").expect("valid"))
+            .add(sandro_core::manifest::parse_manifest_str(manifest, "notes").expect("valid"))
             .expect("add");
         let said = std::sync::Arc::new(Mutex::new("Read a note".to_owned()));
         let asked = std::sync::Arc::new(Asked(Mutex::new(Vec::new()), answer));
@@ -2417,7 +2417,7 @@ pub(crate) mod tests {
         assert_eq!(asked.lock().expect("lock").len(), 1);
         assert_eq!(
             *polkit_asked.lock().expect("lock"),
-            ["org.vilna.herkos.apps.change install"]
+            ["org.vilna.sandro.apps.change install"]
         );
         // The person's own things never ask polkit.
         let search = g.handle(&apps("search", json!({"query": "video"})), &mut s);
@@ -2472,7 +2472,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_session_permission_skips_herkos_s_window_but_never_polkit() {
+    fn a_session_permission_skips_sandro_s_window_but_never_polkit() {
         let (g, _asked, _docs) = recording_gate("polkit-session");
         let polkit = Polkit::says(Verdict::Yes);
         let polkit_asked = std::sync::Arc::clone(&polkit.asked);
@@ -2492,8 +2492,8 @@ pub(crate) mod tests {
         assert_eq!(
             *polkit_asked.lock().expect("lock"),
             [
-                "org.vilna.herkos.apps.change update",
-                "org.vilna.herkos.apps.change update"
+                "org.vilna.sandro.apps.change update",
+                "org.vilna.sandro.apps.change update"
             ]
         );
     }
@@ -3021,7 +3021,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn system_herkos_asks_for_r3_and_r4() {
+    fn system_sandro_asks_for_r3_and_r4() {
         let (base, docs) = gate("r34", Answer::Deny);
         let script = std::sync::Arc::new(Script(Mutex::new((
             vec![

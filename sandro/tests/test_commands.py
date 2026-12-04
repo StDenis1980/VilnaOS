@@ -10,10 +10,10 @@ import tomllib
 
 import pytest
 
-from herkos.manifest import MAX_CALL_COMMANDS, ManifestError, parse_manifest
-from herkos.policy import SessionState, assess
-from herkos.request import parse_request
-from herkos.risk import Level
+from sandro.manifest import MAX_CALL_COMMANDS, ManifestError, parse_manifest
+from sandro.policy import SessionState, assess
+from sandro.request import parse_request
+from sandro.risk import Level
 
 APP = """
 tool = "org.example.writer"

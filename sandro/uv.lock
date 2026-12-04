@@ -12,7 +12,7 @@ wheels = [
 ]
 
 [[package]]
-name = "herkos"
+name = "sandro"
 version = "0.1.0.dev0"
 source = { editable = "." }
 

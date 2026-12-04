@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from herkos.dialog import CONSENT_SOUND, play_consent_sound
+from sandro.dialog import CONSENT_SOUND, play_consent_sound
 
 
 def test_plays_the_consent_sound_without_touching_stdout():

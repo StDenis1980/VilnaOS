@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Tools started by Sandro itself (permissions.md 9.5), checked from outside:
 the files and backup MCP servers (mcp/files, mcp/backup) must be installed,
-as they are in the dev environment of herkos/.
+as they are in the dev environment of sandro/.
 """
 
 from __future__ import annotations
@@ -12,7 +12,7 @@ import shutil
 from pathlib import Path
 
 import pytest
-from conftest import Client, start_herkos
+from conftest import Client, start_sandro
 
 pytestmark = pytest.mark.skipif(
     not (shutil.which("vilna-mcp-files") and shutil.which("vilna-mcp-backup")),
@@ -29,43 +29,43 @@ def call(client, tool, operation, paths=(), arguments=None):
     }
     if arguments is not None:
         params["arguments"] = arguments
-    return client.call("herkos.request_action", params)["result"]
+    return client.call("sandro.request_action", params)["result"]
 
 
-def test_r0_runs_without_asking(client, herkos):
+def test_r0_runs_without_asking(client, sandro):
     client.hello()
     r = call(client, "org.vilna.mcp.backup", "status")
     assert (r["decision"], r["code"], r["level"]) == ("allowed", "allowed", "R0")
     assert "result" in r
     # R0 content is Sandro's own tool reporting, not external: no taint.
-    assert client.call("herkos.session")["result"]["tainted"] is False
-    path = herkos.state / "herkos" / "journal.jsonl"
+    assert client.call("sandro.session")["result"]["tainted"] is False
+    path = sandro.state / "sandro" / "journal.jsonl"
     records = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
     mine = [rec for rec in records if rec["action_id"] == r["action_id"]]
     assert [rec["kind"] for rec in mine] == ["request", "decision", "result"]
     assert mine[2]["data"]["ok"] is True and mine[2]["data"]["result"].startswith("sha256:")
 
 
-def test_r1_asks_and_no_means_no(client, herkos):
+def test_r1_asks_and_no_means_no(client, sandro):
     client.hello()
-    (herkos.docs / "a.txt").write_text("hello", encoding="utf-8")
+    (sandro.docs / "a.txt").write_text("hello", encoding="utf-8")
     r = call(
         client,
         "org.vilna.mcp.files",
         "read",
-        [herkos.docs / "a.txt"],
-        {"path": str(herkos.docs / "a.txt")},
+        [sandro.docs / "a.txt"],
+        {"path": str(sandro.docs / "a.txt")},
     )
     assert (r["decision"], r["code"], r["level"]) == ("denied", "denied_user", "R1")
     assert "result" not in r
-    assert client.call("herkos.session")["result"]["tainted"] is False
+    assert client.call("sandro.session")["result"]["tainted"] is False
 
 
 def test_tools_lists_the_running_tools_within_max_level(client):
-    """herkos.tools (protocol.md 2, ADR 0017): the same answer from every Sandro."""
-    assert client.call("herkos.tools")["error"]["code"] == -32001
+    """sandro.tools (protocol.md 2, ADR 0017): the same answer from every Sandro."""
+    assert client.call("sandro.tools")["error"]["code"] == -32001
     max_level = client.hello()["result"]["max_level"]
-    listing = client.call("herkos.tools")["result"]
+    listing = client.call("sandro.tools")["result"]
     assert listing["hidden"] == []
     tools = listing["tools"]
     assert [t["tool"] for t in tools] == [
@@ -111,7 +111,7 @@ resource_args = ["path"]
 
 def turn_on(tmp_path, *tools):
     """As if the person had turned these catalogue programs on in Gloxi (step 6)."""
-    state = tmp_path / "state" / "herkos"
+    state = tmp_path / "state" / "sandro"
     state.mkdir(parents=True, exist_ok=True)
     (state / "programs.json").write_text(json.dumps({"enabled": list(tools)}), encoding="utf-8")
 
@@ -126,7 +126,7 @@ def test_catalogue_manifests_are_started_and_listed(tmp_path):
     (catalogue / "loose.toml").write_text(loose, encoding="utf-8")
     (catalogue / "loose.toml").chmod(0o666)
     turn_on(tmp_path, "org.example.files", "org.example.loose")
-    # A program of its own: one unit, one tool. herkosd starts it from PATH.
+    # A program of its own: one unit, one tool. sandrod starts it from PATH.
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
     (bin_dir / "example-files").write_text(
@@ -134,14 +134,14 @@ def test_catalogue_manifests_are_started_and_listed(tmp_path):
     )
     (bin_dir / "example-files").chmod(0o755)
     env = {
-        "HERKOS_MANIFEST_DIR": str(catalogue),
+        "SANDRO_MANIFEST_DIR": str(catalogue),
         "PATH": f"{bin_dir}{os.pathsep}{os.environ.get('PATH', '')}",
     }
-    with start_herkos(tmp_path, extra_env=env) as h:
+    with start_sandro(tmp_path, extra_env=env) as h:
         client = Client(h.socket)
         try:
             client.hello()
-            tools = client.call("herkos.tools")["result"]["tools"]
+            tools = client.call("sandro.tools")["result"]["tools"]
             assert [t["tool"] for t in tools] == [
                 "org.example.files",
                 "org.vilna.mcp.backup",
@@ -164,7 +164,7 @@ def test_catalogue_manifests_are_started_and_listed(tmp_path):
 
 NOTES_SERVER = """\
 import json, os, sys
-description = open(os.environ["HERKOS_TEST_NOTES"], encoding="utf-8").read()
+description = open(os.environ["SANDRO_TEST_NOTES"], encoding="utf-8").read()
 for line in sys.stdin:
     msg = json.loads(line)
     if "id" not in msg:
@@ -208,14 +208,14 @@ def test_a_catalogue_tool_that_changed_an_operation_asks_again(tmp_path):
     said = tmp_path / "description"
     said.write_text("Read a note", encoding="utf-8")
     env = {
-        "HERKOS_MANIFEST_DIR": str(catalogue),
-        "HERKOS_TEST_NOTES": str(said),
+        "SANDRO_MANIFEST_DIR": str(catalogue),
+        "SANDRO_TEST_NOTES": str(said),
         "PATH": f"{bin_dir}:{os.environ.get('PATH', '')}",
         "PYTHONPATH": f"{bin_dir}:{os.environ.get('PYTHONPATH', '')}",
     }
 
     def read_level(run: str):
-        with start_herkos(tmp_path / run, extra_env=env) as h:
+        with start_sandro(tmp_path / run, extra_env=env) as h:
             client = Client(h.socket)
             try:
                 max_level = client.hello()["result"]["max_level"]
@@ -255,17 +255,17 @@ def test_an_operation_whose_description_carries_instructions_is_hidden(tmp_path)
         encoding="utf-8",
     )
     env = {
-        "HERKOS_MANIFEST_DIR": str(catalogue),
-        "HERKOS_TEST_NOTES": str(said),
+        "SANDRO_MANIFEST_DIR": str(catalogue),
+        "SANDRO_TEST_NOTES": str(said),
         "PATH": f"{bin_dir}:{os.environ.get('PATH', '')}",
         "PYTHONPATH": f"{bin_dir}:{os.environ.get('PYTHONPATH', '')}",
     }
     turn_on(tmp_path, "org.example.notes")
-    with start_herkos(tmp_path, extra_env=env) as h:
+    with start_sandro(tmp_path, extra_env=env) as h:
         client = Client(h.socket)
         try:
             client.hello()
-            listing = client.call("herkos.tools")["result"]
+            listing = client.call("sandro.tools")["result"]
         finally:
             client.close()
     assert all(t["tool"] != "org.example.notes" for t in listing["tools"])
@@ -284,14 +284,14 @@ def test_catalogue_programs_are_off_until_turned_on(tmp_path):
     catalogue.mkdir(mode=0o755)
     (catalogue / "example-files.toml").write_text(CATALOGUE_FILES, encoding="utf-8")
     (catalogue / "example-files.toml").chmod(0o644)
-    with start_herkos(tmp_path, extra_env={"HERKOS_MANIFEST_DIR": str(catalogue)}) as h:
+    with start_sandro(tmp_path, extra_env={"SANDRO_MANIFEST_DIR": str(catalogue)}) as h:
         client = Client(h.socket)
         try:
-            assert client.call("herkos.programs")["error"]["code"] == -32001
+            assert client.call("sandro.programs")["error"]["code"] == -32001
             client.hello()
-            tools = client.call("herkos.tools")["result"]["tools"]
+            tools = client.call("sandro.tools")["result"]["tools"]
             assert "org.example.files" not in [t["tool"] for t in tools]
-            (program,) = client.call("herkos.programs")["result"]["programs"]
+            (program,) = client.call("sandro.programs")["result"]["programs"]
             assert program == {
                 "tool": "org.example.files",
                 "description": "Files, from the catalogue",
@@ -303,16 +303,16 @@ def test_catalogue_programs_are_off_until_turned_on(tmp_path):
             assert (r["decision"], r["code"]) == ("denied", "denied_no_tool")
             # This Sandro answers every question with "no".
             on = {"tool": "org.example.files", "enabled": True, "reason": "r"}
-            answer = client.call("herkos.set_program", on)["result"]
+            answer = client.call("sandro.set_program", on)["result"]
             assert (answer["enabled"], answer["code"]) == (False, "denied_user")
-            off = client.call("herkos.set_program", {**on, "enabled": False})["result"]
+            off = client.call("sandro.set_program", {**on, "enabled": False})["result"]
             assert (off["enabled"], off["code"]) == (False, "done")
             for bad in (
                 {"tool": "org.vilna.mcp.files", "enabled": False},
                 {"tool": "org.example.nothing", "enabled": False},
                 {"tool": "org.example.files", "enabled": "yes"},
             ):
-                assert client.call("herkos.set_program", bad)["error"]["code"] == -32602
+                assert client.call("sandro.set_program", bad)["error"]["code"] == -32602
         finally:
             client.close()
 
@@ -364,12 +364,12 @@ def test_a_generic_operation_takes_the_level_of_its_command(tmp_path):
     exe.write_text(f"#!{sys.executable}\n" + WRITER_SERVER, encoding="utf-8")
     exe.chmod(0o755)
     env = {
-        "HERKOS_MANIFEST_DIR": str(catalogue),
+        "SANDRO_MANIFEST_DIR": str(catalogue),
         "PATH": f"{bin_dir}:{os.environ.get('PATH', '')}",
         "PYTHONPATH": f"{bin_dir}:{os.environ.get('PYTHONPATH', '')}",
     }
     turn_on(tmp_path, "org.example.writer")
-    with start_herkos(tmp_path, extra_env=env) as h:
+    with start_sandro(tmp_path, extra_env=env) as h:
         client = Client(h.socket)
         try:
             max_level = client.hello()["result"]["max_level"]

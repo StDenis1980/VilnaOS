@@ -115,7 +115,7 @@ SOUND_EVENTS = (
     "x-vilna-gloxi-listen",
     "x-vilna-gloxi-done",
     "x-vilna-gloxi-error",
-    "x-vilna-herkos-consent",
+    "x-vilna-sandro-consent",
 )
 
 COLOR_SCHEMES = ("default", "prefer-dark", "prefer-light")

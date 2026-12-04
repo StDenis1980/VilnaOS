@@ -7,7 +7,7 @@ import os
 
 import pytest
 
-from herkos.manifest import MAX_MANIFEST_BYTES, ManifestRegistry
+from sandro.manifest import MAX_MANIFEST_BYTES, ManifestRegistry
 
 GOOD = """tool = "org.example.notes"
 description = "Notes"
@@ -42,7 +42,7 @@ def test_a_trusted_manifest_is_added_after_the_builtin_ones(catalogue):
 
 def test_installed_reads_the_folder_named_by_the_environment(catalogue, monkeypatch):
     write(catalogue, "notes.toml", GOOD)
-    monkeypatch.setenv("HERKOS_MANIFEST_DIR", str(catalogue))
+    monkeypatch.setenv("SANDRO_MANIFEST_DIR", str(catalogue))
     assert "org.example.notes" in ManifestRegistry.installed()
 
 

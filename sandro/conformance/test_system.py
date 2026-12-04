@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The system service (``herkosd system``, ADR 0013 step 6), with real users.
+"""The system service (``sandrod system``, ADR 0013 step 6), with real users.
 
-herkosd runs as its own user and tells callers apart by the uid of the
+sandrod runs as its own user and tells callers apart by the uid of the
 socket: each person's Gloxi, the person's session agent, or nobody. These
 tests create throwaway users, so they need root or passwordless sudo, and
-the ``herkosd`` binary (``HERKOSD``). Everything they run as another user is
+the ``sandrod`` binary (``SANDROD``). Everything they run as another user is
 copied to a world-readable folder first: the checkout may be private.
 """
 
@@ -24,12 +24,12 @@ from pathlib import Path
 
 import pytest
 
-HERKOSD = os.environ.get("HERKOSD")
-SRC = Path(__file__).resolve().parents[1] / "src" / "herkos"
+SANDROD = os.environ.get("SANDROD")
+SRC = Path(__file__).resolve().parents[1] / "src" / "sandro"
 MCP_FILES = Path(__file__).resolve().parents[2] / "mcp" / "files" / "src" / "vilna_mcp_files"
 # Run as other users: the system Python, not a virtualenv in a private checkout.
 PYTHON = "/usr/bin/python3" if Path("/usr/bin/python3").exists() else sys.executable
-USERS = ["hkt-herkos", "hkt-gloxi-a", "hkt-gloxi-b", "hkt-anna", "hkt-bohdan", "hkt-other"]
+USERS = ["hkt-sandro", "hkt-gloxi-a", "hkt-gloxi-b", "hkt-anna", "hkt-bohdan", "hkt-other"]
 PROTOCOL = "0.1"
 
 
@@ -43,8 +43,8 @@ def sudo() -> list[str] | None:
 
 SUDO = sudo()
 pytestmark = pytest.mark.skipif(
-    not HERKOSD or SUDO is None or not shutil.which("setpriv"),
-    reason="needs HERKOSD, setpriv and root or passwordless sudo",
+    not SANDROD or SUDO is None or not shutil.which("setpriv"),
+    reason="needs SANDROD, setpriv and root or passwordless sudo",
 )
 
 
@@ -105,7 +105,7 @@ print(json.dumps(out))
 """
 
 
-# Stands in for systemctl: herkosd asks it to start a tool unit.
+# Stands in for systemctl: sandrod asks it to start a tool unit.
 FAKE_SYSTEMCTL = """\
 #!/bin/sh
 case "$3" in
@@ -115,7 +115,7 @@ esac
 """
 
 # What systemd does for vilna-mcp-files@.service: connect stdin and stdout
-# to herkosd's socket as root, then become the person and run the tool.
+# to sandrod's socket as root, then become the person and run the tool.
 LAUNCH = """\
 import os, pwd, socket, sys
 uid, path, cmd = int(sys.argv[1]), sys.argv[2], sys.argv[3:]
@@ -162,7 +162,7 @@ def fake_systemd(base: Path, stop: threading.Event) -> None:
 class System:
     def __init__(self, base: Path, process: subprocess.Popen) -> None:
         self.base = base
-        self.socket = base / "run" / "herkos.sock"
+        self.socket = base / "run" / "sandro.sock"
         self.state = base / "state"
         self.process = process
 
@@ -185,16 +185,16 @@ def msg(i: int, method: str, params: dict | None = None) -> dict:
     return {"jsonrpc": "2.0", "id": i, "method": method, "params": params or {}}
 
 
-HELLO = msg(1, "herkos.hello", {"protocol": [PROTOCOL], "client": "conformance"})
+HELLO = msg(1, "sandro.hello", {"protocol": [PROTOCOL], "client": "conformance"})
 
 
 @pytest.fixture
 def system(users):
-    base = Path(tempfile.mkdtemp(prefix="herkos-system-"))
+    base = Path(tempfile.mkdtemp(prefix="sandro-system-"))
     try:
         base.chmod(0o755)
-        shutil.copy2(HERKOSD, base / "herkosd")
-        shutil.copytree(SRC, base / "py" / "herkos", ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copy2(SANDROD, base / "sandrod")
+        shutil.copytree(SRC, base / "py" / "sandro", ignore=shutil.ignore_patterns("__pycache__"))
         shutil.copytree(
             MCP_FILES, base / "py" / "vilna_mcp_files", ignore=shutil.ignore_patterns("__pycache__")
         )
@@ -215,11 +215,11 @@ def system(users):
         subprocess.run(["chmod", "-R", "a+rX", str(base)], check=True)
         for d in ("run", "state", "spool", "tools"):
             (base / d).mkdir()
-            root("chown", "hkt-herkos:hkt-herkos", str(base / d))
+            root("chown", "hkt-sandro:hkt-sandro", str(base / d))
         (base / "agent").mkdir()
         root("chown", "hkt-anna:hkt-anna", str(base / "agent"))
         root("chmod", "0700", str(base / "state"))
-        args = [str(base / "herkosd"), "system", "--socket", str(base / "run" / "herkos.sock")]
+        args = [str(base / "sandrod"), "system", "--socket", str(base / "run" / "sandro.sock")]
         args += [
             "--system-config",
             str(base / "system.toml"),
@@ -230,13 +230,13 @@ def system(users):
         args += ["--start-command", str(base / "fake-systemctl")]
         stop = threading.Event()
         threading.Thread(target=fake_systemd, args=(base, stop), daemon=True).start()
-        log = (base / "herkosd.log").open("wb")
-        proc = as_user("hkt-herkos", args, stdout=log, stderr=subprocess.STDOUT)
+        log = (base / "sandrod.log").open("wb")
+        proc = as_user("hkt-sandro", args, stdout=log, stderr=subprocess.STDOUT)
         s = System(base, proc)
         deadline = time.monotonic() + 10
         while not s.socket.exists():
-            assert proc.poll() is None, (base / "herkosd.log").read_text()
-            assert time.monotonic() < deadline, "herkosd did not start"
+            assert proc.poll() is None, (base / "sandrod.log").read_text()
+            assert time.monotonic() < deadline, "sandrod did not start"
             time.sleep(0.05)
         yield s
     finally:
@@ -249,8 +249,8 @@ def system(users):
 
 
 def test_strangers_get_no_answer(system):
-    # Not listed, herkosd's own user, and a person's Gloxi pretending to be root.
-    for user in ("hkt-other", "hkt-herkos"):
+    # Not listed, sandrod's own user, and a person's Gloxi pretending to be root.
+    for user in ("hkt-other", "hkt-sandro"):
         assert system.rpc(user, HELLO) == [None], user
 
 
@@ -260,7 +260,7 @@ def test_gloxi_speaks_for_its_person(system):
         HELLO,
         msg(
             2,
-            "herkos.request_action",
+            "sandro.request_action",
             {
                 "tool": "org.vilna.mcp.files",
                 "operation": "read",
@@ -271,9 +271,9 @@ def test_gloxi_speaks_for_its_person(system):
         ),
     )
     assert hello["result"]["protocol"] == PROTOCOL
-    assert hello["result"]["max_level"] == "R4"  # the system herkosd does R3–R4 (step 7)
+    assert hello["result"]["max_level"] == "R4"  # the system sandrod does R3–R4 (step 7)
     assert act["result"]["decision"] == "denied"
-    # Each person has a journal of their own, in herkosd's state folder.
+    # Each person has a journal of their own, in sandrod's state folder.
     anna = pwd.getpwnam("hkt-anna").pw_uid
     journal = system.state / str(anna) / "journal.jsonl"
     text = subprocess.run(
@@ -294,18 +294,18 @@ def test_the_person_is_an_agent_not_a_gloxi(system):
     hello, act, reg = system.rpc(
         "hkt-anna",
         HELLO,
-        msg(2, "herkos.request_action", {"tool": "x", "operation": "y", "reason": "z"}),
-        msg(3, "herkos.agent.register"),
+        msg(2, "sandro.request_action", {"tool": "x", "operation": "y", "reason": "z"}),
+        msg(3, "sandro.agent.register"),
     )
     assert hello["result"]["role"] == "agent"
     assert act["error"]["code"] == -32601
     assert reg["result"] == {"registered": True}
 
 
-def test_herkos_agent_registers(system):
+def test_sandro_agent_registers(system):
     p = as_user(
         "hkt-anna",
-        [PYTHON, "-m", "herkos.agent", "--socket", str(system.socket)],
+        [PYTHON, "-m", "sandro.agent", "--socket", str(system.socket)],
         pythonpath=str(system.base / "py"),
         stderr=subprocess.PIPE,
         text=True,
@@ -316,7 +316,7 @@ def test_herkos_agent_registers(system):
     finally:
         subprocess.run([*(SUDO or []), "kill", str(p.pid)], check=False)
         p.wait(timeout=10)
-    # The state folder is herkosd's alone.
+    # The state folder is sandrod's alone.
     st = os.stat(system.state) if SUDO == [] else None
     if st is not None:
         assert st.st_mode & 0o077 == 0
@@ -331,7 +331,7 @@ def test_socket_from_systemd(users, tmp_path):
     empty = tmp_path / "system.toml"
     empty.write_text("", encoding="utf-8")
     proc = subprocess.Popen(
-        [HERKOSD, "system", "--system-config", str(empty), "--state", str(tmp_path / "st")],
+        [SANDROD, "system", "--system-config", str(empty), "--state", str(tmp_path / "st")],
         stdin=listener.fileno(),
         stderr=subprocess.PIPE,
         text=True,
@@ -351,9 +351,9 @@ def test_socket_from_systemd(users, tmp_path):
     finally:
         proc.kill()
         proc.wait()
-    # Without a socket on stdin herkosd refuses to start.
+    # Without a socket on stdin sandrod refuses to start.
     done = subprocess.run(
-        [HERKOSD, "system", "--system-config", str(empty)],
+        [SANDROD, "system", "--system-config", str(empty)],
         stdin=subprocess.DEVNULL,
         capture_output=True,
         text=True,
@@ -385,7 +385,7 @@ def test_tools_act_as_the_person(system):
         [
             PYTHON,
             "-m",
-            "herkos.agent",
+            "sandro.agent",
             "--socket",
             str(system.socket),
             "--window-command",
@@ -398,9 +398,9 @@ def test_tools_act_as_the_person(system):
     try:
         assert "registered" in agent.stderr.readline()
         root("sh", "-c", f"echo once > {system.base / 'agent' / 'answer'}")
-        _, r = system.rpc("hkt-gloxi-a", HELLO, msg(2, "herkos.request_action", read_request(note)))
+        _, r = system.rpc("hkt-gloxi-a", HELLO, msg(2, "sandro.request_action", read_request(note)))
         r = r["result"]
-        log = (system.base / "herkosd.log").read_text()
+        log = (system.base / "sandrod.log").read_text()
         assert (r["decision"], r["code"]) == ("allowed", "allowed"), (r, log)
         assert "Buy milk." in json.dumps(r["result"])
         questions = (system.base / "agent" / "questions.jsonl").read_text().splitlines()
@@ -408,7 +408,7 @@ def test_tools_act_as_the_person(system):
 
         # Bohdan's Gloxi cannot read Anna's file: nobody of Bohdan's answers,
         # and his tool would run as Bohdan anyway.
-        _, r = system.rpc("hkt-gloxi-b", HELLO, msg(2, "herkos.request_action", read_request(note)))
+        _, r = system.rpc("hkt-gloxi-b", HELLO, msg(2, "sandro.request_action", read_request(note)))
         assert r["result"]["decision"] == "denied" and "result" not in r["result"]
     finally:
         subprocess.run([*(SUDO or []), "kill", str(agent.pid)], check=False)
@@ -419,7 +419,7 @@ def files_request(operation: str, path: str) -> dict:
     return {**read_request(path), "operation": operation}
 
 
-def test_system_herkos_asks_for_r3_and_r4(system):
+def test_system_sandro_asks_for_r3_and_r4(system):
     home = pwd.getpwnam("hkt-anna").pw_dir
     docs = f"{home}/Documents"
     names = ("a.txt", "b.txt", "c.txt")
@@ -430,7 +430,7 @@ def test_system_herkos_asks_for_r3_and_r4(system):
         [
             PYTHON,
             "-m",
-            "herkos.agent",
+            "sandro.agent",
             "--socket",
             str(system.socket),
             "--window-command",
@@ -449,10 +449,10 @@ def test_system_herkos_asks_for_r3_and_r4(system):
         _, a, b = system.rpc(
             "hkt-gloxi-a",
             HELLO,
-            msg(2, "herkos.request_action", files_request("delete", f"{docs}/a.txt")),
-            msg(3, "herkos.request_action", files_request("delete", f"{docs}/b.txt")),
+            msg(2, "sandro.request_action", files_request("delete", f"{docs}/a.txt")),
+            msg(3, "sandro.request_action", files_request("delete", f"{docs}/b.txt")),
         )
-        log = (system.base / "herkosd.log").read_text()
+        log = (system.base / "sandrod.log").read_text()
         assert (a["result"]["code"], a["result"]["level"]) == ("allowed", "R3"), (a, log)
         assert b["result"]["decision"] == "allowed", b
         asked = [json.loads(q) for q in questions.read_text().splitlines()]
@@ -466,8 +466,8 @@ def test_system_herkos_asks_for_r3_and_r4(system):
         _, read, denied = system.rpc(
             "hkt-gloxi-a",
             HELLO,
-            msg(2, "herkos.request_action", read_request(f"{docs}/c.txt")),
-            msg(3, "herkos.request_action", files_request("delete", f"{docs}/c.txt")),
+            msg(2, "sandro.request_action", read_request(f"{docs}/c.txt")),
+            msg(3, "sandro.request_action", files_request("delete", f"{docs}/c.txt")),
         )
         assert read["result"]["decision"] == "allowed", read
         assert (denied["result"]["code"], denied["result"]["level"]) == ("denied_user", "R4")
@@ -489,7 +489,7 @@ def test_a_tool_that_stopped_is_started_again(system):
         [
             PYTHON,
             "-m",
-            "herkos.agent",
+            "sandro.agent",
             "--socket",
             str(system.socket),
             "--window-command",
@@ -502,7 +502,7 @@ def test_a_tool_that_stopped_is_started_again(system):
     try:
         assert "registered" in agent.stderr.readline()
         root("sh", "-c", f"echo session > {system.base / 'agent' / 'answer'}")
-        read = msg(2, "herkos.request_action", read_request(note))
+        read = msg(2, "sandro.request_action", read_request(note))
         _, r = system.rpc("hkt-gloxi-a", HELLO, read)
         assert r["result"]["decision"] == "allowed", r
         # The tool dies (out of memory, killed): the call that finds out fails,
@@ -510,7 +510,7 @@ def test_a_tool_that_stopped_is_started_again(system):
         subprocess.run([*(SUDO or []), "pkill", "-u", "hkt-anna", "-f", "vilna_mcp_files"])
         time.sleep(0.5)
         _, broken, again = system.rpc("hkt-gloxi-a", HELLO, read, {**read, "id": 3})
-        log = (system.base / "herkosd.log").read_text()
+        log = (system.base / "sandrod.log").read_text()
         assert broken["result"]["code"] == "tool_error", broken
         assert again["result"]["code"] == "allowed", (again, log)
         assert "again" in json.dumps(again["result"]["result"])

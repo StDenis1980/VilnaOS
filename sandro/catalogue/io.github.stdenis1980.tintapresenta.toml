@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Tinta Presenta (StDenis1980/deckcraft): its MCP server `deckcraft-cli mcp`,
-# docs/mcp.md there. ADR 0017, stage 2, step 7. Levels: herkos/docs/permissions.md 4.
+# docs/mcp.md there. ADR 0017, stage 2, step 7. Levels: sandro/docs/permissions.md 4.
 #
 # Headless in Presenta's own Flatpak, held to the allowed folders, no network,
 # no sound. A presentation lives in the server's memory until a save or an

@@ -2,9 +2,9 @@
 //! Mitos snapshots of a person's home (ADR 0026, section 2).
 //!
 //! Each person's home is a btrfs subvolume with a snapper config of its own,
-//! `mitos-<uid>` (made as root by `herkosd mitos-setup`). Its `ALLOW_USERS`
-//! lets the user `herkos` create and compare snapshots through snapperd on
-//! D-Bus; herkosd never reads the person's files itself.
+//! `mitos-<uid>` (made as root by `sandrod mitos-setup`). Its `ALLOW_USERS`
+//! lets the user `sandro` create and compare snapshots through snapperd on
+//! D-Bus; sandrod never reads the person's files itself.
 //!
 //! Before an action that changes files and that the tool cannot undo by
 //! itself, the gate takes a `pre` snapshot; after it, a `post` one. Undo asks
@@ -18,7 +18,7 @@ use std::sync::Mutex;
 use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-use herkos_core::request::normpath;
+use sandro_core::request::normpath;
 use serde_json::Value;
 
 use crate::passwd::Account;
@@ -35,7 +35,7 @@ const STATUS_TIMEOUT: Duration = Duration::from_secs(120);
 /// space snapper removes them sooner, but none younger than a day.
 pub const KEEP_DAYS: u64 = 30;
 const PRUNE_EVERY: Duration = Duration::from_secs(6 * 3600);
-/// What `herkosd mitos-setup` sets in each `mitos-<uid>` config.
+/// What `sandrod mitos-setup` sets in each `mitos-<uid>` config.
 pub const CONFIG_VALUES: [&str; 11] = [
     "SYNC_ACL=yes",
     "TIMELINE_CREATE=no",
@@ -85,7 +85,7 @@ pub fn config_name(uid: u32) -> String {
 }
 
 impl Snapper {
-    /// The person's snapper config, if `herkosd mitos-setup` made one.
+    /// The person's snapper config, if `sandrod mitos-setup` made one.
     pub fn for_person(uid: u32, home: &Path, configs: &Path) -> Option<Snapper> {
         let config = config_name(uid);
         if !configs.join(&config).is_file() {
@@ -118,7 +118,7 @@ impl Snapper {
             STATUS_TIMEOUT,
         ) {
             Ok(text) => text,
-            Err(e) => return eprintln!("herkosd: Mitos: cannot list snapshots: {e}"),
+            Err(e) => return eprintln!("sandrod: Mitos: cannot list snapshots: {e}"),
         };
         let old = expired(&listing, &self.config, &cutoff_day(now_ms(), KEEP_DAYS));
         for chunk in old.chunks(100) {
@@ -126,7 +126,7 @@ impl Snapper {
             let mut args = vec!["delete"];
             args.extend(numbers.iter().map(String::as_str));
             if let Err(e) = self.run(&args, STATUS_TIMEOUT) {
-                eprintln!("herkosd: Mitos: cannot remove old snapshots: {e}");
+                eprintln!("sandrod: Mitos: cannot remove old snapshots: {e}");
             }
         }
     }
@@ -234,7 +234,7 @@ pub fn expired(listing: &str, config: &str, cutoff: &str) -> Vec<u64> {
 }
 
 /// Makes or updates the snapper config of each person's home (ADR 0026,
-/// section 1). Runs as root (`ExecStartPre=+` of herkosd.service). A home
+/// section 1). Runs as root (`ExecStartPre=+` of sandrod.service). A home
 /// that is not a btrfs subvolume of its own is skipped: that person's
 /// actions stay as they were, without snapshots. Returns what it did.
 pub fn setup(people: &[Account], snapper: &Path, configs: &Path) -> Vec<String> {
@@ -256,7 +256,7 @@ pub fn setup(people: &[Account], snapper: &Path, configs: &Path) -> Vec<String> 
                 continue;
             }
         }
-        let allow = format!("ALLOW_USERS=herkos {}", person.name);
+        let allow = format!("ALLOW_USERS=sandro {}", person.name);
         let mut values: Vec<&str> = vec![&allow];
         values.extend(CONFIG_VALUES);
         let mut args = vec!["set-config"];
@@ -427,7 +427,7 @@ mod tests {
 
     #[test]
     fn setup_runs_snapper_for_each_person() {
-        let dir = std::env::temp_dir().join(format!("herkosd-mitos-setup-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("sandrod-mitos-setup-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let configs = dir.join("configs");
         std::fs::create_dir_all(&configs).expect("mkdir");
@@ -461,11 +461,11 @@ case "$*" in *create-config*bohdan*) echo 'Invalid subvolume.' >&2; exit 1;; esa
             "--no-dbus -c mitos-1000 create-config --fstype btrfs /home/anna"
         );
         assert!(lines[1].starts_with(
-            "--no-dbus -c mitos-1000 set-config ALLOW_USERS=herkos anna SYNC_ACL=yes"
+            "--no-dbus -c mitos-1000 set-config ALLOW_USERS=sandro anna SYNC_ACL=yes"
         ));
         assert!(lines[2].contains("create-config --fstype btrfs /home/bohdan"));
         // An existing config is only updated.
-        assert!(lines[3].starts_with("--no-dbus -c mitos-1002 set-config ALLOW_USERS=herkos ola"));
+        assert!(lines[3].starts_with("--no-dbus -c mitos-1002 set-config ALLOW_USERS=sandro ola"));
         assert_eq!(lines.len(), 4);
     }
 

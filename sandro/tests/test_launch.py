@@ -8,8 +8,8 @@ import sys
 import pytest
 from conftest import Env
 
-from herkos.cli import launch_command
-from herkos.manifest import Launch, ManifestError, ManifestRegistry, parse_manifest
+from sandro.cli import launch_command
+from sandro.manifest import Launch, ManifestError, ManifestRegistry, parse_manifest
 
 OPS = {"operations": {"read": {"level": "R1"}}}
 
@@ -100,7 +100,7 @@ PDF = {
 
 
 def test_a_flatpak_program_is_started_through_its_own_unit():
-    from herkos.manifest import Flatpak
+    from sandro.manifest import Flatpak
 
     assert manifest(PDF).launch.flatpak == Flatpak(
         "io.github.stdenis1980.tintapdf", "pdfcraft-cli", ("mcp",), ("--root",)

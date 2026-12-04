@@ -12,7 +12,7 @@
 //!
 //! Python's `re` and Rust's `regex` agree on what these patterns use:
 //! Unicode `\b` and `\w`, simple case folding, `^` at the start of the text
-//! and `.` not matching a line break. `herkos/conformance/test_keros.py`
+//! and `.` not matching a line break. `sandro/conformance/test_keros.py`
 //! compares the two on the whole test corpus.
 
 use std::collections::{BTreeMap, BTreeSet, HashSet};
@@ -481,7 +481,7 @@ impl Keros {
     }
 
     /// The model's verdict on what `source` returned, also when it comes
-    /// later than the result (herkosd checks in the background). Returns
+    /// later than the result (sandrod checks in the background). Returns
     /// the `model` finding when the model saw an injection.
     pub fn record_model(&mut self, source: &str, report: Report) -> Option<Finding> {
         let found = (report.status == "injection").then(model_finding);

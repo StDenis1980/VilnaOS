@@ -1,6 +1,6 @@
 # Каталог програм для Gloxi
 
-Маніфести програм із Flatpak, якими Gloxi може користуватися через Sandro ([ADR 0017](../../docs/adr/0017-third-party-mcp-servers.md), етап 2). Пакет `herkos-manifests` ставить їх у `/usr/share/herkos/manifests/` і для кожного робить юніт `vilna-mcp-ext-<назва>@.service` (`herkosd ext-unit`). Формат — [`../docs/protocol.md`](../docs/protocol.md), розд. 5. Кожна програма вимкнена, доки людина не ввімкне її на сторінці «Програми для Gloxi».
+Маніфести програм із Flatpak, якими Gloxi може користуватися через Sandro ([ADR 0017](../../docs/adr/0017-third-party-mcp-servers.md), етап 2). Пакет `sandro-manifests` ставить їх у `/usr/share/sandro/manifests/` і для кожного робить юніт `vilna-mcp-ext-<назва>@.service` (`sandrod ext-unit`). Формат — [`../docs/protocol.md`](../docs/protocol.md), розд. 5. Кожна програма вимкнена, доки людина не ввімкне її на сторінці «Програми для Gloxi».
 
 | Маніфест | Програма | Сервер MCP | Теки |
 | --- | --- | --- | --- |

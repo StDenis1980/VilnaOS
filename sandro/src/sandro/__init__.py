@@ -2,11 +2,11 @@
 """Sandro-lite: the permission gate of Vilna OS for the Gloxi 0.1 preview.
 
 Sandro-lite runs in the user's session. It is the reference implementation of
-the contracts in ``herkos/docs/`` (protocol, action request, manifests); the
+the contracts in ``sandro/docs/`` (protocol, action request, manifests); the
 system Sandro in Rust will implement the same contracts.
 """
 
 __version__ = "0.1.0.dev0"
 
-# Version of the Gloxi <-> Sandro protocol (herkos/docs/protocol.md).
+# Version of the Gloxi <-> Sandro protocol (sandro/docs/protocol.md).
 PROTOCOL_VERSION = "0.1"

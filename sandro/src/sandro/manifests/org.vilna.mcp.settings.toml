@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Manifest for the "settings" MCP server (mcp/settings, Gloxi 0.2, ADR 0023).
-# Levels follow herkos/docs/permissions.md, section 4: changing the theme or
+# Levels follow sandro/docs/permissions.md, section 4: changing the theme or
 # the sound is R2, a reversible change. Each change returns the values from
 # before (undo_arguments), so Mitos can undo it through `restore`.
 tool = "org.vilna.mcp.settings"

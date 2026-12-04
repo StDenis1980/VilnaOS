@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The «Дозволи» window (GTK 4 + libadwaita): what Gloxi did, and what it may do.
 
-    herkos-permissions [--state-dir DIR]
+    sandro-permissions [--state-dir DIR]
 
 Two pages (design 10.9 and permissions.md 5.3, 7.1):
 
@@ -32,9 +32,9 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, GLib, Gtk  # noqa: E402
 
-from herkos import permissions_view as view  # noqa: E402
-from herkos.i18n import _  # noqa: E402
-from herkos.manifest import ManifestRegistry  # noqa: E402
+from sandro import permissions_view as view  # noqa: E402
+from sandro.i18n import _  # noqa: E402
+from sandro.manifest import ManifestRegistry  # noqa: E402
 
 APP_ID = "io.github.stdenis1980.VilnaPermissions"
 REFRESH_SECONDS = 5
@@ -53,7 +53,7 @@ def _in_thread(work: Callable[[], Any], done: Callable[[Any, Exception | None], 
     def run() -> None:
         try:
             result, error = work(), None
-        except (view.HerkosUnreachable, OSError, ValueError) as e:
+        except (view.SandroUnreachable, OSError, ValueError) as e:
             result, error = None, e
         GLib.idle_add(lambda: done(result, error) and False)
 
@@ -250,10 +250,10 @@ class PermissionsPage(Gtk.Box):
 
 
 class PermissionsWindow(Adw.ApplicationWindow):
-    def __init__(self, app: Adw.Application, herkos: Any) -> None:
+    def __init__(self, app: Adw.Application, sandro: Any) -> None:
         super().__init__(application=app, title=_("Permissions"))
         self.set_default_size(720, 780)
-        self.herkos = herkos
+        self.sandro = sandro
         self.registry = ManifestRegistry.installed()
         self.busy = False
 
@@ -300,7 +300,7 @@ class PermissionsWindow(Adw.ApplicationWindow):
         self.busy = True
 
         def work() -> tuple[list[view.Action], list[view.Permission]]:
-            return view.actions(self.herkos.records()), self.herkos.permissions()
+            return view.actions(self.sandro.records()), self.sandro.permissions()
 
         def done(result: Any, error: Exception | None) -> None:
             self.busy = False
@@ -327,7 +327,7 @@ class PermissionsWindow(Adw.ApplicationWindow):
             self.toast(str(error) if error else view.undo_message(result))
             self.refresh()
 
-        _in_thread(lambda: self.herkos.undo(action_id), done)
+        _in_thread(lambda: self.sandro.undo(action_id), done)
 
     def revoke(self, p: view.Permission) -> None:
         dialog = Adw.AlertDialog(
@@ -353,16 +353,16 @@ class PermissionsWindow(Adw.ApplicationWindow):
                     self.toast(_("Permission revoked."))
                 self.refresh()
 
-            _in_thread(lambda: self.herkos.revoke(p.grant_id), done)
+            _in_thread(lambda: self.sandro.revoke(p.grant_id), done)
 
         dialog.connect("response", answered)
         dialog.present(self)
 
 
 class PermissionsApp(Adw.Application):
-    def __init__(self, herkos_for: Callable[[], Any]) -> None:
+    def __init__(self, sandro_for: Callable[[], Any]) -> None:
         super().__init__(application_id=APP_ID)
-        self.herkos_for = herkos_for
+        self.sandro_for = sandro_for
 
     def do_startup(self) -> None:
         Adw.Application.do_startup(self)
@@ -375,21 +375,21 @@ class PermissionsApp(Adw.Application):
             )
 
     def do_activate(self) -> None:
-        win = self.get_active_window() or PermissionsWindow(self, self.herkos_for())
+        win = self.get_active_window() or PermissionsWindow(self, self.sandro_for())
         win.present()
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="herkos-permissions")
+    parser = argparse.ArgumentParser(prog="sandro-permissions")
     parser.add_argument("--state-dir", type=Path, help="a Sandro-lite state folder")
     args, rest = parser.parse_known_args(sys.argv[1:] if argv is None else argv)
 
-    def herkos_for() -> Any:
+    def sandro_for() -> Any:
         if args.state_dir is not None:
-            return view.LiteHerkos(state_dir=args.state_dir)
-        return view.find_herkos()
+            return view.LiteSandro(state_dir=args.state_dir)
+        return view.find_sandro()
 
-    return PermissionsApp(herkos_for).run([sys.argv[0], *rest])
+    return PermissionsApp(sandro_for).run([sys.argv[0], *rest])
 
 
 if __name__ == "__main__":

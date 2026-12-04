@@ -1,17 +1,17 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Session agent: shows the questions of the system Sandro on the person's screen.
 
-The system ``herkosd`` (ADR 0013, step 6) runs as its own user and cannot
-reach anybody's screen, so each person's session runs ``herkos-agent``. It
-connects to ``/run/herkos/herkos.sock`` as the person, registers, and for
-each ``herkos.agent.ask`` request opens the same window as Sandro-lite
-(``herkos.dialog``: the question as JSON on stdin, the answer on stdout).
-``herkos.agent.cancel`` closes the window: the time to answer is over.
-While a window is open, the agent tells ``herkosd`` when the screen locks or
-blanks and when it is back (``herkos.agent.away``): time on a locked screen
+The system ``sandrod`` (ADR 0013, step 6) runs as its own user and cannot
+reach anybody's screen, so each person's session runs ``sandro-agent``. It
+connects to ``/run/sandro/sandro.sock`` as the person, registers, and for
+each ``sandro.agent.ask`` request opens the same window as Sandro-lite
+(``sandro.dialog``: the question as JSON on stdin, the answer on stdout).
+``sandro.agent.cancel`` closes the window: the time to answer is over.
+While a window is open, the agent tells ``sandrod`` when the screen locks or
+blanks and when it is back (``sandro.agent.away``): time on a locked screen
 does not count towards the time to answer (Build15.6).
 
-The agent decides nothing. ``herkosd`` checks the answer against the choices
+The agent decides nothing. ``sandrod`` checks the answer against the choices
 it offered, and anything else, or no answer, is a "no".
 """
 
@@ -27,15 +27,15 @@ import threading
 from collections.abc import Callable
 from typing import Any
 
-from herkos import PROTOCOL_VERSION
+from sandro import PROTOCOL_VERSION
 
-SYSTEM_SOCKET = "/run/herkos/herkos.sock"
-# herkosd gives up long before this (confirm_timeout is at most an hour).
+SYSTEM_SOCKET = "/run/sandro/sandro.sock"
+# sandrod gives up long before this (confirm_timeout is at most an hour).
 MAX_WAIT = 3600.0
 MAX_LINE = 1024 * 1024
-# herkosd closed the connection without a word: this account is not a person
-# in /etc/herkos/system.toml (the login screen, GNOME Initial Setup, an
-# account made after installation). herkos-agent.service does not restart on
+# sandrod closed the connection without a word: this account is not a person
+# in /etc/sandro/system.toml (the login screen, GNOME Initial Setup, an
+# account made after installation). sandro-agent.service does not restart on
 # this status, so the agent does not knock every few seconds all session.
 NOT_SERVED = 77
 # How often the screen is checked while a question waits.
@@ -60,11 +60,11 @@ def screen_locked() -> bool | None:
 
 
 class NotServed(ConnectionError):
-    """herkosd answers nobody on this account."""
+    """sandrod answers nobody on this account."""
 
 
 def default_window() -> list[str]:
-    return [sys.executable, "-m", "herkos.dialog"]
+    return [sys.executable, "-m", "sandro.dialog"]
 
 
 class Agent:
@@ -103,7 +103,7 @@ class Agent:
         """A request of ours, before any question can arrive."""
         self.next_id += 1
         try:
-            # herkosd may close the connection of an unknown uid before our
+            # sandrod may close the connection of an unknown uid before our
             # first line arrives: then writing fails, not reading.
             self.send({"jsonrpc": "2.0", "id": self.next_id, "method": method, "params": params})
             reply = self.read()
@@ -116,8 +116,8 @@ class Agent:
         return reply.get("result") or {}
 
     def register(self) -> None:
-        self.call("herkos.hello", {"protocol": PROTOCOL_VERSION, "client": "herkos-agent"})
-        self.call("herkos.agent.register", {})
+        self.call("sandro.hello", {"protocol": PROTOCOL_VERSION, "client": "sandro-agent"})
+        self.call("sandro.agent.register", {})
 
     def ask(self, ask_id: str, question: dict[str, Any]) -> None:
         answer = "failed"  # no window, no answer of the person's: denied_error
@@ -153,14 +153,14 @@ class Agent:
             proc.kill()
 
     def watch(self) -> None:
-        """Tell herkosd when the screen locks or comes back, while a window is open."""
+        """Tell sandrod when the screen locks or comes back, while a window is open."""
         while not self.stop.wait(self.poll):
             with self.windows_lock:
                 waiting = bool(self.windows)
             away = bool(waiting and self.locked())
             if away != self.away:
                 self.away = away
-                msg = {"jsonrpc": "2.0", "method": "herkos.agent.away", "params": {"away": away}}
+                msg = {"jsonrpc": "2.0", "method": "sandro.agent.away", "params": {"away": away}}
                 try:
                     self.send(msg)
                 except OSError:
@@ -177,9 +177,9 @@ class Agent:
         while (msg := self.read()) is not None:
             method = msg.get("method")
             params = msg.get("params") if isinstance(msg.get("params"), dict) else {}
-            if method == "herkos.agent.ask" and isinstance(msg.get("id"), str):
+            if method == "sandro.agent.ask" and isinstance(msg.get("id"), str):
                 threading.Thread(target=self.ask, args=(msg["id"], params), daemon=True).start()
-            elif method == "herkos.agent.cancel" and isinstance(params.get("id"), str):
+            elif method == "sandro.agent.cancel" and isinstance(params.get("id"), str):
                 self.cancel(params["id"])
             elif "id" in msg and method is not None:
                 err = {"code": -32601, "message": f"unknown method {method}"}
@@ -188,11 +188,11 @@ class Agent:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        prog="herkos-agent", description="Show the system Sandro's questions in this session."
+        prog="sandro-agent", description="Show the system Sandro's questions in this session."
     )
     parser.add_argument("--socket", default=SYSTEM_SOCKET)
     parser.add_argument(
-        "--window-command", metavar="PATH", help="a window program other than herkos.dialog"
+        "--window-command", metavar="PATH", help="a window program other than sandro.dialog"
     )
     args = parser.parse_args(argv)
     window = [args.window_command] if args.window_command else default_window()
@@ -202,17 +202,17 @@ def main(argv: list[str] | None = None) -> int:
         agent = Agent(sock, window)
         agent.register()
     except NotServed as e:
-        print(f"herkos-agent: {args.socket}: {e}: this account is not served", file=sys.stderr)
+        print(f"sandro-agent: {args.socket}: {e}: this account is not served", file=sys.stderr)
         return NOT_SERVED
     except (OSError, ConnectionError, ValueError) as e:
-        print(f"herkos-agent: {args.socket}: {e}", file=sys.stderr)
+        print(f"sandro-agent: {args.socket}: {e}", file=sys.stderr)
         return 1
-    print(f"herkos-agent: registered with {args.socket}", file=sys.stderr)
+    print(f"sandro-agent: registered with {args.socket}", file=sys.stderr)
     try:
         agent.serve()
-        print(f"herkos-agent: {args.socket} closed the connection", file=sys.stderr)
+        print(f"sandro-agent: {args.socket} closed the connection", file=sys.stderr)
     except (OSError, ValueError) as e:
-        print(f"herkos-agent: {e}", file=sys.stderr)
+        print(f"sandro-agent: {e}", file=sys.stderr)
     # Sandro went away (restart, update): systemd starts the agent again.
     return 1
 

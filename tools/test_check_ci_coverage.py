@@ -747,7 +747,7 @@ class MissingFiles(Tree):
             "echo hi > tools/out.md",
             "curl -o x.py https://example.org/a/b.py",
             "python3 /usr/lib/x/gone.py",
-            "rs/target/debug/herkosd serve",
+            "rs/target/debug/sandrod serve",
             "./restic version",
             "python3 build/obs/gen.py",
             "sh dist/run.sh",

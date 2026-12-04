@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The Gloxi <-> Sandro socket (ADR 0005, herkos/docs/protocol.md).
+"""The Gloxi <-> Sandro socket (ADR 0005, sandro/docs/protocol.md).
 
 JSON-RPC 2.0, one message per line, over a Unix stream socket. Sandro checks
 the peer with ``SO_PEERCRED`` and accepts only the expected uid (in
 Sandro-lite: its own). The first call on a connection must be
-``herkos.hello``; until then every other method fails.
+``sandro.hello``; until then every other method fails.
 """
 
 from __future__ import annotations
@@ -20,10 +20,10 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from herkos import PROTOCOL_VERSION, __version__
-from herkos.gate import Gate
-from herkos.policy import SessionState
-from herkos.request import RequestError, parse_request
+from sandro import PROTOCOL_VERSION, __version__
+from sandro.gate import Gate
+from sandro.policy import SessionState
+from sandro.request import RequestError, parse_request
 
 MAX_LINE = 1024 * 1024  # bytes; a longer message closes the connection
 
@@ -98,27 +98,27 @@ class Connection:
         return None if is_notification else response
 
     def _call(self, id_: Any, method: str, params: Any) -> dict:
-        if method == "herkos.hello":
+        if method == "sandro.hello":
             return self._hello(id_, params)
         if not self.hello:
-            return _error(id_, HELLO_REQUIRED, "call herkos.hello first")
-        if method == "herkos.request_action":
+            return _error(id_, HELLO_REQUIRED, "call sandro.hello first")
+        if method == "sandro.request_action":
             try:
                 request = parse_request(params)
             except RequestError as e:
                 return _error(id_, INVALID_PARAMS, str(e))
             outcome = self.gate.handle(request, self.session)
             return _result(id_, outcome.to_json())
-        if method == "herkos.undo":
+        if method == "sandro.undo":
             action_id = params.get("action_id") if isinstance(params, dict) else None
             if not isinstance(action_id, str) or not action_id.isalnum() or len(action_id) > 64:
                 return _error(id_, INVALID_PARAMS, "'action_id' must be an action id")
             return _result(id_, self.gate.undo(action_id, self.session).to_json())
-        if method == "herkos.tools":
+        if method == "sandro.tools":
             return _result(id_, self.gate.listing())
-        if method == "herkos.programs":
+        if method == "sandro.programs":
             return _result(id_, {"programs": self.gate.program_list()})
-        if method == "herkos.set_program":
+        if method == "sandro.set_program":
             p = params if isinstance(params, dict) else {}
             tool, on = p.get("tool"), p.get("enabled")
             reason = p.get("reason", "")
@@ -129,7 +129,7 @@ class Connection:
             except ValueError as e:
                 return _error(id_, INVALID_PARAMS, str(e))
             return _result(id_, answer)
-        if method == "herkos.session":
+        if method == "sandro.session":
             return _result(
                 id_,
                 {
@@ -155,7 +155,7 @@ class Connection:
             id_,
             {
                 "protocol": PROTOCOL_VERSION,
-                "server": f"herkos-lite/{__version__}",
+                "server": f"sandro-lite/{__version__}",
                 "max_level": self.gate.config.max_level.name,
             },
         )

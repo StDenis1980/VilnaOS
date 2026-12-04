@@ -3,8 +3,8 @@ import json
 
 import pytest
 
-from herkos.grants import GrantStore
-from herkos.risk import Level
+from sandro.grants import GrantStore
+from sandro.risk import Level
 
 T, OP = "org.vilna.mcp.files", "read"
 
@@ -50,7 +50,7 @@ def test_revoke_from_another_process_is_seen(tmp_path):
     p = tmp_path / "p.json"
     running = GrantStore(p)
     g = running.add(T, OP, [tmp_path], Level.R1, "permanent")
-    assert GrantStore(p).revoke(g.id)  # e.g. `herkos permissions revoke`
+    assert GrantStore(p).revoke(g.id)  # e.g. `sandro permissions revoke`
     assert running.find(T, OP, [tmp_path], Level.R1) is None
 
 

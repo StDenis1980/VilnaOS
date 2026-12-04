@@ -267,11 +267,11 @@ def _result_of(answer: dict) -> dict:
     return result if isinstance(result, dict) else {}
 
 
-def herkos_network() -> CloudNetwork | None:
+def sandro_network() -> CloudNetwork | None:
     """The gate over the system Sandro, or None where there is none."""
     try:
-        from herkos.client import HerkosClient
-        from herkos.config import ConfigError, socket_path
+        from sandro.client import SandroClient
+        from sandro.config import ConfigError, socket_path
     except ImportError:
         return None
     try:
@@ -282,7 +282,7 @@ def herkos_network() -> CloudNetwork | None:
         return None
 
     def request(operation: str, reason: str) -> Any:
-        client = HerkosClient.connect(sock)
+        client = SandroClient.connect(sock)
         try:
             return client.request_action(tool=TOOL, operation=operation, reason=reason)
         finally:

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Tool manifests: what each tool operation is allowed to be (herkos/docs/manifests.md).
+"""Tool manifests: what each tool operation is allowed to be (sandro/docs/manifests.md).
 
 A manifest is a TOML file, one per tool::
 
@@ -33,7 +33,7 @@ from importlib import resources
 from pathlib import Path
 from typing import Any
 
-from herkos.risk import Level
+from sandro.risk import Level
 
 FORBIDDEN = "forbidden"
 _NAME = re.compile(r"^[a-z0-9][a-z0-9_.-]{0,127}$")
@@ -52,8 +52,8 @@ _ROOT_FLAG = re.compile(r"--[a-z0-9][a-z0-9-]{0,63}")
 _MAX_FIXED = 16
 _MAX_ROOT_FLAGS = 4
 # The catalogue of manifests installed with the system (ADR 0017, stage 2):
-# package herkos-manifests. HERKOS_MANIFEST_DIR replaces it (tests).
-SYSTEM_MANIFEST_DIR = Path("/usr/share/herkos/manifests")
+# package sandro-manifests. SANDRO_MANIFEST_DIR replaces it (tests).
+SYSTEM_MANIFEST_DIR = Path("/usr/share/sandro/manifests")
 MAX_MANIFEST_FILES = 256
 MAX_MANIFEST_BYTES = 64 * 1024
 _OPERATION_KEYS = {
@@ -70,10 +70,10 @@ _OPERATION_KEYS = {
     "polkit",
     "dbus",
 }
-# Sandro's own polkit actions (org.vilna.herkos.policy, permissions.md 9.2).
-POLKIT_PREFIX = "org.vilna.herkos."
+# Sandro's own polkit actions (org.vilna.sandro.policy, permissions.md 9.2).
+POLKIT_PREFIX = "org.vilna.sandro."
 _POLKIT_ACTION = re.compile(
-    r"org\.vilna\.herkos\.[a-z0-9]+(?:-[a-z0-9]+)*(?:\.[a-z0-9]+(?:-[a-z0-9]+)*)*"
+    r"org\.vilna\.sandro\.[a-z0-9]+(?:-[a-z0-9]+)*(?:\.[a-z0-9]+(?:-[a-z0-9]+)*)*"
 )
 # The program's own commands, run through one generic operation such as
 # "execute" (ADR 0017, step 7): an id ("text.insert") or a group ("home.*").
@@ -508,9 +508,9 @@ class ManifestRegistry:
 
     @classmethod
     def builtin(cls) -> ManifestRegistry:
-        """Manifests shipped with Sandro (``herkos/manifests/*.toml``)."""
+        """Manifests shipped with Sandro (``sandro/manifests/*.toml``)."""
         registry = cls()
-        for entry in sorted(resources.files("herkos.manifests").iterdir(), key=lambda e: e.name):
+        for entry in sorted(resources.files("sandro.manifests").iterdir(), key=lambda e: e.name):
             if entry.name.endswith(".toml"):
                 data = tomllib.loads(entry.read_text(encoding="utf-8"))
                 registry.add(parse_manifest(data, entry.name))
@@ -532,10 +532,10 @@ class ManifestRegistry:
         """
         registry = cls.builtin()
         if directory is None:
-            env = os.environ.get("HERKOS_MANIFEST_DIR")
+            env = os.environ.get("SANDRO_MANIFEST_DIR")
             directory = Path(env) if env else SYSTEM_MANIFEST_DIR
         for problem in registry.add_catalogue(directory):
-            print(f"herkos: manifest catalogue: {problem}", file=sys.stderr)
+            print(f"sandro: manifest catalogue: {problem}", file=sys.stderr)
         return registry
 
     def add_catalogue(self, directory: Path) -> list[str]:

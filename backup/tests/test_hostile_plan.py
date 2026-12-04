@@ -1108,8 +1108,8 @@ def test_user_folders_pointed_at_secrets_do_not_bring_them_in(full_home):
 def test_chat_history_and_undo_copies_follow_their_switches(home):
     layout = plan.Layout.from_env({}, home=home)
     history = home / ".local/share/gloxi/history/2026-11-02.jsonl"
-    undo = home / ".local/state/herkos/backups/files/x/meta.json"
-    journal = home / ".local/state/herkos/journal.jsonl"
+    undo = home / ".local/state/sandro/backups/files/x/meta.json"
+    journal = home / ".local/state/sandro/journal.jsonl"
     off = plan.build_plan(Settings(preset="settings"), layout)
     on = plan.build_plan(Settings(preset="settings", gloxi_history=True), layout)
     assert not backed_up(off, history) and backed_up(on, history)

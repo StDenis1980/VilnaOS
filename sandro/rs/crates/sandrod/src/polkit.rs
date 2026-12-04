@@ -1,19 +1,19 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! The second question for what changes the whole computer (permissions.md
 //! 9.2): after the person said yes in Sandro's window, polkit decides whether
-//! they may do it at all, with Sandro's own actions `org.vilna.herkos.*`
-//! (`herkos/systemd/org.vilna.herkos.policy`).
+//! they may do it at all, with Sandro's own actions `org.vilna.sandro.*`
+//! (`sandro/systemd/org.vilna.sandro.policy`).
 //!
 //! Sandro's window says what and why; polkit says who. The subject polkit
-//! judges is the person's session agent (`herkos-agent`), so polkit sees their
+//! judges is the person's session agent (`sandro-agent`), so polkit sees their
 //! session: whether they sit at the computer (active, local) and whether they
 //! are an administrator. When an action needs a password, polkit's own
 //! authentication agent of the desktop (GNOME Shell) asks for it, not Sandro
 //! and not Gloxi: Sandro never sees the password. The polkit policy names the
-//! user `herkos` as the owner of these actions, which lets `herkosd` (not
+//! user `sandro` as the owner of these actions, which lets `sandrod` (not
 //! root) ask polkit about another person's process.
 //!
-//! `herkosd` asks through `pkcheck` rather than D-Bus, as it runs `systemctl`:
+//! `sandrod` asks through `pkcheck` rather than D-Bus, as it runs `systemctl`:
 //! no D-Bus library (ADR 0013 keeps the dependencies to serde_json and
 //! rustix).
 
@@ -172,7 +172,7 @@ mod tests {
     }
 
     fn tmp(name: &str) -> PathBuf {
-        let d = std::env::temp_dir().join(format!("herkosd-polkit-{}-{name}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("sandrod-polkit-{}-{name}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         d
     }
@@ -220,13 +220,13 @@ mod tests {
         };
         // No agent: polkit has nobody to ask.
         assert!(matches!(
-            check.check("org.vilna.herkos.apps.change", &[], 5.0),
+            check.check("org.vilna.sandro.apps.change", &[], 5.0),
             Verdict::Error(_)
         ));
         let pid = std::process::id();
         let serial = agents.register_pid_for_tests(1000, pid as i32);
         let v = check.check(
-            "org.vilna.herkos.apps.change",
+            "org.vilna.sandro.apps.change",
             &[("operation", "install")],
             5.0,
         );
@@ -239,7 +239,7 @@ mod tests {
             args,
             [
                 "--action-id",
-                "org.vilna.herkos.apps.change",
+                "org.vilna.sandro.apps.change",
                 "--process",
                 &format!("{pid},{start},1000"),
                 "--allow-user-interaction",

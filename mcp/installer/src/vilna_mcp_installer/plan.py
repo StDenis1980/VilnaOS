@@ -118,7 +118,7 @@ RESERVED_USERS = frozenset(
         "polkitd",
         "gdm",
         "vilna-llm",
-        "herkos",
+        "sandro",
         "admin",
         "live",
         "linux",

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Settings and file locations for Sandro-lite.
 
-The config file is ``$XDG_CONFIG_HOME/herkos/config.toml``::
+The config file is ``$XDG_CONFIG_HOME/sandro/config.toml``::
 
     # Folders Gloxi may work in. Resources elsewhere are out of bounds
     # (+1 risk level, permissions.md 4.2) and never get a lasting permission.
@@ -19,18 +19,19 @@ The config file is ``$XDG_CONFIG_HOME/herkos/config.toml``::
     keros_budget = 20
 
 The highest level Sandro-lite will carry out is R2 (roadmap 2.3); this is not
-a setting. Runtime state lives in ``$XDG_STATE_HOME/herkos/`` (journal,
-permissions) and the socket in ``$XDG_RUNTIME_DIR/vilna/herkos.sock`` (ADR 0005).
+a setting. Runtime state lives in ``$XDG_STATE_HOME/sandro/`` (journal,
+permissions) and the socket in ``$XDG_RUNTIME_DIR/vilna/sandro.sock`` (ADR 0005).
 """
 
 from __future__ import annotations
 
+import contextlib
 import os
 import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from herkos.risk import Level
+from sandro.risk import Level
 
 # Sandro-lite runs in the user's session and cannot isolate anything, so it
 # carries out R0-R2 only; R3-R4 wait for the system Sandro (roadmap 2.3).
@@ -46,7 +47,7 @@ SESSION_IDLE_SECONDS = 30 * 60
 
 # The system Sandro's settings for every person (ADR 0013, ADR 0025): ``~``
 # in them is the home of the person a request is for.
-SYSTEM_CONFIG_PATH = Path("/etc/herkos/config.toml")
+SYSTEM_CONFIG_PATH = Path("/etc/sandro/config.toml")
 
 
 class ConfigError(Exception):
@@ -71,6 +72,22 @@ def _xdg(var: str, fallback: str) -> Path:
     return Path.home() / fallback
 
 
+# Until December 2026 Sandro was called Herkos (docs/adr/README.md). A
+# person's folder with the old name becomes the new one the first time
+# Sandro looks for it, so their permissions and journal stay.
+OLD_NAME = "herkos"
+
+
+def moved_from_old_name(path: Path) -> Path:
+    """``path``, a ``…/sandro`` folder; its old ``…/herkos`` twin is renamed to it once."""
+    old = path.with_name(OLD_NAME)
+    if not path.exists() and old.is_dir() and not old.is_symlink():
+        # On failure the old folder stays; Sandro starts with a new, empty one.
+        with contextlib.suppress(OSError):
+            old.rename(path)
+    return path
+
+
 def runtime_dir() -> Path:
     value = os.environ.get("XDG_RUNTIME_DIR")
     if not value or not os.path.isabs(value):
@@ -89,7 +106,9 @@ class Config:
     keros_model: str | None = DEFAULT_KEROS_MODEL  # None: off
     keros_budget: float = DEFAULT_KEROS_BUDGET
     state_dir: Path = field(
-        default_factory=lambda: _xdg("XDG_STATE_HOME", ".local/state") / "herkos"
+        default_factory=lambda: moved_from_old_name(
+            _xdg("XDG_STATE_HOME", ".local/state") / "sandro"
+        )
     )
 
     @property
@@ -107,16 +126,16 @@ class Config:
 
 
 def default_config_path() -> Path:
-    return _xdg("XDG_CONFIG_HOME", ".config") / "herkos" / "config.toml"
+    return moved_from_old_name(_xdg("XDG_CONFIG_HOME", ".config") / "sandro") / "config.toml"
 
 
 def socket_path() -> Path:
-    # HERKOS_SOCKET: the system herkosd (/run/herkos/herkos.sock) for gloxid,
+    # SANDRO_SOCKET: the system sandrod (/run/sandro/sandro.sock) for gloxid,
     # which has no session of its own (ADR 0025).
-    value = os.environ.get("HERKOS_SOCKET")
+    value = os.environ.get("SANDRO_SOCKET")
     if value and os.path.isabs(value):
         return Path(value)
-    return runtime_dir() / "vilna" / "herkos.sock"
+    return runtime_dir() / "vilna" / "sandro.sock"
 
 
 def load_config(path: Path | None = None, *, home: Path | None = None) -> Config:
@@ -160,7 +179,7 @@ def load_config(path: Path | None = None, *, home: Path | None = None) -> Config
         if m == "off":
             kwargs["keros_model"] = None
         else:
-            from herkos.keros_model import require_loopback
+            from sandro.keros_model import require_loopback
 
             try:
                 kwargs["keros_model"] = require_loopback(m) if isinstance(m, str) else None

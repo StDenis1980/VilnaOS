@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Tinta PDF (StDenis1980/pdfcraft): its MCP server `pdfcraft-cli mcp`,
 # docs/mcp.md and crates/automation/README.md there. ADR 0017, stage 2, step 7.
-# Levels: herkos/docs/permissions.md 4.
+# Levels: sandro/docs/permissions.md 4.
 #
 # Headless in Tinta PDF's own Flatpak, held to the allowed folders, no network.
 # A PDF lives in the server's memory until a save, so editing is R1 and

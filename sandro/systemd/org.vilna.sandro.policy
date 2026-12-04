@@ -6,17 +6,17 @@
 <!--
   Sandro's own polkit actions (permissions.md 9.2). Gloxi asks Sandro for an
   action; Sandro's window shows the person what and why; for what changes the
-  whole computer, herkosd then asks polkit with one of these actions whether
+  whole computer, sandrod then asks polkit with one of these actions whether
   this person may (pkcheck, about the person's session agent). A password, if
   the defaults or the rules want one, is asked by the desktop's own polkit
   window: Sandro never sees it.
 
-  The owner annotation lets the user herkos (not root) ask polkit about
+  The owner annotation lets the user sandro (not root) ask polkit about
   another user's process for these actions only.
 
   Which operation names which action: the field "polkit" of the operations
-  in herkos/src/herkos/manifests/*.toml. Who may without a password:
-  50-herkos-actions.rules.
+  in sandro/src/sandro/manifests/*.toml. Who may without a password:
+  50-sandro-actions.rules.
 -->
 <policyconfig>
   <vendor>Vilna OS</vendor>
@@ -24,9 +24,9 @@
 
   <!-- Install, update and remove apps for everybody (org.vilna.mcp.apps,
        R3). As with Flatpak itself: an administrator at the computer may
-       (50-herkos-actions.rules), anybody else needs an administrator's
+       (50-sandro-actions.rules), anybody else needs an administrator's
        password. -->
-  <action id="org.vilna.herkos.apps.change">
+  <action id="org.vilna.sandro.apps.change">
     <description>Change the apps of this computer through Gloxi</description>
     <description xml:lang="uk">Змінити програми цього комп'ютера через Gloxi</description>
     <description xml:lang="es">Cambiar las aplicaciones de este ordenador mediante Gloxi</description>
@@ -62,12 +62,12 @@
       <allow_inactive>no</allow_inactive>
       <allow_active>auth_admin_keep</allow_active>
     </defaults>
-    <annotate key="org.freedesktop.policykit.owner">unix-user:herkos</annotate>
+    <annotate key="org.freedesktop.policykit.owner">unix-user:sandro</annotate>
   </action>
 
   <!-- Return the whole system to a saved state, or undo that
        (org.vilna.mcp.system, R4): an administrator's password every time. -->
-  <action id="org.vilna.herkos.system.rollback">
+  <action id="org.vilna.sandro.system.rollback">
     <description>Return the whole system to a saved state through Gloxi</description>
     <description xml:lang="uk">Повернути всю систему до збереженого стану через Gloxi</description>
     <description xml:lang="es">Devolver todo el sistema a un estado guardado mediante Gloxi</description>
@@ -103,14 +103,14 @@
       <allow_inactive>no</allow_inactive>
       <allow_active>auth_admin</allow_active>
     </defaults>
-    <annotate key="org.freedesktop.policykit.owner">unix-user:herkos</annotate>
+    <annotate key="org.freedesktop.policykit.owner">unix-user:sandro</annotate>
   </action>
 
   <!-- Weaken the VPN kill switch for everybody (org.vilna.mcp.vpn, R3):
        turn it off, let a local network through, open it for a Wi-Fi sign-in.
        Like NetworkManager's own network control: whoever sits at the
        computer may, nobody from elsewhere. -->
-  <action id="org.vilna.herkos.network.weaken">
+  <action id="org.vilna.sandro.network.weaken">
     <description>Weaken the VPN protection of this computer through Gloxi</description>
     <description xml:lang="uk">Послабити захист VPN цього комп'ютера через Gloxi</description>
     <description xml:lang="es">Debilitar la protección VPN de este ordenador mediante Gloxi</description>
@@ -146,6 +146,6 @@
       <allow_inactive>no</allow_inactive>
       <allow_active>yes</allow_active>
     </defaults>
-    <annotate key="org.freedesktop.policykit.owner">unix-user:herkos</annotate>
+    <annotate key="org.freedesktop.policykit.owner">unix-user:sandro</annotate>
   </action>
 </policyconfig>

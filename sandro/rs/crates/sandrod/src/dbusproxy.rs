@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! `herkosd dbus-proxy TOOL DIR` (ADR 0031): in the unit
+//! `sandrod dbus-proxy TOOL DIR` (ADR 0031): in the unit
 //! `vilna-dbus-proxy-<name>@<uid>`, as the person, become `xdg-dbus-proxy`
 //! that lets the tool make only the D-Bus calls its manifest names.
 //!
@@ -13,7 +13,7 @@ use std::os::unix::process::CommandExt;
 use std::path::Path;
 use std::process::Command;
 
-use herkos_core::manifest::{Manifest, Registry};
+use sandro_core::manifest::{Manifest, Registry};
 
 /// Where the system bus is when the unit does not say otherwise.
 const SYSTEM_BUS: &str = "unix:path=/run/dbus/system_bus_socket";
@@ -46,7 +46,7 @@ pub fn proxy_args(
         ));
     }
     let mut args = Vec::new();
-    for bus in herkos_core::manifest::DBUS_BUSES {
+    for bus in sandro_core::manifest::DBUS_BUSES {
         let rules: Vec<String> = calls
             .iter()
             .filter(|c| c.bus == bus)
@@ -75,7 +75,7 @@ pub fn proxy_args(
 pub fn main(args: &[String]) -> Result<(), String> {
     let (tool, dir) = match args {
         [tool, dir] if Path::new(dir).is_absolute() => (tool, Path::new(dir)),
-        _ => return Err("usage: herkosd dbus-proxy TOOL /ABSOLUTE/DIR".into()),
+        _ => return Err("usage: sandrod dbus-proxy TOOL /ABSOLUTE/DIR".into()),
     };
     let registry = Registry::builtin().map_err(|e| e.0)?;
     let manifest = registry
@@ -106,7 +106,7 @@ mod tests {
 
     #[test]
     fn the_proxy_gets_exactly_the_calls_of_the_manifest() {
-        let dir = Path::new("/run/herkos-bus/1000/desktop");
+        let dir = Path::new("/run/sandro-bus/1000/desktop");
         let args = proxy_args(
             &desktop(),
             Some("unix:path=/run/user/1000/bus"),
@@ -118,7 +118,7 @@ mod tests {
             args[..3],
             [
                 "unix:path=/run/user/1000/bus",
-                "/run/herkos-bus/1000/desktop/session.bus",
+                "/run/sandro-bus/1000/desktop/session.bus",
                 "--filter",
             ]
         );
@@ -130,13 +130,13 @@ mod tests {
             .iter()
             .position(|a| a == SYSTEM_BUS)
             .expect("system bus");
-        assert_eq!(args[at + 1], "/run/herkos-bus/1000/desktop/system.bus");
+        assert_eq!(args[at + 1], "/run/sandro-bus/1000/desktop/system.bus");
         assert_eq!(args[at + 2], "--filter");
         // Nothing but addresses, sockets, --filter and --call rules.
         assert!(args.iter().all(|a| a.starts_with("--call=")
             || a == "--filter"
             || a.starts_with("unix:path=/")
-            || a.starts_with("/run/herkos-bus/")));
+            || a.starts_with("/run/sandro-bus/")));
         // Each call of the manifest is there once, none other.
         let rules = args.iter().filter(|a| a.starts_with("--call=")).count();
         assert_eq!(rules, desktop().dbus_calls().len());

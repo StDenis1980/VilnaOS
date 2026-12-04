@@ -5,9 +5,9 @@ The same gate guards the installer's Sandro screen; its tests there cover
 the focus rules in detail.
 """
 
-from herkos import i18n
-from herkos.dialog import NOT_REAL
-from herkos.real_input import PRESS_SECONDS, RealInput
+from sandro import i18n
+from sandro.dialog import NOT_REAL
+from sandro.real_input import PRESS_SECONDS, RealInput
 
 
 class Clock:

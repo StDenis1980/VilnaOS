@@ -36,7 +36,7 @@ Requires:       typelib(Gtk) = 4.0
 # The menu sees new launchers and their file types.
 Requires:       desktop-file-utils
 # Vilna's colours in the window, shared with the security layer's windows.
-Recommends:     herkos
+Recommends:     sandro
 BuildArch:      noarch
 %{?systemd_requires}
 

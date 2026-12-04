@@ -17,7 +17,7 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use herkos_core::request::ActionRequest;
+use sandro_core::request::ActionRequest;
 use serde_json::{Map, Value, json};
 
 use crate::gate::Tools;
@@ -164,7 +164,7 @@ impl McpStdio {
     }
 
     /// A server that systemd started and connected to us (`StandardInput=file:`
-    /// of a socket, see herkos/systemd/vilna-mcp-files@.service).
+    /// of a socket, see sandro/systemd/vilna-mcp-files@.service).
     pub fn over_socket(
         name: &str,
         stream: UnixStream,
@@ -185,7 +185,7 @@ impl McpStdio {
             let init = json!({
                 "protocolVersion": MCP_PROTOCOL_VERSION,
                 "capabilities": {},
-                "clientInfo": {"name": "herkosd", "version": env!("CARGO_PKG_VERSION")},
+                "clientInfo": {"name": "sandrod", "version": env!("CARGO_PKG_VERSION")},
             });
             if !rpc(&mut run, "initialize", init, timeout)?.is_object() {
                 return Err("bad initialize answer".to_owned());
@@ -321,9 +321,9 @@ struct Slot {
 
 /// The arguments a tool's `[launch]` asks for (ADR 0017), or `None` when
 /// it needs allowed folders and there are none. Mirrors `launch_command` in
-/// `herkos/src/herkos/cli.py`.
+/// `sandro/src/sandro/cli.py`.
 pub fn launch_args(
-    launch: &herkos_core::manifest::Launch,
+    launch: &sandro_core::manifest::Launch,
     backups: &std::path::Path,
     roots: &[std::path::PathBuf],
 ) -> Option<Vec<String>> {
@@ -398,13 +398,13 @@ impl McpTools {
         *last_try = Some(Instant::now());
         match relaunch() {
             Ok(fresh) => {
-                eprintln!("herkosd: {name} started again");
+                eprintln!("sandrod: {name} started again");
                 let fresh = Arc::new(fresh);
                 *slot.current.lock().ok()? = Arc::clone(&fresh);
                 Some(fresh)
             }
             Err(e) => {
-                eprintln!("herkosd: {name} did not start again: {e}");
+                eprintln!("sandrod: {name} did not start again: {e}");
                 Some(current)
             }
         }
@@ -446,7 +446,7 @@ impl Tools for McpTools {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use herkos_core::request::parse_request;
+    use sandro_core::request::parse_request;
 
     /// A tiny MCP server in sh: answers initialize, tools/list and one call.
     fn fake(script: &str) -> Vec<String> {

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""herkos.tools: what Gloxi may offer the model (protocol.md 2, ADR 0017)."""
+"""sandro.tools: what Gloxi may offer the model (protocol.md 2, ADR 0017)."""
 
 from __future__ import annotations
 
@@ -7,8 +7,8 @@ from dataclasses import replace
 
 from conftest import Env
 
-from herkos.risk import Level
-from herkos.tools import ToolRegistry
+from sandro.risk import Level
+from sandro.tools import ToolRegistry
 
 
 class SomeOps:

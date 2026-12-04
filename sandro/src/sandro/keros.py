@@ -29,7 +29,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
-    from herkos.keros_model import ModelCheck, Report
+    from sandro.keros_model import ModelCheck, Report
 
 MAX_SCAN_CHARS = 2 * 1024 * 1024
 MAX_REMEMBERED = 5000

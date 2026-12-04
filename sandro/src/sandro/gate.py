@@ -24,20 +24,20 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
-from herkos.config import Config
-from herkos.confirm import Answer, Confirmer, Question, choices_for
-from herkos.grants import GrantStore
-from herkos.i18n import _
-from herkos.keros import scan
-from herkos.keros_model import ModelCheck
-from herkos.manifest import ManifestRegistry, Operation
-from herkos.mitos import Journal, JournalError, digest, read_records, verify
-from herkos.pins import PinStore
-from herkos.policy import Assessment, SessionState, assess
-from herkos.programs import ProgramStore
-from herkos.request import ActionRequest, RequestError, parse_request
-from herkos.risk import Level
-from herkos.tools import ToolError, ToolRegistry
+from sandro.config import Config
+from sandro.confirm import Answer, Confirmer, Question, choices_for
+from sandro.grants import GrantStore
+from sandro.i18n import _
+from sandro.keros import scan
+from sandro.keros_model import ModelCheck
+from sandro.manifest import ManifestRegistry, Operation
+from sandro.mitos import Journal, JournalError, digest, read_records, verify
+from sandro.pins import PinStore
+from sandro.policy import Assessment, SessionState, assess
+from sandro.programs import ProgramStore
+from sandro.request import ActionRequest, RequestError, parse_request
+from sandro.risk import Level
+from sandro.tools import ToolError, ToolRegistry
 
 LATE_GRACE = 1.0  # seconds a confirmer may take past confirm_timeout to hand its answer
 
@@ -76,7 +76,7 @@ class Outcome:
     action_id: str
     allowed: bool
     level: Level | None
-    # Machine-readable (herkos/docs/protocol.md): allowed, tool_error (allowed,
+    # Machine-readable (sandro/docs/protocol.md): allowed, tool_error (allowed,
     # but the tool failed), denied_unknown, denied_forbidden, denied_level,
     # denied_user, denied_timeout, denied_no_tool, denied_mismatch, denied_journal, denied_error.
     code: str
@@ -183,7 +183,7 @@ class Gate:
         return self.listing()["tools"]
 
     def listing(self) -> dict[str, list[dict]]:
-        """What Gloxi may offer the model: ``herkos.tools`` (protocol.md 2, ADR 0017).
+        """What Gloxi may offer the model: ``sandro.tools`` (protocol.md 2, ADR 0017).
 
         A tool is listed only when Sandro has its manifest and the tool server
         is running. An operation is listed only when the manifest allows it
@@ -242,7 +242,7 @@ class Gate:
         return self.manifests.is_builtin(tool) or self.programs.enabled(tool)
 
     def program_list(self) -> list[dict[str, Any]]:
-        """``herkos.programs``: every catalogue program, on or off, for Gloxi's settings."""
+        """``sandro.programs``: every catalogue program, on or off, for Gloxi's settings."""
         hidden = self.listing()["hidden"]
         out = []
         for manifest in self.manifests:
@@ -264,7 +264,7 @@ class Gate:
         return out
 
     def set_program(self, tool: str, on: bool, reason: str) -> dict[str, Any]:
-        """``herkos.set_program``: turning off is immediate; turning on asks the person.
+        """``sandro.set_program``: turning off is immediate; turning on asks the person.
 
         Raises ValueError for a tool that is not a catalogue program. A program
         turned on starts the next time Sandro starts its tools.

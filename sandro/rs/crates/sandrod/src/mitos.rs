@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Mitos: the append-only action journal (permissions.md 7.1), in the same
-//! format as Sandro-lite (`mitos.py`): `herkos journal verify` checks a
+//! format as Sandro-lite (`mitos.py`): `sandro journal verify` checks a
 //! journal written by either.
 //!
 //! One JSON object per line. Every record carries the SHA-256 of the previous
@@ -336,7 +336,7 @@ mod tests {
     use super::*;
 
     fn temp(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("herkosd-mitos-{}-{name}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("sandrod-mitos-{}-{name}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         dir.join("journal.jsonl")
     }

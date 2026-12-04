@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Manifest for the "files" MCP server (mcp/files, Gloxi 0.1).
-# Levels follow herkos/docs/permissions.md, section 4.
+# Levels follow sandro/docs/permissions.md, section 4.
 tool = "org.vilna.mcp.files"
 description = "Files in the folders the user allowed"
 

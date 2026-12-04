@@ -117,7 +117,7 @@ NUMERIC_NAMES = frozenset({"n", "count", "num", "number", "total", "amount", "le
 OLD_FOLDERS = (
     "backup/src/vilna_backup/locale",
     "gloxi/po",
-    "herkos/src/herkos/locale",
+    "sandro/src/sandro/locale",
     "installer/src/vilna_installer/locale",
     "reports/feedback/src/vilna_feedback/locale",
 )

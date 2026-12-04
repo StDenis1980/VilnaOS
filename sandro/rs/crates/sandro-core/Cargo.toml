@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 [package]
-name = "herkos-core"
+name = "sandro-core"
 description = "Sandro decisions: action requests, manifests, risk levels (no I/O)"
 version.workspace = true
 edition.workspace = true

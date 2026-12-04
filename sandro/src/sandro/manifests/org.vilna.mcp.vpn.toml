@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Manifest for the "VPN" tool (herkosd vpn-tool, ADR 0027, sections 3-5):
+# Manifest for the "VPN" tool (sandrod vpn-tool, ADR 0027, sections 3-5):
 # the kill switch of Vilna (vilna-netguard) and the encrypted DNS resolver.
 #
 # What makes protection stronger is R2: turning the kill switch on, choosing
@@ -21,7 +21,7 @@ args = []
 
 # Weakening the protection is for the whole computer: after the person says
 # yes, polkit checks that they sit at it, in the session on screen
-# (org.vilna.herkos.policy, permissions.md 9.2).
+# (org.vilna.sandro.policy, permissions.md 9.2).
 [operations.status]
 level = "R0"
 summary = "See the state of the VPN kill switch and the DNS"
@@ -33,13 +33,13 @@ reversible = true
 
 [operations.killswitch_off]
 level = "R3"
-polkit = "org.vilna.herkos.network.weaken"
+polkit = "org.vilna.sandro.network.weaken"
 summary = "Turn off the VPN kill switch"
 reversible = true
 
 [operations.allow_lan]
 level = "R3"
-polkit = "org.vilna.herkos.network.weaken"
+polkit = "org.vilna.sandro.network.weaken"
 summary = "Let a local network through the VPN kill switch"
 reversible = true
 
@@ -50,7 +50,7 @@ reversible = true
 
 [operations.open_portal]
 level = "R3"
-polkit = "org.vilna.herkos.network.weaken"
+polkit = "org.vilna.sandro.network.weaken"
 summary = "Open the VPN kill switch for 5 minutes to sign in to a Wi-Fi network"
 reversible = true
 

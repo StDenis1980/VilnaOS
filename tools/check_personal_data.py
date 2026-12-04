@@ -152,7 +152,7 @@ class AllowedRow:
 
 # Tests that feed invented personal data in on purpose.
 HOSTILE_TESTS = (
-    "backup/tests/test_hostile_plan.py|backup/tests/test_robustness.py|herkos/tests/test_robustness.py|privacy-gateway/tests/test_robustness.py|gloxi/tests/test_hostile_router.py|herkos/rs/crates/herkos-core/tests/hostile_request.rs|herkos/rs/crates/herkosd/tests/hostile_daemon.rs|mcp/backup/tests/test_hostile_backup.py|reports/client/tests/hostile_client.rs|tools/test_check_branding.py|tools/test_check_obs.py|tools/test_check_reproducible.py|tools/test_check_shell_extension.py|tools/test_vuln_match.py|gloxi/tests/test_memory.py|gloxi/tests/test_smart_report.py|gloxi/tests/test_toolpick.py"
+    "backup/tests/test_hostile_plan.py|backup/tests/test_robustness.py|sandro/tests/test_robustness.py|privacy-gateway/tests/test_robustness.py|gloxi/tests/test_hostile_router.py|sandro/rs/crates/sandro-core/tests/hostile_request.rs|sandro/rs/crates/sandrod/tests/hostile_daemon.rs|mcp/backup/tests/test_hostile_backup.py|reports/client/tests/hostile_client.rs|tools/test_check_branding.py|tools/test_check_obs.py|tools/test_check_reproducible.py|tools/test_check_shell_extension.py|tools/test_vuln_match.py|gloxi/tests/test_memory.py|gloxi/tests/test_smart_report.py|gloxi/tests/test_toolpick.py"
 )
 
 # Allowed findings with the reason. A real person's data never goes here.
@@ -219,7 +219,7 @@ EXCEPTIONS: tuple[AllowedRow, ...] = (
     ),
     AllowedRow(
         "email",
-        "herkos/src/herkos/data/keros-corpus.jsonl",
+        "sandro/src/sandro/data/keros-corpus.jsonl",
         "*@example.??|*@example.???",
         "the corpus of the classifier has one invented address per language, with the "
         "country domain of that language on the reserved name example",
@@ -278,7 +278,7 @@ EXCEPTIONS: tuple[AllowedRow, ...] = (
     # --- home folders ---------------------------------------------------------------------
     AllowedRow(
         "home",
-        "herkos/*|reports/*|gloxi/tests/*|installer/tests/*",
+        "sandro/*|reports/*|gloxi/tests/*|installer/tests/*",
         "anna|ana|ola|olah|olena|bohdan|hkt-anna|анна|anna kowalska",
         "invented first names of the test users (Anna, Ola, Olena, Bohdan) used in the "
         "fixtures of the safety layer, the reports and the installer; no such accounts exist",
@@ -303,7 +303,7 @@ EXCEPTIONS: tuple[AllowedRow, ...] = (
     ),
     AllowedRow(
         "home",
-        "herkos/rs/crates/herkosd/src/passwd.rs",
+        "sandro/rs/crates/sandrod/src/passwd.rs",
         "odd",
         "a deliberately odd line of a fixture of /etc/passwd",
     ),
@@ -349,14 +349,14 @@ EXCEPTIONS: tuple[AllowedRow, ...] = (
     ),
     AllowedRow(
         "ip",
-        "herkos/rs/crates/vilna-netguard/*",
+        "sandro/rs/crates/vilna-netguard/*",
         "194.242.2.4|2a07:e340::4|185.159.157.1|2a03:1b20:*",
         "public addresses of the Mullvad resolver and of a Mullvad VPN server, used as test "
         "input of the network rules; servers of a public service, not private",
     ),
     AllowedRow(
         "ip",
-        "herkos/rs/*",
+        "sandro/rs/*",
         "8.8.8.8|8.8.8.0|::ffff:8.8.8.0|1.2.3.4|172.32.0.0",
         "well-known public examples: Google's resolver, 1.2.3.4, and 172.32.0.0 that lies just "
         "outside the private range 172.16.0.0/12; test input of the network rules",

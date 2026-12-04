@@ -3,7 +3,7 @@
 
 The rules run in node with a stand-in for polkit; the actions are checked
 against the manifests that name them. Checked with the real polkitd 124 too
-(pkcheck as the user herkos about another user's process), see the PR.
+(pkcheck as the user sandro about another user's process), see the PR.
 """
 
 import json
@@ -14,10 +14,10 @@ from pathlib import Path
 
 import pytest
 
-from herkos.manifest import ManifestRegistry
+from sandro.manifest import ManifestRegistry
 
 SYSTEMD = Path(__file__).resolve().parents[1] / "systemd"
-POLICY = SYSTEMD / "org.vilna.herkos.policy"
+POLICY = SYSTEMD / "org.vilna.sandro.policy"
 LANGUAGES = {
     "uk",
     "es",
@@ -58,7 +58,7 @@ const decide = ([id, s, details]) => {
 console.log(JSON.stringify(JSON.parse(process.argv[2]).map(decide)));
 """
 
-RULES = ["40-herkos-gloxi.rules", "50-herkos-actions.rules", "50-herkos.rules"]
+RULES = ["40-sandro-gloxi.rules", "50-sandro-actions.rules", "50-sandro.rules"]
 
 
 def decide(cases):
@@ -77,7 +77,7 @@ def decide(cases):
 
 ADMIN = {"user": "anna", "groups": ["wheel"], "active": True, "local": True}
 PERSON = {"user": "bohdan", "groups": ["users"], "active": True, "local": True}
-APPS = "org.vilna.herkos.apps.change"
+APPS = "org.vilna.sandro.apps.change"
 UNITS = "org.freedesktop.systemd1.manage-units"
 
 
@@ -90,8 +90,8 @@ def test_an_administrator_at_the_computer_changes_apps_without_a_password():
             [APPS, {**ADMIN, "active": False}],
             [APPS, {**ADMIN, "local": False}],
             # Other actions: the defaults.
-            ["org.vilna.herkos.system.rollback", ADMIN],
-            ["org.vilna.herkos.network.weaken", PERSON],
+            ["org.vilna.sandro.system.rollback", ADMIN],
+            ["org.vilna.sandro.network.weaken", PERSON],
         ]
     ) == ["yes", "defaults", "defaults", "defaults", "defaults", "defaults"]
 
@@ -107,7 +107,7 @@ def test_gloxi_gets_nothing_from_polkit():
             ["org.freedesktop.Flatpak.app-install", llm, {"origin": "flathub"}],
             # Not Gloxi: people and Sandro keep their rules.
             [UNITS, {"user": "gloxi"}, {"unit": "x.service", "verb": "start"}],
-            [UNITS, {"user": "herkos"}, {"unit": "vilna-mcp-files@1000.service", "verb": "start"}],
+            [UNITS, {"user": "sandro"}, {"unit": "vilna-mcp-files@1000.service", "verb": "start"}],
             [UNITS, {"user": "anna-gloxi-1"}, {"unit": "x.service", "verb": "start"}],
         ]
     ) == ["no", "no", "no", "no", "defaults", "yes", "defaults"]
@@ -118,7 +118,7 @@ def actions():
     return {a.get("id"): a for a in root.findall("action")}
 
 
-def test_every_action_a_manifest_names_is_declared_and_owned_by_herkos():
+def test_every_action_a_manifest_names_is_declared_and_owned_by_sandro():
     declared = actions()
     named = {
         op.polkit
@@ -129,7 +129,7 @@ def test_every_action_a_manifest_names_is_declared_and_owned_by_herkos():
     assert named == set(declared)
     for action_id, a in declared.items():
         owner = {n.get("key"): n.text for n in a.findall("annotate")}
-        assert owner.get("org.freedesktop.policykit.owner") == "unix-user:herkos", action_id
+        assert owner.get("org.freedesktop.policykit.owner") == "unix-user:sandro", action_id
         # Nobody from elsewhere, and never without asking anybody at all.
         d = a.find("defaults")
         assert d.findtext("allow_any") == "no", action_id
@@ -138,22 +138,22 @@ def test_every_action_a_manifest_names_is_declared_and_owned_by_herkos():
         for tag in ("description", "message"):
             seen = {e.get(lang) for e in a.findall(tag)}
             assert seen == LANGUAGES | {None}, (action_id, tag)
-    rollback = declared["org.vilna.herkos.system.rollback"].find("defaults")
+    rollback = declared["org.vilna.sandro.system.rollback"].find("defaults")
     assert rollback.findtext("allow_active") == "auth_admin"  # every time
 
 
-def test_herkos_starts_every_built_in_tool_but_not_their_bus_filters():
+def test_sandro_starts_every_built_in_tool_but_not_their_bus_filters():
     """ADR 0031: the D-Bus filter units come only as a dependency of a tool unit."""
-    herkos = {"user": "herkos"}
+    sandro = {"user": "sandro"}
     units = sorted(
         m.launch.program
         for m in ManifestRegistry.builtin()
         if m.launch is not None and m.launch.flatpak is None
     )
     assert {"vilna-mcp-desktop", "vilna-mcp-portals", "vilna-mcp-atspi"} <= set(units)
-    cases = [[UNITS, herkos, {"unit": f"{u}@1000.service", "verb": "start"}] for u in units]
+    cases = [[UNITS, sandro, {"unit": f"{u}@1000.service", "verb": "start"}] for u in units]
     filters = [
-        [UNITS, herkos, {"unit": f"vilna-dbus-proxy-{t}@1000.service", "verb": "start"}]
+        [UNITS, sandro, {"unit": f"vilna-dbus-proxy-{t}@1000.service", "verb": "start"}]
         for t in ("desktop", "portals", "atspi")
     ]
     assert decide(cases + filters) == ["yes"] * len(cases) + ["no"] * len(filters)
@@ -169,7 +169,7 @@ def test_every_tool_with_dbus_has_its_filter_unit():
         assert f"Requires=vilna-dbus-proxy-{short}@%i.service" in tool
         # The tool sees neither the person's runtime folder nor abstract sockets.
         assert "TemporaryFileSystem=/run/user:ro" in tool and "PrivateNetwork=yes" in tool
-        assert f"/run/herkos-bus/%i/{short}/session.bus" in tool
-        herkosd = "/usr/libexec/herkos/herkosd"
-        assert f"ExecStart={herkosd} dbus-proxy {m.tool} /run/herkos-bus/%i/{short}" in proxy
-        assert f"RuntimeDirectory=herkos-bus/%i/{short}" in proxy
+        assert f"/run/sandro-bus/%i/{short}/session.bus" in tool
+        sandrod = "/usr/libexec/sandro/sandrod"
+        assert f"ExecStart={sandrod} dbus-proxy {m.tool} /run/sandro-bus/%i/{short}" in proxy
+        assert f"RuntimeDirectory=sandro-bus/%i/{short}" in proxy

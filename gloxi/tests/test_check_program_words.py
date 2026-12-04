@@ -75,7 +75,7 @@ def write_checkout(
 ) -> Path:
     """A tiny checkout with manifests, a stems file, and optional MCP TOOLS."""
     root = tmp_path / "vilna"
-    (root / "herkos/src/herkos/manifests").mkdir(parents=True)
+    (root / "sandro/src/sandro/manifests").mkdir(parents=True)
     (root / "gloxi/src/gloxi/data").mkdir(parents=True)
     (root / "mcp").mkdir()
     (root / "gloxi/src/gloxi/data/program_words.toml").write_text(words, encoding="utf-8")
@@ -85,7 +85,7 @@ def write_checkout(
         body = [f'tool = "{tool}"', 'description = "Test program"', ""]
         for name in operations:
             body += [f"[operations.{name}]", f'summary = "{name}"', ""]
-        (root / "herkos/src/herkos/manifests" / f"{tool}.toml").write_text(
+        (root / "sandro/src/sandro/manifests" / f"{tool}.toml").write_text(
             "\n".join(body), encoding="utf-8"
         )
     if mcp:

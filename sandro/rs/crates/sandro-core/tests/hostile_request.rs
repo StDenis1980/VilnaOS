@@ -18,16 +18,16 @@
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-use herkos_core::keros::{self, Keros, Report, scan};
-use herkos_core::manifest::{Manifest, Registry, parse_manifest_str};
-use herkos_core::policy::{
+use sandro_core::keros::{self, Keros, Report, scan};
+use sandro_core::manifest::{Manifest, Registry, parse_manifest_str};
+use sandro_core::policy::{
     Assessment, Limits, Raise, SessionState, assess, containing_root, level_from_annotations,
 };
-use herkos_core::request::{
+use sandro_core::request::{
     ActionRequest, MAX_REASON, MAX_RESOURCES, normpath, parse_request, parse_resource,
     percent_decode,
 };
-use herkos_core::risk::Level;
+use sandro_core::risk::Level;
 use serde_json::{Map, Value, json};
 
 // ---------------------------------------------------------------- helpers

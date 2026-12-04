@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Tinta Calculo (StDenis1980/gridcraft): its MCP server `gridcraft-cli mcp`,
-# docs/mcp.md there. ADR 0017, stage 2, step 7. Levels: herkos/docs/permissions.md 4.
+# docs/mcp.md there. ADR 0017, stage 2, step 7. Levels: sandro/docs/permissions.md 4.
 #
 # Headless in Calculo's own Flatpak, held to the allowed folders, no network.
 # A workbook lives in the server's memory until a save, so editing is R1 and

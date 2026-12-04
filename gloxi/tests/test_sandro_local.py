@@ -9,10 +9,10 @@ from pathlib import Path
 
 import pytest
 
-from gloxi import herkos_local
-from gloxi.herkos_local import (
-    HerkosStartError,
-    LocalHerkos,
+from gloxi import sandro_local
+from gloxi.sandro_local import (
+    LocalSandro,
+    SandroStartError,
     add_folder,
     allowed_folders,
     ensure_config,
@@ -23,11 +23,11 @@ from gloxi.tools import FileTools
 
 def load_config(path):
     # Sandro is not installed in the RPM build of Gloxi alone.
-    return pytest.importorskip("herkos.config").load_config(path)
+    return pytest.importorskip("sandro.config").load_config(path)
 
 
-def test_folders_round_trip_and_herkos_reads_them(tmp_path):
-    cfg = tmp_path / "herkos" / "config.toml"
+def test_folders_round_trip_and_sandro_reads_them(tmp_path):
+    cfg = tmp_path / "sandro" / "config.toml"
     ensure_config(cfg)
     assert allowed_folders(cfg) == []
     assert load_config(cfg).allowed_roots == ()  # not Sandro's ~/Documents
@@ -43,7 +43,7 @@ def test_folders_round_trip_and_herkos_reads_them(tmp_path):
     assert allowed_folders(cfg) == [Path("/run/user/1000/doc/ef34/Music")]
 
 
-def test_other_herkos_settings_are_kept(tmp_path):
+def test_other_sandro_settings_are_kept(tmp_path):
     cfg = tmp_path / "config.toml"
     cfg.write_text('allowed_roots = []\nkeros_model = "off"\nconfirm_timeout = 60\n')
     add_folder(tmp_path, cfg)
@@ -54,8 +54,8 @@ def test_other_herkos_settings_are_kept(tmp_path):
 
 def test_not_in_flatpak_nothing_starts(monkeypatch):
     monkeypatch.delenv("FLATPAK_ID", raising=False)
-    monkeypatch.setattr(herkos_local.Path, "exists", lambda self: False)
-    assert herkos_local.start_if_needed(True) is None
+    monkeypatch.setattr(sandro_local.Path, "exists", lambda self: False)
+    assert sandro_local.start_if_needed(True) is None
 
 
 def test_no_folders_no_tools():
@@ -87,44 +87,44 @@ def sandbox(tmp_path):
     return env
 
 
-def test_real_herkos_starts_restarts_and_stops(sandbox, tmp_path):
-    pytest.importorskip("herkos")
-    cfg = Path(sandbox["XDG_CONFIG_HOME"]) / "herkos" / "config.toml"
+def test_real_sandro_starts_restarts_and_stops(sandbox, tmp_path):
+    pytest.importorskip("sandro")
+    cfg = Path(sandbox["XDG_CONFIG_HOME"]) / "sandro" / "config.toml"
     ensure_config(cfg)
     (tmp_path / "docs").mkdir()
     add_folder(tmp_path / "docs", cfg)
-    command = [sys.executable, "-m", "herkos", "serve", "--confirm", "deny"]
-    herkos = LocalHerkos(command, env=sandbox)
-    herkos.start()
+    command = [sys.executable, "-m", "sandro", "serve", "--confirm", "deny"]
+    sandro = LocalSandro(command, env=sandbox)
+    sandro.start()
     try:
-        assert herkos_local.alive(herkos.socket)
+        assert sandro_local.alive(sandro.socket)
         # A second Gloxi in the same sandbox uses the running one.
-        other = LocalHerkos(command, env=sandbox)
+        other = LocalSandro(command, env=sandbox)
         other.start()
         assert not other.running()
-        herkos.restart()
-        assert herkos.running() and herkos_local.alive(herkos.socket)
+        sandro.restart()
+        assert sandro.running() and sandro_local.alive(sandro.socket)
     finally:
-        herkos.stop()
-    assert not herkos_local.alive(herkos.socket)
+        sandro.stop()
+    assert not sandro_local.alive(sandro.socket)
 
 
 def test_a_crash_is_reported(sandbox):
-    herkos = LocalHerkos([sys.executable, "-c", "raise SystemExit(4)"], env=sandbox)
-    with pytest.raises(HerkosStartError, match="exit 4"):
-        herkos.start()
+    sandro = LocalSandro([sys.executable, "-c", "raise SystemExit(4)"], env=sandbox)
+    with pytest.raises(SandroStartError, match="exit 4"):
+        sandro.start()
 
 
-def test_without_a_desktop_herkos_asks_on_gloxis_terminal(sandbox, tmp_path):
+def test_without_a_desktop_sandro_asks_on_gloxis_terminal(sandbox, tmp_path):
     """The chat in a terminal: Sandro runs in its own session and asks on Gloxi's tty."""
-    pytest.importorskip("herkos")
+    pytest.importorskip("sandro")
     pytest.importorskip("vilna_mcp_files")
     import pty
     import select
 
-    from herkos.client import HerkosClient
+    from sandro.client import SandroClient
 
-    cfg = Path(sandbox["XDG_CONFIG_HOME"]) / "herkos" / "config.toml"
+    cfg = Path(sandbox["XDG_CONFIG_HOME"]) / "sandro" / "config.toml"
     ensure_config(cfg)
     docs = tmp_path / "docs"
     docs.mkdir()
@@ -136,14 +136,14 @@ def test_without_a_desktop_herkos_asks_on_gloxis_terminal(sandbox, tmp_path):
     saved = os.dup(0)
     os.dup2(child, 0)
     try:
-        herkos = LocalHerkos(env=sandbox, confirm_fd=0)
-        herkos.start()
+        sandro = LocalSandro(env=sandbox, confirm_fd=0)
+        sandro.start()
     finally:
         os.dup2(saved, 0)
         os.close(saved)
     try:
         os.write(parent, b"o\n")  # typed ahead: "allow once"
-        with HerkosClient.connect(herkos.socket) as client:
+        with SandroClient.connect(sandro.socket) as client:
             result = client.request_action(
                 tool="org.vilna.mcp.files",
                 operation="read",
@@ -158,7 +158,7 @@ def test_without_a_desktop_herkos_asks_on_gloxis_terminal(sandbox, tmp_path):
         assert result["result"]["text"] == "synthetic note\n"
         assert "Sandro" in shown.decode(errors="replace")
     finally:
-        herkos.stop()
+        sandro.stop()
         os.close(parent)
         os.close(child)
 
@@ -169,3 +169,13 @@ def test_the_flatpak_offers_no_backup_talk(monkeypatch):
 
     monkeypatch.setenv("FLATPAK_ID", "io.github.stdenis1980.Gloxi")
     assert backup_intro(True) is None
+
+
+def test_the_folders_chosen_before_the_rename_stay(tmp_path):
+    old = tmp_path / "herkos"
+    old.mkdir()
+    (old / "config.toml").write_text('allowed_roots = ["~/Documents"]\n', encoding="utf-8")
+    path = sandro_local.config_file({"XDG_CONFIG_HOME": str(tmp_path)})
+    assert path == tmp_path / "sandro" / "config.toml"
+    assert "Documents" in path.read_text(encoding="utf-8")
+    assert not old.exists()

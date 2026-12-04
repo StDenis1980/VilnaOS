@@ -102,7 +102,7 @@ Then, from the `gloxi/` folder:
 
 ```sh
 python3 -m venv --system-site-packages .venv-gtk
-.venv-gtk/bin/pip install -e ../privacy-gateway -e ../mcp/files -e ../herkos -e ".[tools]"
+.venv-gtk/bin/pip install -e ../privacy-gateway -e ../mcp/files -e ../sandro -e ".[tools]"
 .venv-gtk/bin/gloxi-gtk
 ```
 
@@ -117,9 +117,9 @@ Gloxi itself never touches files. It asks Sandro-lite, which checks the risk lev
 Start Sandro in a third terminal, from the `gloxi/` folder:
 
 ```sh
-uv run herkos serve --confirm terminal      # asks for permission in this terminal
+uv run sandro serve --confirm terminal      # asks for permission in this terminal
 # or, with the GTK environment from step 5, in a window:
-.venv-gtk/bin/herkos serve
+.venv-gtk/bin/sandro serve
 ```
 
 Then start Gloxi again (`uv run gloxi` or `.venv-gtk/bin/gloxi-gtk`) and ask, for example, "What files are in my Documents folder?" or "Create notes.txt in Documents with a shopping list". Each call appears in the chat, for example `[files: read ~/Documents/plan.txt (done)]`.
@@ -128,9 +128,9 @@ Good to know:
 
 - Gloxi 0.1 cannot delete files: deleting is risk level R3, and Sandro-lite carries out only R0 to R2.
 - After Gloxi has read or searched files, the conversation contains outside text, so Sandro refuses to change files until you start a new conversation (`/reset` or "+").
-- Every change keeps a backup for 30 days. To undo one, find its id in the journal and run `uv run herkos undo <action_id>`.
-- Other useful commands: `uv run herkos journal show`, `uv run herkos journal verify`, `uv run herkos permissions list`.
-- Allowed folders and other settings are in `~/.config/herkos/config.toml`, for example `allowed_roots = ["~/Documents", "~/Desktop"]`.
+- Every change keeps a backup for 30 days. To undo one, find its id in the journal and run `uv run sandro undo <action_id>`.
+- Other useful commands: `uv run sandro journal show`, `uv run sandro journal verify`, `uv run sandro permissions list`.
+- Allowed folders and other settings are in `~/.config/sandro/config.toml`, for example `allowed_roots = ["~/Documents", "~/Desktop"]`.
 - Without Sandro running, Gloxi simply chats. `GLOXI_TOOLS=0` turns the files tool off.
 
 Sandro-lite runs as your own user and does not isolate anything yet; that comes with the system Sandro in the Vilna image.
@@ -161,7 +161,7 @@ With `mode = "auto"`, short messages stay local and messages longer than 1500 ch
 Each component has its own tests, which need no real model:
 
 ```sh
-cd gloxi            # or herkos, privacy-gateway, mcp/files
+cd gloxi            # or sandro, privacy-gateway, mcp/files
 uv run pytest
 uv run ruff check . && uv run ruff format --check .
 ```
@@ -178,7 +178,7 @@ To measure how well a model handles Gloxi's 30 test commands, see [`benchmarks.m
 | The first answer takes a long time | The model is loading or still downloading; watch the `llama-server` terminal. On 8 GB machines try the smaller model from step 3 |
 | The model writes long "thinking" before answering | `llama-server` was started without `--chat-template-kwargs '{"enable_thinking":false}'` |
 | Gloxi does not use the files tool | Sandro is not running, or `llama-server` was started without `--jinja` (older builds) |
-| `herkos: vilna-mcp-files is not installed; no files tool` | Start Sandro from the `gloxi/` folder after `uv sync`, or install `../mcp/files` into the GTK environment as in step 5 |
+| `sandro: vilna-mcp-files is not installed; no files tool` | Start Sandro from the `gloxi/` folder after `uv sync`, or install `../mcp/files` into the GTK environment as in step 5 |
 | `XDG_RUNTIME_DIR is not set` | Sandro needs a desktop session, which sets it. Over ssh, log in to the desktop first, or run without Sandro |
 | `gloxi-gtk` fails with `No module named 'gi'` | The GTK environment was created without `--system-site-packages`, or PyGObject is not installed in the system (step 5) |
 

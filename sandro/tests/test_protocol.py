@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Protocol tests over a real Unix socket (herkos/docs/protocol.md).
+"""Protocol tests over a real Unix socket (sandro/docs/protocol.md).
 
 They talk to Sandro only through the socket, the way Gloxi does, so they can
 later run against the Rust Sandro as conformance tests.
@@ -15,9 +15,9 @@ import threading
 import pytest
 from conftest import Env
 
-from herkos import PROTOCOL_VERSION
-from herkos.confirm import Answer
-from herkos.server import Server, SocketError, prepare_socket_dir
+from sandro import PROTOCOL_VERSION
+from sandro.confirm import Answer
+from sandro.server import Server, SocketError, prepare_socket_dir
 
 
 class Client:
@@ -45,7 +45,7 @@ class Client:
         return self.recv()
 
     def hello(self):
-        return self.call("herkos.hello", {"protocol": [PROTOCOL_VERSION], "client": "test"})
+        return self.call("sandro.hello", {"protocol": [PROTOCOL_VERSION], "client": "test"})
 
     def close(self):
         self.sock.close()
@@ -55,7 +55,7 @@ class Client:
 def served(tmp_path):
     """Run Sandro on a socket in a background event loop; yield (env, path, server)."""
     env = Env(tmp_path, Answer.ONCE)
-    path = tmp_path / "run" / "vilna" / "herkos.sock"
+    path = tmp_path / "run" / "vilna" / "sandro.sock"
     server = Server(env.gate, path)
     loop = asyncio.new_event_loop()
 
@@ -86,9 +86,9 @@ def test_socket_permissions(served):
 def test_hello_is_required(served):
     _, path, _ = served
     c = Client(path)
-    r = c.call("herkos.request_action", {})
+    r = c.call("sandro.request_action", {})
     assert r["error"]["code"] == -32001
-    r = c.call("herkos.hello", {"protocol": ["9.9"]})
+    r = c.call("sandro.hello", {"protocol": ["9.9"]})
     assert r["error"]["code"] == -32002
     r = c.hello()
     assert r["result"]["protocol"] == PROTOCOL_VERSION
@@ -101,7 +101,7 @@ def test_request_action_roundtrip(served):
     c = Client(path)
     c.hello()
     r = c.call(
-        "herkos.request_action",
+        "sandro.request_action",
         {
             "tool": "org.vilna.mcp.files",
             "operation": "read",
@@ -115,7 +115,7 @@ def test_request_action_roundtrip(served):
     )["result"]
     assert r["decision"] == "allowed" and r["level"] == "R1"
     assert r["result"] == {"ok": True, "operation": "read"}
-    assert c.call("herkos.session")["result"]["tainted"] is True
+    assert c.call("sandro.session")["result"]["tainted"] is True
     c.close()
 
 
@@ -124,7 +124,7 @@ def test_denial_is_a_result_not_an_error(served):
     c = Client(path)
     c.hello()
     r = c.call(
-        "herkos.request_action",
+        "sandro.request_action",
         {"tool": "org.example.none", "operation": "x", "reason": "r"},
     )
     assert r["result"]["decision"] == "denied" and r["result"]["code"] == "denied_unknown"
@@ -136,14 +136,14 @@ def test_errors(served):
     c = Client(path)
     c.send_raw(b"{not json\n")
     assert c.recv()["error"]["code"] == -32700
-    c.send_raw(b'{"id": 1, "method": "herkos.hello"}\n')
+    c.send_raw(b'{"id": 1, "method": "sandro.hello"}\n')
     assert c.recv()["error"]["code"] == -32600
     c.hello()
-    assert c.call("herkos.request_action", {"tool": "x"})["error"]["code"] == -32602
-    assert c.call("herkos.grant_myself")["error"]["code"] == -32601
+    assert c.call("sandro.request_action", {"tool": "x"})["error"]["code"] == -32602
+    assert c.call("sandro.grant_myself")["error"]["code"] == -32601
     # A notification gets no answer; the next call still works.
-    c.send_raw(b'{"jsonrpc": "2.0", "method": "herkos.session"}\n')
-    assert "result" in c.call("herkos.session")
+    c.send_raw(b'{"jsonrpc": "2.0", "method": "sandro.session"}\n')
+    assert "result" in c.call("sandro.session")
     c.close()
 
 
@@ -153,7 +153,7 @@ def test_taint_is_per_connection(served):
     a.hello()
     b.hello()
     a.call(
-        "herkos.request_action",
+        "sandro.request_action",
         {
             "tool": "org.vilna.mcp.files",
             "operation": "read",
@@ -162,8 +162,8 @@ def test_taint_is_per_connection(served):
             "reason": "r",
         },
     )
-    assert a.call("herkos.session")["result"]["tainted"] is True
-    assert b.call("herkos.session")["result"]["tainted"] is False
+    assert a.call("sandro.session")["result"]["tainted"] is True
+    assert b.call("sandro.session")["result"]["tainted"] is False
     a.close()
     b.close()
 
@@ -180,13 +180,13 @@ def test_too_long_message_closes_connection(served):
 
 def test_other_uid_is_refused(tmp_path):
     env = Env(tmp_path, Answer.ONCE)
-    path = tmp_path / "s" / "herkos.sock"
+    path = tmp_path / "s" / "sandro.sock"
 
     async def scenario():
         server = Server(env.gate, path, allowed_uid=os.getuid() + 1)
         await server.start()
         reader, writer = await asyncio.open_unix_connection(str(path))
-        writer.write(b'{"jsonrpc":"2.0","id":1,"method":"herkos.hello","params":{}}\n')
+        writer.write(b'{"jsonrpc":"2.0","id":1,"method":"sandro.hello","params":{}}\n')
         await writer.drain()
         try:
             data = await asyncio.wait_for(reader.read(), 5)
@@ -200,7 +200,7 @@ def test_other_uid_is_refused(tmp_path):
 
 
 def test_socket_dir_owned_by_someone_else_is_refused(tmp_path, monkeypatch):
-    path = tmp_path / "vilna" / "herkos.sock"
+    path = tmp_path / "vilna" / "sandro.sock"
     path.parent.mkdir()
     monkeypatch.setattr(os, "getuid", lambda: os.geteuid() + 1)
     with pytest.raises(SocketError):
@@ -208,7 +208,7 @@ def test_socket_dir_owned_by_someone_else_is_refused(tmp_path, monkeypatch):
 
 
 def test_regular_file_in_place_of_socket_is_refused(tmp_path):
-    path = tmp_path / "vilna" / "herkos.sock"
+    path = tmp_path / "vilna" / "sandro.sock"
     path.parent.mkdir(mode=0o700)
     path.write_text("not a socket")
     with pytest.raises(SocketError):
@@ -219,17 +219,17 @@ def test_undo_method(served):
     _, path, _ = served
     c = Client(path)
     c.hello()
-    assert c.call("herkos.undo", {"action_id": "../x"})["error"]["code"] == -32602
-    r = c.call("herkos.undo", {"action_id": "deadbeef"})["result"]
+    assert c.call("sandro.undo", {"action_id": "../x"})["error"]["code"] == -32602
+    r = c.call("sandro.undo", {"action_id": "deadbeef"})["result"]
     assert r["decision"] == "denied" and r["code"] == "denied_unknown"
     c.close()
 
 
 def test_python_client(served):
-    from herkos.client import HerkosClient, HerkosError, HerkosUnavailable
+    from sandro.client import SandroClient, SandroError, SandroUnavailable
 
     env, path, _ = served
-    with HerkosClient.connect(path) as h:
+    with SandroClient.connect(path) as h:
         assert h.server["protocol"] == PROTOCOL_VERSION
         out = h.request_action(
             tool="org.vilna.mcp.files",
@@ -241,15 +241,15 @@ def test_python_client(served):
         )
         assert out["decision"] == "allowed"
         assert h.session()["tainted"] is True
-        with pytest.raises(HerkosError):
+        with pytest.raises(SandroError):
             h.request_action(tool="x", operation="y", reason="")
-    with pytest.raises(HerkosUnavailable):
-        HerkosClient.connect(path.parent / "nothing.sock")
+    with pytest.raises(SandroUnavailable):
+        SandroClient.connect(path.parent / "nothing.sock")
 
 
 def test_python_client_programs(served):
-    from herkos.client import HerkosClient, HerkosError
-    from herkos.manifest import parse_manifest
+    from sandro.client import SandroClient, SandroError
+    from sandro.manifest import parse_manifest
 
     env, path, _ = served
     env.gate.manifests.add(
@@ -262,11 +262,11 @@ def test_python_client_programs(served):
             "notes",
         )
     )
-    with HerkosClient.connect(path) as h:
+    with SandroClient.connect(path) as h:
         (program,) = h.programs()
         assert (program["tool"], program["enabled"]) == ("org.example.notes", False)
         answer = h.set_program("org.example.notes", True, "r")
         assert (answer["enabled"], answer["code"]) == (True, "done")
         assert h.programs()[0]["enabled"] is True
-        with pytest.raises(HerkosError):
+        with pytest.raises(SandroError):
             h.set_program("org.vilna.mcp.files", False)

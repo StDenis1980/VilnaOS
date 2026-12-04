@@ -8,8 +8,8 @@ import threading
 
 from test_hostile_mitos import World
 
-from herkos.mitos import verify
-from herkos.policy import SessionState
+from sandro.mitos import verify
+from sandro.policy import SessionState
 
 
 def _rewrite_undo(world: World, action_id: str, undo: dict) -> None:

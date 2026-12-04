@@ -30,7 +30,7 @@ BuildArch:      noarch
 The MCP server "backup" of Vilna OS lets Gloxi, through Sandro, see the
 state of the encrypted backups, list them, start a backup now and restore
 into a new empty folder. It never sees the repository password. Only Sandro
-starts it (vilna-mcp-backup@.service in the herkos package), as the person.
+starts it (vilna-mcp-backup@.service in the sandro package), as the person.
 
 %prep
 %autosetup -p1

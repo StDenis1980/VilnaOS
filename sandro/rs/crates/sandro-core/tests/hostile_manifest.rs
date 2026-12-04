@@ -1,22 +1,22 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Hostile manifests for herkos-core: every manifest here is written by
+//! Hostile manifests for sandro-core: every manifest here is written by
 //! someone who wants Sandro to panic, to run out of stack, or to accept an
 //! operation that is broader than its limits allow. Only the public API is
-//! used, the way herkosd and its catalogue use it.
+//! used, the way sandrod and its catalogue use it.
 //!
 //! Each case checks two things: the answer is `Err` (or `Ok` where the input
 //! is valid) instead of a panic, and a manifest that is accepted really keeps
 //! every limit (`assert_holds_limits`).
 
-use herkos_core::manifest::{
+use sandro_core::manifest::{
     DBUS_BUSES, EXT_PREFIX, FORBIDDEN, MAX_CALL_COMMANDS, MAX_COMMANDS, MAX_DBUS_PER_MANIFEST,
     MAX_DBUS_PER_OPERATION, Manifest, ManifestError, Operation, POLKIT_PREFIX, Registry,
     is_command, is_dbus_call, is_dbus_name, is_dbus_path, is_polkit_action, parse_manifest,
     parse_manifest_str,
 };
-use herkos_core::policy::called_commands;
-use herkos_core::request::is_name;
-use herkos_core::risk::Level;
+use sandro_core::policy::called_commands;
+use sandro_core::request::is_name;
+use sandro_core::risk::Level;
 use serde_json::{Map, Value as Json, json};
 use toml::{Table, Value};
 
@@ -1060,12 +1060,12 @@ fn dbus_entries_must_be_complete_and_allowed() {
 // --- polkit ---------------------------------------------------------------
 
 #[test]
-fn polkit_actions_stay_under_the_herkos_prefix() {
+fn polkit_actions_stay_under_the_sandro_prefix() {
     let at_limit = format!("{POLKIT_PREFIX}{}", "a".repeat(128 - POLKIT_PREFIX.len()));
     for ok in [
-        "org.vilna.herkos.install",
-        "org.vilna.herkos.system.update-all",
-        "org.vilna.herkos.a9.b-c-d",
+        "org.vilna.sandro.install",
+        "org.vilna.sandro.system.update-all",
+        "org.vilna.sandro.a9.b-c-d",
         at_limit.as_str(),
     ] {
         assert!(is_polkit_action(ok), "{ok:?}");
@@ -1078,30 +1078,30 @@ fn polkit_actions_stay_under_the_herkos_prefix() {
     for bad in [
         String::new(),
         POLKIT_PREFIX.to_owned(),
-        "org.vilna.herkos".to_owned(),
-        "org.vilna.herkosx".to_owned(),
-        "org.vilna.herkos-x".to_owned(),
-        "ORG.vilna.herkos.x".to_owned(),
-        "org.Vilna.herkos.x".to_owned(),
-        "org.vilna.herkos.X".to_owned(),
-        "org.vilna.herkos..x".to_owned(),
-        "org.vilna.herkos.x.".to_owned(),
-        "org.vilna.herkos.x..y".to_owned(),
-        "org.vilna.herkos.-x".to_owned(),
-        "org.vilna.herkos.x-".to_owned(),
-        "org.vilna.herkos.x_y".to_owned(),
-        "org.vilna.herkos.x y".to_owned(),
-        "org.vilna.herkos./x".to_owned(),
-        "org.vilna.herkos.x/../../org.freedesktop.systemd1.manage-units".to_owned(),
-        "org.vilna.herkos.*".to_owned(),
-        "org.vilna.herkos.ж".to_owned(),
-        "org.vilna.herkos.x\u{0}".to_owned(),
-        "org.vilna.herkos.x\n".to_owned(),
-        " org.vilna.herkos.x".to_owned(),
-        "оrg.vilna.herkos.x".to_owned(), // Cyrillic о
+        "org.vilna.sandro".to_owned(),
+        "org.vilna.sandrox".to_owned(),
+        "org.vilna.sandro-x".to_owned(),
+        "ORG.vilna.sandro.x".to_owned(),
+        "org.Vilna.sandro.x".to_owned(),
+        "org.vilna.sandro.X".to_owned(),
+        "org.vilna.sandro..x".to_owned(),
+        "org.vilna.sandro.x.".to_owned(),
+        "org.vilna.sandro.x..y".to_owned(),
+        "org.vilna.sandro.-x".to_owned(),
+        "org.vilna.sandro.x-".to_owned(),
+        "org.vilna.sandro.x_y".to_owned(),
+        "org.vilna.sandro.x y".to_owned(),
+        "org.vilna.sandro./x".to_owned(),
+        "org.vilna.sandro.x/../../org.freedesktop.systemd1.manage-units".to_owned(),
+        "org.vilna.sandro.*".to_owned(),
+        "org.vilna.sandro.ж".to_owned(),
+        "org.vilna.sandro.x\u{0}".to_owned(),
+        "org.vilna.sandro.x\n".to_owned(),
+        " org.vilna.sandro.x".to_owned(),
+        "оrg.vilna.sandro.x".to_owned(), // Cyrillic о
         "org.freedesktop.systemd1.manage-units".to_owned(),
         "org.freedesktop.policykit.exec".to_owned(),
-        "org.vilna.herkos".to_owned() + "\u{2024}x", // one dot leader, not a dot
+        "org.vilna.sandro".to_owned() + "\u{2024}x", // one dot leader, not a dot
         format!("{at_limit}a"),
         format!("{POLKIT_PREFIX}{}", "a".repeat(100_000)),
     ] {
@@ -1114,12 +1114,12 @@ fn polkit_actions_stay_under_the_herkos_prefix() {
 fn polkit_goes_only_with_r3_and_r4() {
     for level in ["R0", "R1", "R2", FORBIDDEN] {
         rejects(&format!(
-            "tool = \"t.x\"\n[operations.run]\nlevel = \"{level}\"\npolkit = \"org.vilna.herkos.x\"\n"
+            "tool = \"t.x\"\n[operations.run]\nlevel = \"{level}\"\npolkit = \"org.vilna.sandro.x\"\n"
         ));
     }
     for level in ["R3", "R4"] {
         accepts(&format!(
-            "tool = \"t.x\"\n[operations.run]\nlevel = \"{level}\"\npolkit = \"org.vilna.herkos.x\"\n"
+            "tool = \"t.x\"\n[operations.run]\nlevel = \"{level}\"\npolkit = \"org.vilna.sandro.x\"\n"
         ));
     }
 }
@@ -1236,7 +1236,7 @@ fn flatpak_launch_fields_take_only_safe_words() {
 #[test]
 fn launch_programs_and_modules_are_plain_names() {
     accepts(&launch_with(
-        "program = \"vilna-mcp-files\"\nmodule = \"herkos.tools.files\"",
+        "program = \"vilna-mcp-files\"\nmodule = \"sandro.tools.files\"",
     ));
     for program in [
         "", "/bin/sh", "sh -c", "Files", "-x", "a_b", "a.b", "ж", "a\u{0}",
@@ -1333,7 +1333,7 @@ fn random_mutations_never_panic_and_never_break_a_limit() {
          [operations.look]\nlevel = \"R0\"\n\
          [operations.run]\nlevel = \"R3\"\nsummary = \"Run\"\nundoable = true\n\
          resource_args = [\"path\"]\ncommand_arg = \"c\"\ncommand_key = \"id\"\n\
-         preview = \"look\"\npolkit = \"org.vilna.herkos.run\"\ndbus = [{}]\n",
+         preview = \"look\"\npolkit = \"org.vilna.sandro.run\"\ndbus = [{}]\n",
         good_call()
     );
     accepts(&seed);
@@ -1360,7 +1360,7 @@ fn random_mutations_never_panic_and_never_break_a_limit() {
         "\u{202e}",
         "ж",
         "..",
-        "org.vilna.herkos.",
+        "org.vilna.sandro.",
         EXT_PREFIX,
         "org.freedesktop.DBus",
         "\\u0000",

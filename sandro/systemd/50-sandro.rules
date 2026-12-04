@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The system Sandro (user herkos) may start and stop its tool units for
+// The system Sandro (user sandro) may start and stop its tool units for
 // people (uid 1000-59999), and nothing else in systemd. It never gets to
 // start a unit of its choice: that would be as good as root. One of the
 // units, vilna-mcp-gloxi-network@, runs as root and can only open or close
@@ -11,7 +11,7 @@
 // vilna-apps and can only install, update and remove Flatpak apps from
 // Flathub and Vilna (ADR 0012, its own polkit rule 50-vilna-apps.rules).
 polkit.addRule(function (action, subject) {
-    if (subject.user !== "herkos") {
+    if (subject.user !== "sandro") {
         return polkit.Result.NOT_HANDLED;
     }
     if (action.id !== "org.freedesktop.systemd1.manage-units") {

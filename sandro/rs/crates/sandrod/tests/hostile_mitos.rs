@@ -25,7 +25,7 @@ use std::time::{Duration, Instant};
 
 use serde_json::{Value, json};
 
-const DAEMON: &str = env!("CARGO_BIN_EXE_herkosd");
+const DAEMON: &str = env!("CARGO_BIN_EXE_sandrod");
 const WAIT: Duration = Duration::from_secs(20);
 const FILES: &str = "org.example.filesfake";
 const SETTINGS: &str = "org.example.settingsfake";
@@ -112,11 +112,11 @@ impl World {
     }
 
     fn config_file(&self) -> PathBuf {
-        self.root.join("cfg/herkos/config.toml")
+        self.root.join("cfg/sandro/config.toml")
     }
 
     fn state(&self) -> PathBuf {
-        self.root.join("state/herkos")
+        self.root.join("state/sandro")
     }
 
     fn journal(&self) -> PathBuf {
@@ -158,7 +158,7 @@ impl World {
             .env("XDG_CONFIG_HOME", root.join("cfg"))
             .env("XDG_STATE_HOME", root.join("state"))
             .env("XDG_RUNTIME_DIR", root.join("run"))
-            .env("HERKOS_MANIFEST_DIR", root.join("manifests"))
+            .env("SANDRO_MANIFEST_DIR", root.join("manifests"))
             .env(
                 "PATH",
                 format!("{}:/usr/bin:/bin", root.join("bin").display()),
@@ -176,7 +176,7 @@ impl World {
         let mut c = self.command(args);
         c.stdout(fs::File::create(&out).expect("stdout"))
             .stderr(fs::File::create(out.with_extension("err")).expect("stderr"));
-        let mut child = c.spawn().expect("start herkosd");
+        let mut child = c.spawn().expect("start sandrod");
         let code = wait_exit(&mut child).unwrap_or_else(|| {
             let _ = child.kill();
             let _ = child.wait();
@@ -199,7 +199,7 @@ impl World {
             .stdout(Stdio::null())
             .stderr(fs::File::create(&err).expect("stderr"))
             .spawn()
-            .expect("start herkosd");
+            .expect("start sandrod");
         let socket = self.socket();
         let until = Instant::now() + WAIT;
         loop {
@@ -300,7 +300,7 @@ impl World {
 
 impl Drop for World {
     fn drop(&mut self) {
-        for dir in ["manifests", "state", "state/herkos"] {
+        for dir in ["manifests", "state", "state/sandro"] {
             let _ = fs::set_permissions(self.root.join(dir), fs::Permissions::from_mode(0o700));
         }
         let _ = fs::remove_dir_all(&self.root);
@@ -416,13 +416,13 @@ impl Client {
     }
 
     fn hello(&mut self) -> Value {
-        self.call("herkos.hello", json!({"protocol": ["0.1"]}))
+        self.call("sandro.hello", json!({"protocol": ["0.1"]}))
     }
 
     fn write_file(&mut self, path: &Path) -> Value {
         let p = path.display().to_string();
         let answer = self.call(
-            "herkos.request_action",
+            "sandro.request_action",
             json!({
                 "tool": FILES,
                 "operation": "write",
@@ -437,7 +437,7 @@ impl Client {
 
     fn set_scheme(&mut self) -> Value {
         let answer = self.call(
-            "herkos.request_action",
+            "sandro.request_action",
             json!({
                 "tool": SETTINGS,
                 "operation": "set_color_scheme",
@@ -450,7 +450,7 @@ impl Client {
     }
 
     fn undo(&mut self, action_id: &str) -> Value {
-        let answer = self.call("herkos.undo", json!({"action_id": action_id}));
+        let answer = self.call("sandro.undo", json!({"action_id": action_id}));
         assert!(answer.get("error").is_none(), "{answer}");
         answer["result"].clone()
     }

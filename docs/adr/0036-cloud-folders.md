@@ -3,7 +3,7 @@
 
 - Стан: Запропоновано
 - Дата: 2026-12-01
-- Пов'язано: [`cloudfolders/`](../../cloudfolders/), [`mcp/cloudfolders/`](../../mcp/cloudfolders/), [0007](0007-encrypted-backup.md) (копії), [0017](0017-third-party-mcp-servers.md) (MCP через Sandro), [0025](0025-gloxi-system-service.md), [`herkos/docs/permissions.md`](../../herkos/docs/permissions.md)
+- Пов'язано: [`cloudfolders/`](../../cloudfolders/), [`mcp/cloudfolders/`](../../mcp/cloudfolders/), [0007](0007-encrypted-backup.md) (копії), [0017](0017-third-party-mcp-servers.md) (MCP через Sandro), [0025](0025-gloxi-system-service.md), [`sandro/docs/permissions.md`](../../sandro/docs/permissions.md)
 
 ## Контекст
 

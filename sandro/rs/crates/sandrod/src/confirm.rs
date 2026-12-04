@@ -2,8 +2,8 @@
 //! Asking the person (permissions.md 5.2). Mirrors `confirm.py`.
 //!
 //! The question is shown by Sandro, never by Gloxi, so the model cannot change
-//! its wording or answer it. `herkosd` asks through a window program it starts
-//! itself for each question (the agent: `herkos-dialog`, the GTK window of
+//! its wording or answer it. `sandrod` asks through a window program it starts
+//! itself for each question (the agent: `sandro-dialog`, the GTK window of
 //! Sandro-lite), on the terminal it runs in, or not at all. No answer within
 //! the timeout is a "no" (`TimedOut`, which Sandro reports as
 //! `denied_timeout`), and so is anything the window says that is not one
@@ -22,8 +22,8 @@ use std::sync::mpsc::channel;
 use std::thread;
 use std::time::Duration;
 
-use herkos_core::policy::Raise;
-use herkos_core::request::shown;
+use sandro_core::policy::Raise;
+use sandro_core::request::shown;
 
 use crate::gate::{Answer, Confirmer, Question};
 
@@ -154,7 +154,7 @@ pub fn render(q: &Question) -> String {
     lines.join("\n") + "\n> "
 }
 
-/// Ask on herkosd's own controlling terminal (not on Gloxi's).
+/// Ask on sandrod's own controlling terminal (not on Gloxi's).
 pub struct Terminal;
 
 impl Confirmer for Terminal {
@@ -210,7 +210,7 @@ pub fn desktop() -> bool {
         .any(|v| std::env::var_os(v).is_some_and(|x| !x.is_empty()))
 }
 
-/// The window if there is a desktop and `herkos-dialog` is installed, else
+/// The window if there is a desktop and `sandro-dialog` is installed, else
 /// this terminal, else always "no" (as Sandro-lite's `default_confirmer`).
 pub fn auto(window: Option<PathBuf>) -> Box<dyn Confirmer> {
     match window {
@@ -223,7 +223,7 @@ pub fn auto(window: Option<PathBuf>) -> Box<dyn Confirmer> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use herkos_core::risk::Level;
+    use sandro_core::risk::Level;
     use std::os::unix::fs::PermissionsExt;
 
     fn question(choices: Vec<Answer>) -> Question {
@@ -243,7 +243,7 @@ mod tests {
     }
 
     fn script(name: &str, body: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("herkosd-confirm-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("sandrod-confirm-{}", std::process::id()));
         std::fs::create_dir_all(&dir).expect("mkdir");
         let path = dir.join(name);
         std::fs::write(&path, format!("#!/bin/sh\n{body}\n")).expect("write");
@@ -287,7 +287,7 @@ mod tests {
 
     #[test]
     fn window_gets_the_question() {
-        let dir = std::env::temp_dir().join(format!("herkosd-confirm-q-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("sandrod-confirm-q-{}", std::process::id()));
         std::fs::create_dir_all(&dir).expect("mkdir");
         let seen = dir.join("seen.json");
         let w = Window::new(&script(

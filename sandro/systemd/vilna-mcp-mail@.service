@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # The mail tool (ADR 0030) for the person with uid %i, started by the system
-# Sandro (50-herkos.rules). It runs as the person: it takes the accounts and
+# Sandro (50-sandro.rules). It runs as the person: it takes the accounts and
 # their sign-in from GNOME Online Accounts over the session bus, and talks
 # to the mail servers over the network (encrypted, see mcp/mail/imap.py).
 [Unit]
 Description=Mail tool of Sandro for uid %i
-ConditionPathExists=/run/herkos-tools/%i/mail.sock
+ConditionPathExists=/run/sandro-tools/%i/mail.sock
 
 [Service]
 Type=simple
@@ -13,10 +13,10 @@ User=%i
 Environment=DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/%i/bus
 Environment=XDG_RUNTIME_DIR=/run/user/%i
 ExecStart=/usr/bin/vilna-mcp-mail
-StandardInput=file:/run/herkos-tools/%i/mail.sock
-StandardOutput=file:/run/herkos-tools/%i/mail.sock
+StandardInput=file:/run/sandro-tools/%i/mail.sock
+StandardOutput=file:/run/sandro-tools/%i/mail.sock
 StandardError=journal
-# The tool stops when herkosd closes the connection; no restarts behind its back.
+# The tool stops when sandrod closes the connection; no restarts behind its back.
 Restart=no
 
 # Sandbox: no files to write; the session bus and the network, nothing else.

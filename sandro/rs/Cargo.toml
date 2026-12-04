@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # The system Sandro (ADR 0003, ADR 0013). Same contracts as Sandro-lite:
-# herkos/docs/protocol.md, the manifests, the Mitos journal format.
+# sandro/docs/protocol.md, the manifests, the Mitos journal format.
 [workspace]
 resolver = "3"
-members = ["crates/herkos-core", "crates/herkosd", "crates/vilna-netguard"]
+members = ["crates/sandro-core", "crates/sandrod", "crates/vilna-netguard"]
 
 [workspace.package]
 version = "0.1.0"

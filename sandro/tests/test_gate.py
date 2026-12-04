@@ -3,11 +3,11 @@ import json
 
 from conftest import Env
 
-from herkos.confirm import Answer
-from herkos.mitos import verify
-from herkos.policy import SessionState
-from herkos.request import parse_request
-from herkos.risk import Level
+from sandro.confirm import Answer
+from sandro.mitos import verify
+from sandro.policy import SessionState
+from sandro.request import parse_request
+from sandro.risk import Level
 
 
 def request(env: Env, op: str, *paths, tool="org.vilna.mcp.files"):

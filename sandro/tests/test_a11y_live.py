@@ -124,7 +124,7 @@ def test_the_permission_dialog_is_read_as_a_dialog(session):
     """It was a plain window: Orca said its title and «Deny», not the question."""
     env, _tmp, procs = session
     dialog = subprocess.Popen(
-        [sys.executable, "-m", "herkos.dialog"],
+        [sys.executable, "-m", "sandro.dialog"],
         stdin=subprocess.PIPE,
         stdout=subprocess.PIPE,
         stderr=subprocess.DEVNULL,

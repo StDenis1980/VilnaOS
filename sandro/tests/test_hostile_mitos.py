@@ -29,15 +29,15 @@ from pathlib import Path
 
 import pytest
 
-from herkos.config import Config
-from herkos.confirm import Answer, Scripted
-from herkos.gate import UNDO_ARGUMENTS_MAX, Gate, undo_info
-from herkos.grants import GrantStore
-from herkos.manifest import ManifestRegistry
-from herkos.mitos import Journal, JournalError, verify
-from herkos.policy import SessionState
-from herkos.request import ActionRequest, parse_request
-from herkos.tools import ToolError, ToolRegistry
+from sandro.config import Config
+from sandro.confirm import Answer, Scripted
+from sandro.gate import UNDO_ARGUMENTS_MAX, Gate, undo_info
+from sandro.grants import GrantStore
+from sandro.manifest import ManifestRegistry
+from sandro.mitos import Journal, JournalError, verify
+from sandro.policy import SessionState
+from sandro.request import ActionRequest, parse_request
+from sandro.tools import ToolError, ToolRegistry
 
 FILES = "org.vilna.mcp.files"
 SETTINGS = "org.vilna.mcp.settings"
@@ -387,7 +387,7 @@ def test_a_tool_error_leaves_nothing_to_undo(world):
 
 def _files_setup(tmp_path: Path):
     pytest.importorskip("vilna_mcp_files")
-    from herkos.mcp_client import McpStdioExecutor
+    from sandro.mcp_client import McpStdioExecutor
 
     docs = tmp_path / "Documents"
     docs.mkdir()

@@ -6,16 +6,16 @@ from pathlib import Path
 
 import pytest
 
-from herkos.config import Config
-from herkos.confirm import Answer, Scripted
-from herkos.gate import Gate
-from herkos.grants import GrantStore
-from herkos.manifest import ManifestRegistry
-from herkos.mcp_client import McpStdioExecutor
-from herkos.mitos import Journal, verify
-from herkos.policy import SessionState
-from herkos.request import parse_request
-from herkos.tools import ToolRegistry
+from sandro.config import Config
+from sandro.confirm import Answer, Scripted
+from sandro.gate import Gate
+from sandro.grants import GrantStore
+from sandro.manifest import ManifestRegistry
+from sandro.mcp_client import McpStdioExecutor
+from sandro.mitos import Journal, verify
+from sandro.policy import SessionState
+from sandro.request import parse_request
+from sandro.tools import ToolRegistry
 
 pytest.importorskip("vilna_mcp_files")
 TOOL = "org.vilna.mcp.files"

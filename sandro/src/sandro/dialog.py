@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Sandro's confirmation window (GTK 4 + libadwaita), run as its own process.
 
-    python -m herkos.dialog < question.json   →   prints the answer
+    python -m sandro.dialog < question.json   →   prints the answer
 
 Sandro starts this process for each question (``confirm.Dialog``), so the
 window belongs to Sandro and not to Gloxi: the model can neither change its
@@ -24,10 +24,10 @@ import shutil
 import subprocess
 import sys
 
-from herkos.confirm import content_lines, readable_resource
-from herkos.i18n import _
+from sandro.confirm import content_lines, readable_resource
+from sandro.i18n import _
 
-CONSENT_SOUND = "x-vilna-herkos-consent"
+CONSENT_SOUND = "x-vilna-sandro-consent"
 
 
 def play_consent_sound(which=shutil.which, popen=subprocess.Popen, enabled=None) -> bool:
@@ -72,7 +72,7 @@ def event_sounds_on() -> bool:
 def translated_raises(question: dict) -> list[str]:
     """Reasons for the higher level, in the window's language.
 
-    herkosd sends them untranslated with their message ids (``raises_i18n``);
+    sandrod sends them untranslated with their message ids (``raises_i18n``);
     Sandro-lite translates them itself and sends only ``raises``.
     """
     structured = question.get("raises_i18n")
@@ -97,7 +97,7 @@ MAX_CONTENT_LINES = 40
 def content_text(question: dict) -> str | None:
     """The exact arguments of an R4 action, as the person will read them.
 
-    The system ``herkosd`` sends them as ``content`` for every R4 question:
+    The system ``sandrod`` sends them as ``content`` for every R4 question:
     "allow" there means "allow exactly this", so the text must be visible.
     """
     if "content" not in question or question["content"] is None:
@@ -112,13 +112,13 @@ def content_text(question: dict) -> str | None:
     return "\n".join(lines)
 
 
-DIALOG_ID = "io.github.stdenis1980.Herkos.Dialog"
+DIALOG_ID = "io.github.stdenis1980.Sandro.Dialog"
 
 
 def application_id(env) -> str:
     """A Flatpak may only use names under its own id (Gloxi bundles Sandro-lite)."""
     flatpak = env.get("FLATPAK_ID")
-    return f"{flatpak}.HerkosDialog" if flatpak else DIALOG_ID
+    return f"{flatpak}.SandroDialog" if flatpak else DIALOG_ID
 
 
 NOT_REAL = (
@@ -227,7 +227,7 @@ def main() -> int:
     gi.require_version("Adw", "1")
     from gi.repository import Adw, Gtk, Pango
 
-    from herkos import real_input, style
+    from sandro import real_input, style
 
     # Until the person answers: a window that never showed is no "no" of
     # theirs (VM check 2026-11-24: it was logged as denied_user).

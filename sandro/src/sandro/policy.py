@@ -13,11 +13,11 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from herkos.i18n import _
-from herkos.keros import Keros
-from herkos.manifest import MAX_CALL_COMMANDS, Manifest, Operation, is_command
-from herkos.request import ActionRequest, Resource
-from herkos.risk import Level
+from sandro.i18n import _
+from sandro.keros import Keros
+from sandro.manifest import MAX_CALL_COMMANDS, Manifest, Operation, is_command
+from sandro.request import ActionRequest, Resource
+from sandro.risk import Level
 
 
 @dataclass(frozen=True)

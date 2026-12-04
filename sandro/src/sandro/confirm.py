@@ -23,8 +23,8 @@ from enum import Enum
 from typing import Protocol, TextIO
 from urllib.parse import unquote, urlsplit
 
-from herkos.i18n import _
-from herkos.risk import Level
+from sandro.i18n import _
+from sandro.risk import Level
 
 
 class Answer(Enum):
@@ -281,10 +281,10 @@ def question_to_json(question: Question) -> dict:
 
 
 class Dialog:
-    """Ask in Sandro's own window: a separate process (``herkos.dialog``)."""
+    """Ask in Sandro's own window: a separate process (``sandro.dialog``)."""
 
     def __init__(self, command: list[str] | None = None) -> None:
-        self.command = command or [sys.executable, "-m", "herkos.dialog"]
+        self.command = command or [sys.executable, "-m", "sandro.dialog"]
 
     def ask(self, question: Question, timeout: float) -> Answer:
         try:

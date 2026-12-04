@@ -26,18 +26,18 @@ from pathlib import Path
 import pytest
 from conftest import Env
 
-from herkos.config import Config
-from herkos.confirm import Answer, Dialog, Question, Scripted, Terminal, render
-from herkos.gate import Gate
-from herkos.grants import GrantStore
-from herkos.manifest import ManifestRegistry, parse_manifest
-from herkos.mcp_client import MAX_RESPONSE, McpError, McpStdioExecutor
-from herkos.mitos import Journal, verify
-from herkos.pins import MAX_PINS_BYTES, PinStore, fingerprint
-from herkos.policy import SessionState
-from herkos.request import ActionRequest, parse_request
-from herkos.risk import Level
-from herkos.tools import ToolError, ToolRegistry
+from sandro.config import Config
+from sandro.confirm import Answer, Dialog, Question, Scripted, Terminal, render
+from sandro.gate import Gate
+from sandro.grants import GrantStore
+from sandro.manifest import ManifestRegistry, parse_manifest
+from sandro.mcp_client import MAX_RESPONSE, McpError, McpStdioExecutor
+from sandro.mitos import Journal, verify
+from sandro.pins import MAX_PINS_BYTES, PinStore, fingerprint
+from sandro.policy import SessionState
+from sandro.request import ActionRequest, parse_request
+from sandro.risk import Level
+from sandro.tools import ToolError, ToolRegistry
 
 TOOL = "org.example.fake"
 
@@ -1300,7 +1300,7 @@ def test_a_failed_write_leaves_the_old_file_and_no_scrap(tmp_path, monkeypatch):
     def broken(*_a, **_k):
         raise OSError("disk full")
 
-    monkeypatch.setattr("herkos.grants.os.replace", broken)
+    monkeypatch.setattr("sandro.grants.os.replace", broken)
     with pytest.raises(OSError):
         store.add(T, "lost", DOCS, Level.R1, "permanent")
     assert path.read_text() == before

@@ -71,7 +71,7 @@ UNKNOWN = "?"  # a working directory we cannot work out (a variable, a matrix va
 # really a check, rename it and call it from ci.yml instead of listing it here.
 NOT_A_CHECK: dict[str, str] = {
     "tools/a11y_audit.py": (
-        "a helper: the live tests of herkos (herkos/tests/a11y_tour.py) start it as a process "
+        "a helper: the live tests of sandro (sandro/tests/a11y_tour.py) start it as a process "
         "of their own to read the AT-SPI tree; it needs a desktop session, so it is not a check"
     ),
     "tools/quality_report.py": (

@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Client for the Sandro socket, for Gloxi (herkos/docs/protocol.md).
+"""Client for the Sandro socket, for Gloxi (sandro/docs/protocol.md).
 
-    with HerkosClient.connect() as herkos:
-        outcome = herkos.request_action(
+    with SandroClient.connect() as sandro:
+        outcome = sandro.request_action(
             tool="org.vilna.mcp.files", operation="read",
             resources=["file:///home/u/Documents/a.txt"],
             arguments={"path": "/home/u/Documents/a.txt"},
@@ -22,19 +22,19 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
-from herkos import PROTOCOL_VERSION
-from herkos.config import socket_path
+from sandro import PROTOCOL_VERSION
+from sandro.config import socket_path
 
-# The user may take a while to answer: herkosd waits up to confirm_timeout
+# The user may take a while to answer: sandrod waits up to confirm_timeout
 # (at most an hour), and while the screen is locked up to half an hour.
 DEFAULT_TIMEOUT = 3700.0
 
 
-class HerkosUnavailable(Exception):
+class SandroUnavailable(Exception):
     """Sandro is not running or the connection broke. Treat as a denial."""
 
 
-class HerkosError(Exception):
+class SandroError(Exception):
     """Sandro answered with a JSON-RPC error (a bad request)."""
 
     def __init__(self, code: int, message: str) -> None:
@@ -42,13 +42,13 @@ class HerkosError(Exception):
         self.code = code
 
 
-class HerkosClient:
+class SandroClient:
     def __init__(self, sock: socket.socket, client_name: str) -> None:
         self._sock = sock
         self._file = sock.makefile("rwb")
         self._next_id = 0
         self.server: dict[str, Any] = self._call(
-            "herkos.hello", {"protocol": [PROTOCOL_VERSION], "client": client_name}
+            "sandro.hello", {"protocol": [PROTOCOL_VERSION], "client": client_name}
         )
 
     @classmethod
@@ -58,7 +58,7 @@ class HerkosClient:
         *,
         client_name: str = "gloxi",
         timeout: float = DEFAULT_TIMEOUT,
-    ) -> HerkosClient:
+    ) -> SandroClient:
         path = path or socket_path()
         sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
         sock.settimeout(timeout)
@@ -67,7 +67,7 @@ class HerkosClient:
             return cls(sock, client_name)
         except OSError as e:
             sock.close()
-            raise HerkosUnavailable(f"cannot reach Sandro at {path}: {e}") from None
+            raise SandroUnavailable(f"cannot reach Sandro at {path}: {e}") from None
 
     def request_action(
         self,
@@ -88,20 +88,20 @@ class HerkosClient:
         }
         if user_turn is not None:
             params["origin"] = {"user_turn": user_turn}
-        return self._call("herkos.request_action", params)
+        return self._call("sandro.request_action", params)
 
     def undo(self, action_id: str) -> dict[str, Any]:
-        return self._call("herkos.undo", {"action_id": action_id})
+        return self._call("sandro.undo", {"action_id": action_id})
 
     def tools(self) -> list[dict[str, Any]]:
-        """The tools and operations Sandro will consider (``herkos.tools``)."""
-        answer = self._call("herkos.tools", {})
+        """The tools and operations Sandro will consider (``sandro.tools``)."""
+        answer = self._call("sandro.tools", {})
         tools = answer.get("tools") if isinstance(answer, dict) else None
         return [t for t in tools if isinstance(t, dict)] if isinstance(tools, list) else []
 
     def programs(self) -> list[dict[str, Any]]:
-        """Catalogue programs, on or off (``herkos.programs``, ADR 0017 step 6)."""
-        answer = self._call("herkos.programs", {})
+        """Catalogue programs, on or off (``sandro.programs``, ADR 0017 step 6)."""
+        answer = self._call("sandro.programs", {})
         programs = answer.get("programs") if isinstance(answer, dict) else None
         if not isinstance(programs, list):
             return []
@@ -110,12 +110,12 @@ class HerkosClient:
     def set_program(self, tool: str, enabled: bool, reason: str = "") -> dict[str, Any]:
         """Turn a catalogue program on (Sandro asks the person first) or off."""
         answer = self._call(
-            "herkos.set_program", {"tool": tool, "enabled": enabled, "reason": reason}
+            "sandro.set_program", {"tool": tool, "enabled": enabled, "reason": reason}
         )
         return answer if isinstance(answer, dict) else {}
 
     def session(self) -> dict[str, Any]:
-        return self._call("herkos.session", {})
+        return self._call("sandro.session", {})
 
     def close(self) -> None:
         try:
@@ -123,7 +123,7 @@ class HerkosClient:
         finally:
             self._sock.close()
 
-    def __enter__(self) -> HerkosClient:
+    def __enter__(self) -> SandroClient:
         return self
 
     def __exit__(self, *exc: object) -> None:
@@ -137,14 +137,14 @@ class HerkosClient:
             self._file.flush()
             line = self._file.readline()
         except OSError as e:
-            raise HerkosUnavailable(f"connection to Sandro broke: {e}") from None
+            raise SandroUnavailable(f"connection to Sandro broke: {e}") from None
         if not line:
-            raise HerkosUnavailable("Sandro closed the connection")
+            raise SandroUnavailable("Sandro closed the connection")
         try:
             answer = json.loads(line)
         except ValueError:
-            raise HerkosUnavailable("Sandro sent something that is not JSON") from None
+            raise SandroUnavailable("Sandro sent something that is not JSON") from None
         if "error" in answer:
             err = answer["error"]
-            raise HerkosError(err.get("code", 0), err.get("message", "error"))
+            raise SandroError(err.get("code", 0), err.get("message", "error"))
         return answer.get("result")

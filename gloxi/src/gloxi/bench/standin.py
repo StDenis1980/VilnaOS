@@ -422,10 +422,10 @@ def collect_ids(value: Any, into: set[Any] | None = None) -> set[Any]:
 
 def vilna_programs(only: set[str] | None = None) -> list[dict[str, Any]]:
     """What the security layer lists: Vilna's programs from their manifests."""
-    import herkos
+    import sandro
 
     listed = []
-    root = Path(herkos.__file__).parent / "manifests"
+    root = Path(sandro.__file__).parent / "manifests"
     for path in sorted(root.glob("*.toml")):
         manifest = tomllib.loads(path.read_text(encoding="utf-8"))
         tool = manifest["tool"]

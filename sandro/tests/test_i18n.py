@@ -4,15 +4,15 @@ from pathlib import Path
 
 import pytest
 
-from herkos import i18n
-from herkos.confirm import _LABELS, PREVIEW_LABELS, PREVIEW_PHRASES, Question, choices_for, render
-from herkos.dialog import LABELS, RISK_LABELS
-from herkos.keros import MODEL_FINDING, RULES
-from herkos.manifest import ManifestRegistry
-from herkos.permissions_view import ASKED, DONE, MONTHS
-from herkos.risk import Level
+from sandro import i18n
+from sandro.confirm import _LABELS, PREVIEW_LABELS, PREVIEW_PHRASES, Question, choices_for, render
+from sandro.dialog import LABELS, RISK_LABELS
+from sandro.keros import MODEL_FINDING, RULES
+from sandro.manifest import ManifestRegistry
+from sandro.permissions_view import ASKED, DONE, MONTHS
+from sandro.risk import Level
 
-SRC = Path(__file__).parent.parent / "src" / "herkos"
+SRC = Path(__file__).parent.parent / "src" / "sandro"
 
 
 def used_messages() -> set[str]:
@@ -119,7 +119,7 @@ def test_terminal_question_in_ukrainian(ukrainian):
 
 
 def test_preview_of_an_app_reads_in_ukrainian(ukrainian):
-    from herkos.confirm import content_lines
+    from sandro.confirm import content_lines
 
     lines = content_lines(
         {

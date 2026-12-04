@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Permissions the person gave (permissions.md 5.3). Same file and rules as
-//! Sandro-lite (`grants.py`), so `herkos permissions list|revoke` works for
+//! Sandro-lite (`grants.py`), so `sandro permissions list|revoke` works for
 //! both.
 //!
 //! A permission covers one class of actions (tool + operation) within the
@@ -15,7 +15,7 @@ use std::os::unix::fs::{DirBuilderExt, MetadataExt, OpenOptionsExt};
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use herkos_core::risk::Level;
+use sandro_core::risk::Level;
 use serde_json::{Map, Value, json};
 
 use crate::config::SESSION_IDLE_SECONDS;
@@ -158,7 +158,7 @@ impl GrantStore {
             .map(|m| (m.mtime(), m.mtime_nsec(), m.size()))
     }
 
-    /// Re-read the file if it changed, e.g. after `herkos permissions revoke`.
+    /// Re-read the file if it changed, e.g. after `sandro permissions revoke`.
     fn refresh(&mut self) {
         let stamp = self.file_stamp();
         if stamp != self.stamp || stamp.is_none() {
@@ -335,7 +335,7 @@ pub fn grant_record(g: &Grant) -> Value {
     Value::Object(m)
 }
 
-/// For the person's own window (`herkos.permissions`): the journal fields
+/// For the person's own window (`sandro.permissions`): the journal fields
 /// plus when it was given.
 pub fn grant_listing(g: &Grant) -> Value {
     let mut v = grant_record(g);
@@ -351,7 +351,7 @@ mod tests {
 
     fn temp(name: &str) -> PathBuf {
         let dir =
-            std::env::temp_dir().join(format!("herkosd-grants-{}-{name}", std::process::id()));
+            std::env::temp_dir().join(format!("sandrod-grants-{}-{name}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         dir.join("permissions.json")
     }
@@ -418,7 +418,7 @@ mod tests {
     }
 
     #[test]
-    fn reads_herkos_lite_file() {
+    fn reads_sandro_lite_file() {
         let path = temp("lite");
         fs::create_dir_all(path.parent().expect("parent")).expect("mkdir");
         fs::write(

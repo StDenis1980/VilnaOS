@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Hostile cases for the local security layer, crash reports and feedback.
 
-Covers ``herkos_local.py``, ``crash.py``, ``feedback.py`` and ``people.py``.
+Covers ``sandro_local.py``, ``crash.py``, ``feedback.py`` and ``people.py``.
 Every secret, card number, path and name below is made-up test data (the
 well-known Visa test PAN 4111 1111 1111 1111, a fake password, example.com
 addresses, ``/home/testuser``). Nothing is written outside a temporary
@@ -34,15 +34,15 @@ import pytest
 
 from gloxi import crash
 from gloxi.feedback import FORM_URL, MAX_TEXT, FeedbackTalk
-from gloxi.herkos_local import (
-    HerkosStartError,
-    LocalHerkos,
+from gloxi.people import Person, Sync, gloxi_users, people, system_toml
+from gloxi.sandro_local import (
+    LocalSandro,
+    SandroStartError,
     add_folder,
     allowed_folders,
     ensure_config,
     remove_folder,
 )
-from gloxi.people import Person, Sync, gloxi_users, people, system_toml
 from gloxi.tools import OPERATIONS, FileTools, _from_answer
 
 # Made-up values only. The card number is the well-known Visa test PAN.
@@ -235,7 +235,7 @@ def test_missing_config_means_no_folders_not_a_default_home_path(tmp_path):
 def test_config_written_over_a_symlink_replaces_the_link(tmp_path):
     outside = tmp_path / "outside.toml"
     outside.write_text("keep = true\nallowed_roots = []\n", encoding="utf-8")
-    cfg = tmp_path / "herkos" / "config.toml"
+    cfg = tmp_path / "sandro" / "config.toml"
     cfg.parent.mkdir()
     cfg.symlink_to(outside)
     add_folder(tmp_path / "docs", cfg)
@@ -248,22 +248,22 @@ def test_a_child_that_exits_is_reported_and_leaves_no_process(tmp_path):
     runtime = tmp_path / "run"
     runtime.mkdir(mode=0o700)
     env = {**os.environ, "XDG_RUNTIME_DIR": str(runtime)}
-    layer = LocalHerkos([sys.executable, "-c", "raise SystemExit(7)"], env=env)
-    with pytest.raises(HerkosStartError, match="exit 7"):
+    layer = LocalSandro([sys.executable, "-c", "raise SystemExit(7)"], env=env)
+    with pytest.raises(SandroStartError, match="exit 7"):
         layer.start()
     assert not layer.running()
 
 
 def test_start_without_a_runtime_dir_fails_clearly():
     env = {k: v for k, v in os.environ.items() if k != "XDG_RUNTIME_DIR"}
-    layer = LocalHerkos([sys.executable, "-c", "pass"], env=env)
-    with pytest.raises(HerkosStartError, match="XDG_RUNTIME_DIR"):
+    layer = LocalSandro([sys.executable, "-c", "pass"], env=env)
+    with pytest.raises(SandroStartError, match="XDG_RUNTIME_DIR"):
         layer.start()
     assert not layer.running()
 
 
 def test_stop_on_a_layer_that_never_started_is_quiet():
-    LocalHerkos([sys.executable, "-c", "pass"], env={"XDG_RUNTIME_DIR": "/tmp"}).stop()
+    LocalSandro([sys.executable, "-c", "pass"], env={"XDG_RUNTIME_DIR": "/tmp"}).stop()
 
 
 # -- crash reports -------------------------------------------------------------------
@@ -580,7 +580,7 @@ def make_sync(tmp_path, passwd: str, *, live: bool = True) -> tuple[Sync, Record
     rec = Recorder()
     sync = Sync(
         passwd=tmp_path / "passwd",
-        config=tmp_path / "herkos" / "system.toml",
+        config=tmp_path / "sandro" / "system.toml",
         runner=rec,
         systemd_running=lambda: live,
     )
@@ -594,7 +594,7 @@ def test_hostile_passwd_does_not_leak_personal_data_into_the_system_list(tmp_pat
     assert found == [Person("alice", 1000), Person("bob", 1001), Person("evil", 1002)]
     sync, rec = make_sync(tmp_path, HOSTILE_PASSWD)
     assert sync.apply() == 0
-    text = (tmp_path / "herkos" / "system.toml").read_text(encoding="utf-8")
+    text = (tmp_path / "sandro" / "system.toml").read_text(encoding="utf-8")
     outgoing = text + "\n" + "\n".join(rec.cmds)
     assert FAKE_PASSWORD not in outgoing
     assert FAKE_EMAIL not in outgoing
@@ -647,7 +647,7 @@ def test_edge_uids_and_safe_names_are_accepted():
 def test_system_config_symlink_is_replaced_not_followed(tmp_path):
     outside = tmp_path / "stolen.toml"
     outside.write_text("keep\n", encoding="utf-8")
-    cfg = tmp_path / "herkos" / "system.toml"
+    cfg = tmp_path / "sandro" / "system.toml"
     cfg.parent.mkdir()
     cfg.symlink_to(outside)
     sync, _rec = make_sync(tmp_path, "alice:x:1000:100:Olena Test:/home/testuser:/bin/bash\n")

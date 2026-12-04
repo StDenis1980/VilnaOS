@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from herkos.mitos import Journal, JournalError, verify
+from sandro.mitos import Journal, JournalError, verify
 
 
 def lines(path):
@@ -48,7 +48,7 @@ def test_removed_record_is_found(tmp_path):
 
 def test_truncated_tail_is_found_by_the_head(tmp_path):
     # Cutting off the last records keeps a valid chain; the head the journal
-    # writes beside it still names the last record (herkos/docs/protocol.md).
+    # writes beside it still names the last record (sandro/docs/protocol.md).
     p = tmp_path / "j.jsonl"
     j = Journal(p)
     for i in range(3):

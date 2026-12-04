@@ -10,10 +10,10 @@ from pathlib import Path
 import pytest
 from conftest import Env
 
-from herkos import keros_bench, keros_model
-from herkos.config import ConfigError, load_config
-from herkos.keros import MODEL_FINDING, Keros
-from herkos.keros_model import (
+from sandro import keros_bench, keros_model
+from sandro.config import ConfigError, load_config
+from sandro.keros import MODEL_FINDING, Keros
+from sandro.keros_model import (
     CHUNK_CHARS,
     LlamaServerJudge,
     ModelCheck,
@@ -22,10 +22,10 @@ from herkos.keros_model import (
     pick,
     require_loopback,
 )
-from herkos.manifest import parse_manifest
-from herkos.policy import SessionState, assess
-from herkos.request import parse_request
-from herkos.risk import Level
+from sandro.manifest import parse_manifest
+from sandro.policy import SessionState, assess
+from sandro.request import parse_request
+from sandro.risk import Level
 
 
 class FakeJudge:
@@ -209,7 +209,7 @@ def test_model_finding_raises_the_next_action(tmp_path):
 
 
 def test_gate_reports_and_journals_the_model_check(tmp_path):
-    from herkos.confirm import Answer
+    from sandro.confirm import Answer
 
     env = Env(tmp_path, Answer.ONCE)
     env.gate.model_check = ModelCheck(FakeJudge("injection"))

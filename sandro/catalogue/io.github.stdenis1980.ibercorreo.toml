@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Tinta Correo (StDenis1980/ibercorreo): its MCP server `ibercorreo-cli mcp`,
-# docs/mcp.md there. ADR 0017, stage 2, step 7. Levels: herkos/docs/permissions.md 4.
+# docs/mcp.md there. ADR 0017, stage 2, step 7. Levels: sandro/docs/permissions.md 4.
 #
 # The server works on the person's mailbox, not on files, so it gets no
 # folders, and no network: it reads and changes the mailbox Correo keeps on
