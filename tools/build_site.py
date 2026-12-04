@@ -142,6 +142,34 @@ def head_links(page: str, out: str, lang: str) -> str:
     return "\n".join(lines) + "\n"
 
 
+# Pictures that link previews (messengers, social networks) show for a page,
+# 1200 x 630 under site/public/assets/og/. The names in them are the same in
+# every language, so one picture serves all ten.
+SHARE_IMAGES = {"gloxi": "gloxi", "blavet": "blavet"}
+SHARE_IMAGE_DEFAULT = "home"
+SHARE_IMAGE_ALT = {"home": "Vilna OS", "gloxi": "Gloxi", "blavet": "Vilna Blavet"}
+
+
+def share_meta(page: str, out: str, lang: str, title: str, description: str) -> str:
+    """Open Graph lines for link previews; title and description are page text."""
+    if page == "404":
+        return ""
+    image = SHARE_IMAGES.get(page, SHARE_IMAGE_DEFAULT)
+    lines = [
+        '<meta property="og:type" content="website">',
+        '<meta property="og:site_name" content="Vilna OS">',
+        f'<meta property="og:title" content="{title}">',
+        f'<meta property="og:description" content="{description}">',
+        f'<meta property="og:url" content="{BASE_URL}{page_url(lang, out)}">',
+        f'<meta property="og:image" content="{BASE_URL}/assets/og/{image}.jpg">',
+        '<meta property="og:image:width" content="1200">',
+        '<meta property="og:image:height" content="630">',
+        f'<meta property="og:image:alt" content="{SHARE_IMAGE_ALT[image]}">',
+        '<meta name="twitter:card" content="summary_large_image">',
+    ]
+    return "\n".join(lines) + "\n"
+
+
 def plain(text: str) -> str:
     """A catalogue string without markup, for structured data."""
     return html.unescape(re.sub(r"<[^>]+>", "", text))
@@ -271,6 +299,9 @@ def render(lang: str, strings: dict[str, str]) -> dict[str, str]:
         values["description"] = parts.get("description", "")
         values["nav"] = parts.get("nav", "")
         values["footer"] = parts.get("footer", "{{footer_base}}")
+        values["head_extra"] += share_meta(
+            page, out, lang, values["title"], values["description"]
+        )
         values["main"] = re.sub(r"<!--\s*\w+:.*?-->\n?", "", body).rstrip("\n")
         where = f"{lang}/{source}"
         text = fill(layout, values, where)

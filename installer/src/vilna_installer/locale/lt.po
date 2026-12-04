@@ -305,8 +305,8 @@ msgstr "Slaptafrazę įvedate kiekvieną kartą įjungus kompiuterį."
 msgid "Anyone who has the disk can read your files."
 msgstr "Bet kas, turintis diską, gali perskaityti jūsų failus."
 
-msgid "Before the installation starts, the Herkos screen shows the recovery key; keep it safe."
-msgstr "Prieš prasidedant diegimui, Herkos ekrane bus parodytas atkūrimo raktas; laikykite jį saugiai."
+msgid "Before the installation starts, the Sandro screen shows the recovery key; keep it safe."
+msgstr "Prieš prasidedant diegimui, Sandro ekrane bus parodytas atkūrimo raktas; laikykite jį saugiai."
 
 msgid "Your name"
 msgstr "Jūsų vardas"
@@ -332,8 +332,8 @@ msgstr "Kas nutiks diskui"
 msgid "Still to do"
 msgstr "Dar liko padaryti"
 
-msgid "The plan is ready. The next screen, from Herkos, shows exactly what will change."
-msgstr "Planas paruoštas. Kitas Herkos ekranas tiksliai parodys, kas pasikeis."
+msgid "The plan is ready. The next screen, from Sandro, shows exactly what will change."
+msgstr "Planas paruoštas. Kitas Sandro ekranas tiksliai parodys, kas pasikeis."
 
 msgid "Fill in this step."
 msgstr "Užpildykite šį žingsnį."
@@ -377,7 +377,7 @@ msgstr "Įveskite disko slaptafrazę."
 msgid "The disks changed (a disk added or removed?). Choose the disk again."
 msgstr "Diskai pasikeitė (pridėtas ar ištrauktas diskas?). Pasirinkite diską dar kartą."
 
-# The summary of the plan and the Herkos confirmation screen (step 12).
+# The summary of the plan and the Sandro confirmation screen (step 12).
 
 msgid "{n} GiB"
 msgstr "{n} GiB"
@@ -556,8 +556,8 @@ msgstr "Plano dar negalima įdiegti: {message}"
 msgid "Not decided yet: {parts}"
 msgstr "Dar nenuspręsta: {parts}"
 
-msgid "Herkos"
-msgstr "Herkos"
+msgid "Sandro"
+msgstr "Sandro"
 
 msgid "Confirm the installation"
 msgstr "Patvirtinkite diegimą"
@@ -628,8 +628,8 @@ msgstr "Pirmiausia perskaitykite pakeitimus…"
 msgid "The disks changed while this screen was open. Go back and choose the disk again."
 msgstr "Kol šis ekranas buvo atidarytas, diskai pasikeitė. Grįžkite ir pasirinkite diską dar kartą."
 
-msgid "This screen is shown by Herkos, not by Gloxi. Gloxi cannot press its buttons."
-msgstr "Šį ekraną rodo Herkos, ne Gloxi. Gloxi negali spausti jo mygtukų."
+msgid "This screen is shown by Sandro, not by Gloxi. Gloxi cannot press its buttons."
+msgstr "Šį ekraną rodo Sandro, ne Gloxi. Gloxi negali spausti jo mygtukų."
 
 msgid "Installing Vilna"
 msgstr "Diegiama Vilna"
@@ -722,8 +722,8 @@ msgstr "Atkūrimo raktas. Jis tik nupieštas ekrane, kad kitos programos negalė
 msgid "Read the key aloud"
 msgstr "Perskaityti raktą balsu"
 
-msgid "Press the button yourself, with the keyboard or the mouse: Herkos does not take presses from other programs."
-msgstr "Mygtuką paspauskite patys, klaviatūra ar pele: Herkos nepriima paspaudimų iš kitų programų."
+msgid "Press the button yourself, with the keyboard or the mouse: Sandro does not take presses from other programs."
+msgstr "Mygtuką paspauskite patys, klaviatūra ar pele: Sandro nepriima paspaudimų iš kitų programų."
 
 msgid "Connected to Wi-Fi."
 msgstr "Prisijungta prie „Wi-Fi“."

@@ -51,7 +51,7 @@ node_modules are skipped, and the copy on the device goes to the Trash only
 after its changes were sent to the cloud.
 
 The window is vilna-cloud-folders-gui; the command line vilna-cloud-folders
-does the same, and Gloxi reaches it only through Herkos
+does the same, and Gloxi reaches it only through Sandro
 (vilna-mcp-cloudfolders).
 
 %prep

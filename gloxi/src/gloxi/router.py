@@ -62,7 +62,7 @@ class NetworkRefused(CloudNotAllowed):
 
 
 # Opens the way to the internet before the first message to the cloud, or
-# raises NetworkRefused. The system service asks Herkos (gloxi.network).
+# raises NetworkRefused. The system service asks Sandro (gloxi.network).
 NetworkGate = Callable[[], None]
 
 

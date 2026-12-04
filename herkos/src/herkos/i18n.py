@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Translations of what Herkos shows to people (the window, the terminal).
+"""Translations of what Sandro shows to people (the window, the terminal).
 
 Catalogues are plain gettext ``.po`` files in ``herkos/locale/`` and are read
 directly (no compiled ``.mo`` files, no build step). The language comes from

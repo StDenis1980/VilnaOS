@@ -10,8 +10,8 @@
 tool = "org.vilna.mcp.calendar"
 description = "The person's calendars"
 
-# How Herkos starts the server (ADR 0017): the program on PATH (the system
-# Herkos: its unit vilna-mcp-calendar@<uid>), the Python module for Herkos-lite.
+# How Sandro starts the server (ADR 0017): the program on PATH (the system
+# Sandro: its unit vilna-mcp-calendar@<uid>), the Python module for Sandro-lite.
 [launch]
 program = "vilna-mcp-calendar"
 module = "vilna_mcp_calendar"

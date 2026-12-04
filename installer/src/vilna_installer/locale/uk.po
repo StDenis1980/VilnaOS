@@ -305,8 +305,8 @@ msgstr "Фразу треба вводити щоразу, коли комп'ю�
 msgid "Anyone who has the disk can read your files."
 msgstr "Будь-хто, у кого опиниться диск, зможе прочитати ваші файли."
 
-msgid "Before the installation starts, the Herkos screen shows the recovery key; keep it safe."
-msgstr "Перед початком встановлення екран Herkos покаже ключ відновлення; збережіть його в надійному місці."
+msgid "Before the installation starts, the Sandro screen shows the recovery key; keep it safe."
+msgstr "Перед початком встановлення екран Sandro покаже ключ відновлення; збережіть його в надійному місці."
 
 msgid "Your name"
 msgstr "Ваше ім'я"
@@ -332,8 +332,8 @@ msgstr "Що станеться з диском"
 msgid "Still to do"
 msgstr "Що ще зробити"
 
-msgid "The plan is ready. The next screen, from Herkos, shows exactly what will change."
-msgstr "План готовий. Наступний екран, від Herkos, точно покаже, що зміниться."
+msgid "The plan is ready. The next screen, from Sandro, shows exactly what will change."
+msgstr "План готовий. Наступний екран, від Sandro, точно покаже, що зміниться."
 
 msgid "Fill in this step."
 msgstr "Заповніть цей крок."
@@ -377,7 +377,7 @@ msgstr "Введіть фразу для диска."
 msgid "The disks changed (a disk added or removed?). Choose the disk again."
 msgstr "Диски змінилися (додали чи вийняли диск?). Виберіть диск ще раз."
 
-# The summary of the plan and the Herkos confirmation screen (step 12).
+# The summary of the plan and the Sandro confirmation screen (step 12).
 
 msgid "{n} GiB"
 msgstr "{n} ГіБ"
@@ -562,8 +562,8 @@ msgstr "План поки не можна встановити: {message}"
 msgid "Not decided yet: {parts}"
 msgstr "Ще не вирішено: {parts}"
 
-msgid "Herkos"
-msgstr "Herkos"
+msgid "Sandro"
+msgstr "Sandro"
 
 msgid "Confirm the installation"
 msgstr "Підтвердьте встановлення"
@@ -634,8 +634,8 @@ msgstr "Спершу прочитайте зміни…"
 msgid "The disks changed while this screen was open. Go back and choose the disk again."
 msgstr "Диски змінилися, поки цей екран був відкритий. Поверніться й виберіть диск ще раз."
 
-msgid "This screen is shown by Herkos, not by Gloxi. Gloxi cannot press its buttons."
-msgstr "Цей екран показує Herkos, а не Gloxi. Gloxi не може натиснути його кнопки."
+msgid "This screen is shown by Sandro, not by Gloxi. Gloxi cannot press its buttons."
+msgstr "Цей екран показує Sandro, а не Gloxi. Gloxi не може натиснути його кнопки."
 
 msgid "Installing Vilna"
 msgstr "Встановлення системи Вільна"
@@ -728,8 +728,8 @@ msgstr "Ключ відновлення. Його лише намальован�
 msgid "Read the key aloud"
 msgstr "Прочитати ключ уголос"
 
-msgid "Press the button yourself, with the keyboard or the mouse: Herkos does not take presses from other programs."
-msgstr "Натисніть кнопку самі, клавіатурою або мишею: Herkos не приймає натискань від інших програм."
+msgid "Press the button yourself, with the keyboard or the mouse: Sandro does not take presses from other programs."
+msgstr "Натисніть кнопку самі, клавіатурою або мишею: Sandro не приймає натискань від інших програм."
 
 msgid "Connected to Wi-Fi."
 msgstr "Wi-Fi підключено."

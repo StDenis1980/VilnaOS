@@ -10,7 +10,7 @@ Reads ``picks.toml`` and writes two files:
   - ``GnomeSoftware::DeploymentFeatured`` = selector, so the app can appear
     in the Vilna section on the Explore page;
   - the ``Featured`` category, so it is highlighted on its category page;
-  - ``Vilna::Pick`` = the pick's category, which Gloxi and the Herkos
+  - ``Vilna::Pick`` = the pick's category, which Gloxi and the Sandro
     dialog read to know an app is in the picks (ADR 0012, points 5 and 6).
   Apps installed by default get only ``Vilna::Pick``.
 * ``deployment-featured.ini``: the title of the Vilna section (installed in

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Command line of «Хмарні теки» (ADR 0036).
 
-For Gloxi through Herkos and the MCP server ``mcp/cloudfolders``, with ``--json``:
+For Gloxi through Sandro and the MCP server ``mcp/cloudfolders``, with ``--json``:
 
     vilna-cloud-folders status [--account ID]
     vilna-cloud-folders folders [--account ID] [--under FOLDER]
@@ -12,7 +12,7 @@ For Gloxi through Herkos and the MCP server ``mcp/cloudfolders``, with ``--json`
 
 ``mode ... ondemand`` on a folder kept on the device, ``mode ... off`` and
 ``build-folders sync`` are R3: in a terminal the command asks; with ``--json`` it
-needs ``--yes``, which the MCP server passes only after Herkos asked the person.
+needs ``--yes``, which the MCP server passes only after Sandro asked the person.
 
 For the person only (in a terminal or the window):
 

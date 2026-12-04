@@ -7,15 +7,15 @@
 # the network, so after a prompt injection it is the easiest way to bring a
 # harmful program onto the computer (ADR 0012, "Розглянуті варіанти"). If the
 # conversation holds untrusted content, the usual modifier makes it R4.
-# Before asking, Herkos runs `describe` with the same app (preview), and the
+# Before asking, Sandro runs `describe` with the same app (preview), and the
 # dialog shows its facts: developer, verified or not, in «Рекомендовано Vilna»
 # or not, download size, licence and the Flatpak permissions.
 tool = "org.vilna.mcp.apps"
 description = "Find, install, update and remove Flatpak apps"
 
-# Only the system Herkos starts it: vilna-mcp-apps@<uid>, as the system user
+# Only the system Sandro starts it: vilna-mcp-apps@<uid>, as the system user
 # vilna-apps, whom polkit lets install, update and remove apps and nothing
-# else (mcp/apps/data/50-vilna-apps.rules). Herkos-lite has no module to run,
+# else (mcp/apps/data/50-vilna-apps.rules). Sandro-lite has no module to run,
 # so in the Flatpak these operations are not available.
 [launch]
 program = "vilna-mcp-apps"

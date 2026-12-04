@@ -4,12 +4,12 @@
  "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
  "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
 <!--
-  Herkos's own polkit actions (permissions.md 9.2). Gloxi asks Herkos for an
-  action; Herkos's window shows the person what and why; for what changes the
+  Sandro's own polkit actions (permissions.md 9.2). Gloxi asks Sandro for an
+  action; Sandro's window shows the person what and why; for what changes the
   whole computer, herkosd then asks polkit with one of these actions whether
   this person may (pkcheck, about the person's session agent). A password, if
   the defaults or the rules want one, is asked by the desktop's own polkit
-  window: Herkos never sees it.
+  window: Sandro never sees it.
 
   The owner annotation lets the user herkos (not root) ask polkit about
   another user's process for these actions only.

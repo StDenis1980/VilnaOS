@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Risk assessment: the level of an action, set by Herkos alone
+//! Risk assessment: the level of an action, set by Sandro alone
 //! (permissions.md 4). Mirrors `policy.py`.
 //!
 //! The model's opinion never enters here. The level comes from the tool
 //! manifest, may be raised by the tool's own MCP annotations, and is then
 //! raised by the modifiers of section 4.2. Nothing lowers it.
 //!
-//! The reasons are the English message ids of Herkos-lite, so the same
+//! The reasons are the English message ids of Sandro-lite, so the same
 //! translations (`locale/*.po`) serve both.
 
 use std::path::{Path, PathBuf};
@@ -18,7 +18,7 @@ use crate::manifest::{MAX_CALL_COMMANDS, Manifest, Operation, is_command};
 use crate::request::{ActionRequest, Resource};
 use crate::risk::Level;
 
-/// What Herkos knows about one Gloxi connection.
+/// What Sandro knows about one Gloxi connection.
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct SessionState {
     pub tainted: bool,
@@ -36,7 +36,7 @@ impl SessionState {
 }
 
 /// Why the level is higher than the manifest's. `msgid` is the English
-/// message id shared with Herkos-lite's translations; `args` fill its
+/// message id shared with Sandro-lite's translations; `args` fill its
 /// `{placeholders}` (a list is joined with "; ", each item translatable).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Raise {
@@ -58,7 +58,7 @@ impl Raise {
         Raise { msgid, args }
     }
 
-    /// The English text, as Herkos-lite shows it untranslated.
+    /// The English text, as Sandro-lite shows it untranslated.
     pub fn text(&self) -> String {
         let mut out = self.msgid.to_owned();
         for (k, v) in &self.args {
@@ -137,7 +137,7 @@ pub fn level_from_annotations(annotations: &Map<String, Value>) -> Level {
     }
 }
 
-/// The program's commands this call runs, or `None` if Herkos cannot read them.
+/// The program's commands this call runs, or `None` if Sandro cannot read them.
 ///
 /// `arguments[op.command_arg]` is one id, or a list (a batch) of ids or of
 /// tables whose `op.command_key` holds the id.
@@ -192,7 +192,7 @@ pub fn assess(
             level: Some(base),
             base: Some(base),
             operation: None,
-            raises: vec![Raise::plain("the tool has no Herkos manifest")],
+            raises: vec![Raise::plain("the tool has no Sandro manifest")],
             roots,
             known_tool: false,
         };
@@ -212,7 +212,7 @@ pub fn assess(
             None => {
                 base = Level::R4;
                 raises.push(Raise::plain(
-                    "Herkos cannot tell which of the program's commands this runs",
+                    "Sandro cannot tell which of the program's commands this runs",
                 ));
             }
             Some(commands) => {

@@ -273,15 +273,15 @@ def call(server, name, arguments):
 
 
 def test_hints_never_raise_an_operation_above_its_manifest_level():
-    # Herkos (policy.rs, level_from_annotations) treats openWorldHint and
+    # Sandro (policy.rs, level_from_annotations) treats openWorldHint and
     # destructiveHint as R3 and anything not read-only as R2, and raises the
-    # manifest's level to that. With openWorldHint on search, Herkos asked
+    # manifest's level to that. With openWorldHint on search, Sandro asked
     # before every search (seen in a VM, 2026-11-13).
     import tomllib
 
     manifest = REPO / "herkos/src/herkos/manifests/org.vilna.mcp.apps.toml"
     if not manifest.exists():
-        pytest.skip("the Herkos manifest is not in this tree (rpm build)")
+        pytest.skip("the Sandro manifest is not in this tree (rpm build)")
     ops = tomllib.loads(manifest.read_text())["operations"]
     order = ["R0", "R1", "R2", "R3", "R4"]
     for tool in TOOLS:

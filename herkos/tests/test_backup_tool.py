@@ -70,7 +70,7 @@ def test_restore_into_a_new_folder_inside_allowed_roots_is_r2(tmp_path):
     docs = tmp_path / "Documents"
     target = docs / "Restored"
     assert level("restore", [target], roots=[docs], target=str(target)) == Level.R2
-    # Elsewhere it is raised to R3, which Herkos-lite does not carry out.
+    # Elsewhere it is raised to R3, which Sandro-lite does not carry out.
     assert level("restore", [tmp_path / "x"], roots=[docs], target=str(tmp_path / "x")) == Level.R3
 
 
@@ -130,6 +130,6 @@ def test_end_to_end(gate):
     out = g.handle(request("run_now"), SessionState())
     assert out.code == "tool_error" and "no place" in out.message
 
-    # The person's actions are not for Gloxi in Herkos-lite.
+    # The person's actions are not for Gloxi in Sandro-lite.
     out = g.handle(request("configure_destination", place="/media/usb"), SessionState())
     assert out.code == "denied_level"

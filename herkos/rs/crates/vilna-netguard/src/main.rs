@@ -4,7 +4,7 @@
 //! It runs as root. `vilna-netguard watch` is the service
 //! (`vilna-netguard.service`): it keeps the nftables table in step with the
 //! person's decision and with the tunnels that are up. The other commands
-//! change the decision; only Herkos calls them, after the person confirmed
+//! change the decision; only Sandro calls them, after the person confirmed
 //! (ADR 0027, section 4), through its root tool unit.
 #![deny(
     clippy::unwrap_used,
@@ -312,7 +312,7 @@ fn table_present(paths: &Paths) -> bool {
 
 /// The service: apply whenever the script would change (a tunnel came up
 /// with a new server, the provider service started, a portal window ended,
-/// Herkos changed the decision). A failed apply is retried on the next tick.
+/// Sandro changed the decision). A failed apply is retried on the next tick.
 fn watch(paths: &Paths, every: Duration) -> Result<String, String> {
     let mut last = String::new();
     let mut portal = Portal::default();
@@ -347,7 +347,7 @@ struct Portal {
 const RECHECK_SECONDS: u64 = 15;
 
 /// One look at the captive-portal side of things: the person's window
-/// (Herkos), the automatic one (kill switch off, the network asks for a
+/// (Sandro), the automatic one (kill switch off, the network asks for a
 /// login), and the DNS of the network links that follows from both.
 fn portal_tick(paths: &Paths, state: &State, now: u64, portal: &mut Portal) -> Result<(), String> {
     let person = state.portal_open(now);

@@ -12,7 +12,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# The files tool goes through Herkos; without it Gloxi just chats.
+# The files tool goes through Sandro; without it Gloxi just chats.
 tools = ["herkos"]
 # Voice on this computer (ADR 0015): speech recognition and synthesis. In the
 # Flatpak it is always there; without it Gloxi has no microphone button.
@@ -32,7 +32,7 @@ dev = [
     "pytest>=8",
     "ruff>=0.6",
     "herkos",
-    # The tool servers, for the end-to-end tests through Herkos.
+    # The tool servers, for the end-to-end tests through Sandro.
     "vilna-mcp-files",
     "vilna-mcp-backup",
     "vilna-backup",

@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Conformance tests for any Herkos: they start it as a program and talk to it
+"""Conformance tests for any Sandro: they start it as a program and talk to it
 only through its socket, the way Gloxi does (ADR 0003, ADR 0005).
 
-    uv run pytest conformance                                  # Herkos-lite
+    uv run pytest conformance                                  # Sandro-lite
     HERKOS_SERVE="rs/target/debug/herkosd serve --confirm deny" \\
-        uv run pytest conformance                              # Herkos in Rust
+        uv run pytest conformance                              # Sandro in Rust
 
 The program gets private XDG folders and a config that allows one folder and
 turns the Keros model off. It must answer "no" to every confirmation
@@ -36,7 +36,7 @@ def serve_command() -> list[str]:
 
 
 @dataclass
-class Herkos:
+class Sandro:
     socket: Path
     docs: Path
     state: Path
@@ -146,12 +146,12 @@ def start_herkos(tmp_path: Path, extra_args=(), extra_env=None):
     while not path.exists():
         if proc.poll() is not None:
             err = proc.stderr.read().decode(errors="replace") if proc.stderr else ""
-            pytest.fail(f"Herkos exited with {proc.returncode}: {err}")
+            pytest.fail(f"Sandro exited with {proc.returncode}: {err}")
         if time.monotonic() > deadline:
             proc.kill()
-            pytest.fail("Herkos did not create its socket in 20 s")
+            pytest.fail("Sandro did not create its socket in 20 s")
         time.sleep(0.05)
-    yield Herkos(path, docs, tmp_path / "state", proc, env)
+    yield Sandro(path, docs, tmp_path / "state", proc, env)
     proc.terminate()
     try:
         proc.wait(5)
@@ -170,7 +170,7 @@ def herkos(tmp_path: Path):
 
 @pytest.fixture
 def with_agent(tmp_path: Path):
-    """Herkos that asks a scripted window; the window answers what the test says."""
+    """Sandro that asks a scripted window; the window answers what the test says."""
     agent_dir = tmp_path / "agent"
     agent_dir.mkdir()
     script = agent_dir / "window"
@@ -183,7 +183,7 @@ def with_agent(tmp_path: Path):
 
 
 @pytest.fixture
-def client(herkos: Herkos):
+def client(herkos: Sandro):
     c = Client(herkos.socket)
     yield c
     c.close()

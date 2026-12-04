@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Minimal MCP client over stdio: Herkos starts a tool server and calls it.
+//! Minimal MCP client over stdio: Sandro starts a tool server and calls it.
 //! Mirrors `mcp_client.py`.
 //!
-//! Herkos, not Gloxi, owns the tool processes (permissions.md 9.5). One
+//! Sandro, not Gloxi, owns the tool processes (permissions.md 9.5). One
 //! request at a time per server; a server that dies, is slow or answers
 //! nonsense is stopped and the call fails, which is a denial for Gloxi, never
-//! a bypass. Herkos then starts a fresh server for the next request, at most
+//! a bypass. Sandro then starts a fresh server for the next request, at most
 //! once per `RETRY_AFTER`; the broken one never answers again.
 
 use std::collections::BTreeMap;
@@ -25,7 +25,7 @@ use crate::gate::Tools;
 pub const MCP_PROTOCOL_VERSION: &str = "2025-06-18";
 const MAX_RESPONSE: usize = 16 * 1024 * 1024;
 pub const CALL_TIMEOUT: Duration = Duration::from_secs(60);
-/// How often Herkos tries to start again a tool that stopped.
+/// How often Sandro tries to start again a tool that stopped.
 pub const RETRY_AFTER: Duration = Duration::from_secs(30);
 
 enum Line {
@@ -34,7 +34,7 @@ enum Line {
 }
 
 struct Running {
-    /// The server process, when this Herkos started it itself (else systemd did).
+    /// The server process, when this Sandro started it itself (else systemd did).
     child: Option<Child>,
     stdin: Box<dyn Write + Send>,
     lines: Receiver<Line>,
@@ -68,7 +68,7 @@ pub struct McpStdio {
     entries: BTreeMap<String, Value>,
 }
 
-/// Read lines on a thread of their own, so a silent server cannot hang Herkos.
+/// Read lines on a thread of their own, so a silent server cannot hang Sandro.
 fn reader(stdout: impl Read + Send + 'static) -> Receiver<Line> {
     let (tx, rx) = sync_channel(4);
     thread::spawn(move || {
@@ -342,7 +342,7 @@ pub fn launch_args(
     Some(args)
 }
 
-/// The tool servers this Herkos started, by tool name.
+/// The tool servers this Sandro started, by tool name.
 pub struct McpTools {
     tools: Vec<(String, Slot)>,
     retry_after: Duration,

@@ -30,7 +30,7 @@
   "gloxi_lead": "GNOME DI asistentas, kuris kalbasi su modeliu jūsų kompiuteryje ir veikia tik jums leidus.",
   "gloxi_icon_alt": "Gloxi piktograma",
   "gloxi_local_h": "Numatytai vietoje",
-  "gloxi_local_p": "Jūsų kompiuteryje veikia nedidelis kalbos modelis. Be debesies niekas, ką rašote, iš jo neišeina.",
+  "gloxi_local_p": "Jūsų kompiuteryje veikia nedidelis kalbos modelis. Be debesies niekas, ką rašote, iš jo neišeina. Atsisiuntus modelį, Gloxi veikia be interneto, be prenumeratos ir be mokesčio už kiekvieną užklausą.",
   "gloxi_cloud_h": "Debesis tik su jūsų raktu",
   "gloxi_cloud_p": "Galite prijungti bet kurią su OpenAI suderinamą paslaugą savo raktu. Asmens duomenys užmaskuojami, prieš paliekant kompiuterį.",
   "gloxi_asks_h": "Pirmiausia klausia",

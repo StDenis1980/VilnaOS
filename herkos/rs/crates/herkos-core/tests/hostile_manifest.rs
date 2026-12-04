@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Hostile manifests for herkos-core: every manifest here is written by
-//! someone who wants Herkos to panic, to run out of stack, or to accept an
+//! someone who wants Sandro to panic, to run out of stack, or to accept an
 //! operation that is broader than its limits allow. Only the public API is
 //! used, the way herkosd and its catalogue use it.
 //!
@@ -210,7 +210,7 @@ fn assert_holds_limits(m: &Manifest) {
     }
 }
 
-// --- The manifests Herkos ships -------------------------------------------
+// --- The manifests Sandro ships -------------------------------------------
 
 #[test]
 fn every_builtin_manifest_keeps_the_limits() {
@@ -459,7 +459,7 @@ fn a_table_built_in_code_is_checked_like_text() {
 
 // --- Names ----------------------------------------------------------------
 
-/// Names Herkos must never take for a tool or an operation.
+/// Names Sandro must never take for a tool or an operation.
 fn hostile_names() -> Vec<String> {
     let mut names: Vec<String> = [
         "",

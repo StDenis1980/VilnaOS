@@ -6,7 +6,7 @@ encrypted, ADR 0027 section 5.) Proton VPN is offered first (it has a
 free plan), Mullvad for the most anonymity. Gloxi never sees the person's
 account: it only opens the provider's own app, or Proton's sign-up page,
 and the person signs in there. When a tunnel is up, Gloxi offers the kill
-switch of Vilna (Herkos tool ``org.vilna.mcp.vpn``, R2).
+switch of Vilna (Sandro tool ``org.vilna.mcp.vpn``, R2).
 
 Like the backup talk it is a fixed script, not the model: the choices must
 be the same for everyone. If the person says "later", Gloxi asks once more
@@ -299,10 +299,10 @@ class VpnIntro:
     def _call(self, operation: str, arguments: dict, reason: str) -> dict[str, Any]:
         try:
             answer = self.request(operation, arguments, reason, [])
-        except Exception as e:  # Herkos is not running, the socket broke
-            raise IntroStopped(_("Herkos, the permission service, is not available")) from e
+        except Exception as e:  # Sandro is not running, the socket broke
+            raise IntroStopped(_("Sandro, the permission service, is not available")) from e
         if not isinstance(answer, dict):
-            raise IntroStopped(_("Herkos sent an answer Gloxi does not understand"))
+            raise IntroStopped(_("Sandro sent an answer Gloxi does not understand"))
         if answer.get("decision") != "allowed" or answer.get("code") != "allowed":
             raise IntroStopped(str(answer.get("message") or answer.get("code") or "denied"))
         result = answer.get("result")
@@ -343,7 +343,7 @@ def mark_handed(choice: str, path: Path | None = None) -> None:
 
 
 def vpn_intro(enabled: bool) -> VpnIntro | None:
-    """The talk wired to the real Herkos, or None if tools are off or Herkos is missing.
+    """The talk wired to the real Sandro, or None if tools are off or Sandro is missing.
 
     The Flatpak has no VPN tool (the kill switch is part of Vilna), so no talk there.
     """

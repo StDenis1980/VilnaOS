@@ -7,7 +7,7 @@ from gloxi.people import Person, Sync, gloxi_users, people, system_toml
 
 PASSWD = """\
 root:x:0:0:root:/root:/bin/bash
-herkos:x:476:476:Herkos permission gate:/var/lib/herkos:/usr/sbin/nologin
+herkos:x:476:476:Sandro permission gate:/var/lib/herkos:/usr/sbin/nologin
 gdm:x:477:477:Gnome Display Manager daemon:/var/lib/gdm:/usr/sbin/nologin
 bohdan:x:1000:100:Bohdan:/home/bohdan:/bin/bash
 anna:x:1001:100:Anna:/home/anna:/usr/bin/zsh

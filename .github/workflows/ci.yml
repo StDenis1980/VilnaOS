@@ -297,7 +297,7 @@ jobs:
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run pytest
-      - name: Conformance tests against Herkos-lite
+      - name: Conformance tests against Sandro-lite
         run: uv run pytest conformance
 
   herkos-rs:

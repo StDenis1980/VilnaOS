@@ -3,7 +3,7 @@
 
     vilna-mcp-apps [--memory]
 
-Started by the system Herkos, never by Gloxi directly (ADR 0012): Herkos
+Started by the system Sandro, never by Gloxi directly (ADR 0012): Sandro
 decides whether an operation may run and asks the person before every
 install, update or removal; this server only does it. ``--memory`` uses a
 small catalogue in memory instead of Flatpak, for tests and demos.
@@ -54,7 +54,7 @@ def _tool(name, description, props, required, **annotations):
     }
 
 
-# Herkos reads these hints as a floor for the level (openWorldHint and
+# Sandro reads these hints as a floor for the level (openWorldHint and
 # destructiveHint mean R3), so a read must not carry openWorldHint: search
 # would then ask the person every time (seen in a VM, 2026-11-13). The
 # manifest org.vilna.mcp.apps.toml says R0 for reads and R3 for changes.

@@ -1,4 +1,14 @@
 -------------------------------------------------------------------
+Fri Dec  4 09:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.5: vilna-login.jpg made again: the darkened gold sun of Сонце made a
+  muddy brown glow behind the password field (VM check, 2026-11-24).
+  The blurred picture is now mapped by its lightness onto night blues,
+  so the ring is a calm cornflower dusk, the colour of the focused
+  field. White text in the middle keeps at least 7.4:1. Made by
+  tools/make_login_background.py.
+
+-------------------------------------------------------------------
 Tue Dec  1 22:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.4: the Vilna sign moves to the bottom left corner of every
