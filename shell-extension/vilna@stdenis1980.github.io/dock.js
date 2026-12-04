@@ -179,6 +179,18 @@ export class Dock {
         this._settings.set_boolean('gloxi-panel-open', false);
     }
 
+    // A question from the widget card: opens the panel and asks it there.
+    // False when the panel is off (gloxi-dock), so the card asks the app.
+    ask(text) {
+        if (!this._settings.get_boolean('gloxi-dock'))
+            return false;
+        this._settings.set_boolean('gloxi-panel-open', true);
+        if (!this._view)
+            return false;
+        this._view.ask(text).catch(e => console.warn(`Vilna Gloxi panel: ${e.message}`));
+        return true;
+    }
+
     _sync() {
         const on = this._settings.get_boolean('gloxi-dock');
         this._syncButton(on);
