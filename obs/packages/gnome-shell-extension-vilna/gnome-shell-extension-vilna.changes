@@ -1,4 +1,18 @@
 -------------------------------------------------------------------
+Fri Dec  4 12:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.24: desktop widgets, stage 3: the modes of the panel (decisions of
+  Denys, 4.12.2026). widgets-mode: always (on the desktop under the
+  windows; widgets-above-windows draws it over them), hidden (only a
+  «tiles» tab on the left edge, with the panel's own background) and
+  compact (a narrow strip with the time, the weather, the next event
+  and Копії, which windows keep clear of). The tab, the strip or
+  Super+W (widgets-key) slide the panel out over the windows and give
+  it the keyboard; Escape or a click outside puts it back.
+  widgets-reveal-on-hover opens it when the pointer reaches the tab or
+  the strip. A «Panel» group in the settings, in the 15 languages.
+
+-------------------------------------------------------------------
 Fri Dec  4 11:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.23: desktop widgets, stage 2: the look (request of Denys,

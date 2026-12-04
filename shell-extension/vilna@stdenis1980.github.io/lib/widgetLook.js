@@ -124,6 +124,20 @@ export function widgetStylesheet(stored) {
         out.push(`${root} .vilna-widget-clock:focus {\n  border: 2px solid ${rgba(ACCENT, 1)};\n}`);
         if (halo)
             out.push(`${root} .vilna-widget {\n  text-shadow: 0 0 6px ${rgba(c.halo, 0.95)};\n}`);
+        // Out over the windows (widgetPanel.js): the cards get a shadow.
+        out.push(`${root}.vilna-widgets-raised .vilna-widget {\n  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);\n}`);
+        // The hidden panel's tab has the panel's own background: with a
+        // clear panel only its icon shows, accent blue with a halo.
+        out.push(`.${scheme} .vilna-widgets-tab {\n  background-color: ${rgba(c.panel, panel)};\n` +
+            `  border-radius: 0 ${radius}px ${radius}px 0;\n}`);
+        out.push(`.${scheme} .vilna-widgets-tab:hover, .${scheme} .vilna-widgets-tab:focus {\n` +
+            `  background-color: ${rgba(c.panel, Math.max(panel, 0.5))};\n}`);
+        out.push(`.${scheme} .vilna-widgets-tab .vilna-widgets-tab-icon {\n  color: ${rgba(ACCENT, 1)};\n` +
+            `  icon-shadow: 0 0 4px ${rgba(c.halo, 0.9)};\n}`);
+        // The compact strip is a card of its own: it sits over the windows'
+        // edge, so it keeps the cards' glass and border.
+        out.push(`.${scheme} .vilna-widgets-strip {\n  background-color: ${rgba(c.glass, Math.max(card, 0.6))};\n` +
+            `  border: ${border};\n  border-radius: ${radius}px;\n}`);
     }
     if (look.font)
         out.push(`.vilna-widgets .vilna-widget {\n  font-family: "${look.font}";\n}`);

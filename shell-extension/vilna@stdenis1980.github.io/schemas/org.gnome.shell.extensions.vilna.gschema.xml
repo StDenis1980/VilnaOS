@@ -193,6 +193,31 @@
       <summary>Width of the widget column</summary>
       <description>300, 340 or 400 px.</description>
     </key>
+    <key name="widgets-mode" type="s">
+      <choices>
+        <choice value="always"/>
+        <choice value="hidden"/>
+        <choice value="compact"/>
+      </choices>
+      <default>'always'</default>
+      <summary>How the widget panel shows</summary>
+      <description>always: on the desktop, under the windows (or over them with widgets-above-windows); hidden: only a tab on the left edge, which slides the panel out over the windows; compact: a narrow strip with the time, the weather, the next event and Копії, which opens the panel. The widgets key turns the panel off altogether.</description>
+    </key>
+    <key name="widgets-above-windows" type="b">
+      <default>false</default>
+      <summary>Draw the always visible panel over the windows</summary>
+      <description>Only for widgets-mode always. Windows do not move out of its way.</description>
+    </key>
+    <key name="widgets-reveal-on-hover" type="b">
+      <default>false</default>
+      <summary>Open the hidden panel when the pointer reaches the tab or the strip</summary>
+      <description>For widgets-mode hidden and compact; the panel closes again when the pointer leaves it.</description>
+    </key>
+    <key name="widgets-key" type="as">
+      <default>['&lt;Super&gt;w']</default>
+      <summary>Key that shows or hides the widget panel</summary>
+      <description>Opens and closes the hidden or compact panel; brings an always visible panel over the windows, or puts away one that is over them already.</description>
+    </key>
     <key name="clock-alarm" type="b">
       <default>true</default>
       <summary>Next alarm on the clock card</summary>
