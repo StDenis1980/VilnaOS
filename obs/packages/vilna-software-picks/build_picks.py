@@ -9,7 +9,11 @@ Reads ``picks.toml`` and writes two files:
   Flathub metadata of each picked app:
   - ``GnomeSoftware::DeploymentFeatured`` = selector, so the app can appear
     in the Vilna section on the Explore page;
-  - the ``Featured`` category, so it is highlighted on its category page;
+  - the ``X-Vilna-Pick-<category>`` category, so it is highlighted under
+    «Вибране» of its own section and of no other: a section's «Вибране» in
+    the Vilna GNOME Software asks for this category alone, so an app whose
+    Flathub categories also touch another section (Boxes is an
+    ``Emulator``, which is in «Ігри») is not shown there (Denys, 2026-12-04);
   - ``Vilna::Pick`` = the pick's category, which Gloxi and the Sandro
     dialog read to know an app is in the picks (ADR 0012, points 5 and 6).
   Apps installed by default get only ``Vilna::Pick``.
@@ -162,6 +166,14 @@ def validate(data: dict, defaults: list[str] | None = None) -> list[str]:
     return problems
 
 
+def pick_category(section: str) -> str:
+    """The AppStream category that puts a pick under «Вибране» of its section.
+
+    vilna-store-sections.py in the gnome-software package builds the same
+    name for the section's «Featured» subcategory."""
+    return f"X-Vilna-Pick-{section}"
+
+
 def render_xml(data: dict) -> str:
     selector = data["section"]["selector"]
     lines = [
@@ -182,7 +194,7 @@ def render_xml(data: dict) -> str:
         lines.append("    </custom>")
         if not app["default"]:
             lines.append("    <categories>")
-            lines.append("      <category>Featured</category>")
+            lines.append(f"      <category>{escape(pick_category(app['category']))}</category>")
             lines.append("    </categories>")
         lines.append("  </component>")
     lines.append("</components>")

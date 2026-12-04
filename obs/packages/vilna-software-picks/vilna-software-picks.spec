@@ -6,7 +6,7 @@
 #
 
 Name:           vilna-software-picks
-Version:        0.6
+Version:        0.7
 Release:        0
 Summary:        «Recommended by Vilna» apps in GNOME Software
 License:        GPL-3.0-or-later

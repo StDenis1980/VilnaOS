@@ -27,7 +27,7 @@
 %global upstream_version 51.1
 
 Name:           gnome-software
-Version:        %{upstream_version}+vilna7
+Version:        %{upstream_version}+vilna8
 Release:        0
 Summary:        GNOME Software Store
 License:        GPL-2.0-or-later
@@ -81,6 +81,8 @@ BuildRequires:  pkgconfig(xmlb) >= 0.3.22
 Requires:       fwupd
 # The marks of the store's sections (vilna-store-<id>-symbolic).
 Requires:       vilna-icon-theme >= 0.6
+# «Вибране» of each section asks for the category vilna-software-picks gives.
+Requires:       vilna-software-picks >= 0.7
 Requires:       iso-codes
 # The layouts a search is retried in; without them it only finds what was typed.
 Recommends:     xkeyboard-config

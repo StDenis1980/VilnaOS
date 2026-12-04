@@ -76,7 +76,7 @@ class RealPicks(unittest.TestCase):
         self.assertIsNone(firefox.find("custom/value[@key='GnomeSoftware::DeploymentFeatured']"))
         self.assertIsNone(firefox.find("categories"))
         gimp = by_id["org.gimp.GIMP"]
-        self.assertEqual(gimp.findtext("categories/category"), "Featured")
+        self.assertEqual(gimp.findtext("categories/category"), "X-Vilna-Pick-creativity")
 
 
 class Rules(unittest.TestCase):

@@ -1,4 +1,11 @@
 -------------------------------------------------------------------
+Fri Dec  4 13:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 51.1+vilna8: «Вибране» of a section shows only the picks of
+  that section (category X-Vilna-Pick-<section> from vilna-software-picks
+  0.7), so Boxes and Bottles leave «Ігри» (decision of Denys, 2026-12-04).
+
+-------------------------------------------------------------------
 Fri Dec  4 12:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Version 51.1+vilna7: in the dark style the section marks of the side

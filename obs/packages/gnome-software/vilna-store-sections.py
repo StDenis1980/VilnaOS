@@ -131,7 +131,11 @@ def c_map(s: dict) -> str:
     return (
         f"static const GsDesktopMap {name}[] = {{\n"
         f"\t{{ \"all\", NC_({c_str(ctx)}, \"All\"),\n\t\t{{ {cats('')} }} }},\n"
-        f"\t{{ \"featured\", NC_({c_str(ctx)}, \"Featured\"),\n\t\t{{ {cats('::Featured')} }} }},\n"
+        # «Вибране»: only the picks of this very section (vilna-software-picks
+        # gives each pick X-Vilna-Pick-<section>), not every pick that also
+        # carries one of its categories (Denys, 2026-12-04: Boxes and Bottles
+        # out of «Ігри»).
+        f"\t{{ \"featured\", NC_({c_str(ctx)}, \"Featured\"),\n\t\t{{ {c_str('X-Vilna-Pick-' + s['id'])}, NULL }} }},\n"
         "\t{ NULL }\n"
         "};\n\n"
     )

@@ -245,6 +245,23 @@ class GnomeSoftwareSections(unittest.TestCase):
         # accessible name would fail the build in %prep.
         self.assertEqual(set(store_sections.SECTIONS_LABEL), set(store_sections.LANGUAGES))
 
+    def test_featured_shows_only_the_picks_of_its_own_section(self) -> None:
+        # Boxes is a development pick with the Flathub category Emulator,
+        # which belongs to «Ігри»; it must not land under «Ігри → Вибране».
+        sys.path.insert(0, str(PICKS.parent))
+        import build_picks
+        data = build_picks.load(PICKS)
+        boxes = next(a for a in data["app"] if a["id"] == "org.gnome.Boxes")
+        boxes_mark = build_picks.pick_category(boxes["category"])
+        sections = store_sections.load_sections(STORE_DIR / "sections.toml")
+        games = next(s for s in sections if s["id"] == "games")
+        self.assertIn("Emulator", games["categories"])
+        featured = store_sections.c_map(games).split('"featured"')[1]
+        self.assertNotIn(f'"{boxes_mark}"', featured)
+        self.assertIn(f'"{build_picks.pick_category("games")}"', featured)
+        for cat in games["categories"]:
+            self.assertNotIn(f'"{cat}::Featured"', featured)
+
     def test_po_name_only_where_vilna_has_one(self) -> None:
         entry = '#: src/gs-shell.ui:35\nmsgid "Software"\nmsgstr "{}"\n\nmsgctxt "x"\nmsgid "Software"\nmsgstr "y"\n'
         with tempfile.TemporaryDirectory() as tmp:

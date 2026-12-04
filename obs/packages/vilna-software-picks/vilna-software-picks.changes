@@ -1,4 +1,11 @@
 -------------------------------------------------------------------
+Fri Dec  4 13:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 0.7: a pick gets the category X-Vilna-Pick-<section> instead of
+  Featured, so it is highlighted only in its own section of the store
+  (Boxes and Bottles no longer under «Ігри», Denys 2026-12-04).
+
+-------------------------------------------------------------------
 Fri Dec  4 08:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Version 0.6: the picks follow the 10 sections of the «Крамниця» store
