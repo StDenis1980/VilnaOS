@@ -7,7 +7,8 @@ tracked text file is searched for ``herkos`` in any case; a hit is an error
 unless the file is in ``ALLOWED`` (with the reason) or is a ``.changes``
 file, whose old entries are history and are not rewritten.
 
-Run: python3 tools/check_old_name.py   (exit code 1 on an error)
+Run: python3 tools/check_old_name.py
+Exit code: 0 all good, 1 the old name was found, 2 git could not list the files.
 """
 
 from __future__ import annotations
@@ -70,7 +71,12 @@ def tracked_texts(root: Path = ROOT) -> dict[str, str]:
 
 
 def main() -> int:
-    found = problems(tracked_texts())
+    try:
+        texts = tracked_texts(ROOT)
+    except (OSError, subprocess.CalledProcessError) as err:
+        print(f"cannot list files with git ls-files: {err}", file=sys.stderr)
+        return 2
+    found = problems(texts)
     for line in found:
         print(line)
     print(f"{len(found)} error(s)")

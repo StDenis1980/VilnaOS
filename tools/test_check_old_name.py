@@ -33,6 +33,27 @@ class ProblemsTests(unittest.TestCase):
     def test_the_new_name_is_fine(self) -> None:
         self.assertEqual(con.problems({"a.md": "Sandro asks; sandrod"}), [])
 
+    def test_outside_a_git_repository_it_says_so_and_exits_2(self) -> None:
+        import contextlib
+        import io
+        import os
+        import tempfile
+
+        old = Path.cwd()
+        err = io.StringIO()
+        with tempfile.TemporaryDirectory() as tmp:
+            orig = con.ROOT
+            con.ROOT = Path(tmp)
+            try:
+                os.chdir(tmp)
+                with contextlib.redirect_stderr(err):
+                    code = con.main()
+            finally:
+                os.chdir(old)
+                con.ROOT = orig
+        self.assertEqual(code, 2)
+        self.assertIn("git ls-files", err.getvalue())
+
     def test_the_repository_has_no_old_name_left(self) -> None:
         self.assertEqual(con.problems(con.tracked_texts()), [])
 
