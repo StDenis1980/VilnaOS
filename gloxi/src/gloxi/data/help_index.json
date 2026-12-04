@@ -760,7 +760,7 @@
       "heading": "Ve výchozím stavu lokálně",
       "lang": "cs",
       "path": "site/src/i18n/cs.json",
-      "text": "Na vašem počítači běží malý jazykový model. Bez cloudu nic z toho, co napíšete, počítač neopustí."
+      "text": "Na vašem počítači běží malý jazykový model. Bez cloudu nic z toho, co napíšete, počítač neopustí. Jakmile je model stažený, Gloxi funguje bez internetu, bez předplatného a bez poplatku za každý dotaz."
     },
     {
       "heading": "Vilna Blavet",
@@ -1018,7 +1018,7 @@
       "heading": "Standardmäßig lokal",
       "lang": "de",
       "path": "site/src/i18n/de.json",
-      "text": "Ein kleines Sprachmodell läuft auf deinem Computer. Ohne Cloud verlässt nichts, was du schreibst, deinen Rechner."
+      "text": "Ein kleines Sprachmodell läuft auf deinem Computer. Ohne Cloud verlässt nichts, was du schreibst, deinen Rechner. Ist das Modell einmal heruntergeladen, arbeitet Gloxi ohne Internet, ohne Abo und ohne Gebühr pro Anfrage."
     },
     {
       "heading": "Update schiefgegangen? Es geht zurück",
@@ -1240,7 +1240,7 @@
       "heading": "Local by default",
       "lang": "en",
       "path": "site/src/i18n/en.json",
-      "text": "A small language model runs on your computer. Without the cloud, nothing you write leaves it."
+      "text": "A small language model runs on your computer. Without the cloud, nothing you write leaves it. Once the model is downloaded, Gloxi works without the internet, with no subscription and no fee per request."
     },
     {
       "heading": "Names and logos",
@@ -1522,7 +1522,7 @@
       "heading": "Local por defecto",
       "lang": "es",
       "path": "site/src/i18n/es.json",
-      "text": "Un modelo de lenguaje pequeño funciona en tu ordenador. Sin la nube, nada de lo que escribes sale de él."
+      "text": "Un modelo de lenguaje pequeño funciona en tu ordenador. Sin la nube, nada de lo que escribes sale de él. Una vez descargado el modelo, Gloxi funciona sin internet, sin suscripción y sin pagar por cada petición."
     },
     {
       "heading": "Nada sin tu permiso",
@@ -1840,7 +1840,7 @@
       "heading": "Local par défaut",
       "lang": "fr",
       "path": "site/src/i18n/fr.json",
-      "text": "Un petit modèle de langue tourne sur votre ordinateur. Sans le cloud, rien de ce que vous écrivez n'en sort."
+      "text": "Un petit modèle de langue tourne sur votre ordinateur. Sans le cloud, rien de ce que vous écrivez n'en sort. Une fois le modèle téléchargé, Gloxi fonctionne sans internet, sans abonnement et sans frais par requête."
     },
     {
       "heading": "Mentions légales",
@@ -2146,7 +2146,7 @@
       "heading": "Locale per impostazione predefinita",
       "lang": "it",
       "path": "site/src/i18n/it.json",
-      "text": "Un piccolo modello linguistico gira sul tuo computer. Senza il cloud, niente di ciò che scrivi ne esce."
+      "text": "Un piccolo modello linguistico gira sul tuo computer. Senza il cloud, niente di ciò che scrivi ne esce. Una volta scaricato il modello, Gloxi funziona senza internet, senza abbonamento e senza costi per ogni richiesta."
     },
     {
       "heading": "Modifiche",
@@ -2476,7 +2476,7 @@
       "heading": "Numatytai vietoje",
       "lang": "lt",
       "path": "site/src/i18n/lt.json",
-      "text": "Jūsų kompiuteryje veikia nedidelis kalbos modelis. Be debesies niekas, ką rašote, iš jo neišeina."
+      "text": "Jūsų kompiuteryje veikia nedidelis kalbos modelis. Be debesies niekas, ką rašote, iš jo neišeina. Atsisiuntus modelį, Gloxi veikia be interneto, be prenumeratos ir be mokesčio už kiekvieną užklausą."
     },
     {
       "heading": "Nuorodos",
@@ -2662,7 +2662,7 @@
       "heading": "Domyślnie lokalnie",
       "lang": "pl",
       "path": "site/src/i18n/pl.json",
-      "text": "Mały model językowy działa na Twoim komputerze. Bez chmury nic, co piszesz, go nie opuszcza."
+      "text": "Mały model językowy działa na Twoim komputerze. Bez chmury nic, co piszesz, go nie opuszcza. Po pobraniu modelu Gloxi działa bez internetu, bez abonamentu i bez opłat za każde zapytanie."
     },
     {
       "heading": "Gloxi",
@@ -3058,7 +3058,7 @@
       "heading": "Local în mod implicit",
       "lang": "ro",
       "path": "site/src/i18n/ro.json",
-      "text": "Un model de limbaj mic rulează pe calculatorul tău. Fără cloud, nimic din ce scrii nu iese de acolo."
+      "text": "Un model de limbaj mic rulează pe calculatorul tău. Fără cloud, nimic din ce scrii nu iese de acolo. După ce modelul este descărcat, Gloxi funcționează fără internet, fără abonament și fără plată pentru fiecare cerere."
     },
     {
       "heading": "Modificări",
@@ -3334,7 +3334,7 @@
       "heading": "Локально за замовчуванням",
       "lang": "uk",
       "path": "site/src/i18n/uk.json",
-      "text": "Мала мовна модель працює на вашому комп'ютері. Без хмари ніщо з написаного вами його не покидає."
+      "text": "Мала мовна модель працює на вашому комп'ютері. Без хмари ніщо з написаного вами його не покидає. Коли модель завантажено, Gloxi працює без інтернету, без підписки й без оплати за кожен запит."
     },
     {
       "heading": "Можна вивчати, змінювати й передавати далі",
