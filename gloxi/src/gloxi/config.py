@@ -32,6 +32,9 @@ environment variables. The config file lives at
     [chat]
     help = "off"                 # off | inline: Vilna help with questions about Vilna
     language_hint = "off"        # off | inline: remind the model of the person's language
+
+    [language]
+    langid = false               # gloxi.langid tells the person's language (D110); off: old guess
 """
 
 from __future__ import annotations
@@ -132,6 +135,8 @@ class Settings:
     chat_language_hint: str = "off"
     # Start the bundled llama-server (engine.py) when nothing answers at local.url.
     start_server: bool = True
+    # gloxi.langid instead of the three older guesses (D110); off until measured.
+    langid: bool = False
 
 
 def config_path(env: dict[str, str] | None = None) -> Path:
@@ -162,6 +167,7 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
     router = _table(data, "router", path)
     tools = _table(data, "tools", path)
     chat = _table(data, "chat", path)
+    language = _table(data, "language", path)
 
     local_endpoint = ModelEndpoint(
         url=_url(_get(env, "GLOXI_LOCAL_URL", local, "url", DEFAULT_LOCAL_URL), "[local] url"),
@@ -224,6 +230,7 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
         chat_help=chat_help,
         chat_language_hint=chat_hint,
         start_server=_flag(_get(env, "GLOXI_START_SERVER", local, "start_server", True)),
+        langid=_flag(_get(env, "GLOXI_LANGID", language, "langid", False)),
     )
 
 

@@ -640,7 +640,7 @@ def test_the_config_file_turns_the_flag_on_once_config_knows_it(monkeypatch, tmp
         pytest.skip("config.py without the proposed [language] langid (diff not applied)")
     langid._config_flag.cache_clear()
     (tmp_path / "gloxi").mkdir()
-    (tmp_path / "gloxi" / "config.toml").write_text("[language]\nlangid = true\n")
+    (tmp_path / "gloxi" / "config.toml").write_text("[language]\nlangid = true\n", encoding="utf-8")
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
     try:
         assert langid.enabled({}) is True

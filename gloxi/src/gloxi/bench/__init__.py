@@ -28,6 +28,7 @@ from importlib import resources
 from pathlib import Path
 from statistics import median
 
+from gloxi import langid
 from gloxi.config import DEFAULT_SYSTEM_PROMPT, TOOLS_PICKERS
 from gloxi.llm import ChatClient, Message, ModelError
 
@@ -226,8 +227,15 @@ _VOCAB = {lang: set(common.split()) for lang, common in _WORDS.items()}
 _SHARED = Counter(w for vocab in _VOCAB.values() for w in vocab)
 
 
+def _use_langid() -> bool:
+    """D110: with ``[language] langid`` (GLOXI_LANGID) on, gloxi.langid guesses."""
+    return langid.enabled()
+
+
 def guess_language(text: str) -> str | None:
     """One of LANGUAGES, or None when there is nothing to go by."""
+    if _use_langid():
+        return langid.guess(text)
     if cyrillic_share(text) >= 0.6:
         return "uk"
     low = text.lower()
