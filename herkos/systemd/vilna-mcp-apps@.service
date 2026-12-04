@@ -1,13 +1,13 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # The "programs" tool (ADR 0012) for the person with uid %i, started by the
-# system Herkos (50-herkos.rules) and called only after the person said yes
+# system Sandro (50-herkos.rules) and called only after the person said yes
 # to each install, update or removal. Flatpak apps are installed for the
 # whole computer, so it runs as the system user vilna-apps (package
 # vilna-mcp-apps), not as the person and not as Gloxi: flatpak-system-helper
 # asks polkit, and polkit lets vilna-apps install, update and remove apps
 # from Flathub and Vilna only (50-vilna-apps.rules).
 [Unit]
-Description=Programs tool of Herkos for uid %i
+Description=Programs tool of Sandro for uid %i
 ConditionPathExists=/run/herkos-tools/%i/apps.sock
 
 [Service]

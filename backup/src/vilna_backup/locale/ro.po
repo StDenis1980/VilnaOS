@@ -56,8 +56,8 @@ msgstr "Tot dosarul personal"
 msgid "Chosen by you"
 msgstr "Alese de dumneavoastră"
 
-msgid "Settings, Gloxi, Herkos, passwords"
-msgstr "Setări, Gloxi, Herkos, parole"
+msgid "Settings, Gloxi, Sandro, passwords"
+msgstr "Setări, Gloxi, Sandro, parole"
 
 msgid "Also Documents, Desktop and Pictures"
 msgstr "Și Documente, Birou și Imagini"

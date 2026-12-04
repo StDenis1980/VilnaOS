@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # The backup tool (ADR 0007) for the person with uid %i, started by the
-# system Herkos (50-herkos.rules). It runs vilna-backup as the person:
+# system Sandro (50-herkos.rules). It runs vilna-backup as the person:
 # the backup keys and settings are theirs.
 [Unit]
-Description=Backup tool of Herkos for uid %i
+Description=Backup tool of Sandro for uid %i
 ConditionPathExists=/run/herkos-tools/%i/backup.sock
 
 [Service]

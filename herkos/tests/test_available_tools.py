@@ -36,7 +36,7 @@ def test_lists_what_the_manifest_allows_and_the_server_has(env: Env):
     # Backup is not running; files is.
     assert [t["tool"] for t in listed] == ["org.vilna.mcp.files"]
     assert listed[0]["description"] == "Files in the folders the user allowed"
-    # delete is R3, above Herkos-lite's R2; search is not on the server;
+    # delete is R3, above Sandro-lite's R2; search is not on the server;
     # chmod is on the server but not in the manifest.
     assert names(listed) == ["read", "write"]
     assert listed[0]["operations"][0] == {

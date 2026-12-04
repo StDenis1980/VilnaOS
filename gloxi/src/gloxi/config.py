@@ -26,7 +26,7 @@ environment variables. The config file lives at
     mask_strict = false          # also hide bare numbers that nothing ties to a person
 
     [tools]
-    enabled = true               # files tool through Herkos, when Herkos is running
+    enabled = true               # files tool through Sandro, when Sandro is running
     picker = "bm25"              # bm25 (gloxi.toolpick) | stems (the earlier word-stem score)
 """
 

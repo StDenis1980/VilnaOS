@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Tools started by Herkos itself (permissions.md 9.5), checked from outside:
+"""Tools started by Sandro itself (permissions.md 9.5), checked from outside:
 the files and backup MCP servers (mcp/files, mcp/backup) must be installed,
 as they are in the dev environment of herkos/.
 """
@@ -37,7 +37,7 @@ def test_r0_runs_without_asking(client, herkos):
     r = call(client, "org.vilna.mcp.backup", "status")
     assert (r["decision"], r["code"], r["level"]) == ("allowed", "allowed", "R0")
     assert "result" in r
-    # R0 content is Herkos's own tool reporting, not external: no taint.
+    # R0 content is Sandro's own tool reporting, not external: no taint.
     assert client.call("herkos.session")["result"]["tainted"] is False
     path = herkos.state / "herkos" / "journal.jsonl"
     records = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
@@ -62,7 +62,7 @@ def test_r1_asks_and_no_means_no(client, herkos):
 
 
 def test_tools_lists_the_running_tools_within_max_level(client):
-    """herkos.tools (protocol.md 2, ADR 0017): the same answer from every Herkos."""
+    """herkos.tools (protocol.md 2, ADR 0017): the same answer from every Sandro."""
     assert client.call("herkos.tools")["error"]["code"] == -32001
     max_level = client.hello()["result"]["max_level"]
     listing = client.call("herkos.tools")["result"]
@@ -90,7 +90,7 @@ def test_tools_lists_the_running_tools_within_max_level(client):
     assert isinstance(said, str) and said
     assert schema["type"] == "object" and "path" in schema["properties"]
     assert ops["write"]["level"] == "R2" and ops["write"]["returns_external"] is False
-    # delete is R3: listed only where Herkos may run R3.
+    # delete is R3: listed only where Sandro may run R3.
     assert ("delete" in ops) == (max_level in {"R3", "R4"})
     assert all(op["level"] <= max_level for t in tools for op in t["operations"])
 
@@ -301,7 +301,7 @@ def test_catalogue_programs_are_off_until_turned_on(tmp_path):
             }
             r = call(client, "org.example.files", "read", [h.docs / "a.txt"], {"path": "a.txt"})
             assert (r["decision"], r["code"]) == ("denied", "denied_no_tool")
-            # This Herkos answers every question with "no".
+            # This Sandro answers every question with "no".
             on = {"tool": "org.example.files", "enabled": True, "reason": "r"}
             answer = client.call("herkos.set_program", on)["result"]
             assert (answer["enabled"], answer["code"]) == (False, "denied_user")
@@ -379,7 +379,7 @@ def test_a_generic_operation_takes_the_level_of_its_command(tmp_path):
                 return r["decision"], r["code"], r.get("level")
 
             assert run("view.zoom") == ("allowed", "allowed", "R0")
-            # R1 asks; the conformance Herkos answers no.
+            # R1 asks; the conformance Sandro answers no.
             assert run("text.insert") == ("denied", "denied_user", "R1")
             assert run("file.print")[:2] == ("denied", "denied_forbidden")
             code = "denied_level" if max_level < "R4" else "denied_user"

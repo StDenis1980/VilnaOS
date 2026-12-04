@@ -1,4 +1,4 @@
-# European Portuguese translation of Herkos.
+# European Portuguese translation of Sandro.
 # SPDX-License-Identifier: GPL-3.0-or-later
 msgid ""
 msgstr ""
@@ -7,11 +7,11 @@ msgstr ""
 "X-Vilna-Review: not reviewed by a native speaker\n"
 
 # Window and terminal
-msgid "Herkos: permission"
-msgstr "Herkos: permissão"
+msgid "Sandro: permission"
+msgstr "Sandro: permissão"
 
-msgid "Herkos: Gloxi asks for permission"
-msgstr "Herkos: o Gloxi pede permissão"
+msgid "Sandro: Gloxi asks for permission"
+msgstr "Sandro: o Gloxi pede permissão"
 
 msgid "Gloxi's reason: "
 msgstr "Motivo do Gloxi: "
@@ -68,8 +68,8 @@ msgid "No answer: denied."
 msgstr "Sem resposta: recusado."
 
 # Why an action is riskier (policy)
-msgid "the tool has no Herkos manifest"
-msgstr "a ferramenta não tem manifesto do Herkos"
+msgid "the tool has no Sandro manifest"
+msgstr "a ferramenta não tem manifesto do Sandro"
 
 msgid "the program changed this action since it was allowed"
 msgstr "o programa alterou esta ação desde que foi permitida"
@@ -98,8 +98,8 @@ msgstr "afeta mais de {n} itens de uma vez"
 msgid "it cannot be undone"
 msgstr "não pode ser desfeito"
 
-msgid "Herkos cannot tell which of the program's commands this runs"
-msgstr "O Herkos não consegue saber que comando do programa isto executa"
+msgid "Sandro cannot tell which of the program's commands this runs"
+msgstr "O Sandro não consegue saber que comando do programa isto executa"
 
 msgid "the manifest gives no level for the program's command {commands}"
 msgstr "o manifesto não indica nível para o comando {commands} do programa"
@@ -331,11 +331,11 @@ msgstr "O Gloxi vai perguntar sempre."
 msgid "Gloxi's reason"
 msgstr "Motivo do Gloxi"
 
-msgid "Herkos did not allow it"
-msgstr "O Herkos não permitiu"
+msgid "Sandro did not allow it"
+msgstr "O Sandro não permitiu"
 
-msgid "Herkos is not answering: {why}"
-msgstr "O Herkos não responde: {why}"
+msgid "Sandro is not answering: {why}"
+msgstr "O Sandro não responde: {why}"
 
 msgid "Journal"
 msgstr "Registo"
@@ -565,7 +565,7 @@ msgstr "Iniciar o serviço do fornecedor de VPN escolhido e mantê-lo ativo depo
 msgid "Gloxi started the service of the VPN provider"
 msgstr "O Gloxi iniciou o serviço do fornecedor de VPN"
 
-# The Herkos window: the level chip, the Keros warning, R4 (design wave 2)
+# The Sandro window: the level chip, the Keros warning, R4 (design wave 2)
 msgid "R0 · no questions"
 msgstr "R0 · sem perguntas"
 
@@ -624,7 +624,7 @@ msgstr "Instalar uma aplicação a partir de um ficheiro .flatpakref ou .flatpak
 msgid "Open an installed app"
 msgstr "Abrir uma aplicação instalada"
 
-# Що діалог Herkos показує про програму перед встановленням
+# Що діалог Sandro показує про програму перед встановленням
 msgid "App"
 msgstr "Aplicação"
 
@@ -724,8 +724,8 @@ msgstr "a pasta {path}"
 msgid "{what} (read only)"
 msgstr "{what} (só leitura)"
 
-msgid "Press the button yourself, with the keyboard or the mouse: Herkos does not take presses from other programs."
-msgstr "Carregue no botão diretamente, com o teclado ou o rato: o Herkos não aceita cliques de outros programas."
+msgid "Press the button yourself, with the keyboard or the mouse: Sandro does not take presses from other programs."
+msgstr "Carregue no botão diretamente, com o teclado ou o rato: o Sandro não aceita cliques de outros programas."
 
 msgid "See which devices can open the backups"
 msgstr "Ver que dispositivos podem abrir as cópias"

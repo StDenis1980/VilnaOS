@@ -10,8 +10,8 @@
 tool = "org.vilna.gloxi.network"
 description = "Whether the person's Gloxi may reach the internet"
 
-# Only the system Herkos starts it: vilna-mcp-gloxi-network@<uid>, as root,
-# and it changes nothing but gloxi@<uid>.service. Herkos-lite has no module
+# Only the system Sandro starts it: vilna-mcp-gloxi-network@<uid>, as root,
+# and it changes nothing but gloxi@<uid>.service. Sandro-lite has no module
 # to run, so in the Flatpak these operations are not available.
 [launch]
 program = "vilna-mcp-gloxi-network"

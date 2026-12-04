@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! The "VPN" tool of Herkos (ADR 0027, sections 3-5): the kill switch of
+//! The "VPN" tool of Sandro (ADR 0027, sections 3-5): the kill switch of
 //! Vilna and the encrypted DNS resolver, through `vilna-netguard`.
 //!
 //! `herkosd vpn-tool <uid>` is an MCP server over stdio, started for a person
 //! by `vilna-mcp-vpn@<uid>.service` as root: herkosd itself may not change
-//! nftables or systemd-resolved. Herkos asks the person first (R2 for what
+//! nftables or systemd-resolved. Sandro asks the person first (R2 for what
 //! makes protection stronger, R3 every time for what weakens it); this tool
 //! only checks the arguments and runs `vilna-netguard`, which checks them
 //! again. The person's VPN account never passes through here.
@@ -248,7 +248,7 @@ pub fn serve<R: BufRead>(vpn: &Vpn, mut input: R, mut output: impl Write) -> Res
 }
 
 /// `herkosd vpn-tool <uid>`: as root, for one person (vilna-mcp-vpn@.service).
-/// The uid only says whose Herkos asked; the kill switch is the computer's.
+/// The uid only says whose Sandro asked; the kill switch is the computer's.
 pub fn main(args: &[String]) -> Result<(), String> {
     let uid: u32 = match args {
         [uid] => uid.parse().map_err(|_| "usage: herkosd vpn-tool UID")?,

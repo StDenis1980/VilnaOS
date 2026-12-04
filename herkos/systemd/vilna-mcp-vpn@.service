@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# The "VPN" tool of Herkos for the person with uid %i (ADR 0027): the kill
+# The "VPN" tool of Sandro for the person with uid %i (ADR 0027): the kill
 # switch of Vilna and the encrypted DNS, through vilna-netguard. herkosd
 # starts it (50-herkos.rules) and calls it only after the person said yes
 # (R2 to make protection stronger, R3 every time to weaken it). It runs as
@@ -7,7 +7,7 @@
 # it cannot do anything else: it is herkosd's own code (herkosd vpn-tool)
 # with eight operations, and it never sees a VPN account.
 [Unit]
-Description=VPN kill switch and DNS for uid %i, a Herkos tool
+Description=VPN kill switch and DNS for uid %i, a Sandro tool
 ConditionPathExists=/run/herkos-tools/%i/vpn.sock
 
 [Service]

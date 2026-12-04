@@ -14,7 +14,7 @@ or warm cream, instead of libadwaita's grey and white.
 Dark or light follows the clock (:data:`DAY`: light by day, night blue at
 night, checked again every minute) until the person presses the theme
 button that every installer screen shows (:func:`theme_button`). From then
-on their choice holds, in every installer window, including the Herkos
+on their choice holds, in every installer window, including the Sandro
 screen that runs as its own process: it is kept in a small file in the
 runtime directory (:func:`choice_file`), and each window reads it again
 when it becomes active.
@@ -125,7 +125,7 @@ def theme_button(texts: Callable[[str], str] = str):
         button.update_property([Gtk.AccessibleProperty.LABEL], [label])
 
     def on_root(*_args) -> None:
-        # Another installer window (the Herkos screen, its own process) may
+        # Another installer window (the Sandro screen, its own process) may
         # have changed the choice: read it again when this window is active.
         root = button.get_root()
         if isinstance(root, Gtk.Window) and not getattr(root, "_vilna_theme_follows", False):

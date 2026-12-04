@@ -70,7 +70,7 @@ ALPHA_TABLE = """# Alpha
 | Компонент | Версія на 23.11.2026 | Для альфи |
 | --- | --- | --- |
 | Gloxi: сервіс, gloxi-session | 0.2.0~a1 | входить |
-| Herkos: herkosd, `herkos-selinux` | 0.1.0~dev0 | входить |
+| Sandro: herkosd, `herkos-selinux` | 0.1.0~dev0 | входить |
 | Нічого | — | не входить |
 """
 
@@ -713,7 +713,7 @@ class AlphaFreezeTests(CheckTestCase):
         self.assertIn("herkos-extra 3.1", found[0].message)
 
     def test_one_version_for_several_packages(self) -> None:
-        text = self.table("| Gloxi, Herkos | 0.1.0~dev0 | входить |")
+        text = self.table("| Gloxi, Sandro | 0.1.0~dev0 | входить |")
         found = problems_of(repo(**{ALPHA: text}), "alpha-version")
         self.assertEqual(len(found), 1)
         self.assertIn("gloxi 0.1.0~dev0", found[0].message)
@@ -745,7 +745,7 @@ class AlphaFreezeTests(CheckTestCase):
         self.assertEqual(len(problems_of(files, "alpha-version")), 1)
 
     def test_versions_that_cannot_be_paired_are_a_warning(self) -> None:
-        text = self.table("| Gloxi, Herkos | 0.2.0~a1 / 0.1.0~dev0 / 9 | входить |")
+        text = self.table("| Gloxi, Sandro | 0.2.0~a1 / 0.1.0~dev0 / 9 | входить |")
         found = problems_of(repo(**{ALPHA: text}), "alpha-unpaired")
         self.assertEqual(len(found), 1)
         self.assertTrue(found[0].warning)

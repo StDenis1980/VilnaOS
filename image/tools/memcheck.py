@@ -20,7 +20,7 @@ processes; without it, other users' processes show only RSS.
 Every sample holds: /proc/meminfo, memory pressure (/proc/pressure/memory),
 the counters of /proc/vmstat that matter (major faults, swap in/out, OOM
 kills), each zram device, and the memory of process groups (the model, GNOME
-Shell, Firefox, Gloxi, Herkos...). The thresholds in ``THRESHOLDS`` are a
+Shell, Firefox, Gloxi, Sandro...). The thresholds in ``THRESHOLDS`` are a
 first guess, to be calibrated on the first real 8 GB machine.
 """
 

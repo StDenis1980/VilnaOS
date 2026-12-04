@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Who may carry out Herkos's own actions (org.vilna.herkos.policy) without
-// a password, after they said yes in Herkos's window (permissions.md 9.2).
+// Who may carry out Sandro's own actions (org.vilna.herkos.policy) without
+// a password, after they said yes in Sandro's window (permissions.md 9.2).
 //
 // Apps for everybody: an administrator (group wheel, 49-vilna.rules) at the
 // computer, in the session on screen, may, as with Flatpak itself; anybody

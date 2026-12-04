@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! The control socket of `vilna-reportd`: how the person's programs (the
 //! "Feedback about Vilna" window, its crash notifications, Gloxi through
-//! Herkos) read and send reports. One JSON request per line, one answer per
+//! Sandro) read and send reports. One JSON request per line, one answer per
 //! line. The kernel says who is asking (`SO_PEERCRED`): a person sees, sends
 //! and discards only their own crashes and the system's, and asks to delete
 //! only what they sent.

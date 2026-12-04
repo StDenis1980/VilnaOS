@@ -2,7 +2,7 @@
 """Which catalogue programs the person turned on for Gloxi (ADR 0017, step 6).
 
 A program from the catalogue (``/usr/share/herkos/manifests``) is off until
-the person turns it on in Gloxi's settings, and Herkos asks them in its own
+the person turns it on in Gloxi's settings, and Sandro asks them in its own
 window first. An off program is not started, not listed in ``herkos.tools``
 and its actions are refused. Built-in tools are always on.
 """

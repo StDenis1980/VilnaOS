@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Mitos: the append-only action journal (permissions.md 7.1), in the same
-//! format as Herkos-lite (`mitos.py`): `herkos journal verify` checks a
+//! format as Sandro-lite (`mitos.py`): `herkos journal verify` checks a
 //! journal written by either.
 //!
 //! One JSON object per line. Every record carries the SHA-256 of the previous
@@ -42,7 +42,7 @@ const KINDS: [&str; 7] = [
     "keros_model",
 ];
 
-/// The journal cannot be written or is broken. Herkos then refuses all actions.
+/// The journal cannot be written or is broken. Sandro then refuses all actions.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct JournalError(pub String);
 

@@ -305,8 +305,8 @@ msgstr "Scrivi la frase segreta ogni volta che il computer si avvia."
 msgid "Anyone who has the disk can read your files."
 msgstr "Chiunque abbia il disco può leggere i tuoi file."
 
-msgid "Before the installation starts, the Herkos screen shows the recovery key; keep it safe."
-msgstr "Prima che inizi l'installazione, la schermata di Herkos mostra la chiave di recupero; conservala in un posto sicuro."
+msgid "Before the installation starts, the Sandro screen shows the recovery key; keep it safe."
+msgstr "Prima che inizi l'installazione, la schermata di Sandro mostra la chiave di recupero; conservala in un posto sicuro."
 
 msgid "Your name"
 msgstr "Il tuo nome"
@@ -332,8 +332,8 @@ msgstr "Cosa succede al disco"
 msgid "Still to do"
 msgstr "Ancora da fare"
 
-msgid "The plan is ready. The next screen, from Herkos, shows exactly what will change."
-msgstr "Il piano è pronto. La schermata successiva, di Herkos, mostra esattamente cosa cambierà."
+msgid "The plan is ready. The next screen, from Sandro, shows exactly what will change."
+msgstr "Il piano è pronto. La schermata successiva, di Sandro, mostra esattamente cosa cambierà."
 
 msgid "Fill in this step."
 msgstr "Completa questo passo."
@@ -377,7 +377,7 @@ msgstr "Scrivi la frase segreta del disco."
 msgid "The disks changed (a disk added or removed?). Choose the disk again."
 msgstr "I dischi sono cambiati (un disco aggiunto o tolto?). Scegli di nuovo il disco."
 
-# The summary of the plan and the Herkos confirmation screen (step 12).
+# The summary of the plan and the Sandro confirmation screen (step 12).
 
 msgid "{n} GiB"
 msgstr "{n} GiB"
@@ -556,8 +556,8 @@ msgstr "Il piano non può ancora essere installato: {message}"
 msgid "Not decided yet: {parts}"
 msgstr "Non ancora deciso: {parts}"
 
-msgid "Herkos"
-msgstr "Herkos"
+msgid "Sandro"
+msgstr "Sandro"
 
 msgid "Confirm the installation"
 msgstr "Conferma l'installazione"
@@ -628,8 +628,8 @@ msgstr "Prima leggi le modifiche…"
 msgid "The disks changed while this screen was open. Go back and choose the disk again."
 msgstr "I dischi sono cambiati mentre questa schermata era aperta. Torna indietro e scegli di nuovo il disco."
 
-msgid "This screen is shown by Herkos, not by Gloxi. Gloxi cannot press its buttons."
-msgstr "Questa schermata è mostrata da Herkos, non da Gloxi. Gloxi non può premerne i pulsanti."
+msgid "This screen is shown by Sandro, not by Gloxi. Gloxi cannot press its buttons."
+msgstr "Questa schermata è mostrata da Sandro, non da Gloxi. Gloxi non può premerne i pulsanti."
 
 msgid "Installing Vilna"
 msgstr "Installazione di Vilna"
@@ -722,8 +722,8 @@ msgstr "Chiave di recupero. È solo disegnata sullo schermo, così gli altri pro
 msgid "Read the key aloud"
 msgstr "Leggi la chiave ad alta voce"
 
-msgid "Press the button yourself, with the keyboard or the mouse: Herkos does not take presses from other programs."
-msgstr "Premi tu il pulsante, con la tastiera o il mouse: Herkos non accetta pressioni da altri programmi."
+msgid "Press the button yourself, with the keyboard or the mouse: Sandro does not take presses from other programs."
+msgstr "Premi tu il pulsante, con la tastiera o il mouse: Sandro non accetta pressioni da altri programmi."
 
 msgid "Connected to Wi-Fi."
 msgstr "Connesso al Wi-Fi."

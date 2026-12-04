@@ -1,14 +1,14 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """What «Хмарні теки» does: change modes, apply them, report the state (ADR 0036).
 
-The window, the command line and (through ``mcp/cloudfolders`` and Herkos) Gloxi all
+The window, the command line and (through ``mcp/cloudfolders`` and Sandro) Gloxi all
 go through :class:`CloudFolders`. Every outside program is run through ``run`` so the
 tests can stand in for ``systemctl``, ``onedrive``, ``rclone``, ``gio`` and
 ``journalctl``.
 
 Levels (ADR 0036, 7): a change that only adds data on the device or changes a limit is
 R2; a change that removes the copy on the device or stops a folder from syncing is R3,
-and :meth:`CloudFolders.set_mode` refuses it unless ``confirmed`` (Herkos asks the
+and :meth:`CloudFolders.set_mode` refuses it unless ``confirmed`` (Sandro asks the
 person first; in a terminal, the command asks).
 """
 

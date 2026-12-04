@@ -103,14 +103,6 @@ msgstr ""
 "  vilna-backup recover <unde sunt copiile>\n"
 "Apoi: vilna-backup restore --in-place"
 
-#: src/gloxi/backup_intro.py src/gloxi/vpn_intro.py
-msgid "Herkos sent an answer Gloxi does not understand"
-msgstr "Herkos a trimis un răspuns pe care Gloxi nu îl înțelege"
-
-#: src/gloxi/backup_intro.py src/gloxi/vpn_intro.py
-msgid "Herkos, the permission service, is not available"
-msgstr "Herkos, serviciul de permisiuni, nu este disponibil"
-
 #: src/gloxi/backup_intro.py
 msgid "How much space are you ready to give to backups?"
 msgstr "Cât spațiu doriți să dați copiilor de siguranță?"
@@ -186,6 +178,14 @@ msgstr "Parolele și conturile le activați doar dumneavoastră:"
 msgid "Pictures"
 msgstr "Imagini"
 
+#: src/gloxi/backup_intro.py src/gloxi/vpn_intro.py
+msgid "Sandro sent an answer Gloxi does not understand"
+msgstr "Sandro a trimis un răspuns pe care Gloxi nu îl înțelege"
+
+#: src/gloxi/backup_intro.py src/gloxi/vpn_intro.py
+msgid "Sandro, the permission service, is not available"
+msgstr "Sandro, serviciul de permisiuni, nu este disponibil"
+
 #: src/gloxi/backup_intro.py
 msgid "Set how much space backups may take"
 msgstr "Stabiliți cât spațiu pot ocupa copiile"
@@ -204,8 +204,8 @@ msgid "Settings are always kept. Which folders to add? Type their numbers, for e
 msgstr "Setările sunt păstrate mereu. Ce dosare adăugăm? Scrieți numerele lor, de exemplu: 1 3"
 
 #: src/gloxi/backup_intro.py
-msgid "Settings, passwords, Gloxi and Herkos"
-msgstr "Setări, parole, Gloxi și Herkos"
+msgid "Settings, passwords, Gloxi and Sandro"
+msgstr "Setări, parole, Gloxi și Sandro"
 
 #: src/gloxi/backup_intro.py
 msgid "Shall I keep backups of your data, so you do not lose it along with the computer?"
@@ -368,8 +368,8 @@ msgid "(interrupted)"
 msgstr "(întrerupt)"
 
 #: src/gloxi/cli.py src/gloxi/gui/controller.py
-msgid "Backups need Herkos, and it is not running."
-msgstr "Copiile de siguranță au nevoie de Herkos, iar acesta nu rulează."
+msgid "Backups need Sandro, and it is not running."
+msgstr "Copiile de siguranță au nevoie de Sandro, iar acesta nu rulează."
 
 #: src/gloxi/cli.py
 msgid "Chat with Gloxi."
@@ -448,8 +448,8 @@ msgid "Starting {name} on this computer…"
 msgstr "Se pornește {name} pe acest calculator…"
 
 #: src/gloxi/cli.py src/gloxi/gui/controller.py
-msgid "The VPN needs Vilna and Herkos, and Herkos is not running."
-msgstr "VPN-ul are nevoie de Vilna și de Herkos, iar Herkos nu rulează."
+msgid "The VPN needs Vilna and Sandro, and Sandro is not running."
+msgstr "VPN-ul are nevoie de Vilna și de Sandro, iar Sandro nu rulează."
 
 #: src/gloxi/cli.py src/gloxi/gui/controller.py
 #, python-brace-format
@@ -1100,42 +1100,24 @@ msgid "Folders Gloxi may use"
 msgstr "Dosare pe care Gloxi le poate folosi"
 
 #: src/gloxi/gui/window.py
-msgid "Gloxi can use only the programs you turn on here. Herkos asks you before turning one on, and every action still goes through it."
-msgstr "Gloxi poate folosi doar programele pe care le activați aici. Herkos vă întreabă înainte de a activa unul, iar fiecare acțiune trece în continuare prin Herkos."
+msgid "Gloxi can use only the programs you turn on here. Sandro asks you before turning one on, and every action still goes through it."
+msgstr "Gloxi poate folosi doar programele pe care le activați aici. Sandro vă întreabă înainte de a activa unul, iar fiecare acțiune trece în continuare prin Sandro."
 
 #: src/gloxi/gui/window.py
-msgid "Gloxi sees only the folders you choose here, and every action in them goes through Herkos, which asks you first."
-msgstr "Gloxi vede doar dosarele pe care le alegeți aici, iar fiecare acțiune din ele trece prin Herkos, care vă întreabă mai întâi."
+msgid "Gloxi sees only the folders you choose here, and every action in them goes through Sandro, which asks you first."
+msgstr "Gloxi vede doar dosarele pe care le alegeți aici, iar fiecare acțiune din ele trece prin Sandro, care vă întreabă mai întâi."
 
 #: src/gloxi/gui/window.py
 msgid "Gloxi stays at the right edge; windows make room. Super+G opens and closes it"
 msgstr "Gloxi rămâne la marginea din dreapta, ferestrele îi fac loc. Super+G îl deschide și îl închide"
 
 #: src/gloxi/gui/window.py
-msgid "Herkos checks Gloxi's next actions more strictly."
-msgstr "Herkos va verifica mai strict următoarele acțiuni ale lui Gloxi."
-
-#: src/gloxi/gui/window.py
-#, python-brace-format
-msgid "Herkos could not change it: {why}"
-msgstr "Herkos nu a putut face schimbarea: {why}"
-
-#: src/gloxi/gui/window.py
-#, python-brace-format
-msgid "Herkos could not restart: {why}"
-msgstr "Herkos nu a putut reporni: {why}"
-
-#: src/gloxi/gui/window.py
-msgid "Herkos found something suspicious in how the program describes them."
-msgstr "Herkos a găsit ceva suspect în felul în care programul le descrie."
-
-#: src/gloxi/gui/window.py
 msgid "How can I help?"
 msgstr "Cu ce vă pot ajuta?"
 
 #: src/gloxi/gui/window.py
-msgid "It starts the next time Herkos starts."
-msgstr "Pornește la următoarea pornire a lui Herkos."
+msgid "It starts the next time Sandro starts."
+msgstr "Pornește la următoarea pornire a lui Sandro."
 
 #: src/gloxi/gui/window.py
 msgid "Listening… press again to finish (Esc to cancel)"
@@ -1166,8 +1148,8 @@ msgid "Not now"
 msgstr "Nu acum"
 
 #: src/gloxi/gui/window.py
-msgid "Not turned on: you said no in the Herkos window."
-msgstr "Neactivat: ați refuzat în fereastra Herkos."
+msgid "Not turned on: you said no in the Sandro window."
+msgstr "Neactivat: ați refuzat în fereastra Sandro."
 
 #: src/gloxi/gui/window.py
 msgid "Off in high contrast"
@@ -1196,6 +1178,24 @@ msgstr "Citește răspunsurile cu voce tare"
 #: src/gloxi/gui/window.py
 msgid "Report a problem or suggest something"
 msgstr "Raportați o problemă sau propuneți ceva"
+
+#: src/gloxi/gui/window.py
+msgid "Sandro checks Gloxi's next actions more strictly."
+msgstr "Sandro va verifica mai strict următoarele acțiuni ale lui Gloxi."
+
+#: src/gloxi/gui/window.py
+#, python-brace-format
+msgid "Sandro could not change it: {why}"
+msgstr "Sandro nu a putut face schimbarea: {why}"
+
+#: src/gloxi/gui/window.py
+#, python-brace-format
+msgid "Sandro could not restart: {why}"
+msgstr "Sandro nu a putut reporni: {why}"
+
+#: src/gloxi/gui/window.py
+msgid "Sandro found something suspicious in how the program describes them."
+msgstr "Sandro a găsit ceva suspect în felul în care programul le descrie."
 
 #: src/gloxi/gui/window.py
 msgid "Send"
@@ -1308,8 +1308,8 @@ msgid "Gloxi needs the internet to send your message to the cloud model."
 msgstr "Gloxi are nevoie de internet ca să trimită mesajul dumneavoastră modelului din cloud."
 
 #: src/gloxi/network.py
-msgid "Herkos is not running, so Gloxi cannot connect to the internet for the cloud."
-msgstr "Herkos nu rulează, așa că Gloxi nu se poate conecta la internet pentru cloud."
+msgid "Sandro is not running, so Gloxi cannot connect to the internet for the cloud."
+msgstr "Sandro nu rulează, așa că Gloxi nu se poate conecta la internet pentru cloud."
 
 #: src/gloxi/network.py
 msgid "The cloud is turned off."
@@ -1324,8 +1324,8 @@ msgid "On"
 msgstr "Activat"
 
 #: src/gloxi/programs.py
-msgid "On: starts when Herkos starts again"
-msgstr "Activat: pornește când Herkos repornește"
+msgid "On: starts when Sandro starts again"
+msgstr "Activat: pornește când Sandro repornește"
 
 #: src/gloxi/programs.py
 msgid "You turned this program on in Gloxi's settings"

@@ -6,7 +6,7 @@
 // Gloxi window appears, make it "above" (the same flag as "Always on Top" in
 // the window menu). The setting is read when a window appears and when it
 // changes; if the person turns "Always on Top" off by hand, that is left as
-// it is. The Herkos confirmation dialog is always kept above, so Gloxi on
+// it is. The Sandro confirmation dialog is always kept above, so Gloxi on
 // top never hides the question.
 
 import {wantsAbove, windowRole} from './lib/windowRules.js';

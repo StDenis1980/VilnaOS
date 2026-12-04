@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """The tools' real D-Bus code behind xdg-dbus-proxy with the rules of their
-Herkos manifests (ADR 0031): what they need gets through, nothing else.
+Sandro manifests (ADR 0031): what they need gets through, nothing else.
 
 Needs dbus-daemon, xdg-dbus-proxy and PyGObject; skipped without them.
 """
@@ -19,8 +19,8 @@ from vilna_mcp_desktop.mcp import ToolError
 
 MANIFESTS = Path(__file__).resolve().parents[3] / "herkos" / "src" / "herkos" / "manifests"
 if not MANIFESTS.is_dir():
-    # The package's own tarball (OBS) has no Herkos next to it.
-    pytest.skip("needs the Herkos manifests of the repository", allow_module_level=True)
+    # The package's own tarball (OBS) has no Sandro next to it.
+    pytest.skip("needs the Sandro manifests of the repository", allow_module_level=True)
 HERE = Path(__file__).parent
 
 try:

@@ -37,10 +37,10 @@ from herkos.risk import Level
 
 FORBIDDEN = "forbidden"
 _NAME = re.compile(r"^[a-z0-9][a-z0-9_.-]{0,127}$")
-# A program on PATH (and, for the system Herkos, its systemd unit): no paths.
+# A program on PATH (and, for the system Sandro, its systemd unit): no paths.
 _PROGRAM = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 _MODULE = re.compile(r"^[a-z_][a-z0-9_]{0,63}(\.[a-z_][a-z0-9_]{0,63}){0,3}$")
-# What Herkos may pass a tool when it starts it, in this order:
+# What Sandro may pass a tool when it starts it, in this order:
 # backup_dir -> --backup-dir DIR, roots -> --root DIR for each allowed folder.
 LAUNCH_ARGS = ("backup_dir", "roots")
 _LAUNCH_KEYS = {"program", "module", "args", "flatpak", "command", "fixed", "root_flags"}
@@ -70,7 +70,7 @@ _OPERATION_KEYS = {
     "polkit",
     "dbus",
 }
-# Herkos's own polkit actions (org.vilna.herkos.policy, permissions.md 9.2).
+# Sandro's own polkit actions (org.vilna.herkos.policy, permissions.md 9.2).
 POLKIT_PREFIX = "org.vilna.herkos."
 _POLKIT_ACTION = re.compile(
     r"org\.vilna\.herkos\.[a-z0-9]+(?:-[a-z0-9]+)*(?:\.[a-z0-9]+(?:-[a-z0-9]+)*)*"
@@ -82,7 +82,7 @@ _GROUP_SUFFIX = ".*"
 MAX_COMMANDS = 4096
 # At most this many commands in one call (a batch); more is not read.
 MAX_CALL_COMMANDS = 64
-# The D-Bus calls an operation makes (ADR 0031): the system Herkos lets the
+# The D-Bus calls an operation makes (ADR 0031): the system Sandro lets the
 # tool's process reach its buses only through xdg-dbus-proxy with these calls.
 DBUS_BUSES = ("session", "system")
 _DBUS_KEYS = {"bus", "name", "path", "call"}
@@ -127,7 +127,7 @@ class Operation:
     # sets something that can be set back. Spares it the "cannot be undone"
     # raise to R3 (permissions.md 4.2; first used for backups, ADR 0007).
     reversible: bool = False
-    # The result carries content Herkos did not write (files, mail, web):
+    # The result carries content Sandro did not write (files, mail, web):
     # after it, the session is tainted (permissions.md, section 6).
     returns_external: bool = False
     # Data leaves the device (network, cloud, another person).
@@ -140,16 +140,16 @@ class Operation:
     # Each command's level comes from the manifest's [commands].
     command_arg: str | None = None
     command_key: str | None = None
-    # An R0 operation of the same tool the system Herkos runs with the same
+    # An R0 operation of the same tool the system Sandro runs with the same
     # arguments before it asks, to show the person what the action is about
-    # (ADR 0012, section 5). Herkos-lite has no such dialog yet: it only checks it.
+    # (ADR 0012, section 5). Sandro-lite has no such dialog yet: it only checks it.
     preview: str | None = None
     # The polkit action the person must also be authorized for after their
     # "yes": what changes the whole computer (permissions.md 9.2). Only for
-    # R3-R4, which only the system Herkos carries out; Herkos-lite only checks it.
+    # R3-R4, which only the system Sandro carries out; Sandro-lite only checks it.
     polkit: str | None = None
     # The D-Bus methods it calls (ADR 0031): its level is their level, and
-    # the system Herkos lets the tool call nothing else on the buses.
+    # the system Sandro lets the tool call nothing else on the buses.
     dbus: tuple[DbusCall, ...] = ()
 
     @property
@@ -173,10 +173,10 @@ class Flatpak:
 
 @dataclass(frozen=True)
 class Launch:
-    """How Herkos starts the tool (ADR 0017, 0.2): from the manifest, not from code."""
+    """How Sandro starts the tool (ADR 0017, 0.2): from the manifest, not from code."""
 
-    program: str  # on PATH; the system Herkos starts the unit <program>@<uid>
-    module: str | None = None  # Herkos-lite runs it with its own Python
+    program: str  # on PATH; the system Sandro starts the unit <program>@<uid>
+    module: str | None = None  # Sandro-lite runs it with its own Python
     args: tuple[str, ...] = ()  # names from LAUNCH_ARGS
     flatpak: Flatpak | None = None  # a program from Flatpak (catalogue only)
 
@@ -418,7 +418,7 @@ def _parse_launch(data: Any, source: str) -> Launch:
         or len(set(args)) != len(args)
     ):
         raise ManifestError(f"{where}: 'args' must be a list of {list(LAUNCH_ARGS)}")
-    # Always in LAUNCH_ARGS order, so every Herkos builds the same command line.
+    # Always in LAUNCH_ARGS order, so every Sandro builds the same command line.
     ordered = tuple(a for a in LAUNCH_ARGS if a in args)
     flatpak = _parse_flatpak(data, program, where)
     if flatpak is not None and "backup_dir" in ordered:
@@ -473,7 +473,7 @@ def load_manifest(path: Path) -> Manifest:
 
 
 class ManifestRegistry:
-    """The manifests Herkos knows. A tool not in here is unknown."""
+    """The manifests Sandro knows. A tool not in here is unknown."""
 
     def __init__(self, manifests: Iterable[Manifest] = ()) -> None:
         self._by_tool: dict[str, Manifest] = {}
@@ -486,7 +486,7 @@ class ManifestRegistry:
             raise ManifestError(f"duplicate manifest for {manifest.tool}")
         # One unit, one tool: the unit and its socket come from the program,
         # the level from the manifest. A second manifest naming a program
-        # Herkos already starts would run that unit under its own levels.
+        # Sandro already starts would run that unit under its own levels.
         if manifest.launch is not None:
             for other in self._by_tool.values():
                 if other.launch is not None and other.launch.program == manifest.launch.program:
@@ -508,7 +508,7 @@ class ManifestRegistry:
 
     @classmethod
     def builtin(cls) -> ManifestRegistry:
-        """Manifests shipped with Herkos (``herkos/manifests/*.toml``)."""
+        """Manifests shipped with Sandro (``herkos/manifests/*.toml``)."""
         registry = cls()
         for entry in sorted(resources.files("herkos.manifests").iterdir(), key=lambda e: e.name):
             if entry.name.endswith(".toml"):
@@ -518,16 +518,16 @@ class ManifestRegistry:
         return registry
 
     def is_builtin(self, tool: str) -> bool:
-        """Shipped with Herkos itself, not from the catalogue (no pins, ADR 0017)."""
+        """Shipped with Sandro itself, not from the catalogue (no pins, ADR 0017)."""
         return tool in self._builtin
 
     @classmethod
     def installed(cls, directory: Path | None = None) -> ManifestRegistry:
         """The built-in manifests plus the system catalogue (ADR 0017, step 1).
 
-        A catalogue file is read only if nobody but root or this Herkos can
+        A catalogue file is read only if nobody but root or this Sandro can
         change it (``trusted``). A file that is not trusted, malformed, or
-        names a tool Herkos already knows is skipped and reported: the tool
+        names a tool Sandro already knows is skipped and reported: the tool
         stays unknown, and so denied. Built-in manifests always win.
         """
         registry = cls.builtin()
@@ -547,7 +547,7 @@ class ManifestRegistry:
         except OSError as e:
             return [f"{directory}: {e}"]
         if not stat.S_ISDIR(st.st_mode) or not trusted(st):
-            return [f"{directory}: not a folder that only root or Herkos can change"]
+            return [f"{directory}: not a folder that only root or Sandro can change"]
         try:
             names = sorted(e.name for e in os.scandir(directory) if e.name.endswith(".toml"))
         except OSError as e:
@@ -577,7 +577,7 @@ def _read_trusted(path: Path) -> Manifest:
     with os.fdopen(fd, "rb") as f:
         st = os.fstat(f.fileno())
         if not stat.S_ISREG(st.st_mode) or not trusted(st):
-            raise ManifestError(f"{path}: not a file that only root or Herkos can change")
+            raise ManifestError(f"{path}: not a file that only root or Sandro can change")
         data = f.read(MAX_MANIFEST_BYTES + 1)
     if len(data) > MAX_MANIFEST_BYTES:
         raise ManifestError(f"{path}: larger than {MAX_MANIFEST_BYTES} bytes")

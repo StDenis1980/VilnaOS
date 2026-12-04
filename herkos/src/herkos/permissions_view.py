@@ -4,13 +4,13 @@
 The window has two parts: the permissions the person gave (each can be
 taken back) and the journal of Gloxi's actions in plain language (a change
 can be undone for 30 days). This module turns journal records and
-permissions into rows, and talks to Herkos:
+permissions into rows, and talks to Sandro:
 
 - the system ``herkosd`` (Vilna): the person's own connection to
   ``/run/herkos/herkos.sock`` has ``herkos.permissions``, ``herkos.revoke``,
   ``herkos.journal`` and ``herkos.undo``. Gloxi, another user, has none of
   them except ``herkos.undo`` for its own session.
-- Herkos-lite (the preview in the person's session): the window reads the
+- Sandro-lite (the preview in the person's session): the window reads the
   permissions and the journal from ``$XDG_STATE_HOME/herkos/`` itself, as
   ``herkos permissions`` and ``herkos journal show`` do, and undoes through
   a clean connection to the socket, as ``herkos undo`` does.
@@ -40,7 +40,7 @@ BACKUP = "org.vilna.mcp.backup"
 SYSTEM = "org.vilna.mcp.system"
 VPN = "org.vilna.mcp.vpn"
 UNDO_PREFIX = "Undo action "
-# The operations Herkos itself sends to undo an action (herkos.undo).
+# The operations Sandro itself sends to undo an action (herkos.undo).
 UNDO_OPERATIONS = ("restore", "restore_snapshot")
 
 # What Gloxi did, in the past tense, for the built-in tools. A catalogue
@@ -163,7 +163,7 @@ def short_path(path: str, home: Path | None = None) -> str:
 def actions(records: Iterable[Mapping[str, Any] | None]) -> list[Action]:
     """Requests with their decisions and results, newest first.
 
-    Records Herkos did not write the expected way are skipped, not trusted:
+    Records Sandro did not write the expected way are skipped, not trusted:
     the window shows what it can read and never fails on a strange line.
     """
     by_id: dict[str, Action] = {}
@@ -265,7 +265,7 @@ def outcome_text(action: Action) -> str:
             "denied_user": _("You said no"),
             "denied_forbidden": _("Not allowed at all"),
             "denied_timeout": _("Nobody answered in time"),
-        }.get(action.code or "", _("Herkos did not allow it"))
+        }.get(action.code or "", _("Sandro did not allow it"))
     if action.ok is False:
         return _("Allowed, but the tool failed")
     if action.undone_by:
@@ -349,11 +349,11 @@ def permission_subtitle(p: Permission) -> str:
     return _("{how} · in {where}").format(how=how, where=where)
 
 
-# -- talking to Herkos ----------------------------------------------------------
+# -- talking to Sandro ----------------------------------------------------------
 
 
 class HerkosUnreachable(Exception):
-    """Herkos is not running, or does not serve this account."""
+    """Sandro is not running, or does not serve this account."""
 
 
 class Connection:
@@ -383,11 +383,11 @@ class Connection:
         except OSError as e:
             raise HerkosUnreachable(str(e)) from None
         if not line:
-            raise HerkosUnreachable("Herkos closed the connection")
+            raise HerkosUnreachable("Sandro closed the connection")
         try:
             answer = json.loads(line)
         except ValueError:
-            raise HerkosUnreachable("Herkos sent something that is not JSON") from None
+            raise HerkosUnreachable("Sandro sent something that is not JSON") from None
         if "error" in answer:
             raise HerkosUnreachable(str(answer["error"].get("message", answer["error"])))
         return answer.get("result")
@@ -433,7 +433,7 @@ class SystemHerkos:
 
 
 class LiteHerkos:
-    """Herkos-lite: its files are the person's own, and undo goes through its socket."""
+    """Sandro-lite: its files are the person's own, and undo goes through its socket."""
 
     def __init__(self, state_dir: Path | None = None, socket: Path | None = None) -> None:
         from herkos.config import load_config, socket_path
@@ -446,7 +446,7 @@ class LiteHerkos:
         from herkos.grants import GrantStore
 
         store = GrantStore(self.state_dir / "permissions.json")
-        # Session permissions live in the running Herkos-lite and end with it.
+        # Session permissions live in the running Sandro-lite and end with it.
         return permissions({**g.__dict__, "roots": list(g.roots)} for g in store.all())
 
     def revoke(self, grant_id: str) -> bool:
@@ -473,7 +473,7 @@ class LiteHerkos:
 
 
 def find_herkos(system_socket: Path = SYSTEM_SOCKET) -> SystemHerkos | LiteHerkos:
-    """The system Herkos when it serves this account, else Herkos-lite's files."""
+    """The system Sandro when it serves this account, else Sandro-lite's files."""
     if system_socket.exists():
         try:
             c = Connection(system_socket, timeout=5.0)

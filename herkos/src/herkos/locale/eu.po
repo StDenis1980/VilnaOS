@@ -1,4 +1,4 @@
-# Basque translation of Herkos.
+# Basque translation of Sandro.
 # SPDX-License-Identifier: GPL-3.0-or-later
 msgid ""
 msgstr ""
@@ -7,11 +7,11 @@ msgstr ""
 "X-Vilna-Review: not reviewed by a native speaker\n"
 
 # Window and terminal
-msgid "Herkos: permission"
-msgstr "Herkos: baimena"
+msgid "Sandro: permission"
+msgstr "Sandro: baimena"
 
-msgid "Herkos: Gloxi asks for permission"
-msgstr "Herkos: Gloxik baimena eskatzen du"
+msgid "Sandro: Gloxi asks for permission"
+msgstr "Sandro: Gloxik baimena eskatzen du"
 
 msgid "Gloxi's reason: "
 msgstr "Gloxiren arrazoia: "
@@ -68,8 +68,8 @@ msgid "No answer: denied."
 msgstr "Erantzunik ez: ukatuta."
 
 # Why an action is riskier (policy)
-msgid "the tool has no Herkos manifest"
-msgstr "tresnak ez du Herkos manifesturik"
+msgid "the tool has no Sandro manifest"
+msgstr "tresnak ez du Sandro manifesturik"
 
 msgid "the program changed this action since it was allowed"
 msgstr "programak ekintza hau aldatu du baimendu zenetik"
@@ -98,8 +98,8 @@ msgstr "{n} elementu baino gehiago ukitzen ditu aldi berean"
 msgid "it cannot be undone"
 msgstr "ezin da desegin"
 
-msgid "Herkos cannot tell which of the program's commands this runs"
-msgstr "Herkosek ezin du jakin honek programaren zein agindu exekutatzen duen"
+msgid "Sandro cannot tell which of the program's commands this runs"
+msgstr "Sandrok ezin du jakin honek programaren zein agindu exekutatzen duen"
 
 msgid "the manifest gives no level for the program's command {commands}"
 msgstr "manifestuak ez du mailarik ematen programaren {commands} aginduarentzat"
@@ -331,11 +331,11 @@ msgstr "Gloxik aldi bakoitzean galdetuko dizu."
 msgid "Gloxi's reason"
 msgstr "Gloxiren arrazoia"
 
-msgid "Herkos did not allow it"
-msgstr "Herkosek ez du baimendu"
+msgid "Sandro did not allow it"
+msgstr "Sandrok ez du baimendu"
 
-msgid "Herkos is not answering: {why}"
-msgstr "Herkosek ez du erantzuten: {why}"
+msgid "Sandro is not answering: {why}"
+msgstr "Sandrok ez du erantzuten: {why}"
 
 msgid "Journal"
 msgstr "Erregistroa"
@@ -565,7 +565,7 @@ msgstr "Abiarazi aukeratutako VPN hornitzailearen zerbitzua, eta mantendu aktibo
 msgid "Gloxi started the service of the VPN provider"
 msgstr "Gloxik VPN hornitzailearen zerbitzua abiarazi du"
 
-# The Herkos window: the level chip, the Keros warning, R4 (design wave 2)
+# The Sandro window: the level chip, the Keros warning, R4 (design wave 2)
 msgid "R0 · no questions"
 msgstr "R0 · galderarik gabe"
 
@@ -624,7 +624,7 @@ msgstr "Instalatu aplikazio bat .flatpakref edo .flatpak fitxategi batetik"
 msgid "Open an installed app"
 msgstr "Ireki instalatutako aplikazio bat"
 
-# Що діалог Herkos показує про програму перед встановленням
+# Що діалог Sandro показує про програму перед встановленням
 msgid "App"
 msgstr "Aplikazioa"
 
@@ -724,8 +724,8 @@ msgstr "{path} karpeta"
 msgid "{what} (read only)"
 msgstr "{what} (irakurtzeko soilik)"
 
-msgid "Press the button yourself, with the keyboard or the mouse: Herkos does not take presses from other programs."
-msgstr "Sakatu botoia zeuk, teklatuarekin edo saguarekin: Herkosek ez ditu onartzen beste programen sakatzeak."
+msgid "Press the button yourself, with the keyboard or the mouse: Sandro does not take presses from other programs."
+msgstr "Sakatu botoia zeuk, teklatuarekin edo saguarekin: Sandrok ez ditu onartzen beste programen sakatzeak."
 
 msgid "See which devices can open the backups"
 msgstr "Ikusi zein gailuk ireki ditzaketen babeskopiak"

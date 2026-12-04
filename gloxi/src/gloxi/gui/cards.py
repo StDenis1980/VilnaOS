@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Action cards: what Gloxi did through Herkos, as a card in the conversation.
+"""Action cards: what Gloxi did through Sandro, as a card in the conversation.
 
 A card is plain data (``ToolOutcome.card()``), so the system service gloxid
 can send it to the window as JSON. This module turns it into what the

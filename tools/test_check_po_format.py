@@ -166,7 +166,7 @@ class GoodCatalogueTests(unittest.TestCase):
             ),
             "lt": (
                 entry("Welcome to Vilna", "Sveiki atvykę į Vilna")
-                + entry("Herkos asks", "„Herkos“ prašo leidimo")
+                + entry("Sandro asks", "„Sandro“ prašo leidimo")
                 + entry("Press %s", "Spauskite %s")
                 + plural("{n} file", "{n} files", "{n} failas", "{n} failai", "{n} failų")
             ),
@@ -401,7 +401,7 @@ class NameTests(unittest.TestCase):
         for msgid, msgstr, lang in (
             ("Welcome to Vilna", "Sveiki atvykę į Vilniaus sistemą", "lt"),
             ("Ask Gloxi", "Запитайте в Gloxi", "uk"),
-            ("Herkos asks", "HERKOS demana", "ca"),
+            ("Sandro asks", "SANDRO demana", "ca"),
             ("The Blavet release", "Versió Blavet", "ca"),
             ("Tinta bundles", "Tintas paketai", "lt"),
             ("No names here", "Тут немає назв", "uk"),
@@ -415,7 +415,7 @@ class NameTests(unittest.TestCase):
         for msgid, msgstr, stem in (
             ("Welcome to Vilna", "Witamy w Wilnie", "Viln"),
             ("Ask Gloxi", "Запитайте Глокі", "Glox"),
-            ("Herkos asks", "Геркос питає", "Herk"),
+            ("Sandro asks", "Сандро питає", "Sandr"),
             ("Blavet release", "Випуск Блавет", "Blavet"),
             ("Tinta bundles", "Набори Тінта", "Tinta"),
         ):

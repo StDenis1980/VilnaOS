@@ -57,8 +57,8 @@ msgstr "Todo o cartafol persoal"
 msgid "Chosen by you"
 msgstr "Escollido por ti"
 
-msgid "Settings, Gloxi, Herkos, passwords"
-msgstr "Configuración, Gloxi, Herkos, contrasinais"
+msgid "Settings, Gloxi, Sandro, passwords"
+msgstr "Configuración, Gloxi, Sandro, contrasinais"
 
 msgid "Also Documents, Desktop and Pictures"
 msgstr "Tamén Documentos, Escritorio e Imaxes"

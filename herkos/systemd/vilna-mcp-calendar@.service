@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # The calendar tool (ADR 0023) for the person with uid %i, started by the
-# system Herkos (50-herkos.rules). It runs as the person and only reads their
+# system Sandro (50-herkos.rules). It runs as the person and only reads their
 # calendars from Evolution Data Server, over their session bus.
 [Unit]
-Description=Calendar tool of Herkos for uid %i
+Description=Calendar tool of Sandro for uid %i
 ConditionPathExists=/run/herkos-tools/%i/calendar.sock
 
 [Service]

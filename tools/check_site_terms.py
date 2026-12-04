@@ -332,7 +332,6 @@ LEGACY: frozenset[tuple[str, str]] = frozenset(
         ("gloxi/README.md", "herkos"),
         ("herkos/README.md", "herkos"),
         ("herkos/catalogue/README.md", "herkos"),
-        ("installer/README.md", "herkos"),
         ("privacy-gateway/README.md", "hype"),
     }
 )

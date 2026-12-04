@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # The desktop tool (ADR 0031) for the person with uid %i, started by the
-# system Herkos (50-herkos.rules): battery, notifications from Gloxi, music
+# system Sandro (50-herkos.rules): battery, notifications from Gloxi, music
 # players, screen lock. It runs as the person but does not see their buses:
 # only the filter vilna-dbus-proxy-desktop@, with the calls of its manifest.
 [Unit]
-Description=Desktop tool of Herkos for uid %i
+Description=Desktop tool of Sandro for uid %i
 ConditionPathExists=/run/herkos-tools/%i/desktop.sock
 Requires=vilna-dbus-proxy-desktop@%i.service
 After=vilna-dbus-proxy-desktop@%i.service

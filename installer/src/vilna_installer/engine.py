@@ -2,7 +2,7 @@
 """The installation engine: puts Vilna on the disk the person confirmed.
 
 image/docs/installer.md, sections 1.1, 2 and 8a. Gloxi never reaches this
-code: it runs only after the Herkos screen, as root, for the one plan whose
+code: it runs only after the Sandro screen, as root, for the one plan whose
 SHA-256 the person confirmed. It is deterministic and does only what the
 plan says:
 
@@ -287,9 +287,9 @@ def preflight(
     """Why this plan cannot be installed now, in plain words; empty when it can."""
     out = []
     if digest != expected:
-        out.append("the plan file is not the one confirmed on the Herkos screen")
+        out.append("the plan file is not the one confirmed on the Sandro screen")
     if plan.get("confirmed_by_user") is not True:
-        out.append("the plan was not confirmed on the Herkos screen")
+        out.append("the plan was not confirmed on the Sandro screen")
     report = plans.validate(plan, survey, stage=stage)
     for problem in report["problems"]:
         out.append(f"the plan check says: {problem.get('code')}")
@@ -307,7 +307,7 @@ def preflight(
     if method in plans.TPM_METHODS and tpm is False:
         out.append("this computer has no TPM 2.0 that can keep the key; choose a passphrase")
     if method in encryption.ENCRYPTED and not secrets.get("recovery_key"):
-        out.append("the recovery key shown on the Herkos screen is missing")
+        out.append("the recovery key shown on the Sandro screen is missing")
     if method == "passphrase" and not secrets.get("passphrase"):
         out.append("the disk passphrase is missing")
     if method == "tpm2-pin" and not plans.PIN_RE.match(secrets.get("pin", "")):

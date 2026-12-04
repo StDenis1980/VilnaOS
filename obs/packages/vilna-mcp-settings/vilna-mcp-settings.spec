@@ -11,7 +11,7 @@
 Name:           vilna-mcp-settings
 Version:        0.1.0~dev0
 Release:        0
-Summary:        Herkos's tool for the GNOME settings Gloxi may change
+Summary:        Sandro's tool for the GNOME settings Gloxi may change
 License:        Apache-2.0
 URL:            https://github.com/StDenis1980/VilnaOS
 Source0:        %{name}-%{version}.tar.gz
@@ -33,7 +33,7 @@ BuildArch:      noarch
 The MCP server "settings" of Vilna OS (ADR 0023) reads and changes a fixed
 list of GNOME settings: light or dark style, accent colour, text size, night
 light, do not disturb, volume, mute and sound output. Every change returns
-the values from before, so Herkos can undo it. Only Herkos starts it
+the values from before, so Sandro can undo it. Only Sandro starts it
 (vilna-mcp-settings@.service in the herkos package), as the person.
 
 %prep

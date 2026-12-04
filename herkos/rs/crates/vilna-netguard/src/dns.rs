@@ -42,7 +42,7 @@ impl Resolver {
             Resolver::Mullvad => Some(
                 "# Written by vilna-netguard (ADR 0027): the person chose Mullvad's\n\
                  # resolver, which also blocks ads and trackers. Choose Quad9 again\n\
-                 # through Herkos to remove this file.\n\
+                 # through Sandro to remove this file.\n\
                  [Resolve]\n\
                  DNS=194.242.2.4#base.dns.mullvad.net 2a07:e340::4#base.dns.mullvad.net\n\
                  Domains=~.\n\

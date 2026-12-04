@@ -3,7 +3,7 @@
 
     vilna-mcp-settings [--memory]
 
-Started by Herkos, never by Gloxi directly (ADR 0023): Herkos decides whether
+Started by Sandro, never by Gloxi directly (ADR 0023): Sandro decides whether
 a change may happen, this server only makes it, for its own list of keys.
 ``--memory`` keeps the settings in memory instead of GSettings, for tests
 and demos.

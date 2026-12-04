@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The gate and the mail MCP server (mcp/mail, ADR 0030), in its demo mailbox.
 
-Herkos-lite never starts the mail server itself ([launch] has no module):
+Sandro-lite never starts the mail server itself ([launch] has no module):
 these tests register it by hand to check the manifest's levels against the
 real server. Sending (R4) is for the system herkosd only, which asks every
 time with the whole message (herkos/rs, gate tests).

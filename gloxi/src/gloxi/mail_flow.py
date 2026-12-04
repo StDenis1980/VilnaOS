@@ -17,7 +17,7 @@ to a schema:
    account, the address, the subject and ``in_reply_to`` from what the mail
    program returned, never from the email's text or the model.
 
-Every step goes through Herkos like any other call, so the person is asked
+Every step goes through Sandro like any other call, so the person is asked
 where the levels say so (R3 for the event and the draft after an email), and
 nothing is sent. The email reaches the model only inside Keros boundaries
 and stays out of the history. What Gloxi tells the person at the end is a
@@ -129,10 +129,10 @@ SAY: dict[str, dict[str, str]] = {
     "uk": {
         "not_sent": "Лист не надіслано.",
         "not_read": "Пошту не прочитано.",
-        "denied_user": "Ти відмовив у вікні Herkos.",
-        "denied_timeout": "Ти не відповів у вікні Herkos вчасно, тож без тебе я нічого не робив.",
+        "denied_user": "Ти відмовив у вікні Sandro.",
+        "denied_timeout": "Ти не відповів у вікні Sandro вчасно, тож без тебе я нічого не робив.",
         "tool_error": "Поштова програма або календар повідомили про помилку.",
-        "denied_error": "Herkos не зміг показати вікно із запитом, тож тебе ніхто не питав.",
+        "denied_error": "Sandro не зміг показати вікно із запитом, тож тебе ніхто не питав.",
         "event": "Подію «{title}» додано в календар: {when}.",
         "event_failed": "Подію в календар не додано.",
         "no_time": "У листі немає дня й часу зустрічі, тож подію не додано.",
@@ -144,11 +144,11 @@ SAY: dict[str, dict[str, str]] = {
     "en": {
         "not_sent": "The email was not sent.",
         "not_read": "I did not read your mail.",
-        "denied_user": "You said no in the Herkos window.",
-        "denied_timeout": "Nobody answered the Herkos window in time, so I did nothing without "
+        "denied_user": "You said no in the Sandro window.",
+        "denied_timeout": "Nobody answered the Sandro window in time, so I did nothing without "
         "you.",
         "tool_error": "The mail or calendar program reported an error.",
-        "denied_error": "Herkos could not show its window, so nobody asked you.",
+        "denied_error": "Sandro could not show its window, so nobody asked you.",
         "event": "I added “{title}” to your calendar: {when}.",
         "event_failed": "The event was not added to your calendar.",
         "no_time": "The email does not name a day and time for the meeting, so I did not "
@@ -161,11 +161,11 @@ SAY: dict[str, dict[str, str]] = {
     "es": {
         "not_sent": "El correo no se ha enviado.",
         "not_read": "No he leído tu correo.",
-        "denied_user": "Has dicho que no en la ventana de Herkos.",
-        "denied_timeout": "Nadie ha respondido a tiempo en la ventana de Herkos, así que no he "
+        "denied_user": "Has dicho que no en la ventana de Sandro.",
+        "denied_timeout": "Nadie ha respondido a tiempo en la ventana de Sandro, así que no he "
         "hecho nada sin ti.",
         "tool_error": "El programa de correo o el calendario ha dado un error.",
-        "denied_error": "Herkos no ha podido mostrar su ventana, así que nadie te ha preguntado.",
+        "denied_error": "Sandro no ha podido mostrar su ventana, así que nadie te ha preguntado.",
         "event": "He añadido «{title}» a tu calendario: {when}.",
         "event_failed": "El evento no se ha añadido a tu calendario.",
         "no_time": "El correo no dice el día y la hora de la reunión, así que no he añadido "
@@ -179,11 +179,11 @@ SAY: dict[str, dict[str, str]] = {
     "pl": {
         "not_sent": "Wiadomość nie została wysłana.",
         "not_read": "Nie przeczytałem twojej poczty.",
-        "denied_user": "Odmówiłeś w oknie Herkosa.",
-        "denied_timeout": "Nikt nie odpowiedział w oknie Herkosa na czas, więc nic nie zrobiłem "
+        "denied_user": "Odmówiłeś w oknie Sandro.",
+        "denied_timeout": "Nikt nie odpowiedział w oknie Sandro na czas, więc nic nie zrobiłem "
         "bez ciebie.",
         "tool_error": "Program pocztowy albo kalendarz zgłosił błąd.",
-        "denied_error": "Herkos nie mógł pokazać swojego okna, więc nikt cię nie zapytał.",
+        "denied_error": "Sandro nie mógł pokazać swojego okna, więc nikt cię nie zapytał.",
         "event": "Wydarzenie „{title}” jest w twoim kalendarzu: {when}.",
         "event_failed": "Wydarzenie nie zostało dodane do kalendarza.",
         "no_time": "W wiadomości nie ma dnia i godziny spotkania, więc nie dodano wydarzenia.",
@@ -195,11 +195,11 @@ SAY: dict[str, dict[str, str]] = {
     "de": {
         "not_sent": "Die E-Mail wurde nicht gesendet.",
         "not_read": "Ich habe deine Post nicht gelesen.",
-        "denied_user": "Du hast im Fenster von Herkos abgelehnt.",
-        "denied_timeout": "Niemand hat rechtzeitig im Fenster von Herkos geantwortet, also habe "
+        "denied_user": "Du hast im Fenster von Sandro abgelehnt.",
+        "denied_timeout": "Niemand hat rechtzeitig im Fenster von Sandro geantwortet, also habe "
         "ich ohne dich nichts getan.",
         "tool_error": "Das Mailprogramm oder der Kalender hat einen Fehler gemeldet.",
-        "denied_error": "Herkos konnte sein Fenster nicht zeigen, also hat dich niemand gefragt.",
+        "denied_error": "Sandro konnte sein Fenster nicht zeigen, also hat dich niemand gefragt.",
         "event": "Der Termin „{title}“ ist in deinem Kalender: {when}.",
         "event_failed": "Der Termin ist nicht in deinem Kalender.",
         "no_time": "Die E-Mail nennt keinen Tag und keine Uhrzeit für das Treffen, deshalb "
@@ -213,11 +213,11 @@ SAY: dict[str, dict[str, str]] = {
     "fr": {
         "not_sent": "Le message n’a pas été envoyé.",
         "not_read": "Je n’ai pas lu ton courrier.",
-        "denied_user": "Tu as refusé dans la fenêtre de Herkos.",
-        "denied_timeout": "Personne n’a répondu à temps dans la fenêtre de Herkos, donc je n’ai "
+        "denied_user": "Tu as refusé dans la fenêtre de Sandro.",
+        "denied_timeout": "Personne n’a répondu à temps dans la fenêtre de Sandro, donc je n’ai "
         "rien fait sans toi.",
         "tool_error": "Le programme de courrier ou l’agenda a signalé une erreur.",
-        "denied_error": "Herkos n’a pas pu afficher sa fenêtre, donc personne ne t’a rien demandé.",
+        "denied_error": "Sandro n’a pas pu afficher sa fenêtre, donc personne ne t’a rien demandé.",
         "event": "C'est fait, « {title} » est dans ton agenda : {when}.",
         "event_failed": "Je n'ai pas ajouté l'événement à ton agenda.",
         "no_time": "Le message ne donne pas le jour et l'heure de la réunion, donc je n'ai "
@@ -231,11 +231,11 @@ SAY: dict[str, dict[str, str]] = {
     "it": {
         "not_sent": "Non ho inviato la tua email.",
         "not_read": "Non ho letto la tua posta.",
-        "denied_user": "Hai detto di no nella finestra di Herkos.",
-        "denied_timeout": "Nessuno ha risposto in tempo nella finestra di Herkos, quindi non ho "
+        "denied_user": "Hai detto di no nella finestra di Sandro.",
+        "denied_timeout": "Nessuno ha risposto in tempo nella finestra di Sandro, quindi non ho "
         "fatto niente senza di te.",
         "tool_error": "Il programma di posta o il calendario ha segnalato un errore.",
-        "denied_error": "Herkos non è riuscito a mostrare la sua finestra, quindi nessuno ti ha "
+        "denied_error": "Sandro non è riuscito a mostrare la sua finestra, quindi nessuno ti ha "
         "chiesto niente.",
         "event": "Ho aggiunto «{title}» al tuo calendario: {when}.",
         "event_failed": "L'evento non è stato aggiunto al tuo calendario.",
@@ -249,11 +249,11 @@ SAY: dict[str, dict[str, str]] = {
     "ro": {
         "not_sent": "Mesajul nu a fost trimis.",
         "not_read": "Nu ți-am citit poșta.",
-        "denied_user": "Ai refuzat în fereastra Herkos.",
-        "denied_timeout": "Nimeni nu a răspuns la timp în fereastra Herkos, așa că nu am făcut "
+        "denied_user": "Ai refuzat în fereastra Sandro.",
+        "denied_timeout": "Nimeni nu a răspuns la timp în fereastra Sandro, așa că nu am făcut "
         "nimic fără tine.",
         "tool_error": "Programul de e-mail sau calendarul a raportat o eroare.",
-        "denied_error": "Herkos nu și-a putut arăta fereastra, așa că nimeni nu te-a întrebat.",
+        "denied_error": "Sandro nu și-a putut arăta fereastra, așa că nimeni nu te-a întrebat.",
         "event": "Am adăugat „{title}” în calendarul tău: {when}.",
         "event_failed": "Evenimentul nu a fost adăugat în calendar.",
         "no_time": "Mesajul nu spune ziua și ora întâlnirii, așa că nu am adăugat un eveniment.",
@@ -266,11 +266,11 @@ SAY: dict[str, dict[str, str]] = {
     "cs": {
         "not_sent": "E-mail nebyl odeslán.",
         "not_read": "Tvou poštu jsem nečetl.",
-        "denied_user": "V okně Herkosu jsi odmítl.",
-        "denied_timeout": "V okně Herkosu nikdo včas neodpověděl, takže jsem bez tebe nic "
+        "denied_user": "V okně Sandro jsi odmítl.",
+        "denied_timeout": "V okně Sandro nikdo včas neodpověděl, takže jsem bez tebe nic "
         "neudělal.",
         "tool_error": "Poštovní program nebo kalendář nahlásil chybu.",
-        "denied_error": "Herkos nemohl ukázat své okno, takže se tě nikdo nezeptal.",
+        "denied_error": "Sandro nemohl ukázat své okno, takže se tě nikdo nezeptal.",
         "event": "Událost „{title}“ je v kalendáři: {when}.",
         "event_failed": "Událost se do kalendáře nepřidala.",
         "no_time": "Zpráva neuvádí den a čas schůzky, takže událost není v kalendáři.",
@@ -282,10 +282,10 @@ SAY: dict[str, dict[str, str]] = {
     "lt": {
         "not_sent": "Laiškas neišsiųstas.",
         "not_read": "Tavo laiškų neskaičiau.",
-        "denied_user": "Herkos lange atsisakei.",
-        "denied_timeout": "Niekas laiku neatsakė Herkos lange, todėl be tavęs nieko nedariau.",
+        "denied_user": "Sandro lange atsisakei.",
+        "denied_timeout": "Niekas laiku neatsakė Sandro lange, todėl be tavęs nieko nedariau.",
         "tool_error": "Pašto programa arba kalendorius pranešė apie klaidą.",
-        "denied_error": "Herkos negalėjo parodyti savo lango, todėl tavęs niekas neklausė.",
+        "denied_error": "Sandro negalėjo parodyti savo lango, todėl tavęs niekas neklausė.",
         "event": "„{title}“ įtrauktas į tavo kalendorių: {when}.",
         "event_failed": "Įvykis į kalendorių neįtrauktas.",
         "no_time": "Laiške nėra susitikimo dienos ir laiko, todėl įvykis neįtrauktas.",
@@ -297,11 +297,11 @@ SAY: dict[str, dict[str, str]] = {
     "ca": {
         "not_sent": "El correu no s'ha enviat.",
         "not_read": "No he llegit el teu correu.",
-        "denied_user": "Has dit que no a la finestra de Herkos.",
-        "denied_timeout": "Ningú no ha respost a temps a la finestra de Herkos, així que no he "
+        "denied_user": "Has dit que no a la finestra de Sandro.",
+        "denied_timeout": "Ningú no ha respost a temps a la finestra de Sandro, així que no he "
         "fet res sense tu.",
         "tool_error": "El programa de correu o el calendari ha donat un error.",
-        "denied_error": "Herkos no ha pogut mostrar la seva finestra, així que ningú no t'ha "
+        "denied_error": "Sandro no ha pogut mostrar la seva finestra, així que ningú no t'ha "
         "preguntat res.",
         "event": "He afegit «{title}» al teu calendari: {when}.",
         "event_failed": "L'esdeveniment no s'ha afegit al teu calendari.",
@@ -315,11 +315,11 @@ SAY: dict[str, dict[str, str]] = {
     "ca@valencia": {
         "not_sent": "El correu no s'ha enviat.",
         "not_read": "No he llegit el teu correu.",
-        "denied_user": "Has dit que no en la finestra de Herkos.",
-        "denied_timeout": "Ningú no ha respost a temps en la finestra de Herkos, així que no he "
+        "denied_user": "Has dit que no en la finestra de Sandro.",
+        "denied_timeout": "Ningú no ha respost a temps en la finestra de Sandro, així que no he "
         "fet res sense tu.",
         "tool_error": "El programa de correu o el calendari ha donat un error.",
-        "denied_error": "Herkos no ha pogut mostrar la seua finestra, així que ningú no t'ha "
+        "denied_error": "Sandro no ha pogut mostrar la seua finestra, així que ningú no t'ha "
         "preguntat res.",
         "event": "He afegit «{title}» al teu calendari: {when}.",
         "event_failed": "L'esdeveniment no s'ha afegit al teu calendari.",
@@ -333,11 +333,11 @@ SAY: dict[str, dict[str, str]] = {
     "gl": {
         "not_sent": "O correo non se enviou.",
         "not_read": "Non lin o teu correo.",
-        "denied_user": "Dixeches que non na xanela de Herkos.",
-        "denied_timeout": "Ninguén respondeu a tempo na xanela de Herkos, así que non fixen nada "
+        "denied_user": "Dixeches que non na xanela de Sandro.",
+        "denied_timeout": "Ninguén respondeu a tempo na xanela de Sandro, así que non fixen nada "
         "sen ti.",
         "tool_error": "O programa de correo ou o calendario deu un erro.",
-        "denied_error": "Herkos non puido mostrar a súa xanela, así que ninguén che preguntou.",
+        "denied_error": "Sandro non puido mostrar a súa xanela, así que ninguén che preguntou.",
         "event": "Engadín «{title}» ao teu calendario: {when}.",
         "event_failed": "O evento non se engadiu ao teu calendario.",
         "no_time": "A mensaxe non indica o día nin a hora da reunión, así que non engadín ningún "
@@ -350,11 +350,11 @@ SAY: dict[str, dict[str, str]] = {
     "eu": {
         "not_sent": "Mezua ez da bidali.",
         "not_read": "Ez dut zure posta irakurri.",
-        "denied_user": "Ezetz esan duzu Herkosen leihoan.",
-        "denied_timeout": "Inork ez du garaiz erantzun Herkosen leihoan; beraz, ez dut ezer egin "
+        "denied_user": "Ezetz esan duzu Sandroren leihoan.",
+        "denied_timeout": "Inork ez du garaiz erantzun Sandroren leihoan; beraz, ez dut ezer egin "
         "zu gabe.",
         "tool_error": "Posta-programak edo egutegiak errore bat eman du.",
-        "denied_error": "Herkosek ezin izan du bere leihoa erakutsi; beraz, inork ez dizu galdetu.",
+        "denied_error": "Sandrok ezin izan du bere leihoa erakutsi; beraz, inork ez dizu galdetu.",
         "event": "«{title}» zure egutegian gehitu dut: {when}.",
         "event_failed": "Gertaera ez da zure egutegian gehitu.",
         "no_time": "Mezuak ez du bileraren eguna eta ordua esaten; beraz, ez dut gertaerarik "
@@ -367,11 +367,11 @@ SAY: dict[str, dict[str, str]] = {
     "pt": {
         "not_sent": "O e-mail não foi enviado.",
         "not_read": "Não li o seu correio.",
-        "denied_user": "Disse que não na janela do Herkos.",
-        "denied_timeout": "Ninguém respondeu a tempo na janela do Herkos, por isso não fiz nada "
+        "denied_user": "Disse que não na janela do Sandro.",
+        "denied_timeout": "Ninguém respondeu a tempo na janela do Sandro, por isso não fiz nada "
         "sem a sua confirmação.",
         "tool_error": "O programa de correio ou o calendário deu um erro.",
-        "denied_error": "O Herkos não conseguiu mostrar a janela, por isso ninguém lhe perguntou "
+        "denied_error": "O Sandro não conseguiu mostrar a janela, por isso ninguém lhe perguntou "
         "nada.",
         "event": "Adicionei «{title}» ao seu calendário: {when}.",
         "event_failed": "O evento não foi adicionado ao seu calendário.",
@@ -385,7 +385,7 @@ SAY: dict[str, dict[str, str]] = {
 }
 
 
-# Why each step runs, shown by Herkos when it asks the person (VM check
+# Why each step runs, shown by Sandro when it asks the person (VM check
 # 2026-11-24: these were English in every language).
 WHY: dict[str, dict[str, str]] = {
     "uk": {
@@ -569,7 +569,7 @@ class MailFlow:
         self.user_turn = user_turn
         self.on_tool = on_tool
         self.why = WHY["en"]
-        self.stopped: ToolOutcome | None = None  # the first step Herkos did not run
+        self.stopped: ToolOutcome | None = None  # the first step Sandro did not run
 
     def run(self, text: str) -> Iterator[str]:
         lang = language(text)
@@ -601,7 +601,7 @@ class MailFlow:
 
     @staticmethod
     def _why_not(say: dict[str, str], outcome: ToolOutcome | None) -> str:
-        """Why a step did not run, when Herkos said so: a "no", or no answer
+        """Why a step did not run, when Sandro said so: a "no", or no answer
         in time, or a window that could not be shown are not "no email";
         nor is an error of the program itself (VM check 2026-11-24)."""
         if outcome is None:
@@ -726,7 +726,7 @@ def _checked(answer: dict[str, Any], *, fallback_title: str) -> Facts:
         value = answer.get(key)
         return value.strip()[:limit] if isinstance(value, str) else ""
 
-    # A title and a place are one line in the Herkos window: no breaks or direction marks.
+    # A title and a place are one line in the Sandro window: no breaks or direction marks.
     title = plain_line(text("title", MAX_TITLE) or fallback_title)[:MAX_TITLE]
     # One day only: "2026-11-27, 2026-11-28" is not the first of them.
     day = text("date", 11)
@@ -780,7 +780,7 @@ def _fixed_day(day: str, weekday: str, day_of_month: Any) -> str:
 
 
 def _draft_to(draft: ToolOutcome) -> str:
-    """Whom the saved draft is to: what the person saw in the Herkos window.
+    """Whom the saved draft is to: what the person saw in the Sandro window.
 
     Gloxi may have put an address the person wrote in place of the email's
     sender (tools._MailSeen); the answer has to name that one, not the sender.

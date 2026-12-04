@@ -24,7 +24,7 @@
   <description type="system">
     <author>Vilna contributors</author>
     <contact>https://github.com/StDenis1980/VilnaOS/issues</contact>
-    <specification>Vilna OS: openSUSE Aeon base with the Gloxi assistant and the Herkos permission gate</specification>
+    <specification>Vilna OS: openSUSE Aeon base with the Gloxi assistant and the Sandro permission gate</specification>
   </description>
   <preferences>
     <version>0.0.1</version>
@@ -78,7 +78,7 @@
   </repository>
   <packages type="image">
     <!-- Vilna OS: openSUSE Aeon (GNOME, transactional-update, snapper,
-         SELinux, flatpak, firmware) with Vilna branding, Gloxi, Herkos,
+         SELinux, flatpak, firmware) with Vilna branding, Gloxi, Sandro,
          the MCP tools and the default Flatpak apps (composition.md,
          sections 3 and 4). aeon_base itself cannot be used: it requires
          Aeon-release and the Aeon logos. -->

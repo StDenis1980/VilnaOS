@@ -13,7 +13,7 @@
 //!
 //! A connection from a person's Gloxi asks for actions on that person's
 //! behalf; a connection from the person is their session agent
-//! (`herkos-agent`), which shows Herkos's questions on their screen. Anybody
+//! (`herkos-agent`), which shows Sandro's questions on their screen. Anybody
 //! else gets no answer. Each person has their own permissions, journal and
 //! sessions in `<state>/<uid>/`, so one person's "always" never covers another.
 
@@ -383,7 +383,7 @@ impl System {
             return Ok(Arc::clone(g));
         }
         let mut config = crate::config::load_config_for(&self.config_path, &self.owner(person))?;
-        // The system Herkos isolates Gloxi from the person: it carries out
+        // The system Sandro isolates Gloxi from the person: it carries out
         // R3-R4 too, asking every time (ADR 0013, step 7).
         config.max_level = herkos_core::risk::Level::R4;
         let tools = (self.tools)(&config, person);
@@ -535,7 +535,7 @@ fn agent_loop(stream: UnixStream, uid: u32, agents: &Agents, person: &PersonMeth
                         &id,
                         rpc::PROTOCOL_MISMATCH,
                         &format!(
-                            "this Herkos speaks protocol {}",
+                            "this Sandro speaks protocol {}",
                             herkos_core::PROTOCOL_VERSION
                         ),
                     )
@@ -835,7 +835,7 @@ mod tests {
 
     #[test]
     fn a_locked_screen_does_not_use_up_the_time_to_answer() {
-        // Build15.6: the screen locked while Herkos asked, and two minutes
+        // Build15.6: the screen locked while Sandro asked, and two minutes
         // later the action was refused though nobody had said no.
         let agents = Arc::new(Agents {
             away_cap: 3.0,

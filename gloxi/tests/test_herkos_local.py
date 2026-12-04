@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Herkos-lite bundled in the Flatpak: folders the person chose, Herkos as a child."""
+"""Sandro-lite bundled in the Flatpak: folders the person chose, Sandro as a child."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ from gloxi.tools import FileTools
 
 
 def load_config(path):
-    # Herkos is not installed in the RPM build of Gloxi alone.
+    # Sandro is not installed in the RPM build of Gloxi alone.
     return pytest.importorskip("herkos.config").load_config(path)
 
 
@@ -30,7 +30,7 @@ def test_folders_round_trip_and_herkos_reads_them(tmp_path):
     cfg = tmp_path / "herkos" / "config.toml"
     ensure_config(cfg)
     assert allowed_folders(cfg) == []
-    assert load_config(cfg).allowed_roots == ()  # not Herkos's ~/Documents
+    assert load_config(cfg).allowed_roots == ()  # not Sandro's ~/Documents
 
     doc = Path('/run/user/1000/doc/ab12cd/Документи "quoted"')
     add_folder(doc, cfg)
@@ -116,7 +116,7 @@ def test_a_crash_is_reported(sandbox):
 
 
 def test_without_a_desktop_herkos_asks_on_gloxis_terminal(sandbox, tmp_path):
-    """The chat in a terminal: Herkos runs in its own session and asks on Gloxi's tty."""
+    """The chat in a terminal: Sandro runs in its own session and asks on Gloxi's tty."""
     pytest.importorskip("herkos")
     pytest.importorskip("vilna_mcp_files")
     import pty
@@ -132,7 +132,7 @@ def test_without_a_desktop_herkos_asks_on_gloxis_terminal(sandbox, tmp_path):
     add_folder(docs, cfg)
     parent, child = pty.openpty()
     # The terminal is Gloxi's stdin, fd 0, as in `flatpak run --command=gloxi`;
-    # the child's own fd 0 is /dev/null, so Herkos must get it on another number.
+    # the child's own fd 0 is /dev/null, so Sandro must get it on another number.
     saved = os.dup(0)
     os.dup2(child, 0)
     try:
@@ -156,7 +156,7 @@ def test_without_a_desktop_herkos_asks_on_gloxis_terminal(sandbox, tmp_path):
             shown += os.read(parent, 65536)
         assert result["code"] == "allowed", result
         assert result["result"]["text"] == "synthetic note\n"
-        assert "Herkos" in shown.decode(errors="replace")
+        assert "Sandro" in shown.decode(errors="replace")
     finally:
         herkos.stop()
         os.close(parent)

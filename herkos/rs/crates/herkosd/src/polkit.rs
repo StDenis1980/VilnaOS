@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! The second question for what changes the whole computer (permissions.md
-//! 9.2): after the person said yes in Herkos's window, polkit decides whether
-//! they may do it at all, with Herkos's own actions `org.vilna.herkos.*`
+//! 9.2): after the person said yes in Sandro's window, polkit decides whether
+//! they may do it at all, with Sandro's own actions `org.vilna.herkos.*`
 //! (`herkos/systemd/org.vilna.herkos.policy`).
 //!
-//! Herkos's window says what and why; polkit says who. The subject polkit
+//! Sandro's window says what and why; polkit says who. The subject polkit
 //! judges is the person's session agent (`herkos-agent`), so polkit sees their
 //! session: whether they sit at the computer (active, local) and whether they
 //! are an administrator. When an action needs a password, polkit's own
-//! authentication agent of the desktop (GNOME Shell) asks for it, not Herkos
-//! and not Gloxi: Herkos never sees the password. The polkit policy names the
+//! authentication agent of the desktop (GNOME Shell) asks for it, not Sandro
+//! and not Gloxi: Sandro never sees the password. The polkit policy names the
 //! user `herkos` as the owner of these actions, which lets `herkosd` (not
 //! root) ask polkit about another person's process.
 //!

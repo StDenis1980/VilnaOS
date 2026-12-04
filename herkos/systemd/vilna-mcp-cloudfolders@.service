@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # The cloud folders tool (ADR 0036) for the person with uid %i, started by the
-# system Herkos (50-herkos.rules). It runs vilna-cloud-folders as the person:
+# system Sandro (50-herkos.rules). It runs vilna-cloud-folders as the person:
 # the settings, the sign-ins and the sync services (systemd --user) are theirs.
 [Unit]
-Description=Cloud folders tool of Herkos for uid %i
+Description=Cloud folders tool of Sandro for uid %i
 ConditionPathExists=/run/herkos-tools/%i/cloudfolders.sock
 
 [Service]
