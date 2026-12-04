@@ -6,7 +6,7 @@ from __future__ import annotations
 import pytest
 from fake_server import ScriptedLlamaServer
 from helpers import LOCAL
-from test_tools import Connector, FakeHerkos, args
+from test_tools import Connector, FakeSandro, args
 
 from gloxi.bench import LANGUAGES
 from gloxi.bench.agent_scenario import (
@@ -39,7 +39,7 @@ from gloxi.bench.agent_scenario import (
 from gloxi.llm import ChatClient
 from gloxi.tools import NOT_GENERIC, FileTools
 
-pytest.importorskip("herkos")
+pytest.importorskip("sandro")
 
 CASES = {case.id: case for case in load_cases()}
 GOOD = {
@@ -370,7 +370,7 @@ def test_the_layer_lists_vilna_programs_including_files_and_backups():
 
 def test_of_the_backups_the_model_sees_only_their_state_and_a_run_now():
     # Where backups go, keys and restoring stay in the fixed /backup talk.
-    tools = FileTools(Connector(FakeHerkos(listed=listed())), [DOCUMENTS])
+    tools = FileTools(Connector(FakeSandro(listed=listed())), [DOCUMENTS])
     tools.definitions()
     names = {d["function"]["name"] for d in tools.definitions("Make a backup now.")}
     backup = {name for name in names if name.startswith("backup_")}

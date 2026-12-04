@@ -65,7 +65,7 @@ from vilna_mcp_settings.settings import (  # noqa: E402
 )
 
 REPO = Path(__file__).resolve().parents[3]
-MANIFEST = REPO / "herkos" / "src" / "herkos" / "manifests" / "org.vilna.mcp.settings.toml"
+MANIFEST = REPO / "sandro" / "src" / "sandro" / "manifests" / "org.vilna.mcp.settings.toml"
 
 NAN = float("nan")
 INF = float("inf")

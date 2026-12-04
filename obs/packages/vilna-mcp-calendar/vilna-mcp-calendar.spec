@@ -37,7 +37,7 @@ Calendar and GNOME Online Accounts show, through Evolution Data Server. It
 works out "today", "this week" and the like itself. It also adds, changes and
 deletes single events without guests, and keeps each event as it was, so
 Sandro can undo the change.
-Only Sandro starts it (vilna-mcp-calendar@.service in the herkos package),
+Only Sandro starts it (vilna-mcp-calendar@.service in the sandro package),
 as the person.
 
 %prep

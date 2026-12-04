@@ -21,7 +21,7 @@ import * as Keyboard from 'resource:///org/gnome/shell/ui/status/keyboard.js';
 const UUID = 'vilna@stdenis1980.github.io';
 const ENABLED = 1; // ExtensionState.ENABLED
 const GLOXI = 'io.github.stdenis1980.Gloxi';
-const HERKOS = 'io.github.stdenis1980.Gloxi.HerkosDialog';
+const SANDRO = 'io.github.stdenis1980.Gloxi.SandroDialog';
 const OTHER = 'org.example.Other';
 
 const lines = [];
@@ -227,7 +227,7 @@ async function panelPlacement(settings) {
 async function windows() {
     const settings = vilnaSettings();
     GLib.file_set_contents(`${GLib.getenv('VILNA_TEST_OUT')}.windows`, '');
-    const ready = await waitFor(() => [GLOXI, HERKOS, OTHER].every(findWindow), 15000);
+    const ready = await waitFor(() => [GLOXI, SANDRO, OTHER].every(findWindow), 15000);
     check('test windows appeared', ready, true);
     if (!ready)
         return;
@@ -253,12 +253,12 @@ async function windows() {
     check('GTK plain field: layout given back', current(), 'ua');
 
     check('Gloxi above', findWindow(GLOXI).is_above(), true);
-    check('Sandro dialog above', findWindow(HERKOS).is_above(), true);
+    check('Sandro dialog above', findWindow(SANDRO).is_above(), true);
     check('other window not above', findWindow(OTHER).is_above(), false);
     settings.set_boolean('gloxi-keep-above', false);
     await sleep(300);
     check('setting off: Gloxi not above', findWindow(GLOXI).is_above(), false);
-    check('setting off: Sandro dialog still above', findWindow(HERKOS).is_above(), true);
+    check('setting off: Sandro dialog still above', findWindow(SANDRO).is_above(), true);
     settings.set_boolean('gloxi-keep-above', true);
     await sleep(300);
     check('setting on again: Gloxi above', findWindow(GLOXI).is_above(), true);
@@ -640,7 +640,7 @@ async function skyMotion() {
         St.Settings.get().uninhibit_animations();
     const sky = theSky();
     const other = findWindow(OTHER);
-    const dialog = findWindow(HERKOS);
+    const dialog = findWindow(SANDRO);
     check('sky: still under a window', await waitFor(() => sky?.moving === false, 2500), true);
     dialog?.minimize();
     other.minimize();

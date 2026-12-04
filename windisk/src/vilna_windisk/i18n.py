@@ -4,7 +4,7 @@
 Catalogues are plain gettext ``.po`` files in ``vilna_windisk/locale/`` and are read
 directly (no compiled ``.mo`` files, no build step). The language comes from
 ``LANGUAGE``, ``LC_ALL``, ``LC_MESSAGES`` or ``LANG``, as in gettext.
-The log stays in English on purpose. Copied from herkos/i18n.py, plus ``N_``.
+The log stays in English on purpose. Copied from sandro/i18n.py, plus ``N_``.
 """
 
 from __future__ import annotations

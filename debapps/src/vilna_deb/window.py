@@ -39,7 +39,7 @@ def _style() -> None:
     # Vilna's colours and components, shared with the security layer's
     # windows; without them the window is plain libadwaita.
     with contextlib.suppress(Exception):
-        from herkos import style  # type: ignore[import-not-found]
+        from sandro import style  # type: ignore[import-not-found]
 
         style.install()
 

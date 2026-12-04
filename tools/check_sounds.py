@@ -76,7 +76,7 @@ REQUIRED_EVENTS: tuple[str, ...] = (
     "x-vilna-gloxi-listen",
     "x-vilna-gloxi-done",
     "x-vilna-gloxi-error",
-    "x-vilna-herkos-consent",
+    "x-vilna-sandro-consent",
 )
 LOGIN_EVENTS = frozenset({"desktop-login"})
 
@@ -153,7 +153,7 @@ LEGACY: frozenset[tuple[str, str]] = frozenset(
         ("sounds/themes/vilna-bell/stereo/power-unplug.oga", "duration-max"),
         ("sounds/themes/vilna-bell/stereo/trash-empty.oga", "duration-max"),
         ("sounds/themes/vilna-bell/stereo/x-vilna-gloxi-done.oga", "duration-max"),
-        ("sounds/themes/vilna-bell/stereo/x-vilna-herkos-consent.oga", "duration-max"),
+        ("sounds/themes/vilna-bell/stereo/x-vilna-sandro-consent.oga", "duration-max"),
         ("sounds/themes/vilna-glass/stereo/battery-low.oga", "duration-max"),
         ("sounds/themes/vilna-glass/stereo/complete.oga", "duration-max"),
         ("sounds/themes/vilna-glass/stereo/device-removed.oga", "duration-max"),
@@ -161,7 +161,7 @@ LEGACY: frozenset[tuple[str, str]] = frozenset(
         ("sounds/themes/vilna-glass/stereo/dialog-warning.oga", "duration-max"),
         ("sounds/themes/vilna-glass/stereo/message-new-instant.oga", "duration-max"),
         ("sounds/themes/vilna-glass/stereo/trash-empty.oga", "duration-max"),
-        ("sounds/themes/vilna-glass/stereo/x-vilna-herkos-consent.oga", "duration-max"),
+        ("sounds/themes/vilna-glass/stereo/x-vilna-sandro-consent.oga", "duration-max"),
         ("sounds/themes/vilna-star/stereo/audio-volume-change.oga", "duration-max"),
         ("sounds/themes/vilna-star/stereo/battery-low.oga", "duration-max"),
         ("sounds/themes/vilna-star/stereo/bell.oga", "duration-max"),
@@ -179,7 +179,7 @@ LEGACY: frozenset[tuple[str, str]] = frozenset(
         ("sounds/themes/vilna-star/stereo/x-vilna-gloxi-done.oga", "duration-max"),
         ("sounds/themes/vilna-star/stereo/x-vilna-gloxi-error.oga", "duration-max"),
         ("sounds/themes/vilna-star/stereo/x-vilna-gloxi-listen.oga", "duration-max"),
-        ("sounds/themes/vilna-star/stereo/x-vilna-herkos-consent.oga", "duration-max"),
+        ("sounds/themes/vilna-star/stereo/x-vilna-sandro-consent.oga", "duration-max"),
         ("sounds/themes/vilna-water/stereo/screen-capture.oga", "duration-min"),
         ("sounds/themes/vilna-wood/stereo/battery-low.oga", "duration-max"),
         ("sounds/themes/vilna-wood/stereo/complete.oga", "duration-max"),
@@ -187,7 +187,7 @@ LEGACY: frozenset[tuple[str, str]] = frozenset(
         ("sounds/themes/vilna-wood/stereo/dialog-warning.oga", "duration-max"),
         ("sounds/themes/vilna-wood/stereo/message-new-instant.oga", "duration-max"),
         ("sounds/themes/vilna-wood/stereo/trash-empty.oga", "duration-max"),
-        ("sounds/themes/vilna-wood/stereo/x-vilna-herkos-consent.oga", "duration-max"),
+        ("sounds/themes/vilna-wood/stereo/x-vilna-sandro-consent.oga", "duration-max"),
     }
 )
 

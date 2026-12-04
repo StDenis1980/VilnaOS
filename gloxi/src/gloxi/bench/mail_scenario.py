@@ -282,10 +282,10 @@ def vilna_programs(only: set[str] | None = None) -> list[dict[str, Any]]:
     manifests (the ``tools`` extra), or only the tools in ``only``."""
     import tomllib
 
-    import herkos
+    import sandro
 
     listed = []
-    for path in sorted((Path(herkos.__file__).parent / "manifests").glob("*.toml")):
+    for path in sorted((Path(sandro.__file__).parent / "manifests").glob("*.toml")):
         m = tomllib.loads(path.read_text(encoding="utf-8"))
         if m["tool"] in BUILT_IN or (only and m["tool"] not in only):
             continue
@@ -312,7 +312,7 @@ OTHERS = (
 
 
 class Mailbox:
-    """Stands in for Sandro (``gloxi.tools.HerkosLike``): one mailbox with
+    """Stands in for Sandro (``gloxi.tools.SandroLike``): one mailbox with
     Marta's email, a calendar, and a person who says no to every send."""
 
     def __init__(self, lang: str, listed: list[dict[str, Any]]) -> None:

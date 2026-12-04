@@ -29,7 +29,7 @@ BuildArch:      noarch
 The MCP server "files" of Vilna OS lists, searches, reads, creates, changes
 and deletes text files in the folders the person allowed. Before every change
 it keeps a backup, so the change can be undone; backups are kept 30 days.
-Only Sandro starts it (vilna-mcp-files@.service in the herkos package), as
+Only Sandro starts it (vilna-mcp-files@.service in the sandro package), as
 the person, and the server checks every path itself again.
 
 %prep

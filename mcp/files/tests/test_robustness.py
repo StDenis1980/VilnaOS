@@ -97,8 +97,8 @@ def test_a_damaged_undo_copy_is_an_error_not_a_crash(files):
 
 def test_the_undo_copies_are_not_reachable_through_the_tool(tmp_path):
     home = tmp_path / "home"
-    (home / ".local/state/herkos/backups").mkdir(parents=True)
-    files = Files([home], home / ".local/state/herkos/backups")
+    (home / ".local/state/sandro/backups").mkdir(parents=True)
+    files = Files([home], home / ".local/state/sandro/backups")
     (home / "a.txt").write_text("a", encoding="utf-8")
     backup = files.write(str(home / "a.txt"), "b")["backup_id"]
     with pytest.raises(FilesError):

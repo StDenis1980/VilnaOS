@@ -63,7 +63,7 @@ def test_r2_cannot_remove_a_copy_on_the_device(wired):
     assert not any(c[:2] == ["gio", "trash"] for c in outside)
 
 
-def test_r3_after_herkos_asked_removes_the_copy(wired):
+def test_r3_after_sandro_asked_removes_the_copy(wired):
     server, cf, _ = wired
     call(server, "keep_on_device", {"folder": "Documents"})
     result = call(server, "remove_local_copy", {"folder": "Documents"})

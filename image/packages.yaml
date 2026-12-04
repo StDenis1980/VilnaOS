@@ -44,12 +44,12 @@ vilna:
     - {name: patterns-vilna,               license: GPL-3.0-or-later, status: obs}
     - {name: Vilna-release,                license: GPL-3.0-or-later, status: obs}
     # Sandro
-    - {name: herkos,                       license: GPL-3.0-or-later, status: obs}
-    - {name: herkos-agent,                 license: GPL-3.0-or-later, status: obs}      # subpackage of herkos
-    # herkos-polkit: its actions and rules come in herkos itself (org.vilna.herkos.policy)
-    - {name: herkos-selinux,               license: GPL-3.0-or-later, status: obs}      # subpackage of herkos
-    # herkos-dialog: a program in the herkos package (/usr/bin/herkos-dialog), not its own package
-    - {name: herkos-manifests,             license: GPL-3.0-or-later, status: obs}
+    - {name: sandro,                       license: GPL-3.0-or-later, status: obs}
+    - {name: sandro-agent,                 license: GPL-3.0-or-later, status: obs}      # subpackage of sandro
+    # sandro-polkit: its actions and rules come in sandro itself (org.vilna.sandro.policy)
+    - {name: sandro-selinux,               license: GPL-3.0-or-later, status: obs}      # subpackage of sandro
+    # sandro-dialog: a program in the sandro package (/usr/bin/sandro-dialog), not its own package
+    - {name: sandro-manifests,             license: GPL-3.0-or-later, status: obs}
     # Gloxi
     - {name: gloxi,                        license: GPL-3.0-or-later, status: obs}
     - {name: gloxi-session,                license: GPL-3.0-or-later, status: obs}      # subpackage of gloxi
@@ -95,7 +95,7 @@ vilna:
     - {name: vilna-backgrounds,            license: GPL-3.0-or-later, status: obs}      # шпалери: 7 пар, «Сонце» за замовчуванням
     - {name: vilna-icon-theme,             license: GPL-3.0-or-later, status: obs}      # тема значків Vilna поверх Adwaita: теки, кошик, диски, symbolic Gloxi/Sandro
     - {name: vilna-sound-themes,           license: CC-BY-SA-4.0,     status: obs}      # 7 звукових тем, «Дерево» поки за замовчуванням
-  enable_services: [herkosd.socket, vilna-flatpak-defaults.service]  # user: herkos-agent.service; Gloxi has no system service yet
+  enable_services: [sandrod.socket, vilna-flatpak-defaults.service]  # user: sandro-agent.service; Gloxi has no system service yet
 
 flatpak_defaults:
   # Встановлюються з Flathub під час першого запуску.

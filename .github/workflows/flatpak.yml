@@ -14,9 +14,9 @@ on:
   push:
     branches: [main]
     tags: ["gloxi-v*"]
-    paths: ["gloxi/**", "privacy-gateway/**", "herkos/**", "mcp/files/**", "mcp/settings/**", "mcp/calendar/**", "image/tinta-bundles.toml", "tools/tinta_bundles.py", "thirdparty/antigravity/**", "thirdparty/kiro/**", "thirdparty/warp/**", "thirdparty/electron-deb/**", "thirdparty/lumo/**", "thirdparty/mistral-vibe/**", ".github/workflows/flatpak.yml"]
+    paths: ["gloxi/**", "privacy-gateway/**", "sandro/**", "mcp/files/**", "mcp/settings/**", "mcp/calendar/**", "image/tinta-bundles.toml", "tools/tinta_bundles.py", "thirdparty/antigravity/**", "thirdparty/kiro/**", "thirdparty/warp/**", "thirdparty/electron-deb/**", "thirdparty/lumo/**", "thirdparty/mistral-vibe/**", ".github/workflows/flatpak.yml"]
   pull_request:
-    paths: ["gloxi/**", "privacy-gateway/**", "herkos/**", "mcp/files/**", "mcp/settings/**", "mcp/calendar/**", "image/tinta-bundles.toml", "tools/tinta_bundles.py", "thirdparty/antigravity/**", "thirdparty/kiro/**", "thirdparty/warp/**", "thirdparty/electron-deb/**", "thirdparty/lumo/**", "thirdparty/mistral-vibe/**", ".github/workflows/flatpak.yml"]
+    paths: ["gloxi/**", "privacy-gateway/**", "sandro/**", "mcp/files/**", "mcp/settings/**", "mcp/calendar/**", "image/tinta-bundles.toml", "tools/tinta_bundles.py", "thirdparty/antigravity/**", "thirdparty/kiro/**", "thirdparty/warp/**", "thirdparty/electron-deb/**", "thirdparty/lumo/**", "thirdparty/mistral-vibe/**", ".github/workflows/flatpak.yml"]
   workflow_dispatch:
 
 permissions:
@@ -49,20 +49,20 @@ jobs:
           flatpak run --command=python3 io.github.stdenis1980.Gloxi -c \
             "import gi; gi.require_version('Adw', '1'); from gloxi.gui import window; \
             from gi.repository import Adw; assert hasattr(Adw, 'AlertDialog'); \
-            import herkos.client, privacy_gateway"
+            import sandro.client, privacy_gateway"
       - name: The bundled Sandro starts inside the sandbox
         run: |
           flatpak run --command=python3 io.github.stdenis1980.Gloxi -c "
           import sys
           import vilna_mcp_files
-          from gloxi.herkos_local import LocalHerkos, alive, ensure_config, in_flatpak
+          from gloxi.sandro_local import LocalSandro, alive, ensure_config, in_flatpak
           assert in_flatpak()
           ensure_config()
-          h = LocalHerkos([sys.executable, '-m', 'herkos', 'serve', '--confirm', 'deny'])
+          h = LocalSandro([sys.executable, '-m', 'sandro', 'serve', '--confirm', 'deny'])
           h.start()
           assert alive(h.socket), h.socket
           h.stop()
-          print('herkos ok', h.socket)
+          print('sandro ok', h.socket)
           "
       - name: The settings tool answers inside the sandbox
         run: |

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Saying a secret aloud without putting it on the accessibility bus.
 
-docs/adr/0029-herkos-real-input.md. The Sandro screen does not show the
+docs/adr/0029-sandro-real-input.md. The Sandro screen does not show the
 recovery key to accessibility software: everything there can be read by
 every program of the same user. For a person with a screen reader the
 screen says the key itself, through speech-dispatcher (the voice Orca uses

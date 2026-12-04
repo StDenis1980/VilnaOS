@@ -406,7 +406,7 @@ pub enum CrashKind {
     Signal,
     /// An unhandled Python exception (Gloxi, Sandro-lite).
     Exception,
-    /// A Rust panic (`herkosd`).
+    /// A Rust panic (`sandrod`).
     Panic,
 }
 

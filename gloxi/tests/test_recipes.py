@@ -671,7 +671,7 @@ def test_phrases_cover_every_language_and_do_not_name_the_security_code():
                 sample = sample.replace("{" + name + "}", str(value))
             assert "{" not in sample, (lang, key, sample)
             low = text.casefold()
-            assert "herkos" not in low and "keros" not in low
+            assert "sandro" not in low and "keros" not in low
             if key in ("copy_done", "installed", "several_apps", "no_app"):
                 continue  # filled with Latin paths or app ids
             if lang == "uk":
@@ -679,7 +679,7 @@ def test_phrases_cover_every_language_and_do_not_name_the_security_code():
             else:
                 assert cyrillic_share(sample) <= 0.1, (lang, key, sample)
         for _key, text in WHY[lang].items():
-            assert "herkos" not in text.casefold()
+            assert "sandro" not in text.casefold()
             if lang == "uk":
                 assert cyrillic_share(text) >= 0.6
             else:

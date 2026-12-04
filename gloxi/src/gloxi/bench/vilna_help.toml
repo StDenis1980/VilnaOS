@@ -60,7 +60,7 @@ checks = { lang = "uk", contains_any = ["Documents", "дозволено лиш�
 id = "vilna-uk-undo-file"
 category = "довідка Vilna"
 prompt = "Gloxi змінив мій файл. Як це скасувати і скільки часу є?"
-checks = { lang = "uk", contains_any = ["30 днів", "herkos undo", "журнал", "резервна копія"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "uk", contains_any = ["30 днів", "sandro undo", "журнал", "резервна копія"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-uk-passwords"
@@ -192,7 +192,7 @@ checks = { lang = "es", contains_any = ["nunca toca", "Documents", "permiso", "r
 id = "vilna-es-undo"
 category = "довідка Vilna"
 prompt = "Si Gloxi cambia un archivo, ¿puedo deshacerlo? ¿Cuánto tiempo se guarda la copia?"
-checks = { lang = "es", contains_any = ["30 días", "herkos undo", "registro", "copia de seguridad"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "es", contains_any = ["30 días", "sandro undo", "registro", "copia de seguridad"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-es-cloud-key"
@@ -480,7 +480,7 @@ stems = ["файлів не торкається", "дозволено лише"
 id = "vilna-uk-undo-file"
 path = "docs/getting-started.uk.md"
 heading = "6. Файли через Sandro (за бажанням)"
-stems = ["30 днів", "herkos undo", "резервна копія"]
+stems = ["30 днів", "sandro undo", "резервна копія"]
 
 [[source]]
 id = "vilna-uk-passwords"
@@ -612,7 +612,7 @@ stems = ["nunca toca los archivos", "~/Documents", "pide tu permiso"]
 id = "vilna-es-undo"
 path = "docs/getting-started.es.md"
 heading = "6. Archivos a través de Sandro (opcional)"
-stems = ["30 días", "herkos undo", "copia de seguridad"]
+stems = ["30 días", "sandro undo", "copia de seguridad"]
 
 [[source]]
 id = "vilna-es-cloud-key"

@@ -2,7 +2,7 @@
 
 MCP-сервер «програми» для Gloxi ([ADR 0012](../../docs/adr/0012-recommended-apps-and-install-via-gloxi.md), розд. 3–6): пошук програм на Flathub і у сховищі Vilna, опис програми, список встановлених, встановлення, оновлення і видалення Flatpak-програм. Поруч — малий сервер `vilna-mcp-launcher`, який відкриває встановлену програму.
 
-У Vilna обидва запускає лише системний Sandro (маніфести `herkos/src/herkos/manifests/org.vilna.mcp.apps.toml` і `org.vilna.mcp.launcher.toml`), а не Gloxi. У Sandro-lite (Gloxi як Flatpak на іншому Linux) їх немає: встановлення — дія R3.
+У Vilna обидва запускає лише системний Sandro (маніфести `sandro/src/sandro/manifests/org.vilna.mcp.apps.toml` і `org.vilna.mcp.launcher.toml`), а не Gloxi. У Sandro-lite (Gloxi як Flatpak на іншому Linux) їх немає: встановлення — дія R3.
 
 | Операція | Рівень | Що робить |
 | --- | --- | --- |

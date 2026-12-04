@@ -69,9 +69,9 @@ state() {
     done
     save tpm.txt systemd-cryptenroll --tpm2-device=list
     # Our packages and the services that make Vilna Vilna.
-    save rpm-vilna.txt sh -c "rpm -qa --qf '%{NAME} %{VERSION}-%{RELEASE}\n' | grep -Ei 'vilna|gloxi|herkos|patterns-vilna|kernel-default|systemd-boot|sdbootutil|transactional-update|health-checker' | sort"
+    save rpm-vilna.txt sh -c "rpm -qa --qf '%{NAME} %{VERSION}-%{RELEASE}\n' | grep -Ei 'vilna|gloxi|sandro|patterns-vilna|kernel-default|systemd-boot|sdbootutil|transactional-update|health-checker' | sort"
     save failed-units.txt systemctl --failed --no-pager
-    save vilna-units.txt systemctl status --no-pager herkosd.socket vilna-llm.service vilna-people-sync.service vilna-netguard.service
+    save vilna-units.txt systemctl status --no-pager sandrod.socket vilna-llm.service vilna-people-sync.service vilna-netguard.service
     save selinux.txt getenforce
     save df.txt df -h / /home /var
     save btrfs-usage.txt btrfs filesystem usage -T /

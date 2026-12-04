@@ -36,7 +36,7 @@ def walk(w, layout="replace"):
     assert w.set_vpn("proton") is None
 
 
-def test_the_simple_path_ends_with_nothing_left_but_the_herkos_screen(tmp_path):
+def test_the_simple_path_ends_with_nothing_left_but_the_sandro_screen(tmp_path):
     w = new_wizard(tmp_path)
     assert w.first_open() == "languages"
     walk(w)
@@ -92,7 +92,7 @@ def test_the_vpn_step_waits_for_the_persons_own_choice(tmp_path):
     assert w.set_vpn("nordvpn")  # the plan refuses it
 
 
-def test_the_herkos_screen_shows_the_vpn_choice_only_when_there_is_one(tmp_path):
+def test_the_sandro_screen_shows_the_vpn_choice_only_when_there_is_one(tmp_path):
     w = new_wizard(tmp_path)
     walk(w)
     _ = start.Texts("uk")
@@ -308,7 +308,7 @@ def test_a_layout_next_to_windows_warns_about_the_bitlocker_key(tmp_path):
     assert any("BitLocker" in t and "ключ відновлення" in t for t in texts)
 
 
-def test_the_herkos_screen_speaks_of_the_bitlocker_key_too(tmp_path):
+def test_the_sandro_screen_speaks_of_the_bitlocker_key_too(tmp_path):
     w = new_wizard(tmp_path, "windows")
     walk(w, layout="manual")
     w.set_partitions(wiz.editor_suggest(w.target()))

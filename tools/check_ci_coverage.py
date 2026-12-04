@@ -75,7 +75,7 @@ NOT_A_CHECK: dict[str, str] = {
         "changed, run by hand after the host publishes (site/README.md); its test runs in ci.yml"
     ),
     "tools/a11y_audit.py": (
-        "a helper: the live tests of herkos (herkos/tests/a11y_tour.py) start it as a process "
+        "a helper: the live tests of sandro (sandro/tests/a11y_tour.py) start it as a process "
         "of their own to read the AT-SPI tree; it needs a desktop session, so it is not a check"
     ),
     "tools/quality_report.py": (

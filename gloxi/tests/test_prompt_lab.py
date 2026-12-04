@@ -763,7 +763,7 @@ def test_new_files_do_not_use_the_security_layer_code_name():
         Path(__file__),
     ]
     # The code name of the security layer is kept out of comments, notes,
-    # test names and prompts. Paths such as herkos/… in other files stay.
+    # test names and prompts. Paths such as sandro/… in other files stay.
     needle = "H" + "erkos"
     for path in paths:
         text = path.read_text(encoding="utf-8")

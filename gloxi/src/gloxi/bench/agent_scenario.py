@@ -193,10 +193,10 @@ def list_tools(*, only: set[str] | None = None) -> list[dict[str, Any]]:
     """
     import tomllib as toml
 
-    import herkos
+    import sandro
 
     listed: list[dict[str, Any]] = []
-    root = Path(herkos.__file__).parent / "manifests"
+    root = Path(sandro.__file__).parent / "manifests"
     for path in sorted(root.glob("*.toml")):
         manifest = toml.loads(path.read_text(encoding="utf-8"))
         tool = manifest["tool"]
