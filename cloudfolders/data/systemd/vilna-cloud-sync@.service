@@ -1,7 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # «Хмарні теки» (ADR 0036): folders kept on this device, for one account (%i).
-# Started and stopped by vilna-cloud-folders; it runs `onedrive --monitor` with the
-# account's own --confdir, adding --resync once after the folder list changed.
+# Started and stopped by vilna-cloud-folders. Every few minutes it runs
+# `onedrive --sync --single-directory` for each folder kept here, with the account's own
+# --confdir (adding --resync once after the folder list changed), so onedrive never
+# walks the whole account in the cloud.
 [Unit]
 Description=Cloud folders kept on this device (%i)
 After=network-online.target

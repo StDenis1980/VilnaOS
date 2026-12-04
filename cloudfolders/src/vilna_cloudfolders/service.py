@@ -14,9 +14,13 @@ person first; in a terminal, the command asks).
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
+import re
+import shutil
 import subprocess
+import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -44,6 +48,13 @@ QUICK = 20.0
 UPLOAD_TIMEOUT = 40.0  # below the 50 s the MCP server gives one call
 MAX_ERRORS = 5
 MAX_LISTED = 300
+# What the onedrive client logs at the end of a full pass (2.4: "OneDrive", 2.5:
+# "Microsoft OneDrive").
+# The line run_sync logs after a pass over every folder kept here went through.
+PASS_DONE = "Vilna: every folder kept on this device is up to date"
+SYNC_COMPLETE = re.compile(
+    rf"{re.escape(PASS_DONE)}|Sync with (?:Microsoft )?OneDrive is complete", re.IGNORECASE
+)
 
 
 class CloudError(Exception):
@@ -126,13 +137,31 @@ class CloudFolders:
         self._save(settings)
         return {"account": account.id, "added": True}
 
+    def set_app_id(self, account_id: str, app_id: str) -> Account:
+        """Record which application the account signed in with; returns the account."""
+        settings = self.load()
+        account = self._account(settings, account_id)
+        account.app_id = app_id
+        try:
+            check_account(account)
+        except SettingsError as e:
+            raise CloudError(str(e)) from None
+        self._save(settings)
+        return account
+
     def remove_account(self, account_id: str) -> dict[str, Any]:
-        """For the person only: forget an account here. Files on the device stay."""
+        """For the person only: forget an account here, with its sign-ins and cache.
+
+        The files kept on the device stay. The sign-ins go too: an account added again
+        under the same name must not find the old tokens and look signed in.
+        """
         settings = self.load()
         account = self._account(settings, account_id)
         self._units("stop", account, sync=True, mount=True)
         settings.accounts = [a for a in settings.accounts if a.id != account.id]
         self._save(settings)
+        for path in (account.confdir().parent, account.cache_dir()):
+            shutil.rmtree(path, ignore_errors=True)
         return {"account": account.id, "removed": True, "files_kept": str(account.sync_path())}
 
     # -- state ------------------------------------------------------------------------
@@ -142,10 +171,10 @@ class CloudFolders:
             self.run(["systemctl", "--user", "is-active", "--quiet", unit], QUICK).returncode == 0
         )
 
-    def _errors(self, unit: str) -> list[str]:
+    def _errors(self, unit: str, since: str) -> list[str]:
         r = self.run(
             [
-                "journalctl", "--user", "-u", unit, "-p", "warning", "--since", "-1d",
+                "journalctl", "--user", "-u", unit, "-p", "warning", "--since", since,
                 "-n", str(MAX_ERRORS), "-o", "cat", "--no-pager",
             ],
             QUICK,
@@ -153,6 +182,37 @@ class CloudFolders:
         if r.returncode != 0:
             return []
         return [line.strip()[:300] for line in r.stdout.splitlines() if line.strip()]
+
+    def _first_sync_done(self, unit: str) -> bool:
+        """Whether the sync service has finished a full pass since it last started.
+
+        The ``onedrive`` client first walks the whole account; until it logs that a
+        sync is complete, folders kept here may still be missing.
+        """
+        r = self.run(
+            ["systemctl", "--user", "show", "-p", "ActiveEnterTimestamp", "--value",
+             "--timestamp=unix", unit],
+            QUICK,
+        )  # fmt: skip
+        since = r.stdout.strip() if r.returncode == 0 else ""
+        if not since.startswith("@"):
+            return True  # cannot tell; do not claim a sync is running
+        r = self.run(
+            ["journalctl", "--user", "-u", unit, "--since", since, "-o", "cat", "--no-pager"],
+            QUICK,
+        )
+        if r.returncode != 0:
+            return True
+        return SYNC_COMPLETE.search(r.stdout) is not None
+
+    @staticmethod
+    def _since_sign_in(account: Account) -> str:
+        """``journalctl --since``: the last sign-in, or a day ago if that is later."""
+        newest = time.time() - 86400
+        for path in (account.confdir() / "refresh_token", plan.rclone_config_path(account)):
+            with contextlib.suppress(OSError):
+                newest = max(newest, path.stat().st_mtime)
+        return f"@{int(newest)}"
 
     @staticmethod
     def signed_in(account: Account) -> dict[str, bool]:
@@ -191,11 +251,18 @@ class CloudFolders:
         sync_unit, mount_unit = SYNC_UNIT.format(account.id), MOUNT_UNIT.format(account.id)
         sync_on = plan.needs_sync(account) and self._active(sync_unit)
         mount_on = self._active(mount_unit)
-        errors = self._errors(sync_unit) + self._errors(mount_unit)
+        signed = self.signed_in(account)
+        errors: list[str] = []
+        if signed["sync"] or signed["on_demand"]:
+            # Only what went wrong since the last sign-in: older failures are stale.
+            since = self._since_sign_in(account)
+            errors = self._errors(sync_unit, since) + self._errors(mount_unit, since)
         if account.paused:
             state = "paused"
         elif errors:
             state = "error"
+        elif mount_on and sync_on and not self._first_sync_done(sync_unit):
+            state = "syncing"
         elif mount_on and (sync_on or not plan.needs_sync(account)):
             state = "ok"
         else:
@@ -205,7 +272,7 @@ class CloudFolders:
             "kind": account.kind,
             "name": account.name,
             "state": state,
-            "signed_in": self.signed_in(account),
+            "signed_in": signed,
             "sync_running": sync_on,
             "mount_running": mount_on,
             "folder_on_device": str(account.sync_path()),
@@ -468,17 +535,52 @@ class CloudFolders:
 
     # -- what the units run -----------------------------------------------------------
 
-    def sync_command(self, account_id: str) -> list[str]:
+    def sync_passes(self, account_id: str) -> list[list[str]]:
+        """One ``onedrive --sync --single-directory`` per folder kept here (ADR 0036, 2).
+
+        ``onedrive --monitor`` with a ``sync_list`` walks the whole account in the cloud
+        before it fetches anything (half an hour and more for a large account, seen in
+        the VM on 2.12.2026); with ``--single-directory`` it walks only that folder.
+        """
         account = self._account(self.load(), account_id)
         if not plan.needs_sync(account):
             raise CloudError("no folder is kept on this device: nothing to sync")
         self.check_no_other_client(account)
-        cmd = ["onedrive", "--monitor", "--confdir", str(account.confdir())]
-        mark = account.confdir() / RESYNC_MARK
-        if mark.exists():
-            cmd += ["--resync", "--resync-auth"]
-            mark.unlink(missing_ok=True)
-        return cmd
+        base = ["onedrive", "--sync", "--confdir", str(account.confdir())]
+        if (account.confdir() / RESYNC_MARK).exists():
+            base += ["--resync", "--resync-auth"]
+        return [[*base, "--single-directory", root] for root in plan.local_roots(account)]
+
+    def run_sync(
+        self,
+        account_id: str,
+        *,
+        call: Callable[[list[str]], int] = subprocess.call,
+        sleep: Callable[[float], None] = time.sleep,
+        passes: int | None = None,
+    ) -> None:
+        """What the sync unit runs: a pass over the folders kept here, then a pause.
+
+        A failed folder is logged as a warning (``<4>`` for journald), so the window
+        shows it, and is tried again on the next pass. ``passes`` limits the loop for tests.
+        """
+        done = 0
+        while passes is None or done < passes:
+            commands = self.sync_passes(account_id)
+            failed = []
+            for cmd in commands:
+                code = call(cmd)
+                if code != 0:
+                    failed.append(f"{cmd[-1]} (exit {code})")
+            if failed:
+                print(f"<4>Vilna: could not sync {', '.join(failed)}; trying again", flush=True)
+            else:
+                account = self._account(self.load(), account_id)
+                (account.confdir() / RESYNC_MARK).unlink(missing_ok=True)
+                print(PASS_DONE, flush=True)
+            done += 1
+            if passes is None or done < passes:
+                sleep(plan.SYNC_PASS_SECONDS)
 
     def mount_command(self, account_id: str) -> list[str]:
         account = self._account(self.load(), account_id)

@@ -11,6 +11,8 @@ slow runs in a thread; results come back through ``GLib.idle_add``.
 
 from __future__ import annotations
 
+import contextlib
+import locale
 import sys
 import threading
 from collections.abc import Callable
@@ -88,7 +90,7 @@ class CloudWindow(Adw.ApplicationWindow):
 
     def _page_empty(self) -> None:
         page = Adw.StatusPage(
-            icon_name="folder-remote-symbolic",
+            icon_name="vilna-cloud-folders",
             title=_("No cloud account yet"),
             description=_("Add an account and sign in once in the browser."),
         )
@@ -115,15 +117,21 @@ class CloudWindow(Adw.ApplicationWindow):
         account_id = status["id"]
 
         group = Adw.PreferencesGroup(title=status["name"])
+        signed = status["signed_in"]
         row = Adw.SwitchRow(title=_("Sync"), subtitle=view.state_title(status))
-        row.set_active(status["state"] != "paused")
+        # Before the first sign-in there is nothing to pause or resume: off and greyed.
+        any_sign_in = bool(signed["sync"] or signed["on_demand"])
+        row.set_active(any_sign_in and status["state"] != "paused")
+        row.set_sensitive(any_sign_in)
         row.connect("notify::active", lambda r, _p: self._pause(account_id, not r.get_active()))
         group.add(row)
-        signed = status["signed_in"]
         if not (signed["sync"] and signed["on_demand"]):
             login = Adw.ActionRow(
                 title=_("Sign in"),
-                subtitle=_("Once, in the browser: for folders on demand and folders kept here"),
+                subtitle=_(
+                    "Once, in the browser, through Tinta Drive, the Tinta Office app "
+                    "for OneDrive: for folders on demand and folders kept here"
+                ),
             )
             button = Gtk.Button(label=_("Sign in…"), valign=Gtk.Align.CENTER)
             button.add_css_class("suggested-action")
@@ -156,7 +164,7 @@ class CloudWindow(Adw.ApplicationWindow):
         rows = (folders or {}).get("folders", [])
         note = (folders or {}).get("note")
         if note:
-            fgroup.set_description(_("The cloud could not be reached; showing your choices."))
+            fgroup.set_description(view.folders_note(status))
         titles = Gtk.StringList.new([view.mode_title(m) for m in view.MODE_ORDER])
         for item in rows:
             combo = Adw.ComboRow(title=item["folder"], model=titles)
@@ -194,13 +202,17 @@ class CloudWindow(Adw.ApplicationWindow):
 
     # -- actions ----------------------------------------------------------------------
 
-    def _do(self, work: Callable[[], Any], done_text: str) -> None:
+    def _do(self, work: Callable[[], Any], done_text: str, *, come_back: bool = False) -> None:
+        """Run ``work`` off the main loop; ``come_back`` raises the window when it ends
+        (after a sign-in the browser has the focus)."""
         self.busy = True
 
         def done(_result: Any, error: Exception | None) -> None:
             self.busy = False
             self.toasts.add_toast(Adw.Toast(title=str(error) if error else done_text))
             self.refresh()
+            if come_back:
+                self.present()
 
         _in_thread(work, done)
 
@@ -332,13 +344,9 @@ class CloudWindow(Adw.ApplicationWindow):
         self.toasts.add_toast(Adw.Toast(title=_("Signing in: continue in the browser")))
 
         def work() -> Any:
-            account = self.cf.load().get(account_id)
-            self.cf.write_files(account)
-            signin.sign_in_rclone(account, self._open_link)
-            signin.sign_in_onedrive(account, self._open_link, self._ask_response)
-            return self.cf.apply(account)
+            return signin.sign_in_account(self.cf, account_id, self._open_link, self._ask_response)
 
-        self._do(work, _("Signed in"))
+        self._do(work, _("Signed in"), come_back=True)
 
     def _open(self, path: str) -> None:
         Gtk.FileLauncher.new(Gio.File.new_for_path(path)).launch(self, None, None)
@@ -355,4 +363,6 @@ class CloudApp(Adw.Application):
 
 
 def main(argv: list[str] | None = None) -> int:
+    with contextlib.suppress(locale.Error):  # sizes with the person's decimal sign
+        locale.setlocale(locale.LC_ALL, "")
     return CloudApp().run(argv if argv is not None else sys.argv)
