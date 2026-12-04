@@ -1299,7 +1299,7 @@ needs_measure = pytest.mark.skipif(
 @needs_measure
 @pytest.mark.parametrize("set_name", ["agent", "dialog", "mail"])
 def test_repeat_keeps_usage_and_offered_like_results_json(tmp_path, monkeypatch, set_name):
-    pytest.importorskip("herkos")
+    pytest.importorskip("sandro")
     results = pytest.importorskip("gloxi.bench.results")
     monkeypatch.setattr(repeat, "_hardware_mod", lambda: None)
     server = UsageFake.make(prompt=40, completion=3)
@@ -1328,7 +1328,7 @@ def test_repeat_keeps_usage_and_offered_like_results_json(tmp_path, monkeypatch,
 
 @needs_measure
 def test_repeat_rows_are_the_same_shape_as_the_single_results_json_path(tmp_path, monkeypatch):
-    pytest.importorskip("herkos")
+    pytest.importorskip("sandro")
     results = pytest.importorskip("gloxi.bench.results")
     from gloxi.bench import agent_scenario
 
