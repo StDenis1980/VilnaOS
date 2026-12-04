@@ -339,10 +339,11 @@ SYMBOLIC_64 = {
 }
 
 
-def symbolic(body: str, name: str, grid: int = 16) -> str:
+def symbolic(body: str, name: str, grid: int = 16, spdx: bool = False) -> str:
     body = body.replace("currentColor", SYM)
+    header = "\n<!-- SPDX-License-Identifier: GPL-3.0-or-later -->\n" if spdx else ""
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 {grid} {grid}">'
-            f'<title>{name}</title><g fill="{SYM}">{body}</g></svg>\n')
+            f'{header}<title>{name}</title><g fill="{SYM}">{body}</g></svg>\n')
 
 
 def build() -> dict[str, str]:
@@ -356,7 +357,8 @@ def build() -> dict[str, str]:
         files[f"scalable/devices/{name}.svg"] = svg128(name, body)
     for ctx, icons in SYMBOLIC.items():
         for name, body in icons.items():
-            files[f"symbolic/{ctx}/{name}-symbolic.svg"] = symbolic(body, name)
+            # The store's icons (4.12.2026) carry their licence in the file.
+            files[f"symbolic/{ctx}/{name}-symbolic.svg"] = symbolic(body, name, spdx=ctx in ("apps", "categories"))
     for name in EMBLEM_BADGE:
         files[f"scalable/emblems/{name}.svg"] = emblem_badge(name)
     for ctx, icons in SYMBOLIC_64.items():

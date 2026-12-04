@@ -314,6 +314,7 @@ def cover(section: dict, dark: bool) -> str:
     mode = "dark" if dark else "light"
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">'
+        '\n<!-- SPDX-License-Identifier: GPL-3.0-or-later -->\n'
         f'<title>{title} ({mode}), temporary cover of the Vilna store</title>'
         '<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">'
         f'<stop offset="0" stop-color="{p["bg0"]}"/><stop offset="1" stop-color="{p["bg1"]}"/>'

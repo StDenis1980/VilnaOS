@@ -112,6 +112,7 @@ def banner(section: dict, dark: bool, label: str) -> str:
     mode = "dark" if dark else "light"
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">'
+        '\n<!-- SPDX-License-Identifier: GPL-3.0-or-later -->\n'
         f'<title>Banner of the Vilna store, {mode}: template</title>'
         f'<clipPath id="card"><rect width="{W}" height="{H}" rx="{L["radius"]}"/></clipPath>'
         f'<g clip-path="url(#card)">{inner}</g>'
@@ -136,6 +137,7 @@ def labels() -> str:
             rows.append(svg)
             x += w + 28
     return ('<svg xmlns="http://www.w3.org/2000/svg" width="760" height="280" viewBox="0 0 760 280">'
+            '\n<!-- SPDX-License-Identifier: GPL-3.0-or-later -->\n'
             '<title>Labels of the Vilna store: light and dark</title>' + "".join(rows) + "</svg>\n")
 
 
