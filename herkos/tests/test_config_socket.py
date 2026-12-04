@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Where Gloxi finds Herkos: the session socket, or HERKOS_SOCKET (ADR 0025)."""
+"""Where Gloxi finds Sandro: the session socket, or HERKOS_SOCKET (ADR 0025)."""
 
 from pathlib import Path
 
@@ -27,7 +27,7 @@ def test_a_relative_herkos_socket_is_ignored(monkeypatch):
 
 
 def test_tilde_can_be_another_persons_home(tmp_path):
-    # gloxid reads the system Herkos's folders for the person it serves (ADR 0025).
+    # gloxid reads the system Sandro's folders for the person it serves (ADR 0025).
     from herkos.config import load_config
 
     home = tmp_path / "person"

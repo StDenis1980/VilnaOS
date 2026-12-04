@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Risk assessment: the level of an action, set by Herkos alone (permissions.md 4).
+"""Risk assessment: the level of an action, set by Sandro alone (permissions.md 4).
 
 The model's opinion never enters here. The level comes from the tool manifest,
 may be raised by the tool's own MCP annotations, and is then raised by the
@@ -44,7 +44,7 @@ class Assessment:
 
 @dataclass
 class SessionState:
-    """What Herkos knows about one Gloxi connection."""
+    """What Sandro knows about one Gloxi connection."""
 
     tainted: bool = False
     taint_sources: list[str] = field(default_factory=list)
@@ -88,7 +88,7 @@ def level_from_annotations(annotations: Mapping[str, object]) -> Level:
 
 
 def called_commands(op: Operation, arguments: Mapping[str, object]) -> list[str] | None:
-    """The program's commands this call runs, or None if Herkos cannot read them.
+    """The program's commands this call runs, or None if Sandro cannot read them.
 
     ``arguments[op.command_arg]`` is one id, or a list (a batch) of ids or of
     tables whose ``op.command_key`` holds the id.
@@ -129,7 +129,7 @@ def assess(
             level=base,
             base=base,
             operation=None,
-            raises=(_("the tool has no Herkos manifest"),),
+            raises=(_("the tool has no Sandro manifest"),),
             roots=roots,
             known_tool=False,
         )
@@ -157,7 +157,7 @@ def assess(
         commands = called_commands(op, request.arguments)
         if commands is None:
             base = Level.R4
-            raises.append(_("Herkos cannot tell which of the program's commands this runs"))
+            raises.append(_("Sandro cannot tell which of the program's commands this runs"))
         else:
             unknown = []
             for command in commands:

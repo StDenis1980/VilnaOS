@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  *
  * Vilna's own colours and components for the windows Vilna draws itself:
- * Herkos, Gloxi, the installer, «Копії» (docs/design/brief.md, section 2).
+ * Sandro, Gloxi, the installer, «Копії» (docs/design/brief.md, section 2).
  * The rest of GNOME keeps libadwaita's system accent: this is not a GTK theme.
  *
  * This file is the light theme and the components. vilna-dark.css only
@@ -46,7 +46,7 @@
 .vilna-risk.r3 { background: alpha(@vilna_orange, 0.18); color: @vilna_orange_text; }
 .vilna-risk.r4 { background: alpha(@vilna_red_button, 0.12); color: @vilna_red_text; }
 
-/* A question from Herkos: a coloured edge on top tells the level at a glance. */
+/* A question from Sandro: a coloured edge on top tells the level at a glance. */
 .vilna-sheet { border-top: 4px solid transparent; }
 .vilna-sheet.r2 { border-top-color: @vilna_blue; }
 .vilna-sheet.r3 { border-top-color: @vilna_orange; }
@@ -76,7 +76,7 @@
 button.vilna-danger { background: @vilna_red_button; color: #ffffff; }
 button.vilna-danger:disabled { background: alpha(@vilna_red_button, 0.35); }
 
-/* An action card in the conversation: what Gloxi did through Herkos.
+/* An action card in the conversation: what Gloxi did through Sandro.
    The edge and the status word together say how it ended. */
 .vilna-action-card {
   padding: 10px 12px;

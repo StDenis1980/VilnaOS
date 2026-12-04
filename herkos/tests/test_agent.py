@@ -72,7 +72,7 @@ def test_no_socket(tmp_path: Path) -> None:
 
 
 def test_herkosd_hears_when_the_screen_locks_while_a_window_is_open() -> None:
-    # Build15.6: the screen locked while Herkos asked, and the action was
+    # Build15.6: the screen locked while Sandro asked, and the action was
     # refused after two minutes; herkosd now stops the clock while away.
     ours, theirs = socket.socketpair()
     screen = {"locked": True}

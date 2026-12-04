@@ -12,7 +12,7 @@ Text that came from outside (disk models, partition labels, Wi-Fi names)
 is shown as plain text, never as markup.
 
 Exit status: 0 when the person pressed «Check and confirm the plan» (the
-Herkos confirmation screen comes next), 1 when the window was closed.
+Sandro confirmation screen comes next), 1 when the window was closed.
 """
 
 from __future__ import annotations
@@ -333,7 +333,7 @@ class WizardWindow(Adw.ApplicationWindow):
         super().__init__(application=app)
         self.wizard = wiz.Wizard(plan_path, machine)
         self.secrets = secrets if secrets is not None else Vault()
-        self.demo = demo  # the synthetic computer, for the Herkos screen too
+        self.demo = demo  # the synthetic computer, for the Sandro screen too
         self.confirmed: confirm_window.confirm.Outcome | None = None
         code = (self.wizard.plan.get("ui") or {}).get("language", "en")
         self._ = start.Texts(code if code in start.CODES else "en")
@@ -469,7 +469,7 @@ class WizardWindow(Adw.ApplicationWindow):
         announce(self.error, text)
 
     def _finish(self) -> None:
-        """The plan is ready: the Herkos screen shows every change and asks for the yes."""
+        """The plan is ready: the Sandro screen shows every change and asks for the yes."""
         if self.wizard.to_do():
             self.go("summary", strict=False)
             return

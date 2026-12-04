@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: Apache-2.0
 """File operations, limited to the roots given at start-up.
 
-The server checks the roots itself, even though Herkos already has: a tool
+The server checks the roots itself, even though Sandro already has: a tool
 must not rely on its caller (defence in depth). Every change keeps a backup
 first, so it can be undone with ``restore``.
 
 ``restore_snapshot`` puts files back from a Mitos snapshot of the home
-(ADR 0026): the system Herkos takes a btrfs snapshot before and after an
+(ADR 0026): the system Sandro takes a btrfs snapshot before and after an
 action the tool that did it cannot undo, and this tool, running as the
 person, copies back what the action changed.
 """
@@ -332,7 +332,7 @@ class Files:
         back from the snapshot. With ``post`` (the snapshot right after the
         action), a path the person changed again since is left alone and
         reported in ``skipped``, so undo never loses their later work. No
-        backup is kept here: the system Herkos takes a snapshot before this
+        backup is kept here: the system Sandro takes a snapshot before this
         call, which makes it undoable in turn.
         """
         before = self._snapshot(pre)

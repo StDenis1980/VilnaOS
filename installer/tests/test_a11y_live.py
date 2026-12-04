@@ -2,7 +2,7 @@
 """The installer as Orca reads it: every screen over a real accessibility bus.
 
 Alpha item 34. ``a11y_tour.py`` opens each screen (first screen, every step
-of the classic wizard, the partition editor, the chat, the Herkos screen) on
+of the classic wizard, the partition editor, the chat, the Sandro screen) on
 a display and a session bus of their own; ``tools/a11y_audit.py`` reads the
 AT-SPI tree the way Orca does. Each assertion is a gap that was found this way.
 

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Manifest for the "desktop" tool (mcp/desktop, vilna-mcp-desktop, ADR 0031):
 # the first D-Bus manifest for GNOME. Each operation names the D-Bus methods
-# it calls; the system Herkos lets the tool reach the buses only through
+# it calls; the system Sandro lets the tool reach the buses only through
 # xdg-dbus-proxy with exactly these calls (vilna-dbus-proxy-desktop@), so a
 # method not named here is refused by the bus filter, not only by the code.
 #
@@ -11,7 +11,7 @@
 tool = "org.vilna.mcp.desktop"
 description = "Battery, notifications, music players and the screen lock of the desktop"
 
-# Only the system Herkos starts it (no module): without the bus filter the
+# Only the system Sandro starts it (no module): without the bus filter the
 # manifest would be a promise of the code, not a limit.
 [launch]
 program = "vilna-mcp-desktop"

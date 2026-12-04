@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Gloxi's files tool through Herkos: unit tests with a fake Herkos, and one
-end-to-end test over a real Herkos socket with the real files server."""
+"""Gloxi's files tool through Sandro: unit tests with a fake Sandro, and one
+end-to-end test over a real Sandro socket with the real files server."""
 
 import asyncio
 import json
@@ -38,7 +38,7 @@ class FakeHerkos:
         self.calls = []
         self.closed = False
 
-    # What Herkos-lite lists: no delete (R3).
+    # What Sandro-lite lists: no delete (R3).
     LISTED = [
         {
             "tool": "org.vilna.mcp.files",
@@ -75,7 +75,7 @@ class Connector:
 
     def __call__(self):
         if self.fail_connect:
-            raise HerkosUnavailable("cannot reach Herkos")
+            raise HerkosUnavailable("cannot reach Sandro")
         h = self.herkos or FakeHerkos()
         self.made.append(h)
         return h
@@ -319,7 +319,7 @@ def test_herkos_not_running_is_a_denial_and_can_be_retried():
     t = tools(conn)
     out = t.call("files_list", args(path="/home/u/Documents", reason="r"), user_turn=1)
     assert out.status == "denied" and json.loads(out.for_model)["code"] == "herkos_unavailable"
-    # While Herkos cannot be reached, no tools are offered.
+    # While Sandro cannot be reached, no tools are offered.
     assert not t.available()
     # Nothing was ever connected, so nothing was tainted: trying again is fine.
     conn.fail_connect = False
@@ -330,7 +330,7 @@ def test_a_lost_connection_is_not_silently_replaced():
     broken = FakeHerkos()
     t = tools(Connector(broken))
     t.call("files_read", args(path="/home/u/Documents/a", reason="r"), user_turn=1)
-    broken.fail = HerkosUnavailable("Herkos closed the connection")
+    broken.fail = HerkosUnavailable("Sandro closed the connection")
     out = t.call("files_write", args(path="/home/u/Documents/a", text="x", reason="r"), user_turn=2)
     assert out.status == "denied"
     assert not t.available()
@@ -438,7 +438,7 @@ def test_the_cloud_model_gets_no_tools():
     assert local.requests == []
 
 
-# -- end to end over the real Herkos socket ----------------------------------------
+# -- end to end over the real Sandro socket ----------------------------------------
 
 
 @pytest.fixture
@@ -520,7 +520,7 @@ def test_end_to_end_through_the_real_herkos(real_herkos):
     seen = []
     conv.on_tool = seen.append
     try:
-        # 1. A change: Herkos asks the user with Gloxi's reason; the user refuses.
+        # 1. A change: Sandro asks the user with Gloxi's reason; the user refuses.
         assert ask(conv, "Перепиши план") == "Добре, не змінюю."
         question = confirmer.questions[-1]
         assert question.operation == "write" and question.reason == "Виправити план"
@@ -529,7 +529,7 @@ def test_end_to_end_through_the_real_herkos(real_herkos):
         header, result = external(server.requests[3]["messages"][-1]["content"])
         assert header["external_data"] and "вівторок" in result["text"]
         # 3. After a read the same connection is tainted: a change becomes R3.
-        #    Herkos-lite asks "once" only and shows exactly what will be written.
+        #    Sandro-lite asks "once" only and shows exactly what will be written.
         ask(conv, "Перепиши план")
     finally:
         file_tools.close()
@@ -589,7 +589,7 @@ NOTES_MANIFEST = {
 
 
 class NotesServer:
-    """A program's MCP server, as Herkos sees it: annotations, tools/list entries, calls."""
+    """A program's MCP server, as Sandro sees it: annotations, tools/list entries, calls."""
 
     SAID = {
         "read": "Reads one note.",
@@ -608,7 +608,7 @@ class NotesServer:
 
 
 def test_end_to_end_a_program_function_through_the_real_herkos(tmp_path):
-    """ADR 0017 step 5: Herkos lists the program, Gloxi builds the function, Herkos decides."""
+    """ADR 0017 step 5: Sandro lists the program, Gloxi builds the function, Sandro decides."""
     from herkos.config import Config
     from herkos.confirm import Answer, Scripted
     from herkos.gate import Gate
@@ -665,7 +665,7 @@ def test_end_to_end_a_program_function_through_the_real_herkos(tmp_path):
         loop.call_soon_threadsafe(loop.stop)
         thread.join(5)
     offered = [t["function"]["name"] for t in llama.requests[0]["tools"]]
-    # erase carries instructions in its description: Herkos hid it, Gloxi never offers it.
+    # erase carries instructions in its description: Sandro hid it, Gloxi never offers it.
     assert "notes_read" in offered and "notes_erase" not in offered
     (outcome,) = seen
     assert (outcome.status, outcome.code, outcome.label) == ("done", "allowed", "notes")
@@ -682,7 +682,7 @@ def test_no_runtime_dir_means_no_tools(monkeypatch, tmp_path):
     assert file_tools(True) is None
 
 
-# -- what Herkos lists (herkos.tools, ADR 0017) -------------------------------------
+# -- what Sandro lists (herkos.tools, ADR 0017) -------------------------------------
 
 
 def test_delete_is_offered_only_when_herkos_lists_it():

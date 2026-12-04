@@ -2,7 +2,7 @@
 [project]
 name = "herkos"
 version = "0.1.0.dev0"
-description = "Herkos-lite, the permission gate of Vilna OS (Gloxi 0.1 preview)"
+description = "Sandro-lite, the permission gate of Vilna OS (Gloxi 0.1 preview)"
 readme = "README.md"
 license = "GPL-3.0-or-later"
 requires-python = ">=3.11"

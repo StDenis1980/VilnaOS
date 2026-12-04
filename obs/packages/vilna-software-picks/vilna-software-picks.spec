@@ -23,7 +23,7 @@ Enhances:       gnome-software
 AppStream metadata that marks a curated list of free Flathub apps as
 «Recommended by Vilna». GNOME Software shows them in their own section on
 the Explore page and highlights them on the category pages. Gloxi and the
-Herkos confirmation dialog read the same list (Vilna::Pick key) to know
+Sandro confirmation dialog read the same list (Vilna::Pick key) to know
 whether an app is one of the picks.
 
 The list and its rules are in picks.toml (ADR 0012 in the Vilna

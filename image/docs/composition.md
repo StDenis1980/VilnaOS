@@ -2,7 +2,7 @@
 
 Стан: **чернетка v0.5** (2 листопада 2026). Документ визначає, з яких шарів складається Vilna, що ми беремо з openSUSE Aeon без змін, що замінюємо і що додаємо. Машиночитний список пакетів — [`../packages.yaml`](../packages.yaml).
 
-Збірка образу запланована на етап 2 дорожньої карти (квітень–вересень 2027, див. [`../../docs/roadmap.md`](../../docs/roadmap.md)). Склад визначаємо вже зараз, паралельно з Gloxi 0.1, щоб компоненти Gloxi й Herkos одразу писалися під реальну систему.
+Збірка образу запланована на етап 2 дорожньої карти (квітень–вересень 2027, див. [`../../docs/roadmap.md`](../../docs/roadmap.md)). Склад визначаємо вже зараз, паралельно з Gloxi 0.1, щоб компоненти Gloxi й Sandro одразу писалися під реальну систему.
 
 Склад Aeon взято з `patterns-aeon.spec` (джерело: [src.opensuse.org/rpm/patterns-aeon](https://src.opensuse.org/rpm/patterns-aeon)). Aeon — rolling-дистрибутив на базі Tumbleweed, тому список треба звіряти з актуальною версією перед кожною збіркою.
 
@@ -24,7 +24,7 @@
 │ 5. Програми: Flatpak (Flathub) + Distrobox для інструментів              │
 ├──────────────────────────────────────────────────────────────────────────┤
 │ 4. Шар Vilna (наші RPM):                                                 │
-│    Herkos · Gloxi (системний сервіс + клієнт сеансу) · шлюз приватності  │
+│    Sandro · Gloxi (системний сервіс + клієнт сеансу) · шлюз приватності  │
 │    MCP-сервери · рушій локальної моделі · брендування · перший запуск   │
 ├──────────────────────────────────────────────────────────────────────────┤
 │ 3. Робоче середовище: GNOME (Wayland), portals, AT-SPI, GNOME Online     │
@@ -41,18 +41,18 @@
 
 ## 3. Що беремо з Aeon без змін
 
-Групи взято з коментарів у `patterns-aeon.spec`. Колонка «Навіщо Vilna» показує, на що з цього спираються Gloxi та Herkos.
+Групи взято з коментарів у `patterns-aeon.spec`. Колонка «Навіщо Vilna» показує, на що з цього спираються Gloxi та Sandro.
 
 | Група Aeon | Основне | Навіщо Vilna |
 | --- | --- | --- |
 | bootloader | shim, systemd-boot (`sdbootutil`), `dracut-pcr-signature`, efibootmgr | Secure Boot і шифрування диска з TPM2 з коробки |
-| base | systemd, NetworkManager (Wi‑Fi, Bluetooth), sudo, chrony, curl | NetworkManager — інструмент Herkos для мережевих дій R3 |
+| base | systemd, NetworkManager (Wi‑Fi, Bluetooth), sudo, chrony, curl | NetworkManager — інструмент Sandro для мережевих дій R3 |
 | base_zypper | `transactional-update`, zypper | Атомарні оновлення і встановлення наших RPM |
 | snapper, btrfsmaintenance | знімки btrfs | Основа відкату Mitos |
-| selinux | `selinux-policy-targeted`, policycoreutils, container-selinux | Aeon працює з **SELinux enforcing**. Herkos і Gloxi потребують власного модуля політики (розд. 5) |
+| selinux | `selinux-policy-targeted`, policycoreutils, container-selinux | Aeon працює з **SELinux enforcing**. Sandro і Gloxi потребують власного модуля політики (розд. 5) |
 | defaults | audit, systemd-coredump | Журнал аудиту ядра доповнює журнал Mitos |
 | desktop-common | PipeWire, CUPS і драйвери принтерів, sane, udisks2, upower, `xdg-desktop-portal-gtk`, `kernel-firmware-all`, `sof-firmware` | Залізо «просто працює»; udisks2 і upower — інструменти для R0-запитів |
-| desktop-gnome | GNOME Shell (Wayland), gdm, Nautilus, gnome-software, flatpak, `xdg-desktop-portal-gnome`, `at-spi2-core`, `polkit-gnome`, `gnome-online-accounts`, `gnome-keyring`, `power-profiles-daemon`, шрифти Noto/DejaVu/Source | Portals і AT-SPI — інтерфейси Herkos (розд. 9 permissions.md); GNOME Online Accounts — джерело календаря й пошти для MCP-серверів |
+| desktop-gnome | GNOME Shell (Wayland), gdm, Nautilus, gnome-software, flatpak, `xdg-desktop-portal-gnome`, `at-spi2-core`, `polkit-gnome`, `gnome-online-accounts`, `gnome-keyring`, `power-profiles-daemon`, шрифти Noto/DejaVu/Source | Portals і AT-SPI — інтерфейси Sandro (розд. 9 permissions.md); GNOME Online Accounts — джерело календаря й пошти для MCP-серверів |
 | x11 | xorg-x11-server, libinput | Сумісність для старих програм (XWayland) |
 | systemd-zram | `systemd-zram-service` | Важливо для 8 ГБ RAM з локальною моделлю |
 | Containers | podman, distrobox | Інструменти розробника і програми з файлів `.deb` ([ADR 0034](../../docs/adr/0034-deb-apps.md), пакет `vilna-deb`) поза незмінною системою |
@@ -73,22 +73,22 @@
 | `patterns-vilna` | Патерн `vilna_base`: вимоги `aeon_base` без `Aeon-release`, логотипів Aeon і `malcontent-control` (сам `aeon_base` вимагає брендування Aeon) і всі пакети Vilna | GPL-3.0-or-later |
 | `Vilna-release` | `/etc/os-release` (`NAME="Vilna"`, `ID=vilna`, `ID_LIKE="opensuse-tumbleweed opensuse suse"`), адреси оновлень і підтримки | GPL-3.0-or-later |
 
-### 4.2. Herkos
+### 4.2. Sandro
 
 | Пакет | Що робить |
 | --- | --- |
 | `herkos` | Сервіс шлюзу дозволів (systemd-юніт, окремий системний користувач `herkos`), Keros, Mitos |
 | `herkos-polkit` | Увійшов у пакет `herkos`: дії `org.vilna.herkos.*` (`org.vilna.herkos.policy`), правило `50-herkos-actions.rules` (адміністратор біля комп'ютера ставить програми без пароля) і `40-herkos-gloxi.rules`, яке не дає користувачам Gloxi (`gloxi-<uid>`, `vilna-llm`) жодної дії polkit (розд. 9.2 permissions.md) |
-| `herkos-selinux` | Модуль SELinux: домени `herkos_t` і `gloxi_t`, що Gloxi може говорити лише з сокетом Herkos |
+| `herkos-selinux` | Модуль SELinux: домени `herkos_t` і `gloxi_t`, що Gloxi може говорити лише з сокетом Sandro |
 | `herkos-dialog` | Діалог підтвердження в сеансі GNOME (окремий процес, приймає лише реальне введення) |
-| `herkos-manifests` | Маніфести програм із Flatpak, якими Gloxi користується через Herkos, і їхні юніти `vilna-mcp-ext-*@` ([`../../herkos/catalogue/`](../../herkos/catalogue/README.md): спершу п'ять програм Tinta Office). Пізніше — D-Bus-інтерфейси GNOME |
+| `herkos-manifests` | Маніфести програм із Flatpak, якими Gloxi користується через Sandro, і їхні юніти `vilna-mcp-ext-*@` ([`../../herkos/catalogue/`](../../herkos/catalogue/README.md): спершу п'ять програм Tinta Office). Пізніше — D-Bus-інтерфейси GNOME |
 
 ### 4.3. Gloxi
 
 | Пакет | Що робить |
 | --- | --- |
 | `gloxi` | Системний сервіс асистента (окремий користувач `gloxi`, обмеження systemd з розд. 9.1 permissions.md), маршрутизатор моделей |
-| `gloxi-session` | Клієнт у сеансі користувача: вікно чату, гаряча клавіша, сповіщення. У Vilna — **RPM** (рішення 2.11.2026), бо говорить із системним сокетом Herkos; для звичайного Linux той самий код іде як Flatpak |
+| `gloxi-session` | Клієнт у сеансі користувача: вікно чату, гаряча клавіша, сповіщення. У Vilna — **RPM** (рішення 2.11.2026), бо говорить із системним сокетом Sandro; для звичайного Linux той самий код іде як Flatpak |
 | `gnome-shell-extension-vilna` | Розширення GNOME Shell Vilna ([`../../shell-extension/`](../../shell-extension/)): латинська розкладка в полях паролів (зокрема на екранах входу й блокування), Gloxi поверх усіх вікон, смуга екрана під панель Gloxi на етапі B. Увімкнене для всіх користувачів і для `gdm`. Малює док у кольорах Vilna. Пізніше — кнопка й швидкий виклик Gloxi з верхньої панелі |
 | `gnome-shell-extension-dash-to-dock` | Док стільниці: [Dash to Dock](https://github.com/micheleg/dash-to-dock) без змін (GPL-2.0-or-later), з тегу випуску, SHA-256 у `_service`. Знизу, ховається, коли вікно в фокусі його закриває; налаштування — у `30_Vilna.gschema.override` (`vilna-branding`), вигляд — з розширення Vilna. Чому так — [`docs/design/desktop/`](../../docs/design/desktop/README.md) |
 
@@ -101,9 +101,9 @@
 | `vilna-mcp-settings` | MCP-сервер «налаштування GNOME»: тема, акцент, розмір тексту, нічне світло, «не турбувати», звук (GSettings і PipeWire, [ADR 0023](../../docs/adr/0023-gloxi-calendar-settings-hotkey.md)) | Apache-2.0 |
 | `vilna-mcp-calendar` | MCP-сервер «календар»: читання і запис простих подій (без повторів і запрошених), календарі GNOME і GNOME Online Accounts через Evolution Data Server ([ADR 0023](../../docs/adr/0023-gloxi-calendar-settings-hotkey.md)) | Apache-2.0 |
 | `vilna-mcp-mail` | MCP-сервер «пошта»: читання (IMAP), чернетки, надсилання (SMTP) лише після «так» людини щоразу; облікові записи з GNOME Online Accounts ([ADR 0030](../../docs/adr/0030-gloxi-mail.md)) | Apache-2.0 |
-| `vilna-mcp-desktop` | MCP-сервери стільниці: батарея, сповіщення, програвачі, блокування екрана (`vilna-mcp-desktop`), дозволи порталів Flatpak (`vilna-mcp-portals`), вікна інших програм через доступність AT-SPI без захищених програм (`vilna-mcp-atspi`); кожен за фільтром D-Bus зі свого маніфесту Herkos ([ADR 0031](../../docs/adr/0031-herkos-portals-dbus-atspi.md)) | Apache-2.0 |
-| `xdg-dbus-proxy` | Фільтр D-Bus для інструментів Herkos (ADR 0031) | LGPL-2.1-or-later |
-| `vilna-mcp-apps` | MCP-сервер «програми»: пошук, встановлення, оновлення і видалення Flatpak через libflatpak від системного користувача `vilna-apps` (polkit дає йому лише це, без нових джерел), і `vilna-mcp-launcher` — запуск встановленої програми; лише через Herkos ([ADR 0012](../../docs/adr/0012-recommended-apps-and-install-via-gloxi.md), [`mcp/apps`](../../mcp/apps/README.md)) | Apache-2.0 |
+| `vilna-mcp-desktop` | MCP-сервери стільниці: батарея, сповіщення, програвачі, блокування екрана (`vilna-mcp-desktop`), дозволи порталів Flatpak (`vilna-mcp-portals`), вікна інших програм через доступність AT-SPI без захищених програм (`vilna-mcp-atspi`); кожен за фільтром D-Bus зі свого маніфесту Sandro ([ADR 0031](../../docs/adr/0031-herkos-portals-dbus-atspi.md)) | Apache-2.0 |
+| `xdg-dbus-proxy` | Фільтр D-Bus для інструментів Sandro (ADR 0031) | LGPL-2.1-or-later |
+| `vilna-mcp-apps` | MCP-сервер «програми»: пошук, встановлення, оновлення і видалення Flatpak через libflatpak від системного користувача `vilna-apps` (polkit дає йому лише це, без нових джерел), і `vilna-mcp-launcher` — запуск встановленої програми; лише через Sandro ([ADR 0012](../../docs/adr/0012-recommended-apps-and-install-via-gloxi.md), [`mcp/apps`](../../mcp/apps/README.md)) | Apache-2.0 |
 | `vilna-software-picks` | Добірка «Рекомендовано Vilna»: метадані AppStream, за якими GNOME Software показує вибрані програми Flathub (ADR 0012) | GPL-3.0-or-later |
 | `vilna-windisk` | Диск Windows поруч ([ADR 0035](../../docs/adr/0035-windows-disk.md)): знімає заборону openSUSE на драйвер `ntfs3`, розділи NTFS на внутрішніх дисках відкриває через ntfs3 лише для читання (теки OneDrive і Dropbox з «Файлами на вимогу» стають теками), служба користувача каже про файли лише в хмарі | GPL-3.0-or-later |
 | `vilna-mcp-mail` | MCP-сервер «пошта» (IMAP / SMTP) | Apache-2.0 |
@@ -158,7 +158,7 @@
 | `vilna-installer` | Діалогове встановлення з Gloxi і звичайний майстер на тому самому плані ([`installer.md`](installer.md)); з етапу 3 |
 | `vilna-mcp-installer` | MCP-сервер встановлення: огляд заліза, дисків, мереж; змінює лише план |
 | `vilna-initial-setup` | Додаткові сторінки `gnome-initial-setup`: продовження розмови з Gloxi після встановлення, перенесення файлів, згода на хмару |
-| `vilna-locale` | Переклади Gloxi і Herkos; мови за дорожньою картою: uk, en, de, fr, es, pl, lt, далі решта мов ЄС |
+| `vilna-locale` | Переклади Gloxi і Sandro; мови за дорожньою картою: uk, en, de, fr, es, pl, lt, далі решта мов ЄС |
 
 Системні локалі (`glibc-locale`), шрифти з кирилицею, латиницею з діакритиками й грецькою (Noto) і розкладки клавіатури вже є в Aeon.
 
@@ -166,7 +166,7 @@
 
 | Що | Зміна | Чому |
 | --- | --- | --- |
-| Служби за замовчуванням | Вмикаємо `herkosd.socket` (Herkos стартує на вимогу), `herkos-agent.service` у сесії людини і `vilna-flatpak-defaults.service` (програми з Flathub при першому запуску); `gloxi.service` — коли з'явиться системна служба Gloxi | Асистент і вікна підтвердження Herkos працюють з першого запуску |
+| Служби за замовчуванням | Вмикаємо `herkosd.socket` (Sandro стартує на вимогу), `herkos-agent.service` у сесії людини і `vilna-flatpak-defaults.service` (програми з Flathub при першому запуску); `gloxi.service` — коли з'явиться системна служба Gloxi | Асистент і вікна підтвердження Sandro працюють з першого запуску |
 | SELinux | Додаємо модуль `herkos-selinux`, режим enforcing не змінюємо | Ізоляція Gloxi на рівні ядра на додачу до systemd |
 | Знімки snapper | Домашня тека кожної людини — окремий підтом (`BTRFS_SUBVOLUME_HOME=yes` у `/etc/default/useradd`) зі своєю конфігурацією snapper `mitos-<uid>`, яку робить `herkosd mitos-setup`; знімки 30 днів ([ADR 0026](../../docs/adr/0026-mitos-btrfs-snapshots.md)) | Відкат змін Gloxi у файлах людини (у Aeon знімки лише для кореня), без доступу до файлів інших людей |
 | Автоматичні оновлення | Залишаємо як в Aeon; Mitos записує кожне оновлення в журнал | Користувач бачить, що змінилося |
@@ -177,22 +177,22 @@
 
 Встановлюються під час першого запуску з Flathub, а Tinta Office — з власного підписаного Flatpak-сховища Vilna ([ADR 0024](../../docs/adr/0024-vilna-flatpak-repository.md)), куди CI кладе закріплені бандли з релізів Tinta ([`../tinta-bundles.toml`](../tinta-bundles.toml); як саме — [ADR 0011](../../docs/adr/0011-default-office-suite.md), розділ «Як Tinta Office потрапляє в образ»). Пакет `vilna-flatpak-defaults` також робить Tinta Office типовою програмою для документів, PDF, пошти, календарних файлів і контактів. Список — пропозиція для обговорення. LibreOffice, Thunderbird, Papers та інші програми людина може поставити сама з Flathub (через «Програмне забезпечення» або попросивши Gloxi).
 
-**Менеджер програм** — GNOME Software («Програмне забезпечення») з Flathub, як в Aeon. Vilna додає в нього добірку **«Рекомендовано Vilna»** (пакет `vilna-software-picks`) і дає змогу ставити програми через Gloxi: Gloxi пропонує програму, Herkos показує діалог підтвердження (дія R3), `vilna-mcp-apps` її встановлює. Критерії добірки й рівні дозволів — у [ADR 0012](../../docs/adr/0012-recommended-apps-and-install-via-gloxi.md); у дорожній карті це окремий крок наприкінці етапу 2.
+**Менеджер програм** — GNOME Software («Програмне забезпечення») з Flathub, як в Aeon. Vilna додає в нього добірку **«Рекомендовано Vilna»** (пакет `vilna-software-picks`) і дає змогу ставити програми через Gloxi: Gloxi пропонує програму, Sandro показує діалог підтвердження (дія R3), `vilna-mcp-apps` її встановлює. Критерії добірки й рівні дозволів — у [ADR 0012](../../docs/adr/0012-recommended-apps-and-install-via-gloxi.md); у дорожній карті це окремий крок наприкінці етапу 2.
 
 | Призначення | Програма | Чому важливо для Gloxi |
 | --- | --- | --- |
 | Браузер | Firefox | — |
-| Офіс | **Tinta Office** (рішення 2.11.2026, [ADR 0011](../../docs/adr/0011-default-office-suite.md)): Tinta Texto, Tinta Calculo, Tinta Presenta, Tinta PDF. Замість LibreOffice і Papers | Файли DOCX/XLSX/PPTX/ODT, з якими працює інструмент «файли»; Tinta має вбудований MCP-сервер, яким Gloxi може керувати через Herkos |
+| Офіс | **Tinta Office** (рішення 2.11.2026, [ADR 0011](../../docs/adr/0011-default-office-suite.md)): Tinta Texto, Tinta Calculo, Tinta Presenta, Tinta PDF. Замість LibreOffice і Papers | Файли DOCX/XLSX/PPTX/ODT, з якими працює інструмент «файли»; Tinta має вбудований MCP-сервер, яким Gloxi може керувати через Sandro |
 | Пошта, календар, контакти | **Tinta Correo** (частина Tinta Office). Замість Thunderbird, GNOME Calendar і GNOME Contacts | Та сама скринька IMAP і ті самі календарі CalDAV, що й у MCP-серверів «пошта» і «календар»: події, які створює Gloxi, видно в Tinta Correo |
 | Базові | Text Editor, Loupe (зображення), Calculator, Clocks, Weather | — |
-| Менеджер паролів | **KeePassXC** (рішення 2.11.2026): офлайн, відкритий формат KDBX, інтеграція з браузером. Синхронізація — пізніше через зашифровану хмару компанії (файл бази в її папці). Розглянути після бети: підтримка браузера в GNOME Secrets для рідного вигляду GNOME | Herkos забороняє читати паролі; має бути зрозуміле місце для них |
+| Менеджер паролів | **KeePassXC** (рішення 2.11.2026): офлайн, відкритий формат KDBX, інтеграція з браузером. Синхронізація — пізніше через зашифровану хмару компанії (файл бази в її папці). Розглянути після бети: підтримка браузера в GNOME Secrets для рідного вигляду GNOME | Sandro забороняє читати паролі; має бути зрозуміле місце для них |
 
 ## 7. Репозиторії й збірка
 
 - **OBS-проєкт Vilna** — `home:<обліковий запис>:vilna` для початку: наші пакети + брендування, збираються проти Tumbleweed. Опис проєкту, spec-файли і вивантаження з GitHub Actions — у [`../../obs/`](../../obs/README.md).
 - **Опис образу:** [`../../obs/images/Vilna/`](../../obs/images/Vilna/) — опис KIWI: патерн `vilna_base` (`obs/packages/patterns-vilna`), поки що диск для віртуальної машини (qcow2). (Старий KIWI-опис `openSUSE-Aeon` з `devel:microos:aeon:images` уже не годиться як основа: його вивели з ужитку у вересні 2025.)
 - **Встановлювач:** на етапі 2 — tik (Transactional Installation Kit), як у Aeon, з образом `tik-osimage-Vilna`. Далі — діалогове встановлення з Gloxi ([`installer.md`](installer.md)).
-- **Ризик rolling-бази:** Aeon оновлюється разом із Tumbleweed. Потрібна автоматична перевірка образу після кожного оновлення бази (завантаження у VM, запуск Herkos і Gloxi, відкат). Наприклад, власний невеликий тест у CI або openQA пізніше.
+- **Ризик rolling-бази:** Aeon оновлюється разом із Tumbleweed. Потрібна автоматична перевірка образу після кожного оновлення бази (завантаження у VM, запуск Sandro і Gloxi, відкат). Наприклад, власний невеликий тест у CI або openQA пізніше.
 
 ## 8. Відкриті питання
 

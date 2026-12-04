@@ -11,8 +11,8 @@
 tool = "org.vilna.mcp.system"
 description = "Saved states of the system, and a return to one of them"
 
-# Only the system Herkos starts it: vilna-mcp-system@<uid>, as root, because
-# transactional-update needs root. Herkos-lite has no module to run, so in
+# Only the system Sandro starts it: vilna-mcp-system@<uid>, as root, because
+# transactional-update needs root. Sandro-lite has no module to run, so in
 # the Flatpak these operations are not available.
 [launch]
 program = "vilna-mcp-system"

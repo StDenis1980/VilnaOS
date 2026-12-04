@@ -28,7 +28,7 @@ PERMANENT_MAX_LEVEL = Level.R2
 
 
 class GrantStoreError(Exception):
-    """The permissions file is unreadable; Herkos treats it as empty and says so."""
+    """The permissions file is unreadable; Sandro treats it as empty and says so."""
 
 
 @dataclass(frozen=True)

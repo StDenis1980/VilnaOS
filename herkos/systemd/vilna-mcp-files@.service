@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# The files tool for the person with uid %i, started by the system Herkos
+# The files tool for the person with uid %i, started by the system Sandro
 # (herkosd may start only these units: 50-herkos.rules). Its stdin and
 # stdout are one connection to herkosd's private socket.
 [Unit]
-Description=Files tool of Herkos for uid %i
+Description=Files tool of Sandro for uid %i
 ConditionPathExists=/run/herkos-tools/%i/files.sock
 StopWhenUnneeded=no
 

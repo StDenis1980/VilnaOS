@@ -73,7 +73,7 @@ def test_an_id_wins_over_its_group_and_the_nearest_group_wins():
 
 def test_execute_is_as_risky_as_its_command():
     assert run("execute", {"command": "text.insert"}).level == Level.R1
-    # R2 that Herkos cannot undo becomes R3, as for any other operation.
+    # R2 that Sandro cannot undo becomes R3, as for any other operation.
     a = run("execute", {"command": "file.save"})
     assert a.base == Level.R2 and a.level == Level.R3
     # The operation's own level is the floor.

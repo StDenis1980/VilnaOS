@@ -45,7 +45,7 @@ uv run herkos undo <action_id>           # скасувати зміну (id —
 
 ```sh
 cd herkos
-uv run pytest conformance                                                  # Herkos-lite
+uv run pytest conformance                                                  # Sandro-lite
 HERKOS_SERVE="rs/target/debug/herkosd serve --confirm deny" HERKOSD=$PWD/rs/target/debug/herkosd \
     uv run pytest conformance                                              # herkosd
 ```

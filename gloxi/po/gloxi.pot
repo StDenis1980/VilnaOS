@@ -100,14 +100,6 @@ msgid ""
 "Then: vilna-backup restore --in-place"
 msgstr ""
 
-#: src/gloxi/backup_intro.py src/gloxi/vpn_intro.py
-msgid "Herkos sent an answer Gloxi does not understand"
-msgstr ""
-
-#: src/gloxi/backup_intro.py src/gloxi/vpn_intro.py
-msgid "Herkos, the permission service, is not available"
-msgstr ""
-
 #: src/gloxi/backup_intro.py
 msgid "How much space are you ready to give to backups?"
 msgstr ""
@@ -183,6 +175,14 @@ msgstr ""
 msgid "Pictures"
 msgstr ""
 
+#: src/gloxi/backup_intro.py src/gloxi/vpn_intro.py
+msgid "Sandro sent an answer Gloxi does not understand"
+msgstr ""
+
+#: src/gloxi/backup_intro.py src/gloxi/vpn_intro.py
+msgid "Sandro, the permission service, is not available"
+msgstr ""
+
 #: src/gloxi/backup_intro.py
 msgid "Set how much space backups may take"
 msgstr ""
@@ -201,7 +201,7 @@ msgid "Settings are always kept. Which folders to add? Type their numbers, for e
 msgstr ""
 
 #: src/gloxi/backup_intro.py
-msgid "Settings, passwords, Gloxi and Herkos"
+msgid "Settings, passwords, Gloxi and Sandro"
 msgstr ""
 
 #: src/gloxi/backup_intro.py
@@ -363,7 +363,7 @@ msgid "(interrupted)"
 msgstr ""
 
 #: src/gloxi/cli.py src/gloxi/gui/controller.py
-msgid "Backups need Herkos, and it is not running."
+msgid "Backups need Sandro, and it is not running."
 msgstr ""
 
 #: src/gloxi/cli.py
@@ -440,7 +440,7 @@ msgid "Starting {name} on this computer…"
 msgstr ""
 
 #: src/gloxi/cli.py src/gloxi/gui/controller.py
-msgid "The VPN needs Vilna and Herkos, and Herkos is not running."
+msgid "The VPN needs Vilna and Sandro, and Sandro is not running."
 msgstr ""
 
 #: src/gloxi/cli.py src/gloxi/gui/controller.py
@@ -1107,7 +1107,7 @@ msgid "Folders Gloxi may use"
 msgstr ""
 
 #: src/gloxi/gui/window.py
-msgid "Gloxi can use only the programs you turn on here. Herkos asks you before turning one on, and every action still goes through it."
+msgid "Gloxi can use only the programs you turn on here. Sandro asks you before turning one on, and every action still goes through it."
 msgstr ""
 
 #: src/gloxi/gui/window.py
@@ -1115,7 +1115,7 @@ msgid "Gloxi cannot read dropped files here yet."
 msgstr ""
 
 #: src/gloxi/gui/window.py
-msgid "Gloxi sees only the folders you choose here, and every action in them goes through Herkos, which asks you first."
+msgid "Gloxi sees only the folders you choose here, and every action in them goes through Sandro, which asks you first."
 msgstr ""
 
 #: src/gloxi/gui/window.py
@@ -1123,29 +1123,11 @@ msgid "Gloxi stays at the right edge; windows make room. Super+G opens and close
 msgstr ""
 
 #: src/gloxi/gui/window.py
-msgid "Herkos checks Gloxi's next actions more strictly."
-msgstr ""
-
-#: src/gloxi/gui/window.py
-#, python-brace-format
-msgid "Herkos could not change it: {why}"
-msgstr ""
-
-#: src/gloxi/gui/window.py
-#, python-brace-format
-msgid "Herkos could not restart: {why}"
-msgstr ""
-
-#: src/gloxi/gui/window.py
-msgid "Herkos found something suspicious in how the program describes them."
-msgstr ""
-
-#: src/gloxi/gui/window.py
 msgid "How can I help?"
 msgstr ""
 
 #: src/gloxi/gui/window.py
-msgid "It starts the next time Herkos starts."
+msgid "It starts the next time Sandro starts."
 msgstr ""
 
 #: src/gloxi/gui/window.py
@@ -1177,7 +1159,7 @@ msgid "Not now"
 msgstr ""
 
 #: src/gloxi/gui/window.py
-msgid "Not turned on: you said no in the Herkos window."
+msgid "Not turned on: you said no in the Sandro window."
 msgstr ""
 
 #: src/gloxi/gui/window.py
@@ -1206,6 +1188,24 @@ msgstr ""
 
 #: src/gloxi/gui/window.py
 msgid "Report a problem or suggest something"
+msgstr ""
+
+#: src/gloxi/gui/window.py
+msgid "Sandro checks Gloxi's next actions more strictly."
+msgstr ""
+
+#: src/gloxi/gui/window.py
+#, python-brace-format
+msgid "Sandro could not change it: {why}"
+msgstr ""
+
+#: src/gloxi/gui/window.py
+#, python-brace-format
+msgid "Sandro could not restart: {why}"
+msgstr ""
+
+#: src/gloxi/gui/window.py
+msgid "Sandro found something suspicious in how the program describes them."
 msgstr ""
 
 #: src/gloxi/gui/window.py
@@ -1319,7 +1319,7 @@ msgid "Gloxi needs the internet to send your message to the cloud model."
 msgstr ""
 
 #: src/gloxi/network.py
-msgid "Herkos is not running, so Gloxi cannot connect to the internet for the cloud."
+msgid "Sandro is not running, so Gloxi cannot connect to the internet for the cloud."
 msgstr ""
 
 #: src/gloxi/network.py
@@ -1335,7 +1335,7 @@ msgid "On"
 msgstr ""
 
 #: src/gloxi/programs.py
-msgid "On: starts when Herkos starts again"
+msgid "On: starts when Sandro starts again"
 msgstr ""
 
 #: src/gloxi/programs.py

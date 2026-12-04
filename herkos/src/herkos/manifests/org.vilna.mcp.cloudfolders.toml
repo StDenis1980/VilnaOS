@@ -6,12 +6,12 @@
 # folders are R2: nothing on the device is lost and nothing leaves it that was
 # not already syncing with the account the person signed in to. Removing the
 # copy on the device or stopping a folder from syncing is R3, asked every time:
-# the server passes --yes to the program only for these, after Herkos asked.
+# the server passes --yes to the program only for these, after Sandro asked.
 tool = "org.vilna.mcp.cloudfolders"
 description = "Cloud folders kept on the device or opened on demand"
 
-# How Herkos starts the server (ADR 0017): the program on PATH, the Python
-# module for Herkos-lite, and what Herkos passes it.
+# How Sandro starts the server (ADR 0017): the program on PATH, the Python
+# module for Sandro-lite, and what Sandro passes it.
 [launch]
 program = "vilna-mcp-cloudfolders"
 module = "vilna_mcp_cloudfolders"

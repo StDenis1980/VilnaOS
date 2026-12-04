@@ -31,7 +31,7 @@ BuildRequires:  systemd-rpm-macros
 Requires:       python3-httpx >= 0.27
 # Masks personal data before it goes to the cloud (on by default).
 Requires:       python3-vilna-privacy-gateway
-# Everything Gloxi does goes through the system Herkos (herkosd); the
+# Everything Gloxi does goes through the system Sandro (herkosd); the
 # client library is in herkos-agent.
 Requires:       herkos
 Requires:       herkos-agent
@@ -53,11 +53,11 @@ BuildArch:      noarch
 %description
 Gloxi is the AI assistant of Vilna OS. It answers simple and private
 requests with a small local model and does everything on the system only
-through the Herkos permission gateway.
+through the Sandro permission gateway.
 
 This package is the Gloxi service (ADR 0025): each person's Gloxi runs
 as its own system user (gloxi@<uid>.service) and talks to the system
-Herkos; one local model (vilna-llm.service) serves everybody, and
+Sandro; one local model (vilna-llm.service) serves everybody, and
 vilna-people-sync gives every person on the computer their Gloxi.
 
 %package session

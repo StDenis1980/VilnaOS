@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Settings and file locations for Herkos-lite.
+"""Settings and file locations for Sandro-lite.
 
 The config file is ``$XDG_CONFIG_HOME/herkos/config.toml``::
 
@@ -23,7 +23,7 @@ The config file is ``$XDG_CONFIG_HOME/herkos/config.toml``::
     keros_model = "http://127.0.0.1:8080/v1"
     keros_budget = 20
 
-The highest level Herkos-lite will carry out is R2 (roadmap 2.3); this is not
+The highest level Sandro-lite will carry out is R2 (roadmap 2.3); this is not
 a setting. Runtime state lives in ``$XDG_STATE_HOME/herkos/`` (journal,
 permissions) and the socket in ``$XDG_RUNTIME_DIR/vilna/herkos.sock`` (ADR 0005).
 """
@@ -37,8 +37,8 @@ from pathlib import Path
 
 from herkos.risk import Level
 
-# Herkos-lite runs in the user's session and cannot isolate anything, so it
-# carries out R0-R2 only; R3-R4 wait for the system Herkos (roadmap 2.3).
+# Sandro-lite runs in the user's session and cannot isolate anything, so it
+# carries out R0-R2 only; R3-R4 wait for the system Sandro (roadmap 2.3).
 LITE_MAX_LEVEL = Level.R2
 DEFAULT_ALLOWED_ROOTS = ("~/Documents",)
 DEFAULT_BULK_THRESHOLD = 20
@@ -49,7 +49,7 @@ DEFAULT_KEROS_BUDGET = 20.0
 SESSION_IDLE_SECONDS = 30 * 60
 
 
-# The system Herkos's settings for every person (ADR 0013, ADR 0025): ``~``
+# The system Sandro's settings for every person (ADR 0013, ADR 0025): ``~``
 # in them is the home of the person a request is for.
 SYSTEM_CONFIG_PATH = Path("/etc/herkos/config.toml")
 
@@ -79,7 +79,7 @@ def _xdg(var: str, fallback: str) -> Path:
 def runtime_dir() -> Path:
     value = os.environ.get("XDG_RUNTIME_DIR")
     if not value or not os.path.isabs(value):
-        raise ConfigError("XDG_RUNTIME_DIR is not set; Herkos needs a private runtime folder")
+        raise ConfigError("XDG_RUNTIME_DIR is not set; Sandro needs a private runtime folder")
     return Path(value)
 
 
