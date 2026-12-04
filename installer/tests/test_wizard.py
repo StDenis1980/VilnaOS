@@ -212,6 +212,22 @@ def test_the_partition_editor_on_an_empty_disk_makes_an_efi_partition(tmp_path):
     assert w.to_do() == []
 
 
+@pytest.mark.parametrize("free_gib", [40.1, 40.4, 40.9])
+def test_the_suggested_system_partition_is_never_under_the_minimum_the_space_holds(free_gib):
+    # VM Build15.30: with 40.4 GiB free the suggestion was 39 GiB, refused on «Save».
+    free = int(free_gib * GiB)
+    disk = {"partitions": [{"id": "p-efi", "kind": "efi", "size": 260 << 20}], "largest_free": free}
+    system = next(r for r in wiz.editor_suggest(disk) if r.use == "system")
+    assert system.size == plans.MIN_SYSTEM <= free
+    assert wiz.editor_problem(wiz.editor_suggest(disk)) is None
+
+
+def test_a_suggestion_in_too_little_space_says_so_at_once():
+    disk = {"partitions": [], "largest_free": 30 * GiB}
+    rows = wiz.editor_suggest(disk)
+    assert wiz.editor_problem(rows) == wiz.PROBLEM_TEXT["too_small"]
+
+
 def test_the_system_partition_is_always_formatted_by_the_editor():
     rows = [wiz.EditorRow("system", "p-win", False), wiz.EditorRow(None, "p-rec", True)]
     assert wiz.editor_partitions(rows) == [{"use": "system", "partition": "p-win", "format": True}]

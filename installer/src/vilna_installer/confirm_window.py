@@ -246,7 +246,9 @@ class ConfirmWindow(Adw.ApplicationWindow):
 
     def _key_group(self) -> Gtk.Widget:
         _ = self._
-        group = Adw.PreferencesGroup(title=_(confirm.KEY_HEAD), description=_(confirm.KEY_LEAD))
+        group = Adw.PreferencesGroup(
+            title=_(confirm.KEY_HEAD), description=_(confirm.key_lead(self.seen))
+        )
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
         # Two lines of four groups: readable and easy to copy by hand.
         parts = encryption.groups(self.key)

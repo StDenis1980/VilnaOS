@@ -305,8 +305,8 @@ msgstr "Escribes a frase de paso cada vez que se acende o ordenador."
 msgid "Anyone who has the disk can read your files."
 msgstr "Calquera que teña o disco pode ler os teus ficheiros."
 
-msgid "The next screen shows the recovery key; keep it safe."
-msgstr "A seguinte pantalla mostra a clave de recuperación; gárdaa nun lugar seguro."
+msgid "Before the installation starts, the Herkos screen shows the recovery key; keep it safe."
+msgstr "Antes de que comece a instalación, a pantalla de Herkos mostra a clave de recuperación; gárdaa nun lugar seguro."
 
 msgid "Your name"
 msgstr "O teu nome"
@@ -583,8 +583,14 @@ msgstr "Atención"
 msgid "Recovery key"
 msgstr "Clave de recuperación"
 
-msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if the disk does not open by itself: after a change of the hardware or of Secure Boot, or when you forget the passphrase. Nobody else has it, not even Vilna."
-msgstr "Anota esta clave ou sácalle unha foto, e gárdaa lonxe do ordenador. Necesitaraa se o disco non se abre só: despois dun cambio de hardware ou de Secure Boot, ou se esqueces a frase de paso. Ninguén máis a ten, nin sequera Vilna."
+msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if the disk does not open by itself: after a change of the hardware or of Secure Boot. Nobody else has it, not even Vilna."
+msgstr "Anota esta clave ou sácalle unha foto, e gárdaa lonxe do ordenador. Necesitaraa se o disco non se abre só: despois dun cambio de hardware ou de Secure Boot. Ninguén máis a ten, nin sequera Vilna."
+
+msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if the disk does not open by itself: after a change of the hardware or of Secure Boot, or when you forget the start PIN. Nobody else has it, not even Vilna."
+msgstr "Anota esta clave ou sácalle unha foto, e gárdaa lonxe do ordenador. Necesitaraa se o disco non se abre só: despois dun cambio de hardware ou de Secure Boot, ou se esqueces o PIN de arranque. Ninguén máis a ten, nin sequera Vilna."
+
+msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if you forget the passphrase. Nobody else has it, not even Vilna."
+msgstr "Anota esta clave ou sácalle unha foto, e gárdaa lonxe do ordenador. Necesitaraa se esqueces a frase de paso. Ninguén máis a ten, nin sequera Vilna."
 
 msgid "To show that you saved it, type the last group of the key (8 letters):"
 msgstr "Para confirmar que a gardaches, escribe o último grupo da clave (8 letras):"

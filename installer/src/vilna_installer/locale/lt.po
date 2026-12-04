@@ -305,8 +305,8 @@ msgstr "Slaptafrazę įvedate kiekvieną kartą įjungus kompiuterį."
 msgid "Anyone who has the disk can read your files."
 msgstr "Bet kas, turintis diską, gali perskaityti jūsų failus."
 
-msgid "The next screen shows the recovery key; keep it safe."
-msgstr "Kitame ekrane bus parodytas atkūrimo raktas; laikykite jį saugiai."
+msgid "Before the installation starts, the Herkos screen shows the recovery key; keep it safe."
+msgstr "Prieš prasidedant diegimui, Herkos ekrane bus parodytas atkūrimo raktas; laikykite jį saugiai."
 
 msgid "Your name"
 msgstr "Jūsų vardas"
@@ -583,8 +583,14 @@ msgstr "Atkreipkite dėmesį"
 msgid "Recovery key"
 msgstr "Atkūrimo raktas"
 
-msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if the disk does not open by itself: after a change of the hardware or of Secure Boot, or when you forget the passphrase. Nobody else has it, not even Vilna."
-msgstr "Užsirašykite šį raktą arba jį nufotografuokite ir laikykite atskirai nuo kompiuterio. Jo prireiks, jei diskas neatsidarys pats: pakeitus aparatinę įrangą ar Secure Boot arba pamiršus slaptafrazę. Daugiau niekas jo neturi, net Vilna."
+msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if the disk does not open by itself: after a change of the hardware or of Secure Boot. Nobody else has it, not even Vilna."
+msgstr "Užsirašykite šį raktą arba jį nufotografuokite ir laikykite atskirai nuo kompiuterio. Jo prireiks, jei diskas neatsidarys pats: pakeitus aparatinę įrangą ar Secure Boot. Daugiau niekas jo neturi, net Vilna."
+
+msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if the disk does not open by itself: after a change of the hardware or of Secure Boot, or when you forget the start PIN. Nobody else has it, not even Vilna."
+msgstr "Užsirašykite šį raktą arba jį nufotografuokite ir laikykite atskirai nuo kompiuterio. Jo prireiks, jei diskas neatsidarys pats: pakeitus aparatinę įrangą ar Secure Boot arba pamiršus paleidimo PIN kodą. Daugiau niekas jo neturi, net Vilna."
+
+msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if you forget the passphrase. Nobody else has it, not even Vilna."
+msgstr "Užsirašykite šį raktą arba jį nufotografuokite ir laikykite atskirai nuo kompiuterio. Jo prireiks, jei pamiršite slaptafrazę. Daugiau niekas jo neturi, net Vilna."
 
 msgid "To show that you saved it, type the last group of the key (8 letters):"
 msgstr "Kad patvirtintumėte, jog raktas išsaugotas, įveskite paskutinę jo grupę (8 raidės):"

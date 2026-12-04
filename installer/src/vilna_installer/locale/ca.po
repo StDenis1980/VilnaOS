@@ -305,8 +305,8 @@ msgstr "Escrius la frase de contrasenya cada vegada que s'engega l'ordinador."
 msgid "Anyone who has the disk can read your files."
 msgstr "Qualsevol persona que tingui el disc pot llegir els teus fitxers."
 
-msgid "The next screen shows the recovery key; keep it safe."
-msgstr "La pantalla següent mostra la clau de recuperació; guarda-la en un lloc segur."
+msgid "Before the installation starts, the Herkos screen shows the recovery key; keep it safe."
+msgstr "Abans que comenci la instal·lació, la pantalla d'Herkos mostra la clau de recuperació; guarda-la en un lloc segur."
 
 msgid "Your name"
 msgstr "El teu nom"
@@ -583,8 +583,14 @@ msgstr "Atenció"
 msgid "Recovery key"
 msgstr "Clau de recuperació"
 
-msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if the disk does not open by itself: after a change of the hardware or of Secure Boot, or when you forget the passphrase. Nobody else has it, not even Vilna."
-msgstr "Anota aquesta clau o fes-li una foto, i guarda-la lluny de l'ordinador. La necessitaràs si el disc no s'obre sol: després d'un canvi de maquinari o de Secure Boot, o si oblides la frase de contrasenya. Ningú més la té, ni tan sols Vilna."
+msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if the disk does not open by itself: after a change of the hardware or of Secure Boot. Nobody else has it, not even Vilna."
+msgstr "Anota aquesta clau o fes-li una foto, i guarda-la lluny de l'ordinador. La necessitaràs si el disc no s'obre sol: després d'un canvi de maquinari o de Secure Boot. Ningú més la té, ni tan sols Vilna."
+
+msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if the disk does not open by itself: after a change of the hardware or of Secure Boot, or when you forget the start PIN. Nobody else has it, not even Vilna."
+msgstr "Anota aquesta clau o fes-li una foto, i guarda-la lluny de l'ordinador. La necessitaràs si el disc no s'obre sol: després d'un canvi de maquinari o de Secure Boot, o si oblides el PIN d'arrencada. Ningú més la té, ni tan sols Vilna."
+
+msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if you forget the passphrase. Nobody else has it, not even Vilna."
+msgstr "Anota aquesta clau o fes-li una foto, i guarda-la lluny de l'ordinador. La necessitaràs si oblides la frase de contrasenya. Ningú més la té, ni tan sols Vilna."
 
 msgid "To show that you saved it, type the last group of the key (8 letters):"
 msgstr "Per confirmar que l'has guardada, escriu l'últim grup de la clau (8 lletres):"
