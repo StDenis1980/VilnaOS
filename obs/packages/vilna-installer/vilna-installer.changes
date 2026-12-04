@@ -1,4 +1,15 @@
 -------------------------------------------------------------------
+Fri Dec  4 19:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- The login screen starts in the Latin layout (us first in the
+  system keyboard) so the password can be typed at once; the session
+  starts in the person's main language again (a dconf default for the
+  session). Before, GDM started in uk and nobody could log in without
+  Super+Space (VM test of Build15.30).
+- Leaves lang-<code>.png in the Plymouth theme so the disk password
+  prompt at boot is in the chosen language (plymouth-branding 0.5).
+
+-------------------------------------------------------------------
 Fri Dec  4 09:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Temporary frames of the growing branch with cornflowers on the
