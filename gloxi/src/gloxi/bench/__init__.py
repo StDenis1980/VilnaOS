@@ -320,7 +320,7 @@ def run_task(
 def peak_rss_mb(pid: int, proc: Path = Path("/proc")) -> float | None:
     """Peak resident memory of a process in MB (Linux ``VmHWM``)."""
     try:
-        status = (proc / str(pid) / "status").read_text()
+        status = (proc / str(pid) / "status").read_text(encoding="utf-8")
     except OSError:
         return None
     m = re.search(r"^VmHWM:\s+(\d+) kB", status, re.M)
@@ -346,7 +346,7 @@ class AnonPeak:
 
     def sample(self) -> None:
         try:
-            status = self._path.read_text()
+            status = self._path.read_text(encoding="utf-8")
         except OSError:
             return
         m = re.search(r"^RssAnon:\s+(\d+) kB", status, re.M)
@@ -372,14 +372,14 @@ class AnonPeak:
 def machine_info(proc: Path = Path("/proc")) -> dict:
     info: dict = {}
     try:
-        meminfo = (proc / "meminfo").read_text()
+        meminfo = (proc / "meminfo").read_text(encoding="utf-8")
         m = re.search(r"^MemTotal:\s+(\d+) kB", meminfo, re.M)
         if m:
             info["ram_gb"] = round(int(m.group(1)) / 1024 / 1024, 1)
     except OSError:
         pass
     try:
-        cpuinfo = (proc / "cpuinfo").read_text()
+        cpuinfo = (proc / "cpuinfo").read_text(encoding="utf-8")
         m = re.search(r"^model name\s*:\s*(.+)$", cpuinfo, re.M)
         if m:
             info["cpu"] = m.group(1).strip()
