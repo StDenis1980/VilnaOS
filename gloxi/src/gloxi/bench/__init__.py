@@ -87,6 +87,23 @@ def tools_picker(env: dict[str, str] | None = None) -> str:
     return picker if picker in TOOLS_PICKERS else "bm25"
 
 
+def chat_options(env: dict[str, str] | None = None) -> dict[str, str]:
+    """[chat] help and language_hint for a run: GLOXI_CHAT_HELP, GLOXI_CHAT_LANGUAGE_HINT.
+
+    The same variables gloxi.config reads, so a run measures what a person
+    gets with that config; anything else (or nothing) is "off".
+    """
+    from gloxi.config import CHAT_HELP_MODES, CHAT_LANGUAGE_HINTS
+
+    env = os.environ if env is None else env
+    help_mode = env.get("GLOXI_CHAT_HELP", "off")
+    hint = env.get("GLOXI_CHAT_LANGUAGE_HINT", "off")
+    return {
+        "help_mode": help_mode if help_mode in CHAT_HELP_MODES else "off",
+        "language_hint": hint if hint in CHAT_LANGUAGE_HINTS else "off",
+    }
+
+
 def load_tasks(path: Path | str | None = None) -> list[Task]:
     """A tasks file, or a built-in set by name (``BUILTIN_SETS``)."""
     name = "default" if path is None else str(path)
@@ -285,9 +302,17 @@ def run_checks(answer: str, checks: dict) -> list[str]:
 def run_task(
     client: ChatClient, task: Task, *, clock: Callable[[], float] = time.monotonic
 ) -> Result:
+    prompt = task.prompt
+    options = chat_options()
+    if any(value != "off" for value in options.values()):
+        # What Gloxi adds after a message with [chat] help or language_hint
+        # on; the person's interface is in the language the task expects.
+        from gloxi.chat import extras
+
+        prompt += extras(task.prompt, ui_lang=task.checks.get("lang"), **options)
     messages: list[Message] = [
         {"role": "system", "content": task.system or DEFAULT_SYSTEM_PROMPT},
-        {"role": "user", "content": task.prompt},
+        {"role": "user", "content": prompt},
     ]
     start = clock()
     first: float | None = None
