@@ -8,6 +8,7 @@
 | --- | --- | --- |
 | `/usr/share/vilna-store/showcase.json` | `build_store.py build` з `sections.toml` і `showcase.toml` | Розділи бічної панелі (назви 15 мовами ADR 0009, кольори, категорії AppStream) і місця в банерах із датами показу |
 | `/usr/share/swcatalog/xml/vilna-store-hidden.xml` | `build_store.py build` з `hidden.toml` | Програми, яких магазин не показує (ADR 0037 п. 11): компоненти AppStream з `merge="remove-component"` |
+| `/usr/share/vilna-store/covers/<id>-light.svg`, `<id>-dark.svg` | `covers.py` з `sections.toml` | Тимчасові обкладинки 11 розділів, 1200×400 (етап 4б, 4.12.2026): один мотив у стилі петриківки на розділ (перо, квітка з іскрою, дужки-кучері, дві квітки, калина, нота, ягоди, книжка з листків, бутон, соняшник, гілочки) двома кольорами розділу на правих двох третинах; ліва третина спокійна під текст банера, контраст тексту 4,5:1 перевіряє `covers.check()`. Чистові обкладинки Дмитра їх замінять |
 
 `showcase.json` читають латки Vilna для GNOME Software (етап 4 ADR 0037). Поки латок немає, цей файл нічого не змінює. `vilna-store-hidden.xml` GNOME Software читає й без латок.
 

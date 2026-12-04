@@ -22,6 +22,7 @@ PICKS = ROOT / "obs" / "packages" / "vilna-software-picks" / "picks.toml"
 sys.path.insert(0, str(STORE_DIR))
 
 import build_store  # after sys.path.insert above
+import covers  # same folder
 
 import importlib.util
 
@@ -256,6 +257,19 @@ class GnomeSoftwareSections(unittest.TestCase):
             self.assertIn('msgid "Store"\nmsgstr "ソフトウェア"', ja.read_text(encoding="utf-8"))
             # The string with a context is another one and stays.
             self.assertIn('msgctxt "x"\nmsgid "Software"', uk.read_text(encoding="utf-8"))
+
+
+class Covers(unittest.TestCase):
+    """covers.py draws a light and a dark cover for every section (stage 4б)."""
+
+    def test_every_section_has_a_motif_and_readable_text(self) -> None:
+        sections = build_store.load(STORE_DIR / "sections.toml")["section"]
+        self.assertEqual(covers.check(sections), [])
+
+    def test_a_new_section_without_a_motif_is_refused(self) -> None:
+        sections = copy.deepcopy(build_store.load(STORE_DIR / "sections.toml")["section"])
+        sections[0]["id"] = "astronomy"
+        self.assertTrue(any("astronomy" in e for e in covers.check(sections)))
 
 
 def _toml(data: dict) -> str:
