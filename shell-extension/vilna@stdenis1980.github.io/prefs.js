@@ -18,6 +18,7 @@ import Gdk from 'gi://Gdk';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk';
+import Pango from 'gi://Pango';
 import Soup from 'gi://Soup?version=3.0';
 
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
@@ -38,6 +39,7 @@ import {
     parseKeyringReply, saveCommand,
 } from './lib/fingerprint.js';
 import {prefsTitle} from './lib/prefsTitle.js';
+import {BORDERS, CORNERS, SCALE_MAX, SCALE_MIN, SCALE_STEP, WIDTHS, cleanFamily} from './lib/widgetLook.js';
 
 const DOCK_SCHEMA = 'org.gnome.shell.extensions.dash-to-dock';
 
@@ -96,6 +98,7 @@ export default class VilnaPreferences extends ExtensionPreferences {
         shown.add(showRow);
         page.add(shown);
         page.add(this._cardsGroup(settings, t));
+        page.add(this._lookGroup(settings, t));
 
         const clock = clockText(GLib.get_language_names());
         const clockGroup = new Adw.PreferencesGroup({title: t.clock});
@@ -499,6 +502,112 @@ export default class VilnaPreferences extends ExtensionPreferences {
         const changed = settings.connect('changed::widgets-order', fill);
         list.connect('destroy', () => settings.disconnect(changed));
         fill();
+        return group;
+    }
+
+    // How the widgets look (lib/widgetLook.js, widgetLook.js): fonts, text
+    // size, transparency of the cards and of the panel, border, corners,
+    // width. Sliders write a moment after the last move.
+    _lookGroup(settings, t) {
+        const group = new Adw.PreferencesGroup({title: t.look});
+        settings.bind('widgets', group, 'sensitive', Gio.SettingsBindFlags.GET);
+        const ids = [];
+        const timeouts = new Set();
+        group.connect('destroy', () => {
+            ids.forEach(id => settings.disconnect(id));
+            timeouts.forEach(id => GLib.source_remove(id));
+        });
+
+        // A font family, or the system's font when the key is empty.
+        const fontRow = (title, key) => {
+            const row = new Adw.ActionRow({title});
+            const button = new Gtk.FontDialogButton({
+                dialog: new Gtk.FontDialog({title}), level: Gtk.FontLevel.FAMILY, valign: Gtk.Align.CENTER,
+            });
+            button.update_property([Gtk.AccessibleProperty.LABEL], [title]);
+            const reset = new Gtk.Button({
+                icon_name: 'edit-undo-symbolic', tooltip_text: t.systemFont, valign: Gtk.Align.CENTER, css_classes: ['flat'],
+            });
+            reset.update_property([Gtk.AccessibleProperty.LABEL], [`${title}: ${t.systemFont}`]);
+            let syncing = false;
+            const show = () => {
+                const family = settings.get_string(key);
+                syncing = true;
+                button.font_desc = Pango.FontDescription.from_string(family || 'Sans');
+                syncing = false;
+                row.subtitle = family || t.systemFont;
+                reset.sensitive = Boolean(family);
+            };
+            button.connect('notify::font-desc', () => {
+                if (syncing)
+                    return;
+                const family = cleanFamily(button.font_desc?.get_family());
+                if (family !== settings.get_string(key))
+                    settings.set_string(key, family);
+            });
+            reset.connect('clicked', () => settings.set_string(key, ''));
+            ids.push(settings.connect(`changed::${key}`, show));
+            show();
+            row.add_suffix(button);
+            row.add_suffix(reset);
+            return row;
+        };
+        group.add(fontRow(t.font, 'widgets-font'));
+        group.add(fontRow(t.clockFont, 'widgets-clock-font'));
+
+        const slider = (title, subtitle, key, min, max, step) => {
+            const row = new Adw.ActionRow({title, subtitle});
+            const scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, min, max, step);
+            scale.set({hexpand: true, width_request: 220, valign: Gtk.Align.CENTER, draw_value: true, digits: 0});
+            scale.set_format_value_func((_s, value) => `${Math.round(value)} %`);
+            scale.update_property([Gtk.AccessibleProperty.LABEL], [title]);
+            for (let v = min; v <= max; v += (max - min) / 2)
+                scale.add_mark(Math.round(v), Gtk.PositionType.BOTTOM, null);
+            scale.set_value(settings.get_int(key));
+            let pending = 0;
+            scale.connect('value-changed', () => {
+                if (pending) {
+                    GLib.source_remove(pending);
+                    timeouts.delete(pending);
+                }
+                pending = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 150, () => {
+                    timeouts.delete(pending);
+                    pending = 0;
+                    const value = Math.round(scale.get_value() / step) * step;
+                    if (value !== settings.get_int(key))
+                        settings.set_int(key, value);
+                    return GLib.SOURCE_REMOVE;
+                });
+                timeouts.add(pending);
+            });
+            ids.push(settings.connect(`changed::${key}`, () => scale.set_value(settings.get_int(key))));
+            row.add_suffix(scale);
+            row.activatable_widget = scale;
+            return row;
+        };
+        group.add(slider(t.textSize, '', 'widgets-text-scale', SCALE_MIN, SCALE_MAX, SCALE_STEP));
+        group.add(slider(t.cardTransparency, t.haloHint, 'widgets-card-transparency', 0, 100, 1));
+        group.add(slider(t.panelTransparency, '', 'widgets-panel-transparency', 0, 100, 1));
+
+        const choice = (title, key, values, names) => {
+            const row = new Adw.ComboRow({title, model: Gtk.StringList.new(names)});
+            const show = () => {
+                const i = values.indexOf(settings.get_string(key));
+                if (i >= 0 && row.selected !== i)
+                    row.selected = i;
+            };
+            row.connect('notify::selected', () => {
+                const value = values[row.selected];
+                if (value && value !== settings.get_string(key))
+                    settings.set_string(key, value);
+            });
+            ids.push(settings.connect(`changed::${key}`, show));
+            show();
+            return row;
+        };
+        group.add(choice(t.border, 'widgets-border', BORDERS, t.borders));
+        group.add(choice(t.corners, 'widgets-corners', CORNERS, t.cornerNames));
+        group.add(choice(t.width, 'widgets-width', WIDTHS, t.widths));
         return group;
     }
 
