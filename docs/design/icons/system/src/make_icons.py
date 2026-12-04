@@ -213,10 +213,12 @@ EMBLEM_BADGE = {
 
 def emblem_badge(name: str) -> str:
     glyph = SYMBOLIC["emblems"][name]
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 16 16">'
-            f'<title>{name}</title><circle cx="8" cy="8" r="7.6" fill="{EMBLEM_BADGE[name]}"/>'
+    # Drawn on the 16 grid, scaled to the 128 the theme folder says (tools/check_icon_theme.py
+    # wants width and height equal to the viewBox).
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">'
+            f'<title>{name}</title><g transform="scale(8)"><circle cx="8" cy="8" r="7.6" fill="{EMBLEM_BADGE[name]}"/>'
             f'<circle cx="8" cy="8" r="7.6" fill="none" stroke="#FFFFFF" stroke-width=".8"/>'
-            f'<g fill="#FFFFFF" transform="translate(8 8.4) scale(.68) translate(-8 -8.4)">{glyph}</g></svg>\n')
+            f'<g fill="#FFFFFF" transform="translate(8 8.4) scale(.68) translate(-8 -8.4)">{glyph}</g></g></svg>\n')
 
 
 def _folder_line(x: float, y: float, w: float, h: float) -> str:
@@ -249,7 +251,9 @@ SYMBOLIC_64 = {
 
 def symbolic(body: str, name: str, grid: int = 16) -> str:
     body = body.replace("currentColor", SYM)
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 {grid} {grid}">'
+    if grid != 16:  # drawn on a finer grid, scaled down to the 16 of the viewBox
+        body = f'<g transform="scale({16 / grid})">{body}</g>'
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">'
             f'<title>{name}</title><g fill="{SYM}">{body}</g></svg>\n')
 
 
