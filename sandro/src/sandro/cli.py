@@ -101,11 +101,14 @@ def launch_command(manifest: Manifest, config) -> list[str] | None:
         command += ["--backup-dir", str(config.backup_dir)]
     if "roots" in launch.args:
         roots = [r for r in config.allowed_roots if r.is_dir()]
-        if not roots:
+        files = [f for f in config.read_files if f.is_file()]
+        if not roots and not files:
             print(f"sandro: none of allowed_roots exists; no {name}", file=sys.stderr)
             return None
         for r in roots:
             command += ["--root", str(r)]
+        for f in files:
+            command += ["--read-file", str(f)]
     return command
 
 

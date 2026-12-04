@@ -297,3 +297,35 @@ def test_restore_is_not_done_through_a_link_named_by_the_caller(tmp_path):
     else:
         raise AssertionError("restore went through the link")
     assert real.read_text(encoding="utf-8") == "two"
+
+
+def test_a_read_file_can_be_read_but_nothing_else(tmp_path):
+    # Sandro read_files (roadmap 1.2, R-3): a file dropped on Gloxi, outside the folders.
+    docs_dir = tmp_path / "Documents"
+    docs_dir.mkdir()
+    dropped = tmp_path / "Downloads" / "report.txt"
+    dropped.parent.mkdir()
+    dropped.write_text("звіт")
+    (dropped.parent / "other.txt").write_text("не для Gloxi")
+    f = Files([docs_dir], tmp_path / "backups", read_files=[dropped])
+    assert f.read(str(dropped))["text"] == "звіт"
+    with pytest.raises(FilesError):
+        f.read(str(dropped.parent / "other.txt"))
+    with pytest.raises(FilesError):
+        f.write(str(dropped), "змінено")
+    with pytest.raises(FilesError):
+        f.delete(str(dropped))
+    with pytest.raises(FilesError):
+        f.list(str(dropped.parent))
+    assert dropped.read_text() == "звіт"
+
+
+def test_a_read_file_swapped_for_a_link_is_refused(tmp_path):
+    dropped = tmp_path / "report.txt"
+    dropped.write_text("звіт")
+    f = Files([], tmp_path / "backups", read_files=[dropped])
+    (tmp_path / "secret").write_text("x")
+    dropped.unlink()
+    dropped.symlink_to(tmp_path / "secret")
+    with pytest.raises(FilesError):
+        f.read(str(dropped))

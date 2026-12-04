@@ -15,8 +15,10 @@ from gloxi.sandro_local import (
     SandroStartError,
     add_folder,
     allowed_folders,
+    dropped_files,
     ensure_config,
     remove_folder,
+    set_dropped_files,
 )
 from gloxi.tools import FileTools
 
@@ -50,6 +52,23 @@ def test_other_sandro_settings_are_kept(tmp_path):
     config = load_config(cfg)
     assert config.keros_model is None and config.confirm_timeout == 60.0
     assert config.allowed_roots == (tmp_path,)
+
+
+def test_dropped_files_reach_sandro_and_leave_the_folders_alone(tmp_path):
+    # Roadmap 1.2, R-3: a dropped file is Sandro read_files, never a folder.
+    cfg = tmp_path / "config.toml"
+    ensure_config(cfg)
+    add_folder(Path("/run/user/1000/doc/ef34/Music"), cfg)
+    dropped = Path("/run/user/1000/doc/9a8b/звіт.txt")
+    set_dropped_files([dropped, dropped], cfg)
+    assert dropped_files(cfg) == [dropped]
+    config = load_config(cfg)
+    assert config.read_files == (dropped,)
+    assert config.allowed_roots == (Path("/run/user/1000/doc/ef34/Music"),)
+    set_dropped_files([], cfg)  # a new conversation
+    assert dropped_files(cfg) == []
+    assert load_config(cfg).read_files == ()
+    assert allowed_folders(cfg) == [Path("/run/user/1000/doc/ef34/Music")]
 
 
 def test_not_in_flatpak_nothing_starts(monkeypatch):
