@@ -134,3 +134,20 @@ def test_designer_frames_replace_the_drawing(tmp_path, monkeypatch, animations):
     b.set_fraction(0.5)
     assert spin(lambda: b.get_mapped())
     win.destroy()
+
+
+def test_the_temporary_frames_ship_for_both_styles():
+    """Until the designer's animation arrives: tools/make_branch_frames.py draws them
+    (2× the widget, transparent ground, one set per style, the same count)."""
+    from gi.repository import GdkPixbuf
+
+    light = branch.frames(branch.FRAMES / "light")
+    dark = branch.frames(branch.FRAMES / "dark")
+    assert len(light) == len(dark) >= 24
+    assert [p.name for p in light] == [p.name for p in dark]
+    for path in (light[0], light[-1], dark[-1]):
+        pixbuf = GdkPixbuf.Pixbuf.new_from_file(str(path))
+        assert (pixbuf.get_width(), pixbuf.get_height()) == (960, 300)
+        assert pixbuf.get_has_alpha()
+    b = branch.Branch()
+    assert len(b.frames_for(False)) == len(b.frames_for(True)) == len(light)
