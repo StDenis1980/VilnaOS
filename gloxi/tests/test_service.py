@@ -647,7 +647,7 @@ def test_a_translation_drops_thinking_and_refuses_an_empty_answer():
 def test_the_window_hands_the_installers_vpn_choice_to_gloxid(running, tmp_path):
     """VM Build12.9: gloxid runs with ProtectHome=yes and its own state, so the
     wizard's file in the person's home is handed on by the window."""
-    from test_vpn_intro import FakeHerkos as FakeVpn
+    from test_vpn_intro import FakeSandro as FakeVpn
 
     from gloxi.vpn_intro import MULLVAD_APP, VpnIntro
 
@@ -667,7 +667,7 @@ def test_the_window_hands_the_installers_vpn_choice_to_gloxid(running, tmp_path)
 
 
 def test_gloxid_keeps_its_own_vpn_talk_over_a_handed_choice(running, tmp_path):
-    from test_vpn_intro import FakeHerkos as FakeVpn
+    from test_vpn_intro import FakeSandro as FakeVpn
 
     from gloxi.vpn_intro import VpnIntro
 

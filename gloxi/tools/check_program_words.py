@@ -8,7 +8,7 @@ program without stems is chosen only from its English descriptions, so a
 message in another language never brings its functions to the model.
 
 This check reads the stems file, the security-layer manifests
-(``herkos/src/herkos/manifests``) and the ``TOOLS`` lists under ``mcp/``,
+(``sandro/src/sandro/manifests``) and the ``TOOLS`` lists under ``mcp/``,
 without importing or running the servers. For every program the model can
 be offered, and every operation of that program, it requires:
 
@@ -74,7 +74,7 @@ LANGUAGE_LABEL = {lang: lang for lang in LANGUAGE_LINES}
 LANGUAGE_LABEL["ca"] = "ca (with Valencian)"
 
 WORDS_REL = Path("gloxi/src/gloxi/data/program_words.toml")
-MANIFESTS_REL = Path("herkos/src/herkos/manifests")
+MANIFESTS_REL = Path("sandro/src/sandro/manifests")
 WORDS_IN_GLOXI = Path("src/gloxi/data/program_words.toml")
 
 # (tool, operation) gaps already on main 5c3e5fb. operation "" is the

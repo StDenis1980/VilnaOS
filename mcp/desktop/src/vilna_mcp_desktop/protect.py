@@ -143,7 +143,7 @@ FLATPAKS = {
 # Vilna's own windows: Sandro (confirmation, agent, «Дозволи»), Gloxi, the
 # installer, «Копії»... each has a tool of its own through Sandro. Any
 # program or Python module whose name starts with one of these.
-OWN_PREFIXES = ("herkos", "gloxi", "vilna", "io.github.stdenis1980.vilna")
+OWN_PREFIXES = ("sandro", "gloxi", "vilna", "io.github.stdenis1980.vilna")
 # Programs that run a script or module: their name says nothing, the script does.
 _INTERPRETER = re.compile(r"(python[0-9.]*|ruby[0-9.]*|perl|gjs|node|nodejs|bash|sh|dash)")
 _SCOPE = re.compile(r"app-flatpak-([A-Za-z0-9_.-]+?)-[0-9]+\.scope")

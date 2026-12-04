@@ -31,9 +31,9 @@ import check_manifests as cm  # noqa: E402  (after sys.path.insert above)
 MANIFEST = f"{cm.MANIFEST_DIR}/org.vilna.mcp.demo.toml"
 PACKAGE = "mcp/demo/src/vilna_mcp_demo"
 SERVER = f"{PACKAGE}/server.py"
-POLICY = "herkos/systemd/org.vilna.herkos.policy"
-UNIT = "herkos/systemd/vilna-mcp-demo@.service"
-ACTION = "org.vilna.herkos.demo.change"
+POLICY = "sandro/systemd/org.vilna.sandro.policy"
+UNIT = "sandro/systemd/vilna-mcp-demo@.service"
+ACTION = "org.vilna.sandro.demo.change"
 
 LAUNCH = '[launch]\nprogram = "vilna-mcp-demo"\nmodule = "vilna_mcp_demo"\nargs = []\n'
 
@@ -208,7 +208,7 @@ class ManifestFiles(Case):
 
     def test_only_the_manifest_folder_is_checked(self) -> None:
         self.build()
-        self.put("herkos/catalogue/io.example.app.toml", "tool = 'broken\n")
+        self.put("sandro/catalogue/io.example.app.toml", "tool = 'broken\n")
         self.assertEqual(self.rules(), [])
         self.assertEqual(
             cm.manifest_paths(self.tracked),
@@ -561,7 +561,7 @@ class Hints(Case):
 
 class PolkitActions(Case):
     def test_undeclared_action_is_an_error(self) -> None:
-        self.build(policy=GOOD_POLICY.replace(ACTION, "org.vilna.herkos.demo.other"))
+        self.build(policy=GOOD_POLICY.replace(ACTION, "org.vilna.sandro.demo.other"))
         (problem,) = self.problems()
         self.assertFalse(problem.warning)
         self.assertEqual(problem.rule, "polkit-action")
@@ -588,7 +588,7 @@ class PolkitActions(Case):
 
     def test_a_policy_that_is_not_tracked_does_not_count(self) -> None:
         self.build(policy=None)
-        self.put("x/org.vilna.herkos.policy.bak", GOOD_POLICY)
+        self.put("x/org.vilna.sandro.policy.bak", GOOD_POLICY)
         self.assertEqual(self.rules(), ["polkit-action"])
 
     def test_action_is_matched_whole(self) -> None:
@@ -605,7 +605,7 @@ class SystemdUnits(Case):
         self.assertIn("vilna-mcp-demo@.service", problem.message)
 
     def test_unit_of_another_program_does_not_count(self) -> None:
-        self.build(unit="herkos/systemd/vilna-mcp-other@.service")
+        self.build(unit="sandro/systemd/vilna-mcp-other@.service")
         self.assertEqual(self.rules(True), ["systemd-unit"])
 
     def test_plain_service_is_good(self) -> None:
@@ -730,9 +730,9 @@ class Main(Case):
 
     def test_unknown_manifest_exits_2(self) -> None:
         self.build()
-        code, _, err = self.call(["herkos/other.toml"])
+        code, _, err = self.call(["sandro/other.toml"])
         self.assertEqual(code, 2)
-        self.assertIn("not a tracked Sandro manifest: herkos/other.toml", err)
+        self.assertIn("not a tracked Sandro manifest: sandro/other.toml", err)
 
     def test_a_manifest_argument_with_backslashes(self) -> None:
         self.build()

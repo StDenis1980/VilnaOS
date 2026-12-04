@@ -92,7 +92,7 @@ def session(tmp_path):
         subprocess.run([sys.executable, "-c", ACTIVATE_REGISTRY], env=env, check=True, timeout=30)
         logs = {}
         # An ordinary app, and the same window run as if it were Sandro's.
-        for name, script in (("editor", "gtk_app.py"), ("herkos", "herkos-fake-dialog.py")):
+        for name, script in (("editor", "gtk_app.py"), ("sandro", "sandro-fake-dialog.py")):
             path = tmp_path / script
             shutil.copy(HERE / "gtk_app.py", path)
             logs[name] = tmp_path / f"{name}.log"
@@ -157,7 +157,7 @@ def test_reads_fills_and_presses_but_not_protected_or_passwords(session):
             break
         time.sleep(0.5)
     assert "editor window" in titles
-    assert "herkos window" not in titles  # Vilna's own window: never listed
+    assert "sandro window" not in titles  # Vilna's own window: never listed
     window = next(w["window"] for w in windows if w["title"] == "editor window")
     read = call(tool, "read_window", window=window)
     assert "secret123" not in json.dumps(read)
@@ -181,4 +181,4 @@ def test_reads_fills_and_presses_but_not_protected_or_passwords(session):
     pid = int(window.split(":")[0])
     for a in range(4):
         guess = call(tool, "read_window", window=f"{pid + 1}:{a}.0")
-        assert guess["isError"] or "herkos window" not in json.dumps(guess)
+        assert guess["isError"] or "sandro window" not in json.dumps(guess)

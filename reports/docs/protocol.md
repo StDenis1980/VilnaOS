@@ -39,10 +39,10 @@
 | `program.name` | так | назва RPM або id Flatpak: літери, цифри, `. _ + -`, до 128 |
 | `program.version` | ні | до 64 символів |
 | `program.packaging` | ні | `rpm`, `flatpak`; інше — `other` |
-| `kind` | так | `signal` (`systemd-coredump`), `exception` (Python: Gloxi, Sandro-lite), `panic` (Rust: `herkosd`) |
+| `kind` | так | `signal` (`systemd-coredump`), `exception` (Python: Gloxi, Sandro-lite), `panic` (Rust: `sandrod`) |
 | `signal` | для `signal` | `SIGSEGV`, `SIGABRT`… |
 | `exception` | для `exception` | лише назва типу: `KeyError`. **Ніколи** текст повідомлення |
-| `location` | для `panic` | `crates/herkosd/src/gate.rs:12:5` |
+| `location` | для `panic` | `crates/sandrod/src/gate.rs:12:5` |
 | `frames` | ні | до 64 кадрів потоку, що впав, зверху вниз. Рідний код: `module` (лише ім'я файлу), `build_id`, `offset` (`0x…`), `function`, якщо вже є на пристрої. Python і Rust: `file` (відносно пакета: `gloxi/chat.py`), `line`, `function`. Кадри чужих пакетів Python не надсилаються |
 | `image` | ні | версія образу Vilna |
 | `locale`, `arch` | ні | `uk`, `pt_BR`; `x86_64`, `aarch64` |

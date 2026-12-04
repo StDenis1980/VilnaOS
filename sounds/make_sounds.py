@@ -52,7 +52,7 @@ MOTIFS: dict[str, tuple[list[float], float, float]] = {
     "x-vilna-gloxi-listen": ([B5], 0.0, 0.35),
     "x-vilna-gloxi-done": ([B5, D6], 0.07, 0.5),
     "x-vilna-gloxi-error": ([B5, Fs5], 0.08, 0.5),
-    "x-vilna-herkos-consent": ([A5, B5], 0.12, 0.6),
+    "x-vilna-sandro-consent": ([A5, B5], 0.12, 0.6),
 }
 
 # Theme names in the main Vilna languages (ADR 0009).

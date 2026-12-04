@@ -88,12 +88,12 @@ def test_a_pointer_press_anywhere_lets_the_focus_follow_it():
     assert g.allows(BUTTON)
 
 
-def test_the_installer_has_the_same_gate_as_herkos():
+def test_the_installer_has_the_same_gate_as_sandro():
     """One file, two packages: real_input.py is copied, never changed in one place only."""
-    herkos = Path(__file__).parents[2] / "herkos" / "src" / "herkos" / "real_input.py"
-    if not herkos.is_file():  # the RPM build has only the installer's sources
+    sandro = Path(__file__).parents[2] / "sandro" / "src" / "sandro" / "real_input.py"
+    if not sandro.is_file():  # the RPM build has only the installer's sources
         pytest.skip("not in the repository")
-    assert Path(real_input.__file__).read_bytes() == herkos.read_bytes()
+    assert Path(real_input.__file__).read_bytes() == sandro.read_bytes()
 
 
 class FakeClient:

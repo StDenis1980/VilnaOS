@@ -48,7 +48,7 @@ def ask(conv: Conversation, text: str, force=None) -> str:
 # The whole VilnaOS checkout: the RPM %check builds and tests gloxi alone,
 # without the security layer's manifests, the other programs or the docs.
 REPO = Path(__file__).resolve().parents[2]
-IN_CHECKOUT = (REPO / "herkos" / "src" / "herkos" / "manifests").is_dir() and (
+IN_CHECKOUT = (REPO / "sandro" / "src" / "sandro" / "manifests").is_dir() and (
     REPO / "tools" / "build_help_index.py"
 ).is_file()
 needs_checkout = pytest.mark.skipif(

@@ -14,7 +14,7 @@ Wants=vilna-llm.service
 [Service]
 Type=simple
 ExecStart=/usr/bin/gloxid --owner-uid %i
-# The listening socket arrives as stdin, as for herkosd.
+# The listening socket arrives as stdin, as for sandrod.
 StandardInput=socket
 StandardOutput=journal
 StandardError=journal
@@ -31,7 +31,7 @@ Environment=XDG_CACHE_HOME=/var/lib/gloxi/%i/cache
 Environment=GLOXI_START_SERVER=0
 Environment=GLOXI_LOCAL_URL=http://127.0.0.1:8080/v1
 Environment=GLOXI_LOCAL_KEY_FILE=/var/lib/vilna-llm/key
-Environment=HERKOS_SOCKET=/run/herkos/herkos.sock
+Environment=SANDRO_SOCKET=/run/sandro/sandro.sock
 Restart=on-failure
 RestartSec=2
 # A broken config.toml: do not restart in a loop (gloxid exits with 78).

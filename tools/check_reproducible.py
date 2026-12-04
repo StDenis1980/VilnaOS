@@ -108,10 +108,10 @@ LEGACY: frozenset[tuple[str, str, str]] = frozenset(
         ("obs/images/Vilna-Live/config.sh", "abs-path", "home=/home/live"),
         # Real: the Rust programs keep the paths of the sources they were built from.
         (
-            "obs/packages/herkos/herkos.spec",
+            "obs/packages/sandro/sandro.spec",
             "rust-path",
             "cargo build --manifest-path rs/Cargo.toml --release --offline --locked"
-            " -p herkosd -p vilna-netguard",
+            " -p sandrod -p vilna-netguard",
         ),
         # The order of these finds does not reach the package: the symlinks are fixed one
         # by one, and rpm sorts the payload whatever the order of the file list.

@@ -2,7 +2,7 @@
 # The first matching line in any preset file wins.
 
 # The security layer's confirmation windows in every graphical session
-enable herkos-agent.service
+enable sandro-agent.service
 
 # Weekly updates of programs installed from .deb files (ADR 0034); the
 # service does nothing until the person has installed one.

@@ -44,7 +44,7 @@ dependencies = [
 
 [package.optional-dependencies]
 tools = [
-    { name = "herkos" },
+    { name = "sandro" },
 ]
 voice = [
     { name = "marisa-trie" },
@@ -53,7 +53,7 @@ voice = [
 
 [package.dev-dependencies]
 dev = [
-    { name = "herkos" },
+    { name = "sandro" },
     { name = "marisa-trie" },
     { name = "pytest" },
     { name = "ruff" },
@@ -64,7 +64,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "herkos", marker = "extra == 'tools'", editable = "../herkos" },
+    { name = "sandro", marker = "extra == 'tools'", editable = "../sandro" },
     { name = "httpx", specifier = ">=0.27" },
     { name = "marisa-trie", marker = "extra == 'voice'", specifier = ">=1.4.1" },
     { name = "sherpa-onnx", marker = "extra == 'voice'", specifier = ">=2.0.1" },
@@ -74,7 +74,7 @@ provides-extras = ["tools", "voice"]
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "herkos", editable = "../herkos" },
+    { name = "sandro", editable = "../sandro" },
     { name = "marisa-trie", specifier = ">=1.4.1" },
     { name = "pytest", specifier = ">=8" },
     { name = "ruff", specifier = ">=0.6" },
@@ -93,9 +93,9 @@ wheels = [
 ]
 
 [[package]]
-name = "herkos"
+name = "sandro"
 version = "0.1.0.dev0"
-source = { editable = "../herkos" }
+source = { editable = "../sandro" }
 
 [package.metadata]
 

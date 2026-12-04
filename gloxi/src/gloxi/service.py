@@ -526,7 +526,7 @@ def build_controller(view: EventView, owner_uid: int | None = None):
     from gloxi.config import check_addresses, load_settings
     from gloxi.gui.controller import ChatController
     from gloxi.llm import ChatClient
-    from gloxi.network import herkos_network
+    from gloxi.network import sandro_network
     from gloxi.privacy import guard_factory
     from gloxi.router import Router
     from gloxi.tools import file_tools
@@ -537,7 +537,7 @@ def build_controller(view: EventView, owner_uid: int | None = None):
     cloud = ChatClient(settings.cloud) if settings.cloud else None
     # The service may reach only this computer; the cloud needs a yes from
     # the person through Sandro first (ADR 0025, section 3).
-    network = herkos_network()
+    network = sandro_network()
     router = Router(
         local,
         cloud,

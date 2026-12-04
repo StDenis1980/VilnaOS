@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Devices: list, add with a one-time code, block, and protect after theft.
 
-herkos/docs/devices.md and design.md 4a. In the alpha there is no Vilna
+sandro/docs/devices.md and design.md 4a. In the alpha there is no Vilna
 server, so the list of devices is the list of restic keys in the repository
 itself: every device has its own key, the recovery sheet has one, and a code
 that adds a device is a short-lived key of its own.

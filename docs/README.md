@@ -1,6 +1,6 @@
 # Документація
 
-Загальна документація Vilna. Документація окремих компонентів живе в їхніх папках (наприклад, [`../herkos/docs/`](../herkos/docs/)).
+Загальна документація Vilna. Документація окремих компонентів живе в їхніх папках (наприклад, [`../sandro/docs/`](../sandro/docs/)).
 
 Архітектурні рішення записуємо як ADR у [`adr/`](adr/).
 
@@ -22,7 +22,7 @@
 
 ## Документація компонентів
 
-- Sandro: [`permissions.md`](../herkos/docs/permissions.md) (модель дозволів), [`protocol.md`](../herkos/docs/protocol.md), [`devices.md`](../herkos/docs/devices.md), [`keros-bench.md`](../herkos/docs/keros-bench.md).
+- Sandro: [`permissions.md`](../sandro/docs/permissions.md) (модель дозволів), [`protocol.md`](../sandro/docs/protocol.md), [`devices.md`](../sandro/docs/devices.md), [`keros-bench.md`](../sandro/docs/keros-bench.md).
 - Gloxi: [`service-protocol.md`](../gloxi/docs/service-protocol.md).
 - Образ і установник: [`composition.md`](../image/docs/composition.md), [`installer.md`](../image/docs/installer.md).
 - Копії: [`design.md`](../backup/docs/design.md).

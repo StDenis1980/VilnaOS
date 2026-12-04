@@ -29,6 +29,7 @@ import {
 } from './lib/widgets.js';
 import {DISCLAIMER, SITE_URL, alertText} from './lib/alerts.js';
 import {clockText} from './lib/clockInfo.js';
+import {LAYOUTS, layoutName} from './lib/clockLayout.js';
 import {SOUND_EVENTS, SOUND_THEMES, soundText} from './lib/soundTheme.js';
 import {ICON_STYLES, VILNA_ICON_THEMES, iconText, iconThemeFor} from './lib/iconTheme.js';
 import {
@@ -110,6 +111,24 @@ export default class VilnaPreferences extends ExtensionPreferences {
             settings.bind(key, row, 'active', Gio.SettingsBindFlags.DEFAULT);
             clockGroup.add(row);
         }
+        const layout = new Adw.ComboRow({title: t.clockLayout, model: Gtk.StringList.new(t.clockLayouts)});
+        const showLayout = () => {
+            const i = LAYOUTS.indexOf(layoutName(settings.get_string('clock-layout')));
+            if (layout.selected !== i)
+                layout.selected = i;
+        };
+        layout.connect('notify::selected', () => {
+            const value = LAYOUTS[layout.selected];
+            if (value && value !== settings.get_string('clock-layout'))
+                settings.set_string('clock-layout', value);
+        });
+        const layoutId = settings.connect('changed::clock-layout', showLayout);
+        clockGroup.connect('destroy', () => settings.disconnect(layoutId));
+        showLayout();
+        clockGroup.add(layout);
+        const seconds = new Adw.SwitchRow({title: t.clockSeconds});
+        settings.bind('clock-seconds', seconds, 'active', Gio.SettingsBindFlags.DEFAULT);
+        clockGroup.add(seconds);
         page.add(clockGroup);
 
         const where = new Adw.PreferencesGroup({title: t.place, description: t.searchHint});

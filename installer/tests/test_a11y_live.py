@@ -213,7 +213,7 @@ def test_the_chat_and_the_plan_have_names(screens):
     assert {"Conversation with Gloxi", "Plan"} <= groups
 
 
-def test_the_herkos_screen_is_read_as_a_dialog(screens):
+def test_the_sandro_screen_is_read_as_a_dialog(screens):
     """A dialog: Orca reads what will happen, not only the field with the focus."""
     confirm = screens["confirm"]
     assert confirm["nodes"][0]["role"] == "dialog"

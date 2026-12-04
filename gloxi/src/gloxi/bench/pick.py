@@ -194,10 +194,10 @@ def _accept(entry: dict[str, Any]) -> tuple[tuple[str, str], ...]:
 
 
 def repo_root(start: Path | None = None) -> Path | None:
-    """The VilnaOS checkout that contains ``herkos/`` and ``mcp/``, if any."""
+    """The VilnaOS checkout that contains ``sandro/`` and ``mcp/``, if any."""
     here = start or Path(__file__).resolve()
     for path in (here, *here.parents):
-        if (path / "herkos" / "src" / "herkos" / "manifests").is_dir() and (path / "mcp").is_dir():
+        if (path / "sandro" / "src" / "sandro" / "manifests").is_dir() and (path / "mcp").is_dir():
             return path
     return None
 
@@ -205,16 +205,16 @@ def repo_root(start: Path | None = None) -> Path | None:
 def manifests_dir(root: Path | None = None) -> Path:
     found = root or repo_root()
     if found is not None:
-        path = found / "herkos" / "src" / "herkos" / "manifests"
+        path = found / "sandro" / "src" / "sandro" / "manifests"
         if path.is_dir():
             return path
     try:
-        import herkos
+        import sandro
     except ImportError as exc:
         raise FileNotFoundError(
-            "pick: cannot find security-layer manifests (no checkout, and herkos is not installed)"
+            "pick: cannot find security-layer manifests (no checkout, and sandro is not installed)"
         ) from exc
-    path = Path(herkos.__file__).resolve().parent / "manifests"
+    path = Path(sandro.__file__).resolve().parent / "manifests"
     if not path.is_dir():
         raise FileNotFoundError(f"pick: no manifests at {path}")
     return path

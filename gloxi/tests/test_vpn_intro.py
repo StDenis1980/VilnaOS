@@ -20,7 +20,7 @@ from gloxi.vpn_intro import (
 )
 
 
-class FakeHerkos:
+class FakeSandro:
     """Answers like Sandro with the VPN tool (vilna-netguard) behind it."""
 
     def __init__(self, enabled=False, tunnels=(0,), deny=()):
@@ -54,9 +54,9 @@ class Clock:
 @pytest.fixture
 def make(tmp_path):
     def make(**kw):
-        herkos = FakeHerkos(**kw)
+        sandro = FakeSandro(**kw)
         clock = Clock()
-        return VpnIntro(herkos, path=tmp_path / "vpn.json", clock=clock), herkos, clock
+        return VpnIntro(sandro, path=tmp_path / "vpn.json", clock=clock), sandro, clock
 
     return make
 
@@ -69,7 +69,7 @@ def talk(intro, *answers):
 
 
 def test_proton_sign_in_then_kill_switch(make):
-    intro, herkos, _ = make(tunnels=(0, 1))
+    intro, sandro, _ = make(tunnels=(0, 1))
     first, opened, connected, end = talk(intro, "1", "1", "1")
     assert "already protected" in first.text and "even more protection" in first.text
     assert len(first.choices) == 4 and "Proton" in first.choices[0]
@@ -78,7 +78,7 @@ def test_proton_sign_in_then_kill_switch(make):
     assert "kill switch" in connected.text
     assert end.done and "kill switch is on" in end.text
     assert "Connect at startup" in end.text
-    assert herkos.calls == ["status", "status", "killswitch_on"]
+    assert sandro.calls == ["status", "status", "killswitch_on"]
     assert not intro.active and not intro.due()
 
 
@@ -90,13 +90,13 @@ def test_free_proton_account_opens_the_sign_up_page(make):
 
 
 def test_mullvad(make):
-    intro, herkos, _ = make(tunnels=(0, 1))
+    intro, sandro, _ = make(tunnels=(0, 1))
     _, opened, _, end = talk(intro, "3", "1", "2")
     assert opened.launch == MULLVAD_APP and opened.open_uri is None
     assert "account number" in opened.text
     assert "stays off" in end.text and "Auto-connect" in end.text
-    assert "killswitch_on" not in herkos.calls
-    assert herkos.calls[:2] == ["status", "start_provider"]
+    assert "killswitch_on" not in sandro.calls
+    assert sandro.calls[:2] == ["status", "start_provider"]
 
 
 def test_mullvad_service_refused(make):
@@ -122,10 +122,10 @@ def test_already_connected_goes_straight_to_the_kill_switch(make):
 
 
 def test_kill_switch_already_on_asks_nothing(make):
-    intro, herkos, _ = make(enabled=True, tunnels=(1,))
+    intro, sandro, _ = make(enabled=True, tunnels=(1,))
     assert intro.start() is None
     assert not intro.due()
-    assert herkos.calls == ["status"]
+    assert sandro.calls == ["status"]
 
 
 def test_later_asks_once_more_after_a_week(make, tmp_path):
@@ -156,7 +156,7 @@ def test_a_denial_ends_the_talk_politely(make):
     assert not intro.active
 
 
-def test_herkos_not_running_does_not_count_as_asked(tmp_path):
+def test_sandro_not_running_does_not_count_as_asked(tmp_path):
     def broken(*a):
         raise OSError("no socket")
 
@@ -178,9 +178,9 @@ def test_only_the_providers_apps_can_be_launched():
     assert PROTON_SIGNUP.startswith("https://")
 
 
-def test_every_operation_is_in_the_herkos_manifest():
-    pytest.importorskip("herkos")
-    from herkos.manifest import ManifestRegistry
+def test_every_operation_is_in_the_sandro_manifest():
+    pytest.importorskip("sandro")
+    from sandro.manifest import ManifestRegistry
 
     manifest = ManifestRegistry.builtin().get(VPN_TOOL)
     assert manifest is not None
@@ -212,19 +212,19 @@ def test_the_choice_of_the_installer_wizard_goes_straight_to_the_provider(
     make, choice, launch, uri, first_call
 ):
     """ADR 0027 section 2: the wizard asked already, so the first start does not ask again."""
-    intro, herkos, _ = make(tunnels=(0, 1))
+    intro, sandro, _ = make(tunnels=(0, 1))
     intro.path.write_text(json.dumps({"status": "chosen", "choice": choice}))
     assert intro.chosen() == choice and intro.due()
     first = intro.start()
     assert first.text.startswith("You chose this while installing Vilna.")
     assert first.launch == launch and first.open_uri == uri
     assert first.choices and "already protected" not in first.text
-    assert herkos.calls == ["status"] + ([first_call] if first_call else [])
+    assert sandro.calls == ["status"] + ([first_call] if first_call else [])
     assert intro.chosen() == choice  # not carried out until the talk ends
     connected = intro.answer("1")
     assert "kill switch" in connected.text
     end = intro.answer("1")
-    assert end.done and herkos.enabled
+    assert end.done and sandro.enabled
     assert intro.chosen() is None and not intro.due()
 
 

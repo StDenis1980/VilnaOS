@@ -148,7 +148,7 @@ LEGACY: frozenset[tuple[str, str]] = frozenset(
     {
         # The Cargo workspace of Sandro is 0.1.0 while the Python package and the
         # spec are 0.1.0~dev0 (0.1.0.dev0): the crates are not marked as pre-release.
-        ("herkos/rs/Cargo.toml", "cargo-spec"),
+        ("sandro/rs/Cargo.toml", "cargo-spec"),
     }
 )
 

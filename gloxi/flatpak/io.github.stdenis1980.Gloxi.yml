@@ -24,7 +24,7 @@ finish-args:
   # the cloud model.
   - --share=network
   # No access to files. Sandro-lite and the files tool run inside this sandbox
-  # (gloxi/herkos_local.py); the folders the person chooses with the system
+  # (gloxi/sandro_local.py); the folders the person chooses with the system
   # folder chooser come in through the document portal, and nothing else.
   #
   # The settings tool (ADR 0023, section 6): the person's GNOME settings in
@@ -231,10 +231,10 @@ modules:
       - >
         SITE="$(python3 -c 'import sysconfig; print(sysconfig.get_path("purelib", vars={"base": "/app"}))')"
         && mkdir -p "${SITE}"
-        && cp -r gloxi/src/gloxi privacy-gateway/src/privacy_gateway herkos/src/herkos
+        && cp -r gloxi/src/gloxi privacy-gateway/src/privacy_gateway sandro/src/sandro
         mcp-files/src/vilna_mcp_files mcp-settings/src/vilna_mcp_settings "${SITE}/"
         && rm -rf "${SITE}"/*/__pycache__ "${SITE}"/*/*/__pycache__
-        && python3 -m compileall -q "${SITE}/gloxi" "${SITE}/privacy_gateway" "${SITE}/herkos"
+        && python3 -m compileall -q "${SITE}/gloxi" "${SITE}/privacy_gateway" "${SITE}/sandro"
         "${SITE}/vilna_mcp_files" "${SITE}/vilna_mcp_settings"
       # The night light keys, which the GNOME runtime has no schema for.
       - >
@@ -261,8 +261,8 @@ modules:
         dest: privacy-gateway
         skip: [".venv", "__pycache__"]
       - type: dir
-        path: ../../herkos
-        dest: herkos
+        path: ../../sandro
+        dest: sandro
         skip: [".venv", "__pycache__"]
       - type: dir
         path: ../../mcp/files

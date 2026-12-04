@@ -334,6 +334,29 @@
   font-weight: 800;
 }
 
+/* The other layouts of the clock (lib/clockLayout.js). */
+.vilna-widget-time-medium {
+  font-size: 28pt;
+}
+
+.vilna-widget-time-huge {
+  font-size: 48pt;
+}
+
+.vilna-clock-daynumber {
+  font-size: 40pt;
+  color: #2d6bff; /* accent */
+}
+
+.vilna-dark .vilna-clock-daynumber {
+  color: #6f9bff;
+}
+
+.vilna-clock-dial {
+  width: 76px;
+  height: 76px;
+}
+
 /* The clock card (clockCard.js): a button that opens the Clocks menu,
    with the next alarm and other time zones below the date. */
 .vilna-widget-clock:hover {

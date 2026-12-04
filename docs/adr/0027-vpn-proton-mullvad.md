@@ -2,7 +2,7 @@
 
 - Стан: Запропоновано
 - Дата: 2026-11-12
-- Пов'язано: [`herkos/docs/permissions.md`](../../herkos/docs/permissions.md) (рівні R1–R4, розд. 9: системні дії через NetworkManager і polkit), [ADR 0013](0013-herkos-rust.md) (`herkosd`), [ADR 0025](0025-gloxi-system-service.md) (системні інструменти від root, які запускає лише `herkosd`), [ADR 0019](0019-messengers.md) (свого VPN не будуємо), [`image/docs/composition.md`](../../image/docs/composition.md) (`vilna-initial-setup`), [roadmap](../roadmap.md) розд. 3
+- Пов'язано: [`sandro/docs/permissions.md`](../../sandro/docs/permissions.md) (рівні R1–R4, розд. 9: системні дії через NetworkManager і polkit), [ADR 0013](0013-sandro-rust.md) (`sandrod`), [ADR 0025](0025-gloxi-system-service.md) (системні інструменти від root, які запускає лише `sandrod`), [ADR 0019](0019-messengers.md) (свого VPN не будуємо), [`image/docs/composition.md`](../../image/docs/composition.md) (`vilna-initial-setup`), [roadmap](../roadmap.md) розд. 3
 
 ## Контекст
 
@@ -53,7 +53,7 @@ DNS уже зашифровано з першої хвилини (розд. 5), 
 
 Kill switch належить Vilna, а не провайдеру: працює однаково з Proton, Mullvad і ручним WireGuard, і вимкнути його Gloxi сам не може.
 
-- **Хто ставить правила.** Окремий системний інструмент `vilna-netguard` (Rust, у `herkos/rs`, від root), який запускає лише `herkosd` через правило polkit, як `vilna-mcp-gloxi-network@` у ADR 0025. Модель цих дій не бачить, Gloxi лише просить Sandro.
+- **Хто ставить правила.** Окремий системний інструмент `vilna-netguard` (Rust, у `sandro/rs`, від root), який запускає лише `sandrod` через правило polkit, як `vilna-mcp-gloxi-network@` у ADR 0025. Модель цих дій не бачить, Gloxi лише просить Sandro.
 - **Правила** (таблиця nftables `inet vilna_killswitch`, своя, чужі таблиці не чіпаємо):
   - дозволено: `lo`; інтерфейси тунелів (`wg*`, `proton*`, `tun*`); DHCP і IPv6 ND/RA, щоб отримати адресу; пакети до адрес і портів серверів VPN з набору `vpn_endpoints`;
   - заборонено все інше назовні, зокрема DNS (53/udp, 53/tcp, 853/tcp) повз тунель — так немає витоку DNS;

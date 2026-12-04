@@ -279,7 +279,7 @@ def test_hints_never_raise_an_operation_above_its_manifest_level():
     # before every search (seen in a VM, 2026-11-13).
     import tomllib
 
-    manifest = REPO / "herkos/src/herkos/manifests/org.vilna.mcp.apps.toml"
+    manifest = REPO / "sandro/src/sandro/manifests/org.vilna.mcp.apps.toml"
     if not manifest.exists():
         pytest.skip("the Sandro manifest is not in this tree (rpm build)")
     ops = tomllib.loads(manifest.read_text())["operations"]

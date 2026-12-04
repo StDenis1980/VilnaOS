@@ -39,11 +39,11 @@ from gloxi.engine import (
     total_ram,
 )
 from gloxi.feedback import FeedbackTalk, wants_feedback
-from gloxi.herkos_local import start_if_needed
 from gloxi.i18n import N_, setup
 from gloxi.llm import ChatClient, ModelError, ModelUnavailable
 from gloxi.privacy import guard_factory
 from gloxi.router import CloudNotAllowed, Route, Router, Target
+from gloxi.sandro_local import start_if_needed
 from gloxi.tools import ToolOutcome, file_tools
 from gloxi.upgrade import SpeedResult, measure_speed
 from gloxi.vpn_intro import VpnIntro, vpn_intro
@@ -474,9 +474,9 @@ def main(argv: list[str] | None = None) -> int:
         cloud = stack.enter_context(ChatClient(settings.cloud)) if settings.cloud else None
         router = Router(local, cloud, settings.router, guard_factory=guard_factory(settings.router))
         tty = sys.stdin.fileno() if sys.stdin.isatty() else None
-        herkos = start_if_needed(settings.tools_enabled, confirm_fd=tty)
-        if herkos:
-            stack.callback(herkos.stop)
+        sandro = start_if_needed(settings.tools_enabled, confirm_fd=tty)
+        if sandro:
+            stack.callback(sandro.stop)
         tools = file_tools(settings.tools_enabled, picker=settings.tools_picker)
         if tools:
             stack.callback(tools.close)

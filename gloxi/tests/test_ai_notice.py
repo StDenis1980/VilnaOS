@@ -45,12 +45,12 @@ def test_the_first_answer_of_each_conversation_says_gloxi_is_an_ai():
 
 
 def test_a_first_run_talk_is_the_first_message_and_says_it_too(tmp_path):
-    from test_backup_intro import FakeHerkos
+    from test_backup_intro import FakeSandro
 
     from gloxi.backup_intro import BackupIntro
 
     view = MarkingView()
-    intro = BackupIntro(FakeHerkos(), path=tmp_path / "intro.json")
+    intro = BackupIntro(FakeSandro(), path=tmp_path / "intro.json")
     ctl = ChatController(make_conversation(FakeLlamaServer("Так.")), view, runner=sync, intro=intro)
     assert ctl.offer_intro()
     assert pieces(view)[0].startswith(ai_notice.notice())
