@@ -23,3 +23,6 @@ msgstr "„Windows“ jį laiko su debesies programos funkcija „Failai pagal p
 
 msgid "{folder}: all {count} files are on the disk"
 msgstr "{folder}: visi failai ({count}) yra diske"
+
+msgid "Show in Files"
+msgstr "Rodyti Failuose"

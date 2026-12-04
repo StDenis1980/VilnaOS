@@ -23,3 +23,6 @@ msgstr "Windows gárdao cos «Ficheiros baixo demanda» dunha aplicación na nub
 
 msgid "{folder}: all {count} files are on the disk"
 msgstr "{folder}: os {count} ficheiros están no disco"
+
+msgid "Show in Files"
+msgstr "Amosar en Ficheiros"

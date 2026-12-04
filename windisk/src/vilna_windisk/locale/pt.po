@@ -23,3 +23,6 @@ msgstr "O Windows guarda-a com os «Ficheiros a pedido» de uma aplicação na n
 
 msgid "{folder}: all {count} files are on the disk"
 msgstr "{folder}: todos os {count} ficheiros estão no disco"
+
+msgid "Show in Files"
+msgstr "Mostrar em Ficheiros"

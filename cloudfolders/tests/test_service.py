@@ -190,3 +190,43 @@ def test_failures_from_before_the_sign_in_are_not_shown(cf, runner):
     runner.answers["journalctl"] = Result(0, "vilna-cloud-mount@onedrive.service: Failed\n")
     assert cf.status()["accounts"][0]["errors"] == []
     assert cf.status()["accounts"][0]["state"] != "error"
+
+
+def _emblems(runner):
+    return [(c[4], c[6]) for c in runner.calls if c[:2] == ["gio", "set"]]
+
+
+def test_files_shows_syncing_then_the_state_of_each_kept_folder(cf, runner):
+    cf.set_mode("A", "local")
+    cf.set_mode("B", "local")
+    account = cf.load().get(None)
+    for name in ("A", "B"):
+        (account.sync_path() / name).mkdir(parents=True)
+    runner.calls.clear()
+    fail_b = lambda c: 1 if c[-1] == "B" else 0  # noqa: E731
+    cf.run_sync("onedrive", call=fail_b, sleep=lambda _s: None, passes=2)
+    marks = _emblems(runner)
+    a, b, top = (
+        str(account.sync_path() / "A"),
+        str(account.sync_path() / "B"),
+        str(account.sync_path()),
+    )
+    assert marks.index((a, "vilna-cloud-syncing")) < marks.index((a, "vilna-cloud-local"))
+    assert (b, "vilna-cloud-error") in marks
+    assert marks[-1] == (top, "vilna-cloud-error")
+    # The second pass changed nothing, so Files is not touched again.
+    assert len(marks) == len(set(marks))
+
+
+def test_a_missing_gio_never_stops_the_sync(cf, runner):
+    cf.set_mode("A", "local")
+    (cf.load().get(None).sync_path() / "A").mkdir(parents=True)
+
+    def no_gio(cmd, timeout):
+        if cmd[0] == "gio":
+            raise FileNotFoundError("gio")
+        return runner(cmd, timeout)
+
+    cf.run = no_gio
+    cf.run_sync("onedrive", call=lambda c: 0, sleep=lambda _s: None, passes=1)
+    assert not (cf.load().get(None).confdir() / "resync-needed").exists()

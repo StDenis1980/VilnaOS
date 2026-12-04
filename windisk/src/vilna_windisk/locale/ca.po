@@ -23,3 +23,6 @@ msgstr "Windows la desa amb els «Fitxers a petició» d’una aplicació al nú
 
 msgid "{folder}: all {count} files are on the disk"
 msgstr "{folder}: els {count} fitxers són al disc"
+
+msgid "Show in Files"
+msgstr "Mostra a Fitxers"

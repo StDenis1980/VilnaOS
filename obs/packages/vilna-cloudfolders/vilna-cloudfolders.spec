@@ -38,6 +38,8 @@ Requires:       glib2-tools
 Requires:       python3-gobject
 Requires:       typelib(Adw) = 1
 Requires:       typelib(Gtk) = 4.0
+# The state emblems in Files and on the notification (symbolic/emblems).
+Requires:       vilna-icon-theme >= 0.4
 BuildArch:      noarch
 
 %description
