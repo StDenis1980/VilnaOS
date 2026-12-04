@@ -215,7 +215,7 @@ def test_examples_file_has_three_phrases_in_each_of_fifteen_languages():
 
 def test_examples_file_does_not_use_the_security_layer_name():
     text = examples_path().read_text(encoding="utf-8")
-    assert "Herkos" not in text
+    assert "Sandro" not in text
     assert "herkos" not in text.casefold()
 
 

@@ -7,13 +7,13 @@ Two pages (design 10.9 and permissions.md 5.3, 7.1):
 
 - **Journal**: Gloxi's actions in plain language, by day, with a filter by
   kind. A change that can be undone has «Скасувати»; the undo is a new
-  action through Herkos, so Herkos asks first, in its own window.
+  action through Sandro, so Sandro asks first, in its own window.
 - **Permissions**: what the person allowed, lasting or for this session,
   each with «Відкликати».
 
-The window is the person's own: it talks to the system Herkos through the
+The window is the person's own: it talks to the system Sandro through the
 person's connection, which Gloxi does not have (``permissions_view``).
-``--state-dir`` reads a Herkos-lite folder instead (tests, screenshots).
+``--state-dir`` reads a Sandro-lite folder instead (tests, screenshots).
 """
 
 from __future__ import annotations
@@ -305,7 +305,7 @@ class PermissionsWindow(Adw.ApplicationWindow):
         def done(result: Any, error: Exception | None) -> None:
             self.busy = False
             if error is not None:
-                self.banner.set_title(_("Herkos is not answering: {why}").format(why=error))
+                self.banner.set_title(_("Sandro is not answering: {why}").format(why=error))
                 if not self.banner.get_revealed():
                     _announce(self.banner, self.banner.get_title())
                 self.banner.set_revealed(True)
@@ -322,7 +322,7 @@ class PermissionsWindow(Adw.ApplicationWindow):
         _announce(self.toasts, text)  # a toast appears away from the focus
 
     def undo(self, action_id: str) -> None:
-        # Herkos asks in its own window; this one only waits for the answer.
+        # Sandro asks in its own window; this one only waits for the answer.
         def done(result: Any, error: Exception | None) -> None:
             self.toast(str(error) if error else view.undo_message(result))
             self.refresh()
@@ -381,7 +381,7 @@ class PermissionsApp(Adw.Application):
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="herkos-permissions")
-    parser.add_argument("--state-dir", type=Path, help="a Herkos-lite state folder")
+    parser.add_argument("--state-dir", type=Path, help="a Sandro-lite state folder")
     args, rest = parser.parse_known_args(sys.argv[1:] if argv is None else argv)
 
     def herkos_for() -> Any:

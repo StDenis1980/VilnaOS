@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! The "system" tool of Herkos (ADR 0026, section 5): the saved states of
+//! The "system" tool of Sandro (ADR 0026, section 5): the saved states of
 //! the whole system and a return to one of them.
 //!
 //! On openSUSE Aeon every change of the system goes through

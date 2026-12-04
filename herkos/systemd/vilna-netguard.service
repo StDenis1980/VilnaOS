@@ -2,14 +2,14 @@
 # The VPN kill switch of Vilna OS (docs/adr/0027-vpn-proton-mullvad.md,
 # section 3). It keeps the nftables table inet vilna_killswitch in step with
 # the person's decision (/var/lib/vilna-netguard/state.json, changed only by
-# Herkos after the person confirmed) and with the servers of the tunnels that
+# Sandro after the person confirmed) and with the servers of the tunnels that
 # are up. It starts before the network, so a computer whose kill switch is on
 # never sends a packet outside the tunnel, not even at boot. During a
 # captive-portal window it also gives the network links plain DNS from the
 # network (resolvectl), so the login page opens; with the kill switch off it
 # opens that window by itself when NetworkManager sees a login page.
 [Unit]
-Description=VPN kill switch of Vilna (Herkos)
+Description=VPN kill switch of Vilna (Sandro)
 DefaultDependencies=no
 Wants=network-pre.target
 Before=network-pre.target shutdown.target

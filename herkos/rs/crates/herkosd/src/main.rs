@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! herkosd: the Herkos service Gloxi talks to over a Unix socket.
+//! herkosd: the Sandro service Gloxi talks to over a Unix socket.
 //!
 //! Steps 2-3 of the Rust plan (docs/adr/0013-herkos-rust.md): the protocol,
 //! the socket, the gate's decisions and the Mitos journal. Tools arrive in
-//! step 4; until then a known tool is `denied_no_tool`. Herkos-lite (Python)
+//! step 4; until then a known tool is `denied_no_tool`. Sandro-lite (Python)
 //! stays the reference;
 //! `herkos/conformance/` checks that both answer the same way.
 
@@ -265,7 +265,7 @@ fn start_tools(config: &config::Config) -> mcp::McpTools {
         };
         if launch.flatpak.is_some() {
             eprintln!(
-                "herkosd: {} runs only under the system Herkos; not started",
+                "herkosd: {} runs only under the system Sandro; not started",
                 manifest.tool
             );
             continue;
@@ -549,7 +549,7 @@ fn run(args: &[String]) -> Result<(), String> {
             let custom = window.is_some();
             let window = window.or_else(|| which("herkos-dialog"));
             let confirmer: Box<dyn gate::Confirmer> = match (mode.as_str(), window) {
-                // An explicit window program wins over the mode, as in Herkos-lite.
+                // An explicit window program wins over the mode, as in Sandro-lite.
                 (_, Some(w)) if custom => Box::new(confirm::Window::new(&w)),
                 ("deny", _) => Box::new(gate::DenyAll),
                 ("terminal", _) => Box::new(confirm::Terminal),

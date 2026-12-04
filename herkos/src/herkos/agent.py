@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Session agent: shows the questions of the system Herkos on the person's screen.
+"""Session agent: shows the questions of the system Sandro on the person's screen.
 
 The system ``herkosd`` (ADR 0013, step 6) runs as its own user and cannot
 reach anybody's screen, so each person's session runs ``herkos-agent``. It
 connects to ``/run/herkos/herkos.sock`` as the person, registers, and for
-each ``herkos.agent.ask`` request opens the same window as Herkos-lite
+each ``herkos.agent.ask`` request opens the same window as Sandro-lite
 (``herkos.dialog``: the question as JSON on stdin, the answer on stdout).
 ``herkos.agent.cancel`` closes the window: the time to answer is over.
 While a window is open, the agent tells ``herkosd`` when the screen locks or
@@ -108,9 +108,9 @@ class Agent:
             self.send({"jsonrpc": "2.0", "id": self.next_id, "method": method, "params": params})
             reply = self.read()
         except (BrokenPipeError, ConnectionResetError) as e:
-            raise NotServed("Herkos closed the connection without an answer") from e
+            raise NotServed("Sandro closed the connection without an answer") from e
         if reply is None:
-            raise NotServed("Herkos closed the connection without an answer")
+            raise NotServed("Sandro closed the connection without an answer")
         if "error" in reply:
             raise ConnectionError(f"{method}: {reply['error'].get('message')}")
         return reply.get("result") or {}
@@ -188,7 +188,7 @@ class Agent:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        prog="herkos-agent", description="Show the system Herkos's questions in this session."
+        prog="herkos-agent", description="Show the system Sandro's questions in this session."
     )
     parser.add_argument("--socket", default=SYSTEM_SOCKET)
     parser.add_argument(
@@ -213,7 +213,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"herkos-agent: {args.socket} closed the connection", file=sys.stderr)
     except (OSError, ValueError) as e:
         print(f"herkos-agent: {e}", file=sys.stderr)
-    # Herkos went away (restart, update): systemd starts the agent again.
+    # Sandro went away (restart, update): systemd starts the agent again.
     return 1
 
 

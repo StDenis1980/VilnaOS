@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Command line of «Хмарні теки» (ADR 0036).
 
-For Gloxi through Herkos and the MCP server ``mcp/cloudfolders``, with ``--json``:
+For Gloxi through Sandro and the MCP server ``mcp/cloudfolders``, with ``--json``:
 
     vilna-cloud-folders status [--account ID]
     vilna-cloud-folders folders [--account ID] [--under FOLDER]
@@ -12,7 +12,7 @@ For Gloxi through Herkos and the MCP server ``mcp/cloudfolders``, with ``--json`
 
 ``mode ... ondemand`` on a folder kept on the device, ``mode ... off`` and
 ``build-folders sync`` are R3: in a terminal the command asks; with ``--json`` it
-needs ``--yes``, which the MCP server passes only after Herkos asked the person.
+needs ``--yes``, which the MCP server passes only after Sandro asked the person.
 
 For the person only (in a terminal or the window):
 
@@ -22,8 +22,9 @@ For the person only (in a terminal or the window):
     vilna-cloud-folders clear-cache [--account ID]
     vilna-cloud-folders apply [--account ID]
 
-For the systemd units: ``run-sync ID`` and ``run-mount ID`` replace themselves with
-``onedrive --monitor`` and ``rclone mount`` with the arguments of the settings.
+For the systemd units: ``run-sync ID`` syncs each folder kept on the device with
+``onedrive --sync --single-directory`` every few minutes; ``run-mount ID`` replaces
+itself with ``rclone mount`` with the arguments of the settings.
 """
 
 from __future__ import annotations
@@ -35,7 +36,7 @@ import subprocess
 import sys
 from typing import Any
 
-from vilna_cloudfolders import signin
+from vilna_cloudfolders import oauth, signin
 from vilna_cloudfolders.service import CloudError, CloudFolders, needs_confirmation
 from vilna_cloudfolders.settings import MODES, SettingsError, clean_folder
 
@@ -49,10 +50,14 @@ MODE_WORDS = {
 def _parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="vilna-cloud-folders", description="Cloud folders of Vilna")
     p.add_argument("--json", action="store_true", help="one JSON object on stdout")
+    # --json is also taken after the command ("status --json"); SUPPRESS keeps the
+    # value given before the command when it is not repeated after it.
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
     sub = p.add_subparsers(dest="command", required=True)
 
     def with_account(name: str, **kw: Any) -> argparse.ArgumentParser:
-        sp = sub.add_parser(name, **kw)
+        sp = sub.add_parser(name, parents=[common], **kw)
         sp.add_argument("--account", help="account id (needed when there are several)")
         return sp
 
@@ -74,15 +79,15 @@ def _parser() -> argparse.ArgumentParser:
     with_account("clear-cache", help="remove the files kept for on-demand folders")
     with_account("apply", help="write the settings and restart the services")
 
-    acc = sub.add_parser("account", help="add or remove an account")
+    acc = sub.add_parser("account", parents=[common], help="add or remove an account")
     acc_sub = acc.add_subparsers(dest="action", required=True)
-    add = acc_sub.add_parser("add")
+    add = acc_sub.add_parser("add", parents=[common])
     add.add_argument("id")
     add.add_argument("--name", default="OneDrive")
     add.add_argument("--kind", default="onedrive")
     add.add_argument("--on-device", dest="sync_dir")
     add.add_argument("--on-demand", dest="mount_dir")
-    rm = acc_sub.add_parser("remove")
+    rm = acc_sub.add_parser("remove", parents=[common])
     rm.add_argument("id")
 
     for name in ("run-sync", "run-mount"):
@@ -122,9 +127,7 @@ def _print_status(out: dict[str, Any]) -> None:
 
 
 def _sign_in(cf: CloudFolders, account_id: str | None) -> dict[str, Any]:
-    settings = cf.load()
-    account = settings.get(account_id)
-    cf.write_files(account)
+    account = cf.load().get(account_id)
 
     def open_link(url: str) -> None:
         print(f"    {url}")
@@ -136,11 +139,14 @@ def _sign_in(cf: CloudFolders, account_id: str | None) -> dict[str, Any]:
         except EOFError:
             return None
 
-    print("1/2 On-demand folders: sign in in the browser and allow access.")
-    signin.sign_in_rclone(account, open_link)
-    print("2/2 Folders kept on this device: sign in, then paste back the address the")
-    print("    browser ends on (a blank page).")
-    signin.sign_in_onedrive(account, open_link, ask)
+    if oauth.app_id():
+        print("Sign in in the browser through Tinta Drive, the Tinta Office app for OneDrive;")
+        print("this window continues by itself.")
+    else:
+        print("1/2 On-demand folders: sign in in the browser and allow access.")
+        print("2/2 Folders kept on this device: sign in, then paste back the address the")
+        print("    browser ends on (a blank page).")
+    signin.sign_in_account(cf, account.id, open_link, ask)
     return {"account": account.id, "signed_in": CloudFolders.signed_in(account)}
 
 
@@ -197,8 +203,11 @@ def run(args: argparse.Namespace, cf: CloudFolders) -> dict[str, Any]:
                 fields["mount_dir"] = args.mount_dir
             return cf.add_account(args.id, **fields)
         return cf.remove_account(args.id)
-    if c in ("run-sync", "run-mount"):
-        cmd = cf.sync_command(args.id) if c == "run-sync" else cf.mount_command(args.id)
+    if c == "run-sync":
+        cf.run_sync(args.id)
+        return {}
+    if c == "run-mount":
+        cmd = cf.mount_command(args.id)
         sys.stdout.flush()
         os.execvp(cmd[0], cmd)
     raise CloudError(f"unknown command {c}")

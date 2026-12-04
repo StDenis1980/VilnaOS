@@ -1,4 +1,4 @@
-# Spanish translation of Herkos.
+# Spanish translation of Sandro.
 # SPDX-License-Identifier: GPL-3.0-or-later
 msgid ""
 msgstr ""
@@ -6,11 +6,11 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 
 # Window and terminal
-msgid "Herkos: permission"
-msgstr "Herkos: permiso"
+msgid "Sandro: permission"
+msgstr "Sandro: permiso"
 
-msgid "Herkos: Gloxi asks for permission"
-msgstr "Herkos: Gloxi pide permiso"
+msgid "Sandro: Gloxi asks for permission"
+msgstr "Sandro: Gloxi pide permiso"
 
 msgid "Gloxi's reason: "
 msgstr "Motivo de Gloxi: "
@@ -67,8 +67,8 @@ msgid "No answer: denied."
 msgstr "Sin respuesta: denegado."
 
 # Why an action is riskier (policy)
-msgid "the tool has no Herkos manifest"
-msgstr "la herramienta no tiene manifiesto de Herkos"
+msgid "the tool has no Sandro manifest"
+msgstr "la herramienta no tiene manifiesto de Sandro"
 
 msgid "the program changed this action since it was allowed"
 msgstr "el programa cambió esta acción desde que se permitió"
@@ -97,8 +97,8 @@ msgstr "afecta a más de {n} elementos a la vez"
 msgid "it cannot be undone"
 msgstr "no se puede deshacer"
 
-msgid "Herkos cannot tell which of the program's commands this runs"
-msgstr "Herkos no puede saber qué orden del programa ejecuta esto"
+msgid "Sandro cannot tell which of the program's commands this runs"
+msgstr "Sandro no puede saber qué orden del programa ejecuta esto"
 
 msgid "the manifest gives no level for the program's command {commands}"
 msgstr "el manifiesto no da nivel para la orden {commands} del programa"
@@ -330,11 +330,11 @@ msgstr "Gloxi te preguntará cada vez."
 msgid "Gloxi's reason"
 msgstr "Motivo de Gloxi"
 
-msgid "Herkos did not allow it"
-msgstr "Herkos no lo permitió"
+msgid "Sandro did not allow it"
+msgstr "Sandro no lo permitió"
 
-msgid "Herkos is not answering: {why}"
-msgstr "Herkos no responde: {why}"
+msgid "Sandro is not answering: {why}"
+msgstr "Sandro no responde: {why}"
 
 msgid "Journal"
 msgstr "Registro"
@@ -564,7 +564,7 @@ msgstr "Iniciar el servicio del proveedor de VPN elegido y mantenerlo activo tra
 msgid "Gloxi started the service of the VPN provider"
 msgstr "Gloxi inició el servicio del proveedor de VPN"
 
-# The Herkos window: the level chip, the Keros warning, R4 (design wave 2)
+# The Sandro window: the level chip, the Keros warning, R4 (design wave 2)
 msgid "R0 · no questions"
 msgstr "R0 · sin preguntas"
 
@@ -623,7 +623,7 @@ msgstr "Instalar una aplicación desde un archivo .flatpakref o .flatpak"
 msgid "Open an installed app"
 msgstr "Abrir una aplicación instalada"
 
-# Що діалог Herkos показує про програму перед встановленням
+# Що діалог Sandro показує про програму перед встановленням
 msgid "App"
 msgstr "Aplicación"
 
@@ -723,8 +723,8 @@ msgstr "la carpeta {path}"
 msgid "{what} (read only)"
 msgstr "{what} (solo lectura)"
 
-msgid "Press the button yourself, with the keyboard or the mouse: Herkos does not take presses from other programs."
-msgstr "Pulsa el botón tú mismo, con el teclado o el ratón: Herkos no acepta pulsaciones de otros programas."
+msgid "Press the button yourself, with the keyboard or the mouse: Sandro does not take presses from other programs."
+msgstr "Pulsa el botón tú mismo, con el teclado o el ratón: Sandro no acepta pulsaciones de otros programas."
 
 msgid "See which devices can open the backups"
 msgstr "Ver qué dispositivos pueden abrir las copias"

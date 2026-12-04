@@ -8,7 +8,7 @@ shell) it makes sure that:
 1. the system user ``gloxi-<uid>`` exists (group ``gloxi``), so that the
    person's Gloxi runs apart from them and from everybody else;
 2. ``/etc/herkos/system.toml`` lists the person and their Gloxi, so the
-   system Herkos knows whom a connection speaks for; herkosd reads the file
+   system Sandro knows whom a connection speaks for; herkosd reads the file
    only when it starts, so it is restarted when the list changes;
 3. the socket ``gloxi@<uid>.socket`` is enabled, so the window finds Gloxi.
 
@@ -41,7 +41,7 @@ NAME = re.compile(r"^[a-z_][a-z0-9_.-]{0,31}\$?$", re.IGNORECASE)
 
 HEADER = """\
 # SPDX-License-Identifier: GPL-3.0-or-later
-# /etc/herkos/system.toml: who the system Herkos answers.
+# /etc/herkos/system.toml: who the system Sandro answers.
 #
 # Written by vilna-people-sync (gloxi package) from /etc/passwd: one
 # [[person]] per person on this computer, and the system user their Gloxi

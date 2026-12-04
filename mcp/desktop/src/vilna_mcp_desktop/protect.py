@@ -62,7 +62,7 @@ SECURITY = {
     "dashlane",
     "keeweb",
 }
-# Administration, where a click could go around Herkos: settings, software,
+# Administration, where a click could go around Sandro: settings, software,
 # app permissions, disks, the settings database, extensions, terminals.
 ADMINISTRATION = {
     "gnome-control-center",
@@ -140,8 +140,8 @@ FLATPAKS = {
     "org.kde.konsole",
     "io.github.stdenis1980.Gloxi",
 }
-# Vilna's own windows: Herkos (confirmation, agent, «Дозволи»), Gloxi, the
-# installer, «Копії»... each has a tool of its own through Herkos. Any
+# Vilna's own windows: Sandro (confirmation, agent, «Дозволи»), Gloxi, the
+# installer, «Копії»... each has a tool of its own through Sandro. Any
 # program or Python module whose name starts with one of these.
 OWN_PREFIXES = ("herkos", "gloxi", "vilna", "io.github.stdenis1980.vilna")
 # Programs that run a script or module: their name says nothing, the script does.

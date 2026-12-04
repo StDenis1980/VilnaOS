@@ -23,3 +23,6 @@ msgstr "Windows ji uchovává pomocí „Souborů na vyžádání“ cloudové a
 
 msgid "{folder}: all {count} files are on the disk"
 msgstr "{folder}: všechny soubory ({count}) jsou na disku"
+
+msgid "Show in Files"
+msgstr "Zobrazit v Souborech"

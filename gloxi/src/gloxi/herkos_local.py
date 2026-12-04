@@ -1,16 +1,16 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Herkos-lite inside the Gloxi Flatpak (decision of 2.11.2026).
+"""Sandro-lite inside the Gloxi Flatpak (decision of 2.11.2026).
 
-On an ordinary Linux there is no system Herkos, so the Flatpak carries
-Herkos-lite and the files tool, and Gloxi starts Herkos as a separate process
+On an ordinary Linux there is no system Sandro, so the Flatpak carries
+Sandro-lite and the files tool, and Gloxi starts Sandro as a separate process
 in the same sandbox. The socket stays private to the sandbox.
 
 The sandbox sees no files of its own accord. The person chooses the folders
 Gloxi may work in with the system folder chooser (the document portal); only
-those folders become visible, and they are Herkos's ``allowed_roots``.
+those folders become visible, and they are Sandro's ``allowed_roots``.
 
-This is weaker than Vilna, where Herkos is a system service apart from the
-user's session: here Gloxi and Herkos share one sandbox. The app description
+This is weaker than Vilna, where Sandro is a system service apart from the
+user's session: here Gloxi and Sandro share one sandbox. The app description
 says so.
 """
 
@@ -70,13 +70,13 @@ def _toml_value(value) -> str:
         return json.dumps(value, ensure_ascii=False)
     if isinstance(value, list | tuple):
         return "[" + ", ".join(_toml_value(v) for v in value) + "]"
-    raise TypeError(f"cannot write {value!r} to the Herkos config")
+    raise TypeError(f"cannot write {value!r} to the Sandro config")
 
 
 def _save(path: Path, data: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     lines = [
-        "# Written by Gloxi: folders you chose for Gloxi, and Herkos settings.",
+        "# Written by Gloxi: folders you chose for Gloxi, and Sandro settings.",
         *(f"{key} = {_toml_value(value)}" for key, value in data.items()),
     ]
     tmp = path.with_name(path.name + ".tmp")
@@ -88,13 +88,13 @@ def _save(path: Path, data: dict) -> None:
 
 
 def allowed_folders(path: Path | None = None) -> list[Path]:
-    """The folders the person chose; none until they choose (not Herkos's default)."""
+    """The folders the person chose; none until they choose (not Sandro's default)."""
     data = _load(path or config_file())
     return [Path(p) for p in data.get("allowed_roots", [])]
 
 
 def ensure_config(path: Path | None = None) -> None:
-    """In the sandbox, start with no folders rather than Herkos's ``~/Documents``."""
+    """In the sandbox, start with no folders rather than Sandro's ``~/Documents``."""
     path = path or config_file()
     if not path.exists():
         _save(path, {"allowed_roots": []})
@@ -151,7 +151,7 @@ class LocalHerkos:
     ):
         self.command = command or [sys.executable, "-m", "herkos", "serve", "--confirm", "auto"]
         self.env = env
-        # Gloxi's terminal, for asking when there is no desktop: Herkos runs in
+        # Gloxi's terminal, for asking when there is no desktop: Sandro runs in
         # its own session (Ctrl+C in the chat must not stop it), so it has no
         # controlling terminal of its own.
         self.confirm_fd = confirm_fd
@@ -197,12 +197,12 @@ class LocalHerkos:
         while time.monotonic() < deadline:
             if self._proc.poll() is not None:
                 code = self._proc.returncode
-                raise HerkosStartError(f"Herkos stopped while starting (exit {code})")
+                raise HerkosStartError(f"Sandro stopped while starting (exit {code})")
             if alive(sock):
                 return
             time.sleep(0.1)
         self.stop()
-        raise HerkosStartError("Herkos did not start in time")
+        raise HerkosStartError("Sandro did not start in time")
 
     def stop(self) -> None:
         proc, self._proc = self._proc, None
@@ -221,9 +221,9 @@ class LocalHerkos:
 
 
 def start_if_needed(tools_enabled: bool, confirm_fd: int | None = None) -> LocalHerkos | None:
-    """In the Flatpak, start the bundled Herkos unless one already listens.
+    """In the Flatpak, start the bundled Sandro unless one already listens.
 
-    ``confirm_fd`` is the terminal Herkos may ask on (the chat in a terminal).
+    ``confirm_fd`` is the terminal Sandro may ask on (the chat in a terminal).
     """
     if not tools_enabled or not in_flatpak():
         return None

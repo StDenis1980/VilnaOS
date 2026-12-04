@@ -239,7 +239,7 @@ class ChatController:
             return self.offer_vpn()
         if self.intro is None:
             if always:
-                self.view.show_error(_("Backups need Herkos, and it is not running."))
+                self.view.show_error(_("Backups need Sandro, and it is not running."))
                 return False
         elif always or self.intro.due():
             return self._intro_step(self.intro.start)
@@ -250,7 +250,7 @@ class ChatController:
         if self.busy or self.vpn is None:
             if always and self.vpn is None:
                 self.view.show_error(
-                    _("The VPN needs Vilna and Herkos, and Herkos is not running.")
+                    _("The VPN needs Vilna and Sandro, and Sandro is not running.")
                 )
             return False
         if not always and not self.vpn.due():
@@ -258,7 +258,7 @@ class ChatController:
         return self._intro_step(self.vpn.start, _("Gloxi, VPN"))
 
     def _intro_step(self, step: Callable[[], Turn | None], label: str | None = None) -> bool:
-        # Herkos may show its window and wait for the person: off the UI thread.
+        # Sandro may show its window and wait for the person: off the UI thread.
         self.busy = True
         self.view.set_busy(True)
 

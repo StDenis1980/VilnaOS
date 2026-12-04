@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # The "launcher" tool (ADR 0012) for the person with uid %i, started by the
-# system Herkos (50-herkos.rules). It runs as the person and asks their
+# system Sandro (50-herkos.rules). It runs as the person and asks their
 # systemd user manager to start `flatpak run <app>` for an installed app, so
 # the app opens in their session and in its own Flatpak sandbox, not in
 # this unit's.
 [Unit]
-Description=Launcher tool of Herkos for uid %i
+Description=Launcher tool of Sandro for uid %i
 ConditionPathExists=/run/herkos-tools/%i/launcher.sock
 
 [Service]

@@ -9,8 +9,10 @@
 | Диски | `drive-harddisk`, `drive-removable-media` | `scalable/devices` |
 | Gloxi і Sandro (symbolic) | `vilna-masked`, `vilna-local`, `vilna-cloud`, `vilna-risk-0` … `vilna-risk-4` | `symbolic/status` |
 | | `vilna-consent`, `vilna-key`, `vilna-model`, `vilna-mic` | `symbolic/actions` |
+| Хмарні теки: стан теки у Файлах (symbolic і кольорові значки) | `emblem-vilna-cloud-local` (на пристрої), `-ondemand` (на вимогу), `-only` (лише в хмарі), `-syncing`, `-error` | `symbolic/emblems`, `scalable/emblems` |
+| Хмарні теки: порожні сторінки вікна (сітка 64) | `vilna-cloud-folders-empty`, `vilna-cloud-folders-first-sync` | `symbolic/status` |
 
-Стиль тек: задня стінка нічна синя `#1F345C`, аркуш кремовий `#F2E8D5`, передня стінка — градієнт синього `#5B8CFF → #2D6BFF`, по верхньому краю золота смуга `#F5C24A → #F0963A`, емблема кремова. Symbolic-значки мають 16×16 і один колір, як в Adwaita: GNOME сам перефарбовує їх під світлу й темну тему. Рівні ризику: R0 — порожній щит, R1–R3 — одна, дві, три крапки, R4 — повний щит.
+Стиль тек: задня стінка нічна синя `#1F345C`, аркуш кремовий `#F2E8D5`, передня стінка — градієнт синього `#5B8CFF → #2D6BFF`, по верхньому краю золота смуга `#F5C24A → #F0963A`, емблема кремова. Symbolic-значки мають 16×16 і один колір, як в Adwaita: GNOME сам перефарбовує їх під світлу й темну тему. Рівні ризику: R0 — порожній щит, R1–R3 — одна, дві, три крапки, R4 — повний щит. Емблеми хмарних тек (4.12.2026) відрізняються формою, не кольором: повна хмара з галочкою, контур зі стрілкою вниз, порожній контур, стрілки вгору й униз, знак оклику. «Хмарні теки» ставлять їх на теки через `gio set … metadata::emblems vilna-cloud-…`, а `vilna-windisk` — на теку диска Windows, де є файли лише в хмарі.
 
 ## Vilna Classic
 

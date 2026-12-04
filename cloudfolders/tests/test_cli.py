@@ -20,3 +20,8 @@ def test_sign_in_is_not_for_json(cf, capsys):
 def test_bad_folder_is_a_json_error(cf, capsys):
     assert main(["--json", "mode", "../x", "local"], cf) == 1
     assert "error" in json.loads(capsys.readouterr().out)
+
+
+def test_json_may_come_after_the_command(cf, capsys):
+    assert main(["status", "--json"], cf) == 0
+    assert json.loads(capsys.readouterr().out)["accounts"]

@@ -23,3 +23,6 @@ msgstr "Windows la conserva con «File su richiesta» di un’app cloud e il dri
 
 msgid "{folder}: all {count} files are on the disk"
 msgstr "{folder}: tutti i {count} file sono sul disco"
+
+msgid "Show in Files"
+msgstr "Mostra in File"

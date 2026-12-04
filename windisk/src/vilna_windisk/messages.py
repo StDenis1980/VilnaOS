@@ -8,11 +8,18 @@ from dataclasses import dataclass
 from .i18n import _
 from .scan import Report
 
+# The notification's picture (vilna-icon-theme): a disk that cannot be read, or the
+# empty-cloud emblem that Files also puts on a folder with files only in the cloud.
+ICON_UNREADABLE = "drive-harddisk-symbolic"
+ICON_CLOUD_ONLY = "emblem-vilna-cloud-only-symbolic"
+EMBLEM_CLOUD_ONLY = "vilna-cloud-only"
+
 
 @dataclass(frozen=True)
 class Message:
     title: str
     body: str
+    icon: str = ICON_UNREADABLE
 
 
 def message(report: Report) -> Message | None:
@@ -39,5 +46,6 @@ def message(report: Report) -> Message | None:
                 "choose “Always keep on this device”, wait until the files are "
                 "downloaded and shut Windows down fully (not sleep or hibernation)."
             ).format(count=count),
+            ICON_CLOUD_ONLY,
         )
     return None

@@ -91,7 +91,7 @@ NOT_TRANSLATED = (
 
 
 def parse_po(text: str) -> dict[str, str]:
-    """msgid → msgstr for every translated, non-fuzzy entry (as in Herkos)."""
+    """msgid → msgstr for every translated, non-fuzzy entry (as in Sandro)."""
     catalog: dict[str, str] = {}
     msgid: list[str] | None = None
     msgstr: list[str] | None = None
@@ -259,7 +259,7 @@ def start_plan(
             "screen_reader": bool(screen_reader),
         },
         "assistant": bool(assistant),
-        "confirmed_by_user": False,  # only the Herkos screen sets it (installer.md 1.4)
+        "confirmed_by_user": False,  # only the Sandro screen sets it (installer.md 1.4)
     }
 
 

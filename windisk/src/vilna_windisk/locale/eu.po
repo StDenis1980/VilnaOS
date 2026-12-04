@@ -23,3 +23,6 @@ msgstr "Windowsek hodeiko aplikazio baten «Fitxategiak eskatu ahala» eginbidea
 
 msgid "{folder}: all {count} files are on the disk"
 msgstr "{folder}: fitxategi guztiak ({count}) diskoan daude"
+
+msgid "Show in Files"
+msgstr "Erakutsi Fitxategietan"

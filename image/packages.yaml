@@ -43,7 +43,7 @@ vilna:
   packages:
     - {name: patterns-vilna,               license: GPL-3.0-or-later, status: obs}
     - {name: Vilna-release,                license: GPL-3.0-or-later, status: obs}
-    # Herkos
+    # Sandro
     - {name: herkos,                       license: GPL-3.0-or-later, status: obs}
     - {name: herkos-agent,                 license: GPL-3.0-or-later, status: obs}      # subpackage of herkos
     # herkos-polkit: its actions and rules come in herkos itself (org.vilna.herkos.policy)
@@ -69,7 +69,7 @@ vilna:
     - {name: vilna-mcp-calendar,           license: Apache-2.0,       status: obs}      # ADR 0023
     - {name: vilna-mcp-mail,               license: Apache-2.0,       status: obs}      # ADR 0030
     - {name: vilna-mcp-desktop,            license: Apache-2.0,       status: obs}      # ADR 0031: стільниця, дозволи порталів, інші програми (AT-SPI)
-    - {name: xdg-dbus-proxy,               license: LGPL-2.1-or-later, status: upstream} # ADR 0031: фільтр D-Bus інструментів Herkos (окремий процес)
+    - {name: xdg-dbus-proxy,               license: LGPL-2.1-or-later, status: upstream} # ADR 0031: фільтр D-Bus інструментів Sandro (окремий процес)
     - {name: vilna-mcp-apps,               license: Apache-2.0,       status: obs}      # ADR 0012; також vilna-mcp-launcher
     - {name: vilna-flatpak-defaults,       license: GPL-3.0-or-later, status: obs}      # програми з Flathub при першому запуску
     - {name: vilna-software-picks,         license: GPL-3.0-or-later, status: obs}      # «Рекомендовано Vilna», ADR 0012; список: obs/packages/vilna-software-picks/picks.toml
@@ -84,7 +84,7 @@ vilna:
     - {name: fuse,                         license: GPL-2.0-only,     status: upstream}  # /usr/bin/fusermount для FUSE2-runtime AppImage; без нього посилання входу в Grok Bot падало «Cannot mount AppImage» (ноутбук, 1.12.2026). libfuse2 і fusermount3 уже є в Aeon
     # Локальна модель
     - {name: llama.cpp,                    license: MIT,              status: upstream}
-    - {name: vilna-model-default,          license: model,            status: obs}      # Qwen3 4B Q4_K_M в образі (ADR 0006, 0008)
+    - {name: vilna-model-default,          license: model,            status: obs}      # Qwen3 4B Q4_0 в образі, з Q8_0 від Qwen (ADR 0006, 0008)
     - {name: vilna-model-fetch,            license: GPL-3.0-or-later, status: planned}  # більші моделі за бажанням
     # Встановлення
     - {name: vilna-installer,              license: GPL-3.0-or-later, status: obs}      # живий ISO Vilna-Live
@@ -93,7 +93,7 @@ vilna:
     - {name: vilna-initial-setup,          license: GPL-3.0-or-later, status: planned}
     - {name: vilna-locale,                 license: GPL-3.0-or-later, status: planned}
     - {name: vilna-backgrounds,            license: GPL-3.0-or-later, status: obs}      # шпалери: 7 пар, «Сонце» за замовчуванням
-    - {name: vilna-icon-theme,             license: GPL-3.0-or-later, status: obs}      # тема значків Vilna поверх Adwaita: теки, кошик, диски, symbolic Gloxi/Herkos
+    - {name: vilna-icon-theme,             license: GPL-3.0-or-later, status: obs}      # тема значків Vilna поверх Adwaita: теки, кошик, диски, symbolic Gloxi/Sandro
     - {name: vilna-sound-themes,           license: CC-BY-SA-4.0,     status: obs}      # 7 звукових тем, «Дерево» поки за замовчуванням
   enable_services: [herkosd.socket, vilna-flatpak-defaults.service]  # user: herkos-agent.service; Gloxi has no system service yet
 

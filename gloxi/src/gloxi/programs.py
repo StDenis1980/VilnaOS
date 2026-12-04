@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """«Programs for Gloxi»: catalogue programs the person turns on or off (ADR 0017, step 6).
 
-Herkos keeps the switches (``herkos.programs``, ``herkos.set_program``):
-turning a program on, Herkos asks the person in its own window first, so
+Sandro keeps the switches (``herkos.programs``, ``herkos.set_program``):
+turning a program on, Sandro asks the person in its own window first, so
 neither Gloxi nor the model can turn one on alone. An off program is not
-started and its actions are refused. The page also shows the actions Herkos
+started and its actions are refused. The page also shows the actions Sandro
 hides from the model, and why (step 4). This module has no GTK in it: the
 window calls it from a worker thread.
 """
@@ -37,22 +37,22 @@ class Program:
         if not self.enabled:
             return _("Off: Gloxi cannot use it")
         if not self.running:
-            return _("On: starts when Herkos starts again")
+            return _("On: starts when Sandro starts again")
         return _("On")
 
 
 @dataclass(frozen=True)
 class Change:
-    """What Herkos answered to a switch."""
+    """What Sandro answered to a switch."""
 
     enabled: bool
-    refused: bool = False  # the person said no in the Herkos window
+    refused: bool = False  # the person said no in the Sandro window
     restart_needed: bool = False
     error: str | None = None
 
 
 def _herkos_text(text: str) -> str:
-    """Herkos's reasons, in the person's language when Herkos has them translated."""
+    """Sandro's reasons, in the person's language when Sandro has them translated."""
     try:
         from herkos.i18n import _ as herkos_
     except ImportError:
@@ -61,7 +61,7 @@ def _herkos_text(text: str) -> str:
 
 
 def _items(value: Any) -> list:
-    """A list Herkos sent, or nothing: an answer of another shape lists nothing."""
+    """A list Sandro sent, or nothing: an answer of another shape lists nothing."""
     return value if isinstance(value, list) else []
 
 
@@ -89,7 +89,7 @@ class Programs:
         self._connect = connect
 
     def list(self) -> list[Program]:
-        """The catalogue programs; none when Herkos is missing or too old to say."""
+        """The catalogue programs; none when Sandro is missing or too old to say."""
         from herkos.client import HerkosError, HerkosUnavailable
 
         try:
@@ -119,7 +119,7 @@ class Programs:
         finally:
             client.close()
         if not isinstance(answer, dict):
-            return Change(not on, error="Herkos gave an answer Gloxi cannot read")
+            return Change(not on, error="Sandro gave an answer Gloxi cannot read")
         enabled = answer.get("enabled") is True
         return Change(
             enabled=enabled,
@@ -129,7 +129,7 @@ class Programs:
 
 
 def programs(enabled: bool) -> Programs | None:
-    """Programs wired to the real Herkos, or None if tools are off or Herkos is missing."""
+    """Programs wired to the real Sandro, or None if tools are off or Sandro is missing."""
     if not enabled:
         return None
     try:

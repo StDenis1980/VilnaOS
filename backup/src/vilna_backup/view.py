@@ -32,7 +32,7 @@ def preset_title(preset: str) -> str:
 
 def preset_detail(preset: str) -> str:
     return {
-        "settings": _("Settings, Gloxi, Herkos, passwords"),
+        "settings": _("Settings, Gloxi, Sandro, passwords"),
         "documents": _("Also Documents, Desktop and Pictures"),
         "home": _("Everything except caches and Downloads"),
         "custom": _("Folders chosen with Gloxi or in the terminal"),

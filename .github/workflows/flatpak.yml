@@ -49,7 +49,7 @@ jobs:
             "import gi; gi.require_version('Adw', '1'); from gloxi.gui import window; \
             from gi.repository import Adw; assert hasattr(Adw, 'AlertDialog'); \
             import herkos.client, privacy_gateway"
-      - name: The bundled Herkos starts inside the sandbox
+      - name: The bundled Sandro starts inside the sandbox
         run: |
           flatpak run --command=python3 io.github.stdenis1980.Gloxi -c "
           import sys

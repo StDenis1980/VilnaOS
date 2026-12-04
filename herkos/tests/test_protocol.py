@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Protocol tests over a real Unix socket (herkos/docs/protocol.md).
 
-They talk to Herkos only through the socket, the way Gloxi does, so they can
-later run against the Rust Herkos as conformance tests.
+They talk to Sandro only through the socket, the way Gloxi does, so they can
+later run against the Rust Sandro as conformance tests.
 """
 
 import asyncio
@@ -53,7 +53,7 @@ class Client:
 
 @pytest.fixture
 def served(tmp_path):
-    """Run Herkos on a socket in a background event loop; yield (env, path, server)."""
+    """Run Sandro on a socket in a background event loop; yield (env, path, server)."""
     env = Env(tmp_path, Answer.ONCE)
     path = tmp_path / "run" / "vilna" / "herkos.sock"
     server = Server(env.gate, path)

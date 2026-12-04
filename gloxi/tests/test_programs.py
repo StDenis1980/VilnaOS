@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""«Programs for Gloxi» (ADR 0017, step 6): the switches live in Herkos."""
+"""«Programs for Gloxi» (ADR 0017, step 6): the switches live in Sandro."""
 
 import pytest
 
@@ -65,7 +65,7 @@ def test_programs_are_listed_with_their_hidden_actions():
 
 def test_a_program_that_is_on_but_not_running_says_when_it_starts():
     p = Program("org.example.notes", "Notes", enabled=True, running=False)
-    assert "starts when Herkos starts again" in p.status()
+    assert "starts when Sandro starts again" in p.status()
 
 
 @pytest.mark.parametrize(
@@ -77,7 +77,7 @@ def test_no_herkos_or_an_old_herkos_lists_nothing(fail):
 
 def test_no_connection_lists_nothing():
     def refuse():
-        raise HerkosUnavailable("cannot reach Herkos")
+        raise HerkosUnavailable("cannot reach Sandro")
 
     assert Programs(refuse).list() == []
 

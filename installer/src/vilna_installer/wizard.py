@@ -7,7 +7,7 @@ model: the person chooses everything with ordinary controls, and the wizard
 writes it with the setters of the plan's own module
 (``vilna_mcp_installer.plan``), which check every value as they do for
 Gloxi. The validator of that module decides at the end, the same as after
-the conversation; the Herkos screen (R4) comes next.
+the conversation; the Sandro screen (R4) comes next.
 
 The wizard is the only way to make a manual layout: its partition editor
 (``editor_*`` here, ``wizard_window.PartitionEditor`` on the screen) writes
@@ -104,8 +104,8 @@ PIN_HINT = (
     "does not even reach the login screen."
 )
 NONE_HINT = "Anyone who has the disk can read your files."
-# The wizard shows the key on the Herkos screen, after the last step, not next.
-KEY_NEXT = "Before the installation starts, the Herkos screen shows the recovery key; keep it safe."
+# The wizard shows the key on the Sandro screen, after the last step, not next.
+KEY_NEXT = "Before the installation starts, the Sandro screen shows the recovery key; keep it safe."
 FULL_NAME = "Your name"
 USERNAME = "Login name"
 HOSTNAME = "Computer name"
@@ -118,7 +118,7 @@ PRIVACY_LEAD = (
 )
 DISK_CHANGES = "What happens to the disk"
 STILL_TO_DO = "Still to do"
-READY = "The plan is ready. The next screen, from Herkos, shows exactly what will change."
+READY = "The plan is ready. The next screen, from Sandro, shows exactly what will change."
 NEEDED_TEXT = "Fill in this step."
 WORTH_KNOWING = "Worth knowing"
 BITLOCKER_KEY = (
@@ -250,7 +250,7 @@ PROBLEM_TEXT = {
     "bad_crash_reports": conv.CRASH_NEEDED,
     "bad_vpn": VPN_NEEDED,
 }
-# Settled on the Herkos screen that follows (alpha item 17), not in the wizard.
+# Settled on the Sandro screen that follows (alpha item 17), not in the wizard.
 LATER_SCREEN = frozenset({"recovery_key", "confirmed_invalid"})
 
 TEXTS = (
@@ -726,7 +726,7 @@ class Wizard:
         return report
 
     def to_do(self, report: dict[str, Any] | None = None) -> list[dict[str, str]]:
-        """What still blocks the plan here; the Herkos screen settles the rest."""
+        """What still blocks the plan here; the Sandro screen settles the rest."""
         report = report or self.report()
         rows = [p for p in report["problems"] if p["code"] not in LATER_SCREEN]
         rows += [{"code": "missing", "field": m, "message": m} for m in report["missing"]]

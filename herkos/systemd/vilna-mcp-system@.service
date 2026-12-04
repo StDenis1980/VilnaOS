@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# The "system" tool of Herkos for the person with uid %i (ADR 0026,
+# The "system" tool of Sandro for the person with uid %i (ADR 0026,
 # section 5): the saved states of the system and a return to one of them
 # through transactional-update. herkosd starts it (50-herkos.rules) and
 # calls it only after the person said yes to that exact state, every time.
@@ -8,7 +8,7 @@
 # the system. It cannot do anything else: it is herkosd's own code
 # (herkosd system-tool), with three operations.
 [Unit]
-Description=Saved states of the system for uid %i, a Herkos tool
+Description=Saved states of the system for uid %i, a Sandro tool
 ConditionPathExists=/run/herkos-tools/%i/system.sock
 
 [Service]
