@@ -410,6 +410,8 @@ LEGACY: frozenset[tuple[str, str]] = frozenset(
         ("site/deploy/README.md", "no-licence-info"),
         ("site/dns/README.md", "no-licence-info"),
         ("site/public/.well-known/security.txt", "no-licence-info"),
+        ("site/public/.well-known/matrix/client", "no-licence-info"),
+        ("site/public/.well-known/matrix/server", "no-licence-info"),
         ("site/public/_headers", "no-licence-info"),
         ("site/public/_redirects", "no-licence-info"),
         ("site/public/assets/blavet-dark.jpg", "no-licence-info"),

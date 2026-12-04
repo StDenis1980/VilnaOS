@@ -41,7 +41,7 @@ def test_the_simple_path_ends_with_nothing_left_but_the_herkos_screen(tmp_path):
     assert w.first_open() == "languages"
     walk(w)
     report = w.report()
-    # The recovery key is saved on the Herkos screen that follows (alpha item 17).
+    # The recovery key is saved on the Sandro screen that follows (alpha item 17).
     assert [p["code"] for p in report["problems"]] == ["recovery_key"]
     assert w.to_do(report) == []
     assert all(w.done(key) for key in wiz.STEPS)
@@ -245,7 +245,7 @@ def test_a_broken_layout_is_explained_in_the_person_s_language(tmp_path):
 def test_every_problem_the_wizard_can_meet_has_words():
     source = Path(plans.__file__).read_text(encoding="utf-8")
     codes = set(re.findall(r'r\.error\(\s*f?"([a-z_]+)', source))
-    # Codes for parts of the plan the wizard never writes, or the Herkos screen settles.
+    # Codes for parts of the plan the wizard never writes, or the Sandro screen settles.
     other = {
         "not_a_plan",
         "version",

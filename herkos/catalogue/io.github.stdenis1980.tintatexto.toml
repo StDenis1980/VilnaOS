@@ -5,7 +5,7 @@
 # The server runs headless in Texto's own Flatpak, sees only the allowed
 # folders (read and write roots), and has no network. A document it opens
 # lives in its memory until a save: editing it changes nothing on disk, so
-# editing is R1; saving writes a file Herkos cannot back up, so it is R2 and
+# editing is R1; saving writes a file Sandro cannot back up, so it is R2 and
 # asks every time (R3, "it cannot be undone").
 #
 # Checked against wordcraft main of 2026-11-05. Operations not named here

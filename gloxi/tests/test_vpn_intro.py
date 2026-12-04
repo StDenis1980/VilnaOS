@@ -21,7 +21,7 @@ from gloxi.vpn_intro import (
 
 
 class FakeHerkos:
-    """Answers like Herkos with the VPN tool (vilna-netguard) behind it."""
+    """Answers like Sandro with the VPN tool (vilna-netguard) behind it."""
 
     def __init__(self, enabled=False, tunnels=(0,), deny=()):
         self.calls = []
@@ -31,7 +31,7 @@ class FakeHerkos:
 
     def __call__(self, operation, arguments, reason, resources):
         self.calls.append(operation)
-        assert reason  # always a reason for the Herkos window
+        assert reason  # always a reason for the Sandro window
         if operation in self.deny:
             return {"decision": "denied", "code": "denied_user", "message": "the user said no"}
         result = {"ok": True}
@@ -162,7 +162,7 @@ def test_herkos_not_running_does_not_count_as_asked(tmp_path):
 
     intro = VpnIntro(broken, path=tmp_path / "vpn.json")
     turn = intro.start()
-    assert turn.done and "Herkos" in turn.text
+    assert turn.done and "Sandro" in turn.text
     assert intro.due()
 
 

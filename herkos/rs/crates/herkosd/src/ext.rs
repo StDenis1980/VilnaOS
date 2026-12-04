@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! Programs from Flatpak as Herkos tools (ADR 0017, stage 2 step 2).
+//! Programs from Flatpak as Sandro tools (ADR 0017, stage 2 step 2).
 //!
 //! The package `herkos-manifests` ships, next to each manifest with
 //! `flatpak` in `[launch]`, a unit `vilna-mcp-ext-<name>@.service` made by
@@ -115,7 +115,7 @@ pub fn unit(manifest: &Manifest) -> Result<String, String> {
     Ok(format!(
         "# SPDX-License-Identifier: GPL-3.0-or-later
 # Made by `herkosd ext-unit` from the manifest of {tool} (ADR 0017).
-# The system Herkos starts it for the person with uid %i (50-herkos.rules).
+# The system Sandro starts it for the person with uid %i (50-herkos.rules).
 [Unit]
 Description={tool} for Gloxi, uid %i
 ConditionPathExists=/run/herkos-tools/%i/{short}.sock
@@ -189,7 +189,7 @@ pub fn exec(program: &str, args_file: &Path) -> Result<(), String> {
     Err(format!("{first}: {err}"))
 }
 
-/// The allowed folders the system Herkos wrote for this program; at least one.
+/// The allowed folders the system Sandro wrote for this program; at least one.
 fn allowed_roots(args_file: &Path) -> Result<Vec<PathBuf>, String> {
     let meta = fs::metadata(args_file).map_err(|e| format!("{}: {e}", args_file.display()))?;
     if meta.len() > 64 * 1024 {

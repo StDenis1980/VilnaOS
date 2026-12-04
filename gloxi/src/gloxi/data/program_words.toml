@@ -383,7 +383,7 @@ list_snapshots = [
   "argazki",
   "instantan",
 ]
-# A return asks only through Herkos (R4, every time, with the state shown).
+# A return asks only through Sandro (R4, every time, with the state shown).
 rollback = [
   "поверн", "відкот", "відкат",
   "rollback", "roll$", "revert", "restore",

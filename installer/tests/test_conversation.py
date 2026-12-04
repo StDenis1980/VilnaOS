@@ -467,7 +467,7 @@ def test_every_new_text_is_translated(code):
 
 
 def test_without_a_tpm_gloxi_is_told_not_to_offer_tpm2(plan_path, monkeypatch):
-    """Build8.9: the model chose TPM2 without looking; the Herkos screen blocked it at the end."""
+    """Build8.9: the model chose TPM2 without looking; the Sandro screen blocked it at the end."""
     from vilna_mcp_installer.machine import DemoMachine
 
     c, model, tools = make(plan_path, "empty", "Раджу фразу.")

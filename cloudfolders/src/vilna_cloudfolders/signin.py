@@ -24,9 +24,13 @@ import tempfile
 import time
 from collections.abc import Callable
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
-from vilna_cloudfolders import plan
+from vilna_cloudfolders import oauth, plan
 from vilna_cloudfolders.settings import Account
+
+if TYPE_CHECKING:
+    from vilna_cloudfolders.service import CloudFolders
 
 RCLONE_LINK = re.compile(r"(http://127\.0\.0\.1:\d+/auth\?state=[A-Za-z0-9_\-]+)")
 # Where the Microsoft sign-in ends for the onedrive client (its "native client" address).
@@ -125,15 +129,32 @@ def sign_in_onedrive(
             if not response_looks_right(answer):
                 raise SignInError("that is not the address the sign-in ends on")
             response.write_text(answer.strip(), encoding="utf-8")
-            try:
-                code = p.wait(timeout=wait)
-            except subprocess.TimeoutExpired:
-                raise SignInError("the sign-in took too long") from None
-            if not (confdir / "refresh_token").is_file():
+            # After the token is written the client goes on to look at the whole
+            # account, which can take hours; the sign-in is done once the token is there.
+            if not _wait_for_token(confdir / "refresh_token", p, wait):
+                code = p.poll()
+                if code is None:
+                    raise SignInError("the sign-in took too long")
                 raise SignInError(f"the sign-in for folders kept here did not finish ({code})")
         finally:
             if p.poll() is None:
                 p.terminate()
+                try:
+                    p.wait(timeout=10)  # reap it, so no defunct process stays behind
+                except subprocess.TimeoutExpired:
+                    p.kill()
+                    p.wait()
+
+
+def _wait_for_token(token: Path, p: subprocess.Popen, wait: float) -> bool:
+    deadline = time.monotonic() + wait
+    while time.monotonic() < deadline:
+        if token.is_file():
+            return True
+        if p.poll() is not None:
+            return token.is_file()
+        time.sleep(0.2)
+    return token.is_file()
 
 
 def _wait_for_link(auth: Path, p: subprocess.Popen, wait: float) -> str | None:
@@ -149,3 +170,29 @@ def _wait_for_link(auth: Path, p: subprocess.Popen, wait: float) -> str | None:
             return None
         time.sleep(0.2)
     return None
+
+
+def sign_in_account(
+    cf: CloudFolders,
+    account_id: str | None,
+    open_link: Callable[[str], None],
+    ask_response: Callable[[], str | None],
+) -> dict[str, Any]:
+    """Sign the account in and start its services.
+
+    With the Tinta Drive application (:mod:`vilna_cloudfolders.oauth`) the person
+    signs in once and copies nothing; without it, each program signs in on its own.
+    """
+    account = cf.load().get(account_id)
+    client_id = oauth.app_id()
+    account = cf.set_app_id(account.id, client_id)
+    cf.write_files(account)
+    if client_id:
+        try:
+            oauth.sign_in(account, client_id, open_link)
+        except oauth.OAuthError as e:
+            raise SignInError(str(e)) from None
+    else:
+        sign_in_rclone(account, open_link)
+        sign_in_onedrive(account, open_link, ask_response)
+    return cf.apply(account)

@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from vilna_cloudfolders.settings import BUILD_DIRS, Account, is_inside
 
-ONEDRIVE_MONITOR_SECONDS = 300
+SYNC_PASS_SECONDS = 300  # between passes over the folders kept here
 VFS_MAX_AGE = "720h"
 
 
@@ -32,8 +32,12 @@ def onedrive_config(account: Account) -> str:
     lines = [
         "# Written by Vilna «Хмарні теки» (vilna-cloud-folders). Changes here are replaced.",
         f"sync_dir = {_quote(str(account.sync_path()))}",
-        f"monitor_interval = {_quote(str(ONEDRIVE_MONITOR_SECONDS))}",
+        # The client's own desktop notices are in English and say nothing the
+        # window does not; the window and Gloxi report the state.
+        'disable_notifications = "true"',
     ]
+    if account.app_id:
+        lines.append(f"application_id = {_quote(account.app_id)}")
     if account.skip_build_dirs:
         lines.append(f"skip_dir = {_quote('|'.join(BUILD_DIRS))}")
     return "\n".join(lines) + "\n"
@@ -61,6 +65,15 @@ def sync_list(account: Account) -> str:
             excluded.append(f"!/{folder}/")
     header = "# Written by Vilna «Хмарні теки». Folders kept on this device.\n"
     return header + "\n".join(excluded + included) + "\n"
+
+
+def local_roots(account: Account) -> list[str]:
+    """The folders kept here that are not already inside another kept folder.
+
+    Each one is synced on its own (``onedrive --single-directory``), so ``onedrive``
+    walks only these folders in the cloud and never the whole account.
+    """
+    return [f for f in account.local_folders() if _parent_mode(account, f) != "local"]
 
 
 def needs_sync(account: Account) -> bool:

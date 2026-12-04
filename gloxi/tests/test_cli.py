@@ -113,7 +113,7 @@ def test_repl_shows_tool_calls():
 
 
 def test_closing_the_terminal_still_stops_the_children(tmp_path):
-    """SIGHUP/SIGTERM leave through the ExitStack, which stops llama-server and Herkos."""
+    """SIGHUP/SIGTERM leave through the ExitStack, which stops llama-server and Sandro."""
     import signal
     import subprocess
     import sys

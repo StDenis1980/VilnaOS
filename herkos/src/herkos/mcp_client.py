@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Minimal MCP client over stdio: Herkos starts a tool server and calls it.
+"""Minimal MCP client over stdio: Sandro starts a tool server and calls it.
 
-Herkos, not Gloxi, owns the tool processes (permissions.md 9.5). One request
+Sandro, not Gloxi, owns the tool processes (permissions.md 9.5). One request
 at a time per server; a server that dies or answers nonsense is stopped and
 every further call fails (and so is a denial for Gloxi, never a bypass).
 """
@@ -61,7 +61,7 @@ class McpStdioExecutor:
         except OSError as e:
             raise McpError(f"cannot start {self.command[0]}: {e}") from None
         assert self._proc.stdin is not None
-        os.set_blocking(self._proc.stdin.fileno(), False)  # a full pipe never hangs Herkos
+        os.set_blocking(self._proc.stdin.fileno(), False)  # a full pipe never hangs Sandro
         self._buffer = b""
         try:
             self._handshake()

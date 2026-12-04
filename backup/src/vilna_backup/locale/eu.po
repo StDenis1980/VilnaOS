@@ -57,8 +57,8 @@ msgstr "Karpeta pertsonal osoa"
 msgid "Chosen by you"
 msgstr "Zuk aukeratua"
 
-msgid "Settings, Gloxi, Herkos, passwords"
-msgstr "Ezarpenak, Gloxi, Herkos, pasahitzak"
+msgid "Settings, Gloxi, Sandro, passwords"
+msgstr "Ezarpenak, Gloxi, Sandro, pasahitzak"
 
 msgid "Also Documents, Desktop and Pictures"
 msgstr "Baita Dokumentuak, Mahaigaina eta Irudiak ere"

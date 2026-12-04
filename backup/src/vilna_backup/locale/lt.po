@@ -56,8 +56,8 @@ msgstr "Visas namų aplankas"
 msgid "Chosen by you"
 msgstr "Pasirinkta jūsų"
 
-msgid "Settings, Gloxi, Herkos, passwords"
-msgstr "Nustatymai, Gloxi, Herkos, slaptažodžiai"
+msgid "Settings, Gloxi, Sandro, passwords"
+msgstr "Nustatymai, Gloxi, Sandro, slaptažodžiai"
 
 msgid "Also Documents, Desktop and Pictures"
 msgstr "Taip pat Dokumentai, Darbalaukis ir Paveikslėliai"

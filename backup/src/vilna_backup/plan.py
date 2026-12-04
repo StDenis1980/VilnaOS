@@ -127,7 +127,7 @@ def keepass_databases(layout: Layout) -> list[Path]:
 
 
 def settings_paths(layout: Layout) -> list[Path]:
-    """ "Only settings" (design.md 2a, step 2): settings, Gloxi, Herkos, passwords."""
+    """ "Only settings" (design.md 2a, step 2): settings, Gloxi, Sandro, passwords."""
     c, d, s = layout.config, layout.data, layout.state
     return [
         c / "dconf",

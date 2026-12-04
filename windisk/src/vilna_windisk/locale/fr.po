@@ -23,3 +23,6 @@ msgstr "Windows le conserve avec les « Fichiers à la demande » d’une applic
 
 msgid "{folder}: all {count} files are on the disk"
 msgstr "{folder} : les {count} fichiers sont sur le disque"
+
+msgid "Show in Files"
+msgstr "Afficher dans Fichiers"

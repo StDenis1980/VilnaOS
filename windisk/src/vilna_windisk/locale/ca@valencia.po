@@ -23,3 +23,6 @@ msgstr "Windows la guarda amb els «Fitxers a petició» d’una aplicació en e
 
 msgid "{folder}: all {count} files are on the disk"
 msgstr "{folder}: els {count} fitxers estan en el disc"
+
+msgid "Show in Files"
+msgstr "Mostra en Fitxers"

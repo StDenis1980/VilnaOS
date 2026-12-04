@@ -6,7 +6,7 @@
 Prints the validator's report as JSON. Exit status 0: the plan can be
 installed (after the person confirms it); 1: something is missing or wrong;
 2: the plan or the computer could not be read. For the classic wizard and
-the Herkos confirmation screen, which use the same validator.
+the Sandro confirmation screen, which use the same validator.
 """
 
 from __future__ import annotations

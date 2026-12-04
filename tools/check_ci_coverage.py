@@ -70,6 +70,10 @@ UNKNOWN = "?"  # a working directory we cannot work out (a variable, a matrix va
 # is not a check when its name does not start with check_ or test_; if it is
 # really a check, rename it and call it from ci.yml instead of listing it here.
 NOT_A_CHECK: dict[str, str] = {
+    "tools/indexnow.py": (
+        "a tool, not a check: it tells search engines through IndexNow that vilnaos.com pages "
+        "changed, run by hand after the host publishes (site/README.md); its test runs in ci.yml"
+    ),
     "tools/a11y_audit.py": (
         "a helper: the live tests of herkos (herkos/tests/a11y_tour.py) start it as a process "
         "of their own to read the AT-SPI tree; it needs a desktop session, so it is not a check"
@@ -81,6 +85,14 @@ NOT_A_CHECK: dict[str, str] = {
     "tools/vuln_match.py": (
         "it needs an OSV file downloaded separately (CI has no feed by design); "
         "tools/test_vuln_match.py tests it on made-up data"
+    ),
+    "tools/make_branch_frames.py": (
+        "a builder run by hand: it draws the temporary frames of the installer's branch; "
+        "installer/tests/test_branch.py checks the frames it wrote"
+    ),
+    "tools/make_login_background.py": (
+        "a builder run by hand (needs Pillow): it makes vilna-login.jpg and refuses to "
+        "write it when white text would have less than 6.9:1"
     ),
     "tools/build_site.py": (
         "the builder of site/public; tools/check_site.py (run by ci.yml) calls "

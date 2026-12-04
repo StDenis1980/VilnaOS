@@ -253,12 +253,12 @@ async function windows() {
     check('GTK plain field: layout given back', current(), 'ua');
 
     check('Gloxi above', findWindow(GLOXI).is_above(), true);
-    check('Herkos dialog above', findWindow(HERKOS).is_above(), true);
+    check('Sandro dialog above', findWindow(HERKOS).is_above(), true);
     check('other window not above', findWindow(OTHER).is_above(), false);
     settings.set_boolean('gloxi-keep-above', false);
     await sleep(300);
     check('setting off: Gloxi not above', findWindow(GLOXI).is_above(), false);
-    check('setting off: Herkos dialog still above', findWindow(HERKOS).is_above(), true);
+    check('setting off: Sandro dialog still above', findWindow(HERKOS).is_above(), true);
     settings.set_boolean('gloxi-keep-above', true);
     await sleep(300);
     check('setting on again: Gloxi above', findWindow(GLOXI).is_above(), true);

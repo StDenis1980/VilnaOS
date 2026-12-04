@@ -329,6 +329,40 @@ class LocalLinks(unittest.TestCase):
         self.assertEqual(problems, ["index.html: /../secret.html points outside the site"])
 
 
+class ShareImage(unittest.TestCase):
+    def test_share_image_on_this_site_must_exist(self) -> None:
+        url = build_site.BASE_URL + "/og/missing.jpg"
+        head = f'<meta property="og:image" content="{url}">\n'
+
+        def tweak(public: Path) -> None:
+            put(public, "index.html", html_page("en", head=head))
+
+        self.assertEqual(build_and_check(tweak), [f"index.html: og:image {url} does not exist"])
+
+    def test_share_image_from_another_host_is_reported(self) -> None:
+        url = "https://example.org/a.jpg"
+        head = f'<meta property="og:image" content="{url}">\n'
+
+        def tweak(public: Path) -> None:
+            put(public, "index.html", html_page("en", head=head))
+
+        problems = build_and_check(tweak)
+        self.assertEqual(
+            problems,
+            [f"index.html: og:image {url} is not a file on {build_site.BASE_URL}/"],
+        )
+
+    def test_existing_share_image_passes(self) -> None:
+        url = build_site.BASE_URL + "/og/home.jpg"
+        head = f'<meta property="og:image" content="{url}">\n'
+
+        def tweak(public: Path) -> None:
+            put(public, "og/home.jpg", "jpeg")
+            put(public, "index.html", html_page("en", head=head))
+
+        self.assertEqual(build_and_check(tweak), [])
+
+
 class Languages(unittest.TestCase):
     def test_page_missing_in_one_language_is_reported(self) -> None:
         def tweak(public: Path) -> None:

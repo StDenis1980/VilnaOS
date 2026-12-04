@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # The tool for other apps (ADR 0031) for the person with uid %i, started by the
-# system Herkos (50-herkos.rules): windows of other apps through the
+# system Sandro (50-herkos.rules): windows of other apps through the
 # accessibility bus (AT-SPI). It runs as the person, sees their accessibility
 # bus (/run/user/%i/at-spi) and /proc of their apps, but not their session bus:
 # only the filter vilna-dbus-proxy-atspi@, with the calls of its manifest.
 [Unit]
-Description=Tool for other apps of Herkos for uid %i
+Description=Tool for other apps of Sandro for uid %i
 ConditionPathExists=/run/herkos-tools/%i/atspi.sock
 Requires=vilna-dbus-proxy-atspi@%i.service
 After=vilna-dbus-proxy-atspi@%i.service

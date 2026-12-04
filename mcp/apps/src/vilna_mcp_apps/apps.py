@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """The operations of the "programs" tool (ADR 0012, section 3).
 
-Herkos decides whether an operation may run (search R0, install R3...);
+Sandro decides whether an operation may run (search R0, install R3...);
 this module only does it, and only in a narrow way of its own:
 
 - apps come only from the remotes in ``ALLOWED_REMOTES``, which must already
@@ -317,7 +317,7 @@ class Apps:
         return {"apps": apps, "more": max(0, len(hits) - limit)}
 
     def describe(self, app_id: str, remote: str | None = None, language: str = "") -> dict:
-        """Everything the Herkos dialog shows before an install (ADR 0012, section 5)."""
+        """Everything the Sandro dialog shows before an install (ADR 0012, section 5)."""
         app_id = self._check_id(app_id)
         installed = self._installed()
         if remote is None and app_id in installed and installed[app_id].origin in ALLOWED_REMOTES:
@@ -420,7 +420,7 @@ class Apps:
 
 
 def facts(entry: dict) -> dict:
-    """The lines of the Herkos dialog, in the order a person reads them."""
+    """The lines of the Sandro dialog, in the order a person reads them."""
     verified = "yes" if entry["verified"] else "no: Flathub has not checked who makes it"
     if entry["remote"] == "vilna":
         verified = "a Vilna app"

@@ -30,7 +30,7 @@
   "gloxi_lead": "Ein KI-Assistent für GNOME, der mit einem Modell auf deinem eigenen Computer spricht und nur mit deiner Erlaubnis handelt.",
   "gloxi_icon_alt": "Gloxi-Symbol",
   "gloxi_local_h": "Standardmäßig lokal",
-  "gloxi_local_p": "Ein kleines Sprachmodell läuft auf deinem Computer. Ohne Cloud verlässt nichts, was du schreibst, deinen Rechner.",
+  "gloxi_local_p": "Ein kleines Sprachmodell läuft auf deinem Computer. Ohne Cloud verlässt nichts, was du schreibst, deinen Rechner. Ist das Modell einmal heruntergeladen, arbeitet Gloxi ohne Internet, ohne Abo und ohne Gebühr pro Anfrage.",
   "gloxi_cloud_h": "Cloud nur mit deinem Schlüssel",
   "gloxi_cloud_p": "Du kannst jeden OpenAI-kompatiblen Dienst mit deinem eigenen Schlüssel verbinden. Persönliche Daten werden maskiert, bevor sie deinen Computer verlassen.",
   "gloxi_asks_h": "Fragt zuerst",

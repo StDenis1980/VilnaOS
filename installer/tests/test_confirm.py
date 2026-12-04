@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Step 12 without GTK: the summary, the Herkos screen's checks, disk encryption."""
+"""Step 12 without GTK: the summary, the Sandro screen's checks, disk encryption."""
 
 import json
 import os
@@ -53,7 +53,7 @@ def test_summary_puts_what_is_lost_first_in_the_persons_language(tmp_path):
     assert windows == "Буде стерто: nvme0n1p3 · 380 ГіБ · Windows, зашифровано BitLocker"
     assert s.changes[-1].text == "Нове: Вільна, 512 ГіБ, зашифровано"
     assert s.disk == "Demo SSD 512 (nvme0n1, 512 ГіБ)"
-    # The recovery key is the Herkos screen's own step: it never blocks reaching it.
+    # The recovery key is the Sandro screen's own step: it never blocks reaching it.
     assert [p["code"] for p in report["problems"]] == ["recovery_key"]
     assert s.ready and s.problems == []
     lines = {line.key: line.text for line in s.lines}
@@ -104,14 +104,14 @@ def test_every_new_text_is_translated(code):
     [("tpm2", False, True), ("tpm2-pin", False, True), ("passphrase", True, False)],
 )
 def test_the_recovery_key_is_explained_for_the_way_the_disk_opens(method, passphrase, hardware):
-    # VM Build15.30: with TPM alone the Herkos screen spoke of a passphrase there is not.
+    # VM Build15.30: with TPM alone the Sandro screen spoke of a passphrase there is not.
     lead = confirm.key_lead({"disk": {"encryption": {"method": method}}})
     assert ("passphrase" in lead) is passphrase
     assert ("hardware" in lead) is hardware
     assert ("PIN" in lead) is (method == "tpm2-pin")
 
 
-# --- the Herkos screen -----------------------------------------------------------------
+# --- the Sandro screen -----------------------------------------------------------------
 
 
 def test_the_screen_finds_a_tpm_that_cannot_keep_the_key(tmp_path):

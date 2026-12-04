@@ -55,7 +55,7 @@ vilna-installer --window --language pl --plan /tmp/plan.json
 
 ```
 vilna-installer --window --demo windows          # синтетичний комп'ютер із Windows і BitLocker
-vilna-installer-confirm --window --plan /tmp/plan.json --demo windows   # лише екран Herkos
+vilna-installer-confirm --window --plan /tmp/plan.json --demo windows   # лише екран Sandro
 vilna-installer-chat --window --plan /tmp/plan.json --demo empty   # лише розмова
 vilna-installer-wizard --window --demo windows   # лише майстер
 ```
@@ -80,7 +80,7 @@ vilna-installer-wizard --window --demo windows   # лише майстер
 ```
 echo '{"plan": "/run/user/1000/vilna-installer/plan.json", "plan_sha256": "…", "secrets": {…}}' \
   | sudo vilna-installer-engine            # так його запускає установник
-vilna-installer-wizard --window --demo empty   # майстер → Herkos → прогрес у режимі --demo
+vilna-installer-wizard --window --demo empty   # майстер → Sandro → прогрес у режимі --demo
 ```
 
 Ще не зроблено: домашні теки й підкачка з редактора розділів і новий розділ EFI поруч із наявним (підсумок і рушій кажуть про це до запису), Orca для нового облікового запису, перенесення файлів і старі зашифровані томи (бета).

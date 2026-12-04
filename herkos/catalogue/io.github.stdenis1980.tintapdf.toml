@@ -5,7 +5,7 @@
 #
 # Headless in Tinta PDF's own Flatpak, held to the allowed folders, no network.
 # A PDF lives in the server's memory until a save, so editing is R1 and
-# writing a file is R2 (asked every time: Herkos cannot back the file up).
+# writing a file is R2 (asked every time: Sandro cannot back the file up).
 #
 # Only the task tools below: the generic command_run and command_batch, and
 # everything else (signing, scripts, printing, batch jobs over folders) are
