@@ -51,6 +51,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--no-warmup", action="store_true", help="skip the first, untimed request")
     p.add_argument("--json", action="store_true", help="voice: print the results as JSON")
     p.add_argument(
+        "--results-json",
+        action="store_true",
+        help="agent, dialog and mail: also write the common JSON (gloxi.bench.results) next to "
+        "the Markdown, with the time to the first word and the tokens of every message",
+    )
+    p.add_argument(
         "--both", action="store_true", help="mail: also the second way of asking in each language"
     )
     p.add_argument(
@@ -79,7 +85,9 @@ def main(argv: list[str] | None = None) -> int:
             if not client.is_available():
                 print(f"gloxi-bench: no model answers at {endpoint.url}", file=sys.stderr)
                 return 1
-            return mail_scenario.main(client, args.out, args.model, args.only, args.both)
+            return mail_scenario.main(
+                client, args.out, args.model, args.only, args.both, args.results_json
+            )
     if args.tasks in ("agent", "dialog"):
         # Through Gloxi's own conversation loop and a stand-in for the security
         # layer: a person asks for an action (D85), or several in a row (D86).
@@ -92,9 +100,14 @@ def main(argv: list[str] | None = None) -> int:
                 return 1
             if args.tasks == "agent":
                 return agent_scenario.main(
-                    client, args.out, args.model, args.only, args.all_languages
+                    client,
+                    args.out,
+                    args.model,
+                    args.only,
+                    args.all_languages,
+                    args.results_json,
                 )
-            return dialog_scenario.main(client, args.out, args.model, args.only)
+            return dialog_scenario.main(client, args.out, args.model, args.only, args.results_json)
     if args.tasks == "pick":
         # Offline: no model. Whether the needed function is among those offered.
         from gloxi.bench import pick

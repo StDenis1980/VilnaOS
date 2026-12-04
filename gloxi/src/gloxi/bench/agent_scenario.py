@@ -41,7 +41,8 @@ from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
 
-from gloxi.bench import LANGUAGES, _lang_ok, tools_picker
+from gloxi.bench import LANGUAGES, _lang_ok, machine_info, tools_picker
+from gloxi.bench import results as bench_results
 
 DEFAULT_LANGUAGES = ("uk", "en", "es", "pl", "lt", "de")
 CASES_PATH = Path(__file__).parent / "agent_cases.toml"
@@ -641,6 +642,7 @@ class Outcome:
     calls: list[dict[str, Any]] = field(default_factory=list)
     failed: list[str] = field(default_factory=list)
     error: str | None = None
+    measure: bench_results.StepMeasure | None = None
 
     @property
     def passed(self) -> bool:
@@ -907,14 +909,25 @@ def run_one(
     )
     tools.definitions()
     started = time.monotonic()
+    timer = bench_results.StepTimer(client)
     try:
-        answer = "".join(conv.ask(text, conv.route(text)))
+        answer = "".join(timer.pieces(conv.ask(text, conv.route(text))))
     except Exception as exc:  # report it and go on with the next case
         took = round(time.monotonic() - started, 1)
-        return Outcome(case.id, lang, text, "", took, layer.calls, ["error"], repr(exc))
+        measure = timer.finish(prompt_text=text)
+        return Outcome(
+            case.id, lang, text, "", took, layer.calls, ["error"], repr(exc), measure=measure
+        )
     took = round(time.monotonic() - started, 1)
     return Outcome(
-        case.id, lang, text, answer, took, layer.calls, check(case, lang, layer.calls, answer)
+        case.id,
+        lang,
+        text,
+        answer,
+        took,
+        layer.calls,
+        check(case, lang, layer.calls, answer),
+        measure=timer.finish(answer, prompt_text=text),
     )
 
 
@@ -981,11 +994,14 @@ def main(
     model: str,
     only: str | None,
     all_languages: bool,
+    results_json: bool = False,
 ) -> int:
     langs = languages(all_languages=all_languages, only=only)
     if not langs:
         print("agent scenario: no languages to run", file=sys.stderr)
         return 2
+    if results_json:
+        bench_results.attach(client)
     results = run(client, langs)
     out_dir.mkdir(parents=True, exist_ok=True)
     stamp = time.strftime("%Y-%m-%d_%H%M")
@@ -993,4 +1009,10 @@ def main(
     path.write_text(report(results), encoding="utf-8")
     passed = sum(result.passed for result in results)
     print(f"agent scenario: {passed} of {len(results)}; report: {path}")
+    if results_json:
+        meta = bench_results.make_meta(
+            model, "agent", stamp, {"languages": langs, **machine_info()}
+        )
+        tasks = [bench_results.agent_task(outcome) for outcome in results]
+        print(f"agent scenario: results: {bench_results.write_beside(path, 'agent', meta, tasks)}")
     return 0 if passed == len(results) else 1

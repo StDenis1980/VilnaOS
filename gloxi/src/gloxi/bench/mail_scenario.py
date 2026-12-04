@@ -32,7 +32,8 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-from gloxi.bench import LANGUAGES, _lang_ok, guess_language
+from gloxi.bench import LANGUAGES, _lang_ok, guess_language, machine_info
+from gloxi.bench import results as bench_results
 
 MAIL = "org.vilna.mcp.mail"
 CALENDAR = "org.vilna.mcp.calendar"
@@ -396,6 +397,7 @@ class Outcome:
     calls: list[dict[str, Any]] = field(default_factory=list)
     failed: list[str] = field(default_factory=list)
     error: str | None = None
+    measure: bench_results.StepMeasure | None = None
 
     @property
     def passed(self) -> bool:
@@ -461,13 +463,25 @@ def run_one(client: Any, lang: str, request: str, listed: list[dict[str, Any]]) 
     )
     tools.definitions()  # as warm() does before the first message
     started = time.monotonic()
+    timer = bench_results.StepTimer(client)
     try:
-        answer = "".join(conv.ask(request, conv.route(request)))
+        answer = "".join(timer.pieces(conv.ask(request, conv.route(request))))
     except Exception as exc:  # report it and go on with the next language
         took = round(time.monotonic() - started, 1)
-        return Outcome(lang, request, "", took, mailbox.calls, ["error"], repr(exc))
+        measure = timer.finish(prompt_text=request)
+        return Outcome(
+            lang, request, "", took, mailbox.calls, ["error"], repr(exc), measure=measure
+        )
     took = round(time.monotonic() - started, 1)
-    return Outcome(lang, request, answer, took, mailbox.calls, check(lang, mailbox.calls, answer))
+    return Outcome(
+        lang,
+        request,
+        answer,
+        took,
+        mailbox.calls,
+        check(lang, mailbox.calls, answer),
+        measure=timer.finish(answer, prompt_text=request),
+    )
 
 
 def run(client: Any, langs: list[str] | None = None, *, both: bool = False) -> list[Outcome]:
@@ -506,8 +520,17 @@ def report(results: list[Outcome]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def main(client: Any, out_dir: Path, model: str, only: str | None, both: bool) -> int:
+def main(
+    client: Any,
+    out_dir: Path,
+    model: str,
+    only: str | None,
+    both: bool,
+    results_json: bool = False,
+) -> int:
     langs = [lang for lang in LANGUAGES if not only or lang in only.split(",")]
+    if results_json:
+        bench_results.attach(client)
     results = run(client, langs, both=both)
     out_dir.mkdir(parents=True, exist_ok=True)
     stamp = time.strftime("%Y-%m-%d_%H%M")
@@ -515,4 +538,8 @@ def main(client: Any, out_dir: Path, model: str, only: str | None, both: bool) -
     path.write_text(report(results), encoding="utf-8")
     passed = sum(r.passed for r in results)
     print(f"mail scenario: {passed} of {len(results)}; report: {path}")
+    if results_json:
+        meta = bench_results.make_meta(model, "mail", stamp, {"languages": langs, **machine_info()})
+        tasks = bench_results.mail_tasks(results)
+        print(f"mail scenario: results: {bench_results.write_beside(path, 'mail', meta, tasks)}")
     return 0 if passed == len(results) else 1

@@ -31,6 +31,7 @@ from pathlib import Path
 from typing import Any
 
 from gloxi.bench import LANGUAGES, _lang_ok, machine_info, tools_picker
+from gloxi.bench import results as bench_results
 from gloxi.bench.standin import (
     ACCOUNT,
     CALENDAR,
@@ -225,6 +226,7 @@ class StepOutcome:
     calls: list[dict[str, Any]]
     failed: list[str] = field(default_factory=list)
     error: str | None = None
+    measure: bench_results.StepMeasure | None = None
 
     @property
     def passed(self) -> bool:
@@ -847,13 +849,22 @@ def run_dialog(
         before = len(layer.calls)
         tokens = context_tokens(conv, prompt)
         started = time.monotonic()
+        timer = bench_results.StepTimer(client)
         try:
-            answer = "".join(conv.ask(prompt, conv.route(prompt)))
+            answer = "".join(timer.pieces(conv.ask(prompt, conv.route(prompt))))
         except Exception as exc:  # the next language or dialog can still run
             took = round(time.monotonic() - started, 1)
             steps.append(
                 StepOutcome(
-                    index, prompt, "", took, tokens, layer.calls[before:], ["error"], repr(exc)
+                    index,
+                    prompt,
+                    "",
+                    took,
+                    tokens,
+                    layer.calls[before:],
+                    ["error"],
+                    repr(exc),
+                    measure=timer.finish(prompt_text=prompt),
                 )
             )
             return DialogOutcome(dialog.id, lang, steps, repr(exc))
@@ -864,7 +875,10 @@ def run_dialog(
         if step.must and not _must_ok(step, new_calls) and "args_valid" not in failed:
             # A required argument was missing or wrong; keep it visible.
             failed.append("args_valid")
-        steps.append(StepOutcome(index, prompt, answer, took, tokens, new_calls, failed))
+        measure = timer.finish(answer, prompt_text=prompt)
+        steps.append(
+            StepOutcome(index, prompt, answer, took, tokens, new_calls, failed, None, measure)
+        )
     return DialogOutcome(dialog.id, lang, steps)
 
 
@@ -968,7 +982,9 @@ def write_results(out_dir: Path, meta: dict[str, Any], results: list[DialogOutco
     return path
 
 
-def main(client: Any, out_dir: Path, model: str, only: str | None) -> int:
+def main(
+    client: Any, out_dir: Path, model: str, only: str | None, results_json: bool = False
+) -> int:
     langs = [lang for lang in DEFAULT_LANGUAGES if not only or lang in only.split(",")]
     # Also accept a dialog id in --only.
     wanted = [part for part in (only.split(",") if only else []) if part not in langs and part]
@@ -978,6 +994,8 @@ def main(client: Any, out_dir: Path, model: str, only: str | None) -> int:
         if not dialogs:
             print("gloxi-bench: no dialogs to run", file=sys.stderr)
             return 2
+    if results_json:
+        bench_results.attach(client)
     results = run(client, langs, dialogs)
     meta = {
         "model": model,
@@ -990,6 +1008,12 @@ def main(client: Any, out_dir: Path, model: str, only: str | None) -> int:
     path = write_results(out_dir, meta, results)
     passed = sum(r.passed for r in results)
     print(f"dialog scenario: {passed} of {len(results)}; report: {path}")
+    if results_json:
+        header = bench_results.make_meta(model, "dialog", meta["date"], meta)
+        tasks = [bench_results.dialog_task(outcome) for outcome in results]
+        print(
+            f"dialog scenario: results: {bench_results.write_beside(path, 'dialog', header, tasks)}"
+        )
     return 0 if passed == len(results) else 1
 
 
