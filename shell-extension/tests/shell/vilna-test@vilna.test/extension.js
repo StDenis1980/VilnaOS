@@ -1102,6 +1102,57 @@ async function widgets() {
     await shot('widgets-menu');
     part?._menu?.close();
 
+    // The look (widgetLook.js): the cards' glass, the panel, the width.
+    const glass = name => widget(name)?.get_theme_node().get_background_color().alpha ?? -1;
+    const solidGlass = glass('vilnaGloxiWidget');
+    settings.set_int('widgets-card-transparency', 90);
+    check('look: more transparency, less glass on the cards',
+        await waitFor(() => glass('vilnaGloxiWidget') < solidGlass / 2, 3000) || [solidGlass, glass('vilnaGloxiWidget')], true);
+    check('look: the panel has no glass by default', widgetsRoot()?.get_theme_node().get_background_color().alpha, 0);
+    settings.set_int('widgets-panel-transparency', 40);
+    check('look: the panel gets glass', await waitFor(() => widgetsRoot()?.get_theme_node().get_background_color().alpha > 100, 3000), true);
+    const normalWidth = widgetsRoot().width;
+    settings.set_string('widgets-width', 'wide');
+    check('look: a wider column', await waitFor(() => widgetsRoot().width > normalWidth, 2000), true);
+    const findTime = a => a instanceof St.Label && a.has_style_class_name('vilna-widget-time') ? a
+        : a.get_children().map(findTime).find(Boolean) ?? null;
+    const timeSize = () => findTime(widgetsRoot())?.get_theme_node().get_font().get_size() ?? 0;
+    const smallTime = timeSize();
+    settings.set_int('widgets-text-scale', 140);
+    check('look: bigger text', await waitFor(() => timeSize() > smallTime, 3000) || [smallTime, timeSize()], true);
+    for (const key of ['widgets-card-transparency', 'widgets-panel-transparency', 'widgets-width', 'widgets-text-scale'])
+        settings.reset(key);
+
+    // Pictures for the design review: 0, 50 and 90 % on «Сонце» and
+    // «Blavet», light and dark.
+    if (GLib.getenv('VILNA_TEST_SHOTS')) {
+        const background = new Gio.Settings({schema_id: 'org.gnome.desktop.background'});
+        const iface = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
+        const wallpapers = `${GLib.getenv('VILNA_TEST_HERE')}/../../../docs/design/wallpapers/svg`;
+        for (const paper of ['sonce', 'blavet']) {
+            for (const style of ['light', 'dark']) {
+                background.set_string('picture-uri', `file://${wallpapers}/vilna-${paper}-${style}.svg`);
+                background.set_string('picture-uri-dark', `file://${wallpapers}/vilna-${paper}-${style}.svg`);
+                iface.set_string('color-scheme', style === 'dark' ? 'prefer-dark' : 'default');
+                // The wallpaper loads in the background.
+                await sleep(2500);
+                // The cards over no panel, then the panel under the
+                // default cards.
+                for (const [part, key] of [['cards', 'widgets-card-transparency'], ['panel', 'widgets-panel-transparency']]) {
+                    for (const t of [0, 50, 90]) {
+                        settings.set_int(key, t);
+                        await sleep(400);
+                        await shot(`widgets-look-${paper}-${style}-${part}-${t}`);
+                    }
+                    settings.reset(key);
+                }
+            }
+        }
+        background.reset('picture-uri');
+        background.reset('picture-uri-dark');
+        iface.reset('color-scheme');
+    }
+
     Main.overview.show();
     await waitFor(() => Main.overview.visible && !Main.overview.animationInProgress);
     check('widgets: hidden in the overview', widgetsRoot()?.visible, false);

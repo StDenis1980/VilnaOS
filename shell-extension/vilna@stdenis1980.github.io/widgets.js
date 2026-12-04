@@ -34,6 +34,7 @@ import {
     homeCountry, lastBackup, parseForecast, todayEvents, weatherPlace, weatherScene, widgetText,
 } from './lib/widgets.js';
 import {isGloxiSource} from './lib/gloxiPanel.js';
+import {skyOpacity, widgetWidth} from './lib/widgetLook.js';
 import {clockText} from './lib/clockInfo.js';
 import {skyColours} from './lib/weatherSky.js';
 import {ClockCard} from './clockCard.js';
@@ -43,7 +44,6 @@ import {verticalBox} from './vbox.js';
 
 const GLOXI = 'io.github.stdenis1980.Gloxi.desktop';
 const BACKUP = 'io.github.stdenis1980.VilnaBackup.desktop';
-const WIDTH = 340;
 const MARGIN = 24;
 // Tests only: a JSON file read instead of asking Open-Meteo, so that the
 // headless Shell test checks the whole weather path without the network.
@@ -88,6 +88,10 @@ export class Widgets {
             .map(signal => this._settings.connect(signal, () => this._sync()));
         for (const key of ['widgets-order', ...Object.values(CARD_KEYS)].filter(k => k !== 'weather'))
             this._settingsIds.push(this._settings.connect(`changed::${key}`, () => this._arrange()));
+        // The width and the sky's fade; the rest of the look is a
+        // stylesheet (widgetLook.js).
+        for (const key of ['widgets-width', 'widgets-card-transparency'])
+            this._settingsIds.push(this._settings.connect(`changed::${key}`, () => this._syncLook()));
         this._sync();
     }
 
@@ -117,7 +121,7 @@ export class Widgets {
 
     _show() {
         const t = this._text;
-        this._root = verticalBox({style_class: 'vilna-widgets', width: WIDTH});
+        this._root = verticalBox({style_class: 'vilna-widgets'});
         this._root.name = 'vilnaWidgets';
 
         // Clock and date, the next alarm and other time zones; a menu
@@ -229,6 +233,9 @@ export class Widgets {
         // window covers them.
         Main.layoutManager._backgroundGroup.add_child(this._root);
         this._place();
+        // The panel's padding comes from the stylesheet (widgetLook.js).
+        this._root.connect('style-changed', () => this._syncLook());
+        this._syncLook();
 
         this._wallClock = new GnomeDesktop.WallClock();
         this._interface = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
@@ -531,6 +538,15 @@ export class Widgets {
             app.activate();
         else
             console.warn(`Vilna widgets: ${desktopId} is not installed`);
+    }
+
+    _syncLook() {
+        if (!this._root?.get_stage())
+            return;
+        // The panel's padding is in the stylesheet: the cards keep the width.
+        this._root.width = widgetWidth(this._settings.get_string('widgets-width')) +
+            this._root.get_theme_node().get_horizontal_padding();
+        this._sky.actor.opacity = Math.round(255 * skyOpacity(this._settings.get_int('widgets-card-transparency')));
     }
 
     // Each card in widgets-order, shown when its key is on.
