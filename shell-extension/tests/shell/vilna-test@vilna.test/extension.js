@@ -1050,7 +1050,57 @@ async function widgets() {
     check('widgets: Копії saved today', await waitFor(() => texts(widget('vilnaBackupWidget'))[0] === 'Backups: all saved', 5000)
         ? texts(widget('vilnaBackupWidget'))[1]?.startsWith('Last: today at ') : texts(widget('vilnaBackupWidget')), true);
     check('widgets: calendar card says nothing is planned', texts(widget('vilnaCalendarWidget')).slice(1), ['Nothing planned']);
-    check('widgets: Gloxi card', texts(widget('vilnaGloxiWidget')).slice(0, 2), ['GLOXI', 'How can I help?']);
+    const gloxiTexts = () => texts(widget('vilnaGloxiWidget'));
+    check('widgets: Gloxi card with a message, no ready-made questions',
+        [gloxiTexts()[0], (gloxiTexts()[1] ?? '').length > 0, widget('vilnaGloxiWidget')?.get_children().some(c => c instanceof St.BoxLayout && c.style_class?.includes('chips'))],
+        ['GLOXI', true, false]);
+    const part = dockParts().find(p => p.gloxiCard);
+    // Gloxi's own notification becomes the card's message.
+    const noticeSource = new MessageTray.Source({
+        title: 'Gloxi', policy: new MessageTray.NotificationApplicationPolicy('io.github.stdenis1980.Gloxi'),
+    });
+    Main.messageTray.add(noticeSource);
+    noticeSource.addNotification(new MessageTray.Notification({source: noticeSource, title: 'Переклад', body: 'Попередження AEMET перекладено'}));
+    check('widgets: Gloxi\'s notification on its card',
+        await waitFor(() => part?.gloxiCard.message.includes('AEMET'), 3000) || part?.gloxiCard.message, true);
+    noticeSource.destroy();
+    // Enter in the card's field asks in the side panel.
+    settings.set_boolean('gloxi-dock', true);
+    const submits = () => panelRequests.filter(r => r.method === 'chat.submit');
+    const before = submits().length;
+    part?.gloxiCard.entry.set_text('Яка погода завтра?');
+    part?.gloxiCard.entry.clutter_text.emit('activate');
+    check('widgets: Enter in the Gloxi card asks in the side panel',
+        await waitFor(() => submits().length > before, 3000) && [settings.get_boolean('gloxi-panel-open'), submits().at(-1).params.text],
+        [true, 'Яка погода завтра?']);
+    check('widgets: the card\'s field is empty again', part?.gloxiCard.entry.get_text(), '');
+    settings.set_boolean('gloxi-panel-open', false);
+    settings.reset('gloxi-dock');
+
+    // Cards: the order and each card on or off.
+    const names = () => (widgetsRoot()?.get_children() ?? []).filter(c => c.visible).map(c => c.name);
+    check('widgets: cards in the default order', names(),
+        ['vilnaClock', 'vilnaGloxiWidget', 'vilnaCalendarWidget', 'vilnaWeatherWidget', 'vilnaBackupWidget']);
+    settings.set_strv('widgets-order', ['backup', 'weather', 'nonsense']);
+    check('widgets: the order follows the setting', names(),
+        ['vilnaBackupWidget', 'vilnaWeatherWidget', 'vilnaClock', 'vilnaGloxiWidget', 'vilnaCalendarWidget']);
+    settings.set_boolean('widget-gloxi', false);
+    settings.set_boolean('widget-calendar', false);
+    check('widgets: a card can be turned off', names(), ['vilnaBackupWidget', 'vilnaWeatherWidget', 'vilnaClock']);
+    await shot('widgets-reordered');
+    settings.reset('widget-gloxi');
+    settings.reset('widget-calendar');
+    settings.reset('widgets-order');
+    check('widgets: back to the default', names().length, 5);
+    await shot('widgets-gloxi-card');
+
+    // A right click on the column offers the preferences.
+    const [rx, ry] = widgetsRoot().get_transformed_position();
+    part?._openMenu(rx + 10, ry + 10);
+    check('widgets: the menu offers «Set up the widgets…»',
+        await waitFor(() => part?._menu?.isOpen, 2000) && texts(part._menu.actor).includes('Set up the widgets…'), true);
+    await shot('widgets-menu');
+    part?._menu?.close();
 
     Main.overview.show();
     await waitFor(() => Main.overview.visible && !Main.overview.animationInProgress);

@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-    CAPITALS, LANGUAGES, askArgv, backupWhen, checkTables, countryOfLocale, countryOfZone, forecastUrl,
+    CARDS, CARD_KEYS, CAPITALS, LANGUAGES, NOTICE_HOURS, askArgv, cardOrder, dayPart, gloxiMessage, placeCard, backupWhen, checkTables, countryOfLocale, countryOfZone, forecastUrl,
     geocodeUrl, homeCountry, lastBackup, parseForecast, parseGeocode, roundForPrivacy, todayEvents,
     HOT, WINDY_GUSTS, WINDY_WIND, weatherKind, weatherPlace, weatherScene, widgetText,
 } from '../vilna@stdenis1980.github.io/lib/widgets.js';
@@ -158,7 +158,9 @@ test('words in all main languages, English as the fallback', () => {
     assert.deepEqual(checkTables(), []);
     for (const code of LANGUAGES) {
         const t = widgetText([code]);
-        assert.equal(t.chips.length, 3, code);
+        assert.equal(t.greetings.length, 4, code);
+        assert.ok(t.nextEvent.includes('{what}') && t.nextEvent.includes('{time}') && t.allDayEvent.includes('{what}'), code);
+        assert.ok(t.backupOk.split(/\s*:/)[0].length < t.backupOk.length, `${code}: the card name comes before the colon`);
         assert.equal(t.kinds.length, 12, code);
         assert.ok(t.capital.includes('%s') && t.last.today.includes('%s') && t.last.on.includes('%s'), code);
         assert.ok(t.dataBy.includes('Open-Meteo'), code);
@@ -169,4 +171,51 @@ test('words in all main languages, English as the fallback', () => {
     assert.match(valencian.myPlace, /meua/);
     assert.match(widgetText(['ca_ES.UTF-8', 'ca']).myPlace, /meva/);
     assert.equal(widgetText(['ja_JP', 'C']).help, 'How can I help?');
+});
+
+test('the card order keeps every card once, whatever is stored', () => {
+    assert.deepEqual(cardOrder(undefined), CARDS);
+    assert.deepEqual(cardOrder(['weather', 'clock']), ['weather', 'clock', 'gloxi', 'calendar', 'backup']);
+    assert.deepEqual(cardOrder(['backup', 'nonsense', 'backup', 'gloxi']), ['backup', 'gloxi', 'clock', 'calendar', 'weather']);
+    assert.deepEqual(Object.keys(CARD_KEYS).sort(), [...CARDS].sort());
+});
+
+test('a card moves to the place asked, within the column', () => {
+    assert.deepEqual(placeCard(CARDS, 'weather', 0), ['weather', 'clock', 'gloxi', 'calendar', 'backup']);
+    assert.deepEqual(placeCard(CARDS, 'clock', 1), ['gloxi', 'clock', 'calendar', 'weather', 'backup']);
+    assert.deepEqual(placeCard(CARDS, 'clock', 99).at(-1), 'clock');
+    assert.deepEqual(placeCard(CARDS, 'backup', -3)[0], 'backup');
+    assert.deepEqual(placeCard(CARDS, 'unknown', 0), CARDS);
+});
+
+test('Gloxi\'s card: its own fresh message first, then a greeting with the day ahead', () => {
+    const t = widgetText(['en']);
+    const time = d => `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
+    const morning = new Date(2026, 11, 4, 8, 59);
+    const events = [
+        {summary: 'Holiday', start: new Date(2026, 11, 4), allDay: true},
+        {summary: 'Call', start: new Date(2026, 11, 4, 10, 0), allDay: false},
+    ];
+    const weather = {temp: 12, kind: 'Overcast'};
+    const plain = gloxiMessage({now: morning, events, weather, time, t});
+    assert.equal(plain.fromGloxi, false);
+    assert.ok(plain.text.startsWith(t.greetings[0]));
+    assert.ok(plain.text.includes('Call') && plain.text.includes('10:00') && plain.text.includes('12°'), plain.text);
+    assert.ok(!plain.text.includes('Holiday'), 'a timed event ahead comes before the all-day one');
+    assert.ok(gloxiMessage({now: morning, events: events.slice(0, 1), time, t}).text.includes('Holiday'));
+    assert.ok(gloxiMessage({now: morning, time, t}).text.endsWith(t.help), 'nothing to tell: the offer to help');
+
+    const evening = new Date(2026, 11, 4, 20, 0);
+    const later = gloxiMessage({now: evening, events, weather, time, t}).text;
+    assert.ok(later.startsWith(t.greetings[2]) && later.endsWith(t.help) && !later.includes('Call'), later);
+
+    const notice = {title: 'Translation ready', body: 'The AEMET warning is in Ukrainian now.', time: new Date(2026, 11, 4, 19)};
+    const fresh = gloxiMessage({now: evening, notice, events, time, t});
+    assert.equal(fresh.fromGloxi, true);
+    assert.ok(fresh.text.includes('AEMET'));
+    const stale = {...notice, time: new Date(evening - (NOTICE_HOURS + 1) * 3600000)};
+    assert.equal(gloxiMessage({now: evening, notice: stale, time, t}).fromGloxi, false, 'an old message gives way');
+    const long = {...notice, body: 'x'.repeat(1000)};
+    assert.ok(gloxiMessage({now: evening, notice: long, time, t}).text.length <= 160);
+    assert.deepEqual([5, 11, 12, 17, 18, 22, 23, 0, 4].map(dayPart), [0, 0, 1, 1, 2, 2, 3, 3, 3]);
 });

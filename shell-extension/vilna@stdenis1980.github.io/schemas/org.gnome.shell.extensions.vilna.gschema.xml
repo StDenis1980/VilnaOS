@@ -110,6 +110,31 @@
       <summary>Desktop widgets</summary>
       <description>A column of cards on the left of the desktop: clock, Gloxi, today in the calendar, weather and backups.</description>
     </key>
+    <key name="widgets-order" type="as">
+      <default>['clock', 'gloxi', 'calendar', 'weather', 'backup']</default>
+      <summary>Order of the widget cards</summary>
+      <description>Top to bottom. Unknown names are ignored; a card left out goes after the others in the default order.</description>
+    </key>
+    <key name="widget-clock" type="b">
+      <default>true</default>
+      <summary>Clock widget</summary>
+      <description>The time and date, the next alarm and other time zones.</description>
+    </key>
+    <key name="widget-gloxi" type="b">
+      <default>true</default>
+      <summary>Gloxi widget</summary>
+      <description>A short message from Gloxi (its last notification, in the morning the next event and the weather, else a greeting) and a field: what is typed goes to the Gloxi side panel.</description>
+    </key>
+    <key name="widget-calendar" type="b">
+      <default>true</default>
+      <summary>Calendar widget</summary>
+      <description>What is still ahead today in the calendar.</description>
+    </key>
+    <key name="widget-backup" type="b">
+      <default>true</default>
+      <summary>Backups widget</summary>
+      <description>The state of the last backup of Копії.</description>
+    </key>
     <key name="clock-alarm" type="b">
       <default>true</default>
       <summary>Next alarm on the clock card</summary>
