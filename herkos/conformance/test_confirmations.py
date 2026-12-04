@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Asking the person (permissions.md 5), checked from outside.
 
-Herkos starts its confirmation window as a program of its own; here that
+Sandro starts its confirmation window as a program of its own; here that
 program is a script (`conftest.AGENT`) that records each question and gives
 the answer the test chose. So these tests see exactly what the window gets,
-and what Herkos does with each answer: carry out once, remember for the
+and what Sandro does with each answer: carry out once, remember for the
 session or for good, or refuse.
 """
 
@@ -151,7 +151,7 @@ def test_injection_is_found_and_raises_later_actions(setup):
     q = agent.questions()[-1]
     assert q["level"] == "R2" and len(q["raises"]) == 1
     assert q["taint_sources"] == [f"{FILES}.read"]
-    # A write after untrusted content is R3: beyond what this Herkos carries out.
+    # A write after untrusted content is R3: beyond what this Sandro carries out.
     r = files(client, "write", herkos.docs / "b.txt", text="y")
     assert (r["code"], r["level"]) == ("denied_level", "R4")
 

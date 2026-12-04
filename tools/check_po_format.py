@@ -21,8 +21,8 @@ Every translated entry (a non-empty ``msgstr``; for a plural entry, every non-em
   Pango/HTML ones, see ``MARKUP_TAGS``) are the same; only the attributes differing is a
   warning. Other ``<...>`` text, such as ``<text>`` in a usage line, is not markup;
 * ``\\n`` and a space at the start and at the end are as in ``msgid`` (warning);
-* if ``msgid`` has Vilna, Gloxi, Herkos, Blavet or Tinta, ``msgstr`` has its stem
-  (Viln, Glox, Herk, Blavet, Tinta): languages decline the names (warning). A language
+* if ``msgid`` has Vilna, Gloxi, Sandro, Blavet or Tinta, ``msgstr`` has its stem
+  (Viln, Glox, Sandr, Blavet, Tinta): languages decline the names (warning). A language
   with its own spelling of a name may use that stem instead (``LOCAL_STEMS``: Ukrainian
   writes Vilna as «Вільна» and declines the word beside it: системи Вільна).
 
@@ -90,7 +90,7 @@ PLURALS: dict[str, tuple[int, bool]] = {
 NAME_STEMS = (
     ("Vilna", "Viln"),
     ("Gloxi", "Glox"),
-    ("Herkos", "Herk"),
+    ("Sandro", "Sandr"),
     ("Blavet", "Blavet"),
     ("Tinta", "Tinta"),
 )
@@ -475,7 +475,7 @@ def check_edges(path: str, here: str, source: str, translation: str) -> list[Pro
 
 
 def check_names(path: str, here: str, source: str, translation: str) -> list[Problem]:
-    """The names Vilna, Gloxi, Herkos, Blavet and Tinta keep their stem in a translation."""
+    """The names Vilna, Gloxi, Sandro, Blavet and Tinta keep their stem in a translation."""
     folded = translation.casefold()
     lang = language_of(path)
     out = []

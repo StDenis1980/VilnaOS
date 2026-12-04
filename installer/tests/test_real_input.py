@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Only a real press counts on the Herkos screen (docs/adr/0029); no GTK needed."""
+"""Only a real press counts on the Sandro screen (docs/adr/0029); no GTK needed."""
 
 from pathlib import Path
 

@@ -5,7 +5,7 @@
 //! For each request:
 //!
 //! 1. Find the manifest (unknown means denied).
-//! 2. Assess the level; taint is Herkos's own session state.
+//! 2. Assess the level; taint is Sandro's own session state.
 //! 3. Look for a permission the person gave, or ask the person.
 //! 4. Write the request and the decision to the journal. If the journal
 //!    cannot be written, nothing is carried out.
@@ -123,7 +123,7 @@ pub struct Question {
 }
 
 impl Question {
-    /// What the window gets on stdin: Herkos-lite's `question_to_json`, plus
+    /// What the window gets on stdin: Sandro-lite's `question_to_json`, plus
     /// `raises_i18n` so the window can translate the reasons itself.
     pub fn to_json(&self) -> Value {
         json!({
@@ -156,7 +156,7 @@ impl Confirmer for DenyAll {
     }
 }
 
-/// The tools Herkos can run. The MCP client arrives in step 4 (ADR 0013).
+/// The tools Sandro can run. The MCP client arrives in step 4 (ADR 0013).
 pub trait Tools: Send + Sync {
     fn running(&self, tool: &str) -> bool;
     fn annotations(&self, tool: &str, operation: &str) -> Option<Map<String, Value>>;
@@ -403,7 +403,7 @@ struct PendingCheck {
     done: Receiver<Report>,
 }
 
-/// One Gloxi connection: Herkos's session state and its running checks.
+/// One Gloxi connection: Sandro's session state and its running checks.
 #[derive(Default)]
 pub struct Session {
     pub state: SessionState,
@@ -461,7 +461,7 @@ pub struct Gate {
     /// Snapshots of the person's home, where the system has them (ADR 0026).
     snapshots: Option<Box<dyn Snapshots>>,
     /// polkit, for operations that name an `org.vilna.herkos.*` action. Only
-    /// the system Herkos has it; without it such operations are refused.
+    /// the system Sandro has it; without it such operations are refused.
     authority: Option<Box<dyn Authority>>,
 }
 
@@ -510,8 +510,8 @@ impl Gate {
 
     /// What Gloxi may offer the model: `herkos.tools` (protocol.md 2, ADR 0017).
     ///
-    /// Mirrors `Gate.available_tools` in Herkos-lite. A tool is listed only
-    /// when Herkos has its manifest and the tool server is running; an
+    /// Mirrors `Gate.available_tools` in Sandro-lite. A tool is listed only
+    /// when Sandro has its manifest and the tool server is running; an
     /// operation only when the manifest allows it (not forbidden, base level
     /// at most `max_level`) and the server has it. Every text comes from the
     /// manifest, never from the server.
@@ -605,7 +605,7 @@ impl Gate {
     }
 
     /// `herkos.set_program`: turning off is immediate; turning on asks the
-    /// person. A program turned on starts the next time Herkos starts its tools.
+    /// person. A program turned on starts the next time Sandro starts its tools.
     pub fn set_program(&self, tool: &str, on: bool, reason: &str) -> Result<Value, String> {
         let manifest = match self.manifests.get(tool) {
             Some(m) if !self.manifests.is_builtin(tool) => m,
@@ -647,7 +647,7 @@ impl Gate {
             "tool": tool,
             "enabled": on,
             "code": "done",
-            // Turning off works at once; a program turned on starts with Herkos.
+            // Turning off works at once; a program turned on starts with Sandro.
             "restart_needed": on && !running,
         }))
     }
@@ -946,7 +946,7 @@ impl Gate {
                     .collect::<Vec<_>>()
                     .join("; ")
             };
-            let msg = format!("{level} actions need the system Herkos (raised by: {why})");
+            let msg = format!("{level} actions need the system Sandro (raised by: {why})");
             return deny(a.level, "denied_level", msg);
         }
         if !running {
@@ -995,13 +995,13 @@ impl Gate {
         Ok(outcome)
     }
 
-    /// After the person's yes, polkit's: Herkos's window said what and why,
+    /// After the person's yes, polkit's: Sandro's window said what and why,
     /// polkit says whether this person may (an administrator, at the
     /// computer), asking for a password in the desktop's own window when its
-    /// policy says so. Herkos never sees the password.
+    /// policy says so. Sandro never sees the password.
     fn authorize(&self, action: &str, op: &Operation, outcome: Outcome) -> Outcome {
         let Some(authority) = &self.authority else {
-            let why = format!("{action} needs polkit, which only the system Herkos asks");
+            let why = format!("{action} needs polkit, which only the system Sandro asks");
             return Outcome {
                 allowed: false,
                 code: "denied_error",
@@ -1873,7 +1873,7 @@ pub(crate) mod tests {
             assert!(!listing["tools"].to_string().contains("org.example.notes"));
             assert_eq!(listing["hidden"][0]["operation"], "read", "{listing}");
         }
-        // Herkos's own manifests are not read this way: their words are ours.
+        // Sandro's own manifests are not read this way: their words are ours.
         let (g, _) = notes_gate("programs-keros-ok", Answer::Deny);
         g.programs.set("org.example.notes", true).expect("on");
         assert_eq!(g.listing()["hidden"], json!([]));
@@ -2268,7 +2268,7 @@ pub(crate) mod tests {
         assert_eq!((o.code, o.allowed), ("allowed", true));
         assert_eq!(o.result, Some(json!({"text": "hello"})));
         assert!(s.tainted);
-        // A write after reading untrusted content is R3: beyond what this Herkos runs.
+        // A write after reading untrusted content is R3: beyond what this Sandro runs.
         let o = g.handle(&files("write", &docs.join("a.txt")), &mut s);
         assert_eq!((o.code, o.level), ("denied_level", Some(Level::R3)));
     }
@@ -2444,7 +2444,7 @@ pub(crate) mod tests {
             let o = g.handle(&install(), &mut s);
             assert_eq!((o.code, o.allowed), (code, false), "{name}: {o:?}");
             assert!(o.result.is_none() && o.message.contains("polkit"), "{o:?}");
-            // Herkos asked first: what and why, then polkit: who.
+            // Sandro asked first: what and why, then polkit: who.
             assert_eq!(asked.lock().expect("lock").len(), 1, "{name}");
             let journal = std::fs::read_to_string(g.config.state_dir.join(format!("{name}.jsonl")))
                 .expect("journal");
@@ -2464,7 +2464,7 @@ pub(crate) mod tests {
         assert_eq!(o.code, "denied_user", "{o:?}");
         assert!(never_asked.lock().expect("lock").is_empty());
 
-        // Without polkit (Herkos-lite's place), such an operation is refused.
+        // Without polkit (Sandro-lite's place), such an operation is refused.
         let (g, _asked, _docs) = recording_gate("polkit-none");
         let g = g.with_authority(None);
         let o = g.handle(&install(), &mut Session::default());

@@ -14,7 +14,7 @@ For the person (R3-R4, in a terminal or the Backups window ``vilna-backup-gui``)
     vilna-backup devices block ID [--stolen]   the device can no longer open the backups
     vilna-backup protect              after theft: new master key, new recovery sheet
 
-For Gloxi through Herkos and the MCP server ``mcp/backup`` (R0-R2), with ``--json``:
+For Gloxi through Sandro and the MCP server ``mcp/backup`` (R0-R2), with ``--json``:
 
     vilna-backup status | overview | snapshots
     vilna-backup set [--preset P] [--add DIR] [--remove DIR] [--history yes|no] [--limit-gb N]

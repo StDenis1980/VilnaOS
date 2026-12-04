@@ -94,7 +94,7 @@ def test_a_preview_names_an_r0_operation_of_the_same_tool():
     apps = ManifestRegistry.builtin().get("org.vilna.mcp.apps")
     assert apps.operations["install"].preview == "describe"
     assert apps.operations["add_remote"].forbidden
-    assert apps.launch.module is None  # not in Herkos-lite: installing is R3
+    assert apps.launch.module is None  # not in Sandro-lite: installing is R3
 
 
 NOTIFY = {
@@ -159,5 +159,5 @@ def test_builtin_dbus_tools_run_only_behind_the_bus_filter():
     for tool in ("org.vilna.mcp.desktop", "org.vilna.mcp.portals", "org.vilna.mcp.atspi"):
         m = reg.get(tool)
         assert m.dbus_calls(), tool
-        # No module: Herkos-lite has no filter and does not start them.
+        # No module: Sandro-lite has no filter and does not start them.
         assert m.launch is not None and m.launch.module is None, tool

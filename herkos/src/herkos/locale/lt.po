@@ -1,4 +1,4 @@
-# Lithuanian translation of Herkos.
+# Lithuanian translation of Sandro.
 # SPDX-License-Identifier: GPL-3.0-or-later
 msgid ""
 msgstr ""
@@ -6,11 +6,11 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 
 # Window and terminal
-msgid "Herkos: permission"
-msgstr "Herkos: leidimas"
+msgid "Sandro: permission"
+msgstr "Sandro: leidimas"
 
-msgid "Herkos: Gloxi asks for permission"
-msgstr "Herkos: Gloxi prašo leidimo"
+msgid "Sandro: Gloxi asks for permission"
+msgstr "Sandro: Gloxi prašo leidimo"
 
 msgid "Gloxi's reason: "
 msgstr "Gloxi paaiškinimas: "
@@ -67,8 +67,8 @@ msgid "No answer: denied."
 msgstr "Nėra atsakymo: atmesta."
 
 # Why an action is riskier (policy)
-msgid "the tool has no Herkos manifest"
-msgstr "įrankis neturi Herkos manifesto"
+msgid "the tool has no Sandro manifest"
+msgstr "įrankis neturi Sandro manifesto"
 
 msgid "the program changed this action since it was allowed"
 msgstr "programa pakeitė šį veiksmą po to, kai jis buvo leistas"
@@ -97,8 +97,8 @@ msgstr "tai paliečia daugiau nei {n} elementų iš karto"
 msgid "it cannot be undone"
 msgstr "to atšaukti negalima"
 
-msgid "Herkos cannot tell which of the program's commands this runs"
-msgstr "Herkos negali nustatyti, kurią programos komandą tai vykdo"
+msgid "Sandro cannot tell which of the program's commands this runs"
+msgstr "Sandro negali nustatyti, kurią programos komandą tai vykdo"
 
 msgid "the manifest gives no level for the program's command {commands}"
 msgstr "manifestas nenurodo lygio programos komandai {commands}"
@@ -330,11 +330,11 @@ msgstr "Gloxi klaus jūsų kiekvieną kartą."
 msgid "Gloxi's reason"
 msgstr "Gloxi paaiškinimas"
 
-msgid "Herkos did not allow it"
-msgstr "Herkos neleido"
+msgid "Sandro did not allow it"
+msgstr "Sandro neleido"
 
-msgid "Herkos is not answering: {why}"
-msgstr "Herkos neatsako: {why}"
+msgid "Sandro is not answering: {why}"
+msgstr "Sandro neatsako: {why}"
 
 msgid "Journal"
 msgstr "Žurnalas"
@@ -564,7 +564,7 @@ msgstr "Paleisti pasirinkto VPN teikėjo tarnybą ir palikti ją įjungtą po pa
 msgid "Gloxi started the service of the VPN provider"
 msgstr "Gloxi paleido VPN teikėjo tarnybą"
 
-# The Herkos window: the level chip, the Keros warning, R4 (design wave 2)
+# The Sandro window: the level chip, the Keros warning, R4 (design wave 2)
 msgid "R0 · no questions"
 msgstr "R0 · be klausimų"
 
@@ -623,7 +623,7 @@ msgstr "Įdiegti programą iš .flatpakref ar .flatpak failo"
 msgid "Open an installed app"
 msgstr "Atidaryti įdiegtą programą"
 
-# Що діалог Herkos показує про програму перед встановленням
+# Що діалог Sandro показує про програму перед встановленням
 msgid "App"
 msgstr "Programa"
 
@@ -723,8 +723,8 @@ msgstr "aplankas {path}"
 msgid "{what} (read only)"
 msgstr "{what} (tik skaityti)"
 
-msgid "Press the button yourself, with the keyboard or the mouse: Herkos does not take presses from other programs."
-msgstr "Mygtuką paspauskite patys, klaviatūra ar pele: Herkos nepriima paspaudimų iš kitų programų."
+msgid "Press the button yourself, with the keyboard or the mouse: Sandro does not take presses from other programs."
+msgstr "Mygtuką paspauskite patys, klaviatūra ar pele: Sandro nepriima paspaudimų iš kitų programų."
 
 msgid "See which devices can open the backups"
 msgstr "Pažiūrėti, kurie įrenginiai gali atidaryti kopijas"

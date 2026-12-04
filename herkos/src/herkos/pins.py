@@ -2,12 +2,12 @@
 """What a tool said about each operation when it was first trusted (ADR 0017, step 3).
 
 A tool's ``tools/list`` entry for an operation (its name, description, input
-schema and annotations) is reduced to a fingerprint. The first time Herkos
+schema and annotations) is reduced to a fingerprint. The first time Sandro
 runs a tool from the catalogue it keeps the fingerprints of all its
 operations. After an update of the program a new or changed operation is
 treated like one without a manifest (permissions.md 4.1.3) until the person
-allows it once in the Herkos window; then its new fingerprint is kept.
-Built-in tools ship with Herkos and are not pinned.
+allows it once in the Sandro window; then its new fingerprint is kept.
+Built-in tools ship with Sandro and are not pinned.
 """
 
 from __future__ import annotations

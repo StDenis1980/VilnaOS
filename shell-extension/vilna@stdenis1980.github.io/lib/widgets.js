@@ -3,7 +3,7 @@
 // (з) Desktop widgets: the logic without GNOME, so that node can test it.
 // Which place the weather is for, the Open-Meteo requests and answers,
 // the line about Копії (vilna-backup), the command that hands a question
-// to Gloxi, and the words in the ten languages of Vilna (ADR 0009).
+// to Gloxi, and the words in the 15 languages of Vilna (ADR 0009).
 //
 // Privacy: by default the weather is for the capital of the country the
 // system is set to (its time zone, then its region), so no location of
@@ -257,9 +257,9 @@ export function askArgv(argv, question) {
     return [...argv.filter(a => !/^%[a-zA-Z]$/.test(a)), '--ask', text];
 }
 
-// The words, in the ten languages of Vilna. The extension has no gettext
+// The words, in the 15 languages of Vilna. The extension has no gettext
 // catalogue of its own.
-const KEYS = ['gloxi', 'help', 'askPlaceholder', 'chips', 'today', 'nothing', 'allDay', 'weather', 'noWeather',
+const KEYS = ['gloxi', 'help', 'askPlaceholder', 'today', 'nothing', 'allDay', 'weather', 'noWeather',
     'chooseCity', 'kinds', 'backupOk', 'backupFailed', 'backupNone', 'last', 'prefsTitle', 'showWidgets',
     'showWeather', 'place', 'capital', 'search', 'searchHint', 'useMine', 'consentTitle', 'consentBody', 'send',
     'cancel', 'backToCapital', 'notFound', 'locFailed', 'myPlace', 'dataBy', 'servicesOff', 'searchFailed'];
@@ -273,7 +273,7 @@ function languageCode(name) {
 }
 
 const TEXT = {
-    en: ['Gloxi', 'How can I help?', 'Ask Gloxi…', ['What’s on today?', 'Find a file', 'Set up Wi-Fi'],
+    en: ['Gloxi', 'How can I help?', 'Ask Gloxi…',
         'Today · Calendar', 'Nothing planned', 'All day', 'Weather', 'No forecast yet', 'Choose a town',
         ['Clear', 'Partly cloudy', 'Overcast', 'Fog', 'Drizzle', 'Rain', 'Snow', 'Thunderstorm', 'Windy', 'Hot', 'Hail', 'Freezing rain'],
         'Backups: all saved', 'Backups: the last one failed', 'Backups are not set up',
@@ -285,7 +285,7 @@ const TEXT = {
         'My location', 'Weather data: Open-Meteo.com (CC BY 4.0)',
         'Location services are off in the system settings. Send turns them on; other apps will still have to ask you first.',
         'Could not reach Open-Meteo. Check the connection and try again.'],
-    uk: ['Gloxi', 'Чим допомогти?', 'Запитайте Gloxi…', ['Що сьогодні?', 'Знайди файл', 'Налаштуй Wi-Fi'],
+    uk: ['Gloxi', 'Чим допомогти?', 'Запитайте Gloxi…',
         'Сьогодні · календар', 'Нічого не заплановано', 'Увесь день', 'Погода', 'Прогнозу ще немає', 'Оберіть місто',
         ['Ясно', 'Мінлива хмарність', 'Хмарно', 'Туман', 'Мряка', 'Дощ', 'Сніг', 'Гроза', 'Вітряно', 'Спека', 'Град', 'Ожеледь'],
         'Копії: усе збережено', 'Копії: остання не вдалася', 'Копії ще не налаштовано',
@@ -297,7 +297,7 @@ const TEXT = {
         'Моє розташування', 'Дані погоди: Open-Meteo.com (CC BY 4.0)',
         'Служби розташування в налаштуваннях системи вимкнено. «Передати» їх увімкне; інші програми однаково мусять спершу спитати вас.',
         'Не вдалося зв’язатися з Open-Meteo. Перевірте з’єднання і спробуйте ще раз.'],
-    es: ['Gloxi', '¿En qué te ayudo?', 'Pregunta a Gloxi…', ['¿Qué hay hoy?', 'Busca un archivo', 'Configura el wifi'],
+    es: ['Gloxi', '¿En qué te ayudo?', 'Pregunta a Gloxi…',
         'Hoy · Calendario', 'Nada previsto', 'Todo el día', 'Tiempo', 'Aún no hay previsión', 'Elige una ciudad',
         ['Despejado', 'Parcialmente nublado', 'Nublado', 'Niebla', 'Llovizna', 'Lluvia', 'Nieve', 'Tormenta', 'Viento', 'Calor', 'Granizo', 'Lluvia helada'],
         'Copias: todo guardado', 'Copias: la última falló', 'Las copias no están configuradas',
@@ -309,7 +309,7 @@ const TEXT = {
         'Mi ubicación', 'Datos del tiempo: Open-Meteo.com (CC BY 4.0)',
         'Los servicios de ubicación están desactivados en la configuración del sistema. «Enviar» los activa; las demás aplicaciones tendrán que preguntarte antes.',
         'No se pudo conectar con Open-Meteo. Revisa la conexión e inténtalo de nuevo.'],
-    pl: ['Gloxi', 'W czym pomóc?', 'Zapytaj Gloxi…', ['Co dziś?', 'Znajdź plik', 'Skonfiguruj Wi-Fi'],
+    pl: ['Gloxi', 'W czym pomóc?', 'Zapytaj Gloxi…',
         'Dziś · kalendarz', 'Nic nie zaplanowano', 'Cały dzień', 'Pogoda', 'Brak prognozy', 'Wybierz miasto',
         ['Bezchmurnie', 'Częściowe zachmurzenie', 'Pochmurno', 'Mgła', 'Mżawka', 'Deszcz', 'Śnieg', 'Burza', 'Wietrznie', 'Upał', 'Grad', 'Marznący deszcz'],
         'Kopie: wszystko zapisane', 'Kopie: ostatnia się nie udała', 'Kopie nie są skonfigurowane',
@@ -321,7 +321,7 @@ const TEXT = {
         'Moja lokalizacja', 'Dane pogodowe: Open-Meteo.com (CC BY 4.0)',
         'Usługi lokalizacji są wyłączone w ustawieniach systemu. „Wyślij” je włączy; inne programy nadal muszą najpierw zapytać.',
         'Nie udało się połączyć z Open-Meteo. Sprawdź połączenie i spróbuj ponownie.'],
-    de: ['Gloxi', 'Wobei kann ich helfen?', 'Gloxi fragen …', ['Was steht heute an?', 'Datei finden', 'WLAN einrichten'],
+    de: ['Gloxi', 'Wobei kann ich helfen?', 'Gloxi fragen …',
         'Heute · Kalender', 'Nichts geplant', 'Ganztägig', 'Wetter', 'Noch keine Vorhersage', 'Ort wählen',
         ['Klar', 'Teils bewölkt', 'Bedeckt', 'Nebel', 'Nieselregen', 'Regen', 'Schnee', 'Gewitter', 'Windig', 'Hitze', 'Hagel', 'Eisregen'],
         'Sicherungen: alles gesichert', 'Sicherungen: die letzte ist fehlgeschlagen', 'Sicherungen sind nicht eingerichtet',
@@ -333,7 +333,7 @@ const TEXT = {
         'Mein Standort', 'Wetterdaten: Open-Meteo.com (CC BY 4.0)',
         'Die Ortungsdienste sind in den Systemeinstellungen aus. „Senden“ schaltet sie ein; andere Programme müssen Sie trotzdem zuerst fragen.',
         'Open-Meteo ist nicht erreichbar. Prüfen Sie die Verbindung und versuchen Sie es erneut.'],
-    fr: ['Gloxi', 'Comment puis-je aider ?', 'Demander à Gloxi…', ['Quoi de prévu ?', 'Trouver un fichier', 'Configurer le Wi-Fi'],
+    fr: ['Gloxi', 'Comment puis-je aider ?', 'Demander à Gloxi…',
         'Aujourd’hui · Agenda', 'Rien de prévu', 'Toute la journée', 'Météo', 'Pas encore de prévisions', 'Choisir une ville',
         ['Dégagé', 'Partiellement nuageux', 'Couvert', 'Brouillard', 'Bruine', 'Pluie', 'Neige', 'Orage', 'Venteux', 'Chaleur', 'Grêle', 'Pluie verglaçante'],
         'Sauvegardes : tout est enregistré', 'Sauvegardes : la dernière a échoué', 'Les sauvegardes ne sont pas configurées',
@@ -345,7 +345,7 @@ const TEXT = {
         'Ma position', 'Données météo : Open-Meteo.com (CC BY 4.0)',
         'Les services de localisation sont désactivés dans les paramètres du système. « Envoyer » les active ; les autres applications devront toujours vous demander d’abord.',
         'Impossible de joindre Open-Meteo. Vérifiez la connexion et réessayez.'],
-    it: ['Gloxi', 'Come posso aiutarti?', 'Chiedi a Gloxi…', ['Cosa c’è oggi?', 'Trova un file', 'Configura il Wi-Fi'],
+    it: ['Gloxi', 'Come posso aiutarti?', 'Chiedi a Gloxi…',
         'Oggi · Calendario', 'Niente in programma', 'Tutto il giorno', 'Meteo', 'Nessuna previsione', 'Scegli una città',
         ['Sereno', 'Parzialmente nuvoloso', 'Coperto', 'Nebbia', 'Pioviggine', 'Pioggia', 'Neve', 'Temporale', 'Ventoso', 'Caldo', 'Grandine', 'Pioggia gelata'],
         'Copie: tutto salvato', 'Copie: l’ultima non è riuscita', 'Le copie non sono configurate',
@@ -357,7 +357,7 @@ const TEXT = {
         'La mia posizione', 'Dati meteo: Open-Meteo.com (CC BY 4.0)',
         'I servizi di localizzazione sono disattivati nelle impostazioni di sistema. «Invia» li attiva; le altre app dovranno comunque chiederti prima.',
         'Impossibile raggiungere Open-Meteo. Controlla la connessione e riprova.'],
-    ro: ['Gloxi', 'Cu ce te pot ajuta?', 'Întreabă-l pe Gloxi…', ['Ce e azi?', 'Găsește un fișier', 'Configurează Wi-Fi'],
+    ro: ['Gloxi', 'Cu ce te pot ajuta?', 'Întreabă-l pe Gloxi…',
         'Azi · Calendar', 'Nimic planificat', 'Toată ziua', 'Vremea', 'Încă nu există prognoză', 'Alege un oraș',
         ['Senin', 'Parțial noros', 'Înnorat', 'Ceață', 'Burniță', 'Ploaie', 'Ninsoare', 'Furtună', 'Vânt', 'Caniculă', 'Grindină', 'Ploaie înghețată'],
         'Copii: totul salvat', 'Copii: ultima nu a reușit', 'Copiile nu sunt configurate',
@@ -369,7 +369,7 @@ const TEXT = {
         'Locația mea', 'Date meteo: Open-Meteo.com (CC BY 4.0)',
         'Serviciile de localizare sunt oprite în setările sistemului. „Trimite” le pornește; celelalte aplicații vor trebui totuși să te întrebe mai întâi.',
         'Open-Meteo nu a putut fi contactat. Verifică conexiunea și încearcă din nou.'],
-    cs: ['Gloxi', 'S čím pomoci?', 'Zeptejte se Gloxi…', ['Co je dnes?', 'Najdi soubor', 'Nastav Wi-Fi'],
+    cs: ['Gloxi', 'S čím pomoci?', 'Zeptejte se Gloxi…',
         'Dnes · kalendář', 'Nic naplánováno', 'Celý den', 'Počasí', 'Zatím bez předpovědi', 'Vyberte město',
         ['Jasno', 'Polojasno', 'Zataženo', 'Mlha', 'Mrholení', 'Déšť', 'Sníh', 'Bouřka', 'Větrno', 'Vedro', 'Kroupy', 'Mrznoucí déšť'],
         'Zálohy: vše uloženo', 'Zálohy: poslední se nezdařila', 'Zálohy nejsou nastavené',
@@ -381,7 +381,7 @@ const TEXT = {
         'Moje poloha', 'Data o počasí: Open-Meteo.com (CC BY 4.0)',
         'Služby určování polohy jsou v nastavení systému vypnuté. „Odeslat“ je zapne; ostatní aplikace se vás i tak musí nejdřív zeptat.',
         'Open-Meteo se nepodařilo kontaktovat. Zkontrolujte připojení a zkuste to znovu.'],
-    lt: ['Gloxi', 'Kuo galiu padėti?', 'Klauskite Gloxi…', ['Kas šiandien?', 'Rask failą', 'Nustatyk „Wi-Fi“'],
+    lt: ['Gloxi', 'Kuo galiu padėti?', 'Klauskite Gloxi…',
         'Šiandien · kalendorius', 'Nieko nesuplanuota', 'Visą dieną', 'Orai', 'Prognozės dar nėra', 'Pasirinkite miestą',
         ['Giedra', 'Nepastovus debesuotumas', 'Debesuota', 'Rūkas', 'Dulksna', 'Lietus', 'Sniegas', 'Perkūnija', 'Vėjuota', 'Karšta', 'Kruša', 'Lijundra'],
         'Kopijos: viskas išsaugota', 'Kopijos: paskutinė nepavyko', 'Kopijos nenustatytos',
@@ -394,7 +394,7 @@ const TEXT = {
         'Vietos nustatymo paslaugos sistemos nustatymuose išjungtos. „Siųsti“ jas įjungs; kitos programos vis tiek turės pirmiausia jūsų paklausti.',
         'Nepavyko susisiekti su Open-Meteo. Patikrinkite ryšį ir bandykite dar kartą.'],
     ca: ['Gloxi', 'En què et puc ajudar?', 'Pregunta a Gloxi…',
-        ['Què hi ha avui?', 'Busca un fitxer', 'Configura la wifi'], 'Avui · Calendari', 'Res previst', 'Tot el dia',
+        'Avui · Calendari', 'Res previst', 'Tot el dia',
         'Temps', 'Encara no hi ha previsió', 'Tria una ciutat',
         ['Serè', 'Parcialment ennuvolat', 'Cobert', 'Boira', 'Plugim', 'Pluja', 'Neu', 'Tempesta', 'Vent', 'Calor', 'Calamarsa', 'Pluja gelant'],
         'Còpies: tot desat', 'Còpies: l’última ha fallat', 'Les còpies no estan configurades',
@@ -409,7 +409,7 @@ const TEXT = {
         'Els serveis d’ubicació estan desactivats a la configuració del sistema. «Envia» els activarà; les altres aplicacions t’hauran de preguntar igualment primer.',
         'No s’ha pogut connectar amb Open-Meteo. Comprova la connexió i torna-ho a provar.'],
     'ca@valencia': ['Gloxi', 'En què et puc ajudar?', 'Pregunta a Gloxi…',
-        ['Què hi ha hui?', 'Busca un fitxer', 'Configura la wifi'], 'Hui · Calendari', 'Res previst', 'Tot el dia',
+        'Hui · Calendari', 'Res previst', 'Tot el dia',
         'Temps', 'Encara no hi ha previsió', 'Tria una ciutat',
         ['Serè', 'Parcialment ennuvolat', 'Cobert', 'Boira', 'Plugim', 'Pluja', 'Neu', 'Tempesta', 'Vent', 'Calor', 'Calamarsa', 'Pluja gelant'],
         'Còpies: tot guardat', 'Còpies: l’última ha fallat', 'Les còpies no estan configurades',
@@ -424,7 +424,7 @@ const TEXT = {
         'Els servicis d’ubicació estan desactivats en la configuració del sistema. «Envia» els activarà; les altres aplicacions t’hauran de preguntar igualment primer.',
         'No s’ha pogut connectar amb Open-Meteo. Comprova la connexió i torna-ho a provar.'],
     gl: ['Gloxi', 'En que che axudo?', 'Pregúntalle a Gloxi…',
-        ['Que hai hoxe?', 'Busca un ficheiro', 'Configura a wifi'], 'Hoxe · Calendario', 'Nada previsto',
+        'Hoxe · Calendario', 'Nada previsto',
         'Todo o día', 'Tempo', 'Aínda non hai previsión', 'Escolle unha cidade',
         ['Despexado', 'Parcialmente anubrado', 'Cuberto', 'Néboa', 'Orballo', 'Choiva', 'Neve', 'Treboada', 'Vento', 'Calor', 'Sarabia', 'Choiva conxelada'],
         'Copias: todo gardado', 'Copias: a última fallou', 'As copias non están configuradas',
@@ -439,7 +439,7 @@ const TEXT = {
         'Os servizos de localización están desactivados na configuración do sistema. «Enviar» activaraos; as outras aplicacións aínda terán que preguntarche primeiro.',
         'Non se puido conectar con Open-Meteo. Comproba a conexión e téntao de novo.'],
     eu: ['Gloxi', 'Zertan lagun zaitzaket?', 'Galdetu Gloxiri…',
-        ['Zer dago gaur?', 'Bilatu fitxategi bat', 'Konfiguratu wifia'], 'Gaur · Egutegia', 'Ezer ez aurreikusita',
+        'Gaur · Egutegia', 'Ezer ez aurreikusita',
         'Egun osoa', 'Eguraldia', 'Oraindik ez dago iragarpenik', 'Aukeratu herri bat',
         ['Oskarbi', 'Partzialki hodeitsu', 'Estalita', 'Lainoa', 'Zirimiria', 'Euria', 'Elurra', 'Ekaitza', 'Haizea', 'Beroa', 'Txingorra', 'Euri izoztua'],
         'Babeskopiak: dena gordeta', 'Babeskopiak: azkenak huts egin du', 'Babeskopiak ez daude konfiguratuta',
@@ -454,7 +454,7 @@ const TEXT = {
         'Kokapen-zerbitzuak desaktibatuta daude sistemaren ezarpenetan. «Bidali» sakatzean aktibatuko dira; beste aplikazioek lehenik zuri galdetu beharko dizute hala ere.',
         'Ezin izan da Open-Meteorekin konektatu. Egiaztatu konexioa eta saiatu berriro.'],
     pt: ['Gloxi', 'Em que posso ajudar?', 'Pergunte ao Gloxi…',
-        ['O que há hoje?', 'Procurar um ficheiro', 'Configurar o Wi-Fi'], 'Hoje · Calendário', 'Nada previsto',
+        'Hoje · Calendário', 'Nada previsto',
         'Todo o dia', 'Tempo', 'Ainda sem previsão', 'Escolha uma localidade',
         ['Limpo', 'Parcialmente nublado', 'Encoberto', 'Nevoeiro', 'Chuvisco', 'Chuva', 'Neve', 'Trovoada', 'Vento', 'Calor', 'Granizo', 'Chuva gelada'],
         'Cópias: tudo guardado', 'Cópias: a última falhou', 'As cópias não estão configuradas',
@@ -482,14 +482,183 @@ export function languageOf(languageNames) {
     return 'en';
 }
 
+// The words of the card settings and of Gloxi's message on its card.
+// greetings: morning, afternoon, evening, night; {what} and {time} stand
+// for an event and its start.
+const MORE_KEYS = ['greetings', 'nextEvent', 'allDayEvent', 'clock', 'cards', 'cardsHint', 'moveUp', 'moveDown',
+    'customise', 'look', 'font', 'clockFont', 'systemFont', 'textSize', 'cardTransparency', 'panelTransparency',
+    'haloHint', 'border', 'borders', 'corners', 'cornerNames', 'width', 'widths'];
+const MORE = {
+    en: [['Good morning!', 'Good afternoon!', 'Good evening!', 'Hello!'], 'Next: {what} at {time}.', 'Today: {what}.',
+        'Clock', 'Cards', 'Turn cards on or off. To change the order, drag a card or use the arrows.',
+        'Move up', 'Move down', 'Set up the widgets…',
+        'Look', 'Font', 'Clock font', 'System font', 'Text size', 'Card transparency', 'Panel transparency', 'From 50 % the text gets a soft halo, so it reads on any wallpaper.',
+        'Border', ['None', 'Thin', 'Accent colour'], 'Corners', ['Square', 'Rounded', 'Very rounded'], 'Width', ['Narrow', 'Normal', 'Wide']],
+    uk: [['Доброго ранку!', 'Доброго дня!', 'Доброго вечора!', 'Доброї ночі!'], 'Далі: {what} о {time}.', 'Сьогодні: {what}.',
+        'Годинник', 'Картки', 'Вмикайте й вимикайте картки. Щоб змінити порядок, перетягніть картку або скористайтеся стрілками.',
+        'Вище', 'Нижче', 'Налаштувати віджети…',
+        'Вигляд', 'Шрифт', 'Шрифт годинника', 'Системний шрифт', 'Розмір тексту', 'Прозорість карток', 'Прозорість панелі', 'Від 50 % текст отримує м’який ореол, щоб читатися на будь-яких шпалерах.',
+        'Рамка', ['Немає', 'Тонка', 'Кольорова'], 'Кути', ['Гострі', 'Заокруглені', 'Дуже заокруглені'], 'Ширина', ['Вузька', 'Звичайна', 'Широка']],
+    es: [['¡Buenos días!', '¡Buenas tardes!', '¡Buenas noches!', '¡Hola!'], 'Después: {what} a las {time}.', 'Hoy: {what}.',
+        'Reloj', 'Tarjetas', 'Activa o desactiva las tarjetas. Para cambiar el orden, arrastra una tarjeta o usa las flechas.',
+        'Subir', 'Bajar', 'Configurar los widgets…',
+        'Aspecto', 'Tipo de letra', 'Tipo de letra del reloj', 'Tipo de letra del sistema', 'Tamaño del texto', 'Transparencia de las tarjetas', 'Transparencia del panel', 'A partir del 50 % el texto lleva un halo suave para leerse sobre cualquier fondo.',
+        'Borde', ['Ninguno', 'Fino', 'Color de acento'], 'Esquinas', ['Rectas', 'Redondeadas', 'Muy redondeadas'], 'Anchura', ['Estrecha', 'Normal', 'Ancha']],
+    pl: [['Dzień dobry!', 'Dzień dobry!', 'Dobry wieczór!', 'Witaj!'], 'Dalej: {what} o {time}.', 'Dziś: {what}.',
+        'Zegar', 'Karty', 'Włączaj i wyłączaj karty. Aby zmienić kolejność, przeciągnij kartę lub użyj strzałek.',
+        'W górę', 'W dół', 'Ustawienia widżetów…',
+        'Wygląd', 'Czcionka', 'Czcionka zegara', 'Czcionka systemowa', 'Rozmiar tekstu', 'Przezroczystość kart', 'Przezroczystość panelu', 'Od 50 % tekst dostaje miękką poświatę, by był czytelny na każdej tapecie.',
+        'Obramowanie', ['Brak', 'Cienkie', 'Kolor akcentu'], 'Narożniki', ['Proste', 'Zaokrąglone', 'Mocno zaokrąglone'], 'Szerokość', ['Wąska', 'Zwykła', 'Szeroka']],
+    de: [['Guten Morgen!', 'Guten Tag!', 'Guten Abend!', 'Hallo!'], 'Als Nächstes: {what} um {time}.', 'Heute: {what}.',
+        'Uhr', 'Karten', 'Karten ein- oder ausschalten. Zum Umordnen eine Karte ziehen oder die Pfeile verwenden.',
+        'Nach oben', 'Nach unten', 'Widgets einrichten …',
+        'Aussehen', 'Schrift', 'Schrift der Uhr', 'Systemschrift', 'Textgröße', 'Transparenz der Karten', 'Transparenz der Leiste', 'Ab 50 % erhält der Text einen weichen Schein, damit er auf jedem Hintergrund lesbar bleibt.',
+        'Rahmen', ['Keiner', 'Dünn', 'Akzentfarbe'], 'Ecken', ['Eckig', 'Abgerundet', 'Stark abgerundet'], 'Breite', ['Schmal', 'Normal', 'Breit']],
+    fr: [['Bonjour !', 'Bonjour !', 'Bonsoir !', 'Bonsoir !'], 'Ensuite : {what} à {time}.', 'Aujourd’hui : {what}.',
+        'Horloge', 'Cartes', 'Activez ou désactivez les cartes. Pour changer l’ordre, faites glisser une carte ou utilisez les flèches.',
+        'Monter', 'Descendre', 'Configurer les widgets…',
+        'Apparence', 'Police', 'Police de l’horloge', 'Police du système', 'Taille du texte', 'Transparence des cartes', 'Transparence du panneau', 'À partir de 50 %, le texte reçoit un halo doux pour rester lisible sur tout fond d’écran.',
+        'Bordure', ['Aucune', 'Fine', 'Couleur d’accent'], 'Coins', ['Droits', 'Arrondis', 'Très arrondis'], 'Largeur', ['Étroite', 'Normale', 'Large']],
+    it: [['Buongiorno!', 'Buon pomeriggio!', 'Buonasera!', 'Ciao!'], 'Poi: {what} alle {time}.', 'Oggi: {what}.',
+        'Orologio', 'Schede', 'Attiva o disattiva le schede. Per cambiare l’ordine, trascina una scheda o usa le frecce.',
+        'Sposta su', 'Sposta giù', 'Configura i widget…',
+        'Aspetto', 'Carattere', 'Carattere dell’orologio', 'Carattere di sistema', 'Dimensione del testo', 'Trasparenza delle schede', 'Trasparenza del pannello', 'Dal 50 % il testo ha un alone leggero, per leggersi su qualsiasi sfondo.',
+        'Bordo', ['Nessuno', 'Sottile', 'Colore d’accento'], 'Angoli', ['Squadrati', 'Arrotondati', 'Molto arrotondati'], 'Larghezza', ['Stretta', 'Normale', 'Larga']],
+    ro: [['Bună dimineața!', 'Bună ziua!', 'Bună seara!', 'Salut!'], 'Urmează: {what} la {time}.', 'Azi: {what}.',
+        'Ceas', 'Carduri', 'Porniți sau opriți cardurile. Pentru a schimba ordinea, trageți un card sau folosiți săgețile.',
+        'Mută în sus', 'Mută în jos', 'Configurați widgeturile…',
+        'Aspect', 'Font', 'Fontul ceasului', 'Fontul sistemului', 'Dimensiunea textului', 'Transparența cardurilor', 'Transparența panoului', 'De la 50 % textul primește un halou discret, ca să se citească pe orice fundal.',
+        'Chenar', ['Fără', 'Subțire', 'Culoare de accent'], 'Colțuri', ['Drepte', 'Rotunjite', 'Foarte rotunjite'], 'Lățime', ['Îngustă', 'Normală', 'Lată']],
+    cs: [['Dobré ráno!', 'Dobrý den!', 'Dobrý večer!', 'Ahoj!'], 'Dále: {what} v {time}.', 'Dnes: {what}.',
+        'Hodiny', 'Karty', 'Karty zapněte nebo vypněte. Pořadí změníte přetažením karty nebo šipkami.',
+        'Posunout nahoru', 'Posunout dolů', 'Nastavit widgety…',
+        'Vzhled', 'Písmo', 'Písmo hodin', 'Systémové písmo', 'Velikost textu', 'Průhlednost karet', 'Průhlednost panelu', 'Od 50 % dostane text jemnou záři, aby byl čitelný na každé tapetě.',
+        'Okraj', ['Žádný', 'Tenký', 'Barva zvýraznění'], 'Rohy', ['Ostré', 'Zaoblené', 'Hodně zaoblené'], 'Šířka', ['Úzká', 'Běžná', 'Široká']],
+    lt: [['Labas rytas!', 'Laba diena!', 'Labas vakaras!', 'Labas!'], 'Toliau: {what}, {time}.', 'Šiandien: {what}.',
+        'Laikrodis', 'Kortelės', 'Įjunkite arba išjunkite korteles. Norėdami pakeisti tvarką, vilkite kortelę arba naudokite rodykles.',
+        'Perkelti aukštyn', 'Perkelti žemyn', 'Nustatyti valdiklius…',
+        'Išvaizda', 'Šriftas', 'Laikrodžio šriftas', 'Sistemos šriftas', 'Teksto dydis', 'Kortelių skaidrumas', 'Skydelio skaidrumas', 'Nuo 50 % tekstas gauna švelnų švytėjimą, kad būtų įskaitomas ant bet kokio fono.',
+        'Rėmelis', ['Nėra', 'Plonas', 'Akcento spalva'], 'Kampai', ['Statūs', 'Užapvalinti', 'Labai užapvalinti'], 'Plotis', ['Siauras', 'Įprastas', 'Platus']],
+    ca: [['Bon dia!', 'Bona tarda!', 'Bon vespre!', 'Hola!'], 'Després: {what} a les {time}.', 'Avui: {what}.',
+        'Rellotge', 'Targetes', 'Activa o desactiva les targetes. Per canviar l’ordre, arrossega una targeta o usa les fletxes.',
+        'Puja', 'Baixa', 'Configura els ginys…',
+        'Aspecte', 'Lletra', 'Lletra del rellotge', 'Lletra del sistema', 'Mida del text', 'Transparència de les targetes', 'Transparència del plafó', 'A partir del 50 % el text té un halo suau perquè es llegeixi sobre qualsevol fons.',
+        'Vora', ['Cap', 'Fina', 'Color d’accent'], 'Cantonades', ['Rectes', 'Arrodonides', 'Molt arrodonides'], 'Amplada', ['Estreta', 'Normal', 'Ampla']],
+    'ca@valencia': [['Bon dia!', 'Bona vesprada!', 'Bona nit!', 'Hola!'], 'Després: {what} a les {time}.', 'Hui: {what}.',
+        'Rellotge', 'Targetes', 'Activa o desactiva les targetes. Per a canviar l’orde, arrossega una targeta o usa les fletxes.',
+        'Puja', 'Baixa', 'Configura els ginys…',
+        'Aspecte', 'Lletra', 'Lletra del rellotge', 'Lletra del sistema', 'Mida del text', 'Transparència de les targetes', 'Transparència del plafó', 'A partir del 50 % el text té un halo suau perquè es llegeixi sobre qualsevol fons.',
+        'Vora', ['Cap', 'Fina', 'Color d’accent'], 'Cantonades', ['Rectes', 'Arrodonides', 'Molt arrodonides'], 'Amplada', ['Estreta', 'Normal', 'Ampla']],
+    gl: [['Bos días!', 'Boas tardes!', 'Boas noites!', 'Ola!'], 'Despois: {what} ás {time}.', 'Hoxe: {what}.',
+        'Reloxo', 'Tarxetas', 'Activa ou desactiva as tarxetas. Para cambiar a orde, arrastra unha tarxeta ou usa as frechas.',
+        'Subir', 'Baixar', 'Configurar os widgets…',
+        'Aspecto', 'Tipo de letra', 'Tipo de letra do reloxo', 'Tipo de letra do sistema', 'Tamaño do texto', 'Transparencia das tarxetas', 'Transparencia do panel', 'Desde o 50 % o texto leva un halo suave para lerse sobre calquera fondo.',
+        'Bordo', ['Ningún', 'Fino', 'Cor de acento'], 'Esquinas', ['Rectas', 'Redondeadas', 'Moi redondeadas'], 'Largura', ['Estreita', 'Normal', 'Larga']],
+    eu: [['Egun on!', 'Arratsalde on!', 'Gabon!', 'Kaixo!'], 'Hurrengoa: {what}, {time}.', 'Gaur: {what}.',
+        'Erlojua', 'Txartelak', 'Aktibatu edo desaktibatu txartelak. Ordena aldatzeko, arrastatu txartel bat edo erabili geziak.',
+        'Igo', 'Jaitsi', 'Konfiguratu widgetak…',
+        'Itxura', 'Letra-tipoa', 'Erlojuaren letra-tipoa', 'Sistemaren letra-tipoa', 'Testuaren tamaina', 'Txartelen gardentasuna', 'Panelaren gardentasuna', '% 50etik aurrera testuak distira leun bat du, edozein hormapaperretan irakurtzeko.',
+        'Ertza', ['Bat ere ez', 'Mehea', 'Nabarmentze-kolorea'], 'Izkinak', ['Zuzenak', 'Biribilduak', 'Oso biribilduak'], 'Zabalera', ['Estua', 'Arrunta', 'Zabala']],
+    pt: [['Bom dia!', 'Boa tarde!', 'Boa noite!', 'Olá!'], 'A seguir: {what} às {time}.', 'Hoje: {what}.',
+        'Relógio', 'Cartões', 'Ligue ou desligue os cartões. Para mudar a ordem, arraste um cartão ou use as setas.',
+        'Mover para cima', 'Mover para baixo', 'Configurar os widgets…',
+        'Aspeto', 'Tipo de letra', 'Tipo de letra do relógio', 'Tipo de letra do sistema', 'Tamanho do texto', 'Transparência dos cartões', 'Transparência do painel', 'A partir de 50 % o texto ganha um halo suave para se ler sobre qualquer fundo.',
+        'Contorno', ['Nenhum', 'Fino', 'Cor de destaque'], 'Cantos', ['Retos', 'Arredondados', 'Muito arredondados'], 'Largura', ['Estreita', 'Normal', 'Larga']],
+};
+
 // languageNames: GLib.get_language_names(), most wanted first.
 export function widgetText(languageNames) {
-    const values = TEXT[languageOf(languageNames)];
-    return Object.fromEntries(KEYS.map((key, i) => [key, values[i]]));
+    const code = languageOf(languageNames);
+    return {
+        ...Object.fromEntries(KEYS.map((key, i) => [key, TEXT[code][i]])),
+        ...Object.fromEntries(MORE_KEYS.map((key, i) => [key, MORE[code][i]])),
+    };
 }
 
 export function checkTables() {
-    return LANGUAGES.filter(code => TEXT[code].length !== KEYS.length);
+    return LANGUAGES.filter(code => TEXT[code].length !== KEYS.length || MORE[code]?.length !== MORE_KEYS.length);
+}
+
+// The cards of the widget column, top to bottom by default, and the key
+// that turns each on (the weather keeps its older key).
+export const CARDS = ['clock', 'gloxi', 'calendar', 'weather', 'backup'];
+export const CARD_KEYS = {
+    clock: 'widget-clock', gloxi: 'widget-gloxi', calendar: 'widget-calendar', weather: 'weather', backup: 'widget-backup',
+};
+
+// widgets-order as stored: whatever it holds, every card once, known ones
+// only, those it leaves out after it in the default order.
+export function cardOrder(stored) {
+    const known = (Array.isArray(stored) ? stored : []).filter(id => CARDS.includes(id));
+    const order = [...new Set(known)];
+    return [...order, ...CARDS.filter(id => !order.includes(id))];
+}
+
+// The order with the card id moved to index (clamped); for the arrows
+// and for dragging in the preferences.
+export function placeCard(stored, id, index) {
+    const order = cardOrder(stored);
+    const from = order.indexOf(id);
+    if (from < 0)
+        return order;
+    order.splice(from, 1);
+    const to = Math.max(0, Math.min(order.length, Math.trunc(Number(index) || 0)));
+    order.splice(to, 0, id);
+    return order;
+}
+
+// How long Gloxi's own last notification stays on its card.
+export const NOTICE_HOURS = 12;
+export const MESSAGE_CHARS = 160;
+
+function shorten(text, max = MESSAGE_CHARS) {
+    const s = String(text ?? '').replace(/\s+/g, ' ').trim();
+    return s.length > max ? `${s.slice(0, max - 1).trimEnd()}…` : s;
+}
+
+// The part of the day for a greeting: 0 morning (5–12), 1 afternoon
+// (12–18), 2 evening (18–23), 3 night.
+export function dayPart(hour) {
+    if (hour >= 5 && hour < 12)
+        return 0;
+    if (hour >= 12 && hour < 18)
+        return 1;
+    if (hour >= 18 && hour < 23)
+        return 2;
+    return 3;
+}
+
+// The message on Gloxi's card. now: a Date; notice: Gloxi's last
+// notification {title, body, time: Date} or null; events: todayEvents();
+// weather: {temp, kind} (kind: words of the sky) or null; time: Date →
+// "HH:MM"; t: widgetText(). Gloxi's own fresh notification first; else a
+// greeting, in the morning with the next event and the weather, later
+// with "How can I help?".
+export function gloxiMessage({now, notice = null, events = [], weather = null, time = d => String(d), t}) {
+    if (notice?.time instanceof Date && now - notice.time >= 0 && now - notice.time < NOTICE_HOURS * 3600000) {
+        const title = shorten(notice.title);
+        const body = shorten(notice.body);
+        const text = title && body && title !== 'Gloxi' ? `${title}: ${body}` : body || title;
+        if (text)
+            return {text: shorten(text), fromGloxi: true};
+    }
+    const part = dayPart(now.getHours());
+    const words = [t.greetings[part]];
+    if (part === 0) {
+        const next = (events ?? []).find(e => !e.allDay && e.start >= now) ?? (events ?? []).find(e => e.allDay);
+        if (next) {
+            words.push(next.allDay
+                ? t.allDayEvent.replace('{what}', next.summary)
+                : t.nextEvent.replace('{what}', next.summary).replace('{time}', time(next.start)));
+        }
+        if (weather && Number.isFinite(weather.temp) && weather.kind)
+            words.push(`${weather.kind}, ${weather.temp}°.`);
+        if (words.length === 1)
+            words.push(t.help);
+    } else {
+        words.push(t.help);
+    }
+    return {text: shorten(words.join(' '), MESSAGE_CHARS * 2), fromGloxi: false};
 }
 
 // events: GNOME Shell calendar events ({date, end: Date, summary}) for

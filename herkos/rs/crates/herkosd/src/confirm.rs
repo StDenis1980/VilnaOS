@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Asking the person (permissions.md 5.2). Mirrors `confirm.py`.
 //!
-//! The question is shown by Herkos, never by Gloxi, so the model cannot change
+//! The question is shown by Sandro, never by Gloxi, so the model cannot change
 //! its wording or answer it. `herkosd` asks through a window program it starts
 //! itself for each question (the agent: `herkos-dialog`, the GTK window of
-//! Herkos-lite), on the terminal it runs in, or not at all. No answer within
-//! the timeout is a "no" (`TimedOut`, which Herkos reports as
+//! Sandro-lite), on the terminal it runs in, or not at all. No answer within
+//! the timeout is a "no" (`TimedOut`, which Sandro reports as
 //! `denied_timeout`), and so is anything the window says that is not one
 //! of the offered choices.
 //!
@@ -104,11 +104,11 @@ fn label(a: Answer) -> &'static str {
     }
 }
 
-/// The text Herkos-lite shows on the terminal, untranslated.
+/// The text Sandro-lite shows on the terminal, untranslated.
 pub fn render(q: &Question) -> String {
     let mut lines = vec![
         String::new(),
-        "─── Herkos: Gloxi asks for permission ───".to_owned(),
+        "─── Sandro: Gloxi asks for permission ───".to_owned(),
         format!("  {}  ({})", shown(&q.summary), q.level),
         format!("  Gloxi's reason: {}", shown(&q.reason)),
     ];
@@ -211,7 +211,7 @@ pub fn desktop() -> bool {
 }
 
 /// The window if there is a desktop and `herkos-dialog` is installed, else
-/// this terminal, else always "no" (as Herkos-lite's `default_confirmer`).
+/// this terminal, else always "no" (as Sandro-lite's `default_confirmer`).
 pub fn auto(window: Option<PathBuf>) -> Box<dyn Confirmer> {
     match window {
         Some(w) if desktop() => Box::new(Window::new(&w)),

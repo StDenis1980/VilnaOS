@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""[launch] in manifests: how Herkos starts a tool (ADR 0017)."""
+"""[launch] in manifests: how Sandro starts a tool (ADR 0017)."""
 
 from __future__ import annotations
 

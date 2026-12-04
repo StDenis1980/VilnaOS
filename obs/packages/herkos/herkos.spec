@@ -31,7 +31,7 @@ BuildRequires:  sysuser-tools
 BuildRequires:  systemd-rpm-macros
 %sysusers_requires
 # 50-herkos.rules: herkosd may start only its tool units. herkosd asks
-# polkit (pkcheck) about Herkos's own actions, org.vilna.herkos.policy.
+# polkit (pkcheck) about Sandro's own actions, org.vilna.herkos.policy.
 Requires:       polkit
 # vilna-home-setup: restorecon, pgrep.
 Requires:       policycoreutils
@@ -62,7 +62,7 @@ Requires:       NetworkManager
 %{?systemd_ordering}
 
 %description
-Herkos is the permission gate of Vilna OS: every action of the Gloxi
+Sandro is the permission gate of Vilna OS: every action of the Gloxi
 assistant goes through it. It decides by risk level, asks the person when
 needed, keeps a tamper-evident journal (Mitos) and checks what Gloxi reads
 for prompt injection (Keros).
@@ -72,7 +72,7 @@ as the system user herkos, with separate permissions and journals for
 each person.
 
 %package agent
-Summary:        Confirmation windows of the Herkos permission gate
+Summary:        Confirmation windows of the Sandro permission gate
 License:        GPL-3.0-or-later
 Requires:       python3-gobject
 # gdbus: the agent asks GNOME whether the screen is locked while a question
@@ -85,14 +85,14 @@ Requires:       hicolor-icon-theme
 BuildArch:      noarch
 
 %description agent
-The session agent of Herkos: shows the questions of the system herkosd on
-the person's screen (herkos-agent, a user service) in Herkos's own
+The session agent of Sandro: shows the questions of the system herkosd on
+the person's screen (herkos-agent, a user service) in Sandro's own
 window. The "Permissions" window (herkos-permissions) shows what Gloxi
-did, undoes a change, and takes back a permission. It also contains Herkos-lite, the preview gate that runs in the
+did, undoes a change, and takes back a permission. It also contains Sandro-lite, the preview gate that runs in the
 person's session.
 
 %package selinux
-Summary:        SELinux module for the Herkos permission gate
+Summary:        SELinux module for the Sandro permission gate
 License:        GPL-3.0-or-later
 Requires:       %{name} = %{version}-%{release}
 Requires:       selinux-policy-targeted
@@ -106,7 +106,7 @@ Lets systemd connect the tools herkosd starts for a person
 refuses that connection and Gloxi has no tools.
 
 %package -n herkos-manifests
-Summary:        Herkos manifests for programs Gloxi may use
+Summary:        Sandro manifests for programs Gloxi may use
 License:        GPL-3.0-or-later
 Requires:       %{name} = %{version}-%{release}
 Requires:       flatpak
@@ -114,7 +114,7 @@ BuildArch:      noarch
 
 %description -n herkos-manifests
 The catalogue of programs from Flatpak that the Gloxi assistant may use
-through Herkos (ADR 0017): for each one, how herkosd starts it in its own
+through Sandro (ADR 0017): for each one, how herkosd starts it in its own
 sandbox and the risk level of each of its actions. First the five Tinta
 Office programs. Each program stays off until the person turns it on in
 Gloxi's settings.
@@ -165,7 +165,7 @@ install -Dm0755 systemd/vilna-home-setup %{buildroot}%{_libexecdir}/herkos/vilna
 install -Dm0644 systemd/vilna-home-setup.service %{buildroot}%{_unitdir}/vilna-home-setup.service
 install -Dm0644 systemd/vilna-home-setup.path %{buildroot}%{_unitdir}/vilna-home-setup.path
 install -Dm0644 systemd/50-herkos.rules %{buildroot}%{_datadir}/polkit-1/rules.d/50-herkos.rules
-# Herkos's own polkit actions for what changes the whole computer, who may
+# Sandro's own polkit actions for what changes the whole computer, who may
 # carry them out, and nothing from polkit for Gloxi (permissions.md 9.2).
 install -Dm0644 systemd/org.vilna.herkos.policy %{buildroot}%{_datadir}/polkit-1/actions/org.vilna.herkos.policy
 install -Dm0644 systemd/50-herkos-actions.rules %{buildroot}%{_datadir}/polkit-1/rules.d/50-herkos-actions.rules

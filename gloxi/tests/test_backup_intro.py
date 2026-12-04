@@ -23,7 +23,7 @@ GROUPS = [
 
 
 class FakeHerkos:
-    """Answers like Herkos with the backup tool behind it."""
+    """Answers like Sandro with the backup tool behind it."""
 
     def __init__(self, set_up=False, fits=True, deny=()):
         self.calls = []
@@ -33,7 +33,7 @@ class FakeHerkos:
 
     def __call__(self, operation, arguments, reason, resources):
         self.calls.append((operation, arguments))
-        assert reason  # always a reason for the Herkos window
+        assert reason  # always a reason for the Sandro window
         if operation in self.deny:
             return {"decision": "denied", "code": "denied_user", "message": "the user said no"}
         result = {"ok": True}
@@ -176,7 +176,7 @@ def test_herkos_not_running_does_not_count_as_asked(make, tmp_path):
 
     intro = BackupIntro(broken, path=tmp_path / "intro.json")
     turn = intro.start()
-    assert turn.done and "Herkos" in turn.text
+    assert turn.done and "Sandro" in turn.text
     assert intro.due()
 
 
@@ -197,7 +197,7 @@ def test_terminal(make):
     assert "ask once more in a week" in text
 
 
-# -- end to end: the talk through the real Herkos gate and backup tool ----------
+# -- end to end: the talk through the real Sandro gate and backup tool ----------
 
 
 def test_through_herkos(tmp_path, monkeypatch):

@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The Gloxi <-> Herkos socket (ADR 0005, herkos/docs/protocol.md).
+"""The Gloxi <-> Sandro socket (ADR 0005, herkos/docs/protocol.md).
 
-JSON-RPC 2.0, one message per line, over a Unix stream socket. Herkos checks
+JSON-RPC 2.0, one message per line, over a Unix stream socket. Sandro checks
 the peer with ``SO_PEERCRED`` and accepts only the expected uid (in
-Herkos-lite: its own). The first call on a connection must be
+Sandro-lite: its own). The first call on a connection must be
 ``herkos.hello``; until then every other method fails.
 """
 
@@ -27,7 +27,7 @@ from herkos.request import RequestError, parse_request
 
 MAX_LINE = 1024 * 1024  # bytes; a longer message closes the connection
 
-# JSON-RPC 2.0 error codes, plus Herkos's own in the -32000..-32099 range.
+# JSON-RPC 2.0 error codes, plus Sandro's own in the -32000..-32099 range.
 PARSE_ERROR = -32700
 INVALID_REQUEST = -32600
 METHOD_NOT_FOUND = -32601
@@ -149,7 +149,7 @@ class Connection:
         if isinstance(versions, str):
             versions = [versions]
         if not isinstance(versions, list) or PROTOCOL_VERSION not in versions:
-            return _error(id_, PROTOCOL_MISMATCH, f"this Herkos speaks protocol {PROTOCOL_VERSION}")
+            return _error(id_, PROTOCOL_MISMATCH, f"this Sandro speaks protocol {PROTOCOL_VERSION}")
         self.hello = True
         return _result(
             id_,

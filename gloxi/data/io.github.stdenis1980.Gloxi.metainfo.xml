@@ -127,21 +127,21 @@
       <li xml:lang="gl">Se activas a nube coa túa propia clave, os datos persoais enmascáranse antes de saír</li>
       <li xml:lang="eu">Hodeia zure gakoarekin aktibatzen baduzu, datu pertsonalak mozorrotu egiten dira irten aurretik</li>
       <li xml:lang="pt">Se ativar a nuvem com a sua própria chave, os dados pessoais são mascarados antes de sair</li>
-      <li>Works only in the folders you choose, and only through Herkos, which asks you first</li>
-      <li xml:lang="uk">Працює лише в теках, які ви обрали, і лише через Herkos, який спершу питає вас</li>
-      <li xml:lang="es">Trabaja solo en las carpetas que eliges, y solo a través de Herkos, que antes te pregunta</li>
-      <li xml:lang="pl">Działa tylko w wybranych przez Ciebie folderach i tylko przez Herkosa, który najpierw pyta</li>
-      <li xml:lang="de">Arbeitet nur in den Ordnern, die Sie wählen, und nur über Herkos, der Sie vorher fragt</li>
-      <li xml:lang="fr">Travaille seulement dans les dossiers que vous choisissez, et seulement via Herkos, qui vous demande d’abord</li>
-      <li xml:lang="it">Lavora solo nelle cartelle che scegli, e solo tramite Herkos, che prima ti chiede</li>
-      <li xml:lang="ro">Lucrează doar în dosarele pe care le alegeți și doar prin Herkos, care vă întreabă mai întâi</li>
-      <li xml:lang="cs">Pracuje jen ve složkách, které vyberete, a jen přes Herkos, který se nejdřív zeptá</li>
-      <li xml:lang="lt">Dirba tik jūsų pasirinktuose aplankuose ir tik per Herkos, kuris pirmiausia jūsų klausia</li>
-      <li xml:lang="ca">Treballa només a les carpetes que tries, i només a través de Herkos, que abans t'ho pregunta</li>
-      <li xml:lang="ca@valencia">Treballa només a les carpetes que tries, i només a través de Herkos, que abans t'ho pregunta</li>
-      <li xml:lang="gl">Traballa só nos cartafoles que elixes, e só a través de Herkos, que antes cho pregunta</li>
-      <li xml:lang="eu">Zuk aukeratutako karpetetan bakarrik lan egiten du, eta Herkosen bidez bakarrik, aurrez galdetzen dizuna</li>
-      <li xml:lang="pt">Trabalha só nas pastas que escolher, e só através do Herkos, que pergunta primeiro</li>
+      <li>Works only in the folders you choose, and only through Sandro, which asks you first</li>
+      <li xml:lang="uk">Працює лише в теках, які ви обрали, і лише через Sandro, який спершу питає вас</li>
+      <li xml:lang="es">Trabaja solo en las carpetas que eliges, y solo a través de Sandro, que antes te pregunta</li>
+      <li xml:lang="pl">Działa tylko w wybranych przez Ciebie folderach i tylko przez Sandro, który najpierw pyta</li>
+      <li xml:lang="de">Arbeitet nur in den Ordnern, die Sie wählen, und nur über Sandro, der Sie vorher fragt</li>
+      <li xml:lang="fr">Travaille seulement dans les dossiers que vous choisissez, et seulement via Sandro, qui vous demande d’abord</li>
+      <li xml:lang="it">Lavora solo nelle cartelle che scegli, e solo tramite Sandro, che prima ti chiede</li>
+      <li xml:lang="ro">Lucrează doar în dosarele pe care le alegeți și doar prin Sandro, care vă întreabă mai întâi</li>
+      <li xml:lang="cs">Pracuje jen ve složkách, které vyberete, a jen přes Sandro, který se nejdřív zeptá</li>
+      <li xml:lang="lt">Dirba tik jūsų pasirinktuose aplankuose ir tik per Sandro, kuris pirmiausia jūsų klausia</li>
+      <li xml:lang="ca">Treballa només a les carpetes que tries, i només a través de Sandro, que abans t'ho pregunta</li>
+      <li xml:lang="ca@valencia">Treballa només a les carpetes que tries, i només a través de Sandro, que abans t'ho pregunta</li>
+      <li xml:lang="gl">Traballa só nos cartafoles que elixes, e só a través de Sandro, que antes cho pregunta</li>
+      <li xml:lang="eu">Zuk aukeratutako karpetetan bakarrik lan egiten du, eta Sandroren bidez bakarrik, aurrez galdetzen dizuna</li>
+      <li xml:lang="pt">Trabalha só nas pastas que escolher, e só através do Sandro, que pergunta primeiro</li>
       <li>Changes a few GNOME settings when you ask: light or dark style, night light, text size, do not disturb and sound, each with undo</li>
       <li xml:lang="uk">На ваше прохання змінює кілька налаштувань GNOME: світлий чи темний стиль, нічне світло, розмір тексту, «Не турбувати» і звук, кожне можна скасувати</li>
       <li xml:lang="es">Cambia algunos ajustes de GNOME cuando se lo pides: estilo claro u oscuro, luz nocturna, tamaño del texto, no molestar y sonido, cada uno con opción de deshacer</li>
@@ -159,112 +159,112 @@
       <li xml:lang="pt">Altera algumas definições do GNOME quando pedir: estilo claro ou escuro, luz noturna, tamanho do texto, não incomodar e som, cada uma com opção de anular</li>
     </ul>
     <p>
-      In this package Herkos runs in the same sandbox as Gloxi. That is weaker
-      than in Vilna OS, where Herkos is a system service kept apart from your
+      In this package Sandro runs in the same sandbox as Gloxi. That is weaker
+      than in Vilna OS, where Sandro is a system service kept apart from your
       session. For the settings, this package can reach the GNOME settings
-      store (dconf) and the sound server; only Herkos-lite keeps Gloxi to the
+      store (dconf) and the sound server; only Sandro-lite keeps Gloxi to the
       settings in its list.
     </p>
     <p xml:lang="uk">
-      У цьому пакеті Herkos працює в тій самій пісочниці, що й Gloxi. Це слабший
-      захист, ніж у системі Вільна, де Herkos — системна служба, відокремлена від
+      У цьому пакеті Sandro працює в тій самій пісочниці, що й Gloxi. Це слабший
+      захист, ніж у системі Вільна, де Sandro — системна служба, відокремлена від
       вашого сеансу. Заради налаштувань цей пакет має доступ до сховища
       налаштувань GNOME (dconf) і до звукового сервера; тримати Gloxi в межах
-      свого списку налаштувань може лише Herkos-lite.
+      свого списку налаштувань може лише Sandro-lite.
     </p>
     <p xml:lang="es">
-      En este paquete, Herkos funciona en el mismo entorno aislado que
-      Gloxi. Es una protección más débil que en Vilna OS, donde Herkos es un
+      En este paquete, Sandro funciona en el mismo entorno aislado que
+      Gloxi. Es una protección más débil que en Vilna OS, donde Sandro es un
       servicio del sistema separado de tu sesión. Para los ajustes, este
       paquete puede acceder al almacén de ajustes de GNOME (dconf) y al
-      servidor de sonido; solo Herkos-lite mantiene a Gloxi dentro de los
+      servidor de sonido; solo Sandro-lite mantiene a Gloxi dentro de los
       ajustes de su lista.
     </p>
     <p xml:lang="pl">
-      W tym pakiecie Herkos działa w tej samej piaskownicy co Gloxi. To
-      słabsza ochrona niż w Vilna OS, gdzie Herkos jest usługą systemową
+      W tym pakiecie Sandro działa w tej samej piaskownicy co Gloxi. To
+      słabsza ochrona niż w Vilna OS, gdzie Sandro jest usługą systemową
       oddzieloną od Twojej sesji. Ze względu na ustawienia ten pakiet ma
       dostęp do magazynu ustawień GNOME (dconf) i serwera dźwięku; tylko
-      Herkos-lite ogranicza Gloxi do ustawień z jego listy.
+      Sandro-lite ogranicza Gloxi do ustawień z jego listy.
     </p>
     <p xml:lang="de">
-      In diesem Paket läuft Herkos in derselben Sandbox wie Gloxi. Das ist
-      schwächer als in Vilna OS, wo Herkos ein von Ihrer Sitzung getrennter
+      In diesem Paket läuft Sandro in derselben Sandbox wie Gloxi. Das ist
+      schwächer als in Vilna OS, wo Sandro ein von Ihrer Sitzung getrennter
       Systemdienst ist. Für die Einstellungen kann dieses Paket auf den
       GNOME-Einstellungsspeicher (dconf) und den Soundserver zugreifen; nur
-      Herkos-lite hält Gloxi bei den Einstellungen seiner Liste.
+      Sandro-lite hält Gloxi bei den Einstellungen seiner Liste.
     </p>
     <p xml:lang="fr">
-      Dans ce paquet, Herkos fonctionne dans le même bac à sable que Gloxi.
-      C’est plus faible que dans Vilna OS, où Herkos est un service système
+      Dans ce paquet, Sandro fonctionne dans le même bac à sable que Gloxi.
+      C’est plus faible que dans Vilna OS, où Sandro est un service système
       séparé de votre session. Pour les réglages, ce paquet peut accéder au
       magasin de réglages de GNOME (dconf) et au serveur de son ; seul
-      Herkos-lite limite Gloxi aux réglages de sa liste.
+      Sandro-lite limite Gloxi aux réglages de sa liste.
     </p>
     <p xml:lang="it">
-      In questo pacchetto Herkos gira nella stessa sandbox di Gloxi. È una
-      protezione più debole che in Vilna OS, dove Herkos è un servizio di
+      In questo pacchetto Sandro gira nella stessa sandbox di Gloxi. È una
+      protezione più debole che in Vilna OS, dove Sandro è un servizio di
       sistema separato dalla tua sessione. Per le impostazioni, questo
       pacchetto può accedere all'archivio delle impostazioni di GNOME
-      (dconf) e al server audio; solo Herkos-lite limita Gloxi alle
+      (dconf) e al server audio; solo Sandro-lite limita Gloxi alle
       impostazioni del suo elenco.
     </p>
     <p xml:lang="ro">
-      În acest pachet, Herkos rulează în aceeași zonă izolată ca Gloxi. Este
-      o protecție mai slabă decât în Vilna OS, unde Herkos este un serviciu
+      În acest pachet, Sandro rulează în aceeași zonă izolată ca Gloxi. Este
+      o protecție mai slabă decât în Vilna OS, unde Sandro este un serviciu
       de sistem separat de sesiunea dumneavoastră. Pentru setări, acest
       pachet poate accesa depozitul de setări GNOME (dconf) și serverul de
-      sunet; doar Herkos-lite îl ține pe Gloxi în limitele setărilor din
+      sunet; doar Sandro-lite îl ține pe Gloxi în limitele setărilor din
       lista sa.
     </p>
     <p xml:lang="cs">
-      V tomto balíčku běží Herkos ve stejném izolovaném prostředí jako
-      Gloxi. To je slabší než ve Vilna OS, kde je Herkos systémová služba
+      V tomto balíčku běží Sandro ve stejném izolovaném prostředí jako
+      Gloxi. To je slabší než ve Vilna OS, kde je Sandro systémová služba
       oddělená od vaší relace. Kvůli nastavení má tento balíček přístup k
       úložišti nastavení GNOME (dconf) a ke zvukovému serveru; Gloxi drží
-      jen u nastavení ze svého seznamu pouze Herkos-lite.
+      jen u nastavení ze svého seznamu pouze Sandro-lite.
     </p>
     <p xml:lang="lt">
-      Šiame pakete Herkos veikia toje pačioje smėlio dėžėje kaip Gloxi. Tai
-      silpnesnė apsauga nei Vilna OS, kur Herkos yra sistemos tarnyba,
+      Šiame pakete Sandro veikia toje pačioje smėlio dėžėje kaip Gloxi. Tai
+      silpnesnė apsauga nei Vilna OS, kur Sandro yra sistemos tarnyba,
       atskirta nuo jūsų seanso. Dėl nustatymų šis paketas turi prieigą prie
       GNOME nustatymų saugyklos (dconf) ir garso serverio; Gloxi savo sąrašo
-      nustatymų ribose laiko tik Herkos-lite.
+      nustatymų ribose laiko tik Sandro-lite.
     </p>
     <p xml:lang="ca">
-      En aquest paquet, Herkos funciona al mateix entorn aïllat que Gloxi.
-      És una protecció més feble que a Vilna OS, on Herkos és un servei del
+      En aquest paquet, Sandro funciona al mateix entorn aïllat que Gloxi.
+      És una protecció més feble que a Vilna OS, on Sandro és un servei del
       sistema separat de la teva sessió. Per als ajustos, aquest paquet pot
       accedir al magatzem d'ajustos de GNOME (dconf) i al servidor de so;
-      només Herkos-lite manté Gloxi dins dels ajustos de la seva llista.
+      només Sandro-lite manté Gloxi dins dels ajustos de la seva llista.
     </p>
     <p xml:lang="ca@valencia">
-      En este paquet, Herkos funciona en el mateix entorn aïllat que Gloxi.
-      És una protecció més feble que en Vilna OS, on Herkos és un servei del
+      En este paquet, Sandro funciona en el mateix entorn aïllat que Gloxi.
+      És una protecció més feble que en Vilna OS, on Sandro és un servei del
       sistema separat de la teua sessió. Per als ajustos, este paquet pot
       accedir al magatzem d'ajustos de GNOME (dconf) i al servidor de so;
-      només Herkos-lite manté Gloxi dins dels ajustos de la seua llista.
+      només Sandro-lite manté Gloxi dins dels ajustos de la seua llista.
     </p>
     <p xml:lang="gl">
-      Neste paquete, Herkos funciona no mesmo contorno illado ca Gloxi. É
-      unha protección máis feble ca en Vilna OS, onde Herkos é un servizo do
+      Neste paquete, Sandro funciona no mesmo contorno illado ca Gloxi. É
+      unha protección máis feble ca en Vilna OS, onde Sandro é un servizo do
       sistema separado da túa sesión. Para os axustes, este paquete pode
       acceder ao almacén de axustes de GNOME (dconf) e ao servidor de son;
-      só Herkos-lite mantén Gloxi dentro dos axustes da súa lista.
+      só Sandro-lite mantén Gloxi dentro dos axustes da súa lista.
     </p>
     <p xml:lang="eu">
-      Pakete honetan, Herkos Gloxiren ingurune isolatu berean dabil. Hori
-      Vilna OS-en baino babes ahulagoa da; han Herkos zure saiotik bereizitako
+      Pakete honetan, Sandro Gloxiren ingurune isolatu berean dabil. Hori
+      Vilna OS-en baino babes ahulagoa da; han Sandro zure saiotik bereizitako
       sistema-zerbitzu bat da. Ezarpenetarako, pakete honek GNOMEren
-      ezarpen-biltegira (dconf) eta soinu-zerbitzarira jo dezake; Herkos-lite-k
+      ezarpen-biltegira (dconf) eta soinu-zerbitzarira jo dezake; Sandro-lite-k
       bakarrik mantentzen du Gloxi bere zerrendako ezarpenen barruan.
     </p>
     <p xml:lang="pt">
-      Neste pacote, o Herkos funciona no mesmo ambiente isolado que o Gloxi.
-      É uma proteção mais fraca do que no Vilna OS, onde o Herkos é um serviço
+      Neste pacote, o Sandro funciona no mesmo ambiente isolado que o Gloxi.
+      É uma proteção mais fraca do que no Vilna OS, onde o Sandro é um serviço
       do sistema separado da sua sessão. Para as definições, este pacote pode
       aceder ao armazém de definições do GNOME (dconf) e ao servidor de som;
-      só o Herkos-lite mantém o Gloxi nas definições da sua lista.
+      só o Sandro-lite mantém o Gloxi nas definições da sua lista.
     </p>
     <p>This is a preview for testers.</p>
     <p xml:lang="uk">Це попередня версія для тестувальників.</p>
@@ -334,7 +334,7 @@
         <ul>
           <li>Chat with a local model (Qwen3 4B); on fast computers with 16 GB or more Gloxi offers Ministral 3 8B after a one-minute speed test</li>
           <li>Optional cloud model with your own key; sensitive data and passwords are masked on this computer</li>
-          <li>Files in the folders you choose, only with your confirmation through Herkos, and undo</li>
+          <li>Files in the folders you choose, only with your confirmation through Sandro, and undo</li>
           <li>gloxi check: whether this computer is enough for the local model</li>
         </ul>
       </description>

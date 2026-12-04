@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Client for the Herkos socket, for Gloxi (herkos/docs/protocol.md).
+"""Client for the Sandro socket, for Gloxi (herkos/docs/protocol.md).
 
     with HerkosClient.connect() as herkos:
         outcome = herkos.request_action(
@@ -11,7 +11,7 @@
         if outcome["decision"] == "allowed": ...
 
 Blocking and line-based on purpose: a call can wait for the user's answer
-in the Herkos window, so run it off the UI thread.
+in the Sandro window, so run it off the UI thread.
 """
 
 from __future__ import annotations
@@ -31,11 +31,11 @@ DEFAULT_TIMEOUT = 3700.0
 
 
 class HerkosUnavailable(Exception):
-    """Herkos is not running or the connection broke. Treat as a denial."""
+    """Sandro is not running or the connection broke. Treat as a denial."""
 
 
 class HerkosError(Exception):
-    """Herkos answered with a JSON-RPC error (a bad request)."""
+    """Sandro answered with a JSON-RPC error (a bad request)."""
 
     def __init__(self, code: int, message: str) -> None:
         super().__init__(message)
@@ -67,7 +67,7 @@ class HerkosClient:
             return cls(sock, client_name)
         except OSError as e:
             sock.close()
-            raise HerkosUnavailable(f"cannot reach Herkos at {path}: {e}") from None
+            raise HerkosUnavailable(f"cannot reach Sandro at {path}: {e}") from None
 
     def request_action(
         self,
@@ -94,7 +94,7 @@ class HerkosClient:
         return self._call("herkos.undo", {"action_id": action_id})
 
     def tools(self) -> list[dict[str, Any]]:
-        """The tools and operations Herkos will consider (``herkos.tools``)."""
+        """The tools and operations Sandro will consider (``herkos.tools``)."""
         answer = self._call("herkos.tools", {})
         tools = answer.get("tools") if isinstance(answer, dict) else None
         return [t for t in tools if isinstance(t, dict)] if isinstance(tools, list) else []
@@ -108,7 +108,7 @@ class HerkosClient:
         return [p for p in programs if isinstance(p, dict)]
 
     def set_program(self, tool: str, enabled: bool, reason: str = "") -> dict[str, Any]:
-        """Turn a catalogue program on (Herkos asks the person first) or off."""
+        """Turn a catalogue program on (Sandro asks the person first) or off."""
         answer = self._call(
             "herkos.set_program", {"tool": tool, "enabled": enabled, "reason": reason}
         )
@@ -137,13 +137,13 @@ class HerkosClient:
             self._file.flush()
             line = self._file.readline()
         except OSError as e:
-            raise HerkosUnavailable(f"connection to Herkos broke: {e}") from None
+            raise HerkosUnavailable(f"connection to Sandro broke: {e}") from None
         if not line:
-            raise HerkosUnavailable("Herkos closed the connection")
+            raise HerkosUnavailable("Sandro closed the connection")
         try:
             answer = json.loads(line)
         except ValueError:
-            raise HerkosUnavailable("Herkos sent something that is not JSON") from None
+            raise HerkosUnavailable("Sandro sent something that is not JSON") from None
         if "error" in answer:
             err = answer["error"]
             raise HerkosError(err.get("code", 0), err.get("message", "error"))

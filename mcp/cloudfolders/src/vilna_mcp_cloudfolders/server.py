@@ -3,20 +3,20 @@
 
     vilna-mcp-cloudfolders [--command "vilna-cloud-folders"]
 
-It lets Gloxi, through Herkos, do what the «Хмарні теки» window does (ADR 0036, 7):
+It lets Gloxi, through Sandro, do what the «Хмарні теки» window does (ADR 0036, 7):
 read the state and the folders (R1), keep a folder on the device, show it on
 demand, change the cache limit, pause and resume, skip build folders (R2), and,
-only after Herkos asked the person, remove the copy on the device, stop syncing a
+only after Sandro asked the person, remove the copy on the device, stop syncing a
 folder or sync build folders (R3). Signing in, removing an account and clearing the
 cache stay with the person.
 
 The work is done by the ``vilna-cloud-folders`` program, run as a separate process
-with ``--json``. The R3 tools pass ``--yes``: Herkos has asked the person before the
+with ``--json``. The R3 tools pass ``--yes``: Sandro has asked the person before the
 call reaches this server. The R2 tools never pass it, so the program itself refuses
 an R2 call that would in fact remove a copy (``show_on_demand`` on a folder kept on
 the device). The server never sees the sign-in tokens.
 
-In Vilna it is started by Herkos, never by Gloxi directly.
+In Vilna it is started by Sandro, never by Gloxi directly.
 """
 
 from __future__ import annotations
@@ -36,7 +36,7 @@ from vilna_mcp_cloudfolders import __version__
 
 PROTOCOL_VERSIONS = ("2025-06-18", "2025-03-26", "2024-11-05")
 PROGRAM = "vilna-cloud-folders"
-CALL_TIMEOUT = 50.0  # below Herkos's 60 s for one tool call
+CALL_TIMEOUT = 50.0  # below Sandro's 60 s for one tool call
 MAX_LIST = 200
 MAX_PATH = 1024
 MIN_CACHE_GB, MAX_CACHE_GB = 1, 2000

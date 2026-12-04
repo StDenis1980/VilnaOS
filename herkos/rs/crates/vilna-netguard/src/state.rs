@@ -2,7 +2,7 @@
 //! What the person decided about the kill switch, kept by root in
 //! `/var/lib/vilna-netguard/state.json`.
 //!
-//! Herkos changes it only after the person confirmed (ADR 0027, section 4):
+//! Sandro changes it only after the person confirmed (ADR 0027, section 4):
 //! turning the kill switch on is R2, turning it off, letting the local
 //! network through and opening a captive-portal window are R3.
 
@@ -114,7 +114,7 @@ pub struct State {
 
 impl State {
     /// A missing or broken file means "off": the computer must still reach
-    /// the network after a bad write, and Herkos shows the state to the person.
+    /// the network after a bad write, and Sandro shows the state to the person.
     pub fn from_json(text: &str) -> State {
         let Ok(v) = serde_json::from_str::<Value>(text) else {
             return State::default();

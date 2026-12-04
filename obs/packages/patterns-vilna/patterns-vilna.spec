@@ -54,7 +54,7 @@ Requires:       vilna-mcp-calendar
 Requires:       vilna-mcp-mail
 # The desktop, the portals' app permissions and other apps' windows (ADR 0031).
 Requires:       vilna-mcp-desktop
-# Programs through Gloxi and Herkos (ADR 0012).
+# Programs through Gloxi and Sandro (ADR 0012).
 Requires:       vilna-mcp-apps
 Requires:       vilna-flatpak-defaults
 # A double click on a .deb file installs it in a hidden Debian container
@@ -385,7 +385,7 @@ Requires:       x86_64_v3-branding-Vilna
 %description base
 The Vilna OS base system: openSUSE Aeon (GNOME, transactional-update,
 snapper, SELinux, Flatpak) with Vilna branding, the Gloxi assistant,
-the Herkos permission gate, the Vilna MCP tools and the default
+the Sandro permission gate, the Vilna MCP tools and the default
 Flatpak apps.
 
 %prep

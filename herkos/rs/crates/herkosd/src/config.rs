@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Settings and file locations: the same `config.toml` and state folder as
-//! Herkos-lite (`config.py`), so the two can replace each other.
+//! Sandro-lite (`config.py`), so the two can replace each other.
 
 use std::path::{Path, PathBuf};
 
 use herkos_core::risk::Level;
 use toml::{Table, Value};
 
-/// `herkosd serve` runs in the person's session, like Herkos-lite, and so
+/// `herkosd serve` runs in the person's session, like Sandro-lite, and so
 /// isolates nothing more: R0-R2 only. `herkosd system` raises it to R4.
 pub const MAX_LEVEL: Level = Level::R2;
 /// A "session" permission lapses after this much idle time (permissions.md 5.3).
@@ -65,14 +65,14 @@ fn expand_user(path: &str, home: &Path) -> PathBuf {
 }
 
 /// Whose settings these are: `~` in `allowed_roots` is this person's home,
-/// and Herkos keeps their permissions and journal in `state_dir`.
+/// and Sandro keeps their permissions and journal in `state_dir`.
 pub struct Owner {
     pub home: PathBuf,
     pub state_dir: PathBuf,
 }
 
 impl Owner {
-    /// The person running this herkosd, as Herkos-lite does it.
+    /// The person running this herkosd, as Sandro-lite does it.
     pub fn current() -> Owner {
         Owner {
             home: home(),

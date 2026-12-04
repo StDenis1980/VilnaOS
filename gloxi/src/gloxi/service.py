@@ -3,7 +3,7 @@
 
 In Vilna each person's Gloxi runs as its own system user (``gloxi-<uid>``,
 unit ``gloxi@<uid>.service``). It keeps the conversation, the router, the
-privacy gateway, the cloud key and the Herkos connection; the window in the
+privacy gateway, the cloud key and the Sandro connection; the window in the
 person's session (``gloxi-gtk``) only shows what it sends and passes on what
 the person types. They talk over a Unix socket, one JSON object per line
 (``docs/service-protocol.md``).
@@ -536,7 +536,7 @@ def build_controller(view: EventView, owner_uid: int | None = None):
     local = ChatClient(settings.local)
     cloud = ChatClient(settings.cloud) if settings.cloud else None
     # The service may reach only this computer; the cloud needs a yes from
-    # the person through Herkos first (ADR 0025, section 3).
+    # the person through Sandro first (ADR 0025, section 3).
     network = herkos_network()
     router = Router(
         local,

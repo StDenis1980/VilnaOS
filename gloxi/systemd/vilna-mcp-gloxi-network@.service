@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # The internet of the Gloxi service of uid %i (ADR 0025, section 3), as a
-# Herkos tool. herkosd starts it (50-herkos.rules) and calls it only after
+# Sandro tool. herkosd starts it (50-herkos.rules) and calls it only after
 # the person said yes. It runs as root because it asks systemd to change
 # IPAddressAllow of gloxi@%i.service, and it can change nothing else: the
 # uid comes from the unit's name, not from the request.
 [Unit]
-Description=Internet for the Gloxi of uid %i, a Herkos tool
+Description=Internet for the Gloxi of uid %i, a Sandro tool
 ConditionPathExists=/run/herkos-tools/%i/gloxi-network.sock
 
 [Service]

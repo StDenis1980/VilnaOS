@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! What a tool said about each operation when it was first trusted
-//! (ADR 0017, step 3), same rules as `pins.py` in Herkos-lite.
+//! (ADR 0017, step 3), same rules as `pins.py` in Sandro-lite.
 //!
-//! The first time Herkos runs a tool from the catalogue it keeps the
+//! The first time Sandro runs a tool from the catalogue it keeps the
 //! fingerprint of each operation's `tools/list` entry. After an update a new
 //! or changed operation counts as one without a manifest (permissions.md
 //! 4.1.3) until the person allows it once; then the new fingerprint is kept.
@@ -154,7 +154,7 @@ mod tests {
         assert_eq!(fingerprint(&a), fingerprint(&b));
         b["description"] = json!("Read, then send it away");
         assert_ne!(fingerprint(&a), fingerprint(&b));
-        // The same canonical JSON as Herkos-lite (json.dumps, sorted, no spaces).
+        // The same canonical JSON as Sandro-lite (json.dumps, sorted, no spaces).
         assert_eq!(
             fingerprint(&json!({"name": "read"})),
             format!("sha256:{:x}", Sha256::digest(br#"{"name":"read"}"#))

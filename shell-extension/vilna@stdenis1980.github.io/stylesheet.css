@@ -346,9 +346,10 @@
 }
 
 .vilna-widget-field {
-  padding: 10px 14px;
+  padding: 8px 12px;
   border-radius: 999px;
   font-size: 10.5pt;
+  border: 2px solid transparent;
 }
 
 .vilna-light .vilna-widget-field {
@@ -361,24 +362,36 @@
   color: #aab4c8;
 }
 
-.vilna-widget-field:hover,
-.vilna-widget-chip:hover {
+/* The field's hint keeps 4.5:1 on the card. */
+.vilna-light .vilna-widget-field .hint-text {
+  color: #4d5d7a;
+}
+
+.vilna-dark .vilna-widget-field .hint-text {
+  color: #aab4c8;
+}
+
+.vilna-widget-field:hover {
   border-color: #2d6bff; /* blue */
 }
 
-.vilna-widget-chips {
-  spacing: 6px;
+.vilna-widget-field:focus {
+  border-color: #2d6bff;
 }
 
-.vilna-widget-chip {
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 9pt;
-  border: 1px solid rgba(19, 33, 58, 0.14);
+.vilna-light .vilna-widget-field:focus {
+  color: #13213a;
 }
 
-.vilna-dark .vilna-widget-chip {
-  border-color: rgba(255, 255, 255, 0.18);
+.vilna-dark .vilna-widget-field:focus {
+  color: #eef1f7;
+}
+
+/* Gloxi's message on its card. */
+.vilna-widget-message {
+  font-size: 10.5pt;
+  font-weight: 600;
+  margin: 2px 0 4px;
 }
 
 .vilna-widget-event {

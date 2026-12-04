@@ -2,7 +2,7 @@
 """The action request Gloxi sends to the gate (permissions.md, section 3).
 
 Only what Gloxi *proposes* is read from the request. Whatever decides the
-outcome (risk level, taint, the action id in the journal) is set by Herkos;
+outcome (risk level, taint, the action id in the journal) is set by Sandro;
 if the model sends such fields, they are ignored.
 """
 
@@ -19,7 +19,7 @@ from urllib.parse import unquote, urlsplit
 MAX_RESOURCES = 1000
 MAX_REASON = 500
 _NAME = re.compile(r"^[a-z0-9][a-z0-9_.-]{0,127}$")
-# Fields the model may send but Herkos sets itself (permissions.md, section 3).
+# Fields the model may send but Sandro sets itself (permissions.md, section 3).
 IGNORED_FIELDS = {"action_id", "level", "tainted", "risk"}
 _ALLOWED_FIELDS = {"tool", "operation", "resources", "reason", "origin", "arguments"}
 

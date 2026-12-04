@@ -1,4 +1,31 @@
 -------------------------------------------------------------------
+Fri Dec  4 11:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.23: desktop widgets, stage 2: the look (request of Denys,
+  4.12.2026). New keys: widgets-font, widgets-clock-font,
+  widgets-text-scale (80-140 %), widgets-card-transparency and
+  widgets-panel-transparency (each on its own), widgets-border (none,
+  thin, accent), widgets-corners (square, round, extra) and
+  widgets-width (narrow, normal, wide). widgetLook.js writes a
+  stylesheet from them, as dockLook.js does for the dock. From 50 %
+  transparency text gets a halo in the colour of the glass. The «Look»
+  group in the settings, in the 15 languages of Vilna. dockLook.js no
+  longer loads its stylesheet twice when the theme changes.
+
+-------------------------------------------------------------------
+Fri Dec  4 08:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.22: desktop widgets, stage 1 (request of Denys, 4.12.2026). Every
+  card can be turned off (widget-clock, widget-gloxi, widget-calendar,
+  weather, widget-backup) and the order changed (widgets-order): a
+  «Cards» list in the settings with switches, Up/Down buttons and
+  dragging. A right click on the column (or Menu, Shift+F10) offers
+  «Set up the widgets…». The Gloxi card loses its ready-made questions:
+  it shows Gloxi's last notification, else a greeting (in the morning
+  with the next event and the weather), and a field whose question goes
+  to the Gloxi side panel. Words in the 15 languages of Vilna.
+
+-------------------------------------------------------------------
 Wed Dec  2 18:45:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.21: icons follow the light or dark style (request of Denys,

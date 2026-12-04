@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Command line of Herkos-lite.
+"""Command line of Sandro-lite.
 
 herkos serve                 run the gate on the socket
 herkos journal verify        check the journal's hash chain
@@ -85,7 +85,7 @@ def _serve(args: argparse.Namespace) -> int:
 def launch_command(manifest: Manifest, config) -> list[str] | None:
     """The command line that starts a tool, from its manifest's [launch] (ADR 0017).
 
-    Herkos-lite runs only Python tools, with its own interpreter: a tool
+    Sandro-lite runs only Python tools, with its own interpreter: a tool
     with no ``module``, or whose module is not installed, is not started.
     """
     launch = manifest.launch
@@ -200,7 +200,7 @@ def _permissions_revoke(args: argparse.Namespace) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="herkos", description="Herkos-lite permission gate")
+    p = argparse.ArgumentParser(prog="herkos", description="Sandro-lite permission gate")
     p.add_argument("--version", action="version", version=f"herkos-lite {__version__}")
     sub = p.add_subparsers(dest="command", required=True)
 
@@ -217,7 +217,7 @@ def build_parser() -> argparse.ArgumentParser:
         type=int,
         metavar="FD",
         help="an open terminal to ask on instead of this one's (Gloxi hands over its own "
-        "when it starts Herkos-lite)",
+        "when it starts Sandro-lite)",
     )
     serve.add_argument(
         "--confirm-command",

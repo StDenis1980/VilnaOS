@@ -56,8 +56,8 @@ msgstr "Tout le dossier personnel"
 msgid "Chosen by you"
 msgstr "Choisis par vous"
 
-msgid "Settings, Gloxi, Herkos, passwords"
-msgstr "Paramètres, Gloxi, Herkos, mots de passe"
+msgid "Settings, Gloxi, Sandro, passwords"
+msgstr "Paramètres, Gloxi, Sandro, mots de passe"
 
 msgid "Also Documents, Desktop and Pictures"
 msgstr "Ainsi que Documents, Bureau et Images"

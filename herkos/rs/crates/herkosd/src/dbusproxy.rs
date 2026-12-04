@@ -80,7 +80,7 @@ pub fn main(args: &[String]) -> Result<(), String> {
     let registry = Registry::builtin().map_err(|e| e.0)?;
     let manifest = registry
         .get(tool)
-        .ok_or_else(|| format!("{tool}: not a tool built into Herkos"))?;
+        .ok_or_else(|| format!("{tool}: not a tool built into Sandro"))?;
     let session = std::env::var("DBUS_SESSION_BUS_ADDRESS").ok();
     let system = std::env::var("DBUS_SYSTEM_BUS_ADDRESS").unwrap_or_else(|_| SYSTEM_BUS.into());
     let proxy_args = proxy_args(manifest, session.as_deref(), &system, dir)?;

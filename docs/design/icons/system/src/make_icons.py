@@ -17,6 +17,7 @@ BLUE_XL = "#9DBBFF"
 GOLD = "#F5C24A"
 ORANGE = "#F0963A"
 CREAM = "#F2E8D5"
+SPDX = "<!-- SPDX-License-Identifier: GPL-3.0-or-later -->\n"
 SYM = "#13213A"  # GNOME перефарбовує symbolic, колір лише для перегляду
 
 # Емблеми на передній стінці теки: 128-px координати, центр ~ (64, 78).
@@ -212,10 +213,12 @@ EMBLEM_BADGE = {
 
 def emblem_badge(name: str) -> str:
     glyph = SYMBOLIC["emblems"][name]
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 16 16">'
-            f'<title>{name}</title><circle cx="8" cy="8" r="7.6" fill="{EMBLEM_BADGE[name]}"/>'
+    # Drawn on the 16 grid, scaled to the 128 the theme folder says (tools/check_icon_theme.py
+    # wants width and height equal to the viewBox).
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">'
+            f'<title>{name}</title><g transform="scale(8)"><circle cx="8" cy="8" r="7.6" fill="{EMBLEM_BADGE[name]}"/>'
             f'<circle cx="8" cy="8" r="7.6" fill="none" stroke="#FFFFFF" stroke-width=".8"/>'
-            f'<g fill="#FFFFFF" transform="translate(8 8.4) scale(.68) translate(-8 -8.4)">{glyph}</g></svg>\n')
+            f'<g fill="#FFFFFF" transform="translate(8 8.4) scale(.68) translate(-8 -8.4)">{glyph}</g></g></svg>\n')
 
 
 def _folder_line(x: float, y: float, w: float, h: float) -> str:
@@ -248,7 +251,9 @@ SYMBOLIC_64 = {
 
 def symbolic(body: str, name: str, grid: int = 16) -> str:
     body = body.replace("currentColor", SYM)
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 {grid} {grid}">'
+    if grid != 16:  # drawn on a finer grid, scaled down to the 16 of the viewBox
+        body = f'<g transform="scale({16 / grid})">{body}</g>'
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">'
             f'<title>{name}</title><g fill="{SYM}">{body}</g></svg>\n')
 
 
@@ -269,6 +274,11 @@ def build() -> dict[str, str]:
     for ctx, icons in SYMBOLIC_64.items():
         for name, body in icons.items():
             files[f"symbolic/{ctx}/{name}-symbolic.svg"] = symbolic(body, name, 64)
+    # New icons carry their licence in the file (tools/check_reuse.py); the older ones
+    # are on its list of known files.
+    for rel in files:
+        if "emblems/" in rel or "vilna-cloud-folders-" in rel:
+            files[rel] = SPDX + files[rel]
     return files
 
 

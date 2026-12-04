@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! The system manifest catalogue (ADR 0017, step 1), same rules as
-//! `ManifestRegistry.installed` in Herkos-lite.
+//! `ManifestRegistry.installed` in Sandro-lite.
 //!
 //! A catalogue file is read only if nobody but root or this herkosd can change
-//! it. A file that is not trusted, malformed, too big, or names a tool Herkos
+//! it. A file that is not trusted, malformed, too big, or names a tool Sandro
 //! already knows is skipped and reported: the tool stays unknown, so denied.
 //! Built-in manifests always win.
 
@@ -56,7 +56,7 @@ pub fn add_catalogue(registry: &mut Registry, dir: &Path, root_only: bool) -> Ve
     };
     if !meta.is_dir() || !trusted(&meta, root_only) {
         return vec![format!(
-            "{shown}: not a folder that only root or Herkos can change"
+            "{shown}: not a folder that only root or Sandro can change"
         )];
     }
     let entries = match fs::read_dir(dir) {
@@ -98,7 +98,7 @@ fn read_trusted(path: &Path, root_only: bool) -> Result<String, String> {
         .map_err(|e| e.to_string())?;
     let meta = file.metadata().map_err(|e| e.to_string())?;
     if !meta.is_file() || !trusted(&meta, root_only) {
-        return Err("not a file that only root or Herkos can change".to_owned());
+        return Err("not a file that only root or Sandro can change".to_owned());
     }
     let mut bytes = Vec::new();
     file.take(MAX_MANIFEST_BYTES + 1)

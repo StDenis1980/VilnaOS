@@ -4,8 +4,8 @@ the answer" in the ten languages of ADR 0009 (alpha item 31).
 
 ``gloxi-bench --tasks mail`` runs Gloxi's own conversation loop
 (``gloxi.chat.Conversation`` and ``gloxi.tools.FileTools``) against a running
-local model. In place of Herkos stands ``Mailbox``: it lists Vilna's
-programs as the system Herkos does, answers as the mail and calendar servers
+local model. In place of Sandro stands ``Mailbox``: it lists Vilna's
+programs as the system Sandro does, answers as the mail and calendar servers
 would for one made-up email, says no to every send, and records each call.
 Nothing reaches a real mailbox or calendar.
 
@@ -277,7 +277,7 @@ BUILT_IN = {"org.vilna.mcp.files", "org.vilna.gloxi.network"}
 
 
 def vilna_programs(only: set[str] | None = None) -> list[dict[str, Any]]:
-    """What the system Herkos lists: Vilna's programs from their real
+    """What the system Sandro lists: Vilna's programs from their real
     manifests (the ``tools`` extra), or only the tools in ``only``."""
     import tomllib
 
@@ -311,7 +311,7 @@ OTHERS = (
 
 
 class Mailbox:
-    """Stands in for Herkos (``gloxi.tools.HerkosLike``): one mailbox with
+    """Stands in for Sandro (``gloxi.tools.HerkosLike``): one mailbox with
     Marta's email, a calendar, and a person who says no to every send."""
 
     def __init__(self, lang: str, listed: list[dict[str, Any]]) -> None:

@@ -76,7 +76,7 @@ def test_a_conversation_fills_the_plan(server, tmp_path):
         "user_password",
         "recovery_key",
     }
-    # The person's part, in the installer window and on the Herkos screen.
+    # The person's part, in the installer window and on the Sandro screen.
     p = plans.load(tmp_path / "plan.json")
     plans.mark_entered(p, "network")
     plans.mark_entered(p, "user")

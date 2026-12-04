@@ -2,7 +2,7 @@
 """Translations of the «Хмарні теки» window.
 
 Catalogues are plain gettext ``.po`` files in ``vilna_cloudfolders/locale/``, read
-directly (no compiled ``.mo`` files, no build step), as in Herkos. The
+directly (no compiled ``.mo`` files, no build step), as in Sandro. The
 language comes from ``LANGUAGE``, ``LC_ALL``, ``LC_MESSAGES`` or ``LANG``.
 The command line and the MCP server stay in English on purpose.
 """

@@ -52,6 +52,7 @@ jobs:
         run: |
           python3 tools/site_dns.py check
           python3 tools/test_site_dns.py
+          python3 tools/test_indexnow.py
       - name: «Рекомендовано Vilna» follows ADR 0011 and 0012
         run: |
           python3 obs/packages/vilna-software-picks/build_picks.py --defaults image/packages.yaml check
@@ -295,7 +296,7 @@ jobs:
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run pytest
-      - name: Conformance tests against Herkos-lite
+      - name: Conformance tests against Sandro-lite
         run: uv run pytest conformance
 
   herkos-rs:

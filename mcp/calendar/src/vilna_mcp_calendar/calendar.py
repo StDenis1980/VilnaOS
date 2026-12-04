@@ -10,7 +10,7 @@ everything a calendar gives back is bounded before it reaches Gloxi.
 Writing is narrow on purpose. Gloxi creates, changes and deletes single
 events that only the person is in: a repeating event (which occurrence?)
 and an event with other people invited (a change sends them a message,
-which is R4 in Herkos) are left to the calendar app. Every change keeps the
+which is R4 in Sandro) are left to the calendar app. Every change keeps the
 event as it was before, so Mitos can undo it through ``restore``.
 """
 
@@ -239,7 +239,7 @@ class DirUndo:
 
     @classmethod
     def default(cls) -> DirUndo:
-        # Started by Herkos, the unit's StateDirectory= is the one folder the
+        # Started by Sandro, the unit's StateDirectory= is the one folder the
         # sandbox lets it write (ProtectHome=read-only keeps the home out).
         given = os.environ.get("STATE_DIRECTORY", "").split(":")[0]
         if given:

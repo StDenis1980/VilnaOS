@@ -113,6 +113,23 @@ BEST_MODEL = ModelFile(
     licence="Apache-2.0",
 )
 
+# Decision of 2026-12-02 (ADR 0008, addendum): the weights in the Vilna image
+# (vilna-model-default, served by vilna-llm.service) are Qwen3 4B in Q4_0, which
+# llama.cpp repacks for AVX2: on an i5-1340P it writes 13.0 instead of 12.0
+# tokens a second on the processor, with the same 36 of 49 Gloxi tests. Qwen
+# publishes no Q4_0, so the package quantises Qwen's own Q8_0 when it is built.
+# Gloxi itself does not download this file; it is here so that CI checks it
+# against Hugging Face and the SBOM lists where the weights in the image come from.
+IMAGE_MODEL = ModelFile(
+    name="Qwen3 4B (Q8_0, quantised to Q4_0 for the image)",
+    filename="Qwen3-4B-Q8_0.gguf",
+    url="https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/main/Qwen3-4B-Q8_0.gguf",
+    sha256="8c2f07f26af9747e41988551106f149b03eb9b5cb6df636027b6bf6278473300",
+    size=4_280_404_704,
+    source="Qwen (Alibaba Cloud) on Hugging Face",  # not shown to the person
+    licence="Apache-2.0",
+)
+
 MODELS = (DEFAULT_MODEL, LARGE_MODEL, GPU_MODEL, BEST_MODEL)
 # The model Gloxi starts when several are present: the best first.
 START_ORDER = (BEST_MODEL, GPU_MODEL, LARGE_MODEL, DEFAULT_MODEL)

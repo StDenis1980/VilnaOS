@@ -1,4 +1,12 @@
 -------------------------------------------------------------------
+Wed Dec  2 16:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- vilna-llm.service starts llama-server through vilna-llm-start, which
+  keeps it on the P-cores of Intel processors with P- and E-cores: 12.0
+  instead of 11.0 tokens a second on the processor, and steady (i5-1340P,
+  2.12.2026). Elsewhere nothing changes.
+
+-------------------------------------------------------------------
 Thu Nov 26 10:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - The message field of the Gloxi window is on a line of its own, the

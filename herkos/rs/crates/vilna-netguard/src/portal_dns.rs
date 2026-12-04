@@ -199,10 +199,10 @@ impl Connectivity {
     }
 }
 
-/// The window the service opens by itself, without Herkos, when the kill
+/// The window the service opens by itself, without Sandro, when the kill
 /// switch is off and the network asks for a login (decision of Denys,
 /// 2026-11-15). With the kill switch on, only the person opens a window
-/// (Herkos, R3). One automatic window per network: it ends when the internet
+/// (Sandro, R3). One automatic window per network: it ends when the internet
 /// answers or after [`AUTO_SECONDS`], and opens again only after the internet
 /// answered or the laptop moved to another network. A link that drops and
 /// comes back on the same network does not count (VM, Build15.2: two
