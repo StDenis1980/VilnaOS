@@ -28,6 +28,14 @@ from functools import cache
 from pathlib import Path
 from typing import Any
 
+from gloxi.bm25_cache import (
+    CompactIndex,
+    build_compact,
+    get_or_build,
+    helpdocs_key,
+    is_enabled,
+)
+
 # Passages longer than this are split further (the task).
 MAX_CHUNK = 1200
 # How many passages the function returns.
@@ -643,37 +651,44 @@ def check_document(document: object) -> list[str]:
 class Bm25:
     """BM25 over a fixed list of passages (stdlib only)."""
 
-    chunks: list[Chunk]
-    tf: list[Counter]
-    dl: list[int]
+    chunks: tuple[Chunk, ...]
+    compact: CompactIndex
     avgdl: float
-    idf: dict[str, float]
 
     @classmethod
-    def from_chunks(cls, chunks: Sequence[Chunk]) -> Bm25:
+    def from_chunks(cls, chunks: Sequence[Chunk], *, use_cache: bool = True) -> Bm25:
         items = list(chunks)
-        term_freq = [Counter(stems(f"{c.heading}\n{c.text}")) for c in items]
-        lengths = [max(sum(tf.values()), 1) for tf in term_freq]
-        avgdl = sum(lengths) / len(lengths) if lengths else 1.0
-        df: Counter[str] = Counter()
-        for tf in term_freq:
-            df.update(tf.keys())
-        n = len(items)
-        idf = {term: math.log(1.0 + (n - freq + 0.5) / (freq + 0.5)) for term, freq in df.items()}
-        return cls(chunks=items, tf=term_freq, dl=lengths, avgdl=avgdl, idf=idf)
+        if use_cache and is_enabled():
+            key = helpdocs_key(items)
+            return get_or_build(key, lambda: cls._from_chunks(items), n_docs=len(items))
+        return cls._from_chunks(items)
+
+    @classmethod
+    def _from_chunks(cls, items: Sequence[Chunk]) -> Bm25:
+        bags = [Counter(stems(f"{c.heading}\n{c.text}")) for c in items]
+        compact = build_compact(bags, int_lengths=True)
+        return cls(chunks=tuple(items), compact=compact, avgdl=compact.avgdl)
 
     def score(self, query_stems: Sequence[str], index: int) -> float:
         if not query_stems or index < 0 or index >= len(self.chunks):
             return 0.0
-        tf = self.tf[index]
-        dl = self.dl[index]
-        denom_norm = BM25_K1 * (1.0 - BM25_B + BM25_B * dl / self.avgdl)
+        compact = self.compact
+        if index >= len(compact.length):
+            return 0.0
+        dl = compact.length[index]
+        avgdl = self.avgdl or 1.0
+        denom_norm = BM25_K1 * (1.0 - BM25_B + BM25_B * dl / avgdl)
         total = 0.0
+        n = compact.n
         for term in dict.fromkeys(query_stems):
-            freq = tf.get(term)
+            tid = compact.id_of(term)
+            if tid is None:
+                continue
+            freq = compact.tf[index].get(tid, 0.0)
             if not freq:
                 continue
-            idf = self.idf.get(term, 0.0)
+            df = compact.df[tid]
+            idf = math.log(1.0 + (n - df + 0.5) / (df + 0.5))
             total += idf * (freq * (BM25_K1 + 1.0)) / (freq + denom_norm)
         return total
 

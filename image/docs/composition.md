@@ -77,11 +77,11 @@
 
 | Пакет | Що робить |
 | --- | --- |
-| `herkos` | Сервіс шлюзу дозволів (systemd-юніт, окремий системний користувач `herkos`), Keros, Mitos |
-| `herkos-polkit` | Увійшов у пакет `herkos`: дії `org.vilna.herkos.*` (`org.vilna.herkos.policy`), правило `50-herkos-actions.rules` (адміністратор біля комп'ютера ставить програми без пароля) і `40-herkos-gloxi.rules`, яке не дає користувачам Gloxi (`gloxi-<uid>`, `vilna-llm`) жодної дії polkit (розд. 9.2 permissions.md) |
-| `herkos-selinux` | Модуль SELinux: домени `herkos_t` і `gloxi_t`, що Gloxi може говорити лише з сокетом Sandro |
-| `herkos-dialog` | Діалог підтвердження в сеансі GNOME (окремий процес, приймає лише реальне введення) |
-| `herkos-manifests` | Маніфести програм із Flatpak, якими Gloxi користується через Sandro, і їхні юніти `vilna-mcp-ext-*@` ([`../../herkos/catalogue/`](../../herkos/catalogue/README.md): спершу п'ять програм Tinta Office). Пізніше — D-Bus-інтерфейси GNOME |
+| `sandro` | Сервіс шлюзу дозволів (systemd-юніт, окремий системний користувач `sandro`), Keros, Mitos |
+| `sandro-polkit` | Увійшов у пакет `sandro`: дії `org.vilna.sandro.*` (`org.vilna.sandro.policy`), правило `50-sandro-actions.rules` (адміністратор біля комп'ютера ставить програми без пароля) і `40-sandro-gloxi.rules`, яке не дає користувачам Gloxi (`gloxi-<uid>`, `vilna-llm`) жодної дії polkit (розд. 9.2 permissions.md) |
+| `sandro-selinux` | Модуль SELinux: домени `sandro_t` і `gloxi_t`, що Gloxi може говорити лише з сокетом Sandro |
+| `sandro-dialog` | Діалог підтвердження в сеансі GNOME (окремий процес, приймає лише реальне введення) |
+| `sandro-manifests` | Маніфести програм із Flatpak, якими Gloxi користується через Sandro, і їхні юніти `vilna-mcp-ext-*@` ([`../../sandro/catalogue/`](../../sandro/catalogue/README.md): спершу п'ять програм Tinta Office). Пізніше — D-Bus-інтерфейси GNOME |
 
 ### 4.3. Gloxi
 
@@ -101,7 +101,7 @@
 | `vilna-mcp-settings` | MCP-сервер «налаштування GNOME»: тема, акцент, розмір тексту, нічне світло, «не турбувати», звук (GSettings і PipeWire, [ADR 0023](../../docs/adr/0023-gloxi-calendar-settings-hotkey.md)) | Apache-2.0 |
 | `vilna-mcp-calendar` | MCP-сервер «календар»: читання і запис простих подій (без повторів і запрошених), календарі GNOME і GNOME Online Accounts через Evolution Data Server ([ADR 0023](../../docs/adr/0023-gloxi-calendar-settings-hotkey.md)) | Apache-2.0 |
 | `vilna-mcp-mail` | MCP-сервер «пошта»: читання (IMAP), чернетки, надсилання (SMTP) лише після «так» людини щоразу; облікові записи з GNOME Online Accounts ([ADR 0030](../../docs/adr/0030-gloxi-mail.md)) | Apache-2.0 |
-| `vilna-mcp-desktop` | MCP-сервери стільниці: батарея, сповіщення, програвачі, блокування екрана (`vilna-mcp-desktop`), дозволи порталів Flatpak (`vilna-mcp-portals`), вікна інших програм через доступність AT-SPI без захищених програм (`vilna-mcp-atspi`); кожен за фільтром D-Bus зі свого маніфесту Sandro ([ADR 0031](../../docs/adr/0031-herkos-portals-dbus-atspi.md)) | Apache-2.0 |
+| `vilna-mcp-desktop` | MCP-сервери стільниці: батарея, сповіщення, програвачі, блокування екрана (`vilna-mcp-desktop`), дозволи порталів Flatpak (`vilna-mcp-portals`), вікна інших програм через доступність AT-SPI без захищених програм (`vilna-mcp-atspi`); кожен за фільтром D-Bus зі свого маніфесту Sandro ([ADR 0031](../../docs/adr/0031-sandro-portals-dbus-atspi.md)) | Apache-2.0 |
 | `xdg-dbus-proxy` | Фільтр D-Bus для інструментів Sandro (ADR 0031) | LGPL-2.1-or-later |
 | `vilna-mcp-apps` | MCP-сервер «програми»: пошук, встановлення, оновлення і видалення Flatpak через libflatpak від системного користувача `vilna-apps` (polkit дає йому лише це, без нових джерел), і `vilna-mcp-launcher` — запуск встановленої програми; лише через Sandro ([ADR 0012](../../docs/adr/0012-recommended-apps-and-install-via-gloxi.md), [`mcp/apps`](../../mcp/apps/README.md)) | Apache-2.0 |
 | `vilna-software-picks` | Добірка «Рекомендовано Vilna»: метадані AppStream, за якими GNOME Software показує вибрані програми Flathub (ADR 0012) | GPL-3.0-or-later |
@@ -166,9 +166,9 @@
 
 | Що | Зміна | Чому |
 | --- | --- | --- |
-| Служби за замовчуванням | Вмикаємо `herkosd.socket` (Sandro стартує на вимогу), `herkos-agent.service` у сесії людини і `vilna-flatpak-defaults.service` (програми з Flathub при першому запуску); `gloxi.service` — коли з'явиться системна служба Gloxi | Асистент і вікна підтвердження Sandro працюють з першого запуску |
-| SELinux | Додаємо модуль `herkos-selinux`, режим enforcing не змінюємо | Ізоляція Gloxi на рівні ядра на додачу до systemd |
-| Знімки snapper | Домашня тека кожної людини — окремий підтом (`BTRFS_SUBVOLUME_HOME=yes` у `/etc/default/useradd`) зі своєю конфігурацією snapper `mitos-<uid>`, яку робить `herkosd mitos-setup`; знімки 30 днів ([ADR 0026](../../docs/adr/0026-mitos-btrfs-snapshots.md)) | Відкат змін Gloxi у файлах людини (у Aeon знімки лише для кореня), без доступу до файлів інших людей |
+| Служби за замовчуванням | Вмикаємо `sandrod.socket` (Sandro стартує на вимогу), `sandro-agent.service` у сесії людини і `vilna-flatpak-defaults.service` (програми з Flathub при першому запуску); `gloxi.service` — коли з'явиться системна служба Gloxi | Асистент і вікна підтвердження Sandro працюють з першого запуску |
+| SELinux | Додаємо модуль `sandro-selinux`, режим enforcing не змінюємо | Ізоляція Gloxi на рівні ядра на додачу до systemd |
+| Знімки snapper | Домашня тека кожної людини — окремий підтом (`BTRFS_SUBVOLUME_HOME=yes` у `/etc/default/useradd`) зі своєю конфігурацією snapper `mitos-<uid>`, яку робить `sandrod mitos-setup`; знімки 30 днів ([ADR 0026](../../docs/adr/0026-mitos-btrfs-snapshots.md)) | Відкат змін Gloxi у файлах людини (у Aeon знімки лише для кореня), без доступу до файлів інших людей |
 | Автоматичні оновлення | Залишаємо як в Aeon; Mitos записує кожне оновлення в журнал | Користувач бачить, що змінилося |
 | Avahi, samba, openssh | **Вимкнені за замовчуванням** (рішення 2.11.2026): пакети залишаються, служби не вмикаються через `systemd-presets-branding-Vilna`. Користувач вмикає в налаштуваннях; через Gloxi — як дія R3 | Принцип найменшої поверхні атаки. Пакети не видаляємо, щоб не розходитися з Aeon |
 | kdump, `steam-devices` | Залишаємо | Видалення не дає переваг і створює розбіжність з Aeon |

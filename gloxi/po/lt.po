@@ -1,4 +1,3 @@
-#
 msgid ""
 msgstr ""
 "Project-Id-Version: gloxi\n"
@@ -9,24 +8,16 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 #: src/gloxi/ai_notice.py
-msgid ""
-"I am Gloxi, an AI assistant: a language model writes my answers, and they "
-"can be wrong."
-msgstr ""
-"Esu Gloxi, dirbtinio intelekto asistentas: mano atsakymus rašo kalbos "
-"modelis, ir jie gali būti klaidingi."
+msgid "I am Gloxi, an AI assistant: a language model writes my answers, and they can be wrong."
+msgstr "Esu Gloxi, dirbtinio intelekto asistentas: mano atsakymus rašo kalbos modelis, ir jie gali būti klaidingi."
 
 #: src/gloxi/ai_notice.py
 msgid "Written by AI"
 msgstr "Parašė dirbtinis intelektas"
 
 #: src/gloxi/backup_intro.py
-msgid ""
-"All right. I will ask once more in a week. You can also type /backup any "
-"time."
-msgstr ""
-"Gerai. Paklausiu dar kartą po savaitės. Bet kada taip pat galite įvesti "
-"/backup."
+msgid "All right. I will ask once more in a week. You can also type /backup any time."
+msgstr "Gerai. Paklausiu dar kartą po savaitės. Bet kada taip pat galite įvesti /backup."
 
 #: src/gloxi/backup_intro.py
 msgid "An external disk"
@@ -209,53 +200,28 @@ msgid "Settings and documents, recommended ({size})"
 msgstr "Nustatymai ir dokumentai, rekomenduojama ({size})"
 
 #: src/gloxi/backup_intro.py
-msgid ""
-"Settings are always kept. Which folders to add? Type their numbers, for "
-"example: 1 3"
-msgstr ""
-"Nustatymai įtraukiami visada. Kuriuos aplankus pridėti? Įveskite jų "
-"numerius, pavyzdžiui: 1 3"
+msgid "Settings are always kept. Which folders to add? Type their numbers, for example: 1 3"
+msgstr "Nustatymai įtraukiami visada. Kuriuos aplankus pridėti? Įveskite jų numerius, pavyzdžiui: 1 3"
 
 #: src/gloxi/backup_intro.py
 msgid "Settings, passwords, Gloxi and Sandro"
 msgstr "Nustatymai, slaptažodžiai, Gloxi ir Sandro"
 
 #: src/gloxi/backup_intro.py
-msgid ""
-"Shall I keep backups of your data, so you do not lose it along with the "
-"computer?"
-msgstr ""
-"Ar daryti jūsų duomenų atsargines kopijas, kad jų neprarastumėte kartu su "
-"kompiuteriu?"
+msgid "Shall I keep backups of your data, so you do not lose it along with the computer?"
+msgstr "Ar daryti jūsų duomenų atsargines kopijas, kad jų neprarastumėte kartu su kompiuteriu?"
 
 #: src/gloxi/backup_intro.py
 msgid "The Vilna cloud is not open yet in this preview. Choose another place."
-msgstr ""
-"Vilna debesis šioje bandomojoje versijoje dar neveikia. Pasirinkite kitą "
-"vietą."
+msgstr "Vilna debesis šioje bandomojoje versijoje dar neveikia. Pasirinkite kitą vietą."
 
 #: src/gloxi/backup_intro.py
-msgid ""
-"The last step is yours, because it is about keys: run this in a terminal. It"
-" shows the recovery key once; write it on paper and keep it away from the "
-"computer. Without it, backups cannot be restored if this computer is lost. "
-"The first backup starts right after."
-msgstr ""
-"Paskutinis žingsnis – jūsų, nes jis susijęs su raktais: paleiskite tai "
-"terminale. Atkūrimo raktas bus parodytas vieną kartą; užsirašykite jį ant "
-"popieriaus ir laikykite atskirai nuo kompiuterio. Be jo kopijų atkurti "
-"nepavyks, jei šis kompiuteris bus prarastas. Pirmoji kopija prasidės iškart "
-"po to."
+msgid "The last step is yours, because it is about keys: run this in a terminal. It shows the recovery key once; write it on paper and keep it away from the computer. Without it, backups cannot be restored if this computer is lost. The first backup starts right after."
+msgstr "Paskutinis žingsnis – jūsų, nes jis susijęs su raktais: paleiskite tai terminale. Atkūrimo raktas bus parodytas vieną kartą; užsirašykite jį ant popieriaus ir laikykite atskirai nuo kompiuterio. Be jo kopijų atkurti nepavyks, jei šis kompiuteris bus prarastas. Pirmoji kopija prasidės iškart po to."
 
 #: src/gloxi/backup_intro.py
-msgid ""
-"These are US companies: they see your account, the size and time of backups "
-"(not the contents), and a broken device could delete the backups. They are "
-"not in this preview yet. Choose another place."
-msgstr ""
-"Tai JAV įmonės: jos mato jūsų paskyrą, kopijų dydį ir laiką (ne turinį), o "
-"įsilaužtas įrenginys galėtų ištrinti kopijas. Šioje bandomojoje versijoje jų"
-" dar nėra. Pasirinkite kitą vietą."
+msgid "These are US companies: they see your account, the size and time of backups (not the contents), and a broken device could delete the backups. They are not in this preview yet. Choose another place."
+msgstr "Tai JAV įmonės: jos mato jūsų paskyrą, kopijų dydį ir laiką (ne turinį), o įsilaužtas įrenginys galėtų ištrinti kopijas. Šioje bandomojoje versijoje jų dar nėra. Pasirinkite kitą vietą."
 
 #: src/gloxi/backup_intro.py
 msgid "Type an amount in GB, e.g. 120"
@@ -282,8 +248,7 @@ msgid "What shall we keep? This is how much space it takes now:"
 msgstr "Ką saugosime? Tiek vietos tai užima dabar:"
 
 #: src/gloxi/backup_intro.py
-msgid ""
-"Where shall we keep them? Everything is encrypted on this computer first."
+msgid "Where shall we keep them? Everything is encrypted on this computer first."
 msgstr "Kur jas laikysime? Viskas pirmiausia užšifruojama šiame kompiuteryje."
 
 #: src/gloxi/backup_intro.py src/gloxi/feedback.py
@@ -354,8 +319,7 @@ msgstr "{size} netelpa. Pasirinkite didesnį dydį."
 
 #: src/gloxi/check.py
 msgid "Could not read the memory size; the local model may still work."
-msgstr ""
-"Nepavyko nuskaityti atminties dydžio; vietinis modelis vis tiek gali veikti."
+msgstr "Nepavyko nuskaityti atminties dydžio; vietinis modelis vis tiek gali veikti."
 
 #: src/gloxi/check.py
 #, python-brace-format
@@ -364,31 +328,17 @@ msgstr "Laisva vieta diske: {free}. Modeliui reikia {size}."
 
 #: src/gloxi/check.py
 #, python-brace-format
-msgid ""
-"Gloxi starts {large} because its file is in the models folder, but the speed"
-" test has not shown that it is fast enough here. To go back to {small}, "
-"delete {file} from {folder}."
-msgstr ""
-"Gloxi paleidžia {large}, nes jo failas yra modelių aplanke, bet greičio "
-"testas neparodė, kad čia jis pakankamai greitas. Norėdami grįžti prie "
-"{small}, ištrinkite {file} iš {folder}."
+msgid "Gloxi starts {large} because its file is in the models folder, but the speed test has not shown that it is fast enough here. To go back to {small}, delete {file} from {folder}."
+msgstr "Gloxi paleidžia {large}, nes jo failas yra modelių aplanke, bet greičio testas neparodė, kad čia jis pakankamai greitas. Norėdami grįžti prie {small}, ištrinkite {file} iš {folder}."
 
 #: src/gloxi/check.py
 #, python-brace-format
-msgid ""
-"Memory: {ram}. The local model needs at least 8 GB; Gloxi can still answer "
-"through the cloud with your own key."
-msgstr ""
-"Atmintis: {ram}. Vietiniam modeliui reikia bent 8 GB; Gloxi vis tiek gali "
-"atsakyti per debesį su jūsų raktu."
+msgid "Memory: {ram}. The local model needs at least 8 GB; Gloxi can still answer through the cloud with your own key."
+msgstr "Atmintis: {ram}. Vietiniam modeliui reikia bent 8 GB; Gloxi vis tiek gali atsakyti per debesį su jūsų raktu."
 
 #: src/gloxi/check.py
-msgid ""
-"The processor has no AVX2 (it is older than Intel Core 8th generation or "
-"Ryzen 2000), so the local model will be slow."
-msgstr ""
-"Procesorius neturi AVX2 (jis senesnis nei 8-osios kartos Intel Core ar Ryzen"
-" 2000), todėl vietinis modelis veiks lėtai."
+msgid "The processor has no AVX2 (it is older than Intel Core 8th generation or Ryzen 2000), so the local model will be slow."
+msgstr "Procesorius neturi AVX2 (jis senesnis nei 8-osios kartos Intel Core ar Ryzen 2000), todėl vietinis modelis veiks lėtai."
 
 #: src/gloxi/check.py
 #, python-brace-format
@@ -397,12 +347,8 @@ msgstr "Šiame kompiuteryje galima paleisti {name}."
 
 #: src/gloxi/check.py
 #, python-brace-format
-msgid ""
-"This computer can run {name}. Gloxi will measure once whether the larger "
-"model would be fast enough."
-msgstr ""
-"Šiame kompiuteryje galima paleisti {name}. Gloxi vieną kartą pamatuos, ar "
-"didesnis modelis būtų pakankamai greitas."
+msgid "This computer can run {name}. Gloxi will measure once whether the larger model would be fast enough."
+msgstr "Šiame kompiuteryje galima paleisti {name}. Gloxi vieną kartą pamatuos, ar didesnis modelis būtų pakankamai greitas."
 
 #: src/gloxi/check.py
 msgid "This computer is below the minimum for the local model."
@@ -443,15 +389,8 @@ msgid "Cloud: on ({mode} mode)."
 msgstr "Debesis: įjungtas (režimas {mode})."
 
 #: src/gloxi/cli.py
-msgid ""
-"Commands: /local <text> or /cloud <text> picks the model for one message, "
-"/reset clears the conversation, /backup sets up backups, /vpn sets up a VPN,"
-" /feedback reports a problem or suggests something, /exit quits."
-msgstr ""
-"Komandos: /local <tekstas> arba /cloud <tekstas> parenka modelį vienai "
-"žinutei, /reset išvalo pokalbį, /backup nustato atsargines kopijas, /vpn "
-"nustato VPN, /feedback praneša apie problemą arba ką nors pasiūlo, /exit "
-"išeina."
+msgid "Commands: /local <text> or /cloud <text> picks the model for one message, /reset clears the conversation, /backup sets up backups, /vpn sets up a VPN, /feedback reports a problem or suggests something, /exit quits."
+msgstr "Komandos: /local <tekstas> arba /cloud <tekstas> parenka modelį vienai žinutei, /reset išvalo pokalbį, /backup nustato atsargines kopijas, /vpn nustato VPN, /feedback praneša apie problemą arba ką nors pasiūlo, /exit išeina."
 
 #: src/gloxi/cli.py
 msgid "Conversation cleared."
@@ -472,14 +411,8 @@ msgstr "Gloxi pasilieka dabartinį modelį ir daugiau nebeklaus."
 
 #: src/gloxi/cli.py
 #, python-brace-format
-msgid ""
-"Gloxi needs a language model on this computer to answer. It is {name}, "
-"{size}, licence {licence}, from {source}. It will be kept in {folder}. Only "
-"the file is downloaded: nothing about you is sent."
-msgstr ""
-"Kad galėtų atsakyti, Gloxi reikia kalbos modelio šiame kompiuteryje. Tai "
-"{name}, {size}, licencija {licence}, iš {source}. Jis bus laikomas {folder}."
-" Atsisiunčiamas tik failas: nieko apie jus nesiunčiama."
+msgid "Gloxi needs a language model on this computer to answer. It is {name}, {size}, licence {licence}, from {source}. It will be kept in {folder}. Only the file is downloaded: nothing about you is sent."
+msgstr "Kad galėtų atsakyti, Gloxi reikia kalbos modelio šiame kompiuteryje. Tai {name}, {size}, licencija {licence}, iš {source}. Jis bus laikomas {folder}. Atsisiunčiamas tik failas: nieko apie jus nesiunčiama."
 
 #: src/gloxi/cli.py
 msgid ""
@@ -493,24 +426,16 @@ msgstr ""
 
 #: src/gloxi/cli.py
 #, python-brace-format
-msgid ""
-"No language model answers at {url}, and Gloxi cannot start one here: it will"
-" not be able to answer."
-msgstr ""
-"Adresu {url} neatsako joks kalbos modelis, o Gloxi čia jo paleisti negali: "
-"atsakyti negalės."
+msgid "No language model answers at {url}, and Gloxi cannot start one here: it will not be able to answer."
+msgstr "Adresu {url} neatsako joks kalbos modelis, o Gloxi čia jo paleisti negali: atsakyti negalės."
 
 #: src/gloxi/cli.py src/gloxi/gui/controller.py
 msgid "Not downloaded. Gloxi will ask again next time."
 msgstr "Neatsisiųsta. Gloxi paklaus kitą kartą."
 
 #: src/gloxi/cli.py
-msgid ""
-"Note: masking is off (mask_cloud = false), so messages sent to the cloud are"
-" NOT masked."
-msgstr ""
-"Pastaba: maskavimas išjungtas (mask_cloud = false), todėl į debesį "
-"siunčiamos žinutės NĖRA maskuojamos."
+msgid "Note: masking is off (mask_cloud = false), so messages sent to the cloud are NOT masked."
+msgstr "Pastaba: maskavimas išjungtas (mask_cloud = false), todėl į debesį siunčiamos žinutės NĖRA maskuojamos."
 
 #: src/gloxi/cli.py
 #, python-brace-format
@@ -545,34 +470,17 @@ msgid "The model was not downloaded: {why}"
 msgstr "Modelis neatsisiųstas: {why}"
 
 #: src/gloxi/cli.py
-msgid ""
-"There is no language model yet. Run gloxi in a terminal once to download it."
-msgstr ""
-"Kalbos modelio dar nėra. Kartą paleiskite gloxi terminale, kad jį "
-"atsisiųstumėte."
+msgid "There is no language model yet. Run gloxi in a terminal once to download it."
+msgstr "Kalbos modelio dar nėra. Kartą paleiskite gloxi terminale, kad jį atsisiųstumėte."
 
 #: src/gloxi/cli.py
 #, python-brace-format
-msgid ""
-"This computer is fast enough for a better model: {name}, {size}, licence "
-"{licence}, from {source}. It answers better, in Ukrainian too; Gloxi expects"
-" about {speed} tokens per second here. It will be kept in {folder}, next to "
-"the current model, and Gloxi will use it from the next start. Only the file "
-"is downloaded: nothing about you is sent."
-msgstr ""
-"Šis kompiuteris pakankamai greitas geresniam modeliui: {name}, {size}, "
-"licencija {licence}, iš {source}. Jis atsako geriau, taip pat ir ukrainiečių"
-" kalba; Gloxi čia tikisi apie {speed} žetonų per sekundę. Jis bus laikomas "
-"{folder}, šalia dabartinio modelio, o Gloxi jį naudos nuo kito paleidimo. "
-"Atsisiunčiamas tik failas: nieko apie jus nesiunčiama."
+msgid "This computer is fast enough for a better model: {name}, {size}, licence {licence}, from {source}. It answers better, in Ukrainian too; Gloxi expects about {speed} tokens per second here. It will be kept in {folder}, next to the current model, and Gloxi will use it from the next start. Only the file is downloaded: nothing about you is sent."
+msgstr "Šis kompiuteris pakankamai greitas geresniam modeliui: {name}, {size}, licencija {licence}, iš {source}. Jis atsako geriau, taip pat ir ukrainiečių kalba; Gloxi čia tikisi apie {speed} žetonų per sekundę. Jis bus laikomas {folder}, šalia dabartinio modelio, o Gloxi jį naudos nuo kito paleidimo. Atsisiunčiamas tik failas: nieko apie jus nesiunčiama."
 
 #: src/gloxi/cli.py
-msgid ""
-"Without a language model Gloxi cannot answer. Run gloxi again when you want "
-"to download it."
-msgstr ""
-"Be kalbos modelio Gloxi negali atsakyti. Kai norėsite jį atsisiųsti, vėl "
-"paleiskite gloxi."
+msgid "Without a language model Gloxi cannot answer. Run gloxi again when you want to download it."
+msgstr "Be kalbos modelio Gloxi negali atsakyti. Kai norėsite jį atsisiųsti, vėl paleiskite gloxi."
 
 #: src/gloxi/cli.py
 #, python-brace-format
@@ -728,10 +636,8 @@ msgstr "{path}: [{name}] turi būti lentelė"
 
 #: src/gloxi/dropping.py
 #, python-brace-format
-msgid ""
-"Gloxi takes up to {n} files at a time, and no folders. Not taken: {names}."
-msgstr ""
-"Gloxi vienu metu priima iki {n} failų ir jokių aplankų. Nepriimta: {names}."
+msgid "Gloxi takes up to {n} files at a time, and no folders. Not taken: {names}."
+msgstr "Gloxi vienu metu priima iki {n} failų ir jokių aplankų. Nepriimta: {names}."
 
 #: src/gloxi/dropping.py
 #, python-brace-format
@@ -807,12 +713,8 @@ msgid "Hidden before showing it here: {what}."
 msgstr "Paslėpta prieš rodant čia: {what}."
 
 #: src/gloxi/feedback.py
-msgid ""
-"May I add what this computer is (system, processor, memory, graphics, "
-"models), as gloxi check shows it? Nothing personal."
-msgstr ""
-"Ar galiu pridėti, koks tai kompiuteris (sistema, procesorius, atmintis, "
-"grafika, modeliai), kaip rodo gloxi check? Nieko asmeniško."
+msgid "May I add what this computer is (system, processor, memory, graphics, models), as gloxi check shows it? Nothing personal."
+msgstr "Ar galiu pridėti, koks tai kompiuteris (sistema, procesorius, atmintis, grafika, modeliai), kaip rodo gloxi check? Nieko asmeniško."
 
 #: src/gloxi/feedback.py
 msgid "Never mind"
@@ -824,8 +726,7 @@ msgstr "Atverti formą"
 
 #: src/gloxi/feedback.py
 #, python-brace-format
-msgid ""
-"Opening the form in your browser. Thank you! If it does not open: {url}"
+msgid "Opening the form in your browser. Thank you! If it does not open: {url}"
 msgstr "Forma atveriama naršyklėje. Ačiū! Jei ji neatsidaro: {url}"
 
 #: src/gloxi/feedback.py
@@ -849,23 +750,13 @@ msgid "Suggestion:"
 msgstr "Pasiūlymas:"
 
 #: src/gloxi/feedback.py
-msgid ""
-"This is public: anyone can read it on GitHub, and you need a GitHub account "
-"to send it. The form opens in your browser, where you can still change "
-"everything; it is sent only when you press Create there."
-msgstr ""
-"Tai vieša: bet kas gali tai perskaityti „GitHub“, o išsiųsti reikia „GitHub“"
-" paskyros. Forma atsidaro naršyklėje, kur dar galite viską pakeisti; ji "
-"išsiunčiama tik tada, kai ten paspaudžiate Create."
+msgid "This is public: anyone can read it on GitHub, and you need a GitHub account to send it. The form opens in your browser, where you can still change everything; it is sent only when you press Create there."
+msgstr "Tai vieša: bet kas gali tai perskaityti „GitHub“, o išsiųsti reikia „GitHub“ paskyros. Forma atsidaro naršyklėje, kur dar galite viską pakeisti; ji išsiunčiama tik tada, kai ten paspaudžiate Create."
 
 #: src/gloxi/feedback.py
 #, python-brace-format
-msgid ""
-"This sounds like a security problem. Please do not post it publicly: report "
-"it privately at {url}"
-msgstr ""
-"Panašu į saugumo problemą. Neskelbkite jos viešai: praneškite apie ją "
-"privačiai adresu {url}"
+msgid "This sounds like a security problem. Please do not post it publicly: report it privately at {url}"
+msgstr "Panašu į saugumo problemą. Neskelbkite jos viešai: praneškite apie ją privačiai adresu {url}"
 
 #: src/gloxi/feedback.py
 msgid "Title:"
@@ -1054,8 +945,7 @@ msgstr "Gloxi, atsiliepimas"
 msgid "Local"
 msgstr "Vietinis"
 
-#: src/gloxi/gui/controller.py src/gloxi/gui/remote.py
-#: src/gloxi/gui/switcher.py
+#: src/gloxi/gui/controller.py src/gloxi/gui/remote.py src/gloxi/gui/switcher.py
 msgid "On this computer"
 msgstr "Šiame kompiuteryje"
 
@@ -1069,8 +959,7 @@ msgstr "Debesis išjungtas nustatymuose."
 
 #: src/gloxi/gui/controller.py
 msgid "The local model is not running. Start llama-server and try again."
-msgstr ""
-"Vietinis modelis neveikia. Paleiskite llama-server ir bandykite dar kartą."
+msgstr "Vietinis modelis neveikia. Paleiskite llama-server ir bandykite dar kartą."
 
 #: src/gloxi/gui/controller.py
 #, python-brace-format
@@ -1117,8 +1006,7 @@ msgid "Gloxi"
 msgstr "Gloxi"
 
 #: src/gloxi/gui/remote.py
-msgid ""
-"Gloxi is not reachable: its service is not running. Try again in a moment."
+msgid "Gloxi is not reachable: its service is not running. Try again in a moment."
 msgstr "Gloxi nepasiekiamas: jo paslauga neveikia. Pabandykite po akimirkos."
 
 #: src/gloxi/gui/remote.py
@@ -1227,33 +1115,20 @@ msgid "Folders Gloxi may use"
 msgstr "Aplankai, kuriuos Gloxi gali naudoti"
 
 #: src/gloxi/gui/window.py
-msgid ""
-"Gloxi can use only the programs you turn on here. Sandro asks you before "
-"turning one on, and every action still goes through it."
-msgstr ""
-"Gloxi gali naudoti tik tas programas, kurias čia įjungiate. Sandro jūsų "
-"paklausia prieš įjungdamas bet kurią, o kiekvienas veiksmas vis tiek eina "
-"per jį."
+msgid "Gloxi can use only the programs you turn on here. Sandro asks you before turning one on, and every action still goes through it."
+msgstr "Gloxi gali naudoti tik tas programas, kurias čia įjungiate. Sandro jūsų paklausia prieš įjungdamas bet kurią, o kiekvienas veiksmas vis tiek eina per jį."
 
 #: src/gloxi/gui/window.py
 msgid "Gloxi cannot read dropped files here yet."
 msgstr "Čia Gloxi dar negali skaityti nutemptų failų."
 
 #: src/gloxi/gui/window.py
-msgid ""
-"Gloxi sees only the folders you choose here, and every action in them goes "
-"through Sandro, which asks you first."
-msgstr ""
-"Gloxi mato tik čia pasirinktus aplankus, o kiekvienas veiksmas juose eina "
-"per Sandro, kuris pirmiausia jūsų paklausia."
+msgid "Gloxi sees only the folders you choose here, and every action in them goes through Sandro, which asks you first."
+msgstr "Gloxi mato tik čia pasirinktus aplankus, o kiekvienas veiksmas juose eina per Sandro, kuris pirmiausia jūsų paklausia."
 
 #: src/gloxi/gui/window.py
-msgid ""
-"Gloxi stays at the right edge; windows make room. Super+G opens and closes "
-"it"
-msgstr ""
-"Gloxi lieka prie dešiniojo krašto, langai jam užleidžia vietą. Super+G jį "
-"atveria ir uždaro"
+msgid "Gloxi stays at the right edge; windows make room. Super+G opens and closes it"
+msgstr "Gloxi lieka prie dešiniojo krašto, langai jam užleidžia vietą. Super+G jį atveria ir uždaro"
 
 #: src/gloxi/gui/window.py
 msgid "How can I help?"
@@ -1407,12 +1282,8 @@ msgid "The app {app} is not installed."
 msgstr "Programa {app} neįdiegta."
 
 #: src/gloxi/gui/window.py
-msgid ""
-"The cloud model does not see the earlier messages of this conversation. Send"
-" them too, so that it knows the context?"
-msgstr ""
-"Debesies modelis nemato ankstesnių šio pokalbio žinučių. Siųsti ir jas, kad "
-"jis žinotų kontekstą?"
+msgid "The cloud model does not see the earlier messages of this conversation. Send them too, so that it knows the context?"
+msgstr "Debesies modelis nemato ankstesnių šio pokalbio žinučių. Siųsti ir jas, kad jis žinotų kontekstą?"
 
 #: src/gloxi/gui/window.py
 msgid "The earlier messages stay on this computer."
@@ -1448,22 +1319,16 @@ msgid "Gloxi checks whether it may reach the internet."
 msgstr "Gloxi tikrina, ar gali jungtis prie interneto."
 
 #: src/gloxi/network.py
-msgid ""
-"Gloxi may not connect to the internet, so the cloud model cannot answer."
-msgstr ""
-"Gloxi negali jungtis prie interneto, todėl debesijos modelis negali "
-"atsakyti."
+msgid "Gloxi may not connect to the internet, so the cloud model cannot answer."
+msgstr "Gloxi negali jungtis prie interneto, todėl debesijos modelis negali atsakyti."
 
 #: src/gloxi/network.py
 msgid "Gloxi needs the internet to send your message to the cloud model."
 msgstr "Gloxi reikia interneto, kad išsiųstų jūsų žinutę debesijos modeliui."
 
 #: src/gloxi/network.py
-msgid ""
-"Sandro is not running, so Gloxi cannot connect to the internet for the "
-"cloud."
-msgstr ""
-"Sandro neveikia, todėl Gloxi negali prisijungti prie interneto debesijai."
+msgid "Sandro is not running, so Gloxi cannot connect to the internet for the cloud."
+msgstr "Sandro neveikia, todėl Gloxi negali prisijungti prie interneto debesijai."
 
 #: src/gloxi/network.py
 msgid "The cloud is turned off."
@@ -1486,12 +1351,8 @@ msgid "You turned this program on in Gloxi's settings"
 msgstr "Šią programą įjungėte Gloxi nustatymuose"
 
 #: src/gloxi/router.py
-msgid ""
-"Note: the cloud model changed some masked values, so they could not be put "
-"back. Check the answer before you use it."
-msgstr ""
-"Pastaba: debesies modelis pakeitė kai kurias maskuotas reikšmes, todėl jų "
-"nepavyko grąžinti. Prieš naudodami atsakymą, jį patikrinkite."
+msgid "Note: the cloud model changed some masked values, so they could not be put back. Check the answer before you use it."
+msgstr "Pastaba: debesies modelis pakeitė kai kurias maskuotas reikšmes, todėl jų nepavyko grąžinti. Prieš naudodami atsakymą, jį patikrinkite."
 
 #: src/gloxi/tools.py
 #, python-brace-format
@@ -1653,11 +1514,8 @@ msgid "password hidden"
 msgstr "slaptažodis paslėptas"
 
 #: src/gloxi/vpn_intro.py
-msgid ""
-"All right. I will ask once more in a week. You can also type /vpn any time."
-msgstr ""
-"Gerai. Paklausiu dar kartą po savaitės. Taip pat bet kada galite įvesti "
-"/vpn."
+msgid "All right. I will ask once more in a week. You can also type /vpn any time."
+msgstr "Gerai. Paklausiu dar kartą po savaitės. Taip pat bet kada galite įvesti /vpn."
 
 #: src/gloxi/vpn_intro.py
 msgid "All right. Type /vpn when you want to go on."
@@ -1680,32 +1538,16 @@ msgid "Gloxi checks whether the VPN is connected"
 msgstr "Gloxi tikrina, ar VPN prijungtas"
 
 #: src/gloxi/vpn_intro.py
-msgid ""
-"I am opening Proton's sign-up page. You can create the account with a Proton"
-" address, without another email. Then sign in in the Proton VPN app that I "
-"open next, press Connect and tell me when it is connected."
-msgstr ""
-"Atidarau Proton registracijos puslapį. Paskyrą galite sukurti su Proton "
-"adresu, be kito el. pašto. Tada prisijunkite programoje Proton VPN, kurią "
-"atidarysiu po to, paspauskite „Connect“ ir pasakykite man, kai prisijungs."
+msgid "I am opening Proton's sign-up page. You can create the account with a Proton address, without another email. Then sign in in the Proton VPN app that I open next, press Connect and tell me when it is connected."
+msgstr "Atidarau Proton registracijos puslapį. Paskyrą galite sukurti su Proton adresu, be kito el. pašto. Tada prisijunkite programoje Proton VPN, kurią atidarysiu po to, paspauskite „Connect“ ir pasakykite man, kai prisijungs."
 
 #: src/gloxi/vpn_intro.py
-msgid ""
-"I am opening the Mullvad app. Enter your account number or activation code "
-"there, not here: I do not see it and do not keep it. Then press Connect and "
-"tell me when it is connected."
-msgstr ""
-"Atidarau programą Mullvad. Paskyros numerį ar aktyvinimo kodą įveskite ten, "
-"ne čia: aš jo nematau ir nesaugau. Tada paspauskite „Connect“ ir pasakykite "
-"man, kai prisijungs."
+msgid "I am opening the Mullvad app. Enter your account number or activation code there, not here: I do not see it and do not keep it. Then press Connect and tell me when it is connected."
+msgstr "Atidarau programą Mullvad. Paskyros numerį ar aktyvinimo kodą įveskite ten, ne čia: aš jo nematau ir nesaugau. Tada paspauskite „Connect“ ir pasakykite man, kai prisijungs."
 
 #: src/gloxi/vpn_intro.py
-msgid ""
-"I am opening the Proton VPN app. Sign in there, not here: I do not see your "
-"password. Then press Connect and tell me when it is connected."
-msgstr ""
-"Atidarau programą Proton VPN. Prisijunkite ten, ne čia: aš nematau jūsų "
-"slaptažodžio. Tada paspauskite „Connect“ ir pasakykite man, kai prisijungs."
+msgid "I am opening the Proton VPN app. Sign in there, not here: I do not see your password. Then press Connect and tell me when it is connected."
+msgstr "Atidarau programą Proton VPN. Prisijunkite ten, ne čia: aš nematau jūsų slaptažodžio. Tada paspauskite „Connect“ ir pasakykite man, kai prisijungs."
 
 #: src/gloxi/vpn_intro.py
 #, python-brace-format
@@ -1713,32 +1555,20 @@ msgid "I could not continue: {why}. We can go on later: type /vpn."
 msgstr "Nepavyko tęsti: {why}. Galime tęsti vėliau: įveskite /vpn."
 
 #: src/gloxi/vpn_intro.py
-msgid ""
-"I do not see a VPN connection yet. Press Connect in the app, wait a few "
-"seconds and tell me again."
-msgstr ""
-"Dar nematau VPN ryšio. Programoje paspauskite „Connect“, palaukite kelias "
-"sekundes ir pasakykite man dar kartą."
+msgid "I do not see a VPN connection yet. Press Connect in the app, wait a few seconds and tell me again."
+msgstr "Dar nematau VPN ryšio. Programoje paspauskite „Connect“, palaukite kelias sekundes ir pasakykite man dar kartą."
 
 #: src/gloxi/vpn_intro.py
 msgid "I have a Mullvad account number or code"
 msgstr "Turiu Mullvad paskyros numerį arba kodą"
 
 #: src/gloxi/vpn_intro.py
-msgid ""
-"One more step in the Mullvad app: in its settings turn on “Auto-connect”, so"
-" the VPN comes up by itself."
-msgstr ""
-"Dar vienas žingsnis programoje Mullvad: jos nustatymuose įjunkite „Auto-"
-"connect“ (automatinis prisijungimas), kad VPN įsijungtų pats."
+msgid "One more step in the Mullvad app: in its settings turn on “Auto-connect”, so the VPN comes up by itself."
+msgstr "Dar vienas žingsnis programoje Mullvad: jos nustatymuose įjunkite „Auto-connect“ (automatinis prisijungimas), kad VPN įsijungtų pats."
 
 #: src/gloxi/vpn_intro.py
-msgid ""
-"One more step in the Proton VPN app: in its settings turn on “Connect at "
-"startup”, so the VPN comes up by itself."
-msgstr ""
-"Dar vienas žingsnis programoje Proton VPN: jos nustatymuose įjunkite "
-"„Connect at startup“ (prisijungti paleidžiant), kad VPN įsijungtų pats."
+msgid "One more step in the Proton VPN app: in its settings turn on “Connect at startup”, so the VPN comes up by itself."
+msgstr "Dar vienas žingsnis programoje Proton VPN: jos nustatymuose įjunkite „Connect at startup“ (prisijungti paleidžiant), kad VPN įsijungtų pats."
 
 #: src/gloxi/vpn_intro.py
 msgid "Sign in to Proton VPN"
@@ -1746,18 +1576,11 @@ msgstr "Prisijungti prie Proton VPN"
 
 #: src/gloxi/vpn_intro.py
 msgid "Start Mullvad VPN and keep its service on after a restart"
-msgstr ""
-"Paleisti Mullvad VPN ir palikti jo tarnybą įjungtą po paleidimo iš naujo"
+msgstr "Paleisti Mullvad VPN ir palikti jo tarnybą įjungtą po paleidimo iš naujo"
 
 #: src/gloxi/vpn_intro.py
-msgid ""
-"The VPN is connected. Shall I turn on the kill switch? Then nothing leaves "
-"this computer outside the VPN: if the VPN drops, the internet stops until it"
-" is back. Turning it off later always asks you first."
-msgstr ""
-"VPN prijungtas. Ar įjungti avarinį jungiklį? Tada niekas neišeis iš šio "
-"kompiuterio aplenkiant VPN: jei VPN nutrūks, internetas sustos, kol jis "
-"grįš. Prieš išjungiant vėliau visada pirmiausia paklausiu jūsų."
+msgid "The VPN is connected. Shall I turn on the kill switch? Then nothing leaves this computer outside the VPN: if the VPN drops, the internet stops until it is back. Turning it off later always asks you first."
+msgstr "VPN prijungtas. Ar įjungti avarinį jungiklį? Tada niekas neišeis iš šio kompiuterio aplenkiant VPN: jei VPN nutrūks, internetas sustos, kol jis grįš. Prieš išjungiant vėliau visada pirmiausia paklausiu jūsų."
 
 #: src/gloxi/vpn_intro.py
 msgid "The kill switch is on."
@@ -1765,9 +1588,7 @@ msgstr "Avarinis jungiklis įjungtas."
 
 #: src/gloxi/vpn_intro.py
 msgid "The kill switch stays off. You can turn it on any time: type /vpn."
-msgstr ""
-"Avarinis jungiklis lieka išjungtas. Jį galite bet kada įjungti: įveskite "
-"/vpn."
+msgstr "Avarinis jungiklis lieka išjungtas. Jį galite bet kada įjungti: įveskite /vpn."
 
 #: src/gloxi/vpn_intro.py
 msgid "Turn on the VPN kill switch"
@@ -1786,15 +1607,5 @@ msgid "You chose this while installing Vilna."
 msgstr "Tai pasirinkote diegdami Vilna."
 
 #: src/gloxi/vpn_intro.py
-msgid ""
-"Your connection is already protected: Vilna encrypts DNS, so the network you"
-" are on does not see which sites you look up. Do you want even more "
-"protection with a VPN? It also hides the rest of your traffic from that "
-"network (a cafe, a hotel) and your address from websites. The VPN provider "
-"sees where you go, so I only suggest proven ones."
-msgstr ""
-"Jūsų ryšys jau apsaugotas: Vilna šifruoja DNS, todėl tinklas, kuriame esate,"
-" nemato, kokių svetainių ieškote. Norite dar daugiau apsaugos su VPN? Jis "
-"nuo to tinklo (kavinės, viešbučio) paslepia ir likusį srautą, o jūsų adresą "
-"– nuo svetainių. VPN teikėjas mato, kur lankotės, todėl siūlau tik "
-"patikrintus."
+msgid "Your connection is already protected: Vilna encrypts DNS, so the network you are on does not see which sites you look up. Do you want even more protection with a VPN? It also hides the rest of your traffic from that network (a cafe, a hotel) and your address from websites. The VPN provider sees where you go, so I only suggest proven ones."
+msgstr "Jūsų ryšys jau apsaugotas: Vilna šifruoja DNS, todėl tinklas, kuriame esate, nemato, kokių svetainių ieškote. Norite dar daugiau apsaugos su VPN? Jis nuo to tinklo (kavinės, viešbučio) paslepia ir likusį srautą, o jūsų adresą – nuo svetainių. VPN teikėjas mato, kur lankotės, todėl siūlau tik patikrintus."

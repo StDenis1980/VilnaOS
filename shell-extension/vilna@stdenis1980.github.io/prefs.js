@@ -29,6 +29,7 @@ import {
 } from './lib/widgets.js';
 import {DISCLAIMER, SITE_URL, alertText} from './lib/alerts.js';
 import {clockText} from './lib/clockInfo.js';
+import {LAYOUTS, layoutName} from './lib/clockLayout.js';
 import {SOUND_EVENTS, SOUND_THEMES, soundText} from './lib/soundTheme.js';
 import {ICON_STYLES, VILNA_ICON_THEMES, iconText, iconThemeFor} from './lib/iconTheme.js';
 import {
@@ -39,6 +40,7 @@ import {
     parseKeyringReply, saveCommand,
 } from './lib/fingerprint.js';
 import {prefsTitle} from './lib/prefsTitle.js';
+import {MODES, panelMode} from './lib/widgetPanel.js';
 import {BORDERS, CORNERS, SCALE_MAX, SCALE_MIN, SCALE_STEP, WIDTHS, cleanFamily} from './lib/widgetLook.js';
 
 const DOCK_SCHEMA = 'org.gnome.shell.extensions.dash-to-dock';
@@ -97,6 +99,7 @@ export default class VilnaPreferences extends ExtensionPreferences {
         settings.bind('widgets', showRow, 'active', Gio.SettingsBindFlags.DEFAULT);
         shown.add(showRow);
         page.add(shown);
+        page.add(this._panelGroup(settings, t));
         page.add(this._cardsGroup(settings, t));
         page.add(this._lookGroup(settings, t));
 
@@ -108,6 +111,24 @@ export default class VilnaPreferences extends ExtensionPreferences {
             settings.bind(key, row, 'active', Gio.SettingsBindFlags.DEFAULT);
             clockGroup.add(row);
         }
+        const layout = new Adw.ComboRow({title: t.clockLayout, model: Gtk.StringList.new(t.clockLayouts)});
+        const showLayout = () => {
+            const i = LAYOUTS.indexOf(layoutName(settings.get_string('clock-layout')));
+            if (layout.selected !== i)
+                layout.selected = i;
+        };
+        layout.connect('notify::selected', () => {
+            const value = LAYOUTS[layout.selected];
+            if (value && value !== settings.get_string('clock-layout'))
+                settings.set_string('clock-layout', value);
+        });
+        const layoutId = settings.connect('changed::clock-layout', showLayout);
+        clockGroup.connect('destroy', () => settings.disconnect(layoutId));
+        showLayout();
+        clockGroup.add(layout);
+        const seconds = new Adw.SwitchRow({title: t.clockSeconds});
+        settings.bind('clock-seconds', seconds, 'active', Gio.SettingsBindFlags.DEFAULT);
+        clockGroup.add(seconds);
         page.add(clockGroup);
 
         const where = new Adw.PreferencesGroup({title: t.place, description: t.searchHint});
@@ -508,6 +529,46 @@ export default class VilnaPreferences extends ExtensionPreferences {
     // How the widgets look (lib/widgetLook.js, widgetLook.js): fonts, text
     // size, transparency of the cards and of the panel, border, corners,
     // width. Sliders write a moment after the last move.
+    // The panel's mode (lib/widgetPanel.js): always visible, hidden behind
+    // a tab, compact; over the windows; open on hover; the key.
+    _panelGroup(settings, t) {
+        const group = new Adw.PreferencesGroup({title: t.panel});
+        settings.bind('widgets', group, 'sensitive', Gio.SettingsBindFlags.GET);
+        const mode = new Adw.ComboRow({title: t.panelMode, model: Gtk.StringList.new(t.modes)});
+        const above = new Adw.SwitchRow({title: t.aboveWindows, subtitle: t.aboveHint});
+        settings.bind('widgets-above-windows', above, 'active', Gio.SettingsBindFlags.DEFAULT);
+        const hover = new Adw.SwitchRow({title: t.revealOnHover, subtitle: t.hoverHint});
+        settings.bind('widgets-reveal-on-hover', hover, 'active', Gio.SettingsBindFlags.DEFAULT);
+        const show = () => {
+            const value = panelMode(settings.get_string('widgets-mode'));
+            const i = MODES.indexOf(value);
+            if (mode.selected !== i)
+                mode.selected = i;
+            above.sensitive = value === 'always';
+            hover.sensitive = value !== 'always';
+        };
+        mode.connect('notify::selected', () => {
+            const value = MODES[mode.selected];
+            if (value && value !== settings.get_string('widgets-mode'))
+                settings.set_string('widgets-mode', value);
+        });
+        const id = settings.connect('changed::widgets-mode', show);
+        group.connect('destroy', () => settings.disconnect(id));
+        show();
+        // The key, as the Shell shows it (Super+W); changed with gsettings.
+        const [key] = settings.get_strv('widgets-key');
+        const [ok, keyval, mods] = Gtk.accelerator_parse(key ?? '');
+        const shortcut = new Adw.ActionRow({title: t.shortcut});
+        shortcut.add_suffix(new Gtk.ShortcutLabel({
+            accelerator: ok ? Gtk.accelerator_name(keyval, mods) : '', valign: Gtk.Align.CENTER,
+        }));
+        group.add(mode);
+        group.add(above);
+        group.add(hover);
+        group.add(shortcut);
+        return group;
+    }
+
     _lookGroup(settings, t) {
         const group = new Adw.PreferencesGroup({title: t.look});
         settings.bind('widgets', group, 'sensitive', Gio.SettingsBindFlags.GET);

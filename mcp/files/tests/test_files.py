@@ -300,7 +300,7 @@ def test_restore_is_not_done_through_a_link_named_by_the_caller(tmp_path):
 
 
 def test_a_read_file_can_be_read_but_nothing_else(tmp_path):
-    # Herkos read_files (roadmap 1.2, R-3): a file dropped on Gloxi, outside the folders.
+    # Sandro read_files (roadmap 1.2, R-3): a file dropped on Gloxi, outside the folders.
     docs_dir = tmp_path / "Documents"
     docs_dir.mkdir()
     dropped = tmp_path / "Downloads" / "report.txt"

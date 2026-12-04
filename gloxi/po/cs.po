@@ -1,4 +1,3 @@
-#
 msgid ""
 msgstr ""
 "Project-Id-Version: gloxi\n"
@@ -9,20 +8,15 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 #: src/gloxi/ai_notice.py
-msgid ""
-"I am Gloxi, an AI assistant: a language model writes my answers, and they "
-"can be wrong."
-msgstr ""
-"Jsem Gloxi, asistent AI: mé odpovědi píše jazykový model a mohou být chybné."
+msgid "I am Gloxi, an AI assistant: a language model writes my answers, and they can be wrong."
+msgstr "Jsem Gloxi, asistent AI: mé odpovědi píše jazykový model a mohou být chybné."
 
 #: src/gloxi/ai_notice.py
 msgid "Written by AI"
 msgstr "Napsala AI"
 
 #: src/gloxi/backup_intro.py
-msgid ""
-"All right. I will ask once more in a week. You can also type /backup any "
-"time."
+msgid "All right. I will ask once more in a week. You can also type /backup any time."
 msgstr "Dobře. Za týden se zeptám znovu. Kdykoli můžete také napsat /backup."
 
 #: src/gloxi/backup_intro.py
@@ -120,8 +114,7 @@ msgstr "Jak často?"
 #: src/gloxi/backup_intro.py
 #, python-brace-format
 msgid "I could not continue: {why}. We can go on later: type /backup."
-msgstr ""
-"Nemohl jsem pokračovat: {why}. Můžeme navázat později: napište /backup."
+msgstr "Nemohl jsem pokračovat: {why}. Můžeme navázat později: napište /backup."
 
 #: src/gloxi/backup_intro.py
 msgid "I had Vilna before: restore from a backup"
@@ -207,49 +200,28 @@ msgid "Settings and documents, recommended ({size})"
 msgstr "Nastavení a dokumenty, doporučeno ({size})"
 
 #: src/gloxi/backup_intro.py
-msgid ""
-"Settings are always kept. Which folders to add? Type their numbers, for "
-"example: 1 3"
-msgstr ""
-"Nastavení se zálohuje vždy. Které složky přidat? Napište jejich čísla, "
-"například: 1 3"
+msgid "Settings are always kept. Which folders to add? Type their numbers, for example: 1 3"
+msgstr "Nastavení se zálohuje vždy. Které složky přidat? Napište jejich čísla, například: 1 3"
 
 #: src/gloxi/backup_intro.py
 msgid "Settings, passwords, Gloxi and Sandro"
 msgstr "Nastavení, hesla, Gloxi a Sandro"
 
 #: src/gloxi/backup_intro.py
-msgid ""
-"Shall I keep backups of your data, so you do not lose it along with the "
-"computer?"
+msgid "Shall I keep backups of your data, so you do not lose it along with the computer?"
 msgstr "Mám zálohovat vaše data, abyste o ně nepřišli spolu s počítačem?"
 
 #: src/gloxi/backup_intro.py
 msgid "The Vilna cloud is not open yet in this preview. Choose another place."
-msgstr ""
-"Vilna cloud v této testovací verzi ještě není otevřený. Vyberte jiné místo."
+msgstr "Vilna cloud v této testovací verzi ještě není otevřený. Vyberte jiné místo."
 
 #: src/gloxi/backup_intro.py
-msgid ""
-"The last step is yours, because it is about keys: run this in a terminal. It"
-" shows the recovery key once; write it on paper and keep it away from the "
-"computer. Without it, backups cannot be restored if this computer is lost. "
-"The first backup starts right after."
-msgstr ""
-"Poslední krok je na vás, protože se týká klíčů: spusťte toto v terminálu. "
-"Klíč pro obnovení se zobrazí jen jednou; zapište si ho na papír a "
-"uchovávejte ho mimo počítač. Bez něj zálohy obnovit nelze, pokud tento "
-"počítač ztratíte. První záloha začne hned potom."
+msgid "The last step is yours, because it is about keys: run this in a terminal. It shows the recovery key once; write it on paper and keep it away from the computer. Without it, backups cannot be restored if this computer is lost. The first backup starts right after."
+msgstr "Poslední krok je na vás, protože se týká klíčů: spusťte toto v terminálu. Klíč pro obnovení se zobrazí jen jednou; zapište si ho na papír a uchovávejte ho mimo počítač. Bez něj zálohy obnovit nelze, pokud tento počítač ztratíte. První záloha začne hned potom."
 
 #: src/gloxi/backup_intro.py
-msgid ""
-"These are US companies: they see your account, the size and time of backups "
-"(not the contents), and a broken device could delete the backups. They are "
-"not in this preview yet. Choose another place."
-msgstr ""
-"To jsou americké firmy: vidí váš účet, velikost a čas záloh (ne jejich "
-"obsah) a napadené zařízení by mohlo zálohy smazat. V této testovací verzi "
-"zatím nejsou. Vyberte jiné místo."
+msgid "These are US companies: they see your account, the size and time of backups (not the contents), and a broken device could delete the backups. They are not in this preview yet. Choose another place."
+msgstr "To jsou americké firmy: vidí váš účet, velikost a čas záloh (ne jejich obsah) a napadené zařízení by mohlo zálohy smazat. V této testovací verzi zatím nejsou. Vyberte jiné místo."
 
 #: src/gloxi/backup_intro.py
 msgid "Type an amount in GB, e.g. 120"
@@ -276,8 +248,7 @@ msgid "What shall we keep? This is how much space it takes now:"
 msgstr "Co budeme zálohovat? Tolik místa to teď zabírá:"
 
 #: src/gloxi/backup_intro.py
-msgid ""
-"Where shall we keep them? Everything is encrypted on this computer first."
+msgid "Where shall we keep them? Everything is encrypted on this computer first."
 msgstr "Kam je budeme ukládat? Vše se nejprve zašifruje na tomto počítači."
 
 #: src/gloxi/backup_intro.py src/gloxi/feedback.py
@@ -348,8 +319,7 @@ msgstr "{size} se nevejde. Vyberte větší velikost."
 
 #: src/gloxi/check.py
 msgid "Could not read the memory size; the local model may still work."
-msgstr ""
-"Velikost paměti se nepodařilo zjistit; místní model možná přesto poběží."
+msgstr "Velikost paměti se nepodařilo zjistit; místní model možná přesto poběží."
 
 #: src/gloxi/check.py
 #, python-brace-format
@@ -358,31 +328,17 @@ msgstr "Volné místo na disku: {free}. Model potřebuje {size}."
 
 #: src/gloxi/check.py
 #, python-brace-format
-msgid ""
-"Gloxi starts {large} because its file is in the models folder, but the speed"
-" test has not shown that it is fast enough here. To go back to {small}, "
-"delete {file} from {folder}."
-msgstr ""
-"Gloxi spouští {large}, protože jeho soubor je ve složce modelů, ale test "
-"rychlosti neukázal, že je tu dost rychlý. Pro návrat k {small} smažte {file}"
-" ze složky {folder}."
+msgid "Gloxi starts {large} because its file is in the models folder, but the speed test has not shown that it is fast enough here. To go back to {small}, delete {file} from {folder}."
+msgstr "Gloxi spouští {large}, protože jeho soubor je ve složce modelů, ale test rychlosti neukázal, že je tu dost rychlý. Pro návrat k {small} smažte {file} ze složky {folder}."
 
 #: src/gloxi/check.py
 #, python-brace-format
-msgid ""
-"Memory: {ram}. The local model needs at least 8 GB; Gloxi can still answer "
-"through the cloud with your own key."
-msgstr ""
-"Paměť: {ram}. Místní model potřebuje alespoň 8 GB; Gloxi může přesto "
-"odpovídat přes cloud s vaším vlastním klíčem."
+msgid "Memory: {ram}. The local model needs at least 8 GB; Gloxi can still answer through the cloud with your own key."
+msgstr "Paměť: {ram}. Místní model potřebuje alespoň 8 GB; Gloxi může přesto odpovídat přes cloud s vaším vlastním klíčem."
 
 #: src/gloxi/check.py
-msgid ""
-"The processor has no AVX2 (it is older than Intel Core 8th generation or "
-"Ryzen 2000), so the local model will be slow."
-msgstr ""
-"Procesor nemá AVX2 (je starší než Intel Core 8. generace nebo Ryzen 2000), "
-"takže místní model bude pomalý."
+msgid "The processor has no AVX2 (it is older than Intel Core 8th generation or Ryzen 2000), so the local model will be slow."
+msgstr "Procesor nemá AVX2 (je starší než Intel Core 8. generace nebo Ryzen 2000), takže místní model bude pomalý."
 
 #: src/gloxi/check.py
 #, python-brace-format
@@ -391,12 +347,8 @@ msgstr "Tento počítač zvládne {name}."
 
 #: src/gloxi/check.py
 #, python-brace-format
-msgid ""
-"This computer can run {name}. Gloxi will measure once whether the larger "
-"model would be fast enough."
-msgstr ""
-"Tento počítač zvládne {name}. Gloxi jednou změří, zda by byl větší model "
-"dost rychlý."
+msgid "This computer can run {name}. Gloxi will measure once whether the larger model would be fast enough."
+msgstr "Tento počítač zvládne {name}. Gloxi jednou změří, zda by byl větší model dost rychlý."
 
 #: src/gloxi/check.py
 msgid "This computer is below the minimum for the local model."
@@ -437,14 +389,8 @@ msgid "Cloud: on ({mode} mode)."
 msgstr "Cloud: zapnutý (režim {mode})."
 
 #: src/gloxi/cli.py
-msgid ""
-"Commands: /local <text> or /cloud <text> picks the model for one message, "
-"/reset clears the conversation, /backup sets up backups, /vpn sets up a VPN,"
-" /feedback reports a problem or suggests something, /exit quits."
-msgstr ""
-"Příkazy: /local <text> nebo /cloud <text> vybere model pro jednu zprávu, "
-"/reset vymaže konverzaci, /backup nastaví zálohy, /vpn nastaví VPN, "
-"/feedback nahlásí problém nebo něco navrhne, /exit ukončí."
+msgid "Commands: /local <text> or /cloud <text> picks the model for one message, /reset clears the conversation, /backup sets up backups, /vpn sets up a VPN, /feedback reports a problem or suggests something, /exit quits."
+msgstr "Příkazy: /local <text> nebo /cloud <text> vybere model pro jednu zprávu, /reset vymaže konverzaci, /backup nastaví zálohy, /vpn nastaví VPN, /feedback nahlásí problém nebo něco navrhne, /exit ukončí."
 
 #: src/gloxi/cli.py
 msgid "Conversation cleared."
@@ -465,14 +411,8 @@ msgstr "Gloxi si ponechá současný model a už se nezeptá."
 
 #: src/gloxi/cli.py
 #, python-brace-format
-msgid ""
-"Gloxi needs a language model on this computer to answer. It is {name}, "
-"{size}, licence {licence}, from {source}. It will be kept in {folder}. Only "
-"the file is downloaded: nothing about you is sent."
-msgstr ""
-"Aby mohl Gloxi odpovídat, potřebuje na tomto počítači jazykový model. Je to "
-"{name}, {size}, licence {licence}, z {source}. Uloží se do {folder}. Stáhne "
-"se jen soubor: nic o vás se neodesílá."
+msgid "Gloxi needs a language model on this computer to answer. It is {name}, {size}, licence {licence}, from {source}. It will be kept in {folder}. Only the file is downloaded: nothing about you is sent."
+msgstr "Aby mohl Gloxi odpovídat, potřebuje na tomto počítači jazykový model. Je to {name}, {size}, licence {licence}, z {source}. Uloží se do {folder}. Stáhne se jen soubor: nic o vás se neodesílá."
 
 #: src/gloxi/cli.py
 msgid ""
@@ -486,24 +426,16 @@ msgstr ""
 
 #: src/gloxi/cli.py
 #, python-brace-format
-msgid ""
-"No language model answers at {url}, and Gloxi cannot start one here: it will"
-" not be able to answer."
-msgstr ""
-"Na adrese {url} neodpovídá žádný jazykový model a Gloxi ho tady nemůže "
-"spustit: nebude moct odpovídat."
+msgid "No language model answers at {url}, and Gloxi cannot start one here: it will not be able to answer."
+msgstr "Na adrese {url} neodpovídá žádný jazykový model a Gloxi ho tady nemůže spustit: nebude moct odpovídat."
 
 #: src/gloxi/cli.py src/gloxi/gui/controller.py
 msgid "Not downloaded. Gloxi will ask again next time."
 msgstr "Nestaženo. Gloxi se příště zeptá znovu."
 
 #: src/gloxi/cli.py
-msgid ""
-"Note: masking is off (mask_cloud = false), so messages sent to the cloud are"
-" NOT masked."
-msgstr ""
-"Pozor: maskování je vypnuté (mask_cloud = false), takže zprávy odeslané do "
-"cloudu NEJSOU maskované."
+msgid "Note: masking is off (mask_cloud = false), so messages sent to the cloud are NOT masked."
+msgstr "Pozor: maskování je vypnuté (mask_cloud = false), takže zprávy odeslané do cloudu NEJSOU maskované."
 
 #: src/gloxi/cli.py
 #, python-brace-format
@@ -538,34 +470,17 @@ msgid "The model was not downloaded: {why}"
 msgstr "Model se nestáhl: {why}"
 
 #: src/gloxi/cli.py
-msgid ""
-"There is no language model yet. Run gloxi in a terminal once to download it."
-msgstr ""
-"Zatím tu není žádný jazykový model. Spusťte jednou gloxi v terminálu, aby se"
-" stáhl."
+msgid "There is no language model yet. Run gloxi in a terminal once to download it."
+msgstr "Zatím tu není žádný jazykový model. Spusťte jednou gloxi v terminálu, aby se stáhl."
 
 #: src/gloxi/cli.py
 #, python-brace-format
-msgid ""
-"This computer is fast enough for a better model: {name}, {size}, licence "
-"{licence}, from {source}. It answers better, in Ukrainian too; Gloxi expects"
-" about {speed} tokens per second here. It will be kept in {folder}, next to "
-"the current model, and Gloxi will use it from the next start. Only the file "
-"is downloaded: nothing about you is sent."
-msgstr ""
-"Tento počítač je dost rychlý pro lepší model: {name}, {size}, licence "
-"{licence}, z {source}. Odpovídá lépe, i ukrajinsky; Gloxi tu čeká asi "
-"{speed} tokenů za sekundu. Uloží se do {folder} vedle současného modelu a "
-"Gloxi ho použije od příštího spuštění. Stáhne se jen soubor: nic o vás se "
-"neodesílá."
+msgid "This computer is fast enough for a better model: {name}, {size}, licence {licence}, from {source}. It answers better, in Ukrainian too; Gloxi expects about {speed} tokens per second here. It will be kept in {folder}, next to the current model, and Gloxi will use it from the next start. Only the file is downloaded: nothing about you is sent."
+msgstr "Tento počítač je dost rychlý pro lepší model: {name}, {size}, licence {licence}, z {source}. Odpovídá lépe, i ukrajinsky; Gloxi tu čeká asi {speed} tokenů za sekundu. Uloží se do {folder} vedle současného modelu a Gloxi ho použije od příštího spuštění. Stáhne se jen soubor: nic o vás se neodesílá."
 
 #: src/gloxi/cli.py
-msgid ""
-"Without a language model Gloxi cannot answer. Run gloxi again when you want "
-"to download it."
-msgstr ""
-"Bez jazykového modelu Gloxi nemůže odpovídat. Až ho budete chtít stáhnout, "
-"spusťte gloxi znovu."
+msgid "Without a language model Gloxi cannot answer. Run gloxi again when you want to download it."
+msgstr "Bez jazykového modelu Gloxi nemůže odpovídat. Až ho budete chtít stáhnout, spusťte gloxi znovu."
 
 #: src/gloxi/cli.py
 #, python-brace-format
@@ -721,10 +636,8 @@ msgstr "{path}: [{name}] musí být tabulka"
 
 #: src/gloxi/dropping.py
 #, python-brace-format
-msgid ""
-"Gloxi takes up to {n} files at a time, and no folders. Not taken: {names}."
-msgstr ""
-"Gloxi bere nejvýše {n} soubory najednou a žádné složky. Nepřevzato: {names}."
+msgid "Gloxi takes up to {n} files at a time, and no folders. Not taken: {names}."
+msgstr "Gloxi bere nejvýše {n} soubory najednou a žádné složky. Nepřevzato: {names}."
 
 #: src/gloxi/dropping.py
 #, python-brace-format
@@ -800,12 +713,8 @@ msgid "Hidden before showing it here: {what}."
 msgstr "Před zobrazením zde skryto: {what}."
 
 #: src/gloxi/feedback.py
-msgid ""
-"May I add what this computer is (system, processor, memory, graphics, "
-"models), as gloxi check shows it? Nothing personal."
-msgstr ""
-"Mohu přidat, o jaký počítač jde (systém, procesor, paměť, grafika, modely), "
-"tak jak to ukazuje gloxi check? Nic osobního."
+msgid "May I add what this computer is (system, processor, memory, graphics, models), as gloxi check shows it? Nothing personal."
+msgstr "Mohu přidat, o jaký počítač jde (systém, procesor, paměť, grafika, modely), tak jak to ukazuje gloxi check? Nic osobního."
 
 #: src/gloxi/feedback.py
 msgid "Never mind"
@@ -817,8 +726,7 @@ msgstr "Otevřít formulář"
 
 #: src/gloxi/feedback.py
 #, python-brace-format
-msgid ""
-"Opening the form in your browser. Thank you! If it does not open: {url}"
+msgid "Opening the form in your browser. Thank you! If it does not open: {url}"
 msgstr "Otevírám formulář v prohlížeči. Děkujeme! Pokud se neotevře: {url}"
 
 #: src/gloxi/feedback.py
@@ -842,23 +750,13 @@ msgid "Suggestion:"
 msgstr "Návrh:"
 
 #: src/gloxi/feedback.py
-msgid ""
-"This is public: anyone can read it on GitHub, and you need a GitHub account "
-"to send it. The form opens in your browser, where you can still change "
-"everything; it is sent only when you press Create there."
-msgstr ""
-"Je to veřejné: kdokoli si to může přečíst na GitHubu a k odeslání "
-"potřebujete účet GitHub. Formulář se otevře v prohlížeči, kde můžete ještě "
-"vše změnit; odešle se, až tam stisknete Create."
+msgid "This is public: anyone can read it on GitHub, and you need a GitHub account to send it. The form opens in your browser, where you can still change everything; it is sent only when you press Create there."
+msgstr "Je to veřejné: kdokoli si to může přečíst na GitHubu a k odeslání potřebujete účet GitHub. Formulář se otevře v prohlížeči, kde můžete ještě vše změnit; odešle se, až tam stisknete Create."
 
 #: src/gloxi/feedback.py
 #, python-brace-format
-msgid ""
-"This sounds like a security problem. Please do not post it publicly: report "
-"it privately at {url}"
-msgstr ""
-"To vypadá jako bezpečnostní problém. Nezveřejňujte ho prosím: nahlaste ho "
-"soukromě na {url}"
+msgid "This sounds like a security problem. Please do not post it publicly: report it privately at {url}"
+msgstr "To vypadá jako bezpečnostní problém. Nezveřejňujte ho prosím: nahlaste ho soukromě na {url}"
 
 #: src/gloxi/feedback.py
 msgid "Title:"
@@ -1047,8 +945,7 @@ msgstr "Gloxi, zpětná vazba"
 msgid "Local"
 msgstr "Místní"
 
-#: src/gloxi/gui/controller.py src/gloxi/gui/remote.py
-#: src/gloxi/gui/switcher.py
+#: src/gloxi/gui/controller.py src/gloxi/gui/remote.py src/gloxi/gui/switcher.py
 msgid "On this computer"
 msgstr "Na tomto počítači"
 
@@ -1109,8 +1006,7 @@ msgid "Gloxi"
 msgstr "Gloxi"
 
 #: src/gloxi/gui/remote.py
-msgid ""
-"Gloxi is not reachable: its service is not running. Try again in a moment."
+msgid "Gloxi is not reachable: its service is not running. Try again in a moment."
 msgstr "Gloxi není dostupný: jeho služba neběží. Zkuste to za chvíli znovu."
 
 #: src/gloxi/gui/remote.py
@@ -1219,32 +1115,20 @@ msgid "Folders Gloxi may use"
 msgstr "Složky, které Gloxi smí používat"
 
 #: src/gloxi/gui/window.py
-msgid ""
-"Gloxi can use only the programs you turn on here. Sandro asks you before "
-"turning one on, and every action still goes through it."
-msgstr ""
-"Gloxi může používat jen programy, které tu zapnete. Sandro se vás zeptá, než"
-" nějaký zapne, a každá akce přes něj i nadále prochází."
+msgid "Gloxi can use only the programs you turn on here. Sandro asks you before turning one on, and every action still goes through it."
+msgstr "Gloxi může používat jen programy, které tu zapnete. Sandro se vás zeptá, než nějaký zapne, a každá akce přes něj i nadále prochází."
 
 #: src/gloxi/gui/window.py
 msgid "Gloxi cannot read dropped files here yet."
 msgstr "Tady Gloxi zatím neumí číst přetažené soubory."
 
 #: src/gloxi/gui/window.py
-msgid ""
-"Gloxi sees only the folders you choose here, and every action in them goes "
-"through Sandro, which asks you first."
-msgstr ""
-"Gloxi vidí jen složky, které tu vyberete, a každá akce v nich prochází přes "
-"Sandro, který se vás nejprve zeptá."
+msgid "Gloxi sees only the folders you choose here, and every action in them goes through Sandro, which asks you first."
+msgstr "Gloxi vidí jen složky, které tu vyberete, a každá akce v nich prochází přes Sandro, který se vás nejprve zeptá."
 
 #: src/gloxi/gui/window.py
-msgid ""
-"Gloxi stays at the right edge; windows make room. Super+G opens and closes "
-"it"
-msgstr ""
-"Gloxi zůstává u pravého okraje, okna mu uvolní místo. Super+G ho otevírá a "
-"zavírá"
+msgid "Gloxi stays at the right edge; windows make room. Super+G opens and closes it"
+msgstr "Gloxi zůstává u pravého okraje, okna mu uvolní místo. Super+G ho otevírá a zavírá"
 
 #: src/gloxi/gui/window.py
 msgid "How can I help?"
@@ -1398,12 +1282,8 @@ msgid "The app {app} is not installed."
 msgstr "Aplikace {app} není nainstalovaná."
 
 #: src/gloxi/gui/window.py
-msgid ""
-"The cloud model does not see the earlier messages of this conversation. Send"
-" them too, so that it knows the context?"
-msgstr ""
-"Model v cloudu nevidí dřívější zprávy této konverzace. Odeslat je také, aby "
-"znal kontext?"
+msgid "The cloud model does not see the earlier messages of this conversation. Send them too, so that it knows the context?"
+msgstr "Model v cloudu nevidí dřívější zprávy této konverzace. Odeslat je také, aby znal kontext?"
 
 #: src/gloxi/gui/window.py
 msgid "The earlier messages stay on this computer."
@@ -1439,22 +1319,16 @@ msgid "Gloxi checks whether it may reach the internet."
 msgstr "Gloxi ověřuje, zda smí přistupovat k internetu."
 
 #: src/gloxi/network.py
-msgid ""
-"Gloxi may not connect to the internet, so the cloud model cannot answer."
-msgstr ""
-"Gloxi se nesmí připojit k internetu, takže cloudový model nemůže odpovědět."
+msgid "Gloxi may not connect to the internet, so the cloud model cannot answer."
+msgstr "Gloxi se nesmí připojit k internetu, takže cloudový model nemůže odpovědět."
 
 #: src/gloxi/network.py
 msgid "Gloxi needs the internet to send your message to the cloud model."
-msgstr ""
-"Gloxi potřebuje internet, aby mohl poslat vaši zprávu cloudovému modelu."
+msgstr "Gloxi potřebuje internet, aby mohl poslat vaši zprávu cloudovému modelu."
 
 #: src/gloxi/network.py
-msgid ""
-"Sandro is not running, so Gloxi cannot connect to the internet for the "
-"cloud."
-msgstr ""
-"Sandro neběží, takže se Gloxi nemůže kvůli cloudu připojit k internetu."
+msgid "Sandro is not running, so Gloxi cannot connect to the internet for the cloud."
+msgstr "Sandro neběží, takže se Gloxi nemůže kvůli cloudu připojit k internetu."
 
 #: src/gloxi/network.py
 msgid "The cloud is turned off."
@@ -1477,12 +1351,8 @@ msgid "You turned this program on in Gloxi's settings"
 msgstr "Tento program jste zapnuli v nastavení Gloxi"
 
 #: src/gloxi/router.py
-msgid ""
-"Note: the cloud model changed some masked values, so they could not be put "
-"back. Check the answer before you use it."
-msgstr ""
-"Pozor: cloudový model změnil některé maskované hodnoty, takže je nešlo "
-"vrátit. Než odpověď použijete, zkontrolujte ji."
+msgid "Note: the cloud model changed some masked values, so they could not be put back. Check the answer before you use it."
+msgstr "Pozor: cloudový model změnil některé maskované hodnoty, takže je nešlo vrátit. Než odpověď použijete, zkontrolujte ji."
 
 #: src/gloxi/tools.py
 #, python-brace-format
@@ -1644,8 +1514,7 @@ msgid "password hidden"
 msgstr "heslo skryto"
 
 #: src/gloxi/vpn_intro.py
-msgid ""
-"All right. I will ask once more in a week. You can also type /vpn any time."
+msgid "All right. I will ask once more in a week. You can also type /vpn any time."
 msgstr "Dobře. Zeptám se znovu za týden. Kdykoli můžete také napsat /vpn."
 
 #: src/gloxi/vpn_intro.py
@@ -1669,32 +1538,16 @@ msgid "Gloxi checks whether the VPN is connected"
 msgstr "Gloxi zjišťuje, zda je VPN připojená"
 
 #: src/gloxi/vpn_intro.py
-msgid ""
-"I am opening Proton's sign-up page. You can create the account with a Proton"
-" address, without another email. Then sign in in the Proton VPN app that I "
-"open next, press Connect and tell me when it is connected."
-msgstr ""
-"Otevírám registrační stránku Proton. Účet můžete vytvořit s adresou Proton, "
-"bez jiného e-mailu. Pak se přihlaste v aplikaci Proton VPN, kterou otevřu "
-"hned potom, stiskněte „Connect“ a řekněte mi, až bude připojeno."
+msgid "I am opening Proton's sign-up page. You can create the account with a Proton address, without another email. Then sign in in the Proton VPN app that I open next, press Connect and tell me when it is connected."
+msgstr "Otevírám registrační stránku Proton. Účet můžete vytvořit s adresou Proton, bez jiného e-mailu. Pak se přihlaste v aplikaci Proton VPN, kterou otevřu hned potom, stiskněte „Connect“ a řekněte mi, až bude připojeno."
 
 #: src/gloxi/vpn_intro.py
-msgid ""
-"I am opening the Mullvad app. Enter your account number or activation code "
-"there, not here: I do not see it and do not keep it. Then press Connect and "
-"tell me when it is connected."
-msgstr ""
-"Otevírám aplikaci Mullvad. Číslo účtu nebo aktivační kód zadejte tam, ne "
-"sem: nevidím ho a neukládám ho. Pak stiskněte „Connect“ a řekněte mi, až "
-"bude připojeno."
+msgid "I am opening the Mullvad app. Enter your account number or activation code there, not here: I do not see it and do not keep it. Then press Connect and tell me when it is connected."
+msgstr "Otevírám aplikaci Mullvad. Číslo účtu nebo aktivační kód zadejte tam, ne sem: nevidím ho a neukládám ho. Pak stiskněte „Connect“ a řekněte mi, až bude připojeno."
 
 #: src/gloxi/vpn_intro.py
-msgid ""
-"I am opening the Proton VPN app. Sign in there, not here: I do not see your "
-"password. Then press Connect and tell me when it is connected."
-msgstr ""
-"Otevírám aplikaci Proton VPN. Přihlaste se tam, ne tady: vaše heslo nevidím."
-" Pak stiskněte „Connect“ a řekněte mi, až bude připojeno."
+msgid "I am opening the Proton VPN app. Sign in there, not here: I do not see your password. Then press Connect and tell me when it is connected."
+msgstr "Otevírám aplikaci Proton VPN. Přihlaste se tam, ne tady: vaše heslo nevidím. Pak stiskněte „Connect“ a řekněte mi, až bude připojeno."
 
 #: src/gloxi/vpn_intro.py
 #, python-brace-format
@@ -1702,32 +1555,20 @@ msgid "I could not continue: {why}. We can go on later: type /vpn."
 msgstr "Nedalo se pokračovat: {why}. Můžeme pokračovat později: napište /vpn."
 
 #: src/gloxi/vpn_intro.py
-msgid ""
-"I do not see a VPN connection yet. Press Connect in the app, wait a few "
-"seconds and tell me again."
-msgstr ""
-"Zatím nevidím žádné připojení VPN. Stiskněte v aplikaci „Connect“, počkejte "
-"pár sekund a řekněte mi to znovu."
+msgid "I do not see a VPN connection yet. Press Connect in the app, wait a few seconds and tell me again."
+msgstr "Zatím nevidím žádné připojení VPN. Stiskněte v aplikaci „Connect“, počkejte pár sekund a řekněte mi to znovu."
 
 #: src/gloxi/vpn_intro.py
 msgid "I have a Mullvad account number or code"
 msgstr "Mám číslo účtu nebo kód Mullvad"
 
 #: src/gloxi/vpn_intro.py
-msgid ""
-"One more step in the Mullvad app: in its settings turn on “Auto-connect”, so"
-" the VPN comes up by itself."
-msgstr ""
-"Ještě jeden krok v aplikaci Mullvad: v jejím nastavení zapněte „Auto-"
-"connect“ (automatické připojení), aby se VPN zapínala sama."
+msgid "One more step in the Mullvad app: in its settings turn on “Auto-connect”, so the VPN comes up by itself."
+msgstr "Ještě jeden krok v aplikaci Mullvad: v jejím nastavení zapněte „Auto-connect“ (automatické připojení), aby se VPN zapínala sama."
 
 #: src/gloxi/vpn_intro.py
-msgid ""
-"One more step in the Proton VPN app: in its settings turn on “Connect at "
-"startup”, so the VPN comes up by itself."
-msgstr ""
-"Ještě jeden krok v aplikaci Proton VPN: v jejím nastavení zapněte „Connect "
-"at startup“ (připojit při spuštění), aby se VPN zapínala sama."
+msgid "One more step in the Proton VPN app: in its settings turn on “Connect at startup”, so the VPN comes up by itself."
+msgstr "Ještě jeden krok v aplikaci Proton VPN: v jejím nastavení zapněte „Connect at startup“ (připojit při spuštění), aby se VPN zapínala sama."
 
 #: src/gloxi/vpn_intro.py
 msgid "Sign in to Proton VPN"
@@ -1738,14 +1579,8 @@ msgid "Start Mullvad VPN and keep its service on after a restart"
 msgstr "Spustit Mullvad VPN a nechat jeho službu zapnutou i po restartu"
 
 #: src/gloxi/vpn_intro.py
-msgid ""
-"The VPN is connected. Shall I turn on the kill switch? Then nothing leaves "
-"this computer outside the VPN: if the VPN drops, the internet stops until it"
-" is back. Turning it off later always asks you first."
-msgstr ""
-"VPN je připojená. Mám zapnout nouzový vypínač? Pak z tohoto počítače nic "
-"neodejde mimo VPN: když VPN vypadne, internet se zastaví, dokud se nevrátí. "
-"Před pozdějším vypnutím se vás vždy nejdřív zeptám."
+msgid "The VPN is connected. Shall I turn on the kill switch? Then nothing leaves this computer outside the VPN: if the VPN drops, the internet stops until it is back. Turning it off later always asks you first."
+msgstr "VPN je připojená. Mám zapnout nouzový vypínač? Pak z tohoto počítače nic neodejde mimo VPN: když VPN vypadne, internet se zastaví, dokud se nevrátí. Před pozdějším vypnutím se vás vždy nejdřív zeptám."
 
 #: src/gloxi/vpn_intro.py
 msgid "The kill switch is on."
@@ -1753,8 +1588,7 @@ msgstr "Nouzový vypínač je zapnutý."
 
 #: src/gloxi/vpn_intro.py
 msgid "The kill switch stays off. You can turn it on any time: type /vpn."
-msgstr ""
-"Nouzový vypínač zůstává vypnutý. Kdykoli ho můžete zapnout: napište /vpn."
+msgstr "Nouzový vypínač zůstává vypnutý. Kdykoli ho můžete zapnout: napište /vpn."
 
 #: src/gloxi/vpn_intro.py
 msgid "Turn on the VPN kill switch"
@@ -1773,14 +1607,5 @@ msgid "You chose this while installing Vilna."
 msgstr "Tohle jste zvolili při instalaci Vilny."
 
 #: src/gloxi/vpn_intro.py
-msgid ""
-"Your connection is already protected: Vilna encrypts DNS, so the network you"
-" are on does not see which sites you look up. Do you want even more "
-"protection with a VPN? It also hides the rest of your traffic from that "
-"network (a cafe, a hotel) and your address from websites. The VPN provider "
-"sees where you go, so I only suggest proven ones."
-msgstr ""
-"Vaše připojení je už chráněné: Vilna šifruje DNS, takže síť, ve které jste, "
-"nevidí, které stránky hledáte. Chcete ještě větší ochranu s VPN? Skryje před"
-" touto sítí (kavárna, hotel) i zbytek provozu a vaši adresu před weby. "
-"Poskytovatel VPN vidí, kam chodíte, proto nabízím jen osvědčené."
+msgid "Your connection is already protected: Vilna encrypts DNS, so the network you are on does not see which sites you look up. Do you want even more protection with a VPN? It also hides the rest of your traffic from that network (a cafe, a hotel) and your address from websites. The VPN provider sees where you go, so I only suggest proven ones."
+msgstr "Vaše připojení je už chráněné: Vilna šifruje DNS, takže síť, ve které jste, nevidí, které stránky hledáte. Chcete ještě větší ochranu s VPN? Skryje před touto sítí (kavárna, hotel) i zbytek provozu a vaši adresu před weby. Poskytovatel VPN vidí, kam chodíte, proto nabízím jen osvědčené."

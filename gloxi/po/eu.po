@@ -1,4 +1,3 @@
-#
 msgid ""
 msgstr ""
 "Project-Id-Version: gloxi\n"
@@ -10,24 +9,16 @@ msgstr ""
 "X-Vilna-Review: not reviewed by a native speaker\n"
 
 #: src/gloxi/ai_notice.py
-msgid ""
-"I am Gloxi, an AI assistant: a language model writes my answers, and they "
-"can be wrong."
-msgstr ""
-"Gloxi naiz, AA laguntzailea: hizkuntza-eredu batek idazten ditu nire "
-"erantzunak, eta okerrak izan daitezke."
+msgid "I am Gloxi, an AI assistant: a language model writes my answers, and they can be wrong."
+msgstr "Gloxi naiz, AA laguntzailea: hizkuntza-eredu batek idazten ditu nire erantzunak, eta okerrak izan daitezke."
 
 #: src/gloxi/ai_notice.py
 msgid "Written by AI"
 msgstr "AAk idatzia"
 
 #: src/gloxi/backup_intro.py
-msgid ""
-"All right. I will ask once more in a week. You can also type /backup any "
-"time."
-msgstr ""
-"Ados. Astebete barru galdetuko dizut berriro. /backup ere idatz dezakezu "
-"nahi duzunean."
+msgid "All right. I will ask once more in a week. You can also type /backup any time."
+msgstr "Ados. Astebete barru galdetuko dizut berriro. /backup ere idatz dezakezu nahi duzunean."
 
 #: src/gloxi/backup_intro.py
 msgid "An external disk"
@@ -44,8 +35,7 @@ msgstr "Aukeratu zenbaki bat, 1etik {n}ra."
 
 #: src/gloxi/backup_intro.py
 msgid "Choose a number from the list, or type an amount in GB, e.g. 120"
-msgstr ""
-"Aukeratu zerrendako zenbaki bat, edo idatzi kopuru bat GBtan, adib. 120"
+msgstr "Aukeratu zerrendako zenbaki bat, edo idatzi kopuru bat GBtan, adib. 120"
 
 #: src/gloxi/backup_intro.py
 msgid "Choose myself"
@@ -125,8 +115,7 @@ msgstr "Zein maiztasunez?"
 #: src/gloxi/backup_intro.py
 #, python-brace-format
 msgid "I could not continue: {why}. We can go on later: type /backup."
-msgstr ""
-"Ezin izan dut jarraitu: {why}. Geroago jarrai dezakegu: idatzi /backup."
+msgstr "Ezin izan dut jarraitu: {why}. Geroago jarrai dezakegu: idatzi /backup."
 
 #: src/gloxi/backup_intro.py
 msgid "I had Vilna before: restore from a backup"
@@ -212,51 +201,28 @@ msgid "Settings and documents, recommended ({size})"
 msgstr "Ezarpenak eta dokumentuak, gomendatua ({size})"
 
 #: src/gloxi/backup_intro.py
-msgid ""
-"Settings are always kept. Which folders to add? Type their numbers, for "
-"example: 1 3"
-msgstr ""
-"Ezarpenak beti gordetzen dira. Zein karpeta gehituko ditut? Idatzi haien "
-"zenbakiak, adibidez: 1 3"
+msgid "Settings are always kept. Which folders to add? Type their numbers, for example: 1 3"
+msgstr "Ezarpenak beti gordetzen dira. Zein karpeta gehituko ditut? Idatzi haien zenbakiak, adibidez: 1 3"
 
 #: src/gloxi/backup_intro.py
 msgid "Settings, passwords, Gloxi and Sandro"
 msgstr "Ezarpenak, pasahitzak, Gloxi eta Sandro"
 
 #: src/gloxi/backup_intro.py
-msgid ""
-"Shall I keep backups of your data, so you do not lose it along with the "
-"computer?"
-msgstr ""
-"Zure datuen babeskopiak egingo ditut, ordenagailuarekin batera ez galtzeko?"
+msgid "Shall I keep backups of your data, so you do not lose it along with the computer?"
+msgstr "Zure datuen babeskopiak egingo ditut, ordenagailuarekin batera ez galtzeko?"
 
 #: src/gloxi/backup_intro.py
 msgid "The Vilna cloud is not open yet in this preview. Choose another place."
-msgstr ""
-"Vilna hodeia ez dago oraindik erabilgarri aurrebista honetan. Aukeratu beste"
-" leku bat."
+msgstr "Vilna hodeia ez dago oraindik erabilgarri aurrebista honetan. Aukeratu beste leku bat."
 
 #: src/gloxi/backup_intro.py
-msgid ""
-"The last step is yours, because it is about keys: run this in a terminal. It"
-" shows the recovery key once; write it on paper and keep it away from the "
-"computer. Without it, backups cannot be restored if this computer is lost. "
-"The first backup starts right after."
-msgstr ""
-"Azken urratsa zurea da, gakoei buruzkoa delako: exekutatu hau terminal "
-"batean. Berreskuratze-gakoa behin bakarrik erakusten du; idatzi paper batean"
-" eta gorde ordenagailutik urrun. Hura gabe, babeskopiak ezin dira leheneratu"
-" ordenagailu hau galtzen baduzu. Lehen babeskopia berehala hasten da."
+msgid "The last step is yours, because it is about keys: run this in a terminal. It shows the recovery key once; write it on paper and keep it away from the computer. Without it, backups cannot be restored if this computer is lost. The first backup starts right after."
+msgstr "Azken urratsa zurea da, gakoei buruzkoa delako: exekutatu hau terminal batean. Berreskuratze-gakoa behin bakarrik erakusten du; idatzi paper batean eta gorde ordenagailutik urrun. Hura gabe, babeskopiak ezin dira leheneratu ordenagailu hau galtzen baduzu. Lehen babeskopia berehala hasten da."
 
 #: src/gloxi/backup_intro.py
-msgid ""
-"These are US companies: they see your account, the size and time of backups "
-"(not the contents), and a broken device could delete the backups. They are "
-"not in this preview yet. Choose another place."
-msgstr ""
-"AEBetako enpresak dira: zure kontua, babeskopien tamaina eta ordua ikusten "
-"dituzte (ez edukia), eta arriskuan dagoen gailu batek babeskopiak ezaba "
-"litzake. Oraindik ez daude aurrebista honetan. Aukeratu beste leku bat."
+msgid "These are US companies: they see your account, the size and time of backups (not the contents), and a broken device could delete the backups. They are not in this preview yet. Choose another place."
+msgstr "AEBetako enpresak dira: zure kontua, babeskopien tamaina eta ordua ikusten dituzte (ez edukia), eta arriskuan dagoen gailu batek babeskopiak ezaba litzake. Oraindik ez daude aurrebista honetan. Aukeratu beste leku bat."
 
 #: src/gloxi/backup_intro.py
 msgid "Type an amount in GB, e.g. 120"
@@ -283,8 +249,7 @@ msgid "What shall we keep? This is how much space it takes now:"
 msgstr "Zer gordeko dugu? Hau da orain hartzen duen lekua:"
 
 #: src/gloxi/backup_intro.py
-msgid ""
-"Where shall we keep them? Everything is encrypted on this computer first."
+msgid "Where shall we keep them? Everything is encrypted on this computer first."
 msgstr "Non gordeko ditugu? Dena ordenagailu honetan zifratzen da lehenik."
 
 #: src/gloxi/backup_intro.py src/gloxi/feedback.py
@@ -355,9 +320,7 @@ msgstr "{size} ez da sartzen. Aukeratu kopuru handiago bat."
 
 #: src/gloxi/check.py
 msgid "Could not read the memory size; the local model may still work."
-msgstr ""
-"Ezin izan da memoriaren tamaina irakurri; baliteke tokiko ereduak hala ere "
-"funtzionatzea."
+msgstr "Ezin izan da memoriaren tamaina irakurri; baliteke tokiko ereduak hala ere funtzionatzea."
 
 #: src/gloxi/check.py
 #, python-brace-format
@@ -366,31 +329,17 @@ msgstr "Leku librea diskoan: {free}. Ereduak {size} behar ditu."
 
 #: src/gloxi/check.py
 #, python-brace-format
-msgid ""
-"Gloxi starts {large} because its file is in the models folder, but the speed"
-" test has not shown that it is fast enough here. To go back to {small}, "
-"delete {file} from {folder}."
-msgstr ""
-"Gloxik {large} abiarazten du bere fitxategia ereduen karpetan dagoelako, "
-"baina abiadura-probak ez du erakutsi hemen behar bezain azkarra denik. "
-"{small} eredura itzultzeko, ezabatu {file} {folder} karpetatik."
+msgid "Gloxi starts {large} because its file is in the models folder, but the speed test has not shown that it is fast enough here. To go back to {small}, delete {file} from {folder}."
+msgstr "Gloxik {large} abiarazten du bere fitxategia ereduen karpetan dagoelako, baina abiadura-probak ez du erakutsi hemen behar bezain azkarra denik. {small} eredura itzultzeko, ezabatu {file} {folder} karpetatik."
 
 #: src/gloxi/check.py
 #, python-brace-format
-msgid ""
-"Memory: {ram}. The local model needs at least 8 GB; Gloxi can still answer "
-"through the cloud with your own key."
-msgstr ""
-"Memoria: {ram}. Tokiko ereduak gutxienez 8 GB behar ditu; Gloxik hala ere "
-"erantzun dezake hodeiaren bidez, zure gako propioarekin."
+msgid "Memory: {ram}. The local model needs at least 8 GB; Gloxi can still answer through the cloud with your own key."
+msgstr "Memoria: {ram}. Tokiko ereduak gutxienez 8 GB behar ditu; Gloxik hala ere erantzun dezake hodeiaren bidez, zure gako propioarekin."
 
 #: src/gloxi/check.py
-msgid ""
-"The processor has no AVX2 (it is older than Intel Core 8th generation or "
-"Ryzen 2000), so the local model will be slow."
-msgstr ""
-"Prozesadoreak ez du AVX2rik (Intel Core 8. belaunaldia edo Ryzen 2000 baino "
-"zaharragoa da), beraz tokiko eredua motel ibiliko da."
+msgid "The processor has no AVX2 (it is older than Intel Core 8th generation or Ryzen 2000), so the local model will be slow."
+msgstr "Prozesadoreak ez du AVX2rik (Intel Core 8. belaunaldia edo Ryzen 2000 baino zaharragoa da), beraz tokiko eredua motel ibiliko da."
 
 #: src/gloxi/check.py
 #, python-brace-format
@@ -399,12 +348,8 @@ msgstr "Ordenagailu honek {name} exekuta dezake."
 
 #: src/gloxi/check.py
 #, python-brace-format
-msgid ""
-"This computer can run {name}. Gloxi will measure once whether the larger "
-"model would be fast enough."
-msgstr ""
-"Ordenagailu honek {name} exekuta dezake. Gloxik behin neurtuko du eredu "
-"handiagoa behar bezain azkarra izango litzatekeen."
+msgid "This computer can run {name}. Gloxi will measure once whether the larger model would be fast enough."
+msgstr "Ordenagailu honek {name} exekuta dezake. Gloxik behin neurtuko du eredu handiagoa behar bezain azkarra izango litzatekeen."
 
 #: src/gloxi/check.py
 msgid "This computer is below the minimum for the local model."
@@ -433,9 +378,7 @@ msgstr "Hitz egin Gloxirekin."
 
 #: src/gloxi/cli.py src/gloxi/gui/controller.py
 msgid "Checking how fast this computer runs the model (about a minute)…"
-msgstr ""
-"Ordenagailu honek eredua zein azkar exekutatzen duen egiaztatzen (minutu bat"
-" inguru)…"
+msgstr "Ordenagailu honek eredua zein azkar exekutatzen duen egiaztatzen (minutu bat inguru)…"
 
 #: src/gloxi/cli.py
 msgid "Cloud: off. Everything stays on this computer."
@@ -447,15 +390,8 @@ msgid "Cloud: on ({mode} mode)."
 msgstr "Hodeia: aktibatuta ({mode} modua)."
 
 #: src/gloxi/cli.py
-msgid ""
-"Commands: /local <text> or /cloud <text> picks the model for one message, "
-"/reset clears the conversation, /backup sets up backups, /vpn sets up a VPN,"
-" /feedback reports a problem or suggests something, /exit quits."
-msgstr ""
-"Aginduak: /local <testua> edo /cloud <testua> mezu baterako eredua "
-"aukeratzen du, /reset elkarrizketa garbitzen du, /backup babeskopiak "
-"konfiguratzen ditu, /vpn VPN bat konfiguratzen du, /feedback arazo baten "
-"berri ematen du edo zerbait iradokitzen du, /exit irten egiten da."
+msgid "Commands: /local <text> or /cloud <text> picks the model for one message, /reset clears the conversation, /backup sets up backups, /vpn sets up a VPN, /feedback reports a problem or suggests something, /exit quits."
+msgstr "Aginduak: /local <testua> edo /cloud <testua> mezu baterako eredua aukeratzen du, /reset elkarrizketa garbitzen du, /backup babeskopiak konfiguratzen ditu, /vpn VPN bat konfiguratzen du, /feedback arazo baten berri ematen du edo zerbait iradokitzen du, /exit irten egiten da."
 
 #: src/gloxi/cli.py
 msgid "Conversation cleared."
@@ -476,15 +412,8 @@ msgstr "Gloxik oraingo eredua mantentzen du eta ez du berriro galdetuko."
 
 #: src/gloxi/cli.py
 #, python-brace-format
-msgid ""
-"Gloxi needs a language model on this computer to answer. It is {name}, "
-"{size}, licence {licence}, from {source}. It will be kept in {folder}. Only "
-"the file is downloaded: nothing about you is sent."
-msgstr ""
-"Erantzuteko, Gloxik hizkuntza-eredu bat behar du ordenagailu honetan. {name}"
-" da, {size}, {licence} lizentzia, {source} iturburutik. {folder} karpetan "
-"gordeko da. Fitxategia soilik deskargatzen da: ez da zuri buruzko ezer "
-"bidaltzen."
+msgid "Gloxi needs a language model on this computer to answer. It is {name}, {size}, licence {licence}, from {source}. It will be kept in {folder}. Only the file is downloaded: nothing about you is sent."
+msgstr "Erantzuteko, Gloxik hizkuntza-eredu bat behar du ordenagailu honetan. {name} da, {size}, {licence} lizentzia, {source} iturburutik. {folder} karpetan gordeko da. Fitxategia soilik deskargatzen da: ez da zuri buruzko ezer bidaltzen."
 
 #: src/gloxi/cli.py
 msgid ""
@@ -498,24 +427,16 @@ msgstr ""
 
 #: src/gloxi/cli.py
 #, python-brace-format
-msgid ""
-"No language model answers at {url}, and Gloxi cannot start one here: it will"
-" not be able to answer."
-msgstr ""
-"Ez dago {url} helbidean erantzuten duen hizkuntza-eredurik, eta Gloxik ezin "
-"du hemen bat abiarazi: ezin izango du erantzun."
+msgid "No language model answers at {url}, and Gloxi cannot start one here: it will not be able to answer."
+msgstr "Ez dago {url} helbidean erantzuten duen hizkuntza-eredurik, eta Gloxik ezin du hemen bat abiarazi: ezin izango du erantzun."
 
 #: src/gloxi/cli.py src/gloxi/gui/controller.py
 msgid "Not downloaded. Gloxi will ask again next time."
 msgstr "Ez da deskargatu. Gloxik berriro galdetuko du hurrengoan."
 
 #: src/gloxi/cli.py
-msgid ""
-"Note: masking is off (mask_cloud = false), so messages sent to the cloud are"
-" NOT masked."
-msgstr ""
-"Kontuz: maskaratzea desaktibatuta dago (mask_cloud = false), beraz hodeira "
-"bidalitako mezuak EZ dira maskaratzen."
+msgid "Note: masking is off (mask_cloud = false), so messages sent to the cloud are NOT masked."
+msgstr "Kontuz: maskaratzea desaktibatuta dago (mask_cloud = false), beraz hodeira bidalitako mezuak EZ dira maskaratzen."
 
 #: src/gloxi/cli.py
 #, python-brace-format
@@ -550,35 +471,17 @@ msgid "The model was not downloaded: {why}"
 msgstr "Eredua ez da deskargatu: {why}"
 
 #: src/gloxi/cli.py
-msgid ""
-"There is no language model yet. Run gloxi in a terminal once to download it."
-msgstr ""
-"Oraindik ez dago hizkuntza-eredurik. Exekutatu gloxi behin terminal batean "
-"deskargatzeko."
+msgid "There is no language model yet. Run gloxi in a terminal once to download it."
+msgstr "Oraindik ez dago hizkuntza-eredurik. Exekutatu gloxi behin terminal batean deskargatzeko."
 
 #: src/gloxi/cli.py
 #, python-brace-format
-msgid ""
-"This computer is fast enough for a better model: {name}, {size}, licence "
-"{licence}, from {source}. It answers better, in Ukrainian too; Gloxi expects"
-" about {speed} tokens per second here. It will be kept in {folder}, next to "
-"the current model, and Gloxi will use it from the next start. Only the file "
-"is downloaded: nothing about you is sent."
-msgstr ""
-"Ordenagailu hau behar bezain azkarra da eredu hobe baterako: {name}, {size},"
-" {licence} lizentzia, {source} iturburutik. Hobeto erantzuten du, baita "
-"ukraineraz ere; Gloxik hemen segundoko {speed} token inguru espero ditu. "
-"{folder} karpetan gordeko da, oraingo ereduaren ondoan, eta Gloxik hurrengo "
-"abiotik aurrera erabiliko du. Fitxategia soilik deskargatzen da: ez da zuri "
-"buruzko ezer bidaltzen."
+msgid "This computer is fast enough for a better model: {name}, {size}, licence {licence}, from {source}. It answers better, in Ukrainian too; Gloxi expects about {speed} tokens per second here. It will be kept in {folder}, next to the current model, and Gloxi will use it from the next start. Only the file is downloaded: nothing about you is sent."
+msgstr "Ordenagailu hau behar bezain azkarra da eredu hobe baterako: {name}, {size}, {licence} lizentzia, {source} iturburutik. Hobeto erantzuten du, baita ukraineraz ere; Gloxik hemen segundoko {speed} token inguru espero ditu. {folder} karpetan gordeko da, oraingo ereduaren ondoan, eta Gloxik hurrengo abiotik aurrera erabiliko du. Fitxategia soilik deskargatzen da: ez da zuri buruzko ezer bidaltzen."
 
 #: src/gloxi/cli.py
-msgid ""
-"Without a language model Gloxi cannot answer. Run gloxi again when you want "
-"to download it."
-msgstr ""
-"Hizkuntza-eredurik gabe Gloxik ezin du erantzun. Exekutatu gloxi berriro "
-"deskargatu nahi duzunean."
+msgid "Without a language model Gloxi cannot answer. Run gloxi again when you want to download it."
+msgstr "Hizkuntza-eredurik gabe Gloxik ezin du erantzun. Exekutatu gloxi berriro deskargatu nahi duzunean."
 
 #: src/gloxi/cli.py
 #, python-brace-format
@@ -612,8 +515,7 @@ msgstr "hizkuntza-kodea (uk, en, es, pl, de, fr, it, ro, cs, lt)"
 
 #: src/gloxi/cli.py
 msgid "local OpenAI-compatible endpoint (default: llama-server)"
-msgstr ""
-"OpenAIrekin bateragarria den tokiko helbidea (lehenetsia: llama-server)"
+msgstr "OpenAIrekin bateragarria den tokiko helbidea (lehenetsia: llama-server)"
 
 #: src/gloxi/cli.py
 msgid "local model name to request"
@@ -735,11 +637,8 @@ msgstr "{path}: [{name}] taula bat izan behar da"
 
 #: src/gloxi/dropping.py
 #, python-brace-format
-msgid ""
-"Gloxi takes up to {n} files at a time, and no folders. Not taken: {names}."
-msgstr ""
-"Gloxik gehienez {n} fitxategi hartzen ditu aldi berean, eta karpetarik ez. "
-"Hartu gabeak: {names}."
+msgid "Gloxi takes up to {n} files at a time, and no folders. Not taken: {names}."
+msgstr "Gloxik gehienez {n} fitxategi hartzen ditu aldi berean, eta karpetarik ez. Hartu gabeak: {names}."
 
 #: src/gloxi/dropping.py
 #, python-brace-format
@@ -807,9 +706,7 @@ msgstr "Espero zena:"
 
 #: src/gloxi/feedback.py
 msgid "Gloxi stopped with an error recently. Add that crash report?"
-msgstr ""
-"Gloxi errore batekin gelditu da duela gutxi. Hutsegite-txosten hori gehituko"
-" dut?"
+msgstr "Gloxi errore batekin gelditu da duela gutxi. Hutsegite-txosten hori gehituko dut?"
 
 #: src/gloxi/feedback.py
 #, python-brace-format
@@ -817,13 +714,8 @@ msgid "Hidden before showing it here: {what}."
 msgstr "Hemen erakutsi aurretik ezkutatua: {what}."
 
 #: src/gloxi/feedback.py
-msgid ""
-"May I add what this computer is (system, processor, memory, graphics, "
-"models), as gloxi check shows it? Nothing personal."
-msgstr ""
-"Gehi dezaket zer ordenagailu den hau (sistema, prozesadorea, memoria, "
-"grafikoak, ereduak), gloxi check-ek erakusten duen bezala? Ezer pertsonalik "
-"ez."
+msgid "May I add what this computer is (system, processor, memory, graphics, models), as gloxi check shows it? Nothing personal."
+msgstr "Gehi dezaket zer ordenagailu den hau (sistema, prozesadorea, memoria, grafikoak, ereduak), gloxi check-ek erakusten duen bezala? Ezer pertsonalik ez."
 
 #: src/gloxi/feedback.py
 msgid "Never mind"
@@ -835,11 +727,8 @@ msgstr "Ireki inprimakia"
 
 #: src/gloxi/feedback.py
 #, python-brace-format
-msgid ""
-"Opening the form in your browser. Thank you! If it does not open: {url}"
-msgstr ""
-"Inprimakia zure nabigatzailean irekitzen. Eskerrik asko! Irekitzen ez bada: "
-"{url}"
+msgid "Opening the form in your browser. Thank you! If it does not open: {url}"
+msgstr "Inprimakia zure nabigatzailean irekitzen. Eskerrik asko! Irekitzen ez bada: {url}"
 
 #: src/gloxi/feedback.py
 msgid "Please answer 1 or 2."
@@ -862,24 +751,13 @@ msgid "Suggestion:"
 msgstr "Iradokizuna:"
 
 #: src/gloxi/feedback.py
-msgid ""
-"This is public: anyone can read it on GitHub, and you need a GitHub account "
-"to send it. The form opens in your browser, where you can still change "
-"everything; it is sent only when you press Create there."
-msgstr ""
-"Hau publikoa da: edonork irakur dezake GitHub-en, eta GitHub kontu bat behar"
-" duzu bidaltzeko. Inprimakia zure nabigatzailean irekitzen da, eta han "
-"oraindik dena alda dezakezu; han Create sakatzen duzunean soilik bidaltzen "
-"da."
+msgid "This is public: anyone can read it on GitHub, and you need a GitHub account to send it. The form opens in your browser, where you can still change everything; it is sent only when you press Create there."
+msgstr "Hau publikoa da: edonork irakur dezake GitHub-en, eta GitHub kontu bat behar duzu bidaltzeko. Inprimakia zure nabigatzailean irekitzen da, eta han oraindik dena alda dezakezu; han Create sakatzen duzunean soilik bidaltzen da."
 
 #: src/gloxi/feedback.py
 #, python-brace-format
-msgid ""
-"This sounds like a security problem. Please do not post it publicly: report "
-"it privately at {url}"
-msgstr ""
-"Segurtasun-arazo bat dirudi. Ez argitaratu publikoki: eman haren berri modu "
-"pribatuan hemen: {url}"
+msgid "This sounds like a security problem. Please do not post it publicly: report it privately at {url}"
+msgstr "Segurtasun-arazo bat dirudi. Ez argitaratu publikoki: eman haren berri modu pribatuan hemen: {url}"
 
 #: src/gloxi/feedback.py
 msgid "Title:"
@@ -999,8 +877,7 @@ msgstr "Gloxiri rol berri bat edo argibide berriak ematen saiatzen da."
 
 #: src/gloxi/gui/cards.py
 msgid "The check on this computer found text addressed to Gloxi."
-msgstr ""
-"Ordenagailu honetako egiaztapenak Gloxiri zuzendutako testua aurkitu du."
+msgstr "Ordenagailu honetako egiaztapenak Gloxiri zuzendutako testua aurkitu du."
 
 #: src/gloxi/gui/cards.py
 #, python-brace-format
@@ -1037,8 +914,7 @@ msgstr "Hodeia desaktibatuta: dena ordenagailu honetan geratzen da"
 
 #: src/gloxi/gui/controller.py
 msgid "Cloud on, masking is off: messages are NOT masked"
-msgstr ""
-"Hodeia aktibatuta, maskaratzea desaktibatuta: mezuak EZ dira maskaratzen"
+msgstr "Hodeia aktibatuta, maskaratzea desaktibatuta: mezuak EZ dira maskaratzen"
 
 #: src/gloxi/gui/controller.py
 msgid "Cloud on, private data is masked"
@@ -1070,8 +946,7 @@ msgstr "Gloxi, iritzia"
 msgid "Local"
 msgstr "Tokikoa"
 
-#: src/gloxi/gui/controller.py src/gloxi/gui/remote.py
-#: src/gloxi/gui/switcher.py
+#: src/gloxi/gui/controller.py src/gloxi/gui/remote.py src/gloxi/gui/switcher.py
 msgid "On this computer"
 msgstr "Ordenagailu honetan"
 
@@ -1085,8 +960,7 @@ msgstr "Hodeia desaktibatuta dago ezarpenetan."
 
 #: src/gloxi/gui/controller.py
 msgid "The local model is not running. Start llama-server and try again."
-msgstr ""
-"Tokiko eredua ez dago martxan. Abiarazi llama-server eta saiatu berriro."
+msgstr "Tokiko eredua ez dago martxan. Abiarazi llama-server eta saiatu berriro."
 
 #: src/gloxi/gui/controller.py
 #, python-brace-format
@@ -1133,11 +1007,8 @@ msgid "Gloxi"
 msgstr "Gloxi"
 
 #: src/gloxi/gui/remote.py
-msgid ""
-"Gloxi is not reachable: its service is not running. Try again in a moment."
-msgstr ""
-"Gloxi ez dago eskuragarri: bere zerbitzua ez dago martxan. Saiatu berriro "
-"une batean."
+msgid "Gloxi is not reachable: its service is not running. Try again in a moment."
+msgstr "Gloxi ez dago eskuragarri: bere zerbitzua ez dago martxan. Saiatu berriro une batean."
 
 #: src/gloxi/gui/remote.py
 msgid "Gloxi is open in another window."
@@ -1158,8 +1029,7 @@ msgstr "Hodeian"
 #: src/gloxi/gui/switcher.py
 #, python-brace-format
 msgid "Model changed to «{model}» · it answers from the next message"
-msgstr ""
-"Eredua «{model}» eredura aldatu da · hurrengo mezutik aurrera erantzungo du"
+msgstr "Eredua «{model}» eredura aldatu da · hurrengo mezutik aurrera erantzungo du"
 
 #: src/gloxi/gui/switcher.py
 msgid "Turned off in the settings"
@@ -1246,33 +1116,20 @@ msgid "Folders Gloxi may use"
 msgstr "Gloxik erabil ditzakeen karpetak"
 
 #: src/gloxi/gui/window.py
-msgid ""
-"Gloxi can use only the programs you turn on here. Sandro asks you before "
-"turning one on, and every action still goes through it."
-msgstr ""
-"Gloxik hemen aktibatzen dituzun programak soilik erabil ditzake. Sandrok "
-"galdetu egiten dizu bat aktibatu aurretik, eta ekintza bakoitzak Sandrotik "
-"pasatzen jarraitzen du."
+msgid "Gloxi can use only the programs you turn on here. Sandro asks you before turning one on, and every action still goes through it."
+msgstr "Gloxik hemen aktibatzen dituzun programak soilik erabil ditzake. Sandrok galdetu egiten dizu bat aktibatu aurretik, eta ekintza bakoitzak Sandrotik pasatzen jarraitzen du."
 
 #: src/gloxi/gui/window.py
 msgid "Gloxi cannot read dropped files here yet."
 msgstr "Hemen Gloxik ezin ditu oraindik arrastatutako fitxategiak irakurri."
 
 #: src/gloxi/gui/window.py
-msgid ""
-"Gloxi sees only the folders you choose here, and every action in them goes "
-"through Sandro, which asks you first."
-msgstr ""
-"Gloxik hemen aukeratzen dituzun karpetak soilik ikusten ditu, eta haietako "
-"ekintza bakoitza Sandrotik pasatzen da, eta hark lehenik galdetzen dizu."
+msgid "Gloxi sees only the folders you choose here, and every action in them goes through Sandro, which asks you first."
+msgstr "Gloxik hemen aukeratzen dituzun karpetak soilik ikusten ditu, eta haietako ekintza bakoitza Sandrotik pasatzen da, eta hark lehenik galdetzen dizu."
 
 #: src/gloxi/gui/window.py
-msgid ""
-"Gloxi stays at the right edge; windows make room. Super+G opens and closes "
-"it"
-msgstr ""
-"Gloxi eskuineko ertzean geratzen da; leihoek lekua uzten diote. Super+G "
-"teklek ireki eta ixten dute"
+msgid "Gloxi stays at the right edge; windows make room. Super+G opens and closes it"
+msgstr "Gloxi eskuineko ertzean geratzen da; leihoek lekua uzten diote. Super+G teklek ireki eta ixten dute"
 
 #: src/gloxi/gui/window.py
 msgid "How can I help?"
@@ -1300,9 +1157,7 @@ msgstr "Elkarrizketa berria"
 
 #: src/gloxi/gui/window.py
 msgid "No folders yet: Gloxi cannot see any of your files."
-msgstr ""
-"Oraindik ez dago karpetarik: Gloxik ezin du zure fitxategietako bat ere "
-"ikusi."
+msgstr "Oraindik ez dago karpetarik: Gloxik ezin du zure fitxategietako bat ere ikusi."
 
 #: src/gloxi/gui/window.py
 msgid "No programs for Gloxi are installed."
@@ -1360,8 +1215,7 @@ msgstr "Sandrok ezin izan du berrabiarazi: {why}"
 
 #: src/gloxi/gui/window.py
 msgid "Sandro found something suspicious in how the program describes them."
-msgstr ""
-"Sandrok zerbait susmagarria aurkitu du programak nola deskribatzen dituen."
+msgstr "Sandrok zerbait susmagarria aurkitu du programak nola deskribatzen dituen."
 
 #: src/gloxi/gui/window.py
 msgid "Send"
@@ -1429,12 +1283,8 @@ msgid "The app {app} is not installed."
 msgstr "{app} aplikazioa ez dago instalatuta."
 
 #: src/gloxi/gui/window.py
-msgid ""
-"The cloud model does not see the earlier messages of this conversation. Send"
-" them too, so that it knows the context?"
-msgstr ""
-"Hodeiko ereduak ez ditu ikusten elkarrizketa honetako aurreko mezuak. Horiek"
-" ere bidaliko ditugu, testuingurua ezagut dezan?"
+msgid "The cloud model does not see the earlier messages of this conversation. Send them too, so that it knows the context?"
+msgstr "Hodeiko ereduak ez ditu ikusten elkarrizketa honetako aurreko mezuak. Horiek ere bidaliko ditugu, testuingurua ezagut dezan?"
 
 #: src/gloxi/gui/window.py
 msgid "The earlier messages stay on this computer."
@@ -1470,21 +1320,16 @@ msgid "Gloxi checks whether it may reach the internet."
 msgstr "Gloxik egiaztatzen du internetera konekta daitekeen."
 
 #: src/gloxi/network.py
-msgid ""
-"Gloxi may not connect to the internet, so the cloud model cannot answer."
-msgstr ""
-"Gloxi ezin da internetera konektatu, beraz hodeiko ereduak ezin du erantzun."
+msgid "Gloxi may not connect to the internet, so the cloud model cannot answer."
+msgstr "Gloxi ezin da internetera konektatu, beraz hodeiko ereduak ezin du erantzun."
 
 #: src/gloxi/network.py
 msgid "Gloxi needs the internet to send your message to the cloud model."
 msgstr "Gloxik internet behar du zure mezua hodeiko eredura bidaltzeko."
 
 #: src/gloxi/network.py
-msgid ""
-"Sandro is not running, so Gloxi cannot connect to the internet for the "
-"cloud."
-msgstr ""
-"Sandro ez dago martxan, beraz Gloxi ezin da internetera konektatu hodeirako."
+msgid "Sandro is not running, so Gloxi cannot connect to the internet for the cloud."
+msgstr "Sandro ez dago martxan, beraz Gloxi ezin da internetera konektatu hodeirako."
 
 #: src/gloxi/network.py
 msgid "The cloud is turned off."
@@ -1507,12 +1352,8 @@ msgid "You turned this program on in Gloxi's settings"
 msgstr "Programa hau Gloxiren ezarpenetan aktibatu duzu"
 
 #: src/gloxi/router.py
-msgid ""
-"Note: the cloud model changed some masked values, so they could not be put "
-"back. Check the answer before you use it."
-msgstr ""
-"Kontuz: hodeiko ereduak maskaratutako balio batzuk aldatu ditu, beraz ezin "
-"izan dira berrezarri. Berrikusi erantzuna erabili aurretik."
+msgid "Note: the cloud model changed some masked values, so they could not be put back. Check the answer before you use it."
+msgstr "Kontuz: hodeiko ereduak maskaratutako balio batzuk aldatu ditu, beraz ezin izan dira berrezarri. Berrikusi erantzuna erabili aurretik."
 
 #: src/gloxi/tools.py
 #, python-brace-format
@@ -1540,8 +1381,7 @@ msgstr "Entzuten… hitz egin orain."
 
 #: src/gloxi/voice/cli.py src/gloxi/voice/session.py
 msgid "Not downloaded. Gloxi will ask when you use voice again."
-msgstr ""
-"Ez da deskargatu. Gloxik galdetuko dizu ahotsa berriro erabiltzen duzunean."
+msgstr "Ez da deskargatu. Gloxik galdetuko dizu ahotsa berriro erabiltzen duzunean."
 
 #: src/gloxi/voice/cli.py src/gloxi/voice/session.py
 msgid "The download was cancelled."
@@ -1675,11 +1515,8 @@ msgid "password hidden"
 msgstr "pasahitza ezkutatuta"
 
 #: src/gloxi/vpn_intro.py
-msgid ""
-"All right. I will ask once more in a week. You can also type /vpn any time."
-msgstr ""
-"Ados. Astebete barru galdetuko dizut berriro. /vpn ere idatz dezakezu nahi "
-"duzunean."
+msgid "All right. I will ask once more in a week. You can also type /vpn any time."
+msgstr "Ados. Astebete barru galdetuko dizut berriro. /vpn ere idatz dezakezu nahi duzunean."
 
 #: src/gloxi/vpn_intro.py
 msgid "All right. Type /vpn when you want to go on."
@@ -1702,34 +1539,16 @@ msgid "Gloxi checks whether the VPN is connected"
 msgstr "Gloxik egiaztatzen du VPNa konektatuta dagoen"
 
 #: src/gloxi/vpn_intro.py
-msgid ""
-"I am opening Proton's sign-up page. You can create the account with a Proton"
-" address, without another email. Then sign in in the Proton VPN app that I "
-"open next, press Connect and tell me when it is connected."
-msgstr ""
-"Protonen izen-emate orria irekitzen ari naiz. Kontua Proton helbide batekin "
-"sor dezakezu, beste posta elektronikorik gabe. Gero hasi saioa jarraian "
-"irekiko dudan Proton VPN aplikazioan, sakatu «Connect» eta esan iezadazu "
-"konektatuta dagoenean."
+msgid "I am opening Proton's sign-up page. You can create the account with a Proton address, without another email. Then sign in in the Proton VPN app that I open next, press Connect and tell me when it is connected."
+msgstr "Protonen izen-emate orria irekitzen ari naiz. Kontua Proton helbide batekin sor dezakezu, beste posta elektronikorik gabe. Gero hasi saioa jarraian irekiko dudan Proton VPN aplikazioan, sakatu «Connect» eta esan iezadazu konektatuta dagoenean."
 
 #: src/gloxi/vpn_intro.py
-msgid ""
-"I am opening the Mullvad app. Enter your account number or activation code "
-"there, not here: I do not see it and do not keep it. Then press Connect and "
-"tell me when it is connected."
-msgstr ""
-"Mullvad aplikazioa irekitzen ari naiz. Idatzi han zure kontu-zenbakia edo "
-"aktibazio-kodea, ez hemen: nik ez dut ikusten ez gordetzen. Gero sakatu "
-"«Connect» eta esan iezadazu konektatuta dagoenean."
+msgid "I am opening the Mullvad app. Enter your account number or activation code there, not here: I do not see it and do not keep it. Then press Connect and tell me when it is connected."
+msgstr "Mullvad aplikazioa irekitzen ari naiz. Idatzi han zure kontu-zenbakia edo aktibazio-kodea, ez hemen: nik ez dut ikusten ez gordetzen. Gero sakatu «Connect» eta esan iezadazu konektatuta dagoenean."
 
 #: src/gloxi/vpn_intro.py
-msgid ""
-"I am opening the Proton VPN app. Sign in there, not here: I do not see your "
-"password. Then press Connect and tell me when it is connected."
-msgstr ""
-"Proton VPN aplikazioa irekitzen ari naiz. Hasi saioa han, ez hemen: nik ez "
-"dut zure pasahitza ikusten. Gero sakatu «Connect» eta esan iezadazu "
-"konektatuta dagoenean."
+msgid "I am opening the Proton VPN app. Sign in there, not here: I do not see your password. Then press Connect and tell me when it is connected."
+msgstr "Proton VPN aplikazioa irekitzen ari naiz. Hasi saioa han, ez hemen: nik ez dut zure pasahitza ikusten. Gero sakatu «Connect» eta esan iezadazu konektatuta dagoenean."
 
 #: src/gloxi/vpn_intro.py
 #, python-brace-format
@@ -1737,32 +1556,20 @@ msgid "I could not continue: {why}. We can go on later: type /vpn."
 msgstr "Ezin izan dut jarraitu: {why}. Geroago jarrai dezakegu: idatzi /vpn."
 
 #: src/gloxi/vpn_intro.py
-msgid ""
-"I do not see a VPN connection yet. Press Connect in the app, wait a few "
-"seconds and tell me again."
-msgstr ""
-"Oraindik ez dut VPN konexiorik ikusten. Sakatu «Connect» aplikazioan, "
-"itxaron segundo batzuk eta esan berriro."
+msgid "I do not see a VPN connection yet. Press Connect in the app, wait a few seconds and tell me again."
+msgstr "Oraindik ez dut VPN konexiorik ikusten. Sakatu «Connect» aplikazioan, itxaron segundo batzuk eta esan berriro."
 
 #: src/gloxi/vpn_intro.py
 msgid "I have a Mullvad account number or code"
 msgstr "Mullvad kontu-zenbaki edo kode bat daukat"
 
 #: src/gloxi/vpn_intro.py
-msgid ""
-"One more step in the Mullvad app: in its settings turn on “Auto-connect”, so"
-" the VPN comes up by itself."
-msgstr ""
-"Urrats bat gehiago Mullvad aplikazioan: bere ezarpenetan aktibatu «Auto-"
-"connect» (konexio automatikoa), VPNa bere kabuz aktiba dadin."
+msgid "One more step in the Mullvad app: in its settings turn on “Auto-connect”, so the VPN comes up by itself."
+msgstr "Urrats bat gehiago Mullvad aplikazioan: bere ezarpenetan aktibatu «Auto-connect» (konexio automatikoa), VPNa bere kabuz aktiba dadin."
 
 #: src/gloxi/vpn_intro.py
-msgid ""
-"One more step in the Proton VPN app: in its settings turn on “Connect at "
-"startup”, so the VPN comes up by itself."
-msgstr ""
-"Urrats bat gehiago Proton VPN aplikazioan: bere ezarpenetan aktibatu "
-"«Connect at startup» (konektatu abiaraztean), VPNa bere kabuz aktiba dadin."
+msgid "One more step in the Proton VPN app: in its settings turn on “Connect at startup”, so the VPN comes up by itself."
+msgstr "Urrats bat gehiago Proton VPN aplikazioan: bere ezarpenetan aktibatu «Connect at startup» (konektatu abiaraztean), VPNa bere kabuz aktiba dadin."
 
 #: src/gloxi/vpn_intro.py
 msgid "Sign in to Proton VPN"
@@ -1770,19 +1577,11 @@ msgstr "Hasi saioa Proton VPN-n"
 
 #: src/gloxi/vpn_intro.py
 msgid "Start Mullvad VPN and keep its service on after a restart"
-msgstr ""
-"Abiarazi Mullvad VPN eta mantendu bere zerbitzua aktibo berrabiarazi ondoren"
+msgstr "Abiarazi Mullvad VPN eta mantendu bere zerbitzua aktibo berrabiarazi ondoren"
 
 #: src/gloxi/vpn_intro.py
-msgid ""
-"The VPN is connected. Shall I turn on the kill switch? Then nothing leaves "
-"this computer outside the VPN: if the VPN drops, the internet stops until it"
-" is back. Turning it off later always asks you first."
-msgstr ""
-"VPNa konektatuta dago. Larrialdiko etengailua aktibatuko dut? Horrela ez da "
-"ezer aterako ordenagailu honetatik VPNtik kanpo: VPNa erortzen bada, "
-"internet gelditu egingo da itzuli arte. Geroago desaktibatzeko beti "
-"galdetuko dizut lehenik."
+msgid "The VPN is connected. Shall I turn on the kill switch? Then nothing leaves this computer outside the VPN: if the VPN drops, the internet stops until it is back. Turning it off later always asks you first."
+msgstr "VPNa konektatuta dago. Larrialdiko etengailua aktibatuko dut? Horrela ez da ezer aterako ordenagailu honetatik VPNtik kanpo: VPNa erortzen bada, internet gelditu egingo da itzuli arte. Geroago desaktibatzeko beti galdetuko dizut lehenik."
 
 #: src/gloxi/vpn_intro.py
 msgid "The kill switch is on."
@@ -1790,9 +1589,7 @@ msgstr "Larrialdiko etengailua aktibatuta dago."
 
 #: src/gloxi/vpn_intro.py
 msgid "The kill switch stays off. You can turn it on any time: type /vpn."
-msgstr ""
-"Larrialdiko etengailua desaktibatuta dago oraindik. Nahi duzunean aktiba "
-"dezakezu: idatzi /vpn."
+msgstr "Larrialdiko etengailua desaktibatuta dago oraindik. Nahi duzunean aktiba dezakezu: idatzi /vpn."
 
 #: src/gloxi/vpn_intro.py
 msgid "Turn on the VPN kill switch"
@@ -1811,16 +1608,5 @@ msgid "You chose this while installing Vilna."
 msgstr "Hau aukeratu zenuen Vilna instalatzean."
 
 #: src/gloxi/vpn_intro.py
-msgid ""
-"Your connection is already protected: Vilna encrypts DNS, so the network you"
-" are on does not see which sites you look up. Do you want even more "
-"protection with a VPN? It also hides the rest of your traffic from that "
-"network (a cafe, a hotel) and your address from websites. The VPN provider "
-"sees where you go, so I only suggest proven ones."
-msgstr ""
-"Zure konexioa babestuta dago jada: Vilnak DNSa zifratzen du, beraz zauden "
-"sareak ez du ikusten zein gune bilatzen dituzun. Babes gehiago nahi duzu VPN"
-" batekin? Zure gainerako trafikoa ere ezkutatzen dio sare horri (kafetegi "
-"bat, hotel bat), eta zure helbidea webguneei. VPN hornitzaileak ikusten du "
-"nora zoazen; horregatik, konfiantza frogatuko hornitzaileak soilik "
-"proposatzen dizkizut."
+msgid "Your connection is already protected: Vilna encrypts DNS, so the network you are on does not see which sites you look up. Do you want even more protection with a VPN? It also hides the rest of your traffic from that network (a cafe, a hotel) and your address from websites. The VPN provider sees where you go, so I only suggest proven ones."
+msgstr "Zure konexioa babestuta dago jada: Vilnak DNSa zifratzen du, beraz zauden sareak ez du ikusten zein gune bilatzen dituzun. Babes gehiago nahi duzu VPN batekin? Zure gainerako trafikoa ere ezkutatzen dio sare horri (kafetegi bat, hotel bat), eta zure helbidea webguneei. VPN hornitzaileak ikusten du nora zoazen; horregatik, konfiantza frogatuko hornitzaileak soilik proposatzen dizkizut."

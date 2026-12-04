@@ -173,7 +173,7 @@ def _ask_with_own(server: ScriptedLlamaServer, prompt: str) -> str:
 
 def test_file_tools_offers_and_runs_them_without_the_security_layer():
     """Needs the proposed tools.py change; skipped on an unchanged main."""
-    pytest.importorskip("herkos")
+    pytest.importorskip("sandro")
     from test_tools import tools
 
     t = tools()
@@ -196,7 +196,7 @@ def test_file_tools_offers_and_runs_them_without_the_security_layer():
 
 def test_conversation_answers_the_bench_tasks_through_the_own_functions():
     """Needs the proposed chat.py / tools.py change; skipped on an unchanged main."""
-    pytest.importorskip("herkos")
+    pytest.importorskip("sandro")
     from test_tools import Connector, conversation, tools
 
     t = tools(Connector())

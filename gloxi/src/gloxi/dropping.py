@@ -2,7 +2,7 @@
 """Files dropped on Gloxi (roadmap 1.2, R-3; decision of 2026-12-04).
 
 Dropping a file on the window is the person's permission for Gloxi to read
-that one file, until the conversation ends: Herkos gets it in ``read_files``
+that one file, until the conversation ends: Sandro gets it in ``read_files``
 and lets the files tool read it, nothing beside it and no other operation.
 Gloxi does not read it itself: it puts a request in the input field, and the
 person sends it or changes it.

@@ -2,7 +2,7 @@
 
 - Стан: Пропозиція; строк варіанта А погоджено (Denys, 2026-11-04: у Gloxi 0.2), решта чекає рішення
 - Дата: 2026-11-04
-- Пов'язано: [roadmap](../roadmap.md) розд. 2.3, 4, [ADR 0004](0004-local-model-engine.md), [ADR 0005](0005-gloxi-herkos-channel.md), [ADR 0008](0008-default-local-model.md), [ADR 0013](0013-herkos-rust.md), [`permissions.md`](../../herkos/docs/permissions.md) розд. 4, 8, 9.5, [Flatpak Gloxi](../../gloxi/flatpak/io.github.stdenis1980.Gloxi.yml)
+- Пов'язано: [roadmap](../roadmap.md) розд. 2.3, 4, [ADR 0004](0004-local-model-engine.md), [ADR 0005](0005-gloxi-sandro-channel.md), [ADR 0008](0008-default-local-model.md), [ADR 0013](0013-sandro-rust.md), [`permissions.md`](../../sandro/docs/permissions.md) розд. 4, 8, 9.5, [Flatpak Gloxi](../../gloxi/flatpak/io.github.stdenis1980.Gloxi.yml)
 
 ## Контекст
 

@@ -54,7 +54,7 @@
   <categories>
     <category>Development</category>
     <!-- The Artificial Intelligence category of the Vilna store
-         (obs/packages/gnome-software/vilna-ai-category.py). -->
+         (obs/packages/gnome-software/vilna-store-sections.py). -->
     <category>ArtificialIntelligence</category>
   </categories>
   <keywords>

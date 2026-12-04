@@ -19,7 +19,7 @@ Vilna es un sistema operativo Linux libre para toda Europa, con un asistente de 
 
 - **Base:** primero openSUSE Aeon (GNOME), más adelante Kalpa (KDE). El sistema es inmutable, las actualizaciones son transaccionales y se pueden revertir con instantáneas de btrfs. La alternativa de reserva es Fedora Atomic (bootc).
 - **Gloxi** es el asistente. Funciona como servicio del sistema, trabaja con archivos, aplicaciones y ajustes, lleva tu calendario y te ayuda a organizar el tiempo. Nunca toca el sistema directamente.
-- **Sandro** es la capa de seguridad. Cada acción que Gloxi quiere realizar pasa por una única puerta de permisos, que comprueba el nivel de riesgo, te pregunta cuando hace falta y escribe un registro que no se puede alterar sin que se note. Incluye además un filtro contra la inyección de instrucciones (Keros) y la posibilidad de deshacer acciones mediante el registro y las instantáneas (Mitos). Especificación: [`herkos/docs/permissions.md`](herkos/docs/permissions.md).
+- **Sandro** es la capa de seguridad. Cada acción que Gloxi quiere realizar pasa por una única puerta de permisos, que comprueba el nivel de riesgo, te pregunta cuando hace falta y escribe un registro que no se puede alterar sin que se note. Incluye además un filtro contra la inyección de instrucciones (Keros) y la posibilidad de deshacer acciones mediante el registro y las instantáneas (Mitos). Especificación: [`sandro/docs/permissions.md`](sandro/docs/permissions.md).
 - **Pasarela de privacidad.** Antes de que algo salga hacia un modelo en la nube, los datos personales (correos, teléfonos, IBAN, números de documentos, claves y contraseñas) se sustituyen en tu dispositivo por marcadores como `[EMAIL_1]`, y los valores reales se restituyen en la respuesta.
 - **Herramientas:** servidores MCP para archivos, aplicaciones, ajustes, calendario CalDAV y correo IMAP.
 - **Modelos.** Un enrutador envía las peticiones privadas y sencillas a un modelo local pequeño, y las complejas a la nube solo si activas la nube y das tu propia clave. El modelo local por defecto es Qwen3 4B ([ADR 0008](docs/adr/0008-default-local-model.md)); se puede sustituir por cualquier servidor compatible con OpenAI.
@@ -63,7 +63,7 @@ Es un monorrepositorio: cada componente vive en su propia carpeta de primer nive
 | Carpeta | Contenido |
 | --- | --- |
 | [`gloxi/`](gloxi/) | El asistente Gloxi: chat en terminal, ventana GTK, enrutador de modelos, cliente de la herramienta de archivos |
-| [`herkos/`](herkos/) | Capa de seguridad: puerta de permisos, Keros, Mitos. Sandro-lite (Python) para Gloxi 0.1 |
+| [`sandro/`](sandro/) | Capa de seguridad: puerta de permisos, Keros, Mitos. Sandro-lite (Python) para Gloxi 0.1 |
 | [`privacy-gateway/`](privacy-gateway/) | Biblioteca de la pasarela de privacidad: enmascaramiento reversible en el dispositivo (Apache-2.0) |
 | [`mcp/`](mcp/) | Servidores MCP de herramientas, empezando por archivos (Apache-2.0) |
 | [`sdk/`](sdk/) | SDK para desarrolladores externos (Apache-2.0) |

@@ -98,7 +98,7 @@ def test_picks_come_from_the_file_that_gnome_software_reads(tmp_path):
         capture_output=True,
     )
     picks = read_picks([out / "vilna-software-picks.xml", tmp_path / "missing.xml"])
-    assert picks["org.mozilla.firefox"] == "work"  # a default app: only Vilna::Pick
+    assert picks["org.mozilla.firefox"] == "internet"  # a default app: only Vilna::Pick
     assert len(picks) >= 30
     assert all(is_app_id(a) for a in picks)
 
@@ -279,7 +279,7 @@ def test_hints_never_raise_an_operation_above_its_manifest_level():
     # before every search (seen in a VM, 2026-11-13).
     import tomllib
 
-    manifest = REPO / "herkos/src/herkos/manifests/org.vilna.mcp.apps.toml"
+    manifest = REPO / "sandro/src/sandro/manifests/org.vilna.mcp.apps.toml"
     if not manifest.exists():
         pytest.skip("the Sandro manifest is not in this tree (rpm build)")
     ops = tomllib.loads(manifest.read_text())["operations"]

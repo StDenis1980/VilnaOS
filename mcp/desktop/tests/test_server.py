@@ -13,7 +13,7 @@ from fakes import FakeBus, FakeNode
 
 from vilna_mcp_desktop import atspi, desktop, portals
 
-MANIFESTS = Path(__file__).resolve().parents[3] / "herkos" / "src" / "herkos" / "manifests"
+MANIFESTS = Path(__file__).resolve().parents[3] / "sandro" / "src" / "sandro" / "manifests"
 if not MANIFESTS.is_dir():
     # The package's own tarball (OBS) has no Sandro next to it.
     pytest.skip("needs the Sandro manifests of the repository", allow_module_level=True)

@@ -36,7 +36,7 @@ from gloxi.llm import ChatClient
 from gloxi.router import Router
 from gloxi.tools import MAIL_TOOL, MAX_RESULT_CHARS, FileTools
 
-pytest.importorskip("herkos.client")
+pytest.importorskip("sandro.client")
 
 DOC = "/home/u/Documents/notes.txt"
 DOCS = "/home/u/Documents"

@@ -97,7 +97,7 @@ test('a Gloxi notification becomes one line in the panel; an empty one none', ()
 test('only Gloxi\'s own notification source counts', () => {
     assert.ok(isGloxiSource('io.github.stdenis1980.Gloxi'));
     assert.ok(isGloxiSource('io.github.stdenis1980.Gloxi.desktop'));
-    for (const other of ['io.github.stdenis1980.Gloxi.HerkosDialog', 'org.gnome.Calendar', null, undefined, 5])
+    for (const other of ['io.github.stdenis1980.Gloxi.SandroDialog', 'org.gnome.Calendar', null, undefined, 5])
         assert.ok(!isGloxiSource(other), String(other));
 });
 

@@ -6,7 +6,7 @@
 #
 
 Name:           patterns-vilna
-Version:        0.22
+Version:        0.23
 Release:        0
 Summary:        Patterns for Vilna OS
 License:        GPL-3.0-or-later
@@ -34,10 +34,10 @@ Requires:       Vilna-release
 Requires:       openSUSE-repos-Tumbleweed
 Requires:       distribution-logos-Vilna
 Requires:       vilna-presets
-Requires:       herkos
-Requires:       herkos-agent
+Requires:       sandro
+Requires:       sandro-agent
 # Programs Gloxi may use (Tinta Office); each stays off until turned on.
-Requires:       herkos-manifests
+Requires:       sandro-manifests
 Requires:       gloxi
 Requires:       gloxi-session
 # The model weights, so the installer and the first talk work offline (ADR 0006).
@@ -174,6 +174,8 @@ Requires:       fprintd
 # After a fingerprint login the «Login» keyring opens with a key sealed in
 # the TPM, when the person turns it on (Denys, 2026-12-01).
 Requires:       vilna-keyring-tpm
+# Testers tell us their hardware with it (docs/hardware.md).
+Requires:       vilna-hw-report
 Requires:       gnome-software
 Requires:       wget
 Requires:       gnome-initial-setup

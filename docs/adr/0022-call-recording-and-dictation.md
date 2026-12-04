@@ -2,7 +2,7 @@
 
 - Стан: Прийнято (Denys, 2026-11-09)
 - Дата: 2026-11-09
-- Пов'язано: [ADR 0015](0015-gloxi-voice.md) (голос), [ADR 0008](0008-default-local-model.md) (модель), [ADR 0011](0011-default-office-suite.md) (Tinta Office), [ADR 0013](0013-herkos-rust.md) (системний Sandro), [ADR 0019](0019-messengers.md) (месенджери), [`permissions.md`](../../herkos/docs/permissions.md) розд. 4, 5, 6, 8, [roadmap](../roadmap.md) розд. 1 і 5
+- Пов'язано: [ADR 0015](0015-gloxi-voice.md) (голос), [ADR 0008](0008-default-local-model.md) (модель), [ADR 0011](0011-default-office-suite.md) (Tinta Office), [ADR 0013](0013-sandro-rust.md) (системний Sandro), [ADR 0019](0019-messengers.md) (месенджери), [`permissions.md`](../../sandro/docs/permissions.md) розд. 4, 5, 6, 8, [roadmap](../roadmap.md) розд. 1 і 5
 
 ## Контекст
 

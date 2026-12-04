@@ -476,13 +476,13 @@ def backup_intro(enabled: bool) -> BackupIntro | None:
 
     The Flatpak has no backup tool (backups are part of Vilna), so no talk there.
     """
-    from gloxi.herkos_local import in_flatpak
+    from gloxi.sandro_local import in_flatpak
 
     if not enabled or in_flatpak():
         return None
     try:
-        from herkos.client import HerkosClient
-        from herkos.config import ConfigError, socket_path
+        from sandro.client import SandroClient
+        from sandro.config import ConfigError, socket_path
     except ImportError:
         return None
     try:
@@ -499,7 +499,7 @@ def backup_intro(enabled: bool) -> BackupIntro | None:
 
     def request(operation: str, arguments: dict, reason: str, resources: list) -> dict:
         if not client:
-            client.append(HerkosClient.connect(sock))
+            client.append(SandroClient.connect(sock))
         return client[0].request_action(
             tool=BACKUP_TOOL,
             operation=operation,

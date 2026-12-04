@@ -35,7 +35,7 @@ The MCP server "mail" of Vilna OS (ADR 0030) reads the mail of the accounts
 in GNOME Online Accounts over IMAP, saves drafts and sends over SMTP, only
 over encrypted connections. Sandro asks the person before every message
 that goes out, showing all of it.
-Only Sandro starts it (vilna-mcp-mail@.service in the herkos package),
+Only Sandro starts it (vilna-mcp-mail@.service in the sandro package),
 as the person.
 
 %prep

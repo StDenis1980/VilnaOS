@@ -445,7 +445,7 @@ class HeadingRules(unittest.TestCase):
         report = build(
             {
                 "README.md": "# SBOM\n# Оцінка ризиків\n# Декларація відповідності\n",
-                "herkos/docs/protocol.md": "# Support period\n",
+                "sandro/docs/protocol.md": "# Support period\n",
                 "tools/readme.md": "# Harmonised standards\n",
             }
         )

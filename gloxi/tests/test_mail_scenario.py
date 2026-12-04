@@ -7,7 +7,7 @@ with its calls: the mail and calendar functions are offered for a message in
 any of the ten languages, the calls reach Sandro in order with the
 conversation's turn, the email reaches the model only inside Keros's
 boundaries, and nothing is sent. Sandro's side, the questions it asks at each
-step, is herkosd's test ``the_email_to_event_to_answer_scenario_asks_at_each_change``.
+step, is sandrod's test ``the_email_to_event_to_answer_scenario_asks_at_each_change``.
 """
 
 import json
@@ -15,7 +15,7 @@ import json
 import pytest
 from fake_server import ScriptedLlamaServer
 from helpers import ask
-from test_tools import Connector, FakeHerkos, args, conversation, external
+from test_tools import Connector, FakeSandro, args, conversation, external
 
 from gloxi import mail_flow
 from gloxi.bench import _lang_ok
@@ -33,7 +33,7 @@ from gloxi.bench.mail_scenario import (
 )
 from gloxi.tools import CALENDAR_TOOL, MAIL_TOOL, FileTools
 
-pytest.importorskip("herkos")
+pytest.importorskip("sandro")
 
 # What a model needs for the scenario: one way to find the email, the email,
 # the event and the draft.
@@ -46,7 +46,7 @@ def mail_scenario_subject(lang):
 
 
 def offered(listed, text):
-    t = FileTools(Connector(FakeHerkos(listed=FakeHerkos.LISTED + listed)), [])
+    t = FileTools(Connector(FakeSandro(listed=FakeSandro.LISTED + listed)), [])
     t.definitions()  # as warm() does before the first message
     return {d["function"]["name"] for d in t.definitions(text)}
 
@@ -174,7 +174,7 @@ def valencian(monkeypatch, lang):
 
 
 def flow(lang, *turns, listed=None):
-    mailbox = Mailbox(lang, listed or FakeHerkos.LISTED + vilna_programs())
+    mailbox = Mailbox(lang, listed or FakeSandro.LISTED + vilna_programs())
     server = ScriptedLlamaServer(*turns)
     conv = conversation(server, FileTools(Connector(mailbox), []))
     conv.tools.definitions()
@@ -207,14 +207,14 @@ def test_without_the_calendar_the_model_does_it_alone():
 
 
 def listing(programs):
-    t = FileTools(Connector(FakeHerkos(listed=FakeHerkos.LISTED + programs)), [])
+    t = FileTools(Connector(FakeSandro(listed=FakeSandro.LISTED + programs)), [])
     t.definitions()  # as warm() does before the first message
     return t
 
 
 @pytest.mark.parametrize("lang", list(REQUESTS))
 @pytest.mark.parametrize("phrasing", [0, 1])
-def test_the_fixed_steps_go_through_herkos_and_send_nothing(monkeypatch, lang, phrasing):
+def test_the_fixed_steps_go_through_sandro_and_send_nothing(monkeypatch, lang, phrasing):
     valencian(monkeypatch, lang)
     request = REQUESTS[lang][phrasing]
     mailbox, server, conv = flow(lang, {"uid": 41}, facts(lang))
@@ -312,7 +312,7 @@ def test_a_refused_event_still_gets_the_draft():
 
 
 @pytest.mark.parametrize("code", ["denied_user", "denied_timeout", "denied_error"])
-def test_a_read_herkos_did_not_run_is_not_no_email(code):
+def test_a_read_sandro_did_not_run_is_not_no_email(code):
     # The VM check (2026-11-24): a "no", no answer in time, or a window that
     # never showed, and Gloxi said there was no such email.
     mailbox, _, conv = flow("uk", {"uid": 41})
@@ -384,7 +384,7 @@ def report_of(lang, calls):
 def test_gloxi_fills_the_account_and_in_reply_to_a_model_left_out():
     # What Qwen3 4B and Ministral 3 8B did on KLX (2026-11-23): no
     # list_accounts, an account made up or none, and no in_reply_to.
-    mailbox = Mailbox("uk", FakeHerkos.LISTED + vilna_programs())
+    mailbox = Mailbox("uk", FakeSandro.LISTED + vilna_programs())
     made_up = {k: v for k, v in draft("uk").items() if k != "in_reply_to"}
     made_up["account"] = "user@example.com"
     server = ScriptedLlamaServer(
@@ -401,7 +401,7 @@ def test_gloxi_fills_the_account_and_in_reply_to_a_model_left_out():
 
 
 def test_a_reply_to_someone_else_gets_no_in_reply_to_and_a_known_account_stays():
-    mailbox = Mailbox("en", FakeHerkos.LISTED + vilna_programs())
+    mailbox = Mailbox("en", FakeSandro.LISTED + vilna_programs())
     other = {**draft("en"), "account": "work@example.org", "to": ["ivan@example.net"]}
     del other["in_reply_to"]
     server = ScriptedLlamaServer(
@@ -425,7 +425,7 @@ def test_a_reply_to_someone_else_gets_no_in_reply_to_and_a_known_account_stays()
 def test_a_send_after_the_draft_answers_the_email_and_takes_the_draft_out():
     # The R4 test in the VM (2026-11-24): an id of the right form but made up,
     # a subject of the model's own, and the saved draft left in Drafts.
-    mailbox = Mailbox("en", FakeHerkos.LISTED + vilna_programs())
+    mailbox = Mailbox("en", FakeSandro.LISTED + vilna_programs())
     conv = conversation(ScriptedLlamaServer("Done."), FileTools(Connector(mailbox), []))
     conv.tools.definitions()
     conv.tools.call("mail_read_message", json.dumps({"uid": 41, "reason": "r"}), user_turn=1)
@@ -448,7 +448,7 @@ def test_a_send_after_the_draft_answers_the_email_and_takes_the_draft_out():
 
 
 @pytest.mark.parametrize("lang", sorted(REQUESTS))
-def test_herkos_is_told_why_in_the_language_of_the_request(monkeypatch, lang):
+def test_sandro_is_told_why_in_the_language_of_the_request(monkeypatch, lang):
     valencian(monkeypatch, lang)
     mailbox, _, conv = flow(lang, {"uid": 41}, facts(lang))
     ask(conv, REQUESTS[lang][0])
@@ -465,7 +465,7 @@ def test_herkos_is_told_why_in_the_language_of_the_request(monkeypatch, lang):
 def test_a_made_up_domain_and_in_reply_to_are_put_right_before_the_send():
     # The send in the VM check (2026-11-24): the sender's name at another
     # domain and "..." for in_reply_to, shown to the person in the R4 window.
-    mailbox = Mailbox("en", FakeHerkos.LISTED + vilna_programs())
+    mailbox = Mailbox("en", FakeSandro.LISTED + vilna_programs())
     conv = conversation(ScriptedLlamaServer("Done."), FileTools(Connector(mailbox), []))
     conv.tools.definitions()
     conv.tools.call("mail_read_message", json.dumps({"uid": 41, "reason": "r"}), user_turn=1)
@@ -484,7 +484,7 @@ def test_a_made_up_domain_and_in_reply_to_are_put_right_before_the_send():
 def test_a_letter_more_in_the_senders_name_is_the_sender():
     # Qwen3 4B, lt, in the VM check after PR #224: martas@ for marta@. The R4
     # window would have shown another person's address with no in_reply_to.
-    mailbox = Mailbox("lt", FakeHerkos.LISTED + vilna_programs())
+    mailbox = Mailbox("lt", FakeSandro.LISTED + vilna_programs())
     conv = conversation(ScriptedLlamaServer("Gerai."), FileTools(Connector(mailbox), []))
     conv.tools.definitions()
     conv.tools.call("mail_read_message", json.dumps({"uid": 41, "reason": "r"}), user_turn=1)
@@ -503,7 +503,7 @@ def test_a_letter_more_in_the_senders_name_is_the_sender():
 
 def test_the_subject_without_re_becomes_the_answers():
     # The VM check after PR #224: the original subject without "Re:" stayed.
-    mailbox = Mailbox("en", FakeHerkos.LISTED + vilna_programs())
+    mailbox = Mailbox("en", FakeSandro.LISTED + vilna_programs())
     conv = conversation(ScriptedLlamaServer("Done."), FileTools(Connector(mailbox), []))
     conv.tools.definitions()
     conv.tools.call("mail_read_message", json.dumps({"uid": 41, "reason": "r"}), user_turn=1)
@@ -516,7 +516,7 @@ def test_the_subject_without_re_becomes_the_answers():
 def test_a_send_with_the_quotes_changed_still_takes_the_draft_out():
     # Ministral 3 8B, 2 of 8 conversations in the VM check after PR #224:
     # «» became "" in the text sent, and the draft stayed in Drafts.
-    mailbox = Mailbox("uk", FakeHerkos.LISTED + vilna_programs())
+    mailbox = Mailbox("uk", FakeSandro.LISTED + vilna_programs())
     conv = conversation(ScriptedLlamaServer("Готово."), FileTools(Connector(mailbox), []))
     conv.tools.definitions()
     conv.tools.call("mail_read_message", json.dumps({"uid": 41, "reason": "r"}), user_turn=1)
@@ -538,11 +538,11 @@ SEND = {
     ("lang", "code"),
     [("uk", "denied_user"), ("pl", "denied_timeout"), ("lt", "denied_error")],
 )
-def test_a_send_herkos_did_not_run_is_told_in_fixed_words(lang, code):
+def test_a_send_sandro_did_not_run_is_told_in_fixed_words(lang, code):
     # The VM check after PR #232: after a refused or unanswered send, 6 of 12
     # answers were right; Ministral 3 8B passed the note on and offered to
     # try again, and Qwen3 4B answered a Lithuanian request in English.
-    mailbox = Mailbox(lang, FakeHerkos.LISTED + vilna_programs())
+    mailbox = Mailbox(lang, FakeSandro.LISTED + vilna_programs())
     mailbox.refuse, mailbox.refuse_code = {"send"}, code
     server = ScriptedLlamaServer(
         [("mail_read_message", args(uid=41, reason="r"))],
@@ -561,7 +561,7 @@ def test_a_send_herkos_did_not_run_is_told_in_fixed_words(lang, code):
 def test_a_send_of_the_draft_goes_to_the_drafts_people():
     # Qwen3 4B, pl, both conversations of the VM check after PR #232: the
     # draft to marta@, the send of it to marcia@, two letters away.
-    mailbox = Mailbox("pl", FakeHerkos.LISTED + vilna_programs())
+    mailbox = Mailbox("pl", FakeSandro.LISTED + vilna_programs())
     conv = conversation(ScriptedLlamaServer("Gotowe."), FileTools(Connector(mailbox), []))
     conv.tools.definitions()
     conv.tools.call("mail_read_message", json.dumps({"uid": 41, "reason": "r"}), user_turn=1)
@@ -581,7 +581,7 @@ def test_a_send_of_the_draft_goes_to_the_drafts_people():
 def test_an_address_the_person_wrote_is_theirs():
     # The VM check after PR #232: "to martas@example.com, Marta's new
     # address", and Gloxi made it marta@ without a word.
-    mailbox = Mailbox("uk", FakeHerkos.LISTED + vilna_programs())
+    mailbox = Mailbox("uk", FakeSandro.LISTED + vilna_programs())
     conv = conversation(ScriptedLlamaServer("Готово."), FileTools(Connector(mailbox), []))
     conv.tools.definitions()
     conv.tools.call("mail_read_message", json.dumps({"uid": 41, "reason": "r"}), user_turn=1)
@@ -601,7 +601,7 @@ NEW_ADDRESS = {
 
 
 def _read_and_draft(lang):
-    mailbox = Mailbox(lang, FakeHerkos.LISTED + vilna_programs())
+    mailbox = Mailbox(lang, FakeSandro.LISTED + vilna_programs())
     conv = conversation(ScriptedLlamaServer("OK"), FileTools(Connector(mailbox), []))
     conv.tools.definitions()
     conv.tools.call("mail_read_message", json.dumps({"uid": 41, "reason": "r"}), user_turn=1)
@@ -664,7 +664,7 @@ def test_a_new_message_without_addresses_changes_nothing():
 def test_an_event_asked_in_the_same_answer_as_the_read_waits_for_the_email():
     # Ministral 3 8B read the email and added the event at once, with the day
     # after "today" instead of the day in the email.
-    mailbox = Mailbox("de", FakeHerkos.LISTED + vilna_programs())
+    mailbox = Mailbox("de", FakeSandro.LISTED + vilna_programs())
     guessed = {**EVENT, "start": "2026-11-18T09:00", "end": "2026-11-18T10:00"}
     server = ScriptedLlamaServer(
         [("mail_list_messages", args(limit=5, reason="r"))],

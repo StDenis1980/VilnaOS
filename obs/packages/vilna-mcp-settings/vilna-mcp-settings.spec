@@ -34,7 +34,7 @@ The MCP server "settings" of Vilna OS (ADR 0023) reads and changes a fixed
 list of GNOME settings: light or dark style, accent colour, text size, night
 light, do not disturb, volume, mute and sound output. Every change returns
 the values from before, so Sandro can undo it. Only Sandro starts it
-(vilna-mcp-settings@.service in the herkos package), as the person.
+(vilna-mcp-settings@.service in the sandro package), as the person.
 
 %prep
 %autosetup -p1

@@ -147,7 +147,7 @@ def fill(win):
     assert w.set_vpn("skip") is None
 
 
-def test_the_wizard_ends_on_the_herkos_screen(plan_path, monkeypatch):
+def test_the_wizard_ends_on_the_sandro_screen(plan_path, monkeypatch):
     asked = []
 
     def ask(parent, path, vault, on_done, **kw):

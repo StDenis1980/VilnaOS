@@ -1,4 +1,3 @@
-#
 msgid ""
 msgstr ""
 "Project-Id-Version: gloxi\n"
@@ -9,24 +8,16 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 #: src/gloxi/ai_notice.py
-msgid ""
-"I am Gloxi, an AI assistant: a language model writes my answers, and they "
-"can be wrong."
-msgstr ""
-"Sunt Gloxi, un asistent AI: răspunsurile mele sunt scrise de un model "
-"lingvistic și pot fi greșite."
+msgid "I am Gloxi, an AI assistant: a language model writes my answers, and they can be wrong."
+msgstr "Sunt Gloxi, un asistent AI: răspunsurile mele sunt scrise de un model lingvistic și pot fi greșite."
 
 #: src/gloxi/ai_notice.py
 msgid "Written by AI"
 msgstr "Scris de AI"
 
 #: src/gloxi/backup_intro.py
-msgid ""
-"All right. I will ask once more in a week. You can also type /backup any "
-"time."
-msgstr ""
-"Bine. Vă voi întreba din nou peste o săptămână. Puteți scrie /backup "
-"oricând."
+msgid "All right. I will ask once more in a week. You can also type /backup any time."
+msgstr "Bine. Vă voi întreba din nou peste o săptămână. Puteți scrie /backup oricând."
 
 #: src/gloxi/backup_intro.py
 msgid "An external disk"
@@ -209,52 +200,28 @@ msgid "Settings and documents, recommended ({size})"
 msgstr "Setări și documente, recomandat ({size})"
 
 #: src/gloxi/backup_intro.py
-msgid ""
-"Settings are always kept. Which folders to add? Type their numbers, for "
-"example: 1 3"
-msgstr ""
-"Setările sunt păstrate mereu. Ce dosare adăugăm? Scrieți numerele lor, de "
-"exemplu: 1 3"
+msgid "Settings are always kept. Which folders to add? Type their numbers, for example: 1 3"
+msgstr "Setările sunt păstrate mereu. Ce dosare adăugăm? Scrieți numerele lor, de exemplu: 1 3"
 
 #: src/gloxi/backup_intro.py
 msgid "Settings, passwords, Gloxi and Sandro"
 msgstr "Setări, parole, Gloxi și Sandro"
 
 #: src/gloxi/backup_intro.py
-msgid ""
-"Shall I keep backups of your data, so you do not lose it along with the "
-"computer?"
-msgstr ""
-"Să fac copii de siguranță ale datelor dumneavoastră, ca să nu le pierdeți "
-"odată cu calculatorul?"
+msgid "Shall I keep backups of your data, so you do not lose it along with the computer?"
+msgstr "Să fac copii de siguranță ale datelor dumneavoastră, ca să nu le pierdeți odată cu calculatorul?"
 
 #: src/gloxi/backup_intro.py
 msgid "The Vilna cloud is not open yet in this preview. Choose another place."
-msgstr ""
-"Cloudul Vilna nu este încă deschis în această versiune de previzualizare. "
-"Alegeți alt loc."
+msgstr "Cloudul Vilna nu este încă deschis în această versiune de previzualizare. Alegeți alt loc."
 
 #: src/gloxi/backup_intro.py
-msgid ""
-"The last step is yours, because it is about keys: run this in a terminal. It"
-" shows the recovery key once; write it on paper and keep it away from the "
-"computer. Without it, backups cannot be restored if this computer is lost. "
-"The first backup starts right after."
-msgstr ""
-"Ultimul pas vă aparține, pentru că privește cheile: rulați acest lucru într-"
-"un terminal. Cheia de recuperare este afișată o singură dată; scrieți-o pe "
-"hârtie și păstrați-o departe de calculator. Fără ea, copiile nu pot fi "
-"restaurate dacă pierdeți acest calculator. Prima copie începe imediat după."
+msgid "The last step is yours, because it is about keys: run this in a terminal. It shows the recovery key once; write it on paper and keep it away from the computer. Without it, backups cannot be restored if this computer is lost. The first backup starts right after."
+msgstr "Ultimul pas vă aparține, pentru că privește cheile: rulați acest lucru într-un terminal. Cheia de recuperare este afișată o singură dată; scrieți-o pe hârtie și păstrați-o departe de calculator. Fără ea, copiile nu pot fi restaurate dacă pierdeți acest calculator. Prima copie începe imediat după."
 
 #: src/gloxi/backup_intro.py
-msgid ""
-"These are US companies: they see your account, the size and time of backups "
-"(not the contents), and a broken device could delete the backups. They are "
-"not in this preview yet. Choose another place."
-msgstr ""
-"Acestea sunt companii din SUA: văd contul dumneavoastră, mărimea și ora "
-"copiilor (nu și conținutul), iar un dispozitiv compromis ar putea șterge "
-"copiile. Nu sunt încă în această previzualizare. Alegeți alt loc."
+msgid "These are US companies: they see your account, the size and time of backups (not the contents), and a broken device could delete the backups. They are not in this preview yet. Choose another place."
+msgstr "Acestea sunt companii din SUA: văd contul dumneavoastră, mărimea și ora copiilor (nu și conținutul), iar un dispozitiv compromis ar putea șterge copiile. Nu sunt încă în această previzualizare. Alegeți alt loc."
 
 #: src/gloxi/backup_intro.py
 msgid "Type an amount in GB, e.g. 120"
@@ -281,8 +248,7 @@ msgid "What shall we keep? This is how much space it takes now:"
 msgstr "Ce păstrăm? Atât spațiu ocupă acum:"
 
 #: src/gloxi/backup_intro.py
-msgid ""
-"Where shall we keep them? Everything is encrypted on this computer first."
+msgid "Where shall we keep them? Everything is encrypted on this computer first."
 msgstr "Unde le păstrăm? Totul este mai întâi criptat pe acest calculator."
 
 #: src/gloxi/backup_intro.py src/gloxi/feedback.py
@@ -353,8 +319,7 @@ msgstr "{size} nu încape. Alegeți o cantitate mai mare."
 
 #: src/gloxi/check.py
 msgid "Could not read the memory size; the local model may still work."
-msgstr ""
-"Nu s-a putut citi mărimea memoriei; modelul local poate funcționa totuși."
+msgstr "Nu s-a putut citi mărimea memoriei; modelul local poate funcționa totuși."
 
 #: src/gloxi/check.py
 #, python-brace-format
@@ -363,31 +328,17 @@ msgstr "Spațiu liber pe disc: {free}. Modelul are nevoie de {size}."
 
 #: src/gloxi/check.py
 #, python-brace-format
-msgid ""
-"Gloxi starts {large} because its file is in the models folder, but the speed"
-" test has not shown that it is fast enough here. To go back to {small}, "
-"delete {file} from {folder}."
-msgstr ""
-"Gloxi pornește {large} pentru că fișierul lui este în dosarul modelelor, dar"
-" testul de viteză nu a arătat că aici este destul de rapid. Pentru a reveni "
-"la {small}, ștergeți {file} din {folder}."
+msgid "Gloxi starts {large} because its file is in the models folder, but the speed test has not shown that it is fast enough here. To go back to {small}, delete {file} from {folder}."
+msgstr "Gloxi pornește {large} pentru că fișierul lui este în dosarul modelelor, dar testul de viteză nu a arătat că aici este destul de rapid. Pentru a reveni la {small}, ștergeți {file} din {folder}."
 
 #: src/gloxi/check.py
 #, python-brace-format
-msgid ""
-"Memory: {ram}. The local model needs at least 8 GB; Gloxi can still answer "
-"through the cloud with your own key."
-msgstr ""
-"Memorie: {ram}. Modelul local are nevoie de cel puțin 8 GB; Gloxi poate "
-"răspunde totuși prin cloud, cu propria dumneavoastră cheie."
+msgid "Memory: {ram}. The local model needs at least 8 GB; Gloxi can still answer through the cloud with your own key."
+msgstr "Memorie: {ram}. Modelul local are nevoie de cel puțin 8 GB; Gloxi poate răspunde totuși prin cloud, cu propria dumneavoastră cheie."
 
 #: src/gloxi/check.py
-msgid ""
-"The processor has no AVX2 (it is older than Intel Core 8th generation or "
-"Ryzen 2000), so the local model will be slow."
-msgstr ""
-"Procesorul nu are AVX2 (este mai vechi decât Intel Core generația a 8-a sau "
-"Ryzen 2000), așa că modelul local va fi lent."
+msgid "The processor has no AVX2 (it is older than Intel Core 8th generation or Ryzen 2000), so the local model will be slow."
+msgstr "Procesorul nu are AVX2 (este mai vechi decât Intel Core generația a 8-a sau Ryzen 2000), așa că modelul local va fi lent."
 
 #: src/gloxi/check.py
 #, python-brace-format
@@ -396,12 +347,8 @@ msgstr "Acest calculator poate rula {name}."
 
 #: src/gloxi/check.py
 #, python-brace-format
-msgid ""
-"This computer can run {name}. Gloxi will measure once whether the larger "
-"model would be fast enough."
-msgstr ""
-"Acest calculator poate rula {name}. Gloxi va măsura o dată dacă modelul mai "
-"mare ar fi destul de rapid."
+msgid "This computer can run {name}. Gloxi will measure once whether the larger model would be fast enough."
+msgstr "Acest calculator poate rula {name}. Gloxi va măsura o dată dacă modelul mai mare ar fi destul de rapid."
 
 #: src/gloxi/check.py
 msgid "This computer is below the minimum for the local model."
@@ -410,8 +357,7 @@ msgstr "Acest calculator este sub minimul necesar pentru modelul local."
 #: src/gloxi/check.py
 #, python-brace-format
 msgid "This computer is fast enough for the larger model, {name}."
-msgstr ""
-"Acest calculator este destul de rapid pentru modelul mai mare, {name}."
+msgstr "Acest calculator este destul de rapid pentru modelul mai mare, {name}."
 
 #: src/gloxi/check.py
 msgid "To paste into the feedback form:"
@@ -431,8 +377,7 @@ msgstr "Vorbește cu Gloxi."
 
 #: src/gloxi/cli.py src/gloxi/gui/controller.py
 msgid "Checking how fast this computer runs the model (about a minute)…"
-msgstr ""
-"Verific cât de repede rulează acest calculator modelul (circa un minut)…"
+msgstr "Verific cât de repede rulează acest calculator modelul (circa un minut)…"
 
 #: src/gloxi/cli.py
 msgid "Cloud: off. Everything stays on this computer."
@@ -444,15 +389,8 @@ msgid "Cloud: on ({mode} mode)."
 msgstr "Cloud: activat (modul {mode})."
 
 #: src/gloxi/cli.py
-msgid ""
-"Commands: /local <text> or /cloud <text> picks the model for one message, "
-"/reset clears the conversation, /backup sets up backups, /vpn sets up a VPN,"
-" /feedback reports a problem or suggests something, /exit quits."
-msgstr ""
-"Comenzi: /local <text> sau /cloud <text> alege modelul pentru un mesaj, "
-"/reset golește conversația, /backup configurează copiile de siguranță, /vpn "
-"configurează un VPN, /feedback raportează o problemă sau propune ceva, /exit"
-" iese."
+msgid "Commands: /local <text> or /cloud <text> picks the model for one message, /reset clears the conversation, /backup sets up backups, /vpn sets up a VPN, /feedback reports a problem or suggests something, /exit quits."
+msgstr "Comenzi: /local <text> sau /cloud <text> alege modelul pentru un mesaj, /reset golește conversația, /backup configurează copiile de siguranță, /vpn configurează un VPN, /feedback raportează o problemă sau propune ceva, /exit iese."
 
 #: src/gloxi/cli.py
 msgid "Conversation cleared."
@@ -473,15 +411,8 @@ msgstr "Gloxi păstrează modelul actual și nu va mai întreba."
 
 #: src/gloxi/cli.py
 #, python-brace-format
-msgid ""
-"Gloxi needs a language model on this computer to answer. It is {name}, "
-"{size}, licence {licence}, from {source}. It will be kept in {folder}. Only "
-"the file is downloaded: nothing about you is sent."
-msgstr ""
-"Ca să răspundă, Gloxi are nevoie de un model de limbaj pe acest calculator. "
-"Este {name}, {size}, licență {licence}, de la {source}. Va fi păstrat în "
-"{folder}. Se descarcă doar fișierul: nu se trimite nimic despre "
-"dumneavoastră."
+msgid "Gloxi needs a language model on this computer to answer. It is {name}, {size}, licence {licence}, from {source}. It will be kept in {folder}. Only the file is downloaded: nothing about you is sent."
+msgstr "Ca să răspundă, Gloxi are nevoie de un model de limbaj pe acest calculator. Este {name}, {size}, licență {licence}, de la {source}. Va fi păstrat în {folder}. Se descarcă doar fișierul: nu se trimite nimic despre dumneavoastră."
 
 #: src/gloxi/cli.py
 msgid ""
@@ -495,24 +426,16 @@ msgstr ""
 
 #: src/gloxi/cli.py
 #, python-brace-format
-msgid ""
-"No language model answers at {url}, and Gloxi cannot start one here: it will"
-" not be able to answer."
-msgstr ""
-"La {url} nu răspunde niciun model de limbaj, iar Gloxi nu poate porni unul "
-"aici: nu va putea răspunde."
+msgid "No language model answers at {url}, and Gloxi cannot start one here: it will not be able to answer."
+msgstr "La {url} nu răspunde niciun model de limbaj, iar Gloxi nu poate porni unul aici: nu va putea răspunde."
 
 #: src/gloxi/cli.py src/gloxi/gui/controller.py
 msgid "Not downloaded. Gloxi will ask again next time."
 msgstr "Nu s-a descărcat. Gloxi va întreba din nou data viitoare."
 
 #: src/gloxi/cli.py
-msgid ""
-"Note: masking is off (mask_cloud = false), so messages sent to the cloud are"
-" NOT masked."
-msgstr ""
-"Notă: mascarea este dezactivată (mask_cloud = false), deci mesajele trimise "
-"în cloud NU sunt mascate."
+msgid "Note: masking is off (mask_cloud = false), so messages sent to the cloud are NOT masked."
+msgstr "Notă: mascarea este dezactivată (mask_cloud = false), deci mesajele trimise în cloud NU sunt mascate."
 
 #: src/gloxi/cli.py
 #, python-brace-format
@@ -547,35 +470,17 @@ msgid "The model was not downloaded: {why}"
 msgstr "Modelul nu a fost descărcat: {why}"
 
 #: src/gloxi/cli.py
-msgid ""
-"There is no language model yet. Run gloxi in a terminal once to download it."
-msgstr ""
-"Încă nu există un model de limbaj. Rulați o dată gloxi într-un terminal ca "
-"să-l descărcați."
+msgid "There is no language model yet. Run gloxi in a terminal once to download it."
+msgstr "Încă nu există un model de limbaj. Rulați o dată gloxi într-un terminal ca să-l descărcați."
 
 #: src/gloxi/cli.py
 #, python-brace-format
-msgid ""
-"This computer is fast enough for a better model: {name}, {size}, licence "
-"{licence}, from {source}. It answers better, in Ukrainian too; Gloxi expects"
-" about {speed} tokens per second here. It will be kept in {folder}, next to "
-"the current model, and Gloxi will use it from the next start. Only the file "
-"is downloaded: nothing about you is sent."
-msgstr ""
-"Acest calculator este destul de rapid pentru un model mai bun: {name}, "
-"{size}, licență {licence}, de la {source}. Răspunde mai bine, inclusiv în "
-"ucraineană; aici Gloxi se așteaptă la circa {speed} tokeni pe secundă. Va fi"
-" păstrat în {folder}, lângă modelul actual, iar Gloxi îl va folosi de la "
-"următoarea pornire. Se descarcă doar fișierul: nu se trimite nimic despre "
-"dumneavoastră."
+msgid "This computer is fast enough for a better model: {name}, {size}, licence {licence}, from {source}. It answers better, in Ukrainian too; Gloxi expects about {speed} tokens per second here. It will be kept in {folder}, next to the current model, and Gloxi will use it from the next start. Only the file is downloaded: nothing about you is sent."
+msgstr "Acest calculator este destul de rapid pentru un model mai bun: {name}, {size}, licență {licence}, de la {source}. Răspunde mai bine, inclusiv în ucraineană; aici Gloxi se așteaptă la circa {speed} tokeni pe secundă. Va fi păstrat în {folder}, lângă modelul actual, iar Gloxi îl va folosi de la următoarea pornire. Se descarcă doar fișierul: nu se trimite nimic despre dumneavoastră."
 
 #: src/gloxi/cli.py
-msgid ""
-"Without a language model Gloxi cannot answer. Run gloxi again when you want "
-"to download it."
-msgstr ""
-"Fără un model de limbaj, Gloxi nu poate răspunde. Rulați din nou gloxi când "
-"vreți să-l descărcați."
+msgid "Without a language model Gloxi cannot answer. Run gloxi again when you want to download it."
+msgstr "Fără un model de limbaj, Gloxi nu poate răspunde. Rulați din nou gloxi când vreți să-l descărcați."
 
 #: src/gloxi/cli.py
 #, python-brace-format
@@ -662,8 +567,7 @@ msgstr "se aștepta true sau false, s-a primit {value}"
 #: src/gloxi/config.py
 #, python-brace-format
 msgid "long_message_chars must be between 1 and {max}, got {value}"
-msgstr ""
-"long_message_chars trebuie să fie între 1 și {max}, s-a primit {value}"
+msgstr "long_message_chars trebuie să fie între 1 și {max}, s-a primit {value}"
 
 #: src/gloxi/config.py
 #, python-brace-format
@@ -693,8 +597,7 @@ msgstr "repeat_penalty trebuie să fie între 1 și 2, s-a primit {value}"
 #: src/gloxi/config.py
 #, python-brace-format
 msgid "router mode must be one of {modes}, got {value}"
-msgstr ""
-"modul de rutare trebuie să fie unul dintre {modes}, s-a primit {value}"
+msgstr "modul de rutare trebuie să fie unul dintre {modes}, s-a primit {value}"
 
 #: src/gloxi/config.py
 #, python-brace-format
@@ -733,8 +636,7 @@ msgstr "{path}: [{name}] trebuie să fie un tabel"
 
 #: src/gloxi/dropping.py
 #, python-brace-format
-msgid ""
-"Gloxi takes up to {n} files at a time, and no folders. Not taken: {names}."
+msgid "Gloxi takes up to {n} files at a time, and no folders. Not taken: {names}."
 msgstr "Gloxi ia până la {n} fișiere odată și niciun dosar. Neluate: {names}."
 
 #: src/gloxi/dropping.py
@@ -745,8 +647,7 @@ msgstr "Citește fișierul „{path}” și spune-mi pe scurt despre ce este."
 #: src/gloxi/dropping.py
 #, python-brace-format
 msgid "Read the files {paths} and tell me briefly what each is about."
-msgstr ""
-"Citește fișierele {paths} și spune-mi pe scurt despre ce este fiecare."
+msgstr "Citește fișierele {paths} și spune-mi pe scurt despre ce este fiecare."
 
 #: src/gloxi/engine.py
 msgid "."
@@ -812,12 +713,8 @@ msgid "Hidden before showing it here: {what}."
 msgstr "Ascuns înainte de afișare aici: {what}."
 
 #: src/gloxi/feedback.py
-msgid ""
-"May I add what this computer is (system, processor, memory, graphics, "
-"models), as gloxi check shows it? Nothing personal."
-msgstr ""
-"Pot adăuga ce calculator este acesta (sistem, procesor, memorie, grafică, "
-"modele), așa cum îl arată gloxi check? Nimic personal."
+msgid "May I add what this computer is (system, processor, memory, graphics, models), as gloxi check shows it? Nothing personal."
+msgstr "Pot adăuga ce calculator este acesta (sistem, procesor, memorie, grafică, modele), așa cum îl arată gloxi check? Nimic personal."
 
 #: src/gloxi/feedback.py
 msgid "Never mind"
@@ -829,8 +726,7 @@ msgstr "Deschide formularul"
 
 #: src/gloxi/feedback.py
 #, python-brace-format
-msgid ""
-"Opening the form in your browser. Thank you! If it does not open: {url}"
+msgid "Opening the form in your browser. Thank you! If it does not open: {url}"
 msgstr "Deschid formularul în browser. Mulțumim! Dacă nu se deschide: {url}"
 
 #: src/gloxi/feedback.py
@@ -854,23 +750,13 @@ msgid "Suggestion:"
 msgstr "Sugestie:"
 
 #: src/gloxi/feedback.py
-msgid ""
-"This is public: anyone can read it on GitHub, and you need a GitHub account "
-"to send it. The form opens in your browser, where you can still change "
-"everything; it is sent only when you press Create there."
-msgstr ""
-"Acesta este public: oricine îl poate citi pe GitHub, iar pentru a-l trimite "
-"aveți nevoie de un cont GitHub. Formularul se deschide în browser, unde "
-"puteți încă schimba totul; este trimis doar când apăsați acolo pe Create."
+msgid "This is public: anyone can read it on GitHub, and you need a GitHub account to send it. The form opens in your browser, where you can still change everything; it is sent only when you press Create there."
+msgstr "Acesta este public: oricine îl poate citi pe GitHub, iar pentru a-l trimite aveți nevoie de un cont GitHub. Formularul se deschide în browser, unde puteți încă schimba totul; este trimis doar când apăsați acolo pe Create."
 
 #: src/gloxi/feedback.py
 #, python-brace-format
-msgid ""
-"This sounds like a security problem. Please do not post it publicly: report "
-"it privately at {url}"
-msgstr ""
-"Pare o problemă de securitate. Vă rugăm să nu o publicați: raportați-o în "
-"privat la {url}"
+msgid "This sounds like a security problem. Please do not post it publicly: report it privately at {url}"
+msgstr "Pare o problemă de securitate. Vă rugăm să nu o publicați: raportați-o în privat la {url}"
 
 #: src/gloxi/feedback.py
 msgid "Title:"
@@ -1059,8 +945,7 @@ msgstr "Gloxi, feedback"
 msgid "Local"
 msgstr "Local"
 
-#: src/gloxi/gui/controller.py src/gloxi/gui/remote.py
-#: src/gloxi/gui/switcher.py
+#: src/gloxi/gui/controller.py src/gloxi/gui/remote.py src/gloxi/gui/switcher.py
 msgid "On this computer"
 msgstr "Pe acest calculator"
 
@@ -1121,11 +1006,8 @@ msgid "Gloxi"
 msgstr "Gloxi"
 
 #: src/gloxi/gui/remote.py
-msgid ""
-"Gloxi is not reachable: its service is not running. Try again in a moment."
-msgstr ""
-"Gloxi nu este disponibil: serviciul său nu rulează. Încercați din nou peste "
-"câteva clipe."
+msgid "Gloxi is not reachable: its service is not running. Try again in a moment."
+msgstr "Gloxi nu este disponibil: serviciul său nu rulează. Încercați din nou peste câteva clipe."
 
 #: src/gloxi/gui/remote.py
 msgid "Gloxi is open in another window."
@@ -1233,33 +1115,20 @@ msgid "Folders Gloxi may use"
 msgstr "Dosare pe care Gloxi le poate folosi"
 
 #: src/gloxi/gui/window.py
-msgid ""
-"Gloxi can use only the programs you turn on here. Sandro asks you before "
-"turning one on, and every action still goes through it."
-msgstr ""
-"Gloxi poate folosi doar programele pe care le activați aici. Sandro vă "
-"întreabă înainte de a activa unul, iar fiecare acțiune trece în continuare "
-"prin Sandro."
+msgid "Gloxi can use only the programs you turn on here. Sandro asks you before turning one on, and every action still goes through it."
+msgstr "Gloxi poate folosi doar programele pe care le activați aici. Sandro vă întreabă înainte de a activa unul, iar fiecare acțiune trece în continuare prin Sandro."
 
 #: src/gloxi/gui/window.py
 msgid "Gloxi cannot read dropped files here yet."
 msgstr "Aici Gloxi nu poate încă citi fișierele trase."
 
 #: src/gloxi/gui/window.py
-msgid ""
-"Gloxi sees only the folders you choose here, and every action in them goes "
-"through Sandro, which asks you first."
-msgstr ""
-"Gloxi vede doar dosarele pe care le alegeți aici, iar fiecare acțiune din "
-"ele trece prin Sandro, care vă întreabă mai întâi."
+msgid "Gloxi sees only the folders you choose here, and every action in them goes through Sandro, which asks you first."
+msgstr "Gloxi vede doar dosarele pe care le alegeți aici, iar fiecare acțiune din ele trece prin Sandro, care vă întreabă mai întâi."
 
 #: src/gloxi/gui/window.py
-msgid ""
-"Gloxi stays at the right edge; windows make room. Super+G opens and closes "
-"it"
-msgstr ""
-"Gloxi rămâne la marginea din dreapta, ferestrele îi fac loc. Super+G îl "
-"deschide și îl închide"
+msgid "Gloxi stays at the right edge; windows make room. Super+G opens and closes it"
+msgstr "Gloxi rămâne la marginea din dreapta, ferestrele îi fac loc. Super+G îl deschide și îl închide"
 
 #: src/gloxi/gui/window.py
 msgid "How can I help?"
@@ -1287,9 +1156,7 @@ msgstr "Conversație nouă"
 
 #: src/gloxi/gui/window.py
 msgid "No folders yet: Gloxi cannot see any of your files."
-msgstr ""
-"Încă nu există dosare: Gloxi nu vede niciunul dintre fișierele "
-"dumneavoastră."
+msgstr "Încă nu există dosare: Gloxi nu vede niciunul dintre fișierele dumneavoastră."
 
 #: src/gloxi/gui/window.py
 msgid "No programs for Gloxi are installed."
@@ -1415,12 +1282,8 @@ msgid "The app {app} is not installed."
 msgstr "Aplicația {app} nu este instalată."
 
 #: src/gloxi/gui/window.py
-msgid ""
-"The cloud model does not see the earlier messages of this conversation. Send"
-" them too, so that it knows the context?"
-msgstr ""
-"Modelul din cloud nu vede mesajele anterioare ale acestei conversații. Le "
-"trimiteți și pe ele, ca să cunoască contextul?"
+msgid "The cloud model does not see the earlier messages of this conversation. Send them too, so that it knows the context?"
+msgstr "Modelul din cloud nu vede mesajele anterioare ale acestei conversații. Le trimiteți și pe ele, ca să cunoască contextul?"
 
 #: src/gloxi/gui/window.py
 msgid "The earlier messages stay on this computer."
@@ -1444,9 +1307,7 @@ msgstr "Dumneavoastră:"
 
 #: src/gloxi/gui/window.py
 msgid "Your own size. Drag an edge of the panel to change it."
-msgstr ""
-"Dimensiunea dumneavoastră. Trageți de o margine a panoului pentru a o "
-"schimba."
+msgstr "Dimensiunea dumneavoastră. Trageți de o margine a panoului pentru a o schimba."
 
 #: src/gloxi/llm.py
 #, python-brace-format
@@ -1458,25 +1319,16 @@ msgid "Gloxi checks whether it may reach the internet."
 msgstr "Gloxi verifică dacă se poate conecta la internet."
 
 #: src/gloxi/network.py
-msgid ""
-"Gloxi may not connect to the internet, so the cloud model cannot answer."
-msgstr ""
-"Gloxi nu are voie să se conecteze la internet, așa că modelul din cloud nu "
-"poate răspunde."
+msgid "Gloxi may not connect to the internet, so the cloud model cannot answer."
+msgstr "Gloxi nu are voie să se conecteze la internet, așa că modelul din cloud nu poate răspunde."
 
 #: src/gloxi/network.py
 msgid "Gloxi needs the internet to send your message to the cloud model."
-msgstr ""
-"Gloxi are nevoie de internet ca să trimită mesajul dumneavoastră modelului "
-"din cloud."
+msgstr "Gloxi are nevoie de internet ca să trimită mesajul dumneavoastră modelului din cloud."
 
 #: src/gloxi/network.py
-msgid ""
-"Sandro is not running, so Gloxi cannot connect to the internet for the "
-"cloud."
-msgstr ""
-"Sandro nu rulează, așa că Gloxi nu se poate conecta la internet pentru "
-"cloud."
+msgid "Sandro is not running, so Gloxi cannot connect to the internet for the cloud."
+msgstr "Sandro nu rulează, așa că Gloxi nu se poate conecta la internet pentru cloud."
 
 #: src/gloxi/network.py
 msgid "The cloud is turned off."
@@ -1499,12 +1351,8 @@ msgid "You turned this program on in Gloxi's settings"
 msgstr "Ați activat acest program în setările Gloxi"
 
 #: src/gloxi/router.py
-msgid ""
-"Note: the cloud model changed some masked values, so they could not be put "
-"back. Check the answer before you use it."
-msgstr ""
-"Notă: modelul din cloud a schimbat unele valori mascate, așa că nu au putut "
-"fi restabilite. Verificați răspunsul înainte de a-l folosi."
+msgid "Note: the cloud model changed some masked values, so they could not be put back. Check the answer before you use it."
+msgstr "Notă: modelul din cloud a schimbat unele valori mascate, așa că nu au putut fi restabilite. Verificați răspunsul înainte de a-l folosi."
 
 #: src/gloxi/tools.py
 #, python-brace-format
@@ -1666,11 +1514,8 @@ msgid "password hidden"
 msgstr "parolă ascunsă"
 
 #: src/gloxi/vpn_intro.py
-msgid ""
-"All right. I will ask once more in a week. You can also type /vpn any time."
-msgstr ""
-"Bine. Vă voi întreba din nou peste o săptămână. Puteți tasta oricând și "
-"/vpn."
+msgid "All right. I will ask once more in a week. You can also type /vpn any time."
+msgstr "Bine. Vă voi întreba din nou peste o săptămână. Puteți tasta oricând și /vpn."
 
 #: src/gloxi/vpn_intro.py
 msgid "All right. Type /vpn when you want to go on."
@@ -1693,34 +1538,16 @@ msgid "Gloxi checks whether the VPN is connected"
 msgstr "Gloxi verifică dacă VPN-ul este conectat"
 
 #: src/gloxi/vpn_intro.py
-msgid ""
-"I am opening Proton's sign-up page. You can create the account with a Proton"
-" address, without another email. Then sign in in the Proton VPN app that I "
-"open next, press Connect and tell me when it is connected."
-msgstr ""
-"Deschid pagina de înregistrare Proton. Puteți crea contul cu o adresă "
-"Proton, fără alt e-mail. Apoi autentificați-vă în aplicația Proton VPN pe "
-"care o deschid imediat după, apăsați „Connect” și spuneți-mi când s-a "
-"conectat."
+msgid "I am opening Proton's sign-up page. You can create the account with a Proton address, without another email. Then sign in in the Proton VPN app that I open next, press Connect and tell me when it is connected."
+msgstr "Deschid pagina de înregistrare Proton. Puteți crea contul cu o adresă Proton, fără alt e-mail. Apoi autentificați-vă în aplicația Proton VPN pe care o deschid imediat după, apăsați „Connect” și spuneți-mi când s-a conectat."
 
 #: src/gloxi/vpn_intro.py
-msgid ""
-"I am opening the Mullvad app. Enter your account number or activation code "
-"there, not here: I do not see it and do not keep it. Then press Connect and "
-"tell me when it is connected."
-msgstr ""
-"Deschid aplicația Mullvad. Introduceți numărul contului sau codul de "
-"activare acolo, nu aici: eu nu îl văd și nu îl păstrez. Apoi apăsați "
-"„Connect” și spuneți-mi când s-a conectat."
+msgid "I am opening the Mullvad app. Enter your account number or activation code there, not here: I do not see it and do not keep it. Then press Connect and tell me when it is connected."
+msgstr "Deschid aplicația Mullvad. Introduceți numărul contului sau codul de activare acolo, nu aici: eu nu îl văd și nu îl păstrez. Apoi apăsați „Connect” și spuneți-mi când s-a conectat."
 
 #: src/gloxi/vpn_intro.py
-msgid ""
-"I am opening the Proton VPN app. Sign in there, not here: I do not see your "
-"password. Then press Connect and tell me when it is connected."
-msgstr ""
-"Deschid aplicația Proton VPN. Autentificați-vă acolo, nu aici: eu nu văd "
-"parola dumneavoastră. Apoi apăsați „Connect” și spuneți-mi când s-a "
-"conectat."
+msgid "I am opening the Proton VPN app. Sign in there, not here: I do not see your password. Then press Connect and tell me when it is connected."
+msgstr "Deschid aplicația Proton VPN. Autentificați-vă acolo, nu aici: eu nu văd parola dumneavoastră. Apoi apăsați „Connect” și spuneți-mi când s-a conectat."
 
 #: src/gloxi/vpn_intro.py
 #, python-brace-format
@@ -1728,32 +1555,20 @@ msgid "I could not continue: {why}. We can go on later: type /vpn."
 msgstr "Nu am putut continua: {why}. Putem continua mai târziu: tastați /vpn."
 
 #: src/gloxi/vpn_intro.py
-msgid ""
-"I do not see a VPN connection yet. Press Connect in the app, wait a few "
-"seconds and tell me again."
-msgstr ""
-"Încă nu văd o conexiune VPN. Apăsați „Connect” în aplicație, așteptați "
-"câteva secunde și spuneți-mi din nou."
+msgid "I do not see a VPN connection yet. Press Connect in the app, wait a few seconds and tell me again."
+msgstr "Încă nu văd o conexiune VPN. Apăsați „Connect” în aplicație, așteptați câteva secunde și spuneți-mi din nou."
 
 #: src/gloxi/vpn_intro.py
 msgid "I have a Mullvad account number or code"
 msgstr "Am un număr de cont sau un cod Mullvad"
 
 #: src/gloxi/vpn_intro.py
-msgid ""
-"One more step in the Mullvad app: in its settings turn on “Auto-connect”, so"
-" the VPN comes up by itself."
-msgstr ""
-"Încă un pas în aplicația Mullvad: în setările ei activați „Auto-connect” "
-"(conectare automată), ca VPN-ul să pornească singur."
+msgid "One more step in the Mullvad app: in its settings turn on “Auto-connect”, so the VPN comes up by itself."
+msgstr "Încă un pas în aplicația Mullvad: în setările ei activați „Auto-connect” (conectare automată), ca VPN-ul să pornească singur."
 
 #: src/gloxi/vpn_intro.py
-msgid ""
-"One more step in the Proton VPN app: in its settings turn on “Connect at "
-"startup”, so the VPN comes up by itself."
-msgstr ""
-"Încă un pas în aplicația Proton VPN: în setările ei activați „Connect at "
-"startup” (conectare la pornire), ca VPN-ul să pornească singur."
+msgid "One more step in the Proton VPN app: in its settings turn on “Connect at startup”, so the VPN comes up by itself."
+msgstr "Încă un pas în aplicația Proton VPN: în setările ei activați „Connect at startup” (conectare la pornire), ca VPN-ul să pornească singur."
 
 #: src/gloxi/vpn_intro.py
 msgid "Sign in to Proton VPN"
@@ -1764,15 +1579,8 @@ msgid "Start Mullvad VPN and keep its service on after a restart"
 msgstr "Pornește Mullvad VPN și păstrează serviciul activ după repornire"
 
 #: src/gloxi/vpn_intro.py
-msgid ""
-"The VPN is connected. Shall I turn on the kill switch? Then nothing leaves "
-"this computer outside the VPN: if the VPN drops, the internet stops until it"
-" is back. Turning it off later always asks you first."
-msgstr ""
-"VPN-ul este conectat. Activez întrerupătorul de urgență? Atunci nimic nu "
-"iese din acest calculator în afara VPN-ului: dacă VPN-ul cade, internetul se"
-" oprește până revine. Dezactivarea ulterioară vă cere întotdeauna mai întâi "
-"acordul."
+msgid "The VPN is connected. Shall I turn on the kill switch? Then nothing leaves this computer outside the VPN: if the VPN drops, the internet stops until it is back. Turning it off later always asks you first."
+msgstr "VPN-ul este conectat. Activez întrerupătorul de urgență? Atunci nimic nu iese din acest calculator în afara VPN-ului: dacă VPN-ul cade, internetul se oprește până revine. Dezactivarea ulterioară vă cere întotdeauna mai întâi acordul."
 
 #: src/gloxi/vpn_intro.py
 msgid "The kill switch is on."
@@ -1780,9 +1588,7 @@ msgstr "Întrerupătorul de urgență este activat."
 
 #: src/gloxi/vpn_intro.py
 msgid "The kill switch stays off. You can turn it on any time: type /vpn."
-msgstr ""
-"Întrerupătorul de urgență rămâne dezactivat. Îl puteți activa oricând: "
-"tastați /vpn."
+msgstr "Întrerupătorul de urgență rămâne dezactivat. Îl puteți activa oricând: tastați /vpn."
 
 #: src/gloxi/vpn_intro.py
 msgid "Turn on the VPN kill switch"
@@ -1801,15 +1607,5 @@ msgid "You chose this while installing Vilna."
 msgstr "Ați ales asta la instalarea Vilna."
 
 #: src/gloxi/vpn_intro.py
-msgid ""
-"Your connection is already protected: Vilna encrypts DNS, so the network you"
-" are on does not see which sites you look up. Do you want even more "
-"protection with a VPN? It also hides the rest of your traffic from that "
-"network (a cafe, a hotel) and your address from websites. The VPN provider "
-"sees where you go, so I only suggest proven ones."
-msgstr ""
-"Conexiunea dumneavoastră este deja protejată: Vilna criptează DNS-ul, deci "
-"rețeaua în care vă aflați nu vede ce site-uri căutați. Doriți și mai multă "
-"protecție cu un VPN? Acesta ascunde de acea rețea (o cafenea, un hotel) și "
-"restul traficului, iar adresa dumneavoastră de site-uri. Furnizorul VPN vede"
-" unde mergeți, de aceea propun doar furnizori verificați."
+msgid "Your connection is already protected: Vilna encrypts DNS, so the network you are on does not see which sites you look up. Do you want even more protection with a VPN? It also hides the rest of your traffic from that network (a cafe, a hotel) and your address from websites. The VPN provider sees where you go, so I only suggest proven ones."
+msgstr "Conexiunea dumneavoastră este deja protejată: Vilna criptează DNS-ul, deci rețeaua în care vă aflați nu vede ce site-uri căutați. Doriți și mai multă protecție cu un VPN? Acesta ascunde de acea rețea (o cafenea, un hotel) și restul traficului, iar adresa dumneavoastră de site-uri. Furnizorul VPN vede unde mergeți, de aceea propun doar furnizori verificați."

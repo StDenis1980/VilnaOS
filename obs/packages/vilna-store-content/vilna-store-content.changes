@@ -1,0 +1,29 @@
+-------------------------------------------------------------------
+Fri Dec  4 13:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.4: WPS 365 is hidden from the store like WPS Office (decision of
+  Denys, 2026-12-04).
+
+-------------------------------------------------------------------
+Fri Dec  4 11:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.3 (ADR 0037, stage 4б): temporary covers of the 11 sections,
+  1200x400, light and dark, drawn by covers.py from sections.toml: one
+  Petrykivka-style motif per section in its two colours on the right
+  two thirds, the left third calm for the banner's text (4.5:1 checked).
+  Installed in /usr/share/vilna-store/covers until the designer's covers.
+
+-------------------------------------------------------------------
+Fri Dec  4 08:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 0.2: hidden.toml and vilna-store-hidden.xml, apps the store
+  does not show (merge="remove-component", ADR 0037 point 11); the
+  first one is WPS Office (decision of Denys, 2026-12-02)
+
+-------------------------------------------------------------------
+Wed Dec  2 22:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 0.1 (ADR 0037, stage 3): 11 sections by theme in the 15
+  main languages, «Інші» last for every program no other section
+  takes; banner slots for the home page and five sections;
+  sponsored slots described but off (sponsored_enabled = false)

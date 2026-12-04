@@ -347,13 +347,13 @@ def vpn_intro(enabled: bool) -> VpnIntro | None:
 
     The Flatpak has no VPN tool (the kill switch is part of Vilna), so no talk there.
     """
-    from gloxi.herkos_local import in_flatpak
+    from gloxi.sandro_local import in_flatpak
 
     if not enabled or in_flatpak():
         return None
     try:
-        from herkos.client import HerkosClient
-        from herkos.config import ConfigError, socket_path
+        from sandro.client import SandroClient
+        from sandro.config import ConfigError, socket_path
     except ImportError:
         return None
     try:
@@ -370,7 +370,7 @@ def vpn_intro(enabled: bool) -> VpnIntro | None:
 
     def request(operation: str, arguments: dict, reason: str, resources: list) -> dict:
         if not client:
-            client.append(HerkosClient.connect(sock))
+            client.append(SandroClient.connect(sock))
         return client[0].request_action(
             tool=VPN_TOOL,
             operation=operation,

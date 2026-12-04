@@ -56,7 +56,7 @@ class Files:
     ) -> None:
         self.roots = tuple(Path(os.path.realpath(r)) for r in roots)
         # Single files the person dropped on Gloxi: only read() may open them
-        # (Herkos read_files, roadmap 1.2, R-3).
+        # (Sandro read_files, roadmap 1.2, R-3).
         self.read_files = frozenset(Path(os.path.realpath(f)) for f in read_files)
         # The person's home, whose snapshots restore_snapshot reads.
         self.home = Path(os.path.realpath(home or pwd.getpwuid(os.getuid()).pw_dir))

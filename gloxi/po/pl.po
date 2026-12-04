@@ -1,4 +1,3 @@
-#
 msgid ""
 msgstr ""
 "Project-Id-Version: gloxi\n"
@@ -9,24 +8,16 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 #: src/gloxi/ai_notice.py
-msgid ""
-"I am Gloxi, an AI assistant: a language model writes my answers, and they "
-"can be wrong."
-msgstr ""
-"Jestem Gloxi, asystent AI: moje odpowiedzi pisze model językowy i mogą "
-"zawierać błędy."
+msgid "I am Gloxi, an AI assistant: a language model writes my answers, and they can be wrong."
+msgstr "Jestem Gloxi, asystent AI: moje odpowiedzi pisze model językowy i mogą zawierać błędy."
 
 #: src/gloxi/ai_notice.py
 msgid "Written by AI"
 msgstr "Napisane przez AI"
 
 #: src/gloxi/backup_intro.py
-msgid ""
-"All right. I will ask once more in a week. You can also type /backup any "
-"time."
-msgstr ""
-"Dobrze. Zapytam jeszcze raz za tydzień. Możesz też w każdej chwili wpisać "
-"/backup."
+msgid "All right. I will ask once more in a week. You can also type /backup any time."
+msgstr "Dobrze. Zapytam jeszcze raz za tydzień. Możesz też w każdej chwili wpisać /backup."
 
 #: src/gloxi/backup_intro.py
 msgid "An external disk"
@@ -88,8 +79,7 @@ msgstr "Wszystko w katalogu domowym"
 #: src/gloxi/backup_intro.py
 #, python-brace-format
 msgid "Everything in the home folder, without caches and Downloads ({size})"
-msgstr ""
-"Wszystko w katalogu domowym, bez pamięci podręcznej i Pobranych ({size})"
+msgstr "Wszystko w katalogu domowym, bez pamięci podręcznej i Pobranych ({size})"
 
 #: src/gloxi/backup_intro.py
 msgid "Gloxi checks that the backup fits"
@@ -124,9 +114,7 @@ msgstr "Jak często?"
 #: src/gloxi/backup_intro.py
 #, python-brace-format
 msgid "I could not continue: {why}. We can go on later: type /backup."
-msgstr ""
-"Nie udało mi się kontynuować: {why}. Możemy wrócić do tego później: wpisz "
-"/backup."
+msgstr "Nie udało mi się kontynuować: {why}. Możemy wrócić do tego później: wpisz /backup."
 
 #: src/gloxi/backup_intro.py
 msgid "I had Vilna before: restore from a backup"
@@ -212,51 +200,28 @@ msgid "Settings and documents, recommended ({size})"
 msgstr "Ustawienia i dokumenty, zalecane ({size})"
 
 #: src/gloxi/backup_intro.py
-msgid ""
-"Settings are always kept. Which folders to add? Type their numbers, for "
-"example: 1 3"
-msgstr ""
-"Ustawienia są zawsze zachowywane. Które foldery dodać? Wpisz ich numery, na "
-"przykład: 1 3"
+msgid "Settings are always kept. Which folders to add? Type their numbers, for example: 1 3"
+msgstr "Ustawienia są zawsze zachowywane. Które foldery dodać? Wpisz ich numery, na przykład: 1 3"
 
 #: src/gloxi/backup_intro.py
 msgid "Settings, passwords, Gloxi and Sandro"
 msgstr "Ustawienia, hasła, Gloxi i Sandro"
 
 #: src/gloxi/backup_intro.py
-msgid ""
-"Shall I keep backups of your data, so you do not lose it along with the "
-"computer?"
-msgstr ""
-"Czy mam robić kopie twoich danych, żeby nie przepadły razem z komputerem?"
+msgid "Shall I keep backups of your data, so you do not lose it along with the computer?"
+msgstr "Czy mam robić kopie twoich danych, żeby nie przepadły razem z komputerem?"
 
 #: src/gloxi/backup_intro.py
 msgid "The Vilna cloud is not open yet in this preview. Choose another place."
-msgstr ""
-"Chmura Vilna nie jest jeszcze dostępna w tej wersji testowej. Wybierz inne "
-"miejsce."
+msgstr "Chmura Vilna nie jest jeszcze dostępna w tej wersji testowej. Wybierz inne miejsce."
 
 #: src/gloxi/backup_intro.py
-msgid ""
-"The last step is yours, because it is about keys: run this in a terminal. It"
-" shows the recovery key once; write it on paper and keep it away from the "
-"computer. Without it, backups cannot be restored if this computer is lost. "
-"The first backup starts right after."
-msgstr ""
-"Ostatni krok należy do ciebie, bo dotyczy kluczy: uruchom to w terminalu. "
-"Klucz odzyskiwania zostanie pokazany tylko raz; zapisz go na papierze i "
-"trzymaj z dala od komputera. Bez niego kopii nie da się przywrócić, jeśli "
-"stracisz ten komputer. Pierwsza kopia zacznie się zaraz potem."
+msgid "The last step is yours, because it is about keys: run this in a terminal. It shows the recovery key once; write it on paper and keep it away from the computer. Without it, backups cannot be restored if this computer is lost. The first backup starts right after."
+msgstr "Ostatni krok należy do ciebie, bo dotyczy kluczy: uruchom to w terminalu. Klucz odzyskiwania zostanie pokazany tylko raz; zapisz go na papierze i trzymaj z dala od komputera. Bez niego kopii nie da się przywrócić, jeśli stracisz ten komputer. Pierwsza kopia zacznie się zaraz potem."
 
 #: src/gloxi/backup_intro.py
-msgid ""
-"These are US companies: they see your account, the size and time of backups "
-"(not the contents), and a broken device could delete the backups. They are "
-"not in this preview yet. Choose another place."
-msgstr ""
-"To firmy z USA: widzą twoje konto, rozmiar i czas kopii (nie ich treść), a "
-"przejęte urządzenie mogłoby usunąć kopie. Nie ma ich jeszcze w tej wersji "
-"testowej. Wybierz inne miejsce."
+msgid "These are US companies: they see your account, the size and time of backups (not the contents), and a broken device could delete the backups. They are not in this preview yet. Choose another place."
+msgstr "To firmy z USA: widzą twoje konto, rozmiar i czas kopii (nie ich treść), a przejęte urządzenie mogłoby usunąć kopie. Nie ma ich jeszcze w tej wersji testowej. Wybierz inne miejsce."
 
 #: src/gloxi/backup_intro.py
 msgid "Type an amount in GB, e.g. 120"
@@ -283,10 +248,8 @@ msgid "What shall we keep? This is how much space it takes now:"
 msgstr "Co zachowamy? Tyle miejsca zajmuje to teraz:"
 
 #: src/gloxi/backup_intro.py
-msgid ""
-"Where shall we keep them? Everything is encrypted on this computer first."
-msgstr ""
-"Gdzie je przechowywać? Wszystko jest najpierw szyfrowane na tym komputerze."
+msgid "Where shall we keep them? Everything is encrypted on this computer first."
+msgstr "Gdzie je przechowywać? Wszystko jest najpierw szyfrowane na tym komputerze."
 
 #: src/gloxi/backup_intro.py src/gloxi/feedback.py
 msgid "Yes"
@@ -356,8 +319,7 @@ msgstr "{size} się nie zmieści. Wybierz większą ilość."
 
 #: src/gloxi/check.py
 msgid "Could not read the memory size; the local model may still work."
-msgstr ""
-"Nie udało się odczytać ilości pamięci; model lokalny może mimo to działać."
+msgstr "Nie udało się odczytać ilości pamięci; model lokalny może mimo to działać."
 
 #: src/gloxi/check.py
 #, python-brace-format
@@ -366,31 +328,17 @@ msgstr "Wolne miejsce na dysku: {free}. Model potrzebuje {size}."
 
 #: src/gloxi/check.py
 #, python-brace-format
-msgid ""
-"Gloxi starts {large} because its file is in the models folder, but the speed"
-" test has not shown that it is fast enough here. To go back to {small}, "
-"delete {file} from {folder}."
-msgstr ""
-"Gloxi uruchamia {large}, bo jego plik leży w folderze modeli, ale test "
-"szybkości nie wykazał, że jest tu wystarczająco szybki. Aby wrócić do "
-"{small}, usuń {file} z {folder}."
+msgid "Gloxi starts {large} because its file is in the models folder, but the speed test has not shown that it is fast enough here. To go back to {small}, delete {file} from {folder}."
+msgstr "Gloxi uruchamia {large}, bo jego plik leży w folderze modeli, ale test szybkości nie wykazał, że jest tu wystarczająco szybki. Aby wrócić do {small}, usuń {file} z {folder}."
 
 #: src/gloxi/check.py
 #, python-brace-format
-msgid ""
-"Memory: {ram}. The local model needs at least 8 GB; Gloxi can still answer "
-"through the cloud with your own key."
-msgstr ""
-"Pamięć: {ram}. Model lokalny potrzebuje co najmniej 8 GB; Gloxi może nadal "
-"odpowiadać przez chmurę z twoim własnym kluczem."
+msgid "Memory: {ram}. The local model needs at least 8 GB; Gloxi can still answer through the cloud with your own key."
+msgstr "Pamięć: {ram}. Model lokalny potrzebuje co najmniej 8 GB; Gloxi może nadal odpowiadać przez chmurę z twoim własnym kluczem."
 
 #: src/gloxi/check.py
-msgid ""
-"The processor has no AVX2 (it is older than Intel Core 8th generation or "
-"Ryzen 2000), so the local model will be slow."
-msgstr ""
-"Procesor nie ma AVX2 (jest starszy niż Intel Core 8. generacji lub Ryzen "
-"2000), więc model lokalny będzie działał wolno."
+msgid "The processor has no AVX2 (it is older than Intel Core 8th generation or Ryzen 2000), so the local model will be slow."
+msgstr "Procesor nie ma AVX2 (jest starszy niż Intel Core 8. generacji lub Ryzen 2000), więc model lokalny będzie działał wolno."
 
 #: src/gloxi/check.py
 #, python-brace-format
@@ -399,12 +347,8 @@ msgstr "Ten komputer może uruchomić {name}."
 
 #: src/gloxi/check.py
 #, python-brace-format
-msgid ""
-"This computer can run {name}. Gloxi will measure once whether the larger "
-"model would be fast enough."
-msgstr ""
-"Ten komputer może uruchomić {name}. Gloxi raz zmierzy, czy większy model "
-"byłby wystarczająco szybki."
+msgid "This computer can run {name}. Gloxi will measure once whether the larger model would be fast enough."
+msgstr "Ten komputer może uruchomić {name}. Gloxi raz zmierzy, czy większy model byłby wystarczająco szybki."
 
 #: src/gloxi/check.py
 msgid "This computer is below the minimum for the local model."
@@ -445,14 +389,8 @@ msgid "Cloud: on ({mode} mode)."
 msgstr "Chmura: włączona (tryb {mode})."
 
 #: src/gloxi/cli.py
-msgid ""
-"Commands: /local <text> or /cloud <text> picks the model for one message, "
-"/reset clears the conversation, /backup sets up backups, /vpn sets up a VPN,"
-" /feedback reports a problem or suggests something, /exit quits."
-msgstr ""
-"Polecenia: /local <tekst> lub /cloud <tekst> wybiera model dla jednej "
-"wiadomości, /reset czyści rozmowę, /backup konfiguruje kopie zapasowe, /vpn "
-"konfiguruje VPN, /feedback zgłasza problem lub sugestię, /exit kończy."
+msgid "Commands: /local <text> or /cloud <text> picks the model for one message, /reset clears the conversation, /backup sets up backups, /vpn sets up a VPN, /feedback reports a problem or suggests something, /exit quits."
+msgstr "Polecenia: /local <tekst> lub /cloud <tekst> wybiera model dla jednej wiadomości, /reset czyści rozmowę, /backup konfiguruje kopie zapasowe, /vpn konfiguruje VPN, /feedback zgłasza problem lub sugestię, /exit kończy."
 
 #: src/gloxi/cli.py
 msgid "Conversation cleared."
@@ -473,14 +411,8 @@ msgstr "Gloxi zostaje przy obecnym modelu i nie zapyta ponownie."
 
 #: src/gloxi/cli.py
 #, python-brace-format
-msgid ""
-"Gloxi needs a language model on this computer to answer. It is {name}, "
-"{size}, licence {licence}, from {source}. It will be kept in {folder}. Only "
-"the file is downloaded: nothing about you is sent."
-msgstr ""
-"Aby odpowiadać, Gloxi potrzebuje modelu językowego na tym komputerze. To "
-"{name}, {size}, licencja {licence}, z {source}. Zostanie zapisany w "
-"{folder}. Pobierany jest tylko plik: nic o tobie nie jest wysyłane."
+msgid "Gloxi needs a language model on this computer to answer. It is {name}, {size}, licence {licence}, from {source}. It will be kept in {folder}. Only the file is downloaded: nothing about you is sent."
+msgstr "Aby odpowiadać, Gloxi potrzebuje modelu językowego na tym komputerze. To {name}, {size}, licencja {licence}, z {source}. Zostanie zapisany w {folder}. Pobierany jest tylko plik: nic o tobie nie jest wysyłane."
 
 #: src/gloxi/cli.py
 msgid ""
@@ -494,24 +426,16 @@ msgstr ""
 
 #: src/gloxi/cli.py
 #, python-brace-format
-msgid ""
-"No language model answers at {url}, and Gloxi cannot start one here: it will"
-" not be able to answer."
-msgstr ""
-"Pod adresem {url} nie odpowiada żaden model językowy, a Gloxi nie może go tu"
-" uruchomić: nie będzie w stanie odpowiadać."
+msgid "No language model answers at {url}, and Gloxi cannot start one here: it will not be able to answer."
+msgstr "Pod adresem {url} nie odpowiada żaden model językowy, a Gloxi nie może go tu uruchomić: nie będzie w stanie odpowiadać."
 
 #: src/gloxi/cli.py src/gloxi/gui/controller.py
 msgid "Not downloaded. Gloxi will ask again next time."
 msgstr "Nie pobrano. Gloxi zapyta ponownie następnym razem."
 
 #: src/gloxi/cli.py
-msgid ""
-"Note: masking is off (mask_cloud = false), so messages sent to the cloud are"
-" NOT masked."
-msgstr ""
-"Uwaga: maskowanie jest wyłączone (mask_cloud = false), więc wiadomości "
-"wysyłane do chmury NIE są maskowane."
+msgid "Note: masking is off (mask_cloud = false), so messages sent to the cloud are NOT masked."
+msgstr "Uwaga: maskowanie jest wyłączone (mask_cloud = false), więc wiadomości wysyłane do chmury NIE są maskowane."
 
 #: src/gloxi/cli.py
 #, python-brace-format
@@ -546,34 +470,17 @@ msgid "The model was not downloaded: {why}"
 msgstr "Model nie został pobrany: {why}"
 
 #: src/gloxi/cli.py
-msgid ""
-"There is no language model yet. Run gloxi in a terminal once to download it."
-msgstr ""
-"Nie ma jeszcze modelu językowego. Uruchom raz gloxi w terminalu, aby go "
-"pobrać."
+msgid "There is no language model yet. Run gloxi in a terminal once to download it."
+msgstr "Nie ma jeszcze modelu językowego. Uruchom raz gloxi w terminalu, aby go pobrać."
 
 #: src/gloxi/cli.py
 #, python-brace-format
-msgid ""
-"This computer is fast enough for a better model: {name}, {size}, licence "
-"{licence}, from {source}. It answers better, in Ukrainian too; Gloxi expects"
-" about {speed} tokens per second here. It will be kept in {folder}, next to "
-"the current model, and Gloxi will use it from the next start. Only the file "
-"is downloaded: nothing about you is sent."
-msgstr ""
-"Ten komputer jest wystarczająco szybki dla lepszego modelu: {name}, {size}, "
-"licencja {licence}, z {source}. Odpowiada lepiej, także po ukraińsku; Gloxi "
-"spodziewa się tu około {speed} tokenów na sekundę. Zostanie zapisany w "
-"{folder}, obok obecnego modelu, a Gloxi użyje go od następnego uruchomienia."
-" Pobierany jest tylko plik: nic o tobie nie jest wysyłane."
+msgid "This computer is fast enough for a better model: {name}, {size}, licence {licence}, from {source}. It answers better, in Ukrainian too; Gloxi expects about {speed} tokens per second here. It will be kept in {folder}, next to the current model, and Gloxi will use it from the next start. Only the file is downloaded: nothing about you is sent."
+msgstr "Ten komputer jest wystarczająco szybki dla lepszego modelu: {name}, {size}, licencja {licence}, z {source}. Odpowiada lepiej, także po ukraińsku; Gloxi spodziewa się tu około {speed} tokenów na sekundę. Zostanie zapisany w {folder}, obok obecnego modelu, a Gloxi użyje go od następnego uruchomienia. Pobierany jest tylko plik: nic o tobie nie jest wysyłane."
 
 #: src/gloxi/cli.py
-msgid ""
-"Without a language model Gloxi cannot answer. Run gloxi again when you want "
-"to download it."
-msgstr ""
-"Bez modelu językowego Gloxi nie może odpowiadać. Uruchom gloxi ponownie, gdy"
-" zechcesz go pobrać."
+msgid "Without a language model Gloxi cannot answer. Run gloxi again when you want to download it."
+msgstr "Bez modelu językowego Gloxi nie może odpowiadać. Uruchom gloxi ponownie, gdy zechcesz go pobrać."
 
 #: src/gloxi/cli.py
 #, python-brace-format
@@ -660,8 +567,7 @@ msgstr "oczekiwano true lub false, otrzymano {value}"
 #: src/gloxi/config.py
 #, python-brace-format
 msgid "long_message_chars must be between 1 and {max}, got {value}"
-msgstr ""
-"long_message_chars musi mieścić się między 1 a {max}, otrzymano {value}"
+msgstr "long_message_chars musi mieścić się między 1 a {max}, otrzymano {value}"
 
 #: src/gloxi/config.py
 #, python-brace-format
@@ -730,11 +636,8 @@ msgstr "{path}: [{name}] musi być tabelą"
 
 #: src/gloxi/dropping.py
 #, python-brace-format
-msgid ""
-"Gloxi takes up to {n} files at a time, and no folders. Not taken: {names}."
-msgstr ""
-"Gloxi przyjmuje do {n} plików naraz i żadnych folderów. Nieprzyjęte: "
-"{names}."
+msgid "Gloxi takes up to {n} files at a time, and no folders. Not taken: {names}."
+msgstr "Gloxi przyjmuje do {n} plików naraz i żadnych folderów. Nieprzyjęte: {names}."
 
 #: src/gloxi/dropping.py
 #, python-brace-format
@@ -810,12 +713,8 @@ msgid "Hidden before showing it here: {what}."
 msgstr "Ukryto przed pokazaniem tutaj: {what}."
 
 #: src/gloxi/feedback.py
-msgid ""
-"May I add what this computer is (system, processor, memory, graphics, "
-"models), as gloxi check shows it? Nothing personal."
-msgstr ""
-"Czy mogę dodać, co to za komputer (system, procesor, pamięć, grafika, "
-"modele), tak jak pokazuje to gloxi check? Nic osobistego."
+msgid "May I add what this computer is (system, processor, memory, graphics, models), as gloxi check shows it? Nothing personal."
+msgstr "Czy mogę dodać, co to za komputer (system, procesor, pamięć, grafika, modele), tak jak pokazuje to gloxi check? Nic osobistego."
 
 #: src/gloxi/feedback.py
 msgid "Never mind"
@@ -827,10 +726,8 @@ msgstr "Otwórz formularz"
 
 #: src/gloxi/feedback.py
 #, python-brace-format
-msgid ""
-"Opening the form in your browser. Thank you! If it does not open: {url}"
-msgstr ""
-"Otwieram formularz w przeglądarce. Dziękuję! Jeśli się nie otworzy: {url}"
+msgid "Opening the form in your browser. Thank you! If it does not open: {url}"
+msgstr "Otwieram formularz w przeglądarce. Dziękuję! Jeśli się nie otworzy: {url}"
 
 #: src/gloxi/feedback.py
 msgid "Please answer 1 or 2."
@@ -853,24 +750,13 @@ msgid "Suggestion:"
 msgstr "Sugestia:"
 
 #: src/gloxi/feedback.py
-msgid ""
-"This is public: anyone can read it on GitHub, and you need a GitHub account "
-"to send it. The form opens in your browser, where you can still change "
-"everything; it is sent only when you press Create there."
-msgstr ""
-"To jest publiczne: każdy może to przeczytać na GitHubie, a do wysłania "
-"potrzebujesz konta GitHub. Formularz otworzy się w przeglądarce, gdzie wciąż"
-" możesz wszystko zmienić; zostanie wysłany dopiero, gdy naciśniesz tam "
-"Create."
+msgid "This is public: anyone can read it on GitHub, and you need a GitHub account to send it. The form opens in your browser, where you can still change everything; it is sent only when you press Create there."
+msgstr "To jest publiczne: każdy może to przeczytać na GitHubie, a do wysłania potrzebujesz konta GitHub. Formularz otworzy się w przeglądarce, gdzie wciąż możesz wszystko zmienić; zostanie wysłany dopiero, gdy naciśniesz tam Create."
 
 #: src/gloxi/feedback.py
 #, python-brace-format
-msgid ""
-"This sounds like a security problem. Please do not post it publicly: report "
-"it privately at {url}"
-msgstr ""
-"To wygląda na problem z bezpieczeństwem. Nie publikuj tego: zgłoś to "
-"prywatnie pod adresem {url}"
+msgid "This sounds like a security problem. Please do not post it publicly: report it privately at {url}"
+msgstr "To wygląda na problem z bezpieczeństwem. Nie publikuj tego: zgłoś to prywatnie pod adresem {url}"
 
 #: src/gloxi/feedback.py
 msgid "Title:"
@@ -1059,15 +945,13 @@ msgstr "Gloxi, opinia"
 msgid "Local"
 msgstr "Lokalnie"
 
-#: src/gloxi/gui/controller.py src/gloxi/gui/remote.py
-#: src/gloxi/gui/switcher.py
+#: src/gloxi/gui/controller.py src/gloxi/gui/remote.py src/gloxi/gui/switcher.py
 msgid "On this computer"
 msgstr "Na tym komputerze"
 
 #: src/gloxi/gui/controller.py
 msgid "Short messages stay on this computer, long ones go to the cloud"
-msgstr ""
-"Krótkie wiadomości zostają na tym komputerze, długie trafiają do chmury"
+msgstr "Krótkie wiadomości zostają na tym komputerze, długie trafiają do chmury"
 
 #: src/gloxi/gui/controller.py src/gloxi/gui/window.py
 msgid "The cloud is turned off in the settings."
@@ -1122,10 +1006,8 @@ msgid "Gloxi"
 msgstr "Gloxi"
 
 #: src/gloxi/gui/remote.py
-msgid ""
-"Gloxi is not reachable: its service is not running. Try again in a moment."
-msgstr ""
-"Gloxi jest niedostępny: jego usługa nie działa. Spróbuj ponownie za chwilę."
+msgid "Gloxi is not reachable: its service is not running. Try again in a moment."
+msgstr "Gloxi jest niedostępny: jego usługa nie działa. Spróbuj ponownie za chwilę."
 
 #: src/gloxi/gui/remote.py
 msgid "Gloxi is open in another window."
@@ -1233,32 +1115,20 @@ msgid "Folders Gloxi may use"
 msgstr "Foldery, których Gloxi może używać"
 
 #: src/gloxi/gui/window.py
-msgid ""
-"Gloxi can use only the programs you turn on here. Sandro asks you before "
-"turning one on, and every action still goes through it."
-msgstr ""
-"Gloxi może używać tylko programów, które tu włączysz. Sandro pyta cię przed "
-"włączeniem każdego z nich, a każde działanie i tak przechodzi przez Sandro."
+msgid "Gloxi can use only the programs you turn on here. Sandro asks you before turning one on, and every action still goes through it."
+msgstr "Gloxi może używać tylko programów, które tu włączysz. Sandro pyta cię przed włączeniem każdego z nich, a każde działanie i tak przechodzi przez Sandro."
 
 #: src/gloxi/gui/window.py
 msgid "Gloxi cannot read dropped files here yet."
 msgstr "Tutaj Gloxi nie potrafi jeszcze czytać upuszczonych plików."
 
 #: src/gloxi/gui/window.py
-msgid ""
-"Gloxi sees only the folders you choose here, and every action in them goes "
-"through Sandro, which asks you first."
-msgstr ""
-"Gloxi widzi tylko foldery, które tu wybierzesz, a każde działanie w nich "
-"przechodzi przez Sandro, który najpierw cię pyta."
+msgid "Gloxi sees only the folders you choose here, and every action in them goes through Sandro, which asks you first."
+msgstr "Gloxi widzi tylko foldery, które tu wybierzesz, a każde działanie w nich przechodzi przez Sandro, który najpierw cię pyta."
 
 #: src/gloxi/gui/window.py
-msgid ""
-"Gloxi stays at the right edge; windows make room. Super+G opens and closes "
-"it"
-msgstr ""
-"Gloxi zostaje przy prawej krawędzi, okna robią mu miejsce. Super+G otwiera "
-"go i zamyka"
+msgid "Gloxi stays at the right edge; windows make room. Super+G opens and closes it"
+msgstr "Gloxi zostaje przy prawej krawędzi, okna robią mu miejsce. Super+G otwiera go i zamyka"
 
 #: src/gloxi/gui/window.py
 msgid "How can I help?"
@@ -1412,12 +1282,8 @@ msgid "The app {app} is not installed."
 msgstr "Aplikacja {app} nie jest zainstalowana."
 
 #: src/gloxi/gui/window.py
-msgid ""
-"The cloud model does not see the earlier messages of this conversation. Send"
-" them too, so that it knows the context?"
-msgstr ""
-"Model w chmurze nie widzi wcześniejszych wiadomości tej rozmowy. Wysłać je "
-"też, żeby znał kontekst?"
+msgid "The cloud model does not see the earlier messages of this conversation. Send them too, so that it knows the context?"
+msgstr "Model w chmurze nie widzi wcześniejszych wiadomości tej rozmowy. Wysłać je też, żeby znał kontekst?"
 
 #: src/gloxi/gui/window.py
 msgid "The earlier messages stay on this computer."
@@ -1453,23 +1319,16 @@ msgid "Gloxi checks whether it may reach the internet."
 msgstr "Gloxi sprawdza, czy może łączyć się z internetem."
 
 #: src/gloxi/network.py
-msgid ""
-"Gloxi may not connect to the internet, so the cloud model cannot answer."
-msgstr ""
-"Gloxi nie może łączyć się z internetem, więc model w chmurze nie może "
-"odpowiedzieć."
+msgid "Gloxi may not connect to the internet, so the cloud model cannot answer."
+msgstr "Gloxi nie może łączyć się z internetem, więc model w chmurze nie może odpowiedzieć."
 
 #: src/gloxi/network.py
 msgid "Gloxi needs the internet to send your message to the cloud model."
-msgstr ""
-"Gloxi potrzebuje internetu, aby wysłać twoją wiadomość do modelu w chmurze."
+msgstr "Gloxi potrzebuje internetu, aby wysłać twoją wiadomość do modelu w chmurze."
 
 #: src/gloxi/network.py
-msgid ""
-"Sandro is not running, so Gloxi cannot connect to the internet for the "
-"cloud."
-msgstr ""
-"Sandro nie działa, więc Gloxi nie może połączyć się z internetem dla chmury."
+msgid "Sandro is not running, so Gloxi cannot connect to the internet for the cloud."
+msgstr "Sandro nie działa, więc Gloxi nie może połączyć się z internetem dla chmury."
 
 #: src/gloxi/network.py
 msgid "The cloud is turned off."
@@ -1492,12 +1351,8 @@ msgid "You turned this program on in Gloxi's settings"
 msgstr "Ten program został włączony w ustawieniach Gloxi"
 
 #: src/gloxi/router.py
-msgid ""
-"Note: the cloud model changed some masked values, so they could not be put "
-"back. Check the answer before you use it."
-msgstr ""
-"Uwaga: model w chmurze zmienił niektóre zamaskowane wartości, więc nie udało"
-" się ich przywrócić. Sprawdź odpowiedź, zanim jej użyjesz."
+msgid "Note: the cloud model changed some masked values, so they could not be put back. Check the answer before you use it."
+msgstr "Uwaga: model w chmurze zmienił niektóre zamaskowane wartości, więc nie udało się ich przywrócić. Sprawdź odpowiedź, zanim jej użyjesz."
 
 #: src/gloxi/tools.py
 #, python-brace-format
@@ -1659,11 +1514,8 @@ msgid "password hidden"
 msgstr "hasło ukryte"
 
 #: src/gloxi/vpn_intro.py
-msgid ""
-"All right. I will ask once more in a week. You can also type /vpn any time."
-msgstr ""
-"Dobrze. Zapytam jeszcze raz za tydzień. Możesz też w każdej chwili wpisać "
-"/vpn."
+msgid "All right. I will ask once more in a week. You can also type /vpn any time."
+msgstr "Dobrze. Zapytam jeszcze raz za tydzień. Możesz też w każdej chwili wpisać /vpn."
 
 #: src/gloxi/vpn_intro.py
 msgid "All right. Type /vpn when you want to go on."
@@ -1686,68 +1538,37 @@ msgid "Gloxi checks whether the VPN is connected"
 msgstr "Gloxi sprawdza, czy VPN jest połączony"
 
 #: src/gloxi/vpn_intro.py
-msgid ""
-"I am opening Proton's sign-up page. You can create the account with a Proton"
-" address, without another email. Then sign in in the Proton VPN app that I "
-"open next, press Connect and tell me when it is connected."
-msgstr ""
-"Otwieram stronę rejestracji Proton. Konto można utworzyć z adresem Proton, "
-"bez innej poczty. Następnie zaloguj się w aplikacji Proton VPN, którą zaraz "
-"otworzę, naciśnij „Connect” i daj mi znać, gdy połączenie zostanie "
-"nawiązane."
+msgid "I am opening Proton's sign-up page. You can create the account with a Proton address, without another email. Then sign in in the Proton VPN app that I open next, press Connect and tell me when it is connected."
+msgstr "Otwieram stronę rejestracji Proton. Konto można utworzyć z adresem Proton, bez innej poczty. Następnie zaloguj się w aplikacji Proton VPN, którą zaraz otworzę, naciśnij „Connect” i daj mi znać, gdy połączenie zostanie nawiązane."
 
 #: src/gloxi/vpn_intro.py
-msgid ""
-"I am opening the Mullvad app. Enter your account number or activation code "
-"there, not here: I do not see it and do not keep it. Then press Connect and "
-"tell me when it is connected."
-msgstr ""
-"Otwieram aplikację Mullvad. Wpisz numer konta lub kod aktywacyjny tam, nie "
-"tutaj: nie widzę go i nie przechowuję. Następnie naciśnij „Connect” i daj mi"
-" znać, gdy połączenie zostanie nawiązane."
+msgid "I am opening the Mullvad app. Enter your account number or activation code there, not here: I do not see it and do not keep it. Then press Connect and tell me when it is connected."
+msgstr "Otwieram aplikację Mullvad. Wpisz numer konta lub kod aktywacyjny tam, nie tutaj: nie widzę go i nie przechowuję. Następnie naciśnij „Connect” i daj mi znać, gdy połączenie zostanie nawiązane."
 
 #: src/gloxi/vpn_intro.py
-msgid ""
-"I am opening the Proton VPN app. Sign in there, not here: I do not see your "
-"password. Then press Connect and tell me when it is connected."
-msgstr ""
-"Otwieram aplikację Proton VPN. Zaloguj się tam, nie tutaj: nie widzę Twojego"
-" hasła. Następnie naciśnij „Connect” i daj mi znać, gdy połączenie zostanie "
-"nawiązane."
+msgid "I am opening the Proton VPN app. Sign in there, not here: I do not see your password. Then press Connect and tell me when it is connected."
+msgstr "Otwieram aplikację Proton VPN. Zaloguj się tam, nie tutaj: nie widzę Twojego hasła. Następnie naciśnij „Connect” i daj mi znać, gdy połączenie zostanie nawiązane."
 
 #: src/gloxi/vpn_intro.py
 #, python-brace-format
 msgid "I could not continue: {why}. We can go on later: type /vpn."
-msgstr ""
-"Nie da się kontynuować: {why}. Możemy wrócić do tego później: wpisz /vpn."
+msgstr "Nie da się kontynuować: {why}. Możemy wrócić do tego później: wpisz /vpn."
 
 #: src/gloxi/vpn_intro.py
-msgid ""
-"I do not see a VPN connection yet. Press Connect in the app, wait a few "
-"seconds and tell me again."
-msgstr ""
-"Nie widzę jeszcze połączenia VPN. Naciśnij „Connect” w aplikacji, odczekaj "
-"kilka sekund i daj mi znać ponownie."
+msgid "I do not see a VPN connection yet. Press Connect in the app, wait a few seconds and tell me again."
+msgstr "Nie widzę jeszcze połączenia VPN. Naciśnij „Connect” w aplikacji, odczekaj kilka sekund i daj mi znać ponownie."
 
 #: src/gloxi/vpn_intro.py
 msgid "I have a Mullvad account number or code"
 msgstr "Mam numer konta lub kod Mullvad"
 
 #: src/gloxi/vpn_intro.py
-msgid ""
-"One more step in the Mullvad app: in its settings turn on “Auto-connect”, so"
-" the VPN comes up by itself."
-msgstr ""
-"Jeszcze jeden krok w aplikacji Mullvad: w jej ustawieniach włącz „Auto-"
-"connect” (automatyczne łączenie), aby VPN włączał się sam."
+msgid "One more step in the Mullvad app: in its settings turn on “Auto-connect”, so the VPN comes up by itself."
+msgstr "Jeszcze jeden krok w aplikacji Mullvad: w jej ustawieniach włącz „Auto-connect” (automatyczne łączenie), aby VPN włączał się sam."
 
 #: src/gloxi/vpn_intro.py
-msgid ""
-"One more step in the Proton VPN app: in its settings turn on “Connect at "
-"startup”, so the VPN comes up by itself."
-msgstr ""
-"Jeszcze jeden krok w aplikacji Proton VPN: w jej ustawieniach włącz „Connect"
-" at startup” (łączenie przy uruchomieniu), aby VPN włączał się sam."
+msgid "One more step in the Proton VPN app: in its settings turn on “Connect at startup”, so the VPN comes up by itself."
+msgstr "Jeszcze jeden krok w aplikacji Proton VPN: w jej ustawieniach włącz „Connect at startup” (łączenie przy uruchomieniu), aby VPN włączał się sam."
 
 #: src/gloxi/vpn_intro.py
 msgid "Sign in to Proton VPN"
@@ -1755,18 +1576,11 @@ msgstr "Zaloguj się do Proton VPN"
 
 #: src/gloxi/vpn_intro.py
 msgid "Start Mullvad VPN and keep its service on after a restart"
-msgstr ""
-"Uruchom Mullvad VPN i pozostaw jego usługę włączoną po ponownym uruchomieniu"
+msgstr "Uruchom Mullvad VPN i pozostaw jego usługę włączoną po ponownym uruchomieniu"
 
 #: src/gloxi/vpn_intro.py
-msgid ""
-"The VPN is connected. Shall I turn on the kill switch? Then nothing leaves "
-"this computer outside the VPN: if the VPN drops, the internet stops until it"
-" is back. Turning it off later always asks you first."
-msgstr ""
-"VPN jest połączony. Włączyć wyłącznik awaryjny? Wtedy nic nie wyjdzie z tego"
-" komputera poza VPN: jeśli VPN się rozłączy, internet zatrzyma się do jego "
-"powrotu. Wyłączenie go później zawsze najpierw wymaga Twojej zgody."
+msgid "The VPN is connected. Shall I turn on the kill switch? Then nothing leaves this computer outside the VPN: if the VPN drops, the internet stops until it is back. Turning it off later always asks you first."
+msgstr "VPN jest połączony. Włączyć wyłącznik awaryjny? Wtedy nic nie wyjdzie z tego komputera poza VPN: jeśli VPN się rozłączy, internet zatrzyma się do jego powrotu. Wyłączenie go później zawsze najpierw wymaga Twojej zgody."
 
 #: src/gloxi/vpn_intro.py
 msgid "The kill switch is on."
@@ -1774,9 +1588,7 @@ msgstr "Wyłącznik awaryjny jest włączony."
 
 #: src/gloxi/vpn_intro.py
 msgid "The kill switch stays off. You can turn it on any time: type /vpn."
-msgstr ""
-"Wyłącznik awaryjny pozostaje wyłączony. Możesz go włączyć w każdej chwili: "
-"wpisz /vpn."
+msgstr "Wyłącznik awaryjny pozostaje wyłączony. Możesz go włączyć w każdej chwili: wpisz /vpn."
 
 #: src/gloxi/vpn_intro.py
 msgid "Turn on the VPN kill switch"
@@ -1795,15 +1607,5 @@ msgid "You chose this while installing Vilna."
 msgstr "To zostało wybrane podczas instalacji Vilny."
 
 #: src/gloxi/vpn_intro.py
-msgid ""
-"Your connection is already protected: Vilna encrypts DNS, so the network you"
-" are on does not see which sites you look up. Do you want even more "
-"protection with a VPN? It also hides the rest of your traffic from that "
-"network (a cafe, a hotel) and your address from websites. The VPN provider "
-"sees where you go, so I only suggest proven ones."
-msgstr ""
-"Twoje połączenie jest już chronione: Vilna szyfruje DNS, więc sieć, w której"
-" jesteś, nie widzi, jakich stron szukasz. Chcesz jeszcze lepszej ochrony z "
-"VPN? Ukrywa on przed tą siecią (kawiarnia, hotel) także resztę ruchu, a Twój"
-" adres przed stronami. Dostawca VPN widzi, dokąd wchodzisz, dlatego "
-"proponuję tylko sprawdzonych."
+msgid "Your connection is already protected: Vilna encrypts DNS, so the network you are on does not see which sites you look up. Do you want even more protection with a VPN? It also hides the rest of your traffic from that network (a cafe, a hotel) and your address from websites. The VPN provider sees where you go, so I only suggest proven ones."
+msgstr "Twoje połączenie jest już chronione: Vilna szyfruje DNS, więc sieć, w której jesteś, nie widzi, jakich stron szukasz. Chcesz jeszcze lepszej ochrony z VPN? Ukrywa on przed tą siecią (kawiarnia, hotel) także resztę ruchu, a Twój adres przed stronami. Dostawca VPN widzi, dokąd wchodzisz, dlatego proponuję tylko sprawdzonych."

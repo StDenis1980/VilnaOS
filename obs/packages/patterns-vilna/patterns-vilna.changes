@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Fri Dec  4 10:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.23: require vilna-hw-report, so alpha testers can show their
+  hardware and drivers (docs/hardware.md)
+
+-------------------------------------------------------------------
 Wed Dec  2 17:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.22: require vilna-windisk: Windows partitions on internal disks

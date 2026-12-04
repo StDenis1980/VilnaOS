@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Tools for the model, called through Sandro (roadmap 2.5, herkos/docs/protocol.md).
+"""Tools for the model, called through Sandro (roadmap 2.5, sandro/docs/protocol.md).
 
 Gloxi never touches files itself. It offers the model a few functions; each
-call becomes one ``herkos.request_action`` and Sandro decides: it checks the
+call becomes one ``sandro.request_action`` and Sandro decides: it checks the
 level, asks the user in its own window when needed, runs the files tool and
 writes the journal. Whatever Sandro answers, a denial included, goes back to
 the model as the function result, so the model can tell the user what
@@ -146,7 +146,7 @@ OPERATIONS = {
         Operation("delete", "Delete a file (it can be restored)", {"path": _PATH}, False),
     )
 }
-# What Gloxi offers when Sandro is too old to answer herkos.tools: what
+# What Gloxi offers when Sandro is too old to answer sandro.tools: what
 # Sandro-lite runs. Deleting is R3, which Sandro-lite never runs.
 LITE_OPERATIONS = ("list", "search", "read", "create", "write")
 METHOD_NOT_FOUND = -32601
@@ -164,7 +164,7 @@ def _file_uri(path: Path) -> str:
     return "file://" + quote(path.as_posix())
 
 
-class HerkosLike(Protocol):
+class SandroLike(Protocol):
     def request_action(self, **kwargs: Any) -> dict[str, Any]: ...
 
     def tools(self) -> list[dict[str, Any]]: ...
@@ -172,7 +172,7 @@ class HerkosLike(Protocol):
     def close(self) -> None: ...
 
 
-Connect = Callable[[], HerkosLike]
+Connect = Callable[[], SandroLike]
 
 
 @dataclass(frozen=True)
@@ -264,7 +264,7 @@ class FileTools:
     """Tools through Sandro: files as ``files_<operation>``, other programs from their schemas.
 
     Files keeps its own hand-written functions. Every other tool Sandro lists
-    (``herkos.tools``) becomes one function per operation, built from the
+    (``sandro.tools``) becomes one function per operation, built from the
     parameter schema the program gave and Keros checked (ADR 0017, steps 4–5).
     """
 
@@ -279,16 +279,16 @@ class FileTools:
     ) -> None:
         self._connect = connect
         self.roots = tuple(roots)
-        # Files the person dropped on Gloxi: Herkos lets the model only read them.
+        # Files the person dropped on Gloxi: Sandro lets the model only read them.
         self.read_files: tuple[Path, ...] = ()
         # Whose ``~`` the model means: gloxid's own HOME is /var/lib/gloxi/<uid>,
         # not the person's (ADR 0025).
         self.home = home
         self._available = available
-        self._client: HerkosLike | None = None
+        self._client: SandroLike | None = None
         # Set once a connection that may carry taint is lost; cleared by reset().
         self._lost = False
-        # The operations Sandro lists for this connection (herkos.tools).
+        # The operations Sandro lists for this connection (sandro.tools).
         self._offer: tuple[str, ...] | None = None
         # Other programs' operations Sandro lists, by function name.
         self._programs: dict[str, ProgramOperation] = {}
@@ -313,19 +313,19 @@ class FileTools:
         return bool((files and (self.roots or self.read_files)) or self._programs)
 
     def offered(self) -> tuple[str, ...]:
-        """The files operations to offer: those Sandro lists (``herkos.tools``, ADR 0017).
+        """The files operations to offer: those Sandro lists (``sandro.tools``, ADR 0017).
 
         Asked once per connection. Sandro lists only what it may run, so
         ``delete`` appears with the system Sandro (R3) and not with
-        Sandro-lite. A Sandro without ``herkos.tools`` gets what Sandro-lite
+        Sandro-lite. A Sandro without ``sandro.tools`` gets what Sandro-lite
         runs.
         """
         if self._offer is not None:
             return self._offer
         try:
-            from herkos.client import HerkosError, HerkosUnavailable
-        except ImportError:  # a test or build without Sandro: no herkos exceptions to catch
-            HerkosError = HerkosUnavailable = _NeverRaised  # noqa: N806
+            from sandro.client import SandroError, SandroUnavailable
+        except ImportError:  # a test or build without Sandro: no sandro exceptions to catch
+            SandroError = SandroUnavailable = _NeverRaised  # noqa: N806
 
         if self._lost:
             return ()
@@ -333,12 +333,12 @@ class FileTools:
             if self._client is None:
                 self._client = self._connect()
             listed: list[dict[str, Any]] | None = self._client.tools()
-        except HerkosUnavailable:
+        except SandroUnavailable:
             if self._client is not None:
                 self._lost = True
                 self._drop()
             return ()  # not cached: the next turn tries again
-        except HerkosError as exc:
+        except SandroError as exc:
             listed = None if exc.code == METHOD_NOT_FOUND else []
         if listed is not None and not isinstance(listed, list):
             listed = []  # an answer of another shape lists nothing
@@ -365,12 +365,12 @@ class FileTools:
         self.reset()
 
     def set_read_files(self, files: Sequence[Path]) -> None:
-        """The dropped files changed (Herkos restarted): start a new connection."""
+        """The dropped files changed (Sandro restarted): start a new connection."""
         self.read_files = tuple(files)
         self.reset()
 
     def _file_operations(self) -> tuple[str, ...]:
-        """With folders, what Herkos lists; with dropped files alone, only read."""
+        """With folders, what Sandro lists; with dropped files alone, only read."""
         offered = self.offered()
         if self.roots:
             return offered
@@ -563,7 +563,7 @@ class FileTools:
     # -- calling --------------------------------------------------------------
 
     def call(self, name: str, raw_arguments: str, *, user_turn: int) -> ToolOutcome:
-        # Only what herkos.tools listed for this connection: before it was
+        # Only what sandro.tools listed for this connection: before it was
         # asked, the model was given no program functions.
         program = self._programs.get(name)
         if program is not None:
@@ -571,7 +571,7 @@ class FileTools:
             return replace(outcome, label=program.label)
         op_name = name.removeprefix("files_")
         op = OPERATIONS.get(op_name) if name.startswith("files_") else None
-        # Only what was offered; before Sandro answered herkos.tools, what
+        # Only what was offered; before Sandro answered sandro.tools, what
         # Sandro-lite runs. Sandro decides anyway: this only keeps the model
         # from calling a function it was never given.
         offered = self._offer if self._offer is not None else LITE_OPERATIONS
@@ -631,7 +631,7 @@ class FileTools:
         user_turn: int,
         where: str | None = None,
     ) -> ToolOutcome:
-        from herkos.client import HerkosError, HerkosUnavailable
+        from sandro.client import SandroError, SandroUnavailable
 
         if isinstance(paths, Path):
             paths = [paths]
@@ -652,13 +652,13 @@ class FileTools:
                 arguments=arguments,
                 user_turn=max(0, user_turn),
             )
-        except HerkosUnavailable as exc:
+        except SandroUnavailable as exc:
             if self._client is not None:
                 # Taint lived on that connection; do not start a clean one.
                 self._lost = True
                 self._drop()
             return _unavailable(op.name, where, str(exc))
-        except HerkosError as exc:
+        except SandroError as exc:
             return _error(op.name, where, f"Sandro refused the request: {exc}")
         if tool == MAIL_TOOL and isinstance(answer, dict) and answer.get("code") == "allowed":
             self._mail.note(op.name, answer.get("result"), arguments)
@@ -746,14 +746,14 @@ def file_tools(
     """FileTools wired to the real Sandro, or None if tools are off or Sandro is missing.
 
     ``owner_home``: gloxid serving another person (ADR 0025). Their folders
-    are the system Sandro's (``/etc/herkos/config.toml``, ``~`` = their home),
+    are the system Sandro's (``/etc/sandro/config.toml``, ``~`` = their home),
     the same the files tool gets, not those of gloxid's own HOME.
     """
     if not enabled:
         return None
     try:
-        from herkos.client import HerkosClient
-        from herkos.config import SYSTEM_CONFIG_PATH, ConfigError, load_config, socket_path
+        from sandro.client import SandroClient
+        from sandro.config import SYSTEM_CONFIG_PATH, ConfigError, load_config, socket_path
     except ImportError:
         return None
     try:
@@ -769,7 +769,7 @@ def file_tools(
         # No XDG_RUNTIME_DIR (e.g. an ssh shell or a container): no Sandro, just chat.
         return None
     return FileTools(
-        lambda: HerkosClient.connect(sock),
+        lambda: SandroClient.connect(sock),
         roots,
         available=sock.exists,
         home=owner_home,
@@ -778,7 +778,7 @@ def file_tools(
 
 
 class _NeverRaised(Exception):
-    """Stands in for the herkos exceptions when Sandro is not installed."""
+    """Stands in for the sandro exceptions when Sandro is not installed."""
 
 
 # -- results ----------------------------------------------------------------------
@@ -825,7 +825,7 @@ def _external(
     tool: str = FILES_TOOL,
 ) -> ToolOutcome:
     """External content goes to the model only inside Keros boundaries it cannot close."""
-    from herkos.keros import wrap
+    from sandro.keros import wrap
 
     keros = keros if isinstance(keros, dict) else {}
     source = str(keros.get("source") or f"{tool}.{op.name}")
@@ -845,9 +845,9 @@ def _external(
 
 def _unavailable(operation: str, path: str | None, detail: str) -> ToolOutcome:
     message = "Sandro, the permission service, is not available, so file actions are off"
-    payload = {"status": "denied", "code": "herkos_unavailable", "message": message}
+    payload = {"status": "denied", "code": "sandro_unavailable", "message": message}
     payload["note"] = DENIED_NOTE
-    return ToolOutcome(operation, path, "denied", "herkos_unavailable", detail, _json(payload))
+    return ToolOutcome(operation, path, "denied", "sandro_unavailable", detail, _json(payload))
 
 
 _MESSAGE_ID = re.compile(r"<[^<>@\s]+@[^<>@\s]+>")

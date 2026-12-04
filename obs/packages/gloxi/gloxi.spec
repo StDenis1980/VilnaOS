@@ -31,10 +31,10 @@ BuildRequires:  systemd-rpm-macros
 Requires:       python3-httpx >= 0.27
 # Masks personal data before it goes to the cloud (on by default).
 Requires:       python3-vilna-privacy-gateway
-# Everything Gloxi does goes through the system Sandro (herkosd); the
-# client library is in herkos-agent.
-Requires:       herkos
-Requires:       herkos-agent
+# Everything Gloxi does goes through the system Sandro (sandrod); the
+# client library is in sandro-agent.
+Requires:       sandro
+Requires:       sandro-agent
 # useradd/userdel for vilna-people-sync.
 Requires:       shadow
 # The shared local model (vilna-llm.service).

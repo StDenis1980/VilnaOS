@@ -90,7 +90,7 @@ class ModelEndpoint:
     # llama-server only: the slot whose cache keeps this conversation
     # (``id_slot``). Left to itself, llama-server often gave a turn an idle
     # slot without it and read the whole prompt again: up to 61 s to choose an
-    # action (Build14.23). Keros asks in the last slot (herkosd keros_model).
+    # action (Build14.23). Keros asks in the last slot (sandrod keros_model).
     slot: int | None = None
     # llama-server only (``repeat_penalty``). Its default is 1, off, and on
     # long answers the 4B model looped, repeating one sentence (Build15.6).

@@ -5,9 +5,9 @@ import pytest
 
 from gloxi.programs import Change, Hidden, Program, Programs
 
-herkos_client = pytest.importorskip("herkos.client")
-HerkosError = herkos_client.HerkosError
-HerkosUnavailable = herkos_client.HerkosUnavailable
+sandro_client = pytest.importorskip("sandro.client")
+SandroError = sandro_client.SandroError
+SandroUnavailable = sandro_client.SandroUnavailable
 
 LISTED = [
     {
@@ -25,7 +25,7 @@ LISTED = [
 ]
 
 
-class FakeHerkos:
+class FakeSandro:
     def __init__(self, listed=None, answer=None, fail=None):
         self.listed = LISTED if listed is None else listed
         self.answer = answer
@@ -49,7 +49,7 @@ class FakeHerkos:
 
 
 def test_programs_are_listed_with_their_hidden_actions():
-    fake = FakeHerkos()
+    fake = FakeSandro()
     notes, mail = Programs(lambda: fake).list()
     assert notes == Program(
         "org.example.notes",
@@ -69,40 +69,40 @@ def test_a_program_that_is_on_but_not_running_says_when_it_starts():
 
 
 @pytest.mark.parametrize(
-    "fail", [HerkosUnavailable("gone"), HerkosError(-32601, "unknown method herkos.programs")]
+    "fail", [SandroUnavailable("gone"), SandroError(-32601, "unknown method sandro.programs")]
 )
-def test_no_herkos_or_an_old_herkos_lists_nothing(fail):
-    assert Programs(lambda: FakeHerkos(fail=fail)).list() == []
+def test_no_sandro_or_an_old_sandro_lists_nothing(fail):
+    assert Programs(lambda: FakeSandro(fail=fail)).list() == []
 
 
 def test_no_connection_lists_nothing():
     def refuse():
-        raise HerkosUnavailable("cannot reach Sandro")
+        raise SandroUnavailable("cannot reach Sandro")
 
     assert Programs(refuse).list() == []
 
 
-def test_turning_on_goes_to_herkos_with_gloxi_s_reason():
-    fake = FakeHerkos(answer={"enabled": True, "code": "done", "restart_needed": True})
+def test_turning_on_goes_to_sandro_with_gloxi_s_reason():
+    fake = FakeSandro(answer={"enabled": True, "code": "done", "restart_needed": True})
     change = Programs(lambda: fake).set("org.example.mail", True)
     assert change == Change(enabled=True, restart_needed=True)
     ((tool, on, reason),) = fake.sets
     assert (tool, on) == ("org.example.mail", True) and "settings" in reason
 
 
-def test_a_no_in_the_herkos_window_keeps_it_off():
-    fake = FakeHerkos(answer={"enabled": False, "code": "denied_user"})
+def test_a_no_in_the_sandro_window_keeps_it_off():
+    fake = FakeSandro(answer={"enabled": False, "code": "denied_user"})
     change = Programs(lambda: fake).set("org.example.mail", True)
     assert (change.enabled, change.refused) == (False, True)
 
 
 def test_turning_off_sends_no_reason():
-    fake = FakeHerkos()
+    fake = FakeSandro()
     assert Programs(lambda: fake).set("org.example.notes", False).enabled is False
     assert fake.sets == [("org.example.notes", False, "")]
 
 
 def test_an_error_leaves_the_switch_where_it_was():
-    fake = FakeHerkos(fail=HerkosError(-32602, "not a program"))
+    fake = FakeSandro(fail=SandroError(-32602, "not a program"))
     change = Programs(lambda: fake).set("org.example.notes", True)
     assert change.enabled is False and "not a program" in change.error

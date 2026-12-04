@@ -266,6 +266,53 @@
   color: #eef1f7;
 }
 
+/* Panel modes (widgetPanel.js): the hidden panel's tab on the left edge,
+   and the compact strip. Their colours are in widgetLook.js. */
+.vilna-widgets-tab {
+  padding: 14px 6px 14px 4px;
+}
+
+.vilna-widgets-tab .vilna-widgets-tab-icon {
+  icon-size: 16px;
+}
+
+.vilna-widgets-tab:hover .vilna-widgets-tab-icon {
+  icon-size: 20px;
+}
+
+/* With big text (120 % and more) the 24 px drawing. */
+.vilna-widgets-tab .vilna-widgets-tab-icon.vilna-widgets-tab-icon-large {
+  icon-size: 24px;
+}
+
+.vilna-widgets-tab:hover .vilna-widgets-tab-icon.vilna-widgets-tab-icon-large {
+  icon-size: 28px;
+}
+
+.vilna-widgets-tab:focus {
+  border: 2px solid #2d6bff;
+}
+
+.vilna-widget.vilna-widgets-strip {
+  padding: 12px 6px;
+  spacing: 10px;
+}
+
+.vilna-widgets-strip:focus {
+  border: 2px solid #2d6bff;
+}
+
+.vilna-widgets-strip-time {
+  font-size: 11pt;
+  font-weight: 800;
+  text-align: center;
+}
+
+.vilna-widgets-strip-line {
+  font-size: 9pt;
+  text-align: center;
+}
+
 .vilna-widget-title {
   font-size: 8pt;
   font-weight: bold;
@@ -285,6 +332,29 @@
 .vilna-widget-time {
   font-size: 40pt;
   font-weight: 800;
+}
+
+/* The other layouts of the clock (lib/clockLayout.js). */
+.vilna-widget-time-medium {
+  font-size: 28pt;
+}
+
+.vilna-widget-time-huge {
+  font-size: 48pt;
+}
+
+.vilna-clock-daynumber {
+  font-size: 40pt;
+  color: #2d6bff; /* accent */
+}
+
+.vilna-dark .vilna-clock-daynumber {
+  color: #6f9bff;
+}
+
+.vilna-clock-dial {
+  width: 76px;
+  height: 76px;
 }
 
 /* The clock card (clockCard.js): a button that opens the Clocks menu,

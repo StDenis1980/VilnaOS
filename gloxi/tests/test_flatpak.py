@@ -74,7 +74,7 @@ def test_local_packages_are_copied():
     for pkg in (
         "gloxi/src/gloxi",
         "privacy-gateway/src/privacy_gateway",
-        "herkos/src/herkos",
+        "sandro/src/sandro",
         "mcp-files/src/vilna_mcp_files",
         "mcp-settings/src/vilna_mcp_settings",
     ):

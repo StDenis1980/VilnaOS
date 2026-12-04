@@ -2,7 +2,7 @@
 
 - Стан: Прийнято (Denys, 2026-11-05)
 - Дата: 2026-11-05
-- Пов'язано: [ADR 0012](0012-recommended-apps-and-install-via-gloxi.md), [ADR 0014](0014-remote-wipe.md), [ADR 0015](0015-gloxi-voice.md), [ADR 0017](0017-third-party-mcp-servers.md), [`permissions.md`](../../herkos/docs/permissions.md) розд. 4, 6, 8, 9.5, [`picks.toml`](../../obs/packages/vilna-software-picks/picks.toml)
+- Пов'язано: [ADR 0012](0012-recommended-apps-and-install-via-gloxi.md), [ADR 0014](0014-remote-wipe.md), [ADR 0015](0015-gloxi-voice.md), [ADR 0017](0017-third-party-mcp-servers.md), [`permissions.md`](../../sandro/docs/permissions.md) розд. 4, 6, 8, 9.5, [`picks.toml`](../../obs/packages/vilna-software-picks/picks.toml)
 
 ## Контекст
 
@@ -25,7 +25,7 @@
 
 1. **Добірка.** У `picks.toml` з'являється розділ «Спілкування» (`communication`): Fractal (переходить із «Роботи»), Delta Chat, SimpleX Chat і Signal. Жоден не ставиться за замовчуванням. Telegram, WhatsApp, Threema і Session у добірку не входять; людина ставить їх сама, а якщо просить Gloxi, Gloxi ставить (R3, ADR 0012) і одним реченням каже про обмеження (наприклад, що звичайні чати Telegram не шифруються наскрізно).
 2. **Виняток для Signal у критеріях ADR 0012.** Критерій «програма підтверджена на Flathub (verified)» доповнюємо: програму, яку зібрала спільнота Flathub (`source = "flathub-community"`), можна взяти в добірку лише окремим рішенням ADR, якщо офіційного Flatpak немає, а програма важлива для безпеки людини. Опис `why` прямо каже, що збірка неофіційна, а діалог Sandro показує, що розробник не підтверджений. Зараз так позначено лише Signal. Щоб лишитися в межах 30–60 програм, з добірки прибрано три вузькі програми: Solanum, Kooha (запис екрана вже є в GNOME Shell) і Wike.
-3. **Gloxi працює з месенджерами лише через MCP-сервери під Sandro** за [ADR 0017](0017-third-party-mcp-servers.md): сервер запускає `herkosd` у власній пісочниці, у нього є маніфест у `herkos-manifests` і зафіксовані описи інструментів. Порядок: Matrix (на `matrix-rust-sdk`), потім Delta Chat (`deltachat-rpc-server`), потім Signal (лише після оцінки неофіційного `signal-cli`). Telegram (TDLib) — не пріоритет. WhatsApp — не робимо: дозволеного способу для особистих облікових записів немає.
+3. **Gloxi працює з месенджерами лише через MCP-сервери під Sandro** за [ADR 0017](0017-third-party-mcp-servers.md): сервер запускає `sandrod` у власній пісочниці, у нього є маніфест у `sandro-manifests` і зафіксовані описи інструментів. Порядок: Matrix (на `matrix-rust-sdk`), потім Delta Chat (`deltachat-rpc-server`), потім Signal (лише після оцінки неофіційного `signal-cli`). Telegram (TDLib) — не пріоритет. WhatsApp — не робимо: дозволеного способу для особистих облікових записів немає.
 4. **Окремий пристрій для Gloxi.** MCP-сервер входить у месенджер як новий пристрій «Gloxi», який людина підтверджує в своїй програмі. Його можна відкликати з телефона, співрозмовники бачать його як новий пристрій, ключі зберігає Sandro, а віддалене стирання ([ADR 0014](0014-remote-wipe.md)) стирає і їх.
 5. **Рівні ризику в маніфесті** (`permissions.md` розд. 4):
 
@@ -47,7 +47,7 @@
 - Delta Chat (delta.chat) і SimpleX Chat (simplex.chat) підтверджені на Flathub (verified), перевірив Denys 2026-11-05 на сторінках програм.
 - Що Gloxi дасть людині: ранковий підсумок непрочитаного, чернетки відповідей, домовленості з чату в календар Tinta Correo (R2 з підтвердженням), голосові в текст на пристрої ([ADR 0015](0015-gloxi-voice.md)), попередження про шахрайські повідомлення.
 - Коли: не раніше альфи (жовтень 2027 — березень 2028), після етапу 2 ADR 0017 (програми Tinta). У 0.2 — лише добірка.
-- Далі: маніфест `vilna-mcp-matrix`, тест «повідомлення з prompt injection не може викликати надсилання без R4», перевірка на ноутбуці, що сервер Matrix працює в пісочниці `herkosd`.
+- Далі: маніфест `vilna-mcp-matrix`, тест «повідомлення з prompt injection не може викликати надсилання без R4», перевірка на ноутбуці, що сервер Matrix працює в пісочниці `sandrod`.
 - Власний месенджер Vilna не будуємо (як і VPN). Натомість (рішення Denys 2026-11-05) Vilna запускає власний сервер Matrix у ЄС — Vilna Chat, адреси `@ім'я:vilnaos.com`, вхід через акаунт Vilna; пілот у вересні 2027, запуск з альфою (roadmap, етап 3). Для Gloxi це звичайний сервер Matrix за правилами цього ADR.
 
 ## Розглянуті варіанти
