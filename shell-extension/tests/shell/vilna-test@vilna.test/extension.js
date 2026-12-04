@@ -1044,6 +1044,32 @@ async function widgets() {
     settings.set_boolean('clock-alarm', true);
     settings.set_boolean('clock-zones', true);
 
+    // The layouts of the clock (lib/clockLayout.js).
+    const hasDial = () => {
+        const walk = a => a.get_style_class_name?.()?.includes('vilna-clock-dial') || a.get_children().some(walk);
+        return !!walk(widget('vilnaClock'));
+    };
+    const layoutIs = async (name, ready) => {
+        settings.set_string('clock-layout', name);
+        return await waitFor(() => ready(clockTexts()), 3000);
+    };
+    const day = String(new Date().getDate());
+    check('clock row: time, weekday and date, the alarm stays',
+        await layoutIs('row', t => /^\d{1,2}:\d{2}$/.test(t[0]) && t.length > 3 && t.includes('07:00')), true);
+    check('clock row: no dial', hasDial(), false);
+    check('clock dial: a drawn dial with the time beside it',
+        await layoutIs('dial', t => t.length > 3 && /^\d{1,2}:\d{2}$/.test(t[2]) && hasDial()), true);
+    check('clock date: the day of the month first, the alarm stays',
+        await layoutIs('date', t => t[0] === day && t.includes('07:00')), true);
+    check('clock time: only the time, no alarm and no zones',
+        await layoutIs('time', t => t.length === 1 && /^\d{1,2}:\d{2}$/.test(t[0])), true);
+    settings.set_boolean('clock-seconds', true);
+    check('clock seconds: HH:MM:SS', await waitFor(() => /^\d{1,2}:\d{2}:\d{2}$/.test(clockTexts()[0] ?? ''), 3000), true);
+    settings.set_boolean('clock-seconds', false);
+    check('clock seconds off: HH:MM', await waitFor(() => /^\d{1,2}:\d{2}$/.test(clockTexts()[0] ?? ''), 3000), true);
+    check('clock big: back to the time, the date and the alarm',
+        await layoutIs('big', t => /^\d{1,2}:\d{2}$/.test(t[0]) && t[2] === '07:00' && !hasDial()), true);
+
     check('widgets: Копії not set up yet', texts(widget('vilnaBackupWidget'))[0], 'Backups are not set up');
     const dir = GLib.build_filenamev([GLib.get_user_state_dir(), 'vilna-backup']);
     GLib.mkdir_with_parents(dir, 0o700);
@@ -1265,10 +1291,24 @@ async function widgets() {
     check('widgets: back after the overview', widgetsRoot()?.visible, true);
 
     // The clock card and its menu, on the desktop.
+    for (const l of ['row', 'dial', 'time', 'date']) {
+        settings.set_string('clock-layout', l);
+        await sleep(400);
+        await shot(`clock-${l}-light`);
+    }
+    settings.set_string('clock-layout', 'big');
+    await sleep(300);
     await shot('clock-card-light');
     const clockInterface = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
     clockInterface.set_string('color-scheme', 'prefer-dark');
     await shot('clock-card-dark');
+    for (const l of ['row', 'dial', 'time', 'date']) {
+        settings.set_string('clock-layout', l);
+        await sleep(400);
+        await shot(`clock-${l}-dark`);
+    }
+    settings.set_string('clock-layout', 'big');
+    await sleep(300);
     const clockMenu = theWidgets()?.clock?.menu;
     widget('vilnaClock')?.emit('clicked', 1);
     check('clock: a press opens the menu', await waitFor(() => clockMenu?.isOpen, 2000), true);

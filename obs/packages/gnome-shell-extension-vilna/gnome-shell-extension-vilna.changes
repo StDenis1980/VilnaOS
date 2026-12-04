@@ -1,4 +1,16 @@
 -------------------------------------------------------------------
+Fri Dec  4 15:40:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.26: desktop widgets, stage 4: five layouts of the clock card
+  (clock-layout, mockup agreed by Denys 4.12.2026): big (as before),
+  row (a smaller time with the weekday and the date beside it), dial
+  (a drawn dial with hands), time (only the time, very large, without
+  the alarm and zones) and date (the day of the month in the accent
+  colour first). clock-seconds adds the seconds, and a second hand to
+  the dial. A layout and a seconds switch in the clock group of the
+  settings, in the 15 languages.
+
+-------------------------------------------------------------------
 Fri Dec  4 14:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.25: desktop widgets, stage 3: the modes of the panel (decisions of
