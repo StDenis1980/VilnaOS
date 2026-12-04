@@ -110,6 +110,89 @@
       <summary>Desktop widgets</summary>
       <description>A column of cards on the left of the desktop: clock, Gloxi, today in the calendar, weather and backups.</description>
     </key>
+    <key name="widgets-order" type="as">
+      <default>['clock', 'gloxi', 'calendar', 'weather', 'backup']</default>
+      <summary>Order of the widget cards</summary>
+      <description>Top to bottom. Unknown names are ignored; a card left out goes after the others in the default order.</description>
+    </key>
+    <key name="widget-clock" type="b">
+      <default>true</default>
+      <summary>Clock widget</summary>
+      <description>The time and date, the next alarm and other time zones.</description>
+    </key>
+    <key name="widget-gloxi" type="b">
+      <default>true</default>
+      <summary>Gloxi widget</summary>
+      <description>A short message from Gloxi (its last notification, in the morning the next event and the weather, else a greeting) and a field: what is typed goes to the Gloxi side panel.</description>
+    </key>
+    <key name="widget-calendar" type="b">
+      <default>true</default>
+      <summary>Calendar widget</summary>
+      <description>What is still ahead today in the calendar.</description>
+    </key>
+    <key name="widget-backup" type="b">
+      <default>true</default>
+      <summary>Backups widget</summary>
+      <description>The state of the last backup of Копії.</description>
+    </key>
+    <key name="widgets-font" type="s">
+      <default>''</default>
+      <summary>Font of the widgets</summary>
+      <description>A font family name; empty: the system's interface font.</description>
+    </key>
+    <key name="widgets-clock-font" type="s">
+      <default>''</default>
+      <summary>Font of the clock's time</summary>
+      <description>A font family name; empty: the font of the widgets.</description>
+    </key>
+    <key name="widgets-text-scale" type="i">
+      <range min="80" max="140"/>
+      <default>100</default>
+      <summary>Text size of the widgets, per cent</summary>
+      <description>80–140 %, in steps of 10.</description>
+    </key>
+    <key name="widgets-card-transparency" type="i">
+      <range min="0" max="100"/>
+      <default>18</default>
+      <summary>Transparency of the cards, per cent</summary>
+      <description>0 % solid, 100 % no glass at all. From 50 % (cards and panel together) the text gets a halo so it reads on any wallpaper.</description>
+    </key>
+    <key name="widgets-panel-transparency" type="i">
+      <range min="0" max="100"/>
+      <default>100</default>
+      <summary>Transparency of the widget panel, per cent</summary>
+      <description>The glass behind the column of cards; 100 %: none, as before.</description>
+    </key>
+    <key name="widgets-border" type="s">
+      <choices>
+        <choice value="none"/>
+        <choice value="thin"/>
+        <choice value="accent"/>
+      </choices>
+      <default>'thin'</default>
+      <summary>Border of the cards</summary>
+      <description>none, a thin line, or the accent colour.</description>
+    </key>
+    <key name="widgets-corners" type="s">
+      <choices>
+        <choice value="square"/>
+        <choice value="round"/>
+        <choice value="extra"/>
+      </choices>
+      <default>'round'</default>
+      <summary>Corners of the cards</summary>
+      <description>6, 20 or 28 px radius.</description>
+    </key>
+    <key name="widgets-width" type="s">
+      <choices>
+        <choice value="narrow"/>
+        <choice value="normal"/>
+        <choice value="wide"/>
+      </choices>
+      <default>'normal'</default>
+      <summary>Width of the widget column</summary>
+      <description>300, 340 or 400 px.</description>
+    </key>
     <key name="clock-alarm" type="b">
       <default>true</default>
       <summary>Next alarm on the clock card</summary>

@@ -311,6 +311,13 @@ export class PanelView {
         this._entry.grab_key_focus();
     }
 
+    /** Asks Gloxi the question as if typed here (the widget card's field). */
+    ask(text) {
+        this._entry.set_text(text);
+        this.focus();
+        return this._submit();
+    }
+
     // Keeps the line with the text cursor in view once the field scrolls.
     _showCursor() {
         const adjustment = this._field.vadjustment ?? this._field.vscroll?.adjustment;
