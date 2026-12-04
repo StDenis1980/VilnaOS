@@ -3,7 +3,7 @@
 # category of the store, decision of Denys 2026-12-02): the pin is the newest
 # release on PyPI, the wrapper builds offline from the pinned wheels, the
 # agent starts, and the first start turns telemetry off. Nothing here
-# publishes anything: the app is not in Vilna's repository.
+# publishes anything; flatpak.yml puts the app in Vilna's repository.
 name: Mistral Vibe
 
 on:

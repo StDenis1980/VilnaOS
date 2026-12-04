@@ -3,8 +3,8 @@
 # (thirdparty/antigravity, thirdparty/kiro, thirdparty/warp; ADR 0034, path 2;
 # thirdparty/lumo, the AI category of 2026-12-02): the pins are the newest
 # release, the wrappers build, and installing each one downloads the pinned
-# .deb, checks it and unpacks a runnable app. Nothing here publishes anything:
-# the apps are not in Vilna's repository.
+# .deb, checks it and unpacks a runnable app. Nothing here publishes anything;
+# flatpak.yml puts the wrappers in Vilna's repository.
 name: Antigravity, Kiro, Warp and Lumo
 
 on:
