@@ -9,7 +9,11 @@ Reads ``picks.toml`` and writes two files:
   Flathub metadata of each picked app:
   - ``GnomeSoftware::DeploymentFeatured`` = selector, so the app can appear
     in the Vilna section on the Explore page;
-  - the ``Featured`` category, so it is highlighted on its category page;
+  - the ``X-Vilna-Pick-<category>`` category, so it is highlighted under
+    «Вибране» of its own section and of no other: a section's «Вибране» in
+    the Vilna GNOME Software asks for this category alone, so an app whose
+    Flathub categories also touch another section (Boxes is an
+    ``Emulator``, which is in «Ігри») is not shown there (Denys, 2026-12-04);
   - ``Vilna::Pick`` = the pick's category, which Gloxi and the Sandro
     dialog read to know an app is in the picks (ADR 0012, points 5 and 6).
   Apps installed by default get only ``Vilna::Pick``.
@@ -43,8 +47,10 @@ LANGUAGES = (
 # GNOME Software shows the deployment section only with at least this many
 # resolvable apps (N_TILES in src/gs-overview-page.c), picking 12 at random.
 MIN_FEATURED = 12
-# ADR 0012: "орієнтовно 30–60 програм".
-MIN_TOTAL, MAX_TOTAL = 30, 60
+# ADR 0012 (рішення 2026-12-02): не менше 30 програм і до 12 на розділ
+# «Крамниці»; програми за замовчуванням у ці 12 не рахуються.
+MIN_TOTAL = 30
+MAX_PER_CATEGORY = 12
 
 # "flathub-community" only by a separate decision (ADR 0019: Signal; ADR 0012,
 # addition of 2026-11-13: eight well-known apps).
@@ -134,8 +140,14 @@ def validate(data: dict, defaults: list[str] | None = None) -> list[str]:
 
     for cat in sorted(set(categories) - used_categories):
         problems.append(f"category {cat!r} has no apps")
-    if not MIN_TOTAL <= len(apps) <= MAX_TOTAL:
-        problems.append(f"{len(apps)} apps; ADR 0012 asks for {MIN_TOTAL}–{MAX_TOTAL}")
+    if len(apps) < MIN_TOTAL:
+        problems.append(f"{len(apps)} apps; ADR 0012 asks for at least {MIN_TOTAL}")
+    for cat in sorted(categories):
+        n = sum(1 for a in apps if a.get("category") == cat and a.get("default") is False)
+        if n > MAX_PER_CATEGORY:
+            problems.append(
+                f"category {cat!r} has {n} non-default apps; ADR 0012 allows {MAX_PER_CATEGORY}"
+            )
     featured = [a for a in apps if a.get("default") is False]
     if len(featured) < MIN_FEATURED:
         problems.append(
@@ -152,6 +164,14 @@ def validate(data: dict, defaults: list[str] | None = None) -> list[str]:
         for app_id in sorted(picked_defaults - set(defaults)):
             problems.append(f"{app_id} has default = true but is not in flatpak_defaults")
     return problems
+
+
+def pick_category(section: str) -> str:
+    """The AppStream category that puts a pick under «Вибране» of its section.
+
+    vilna-store-sections.py in the gnome-software package builds the same
+    name for the section's «Featured» subcategory."""
+    return f"X-Vilna-Pick-{section}"
 
 
 def render_xml(data: dict) -> str:
@@ -174,7 +194,7 @@ def render_xml(data: dict) -> str:
         lines.append("    </custom>")
         if not app["default"]:
             lines.append("    <categories>")
-            lines.append("      <category>Featured</category>")
+            lines.append(f"      <category>{escape(pick_category(app['category']))}</category>")
             lines.append("    </categories>")
         lines.append("  </component>")
     lines.append("</components>")

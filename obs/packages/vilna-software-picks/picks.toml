@@ -13,8 +13,9 @@
 #               "vilna" (наша програма, власне Flatpak-сховище Vilna)
 #               або "flathub-community" (збірка спільноти Flathub без verified;
 #               лише окремим рішенням, і `why` каже, що збірка неофіційна:
-#               Signal, ADR 0019, і 8 відомих програм, доповнення ADR 0012
-#               від 2026-11-13)
+#               Signal, ADR 0019, 8 відомих програм, доповнення ADR 0012
+#               від 2026-11-13, і Zed, Meld, Zotero за рішенням 2026-11-27
+#               і 2026-12-02)
 #   default   — true, якщо програма стоїть у Vilna за замовчуванням
 #               (image/packages.yaml, flatpak_defaults). Такі програми входять
 #               у добірку, щоб Gloxi і діалог Sandro знали про них, але не
@@ -45,24 +46,20 @@ eu = "Vilnak gomendatua"
 pt = "Recomendado pelo Vilna"
 
 [categories]
-work = "Робота"
-communication = "Спілкування"
-learning = "Навчання"
-graphics = "Графіка"
-media = "Звук і відео"
-games = "Ігри"
+# Ті самі ключі, що й розділи «Крамниці» (vilna-store-content, sections.toml, ADR 0037);
+# до 12 програм на розділ, програми за замовчуванням не рахуються (ADR 0012).
+work = "Робота й офіс"
+ai = "Штучний інтелект"
 development = "Розробка"
-system = "Система і безпека"
+internet = "Інтернет і спілкування"
+creativity = "Творчість"
+music = "Музика й відео"
+games = "Ігри"
+learning = "Навчання й наука"
+privacy = "Приватність і безпека"
+system = "Система й утиліти"
 
-# ---------------------------------------------------------------- Робота
-
-[[app]]
-id = "org.mozilla.firefox"
-category = "work"
-license = "MPL-2.0"
-source = "flathub-verified"
-default = true
-why = "Браузер за замовчуванням."
+# ---------------------------------------------------------------- Робота й офіс
 
 [[app]]
 id = "io.github.stdenis1980.tintatexto"
@@ -105,100 +102,12 @@ default = true
 why = "Tinta Correo: пошта, календар і контакти (ADR 0011)."
 
 [[app]]
-id = "org.gnome.TextEditor"
-category = "work"
-license = "GPL-3.0-or-later"
-source = "flathub-verified"
-default = true
-why = "Простий текстовий редактор."
-
-[[app]]
-id = "org.gnome.Calculator"
-category = "work"
-license = "GPL-3.0-or-later"
-source = "flathub-verified"
-default = true
-why = "Калькулятор."
-
-[[app]]
-id = "org.gnome.clocks"
-category = "work"
-license = "GPL-2.0-or-later"
-source = "flathub-verified"
-default = true
-why = "Годинники, будильник, таймер."
-
-[[app]]
-id = "org.gnome.Weather"
-category = "work"
-license = "GPL-2.0-or-later"
-source = "flathub-verified"
-default = true
-why = "Погода."
-
-[[app]]
-id = "org.gnome.Loupe"
-category = "work"
-license = "GPL-3.0-or-later"
-source = "flathub-verified"
-default = true
-why = "Перегляд зображень."
-
-[[app]]
-id = "com.github.johnfactotum.Foliate"
-category = "work"
-license = "GPL-3.0-or-later"
-source = "flathub-verified"
-default = false
-why = "Читання електронних книжок EPUB, FB2, MOBI."
-
-[[app]]
-id = "com.github.flxzt.rnote"
-category = "work"
-license = "GPL-3.0-or-later"
-source = "flathub-verified"
-default = false
-why = "Рукописні нотатки й малюнки пером або мишею."
-
-[[app]]
 id = "io.github.alainm23.planify"
 category = "work"
 license = "GPL-3.0-or-later"
 source = "flathub-verified"
 default = false
 why = "Справи і списки завдань, синхронізація лише якщо людина її ввімкне."
-
-[[app]]
-id = "app.drey.Warp"
-category = "work"
-license = "GPL-3.0-only"
-source = "flathub-verified"
-default = false
-why = "Передати файл на інший комп'ютер за кодом, із шифруванням."
-
-[[app]]
-id = "org.localsend.localsend_app"
-category = "work"
-license = "Apache-2.0"
-source = "flathub-verified"
-default = false
-why = "Обмін файлами з телефоном у тій самій мережі, без хмари."
-
-[[app]]
-id = "io.appflowy.AppFlowy"
-category = "work"
-license = "AGPL-3.0-only"
-source = "flathub-verified"
-default = false
-why = "Нотатки, бази й дошки завдань, як Notion, але дані на пристрої."
-
-[[app]]
-id = "com.logseq.Logseq"
-category = "work"
-license = "AGPL-3.0-or-later"
-source = "flathub-verified"
-default = false
-why = "База знань зі зв'язаних нотаток у файлах Markdown, як Obsidian."
 
 [[app]]
 id = "net.cozic.joplin_desktop"
@@ -208,13 +117,199 @@ source = "flathub-community"
 default = false
 why = "Нотатки в Markdown із шифрованою синхронізацією на вибір; неофіційна збірка спільноти Flathub."
 
+[[app]]
+id = "com.github.xournalpp.xournalpp"
+category = "work"
+license = "GPL-2.0"
+source = "flathub-verified"
+default = false
+why = "Рукописні нотатки й позначки на PDF пером або мишею."
 
-# ---------------------------------------------------------------- Спілкування
-# ADR 0019: вільні месенджери з наскрізним шифруванням.
+[[app]]
+id = "org.nickvision.money"
+category = "work"
+license = "MIT"
+source = "flathub-verified"
+default = false
+why = "Домашній бюджет: доходи, витрати, рахунки."
+
+[[app]]
+id = "io.github.phase1geo.minder"
+category = "work"
+license = "GPL-3.0-or-later"
+source = "flathub-verified"
+default = false
+why = "Карти думок: план, ідеї, структура тексту."
+
+[[app]]
+id = "com.naps2.Naps2"
+category = "work"
+license = "GPL-2.0-or-later"
+source = "flathub-verified"
+default = false
+why = "Сканувати документи в PDF, з розпізнаванням тексту."
+
+[[app]]
+id = "app.drey.Dialect"
+category = "work"
+license = "GPL-3.0-or-later"
+source = "flathub-verified"
+default = false
+why = "Перекладач тексту; сервіс перекладу людина обирає сама."
+
+# ---------------------------------------------------------------- Штучний інтелект
+
+[[app]]
+id = "net.mkiol.SpeechNote"
+category = "ai"
+license = "MPL-2.0"
+source = "flathub-verified"
+default = false
+why = "Розпізнати мову, озвучити й перекласти текст без інтернету."
+
+[[app]]
+id = "io.gitlab.theevilskeleton.Upscaler"
+category = "ai"
+license = "GPL-3.0"
+source = "flathub-verified"
+default = false
+why = "Збільшити й покращити зображення моделлю на комп'ютері."
+
+[[app]]
+id = "io.github.chidiwilliams.Buzz"
+category = "ai"
+license = "MIT"
+source = "flathub-verified"
+default = false
+why = "Розшифрувати аудіо й відео в текст на комп'ютері."
+
+[[app]]
+id = "com.jeffser.Alpaca"
+category = "ai"
+license = "GPL-3.0-or-later"
+source = "flathub-verified"
+default = false
+why = "Розмова з локальними моделями, для тих, кому мало Gloxi."
+
+[[app]]
+id = "ai.jan.Jan"
+category = "ai"
+license = "Apache-2.0"
+source = "flathub-verified"
+default = false
+why = "Локальні мовні моделі з простим вікном, без хмари."
+
+# ---------------------------------------------------------------- Розробка
+
+[[app]]
+id = "re.sonny.Workbench"
+category = "development"
+license = "GPL-3.0-only"
+source = "flathub-verified"
+default = false
+why = "Вчитися робити програми для GNOME, з прикладами."
+
+[[app]]
+id = "org.gnome.Builder"
+category = "development"
+license = "GPL-3.0-or-later AND GPL-2.0-or-later AND LGPL-3.0-or-later AND LGPL-2.0-or-later AND MIT"
+source = "flathub-verified"
+default = false
+why = "Середовище розробки для програм GNOME і Flatpak."
+
+[[app]]
+id = "io.github.dvlv.boxbuddyrs"
+category = "development"
+license = "MIT"
+source = "flathub-verified"
+default = false
+why = "Контейнери Distrobox: інші Linux-дистрибутиви поруч із незмінною системою."
+
+[[app]]
+id = "com.github.marhkb.Pods"
+category = "development"
+license = "GPL-3.0-or-later"
+source = "flathub-verified"
+default = false
+why = "Контейнери Podman без командного рядка."
+
+[[app]]
+id = "dev.zed.Zed"
+category = "development"
+license = "AGPL-3.0-or-later AND Apache-2.0 AND GPL-3.0-or-later"
+source = "flathub-community"
+default = false
+why = "Швидкий вільний редактор коду з AI-помічником; неофіційна збірка спільноти Flathub (рішення Denys 27.11.2026)."
+
+[[app]]
+id = "com.vscodium.codium"
+category = "development"
+license = "MIT"
+source = "flathub-verified"
+default = false
+why = "Редактор коду без телеметрії, з розширеннями Open VSX."
+
+[[app]]
+id = "org.gnome.Boxes"
+category = "development"
+license = "LGPL-2.1-or-later"
+source = "flathub-verified"
+default = false
+why = "Віртуальні машини: спробувати іншу систему поруч."
+
+[[app]]
+id = "org.gnome.gitg"
+category = "development"
+license = "GPL-2.0-or-later"
+source = "flathub-verified"
+default = false
+why = "Історія і зміни в репозиторіях Git у вікні."
+
+[[app]]
+id = "org.kde.kate"
+category = "development"
+license = "LGPL-2.1-or-later"
+source = "flathub-verified"
+default = false
+why = "Потужний текстовий редактор для коду."
+
+[[app]]
+id = "net.werwolv.ImHex"
+category = "development"
+license = "GPL-2.0-only"
+source = "flathub-verified"
+default = false
+why = "Шістнадцятковий редактор для розбору файлів."
+
+[[app]]
+id = "org.gaphor.Gaphor"
+category = "development"
+license = "Apache-2.0"
+source = "flathub-verified"
+default = false
+why = "Діаграми UML і SysML для проєктування."
+
+[[app]]
+id = "org.gnome.meld"
+category = "development"
+license = "GPL-2.0-or-later"
+source = "flathub-community"
+default = false
+why = "Порівняти й злити файли та теки; неофіційна збірка спільноти Flathub."
+
+# ---------------------------------------------------------------- Інтернет і спілкування
+
+[[app]]
+id = "org.mozilla.firefox"
+category = "internet"
+license = "MPL-2.0"
+source = "flathub-verified"
+default = true
+why = "Браузер за замовчуванням."
 
 [[app]]
 id = "org.gnome.Fractal"
-category = "communication"
+category = "internet"
 license = "GPL-3.0-or-later"
 source = "flathub-verified"
 default = false
@@ -222,7 +317,7 @@ why = "Повідомлення в мережі Matrix з наскрізним �
 
 [[app]]
 id = "chat.delta.desktop"
-category = "communication"
+category = "internet"
 license = "GPL-3.0-or-later"
 source = "flathub-verified"
 default = false
@@ -230,7 +325,7 @@ why = "Чат із наскрізним шифруванням поверх по
 
 [[app]]
 id = "chat.simplex.simplex"
-category = "communication"
+category = "internet"
 license = "AGPL-3.0-or-later"
 source = "flathub-verified"
 default = false
@@ -238,51 +333,65 @@ why = "Анонімний чат без жодного ідентифікато�
 
 [[app]]
 id = "org.signal.Signal"
-category = "communication"
+category = "internet"
 license = "AGPL-3.0-only"
 source = "flathub-community"
 default = false
 why = "Signal для комп'ютера, прив'язаний до телефона; неофіційна збірка спільноти Flathub."
 
-# ---------------------------------------------------------------- Навчання
-
 [[app]]
-id = "org.stellarium.Stellarium"
-category = "learning"
-license = "GPL-2.0-or-later"
+id = "app.drey.Warp"
+category = "internet"
+license = "GPL-3.0-only"
 source = "flathub-verified"
 default = false
-why = "Планетарій: зоряне небо над будь-яким місцем."
+why = "Передати файл на інший комп'ютер за кодом, із шифруванням."
 
 [[app]]
-id = "org.kde.gcompris"
-category = "learning"
-license = "AGPL-3.0-only"
+id = "org.localsend.localsend_app"
+category = "internet"
+license = "Apache-2.0"
 source = "flathub-verified"
 default = false
-why = "Понад сотня навчальних ігор для дітей від 2 до 10 років."
+why = "Обмін файлами з телефоном у тій самій мережі, без хмари."
 
 [[app]]
-id = "org.tuxpaint.Tuxpaint"
-category = "learning"
-license = "GPL-2.0-or-later"
+id = "dev.geopjr.Tuba"
+category = "internet"
+license = "GPL-3.0-only"
 source = "flathub-verified"
 default = false
-why = "Малювання для дітей."
+why = "Mastodon і Fediverse: соцмережа без однієї компанії."
 
 [[app]]
-id = "com.github.tenderowl.frog"
-category = "learning"
-license = "MIT"
+id = "org.jitsi.jitsi-meet"
+category = "internet"
+license = "Apache-2.0"
 source = "flathub-verified"
 default = false
-why = "Розпізнати текст на знімку екрана чи зображенні, на пристрої."
+why = "Відеодзвінки без облікового запису."
 
-# ---------------------------------------------------------------- Графіка
+[[app]]
+id = "io.gitlab.news_flash.NewsFlash"
+category = "internet"
+license = "GPL-3.0-or-later"
+source = "flathub-verified"
+default = false
+why = "Новини зі стрічок RSS в одному місці."
+
+[[app]]
+id = "de.haeckerfelix.Fragments"
+category = "internet"
+license = "GPL-3.0-or-later"
+source = "flathub-verified"
+default = false
+why = "Завантаження торентів."
+
+# ---------------------------------------------------------------- Творчість
 
 [[app]]
 id = "org.gimp.GIMP"
-category = "graphics"
+category = "creativity"
 license = "GPL-3.0-or-later AND LGPL-3.0-or-later"
 source = "flathub-verified"
 default = false
@@ -290,7 +399,7 @@ why = "Редагування фотографій і растрової гра�
 
 [[app]]
 id = "org.inkscape.Inkscape"
-category = "graphics"
+category = "creativity"
 license = "GPL-2.0-or-later"
 source = "flathub-verified"
 default = false
@@ -298,7 +407,7 @@ why = "Векторна графіка: логотипи, схеми, ілюст
 
 [[app]]
 id = "org.kde.krita"
-category = "graphics"
+category = "creativity"
 license = "GPL-3.0-only"
 source = "flathub-verified"
 default = false
@@ -306,7 +415,7 @@ why = "Цифровий живопис і малювання на планшет
 
 [[app]]
 id = "org.darktable.Darktable"
-category = "graphics"
+category = "creativity"
 license = "GPL-3.0-or-later"
 source = "flathub-community"
 default = false
@@ -314,7 +423,7 @@ why = "Обробка RAW-фотографій і каталог знімків;
 
 [[app]]
 id = "org.blender.Blender"
-category = "graphics"
+category = "creativity"
 license = "GPL-3.0-only"
 source = "flathub-community"
 default = false
@@ -322,34 +431,15 @@ why = "3D-моделювання, анімація і рендер; неофіц
 
 [[app]]
 id = "org.freecad.FreeCAD"
-category = "graphics"
+category = "creativity"
 license = "LGPL-2.1-only"
 source = "flathub-verified"
 default = false
 why = "Креслення і 3D-моделі деталей для виготовлення."
 
-
-[[app]]
-id = "io.gitlab.adhami3310.Converter"
-category = "graphics"
-license = "GPL-3.0-only"
-source = "flathub-verified"
-default = false
-why = "Перетворити зображення в інший формат чи розмір."
-
-# ---------------------------------------------------------------- Звук і відео
-
-[[app]]
-id = "org.videolan.VLC"
-category = "media"
-license = "GPL-2.0-or-later"
-source = "flathub-community"
-default = false
-why = "Відтворює майже будь-яке відео й аудіо; неофіційна збірка спільноти Flathub."
-
 [[app]]
 id = "org.kde.kdenlive"
-category = "media"
+category = "creativity"
 license = "GPL-3.0-only"
 source = "flathub-verified"
 default = false
@@ -357,7 +447,7 @@ why = "Монтаж відео."
 
 [[app]]
 id = "org.gnome.gitlab.YaLTeR.VideoTrimmer"
-category = "media"
+category = "creativity"
 license = "GPL-3.0-or-later"
 source = "flathub-verified"
 default = false
@@ -365,31 +455,57 @@ why = "Швидко обрізати відео без перекодуванн�
 
 [[app]]
 id = "com.obsproject.Studio"
-category = "media"
+category = "creativity"
 license = "GPL-2.0-or-later"
 source = "flathub-verified"
 default = false
 why = "Запис і трансляція екрана й камери."
 
 [[app]]
-id = "org.audacityteam.Audacity"
-category = "media"
-license = "GPL-3.0-only"
-source = "flathub-community"
-default = false
-why = "Запис і редагування звуку; неофіційна збірка спільноти Flathub."
-
-[[app]]
 id = "fr.handbrake.ghb"
-category = "media"
+category = "creativity"
 license = "GPL-2.0-only"
 source = "flathub-verified"
 default = false
 why = "Перекодування й стиснення відео."
 
 [[app]]
+id = "com.github.PintaProject.Pinta"
+category = "creativity"
+license = "MIT"
+source = "flathub-verified"
+default = false
+why = "Простий графічний редактор для швидких правок."
+
+[[app]]
+id = "org.kicad.KiCad"
+category = "creativity"
+license = "GPL-3.0-or-later"
+source = "flathub-verified"
+default = false
+why = "Схеми й друковані плати для електроніки."
+
+# ---------------------------------------------------------------- Музика й відео
+
+[[app]]
+id = "org.videolan.VLC"
+category = "music"
+license = "GPL-2.0-or-later"
+source = "flathub-community"
+default = false
+why = "Відтворює майже будь-яке відео й аудіо; неофіційна збірка спільноти Flathub."
+
+[[app]]
+id = "org.audacityteam.Audacity"
+category = "music"
+license = "GPL-3.0-only"
+source = "flathub-community"
+default = false
+why = "Запис і редагування звуку; неофіційна збірка спільноти Flathub."
+
+[[app]]
 id = "io.bassi.Amberol"
-category = "media"
+category = "music"
 license = "GPL-3.0-or-later"
 source = "flathub-verified"
 default = false
@@ -397,7 +513,7 @@ why = "Програвач власної музики."
 
 [[app]]
 id = "org.gnome.Podcasts"
-category = "media"
+category = "music"
 license = "GPL-3.0-only"
 source = "flathub-community"
 default = false
@@ -405,7 +521,7 @@ why = "Подкасти; неофіційна збірка спільноти Fl
 
 [[app]]
 id = "de.haeckerfelix.Shortwave"
-category = "media"
+category = "music"
 license = "GPL-3.0-or-later"
 source = "flathub-verified"
 default = false
@@ -413,11 +529,59 @@ why = "Інтернет-радіо."
 
 [[app]]
 id = "org.musescore.MuseScore"
-category = "media"
+category = "music"
 license = "GPL-3.0-only"
 source = "flathub-community"
 default = false
 why = "Нотний редактор; неофіційна збірка спільноти Flathub."
+
+[[app]]
+id = "org.jellyfin.JellyfinDesktop"
+category = "music"
+license = "GPL-2.0"
+source = "flathub-verified"
+default = false
+why = "Дивитися фільми й серіали з власного сервера Jellyfin."
+
+[[app]]
+id = "tv.kodi.Kodi"
+category = "music"
+license = "GPL-2.0-or-later"
+source = "flathub-verified"
+default = false
+why = "Медіацентр для телевізора: фільми, музика, фото."
+
+[[app]]
+id = "io.github.celluloid_player.Celluloid"
+category = "music"
+license = "GPL-3.0-or-later"
+source = "flathub-verified"
+default = false
+why = "Простий відеопрогравач на основі mpv."
+
+[[app]]
+id = "com.github.wwmm.easyeffects"
+category = "music"
+license = "GPL-3.0-or-later"
+source = "flathub-verified"
+default = false
+why = "Еквалайзер і звукові ефекти для навушників і мікрофона."
+
+[[app]]
+id = "org.mixxx.Mixxx"
+category = "music"
+license = "GPL-2.0"
+source = "flathub-verified"
+default = false
+why = "Діджейські мікси з контролером або без."
+
+[[app]]
+id = "io.freetubeapp.FreeTube"
+category = "music"
+license = "AGPL-3.0-or-later"
+source = "flathub-verified"
+default = false
+why = "Неофіційний клієнт YouTube: без реклами й стеження, підписки на пристрої."
 
 # ---------------------------------------------------------------- Ігри
 
@@ -469,74 +633,267 @@ source = "flathub-verified"
 default = false
 why = "Кросворди."
 
-
-# ---------------------------------------------------------------- Розробка
-
 [[app]]
-id = "re.sonny.Workbench"
-category = "development"
-license = "GPL-3.0-only"
+id = "org.luanti.luanti"
+category = "games"
+license = "LGPL-2.1-or-later AND CC-BY-SA-3.0 AND MIT AND Apache-2.0"
 source = "flathub-verified"
 default = false
-why = "Вчитися робити програми для GNOME, з прикладами."
+why = "Будувати власні світи з блоків, самому чи з друзями."
 
 [[app]]
-id = "org.gnome.Builder"
-category = "development"
-license = "GPL-3.0-or-later AND GPL-2.0-or-later AND LGPL-3.0-or-later AND LGPL-2.0-or-later AND MIT"
+id = "com.heroicgameslauncher.hgl"
+category = "games"
+license = "GPL-3.0"
 source = "flathub-verified"
 default = false
-why = "Середовище розробки для програм GNOME і Flatpak."
+why = "Ігри з Epic, GOG і Amazon в одному вікні."
 
 [[app]]
-id = "io.github.dvlv.boxbuddyrs"
-category = "development"
-license = "MIT"
-source = "flathub-verified"
-default = false
-why = "Контейнери Distrobox: інші Linux-дистрибутиви поруч із незмінною системою."
-
-[[app]]
-id = "com.github.marhkb.Pods"
-category = "development"
+id = "net.lutris.Lutris"
+category = "games"
 license = "GPL-3.0-or-later"
 source = "flathub-verified"
 default = false
-why = "Контейнери Podman без командного рядка."
+why = "Встановити й запускати ігри з різних джерел."
 
 [[app]]
-id = "dev.zed.Zed"
-category = "development"
-license = "AGPL-3.0-or-later AND Apache-2.0 AND GPL-3.0-or-later"
+id = "org.prismlauncher.PrismLauncher"
+category = "games"
+license = "GPL-3.0-only"
+source = "flathub-verified"
+default = false
+why = "Кілька версій Minecraft і модів поруч."
+
+[[app]]
+id = "org.xonotic.Xonotic"
+category = "games"
+license = "GPL-3.0-or-later"
+source = "flathub-verified"
+default = false
+why = "Швидкий шутер на арені."
+
+[[app]]
+id = "net.veloren.veloren"
+category = "games"
+license = "GPL-3.0-or-later"
+source = "flathub-verified"
+default = false
+why = "Пригоди у великому відкритому світі разом з іншими."
+
+# ---------------------------------------------------------------- Навчання й наука
+
+[[app]]
+id = "org.stellarium.Stellarium"
+category = "learning"
+license = "GPL-2.0-or-later"
+source = "flathub-verified"
+default = false
+why = "Планетарій: зоряне небо над будь-яким місцем."
+
+[[app]]
+id = "org.kde.gcompris"
+category = "learning"
+license = "AGPL-3.0-only"
+source = "flathub-verified"
+default = false
+why = "Понад сотня навчальних ігор для дітей від 2 до 10 років."
+
+[[app]]
+id = "org.tuxpaint.Tuxpaint"
+category = "learning"
+license = "GPL-2.0-or-later"
+source = "flathub-verified"
+default = false
+why = "Малювання для дітей."
+
+[[app]]
+id = "com.github.tenderowl.frog"
+category = "learning"
+license = "MIT"
+source = "flathub-verified"
+default = false
+why = "Розпізнати текст на знімку екрана чи зображенні, на пристрої."
+
+[[app]]
+id = "com.github.johnfactotum.Foliate"
+category = "learning"
+license = "GPL-3.0-or-later"
+source = "flathub-verified"
+default = false
+why = "Читання електронних книжок EPUB, FB2, MOBI."
+
+[[app]]
+id = "org.zotero.Zotero"
+category = "learning"
+license = "AGPL-3.0"
 source = "flathub-community"
 default = false
-why = "Швидкий вільний редактор коду з AI-помічником; неофіційна збірка спільноти Flathub (рішення Denys 27.11.2026)."
+why = "Збирати джерела й цитати для навчання і науки; неофіційна збірка спільноти Flathub."
 
-# ---------------------------------------------------------------- Система і безпека
+[[app]]
+id = "io.github.gnoooo.typst-ide"
+category = "learning"
+license = "GPL-3.0-only"
+source = "flathub-verified"
+default = false
+why = "Наукові тексти й формули в Typst, без LaTeX."
+
+[[app]]
+id = "org.kiwix.desktop"
+category = "learning"
+license = "GPL-3.0-or-later"
+source = "flathub-verified"
+default = false
+why = "Вікіпедія та інші довідники без інтернету."
+
+[[app]]
+id = "net.ankiweb.Anki"
+category = "learning"
+license = "AGPL-3.0-or-later"
+source = "flathub-verified"
+default = false
+why = "Картки для запам'ятовування слів і фактів."
+
+[[app]]
+id = "org.kde.ktouch"
+category = "learning"
+license = "GPL-2.0-or-later"
+source = "flathub-verified"
+default = false
+why = "Тренажер друку всліпу."
+
+[[app]]
+id = "org.gnome.Maps"
+category = "learning"
+license = "GPL-2.0-or-later"
+source = "flathub-verified"
+default = false
+why = "Карти й маршрути OpenStreetMap."
+
+[[app]]
+id = "org.octave.Octave"
+category = "learning"
+license = "GPL-3.0-or-later"
+source = "flathub-verified"
+default = false
+why = "Обчислення й графіки для інженерів і студентів."
+
+# ---------------------------------------------------------------- Приватність і безпека
 
 [[app]]
 id = "org.keepassxc.KeePassXC"
-category = "system"
+category = "privacy"
 license = "GPL-3.0-or-later"
 source = "flathub-verified"
 default = true
 why = "Менеджер паролів, офлайн."
 
 [[app]]
+id = "com.belmoussaoui.Authenticator"
+category = "privacy"
+license = "GPL-3.0-or-later"
+source = "flathub-verified"
+default = false
+why = "Одноразові коди для двофакторного входу."
+
+[[app]]
 id = "com.github.tchx84.Flatseal"
-category = "system"
+category = "privacy"
 license = "GPL-3.0-or-later"
 source = "flathub-verified"
 default = false
 why = "Переглянути й обмежити дозволи встановлених програм."
 
 [[app]]
-id = "com.belmoussaoui.Authenticator"
-category = "system"
+id = "org.torproject.torbrowser-launcher"
+category = "privacy"
+license = "MIT"
+source = "flathub-verified"
+default = false
+why = "Браузер Tor: анонімно в інтернеті."
+
+[[app]]
+id = "fr.romainvigier.MetadataCleaner"
+category = "privacy"
 license = "GPL-3.0-or-later"
 source = "flathub-verified"
 default = false
-why = "Одноразові коди для двофакторного входу."
+why = "Прибрати з фото й документів приховані дані: місце, автора, пристрій."
+
+[[app]]
+id = "org.cryptomator.Cryptomator"
+category = "privacy"
+license = "GPL-3.0-or-later"
+source = "flathub-verified"
+default = false
+why = "Зашифрувати файли перед тим, як класти їх у хмару."
+
+[[app]]
+id = "io.ente.auth"
+category = "privacy"
+license = "AGPL-3.0"
+source = "flathub-verified"
+default = false
+why = "Одноразові коди з шифрованою копією на інших пристроях."
+
+[[app]]
+id = "dev.geopjr.Collision"
+category = "privacy"
+license = "BSD-2-Clause"
+source = "flathub-verified"
+default = false
+why = "Перевірити контрольну суму завантаженого файлу."
+
+[[app]]
+id = "com.belmoussaoui.Obfuscate"
+category = "privacy"
+license = "GPL-3.0-or-later"
+source = "flathub-verified"
+default = false
+why = "Розмити приватне на знімку екрана."
+
+# ---------------------------------------------------------------- Система й утиліти
+
+[[app]]
+id = "org.gnome.TextEditor"
+category = "system"
+license = "GPL-3.0-or-later"
+source = "flathub-verified"
+default = true
+why = "Простий текстовий редактор."
+
+[[app]]
+id = "org.gnome.Calculator"
+category = "system"
+license = "GPL-3.0-or-later"
+source = "flathub-verified"
+default = true
+why = "Калькулятор."
+
+[[app]]
+id = "org.gnome.clocks"
+category = "system"
+license = "GPL-2.0-or-later"
+source = "flathub-verified"
+default = true
+why = "Годинники, будильник, таймер."
+
+[[app]]
+id = "org.gnome.Weather"
+category = "system"
+license = "GPL-2.0-or-later"
+source = "flathub-verified"
+default = true
+why = "Погода."
+
+[[app]]
+id = "org.gnome.Loupe"
+category = "system"
+license = "GPL-3.0-or-later"
+source = "flathub-verified"
+default = true
+why = "Перегляд зображень."
 
 [[app]]
 id = "io.missioncenter.MissionCenter"
@@ -553,3 +910,83 @@ license = "GPL-3.0-only"
 source = "flathub-verified"
 default = false
 why = "Керувати Flatpak-програмами та їхніми даними."
+
+[[app]]
+id = "io.gitlab.adhami3310.Converter"
+category = "system"
+license = "GPL-3.0-only"
+source = "flathub-verified"
+default = false
+why = "Перетворити зображення в інший формат чи розмір."
+
+[[app]]
+id = "com.github.finefindus.eyedropper"
+category = "system"
+license = "GPL-3.0"
+source = "flathub-verified"
+default = false
+why = "Взяти колір з будь-якого місця екрана."
+
+[[app]]
+id = "com.github.huluti.Curtail"
+category = "system"
+license = "GPL-3.0-or-later"
+source = "flathub-verified"
+default = false
+why = "Стиснути зображення без видимої втрати якості."
+
+[[app]]
+id = "be.alexandervanhee.gradia"
+category = "system"
+license = "GPL-3.0-or-later"
+source = "flathub-verified"
+default = false
+why = "Гарно оформити знімок екрана для публікації."
+
+[[app]]
+id = "io.gitlab.adhami3310.Impression"
+category = "system"
+license = "GPL-3.0"
+source = "flathub-verified"
+default = false
+why = "Записати образ системи на флешку."
+
+[[app]]
+id = "com.usebottles.bottles"
+category = "system"
+license = "GPL-3.0-only"
+source = "flathub-verified"
+default = false
+why = "Запускати програми Windows через Wine."
+
+[[app]]
+id = "it.mijorus.gearlever"
+category = "system"
+license = "GPL-3.0-or-later"
+source = "flathub-verified"
+default = false
+why = "Керувати програмами AppImage."
+
+[[app]]
+id = "com.rustdesk.RustDesk"
+category = "system"
+license = "AGPL-3.0-only"
+source = "flathub-verified"
+default = false
+why = "Віддалена допомога: показати екран рідним чи підключитися до них."
+
+[[app]]
+id = "org.remmina.Remmina"
+category = "system"
+license = "GPL-2.0-or-later"
+source = "flathub-verified"
+default = false
+why = "Підключитися до інших комп'ютерів через RDP і VNC."
+
+[[app]]
+id = "org.gnome.Firmware"
+category = "system"
+license = "GPL-2.0-or-later"
+source = "flathub-verified"
+default = false
+why = "Оновити прошивку пристроїв."

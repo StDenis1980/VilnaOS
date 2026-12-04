@@ -1,0 +1,98 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Вітрина «Крамниці» (ADR 0037, п. 4–5 і 8): що стоїть у банері головної
+# сторінки й кожного розділу, у якому порядку й коли. build_store.py
+# перевіряє цей файл і робить з нього showcase.json.
+#
+# Поля місця [[slot]]:
+#   page      — "home" або id розділу з sections.toml
+#   position  — порядок у банері, від 1
+#   kind      — "editorial" (вибір редакції), "vilna-pick" (лише програми з
+#               «Рекомендовано Vilna», picks.toml) або "sponsored" (оплачене)
+#   app       — id програми AppStream / Flatpak
+#   start     — перший день показу, РРРР-ММ-ДД (включно)
+#   end       — останній день показу (включно); без нього — безстроково,
+#               але не для "sponsored"
+#   headline  — одне речення для банера; "uk" і "en" обов'язкові, решта мов
+#               ADR 0009 за бажанням (без перекладу — англійською)
+#   [slot.sponsor] — лише для "sponsored", обов'язково:
+#               name  — хто рекламує (так, як побачить людина)
+#               payer — хто заплатив (DSA, ст. 26)
+#
+# Правила (ADR 0037, п. 8): не більше одного платного місця на сторінці в
+# той самий день; платне місце не буває безстроковим; програма з платним
+# місцем не стоїть у ті самі дні у вибраному редакцією чи в «Рекомендує
+# Вільна». Справжніх платних місць немає, доки Denys окремо не ввімкне
+# платне просування (`sponsored_enabled`).
+
+sponsored_enabled = false
+
+[[slot]]
+page = "home"
+position = 1
+kind = "editorial"
+app = "io.github.stdenis1980.tintatexto"
+start = "2026-12-01"
+[slot.headline]
+uk = "Пишіть, рахуйте й показуйте без хмари"
+en = "Write, calculate and present without the cloud"
+
+[[slot]]
+page = "home"
+position = 2
+kind = "vilna-pick"
+app = "org.keepassxc.KeePassXC"
+start = "2026-12-01"
+[slot.headline]
+uk = "Паролі, які знаєте лише ви"
+en = "Passwords only you know"
+
+[[slot]]
+page = "creativity"
+position = 1
+kind = "vilna-pick"
+app = "org.blender.Blender"
+start = "2026-12-01"
+[slot.headline]
+uk = "Від ескізу до анімації в одній вільній програмі"
+en = "From sketch to animation in one free program"
+
+[[slot]]
+page = "development"
+position = 1
+kind = "vilna-pick"
+app = "dev.zed.Zed"
+start = "2026-12-01"
+[slot.headline]
+uk = "Редактор коду, що не змушує чекати"
+en = "A code editor that never makes you wait"
+
+[[slot]]
+page = "games"
+position = 1
+kind = "vilna-pick"
+app = "net.supertuxkart.SuperTuxKart"
+start = "2026-12-01"
+[slot.headline]
+uk = "Перегони для всієї родини"
+en = "Kart racing for the whole family"
+
+[[slot]]
+page = "learning"
+position = 1
+kind = "vilna-pick"
+app = "org.stellarium.Stellarium"
+start = "2026-12-01"
+[slot.headline]
+uk = "Нічне небо просто на екрані"
+en = "The night sky on your screen"
+
+[[slot]]
+page = "music"
+position = 1
+kind = "vilna-pick"
+app = "org.musescore.MuseScore"
+start = "2026-12-01"
+[slot.headline]
+uk = "Ноти, що звучать"
+en = "Sheet music you can hear"
