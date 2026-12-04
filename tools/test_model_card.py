@@ -426,7 +426,7 @@ class RenderTests(unittest.TestCase):
 
     def test_card_does_not_use_herkos_or_invent_a_vilna_cloud(self) -> None:
         for text in (self.uk, self.en):
-            self.assertNotIn("Sandro", text)
+            self.assertNotIn("Herkos", text)
             self.assertNotIn("herkos", text.lower().replace("herkos/", ""))
             self.assertNotIn("i5-1340P", text)
             self.assertNotIn("RTX 3060", text)
@@ -620,8 +620,8 @@ class RepoTests(unittest.TestCase):
         self.assertIn("cloud_allowed = false", self.uk)
         self.assertIn("Sandro", self.uk)
         self.assertIn("Sandro", self.en)
-        self.assertNotIn("Sandro", self.uk)
-        self.assertNotIn("Sandro", self.en)
+        self.assertNotIn("Herkos", self.uk)
+        self.assertNotIn("Herkos", self.en)
         self.assertIn("немає хмари Vilna", self.uk)
         self.assertIn(mc.NOTICE_UK, self.uk)
         self.assertIn(UNCLEAR, self.uk)

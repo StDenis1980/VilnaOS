@@ -267,8 +267,7 @@ SAY: dict[str, dict[str, str]] = {
         "not_sent": "E-mail nebyl odeslán.",
         "not_read": "Tvou poštu jsem nečetl.",
         "denied_user": "V okně Sandro jsi odmítl.",
-        "denied_timeout": "V okně Sandro nikdo včas neodpověděl, takže jsem bez tebe nic "
-        "neudělal.",
+        "denied_timeout": "V okně Sandro nikdo včas neodpověděl, takže jsem bez tebe nic neudělal.",
         "tool_error": "Poštovní program nebo kalendář nahlásil chybu.",
         "denied_error": "Sandro nemohl ukázat své okno, takže se tě nikdo nezeptal.",
         "event": "Událost „{title}“ je v kalendáři: {when}.",
