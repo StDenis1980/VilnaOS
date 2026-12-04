@@ -30,7 +30,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from gloxi.bench import LANGUAGES, _lang_ok, machine_info, tools_picker
+from gloxi.bench import LANGUAGES, _lang_ok, chat_options, machine_info, tools_picker
 from gloxi.bench import results as bench_results
 from gloxi.bench.standin import (
     ACCOUNT,
@@ -841,6 +841,8 @@ def run_dialog(
         DEFAULT_SYSTEM_PROMPT,
         tools=tools,
         today=lambda: TODAY,
+        ui_lang=lang,
+        **chat_options(),
     )
     tools.definitions()
     steps: list[StepOutcome] = []

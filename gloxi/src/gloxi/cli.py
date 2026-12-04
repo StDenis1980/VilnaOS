@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import os
 import signal
 import sys
 import webbrowser
@@ -20,7 +21,7 @@ from typing import TextIO
 
 import httpx
 
-from gloxi import __version__, ai_notice, check, crash, upgrade
+from gloxi import __version__, ai_notice, check, crash, lang_hint, upgrade
 from gloxi.backup_intro import BackupIntro, Turn, backup_intro
 from gloxi.chat import Conversation
 from gloxi.config import ROUTER_MODES, ConfigError, Settings, check_addresses, load_settings
@@ -480,7 +481,14 @@ def main(argv: list[str] | None = None) -> int:
         tools = file_tools(settings.tools_enabled, picker=settings.tools_picker)
         if tools:
             stack.callback(tools.close)
-        conversation = Conversation(router, settings.system_prompt, tools=tools)
+        conversation = Conversation(
+            router,
+            settings.system_prompt,
+            tools=tools,
+            help_mode=settings.chat_help,
+            language_hint=settings.chat_language_hint,
+            ui_lang=lang_hint.ui_language(os.environ),
+        )
         if args.command == "ask":
             force, text = split_command(" ".join(args.question))
             # Before the answer, where the answer goes when a person reads it

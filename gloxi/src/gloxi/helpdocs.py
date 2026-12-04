@@ -28,6 +28,7 @@ from functools import cache
 from pathlib import Path
 from typing import Any
 
+from gloxi import langid
 from gloxi.bm25_cache import (
     CompactIndex,
     build_compact,
@@ -238,13 +239,20 @@ def guess_language(text: str) -> str | None:
     Uses ``gloxi.bench.guess_language`` when that module is available, so the
     guess matches the rest of Gloxi. A tiny fallback covers a build without
     the bench package: Ukrainian if the letters are mostly Cyrillic, else
-    None (the caller then treats the passage as English).
+    None (the caller then treats the passage as English). With ``[language]
+    langid`` (GLOXI_LANGID) on, ``gloxi.langid`` guesses instead (D110).
     """
+    if _use_langid():
+        return langid.guess(text)
     try:
         from gloxi.bench import guess_language as _guess
     except ImportError:
         return _cyrillic_guess(text)
     return _guess(text)
+
+
+def _use_langid() -> bool:
+    return langid.enabled()
 
 
 def _cyrillic_guess(text: str) -> str | None:

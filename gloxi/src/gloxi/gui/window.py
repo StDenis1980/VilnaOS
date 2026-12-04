@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import os
 import signal
 import sys
 import threading
@@ -16,7 +17,7 @@ gi.require_version("Adw", "1")
 gi.require_version("Pango", "1.0")
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango  # noqa: E402
 
-from gloxi import ai_notice, crash  # noqa: E402
+from gloxi import ai_notice, crash, lang_hint  # noqa: E402
 from gloxi.backup_intro import BackupIntro, backup_intro  # noqa: E402
 from gloxi.chat import Conversation  # noqa: E402
 from gloxi.config import ConfigError, check_addresses, load_settings  # noqa: E402
@@ -1354,7 +1355,14 @@ class GloxiApp(Adw.Application):
         router = Router(local, cloud, settings.router, guard_factory=guard_factory(settings.router))
         self._herkos = start_if_needed(settings.tools_enabled)
         self._tools = file_tools(settings.tools_enabled, picker=settings.tools_picker)
-        conversation = Conversation(router, settings.system_prompt, tools=self._tools)
+        conversation = Conversation(
+            router,
+            settings.system_prompt,
+            tools=self._tools,
+            help_mode=settings.chat_help,
+            language_hint=settings.chat_language_hint,
+            ui_lang=lang_hint.ui_language(os.environ),
+        )
         self._intro = backup_intro(settings.tools_enabled)
         self._vpn = vpn_intro(settings.tools_enabled)
         window = ChatWindow(
