@@ -27,7 +27,7 @@
 %global upstream_version 51.1
 
 Name:           gnome-software
-Version:        %{upstream_version}+vilna3
+Version:        %{upstream_version}+vilna4
 Release:        0
 Summary:        GNOME Software Store
 License:        GPL-2.0-or-later
@@ -154,6 +154,10 @@ grep -q 'vilna_layout_search_alternatives (self->value)' src/gs-search-page.c
 # The sections of the store are in the table and named; the app is the Store.
 grep -q '"ai", map_vilna_ai,' lib/gs-desktop-data.c
 grep -q 'vilna_section_name (category_id)' lib/gs-category.c
+# The side panel is set up and kept in step with the page on show.
+grep -q 'vilna_sidebar_setup (shell);' src/gs-shell.c
+grep -q 'vilna_sidebar_sync (shell);' src/gs-shell.c
+grep -q 'id="vilna_sidebar_list"' src/gs-shell.ui
 grep -q '^Name=Store$' %{buildroot}%{_datadir}/applications/org.gnome.Software.desktop
 grep -q '^Name\[uk\]=Крамниця$' %{buildroot}%{_datadir}/applications/org.gnome.Software.desktop
 test -f %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/vilna-software-category-ai.svg

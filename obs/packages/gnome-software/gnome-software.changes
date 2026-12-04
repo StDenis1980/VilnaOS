@@ -1,4 +1,16 @@
 -------------------------------------------------------------------
+Fri Dec  4 10:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 51.1+vilna4 (ADR 0037, stage 4а): the side panel of the
+  store. vilna-store-sections.py puts the pages in a panel on the left
+  (AdwOverlaySplitView): Explore, then the ten sections with their
+  icon on the section's colour, then Installed and Updates with the
+  number of updates. Selecting a row opens its page and the row of the
+  page on show stays selected. The page switcher of the header bar
+  gives way to the panel; narrow windows hide the panel and keep the
+  switcher bar at the bottom
+
+-------------------------------------------------------------------
 Fri Dec  4 09:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Version 51.1+vilna3 (ADR 0037, stage 4а): vilna-store-sections.py,

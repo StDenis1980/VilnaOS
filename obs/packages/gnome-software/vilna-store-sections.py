@@ -7,7 +7,7 @@ Run in %prep from the top of the unpacked source:
 
     python3 vilna-store-sections.py vilna-store-sections.toml
 
-It changes three things:
+It changes four things:
 
 * The sections. The six main categories of the Explore page (Create, Work,
   Play, Socialize, Learn, Develop) give way to the sections of the store,
@@ -20,6 +20,9 @@ It changes three things:
   categories (codecs, fonts, ...) stay as they are.
 * The section names, in the 15 main languages of Vilna (ADR 0009), from the
   same file; any other language gets the English name.
+* The side panel (ADR 0037 point 3): Explore, the sections, Installed and
+  Updates in a panel on the left instead of the page switcher of the header
+  bar; narrow windows hide it and keep the switcher bar at the bottom.
 * The name of the app: "Store" in English and the names Denys chose for the
   other languages (ADR 0037 point 9) in the .desktop file, the window title
   and the metainfo. The other languages of GNOME Software keep their own
@@ -277,6 +280,368 @@ def apply_sections(sections: list[dict]) -> None:
         f.write(css(sections))
 
 
+# ---------------------------------------------------------------- the side panel
+
+# The accessible name of the list of sections, in the main languages.
+SECTIONS_LABEL = {
+    "en": "Sections", "uk": "Розділи", "es": "Secciones", "pl": "Działy",
+    "de": "Bereiche", "fr": "Rubriques", "it": "Sezioni", "ro": "Secțiuni",
+    "cs": "Sekce", "lt": "Skyriai", "ca": "Seccions", "ca@valencia": "Seccions",
+    "gl": "Seccións", "eu": "Atalak", "pt": "Secções",
+}
+
+SIDEBAR_UI = """<object class="AdwOverlaySplitView" id="vilna_split">
+{i}  <property name="min-sidebar-width">200</property>
+{i}  <property name="max-sidebar-width">260</property>
+{i}  <property name="sidebar">
+{i}    <object class="AdwToolbarView">
+{i}      <child type="top">
+{i}        <object class="AdwHeaderBar">
+{i}          <property name="show-end-title-buttons">False</property>
+{i}          <property name="title-widget">
+{i}            <object class="AdwWindowTitle">
+{i}              <property name="title" translatable="yes">Store</property>
+{i}            </object>
+{i}          </property>
+{i}        </object>
+{i}      </child>
+{i}      <property name="content">
+{i}        <object class="GtkScrolledWindow">
+{i}          <property name="hscrollbar-policy">never</property>
+{i}          <property name="child">
+{i}            <object class="GtkListBox" id="vilna_sidebar_list">
+{i}              <property name="selection-mode">single</property>
+{i}              <signal name="row-activated" handler="vilna_sidebar_row_activated_cb"/>
+{i}              <style>
+{i}                <class name="navigation-sidebar"/>
+{i}              </style>
+{i}            </object>
+{i}          </property>
+{i}        </object>
+{i}      </property>
+{i}    </object>
+{i}  </property>
+{i}  <property name="content">
+"""
+
+SIDEBAR_C = """
+/* Vilna: the side panel of the store (ADR 0037 point 3). The Explore page
+ * first, then the sections of the store in their order, then the installed
+ * apps and the updates. Selecting a row opens its page; the row of the page
+ * on show stays selected. */
+static const gchar * const vilna_sidebar_sections[] = {
+@SECTIONS@
+\tNULL
+};
+
+static const struct { const gchar *lang, *text; } vilna_sidebar_label[] = {
+@LABELS@
+};
+
+static const gchar *
+vilna_sidebar_list_name (void)
+{
+\tconst gchar * const *langs = g_get_language_names ();
+
+\tfor (gsize l = 0; langs[l] != NULL; l++) {
+\t\tfor (gsize i = 0; i < G_N_ELEMENTS (vilna_sidebar_label); i++) {
+\t\t\tif (g_strcmp0 (vilna_sidebar_label[i].lang, langs[l]) == 0)
+\t\t\t\treturn vilna_sidebar_label[i].text;
+\t\t}
+\t}
+\treturn "Sections";
+}
+
+/* The title of a page of the main stack, without its mnemonic. */
+static gchar *
+vilna_sidebar_page_title (GsShell *shell, GsShellMode mode)
+{
+\tAdwViewStackPage *stack_page = adw_view_stack_get_page (shell->stack_main,
+\t                                                        GTK_WIDGET (shell->pages[mode]));
+\tconst gchar *title = stack_page != NULL ? adw_view_stack_page_get_title (stack_page) : NULL;
+\tGString *out = g_string_new (NULL);
+
+\tfor (const gchar *c = title; c != NULL && *c != '\\0'; c++) {
+\t\tif (*c != '_')
+\t\t\tg_string_append_c (out, *c);
+\t}
+\treturn g_string_free (out, FALSE);
+}
+
+static GtkWidget *
+vilna_sidebar_add_row (GsShell     *shell,
+                       const gchar *id,
+                       const gchar *icon_name,
+                       const gchar *label,
+                       GtkWidget  **out_box)
+{
+\tGtkWidget *row = gtk_list_box_row_new ();
+\tGtkWidget *box = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 12);
+\tGtkWidget *image = gtk_image_new_from_icon_name (icon_name);
+\tGtkWidget *text = gtk_label_new (label);
+\tg_autofree gchar *mark_class = g_strdup_printf ("vilna-section-%s", id);
+
+\tgtk_widget_add_css_class (image, "vilna-section-mark");
+\tgtk_widget_add_css_class (image, mark_class);
+\tgtk_accessible_update_property (GTK_ACCESSIBLE (image),
+\t                                GTK_ACCESSIBLE_PROPERTY_LABEL, label, -1);
+\tgtk_widget_set_hexpand (text, TRUE);
+\tgtk_label_set_xalign (GTK_LABEL (text), 0.0);
+\tgtk_label_set_ellipsize (GTK_LABEL (text), PANGO_ELLIPSIZE_END);
+\tgtk_box_append (GTK_BOX (box), image);
+\tgtk_box_append (GTK_BOX (box), text);
+\tgtk_list_box_row_set_child (GTK_LIST_BOX_ROW (row), box);
+\tgtk_accessible_update_property (GTK_ACCESSIBLE (row),
+\t                                GTK_ACCESSIBLE_PROPERTY_LABEL, label, -1);
+\tg_object_set_data_full (G_OBJECT (row), "vilna-id", g_strdup (id), g_free);
+\tgtk_list_box_append (shell->vilna_sidebar_list, row);
+\tif (out_box != NULL)
+\t\t*out_box = box;
+\treturn row;
+}
+
+static gboolean
+vilna_sidebar_counter_to_label (GBinding     *binding,
+                                const GValue *from,
+                                GValue       *to,
+                                gpointer      user_data)
+{
+\tguint counter = g_value_get_uint (from);
+\tg_value_take_string (to, counter > 0 ? g_strdup_printf ("%u", counter) : g_strdup (""));
+\treturn TRUE;
+}
+
+static gboolean
+vilna_sidebar_counter_to_visible (GBinding     *binding,
+                                  const GValue *from,
+                                  GValue       *to,
+                                  gpointer      user_data)
+{
+\tg_value_set_boolean (to, g_value_get_uint (from) > 0);
+\treturn TRUE;
+}
+
+/* A line between the sections and the pages of the user's own apps. */
+static void
+vilna_sidebar_header_func (GtkListBoxRow *row,
+                           GtkListBoxRow *before,
+                           gpointer       user_data)
+{
+\tconst gchar *id = g_object_get_data (G_OBJECT (row), "vilna-id");
+
+\tif (before != NULL && (g_strcmp0 (id, "installed") == 0 || g_strcmp0 (id, @FIRST@) == 0))
+\t\tgtk_list_box_row_set_header (row, gtk_separator_new (GTK_ORIENTATION_HORIZONTAL));
+\telse
+\t\tgtk_list_box_row_set_header (row, NULL);
+}
+
+static void
+vilna_sidebar_setup (GsShell *shell)
+{
+\tGsCategoryManager *manager = gs_plugin_loader_get_category_manager (shell->plugin_loader);
+\tg_autofree gchar *explore = vilna_sidebar_page_title (shell, GS_SHELL_MODE_OVERVIEW);
+\tg_autofree gchar *installed = vilna_sidebar_page_title (shell, GS_SHELL_MODE_INSTALLED);
+\tg_autofree gchar *updates = vilna_sidebar_page_title (shell, GS_SHELL_MODE_UPDATES);
+\tGtkWidget *row;
+\tGtkWidget *box = NULL;
+\tGtkWidget *badge;
+
+\tgtk_accessible_update_property (GTK_ACCESSIBLE (shell->vilna_sidebar_list),
+\t                                GTK_ACCESSIBLE_PROPERTY_LABEL, vilna_sidebar_list_name (), -1);
+\tgtk_list_box_set_header_func (shell->vilna_sidebar_list, vilna_sidebar_header_func, NULL, NULL);
+
+\tvilna_sidebar_add_row (shell, "overview", "software-explore-symbolic", explore, NULL);
+\tfor (gsize i = 0; vilna_sidebar_sections[i] != NULL; i++) {
+\t\tg_autoptr(GsCategory) category = gs_category_manager_lookup (manager, vilna_sidebar_sections[i]);
+\t\tif (category == NULL) {
+\t\t\tg_warning ("Vilna: no category for the section %s", vilna_sidebar_sections[i]);
+\t\t\tcontinue;
+\t\t}
+\t\tvilna_sidebar_add_row (shell, vilna_sidebar_sections[i],
+\t\t                       gs_category_get_icon_name (category),
+\t\t                       gs_category_get_name (category), NULL);
+\t}
+\tvilna_sidebar_add_row (shell, "installed", "software-installed-symbolic", installed, NULL);
+\trow = vilna_sidebar_add_row (shell, "updates", "software-updates-symbolic", updates, &box);
+\tg_object_bind_property (shell->pages[GS_SHELL_MODE_UPDATES], "visible",
+\t                        row, "visible", G_BINDING_SYNC_CREATE);
+
+\t/* The number of updates, beside the name. */
+\tbadge = gtk_label_new (NULL);
+\tgtk_widget_add_css_class (badge, "vilna-sidebar-badge");
+\tgtk_widget_set_valign (badge, GTK_ALIGN_CENTER);
+\tgtk_box_append (GTK_BOX (box), badge);
+\tg_object_bind_property_full (shell->pages[GS_SHELL_MODE_UPDATES], "counter",
+\t                             badge, "label", G_BINDING_SYNC_CREATE,
+\t                             vilna_sidebar_counter_to_label, NULL, NULL, NULL);
+\tg_object_bind_property_full (shell->pages[GS_SHELL_MODE_UPDATES], "counter",
+\t                             badge, "visible", G_BINDING_SYNC_CREATE,
+\t                             vilna_sidebar_counter_to_visible, NULL, NULL, NULL);
+}
+
+/* Select the row of the page on show; a search unselects, the details of an
+ * app keep the row the user came from. */
+static void
+vilna_sidebar_sync (GsShell *shell)
+{
+\tGsShellMode mode = gs_shell_get_mode (shell);
+\tconst gchar *id = NULL;
+
+\tswitch (mode) {
+\tcase GS_SHELL_MODE_OVERVIEW:
+\t\tid = "overview";
+\t\tbreak;
+\tcase GS_SHELL_MODE_INSTALLED:
+\t\tid = "installed";
+\t\tbreak;
+\tcase GS_SHELL_MODE_UPDATES:
+\t\tid = "updates";
+\t\tbreak;
+\tcase GS_SHELL_MODE_CATEGORY: {
+\t\tGsCategory *category = gs_category_page_get_category (GS_CATEGORY_PAGE (shell->pages[mode]));
+\t\tid = category != NULL ? gs_category_get_id (category) : NULL;
+\t\tbreak;
+\t}
+\tcase GS_SHELL_MODE_SEARCH:
+\t\tgtk_list_box_unselect_all (shell->vilna_sidebar_list);
+\t\treturn;
+\tdefault:
+\t\treturn;
+\t}
+
+\tfor (GtkWidget *child = gtk_widget_get_first_child (GTK_WIDGET (shell->vilna_sidebar_list));
+\t     child != NULL; child = gtk_widget_get_next_sibling (child)) {
+\t\tif (GTK_IS_LIST_BOX_ROW (child) &&
+\t\t    g_strcmp0 (g_object_get_data (G_OBJECT (child), "vilna-id"), id) == 0) {
+\t\t\tgtk_list_box_select_row (shell->vilna_sidebar_list, GTK_LIST_BOX_ROW (child));
+\t\t\treturn;
+\t\t}
+\t}
+\tgtk_list_box_unselect_all (shell->vilna_sidebar_list);
+}
+
+static void
+vilna_sidebar_row_activated_cb (GtkListBox    *list,
+                                GtkListBoxRow *row,
+                                GsShell       *shell)
+{
+\tconst gchar *id = g_object_get_data (G_OBJECT (row), "vilna-id");
+\tg_autoptr(GsCategory) category = NULL;
+
+\tif (id == NULL)
+\t\treturn;
+\tif (adw_overlay_split_view_get_collapsed (shell->vilna_split))
+\t\tadw_overlay_split_view_set_show_sidebar (shell->vilna_split, FALSE);
+
+\tif (g_str_equal (id, "overview")) {
+\t\tgs_shell_change_mode (shell, GS_SHELL_MODE_OVERVIEW, NULL, TRUE);
+\t\treturn;
+\t}
+\tif (g_str_equal (id, "installed")) {
+\t\tgs_shell_change_mode (shell, GS_SHELL_MODE_INSTALLED, NULL, TRUE);
+\t\treturn;
+\t}
+\tif (g_str_equal (id, "updates")) {
+\t\tgs_shell_change_mode (shell, GS_SHELL_MODE_UPDATES, NULL, TRUE);
+\t\treturn;
+\t}
+
+\tcategory = gs_category_manager_lookup (gs_plugin_loader_get_category_manager (shell->plugin_loader), id);
+\tif (category == NULL)
+\t\treturn;
+\tif (gs_shell_get_mode (shell) == GS_SHELL_MODE_CATEGORY) {
+\t\t/* gs_shell_change_mode() does nothing for the mode on show */
+\t\tgs_category_page_set_category (GS_CATEGORY_PAGE (shell->pages[GS_SHELL_MODE_CATEGORY]), category);
+\t\tgs_page_scroll_up (shell->pages[GS_SHELL_MODE_CATEGORY]);
+\t\treturn;
+\t}
+\tgs_shell_show_category (shell, category);
+}
+
+"""
+
+
+def sidebar_c(sections: list[dict]) -> str:
+    ids = "\n".join(f"\t{c_str(s['id'])}," for s in sections)
+    labels = "\n".join(f"\t{{ {c_str(lang)}, {c_str(SECTIONS_LABEL[lang])} }}," for lang in LANGUAGES)
+    return (SIDEBAR_C.replace("@SECTIONS@", ids).replace("@LABELS@", labels)
+            .replace("@FIRST@", c_str(sections[0]["id"])))
+
+
+def sidebar_css(sections: list[dict]) -> str:
+    out = ["\n/* Vilna: the side panel. Each section's mark is its icon on its own\n"
+           " * colour, so the colour is not the only sign: the name is beside it. */\n"
+           ".vilna-section-mark {\n\tborder-radius: 6px;\n\tpadding: 4px;\n}\n"
+           ".vilna-sidebar-badge {\n\tbackground-color: @accent_bg_color;\n"
+           "\tcolor: @accent_fg_color;\n\tborder-radius: 9px;\n\tpadding: 0 6px;\n"
+           "\tmin-width: 6px;\n\tfont-size: smaller;\n\tfont-weight: bold;\n}\n"]
+    for s in sections:
+        a = darken(s["colors"][0])
+        out.append(f".vilna-section-mark.vilna-section-{s['id']} {{\n"
+                   f"\tbackground-color: {a};\n\tcolor: white;\n}}\n")
+    return "".join(out)
+
+
+def apply_sidebar(sections: list[dict]) -> None:
+    ui = Path("src/gs-shell.ui")
+    text = ui.read_text(encoding="utf-8")
+    m = re.search(r'(?m)^( *)<property name="child">\n( *)<object class="AdwLeaflet" id="details_leaflet">\n', text)
+    if m is None or text.count('id="details_leaflet"') != 1:
+        fail(ui, "no single details_leaflet child of the toast overlay", text, "details_leaflet")
+    indent = m.group(2)
+    close = text.find(f"\n{indent}</object>\n", m.end())
+    if close < 0:
+        fail(ui, "no end of details_leaflet", text, "details_leaflet")
+    close += 1 + len(indent) + len("</object>\n")
+    inner = text[m.start(2):close]
+    inner = "".join(("    " + line if line.strip() else line) for line in inner.splitlines(True))
+    new = (text[:m.start(2)] + indent + SIDEBAR_UI.format(i=indent)
+           + inner + f"{indent}  </property>\n{indent}</object>\n" + text[close:])
+    ui.write_text(new, encoding="utf-8")
+
+    # The page switcher of the header bar gives way to the side panel; narrow
+    # windows keep the switcher bar at the bottom and hide the panel.
+    replace("src/gs-shell.ui",
+            r'(?s)<property name="title-widget">\s*<object class="AdwViewSwitcher">\s*'
+            r'<property name="stack">stack_main</property>\s*<property name="policy">wide</property>\s*'
+            r'</object>\s*</property>',
+            '<property name="title-widget">\n<object class="GtkBox"/>\n</property>',
+            "AdwViewSwitcher")
+    replace("src/gs-shell.ui",
+            r'(<setter object="sidebar_switcher" property="reveal">True</setter>\n)',
+            '<setter object="sidebar_switcher" property="reveal">True</setter>\n'
+            '        <setter object="vilna_split" property="collapsed">True</setter>\n'
+            '        <setter object="vilna_split" property="show-sidebar">False</setter>\n',
+            "sidebar_switcher")
+
+    shell = "src/gs-shell.c"
+    replace(shell, r"(?m)^\tAdwViewStack\t\t\*stack_main;\n",
+            "\tAdwViewStack\t\t*stack_main;\n"
+            "\tAdwOverlaySplitView\t*vilna_split;\n"
+            "\tGtkListBox\t\t*vilna_sidebar_list;\n", "stack_main;")
+    replace(shell, r"(?m)^static void\nstack_notify_visible_child_cb \(GObject    \*object,\n",
+            sidebar_c(sections) + "static void\nstack_notify_visible_child_cb (GObject    *object,\n",
+            "stack_notify_visible_child_cb (")
+    replace(shell, r"(?m)^(\tupdate_header_widgets \(shell\);\n\n\t/\* do action for mode \*/\n)",
+            "\tupdate_header_widgets (shell);\n\tvilna_sidebar_sync (shell);\n\n\t/* do action for mode */\n",
+            "update_header_widgets (shell);")
+    replace(shell, r"(?m)^(\t/\* set up pages \*/\n\tgs_shell_setup_pages \(shell\);\n)",
+            "\t/* set up pages */\n\tgs_shell_setup_pages (shell);\n\tvilna_sidebar_setup (shell);\n",
+            "gs_shell_setup_pages (shell);")
+    replace(shell, r"(?m)^\tgtk_widget_class_bind_template_child \(widget_class, GsShell, stack_main\);\n",
+            "\tgtk_widget_class_bind_template_child (widget_class, GsShell, stack_main);\n"
+            "\tgtk_widget_class_bind_template_child (widget_class, GsShell, vilna_split);\n"
+            "\tgtk_widget_class_bind_template_child (widget_class, GsShell, vilna_sidebar_list);\n",
+            "stack_main);")
+    replace(shell, r"(?m)^\tgtk_widget_class_bind_template_callback \(widget_class, search_changed_handler\);\n",
+            "\tgtk_widget_class_bind_template_callback (widget_class, search_changed_handler);\n"
+            "\tgtk_widget_class_bind_template_callback (widget_class, vilna_sidebar_row_activated_cb);\n",
+            "search_changed_handler);")
+
+    with Path("src/style.css").open("a", encoding="utf-8") as f:
+        f.write(sidebar_css(sections))
+
+
 # ---------------------------------------------------------------- the name
 
 def po_set_name(path: Path) -> None:
@@ -319,8 +684,9 @@ def main(argv: list[str]) -> int:
         return 2
     sections = load_sections(Path(argv[1]))
     apply_sections(sections)
+    apply_sidebar(sections)
     apply_name()
-    print(f"vilna-store-sections: {len(sections)} sections, name Store/Крамниця: applied")
+    print(f"vilna-store-sections: {len(sections)} sections, side panel, name Store/Крамниця: applied")
     return 0
 
 

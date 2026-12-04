@@ -239,6 +239,11 @@ class GnomeSoftwareSections(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 store_sections.load_sections(path)
 
+    def test_side_panel_is_named_in_every_main_language(self) -> None:
+        # A language added to the store's name but not to the panel's
+        # accessible name would fail the build in %prep.
+        self.assertEqual(set(store_sections.SECTIONS_LABEL), set(store_sections.LANGUAGES))
+
     def test_po_name_only_where_vilna_has_one(self) -> None:
         entry = '#: src/gs-shell.ui:35\nmsgid "Software"\nmsgstr "{}"\n\nmsgctxt "x"\nmsgid "Software"\nmsgstr "y"\n'
         with tempfile.TemporaryDirectory() as tmp:
