@@ -1158,6 +1158,9 @@ async function widgets() {
         // the Gloxi panel checked later.
         const primary = Main.layoutManager.primaryMonitor;
         const away = () => moveTo(primary.x + primary.width - 60, primary.y + primary.height / 2);
+        // The pointer goes back where it was: the rubber window later bends
+        // away from where the pointer holds it.
+        const [startX, startY] = global.get_pointer();
         const panel = () => part.panel;
         const raised = () => widgetsRoot()?.has_style_class_name('vilna-widgets-raised');
         await away();
@@ -1221,7 +1224,7 @@ async function widgets() {
         for (const key of ['widgets-mode', 'widgets-above-windows', 'widgets-text-scale'])
             settings.reset(key);
         check('panel: back under the windows', await waitFor(() => panel().layer === 'desktop' && widgetsRoot().visible, 2000), true);
-        await away();
+        await moveTo(startX, startY);
     }
 
     // Pictures for the design review: 0, 50 and 90 % on «Сонце» and
