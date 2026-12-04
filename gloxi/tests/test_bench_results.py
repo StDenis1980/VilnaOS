@@ -920,7 +920,9 @@ def test_the_dialog_main_writes_the_new_json_next_to_its_own(tmp_path):
     assert all(len(r["steps"]) >= 2 for r in doc["results"])
     assert all(s["tokens_source"] == "usage" for r in doc["results"] for s in r["steps"])
     old = json.loads(
-        next(p for p in tmp_path.glob("*.json") if ".results" not in p.name).read_text()
+        next(p for p in tmp_path.glob("*.json") if ".results" not in p.name).read_text(
+            encoding="utf-8"
+        )
     )
     assert old["summary"]["tasks"] == doc["summary"]["tasks"]
 
