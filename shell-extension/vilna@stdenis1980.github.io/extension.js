@@ -6,7 +6,8 @@
 //  - user: everything (password layout, Gloxi above, Gloxi at the right
 //    edge, the Gloxi side panel, D-Bus, the VPN offer after a Wi-Fi login page,
 //    the light or dark Vilna colours of the dock, its transparency and springy icons, the Vilna icon theme of the light or dark style, Vilna's window motion and rubber windows, the desktop widgets,
-//    the sound theme, one notification after an automatic rollback of an update);
+//    the sound theme, one notification after an automatic rollback of an update,
+//    the dock button «Show Apps» named «Apps», «Програми» (appsButton.js));
 //  - unlock-dialog: kept enabled while the screen is locked, so the
 //    password field of the lock screen gets the Latin layout too;
 //  - in every mode: the fingerprint hint of the login and lock screens
@@ -23,6 +24,7 @@ import {Dock} from './dock.js';
 import {DockLook} from './dockLook.js';
 import {DockMotion} from './dockMotion.js';
 import {IconTheme} from './iconTheme.js';
+import {AppsButton} from './appsButton.js';
 import {KeepAbove} from './keepAbove.js';
 import {LoginHint} from './loginHint.js';
 import {LoginUser} from './loginUser.js';
@@ -95,6 +97,7 @@ export default class VilnaExtension extends Extension {
             new ColorSchemeClass(),
             new IconTheme(this._settings),
             new DockLook(this._settings),
+            new AppsButton(),
             new DockMotion(this._settings),
             new WindowMotion(this._settings),
             new Wobble(this._settings),

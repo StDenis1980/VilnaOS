@@ -1,4 +1,21 @@
 -------------------------------------------------------------------
+Fri Dec  4 14:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.6: the store «Крамниця» (ADR 0037, stage 4б): the symbolic bag
+  org.gnome.Software-symbolic (symbolic/apps) and the marks of the
+  store's 11 sections, vilna-store-<id>-symbolic (symbolic/categories):
+  briefcase, sparkles, brackets, speech bubble, pencil, note, game pad,
+  open book, padlock, gear and three dots, each its own shape.
+
+-------------------------------------------------------------------
+Fri Dec  4 13:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.5: the icon of the program store, «Крамниця» (ADR 0037; Denys
+  chose the bag, 2.12.2026): the blue bag with a night handle and a
+  golden four-pointed sparkle, in Vilna Classic, Classic Dark and the
+  two contrast themes.
+
+-------------------------------------------------------------------
 Fri Dec  4 12:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.4: icons for «Хмарні теки» (cloud folders). Five state emblems
