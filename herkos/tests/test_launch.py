@@ -90,6 +90,23 @@ def test_not_started_without_module_or_folders(env: Env, tmp_path):
     assert launch_command(files, env.config) is None
 
 
+def test_a_dropped_file_reaches_the_files_tool_as_read_only(env: Env, tmp_path):
+    # Roadmap 1.2, R-3: only "--read-file", never "--root", so the tool can
+    # read it but nothing beside it; it starts even with no folder at all.
+    from dataclasses import replace
+
+    dropped = tmp_path / "report.txt"
+    dropped.write_text("x")
+    env.docs.rmdir()
+    config = replace(env.config, read_files=(dropped, tmp_path / "gone.txt"))
+    files = ManifestRegistry.builtin().get("org.vilna.mcp.files")
+    command = launch_command(files, config)
+    assert command is not None
+    assert command[-2:] == ["--read-file", str(dropped)]
+    assert "--root" not in command
+    assert str(tmp_path / "gone.txt") not in command
+
+
 PDF = {
     "program": "vilna-mcp-ext-pdf",
     "flatpak": "io.github.stdenis1980.tintapdf",

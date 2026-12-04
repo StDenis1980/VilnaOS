@@ -351,6 +351,7 @@ class Gate:
             allowed_roots=self.config.allowed_roots,
             bulk_threshold=self.config.bulk_threshold,
             annotations=annotations,
+            read_files=self.config.read_files,
         )
         if manifest is None:
             return Outcome(

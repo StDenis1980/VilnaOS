@@ -103,6 +103,23 @@ def args(**kw):
 # -- FileTools ---------------------------------------------------------------------
 
 
+def test_dropped_files_alone_offer_only_read():
+    # Roadmap 1.2, R-3: no folder chosen, one file dropped: the model may
+    # only read it, and the prompt names that file.
+    from pathlib import Path
+
+    t = FileTools(Connector(), [])
+    assert t.definitions() == []
+    t.set_read_files([Path("/run/user/1000/doc/9a8b/report.txt")])
+    names = [d["function"]["name"] for d in t.definitions()]
+    assert names == ["files_read"]
+    assert t.available()
+    assert "/run/user/1000/doc/9a8b/report.txt" in t.prompt()
+    with_folder = tools()
+    with_folder.set_read_files([Path("/tmp/report.txt")])
+    assert len(with_folder.definitions()) > 1
+
+
 def test_definitions_offer_no_delete_and_require_a_reason():
     defs = tools().definitions()
     names = [d["function"]["name"] for d in defs]

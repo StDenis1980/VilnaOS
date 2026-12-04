@@ -126,6 +126,29 @@ def remove_folder(folder: Path, path: Path | None = None) -> list[Path]:
     return folders
 
 
+def dropped_files(path: Path | None = None) -> list[Path]:
+    """Files the person dropped on Gloxi in this conversation (Herkos ``read_files``)."""
+    data = _load(path or config_file())
+    return [Path(p) for p in data.get("read_files", [])]
+
+
+def set_dropped_files(files: list[Path], path: Path | None = None) -> list[Path]:
+    """Herkos lets Gloxi only read these files, nothing beside them (roadmap 1.2,
+    R-3). Gloxi empties the list when a new conversation starts."""
+    path = path or config_file()
+    data = _load(path)
+    unique: list[str] = []
+    for f in files:
+        if str(f) not in unique:
+            unique.append(str(f))
+    if unique:
+        data["read_files"] = unique
+    else:
+        data.pop("read_files", None)
+    _save(path, data)
+    return [Path(f) for f in unique]
+
+
 # -- the process --------------------------------------------------------------------
 
 
@@ -231,6 +254,9 @@ def start_if_needed(tools_enabled: bool, confirm_fd: int | None = None) -> Local
     if sock is None:
         return None
     ensure_config()
+    # Dropped files belong to one conversation, never to the next start.
+    if dropped_files():
+        set_dropped_files([])
     herkos = LocalHerkos(confirm_fd=confirm_fd)
     try:
         herkos.start()

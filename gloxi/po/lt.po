@@ -634,6 +634,21 @@ msgstr "{name} adresas: {problem}"
 msgid "{path}: [{name}] must be a table"
 msgstr "{path}: [{name}] turi būti lentelė"
 
+#: src/gloxi/dropping.py
+#, python-brace-format
+msgid "Gloxi takes up to {n} files at a time, and no folders. Not taken: {names}."
+msgstr "Gloxi vienu metu priima iki {n} failų ir jokių aplankų. Nepriimta: {names}."
+
+#: src/gloxi/dropping.py
+#, python-brace-format
+msgid "Read the file “{path}” and tell me briefly what it is about."
+msgstr "Perskaityk failą „{path}“ ir trumpai pasakyk, apie ką jis."
+
+#: src/gloxi/dropping.py
+#, python-brace-format
+msgid "Read the files {paths} and tell me briefly what each is about."
+msgstr "Perskaityk failus {paths} ir trumpai pasakyk, apie ką kiekvienas."
+
 #: src/gloxi/engine.py
 msgid "."
 msgstr ","
@@ -1102,6 +1117,10 @@ msgstr "Aplankai, kuriuos Gloxi gali naudoti"
 #: src/gloxi/gui/window.py
 msgid "Gloxi can use only the programs you turn on here. Herkos asks you before turning one on, and every action still goes through it."
 msgstr "Gloxi gali naudoti tik tas programas, kurias čia įjungiate. Herkos jūsų paklausia prieš įjungdamas bet kurią, o kiekvienas veiksmas vis tiek eina per jį."
+
+#: src/gloxi/gui/window.py
+msgid "Gloxi cannot read dropped files here yet."
+msgstr "Čia Gloxi dar negali skaityti nutemptų failų."
 
 #: src/gloxi/gui/window.py
 msgid "Gloxi sees only the folders you choose here, and every action in them goes through Herkos, which asks you first."

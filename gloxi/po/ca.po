@@ -635,6 +635,21 @@ msgstr "adreça de {name}: {problem}"
 msgid "{path}: [{name}] must be a table"
 msgstr "{path}: [{name}] ha de ser una taula"
 
+#: src/gloxi/dropping.py
+#, python-brace-format
+msgid "Gloxi takes up to {n} files at a time, and no folders. Not taken: {names}."
+msgstr "Gloxi accepta fins a {n} fitxers alhora i cap carpeta. No acceptats: {names}."
+
+#: src/gloxi/dropping.py
+#, python-brace-format
+msgid "Read the file “{path}” and tell me briefly what it is about."
+msgstr "Llegeix el fitxer «{path}» i digues-me breument de què tracta."
+
+#: src/gloxi/dropping.py
+#, python-brace-format
+msgid "Read the files {paths} and tell me briefly what each is about."
+msgstr "Llegeix els fitxers {paths} i digues-me breument de què tracta cadascun."
+
 #: src/gloxi/engine.py
 msgid "."
 msgstr ","
@@ -1103,6 +1118,10 @@ msgstr "Carpetes que Gloxi pot fer servir"
 #: src/gloxi/gui/window.py
 msgid "Gloxi can use only the programs you turn on here. Herkos asks you before turning one on, and every action still goes through it."
 msgstr "Gloxi només pot fer servir els programes que activis aquí. Herkos et pregunta abans d'activar-ne un, i cada acció continua passant per Herkos."
+
+#: src/gloxi/gui/window.py
+msgid "Gloxi cannot read dropped files here yet."
+msgstr "Aquí Gloxi encara no pot llegir fitxers arrossegats."
 
 #: src/gloxi/gui/window.py
 msgid "Gloxi sees only the folders you choose here, and every action in them goes through Herkos, which asks you first."

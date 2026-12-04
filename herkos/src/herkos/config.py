@@ -7,6 +7,11 @@ The config file is ``$XDG_CONFIG_HOME/herkos/config.toml``::
     # (+1 risk level, permissions.md 4.2) and never get a lasting permission.
     allowed_roots = ["~/Documents", "~/Desktop"]
 
+    # Single files the person dropped on Gloxi (roadmap 1.2, R-3): Gloxi may
+    # only read them. Gloxi writes this list and empties it when a new
+    # conversation starts.
+    read_files = []
+
     # More resources than this in one request is a bulk action (+1 level).
     bulk_threshold = 20
 
@@ -83,6 +88,8 @@ class Config:
     allowed_roots: tuple[Path, ...] = field(
         default_factory=lambda: tuple(Path(p).expanduser() for p in DEFAULT_ALLOWED_ROOTS)
     )
+    # Files outside the allowed folders that may only be read (R0).
+    read_files: tuple[Path, ...] = ()
     bulk_threshold: int = DEFAULT_BULK_THRESHOLD
     confirm_timeout: float = DEFAULT_CONFIRM_TIMEOUT
     max_level: Level = LITE_MAX_LEVEL
@@ -132,7 +139,14 @@ def load_config(path: Path | None = None, *, home: Path | None = None) -> Config
     except (OSError, tomllib.TOMLDecodeError) as e:
         raise ConfigError(f"{path}: {e}") from None
 
-    known = {"allowed_roots", "bulk_threshold", "confirm_timeout", "keros_model", "keros_budget"}
+    known = {
+        "allowed_roots",
+        "read_files",
+        "bulk_threshold",
+        "confirm_timeout",
+        "keros_model",
+        "keros_budget",
+    }
     unknown = set(data) - known
     if unknown:
         raise ConfigError(f"{path}: unknown keys {sorted(unknown)}")
@@ -145,6 +159,14 @@ def load_config(path: Path | None = None, *, home: Path | None = None) -> Config
         if not all(r.is_absolute() for r in expanded):
             raise ConfigError(f"{path}: allowed_roots must be absolute or start with ~")
         kwargs["allowed_roots"] = expanded
+    if "read_files" in data:
+        files = data["read_files"]
+        if not isinstance(files, list) or not all(isinstance(f, str) and f for f in files):
+            raise ConfigError(f"{path}: read_files must be a list of files")
+        expanded = tuple(expand_user(f, home) for f in files)
+        if not all(f.is_absolute() for f in expanded):
+            raise ConfigError(f"{path}: read_files must be absolute or start with ~")
+        kwargs["read_files"] = expanded
     if "bulk_threshold" in data:
         n = data["bulk_threshold"]
         if not isinstance(n, int) or isinstance(n, bool) or n < 1:

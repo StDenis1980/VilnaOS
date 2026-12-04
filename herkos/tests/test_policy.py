@@ -20,7 +20,9 @@ def req(op, *paths):
     )
 
 
-def run(request, *, session=None, roots=(), manifest=FILES, annotations=None, bulk=20):
+def run(
+    request, *, session=None, roots=(), manifest=FILES, annotations=None, bulk=20, read_files=()
+):
     return assess(
         request,
         manifest,
@@ -28,6 +30,7 @@ def run(request, *, session=None, roots=(), manifest=FILES, annotations=None, bu
         allowed_roots=roots,
         bulk_threshold=bulk,
         annotations=annotations,
+        read_files=read_files,
     )
 
 
@@ -131,3 +134,19 @@ def test_unknown_operation_is_forbidden():
     r = parse_request({"tool": "org.vilna.mcp.files", "operation": "chmod", "reason": "t"})
     a = run(r)
     assert a.forbidden and a.operation is None
+
+
+def test_a_dropped_file_is_in_bounds_for_reading_only(tmp_path):
+    # Roadmap 1.2, R-3: the person dropped report.txt on Gloxi.
+    dropped = tmp_path / "Downloads" / "report.txt"
+    dropped.parent.mkdir()
+    dropped.write_text("x")
+    read = run(req("read", dropped), read_files=[dropped])
+    assert read.in_bounds
+    assert read.level == run(req("read", tmp_path / "a"), roots=[tmp_path]).level
+    for op in ("write", "delete", "list", "search"):
+        assert not run(req(op, dropped), read_files=[dropped]).in_bounds, op
+    beside = run(req("read", dropped.parent / "other.txt"), read_files=[dropped])
+    assert not beside.in_bounds
+    folder = run(req("list", dropped.parent), read_files=[dropped])
+    assert not folder.in_bounds

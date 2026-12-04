@@ -626,6 +626,21 @@ msgstr ""
 msgid "{path}: [{name}] must be a table"
 msgstr ""
 
+#: src/gloxi/dropping.py
+#, python-brace-format
+msgid "Gloxi takes up to {n} files at a time, and no folders. Not taken: {names}."
+msgstr ""
+
+#: src/gloxi/dropping.py
+#, python-brace-format
+msgid "Read the file “{path}” and tell me briefly what it is about."
+msgstr ""
+
+#: src/gloxi/dropping.py
+#, python-brace-format
+msgid "Read the files {paths} and tell me briefly what each is about."
+msgstr ""
+
 #: src/gloxi/engine.py
 msgid "."
 msgstr ""
@@ -1093,6 +1108,10 @@ msgstr ""
 
 #: src/gloxi/gui/window.py
 msgid "Gloxi can use only the programs you turn on here. Herkos asks you before turning one on, and every action still goes through it."
+msgstr ""
+
+#: src/gloxi/gui/window.py
+msgid "Gloxi cannot read dropped files here yet."
 msgstr ""
 
 #: src/gloxi/gui/window.py

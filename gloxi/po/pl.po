@@ -634,6 +634,21 @@ msgstr "adres {name}: {problem}"
 msgid "{path}: [{name}] must be a table"
 msgstr "{path}: [{name}] musi być tabelą"
 
+#: src/gloxi/dropping.py
+#, python-brace-format
+msgid "Gloxi takes up to {n} files at a time, and no folders. Not taken: {names}."
+msgstr "Gloxi przyjmuje do {n} plików naraz i żadnych folderów. Nieprzyjęte: {names}."
+
+#: src/gloxi/dropping.py
+#, python-brace-format
+msgid "Read the file “{path}” and tell me briefly what it is about."
+msgstr "Przeczytaj plik „{path}” i powiedz krótko, o czym jest."
+
+#: src/gloxi/dropping.py
+#, python-brace-format
+msgid "Read the files {paths} and tell me briefly what each is about."
+msgstr "Przeczytaj pliki {paths} i powiedz krótko, o czym jest każdy z nich."
+
 #: src/gloxi/engine.py
 msgid "."
 msgstr ","
@@ -1102,6 +1117,10 @@ msgstr "Foldery, których Gloxi może używać"
 #: src/gloxi/gui/window.py
 msgid "Gloxi can use only the programs you turn on here. Herkos asks you before turning one on, and every action still goes through it."
 msgstr "Gloxi może używać tylko programów, które tu włączysz. Herkos pyta cię przed włączeniem każdego z nich, a każde działanie i tak przechodzi przez Herkosa."
+
+#: src/gloxi/gui/window.py
+msgid "Gloxi cannot read dropped files here yet."
+msgstr "Tutaj Gloxi nie potrafi jeszcze czytać upuszczonych plików."
 
 #: src/gloxi/gui/window.py
 msgid "Gloxi sees only the folders you choose here, and every action in them goes through Herkos, which asks you first."
