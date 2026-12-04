@@ -11,7 +11,7 @@
 Name:           vilna-mcp-cloudfolders
 Version:        0.1.0~dev0
 Release:        0
-Summary:        Herkos's tool for the person's cloud folders
+Summary:        Sandro's tool for the person's cloud folders
 License:        Apache-2.0
 URL:            https://github.com/StDenis1980/VilnaOS
 Source0:        %{name}-%{version}.tar.gz
@@ -27,11 +27,11 @@ Recommends:     vilna-cloudfolders
 BuildArch:      noarch
 
 %description
-The MCP server "cloud folders" of Vilna OS lets Gloxi, through Herkos, see
+The MCP server "cloud folders" of Vilna OS lets Gloxi, through Sandro, see
 the cloud folders and their state, keep a folder on the device, show one on
 demand, change the cache limit and pause syncing; removing the copy on the
 device or stopping a folder from syncing only after the person said yes.
-It never sees the sign-in tokens. Only Herkos starts it
+It never sees the sign-in tokens. Only Sandro starts it
 (vilna-mcp-cloudfolders@.service in the herkos package), as the person.
 
 %prep

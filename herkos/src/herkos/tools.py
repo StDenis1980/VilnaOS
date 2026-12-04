@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Tool executors: how the gate carries out an allowed action.
 
-In Gloxi 0.1 tools are MCP servers started by Herkos (permissions.md 9.5);
+In Gloxi 0.1 tools are MCP servers started by Sandro (permissions.md 9.5);
 the MCP client lands together with the "files" server. Until then this is
 the interface the gate calls, and tests plug in their own executors.
 """

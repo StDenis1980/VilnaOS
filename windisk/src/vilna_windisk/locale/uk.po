@@ -23,3 +23,6 @@ msgstr "Windows зберігає її з «Файлами на вимогу» х
 
 msgid "{folder}: all {count} files are on the disk"
 msgstr "{folder}: усі файли ({count}) є на диску"
+
+msgid "Show in Files"
+msgstr "Показати у Файлах"

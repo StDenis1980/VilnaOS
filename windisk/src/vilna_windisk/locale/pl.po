@@ -23,3 +23,6 @@ msgstr "Windows przechowuje go z funkcją „Pliki na żądanie” aplikacji chm
 
 msgid "{folder}: all {count} files are on the disk"
 msgstr "{folder}: wszystkie pliki ({count}) są na dysku"
+
+msgid "Show in Files"
+msgstr "Pokaż w Plikach"

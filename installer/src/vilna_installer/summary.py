@@ -2,7 +2,7 @@
 """The plan in the person's words: one line per part, one line per change of a disk.
 
 Step 12 of image/docs/installer.md. The conversation, the classic wizard
-and the Herkos confirmation screen show the same text, made here from the
+and the Sandro confirmation screen show the same text, made here from the
 plan and from what ``vilna_mcp_installer.plan.validate`` reports. Nothing
 here comes from the model: the lines are translated texts filled with the
 plan's values and the survey of the disks.
@@ -94,7 +94,7 @@ MISSING_SECTION = {
     "time": "time",
     "privacy": "privacy",
 }
-# Problems the Herkos screen solves itself, so they never block reaching it.
+# Problems the Sandro screen solves itself, so they never block reaching it.
 SOLVED_ON_SCREEN = frozenset({"recovery_key", "confirmed_invalid"})
 
 TEXTS = (
@@ -330,7 +330,7 @@ def summarize(
     """The plan, its changes in the order that matters (losses first), and what blocks it.
 
     ``extra_problems`` are checks only the installer can make (the TPM chip);
-    the recovery key and the confirmation itself are solved on the Herkos
+    the recovery key and the confirmation itself are solved on the Sandro
     screen and never block reaching it.
     """
     described = describe(plan, _, survey)

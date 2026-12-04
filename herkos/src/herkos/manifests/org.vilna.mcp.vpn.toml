@@ -12,8 +12,8 @@
 tool = "org.vilna.mcp.vpn"
 description = "The VPN kill switch and the encrypted DNS of this computer"
 
-# Only the system Herkos starts it: vilna-mcp-vpn@<uid>, as root, because
-# nftables and systemd-resolved belong to the whole computer. Herkos-lite has
+# Only the system Sandro starts it: vilna-mcp-vpn@<uid>, as root, because
+# nftables and systemd-resolved belong to the whole computer. Sandro-lite has
 # no module to run, so in the Flatpak these operations are not available.
 [launch]
 program = "vilna-mcp-vpn"

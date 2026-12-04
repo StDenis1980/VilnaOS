@@ -23,3 +23,6 @@ msgstr "Windows îl păstrează cu „Fișiere la cerere” ale unei aplicații 
 
 msgid "{folder}: all {count} files are on the disk"
 msgstr "{folder}: toate cele {count} fișiere sunt pe disc"
+
+msgid "Show in Files"
+msgstr "Arată în Fișiere"

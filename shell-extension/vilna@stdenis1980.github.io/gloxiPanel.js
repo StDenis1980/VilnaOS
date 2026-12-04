@@ -4,7 +4,7 @@
 // dock.js reserves. It is a client of gloxid, the Gloxi service, like the
 // Gloxi window (gloxi/docs/service-protocol.md, hello with client=panel):
 // the same conversation, its history and the owl's state; what the person
-// types here goes to the same Gloxi. Approvals stay with Herkos's own
+// types here goes to the same Gloxi. Approvals stay with Sandro's own
 // dialog, and settings, cards in full and the model switch with the window,
 // which the panel opens with a button.
 //
@@ -309,6 +309,13 @@ export class PanelView {
 
     focus() {
         this._entry.grab_key_focus();
+    }
+
+    /** Asks Gloxi the question as if typed here (the widget card's field). */
+    ask(text) {
+        this._entry.set_text(text);
+        this.focus();
+        return this._submit();
     }
 
     // Keeps the line with the text cursor in view once the field scrolls.

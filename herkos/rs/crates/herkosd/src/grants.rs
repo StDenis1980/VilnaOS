@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Permissions the person gave (permissions.md 5.3). Same file and rules as
-//! Herkos-lite (`grants.py`), so `herkos permissions list|revoke` works for
+//! Sandro-lite (`grants.py`), so `herkos permissions list|revoke` works for
 //! both.
 //!
 //! A permission covers one class of actions (tool + operation) within the

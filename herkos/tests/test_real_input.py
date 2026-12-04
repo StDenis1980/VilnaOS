@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Only a real press allows in a Herkos window (docs/adr/0029); no GTK needed.
+"""Only a real press allows in a Sandro window (docs/adr/0029); no GTK needed.
 
-The same gate guards the installer's Herkos screen; its tests there cover
+The same gate guards the installer's Sandro screen; its tests there cover
 the focus rules in detail.
 """
 

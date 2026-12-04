@@ -1,14 +1,14 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """What «Хмарні теки» does: change modes, apply them, report the state (ADR 0036).
 
-The window, the command line and (through ``mcp/cloudfolders`` and Herkos) Gloxi all
+The window, the command line and (through ``mcp/cloudfolders`` and Sandro) Gloxi all
 go through :class:`CloudFolders`. Every outside program is run through ``run`` so the
 tests can stand in for ``systemctl``, ``onedrive``, ``rclone``, ``gio`` and
 ``journalctl``.
 
 Levels (ADR 0036, 7): a change that only adds data on the device or changes a limit is
 R2; a change that removes the copy on the device or stops a folder from syncing is R3,
-and :meth:`CloudFolders.set_mode` refuses it unless ``confirmed`` (Herkos asks the
+and :meth:`CloudFolders.set_mode` refuses it unless ``confirmed`` (Sandro asks the
 person first; in a terminal, the command asks).
 """
 
@@ -55,6 +55,16 @@ PASS_DONE = "Vilna: every folder kept on this device is up to date"
 SYNC_COMPLETE = re.compile(
     rf"{re.escape(PASS_DONE)}|Sync with (?:Microsoft )?OneDrive is complete", re.IGNORECASE
 )
+
+
+# The state of a folder as Files shows it: GVfs keeps ``metadata::emblems`` and Files
+# draws the icon ``emblem-<name>`` (docs/design/icons/system, symbolic/emblems).
+EMBLEMS = {
+    "local": "vilna-cloud-local",
+    "ondemand": "vilna-cloud-ondemand",
+    "syncing": "vilna-cloud-syncing",
+    "error": "vilna-cloud-error",
+}
 
 
 class CloudError(Exception):
@@ -515,10 +525,29 @@ class CloudFolders:
         problems = self._units(
             "restart", account, sync=sync and plan.needs_sync(account), mount=mount
         )
+        if mount:
+            self.set_emblem(account.mount_path(), "ondemand")
         out: dict[str, Any] = {"applied": True, "running": not problems}
         if problems:
             out["problems"] = problems
         return out
+
+    def set_emblem(self, path: Path | str, state: str) -> bool:
+        """Mark a folder in Files with the emblem of its state; False if that did not work.
+
+        Only a picture in Files: a missing ``gio`` or a folder that is not there yet
+        never stops the sync.
+        """
+        if not Path(path).is_dir():
+            return False
+        try:
+            r = self.run(
+                ["gio", "set", "-t", "stringv", str(path), "metadata::emblems", EMBLEMS[state]],
+                QUICK,
+            )
+        except (OSError, subprocess.SubprocessError):
+            return False
+        return r.returncode == 0
 
     def _units(self, verb: str, account: Account, *, sync: bool, mount: bool) -> list[str]:
         units = []
@@ -564,18 +593,33 @@ class CloudFolders:
         A failed folder is logged as a warning (``<4>`` for journald), so the window
         shows it, and is tried again on the next pass. ``passes`` limits the loop for tests.
         """
+        shown: dict[Path, str] = {}
+
+        def emblem(path: Path, state: str) -> None:
+            # Only when the state changes: a pass every five minutes, not a gio call.
+            if shown.get(path) != state and self.set_emblem(path, state):
+                shown[path] = state
+
         done = 0
         while passes is None or done < passes:
             commands = self.sync_passes(account_id)
+            account = self._account(self.load(), account_id)
+            if done == 0:
+                # The first pass after login can be long: Files shows it.
+                emblem(account.sync_path(), "syncing")
             failed = []
             for cmd in commands:
+                folder = account.sync_path() / cmd[-1]
+                if done == 0:
+                    emblem(folder, "syncing")
                 code = call(cmd)
+                emblem(folder, "local" if code == 0 else "error")
                 if code != 0:
                     failed.append(f"{cmd[-1]} (exit {code})")
+            emblem(account.sync_path(), "error" if failed else "local")
             if failed:
                 print(f"<4>Vilna: could not sync {', '.join(failed)}; trying again", flush=True)
             else:
-                account = self._account(self.load(), account_id)
                 (account.confdir() / RESYNC_MARK).unlink(missing_ok=True)
                 print(PASS_DONE, flush=True)
             done += 1

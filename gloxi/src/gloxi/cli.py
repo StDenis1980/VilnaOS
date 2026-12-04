@@ -341,13 +341,13 @@ def repl(
             if vpn:
                 run_intro(vpn, read, out, open_url)
             else:
-                print(_("The VPN needs Vilna and Herkos, and Herkos is not running."), file=out)
+                print(_("The VPN needs Vilna and Sandro, and Sandro is not running."), file=out)
             continue
         if text == "/backup":
             if intro:
                 run_intro(intro, read, out)
             else:
-                print(_("Backups need Herkos, and it is not running."), file=out)
+                print(_("Backups need Sandro, and it is not running."), file=out)
             continue
         if text == "/help":
             print(_(HELP), file=out)
@@ -456,7 +456,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     # Closing the terminal (SIGHUP) or `kill` (SIGTERM) must stop the model
-    # and Herkos too: leave through the ExitStack below, as Ctrl+C does.
+    # and Sandro too: leave through the ExitStack below, as Ctrl+C does.
     for signum in (signal.SIGTERM, signal.SIGHUP):
         signal.signal(signum, _leave)
 

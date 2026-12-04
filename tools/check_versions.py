@@ -146,7 +146,7 @@ ALPHA_ALIASES: tuple[tuple[str, tuple[str | None, ...]], ...] = (
 # Old problems of the repo: (path, rule) pairs reported as warnings.
 LEGACY: frozenset[tuple[str, str]] = frozenset(
     {
-        # The Cargo workspace of Herkos is 0.1.0 while the Python package and the
+        # The Cargo workspace of Sandro is 0.1.0 while the Python package and the
         # spec are 0.1.0~dev0 (0.1.0.dev0): the crates are not marked as pre-release.
         ("herkos/rs/Cargo.toml", "cargo-spec"),
     }

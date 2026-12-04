@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Buttons of Herkos windows that only a person at the computer can press.
+"""Buttons of Sandro windows that only a person at the computer can press.
 
 docs/adr/0029-herkos-real-input.md. GTK lets accessibility software press
 any button: an AT-SPI "click" action emits ``clicked`` without any key or

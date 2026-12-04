@@ -39,14 +39,14 @@ BuildArch:      noarch
 
 %description
 Encrypted backups of the person's data on Vilna OS, in the restic format:
-settings, Gloxi and Herkos data and chosen folders, to an external disk or
+settings, Gloxi and Sandro data and chosen folders, to an external disk or
 one's own server (SFTP, S3, REST). Everything is encrypted on the device;
 the repository password stays in GNOME Keyring and a recovery key goes on
 a sheet of paper. Backups do not start before that key is typed back.
 
 The "Backups" window (vilna-backup-gui) turns backups on, shows their state,
 starts a backup and restores one into a new folder. The command line
-(vilna-backup) does the rest; Gloxi reaches it only through Herkos
+(vilna-backup) does the rest; Gloxi reaches it only through Sandro
 (vilna-mcp-backup).
 
 %prep

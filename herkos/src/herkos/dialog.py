@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Herkos's confirmation window (GTK 4 + libadwaita), run as its own process.
+"""Sandro's confirmation window (GTK 4 + libadwaita), run as its own process.
 
     python -m herkos.dialog < question.json   →   prints the answer
 
-Herkos starts this process for each question (``confirm.Dialog``), so the
-window belongs to Herkos and not to Gloxi: the model can neither change its
+Sandro starts this process for each question (``confirm.Dialog``), so the
+window belongs to Sandro and not to Gloxi: the model can neither change its
 text nor press its buttons through Gloxi. Enter presses the safest button
 for the level (:func:`default_choice`); closing the window or the timeout
 means "deny".
@@ -31,7 +31,7 @@ CONSENT_SOUND = "x-vilna-herkos-consent"
 
 
 def play_consent_sound(which=shutil.which, popen=subprocess.Popen, enabled=None) -> bool:
-    """The Vilna sound theme's signal that Herkos is asking (sounds/).
+    """The Vilna sound theme's signal that Sandro is asking (sounds/).
 
     Played once through libcanberra's canberra-gtk-play, which follows the
     chosen theme and its switched-off sounds; GNOME's switch for all event
@@ -50,7 +50,7 @@ def play_consent_sound(which=shutil.which, popen=subprocess.Popen, enabled=None)
         return False
     with contextlib.suppress(OSError):
         popen(
-            [program, "-i", CONSENT_SOUND, "-d", "Herkos"],
+            [program, "-i", CONSENT_SOUND, "-d", "Sandro"],
             stdin=subprocess.DEVNULL,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
@@ -73,7 +73,7 @@ def translated_raises(question: dict) -> list[str]:
     """Reasons for the higher level, in the window's language.
 
     herkosd sends them untranslated with their message ids (``raises_i18n``);
-    Herkos-lite translates them itself and sends only ``raises``.
+    Sandro-lite translates them itself and sends only ``raises``.
     """
     structured = question.get("raises_i18n")
     if not isinstance(structured, list):
@@ -116,13 +116,13 @@ DIALOG_ID = "io.github.stdenis1980.Herkos.Dialog"
 
 
 def application_id(env) -> str:
-    """A Flatpak may only use names under its own id (Gloxi bundles Herkos-lite)."""
+    """A Flatpak may only use names under its own id (Gloxi bundles Sandro-lite)."""
     flatpak = env.get("FLATPAK_ID")
     return f"{flatpak}.HerkosDialog" if flatpak else DIALOG_ID
 
 
 NOT_REAL = (
-    "Press the button yourself, with the keyboard or the mouse: Herkos does not take presses "
+    "Press the button yourself, with the keyboard or the mouse: Sandro does not take presses "
     "from other programs."
 )
 
@@ -141,7 +141,7 @@ RISK_LABELS = {
     "R4": "R4 · cannot be undone",
 }  # translated when shown
 
-# A shape for each level, so the chip reads without colour: the Herkos shield
+# A shape for each level, so the chip reads without colour: the Sandro shield
 # with no, one, two or three dots, and a full shield for R4. The Vilna icons
 # (docs/design/icons/system), shipped in data/icons/hicolor (style.icon_dir).
 RISK_ICONS = {
@@ -178,7 +178,7 @@ def suspicious(question: dict) -> bool:
 def shown_choices(question: dict) -> list[str]:
     """The allow buttons, in order. "Deny" is always there.
 
-    Herkos already limits the choices by level; the window may only narrow
+    Sandro already limits the choices by level; the window may only narrow
     them further: with suspicious content or at R4 only "Allow once" stays,
     so a single click never grants more than this one action. "Always allow"
     is offered only up to R2.
@@ -264,7 +264,7 @@ def main() -> int:
         # opens, not only the button that has the focus.
         win = Adw.Window(
             application=app,
-            title=_("Herkos: permission"),
+            title=_("Sandro: permission"),
             modal=True,
             accessible_role=Gtk.AccessibleRole.DIALOG,
         )
@@ -282,7 +282,7 @@ def main() -> int:
         box.append(inner)
 
         # 1. Who asks.  2. What and how risky: the chip has text, not only colour.
-        inner.append(text(_("Herkos: Gloxi asks for permission"), "vilna-requester"))
+        inner.append(text(_("Sandro: Gloxi asks for permission"), "vilna-requester"))
         head = Gtk.Box(spacing=10)
         title = text(_(str(question.get("summary", ""))), "title-3")
         title.set_hexpand(True)

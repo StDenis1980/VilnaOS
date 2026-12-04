@@ -27,6 +27,15 @@ def mode_detail(mode: str) -> str:
     }[mode]
 
 
+def mode_icon(mode: str) -> str:
+    """The emblem Files shows for the mode (vilna-icon-theme, symbolic/emblems)."""
+    return {
+        "local": "emblem-vilna-cloud-local-symbolic",
+        "ondemand": "emblem-vilna-cloud-ondemand-symbolic",
+        "off": "emblem-vilna-cloud-only-symbolic",
+    }[mode]
+
+
 def state_title(status: dict[str, Any]) -> str:
     state = status.get("state")
     signed = status.get("signed_in", {})

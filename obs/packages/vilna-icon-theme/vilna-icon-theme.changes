@@ -1,4 +1,18 @@
 -------------------------------------------------------------------
+Fri Dec  4 12:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.4: icons for «Хмарні теки» (cloud folders). Five state emblems
+  for Files and the window, each its own shape so colour is never the
+  only sign: emblem-vilna-cloud-local (full cloud with a tick),
+  -ondemand (outline with an arrow down), -only (empty outline),
+  -syncing (arrows up and down), -error (exclamation mark), in the new
+  symbolic/emblems folder. Two larger symbolic pictures for the empty
+  pages of the window: vilna-cloud-folders-empty (not connected yet)
+  and vilna-cloud-folders-first-sync. Vilna Classic: the cloud on the
+  Хмарні теки icon is larger, with a darker rim, so it shows at 24 px
+  and on the light folder of Vilna Classic Dark.
+
+-------------------------------------------------------------------
 Wed Dec  2 18:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.3: icons for the light and dark style (request of Denys,

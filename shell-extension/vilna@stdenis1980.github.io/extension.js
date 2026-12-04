@@ -34,6 +34,7 @@ import {VpnOffer} from './vpnOffer.js';
 import {WindowMotion} from './windowMotion.js';
 import {Sounds} from './sounds.js';
 import {Wobble} from './wobble.js';
+import {WidgetLook} from './widgetLook.js';
 import {Widgets} from './widgets.js';
 
 export default class VilnaExtension extends Extension {
@@ -83,10 +84,11 @@ export default class VilnaExtension extends Extension {
     }
 
     _startUserParts() {
+        const dock = new Dock(this._settings, this.dir);
         this._userParts = [
             new KeepAbove(this._settings),
             new PanelPlacement(this._settings),
-            new Dock(this._settings, this.dir),
+            dock,
             new VilnaShellService(this._settings),
             new VpnOffer(this._settings),
             new RollbackNotice(this._settings),
@@ -97,7 +99,8 @@ export default class VilnaExtension extends Extension {
             new WindowMotion(this._settings),
             new Wobble(this._settings),
             new Sounds(this._settings),
-            new Widgets(this._settings, () => this.openPreferences(), this.dir),
+            new WidgetLook(this._settings),
+            new Widgets(this._settings, () => this.openPreferences(), this.dir, text => dock.ask(text)),
         ];
         for (const part of this._userParts)
             part.enable();

@@ -9,7 +9,7 @@
 //! VPN, Mullvad and a WireGuard `.conf` the person imported.
 //!
 //! This crate has no I/O apart from `main.rs`: [`state`] is what the person
-//! decided (through Herkos), [`endpoints`] reads the servers of the tunnels
+//! decided (through Sandro), [`endpoints`] reads the servers of the tunnels
 //! that are up, and [`ruleset`] turns both into one nftables transaction.
 #![deny(
     clippy::unwrap_used,

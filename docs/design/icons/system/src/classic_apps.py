@@ -131,11 +131,13 @@ PERMISSIONS = (G +
   '<path d="M92 128 L118 154 L168 100" fill="none" stroke="#F2E8D5" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>'
   '</g>')
 
-CLOUD_FOLDER_CLOUD = ('<g filter="url(#sh)">'
+# Хмара більша, ніж була (погляд 4.12.2026): на 24 px її видно, і значок не
+# плутається з Файлами; темніший обідок відділяє її від світлої теки Classic Dark.
+CLOUD_FOLDER_CLOUD = ('<g filter="url(#sh)" transform="translate(246 234) scale(1.3) translate(-244 -228)">'
   '<path d="M118 228 Q92 228 92 204 Q92 182 116 180 Q122 152 152 152 Q176 152 186 172 Q192 168 200 168 Q228 168 232 196 Q246 202 244 216 Q242 228 226 228Z"'
-  ' fill="url(#cloud)" stroke="#AFC1E8" stroke-width="2"/>'
+  ' fill="url(#cloud)" stroke="#6F8FD6" stroke-width="3"/>'
   '<path d="M106 196 Q118 170 150 166" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/>'
-  '<path d="M168 188 V212 M156 200 L168 212 L180 200" stroke="#2D6BFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
+  '<path d="M168 186 V212 M155 199 L168 212 L181 199" stroke="#2D6BFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
   '</g>')
 
 MONITOR = (G +
@@ -174,5 +176,5 @@ def apps(folder, hdd):
         "vilna-backup": ("Копії", BACKUP),
         "vilna-installer": ("Встановлення", INSTALLER),
         "vilna-permissions": ("Дозволи", PERMISSIONS),
-        "vilna-cloud-folders": ("Хмарні теки", f'<g transform="translate(-8 -18) scale(.9)">{folder()}</g>' + CLOUD_FOLDER_CLOUD),
+        "vilna-cloud-folders": ("Хмарні теки", f'<g transform="translate(-4 -22) scale(.84)">{folder()}</g>' + CLOUD_FOLDER_CLOUD),
     }

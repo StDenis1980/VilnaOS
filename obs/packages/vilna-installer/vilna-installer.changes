@@ -1,4 +1,12 @@
 -------------------------------------------------------------------
+Fri Dec  4 09:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Temporary frames of the growing branch with cornflowers on the
+  progress screen (data/branch/light and dark, 48 frames, 960x300,
+  transparent), drawn by tools/make_branch_frames.py until the
+  designer's animation arrives. No kingfisher yet.
+
+-------------------------------------------------------------------
 Tue Dec  1 17:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Partition editor: «Suggest a layout» no longer rounds the system

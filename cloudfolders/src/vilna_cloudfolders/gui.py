@@ -90,11 +90,13 @@ class CloudWindow(Adw.ApplicationWindow):
 
     def _page_empty(self) -> None:
         page = Adw.StatusPage(
-            icon_name="vilna-cloud-folders",
-            title=_("No cloud account yet"),
-            description=_("Add an account and sign in once in the browser."),
+            icon_name="vilna-cloud-folders-empty-symbolic",
+            title=_("Not connected yet"),
+            description=_(
+                "Sign in once in the browser, and your cloud folders appear here and in Files."
+            ),
         )
-        button = Gtk.Button(label=_("Add OneDrive account"), halign=Gtk.Align.CENTER)
+        button = Gtk.Button(label=_("Sign in…"), halign=Gtk.Align.CENTER)
         button.add_css_class("suggested-action")
         button.add_css_class("pill")
         button.connect("clicked", self._add_account)
@@ -109,6 +111,37 @@ class CloudWindow(Adw.ApplicationWindow):
             self._sign_in("onedrive")
 
         _in_thread(lambda: self.cf.add_account("onedrive", name="OneDrive"), done)
+
+    @staticmethod
+    def _first_sync() -> Adw.PreferencesGroup:
+        """The long first sync: a picture, what happens, and that the window can close."""
+        box = Gtk.Box(
+            orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_top=12, margin_bottom=12
+        )
+        picture = Gtk.Image(
+            icon_name="vilna-cloud-folders-first-sync-symbolic",
+            pixel_size=64,
+            accessible_role=Gtk.AccessibleRole.PRESENTATION,
+        )
+        picture.add_css_class("dim-label")
+        box.append(picture)
+        title = Gtk.Label(label=_("Syncing for the first time"), wrap=True)
+        title.add_css_class("title-4")
+        box.append(title)
+        body = Gtk.Label(
+            label=_(
+                "Folders kept on this device are being downloaded. For large folders this "
+                "can take a while; you can close this window, the sync goes on."
+            ),
+            wrap=True,
+            justify=Gtk.Justification.CENTER,
+        )
+        box.append(body)
+        spinner = Gtk.Spinner(spinning=True, halign=Gtk.Align.CENTER)
+        box.append(spinner)
+        group = Adw.PreferencesGroup()
+        group.add(box)
+        return group
 
     # -- the account page -------------------------------------------------------------
 
@@ -149,6 +182,9 @@ class CloudWindow(Adw.ApplicationWindow):
             group.add(open_row)
         page.add(group)
 
+        if status["state"] == "syncing":
+            page.add(self._first_sync())
+
         if status["errors"]:
             errors = Adw.PreferencesGroup(title=_("Problems"))
             for line in status["errors"]:
@@ -170,6 +206,7 @@ class CloudWindow(Adw.ApplicationWindow):
             combo = Adw.ComboRow(title=item["folder"], model=titles)
             combo.set_subtitle(view.mode_detail(item["mode"]))
             combo.set_selected(view.MODE_ORDER.index(item["mode"]))
+            combo.add_prefix(Gtk.Image(icon_name=view.mode_icon(item["mode"])))
             combo.connect("notify::selected", self._mode_changed, account_id, item)
             fgroup.add(combo)
         add = Adw.EntryRow(title=_("Add a folder inside the cloud, e.g. Documents/Work"))

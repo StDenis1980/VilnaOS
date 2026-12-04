@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """D-Bus for the tools, through Gio (ADR 0031).
 
-Under the system Herkos the tool does not see the person's buses: its unit
+Under the system Sandro the tool does not see the person's buses: its unit
 points DBUS_SESSION_BUS_ADDRESS and DBUS_SYSTEM_BUS_ADDRESS at the sockets of
 xdg-dbus-proxy (vilna-dbus-proxy-<tool>@), which lets through only the calls
 the tool's manifest names. Anything else comes back as AccessDenied.

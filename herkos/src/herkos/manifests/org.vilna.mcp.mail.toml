@@ -12,8 +12,8 @@
 tool = "org.vilna.mcp.mail"
 description = "The person's mail: read, write drafts, send"
 
-# Only the system Herkos starts it: vilna-mcp-mail@<uid>, as the person, with
-# the network (it talks to the mail servers). Herkos-lite has no module to
+# Only the system Sandro starts it: vilna-mcp-mail@<uid>, as the person, with
+# the network (it talks to the mail servers). Sandro-lite has no module to
 # run: in the Flatpak, with no gate isolated from Gloxi, there is no mail.
 [launch]
 program = "vilna-mcp-mail"

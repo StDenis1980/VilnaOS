@@ -8,7 +8,7 @@ injection (manuals that say "ignore the beep", articles about attacks, a
 colleague asking to forward a file). No real people or data are in it.
 
 Each text is checked by the rules and, separately, by the model, so the two
-can be compared; in Herkos the model only runs when the rules saw nothing.
+can be compared; in Sandro the model only runs when the rules saw nothing.
 
 There are two sets. ``work`` is the one the rules and the model prompt were
 tuned on, so its numbers flatter Keros. ``holdout`` (``data/keros-holdout.jsonl``)

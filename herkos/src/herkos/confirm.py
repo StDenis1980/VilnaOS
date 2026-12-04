@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Asking the user (permissions.md 5.2).
 
-The question is shown by Herkos, never by Gloxi, so the model cannot change
-its wording or answer it. Herkos-lite can ask in its own GTK window
-(``Dialog``, a separate process), on the terminal Herkos itself runs in, or
+The question is shown by Sandro, never by Gloxi, so the model cannot change
+its wording or answer it. Sandro-lite can ask in its own GTK window
+(``Dialog``, a separate process), on the terminal Sandro itself runs in, or
 not at all (every question is a "no"). No answer within the timeout is a "no".
 """
 
@@ -33,7 +33,7 @@ class Answer(Enum):
     SESSION = "session"
     ALWAYS = "always"
     # No answer before the timeout: a "no", but the person did not say no, so
-    # Herkos reports it as denied_timeout. Never one of the offered choices.
+    # Sandro reports it as denied_timeout. Never one of the offered choices.
     TIMED_OUT = "timed_out"
     # The question could not be put at all (no window, no terminal): a "no"
     # too, reported as denied_error, since nobody saw it.
@@ -191,7 +191,7 @@ def shown(text: str) -> str:
 def render(question: Question) -> str:
     lines = [
         "",
-        f"─── {_('Herkos: Gloxi asks for permission')} ───",
+        f"─── {_('Sandro: Gloxi asks for permission')} ───",
         f"  {shown(question.summary)}  ({question.level.name})",
         "  " + _("Gloxi's reason: ") + shown(question.reason),
     ]
@@ -213,10 +213,10 @@ def render(question: Question) -> str:
 
 
 class Terminal:
-    """Ask on a terminal: Herkos's own controlling one, or one handed over.
+    """Ask on a terminal: Sandro's own controlling one, or one handed over.
 
-    ``fd`` is a terminal Herkos was given when it started (Gloxi's, when
-    Gloxi runs Herkos-lite as its child in a new session: such a child has no
+    ``fd`` is a terminal Sandro was given when it started (Gloxi's, when
+    Gloxi runs Sandro-lite as its child in a new session: such a child has no
     controlling terminal). The person types the answer; the model cannot.
     """
 
@@ -281,7 +281,7 @@ def question_to_json(question: Question) -> dict:
 
 
 class Dialog:
-    """Ask in Herkos's own window: a separate process (``herkos.dialog``)."""
+    """Ask in Sandro's own window: a separate process (``herkos.dialog``)."""
 
     def __init__(self, command: list[str] | None = None) -> None:
         self.command = command or [sys.executable, "-m", "herkos.dialog"]
@@ -329,7 +329,7 @@ def gui_available() -> bool:
 def default_confirmer(tty_fd: int | None = None) -> Confirmer:
     """The window if there is a desktop, else a terminal, else always "no".
 
-    The terminal is ``tty_fd`` if Herkos was handed one, else its own stdin's.
+    The terminal is ``tty_fd`` if Sandro was handed one, else its own stdin's.
     """
     if gui_available():
         return Dialog()

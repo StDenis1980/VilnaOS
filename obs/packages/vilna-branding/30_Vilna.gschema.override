@@ -9,7 +9,7 @@ show-battery-percentage=true
 font-antialiasing='rgba'
 # Vilna icons (vilna-icon-theme): Vilna Classic by default (decision of
 # Denys, 26.11.2026) — folders, trash and drives drawn as real objects; it
-# inherits the flat Vilna theme for the Gloxi and Herkos symbolic icons,
+# inherits the flat Vilna theme for the Gloxi and Sandro symbolic icons,
 # everything else comes from Adwaita. icon-theme='Vilna' is the flat set.
 icon-theme='Vilna-Classic'
 
@@ -29,7 +29,7 @@ picture-uri='file:///usr/share/backgrounds/vilna/vilna-sonce-dark.xml'
 
 # The screen goes dark (and locks) after 15 minutes without input, not
 # GNOME's 5: in the VM test of Build15.6 it went dark in the first
-# session while the person was still reading, and a Herkos confirmation
+# session while the person was still reading, and a Sandro confirmation
 # waiting on screen was lost. Settings ▸ Power changes it as before.
 [org.gnome.desktop.session]
 idle-delay=uint32 900

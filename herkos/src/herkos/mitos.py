@@ -33,7 +33,7 @@ KINDS = {"start", "request", "decision", "result", "grant", "program", "keros_mo
 
 
 class JournalError(Exception):
-    """The journal cannot be written or is broken. Herkos then refuses all actions."""
+    """The journal cannot be written or is broken. Sandro then refuses all actions."""
 
 
 def canonical(record: Mapping[str, Any]) -> bytes:

@@ -5,7 +5,7 @@
 #
 # - What it reads is external content (window titles, texts of other apps).
 # - Pressing a button is at least R2 and cannot be undone, so it asks every
-#   time or for the session (R3). Before asking, the system Herkos shows the
+#   time or for the session (R3). Before asking, the system Sandro shows the
 #   app, the window and the button from "describe", not from Gloxi's words.
 # - Protected apps (security, secrets, Vilna's own windows, administration,
 #   terminals) are never listed, read or touched; password fields neither.

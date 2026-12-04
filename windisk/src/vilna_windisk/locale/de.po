@@ -23,3 +23,6 @@ msgstr "Windows speichert ihn mit „Dateien bei Bedarf“ einer Cloud-App, und 
 
 msgid "{folder}: all {count} files are on the disk"
 msgstr "{folder}: alle {count} Dateien sind auf dem Laufwerk"
+
+msgid "Show in Files"
+msgstr "In „Dateien“ anzeigen"

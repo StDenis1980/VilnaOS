@@ -91,7 +91,7 @@ def session(tmp_path):
         # before it embed themselves only later, and a first list could miss them.
         subprocess.run([sys.executable, "-c", ACTIVATE_REGISTRY], env=env, check=True, timeout=30)
         logs = {}
-        # An ordinary app, and the same window run as if it were Herkos's.
+        # An ordinary app, and the same window run as if it were Sandro's.
         for name, script in (("editor", "gtk_app.py"), ("herkos", "herkos-fake-dialog.py")):
             path = tmp_path / script
             shutil.copy(HERE / "gtk_app.py", path)

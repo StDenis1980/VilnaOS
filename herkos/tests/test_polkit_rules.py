@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Herkos's polkit actions and rules (permissions.md 9.2).
+"""Sandro's polkit actions and rules (permissions.md 9.2).
 
 The rules run in node with a stand-in for polkit; the actions are checked
 against the manifests that name them. Checked with the real polkitd 124 too
@@ -105,7 +105,7 @@ def test_gloxi_gets_nothing_from_polkit():
             [UNITS, gloxi, {"unit": "vilna-mcp-files@1000.service", "verb": "start"}],
             ["org.freedesktop.NetworkManager.network-control", gloxi],
             ["org.freedesktop.Flatpak.app-install", llm, {"origin": "flathub"}],
-            # Not Gloxi: people and Herkos keep their rules.
+            # Not Gloxi: people and Sandro keep their rules.
             [UNITS, {"user": "gloxi"}, {"unit": "x.service", "verb": "start"}],
             [UNITS, {"user": "herkos"}, {"unit": "vilna-mcp-files@1000.service", "verb": "start"}],
             [UNITS, {"user": "anna-gloxi-1"}, {"unit": "x.service", "verb": "start"}],
