@@ -1,4 +1,18 @@
 -------------------------------------------------------------------
+Fri Dec  4 11:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.23: desktop widgets, stage 2: the look (request of Denys,
+  4.12.2026). New keys: widgets-font, widgets-clock-font,
+  widgets-text-scale (80-140 %), widgets-card-transparency and
+  widgets-panel-transparency (each on its own), widgets-border (none,
+  thin, accent), widgets-corners (square, round, extra) and
+  widgets-width (narrow, normal, wide). widgetLook.js writes a
+  stylesheet from them, as dockLook.js does for the dock. From 50 %
+  transparency text gets a halo in the colour of the glass. The «Look»
+  group in the settings, in the 15 languages of Vilna. dockLook.js no
+  longer loads its stylesheet twice when the theme changes.
+
+-------------------------------------------------------------------
 Fri Dec  4 08:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.22: desktop widgets, stage 1 (request of Denys, 4.12.2026). Every
