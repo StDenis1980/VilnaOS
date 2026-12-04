@@ -82,7 +82,7 @@ export function cleanFamily(name) {
 
 // Sizes of stylesheet.css (pt) that grow with the text size.
 const SIZES = [
-    ['.vilna-widget-time', 40], ['.vilna-widget-temp', 30], ['.vilna-widget-heading', 14],
+    ['.vilna-widget-time', 40], ['.vilna-widget-time-medium', 28], ['.vilna-widget-time-huge', 48], ['.vilna-clock-daynumber', 40], ['.vilna-widget-temp', 30], ['.vilna-widget-heading', 14],
     ['.vilna-widget-date', 11], ['.vilna-widget-heading-small', 11], ['.vilna-clock-row-time', 11],
     ['.vilna-widget-message', 10.5], ['.vilna-widget-field', 10.5], ['.vilna-widget-line', 9.5],
     ['.vilna-widget-title', 8],

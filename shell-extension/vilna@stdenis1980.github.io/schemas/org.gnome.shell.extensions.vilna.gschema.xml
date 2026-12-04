@@ -228,6 +228,23 @@
       <summary>Other time zones on the clock card</summary>
       <description>Up to two of the world clocks in GNOME Clocks whose time differs from the local time.</description>
     </key>
+    <key name="clock-layout" type="s">
+      <choices>
+        <choice value="big"/>
+        <choice value="row"/>
+        <choice value="dial"/>
+        <choice value="time"/>
+        <choice value="date"/>
+      </choices>
+      <default>'big'</default>
+      <summary>Layout of the clock card</summary>
+      <description>big: the time large with the date under it; row: a smaller time with the weekday and the date beside it; dial: a drawn dial; time: only the time, very large, without the alarm and zones; date: the day of the month first.</description>
+    </key>
+    <key name="clock-seconds" type="b">
+      <default>false</default>
+      <summary>Seconds on the clock card</summary>
+      <description>Adds the seconds to the time, and a second hand to the dial.</description>
+    </key>
     <key name="weather" type="b">
       <default>true</default>
       <summary>Weather widget</summary>
