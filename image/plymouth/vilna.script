@@ -105,6 +105,9 @@ answer.sprite.SetZ(21);
 bullets.count = 0;
 message.sprite = Sprite();
 message.sprite.SetZ(20);
+fault.sprite = Sprite();
+fault.sprite.SetZ(20);
+fault.shown = 0;
 
 # Layout -------------------------------------------------------------------
 
@@ -272,6 +275,65 @@ fun text_image(text, alpha) {
     return Image.Text(text, 0.949, 0.910, 0.835, alpha, font);
 }
 
+# The prompt text comes from systemd in English. The installer leaves an
+# empty lang-<code>.png in the theme directory (image/plymouth/README.md,
+# "Language of the disk prompt"); the script cannot read anything else.
+# Without one the text stays as systemd gave it.
+LANGS[0] = "uk"; LANGS[1] = "en"; LANGS[2] = "es"; LANGS[3] = "pl";
+LANGS[4] = "de"; LANGS[5] = "fr"; LANGS[6] = "it"; LANGS[7] = "ro";
+LANGS[8] = "cs"; LANGS[9] = "lt"; LANGS[10] = "ca"; LANGS[11] = "gl";
+LANGS[12] = "eu"; LANGS[13] = "pt";
+lang = "";
+for (i = 0; LANGS[i] && lang == ""; i++) {
+    if (Image("lang-" + LANGS[i] + ".png")) lang = LANGS[i];
+}
+
+fun set_texts(pass, key, wrong) {
+    global.t.pass = pass;
+    global.t.key = key;
+    global.t.wrong = wrong;
+}
+if (lang == "uk") set_texts("Введіть пароль диска", "Введіть пароль диска або ключ відновлення", "Пароль не підійшов. Спробуйте ще раз.");
+else if (lang == "en") set_texts("Enter the disk password", "Enter the disk password or recovery key", "That password did not work. Try again.");
+else if (lang == "es") set_texts("Introduce la contraseña del disco", "Introduce la contraseña del disco o la clave de recuperación", "La contraseña no es correcta. Inténtalo de nuevo.");
+else if (lang == "pl") set_texts("Wpisz hasło dysku", "Wpisz hasło dysku lub klucz odzyskiwania", "Hasło jest nieprawidłowe. Spróbuj ponownie.");
+else if (lang == "de") set_texts("Passwort des Datenträgers eingeben", "Passwort des Datenträgers oder Wiederherstellungsschlüssel eingeben", "Das Passwort ist falsch. Versuche es noch einmal.");
+else if (lang == "fr") set_texts("Saisissez le mot de passe du disque", "Saisissez le mot de passe du disque ou la clé de récupération", "Mot de passe incorrect. Réessayez.");
+else if (lang == "it") set_texts("Inserisci la password del disco", "Inserisci la password del disco o la chiave di ripristino", "Password errata. Riprova.");
+else if (lang == "ro") set_texts("Introdu parola discului", "Introdu parola discului sau cheia de recuperare", "Parola nu este corectă. Încearcă din nou.");
+else if (lang == "cs") set_texts("Zadejte heslo disku", "Zadejte heslo disku nebo obnovovací klíč", "Heslo není správné. Zkuste to znovu.");
+else if (lang == "lt") set_texts("Įveskite disko slaptažodį", "Įveskite disko slaptažodį arba atkūrimo raktą", "Slaptažodis netinka. Bandykite dar kartą.");
+else if (lang == "ca") set_texts("Introduïu la contrasenya del disc", "Introduïu la contrasenya del disc o la clau de recuperació", "La contrasenya no és correcta. Torneu-ho a provar.");
+else if (lang == "gl") set_texts("Introduce o contrasinal do disco", "Introduce o contrasinal do disco ou a chave de recuperación", "O contrasinal non é correcto. Téntao de novo.");
+else if (lang == "eu") set_texts("Idatzi diskoaren pasahitza", "Idatzi diskoaren pasahitza edo berreskuratze-gakoa", "Pasahitza ez da zuzena. Saiatu berriro.");
+else if (lang == "pt") set_texts("Introduza a palavra-passe do disco", "Introduza a palavra-passe do disco ou a chave de recuperação", "A palavra-passe não está correta. Tente novamente.");
+
+# systemd asks "Please enter passphrase for disk X:" or "... passphrase or
+# recovery key for disk X:". Only those two are translated; a PIN or any
+# other question keeps the text it came with.
+fun localized(text) {
+    if (lang == "") return text;
+    s = String(text);
+    if (s.SubString(0, 23) != "Please enter passphrase") return text;
+    if (s.SubString(23, 39) == " or recovery key") return t.key;
+    return t.pass;
+}
+
+fun hide_fault() {
+    global.fault.shown = 0;
+    fault.sprite.SetOpacity(0);
+}
+
+fun show_fault() {
+    if (lang == "") return;
+    global.fault.shown = 1;
+    img = Image.Text(t.wrong, 0.941, 0.588, 0.227, 1, font);
+    fault.sprite.SetImage(img);
+    fault.sprite.SetPosition(screen.x + Math.Int((screen.w - img.GetWidth()) / 2),
+                             entry.y + entry.h + Math.Int(img.GetHeight() * 0.3), 20);
+    fault.sprite.SetOpacity(1);
+}
+
 fun hide_bullets() {
     for (i = 0; bullets.sprite[i]; i++)
         bullets.sprite[i].SetOpacity(0);
@@ -288,10 +350,16 @@ fun show_prompt(text) {
 }
 
 fun display_password(text, count) {
+    # The field emptied at once (Enter, not Backspace one by one) and asks
+    # again: the password was wrong. systemd says nothing about it.
+    if (count == 0 && asked.password && asked.count > 1) global.fault.shown = 1;
+    if (count > 0) global.fault.shown = 0;
     global.asked.password = 1;
     global.asked.text = text;
     global.asked.count = count;
-    show_prompt(text);
+    show_prompt(localized(text));
+    if (fault.shown) show_fault();
+    else hide_fault();
     answer.sprite.SetOpacity(0);
     hide_bullets();
     # As many bullets as fit in the field; more typing keeps the row full.
@@ -310,6 +378,7 @@ fun display_question(text, value) {
     global.asked.password = 0;
     global.asked.text = text;
     global.asked.value = value;
+    hide_fault();
     show_prompt(text);
     hide_bullets();
     img = text_image(value, 1);
@@ -322,6 +391,7 @@ Plymouth.SetDisplayQuestionFunction(display_question);
 
 fun display_normal() {
     global.asking = 0;
+    hide_fault();
     prompt.sprite.SetOpacity(0);
     entry.sprite.SetOpacity(0);
     answer.sprite.SetOpacity(0);
