@@ -98,7 +98,7 @@ def test_picks_come_from_the_file_that_gnome_software_reads(tmp_path):
         capture_output=True,
     )
     picks = read_picks([out / "vilna-software-picks.xml", tmp_path / "missing.xml"])
-    assert picks["org.mozilla.firefox"] == "work"  # a default app: only Vilna::Pick
+    assert picks["org.mozilla.firefox"] == "internet"  # a default app: only Vilna::Pick
     assert len(picks) >= 30
     assert all(is_app_id(a) for a in picks)
 
