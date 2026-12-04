@@ -82,6 +82,14 @@ NOT_A_CHECK: dict[str, str] = {
         "it needs an OSV file downloaded separately (CI has no feed by design); "
         "tools/test_vuln_match.py tests it on made-up data"
     ),
+    "tools/make_branch_frames.py": (
+        "a builder run by hand: it draws the temporary frames of the installer's branch; "
+        "installer/tests/test_branch.py checks the frames it wrote"
+    ),
+    "tools/make_login_background.py": (
+        "a builder run by hand (needs Pillow): it makes vilna-login.jpg and refuses to "
+        "write it when white text would have less than 6.9:1"
+    ),
     "tools/build_site.py": (
         "the builder of site/public; tools/check_site.py (run by ci.yml) calls "
         "build_site.main(['', '--check']), so the build is checked there"

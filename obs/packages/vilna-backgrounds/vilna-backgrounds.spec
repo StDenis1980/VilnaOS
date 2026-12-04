@@ -6,7 +6,7 @@
 #
 
 Name:           vilna-backgrounds
-Version:        0.4
+Version:        0.5
 Release:        0
 Summary:        Vilna desktop wallpapers
 License:        CC-BY-SA-4.0 AND GPL-3.0-or-later
@@ -96,9 +96,10 @@ Source81:      vilna-malva-light.xml
 Source82:      vilna-malva-dark.xml
 Source83:      vilna-blavet-light.xml
 Source84:      vilna-blavet-dark.xml
-# The login screen (GDM): Сонце dark, blurred and darkened, so that white
-# text in the middle stays readable (contrast at least 6.9:1). Made by the
-# Pillow script in the .changes entry of 0.2.
+# The login screen (GDM): Сонце dark, blurred and mapped onto night blues,
+# so that white text in the middle stays readable (contrast at least 6.9:1)
+# and the sun's ring is not a brown glow. Made by
+# tools/make_login_background.py in the Vilna repository.
 Source85:      vilna-login.jpg
 BuildArch:      noarch
 
