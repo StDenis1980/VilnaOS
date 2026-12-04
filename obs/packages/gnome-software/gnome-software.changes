@@ -1,4 +1,11 @@
 -------------------------------------------------------------------
+Fri Dec  4 12:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 51.1+vilna7: in the dark style the section marks of the side
+  panel use the section's lighter colour and a light rim, so the
+  night-blue Development and Privacy squares stand out from the panel
+
+-------------------------------------------------------------------
 Fri Dec  4 11:45:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Version 51.1+vilna6: the side panel selects the section on show

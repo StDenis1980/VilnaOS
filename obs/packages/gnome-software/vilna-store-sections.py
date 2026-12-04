@@ -570,10 +570,18 @@ def sidebar_css(sections: list[dict]) -> str:
            ".vilna-sidebar-badge {\n\tbackground-color: @accent_bg_color;\n"
            "\tcolor: @accent_fg_color;\n\tborder-radius: 9px;\n\tpadding: 0 6px;\n"
            "\tmin-width: 6px;\n\tfont-size: smaller;\n\tfont-weight: bold;\n}\n"]
+    dark = []
     for s in sections:
         a = darken(s["colors"][0])
         out.append(f".vilna-section-mark.vilna-section-{s['id']} {{\n"
                    f"\tbackground-color: {a};\n\tcolor: white;\n}}\n")
+        # In the dark style the second, lighter colour (still darkened for
+        # white at 4.5:1), so night-blue marks do not melt into the panel.
+        dark.append(f"\t.vilna-section-mark.vilna-section-{s['id']} {{\n"
+                    f"\t\tbackground-color: {darken(s['colors'][1])};\n\t}}\n")
+    # A light rim keeps every square apart from the dark panel.
+    dark.append("\t.vilna-section-mark {\n\t\tbox-shadow: inset 0 0 0 1px alpha(white, 0.45);\n\t}\n")
+    out.append("@media (prefers-color-scheme: dark) {\n" + "".join(dark) + "}\n")
     return "".join(out)
 
 

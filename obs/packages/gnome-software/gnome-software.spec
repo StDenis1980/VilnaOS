@@ -27,7 +27,7 @@
 %global upstream_version 51.1
 
 Name:           gnome-software
-Version:        %{upstream_version}+vilna6
+Version:        %{upstream_version}+vilna7
 Release:        0
 Summary:        GNOME Software Store
 License:        GPL-2.0-or-later
