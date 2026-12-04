@@ -485,9 +485,10 @@ def test_the_disk_prompt_language_is_left_for_the_boot_splash():
 
 
 def test_the_splash_script_knows_the_languages_the_installer_marks():
-    script = (
-        pathlib.Path(__file__).resolve().parents[2] / "image/plymouth/vilna.script"
-    ).read_text(encoding="utf-8")
+    path = pathlib.Path(__file__).resolve().parents[2] / "image/plymouth/vilna.script"
+    if not path.is_file():  # the RPM build tests the installer's own tarball
+        pytest.skip("the theme is not in this source tree")
+    script = path.read_text(encoding="utf-8")
     in_script = tuple(re.findall(r'LANGS\[\d+\] = "([a-z]+)"', script))
     assert in_script == eng.PLYMOUTH_LANGUAGES
     for code in in_script:
