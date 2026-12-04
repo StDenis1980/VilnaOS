@@ -440,6 +440,10 @@ vilna_sidebar_setup (GsShell *shell)
 \tgtk_accessible_update_property (GTK_ACCESSIBLE (shell->vilna_sidebar_list),
 \t                                GTK_ACCESSIBLE_PROPERTY_LABEL, vilna_sidebar_list_name (), -1);
 \tgtk_list_box_set_header_func (shell->vilna_sidebar_list, vilna_sidebar_header_func, NULL, NULL);
+#if GTK_CHECK_VERSION(4, 18, 0)
+\t/* One Tab stop for the whole panel; the arrows move between its rows. */
+\tgtk_list_box_set_tab_behavior (shell->vilna_sidebar_list, GTK_LIST_TAB_ITEM);
+#endif
 
 \tvilna_sidebar_add_row (shell, "overview", "software-explore-symbolic", explore, NULL);
 \tfor (gsize i = 0; vilna_sidebar_sections[i] != NULL; i++) {
@@ -616,6 +620,11 @@ def apply_sidebar(sections: list[dict]) -> None:
     replace(shell, r"(?m)^(\tupdate_header_widgets \(shell\);\n\n\t/\* do action for mode \*/\n)",
             "\tupdate_header_widgets (shell);\n\tvilna_sidebar_sync (shell);\n\n\t/* do action for mode */\n",
             "update_header_widgets (shell);")
+    # The stack changes before the category page gets its category, so the
+    # sync above sees the old one; sync again once the page is set.
+    replace(shell, r"(?m)^\tif \(scroll_up\)\n\t\tgs_page_scroll_up \(page\);\n\}\n",
+            "\tvilna_sidebar_sync (shell);\n\n\tif (scroll_up)\n\t\tgs_page_scroll_up (page);\n}\n",
+            "gs_page_scroll_up (page);")
     replace(shell, r"(?m)^(\t/\* set up pages \*/\n\tgs_shell_setup_pages \(shell\);\n)",
             "\t/* set up pages */\n\tgs_shell_setup_pages (shell);\n\tvilna_sidebar_setup (shell);\n",
             "gs_shell_setup_pages (shell);")
