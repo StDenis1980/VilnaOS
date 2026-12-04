@@ -31,6 +31,14 @@ from dataclasses import dataclass, field
 from functools import cache
 from pathlib import Path
 
+from gloxi.bm25_cache import (
+    CompactIndex,
+    build_compact,
+    estimate_bytes,
+    get_or_build,
+    is_enabled,
+    toolpick_key,
+)
 from gloxi.tools import (
     MAX_PROGRAM_FUNCTIONS,
     ProgramOperation,
@@ -520,14 +528,71 @@ class PickState:
     previous: str = ""
 
 
+class _TermBag:
+    """Term frequencies of one operation, over interned term ids."""
+
+    __slots__ = ("_compact", "_doc")
+
+    def __init__(self, compact: CompactIndex, doc_id: int) -> None:
+        self._compact = compact
+        self._doc = doc_id
+
+    def get(self, term: str, default: float = 0.0) -> float:
+        freq = self._compact.frequency(self._doc, term)
+        return default if freq == 0.0 else freq
+
+    def __getitem__(self, term: str) -> float:
+        if not isinstance(term, str) or not self._compact.contains(self._doc, term):
+            raise KeyError(term)
+        return self._compact.frequency(self._doc, term)
+
+    def __contains__(self, term: object) -> bool:
+        return isinstance(term, str) and self._compact.contains(self._doc, term)
+
+    def __iter__(self):
+        compact = self._compact
+        for tid in compact.tf[self._doc]:
+            yield compact.terms[tid]
+
+    def keys(self):
+        return iter(self)
+
+    def items(self):
+        compact = self._compact
+        for tid, freq in compact.tf[self._doc].items():
+            yield compact.terms[tid], freq
+
+    def values(self):
+        return self._compact.tf[self._doc].values()
+
+    def __len__(self) -> int:
+        return len(self._compact.tf[self._doc])
+
+
+class _DfMap:
+    """Document frequency of interned terms, looked up by the term string."""
+
+    __slots__ = ("_compact",)
+
+    def __init__(self, compact: CompactIndex) -> None:
+        self._compact = compact
+
+    def get(self, term: str, default: int = 0) -> int:
+        compact = self._compact
+        tid = compact.id_of(term)
+        if tid is None or tid >= len(compact.df):
+            return default
+        return int(compact.df[tid])
+
+
 @dataclass(frozen=True)
 class _Index:
     """BM25 statistics for one snapshot of the offered operations."""
 
     names: tuple[str, ...]
-    # function -> term -> tf
-    tf: dict[str, dict[str, float]]
-    df: dict[str, int]
+    # function -> term -> tf (a view; term strings are interned once)
+    tf: dict[str, _TermBag]
+    df: _DfMap
     avgdl: float
     n: int
     length: dict[str, float]
@@ -538,6 +603,8 @@ class _Index:
     example_words: frozenset[str]
     # Operation / program stem strings, for support checks.
     all_stems: tuple[str, ...]
+    compact: CompactIndex | None = None
+    nbytes: int = 0
 
 
 class ToolPick:
@@ -713,17 +780,32 @@ def build_index(
     ops: Mapping[str, ProgramOperation],
     *,
     examples: Mapping[tuple[str, str], Sequence[str]] | None = None,
+    use_cache: bool = True,
 ) -> _Index:
-    """Document statistics for the operations, including example phrases."""
+    """Document statistics for the operations, including example phrases.
+
+    The compact index is built once per document set (a hash of the
+    descriptions and example phrases) and reused for later selections.
+    Pass ``use_cache=False`` to force a fresh index (tests, comparison).
+    """
     phrases = examples if examples is not None else load_examples()
-    tf: dict[str, dict[str, float]] = {}
-    df: Counter[str] = Counter()
-    length: dict[str, float] = {}
+    if use_cache and is_enabled():
+        key = toolpick_key(ops, phrases)
+        return get_or_build(key, lambda: _build_index(ops, phrases), n_docs=len(ops))
+    return _build_index(ops, phrases)
+
+
+def _build_index(
+    ops: Mapping[str, ProgramOperation],
+    phrases: Mapping[tuple[str, str], Sequence[str]],
+) -> _Index:
+    """Build a compact BM25 index for ``ops``; not stored in the cache itself."""
+    bags: list[dict[str, float]] = []
     example_words: set[str] = set()
     op_stems: set[str] = set()
     prog_stems: set[str] = set()
     names = tuple(ops)
-    for name, op in ops.items():
+    for op in ops.values():
         bag: Counter[str] = Counter()
         has_stems = bool(op.stems or op.program_stems)
         for stem in op.stems:
@@ -740,26 +822,25 @@ def build_index(
             for word in _content_words(phrase):
                 bag[f"e:{word}"] += EXAMPLE_TF
                 example_words.add(word)
-        # Keep only positive weights.
-        clean = {term: weight for term, weight in bag.items() if weight > 0}
-        tf[name] = clean
-        length[name] = sum(clean.values()) or 1.0
-        for term in clean:
-            df[term] += 1
-    n = max(len(names), 1)
-    avgdl = (sum(length.values()) / n) if names else 1.0
-    return _Index(
+        bags.append({term: weight for term, weight in bag.items() if weight > 0})
+    compact = build_compact(bags)
+    tf = {name: _TermBag(compact, i) for i, name in enumerate(names)}
+    length = {name: compact.length[i] for i, name in enumerate(names)}
+    packed = _Index(
         names=names,
         tf=tf,
-        df=dict(df),
-        avgdl=avgdl or 1.0,
-        n=n,
+        df=_DfMap(compact),
+        avgdl=compact.avgdl or 1.0,
+        n=compact.n,
         length=length,
         op_stems=tuple(sorted(op_stems)),
         prog_stems=tuple(sorted(prog_stems)),
         example_words=frozenset(example_words),
         all_stems=tuple(sorted(op_stems | prog_stems)),
+        compact=compact,
+        nbytes=estimate_bytes(compact) + sum(len(name) for name in names),
     )
+    return packed
 
 
 def load_examples(path: Path | None = None) -> dict[tuple[str, str], tuple[str, ...]]:
