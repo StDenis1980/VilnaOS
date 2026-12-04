@@ -38,3 +38,12 @@ def test_the_message_follows_the_language():
     msg = message(Report(folder=Path("/d/Users/u/OneDrive"), cloud_only=2))
     assert msg is not None
     assert "Завжди зберігати на цьому пристрої" in msg.body
+
+
+def test_cloud_only_and_unreadable_notifications_look_different(tmp_path):
+    from vilna_windisk.messages import ICON_CLOUD_ONLY
+
+    cloud = message(Report(folder=tmp_path / "OneDrive", cloud_only=3, complete=True))
+    broken = message(Report(folder=tmp_path / "Dropbox", unreadable=True))
+    assert cloud.icon == ICON_CLOUD_ONLY
+    assert broken.icon != cloud.icon

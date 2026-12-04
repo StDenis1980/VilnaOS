@@ -31,6 +31,10 @@ Requires:       ntfs-3g
 # The user service: mounts and notifications through Gio.
 Requires:       python3-gobject
 Requires:       typelib(Gio) = 2.0
+# gio set: the emblem on a folder with files only in the cloud.
+Requires:       glib2-tools
+# The state emblems in Files and on the notification (symbolic/emblems).
+Requires:       vilna-icon-theme >= 0.4
 BuildArch:      noarch
 %{?systemd_requires}
 
