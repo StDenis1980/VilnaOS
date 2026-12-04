@@ -65,6 +65,9 @@ class RealData(Base):
             rc = build_store.main(["build", tmp])
             self.assertEqual(rc, 0)
             data = json.loads((Path(tmp) / "showcase.json").read_text(encoding="utf-8"))
+            hidden_xml = (Path(tmp) / build_store.HIDDEN_XML).read_text(encoding="utf-8")
+        self.assertIn('<component merge="remove-component">', hidden_xml)
+        self.assertIn("<id>com.wps.Office</id>", hidden_xml)
         ids = [s["id"] for s in data["sections"]]
         self.assertEqual(ids[-1], build_store.OTHER)
         pages = [s["page"] for s in data["slots"]]
@@ -119,6 +122,31 @@ class Slots(Base):
 
     def test_slot_on_unknown_page_fails(self) -> None:
         self.assertTrue(self.errors([slot(page="nowhere")]))
+
+
+class Hidden(Base):
+    """ADR 0037 point 11: apps the store does not show."""
+
+    def hidden_errors(self, apps, slots=()):
+        showcase = {"sponsored_enabled": False, "slot": list(slots)}
+        return "\n".join(build_store.validate_hidden({"app": apps}, showcase, self.picks))
+
+    def test_committed_list_is_valid(self) -> None:
+        hidden = build_store.load(STORE_DIR / "hidden.toml")
+        showcase = build_store.load(STORE_DIR / "showcase.toml")
+        self.assertEqual(build_store.validate_hidden(hidden, showcase, self.picks), [])
+
+    def test_hidden_app_says_why_and_when(self) -> None:
+        out = self.hidden_errors([{"id": "org.example.Dubious", "reason": " ", "decided": "вчора"}])
+        self.assertIn("reason is empty", out)
+        self.assertIn("decided must be a date", out)
+
+    def test_hidden_app_is_never_recommended_or_on_a_banner(self) -> None:
+        app = {"id": "net.supertuxkart.SuperTuxKart", "reason": "Приклад.", "decided": dt.date(2026, 12, 2)}
+        self.assertIn(app["id"], self.picks)
+        out = self.hidden_errors([app], [slot(app=app["id"])])
+        self.assertIn("also in «Рекомендовано Vilna»", out)
+        self.assertIn("also on a banner", out)
 
 
 class Sponsored(Base):

@@ -1,4 +1,11 @@
 -------------------------------------------------------------------
+Fri Dec  4 08:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 0.2: hidden.toml and vilna-store-hidden.xml, apps the store
+  does not show (merge="remove-component", ADR 0037 point 11); the
+  first one is WPS Office (decision of Denys, 2026-12-02)
+
+-------------------------------------------------------------------
 Wed Dec  2 22:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Version 0.1 (ADR 0037, stage 3): 11 sections by theme in the 15

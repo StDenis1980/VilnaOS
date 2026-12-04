@@ -23,6 +23,7 @@ sys.path.insert(0, str(PICKS_DIR))
 import build_picks  # after sys.path.insert above
 
 PACKAGES_YAML = ROOT / "image" / "packages.yaml"
+STORE_SECTIONS = ROOT / "obs" / "packages" / "vilna-store-content" / "sections.toml"
 
 
 class RealPicks(unittest.TestCase):
@@ -35,6 +36,12 @@ class RealPicks(unittest.TestCase):
         defaults = build_picks.flatpak_defaults(PACKAGES_YAML)
         self.assertIn("org.mozilla.firefox", defaults)
         self.assertEqual(build_picks.validate(self.data, defaults), [])
+
+    def test_categories_are_store_sections(self) -> None:
+        # A pick's category names the «Крамниця» section it belongs to (ADR 0037);
+        # «Інші» collects what no section claims, so no pick goes there.
+        sections = {s["id"] for s in build_picks.load(STORE_SECTIONS)["section"]}
+        self.assertLessEqual(set(self.data["categories"]), sections - {"other"})
 
     def test_build_writes_what_gnome_software_reads(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -121,6 +128,17 @@ class Rules(unittest.TestCase):
         data = copy.deepcopy(self.data)
         del data["section"]["title"]["lt"]
         self.assertIn("section.title.lt", self.problems(data))
+
+    def test_too_many_in_a_category(self) -> None:
+        data = copy.deepcopy(self.data)
+        donor = next(a for a in data["app"] if not a["default"])
+        for n in range(build_picks.MAX_PER_CATEGORY + 1):
+            data["app"].append(dict(donor, id=f"org.example.App{n}", category="ai"))
+        self.assertIn("category 'ai' has", self.problems(data))
+        # Default apps do not take a place among the 12.
+        for app in data["app"][-build_picks.MAX_PER_CATEGORY - 1 :]:
+            app["default"] = True
+        self.assertNotIn("category 'ai' has", self.problems(data))
 
     def test_too_few_for_the_explore_page(self) -> None:
         data = copy.deepcopy(self.data)
