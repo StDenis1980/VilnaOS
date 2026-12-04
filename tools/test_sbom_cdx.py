@@ -403,12 +403,12 @@ class RealRepoTests(unittest.TestCase):
         for name in ("Qwen3-4B-Q4_K_M.gguf", "Ministral-3-8B-Instruct-2512-Q4_K_M.gguf"):
             self.assertIn(name, text)
             self.assertIn(name, listed)
-        default = next(
-            c
-            for c in bom["components"]
-            if prop(c, "bsi:component:filename") == "Qwen3-4B-Q4_K_M.gguf"
-        )
-        self.assertEqual(default["scope"], "required")
+        scope = {prop(c, "bsi:component:filename"): c["scope"] for c in bom["components"]}
+        # The image carries Qwen3 4B quantised from Qwen's Q8_0 (vilna-model-default,
+        # ADR 0008 addendum of 2026-12-02); the Gloxi Flatpak downloads Q4_K_M only
+        # if the person agrees.
+        self.assertEqual(scope["Qwen3-4B-Q8_0.gguf"], "required")
+        self.assertEqual(scope["Qwen3-4B-Q4_K_M.gguf"], "optional")
 
 
 if __name__ == "__main__":

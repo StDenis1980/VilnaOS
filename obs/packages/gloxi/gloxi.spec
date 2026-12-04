@@ -42,6 +42,9 @@ Requires:       llamacpp
 # It reads the prompt on the graphics chip (Vulkan), 3x faster than on the
 # processor; without a Vulkan device it stays on the processor.
 Requires:       libggml-vulkan
+# taskset: vilna-llm-start keeps the model on the P-cores of hybrid Intel
+# processors.
+Requires:       util-linux
 # vilna-llm.service starts only when the weights are there.
 Recommends:     vilna-model-default
 %{?systemd_ordering}
@@ -100,6 +103,8 @@ for unit in gloxi@.socket gloxi@.service vilna-llm.service \
             vilna-mcp-gloxi-network@.service; do
   install -Dm0644 systemd/$unit %{buildroot}%{_unitdir}/$unit
 done
+install -Dm0755 systemd/vilna-llm-start \
+  %{buildroot}%{_libexecdir}/vilna-llm/vilna-llm-start
 install -Dm0644 systemd/system.slice.d/50-vilna-llm.conf \
   %{buildroot}%{_unitdir}/system.slice.d/50-vilna-llm.conf
 install -Dm0644 systemd/gloxi.sysusers %{buildroot}%{_sysusersdir}/gloxi.conf
@@ -131,6 +136,8 @@ install -d %{buildroot}%{_datadir}/vilna/models
 %{_unitdir}/gloxi@.socket
 %{_unitdir}/gloxi@.service
 %{_unitdir}/vilna-llm.service
+%dir %{_libexecdir}/vilna-llm
+%{_libexecdir}/vilna-llm/vilna-llm-start
 %{_unitdir}/vilna-people-sync.service
 %{_unitdir}/vilna-people-sync.path
 %{_unitdir}/vilna-mcp-gloxi-network@.service
