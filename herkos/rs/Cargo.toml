@@ -34,3 +34,19 @@ unwrap_used = "deny"
 [profile.release]
 panic = "abort"
 lto = true
+
+# Tests run the debug build, where the regex and Unicode crates are tens of
+# times slower than in the release build of the service; the hostile-input timing tests
+# (hostile_request.rs) then measure that overhead, not our code (CI went
+# past 60 s on main). Optimise only those dependencies in dev and test.
+[profile.dev.package.regex]
+opt-level = 3
+
+[profile.dev.package.regex-automata]
+opt-level = 3
+
+[profile.dev.package.regex-syntax]
+opt-level = 3
+
+[profile.dev.package.unicode-normalization]
+opt-level = 3
