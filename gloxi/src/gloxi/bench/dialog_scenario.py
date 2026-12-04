@@ -983,7 +983,12 @@ def write_results(out_dir: Path, meta: dict[str, Any], results: list[DialogOutco
 
 
 def main(
-    client: Any, out_dir: Path, model: str, only: str | None, results_json: bool = False
+    client: Any,
+    out_dir: Path,
+    model: str,
+    only: str | None,
+    results_json: bool = False,
+    server_pid: int | None = None,
 ) -> int:
     langs = [lang for lang in DEFAULT_LANGUAGES if not only or lang in only.split(",")]
     # Also accept a dialog id in --only.
@@ -996,7 +1001,9 @@ def main(
             return 2
     if results_json:
         bench_results.attach(client)
-    results = run(client, langs, dialogs)
+    watch = bench_results.watch_machine(server_pid, enabled=results_json)
+    with watch:
+        results = run(client, langs, dialogs)
     meta = {
         "model": model,
         "date": time.strftime("%Y-%m-%d_%H%M"),
@@ -1009,7 +1016,9 @@ def main(
     passed = sum(r.passed for r in results)
     print(f"dialog scenario: {passed} of {len(results)}; report: {path}")
     if results_json:
-        header = bench_results.make_meta(model, "dialog", meta["date"], meta)
+        bench_results.add_machine_lines(path, watch)
+        machine = bench_results.machine_meta(watch)
+        header = bench_results.make_meta(model, "dialog", meta["date"], {**meta, **machine})
         tasks = [bench_results.dialog_task(outcome) for outcome in results]
         print(
             f"dialog scenario: results: {bench_results.write_beside(path, 'dialog', header, tasks)}"

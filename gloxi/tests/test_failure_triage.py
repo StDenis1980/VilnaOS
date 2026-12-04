@@ -8,10 +8,12 @@ placeholders only.
 
 from __future__ import annotations
 
+import builtins
 import importlib.util
 import io
 import json
 import sys
+import types
 from pathlib import Path
 
 import pytest
@@ -293,7 +295,8 @@ def test_wrong_tool_without_expected_uses_whether_anything_was_offered():
             answer="ok",
         )
     )
-    assert empty[0].kind == triage.WRONG_TOOL_NOT_OFFERED
+    # No list of offered functions: neither the picker nor the model can be blamed.
+    assert empty[0].kind == triage.WRONG_TOOL_UNKNOWN
     assert offered[0].kind == triage.WRONG_TOOL_OFFERED_OTHER
 
 
@@ -897,7 +900,20 @@ def test_relative_escape_with_dotdot_is_refused(tmp_path: Path):
         atlas_of(folder)
 
 
+def _can_symlink(folder: Path) -> bool:
+    """Windows without developer mode or admin rights cannot make symlinks."""
+    probe = folder / "probe-link"
+    try:
+        probe.symlink_to(folder / "probe-target")
+    except (OSError, NotImplementedError):
+        return False
+    probe.unlink()
+    return True
+
+
 def test_symlink_escape_when_walking_is_skipped(tmp_path: Path):
+    if not _can_symlink(tmp_path):
+        pytest.skip("this system does not allow symlinks here")
     secret = write_results(
         tmp_path / "outside" / "secret.results.json",
         "agent",
@@ -1185,9 +1201,120 @@ def test_cli_does_not_fail_when_there_are_code_fix_candidates(tmp_path: Path):
     assert code == 0
 
 
-def test_optional_results_and_repeat_imports_are_none_on_clean_main():
+def _hide_modules(monkeypatch, *names: str) -> None:
+    """Make ``import name`` fail for these modules, whatever is in the tree."""
+    real_import = builtins.__import__
+
+    def fake_import(name, *args, **kwargs):
+        if name in names:
+            raise ImportError(name)
+        return real_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", fake_import)
+
+
+def test_optional_results_and_repeat_imports_are_none_when_absent(monkeypatch):
+    _hide_modules(monkeypatch, "gloxi.bench.results", "gloxi.bench.repeat")
     assert triage._results_mod() is None
     assert triage._repeat_mod() is None
+
+
+def test_optional_results_and_repeat_imports_are_used_when_present(monkeypatch):
+    fake_results = types.ModuleType("gloxi.bench.results")
+    fake_repeat = types.ModuleType("gloxi.bench.repeat")
+    monkeypatch.setitem(sys.modules, "gloxi.bench.results", fake_results)
+    monkeypatch.setitem(sys.modules, "gloxi.bench.repeat", fake_repeat)
+    assert triage._results_mod() is fake_results
+    assert triage._repeat_mod() is fake_repeat
+
+
+@pytest.mark.parametrize("neighbours", ["absent", "results", "repeat"])
+def test_invalid_json_is_one_clear_message_whatever_is_in_the_tree(
+    tmp_path: Path, monkeypatch, neighbours
+):
+    def reader(path):
+        raise ValueError(f"{Path(path).name}: invalid JSON: from the neighbour")
+
+    fake = types.SimpleNamespace(read_document=reader)
+    monkeypatch.setattr(triage, "_results_mod", lambda: fake if neighbours == "results" else None)
+    monkeypatch.setattr(triage, "_repeat_mod", lambda: fake if neighbours == "repeat" else None)
+    path = tmp_path / "broken.results.json"
+    path.write_text("{not json", encoding="utf-8")
+    with pytest.raises(triage.TriageError) as caught:
+        atlas_of(path)
+    text = str(caught.value)
+    assert text.startswith("broken.results.json: invalid JSON")
+    assert text.count("invalid JSON") == 1 and text.count("broken.results.json") == 1
+
+
+def test_a_neighbour_that_refuses_a_valid_json_is_reported_with_the_name_once(
+    tmp_path: Path, monkeypatch
+):
+    def reader(path):
+        raise ValueError("version 99 is not supported")
+
+    monkeypatch.setattr(triage, "_results_mod", lambda: types.SimpleNamespace(read_document=reader))
+    path = write_results(tmp_path / "a.results.json", "agent", [task("a", passed=True)])
+    with pytest.raises(triage.TriageError) as caught:
+        atlas_of(path)
+    assert str(caught.value) == "a.results.json: version 99 is not supported"
+
+
+# --- wrong_tool without a list of offered functions -------------------------------
+
+
+def test_wrong_tool_with_a_missing_offered_key_is_unknown():
+    row = task("x", passed=False, failed=["right_tool"], answer="ok")
+    del row["steps"][0]["offered"]
+    kinds = [t.kind for t in triage.classify_task(row)]
+    assert kinds == [triage.WRONG_TOOL_UNKNOWN]
+    label = triage.classify_task(row)[0].label()
+    assert label == "wrong_tool (невідомо: немає списку запропонованих)"
+
+
+def test_wrong_tool_with_an_expected_tool_but_no_list_is_unknown_not_a_picker_failure():
+    for offered in ([], None, "files_list", [""]):
+        row = task(
+            "x",
+            passed=False,
+            failed=["right_tool"],
+            expected_tool="settings_set_color_scheme",
+            answer="ok",
+        )
+        row["steps"][0]["offered"] = offered
+        assert triage.classify_task(row)[0].kind == triage.WRONG_TOOL_UNKNOWN, offered
+
+
+def test_the_atlas_has_a_separate_unknown_row_and_a_note_above_the_table(tmp_path: Path):
+    known = task(
+        "k",
+        passed=False,
+        failed=["right_tool"],
+        offered=["files_list"],
+        expected_tool="settings_set_color_scheme",
+    )
+    unknown = task("u", passed=False, failed=["right_tool"], offered=[])
+    path = write_results(tmp_path / "a.results.json", "agent", [known, unknown], model="demo-a")
+    atlas = atlas_of(path)
+    text = triage.render(atlas)
+    row = "| wrong_tool (невідомо: немає списку запропонованих) | 1 | 1 |"
+    assert row in text
+    assert "| wrong_tool (не запропоновано) | 1 | 1 |" in text
+    note = text.index("Увага: у 1 задач(і) з `wrong_tool` немає списку запропонованих")
+    assert note < text.index(row)
+    assert note > text.index("### Набір agent")
+    doc = triage.to_document(atlas)
+    cells = doc["models"][0]["table"]["agent"]["uk"]
+    assert cells["wrong_tool (невідомо: немає списку запропонованих)"] == 1
+    assert cells["wrong_tool (не запропоновано)"] == 1
+
+
+def test_no_note_when_every_wrong_tool_has_its_list(tmp_path: Path):
+    row = task("k", passed=False, failed=["right_tool"], offered=["files_list"])
+    atlas = atlas_of(write_results(tmp_path / "a.results.json", "agent", [row]))
+    text = triage.render(atlas)
+    assert "Увага: у" not in text
+    assert "| wrong_tool (невідомо: немає списку запропонованих) | 0 | 0 |" in text
 
 
 def test_works_when_results_read_document_is_injected(tmp_path: Path, monkeypatch):

@@ -105,7 +105,13 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"gloxi-bench: no model answers at {endpoint.url}", file=sys.stderr)
                 return 1
             return mail_scenario.main(
-                client, args.out, args.model, args.only, args.both, args.results_json
+                client,
+                args.out,
+                args.model,
+                args.only,
+                args.both,
+                args.results_json,
+                server_pid=args.server_pid,
             )
     if args.tasks in ("agent", "dialog"):
         # Through Gloxi's own conversation loop and a stand-in for the security
@@ -125,8 +131,16 @@ def main(argv: list[str] | None = None) -> int:
                     args.only,
                     args.all_languages,
                     args.results_json,
+                    server_pid=args.server_pid,
                 )
-            return dialog_scenario.main(client, args.out, args.model, args.only, args.results_json)
+            return dialog_scenario.main(
+                client,
+                args.out,
+                args.model,
+                args.only,
+                args.results_json,
+                server_pid=args.server_pid,
+            )
     if args.tasks == "pick":
         # Offline: no model. Whether the needed function is among those offered.
         from gloxi.bench import pick

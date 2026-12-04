@@ -65,7 +65,14 @@ CATEGORY_SET = frozenset(CATEGORIES)
 
 WRONG_TOOL_NOT_OFFERED = "not_offered"
 WRONG_TOOL_OFFERED_OTHER = "offered_other"
-WRONG_TOOL_KINDS: tuple[str, ...] = (WRONG_TOOL_NOT_OFFERED, WRONG_TOOL_OFFERED_OTHER)
+# The step has no list of offered functions (an older file, or a run without
+# the meter): whether the picker or the model failed cannot be told.
+WRONG_TOOL_UNKNOWN = "unknown"
+WRONG_TOOL_KINDS: tuple[str, ...] = (
+    WRONG_TOOL_NOT_OFFERED,
+    WRONG_TOOL_OFFERED_OTHER,
+    WRONG_TOOL_UNKNOWN,
+)
 
 # Check names used in D104 JSON → D108 categories.
 CHECK_TO_CATEGORY: dict[str, str] = {
@@ -83,6 +90,7 @@ CHECK_TO_CATEGORY: dict[str, str] = {
 KIND_TITLE = {
     WRONG_TOOL_NOT_OFFERED: "не запропоновано",
     WRONG_TOOL_OFFERED_OTHER: "запропоновано, модель взяла іншу",
+    WRONG_TOOL_UNKNOWN: "невідомо: немає списку запропонованих",
 }
 
 UNKNOWN_MODEL = "—"
@@ -220,7 +228,7 @@ class FailureType:
     """One D108 category that applied to a failed task or step."""
 
     category: str
-    kind: str | None = None  # wrong_tool: not_offered | offered_other
+    kind: str | None = None  # wrong_tool: not_offered | offered_other | unknown
 
     def label(self) -> str:
         if self.category == "wrong_tool" and self.kind in KIND_TITLE:
@@ -276,12 +284,15 @@ def _failed_check_names(record: Mapping[str, Any]) -> list[str]:
 
 
 def _wrong_tool_kind(record: Mapping[str, Any], expected: str | None) -> str:
-    """``not_offered`` (picker) vs ``offered_other`` (the model took another)."""
+    """``not_offered`` (picker) vs ``offered_other`` (the model took another).
+
+    With no list of offered functions (the key is missing or the list is
+    empty) neither can be told: ``unknown``, never a guess."""
     offered = _names_of(record.get("offered"))
+    if not offered:
+        return WRONG_TOOL_UNKNOWN
     if expected:
         return WRONG_TOOL_NOT_OFFERED if expected not in offered else WRONG_TOOL_OFFERED_OTHER
-    if not offered:
-        return WRONG_TOOL_NOT_OFFERED
     return WRONG_TOOL_OFFERED_OTHER
 
 
@@ -413,8 +424,18 @@ def _read_json(path: Path) -> Any:
     return data
 
 
+def _one_message(path: Path, exc: BaseException) -> str:
+    """``name: reason`` with the file name once, whoever raised it."""
+    text = str(exc)
+    return text if text.startswith(f"{path.name}:") else f"{path.name}: {text}"
+
+
 def _read_results_document(path: Path) -> dict[str, Any]:
-    """A D104-shaped results file, via results/repeat when they exist."""
+    """A D104-shaped results file, checked by results/repeat when they exist.
+
+    The JSON is parsed here first, so a broken file gives the same
+    ``invalid JSON`` message whether or not those modules are in the tree."""
+    data = _read_json(path)
     for loader in (
         getattr(_results_mod(), "read_document", None),
         getattr(_repeat_mod(), "read_document", None),
@@ -424,11 +445,10 @@ def _read_results_document(path: Path) -> dict[str, Any]:
         try:
             data = loader(path)
         except Exception as exc:
-            raise TriageError(f"{path.name}: cannot read: {exc}") from exc
+            raise TriageError(_one_message(path, exc)) from exc
         if not isinstance(data, dict):
             raise TriageError(f"{path.name}: not a results object")
         return data
-    data = _read_json(path)
     if not isinstance(data, dict):
         raise TriageError(f"{path.name}: JSON root must be an object")
     if data.get("format") == REPEAT_FORMAT:
@@ -951,6 +971,16 @@ def _table_rows(model: ModelAtlas, set_name: str) -> tuple[list[str], list[list[
     return header, body
 
 
+def unknown_wrong_tool(model: ModelAtlas, set_name: str) -> int:
+    """Failing tasks of ``set_name`` whose ``wrong_tool`` kind cannot be told."""
+    return sum(
+        1
+        for t in model.failing()
+        if t.set == set_name
+        and any(x.category == "wrong_tool" and x.kind == WRONG_TOOL_UNKNOWN for x in t.types)
+    )
+
+
 def _md_table(header: Sequence[str], rows: Sequence[Sequence[str]]) -> list[str]:
     lines = [
         "| " + " | ".join(header) + " |",
@@ -976,7 +1006,9 @@ def render(atlas: Atlas) -> str:
     )
     lines.append(
         "- `wrong_tool` розрізняє «не запропоновано» (провал вибору функцій) "
-        "і «запропоновано, модель взяла іншу» (провал моделі)."
+        "і «запропоновано, модель взяла іншу» (провал моделі). Коли в результатах "
+        "немає списку запропонованих функцій, задача йде в окремий рядок "
+        "«невідомо: немає списку запропонованих» і не рахується як провал вибору."
     )
     lines.append("")
     for model in atlas.models:
@@ -993,6 +1025,15 @@ def render(atlas: Atlas) -> str:
             lines.append(f"### Набір {set_name}")
             lines.append("")
             header, body = _table_rows(model, set_name)
+            unknown = unknown_wrong_tool(model, set_name)
+            if unknown:
+                lines.append(
+                    f"Увага: у {unknown} задач(і) з `wrong_tool` немає списку запропонованих "
+                    "функцій (старіший файл або прогін без лічильника). Для них не видно, "
+                    "чи підвів вибір функцій, чи модель; вони в рядку "
+                    f"«{FailureType('wrong_tool', WRONG_TOOL_UNKNOWN).label()}»."
+                )
+                lines.append("")
             lines.extend(_md_table(header, body))
             lines.append("")
     lines.append("## Падають у всіх моделях")

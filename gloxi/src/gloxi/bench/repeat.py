@@ -22,6 +22,13 @@ already present it is used for the atomic write and the document check;
 otherwise the same JSON is written here. The conversion of a set's own
 outcomes does not copy ``results.py``.
 
+The agent, dialog and mail sets are measured as with ``--results-json``: the
+client is watched by D104's meter (``stream_options.include_usage``), so each
+step keeps the server's token counts and the functions offered. Each run
+also records the hardware (D105's ``gloxi.bench.hardware`` when present):
+``summary.json`` and ``summary.md`` show it for every run and for the series
+(lowest free RAM, highest server RAM and VRAM, the swap warning).
+
 Nothing here starts a real model on its own: the starter and the set runner
 are injected in the tests (a stub process, a fake model with a fixed seed).
 Python standard library only.
@@ -31,6 +38,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import dataclasses
 import json
 import math
 import os
@@ -52,6 +60,7 @@ from urllib.request import Request, urlopen
 FORMAT = "gloxi-bench-results"
 VERSION = 1
 SUFFIX = ".results.json"
+INVALID_JSON = "invalid JSON"
 REPEAT_FORMAT = "gloxi-bench-repeat"
 MATRIX_FORMAT = "gloxi-bench-matrix"
 CHARS_PER_TOKEN = 3.5
@@ -407,13 +416,20 @@ def read_document(path: Path) -> dict[str, Any]:
         try:
             data = reader(path)
         except Exception as exc:
-            # A foreign error type is reported as ours so resume can skip it.
-            raise RepeatError(f"{path.name}: cannot read: {exc}") from exc
+            # A foreign error type is reported as ours so resume can skip it,
+            # with the file name once and D104's own words.
+            raise RepeatError(_one_message(path, exc)) from exc
         return data
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError, RecursionError) as exc:
+        text = path.read_text(encoding="utf-8")
+    except OSError as exc:
         raise RepeatError(f"{path.name}: cannot read: {exc}") from exc
+    except ValueError as exc:  # not UTF-8
+        raise RepeatError(f"{path.name}: {INVALID_JSON}: {exc}") from exc
+    try:
+        data = json.loads(text)
+    except (ValueError, RecursionError) as exc:
+        raise RepeatError(f"{path.name}: {INVALID_JSON}: {exc}") from exc
     if not isinstance(data, dict) or data.get("format") != FORMAT:
         raise RepeatError(f"{path.name}: not a {FORMAT} file")
     version = data.get("version")
@@ -422,6 +438,12 @@ def read_document(path: Path) -> dict[str, Any]:
     if not isinstance(data.get("results"), list) or not isinstance(data.get("meta"), dict):
         raise RepeatError(f"{path.name}: no results")
     return data
+
+
+def _one_message(path: Path, exc: BaseException) -> str:
+    """``name: reason`` with the file name once, whoever raised it."""
+    text = str(exc)
+    return text if text.startswith(f"{path.name}:") else f"{path.name}: {text}"
 
 
 def is_complete_document(path: Path) -> bool:
@@ -470,7 +492,65 @@ def document_from_toml_results(
     return build_document(set_name, meta, rows)
 
 
+def _measured(outcomes: Sequence[Any]) -> bool:
+    """True when the outcomes were timed by D104's ``StepTimer`` (they have ``measure``)."""
+    return any(getattr(o, "measure", None) is not None for o in outcomes)
+
+
+def _from_results(
+    fn_name: str, outcomes: Sequence[Any], timed: bool
+) -> list[dict[str, Any]] | None:
+    """Rows built by ``gloxi.bench.results`` exactly as ``--results-json`` builds them."""
+    mod = _results_mod()
+    fn = getattr(mod, fn_name, None) if mod is not None else None
+    if not callable(fn) or not timed:
+        return None
+    if fn_name == "mail_tasks":
+        return list(fn(outcomes))
+    return [fn(outcome) for outcome in outcomes]
+
+
+def _measure_fields(owner: Any) -> dict[str, Any]:
+    """Tokens, offered and requested functions of a timed step, read by attribute.
+
+    Used when ``gloxi.bench.results`` is not importable but the step still
+    carries a measure (the same field names as D104's ``StepMeasure``)."""
+    measure = getattr(owner, "measure", None)
+    if measure is None:
+        return {}
+    requests = list(getattr(measure, "requests", None) or [])
+    offered: list[str] = []
+    requested: list[dict[str, Any]] = []
+    for request in requests:
+        for name in getattr(request, "offered", None) or []:
+            if isinstance(name, str) and name not in offered:
+                offered.append(name)
+        for call in getattr(request, "requested", None) or []:
+            if isinstance(call, Mapping):
+                requested.append({"name": call.get("name"), "arguments": call.get("arguments")})
+    fields: dict[str, Any] = {"offered": offered, "requested": requested}
+    for key in ("prompt_tokens", "completion_tokens", "max_prompt_tokens"):
+        value = getattr(measure, key, None)
+        if isinstance(value, int) and not isinstance(value, bool):
+            fields[key] = value
+    source = getattr(measure, "tokens_source", None)
+    if source in ("usage", "mixed", "estimate"):
+        fields["tokens_source"] = source
+    first = getattr(measure, "first_word_s", None)
+    if isinstance(first, int | float) and not isinstance(first, bool):
+        fields["first_word_s"] = first
+    fields["requests"] = len(requests)
+    return fields
+
+
+def _apply_measure(step: dict[str, Any], owner: Any) -> dict[str, Any]:
+    return {**step, **_measure_fields(owner)}
+
+
 def document_from_agent(meta: Mapping[str, Any], outcomes: Sequence[Any]) -> dict[str, Any]:
+    exact = _from_results("agent_task", outcomes, _measured(outcomes))
+    if exact is not None:
+        return build_document("agent", meta, exact)
     rows = []
     for outcome in outcomes:
         step = step_record(
@@ -485,6 +565,7 @@ def document_from_agent(meta: Mapping[str, Any], outcomes: Sequence[Any]) -> dic
             calls=getattr(outcome, "calls", None),
             error=outcome.error,
         )
+        step = _apply_measure(step, outcome)
         rows.append(
             task_record("agent", outcome.case_id, outcome.lang, [step], error=outcome.error)
         )
@@ -492,6 +573,9 @@ def document_from_agent(meta: Mapping[str, Any], outcomes: Sequence[Any]) -> dic
 
 
 def document_from_mail(meta: Mapping[str, Any], outcomes: Sequence[Any]) -> dict[str, Any]:
+    exact = _from_results("mail_tasks", outcomes, _measured(outcomes))
+    if exact is not None:
+        return build_document("mail", meta, exact)
     seen: dict[str, int] = {}
     rows = []
     for outcome in outcomes:
@@ -509,25 +593,33 @@ def document_from_mail(meta: Mapping[str, Any], outcomes: Sequence[Any]) -> dict
             calls=getattr(outcome, "calls", None),
             error=outcome.error,
         )
+        step = _apply_measure(step, outcome)
         rows.append(task_record("mail", task_id, outcome.lang, [step], error=outcome.error))
     return build_document("mail", meta, rows)
 
 
 def document_from_dialog(meta: Mapping[str, Any], outcomes: Sequence[Any]) -> dict[str, Any]:
+    timed_steps = [s for o in outcomes for s in o.steps]
+    exact = _from_results("dialog_task", outcomes, _measured(timed_steps))
+    if exact is not None:
+        return build_document("dialog", meta, exact)
     rows = []
     for outcome in outcomes:
         steps = [
-            step_record(
-                s.index,
-                getattr(s, "prompt", "") or "",
-                getattr(s, "answer", "") or "",
-                lang=outcome.lang,
-                failed=list(s.failed),
-                check_names=DIALOG_CHECKS,
-                seconds=float(getattr(s, "seconds", 0.0) or 0.0),
-                first_word_s=_first_word_of(s),
-                calls=getattr(s, "calls", None),
-                error=s.error,
+            _apply_measure(
+                step_record(
+                    s.index,
+                    getattr(s, "prompt", "") or "",
+                    getattr(s, "answer", "") or "",
+                    lang=outcome.lang,
+                    failed=list(s.failed),
+                    check_names=DIALOG_CHECKS,
+                    seconds=float(getattr(s, "seconds", 0.0) or 0.0),
+                    first_word_s=_first_word_of(s),
+                    calls=getattr(s, "calls", None),
+                    error=s.error,
+                ),
+                s,
             )
             for s in outcome.steps
         ]
@@ -647,7 +739,7 @@ def summarise_series(
             **dict(extra_meta or {}),
         }
     )
-    return {
+    summary: dict[str, Any] = {
         "format": REPEAT_FORMAT,
         "version": 1,
         "meta": meta,
@@ -655,6 +747,10 @@ def summarise_series(
         "flicker": flicker_rows(all_docs),
         "runs": list(runs),
     }
+    machine = _series_machine(runs)
+    if machine:
+        summary["machine"] = machine
+    return summary
 
 
 def markdown_series(summary: Mapping[str, Any]) -> str:
@@ -692,6 +788,7 @@ def markdown_series(summary: Mapping[str, Any]) -> str:
                 f"| {name} | {lang} | {passed.get('median', '—')} | {passed.get('min', '—')} "
                 f"| {passed.get('max', '—')} | {cell.get('tasks', '—')} |"
             )
+    lines += markdown_machine(summary)
     lines += ["", "## Задачі, що мерехтять", ""]
     flicker = summary.get("flicker") or []
     if not flicker:
@@ -707,6 +804,57 @@ def markdown_series(summary: Mapping[str, Any]) -> str:
                 f"| {row.get('passed')} з {row.get('runs')} |"
             )
     return "\n".join(lines) + "\n"
+
+
+def _cell(value: object, unit: str = "") -> str:
+    if value is None or isinstance(value, bool):
+        return "—"
+    return f"{value}{unit}"
+
+
+def markdown_machine(summary: Mapping[str, Any]) -> list[str]:
+    """The hardware section of ``summary.md``: each run and the series."""
+    series = summary.get("machine") or {}
+    runs = [r for r in summary.get("runs") or [] if r.get("machine")]
+    if not series and not runs:
+        return []
+    lines = ["", "## Залізо", ""]
+    cpu = series.get("cpu")
+    parts = [str(cpu)] if cpu else []
+    if series.get("cpu_cores"):
+        parts.append(f"{series['cpu_cores']} ядер")
+    if series.get("cpu_threads"):
+        parts.append(f"{series['cpu_threads']} потоків")
+    if series.get("p_cores") and series.get("e_cores"):
+        parts.append(f"({series['p_cores']} P + {series['e_cores']} E)")
+    if series.get("ram_gb") is not None:
+        parts.append(f"{series['ram_gb']} ГБ RAM")
+    if parts:
+        lines.append(f"- Машина: {', '.join(parts)}")
+    if series.get("gpu"):
+        vram = f", {series['vram_gb']} ГБ VRAM" if series.get("vram_gb") is not None else ""
+        lines.append(f"- Відеокарта: {series['gpu']}{vram}")
+    peak = series.get("server_peak_mb", series.get("server_rss_peak_mb"))
+    lines.append(
+        f"- За серію: мінімум вільної RAM {_cell(series.get('min_free_ram_gb'), ' ГБ')}, "
+        f"пік RAM сервера {_cell(peak, ' МБ')}, пік VRAM {_cell(series.get('peak_vram_mb'), ' МБ')}"
+    )
+    if series.get("swap_warning"):
+        lines.append(f"- Увага: {SWAP_WARNING}")
+    if runs:
+        lines += [
+            "",
+            "| Прогін | Мін. вільної RAM, ГБ | Пік RAM сервера, МБ | Пік VRAM, МБ | Підкачка |",
+            "| --- | --- | --- | --- | --- |",
+        ]
+        for run in runs:
+            m = run.get("machine") or {}
+            run_peak = m.get("server_peak_mb", m.get("server_rss_peak_mb"))
+            lines.append(
+                f"| {run.get('index')} | {_cell(m.get('min_free_ram_gb'))} | {_cell(run_peak)} "
+                f"| {_cell(m.get('peak_vram_mb'))} | {'так' if m.get('swap_warning') else 'ні'} |"
+            )
+    return lines
 
 
 def markdown_matrix(summary: Mapping[str, Any], sets: Sequence[str]) -> str:
@@ -781,6 +929,7 @@ class RunOptions:
     config: dict[str, str] = field(default_factory=dict)
     client: Any = None
     extra_meta: dict[str, Any] = field(default_factory=dict)
+    server_pid: int | None = None
     stamp: Callable[[], str] = lambda: time.strftime("%Y-%m-%d_%H%M")
 
 
@@ -796,9 +945,120 @@ def make_default_runner(options: RunOptions) -> SetRunner:
                 "url": options.url,
                 **options.extra_meta,
             }
-            return _run_one_set(set_name, options, meta)
+            watch = _watch_machine(options.server_pid)
+            with watch:
+                document = _run_one_set(set_name, options, meta)
+            return with_machine(document, _machine_meta(watch))
 
     return run
+
+
+# --- the machine of a run ---------------------------------------------------------
+
+# The fields of D105's hardware meta that change during a run, and how a
+# series sums them up: the lowest free RAM, the highest peaks.
+MACHINE_LOW = ("min_free_ram_gb",)
+MACHINE_HIGH = ("server_peak_mb", "server_rss_peak_mb", "server_anon_peak_mb", "peak_vram_mb")
+MACHINE_FIXED = (
+    "system",
+    "cpu",
+    "cpu_threads",
+    "cpu_cores",
+    "p_cores",
+    "e_cores",
+    "ram_gb",
+    "gpu",
+    "vram_gb",
+)
+SWAP_WARN_GB = 1.0
+SWAP_WARNING = "швидкість може бути занижена через підкачку"
+
+
+class _BasicWatch:
+    def __enter__(self) -> _BasicWatch:
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        return None
+
+    def meta(self) -> dict[str, Any]:
+        try:
+            from gloxi.bench import machine_info
+
+            return dict(machine_info())
+        except Exception:  # a run must still be written
+            return {}
+
+
+def _hardware_mod() -> Any | None:
+    """``gloxi.bench.hardware`` (D105) when it is in the tree; otherwise None."""
+    try:
+        from gloxi.bench import hardware
+    except ImportError:
+        return None
+    return hardware
+
+
+def _watch_machine(server_pid: int | None) -> Any:
+    hardware = _hardware_mod()
+    watch = getattr(hardware, "MachineWatch", None) if hardware is not None else None
+    return _BasicWatch() if watch is None else watch(server_pid)
+
+
+def _machine_meta(watch: Any) -> dict[str, Any]:
+    try:
+        data = watch.meta()
+    except Exception:  # a run must still be written
+        return {}
+    return dict(data) if isinstance(data, Mapping) else {}
+
+
+def _number(value: object) -> float | int | None:
+    if isinstance(value, bool) or not isinstance(value, int | float):
+        return None
+    return value if math.isfinite(float(value)) else None
+
+
+def with_machine(document: dict[str, Any], machine: Mapping[str, Any]) -> dict[str, Any]:
+    """``document`` with the hardware fields in its ``meta`` (no names, no paths)."""
+    if not machine:
+        return document
+    meta = {**dict(machine), **dict(document.get("meta") or {})}
+    for key in (*MACHINE_LOW, *MACHINE_HIGH, "swap_warning"):
+        if key in machine:
+            meta[key] = machine[key]
+    return {**document, "meta": scrub_meta(meta)}
+
+
+def machine_of_documents(docs: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    """The hardware of one run (or a series): fixed fields, lowest free RAM, peaks."""
+    out: dict[str, Any] = {}
+    for doc in docs:
+        meta = doc.get("meta") or {}
+        if not isinstance(meta, Mapping):
+            continue
+        for key in MACHINE_FIXED:
+            if key not in out and isinstance(meta.get(key), str | int | float):
+                out[key] = meta[key]
+        for key in MACHINE_LOW:
+            value = _number(meta.get(key))
+            if value is not None:
+                out[key] = value if key not in out else min(out[key], value)
+        for key in MACHINE_HIGH:
+            value = _number(meta.get(key))
+            if value is not None:
+                out[key] = value if key not in out else max(out[key], value)
+        if meta.get("swap_warning") is True:
+            out["swap_warning"] = True
+    low = out.get("min_free_ram_gb")
+    if isinstance(low, int | float) and low < SWAP_WARN_GB:
+        out["swap_warning"] = True
+    return scrub_meta(out)
+
+
+def _series_machine(runs: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    """The series: the lowest free RAM and the highest peaks over every run."""
+    return machine_of_documents([{"meta": run.get("machine") or {}} for run in runs])
 
 
 def _run_one_set(set_name: str, options: RunOptions, meta: dict[str, Any]) -> dict[str, Any]:
@@ -859,8 +1119,24 @@ def _run_toml_set(set_name: str, options: RunOptions, meta: dict[str, Any]) -> d
     return document_from_toml_results(set_name, meta, tasks, results)
 
 
+def attach_meter(client: Any) -> Any | None:
+    """Watch ``client`` as ``--results-json`` does (D104's meter, ``include_usage``).
+
+    Returns the meter, or None when ``gloxi.bench.results`` is not in the tree
+    or the client cannot be watched (a fake client in a test)."""
+    mod = _results_mod()
+    attach = getattr(mod, "attach", None) if mod is not None else None
+    if not callable(attach) or not hasattr(client, "_http"):
+        return None
+    try:
+        return attach(client)
+    except Exception:  # the run still works without token counts
+        return None
+
+
 def _run_with_client(options: RunOptions, fn, *args, **kwargs):
     client, owned = _client(options)
+    attach_meter(client)
     try:
         return fn(client, *args, **kwargs)
     finally:
@@ -935,7 +1211,11 @@ def run_repeats(
                 files[name] = str(path.relative_to(out))
             except ValueError:
                 files[name] = path.name
-        run_entries.append({"index": index, "files": files})
+        entry: dict[str, Any] = {"index": index, "files": files}
+        machine = machine_of_documents([documents[name][-1] for name in sets])
+        if machine:
+            entry["machine"] = machine
+        run_entries.append(entry)
     summary = summarise_series(
         model=model, sets=sets, documents=documents, runs=run_entries, extra_meta=extra_meta
     )
@@ -958,6 +1238,8 @@ class MatrixRow:
     config: dict[str, str]
     url: str
     ready_timeout: float
+    # The PID of the started server, for its peak RAM; set once it runs.
+    server_pid: int | None = field(default=None, compare=False)
 
     @property
     def folder_name(self) -> str:
@@ -1424,8 +1706,12 @@ def _run_matrix_row(
         start = hooks.start or (lambda r: start_server(r, popen=hooks.popen))
         proc = start(row)
         hooks.wait(row.url, row.ready_timeout, probe=hooks.probe)
+        pid = getattr(proc, "pid", None)
+        started = dataclasses.replace(
+            row, server_pid=pid if isinstance(pid, int) and pid > 0 else None
+        )
         with applied_config(row.picker, row.config):
-            runner = runner_for(row, row.url)
+            runner = runner_for(started, row.url)
             series = run_repeats(
                 sets=sets,
                 repeat=repeat,
@@ -1462,6 +1748,7 @@ def build_parser() -> argparse.ArgumentParser:
         "honesty,vilna-help (also default, uk-quality)",
     )
     p.add_argument("--only", help="passed through to each set")
+    p.add_argument("--server-pid", type=int, help="PID of llama-server, to report its peak RAM")
     p.add_argument("--timeout", type=float, default=300, help="seconds per answer")
     p.add_argument("--out", type=Path, default=Path("bench-results"), help="where to write")
     p.add_argument("--no-warmup", action="store_true", help="skip the first, untimed request")
@@ -1519,6 +1806,7 @@ def _cli(args: argparse.Namespace, *, runner: SetRunner | None, hooks: ServerHoo
         all_languages=bool(getattr(args, "all_languages", False)),
         no_warmup=bool(getattr(args, "no_warmup", False)),
         timeout=float(getattr(args, "timeout", 300)),
+        server_pid=_pid_arg(getattr(args, "server_pid", None)),
     )
     if matrix_path is not None:
         matrix = load_matrix(Path(matrix_path))
@@ -1539,6 +1827,7 @@ def _cli(args: argparse.Namespace, *, runner: SetRunner | None, hooks: ServerHoo
                 picker=row.picker,
                 config=row.config,
                 client=options.client,
+                server_pid=row.server_pid,
             )
             return make_default_runner(opt)
 
@@ -1570,6 +1859,10 @@ def _cli(args: argparse.Namespace, *, runner: SetRunner | None, hooks: ServerHoo
     print(markdown_series(summary))
     print(f"Report: {out / 'summary.md'}", file=sys.stderr)
     return 0
+
+
+def _pid_arg(value: object) -> int | None:
+    return value if isinstance(value, int) and not isinstance(value, bool) and value > 0 else None
 
 
 def _sets_for_matrix(args: argparse.Namespace, matrix: Matrix) -> list[str]:

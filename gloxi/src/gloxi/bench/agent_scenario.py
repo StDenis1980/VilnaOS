@@ -995,6 +995,7 @@ def main(
     only: str | None,
     all_languages: bool,
     results_json: bool = False,
+    server_pid: int | None = None,
 ) -> int:
     langs = languages(all_languages=all_languages, only=only)
     if not langs:
@@ -1002,7 +1003,9 @@ def main(
         return 2
     if results_json:
         bench_results.attach(client)
-    results = run(client, langs)
+    watch = bench_results.watch_machine(server_pid, enabled=results_json)
+    with watch:
+        results = run(client, langs)
     out_dir.mkdir(parents=True, exist_ok=True)
     stamp = time.strftime("%Y-%m-%d_%H%M")
     path = out_dir / f"{model}-agent-{stamp}.md"
@@ -1010,9 +1013,9 @@ def main(
     passed = sum(result.passed for result in results)
     print(f"agent scenario: {passed} of {len(results)}; report: {path}")
     if results_json:
-        meta = bench_results.make_meta(
-            model, "agent", stamp, {"languages": langs, **machine_info()}
-        )
+        bench_results.add_machine_lines(path, watch)
+        machine = {**machine_info(), **bench_results.machine_meta(watch)}
+        meta = bench_results.make_meta(model, "agent", stamp, {"languages": langs, **machine})
         tasks = [bench_results.agent_task(outcome) for outcome in results]
         print(f"agent scenario: results: {bench_results.write_beside(path, 'agent', meta, tasks)}")
     return 0 if passed == len(results) else 1

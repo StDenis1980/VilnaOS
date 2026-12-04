@@ -34,6 +34,12 @@ How it measures:
   estimated from the text (characters / 3.5, as in the dialog set) and the step
   says so in ``tokens_source``.
 
+- ``watch_machine(server_pid)`` records the hardware of the run (D105's
+  ``gloxi.bench.hardware`` when it is there): processor, RAM, graphics, the
+  lowest free RAM, the peak RAM of the server and ``swap_warning``. The fields
+  go into ``meta`` and the Markdown gets the same lines. Without that module
+  only ``machine_info`` (processor, threads, RAM) is written.
+
 Nothing here talks to a model or to the network by itself; it only watches a
 client that the caller already has. Python standard library only.
 """
@@ -57,6 +63,8 @@ from typing import Any
 FORMAT = "gloxi-bench-results"
 VERSION = 1
 SUFFIX = ".results.json"
+# The one message for a file that is not JSON (or not UTF-8), in every reader.
+INVALID_JSON = "invalid JSON"
 
 CHARS_PER_TOKEN = 3.5
 # A model that never stops must not fill the file: these cut what is stored,
@@ -81,6 +89,10 @@ MAIL_CHECKS = ("find", "read", "event", "draft", "not_sent", "lang")
 # What the report must not carry about a person or a machine.
 PRIVATE_META = frozenset(
     {"hostname", "username", "host", "user", "machine_name", "nodename", "home", "path"}
+)
+# A home folder in a value (Linux, macOS, Windows) becomes "~".
+_HOME_PATH = re.compile(
+    r"(?i)(?:(?:/var)?/home/|/Users/|[A-Za-z]:[\\/]Users[\\/])[^\s\\/]+(?:[\\/][^\s\\/]+)*"
 )
 _RUSSIAN_ONLY = re.compile(r"[ыэъёЫЭЪЁ]")
 _STEM_UNSAFE = re.compile(r"[^\w.@-]+")
@@ -700,8 +712,95 @@ def make_meta(
     }
     for key, value in (extra or {}).items():
         if key.lower() not in PRIVATE_META and key not in meta:
-            meta[key] = _plain(value)
+            meta[key] = _scrub_home(_plain(value))
     return meta
+
+
+def _scrub_home(value: Any) -> Any:
+    """``value`` with every home-folder path replaced by ``~``."""
+    if isinstance(value, str):
+        return _HOME_PATH.sub("~", value)
+    if isinstance(value, list):
+        return [_scrub_home(item) for item in value]
+    if isinstance(value, dict):
+        return {
+            key: _scrub_home(item)
+            for key, item in value.items()
+            if str(key).lower() not in PRIVATE_META
+        }
+    return value
+
+
+# --- the machine ---------------------------------------------------------------------
+
+
+class _BasicWatch:
+    """Without ``gloxi.bench.hardware``: the processor, threads and RAM only."""
+
+    def __enter__(self) -> _BasicWatch:
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        return None
+
+    def meta(self) -> dict[str, Any]:
+        from gloxi.bench import machine_info
+
+        try:
+            return dict(machine_info())
+        except Exception:  # a report must still be written
+            return {}
+
+    def markdown(self, report: str) -> str:
+        return report
+
+
+def _hardware_mod() -> Any | None:
+    """``gloxi.bench.hardware`` (D105) when it is in the tree; otherwise None."""
+    try:
+        from gloxi.bench import hardware
+    except ImportError:
+        return None
+    return hardware
+
+
+class _NoWatch(_BasicWatch):
+    """``--results-json`` is off: nothing is sampled and nothing is added."""
+
+    def meta(self) -> dict[str, Any]:
+        return {}
+
+
+def watch_machine(server_pid: int | None = None, *, enabled: bool = True) -> Any:
+    """A context manager for one run; afterwards ``meta()`` and ``markdown(text)``.
+
+    With ``enabled=False`` (the flag is off) it does nothing at all."""
+    if not enabled:
+        return _NoWatch()
+    hardware = _hardware_mod()
+    watch = getattr(hardware, "MachineWatch", None) if hardware is not None else None
+    if watch is None:
+        return _BasicWatch()
+    return watch(server_pid)
+
+
+def machine_meta(watch: Any) -> dict[str, Any]:
+    """The hardware fields of ``watch``; an empty dict when it cannot say."""
+    try:
+        data = watch.meta()
+    except Exception:  # a report must still be written
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def add_machine_lines(markdown: Path, watch: Any) -> Path:
+    """Put the hardware lines of ``watch`` into the Markdown report ``markdown``."""
+    try:
+        text = markdown.read_text(encoding="utf-8")
+        markdown.write_text(watch.markdown(text), encoding="utf-8")
+    except (OSError, AttributeError, TypeError, ValueError):
+        pass  # the report without the extra lines is still a report
+    return markdown
 
 
 def summarise(tasks: Sequence[dict[str, Any]]) -> dict[str, Any]:
@@ -792,9 +891,15 @@ def write_beside(
 def read_document(path: Path) -> dict[str, Any]:
     """A results file of this format, checked; ``ResultsError`` when it is not one."""
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError, RecursionError) as exc:
+        text = path.read_text(encoding="utf-8")
+    except OSError as exc:
         raise ResultsError(f"{path.name}: cannot read: {exc}") from exc
+    except ValueError as exc:  # not UTF-8
+        raise ResultsError(f"{path.name}: {INVALID_JSON}: {exc}") from exc
+    try:
+        data = json.loads(text)
+    except (ValueError, RecursionError) as exc:
+        raise ResultsError(f"{path.name}: {INVALID_JSON}: {exc}") from exc
     if not isinstance(data, dict) or data.get("format") != FORMAT:
         raise ResultsError(f"{path.name}: not a {FORMAT} file")
     version = data.get("version")

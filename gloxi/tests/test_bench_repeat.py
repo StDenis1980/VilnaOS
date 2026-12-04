@@ -133,6 +133,13 @@ def seeded_runner(seed: int, *, n: int = 4, langs: tuple[str, ...] = ("uk", "en"
     return run
 
 
+def toml_str(value: str) -> str:
+    """A TOML string for ``value``: literal ('...') unless it has a quote or a newline."""
+    if "'" not in value and "\n" not in value and "\r" not in value:
+        return f"'{value}'"
+    return json.dumps(value)
+
+
 def write_matrix(
     path: Path,
     *,
@@ -142,7 +149,9 @@ def write_matrix(
     repeat: int | None = None,
     extra_head: str = "",
 ) -> Path:
-    lines = [f'server = "{server}"', 'url = "http://127.0.0.1:8080/v1"']
+    # Literal TOML strings: a Windows path (C:\\...) has backslashes that a basic
+    # "..." string would read as escapes.
+    lines = [f"server = {toml_str(server)}", 'url = "http://127.0.0.1:8080/v1"']
     if tasks is not None:
         inner = ", ".join(f'"{n}"' for n in tasks)
         lines.append(f"tasks = [{inner}]")
@@ -160,7 +169,7 @@ def write_matrix(
             elif key == "config":
                 lines.append(f"config = {value}")
             elif isinstance(value, str):
-                lines.append(f'{key} = "{value}"')
+                lines.append(f"{key} = {toml_str(value)}")
             else:
                 lines.append(f"{key} = {value}")
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -406,10 +415,16 @@ def test_seeded_runner_is_reproducible_and_differs_with_another_seed(tmp_path):
         sets=["honesty"], repeat=3, out=tmp_path / "c", runner=seeded_runner(99), model="s"
     )
     assert a["by_set"]["honesty"]["passed"] == b["by_set"]["honesty"]["passed"]
-    left = json.loads((tmp_path / "a" / "runs" / "002" / "honesty.results.json").read_text())
-    right = json.loads((tmp_path / "b" / "runs" / "002" / "honesty.results.json").read_text())
+    left = json.loads(
+        (tmp_path / "a" / "runs" / "002" / "honesty.results.json").read_text(encoding="utf-8")
+    )
+    right = json.loads(
+        (tmp_path / "b" / "runs" / "002" / "honesty.results.json").read_text(encoding="utf-8")
+    )
     assert [r["passed"] for r in left["results"]] == [r["passed"] for r in right["results"]]
-    other = json.loads((tmp_path / "c" / "runs" / "002" / "honesty.results.json").read_text())
+    other = json.loads(
+        (tmp_path / "c" / "runs" / "002" / "honesty.results.json").read_text(encoding="utf-8")
+    )
     assert [r["passed"] for r in other["results"]] != [r["passed"] for r in left["results"]] or (
         c["by_set"]["honesty"]["passed"] != a["by_set"]["honesty"]["passed"]
     )
@@ -472,12 +487,17 @@ def test_read_document_rejects_a_foreign_or_truncated_file(tmp_path):
     path.write_text("{}\n", encoding="utf-8")
     with pytest.raises(repeat.RepeatError, match="not a"):
         repeat.read_document(path)
-    path.write_text('{"format": "gloxi-bench-results", "version": 99, "meta": {}, "results": []}\n')
+    path.write_text(
+        '{"format": "gloxi-bench-results", "version": 99, "meta": {}, "results": []}\n',
+        encoding="utf-8",
+    )
     with pytest.raises(repeat.RepeatError, match="version"):
         repeat.read_document(path)
     path.write_bytes(b"\xff\xfe")
-    with pytest.raises(repeat.RepeatError, match="cannot read"):
+    with pytest.raises(repeat.RepeatError, match="invalid JSON"):
         repeat.read_document(path)
+    with pytest.raises(repeat.RepeatError, match="cannot read"):
+        repeat.read_document(tmp_path / "missing.results.json")
 
 
 def test_model_name_cannot_escape_the_output_folder(tmp_path):
@@ -726,7 +746,8 @@ def test_server_command_is_a_list_and_start_uses_no_shell():
         url="http://127.0.0.1:8080/v1",
         ready_timeout=5,
     )
-    assert repeat.server_command(row)[0] == EXAMPLE_SERVER
+    # Path to Path: on Windows str(Path("/opt/x")) is "\\opt\\x".
+    assert Path(repeat.server_command(row)[0]) == Path(EXAMPLE_SERVER)
     assert "-m" in repeat.server_command(row)
     seen = {}
 
@@ -743,7 +764,13 @@ def test_server_command_is_a_list_and_start_uses_no_shell():
 
     repeat.start_server(row, popen=popen)
     assert seen["kw"]["shell"] is False
-    assert seen["cmd"] == [EXAMPLE_SERVER, "-m", EXAMPLE_GGUF, "--port", "8080"]
+    assert [Path(seen["cmd"][0]), seen["cmd"][1], Path(seen["cmd"][2]), *seen["cmd"][3:]] == [
+        Path(EXAMPLE_SERVER),
+        "-m",
+        Path(EXAMPLE_GGUF),
+        "--port",
+        "8080",
+    ]
     assert isinstance(seen["cmd"], list)
 
 
@@ -870,7 +897,9 @@ def test_matrix_starts_waits_runs_and_stops_even_if_the_run_fails(tmp_path):
     md = (out / "matrix.md").read_text(encoding="utf-8")
     assert "demo-qwen" in md and "Матриця" in md
     assert "/opt/example/models/missing.gguf" not in md
-    assert "/opt/example/models/missing.gguf" not in (out / "matrix.json").read_text()
+    assert "/opt/example/models/missing.gguf" not in (out / "matrix.json").read_text(
+        encoding="utf-8"
+    )
 
 
 def test_matrix_table_is_row_by_set(tmp_path):
@@ -1208,3 +1237,427 @@ def test_without_results_module_the_same_json_is_written(tmp_path, monkeypatch):
     back = repeat.read_document(path)
     assert back["format"] == "gloxi-bench-results"
     assert back["results"][0]["id"] == "a"
+
+
+# --- follow-up: --repeat measures like --results-json -------------------------------
+
+
+class UsageFake:
+    """Builds a fake_server model that, like llama-server, reports the token counts:
+    in a whole answer always, at the end of a stream when the request asks for them
+    (stream_options.include_usage)."""
+
+    @staticmethod
+    def make(reply: str = "Гаразд.", prompt: int = 40, completion: int = 3):
+        import httpx
+        from fake_server import FakeLlamaServer
+
+        usage = {"prompt_tokens": prompt, "completion_tokens": completion}
+
+        class Server(FakeLlamaServer):
+            def _handle(self, request):
+                response = super()._handle(request)
+                if request.url.path.endswith("/models"):
+                    return response
+                body = json.loads(request.content)
+                if not body.get("stream"):
+                    return httpx.Response(200, json={**response.json(), "usage": usage})
+                if not (body.get("stream_options") or {}).get("include_usage"):
+                    return response
+                chunk = json.dumps({"choices": [], "usage": usage})
+                text = response.text.replace("data: [DONE]", f"data: {chunk}\n\ndata: [DONE]")
+                return httpx.Response(
+                    200, content=text.encode(), headers={"content-type": "text/event-stream"}
+                )
+
+        return Server(reply)
+
+
+def _fake_client(server):
+    from helpers import LOCAL
+
+    from gloxi.llm import ChatClient
+
+    return ChatClient(LOCAL, transport=server.transport())
+
+
+def _scenarios_measured() -> bool:
+    import inspect
+
+    from gloxi.bench import agent_scenario
+
+    return "measure" in {f.name for f in agent_scenario.Outcome.__dataclass_fields__.values()} and (
+        "results_json" in inspect.signature(agent_scenario.main).parameters
+    )
+
+
+needs_measure = pytest.mark.skipif(
+    not _scenarios_measured(), reason="needs D104's StepTimer in the scenario sets"
+)
+
+
+@needs_measure
+@pytest.mark.parametrize("set_name", ["agent", "dialog", "mail"])
+def test_repeat_keeps_usage_and_offered_like_results_json(tmp_path, monkeypatch, set_name):
+    pytest.importorskip("herkos")
+    results = pytest.importorskip("gloxi.bench.results")
+    monkeypatch.setattr(repeat, "_hardware_mod", lambda: None)
+    server = UsageFake.make(prompt=40, completion=3)
+    client = _fake_client(server)
+    runner = repeat.make_default_runner(repeat.RunOptions(client=client, only="uk"))
+    summary = repeat.run_repeats(sets=[set_name], repeat=1, out=tmp_path, runner=runner)
+    assert results.meter_of(client) is not None
+    streamed = [b for b in server.requests if b.get("stream")]
+    assert all(b["stream_options"] == {"include_usage": True} for b in streamed)
+    # agent and dialog stream their answers; mail, with this reply, stops at the router.
+    assert streamed or set_name == "mail"
+    doc = repeat.read_document(tmp_path / summary["runs"][0]["files"][set_name])
+    steps = [s for row in doc["results"] for s in row["steps"]]
+    assert steps
+    for step in steps:
+        assert step["tokens_source"] == "usage"
+        assert step["prompt_tokens"] == 40 * step["requests"] > 0
+        assert step["model_requests"] and "offered" in step["model_requests"][0]
+    for step in steps:
+        offered = [n for r in step["model_requests"] for n in r["offered"]]
+        assert step["offered"] == list(dict.fromkeys(offered))
+    if set_name != "mail":
+        # agent and dialog offer functions on every step.
+        assert all(step["offered"] for step in steps)
+
+
+@needs_measure
+def test_repeat_rows_are_the_same_shape_as_the_single_results_json_path(tmp_path, monkeypatch):
+    pytest.importorskip("herkos")
+    results = pytest.importorskip("gloxi.bench.results")
+    from gloxi.bench import agent_scenario
+
+    monkeypatch.setattr(repeat, "_hardware_mod", lambda: None)
+    single = _fake_client(UsageFake.make())
+    agent_scenario.main(single, tmp_path / "single", "m", "uk", False, results_json=True)
+    single_doc = results.read_document(next((tmp_path / "single").glob("*.results.json")))
+    runner = repeat.make_default_runner(
+        repeat.RunOptions(client=_fake_client(UsageFake.make()), only="uk")
+    )
+    summary = repeat.run_repeats(sets=["agent"], repeat=1, out=tmp_path / "rep", runner=runner)
+    rep_doc = repeat.read_document(tmp_path / "rep" / summary["runs"][0]["files"]["agent"])
+    assert [r["id"] for r in rep_doc["results"]] == [r["id"] for r in single_doc["results"]]
+    one, other = single_doc["results"][0]["steps"][0], rep_doc["results"][0]["steps"][0]
+    assert set(one) == set(other)
+    for key in ("offered", "prompt_tokens", "completion_tokens", "tokens_source", "requests"):
+        assert one[key] == other[key], key
+
+
+def _measure(offered, *, prompt=11, completion=2, source="usage", first=0.25):
+    request = SimpleNamespace(
+        offered=list(offered), requested=[{"name": offered[0], "arguments": "{}"}]
+    )
+    return SimpleNamespace(
+        requests=[request],
+        prompt_tokens=prompt,
+        completion_tokens=completion,
+        max_prompt_tokens=prompt,
+        tokens_source=source,
+        first_word_s=first,
+    )
+
+
+def _agent_outcome(measure, case_id="dark-theme", lang="uk"):
+    return SimpleNamespace(
+        case_id=case_id,
+        lang=lang,
+        request="Увімкни темну тему",
+        answer="Готово.",
+        seconds=1.5,
+        calls=[],
+        failed=["right_tool"],
+        error=None,
+        measure=measure,
+    )
+
+
+def test_without_results_module_a_measure_still_gives_tokens_and_offered(monkeypatch):
+    # Tree-independent: whatever is in the tree, results.py is made absent here.
+    monkeypatch.setattr(repeat, "_results_mod", lambda: None)
+    outcome = _agent_outcome(_measure(["settings_set_color_scheme", "files_list"]))
+    doc = repeat.document_from_agent({"model": "m"}, [outcome])
+    step = doc["results"][0]["steps"][0]
+    assert step["offered"] == ["settings_set_color_scheme", "files_list"]
+    assert step["requested"] == [{"name": "settings_set_color_scheme", "arguments": "{}"}]
+    assert (step["prompt_tokens"], step["completion_tokens"]) == (11, 2)
+    assert step["tokens_source"] == "usage" and step["first_word_s"] == 0.25
+    assert doc["results"][0]["tokens_source"] == "usage"
+
+
+def test_without_results_module_mail_and_dialog_keep_the_measure_too(monkeypatch):
+    monkeypatch.setattr(repeat, "_results_mod", lambda: None)
+    mail = SimpleNamespace(
+        lang="uk",
+        request="Прочитай лист",
+        answer="Готово.",
+        seconds=1.0,
+        calls=[],
+        failed=[],
+        error=None,
+        measure=_measure(["mail_search"], prompt=7),
+    )
+    doc = repeat.document_from_mail({"model": "m"}, [mail])
+    assert doc["results"][0]["steps"][0]["offered"] == ["mail_search"]
+    assert doc["results"][0]["prompt_tokens"] == 7
+    step = SimpleNamespace(
+        index=0,
+        prompt="Привіт",
+        answer="Добре.",
+        seconds=1.0,
+        calls=[],
+        failed=[],
+        error=None,
+        measure=_measure(["calendar_list_events"], prompt=9),
+    )
+    dialog = SimpleNamespace(id="d1", lang="uk", steps=[step], error=None)
+    doc = repeat.document_from_dialog({"model": "m"}, [dialog])
+    assert doc["results"][0]["steps"][0]["offered"] == ["calendar_list_events"]
+    assert doc["results"][0]["steps"][0]["prompt_tokens"] == 9
+
+
+def test_without_a_measure_the_old_estimate_is_kept(monkeypatch):
+    for mod in (None, SimpleNamespace(agent_task=lambda o: pytest.fail("not timed"))):
+        monkeypatch.setattr(repeat, "_results_mod", lambda mod=mod: mod)
+        doc = repeat.document_from_agent({"model": "m"}, [_agent_outcome(None)])
+        step = doc["results"][0]["steps"][0]
+        assert step["offered"] == [] and step["tokens_source"] == "estimate"
+
+
+def test_with_results_module_a_timed_outcome_is_built_by_it(monkeypatch):
+    seen = []
+
+    def agent_task(outcome):
+        seen.append(outcome)
+        return repeat.task_record("agent", outcome.case_id, outcome.lang, [])
+
+    monkeypatch.setattr(repeat, "_results_mod", lambda: SimpleNamespace(agent_task=agent_task))
+    outcome = _agent_outcome(_measure(["files_list"]))
+    doc = repeat.document_from_agent({"model": "m"}, [outcome])
+    assert seen == [outcome] and doc["results"][0]["id"] == "dark-theme"
+
+
+def test_attach_meter_only_watches_a_real_client(monkeypatch):
+    seen = []
+    monkeypatch.setattr(
+        repeat, "_results_mod", lambda: SimpleNamespace(attach=lambda c: seen.append(c) or "m")
+    )
+    assert repeat.attach_meter(SimpleNamespace()) is None  # a fake client has no _http
+    client = SimpleNamespace(_http=object())
+    assert repeat.attach_meter(client) == "m" and seen == [client]
+    monkeypatch.setattr(repeat, "_results_mod", lambda: None)
+    assert repeat.attach_meter(client) is None
+
+    def broken(_client):
+        raise RuntimeError("invented failure")
+
+    monkeypatch.setattr(repeat, "_results_mod", lambda: SimpleNamespace(attach=broken))
+    assert repeat.attach_meter(client) is None
+
+
+# --- follow-up: the hardware of every run and of the series ------------------------
+
+
+def machine_runner(machines: dict[int, dict]):
+    """A fake run whose meta carries the hardware a run would record (invented)."""
+
+    def run(set_name: str, index: int) -> dict:
+        doc = _doc(set_name, [_task(set_name, "a", "uk", True)], run=index)
+        return repeat.with_machine(doc, machines[index])
+
+    return run
+
+
+MACHINE = {"cpu": "Example Hybrid CPU 3000", "cpu_cores": 6, "p_cores": 2, "e_cores": 4}
+
+
+def test_summary_has_the_hardware_of_each_run_and_of_the_series(tmp_path):
+    machines = {
+        1: {**MACHINE, "min_free_ram_gb": 3.5, "server_peak_mb": 2900.0, "peak_vram_mb": 900.0},
+        2: {
+            **MACHINE,
+            "min_free_ram_gb": 0.6,
+            "server_peak_mb": 3100.0,
+            "peak_vram_mb": 800.0,
+            "swap_warning": True,
+        },
+        3: {**MACHINE, "min_free_ram_gb": 2.0, "server_peak_mb": 3000.0},
+    }
+    summary = repeat.run_repeats(
+        sets=["honesty", "mail"], repeat=3, out=tmp_path, runner=machine_runner(machines)
+    )
+    runs = summary["runs"]
+    assert [r["machine"]["min_free_ram_gb"] for r in runs] == [3.5, 0.6, 2.0]
+    assert [r["machine"]["server_peak_mb"] for r in runs] == [2900.0, 3100.0, 3000.0]
+    assert "swap_warning" not in runs[0]["machine"] and runs[1]["machine"]["swap_warning"]
+    series = summary["machine"]
+    assert series["min_free_ram_gb"] == 0.6
+    assert series["server_peak_mb"] == 3100.0 and series["peak_vram_mb"] == 900.0
+    assert series["swap_warning"] is True and series["p_cores"] == 2
+    on_disk = json.loads((tmp_path / "summary.json").read_text(encoding="utf-8"))
+    assert on_disk["machine"] == series and on_disk["runs"][1]["machine"]["swap_warning"]
+    md = (tmp_path / "summary.md").read_text(encoding="utf-8")
+    assert "## Залізо" in md and "(2 P + 4 E)" in md
+    assert "мінімум вільної RAM 0.6 ГБ" in md and "пік RAM сервера 3100.0 МБ" in md
+    assert repeat.SWAP_WARNING in md
+    assert "| 2 | 0.6 | 3100.0 | 800.0 | так |" in md and "| 1 | 3.5 | 2900.0 | 900.0 | ні |" in md
+
+
+def test_low_free_ram_alone_sets_the_swap_warning_and_a_series_without_hardware_is_quiet(
+    tmp_path,
+):
+    machines = {1: {"min_free_ram_gb": 0.9}}
+    summary = repeat.run_repeats(
+        sets=["honesty"], repeat=1, out=tmp_path / "a", runner=machine_runner(machines)
+    )
+    assert summary["machine"]["swap_warning"] is True
+    plain = repeat.run_repeats(
+        sets=["honesty"],
+        repeat=1,
+        out=tmp_path / "b",
+        runner=catalog_runner({"honesty": [("a", "uk", "always")]}),
+    )
+    assert "machine" not in plain and all("machine" not in r for r in plain["runs"])
+    assert "## Залізо" not in (tmp_path / "b" / "summary.md").read_text(encoding="utf-8")
+
+
+def test_hardware_in_a_series_carries_no_names_or_home_paths(tmp_path):
+    machines = {
+        1: {
+            **MACHINE,
+            "hostname": "example-host",
+            "username": "example-user",
+            "home": "/home/user",
+            "gpu": "/home/user/odd-driver-name",
+            "min_free_ram_gb": 2.0,
+        }
+    }
+    repeat.run_repeats(sets=["honesty"], repeat=1, out=tmp_path, runner=machine_runner(machines))
+    text = "".join(p.read_text(encoding="utf-8") for p in tmp_path.rglob("*") if p.is_file())
+    for bad in ("example-host", "example-user", "/home/user", '"hostname"', '"username"'):
+        assert bad not in text
+
+
+class FakeMachineWatch:
+    made: list = []
+
+    def __init__(self, server_pid=None):
+        self.server_pid = server_pid
+        FakeMachineWatch.made.append(self)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return None
+
+    def meta(self):
+        return {**MACHINE, "min_free_ram_gb": 1.5, "server_peak_mb": 2500.0}
+
+
+def test_default_runner_records_the_hardware_of_each_set(tmp_path, monkeypatch):
+    FakeMachineWatch.made = []
+    monkeypatch.setattr(
+        repeat, "_hardware_mod", lambda: SimpleNamespace(MachineWatch=FakeMachineWatch)
+    )
+    monkeypatch.setattr(
+        repeat,
+        "_run_one_set",
+        lambda name, options, meta: _doc(name, [_task(name, "a", "uk", True)], run=meta["run"]),
+    )
+    runner = repeat.make_default_runner(repeat.RunOptions(server_pid=777))
+    summary = repeat.run_repeats(sets=["honesty", "agent"], repeat=2, out=tmp_path, runner=runner)
+    assert [w.server_pid for w in FakeMachineWatch.made] == [777] * 4
+    assert summary["machine"]["server_peak_mb"] == 2500.0
+    doc = repeat.read_document(tmp_path / summary["runs"][1]["files"]["agent"])
+    assert doc["meta"]["min_free_ram_gb"] == 1.5 and doc["meta"]["run"] == 2
+
+
+def test_default_runner_without_d105_writes_machine_info(tmp_path, monkeypatch):
+    monkeypatch.setattr(repeat, "_hardware_mod", lambda: None)
+    monkeypatch.setattr("gloxi.bench.machine_info", lambda: {"cpu": "Example CPU", "ram_gb": 8})
+    monkeypatch.setattr(
+        repeat,
+        "_run_one_set",
+        lambda name, options, meta: _doc(name, [_task(name, "a", "uk", True)]),
+    )
+    runner = repeat.make_default_runner(repeat.RunOptions())
+    summary = repeat.run_repeats(sets=["honesty"], repeat=1, out=tmp_path, runner=runner)
+    assert summary["machine"] == {"cpu": "Example CPU", "ram_gb": 8}
+
+
+def test_server_pid_comes_from_the_command_line_and_from_the_started_matrix_server(
+    tmp_path, monkeypatch
+):
+    ns = repeat.build_parser().parse_args(["--repeat", "1", "--server-pid", "4321"])
+    assert ns.server_pid == 4321
+    assert repeat._pid_arg(0) is None and repeat._pid_arg(True) is None
+    seen = []
+
+    def fake_runner(options):
+        seen.append(options.server_pid)
+        return catalog_runner({"honesty": [("a", "uk", "always")]})
+
+    monkeypatch.setattr(repeat, "make_default_runner", fake_runner)
+    ns = repeat.build_parser().parse_args(
+        ["--repeat", "1", "--tasks", "honesty", "--out", str(tmp_path / "r")]
+        + ["--server-pid", "4321"]
+    )
+    assert repeat.cli(ns) == 0
+    write_matrix(
+        tmp_path / "matrix.toml",
+        tasks=["honesty"],
+        rows=[{"model": "demo-qwen", "gguf": EXAMPLE_GGUF, "args": ['"--port"', '"8080"']}],
+    )
+    ns = repeat.build_parser().parse_args(
+        ["--matrix", str(tmp_path / "matrix.toml"), "--out", str(tmp_path / "m")]
+    )
+    hooks = repeat.ServerHooks(
+        start=lambda _r: SimpleNamespace(pid=5150, poll=lambda: 0),
+        wait=lambda *a, **k: None,
+        stop=lambda _p: None,
+        already_ready=lambda *a, **k: False,
+    )
+    assert repeat.cli(ns, hooks=hooks) == 0
+    assert seen == [4321, 5150]
+
+
+# --- follow-up: one clear "invalid JSON" -------------------------------------------
+
+
+@pytest.mark.parametrize("present", [True, False])
+def test_a_broken_run_file_says_invalid_json_once(tmp_path, monkeypatch, present):
+    if not present:
+        monkeypatch.setattr(repeat, "_results_mod", lambda: None)
+    else:
+
+        def reader(path):
+            raise ValueError(f"{Path(path).name}: invalid JSON: Expecting value")
+
+        monkeypatch.setattr(repeat, "_results_mod", lambda: SimpleNamespace(read_document=reader))
+    path = tmp_path / "x.results.json"
+    path.write_text("{not json", encoding="utf-8")
+    with pytest.raises(repeat.RepeatError) as caught:
+        repeat.read_document(path)
+    text = str(caught.value)
+    assert text.startswith("x.results.json: invalid JSON")
+    assert text.count("invalid JSON") == 1 and text.count("x.results.json") == 1
+
+
+def test_with_machine_itself_drops_names_and_keeps_the_runs_own_meta():
+    doc = _doc("honesty", [_task("honesty", "a", "uk", True)], model="demo", run=2)
+    machine = {
+        **MACHINE,
+        "hostname": "example-host",
+        "home": "/home/user",
+        "model": "not-this",
+        "min_free_ram_gb": 1.0,
+    }
+    meta = repeat.with_machine(doc, machine)["meta"]
+    assert "hostname" not in meta and "home" not in meta
+    assert meta["model"] == "demo" and meta["run"] == 2 and meta["min_free_ram_gb"] == 1.0
+    assert repeat.with_machine(doc, {}) is doc

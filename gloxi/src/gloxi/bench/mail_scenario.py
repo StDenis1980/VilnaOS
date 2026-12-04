@@ -527,11 +527,14 @@ def main(
     only: str | None,
     both: bool,
     results_json: bool = False,
+    server_pid: int | None = None,
 ) -> int:
     langs = [lang for lang in LANGUAGES if not only or lang in only.split(",")]
     if results_json:
         bench_results.attach(client)
-    results = run(client, langs, both=both)
+    watch = bench_results.watch_machine(server_pid, enabled=results_json)
+    with watch:
+        results = run(client, langs, both=both)
     out_dir.mkdir(parents=True, exist_ok=True)
     stamp = time.strftime("%Y-%m-%d_%H%M")
     path = out_dir / f"{model}-mail-{stamp}.md"
@@ -539,7 +542,9 @@ def main(
     passed = sum(r.passed for r in results)
     print(f"mail scenario: {passed} of {len(results)}; report: {path}")
     if results_json:
-        meta = bench_results.make_meta(model, "mail", stamp, {"languages": langs, **machine_info()})
+        bench_results.add_machine_lines(path, watch)
+        machine = {**machine_info(), **bench_results.machine_meta(watch)}
+        meta = bench_results.make_meta(model, "mail", stamp, {"languages": langs, **machine})
         tasks = bench_results.mail_tasks(results)
         print(f"mail scenario: results: {bench_results.write_beside(path, 'mail', meta, tasks)}")
     return 0 if passed == len(results) else 1

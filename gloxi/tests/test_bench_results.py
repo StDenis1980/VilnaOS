@@ -624,6 +624,202 @@ def test_a_file_that_is_not_ours_is_refused_with_one_error(tmp_path, text):
         results.read_document(tmp_path / "missing.json")
 
 
+@pytest.mark.parametrize("raw", [b"{not json", b"\xff\xfe{}", b"[" * 100000])
+def test_a_broken_file_says_invalid_json_once_with_its_name_once(tmp_path, raw):
+    path = tmp_path / "broken.results.json"
+    path.write_bytes(raw)
+    with pytest.raises(results.ResultsError) as caught:
+        results.read_document(path)
+    text = str(caught.value)
+    assert text.startswith("broken.results.json: invalid JSON")
+    assert text.count("invalid JSON") == 1 and text.count("broken.results.json") == 1
+
+
+def test_a_missing_file_cannot_be_read_and_is_not_called_invalid(tmp_path):
+    with pytest.raises(results.ResultsError, match="cannot read") as caught:
+        results.read_document(tmp_path / "missing.results.json")
+    assert "invalid JSON" not in str(caught.value)
+
+
+def test_meta_turns_home_folders_into_a_tilde_everywhere():
+    extra = {
+        "cpu": "Example CPU",
+        "note": "/home/user/models/x.gguf",
+        "mac": "/Users/user/x",
+        "win": "C:\\Users\\user\\x",
+        "nested": {"where": "/var/home/user/y", "user": "ola", "ok": 1},
+        "list": ["/home/user/z", 3],
+    }
+    meta = results.make_meta("m", "agent", "d", extra)
+    text = json.dumps(meta, ensure_ascii=False)
+    assert "user" not in text.replace('"user"', "") and "ola" not in text
+    assert meta["note"] == "~" and meta["win"] == "~" and meta["list"] == ["~", 3]
+    assert meta["nested"] == {"where": "~", "ok": 1}
+
+
+# --- the machine of a run (D105 hardware in the JSON and the Markdown) ----------------
+
+
+class FakeWatch:
+    """Stands in for gloxi.bench.hardware.MachineWatch: invented figures only."""
+
+    made: list = []
+    META = {
+        "cpu": "Example Hybrid CPU 3000",
+        "cpu_cores": 6,
+        "p_cores": 2,
+        "e_cores": 4,
+        "ram_gb": 16.0,
+        "min_free_ram_gb": 0.5,
+        "server_peak_mb": 3000.0,
+        "peak_vram_mb": 1500.0,
+        "swap_warning": True,
+    }
+
+    def __init__(self, server_pid=None):
+        self.server_pid = server_pid
+        self.entered = self.left = False
+        FakeWatch.made.append(self)
+
+    def __enter__(self):
+        self.entered = True
+        return self
+
+    def __exit__(self, *exc):
+        self.left = True
+
+    def meta(self):
+        return dict(self.META)
+
+    def markdown(self, text):
+        return text + "- Мінімум вільної RAM за прогін: 0.5 ГБ\n- Увага: підкачка\n"
+
+
+# The proposed changes that pass --server-pid and the hardware to the scenario sets.
+MACHINE_WIRED = "server_pid" in inspect.signature(agent_scenario.main).parameters
+machine_wired = pytest.mark.skipif(
+    not MACHINE_WIRED, reason="the proposed changes to the scenario sets are not applied"
+)
+
+
+@pytest.fixture
+def fake_hardware(monkeypatch):
+    FakeWatch.made = []
+    module = SimpleNamespace(MachineWatch=FakeWatch)
+    monkeypatch.setattr(results, "_hardware_mod", lambda: module)
+    return FakeWatch
+
+
+def test_watch_machine_is_a_no_op_when_the_flag_is_off(fake_hardware):
+    watch = results.watch_machine(9, enabled=False)
+    with watch:
+        pass
+    assert watch.meta() == {} and watch.markdown("x\n") == "x\n"
+    assert fake_hardware.made == []
+
+
+def test_watch_machine_uses_d105_when_it_is_there(fake_hardware):
+    with results.watch_machine(9) as watch:
+        pass
+    assert fake_hardware.made[0].server_pid == 9 and watch.entered and watch.left
+    assert results.machine_meta(watch)["min_free_ram_gb"] == 0.5
+
+
+def test_watch_machine_without_d105_writes_machine_info_only(monkeypatch):
+    monkeypatch.setattr(results, "_hardware_mod", lambda: None)
+    monkeypatch.setattr("gloxi.bench.machine_info", lambda: {"cpu": "Example CPU", "ram_gb": 8})
+    with results.watch_machine(9) as watch:
+        pass
+    assert results.machine_meta(watch) == {"cpu": "Example CPU", "ram_gb": 8}
+    assert watch.markdown("# r\n") == "# r\n"
+
+
+def test_machine_meta_of_a_broken_watch_is_empty():
+    class Broken:
+        def meta(self):
+            raise RuntimeError("invented failure")
+
+    assert results.machine_meta(Broken()) == {}
+    assert results.machine_meta(SimpleNamespace(meta=lambda: ["not", "a", "dict"])) == {}
+
+
+def test_add_machine_lines_rewrites_the_report_and_survives_a_missing_file(tmp_path):
+    report = tmp_path / "r.md"
+    report.write_text("# Звіт\n", encoding="utf-8")
+    results.add_machine_lines(report, FakeWatch())
+    assert "Мінімум вільної RAM" in report.read_text(encoding="utf-8")
+    assert results.add_machine_lines(tmp_path / "gone.md", FakeWatch()) == tmp_path / "gone.md"
+
+
+def _no_names(text: str) -> None:
+    import getpass
+    import socket
+
+    for value in (getpass.getuser(), socket.gethostname(), str(Path.home())):
+        if len(value) >= 4:
+            assert value not in text
+    for key in ('"hostname"', '"username"', '"home"', '"user"'):
+        assert key not in text
+
+
+@machine_wired
+@pytest.mark.parametrize("set_name", ["agent", "dialog", "mail"])
+def test_every_scenario_set_writes_the_hardware_into_json_and_markdown(
+    tmp_path, fake_hardware, set_name
+):
+    pytest.importorskip("herkos")
+    client = ChatClient(LOCAL, transport=UsageServer("Гаразд.", prompt=50).transport())
+    runs = {
+        "agent": lambda: agent_scenario.main(
+            client, tmp_path, "m", "uk", False, results_json=True, server_pid=4242
+        ),
+        "dialog": lambda: dialog_scenario.main(
+            client, tmp_path, "m", "uk", results_json=True, server_pid=4242
+        ),
+        "mail": lambda: mail_scenario.main(
+            client, tmp_path, "m", "uk", False, results_json=True, server_pid=4242
+        ),
+    }
+    runs[set_name]()
+    assert [w.server_pid for w in fake_hardware.made] == [4242]
+    assert fake_hardware.made[0].entered and fake_hardware.made[0].left
+    path = next(tmp_path.glob("*.results.json"))
+    meta = results.read_document(path)["meta"]
+    for key in ("min_free_ram_gb", "server_peak_mb", "peak_vram_mb", "p_cores", "e_cores"):
+        assert meta[key] == FakeWatch.META[key], key
+    assert meta["swap_warning"] is True and meta["set"] == set_name
+    markdown = next(p for p in tmp_path.glob("*.md"))
+    text = markdown.read_text(encoding="utf-8")
+    assert "Мінімум вільної RAM за прогін: 0.5 ГБ" in text
+    _no_names(path.read_text(encoding="utf-8") + text)
+
+
+@machine_wired
+def test_without_the_flag_no_hardware_is_sampled_and_the_markdown_is_unchanged(
+    tmp_path, fake_hardware
+):
+    pytest.importorskip("herkos")
+    client = ChatClient(LOCAL, transport=UsageServer("Гаразд.").transport())
+    agent_scenario.main(client, tmp_path, "m", "uk", False, server_pid=4242)
+    assert fake_hardware.made == []
+    assert "Мінімум вільної RAM" not in next(tmp_path.glob("*.md")).read_text(encoding="utf-8")
+
+
+@machine_wired
+@pytest.mark.parametrize("tasks", ["agent", "dialog", "mail"])
+def test_the_server_pid_reaches_the_scenario_sets(tmp_path, monkeypatch, fake_hardware, tasks):
+    pytest.importorskip("herkos")
+    from gloxi.bench import __main__ as cli
+
+    server = UsageServer("Гаразд.")
+    monkeypatch.setattr(
+        cli, "ChatClient", lambda endpoint: ChatClient(endpoint, transport=server.transport())
+    )
+    args = ["--tasks", tasks, "--only", "uk", "--out", str(tmp_path), "--results-json"]
+    cli.main([*args, "--server-pid", "31337"])
+    assert [w.server_pid for w in fake_hardware.made] == [31337]
+
+
 # --- smart_report reads it --------------------------------------------------------------
 
 
@@ -862,7 +1058,7 @@ def test_a_default_run_is_the_same_as_before_when_the_flag_is_off():
     assert results.meter_of(client) is None
 
 
-@wired
+@machine_wired
 def test_the_agent_set_measures_a_step_and_writes_the_json_beside_the_markdown(tmp_path):
     pytest.importorskip("herkos")
     args = json.dumps({"scheme": "dark", "reason": "asked"})
@@ -885,7 +1081,7 @@ def test_the_agent_set_measures_a_step_and_writes_the_json_beside_the_markdown(t
     assert "settings_set_color_scheme" in record["steps"][0]["offered"]
 
 
-@wired
+@machine_wired
 def test_the_agent_main_writes_both_files_only_with_the_flag(tmp_path):
     pytest.importorskip("herkos")
     for flag in (False, True):
@@ -906,7 +1102,7 @@ def test_the_agent_main_writes_both_files_only_with_the_flag(tmp_path):
     )
 
 
-@wired
+@machine_wired
 def test_the_dialog_main_writes_the_new_json_next_to_its_own(tmp_path):
     pytest.importorskip("herkos")
     client = ChatClient(
@@ -927,7 +1123,7 @@ def test_the_dialog_main_writes_the_new_json_next_to_its_own(tmp_path):
     assert old["summary"]["tasks"] == doc["summary"]["tasks"]
 
 
-@wired
+@machine_wired
 def test_the_mail_main_gives_each_request_an_id_and_the_counts(tmp_path):
     pytest.importorskip("herkos")
     client = ChatClient(
@@ -944,7 +1140,7 @@ def test_the_mail_main_gives_each_request_an_id_and_the_counts(tmp_path):
     assert doc["summary"]["tokens_source"] in ("usage", "mixed")
 
 
-@wired
+@machine_wired
 def test_a_run_that_fails_on_the_model_still_writes_the_json(tmp_path):
     pytest.importorskip("herkos")
     client = ChatClient(LOCAL, transport=FakeLlamaServer(status=500).transport())
@@ -954,7 +1150,7 @@ def test_a_run_that_fails_on_the_model_still_writes_the_json(tmp_path):
     assert all(r["failed_checks"] == ["error"] and not r["passed"] for r in doc["results"])
 
 
-@wired
+@machine_wired
 def test_the_command_line_flag_is_off_by_default():
     from gloxi.bench.__main__ import build_parser
 
@@ -962,7 +1158,7 @@ def test_the_command_line_flag_is_off_by_default():
     assert build_parser().parse_args(["--results-json"]).results_json is True
 
 
-@wired
+@machine_wired
 @pytest.mark.parametrize("tasks", ["agent", "dialog", "mail"])
 def test_the_command_line_flag_reaches_every_scenario_set(tmp_path, monkeypatch, tasks):
     pytest.importorskip("herkos")
@@ -980,7 +1176,7 @@ def test_the_command_line_flag_reaches_every_scenario_set(tmp_path, monkeypatch,
     assert results.read_document(found[0])["meta"]["set"] == tasks
 
 
-@wired
+@machine_wired
 def test_dialog_and_mail_leave_the_client_alone_without_the_flag(tmp_path):
     pytest.importorskip("herkos")
     for run in (
@@ -990,3 +1186,58 @@ def test_dialog_and_mail_leave_the_client_alone_without_the_flag(tmp_path):
         client = ChatClient(LOCAL, transport=UsageServer("Гаразд.").transport())
         run(client)
         assert results.meter_of(client) is None
+
+
+# --- Windows: every text read and write names UTF-8 ---------------------------------
+
+WAVE7_SOURCES = (
+    "src/gloxi/bench/results.py",
+    "src/gloxi/bench/hardware.py",
+    "src/gloxi/bench/repeat.py",
+    "src/gloxi/bm25_cache.py",
+    "tools/compare_repeats.py",
+    "tools/failure_triage.py",
+)
+
+
+def _calls_without_encoding(source: str) -> list[str]:
+    import ast
+
+    found = []
+    for node in ast.walk(ast.parse(source)):
+        if not isinstance(node, ast.Call):
+            continue
+        func = node.func
+        name = func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", None)
+        owner = getattr(getattr(func, "value", None), "id", None)
+        if owner in ("self", "src"):
+            continue  # hardware's Sources.read_text: a hook tests replace, not a file read
+        keys = {k.arg for k in node.keywords}
+        mode = next(
+            (a.value for a in node.args[1:2] if isinstance(a, ast.Constant)),
+            next((k.value.value for k in node.keywords if k.arg == "mode"), "r"),
+        )
+        text_open = name in ("open", "fdopen") and "b" not in str(mode)
+        text_run = name in ("run", "Popen", "check_output") and "text" in keys
+        if (name in ("read_text", "write_text") or text_open or text_run) and (
+            "encoding" not in keys
+        ):
+            found.append(f"{name} at line {node.lineno}")
+    return found
+
+
+@pytest.mark.parametrize("relative", WAVE7_SOURCES)
+def test_every_text_read_and_write_in_the_new_modules_names_utf8(relative):
+    path = Path(__file__).resolve().parents[1] / relative
+    if not path.is_file():
+        pytest.skip(f"{relative} is not in this tree")
+    assert _calls_without_encoding(path.read_text(encoding="utf-8")) == []
+
+
+def test_the_utf8_check_itself_finds_a_missing_encoding():
+    assert _calls_without_encoding("from pathlib import Path\nPath('x').read_text()\n")
+    assert _calls_without_encoding("open('x')\n") and not _calls_without_encoding(
+        "open('x', 'rb')\n"
+    )
+    assert not _calls_without_encoding("open('x', encoding='utf-8')\n")
+    assert _calls_without_encoding("import subprocess\nsubprocess.run(['a'], text=True)\n")

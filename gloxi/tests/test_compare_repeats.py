@@ -3,10 +3,12 @@
 
 from __future__ import annotations
 
+import builtins
 import importlib.util
 import io
 import json
 import sys
+import types
 from pathlib import Path
 
 import pytest
@@ -239,7 +241,8 @@ def test_two_of_three_fail_in_candidate_is_stably_worse(tmp_path: Path):
         outcome(
             [False, False, True],
             failed=["right_tool"],
-            offered=[],
+            # A list without the expected function: the picker did not offer it.
+            offered=["files_list"],
             requested=[],
             expected_tool="settings_set_color_scheme",
             answer="не те",
@@ -451,7 +454,8 @@ def test_wrong_tool_without_expected_uses_whether_anything_was_offered():
         requested=[{"name": "files_list"}],
         answer="ok",
     )
-    assert empty[0].kind == cmp.WRONG_TOOL_NOT_OFFERED
+    # No list of offered functions: neither the picker nor the model can be blamed.
+    assert empty[0].kind == cmp.WRONG_TOOL_UNKNOWN
     assert offered[0].kind == cmp.WRONG_TOOL_OFFERED_OTHER
 
 
@@ -802,10 +806,29 @@ def _run_main(*argv: str) -> tuple[int, str, str]:
 # --- optional D108 hook and D104/D106 imports --------------------------------
 
 
-def test_local_classifier_used_when_failure_triage_is_absent():
+def test_local_classifier_used_when_failure_triage_is_absent(monkeypatch):
+    # Tree-independent: D108 is made absent here whether or not it is in tools/.
+    monkeypatch.setattr(cmp, "_failure_triage", lambda: None)
+    found = _types_of(failed=["denied_respected"], answer="ні")
+    assert [t.category for t in found] == ["denied_ignored"]
+    unknown = _types_of(failed=["right_tool"], offered=[], answer="ok")
+    assert [t.kind for t in unknown] == [cmp.WRONG_TOOL_UNKNOWN]
+
+
+def test_failure_triage_is_none_when_neither_the_tool_nor_the_package_exists(monkeypatch):
+    monkeypatch.setattr(cmp, "_load_tool", lambda name: None)
+    _hide_modules(monkeypatch, "gloxi.tools.failure_triage")
     assert cmp._failure_triage() is None
-    types = _types_of(failed=["denied_respected"], answer="ні")
-    assert [t.category for t in types] == ["denied_ignored"]
+
+
+def test_unknown_kind_from_d108_is_kept():
+    class Fake:
+        def classify_task(self, record):
+            return [{"category": "wrong_tool", "kind": "unknown"}]
+
+    assert cmp._normalize_triage(Fake().classify_task({}))[0].kind == cmp.WRONG_TOOL_UNKNOWN
+    label = cmp.FailureType("wrong_tool", cmp.WRONG_TOOL_UNKNOWN).label()
+    assert label == "wrong_tool (невідомо: немає списку запропонованих)"
 
 
 def test_failure_triage_is_preferred_when_present(tmp_path: Path, monkeypatch):
@@ -828,10 +851,48 @@ def test_failure_triage_bad_return_falls_back_to_local(monkeypatch):
     assert [t.category for t in types] == ["wrong_language"]
 
 
-def test_optional_repeat_and_results_imports_are_none_on_clean_main():
-    # D104/D106 are not in main yet; the module must still load a series.
+def _hide_modules(monkeypatch, *names: str) -> None:
+    """Make ``import name`` fail for these modules, whatever is in the tree."""
+    real_import = builtins.__import__
+
+    def fake_import(name, *args, **kwargs):
+        if name in names:
+            raise ImportError(name)
+        return real_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", fake_import)
+
+
+def test_optional_repeat_and_results_imports_are_none_when_absent(monkeypatch):
+    _hide_modules(monkeypatch, "gloxi.bench.repeat", "gloxi.bench.results")
     assert cmp._repeat_mod() is None
     assert cmp._results_mod() is None
+
+
+def test_optional_repeat_and_results_imports_are_used_when_present(monkeypatch):
+    fake_results = types.ModuleType("gloxi.bench.results")
+    fake_repeat = types.ModuleType("gloxi.bench.repeat")
+    monkeypatch.setitem(sys.modules, "gloxi.bench.results", fake_results)
+    monkeypatch.setitem(sys.modules, "gloxi.bench.repeat", fake_repeat)
+    assert cmp._results_mod() is fake_results
+    assert cmp._repeat_mod() is fake_repeat
+
+
+@pytest.mark.parametrize("neighbours", ["absent", "results", "repeat"])
+def test_a_broken_run_file_is_one_clear_invalid_json(tmp_path: Path, monkeypatch, neighbours):
+    def reader(path):
+        raise ValueError(f"{Path(path).name}: invalid JSON: from the neighbour")
+
+    fake = types.SimpleNamespace(read_document=reader)
+    monkeypatch.setattr(cmp, "_results_mod", lambda: fake if neighbours == "results" else None)
+    monkeypatch.setattr(cmp, "_repeat_mod", lambda: fake if neighbours == "repeat" else None)
+    path = tmp_path / "agent.results.json"
+    path.write_text("{not json", encoding="utf-8")
+    with pytest.raises(cmp.CompareError) as caught:
+        cmp._read_results_document(path)
+    text = str(caught.value)
+    assert text.startswith("agent.results.json: invalid JSON")
+    assert text.count("invalid JSON") == 1 and text.count("agent.results.json") == 1
 
 
 def test_works_when_repeat_read_document_is_injected(tmp_path: Path, monkeypatch):
@@ -846,6 +907,8 @@ def test_works_when_repeat_read_document_is_injected(tmp_path: Path, monkeypatch
         read_document = staticmethod(reader)
 
     monkeypatch.setattr(cmp, "_repeat_mod", lambda: FakeRepeat)
+    # results.py comes first when present; make it absent so the repeat reader is used.
+    monkeypatch.setattr(cmp, "_results_mod", lambda: None)
     series = cmp.load_series(folder)
     assert series.tasks[("agent", "z", "uk")].passed == 2
     assert seen and all(p.suffix == ".json" for p in seen)

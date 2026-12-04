@@ -12,7 +12,9 @@ from __future__ import annotations
 import ctypes
 import inspect
 import subprocess
+import sys
 import time
+import types
 from pathlib import Path
 
 import pytest
@@ -308,6 +310,9 @@ def test_linux_unreadable_cpu_list_is_not_hybrid(tmp_path):
     assert hw.p_cores is None and hw.e_cores is None
 
 
+@pytest.mark.skipif(
+    sys.platform == "win32", reason="':' cannot be part of a folder name on Windows"
+)
 def test_linux_gpu_from_nvidia_proc_and_not_uuid(tmp_path):
     proc, sys_root = _hybrid_tree(tmp_path)
     info = (
@@ -477,9 +482,252 @@ def test_windows_memorystatus_failure_is_none():
     assert hardware.windows_memory(lambda pointer: 0) is None
 
 
-def test_windows_cpu_name_without_winreg_is_none():
-    # On a Linux test runner winreg is missing; the reader must not raise.
+def test_windows_cpu_name_without_winreg_is_none(monkeypatch):
+    # None in sys.modules makes "import winreg" fail on every system, Windows too,
+    # so the real registry is never read here.
+    monkeypatch.setitem(sys.modules, "winreg", None)
     assert hardware.windows_cpu_name() is None
+
+
+def _fake_winreg(value=None, error: type[BaseException] | None = None):
+    seen: dict = {}
+
+    class Key:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return None
+
+    def open_key(root, path):
+        seen["root"], seen["path"] = root, path
+        if error is not None:
+            raise error("no such key")
+        return Key()
+
+    def query(key, name):
+        seen["name"] = name
+        return value, 1
+
+    module = types.SimpleNamespace(HKEY_LOCAL_MACHINE="HKLM", OpenKey=open_key, QueryValueEx=query)
+    return module, seen
+
+
+def test_windows_cpu_name_reads_the_registry_standin(monkeypatch):
+    module, seen = _fake_winreg(f"  {EXAMPLE_CPU}  ")
+    monkeypatch.setitem(sys.modules, "winreg", module)
+    assert hardware.windows_cpu_name() == EXAMPLE_CPU
+    assert seen["root"] == "HKLM"
+    assert seen["path"].endswith("CentralProcessor\\0")
+    assert seen["name"] == "ProcessorNameString"
+
+
+@pytest.mark.parametrize("value,error", [(None, OSError), (1234, None)])
+def test_windows_cpu_name_missing_key_or_odd_value_is_none(monkeypatch, value, error):
+    module, _seen = _fake_winreg(value, error)
+    monkeypatch.setitem(sys.modules, "winreg", module)
+    assert hardware.windows_cpu_name() is None
+
+
+# --- Windows: physical and P/E cores (GetLogicalProcessorInformationEx) -----------
+
+
+def _lpi(*records: tuple[int, int], size: int = 48) -> bytes:
+    """Invented SYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX records: (relationship, class)."""
+    out = b""
+    for relationship, efficiency in records:
+        body = bytes([0, efficiency]) + bytes(size - 10)
+        out += relationship.to_bytes(4, "little") + size.to_bytes(4, "little") + body
+    return out
+
+
+def test_processor_cores_counts_core_records_only():
+    raw = _lpi((0, 0), (0, 0), (0, 0), (0, 0), (2, 0), (1, 0))
+    assert hardware.parse_processor_cores(raw) == hardware.CoreCounts(cores=4)
+
+
+def test_processor_cores_tells_p_from_e_by_efficiency_class():
+    # Two performance cores (the higher class) and four efficient ones.
+    raw = _lpi((0, 1), (0, 1), (0, 0), (0, 0), (0, 0), (0, 0))
+    counts = hardware.parse_processor_cores(raw)
+    assert counts == hardware.CoreCounts(cores=6, p_cores=2, e_cores=4)
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        b"",
+        b"\x00" * 7,
+        _lpi((0, 0))[:-1],  # cut short
+        (0).to_bytes(4, "little") + (4).to_bytes(4, "little"),  # size below the header
+        (0).to_bytes(4, "little") + (9).to_bytes(4, "little") + b"\x00",  # no class byte
+        _lpi((2, 0)),  # no core records at all
+        "not bytes",
+    ],
+)
+def test_processor_cores_malformed_buffer_is_none(raw):
+    assert hardware.parse_processor_cores(raw) is None
+
+
+def test_processor_cores_has_a_size_limit():
+    assert hardware.parse_processor_cores(bytes(hardware.MAX_LPI_BYTES + 1)) is None
+
+
+def _lpi_call(raw: bytes, *, first_ok: int = 0, second_ok: int = 1):
+    calls: list[tuple[int, bool]] = []
+
+    def call(relationship, buffer, length_ref):
+        length = length_ref._obj
+        calls.append((relationship, buffer is None))
+        if buffer is None:
+            length.value = len(raw)
+            return first_ok
+        ctypes.memmove(buffer, raw, len(raw))
+        length.value = len(raw)
+        return second_ok
+
+    return call, calls
+
+
+def test_windows_cores_asks_for_the_size_then_reads_the_records():
+    raw = _lpi((0, 1), (0, 0), (0, 0))
+    call, calls = _lpi_call(raw)
+    counts = hardware.windows_cores(call, lambda: hardware.ERROR_INSUFFICIENT_BUFFER)
+    assert counts == hardware.CoreCounts(cores=3, p_cores=1, e_cores=2)
+    assert calls == [(hardware.RELATION_PROCESSOR_CORE, True), (0, False)]
+
+
+@pytest.mark.parametrize(
+    "first_ok,second_ok,error",
+    [(1, 1, 122), (0, 0, 122), (0, 1, 5)],
+)
+def test_windows_cores_failed_calls_are_none(first_ok, second_ok, error):
+    call, _calls = _lpi_call(_lpi((0, 0)), first_ok=first_ok, second_ok=second_ok)
+    assert hardware.windows_cores(call, lambda: error) is None
+
+
+def test_windows_cores_that_raise_are_none():
+    def call(*args):
+        raise OSError("invented failure")
+
+    assert hardware.windows_cores(call, lambda: 122) is None
+
+
+def test_windows_cores_default_path_with_a_kernel32_standin(monkeypatch):
+    # The ctypes plumbing of the real call, with kernel32 replaced (Linux has none).
+    raw = _lpi((0, 1), (0, 1), (0, 0), (0, 0))
+    call, calls = _lpi_call(raw)
+    seen = {}
+
+    def win_dll(name, use_last_error=False):
+        seen["name"], seen["use_last_error"] = name, use_last_error
+        return types.SimpleNamespace(GetLogicalProcessorInformationEx=call)
+
+    monkeypatch.setattr(ctypes, "WinDLL", win_dll, raising=False)
+    monkeypatch.setattr(
+        ctypes, "get_last_error", lambda: hardware.ERROR_INSUFFICIENT_BUFFER, raising=False
+    )
+    assert hardware.windows_cores() == hardware.CoreCounts(cores=4, p_cores=2, e_cores=2)
+    assert seen == {"name": "kernel32", "use_last_error": True} and len(calls) == 2
+
+
+def test_windows_cores_without_kernel32_is_none(monkeypatch):
+    monkeypatch.delattr(ctypes, "WinDLL", raising=False)
+    assert hardware.windows_cores() is None
+
+
+def test_windows_collect_fills_physical_and_hybrid_cores():
+    src = _src("Windows", cpu_count=8, win_cpu=EXAMPLE_CPU, win_memory=(8 * hardware.GIB, 0))
+    src.win_cores = lambda: hardware.CoreCounts(cores=6, p_cores=2, e_cores=4)
+    hw = hardware.collect(sources=src)
+    assert (hw.cpu_cores, hw.p_cores, hw.e_cores, hw.cpu_threads) == (6, 2, 4, 8)
+    meta = hardware.for_results_meta(hw)
+    assert meta["cpu_cores"] == 6 and meta["p_cores"] == 2 and meta["e_cores"] == 4
+
+
+def test_windows_collect_without_core_counts_leaves_them_out():
+    src = _src("Windows", cpu_count=8, win_cpu=EXAMPLE_CPU, win_memory=(8 * hardware.GIB, 0))
+
+    def broken():
+        raise OSError("invented failure")
+
+    for reader in (None, lambda: None, broken):
+        src.win_cores = reader
+        hw = hardware.collect(sources=src)
+        assert hw.cpu_cores is None and hw.p_cores is None and hw.cpu == EXAMPLE_CPU
+
+
+def test_default_windows_sources_use_the_core_reader():
+    assert hardware.default_sources("Windows").win_cores is hardware.windows_cores
+    assert hardware.default_sources("Linux").win_cores is None
+
+
+# --- text from commands is UTF-8, not the Windows code page -----------------------
+
+
+def test_commands_are_read_as_utf8_whatever_the_locale(monkeypatch):
+    seen = {}
+
+    def run(argv, **kwargs):
+        seen.update(kwargs)
+        return subprocess.CompletedProcess(argv, 0, stdout=f"{EXAMPLE_GPU}, 8192, 0\n")
+
+    monkeypatch.setattr(hardware.subprocess, "run", run)
+    assert hardware._run(["nvidia-smi"]) == f"{EXAMPLE_GPU}, 8192, 0\n"
+    assert seen["encoding"] == "utf-8" and seen["errors"] == "replace"
+    assert seen["shell"] is False and seen["text"] is True
+
+
+def test_command_output_that_is_not_utf8_does_not_raise(tmp_path):
+    script = tmp_path / "odd.py"
+    script.write_text(
+        "import sys\nsys.stdout.buffer.write(b'Example \\xff GPU\\n')\n", encoding="utf-8"
+    )
+    text = hardware._run([sys.executable, str(script)])
+    assert text is not None and text.startswith("Example ") and "GPU" in text
+
+
+# --- one run: MachineWatch ----------------------------------------------------------
+
+
+def test_machine_watch_gives_the_meta_and_the_markdown_lines(tmp_path):
+    proc, sys_root = _hybrid_tree(tmp_path)
+    _write(proc / "meminfo", "MemTotal: 16777216 kB\nMemAvailable: 524288 kB\n")
+    _write(proc / "77" / "status", "VmRSS:  2048000 kB\nVmHWM:  3072000 kB\nRssAnon: 1024 kB\n")
+    src = _file_sources("Linux", proc, sys_root)
+    with hardware.MachineWatch(77, sources=src, interval=0.01) as watch:
+        time.sleep(0.03)
+    meta = watch.meta()
+    assert meta["cpu"] == EXAMPLE_CPU and meta["p_cores"] == 2 and meta["e_cores"] == 4
+    assert meta["min_free_ram_gb"] == 0.5
+    assert meta["swap_warning"] is True
+    assert meta["server_peak_mb"] == 3000.0  # VmHWM wins over the sampled VmRSS
+    text = watch.markdown("# Звіт\n\n- Машина: Example, 8 потоків\n")
+    assert hardware.SWAP_WARNING in text and "Пік RAM процесу сервера: 3000.0 МБ" in text
+    assert "(2 P + 4 E)" in text
+
+
+def test_machine_watch_without_a_server_and_with_bad_pids(tmp_path):
+    proc, sys_root = _hybrid_tree(tmp_path)
+    src = _file_sources("Linux", proc, sys_root)
+    for pid in (None, 0, -5, "12"):
+        with hardware.MachineWatch(pid, sources=src, interval=0.01) as watch:
+            pass
+        meta = watch.meta()
+        assert "server_peak_mb" not in meta and "server_rss_peak_mb" not in meta
+        assert meta["min_free_ram_gb"] == 8.0 and "swap_warning" not in meta
+
+
+def test_machine_watch_carries_no_names_or_home_paths(tmp_path):
+    proc, sys_root = _hybrid_tree(tmp_path)
+    _write(proc / "cpuinfo", f"processor\t: 0\nmodel name\t: {EXAMPLE_CPU} {HOME_POSIX}\n")
+    src = _file_sources("Linux", proc, sys_root)
+    with hardware.MachineWatch(None, sources=src, interval=0.01) as watch:
+        pass
+    text = repr(watch.meta()) + watch.markdown("- Машина: x\n")
+    assert HOME_POSIX not in text and "secret" not in text
+    for key in hardware.PRIVATE_KEYS:
+        assert key not in watch.meta()
 
 
 def test_windows_nvidia_smi_fills_gpu():

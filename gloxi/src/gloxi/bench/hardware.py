@@ -10,11 +10,16 @@ This module fills that gap. It reads:
 - Linux: ``/proc`` and ``/sys`` (processor, P/E cores when the kernel
   exposes them, RAM, graphics).
 - macOS: ``sysctl`` through ``subprocess`` with a timeout.
-- Windows: ``GlobalMemoryStatusEx`` via ``ctypes``, the processor name
-  from the registry, and ``nvidia-smi`` with a timeout when it is present.
+- Windows: ``GlobalMemoryStatusEx`` via ``ctypes``, the physical cores
+  (and P/E cores on a hybrid processor) from
+  ``GetLogicalProcessorInformationEx(RelationProcessorCore)`` via ``ctypes``,
+  the processor name from the registry, and ``nvidia-smi`` with a timeout
+  when it is present.
 
 A background sampler, once a second, keeps the lowest free RAM, the peak
-RAM of the model server process, and the peak VRAM.
+RAM of the model server process, and the peak VRAM. ``MachineWatch`` puts the
+snapshot and the sampler together for one run: the fields for a results JSON
+and the extra Markdown lines.
 
 Nothing this module returns contains a machine name, a user name or a
 home-folder path. It never reads DMI serials, host names or account
@@ -273,6 +278,9 @@ def _run(argv: Sequence[str], timeout: float = COMMAND_TIMEOUT) -> str | None:
             list(argv),
             capture_output=True,
             text=True,
+            # Not the locale's code page (cp1252 on many Windows machines).
+            encoding="utf-8",
+            errors="replace",
             timeout=timeout,
             check=False,
             shell=False,
@@ -330,6 +338,7 @@ class Sources:
     win_memory: Callable[[], tuple[int, int] | None] | None = None
     win_cpu: Callable[[], str | None] | None = None
     win_process_ram: Callable[[int], int | None] | None = None
+    win_cores: Callable[[], CoreCounts | None] | None = None
     proc_root: Path = Path("/proc")
     sys_root: Path = Path("/sys")
 
@@ -357,6 +366,7 @@ def default_sources(
         win_memory=windows_memory if family == "Windows" else None,
         win_cpu=windows_cpu_name if family == "Windows" else None,
         win_process_ram=windows_process_ram if family == "Windows" else None,
+        win_cores=windows_cores if family == "Windows" else None,
     )
 
 
@@ -410,6 +420,95 @@ def windows_memory(
     if total is None:
         return None
     return total, avail if avail is not None else 0
+
+
+@dataclass(frozen=True)
+class CoreCounts:
+    """Physical cores, and P/E cores when the processor has two kinds."""
+
+    cores: int | None = None
+    p_cores: int | None = None
+    e_cores: int | None = None
+
+
+# GetLogicalProcessorInformationEx: RelationProcessorCore, and the error that
+# says "the buffer is too small" on the first (sizing) call.
+RELATION_PROCESSOR_CORE = 0
+ERROR_INSUFFICIENT_BUFFER = 122
+# Each SYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX starts with Relationship (DWORD)
+# and Size (DWORD); for a core, PROCESSOR_RELATIONSHIP follows with Flags (BYTE)
+# and EfficiencyClass (BYTE, Windows 10 and later; 0 on older systems).
+_LPI_HEADER = 8
+_LPI_EFFICIENCY_OFFSET = 9
+# Far more than any real computer; a garbled buffer must not loop for long.
+MAX_CORE_RECORDS = 4096
+MAX_LPI_BYTES = 4 * 1024 * 1024
+
+
+def parse_processor_cores(raw: bytes) -> CoreCounts | None:
+    """Count the ``RelationProcessorCore`` records in a buffer that
+    ``GetLogicalProcessorInformationEx`` filled.
+
+    One record is one physical core. On a hybrid processor the cores have
+    more than one ``EfficiencyClass``: the highest class is the performance
+    cores (P), the others the efficient ones (E). With one class, P and E
+    stay ``None``. A malformed buffer gives ``None``, never an exception.
+    """
+    if not isinstance(raw, bytes | bytearray) or len(raw) > MAX_LPI_BYTES:
+        return None
+    offset = 0
+    classes: list[int] = []
+    while offset + _LPI_HEADER <= len(raw) and len(classes) < MAX_CORE_RECORDS:
+        relationship = int.from_bytes(raw[offset : offset + 4], "little")
+        size = int.from_bytes(raw[offset + 4 : offset + 8], "little")
+        if size < _LPI_HEADER or offset + size > len(raw):
+            return None
+        if relationship == RELATION_PROCESSOR_CORE:
+            if size <= _LPI_EFFICIENCY_OFFSET:
+                return None
+            classes.append(raw[offset + _LPI_EFFICIENCY_OFFSET])
+        offset += size
+    if offset != len(raw) or not classes:
+        return None
+    if len(set(classes)) < 2:
+        return CoreCounts(cores=len(classes))
+    top = max(classes)
+    p_cores = sum(1 for value in classes if value == top)
+    return CoreCounts(cores=len(classes), p_cores=p_cores, e_cores=len(classes) - p_cores)
+
+
+def windows_cores(
+    call: Callable[[int, Any, Any], int] | None = None,
+    last_error: Callable[[], int] | None = None,
+) -> CoreCounts | None:
+    """Physical (and P/E) cores on Windows, or None.
+
+    ``call`` is ``kernel32.GetLogicalProcessorInformationEx`` and
+    ``last_error`` is ``ctypes.get_last_error``; tests pass stand-ins that
+    fill the buffer with invented records.
+    """
+    if call is None:
+        try:
+            kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)  # type: ignore[attr-defined]
+            call = kernel32.GetLogicalProcessorInformationEx
+            last_error = ctypes.get_last_error  # type: ignore[attr-defined]
+        except (AttributeError, OSError):
+            return None
+    length = ctypes.c_uint32(0)
+    try:
+        if call(RELATION_PROCESSOR_CORE, None, ctypes.byref(length)):
+            return None  # an empty answer cannot succeed
+        if last_error is not None and last_error() != ERROR_INSUFFICIENT_BUFFER:
+            return None
+        if not 0 < length.value <= MAX_LPI_BYTES:
+            return None
+        buffer = ctypes.create_string_buffer(length.value)
+        if not call(RELATION_PROCESSOR_CORE, buffer, ctypes.byref(length)):
+            return None
+        size = min(length.value, len(buffer.raw))
+    except (OSError, TypeError, ValueError, ctypes.ArgumentError):
+        return None
+    return parse_processor_cores(buffer.raw[:size])
 
 
 def windows_cpu_name() -> str | None:
@@ -759,6 +858,12 @@ def _collect_windows(src: Sources) -> Hardware:
             cpu = parse_sysctl_text(src.win_cpu() or "") or None
         except OSError:
             cpu = None
+    cores = CoreCounts()
+    if src.win_cores is not None:
+        try:
+            cores = src.win_cores() or CoreCounts()
+        except (OSError, TypeError, ValueError):
+            cores = CoreCounts()
     total = available = None
     if src.win_memory is not None:
         try:
@@ -770,6 +875,9 @@ def _collect_windows(src: Sources) -> Hardware:
     return Hardware(
         cpu=cpu,
         cpu_threads=src.cpu_count() or None,
+        cpu_cores=cores.cores,
+        p_cores=cores.p_cores,
+        e_cores=cores.e_cores,
         ram_gb=bytes_to_gb(total),
         ram_free_gb=bytes_to_gb(available),
         system="Windows",
@@ -982,6 +1090,51 @@ def for_results_meta(
     if extra:
         data.update(extra)
     return scrub_meta(data)
+
+
+class MachineWatch:
+    """The hardware of one run: a snapshot at the start and the sampler until the end.
+
+        with hardware.MachineWatch(server_pid) as watch:
+            ...  # the run
+        meta = watch.meta()  # for the results JSON
+        text = watch.markdown(text)  # the extra lines in the Markdown report
+
+    ``meta()`` has the processor, RAM, graphics, the lowest free RAM, the peak
+    RAM of the server process, the peak VRAM and ``swap_warning``; never a
+    machine name, a user name or a home-folder path. A reader that fails
+    leaves its field out; the run itself is never stopped by it.
+    """
+
+    def __init__(
+        self,
+        server_pid: int | None = None,
+        *,
+        sources: Sources | None = None,
+        interval: float = SAMPLE_INTERVAL,
+    ) -> None:
+        self._sources = sources
+        self.server_pid = server_pid if isinstance(server_pid, int) and server_pid > 0 else None
+        self.sampler = Sampler(self.server_pid, interval=interval, sources=sources)
+        self.snapshot: Hardware | None = None
+        self.vmhwm_mb: float | None = None
+
+    def __enter__(self) -> MachineWatch:
+        self.snapshot = collect(sources=self._sources)
+        self.sampler.__enter__()
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        self.sampler.__exit__(*exc)
+        family = system_name(getattr(self.sampler._sources, "system", None))
+        if self.server_pid is not None and family == "Linux":
+            self.vmhwm_mb = linux_vmhwm_mb(self.server_pid, sources=self.sampler._sources)
+
+    def meta(self) -> dict[str, Any]:
+        return for_results_meta(self.snapshot, self.sampler, server_peak=self.vmhwm_mb)
+
+    def markdown(self, report: str) -> str:
+        return inject_markdown(report, self.meta())
 
 
 # --- Markdown ---------------------------------------------------------------------
