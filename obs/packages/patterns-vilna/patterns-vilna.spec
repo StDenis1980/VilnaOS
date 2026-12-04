@@ -6,7 +6,7 @@
 #
 
 Name:           patterns-vilna
-Version:        0.22
+Version:        0.23
 Release:        0
 Summary:        Patterns for Vilna OS
 License:        GPL-3.0-or-later
@@ -174,6 +174,8 @@ Requires:       fprintd
 # After a fingerprint login the «Login» keyring opens with a key sealed in
 # the TPM, when the person turns it on (Denys, 2026-12-01).
 Requires:       vilna-keyring-tpm
+# Testers tell us their hardware with it (docs/hardware.md).
+Requires:       vilna-hw-report
 Requires:       gnome-software
 Requires:       wget
 Requires:       gnome-initial-setup

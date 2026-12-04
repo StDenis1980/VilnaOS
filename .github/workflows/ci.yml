@@ -121,6 +121,8 @@ jobs:
         run: python3 tools/test_fingerprint_settings.py
       - name: The keyring opens with the TPM key and only with it
         run: python3 tools/test_keyring_tpm.py
+      - name: The hardware report shows drivers and never serials or names
+        run: python3 tools/test_hw_report.py
       - name: The image SBOM is whole
         run: |
           python3 tools/sbom_image.py --check
