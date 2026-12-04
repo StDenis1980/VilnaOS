@@ -736,6 +736,22 @@ def build_parser() -> argparse.ArgumentParser:
         type=Path,
         help="also write the Markdown report to this file",
     )
+    # D107: off unless both flags are passed. Existing one-file comparisons
+    # stay unchanged.
+    p.add_argument(
+        "--repeat-base",
+        type=Path,
+        default=None,
+        metavar="DIR",
+        help="D106 repeat series folder (baseline); use with --repeat-candidate",
+    )
+    p.add_argument(
+        "--repeat-candidate",
+        type=Path,
+        default=None,
+        metavar="DIR",
+        help="D106 repeat series folder (candidate); use with --repeat-base",
+    )
     return p
 
 
@@ -775,9 +791,55 @@ def collect_runs(args: argparse.Namespace) -> tuple[Run, list[Run]]:
     return base, candidates
 
 
+def _load_compare_repeats():
+    """``tools/compare_repeats.py`` (D107), loaded from this folder."""
+    import importlib.util
+
+    path = Path(__file__).resolve().parent / "compare_repeats.py"
+    if not path.is_file():
+        return None
+    name = "compare_repeats"
+    if name in sys.modules and getattr(sys.modules[name], "__file__", None):
+        existing = Path(sys.modules[name].__file__).resolve()
+        if existing == path.resolve():
+            return sys.modules[name]
+    spec = importlib.util.spec_from_file_location(name, path)
+    if spec is None or spec.loader is None:
+        return None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def _run_repeat_compare(args: argparse.Namespace) -> int:
+    """Dispatch to D107 when ``--repeat-base`` / ``--repeat-candidate`` are set."""
+    if args.repeat_base is None or args.repeat_candidate is None:
+        print(
+            "smart_report: need both --repeat-base and --repeat-candidate",
+            file=sys.stderr,
+        )
+        return 2
+    module = _load_compare_repeats()
+    if module is None:
+        print("smart_report: cannot import tools/compare_repeats.py", file=sys.stderr)
+        return 1
+    argv = [
+        "--base",
+        str(args.repeat_base),
+        "--candidate",
+        str(args.repeat_candidate),
+    ]
+    if args.output is not None:
+        argv += ["--output", str(args.output)]
+    return int(module.main(argv))
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+    if args.repeat_base is not None or args.repeat_candidate is not None:
+        return _run_repeat_compare(args)
     if not args.files and not args.base and not args.candidate:
         parser.print_help(sys.stderr)
         return 2
