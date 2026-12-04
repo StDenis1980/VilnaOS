@@ -17,6 +17,7 @@ BLUE_XL = "#9DBBFF"
 GOLD = "#F5C24A"
 ORANGE = "#F0963A"
 CREAM = "#F2E8D5"
+SPDX = "<!-- SPDX-License-Identifier: GPL-3.0-or-later -->\n"
 SYM = "#13213A"  # GNOME перефарбовує symbolic, колір лише для перегляду
 
 # Емблеми на передній стінці теки: 128-px координати, центр ~ (64, 78).
@@ -269,6 +270,11 @@ def build() -> dict[str, str]:
     for ctx, icons in SYMBOLIC_64.items():
         for name, body in icons.items():
             files[f"symbolic/{ctx}/{name}-symbolic.svg"] = symbolic(body, name, 64)
+    # New icons carry their licence in the file (tools/check_reuse.py); the older ones
+    # are on its list of known files.
+    for rel in files:
+        if "emblems/" in rel or "vilna-cloud-folders-" in rel:
+            files[rel] = SPDX + files[rel]
     return files
 
 
