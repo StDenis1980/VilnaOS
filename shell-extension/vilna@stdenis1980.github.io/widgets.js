@@ -10,6 +10,12 @@
 // the order changed (widgets-order, widget-*); a right click on the
 // column, or the Menu key on a card, offers the preferences.
 //
+// The panel has three modes (widgets-mode, lib/widgetPanel.js): always on
+// the desktop under the windows (or over them, widgets-above-windows);
+// hidden behind a tab on the left edge; compact, a narrow strip. Super+W
+// (widgets-key), the tab or the strip slide it out over the windows; a
+// click outside or Escape puts it back.
+//
 // The weather is for the capital of the system's country unless the
 // person picked a place in the preferences (lib/widgets.js says why): the
 // only request is the forecast for that place, to Open-Meteo, every 30
@@ -20,6 +26,7 @@ import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import GnomeDesktop from 'gi://GnomeDesktop';
+import Meta from 'gi://Meta';
 import Pango from 'gi://Pango';
 import Shell from 'gi://Shell';
 import Soup from 'gi://Soup?version=3.0';
@@ -35,6 +42,7 @@ import {
 } from './lib/widgets.js';
 import {isGloxiSource} from './lib/gloxiPanel.js';
 import {skyOpacity, widgetWidth} from './lib/widgetLook.js';
+import {panelEvent, panelMode, panelState, stripLines, tabIconSize} from './lib/widgetPanel.js';
 import {clockText} from './lib/clockInfo.js';
 import {skyColours} from './lib/weatherSky.js';
 import {ClockCard} from './clockCard.js';
@@ -45,6 +53,11 @@ import {verticalBox} from './vbox.js';
 const GLOXI = 'io.github.stdenis1980.Gloxi.desktop';
 const BACKUP = 'io.github.stdenis1980.VilnaBackup.desktop';
 const MARGIN = 24;
+// The compact strip's gap from the screen edge (or a dock on the left).
+const STRIP_MARGIN = 8;
+// The hover-opened panel closes this long after the pointer leaves it.
+const LEAVE_MS = 300;
+const SLIDE_MS = 180;
 // Tests only: a JSON file read instead of asking Open-Meteo, so that the
 // headless Shell test checks the whole weather path without the network.
 const WEATHER_FILE = GLib.getenv('VILNA_TEST_WEATHER_FILE');
@@ -80,6 +93,8 @@ export class Widgets {
         this._dir = dir;
         this._askPanel = ask;
         this._root = null;
+        this._open = false;
+        this._byHover = false;
     }
 
     enable() {
@@ -90,8 +105,15 @@ export class Widgets {
             this._settingsIds.push(this._settings.connect(`changed::${key}`, () => this._arrange()));
         // The width and the sky's fade; the rest of the look is a
         // stylesheet (widgetLook.js).
-        for (const key of ['widgets-width', 'widgets-card-transparency'])
+        for (const key of ['widgets-width', 'widgets-card-transparency', 'widgets-text-scale'])
             this._settingsIds.push(this._settings.connect(`changed::${key}`, () => this._syncLook()));
+        // A new mode starts with the panel put back.
+        for (const key of ['widgets-mode', 'widgets-above-windows']) {
+            this._settingsIds.push(this._settings.connect(`changed::${key}`, () => {
+                this._setOpen(false, false);
+                this._syncMode();
+            }));
+        }
         this._sync();
     }
 
@@ -228,11 +250,16 @@ export class Widgets {
         for (const source of Main.messageTray.getSources?.() ?? [])
             this._watchSource(source);
 
-        // The wallpapers live in their own group inside the window group, at
-        // its bottom; the widgets go on top of them there, so that every
-        // window covers them.
-        Main.layoutManager._backgroundGroup.add_child(this._root);
-        this._place();
+        // Where the panel goes depends on the mode (_setLayer).
+        this._layer = null;
+        this._root.track_hover = true;
+        this._root.connect('notify::hover', () => this._pointerMoved());
+        // While the panel is out and holds the keyboard: Escape or a click
+        // outside puts it back.
+        this._root.connect('captured-event', (_a, event) => this._outsideEvent(event));
+        this._buildTab();
+        this._buildStrip();
+        this._syncMode();
         // The panel's padding comes from the stylesheet (widgetLook.js).
         this._root.connect('style-changed', () => this._syncLook());
         this._syncLook();
@@ -269,10 +296,15 @@ export class Widgets {
         for (const actor of Main.uiGroup.get_children())
             this._watchDock(actor);
         this._overviewIds = [
-            Main.overview.connect('showing', () => (this._root.visible = false)),
-            Main.overview.connect('hidden', () => (this._root.visible = true)),
+            Main.overview.connect('showing', () => {
+                this._setOpen(false, false);
+                this._syncMode();
+            }),
+            Main.overview.connect('hidden', () => this._syncMode()),
         ];
-        this._root.visible = !Main.overview.visible;
+        this._syncMode();
+        Main.wm.addKeybinding('widgets-key', this._settings, Meta.KeyBindingFlags.NONE,
+            Shell.ActionMode.NORMAL | Shell.ActionMode.POPUP, () => this.toggle());
         this._session = new Soup.Session({user_agent: 'Vilna desktop widgets', timeout: 20});
         this._cancellable = new Gio.Cancellable();
     }
@@ -280,6 +312,19 @@ export class Widgets {
     _hide() {
         if (!this._root)
             return;
+        Main.wm.removeKeybinding('widgets-key');
+        this._setOpen(false, false);
+        if (this._leaveTimer)
+            GLib.source_remove(this._leaveTimer);
+        this._leaveTimer = 0;
+        for (const actor of [this._tab, this._strip])
+            Main.layoutManager.removeChrome(actor);
+        this._tab.destroy();
+        this._strip.destroy();
+        this._tab = this._strip = this._stripBox = this._tabIcon = null;
+        if (this._layer === 'top')
+            Main.layoutManager.removeChrome(this._root);
+        this._layer = null;
         this._cancellable?.cancel();
         this._cancellable = null;
         if (this._weatherTimer)
@@ -364,14 +409,227 @@ export class Widgets {
         if (!monitor || !this._root)
             return;
         // New monitors bring new wallpapers; stay above them.
-        this._root.get_parent()?.set_child_above_sibling(this._root, null);
-        this._root.set_position(monitor.x + this._leftDock(monitor) + MARGIN, monitor.y + Main.panel.height + MARGIN);
+        if (this._layer === 'desktop')
+            this._root.get_parent()?.set_child_above_sibling(this._root, null);
+        const left = monitor.x + this._leftDock(monitor);
+        const top = monitor.y + Main.panel.height + MARGIN;
+        this._root.set_position(left + MARGIN, top);
+        if (this._strip)
+            this._strip.set_position(left + STRIP_MARGIN, top);
+        if (this._tab) {
+            // Out of the way of the panel once it is out: at its right edge.
+            const [, height] = this._tab.get_preferred_height(-1);
+            const x = this._open && this._root.visible ? this._root.x + this._root.width : left;
+            this._tab.set_position(Math.round(x), Math.round(monitor.y + (monitor.height - height) / 2));
+        }
+    }
+
+    // Super+W, the tab, the strip.
+    toggle() {
+        this._panelEvent('toggle');
+    }
+
+    // For the headless test.
+    get panel() {
+        return this._root ? {
+            open: this._open, byHover: this._byHover, layer: this._layer, tab: this._tab, strip: this._strip,
+            grab: Boolean(this._grab),
+        } : null;
+    }
+
+    _panelEvent(event) {
+        if (!this._root)
+            return;
+        const was = this._open;
+        const next = panelEvent({...this._modeInput(), byHover: this._byHover,
+            hoverReveals: this._settings.get_boolean('widgets-reveal-on-hover')}, event);
+        this._setOpen(next.open, next.byHover);
+        this._syncMode();
+        if (next.open && !was)
+            this._slideIn();
+        // The keyboard goes to the first card, once the panel is shown.
+        const focus = global.stage.key_focus;
+        if (this._grab && !(focus && this._root.contains(focus)) &&
+            !this._root.navigate_focus(null, St.DirectionType.TAB_FORWARD, false))
+            this._root.grab_key_focus();
+    }
+
+    _modeInput() {
+        return {
+            mode: panelMode(this._settings.get_string('widgets-mode')),
+            above: this._settings.get_boolean('widgets-above-windows'),
+            open: this._open,
+        };
+    }
+
+    // Opening by a click or the key takes the keyboard (so Escape, Tab
+    // and the Gloxi field work, and a click outside puts the panel back);
+    // opening by hover does not, and closes when the pointer leaves.
+    _setOpen(open, byHover) {
+        this._open = open;
+        this._byHover = open && byHover;
+        const {mode, above} = this._modeInput();
+        const takesKeyboard = open && !byHover && !(mode === 'always' && above);
+        if (takesKeyboard && !this._grab && this._root) {
+            this._grab = Main.pushModal(this._root, {actionMode: Shell.ActionMode.POPUP});
+        } else if (!takesKeyboard && this._grab) {
+            Main.popModal(this._grab);
+            this._grab = null;
+        }
+    }
+
+    _syncMode() {
+        if (!this._root)
+            return;
+        const state = panelState(this._modeInput());
+        this._setLayer(state.layer);
+        const overview = Main.overview.visible;
+        this._root.visible = state.visible && !overview;
+        if (state.raised)
+            this._root.add_style_class_name('vilna-widgets-raised');
+        else
+            this._root.remove_style_class_name('vilna-widgets-raised');
+        this._tab.visible = state.tab && !overview;
+        this._tab.accessible_name = this._open ? this._text.tabHide : this._text.tabShow;
+        this._tab.checked = this._open;
+        this._strip.visible = state.strip && !overview;
+        // Under the opened panel the strip fades but stays, so that its
+        // strut keeps the windows where they are.
+        this._strip.opacity = this._open ? 0 : 255;
+        this._place();
+    }
+
+    // 'desktop': above the wallpapers, in their own group at the bottom of
+    // the window group, so that every window covers the panel; 'top': the
+    // Shell's chrome, over the windows.
+    _setLayer(layer) {
+        if (this._layer === layer)
+            return;
+        if (this._layer === 'top')
+            Main.layoutManager.removeChrome(this._root);
+        else
+            this._root.get_parent()?.remove_child(this._root);
+        if (layer === 'top')
+            Main.layoutManager.addChrome(this._root, {trackFullscreen: true});
+        else
+            Main.layoutManager._backgroundGroup.add_child(this._root);
+        this._layer = layer;
+        this._syncLook();
+    }
+
+    _slideIn() {
+        if (!this._root.visible || this._layer !== 'top')
+            return;
+        this._root.remove_all_transitions();
+        this._root.translation_x = -(this._root.width + MARGIN);
+        this._root.ease({translation_x: 0, duration: SLIDE_MS, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+    }
+
+    _outsideEvent(event) {
+        if (!this._grab)
+            return Clutter.EVENT_PROPAGATE;
+        const type = event.type();
+        if (type === Clutter.EventType.KEY_PRESS && event.get_key_symbol() === Clutter.KEY_Escape) {
+            this._panelEvent('escape');
+            return Clutter.EVENT_STOP;
+        }
+        if (type !== Clutter.EventType.BUTTON_PRESS && type !== Clutter.EventType.TOUCH_BEGIN)
+            return Clutter.EVENT_PROPAGATE;
+        const [x, y] = event.get_coords();
+        const [rx, ry] = this._root.get_transformed_position();
+        const [rw, rh] = this._root.get_transformed_size();
+        if (x >= rx && x < rx + rw && y >= ry && y < ry + rh)
+            return Clutter.EVENT_PROPAGATE;
+        this._panelEvent('outside');
+        return Clutter.EVENT_STOP;
+    }
+
+    // The pointer came onto the tab or the strip, or left the panel.
+    _pointerMoved() {
+        if (this._tab?.hover || this._strip?.hover) {
+            this._panelEvent('hover');
+            return;
+        }
+        if (!this._byHover || this._leaveTimer)
+            return;
+        this._leaveTimer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, LEAVE_MS, () => {
+            this._leaveTimer = 0;
+            if (!this._root?.hover && !this._tab?.hover && !this._strip?.hover)
+                this._panelEvent('leave');
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    // The hidden mode's tab: the «tiles» on the left edge (icons/).
+    _buildTab() {
+        this._tabIcon = new St.Icon({style_class: 'vilna-widgets-tab-icon'});
+        this._tab = new St.Button({
+            style_class: 'vilna-widgets-tab', child: this._tabIcon, can_focus: true, track_hover: true,
+            toggle_mode: false, reactive: true,
+        });
+        this._tab.name = 'vilnaWidgetsTab';
+        this._tab.connect('clicked', () => this.toggle());
+        this._tab.connect('notify::hover', () => this._pointerMoved());
+        Main.layoutManager.addChrome(this._tab, {trackFullscreen: true});
+        this._syncTabIcon();
+    }
+
+    _syncTabIcon() {
+        if (!this._tabIcon)
+            return;
+        const large = tabIconSize(this._settings.get_int('widgets-text-scale')) === 24;
+        const file = this._dir?.get_child('icons').get_child(large ? 'vilna-widgets-tiles-24-symbolic.svg'
+            : 'vilna-widgets-tiles-symbolic.svg');
+        this._tabIcon.gicon = file ? new Gio.FileIcon({file}) : Gio.ThemedIcon.new('view-grid-symbolic');
+        if (large)
+            this._tabIcon.add_style_class_name('vilna-widgets-tab-icon-large');
+        else
+            this._tabIcon.remove_style_class_name('vilna-widgets-tab-icon-large');
+    }
+
+    // The compact strip: the time, the weather, the next event, Копії.
+    // Windows keep clear of it (a strut), as of a dock.
+    _buildStrip() {
+        this._stripBox = verticalBox({x_align: Clutter.ActorAlign.CENTER});
+        this._strip = new St.Button({
+            style_class: 'vilna-widget vilna-widgets-strip', child: this._stripBox, can_focus: true,
+            track_hover: true, reactive: true,
+        });
+        this._strip.name = 'vilnaWidgetsStrip';
+        this._strip.accessible_name = this._text.tabShow;
+        this._strip.connect('clicked', () => this.toggle());
+        this._strip.connect('notify::hover', () => this._pointerMoved());
+        Main.layoutManager.addChrome(this._strip, {affectsStruts: true, trackFullscreen: true});
+        this._syncStrip();
+    }
+
+    _syncStrip() {
+        if (!this._stripBox)
+            return;
+        const now = GLib.DateTime.new_now_local();
+        const twelve = this._interface?.get_string('clock-format') === '12h';
+        const hhmm = d => GLib.DateTime.new_from_unix_local(Math.floor(d.getTime() / 1000)).format('%H:%M');
+        const next = (this._todayEvents ?? []).find(e => !e.allDay && e.start > new Date());
+        const lines = stripLines({
+            time: now.format(twelve ? '%-l:%M' : '%H:%M'),
+            temp: this._weatherNow?.temp ?? null,
+            nextEvent: next ? hhmm(next.start) : null,
+            backupOk: this._backupOk ?? null,
+        });
+        this._stripBox.destroy_all_children();
+        for (const line of lines) {
+            this._stripBox.add_child(new St.Label({
+                text: line.text,
+                style_class: line.kind === 'time' ? 'vilna-widgets-strip-time' : 'vilna-widgets-strip-line vilna-widget-line',
+            }));
+        }
     }
 
     _tick() {
         const now = GLib.DateTime.new_now_local();
         this._clock.tick(this._interface.get_string('clock-format') === '12h');
         this._syncMessage();
+        this._syncStrip();
         // A new day: today's events change too.
         if (this._day !== now.get_day_of_year()) {
             this._day = now.get_day_of_year();
@@ -391,6 +649,7 @@ export class Widgets {
         const events = todayEvents(this._calendar.getEvents(begin, end), now);
         this._todayEvents = events;
         this._syncMessage();
+        this._syncStrip();
         this._eventList.destroy_all_children();
         if (!events.length) {
             this._eventList.add_child(label(this._text.nothing, 'vilna-widget-line'));
@@ -408,6 +667,8 @@ export class Widgets {
     _syncBackup() {
         const t = this._text;
         const last = lastBackup(readText(this._backupFile.get_path()));
+        this._backupOk = last ? last.ok : null;
+        this._syncStrip();
         if (!last) {
             this._backupTitle.text = t.backupNone;
             this._backupLine.text = '';
@@ -489,6 +750,7 @@ export class Widgets {
         const scene = place ? weatherScene(forecast) : null;
         this._weatherNow = scene ? {temp: forecast.temp, kind: t.kinds[scene.index]} : null;
         this._syncMessage();
+        this._syncStrip();
         this._setSky(scene);
         if (!place) {
             this._temp.text = '—';
@@ -547,6 +809,8 @@ export class Widgets {
         this._root.width = widgetWidth(this._settings.get_string('widgets-width')) +
             this._root.get_theme_node().get_horizontal_padding();
         this._sky.actor.opacity = Math.round(255 * skyOpacity(this._settings.get_int('widgets-card-transparency')));
+        this._syncTabIcon();
+        this._place();
     }
 
     // Each card in widgets-order, shown when its key is on.
