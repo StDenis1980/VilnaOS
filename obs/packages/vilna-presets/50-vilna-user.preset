@@ -12,3 +12,7 @@ enable vilna-deb-update.timer
 # fingerprint login; the service does nothing until the person turns it
 # on (vilna-keyring-tpm).
 enable vilna-keyring-tpm.service
+
+# A note when a cloud folder on a Windows disk has files only in the cloud
+# (ADR 0035); reads only.
+enable vilna-windisk.service

@@ -9,10 +9,12 @@ from __future__ import annotations
 
 import contextlib
 import io
+import json
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from urllib.parse import urlparse
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parent.parent
@@ -227,8 +229,27 @@ class SpareHost(unittest.TestCase):
         self.text = caddy_site.render()
 
     def test_every_header_reaches_caddy(self) -> None:
-        for name, value in self.cs.headers(ROOT / "site" / "public"):
-            self.assertIn(f"{name} {self.cs.quote(value)}", self.text)
+        for pattern, block in self.cs.header_blocks(ROOT / "site" / "public"):
+            if pattern != "*":
+                self.assertIn(f"header {pattern} {{", self.text)
+            for name, value in block:
+                self.assertIn(f"{name} {self.cs.quote(value)}", self.text)
+
+    def test_matrix_delegation_points_at_our_names(self) -> None:
+        # @name:vilnaos.com is served by the Vilna Chat server; the names in
+        # /.well-known/matrix/ must exist in the zone, or every client and
+        # every other server loses the way to it.
+        wk = ROOT / "site" / "public" / ".well-known" / "matrix"
+        z = sd.load()
+        names = {r.name for r in z.records if r.type in ("A", "AAAA", "CNAME")}
+        server = json.loads((wk / "server").read_text(encoding="utf-8"))["m.server"]
+        client = json.loads((wk / "client").read_text(encoding="utf-8"))
+        hosts = [server.rsplit(":", 1)[0], urlparse(client["m.homeserver"]["base_url"]).hostname]
+        hosts += [urlparse(f["livekit_service_url"]).hostname
+                  for f in client.get("org.matrix.msc4143.rtc_foci", [])]
+        for host in hosts:
+            self.assertTrue(host and host.endswith("." + z.zone), host)
+            self.assertIn(host.removesuffix("." + z.zone), names)
 
     def test_every_language_has_its_404(self) -> None:
         langs = [p.name for p in (ROOT / "site" / "public").iterdir() if (p / "404.html").exists()]

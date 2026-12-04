@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 import pytest
 
-from vilna_cloudfolders.service import RESYNC_MARK, CloudError, Result
+from vilna_cloudfolders.service import RESYNC_MARK, CloudError, CloudFolders, Result
 
 
 def test_keeping_a_folder_on_device_starts_sync(cf, runner):
@@ -60,10 +60,31 @@ def test_changed_folder_list_asks_onedrive_to_recheck(cf):
     cf.set_mode("B", "local")
     account = cf.load().get(None)
     assert (account.confdir() / RESYNC_MARK).exists()
-    cmd = cf.sync_command("onedrive")
-    assert "--resync" in cmd
-    # Only once.
-    assert "--resync" not in cf.sync_command("onedrive")
+    calls = []
+    cf.run_sync("onedrive", call=lambda c: calls.append(c) or 0, sleep=lambda _s: None, passes=2)
+    first, second = calls[:2], calls[2:]
+    assert all("--resync" in c for c in first)
+    # Only once, after a pass that went through.
+    assert second and not any("--resync" in c for c in second)
+
+
+def test_each_kept_folder_is_synced_on_its_own(cf):
+    cf.set_mode("Documents", "local")
+    cf.set_mode("Documents/Work", "local")  # inside a kept folder: no pass of its own
+    cf.set_mode("Photos", "ondemand")
+    cf.set_mode("Photos/2026", "local")
+    dirs = [c[c.index("--single-directory") + 1] for c in cf.sync_passes("onedrive")]
+    assert sorted(dirs) == ["Documents", "Photos/2026"]
+    assert all("--monitor" not in c for c in cf.sync_passes("onedrive"))
+
+
+def test_a_failed_folder_keeps_the_recheck_and_is_logged(cf, capsys):
+    cf.set_mode("A", "local")
+    cf.set_mode("B", "local")
+    cf.run_sync("onedrive", call=lambda c: 1, sleep=lambda _s: None, passes=1)
+    assert (cf.load().get(None).confdir() / RESYNC_MARK).exists()
+    out = capsys.readouterr().out
+    assert out.startswith("<4>") and "A" in out
 
 
 def test_pause_stops_everything(cf, runner):
@@ -141,4 +162,31 @@ def test_sync_service_does_not_start_into_a_folder_in_use(cf, home):
     cf.set_mode("Documents", "local")
     _other_client(home, f"sync_dir = '{home}/OneDrive'\n")
     with pytest.raises(CloudError, match="another onedrive client"):
-        cf.sync_command("onedrive")
+        cf.sync_passes("onedrive")
+
+
+def test_first_sync_is_not_reported_as_up_to_date(cf, runner):
+    cf.set_mode("Documents", "local")
+    runner.answers["is-active"] = Result(0)
+    runner.answers["ActiveEnterTimestamp"] = Result(0, "@1700000000\n")
+    runner.answers["--since @1700000000"] = Result(0, "Starting a sync with Microsoft OneDrive\n")
+    assert cf.status()["accounts"][0]["state"] == "syncing"
+    runner.answers["--since @1700000000"] = Result(
+        0, "Starting a sync\nSync with Microsoft OneDrive is complete\n"
+    )
+    assert cf.status()["accounts"][0]["state"] == "ok"
+
+
+def test_removed_account_takes_its_sign_ins_along(cf):
+    account = cf.load().get(None)
+    account.confdir().mkdir(parents=True, exist_ok=True)
+    (account.confdir() / "refresh_token").write_text("x")
+    cf.remove_account(account.id)
+    cf.add_account("onedrive")
+    assert CloudFolders.signed_in(cf.load().get("onedrive")) == {"sync": False, "on_demand": False}
+
+
+def test_failures_from_before_the_sign_in_are_not_shown(cf, runner):
+    runner.answers["journalctl"] = Result(0, "vilna-cloud-mount@onedrive.service: Failed\n")
+    assert cf.status()["accounts"][0]["errors"] == []
+    assert cf.status()["accounts"][0]["state"] != "error"

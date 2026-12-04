@@ -26,6 +26,8 @@ i=0
 while [ ! -s "$response" ] && [ $i -lt 100 ]; do sleep 0.05; i=$((i+1)); done
 grep -q "code=" "$response" 2>/dev/null || exit 1
 echo token > "$conf/refresh_token"
+# The real client goes on to walk the whole account after signing in.
+sleep 30
 """
 
 FAKE_RCLONE = """#!/bin/sh

@@ -1,0 +1,82 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The Flatpak of Mistral Vibe (thirdparty/mistral-vibe/README.md; the AI
+# category of the store, decision of Denys 2026-12-02): the pin is the newest
+# release on PyPI, the wrapper builds offline from the pinned wheels, the
+# agent starts, and the first start turns telemetry off. Nothing here
+# publishes anything: the app is not in Vilna's repository.
+name: Mistral Vibe
+
+on:
+  push:
+    branches: [main]
+    paths: ["thirdparty/mistral-vibe/**", "tools/mistral_vibe.py", "tools/test_mistral_vibe.py", ".github/workflows/mistral-vibe.yml"]
+  pull_request:
+    paths: ["thirdparty/mistral-vibe/**", "tools/mistral_vibe.py", "tools/test_mistral_vibe.py", ".github/workflows/mistral-vibe.yml"]
+  # Mistral releases often: a weekly look tells us when the pin is behind.
+  schedule:
+    - cron: "41 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pins:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 tools/test_mistral_vibe.py
+      - name: The pins are well formed
+        run: python3 tools/mistral_vibe.py check
+      - name: The pin is the newest release on PyPI
+        if: always()
+        run: python3 tools/mistral_vibe.py latest
+
+  flatpak:
+    needs: pins
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-25.08
+      options: --privileged
+    env:
+      APP: io.github.stdenis1980.MistralVibe
+      DIR: thirdparty/mistral-vibe
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check the metadata
+        run: |
+          desktop-file-validate $DIR/$APP.desktop
+          appstreamcli validate --no-net --explain $DIR/$APP.metainfo.xml
+      - uses: flathub-infra/flatpak-github-actions/flatpak-builder@933e9e8ca36e85046ebca8e211f0785c6becac40
+        with:
+          bundle: mistral-vibe.flatpak
+          manifest-path: ${{ env.DIR }}/${{ env.APP }}.yml
+          cache-key: flatpak-builder-mistral-vibe-${{ github.sha }}
+          upload-artifact: false
+      - name: The agent starts and the first start turns telemetry off
+        run: |
+          set -eu
+          flatpak install -y --noninteractive --user --bundle mistral-vibe.flatpak
+          # A folder the sandbox sees under the same path (the runner's
+          # $HOME is not the home folder Flatpak shares).
+          check="$PWD/vibe-check"
+          rm -rf "$check"
+          mkdir "$check"
+          flatpak run --filesystem="$check" --env=VIBE_HOME="$check" "$APP" --version
+          grep -qx 'enable_telemetry = false' "$check/config.toml"
+          # A setting the person made is kept.
+          printf 'enable_telemetry = true\n' > "$check/config.toml"
+          flatpak run --filesystem="$check" --env=VIBE_HOME="$check" "$APP" --version
+          test "$(cat "$check/config.toml")" = "enable_telemetry = true"
+          # The agent's shell is the shim that runs bash on the system.
+          flatpak run --command=sh "$APP" -c '
+            set -eu
+            PATH="/app/libexec/vilna-vibe:$PATH"
+            test "$(command -v bash)" = /app/libexec/vilna-vibe/bash
+            python3 -c "import vibe, sys; print(\"python\", sys.version.split()[0])"
+            du -sh /app | cut -f1
+          '

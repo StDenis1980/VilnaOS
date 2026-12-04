@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# vilna-windisk: cloud folders on a Windows disk (de).
+msgid ""
+msgstr "Language: de\nContent-Type: text/plain; charset=UTF-8\nPlural-Forms: nplurals=2; plural=(n != 1);\nX-Vilna-Review: not reviewed by a native speaker\n"
+
+msgid "Files from the Windows disk that are not stored on it: {count}. They cannot be opened here. To have them in Vilna: in Windows, right-click the folder, choose “Always keep on this device”, wait until the files are downloaded and shut Windows down fully (not sleep or hibernation)."
+msgstr "Dateien vom Windows-Laufwerk, die nicht darauf gespeichert sind: {count}. Sie lassen sich hier nicht öffnen. Damit sie auch in Vilna da sind: Klicken Sie in Windows mit der rechten Maustaste auf den Ordner, wählen Sie „Immer auf diesem Gerät beibehalten“, warten Sie, bis die Dateien heruntergeladen sind, und fahren Sie Windows vollständig herunter (kein Energiesparmodus, kein Ruhezustand)."
+
+msgid "No cloud folders found."
+msgstr "Keine Cloud-Ordner gefunden."
+
+msgid "Not a folder: {path}"
+msgstr "Kein Ordner: {path}"
+
+msgid "Some files in {folder} are only in the cloud"
+msgstr "Einige Dateien in {folder} sind nur in der Cloud"
+
+msgid "The folder {folder} from the Windows disk cannot be opened"
+msgstr "Der Ordner {folder} auf dem Windows-Laufwerk lässt sich nicht öffnen"
+
+msgid "Windows keeps it with “Files On-Demand” of a cloud app, and the NTFS driver in use cannot read such folders. Unmount the Windows disk in Files and open it again. If it still does not open, copy the files into an ordinary folder in Windows."
+msgstr "Windows speichert ihn mit „Dateien bei Bedarf“ einer Cloud-App, und der verwendete NTFS-Treiber kann solche Ordner nicht lesen. Hängen Sie das Windows-Laufwerk in „Dateien“ aus und öffnen Sie es erneut. Wenn er sich weiterhin nicht öffnet, kopieren Sie die Dateien in Windows in einen gewöhnlichen Ordner."
+
+msgid "{folder}: all {count} files are on the disk"
+msgstr "{folder}: alle {count} Dateien sind auf dem Laufwerk"

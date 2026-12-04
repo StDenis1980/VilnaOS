@@ -305,8 +305,8 @@ msgstr "Heslovou frázi zadáváte při každém spuštění počítače."
 msgid "Anyone who has the disk can read your files."
 msgstr "Kdokoli, kdo má disk, může číst vaše soubory."
 
-msgid "The next screen shows the recovery key; keep it safe."
-msgstr "Další obrazovka ukáže klíč pro obnovení; dobře ho uschovejte."
+msgid "Before the installation starts, the Herkos screen shows the recovery key; keep it safe."
+msgstr "Před začátkem instalace ukáže obrazovka Herkos klíč pro obnovení; dobře ho uschovejte."
 
 msgid "Your name"
 msgstr "Vaše jméno"
@@ -583,8 +583,14 @@ msgstr "Upozornění"
 msgid "Recovery key"
 msgstr "Klíč pro obnovení"
 
-msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if the disk does not open by itself: after a change of the hardware or of Secure Boot, or when you forget the passphrase. Nobody else has it, not even Vilna."
-msgstr "Tento klíč si zapište nebo vyfoťte a uchovávejte ho mimo počítač. Budete ho potřebovat, pokud se disk neotevře sám: po změně hardwaru nebo Secure Boot, nebo když zapomenete heslovou frázi. Nikdo jiný ho nemá, ani Vilna."
+msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if the disk does not open by itself: after a change of the hardware or of Secure Boot. Nobody else has it, not even Vilna."
+msgstr "Tento klíč si zapište nebo vyfoťte a uchovávejte ho mimo počítač. Budete ho potřebovat, pokud se disk neotevře sám: po změně hardwaru nebo Secure Boot. Nikdo jiný ho nemá, ani Vilna."
+
+msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if the disk does not open by itself: after a change of the hardware or of Secure Boot, or when you forget the start PIN. Nobody else has it, not even Vilna."
+msgstr "Tento klíč si zapište nebo vyfoťte a uchovávejte ho mimo počítač. Budete ho potřebovat, pokud se disk neotevře sám: po změně hardwaru nebo Secure Boot, nebo když zapomenete PIN pro spuštění. Nikdo jiný ho nemá, ani Vilna."
+
+msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if you forget the passphrase. Nobody else has it, not even Vilna."
+msgstr "Tento klíč si zapište nebo vyfoťte a uchovávejte ho mimo počítač. Budete ho potřebovat, když zapomenete heslovou frázi. Nikdo jiný ho nemá, ani Vilna."
 
 msgid "To show that you saved it, type the last group of the key (8 letters):"
 msgstr "Na potvrzení, že je klíč uložený, zadejte jeho poslední skupinu (8 písmen):"

@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# vilna-windisk: cloud folders on a Windows disk (uk).
+msgid ""
+msgstr "Language: uk\nContent-Type: text/plain; charset=UTF-8\nPlural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "Files from the Windows disk that are not stored on it: {count}. They cannot be opened here. To have them in Vilna: in Windows, right-click the folder, choose “Always keep on this device”, wait until the files are downloaded and shut Windows down fully (not sleep or hibernation)."
+msgstr "Файлів з диска Windows, яких на ньому немає: {count}. Тут їх не відкрити. Щоб вони були й у системі Вільна: у Windows клацніть теку правою кнопкою, виберіть «Завжди зберігати на цьому пристрої», дочекайтеся завантаження і повністю вимкніть Windows (не сон і не глибокий сон)."
+
+msgid "No cloud folders found."
+msgstr "Хмарних тек не знайдено."
+
+msgid "Not a folder: {path}"
+msgstr "Це не тека: {path}"
+
+msgid "Some files in {folder} are only in the cloud"
+msgstr "Частина файлів у {folder} лише в хмарі"
+
+msgid "The folder {folder} from the Windows disk cannot be opened"
+msgstr "Теку {folder} з диска Windows не вдалося відкрити"
+
+msgid "Windows keeps it with “Files On-Demand” of a cloud app, and the NTFS driver in use cannot read such folders. Unmount the Windows disk in Files and open it again. If it still does not open, copy the files into an ordinary folder in Windows."
+msgstr "Windows зберігає її з «Файлами на вимогу» хмарної програми, а драйвер NTFS, яким її відкрито, таких тек не читає. Від'єднайте диск Windows у «Файлах» і відкрийте знову. Якщо й тоді не відкриється, скопіюйте файли у Windows у звичайну теку."
+
+msgid "{folder}: all {count} files are on the disk"
+msgstr "{folder}: усі файли ({count}) є на диску"

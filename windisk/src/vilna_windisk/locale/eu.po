@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# vilna-windisk: cloud folders on a Windows disk (eu).
+msgid ""
+msgstr "Language: eu\nContent-Type: text/plain; charset=UTF-8\nPlural-Forms: nplurals=2; plural=(n != 1);\nX-Vilna-Review: not reviewed by a native speaker\n"
+
+msgid "Files from the Windows disk that are not stored on it: {count}. They cannot be opened here. To have them in Vilna: in Windows, right-click the folder, choose “Always keep on this device”, wait until the files are downloaded and shut Windows down fully (not sleep or hibernation)."
+msgstr "Windows diskoan gordeta ez dauden fitxategiak: {count}. Hemen ezin dira ireki. Vilnan ere edukitzeko: Windowsen, egin eskuineko klik karpetan, aukeratu «Gorde beti gailu honetan», itxaron deskargatu arte eta itzali Windows guztiz (ez lo moduan ez hibernazioan)."
+
+msgid "No cloud folders found."
+msgstr "Ez da hodeiko karpetarik aurkitu."
+
+msgid "Not a folder: {path}"
+msgstr "Ez da karpeta bat: {path}"
+
+msgid "Some files in {folder} are only in the cloud"
+msgstr "{folder} karpetako fitxategi batzuk hodeian baino ez daude"
+
+msgid "The folder {folder} from the Windows disk cannot be opened"
+msgstr "Ezin da Windows diskoko {folder} karpeta ireki"
+
+msgid "Windows keeps it with “Files On-Demand” of a cloud app, and the NTFS driver in use cannot read such folders. Unmount the Windows disk in Files and open it again. If it still does not open, copy the files into an ordinary folder in Windows."
+msgstr "Windowsek hodeiko aplikazio baten «Fitxategiak eskatu ahala» eginbidearekin gordetzen du, eta erabiltzen den NTFS kontrolatzaileak ezin ditu horrelako karpetak irakurri. Desmuntatu Windows diskoa Fitxategiak aplikazioan eta ireki berriro. Oraindik irekitzen ez bada, kopiatu fitxategiak Windowsen karpeta arrunt batera."
+
+msgid "{folder}: all {count} files are on the disk"
+msgstr "{folder}: fitxategi guztiak ({count}) diskoan daude"

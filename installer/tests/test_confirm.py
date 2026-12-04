@@ -99,6 +99,18 @@ def test_every_new_text_is_translated(code):
     assert [t for t in (*summary.TEXTS, *confirm.TEXTS) if t not in catalog] == []
 
 
+@pytest.mark.parametrize(
+    ("method", "passphrase", "hardware"),
+    [("tpm2", False, True), ("tpm2-pin", False, True), ("passphrase", True, False)],
+)
+def test_the_recovery_key_is_explained_for_the_way_the_disk_opens(method, passphrase, hardware):
+    # VM Build15.30: with TPM alone the Herkos screen spoke of a passphrase there is not.
+    lead = confirm.key_lead({"disk": {"encryption": {"method": method}}})
+    assert ("passphrase" in lead) is passphrase
+    assert ("hardware" in lead) is hardware
+    assert ("PIN" in lead) is (method == "tpm2-pin")
+
+
 # --- the Herkos screen -----------------------------------------------------------------
 
 

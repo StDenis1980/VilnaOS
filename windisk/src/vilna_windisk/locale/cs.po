@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# vilna-windisk: cloud folders on a Windows disk (cs).
+msgid ""
+msgstr "Language: cs\nContent-Type: text/plain; charset=UTF-8\nPlural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\nX-Vilna-Review: not reviewed by a native speaker\n"
+
+msgid "Files from the Windows disk that are not stored on it: {count}. They cannot be opened here. To have them in Vilna: in Windows, right-click the folder, choose “Always keep on this device”, wait until the files are downloaded and shut Windows down fully (not sleep or hibernation)."
+msgstr "Soubory z disku Windows, které na něm nejsou uložené: {count}. Tady je nelze otevřít. Aby byly i ve Vilně: ve Windows klikněte na složku pravým tlačítkem, zvolte „Vždy zachovat na tomto zařízení“, počkejte na stažení a Windows úplně vypněte (ne uspání ani hibernace)."
+
+msgid "No cloud folders found."
+msgstr "Nenalezeny žádné cloudové složky."
+
+msgid "Not a folder: {path}"
+msgstr "Není to složka: {path}"
+
+msgid "Some files in {folder} are only in the cloud"
+msgstr "Některé soubory ve složce {folder} jsou jen v cloudu"
+
+msgid "The folder {folder} from the Windows disk cannot be opened"
+msgstr "Složku {folder} z disku Windows nelze otevřít"
+
+msgid "Windows keeps it with “Files On-Demand” of a cloud app, and the NTFS driver in use cannot read such folders. Unmount the Windows disk in Files and open it again. If it still does not open, copy the files into an ordinary folder in Windows."
+msgstr "Windows ji uchovává pomocí „Souborů na vyžádání“ cloudové aplikace a použitý ovladač NTFS takové složky neumí číst. Odpojte disk Windows v Souborech a otevřete jej znovu. Pokud se ani pak neotevře, zkopírujte soubory ve Windows do běžné složky."
+
+msgid "{folder}: all {count} files are on the disk"
+msgstr "{folder}: všechny soubory ({count}) jsou na disku"

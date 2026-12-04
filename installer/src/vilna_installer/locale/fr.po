@@ -305,8 +305,8 @@ msgstr "Vous tapez la phrase secrète à chaque démarrage de l’ordinateur."
 msgid "Anyone who has the disk can read your files."
 msgstr "Quiconque a le disque peut lire vos fichiers."
 
-msgid "The next screen shows the recovery key; keep it safe."
-msgstr "L’écran suivant affiche la clé de récupération ; gardez-la en lieu sûr."
+msgid "Before the installation starts, the Herkos screen shows the recovery key; keep it safe."
+msgstr "Avant le début de l’installation, l’écran d’Herkos affiche la clé de récupération ; gardez-la en lieu sûr."
 
 msgid "Your name"
 msgstr "Votre nom"
@@ -583,8 +583,14 @@ msgstr "À noter"
 msgid "Recovery key"
 msgstr "Clé de récupération"
 
-msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if the disk does not open by itself: after a change of the hardware or of Secure Boot, or when you forget the passphrase. Nobody else has it, not even Vilna."
-msgstr "Notez cette clé ou prenez-la en photo, et gardez-la loin de l’ordinateur. Vous en aurez besoin si le disque ne s’ouvre pas tout seul : après un changement de matériel ou de Secure Boot, ou si vous oubliez la phrase secrète. Personne d’autre ne l’a, pas même Vilna."
+msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if the disk does not open by itself: after a change of the hardware or of Secure Boot. Nobody else has it, not even Vilna."
+msgstr "Notez cette clé ou prenez-la en photo, et gardez-la loin de l’ordinateur. Vous en aurez besoin si le disque ne s’ouvre pas tout seul : après un changement de matériel ou de Secure Boot. Personne d’autre ne l’a, pas même Vilna."
+
+msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if the disk does not open by itself: after a change of the hardware or of Secure Boot, or when you forget the start PIN. Nobody else has it, not even Vilna."
+msgstr "Notez cette clé ou prenez-la en photo, et gardez-la loin de l’ordinateur. Vous en aurez besoin si le disque ne s’ouvre pas tout seul : après un changement de matériel ou de Secure Boot, ou si vous oubliez le code PIN de démarrage. Personne d’autre ne l’a, pas même Vilna."
+
+msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if you forget the passphrase. Nobody else has it, not even Vilna."
+msgstr "Notez cette clé ou prenez-la en photo, et gardez-la loin de l’ordinateur. Vous en aurez besoin si vous oubliez la phrase secrète. Personne d’autre ne l’a, pas même Vilna."
 
 msgid "To show that you saved it, type the last group of the key (8 letters):"
 msgstr "Pour montrer que vous l’avez sauvegardée, tapez le dernier groupe de la clé (8 lettres) :"

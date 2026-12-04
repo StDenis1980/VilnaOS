@@ -144,6 +144,12 @@ msgstr "Синхронізувати"
 msgid "TB"
 msgstr "ТБ"
 
+msgid "Syncing for the first time; folders kept here may not be complete yet"
+msgstr "Перша синхронізація; теки на пристрої можуть бути ще неповні"
+
+msgid "Sign in to see the folders in the cloud; showing your choices."
+msgstr "Увійдіть, щоб побачити теки в хмарі; показано ваш вибір."
+
 msgid "The cloud could not be reached; showing your choices."
 msgstr "Хмара недоступна; показано ваш вибір."
 
@@ -168,8 +174,12 @@ msgstr "Увійти"
 msgid "Signed in"
 msgstr "Вхід виконано"
 
-msgid "Once, in the browser: for folders on demand and folders kept here"
-msgstr "Один раз, у браузері: для тек на вимогу і тек на пристрої"
+msgid ""
+"Once, in the browser, through Tinta Drive, the Tinta Office app for "
+"OneDrive: for folders on demand and folders kept here"
+msgstr ""
+"Один раз, у браузері, через Tinta Drive, застосунок Tinta Office для "
+"OneDrive: для тек на вимогу і тек на пристрої"
 
 msgid "Add an account and sign in once in the browser."
 msgstr "Додайте акаунт і один раз увійдіть у браузері."
@@ -191,3 +201,9 @@ msgstr "Після входу браузер покаже порожню сто�
 
 msgid "Paste the address from the browser"
 msgstr "Вставте адресу з браузера"
+
+msgid "Signed in. You can close this tab and go back to Cloud Folders."
+msgstr "Вхід виконано. Цю вкладку можна закрити й повернутися до «Хмарних тек»."
+
+msgid "The sign-in did not finish. Go back to Cloud Folders and try again."
+msgstr "Вхід не завершився. Поверніться до «Хмарних тек» і спробуйте ще раз."

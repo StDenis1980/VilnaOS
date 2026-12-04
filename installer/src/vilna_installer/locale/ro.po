@@ -305,8 +305,8 @@ msgstr "Tastați fraza-parolă la fiecare pornire a calculatorului."
 msgid "Anyone who has the disk can read your files."
 msgstr "Oricine are discul vă poate citi fișierele."
 
-msgid "The next screen shows the recovery key; keep it safe."
-msgstr "Ecranul următor afișează cheia de recuperare; păstrați-o în siguranță."
+msgid "Before the installation starts, the Herkos screen shows the recovery key; keep it safe."
+msgstr "Înainte să înceapă instalarea, ecranul Herkos afișează cheia de recuperare; păstrați-o în siguranță."
 
 msgid "Your name"
 msgstr "Numele dumneavoastră"
@@ -583,8 +583,14 @@ msgstr "Atenție"
 msgid "Recovery key"
 msgstr "Cheie de recuperare"
 
-msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if the disk does not open by itself: after a change of the hardware or of Secure Boot, or when you forget the passphrase. Nobody else has it, not even Vilna."
-msgstr "Notați această cheie sau fotografiați-o și păstrați-o departe de calculator. Veți avea nevoie de ea dacă discul nu se deschide singur: după o schimbare a componentelor sau a Secure Boot, ori dacă uitați fraza-parolă. Nimeni altcineva nu o are, nici măcar Vilna."
+msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if the disk does not open by itself: after a change of the hardware or of Secure Boot. Nobody else has it, not even Vilna."
+msgstr "Notați această cheie sau fotografiați-o și păstrați-o departe de calculator. Veți avea nevoie de ea dacă discul nu se deschide singur: după o schimbare a componentelor sau a Secure Boot. Nimeni altcineva nu o are, nici măcar Vilna."
+
+msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if the disk does not open by itself: after a change of the hardware or of Secure Boot, or when you forget the start PIN. Nobody else has it, not even Vilna."
+msgstr "Notați această cheie sau fotografiați-o și păstrați-o departe de calculator. Veți avea nevoie de ea dacă discul nu se deschide singur: după o schimbare a componentelor sau a Secure Boot, ori dacă uitați PIN-ul de pornire. Nimeni altcineva nu o are, nici măcar Vilna."
+
+msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if you forget the passphrase. Nobody else has it, not even Vilna."
+msgstr "Notați această cheie sau fotografiați-o și păstrați-o departe de calculator. Veți avea nevoie de ea dacă uitați fraza-parolă. Nimeni altcineva nu o are, nici măcar Vilna."
 
 msgid "To show that you saved it, type the last group of the key (8 letters):"
 msgstr "Ca să confirmați că ați salvat-o, tastați ultimul grup al cheii (8 litere):"
