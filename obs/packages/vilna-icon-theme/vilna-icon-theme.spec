@@ -7,7 +7,7 @@
 
 # Version comes from docs/design/icons/system/VERSION; obs/tools/obs_sync.py fills it in.
 Name:           vilna-icon-theme
-Version:        0.3
+Version:        0.5
 Release:        0
 Summary:        Vilna icon themes: folders, trash, drives, program and symbolic icons, light, dark and high-contrast
 License:        GPL-3.0-or-later

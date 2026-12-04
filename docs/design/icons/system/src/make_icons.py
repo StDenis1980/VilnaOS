@@ -94,7 +94,7 @@ Name=Vilna
 Comment=Vilna folders, trash, drives and Vilna symbolic icons; everything else from Adwaita
 Inherits=Adwaita,hicolor
 Example=folder
-Directories=scalable/places,scalable/devices,symbolic/status,symbolic/actions
+Directories=scalable/places,scalable/devices,scalable/emblems,symbolic/status,symbolic/actions,symbolic/emblems
 
 [scalable/places]
 Context=Places
@@ -110,6 +110,13 @@ MinSize=8
 MaxSize=512
 Type=Scalable
 
+[scalable/emblems]
+Context=Emblems
+Size=128
+MinSize=8
+MaxSize=512
+Type=Scalable
+
 [symbolic/status]
 Context=Status
 Size=16
@@ -119,6 +126,13 @@ Type=Scalable
 
 [symbolic/actions]
 Context=Actions
+Size=16
+MinSize=8
+MaxSize=512
+Type=Scalable
+
+[symbolic/emblems]
+Context=Emblems
 Size=16
 MinSize=8
 MaxSize=512
@@ -160,9 +174,81 @@ SYMBOLIC = {
 }
 
 
-def symbolic(body: str, name: str) -> str:
+# «Хмарні теки» (4.12.2026, без дизайнера, хвиля 4 розд. 4): емблеми стану для
+# Файлів і вікна. Кожен стан — своя форма, а не лише колір: повна хмара з галочкою
+# (на пристрої), контур зі стрілкою вниз (на вимогу), порожній контур (лише в
+# хмарі), повна зі стрілками вгору й униз (синхронізується), повна зі знаком
+# оклику (помилка). Вирізи — fill-rule evenodd, без масок: GNOME перефарбовує
+# symbolic-значок цілком, і маска зламалася б.
+CLOUD = "M4.5 13 A3.5 3.5 0 0 1 4 6.05 A4.5 4.5 0 0 1 12.6 6.6 A3.2 3.2 0 0 1 12 13Z"
+CLOUD_HOLE = ("M4.6 11.5 A2 2 0 0 1 4.15 7.55 L5.15 7.45 L5.45 6.5 A3 3 0 0 1 11.2 7.05 "
+              "L11.4 8 L12.35 8.1 A1.7 1.7 0 0 1 12 11.5Z")
+
+
+def _cloud_cut(cut: str) -> str:
+    return f'<path d="{CLOUD} {cut}" fill-rule="evenodd"/>'
+
+
+SYMBOLIC["emblems"] = {
+    "emblem-vilna-cloud-local": _cloud_cut("M4.36 9.14 L7 11.77 L11.64 7.14 L10.36 5.86 L7 9.23 L5.64 7.86Z"),
+    "emblem-vilna-cloud-ondemand": _cloud_cut(CLOUD_HOLE) + '<path d="M7.3 6.2 H8.7 V8.6 H10.1 L8 10.8 L5.9 8.6 H7.3Z"/>',
+    "emblem-vilna-cloud-only": _cloud_cut(CLOUD_HOLE),
+    "emblem-vilna-cloud-syncing": _cloud_cut("M5.3 11.8 V8.1 H4.3 L6 6 L7.7 8.1 H6.7 V11.8Z "
+                                             "M9.3 6 V9.7 H8.3 L10 11.8 L11.7 9.7 H10.7 V6Z"),
+    "emblem-vilna-cloud-error": _cloud_cut("M7.1 4.8 H8.9 V9.2 H7.1Z M7.1 10.2 H8.9 V11.9 H7.1Z"),
+}
+
+
+# Кольорові емблеми з тими самими формами для місць, які просять не symbolic-значок:
+# біла форма на круглому значку кольору стану. Колір лише підказує, розрізняє форма.
+EMBLEM_BADGE = {
+    "emblem-vilna-cloud-local": "#2D6BFF",
+    "emblem-vilna-cloud-ondemand": "#2D6BFF",
+    "emblem-vilna-cloud-only": "#5E6A80",
+    "emblem-vilna-cloud-syncing": "#2D6BFF",
+    "emblem-vilna-cloud-error": "#C01C28",
+}
+
+
+def emblem_badge(name: str) -> str:
+    glyph = SYMBOLIC["emblems"][name]
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 16 16">'
+            f'<title>{name}</title><circle cx="8" cy="8" r="7.6" fill="{EMBLEM_BADGE[name]}"/>'
+            f'<circle cx="8" cy="8" r="7.6" fill="none" stroke="#FFFFFF" stroke-width=".8"/>'
+            f'<g fill="#FFFFFF" transform="translate(8 8.4) scale(.68) translate(-8 -8.4)">{glyph}</g></svg>\n')
+
+
+def _folder_line(x: float, y: float, w: float, h: float) -> str:
+    """A folder drawn as a 3-px line on the 64 grid."""
+    d = (f"M{x} {y + 3} a3 3 0 0 1 3-3 h10 l3 3 h{w - 19} a3 3 0 0 1 3 3 v{h - 6} a3 3 0 0 1-3 3 "
+         f"h{-(w - 6)} a3 3 0 0 1-3-3Z M{x + 3} {y + 9} v{h - 12} h{w - 6} v{-(h - 12)}Z")
+    return f'<path d="{d}" fill-rule="evenodd"/>'
+
+
+def _cloud_at(tx: float, ty: float, scale: float, hollow: bool) -> str:
+    d = f"{CLOUD} {CLOUD_HOLE}" if hollow else CLOUD
+    return f'<path transform="translate({tx} {ty}) scale({scale})" d="{d}" fill-rule="evenodd"/>'
+
+
+# Більші картинки для порожніх сторінок вікна «Хмарні теки» (Adw.StatusPage, 128 px),
+# на сітці 64: «Ще не під'єднано» (тека й хмара, між ними пунктир) і перша довга
+# синхронізація (хмара, стрілка вниз, тека).
+SYMBOLIC_64 = {
+    "status": {
+        "vilna-cloud-folders-empty": (
+            _folder_line(2, 36, 34, 24) + _cloud_at(30, 0, 2.1, True)
+            + '<path d="M38 40 L50 30" fill="none" stroke="currentColor" stroke-width="3" '
+              'stroke-linecap="round" stroke-dasharray="0.1 4.6"/>'),
+        "vilna-cloud-folders-first-sync": (
+            _cloud_at(12, -3, 2.5, False) + '<path d="M29.5 31 h5 v6 h4.5 L32 44 L25 37 h4.5Z"/>'
+            + _folder_line(13, 43, 38, 19)),
+    },
+}
+
+
+def symbolic(body: str, name: str, grid: int = 16) -> str:
     body = body.replace("currentColor", SYM)
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">'
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 {grid} {grid}">'
             f'<title>{name}</title><g fill="{SYM}">{body}</g></svg>\n')
 
 
@@ -178,6 +264,11 @@ def build() -> dict[str, str]:
     for ctx, icons in SYMBOLIC.items():
         for name, body in icons.items():
             files[f"symbolic/{ctx}/{name}-symbolic.svg"] = symbolic(body, name)
+    for name in EMBLEM_BADGE:
+        files[f"scalable/emblems/{name}.svg"] = emblem_badge(name)
+    for ctx, icons in SYMBOLIC_64.items():
+        for name, body in icons.items():
+            files[f"symbolic/{ctx}/{name}-symbolic.svg"] = symbolic(body, name, 64)
     return files
 
 

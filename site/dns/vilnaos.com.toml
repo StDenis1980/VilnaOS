@@ -100,7 +100,13 @@ values = [
 # (-all, pentest wave B, 2026-12-01). tools/site_dns.py check holds it there.
 name = ""
 type = "TXT"
-values = ["v=spf1 include:mailbox.org -all"]
+# The second value is Google Search Console's proof that the domain is ours
+# (Domain property, 2026-12-04); Bing imports the site from there. Keep it
+# while we use them.
+values = [
+  "v=spf1 include:mailbox.org -all",
+  "google-site-verification=ECoJC6Pke2zv0mPeT0c8geJFHpwLKl3TkZ2eSFuAs5o",
+]
 
 [[rrset]]
 # mailbox.org's proof that the domain is ours; keep it while the mailbox lives.
