@@ -2,7 +2,7 @@
 //! The action request Gloxi sends to the gate (permissions.md, section 3).
 //!
 //! Only what Gloxi *proposes* is read. Whatever decides the outcome (risk
-//! level, taint, the action id) is set by Herkos; if the model sends such
+//! level, taint, the action id) is set by Sandro; if the model sends such
 //! fields, they are ignored. Mirrors `herkos/src/herkos/request.py`.
 
 use std::fmt;
@@ -45,7 +45,7 @@ pub const MAX_RESOURCES: usize = 1000;
 pub const MAX_REASON: usize = 500;
 const MAX_URI: usize = 4096;
 
-/// Fields the model may send but Herkos sets itself.
+/// Fields the model may send but Sandro sets itself.
 const IGNORED_FIELDS: [&str; 4] = ["action_id", "level", "tainted", "risk"];
 const ALLOWED_FIELDS: [&str; 6] = [
     "tool",

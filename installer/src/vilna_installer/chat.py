@@ -11,7 +11,7 @@ Latin layout), never into the chat: the plan gets ``"entered"`` and the
 secret stays in this process's memory (``Secrets``) for the installation
 engine.
 
-«Check and confirm the plan» opens the Herkos confirmation screen
+«Check and confirm the plan» opens the Sandro confirmation screen
 (``confirm_window.ask``) from this same process, so the secrets are still in
 its ``Vault`` for the engine. Exit status: 0 when the person confirmed the
 plan there (the installation engine, step 13, comes next), 3 for «Without
@@ -119,7 +119,7 @@ def _once(fn):
 
 
 # The protected fields' secrets: one vault for the conversation, the classic
-# wizard and the Herkos screen of the same process (vault.py).
+# wizard and the Sandro screen of the same process (vault.py).
 Secrets = Vault
 
 
@@ -171,7 +171,7 @@ def connect_wifi(ssid: str, password: str, *, demo: bool) -> bool:
         Path(path).unlink(missing_ok=True)
 
 
-# The plan in the person's words: the same lines in the wizard and on the Herkos screen.
+# The plan in the person's words: the same lines in the wizard and on the Sandro screen.
 describe = summary.describe
 
 
@@ -228,7 +228,7 @@ class ChatWindow(Adw.ApplicationWindow):
         self.conversation = conversation
         self.plan_path = plan_path
         self.demo = demo
-        # the synthetic computer, for the Herkos screen and the wizard too
+        # the synthetic computer, for the Sandro screen and the wizard too
         self.demo_kind = demo_kind or ("empty" if demo else None)
         self.secrets = Vault()
         self.confirmed: confirm_window.confirm.Outcome | None = None
@@ -1014,7 +1014,7 @@ class ChatWindow(Adw.ApplicationWindow):
             self._finish(EXIT_WIZARD)
 
     def _on_confirm(self, *_args) -> None:
-        """Step 12: the Herkos screen, a separate process; this window waits for it."""
+        """Step 12: the Sandro screen, a separate process; this window waits for it."""
         if self.busy:
             return
         confirm_window.ask(

@@ -3,8 +3,8 @@
 
     vilna-mcp-mail [--demo]
 
-Started by the system Herkos only, never by Gloxi directly (ADR 0030). The
-levels are Herkos's (manifest org.vilna.mcp.mail): reading is R1, a draft
+Started by the system Sandro only, never by Gloxi directly (ADR 0030). The
+levels are Sandro's (manifest org.vilna.mcp.mail): reading is R1, a draft
 R2, sending R4, asked every time with the whole message shown. ``--demo``
 serves a made-up mailbox instead of GNOME Online Accounts and sends nothing,
 for tests and demos.
@@ -155,7 +155,7 @@ TOOLS = [
     ),
     _tool(
         "restore",
-        "Remove a draft that save_draft wrote (used by Herkos to undo save_draft)",
+        "Remove a draft that save_draft wrote (used by Sandro to undo save_draft)",
         {"account": _SENDER, "folder": _FOLDER, "message_id": {"type": "string"}},
         ["account", "folder", "message_id"],
         readOnlyHint=False,

@@ -4,9 +4,9 @@ answer" in the ten languages of ADR 0009.
 
 The model here is scripted; what is tested is what Gloxi gives it and does
 with its calls: the mail and calendar functions are offered for a message in
-any of the ten languages, the calls reach Herkos in order with the
+any of the ten languages, the calls reach Sandro in order with the
 conversation's turn, the email reaches the model only inside Keros's
-boundaries, and nothing is sent. Herkos's side, the questions it asks at each
+boundaries, and nothing is sent. Sandro's side, the questions it asks at each
 step, is herkosd's test ``the_email_to_event_to_answer_scenario_asks_at_each_change``.
 """
 
@@ -646,7 +646,7 @@ def test_a_reply_at_the_new_address_still_answers_the_email():
 
 def test_an_address_the_model_chose_itself_is_not_replaced():
     # Only a fallback becomes the person's address: a third address the
-    # model wrote is shown in the Herkos window as it is.
+    # model wrote is shown in the Sandro window as it is.
     mailbox, conv = _read_and_draft("uk")
     other = {**draft("uk"), "to": ["ivan@example.com"], "text": "Зовсім інший лист."}
     conv.tools.call("mail_send", json.dumps(other), user_turn=2)

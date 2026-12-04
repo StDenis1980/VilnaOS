@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// The "programs" tool of Herkos (vilna-mcp-apps@.service, ADR 0012) runs as
-// the system user vilna-apps. Herkos asks the person before every install,
+// The "programs" tool of Sandro (vilna-mcp-apps@.service, ADR 0012) runs as
+// the system user vilna-apps. Sandro asks the person before every install,
 // update or removal; this rule is the second wall: even a broken tool may
 // only install, update and remove signed apps from Flathub and Vilna's
 // repository. It may never add or change a source of apps (configure-remote),

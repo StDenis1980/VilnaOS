@@ -176,7 +176,7 @@ class Conversation:
         The exchange is added to the history only once the answer is
         complete, so a failed or interrupted reply does not poison the
         context. On the local model, the answer may include calls to the
-        files tool through Herkos (``gloxi.tools``).
+        files tool through Sandro (``gloxi.tools``).
         """
         with self._model_lock:
             yield from self._ask(text, route)
@@ -251,7 +251,7 @@ class Conversation:
                 if i >= MAX_CALLS_PER_ANSWER:
                     outcome = tools.not_run(call.name, f"at most {MAX_CALLS_PER_ANSWER} at once")
                 elif call.name not in names:
-                    # Only what was offered this time (Herkos decides anyway).
+                    # Only what was offered this time (Sandro decides anyway).
                     outcome = tools.not_run(call.name, "it was not offered now")
                 elif key in refused:
                     outcome = tools.not_run(call.name, "the person already said no to this")
@@ -271,7 +271,7 @@ class Conversation:
                     {"role": "tool", "tool_call_id": call.id, "content": outcome.for_model}
                 )
             if not_sent is not None:
-                # After a send Herkos did not run, the models passed Gloxi's
+                # After a send Sandro did not run, the models passed Gloxi's
                 # note on to the person, offered to try again, or answered in
                 # English (6 of 12 right, VM check after PR #232): Gloxi says
                 # it in fixed words, as on the steps of mail_flow.

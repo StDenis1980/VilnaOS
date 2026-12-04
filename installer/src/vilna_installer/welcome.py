@@ -11,7 +11,7 @@ plan (``start.write_plan``). With Gloxi, the conversation window
 assistant, the classic wizard (``wizard_window.WizardWindow``) does, with
 the same plan and no model.
 
-Exit status: 0 when the plan goes to the Herkos confirmation screen, 1 when
+Exit status: 0 when the plan goes to the Sandro confirmation screen, 1 when
 the window was closed before.
 
 Under the greeting: the Blavet mark and the release name, on the Blavet

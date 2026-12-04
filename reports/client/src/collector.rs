@@ -153,7 +153,7 @@ impl Collector {
     }
 
     /// Feedback from the person `uid` ("Feedback about Vilna", or Gloxi
-    /// through Herkos). The copy that stays here is what was sent.
+    /// through Sandro). The copy that stays here is what was sent.
     pub fn feedback(&self, uid: u32, body: &Value, now: u64) -> Result<String, Refusal> {
         let (id, sent) = self.feedback_body(body)?;
         let data = serde_json::to_vec(&sent).map_err(|e| e.to_string())?;

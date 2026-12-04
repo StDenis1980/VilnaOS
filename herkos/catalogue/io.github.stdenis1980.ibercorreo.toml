@@ -6,7 +6,7 @@
 # folders, and no network: it reads and changes the mailbox Correo keeps on
 # disk (in Correo's own Flatpak data), and the window sends and fetches mail.
 # Mail, events and contacts are someone else's words: every read taints the
-# conversation (permissions.md 6). A change is saved at once and Herkos cannot
+# conversation (permissions.md 6). A change is saved at once and Sandro cannot
 # back it up, so a change that loses nothing is "reversible" (R2) and one that
 # loses something is R3.
 #

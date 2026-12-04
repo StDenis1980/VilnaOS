@@ -172,7 +172,7 @@ impl Connection {
             return error(
                 id,
                 PROTOCOL_MISMATCH,
-                &format!("this Herkos speaks protocol {PROTOCOL_VERSION}"),
+                &format!("this Sandro speaks protocol {PROTOCOL_VERSION}"),
             );
         }
         self.hello = true;

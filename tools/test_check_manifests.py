@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Tests for tools/check_manifests.py (the links of the Herkos manifests to the repo).
+"""Tests for tools/check_manifests.py (the links of the Sandro manifests to the repo).
 
 Every test writes a small repo (manifest, MCP server, polkit policy, systemd unit) into a
 temporary folder and checks it the way ``main()`` does; there is a test for every rule and
@@ -732,7 +732,7 @@ class Main(Case):
         self.build()
         code, _, err = self.call(["herkos/other.toml"])
         self.assertEqual(code, 2)
-        self.assertIn("not a tracked Herkos manifest: herkos/other.toml", err)
+        self.assertIn("not a tracked Sandro manifest: herkos/other.toml", err)
 
     def test_a_manifest_argument_with_backslashes(self) -> None:
         self.build()

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The Herkos confirmation screen, without GTK: what it checks, shows and sets.
+"""The Sandro confirmation screen, without GTK: what it checks, shows and sets.
 
 image/docs/installer.md, 1.4 and step 12. Writing to a disk is an R4 action
 (herkos/docs/permissions.md): it is confirmed every time, with the exact
@@ -51,7 +51,7 @@ ARM_SECONDS = 3
 CHECK_GROUP = 7
 
 # Texts of the screen (msgids of locale/*.po).
-HERKOS = "Herkos"
+HERKOS = "Sandro"
 TITLE = "Confirm the installation"
 LEAD = (
     "Check what will happen. Nothing has changed on the disks yet; after you confirm, "
@@ -98,9 +98,9 @@ INSTALL = "Erase and install"
 INSTALL_KEEP = "Install"
 WAIT = "Read the changes first…"
 CHANGED = "The disks changed while this screen was open. Go back and choose the disk again."
-FROM_HERKOS = "This screen is shown by Herkos, not by Gloxi. Gloxi cannot press its buttons."
+FROM_HERKOS = "This screen is shown by Sandro, not by Gloxi. Gloxi cannot press its buttons."
 NOT_REAL = (
-    "Press the button yourself, with the keyboard or the mouse: Herkos does not take presses "
+    "Press the button yourself, with the keyboard or the mouse: Sandro does not take presses "
     "from other programs."
 )
 

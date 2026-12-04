@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Which catalogue programs the person turned on for Gloxi (ADR 0017,
-//! step 6), same rules as `programs.py` in Herkos-lite.
+//! step 6), same rules as `programs.py` in Sandro-lite.
 //!
-//! A catalogue program is off until the person turns it on, and Herkos asks
+//! A catalogue program is off until the person turns it on, and Sandro asks
 //! them first. An off program is not started, not listed in `herkos.tools`
 //! and its actions are refused. Built-in tools are always on.
 

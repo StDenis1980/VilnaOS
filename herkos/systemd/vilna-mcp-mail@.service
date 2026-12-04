@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # The mail tool (ADR 0030) for the person with uid %i, started by the system
-# Herkos (50-herkos.rules). It runs as the person: it takes the accounts and
+# Sandro (50-herkos.rules). It runs as the person: it takes the accounts and
 # their sign-in from GNOME Online Accounts over the session bus, and talks
 # to the mail servers over the network (encrypted, see mcp/mail/imap.py).
 [Unit]
-Description=Mail tool of Herkos for uid %i
+Description=Mail tool of Sandro for uid %i
 ConditionPathExists=/run/herkos-tools/%i/mail.sock
 
 [Service]

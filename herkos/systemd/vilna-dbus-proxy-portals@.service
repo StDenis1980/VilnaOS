@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# The D-Bus filter of the portals tool of Herkos for uid %i (ADR 0031). It runs
+# The D-Bus filter of the portals tool of Sandro for uid %i (ADR 0031). It runs
 # as the person, sees their buses and lets the tool (vilna-mcp-portals@, which
 # does not see them) make only the calls named in the tool's manifest:
 # `herkosd dbus-proxy` takes them from the manifest built into herkosd and
 # becomes xdg-dbus-proxy with --filter and one --call per call.
 [Unit]
-Description=D-Bus filter of the portals tool of Herkos for uid %i
+Description=D-Bus filter of the portals tool of Sandro for uid %i
 StopWhenUnneeded=yes
 
 [Service]

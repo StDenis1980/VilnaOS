@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Herkos's windows as Orca reads them, over a real accessibility bus (alpha item 34).
+"""Sandro's windows as Orca reads them, over a real accessibility bus (alpha item 34).
 
 The permission dialog and the «Permissions» window run on a display and a
 session bus of their own; ``tools/a11y_audit.py`` reads their AT-SPI tree.

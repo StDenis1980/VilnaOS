@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The Herkos confirmation screen (GTK 4 + libadwaita), run as its own process.
+"""The Sandro confirmation screen (GTK 4 + libadwaita), run as its own process.
 
     vilna-installer-confirm --plan PATH [--window] [--demo empty|windows]
 
@@ -419,7 +419,7 @@ def main(argv: list[str] | None = None) -> int:
         except ValueError:
             given = {}
     app = ConfirmApp(args, given)
-    GLib.set_application_name("Herkos")
+    GLib.set_application_name("Sandro")
     app.run([sys.argv[0]])
     print(confirm.answer(app.outcome), flush=True)
     return 0 if app.outcome.confirmed else 1
@@ -438,7 +438,7 @@ def ask(
     window: bool = False,
     stage: str = "alpha",
 ) -> None:
-    """Open the Herkos screen and call ``on_done`` with its answer; the parent waits.
+    """Open the Sandro screen and call ``on_done`` with its answer; the parent waits.
 
     A confirmed answer puts the recovery key into ``vault`` for the engine.
     """
@@ -449,7 +449,7 @@ def ask(
             argv, Gio.SubprocessFlags.STDIN_PIPE | Gio.SubprocessFlags.STDOUT_PIPE
         )
     except GLib.Error as e:
-        print(f"vilna-installer: the Herkos screen did not start: {e.message}", file=sys.stderr)
+        print(f"vilna-installer: the Sandro screen did not start: {e.message}", file=sys.stderr)
         parent.set_sensitive(True)
         on_done(confirm.Outcome(False))
         return

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The Herkos window's look by level (design wave 2) and the shared styles."""
+"""The Sandro window's look by level (design wave 2) and the shared styles."""
 
 from pathlib import Path
 

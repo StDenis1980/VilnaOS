@@ -22,7 +22,7 @@ BuildArch:      noarch
 The Vilna icon theme for GNOME. It draws only what is about Vilna and
 seen most: the folders (home, documents, downloads, music, pictures,
 videos, desktop, templates, public), the trash and the drives in the
-colours of the Vilna logo, and the symbolic icons of Gloxi and Herkos
+colours of the Vilna logo, and the symbolic icons of Gloxi and Sandro
 (masked data, local or cloud model, consent, key, model, microphone,
 risk levels R0-R4). Everything else comes from Adwaita (Inherits).
 Vilna Classic, a second theme to choose, draws the same folders, trash

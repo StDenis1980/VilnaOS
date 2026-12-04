@@ -38,12 +38,12 @@ def test_dialog_answer_outside_choices_is_deny():
 
 def test_dialog_garbage_crash_or_timeout_is_a_no():
     # A window that gave no answer of the person's is a "no", but not theirs:
-    # Herkos reports denied_error (VM check 2026-11-24).
+    # Sandro reports denied_error (VM check 2026-11-24).
     assert fake("print('yes please')").ask(q(), timeout=10) is Answer.FAILED
     assert fake("raise SystemExit(3)").ask(q(), timeout=10) is Answer.FAILED
     assert fake("print('failed')").ask(q(), timeout=10) is Answer.FAILED
     assert fake("print('deny')").ask(q(), timeout=10) is Answer.DENY
-    # No answer in time is its own "no": Herkos reports denied_timeout.
+    # No answer in time is its own "no": Sandro reports denied_timeout.
     assert fake("import time; time.sleep(5)").ask(q(), timeout=0.5) is Answer.TIMED_OUT
     assert Dialog(["/nonexistent/dialog"]).ask(q(), timeout=1) is Answer.FAILED
 
@@ -66,7 +66,7 @@ def test_dialog_shows_r4_content_exactly():
 
 
 def test_terminal_asks_on_a_handed_over_terminal():
-    """Gloxi starts Herkos-lite in a new session and hands over its own terminal."""
+    """Gloxi starts Sandro-lite in a new session and hands over its own terminal."""
     import os
     import pty
     import select

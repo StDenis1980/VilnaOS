@@ -851,5 +851,5 @@ stems = ["has not been released yet", "no package or Flatpak"]
 [[source]]
 id = "vilna-lt-no-cloud-self"
 path = "docs/adr/0025-gloxi-system-service.md"
-heading = "3. Хмара — лише після дозволу Herkos (рішення Denys 2026-11-09)"
+heading = "3. Хмара — лише після дозволу Sandro (рішення Denys 2026-11-09)"
 stems = ["сам Gloxi не може", "allow_cloud"]

@@ -4,7 +4,7 @@
 Steps for each request:
 
 1. Parse it and find the manifest (unknown means denied).
-2. Assess the level (``policy``); taint is Herkos's own session state.
+2. Assess the level (``policy``); taint is Sandro's own session state.
 3. Look for a permission the user gave, or ask the user.
 4. Write the request and the decision to the journal. If the journal cannot
    be written, nothing is carried out.
@@ -185,7 +185,7 @@ class Gate:
     def listing(self) -> dict[str, list[dict]]:
         """What Gloxi may offer the model: ``herkos.tools`` (protocol.md 2, ADR 0017).
 
-        A tool is listed only when Herkos has its manifest and the tool server
+        A tool is listed only when Sandro has its manifest and the tool server
         is running. An operation is listed only when the manifest allows it
         (not forbidden, base level at most ``max_level``) and the server has
         it. ``summary`` and ``description`` come from the manifest. The
@@ -267,7 +267,7 @@ class Gate:
         """``herkos.set_program``: turning off is immediate; turning on asks the person.
 
         Raises ValueError for a tool that is not a catalogue program. A program
-        turned on starts the next time Herkos starts its tools.
+        turned on starts the next time Sandro starts its tools.
         """
         manifest = self.manifests.get(tool)
         if manifest is None or self.manifests.is_builtin(tool):
@@ -302,7 +302,7 @@ class Gate:
             "tool": tool,
             "enabled": on,
             "code": "done",
-            # Turning off works at once; a program turned on starts with Herkos.
+            # Turning off works at once; a program turned on starts with Sandro.
             "restart_needed": on and not running,
         }
 
@@ -404,7 +404,7 @@ class Gate:
                 False,
                 a.level,
                 "denied_level",
-                f"{a.level.name} actions need the system Herkos (raised by: {why})",
+                f"{a.level.name} actions need the system Sandro (raised by: {why})",
             )
         if executor is None:
             return Outcome(
@@ -441,7 +441,7 @@ class Gate:
     def _exact_only(self, a: Assessment) -> bool:
         """One level above the limit only because the conversation is tainted.
 
-        Herkos-lite still lets the person allow such an action, but only once,
+        Sandro-lite still lets the person allow such an action, but only once,
         no permission covers it, and the question shows exactly what will be
         done, so a command smuggled in through a file is in plain sight
         (decision of 2026-11-03: "find a note and change it" in one chat). It

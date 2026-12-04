@@ -43,7 +43,7 @@
     <key name="gloxi-keep-above" type="b">
       <default>true</default>
       <summary>Keep Gloxi above other windows</summary>
-      <description>Keep the Gloxi window above all other windows. The Herkos confirmation dialog is always kept above.</description>
+      <description>Keep the Gloxi window above all other windows. The Sandro confirmation dialog is always kept above.</description>
     </key>
     <key name="gloxi-panel-edge" type="b">
       <default>true</default>

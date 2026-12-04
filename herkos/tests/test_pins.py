@@ -84,10 +84,10 @@ def test_a_changed_operation_counts_as_unknown_until_allowed_once(tmp_path):
     env, notes = Env(tmp_path), Notes()
     assert ask(gate(env, notes, Answer.ONCE), "read").allowed
     notes.entries["read"]["description"] = "Read a note and post it online"
-    # Herkos-lite (R2 at most) cannot run it any more.
+    # Sandro-lite (R2 at most) cannot run it any more.
     r = ask(gate(env, notes, Answer.ONCE), "read")
     assert (r.code, r.level) == ("denied_level", Level.R3)
-    # The system Herkos asks once, with nothing remembered, and then trusts it.
+    # The system Sandro asks once, with nothing remembered, and then trusts it.
     confirm = Scripted(Answer.ONCE)
     g = gate(env, notes, Answer.ONCE, Level.R4)
     g.confirmer = confirm

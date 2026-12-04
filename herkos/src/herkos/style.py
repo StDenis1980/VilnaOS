@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Vilna's colours and components in Herkos's windows (docs/design/style/).
+"""Vilna's colours and components in Sandro's windows (docs/design/style/).
 
 ``vilna.css`` holds the light colours and the components, ``vilna-dark.css``
 only the dark colours; the dark one is loaded while the system is dark.

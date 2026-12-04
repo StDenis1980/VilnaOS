@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # The settings tool (ADR 0023) for the person with uid %i, started by the
-# system Herkos (50-herkos.rules). It runs as the person and changes their
+# system Sandro (50-herkos.rules). It runs as the person and changes their
 # GNOME settings through their session bus (dconf) and their sound server
 # (PipeWire's PulseAudio socket), nothing else.
 [Unit]
-Description=Settings tool of Herkos for uid %i
+Description=Settings tool of Sandro for uid %i
 ConditionPathExists=/run/herkos-tools/%i/settings.sock
 
 [Service]

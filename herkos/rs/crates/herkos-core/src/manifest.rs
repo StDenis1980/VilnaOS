@@ -27,7 +27,7 @@ const OPERATION_KEYS: [&str; 12] = [
     "polkit",
     "dbus",
 ];
-/// Every polkit action an operation may name starts with this: Herkos's own
+/// Every polkit action an operation may name starts with this: Sandro's own
 /// actions in `org.vilna.herkos.policy` (permissions.md 9.2).
 pub const POLKIT_PREFIX: &str = "org.vilna.herkos.";
 /// A group of the program's commands in `[commands]`: `home.*`.
@@ -42,7 +42,7 @@ const DBUS_KEYS: [&str; 4] = ["bus", "name", "path", "call"];
 pub const MAX_DBUS_PER_OPERATION: usize = 16;
 pub const MAX_DBUS_PER_MANIFEST: usize = 64;
 
-/// What Herkos may pass a tool when it starts it, in this order:
+/// What Sandro may pass a tool when it starts it, in this order:
 /// `backup_dir` -> `--backup-dir DIR`, `roots` -> `--root DIR` per allowed folder.
 pub const LAUNCH_ARGS: [&str; 2] = ["backup_dir", "roots"];
 const LAUNCH_KEYS: [&str; 7] = [
@@ -59,7 +59,7 @@ pub const EXT_PREFIX: &str = "vilna-mcp-ext-";
 const MAX_FIXED: usize = 16;
 const MAX_ROOT_FLAGS: usize = 4;
 
-/// The manifests shipped with Herkos: the same files Herkos-lite reads.
+/// The manifests shipped with Sandro: the same files Sandro-lite reads.
 const BUILTIN: [(&str, &str); 14] = [
     (
         "org.vilna.gloxi.network.toml",
@@ -205,7 +205,7 @@ pub struct Operation {
     pub undoable: bool,
     /// The change loses nothing, so it needs no backup to be undone.
     pub reversible: bool,
-    /// The result carries content Herkos did not write: it taints the session.
+    /// The result carries content Sandro did not write: it taints the session.
     pub returns_external: bool,
     /// Data leaves the device.
     pub egress: bool,
@@ -215,17 +215,17 @@ pub struct Operation {
     /// string, or a list of strings or of tables whose `command_key` names it.
     pub command_arg: Option<String>,
     pub command_key: Option<String>,
-    /// An R0 operation of the same tool that Herkos runs with the same
+    /// An R0 operation of the same tool that Sandro runs with the same
     /// arguments before it asks, to show the person what the action is about
     /// (ADR 0012, section 5: the app, its developer, size and permissions).
     pub preview: Option<String>,
     /// The polkit action (`org.vilna.herkos.*`) the person must also be
-    /// authorized for after they said yes in Herkos's window: what changes
+    /// authorized for after they said yes in Sandro's window: what changes
     /// the whole computer, not only the person's own things (permissions.md
-    /// 9.2). Only for R3-R4 operations; only the system Herkos can check it.
+    /// 9.2). Only for R3-R4 operations; only the system Sandro can check it.
     pub polkit: Option<String>,
     /// The D-Bus methods it calls (ADR 0031): its level is their level, and
-    /// the system Herkos lets the tool call nothing else on the buses.
+    /// the system Sandro lets the tool call nothing else on the buses.
     pub dbus: Vec<DbusCall>,
 }
 
@@ -255,12 +255,12 @@ impl Operation {
     }
 }
 
-/// How Herkos starts the tool (ADR 0017): from the manifest, not from code.
+/// How Sandro starts the tool (ADR 0017): from the manifest, not from code.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Launch {
-    /// On PATH; the system Herkos starts the unit `<program>@<uid>`.
+    /// On PATH; the system Sandro starts the unit `<program>@<uid>`.
     pub program: String,
-    /// The Python module Herkos-lite runs; herkosd does not use it.
+    /// The Python module Sandro-lite runs; herkosd does not use it.
     pub module: Option<String>,
     /// Names from `LAUNCH_ARGS`, in that order.
     pub args: Vec<String>,
@@ -829,7 +829,7 @@ fn parse_launch(value: &Value, source: &str) -> Result<Launch, ManifestError> {
     })
 }
 
-/// The manifests Herkos knows. A tool not in here is unknown.
+/// The manifests Sandro knows. A tool not in here is unknown.
 #[derive(Debug, Default, Clone)]
 pub struct Registry {
     by_tool: BTreeMap<String, Manifest>,
@@ -843,7 +843,7 @@ impl Registry {
         }
         // One unit, one tool: the unit and its socket come from the program,
         // the level from the manifest. A second manifest naming a program
-        // Herkos already starts would run that unit under its own levels.
+        // Sandro already starts would run that unit under its own levels.
         if let Some(launch) = &manifest.launch {
             if let Some(other) = self.by_tool.values().find(|m| {
                 m.launch
@@ -869,7 +869,7 @@ impl Registry {
         self.by_tool.values()
     }
 
-    /// Manifests shipped with Herkos (`herkos/src/herkos/manifests/*.toml`).
+    /// Manifests shipped with Sandro (`herkos/src/herkos/manifests/*.toml`).
     pub fn builtin() -> Result<Registry, ManifestError> {
         let mut r = Registry::default();
         for (name, text) in BUILTIN {
@@ -879,7 +879,7 @@ impl Registry {
         Ok(r)
     }
 
-    /// Shipped with Herkos itself, not from the catalogue (no pins, ADR 0017).
+    /// Shipped with Sandro itself, not from the catalogue (no pins, ADR 0017).
     pub fn is_builtin(&self, tool: &str) -> bool {
         self.builtin.contains(tool)
     }
@@ -1236,7 +1236,7 @@ mod tests {
         ] {
             let m = r.get(tool).expect(tool);
             assert!(!m.dbus_calls().is_empty(), "{tool}");
-            // Only the system Herkos runs them: behind the bus filter.
+            // Only the system Sandro runs them: behind the bus filter.
             assert!(
                 m.launch.as_ref().is_some_and(|l| l.module.is_none()),
                 "{tool}"
