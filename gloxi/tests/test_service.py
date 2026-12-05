@@ -602,11 +602,19 @@ def test_ukrainian_translation_gets_the_weather_glossary(running):
     r = running(translator=fake_translator(model))
     raw_exchange(
         r.path,
-        {"id": 1, "method": "text.translate", "params": {"text": "Moderate rain warning.", "language": "uk"}},
+        {
+            "id": 1,
+            "method": "text.translate",
+            "params": {"text": "Moderate rain warning.", "language": "uk"},
+        },
     )
     raw_exchange(
         r.path,
-        {"id": 2, "method": "text.translate", "params": {"text": "Moderate rain warning.", "language": "de"}},
+        {
+            "id": 2,
+            "method": "text.translate",
+            "params": {"text": "Moderate rain warning.", "language": "de"},
+        },
     )
     uk, de = (q["messages"][0]["content"] for q in model.requests)
     # The words the model got wrong: the level, the coast and the city.
