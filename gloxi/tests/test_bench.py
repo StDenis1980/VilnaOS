@@ -72,7 +72,9 @@ def test_cyrillic_share_ignores_digits_and_punctuation():
     assert cyrillic_share("123") == 0.0
 
 
-def test_run_task_times_and_checks():
+def test_run_task_times_and_checks(monkeypatch):
+    # With [chat] help off the prompt goes as it is (help is on by default).
+    monkeypatch.setenv("GLOXI_CHAT_HELP", "off")
     server = FakeLlamaServer("Вільнюс")
     client = ChatClient(LOCAL, transport=server.transport())
     ticks = iter([0.0, 0.5, 0.7])

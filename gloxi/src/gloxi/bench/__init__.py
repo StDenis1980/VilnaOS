@@ -91,13 +91,14 @@ def tools_picker(env: dict[str, str] | None = None) -> str:
 def chat_options(env: dict[str, str] | None = None) -> dict[str, str]:
     """[chat] help and language_hint for a run: GLOXI_CHAT_HELP, GLOXI_CHAT_LANGUAGE_HINT.
 
-    The same variables gloxi.config reads, so a run measures what a person
-    gets with that config; anything else (or nothing) is "off".
+    The same variables and defaults gloxi.config uses, so a run measures what
+    a person gets with that config: help is on unless set to "off",
+    language_hint off unless "inline"; an unknown value is "off".
     """
     from gloxi.config import CHAT_HELP_MODES, CHAT_LANGUAGE_HINTS
 
     env = os.environ if env is None else env
-    help_mode = env.get("GLOXI_CHAT_HELP", "off")
+    help_mode = env.get("GLOXI_CHAT_HELP", "inline")
     hint = env.get("GLOXI_CHAT_LANGUAGE_HINT", "off")
     return {
         "help_mode": help_mode if help_mode in CHAT_HELP_MODES else "off",
