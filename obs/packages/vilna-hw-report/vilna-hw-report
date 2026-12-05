@@ -1,0 +1,426 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""``vilna-hw-report``: what hardware this computer has and what drives it.
+
+For the alpha testers (docs/hardware.md, section 5). It reads ``/sys``,
+``/proc``, ``/etc/os-release`` and the libfprint hardware database and prints
+a short text: the computer model, processor, memory, graphics, NPU, Wi-Fi,
+Bluetooth, sound, camera, fingerprint sensor, TPM, firmware and every PCI
+device the kernel has no driver for. The person reads it and decides alone
+whether to paste it into the feedback form: the program sends nothing and
+writes nothing.
+
+What is never read or printed: serial numbers (``product_serial``,
+``board_serial``, USB ``serial``), UUIDs, MAC addresses, the computer name, the
+user name and paths of the home folder. As a last guard every line that
+contains the computer name or the user name has them replaced by ``…``.
+
+No other program is run and nothing outside the Python standard library is
+used, so it works in the live image and on a half-broken system.
+
+Run: vilna-hw-report [--json] [--root DIR]
+``--root`` reads a copy of ``/sys``, ``/proc``, ``/etc`` and ``/usr`` under
+DIR (for the tests). Exit code: 0, or 2 for a wrong call.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import socket
+import sys
+from dataclasses import asdict, dataclass, field
+from gettext import gettext as _
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+
+VERSION = "0.1"
+
+# PCI class codes (the upper 16 bits of the class file).
+PCI_DISPLAY = 0x03  # base class: VGA, 3D, other display
+PCI_AUDIO = {0x0401, 0x0403}  # multimedia audio, HD Audio
+PCI_NETWORK_WIRELESS = 0x0280
+PCI_ACCELERATOR = 0x12  # processing accelerators: the Intel NPU
+# The AMD XDNA NPU is a "signal processing controller" (0x1180), like many
+# thermal and monitoring devices, so there the name decides.
+PCI_SIGNAL = 0x1180
+NPU_NAME = re.compile(r"neural|\bnpu\b|\bai engine", re.IGNORECASE)
+# Kernel drivers of NPUs that do not use class 0x12.
+NPU_DRIVERS = {"intel_vpu", "amdxdna"}
+# PCI bridges, host bridges and the like have no user-visible function; a
+# missing driver there is normal and only noise in the report.
+PCI_QUIET_BASES = {0x06, 0x08, 0x05}
+
+FPRINT_HWDB = (
+    "usr/lib/udev/hwdb.d/60-autosuspend-fingerprint-reader.hwdb",
+    "lib/udev/hwdb.d/60-autosuspend-fingerprint-reader.hwdb",
+)
+PCI_IDS = ("usr/share/hwdata/pci.ids", "usr/share/misc/pci.ids")
+USB_IDS = ("usr/share/hwdata/usb.ids", "usr/share/misc/usb.ids")
+# Vendors whose USB devices are fingerprint sensors (libfprint sensors and
+# the ones it does not know yet).
+FPRINT_VENDORS = {"06cb", "27c6", "04f3", "138a", "10a5", "1c7a", "2808", "298d", "147e", "08ff", "5986"}
+EFI_SECURE_BOOT = "SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c"
+
+
+@dataclass
+class Device:
+    kind: str
+    name: str
+    ids: str = ""  # "8086:a7a0"
+    driver: str = ""
+    note: str = ""
+
+
+@dataclass
+class Report:
+    version: str = VERSION
+    system: str = ""
+    kernel: str = ""
+    model: str = ""
+    firmware: str = ""
+    secure_boot: str = ""
+    cpu: str = ""
+    memory_gib: float = 0.0
+    tpm: str = ""
+    devices: list[Device] = field(default_factory=list)
+    no_driver: list[Device] = field(default_factory=list)
+
+
+def read(path: Path) -> str:
+    try:
+        return path.read_text(encoding="utf-8", errors="replace").strip()
+    except OSError:
+        return ""
+
+
+def find(root: Path, candidates: tuple[str, ...]) -> Path | None:
+    for rel in candidates:
+        if (root / rel).is_file():
+            return root / rel
+    return None
+
+
+def load_ids(path: Path | None) -> tuple[dict[str, str], dict[str, str]]:
+    """Vendor and device names of a pci.ids / usb.ids file."""
+    vendors: dict[str, str] = {}
+    devices: dict[str, str] = {}
+    if path is None:
+        return vendors, devices
+    vendor = ""
+    try:
+        lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        return vendors, devices
+    for line in lines:
+        if not line or line.startswith("#"):
+            continue
+        if line.startswith("C "):  # the class list at the end
+            break
+        if not line.startswith("\t"):
+            m = re.match(r"([0-9a-f]{4})\s+(.+)", line)
+            if m:
+                vendor = m.group(1)
+                vendors[vendor] = m.group(2)
+        elif not line.startswith("\t\t") and vendor:
+            m = re.match(r"\t([0-9a-f]{4})\s+(.+)", line)
+            if m:
+                devices[f"{vendor}:{m.group(1)}"] = m.group(2)
+    return vendors, devices
+
+
+def load_fprint_hwdb(path: Path | None) -> dict[str, str]:
+    """USB ids of the libfprint hwdb: "06cb:00bd" -> driver, or "" if unsupported."""
+    known: dict[str, str] = {}
+    if path is None:
+        return known
+    section = ""
+    for line in read(path).splitlines():
+        line = line.strip()
+        if line.startswith("#"):
+            low = line.lower()
+            if "unsupported" in low:
+                section = ""
+            else:
+                m = re.search(r"supported by libfprint driver (\S+)", line, re.IGNORECASE)
+                if m:
+                    section = m.group(1)
+            continue
+        m = re.match(r"usb:v([0-9A-Fa-f]{4})p([0-9A-Fa-f]{4})", line)
+        if m:
+            known[f"{m.group(1).lower()}:{m.group(2).lower()}"] = section
+    return known
+
+
+def driver_of(dev: Path) -> str:
+    link = dev / "driver"
+    try:
+        return os.path.basename(os.readlink(link)) if link.is_symlink() else ""
+    except OSError:
+        return ""
+
+
+def hex_id(text: str) -> str:
+    return text.lower().removeprefix("0x")[-4:]
+
+
+def pci_devices(root: Path, names: tuple[dict[str, str], dict[str, str]]) -> list[tuple[int, Device]]:
+    vendors, devices = names
+    out = []
+    base = root / "sys/bus/pci/devices"
+    if not base.is_dir():
+        return out
+    for dev in sorted(base.iterdir()):
+        vendor, device = hex_id(read(dev / "vendor")), hex_id(read(dev / "device"))
+        try:
+            cls = int(read(dev / "class") or "0", 16) >> 8
+        except ValueError:
+            cls = 0
+        ids = f"{vendor}:{device}"
+        name = devices.get(ids) or vendors.get(vendor) or _("unknown device")
+        if vendors.get(vendor) and devices.get(ids):
+            name = f"{vendors[vendor]} {devices[ids]}"
+        out.append((cls, Device("", name, ids, driver_of(dev))))
+    return out
+
+
+def usb_devices(root: Path, names: tuple[dict[str, str], dict[str, str]]) -> list[Device]:
+    vendors, devices = names
+    out = []
+    base = root / "sys/bus/usb/devices"
+    if not base.is_dir():
+        return out
+    for dev in sorted(base.iterdir()):
+        vendor, product = read(dev / "idVendor").lower(), read(dev / "idProduct").lower()
+        if not vendor:
+            continue
+        ids = f"{vendor}:{product}"
+        # Only the product string, never the "serial" file.
+        name = read(dev / "product") or devices.get(ids) or vendors.get(vendor) or _("unknown device")
+        out.append(Device("", name, ids))
+    return out
+
+
+def cpu_name(root: Path) -> str:
+    text = read(root / "proc/cpuinfo")
+    model = next((line.split(":", 1)[1].strip() for line in text.splitlines() if line.startswith("model name")), "")
+    threads = sum(1 for line in text.splitlines() if line.startswith("processor"))
+    if not model:
+        return _("unknown")
+    return f"{model}, {threads} " + _("threads") if threads else model
+
+
+def memory_gib(root: Path) -> float:
+    m = re.search(r"^MemTotal:\s+(\d+) kB", read(root / "proc/meminfo"), re.MULTILINE)
+    return round(int(m.group(1)) / 1024**2, 1) if m else 0.0
+
+
+def os_name(root: Path) -> str:
+    m = re.search(r'^PRETTY_NAME="?([^"\n]*)"?', read(root / "etc/os-release"), re.MULTILINE)
+    return m.group(1) if m else _("unknown")
+
+
+def model_name(root: Path) -> str:
+    dmi = root / "sys/class/dmi/id"
+    # Never product_serial, board_serial, product_uuid: not read at all.
+    parts = [read(dmi / "sys_vendor"), read(dmi / "product_name"), read(dmi / "product_version")]
+    junk = {"", "to be filled by o.e.m.", "default string", "system product name", "not applicable"}
+    return " ".join(dict.fromkeys(p for p in parts if p.lower() not in junk)) or _("unknown")
+
+
+def firmware(root: Path) -> tuple[str, str]:
+    dmi = root / "sys/class/dmi/id"
+    bios = " ".join(p for p in (read(dmi / "bios_vendor"), read(dmi / "bios_version"), read(dmi / "bios_date")) if p)
+    efi = root / "sys/firmware/efi"
+    kind = "UEFI" if efi.is_dir() else _("BIOS (legacy)")
+    secure = _("unknown")
+    var = efi / "efivars" / EFI_SECURE_BOOT
+    try:
+        data = var.read_bytes()
+        if len(data) >= 5:
+            secure = _("on") if data[4] == 1 else _("off")
+    except OSError:
+        if not efi.is_dir():
+            secure = _("not available")
+    return f"{kind}, {bios}" if bios else kind, secure
+
+
+def tpm(root: Path) -> str:
+    base = root / "sys/class/tpm"
+    if not base.is_dir() or not any(base.iterdir()):
+        return _("none found")
+    dev = min(base.iterdir())
+    major = read(dev / "tpm_version_major")
+    desc = read(dev / "device/description")
+    text = f"TPM {major}.0" if major else "TPM"
+    return f"{text} ({desc})" if desc else text
+
+
+def net_kind_driver(root: Path, cls: str) -> list[tuple[str, str]]:
+    """(driver, pci-or-usb id) of the devices behind /sys/class/<cls>; no names, no MACs."""
+    base = root / "sys/class" / cls
+    out = []
+    if not base.is_dir():
+        return out
+    for iface in sorted(base.iterdir()):
+        if cls == "net" and not (iface / "wireless").exists() and not (iface / "phy80211").exists():
+            continue
+        dev = iface / "device"
+        out.append((driver_of(dev), f"{hex_id(read(dev / 'vendor'))}:{hex_id(read(dev / 'device'))}"))
+    return out
+
+
+def sound_cards(root: Path) -> list[str]:
+    cards = []
+    for line in read(root / "proc/asound/cards").splitlines():
+        m = re.match(r"\s*\d+\s+\[[^\]]*\]:\s*(.+)", line)
+        if m:
+            cards.append(m.group(1).strip())
+    return cards
+
+
+def cameras(root: Path) -> list[str]:
+    base = root / "sys/class/video4linux"
+    if not base.is_dir():
+        return []
+    return sorted({read(v / "name") for v in base.iterdir() if read(v / "name")})
+
+
+def build(root: Path) -> Report:
+    pci_names = load_ids(find(root, PCI_IDS))
+    usb_names = load_ids(find(root, USB_IDS))
+    fprint = load_fprint_hwdb(find(root, FPRINT_HWDB))
+    fw, secure = firmware(root)
+    report = Report(
+        system=os_name(root),
+        kernel=read(root / "proc/sys/kernel/osrelease"),
+        model=model_name(root),
+        firmware=fw,
+        secure_boot=secure,
+        cpu=cpu_name(root),
+        memory_gib=memory_gib(root),
+        tpm=tpm(root),
+    )
+    pci = pci_devices(root, pci_names)
+    for cls, dev in pci:
+        if cls >> 8 == PCI_DISPLAY:
+            dev.kind = "graphics"
+        elif (
+            cls >> 8 == PCI_ACCELERATOR
+            or dev.driver in NPU_DRIVERS
+            or (cls == PCI_SIGNAL and NPU_NAME.search(dev.name))
+        ):
+            dev.kind = "npu"
+        elif cls in PCI_AUDIO:
+            dev.kind = "sound"
+        elif cls == PCI_NETWORK_WIRELESS:
+            dev.kind = "wifi"
+        if dev.kind:
+            report.devices.append(dev)
+        if not dev.driver and cls >> 8 not in PCI_QUIET_BASES:
+            report.no_driver.append(Device("pci", dev.name, dev.ids))
+    seen = {d.ids for d in report.devices}
+    for driver, ids in net_kind_driver(root, "net"):
+        if ids not in seen:
+            report.devices.append(Device("wifi", _("USB or other Wi-Fi adapter"), ids, driver))
+    for driver, _ids in net_kind_driver(root, "bluetooth"):
+        report.devices.append(Device("bluetooth", _("Bluetooth adapter"), "", driver))
+    for card in sound_cards(root):
+        report.devices.append(Device("sound", card, "", "ALSA"))
+    for cam in cameras(root):
+        report.devices.append(Device("camera", cam))
+    for dev in usb_devices(root, usb_names):
+        vendor = dev.ids.split(":")[0]
+        if dev.ids in fprint:
+            driver = fprint[dev.ids]
+            dev.kind = "fingerprint"
+            dev.driver = driver
+            dev.note = _("supported by libfprint") if driver else _("known to libfprint as unsupported")
+            report.devices.append(dev)
+        elif vendor in FPRINT_VENDORS and re.search(r"finger|fp|biometr", dev.name, re.IGNORECASE):
+            dev.kind = "fingerprint"
+            dev.note = _("not in the libfprint list")
+            report.devices.append(dev)
+    return report
+
+
+LABELS = {
+    "graphics": "Graphics",
+    "npu": "NPU",
+    "wifi": "Wi-Fi",
+    "bluetooth": "Bluetooth",
+    "sound": "Sound",
+    "camera": "Camera",
+    "fingerprint": "Fingerprint sensor",
+}
+
+
+def render(report: Report) -> str:
+    lines = [
+        _("Vilna hardware report {version}").format(version=report.version),
+        _("Nothing has been sent. Read it, and paste it into the form only if you want to."),
+        "",
+        f"{_('System')}: {report.system}, {_('kernel')} {report.kernel}",
+        f"{_('Computer')}: {report.model}",
+        f"{_('Firmware')}: {report.firmware}; Secure Boot: {report.secure_boot}",
+        f"{_('Processor')}: {report.cpu}",
+        f"{_('Memory')}: {report.memory_gib} GiB",
+        f"TPM: {report.tpm}",
+    ]
+    for kind, label in LABELS.items():
+        found = [d for d in report.devices if d.kind == kind]
+        if not found:
+            if kind in ("npu", "fingerprint", "camera"):
+                lines.append(f"{_(label)}: {_('none found')}")
+            continue
+        for d in found:
+            extra = ", ".join(
+                p for p in (d.ids, _("driver") + " " + d.driver if d.driver else _("no driver"), d.note) if p
+            )
+            lines.append(f"{_(label)}: {d.name} ({extra})")
+    lines.append("")
+    if report.no_driver:
+        lines.append(_("Devices without a driver:"))
+        lines += [f"  {d.name} ({d.ids})" for d in report.no_driver]
+    else:
+        lines.append(_("Every device has a driver."))
+    return "\n".join(lines) + "\n"
+
+
+def scrub(text: str, secrets: list[str]) -> str:
+    """Replace the computer and user name wherever they appear."""
+    for secret in sorted({s for s in secrets if len(s) >= 3}, key=len, reverse=True):
+        text = re.sub(re.escape(secret), "…", text, flags=re.IGNORECASE)
+    return text
+
+
+def personal_names() -> list[str]:
+    names = [socket.gethostname().split(".")[0]]
+    for var in ("USER", "LOGNAME"):
+        if os.environ.get(var):
+            names.append(os.environ[var])
+    home = os.path.expanduser("~")
+    if home not in ("~", "/", "/root"):
+        names.append(os.path.basename(home))
+    return [n for n in names if n and n.lower() not in {"localhost", "root", "live", "linux"}]
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="vilna-hw-report", description=_("Show the hardware of this computer."))
+    parser.add_argument("--json", action="store_true", help=_("print JSON instead of text"))
+    parser.add_argument("--root", default="/", help=argparse.SUPPRESS)
+    args = parser.parse_args(argv)
+    report = build(Path(args.root))
+    if args.json:
+        text = json.dumps(asdict(report), ensure_ascii=False, indent=2) + "\n"
+    else:
+        text = render(report)
+    sys.stdout.write(scrub(text, personal_names()))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

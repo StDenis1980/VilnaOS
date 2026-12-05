@@ -46,10 +46,10 @@ Requires:       vilna-backgrounds >= 0.1
 # plan format and its validator; Gloxi is the local model of vilna-llm.service
 # (gloxi, vilna-model-default), which the live image has through vilna_base.
 Requires:       vilna-mcp-installer
-# The Herkos screen asks the TPM whether it can keep the disk key
+# The Sandro screen asks the TPM whether it can keep the disk key
 # (tpm2_getcap).
 Requires:       tpm2.0-tools
-# The install engine (vilna-installer-engine, run as root after the Herkos
+# The install engine (vilna-installer-engine, run as root after the Sandro
 # screen): systemd-repart lays out and encrypts the disk, the rest opens,
 # grows and sets up the copied system; sdbootutil runs inside the new one.
 Requires:       btrfsprogs
@@ -71,7 +71,7 @@ Requires:       libtss2-rc0
 Requires:       libtss2-tcti-device0
 # «Screen reader» turns on Orca, as GNOME Settings does.
 Recommends:     orca
-# The Herkos screen reads the recovery key aloud through speech-dispatcher
+# The Sandro screen reads the recovery key aloud through speech-dispatcher
 # instead of giving it to accessibility software (docs/adr/0029).
 Recommends:     python3-speechd
 BuildArch:      noarch
@@ -82,7 +82,7 @@ image. Step 0, the first screen: the main languages of Vilna and
 every other language of the system, the screen reader, and going on with
 the Gloxi assistant or without it; then steps 1-13 as a conversation with
 Gloxi, with the installation plan beside it. Gloxi only fills the plan;
-Herkos's confirmation screen shows every change and the recovery key
+Sandro's confirmation screen shows every change and the recovery key
 of the encrypted disk; then the install engine writes the Vilna disk
 image to the disk (systemd-repart, LUKS2 with the recovery key and TPM2
 or a passphrase), copies the model and sets up the account, and the

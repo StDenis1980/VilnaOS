@@ -266,6 +266,53 @@
   color: #eef1f7;
 }
 
+/* Panel modes (widgetPanel.js): the hidden panel's tab on the left edge,
+   and the compact strip. Their colours are in widgetLook.js. */
+.vilna-widgets-tab {
+  padding: 14px 6px 14px 4px;
+}
+
+.vilna-widgets-tab .vilna-widgets-tab-icon {
+  icon-size: 16px;
+}
+
+.vilna-widgets-tab:hover .vilna-widgets-tab-icon {
+  icon-size: 20px;
+}
+
+/* With big text (120 % and more) the 24 px drawing. */
+.vilna-widgets-tab .vilna-widgets-tab-icon.vilna-widgets-tab-icon-large {
+  icon-size: 24px;
+}
+
+.vilna-widgets-tab:hover .vilna-widgets-tab-icon.vilna-widgets-tab-icon-large {
+  icon-size: 28px;
+}
+
+.vilna-widgets-tab:focus {
+  border: 2px solid #2d6bff;
+}
+
+.vilna-widget.vilna-widgets-strip {
+  padding: 12px 6px;
+  spacing: 10px;
+}
+
+.vilna-widgets-strip:focus {
+  border: 2px solid #2d6bff;
+}
+
+.vilna-widgets-strip-time {
+  font-size: 11pt;
+  font-weight: 800;
+  text-align: center;
+}
+
+.vilna-widgets-strip-line {
+  font-size: 9pt;
+  text-align: center;
+}
+
 .vilna-widget-title {
   font-size: 8pt;
   font-weight: bold;
@@ -285,6 +332,29 @@
 .vilna-widget-time {
   font-size: 40pt;
   font-weight: 800;
+}
+
+/* The other layouts of the clock (lib/clockLayout.js). */
+.vilna-widget-time-medium {
+  font-size: 28pt;
+}
+
+.vilna-widget-time-huge {
+  font-size: 48pt;
+}
+
+.vilna-clock-daynumber {
+  font-size: 40pt;
+  color: #2d6bff; /* accent */
+}
+
+.vilna-dark .vilna-clock-daynumber {
+  color: #6f9bff;
+}
+
+.vilna-clock-dial {
+  width: 76px;
+  height: 76px;
 }
 
 /* The clock card (clockCard.js): a button that opens the Clocks menu,
@@ -346,9 +416,10 @@
 }
 
 .vilna-widget-field {
-  padding: 10px 14px;
+  padding: 8px 12px;
   border-radius: 999px;
   font-size: 10.5pt;
+  border: 2px solid transparent;
 }
 
 .vilna-light .vilna-widget-field {
@@ -361,24 +432,36 @@
   color: #aab4c8;
 }
 
-.vilna-widget-field:hover,
-.vilna-widget-chip:hover {
+/* The field's hint keeps 4.5:1 on the card. */
+.vilna-light .vilna-widget-field .hint-text {
+  color: #4d5d7a;
+}
+
+.vilna-dark .vilna-widget-field .hint-text {
+  color: #aab4c8;
+}
+
+.vilna-widget-field:hover {
   border-color: #2d6bff; /* blue */
 }
 
-.vilna-widget-chips {
-  spacing: 6px;
+.vilna-widget-field:focus {
+  border-color: #2d6bff;
 }
 
-.vilna-widget-chip {
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 9pt;
-  border: 1px solid rgba(19, 33, 58, 0.14);
+.vilna-light .vilna-widget-field:focus {
+  color: #13213a;
 }
 
-.vilna-dark .vilna-widget-chip {
-  border-color: rgba(255, 255, 255, 0.18);
+.vilna-dark .vilna-widget-field:focus {
+  color: #eef1f7;
+}
+
+/* Gloxi's message on its card. */
+.vilna-widget-message {
+  font-size: 10.5pt;
+  font-weight: 600;
+  margin: 2px 0 4px;
 }
 
 .vilna-widget-event {
@@ -445,6 +528,7 @@
 
 .vilna-alert {
   padding: 8px 12px;
+  border: 1px solid transparent; /* a border that only changes colour on hover, so the card does not move */
   border-radius: 12px;
   text-align: left;
 }
@@ -483,7 +567,7 @@
 }
 
 .vilna-alert:hover {
-  border: 1px solid rgba(19, 33, 58, 0.4);
+  border-color: rgba(19, 33, 58, 0.4);
 }
 
 .vilna-alert-title {

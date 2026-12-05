@@ -305,8 +305,8 @@ msgstr "Escrius la frase de contrasenya cada vegada que s'engega l'ordinador."
 msgid "Anyone who has the disk can read your files."
 msgstr "Qualsevol persona que tingui el disc pot llegir els teus fitxers."
 
-msgid "The next screen shows the recovery key; keep it safe."
-msgstr "La pantalla següent mostra la clau de recuperació; guarda-la en un lloc segur."
+msgid "Before the installation starts, the Sandro screen shows the recovery key; keep it safe."
+msgstr "Abans que comenci la instal·lació, la pantalla d'Sandro mostra la clau de recuperació; guarda-la en un lloc segur."
 
 msgid "Your name"
 msgstr "El teu nom"
@@ -332,8 +332,8 @@ msgstr "Què passa amb el disc"
 msgid "Still to do"
 msgstr "Encara per fer"
 
-msgid "The plan is ready. The next screen, from Herkos, shows exactly what will change."
-msgstr "El pla està llest. La pantalla següent, d'Herkos, mostra exactament què canviarà."
+msgid "The plan is ready. The next screen, from Sandro, shows exactly what will change."
+msgstr "El pla està llest. La pantalla següent, d'Sandro, mostra exactament què canviarà."
 
 msgid "Fill in this step."
 msgstr "Completa aquest pas."
@@ -377,7 +377,7 @@ msgstr "Escriu la frase de contrasenya del disc."
 msgid "The disks changed (a disk added or removed?). Choose the disk again."
 msgstr "Els discos han canviat (s'ha afegit o tret un disc?). Torna a triar el disc."
 
-# The summary of the plan and the Herkos confirmation screen (step 12).
+# The summary of the plan and the Sandro confirmation screen (step 12).
 
 msgid "{n} GiB"
 msgstr "{n} GiB"
@@ -556,8 +556,8 @@ msgstr "El pla encara no es pot instal·lar: {message}"
 msgid "Not decided yet: {parts}"
 msgstr "Encara sense decidir: {parts}"
 
-msgid "Herkos"
-msgstr "Herkos"
+msgid "Sandro"
+msgstr "Sandro"
 
 msgid "Confirm the installation"
 msgstr "Confirma la instal·lació"
@@ -583,8 +583,14 @@ msgstr "Atenció"
 msgid "Recovery key"
 msgstr "Clau de recuperació"
 
-msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if the disk does not open by itself: after a change of the hardware or of Secure Boot, or when you forget the passphrase. Nobody else has it, not even Vilna."
-msgstr "Anota aquesta clau o fes-li una foto, i guarda-la lluny de l'ordinador. La necessitaràs si el disc no s'obre sol: després d'un canvi de maquinari o de Secure Boot, o si oblides la frase de contrasenya. Ningú més la té, ni tan sols Vilna."
+msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if the disk does not open by itself: after a change of the hardware or of Secure Boot. Nobody else has it, not even Vilna."
+msgstr "Anota aquesta clau o fes-li una foto, i guarda-la lluny de l'ordinador. La necessitaràs si el disc no s'obre sol: després d'un canvi de maquinari o de Secure Boot. Ningú més la té, ni tan sols Vilna."
+
+msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if the disk does not open by itself: after a change of the hardware or of Secure Boot, or when you forget the start PIN. Nobody else has it, not even Vilna."
+msgstr "Anota aquesta clau o fes-li una foto, i guarda-la lluny de l'ordinador. La necessitaràs si el disc no s'obre sol: després d'un canvi de maquinari o de Secure Boot, o si oblides el PIN d'arrencada. Ningú més la té, ni tan sols Vilna."
+
+msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if you forget the passphrase. Nobody else has it, not even Vilna."
+msgstr "Anota aquesta clau o fes-li una foto, i guarda-la lluny de l'ordinador. La necessitaràs si oblides la frase de contrasenya. Ningú més la té, ni tan sols Vilna."
 
 msgid "To show that you saved it, type the last group of the key (8 letters):"
 msgstr "Per confirmar que l'has guardada, escriu l'últim grup de la clau (8 lletres):"
@@ -622,8 +628,8 @@ msgstr "Primer llegeix els canvis…"
 msgid "The disks changed while this screen was open. Go back and choose the disk again."
 msgstr "Els discos han canviat mentre aquesta pantalla era oberta. Torna enrere i tria el disc una altra vegada."
 
-msgid "This screen is shown by Herkos, not by Gloxi. Gloxi cannot press its buttons."
-msgstr "Aquesta pantalla la mostra Herkos, no Gloxi. Gloxi no en pot prémer els botons."
+msgid "This screen is shown by Sandro, not by Gloxi. Gloxi cannot press its buttons."
+msgstr "Aquesta pantalla la mostra Sandro, no Gloxi. Gloxi no en pot prémer els botons."
 
 msgid "Installing Vilna"
 msgstr "S'està instal·lant Vilna"
@@ -716,8 +722,8 @@ msgstr "Clau de recuperació. Només està dibuixada a la pantalla, perquè altr
 msgid "Read the key aloud"
 msgstr "Llegeix la clau en veu alta"
 
-msgid "Press the button yourself, with the keyboard or the mouse: Herkos does not take presses from other programs."
-msgstr "Prem el botó directament, amb el teclat o el ratolí: Herkos no accepta pulsacions d'altres programes."
+msgid "Press the button yourself, with the keyboard or the mouse: Sandro does not take presses from other programs."
+msgstr "Prem el botó directament, amb el teclat o el ratolí: Sandro no accepta pulsacions d'altres programes."
 
 msgid "Connected to Wi-Fi."
 msgstr "Connectat a la Wi-Fi."

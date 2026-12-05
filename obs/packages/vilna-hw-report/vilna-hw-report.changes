@@ -1,0 +1,6 @@
+-------------------------------------------------------------------
+Fri Dec  4 10:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- First package, 0.1: vilna-hw-report shows the hardware of the
+  computer and its drivers for the alpha testers, without serial
+  numbers, MAC addresses, computer or user name; sends nothing

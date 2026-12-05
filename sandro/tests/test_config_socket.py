@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Where Gloxi finds Sandro: the session socket, or SANDRO_SOCKET (ADR 0025)."""
+
+from pathlib import Path
+
+from sandro.config import socket_path
+
+
+def test_session_socket_by_default(monkeypatch):
+    monkeypatch.delenv("SANDRO_SOCKET", raising=False)
+    monkeypatch.setenv("XDG_RUNTIME_DIR", "/run/user/1000")
+    assert socket_path() == Path("/run/user/1000/vilna/sandro.sock")
+
+
+def test_gloxid_points_at_the_system_sandro(monkeypatch):
+    monkeypatch.setenv("XDG_RUNTIME_DIR", "/run/user/1000")
+    monkeypatch.setenv("SANDRO_SOCKET", "/run/sandro/sandro.sock")
+    assert socket_path() == Path("/run/sandro/sandro.sock")
+
+
+def test_a_relative_sandro_socket_is_ignored(monkeypatch):
+    monkeypatch.setenv("XDG_RUNTIME_DIR", "/run/user/1000")
+    monkeypatch.setenv("SANDRO_SOCKET", "sandro.sock")
+    assert socket_path() == Path("/run/user/1000/vilna/sandro.sock")
+
+
+def test_tilde_can_be_another_persons_home(tmp_path):
+    # gloxid reads the system Sandro's folders for the person it serves (ADR 0025).
+    from sandro.config import load_config
+
+    home = tmp_path / "person"
+    missing = tmp_path / "none.toml"
+    assert load_config(missing, home=home).allowed_roots == (home / "Documents",)
+    cfg = tmp_path / "config.toml"
+    cfg.write_text('allowed_roots = ["~", "~/Desktop", "/srv/x"]\n')
+    assert load_config(cfg, home=home).allowed_roots == (home, home / "Desktop", Path("/srv/x"))

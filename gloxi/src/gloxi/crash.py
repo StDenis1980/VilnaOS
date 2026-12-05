@@ -6,7 +6,7 @@ When Gloxi stops on an unhandled error, it writes a short report to
 offers to add the latest one to the feedback form, where the person sees it.
 
 What a report holds: the Gloxi version, the type of the error and the
-traceback lines from our own packages only (``gloxi``, ``herkos``,
+traceback lines from our own packages only (``gloxi``, ``sandro``,
 ``privacy_gateway``), as ``package/file.py:line in function``. Never the
 error message (it may quote what the person wrote), local variables, other
 packages' frames or full paths.
@@ -27,7 +27,7 @@ from types import TracebackType
 
 from gloxi import __version__
 
-OUR_PACKAGES = ("gloxi", "herkos", "privacy_gateway")
+OUR_PACKAGES = ("gloxi", "sandro", "privacy_gateway")
 MAX_REPORTS = 10
 MAX_FRAMES = 30
 # /feedback offers a report this recent.

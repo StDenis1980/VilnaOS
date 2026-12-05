@@ -1,4 +1,16 @@
 -------------------------------------------------------------------
+Fri Dec  4 19:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.5: the disk password prompt in the person's language and a
+  message when the password was wrong. systemd asks in English and,
+  after a wrong password, asks again without a word (VM test of
+  Build15.30). The installer leaves an empty lang-<code>.png in the
+  theme; the script translates the two systemd prompts (passphrase,
+  passphrase or recovery key) into 14 languages and shows "the
+  password did not work" under the field when the field empties at
+  once and asks again. Without a mark the text stays as it came.
+
+-------------------------------------------------------------------
 Tue Nov 17 12:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.4: the theme places everything again when the screen changes

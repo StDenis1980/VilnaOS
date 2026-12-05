@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<component type="desktop-application">
+  <id>io.github.stdenis1980.MistralVibe</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>Apache-2.0</project_license>
+
+  <name>Mistral Vibe</name>
+  <summary>Coding agent for the terminal by Mistral AI, France; telemetry off in this package</summary>
+  <summary xml:lang="uk">Агент для програмування в терміналі від Mistral AI, Франція; у цьому пакунку без телеметрії</summary>
+
+  <!-- The packager, not the vendor (PR #233). -->
+  <developer id="io.github.stdenis1980">
+    <name>Vilna OS (packaging of Mistral Vibe by Mistral AI)</name>
+    <name xml:lang="uk">Вільна (пакунок Mistral Vibe від Mistral AI)</name>
+  </developer>
+
+  <description>
+    <p>
+      Mistral Vibe is the coding agent of Mistral AI, a company in Paris, France. You describe a task in the terminal, and Vibe reads your project, edits files and runs commands, asking before it changes anything. It works with Mistral's models through an API key, or with a model running on your own computer.
+    </p>
+    <p xml:lang="uk">
+      Mistral Vibe — агент для програмування компанії Mistral AI з Парижа (Франція). Ви описуєте завдання в терміналі, а Vibe читає ваш проєкт, змінює файли й запускає команди, питаючи перед кожною зміною. Працює з моделями Mistral через ключ API або з моделлю на вашому комп'ютері.
+    </p>
+    <p>
+      This package is not made by Mistral AI. It is a wrapper by Vilna OS around the published Vibe release (Apache-2.0). Unlike Vibe's own default, it does not send usage data or crash reports to Mistral: the first start writes enable_telemetry = false to ~/.vibe/config.toml, and you can change it there.
+    </p>
+    <p xml:lang="uk">
+      Цей пакунок зробив не Mistral AI. Це обгортка від системи Вільна навколо опублікованого випуску Vibe (Apache-2.0). На відміну від налаштувань Vibe за замовчуванням, він не надсилає Mistral даних про використання і звітів про збої: перший запуск записує enable_telemetry = false у ~/.vibe/config.toml, і там це можна змінити.
+    </p>
+    <p>
+      A coding agent needs your projects and tools: this package can read and change your home folder and runs the agent's commands in your shell on the system.
+    </p>
+    <p xml:lang="uk">
+      Агентові для програмування потрібні ваші проєкти й інструменти: цей пакунок може читати й змінювати домашню теку і запускає команди агента у вашій оболонці в системі.
+    </p>
+  </description>
+
+  <launchable type="desktop-id">io.github.stdenis1980.MistralVibe.desktop</launchable>
+  <url type="homepage">https://mistral.ai/products/vibe</url>
+  <url type="vcs-browser">https://github.com/StDenis1980/VilnaOS/tree/main/thirdparty/mistral-vibe</url>
+  <url type="bugtracker">https://github.com/StDenis1980/VilnaOS/issues</url>
+
+  <provides>
+    <binary>vilna-vibe</binary>
+  </provides>
+  <supports>
+    <control>keyboard</control>
+  </supports>
+  <!-- Mistral's models are online; a local model works without the internet. -->
+  <recommends>
+    <internet>always</internet>
+  </recommends>
+  <categories>
+    <category>Development</category>
+    <!-- The Artificial Intelligence category of the Vilna store
+         (obs/packages/gnome-software/vilna-store-sections.py). -->
+    <category>ArtificialIntelligence</category>
+  </categories>
+  <keywords>
+    <keyword>AI</keyword>
+    <keyword>agent</keyword>
+    <keyword>coding</keyword>
+    <keyword>terminal</keyword>
+    <keyword>Mistral</keyword>
+    <keyword>Europe</keyword>
+  </keywords>
+  <content_rating type="oars-1.1"/>
+
+  <releases>
+    <release version="3.2.0" date="2026-12-01"/>
+  </releases>
+</component>

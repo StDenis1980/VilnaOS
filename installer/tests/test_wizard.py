@@ -36,12 +36,12 @@ def walk(w, layout="replace"):
     assert w.set_vpn("proton") is None
 
 
-def test_the_simple_path_ends_with_nothing_left_but_the_herkos_screen(tmp_path):
+def test_the_simple_path_ends_with_nothing_left_but_the_sandro_screen(tmp_path):
     w = new_wizard(tmp_path)
     assert w.first_open() == "languages"
     walk(w)
     report = w.report()
-    # The recovery key is saved on the Herkos screen that follows (alpha item 17).
+    # The recovery key is saved on the Sandro screen that follows (alpha item 17).
     assert [p["code"] for p in report["problems"]] == ["recovery_key"]
     assert w.to_do(report) == []
     assert all(w.done(key) for key in wiz.STEPS)
@@ -92,7 +92,7 @@ def test_the_vpn_step_waits_for_the_persons_own_choice(tmp_path):
     assert w.set_vpn("nordvpn")  # the plan refuses it
 
 
-def test_the_herkos_screen_shows_the_vpn_choice_only_when_there_is_one(tmp_path):
+def test_the_sandro_screen_shows_the_vpn_choice_only_when_there_is_one(tmp_path):
     w = new_wizard(tmp_path)
     walk(w)
     _ = start.Texts("uk")
@@ -212,6 +212,22 @@ def test_the_partition_editor_on_an_empty_disk_makes_an_efi_partition(tmp_path):
     assert w.to_do() == []
 
 
+@pytest.mark.parametrize("free_gib", [40.1, 40.4, 40.9])
+def test_the_suggested_system_partition_is_never_under_the_minimum_the_space_holds(free_gib):
+    # VM Build15.30: with 40.4 GiB free the suggestion was 39 GiB, refused on «Save».
+    free = int(free_gib * GiB)
+    disk = {"partitions": [{"id": "p-efi", "kind": "efi", "size": 260 << 20}], "largest_free": free}
+    system = next(r for r in wiz.editor_suggest(disk) if r.use == "system")
+    assert system.size == plans.MIN_SYSTEM <= free
+    assert wiz.editor_problem(wiz.editor_suggest(disk)) is None
+
+
+def test_a_suggestion_in_too_little_space_says_so_at_once():
+    disk = {"partitions": [], "largest_free": 30 * GiB}
+    rows = wiz.editor_suggest(disk)
+    assert wiz.editor_problem(rows) == wiz.PROBLEM_TEXT["too_small"]
+
+
 def test_the_system_partition_is_always_formatted_by_the_editor():
     rows = [wiz.EditorRow("system", "p-win", False), wiz.EditorRow(None, "p-rec", True)]
     assert wiz.editor_partitions(rows) == [{"use": "system", "partition": "p-win", "format": True}]
@@ -229,7 +245,7 @@ def test_a_broken_layout_is_explained_in_the_person_s_language(tmp_path):
 def test_every_problem_the_wizard_can_meet_has_words():
     source = Path(plans.__file__).read_text(encoding="utf-8")
     codes = set(re.findall(r'r\.error\(\s*f?"([a-z_]+)', source))
-    # Codes for parts of the plan the wizard never writes, or the Herkos screen settles.
+    # Codes for parts of the plan the wizard never writes, or the Sandro screen settles.
     other = {
         "not_a_plan",
         "version",
@@ -292,7 +308,7 @@ def test_a_layout_next_to_windows_warns_about_the_bitlocker_key(tmp_path):
     assert any("BitLocker" in t and "ключ відновлення" in t for t in texts)
 
 
-def test_the_herkos_screen_speaks_of_the_bitlocker_key_too(tmp_path):
+def test_the_sandro_screen_speaks_of_the_bitlocker_key_too(tmp_path):
     w = new_wizard(tmp_path, "windows")
     walk(w, layout="manual")
     w.set_partitions(wiz.editor_suggest(w.target()))

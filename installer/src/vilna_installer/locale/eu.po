@@ -305,8 +305,8 @@ msgstr "Pasaesaldia idazten duzu ordenagailua pizten den bakoitzean."
 msgid "Anyone who has the disk can read your files."
 msgstr "Diskoa duen edonork irakur ditzake zure fitxategiak."
 
-msgid "The next screen shows the recovery key; keep it safe."
-msgstr "Hurrengo pantailak berreskuratze-gakoa erakusten du; gorde leku seguruan."
+msgid "Before the installation starts, the Sandro screen shows the recovery key; keep it safe."
+msgstr "Instalazioa hasi aurretik, Sandroren pantailak berreskuratze-gakoa erakusten du; gorde leku seguruan."
 
 msgid "Your name"
 msgstr "Zure izena"
@@ -332,8 +332,8 @@ msgstr "Zer gertatzen da diskoarekin"
 msgid "Still to do"
 msgstr "Egiteko dagoena"
 
-msgid "The plan is ready. The next screen, from Herkos, shows exactly what will change."
-msgstr "Plana prest dago. Hurrengo pantailak, Herkosenak, zehatz erakusten du zer aldatuko den."
+msgid "The plan is ready. The next screen, from Sandro, shows exactly what will change."
+msgstr "Plana prest dago. Hurrengo pantailak, Sandrorenak, zehatz erakusten du zer aldatuko den."
 
 msgid "Fill in this step."
 msgstr "Osatu urrats hau."
@@ -377,7 +377,7 @@ msgstr "Idatzi diskoaren pasaesaldia."
 msgid "The disks changed (a disk added or removed?). Choose the disk again."
 msgstr "Diskoak aldatu dira (disko bat gehitu edo kendu da?). Aukeratu diskoa berriro."
 
-# The summary of the plan and the Herkos confirmation screen (step 12).
+# The summary of the plan and the Sandro confirmation screen (step 12).
 
 msgid "{n} GiB"
 msgstr "{n} GiB"
@@ -556,8 +556,8 @@ msgstr "Plana ezin da oraindik instalatu: {message}"
 msgid "Not decided yet: {parts}"
 msgstr "Oraindik erabaki gabe: {parts}"
 
-msgid "Herkos"
-msgstr "Herkos"
+msgid "Sandro"
+msgstr "Sandro"
 
 msgid "Confirm the installation"
 msgstr "Berretsi instalazioa"
@@ -583,8 +583,14 @@ msgstr "Kontuz"
 msgid "Recovery key"
 msgstr "Berreskuratze-gakoa"
 
-msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if the disk does not open by itself: after a change of the hardware or of Secure Boot, or when you forget the passphrase. Nobody else has it, not even Vilna."
-msgstr "Idatzi gako hau edo atera iezaiozu argazki bat, eta gorde ordenagailutik urrun. Beharko duzu diskoa bere kabuz irekitzen ez bada: hardwarea edo Secure Boot aldatu ondoren, edo pasaesaldia ahazten baduzu. Beste inork ez du, ezta Vilnak ere."
+msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if the disk does not open by itself: after a change of the hardware or of Secure Boot. Nobody else has it, not even Vilna."
+msgstr "Idatzi gako hau edo atera iezaiozu argazki bat, eta gorde ordenagailutik urrun. Beharko duzu diskoa bere kabuz irekitzen ez bada: hardwarea edo Secure Boot aldatu ondoren. Beste inork ez du, ezta Vilnak ere."
+
+msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if the disk does not open by itself: after a change of the hardware or of Secure Boot, or when you forget the start PIN. Nobody else has it, not even Vilna."
+msgstr "Idatzi gako hau edo atera iezaiozu argazki bat, eta gorde ordenagailutik urrun. Beharko duzu diskoa bere kabuz irekitzen ez bada: hardwarea edo Secure Boot aldatu ondoren, edo abioko PINa ahazten baduzu. Beste inork ez du, ezta Vilnak ere."
+
+msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if you forget the passphrase. Nobody else has it, not even Vilna."
+msgstr "Idatzi gako hau edo atera iezaiozu argazki bat, eta gorde ordenagailutik urrun. Pasaesaldia ahazten baduzu beharko duzu. Beste inork ez du, ezta Vilnak ere."
 
 msgid "To show that you saved it, type the last group of the key (8 letters):"
 msgstr "Gorde duzula baieztatzeko, idatzi gakoaren azken taldea (8 letra):"
@@ -622,8 +628,8 @@ msgstr "Irakurri lehenik aldaketak…"
 msgid "The disks changed while this screen was open. Go back and choose the disk again."
 msgstr "Diskoak aldatu dira pantaila hau irekita zegoen bitartean. Itzuli atzera eta aukeratu diskoa berriro."
 
-msgid "This screen is shown by Herkos, not by Gloxi. Gloxi cannot press its buttons."
-msgstr "Pantaila hau Herkosek erakusten du, ez Gloxik. Gloxik ezin ditu bere botoiak sakatu."
+msgid "This screen is shown by Sandro, not by Gloxi. Gloxi cannot press its buttons."
+msgstr "Pantaila hau Sandrok erakusten du, ez Gloxik. Gloxik ezin ditu bere botoiak sakatu."
 
 msgid "Installing Vilna"
 msgstr "Vilna instalatzen"
@@ -716,8 +722,8 @@ msgstr "Berreskuratze-gakoa. Pantailan marraztuta dago soilik, beste programek i
 msgid "Read the key aloud"
 msgstr "Irakurri gakoa ozen"
 
-msgid "Press the button yourself, with the keyboard or the mouse: Herkos does not take presses from other programs."
-msgstr "Sakatu botoia zeuk, teklatuarekin edo saguarekin: Herkosek ez ditu onartzen beste programen sakatzeak."
+msgid "Press the button yourself, with the keyboard or the mouse: Sandro does not take presses from other programs."
+msgstr "Sakatu botoia zeuk, teklatuarekin edo saguarekin: Sandrok ez ditu onartzen beste programen sakatzeak."
 
 msgid "Connected to Wi-Fi."
 msgstr "Wi-Fi sarera konektatuta."

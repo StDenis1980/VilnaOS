@@ -10,9 +10,9 @@ test('the Gloxi window', () => {
     assert.equal(windowRole(['IO.GITHUB.STDENIS1980.GLOXI']), 'gloxi');
 });
 
-test('the Herkos dialog is not mistaken for Gloxi', () => {
-    assert.equal(windowRole([`${GLOXI_APP_ID}.HerkosDialog`]), 'herkos-dialog');
-    assert.equal(windowRole(['io.github.stdenis1980.Herkos.Dialog']), 'herkos-dialog');
+test('the Sandro dialog is not mistaken for Gloxi', () => {
+    assert.equal(windowRole([`${GLOXI_APP_ID}.SandroDialog`]), 'sandro-dialog');
+    assert.equal(windowRole(['io.github.stdenis1980.Sandro.Dialog']), 'sandro-dialog');
 });
 
 test('other windows and prefixes are left alone', () => {
@@ -23,10 +23,10 @@ test('other windows and prefixes are left alone', () => {
     assert.equal(windowRole(undefined), null);
 });
 
-test('Gloxi follows the setting, Herkos is always above', () => {
+test('Gloxi follows the setting, Sandro is always above', () => {
     assert.equal(wantsAbove('gloxi', {gloxiKeepAbove: true}), true);
     assert.equal(wantsAbove('gloxi', {gloxiKeepAbove: false}), false);
-    assert.equal(wantsAbove('herkos-dialog', {gloxiKeepAbove: false}), true);
+    assert.equal(wantsAbove('sandro-dialog', {gloxiKeepAbove: false}), true);
     assert.equal(wantsAbove(null, {gloxiKeepAbove: true}), false);
 });
 

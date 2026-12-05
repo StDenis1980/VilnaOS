@@ -1,4 +1,98 @@
 -------------------------------------------------------------------
+Sat Dec  5 12:50:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.27: the weather card makes the network session on first use as well,
+  so that nothing going wrong while the cards are built can leave the
+  forecast without it; when there is no forecast the line says why
+  (for example «Sagunto · No forecast yet (HTTP 503)»). The weather sky no
+  longer starts again when the card changes by a few pixels (a warning's
+  border on hover used to make the animation jump).
+
+-------------------------------------------------------------------
+Fri Dec  4 15:40:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.26: desktop widgets, stage 4: five layouts of the clock card
+  (clock-layout, mockup agreed by Denys 4.12.2026): big (as before),
+  row (a smaller time with the weekday and the date beside it), dial
+  (a drawn dial with hands), time (only the time, very large, without
+  the alarm and zones) and date (the day of the month in the accent
+  colour first). clock-seconds adds the seconds, and a second hand to
+  the dial. A layout and a seconds switch in the clock group of the
+  settings, in the 15 languages.
+
+-------------------------------------------------------------------
+Fri Dec  4 14:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.25: desktop widgets, stage 3: the modes of the panel (decisions of
+  Denys, 4.12.2026). widgets-mode: always (on the desktop under the
+  windows; widgets-above-windows draws it over them), hidden (only a
+  «tiles» tab on the left edge, with the panel's own background) and
+  compact (a narrow strip with the time, the weather, the next event
+  and Копії, which windows keep clear of). The tab, the strip or
+  Super+W (widgets-key) slide the panel out over the windows and give
+  it the keyboard; Escape or a click outside puts it back.
+  widgets-reveal-on-hover opens it when the pointer reaches the tab or
+  the strip. A «Panel» group in the settings, in the 15 languages.
+
+-------------------------------------------------------------------
+Fri Dec  4 13:45:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.24: the dock button «Show Apps» is called «Apps», in Ukrainian
+  «Програми» (decision of Denys, 2.12.2026, ADR 0037), in the 15
+  languages of Vilna; the store itself becomes «Крамниця». The label
+  and the accessible name change in GNOME's dash and in Dash to Dock;
+  «Unpin» while dragging and other languages keep GNOME's words.
+
+-------------------------------------------------------------------
+Fri Dec  4 11:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.23: desktop widgets, stage 2: the look (request of Denys,
+  4.12.2026). New keys: widgets-font, widgets-clock-font,
+  widgets-text-scale (80-140 %), widgets-card-transparency and
+  widgets-panel-transparency (each on its own), widgets-border (none,
+  thin, accent), widgets-corners (square, round, extra) and
+  widgets-width (narrow, normal, wide). widgetLook.js writes a
+  stylesheet from them, as dockLook.js does for the dock. From 50 %
+  transparency text gets a halo in the colour of the glass. The «Look»
+  group in the settings, in the 15 languages of Vilna. dockLook.js no
+  longer loads its stylesheet twice when the theme changes.
+
+-------------------------------------------------------------------
+Fri Dec  4 08:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.22: desktop widgets, stage 1 (request of Denys, 4.12.2026). Every
+  card can be turned off (widget-clock, widget-gloxi, widget-calendar,
+  weather, widget-backup) and the order changed (widgets-order): a
+  «Cards» list in the settings with switches, Up/Down buttons and
+  dragging. A right click on the column (or Menu, Shift+F10) offers
+  «Set up the widgets…». The Gloxi card loses its ready-made questions:
+  it shows Gloxi's last notification, else a greeting (in the morning
+  with the next event and the weather), and a field whose question goes
+  to the Gloxi side panel. Words in the 15 languages of Vilna.
+
+-------------------------------------------------------------------
+Wed Dec  2 18:45:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.21: icons follow the light or dark style (request of Denys,
+  2.12.2026). GNOME keeps one icon theme for both styles; the extension
+  sets the Vilna theme of the pair that matches Settings ▸ Appearance:
+  Vilna-Classic or Vilna-Classic-Dark, Vilna-Contrast or
+  Vilna-Contrast-Dark (vilna-icon-theme 0.3). Another icon theme is
+  left alone. New «Icons» page in the Vilna settings: style (classic,
+  high contrast, flat) and «High contrast with Accessibility», which
+  uses the contrast icons when High Contrast is on, in the 15 languages
+  of Vilna. Keys icon-style and icons-follow-high-contrast.
+
+-------------------------------------------------------------------
+Wed Dec  2 18:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.20: a dragged window no longer leaves a trail behind it. The
+  rubber window effect bends the picture up to 40 px past the window,
+  but the area the Shell repainted was only the window's own box, so
+  the bent edges stayed on the screen (Denys, 2026-12-02). The effect
+  now widens that area by the same 40 px.
+
+-------------------------------------------------------------------
 Tue Dec  1 22:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.19: the «Fingerprint» page has a switch that lets a key sealed

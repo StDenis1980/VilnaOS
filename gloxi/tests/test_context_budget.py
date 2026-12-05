@@ -462,8 +462,8 @@ def test_budget_smaller_than_the_system_prompt_is_too_long():
 def test_too_long_notice_exists_in_every_language(lang: str):
     text = too_long_notice(lang)
     assert text
-    assert "Herkos" not in text
-    assert "herkos" not in text.lower()
+    assert "Sandro" not in text
+    assert "sandro" not in text.lower()
     # Each language has its own wording; English is the gettext key.
     if lang == "en":
         assert text == TOO_LONG

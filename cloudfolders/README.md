@@ -19,7 +19,7 @@
 
 **Gloxi** керує теками через MCP-сервер [`mcp/cloudfolders`](../mcp/cloudfolders/) і Sandro: стан і перелік тек — R1, «тримати на пристрої», ліміт кешу, пауза — R2, прибрати копію з пристрою, вимкнути теку чи синхронізувати теки збірки — R3 з підтвердженням людини. Вхід в акаунт і очищення кешу робить лише людина.
 
-**Вхід** — кнопка «Увійти…» у вікні (або `vilna-cloud-folders sign-in`): спершу вхід для тек на вимогу (`rclone config create`, сторінка відкривається в браузері сама), потім для тек на пристрої (`onedrive --auth-files`: браузер показує порожню сторінку, її адресу людина вставляє у вікно). Токени пишуть самі програми у файли з правами лише для людини; панель їх не читає.
+**Вхід** — кнопка «Увійти…» у вікні (або `vilna-cloud-folders sign-in`). Через застосунок Tinta Drive у каталозі Microsoft Entra пакета Tinta Office (`VILNA_APP_ID` у `oauth.py`; змінна `VILNA_CLOUD_APP_ID` підставляє інший для перевірки) людина входить один раз: вікно відкриває сторінку Microsoft, саме приймає відповідь на `http://localhost` (PKCE, без секрету) і дає `rclone` і `onedrive` кожному свій токен; `onedrive` отримує той самий `application_id`. Якщо ID порожній, кожна програма входить окремо: `rclone config create`, потім `onedrive --auth-files`, де адресу порожньої сторінки людина вставляє у вікно. Токени пишуться у файли з правами лише для людини і нікуди не передаються.
 
 Пакети: `vilna-cloudfolders` і `vilna-mcp-cloudfolders` ([`../obs/packages/`](../obs/packages/)), обидва в складі образу.
 
@@ -31,6 +31,7 @@
 
 ```sh
 cd cloudfolders
+uv venv --system-site-packages   # вікну потрібен системний PyGObject (python3-gobject)
 uv sync
 uv run vilna-cloud-folders account add onedrive --name "OneDrive"
 uv run vilna-cloud-folders sign-in            # браузер: вхід для обох програм

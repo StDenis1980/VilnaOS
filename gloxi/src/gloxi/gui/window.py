@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import os
 import signal
 import sys
 import threading
@@ -16,7 +17,7 @@ gi.require_version("Adw", "1")
 gi.require_version("Pango", "1.0")
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango  # noqa: E402
 
-from gloxi import ai_notice, crash  # noqa: E402
+from gloxi import ai_notice, crash, lang_hint  # noqa: E402
 from gloxi.backup_intro import BackupIntro, backup_intro  # noqa: E402
 from gloxi.chat import Conversation  # noqa: E402
 from gloxi.config import ConfigError, check_addresses, load_settings  # noqa: E402
@@ -34,18 +35,18 @@ from gloxi.gui.input import MessageInput  # noqa: E402
 from gloxi.gui.panel import OwlState, OwlStates, PanelPrefs  # noqa: E402
 from gloxi.gui.remote import RemoteController, ServiceError  # noqa: E402
 from gloxi.gui.shortcuts import FALLBACK_COMMAND, GlobalShortcut  # noqa: E402
-from gloxi.herkos_local import (  # noqa: E402
-    LocalHerkos,
-    add_folder,
-    allowed_folders,
-    remove_folder,
-    start_if_needed,
-)
 from gloxi.i18n import setup  # noqa: E402
 from gloxi.llm import ChatClient  # noqa: E402
 from gloxi.privacy import guard_factory  # noqa: E402
 from gloxi.programs import Program, Programs, programs  # noqa: E402
 from gloxi.router import Router  # noqa: E402
+from gloxi.sandro_local import (  # noqa: E402
+    LocalSandro,
+    add_folder,
+    allowed_folders,
+    remove_folder,
+    start_if_needed,
+)
 from gloxi.service import service_socket  # noqa: E402
 from gloxi.tools import file_tools  # noqa: E402
 from gloxi.voice import session as voice_session  # noqa: E402
@@ -163,15 +164,15 @@ class ChatWindow(Adw.ApplicationWindow):
         self.model_switch.add_css_class("vilna-model-switch")
         self.model_switch.update_property([Gtk.AccessibleProperty.LABEL], [_("Model")])
         self._fill_model_switch()
-        # Only with the Herkos bundled in the Flatpak: the folders it may use.
-        self.herkos: LocalHerkos | None = None
+        # Only with the Sandro bundled in the Flatpak: the folders it may use.
+        self.sandro: LocalSandro | None = None
         self.tools = None
         self.folders_button = Gtk.Button(
             icon_name="folder-symbolic", tooltip_text=_("Folders Gloxi may use"), visible=False
         )
         self.folders_button.connect("clicked", self._on_folders)
         header.pack_end(self.folders_button)
-        # Programs from the catalogue, once Herkos says there are any (ADR 0017, step 6).
+        # Programs from the catalogue, once Sandro says there are any (ADR 0017, step 6).
         self.programs: Programs | None = None
         self.programs_button = Gtk.Button(
             icon_name="view-app-grid-symbolic", tooltip_text=_("Programs for Gloxi"), visible=False
@@ -832,10 +833,10 @@ class ChatWindow(Adw.ApplicationWindow):
         line.add_css_class("vilna-system-line")
         self._add_message(line)
 
-    # -- folders (bundled Herkos) -----------------------------------------------
+    # -- folders (bundled Sandro) -----------------------------------------------
 
-    def enable_folders(self, herkos: LocalHerkos, tools) -> None:
-        self.herkos, self.tools = herkos, tools
+    def enable_folders(self, sandro: LocalSandro, tools) -> None:
+        self.sandro, self.tools = sandro, tools
         self.folders_button.set_visible(True)
 
     def _on_folders(self, *_args) -> None:
@@ -844,7 +845,7 @@ class ChatWindow(Adw.ApplicationWindow):
         self._folders_group = Adw.PreferencesGroup(
             description=_(
                 "Gloxi sees only the folders you choose here, and every action in them "
-                "goes through Herkos, which asks you first."
+                "goes through Sandro, which asks you first."
             )
         )
         add = Gtk.Button(label=_("Add folder…"), valign=Gtk.Align.CENTER)
@@ -898,19 +899,19 @@ class ChatWindow(Adw.ApplicationWindow):
 
         def job() -> None:
             try:
-                self.herkos.restart()
+                self.sandro.restart()
             except Exception as exc:  # noqa: BLE001 - shown to the person
-                self.show_error(_("Herkos could not restart: {why}").format(why=exc))
+                self.show_error(_("Sandro could not restart: {why}").format(why=exc))
                 return
             if self.tools is not None:
                 self.tools.set_roots(folders)
 
         threading.Thread(target=job, daemon=True).start()
 
-    # -- programs for Gloxi (Herkos keeps the switches) --------------------------
+    # -- programs for Gloxi (Sandro keeps the switches) --------------------------
 
     def enable_programs(self, programs: Programs) -> None:
-        """Show the button if Herkos lists any catalogue program; asked off the UI thread."""
+        """Show the button if Sandro lists any catalogue program; asked off the UI thread."""
         self.programs = programs
 
         def job() -> None:
@@ -936,13 +937,13 @@ class ChatWindow(Adw.ApplicationWindow):
         page = Adw.PreferencesPage()
         self._programs_group = Adw.PreferencesGroup(
             description=_(
-                "Gloxi can use only the programs you turn on here. Herkos asks you "
+                "Gloxi can use only the programs you turn on here. Sandro asks you "
                 "before turning one on, and every action still goes through it."
             )
         )
         self._hidden_group = Adw.PreferencesGroup(
             title=_("Actions hidden from Gloxi"),
-            description=_("Herkos found something suspicious in how the program describes them."),
+            description=_("Sandro found something suspicious in how the program describes them."),
             visible=False,
         )
         page.add(self._programs_group)
@@ -994,23 +995,23 @@ class ChatWindow(Adw.ApplicationWindow):
         def job() -> None:
             change = programs.set(program.tool, on)
             if change.error:
-                self.show_error(_("Herkos could not change it: {why}").format(why=change.error))
+                self.show_error(_("Sandro could not change it: {why}").format(why=change.error))
             elif change.refused:
-                self.show_note(_("Not turned on: you said no in the Herkos window."))
-            elif change.restart_needed and self.herkos is not None:
-                self._restart_herkos()
+                self.show_note(_("Not turned on: you said no in the Sandro window."))
+            elif change.restart_needed and self.sandro is not None:
+                self._restart_sandro()
             elif change.restart_needed:
-                self.show_note(_("It starts the next time Herkos starts."))
+                self.show_note(_("It starts the next time Sandro starts."))
             GLib.idle_add(lambda: self._load_programs() and False)
 
         threading.Thread(target=job, daemon=True).start()
 
-    def _restart_herkos(self) -> None:
-        """The Herkos in the Flatpak starts the program it just turned on."""
+    def _restart_sandro(self) -> None:
+        """The Sandro in the Flatpak starts the program it just turned on."""
         try:
-            self.herkos.restart()
+            self.sandro.restart()
         except Exception as exc:  # noqa: BLE001 - shown to the person
-            self.show_error(_("Herkos could not restart: {why}").format(why=exc))
+            self.show_error(_("Sandro could not restart: {why}").format(why=exc))
             return
         if self.tools is not None:
             self.tools.set_roots(allowed_folders())
@@ -1180,7 +1181,7 @@ class ChatWindow(Adw.ApplicationWindow):
             words.append(heading)
             for w in view.warnings:
                 words.append(Gtk.Label(label=w, xalign=0, wrap=True))
-            strict = _("Herkos checks Gloxi's next actions more strictly.")
+            strict = _("Sandro checks Gloxi's next actions more strictly.")
             words.append(Gtk.Label(label=strict, xalign=0, wrap=True))
             warn.append(words)
             box.append(warn)
@@ -1342,7 +1343,7 @@ class GloxiApp(Adw.Application):
         style.install()  # Vilna's colours and components (docs/design/style)
         sock = service_socket()
         if sock.exists():
-            # Vilna: the conversation, the models and Herkos are gloxid's.
+            # Vilna: the conversation, the models and Sandro are gloxid's.
             window = ChatWindow(
                 self, None, shell=vilna_shell.connect(), prefs=panel.load_prefs(), service=sock
             )
@@ -1352,9 +1353,16 @@ class GloxiApp(Adw.Application):
         cloud = ChatClient(settings.cloud) if settings.cloud else None
         self._clients = [c for c in (local, cloud) if c]
         router = Router(local, cloud, settings.router, guard_factory=guard_factory(settings.router))
-        self._herkos = start_if_needed(settings.tools_enabled)
+        self._sandro = start_if_needed(settings.tools_enabled)
         self._tools = file_tools(settings.tools_enabled, picker=settings.tools_picker)
-        conversation = Conversation(router, settings.system_prompt, tools=self._tools)
+        conversation = Conversation(
+            router,
+            settings.system_prompt,
+            tools=self._tools,
+            help_mode=settings.chat_help,
+            language_hint=settings.chat_language_hint,
+            ui_lang=lang_hint.ui_language(os.environ),
+        )
         self._intro = backup_intro(settings.tools_enabled)
         self._vpn = vpn_intro(settings.tools_enabled)
         window = ChatWindow(
@@ -1365,8 +1373,8 @@ class GloxiApp(Adw.Application):
             prefs=panel.load_prefs(),
             vpn=self._vpn,
         )
-        if self._herkos is not None:
-            window.enable_folders(self._herkos, self._tools)
+        if self._sandro is not None:
+            window.enable_folders(self._sandro, self._tools)
         catalogue = programs(settings.tools_enabled)
         if catalogue is not None:
             window.enable_programs(catalogue)
@@ -1396,8 +1404,8 @@ class GloxiApp(Adw.Application):
             self._model_setup.stop()
         if getattr(self, "_voice", None):
             self._voice.stop()
-        if getattr(self, "_herkos", None):
-            self._herkos.stop()
+        if getattr(self, "_sandro", None):
+            self._sandro.stop()
         Adw.Application.do_shutdown(self)
 
 
@@ -1419,7 +1427,7 @@ def main(argv: list[str] | None = None) -> int:
     crash.install()
     GLib.set_application_name("Gloxi")
     app = GloxiApp()
-    # Closing the terminal or `kill` must stop the model and Herkos too:
+    # Closing the terminal or `kill` must stop the model and Sandro too:
     # quitting runs do_shutdown, which stops them.
     for signum in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT):
         GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signum, _quit, app)

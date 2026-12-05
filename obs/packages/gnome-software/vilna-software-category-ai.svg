@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- The icon of the Artificial Intelligence category in the Vilna store
+     (vilna-store-sections.py): a chat bubble with a four-point spark, drawn
+     for Vilna in the 128px style of GNOME Software's category icons. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bubble" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#deddda"/>
+    </linearGradient>
+    <linearGradient id="spark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#62a0ea"/>
+      <stop offset="1" stop-color="#9141ac"/>
+    </linearGradient>
+  </defs>
+  <path d="M 28 20 H 100 C 108.8 20 116 27.2 116 36 V 80 C 116 88.8 108.8 96 100 96 H 56 L 34 114 V 96 H 28 C 19.2 96 12 88.8 12 80 V 36 C 12 27.2 19.2 20 28 20 Z" fill="#c0bfbc"/>
+  <path d="M 28 16 H 100 C 108.8 16 116 23.2 116 32 V 76 C 116 84.8 108.8 92 100 92 H 56 L 34 110 V 92 H 28 C 19.2 92 12 84.8 12 76 V 32 C 12 23.2 19.2 16 28 16 Z" fill="url(#bubble)"/>
+  <path d="M 64 26 C 66 42 70 48 86 54 C 70 60 66 66 64 82 C 62 66 58 60 42 54 C 58 48 62 42 64 26 Z" fill="url(#spark)"/>
+  <path d="M 92 28 C 93 34 94 35 100 36 C 94 37 93 38 92 44 C 91 38 90 37 84 36 C 90 35 91 34 92 28 Z" fill="#9141ac"/>
+</svg>

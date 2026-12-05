@@ -11,7 +11,7 @@
 Name:           vilna-mcp-apps
 Version:        0.1.0~dev0
 Release:        0
-Summary:        Herkos's tool for finding, installing and removing Flatpak apps
+Summary:        Sandro's tool for finding, installing and removing Flatpak apps
 License:        Apache-2.0
 URL:            https://github.com/StDenis1980/VilnaOS
 Source0:        %{name}-%{version}.tar.gz
@@ -40,8 +40,8 @@ The MCP server "programs" of Vilna OS (ADR 0012) finds apps on Flathub and
 in Vilna's own Flatpak repository, describes them (developer, verification,
 licence, size, Flatpak permissions) and installs, updates and removes them
 through libflatpak. Apps from «Рекомендовано Vilna» come first. It cannot
-add a source of apps or install from a file. Only Herkos starts it
-(vilna-mcp-apps@.service in the herkos package), as the system user
+add a source of apps or install from a file. Only Sandro starts it
+(vilna-mcp-apps@.service in the sandro package), as the system user
 vilna-apps, whom polkit lets install, update and remove apps from Flathub
 and Vilna only. The second server, vilna-mcp-launcher, opens an installed
 app for the person.

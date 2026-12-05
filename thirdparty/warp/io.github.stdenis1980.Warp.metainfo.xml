@@ -49,6 +49,8 @@
   <categories>
     <category>System</category>
     <category>TerminalEmulator</category>
+    <!-- The Artificial Intelligence category of the Vilna store (vilna-store-sections.py). -->
+    <category>ArtificialIntelligence</category>
   </categories>
   <content_rating type="oars-1.1"/>
 

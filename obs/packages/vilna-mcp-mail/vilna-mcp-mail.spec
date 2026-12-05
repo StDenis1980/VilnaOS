@@ -11,7 +11,7 @@
 Name:           vilna-mcp-mail
 Version:        0.1.0~dev0
 Release:        0
-Summary:        Herkos's tool for the mail of GNOME Online Accounts
+Summary:        Sandro's tool for the mail of GNOME Online Accounts
 License:        Apache-2.0
 URL:            https://github.com/StDenis1980/VilnaOS
 Source0:        %{name}-%{version}.tar.gz
@@ -33,9 +33,9 @@ BuildArch:      noarch
 %description
 The MCP server "mail" of Vilna OS (ADR 0030) reads the mail of the accounts
 in GNOME Online Accounts over IMAP, saves drafts and sends over SMTP, only
-over encrypted connections. Herkos asks the person before every message
+over encrypted connections. Sandro asks the person before every message
 that goes out, showing all of it.
-Only Herkos starts it (vilna-mcp-mail@.service in the herkos package),
+Only Sandro starts it (vilna-mcp-mail@.service in the sandro package),
 as the person.
 
 %prep

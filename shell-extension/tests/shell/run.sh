@@ -27,6 +27,9 @@ extensions=$work/home/.local/share/gnome-shell/extensions
 mkdir -p "$extensions"
 cp -r "$extension" "$here/vilna-test@vilna.test" "$extensions/"
 glib-compile-schemas --strict "$extensions/vilna@stdenis1980.github.io/schemas"
+# The Vilna icon themes, so the extension can switch between them.
+mkdir -p "$work/home/.local/share/icons"
+cp -r "$here/../../../docs/design/icons/system/"Vilna* "$work/home/.local/share/icons/"
 
 if [[ $mode == gdm ]]; then
     gjs -m "$here/localed.js" >"$work/localed.log" 2>&1 &
@@ -59,12 +62,15 @@ dbus-run-session -- bash -c '
     gnome-shell "${args[@]}" >"$HOME/shell.log" 2>&1 &
     shell=$!
     windows=no
-    for _ in $(seq 900); do
+    # 90 s, and more with the pictures for the design review.
+    steps=900
+    [[ -n ${VILNA_TEST_SHOTS:-} ]] && steps=2400
+    for _ in $(seq $steps); do
         grep -qs "^END" "$VILNA_TEST_OUT" && break
         # The helper asks for the windows once the Shell-only checks are done.
         if [[ $windows == no && -e $VILNA_TEST_OUT.windows ]]; then
             windows=yes
-            for app in io.github.stdenis1980.Gloxi:plain io.github.stdenis1980.Gloxi.HerkosDialog:plain org.example.Other:password; do
+            for app in io.github.stdenis1980.Gloxi:plain io.github.stdenis1980.Gloxi.SandroDialog:plain org.example.Other:password; do
                 WAYLAND_DISPLAY=wayland-0 GDK_BACKEND=wayland GSK_RENDERER=cairo \
                     gjs -m "$VILNA_TEST_HERE/window.js" "${app%%:*}" "${app##*:}" >/dev/null 2>&1 &
             done

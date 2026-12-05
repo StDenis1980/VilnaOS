@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Action cards: what Gloxi did through Herkos, as a card in the conversation.
+"""Action cards: what Gloxi did through Sandro, as a card in the conversation.
 
 A card is plain data (``ToolOutcome.card()``), so the system service gloxid
 can send it to the window as JSON. This module turns it into what the
@@ -14,7 +14,7 @@ from gettext import gettext as _
 
 from gloxi.i18n import N_
 
-# What Keros found, by rule id (herkos.keros and herkos-core keros.rs use the
+# What Keros found, by rule id (sandro.keros and sandro-core keros.rs use the
 # same ids), as the person reads it. An unknown rule shows its English text.
 KEROS_RULES = {
     "override": N_("It asks Gloxi to ignore its instructions."),
@@ -26,7 +26,7 @@ KEROS_RULES = {
     "model": N_("The check on this computer found text addressed to Gloxi."),
 }
 
-# What Keros found, by rule id (herkos.keros and herkos-core keros.rs use the
+# What Keros found, by rule id (sandro.keros and sandro-core keros.rs use the
 # same ids), as the person reads it. An unknown rule shows its English text.
 KEROS_RULES = {
     "override": N_("It asks Gloxi to ignore its instructions."),

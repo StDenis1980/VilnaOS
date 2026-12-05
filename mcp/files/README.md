@@ -4,10 +4,10 @@ MCP-сервер «файли» для Gloxi: список, пошук, чита
 
 Операція `restore_snapshot` повертає файли зі знімка Mitos домашньої теки (`~/.snapshots/<N>/snapshot`, [ADR 0026](../../docs/adr/0026-mitos-btrfs-snapshots.md)): змінені й видалені — з того знімка, створені — видаляє, а файл, який людина змінила вже після дії (не збігається зі знімком `post`), не чіпає і повертає в `skipped`. Власної копії вона не робить: перед нею системний Sandro сам бере знімок. Теки `.snapshots` для інших операцій заборонені.
 
-У Vilna сервер запускає лише Sandro, а не Gloxi: Sandro вирішує, чи можна виконати дію (маніфест `herkos/src/herkos/manifests/org.vilna.mcp.files.toml`), а сервер ще раз перевіряє, що шлях усередині дозволених папок.
+У Vilna сервер запускає лише Sandro, а не Gloxi: Sandro вирішує, чи можна виконати дію (маніфест `sandro/src/sandro/manifests/org.vilna.mcp.files.toml`), а сервер ще раз перевіряє, що шлях усередині дозволених папок.
 
 ```sh
-uv run vilna-mcp-files --root ~/Documents --backup-dir ~/.local/state/herkos/backups/files
+uv run vilna-mcp-files --root ~/Documents --backup-dir ~/.local/state/sandro/backups/files
 ```
 
 Транспорт — MCP через stdio (JSON-RPC 2.0, одне повідомлення на рядок). Ліцензія Apache-2.0 (див. [`../LICENSE`](../LICENSE)).

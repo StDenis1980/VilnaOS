@@ -11,7 +11,7 @@
 Name:           vilna-mcp-backup
 Version:        0.1.0~dev0
 Release:        0
-Summary:        Herkos's tool for the person's encrypted backups
+Summary:        Sandro's tool for the person's encrypted backups
 License:        Apache-2.0
 URL:            https://github.com/StDenis1980/VilnaOS
 Source0:        %{name}-%{version}.tar.gz
@@ -27,10 +27,10 @@ Recommends:     vilna-backup
 BuildArch:      noarch
 
 %description
-The MCP server "backup" of Vilna OS lets Gloxi, through Herkos, see the
+The MCP server "backup" of Vilna OS lets Gloxi, through Sandro, see the
 state of the encrypted backups, list them, start a backup now and restore
-into a new empty folder. It never sees the repository password. Only Herkos
-starts it (vilna-mcp-backup@.service in the herkos package), as the person.
+into a new empty folder. It never sees the repository password. Only Sandro
+starts it (vilna-mcp-backup@.service in the sandro package), as the person.
 
 %prep
 %autosetup -p1

@@ -59,6 +59,31 @@ name = "acme"
 type = "A"
 values = ["217.160.125.31"]
 
+# Vilna Chat test server (ADR 0019): our VPS at Axarnet, Valencia. ESS
+# Community: Synapse at matrix, sign-in (MAS) at account, web client at chat,
+# calls (Element Call, MatrixRTC) at mrtc. Matrix IDs are @name:vilnaos.com,
+# delegated from the apex through /.well-known/matrix/. Registration is closed
+# until the pilot; this is not a public service yet.
+[[rrset]]
+name = "matrix"
+type = "A"
+values = ["84.246.213.250"]
+
+[[rrset]]
+name = "account"
+type = "A"
+values = ["84.246.213.250"]
+
+[[rrset]]
+name = "chat"
+type = "A"
+values = ["84.246.213.250"]
+
+[[rrset]]
+name = "mrtc"
+type = "A"
+values = ["84.246.213.250"]
+
 # Mail: mailbox.org (business/mail/mailbox-org-plan.md in the project files).
 [[rrset]]
 name = ""
@@ -75,7 +100,13 @@ values = [
 # (-all, pentest wave B, 2026-12-01). tools/site_dns.py check holds it there.
 name = ""
 type = "TXT"
-values = ["v=spf1 include:mailbox.org -all"]
+# The second value is Google Search Console's proof that the domain is ours
+# (Domain property, 2026-12-04); Bing imports the site from there. Keep it
+# while we use them.
+values = [
+  "v=spf1 include:mailbox.org -all",
+  "google-site-verification=ECoJC6Pke2zv0mPeT0c8geJFHpwLKl3TkZ2eSFuAs5o",
+]
 
 [[rrset]]
 # mailbox.org's proof that the domain is ours; keep it while the mailbox lives.

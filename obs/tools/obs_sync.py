@@ -93,9 +93,9 @@ def file_version(path: str) -> Callable[[], str]:
 
 TARBALLS: dict[str, Tarball] = {
     "gloxi": Tarball("gloxi", pyproject_version("gloxi"), extra=(("LICENSE", "LICENSE"),)),
-    "herkos": Tarball(
-        "herkos",
-        pyproject_version("herkos"),
+    "sandro": Tarball(
+        "sandro",
+        pyproject_version("sandro"),
         extra=(
             ("LICENSE", "LICENSE"),
             ("docs/design/icons/vilna-permissions.svg", "data/vilna-permissions.svg"),
@@ -104,7 +104,7 @@ TARBALLS: dict[str, Tarball] = {
                 "data/vilna-permissions-symbolic.svg",
             ),
         ),
-        cargo="herkos/rs/Cargo.toml",
+        cargo="sandro/rs/Cargo.toml",
     ),
     "vilna-backup": Tarball(
         "backup",
@@ -171,6 +171,7 @@ TARBALLS: dict[str, Tarball] = {
         "mcp/desktop", pyproject_version("mcp/desktop"), extra=(("mcp/LICENSE", "LICENSE"),)
     ),
     "vilna-deb": Tarball("debapps", pyproject_version("debapps"), extra=(("LICENSE", "LICENSE"),)),
+    "vilna-windisk": Tarball("windisk", pyproject_version("windisk"), extra=(("LICENSE", "LICENSE"),)),
     "python-vilna-privacy-gateway": Tarball(
         "privacy-gateway", pyproject_version("privacy-gateway")
     ),

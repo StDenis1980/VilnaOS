@@ -2,13 +2,13 @@
 
 - Стан: Прийнято (Denys, 2026-11-09)
 - Дата: 2026-11-09
-- Пов'язано: [ADR 0005](0005-gloxi-herkos-channel.md) (канал Gloxi ↔ Herkos), [ADR 0006](0006-conversational-installer.md) (ваги моделі в образі), [ADR 0008](0008-default-local-model.md) (модель за замовчуванням), [ADR 0013](0013-herkos-rust.md) (системний `herkosd`), [ADR 0016](0016-gloxi-for-code-editors.md) (ключ локальної моделі), [`herkos/docs/permissions.md`](../../herkos/docs/permissions.md) розд. 9.1, [`image/docs/composition.md`](../../image/docs/composition.md) розд. 4.3, [roadmap](../roadmap.md) розд. 3, пункт 13 переліку робіт до альфи
+- Пов'язано: [ADR 0005](0005-gloxi-sandro-channel.md) (канал Gloxi ↔ Sandro), [ADR 0006](0006-conversational-installer.md) (ваги моделі в образі), [ADR 0008](0008-default-local-model.md) (модель за замовчуванням), [ADR 0013](0013-sandro-rust.md) (системний `sandrod`), [ADR 0016](0016-gloxi-for-code-editors.md) (ключ локальної моделі), [`sandro/docs/permissions.md`](../../sandro/docs/permissions.md) розд. 9.1, [`image/docs/composition.md`](../../image/docs/composition.md) розд. 4.3, [roadmap](../roadmap.md) розд. 3, пункт 13 переліку робіт до альфи
 
 ## Контекст
 
-У Vilna Gloxi зараз — звичайна програма в сеансі людини (RPM `gloxi`, процес під uid людини). Системний `herkosd` уже є в образі: його сокет увімкнено, і він відповідає лише тим, кого перелічено в `/etc/herkos/system.toml`. Gloxi кожної людини там — окремий системний користувач (ADR 0013, крок 6), але такого користувача ніхто не створює, і сам Gloxi під ним не працює. Тому в образі Gloxi сьогодні говорить з `herkosd` від імені людини, а `herkosd` вважає таке з'єднання агентом підтвердження, а не Gloxi: інструментів у Gloxi на образі немає.
+У Vilna Gloxi зараз — звичайна програма в сеансі людини (RPM `gloxi`, процес під uid людини). Системний `sandrod` уже є в образі: його сокет увімкнено, і він відповідає лише тим, кого перелічено в `/etc/sandro/system.toml`. Gloxi кожної людини там — окремий системний користувач (ADR 0013, крок 6), але такого користувача ніхто не створює, і сам Gloxi під ним не працює. Тому в образі Gloxi сьогодні говорить з `sandrod` від імені людини, а `sandrod` вважає таке з'єднання агентом підтвердження, а не Gloxi: інструментів у Gloxi на образі немає.
 
-Дорожня карта й розд. 9.1 `permissions.md` вимагають іншого: Gloxi — системний сервіс під окремим користувачем, з жорсткими обмеженнями systemd і без прямого доступу до системи; у сеансі людини лишається лише клієнт (вікно, гаряча клавіша, сповіщення). Тоді скомпрометований Gloxi (наприклад, prompt injection у листі) не має ні файлів людини, ні її сеансу, ні polkit, а лише сокет Herkos.
+Дорожня карта й розд. 9.1 `permissions.md` вимагають іншого: Gloxi — системний сервіс під окремим користувачем, з жорсткими обмеженнями systemd і без прямого доступу до системи; у сеансі людини лишається лише клієнт (вікно, гаряча клавіша, сповіщення). Тоді скомпрометований Gloxi (наприклад, prompt injection у листі) не має ні файлів людини, ні її сеансу, ні polkit, а лише сокет Sandro.
 
 Обмеження:
 
@@ -21,18 +21,18 @@
 
 ### 1. Два процеси: сервіс і вікно
 
-- **`gloxid` — сервіс Gloxi людини.** Тримає розмову, маршрутизатор, шлюз приватності, ключ хмари, клієнт Herkos і налаштування Gloxi. Юніт `gloxi@<uid>.service`, користувач `gloxi-<uid>` (наприклад, `gloxi-1000`): за uid, а не за іменем людини, бо ім'я може бути довгим і змінюватися. Стан — `/var/lib/gloxi/<uid>/` (`StateDirectory`, 0700), туди переходить і `config.toml`.
-- **`gloxi-gtk` — вікно в сеансі людини.** Показує розмову, бічну панель, гарячу клавішу, згоди й помилки; нічого не вирішує і з моделлю чи Herkos не говорить.
-- **Між ними — Unix-сокет** `/run/gloxi/<uid>/gloxi.sock` (`gloxi@.socket`, сервіс стартує на вимогу). `gloxid` перевіряє `SO_PEERCRED`: відповідає лише людині з цим uid (і root для діагностики). Протокол — JSON рядками, як у Herkos: запити вікна (`chat.submit`, `chat.reset`, `consent.answer`, `settings.get/set`) і події сервісу, що повторюють нинішні методи вікна (`answer.start/append/finish`, `note`, `error`, `busy`, `consent.ask`). Опис — `gloxi/docs/service-protocol.md`.
-- **Flatpak на звичайному Linux** запускає той самий `gloxid` у своїй пісочниці як підпроцес, як зараз Herkos-lite. Вікно однакове, змінюється лише те, хто запускає сервіс.
+- **`gloxid` — сервіс Gloxi людини.** Тримає розмову, маршрутизатор, шлюз приватності, ключ хмари, клієнт Sandro і налаштування Gloxi. Юніт `gloxi@<uid>.service`, користувач `gloxi-<uid>` (наприклад, `gloxi-1000`): за uid, а не за іменем людини, бо ім'я може бути довгим і змінюватися. Стан — `/var/lib/gloxi/<uid>/` (`StateDirectory`, 0700), туди переходить і `config.toml`.
+- **`gloxi-gtk` — вікно в сеансі людини.** Показує розмову, бічну панель, гарячу клавішу, згоди й помилки; нічого не вирішує і з моделлю чи Sandro не говорить.
+- **Між ними — Unix-сокет** `/run/gloxi/<uid>/gloxi.sock` (`gloxi@.socket`, сервіс стартує на вимогу). `gloxid` перевіряє `SO_PEERCRED`: відповідає лише людині з цим uid (і root для діагностики). Протокол — JSON рядками, як у Sandro: запити вікна (`chat.submit`, `chat.reset`, `consent.answer`, `settings.get/set`) і події сервісу, що повторюють нинішні методи вікна (`answer.start/append/finish`, `note`, `error`, `busy`, `consent.ask`). Опис — `gloxi/docs/service-protocol.md`.
+- **Flatpak на звичайному Linux** запускає той самий `gloxid` у своїй пісочниці як підпроцес, як зараз Sandro-lite. Вікно однакове, змінюється лише те, хто запускає сервіс.
 
 ### 2. Обмеження юніта `gloxi@.service`
 
-За розд. 9.1: `ProtectSystem=strict`, `ProtectHome=yes`, `PrivateTmp`, `PrivateDevices`, `NoNewPrivileges`, без capabilities, `SystemCallFilter=@system-service`, `RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6`, `IPAddressDeny=any` + `IPAddressAllow=localhost`. Файлів людини Gloxi не бачить зовсім: їх читає й змінює інструмент «файли», якого запускає `herkosd` від імені людини. Сесійної шини людини в Gloxi теж немає.
+За розд. 9.1: `ProtectSystem=strict`, `ProtectHome=yes`, `PrivateTmp`, `PrivateDevices`, `NoNewPrivileges`, без capabilities, `SystemCallFilter=@system-service`, `RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6`, `IPAddressDeny=any` + `IPAddressAllow=localhost`. Файлів людини Gloxi не бачить зовсім: їх читає й змінює інструмент «файли», якого запускає `sandrod` від імені людини. Сесійної шини людини в Gloxi теж немає.
 
-### 3. Хмара — лише після дозволу Herkos (рішення Denys 2026-11-09)
+### 3. Хмара — лише після дозволу Sandro (рішення Denys 2026-11-09)
 
-Без хмари Gloxi потрібна лише локальна мережа (модель і нічого більше). Коли людина вмикає хмару, Gloxi перед першим повідомленням у хмару просить Herkos про дію R2 `org.vilna.gloxi.network.allow_cloud` («дозволити Gloxi виходити в інтернет»). Після «так» `herkosd` викликає інструмент `vilna-mcp-gloxi-network@<uid>.service` (root; правило polkit дозволяє `herkosd` лише цей юніт, uid береться з назви юніта, а не із запиту). Інструмент робить `systemctl set-property gloxi@<uid>.service IPAddressAllow=any`: systemd застосовує це до запущеного сервісу одразу, без перезапуску (розмова триває), і зберігає після перезавантаження. Коли хмару вимкнено, `gloxid` на старті повертає «лише localhost» дією `block_cloud` (теж R2). Mitos пише обидві дії в журнал. Модель цих дій не бачить. Так увімкнути собі інтернет сам Gloxi не може.
+Без хмари Gloxi потрібна лише локальна мережа (модель і нічого більше). Коли людина вмикає хмару, Gloxi перед першим повідомленням у хмару просить Sandro про дію R2 `org.vilna.gloxi.network.allow_cloud` («дозволити Gloxi виходити в інтернет»). Після «так» `sandrod` викликає інструмент `vilna-mcp-gloxi-network@<uid>.service` (root; правило polkit дозволяє `sandrod` лише цей юніт, uid береться з назви юніта, а не із запиту). Інструмент робить `systemctl set-property gloxi@<uid>.service IPAddressAllow=any`: systemd застосовує це до запущеного сервісу одразу, без перезапуску (розмова триває), і зберігає після перезавантаження. Коли хмару вимкнено, `gloxid` на старті повертає «лише localhost» дією `block_cloud` (теж R2). Mitos пише обидві дії в журнал. Модель цих дій не бачить. Так увімкнути собі інтернет сам Gloxi не може.
 
 ### 4. Одна модель на комп'ютер
 
@@ -45,23 +45,23 @@
 `vilna-people-sync.service` (root, oneshot) запускається під час завантаження і через `vilna-people-sync.path` після кожної зміни `/etc/passwd`. Для кожного облікового запису людини (uid 1000–59999, справжня оболонка входу) він:
 
 1. створює системного користувача `gloxi-<uid>` у групі `gloxi`, якщо його немає;
-2. атомарно переписує `/etc/herkos/system.toml` (`[[person]] user = …`, `gloxi = "gloxi-<uid>"`) і, якщо список змінився, перезапускає `herkosd` (агенти сеансу перепід'єднуються самі);
+2. атомарно переписує `/etc/sandro/system.toml` (`[[person]] user = …`, `gloxi = "gloxi-<uid>"`) і, якщо список змінився, перезапускає `sandrod` (агенти сеансу перепід'єднуються самі);
 3. вмикає `gloxi@<uid>.socket`.
 
-Для видаленої людини він вимикає сокет, прибирає її з `system.toml` і видаляє `gloxi-<uid>`; стан у `/var/lib/gloxi/<uid>/` і `/var/lib/herkos/<uid>/` видаляє разом із домашньою текою той, хто видаляє обліковий запис. Установнику (пункт 11) не треба знати про Gloxi: досить створити людину.
+Для видаленої людини він вимикає сокет, прибирає її з `system.toml` і видаляє `gloxi-<uid>`; стан у `/var/lib/gloxi/<uid>/` і `/var/lib/sandro/<uid>/` видаляє разом із домашньою текою той, хто видаляє обліковий запис. Установнику (пункт 11) не треба знати про Gloxi: досить створити людину.
 
 ### 6. Пакети
 
-- `gloxi` — `gloxid`, юніти `gloxi@.service`/`.socket`, `vilna-llm.service`, `vilna-people-sync.*`, sysusers (`gloxi`, `vilna-llm`). Вимагає `herkos` і `llama.cpp`.
+- `gloxi` — `gloxid`, юніти `gloxi@.service`/`.socket`, `vilna-llm.service`, `vilna-people-sync.*`, sysusers (`gloxi`, `vilna-llm`). Вимагає `sandro` і `llama.cpp`.
 - `gloxi-session` — `gloxi-gtk`, `.desktop`, автозапуск панелі. Вимагає `gloxi`.
 - `vilna-presets`: `enable vilna-people-sync.path`, `enable vilna-people-sync.service`, `enable vilna-llm.service`.
 
 ## Наслідки
 
-- Gloxi в образі отримує інструменти через системний `herkosd`, а межа безпеки, обіцяна в README («Gloxi сам системи не торкається»), стає справжньою.
+- Gloxi в образі отримує інструменти через системний `sandrod`, а межа безпеки, обіцяна в README («Gloxi сам системи не торкається»), стає справжньою.
 - Код Gloxi ділиться на сервіс і вікно; вікно більше не працює з моделлю напряму. Це найбільша частина роботи.
 - Одна модель на всіх: якщо дві людини питають водночас, друга чекає. Для домашнього комп'ютера це прийнятно.
-- `herkosd` перезапускається, коли додають чи видаляють людину; перечитування `system.toml` без перезапуску — можливе поліпшення.
+- `sandrod` перезапускається, коли додають чи видаляють людину; перечитування `system.toml` без перезапуску — можливе поліпшення.
 - Мережа хмари вмикається перезапуском `gloxid`; поточна розмова має пережити перезапуск (історія в `/var/lib/gloxi/<uid>/`).
 - Модуль SELinux (`gloxi_t`) і правило polkit «користувачам `gloxi-*` усе заборонено» — пункт 25 переліку робіт; до того ізоляцію дають systemd і окремий користувач.
 
@@ -69,15 +69,15 @@
 
 1. Цей ADR.
 2. `gloxid` і протокол; `gloxi-gtk` як клієнт; тести двох процесів без systemd.
-3. Юніти, sysusers, `vilna-people-sync`, `vilna-llm`; RPM `gloxi` і `gloxi-session`; тест у контейнері з systemd (як `herkos/conformance/test_system.py`).
-4. Мережа для хмари: `vilna-mcp-gloxi-network@`, дії `allow_cloud`/`block_cloud` (R2) у маніфесті Herkos `org.vilna.gloxi.network`.
+3. Юніти, sysusers, `vilna-people-sync`, `vilna-llm`; RPM `gloxi` і `gloxi-session`; тест у контейнері з systemd (як `sandro/conformance/test_system.py`).
+4. Мережа для хмари: `vilna-mcp-gloxi-network@`, дії `allow_cloud`/`block_cloud` (R2) у маніфесті Sandro `org.vilna.gloxi.network`.
 5. Пакет ваг `vilna-model-default`: OBS сам завантажує ваги (`_service`: `download_url` і `verify_file` із SHA-256), CI — `obs/tools/fetch_sources.py`; `patterns-vilna` його вимагає. Запасний шлях із завантаженням — лише якщо OBS не прийме файл.
-6. Образ: пресети, перевірка у VM на Denis-KLX — Gloxi відповідає, читає файл через Herkos, не бачить `/home` напряму.
+6. Образ: пресети, перевірка у VM на Denis-KLX — Gloxi відповідає, читає файл через Sandro, не бачить `/home` напряму.
 
 ## Розглянуті варіанти
 
-- **Gloxi лишається в сеансі людини, `herkosd` довіряє йому за uid людини.** Найпростіше, але тоді Gloxi має всі права людини, і межа безпеки — лише обіцянка.
+- **Gloxi лишається в сеансі людини, `sandrod` довіряє йому за uid людини.** Найпростіше, але тоді Gloxi має всі права людини, і межа безпеки — лише обіцянка.
 - **Один `gloxid` на всіх людей.** Одна копія Python замість кількох, але помилка в розділенні розмов показала б листування однієї людини іншій. Окремий користувач для кожного дешевий; спільною робимо лише модель.
-- **`DynamicUser=` замість постійних користувачів `gloxi-<uid>`.** Не треба нічого створювати, але `herkosd` впізнає Gloxi за uid з `system.toml`, а динамічний uid змінюється.
+- **`DynamicUser=` замість постійних користувачів `gloxi-<uid>`.** Не треба нічого створювати, але `sandrod` впізнає Gloxi за uid з `system.toml`, а динамічний uid змінюється.
 - **Мережа сервісу завжди відкрита.** Простіше, але скомпрометований Gloxi міг би вивантажити розмову в інтернет і тоді, коли людина хмару не вмикала.
 - **Окремий проксі для хмари поза Gloxi.** Мережа була б лише в проксі, але Gloxi однаково передавав би йому, що завгодно; виграш малий, а сервісом більше.

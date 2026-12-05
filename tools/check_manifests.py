@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Check the links between the Herkos manifests and the rest of the repo.
+"""Check the links between the Sandro manifests and the rest of the repo.
 
-``herkos/src/herkos/manifests/*.toml`` are checked one by one by ``manifest.py`` (its
+``sandro/src/sandro/manifests/*.toml`` are checked one by one by ``manifest.py`` (its
 syntax, the levels, the names). This tool checks what ``manifest.py`` cannot see: the
 links of a manifest to the MCP server, the polkit policy and the systemd unit.
 
@@ -33,7 +33,7 @@ Errors (exit code 1):
 Warnings (``path: warning: ...``, they do not fail the check):
 
 * no server found for the manifest (no ``[launch]``, a module or a program that is not in
-  the repo, such as a tool that is Rust code of herkosd), or its code cannot be parsed;
+  the repo, such as a tool that is Rust code of sandrod), or its code cannot be parsed;
 * ``readOnlyHint=True`` on a tool whose level is not R1; level R1 with ``undoable = true``;
 * no unit ``<program>@.service`` (or ``<program>.service``) among the tracked systemd units;
 * known old violations (``LEGACY``).
@@ -62,8 +62,8 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parent.parent
 
-MANIFEST_DIR = "herkos/src/herkos/manifests"
-FORBIDDEN = "forbidden"  # the level of an operation Herkos never carries out
+MANIFEST_DIR = "sandro/src/sandro/manifests"
+FORBIDDEN = "forbidden"  # the level of an operation Sandro never carries out
 # The helper that builds a tool in the servers: mcp/*/server.py has _tool, mcp/desktop has tool.
 TOOL_FUNCTIONS = ("_tool", "tool")
 # Programs of the third-party catalogue run in their own units (manifest.py, EXT_PREFIX).
@@ -92,7 +92,7 @@ LEGACY: frozenset[tuple[str, str, str]] = frozenset(
                 "rotate_keys",
             )
         ),
-        # destructiveHint=True with R2: Herkos takes the higher of the hint (R3) and the
+        # destructiveHint=True with R2: Sandro takes the higher of the hint (R3) and the
         # manifest (permissions.md 4.1), so the effective level is R3, but the manifest says R2.
         (f"{MANIFEST_DIR}/org.vilna.mcp.atspi.toml", "destructive-level", "activate"),
         (f"{MANIFEST_DIR}/org.vilna.mcp.mail.toml", "destructive-level", "restore"),
@@ -640,7 +640,7 @@ def main(argv: list[str] | None = None) -> int:
     known = manifest_paths(tracked)
     unknown = [a for a in only if a not in known]
     if unknown:
-        print(f"not a tracked Herkos manifest: {', '.join(unknown)}", file=sys.stderr)
+        print(f"not a tracked Sandro manifest: {', '.join(unknown)}", file=sys.stderr)
         return 2
     if not known:
         print(f"no tracked manifests in {MANIFEST_DIR}", file=sys.stderr)

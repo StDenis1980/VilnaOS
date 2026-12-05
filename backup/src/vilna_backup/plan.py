@@ -127,15 +127,15 @@ def keepass_databases(layout: Layout) -> list[Path]:
 
 
 def settings_paths(layout: Layout) -> list[Path]:
-    """ "Only settings" (design.md 2a, step 2): settings, Gloxi, Herkos, passwords."""
+    """ "Only settings" (design.md 2a, step 2): settings, Gloxi, Sandro, passwords."""
     c, d, s = layout.config, layout.data, layout.state
     return [
         c / "dconf",
         layout.home / ".var" / "app",
         c / "gloxi",
         d / "gloxi",
-        c / "herkos",
-        s / "herkos",
+        c / "sandro",
+        s / "sandro",
         c / "vilna-backup",
         layout.export_dir,
         *keepass_databases(layout),
@@ -246,7 +246,7 @@ def build_plan(settings: Settings, layout: Layout) -> Plan:
         layout.home / ".cache",
         layout.data / "Trash",
         layout.state / "vilna-backup",
-        layout.state / "herkos" / "backups",  # undo copies of the files tool
+        layout.state / "sandro" / "backups",  # undo copies of the files tool
         layout.home / ".local" / "share" / "containers",
         layout.home / ".local" / "share" / "flatpak",  # apps are reinstalled from the list
     ]

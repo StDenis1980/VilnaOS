@@ -2,9 +2,10 @@
 # Builds the Gloxi Flatpak (gloxi/flatpak) and checks that it starts, then
 # builds Vilna's own Flatpak repository (ADR 0024) from it and from Tinta
 # Office's pinned release bundles (image/tinta-bundles.toml, ADR 0011) and
-# the extra-data wrappers of Antigravity and Kiro (thirdparty/, ADR 0034;
-# Denys's decision of 2026-12-02), and installs every app from that
-# repository with its signature checked.
+# the extra-data wrappers of Antigravity, Kiro and Warp (thirdparty/,
+# ADR 0034; Denys's decisions of 2026-12-02), the Lumo wrapper and the Mistral
+# Vibe Flatpak (the store's AI section; Denys, 2026-12-04), and installs every
+# app from that repository with its signature checked.
 # On a tag gloxi-v<version> it also publishes the checked bundle as a
 # GitHub release (a pre-release before 1.0); see gloxi/tools/release.py.
 name: Flatpak
@@ -13,9 +14,9 @@ on:
   push:
     branches: [main]
     tags: ["gloxi-v*"]
-    paths: ["gloxi/**", "privacy-gateway/**", "herkos/**", "mcp/files/**", "mcp/settings/**", "mcp/calendar/**", "image/tinta-bundles.toml", "tools/tinta_bundles.py", "thirdparty/antigravity/**", "thirdparty/kiro/**", "thirdparty/electron-deb/**", ".github/workflows/flatpak.yml"]
+    paths: ["gloxi/**", "privacy-gateway/**", "sandro/**", "mcp/files/**", "mcp/settings/**", "mcp/calendar/**", "image/tinta-bundles.toml", "tools/tinta_bundles.py", "thirdparty/antigravity/**", "thirdparty/kiro/**", "thirdparty/warp/**", "thirdparty/electron-deb/**", "thirdparty/lumo/**", "thirdparty/mistral-vibe/**", ".github/workflows/flatpak.yml"]
   pull_request:
-    paths: ["gloxi/**", "privacy-gateway/**", "herkos/**", "mcp/files/**", "mcp/settings/**", "mcp/calendar/**", "image/tinta-bundles.toml", "tools/tinta_bundles.py", "thirdparty/antigravity/**", "thirdparty/kiro/**", "thirdparty/electron-deb/**", ".github/workflows/flatpak.yml"]
+    paths: ["gloxi/**", "privacy-gateway/**", "sandro/**", "mcp/files/**", "mcp/settings/**", "mcp/calendar/**", "image/tinta-bundles.toml", "tools/tinta_bundles.py", "thirdparty/antigravity/**", "thirdparty/kiro/**", "thirdparty/warp/**", "thirdparty/electron-deb/**", "thirdparty/lumo/**", "thirdparty/mistral-vibe/**", ".github/workflows/flatpak.yml"]
   workflow_dispatch:
 
 permissions:
@@ -48,20 +49,20 @@ jobs:
           flatpak run --command=python3 io.github.stdenis1980.Gloxi -c \
             "import gi; gi.require_version('Adw', '1'); from gloxi.gui import window; \
             from gi.repository import Adw; assert hasattr(Adw, 'AlertDialog'); \
-            import herkos.client, privacy_gateway"
-      - name: The bundled Herkos starts inside the sandbox
+            import sandro.client, privacy_gateway"
+      - name: The bundled Sandro starts inside the sandbox
         run: |
           flatpak run --command=python3 io.github.stdenis1980.Gloxi -c "
           import sys
           import vilna_mcp_files
-          from gloxi.herkos_local import LocalHerkos, alive, ensure_config, in_flatpak
+          from gloxi.sandro_local import LocalSandro, alive, ensure_config, in_flatpak
           assert in_flatpak()
           ensure_config()
-          h = LocalHerkos([sys.executable, '-m', 'herkos', 'serve', '--confirm', 'deny'])
+          h = LocalSandro([sys.executable, '-m', 'sandro', 'serve', '--confirm', 'deny'])
           h.start()
           assert alive(h.socket), h.socket
           h.stop()
-          print('herkos ok', h.socket)
+          print('sandro ok', h.socket)
           "
       - name: The settings tool answers inside the sandbox
         run: |
@@ -148,7 +149,7 @@ jobs:
             echo "$sha  tinta/$file" | sha256sum -c -
           done < tinta/downloads.txt
           test "$(ls tinta/*.flatpak | wc -l)" -eq "$(wc -l < tinta/downloads.txt)"
-      - name: The Antigravity and Kiro wrappers (ADR 0034), built as CI checks them
+      - name: The Antigravity, Kiro, Warp and Lumo wrappers (ADR 0034) and Mistral Vibe, built as CI checks them
         run: |
           set -eu
           # Only our wrapper goes into Vilna's repository: the vendor's .deb is
@@ -156,7 +157,10 @@ jobs:
           # computer at install time (thirdparty/<app>/README.md). A bundle
           # cannot carry extra-data, so they go through an OSTree repository.
           flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-          for app in antigravity/io.github.stdenis1980.Antigravity kiro/io.github.stdenis1980.Kiro; do
+          # Mistral Vibe is built from its pinned wheels (python-deps.yml), not extra-data.
+          for app in antigravity/io.github.stdenis1980.Antigravity kiro/io.github.stdenis1980.Kiro \
+              warp/io.github.stdenis1980.Warp lumo/io.github.stdenis1980.Lumo \
+              mistral-vibe/io.github.stdenis1980.MistralVibe; do
             flatpak-builder --disable-rofiles-fuse --install-deps-from=flathub --default-branch=stable \
               --repo=wrappers-repo --force-clean "wrappers-build" "thirdparty/$app.yml"
           done
@@ -190,7 +194,8 @@ jobs:
           # The wrappers, signed with the same key as everything else here.
           flatpak build-commit-from --src-repo=wrappers-repo --gpg-sign="$fpr" --gpg-homedir="$GNUPGHOME" \
             vilna-flatpak/repo app/io.github.stdenis1980.Antigravity/x86_64/stable \
-            app/io.github.stdenis1980.Kiro/x86_64/stable
+            app/io.github.stdenis1980.Kiro/x86_64/stable app/io.github.stdenis1980.Warp/x86_64/stable \
+            app/io.github.stdenis1980.Lumo/x86_64/stable app/io.github.stdenis1980.MistralVibe/x86_64/stable
           flatpak build-update-repo --gpg-sign="$fpr" --gpg-homedir="$GNUPGHOME" \
             --title=Vilna --generate-static-deltas --prune vilna-flatpak/repo
           # The tool runs on the Python inside the installed Gloxi: this image
@@ -255,12 +260,13 @@ jobs:
           flatpak uninstall -y --noninteractive $ids
           flatpak install -y --noninteractive vilna $ids
           for id in $ids; do test "$(flatpak info --show-origin "$id")" = vilna; done
-      - name: Antigravity and Kiro are in the store from that repository, signature checked
+      - name: Antigravity, Kiro, Warp, Lumo and Mistral Vibe are in the store from that repository, signature checked
         run: |
           set -eu
           # The catalogue the step above fetched. Installing them downloads
           # the vendors' .deb; deb-store-apps.yml checks that part.
-          for id in io.github.stdenis1980.Antigravity io.github.stdenis1980.Kiro; do
+          for id in io.github.stdenis1980.Antigravity io.github.stdenis1980.Kiro io.github.stdenis1980.Warp \
+              io.github.stdenis1980.Lumo io.github.stdenis1980.MistralVibe; do
             test "$(flatpak remote-info --show-ref vilna "$id")" = "app/$id/x86_64/stable"
             flatpak search --columns=application,remotes "$id" | grep -E "^$id[[:space:]]+vilna" \
               || { echo "::error::$id is not found in the vilna catalogue"; exit 1; }

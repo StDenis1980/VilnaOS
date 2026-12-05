@@ -9,6 +9,7 @@ files of the Vilna image into a directory.
 import json
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -244,7 +245,14 @@ def test_the_whole_install_with_tpm2(setup):
     assert (root / "etc/sysconfig/fde-tools").read_text() == "FDE_SEAL_PCR_LIST=4,5,7,9\n"
     assert not (root / encryption.DRACUT_OVERRIDE).exists()
     assert (root / "etc/locale.conf").read_text() == "LANG=uk_UA.UTF-8\n"
-    assert '"XkbLayout" "ua,us"' in (root / "etc/X11/xorg.conf.d/00-keyboard.conf").read_text()
+    # The login screen starts in us; the session in the main language (dconf).
+    assert '"XkbLayout" "us,ua"' in (root / "etc/X11/xorg.conf.d/00-keyboard.conf").read_text()
+    assert (
+        "('xkb', 'ua'), ('xkb', 'us')"
+        in (root / "etc/dconf/db/vilna.d/00-input-sources").read_text()
+    )
+    assert ["chroot", str(root), "dconf", "update"] in calls
+    assert (root / eng.PLYMOUTH_THEME / "lang-uk.png").read_bytes() == eng.EMPTY_PNG
     assert (root / "etc/vconsole.conf").read_text() == "KEYMAP=us\n"
     assert (root / "etc/hostname").read_text() == "olena-pc\n"
     assert str((root / "etc/localtime").readlink()) == "../usr/share/zoneinfo/Europe/Kyiv"
@@ -356,7 +364,7 @@ def test_nothing_is_written_when_the_plan_cannot_be_installed(setup, change, sec
     assert data["state"] == "failed" and data["disk_changed"] is False
 
 
-def test_a_plan_changed_after_the_herkos_screen_is_refused(setup):
+def test_a_plan_changed_after_the_sandro_screen_is_refused(setup):
     engine, system, *_ = make(setup, digest="0" * 64)
     with pytest.raises(eng.EngineError, match="not the one confirmed"):
         engine.install()
@@ -448,6 +456,43 @@ def test_small_parsers():
     )
     files = eng.system_files({"locale": {"languages": ["pl_PL.UTF-8"], "region": "de_DE.UTF-8"}})
     assert "LC_TIME=de_DE.UTF-8" in files["etc/locale.conf"] and "etc/hostname" not in files
+
+
+def test_the_login_screen_starts_in_latin_and_the_session_in_the_main_language():
+    """VM test 1.12.2026: GDM started in uk, and the password is typed in Latin."""
+    plan = {"locale": {"languages": ["uk_UA.UTF-8"], "keyboards": ["ua", "us"]}}
+    files = eng.system_files(plan)
+    assert 'Option "XkbLayout" "us,ua"' in files["etc/X11/xorg.conf.d/00-keyboard.conf"]
+    assert (
+        "sources=[('xkb', 'ua'), ('xkb', 'us')]" in files["etc/dconf/db/vilna.d/00-input-sources"]
+    )
+    assert "system-db:vilna" in files["etc/dconf/profile/user"]
+    only_latin = eng.system_files({"locale": {"keyboards": ["us"]}})
+    assert 'Option "XkbLayout" "us"' in only_latin["etc/X11/xorg.conf.d/00-keyboard.conf"]
+    assert not any(name.startswith("etc/dconf") for name in only_latin)
+    assert eng.login_layouts(["pl", "us", "ua"]) == ["us", "pl", "ua"]
+    # A name that is no layout never reaches a settings file.
+    assert eng.session_dconf(["ua'), ('xkb', 'x"]) == {}
+
+
+def test_the_disk_prompt_language_is_left_for_the_boot_splash():
+    for tag, code in (("uk_UA.UTF-8", "uk"), ("ca_ES@valencia", "ca"), ("va_ES", "ca"),
+                      ("pt_PT.UTF-8", "pt"), ("de_AT.UTF-8", "de")):  # fmt: skip
+        assert eng.prompt_language({"locale": {"languages": [tag]}}) == code
+    assert eng.prompt_language({"locale": {"languages": ["ja_JP.UTF-8"]}}) is None
+    assert eng.prompt_language({}) is None
+    assert eng.EMPTY_PNG.startswith(b"\x89PNG\r\n\x1a\n")
+
+
+def test_the_splash_script_knows_the_languages_the_installer_marks():
+    path = pathlib.Path(__file__).resolve().parents[2] / "image/plymouth/vilna.script"
+    if not path.is_file():  # the RPM build tests the installer's own tarball
+        pytest.skip("the theme is not in this source tree")
+    script = path.read_text(encoding="utf-8")
+    in_script = tuple(re.findall(r'LANGS\[\d+\] = "([a-z]+)"', script))
+    assert in_script == eng.PLYMOUTH_LANGUAGES
+    for code in in_script:
+        assert f'lang == "{code}") set_texts(' in script, code
 
 
 def test_the_wifi_profile_of_the_live_session(tmp_path):

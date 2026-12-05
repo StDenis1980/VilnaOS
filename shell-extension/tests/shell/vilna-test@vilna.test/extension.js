@@ -21,7 +21,7 @@ import * as Keyboard from 'resource:///org/gnome/shell/ui/status/keyboard.js';
 const UUID = 'vilna@stdenis1980.github.io';
 const ENABLED = 1; // ExtensionState.ENABLED
 const GLOXI = 'io.github.stdenis1980.Gloxi';
-const HERKOS = 'io.github.stdenis1980.Gloxi.HerkosDialog';
+const SANDRO = 'io.github.stdenis1980.Gloxi.SandroDialog';
 const OTHER = 'org.example.Other';
 
 const lines = [];
@@ -227,7 +227,7 @@ async function panelPlacement(settings) {
 async function windows() {
     const settings = vilnaSettings();
     GLib.file_set_contents(`${GLib.getenv('VILNA_TEST_OUT')}.windows`, '');
-    const ready = await waitFor(() => [GLOXI, HERKOS, OTHER].every(findWindow), 15000);
+    const ready = await waitFor(() => [GLOXI, SANDRO, OTHER].every(findWindow), 15000);
     check('test windows appeared', ready, true);
     if (!ready)
         return;
@@ -253,12 +253,12 @@ async function windows() {
     check('GTK plain field: layout given back', current(), 'ua');
 
     check('Gloxi above', findWindow(GLOXI).is_above(), true);
-    check('Herkos dialog above', findWindow(HERKOS).is_above(), true);
+    check('Sandro dialog above', findWindow(SANDRO).is_above(), true);
     check('other window not above', findWindow(OTHER).is_above(), false);
     settings.set_boolean('gloxi-keep-above', false);
     await sleep(300);
     check('setting off: Gloxi not above', findWindow(GLOXI).is_above(), false);
-    check('setting off: Herkos dialog still above', findWindow(HERKOS).is_above(), true);
+    check('setting off: Sandro dialog still above', findWindow(SANDRO).is_above(), true);
     settings.set_boolean('gloxi-keep-above', true);
     await sleep(300);
     check('setting on again: Gloxi above', findWindow(GLOXI).is_above(), true);
@@ -286,6 +286,12 @@ async function windows() {
     await sleep(30);
     const bend = wobble()?.jelly.at(1, 1) ?? [0, 0];
     check('rubber: the window bends with the drag', Math.hypot(...bend) > 2, true);
+    // The area Clutter repaints covers the bent edges, or they stay on
+    // the screen as a trail behind the dragged window.
+    const [, paintBox] = otherActor.get_paint_box();
+    check('rubber: repaint covers the bend',
+        paintBox.get_width() >= otherActor.width * otherActor.scale_x + 2 * Math.abs(bend[0]) &&
+        paintBox.get_height() >= otherActor.height * otherActor.scale_y + 2 * Math.abs(bend[1]), true);
     global.display.emit('grab-op-end', findWindow(OTHER), Meta.GrabOp.MOVING);
     check('rubber: effect gone once settled', await waitFor(() => !wobble(), 3000), true);
     findWindow(OTHER).move_frame(true, other0.x, other0.y);
@@ -634,7 +640,7 @@ async function skyMotion() {
         St.Settings.get().uninhibit_animations();
     const sky = theSky();
     const other = findWindow(OTHER);
-    const dialog = findWindow(HERKOS);
+    const dialog = findWindow(SANDRO);
     check('sky: still under a window', await waitFor(() => sky?.moving === false, 2500), true);
     dialog?.minimize();
     other.minimize();
@@ -745,6 +751,52 @@ async function dockColours(settings) {
     iface.set_string('color-scheme', 'default');
     await waitFor(() => classes()[0] === 'vilna-light');
     check('dock: back to light', classes(), ['vilna-light']);
+}
+
+// Icons that follow the light or dark style (iconTheme.js, lib/iconTheme.js).
+// run.sh puts the Vilna icon themes in the throwaway home.
+async function iconThemes(settings) {
+    const iface = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
+    const theme = () => iface.get_string('icon-theme');
+    iface.set_string('color-scheme', 'default');
+    iface.set_string('icon-theme', 'Vilna-Classic');
+    await sleep(300);
+    check('icons: classic in the light style', theme(), 'Vilna-Classic');
+    iface.set_string('color-scheme', 'prefer-dark');
+    check('icons: the dark set follows the dark style', await waitFor(() => theme() === 'Vilna-Classic-Dark'), true);
+    settings.set_string('icon-style', 'contrast');
+    check('icons: contrast style, white in the dark', await waitFor(() => theme() === 'Vilna-Contrast-Dark'), true);
+    iface.set_string('color-scheme', 'default');
+    check('icons: contrast style, black in the light', await waitFor(() => theme() === 'Vilna-Contrast'), true);
+    settings.reset('icon-style');
+    check('icons: back to classic', await waitFor(() => theme() === 'Vilna-Classic'), true);
+
+    // Another theme is the person's choice: the style switch leaves it.
+    iface.set_string('icon-theme', 'Adwaita');
+    iface.set_string('color-scheme', 'prefer-dark');
+    await sleep(500);
+    check('icons: another theme stays', theme(), 'Adwaita');
+    // Picking a Vilna style in the Vilna settings brings the Vilna icons back.
+    settings.set_string('icon-style', 'flat');
+    check('icons: a picked style replaces another theme', await waitFor(() => theme() === 'Vilna'), true);
+    settings.set_string('icon-style', 'classic');
+    check('icons: classic again, dark', await waitFor(() => theme() === 'Vilna-Classic-Dark'), true);
+
+    const a11y = Gio.SettingsSchemaSource.get_default()?.lookup('org.gnome.desktop.a11y.interface', true);
+    if (a11y?.has_key('high-contrast')) {
+        const hc = new Gio.Settings({settings_schema: a11y});
+        hc.set_boolean('high-contrast', true);
+        check('icons: High Contrast asks for the contrast set', await waitFor(() => theme() === 'Vilna-Contrast-Dark'), true);
+        settings.set_boolean('icons-follow-high-contrast', false);
+        check('icons: unless the person turned that off', await waitFor(() => theme() === 'Vilna-Classic-Dark'), true);
+        settings.reset('icons-follow-high-contrast');
+        hc.reset('high-contrast');
+        await sleep(300);
+    }
+    settings.reset('icon-style');
+    iface.set_string('color-scheme', 'default');
+    await waitFor(() => theme() === 'Vilna-Classic');
+    iface.reset('icon-theme');
 }
 
 async function dockIcons(settings) {
@@ -863,7 +915,9 @@ function texts(actor) {
     return out;
 }
 
-const widgetsRoot = () => Main.layoutManager._backgroundGroup.get_children().find(a => a.name === 'vilnaWidgets') ?? null;
+// Under the windows (the wallpapers' group) or over them (the chrome).
+const widgetsRoot = () => [Main.layoutManager._backgroundGroup, Main.layoutManager.uiGroup]
+    .flatMap(group => group.get_children()).find(a => a.name === 'vilnaWidgets') ?? null;
 const widget = name => {
     const find = a => a.name === name ? a : a.get_children().map(find).find(Boolean) ?? null;
     const root = widgetsRoot();
@@ -990,6 +1044,32 @@ async function widgets() {
     settings.set_boolean('clock-alarm', true);
     settings.set_boolean('clock-zones', true);
 
+    // The layouts of the clock (lib/clockLayout.js).
+    const hasDial = () => {
+        const walk = a => a.get_style_class_name?.()?.includes('vilna-clock-dial') || a.get_children().some(walk);
+        return !!walk(widget('vilnaClock'));
+    };
+    const layoutIs = async (name, ready) => {
+        settings.set_string('clock-layout', name);
+        return await waitFor(() => ready(clockTexts()), 3000);
+    };
+    const day = String(new Date().getDate());
+    check('clock row: time, weekday and date, the alarm stays',
+        await layoutIs('row', t => /^\d{1,2}:\d{2}$/.test(t[0]) && t.length > 3 && t.includes('07:00')), true);
+    check('clock row: no dial', hasDial(), false);
+    check('clock dial: a drawn dial with the time beside it',
+        await layoutIs('dial', t => t.length > 3 && /^\d{1,2}:\d{2}$/.test(t[2]) && hasDial()), true);
+    check('clock date: the day of the month first, the alarm stays',
+        await layoutIs('date', t => t[0] === day && t.includes('07:00')), true);
+    check('clock time: only the time, no alarm and no zones',
+        await layoutIs('time', t => t.length === 1 && /^\d{1,2}:\d{2}$/.test(t[0])), true);
+    settings.set_boolean('clock-seconds', true);
+    check('clock seconds: HH:MM:SS', await waitFor(() => /^\d{1,2}:\d{2}:\d{2}$/.test(clockTexts()[0] ?? ''), 3000), true);
+    settings.set_boolean('clock-seconds', false);
+    check('clock seconds off: HH:MM', await waitFor(() => /^\d{1,2}:\d{2}$/.test(clockTexts()[0] ?? ''), 3000), true);
+    check('clock big: back to the time, the date and the alarm',
+        await layoutIs('big', t => /^\d{1,2}:\d{2}$/.test(t[0]) && t[2] === '07:00' && !hasDial()), true);
+
     check('widgets: Копії not set up yet', texts(widget('vilnaBackupWidget'))[0], 'Backups are not set up');
     const dir = GLib.build_filenamev([GLib.get_user_state_dir(), 'vilna-backup']);
     GLib.mkdir_with_parents(dir, 0o700);
@@ -998,7 +1078,210 @@ async function widgets() {
     check('widgets: Копії saved today', await waitFor(() => texts(widget('vilnaBackupWidget'))[0] === 'Backups: all saved', 5000)
         ? texts(widget('vilnaBackupWidget'))[1]?.startsWith('Last: today at ') : texts(widget('vilnaBackupWidget')), true);
     check('widgets: calendar card says nothing is planned', texts(widget('vilnaCalendarWidget')).slice(1), ['Nothing planned']);
-    check('widgets: Gloxi card', texts(widget('vilnaGloxiWidget')).slice(0, 2), ['GLOXI', 'How can I help?']);
+    const gloxiTexts = () => texts(widget('vilnaGloxiWidget'));
+    check('widgets: Gloxi card with a message, no ready-made questions',
+        [gloxiTexts()[0], (gloxiTexts()[1] ?? '').length > 0, widget('vilnaGloxiWidget')?.get_children().some(c => c instanceof St.BoxLayout && c.style_class?.includes('chips'))],
+        ['GLOXI', true, false]);
+    const part = dockParts().find(p => p.gloxiCard);
+    // Gloxi's own notification becomes the card's message.
+    const noticeSource = new MessageTray.Source({
+        title: 'Gloxi', policy: new MessageTray.NotificationApplicationPolicy('io.github.stdenis1980.Gloxi'),
+    });
+    Main.messageTray.add(noticeSource);
+    noticeSource.addNotification(new MessageTray.Notification({source: noticeSource, title: 'Переклад', body: 'Попередження AEMET перекладено'}));
+    check('widgets: Gloxi\'s notification on its card',
+        await waitFor(() => part?.gloxiCard.message.includes('AEMET'), 3000) || part?.gloxiCard.message, true);
+    noticeSource.destroy();
+    // Enter in the card's field asks in the side panel.
+    settings.set_boolean('gloxi-dock', true);
+    const submits = () => panelRequests.filter(r => r.method === 'chat.submit');
+    const before = submits().length;
+    part?.gloxiCard.entry.set_text('Яка погода завтра?');
+    part?.gloxiCard.entry.clutter_text.emit('activate');
+    check('widgets: Enter in the Gloxi card asks in the side panel',
+        await waitFor(() => submits().length > before, 3000) && [settings.get_boolean('gloxi-panel-open'), submits().at(-1).params.text],
+        [true, 'Яка погода завтра?']);
+    check('widgets: the card\'s field is empty again', part?.gloxiCard.entry.get_text(), '');
+    settings.set_boolean('gloxi-panel-open', false);
+    settings.reset('gloxi-dock');
+
+    // Cards: the order and each card on or off.
+    const names = () => (widgetsRoot()?.get_children() ?? []).filter(c => c.visible).map(c => c.name);
+    check('widgets: cards in the default order', names(),
+        ['vilnaClock', 'vilnaGloxiWidget', 'vilnaCalendarWidget', 'vilnaWeatherWidget', 'vilnaBackupWidget']);
+    settings.set_strv('widgets-order', ['backup', 'weather', 'nonsense']);
+    check('widgets: the order follows the setting', names(),
+        ['vilnaBackupWidget', 'vilnaWeatherWidget', 'vilnaClock', 'vilnaGloxiWidget', 'vilnaCalendarWidget']);
+    settings.set_boolean('widget-gloxi', false);
+    settings.set_boolean('widget-calendar', false);
+    check('widgets: a card can be turned off', names(), ['vilnaBackupWidget', 'vilnaWeatherWidget', 'vilnaClock']);
+    await shot('widgets-reordered');
+    settings.reset('widget-gloxi');
+    settings.reset('widget-calendar');
+    settings.reset('widgets-order');
+    check('widgets: back to the default', names().length, 5);
+    await shot('widgets-gloxi-card');
+
+    // A right click on the column offers the preferences.
+    const [rx, ry] = widgetsRoot().get_transformed_position();
+    part?._openMenu(rx + 10, ry + 10);
+    check('widgets: the menu offers «Set up the widgets…»',
+        await waitFor(() => part?._menu?.isOpen, 2000) && texts(part._menu.actor).includes('Set up the widgets…'), true);
+    await shot('widgets-menu');
+    part?._menu?.close();
+
+    // The look (widgetLook.js): the cards' glass, the panel, the width.
+    const glass = name => widget(name)?.get_theme_node().get_background_color().alpha ?? -1;
+    const solidGlass = glass('vilnaGloxiWidget');
+    settings.set_int('widgets-card-transparency', 90);
+    check('look: more transparency, less glass on the cards',
+        await waitFor(() => glass('vilnaGloxiWidget') < solidGlass / 2, 3000) || [solidGlass, glass('vilnaGloxiWidget')], true);
+    check('look: the panel has no glass by default', widgetsRoot()?.get_theme_node().get_background_color().alpha, 0);
+    settings.set_int('widgets-panel-transparency', 40);
+    check('look: the panel gets glass', await waitFor(() => widgetsRoot()?.get_theme_node().get_background_color().alpha > 100, 3000), true);
+    const normalWidth = widgetsRoot().width;
+    settings.set_string('widgets-width', 'wide');
+    check('look: a wider column', await waitFor(() => widgetsRoot().width > normalWidth, 2000), true);
+    const findTime = a => a instanceof St.Label && a.has_style_class_name('vilna-widget-time') ? a
+        : a.get_children().map(findTime).find(Boolean) ?? null;
+    const timeSize = () => findTime(widgetsRoot())?.get_theme_node().get_font().get_size() ?? 0;
+    const smallTime = timeSize();
+    settings.set_int('widgets-text-scale', 140);
+    check('look: bigger text', await waitFor(() => timeSize() > smallTime, 3000) || [smallTime, timeSize()], true);
+    for (const key of ['widgets-card-transparency', 'widgets-panel-transparency', 'widgets-width', 'widgets-text-scale'])
+        settings.reset(key);
+
+    // Panel modes (stage 3, lib/widgetPanel.js).
+    {
+        const seat = Clutter.get_default_backend().get_default_seat();
+        const keyboard = seat.create_virtual_device(Clutter.InputDeviceType.KEYBOARD_DEVICE);
+        const pointer = seat.create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
+        const moveTo = async (x, y) => {
+            pointer.notify_absolute_motion(GLib.get_monotonic_time(), x, y);
+            await sleep(200);
+        };
+        const centre = actor => {
+            const [x, y] = actor.get_transformed_position();
+            const [w, h] = actor.get_transformed_size();
+            return [x + w / 2, y + h / 2];
+        };
+        const clickAt = async (x, y, actor = null) => {
+            await moveTo(x, y);
+            // Wait until the Shell has laid the actor out under the pointer.
+            if (actor)
+                await waitFor(() => actor.contains(global.stage.get_actor_at_pos(Clutter.PickMode.REACTIVE, x, y)), 2000);
+            pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.PRESSED);
+            await sleep(80);
+            pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.RELEASED);
+            await sleep(300);
+        };
+        const escape = async () => {
+            keyboard.notify_keyval(GLib.get_monotonic_time(), Clutter.KEY_Escape, Clutter.KeyState.PRESSED);
+            keyboard.notify_keyval(GLib.get_monotonic_time(), Clutter.KEY_Escape, Clutter.KeyState.RELEASED);
+            await sleep(300);
+        };
+        // Stay on the primary monitor: the pointer picks the monitor of
+        // the Gloxi panel checked later.
+        const primary = Main.layoutManager.primaryMonitor;
+        const away = () => moveTo(primary.x + primary.width - 60, primary.y + primary.height / 2);
+        // The pointer goes back where it was: the rubber window later bends
+        // away from where the pointer holds it.
+        const [startX, startY] = global.get_pointer();
+        const panel = () => part.panel;
+        const raised = () => widgetsRoot()?.has_style_class_name('vilna-widgets-raised');
+        await away();
+        check('panel: always visible, under the windows, no tab or strip',
+            [panel().layer, widgetsRoot().visible, panel().tab.visible, panel().strip.visible], ['desktop', true, false, false]);
+        part.toggle();
+        check('panel: the key brings it over the windows',
+            await waitFor(() => panel().layer === 'top' && raised(), 2000) || [panel().layer, raised()], true);
+        check('panel: and gives it the keyboard', [panel().grab, Boolean(global.stage.key_focus && widgetsRoot().contains(global.stage.key_focus))], [true, true]);
+        await escape();
+        check('panel: Escape puts it back under the windows',
+            await waitFor(() => panel().layer === 'desktop' && !raised(), 2000) || [panel().layer, panel().open], true);
+
+        settings.set_string('widgets-mode', 'hidden');
+        check('panel: hidden shows only the tab',
+            await waitFor(() => panel().tab.visible && !widgetsRoot().visible, 2000) || [panel().tab.visible, widgetsRoot().visible], true);
+        check('panel: the tab has a name for screen readers', panel().tab.accessible_name.length > 0, true);
+        await shot('widgets-panel-hidden');
+        await waitFor(() => panel().tab.get_transformed_size()[1] > 0, 2000);
+        await sleep(300);
+        await clickAt(...centre(panel().tab), panel().tab);
+        check('panel: a click on the tab slides it out',
+            await waitFor(() => panel().open && widgetsRoot().visible && panel().layer === 'top', 2000) || panel().open, true);
+        check('panel: the tab moves to the panel\'s edge', panel().tab.x >= widgetsRoot().x + widgetsRoot().width - 1, true);
+        await shot('widgets-panel-hidden-open');
+        await clickAt(primary.x + primary.width - 60, primary.y + primary.height / 2);
+        check('panel: a click outside hides it', await waitFor(() => !panel().open && !widgetsRoot().visible, 2000), true);
+
+        settings.set_boolean('widgets-reveal-on-hover', true);
+        await moveTo(...centre(panel().tab));
+        check('panel: with the box ticked, the pointer on the tab opens it',
+            await waitFor(() => panel().open && panel().byHover, 2000) || [panel().open, panel().byHover], true);
+        await away();
+        check('panel: leaving closes what the hover opened', await waitFor(() => !panel().open, 2000), true);
+        settings.reset('widgets-reveal-on-hover');
+
+        settings.set_string('widgets-mode', 'compact');
+        check('panel: compact shows the strip with the time',
+            await waitFor(() => panel().strip.visible && !widgetsRoot().visible, 2000)
+                ? /\d:\d\d/.test(texts(panel().strip)[0] ?? '') : [panel().strip.visible, texts(panel().strip)], true);
+        await shot('widgets-panel-compact');
+        await waitFor(() => panel().strip.get_transformed_size()[1] > 0, 2000);
+        await sleep(300);
+        await clickAt(...centre(panel().strip), panel().strip);
+        check('panel: a click on the strip opens the panel', await waitFor(() => panel().open && widgetsRoot().visible, 2000), true);
+        await shot('widgets-panel-compact-open');
+        await escape();
+        check('panel: Escape closes it', await waitFor(() => !panel().open, 2000), true);
+
+        settings.set_string('widgets-mode', 'always');
+        settings.set_boolean('widgets-above-windows', true);
+        check('panel: over the windows', await waitFor(() => panel().layer === 'top' && widgetsRoot().visible && !raised(), 2000), true);
+        part.toggle();
+        check('panel: the key puts it away', await waitFor(() => !widgetsRoot().visible, 2000), true);
+        part.toggle();
+        check('panel: and brings it back', await waitFor(() => widgetsRoot().visible, 2000), true);
+        settings.set_int('widgets-text-scale', 130);
+        settings.set_string('widgets-mode', 'hidden');
+        await waitFor(() => panel().tab.visible, 2000);
+        await shot('widgets-panel-tab-24');
+        for (const key of ['widgets-mode', 'widgets-above-windows', 'widgets-text-scale'])
+            settings.reset(key);
+        check('panel: back under the windows', await waitFor(() => panel().layer === 'desktop' && widgetsRoot().visible, 2000), true);
+        await moveTo(startX, startY);
+    }
+
+    // Pictures for the design review: 0, 50 and 90 % on «Сонце» and
+    // «Blavet», light and dark.
+    if (GLib.getenv('VILNA_TEST_SHOTS')) {
+        const background = new Gio.Settings({schema_id: 'org.gnome.desktop.background'});
+        const iface = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
+        const wallpapers = `${GLib.getenv('VILNA_TEST_HERE')}/../../../docs/design/wallpapers/svg`;
+        for (const paper of ['sonce', 'blavet']) {
+            for (const style of ['light', 'dark']) {
+                background.set_string('picture-uri', `file://${wallpapers}/vilna-${paper}-${style}.svg`);
+                background.set_string('picture-uri-dark', `file://${wallpapers}/vilna-${paper}-${style}.svg`);
+                iface.set_string('color-scheme', style === 'dark' ? 'prefer-dark' : 'default');
+                // The wallpaper loads in the background.
+                await sleep(2500);
+                // The cards over no panel, then the panel under the
+                // default cards.
+                for (const [part, key] of [['cards', 'widgets-card-transparency'], ['panel', 'widgets-panel-transparency']]) {
+                    for (const t of [0, 50, 90]) {
+                        settings.set_int(key, t);
+                        await sleep(400);
+                        await shot(`widgets-look-${paper}-${style}-${part}-${t}`);
+                    }
+                    settings.reset(key);
+                }
+            }
+        }
+        background.reset('picture-uri');
+        background.reset('picture-uri-dark');
+        iface.reset('color-scheme');
+    }
 
     Main.overview.show();
     await waitFor(() => Main.overview.visible && !Main.overview.animationInProgress);
@@ -1008,10 +1291,24 @@ async function widgets() {
     check('widgets: back after the overview', widgetsRoot()?.visible, true);
 
     // The clock card and its menu, on the desktop.
+    for (const l of ['row', 'dial', 'time', 'date']) {
+        settings.set_string('clock-layout', l);
+        await sleep(400);
+        await shot(`clock-${l}-light`);
+    }
+    settings.set_string('clock-layout', 'big');
+    await sleep(300);
     await shot('clock-card-light');
     const clockInterface = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
     clockInterface.set_string('color-scheme', 'prefer-dark');
     await shot('clock-card-dark');
+    for (const l of ['row', 'dial', 'time', 'date']) {
+        settings.set_string('clock-layout', l);
+        await sleep(400);
+        await shot(`clock-${l}-dark`);
+    }
+    settings.set_string('clock-layout', 'big');
+    await sleep(300);
     const clockMenu = theWidgets()?.clock?.menu;
     widget('vilnaClock')?.emit('clicked', 1);
     check('clock: a press opens the menu', await waitFor(() => clockMenu?.isOpen, 2000), true);
@@ -1092,6 +1389,7 @@ async function run() {
     }
     await dockColours(vilnaSettings());
     await dockIcons(vilnaSettings());
+    await iconThemes(vilnaSettings());
     await widgets();
     await locked();
     await windows();

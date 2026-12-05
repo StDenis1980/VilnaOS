@@ -73,12 +73,20 @@ SETTINGS = (G +
   '<path d="M104 112 A30 30 0 0 1 140 100" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".7"/>'
   '</g>')
 
+def sparkle(cx, cy, r):
+    """Чотирипроменева зірка-іскра (знак «Крамниці»)."""
+    k = r * 0.18
+    return (f'M{cx} {cy-r} Q{cx+k} {cy-k} {cx+r} {cy} Q{cx+k} {cy+k} {cx} {cy+r} '
+            f'Q{cx-k} {cy+k} {cx-r} {cy} Q{cx-k} {cy-k} {cx} {cy-r}Z')
+
+# «Крамниця» (магазин, ADR 0037; Denys 2.12.2026 обрав торбинку A): синя торбинка,
+# нічна ручка, золота іскра.
 SOFTWARE = (G +
-  '<path d="M96 84 V64 Q96 34 128 34 Q160 34 160 64 V84" fill="none" stroke="url(#gold)" stroke-width="12" stroke-linecap="round"/>'
+  '<path d="M96 84 V64 Q96 34 128 34 Q160 34 160 64 V84" fill="none" stroke="#1F345C" stroke-width="12" stroke-linecap="round"/>'
   '<path d="M48 82 H208 L196 212 Q194 228 178 228 H78 Q62 228 60 212Z" fill="url(#blue)"/>'
   '<path d="M48 82 H208 L204 122 Q128 108 52 122Z" fill="url(#gloss)" opacity=".8"/>'
   '<circle cx="96" cy="96" r="7" fill="#1F345C"/><circle cx="160" cy="96" r="7" fill="#1F345C"/>'
-  '<path d="M128 132 L138 154 L162 156 L144 172 L150 196 L128 183 L106 196 L112 172 L94 156 L118 154Z" fill="#F2E8D5"/>'
+  f'<path d="{sparkle(128, 164, 44)}" fill="url(#gold)"/>'
   '</g>')
 
 TERMINAL = (G +
@@ -131,11 +139,13 @@ PERMISSIONS = (G +
   '<path d="M92 128 L118 154 L168 100" fill="none" stroke="#F2E8D5" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>'
   '</g>')
 
-CLOUD_FOLDER_CLOUD = ('<g filter="url(#sh)">'
+# Хмара більша, ніж була (погляд 4.12.2026): на 24 px її видно, і значок не
+# плутається з Файлами; темніший обідок відділяє її від світлої теки Classic Dark.
+CLOUD_FOLDER_CLOUD = ('<g filter="url(#sh)" transform="translate(246 234) scale(1.3) translate(-244 -228)">'
   '<path d="M118 228 Q92 228 92 204 Q92 182 116 180 Q122 152 152 152 Q176 152 186 172 Q192 168 200 168 Q228 168 232 196 Q246 202 244 216 Q242 228 226 228Z"'
-  ' fill="url(#cloud)" stroke="#AFC1E8" stroke-width="2"/>'
+  ' fill="url(#cloud)" stroke="#6F8FD6" stroke-width="3"/>'
   '<path d="M106 196 Q118 170 150 166" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/>'
-  '<path d="M168 188 V212 M156 200 L168 212 L180 200" stroke="#2D6BFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
+  '<path d="M168 186 V212 M155 199 L168 212 L181 199" stroke="#2D6BFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
   '</g>')
 
 MONITOR = (G +
@@ -162,7 +172,7 @@ def apps(folder, hdd):
     return {
         "org.gnome.Nautilus": ("Файли", folder()),
         "org.gnome.Settings": ("Налаштування", SETTINGS),
-        "org.gnome.Software": ("Програми", SOFTWARE),
+        "org.gnome.Software": ("Крамниця", SOFTWARE),
         "org.gnome.Ptyxis": ("Термінал", TERMINAL),
         "org.gnome.TextEditor": ("Текстовий редактор", TEXT),
         "org.gnome.Loupe": ("Перегляд зображень", PHOTO),
@@ -174,5 +184,5 @@ def apps(folder, hdd):
         "vilna-backup": ("Копії", BACKUP),
         "vilna-installer": ("Встановлення", INSTALLER),
         "vilna-permissions": ("Дозволи", PERMISSIONS),
-        "vilna-cloud-folders": ("Хмарні теки", f'<g transform="translate(-8 -18) scale(.9)">{folder()}</g>' + CLOUD_FOLDER_CLOUD),
+        "vilna-cloud-folders": ("Хмарні теки", f'<g transform="translate(-4 -22) scale(.84)">{folder()}</g>' + CLOUD_FOLDER_CLOUD),
     }

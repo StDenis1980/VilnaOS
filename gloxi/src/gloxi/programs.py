@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """«Programs for Gloxi»: catalogue programs the person turns on or off (ADR 0017, step 6).
 
-Herkos keeps the switches (``herkos.programs``, ``herkos.set_program``):
-turning a program on, Herkos asks the person in its own window first, so
+Sandro keeps the switches (``sandro.programs``, ``sandro.set_program``):
+turning a program on, Sandro asks the person in its own window first, so
 neither Gloxi nor the model can turn one on alone. An off program is not
-started and its actions are refused. The page also shows the actions Herkos
+started and its actions are refused. The page also shows the actions Sandro
 hides from the model, and why (step 4). This module has no GTK in it: the
 window calls it from a worker thread.
 """
@@ -37,31 +37,31 @@ class Program:
         if not self.enabled:
             return _("Off: Gloxi cannot use it")
         if not self.running:
-            return _("On: starts when Herkos starts again")
+            return _("On: starts when Sandro starts again")
         return _("On")
 
 
 @dataclass(frozen=True)
 class Change:
-    """What Herkos answered to a switch."""
+    """What Sandro answered to a switch."""
 
     enabled: bool
-    refused: bool = False  # the person said no in the Herkos window
+    refused: bool = False  # the person said no in the Sandro window
     restart_needed: bool = False
     error: str | None = None
 
 
-def _herkos_text(text: str) -> str:
-    """Herkos's reasons, in the person's language when Herkos has them translated."""
+def _sandro_text(text: str) -> str:
+    """Sandro's reasons, in the person's language when Sandro has them translated."""
     try:
-        from herkos.i18n import _ as herkos_
+        from sandro.i18n import _ as sandro_
     except ImportError:
         return text
-    return herkos_(text)
+    return sandro_(text)
 
 
 def _items(value: Any) -> list:
-    """A list Herkos sent, or nothing: an answer of another shape lists nothing."""
+    """A list Sandro sent, or nothing: an answer of another shape lists nothing."""
     return value if isinstance(value, list) else []
 
 
@@ -71,7 +71,7 @@ def _program(raw: Any) -> Program | None:
     hidden = []
     for h in _items(raw.get("hidden")):
         if isinstance(h, dict) and isinstance(h.get("operation"), str):
-            why = tuple(_herkos_text(w) for w in _items(h.get("why")) if isinstance(w, str))
+            why = tuple(_sandro_text(w) for w in _items(h.get("why")) if isinstance(w, str))
             hidden.append(Hidden(h["operation"], why))
     return Program(
         tool=raw["tool"],
@@ -89,37 +89,37 @@ class Programs:
         self._connect = connect
 
     def list(self) -> list[Program]:
-        """The catalogue programs; none when Herkos is missing or too old to say."""
-        from herkos.client import HerkosError, HerkosUnavailable
+        """The catalogue programs; none when Sandro is missing or too old to say."""
+        from sandro.client import SandroError, SandroUnavailable
 
         try:
             client = self._connect()
-        except HerkosUnavailable:
+        except SandroUnavailable:
             return []
         try:
             raw = client.programs()
-        except (HerkosError, HerkosUnavailable):
+        except (SandroError, SandroUnavailable):
             return []
         finally:
             client.close()
         return [p for p in (_program(r) for r in _items(raw)) if p is not None]
 
     def set(self, tool: str, on: bool) -> Change:
-        from herkos.client import HerkosError, HerkosUnavailable
+        from sandro.client import SandroError, SandroUnavailable
 
         reason = _("You turned this program on in Gloxi's settings")
         try:
             client = self._connect()
-        except HerkosUnavailable as exc:
+        except SandroUnavailable as exc:
             return Change(not on, error=str(exc))
         try:
             answer = client.set_program(tool, on, reason if on else "")
-        except (HerkosError, HerkosUnavailable) as exc:
+        except (SandroError, SandroUnavailable) as exc:
             return Change(not on, error=str(exc))
         finally:
             client.close()
         if not isinstance(answer, dict):
-            return Change(not on, error="Herkos gave an answer Gloxi cannot read")
+            return Change(not on, error="Sandro gave an answer Gloxi cannot read")
         enabled = answer.get("enabled") is True
         return Change(
             enabled=enabled,
@@ -129,16 +129,16 @@ class Programs:
 
 
 def programs(enabled: bool) -> Programs | None:
-    """Programs wired to the real Herkos, or None if tools are off or Herkos is missing."""
+    """Programs wired to the real Sandro, or None if tools are off or Sandro is missing."""
     if not enabled:
         return None
     try:
-        from herkos.client import HerkosClient
-        from herkos.config import ConfigError, socket_path
+        from sandro.client import SandroClient
+        from sandro.config import ConfigError, socket_path
     except ImportError:
         return None
     try:
         sock = socket_path()
     except ConfigError:
         return None
-    return Programs(lambda: HerkosClient.connect(sock))
+    return Programs(lambda: SandroClient.connect(sock))

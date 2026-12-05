@@ -23,13 +23,13 @@ finish-args:
   # The local model server on 127.0.0.1 and, only if the person turns it on,
   # the cloud model.
   - --share=network
-  # No access to files. Herkos-lite and the files tool run inside this sandbox
-  # (gloxi/herkos_local.py); the folders the person chooses with the system
+  # No access to files. Sandro-lite and the files tool run inside this sandbox
+  # (gloxi/sandro_local.py); the folders the person chooses with the system
   # folder chooser come in through the document portal, and nothing else.
   #
   # The settings tool (ADR 0023, section 6): the person's GNOME settings in
   # dconf, which are not files of theirs. The tool changes only the keys in
-  # its list (mcp/settings), and only through Herkos.
+  # its list (mcp/settings), and only through Sandro.
   - --filesystem=xdg-run/dconf
   - --filesystem=xdg-config/dconf:ro
   - --talk-name=ca.desrt.dconf
@@ -153,7 +153,7 @@ modules:
         url: https://files.pythonhosted.org/packages/62/a9/5b119f86dd1a053c55da7d0355fca2ad215bae6f7f4777d46b307a8cc3e9/pulsectl-24.12.0-py2.py3-none-any.whl
         sha256: 13a60be940594f03ead3245b3dfe3aff4a3f9a792af347674bde5e716d4f76d2
 
-  # Gloxi, the privacy gateway, Herkos-lite and the files and settings tools,
+  # Gloxi, the privacy gateway, Sandro-lite and the files and settings tools,
   # straight from this repository. They are pure Python with no build step, so they are copied in
   # rather than built with hatchling (which the SDK does not have).
   # Voice on this computer (ADR 0015): sherpa-onnx (Apache-2.0) runs speech
@@ -231,10 +231,10 @@ modules:
       - >
         SITE="$(python3 -c 'import sysconfig; print(sysconfig.get_path("purelib", vars={"base": "/app"}))')"
         && mkdir -p "${SITE}"
-        && cp -r gloxi/src/gloxi privacy-gateway/src/privacy_gateway herkos/src/herkos
+        && cp -r gloxi/src/gloxi privacy-gateway/src/privacy_gateway sandro/src/sandro
         mcp-files/src/vilna_mcp_files mcp-settings/src/vilna_mcp_settings "${SITE}/"
         && rm -rf "${SITE}"/*/__pycache__ "${SITE}"/*/*/__pycache__
-        && python3 -m compileall -q "${SITE}/gloxi" "${SITE}/privacy_gateway" "${SITE}/herkos"
+        && python3 -m compileall -q "${SITE}/gloxi" "${SITE}/privacy_gateway" "${SITE}/sandro"
         "${SITE}/vilna_mcp_files" "${SITE}/vilna_mcp_settings"
       # The night light keys, which the GNOME runtime has no schema for.
       - >
@@ -261,8 +261,8 @@ modules:
         dest: privacy-gateway
         skip: [".venv", "__pycache__"]
       - type: dir
-        path: ../../herkos
-        dest: herkos
+        path: ../../sandro
+        dest: sandro
         skip: [".venv", "__pycache__"]
       - type: dir
         path: ../../mcp/files

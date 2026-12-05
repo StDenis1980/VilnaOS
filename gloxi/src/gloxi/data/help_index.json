@@ -58,7 +58,7 @@
       "heading": "Установник і Sandro з Orca: перевірка наживо",
       "lang": "uk",
       "path": "docs/accessibility-orca.md",
-      "text": "Статус: чернетка, 2026-11-23. Пункт 34 плану альфи Vilna Blavet.\n\nАвтоматичні тести (`installer/tests/test_a11y_live.py`, `herkos/tests/test_a11y_live.py`) читають дерево AT-SPI так, як його читає Orca, але не чують самої Orca і не бачать GNOME на Wayland. Цей сценарій — для живої перевірки у VM: лише клавіатура, монітор можна вимкнути або не дивитися на нього."
+      "text": "Статус: чернетка, 2026-11-23. Пункт 34 плану альфи Vilna Blavet.\n\nАвтоматичні тести (`installer/tests/test_a11y_live.py`, `sandro/tests/test_a11y_live.py`) читають дерево AT-SPI так, як його читає Orca, але не чують самої Orca і не бачать GNOME на Wayland. Цей сценарій — для живої перевірки у VM: лише клавіатура, монітор можна вимкнути або не дивитися на нього."
     },
     {
       "heading": "Що відомо заздалегідь",
@@ -100,19 +100,19 @@
       "heading": "5. La ventana GTK (opcional)",
       "lang": "es",
       "path": "docs/getting-started.es.md",
-      "text": "La ventana necesita PyGObject, GTK 4 y libadwaita del sistema, así que funciona en un entorno virtual aparte que puede ver los paquetes del sistema. Instálalos primero:\n\n```sh\n# Fedora\nsudo dnf install python3-gobject gtk4 libadwaita\n# Ubuntu, Debian\nsudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1\n# openSUSE Tumbleweed (la imagen de Distrobox por defecto en Aeon)\nsudo zypper install python3-gobject typelib-1_0-Gtk-4_0 typelib-1_0-Adw-1\n```\n\nDespués, desde la carpeta `gloxi/`:\n\n```sh\npython3 -m venv --system-site-packages .venv-gtk\n.venv-gtk/bin/pip install -e ../privacy-gateway -e ../mcp/files -e ../herkos -e \".[tools]\"\n.venv-gtk/bin/gloxi-gtk\n```\n\nLos paquetes locales hay que indicarlos explícitamente, porque pip no lee la configuración de uv y los buscaría en PyPI.\n\nEl título de la ventana muestra si la nube está activada. Encima de cada respuesta se ve de dónde viene: «On this computer» o «Cloud: host, masked». El botón «+» empieza una conversación nueva. La interfaz sigue el idioma del sistema: por ahora en ucraniano o inglés; el español y otros idiomas llegarán pronto."
+      "text": "La ventana necesita PyGObject, GTK 4 y libadwaita del sistema, así que funciona en un entorno virtual aparte que puede ver los paquetes del sistema. Instálalos primero:\n\n```sh\n# Fedora\nsudo dnf install python3-gobject gtk4 libadwaita\n# Ubuntu, Debian\nsudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1\n# openSUSE Tumbleweed (la imagen de Distrobox por defecto en Aeon)\nsudo zypper install python3-gobject typelib-1_0-Gtk-4_0 typelib-1_0-Adw-1\n```\n\nDespués, desde la carpeta `gloxi/`:\n\n```sh\npython3 -m venv --system-site-packages .venv-gtk\n.venv-gtk/bin/pip install -e ../privacy-gateway -e ../mcp/files -e ../sandro -e \".[tools]\"\n.venv-gtk/bin/gloxi-gtk\n```\n\nLos paquetes locales hay que indicarlos explícitamente, porque pip no lee la configuración de uv y los buscaría en PyPI.\n\nEl título de la ventana muestra si la nube está activada. Encima de cada respuesta se ve de dónde viene: «On this computer» o «Cloud: host, masked». El botón «+» empieza una conversación nueva. La interfaz sigue el idioma del sistema: por ahora en ucraniano o inglés; el español y otros idiomas llegarán pronto."
     },
     {
       "heading": "6. Archivos a través de Sandro (opcional)",
       "lang": "es",
       "path": "docs/getting-started.es.md",
-      "text": "- Gloxi 0.1 no puede borrar archivos: borrar es nivel de riesgo R3, y Sandro-lite solo ejecuta de R0 a R2.\n- Después de que Gloxi haya leído o buscado archivos, la conversación contiene texto ajeno, así que Sandro no permite modificar archivos hasta que empieces una conversación nueva (`/reset` o «+»).\n- Cada cambio guarda una copia de seguridad durante 30 días. Para deshacer uno, busca su id en el registro y ejecuta `uv run herkos undo <action_id>`.\n- Otros comandos útiles: `uv run herkos journal show`, `uv run herkos journal verify`, `uv run herkos permissions list`.\n- Las carpetas permitidas y otros ajustes están en `~/.config/herkos/config.toml`, por ejemplo `allowed_roots = [\"~/Documents\", \"~/Desktop\"]`.\n- Si Sandro no está en marcha, Gloxi simplemente conversa. `GLOXI_TOOLS=0` desactiva la herramienta de archivos.\n\nSandro-lite funciona con tu propio usuario y todavía no aísla nada; el aislamiento llegará con el Sandro del sistema en la imagen de Vilna."
+      "text": "- Gloxi 0.1 no puede borrar archivos: borrar es nivel de riesgo R3, y Sandro-lite solo ejecuta de R0 a R2.\n- Después de que Gloxi haya leído o buscado archivos, la conversación contiene texto ajeno, así que Sandro no permite modificar archivos hasta que empieces una conversación nueva (`/reset` o «+»).\n- Cada cambio guarda una copia de seguridad durante 30 días. Para deshacer uno, busca su id en el registro y ejecuta `uv run sandro undo <action_id>`.\n- Otros comandos útiles: `uv run sandro journal show`, `uv run sandro journal verify`, `uv run sandro permissions list`.\n- Las carpetas permitidas y otros ajustes están en `~/.config/sandro/config.toml`, por ejemplo `allowed_roots = [\"~/Documents\", \"~/Desktop\"]`.\n- Si Sandro no está en marcha, Gloxi simplemente conversa. `GLOXI_TOOLS=0` desactiva la herramienta de archivos.\n\nSandro-lite funciona con tu propio usuario y todavía no aísla nada; el aislamiento llegará con el Sandro del sistema en la imagen de Vilna."
     },
     {
       "heading": "6. Archivos a través de Sandro (opcional)",
       "lang": "es",
       "path": "docs/getting-started.es.md",
-      "text": "Gloxi nunca toca los archivos por sí mismo. Se lo pide a Sandro-lite, que comprueba el nivel de riesgo, te pregunta cuando hace falta, ejecuta la herramienta de archivos y anota cada acción en un registro. Por defecto solo está permitida `~/Documents`.\n\nArranca Sandro en una tercera terminal, desde la carpeta `gloxi/`:\n\n```sh\nuv run herkos serve --confirm terminal      # pide permiso en esta terminal\n# o, con el entorno GTK del paso 5, en una ventana:\n.venv-gtk/bin/herkos serve\n```\n\nDespués vuelve a arrancar Gloxi (`uv run gloxi` o `.venv-gtk/bin/gloxi-gtk`) y pídele, por ejemplo, «¿Qué archivos hay en mi carpeta Documents?» o «Crea notes.txt en Documents con una lista de la compra». Cada llamada aparece en el chat, por ejemplo `[files: read ~/Documents/plan.txt (done)]`.\n\nConviene saber:"
+      "text": "Gloxi nunca toca los archivos por sí mismo. Se lo pide a Sandro-lite, que comprueba el nivel de riesgo, te pregunta cuando hace falta, ejecuta la herramienta de archivos y anota cada acción en un registro. Por defecto solo está permitida `~/Documents`.\n\nArranca Sandro en una tercera terminal, desde la carpeta `gloxi/`:\n\n```sh\nuv run sandro serve --confirm terminal      # pide permiso en esta terminal\n# o, con el entorno GTK del paso 5, en una ventana:\n.venv-gtk/bin/sandro serve\n```\n\nDespués vuelve a arrancar Gloxi (`uv run gloxi` o `.venv-gtk/bin/gloxi-gtk`) y pídele, por ejemplo, «¿Qué archivos hay en mi carpeta Documents?» o «Crea notes.txt en Documents con una lista de la compra». Cada llamada aparece en el chat, por ejemplo `[files: read ~/Documents/plan.txt (done)]`.\n\nConviene saber:"
     },
     {
       "heading": "7. Un modelo en la nube con tu propia clave (opcional)",
@@ -130,7 +130,7 @@
       "heading": "8. Pruebas y comprobaciones",
       "lang": "es",
       "path": "docs/getting-started.es.md",
-      "text": "Cada componente tiene sus propias pruebas, que no necesitan un modelo real:\n\n```sh\ncd gloxi            # o herkos, privacy-gateway, mcp/files\nuv run pytest\nuv run ruff check . && uv run ruff format --check .\n```\n\nDesde la raíz del repositorio, `python3 tools/check_spdx.py` comprueba las cabeceras de licencia. La CI ejecuta los mismos comandos en cada pull request.\n\nPara medir qué tal resuelve un modelo los 30 comandos de prueba de Gloxi, consulta [`benchmarks.md`](benchmarks.md) (en ucraniano)."
+      "text": "Cada componente tiene sus propias pruebas, que no necesitan un modelo real:\n\n```sh\ncd gloxi            # o sandro, privacy-gateway, mcp/files\nuv run pytest\nuv run ruff check . && uv run ruff format --check .\n```\n\nDesde la raíz del repositorio, `python3 tools/check_spdx.py` comprueba las cabeceras de licencia. La CI ejecuta los mismos comandos en cada pull request.\n\nPara medir qué tal resuelve un modelo los 30 comandos de prueba de Gloxi, consulta [`benchmarks.md`](benchmarks.md) (en ucraniano)."
     },
     {
       "heading": "9. Problemas habituales",
@@ -142,7 +142,7 @@
       "heading": "9. Problemas habituales",
       "lang": "es",
       "path": "docs/getting-started.es.md",
-      "text": "| Síntoma | Qué hacer |\n| --- | --- |\n| Gloxi dice que no puede conectar con el modelo local | Comprueba que `llama-server` está en marcha y escucha en el puerto 8080: `curl http://127.0.0.1:8080/v1/models`. Para otra dirección usa `--url` o `GLOXI_LOCAL_URL` |\n| La primera respuesta tarda mucho | El modelo se está cargando o aún se descarga; mira la terminal de `llama-server`. Con 8 GB prueba el modelo más pequeño del paso 3 |\n| El modelo «razona» largo rato antes de responder | `llama-server` se arrancó sin `--chat-template-kwargs '{\"enable_thinking\":false}'` |\n| Gloxi no usa la herramienta de archivos | Sandro no está en marcha, o `llama-server` de una versión antigua se arrancó sin `--jinja` |\n| `herkos: vilna-mcp-files is not installed; no files tool` | Arranca Sandro desde la carpeta `gloxi/` después de `uv sync`, o instala `../mcp/files` en el entorno GTK como en el paso 5 |\n| `XDG_RUNTIME_DIR is not set` | Sandro necesita una sesión de escritorio, que define esa variable. Por ssh, inicia antes sesión en el escritorio o trabaja sin Sandro |\n| `gloxi-gtk` falla con `No module named 'gi'` | El entorno GTK se creó sin `--system-site-packages`, o PyGObject no está instalado en"
+      "text": "| Síntoma | Qué hacer |\n| --- | --- |\n| Gloxi dice que no puede conectar con el modelo local | Comprueba que `llama-server` está en marcha y escucha en el puerto 8080: `curl http://127.0.0.1:8080/v1/models`. Para otra dirección usa `--url` o `GLOXI_LOCAL_URL` |\n| La primera respuesta tarda mucho | El modelo se está cargando o aún se descarga; mira la terminal de `llama-server`. Con 8 GB prueba el modelo más pequeño del paso 3 |\n| El modelo «razona» largo rato antes de responder | `llama-server` se arrancó sin `--chat-template-kwargs '{\"enable_thinking\":false}'` |\n| Gloxi no usa la herramienta de archivos | Sandro no está en marcha, o `llama-server` de una versión antigua se arrancó sin `--jinja` |\n| `sandro: vilna-mcp-files is not installed; no files tool` | Arranca Sandro desde la carpeta `gloxi/` después de `uv sync`, o instala `../mcp/files` en el entorno GTK como en el paso 5 |\n| `XDG_RUNTIME_DIR is not set` | Sandro necesita una sesión de escritorio, que define esa variable. Por ssh, inicia antes sesión en el escritorio o trabaja sin Sandro |\n| `gloxi-gtk` falla con `No module named 'gi'` | El entorno GTK se creó sin `--system-site-packages`, o PyGObject no está instalado en"
     },
     {
       "heading": "Guía de inicio: compilar y ejecutar Gloxi 0.1 preview",
@@ -184,19 +184,19 @@
       "heading": "5. The GTK window (optional)",
       "lang": "en",
       "path": "docs/getting-started.md",
-      "text": "The window needs PyGObject, GTK 4 and libadwaita from the system, so it runs in a separate virtual environment that can see system packages. Install them first:\n\n```sh\n# Fedora\nsudo dnf install python3-gobject gtk4 libadwaita\n# Ubuntu, Debian\nsudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1\n# openSUSE Tumbleweed (the default Distrobox image on Aeon)\nsudo zypper install python3-gobject typelib-1_0-Gtk-4_0 typelib-1_0-Adw-1\n```\n\nThen, from the `gloxi/` folder:\n\n```sh\npython3 -m venv --system-site-packages .venv-gtk\n.venv-gtk/bin/pip install -e ../privacy-gateway -e ../mcp/files -e ../herkos -e \".[tools]\"\n.venv-gtk/bin/gloxi-gtk\n```\n\nThe local packages have to be listed explicitly, because pip does not read uv's settings and would look for them on PyPI.\n\nThe window title shows whether the cloud is on. Above each answer you can see where it came from: \"On this computer\" or \"Cloud: host, masked\". The \"+\" button starts a new conversation. The interface follows the system language: Ukrainian or English for now, with more languages on the way."
+      "text": "The window needs PyGObject, GTK 4 and libadwaita from the system, so it runs in a separate virtual environment that can see system packages. Install them first:\n\n```sh\n# Fedora\nsudo dnf install python3-gobject gtk4 libadwaita\n# Ubuntu, Debian\nsudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1\n# openSUSE Tumbleweed (the default Distrobox image on Aeon)\nsudo zypper install python3-gobject typelib-1_0-Gtk-4_0 typelib-1_0-Adw-1\n```\n\nThen, from the `gloxi/` folder:\n\n```sh\npython3 -m venv --system-site-packages .venv-gtk\n.venv-gtk/bin/pip install -e ../privacy-gateway -e ../mcp/files -e ../sandro -e \".[tools]\"\n.venv-gtk/bin/gloxi-gtk\n```\n\nThe local packages have to be listed explicitly, because pip does not read uv's settings and would look for them on PyPI.\n\nThe window title shows whether the cloud is on. Above each answer you can see where it came from: \"On this computer\" or \"Cloud: host, masked\". The \"+\" button starts a new conversation. The interface follows the system language: Ukrainian or English for now, with more languages on the way."
     },
     {
       "heading": "6. Files through Sandro (optional)",
       "lang": "en",
       "path": "docs/getting-started.md",
-      "text": "- Gloxi 0.1 cannot delete files: deleting is risk level R3, and Sandro-lite carries out only R0 to R2.\n- After Gloxi has read or searched files, the conversation contains outside text, so Sandro refuses to change files until you start a new conversation (`/reset` or \"+\").\n- Every change keeps a backup for 30 days. To undo one, find its id in the journal and run `uv run herkos undo <action_id>`.\n- Other useful commands: `uv run herkos journal show`, `uv run herkos journal verify`, `uv run herkos permissions list`.\n- Allowed folders and other settings are in `~/.config/herkos/config.toml`, for example `allowed_roots = [\"~/Documents\", \"~/Desktop\"]`.\n- Without Sandro running, Gloxi simply chats. `GLOXI_TOOLS=0` turns the files tool off.\n\nSandro-lite runs as your own user and does not isolate anything yet; that comes with the system Sandro in the Vilna image."
+      "text": "- Gloxi 0.1 cannot delete files: deleting is risk level R3, and Sandro-lite carries out only R0 to R2.\n- After Gloxi has read or searched files, the conversation contains outside text, so Sandro refuses to change files until you start a new conversation (`/reset` or \"+\").\n- Every change keeps a backup for 30 days. To undo one, find its id in the journal and run `uv run sandro undo <action_id>`.\n- Other useful commands: `uv run sandro journal show`, `uv run sandro journal verify`, `uv run sandro permissions list`.\n- Allowed folders and other settings are in `~/.config/sandro/config.toml`, for example `allowed_roots = [\"~/Documents\", \"~/Desktop\"]`.\n- Without Sandro running, Gloxi simply chats. `GLOXI_TOOLS=0` turns the files tool off.\n\nSandro-lite runs as your own user and does not isolate anything yet; that comes with the system Sandro in the Vilna image."
     },
     {
       "heading": "6. Files through Sandro (optional)",
       "lang": "en",
       "path": "docs/getting-started.md",
-      "text": "Gloxi itself never touches files. It asks Sandro-lite, which checks the risk level, asks you when needed, runs the files tool and writes every action to a journal. By default only `~/Documents` is allowed.\n\nStart Sandro in a third terminal, from the `gloxi/` folder:\n\n```sh\nuv run herkos serve --confirm terminal      # asks for permission in this terminal\n# or, with the GTK environment from step 5, in a window:\n.venv-gtk/bin/herkos serve\n```\n\nThen start Gloxi again (`uv run gloxi` or `.venv-gtk/bin/gloxi-gtk`) and ask, for example, \"What files are in my Documents folder?\" or \"Create notes.txt in Documents with a shopping list\". Each call appears in the chat, for example `[files: read ~/Documents/plan.txt (done)]`.\n\nGood to know:"
+      "text": "Gloxi itself never touches files. It asks Sandro-lite, which checks the risk level, asks you when needed, runs the files tool and writes every action to a journal. By default only `~/Documents` is allowed.\n\nStart Sandro in a third terminal, from the `gloxi/` folder:\n\n```sh\nuv run sandro serve --confirm terminal      # asks for permission in this terminal\n# or, with the GTK environment from step 5, in a window:\n.venv-gtk/bin/sandro serve\n```\n\nThen start Gloxi again (`uv run gloxi` or `.venv-gtk/bin/gloxi-gtk`) and ask, for example, \"What files are in my Documents folder?\" or \"Create notes.txt in Documents with a shopping list\". Each call appears in the chat, for example `[files: read ~/Documents/plan.txt (done)]`.\n\nGood to know:"
     },
     {
       "heading": "7. A cloud model with your own key (optional)",
@@ -208,7 +208,7 @@
       "heading": "8. Tests and checks",
       "lang": "en",
       "path": "docs/getting-started.md",
-      "text": "Each component has its own tests, which need no real model:\n\n```sh\ncd gloxi            # or herkos, privacy-gateway, mcp/files\nuv run pytest\nuv run ruff check . && uv run ruff format --check .\n```\n\nFrom the repository root, `python3 tools/check_spdx.py` checks the licence headers. CI runs the same commands on every pull request.\n\nTo measure how well a model handles Gloxi's 30 test commands, see [`benchmarks.md`](benchmarks.md)."
+      "text": "Each component has its own tests, which need no real model:\n\n```sh\ncd gloxi            # or sandro, privacy-gateway, mcp/files\nuv run pytest\nuv run ruff check . && uv run ruff format --check .\n```\n\nFrom the repository root, `python3 tools/check_spdx.py` checks the licence headers. CI runs the same commands on every pull request.\n\nTo measure how well a model handles Gloxi's 30 test commands, see [`benchmarks.md`](benchmarks.md)."
     },
     {
       "heading": "9. Common problems",
@@ -220,7 +220,7 @@
       "heading": "9. Common problems",
       "lang": "en",
       "path": "docs/getting-started.md",
-      "text": "| Symptom | What to do |\n| --- | --- |\n| Gloxi says it cannot reach the local model | Check that `llama-server` is running and listening on port 8080: `curl http://127.0.0.1:8080/v1/models`. For another address use `--url` or `GLOXI_LOCAL_URL` |\n| The first answer takes a long time | The model is loading or still downloading; watch the `llama-server` terminal. On 8 GB machines try the smaller model from step 3 |\n| The model writes long \"thinking\" before answering | `llama-server` was started without `--chat-template-kwargs '{\"enable_thinking\":false}'` |\n| Gloxi does not use the files tool | Sandro is not running, or `llama-server` was started without `--jinja` (older builds) |\n| `herkos: vilna-mcp-files is not installed; no files tool` | Start Sandro from the `gloxi/` folder after `uv sync`, or install `../mcp/files` into the GTK environment as in step 5 |\n| `XDG_RUNTIME_DIR is not set` | Sandro needs a desktop session, which sets it. Over ssh, log in to the desktop first, or run without Sandro |\n| `gloxi-gtk` fails with `No module named 'gi'` | The GTK environment was created without `--system-site-packages`, or PyGObject is not installed in the system (step 5) |"
+      "text": "| Symptom | What to do |\n| --- | --- |\n| Gloxi says it cannot reach the local model | Check that `llama-server` is running and listening on port 8080: `curl http://127.0.0.1:8080/v1/models`. For another address use `--url` or `GLOXI_LOCAL_URL` |\n| The first answer takes a long time | The model is loading or still downloading; watch the `llama-server` terminal. On 8 GB machines try the smaller model from step 3 |\n| The model writes long \"thinking\" before answering | `llama-server` was started without `--chat-template-kwargs '{\"enable_thinking\":false}'` |\n| Gloxi does not use the files tool | Sandro is not running, or `llama-server` was started without `--jinja` (older builds) |\n| `sandro: vilna-mcp-files is not installed; no files tool` | Start Sandro from the `gloxi/` folder after `uv sync`, or install `../mcp/files` into the GTK environment as in step 5 |\n| `XDG_RUNTIME_DIR is not set` | Sandro needs a desktop session, which sets it. Over ssh, log in to the desktop first, or run without Sandro |\n| `gloxi-gtk` fails with `No module named 'gi'` | The GTK environment was created without `--system-site-packages`, or PyGObject is not installed in the system (step 5) |"
     },
     {
       "heading": "Getting started: build and run Gloxi 0.1 preview",
@@ -262,19 +262,19 @@
       "heading": "5. Вікно GTK (за бажанням)",
       "lang": "uk",
       "path": "docs/getting-started.uk.md",
-      "text": "Вікну потрібні PyGObject, GTK 4 і libadwaita із системи, тому воно працює в окремому віртуальному середовищі, яке бачить системні пакети. Спершу встановіть їх:\n\n```sh\n# Fedora\nsudo dnf install python3-gobject gtk4 libadwaita\n# Ubuntu, Debian\nsudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1\n# openSUSE Tumbleweed (типовий образ Distrobox на Aeon)\nsudo zypper install python3-gobject typelib-1_0-Gtk-4_0 typelib-1_0-Adw-1\n```\n\nПотім у папці `gloxi/`:\n\n```sh\npython3 -m venv --system-site-packages .venv-gtk\n.venv-gtk/bin/pip install -e ../privacy-gateway -e ../mcp/files -e ../herkos -e \".[tools]\"\n.venv-gtk/bin/gloxi-gtk\n```\n\nЛокальні пакети треба перелічити явно: pip не читає налаштувань uv і шукав би їх на PyPI.\n\nУ заголовку вікна видно, чи ввімкнена хмара. Над кожною відповіддю написано, де її отримано: «На цьому комп'ютері» або «Хмара: host, з маскуванням». Кнопка «+» починає нову розмову. Інтерфейс показується мовою системи: українською або англійською, інші мови додаємо поступово."
+      "text": "Вікну потрібні PyGObject, GTK 4 і libadwaita із системи, тому воно працює в окремому віртуальному середовищі, яке бачить системні пакети. Спершу встановіть їх:\n\n```sh\n# Fedora\nsudo dnf install python3-gobject gtk4 libadwaita\n# Ubuntu, Debian\nsudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1\n# openSUSE Tumbleweed (типовий образ Distrobox на Aeon)\nsudo zypper install python3-gobject typelib-1_0-Gtk-4_0 typelib-1_0-Adw-1\n```\n\nПотім у папці `gloxi/`:\n\n```sh\npython3 -m venv --system-site-packages .venv-gtk\n.venv-gtk/bin/pip install -e ../privacy-gateway -e ../mcp/files -e ../sandro -e \".[tools]\"\n.venv-gtk/bin/gloxi-gtk\n```\n\nЛокальні пакети треба перелічити явно: pip не читає налаштувань uv і шукав би їх на PyPI.\n\nУ заголовку вікна видно, чи ввімкнена хмара. Над кожною відповіддю написано, де її отримано: «На цьому комп'ютері» або «Хмара: host, з маскуванням». Кнопка «+» починає нову розмову. Інтерфейс показується мовою системи: українською або англійською, інші мови додаємо поступово."
     },
     {
       "heading": "6. Файли через Sandro (за бажанням)",
       "lang": "uk",
       "path": "docs/getting-started.uk.md",
-      "text": "- Видаляти файли Gloxi 0.1 не може: видалення — рівень ризику R3, а Sandro-lite виконує лише R0–R2.\n- Після того як Gloxi прочитав чи пошукав файли, у розмові є чужий текст, тож Sandro не дає змінювати файли до нової розмови (`/reset` або «+»).\n- Для кожної зміни 30 днів зберігається резервна копія. Щоб скасувати зміну, знайдіть її id у журналі й виконайте `uv run herkos undo <action_id>`.\n- Інші корисні команди: `uv run herkos journal show`, `uv run herkos journal verify`, `uv run herkos permissions list`.\n- Дозволені папки та інші налаштування — у `~/.config/herkos/config.toml`, наприклад `allowed_roots = [\"~/Documents\", \"~/Desktop\"]`.\n- Якщо Sandro не запущено, Gloxi просто розмовляє. `GLOXI_TOOLS=0` вимикає інструмент «файли».\n\nSandro-lite працює від вашого ж користувача і поки нічого не ізолює; ізоляція з'явиться із системним Sandro в образі Vilna."
+      "text": "- Видаляти файли Gloxi 0.1 не може: видалення — рівень ризику R3, а Sandro-lite виконує лише R0–R2.\n- Після того як Gloxi прочитав чи пошукав файли, у розмові є чужий текст, тож Sandro не дає змінювати файли до нової розмови (`/reset` або «+»).\n- Для кожної зміни 30 днів зберігається резервна копія. Щоб скасувати зміну, знайдіть її id у журналі й виконайте `uv run sandro undo <action_id>`.\n- Інші корисні команди: `uv run sandro journal show`, `uv run sandro journal verify`, `uv run sandro permissions list`.\n- Дозволені папки та інші налаштування — у `~/.config/sandro/config.toml`, наприклад `allowed_roots = [\"~/Documents\", \"~/Desktop\"]`.\n- Якщо Sandro не запущено, Gloxi просто розмовляє. `GLOXI_TOOLS=0` вимикає інструмент «файли».\n\nSandro-lite працює від вашого ж користувача і поки нічого не ізолює; ізоляція з'явиться із системним Sandro в образі Vilna."
     },
     {
       "heading": "6. Файли через Sandro (за бажанням)",
       "lang": "uk",
       "path": "docs/getting-started.uk.md",
-      "text": "Сам Gloxi файлів не торкається. Він просить Sandro-lite, а той перевіряє рівень ризику, за потреби питає вас, запускає інструмент «файли» і записує кожну дію в журнал. За замовчуванням дозволено лише `~/Documents`.\n\nЗапустіть Sandro у третьому терміналі, з папки `gloxi/`:\n\n```sh\nuv run herkos serve --confirm terminal      # питає дозволу в цьому терміналі\n# або, із середовищем GTK з кроку 5, у вікні:\n.venv-gtk/bin/herkos serve\n```\n\nПотім знову запустіть Gloxi (`uv run gloxi` або `.venv-gtk/bin/gloxi-gtk`) і попросіть, наприклад, «Які файли в моїй папці Documents?» чи «Створи в Documents notes.txt зі списком покупок». Кожен виклик видно в чаті, наприклад `[files: read ~/Documents/plan.txt (done)]`.\n\nВарто знати:"
+      "text": "Сам Gloxi файлів не торкається. Він просить Sandro-lite, а той перевіряє рівень ризику, за потреби питає вас, запускає інструмент «файли» і записує кожну дію в журнал. За замовчуванням дозволено лише `~/Documents`.\n\nЗапустіть Sandro у третьому терміналі, з папки `gloxi/`:\n\n```sh\nuv run sandro serve --confirm terminal      # питає дозволу в цьому терміналі\n# або, із середовищем GTK з кроку 5, у вікні:\n.venv-gtk/bin/sandro serve\n```\n\nПотім знову запустіть Gloxi (`uv run gloxi` або `.venv-gtk/bin/gloxi-gtk`) і попросіть, наприклад, «Які файли в моїй папці Documents?» чи «Створи в Documents notes.txt зі списком покупок». Кожен виклик видно в чаті, наприклад `[files: read ~/Documents/plan.txt (done)]`.\n\nВарто знати:"
     },
     {
       "heading": "7. Хмарна модель із власним ключем (за бажанням)",
@@ -286,13 +286,13 @@
       "heading": "8. Тести й перевірки",
       "lang": "uk",
       "path": "docs/getting-started.uk.md",
-      "text": "Кожен компонент має власні тести, справжня модель їм не потрібна:\n\n```sh\ncd gloxi            # або herkos, privacy-gateway, mcp/files\nuv run pytest\nuv run ruff check . && uv run ruff format --check .\n```\n\nУ корені репозиторію `python3 tools/check_spdx.py` перевіряє позначки ліцензій. CI запускає ті самі команди для кожного pull request.\n\nЯк заміряти, наскільки модель справляється з 30 тестовими командами Gloxi, — у [`benchmarks.md`](benchmarks.md)."
+      "text": "Кожен компонент має власні тести, справжня модель їм не потрібна:\n\n```sh\ncd gloxi            # або sandro, privacy-gateway, mcp/files\nuv run pytest\nuv run ruff check . && uv run ruff format --check .\n```\n\nУ корені репозиторію `python3 tools/check_spdx.py` перевіряє позначки ліцензій. CI запускає ті самі команди для кожного pull request.\n\nЯк заміряти, наскільки модель справляється з 30 тестовими командами Gloxi, — у [`benchmarks.md`](benchmarks.md)."
     },
     {
       "heading": "9. Типові проблеми",
       "lang": "uk",
       "path": "docs/getting-started.uk.md",
-      "text": "| Що бачите | Що робити |\n| --- | --- |\n| Gloxi пише, що не може дістатися локальної моделі | Перевірте, що `llama-server` запущено й він слухає порт 8080: `curl http://127.0.0.1:8080/v1/models`. Для іншої адреси — `--url` або `GLOXI_LOCAL_URL` |\n| Перша відповідь дуже довга | Модель завантажується або ще качається; дивіться термінал `llama-server`. На 8 ГБ спробуйте меншу модель із кроку 3 |\n| Модель довго «думає» перед відповіддю | `llama-server` запущено без `--chat-template-kwargs '{\"enable_thinking\":false}'` |\n| Gloxi не користується файлами | Sandro не запущено, або `llama-server` старої збірки запущено без `--jinja` |\n| `herkos: vilna-mcp-files is not installed; no files tool` | Запускайте Sandro з папки `gloxi/` після `uv sync` або встановіть `../mcp/files` у середовище GTK, як у кроці 5 |\n| `XDG_RUNTIME_DIR is not set` | Sandro потребує сеансу робочого столу, який задає цю змінну. Через ssh спершу увійдіть у робочий стіл або працюйте без Sandro |\n| `gloxi-gtk` падає з `No module named 'gi'` | Середовище GTK створено без `--system-site-packages`, або PyGObject не встановлено в системі (крок 5) |\n\nЗнайшли щось інше? Створіть issue."
+      "text": "| Що бачите | Що робити |\n| --- | --- |\n| Gloxi пише, що не може дістатися локальної моделі | Перевірте, що `llama-server` запущено й він слухає порт 8080: `curl http://127.0.0.1:8080/v1/models`. Для іншої адреси — `--url` або `GLOXI_LOCAL_URL` |\n| Перша відповідь дуже довга | Модель завантажується або ще качається; дивіться термінал `llama-server`. На 8 ГБ спробуйте меншу модель із кроку 3 |\n| Модель довго «думає» перед відповіддю | `llama-server` запущено без `--chat-template-kwargs '{\"enable_thinking\":false}'` |\n| Gloxi не користується файлами | Sandro не запущено, або `llama-server` старої збірки запущено без `--jinja` |\n| `sandro: vilna-mcp-files is not installed; no files tool` | Запускайте Sandro з папки `gloxi/` після `uv sync` або встановіть `../mcp/files` у середовище GTK, як у кроці 5 |\n| `XDG_RUNTIME_DIR is not set` | Sandro потребує сеансу робочого столу, який задає цю змінну. Через ssh спершу увійдіть у робочий стіл або працюйте без Sandro |\n| `gloxi-gtk` падає з `No module named 'gi'` | Середовище GTK створено без `--system-site-packages`, або PyGObject не встановлено в системі (крок 5) |\n\nЗнайшли щось інше? Створіть issue."
     },
     {
       "heading": "Перший запуск: зібрати й запустити Gloxi 0.1 preview",
@@ -328,7 +328,7 @@
       "heading": "Вікно чату (GTK)",
       "lang": "en",
       "path": "gloxi/README.md",
-      "text": "Вікно потребує PyGObject, GTK 4 і libadwaita із системи (у Flatpak вони прийдуть із рантайму GNOME). На Aeon усе ставимо в toolbox, на Fedora чи Ubuntu — прямо в систему:\n\n```sh\n# Fedora / toolbox на Aeon\nsudo dnf install python3-gobject gtk4 libadwaita\n# Ubuntu / Debian\nsudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1\n\ncd gloxi\npython3 -m venv --system-site-packages .venv-gtk\n.venv-gtk/bin/pip install -e ../privacy-gateway -e ../mcp/files -e ../herkos -e \".[tools]\"\n.venv-gtk/bin/gloxi-gtk\n```\n\nЛокальні пакети треба перелічити явно: pip не читає `[tool.uv.sources]` і шукав би їх на PyPI."
+      "text": "Вікно потребує PyGObject, GTK 4 і libadwaita із системи (у Flatpak вони прийдуть із рантайму GNOME). На Aeon усе ставимо в toolbox, на Fedora чи Ubuntu — прямо в систему:\n\n```sh\n# Fedora / toolbox на Aeon\nsudo dnf install python3-gobject gtk4 libadwaita\n# Ubuntu / Debian\nsudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1\n\ncd gloxi\npython3 -m venv --system-site-packages .venv-gtk\n.venv-gtk/bin/pip install -e ../privacy-gateway -e ../mcp/files -e ../sandro -e \".[tools]\"\n.venv-gtk/bin/gloxi-gtk\n```\n\nЛокальні пакети треба перелічити явно: pip не читає `[tool.uv.sources]` і шукав би їх на PyPI."
     },
     {
       "heading": "Голос (кроки 1–2 ADR 0015)",
@@ -376,13 +376,13 @@
       "heading": "Flatpak",
       "lang": "uk",
       "path": "gloxi/README.md",
-      "text": "У пісочниці Gloxi має мережу (локальна модель на `127.0.0.1` і хмара, якщо її ввімкнено) і більше нічого: доступу до файлів немає. Sandro-lite і інструмент «файли» лежать у тому ж пакеті; Gloxi сам запускає Sandro окремим процесом (`src/gloxi/herkos_local.py`), і сокет лишається всередині пісочниці. Теки, з якими Gloxi може працювати, людина обирає кнопкою з текою в заголовку вікна: відкривається системне вікно вибору (портал документів), і лише обрані теки стають видимими й потрапляють у `allowed_roots` Sandro. Поки тек не обрано, інструментів немає. Це слабше, ніж у Vilna, де Sandro — системна служба поза сеансом людини; опис пакета про це каже. Налаштування Gloxi лежать у `~/.var/app/io.github.stdenis1980.Gloxi/config/gloxi/config.toml`, Sandro — поруч, у `config/herkos/config.toml`, журнал дій Sandro — у `.local/state/herkos/journal.jsonl` там само."
+      "text": "У пісочниці Gloxi має мережу (локальна модель на `127.0.0.1` і хмара, якщо її ввімкнено) і більше нічого: доступу до файлів немає. Sandro-lite і інструмент «файли» лежать у тому ж пакеті; Gloxi сам запускає Sandro окремим процесом (`src/gloxi/sandro_local.py`), і сокет лишається всередині пісочниці. Теки, з якими Gloxi може працювати, людина обирає кнопкою з текою в заголовку вікна: відкривається системне вікно вибору (портал документів), і лише обрані теки стають видимими й потрапляють у `allowed_roots` Sandro. Поки тек не обрано, інструментів немає. Це слабше, ніж у Vilna, де Sandro — системна служба поза сеансом людини; опис пакета про це каже. Налаштування Gloxi лежать у `~/.var/app/io.github.stdenis1980.Gloxi/config/gloxi/config.toml`, Sandro — поруч, у `config/sandro/config.toml`, журнал дій Sandro — у `.local/state/sandro/journal.jsonl` там само."
     },
     {
       "heading": "Gloxi",
       "lang": "uk",
       "path": "gloxi/README.md",
-      "text": "Gloxi («Глоксі», від *glaux* — сова Афіни) — AI-асистент Vilna.\n\nТут буде:\n\n- системний сервіс Gloxi (працює під окремим користувачем, без прямого доступу до системи);\n- маршрутизатор моделей: приватне й просте — локально (мала модель 1–3B), складне — у хмару;\n- клієнт MCP, що підключає інструменти;\n- окремо — прототип Gloxi як застосунку для звичайного Linux.\n\nУсі дії Gloxi виконує лише через шлюз дозволів Sandro — див. [`../herkos/docs/permissions.md`](../herkos/docs/permissions.md)."
+      "text": "Gloxi («Глоксі», від *glaux* — сова Афіни) — AI-асистент Vilna.\n\nТут буде:\n\n- системний сервіс Gloxi (працює під окремим користувачем, без прямого доступу до системи);\n- маршрутизатор моделей: приватне й просте — локально (мала модель 1–3B), складне — у хмару;\n- клієнт MCP, що підключає інструменти;\n- окремо — прототип Gloxi як застосунку для звичайного Linux.\n\nУсі дії Gloxi виконує лише через шлюз дозволів Sandro — див. [`../sandro/docs/permissions.md`](../sandro/docs/permissions.md)."
     },
     {
       "heading": "Бічна панель (етап A)",
@@ -400,7 +400,7 @@
       "heading": "Відгуки й звіти про збої",
       "lang": "uk",
       "path": "gloxi/README.md",
-      "text": "Якщо Gloxi падає з необробленою помилкою (у будь-якому потоці), він пише короткий звіт у `~/.local/state/gloxi/crashes/` (у Flatpak — у `~/.var/app/io.github.stdenis1980.Gloxi/.local/state/`): версія, тип помилки і рядки traceback лише з `gloxi`, `herkos`, `privacy_gateway`, без тексту помилки й повних шляхів (`src/gloxi/crash.py`). Звіт нікуди не йде; `/feedback` протягом тижня пропонує його додати. Зберігаються останні 10."
+      "text": "Якщо Gloxi падає з необробленою помилкою (у будь-якому потоці), він пише короткий звіт у `~/.local/state/gloxi/crashes/` (у Flatpak — у `~/.var/app/io.github.stdenis1980.Gloxi/.local/state/`): версія, тип помилки і рядки traceback лише з `gloxi`, `sandro`, `privacy_gateway`, без тексту помилки й повних шляхів (`src/gloxi/crash.py`). Звіт нікуди не йде; `/feedback` протягом тижня пропонує його додати. Зберігаються останні 10."
     },
     {
       "heading": "Вікно чату (GTK)",
@@ -472,13 +472,13 @@
       "heading": "Файли через Sandro",
       "lang": "uk",
       "path": "gloxi/README.md",
-      "text": "- Видаляти файли Gloxi 0.1 не може: це R3, а Sandro-lite виконує лише R0–R2.\n- Після читання чи пошуку розмова вважається «забрудненою» (у ній є чужий текст), тож зміна файлу стає R3. Sandro-lite все одно питає, але дозволяє лише «один раз» і показує точно, що буде записано ([`permissions.md`](../herkos/docs/permissions.md), розд. 4.2). Якщо Keros знайшов у прочитаному ознаки атаки, зміни заборонено до нової розмови (`/reset` або «Нова розмова»).\n- Вміст файлів модель бачить лише всередині меж Keros (`herkos.keros.wrap`), які текст файлу не може закрити. Якщо Keros знаходить у файлі ознаки ін'єкції (наприклад, «ignore all previous instructions»), Gloxi показує попередження в чаті, а модель отримує примітку не виконувати цих вказівок.\n- Вміст файлів не потрапляє в історію розмови, а хмарна модель функцій не отримує: файли лишаються на цьому комп'ютері.\n- Модель має вміти викликати функції: `llama-server` потрібен із шаблоном чату, що знає інструменти (`--jinja`, у свіжих збірках так за замовчуванням).\n- `[tools] enabled = false` або `GLOXI_TOOLS=0` вимикає функції. Без Sandro Gloxi просто розмовляє."
+      "text": "- Видаляти файли Gloxi 0.1 не може: це R3, а Sandro-lite виконує лише R0–R2.\n- Після читання чи пошуку розмова вважається «забрудненою» (у ній є чужий текст), тож зміна файлу стає R3. Sandro-lite все одно питає, але дозволяє лише «один раз» і показує точно, що буде записано ([`permissions.md`](../sandro/docs/permissions.md), розд. 4.2). Якщо Keros знайшов у прочитаному ознаки атаки, зміни заборонено до нової розмови (`/reset` або «Нова розмова»).\n- Вміст файлів модель бачить лише всередині меж Keros (`sandro.keros.wrap`), які текст файлу не може закрити. Якщо Keros знаходить у файлі ознаки ін'єкції (наприклад, «ignore all previous instructions»), Gloxi показує попередження в чаті, а модель отримує примітку не виконувати цих вказівок.\n- Вміст файлів не потрапляє в історію розмови, а хмарна модель функцій не отримує: файли лишаються на цьому комп'ютері.\n- Модель має вміти викликати функції: `llama-server` потрібен із шаблоном чату, що знає інструменти (`--jinja`, у свіжих збірках так за замовчуванням).\n- `[tools] enabled = false` або `GLOXI_TOOLS=0` вимикає функції. Без Sandro Gloxi просто розмовляє."
     },
     {
       "heading": "Файли через Sandro",
       "lang": "uk",
       "path": "gloxi/README.md",
-      "text": "Інші програми, які Sandro запускає й показує в `herkos.tools` (ADR 0017, етап 2), стають функціями для моделі за схемами параметрів, які дала сама програма й перевірив Keros: одна функція на операцію, назва `<програма>_<операція>` (наприклад `notes_read`), до схеми Gloxi додає поле `reason`. Аргументи, які Sandro позначив як файли (`resource_args`), Gloxi робить абсолютними шляхами й надсилає ще й як ресурси дії, щоб Sandro звірив їх із дозволеними теками. Результат програми з `returns_external` — зовнішні дані в межах Keros, як і вміст файлів. Функцій програм за раз щонайбільше 8 (`MAX_PROGRAM_FUNCTIONS`); коли їх більше, першими йдуть ті, чиї назва й опис мають найбільше спільних слів із повідомленням людини. Програми Vilna описують операції лише англійською, тож для пошти й календаря Gloxi має ще й початки слів основними мовами (`src/gloxi/data/program_words.toml`): «прочитай», «додай у календар», «підготуй відповідь» обирають `mail_read_message`, `calendar_create_event` і `mail_save_draft` будь-якою з мов ADR 0009. Коли є функції пошти, Gloxi каже моделі: відповідь на лист — це чернетка (`mail_save_draft`), надсилати лише тоді, коли людина про це просить (і тоді Sandro питає"
+      "text": "Інші програми, які Sandro запускає й показує в `sandro.tools` (ADR 0017, етап 2), стають функціями для моделі за схемами параметрів, які дала сама програма й перевірив Keros: одна функція на операцію, назва `<програма>_<операція>` (наприклад `notes_read`), до схеми Gloxi додає поле `reason`. Аргументи, які Sandro позначив як файли (`resource_args`), Gloxi робить абсолютними шляхами й надсилає ще й як ресурси дії, щоб Sandro звірив їх із дозволеними теками. Результат програми з `returns_external` — зовнішні дані в межах Keros, як і вміст файлів. Функцій програм за раз щонайбільше 8 (`MAX_PROGRAM_FUNCTIONS`); коли їх більше, першими йдуть ті, чиї назва й опис мають найбільше спільних слів із повідомленням людини. Програми Vilna описують операції лише англійською, тож для пошти й календаря Gloxi має ще й початки слів основними мовами (`src/gloxi/data/program_words.toml`): «прочитай», «додай у календар», «підготуй відповідь» обирають `mail_read_message`, `calendar_create_event` і `mail_save_draft` будь-якою з мов ADR 0009. Коли є функції пошти, Gloxi каже моделі: відповідь на лист — це чернетка (`mail_save_draft`), надсилати лише тоді, коли людина про це просить (і тоді Sandro питає"
     },
     {
       "heading": "Файли через Sandro",
@@ -490,13 +490,13 @@
       "heading": "Файли через Sandro",
       "lang": "uk",
       "path": "gloxi/README.md",
-      "text": "Якщо запущено Sandro-lite (`herkos serve`, див. [`../herkos/README.md`](../herkos/README.md)), локальна модель отримує функції `files_list`, `files_search`, `files_read`, `files_create` і `files_write` для папок, які дозволено в налаштуваннях Sandro. Сам Gloxi файлів не торкається: кожен виклик іде в Sandro, той перевіряє рівень, за потреби питає людину у своєму вікні (з поясненням Gloxi, навіщо це), виконує дію і пише журнал. Відмову Gloxi отримує як звичайну відповідь і пояснює її людині. У чаті видно кожен виклик, наприклад `[files: read ~/Documents/plan.txt (done)]`."
+      "text": "Якщо запущено Sandro-lite (`sandro serve`, див. [`../sandro/README.md`](../sandro/README.md)), локальна модель отримує функції `files_list`, `files_search`, `files_read`, `files_create` і `files_write` для папок, які дозволено в налаштуваннях Sandro. Сам Gloxi файлів не торкається: кожен виклик іде в Sandro, той перевіряє рівень, за потреби питає людину у своєму вікні (з поясненням Gloxi, навіщо це), виконує дію і пише журнал. Відмову Gloxi отримує як звичайну відповідь і пояснює її людині. У чаті видно кожен виклик, наприклад `[files: read ~/Documents/plan.txt (done)]`."
     },
     {
       "heading": "Файли через Sandro",
       "lang": "uk",
       "path": "gloxi/README.md",
-      "text": "подію в тій самій відповіді, де лише просить прочитати лист, і ставить вигадану дату. Тому Gloxi пам'ятає облікові записи й прочитаний лист з того, що сказала сама програма пошти (не з тексту листа): у `mail_save_draft` і `mail_send` невідомий чи порожній `account` стає записом, на який прийшов лист, а відповідь відправникові листа отримує його `message_id` в `in_reply_to`. Sandro однаково показує людині всі аргументи. А виклики, які модель зробила в одній відповіді після читання зовнішнього вмісту (лист, файл), Gloxi не виконує: модель отримує «спершу подивись результат» і викликає їх знову в наступному кроці. Резервні копії (`org.vilna.mcp.backup`) моделі не пропонуються.\n\nПрограми з каталогу вимкнені, доки людина не ввімкне їх на сторінці «Програми для Gloxi» (кнопка в заголовку вікна; з'являється, коли Sandro знає хоч одну програму). Перемикачі зберігає сам Sandro (`herkos.programs`, `herkos.set_program`), а перед увімкненням питає людину у власному вікні, тож ні Gloxi, ні модель не можуть увімкнути програму самі. Вимкнена програма не запускається, а її дії Sandro відхиляє. На тій самій сторінці видно дії, які Sandro приховав від моделі, і чому."
+      "text": "подію в тій самій відповіді, де лише просить прочитати лист, і ставить вигадану дату. Тому Gloxi пам'ятає облікові записи й прочитаний лист з того, що сказала сама програма пошти (не з тексту листа): у `mail_save_draft` і `mail_send` невідомий чи порожній `account` стає записом, на який прийшов лист, а відповідь відправникові листа отримує його `message_id` в `in_reply_to`. Sandro однаково показує людині всі аргументи. А виклики, які модель зробила в одній відповіді після читання зовнішнього вмісту (лист, файл), Gloxi не виконує: модель отримує «спершу подивись результат» і викликає їх знову в наступному кроці. Резервні копії (`org.vilna.mcp.backup`) моделі не пропонуються.\n\nПрограми з каталогу вимкнені, доки людина не ввімкне їх на сторінці «Програми для Gloxi» (кнопка в заголовку вікна; з'являється, коли Sandro знає хоч одну програму). Перемикачі зберігає сам Sandro (`sandro.programs`, `sandro.set_program`), а перед увімкненням питає людину у власному вікні, тож ні Gloxi, ні модель не можуть увімкнути програму самі. Вимкнена програма не запускається, а її дії Sandro відхиляє. На тій самій сторінці видно дії, які Sandro приховав від моделі, і чому."
     },
     {
       "heading": "Файли через Sandro",
@@ -760,7 +760,7 @@
       "heading": "Ve výchozím stavu lokálně",
       "lang": "cs",
       "path": "site/src/i18n/cs.json",
-      "text": "Na vašem počítači běží malý jazykový model. Bez cloudu nic z toho, co napíšete, počítač neopustí."
+      "text": "Na vašem počítači běží malý jazykový model. Bez cloudu nic z toho, co napíšete, počítač neopustí. Jakmile je model stažený, Gloxi funguje bez internetu, bez předplatného a bez poplatku za každý dotaz."
     },
     {
       "heading": "Vilna Blavet",
@@ -1018,7 +1018,7 @@
       "heading": "Standardmäßig lokal",
       "lang": "de",
       "path": "site/src/i18n/de.json",
-      "text": "Ein kleines Sprachmodell läuft auf deinem Computer. Ohne Cloud verlässt nichts, was du schreibst, deinen Rechner."
+      "text": "Ein kleines Sprachmodell läuft auf deinem Computer. Ohne Cloud verlässt nichts, was du schreibst, deinen Rechner. Ist das Modell einmal heruntergeladen, arbeitet Gloxi ohne Internet, ohne Abo und ohne Gebühr pro Anfrage."
     },
     {
       "heading": "Update schiefgegangen? Es geht zurück",
@@ -1240,7 +1240,7 @@
       "heading": "Local by default",
       "lang": "en",
       "path": "site/src/i18n/en.json",
-      "text": "A small language model runs on your computer. Without the cloud, nothing you write leaves it."
+      "text": "A small language model runs on your computer. Without the cloud, nothing you write leaves it. Once the model is downloaded, Gloxi works without the internet, with no subscription and no fee per request."
     },
     {
       "heading": "Names and logos",
@@ -1522,7 +1522,7 @@
       "heading": "Local por defecto",
       "lang": "es",
       "path": "site/src/i18n/es.json",
-      "text": "Un modelo de lenguaje pequeño funciona en tu ordenador. Sin la nube, nada de lo que escribes sale de él."
+      "text": "Un modelo de lenguaje pequeño funciona en tu ordenador. Sin la nube, nada de lo que escribes sale de él. Una vez descargado el modelo, Gloxi funciona sin internet, sin suscripción y sin pagar por cada petición."
     },
     {
       "heading": "Nada sin tu permiso",
@@ -1840,7 +1840,7 @@
       "heading": "Local par défaut",
       "lang": "fr",
       "path": "site/src/i18n/fr.json",
-      "text": "Un petit modèle de langue tourne sur votre ordinateur. Sans le cloud, rien de ce que vous écrivez n'en sort."
+      "text": "Un petit modèle de langue tourne sur votre ordinateur. Sans le cloud, rien de ce que vous écrivez n'en sort. Une fois le modèle téléchargé, Gloxi fonctionne sans internet, sans abonnement et sans frais par requête."
     },
     {
       "heading": "Mentions légales",
@@ -2146,7 +2146,7 @@
       "heading": "Locale per impostazione predefinita",
       "lang": "it",
       "path": "site/src/i18n/it.json",
-      "text": "Un piccolo modello linguistico gira sul tuo computer. Senza il cloud, niente di ciò che scrivi ne esce."
+      "text": "Un piccolo modello linguistico gira sul tuo computer. Senza il cloud, niente di ciò che scrivi ne esce. Una volta scaricato il modello, Gloxi funziona senza internet, senza abbonamento e senza costi per ogni richiesta."
     },
     {
       "heading": "Modifiche",
@@ -2476,7 +2476,7 @@
       "heading": "Numatytai vietoje",
       "lang": "lt",
       "path": "site/src/i18n/lt.json",
-      "text": "Jūsų kompiuteryje veikia nedidelis kalbos modelis. Be debesies niekas, ką rašote, iš jo neišeina."
+      "text": "Jūsų kompiuteryje veikia nedidelis kalbos modelis. Be debesies niekas, ką rašote, iš jo neišeina. Atsisiuntus modelį, Gloxi veikia be interneto, be prenumeratos ir be mokesčio už kiekvieną užklausą."
     },
     {
       "heading": "Nuorodos",
@@ -2662,7 +2662,7 @@
       "heading": "Domyślnie lokalnie",
       "lang": "pl",
       "path": "site/src/i18n/pl.json",
-      "text": "Mały model językowy działa na Twoim komputerze. Bez chmury nic, co piszesz, go nie opuszcza."
+      "text": "Mały model językowy działa na Twoim komputerze. Bez chmury nic, co piszesz, go nie opuszcza. Po pobraniu modelu Gloxi działa bez internetu, bez abonamentu i bez opłat za każde zapytanie."
     },
     {
       "heading": "Gloxi",
@@ -3058,7 +3058,7 @@
       "heading": "Local în mod implicit",
       "lang": "ro",
       "path": "site/src/i18n/ro.json",
-      "text": "Un model de limbaj mic rulează pe calculatorul tău. Fără cloud, nimic din ce scrii nu iese de acolo."
+      "text": "Un model de limbaj mic rulează pe calculatorul tău. Fără cloud, nimic din ce scrii nu iese de acolo. După ce modelul este descărcat, Gloxi funcționează fără internet, fără abonament și fără plată pentru fiecare cerere."
     },
     {
       "heading": "Modificări",
@@ -3334,7 +3334,7 @@
       "heading": "Локально за замовчуванням",
       "lang": "uk",
       "path": "site/src/i18n/uk.json",
-      "text": "Мала мовна модель працює на вашому комп'ютері. Без хмари ніщо з написаного вами його не покидає."
+      "text": "Мала мовна модель працює на вашому комп'ютері. Без хмари ніщо з написаного вами його не покидає. Коли модель завантажено, Gloxi працює без інтернету, без підписки й без оплати за кожен запит."
     },
     {
       "heading": "Можна вивчати, змінювати й передавати далі",

@@ -22,8 +22,8 @@ GROUPS = [
 ]
 
 
-class FakeHerkos:
-    """Answers like Herkos with the backup tool behind it."""
+class FakeSandro:
+    """Answers like Sandro with the backup tool behind it."""
 
     def __init__(self, set_up=False, fits=True, deny=()):
         self.calls = []
@@ -33,7 +33,7 @@ class FakeHerkos:
 
     def __call__(self, operation, arguments, reason, resources):
         self.calls.append((operation, arguments))
-        assert reason  # always a reason for the Herkos window
+        assert reason  # always a reason for the Sandro window
         if operation in self.deny:
             return {"decision": "denied", "code": "denied_user", "message": "the user said no"}
         result = {"ok": True}
@@ -62,9 +62,9 @@ class Clock:
 @pytest.fixture
 def make(tmp_path):
     def make(**kw):
-        herkos = FakeHerkos(**kw)
+        sandro = FakeSandro(**kw)
         clock = Clock()
-        return BackupIntro(herkos, path=tmp_path / "intro.json", clock=clock), herkos, clock
+        return BackupIntro(sandro, path=tmp_path / "intro.json", clock=clock), sandro, clock
 
     return make
 
@@ -77,11 +77,11 @@ def talk(intro, *answers):
 
 
 def test_the_recommended_path(make):
-    intro, herkos, _ = make()
+    intro, sandro, _ = make()
     turns = talk(intro, "1", "2", "ні", "no", "1", "3", "1")
     assert "3.2 GB" in turns[1].text and "120.0 GB" in turns[1].text
     assert "recommended" in turns[1].choices[1]
-    assert herkos.ops() == [
+    assert sandro.ops() == [
         ("set_paths", {"preset": "documents"}),
         ("set_paths", {"gloxi_history": False}),
         ("set_paths", {"limit_gb": 50}),
@@ -94,41 +94,41 @@ def test_the_recommended_path(make):
 
 
 def test_words_work_as_well_as_numbers(make):
-    intro, herkos, _ = make()
+    intro, sandro, _ = make()
     talk(intro, "так", "Settings and", "yes")
-    assert ("set_paths", {"gloxi_history": True}) in herkos.ops()
+    assert ("set_paths", {"gloxi_history": True}) in sandro.ops()
 
 
 def test_choose_myself(make):
-    intro, herkos, _ = make()
+    intro, sandro, _ = make()
     turns = talk(intro, "1", "4", "1 3", "1")
     assert [c.split(" (")[0] for c in turns[2].choices] == ["Documents", "Pictures", "Videos"]
-    assert ("set_paths", {"preset": "custom", "add": ["/h/Documents", "/h/Videos"]}) in herkos.ops()
+    assert ("set_paths", {"preset": "custom", "add": ["/h/Documents", "/h/Videos"]}) in sandro.ops()
     assert turns[-1].choices == ("No", "Yes")  # on to Gloxi history
 
 
 def test_too_large_offers_to_leave_out_folders(make):
-    intro, herkos, _ = make(fits=[True, False, True])  # sizes, limit check, recheck
+    intro, sandro, _ = make(fits=[True, False, True])  # sizes, limit check, recheck
     turns = talk(intro, "1", "3", "1", "1", "1")
     assert "/h/Videos" in turns[-1].text and turns[-1].choices[0].startswith("Yes")
     turns.append(intro.answer("1"))
-    assert ("set_paths", {"remove": ["/h/Videos"]}) in herkos.ops()
+    assert ("set_paths", {"remove": ["/h/Videos"]}) in sandro.ops()
     assert "Where" in turns[-1].text
 
 
 def test_own_amount_of_space(make):
-    intro, herkos, _ = make()
+    intro, sandro, _ = make()
     talk(intro, "1", "2", "1", "1", "120 GB")
-    assert ("set_paths", {"limit_gb": 120.0}) in herkos.ops()
+    assert ("set_paths", {"limit_gb": 120.0}) in sandro.ops()
 
 
 def test_secrets_are_left_to_the_person(make):
-    intro, herkos, _ = make()
+    intro, sandro, _ = make()
     turns = talk(intro, "1", "2", "1", "2", "4", "2", "3")
-    assert all("system_secrets" not in json.dumps(c) for c in herkos.calls)
+    assert all("system_secrets" not in json.dumps(c) for c in sandro.calls)
     assert "vilna-backup secrets on" in turns[-1].text
     assert "vilna-backup setup s3:" in turns[-1].text
-    assert ("set_schedule", {"schedule": "weekly"}) in herkos.ops()
+    assert ("set_schedule", {"schedule": "weekly"}) in sandro.ops()
 
 
 def test_cloud_places_not_in_the_preview(make):
@@ -139,10 +139,10 @@ def test_cloud_places_not_in_the_preview(make):
 
 
 def test_later_asks_once_more_after_a_week(make):
-    intro, herkos, clock = make()
+    intro, sandro, clock = make()
     assert intro.due()
     turns = talk(intro, "2")
-    assert turns[-1].done and herkos.ops() == []
+    assert turns[-1].done and sandro.ops() == []
     assert not intro.due()
     clock.now += REMIND_AFTER
     assert intro.due()
@@ -170,13 +170,13 @@ def test_a_denial_ends_the_talk_politely(make):
     assert not intro.active
 
 
-def test_herkos_not_running_does_not_count_as_asked(make, tmp_path):
+def test_sandro_not_running_does_not_count_as_asked(make, tmp_path):
     def broken(*a):
         raise OSError("no socket")
 
     intro = BackupIntro(broken, path=tmp_path / "intro.json")
     turn = intro.start()
-    assert turn.done and "Herkos" in turn.text
+    assert turn.done and "Sandro" in turn.text
     assert intro.due()
 
 
@@ -197,22 +197,22 @@ def test_terminal(make):
     assert "ask once more in a week" in text
 
 
-# -- end to end: the talk through the real Herkos gate and backup tool ----------
+# -- end to end: the talk through the real Sandro gate and backup tool ----------
 
 
-def test_through_herkos(tmp_path, monkeypatch):
+def test_through_sandro(tmp_path, monkeypatch):
     pytest.importorskip("vilna_mcp_backup")
     pytest.importorskip("vilna_backup")
-    from herkos.config import Config
-    from herkos.confirm import Answer, Scripted
-    from herkos.gate import Gate
-    from herkos.grants import GrantStore
-    from herkos.manifest import ManifestRegistry
-    from herkos.mcp_client import McpStdioExecutor
-    from herkos.mitos import Journal
-    from herkos.policy import SessionState
-    from herkos.request import parse_request
-    from herkos.tools import ToolRegistry
+    from sandro.config import Config
+    from sandro.confirm import Answer, Scripted
+    from sandro.gate import Gate
+    from sandro.grants import GrantStore
+    from sandro.manifest import ManifestRegistry
+    from sandro.mcp_client import McpStdioExecutor
+    from sandro.mitos import Journal
+    from sandro.policy import SessionState
+    from sandro.request import parse_request
+    from sandro.tools import ToolRegistry
 
     home = tmp_path / "home"
     (home / "Documents").mkdir(parents=True)
@@ -232,7 +232,7 @@ def test_through_herkos(tmp_path, monkeypatch):
     try:
         tools = ToolRegistry()
         tools.register("org.vilna.mcp.backup", tool)
-        config = Config(allowed_roots=(home / "Documents",), state_dir=tmp_path / "herkos")
+        config = Config(allowed_roots=(home / "Documents",), state_dir=tmp_path / "sandro")
         confirmer = Scripted(Answer.SESSION)
         gate = Gate(
             config,

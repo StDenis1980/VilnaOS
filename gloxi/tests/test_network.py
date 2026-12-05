@@ -104,7 +104,7 @@ def test_a_failing_systemctl_is_a_tool_error():
     assert "Access denied" in result["content"][0]["text"]
 
 
-class Herkos:
+class Sandro:
     def __init__(self, decision="allowed", cloud=False, down=False):
         self.decision = decision
         self.cloud = cloud
@@ -114,7 +114,7 @@ class Herkos:
     def __call__(self, operation, reason):
         self.asked.append(operation)
         if self.down:
-            raise ConnectionRefusedError("no herkosd")
+            raise ConnectionRefusedError("no sandrod")
         if self.decision != "allowed":
             return {"decision": "denied", "code": self.decision, "message": "no"}
         if operation == "allow_cloud":
@@ -124,27 +124,27 @@ class Herkos:
         return {"decision": "allowed", "code": "allowed", "result": {"cloud": self.cloud}}
 
 
-def test_gloxi_asks_herkos_once_before_the_first_cloud_message():
-    herkos = Herkos()
+def test_gloxi_asks_sandro_once_before_the_first_cloud_message():
+    sandro = Sandro()
     cloud = FakeLlamaServer("хмарна")
-    router = make_router(FakeLlamaServer(), cloud, ON, network=CloudNetwork(herkos))
+    router = make_router(FakeLlamaServer(), cloud, ON, network=CloudNetwork(sandro))
     for _ in range(2):
         route = router.decide("x" * 60)
         assert "".join(router.stream(MSG, route)) == "хмарна"
-    assert herkos.asked == ["allow_cloud"]
+    assert sandro.asked == ["allow_cloud"]
 
 
 def test_local_messages_never_ask_for_the_internet():
-    herkos = Herkos()
-    router = make_router(FakeLlamaServer("л"), FakeLlamaServer(), ON, network=CloudNetwork(herkos))
+    sandro = Sandro()
+    router = make_router(FakeLlamaServer("л"), FakeLlamaServer(), ON, network=CloudNetwork(sandro))
     assert "".join(router.stream(MSG, router.decide("коротко"))) == "л"
-    assert herkos.asked == []
+    assert sandro.asked == []
 
 
-@pytest.mark.parametrize("herkos", [Herkos(decision="denied_user"), Herkos(down=True)])
-def test_without_a_yes_nothing_goes_to_the_cloud(herkos):
+@pytest.mark.parametrize("sandro", [Sandro(decision="denied_user"), Sandro(down=True)])
+def test_without_a_yes_nothing_goes_to_the_cloud(sandro):
     cloud = FakeLlamaServer()
-    router = make_router(FakeLlamaServer(), cloud, ON, network=CloudNetwork(herkos))
+    router = make_router(FakeLlamaServer(), cloud, ON, network=CloudNetwork(sandro))
     with pytest.raises(NetworkRefused) as exc:
         list(router.stream(MSG, router.decide("x" * 60)))
     assert str(exc.value)
@@ -152,14 +152,14 @@ def test_without_a_yes_nothing_goes_to_the_cloud(herkos):
 
 
 def test_closing_asks_to_block_only_when_the_way_is_open():
-    herkos = Herkos(cloud=False)
-    assert CloudNetwork(herkos).close()
-    assert herkos.asked == ["status"]
-    herkos = Herkos(cloud=True)
-    assert CloudNetwork(herkos).close()
-    assert herkos.asked == ["status", "block_cloud"]
-    assert herkos.cloud is False
-    assert not CloudNetwork(Herkos(down=True)).close()
+    sandro = Sandro(cloud=False)
+    assert CloudNetwork(sandro).close()
+    assert sandro.asked == ["status"]
+    sandro = Sandro(cloud=True)
+    assert CloudNetwork(sandro).close()
+    assert sandro.asked == ["status", "block_cloud"]
+    assert sandro.cloud is False
+    assert not CloudNetwork(Sandro(down=True)).close()
 
 
 def test_the_model_is_never_offered_the_network_tool():
@@ -177,7 +177,7 @@ def test_the_window_hears_why_the_cloud_did_not_answer():
         FakeLlamaServer(),
         cloud=FakeLlamaServer("хмарна"),
         policy=ON,
-        network=CloudNetwork(Herkos(decision="denied_user")),
+        network=CloudNetwork(Sandro(decision="denied_user")),
     )
     ctl = ChatController(conv, view, runner=lambda job: job())
     assert ctl.submit("/cloud привіт")

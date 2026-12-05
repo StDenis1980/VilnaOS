@@ -305,8 +305,8 @@ msgstr "Sie geben die Passphrase bei jedem Start des Computers ein."
 msgid "Anyone who has the disk can read your files."
 msgstr "Jeder, der die Festplatte hat, kann Ihre Dateien lesen."
 
-msgid "The next screen shows the recovery key; keep it safe."
-msgstr "Der nächste Bildschirm zeigt den Wiederherstellungsschlüssel; bewahren Sie ihn sicher auf."
+msgid "Before the installation starts, the Sandro screen shows the recovery key; keep it safe."
+msgstr "Bevor die Installation beginnt, zeigt der Sandro-Bildschirm den Wiederherstellungsschlüssel; bewahren Sie ihn sicher auf."
 
 msgid "Your name"
 msgstr "Ihr Name"
@@ -332,8 +332,8 @@ msgstr "Was mit der Festplatte geschieht"
 msgid "Still to do"
 msgstr "Noch zu tun"
 
-msgid "The plan is ready. The next screen, from Herkos, shows exactly what will change."
-msgstr "Der Plan ist fertig. Der nächste Bildschirm, von Herkos, zeigt genau, was sich ändert."
+msgid "The plan is ready. The next screen, from Sandro, shows exactly what will change."
+msgstr "Der Plan ist fertig. Der nächste Bildschirm, von Sandro, zeigt genau, was sich ändert."
 
 msgid "Fill in this step."
 msgstr "Füllen Sie diesen Schritt aus."
@@ -377,7 +377,7 @@ msgstr "Geben Sie die Passphrase für die Festplatte ein."
 msgid "The disks changed (a disk added or removed?). Choose the disk again."
 msgstr "Die Festplatten haben sich geändert (eine hinzugefügt oder entfernt?). Wählen Sie die Festplatte erneut."
 
-# The summary of the plan and the Herkos confirmation screen (step 12).
+# The summary of the plan and the Sandro confirmation screen (step 12).
 
 msgid "{n} GiB"
 msgstr "{n} GiB"
@@ -556,8 +556,8 @@ msgstr "Der Plan kann noch nicht installiert werden: {message}"
 msgid "Not decided yet: {parts}"
 msgstr "Noch nicht entschieden: {parts}"
 
-msgid "Herkos"
-msgstr "Herkos"
+msgid "Sandro"
+msgstr "Sandro"
 
 msgid "Confirm the installation"
 msgstr "Installation bestätigen"
@@ -583,8 +583,14 @@ msgstr "Hinweis"
 msgid "Recovery key"
 msgstr "Wiederherstellungsschlüssel"
 
-msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if the disk does not open by itself: after a change of the hardware or of Secure Boot, or when you forget the passphrase. Nobody else has it, not even Vilna."
-msgstr "Schreiben Sie diesen Schlüssel auf oder fotografieren Sie ihn, und bewahren Sie ihn getrennt vom Computer auf. Sie brauchen ihn, wenn sich die Festplatte nicht von selbst öffnet: nach einer Änderung der Hardware oder von Secure Boot oder wenn Sie die Passphrase vergessen. Niemand sonst hat ihn, auch Vilna nicht."
+msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if the disk does not open by itself: after a change of the hardware or of Secure Boot. Nobody else has it, not even Vilna."
+msgstr "Schreiben Sie diesen Schlüssel auf oder fotografieren Sie ihn, und bewahren Sie ihn getrennt vom Computer auf. Sie brauchen ihn, wenn sich die Festplatte nicht von selbst öffnet: nach einer Änderung der Hardware oder von Secure Boot. Niemand sonst hat ihn, auch Vilna nicht."
+
+msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if the disk does not open by itself: after a change of the hardware or of Secure Boot, or when you forget the start PIN. Nobody else has it, not even Vilna."
+msgstr "Schreiben Sie diesen Schlüssel auf oder fotografieren Sie ihn, und bewahren Sie ihn getrennt vom Computer auf. Sie brauchen ihn, wenn sich die Festplatte nicht von selbst öffnet: nach einer Änderung der Hardware oder von Secure Boot oder wenn Sie die Start-PIN vergessen. Niemand sonst hat ihn, auch Vilna nicht."
+
+msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if you forget the passphrase. Nobody else has it, not even Vilna."
+msgstr "Schreiben Sie diesen Schlüssel auf oder fotografieren Sie ihn, und bewahren Sie ihn getrennt vom Computer auf. Sie brauchen ihn, wenn Sie die Passphrase vergessen. Niemand sonst hat ihn, auch Vilna nicht."
 
 msgid "To show that you saved it, type the last group of the key (8 letters):"
 msgstr "Geben Sie zur Bestätigung, dass Sie ihn gesichert haben, die letzte Gruppe des Schlüssels ein (8 Buchstaben):"
@@ -622,8 +628,8 @@ msgstr "Lesen Sie zuerst die Änderungen…"
 msgid "The disks changed while this screen was open. Go back and choose the disk again."
 msgstr "Die Festplatten haben sich geändert, während dieser Bildschirm offen war. Gehen Sie zurück und wählen Sie die Festplatte erneut."
 
-msgid "This screen is shown by Herkos, not by Gloxi. Gloxi cannot press its buttons."
-msgstr "Diesen Bildschirm zeigt Herkos, nicht Gloxi. Gloxi kann seine Knöpfe nicht drücken."
+msgid "This screen is shown by Sandro, not by Gloxi. Gloxi cannot press its buttons."
+msgstr "Diesen Bildschirm zeigt Sandro, nicht Gloxi. Gloxi kann seine Knöpfe nicht drücken."
 
 msgid "Installing Vilna"
 msgstr "Vilna wird installiert"
@@ -716,8 +722,8 @@ msgstr "Wiederherstellungsschlüssel. Er ist nur auf den Bildschirm gezeichnet, 
 msgid "Read the key aloud"
 msgstr "Schlüssel vorlesen"
 
-msgid "Press the button yourself, with the keyboard or the mouse: Herkos does not take presses from other programs."
-msgstr "Drücken Sie den Knopf selbst, mit der Tastatur oder der Maus: Herkos nimmt keine Tastendrücke von anderen Programmen an."
+msgid "Press the button yourself, with the keyboard or the mouse: Sandro does not take presses from other programs."
+msgstr "Drücken Sie den Knopf selbst, mit der Tastatur oder der Maus: Sandro nimmt keine Tastendrücke von anderen Programmen an."
 
 msgid "Connected to Wi-Fi."
 msgstr "Mit dem WLAN verbunden."

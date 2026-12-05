@@ -6,7 +6,7 @@
 #
 
 Name:           patterns-vilna
-Version:        0.20
+Version:        0.23
 Release:        0
 Summary:        Patterns for Vilna OS
 License:        GPL-3.0-or-later
@@ -34,10 +34,10 @@ Requires:       Vilna-release
 Requires:       openSUSE-repos-Tumbleweed
 Requires:       distribution-logos-Vilna
 Requires:       vilna-presets
-Requires:       herkos
-Requires:       herkos-agent
+Requires:       sandro
+Requires:       sandro-agent
 # Programs Gloxi may use (Tinta Office); each stays off until turned on.
-Requires:       herkos-manifests
+Requires:       sandro-manifests
 Requires:       gloxi
 Requires:       gloxi-session
 # The model weights, so the installer and the first talk work offline (ADR 0006).
@@ -54,12 +54,16 @@ Requires:       vilna-mcp-calendar
 Requires:       vilna-mcp-mail
 # The desktop, the portals' app permissions and other apps' windows (ADR 0031).
 Requires:       vilna-mcp-desktop
-# Programs through Gloxi and Herkos (ADR 0012).
+# Programs through Gloxi and Sandro (ADR 0012).
 Requires:       vilna-mcp-apps
 Requires:       vilna-flatpak-defaults
 # A double click on a .deb file installs it in a hidden Debian container
 # (distrobox, below; ADR 0034).
 Requires:       vilna-deb
+# Windows next to Vilna: its internal NTFS partitions read-only through ntfs3,
+# so OneDrive and Dropbox folders open, and a note on files only in the cloud
+# (ADR 0035).
+Requires:       vilna-windisk
 Requires:       gnome-shell-extension-vilna
 # The dock (docs/design/desktop/README.md), set up in vilna-branding.
 Requires:       gnome-shell-extension-dash-to-dock
@@ -99,6 +103,13 @@ Requires:       tailscale
 # server can run in the EU; openSUSE's packages, service off until chosen.
 Requires:       netbird
 Requires:       netbird-ui
+# AppImages that people download themselves (Grok Bot, Cursor): their
+# FUSE 2 runtime mounts the image with /usr/bin/fusermount, which only
+# the fuse package has. Aeon ships libfuse2 and fusermount3 but not
+# fusermount, so such an app starts once from an unpacked copy and then
+# fails on every link it should open ("Cannot mount AppImage, please
+# check your FUSE setup"), for example the sign-in callback.
+Requires:       fuse
 # Branding (composition.md, section 4.5): Vilna's own packages where
 # Aeon or openSUSE set something for the distribution, the neutral
 # *-branding-upstream ones elsewhere. The Aeon and openSUSE ones are
@@ -163,6 +174,8 @@ Requires:       fprintd
 # After a fingerprint login the «Login» keyring opens with a key sealed in
 # the TPM, when the person turns it on (Denys, 2026-12-01).
 Requires:       vilna-keyring-tpm
+# Testers tell us their hardware with it (docs/hardware.md).
+Requires:       vilna-hw-report
 Requires:       gnome-software
 Requires:       wget
 Requires:       gnome-initial-setup
@@ -372,7 +385,7 @@ Requires:       x86_64_v3-branding-Vilna
 %description base
 The Vilna OS base system: openSUSE Aeon (GNOME, transactional-update,
 snapper, SELinux, Flatpak) with Vilna branding, the Gloxi assistant,
-the Herkos permission gate, the Vilna MCP tools and the default
+the Sandro permission gate, the Vilna MCP tools and the default
 Flatpak apps.
 
 %prep

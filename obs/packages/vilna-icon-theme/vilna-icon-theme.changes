@@ -1,4 +1,49 @@
 -------------------------------------------------------------------
+Fri Dec  4 14:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.6: the store «Крамниця» (ADR 0037, stage 4б): the symbolic bag
+  org.gnome.Software-symbolic (symbolic/apps) and the marks of the
+  store's 11 sections, vilna-store-<id>-symbolic (symbolic/categories):
+  briefcase, sparkles, brackets, speech bubble, pencil, note, game pad,
+  open book, padlock, gear and three dots, each its own shape.
+
+-------------------------------------------------------------------
+Fri Dec  4 13:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.5: the icon of the program store, «Крамниця» (ADR 0037; Denys
+  chose the bag, 2.12.2026): the blue bag with a night handle and a
+  golden four-pointed sparkle, in Vilna Classic, Classic Dark and the
+  two contrast themes.
+
+-------------------------------------------------------------------
+Fri Dec  4 12:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.4: icons for «Хмарні теки» (cloud folders). Five state emblems
+  for Files and the window, each its own shape so colour is never the
+  only sign: emblem-vilna-cloud-local (full cloud with a tick),
+  -ondemand (outline with an arrow down), -only (empty outline),
+  -syncing (arrows up and down), -error (exclamation mark), in the new
+  symbolic/emblems folder. Two larger symbolic pictures for the empty
+  pages of the window: vilna-cloud-folders-empty (not connected yet)
+  and vilna-cloud-folders-first-sync. Vilna Classic: the cloud on the
+  Хмарні теки icon is larger, with a darker rim, so it shows at 24 px
+  and on the light folder of Vilna Classic Dark.
+
+-------------------------------------------------------------------
+Wed Dec  2 18:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.3: icons for the light and dark style (request of Denys,
+  2.12.2026). Vilna Classic Dark: the Vilna Classic objects with the
+  colours swapped (decision of Denys): blue becomes light yellow, gold
+  becomes blue, night screens and bodies turn light, Tinta drops are
+  light with the sign in the programme's colour, and a thin light rim
+  sets each object off a dark dock (src/make_classic_dark.py). Vilna Contrast and Vilna
+  Contrast Dark: high-contrast icons in one colour, black for the light
+  style and white for the dark, thick lines, no gradients or shadows
+  (src/make_contrast.py). The Vilna Shell extension (0.21) sets the
+  theme of the pair that matches the style.
+
+-------------------------------------------------------------------
 Tue Dec  1 22:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.2: Vilna Classic draws program icons as real objects, like its

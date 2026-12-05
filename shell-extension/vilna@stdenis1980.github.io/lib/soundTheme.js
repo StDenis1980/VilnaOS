@@ -21,7 +21,7 @@ export const SOUND_EVENTS = [
     'screen-capture', 'audio-volume-change', 'device-added', 'device-removed',
     'power-plug', 'power-unplug', 'battery-low', 'trash-empty', 'desktop-login',
     'x-vilna-gloxi-listen', 'x-vilna-gloxi-done', 'x-vilna-gloxi-error',
-    'x-vilna-herkos-consent',
+    'x-vilna-sandro-consent',
 ];
 
 // The theme the user theme inherits: a known name, else Vilna's default.

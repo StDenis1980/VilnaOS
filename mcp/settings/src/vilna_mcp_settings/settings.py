@@ -6,7 +6,7 @@ range checked here: there is no "write any key", so Gloxi cannot turn off
 the lock screen or change the proxy through this tool.
 
 Every change returns ``undo_arguments``: the values the keys had before, in
-the form ``restore`` takes. Herkos keeps them in the Mitos journal, and
+the form ``restore`` takes. Sandro keeps them in the Mitos journal, and
 "Undo" in the Permissions window calls ``restore`` with them.
 """
 
@@ -115,7 +115,7 @@ SOUND_EVENTS = (
     "x-vilna-gloxi-listen",
     "x-vilna-gloxi-done",
     "x-vilna-gloxi-error",
-    "x-vilna-herkos-consent",
+    "x-vilna-sandro-consent",
 )
 
 COLOR_SCHEMES = ("default", "prefer-dark", "prefer-light")

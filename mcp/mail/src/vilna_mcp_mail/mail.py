@@ -5,10 +5,10 @@ Everything Gloxi can do with mail is here, whatever carries it (IMAP and
 SMTP for real accounts, ``MemoryStore`` for tests and the demo):
 
 - Reading never changes the mailbox: messages are fetched with ``PEEK`` and
-  stay unread. All a message says is someone else's words, which Herkos marks
+  stay unread. All a message says is someone else's words, which Sandro marks
   for Keros (``returns_external`` in the manifest).
 - ``send`` builds the message from its arguments alone. The arguments are
-  what the Herkos dialog shows for R4 (permissions.md, 5.2), so the person
+  what the Sandro dialog shows for R4 (permissions.md, 5.2), so the person
   sees exactly what goes out: sender, every recipient, subject and text.
   Nothing else is added except technical headers (date, message id, the
   message it answers). There are no attachments yet.
@@ -678,7 +678,7 @@ class Mailbox:
             "saved": True,
             "folder": folder,
             "message_id": message_id,
-            # Herkos undoes it with restore (ADR 0023, section 3).
+            # Sandro undoes it with restore (ADR 0023, section 3).
             "undo_arguments": {"account": a.email, "folder": folder, "message_id": message_id},
         }
 

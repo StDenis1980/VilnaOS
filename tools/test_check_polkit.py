@@ -521,7 +521,7 @@ class RulesYesHeuristic(unittest.TestCase):
 
     def test_yes_after_a_check_of_the_user_or_group(self) -> None:
         for condition in (
-            'subject.user === "herkos"',
+            'subject.user === "sandro"',
             'subject.isInGroup("wheel")',
             'subject.active && subject.local && subject.isInGroup("wheel")',
             'subject.groups.indexOf("wheel") >= 0',
@@ -540,21 +540,21 @@ class RulesYesHeuristic(unittest.TestCase):
 
     def test_yes_inside_a_nested_if_of_a_checked_block(self) -> None:
         text = rule(
-            'if (subject.user === "herkos") {\n if (action.lookup("verb") === "start") {\n'
+            'if (subject.user === "sandro") {\n if (action.lookup("verb") === "start") {\n'
             "  return polkit.Result.YES;\n }\n}"
         )
         self.assertEqual(rules_warnings(text), [])
 
     def test_guard_clause_before_the_yes(self) -> None:
         text = rule(
-            'if (subject.user !== "herkos") {\n return polkit.Result.NOT_HANDLED;\n}\n'
+            'if (subject.user !== "sandro") {\n return polkit.Result.NOT_HANDLED;\n}\n'
             "if (action.lookup('x') === 'y') {\n return polkit.Result.YES;\n}"
         )
         self.assertEqual(rules_warnings(text), [])
 
     def test_guard_clause_with_a_single_statement(self) -> None:
         text = rule(
-            'if (subject.user !== "herkos") return polkit.Result.NOT_HANDLED;\n'
+            'if (subject.user !== "sandro") return polkit.Result.NOT_HANDLED;\n'
             "return polkit.Result.YES;"
         )
         self.assertEqual(rules_warnings(text), [])

@@ -9,7 +9,7 @@ show-battery-percentage=true
 font-antialiasing='rgba'
 # Vilna icons (vilna-icon-theme): Vilna Classic by default (decision of
 # Denys, 26.11.2026) — folders, trash and drives drawn as real objects; it
-# inherits the flat Vilna theme for the Gloxi and Herkos symbolic icons,
+# inherits the flat Vilna theme for the Gloxi and Sandro symbolic icons,
 # everything else comes from Adwaita. icon-theme='Vilna' is the flat set.
 icon-theme='Vilna-Classic'
 
@@ -29,7 +29,7 @@ picture-uri='file:///usr/share/backgrounds/vilna/vilna-sonce-dark.xml'
 
 # The screen goes dark (and locks) after 15 minutes without input, not
 # GNOME's 5: in the VM test of Build15.6 it went dark in the first
-# session while the person was still reading, and a Herkos confirmation
+# session while the person was still reading, and a Sandro confirmation
 # waiting on screen was lost. Settings ▸ Power changes it as before.
 [org.gnome.desktop.session]
 idle-delay=uint32 900
@@ -96,8 +96,15 @@ enable-repos-dialog=false
 [org.gnome.desktop.peripherals.touchpad]
 tap-to-click=true
 
+# Every window shows Minimise, Maximise and Close at the right, not only
+# GNOME's Close (Denys asked, 2026-12-02): GNOME, GTK 3, GTK 4 and
+# libadwaita title bars all read this key, so they match the Electron and
+# Qt programs that draw all three themselves. appmenu on the left is the
+# window menu that libadwaita and GTK show only where a program has one.
+# GNOME Tweaks (Windows ▸ Titlebar Buttons) changes it per person.
 [org.gnome.desktop.wm.preferences]
 audible-bell=false
+button-layout='appmenu:minimize,maximize,close'
 
 [org.gnome.desktop.sound]
 event-sounds=true

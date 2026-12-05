@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The Herkos confirmation screen, without GTK: what it checks, shows and sets.
+"""The Sandro confirmation screen, without GTK: what it checks, shows and sets.
 
 image/docs/installer.md, 1.4 and step 12. Writing to a disk is an R4 action
-(herkos/docs/permissions.md): it is confirmed every time, with the exact
+(sandro/docs/permissions.md): it is confirmed every time, with the exact
 changes shown, and only by real input. So:
 
 - The screen is **its own process** (``vilna-installer-confirm``, the
@@ -51,7 +51,7 @@ ARM_SECONDS = 3
 CHECK_GROUP = 7
 
 # Texts of the screen (msgids of locale/*.po).
-HERKOS = "Herkos"
+SANDRO = "Sandro"
 TITLE = "Confirm the installation"
 LEAD = (
     "Check what will happen. Nothing has changed on the disks yet; after you confirm, "
@@ -63,11 +63,23 @@ PROBLEMS_HEAD = "What has to be fixed first"
 PROBLEMS_LEAD = "The plan cannot be installed yet. Go back and change it:"
 WARNINGS_HEAD = "Note"
 KEY_HEAD = "Recovery key"
-KEY_LEAD = (
+# What the key is for depends on how the disk opens: with TPM alone there is no
+# passphrase to forget (the TPM screen said so, VM Build15.30).
+KEY_LEAD_TPM = (
     "Write this key down or take a photo of it, and keep it away from the computer. You "
     "need it if the disk does not open by itself: after a change of the hardware or of "
-    "Secure Boot, or when you forget the passphrase. Nobody else has it, not even Vilna."
+    "Secure Boot. Nobody else has it, not even Vilna."
 )
+KEY_LEAD_PIN = (
+    "Write this key down or take a photo of it, and keep it away from the computer. You "
+    "need it if the disk does not open by itself: after a change of the hardware or of "
+    "Secure Boot, or when you forget the start PIN. Nobody else has it, not even Vilna."
+)
+KEY_LEAD_PASSPHRASE = (
+    "Write this key down or take a photo of it, and keep it away from the computer. You "
+    "need it if you forget the passphrase. Nobody else has it, not even Vilna."
+)
+KEY_LEADS = {"tpm2": KEY_LEAD_TPM, "tpm2-pin": KEY_LEAD_PIN, "passphrase": KEY_LEAD_PASSPHRASE}
 KEY_TYPE = "To show that you saved it, type the last group of the key (8 letters):"
 KEY_FIELD = "The last group of the recovery key"
 KEY_WRONG = "That is not the last group. Look at the key again."
@@ -86,14 +98,14 @@ INSTALL = "Erase and install"
 INSTALL_KEEP = "Install"
 WAIT = "Read the changes first…"
 CHANGED = "The disks changed while this screen was open. Go back and choose the disk again."
-FROM_HERKOS = "This screen is shown by Herkos, not by Gloxi. Gloxi cannot press its buttons."
+FROM_SANDRO = "This screen is shown by Sandro, not by Gloxi. Gloxi cannot press its buttons."
 NOT_REAL = (
-    "Press the button yourself, with the keyboard or the mouse: Herkos does not take presses "
+    "Press the button yourself, with the keyboard or the mouse: Sandro does not take presses "
     "from other programs."
 )
 
 TEXTS = (
-    HERKOS,
+    SANDRO,
     TITLE,
     LEAD,
     DISKS,
@@ -102,7 +114,9 @@ TEXTS = (
     PROBLEMS_LEAD,
     WARNINGS_HEAD,
     KEY_HEAD,
-    KEY_LEAD,
+    KEY_LEAD_TPM,
+    KEY_LEAD_PIN,
+    KEY_LEAD_PASSPHRASE,
     KEY_TYPE,
     KEY_FIELD,
     KEY_WRONG,
@@ -117,7 +131,7 @@ TEXTS = (
     INSTALL_KEEP,
     WAIT,
     CHANGED,
-    FROM_HERKOS,
+    FROM_SANDRO,
     NOT_REAL,
 )
 
@@ -131,6 +145,12 @@ class Outcome:
 
 def machine_for(demo: str | None) -> machines.Machine:
     return machines.DemoMachine(demo) if demo else machines.Machine()
+
+
+def key_lead(plan: dict[str, Any]) -> str:
+    """What the recovery key is for, for the plan's way of opening the disk."""
+    enc = (plan.get("disk") or {}).get("encryption") or {}
+    return KEY_LEADS.get(enc.get("method"), KEY_LEAD_PASSPHRASE)
 
 
 def encrypted(plan: dict[str, Any]) -> bool:

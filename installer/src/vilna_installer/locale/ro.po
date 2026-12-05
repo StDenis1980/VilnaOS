@@ -305,8 +305,8 @@ msgstr "Tastați fraza-parolă la fiecare pornire a calculatorului."
 msgid "Anyone who has the disk can read your files."
 msgstr "Oricine are discul vă poate citi fișierele."
 
-msgid "The next screen shows the recovery key; keep it safe."
-msgstr "Ecranul următor afișează cheia de recuperare; păstrați-o în siguranță."
+msgid "Before the installation starts, the Sandro screen shows the recovery key; keep it safe."
+msgstr "Înainte să înceapă instalarea, ecranul Sandro afișează cheia de recuperare; păstrați-o în siguranță."
 
 msgid "Your name"
 msgstr "Numele dumneavoastră"
@@ -332,8 +332,8 @@ msgstr "Ce se întâmplă cu discul"
 msgid "Still to do"
 msgstr "Mai este de făcut"
 
-msgid "The plan is ready. The next screen, from Herkos, shows exactly what will change."
-msgstr "Planul este gata. Ecranul următor, de la Herkos, arată exact ce se va schimba."
+msgid "The plan is ready. The next screen, from Sandro, shows exactly what will change."
+msgstr "Planul este gata. Ecranul următor, de la Sandro, arată exact ce se va schimba."
 
 msgid "Fill in this step."
 msgstr "Completați acest pas."
@@ -377,7 +377,7 @@ msgstr "Tastați fraza-parolă pentru disc."
 msgid "The disks changed (a disk added or removed?). Choose the disk again."
 msgstr "Discurile s-au schimbat (s-a adăugat sau s-a scos un disc?). Alegeți din nou discul."
 
-# The summary of the plan and the Herkos confirmation screen (step 12).
+# The summary of the plan and the Sandro confirmation screen (step 12).
 
 msgid "{n} GiB"
 msgstr "{n} GiB"
@@ -556,8 +556,8 @@ msgstr "Planul nu poate fi instalat încă: {message}"
 msgid "Not decided yet: {parts}"
 msgstr "Nu s-a decis încă: {parts}"
 
-msgid "Herkos"
-msgstr "Herkos"
+msgid "Sandro"
+msgstr "Sandro"
 
 msgid "Confirm the installation"
 msgstr "Confirmați instalarea"
@@ -583,8 +583,14 @@ msgstr "Atenție"
 msgid "Recovery key"
 msgstr "Cheie de recuperare"
 
-msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if the disk does not open by itself: after a change of the hardware or of Secure Boot, or when you forget the passphrase. Nobody else has it, not even Vilna."
-msgstr "Notați această cheie sau fotografiați-o și păstrați-o departe de calculator. Veți avea nevoie de ea dacă discul nu se deschide singur: după o schimbare a componentelor sau a Secure Boot, ori dacă uitați fraza-parolă. Nimeni altcineva nu o are, nici măcar Vilna."
+msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if the disk does not open by itself: after a change of the hardware or of Secure Boot. Nobody else has it, not even Vilna."
+msgstr "Notați această cheie sau fotografiați-o și păstrați-o departe de calculator. Veți avea nevoie de ea dacă discul nu se deschide singur: după o schimbare a componentelor sau a Secure Boot. Nimeni altcineva nu o are, nici măcar Vilna."
+
+msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if the disk does not open by itself: after a change of the hardware or of Secure Boot, or when you forget the start PIN. Nobody else has it, not even Vilna."
+msgstr "Notați această cheie sau fotografiați-o și păstrați-o departe de calculator. Veți avea nevoie de ea dacă discul nu se deschide singur: după o schimbare a componentelor sau a Secure Boot, ori dacă uitați PIN-ul de pornire. Nimeni altcineva nu o are, nici măcar Vilna."
+
+msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if you forget the passphrase. Nobody else has it, not even Vilna."
+msgstr "Notați această cheie sau fotografiați-o și păstrați-o departe de calculator. Veți avea nevoie de ea dacă uitați fraza-parolă. Nimeni altcineva nu o are, nici măcar Vilna."
 
 msgid "To show that you saved it, type the last group of the key (8 letters):"
 msgstr "Ca să confirmați că ați salvat-o, tastați ultimul grup al cheii (8 litere):"
@@ -622,8 +628,8 @@ msgstr "Citiți mai întâi schimbările…"
 msgid "The disks changed while this screen was open. Go back and choose the disk again."
 msgstr "Discurile s-au schimbat cât acest ecran a fost deschis. Reveniți și alegeți din nou discul."
 
-msgid "This screen is shown by Herkos, not by Gloxi. Gloxi cannot press its buttons."
-msgstr "Acest ecran este afișat de Herkos, nu de Gloxi. Gloxi nu îi poate apăsa butoanele."
+msgid "This screen is shown by Sandro, not by Gloxi. Gloxi cannot press its buttons."
+msgstr "Acest ecran este afișat de Sandro, nu de Gloxi. Gloxi nu îi poate apăsa butoanele."
 
 msgid "Installing Vilna"
 msgstr "Se instalează Vilna"
@@ -716,8 +722,8 @@ msgstr "Cheie de recuperare. Este doar desenată pe ecran, ca alte programe să 
 msgid "Read the key aloud"
 msgstr "Citiți cheia cu voce tare"
 
-msgid "Press the button yourself, with the keyboard or the mouse: Herkos does not take presses from other programs."
-msgstr "Apăsați butonul chiar dumneavoastră, cu tastatura sau cu mouse-ul: Herkos nu acceptă apăsări de la alte programe."
+msgid "Press the button yourself, with the keyboard or the mouse: Sandro does not take presses from other programs."
+msgstr "Apăsați butonul chiar dumneavoastră, cu tastatura sau cu mouse-ul: Sandro nu acceptă apăsări de la alte programe."
 
 msgid "Connected to Wi-Fi."
 msgstr "Conectat la Wi-Fi."

@@ -2,7 +2,7 @@
 """The "desktop" tool (org.vilna.mcp.desktop, ADR 0031): battery,
 notifications from Gloxi, music and video players (MPRIS), screen lock.
 
-Every D-Bus call here is named in the tool's manifest; the system Herkos
+Every D-Bus call here is named in the tool's manifest; the system Sandro
 lets nothing else through (tests/test_proxy.py runs this code behind
 xdg-dbus-proxy with the manifest's rules).
 

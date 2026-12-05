@@ -26,8 +26,15 @@ environment variables. The config file lives at
     mask_strict = false          # also hide bare numbers that nothing ties to a person
 
     [tools]
-    enabled = true               # files tool through Herkos, when Herkos is running
+    enabled = true               # files tool through Sandro, when Sandro is running
     picker = "bm25"              # bm25 (gloxi.toolpick) | stems (the earlier word-stem score)
+
+    [chat]
+    help = "off"                 # off | inline: Vilna help with questions about Vilna
+    language_hint = "off"        # off | inline: remind the model of the person's language
+
+    [language]
+    langid = false               # gloxi.langid tells the person's language (D110); off: old guess
 """
 
 from __future__ import annotations
@@ -90,7 +97,7 @@ class ModelEndpoint:
     # llama-server only: the slot whose cache keeps this conversation
     # (``id_slot``). Left to itself, llama-server often gave a turn an idle
     # slot without it and read the whole prompt again: up to 61 s to choose an
-    # action (Build14.23). Keros asks in the last slot (herkosd keros_model).
+    # action (Build14.23). Keros asks in the last slot (sandrod keros_model).
     slot: int | None = None
     # llama-server only (``repeat_penalty``). Its default is 1, off, and on
     # long answers the 4B model looped, repeating one sentence (Build15.6).
@@ -99,6 +106,9 @@ class ModelEndpoint:
 
 ROUTER_MODES = ("auto", "local", "cloud")
 TOOLS_PICKERS = ("stems", "bm25")
+# [chat] help and language_hint (gloxi.help_inject, gloxi.lang_hint).
+CHAT_HELP_MODES = ("off", "inline")
+CHAT_LANGUAGE_HINTS = ("off", "inline")
 
 
 @dataclass(frozen=True)
@@ -120,8 +130,13 @@ class Settings:
     # bm25: gloxi.toolpick, the default since it was measured with the model
     # (PR #278); stems: the earlier built-in score, kept as a fallback.
     tools_picker: str = "bm25"
+    # Both off until measured with the model (wave 7): see gloxi.chat.extras.
+    chat_help: str = "off"
+    chat_language_hint: str = "off"
     # Start the bundled llama-server (engine.py) when nothing answers at local.url.
     start_server: bool = True
+    # gloxi.langid instead of the three older guesses (D110); off until measured.
+    langid: bool = False
 
 
 def config_path(env: dict[str, str] | None = None) -> Path:
@@ -151,6 +166,8 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
     cloud = _table(data, "cloud", path)
     router = _table(data, "router", path)
     tools = _table(data, "tools", path)
+    chat = _table(data, "chat", path)
+    language = _table(data, "language", path)
 
     local_endpoint = ModelEndpoint(
         url=_url(_get(env, "GLOXI_LOCAL_URL", local, "url", DEFAULT_LOCAL_URL), "[local] url"),
@@ -196,6 +213,12 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
     picker = _get(env, "GLOXI_TOOLS_PICKER", tools, "picker", "bm25")
     if not isinstance(picker, str) or picker not in TOOLS_PICKERS:
         raise ConfigError(f"tools picker must be one of {', '.join(TOOLS_PICKERS)}, got {picker!r}")
+    chat_help = _choice(_get(env, "GLOXI_CHAT_HELP", chat, "help", "off"), CHAT_HELP_MODES, "help")
+    chat_hint = _choice(
+        _get(env, "GLOXI_CHAT_LANGUAGE_HINT", chat, "language_hint", "off"),
+        CHAT_LANGUAGE_HINTS,
+        "language_hint",
+    )
     system_prompt = _text(data.get("system_prompt") or DEFAULT_SYSTEM_PROMPT, "system_prompt")
     return Settings(
         local=local_endpoint,
@@ -204,8 +227,17 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
         system_prompt=system_prompt,
         tools_enabled=_flag(_get(env, "GLOXI_TOOLS", tools, "enabled", True)),
         tools_picker=picker,
+        chat_help=chat_help,
+        chat_language_hint=chat_hint,
         start_server=_flag(_get(env, "GLOXI_START_SERVER", local, "start_server", True)),
+        langid=_flag(_get(env, "GLOXI_LANGID", language, "langid", False)),
     )
+
+
+def _choice(value: object, allowed: tuple[str, ...], name: str) -> str:
+    if not isinstance(value, str) or value not in allowed:
+        raise ConfigError(f"[chat] {name} must be one of {', '.join(allowed)}, got {value!r}")
+    return value
 
 
 def _key_file(name: str) -> str | None:

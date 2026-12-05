@@ -327,12 +327,12 @@ class HelperTests(unittest.TestCase):
 
     def test_imported_roots(self) -> None:
         source = (
-            "import os, gloxi.sub\nfrom herkos.x import y\nfrom . import z\nfrom .q import r\n"
+            "import os, gloxi.sub\nfrom sandro.x import y\nfrom . import z\nfrom .q import r\n"
             "def f():\n    import late as l\n    from pkg import (a,\n b)\n"
         )
         self.assertEqual(
             sorted(name for _, name in clm.imported_roots(source)),
-            ["gloxi", "herkos", "late", "os", "pkg"],
+            ["gloxi", "late", "os", "pkg", "sandro"],
         )
         with self.assertRaises(SyntaxError):
             clm.imported_roots("def (:")

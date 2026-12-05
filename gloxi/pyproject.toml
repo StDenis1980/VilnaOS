@@ -12,8 +12,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# The files tool goes through Herkos; without it Gloxi just chats.
-tools = ["herkos"]
+# The files tool goes through Sandro; without it Gloxi just chats.
+tools = ["sandro"]
 # Voice on this computer (ADR 0015): speech recognition and synthesis. In the
 # Flatpak it is always there; without it Gloxi has no microphone button.
 # marisa-trie reads the Ukrainian stress dictionary, downloaded after a yes.
@@ -31,8 +31,8 @@ gloxi-bench = "gloxi.bench.__main__:main"
 dev = [
     "pytest>=8",
     "ruff>=0.6",
-    "herkos",
-    # The tool servers, for the end-to-end tests through Herkos.
+    "sandro",
+    # The tool servers, for the end-to-end tests through Sandro.
     "vilna-mcp-files",
     "vilna-mcp-backup",
     "vilna-backup",
@@ -42,7 +42,7 @@ dev = [
 
 [tool.uv.sources]
 vilna-privacy-gateway = { path = "../privacy-gateway", editable = true }
-herkos = { path = "../herkos", editable = true }
+sandro = { path = "../sandro", editable = true }
 vilna-mcp-files = { path = "../mcp/files", editable = true }
 vilna-mcp-backup = { path = "../mcp/backup", editable = true }
 vilna-backup = { path = "../backup", editable = true }

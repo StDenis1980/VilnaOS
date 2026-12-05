@@ -1,4 +1,35 @@
 -------------------------------------------------------------------
+Fri Dec  4 19:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- The login screen starts in the Latin layout (us first in the
+  system keyboard) so the password can be typed at once; the session
+  starts in the person's main language again (a dconf default for the
+  session). Before, GDM started in uk and nobody could log in without
+  Super+Space (VM test of Build15.30).
+- Leaves lang-<code>.png in the Plymouth theme so the disk password
+  prompt at boot is in the chosen language (plymouth-branding 0.5).
+
+-------------------------------------------------------------------
+Fri Dec  4 09:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Temporary frames of the growing branch with cornflowers on the
+  progress screen (data/branch/light and dark, 48 frames, 960x300,
+  transparent), drawn by tools/make_branch_frames.py until the
+  designer's animation arrives. No kingfisher yet.
+
+-------------------------------------------------------------------
+Tue Dec  1 17:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Partition editor: «Suggest a layout» no longer rounds the system
+  partition under the 40 GiB minimum the free space still holds (it
+  offered 39 GiB with 40.4 GiB free, which «Save» refused), and when
+  there is too little room it says so at once (VM, Build15.30).
+- The Herkos screen says what the recovery key is for with the chosen
+  way of opening the disk: TPM alone has no passphrase to forget. The
+  encryption step says the key comes on the Herkos screen, not on the
+  next one. New texts in all 14 translations.
+
+-------------------------------------------------------------------
 Mon Nov 30 20:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Stage 2 of the conversation, after the designer's mockup P4: one

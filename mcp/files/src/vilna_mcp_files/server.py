@@ -3,7 +3,7 @@
 
     vilna-mcp-files --root ~/Documents [--root ...] --backup-dir DIR
 
-In Vilna it is started by Herkos, never by Gloxi directly: Herkos decides
+In Vilna it is started by Sandro, never by Gloxi directly: Sandro decides
 whether a call may happen, this server only does it inside its roots.
 """
 
@@ -258,8 +258,8 @@ def _tool_error(message: str) -> dict:
 
 
 def main(argv: list[str] | None = None) -> int:
-    # @FILE: arguments from a file, one per line (how the system Herkos passes
-    # the allowed folders, herkos/systemd/vilna-mcp-files@.service).
+    # @FILE: arguments from a file, one per line (how the system Sandro passes
+    # the allowed folders, sandro/systemd/vilna-mcp-files@.service).
     p = argparse.ArgumentParser(prog="vilna-mcp-files", fromfile_prefix_chars="@")
     p.add_argument("--root", action="append", required=True, help="allowed folder (repeatable)")
     p.add_argument("--backup-dir", required=True, help="where backups for undo are kept")

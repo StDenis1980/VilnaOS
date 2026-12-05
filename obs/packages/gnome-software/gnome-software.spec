@@ -15,16 +15,19 @@
 # tried again as the same keys would type in the person's other keyboard
 # layouts, so "ашкуащч" typed with the Ukrainian layout on finds Firefox
 # (Denys, 2026-11-27). The conversion is vilna-layout-search.c: no letter
-# tables, xkbcommon reads each layout from xkeyboard-config. The patch is
-# ours to keep: follow Tumbleweed's version (_service) and check that it
-# still applies. "+vilnaN" keeps this build above Tumbleweed's of the
+# tables, xkbcommon reads each layout from xkeyboard-config. A script,
+# vilna-store-sections.py, makes it «Крамниця», the Vilna store (ADR 0037,
+# stage 4а): the sections of the store instead of the main categories of
+# the Explore page, with their names in the main languages of Vilna, and
+# the app named Store / Крамниця. Both are ours to keep: follow
+# Tumbleweed's version (_service) and check that they still apply. "+vilnaN" keeps this build above Tumbleweed's of the
 # same version, so the image takes it.
 
 %define gs_plugin_api 23
 %global upstream_version 51.1
 
 Name:           gnome-software
-Version:        %{upstream_version}+vilna1
+Version:        %{upstream_version}+vilna8
 Release:        0
 Summary:        GNOME Software Store
 License:        GPL-2.0-or-later
@@ -35,9 +38,16 @@ Source0:        %{name}-%{upstream_version}.tar.xz
 Source1:        vilna-layout-search.c
 Source2:        vilna-layout-search.h
 Source3:        vilna-layout-search-test.c
+# The icon of the Artificial Intelligence section, drawn for Vilna.
+Source4:        vilna-software-category-ai.svg
+# The sections and the name of the store, applied in %%prep (anchored edits).
+Source5:        vilna-store-sections.py
+# A copy of sections.toml of vilna-store-content (CI checks they match).
+Source6:        vilna-store-sections.toml
 Patch0:         vilna-layout-search.patch
 
 BuildRequires:  c_compiler
+BuildRequires:  python3-base
 BuildRequires:  fdupes
 BuildRequires:  gtk-doc
 BuildRequires:  itstool
@@ -69,6 +79,10 @@ BuildRequires:  pkgconfig(xkbcommon)
 BuildRequires:  pkgconfig(xmlb) >= 0.3.22
 # boo#1090042
 Requires:       fwupd
+# The marks of the store's sections (vilna-store-<id>-symbolic).
+Requires:       vilna-icon-theme >= 0.6
+# «Вибране» of each section asks for the category vilna-software-picks gives.
+Requires:       vilna-software-picks >= 0.7
 Requires:       iso-codes
 # The layouts a search is retried in; without them it only finds what was typed.
 Recommends:     xkeyboard-config
@@ -77,8 +91,9 @@ Recommends:     flatpak
 
 %description
 AppStore like management of Applications for your GNOME Desktop.
-This build carries the Vilna patch that also searches for what the same
-keys type in the other keyboard layouts.
+This build is «Крамниця», the Vilna store: its sections by theme with
+names in the main languages of Vilna, the name Store, and a search that
+also tries what the same keys type in the other keyboard layouts.
 
 %package devel
 Summary:        Development files for the GNOME software store
@@ -105,6 +120,7 @@ the GNOME software store.
 %prep
 %autosetup -p1 -n %{name}-%{upstream_version}
 cp %{SOURCE1} %{SOURCE2} src/
+python3 %{SOURCE5} %{SOURCE6}
 
 %build
 # As Tumbleweed (malcontent is off there too).
@@ -121,6 +137,7 @@ cp %{SOURCE1} %{SOURCE2} src/
 %install
 %meson_install
 %find_lang %{name}
+install -Dm0644 %{SOURCE4} %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/vilna-software-category-ai.svg
 %fdupes %{buildroot}%{_datadir}/icons/hicolor/scalable/categories
 
 # Remove any piece of doc that ends up in non-standard locations and use the doc macro instead
@@ -138,6 +155,16 @@ gcc %{optflags} -Isrc -o vilna-layout-search-test %{SOURCE3} src/vilna-layout-se
 	$(pkg-config --cflags --libs gio-2.0 xkbcommon)
 ./vilna-layout-search-test
 grep -q 'vilna_layout_search_alternatives (self->value)' src/gs-search-page.c
+# The sections of the store are in the table and named; the app is the Store.
+grep -q '"ai", map_vilna_ai,' lib/gs-desktop-data.c
+grep -q 'vilna_section_name (category_id)' lib/gs-category.c
+# The side panel is set up and kept in step with the page on show.
+grep -q 'vilna_sidebar_setup (shell);' src/gs-shell.c
+grep -q 'vilna_sidebar_sync (shell);' src/gs-shell.c
+grep -q 'id="vilna_sidebar_list"' src/gs-shell.ui
+grep -q '^Name=Store$' %{buildroot}%{_datadir}/applications/org.gnome.Software.desktop
+grep -q '^Name\[uk\]=Крамниця$' %{buildroot}%{_datadir}/applications/org.gnome.Software.desktop
+test -f %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/vilna-software-category-ai.svg
 
 %files
 %license COPYING

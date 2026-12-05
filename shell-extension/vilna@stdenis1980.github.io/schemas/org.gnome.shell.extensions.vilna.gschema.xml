@@ -43,7 +43,7 @@
     <key name="gloxi-keep-above" type="b">
       <default>true</default>
       <summary>Keep Gloxi above other windows</summary>
-      <description>Keep the Gloxi window above all other windows. The Herkos confirmation dialog is always kept above.</description>
+      <description>Keep the Gloxi window above all other windows. The Sandro confirmation dialog is always kept above.</description>
     </key>
     <key name="gloxi-panel-edge" type="b">
       <default>true</default>
@@ -110,6 +110,114 @@
       <summary>Desktop widgets</summary>
       <description>A column of cards on the left of the desktop: clock, Gloxi, today in the calendar, weather and backups.</description>
     </key>
+    <key name="widgets-order" type="as">
+      <default>['clock', 'gloxi', 'calendar', 'weather', 'backup']</default>
+      <summary>Order of the widget cards</summary>
+      <description>Top to bottom. Unknown names are ignored; a card left out goes after the others in the default order.</description>
+    </key>
+    <key name="widget-clock" type="b">
+      <default>true</default>
+      <summary>Clock widget</summary>
+      <description>The time and date, the next alarm and other time zones.</description>
+    </key>
+    <key name="widget-gloxi" type="b">
+      <default>true</default>
+      <summary>Gloxi widget</summary>
+      <description>A short message from Gloxi (its last notification, in the morning the next event and the weather, else a greeting) and a field: what is typed goes to the Gloxi side panel.</description>
+    </key>
+    <key name="widget-calendar" type="b">
+      <default>true</default>
+      <summary>Calendar widget</summary>
+      <description>What is still ahead today in the calendar.</description>
+    </key>
+    <key name="widget-backup" type="b">
+      <default>true</default>
+      <summary>Backups widget</summary>
+      <description>The state of the last backup of Копії.</description>
+    </key>
+    <key name="widgets-font" type="s">
+      <default>''</default>
+      <summary>Font of the widgets</summary>
+      <description>A font family name; empty: the system's interface font.</description>
+    </key>
+    <key name="widgets-clock-font" type="s">
+      <default>''</default>
+      <summary>Font of the clock's time</summary>
+      <description>A font family name; empty: the font of the widgets.</description>
+    </key>
+    <key name="widgets-text-scale" type="i">
+      <range min="80" max="140"/>
+      <default>100</default>
+      <summary>Text size of the widgets, per cent</summary>
+      <description>80–140 %, in steps of 10.</description>
+    </key>
+    <key name="widgets-card-transparency" type="i">
+      <range min="0" max="100"/>
+      <default>18</default>
+      <summary>Transparency of the cards, per cent</summary>
+      <description>0 % solid, 100 % no glass at all. From 50 % (cards and panel together) the text gets a halo so it reads on any wallpaper.</description>
+    </key>
+    <key name="widgets-panel-transparency" type="i">
+      <range min="0" max="100"/>
+      <default>100</default>
+      <summary>Transparency of the widget panel, per cent</summary>
+      <description>The glass behind the column of cards; 100 %: none, as before.</description>
+    </key>
+    <key name="widgets-border" type="s">
+      <choices>
+        <choice value="none"/>
+        <choice value="thin"/>
+        <choice value="accent"/>
+      </choices>
+      <default>'thin'</default>
+      <summary>Border of the cards</summary>
+      <description>none, a thin line, or the accent colour.</description>
+    </key>
+    <key name="widgets-corners" type="s">
+      <choices>
+        <choice value="square"/>
+        <choice value="round"/>
+        <choice value="extra"/>
+      </choices>
+      <default>'round'</default>
+      <summary>Corners of the cards</summary>
+      <description>6, 20 or 28 px radius.</description>
+    </key>
+    <key name="widgets-width" type="s">
+      <choices>
+        <choice value="narrow"/>
+        <choice value="normal"/>
+        <choice value="wide"/>
+      </choices>
+      <default>'normal'</default>
+      <summary>Width of the widget column</summary>
+      <description>300, 340 or 400 px.</description>
+    </key>
+    <key name="widgets-mode" type="s">
+      <choices>
+        <choice value="always"/>
+        <choice value="hidden"/>
+        <choice value="compact"/>
+      </choices>
+      <default>'always'</default>
+      <summary>How the widget panel shows</summary>
+      <description>always: on the desktop, under the windows (or over them with widgets-above-windows); hidden: only a tab on the left edge, which slides the panel out over the windows; compact: a narrow strip with the time, the weather, the next event and Копії, which opens the panel. The widgets key turns the panel off altogether.</description>
+    </key>
+    <key name="widgets-above-windows" type="b">
+      <default>false</default>
+      <summary>Draw the always visible panel over the windows</summary>
+      <description>Only for widgets-mode always. Windows do not move out of its way.</description>
+    </key>
+    <key name="widgets-reveal-on-hover" type="b">
+      <default>false</default>
+      <summary>Open the hidden panel when the pointer reaches the tab or the strip</summary>
+      <description>For widgets-mode hidden and compact; the panel closes again when the pointer leaves it.</description>
+    </key>
+    <key name="widgets-key" type="as">
+      <default>['&lt;Super&gt;w']</default>
+      <summary>Key that shows or hides the widget panel</summary>
+      <description>Opens and closes the hidden or compact panel; brings an always visible panel over the windows, or puts away one that is over them already.</description>
+    </key>
     <key name="clock-alarm" type="b">
       <default>true</default>
       <summary>Next alarm on the clock card</summary>
@@ -119,6 +227,23 @@
       <default>true</default>
       <summary>Other time zones on the clock card</summary>
       <description>Up to two of the world clocks in GNOME Clocks whose time differs from the local time.</description>
+    </key>
+    <key name="clock-layout" type="s">
+      <choices>
+        <choice value="big"/>
+        <choice value="row"/>
+        <choice value="dial"/>
+        <choice value="time"/>
+        <choice value="date"/>
+      </choices>
+      <default>'big'</default>
+      <summary>Layout of the clock card</summary>
+      <description>big: the time large with the date under it; row: a smaller time with the weekday and the date beside it; dial: a drawn dial; time: only the time, very large, without the alarm and zones; date: the day of the month first.</description>
+    </key>
+    <key name="clock-seconds" type="b">
+      <default>false</default>
+      <summary>Seconds on the clock card</summary>
+      <description>Adds the seconds to the time, and a second hand to the dial.</description>
     </key>
     <key name="weather" type="b">
       <default>true</default>
@@ -164,6 +289,21 @@
       <default>[]</default>
       <summary>Sounds turned off</summary>
       <description>Event sounds (freedesktop names, such as device-added) that stay silent whatever the theme. All sounds off is org.gnome.desktop.sound event-sounds.</description>
+    </key>
+    <key name="icon-style" type="s">
+      <choices>
+        <choice value="classic"/>
+        <choice value="contrast"/>
+        <choice value="flat"/>
+      </choices>
+      <default>'classic'</default>
+      <summary>Icon style</summary>
+      <description>Vilna icons: classic (real objects), contrast (one colour, black or white) or flat. Each has a light and a dark theme (vilna-icon-theme); the extension sets org.gnome.desktop.interface icon-theme to the one that matches color-scheme. Another icon theme is left alone until a style is picked again.</description>
+    </key>
+    <key name="icons-follow-high-contrast" type="b">
+      <default>true</default>
+      <summary>Contrast icons with High Contrast</summary>
+      <description>When org.gnome.desktop.a11y.interface high-contrast is on, use the contrast icons whatever icon-style says.</description>
     </key>
   </schema>
 </schemalist>
