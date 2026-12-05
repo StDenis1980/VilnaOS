@@ -134,6 +134,15 @@ const wrap = (v, max, margin) => v > max + margin ? v - max - 2 * margin : v < -
 
 // Moves the sky on by dt seconds (at most a quarter of a second, so a
 // paused sky does not jump).
+// A card that grows or shrinks by a few pixels (a border on hover, a line
+// of text) keeps its sky: a new one would start every particle again, and
+// the animation would jump. A bigger change makes a new sky.
+export const RESIZE_KEEP = 8;
+
+export function keepSky(sky, w, h) {
+    return Boolean(sky) && Math.abs(sky.w - w) <= RESIZE_KEEP && Math.abs(sky.h - h) <= RESIZE_KEEP;
+}
+
 export function stepSky(sky, dt) {
     if (!finite(dt) || dt <= 0)
         return sky;

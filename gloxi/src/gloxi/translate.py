@@ -39,6 +39,32 @@ LANGUAGES = {
     "pt": "European Portuguese",
 }
 
+# What the model gets wrong without help, by language (found on a real
+# warning, 5.12.2026: «Moderate rain warning. Litoral norte de Valencia» came
+# back as «середній дощ. Північний літорал Валентини»). MeteoAlarm uses a few
+# fixed words for the levels and the kinds of weather, and the Spanish coast
+# is full of place names that have an established form.
+GLOSSARY = {
+    "uk": (
+        "Use correct standard Ukrainian, never Russian-style or surzhyk words. "
+        "Moderate = помірний, heavy or severe = сильний, extreme = надзвичайний, "
+        "rain = дощ, thunderstorm = гроза, wind = вітер, snow = сніг, fog = туман, "
+        "hail = град, heat = спека, high temperature = висока температура, "
+        "low temperature = низька температура, coastal event = небезпечні явища "
+        "на узбережжі, waves = хвилі, warning = попередження, "
+        "coast or litoral = узбережжя, interior = внутрішні райони, north = північ "
+        "(adjective: північний), south = південь (південний), "
+        "Yellow = жовте, Orange = помаранчеве, Red = червоне. "
+        "Spanish place names have the Ukrainian forms: Valencia = Валенсія, "
+        "Castellón = Кастельйон, Alicante = Аліканте, Murcia = Мурсія, "
+        "Andalucía = Андалусія, Cataluña = Каталонія, Mallorca = Мальорка, "
+        "Sagunto = Сагунто. A place name that has no Ukrainian form is "
+        "transliterated, not translated word by word. For example, "
+        "«Moderate rain warning. Litoral norte de Valencia» is "
+        "«Попередження про помірний дощ. Північне узбережжя Валенсії»."
+    ),
+}
+
 # A warning's headline is a line or two; a whole description is a paragraph.
 MAX_TEXT = 4000
 
@@ -66,8 +92,9 @@ def translate(client: ChatClient, text: str, language: str) -> str:
             "content": (
                 f"Translate the user's text into {name}. It is an official weather "
                 "warning. Reply with the translation only: no notes, no quotes, no "
-                "explanations. Keep numbers, units, times, dates and place names."
-            ),
+                "explanations. Keep numbers, units, times and dates. Give a place its "
+                f"usual name in {name}. {GLOSSARY.get(language, '')}"
+            ).strip(),
         },
         {"role": "user", "content": text},
     ]
