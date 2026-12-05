@@ -305,8 +305,15 @@ export class Widgets {
         this._syncMode();
         Main.wm.addKeybinding('widgets-key', this._settings, Meta.KeyBindingFlags.NONE,
             Shell.ActionMode.NORMAL | Shell.ActionMode.POPUP, () => this.toggle());
-        this._session = new Soup.Session({user_agent: 'Vilna desktop widgets', timeout: 20});
-        this._cancellable = new Gio.Cancellable();
+        this._network();
+    }
+
+    // The session and the cancellable of the forecast. Made on first use
+    // too, so that nothing that goes wrong while the cards are built can
+    // leave the weather without them.
+    _network() {
+        this._session ??= new Soup.Session({user_agent: 'Vilna desktop widgets', timeout: 20});
+        this._cancellable ??= new Gio.Cancellable();
     }
 
     _hide() {
@@ -717,16 +724,20 @@ export class Widgets {
             return;
         }
         let forecast = null;
+        let why = '';
         try {
             forecast = parseForecast(await this._fetch(forecastUrl(place)));
+            if (!forecast)
+                why = 'bad answer';
         } catch (e) {
             if (e.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
                 return;
             console.warn(`Vilna widgets: no forecast: ${e.message}`);
+            why = String(e.message ?? e).slice(0, 60);
         }
         if (!this._root)
             return;
-        this._showWeather(place, forecast);
+        this._showWeather(place, forecast, why);
         const minutes = forecast ? REFRESH_MINUTES : RETRY_MINUTES;
         this._weatherTimer = GLib.timeout_add_seconds(GLib.PRIORITY_LOW, minutes * 60, () => {
             this._weatherTimer = 0;
@@ -738,6 +749,7 @@ export class Widgets {
     async _fetch(url) {
         if (WEATHER_FILE)
             return readText(WEATHER_FILE) ?? '';
+        this._network();
         const message = Soup.Message.new('GET', url);
         const bytes = await this._session.send_and_read_async(message, GLib.PRIORITY_LOW, this._cancellable);
         if (message.get_status() !== Soup.Status.OK)
@@ -745,7 +757,9 @@ export class Widgets {
         return new TextDecoder().decode(bytes.get_data());
     }
 
-    _showWeather(place, forecast) {
+    // why: what went wrong, shown after the words, so that a person (and
+    // whoever helps them) can see it without the log.
+    _showWeather(place, forecast, why = '') {
         const t = this._text;
         const scene = place ? weatherScene(forecast) : null;
         this._weatherNow = scene ? {temp: forecast.temp, kind: t.kinds[scene.index]} : null;
@@ -759,7 +773,7 @@ export class Widgets {
         }
         if (!scene) {
             this._temp.text = '—';
-            this._weatherLine.text = `${place.name} · ${t.noWeather}`;
+            this._weatherLine.text = `${place.name} · ${t.noWeather}${why ? ` (${why})` : ''}`;
             return;
         }
         this._temp.text = `${forecast.temp}°`;

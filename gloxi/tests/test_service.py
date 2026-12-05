@@ -597,6 +597,24 @@ def test_translate_asks_the_local_model_alone(running):
     assert r.controller.conversation.history == []
 
 
+def test_ukrainian_translation_gets_the_weather_glossary(running):
+    model = FakeLlamaServer("Попередження про помірний дощ.")
+    r = running(translator=fake_translator(model))
+    raw_exchange(
+        r.path,
+        {"id": 1, "method": "text.translate", "params": {"text": "Moderate rain warning.", "language": "uk"}},
+    )
+    raw_exchange(
+        r.path,
+        {"id": 2, "method": "text.translate", "params": {"text": "Moderate rain warning.", "language": "de"}},
+    )
+    uk, de = (q["messages"][0]["content"] for q in model.requests)
+    # The words the model got wrong: the level, the coast and the city.
+    assert "помірний" in uk and "узбережжя" in uk and "Валенсія" in uk
+    # Another language does not get Ukrainian hints.
+    assert "помірний" not in de and "German" in de
+
+
 def test_a_translation_does_not_take_the_window_away(running):
     r = running(translator=fake_translator(FakeLlamaServer("Переклад.")))
     remote, view = r.client()
