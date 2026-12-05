@@ -286,6 +286,11 @@ export class Widgets {
         this._syncBackup();
 
         this._monitorsId = Main.layoutManager.connect('monitors-changed', () => this._place());
+        // Not trackFullscreen: the layout manager would show the hidden tab
+        // and strip again at every change of fullscreen (the panel, the tab
+        // and the strip next to each other, 0.25); the mode decides, and
+        // a fullscreen window on the primary monitor hides them (_syncMode).
+        this._fullscreenId = global.display.connect('in-fullscreen-changed', () => this._syncMode());
         // A dock on the left (dock-position LEFT) would cover the column:
         // follow the docks Dash to Dock builds and keep to the right of one.
         this._docks = new Map();
@@ -340,6 +345,7 @@ export class Widgets {
         this._session?.abort();
         this._session = null;
         Main.layoutManager.disconnect(this._monitorsId);
+        global.display.disconnect(this._fullscreenId);
         this._dockIds.forEach(id => Main.uiGroup.disconnect(id));
         this._dockIds = [];
         for (const [dock, ids] of this._docks)
@@ -491,15 +497,16 @@ export class Widgets {
         const state = panelState(this._modeInput());
         this._setLayer(state.layer);
         const overview = Main.overview.visible;
-        this._root.visible = state.visible && !overview;
+        const hidden = overview || Boolean(Main.layoutManager.primaryMonitor?.inFullscreen);
+        this._root.visible = state.visible && !hidden;
         if (state.raised)
             this._root.add_style_class_name('vilna-widgets-raised');
         else
             this._root.remove_style_class_name('vilna-widgets-raised');
-        this._tab.visible = state.tab && !overview;
+        this._tab.visible = state.tab && !hidden;
         this._tab.accessible_name = this._open ? this._text.tabHide : this._text.tabShow;
         this._tab.checked = this._open;
-        this._strip.visible = state.strip && !overview;
+        this._strip.visible = state.strip && !hidden;
         // Under the opened panel the strip fades but stays, so that its
         // strut keeps the windows where they are.
         this._strip.opacity = this._open ? 0 : 255;
@@ -517,7 +524,7 @@ export class Widgets {
         else
             this._root.get_parent()?.remove_child(this._root);
         if (layer === 'top')
-            Main.layoutManager.addChrome(this._root, {trackFullscreen: true});
+            Main.layoutManager.addChrome(this._root);
         else
             Main.layoutManager._backgroundGroup.add_child(this._root);
         this._layer = layer;
@@ -577,7 +584,7 @@ export class Widgets {
         this._tab.name = 'vilnaWidgetsTab';
         this._tab.connect('clicked', () => this.toggle());
         this._tab.connect('notify::hover', () => this._pointerMoved());
-        Main.layoutManager.addChrome(this._tab, {trackFullscreen: true});
+        Main.layoutManager.addChrome(this._tab);
         this._syncTabIcon();
     }
 
@@ -606,7 +613,7 @@ export class Widgets {
         this._strip.accessible_name = this._text.tabShow;
         this._strip.connect('clicked', () => this.toggle());
         this._strip.connect('notify::hover', () => this._pointerMoved());
-        Main.layoutManager.addChrome(this._strip, {affectsStruts: true, trackFullscreen: true});
+        Main.layoutManager.addChrome(this._strip, {affectsStruts: true});
         this._syncStrip();
     }
 

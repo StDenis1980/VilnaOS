@@ -1,4 +1,14 @@
 -------------------------------------------------------------------
+Sat Dec  5 19:40:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.28: the panel, its tab and its compact strip no longer show up
+  together. They were added to the Shell with trackFullscreen, and at
+  every change of fullscreen the layout manager made all three visible
+  again whatever the mode (a tile tab and a «13:24» strip next to the
+  whole panel). The mode decides now, and a fullscreen window on the
+  primary monitor hides them.
+
+-------------------------------------------------------------------
 Sat Dec  5 12:50:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.27: the weather card makes the network session on first use as well,
