@@ -37,7 +37,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 
-VERSION = "0.1"
+VERSION = "0.2"
 
 # PCI class codes (the upper 16 bits of the class file).
 PCI_DISPLAY = 0x03  # base class: VGA, 3D, other display
@@ -282,11 +282,17 @@ def sound_cards(root: Path) -> list[str]:
     return cards
 
 
-def cameras(root: Path) -> list[str]:
+def cameras(root: Path) -> list[tuple[str, str]]:
+    """(name, kernel driver) of the cameras; the driver sits on the device behind the video node."""
     base = root / "sys/class/video4linux"
     if not base.is_dir():
         return []
-    return sorted({read(v / "name") for v in base.iterdir() if read(v / "name")})
+    found: dict[str, str] = {}
+    for v in base.iterdir():
+        name = read(v / "name")
+        if name:
+            found[name] = found.get(name) or driver_of(v / "device")
+    return sorted(found.items())
 
 
 def build(root: Path) -> Report:
@@ -330,8 +336,8 @@ def build(root: Path) -> Report:
         report.devices.append(Device("bluetooth", _("Bluetooth adapter"), "", driver))
     for card in sound_cards(root):
         report.devices.append(Device("sound", card, "", "ALSA"))
-    for cam in cameras(root):
-        report.devices.append(Device("camera", cam))
+    for cam, cam_driver in cameras(root):
+        report.devices.append(Device("camera", cam, "", cam_driver))
     for dev in usb_devices(root, usb_names):
         vendor = dev.ids.split(":")[0]
         if dev.ids in fprint:
@@ -377,9 +383,9 @@ def render(report: Report) -> str:
                 lines.append(f"{_(label)}: {_('none found')}")
             continue
         for d in found:
-            extra = ", ".join(
-                p for p in (d.ids, _("driver") + " " + d.driver if d.driver else _("no driver"), d.note) if p
-            )
+            # Fingerprint sensors work through libusb, without a kernel driver: "no driver" would mislead.
+            no_drv = "" if kind == "fingerprint" else _("no driver")
+            extra = ", ".join(p for p in (d.ids, _("driver") + " " + d.driver if d.driver else no_drv, d.note) if p)
             lines.append(f"{_(label)}: {d.name} ({extra})")
     lines.append("")
     if report.no_driver:

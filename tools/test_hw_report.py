@@ -125,6 +125,14 @@ def laptop(root: Path, fingerprint: tuple[str, str] = ("06cb", "00bd"), secure_b
     )
     usb(root, "3-9", fingerprint[0], fingerprint[1], "Prometheus MIS Touch Fingerprint Reader")
     usb(root, "3-5", "05c8", "0b04", "HD User Facing")
+    # The camera's kernel driver is bound to the USB interface behind the video node.
+    iface_dev = root / "sys/bus/usb/devices/3-5:1.0"
+    drv = root / "sys/bus/usb/drivers/uvcvideo"
+    drv.mkdir(parents=True)
+    iface_dev.mkdir(parents=True)
+    os.symlink(drv, iface_dev / "driver")
+    write(root / "sys/class/video4linux/video0/name", "HD User Facing: HD User Facing\n")
+    os.symlink(iface_dev, root / "sys/class/video4linux/video0/device")
     write(root / "usr/lib/udev/hwdb.d/60-autosuspend-fingerprint-reader.hwdb", FPRINT_HWDB)
     write(root / "usr/share/hwdata/pci.ids", PCI_IDS)
 
@@ -190,6 +198,14 @@ class HwReportTest(unittest.TestCase):
     def test_unsupported_fingerprint_sensor_is_said_so(self) -> None:
         laptop(self.root, fingerprint=("04f3", "0c4b"))
         self.assertIn("known to libfprint as unsupported", run(self.root))
+
+    def test_usb_camera_shows_its_kernel_driver_and_sensor_is_not_called_driverless(self) -> None:
+        laptop(self.root)
+        text = run(self.root)
+        camera = next(line for line in text.splitlines() if line.startswith("Camera:"))
+        self.assertIn("driver uvcvideo", camera)
+        sensor = next(line for line in text.splitlines() if line.startswith("Fingerprint sensor:"))
+        self.assertNotIn("no driver", sensor)
 
     def test_secure_boot_off(self) -> None:
         laptop(self.root, secure_boot=0)

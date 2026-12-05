@@ -1,4 +1,11 @@
 -------------------------------------------------------------------
+Sat Dec  5 23:50:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.2: found on the first real laptop: a USB camera shows its kernel
+  driver (uvcvideo) and a fingerprint sensor is no longer called
+  driverless, since it works through libusb
+
+-------------------------------------------------------------------
 Fri Dec  4 10:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - First package, 0.1: vilna-hw-report shows the hardware of the

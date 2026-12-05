@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Sat Dec  5 23:50:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.24: require libvulkan_nouveau (NVK), so Gloxi can use NVIDIA
+  Turing and newer cards through Vulkan (docs/hardware.md)
+
+-------------------------------------------------------------------
 Fri Dec  4 10:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.23: require vilna-hw-report, so alpha testers can show their
