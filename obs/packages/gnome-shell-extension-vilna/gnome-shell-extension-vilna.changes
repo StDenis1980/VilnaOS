@@ -1,4 +1,14 @@
 -------------------------------------------------------------------
+Sat Dec  5 12:50:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.27: the weather card makes the network session on first use as well,
+  so that nothing going wrong while the cards are built can leave the
+  forecast without it; when there is no forecast the line says why
+  (for example «Sagunto · No forecast yet (HTTP 503)»). The weather sky no
+  longer starts again when the card changes by a few pixels (a warning's
+  border on hover used to make the animation jump).
+
+-------------------------------------------------------------------
 Fri Dec  4 15:40:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.26: desktop widgets, stage 4: five layouts of the clock card

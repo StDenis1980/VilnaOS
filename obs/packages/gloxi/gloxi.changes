@@ -1,4 +1,13 @@
 -------------------------------------------------------------------
+Sat Dec  5 12:50:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- text.translate (the weather warnings): the model is told to give places
+  their usual name in the language, and for Ukrainian gets a glossary of
+  the MeteoAlarm words (moderate = помірний, coast = узбережжя) and of
+  Spanish place names (Валенсія), after «середній дощ», «літорал» and
+  «Валентини» in a real warning.
+
+-------------------------------------------------------------------
 Wed Dec  2 16:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - vilna-llm.service starts llama-server through vilna-llm-start, which

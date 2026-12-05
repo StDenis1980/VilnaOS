@@ -528,6 +528,7 @@
 
 .vilna-alert {
   padding: 8px 12px;
+  border: 1px solid transparent; /* a border that only changes colour on hover, so the card does not move */
   border-radius: 12px;
   text-align: left;
 }
@@ -566,7 +567,7 @@
 }
 
 .vilna-alert:hover {
-  border: 1px solid rgba(19, 33, 58, 0.4);
+  border-color: rgba(19, 33, 58, 0.4);
 }
 
 .vilna-alert-title {
