@@ -187,7 +187,7 @@ class HwReportTest(unittest.TestCase):
             "NPU: Advanced Micro Devices, Inc. [AMD] Strix/Krackan/Strix Halo Neural Processing Unit (1022:17f0, no driver)",
             text,
         )
-        no_driver = text.split("Devices without a driver:")[1]
+        no_driver = text.split("PCI devices without a driver:")[1]
         self.assertIn("1022:17f0", no_driver)
         self.assertNotIn("8086:a706", no_driver)
 
@@ -197,7 +197,7 @@ class HwReportTest(unittest.TestCase):
 
     def test_unsupported_fingerprint_sensor_is_said_so(self) -> None:
         laptop(self.root, fingerprint=("04f3", "0c4b"))
-        self.assertIn("known to libfprint as unsupported", run(self.root))
+        self.assertIn("listed as unsupported in the systemd copy", run(self.root))
 
     def test_usb_camera_shows_its_kernel_driver_and_sensor_is_not_called_driverless(self) -> None:
         laptop(self.root)
@@ -207,6 +207,15 @@ class HwReportTest(unittest.TestCase):
         sensor = next(line for line in text.splitlines() if line.startswith("Fingerprint sensor:"))
         self.assertNotIn("no driver", sensor)
 
+    def test_card_reader_in_the_unsupported_list_is_not_a_fingerprint_sensor(self) -> None:
+        laptop(self.root)
+        usb(self.root, "3-7", "0bda", "0129", "USB2.0-CRW")
+        write(
+            self.root / "usr/lib/udev/hwdb.d/60-autosuspend-fingerprint-reader.hwdb",
+            FPRINT_HWDB + "usb:v0BDAp0129*\n ID_AUTOSUSPEND=1\n",
+        )
+        self.assertNotIn("USB2.0-CRW", run(self.root))
+
     def test_secure_boot_off(self) -> None:
         laptop(self.root, secure_boot=0)
         self.assertIn("Secure Boot: off", run(self.root))
@@ -214,7 +223,7 @@ class HwReportTest(unittest.TestCase):
     def test_empty_machine_does_not_crash(self) -> None:
         text = run(self.root)
         self.assertIn("TPM: none found", text)
-        self.assertIn("Every device has a driver.", text)
+        self.assertIn("Every PCI device has a driver.", text)
         data = json.loads(run(self.root, "--json"))
         self.assertEqual(data["devices"], [])
 

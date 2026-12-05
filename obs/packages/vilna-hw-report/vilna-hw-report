@@ -62,7 +62,7 @@ PCI_IDS = ("usr/share/hwdata/pci.ids", "usr/share/misc/pci.ids")
 USB_IDS = ("usr/share/hwdata/usb.ids", "usr/share/misc/usb.ids")
 # Vendors whose USB devices are fingerprint sensors (libfprint sensors and
 # the ones it does not know yet).
-FPRINT_VENDORS = {"06cb", "27c6", "04f3", "138a", "10a5", "1c7a", "2808", "298d", "147e", "08ff", "5986"}
+FPRINT_VENDORS = {"06cb", "27c6", "04f3", "138a", "10a5", "1c7a", "2808", "298d", "2df0", "147e", "08ff", "5986"}
 EFI_SECURE_BOOT = "SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c"
 
 
@@ -340,11 +340,18 @@ def build(root: Path) -> Report:
         report.devices.append(Device("camera", cam, "", cam_driver))
     for dev in usb_devices(root, usb_names):
         vendor = dev.ids.split(":")[0]
-        if dev.ids in fprint:
+        looks_like_sensor = vendor in FPRINT_VENDORS or re.search(r"finger|fp|biometr", dev.name, re.IGNORECASE)
+        if dev.ids in fprint and (fprint[dev.ids] or looks_like_sensor):
             driver = fprint[dev.ids]
             dev.kind = "fingerprint"
             dev.driver = driver
-            dev.note = _("supported by libfprint") if driver else _("known to libfprint as unsupported")
+            # The list is a copy shipped with systemd and can be older than the installed libfprint,
+            # which may support the sensor (a sensor listed here works with fprintd on the first laptop).
+            dev.note = (
+                _("supported by libfprint")
+                if driver
+                else _("listed as unsupported in the systemd copy of the libfprint list, which may be out of date")
+            )
             report.devices.append(dev)
         elif vendor in FPRINT_VENDORS and re.search(r"finger|fp|biometr", dev.name, re.IGNORECASE):
             dev.kind = "fingerprint"
@@ -389,10 +396,10 @@ def render(report: Report) -> str:
             lines.append(f"{_(label)}: {d.name} ({extra})")
     lines.append("")
     if report.no_driver:
-        lines.append(_("Devices without a driver:"))
+        lines.append(_("PCI devices without a driver:"))
         lines += [f"  {d.name} ({d.ids})" for d in report.no_driver]
     else:
-        lines.append(_("Every device has a driver."))
+        lines.append(_("Every PCI device has a driver."))
     return "\n".join(lines) + "\n"
 
 

@@ -32,17 +32,17 @@
 | NPU (Intel AI Boost, AMD Ryzen AI) | — | — | ❔ | llama.cpp NPU не використовує. AMD Ryzen AI 300/400: можливий окремий рушій (FastFlowLM через Lemonade) із закритими ядрами, які Gloxi пропонуватиме завантажити за згодою, не в образі; замір чекає ноутбука (Р-1 [дорожньої карти](roadmap.md)). Intel NPU на Linux для моделей не досліджено |
 | Диск NVMe | ядро | Ноутбук А | ✅ | Встановлення поруч із Windows, BitLocker не чіпали |
 | Шифрування диска з TPM 2.0 | `tpm2-0-tss`, `tpm2.0-tools`, `sdbootutil` з pcrlock | Ноутбук А, VM (swtpm) | ⚠️ | Політика PCR 4, 7, 9. Прошивка ноутбука А часом вимірює в PCR 4 резервний `\EFI\BOOT\BOOTX64.EFI`, тож друге завантаження просило ключ відновлення. Обхід — обидва варіанти прошивки в `/usr/local/lib/pcrlock.d`; в образі цього ще немає ([update-rollback.md](../image/docs/update-rollback.md)) |
-| Сенсор відбитка | `fprintd`, `fprintd-pam`, `fprintd-lang` | Ноутбук А | ✅ | Вхід відбитком на екрані входу, сховище ключів відкривається ключем із TPM (`vilna-keyring-tpm`). Модель сенсора не записана. Сенсори, яких немає в libfprint, не працюватимуть: власницьких драйверів не ставимо |
-| Wi-Fi | `NetworkManager-wifi`, `kernel-firmware-all` | Ноутбук А | ✅ | Підключення в установнику й після встановлення. Модель адаптера не записана |
-| Bluetooth | `bluez-firmware`, `bluez-auto-enable-devices` | — | ❔ | |
+| Сенсор відбитка | `fprintd`, `fprintd-pam`, `fprintd-lang` | Ноутбук А | ✅ | Вхід відбитком на екрані входу, сховище ключів відкривається ключем із TPM (`vilna-keyring-tpm`). Сенсор — CanvasBio CB2000 (USB 2df0:0003), `fprintd-list` бачить його й палець записано. Список libfprint у `hwdb` від systemd старіший за встановлений libfprint і хибно називає цей сенсор непідтримуваним, тож звіт цього не використовує як вирок. Сенсори, яких немає в libfprint, не працюватимуть: власницьких драйверів не ставимо |
+| Wi-Fi | `NetworkManager-wifi`, `kernel-firmware-all` | Ноутбук А | ✅ | Підключення в установнику й після встановлення. Адаптер Intel CNVi (8086:51f1), драйвер `iwlwifi` |
+| Bluetooth | `bluez-firmware`, `bluez-auto-enable-devices` | Ноутбук А (адаптер є) | ❔ | Звіт бачить адаптер, драйвер `btusb`; з'єднання з пристроєм не пробували |
 | Мобільний модем | `libmbim` | — | ❔ | |
-| Звук | PipeWire, `sof-firmware`, `alsa-ucm-conf` | Ноутбук А | ❔ | Звуки системи грали, але динаміки, мікрофон і навушники окремо не перевіряли. Модель звукової карти не записана |
-| Камера | ядро | — | ❔ | Камери ноутбуків на Intel IPU6/IPU7 під Linux часто не працюють |
+| Звук | PipeWire, `sof-firmware`, `alsa-ucm-conf` | Ноутбук А | ❔ | Звуки системи грали, але динаміки, мікрофон і навушники окремо не перевіряли. Карта: Intel cAVS (8086:51ca), драйвер `sof-audio-pci-intel-tgl`, пристрій `sof-hda-dsp` |
+| Камера | ядро | Ноутбук А (камера є) | ❔ | На ноутбуці А це USB-камера «1080p FHD Cam»; вона працює через `uvcvideo`, зображення не перевіряли. Камери ноутбуків на Intel IPU6/IPU7 під Linux часто не працюють |
 | Сон і пробудження | systemd | — | ❔ | На ноутбуці А сон вимкнено на час тестів. Пункт S7 у [update-rollback.md](../image/docs/update-rollback.md) |
 | Сенсори (поворот екрана, світло) | `iio-sensor-proxy` | — | ❔ | |
 | Thunderbolt і USB4 | `bolt` | — | ❔ | |
 | Принтери й сканери | CUPS, `hplip-hpijs`, `epson-inkjet-printer-escpr`, `printer-driver-brlaser`, `sane-backends` | — | ❔ | |
-| Оновлення прошивки (LVFS) | `fwupd` (з базою Aeon) | Ноутбук А (стоїть `fwupd` 2.1.10) | ⚠️ | Пакет приходить з базою, образ його не називає. Оновлення прошивки через «Програми» ще не пробували; `gnome-firmware` не стоїть |
+| Оновлення прошивки (LVFS) | `fwupd` (з базою Aeon) | Ноутбук А (`fwupd` 2.1.10) | ⚠️ | Пакет приходить з базою, образ його не називає. На ноутбуці А `fwupdmgr get-devices` бачить BIOS, але з позначкою «прошивку заблоковано», тож оновити її не можна; інших пристроїв з оновленнями LVFS немає. `gnome-firmware` не стоїть |
 | Secure Boot | systemd-boot | — | ❔ | Встановлення з увімкненим Secure Boot — пункт S7 у [update-rollback.md](../image/docs/update-rollback.md), ще не пройдено |
 
 ## 3. Що знайшли, зводячи таблицю
