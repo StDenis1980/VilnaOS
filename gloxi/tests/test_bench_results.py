@@ -767,7 +767,7 @@ def _no_names(text: str) -> None:
 def test_every_scenario_set_writes_the_hardware_into_json_and_markdown(
     tmp_path, fake_hardware, set_name
 ):
-    pytest.importorskip("herkos")
+    pytest.importorskip("sandro")
     client = ChatClient(LOCAL, transport=UsageServer("Гаразд.", prompt=50).transport())
     runs = {
         "agent": lambda: agent_scenario.main(
@@ -798,7 +798,7 @@ def test_every_scenario_set_writes_the_hardware_into_json_and_markdown(
 def test_without_the_flag_no_hardware_is_sampled_and_the_markdown_is_unchanged(
     tmp_path, fake_hardware
 ):
-    pytest.importorskip("herkos")
+    pytest.importorskip("sandro")
     client = ChatClient(LOCAL, transport=UsageServer("Гаразд.").transport())
     agent_scenario.main(client, tmp_path, "m", "uk", False, server_pid=4242)
     assert fake_hardware.made == []
@@ -808,7 +808,7 @@ def test_without_the_flag_no_hardware_is_sampled_and_the_markdown_is_unchanged(
 @machine_wired
 @pytest.mark.parametrize("tasks", ["agent", "dialog", "mail"])
 def test_the_server_pid_reaches_the_scenario_sets(tmp_path, monkeypatch, fake_hardware, tasks):
-    pytest.importorskip("herkos")
+    pytest.importorskip("sandro")
     from gloxi.bench import __main__ as cli
 
     server = UsageServer("Гаразд.")
@@ -1045,7 +1045,7 @@ wired = pytest.mark.skipif(
 
 
 def test_a_default_run_is_the_same_as_before_when_the_flag_is_off():
-    pytest.importorskip("herkos")
+    pytest.importorskip("sandro")
     server = UsageServer(
         [("settings_set_color_scheme", json.dumps({"scheme": "dark", "reason": "asked"}))],
         "Темну тему ввімкнено у налаштуваннях.",
@@ -1060,7 +1060,7 @@ def test_a_default_run_is_the_same_as_before_when_the_flag_is_off():
 
 @machine_wired
 def test_the_agent_set_measures_a_step_and_writes_the_json_beside_the_markdown(tmp_path):
-    pytest.importorskip("herkos")
+    pytest.importorskip("sandro")
     args = json.dumps({"scheme": "dark", "reason": "asked"})
     server = UsageServer(
         [("settings_set_color_scheme", args)],
@@ -1083,7 +1083,7 @@ def test_the_agent_set_measures_a_step_and_writes_the_json_beside_the_markdown(t
 
 @machine_wired
 def test_the_agent_main_writes_both_files_only_with_the_flag(tmp_path):
-    pytest.importorskip("herkos")
+    pytest.importorskip("sandro")
     for flag in (False, True):
         out = tmp_path / str(flag)
         server = UsageServer("Привіт! Чим допомогти?")
@@ -1104,7 +1104,7 @@ def test_the_agent_main_writes_both_files_only_with_the_flag(tmp_path):
 
 @machine_wired
 def test_the_dialog_main_writes_the_new_json_next_to_its_own(tmp_path):
-    pytest.importorskip("herkos")
+    pytest.importorskip("sandro")
     client = ChatClient(
         LOCAL, transport=UsageServer("Гаразд.", prompt=300, completion=2).transport()
     )
@@ -1125,7 +1125,7 @@ def test_the_dialog_main_writes_the_new_json_next_to_its_own(tmp_path):
 
 @machine_wired
 def test_the_mail_main_gives_each_request_an_id_and_the_counts(tmp_path):
-    pytest.importorskip("herkos")
+    pytest.importorskip("sandro")
     client = ChatClient(
         LOCAL, transport=UsageServer("Готово.", prompt=90, completion=2).transport()
     )
@@ -1142,7 +1142,7 @@ def test_the_mail_main_gives_each_request_an_id_and_the_counts(tmp_path):
 
 @machine_wired
 def test_a_run_that_fails_on_the_model_still_writes_the_json(tmp_path):
-    pytest.importorskip("herkos")
+    pytest.importorskip("sandro")
     client = ChatClient(LOCAL, transport=FakeLlamaServer(status=500).transport())
     agent_scenario.main(client, tmp_path, "m", "uk", False, results_json=True)
     doc = results.read_document(next(tmp_path.glob("*.results.json")))
@@ -1161,7 +1161,7 @@ def test_the_command_line_flag_is_off_by_default():
 @machine_wired
 @pytest.mark.parametrize("tasks", ["agent", "dialog", "mail"])
 def test_the_command_line_flag_reaches_every_scenario_set(tmp_path, monkeypatch, tasks):
-    pytest.importorskip("herkos")
+    pytest.importorskip("sandro")
     from gloxi.bench import __main__ as cli
 
     server = UsageServer("Гаразд.")
@@ -1178,7 +1178,7 @@ def test_the_command_line_flag_reaches_every_scenario_set(tmp_path, monkeypatch,
 
 @machine_wired
 def test_dialog_and_mail_leave_the_client_alone_without_the_flag(tmp_path):
-    pytest.importorskip("herkos")
+    pytest.importorskip("sandro")
     for run in (
         lambda c: dialog_scenario.main(c, tmp_path / "d", "m", "uk"),
         lambda c: mail_scenario.main(c, tmp_path / "m", "m", "uk", False),

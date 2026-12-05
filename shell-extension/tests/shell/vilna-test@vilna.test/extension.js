@@ -1192,6 +1192,12 @@ async function widgets() {
         await away();
         check('panel: always visible, under the windows, no tab or strip',
             [panel().layer, widgetsRoot().visible, panel().tab.visible, panel().strip.visible], ['desktop', true, false, false]);
+        // Any change of fullscreen used to show the tab and the strip again
+        // (the layout manager's trackFullscreen), next to the whole panel.
+        global.display.emit('in-fullscreen-changed');
+        await sleep(100);
+        check('panel: a change of fullscreen does not bring back the tab and the strip',
+            [panel().tab.visible, panel().strip.visible, widgetsRoot().visible], [false, false, true]);
         part.toggle();
         check('panel: the key brings it over the windows',
             await waitFor(() => panel().layer === 'top' && raised(), 2000) || [panel().layer, raised()], true);
