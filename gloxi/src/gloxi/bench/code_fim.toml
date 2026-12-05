@@ -1,0 +1,118 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Completion in the line for gloxi-bench --tasks code-fim (gloxi/bench/code.py).
+#
+# Each case is the code before the cursor (prefix) and after it (suffix).
+# The model fills the middle through llama-server's /infill. With
+# --run-code, prefix + middle + suffix runs with `tests`; `regex` is always
+# checked against the middle. Our own snippets; ADR 0016 aims at < 0.5 s.
+
+[[case]]
+id = "fim-area"
+prefix = '''def area(width, height):
+    """Area of a rectangle."""
+    return '''
+suffix = '''
+
+
+def perimeter(width, height):
+    return 2 * (width + height)
+'''
+tests = "assert area(2, 3) == 6\nassert perimeter(2, 3) == 10"
+regex = "width\\s*\\*\\s*height|height\\s*\\*\\s*width"
+
+[[case]]
+id = "fim-is-even"
+prefix = '''def is_even(n):
+    return '''
+suffix = '''
+
+
+print(is_even(4))
+'''
+tests = "assert is_even(4) and not is_even(7) and is_even(0)"
+regex = "%\\s*2"
+
+[[case]]
+id = "fim-sum-squares"
+prefix = '''def sum_of_squares(numbers):
+    total = 0
+    for n in numbers:
+'''
+suffix = '''
+    return total
+'''
+tests = "assert sum_of_squares([1, 2, 3]) == 14\nassert sum_of_squares([]) == 0"
+regex = "total\\s*\\+="
+
+[[case]]
+id = "fim-point-init"
+prefix = '''class Point:
+    def __init__(self, x, y):
+        self.x = x
+'''
+suffix = '''
+
+    def moved(self, dx, dy):
+        return Point(self.x + dx, self.y + dy)
+'''
+tests = "p = Point(1, 2).moved(3, 4)\nassert (p.x, p.y) == (4, 6)"
+regex = "self\\.y\\s*=\\s*y"
+
+[[case]]
+id = "fim-reverse-words"
+prefix = '''def reverse_words(sentence):
+    """'Вільна для всіх' -> 'всіх для Вільна'."""
+    words = sentence.split()
+    return '''
+suffix = '''
+
+
+assert reverse_words("a b") == "b a"
+'''
+tests = "assert reverse_words('Вільна для всіх') == 'всіх для Вільна'"
+regex = "join"
+
+[[case]]
+id = "fim-count-chars"
+prefix = '''def count_chars(text):
+    counts = {}
+    for ch in text:
+'''
+suffix = '''
+    return counts
+'''
+tests = "assert count_chars('abca') == {'a': 2, 'b': 1, 'c': 1}"
+regex = "counts"
+
+[[case]]
+id = "fim-read-lines"
+prefix = '''from pathlib import Path
+
+
+def read_lines(path):
+    """Non-empty lines of a text file, without spaces at the ends."""
+    text = Path(path).read_text(encoding="utf-8")
+    return '''
+suffix = '''
+'''
+tests = '''
+import tempfile, os
+fd, name = tempfile.mkstemp()
+os.close(fd)
+Path(name).write_text(" a \n\nb\n", encoding="utf-8")
+assert read_lines(name) == ["a", "b"]
+os.remove(name)
+'''
+regex = "strip"
+
+[[case]]
+id = "fim-guard-empty"
+prefix = '''def first_word(text):
+    words = text.split()
+'''
+suffix = '''
+    return words[0]
+'''
+tests = "assert first_word('hello world') == 'hello'\nassert first_word('') is None"
+regex = "if\\s+not\\s+words|len\\(words\\)\\s*==\\s*0|if\\s+words"
