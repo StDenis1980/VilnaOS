@@ -12,7 +12,7 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import {FPS, newSky, skyShapes, stepSky} from './lib/weatherSky.js';
+import {FPS, keepSky, newSky, skyShapes, stepSky} from './lib/weatherSky.js';
 
 // How often to look whether a window covers the card, in seconds.
 const COVER_CHECK = 1;
@@ -144,7 +144,11 @@ export class Sky {
         const [w, h] = [Math.round(box.get_width()), Math.round(box.get_height())];
         if (!this._kind || w < 2 || h < 2)
             return;
-        if (!this._sky || this._sky.w !== w || this._sky.h !== h) {
+        if (keepSky(this._sky, w, h)) {
+            // Only a few pixels: the shapes stay, the sky takes the new size.
+            this._sky.w = w;
+            this._sky.h = h;
+        } else {
             this._sky = newSky(this._kind, this._day, w, h, Math.random, this._strength);
             stepSky(this._sky, 0.25);
             this.actor.queue_repaint();
