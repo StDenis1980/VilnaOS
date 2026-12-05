@@ -761,3 +761,19 @@ def test_the_start_script_counts_the_p_cores(tmp_path, cpulist, threads):
     out = _run_start(script, cpulist, tmp_path)
     assert out[:3] == ["taskset", "-c", cpulist]
     assert out[4:] == ["--threads", threads, "--port", "8080"]
+
+
+def test_the_service_builds_its_conversation_with_the_same_chat_settings_as_the_window(
+    monkeypatch, tmp_path
+):
+    from gloxi.service import build_controller
+
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    monkeypatch.setenv("GLOXI_START_SERVER", "0")
+    monkeypatch.setenv("GLOXI_CHAT_HELP", "inline")
+    monkeypatch.setenv("GLOXI_CHAT_LANGUAGE_HINT", "inline")
+    monkeypatch.setenv("GLOXI_CHAT_LIVE_DATA", "off")
+    monkeypatch.setenv("LANGUAGE", "uk")
+    conv = build_controller(EventView())[0].conversation
+    assert (conv.help_mode, conv.language_hint, conv.live_data) == ("inline", "inline", "off")
+    assert conv.ui_lang == "uk"

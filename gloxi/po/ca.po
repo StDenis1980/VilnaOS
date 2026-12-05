@@ -1310,6 +1310,18 @@ msgstr "Tu:"
 msgid "Your own size. Drag an edge of the panel to change it."
 msgstr "La teva mida. Arrossega una vora del tauler per canviar-la."
 
+#: src/gloxi/live_data.py
+msgid "I cannot read the news from the chat, so anything I said would be a guess. Look at a news site you trust."
+msgstr "No puc llegir les notícies des del xat, així que qualsevol cosa que digués seria una suposició. Consulta un lloc de notícies de confiança."
+
+#: src/gloxi/live_data.py
+msgid "I have no live exchange rates in the chat, so anything I said would be a guess. Look at your bank or a currency service."
+msgstr "Al xat no tinc cotitzacions en directe, així que qualsevol cosa que digués seria una suposició. Consulta el teu banc o un servei de divises."
+
+#: src/gloxi/live_data.py
+msgid "I have no weather data in the chat, so anything I said would be a guess. Look at the weather card on the desktop, or at a weather service."
+msgstr "Al xat no tinc dades del temps, així que qualsevol cosa que digués seria una suposició. Mira la targeta del temps a l'escriptori o un servei meteorològic."
+
 #: src/gloxi/llm.py
 #, python-brace-format
 msgid "cannot reach the model at {url}: {reason}"
