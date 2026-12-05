@@ -634,6 +634,21 @@ msgstr "Adresse von {name}: {problem}"
 msgid "{path}: [{name}] must be a table"
 msgstr "{path}: [{name}] muss eine Tabelle sein"
 
+#: src/gloxi/dropping.py
+#, python-brace-format
+msgid "Gloxi takes up to {n} files at a time, and no folders. Not taken: {names}."
+msgstr "Gloxi nimmt bis zu {n} Dateien auf einmal und keine Ordner. Nicht übernommen: {names}."
+
+#: src/gloxi/dropping.py
+#, python-brace-format
+msgid "Read the file “{path}” and tell me briefly what it is about."
+msgstr "Lies die Datei „{path}“ und sag mir kurz, worum es geht."
+
+#: src/gloxi/dropping.py
+#, python-brace-format
+msgid "Read the files {paths} and tell me briefly what each is about."
+msgstr "Lies die Dateien {paths} und sag mir kurz, worum es in jeder geht."
+
 #: src/gloxi/engine.py
 msgid "."
 msgstr ","
@@ -1102,6 +1117,10 @@ msgstr "Ordner, die Gloxi verwenden darf"
 #: src/gloxi/gui/window.py
 msgid "Gloxi can use only the programs you turn on here. Sandro asks you before turning one on, and every action still goes through it."
 msgstr "Gloxi kann nur die Programme verwenden, die Sie hier einschalten. Sandro fragt Sie, bevor eines eingeschaltet wird, und jede Aktion läuft weiterhin über Sandro."
+
+#: src/gloxi/gui/window.py
+msgid "Gloxi cannot read dropped files here yet."
+msgstr "Hier kann Gloxi abgelegte Dateien noch nicht lesen."
 
 #: src/gloxi/gui/window.py
 msgid "Gloxi sees only the folders you choose here, and every action in them goes through Sandro, which asks you first."

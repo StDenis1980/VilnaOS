@@ -52,11 +52,15 @@ class Files:
         keep_days: float = DEFAULT_KEEP_DAYS,
         clock=time.time,
         home: Path | None = None,
+        read_files: Iterable[Path] = (),
     ) -> None:
         self.roots = tuple(Path(os.path.realpath(r)) for r in roots)
+        # Single files the person dropped on Gloxi: only read() may open them
+        # (Sandro read_files, roadmap 1.2, R-3).
+        self.read_files = frozenset(Path(os.path.realpath(f)) for f in read_files)
         # The person's home, whose snapshots restore_snapshot reads.
         self.home = Path(os.path.realpath(home or pwd.getpwuid(os.getuid()).pw_dir))
-        if not self.roots:
+        if not self.roots and not self.read_files:
             raise FilesError("at least one root folder is required")
         self.backup_dir = Path(backup_dir)
         self.keep_seconds = keep_days * 86400
@@ -81,7 +85,9 @@ class Files:
 
     # -- paths -------------------------------------------------------------
 
-    def resolve(self, path: str) -> Path:
+    def resolve(self, path: str, *, read_file: bool = False) -> Path:
+        """``path`` checked to be inside the roots; with ``read_file``, it may
+        also be one of the files that may only be read."""
         if not isinstance(path, str) or not path or "\x00" in path:
             raise FilesError("path must be a non-empty string")
         try:
@@ -91,6 +97,8 @@ class Files:
         if not os.path.isabs(path):
             raise FilesError("path must be absolute")
         real = Path(os.path.realpath(path))
+        if read_file and real in self.read_files:
+            return real
         if not self._inside_roots(real):
             raise FilesError(f"{path} is outside the allowed folders")
         # Snapshots are Mitos's: read-only, and not for Gloxi to look into.
@@ -141,6 +149,17 @@ class Files:
             raise FilesError(f"{f} is not a regular file")
         return fd
 
+    def _open_read_file(self, f: Path) -> int:
+        """A descriptor of a dropped file: that very file, never via a link."""
+        try:
+            fd = os.open(f, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
+        except OSError as e:
+            raise FilesError(f"cannot open {f}: {e.strerror}") from None
+        if not stat.S_ISREG(os.fstat(fd).st_mode) or _fd_path(fd) not in self.read_files:
+            os.close(fd)
+            raise FilesError(f"{f} is not the file that was given")
+        return fd
+
     # -- reading -----------------------------------------------------------
 
     def list(self, path: str) -> dict:
@@ -160,10 +179,11 @@ class Files:
         return {"path": str(folder), "entries": entries, "truncated": len(entries) >= MAX_LIST}
 
     def read(self, path: str) -> dict:
-        f = self.resolve(path)
+        f = self.resolve(path, read_file=True)
         if not f.is_file():
             raise FilesError(f"{path} is not a file")
-        with os.fdopen(self._open_file(f), "rb") as handle:
+        opened = self._open_read_file(f) if f in self.read_files else self._open_file(f)
+        with os.fdopen(opened, "rb") as handle:
             data = handle.read(MAX_READ_BYTES + 1)  # never the whole of a huge file
         truncated = len(data) > MAX_READ_BYTES
         try:

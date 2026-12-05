@@ -634,6 +634,21 @@ msgstr "адреса {name}: {problem}"
 msgid "{path}: [{name}] must be a table"
 msgstr "{path}: [{name}] має бути таблицею"
 
+#: src/gloxi/dropping.py
+#, python-brace-format
+msgid "Gloxi takes up to {n} files at a time, and no folders. Not taken: {names}."
+msgstr "Gloxi бере до {n} файлів за раз і не бере теки. Не взято: {names}."
+
+#: src/gloxi/dropping.py
+#, python-brace-format
+msgid "Read the file “{path}” and tell me briefly what it is about."
+msgstr "Прочитай файл «{path}» і коротко скажи, про що він."
+
+#: src/gloxi/dropping.py
+#, python-brace-format
+msgid "Read the files {paths} and tell me briefly what each is about."
+msgstr "Прочитай файли {paths} і коротко скажи, про що кожен."
+
 #: src/gloxi/engine.py
 msgid "."
 msgstr ","
@@ -1102,6 +1117,10 @@ msgstr "Теки, з якими може працювати Gloxi"
 #: src/gloxi/gui/window.py
 msgid "Gloxi can use only the programs you turn on here. Sandro asks you before turning one on, and every action still goes through it."
 msgstr "Gloxi може користуватися лише програмами, які ви тут увімкнете. Sandro перепитає вас, перш ніж увімкнути програму, і кожна дія все одно йде через нього."
+
+#: src/gloxi/gui/window.py
+msgid "Gloxi cannot read dropped files here yet."
+msgstr "Тут Gloxi поки не може читати перетягнуті файли."
 
 #: src/gloxi/gui/window.py
 msgid "Gloxi sees only the folders you choose here, and every action in them goes through Sandro, which asks you first."

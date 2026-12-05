@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """MCP server over stdio (newline-delimited JSON-RPC 2.0).
 
-    vilna-mcp-files --root ~/Documents [--root ...] --backup-dir DIR
+    vilna-mcp-files --root ~/Documents [--root ...] [--read-file FILE ...] --backup-dir DIR
 
 In Vilna it is started by Sandro, never by Gloxi directly: Sandro decides
 whether a call may happen, this server only does it inside its roots.
@@ -261,7 +261,13 @@ def main(argv: list[str] | None = None) -> int:
     # @FILE: arguments from a file, one per line (how the system Sandro passes
     # the allowed folders, sandro/systemd/vilna-mcp-files@.service).
     p = argparse.ArgumentParser(prog="vilna-mcp-files", fromfile_prefix_chars="@")
-    p.add_argument("--root", action="append", required=True, help="allowed folder (repeatable)")
+    p.add_argument("--root", action="append", default=[], help="allowed folder (repeatable)")
+    p.add_argument(
+        "--read-file",
+        action="append",
+        default=[],
+        help="a single file outside the folders that may only be read (repeatable)",
+    )
     p.add_argument("--backup-dir", required=True, help="where backups for undo are kept")
     p.add_argument(
         "--keep-days",
@@ -277,6 +283,7 @@ def main(argv: list[str] | None = None) -> int:
             [Path(r).expanduser() for r in args.root],
             Path(args.backup_dir),
             keep_days=args.keep_days,
+            read_files=[Path(f).expanduser() for f in args.read_file],
         )
     except FilesError as e:
         print(f"vilna-mcp-files: {e}", file=sys.stderr)

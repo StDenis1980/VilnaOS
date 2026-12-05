@@ -56,6 +56,10 @@ class SessionState:
             self.taint_sources.append(source)
 
 
+# The one operation a file in Config.read_files is in bounds for (roadmap 1.2, R-3).
+READ_FILE_OPERATION = ("org.vilna.mcp.files", "read")
+
+
 def resolve_path(path: str) -> Path:
     """Resolve symlinks of the longest existing prefix (the rest may not exist yet)."""
     return Path(os.path.realpath(path))
@@ -111,9 +115,11 @@ def assess(
     allowed_roots: Iterable[Path],
     bulk_threshold: int,
     annotations: Mapping[str, object] | None = None,
+    read_files: Iterable[Path] = (),
 ) -> Assessment:
     allowed_roots = tuple(allowed_roots)
     roots = tuple(containing_root(r, allowed_roots) for r in request.resources)
+    read_files = tuple(read_files)
 
     if manifest is None:
         # A tool without a manifest: R3 for reading, R4 for the rest (4.1.3).
@@ -136,6 +142,14 @@ def assess(
         return Assessment(level=None, base=None, operation=op, roots=roots)
 
     base = op.level
+    if read_files and (request.tool, request.operation) == READ_FILE_OPERATION:
+        # A file the person dropped on Gloxi is in bounds for the files tool's
+        # "read" only: each read_files entry matches that one file, never what
+        # is beside it, and no other operation or tool gets it.
+        roots = tuple(
+            root if root is not None else containing_root(r, read_files)
+            for root, r in zip(roots, request.resources, strict=True)
+        )
     raises: list[str] = []
     if op.command_arg is not None:
         # A generic operation ("execute"): as risky as the riskiest command it
