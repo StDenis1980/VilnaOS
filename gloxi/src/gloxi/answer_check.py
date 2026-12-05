@@ -19,6 +19,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from gloxi import langid
 from gloxi.tools import ToolOutcome
 
 # kinds of issue, as named in the task
@@ -440,7 +441,14 @@ def stream_suffix(original: str, replacement: str) -> str:
     return ""
 
 
+def _use_langid() -> bool:
+    """D110: with ``[language] langid`` (GLOXI_LANGID) on, gloxi.langid guesses."""
+    return langid.enabled()
+
+
 def _language(text: str) -> str:
+    if _use_langid():
+        return langid.detect(text, ui_lang=langid.ui_language())[0]
     try:
         from gloxi.mail_flow import language
     except ImportError:
@@ -821,7 +829,7 @@ def _wrong_language(answer: str, lang: str) -> Issue | None:
     expected = _canonical_lang(lang)
     from gloxi.bench import cyrillic_share, guess_language
 
-    guessed = guess_language(answer)
+    guessed = langid.guess(answer) if _use_langid() else guess_language(answer)
     if expected == "uk":
         # Same rule as the bench: a Ukrainian answer is Cyrillic without Russian letters.
         if cyrillic_share(answer) >= 0.6 and not re.search(r"[ыэъёЫЭЪЁ]", answer):

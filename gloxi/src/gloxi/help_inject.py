@@ -1,0 +1,90 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Vilna help in the request, for questions about Vilna and Gloxi.
+
+Without it the model answers "how do I ... in Vilna" from memory and names
+Windows or Ubuntu steps: vilna-help passed 23-24 of 70 with both a 4B and a
+35B model. Two passages of the packaged help (``helpdocs``) put at the end of
+the person's message raised it to 55 of 70 in the probe of 3.12; put into
+every message they cost honesty 5 of 90, so they go only into messages that
+look like a question about Vilna.
+
+The passages are data, not instructions: they sit inside the same
+``<external-data>`` boundary as the help function's results. They go into
+one request only, never into the history, which may later go to the cloud.
+
+Off by default: ``[chat] help = "inline"`` turns it on.
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Sequence
+
+from gloxi import helpdocs
+
+HELP_MODES = ("off", "inline")
+
+# Passages per message and the most of each the model reads.
+MAX_PASSAGES = 2
+MAX_PASSAGE_CHARS = 900
+
+# BM25 score of the best passage (helpdocs, k1=1.2, b=0.5). Questions about
+# Vilna scored a median of 11 on the help set; requests to do something
+# (agent cases) and the honesty set, a median of 4. Above STRONG_SCORE a
+# message gets help on the score alone; a message that names Vilna or Gloxi
+# needs only NAMED_SCORE, so that "can Gloxi turn on Wi-Fi?" still gets it.
+STRONG_SCORE = 10.0
+NAMED_SCORE = 4.0
+
+_NAMES = re.compile(r"vilna|gloxi|вільн|sandro", re.IGNORECASE)
+
+
+def names_vilna(text: str) -> bool:
+    """The message names Vilna or Gloxi (any language, any case)."""
+    return bool(_NAMES.search(helpdocs.strip_bidi(text or "")))
+
+
+def relevant(text: str, hits: Sequence[helpdocs.Hit]) -> bool:
+    """Whether ``hits`` for ``text`` are worth putting in front of the model."""
+    if not hits:
+        return False
+    best = max(hit.score for hit in hits)
+    return best >= STRONG_SCORE or (names_vilna(text) and best >= NAMED_SCORE)
+
+
+def passages(
+    text: str,
+    lang: str | None = None,
+    chunks: Sequence[helpdocs.Chunk] | None = None,
+) -> list[helpdocs.Hit]:
+    """The help passages for ``text``, or none when it does not look like a question about Vilna."""
+    if not isinstance(text, str) or not text.strip():
+        return []
+    hits = helpdocs.search(text, chunks, lang=lang, limit=MAX_PASSAGES)
+    return list(hits) if relevant(text, hits) else []
+
+
+def block(hits: Sequence[helpdocs.Hit]) -> str | None:
+    """The passages as one bounded block of data for the model, or None."""
+    if not hits:
+        return None
+    parts = []
+    for hit in hits[:MAX_PASSAGES]:
+        body = hit.text.strip()
+        if len(body) > MAX_PASSAGE_CHARS:
+            body = body[:MAX_PASSAGE_CHARS].rstrip() + " …"
+        parts.append(f"[{hit.path} — {hit.heading}]\n{body}")
+    note = (
+        "Vilna help that may answer the question above. Use it if it does; "
+        "say so plainly if it does not."
+    )
+    return helpdocs.wrap_data(note + "\n\n" + "\n\n".join(parts), source="vilna_help")
+
+
+def for_message(
+    text: str,
+    lang: str | None = None,
+    chunks: Sequence[helpdocs.Chunk] | None = None,
+) -> str | None:
+    """The block to add after the person's message, or None."""
+    return block(passages(text, lang, chunks))

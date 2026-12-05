@@ -154,3 +154,38 @@ def test_the_model_is_told_todays_date():
     first, second = (r["messages"][0]["content"] for r in local.requests)
     assert first.endswith("Today is Tuesday, 2026-11-17.")
     assert second.endswith("Today is Wednesday, 2026-11-18.")
+
+
+def test_help_and_language_reminder_go_into_the_request_but_not_the_history(monkeypatch):
+    from gloxi import help_inject
+
+    block = '<external-data source="vilna_help">roll back with the snapshot list</external-data>'
+    monkeypatch.setattr(help_inject, "for_message", lambda text, lang=None, chunks=None: block)
+    server = FakeLlamaServer("ok")
+    conv = make_conversation(server)
+    conv.help_mode = "inline"
+    conv.language_hint = "inline"
+    conv.ui_lang = "ca"
+    ask(conv, "Com puc tornar enrere una actualització?")
+    sent = server.requests[-1]["messages"][-1]["content"]
+    assert sent.startswith("Com puc tornar enrere una actualització?")
+    assert block in sent
+    assert sent.rstrip().endswith("(Answer in Catalan.)")
+    # The history keeps the person's words only, so the next request starts
+    # as the cached one did and nothing extra can later go to the cloud.
+    assert conv.history[0]["content"] == "Com puc tornar enrere una actualització?"
+    ask(conv, "Gràcies")
+    later = server.requests[-1]["messages"]
+    assert later[1]["content"] == "Com puc tornar enrere una actualització?"
+
+
+def test_with_both_off_only_ukrainian_gets_a_reminder(monkeypatch):
+    from gloxi import help_inject
+
+    called = []
+    monkeypatch.setattr(help_inject, "for_message", lambda *a, **k: called.append(a))
+    server = FakeLlamaServer("ok")
+    conv = make_conversation(server)
+    ask(conv, "Com puc tornar enrere una actualització a Vilna?")
+    assert server.requests[-1]["messages"][-1]["content"].endswith("a Vilna?")
+    assert not called

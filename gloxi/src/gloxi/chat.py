@@ -9,7 +9,7 @@ import threading
 from collections.abc import Callable, Iterator
 from datetime import date
 
-from gloxi import mail_flow
+from gloxi import help_inject, helpdocs, lang_hint, mail_flow
 from gloxi.llm import Message, ModelError, ToolCall
 from gloxi.router import Route, Router, Target
 from gloxi.tools import FileTools, ToolOutcome
@@ -86,6 +86,41 @@ def refusal_key(name: str, raw_arguments: str) -> tuple[str, str]:
         return name, raw_arguments
 
 
+def extras(
+    text: str,
+    *,
+    help_mode: str = "off",
+    language_hint: str = "off",
+    ui_lang: str | None = None,
+) -> str:
+    """What goes after the person's message in one request to the local model.
+
+    The defaults keep what Gloxi did before: only a Ukrainian message gets
+    a reminder. ``help_mode="inline"`` adds Vilna help to questions about Vilna
+    (``help_inject``); ``language_hint="inline"`` reminds the model of the
+    person's language in any of the 15 (``lang_hint``). Both are off until
+    measured and turned on in ``[chat]``.
+    """
+    if help_mode != "inline" and language_hint != "inline":
+        # Small local models drift from Ukrainian into Russian, above all
+        # after a function result in English (Build14.6).
+        return f"\n\n{UKRAINIAN_HINT}" if is_ukrainian(text) else ""
+    added: list[str] = []
+    guessed = helpdocs.guess_language(text) if text else None
+    lang = lang_hint.choose(guessed, ui_lang)
+    if help_mode == "inline":
+        found = help_inject.for_message(text, lang)
+        if found:
+            added.append(found)
+    if language_hint == "inline":
+        reminder = lang_hint.hint(lang)
+        if reminder:
+            added.append(reminder)
+    elif is_ukrainian(text):
+        added.append(UKRAINIAN_HINT)
+    return "".join(f"\n\n{part}" for part in added)
+
+
 class Conversation:
     def __init__(
         self,
@@ -95,8 +130,14 @@ class Conversation:
         max_turns: int = DEFAULT_MAX_TURNS,
         tools: FileTools | None = None,
         today: Callable[[], date] = date.today,
+        help_mode: str = "off",
+        language_hint: str = "off",
+        ui_lang: str | None = None,
     ) -> None:
         self.router = router
+        self.help_mode = help_mode
+        self.language_hint = language_hint
+        self.ui_lang = ui_lang
         self.system_prompt = system_prompt
         self.today = today
         self.max_turns = max_turns
@@ -188,12 +229,18 @@ class Conversation:
         request = [*self.messages(route.target), pending]
         if route.target == "cloud":
             self.sent_to_cloud = True
-        if route.target == "local" and is_ukrainian(text):
-            # Small local models drift from Ukrainian into Russian, above all
-            # after a function result in English (Build14.6). The reminder goes
-            # only into this request: at the end, so the cached start stays,
-            # and not into the history.
-            request[-1] = {"role": "user", "content": f"{text}\n\n{UKRAINIAN_HINT}"}
+        if route.target == "local":
+            # Reminders and help go only into this request: at the end, so the
+            # cached start stays, and not into the history (which may go to
+            # the cloud later).
+            added = extras(
+                text,
+                help_mode=self.help_mode,
+                language_hint=self.language_hint,
+                ui_lang=self.ui_lang,
+            )
+            if added:
+                request[-1] = {"role": "user", "content": text + added}
         tools = self.tools if route.target == "local" and self.tools else None
         if tools and not tools.available():
             tools = None
