@@ -345,12 +345,12 @@ def build(root: Path) -> Report:
             driver = fprint[dev.ids]
             dev.kind = "fingerprint"
             dev.driver = driver
-            # The list is a copy shipped with systemd and can be older than the installed libfprint,
-            # which may support the sensor (a sensor listed here works with fprintd on the first laptop).
+            # The list is a copy shipped with systemd of the main libfprint only: a closed TOD module
+            # or a newer libfprint can still run a sensor listed here (the first laptop's one works so).
             dev.note = (
                 _("supported by libfprint")
                 if driver
-                else _("listed as unsupported in the systemd copy of the libfprint list, which may be out of date")
+                else _("listed as unsupported by the main libfprint; a TOD module may still run it")
             )
             report.devices.append(dev)
         elif vendor in FPRINT_VENDORS and re.search(r"finger|fp|biometr", dev.name, re.IGNORECASE):

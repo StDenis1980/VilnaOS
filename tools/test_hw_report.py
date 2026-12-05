@@ -197,7 +197,7 @@ class HwReportTest(unittest.TestCase):
 
     def test_unsupported_fingerprint_sensor_is_said_so(self) -> None:
         laptop(self.root, fingerprint=("04f3", "0c4b"))
-        self.assertIn("listed as unsupported in the systemd copy", run(self.root))
+        self.assertIn("listed as unsupported by the main libfprint", run(self.root))
 
     def test_usb_camera_shows_its_kernel_driver_and_sensor_is_not_called_driverless(self) -> None:
         laptop(self.root)
