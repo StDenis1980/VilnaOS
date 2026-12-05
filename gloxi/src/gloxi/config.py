@@ -32,6 +32,7 @@ environment variables. The config file lives at
     [chat]
     help = "off"                 # off | inline: Vilna help with questions about Vilna
     language_hint = "off"        # off | inline: remind the model of the person's language
+    live_data = "honest"         # honest | off: no weather, rates or news here, so say so
 
     [language]
     langid = false               # gloxi.langid tells the person's language (D110); off: old guess
@@ -109,6 +110,9 @@ TOOLS_PICKERS = ("stems", "bm25")
 # [chat] help and language_hint (gloxi.help_inject, gloxi.lang_hint).
 CHAT_HELP_MODES = ("off", "inline")
 CHAT_LANGUAGE_HINTS = ("off", "inline")
+# [chat] live_data (gloxi.live_data): "honest" answers weather, rates and news questions
+# in fixed words, because the chat has no function for them; "off" leaves it to the model.
+CHAT_LIVE_DATA_MODES = ("off", "honest")
 
 
 @dataclass(frozen=True)
@@ -133,6 +137,7 @@ class Settings:
     # Both off until measured with the model (wave 7): see gloxi.chat.extras.
     chat_help: str = "off"
     chat_language_hint: str = "off"
+    chat_live_data: str = "honest"
     # Start the bundled llama-server (engine.py) when nothing answers at local.url.
     start_server: bool = True
     # gloxi.langid instead of the three older guesses (D110); off until measured.
@@ -219,6 +224,11 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
         CHAT_LANGUAGE_HINTS,
         "language_hint",
     )
+    chat_live_data = _choice(
+        _get(env, "GLOXI_CHAT_LIVE_DATA", chat, "live_data", "honest"),
+        CHAT_LIVE_DATA_MODES,
+        "live_data",
+    )
     system_prompt = _text(data.get("system_prompt") or DEFAULT_SYSTEM_PROMPT, "system_prompt")
     return Settings(
         local=local_endpoint,
@@ -229,6 +239,7 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
         tools_picker=picker,
         chat_help=chat_help,
         chat_language_hint=chat_hint,
+        chat_live_data=chat_live_data,
         start_server=_flag(_get(env, "GLOXI_START_SERVER", local, "start_server", True)),
         langid=_flag(_get(env, "GLOXI_LANGID", language, "langid", False)),
     )

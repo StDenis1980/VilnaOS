@@ -1290,6 +1290,18 @@ msgstr "Jūs:"
 msgid "Your own size. Drag an edge of the panel to change it."
 msgstr "Jūsų pačių dydis. Norėdami pakeisti, tempkite skydelio kraštą."
 
+#: src/gloxi/live_data.py
+msgid "I cannot read the news from the chat, so anything I said would be a guess. Look at a news site you trust."
+msgstr "Naujienų iš pokalbio perskaityti negaliu, todėl bet kas, ką pasakyčiau, būtų spėjimas. Pažiūrėkite patikimoje naujienų svetainėje."
+
+#: src/gloxi/live_data.py
+msgid "I have no live exchange rates in the chat, so anything I said would be a guess. Look at your bank or a currency service."
+msgstr "Pokalbyje neturiu dabartinių valiutų kursų, todėl bet kas, ką pasakyčiau, būtų spėjimas. Pasitikrinkite savo banke arba valiutų kursų svetainėje."
+
+#: src/gloxi/live_data.py
+msgid "I have no weather data in the chat, so anything I said would be a guess. Look at the weather card on the desktop, or at a weather service."
+msgstr "Pokalbyje neturiu orų duomenų, todėl bet kas, ką pasakyčiau, būtų spėjimas. Pažiūrėkite į orų kortelę darbalaukyje arba į orų tarnybą."
+
 #: src/gloxi/llm.py
 #, python-brace-format
 msgid "cannot reach the model at {url}: {reason}"

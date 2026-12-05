@@ -1290,6 +1290,18 @@ msgstr "Tu:"
 msgid "Your own size. Drag an edge of the panel to change it."
 msgstr "Le tue dimensioni. Trascina un bordo del pannello per cambiarle."
 
+#: src/gloxi/live_data.py
+msgid "I cannot read the news from the chat, so anything I said would be a guess. Look at a news site you trust."
+msgstr "Non posso leggere le notizie dalla chat, quindi qualsiasi cosa dicessi sarebbe un'ipotesi. Guarda un sito di notizie di cui ti fidi."
+
+#: src/gloxi/live_data.py
+msgid "I have no live exchange rates in the chat, so anything I said would be a guess. Look at your bank or a currency service."
+msgstr "Nella chat non ho i cambi in tempo reale, quindi qualsiasi cosa dicessi sarebbe un'ipotesi. Controlla la tua banca o un servizio di cambio."
+
+#: src/gloxi/live_data.py
+msgid "I have no weather data in the chat, so anything I said would be a guess. Look at the weather card on the desktop, or at a weather service."
+msgstr "Nella chat non ho dati meteo, quindi qualsiasi cosa dicessi sarebbe un'ipotesi. Guarda la scheda del meteo sul desktop o un servizio meteorologico."
+
 #: src/gloxi/llm.py
 #, python-brace-format
 msgid "cannot reach the model at {url}: {reason}"

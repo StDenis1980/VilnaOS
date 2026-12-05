@@ -550,7 +550,9 @@ def build_controller(view: EventView, owner_uid: int | None = None):
         threading.Thread(target=network.close, daemon=True).start()
     home = owner_home(owner_uid) if owner_uid is not None else None
     tools = file_tools(settings.tools_enabled, owner_home=home, picker=settings.tools_picker)
-    conversation = Conversation(router, settings.system_prompt, tools=tools)
+    conversation = Conversation(
+        router, settings.system_prompt, tools=tools, live_data=settings.chat_live_data
+    )
     controller = ChatController(
         conversation,
         view,

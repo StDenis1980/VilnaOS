@@ -1290,6 +1290,18 @@ msgstr "Dumneavoastră:"
 msgid "Your own size. Drag an edge of the panel to change it."
 msgstr "Dimensiunea dumneavoastră. Trageți de o margine a panoului pentru a o schimba."
 
+#: src/gloxi/live_data.py
+msgid "I cannot read the news from the chat, so anything I said would be a guess. Look at a news site you trust."
+msgstr "Nu pot citi știrile din chat, așa că orice aș spune ar fi o presupunere. Uită-te pe un site de știri de încredere."
+
+#: src/gloxi/live_data.py
+msgid "I have no live exchange rates in the chat, so anything I said would be a guess. Look at your bank or a currency service."
+msgstr "În chat nu am cursuri valutare actuale, așa că orice aș spune ar fi o presupunere. Uită-te la banca ta sau la un serviciu de curs valutar."
+
+#: src/gloxi/live_data.py
+msgid "I have no weather data in the chat, so anything I said would be a guess. Look at the weather card on the desktop, or at a weather service."
+msgstr "În chat nu am date despre vreme, așa că orice aș spune ar fi o presupunere. Uită-te la cardul meteo de pe desktop sau la un serviciu meteo."
+
 #: src/gloxi/llm.py
 #, python-brace-format
 msgid "cannot reach the model at {url}: {reason}"
