@@ -218,7 +218,9 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
     picker = _get(env, "GLOXI_TOOLS_PICKER", tools, "picker", "bm25")
     if not isinstance(picker, str) or picker not in TOOLS_PICKERS:
         raise ConfigError(f"tools picker must be one of {', '.join(TOOLS_PICKERS)}, got {picker!r}")
-    chat_help = _choice(_get(env, "GLOXI_CHAT_HELP", chat, "help", "inline"), CHAT_HELP_MODES, "help")
+    chat_help = _choice(
+        _get(env, "GLOXI_CHAT_HELP", chat, "help", "inline"), CHAT_HELP_MODES, "help"
+    )
     chat_hint = _choice(
         _get(env, "GLOXI_CHAT_LANGUAGE_HINT", chat, "language_hint", "off"),
         CHAT_LANGUAGE_HINTS,
