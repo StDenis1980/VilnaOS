@@ -1310,6 +1310,18 @@ msgstr "Zu:"
 msgid "Your own size. Drag an edge of the panel to change it."
 msgstr "Zure tamaina. Arrastatu panelaren ertz bat aldatzeko."
 
+#: src/gloxi/live_data.py
+msgid "I cannot read the news from the chat, so anything I said would be a guess. Look at a news site you trust."
+msgstr "Ezin ditut txatetik albisteak irakurri, beraz esango nukeen edozer asmakizuna izango litzateke. Begiratu fidagarria den albiste-gune batean."
+
+#: src/gloxi/live_data.py
+msgid "I have no live exchange rates in the chat, so anything I said would be a guess. Look at your bank or a currency service."
+msgstr "Txatean ez daukat truke-tasa eguneratuen daturik, beraz esango nukeen edozer asmakizuna izango litzateke. Begiratu zure bankuan edo truke-tasen zerbitzu batean."
+
+#: src/gloxi/live_data.py
+msgid "I have no weather data in the chat, so anything I said would be a guess. Look at the weather card on the desktop, or at a weather service."
+msgstr "Txatean ez daukat eguraldiaren daturik, beraz esango nukeen edozer asmakizuna izango litzateke. Begiratu mahaigaineko eguraldi-txartelari edo eguraldi-zerbitzu bati."
+
 #: src/gloxi/llm.py
 #, python-brace-format
 msgid "cannot reach the model at {url}: {reason}"

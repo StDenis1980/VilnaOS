@@ -9,7 +9,7 @@ import threading
 from collections.abc import Callable, Iterator
 from datetime import date
 
-from gloxi import help_inject, helpdocs, lang_hint, mail_flow
+from gloxi import help_inject, helpdocs, lang_hint, live_data, mail_flow
 from gloxi.llm import Message, ModelError, ToolCall
 from gloxi.router import Route, Router, Target
 from gloxi.tools import FileTools, ToolOutcome
@@ -98,8 +98,8 @@ def extras(
     The defaults keep what Gloxi did before: only a Ukrainian message gets
     a reminder. ``help_mode="inline"`` adds Vilna help to questions about Vilna
     (``help_inject``); ``language_hint="inline"`` reminds the model of the
-    person's language in any of the 15 (``lang_hint``). Both are off until
-    measured and turned on in ``[chat]``.
+    person's language in any of the 15 (``lang_hint``). The settings turn
+    help on by default (measured 5.12); language_hint stays off in ``[chat]``.
     """
     if help_mode != "inline" and language_hint != "inline":
         # Small local models drift from Ukrainian into Russian, above all
@@ -132,9 +132,13 @@ class Conversation:
         today: Callable[[], date] = date.today,
         help_mode: str = "off",
         language_hint: str = "off",
+        live_data: str = "off",
         ui_lang: str | None = None,
     ) -> None:
         self.router = router
+        self.live_data = live_data
+        # The kind of live data the last message asked for (live_data.py).
+        self._live_kind: str | None = None
         self.help_mode = help_mode
         self.language_hint = language_hint
         self.ui_lang = ui_lang
@@ -236,7 +240,10 @@ class Conversation:
             added = extras(
                 text,
                 help_mode=self.help_mode,
-                language_hint=self.language_hint,
+                # Only the first message of a conversation: after the first
+                # exchange the reminder made the 4B model choose the wrong
+                # function (measured 5.12, dialog step 2: 45 -> 73 failures).
+                language_hint=self.language_hint if not self.history else "off",
                 ui_lang=self.ui_lang,
             )
             if added:
@@ -250,6 +257,18 @@ class Conversation:
         parts: list[str] = []
         if tools:
             tools.heard(text)
+        if self.live_data == "honest":
+            wanted = live_data.kind(text, self._live_kind)
+            self._live_kind = wanted
+            offered_now = tools.definitions(text) if tools else []
+            names = [d["function"]["name"] for d in offered_now or []]
+            if wanted and not live_data.covered(wanted, names):
+                # No function can answer: fixed words, not a model's guess.
+                told = live_data.says(wanted)
+                self.history.append(pending)
+                self.history.append({"role": "assistant", "content": told})
+                yield told
+                return
         if tools and mail_flow.wants(tools, text):
             # Milestone В3 as fixed steps: the model only reads and writes.
             flow = mail_flow.MailFlow(
