@@ -1,4 +1,13 @@
 -------------------------------------------------------------------
+Sun Dec  6 20:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 51.1+vilna9: the top carousel of a section shows the slots of
+  /usr/share/vilna-store/showcase.json for today (with the headline as the
+  summary) instead of a random pick; without slots the upstream pick stays.
+  Requires vilna-store-content 0.5, so the store content (banners, hidden
+  apps) is always installed with the store.
+
+-------------------------------------------------------------------
 Fri Dec  4 13:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Version 51.1+vilna8: «Вибране» of a section shows only the picks of
