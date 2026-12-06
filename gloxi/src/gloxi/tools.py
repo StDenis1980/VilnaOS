@@ -38,6 +38,8 @@ from pathlib import Path
 from typing import Any, Protocol
 from urllib.parse import quote
 
+from gloxi import compact
+
 FILES_TOOL = "org.vilna.mcp.files"
 MAIL_TOOL = "org.vilna.mcp.mail"
 CALENDAR_TOOL = "org.vilna.mcp.calendar"
@@ -419,7 +421,9 @@ class FileTools:
                     "type": "function",
                     "function": {
                         "name": p.function,
-                        "description": p.description,
+                        # [tools] compact: shorter text for the model; the picker
+                        # still ranks with p.description (gloxi.compact, D115).
+                        "description": compact.describe(p.tool, p.name, p.description),
                         "parameters": p.parameters,
                     },
                 }

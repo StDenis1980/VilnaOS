@@ -305,6 +305,7 @@ LEGACY: frozenset[tuple[str, str]] = frozenset(
         ("obs/packages/Vilna-release/os-release", "no-licence-info"),
         ("obs/packages/Vilna-release/vilna-obs.asc", "no-licence-info"),
         ("obs/packages/Vilna-release/vilna.repo", "no-licence-info"),
+        ("obs/packages/Vilna-release/vilna-vendors.conf", "no-licence-info"),
         (
             "obs/packages/distribution-logos-Vilna/distribution-logos-Vilna.changes",
             "no-licence-info",
