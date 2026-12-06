@@ -12,6 +12,7 @@ import sys
 from typing import Any
 
 import pytest
+
 from vilna_mcp_websearch import sanitize as S
 
 # The fifteen languages of Vilna (interface and tests).
