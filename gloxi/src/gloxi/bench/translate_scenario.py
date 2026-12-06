@@ -6,7 +6,7 @@ in the style of MeteoAlarm and a system notice) through ``gloxi.translate``,
 the same function the weather card of the Shell extension uses, into every
 language of ADR 0009 except English. Each answer is checked automatically:
 
-- ``lang``: the answer is in the asked language;
+- ``lang``: the answer has the right script and is not left in English;
 - ``terms``: each term of the text (level, kind of weather, place) appears in
   the form the language uses (a stem; ``TERMS``);
 - ``numbers``: numbers and times of the text are kept;
@@ -29,7 +29,7 @@ from dataclasses import asdict, dataclass, field
 from typing import Any
 
 from gloxi import translate as translate_mod
-from gloxi.bench import LANGUAGES, _lang_ok, machine_info
+from gloxi.bench import LANGUAGES, _lang_ok, cyrillic_share, guess_language, machine_info
 from gloxi.llm import ModelError
 
 TARGETS = tuple(lang for lang in LANGUAGES if lang != "en")
@@ -313,12 +313,21 @@ class Item:
         return not self.failed
 
 
+def _short_lang_ok(answer: str, language: str) -> bool:
+    """The language check of the chat bench is too strict for one short line:
+    it needs several common words. Here: the right script, and not left in
+    English (the one failure that shows in a short text)."""
+    if language == "uk":
+        return _lang_ok(answer, "uk")
+    return cyrillic_share(answer) <= 0.1 and guess_language(answer) != "en"
+
+
 def check(case: str, language: str, answer: str) -> tuple[list[str], list[str]]:
     """The names of the failed checks and the terms that were not found."""
     _, terms, numbers = CASES[case]
     low = answer.lower()
     failed: list[str] = []
-    if not _lang_ok(answer, language):
+    if not _short_lang_ok(answer, language):
         failed.append("lang")
     missing = [t for t in terms if not any(s in low for s in TERMS[t][language])]
     if missing:
