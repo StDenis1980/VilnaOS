@@ -14,6 +14,7 @@ import inspect as pyinspect
 from pathlib import Path
 
 import pytest
+
 from vilna_mcp_websearch import query_guard
 from vilna_mcp_websearch.query_guard import (
     EMPTY,
