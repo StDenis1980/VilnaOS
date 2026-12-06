@@ -13,6 +13,7 @@ report next to the others.
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 import time
 from pathlib import Path
@@ -40,6 +41,13 @@ TAGS = {
 }
 
 
+SENTENCE_END = re.compile(r"(?<=[.!?])(?:\s+|(?=[^\W\d_a-z]))")
+
+
+def sentences(text: str) -> list[str]:
+    return [s for s in SENTENCE_END.split(text.strip()) if s]
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("model_dir", type=Path)
@@ -55,9 +63,11 @@ def main() -> int:
     engine = ctranslate2.Translator(str(args.model_dir), device="cpu", intra_threads=args.threads)
 
     def translator(_client, text: str, language: str) -> str:
-        pieces = sp.encode(f"<2{TAGS[language]}> {text}", out_type=str)
-        out = engine.translate_batch([pieces], beam_size=4, max_decoding_length=256)
-        return sp.decode(out[0].hypotheses[0]).strip()
+        # One sentence in, one sentence out: what the model adds after it is a
+        # repeat or made up. No repetition penalty: it changed "21:00" to "21:30".
+        batch = [sp.encode(f"<2{TAGS[language]}> {s}", out_type=str) for s in sentences(text)]
+        out = engine.translate_batch(batch, beam_size=4, max_decoding_length=256)
+        return " ".join(sentences(sp.decode(r.hypotheses[0]))[0] for r in out if r.hypotheses[0])
 
     langs = [lang for lang in ts.TARGETS if not args.only or lang in args.only.split(",")]
     items = ts.run(None, langs, glossary_modes=(False,), translator=translator)
