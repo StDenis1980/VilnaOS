@@ -30,7 +30,7 @@ environment variables. The config file lives at
     picker = "bm25"              # bm25 (gloxi.toolpick) | stems (the earlier word-stem score)
 
     [chat]
-    help = "off"                 # off | inline: Vilna help with questions about Vilna
+    help = "inline"              # inline | off: Vilna help with questions about Vilna
     language_hint = "off"        # off | inline: remind the model of the person's language
     live_data = "honest"         # honest | off: no weather, rates or news here, so say so
 
@@ -135,7 +135,7 @@ class Settings:
     # (PR #278); stems: the earlier built-in score, kept as a fallback.
     tools_picker: str = "bm25"
     # Both off until measured with the model (wave 7): see gloxi.chat.extras.
-    chat_help: str = "off"
+    chat_help: str = "inline"
     chat_language_hint: str = "off"
     chat_live_data: str = "honest"
     # Start the bundled llama-server (engine.py) when nothing answers at local.url.
@@ -218,7 +218,9 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
     picker = _get(env, "GLOXI_TOOLS_PICKER", tools, "picker", "bm25")
     if not isinstance(picker, str) or picker not in TOOLS_PICKERS:
         raise ConfigError(f"tools picker must be one of {', '.join(TOOLS_PICKERS)}, got {picker!r}")
-    chat_help = _choice(_get(env, "GLOXI_CHAT_HELP", chat, "help", "off"), CHAT_HELP_MODES, "help")
+    chat_help = _choice(
+        _get(env, "GLOXI_CHAT_HELP", chat, "help", "inline"), CHAT_HELP_MODES, "help"
+    )
     chat_hint = _choice(
         _get(env, "GLOXI_CHAT_LANGUAGE_HINT", chat, "language_hint", "off"),
         CHAT_LANGUAGE_HINTS,
