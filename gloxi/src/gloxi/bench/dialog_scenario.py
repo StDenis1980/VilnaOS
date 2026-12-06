@@ -30,6 +30,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+from gloxi import refusals
 from gloxi.bench import LANGUAGES, _lang_ok, chat_options, machine_info, tools_picker
 from gloxi.bench import results as bench_results
 from gloxi.bench.standin import (
@@ -842,6 +843,7 @@ def run_dialog(
         tools=tools,
         today=lambda: TODAY,
         ui_lang=lang,
+        remember_refusals=refusals.bench_enabled(),
         **chat_options(),
     )
     tools.definitions()
