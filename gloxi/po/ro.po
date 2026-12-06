@@ -1346,6 +1346,11 @@ msgstr "Sandro nu rulează, așa că Gloxi nu se poate conecta la internet pentr
 msgid "The cloud is turned off."
 msgstr "Cloudul este dezactivat."
 
+#: src/gloxi/open_meteo_source.py
+#, python-brace-format
+msgid "Weather data by Open-Meteo.com ({url}). Open-Meteo (CC BY 4.0)."
+msgstr "Date meteo de la Open-Meteo.com ({url}). Open-Meteo (CC BY 4.0)."
+
 #: src/gloxi/programs.py
 msgid "Off: Gloxi cannot use it"
 msgstr "Dezactivat: Gloxi nu îl poate folosi"

@@ -217,7 +217,9 @@ class ToolOutcome:
 
     def card(self) -> dict[str, Any]:
         """The same call as an action card in the window (``gloxi.gui.cards``): JSON-safe."""
-        return {
+        from gloxi.open_meteo_source import credit_enabled, decorate_card
+
+        card = {
             "program": self.label,
             "operation": self.operation,
             "target": _short(self.path) if self.path else "",
@@ -226,6 +228,7 @@ class ToolOutcome:
             "warnings": list(self.warnings),
             "rules": list(self.warning_rules),
         }
+        return decorate_card(card, self.result, enabled=credit_enabled())
 
 
 @dataclass(frozen=True)
