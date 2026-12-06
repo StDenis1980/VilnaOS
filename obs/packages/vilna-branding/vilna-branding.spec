@@ -6,7 +6,7 @@
 #
 
 Name:           vilna-branding
-Version:        0.28
+Version:        0.29
 Release:        0
 Summary:        Vilna branding packages
 License:        GPL-3.0-or-later
@@ -35,6 +35,8 @@ Source20:       50-vilna-after-bless-boot.conf
 Source21:       vilna.palette
 Source22:       vilna-ptyxis.user-tmpfiles
 Source23:       50-vilna-coredump.conf
+Source24:       vilna-gdm-fingerprint-overlay
+Source25:       50-vilna-fingerprint.conf
 BuildRequires:  systemd-rpm-macros
 # They own /usr/etc/sudoers.d (0750) and /usr/share/polkit-1/rules.d (0555).
 # The files below go there, but the directories stay theirs: a %%dir of our
@@ -70,6 +72,9 @@ Requires:       transactional-update
 # chattr, for the snapper plugin that fixes rollbacks on systemd-boot
 Requires:       /usr/bin/chattr
 Requires:       jq
+# The login-screen fingerprint overlay (vilna-gdm-fingerprint-overlay).
+Requires:       /usr/bin/gresource
+Requires:       /usr/bin/python3
 
 %description -n gnome-branding-Vilna
 GNOME defaults for Vilna: light style, the Сонце wallpaper, the Vilna
@@ -137,11 +142,16 @@ install -D -m 0644 %{SOURCE15} %{buildroot}%{_prefix}/lib/NetworkManager/conf.d/
 install -D -m 0644 %{SOURCE16} %{buildroot}%{_tmpfilesdir}/vilna-dns.conf
 install -D -m 0755 %{SOURCE17} %{buildroot}%{_prefix}/lib/snapper/plugins/20-vilna-loader-preferred.snapper
 install -D -m 0755 %{SOURCE18} %{buildroot}%{_libexecdir}/vilna/health-last-working
+%{_libexecdir}/vilna/gdm-fingerprint-overlay
+%dir %{_userunitdir}/org.gnome.Shell@gdm.service.d
+%{_userunitdir}/org.gnome.Shell@gdm.service.d/50-vilna-fingerprint.conf
 install -D -m 0644 %{SOURCE19} %{buildroot}%{_unitdir}/health-checker.service.d/50-vilna-last-working.conf
 install -D -m 0644 %{SOURCE20} %{buildroot}%{_unitdir}/sdbootutil-update-predictions.service.d/50-vilna-after-bless-boot.conf
 install -D -m 0644 %{SOURCE21} %{buildroot}%{_datadir}/vilna/ptyxis/vilna.palette
 install -D -m 0644 %{SOURCE22} %{buildroot}%{_datadir}/user-tmpfiles.d/vilna-ptyxis.conf
 install -D -m 0644 %{SOURCE23} %{buildroot}%{_prefix}/lib/systemd/coredump.conf.d/50-vilna.conf
+install -D -m 0755 %{SOURCE24} %{buildroot}%{_libexecdir}/vilna/gdm-fingerprint-overlay
+install -D -m 0644 %{SOURCE25} %{buildroot}%{_userunitdir}/org.gnome.Shell@gdm.service.d/50-vilna-fingerprint.conf
 
 %files -n gnome-branding-Vilna
 %dir %{_datadir}/glib-2.0
