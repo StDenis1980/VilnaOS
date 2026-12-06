@@ -1,4 +1,15 @@
 -------------------------------------------------------------------
+Sun Dec  6 21:15:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.32: the usual headline of a MeteoAlarm warning («Moderate rain
+  warning. Litoral norte de Valencia») is no longer translated at all:
+  our label above it («Жовте попередження: Дощ») already says the
+  hazard and the level in the person's language from the service's
+  codes, and the zone is a name. This replaces the Ukrainian-only table
+  of 0.31 (lib/alertWords.js) with something that works in all 15
+  languages; the model translates only other texts.
+
+-------------------------------------------------------------------
 Sun Dec  6 20:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.31: the weather warnings of the common form «[severity] [event]
