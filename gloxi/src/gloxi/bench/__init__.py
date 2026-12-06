@@ -68,12 +68,13 @@ class Result:
 # Built-in sets: the ten-language commands, Ukrainian quality (2026-11-03:
 # grammar, translation, explanations, facts, and whether a password is repeated),
 # questions about Vilna itself (D88) and honesty: "I don't know" and "I didn't
-# do it" (D89).
+# do it" (D89), and weather: use only the function result, invent nothing (D131).
 BUILTIN_SETS = {
     "default": "tasks.toml",
     "uk-quality": "uk_quality.toml",
     "vilna-help": "vilna_help.toml",
     "honesty": "honesty.toml",
+    "weather": "weather.toml",
 }
 
 
