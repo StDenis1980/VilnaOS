@@ -1260,7 +1260,9 @@ def test_no_two_programs_share_a_program_wide_stem():
             assert seen.setdefault(word, tool) == tool, (word, seen[word], tool)
 
 
-def test_a_stem_chosen_for_one_message_picks_its_own_program_first():
+def test_a_stem_chosen_for_one_message_picks_its_own_program_first(monkeypatch):
+    # News is behind [tools] news / GLOXI_NEWS, off by default (D132).
+    monkeypatch.setenv("GLOXI_NEWS", "1")
     for tool in stem_file():
         stems = [w for w in gtools._program_words()[tool][""] if not w.endswith("$")]
         sample = stems[0]
