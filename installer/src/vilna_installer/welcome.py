@@ -494,8 +494,21 @@ class Welcome(Adw.ApplicationWindow):
 KEYBOARD_SECOND_WRITE_MS = 500
 
 
+def follow_region(language: str) -> None:
+    """The chosen language's country for dates and the weather card of the live session."""
+    source = Gio.SettingsSchemaSource.get_default()
+    if source is None or source.lookup(start.LOCALE_SCHEMA, True) is None:
+        return
+    settings = Gio.Settings.new(start.LOCALE_SCHEMA)
+    region = start.session_region(settings.get_string("region"), language)
+    if region:
+        settings.set_string("region", region)
+        start.log(f"region: {region}")
+
+
 def follow_keyboard(language: str) -> None:
     """The chosen language's layout in the live session at once, before the conversation."""
+    follow_region(language)
     source = Gio.SettingsSchemaSource.get_default()
     if source is None or source.lookup(start.INPUT_SOURCES_SCHEMA, True) is None:
         return

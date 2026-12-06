@@ -332,3 +332,12 @@ def test_the_first_screen_asks_before_it_closes():
     text = (SRC / "welcome.py").read_text()
     assert 'self.connect("close-request", self._on_close_request)' in text
     assert "self.leaving" in text and "AlertDialog" in text
+
+
+def test_the_live_session_takes_the_country_of_the_chosen_language():
+    """VM test Build15.30: the weather card showed Washington on a Ukrainian screen."""
+    assert start.session_region("", "uk") == "uk_UA.UTF-8"
+    assert start.session_region("", "ca@valencia") == "ca_ES.UTF-8@valencia"
+    # What is set already stays, and an unknown language changes nothing.
+    assert start.session_region("pl_PL.UTF-8", "uk") is None
+    assert start.session_region("", "ja") is None

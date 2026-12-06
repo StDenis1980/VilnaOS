@@ -9,6 +9,8 @@ Sun Dec  6 22:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github
   chosen way, not on the refresh button of the Wi-Fi list; with a
   passphrase the reminder to keep the recovery key says it opens the
   disk if the passphrase is forgotten (the TPM wording was shown).
+- The Live session takes the country of the chosen language (region),
+  so the weather card no longer starts with Washington.
 
 -------------------------------------------------------------------
 Fri Dec  4 19:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
