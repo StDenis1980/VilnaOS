@@ -1,0 +1,96 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+from pathlib import Path
+
+import pytest
+from helpers import LOCAL
+
+from gloxi import translate as translate_mod
+from gloxi import translate_madlad as tm
+from gloxi.config import ConfigError, load_settings
+from gloxi.service import local_translator
+
+
+class FakeSp:
+    def encode(self, text, out_type=str):
+        return [text]
+
+    def decode(self, pieces):
+        return pieces[0]
+
+
+class FakeResult:
+    def __init__(self, text):
+        self.hypotheses = [[text]]
+
+
+class FakeEngine:
+    """Answers each sentence with a repeat and an invented sentence, as the model does."""
+
+    def __init__(self, extra=" Se repite. Se inventa algo."):
+        self.extra = extra
+
+    def translate_batch(self, batch, **options):
+        assert "repetition_penalty" not in options  # it changed 21:00 to 21:30
+        return [FakeResult(sentence.split("> ", 1)[1] + self.extra) for [sentence] in batch]
+
+
+def madlad(engine):
+    model = tm.Madlad(Path("/nonexistent"))
+    model._engine, model._sp = engine, FakeSp()
+    return model
+
+
+def test_only_the_first_sentence_of_each_answer_is_kept():
+    out = madlad(FakeEngine()).translate("Aviso naranja. Hasta las 21:00.", "es")
+    assert out == "Aviso naranja. Hasta las 21:00."
+
+
+def test_a_lost_number_is_refused():
+    with pytest.raises(ValueError):
+        _lossy().translate("Heat: up to 40 °C.", "es")
+
+
+def _lossy():
+    class Lossy(FakeEngine):
+        def translate_batch(self, batch, **options):
+            return [FakeResult("Calor extremo.") for _ in batch]
+
+    return madlad(Lossy())
+
+
+def test_not_available_without_the_model(tmp_path):
+    assert not tm.available(tmp_path)
+
+
+def test_the_chat_model_steps_in_when_the_model_fails():
+    def broken(text, language):
+        raise ValueError("no")
+
+    assert tm.chain(broken, lambda text, language: "fallback")("x", "es") == "fallback"
+
+
+def test_every_language_has_help_for_the_chat_model():
+    assert set(translate_mod.GLOSSARY) == set(translate_mod.LANGUAGES) - {"en"}
+    assert set(tm.TAGS) == set(translate_mod.LANGUAGES)
+
+
+def test_engine_setting(tmp_path):
+    assert load_settings(tmp_path / "none.toml", env={}).translate_engine == "model"
+    path = tmp_path / "c.toml"
+    path.write_text('[translate]\nengine = "madlad"\n')
+    assert load_settings(path, env={}).translate_engine == "madlad"
+    path.write_text('[translate]\nengine = "x"\n')
+    with pytest.raises(ConfigError):
+        load_settings(path, env={})
+
+
+def test_madlad_engine_without_the_model_translates_with_the_chat_model(tmp_path, monkeypatch):
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path))
+    seen = []
+    monkeypatch.setattr(
+        translate_mod, "translate", lambda client, text, lang: seen.append(lang) or "ok"
+    )
+    from gloxi.llm import ChatClient
+
+    run = local_translator(ChatClient(LOCAL), "madlad")
+    assert run("Rain", "es") == "ok" and seen == ["es"]
