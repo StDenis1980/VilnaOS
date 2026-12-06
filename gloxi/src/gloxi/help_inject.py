@@ -12,7 +12,8 @@ The passages are data, not instructions: they sit inside the same
 ``<external-data>`` boundary as the help function's results. They go into
 one request only, never into the history, which may later go to the cloud.
 
-Off by default: ``[chat] help = "inline"`` turns it on.
+On by default since the measurement of 5.12 (vilna-help 23 -> 58 of 70 with
+Qwen3 4B, honesty within the spread): ``[chat] help = "off"`` turns it off.
 """
 
 from __future__ import annotations
