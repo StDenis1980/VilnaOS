@@ -217,8 +217,10 @@ export class Dock {
     _workArea(index, monitor) {
         const area = Main.layoutManager.getWorkAreaForMonitor(index);
         const box = Main.layoutManager.panelBox;
-        const barBottom = box && box.visible && box.width > 0
-            ? box.y + box.height : monitor.y;
+        // The top bar sits on the primary monitor only.
+        const here = box && box.visible && box.width > 0 &&
+            box.x < monitor.x + monitor.width && box.x + box.width > monitor.x;
+        const barBottom = here ? box.y + box.height : monitor.y;
         const onMonitor = barBottom > monitor.y && barBottom < monitor.y + monitor.height;
         return {...area, y: Math.max(area.y, onMonitor ? barBottom : area.y)};
     }

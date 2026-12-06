@@ -1,4 +1,12 @@
 -------------------------------------------------------------------
+Sun Dec  6 15:40:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.30: the Gloxi side panel starts below the top bar. Right after login the
+  work area could still reach the monitor's top edge, and the panel covered
+  the status area (settings, power); the top bar box is the floor now, and
+  the position is recomputed when the work area changes.
+
+-------------------------------------------------------------------
 Sat Dec  5 19:40:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.28: the panel, its tab and its compact strip no longer show up
