@@ -98,8 +98,8 @@ def extras(
     The defaults keep what Gloxi did before: only a Ukrainian message gets
     a reminder. ``help_mode="inline"`` adds Vilna help to questions about Vilna
     (``help_inject``); ``language_hint="inline"`` reminds the model of the
-    person's language in any of the 15 (``lang_hint``). Both are off until
-    measured and turned on in ``[chat]``.
+    person's language in any of the 15 (``lang_hint``). The settings turn
+    help on by default (measured 5.12); language_hint stays off in ``[chat]``.
     """
     if help_mode != "inline" and language_hint != "inline":
         # Small local models drift from Ukrainian into Russian, above all
