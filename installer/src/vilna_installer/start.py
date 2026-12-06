@@ -81,7 +81,28 @@ WITH_GLOXI = "Continue with Gloxi"
 TITLE = "Install Vilna"
 OTHER = "Other languages"
 SEARCH = "Search for a language"
-TEXTS = (WELCOME, RELEASE_CHIP, LEAD, SCREEN_READER, WITHOUT, WITH_GLOXI, TITLE, OTHER, SEARCH)
+# Alt+F4 or the close button on the first screen: ask, do not just end.
+QUIT_TITLE = "Quit the installer?"
+QUIT_BODY = (
+    "Nothing on your computer has been changed. You can start the installer again from the desktop."
+)
+QUIT_STAY = "Stay"
+QUIT_QUIT = "Quit"
+TEXTS = (
+    WELCOME,
+    RELEASE_CHIP,
+    LEAD,
+    SCREEN_READER,
+    WITHOUT,
+    WITH_GLOXI,
+    TITLE,
+    OTHER,
+    SEARCH,
+    QUIT_TITLE,
+    QUIT_BODY,
+    QUIT_STAY,
+    QUIT_QUIT,
+)
 # Shown only in a language Vilna has no translation for, so it stays in English.
 NOT_TRANSLATED = (
     "The system will be in this language. Vilna's own programs and Gloxi "

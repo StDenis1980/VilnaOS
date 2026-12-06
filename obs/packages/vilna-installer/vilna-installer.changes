@@ -1,4 +1,16 @@
 -------------------------------------------------------------------
+Sun Dec  6 22:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Small faults from the VM test of Build15.30: the keyboard layouts of
+  the languages («Ukrainian, English (US)») and the units (GiB, TiB,
+  MiB; «ГіБ» in Ukrainian) are in the language of the screen in the
+  wizard; Alt+F4 or the close button on the first screen asks «Quit the
+  installer?» instead of closing; the «Network» step starts on the
+  chosen way, not on the refresh button of the Wi-Fi list; with a
+  passphrase the reminder to keep the recovery key says it opens the
+  disk if the passphrase is forgotten (the TPM wording was shown).
+
+-------------------------------------------------------------------
 Fri Dec  4 19:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - The login screen starts in the Latin layout (us first in the

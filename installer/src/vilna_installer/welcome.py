@@ -31,6 +31,7 @@ import threading
 from collections.abc import Callable
 from importlib import resources
 from pathlib import Path
+from typing import Any
 
 import gi
 
@@ -269,6 +270,8 @@ class Welcome(Adw.ApplicationWindow):
         # Read every language of the system once the screen is up, so that
         # «Other languages…» opens at once (it took 1-2 s in the VM).
         GLib.timeout_add(500, self._load_others)
+        self.leaving = False  # set when the person has said «Quit»
+        self.connect("close-request", self._on_close_request)
         self.connect("map", self._on_map)
 
     preloaded: threading.Event | None = None
@@ -414,6 +417,25 @@ class Welcome(Adw.ApplicationWindow):
         self.texts = start.Texts(code)
         start.gtk_language(loc)  # GTK has words in more languages than ours
         self._relabel()
+
+    def _on_close_request(self, *_args: Any) -> bool:
+        """Alt+F4 and the close button ask first; the program closes the window with destroy()."""
+        if self.leaving or not hasattr(Adw, "AlertDialog"):
+            return False
+        _ = self.texts
+        dialog = Adw.AlertDialog(heading=_(start.QUIT_TITLE), body=_(start.QUIT_BODY))
+        dialog.add_response("stay", _(start.QUIT_STAY))
+        dialog.add_response("quit", _(start.QUIT_QUIT))
+        dialog.set_default_response("stay")
+        dialog.set_close_response("stay")
+        dialog.connect("response", self._on_quit_answer)
+        dialog.present(self)
+        return True
+
+    def _on_quit_answer(self, _dialog: Adw.AlertDialog, response: str) -> None:
+        if response == "quit":
+            self.leaving = True
+            self.close()
 
     def _show_theme(self) -> None:
         variant = "dark" if Adw.StyleManager.get_default().get_dark() else "light"
