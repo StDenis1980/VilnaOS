@@ -13,6 +13,7 @@ from datetime import UTC, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 import pytest
+
 from vilna_mcp_news import rank
 
 # Public IANA zones used in the window tests.
@@ -515,9 +516,7 @@ def test_normalise_title_drops_case_punctuation_and_suffix() -> None:
 
 
 def test_normalise_title_folds_diacritics() -> None:
-    assert rank.normalize_title("Kraków market roof") == rank.normalize_title(
-        "Krakow market roof"
-    )
+    assert rank.normalize_title("Kraków market roof") == rank.normalize_title("Krakow market roof")
 
 
 def test_identical_and_similar_titles_are_duplicates() -> None:

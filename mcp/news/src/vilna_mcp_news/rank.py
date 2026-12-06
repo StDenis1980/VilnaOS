@@ -196,6 +196,7 @@ def titles_similar(left: str, right: str) -> bool:
 # Historical "Галичина" (Halychyna in Ukraine) is *not* mapped to Galician
 # sources; Spanish Galicia is "Галісія" / "Galiza".
 
+
 def _place(language: str, country: str, *names: str) -> Place:
     unique: list[str] = []
     seen: set[str] = set()
@@ -1178,6 +1179,7 @@ def pick(
         if not bucket:
             order.append(item.source_id)
         bucket.append(item)
+
     # Source order: the source whose newest kept item is most recent first,
     # then the original first-seen order for ties.
     def source_key(source_id: str) -> tuple[int, float, int]:
