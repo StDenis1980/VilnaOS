@@ -128,3 +128,14 @@ test('Gloxi translates only words that are not in the person’s language', () =
     for (const code of ALERT_LANGUAGES)
         assert.match(alertText([code]).translated, /Gloxi/);
 });
+
+test('the usual headline is not translated: our label says it from the codes', async () => {
+    const {standardHeadline} = await import('../vilna@stdenis1980.github.io/lib/alerts.js');
+    // The one a small model got wrong (5.12.2026).
+    assert.equal(standardHeadline('Moderate rain warning. Litoral norte de Valencia', 'rain'), true);
+    assert.equal(standardHeadline('Rain warning. Zona', 'rain'), true);
+    // Another form, or a hazard we have no code for: the model is asked as before.
+    assert.equal(standardHeadline('Heavy rain expected in the north', 'rain'), false);
+    assert.equal(standardHeadline('Moderate rain warning. Zona', 'other'), false);
+    assert.equal(standardHeadline('Aviso amarillo de lluvias. Litoral', 'rain'), false);
+});

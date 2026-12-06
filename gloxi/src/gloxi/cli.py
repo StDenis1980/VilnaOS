@@ -478,7 +478,9 @@ def main(argv: list[str] | None = None) -> int:
         sandro = start_if_needed(settings.tools_enabled, confirm_fd=tty)
         if sandro:
             stack.callback(sandro.stop)
-        tools = file_tools(settings.tools_enabled, picker=settings.tools_picker)
+        tools = file_tools(
+            settings.tools_enabled, picker=settings.tools_picker, own=settings.tools_own
+        )
         if tools:
             stack.callback(tools.close)
         conversation = Conversation(
