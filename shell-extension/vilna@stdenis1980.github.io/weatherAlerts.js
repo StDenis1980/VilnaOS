@@ -17,7 +17,10 @@
 // text.translate, local model only) and the translation stands above the
 // unchanged original (Denys, 18.11.2026; MeteoAlarm terms). Words already
 // in the person's language are shown as they are, without Gloxi. Without
-// gloxid (outside Vilna) or its model, only the original is shown.
+// gloxid (outside Vilna) or its model, only the original is shown. The
+// usual headline «[severity] [event] warning. [zone]» is not translated at
+// all: our label above it says the same from the service's codes, in the
+// person's language, and the zone stays a name (lib/alerts.js standardHeadline).
 
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
@@ -30,6 +33,7 @@ import * as MessageTray from 'resource:///org/gnome/shell/ui/messageTray.js';
 
 import {
     REFRESH_MINUTES, SITE_URL, alertLabel, alertText, alertsFor, feedUrl, parseCap, parseFeed, toNotify,
+    standardHeadline,
     translationTarget,
 } from './lib/alerts.js';
 import {verticalBox} from './vbox.js';
@@ -276,6 +280,13 @@ export class WeatherAlerts {
         const words = wordsOf(alert);
         const target = translationTarget({headline: words.text, language: words.language}, this._languages);
         if (!target)
+            return null;
+        // «Moderate rain warning. Litoral norte de Valencia» says what our
+        // own label above it already says in the person's language, from the
+        // service's codes (the hazard and the level); the zone is a name.
+        // A model's translation of it only added mistakes («дощовий наголос»),
+        // so it is not asked (Denys, 6.12.2026).
+        if (standardHeadline(words.text, alert.hazard))
             return null;
         const key = `${target}\n${words.text}`;
         if (this._translations.has(key))
