@@ -1,4 +1,15 @@
 -------------------------------------------------------------------
+Mon Dec  7 07:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.33: the layout indicator under a password field of the Shell
+  (login and lock screens, Wi-Fi, disk, polkit) is bound to the field
+  itself and no longer follows the cursor place the dialog reports. It
+  used to show in different places: the login dialog moves and changes
+  its height when the fingerprint line appears, and the anchor kept the
+  old place. Now it follows the field and stays under its left edge. GTK
+  windows keep the cursor anchor.
+
+-------------------------------------------------------------------
 Sun Dec  6 21:15:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.32: the usual headline of a MeteoAlarm warning («Moderate rain
