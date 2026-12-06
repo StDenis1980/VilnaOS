@@ -487,6 +487,7 @@ def main(argv: list[str] | None = None) -> int:
             tools=tools,
             help_mode=settings.chat_help,
             language_hint=settings.chat_language_hint,
+            live_data=settings.chat_live_data,
             ui_lang=lang_hint.ui_language(os.environ),
         )
         if args.command == "ask":

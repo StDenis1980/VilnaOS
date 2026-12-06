@@ -635,6 +635,21 @@ msgstr "{name} helbidea: {problem}"
 msgid "{path}: [{name}] must be a table"
 msgstr "{path}: [{name}] taula bat izan behar da"
 
+#: src/gloxi/dropping.py
+#, python-brace-format
+msgid "Gloxi takes up to {n} files at a time, and no folders. Not taken: {names}."
+msgstr "Gloxik gehienez {n} fitxategi hartzen ditu aldi berean, eta karpetarik ez. Hartu gabeak: {names}."
+
+#: src/gloxi/dropping.py
+#, python-brace-format
+msgid "Read the file “{path}” and tell me briefly what it is about."
+msgstr "Irakurri «{path}» fitxategia eta esan laburki zertaz den."
+
+#: src/gloxi/dropping.py
+#, python-brace-format
+msgid "Read the files {paths} and tell me briefly what each is about."
+msgstr "Irakurri {paths} fitxategiak eta esan laburki bakoitza zertaz den."
+
 #: src/gloxi/engine.py
 msgid "."
 msgstr ","
@@ -1105,6 +1120,10 @@ msgid "Gloxi can use only the programs you turn on here. Sandro asks you before 
 msgstr "Gloxik hemen aktibatzen dituzun programak soilik erabil ditzake. Sandrok galdetu egiten dizu bat aktibatu aurretik, eta ekintza bakoitzak Sandrotik pasatzen jarraitzen du."
 
 #: src/gloxi/gui/window.py
+msgid "Gloxi cannot read dropped files here yet."
+msgstr "Hemen Gloxik ezin ditu oraindik arrastatutako fitxategiak irakurri."
+
+#: src/gloxi/gui/window.py
 msgid "Gloxi sees only the folders you choose here, and every action in them goes through Sandro, which asks you first."
 msgstr "Gloxik hemen aukeratzen dituzun karpetak soilik ikusten ditu, eta haietako ekintza bakoitza Sandrotik pasatzen da, eta hark lehenik galdetzen dizu."
 
@@ -1290,6 +1309,18 @@ msgstr "Zu:"
 #: src/gloxi/gui/window.py
 msgid "Your own size. Drag an edge of the panel to change it."
 msgstr "Zure tamaina. Arrastatu panelaren ertz bat aldatzeko."
+
+#: src/gloxi/live_data.py
+msgid "I cannot read the news from the chat, so anything I said would be a guess. Look at a news site you trust."
+msgstr "Ezin ditut txatetik albisteak irakurri, beraz esango nukeen edozer asmakizuna izango litzateke. Begiratu fidagarria den albiste-gune batean."
+
+#: src/gloxi/live_data.py
+msgid "I have no live exchange rates in the chat, so anything I said would be a guess. Look at your bank or a currency service."
+msgstr "Txatean ez daukat truke-tasa eguneratuen daturik, beraz esango nukeen edozer asmakizuna izango litzateke. Begiratu zure bankuan edo truke-tasen zerbitzu batean."
+
+#: src/gloxi/live_data.py
+msgid "I have no weather data in the chat, so anything I said would be a guess. Look at the weather card on the desktop, or at a weather service."
+msgstr "Txatean ez daukat eguraldiaren daturik, beraz esango nukeen edozer asmakizuna izango litzateke. Begiratu mahaigaineko eguraldi-txartelari edo eguraldi-zerbitzu bati."
 
 #: src/gloxi/llm.py
 #, python-brace-format

@@ -21,6 +21,7 @@ from gloxi import ai_notice, crash, lang_hint  # noqa: E402
 from gloxi.backup_intro import BackupIntro, backup_intro  # noqa: E402
 from gloxi.chat import Conversation  # noqa: E402
 from gloxi.config import ConfigError, check_addresses, load_settings  # noqa: E402
+from gloxi.dropping import drop_request, skipped_note, sort_drop  # noqa: E402
 from gloxi.gui import (  # noqa: E402
     APP_ID,
     panel,
@@ -44,7 +45,9 @@ from gloxi.sandro_local import (  # noqa: E402
     LocalSandro,
     add_folder,
     allowed_folders,
+    dropped_files,
     remove_folder,
+    set_dropped_files,
     start_if_needed,
 )
 from gloxi.service import service_socket  # noqa: E402
@@ -293,6 +296,10 @@ class ChatWindow(Adw.ApplicationWindow):
         view.add_bottom_bar(bottom)
         self.set_content(view)
         self.entry.grab_focus()
+        # A file dropped on the window: Gloxi may read it (roadmap 1.2, R-3).
+        drop = Gtk.DropTarget.new(Gdk.FileList, Gdk.DragAction.COPY)
+        drop.connect("drop", self._on_drop)
+        self.add_controller(drop)
 
         self._translucency = Gtk.CssProvider()
         Gtk.StyleContext.add_provider_for_display(
@@ -696,6 +703,9 @@ class ChatWindow(Adw.ApplicationWindow):
         if self.controller.busy:
             return
         self.controller.reset()
+        # Dropped files were for that conversation only.
+        if self.sandro is not None and dropped_files():
+            self._give_files([])
         while (child := self.messages.get_last_child()) is not None and child is not self.empty:
             self.messages.remove(child)
         self._lines.clear()
@@ -907,6 +917,45 @@ class ChatWindow(Adw.ApplicationWindow):
                 self.tools.set_roots(folders)
 
         threading.Thread(target=job, daemon=True).start()
+
+    # -- files dropped on the window (roadmap 1.2, R-3) ---------------------------
+
+    def _on_drop(self, _target, value, _x, _y) -> bool:
+        if self.controller.busy:
+            return False
+        if self.sandro is None or self.tools is None:
+            self.show_note(_("Gloxi cannot read dropped files here yet."))
+            return False
+        drop = sort_drop(f.get_path() and Path(f.get_path()) for f in value.get_files())
+        if drop.skipped:
+            self.show_note(skipped_note(drop.skipped))
+        if not drop.files:
+            return False
+        self._give_files([*dropped_files(), *drop.files], then=drop_request(drop.files))
+        return True
+
+    def _give_files(self, files: list[Path], then: str | None = None) -> None:
+        """Sandro lets Gloxi read ``files`` (and only read them) from now on."""
+        given = set_dropped_files(files)
+
+        def job() -> None:
+            try:
+                self.sandro.restart()
+            except Exception as exc:  # noqa: BLE001 - shown to the person
+                self.show_error(_("Sandro could not restart: {why}").format(why=exc))
+                return
+            self.tools.set_read_files(given)
+            if then is not None:
+                GLib.idle_add(self._suggest, then)
+
+        threading.Thread(target=job, daemon=True).start()
+
+    def _suggest(self, text: str) -> bool:
+        """Put a request in the input field; the person sends it or changes it."""
+        self.entry.set_text(text)
+        self.entry.grab_focus_without_selecting()
+        self.entry.set_position(-1)
+        return False
 
     # -- programs for Gloxi (Sandro keeps the switches) --------------------------
 
@@ -1268,7 +1317,13 @@ class GloxiApp(Adw.Application):
             question = options.lookup_value("ask", GLib.VariantType.new("s"))
             self.ask(question.unpack() if question else "")
         else:
-            self.activate()
+            shell = vilna_shell.connect()
+            if shell is not None and shell.side_panel:
+                # A plain launch (app grid, autostart) with the Shell's side
+                # panel on opens the panel, not a second Gloxi window beside it.
+                shell.use_side_panel(True)
+            else:
+                self.activate()
         return 0
 
     def talk_about_vpn(self) -> None:
@@ -1361,6 +1416,7 @@ class GloxiApp(Adw.Application):
             tools=self._tools,
             help_mode=settings.chat_help,
             language_hint=settings.chat_language_hint,
+            live_data=settings.chat_live_data,
             ui_lang=lang_hint.ui_language(os.environ),
         )
         self._intro = backup_intro(settings.tools_enabled)

@@ -33,7 +33,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from gloxi import __version__, ai_notice
+from gloxi import __version__, ai_notice, lang_hint
 from gloxi.vpn_intro import CHOSEN
 
 # 2: hello takes "client": "panel" (the Shell's side panel beside the window).
@@ -550,7 +550,15 @@ def build_controller(view: EventView, owner_uid: int | None = None):
         threading.Thread(target=network.close, daemon=True).start()
     home = owner_home(owner_uid) if owner_uid is not None else None
     tools = file_tools(settings.tools_enabled, owner_home=home, picker=settings.tools_picker)
-    conversation = Conversation(router, settings.system_prompt, tools=tools)
+    conversation = Conversation(
+        router,
+        settings.system_prompt,
+        tools=tools,
+        help_mode=settings.chat_help,
+        language_hint=settings.chat_language_hint,
+        live_data=settings.chat_live_data,
+        ui_lang=lang_hint.ui_language(os.environ),
+    )
     controller = ChatController(
         conversation,
         view,

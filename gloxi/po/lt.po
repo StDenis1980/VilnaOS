@@ -634,6 +634,21 @@ msgstr "{name} adresas: {problem}"
 msgid "{path}: [{name}] must be a table"
 msgstr "{path}: [{name}] turi būti lentelė"
 
+#: src/gloxi/dropping.py
+#, python-brace-format
+msgid "Gloxi takes up to {n} files at a time, and no folders. Not taken: {names}."
+msgstr "Gloxi vienu metu priima iki {n} failų ir jokių aplankų. Nepriimta: {names}."
+
+#: src/gloxi/dropping.py
+#, python-brace-format
+msgid "Read the file “{path}” and tell me briefly what it is about."
+msgstr "Perskaityk failą „{path}“ ir trumpai pasakyk, apie ką jis."
+
+#: src/gloxi/dropping.py
+#, python-brace-format
+msgid "Read the files {paths} and tell me briefly what each is about."
+msgstr "Perskaityk failus {paths} ir trumpai pasakyk, apie ką kiekvienas."
+
 #: src/gloxi/engine.py
 msgid "."
 msgstr ","
@@ -1104,6 +1119,10 @@ msgid "Gloxi can use only the programs you turn on here. Sandro asks you before 
 msgstr "Gloxi gali naudoti tik tas programas, kurias čia įjungiate. Sandro jūsų paklausia prieš įjungdamas bet kurią, o kiekvienas veiksmas vis tiek eina per jį."
 
 #: src/gloxi/gui/window.py
+msgid "Gloxi cannot read dropped files here yet."
+msgstr "Čia Gloxi dar negali skaityti nutemptų failų."
+
+#: src/gloxi/gui/window.py
 msgid "Gloxi sees only the folders you choose here, and every action in them goes through Sandro, which asks you first."
 msgstr "Gloxi mato tik čia pasirinktus aplankus, o kiekvienas veiksmas juose eina per Sandro, kuris pirmiausia jūsų paklausia."
 
@@ -1289,6 +1308,18 @@ msgstr "Jūs:"
 #: src/gloxi/gui/window.py
 msgid "Your own size. Drag an edge of the panel to change it."
 msgstr "Jūsų pačių dydis. Norėdami pakeisti, tempkite skydelio kraštą."
+
+#: src/gloxi/live_data.py
+msgid "I cannot read the news from the chat, so anything I said would be a guess. Look at a news site you trust."
+msgstr "Naujienų iš pokalbio perskaityti negaliu, todėl bet kas, ką pasakyčiau, būtų spėjimas. Pažiūrėkite patikimoje naujienų svetainėje."
+
+#: src/gloxi/live_data.py
+msgid "I have no live exchange rates in the chat, so anything I said would be a guess. Look at your bank or a currency service."
+msgstr "Pokalbyje neturiu dabartinių valiutų kursų, todėl bet kas, ką pasakyčiau, būtų spėjimas. Pasitikrinkite savo banke arba valiutų kursų svetainėje."
+
+#: src/gloxi/live_data.py
+msgid "I have no weather data in the chat, so anything I said would be a guess. Look at the weather card on the desktop, or at a weather service."
+msgstr "Pokalbyje neturiu orų duomenų, todėl bet kas, ką pasakyčiau, būtų spėjimas. Pažiūrėkite į orų kortelę darbalaukyje arba į orų tarnybą."
 
 #: src/gloxi/llm.py
 #, python-brace-format

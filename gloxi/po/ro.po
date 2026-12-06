@@ -634,6 +634,21 @@ msgstr "adresa {name}: {problem}"
 msgid "{path}: [{name}] must be a table"
 msgstr "{path}: [{name}] trebuie să fie un tabel"
 
+#: src/gloxi/dropping.py
+#, python-brace-format
+msgid "Gloxi takes up to {n} files at a time, and no folders. Not taken: {names}."
+msgstr "Gloxi ia până la {n} fișiere odată și niciun dosar. Neluate: {names}."
+
+#: src/gloxi/dropping.py
+#, python-brace-format
+msgid "Read the file “{path}” and tell me briefly what it is about."
+msgstr "Citește fișierul „{path}” și spune-mi pe scurt despre ce este."
+
+#: src/gloxi/dropping.py
+#, python-brace-format
+msgid "Read the files {paths} and tell me briefly what each is about."
+msgstr "Citește fișierele {paths} și spune-mi pe scurt despre ce este fiecare."
+
 #: src/gloxi/engine.py
 msgid "."
 msgstr ","
@@ -1104,6 +1119,10 @@ msgid "Gloxi can use only the programs you turn on here. Sandro asks you before 
 msgstr "Gloxi poate folosi doar programele pe care le activați aici. Sandro vă întreabă înainte de a activa unul, iar fiecare acțiune trece în continuare prin Sandro."
 
 #: src/gloxi/gui/window.py
+msgid "Gloxi cannot read dropped files here yet."
+msgstr "Aici Gloxi nu poate încă citi fișierele trase."
+
+#: src/gloxi/gui/window.py
 msgid "Gloxi sees only the folders you choose here, and every action in them goes through Sandro, which asks you first."
 msgstr "Gloxi vede doar dosarele pe care le alegeți aici, iar fiecare acțiune din ele trece prin Sandro, care vă întreabă mai întâi."
 
@@ -1289,6 +1308,18 @@ msgstr "Dumneavoastră:"
 #: src/gloxi/gui/window.py
 msgid "Your own size. Drag an edge of the panel to change it."
 msgstr "Dimensiunea dumneavoastră. Trageți de o margine a panoului pentru a o schimba."
+
+#: src/gloxi/live_data.py
+msgid "I cannot read the news from the chat, so anything I said would be a guess. Look at a news site you trust."
+msgstr "Nu pot citi știrile din chat, așa că orice aș spune ar fi o presupunere. Uită-te pe un site de știri de încredere."
+
+#: src/gloxi/live_data.py
+msgid "I have no live exchange rates in the chat, so anything I said would be a guess. Look at your bank or a currency service."
+msgstr "În chat nu am cursuri valutare actuale, așa că orice aș spune ar fi o presupunere. Uită-te la banca ta sau la un serviciu de curs valutar."
+
+#: src/gloxi/live_data.py
+msgid "I have no weather data in the chat, so anything I said would be a guess. Look at the weather card on the desktop, or at a weather service."
+msgstr "În chat nu am date despre vreme, așa că orice aș spune ar fi o presupunere. Uită-te la cardul meteo de pe desktop sau la un serviciu meteo."
 
 #: src/gloxi/llm.py
 #, python-brace-format

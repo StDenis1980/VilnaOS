@@ -634,6 +634,21 @@ msgstr "адреса {name}: {problem}"
 msgid "{path}: [{name}] must be a table"
 msgstr "{path}: [{name}] має бути таблицею"
 
+#: src/gloxi/dropping.py
+#, python-brace-format
+msgid "Gloxi takes up to {n} files at a time, and no folders. Not taken: {names}."
+msgstr "Gloxi бере до {n} файлів за раз і не бере теки. Не взято: {names}."
+
+#: src/gloxi/dropping.py
+#, python-brace-format
+msgid "Read the file “{path}” and tell me briefly what it is about."
+msgstr "Прочитай файл «{path}» і коротко скажи, про що він."
+
+#: src/gloxi/dropping.py
+#, python-brace-format
+msgid "Read the files {paths} and tell me briefly what each is about."
+msgstr "Прочитай файли {paths} і коротко скажи, про що кожен."
+
 #: src/gloxi/engine.py
 msgid "."
 msgstr ","
@@ -1104,6 +1119,10 @@ msgid "Gloxi can use only the programs you turn on here. Sandro asks you before 
 msgstr "Gloxi може користуватися лише програмами, які ви тут увімкнете. Sandro перепитає вас, перш ніж увімкнути програму, і кожна дія все одно йде через нього."
 
 #: src/gloxi/gui/window.py
+msgid "Gloxi cannot read dropped files here yet."
+msgstr "Тут Gloxi поки не може читати перетягнуті файли."
+
+#: src/gloxi/gui/window.py
 msgid "Gloxi sees only the folders you choose here, and every action in them goes through Sandro, which asks you first."
 msgstr "Gloxi бачить лише теки, які ви тут оберете, і кожна дія в них іде через Sandro, який спершу питає вас."
 
@@ -1289,6 +1308,18 @@ msgstr "Ви:"
 #: src/gloxi/gui/window.py
 msgid "Your own size. Drag an edge of the panel to change it."
 msgstr "Ваш власний розмір. Щоб змінити, потягніть за край панелі."
+
+#: src/gloxi/live_data.py
+msgid "I cannot read the news from the chat, so anything I said would be a guess. Look at a news site you trust."
+msgstr "Новини я з чату прочитати не можу, тож усе, що я скажу, буде здогадкою. Подивіться на надійному новинному сайті."
+
+#: src/gloxi/live_data.py
+msgid "I have no live exchange rates in the chat, so anything I said would be a guess. Look at your bank or a currency service."
+msgstr "У чаті в мене немає актуальних курсів валют, тож усе, що я скажу, буде здогадкою. Подивіться у своєму банку або на сайті з курсами."
+
+#: src/gloxi/live_data.py
+msgid "I have no weather data in the chat, so anything I said would be a guess. Look at the weather card on the desktop, or at a weather service."
+msgstr "У чаті в мене немає даних про погоду, тож усе, що я скажу, буде здогадкою. Подивіться картку погоди на стільниці або на сайті з прогнозом."
 
 #: src/gloxi/llm.py
 #, python-brace-format

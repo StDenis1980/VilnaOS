@@ -346,7 +346,7 @@ async function windows() {
     check('motion: close in 196 ms', lastEase(GLOXI), [196, Mode.EASE_IN_CUBIC]);
 }
 
-const theDock = () => Main.extensionManager.lookup(UUID)?.stateObj?._userParts
+const theDock = () => Main.extensionManager.lookup(UUID)?.stateObj?._privateParts
     ?.find(p => p.constructor.name === 'Dock') ?? null;
 
 // A whole-screen picture for the design review, when VILNA_TEST_SHOTS names
@@ -628,7 +628,7 @@ async function sidePanel(settings, [mx, mw, mh, top]) {
     settings.reset('gloxi-panel-open');
 }
 
-const theWidgets = () => Main.extensionManager.lookup(UUID)?.stateObj?._userParts
+const theWidgets = () => Main.extensionManager.lookup(UUID)?.stateObj?._privateParts
     ?.find(p => p.constructor.name === 'Widgets') ?? null;
 const theSky = () => theWidgets()?.sky ?? null;
 
@@ -668,6 +668,8 @@ async function locked() {
     await sleep(800);
     check('lock: mode', Main.sessionMode.currentMode, 'unlock-dialog');
     check('lock: extension stays enabled', Main.extensionManager.lookup(UUID)?.state, ENABLED);
+    check('lock: no Gloxi panel, owl button or widgets',
+        [dockPanel(), Boolean(Main.panel.statusArea['vilna-gloxi-panel']), widgetsRoot()], [null, false, null]);
     await focus(entry);
     check('lock: password field Latin', current(), 'us');
     await focus(null);
@@ -675,6 +677,7 @@ async function locked() {
     Main.sessionMode.popMode('unlock-dialog');
     await sleep(800);
     check('unlocked: extension enabled', Main.extensionManager.lookup(UUID)?.state, ENABLED);
+    check('unlocked: widgets back', Boolean(widgetsRoot()), true);
     entry.destroy();
 }
 
@@ -706,7 +709,10 @@ function fakeDock(side) {
     return {container, background, icons};
 }
 
-const dockParts = () => Main.extensionManager.lookup(UUID)?.stateObj?._userParts ?? [];
+const dockParts = () => {
+    const ext = Main.extensionManager.lookup(UUID)?.stateObj;
+    return [...(ext?._userParts ?? []), ...(ext?._privateParts ?? [])];
+};
 const theDockMotion = () => dockParts().find(p => p.constructor.name === 'DockMotion') ?? null;
 
 async function dockColours(settings) {

@@ -635,6 +635,21 @@ msgstr "adreça de {name}: {problem}"
 msgid "{path}: [{name}] must be a table"
 msgstr "{path}: [{name}] ha de ser una taula"
 
+#: src/gloxi/dropping.py
+#, python-brace-format
+msgid "Gloxi takes up to {n} files at a time, and no folders. Not taken: {names}."
+msgstr "Gloxi accepta fins a {n} fitxers alhora i cap carpeta. No acceptats: {names}."
+
+#: src/gloxi/dropping.py
+#, python-brace-format
+msgid "Read the file “{path}” and tell me briefly what it is about."
+msgstr "Llegeix el fitxer «{path}» i digues-me breument de què tracta."
+
+#: src/gloxi/dropping.py
+#, python-brace-format
+msgid "Read the files {paths} and tell me briefly what each is about."
+msgstr "Llegeix els fitxers {paths} i digues-me breument de què tracta cadascun."
+
 #: src/gloxi/engine.py
 msgid "."
 msgstr ","
@@ -1105,6 +1120,10 @@ msgid "Gloxi can use only the programs you turn on here. Sandro asks you before 
 msgstr "Gloxi només pot fer servir els programes que activis aquí. Sandro et pregunta abans d'activar-ne un, i cada acció continua passant per Sandro."
 
 #: src/gloxi/gui/window.py
+msgid "Gloxi cannot read dropped files here yet."
+msgstr "Aquí Gloxi encara no pot llegir fitxers arrossegats."
+
+#: src/gloxi/gui/window.py
 msgid "Gloxi sees only the folders you choose here, and every action in them goes through Sandro, which asks you first."
 msgstr "Gloxi només veu les carpetes que triïs aquí, i cada acció que hi fa passa per Sandro, que primer t'ho pregunta."
 
@@ -1290,6 +1309,18 @@ msgstr "Tu:"
 #: src/gloxi/gui/window.py
 msgid "Your own size. Drag an edge of the panel to change it."
 msgstr "La teva mida. Arrossega una vora del tauler per canviar-la."
+
+#: src/gloxi/live_data.py
+msgid "I cannot read the news from the chat, so anything I said would be a guess. Look at a news site you trust."
+msgstr "No puc llegir les notícies des del xat, així que qualsevol cosa que digués seria una suposició. Consulta un lloc de notícies de confiança."
+
+#: src/gloxi/live_data.py
+msgid "I have no live exchange rates in the chat, so anything I said would be a guess. Look at your bank or a currency service."
+msgstr "Al xat no tinc cotitzacions en directe, així que qualsevol cosa que digués seria una suposició. Consulta el teu banc o un servei de divises."
+
+#: src/gloxi/live_data.py
+msgid "I have no weather data in the chat, so anything I said would be a guess. Look at the weather card on the desktop, or at a weather service."
+msgstr "Al xat no tinc dades del temps, així que qualsevol cosa que digués seria una suposició. Mira la targeta del temps a l'escriptori o un servei meteorològic."
 
 #: src/gloxi/llm.py
 #, python-brace-format
