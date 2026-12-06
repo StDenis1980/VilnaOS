@@ -240,7 +240,10 @@ class Conversation:
             added = extras(
                 text,
                 help_mode=self.help_mode,
-                language_hint=self.language_hint,
+                # Only the first message of a conversation: after the first
+                # exchange the reminder made the 4B model choose the wrong
+                # function (measured 5.12, dialog step 2: 45 -> 73 failures).
+                language_hint=self.language_hint if not self.history else "off",
                 ui_lang=self.ui_lang,
             )
             if added:

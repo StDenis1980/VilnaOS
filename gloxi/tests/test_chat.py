@@ -177,6 +177,22 @@ def test_help_and_language_reminder_go_into_the_request_but_not_the_history(monk
     ask(conv, "Gràcies")
     later = server.requests[-1]["messages"]
     assert later[1]["content"] == "Com puc tornar enrere una actualització?"
+    # The language reminder goes into the first message only.
+    assert "(Answer in Catalan.)" not in server.requests[-1]["messages"][-1]["content"]
+
+
+def test_language_reminder_is_only_in_the_first_message_of_a_conversation():
+    server = FakeLlamaServer("ok")
+    conv = make_conversation(server)
+    conv.language_hint = "inline"
+    conv.ui_lang = "pl"
+    ask(conv, "Włącz tryb nocny")
+    assert server.requests[-1]["messages"][-1]["content"].rstrip().endswith("(Answer in Polish.)")
+    ask(conv, "A teraz wyłącz")
+    assert server.requests[-1]["messages"][-1]["content"] == "A teraz wyłącz"
+    conv.reset()
+    ask(conv, "Włącz tryb nocny")
+    assert server.requests[-1]["messages"][-1]["content"].rstrip().endswith("(Answer in Polish.)")
 
 
 def test_with_both_off_only_ukrainian_gets_a_reminder(monkeypatch):
