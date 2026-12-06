@@ -33,6 +33,7 @@ environment variables. The config file lives at
     help = "inline"              # inline | off: Vilna help with questions about Vilna
     language_hint = "off"        # off | inline: remind the model of the person's language
     live_data = "honest"         # honest | off: no weather, rates or news here, so say so
+    web_answer = false           # check a web-search answer (D142); off until measured
 
     [language]
     langid = false               # gloxi.langid tells the person's language (D110); off: old guess
@@ -138,6 +139,9 @@ class Settings:
     chat_help: str = "inline"
     chat_language_hint: str = "off"
     chat_live_data: str = "honest"
+    # Check a web-search answer (gloxi.web_answer). Off until measured;
+    # GLOXI_CHAT_WEB_ANSWER overrides.
+    chat_web_answer: bool = False
     # Start the bundled llama-server (engine.py) when nothing answers at local.url.
     start_server: bool = True
     # gloxi.langid instead of the three older guesses (D110); off until measured.
@@ -242,6 +246,7 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
         chat_help=chat_help,
         chat_language_hint=chat_hint,
         chat_live_data=chat_live_data,
+        chat_web_answer=_flag(_get(env, "GLOXI_CHAT_WEB_ANSWER", chat, "web_answer", False)),
         start_server=_flag(_get(env, "GLOXI_START_SERVER", local, "start_server", True)),
         langid=_flag(_get(env, "GLOXI_LANGID", language, "langid", False)),
     )
