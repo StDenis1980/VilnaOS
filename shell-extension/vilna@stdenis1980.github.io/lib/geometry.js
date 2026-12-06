@@ -38,6 +38,17 @@ export function indicatorPosition(cursor, size, monitor, gap = 6) {
 }
 
 /**
+ * How far below the top edge of a password field its layout indicator sits
+ * when it is bound to the field itself: the field's height and a small gap.
+ * Left edges line up. Unlike the cursor place this does not depend on what
+ * the input method reports, so the indicator cannot wander when the login
+ * dialog moves or its hint line appears (Denys, 2026-12-05).
+ */
+export function underFieldOffset(fieldHeight, gap = 6) {
+    return Math.round(Math.max(0, finite(fieldHeight)) + Math.max(0, finite(gap)));
+}
+
+/**
  * Which monitor the Gloxi strip opens on: the first of the candidates that
  * is a monitor now (the focused window's, then the pointer's), else the
  * primary one.
