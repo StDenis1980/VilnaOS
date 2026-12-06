@@ -10,6 +10,7 @@ import math
 from pathlib import Path
 
 import pytest
+
 from vilna_mcp_weather import wmo
 
 # Official Open-Meteo WMO interpretation codes as documented on 2026-12-05.
