@@ -28,11 +28,13 @@ environment variables. The config file lives at
     [tools]
     enabled = true               # files tool through Sandro, when Sandro is running
     picker = "bm25"              # bm25 (gloxi.toolpick) | stems (the earlier word-stem score)
+    compact = false              # shorter descriptions of program functions (gloxi.compact, D115)
 
     [chat]
     help = "inline"              # inline | off: Vilna help with questions about Vilna
     language_hint = "off"        # off | inline: remind the model of the person's language
     remember_refusals = false    # a "no" to an action holds for 3 more messages (D116)
+    context_budget = false       # fit history to --ctx-size; off: last DEFAULT_MAX_TURNS
     live_data = "honest"         # honest | off: no weather, rates or news here, so say so
 
     [language]
@@ -141,10 +143,14 @@ class Settings:
     # A "no" in Sandro's window holds for a few messages (gloxi.refusals, D116); off until measured.
     chat_remember_refusals: bool = False
     chat_live_data: str = "honest"
+    # Off until measured: gloxi.chat_budget, history from context_budget.fit.
+    chat_context_budget: bool = False
     # Start the bundled llama-server (engine.py) when nothing answers at local.url.
     start_server: bool = True
     # gloxi.langid instead of the three older guesses (D110); off until measured.
     langid: bool = False
+    # Shorter descriptions of program functions for the model (D115); off until measured.
+    tools_compact: bool = False
 
 
 def config_path(env: dict[str, str] | None = None) -> Path:
@@ -234,6 +240,9 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
         CHAT_LIVE_DATA_MODES,
         "live_data",
     )
+    chat_context_budget = _flag(
+        _get(env, "GLOXI_CHAT_CONTEXT_BUDGET", chat, "context_budget", False)
+    )
     system_prompt = _text(data.get("system_prompt") or DEFAULT_SYSTEM_PROMPT, "system_prompt")
     return Settings(
         local=local_endpoint,
@@ -248,8 +257,10 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
             _get(env, "GLOXI_CHAT_REMEMBER_REFUSALS", chat, "remember_refusals", False)
         ),
         chat_live_data=chat_live_data,
+        chat_context_budget=chat_context_budget,
         start_server=_flag(_get(env, "GLOXI_START_SERVER", local, "start_server", True)),
         langid=_flag(_get(env, "GLOXI_LANGID", language, "langid", False)),
+        tools_compact=_flag(_get(env, "GLOXI_TOOLS_COMPACT", tools, "compact", False)),
     )
 
 

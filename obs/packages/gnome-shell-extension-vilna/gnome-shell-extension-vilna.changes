@@ -1,4 +1,24 @@
 -------------------------------------------------------------------
+Sun Dec  6 20:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.31: the weather warnings of the common form «[severity] [event]
+  warning. [zone]» are translated from a table (lib/alertWords.js,
+  Ukrainian so far), not by the model: «Moderate rain warning. Litoral
+  norte de Valencia» was «Середній дощовий наголос. Північний літорал
+  Валентини», now «Попередження про помірний дощ. Північне узбережжя
+  Валенсії». What the table does not know still goes to Gloxi, and a
+  zone it does not know stays as the service wrote it. Only the model's
+  words are marked «translated by Gloxi».
+
+-------------------------------------------------------------------
+Sun Dec  6 15:40:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.30: the Gloxi side panel starts below the top bar. Right after login the
+  work area could still reach the monitor's top edge, and the panel covered
+  the status area (settings, power); the top bar box is the floor now, and
+  the position is recomputed when the work area changes.
+
+-------------------------------------------------------------------
 Sat Dec  5 19:40:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.28: the panel, its tab and its compact strip no longer show up

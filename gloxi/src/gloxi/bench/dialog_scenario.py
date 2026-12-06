@@ -30,7 +30,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from gloxi import refusals
+from gloxi import chat_budget, refusals
 from gloxi.bench import LANGUAGES, _lang_ok, chat_options, machine_info, tools_picker
 from gloxi.bench import results as bench_results
 from gloxi.bench.standin import (
@@ -176,10 +176,26 @@ def context_tokens(conv: Any, text: str, route_target: str = "local") -> int:
     pending: dict[str, Any] = {"role": "user", "content": text}
     if route_target == "local" and is_ukrainian(text):
         pending = {"role": "user", "content": f"{text}\n\n{UKRAINIAN_HINT}"}
-    messages = [*conv.messages(route_target), pending]
     tools_obj = conv.tools if route_target == "local" and conv.tools else None
     if tools_obj and not tools_obj.available():
         tools_obj = None
+    # [chat] context_budget: the history is the one fit() would send.
+    if route_target != "cloud" and getattr(conv, "context_budget", False):
+        result = chat_budget.fit_request(
+            system=conv.system(),
+            tools_prompt=tools_obj.prompt() if tools_obj else "",
+            tools_definitions=tools_obj.definitions(text) if tools_obj else None,
+            history=conv.history,
+            pending=pending,
+            ctx_size=getattr(conv, "ctx_size", None),
+            reserve=getattr(conv, "answer_reserve", None),
+            lang=getattr(conv, "ui_lang", None),
+        )
+        definitions = tools_obj.definitions(text) if tools_obj else None
+        if result.too_long:
+            return CTX_SIZE
+        return estimate_tokens(pack_request(list(result.messages), definitions))
+    messages = [*conv.messages(route_target), pending]
     definitions = None
     if tools_obj:
         messages = list(messages)
