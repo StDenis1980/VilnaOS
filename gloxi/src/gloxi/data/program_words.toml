@@ -72,7 +72,7 @@ search_messages = [
   "rask", "surask", "iesk",
   "escrit$", "escriu$", "envia$", "busca", "troba",
   "escribiu", "enviou", "busca", "atopa",
-  "idatzi", "bidali", "bilatu", "aurkitu",
+  "idatzi", "bidali", "bilatu", "bilatz", "aurkitu", "aurkitz",
   "escreveu", "enviou", "procur", "encontr", "pesquis",
 ]
 # Reading, and what someone did who wrote: "Марта написала мені…" is about
@@ -90,8 +90,9 @@ read_message = [
   "prect", "cti$", "otevr", "psal", "poslal", "dostal",
   "perskait", "skait", "atidar", "parase", "atsiunt", "gavau",
   "llegeix", "llig", "llegir", "obre", "escrit$", "rebut", "rebud",
-  "le$", "ler$", "abre", "escribiu", "enviou", "recibi",
-  "irakurri", "ireki", "idatzi", "bidali", "jaso",
+  "le$", "ler$", "leas$", "abre", "abrir$", "mira$", "mirar", "revisa", "escribiu", "mandou",
+  "enviou", "recibi",
+  "irakur", "ireki", "begira", "azter", "idatzi", "bidali", "jaso",
   "le$", "ler$", "leia", "abre", "abra", "escreveu", "enviou", "recebi",
 ]
 save_draft = [
@@ -107,7 +108,7 @@ save_draft = [
   "atsak", "juodras", "paruos", "paras",
   "respon", "resposta", "contest", "esborrany", "prepar", "escriu", "redact",
   "respond", "resposta", "contest", "borrador", "prepar", "escrib", "redact",
-  "erantzun", "zirriborro", "prestatu", "idatz",
+  "erantzun", "erantzut", "zirriborro", "prestatu", "prestatz", "idatz", "idaz",
   "respond", "resposta", "rascunho", "prepar", "escrev", "redig",
 ]
 send = [
@@ -190,8 +191,9 @@ create_event = [
   "prid", "vytvor", "zapis", "naplan",
   "prid", "sukurk", "iras", "suplan",
   "afeg", "afig", "crea", "apunt", "posa", "program", "anota",
-  "engad", "crea", "apunt", "pon$", "anota", "program",
-  "gehitu", "gehi$", "sortu", "jarri", "programatu", "antolatu",
+  "engad", "crea", "apunt", "pon$", "poner", "meter$", "mete$", "metes$", "anota", "rexistr", "inclue$", "program",
+  "gehitu", "gehitz", "gehi$", "sortu", "sortz", "sartu", "sartz", "jarri", "jartz",
+  "markatu", "markatz", "programatu", "antolatu",
   "adiciona", "acrescent", "cria", "marca", "agend", "anota", "poe$",
 ]
 update_event = [
