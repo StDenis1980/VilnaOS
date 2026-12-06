@@ -32,6 +32,7 @@ import {
     REFRESH_MINUTES, SITE_URL, alertLabel, alertText, alertsFor, feedUrl, parseCap, parseFeed, toNotify,
     translationTarget,
 } from './lib/alerts.js';
+import {translateHeadline} from './lib/alertWords.js';
 import {verticalBox} from './vbox.js';
 
 Gio._promisify(Gio.Subprocess.prototype, 'communicate_utf8_async');
@@ -277,6 +278,13 @@ export class WeatherAlerts {
         const target = translationTarget({headline: words.text, language: words.language}, this._languages);
         if (!target)
             return null;
+        // The usual headlines from a table (lib/alertWords.js): exact, and
+        // no model is asked. What it does not know goes to Gloxi.
+        const fixed = translateHeadline(words.text, target);
+        if (fixed) {
+            alert.byTable = true;
+            return fixed;
+        }
         const key = `${target}\n${words.text}`;
         if (this._translations.has(key))
             return this._translations.get(key);
@@ -395,7 +403,8 @@ export class WeatherAlerts {
                     : 'vilna-alert-original'})));
             const sender = alert.original?.sender || 'EUMETNET – MeteoAlarm';
             let source = t.issued.replace('%s', sender).replace('%s', this._clock(alert.sent ?? now));
-            if (alert.translation)
+            // Only the model's words are marked as Gloxi's.
+            if (alert.translation && !alert.byTable)
                 source += ` · ${t.translated}`;
             box.add_child(wrap(new St.Label({text: source, style_class: 'vilna-alert-source'})));
             const band = new St.Button({child: box, x_expand: true,
