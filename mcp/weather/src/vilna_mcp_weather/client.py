@@ -1,0 +1,438 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Open-Meteo forecast client (D124).
+
+``weather_now`` and ``weather_forecast`` ask only ``https://api.open-meteo.com``,
+and only with latitude and longitude rounded to 0.1°. The place name never
+goes in the request (geocoding is a later task). A transport can be injected
+so tests never touch the network. Missing or unreadable data becomes an
+honest ``available: false`` result; numbers are never invented.
+
+Network bodies are untrusted: only finite numbers and short checked strings
+are kept.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import re
+import urllib.error
+import urllib.request
+from collections.abc import Callable
+from dataclasses import dataclass
+from decimal import ROUND_HALF_UP, Decimal
+from gettext import gettext as _
+from typing import Any, Protocol
+from urllib.parse import parse_qsl, urlencode, urlsplit
+
+ALLOWED_HOST = "api.open-meteo.com"
+FORECAST_PATH = "/v1/forecast"
+SCHEME = "https"
+MAX_BYTES = 256 * 1024
+DEFAULT_TIMEOUT = 10.0
+COORD_PLACES = 1
+MIN_DAYS = 1
+MAX_DAYS = 7
+MAX_PLACE = 200
+# Open-Meteo current / daily fields this client reads.
+CURRENT_FIELDS = (
+    "temperature_2m",
+    "apparent_temperature",
+    "precipitation",
+    "weather_code",
+    "wind_speed_10m",
+)
+DAILY_FIELDS = (
+    "temperature_2m_min",
+    "temperature_2m_max",
+    "apparent_temperature_min",
+    "apparent_temperature_max",
+    "precipitation_sum",
+    "weather_code",
+    "wind_speed_10m_max",
+)
+
+NO_DATA = _("No weather data.")
+PLACE_UNRESOLVED = _("No weather data.")  # same honest sentence; reason is machine-readable
+
+_TZ = re.compile(r"^[A-Za-z0-9_+\-/]+$")
+_TIME = re.compile(r"^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2})?)?$")
+_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+class WeatherError(Exception):
+    """Bad arguments from the caller, not a missing forecast."""
+
+
+class TransportError(Exception):
+    """The transport could not return a body (network, size, host, timeout)."""
+
+    def __init__(self, reason: str, detail: str = "") -> None:
+        self.reason = reason
+        super().__init__(detail or reason)
+
+
+class Transport(Protocol):
+    def get(self, url: str, *, timeout: float, max_bytes: int) -> bytes:
+        """Return the response body, or raise ``TransportError``."""
+
+
+class PlaceResolver(Protocol):
+    """Turn a place name into coordinates. D125 will implement this; D124 stubs it."""
+
+    def resolve(self, place: str) -> tuple[float, float] | None:
+        """Latitude and longitude, or ``None`` when the place cannot be resolved."""
+
+
+class UnresolvedPlace:
+    """The D124 stub: a place name is not turned into coordinates."""
+
+    def resolve(self, place: str) -> tuple[float, float] | None:
+        return None
+
+
+@dataclass(frozen=True)
+class Coords:
+    latitude: float
+    longitude: float
+
+
+def round_coord(value: float | int) -> float:
+    """Round a coordinate to 0.1° (half away from zero)."""
+    if isinstance(value, bool) or not isinstance(value, int | float) or not math.isfinite(value):
+        raise WeatherError("latitude and longitude must be finite numbers")
+    sign = 1 if value >= 0 else -1
+    quantized = Decimal(str(abs(value))).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
+    return sign * float(quantized)
+
+
+def check_coords(latitude: float | int, longitude: float | int) -> Coords:
+    lat = round_coord(latitude)
+    lon = round_coord(longitude)
+    if not -90.0 <= lat <= 90.0:
+        raise WeatherError("latitude must be between -90 and 90")
+    if not -180.0 <= lon <= 180.0:
+        raise WeatherError("longitude must be between -180 and 180")
+    return Coords(lat, lon)
+
+
+def check_days(days: Any) -> int:
+    if isinstance(days, bool) or not isinstance(days, int):
+        raise WeatherError("days must be a whole number from 1 to 7")
+    if not MIN_DAYS <= days <= MAX_DAYS:
+        raise WeatherError("days must be a whole number from 1 to 7")
+    return days
+
+
+def check_url(url: str) -> str:
+    """Accept only ``https://api.open-meteo.com/…`` with no userinfo and no odd port."""
+    if not isinstance(url, str) or not url or len(url) > 2048:
+        raise TransportError("forbidden_host", "not a URL")
+    parts = urlsplit(url, allow_fragments=False)
+    if parts.scheme != SCHEME:
+        raise TransportError("forbidden_host", "only https is allowed")
+    if parts.username is not None or parts.password is not None:
+        raise TransportError("forbidden_host", "userinfo is not allowed")
+    host = (parts.hostname or "").casefold()
+    if host != ALLOWED_HOST:
+        raise TransportError("forbidden_host", f"host {host!r} is not allowed")
+    if parts.port not in (None, 443):
+        raise TransportError("forbidden_host", "only the default https port is allowed")
+    if parts.path != FORECAST_PATH:
+        raise TransportError("forbidden_host", "only the forecast path is allowed")
+    return url
+
+
+def forecast_url(coords: Coords, *, kind: str, days: int) -> str:
+    """Build the Open-Meteo forecast URL. Only rounded coordinates go in the query."""
+    query: list[tuple[str, str]] = [
+        ("latitude", f"{coords.latitude:.{COORD_PLACES}f}"),
+        ("longitude", f"{coords.longitude:.{COORD_PLACES}f}"),
+        ("timezone", "auto"),
+        ("forecast_days", str(days)),
+    ]
+    if kind == "now":
+        query.append(("current", ",".join(CURRENT_FIELDS)))
+    elif kind == "forecast":
+        query.append(("daily", ",".join(DAILY_FIELDS)))
+    else:
+        raise WeatherError(f"unknown request kind {kind}")
+    url = f"{SCHEME}://{ALLOWED_HOST}{FORECAST_PATH}?{urlencode(query)}"
+    return check_url(url)
+
+
+def url_has_place(url: str, place: str) -> bool:
+    """Whether a place name leaked into the query or path (tests)."""
+    if not place:
+        return False
+    raw = place.casefold()
+    parts = urlsplit(url)
+    if raw in parts.path.casefold() or raw in (parts.query or "").casefold():
+        return True
+    for key, value in parse_qsl(parts.query, keep_blank_values=True):
+        if key.casefold() in {"name", "place", "q", "city", "locality"}:
+            return True
+        if raw in value.casefold():
+            return True
+    return False
+
+
+def read_limited(read: Callable[[int], bytes], max_bytes: int) -> bytes:
+    """Read at most ``max_bytes``; more is ``oversize``."""
+    if max_bytes <= 0:
+        raise TransportError("oversize", "the size limit is not positive")
+    chunks: list[bytes] = []
+    total = 0
+    while True:
+        piece = read(min(65536, max_bytes + 1 - total))
+        if not piece:
+            break
+        total += len(piece)
+        if total > max_bytes:
+            raise TransportError("oversize", f"response is larger than {max_bytes} bytes")
+        chunks.append(piece)
+    return b"".join(chunks)
+
+
+class _RefuseRedirects(urllib.request.HTTPRedirectHandler):
+    """Open-Meteo is called at one URL; a redirect would leave the allowed host."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):  # noqa: ANN001
+        raise TransportError("forbidden_host", "redirects are not followed")
+
+
+class UrllibTransport:
+    """The real HTTPS client. Tests inject a fake transport instead of this."""
+
+    def __init__(self, opener: urllib.request.OpenerDirector | None = None) -> None:
+        self._opener = opener or urllib.request.build_opener(_RefuseRedirects())
+
+    def get(self, url: str, *, timeout: float, max_bytes: int) -> bytes:
+        check_url(url)
+        request = urllib.request.Request(
+            url,
+            method="GET",
+            headers={"User-Agent": "VilnaOS-vilna-mcp-weather/0.1", "Accept": "application/json"},
+        )
+        try:
+            with self._opener.open(request, timeout=timeout) as response:
+                # Belt and braces: the opener should have refused a redirect.
+                final = getattr(response, "url", url) or url
+                check_url(final)
+                return read_limited(response.read, max_bytes)
+        except TransportError:
+            raise
+        except TimeoutError as exc:
+            raise TransportError("timeout", "the request timed out") from exc
+        except urllib.error.HTTPError as exc:
+            raise TransportError("http_error", f"HTTP {exc.code}") from exc
+        except (urllib.error.URLError, OSError, ValueError) as exc:
+            raise TransportError("no_network", str(exc) or "the request failed") from exc
+
+
+def unavailable(reason: str, message: str | None = None) -> dict[str, Any]:
+    """Honest 'no data': never a made-up temperature."""
+    return {"available": False, "reason": reason, "message": message or NO_DATA}
+
+
+def _number(value: Any) -> float | None:
+    if isinstance(value, bool) or not isinstance(value, int | float) or not math.isfinite(value):
+        return None
+    return float(value)
+
+
+def _code(value: Any) -> int | None:
+    if isinstance(value, bool) or not isinstance(value, int | float) or not math.isfinite(value):
+        return None
+    if float(value) != int(value):
+        return None
+    return int(value)
+
+
+def _text(value: Any, pattern: re.Pattern[str], *, max_len: int = 64) -> str | None:
+    if not isinstance(value, str) or not 1 <= len(value) <= max_len:
+        return None
+    if not pattern.fullmatch(value):
+        return None
+    return value
+
+
+def _object(value: Any) -> dict[str, Any] | None:
+    return value if isinstance(value, dict) else None
+
+
+def parse_body(raw: bytes) -> dict[str, Any] | None:
+    """A JSON object, or ``None`` when the body is not usable."""
+    if not raw or len(raw) > MAX_BYTES:
+        return None
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError:
+        return None
+    try:
+        data = json.loads(text)
+    except (ValueError, RecursionError, MemoryError):
+        return None
+    return _object(data)
+
+
+def _now_from(data: dict[str, Any], coords: Coords) -> dict[str, Any]:
+    current = _object(data.get("current"))
+    if current is None:
+        return unavailable("missing_fields")
+    temperature = _number(current.get("temperature_2m"))
+    feels = _number(current.get("apparent_temperature"))
+    wind = _number(current.get("wind_speed_10m"))
+    precipitation = _number(current.get("precipitation"))
+    code = _code(current.get("weather_code"))
+    zone = _text(data.get("timezone"), _TZ)
+    time = _text(current.get("time"), _TIME)
+    if None in (temperature, feels, wind, precipitation, code, zone, time):
+        return unavailable("missing_fields")
+    return {
+        "available": True,
+        "latitude": coords.latitude,
+        "longitude": coords.longitude,
+        "timezone": zone,
+        "time": time,
+        "temperature_c": temperature,
+        "feels_like_c": feels,
+        "wind_kmh": wind,
+        "precipitation_mm": precipitation,
+        "weather_code": code,
+    }
+
+
+def _forecast_from(data: dict[str, Any], coords: Coords, days: int) -> dict[str, Any]:
+    daily = _object(data.get("daily"))
+    if daily is None:
+        return unavailable("missing_fields")
+    times = daily.get("time")
+    if not isinstance(times, list) or len(times) < days:
+        return unavailable("missing_fields")
+    columns = {name: daily.get(name) for name in DAILY_FIELDS}
+    if any(
+        not isinstance(columns[name], list) or len(columns[name]) < days for name in DAILY_FIELDS
+    ):
+        return unavailable("missing_fields")
+    zone = _text(data.get("timezone"), _TZ)
+    if zone is None:
+        return unavailable("missing_fields")
+    out_days: list[dict[str, Any]] = []
+    for i in range(days):
+        date = _text(times[i], _DATE, max_len=16)
+        tmin = _number(columns["temperature_2m_min"][i])
+        tmax = _number(columns["temperature_2m_max"][i])
+        fmin = _number(columns["apparent_temperature_min"][i])
+        fmax = _number(columns["apparent_temperature_max"][i])
+        wind = _number(columns["wind_speed_10m_max"][i])
+        precip = _number(columns["precipitation_sum"][i])
+        code = _code(columns["weather_code"][i])
+        if None in (date, tmin, tmax, fmin, fmax, wind, precip, code):
+            return unavailable("missing_fields")
+        out_days.append(
+            {
+                "date": date,
+                "temperature_min_c": tmin,
+                "temperature_max_c": tmax,
+                "feels_like_min_c": fmin,
+                "feels_like_max_c": fmax,
+                "wind_kmh": wind,
+                "precipitation_mm": precip,
+                "weather_code": code,
+            }
+        )
+    return {
+        "available": True,
+        "latitude": coords.latitude,
+        "longitude": coords.longitude,
+        "timezone": zone,
+        "days": out_days,
+    }
+
+
+class Client:
+    """Forecasts through a transport (real HTTPS, or a fake one in tests)."""
+
+    def __init__(
+        self,
+        transport: Transport | None = None,
+        *,
+        timeout: float = DEFAULT_TIMEOUT,
+        max_bytes: int = MAX_BYTES,
+        resolver: PlaceResolver | None = None,
+    ) -> None:
+        if not math.isfinite(timeout) or timeout <= 0 or timeout > 120:
+            raise WeatherError("timeout must be a positive number of seconds, at most 120")
+        if not isinstance(max_bytes, int) or isinstance(max_bytes, bool) or max_bytes <= 0:
+            raise WeatherError("max_bytes must be a positive whole number")
+        self.transport = transport or UrllibTransport()
+        self.timeout = float(timeout)
+        self.max_bytes = min(max_bytes, MAX_BYTES)
+        self.resolver: PlaceResolver = resolver if resolver is not None else UnresolvedPlace()
+
+    def resolve(
+        self, place: Any = None, latitude: Any = None, longitude: Any = None
+    ) -> Coords | dict[str, Any]:
+        """Coordinates for the request, or an ``available: false`` result."""
+        have_coords = latitude is not None or longitude is not None
+        if have_coords:
+            if latitude is None or longitude is None:
+                raise WeatherError("latitude and longitude must be given together")
+            return check_coords(latitude, longitude)
+        if place is None:
+            raise WeatherError("give a place, or latitude and longitude")
+        if not isinstance(place, str) or not place.strip() or len(place) > MAX_PLACE:
+            raise WeatherError("place must be a short text")
+        found = self.resolver.resolve(place.strip())
+        if found is None:
+            return unavailable("place_unresolved", PLACE_UNRESOLVED)
+        if not (isinstance(found, tuple) and len(found) == 2):
+            return unavailable("place_unresolved", PLACE_UNRESOLVED)
+        return check_coords(found[0], found[1])
+
+    def weather_now(
+        self,
+        place: Any = None,
+        latitude: Any = None,
+        longitude: Any = None,
+    ) -> dict[str, Any]:
+        coords = self.resolve(place, latitude, longitude)
+        if isinstance(coords, dict):
+            return coords
+        return self._get(forecast_url(coords, kind="now", days=1), "now", coords, days=1)
+
+    def weather_forecast(
+        self,
+        place: Any = None,
+        latitude: Any = None,
+        longitude: Any = None,
+        days: Any = MAX_DAYS,
+    ) -> dict[str, Any]:
+        wanted = check_days(MAX_DAYS if days is None else days)
+        coords = self.resolve(place, latitude, longitude)
+        if isinstance(coords, dict):
+            return coords
+        return self._get(
+            forecast_url(coords, kind="forecast", days=wanted), "forecast", coords, days=wanted
+        )
+
+    def _get(self, url: str, kind: str, coords: Coords, *, days: int) -> dict[str, Any]:
+        # A second check so a future change cannot send a name or another host.
+        check_url(url)
+        try:
+            raw = self.transport.get(url, timeout=self.timeout, max_bytes=self.max_bytes)
+        except TransportError as exc:
+            reason = (
+                exc.reason
+                if exc.reason
+                in {"no_network", "timeout", "oversize", "http_error", "forbidden_host"}
+                else "no_network"
+            )
+            return unavailable(reason)
+        data = parse_body(raw)
+        if data is None:
+            return unavailable("bad_response")
+        if kind == "now":
+            return _now_from(data, coords)
+        return _forecast_from(data, coords, days)
