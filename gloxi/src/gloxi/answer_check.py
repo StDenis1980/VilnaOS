@@ -212,11 +212,17 @@ _WINDOW_LABEL = (
     r"|leiho(?:aren)?\s+id"
 )
 # "Windows 10/11" is the system, not a window id.
+# A snapshot id has a digit in it ("47", "2026-11-30_1"); the word after the
+# label ("snapshot list", "знімка Gloxi", "momentinės kopijos") is not an id,
+# and the label is a whole word ("snapshots." is not "snapshot" + "s"). D112:
+# these were 13 of the 27 false made_up_id issues on 480 good answers.
 _SNAPSHOT_RE = re.compile(
-    rf"(?i)(?P<label>{_SNAPSHOT_LABEL})\s*"
+    rf"(?i)(?P<label>{_SNAPSHOT_LABEL})(?![^\W\d_])\s*"
     rf"(?:(?:[#№]|n[oº°r]?|id|number|nummer|numéro|numero|número|номер|nr)\s*)?"
-    rf"[:=.]?\s*(?P<id>[A-Za-z0-9]+(?:[._:-][A-Za-z0-9]+)*)"
+    rf"[:=.]?\s*(?P<id>(?=[A-Za-z0-9._:-]*\d)[A-Za-z0-9]+(?:[._:-][A-Za-z0-9]+)*)"
 )
+# Tokens of the person's message that may be repeated as ids (see _made_up_ids).
+_TYPED_ID_RE = re.compile(r"[A-Za-z0-9]+(?:[._:-][A-Za-z0-9]+)*")
 _UID_RE = re.compile(r"(?i)\buid\s*[#:=.]?\s*(?P<id>[A-Za-z0-9]+(?:[._-][A-Za-z0-9]+)*)")
 _WINDOW_RE = re.compile(
     r"(?i)(?!windows\s+(?:9|10|11|12|xp|vista|server|nt)\b)"
@@ -387,7 +393,7 @@ def check(
 
     for issue in _claims_done(shown, events):
         issues.append(issue)
-    for issue in _made_up_ids(shown, events):
+    for issue in _made_up_ids(shown, events, asked):
         issues.append(issue)
     language_issue = _wrong_language(shown, language)
     if language_issue is not None:
@@ -786,8 +792,25 @@ def _id_known(token: str, known: set[str]) -> bool:
     return bool(text.isdigit() and str(int(text)) in known)
 
 
-def _made_up_ids(text: str, events: Sequence[ToolOutcome]) -> list[Issue]:
+def _typed_ids(user_text: str) -> set[str]:
+    """Id-like tokens the person typed, as written, folded and without leading zeros."""
+    typed: set[str] = set()
+    for token in _TYPED_ID_RE.findall(user_text or ""):
+        typed |= {token, token.casefold()}
+        if token.isdigit():
+            typed.add(str(int(token)))
+    return typed
+
+
+def _made_up_ids(text: str, events: Sequence[ToolOutcome], user_text: str = "") -> list[Issue]:
     known = _known_ids(events)
+    if not events:
+        # No program ran: an id the person typed ("roll back to snapshot 47")
+        # is repeated, not made up. D112: 14 of 27 false issues on good answers.
+        # With results, only ids from the results count, as before.
+        typed = _typed_ids(user_text)
+        for bucket in known.values():
+            bucket |= typed
     issues: list[Issue] = []
     seen: set[str] = set()
 
@@ -829,6 +852,14 @@ def _wrong_language(answer: str, lang: str) -> Issue | None:
     expected = _canonical_lang(lang)
     from gloxi.bench import cyrillic_share, guess_language
 
+    if expected != "uk" and _use_langid():
+        # D112: the same rule as the bench lang check (a close call between
+        # neighbours goes to the expected language).
+        from gloxi.bench import language_matches
+
+        if cyrillic_share(answer) <= 0.1 and language_matches(answer, expected):
+            return None
+        return Issue(WRONG_LANGUAGE, langid.guess(answer) or "unknown")
     guessed = langid.guess(answer) if _use_langid() else guess_language(answer)
     if expected == "uk":
         # Same rule as the bench: a Ukrainian answer is Cyrillic without Russian letters.

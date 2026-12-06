@@ -960,7 +960,7 @@ async function widgets() {
         await waitFor(() => alertTexts().length === 6, 10000)
             ? alertTexts().map(s => s.replace(/(\b[A-Z][a-z]{2} )?\d{1,2}:\d{2}/g, 'T'))
             : alertTexts(),
-        ['Orange warning: Wind · until T', 'Orange test warning. Test zone', 'Test Service · issued T',
+        ['Orange warning: Wind · until T', 'Strong test gusts expected. Test zone', 'Test Service · issued T',
             'Yellow warning: Fog · until T', 'Yellow Fog Warning issued for Spain - Área de prueba',
             'EUMETNET – MeteoAlarm · issued T']);
     check('warnings: words already in the person\u2019s language, Gloxi not asked', gloxiRequests.length, 0);
@@ -996,7 +996,7 @@ async function widgets() {
         await waitFor(() => alertTexts().length === 8, 10000)
             ? alertTexts().map(s => s.replace(/(\b[A-Z][a-z]{2} )?\d{1,2}:\d{2}/g, 'T'))
             : [alertTexts(), alerts.status],
-        ['Orange warning: Wind · until T', '[uk] Orange test warning. Test zone', 'Orange test warning. Test zone',
+        ['Orange warning: Wind · until T', '[uk] Strong test gusts expected. Test zone', 'Strong test gusts expected. Test zone',
             'Test Service · issued T · translated by Gloxi',
             'Yellow warning: Fog · until T', '[uk] Yellow Fog Warning issued for Spain - Área de prueba',
             'Yellow Fog Warning issued for Spain - Área de prueba',

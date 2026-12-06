@@ -268,13 +268,48 @@ def guess_language(text: str) -> str | None:
     return best
 
 
+# D112: with the langid flag on, the expected language also counts when its
+# score is at least this share of the best one, so a close call between
+# neighbours (es/gl/pt, it/ro, pl/cs) does not fail a good answer. 0.7 still
+# failed every answer in another language in the calibration set
+# (gloxi/tools/check_calibration.py); the Spanish answer to a Valencian task
+# scored 0.53.
+LANG_CLOSE_SHARE = 0.7
+LANG_MIN_WORDS = 3
+
+
+def language_matches(text: str, lang: str) -> bool:
+    """Whether a Latin-script text reads as ``lang`` (Valencian counts as Catalan).
+
+    With the langid flag off this is the old rule: the guess must be ``lang``.
+    With it on, gloxi.langid decides with ``lang`` as the interface language
+    and LANG_CLOSE_SHARE for a close call; when langid has no evidence
+    (it falls back to the interface language) the old guess decides, and
+    without a guess LANG_MIN_WORDS words are enough.
+    """
+    lang = "ca" if lang == "ca@valencia" else lang
+    if not _use_langid():
+        return guess_language(text) == lang
+    found = langid.details(text, ui_lang=lang)
+    if found.source == "ui":
+        # No evidence for langid (words it has no stems for): the old guess
+        # decides; with no guess either, a few real words count as ``lang``
+        # and numbers or a name alone ("42", "Gloxi 2026") do not.
+        guess = guess_language(text)
+        return guess == lang if guess else found.words >= LANG_MIN_WORDS
+    if found.source != "text":
+        return False
+    if ("ca" if found.lang == "ca@valencia" else found.lang) == lang:
+        return True
+    best = max(found.scores.values(), default=0.0)
+    return best > 0 and found.scores.get(lang, 0.0) >= LANG_CLOSE_SHARE * best
+
+
 def _lang_ok(answer: str, lang: str) -> bool:
     if lang == "uk":
         # Russian letters in a "Ukrainian" answer mean the model mixed them up.
         return cyrillic_share(answer) >= 0.6 and not re.search(r"[ыэъёЫЭЪЁ]", answer)
-    if lang == "ca@valencia":
-        lang = "ca"
-    return cyrillic_share(answer) <= 0.1 and guess_language(answer) == lang
+    return cyrillic_share(answer) <= 0.1 and language_matches(answer, lang)
 
 
 def _json_object(text: str) -> dict | None:
