@@ -1327,6 +1327,34 @@ msgstr "No chat non teño datos do tempo, así que calquera cousa que dixese ser
 msgid "cannot reach the model at {url}: {reason}"
 msgstr "non se pode contactar co modelo en {url}: {reason}"
 
+#: src/gloxi/net_permission.py
+msgid "Internet access for news was allowed."
+msgstr "Permitiuse o acceso a internet para as novas."
+
+#: src/gloxi/net_permission.py
+msgid "Internet access for weather was allowed."
+msgstr "Permitiuse o acceso a internet para o tempo."
+
+#: src/gloxi/net_permission.py
+msgid "Internet access for web search was allowed."
+msgstr "Permitiuse o acceso a internet para a busca web."
+
+#: src/gloxi/net_permission.py
+msgid "Internet access was allowed for this session."
+msgstr "Permitiuse o acceso a internet para esta sesión."
+
+#: src/gloxi/net_permission.py
+msgid "No data."
+msgstr "Non hai datos."
+
+#: src/gloxi/net_permission.py
+msgid "No data. Internet access is not allowed for this session."
+msgstr "Non hai datos. Non se permitiu o acceso a internet para esta sesión."
+
+#: src/gloxi/net_permission.py
+msgid "The internet permission was withdrawn."
+msgstr "Retirouse o permiso de acceso a internet."
+
 #: src/gloxi/network.py
 msgid "Gloxi checks whether it may reach the internet."
 msgstr "Gloxi comproba se pode conectarse a internet."
