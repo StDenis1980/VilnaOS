@@ -15,6 +15,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import pytest
+
 from vilna_mcp_weather import units
 
 # Invented figures for a made-up street in each city; the zone is the IANA one.
