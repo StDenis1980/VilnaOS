@@ -7,11 +7,39 @@
 #include "config.h"
 
 #include <string.h>
+#include <adwaita.h>
 #include <json-glib/json-glib.h>
 
 #include "vilna-showcase.h"
 
 #define VILNA_SHOWCASE_MAX 5
+#define VILNA_SHOWCASE_COVERS "/usr/share/vilna-store/covers"
+
+/* The cover of the section as the background of the banner tile (the
+ * covers of vilna-store-content, 1200x400: the left third is calm, for the
+ * text). The text colours are those covers.py checks the contrast with. The
+ * home page has no cover of its own and keeps the look of the app. */
+static void
+vilna_showcase_set_cover (GsApp *app, const gchar *page_id)
+{
+	gboolean dark = adw_style_manager_get_dark (adw_style_manager_get_default ());
+	const gchar *text = dark ? "#FFFFFF" : "#13213A";
+	g_autofree gchar *css = NULL;
+
+	if (g_strcmp0 (page_id, "home") == 0)
+		return;
+	css = g_strdup_printf ("#tile {\n"
+			       "  background-image: url('file://%s/%s-%s.svg');\n"
+			       "  background-size: cover;\n"
+			       "  background-position: center;\n"
+			       "  color: %s;\n"
+			       "}\n"
+			       "#name { color: %s; }\n"
+			       "#summary { color: %s; }\n",
+			       VILNA_SHOWCASE_COVERS, page_id, dark ? "dark" : "light",
+			       text, text, text);
+	gs_app_set_metadata (app, "GnomeSoftware::FeatureTile-css", css);
+}
 
 static const gchar *
 vilna_showcase_headline (JsonObject *slot)
@@ -160,6 +188,7 @@ vilna_showcase_pick (GsAppList *apps, const gchar *page_id, VilnaShowcaseFilter 
 				break;
 			if (headline != NULL)
 				gs_app_set_summary (app, GS_APP_QUALITY_HIGHEST, headline);
+			vilna_showcase_set_cover (app, page_id);
 			gs_app_list_add (result, app);
 			break;
 		}
