@@ -340,8 +340,15 @@ def check(case: str, language: str, answer: str) -> tuple[list[str], list[str]]:
 
 
 def run(
-    client: Any, languages: list[str], *, glossary_modes: tuple[bool, ...] = (True, False)
+    client: Any,
+    languages: list[str],
+    *,
+    glossary_modes: tuple[bool, ...] = (True, False),
+    translator: Any = None,
 ) -> list[Item]:
+    """Every case in every language. ``translator(client, text, language)``
+    replaces ``gloxi.translate.translate`` to try another engine."""
+    translator = translator or translate_mod.translate
     saved = dict(translate_mod.GLOSSARY)
     items: list[Item] = []
     try:
@@ -353,7 +360,7 @@ def run(
                 for case, (text, _, _) in CASES.items():
                     start = time.monotonic()
                     try:
-                        answer = translate_mod.translate(client, text, language)
+                        answer = translator(client, text, language)
                         error = None
                     except (ModelError, ValueError) as exc:
                         answer, error = "", str(exc)
