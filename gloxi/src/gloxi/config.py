@@ -28,6 +28,7 @@ environment variables. The config file lives at
     [tools]
     enabled = true               # files tool through Sandro, when Sandro is running
     picker = "bm25"              # bm25 (gloxi.toolpick) | stems (the earlier word-stem score)
+    websearch = false            # offer mcp/websearch (D138); off until measured
     compact = false              # shorter descriptions of program functions (gloxi.compact, D115)
 
     [chat]
@@ -142,6 +143,8 @@ class Settings:
     chat_live_data: str = "honest"
     # Off until measured: gloxi.chat_budget, history from context_budget.fit.
     chat_context_budget: bool = False
+    # Offer org.vilna.mcp.websearch (D138). Off until measured; GLOXI_WEBSEARCH overrides.
+    tools_websearch: bool = False
     # Start the bundled llama-server (engine.py) when nothing answers at local.url.
     start_server: bool = True
     # gloxi.langid instead of the three older guesses (D110); off until measured.
@@ -242,6 +245,7 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
     )
     system_prompt = _text(data.get("system_prompt") or DEFAULT_SYSTEM_PROMPT, "system_prompt")
     return Settings(
+        tools_websearch=_flag(_get(env, "GLOXI_WEBSEARCH", tools, "websearch", False)),
         local=local_endpoint,
         cloud=cloud_endpoint,
         router=policy,

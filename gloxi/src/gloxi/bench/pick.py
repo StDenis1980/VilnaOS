@@ -67,6 +67,7 @@ MCP_OPERATION_SOURCES: dict[str, tuple[str, ...]] = {
     "org.vilna.mcp.mail": ("mcp/mail/src/vilna_mcp_mail/server.py",),
     "org.vilna.mcp.portals": ("mcp/desktop/src/vilna_mcp_desktop/portals.py",),
     "org.vilna.mcp.settings": ("mcp/settings/src/vilna_mcp_settings/server.py",),
+    "org.vilna.mcp.websearch": ("mcp/websearch/src/vilna_mcp_websearch/server.py",),
 }
 
 # MCP packages that declare operations but have no security-layer manifest, so
