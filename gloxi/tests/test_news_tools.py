@@ -126,8 +126,9 @@ def news_program() -> list[dict]:
 
 
 def _offered(text: str) -> set[str]:
-    from gloxi.bench.mail_scenario import vilna_programs
     from test_mail_scenario import offered
+
+    from gloxi.bench.mail_scenario import vilna_programs
 
     listed = vilna_programs()
     if not any(isinstance(t, dict) and t.get("tool") == NEWS for t in listed):
@@ -138,7 +139,6 @@ def _offered(text: str) -> set[str]:
 @needs_wiring
 def test_the_flag_is_off_by_default():
     from gloxi.config import Settings, load_settings
-
     from gloxi.tools import news_enabled
 
     isolated = {"XDG_CONFIG_HOME": "/no/such-d132-gloxi-config"}
@@ -151,7 +151,6 @@ def test_the_flag_is_off_by_default():
 @needs_wiring
 def test_environment_turns_the_flag_on_and_off(monkeypatch, tmp_path):
     from gloxi.config import load_settings
-
     from gloxi.tools import news_enabled
 
     monkeypatch.delenv("GLOXI_NEWS", raising=False)
@@ -223,8 +222,9 @@ def test_bm25_picker_also_offers_news(monkeypatch):
 @needs_wiring
 def test_headline_results_go_into_history_in_a_wrap_data_frame(monkeypatch):
     """RSS titles are untrusted: Gloxi wraps them like other external data."""
-    from gloxi.helpdocs import wrap_data
     from test_tools import Connector, FakeSandro
+
+    from gloxi.helpdocs import wrap_data
 
     monkeypatch.setenv("GLOXI_NEWS", "1")
     sandro = FakeSandro(listed=FakeSandro.LISTED + news_program())
