@@ -29,6 +29,7 @@ environment variables. The config file lives at
     enabled = true               # files tool through Sandro, when Sandro is running
     picker = "bm25"              # bm25 (gloxi.toolpick) | stems (the earlier word-stem score)
     compact = false              # shorter descriptions of program functions (gloxi.compact, D115)
+    own = false                  # calculate, date_math and recipe hints; off until measured
 
     [chat]
     help = "inline"              # inline | off: Vilna help with questions about Vilna
@@ -137,6 +138,8 @@ class Settings:
     # bm25: gloxi.toolpick, the default since it was measured with the model
     # (PR #278); stems: the earlier built-in score, kept as a fallback.
     tools_picker: str = "bm25"
+    # calculate, date_math and recipe hints (D121); off until measured.
+    tools_own: bool = False
     # Both off until measured with the model (wave 7): see gloxi.chat.extras.
     chat_help: str = "inline"
     chat_language_hint: str = "off"
@@ -251,6 +254,7 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
         system_prompt=system_prompt,
         tools_enabled=_flag(_get(env, "GLOXI_TOOLS", tools, "enabled", True)),
         tools_picker=picker,
+        tools_own=_flag(_get(env, "GLOXI_TOOLS_OWN", tools, "own", False)),
         chat_help=chat_help,
         chat_language_hint=chat_hint,
         chat_remember_refusals=_flag(
