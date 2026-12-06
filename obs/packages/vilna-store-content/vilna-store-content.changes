@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Sun Dec  6 21:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 0.6: vilna-store-home.xml marks the apps of the home banner
+  (GnomeSoftware::DeploymentFeatured = vilna-home) so the store finds them.
+
+-------------------------------------------------------------------
 Sun Dec  6 20:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Version 0.5: the «Штучний інтелект» section gets its banner: Lumo and

@@ -656,147 +656,75 @@ def apply_sidebar(sections: list[dict]) -> None:
 
 # ---------------------------------------------------------------- the name
 
-VILNA_SHOWCASE_C = r"""/* Vilna: the banner of a section comes from the showcase of the store
- * (vilna-store-content, ADR 0037 point 4), not from chance. */
-static const gchar *
-vilna_showcase_headline (JsonObject *slot)
-{
-	const gchar * const *langs = g_get_language_names ();
-	JsonObject *headline;
-
-	if (!json_object_has_member (slot, "headline") ||
-	    !JSON_NODE_HOLDS_OBJECT (json_object_get_member (slot, "headline")))
-		return NULL;
-	headline = json_object_get_object_member (slot, "headline");
-
-	for (guint i = 0; langs[i] != NULL; i++) {
-		g_autofree gchar *lang = g_strdup (langs[i]);
-		gchar *cut = strpbrk (lang, "._");
-
-		if (g_strcmp0 (lang, "C") == 0)
-			continue;
-		if (json_object_get_string_member_with_default (headline, lang, NULL) != NULL)
-			return json_object_get_string_member (headline, lang);
-		if (cut != NULL) {
-			*cut = '\0';
-			if (json_object_get_string_member_with_default (headline, lang, NULL) != NULL)
-				return json_object_get_string_member (headline, lang);
-		}
-	}
-	return json_object_get_string_member_with_default (headline, "en", NULL);
-}
-
-static gint
-vilna_showcase_position_cmp (gconstpointer a, gconstpointer b)
-{
-	JsonObject *sa = *(JsonObject * const *) a;
-	JsonObject *sb = *(JsonObject * const *) b;
-
-	return (gint) json_object_get_int_member_with_default (sa, "position", 0) -
-	       (gint) json_object_get_int_member_with_default (sb, "position", 0);
-}
-
-static GsAppList *
-vilna_showcase_apps (LoadCategoryData *data)
-{
-	g_autoptr(GsAppList) result = gs_app_list_new ();
-	g_autoptr(JsonParser) parser = json_parser_new ();
-	g_autoptr(GError) error = NULL;
-	g_autoptr(GDateTime) now = g_date_time_new_now_local ();
-	g_autofree gchar *today = NULL;
-	g_autoptr(GPtrArray) slots = g_ptr_array_new ();
-	const gchar *path = g_getenv ("VILNA_STORE_SHOWCASE");
-	const gchar *page_id;
-	JsonObject *root;
-	JsonArray *all;
-	gboolean sponsored_enabled;
-
-	if (data->apps == NULL || data->page->category == NULL)
-		return g_steal_pointer (&result);
-	page_id = gs_category_get_id (data->page->category);
-	if (path == NULL)
-		path = "/usr/share/vilna-store/showcase.json";
-	if (!json_parser_load_from_file (parser, path, &error)) {
-		g_debug ("no store showcase: %s", error->message);
-		return g_steal_pointer (&result);
-	}
-	if (!JSON_NODE_HOLDS_OBJECT (json_parser_get_root (parser)))
-		return g_steal_pointer (&result);
-	root = json_node_get_object (json_parser_get_root (parser));
-	if (!json_object_has_member (root, "slots") ||
-	    !JSON_NODE_HOLDS_ARRAY (json_object_get_member (root, "slots")))
-		return g_steal_pointer (&result);
-	all = json_object_get_array_member (root, "slots");
-	sponsored_enabled = json_object_get_boolean_member_with_default (root, "sponsored_enabled", FALSE);
-	today = g_date_time_format (now, "%Y-%m-%d");
-
-	for (guint i = 0; i < json_array_get_length (all); i++) {
-		JsonNode *node = json_array_get_element (all, i);
-		JsonObject *slot;
-		const gchar *start, *end;
-
-		if (!JSON_NODE_HOLDS_OBJECT (node))
-			continue;
-		slot = json_node_get_object (node);
-		if (g_strcmp0 (json_object_get_string_member_with_default (slot, "page", NULL), page_id) != 0)
-			continue;
-		if (!sponsored_enabled &&
-		    g_strcmp0 (json_object_get_string_member_with_default (slot, "kind", NULL), "sponsored") == 0)
-			continue;
-		start = json_object_get_string_member_with_default (slot, "start", NULL);
-		end = json_object_get_string_member_with_default (slot, "end", NULL);
-		if (start == NULL || strcmp (start, today) > 0 ||
-		    (end != NULL && strcmp (end, today) < 0))
-			continue;
-		g_ptr_array_add (slots, slot);
-	}
-	g_ptr_array_sort (slots, vilna_showcase_position_cmp);
-
-	for (guint i = 0; i < slots->len && gs_app_list_length (result) < 5; i++) {
-		JsonObject *slot = g_ptr_array_index (slots, i);
-		const gchar *app_id = json_object_get_string_member_with_default (slot, "app", NULL);
-		const gchar *headline = vilna_showcase_headline (slot);
-
-		if (app_id == NULL)
-			continue;
-		for (guint j = 0; j < gs_app_list_length (data->apps); j++) {
-			GsApp *app = gs_app_list_index (data->apps, j);
-			const gchar *id = gs_app_get_id (app);
-
-			if (id == NULL ||
-			    (g_strcmp0 (id, app_id) != 0 &&
-			     !(g_str_has_prefix (id, app_id) && g_str_equal (id + strlen (app_id), ".desktop"))))
-				continue;
-			if (!app_has_hi_res_icon (data->page, app) ||
-			    gs_app_list_lookup (result, gs_app_get_unique_id (app)) != NULL)
-				break;
-			if (headline != NULL)
-				gs_app_set_summary (app, GS_APP_QUALITY_HIGHEST, headline);
-			gs_app_list_add (result, app);
-			break;
-		}
-	}
-	return g_steal_pointer (&result);
-}
-
-"""
-
-
 def apply_carousel() -> None:
-    """The top carousel of a section shows the slots of showcase.json
-    (ADR 0037 point 4) instead of a random pick of the featured apps; with
-    no slot for today the upstream random pick stays."""
+    """The banners come from the showcase of the store (ADR 0037 point 4,
+    vilna-showcase.c): the top carousel of a section and of the home page
+    shows the slots of showcase.json for today instead of a random pick.
+    With no slot for today, or none of its apps in the catalog, the upstream
+    pick stays."""
+    replace("src/meson.build", r"(?m)^(  )'vilna-layout-search\.c',\n",
+            "  'vilna-layout-search.c',\n  'vilna-showcase.c',\n", "vilna-layout-search.c")
+
     path = "src/gs-category-page.c"
     replace(path, r'#include "gs-app-list-private.h"\n',
-            '#include <json-glib/json-glib.h>\n\n#include "gs-app-list-private.h"\n', "gs-app-list-private")
+            '#include "gs-app-list-private.h"\n#include "vilna-showcase.h"\n', "gs-app-list-private")
     replace(path, r'(?m)^static GsAppList \*\nchoose_top_carousel_apps \(',
-            VILNA_SHOWCASE_C + "static GsAppList *\nchoose_top_carousel_apps (", "choose_top_carousel_apps")
+            "static gboolean\n"
+            "vilna_showcase_icon_filter (GsApp *app, gpointer user_data)\n"
+            "{\n"
+            "\treturn app_has_hi_res_icon (GS_CATEGORY_PAGE (user_data), app);\n"
+            "}\n\n"
+            "static GsAppList *\nchoose_top_carousel_apps (", "choose_top_carousel_apps")
     replace(path, r'\tg_autoptr\(GRand\) top_carousel_rand = NULL;\n\n',
             "\tg_autoptr(GRand) top_carousel_rand = NULL;\n"
-            "\tg_autoptr(GsAppList) showcase_apps = vilna_showcase_apps (data);\n\n"
-            "\tif (gs_app_list_length (showcase_apps) > 0)\n"
+            "\tg_autoptr(GsAppList) showcase_apps = (data->apps != NULL && data->page->category != NULL) ?\n"
+            "\t\tvilna_showcase_pick (data->apps, gs_category_get_id (data->page->category),\n"
+            "\t\t\t\t     vilna_showcase_icon_filter, data->page) : NULL;\n\n"
+            "\tif (showcase_apps != NULL && gs_app_list_length (showcase_apps) > 0)\n"
             "\t\treturn g_steal_pointer (&showcase_apps);\n\n",
             "top_carousel_rand")
+
+    path = "src/gs-overview-page.c"
+    replace(path, r'#include "gs-featured-carousel.h"\n',
+            '#include "gs-featured-carousel.h"\n#include "vilna-showcase.h"\n', "gs-featured-carousel")
+    text = Path(path).read_text(encoding="utf-8")
+    anchor = "\tlist = gs_plugin_job_list_apps_get_result_list (list_apps_job);\n\n\tif (list == NULL || gs_app_list_length (list) == 0) {\n\t\tg_warning (\"failed to get featured apps"
+    if text.count(anchor) != 1:
+        fail(Path(path), f"{text.count(anchor)} matches of the featured list, expected 1", text, "failed to get featured apps")
+    text = text.replace(anchor,
+        "\tlist = gs_plugin_job_list_apps_get_result_list (list_apps_job);\n"
+        "\tvilna_list = (list != NULL) ? vilna_showcase_pick (list, \"home\", NULL, NULL) : NULL;\n"
+        "\tif (vilna_list != NULL && gs_app_list_length (vilna_list) > 0)\n"
+        "\t\tlist = vilna_list;\n\n"
+        + anchor.split("\n\n", 1)[1])
+    head = "\tg_autoptr(GsPluginJobListApps) list_apps_job = NULL;\n\tGsAppList *list;\n\n\tgs_plugin_loader_job_process_finish"
+    if text.count(head) < 1:
+        fail(Path(path), "no featured callback declarations", text, "GsAppList *list;")
+    i = text.index("gs_overview_page_get_featured_cb (GObject")
+    j = text.index(head, i)
+    text = text[:j] + "\tg_autoptr(GsPluginJobListApps) list_apps_job = NULL;\n\tg_autoptr(GsAppList) vilna_list = NULL;\n\tGsAppList *list;\n\n\tgs_plugin_loader_job_process_finish" + text[j + len(head):]
+    Path(path).write_text(text, encoding="utf-8")
+    # The featured query: the apps of the home slots (marked by
+    # vilna-store-content) when there are any, else the upstream query.
+    replace(path,
+            r'(\t\tplugin_job = gs_plugin_job_list_apps_new \(query, flags\);\n\n\t\tself->loading_featured = TRUE;)',
+            "\t\t{\n"
+            "\t\t\tg_auto(GStrv) vilna_ids = vilna_showcase_ids (\"home\");\n"
+            "\t\t\tconst gchar * const vilna_marks[] = { \"vilna-home\", NULL };\n\n"
+            "\t\t\tif (vilna_ids[0] != NULL) {\n"
+            "\t\t\t\tg_clear_object (&query);\n"
+            "\t\t\t\tquery = gs_app_query_new (\"deployment-featured\", vilna_marks,\n"
+            "\t\t\t\t\t\t\t  \"max-results\", 5,\n"
+            "\t\t\t\t\t\t\t  \"refine-require-flags\", GS_PLUGIN_REFINE_REQUIRE_FLAGS_ICON,\n"
+            "\t\t\t\t\t\t\t  \"dedupe-flags\", GS_APP_LIST_FILTER_FLAG_PREFER_INSTALLED |\n"
+            "\t\t\t\t\t\t\t\t\t  GS_APP_LIST_FILTER_FLAG_KEY_ID_PROVIDES,\n"
+            "\t\t\t\t\t\t\t  \"filter-func\", filter_hi_res_icon,\n"
+            "\t\t\t\t\t\t\t  \"filter-user-data\", self,\n"
+            "\t\t\t\t\t\t\t  NULL);\n"
+            "\t\t\t}\n"
+            "\t\t}\n\n"
+            "\t\tplugin_job = gs_plugin_job_list_apps_new (query, flags);\n\n\t\tself->loading_featured = TRUE;",
+            "self->loading_featured = TRUE")
 
 
 def po_set_name(path: Path) -> None:

@@ -44,6 +44,9 @@ Source4:        vilna-software-category-ai.svg
 Source5:        vilna-store-sections.py
 # A copy of sections.toml of vilna-store-content (CI checks they match).
 Source6:        vilna-store-sections.toml
+# The banners of the store from its showcase (vilna-store-content).
+Source7:        vilna-showcase.c
+Source8:        vilna-showcase.h
 Patch0:         vilna-layout-search.patch
 
 BuildRequires:  c_compiler
@@ -84,7 +87,7 @@ Requires:       vilna-icon-theme >= 0.6
 # «Вибране» of each section asks for the category vilna-software-picks gives.
 Requires:       vilna-software-picks >= 0.7
 # The banner of every section and the list of hidden apps.
-Requires:       vilna-store-content >= 0.5
+Requires:       vilna-store-content >= 0.6
 Requires:       iso-codes
 # The layouts a search is retried in; without them it only finds what was typed.
 Recommends:     xkeyboard-config
@@ -121,7 +124,7 @@ the GNOME software store.
 
 %prep
 %autosetup -p1 -n %{name}-%{upstream_version}
-cp %{SOURCE1} %{SOURCE2} src/
+cp %{SOURCE1} %{SOURCE2} %{SOURCE7} %{SOURCE8} src/
 python3 %{SOURCE5} %{SOURCE6}
 
 %build
@@ -163,8 +166,9 @@ grep -q 'vilna_section_name (category_id)' lib/gs-category.c
 # The side panel is set up and kept in step with the page on show.
 grep -q 'vilna_sidebar_setup (shell);' src/gs-shell.c
 grep -q 'vilna_sidebar_sync (shell);' src/gs-shell.c
-# The top carousel of a section reads the showcase of the store.
-grep -q 'vilna_showcase_apps (data)' src/gs-category-page.c
+# The banners of a section and of the home page read the showcase of the store.
+grep -q 'vilna_showcase_pick (data->apps' src/gs-category-page.c
+grep -q 'vilna_showcase_pick (list, "home"' src/gs-overview-page.c
 grep -q 'id="vilna_sidebar_list"' src/gs-shell.ui
 grep -q '^Name=Store$' %{buildroot}%{_datadir}/applications/org.gnome.Software.desktop
 grep -q '^Name\[uk\]=Крамниця$' %{buildroot}%{_datadir}/applications/org.gnome.Software.desktop
