@@ -252,11 +252,12 @@ class Conversation:
         if tools and not tools.available():
             tools = None
         if tools:
+            # Hear the message first so the system prompt can name
+            # calculate/date_math or a recipe when this message needs them.
+            tools.heard(text)
             request[0] = {"role": "system", "content": request[0]["content"] + tools.prompt()}
 
         parts: list[str] = []
-        if tools:
-            tools.heard(text)
         if self.live_data == "honest":
             wanted = live_data.kind(text, self._live_kind)
             self._live_kind = wanted
