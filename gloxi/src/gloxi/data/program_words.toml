@@ -348,6 +348,23 @@ set_text_scale = [
   "letra$", "fonte$",
 ]
 
+set_network_live_data = [
+  "інтернет", "онлайн",
+  "internet", "online",
+  "internet", "enlinea",
+  "internet", "online",
+  "internet", "online",
+  "internet", "enligne",
+  "internet", "online",
+  "internet", "online",
+  "internet", "online",
+  "internet", "online",
+  "internet", "enlinia",
+  "internet", "enliña",
+  "internet", "online",
+  "internet", "online",
+]
+
 # Snapshots of the whole system (mcp/system, Mitos): "Поверни систему, як було
 # до оновлення" chose apps_* and not the return (laptop, 2026-11-26).
 ["org.vilna.mcp.system"]

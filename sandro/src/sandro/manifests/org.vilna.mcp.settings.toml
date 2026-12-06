@@ -4,7 +4,7 @@
 # the sound is R2, a reversible change. Each change returns the values from
 # before (undo_arguments), so Mitos can undo it through `restore`.
 tool = "org.vilna.mcp.settings"
-description = "Appearance, night light, notifications and sound of the desktop"
+description = "Appearance, night light, notifications, sound, and Gloxi live-data access"
 
 # How Sandro starts the server (ADR 0017): the program on PATH (the system
 # Sandro: its unit vilna-mcp-settings@<uid>), the Python module for Sandro-lite.
@@ -15,7 +15,12 @@ args = []
 
 [operations.get]
 level = "R0"
-summary = "See the desktop settings"
+summary = "See the desktop settings and whether Gloxi may use the internet for weather, news or search"
+
+[operations.set_network_live_data]
+level = "R2"
+summary = "Change whether Gloxi may use the internet for weather, news or search"
+undoable = true
 
 [operations.set_color_scheme]
 level = "R2"

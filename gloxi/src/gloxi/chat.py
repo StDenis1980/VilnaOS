@@ -9,7 +9,7 @@ import threading
 from collections.abc import Callable, Iterator
 from datetime import date
 
-from gloxi import chat_budget, help_inject, helpdocs, lang_hint, live_data, mail_flow
+from gloxi import chat_budget, help_inject, helpdocs, lang_hint, live_data, mail_flow, net_live
 from gloxi.llm import Message, ModelError, ToolCall
 from gloxi.router import Route, Router, Target
 from gloxi.tools import FileTools, ToolOutcome
@@ -133,6 +133,7 @@ class Conversation:
         help_mode: str = "off",
         language_hint: str = "off",
         live_data: str = "off",
+        network_live_data: str = "never",
         ui_lang: str | None = None,
         context_budget: bool | None = None,
         ctx_size: int | None = None,
@@ -140,6 +141,7 @@ class Conversation:
     ) -> None:
         self.router = router
         self.live_data = live_data
+        self.network_live_data = network_live_data
         # The kind of live data the last message asked for (live_data.py).
         self._live_kind: str | None = None
         self.help_mode = help_mode
@@ -215,11 +217,24 @@ class Conversation:
             system = self.system() + (tools.prompt() if tools else "")
             try:
                 prefill(
-                    [{"role": "system", "content": system}], tools.definitions() if tools else None
+                    [{"role": "system", "content": system}],
+                    self._visible_tools() if tools else None,
                 )
             except ModelError:
                 return False
         return True
+
+    def _offered_split(self, query: str | None = None) -> tuple[list[dict], list[dict]]:
+        """Tool definitions visible to the model, and those withheld in never mode."""
+        if not self.tools:
+            return [], []
+        return net_live.partition_definitions(self.tools.definitions(query), self.network_live_data)
+
+    def _visible_tools(self, query: str | None = None) -> list[dict]:
+        return self._offered_split(query)[0]
+
+    def _hidden_tools(self, query: str | None = None) -> list[dict]:
+        return self._offered_split(query)[1]
 
     def route(self, text: str, *, force: Target | None = None) -> Route:
         """Decide where ``text`` would go, without sending it."""
@@ -294,11 +309,17 @@ class Conversation:
         if self.live_data == "honest":
             wanted = live_data.kind(text, self._live_kind)
             self._live_kind = wanted
-            offered_now = tools.definitions(text) if tools else []
-            names = [d["function"]["name"] for d in offered_now or []]
+            offered_now, hidden_now = self._visible_tools(text), self._hidden_tools(text)
+            names = net_live.definition_names(offered_now or [])
+            hidden_names = net_live.definition_names(hidden_now)
             if wanted and not live_data.covered(wanted, names):
                 # No function can answer: fixed words, not a model's guess.
-                told = live_data.says(wanted)
+                if net_live.should_say_disabled(
+                    self.network_live_data, wanted, names, hidden_names
+                ):
+                    told = net_live.disabled_says()
+                else:
+                    told = live_data.says(wanted)
                 self.history.append(pending)
                 self.history.append({"role": "assistant", "content": told})
                 yield told
@@ -321,7 +342,7 @@ class Conversation:
         refused: set[tuple[str, str]] = set()  # the person said no, this message
         for round_ in range(MAX_TOOL_ROUNDS + 1):
             # The last round offers no tools, so the model has to answer in words.
-            offered = tools.definitions(text) if tools and round_ < MAX_TOOL_ROUNDS else None
+            offered = self._visible_tools(text) if tools and round_ < MAX_TOOL_ROUNDS else None
             calls: list[ToolCall] = []
             said: list[str] = []
             for event in self.router.stream_events(request, route, offered):

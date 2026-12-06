@@ -930,6 +930,10 @@ msgstr "Núvol: {host}, emmascarat"
 msgid "Cloud: {host}, not masked"
 msgstr "Núvol: {host}, sense emmascarar"
 
+#: src/gloxi/gui/controller.py src/gloxi/gui/remote.py
+msgid "Gloxi"
+msgstr "Gloxi"
+
 #: src/gloxi/gui/controller.py
 msgid "Gloxi, VPN"
 msgstr "Gloxi, VPN"
@@ -1001,10 +1005,6 @@ msgstr "Gloxi està pensant"
 #: src/gloxi/gui/panel.py
 msgid "Gloxi is waiting for you"
 msgstr "Gloxi t'espera"
-
-#: src/gloxi/gui/remote.py
-msgid "Gloxi"
-msgstr "Gloxi"
 
 #: src/gloxi/gui/remote.py
 msgid "Gloxi is not reachable: its service is not running. Try again in a moment."
@@ -1326,6 +1326,52 @@ msgstr "Al xat no tinc dades del temps, així que qualsevol cosa que diguera ser
 #, python-brace-format
 msgid "cannot reach the model at {url}: {reason}"
 msgstr "no es pot contactar amb el model a {url}: {reason}"
+
+#: src/gloxi/net_live.py
+msgid "Ask once per session before using the internet for weather, news or search."
+msgstr "Pregunta una vegada per sessió abans d'usar internet per al temps, les notícies o la cerca."
+
+#: src/gloxi/net_live.py
+#, python-brace-format
+msgid "Current mode: {mode}."
+msgstr "Mode actual: {mode}."
+
+#: src/gloxi/net_live.py
+msgid "No data — network access is disabled."
+msgstr "No hi ha dades: l'accés a la xarxa està desactivat."
+
+#: src/gloxi/net_live.py
+msgid "Off. Gloxi will not use the internet for weather, news or search."
+msgstr "Desactivat. Gloxi no usarà internet per al temps, les notícies ni la cerca."
+
+#: src/gloxi/net_live.py
+msgid "The environment variable GLOXI_NETWORK_LIVE still decides the effective mode until it is unset."
+msgstr "La variable d'entorn GLOXI_NETWORK_LIVE continua decidint el mode efectiu fins que se suprimisca."
+
+#: src/gloxi/net_live.py
+msgid "This comes from the GLOXI_NETWORK_LIVE environment variable."
+msgstr "Això ve de la variable d'entorn GLOXI_NETWORK_LIVE."
+
+#: src/gloxi/net_live.py
+msgid "This comes from the Gloxi configuration file."
+msgstr "Això ve del fitxer de configuració de Gloxi."
+
+#: src/gloxi/net_live.py
+msgid "This copy of Gloxi cannot change the setting."
+msgstr "Esta còpia de Gloxi no pot canviar l'ajust."
+
+#: src/gloxi/net_live.py
+msgid "This is the default."
+msgstr "Este és el valor per defecte."
+
+#: src/gloxi/net_live.py
+msgid "Type /settings never or /settings ask to change this. You can also ask Gloxi, or set [network] live_data in the configuration file."
+msgstr "Escriu /settings never o /settings ask per a canviar-ho. També pots demanar-ho a Gloxi o definir [network] live_data en el fitxer de configuració."
+
+#: src/gloxi/net_live.py
+#, python-brace-format
+msgid "Unknown mode {value}. Use /settings never or /settings ask."
+msgstr "Mode desconegut {value}. Usa /settings never o /settings ask."
 
 #: src/gloxi/net_permission.py
 msgid "Internet access for news was allowed."

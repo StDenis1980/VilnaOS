@@ -36,6 +36,11 @@ environment variables. The config file lives at
     context_budget = false       # fit history to --ctx-size; off: last DEFAULT_MAX_TURNS
     live_data = "honest"         # honest | off: no weather, rates or news here, so say so
 
+    [network]
+    live_data = "never"          # never | ask: live data from the internet (D145)
+                                 # never (default): do not offer live-data tools; ask is off
+                                 # until set. env: GLOXI_NETWORK_LIVE
+
     [language]
     langid = false               # gloxi.langid tells the person's language (D110); off: old guess
 
@@ -118,6 +123,9 @@ CHAT_LANGUAGE_HINTS = ("off", "inline")
 # [chat] live_data (gloxi.live_data): "honest" answers weather, rates and news questions
 # in fixed words, because the chat has no function for them; "off" leaves it to the model.
 CHAT_LIVE_DATA_MODES = ("off", "honest")
+# [network] live_data (gloxi.net_live): "never" does not offer live-data tools;
+# "ask" will ask once per session (that request is a later step).
+NETWORK_LIVE_DATA_MODES = ("never", "ask")
 
 
 @dataclass(frozen=True)
@@ -143,6 +151,8 @@ class Settings:
     chat_help: str = "inline"
     chat_language_hint: str = "off"
     chat_live_data: str = "honest"
+    # never (default): the new ask-once path stays off; ask: once per session.
+    network_live_data: str = "never"
     # Off until measured: gloxi.chat_budget, history from context_budget.fit.
     chat_context_budget: bool = False
     # Start the bundled llama-server (engine.py) when nothing answers at local.url.
@@ -183,8 +193,8 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
     router = _table(data, "router", path)
     tools = _table(data, "tools", path)
     chat = _table(data, "chat", path)
-    language = _table(data, "language", path)
     network = _table(data, "network", path)
+    language = _table(data, "language", path)
 
     local_endpoint = ModelEndpoint(
         url=_url(_get(env, "GLOXI_LOCAL_URL", local, "url", DEFAULT_LOCAL_URL), "[local] url"),
@@ -246,6 +256,12 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
     chat_context_budget = _flag(
         _get(env, "GLOXI_CHAT_CONTEXT_BUDGET", chat, "context_budget", False)
     )
+    network_live_data = _choice(
+        _get(env, "GLOXI_NETWORK_LIVE", network, "live_data", "never"),
+        NETWORK_LIVE_DATA_MODES,
+        "live_data",
+        section="network",
+    )
     system_prompt = _text(data.get("system_prompt") or DEFAULT_SYSTEM_PROMPT, "system_prompt")
     return Settings(
         local=local_endpoint,
@@ -267,15 +283,16 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
         chat_language_hint=chat_hint,
         chat_live_data=chat_live_data,
         chat_context_budget=chat_context_budget,
+        network_live_data=network_live_data,
         start_server=_flag(_get(env, "GLOXI_START_SERVER", local, "start_server", True)),
         langid=_flag(_get(env, "GLOXI_LANGID", language, "langid", False)),
         tools_compact=_flag(_get(env, "GLOXI_TOOLS_COMPACT", tools, "compact", False)),
     )
 
 
-def _choice(value: object, allowed: tuple[str, ...], name: str) -> str:
+def _choice(value: object, allowed: tuple[str, ...], name: str, section: str = "chat") -> str:
     if not isinstance(value, str) or value not in allowed:
-        raise ConfigError(f"[chat] {name} must be one of {', '.join(allowed)}, got {value!r}")
+        raise ConfigError(f"[{section}] {name} must be one of {', '.join(allowed)}, got {value!r}")
     return value
 
 
