@@ -111,6 +111,7 @@ export class Dock {
         this._connect(this._settings, 'changed::gloxi-dock', sync);
         this._connect(this._settings, 'changed::gloxi-dock-size', sync);
         this._connect(this._settings, 'changed::gloxi-panel-open', sync);
+        this._connect(global.display, 'workareas-changed', sync);
         this._connect(Main.layoutManager, 'monitors-changed', sync);
         // Moved or resized by the person: theirs again, not put back.
         this._connect(global.display, 'grab-op-begin', (_d, window) => this._moved.delete(window));
@@ -198,7 +199,7 @@ export class Dock {
         const index = open ? this._monitorIndex() : null;
         const monitor = index === null ? null : Main.layoutManager.monitors[index];
         const strip = monitor
-            ? dockStrip(monitor, Main.layoutManager.getWorkAreaForMonitor(index),
+            ? dockStrip(monitor, this._workArea(index, monitor),
                 this._settings.get_string('gloxi-dock-size'))
             : null;
         if (strip && this._panel && index !== this._monitor)
@@ -208,6 +209,18 @@ export class Dock {
             this._reserve(strip);
         else
             this._release(true);
+    }
+
+    // The work area below the top bar. Right after login the Shell's work
+    // area can still start at the monitor's top edge, which put the strip over
+    // the status area (settings, power); the top bar box is the floor.
+    _workArea(index, monitor) {
+        const area = Main.layoutManager.getWorkAreaForMonitor(index);
+        const box = Main.layoutManager.panelBox;
+        const barBottom = box && box.visible && box.width > 0
+            ? box.y + box.height : monitor.y;
+        const onMonitor = barBottom > monitor.y && barBottom < monitor.y + monitor.height;
+        return {...area, y: Math.max(area.y, onMonitor ? barBottom : area.y)};
     }
 
     // The monitor the panel is on, or the one it opens on now.
