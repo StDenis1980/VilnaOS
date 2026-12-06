@@ -1,4 +1,11 @@
 -------------------------------------------------------------------
+Sun Dec  6 15:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.6: /etc/zypp/vendors.d/vilna.conf makes openSUSE and the Vilna OBS
+  project one vendor, so dup replaces openSUSE builds (gnome-software)
+  with Vilna's higher versions instead of keeping the openSUSE ones.
+
+-------------------------------------------------------------------
 Sun Nov 29 12:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.5: provide product-update() = dup, like openSUSE-release for

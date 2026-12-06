@@ -91,13 +91,14 @@ def tools_picker(env: dict[str, str] | None = None) -> str:
 def chat_options(env: dict[str, str] | None = None) -> dict[str, str]:
     """[chat] help and language_hint for a run: GLOXI_CHAT_HELP, GLOXI_CHAT_LANGUAGE_HINT.
 
-    The same variables gloxi.config reads, so a run measures what a person
-    gets with that config; anything else (or nothing) is "off".
+    The same variables and defaults gloxi.config uses, so a run measures what
+    a person gets with that config: help is on unless set to "off",
+    language_hint off unless "inline"; an unknown value is "off".
     """
     from gloxi.config import CHAT_HELP_MODES, CHAT_LANGUAGE_HINTS
 
     env = os.environ if env is None else env
-    help_mode = env.get("GLOXI_CHAT_HELP", "off")
+    help_mode = env.get("GLOXI_CHAT_HELP", "inline")
     hint = env.get("GLOXI_CHAT_LANGUAGE_HINT", "off")
     return {
         "help_mode": help_mode if help_mode in CHAT_HELP_MODES else "off",
@@ -198,14 +199,23 @@ _WORDS = {
     "podo pero isto iso todos todas moi tamén che polo pola xa ti ao nos nas podes "
     "meu miña aquí nin dun dunha cun cunha neste nesta noutro noutra gardar gardou "
     "atopar atopei fixen engadín dixeches xanela se como ou ben alí lin ola ás si "
-    "está reunión queres ficheiros en con",
+    "está reunión queres ficheiros en con "
+    "correo grazas ata logo venres mañá hoxe min teño estarei vémonos mensaxe mensaxes axenda "
+    "xuntanza correos ler leas lé deixa fai súa resposta contestación invitación",
     "eu": "bai eta da ez bat zure dut duzu naiz baina hau hori edo ere dira dago nire "
     "zer nola dezaket egin dizut zaitut lagundu ditut daude hemen guztiak gabe "
-    "ezin du nahi",
+    "ezin du nahi "
+    "on egun arratsalde kaixo agur laster arte esker eskerrik asko mila izango naiz gara dugu "
+    "zen nago izan gero ondo beraz noski baietz oso ikusiko elkar elkartuko etan ostiral "
+    "ostiralean ostiraleko azaroaren bilera bileraren egutegi egutegian hitzordu hitzordua "
+    "mezu mezua mezuak mezuagatik gutun posta zirriborro erantzun erantzuna zait zaizu dit "
+    "jakina gonbidapenagatik",
     "pt": "sim e é o os as uma um não que do da dos das com seu sua seus suas posso "
     "mas isso isto todos todas muito também pelo pela já você nos nas pode "
     "meu minha aqui está "
-    "olá às até lá dá jeito me",
+    "olá às até lá dá jeito me "
+    "oi sem ótimo abraço mim sexta obrigado obrigada combinado adorei "
+    "ou ao adicionei correio calendário",
 }
 _LETTERS = {  # letters that (among these languages) mostly belong to one language
     "es": "ñ¿¡",

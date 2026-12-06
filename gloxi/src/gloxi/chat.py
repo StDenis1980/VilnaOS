@@ -9,7 +9,7 @@ import threading
 from collections.abc import Callable, Iterator
 from datetime import date
 
-from gloxi import help_inject, helpdocs, lang_hint, live_data, mail_flow
+from gloxi import chat_budget, help_inject, helpdocs, lang_hint, live_data, mail_flow
 from gloxi.llm import Message, ModelError, ToolCall
 from gloxi.router import Route, Router, Target
 from gloxi.tools import FileTools, ToolOutcome
@@ -98,8 +98,8 @@ def extras(
     The defaults keep what Gloxi did before: only a Ukrainian message gets
     a reminder. ``help_mode="inline"`` adds Vilna help to questions about Vilna
     (``help_inject``); ``language_hint="inline"`` reminds the model of the
-    person's language in any of the 15 (``lang_hint``). Both are off until
-    measured and turned on in ``[chat]``.
+    person's language in any of the 15 (``lang_hint``). The settings turn
+    help on by default (measured 5.12); language_hint stays off in ``[chat]``.
     """
     if help_mode != "inline" and language_hint != "inline":
         # Small local models drift from Ukrainian into Russian, above all
@@ -134,6 +134,9 @@ class Conversation:
         language_hint: str = "off",
         live_data: str = "off",
         ui_lang: str | None = None,
+        context_budget: bool | None = None,
+        ctx_size: int | None = None,
+        answer_reserve: int | None = None,
     ) -> None:
         self.router = router
         self.live_data = live_data
@@ -146,6 +149,13 @@ class Conversation:
         self.today = today
         self.max_turns = max_turns
         self.tools = tools
+        # [chat] context_budget (off by default): take the history from fit().
+        self.context_budget = (
+            chat_budget.enabled() if context_budget is None else bool(context_budget)
+        )
+        self.ctx_size = chat_budget.context_size() if ctx_size is None else ctx_size
+        self.answer_reserve = chat_budget.answer_reserve(answer_reserve)
+        self.last_fit = None
         # Called after each tool call, from the thread that runs ask().
         self.on_tool: Callable[[ToolOutcome], None] | None = None
         self.history: list[Message] = []
@@ -230,9 +240,7 @@ class Conversation:
         self.last_route = route
         self.user_turn += 1
         pending: Message = {"role": "user", "content": text}
-        request = [*self.messages(route.target), pending]
-        if route.target == "cloud":
-            self.sent_to_cloud = True
+        added = ""
         if route.target == "local":
             # Reminders and help go only into this request: at the end, so the
             # cached start stays, and not into the history (which may go to
@@ -246,13 +254,39 @@ class Conversation:
                 language_hint=self.language_hint if not self.history else "off",
                 ui_lang=self.ui_lang,
             )
-            if added:
-                request[-1] = {"role": "user", "content": text + added}
-        tools = self.tools if route.target == "local" and self.tools else None
-        if tools and not tools.available():
+        pending_sent: Message = {"role": "user", "content": text + added} if added else pending
+        if route.target == "cloud":
+            self.sent_to_cloud = True
+            request = [*self.messages(route.target), pending]
             tools = None
-        if tools:
-            request[0] = {"role": "system", "content": request[0]["content"] + tools.prompt()}
+        else:
+            tools = self.tools if self.tools else None
+            if tools and not tools.available():
+                tools = None
+            if self.context_budget:
+                result = chat_budget.fit_request(
+                    system=self.system(),
+                    tools_prompt=tools.prompt() if tools else "",
+                    tools_definitions=tools.definitions(text) if tools else None,
+                    history=self.history,
+                    pending=pending_sent,
+                    ctx_size=self.ctx_size,
+                    reserve=self.answer_reserve,
+                    lang=self.ui_lang,
+                )
+                self.last_fit = result
+                if result.too_long:
+                    self.user_turn -= 1
+                    yield result.notice
+                    return
+                request = list(result.messages)
+            else:
+                request = [*self.messages(route.target), pending_sent]
+                if tools:
+                    request[0] = {
+                        "role": "system",
+                        "content": request[0]["content"] + tools.prompt(),
+                    }
 
         parts: list[str] = []
         search_results: object | None = None
