@@ -8,6 +8,7 @@ from datetime import UTC, datetime
 from urllib.parse import urlsplit
 
 import pytest
+
 from vilna_mcp_weather.alerts import (
     AHEAD_HOURS,
     ALLOWED_HOST,
@@ -123,8 +124,7 @@ def _entry(
     ]
     if zone:
         parts.append(
-            "    <cap:geocode><valueName>EMMA_ID</valueName>"
-            f"<value>{zone}</value></cap:geocode>"
+            f"    <cap:geocode><valueName>EMMA_ID</valueName><value>{zone}</value></cap:geocode>"
         )
         parts.append(
             f'    <link title="{area}" '
@@ -142,9 +142,7 @@ def atom_feed(*entries: str) -> bytes:
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<feed xmlns="http://www.w3.org/2005/Atom" '
         'xmlns:cap="urn:oasis:names:tc:emergency:cap:1.2">\n'
-        "<title>Invented test feed</title>\n"
-        + "\n".join(entries)
-        + "\n</feed>\n"
+        "<title>Invented test feed</title>\n" + "\n".join(entries) + "\n</feed>\n"
     )
     return body.encode()
 
@@ -778,30 +776,27 @@ def test_place_gets_its_zone_and_polygon_warnings_worst_first():
         warnings, latitude=NERIVA_LAT, longitude=NERIVA_LON, zones=[NERIVA_ZONE], now=NOW
     )
     assert [a["id"] for a in mine] == ["test.orange.wind", "test.yellow.fog.polygon"]
-    only_poly = alerts_for(
-        warnings, latitude=NERIVA_LAT, longitude=NERIVA_LON, zones=[], now=NOW
-    )
+    only_poly = alerts_for(warnings, latitude=NERIVA_LAT, longitude=NERIVA_LON, zones=[], now=NOW)
     assert [a["id"] for a in only_poly] == ["test.yellow.fog.polygon"]
     assert alerts_for(warnings, latitude=50.0, longitude=30.0, zones=[], now=NOW) == []
-    far = alerts_for(
-        warnings, latitude=50.0, longitude=30.0, zones=["XX000"], now=NOW
-    )
+    far = alerts_for(warnings, latitude=50.0, longitude=30.0, zones=["XX000"], now=NOW)
     assert far == []
 
 
 def test_zone_only_match_does_not_need_coordinates():
     warnings = parse_feed(es_atom())
-    mine = alerts_for(
-        warnings, latitude=None, longitude=None, zones=[NERIVA_ZONE], now=NOW
-    )
+    mine = alerts_for(warnings, latitude=None, longitude=None, zones=[NERIVA_ZONE], now=NOW)
     assert [a["id"] for a in mine] == ["test.orange.wind"]
 
 
 def test_expired_and_far_ahead_are_not_returned():
     warnings = parse_feed(es_atom())
-    ids = {w["id"] for w in alerts_for(
-        warnings, latitude=NERIVA_LAT, longitude=NERIVA_LON, zones=[NERIVA_ZONE], now=NOW
-    )}
+    ids = {
+        w["id"]
+        for w in alerts_for(
+            warnings, latitude=NERIVA_LAT, longitude=NERIVA_LON, zones=[NERIVA_ZONE], now=NOW
+        )
+    }
     assert "test.over" not in ids
     assert "test.yellow.rain.later" not in ids
     assert "test.red.elsewhere" not in ids
