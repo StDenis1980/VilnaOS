@@ -322,4 +322,3 @@ def test_must_and_forbid_lists_are_stems():
             for stem in task.checks.get(key, []):
                 assert isinstance(stem, str) and stem, task.id
                 assert len(stem) <= 40, (task.id, stem)
-
