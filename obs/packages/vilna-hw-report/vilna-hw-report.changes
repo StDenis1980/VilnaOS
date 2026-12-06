@@ -1,4 +1,14 @@
 -------------------------------------------------------------------
+Sat Dec  5 23:50:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.2: found on the first real laptop: the summary line names PCI
+  devices only; a USB camera shows its kernel driver (uvcvideo); a
+  fingerprint sensor is not called driverless (it works through
+  libusb) and is not called unsupported on the word of the libfprint
+  list that systemd ships, which can be older than libfprint; a card
+  reader in that list is no longer shown as a fingerprint sensor
+
+-------------------------------------------------------------------
 Fri Dec  4 10:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - First package, 0.1: vilna-hw-report shows the hardware of the

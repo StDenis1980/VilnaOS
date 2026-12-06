@@ -6,7 +6,7 @@
 #
 
 Name:           patterns-vilna
-Version:        0.23
+Version:        0.24
 Release:        0
 Summary:        Patterns for Vilna OS
 License:        GPL-3.0-or-later
@@ -321,6 +321,7 @@ Requires:       health-checker-plugins-MicroOS
 Requires:       hplip-hpijs
 Requires:       libvulkan_intel
 Requires:       libvulkan_radeon
+Requires:       libvulkan_nouveau
 Requires:       nautilus-extension-seahorse
 Requires:       sdbootutil-snapper
 # The first boot seals the disk key in the TPM (sdbootutil-enroll.service),
