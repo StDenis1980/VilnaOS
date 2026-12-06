@@ -7,6 +7,7 @@ import json
 from urllib.parse import parse_qsl, urlsplit
 
 import pytest
+
 from vilna_mcp_weather.geocode import (
     ALLOWED_HOST,
     CAPITALS,
