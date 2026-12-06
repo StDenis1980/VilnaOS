@@ -125,6 +125,14 @@ def laptop(root: Path, fingerprint: tuple[str, str] = ("06cb", "00bd"), secure_b
     )
     usb(root, "3-9", fingerprint[0], fingerprint[1], "Prometheus MIS Touch Fingerprint Reader")
     usb(root, "3-5", "05c8", "0b04", "HD User Facing")
+    # The camera's kernel driver is bound to the USB interface behind the video node.
+    iface_dev = root / "sys/bus/usb/devices/3-5:1.0"
+    drv = root / "sys/bus/usb/drivers/uvcvideo"
+    drv.mkdir(parents=True)
+    iface_dev.mkdir(parents=True)
+    os.symlink(drv, iface_dev / "driver")
+    write(root / "sys/class/video4linux/video0/name", "HD User Facing: HD User Facing\n")
+    os.symlink(iface_dev, root / "sys/class/video4linux/video0/device")
     write(root / "usr/lib/udev/hwdb.d/60-autosuspend-fingerprint-reader.hwdb", FPRINT_HWDB)
     write(root / "usr/share/hwdata/pci.ids", PCI_IDS)
 
@@ -179,7 +187,7 @@ class HwReportTest(unittest.TestCase):
             "NPU: Advanced Micro Devices, Inc. [AMD] Strix/Krackan/Strix Halo Neural Processing Unit (1022:17f0, no driver)",
             text,
         )
-        no_driver = text.split("Devices without a driver:")[1]
+        no_driver = text.split("PCI devices without a driver:")[1]
         self.assertIn("1022:17f0", no_driver)
         self.assertNotIn("8086:a706", no_driver)
 
@@ -189,7 +197,24 @@ class HwReportTest(unittest.TestCase):
 
     def test_unsupported_fingerprint_sensor_is_said_so(self) -> None:
         laptop(self.root, fingerprint=("04f3", "0c4b"))
-        self.assertIn("known to libfprint as unsupported", run(self.root))
+        self.assertIn("listed as unsupported by the main libfprint", run(self.root))
+
+    def test_usb_camera_shows_its_kernel_driver_and_sensor_is_not_called_driverless(self) -> None:
+        laptop(self.root)
+        text = run(self.root)
+        camera = next(line for line in text.splitlines() if line.startswith("Camera:"))
+        self.assertIn("driver uvcvideo", camera)
+        sensor = next(line for line in text.splitlines() if line.startswith("Fingerprint sensor:"))
+        self.assertNotIn("no driver", sensor)
+
+    def test_card_reader_in_the_unsupported_list_is_not_a_fingerprint_sensor(self) -> None:
+        laptop(self.root)
+        usb(self.root, "3-7", "0bda", "0129", "USB2.0-CRW")
+        write(
+            self.root / "usr/lib/udev/hwdb.d/60-autosuspend-fingerprint-reader.hwdb",
+            FPRINT_HWDB + "usb:v0BDAp0129*\n ID_AUTOSUSPEND=1\n",
+        )
+        self.assertNotIn("USB2.0-CRW", run(self.root))
 
     def test_secure_boot_off(self) -> None:
         laptop(self.root, secure_boot=0)
@@ -198,7 +223,7 @@ class HwReportTest(unittest.TestCase):
     def test_empty_machine_does_not_crash(self) -> None:
         text = run(self.root)
         self.assertIn("TPM: none found", text)
-        self.assertIn("Every device has a driver.", text)
+        self.assertIn("Every PCI device has a driver.", text)
         data = json.loads(run(self.root, "--json"))
         self.assertEqual(data["devices"], [])
 

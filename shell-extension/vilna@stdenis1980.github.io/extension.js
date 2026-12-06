@@ -9,7 +9,9 @@
 //    the sound theme, one notification after an automatic rollback of an update,
 //    the dock button «Show Apps» named «Apps», «Програми» (appsButton.js));
 //  - unlock-dialog: kept enabled while the screen is locked, so the
-//    password field of the lock screen gets the Latin layout too;
+//    password field of the lock screen gets the Latin layout too; the
+//    Gloxi panel (with its chat) and the desktop widgets are stopped
+//    while locked and come back on unlock;
 //  - in every mode: the fingerprint hint of the login and lock screens
 //    as one sentence, «Enter your password or place your finger on the
 //    sensor» (loginHint.js);
@@ -47,6 +49,7 @@ export default class VilnaExtension extends Extension {
         this._loginHint = new LoginHint();
         this._loginHint.enable();
         this._userParts = null;
+        this._privateParts = null;
         this._loginUser = null;
         this._sessionId = Main.sessionMode.connect('updated', () => this._syncSessionMode());
         this._syncSessionMode();
@@ -57,6 +60,7 @@ export default class VilnaExtension extends Extension {
         // screen is locked it stays enabled (unlock-dialog).
         Main.sessionMode.disconnect(this._sessionId);
         this._sessionId = 0;
+        this._stopPrivateParts();
         this._stopUserParts();
         this._loginUser?.disable();
         this._loginUser = null;
@@ -76,6 +80,14 @@ export default class VilnaExtension extends Extension {
             this._startUserParts();
         else if (greeter && this._userParts)
             this._stopUserParts();
+        // What shows the person's own things (the Gloxi panel with its chat,
+        // the desktop widgets) is not shown on the lock screen: it is
+        // stopped while locked and started again on unlock.
+        const private_ = !greeter && !Main.sessionMode.isLocked;
+        if (private_ && !this._privateParts)
+            this._startPrivateParts();
+        else if (!private_ && this._privateParts)
+            this._stopPrivateParts();
         if (greeter && !this._loginUser) {
             this._loginUser = new LoginUser(this._settings);
             this._loginUser.enable();
@@ -85,12 +97,26 @@ export default class VilnaExtension extends Extension {
         }
     }
 
-    _startUserParts() {
+    _startPrivateParts() {
         const dock = new Dock(this._settings, this.dir);
+        this._privateParts = [
+            dock,
+            new Widgets(this._settings, () => this.openPreferences(), this.dir, text => dock.ask(text)),
+        ];
+        for (const part of this._privateParts)
+            part.enable();
+    }
+
+    _stopPrivateParts() {
+        for (const part of (this._privateParts ?? []).reverse())
+            part.disable();
+        this._privateParts = null;
+    }
+
+    _startUserParts() {
         this._userParts = [
             new KeepAbove(this._settings),
             new PanelPlacement(this._settings),
-            dock,
             new VilnaShellService(this._settings),
             new VpnOffer(this._settings),
             new RollbackNotice(this._settings),
@@ -103,7 +129,6 @@ export default class VilnaExtension extends Extension {
             new Wobble(this._settings),
             new Sounds(this._settings),
             new WidgetLook(this._settings),
-            new Widgets(this._settings, () => this.openPreferences(), this.dir, text => dock.ask(text)),
         ];
         for (const part of this._userParts)
             part.enable();

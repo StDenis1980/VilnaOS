@@ -134,9 +134,7 @@ class Settings:
     # bm25: gloxi.toolpick, the default since it was measured with the model
     # (PR #278); stems: the earlier built-in score, kept as a fallback.
     tools_picker: str = "bm25"
-    # help: on since the measurement of 5.12 (vilna-help 23 -> 58 of 70, honesty
-    # within the spread); language_hint: off until measured again. See
-    # gloxi.chat.extras.
+    # Both off until measured with the model (wave 7): see gloxi.chat.extras.
     chat_help: str = "inline"
     chat_language_hint: str = "off"
     chat_live_data: str = "honest"

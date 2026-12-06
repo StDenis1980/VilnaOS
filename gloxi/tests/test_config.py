@@ -140,17 +140,15 @@ def test_unreadable_or_empty_local_key_is_a_config_error(tmp_path):
         load_settings(env=env)
 
 
-def test_chat_help_is_on_and_language_hint_off_by_default(tmp_path):
+def test_chat_help_is_on_and_language_hint_off_until_turned_on(tmp_path):
     path = tmp_path / "c.toml"
     settings = load_settings(path, env={})
     assert (settings.chat_help, settings.chat_language_hint) == ("inline", "off")
-    path.write_text('[chat]\nhelp = "off"\n')
-    assert load_settings(path, env={}).chat_help == "off"
-    path.write_text('[chat]\nhelp = "inline"\nlanguage_hint = "inline"\n')
+    path.write_text('[chat]\nhelp = "off"\nlanguage_hint = "inline"\n')
     settings = load_settings(path, env={})
-    assert (settings.chat_help, settings.chat_language_hint) == ("inline", "inline")
-    env = {"GLOXI_CHAT_HELP": "off"}
-    assert load_settings(path, env=env).chat_help == "off"
+    assert (settings.chat_help, settings.chat_language_hint) == ("off", "inline")
+    env = {"GLOXI_CHAT_HELP": "inline"}
+    assert load_settings(path, env=env).chat_help == "inline"
 
 
 @pytest.mark.parametrize("line", ['help = "always"', "language_hint = true", "help = 1"])
