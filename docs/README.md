@@ -27,3 +27,4 @@
 - Образ і установник: [`composition.md`](../image/docs/composition.md), [`installer.md`](../image/docs/installer.md).
 - Копії: [`design.md`](../backup/docs/design.md).
 - Сервер звітів: [`protocol.md`](../reports/docs/protocol.md), [`deploy.md`](../reports/docs/deploy.md), [`operations.md`](../reports/docs/operations.md).
+- SearXNG на VPS (шаблони, хвиля 8): [`../infra/searxng/README.md`](../infra/searxng/README.md).

@@ -1,0 +1,48 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# SearXNG limiter / bot-detection for a private Vilna instance (D139).
+# Only the values we change or must state are set; the rest stay at
+# upstream defaults (https://docs.searxng.org/admin/searx.limiter.html).
+#
+# Place this file next to settings.yml (compose mounts core-config/ at
+# /etc/searxng/). No real addresses. Documentation ranges (RFC 5737 /
+# RFC 3849) appear only in comments as examples to replace on the host.
+
+[botdetection]
+
+ipv4_prefix = 32
+ipv6_prefix = 48
+
+# nginx on the host is the only trusted proxy. Do not add every private
+# range: a client could then spoof X-Forwarded-For.
+trusted_proxies = [
+  '127.0.0.0/8',
+  '::1',
+]
+
+[botdetection.ip_limit]
+
+filter_link_local = false
+# Public-instance check (link token). Off: this is not a public instance.
+link_token = false
+
+[botdetection.ip_lists]
+
+block_ip = []
+
+# IPs on this list skip the limiter (upstream docs). Localhost is listed
+# so checks from the host are not blocked. Add the trusted client
+# networks on the host — the same networks nginx allows for format=json.
+# Upstream default for API requests (format != html) is 4 per hour per
+# IP, a constant in SearXNG, not a key in this file. Without pass_ip,
+# the Gloxi client will hit that ceiling.
+pass_ip = [
+  '127.0.0.0/8',
+  '::1',
+  # '192.0.2.0/24',       # TEST-NET-1; replace with a trusted IPv4 net
+  # '198.51.100.0/24',    # TEST-NET-2; another placeholder
+  # '2001:db8::/32',      # documentation IPv6; replace on the host
+]
+
+# Do not grant the SearXNG project's own scanners unlimited access.
+pass_searxng_org = false
