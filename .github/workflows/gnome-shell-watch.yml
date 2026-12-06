@@ -1,0 +1,40 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Watches GNOME Shell of openSUSE Tumbleweed, the one Vilna's updates bring
+# (tools/check_gnome_shell.py). Every day: the code Vilna depends on is still
+# there, and the watched files are the reviewed ones. A red run means GNOME
+# Shell changed, and GitHub tells Denys by mail. On a pull request that
+# touches the extension only the dependencies are checked, so that an update
+# upstream does not turn unrelated work red.
+name: GNOME Shell watch
+
+on:
+  schedule:
+    - cron: "41 5 * * *"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "shell-extension/**"
+      - "tools/check_gnome_shell.py"
+      - "tools/gnome_shell_baseline.json"
+      - ".github/workflows/gnome-shell-watch.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  tumbleweed:
+    runs-on: ubuntu-latest
+    container: opensuse/tumbleweed
+    steps:
+      - name: Install GNOME Shell
+        run: >
+          zypper -n --gpg-auto-import-keys install --no-recommends
+          git tar gzip python3 glib2-tools gnome-shell
+      - uses: actions/checkout@v4
+      - name: What Vilna depends on is still in GNOME Shell
+        run: |
+          baseline=
+          if [ "$GITHUB_EVENT_NAME" != pull_request ]; then baseline=--baseline; fi
+          python3 tools/check_gnome_shell.py $baseline \
+            --library /usr/lib64/gnome-shell/libshell-*.so \
+            --version "$(rpm -q --qf '%{VERSION}-%{RELEASE}' gnome-shell)"
