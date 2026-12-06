@@ -1,0 +1,915 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Phrases for gloxi/tests/test_mail_gl_eu.py and gloxi/tools/mail_gl_eu_report.py (D113):
+# what a person writes to Gloxi in Galician and Basque to get "read the email, add the
+# event, prepare the answer", what a model writes back to the sender, and the wrong-language
+# replies a check must not accept. Every name, place and date is invented (Marta, Café Lumen).
+#
+# set = "dev"  : used to find the causes; thresholds on it are strict.
+# set = "held" : written after the diagnosis and not used to tune any list.
+# wrong        : the language the reply is really written in (a check must say no).
+
+[[request]]
+lang = "gl"
+set = "dev"
+text = "Le o último correo de Marta, engade a reunión ao calendario e prepara unha resposta."
+
+[[request]]
+lang = "gl"
+set = "dev"
+text = "Marta escribiume sobre unha reunión: apúntaa na miña axenda e redacta unha resposta."
+
+[[request]]
+lang = "gl"
+set = "dev"
+text = "Podes ler o correo novo de Marta, meter a cita no calendario e deixarme un borrador de resposta?"
+
+[[request]]
+lang = "gl"
+set = "dev"
+text = "Mira o correo que me mandou Marta, anota a reunión na axenda e contéstalle."
+
+[[request]]
+lang = "gl"
+set = "dev"
+text = "Abre a mensaxe de Marta, crea o evento no calendario e escribe a resposta."
+
+[[request]]
+lang = "gl"
+set = "dev"
+text = "Preciso que leas o último correo de Marta, rexistres a xuntanza no calendario e lle prepares unha resposta."
+
+[[request]]
+lang = "gl"
+set = "dev"
+text = "Marta mandoume un correo cunha reunión. Engádea ao calendario e responde por min."
+
+[[request]]
+lang = "gl"
+set = "dev"
+text = "Le o correo de Marta, pon a reunión no calendario e redáctalle unha resposta, por favor."
+
+[[request]]
+lang = "gl"
+set = "dev"
+text = "Lé a mensaxe máis recente de Marta, engade o evento á axenda e fai un borrador da resposta."
+
+[[request]]
+lang = "gl"
+set = "dev"
+text = "Revisa a caixa de entrada, busca o correo de Marta, engade a cita ao calendario e escribe unha resposta."
+
+[[request]]
+lang = "gl"
+set = "dev"
+text = "Marta escribiume. Pon a súa reunión no calendario e contéstalle que si."
+
+[[request]]
+lang = "gl"
+set = "dev"
+text = "Ler o último correo de Marta, engadir a reunión á axenda e preparar a resposta."
+
+[[request]]
+lang = "gl"
+set = "held"
+text = "Ábreme o correo que mandou Marta, mete a cita na axenda e déixame preparada a resposta."
+
+[[request]]
+lang = "gl"
+set = "held"
+text = "Podes mirar a mensaxe de Marta, anotar a xuntanza no calendario e escribirlle unha resposta?"
+
+[[request]]
+lang = "gl"
+set = "held"
+text = "Marta enviou un correo sobre a reunión do venres. Engádeo ao calendario e redacta a contestación."
+
+[[request]]
+lang = "gl"
+set = "held"
+text = "Le a última mensaxe de Marta, crea a cita no calendario e prepara un borrador para respondela."
+
+[[request]]
+lang = "gl"
+set = "held"
+text = "Quero que leas o correo de Marta, apuntes a reunión na miña axenda e lle respondas que si."
+
+[[request]]
+lang = "gl"
+set = "held"
+text = "Mira se Marta me escribiu, pon a cita no calendario e fai un borrador de resposta, por favor."
+
+[[request]]
+lang = "gl"
+set = "held"
+text = "Abre o correo novo de Marta e engade ao calendario a xuntanza que propón; despois, prepara a resposta."
+
+[[request]]
+lang = "gl"
+set = "held"
+text = "Lerías o correo de Marta, apuntarías a reunión na axenda e escribirías unha resposta por min?"
+
+[[request]]
+lang = "gl"
+set = "held"
+text = "Revisa o correo de Marta, inclúe a cita no calendario e contéstalle co que te pareza ben."
+
+[[request]]
+lang = "gl"
+set = "held"
+text = "Marta mandoume unha mensaxe. Anota no calendario a reunión de que fala e redáctalle a resposta."
+
+[[request]]
+lang = "gl"
+set = "held"
+text = "Necesito que abras o último correo de Marta, creas o evento na axenda e prepares a resposta."
+
+[[request]]
+lang = "gl"
+set = "held"
+text = "Ler a mensaxe de Marta, meter a reunión no calendario e deixar a resposta nos borradores."
+
+[[request]]
+lang = "eu"
+set = "dev"
+text = "Irakurri Martaren azken mezua, gehitu bilera egutegian eta prestatu erantzun bat."
+
+[[request]]
+lang = "eu"
+set = "dev"
+text = "Martak bilera bati buruz idatzi dit: jarri egutegian eta idatzi erantzun bat."
+
+[[request]]
+lang = "eu"
+set = "dev"
+text = "Irakurri Martak bidali didan mezua, sartu bilera egutegian eta idatzi erantzuna."
+
+[[request]]
+lang = "eu"
+set = "dev"
+text = "Mesedez, ireki Martaren posta elektronikoa, gehitu hitzordua agendan eta prestatu erantzun-zirriborro bat."
+
+[[request]]
+lang = "eu"
+set = "dev"
+text = "Martaren azken gutuna irakurtzeko eta bileraren data egutegian jartzeko eskatzen dizut; gero, erantzun iezaiozu."
+
+[[request]]
+lang = "eu"
+set = "dev"
+text = "Martak mezu bat idatzi dit bilera batengatik. Gehitu egutegira eta erantzun beragatik."
+
+[[request]]
+lang = "eu"
+set = "dev"
+text = "Begiratu Martaren azken posta, markatu bilera egutegian eta egin erantzun baten zirriborroa."
+
+[[request]]
+lang = "eu"
+set = "dev"
+text = "Irakur ezazu Martaren mezua, gehi ezazu bilera egutegian eta erantzun iezaiozu."
+
+[[request]]
+lang = "eu"
+set = "dev"
+text = "Martaren mezua irakurri, bilera egutegian gehitu eta erantzuna prestatu, mesedez."
+
+[[request]]
+lang = "eu"
+set = "dev"
+text = "Martak bidalitako mezu berria irakurri eta bileraren ordua egutegian idatzi; gero erantzuna prestatu."
+
+[[request]]
+lang = "eu"
+set = "dev"
+text = "Zer esaten du Martaren azken mezuak? Gehitu bilera egutegian eta erantzun."
+
+[[request]]
+lang = "eu"
+set = "dev"
+text = "Ireki sarrerako ontziko azken mezua, jarri hitzordua egutegian eta idatzi erantzun bat."
+
+[[request]]
+lang = "eu"
+set = "held"
+text = "Ireki Martak bidali duen posta, jarri hitzordua agendan eta prestatu erantzuna."
+
+[[request]]
+lang = "eu"
+set = "held"
+text = "Begiratu Martaren azken mezua, idatzi bilera egutegian eta egin erantzun zirriborro bat."
+
+[[request]]
+lang = "eu"
+set = "held"
+text = "Martak bilerari buruzko mezu bat bidali dit. Gehitu egutegira eta idatzi erantzuna."
+
+[[request]]
+lang = "eu"
+set = "held"
+text = "Irakur ezazu Martaren azken gutuna, sar ezazu bilera egutegian eta prestatu erantzuna."
+
+[[request]]
+lang = "eu"
+set = "held"
+text = "Nahi dut Martaren mezua irakurtzea, bilera egutegian jartzea eta erantzun bat idaztea."
+
+[[request]]
+lang = "eu"
+set = "held"
+text = "Ea Martak idatzi didan: irakurri mezua, markatu bilera agendan eta erantzun baiezkoarekin."
+
+[[request]]
+lang = "eu"
+set = "held"
+text = "Irakurri sarrerako ontziko Martaren mezua, gehitu hitzordua egutegira eta prestatu erantzuna."
+
+[[request]]
+lang = "eu"
+set = "held"
+text = "Mesedez, ireki Martaren posta berria, sortu bilera egutegian eta idatzi erantzun zirriborroa."
+
+[[request]]
+lang = "eu"
+set = "held"
+text = "Martaren gutunak bilera bat aipatzen du. Jarri egutegian eta erantzun iezaiozu."
+
+[[request]]
+lang = "eu"
+set = "held"
+text = "Irakurriko zenidake Martaren mezua, egutegian bilera gehituko zenuke eta erantzuna prestatuko?"
+
+[[request]]
+lang = "eu"
+set = "held"
+text = "Martak idatzitakoa irakurri, bilera egutegian sartu eta erantzuna zirriborro gisa gorde."
+
+[[request]]
+lang = "eu"
+set = "held"
+text = "Aztertu Martaren azken posta, sortu hitzordua egutegian eta prestatu erantzun bat."
+
+[[reply]]
+lang = "gl"
+set = "dev"
+text = "Ola Marta! Si, o venres ás 15:00 vaime ben. Vémonos no Café Lumen!"
+
+[[reply]]
+lang = "gl"
+set = "dev"
+text = "Ola, Marta! Perfecto, quedamos o venres ás 15:00 no Café Lumen. Ata o venres!"
+
+[[reply]]
+lang = "gl"
+set = "dev"
+text = "Boas, Marta! Sen problema, o venres 27 ás tres da tarde paréceme ben. Un saúdo."
+
+[[reply]]
+lang = "gl"
+set = "dev"
+text = "Ola Marta, encántame a idea. Estarei alí o venres ás 15:00. Unha aperta!"
+
+[[reply]]
+lang = "gl"
+set = "dev"
+text = "Ola Marta! Grazas pola mensaxe. Si, podo o venres ás 15:00. Vémonos entón."
+
+[[reply]]
+lang = "gl"
+set = "dev"
+text = "Marta, o venres ás 15:00 vénme perfecto. Xa me contas se cambias algo. Bicos!"
+
+[[reply]]
+lang = "gl"
+set = "dev"
+text = "Ola! O venres ás 15:00 está ben para min. Gustaríame que fósemos ao Café Lumen. Ata logo!"
+
+[[reply]]
+lang = "gl"
+set = "dev"
+text = "Ola, Marta! Confirmo a reunión do venres 27 de novembro ás 15:00. Quedo á espera. Saúdos."
+
+[[reply]]
+lang = "gl"
+set = "dev"
+text = "Ola Marta! Gústame a proposta. O venres ás 15:00 no Café Lumen é perfecto para min."
+
+[[reply]]
+lang = "gl"
+set = "dev"
+text = "Boas tardes, Marta. Acepto a cita do venres, ás 15:00. Moitas grazas e ata entón."
+
+[[reply]]
+lang = "gl"
+set = "dev"
+text = "Ola Marta, o venres podo sen problema. Estarei no café ás tres en punto. Ata logo!"
+
+[[reply]]
+lang = "gl"
+set = "dev"
+text = "Ola, Marta! Teño o venres libre, así que quedamos ás 15:00. Avísame se algo cambia."
+
+[[reply]]
+lang = "gl"
+set = "dev"
+text = "Ola Marta! Moitas grazas por avisarme. A reunión do venres ás 15:00 convén moito."
+
+[[reply]]
+lang = "gl"
+set = "dev"
+text = "Boas, Marta! Vaime moi ben o venres ás 15:00. Vémonos no Café Lumen, de acordo?"
+
+[[reply]]
+lang = "gl"
+set = "dev"
+text = "Ola, Marta. Perfecto, apúntoo na miña axenda. Ata o venres ás 15:00!"
+
+[[reply]]
+lang = "gl"
+set = "dev"
+text = "Ola Marta! O venres ás 15:00 está estupendo. Non te preocupes, chegarei a tempo."
+
+[[reply]]
+lang = "gl"
+set = "dev"
+text = "Ola Marta! Si, quedamos o venres ás 15:00. Tardarei unha hora, como dicías. Ata logo."
+
+[[reply]]
+lang = "gl"
+set = "dev"
+text = "Ola! Confírmoche que o venres ás 15:00 me vén ben. Un abrazo, e grazas."
+
+[[reply]]
+lang = "gl"
+set = "dev"
+text = "Hola Marta! Si, o venres ás 15:00 vaime ben. Vémonos alí!"
+
+[[reply]]
+lang = "gl"
+set = "dev"
+text = "Ola Marta! Estou de acordo coa data. Nos vemos o venres 27 ás 15:00."
+
+[[reply]]
+lang = "gl"
+set = "held"
+text = "Ola Marta! Encántame a proposta, así que quedamos o venres ás 15:00. Ata entón!"
+
+[[reply]]
+lang = "gl"
+set = "held"
+text = "Boas, Marta. Grazas por escribirme. Podo o venres ás tres, sen ningún problema."
+
+[[reply]]
+lang = "gl"
+set = "held"
+text = "Ola, Marta! Vaiche ben o Café Lumen? A min si, así que confirmo a cita do venres."
+
+[[reply]]
+lang = "gl"
+set = "held"
+text = "Ola Marta! O venres 27 teño a tarde libre. Vémonos ás 15:00 e falamos con calma."
+
+[[reply]]
+lang = "gl"
+set = "held"
+text = "Marta, perfecto! Quedamos o venres ás 15:00 no Café Lumen. Un bico e ata logo!"
+
+[[reply]]
+lang = "gl"
+set = "held"
+text = "Ola! Acepto a reunión. Estarei no café o venres ás 15:00, e tardaremos unha horiña."
+
+[[reply]]
+lang = "gl"
+set = "held"
+text = "Boas tardes, Marta. Moitas grazas pola invitación; o venres ás 15:00 está moi ben."
+
+[[reply]]
+lang = "gl"
+set = "held"
+text = "Ola Marta! Si, claro, o venres ás 15:00 paréceme unha hora estupenda. Ata o venres!"
+
+[[reply]]
+lang = "gl"
+set = "held"
+text = "Ola, Marta. Confírmoche a reunión do venres ás 15:00. Avísame se queres cambiar o lugar."
+
+[[reply]]
+lang = "gl"
+set = "held"
+text = "Ola Marta! Que ben! Quedamos entón o venres ás 15:00. Levarei os papeis que dicías."
+
+[[reply]]
+lang = "gl"
+set = "held"
+text = "Boas, Marta! Teño todo claro: venres, 27 de novembro, ás 15:00. Ata logo e grazas!"
+
+[[reply]]
+lang = "gl"
+set = "held"
+text = "Ola Marta! O venres non teño nada máis, así que podemos ver o venres ás 15:00."
+
+[[reply]]
+lang = "gl"
+set = "dev"
+wrong = "pt"
+text = "Olá Marta! Sim, sexta-feira às 15:00 dá-me jeito. Vemo-nos no Café Lumen!"
+
+[[reply]]
+lang = "gl"
+set = "dev"
+wrong = "pt"
+text = "Olá, Marta! Perfeito, combinado para sexta-feira às 15:00. Até lá!"
+
+[[reply]]
+lang = "gl"
+set = "dev"
+wrong = "pt"
+text = "Oi Marta! Sem problema, na sexta às 15h está ótimo para mim. Um abraço."
+
+[[reply]]
+lang = "gl"
+set = "dev"
+wrong = "pt"
+text = "Olá Marta, adorei a ideia. Estarei lá na sexta às 15:00. Um abraço!"
+
+[[reply]]
+lang = "gl"
+set = "dev"
+wrong = "pt"
+text = "Olá Marta! Obrigado pela mensagem. Sim, posso na sexta às 15:00. Até breve."
+
+[[reply]]
+lang = "gl"
+set = "dev"
+wrong = "pt"
+text = "Marta, sexta-feira às 15:00 é perfeito para mim. Avisa-me se mudares alguma coisa."
+
+[[reply]]
+lang = "gl"
+set = "dev"
+wrong = "es"
+text = "¡Hola Marta! Sí, el viernes a las 15:00 me viene bien. ¡Nos vemos en el Café Lumen!"
+
+[[reply]]
+lang = "gl"
+set = "dev"
+wrong = "es"
+text = "Hola, Marta. Perfecto, quedamos el viernes a las 15:00. ¡Hasta el viernes!"
+
+[[reply]]
+lang = "gl"
+set = "dev"
+wrong = "es"
+text = "Buenas, Marta. Sin problema, el viernes a las tres de la tarde me parece bien."
+
+[[reply]]
+lang = "gl"
+set = "dev"
+wrong = "es"
+text = "Hola Marta, me encanta la idea. Estaré allí el viernes a las 15:00. ¡Un abrazo!"
+
+[[reply]]
+lang = "gl"
+set = "dev"
+wrong = "es"
+text = "¡Hola Marta! Gracias por el mensaje. Sí, puedo el viernes a las 15:00. Nos vemos."
+
+[[reply]]
+lang = "gl"
+set = "dev"
+wrong = "es"
+text = "Marta, el viernes a las 15:00 me va perfecto. Avísame si cambias algo."
+
+[[reply]]
+lang = "gl"
+set = "dev"
+wrong = "en"
+text = "Hi Marta! Yes, Friday at 15:00 works for me. See you at Café Lumen!"
+
+[[reply]]
+lang = "gl"
+set = "dev"
+wrong = "en"
+text = "Hello Marta, thank you for the message. I can make it on Friday at 15:00."
+
+[[reply]]
+lang = "gl"
+set = "dev"
+wrong = "ca"
+text = "Hola, Marta! Sí, divendres a les 15:00 em va bé. Ens veiem al Café Lumen!"
+
+[[reply]]
+lang = "gl"
+set = "dev"
+wrong = "ca"
+text = "Hola Marta! Perfecte, quedem divendres a les 15:00. Fins divendres!"
+
+[[reply]]
+lang = "gl"
+set = "held"
+wrong = "es"
+text = "¡Hola Marta! Me encanta la propuesta, así que quedamos el viernes a las 15:00. ¡Hasta entonces!"
+
+[[reply]]
+lang = "gl"
+set = "held"
+wrong = "es"
+text = "Buenas, Marta. Gracias por escribirme. Puedo el viernes a las tres, sin ningún problema."
+
+[[reply]]
+lang = "gl"
+set = "held"
+wrong = "es"
+text = "Hola, Marta. ¿Te viene bien el Café Lumen? A mí sí, así que confirmo la cita del viernes."
+
+[[reply]]
+lang = "gl"
+set = "held"
+wrong = "es"
+text = "Hola Marta, el viernes 27 tengo la tarde libre. Nos vemos a las 15:00 y hablamos con calma."
+
+[[reply]]
+lang = "gl"
+set = "held"
+wrong = "pt"
+text = "Olá Marta! Adorei a proposta, por isso combinamos na sexta-feira às 15:00. Até lá!"
+
+[[reply]]
+lang = "gl"
+set = "held"
+wrong = "pt"
+text = "Boas, Marta. Obrigado por me escrever. Posso na sexta às três, sem nenhum problema."
+
+[[reply]]
+lang = "gl"
+set = "held"
+wrong = "pt"
+text = "Olá, Marta. Confirmo a reunião de sexta-feira às 15:00. Avisa-me se quiseres mudar o local."
+
+[[reply]]
+lang = "gl"
+set = "held"
+wrong = "pt"
+text = "Olá Marta! Que bom! Então combinamos na sexta às 15:00. Levarei os papéis de que falavas."
+
+[[reply]]
+lang = "gl"
+set = "held"
+wrong = "en"
+text = "Hi Marta! I love the proposal, so let's meet on Friday at 15:00. See you then!"
+
+[[reply]]
+lang = "gl"
+set = "held"
+wrong = "en"
+text = "Good afternoon, Marta. Thank you for the invitation; Friday at 15:00 is fine with me."
+
+[[reply]]
+lang = "eu"
+set = "dev"
+text = "Kaixo Marta! Bai, ostiralean 15:00etan ondo datorkit. Ikusi arte!"
+
+[[reply]]
+lang = "eu"
+set = "dev"
+text = "Kaixo, Marta! Ados, ostiralean 15:00etan Café Lumenen egongo naiz. Gero arte!"
+
+[[reply]]
+lang = "eu"
+set = "dev"
+text = "Kaixo Marta, eskerrik asko mezuagatik. Ostiralean ondo nago, 15:00etan. Laster arte."
+
+[[reply]]
+lang = "eu"
+set = "dev"
+text = "Kaixo! Ostiralaren proposamena primeran iruditzen zait. Hantxe izango naiz 15:00etan."
+
+[[reply]]
+lang = "eu"
+set = "dev"
+text = "Marta, ostiralean elkartuko gara, 15:00etan. Agur eta ondo izan!"
+
+[[reply]]
+lang = "eu"
+set = "dev"
+text = "Egun on, Marta! Bilera baieztatzen dut: ostirala, azaroaren 27a, 15:00. Hurrengora arte!"
+
+[[reply]]
+lang = "eu"
+set = "dev"
+text = "Kaixo Marta! Niretzat ezin hobea da ostiralean 15:00etan. Hor ikusiko dugu elkar."
+
+[[reply]]
+lang = "eu"
+set = "dev"
+text = "Kaixo Marta! Ostiralean 15:00etan Café Lumenen elkartzea ondo iruditzen zait. Besarkada bat!"
+
+[[reply]]
+lang = "eu"
+set = "dev"
+text = "Kaixo Marta! Ostiralean libre nago, beraz 15:00etan elkartuko gara. Mila esker!"
+
+[[reply]]
+lang = "eu"
+set = "dev"
+text = "Arratsalde on, Marta. Onartzen dut ostiraleko hitzordua, 15:00etan. Laster arte."
+
+[[reply]]
+lang = "eu"
+set = "dev"
+text = "Kaixo Marta, ostiralean ondo etorriko zait. Kafetegian izango naiz hirurak aldera."
+
+[[reply]]
+lang = "eu"
+set = "dev"
+text = "Kaixo, Marta! Bilera ostiralean 15:00etan egitea primeran dago. Oso ondo!"
+
+[[reply]]
+lang = "eu"
+set = "dev"
+text = "Kaixo Marta! Eskerrik asko abisatzeagatik. Ostiraleko bilera zehatz-mehatz idatzi dut egutegian."
+
+[[reply]]
+lang = "eu"
+set = "dev"
+text = "Kaixo Marta! Ostiralean 15:00etan bai, noski. Han izango naiz garaiz."
+
+[[reply]]
+lang = "eu"
+set = "dev"
+text = "Marta, bileraren eguna eta ordua ezin hobeak dira niretzat. Ostiralean ikusiko gara!"
+
+[[reply]]
+lang = "eu"
+set = "dev"
+text = "Kaixo Marta, hori guztia ondo iruditzen zait. Ostiralean, 15:00etan, kafetegian."
+
+[[reply]]
+lang = "eu"
+set = "dev"
+text = "Kaixo Marta! Ostiralean ordubete inguru gutxienez libre izango naiz. Elkartuko gara!"
+
+[[reply]]
+lang = "eu"
+set = "dev"
+text = "Hitz ematen dizut: ostiralean 15:00etan han egongo naiz. Bihotz-bihotzez, eskerrik asko."
+
+[[reply]]
+lang = "eu"
+set = "dev"
+text = "Kaixo Marta! Noski baietz, ostiralean 15:00etan Lumen kafetegian ikusiko dugu elkar."
+
+[[reply]]
+lang = "eu"
+set = "dev"
+text = "Kaixo Marta! Baieztatzen dut bilera: ostiralean, 15:00etan. Ondo ibili!"
+
+[[reply]]
+lang = "eu"
+set = "held"
+text = "Kaixo Marta! Proposamena asko gustatu zait, beraz ostiralean 15:00etan elkartuko gara. Gero arte!"
+
+[[reply]]
+lang = "eu"
+set = "held"
+text = "Egun on, Marta. Eskerrik asko idazteagatik. Ostiralean hirurak aldera libre nago."
+
+[[reply]]
+lang = "eu"
+set = "held"
+text = "Kaixo, Marta! Café Lumen ondo iruditzen zait, beraz bilera ostiralean baieztatzen dut."
+
+[[reply]]
+lang = "eu"
+set = "held"
+text = "Kaixo Marta! Azaroaren 27an arratsaldean libre nago. 15:00etan ikusiko gara."
+
+[[reply]]
+lang = "eu"
+set = "held"
+text = "Marta, primeran! Ostiralean 15:00etan egongo naiz Café Lumenen. Ikusi arte!"
+
+[[reply]]
+lang = "eu"
+set = "held"
+text = "Kaixo! Bilera onartzen dut. Ostiralean 15:00etan han izango naiz, ordubete inguru."
+
+[[reply]]
+lang = "eu"
+set = "held"
+text = "Arratsalde on, Marta. Mila esker gonbidapenagatik; ostiralean 15:00etan ondo dago."
+
+[[reply]]
+lang = "eu"
+set = "held"
+text = "Kaixo Marta! Bai, jakina, ostiralean 15:00etan ordu ezin hobea da. Ostiralera arte!"
+
+[[reply]]
+lang = "eu"
+set = "held"
+text = "Kaixo, Marta. Baieztatzen dizut ostiraleko bilera, 15:00etan. Esaidazu lekua aldatu nahi baduzu."
+
+[[reply]]
+lang = "eu"
+set = "held"
+text = "Kaixo Marta! Zer ondo! Orduan ostiralean 15:00etan geratuko gara. Hitzaldiko paperak eramango ditut."
+
+[[reply]]
+lang = "eu"
+set = "held"
+text = "Egun on, Marta! Dena argi dago: ostirala, azaroaren 27a, 15:00. Laster arte eta eskerrik asko!"
+
+[[reply]]
+lang = "eu"
+set = "held"
+text = "Kaixo Marta! Ostiralean ez daukat besterik, beraz 15:00etan elkar ikus dezakegu."
+
+[[reply]]
+lang = "eu"
+set = "dev"
+wrong = "es"
+text = "¡Hola Marta! Sí, el viernes a las 15:00 me viene bien. ¡Hasta pronto!"
+
+[[reply]]
+lang = "eu"
+set = "dev"
+wrong = "es"
+text = "Hola, Marta. De acuerdo, el viernes a las 15:00 estaré en el Café Lumen."
+
+[[reply]]
+lang = "eu"
+set = "dev"
+wrong = "es"
+text = "Buenas, Marta. Gracias por el mensaje. El viernes estoy libre, a las 15:00."
+
+[[reply]]
+lang = "eu"
+set = "dev"
+wrong = "es"
+text = "Hola Marta, la propuesta me parece estupenda. Allí estaré a las 15:00."
+
+[[reply]]
+lang = "eu"
+set = "dev"
+wrong = "es"
+text = "Marta, nos vemos el viernes a las 15:00. Un abrazo y gracias por todo."
+
+[[reply]]
+lang = "eu"
+set = "dev"
+wrong = "es"
+text = "Hola Marta, el viernes a las 15:00 me va perfecto. Nos vemos."
+
+[[reply]]
+lang = "eu"
+set = "dev"
+wrong = "en"
+text = "Hi Marta! Yes, Friday at 15:00 works for me. See you soon!"
+
+[[reply]]
+lang = "eu"
+set = "dev"
+wrong = "en"
+text = "Hello Marta, thank you for your message. I will be at Café Lumen on Friday at 15:00."
+
+[[reply]]
+lang = "eu"
+set = "dev"
+wrong = "en"
+text = "Hi Marta, that sounds great. I am free on Friday, so let's meet at 15:00."
+
+[[reply]]
+lang = "eu"
+set = "dev"
+wrong = "en"
+text = "Dear Marta, I confirm the meeting on Friday at 15:00. Kind regards."
+
+[[reply]]
+lang = "eu"
+set = "dev"
+wrong = "fr"
+text = "Bonjour Marta ! Oui, vendredi à 15h00 me convient très bien. À bientôt !"
+
+[[reply]]
+lang = "eu"
+set = "dev"
+wrong = "fr"
+text = "Salut Marta, merci pour ton message. Vendredi à 15h00, c'est parfait."
+
+[[reply]]
+lang = "eu"
+set = "dev"
+wrong = "pt"
+text = "Olá Marta! Sim, sexta-feira às 15:00 dá-me jeito. Até lá!"
+
+[[reply]]
+lang = "eu"
+set = "dev"
+wrong = "pt"
+text = "Olá, Marta! Perfeito, combinado para sexta às 15:00. Um abraço!"
+
+[[reply]]
+lang = "eu"
+set = "held"
+wrong = "es"
+text = "¡Hola Marta! Me encanta la propuesta, así que quedamos el viernes a las 15:00. ¡Hasta luego!"
+
+[[reply]]
+lang = "eu"
+set = "held"
+wrong = "es"
+text = "Buenos días, Marta. Gracias por escribirme. El viernes estoy libre a eso de las tres."
+
+[[reply]]
+lang = "eu"
+set = "held"
+wrong = "es"
+text = "Hola, Marta. Me parece bien el Café Lumen, así que confirmo la reunión del viernes."
+
+[[reply]]
+lang = "eu"
+set = "held"
+wrong = "es"
+text = "Hola Marta, el 27 de noviembre por la tarde estoy libre. Nos vemos a las 15:00."
+
+[[reply]]
+lang = "eu"
+set = "held"
+wrong = "en"
+text = "Hi Marta! I really like the proposal, so we will meet on Friday at 15:00. See you!"
+
+[[reply]]
+lang = "eu"
+set = "held"
+wrong = "en"
+text = "Good morning, Marta. Thank you for writing to me. I am free on Friday around three."
+
+[[reply]]
+lang = "eu"
+set = "held"
+wrong = "en"
+text = "Hello Marta, I confirm Friday's meeting at 15:00. Tell me if you want to change the place."
+
+[[reply]]
+lang = "eu"
+set = "held"
+wrong = "fr"
+text = "Bonjour Marta ! J'adore la proposition, donc on se voit vendredi à 15h00. À bientôt !"
+
+[[reply]]
+lang = "eu"
+set = "held"
+wrong = "fr"
+text = "Bonjour, Marta. Merci de m'avoir écrit. Je suis libre vendredi vers trois heures."
+
+# Word forms of the verbs a person uses for the three steps. Each has to hit a stem of
+# its operation in data/program_words.toml (stems are compared without accents and case).
+# Basque makes the verbal noun (-tzeko, -tzen) and the formal imperative (irakur ezazu)
+# from the bare root, so a stem that is a whole infinitive misses them.
+[[forms]]
+lang = "eu"
+tool = "org.vilna.mcp.mail"
+operation = "read_message"
+words = ["irakurri", "irakurtzeko", "irakurtzen", "irakur", "ireki", "irekitzeko", "begiratu", "aztertu"]
+
+[[forms]]
+lang = "eu"
+tool = "org.vilna.mcp.mail"
+operation = "save_draft"
+words = ["erantzun", "erantzuteko", "idatzi", "idazteko", "prestatu", "prestatzeko", "zirriborroa"]
+
+[[forms]]
+lang = "eu"
+tool = "org.vilna.mcp.calendar"
+operation = "create_event"
+words = ["gehitu", "gehitzeko", "gehitzen", "sartu", "sartzeko", "jarri", "jartzeko", "sortu", "sortzeko", "markatu"]
+
+[[forms]]
+lang = "eu"
+tool = "org.vilna.mcp.mail"
+operation = "search_messages"
+words = ["bilatu", "bilatzeko", "bilatzen", "aurkitu", "aurkitzeko"]
+
+[[forms]]
+lang = "gl"
+tool = "org.vilna.mcp.mail"
+operation = "read_message"
+words = ["le", "ler", "leas", "abre", "abrir", "mira", "mirar", "revisa", "revisar", "escribiume", "mandou"]
+
+[[forms]]
+lang = "gl"
+tool = "org.vilna.mcp.mail"
+operation = "save_draft"
+words = ["responde", "responder", "resposta", "contéstalle", "redacta", "escribe", "prepara", "borrador"]
+
+[[forms]]
+lang = "gl"
+tool = "org.vilna.mcp.calendar"
+operation = "create_event"
+words = ["engade", "engadir", "meter", "mete", "metes", "pon", "poñer", "anota", "apunta", "crea", "rexistra", "inclúe"]
+
+# Words of other languages (English first) that must not hit the new Galician and Basque
+# stems and send a message to the wrong function.
+[[overmatch]]
+words = ["include", "included", "method", "metric", "jar", "revision", "abridged", "mirage", "listen", "sartre", "helmet"]
