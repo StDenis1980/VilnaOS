@@ -28,11 +28,18 @@ environment variables. The config file lives at
     [tools]
     enabled = true               # files tool through Sandro, when Sandro is running
     picker = "bm25"              # bm25 (gloxi.toolpick) | stems (the earlier word-stem score)
+    open_meteo_credit = false    # show Open-Meteo (CC BY 4.0) on weather cards (D129); off
+    compact = false              # shorter descriptions of program functions (gloxi.compact, D115)
+    own = false                  # calculate, date_math and recipe hints; off until measured
+    weather = false              # offer mcp/weather (D124); off until measured
 
     [chat]
     help = "inline"              # inline | off: Vilna help with questions about Vilna
     language_hint = "off"        # off | inline: remind the model of the person's language
+    remember_refusals = false    # a "no" to an action holds for 3 more messages (D116)
+    context_budget = false       # fit history to --ctx-size; off: last DEFAULT_MAX_TURNS
     live_data = "honest"         # honest | off: no weather, rates or news here, so say so
+    web_answer = false           # check a web-search answer (D142); off until measured
 
     [language]
     langid = false               # gloxi.langid tells the person's language (D110); off: old guess
@@ -134,14 +141,30 @@ class Settings:
     # bm25: gloxi.toolpick, the default since it was measured with the model
     # (PR #278); stems: the earlier built-in score, kept as a fallback.
     tools_picker: str = "bm25"
+    # calculate, date_math and recipe hints (D121); off until measured.
+    tools_own: bool = False
     # Both off until measured with the model (wave 7): see gloxi.chat.extras.
     chat_help: str = "inline"
     chat_language_hint: str = "off"
+    # A "no" in Sandro's window holds for a few messages (gloxi.refusals, D116); off until measured.
+    chat_remember_refusals: bool = False
     chat_live_data: str = "honest"
+    # Check a web-search answer (gloxi.web_answer). Off until measured;
+    # GLOXI_CHAT_WEB_ANSWER overrides.
+    chat_web_answer: bool = False
+    # Off until measured: gloxi.chat_budget, history from context_budget.fit.
+    chat_context_budget: bool = False
+    # Show the Open-Meteo credit on a weather action card (D129). Off until measured.
+    # Turn on together with the weather functions so the person sees the attribution.
+    open_meteo_credit: bool = False
     # Start the bundled llama-server (engine.py) when nothing answers at local.url.
     start_server: bool = True
     # gloxi.langid instead of the three older guesses (D110); off until measured.
     langid: bool = False
+    # Shorter descriptions of program functions for the model (D115); off until measured.
+    tools_compact: bool = False
+    # Offer org.vilna.mcp.weather (D124). Off until measured; GLOXI_WEATHER overrides.
+    tools_weather: bool = False
 
 
 def config_path(env: dict[str, str] | None = None) -> Path:
@@ -231,19 +254,33 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
         CHAT_LIVE_DATA_MODES,
         "live_data",
     )
+    chat_context_budget = _flag(
+        _get(env, "GLOXI_CHAT_CONTEXT_BUDGET", chat, "context_budget", False)
+    )
     system_prompt = _text(data.get("system_prompt") or DEFAULT_SYSTEM_PROMPT, "system_prompt")
     return Settings(
+        open_meteo_credit=_flag(
+            _get(env, "GLOXI_OPEN_METEO_CREDIT", tools, "open_meteo_credit", False)
+        ),
         local=local_endpoint,
         cloud=cloud_endpoint,
         router=policy,
         system_prompt=system_prompt,
         tools_enabled=_flag(_get(env, "GLOXI_TOOLS", tools, "enabled", True)),
         tools_picker=picker,
+        tools_own=_flag(_get(env, "GLOXI_TOOLS_OWN", tools, "own", False)),
         chat_help=chat_help,
         chat_language_hint=chat_hint,
+        chat_remember_refusals=_flag(
+            _get(env, "GLOXI_CHAT_REMEMBER_REFUSALS", chat, "remember_refusals", False)
+        ),
         chat_live_data=chat_live_data,
+        chat_web_answer=_flag(_get(env, "GLOXI_CHAT_WEB_ANSWER", chat, "web_answer", False)),
+        chat_context_budget=chat_context_budget,
         start_server=_flag(_get(env, "GLOXI_START_SERVER", local, "start_server", True)),
         langid=_flag(_get(env, "GLOXI_LANGID", language, "langid", False)),
+        tools_compact=_flag(_get(env, "GLOXI_TOOLS_COMPACT", tools, "compact", False)),
+        tools_weather=_flag(_get(env, "GLOXI_WEATHER", tools, "weather", False)),
     )
 
 

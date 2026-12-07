@@ -1317,7 +1317,13 @@ class GloxiApp(Adw.Application):
             question = options.lookup_value("ask", GLib.VariantType.new("s"))
             self.ask(question.unpack() if question else "")
         else:
-            self.activate()
+            shell = vilna_shell.connect()
+            if shell is not None and shell.side_panel:
+                # A plain launch (app grid, autostart) with the Shell's side
+                # panel on opens the panel, not a second Gloxi window beside it.
+                shell.use_side_panel(True)
+            else:
+                self.activate()
         return 0
 
     def talk_about_vpn(self) -> None:
@@ -1403,13 +1409,16 @@ class GloxiApp(Adw.Application):
         self._clients = [c for c in (local, cloud) if c]
         router = Router(local, cloud, settings.router, guard_factory=guard_factory(settings.router))
         self._sandro = start_if_needed(settings.tools_enabled)
-        self._tools = file_tools(settings.tools_enabled, picker=settings.tools_picker)
+        self._tools = file_tools(
+            settings.tools_enabled, picker=settings.tools_picker, own=settings.tools_own
+        )
         conversation = Conversation(
             router,
             settings.system_prompt,
             tools=self._tools,
             help_mode=settings.chat_help,
             language_hint=settings.chat_language_hint,
+            remember_refusals=settings.chat_remember_refusals,
             live_data=settings.chat_live_data,
             ui_lang=lang_hint.ui_language(os.environ),
         )

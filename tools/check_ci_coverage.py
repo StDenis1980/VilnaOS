@@ -70,6 +70,11 @@ UNKNOWN = "?"  # a working directory we cannot work out (a variable, a matrix va
 # is not a check when its name does not start with check_ or test_; if it is
 # really a check, rename it and call it from ci.yml instead of listing it here.
 NOT_A_CHECK: dict[str, str] = {
+    "gloxi/tools/check_calibration.py": (
+        "a bench tool, not a check: it counts false failures and false passes of the bench "
+        "checks on made-up good and bad answers, run by hand after a change of the bench "
+        "sets; gloxi/tests/test_check_calibration.py runs it in ci.yml"
+    ),
     "tools/indexnow.py": (
         "a tool, not a check: it tells search engines through IndexNow that vilnaos.com pages "
         "changed, run by hand after the host publishes (site/README.md); its test runs in ci.yml"

@@ -346,7 +346,7 @@ async function windows() {
     check('motion: close in 196 ms', lastEase(GLOXI), [196, Mode.EASE_IN_CUBIC]);
 }
 
-const theDock = () => Main.extensionManager.lookup(UUID)?.stateObj?._userParts
+const theDock = () => Main.extensionManager.lookup(UUID)?.stateObj?._privateParts
     ?.find(p => p.constructor.name === 'Dock') ?? null;
 
 // A whole-screen picture for the design review, when VILNA_TEST_SHOTS names
@@ -628,7 +628,7 @@ async function sidePanel(settings, [mx, mw, mh, top]) {
     settings.reset('gloxi-panel-open');
 }
 
-const theWidgets = () => Main.extensionManager.lookup(UUID)?.stateObj?._userParts
+const theWidgets = () => Main.extensionManager.lookup(UUID)?.stateObj?._privateParts
     ?.find(p => p.constructor.name === 'Widgets') ?? null;
 const theSky = () => theWidgets()?.sky ?? null;
 
@@ -668,6 +668,8 @@ async function locked() {
     await sleep(800);
     check('lock: mode', Main.sessionMode.currentMode, 'unlock-dialog');
     check('lock: extension stays enabled', Main.extensionManager.lookup(UUID)?.state, ENABLED);
+    check('lock: no Gloxi panel, owl button or widgets',
+        [dockPanel(), Boolean(Main.panel.statusArea['vilna-gloxi-panel']), widgetsRoot()], [null, false, null]);
     await focus(entry);
     check('lock: password field Latin', current(), 'us');
     await focus(null);
@@ -675,6 +677,7 @@ async function locked() {
     Main.sessionMode.popMode('unlock-dialog');
     await sleep(800);
     check('unlocked: extension enabled', Main.extensionManager.lookup(UUID)?.state, ENABLED);
+    check('unlocked: widgets back', Boolean(widgetsRoot()), true);
     entry.destroy();
 }
 
@@ -706,7 +709,10 @@ function fakeDock(side) {
     return {container, background, icons};
 }
 
-const dockParts = () => Main.extensionManager.lookup(UUID)?.stateObj?._userParts ?? [];
+const dockParts = () => {
+    const ext = Main.extensionManager.lookup(UUID)?.stateObj;
+    return [...(ext?._userParts ?? []), ...(ext?._privateParts ?? [])];
+};
 const theDockMotion = () => dockParts().find(p => p.constructor.name === 'DockMotion') ?? null;
 
 async function dockColours(settings) {
@@ -954,7 +960,7 @@ async function widgets() {
         await waitFor(() => alertTexts().length === 6, 10000)
             ? alertTexts().map(s => s.replace(/(\b[A-Z][a-z]{2} )?\d{1,2}:\d{2}/g, 'T'))
             : alertTexts(),
-        ['Orange warning: Wind · until T', 'Orange test warning. Test zone', 'Test Service · issued T',
+        ['Orange warning: Wind · until T', 'Strong test gusts expected. Test zone', 'Test Service · issued T',
             'Yellow warning: Fog · until T', 'Yellow Fog Warning issued for Spain - Área de prueba',
             'EUMETNET – MeteoAlarm · issued T']);
     check('warnings: words already in the person\u2019s language, Gloxi not asked', gloxiRequests.length, 0);
@@ -990,7 +996,7 @@ async function widgets() {
         await waitFor(() => alertTexts().length === 8, 10000)
             ? alertTexts().map(s => s.replace(/(\b[A-Z][a-z]{2} )?\d{1,2}:\d{2}/g, 'T'))
             : [alertTexts(), alerts.status],
-        ['Orange warning: Wind · until T', '[uk] Orange test warning. Test zone', 'Orange test warning. Test zone',
+        ['Orange warning: Wind · until T', '[uk] Strong test gusts expected. Test zone', 'Strong test gusts expected. Test zone',
             'Test Service · issued T · translated by Gloxi',
             'Yellow warning: Fog · until T', '[uk] Yellow Fog Warning issued for Spain - Área de prueba',
             'Yellow Fog Warning issued for Spain - Área de prueba',
@@ -1295,6 +1301,63 @@ async function widgets() {
     Main.overview.hide();
     await waitFor(() => !Main.overview.visible && !Main.overview.animationInProgress);
     check('widgets: back after the overview', widgetsRoot()?.visible, true);
+
+    // The wallpaper styles: text on the wallpaper in place of the cards.
+    const faceActor = () => Main.layoutManager._backgroundGroup.get_children().find(a => a.name === 'vilnaFace');
+    const faceTexts = () => {
+        const labels = theWidgets()?._face?.labels ?? {};
+        return Object.fromEntries(Object.entries(labels).filter(([, a]) => a.text !== undefined).map(([k, a]) => [k, a.text]));
+    };
+    // A player on the session bus, for the player line.
+    const playerXml = `<node><interface name="org.mpris.MediaPlayer2.Player">
+        <property name="PlaybackStatus" type="s" access="read"/><property name="Metadata" type="a{sv}" access="read"/>
+        <method name="PlayPause"/></interface></node>`;
+    let played = 0;
+    const playerReg = Gio.DBus.session.register_object('/org/mpris/MediaPlayer2',
+        Gio.DBusNodeInfo.new_for_xml(playerXml).interfaces[0], (_c, _s, _p, _i, method, _a, inv) => {
+            if (method === 'PlayPause')
+                played++;
+            inv.return_value(null);
+        }, (_c, _s, _p, _i, prop) => {
+            if (prop === 'PlaybackStatus')
+                return new GLib.Variant('s', 'Playing');
+            return new GLib.Variant('a{sv}', {
+                'xesam:title': new GLib.Variant('s', 'Vital Signs'), 'xesam:artist': new GLib.Variant('as', ['Azxal']),
+            });
+        }, null);
+    const playerName = Gio.bus_own_name(Gio.BusType.SESSION, 'org.mpris.MediaPlayer2.vilnatest', Gio.BusNameOwnerFlags.NONE, null, null, null);
+    for (const style of ['date', 'time', 'sentence']) {
+        settings.set_string('desktop-face', style);
+        check(`face ${style}: drawn on the wallpaper`, await waitFor(() => Boolean(faceActor()), 3000), true);
+        check(`face ${style}: the cards are away`, widgetsRoot()?.visible, false);
+        const texts = faceTexts();
+        check(`face ${style}: the time`, /^\d{1,2}:\d{2}$/.test(texts.time ?? ''), true);
+        check(`face ${style}: the weather`, await waitFor(() => /^\d+° · /.test(faceTexts().weather ?? ''), 5000), true);
+        check(`face ${style}: the player`, await waitFor(() => faceTexts().track === 'Vital Signs · Azxal', 8000), true);
+        check(`face ${style}: the player is shown`, theWidgets()._face._playerBox.visible, true);
+        await shot(`face-${style}-light`);
+    }
+    // The player's button reaches the player.
+    theWidgets()._face.labels.toggle.emit('clicked', 1);
+    check('face: the button asks the player', await waitFor(() => played === 1, 3000), true);
+    settings.set_boolean('desktop-face-player', false);
+    check('face: the player can be hidden', await waitFor(() => theWidgets()._face._playerBox.visible === false, 2000), true);
+    settings.set_boolean('desktop-face-weather', false);
+    check('face: the weather can be hidden', theWidgets()._face.labels.weather.visible, false);
+    settings.set_boolean('desktop-face-player', true);
+    settings.set_boolean('desktop-face-weather', true);
+    Main.overview.show();
+    await waitFor(() => Main.overview.visible && !Main.overview.animationInProgress);
+    check('face: hidden in the overview', faceActor()?.visible, false);
+    Main.overview.hide();
+    await waitFor(() => !Main.overview.visible && !Main.overview.animationInProgress);
+    check('face: back after the overview', faceActor()?.visible, true);
+    settings.set_string('desktop-face', 'date');
+    settings.set_string('desktop-face', 'off');
+    check('face: off removes it', await waitFor(() => !faceActor(), 2000), true);
+    check('face: off brings the cards back', widgetsRoot()?.visible, true);
+    Gio.bus_unown_name(playerName);
+    Gio.DBus.session.unregister_object(playerReg);
 
     // The clock card and its menu, on the desktop.
     for (const l of ['row', 'dial', 'time', 'date']) {

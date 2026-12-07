@@ -12,7 +12,7 @@
 # the text and pastes it into the form only if they want to.
 
 Name:           vilna-hw-report
-Version:        0.1
+Version:        0.2
 Release:        0
 Summary:        Shows the hardware of this computer and its drivers, for testers
 License:        GPL-3.0-or-later

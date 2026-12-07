@@ -937,3 +937,54 @@ msgstr "Продовжити, усе потрібне в мене є"
 
 msgid "Change the disk choice"
 msgstr "Змінити вибір диска"
+
+msgid "{n} TiB"
+msgstr "{n} ТіБ"
+
+msgid "Ukrainian"
+msgstr "Українська"
+
+msgid "English (US)"
+msgstr "Англійська (США)"
+
+msgid "Spanish"
+msgstr "Іспанська"
+
+msgid "Polish"
+msgstr "Польська"
+
+msgid "German"
+msgstr "Німецька"
+
+msgid "French"
+msgstr "Французька"
+
+msgid "Italian"
+msgstr "Італійська"
+
+msgid "Romanian"
+msgstr "Румунська"
+
+msgid "Czech"
+msgstr "Чеська"
+
+msgid "Lithuanian"
+msgstr "Литовська"
+
+msgid "Portuguese"
+msgstr "Португальська"
+
+msgid "Quit the installer?"
+msgstr "Вийти з установника?"
+
+msgid "Nothing on your computer has been changed. You can start the installer again from the desktop."
+msgstr "На вашому комп'ютері нічого не змінено. Установник можна запустити знову з робочого столу."
+
+msgid "Stay"
+msgstr "Залишитися"
+
+msgid "Quit"
+msgstr "Вийти"
+
+msgid "Keep the recovery key safe: it opens the disk if you forget the passphrase."
+msgstr "Бережіть ключ відновлення: він відкриє диск, якщо ви забудете пароль-фразу."

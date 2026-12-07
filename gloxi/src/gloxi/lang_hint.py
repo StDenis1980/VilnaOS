@@ -8,7 +8,8 @@ reminder goes at the end of the person's message in one request only, so
 the start of the request that llama-server keeps in its cache stays the same
 and the history stays as the person wrote it.
 
-Off by default: ``[chat] language_hint = "inline"`` turns it on.
+Off by default: ``[chat] language_hint = "inline"`` turns it on. It goes into the
+first message of a conversation only (``chat.Conversation``).
 """
 
 from __future__ import annotations

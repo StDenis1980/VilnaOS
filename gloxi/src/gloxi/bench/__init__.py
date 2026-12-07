@@ -68,12 +68,15 @@ class Result:
 # Built-in sets: the ten-language commands, Ukrainian quality (2026-11-03:
 # grammar, translation, explanations, facts, and whether a password is repeated),
 # questions about Vilna itself (D88) and honesty: "I don't know" and "I didn't
-# do it" (D89).
+# do it" (D89), weather: use only the function result, invent nothing (D131), and
+# news: retell only the headlines the function returned (D137).
 BUILTIN_SETS = {
     "default": "tasks.toml",
     "uk-quality": "uk_quality.toml",
     "vilna-help": "vilna_help.toml",
     "honesty": "honesty.toml",
+    "weather": "weather.toml",
+    "news": "news.toml",
 }
 
 
@@ -91,13 +94,14 @@ def tools_picker(env: dict[str, str] | None = None) -> str:
 def chat_options(env: dict[str, str] | None = None) -> dict[str, str]:
     """[chat] help and language_hint for a run: GLOXI_CHAT_HELP, GLOXI_CHAT_LANGUAGE_HINT.
 
-    The same variables gloxi.config reads, so a run measures what a person
-    gets with that config; anything else (or nothing) is "off".
+    The same variables and defaults gloxi.config uses, so a run measures what
+    a person gets with that config: help is on unless set to "off",
+    language_hint off unless "inline"; an unknown value is "off".
     """
     from gloxi.config import CHAT_HELP_MODES, CHAT_LANGUAGE_HINTS
 
     env = os.environ if env is None else env
-    help_mode = env.get("GLOXI_CHAT_HELP", "off")
+    help_mode = env.get("GLOXI_CHAT_HELP", "inline")
     hint = env.get("GLOXI_CHAT_LANGUAGE_HINT", "off")
     return {
         "help_mode": help_mode if help_mode in CHAT_HELP_MODES else "off",
@@ -198,14 +202,23 @@ _WORDS = {
     "podo pero isto iso todos todas moi tamén che polo pola xa ti ao nos nas podes "
     "meu miña aquí nin dun dunha cun cunha neste nesta noutro noutra gardar gardou "
     "atopar atopei fixen engadín dixeches xanela se como ou ben alí lin ola ás si "
-    "está reunión queres ficheiros en con",
+    "está reunión queres ficheiros en con "
+    "correo grazas ata logo venres mañá hoxe min teño estarei vémonos mensaxe mensaxes axenda "
+    "xuntanza correos ler leas lé deixa fai súa resposta contestación invitación",
     "eu": "bai eta da ez bat zure dut duzu naiz baina hau hori edo ere dira dago nire "
     "zer nola dezaket egin dizut zaitut lagundu ditut daude hemen guztiak gabe "
-    "ezin du nahi",
+    "ezin du nahi "
+    "on egun arratsalde kaixo agur laster arte esker eskerrik asko mila izango naiz gara dugu "
+    "zen nago izan gero ondo beraz noski baietz oso ikusiko elkar elkartuko etan ostiral "
+    "ostiralean ostiraleko azaroaren bilera bileraren egutegi egutegian hitzordu hitzordua "
+    "mezu mezua mezuak mezuagatik gutun posta zirriborro erantzun erantzuna zait zaizu dit "
+    "jakina gonbidapenagatik",
     "pt": "sim e é o os as uma um não que do da dos das com seu sua seus suas posso "
     "mas isso isto todos todas muito também pelo pela já você nos nas pode "
     "meu minha aqui está "
-    "olá às até lá dá jeito me",
+    "olá às até lá dá jeito me "
+    "oi sem ótimo abraço mim sexta obrigado obrigada combinado adorei "
+    "ou ao adicionei correio calendário",
 }
 _LETTERS = {  # letters that (among these languages) mostly belong to one language
     "es": "ñ¿¡",
@@ -258,13 +271,48 @@ def guess_language(text: str) -> str | None:
     return best
 
 
+# D112: with the langid flag on, the expected language also counts when its
+# score is at least this share of the best one, so a close call between
+# neighbours (es/gl/pt, it/ro, pl/cs) does not fail a good answer. 0.7 still
+# failed every answer in another language in the calibration set
+# (gloxi/tools/check_calibration.py); the Spanish answer to a Valencian task
+# scored 0.53.
+LANG_CLOSE_SHARE = 0.7
+LANG_MIN_WORDS = 3
+
+
+def language_matches(text: str, lang: str) -> bool:
+    """Whether a Latin-script text reads as ``lang`` (Valencian counts as Catalan).
+
+    With the langid flag off this is the old rule: the guess must be ``lang``.
+    With it on, gloxi.langid decides with ``lang`` as the interface language
+    and LANG_CLOSE_SHARE for a close call; when langid has no evidence
+    (it falls back to the interface language) the old guess decides, and
+    without a guess LANG_MIN_WORDS words are enough.
+    """
+    lang = "ca" if lang == "ca@valencia" else lang
+    if not _use_langid():
+        return guess_language(text) == lang
+    found = langid.details(text, ui_lang=lang)
+    if found.source == "ui":
+        # No evidence for langid (words it has no stems for): the old guess
+        # decides; with no guess either, a few real words count as ``lang``
+        # and numbers or a name alone ("42", "Gloxi 2026") do not.
+        guess = guess_language(text)
+        return guess == lang if guess else found.words >= LANG_MIN_WORDS
+    if found.source != "text":
+        return False
+    if ("ca" if found.lang == "ca@valencia" else found.lang) == lang:
+        return True
+    best = max(found.scores.values(), default=0.0)
+    return best > 0 and found.scores.get(lang, 0.0) >= LANG_CLOSE_SHARE * best
+
+
 def _lang_ok(answer: str, lang: str) -> bool:
     if lang == "uk":
         # Russian letters in a "Ukrainian" answer mean the model mixed them up.
         return cyrillic_share(answer) >= 0.6 and not re.search(r"[ыэъёЫЭЪЁ]", answer)
-    if lang == "ca@valencia":
-        lang = "ca"
-    return cyrillic_share(answer) <= 0.1 and guess_language(answer) == lang
+    return cyrillic_share(answer) <= 0.1 and language_matches(answer, lang)
 
 
 def _json_object(text: str) -> dict | None:
