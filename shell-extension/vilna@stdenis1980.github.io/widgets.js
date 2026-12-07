@@ -46,6 +46,7 @@ import {panelEvent, panelMode, panelState, stripLines, tabIconSize} from './lib/
 import {clockText} from './lib/clockInfo.js';
 import {skyColours} from './lib/weatherSky.js';
 import {ClockCard} from './clockCard.js';
+import {WallpaperFace} from './wallpaperFace.js';
 import {Sky} from './sky.js';
 import {WeatherAlerts} from './weatherAlerts.js';
 import {verticalBox} from './vbox.js';
@@ -107,6 +108,10 @@ export class Widgets {
         // stylesheet (widgetLook.js).
         for (const key of ['widgets-width', 'widgets-card-transparency', 'widgets-text-scale'])
             this._settingsIds.push(this._settings.connect(`changed::${key}`, () => this._syncLook()));
+        // The wallpaper style replaces the cards (wallpaperFace.js).
+        this._face = new WallpaperFace(this._settings, this._text);
+        this._face.enable();
+        this._settingsIds.push(this._settings.connect('changed::desktop-face', () => this._syncMode()));
         // A new mode starts with the panel put back.
         for (const key of ['widgets-mode', 'widgets-above-windows']) {
             this._settingsIds.push(this._settings.connect(`changed::${key}`, () => {
@@ -121,6 +126,8 @@ export class Widgets {
         for (const id of this._settingsIds ?? [])
             this._settings.disconnect(id);
         this._settingsIds = [];
+        this._face?.disable();
+        this._face = null;
         this._hide();
     }
 
@@ -136,6 +143,8 @@ export class Widgets {
         }
         if (!this._root)
             this._show();
+        this._face?.setAllowed(true);
+        this._syncMode();
         this._arrange();
         this._refreshWeather();
         this._alerts.update();
@@ -322,6 +331,7 @@ export class Widgets {
     }
 
     _hide() {
+        this._face?.setAllowed(false);
         if (!this._root)
             return;
         Main.wm.removeKeybinding('widgets-key');
@@ -498,15 +508,17 @@ export class Widgets {
         this._setLayer(state.layer);
         const overview = Main.overview.visible;
         const hidden = overview || Boolean(Main.layoutManager.primaryMonitor?.inFullscreen);
-        this._root.visible = state.visible && !hidden;
+        // A wallpaper style replaces the cards.
+        const face = Boolean(this._face?.active);
+        this._root.visible = state.visible && !hidden && !face;
         if (state.raised)
             this._root.add_style_class_name('vilna-widgets-raised');
         else
             this._root.remove_style_class_name('vilna-widgets-raised');
-        this._tab.visible = state.tab && !hidden;
+        this._tab.visible = state.tab && !hidden && !face;
         this._tab.accessible_name = this._open ? this._text.tabHide : this._text.tabShow;
         this._tab.checked = this._open;
-        this._strip.visible = state.strip && !hidden;
+        this._strip.visible = state.strip && !hidden && !face;
         // Under the opened panel the strip fades but stays, so that its
         // strut keeps the windows where they are.
         this._strip.opacity = this._open ? 0 : 255;
@@ -641,7 +653,9 @@ export class Widgets {
 
     _tick() {
         const now = GLib.DateTime.new_now_local();
-        this._clock.tick(this._interface.get_string('clock-format') === '12h');
+        const twelve = this._interface.get_string('clock-format') === '12h';
+        this._clock.tick(twelve);
+        this._face?.tick(twelve);
         this._syncMessage();
         this._syncStrip();
         // A new day: today's events change too.
@@ -769,7 +783,8 @@ export class Widgets {
     _showWeather(place, forecast, why = '') {
         const t = this._text;
         const scene = place ? weatherScene(forecast) : null;
-        this._weatherNow = scene ? {temp: forecast.temp, kind: t.kinds[scene.index]} : null;
+        this._weatherNow = scene ? {temp: forecast.temp, kind: t.kinds[scene.index], high: forecast.high, low: forecast.low} : null;
+        this._face?.setWeather(this._weatherNow);
         this._syncMessage();
         this._syncStrip();
         this._setSky(scene);
