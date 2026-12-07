@@ -1,9 +1,11 @@
 -------------------------------------------------------------------
 Mon Dec  7 23:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
-- Version 51.1+vilna11: when the home page cannot find the apps of its
-  showcase slots, it asks for the featured apps as upstream does instead
-  of hiding the carousel (on the first device the carousel was missing).
+- Version 51.1+vilna11: the home page finds the apps of its showcase
+  slots by id (a refine job resolves them from every catalog) instead of
+  by a mark from vilna-store-content, and keeps the upstream carousel when
+  none is found. On the first device the carousel was missing altogether:
+  the marked query found nothing and the page hid the carousel.
 
 -------------------------------------------------------------------
 Mon Dec  7 18:55:26 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
