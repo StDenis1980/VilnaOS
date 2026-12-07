@@ -937,3 +937,54 @@ msgstr "Weiter, ich habe alles, was ich brauche"
 
 msgid "Change the disk choice"
 msgstr "Festplattenwahl ändern"
+
+msgid "{n} TiB"
+msgstr "{n} TiB"
+
+msgid "Ukrainian"
+msgstr "Ukrainisch"
+
+msgid "English (US)"
+msgstr "Englisch (US)"
+
+msgid "Spanish"
+msgstr "Spanisch"
+
+msgid "Polish"
+msgstr "Polnisch"
+
+msgid "German"
+msgstr "Deutsch"
+
+msgid "French"
+msgstr "Französisch"
+
+msgid "Italian"
+msgstr "Italienisch"
+
+msgid "Romanian"
+msgstr "Rumänisch"
+
+msgid "Czech"
+msgstr "Tschechisch"
+
+msgid "Lithuanian"
+msgstr "Litauisch"
+
+msgid "Portuguese"
+msgstr "Portugiesisch"
+
+msgid "Quit the installer?"
+msgstr "Installationsprogramm beenden?"
+
+msgid "Nothing on your computer has been changed. You can start the installer again from the desktop."
+msgstr "Auf Ihrem Computer wurde nichts geändert. Sie können das Installationsprogramm vom Desktop aus erneut starten."
+
+msgid "Stay"
+msgstr "Bleiben"
+
+msgid "Quit"
+msgstr "Beenden"
+
+msgid "Keep the recovery key safe: it opens the disk if you forget the passphrase."
+msgstr "Bewahren Sie den Wiederherstellungsschlüssel sicher auf: Er öffnet die Festplatte, wenn Sie die Passphrase vergessen."

@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: "Задача / Task"
+description: "Робота, яку треба зробити або перевірити. Work to do or verify."
+labels: []
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: "Що зробити / What to do"
+      description: "Одне-два речення. One or two sentences."
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: "Коли готово / Done when"
+      description: "Як зрозуміти, що задачу виконано. How we know it is finished."
+  - type: textarea
+    id: links
+    attributes:
+      label: "Посилання / Links"
+      description: "PR, ADR, пов'язані issue. Related PRs, ADRs, issues."

@@ -1,4 +1,13 @@
 -------------------------------------------------------------------
+Mon Dec  7 20:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Suggests vilna-model-translate, python3-ctranslate2 and python3-sentencepiece
+  (all three are in openSUSE Tumbleweed oss: Python modules for 3.13 and
+  3.14, ctranslate2 4.6.0, sentencepiece 0.2.3, checked 7.12.2026) for the
+  optional translation model. Suggested only: the image and updates do not
+  install them; "[translate] engine = madlad" still needs them.
+
+-------------------------------------------------------------------
 Sat Dec  5 12:50:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - text.translate (the weather warnings): the model is told to give places

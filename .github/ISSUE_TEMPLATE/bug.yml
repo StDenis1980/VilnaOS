@@ -1,0 +1,50 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: "Помилка / Bug report"
+description: "Щось працює не так. Something does not work as expected."
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Звіт публічний: не вставляйте особисті дані, паролі чи вміст своїх файлів.
+        Про вразливості пишіть приватно: https://github.com/StDenis1980/VilnaOS/security/advisories/new
+
+        This report is public: do not paste personal data, passwords or the contents of your files.
+        Report vulnerabilities privately: https://github.com/StDenis1980/VilnaOS/security/advisories/new
+  - type: dropdown
+    id: area
+    attributes:
+      label: "Де сталося / Where"
+      options: ["Gloxi", "Sandro", "Образ і установник / Image and installer", "Крамниця / Store", "Стільниця / Desktop", "Сайт / Website", "Інше / Other"]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: "Версія / Version"
+      description: "Версія Gloxi (gloxi --version) або образу. Gloxi (gloxi --version) or image version."
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: "Система й залізо / System and hardware"
+      placeholder: "Vilna 0.3, ноутбук 16 GB, GNOME 49"
+  - type: textarea
+    id: steps
+    attributes:
+      label: "Кроки, щоб повторити / Steps to reproduce"
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: "Що очікували і що вийшло / Expected and actual result"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: "Журнал або вивід / Log or output"
+      description: "Лише потрібний уривок, без особистих даних. Only the relevant part, nothing personal."
+      render: text
