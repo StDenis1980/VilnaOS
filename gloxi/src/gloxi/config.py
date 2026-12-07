@@ -46,6 +46,10 @@ environment variables. The config file lives at
 
     [language]
     langid = false               # gloxi.langid tells the person's language (D110); off: old guess
+
+    [weather]
+    cache = false                # 15-minute forecast cache and request caps (D128)
+    daily_limit = 1000           # max requests to each forecast host per UTC day
 """
 
 from __future__ import annotations
@@ -159,6 +163,10 @@ class Settings:
     chat_web_answer: bool = False
     # Off until measured: gloxi.chat_budget, history from context_budget.fit.
     chat_context_budget: bool = False
+    # Forecast cache and caps (D128). Off until the weather client is wired.
+    weather_cache: bool = False
+    # Conservative default for one device; a setting or the environment can lower it.
+    weather_daily_limit: int = 1000
     # Show the Open-Meteo credit on a weather action card (D129). Off until measured.
     # Turn on together with the weather functions so the person sees the attribution.
     open_meteo_credit: bool = False
@@ -204,6 +212,7 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
     chat = _table(data, "chat", path)
     language = _table(data, "language", path)
     translate = _table(data, "translate", path)
+    weather = _table(data, "weather", path)
 
     local_endpoint = ModelEndpoint(
         url=_url(_get(env, "GLOXI_LOCAL_URL", local, "url", DEFAULT_LOCAL_URL), "[local] url"),
@@ -273,6 +282,10 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
         local=local_endpoint,
         cloud=cloud_endpoint,
         router=policy,
+        weather_cache=_flag(_get(env, "GLOXI_WEATHER_CACHE", weather, "cache", False)),
+        weather_daily_limit=_daily_limit(
+            _get(env, "GLOXI_WEATHER_DAILY_LIMIT", weather, "daily_limit", 1000)
+        ),
         system_prompt=system_prompt,
         tools_enabled=_flag(_get(env, "GLOXI_TOOLS", tools, "enabled", True)),
         tools_picker=picker,
@@ -397,6 +410,14 @@ def _characters(raw) -> int:
                 max=MAX_CHARS, value=repr(raw)
             )
         )
+    return int(value)
+
+
+def _daily_limit(raw) -> int:
+    """Requests allowed to one forecast host in a UTC day. 0 means none."""
+    value = _number(raw, "daily_limit") if not isinstance(raw, bool) else math.nan
+    if not 0 <= value <= 1_000_000 or value != int(value):
+        raise ConfigError(f"daily_limit must be a whole number from 0 to 1000000, got {raw!r}")
     return int(value)
 
 
