@@ -31,6 +31,8 @@ jobs:
           zypper -n --gpg-auto-import-keys install --no-recommends
           git tar gzip python3 glib2-tools gnome-shell
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: What Vilna depends on is still in GNOME Shell
         run: |
           baseline=
