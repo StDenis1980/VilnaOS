@@ -9,8 +9,8 @@
 # link* (conncheck.opensuse.org, see conncheck-vilna.conf), and a link that
 # has DNS servers of its own is asked with those alone. Vilna sends DNS
 # over TLS only (50-vilna-dns.conf), which the resolver a router hands out
-# usually cannot answer, and a router that hands out dead ones (seen:
-# 100.100.1.1 and 100.90.1.1 from a home router) leaves resolved with "no
+# usually cannot answer, and a router that hands out dead ones
+# leaves resolved with "no
 # name servers": NetworkManager says "limited" and GNOME shows a question
 # mark on the Wi-Fi icon while every program works through the global
 # resolvers. With the global ones on the link too, the check gets an
@@ -27,7 +27,7 @@
 iface=$1
 action=$2
 
-# What the person's chosen resolvers are, e.g. "9.9.9.9#dns.quad9.net ...".
+# What the person's chosen resolvers are, e.g. "ADDRESS#NAME ...".
 global_servers() {
     resolvectl dns 2>/dev/null | sed -n 's/^Global: *//p' | head -n 1
 }

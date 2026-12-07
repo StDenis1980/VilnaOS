@@ -51,7 +51,7 @@ case $1 in
 esac
 """
 
-GLOBAL = "9.9.9.9#dns.quad9.net 149.112.112.112#dns.quad9.net"
+GLOBAL = "203.0.113.1#dns.example 203.0.113.2#dns.example"
 
 
 def run(link_dns: str, action: str, iface: str = "wlan0", state: str = "",
@@ -84,54 +84,54 @@ def run(link_dns: str, action: str, iface: str = "wlan0", state: str = "",
 
 class LinkDnsFallback(unittest.TestCase):
     def test_dead_network_dns_gets_the_global_servers_after_it(self):
-        dns, _, _ = run("100.100.1.1 100.90.1.1", "up")
+        dns, _, _ = run("198.51.100.1 198.51.100.2", "up")
         line = [x for x in dns.splitlines() if "(wlan0)" in x][0]
         servers = line.split(":", 1)[1].split()
-        self.assertEqual(servers[:2], ["100.100.1.1", "100.90.1.1"])
+        self.assertEqual(servers[:2], ["198.51.100.1", "198.51.100.2"])
         self.assertEqual(servers[2:], GLOBAL.split())
 
     def test_nothing_changes_when_the_link_already_has_them(self):
-        have = f"192.168.1.1 {GLOBAL}"
+        have = f"192.168.0.1 {GLOBAL}"
         _, calls, _ = run(have, "dhcp4-change")
         self.assertEqual(calls, "")
 
     def test_only_missing_servers_are_added_without_repeats(self):
-        dns, _, _ = run("192.168.1.1 9.9.9.9#dns.quad9.net", "up")
+        dns, _, _ = run("192.168.0.1 203.0.113.1#dns.example", "up")
         line = [x for x in dns.splitlines() if "(wlan0)" in x][0]
         servers = line.split(":", 1)[1].split()
-        self.assertEqual(servers.count("9.9.9.9#dns.quad9.net"), 1)
-        self.assertIn("149.112.112.112#dns.quad9.net", servers)
+        self.assertEqual(servers.count("203.0.113.1#dns.example"), 1)
+        self.assertIn("203.0.113.2#dns.example", servers)
 
     def test_a_tunnel_is_left_alone(self):
         _, calls, _ = run("10.2.0.1", "up", iface="wg0")
         self.assertEqual(calls, "")
 
     def test_no_global_servers_means_no_change(self):
-        _, calls, _ = run("192.168.1.1", "up", global_dns="")
+        _, calls, _ = run("192.168.0.1", "up", global_dns="")
         self.assertEqual(calls, "")
 
     def test_other_actions_do_nothing(self):
         for action in ("down", "pre-up", "hostname", "dhcp4-lease"):
-            _, calls, _ = run("192.168.1.1", action)
+            _, calls, _ = run("192.168.0.1", action)
             self.assertEqual(calls, "")
 
     def test_limited_state_fixes_links_and_asks_for_a_new_check(self):
         dns, calls, checks = run(
-            "100.100.1.1", "connectivity-change", iface="", state="LIMITED"
+            "198.51.100.1", "connectivity-change", iface="", state="LIMITED"
         )
-        self.assertIn("wlan0 100.100.1.1 9.9.9.9", calls)
+        self.assertIn("wlan0 198.51.100.1 203.0.113.1", calls)
         self.assertNotIn("wg0", calls)
         self.assertIn("check", checks)
 
     def test_full_state_does_nothing(self):
         _, calls, checks = run(
-            "100.100.1.1", "connectivity-change", iface="", state="FULL"
+            "198.51.100.1", "connectivity-change", iface="", state="FULL"
         )
         self.assertEqual((calls, checks), ("", ""))
 
     def test_limited_with_servers_in_place_asks_for_no_check(self):
         _, calls, checks = run(
-            f"192.168.1.1 {GLOBAL}", "connectivity-change", iface="", state="LIMITED"
+            f"192.168.0.1 {GLOBAL}", "connectivity-change", iface="", state="LIMITED"
         )
         self.assertEqual((calls, checks), ("", ""))
 
