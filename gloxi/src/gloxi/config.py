@@ -226,6 +226,7 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
     chat = _table(data, "chat", path)
     network = _table(data, "network", path)
     language = _table(data, "language", path)
+    network = _table(data, "network", path)
     translate = _table(data, "translate", path)
     weather = _table(data, "weather", path)
 
