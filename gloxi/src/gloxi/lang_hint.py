@@ -38,8 +38,10 @@ LANGUAGE_NAMES: dict[str, str] = {
 
 HINT_MODES = ("off", "inline")
 
-# With the reminder Qwen3 4B did worse in Catalan and Valencian, in honesty
-# questions and in the mail scenario (gloxi-bench, 5.12 and 7.12).
+# With the reminder Qwen3 4B did worse in Catalan and Valencian in the honesty
+# questions (gloxi-bench, 5.12 and 7.12: ca 4 -> 2 of 6, ca@valencia 3 -> 1).
+# The earlier drop in the Catalan mail scenario was a fault of the old language
+# check in the benchmark, not of the reminder.
 NOT_REMINDED = frozenset({"ca", "ca@valencia"})
 
 # Guesses that letters and short words cannot tell apart reliably: within a
