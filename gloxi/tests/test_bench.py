@@ -73,8 +73,9 @@ def test_cyrillic_share_ignores_digits_and_punctuation():
 
 
 def test_run_task_times_and_checks(monkeypatch):
-    # With [chat] help off the prompt goes as it is (help is on by default).
+    # With [chat] help and language_hint off the prompt goes as it is (both are on by default).
     monkeypatch.setenv("GLOXI_CHAT_HELP", "off")
+    monkeypatch.setenv("GLOXI_CHAT_LANGUAGE_HINT", "off")
     server = FakeLlamaServer("Вільнюс")
     client = ChatClient(LOCAL, transport=server.transport())
     ticks = iter([0.0, 0.5, 0.7])
