@@ -721,3 +721,57 @@ clear_cache = [
   "cache", "hustu",
   "cache", "limpar",
 ]
+
+# Weather (mcp/weather, D124). Offered only when [tools] weather / GLOXI_WEATHER
+# is on. "tiempo" / "temps" / "tempo" are not here: they also mean "time".
+["org.vilna.mcp.weather"]
+words = [
+  "погод", "прогноз", "температур", "градус", "дощ", "сніг", "сніж", "вітер", "вітря", "похмур", "спек", "мороз", "опад", "злив", "туман", "гроз",
+  "weather", "forecast", "temperature", "rainfall", "rain$", "rains$", "snow", "wind$", "winds$", "cloudy", "cloud$", "sunny", "storm",
+  "clima", "meteorolog", "pronostic", "temperatur", "lluvia", "lluvias", "nieve", "viento", "nublad", "solead", "tormenta",
+  "pogod", "prognoz", "temperatur", "deszcz", "snieg", "sniez", "sniegu", "wiatr", "pochmurn", "slonecz", "burz",
+  "wetter", "vorhersag", "temperatur", "regen", "regnet", "schnee", "schneit", "wind$", "wolkig", "bewolkt", "sonnig", "sturm", "unwetter",
+  "meteo", "prevision", "temperatur", "pluie", "neige", "vent$", "nuageux", "ensoleill", "orage",
+  "meteo", "prevision", "temperatur", "pioggia", "neve", "vento", "nuvolos", "soleggiat", "temporale",
+  "vreme", "vremu", "prognoz", "meteorolog", "temperatur", "ploaie", "ploi$", "zapada", "vant$", "innorat", "insorit", "furtuna",
+  "pocas", "predpoved", "teplot", "dest$", "deste$", "snih", "snezi", "vitr", "zatazen", "slunec", "bourk",
+  "orai$", "oru$", "orus$", "prognoz", "temperatur", "lietu", "lietus", "snieg", "vejas", "vejo$", "debesuot", "saulut", "audr",
+  "clima", "meteorolog", "previsio", "temperatur", "pluja", "neu$", "neva$", "vent$", "ennuvolat", "asolellat", "tempesta",
+  "clima", "meteorolog", "predicion", "temperatur", "choiva", "neve", "vento", "nubrad", "solead", "tormenta",
+  "eguraldi", "iragarpen", "tenperatur", "euri", "elur", "haize", "hodeitsu", "eguzkitsu", "ekaitz",
+  "clima", "meteorolog", "previsao", "temperatur", "chuva", "neve", "vento", "nublad", "ensolarad", "tempestade",
+]
+
+["org.vilna.mcp.weather".operations]
+weather_now = [
+  "зараз", "поточн", "нині", "сьогодн",
+  "now$", "current", "today",
+  "ahora", "actual", "hoy$",
+  "teraz", "obecnie", "aktualn", "dzis",
+  "jetzt", "aktuell", "derzeit", "heute",
+  "maintenant", "actuel", "aujourd",
+  "adesso", "ora$", "attuale", "oggi",
+  "acum$", "acuma", "actual", "azi$", "astazi",
+  "ted$", "aktualn", "dnes",
+  "dabar", "siandien",
+  "ara$", "actual", "avui", "hui$",
+  "agora", "actual", "hoxe",
+  "orain", "gaur",
+  "agora", "atual", "hoje",
+]
+weather_forecast = [
+  "прогноз", "завтра", "тижн", "тиждень", "наступн", "днями",
+  "forecast", "tomorrow", "week", "upcoming",
+  "pronostic", "manana", "semana", "proximos",
+  "prognoz", "jutro", "tydzien", "tygodni", "najblizsz",
+  "vorhersag", "morgen", "woche", "kommend",
+  "prevision", "demain", "semaine", "prochain",
+  "prevision", "domani", "settiman", "prossim",
+  "prognoz", "maine", "saptaman", "urmator",
+  "predpoved", "zitra", "tyden", "tydn", "prist",
+  "prognoz", "rytoj", "savait", "ateinant",
+  "previsio", "dema", "setmana", "proxims", "proximo",
+  "predicion", "mana$", "semana", "proximos",
+  "iragarpen", "bihar", "aste", "hurrengo",
+  "previsao", "amanha", "semana", "proximos", "proximo",
+]

@@ -31,6 +31,7 @@ import threading
 from collections.abc import Callable
 from importlib import resources
 from pathlib import Path
+from typing import Any
 
 import gi
 
@@ -269,6 +270,8 @@ class Welcome(Adw.ApplicationWindow):
         # Read every language of the system once the screen is up, so that
         # «Other languages…» opens at once (it took 1-2 s in the VM).
         GLib.timeout_add(500, self._load_others)
+        self.leaving = False  # set when the person has said «Quit»
+        self.connect("close-request", self._on_close_request)
         self.connect("map", self._on_map)
 
     preloaded: threading.Event | None = None
@@ -415,6 +418,25 @@ class Welcome(Adw.ApplicationWindow):
         start.gtk_language(loc)  # GTK has words in more languages than ours
         self._relabel()
 
+    def _on_close_request(self, *_args: Any) -> bool:
+        """Alt+F4 and the close button ask first; the program closes the window with destroy()."""
+        if self.leaving or not hasattr(Adw, "AlertDialog"):
+            return False
+        _ = self.texts
+        dialog = Adw.AlertDialog(heading=_(start.QUIT_TITLE), body=_(start.QUIT_BODY))
+        dialog.add_response("stay", _(start.QUIT_STAY))
+        dialog.add_response("quit", _(start.QUIT_QUIT))
+        dialog.set_default_response("stay")
+        dialog.set_close_response("stay")
+        dialog.connect("response", self._on_quit_answer)
+        dialog.present(self)
+        return True
+
+    def _on_quit_answer(self, _dialog: Adw.AlertDialog, response: str) -> None:
+        if response == "quit":
+            self.leaving = True
+            self.close()
+
     def _show_theme(self) -> None:
         variant = "dark" if Adw.StyleManager.get_default().get_dark() else "light"
         self.backdrop.set_paintable(_wallpaper(BACKGROUNDS / f"vilna-blavet-{variant}.jpg"))
@@ -472,8 +494,21 @@ class Welcome(Adw.ApplicationWindow):
 KEYBOARD_SECOND_WRITE_MS = 500
 
 
+def follow_region(language: str) -> None:
+    """The chosen language's country for dates and the weather card of the live session."""
+    source = Gio.SettingsSchemaSource.get_default()
+    if source is None or source.lookup(start.LOCALE_SCHEMA, True) is None:
+        return
+    settings = Gio.Settings.new(start.LOCALE_SCHEMA)
+    region = start.session_region(settings.get_string("region"), language)
+    if region:
+        settings.set_string("region", region)
+        start.log(f"region: {region}")
+
+
 def follow_keyboard(language: str) -> None:
     """The chosen language's layout in the live session at once, before the conversation."""
+    follow_region(language)
     source = Gio.SettingsSchemaSource.get_default()
     if source is None or source.lookup(start.INPUT_SOURCES_SCHEMA, True) is None:
         return

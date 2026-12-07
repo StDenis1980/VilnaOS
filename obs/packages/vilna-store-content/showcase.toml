@@ -96,3 +96,23 @@ start = "2026-12-01"
 [slot.headline]
 uk = "Ноти, що звучать"
 en = "Sheet music you can hear"
+
+[[slot]]
+page = "ai"
+position = 1
+kind = "editorial"
+app = "io.github.stdenis1980.Lumo"
+start = "2026-12-06"
+[slot.headline]
+uk = "Європейський помічник, що не читає ваших розмов"
+en = "A European assistant that does not read your chats"
+
+[[slot]]
+page = "ai"
+position = 2
+kind = "editorial"
+app = "io.github.stdenis1980.MistralVibe"
+start = "2026-12-06"
+[slot.headline]
+uk = "Код разом із ШІ з Європи, без стеження"
+en = "Code with a European AI, without telemetry"
