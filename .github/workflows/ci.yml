@@ -127,6 +127,10 @@ jobs:
         run: python3 tools/test_keyring_tpm.py
       - name: The hardware report shows drivers and never serials or names
         run: python3 tools/test_hw_report.py
+      - name: The login-screen fingerprint patch removes one early return or nothing
+        run: python3 tools/test_gdm_fingerprint_overlay.py
+      - name: Wi-Fi and cable links get the system resolvers, tunnels do not
+        run: python3 tools/test_link_dns_fallback.py
       - name: The image SBOM is whole
         run: |
           python3 tools/sbom_image.py --check
@@ -170,6 +174,10 @@ jobs:
         run: |
           python3 tools/check_shell_extension.py
           python3 tools/test_check_shell_extension.py
+      - name: What Vilna needs from GNOME Shell is written down
+        run: |
+          python3 tools/check_gnome_shell.py
+          python3 tools/test_check_gnome_shell.py
       - name: D-Bus files are consistent
         run: |
           python3 tools/check_dbus.py
@@ -626,6 +634,28 @@ jobs:
         working-directory: mcp/websearch
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest
+
+  mcp-weather:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.13"]
+    defaults:
+      run:
+        working-directory: mcp/weather
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: ${{ matrix.python }}
