@@ -31,7 +31,8 @@ def build_parser() -> argparse.ArgumentParser:
         default="default",
         help="tasks file, or a built-in set: default (ten languages), uk-quality, "
         'vilna-help (questions about Vilna itself), honesty ("I don\'t know", "I didn\'t do '
-        'it"), weather (use only the function result; invent no weather figures), voice, mail '
+        'it"), weather (use only the function result; invent no weather figures), news '
+        "(retell only the headlines the function returned), voice, mail "
         "(read an email, add the event, prepare the answer; through "
         "Gloxi's own conversation and a stand-in for the security layer), agent (a person "
         "asks for an action in Vilna's programs), dialog (multi-step conversations), or "

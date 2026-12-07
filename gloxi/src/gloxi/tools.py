@@ -28,7 +28,7 @@ import os
 import re
 import tomllib
 import unicodedata
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from difflib import SequenceMatcher
 from email.utils import getaddresses, parseaddr
@@ -43,6 +43,7 @@ from gloxi import compact
 FILES_TOOL = "org.vilna.mcp.files"
 MAIL_TOOL = "org.vilna.mcp.mail"
 CALENDAR_TOOL = "org.vilna.mcp.calendar"
+WEATHER_TOOL = "org.vilna.mcp.weather"
 SETTINGS_TOOL = "org.vilna.mcp.settings"
 SYSTEM_TOOL = "org.vilna.mcp.system"
 ATSPI_TOOL = "org.vilna.mcp.atspi"
@@ -217,7 +218,9 @@ class ToolOutcome:
 
     def card(self) -> dict[str, Any]:
         """The same call as an action card in the window (``gloxi.gui.cards``): JSON-safe."""
-        return {
+        from gloxi.open_meteo_source import credit_enabled, decorate_card
+
+        card = {
             "program": self.label,
             "operation": self.operation,
             "target": _short(self.path) if self.path else "",
@@ -226,6 +229,7 @@ class ToolOutcome:
             "warnings": list(self.warnings),
             "rules": list(self.warning_rules),
         }
+        return decorate_card(card, self.result, enabled=credit_enabled())
 
 
 @dataclass(frozen=True)
@@ -912,6 +916,21 @@ def _external(
     ]
     warnings = tuple(str(f.get("description") or f.get("rule")) for f in found)
     rules = tuple(str(f.get("rule") or "") for f in found)
+    if op.name == "web_search":
+        from gloxi.web_answer import for_model_from_result
+
+        text = for_model_from_result(result, source=source, warnings=warnings)
+        return ToolOutcome(
+            op.name,
+            path,
+            "done",
+            code,
+            message,
+            text,
+            warnings,
+            warning_rules=rules,
+            result=result,
+        )
     header: dict[str, Any] = {"status": "done", "external_data": True, "note": EXTERNAL_NOTE}
     if warnings:
         header |= {"warnings": list(warnings), "warning_note": WARNING_NOTE}
@@ -1235,6 +1254,30 @@ def _own_tool(tool: Any) -> bool:
     return isinstance(tool, str) and tool.startswith("org.vilna.")
 
 
+WEATHER_FLAG_ENV = "GLOXI_WEATHER"
+
+
+def weather_enabled(env: Mapping[str, str] | None = None) -> bool:
+    """Whether Gloxi offers the weather program (off by default).
+
+    ``GLOXI_WEATHER`` wins when it is set (``1`` / ``true`` / ``yes`` / ``on``);
+    otherwise ``[tools] weather`` in the config file, which is false if missing
+    or unreadable.
+    """
+    env = os.environ if env is None else env
+    if WEATHER_FLAG_ENV in env:
+        return str(env[WEATHER_FLAG_ENV]).strip().lower() in {"1", "true", "yes", "on"}
+    try:
+        from gloxi.config import config_path, load_settings
+
+        path = config_path(env)
+        if not path.is_file():
+            return False
+        return load_settings(path, env).tools_weather
+    except Exception:
+        return False
+
+
 def _short_name(name: str) -> str:
     return name if len(name) <= MAX_FUNCTION_NAME else name[: MAX_FUNCTION_NAME - 1] + "…"
 
@@ -1261,6 +1304,8 @@ def _program_operations(listed: Sequence[Any]) -> dict[str, ProgramOperation]:
         if not isinstance(tool, str):
             continue
         if tool in NOT_GENERIC:
+            continue
+        if tool == WEATHER_TOOL and not weather_enabled():
             continue
         only = MODEL_OPERATIONS.get(tool) if _own_tool(tool) else None
         label = _slug(tool.rsplit(".", 1)[-1]) or "program"
@@ -1327,12 +1372,17 @@ def _program_operation(
 def _function_name(
     tool: str, label: str, name: str, taken: dict[str, ProgramOperation]
 ) -> str | None:
-    """``<program>_<operation>``; the whole tool id if that clashes; None if it still does."""
+    """``<program>_<operation>``; the whole tool id if that clashes; None if it still does.
+
+    If the operation already starts with the program name (``weather_now`` on
+    the weather program), that name is used as-is, so it does not become
+    ``weather_weather_now``.
+    """
     op = _slug(name)
     if not op:
         return None
-    for prefix in (label, _slug(tool)):
-        candidate = f"{prefix}_{op}"
+    first = (op,) if op == label or op.startswith(f"{label}_") else ()
+    for candidate in (*first, *(f"{prefix}_{op}" for prefix in (label, _slug(tool)))):
         if (
             len(candidate) <= MAX_FUNCTION_NAME
             and not candidate.startswith("files_")
