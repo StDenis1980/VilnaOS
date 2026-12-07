@@ -113,3 +113,52 @@ def test_pinned_files_and_every_one_is_checked(tmp_path, monkeypatch):
     tm.download_model(tmp_path, progress=lambda done, total: seen.append(done))
     assert fetched == [f.filename for f in tm.FILES]
     assert seen[-1] == tm.TOTAL_SIZE and seen == sorted(seen)
+
+
+def fake_serve(models, conn, idle):
+    """A stand-in for the process of the model (it must be importable: spawn)."""
+    while conn.poll(idle):
+        text, language = conn.recv()
+        conn.send(("error", "ValueError: no") if text == "bad" else ("ok", f"{language}:{text}"))
+
+
+def worker(tmp_path, **kwargs):
+    return tm.Worker(tmp_path, serve=fake_serve, idle=1.0, answer_timeout=20, **kwargs)
+
+
+def test_worker_answers_and_reports_errors(tmp_path):
+    w = worker(tmp_path, available=lambda: None)
+    try:
+        assert w.translate("rain", "es") == "es:rain"
+        with pytest.raises(ValueError):
+            w.translate("bad", "es")
+        assert w.translate("snow", "uk") == "uk:snow"  # still the same process
+    finally:
+        w._stop()
+
+
+def test_worker_leaves_when_idle_and_starts_again(tmp_path):
+
+    w = worker(tmp_path, available=lambda: None)
+    try:
+        w.translate("rain", "es")
+        proc = w._proc
+        proc.join(10)  # nothing asked for: it ends by itself, with its memory
+        assert not proc.is_alive()
+        assert w.translate("rain", "pl") == "pl:rain" and w._proc is not proc
+    finally:
+        w._stop()
+
+
+def test_worker_does_not_start_without_free_memory(tmp_path):
+    w = worker(tmp_path, available=lambda: 1 << 30)
+    with pytest.raises(MemoryError):
+        w.translate("rain", "es")
+    assert w._proc is None
+
+
+def test_memory_available_reads_meminfo(tmp_path):
+    info = tmp_path / "meminfo"
+    info.write_text("MemTotal: 100 kB\nMemAvailable: 2048 kB\n")
+    assert tm.memory_available(info) == 2048 * 1024
+    assert tm.memory_available(tmp_path / "none") is None

@@ -591,7 +591,7 @@ def local_translator(local, engine: str = "model") -> Callable[[str, str], str]:
         from gloxi.engine import models_dir
 
         if translate_madlad.available(models_dir()):
-            model = translate_madlad.Madlad(models_dir())
+            model = translate_madlad.Worker(models_dir())
             return translate_madlad.chain(model.translate, by_chat_model)
     return by_chat_model
 

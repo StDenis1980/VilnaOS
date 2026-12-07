@@ -16,12 +16,17 @@ What the bench found, and the code does:
   each answer is kept: given several sentences it repeats them, and what it
   adds after a sentence is made up.
 - No repetition penalty: it changed "21:00" into "21:30".
+- It works in a process of its own (``Worker``) that ends after two idle
+  minutes: dropping the model inside Gloxi's process gave back only about
+  3 of its 5.5 GiB. Without 6 GiB free memory it does not start and the
+  chat model translates.
 - Numbers and times of the source must come back, else the answer is
   refused (the chat model then translates).
 """
 
 from __future__ import annotations
 
+import multiprocessing
 import re
 import threading
 from collections.abc import Callable
@@ -160,6 +165,99 @@ class Madlad:
         if not numbers_kept(text, answer):
             raise ValueError("the translation lost a number")
         return answer
+
+
+# The model keeps about 5.5 GiB while it works, and after it is dropped
+# the process gives back only about half (measured 7.12.2026): so it works in
+# a process of its own that leaves when it has nothing to do, and a computer
+# that does not have the memory free keeps the chat model.
+NEEDS_AVAILABLE = 6 << 30
+IDLE_SECONDS = 120.0
+ANSWER_SECONDS = 180.0
+
+
+def memory_available(meminfo: Path = Path("/proc/meminfo")) -> int | None:
+    try:
+        for line in meminfo.read_text(encoding="utf-8").splitlines():
+            if line.startswith("MemAvailable:"):
+                return int(line.split()[1]) * 1024
+    except (OSError, ValueError, IndexError):
+        pass
+    return None
+
+
+def _serve(models: str, conn: Any, idle: float) -> None:
+    """The process of the model: answer until nothing was asked for ``idle`` seconds."""
+    model = Madlad(Path(models))
+    while conn.poll(idle):
+        try:
+            text, language = conn.recv()
+        except EOFError:
+            return
+        try:
+            conn.send(("ok", model.translate(text, language)))
+        except Exception as exc:  # noqa: BLE001 - told to the caller, who falls back
+            conn.send(("error", f"{type(exc).__name__}: {exc}"))
+
+
+class Worker:
+    """``Madlad`` in a process that ends, with its memory, when it is idle."""
+
+    def __init__(
+        self,
+        models: Path,
+        *,
+        idle: float = IDLE_SECONDS,
+        answer_timeout: float = ANSWER_SECONDS,
+        serve: Callable[..., None] = _serve,
+        available: Callable[[], int | None] = memory_available,
+    ) -> None:
+        self.models, self.idle, self.answer_timeout = models, idle, answer_timeout
+        self._serve, self._available = serve, available
+        self._lock = threading.Lock()
+        self._proc: Any = None
+        self._conn: Any = None
+
+    def _alive(self) -> bool:
+        return self._proc is not None and self._proc.is_alive() and not self._conn.closed
+
+    def _start(self) -> None:
+        free = self._available()
+        if free is not None and free < NEEDS_AVAILABLE:
+            raise MemoryError("not enough free memory for the translation model")
+        ctx = multiprocessing.get_context("spawn")
+        mine, theirs = ctx.Pipe()
+        proc = ctx.Process(
+            target=self._serve, args=(str(self.models), theirs, self.idle), daemon=True
+        )
+        proc.start()
+        theirs.close()
+        self._proc, self._conn = proc, mine
+
+    def _stop(self) -> None:
+        if self._proc is not None:
+            self._proc.kill()
+            self._proc.join(5)
+        if self._conn is not None:
+            self._conn.close()
+        self._proc = self._conn = None
+
+    def translate(self, text: str, language: str) -> str:
+        with self._lock:
+            try:
+                if not self._alive():
+                    self._stop()
+                    self._start()
+                self._conn.send((text, language))
+                if not self._conn.poll(self.answer_timeout):
+                    raise TimeoutError("the translation model did not answer")
+                kind, value = self._conn.recv()
+            except (OSError, EOFError, TimeoutError, MemoryError):
+                self._stop()
+                raise
+        if kind != "ok":
+            raise ValueError(value)
+        return value
 
 
 def chain(
