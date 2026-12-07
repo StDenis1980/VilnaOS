@@ -1420,6 +1420,7 @@ class GloxiApp(Adw.Application):
             language_hint=settings.chat_language_hint,
             remember_refusals=settings.chat_remember_refusals,
             live_data=settings.chat_live_data,
+            network_live_data=settings.network_live_data,
             ui_lang=lang_hint.ui_language(os.environ),
         )
         self._intro = backup_intro(settings.tools_enabled)

@@ -21,10 +21,17 @@ from typing import TextIO
 
 import httpx
 
-from gloxi import __version__, ai_notice, check, crash, lang_hint, upgrade
+from gloxi import __version__, ai_notice, check, crash, lang_hint, net_live, upgrade
 from gloxi.backup_intro import BackupIntro, Turn, backup_intro
 from gloxi.chat import Conversation
-from gloxi.config import ROUTER_MODES, ConfigError, Settings, check_addresses, load_settings
+from gloxi.config import (
+    ROUTER_MODES,
+    ConfigError,
+    Settings,
+    check_addresses,
+    config_path,
+    load_settings,
+)
 from gloxi.engine import (
     DECIMAL_POINT,
     LARGE_MODEL,
@@ -357,6 +364,9 @@ def repl(
         if text == "/help":
             print(_(HELP), file=out)
             continue
+        if text == "/settings" or text.startswith("/settings "):
+            print(_settings_reply(text, conversation), file=out)
+            continue
         if text == "/feedback" or text.startswith("/feedback ") or wants_feedback(text):
             first = text.removeprefix("/feedback") if text.startswith("/feedback") else ""
             run_feedback(feedback, feedback.start(first), read, out, open_url)
@@ -419,6 +429,25 @@ def run_intro(
             break
         turn = intro.answer(text)
     print(file=out)
+
+
+def _settings_reply(text: str, conversation: Conversation) -> str:
+    """Show or change [network] live_data (the person's /settings command)."""
+    path = config_path()
+    mode, source = net_live.effective_mode(path)
+
+    def write(new: str) -> None:
+        net_live.write_file_mode(path, new)
+        if source != "env":
+            conversation.network_live_data = new
+
+    return net_live.settings_command(
+        text,
+        mode=mode,
+        source=source,
+        set_mode=write,
+        env_overrides=source == "env",
+    )
 
 
 def _settings(args: argparse.Namespace) -> Settings:
@@ -533,6 +562,7 @@ def main(argv: list[str] | None = None) -> int:
             language_hint=settings.chat_language_hint,
             remember_refusals=settings.chat_remember_refusals,
             live_data=settings.chat_live_data,
+            network_live_data=settings.network_live_data,
             ui_lang=lang_hint.ui_language(os.environ),
         )
         if args.command == "ask":

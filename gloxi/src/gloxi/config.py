@@ -44,6 +44,11 @@ environment variables. The config file lives at
     [translate]
     engine = "model"             # model | madlad: the translation model, if it was downloaded
 
+    [network]
+    live_data = "never"          # never | ask: live data from the internet (D145)
+                                 # never (default): do not offer live-data tools; ask is off
+                                 # until set. env: GLOXI_NETWORK_LIVE
+
     [language]
     langid = false               # gloxi.langid tells the person's language (D110); off: old guess
 
@@ -131,6 +136,9 @@ CHAT_LANGUAGE_HINTS = ("off", "inline")
 # [chat] live_data (gloxi.live_data): "honest" answers weather, rates and news questions
 # in fixed words, because the chat has no function for them; "off" leaves it to the model.
 CHAT_LIVE_DATA_MODES = ("off", "honest")
+# [network] live_data (gloxi.net_live): "never" does not offer live-data tools;
+# "ask" will ask once per session (that request is a later step).
+NETWORK_LIVE_DATA_MODES = ("never", "ask")
 
 
 @dataclass(frozen=True)
@@ -160,6 +168,8 @@ class Settings:
     # A "no" in Sandro's window holds for a few messages (gloxi.refusals, D116); off until measured.
     chat_remember_refusals: bool = False
     chat_live_data: str = "honest"
+    # never (default): the new ask-once path stays off; ask: once per session.
+    network_live_data: str = "never"
     # Check a web-search answer (gloxi.web_answer). Off until measured;
     # GLOXI_CHAT_WEB_ANSWER overrides.
     chat_web_answer: bool = False
@@ -214,6 +224,7 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
     router = _table(data, "router", path)
     tools = _table(data, "tools", path)
     chat = _table(data, "chat", path)
+    network = _table(data, "network", path)
     language = _table(data, "language", path)
     network = _table(data, "network", path)
     translate = _table(data, "translate", path)
@@ -279,6 +290,12 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
     chat_context_budget = _flag(
         _get(env, "GLOXI_CHAT_CONTEXT_BUDGET", chat, "context_budget", False)
     )
+    network_live_data = _choice(
+        _get(env, "GLOXI_NETWORK_LIVE", network, "live_data", "never"),
+        NETWORK_LIVE_DATA_MODES,
+        "live_data",
+        section="network",
+    )
     system_prompt = _text(data.get("system_prompt") or DEFAULT_SYSTEM_PROMPT, "system_prompt")
     return Settings(
         open_meteo_credit=_flag(
@@ -312,6 +329,7 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
         chat_live_data=chat_live_data,
         chat_web_answer=_flag(_get(env, "GLOXI_CHAT_WEB_ANSWER", chat, "web_answer", False)),
         chat_context_budget=chat_context_budget,
+        network_live_data=network_live_data,
         start_server=_flag(_get(env, "GLOXI_START_SERVER", local, "start_server", True)),
         langid=_flag(_get(env, "GLOXI_LANGID", language, "langid", False)),
         tools_compact=_flag(_get(env, "GLOXI_TOOLS_COMPACT", tools, "compact", False)),
@@ -324,9 +342,9 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
     )
 
 
-def _choice(value: object, allowed: tuple[str, ...], name: str) -> str:
+def _choice(value: object, allowed: tuple[str, ...], name: str, section: str = "chat") -> str:
     if not isinstance(value, str) or value not in allowed:
-        raise ConfigError(f"[chat] {name} must be one of {', '.join(allowed)}, got {value!r}")
+        raise ConfigError(f"[{section}] {name} must be one of {', '.join(allowed)}, got {value!r}")
     return value
 
 

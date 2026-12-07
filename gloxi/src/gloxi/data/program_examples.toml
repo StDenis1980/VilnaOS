@@ -231,6 +231,24 @@ gl = ["Cambia o tema de sons", "Pon outro tema de son", "Escolle o tema de sons 
 eu = ["Soinu-gaia aldatu", "Beste soinu-gai bat jarri", "Sistemako soinu-gaia aukeratu"]
 pt = ["Muda o tema de sons", "Põe outro tema de som", "Escolhe o tema dos sons do sistema"]
 
+
+['org.vilna.mcp.settings'.operations.set_network_live_data]
+uk = ["Вимкни інтернет для погоди", "Не використовуй інтернет для новин", "Питай раз на сеанс, перш ніж шукати в інтернеті"]
+en = ["Turn off the internet for weather", "Do not use the internet for news", "Ask once per session before searching the internet"]
+es = ["Desactiva internet para el tiempo", "No uses internet para las noticias", "Pregunta una vez por sesión antes de buscar en internet"]
+pl = ["Wyłącz internet do pogody", "Nie używaj internetu do wiadomości", "Pytaj raz na sesję, zanim wyszukasz w internecie"]
+de = ["Das Internet für Wetter ausschalten", "Das Internet nicht für Nachrichten nutzen", "Einmal pro Sitzung fragen, bevor im Internet gesucht wird"]
+fr = ["Désactive internet pour la météo", "N'utilise pas internet pour les actualités", "Demande une fois par session avant de chercher sur internet"]
+it = ["Disattiva internet per il meteo", "Non usare internet per le notizie", "Chiedi una volta a sessione prima di cercare su internet"]
+ro = ["Oprește internetul pentru vreme", "Nu folosi internetul pentru știri", "Întreabă o dată pe sesiune înainte să cauți pe internet"]
+cs = ["Vypni internet pro počasí", "Nepoužívej internet pro zprávy", "Zeptej se jednou za relaci, než budeš hledat na internetu"]
+lt = ["Išjunk internetą orams", "Nenaudok interneto naujienoms", "Klausk kartą per seansą prieš ieškodamas internete"]
+ca = ["Desactiva internet per al temps", "No facis servir internet per a les notícies", "Pregunta un cop per sessió abans de cercar a internet"]
+"ca@valencia" = ["Desactiva internet per a l'oratge", "No faces servir internet per a les notícies", "Pregunta una volta per sessió abans de cercar a internet"]
+gl = ["Desactiva internet para o tempo", "Non uses internet para as novas", "Pregunta unha vez por sesión antes de buscar en internet"]
+eu = ["Eguraldirako interneta desaktibatu", "Ez erabili interneta albisteetarako", "Saioan behin galdetu interneten bilatu aurretik"]
+pt = ["Desliga a internet para o tempo", "Não uses a internet para as notícias", "Pergunta uma vez por sessão antes de pesquisar na internet"]
+
 ['org.vilna.mcp.mail']
 
 ['org.vilna.mcp.mail'.operations.list_messages]
