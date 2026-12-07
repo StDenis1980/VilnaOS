@@ -85,6 +85,18 @@ class RealData(Base):
 
 
 class Sections(Base):
+    def test_home_apps_are_marked_for_the_store_to_find(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            build_store.main(["build", tmp])
+            xml = (Path(tmp) / build_store.HOME_XML).read_text(encoding="utf-8")
+        data = build_store.load(build_store.HERE / "showcase.toml")
+        home_apps = {s["app"] for s in data["slot"] if s["page"] == build_store.HOME}
+        self.assertTrue(home_apps)
+        for app in home_apps:
+            self.assertIn(f"<id>{app}</id>", xml)
+        self.assertIn(build_store.HOME_MARK, xml)
+        self.assertNotIn("org.blender.Blender", xml, "only apps of the home banner are marked")
+
     def test_unknown_categories_fall_into_other(self) -> None:
         sections = self.sections["section"]
         self.assertEqual(build_store.section_for(["NoSuchCategory"], sections), build_store.OTHER)

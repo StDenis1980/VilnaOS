@@ -937,3 +937,54 @@ msgstr "Continuă, am tot ce îmi trebuie"
 
 msgid "Change the disk choice"
 msgstr "Schimbă alegerea discului"
+
+msgid "{n} TiB"
+msgstr "{n} TiB"
+
+msgid "Ukrainian"
+msgstr "Ucraineană"
+
+msgid "English (US)"
+msgstr "Engleză (SUA)"
+
+msgid "Spanish"
+msgstr "Spaniolă"
+
+msgid "Polish"
+msgstr "Poloneză"
+
+msgid "German"
+msgstr "Germană"
+
+msgid "French"
+msgstr "Franceză"
+
+msgid "Italian"
+msgstr "Italiană"
+
+msgid "Romanian"
+msgstr "Română"
+
+msgid "Czech"
+msgstr "Cehă"
+
+msgid "Lithuanian"
+msgstr "Lituaniană"
+
+msgid "Portuguese"
+msgstr "Portugheză"
+
+msgid "Quit the installer?"
+msgstr "Ieșiți din instalator?"
+
+msgid "Nothing on your computer has been changed. You can start the installer again from the desktop."
+msgstr "Nimic nu a fost modificat pe calculatorul dvs. Puteți porni din nou instalatorul de pe desktop."
+
+msgid "Stay"
+msgstr "Rămâneți"
+
+msgid "Quit"
+msgstr "Ieșiți"
+
+msgid "Keep the recovery key safe: it opens the disk if you forget the passphrase."
+msgstr "Păstrați cu grijă cheia de recuperare: deschide discul dacă uitați fraza de acces."

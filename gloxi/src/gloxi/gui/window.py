@@ -1418,6 +1418,7 @@ class GloxiApp(Adw.Application):
             tools=self._tools,
             help_mode=settings.chat_help,
             language_hint=settings.chat_language_hint,
+            remember_refusals=settings.chat_remember_refusals,
             live_data=settings.chat_live_data,
             ui_lang=lang_hint.ui_language(os.environ),
         )
