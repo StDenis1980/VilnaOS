@@ -1,0 +1,84 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Синхронізує колонку Status картки на дошці GitHub Projects із мітками й станом issue.
+# Потрібен секрет PROJECTS_TOKEN (право на Projects). Кроки — docs/tracker.md.
+name: project-board-sync
+
+on:
+  issues:
+    types: [opened, reopened, closed, labeled, unlabeled]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: project-board-sync
+  cancel-in-progress: false
+
+env:
+  PROJECT_OWNER: StDenis1980
+  PROJECT_NUMBER: "1"
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        env:
+          TOKEN_SET: ${{ secrets.PROJECTS_TOKEN != '' }}
+        with:
+          github-token: ${{ secrets.PROJECTS_TOKEN }}
+          script: |
+            if (process.env.TOKEN_SET !== 'true') {
+              core.setFailed('Секрет PROJECTS_TOKEN не задано (див. docs/tracker.md).');
+              return;
+            }
+            const owner = process.env.PROJECT_OWNER;
+            const number = Number(process.env.PROJECT_NUMBER);
+
+            // Колонка за станом і мітками; першим спрацьовує найвищий пріоритет.
+            const column = (issue) => {
+              if (issue.state === 'closed' || issue.state === 'CLOSED') return 'Готово';
+              const names = (issue.labels || []).map((l) => (l.name ?? l).toLowerCase());
+              if (names.includes('перевірити на ноутбуці')) return 'Перевірити на ноутбуці';
+              if (names.includes('в роботі')) return 'В роботі';
+              return 'Задумано';
+            };
+
+            const proj = await github.graphql(
+              `query($login:String!,$n:Int!){
+                 user(login:$login){ projectV2(number:$n){
+                   id
+                   field(name:"Status"){ ... on ProjectV2SingleSelectField { id options{ id name } } }
+                 } } }`,
+              { login: owner, n: number });
+            const p = proj.user.projectV2;
+            const status = p.field;
+            const optionId = (name) => {
+              const o = status.options.find((x) => x.name === name);
+              if (!o) throw new Error(`На дошці немає колонки «${name}»`);
+              return o.id;
+            };
+
+            const setStatus = async (issue) => {
+              // Знаходимо картку, а якщо її немає — додаємо.
+              const add = await github.graphql(
+                `mutation($p:ID!,$c:ID!){ addProjectV2ItemById(input:{projectId:$p,contentId:$c}){ item{ id } } }`,
+                { p: p.id, c: issue.node_id });
+              const item = add.addProjectV2ItemById.item.id;
+              const col = column(issue);
+              await github.graphql(
+                `mutation($p:ID!,$i:ID!,$f:ID!,$o:String!){
+                   updateProjectV2ItemFieldValue(input:{projectId:$p,itemId:$i,fieldId:$f,value:{singleSelectOptionId:$o}}){ projectV2Item{ id } } }`,
+                { p: p.id, i: item, f: status.id, o: optionId(col) });
+              core.info(`#${issue.number} → ${col}`);
+            };
+
+            if (context.eventName === 'issues') {
+              await setStatus(context.payload.issue);
+            } else {
+              // Повна синхронізація: усі issue (не PR).
+              const all = await github.paginate(github.rest.issues.listForRepo, {
+                ...context.repo, state: 'all', per_page: 100 });
+              for (const i of all.filter((x) => !x.pull_request)) await setStatus(i);
+            }
