@@ -4,7 +4,7 @@ import {test} from 'node:test';
 
 import {
     PANEL_COMPACT_HEIGHT, PANEL_MIN_HEIGHT, clearOfStrip, dockMonitor, dockStrip, dockWidth, drawsOwnLayoutHint,
-    indicatorAnchor, indicatorPosition, monitorAt, panelRect,
+    indicatorAnchor, indicatorPosition, monitorAt, panelRect, underFieldOffset,
 } from '../vilna@stdenis1980.github.io/lib/geometry.js';
 
 const fhd = {x: 0, y: 0, width: 1920, height: 1080};
@@ -141,4 +141,12 @@ test('a window under the Gloxi strip moves left of it, and narrows only when it 
     const strip2 = dockStrip(second, area2);
     const there = clearOfStrip({x: 2000, y: 0, width: 1200, height: 600}, strip2, area2);
     assert.ok(there.x >= second.x && there.x + there.width <= strip2.x);
+});
+
+test('the indicator sits under a password field by the field\'s own height', () => {
+    assert.equal(underFieldOffset(40), 46);
+    assert.equal(underFieldOffset(40.4, 8), 48);
+    for (const bad of [undefined, null, NaN, -5, Infinity])
+        assert.ok(Number.isFinite(underFieldOffset(bad, bad)));
+    assert.equal(underFieldOffset(-5, -3), 0);
 });

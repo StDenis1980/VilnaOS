@@ -1409,13 +1409,16 @@ class GloxiApp(Adw.Application):
         self._clients = [c for c in (local, cloud) if c]
         router = Router(local, cloud, settings.router, guard_factory=guard_factory(settings.router))
         self._sandro = start_if_needed(settings.tools_enabled)
-        self._tools = file_tools(settings.tools_enabled, picker=settings.tools_picker)
+        self._tools = file_tools(
+            settings.tools_enabled, picker=settings.tools_picker, own=settings.tools_own
+        )
         conversation = Conversation(
             router,
             settings.system_prompt,
             tools=self._tools,
             help_mode=settings.chat_help,
             language_hint=settings.chat_language_hint,
+            remember_refusals=settings.chat_remember_refusals,
             live_data=settings.chat_live_data,
             ui_lang=lang_hint.ui_language(os.environ),
         )

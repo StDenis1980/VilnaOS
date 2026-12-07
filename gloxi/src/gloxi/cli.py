@@ -239,6 +239,10 @@ def build_parser() -> argparse.ArgumentParser:
     ask = sub.add_parser("ask", help=_("ask one question and exit"))
     ask.add_argument("question", nargs="+")
     sub.add_parser("check", help=_("will this computer run the local model well?"))
+    tm = sub.add_parser(
+        "translate-model", help="download the translation model for [translate] engine"
+    )
+    tm.add_argument("--yes", action="store_true", help="do not ask before downloading")
     sub.add_parser("wake", help=_("start gloxid at login so it is ready (Vilna)"))
     voice = sub.add_parser(
         "voice", help=_("speech on this computer: status, download, say, listen")
@@ -435,6 +439,42 @@ def _leave(signum: int, _frame: object) -> None:
     raise SystemExit(128 + signum)
 
 
+# English only: an advanced command, its text is not in the catalogs yet (the
+# translation of its few lines goes with the model leaving "experimental").
+def _translate_model(assume_yes: bool) -> int:
+    """The person asks for the translation model; ask again for the size, then fetch."""
+    from gloxi import translate_madlad as tm
+    from gloxi.check import free_space
+    from gloxi.engine import EngineError, human_size, models_dir
+
+    folder = models_dir()
+    free = free_space(folder)
+    first = tm.FILES[0]
+    print(
+        f"Translation model: {first.source}, {human_size(tm.TOTAL_SIZE)}, licence {first.licence}."
+    )
+    if free is not None and free < tm.TOTAL_SIZE * 1.1:
+        print(f"Not enough free space: {human_size(free)}.", file=sys.stderr)
+        return 1
+    if not assume_yes and (not sys.stdin.isatty() or input("Download it? [y/N] ").lower() != "y"):
+        return 1
+    try:
+        tm.download_model(
+            folder,
+            progress=lambda done, total: print(
+                f"\r{human_size(done)} / {human_size(total)}", end="", file=sys.stderr
+            ),
+        )
+    except EngineError as exc:
+        print(f"\ngloxi: {exc}", file=sys.stderr)
+        return 1
+    print(
+        '\nDone. Turn it on with [translate] engine = "madlad" in the settings; it also '
+        "needs the ctranslate2 and sentencepiece libraries."
+    )
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     setup()
     crash.install()
@@ -442,6 +482,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "check":
         print(check.collect().render())
         return 0
+    if args.command == "translate-model":
+        return _translate_model(args.yes)
     if args.command == "wake":
         from gloxi.service import wake
 
@@ -478,7 +520,9 @@ def main(argv: list[str] | None = None) -> int:
         sandro = start_if_needed(settings.tools_enabled, confirm_fd=tty)
         if sandro:
             stack.callback(sandro.stop)
-        tools = file_tools(settings.tools_enabled, picker=settings.tools_picker)
+        tools = file_tools(
+            settings.tools_enabled, picker=settings.tools_picker, own=settings.tools_own
+        )
         if tools:
             stack.callback(tools.close)
         conversation = Conversation(
@@ -487,6 +531,7 @@ def main(argv: list[str] | None = None) -> int:
             tools=tools,
             help_mode=settings.chat_help,
             language_hint=settings.chat_language_hint,
+            remember_refusals=settings.chat_remember_refusals,
             live_data=settings.chat_live_data,
             ui_lang=lang_hint.ui_language(os.environ),
         )

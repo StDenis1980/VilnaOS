@@ -142,6 +142,7 @@ KEEP_KEY = (
     "Keep the recovery key safe: without it nobody, not even you, can open the disk if "
     "something in this computer changes."
 )
+KEEP_KEY_PASSPHRASE = "Keep the recovery key safe: it opens the disk if you forget the passphrase."
 USER_QUESTION = (
     "What is your name? From it I will suggest a login name and a name for the computer."
 )
@@ -321,6 +322,7 @@ TEXTS = (
     NO_ENCRYPTION,
     NAMES_SAVED,
     KEEP_KEY,
+    KEEP_KEY_PASSPHRASE,
     USER_QUESTION,
     TIME_QUESTION,
     PRIVACY_TEXT,
@@ -1006,6 +1008,11 @@ class Conversation:
             return plan.get("confirmed_by_user") is True
         return False
 
+    def keep_key_text(self) -> str:
+        """Why to keep the recovery key: «if this computer changes» is the TPM way's reason only."""
+        enc = (self.plan.get("disk") or {}).get("encryption") or {}
+        return self.texts(KEEP_KEY_PASSPHRASE if enc.get("method") == "passphrase" else KEEP_KEY)
+
     def _encrypted(self) -> bool:
         enc = (self.plan.get("disk") or {}).get("encryption") or {}
         return enc.get("method") in ENCRYPTED_METHODS
@@ -1612,7 +1619,7 @@ class Conversation:
                 if question:
                     said = [reply.text.strip()] if reply.text.strip() else []
                     if step.key == "encryption" and self._encrypted():
-                        said.append(self.texts(KEEP_KEY))
+                        said.append(self.keep_key_text())
                     return "\n\n".join([*said, question])
                 note = MOVED_ON
         # Out of rounds: say what was done, the plan on the left shows the rest.
