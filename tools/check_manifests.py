@@ -238,12 +238,18 @@ def find_tools(tree: ast.Module, consts: Mapping[str, ast.expr]) -> list[Tool]:
     return tools
 
 
+MAX_SOURCE_CHARS = 2_000_000  # a real server module is far smaller; parsing more only costs time
+
+
 def read_server(where: str, sources: Mapping[str, str]) -> tuple[Server, list[str]]:
     """The tools of the server whose code is ``sources`` (path -> text), and notes (warnings)."""
     server = Server(where)
     notes: list[str] = []
     trees: dict[str, ast.Module] = {}
     for path, text in sorted(sources.items()):
+        if len(text) > MAX_SOURCE_CHARS:
+            notes.append(f"cannot parse {path}: too large ({len(text)} characters)")
+            continue
         try:
             trees[path] = ast.parse(text, filename=path)
         except (SyntaxError, ValueError) as err:
