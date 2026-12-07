@@ -840,3 +840,9 @@ msgstr "Прибрати хмарний акаунт з цього пристр�
 
 msgid "Clear the cache of cloud files"
 msgstr "Очистити кеш хмарних файлів"
+
+msgid "Change whether Gloxi may use the internet for weather, news or search"
+msgstr "Змінити, чи може Gloxi користуватися інтернетом для погоди, новин або пошуку"
+
+msgid "See the desktop settings and whether Gloxi may use the internet for weather, news or search"
+msgstr "Подивитися налаштування стільниці й чи може Gloxi користуватися інтернетом для погоди, новин або пошуку"
