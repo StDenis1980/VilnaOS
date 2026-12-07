@@ -840,3 +840,9 @@ msgstr "Odebrat účet v cloudu z tohoto zařízení"
 
 msgid "Clear the cache of cloud files"
 msgstr "Vyprázdnit mezipaměť souborů z cloudu"
+
+msgid "Change whether Gloxi may use the internet for weather, news or search"
+msgstr "Změnit, zda smí Gloxi používat internet pro počasí, zprávy nebo vyhledávání"
+
+msgid "See the desktop settings and whether Gloxi may use the internet for weather, news or search"
+msgstr "Zobrazit nastavení plochy a zda smí Gloxi používat internet pro počasí, zprávy nebo vyhledávání"

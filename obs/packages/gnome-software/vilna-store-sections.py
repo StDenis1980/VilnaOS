@@ -656,6 +656,116 @@ def apply_sidebar(sections: list[dict]) -> None:
 
 # ---------------------------------------------------------------- the name
 
+def apply_carousel() -> None:
+    """The banners come from the showcase of the store (ADR 0037 point 4,
+    vilna-showcase.c): the top carousel of a section and of the home page
+    shows the slots of showcase.json for today instead of a random pick.
+    With no slot for today, or none of its apps in the catalog, the upstream
+    pick stays."""
+    replace("src/meson.build", r"(?m)^(  )'vilna-layout-search\.c',\n",
+            "  'vilna-layout-search.c',\n  'vilna-showcase.c',\n", "vilna-layout-search.c")
+
+    path = "src/gs-category-page.c"
+    replace(path, r'#include "gs-app-list-private.h"\n',
+            '#include "gs-app-list-private.h"\n#include "vilna-showcase.h"\n', "gs-app-list-private")
+    replace(path, r'(?m)^static GsAppList \*\nchoose_top_carousel_apps \(',
+            "static gboolean\n"
+            "vilna_showcase_icon_filter (GsApp *app, gpointer user_data)\n"
+            "{\n"
+            "\treturn app_has_hi_res_icon (GS_CATEGORY_PAGE (user_data), app);\n"
+            "}\n\n"
+            "static GsAppList *\nchoose_top_carousel_apps (", "choose_top_carousel_apps")
+    replace(path, r'\tg_autoptr\(GRand\) top_carousel_rand = NULL;\n\n',
+            "\tg_autoptr(GRand) top_carousel_rand = NULL;\n"
+            "\tg_autoptr(GsAppList) showcase_apps = (data->apps != NULL && data->page->category != NULL) ?\n"
+            "\t\tvilna_showcase_pick (data->apps, gs_category_get_id (data->page->category),\n"
+            "\t\t\t\t     vilna_showcase_icon_filter, data->page) : NULL;\n\n"
+            "\tif (showcase_apps != NULL && gs_app_list_length (showcase_apps) > 0)\n"
+            "\t\treturn g_steal_pointer (&showcase_apps);\n\n",
+            "top_carousel_rand")
+
+    path = "src/gs-overview-page.c"
+    replace(path, r'#include "gs-featured-carousel.h"\n',
+            '#include "gs-featured-carousel.h"\n#include "vilna-showcase.h"\n', "gs-featured-carousel")
+    text = Path(path).read_text(encoding="utf-8")
+    anchor = "\tlist = gs_plugin_job_list_apps_get_result_list (list_apps_job);\n\n\tif (list == NULL || gs_app_list_length (list) == 0) {\n\t\tg_warning (\"failed to get featured apps"
+    if text.count(anchor) != 1:
+        fail(Path(path), f"{text.count(anchor)} matches of the featured list, expected 1", text, "failed to get featured apps")
+    text = text.replace(anchor,
+        "\tlist = gs_plugin_job_list_apps_get_result_list (list_apps_job);\n"
+        "\tvilna_list = (list != NULL) ? vilna_showcase_pick (list, \"home\", NULL, NULL) : NULL;\n"
+        "\tif (vilna_list != NULL && gs_app_list_length (vilna_list) > 0)\n"
+        "\t\tlist = vilna_list;\n\n"
+        + anchor.split("\n\n", 1)[1])
+    head = "\tg_autoptr(GsPluginJobListApps) list_apps_job = NULL;\n\tGsAppList *list;\n\n\tgs_plugin_loader_job_process_finish"
+    if text.count(head) < 1:
+        fail(Path(path), "no featured callback declarations", text, "GsAppList *list;")
+    i = text.index("gs_overview_page_get_featured_cb (GObject")
+    j = text.index(head, i)
+    text = text[:j] + "\tg_autoptr(GsPluginJobListApps) list_apps_job = NULL;\n\tg_autoptr(GsAppList) vilna_list = NULL;\n\tGsAppList *list;\n\n\tgs_plugin_loader_job_process_finish" + text[j + len(head):]
+    Path(path).write_text(text, encoding="utf-8")
+    # The featured query: the apps of the home slots (marked by
+    # vilna-store-content) when there are any, else the upstream query.
+    replace(path,
+            r'(\t\tplugin_job = gs_plugin_job_list_apps_new \(query, flags\);\n\n\t\tself->loading_featured = TRUE;)',
+            "\t\t{\n"
+            "\t\t\tg_auto(GStrv) vilna_ids = vilna_showcase_ids (\"home\");\n"
+            "\t\t\tconst gchar * const vilna_marks[] = { \"vilna-home\", NULL };\n\n"
+            "\t\t\tif (vilna_ids[0] != NULL) {\n"
+            "\t\t\t\tg_clear_object (&query);\n"
+            "\t\t\t\tquery = gs_app_query_new (\"deployment-featured\", vilna_marks,\n"
+            "\t\t\t\t\t\t\t  \"max-results\", 5,\n"
+            "\t\t\t\t\t\t\t  \"refine-require-flags\", GS_PLUGIN_REFINE_REQUIRE_FLAGS_ICON,\n"
+            "\t\t\t\t\t\t\t  \"dedupe-flags\", GS_APP_LIST_FILTER_FLAG_PREFER_INSTALLED |\n"
+            "\t\t\t\t\t\t\t\t\t  GS_APP_LIST_FILTER_FLAG_KEY_ID_PROVIDES,\n"
+            "\t\t\t\t\t\t\t  \"filter-func\", filter_hi_res_icon,\n"
+            "\t\t\t\t\t\t\t  \"filter-user-data\", self,\n"
+            "\t\t\t\t\t\t\t  NULL);\n"
+            "\t\t\t}\n"
+            "\t\t}\n\n"
+            "\t\tplugin_job = gs_plugin_job_list_apps_new (query, flags);\n\n\t\tself->loading_featured = TRUE;",
+            "self->loading_featured = TRUE")
+
+
+ABOUT_CSS = """
+/* Vilna: the trust marks of the app page (ADR 0037 point 6). */
+.vilna-trust {
+  border: 1px solid alpha(currentColor, 0.4);
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 0.9em;
+}
+.vilna-trust-warning {
+  border-style: dashed;
+}
+"""
+
+
+def apply_about() -> None:
+    """The app page shows the store's own words about the app under its
+    summary (ADR 0037 point 6, vilna_showcase_about); the author's
+    description stays below."""
+    path = "src/gs-details-page.c"
+    replace(path, r'#include "gs-toast\.h"\n', '#include "gs-toast.h"\n#include "vilna-showcase.h"\n', "gs-toast.h")
+    replace(path, r"(?m)^\tGtkWidget\t\t\*box_details_description;\n",
+            "\tGtkWidget\t\t*box_details_description;\n\tGtkWidget\t\t*vilna_about;\n",
+            "*box_details_description;")
+    replace(path,
+            r"\t\tgtk_widget_set_visible \(self->application_details_summary, FALSE\);\n\t\}\n",
+            "\t\tgtk_widget_set_visible (self->application_details_summary, FALSE);\n\t}\n"
+            "\t{\n"
+            "\t\tGtkBox *parent = GTK_BOX (gtk_widget_get_parent (self->application_details_summary));\n\n"
+            "\t\tif (self->vilna_about != NULL)\n"
+            "\t\t\tgtk_box_remove (parent, self->vilna_about);\n"
+            "\t\tself->vilna_about = vilna_showcase_about (self->app);\n"
+            "\t\tif (self->vilna_about != NULL)\n"
+            "\t\t\tgtk_box_insert_child_after (parent, self->vilna_about, self->application_details_summary);\n"
+            "\t}\n",
+            "application_details_summary, FALSE")
+    with Path("src/style.css").open("a", encoding="utf-8") as f:
+        f.write(ABOUT_CSS)
+
+
 def po_set_name(path: Path) -> None:
     """``msgid "Software"`` (no context) becomes ``msgid "Store"``; in the
     main languages of Vilna its msgstr becomes the store's name."""
@@ -698,7 +808,9 @@ def main(argv: list[str]) -> int:
     apply_sections(sections)
     apply_sidebar(sections)
     apply_name()
-    print(f"vilna-store-sections: {len(sections)} sections, side panel, name Store/Крамниця: applied")
+    apply_carousel()
+    apply_about()
+    print(f"vilna-store-sections: {len(sections)} sections, side panel, name Store/Крамниця, showcase carousel: applied")
     return 0
 
 
