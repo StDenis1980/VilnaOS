@@ -9,7 +9,15 @@ import threading
 from collections.abc import Callable, Iterator
 from datetime import date
 
-from gloxi import chat_budget, help_inject, helpdocs, lang_hint, live_data, mail_flow
+from gloxi import (
+    chat_budget,
+    help_inject,
+    helpdocs,
+    lang_hint,
+    live_data,
+    mail_flow,
+    refusals,
+)
 from gloxi.llm import Message, ModelError, ToolCall
 from gloxi.router import Route, Router, Target
 from gloxi.tools import FileTools, ToolOutcome
@@ -134,6 +142,7 @@ class Conversation:
         language_hint: str = "off",
         live_data: str = "off",
         ui_lang: str | None = None,
+        remember_refusals: bool = False,
         context_budget: bool | None = None,
         ctx_size: int | None = None,
         answer_reserve: int | None = None,
@@ -145,6 +154,9 @@ class Conversation:
         self.help_mode = help_mode
         self.language_hint = language_hint
         self.ui_lang = ui_lang
+        # [chat] remember_refusals: a "no" holds for a few more messages (D116).
+        self.remember_refusals = remember_refusals
+        self.refusals = refusals.RefusalMemory()
         self.system_prompt = system_prompt
         self.today = today
         self.max_turns = max_turns
@@ -173,9 +185,16 @@ class Conversation:
         self.user_turn = 0
         self.cloud_from = 0
         self.sent_to_cloud = False
+        self.refusals.reset()
         self.router.new_conversation()
         if self.tools:
             self.tools.reset()
+
+    def _earlier_no(self, call: ToolCall) -> refusals.Refusal | None:
+        """The person's "no" from an earlier message that this call runs into."""
+        if not self.remember_refusals:
+            return None
+        return self.refusals.blocked(call.name, call.arguments, self.user_turn)
 
     def system(self) -> str:
         """The system prompt with today's date."""
@@ -293,6 +312,9 @@ class Conversation:
                     }
 
         parts: list[str] = []
+        if tools and self.remember_refusals:
+            # Earlier "no"s lapse or, when the person asks again, are lifted.
+            self.refusals.begin(text, self.user_turn, ui_lang=self.ui_lang)
         if self.live_data == "honest":
             wanted = live_data.kind(text, self._live_kind)
             self._live_kind = wanted
@@ -321,6 +343,7 @@ class Conversation:
             self.history.append({"role": "assistant", "content": "".join(parts)})
             return
         refused: set[tuple[str, str]] = set()  # the person said no, this message
+        owed: refusals.Refusal | None = None  # a call an earlier "no" stopped (D116)
         for round_ in range(MAX_TOOL_ROUNDS + 1):
             # The last round offers no tools, so the model has to answer in words.
             offered = tools.definitions(text) if tools and round_ < MAX_TOOL_ROUNDS else None
@@ -348,6 +371,7 @@ class Conversation:
             # mail, 2026-11-23). After a read, the rest waits for the next round.
             read: str | None = None
             not_sent: ToolOutcome | None = None
+            ran = False  # a call went to Sandro in this round
             for i, call in enumerate(calls):
                 key = refusal_key(call.name, call.arguments)
                 if i >= MAX_CALLS_PER_ANSWER:
@@ -357,12 +381,19 @@ class Conversation:
                     outcome = tools.not_run(call.name, "it was not offered now")
                 elif key in refused:
                     outcome = tools.not_run(call.name, "the person already said no to this")
+                elif (earlier := self._earlier_no(call)) is not None:
+                    # Not passed on: the person would see the same window again.
+                    outcome = tools.not_run(call.name, self.refusals.note(earlier))
+                    owed = owed or earlier
                 elif read is not None and not tools.reads_outside(call.name):
                     outcome = tools.not_yet(call.name, read)
                 else:
+                    ran = True
                     outcome = tools.call(call.name, call.arguments, user_turn=self.user_turn)
                     if outcome.status == "denied":
                         refused.add(key)
+                        if self.remember_refusals and outcome.code == "denied_user":
+                            self.refusals.remember(call.name, call.arguments, self.user_turn, text)
                     if outcome.status == "done" and tools.reads_outside(call.name):
                         read = call.name
                     if self.on_tool:
@@ -382,6 +413,15 @@ class Conversation:
                 parts.append(told)
                 yield told
                 break
+            if owed is not None and not ran:
+                break  # nothing else to tell: the fixed words follow
+        if owed is not None:
+            # The call was not made, whatever the model says next (it saw the note
+            # only if it went on): fixed words, as for a send Sandro did not run.
+            told = self.refusals.say()
+            told = f"\n\n{told}" if parts else told
+            parts.append(told)
+            yield told
         # Tool messages are not kept: file contents stay out of the history,
         # which a later message may send to the cloud.
         self.history.append(pending)
