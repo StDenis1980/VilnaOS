@@ -27,7 +27,7 @@
 %global upstream_version 51.1
 
 Name:           gnome-software
-Version:        %{upstream_version}+vilna9
+Version:        %{upstream_version}+vilna10
 Release:        0
 Summary:        GNOME Software Store
 License:        GPL-2.0-or-later
@@ -86,8 +86,8 @@ Requires:       fwupd
 Requires:       vilna-icon-theme >= 0.6
 # «Вибране» of each section asks for the category vilna-software-picks gives.
 Requires:       vilna-software-picks >= 0.7
-# The banner of every section and the list of hidden apps.
-Requires:       vilna-store-content >= 0.6
+# The banner of every section, the texts about apps and the hidden apps.
+Requires:       vilna-store-content >= 0.7
 Requires:       iso-codes
 # The layouts a search is retried in; without them it only finds what was typed.
 Recommends:     xkeyboard-config
@@ -170,6 +170,8 @@ grep -q 'vilna_sidebar_sync (shell);' src/gs-shell.c
 grep -q 'vilna_showcase_pick (data->apps' src/gs-category-page.c
 grep -q 'vilna_showcase_pick (list, "home"' src/gs-overview-page.c
 grep -q 'id="vilna_sidebar_list"' src/gs-shell.ui
+# The app page shows the texts of the store.
+grep -q 'vilna_showcase_about (self->app)' src/gs-details-page.c
 grep -q '^Name=Store$' %{buildroot}%{_datadir}/applications/org.gnome.Software.desktop
 grep -q '^Name\[uk\]=Крамниця$' %{buildroot}%{_datadir}/applications/org.gnome.Software.desktop
 test -f %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/vilna-software-category-ai.svg

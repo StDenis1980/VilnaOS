@@ -929,6 +929,10 @@ msgstr "Cloud: {host}, mascat"
 msgid "Cloud: {host}, not masked"
 msgstr "Cloud: {host}, nemascat"
 
+#: src/gloxi/gui/controller.py src/gloxi/gui/remote.py
+msgid "Gloxi"
+msgstr "Gloxi"
+
 #: src/gloxi/gui/controller.py
 msgid "Gloxi, VPN"
 msgstr "Gloxi, VPN"
@@ -1000,10 +1004,6 @@ msgstr "Gloxi se gândește"
 #: src/gloxi/gui/panel.py
 msgid "Gloxi is waiting for you"
 msgstr "Gloxi vă așteaptă"
-
-#: src/gloxi/gui/remote.py
-msgid "Gloxi"
-msgstr "Gloxi"
 
 #: src/gloxi/gui/remote.py
 msgid "Gloxi is not reachable: its service is not running. Try again in a moment."
@@ -1325,6 +1325,80 @@ msgstr "În chat nu am date despre vreme, așa că orice aș spune ar fi o presu
 #, python-brace-format
 msgid "cannot reach the model at {url}: {reason}"
 msgstr "modelul de la {url} nu poate fi contactat: {reason}"
+
+#: src/gloxi/net_live.py
+msgid "Ask once per session before using the internet for weather, news or search."
+msgstr "Întreabă o dată pe sesiune înainte de a folosi internetul pentru vreme, știri sau căutare."
+
+#: src/gloxi/net_live.py
+#, python-brace-format
+msgid "Current mode: {mode}."
+msgstr "Modul curent: {mode}."
+
+#: src/gloxi/net_live.py
+msgid "No data — network access is disabled."
+msgstr "Nu există date — accesul la rețea este dezactivat."
+
+#: src/gloxi/net_live.py
+msgid "Off. Gloxi will not use the internet for weather, news or search."
+msgstr "Dezactivat. Gloxi nu va folosi internetul pentru vreme, știri sau căutare."
+
+#: src/gloxi/net_live.py
+msgid "The environment variable GLOXI_NETWORK_LIVE still decides the effective mode until it is unset."
+msgstr "Variabila de mediu GLOXI_NETWORK_LIVE decide în continuare modul efectiv până este eliminată."
+
+#: src/gloxi/net_live.py
+msgid "This comes from the GLOXI_NETWORK_LIVE environment variable."
+msgstr "Aceasta provine din variabila de mediu GLOXI_NETWORK_LIVE."
+
+#: src/gloxi/net_live.py
+msgid "This comes from the Gloxi configuration file."
+msgstr "Aceasta provine din fișierul de configurare Gloxi."
+
+#: src/gloxi/net_live.py
+msgid "This copy of Gloxi cannot change the setting."
+msgstr "Această copie Gloxi nu poate schimba setarea."
+
+#: src/gloxi/net_live.py
+msgid "This is the default."
+msgstr "Aceasta este valoarea implicită."
+
+#: src/gloxi/net_live.py
+msgid "Type /settings never or /settings ask to change this. You can also ask Gloxi, or set [network] live_data in the configuration file."
+msgstr "Scrie /settings never sau /settings ask pentru a schimba. Poți cere și lui Gloxi sau seta [network] live_data în fișierul de configurare."
+
+#: src/gloxi/net_live.py
+#, python-brace-format
+msgid "Unknown mode {value}. Use /settings never or /settings ask."
+msgstr "Mod necunoscut {value}. Folosește /settings never sau /settings ask."
+
+#: src/gloxi/net_permission.py
+msgid "Internet access for news was allowed."
+msgstr "Accesul la internet pentru știri a fost permis."
+
+#: src/gloxi/net_permission.py
+msgid "Internet access for weather was allowed."
+msgstr "Accesul la internet pentru vreme a fost permis."
+
+#: src/gloxi/net_permission.py
+msgid "Internet access for web search was allowed."
+msgstr "Accesul la internet pentru căutarea pe web a fost permis."
+
+#: src/gloxi/net_permission.py
+msgid "Internet access was allowed for this session."
+msgstr "Accesul la internet a fost permis pentru această sesiune."
+
+#: src/gloxi/net_permission.py
+msgid "No data."
+msgstr "Nu există date."
+
+#: src/gloxi/net_permission.py
+msgid "No data. Internet access is not allowed for this session."
+msgstr "Nu există date. Accesul la internet nu este permis pentru această sesiune."
+
+#: src/gloxi/net_permission.py
+msgid "The internet permission was withdrawn."
+msgstr "Permisiunea de acces la internet a fost retrasă."
 
 #: src/gloxi/network.py
 msgid "Gloxi checks whether it may reach the internet."

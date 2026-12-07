@@ -929,6 +929,10 @@ msgstr "Debesis: {host}, maskuota"
 msgid "Cloud: {host}, not masked"
 msgstr "Debesis: {host}, nemaskuota"
 
+#: src/gloxi/gui/controller.py src/gloxi/gui/remote.py
+msgid "Gloxi"
+msgstr "Gloxi"
+
 #: src/gloxi/gui/controller.py
 msgid "Gloxi, VPN"
 msgstr "Gloxi, VPN"
@@ -1000,10 +1004,6 @@ msgstr "Gloxi galvoja"
 #: src/gloxi/gui/panel.py
 msgid "Gloxi is waiting for you"
 msgstr "Gloxi laukia jūsų"
-
-#: src/gloxi/gui/remote.py
-msgid "Gloxi"
-msgstr "Gloxi"
 
 #: src/gloxi/gui/remote.py
 msgid "Gloxi is not reachable: its service is not running. Try again in a moment."
@@ -1325,6 +1325,80 @@ msgstr "Pokalbyje neturiu orų duomenų, todėl bet kas, ką pasakyčiau, būtų
 #, python-brace-format
 msgid "cannot reach the model at {url}: {reason}"
 msgstr "nepavyksta pasiekti modelio adresu {url}: {reason}"
+
+#: src/gloxi/net_live.py
+msgid "Ask once per session before using the internet for weather, news or search."
+msgstr "Paklausti kartą per seansą prieš naudojant internetą orams, naujienoms ar paieškai."
+
+#: src/gloxi/net_live.py
+#, python-brace-format
+msgid "Current mode: {mode}."
+msgstr "Dabartinis režimas: {mode}."
+
+#: src/gloxi/net_live.py
+msgid "No data — network access is disabled."
+msgstr "Duomenų nėra – prieiga prie tinklo išjungta."
+
+#: src/gloxi/net_live.py
+msgid "Off. Gloxi will not use the internet for weather, news or search."
+msgstr "Išjungta. Gloxi nenaudos interneto orams, naujienoms ar paieškai."
+
+#: src/gloxi/net_live.py
+msgid "The environment variable GLOXI_NETWORK_LIVE still decides the effective mode until it is unset."
+msgstr "Aplinkos kintamasis GLOXI_NETWORK_LIVE ir toliau nustato galiojantį režimą, kol jis nepašalintas."
+
+#: src/gloxi/net_live.py
+msgid "This comes from the GLOXI_NETWORK_LIVE environment variable."
+msgstr "Tai ateina iš aplinkos kintamojo GLOXI_NETWORK_LIVE."
+
+#: src/gloxi/net_live.py
+msgid "This comes from the Gloxi configuration file."
+msgstr "Tai ateina iš Gloxi konfigūracijos failo."
+
+#: src/gloxi/net_live.py
+msgid "This copy of Gloxi cannot change the setting."
+msgstr "Ši Gloxi kopija negali pakeisti šio nustatymo."
+
+#: src/gloxi/net_live.py
+msgid "This is the default."
+msgstr "Tai numatytoji reikšmė."
+
+#: src/gloxi/net_live.py
+msgid "Type /settings never or /settings ask to change this. You can also ask Gloxi, or set [network] live_data in the configuration file."
+msgstr "Įveskite /settings never arba /settings ask, kad pakeistumėte. Taip pat galite paprašyti Gloxi arba nustatyti [network] live_data konfigūracijos faile."
+
+#: src/gloxi/net_live.py
+#, python-brace-format
+msgid "Unknown mode {value}. Use /settings never or /settings ask."
+msgstr "Nežinomas režimas {value}. Naudokite /settings never arba /settings ask."
+
+#: src/gloxi/net_permission.py
+msgid "Internet access for news was allowed."
+msgstr "Prieiga prie interneto naujienoms buvo leista."
+
+#: src/gloxi/net_permission.py
+msgid "Internet access for weather was allowed."
+msgstr "Prieiga prie interneto orams buvo leista."
+
+#: src/gloxi/net_permission.py
+msgid "Internet access for web search was allowed."
+msgstr "Prieiga prie interneto paieškai žiniatinklyje buvo leista."
+
+#: src/gloxi/net_permission.py
+msgid "Internet access was allowed for this session."
+msgstr "Prieiga prie interneto šiam seansui buvo leista."
+
+#: src/gloxi/net_permission.py
+msgid "No data."
+msgstr "Duomenų nėra."
+
+#: src/gloxi/net_permission.py
+msgid "No data. Internet access is not allowed for this session."
+msgstr "Duomenų nėra. Prieiga prie interneto šiam seansui neleidžiama."
+
+#: src/gloxi/net_permission.py
+msgid "The internet permission was withdrawn."
+msgstr "Leidimas naudotis internetu buvo atšauktas."
 
 #: src/gloxi/network.py
 msgid "Gloxi checks whether it may reach the internet."

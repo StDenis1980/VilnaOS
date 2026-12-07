@@ -727,6 +727,45 @@ def apply_carousel() -> None:
             "self->loading_featured = TRUE")
 
 
+ABOUT_CSS = """
+/* Vilna: the trust marks of the app page (ADR 0037 point 6). */
+.vilna-trust {
+  border: 1px solid alpha(currentColor, 0.4);
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 0.9em;
+}
+.vilna-trust-warning {
+  border-style: dashed;
+}
+"""
+
+
+def apply_about() -> None:
+    """The app page shows the store's own words about the app under its
+    summary (ADR 0037 point 6, vilna_showcase_about); the author's
+    description stays below."""
+    path = "src/gs-details-page.c"
+    replace(path, r'#include "gs-toast\.h"\n', '#include "gs-toast.h"\n#include "vilna-showcase.h"\n', "gs-toast.h")
+    replace(path, r"(?m)^\tGtkWidget\t\t\*box_details_description;\n",
+            "\tGtkWidget\t\t*box_details_description;\n\tGtkWidget\t\t*vilna_about;\n",
+            "*box_details_description;")
+    replace(path,
+            r"\t\tgtk_widget_set_visible \(self->application_details_summary, FALSE\);\n\t\}\n",
+            "\t\tgtk_widget_set_visible (self->application_details_summary, FALSE);\n\t}\n"
+            "\t{\n"
+            "\t\tGtkBox *parent = GTK_BOX (gtk_widget_get_parent (self->application_details_summary));\n\n"
+            "\t\tif (self->vilna_about != NULL)\n"
+            "\t\t\tgtk_box_remove (parent, self->vilna_about);\n"
+            "\t\tself->vilna_about = vilna_showcase_about (self->app);\n"
+            "\t\tif (self->vilna_about != NULL)\n"
+            "\t\t\tgtk_box_insert_child_after (parent, self->vilna_about, self->application_details_summary);\n"
+            "\t}\n",
+            "application_details_summary, FALSE")
+    with Path("src/style.css").open("a", encoding="utf-8") as f:
+        f.write(ABOUT_CSS)
+
+
 def po_set_name(path: Path) -> None:
     """``msgid "Software"`` (no context) becomes ``msgid "Store"``; in the
     main languages of Vilna its msgstr becomes the store's name."""
@@ -770,6 +809,7 @@ def main(argv: list[str]) -> int:
     apply_sidebar(sections)
     apply_name()
     apply_carousel()
+    apply_about()
     print(f"vilna-store-sections: {len(sections)} sections, side panel, name Store/Крамниця, showcase carousel: applied")
     return 0
 

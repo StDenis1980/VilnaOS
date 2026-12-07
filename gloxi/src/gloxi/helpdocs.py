@@ -225,12 +225,15 @@ def language_from_path(path: str) -> str | None:
 
 
 def language_of(text: str, path: str = "") -> str:
-    """Language of a passage: the file suffix if it has one, else a guess."""
+    """Language of a passage: the file suffix if it has one, else a guess.
+
+    Always ``gloxi.langid``, whatever the ``[language] langid`` flag says: the
+    packaged index must not depend on the config of whoever builds it.
+    """
     tagged = language_from_path(path)
     if tagged:
         return tagged
-    guessed = guess_language(text)
-    return guessed or "en"
+    return langid.guess(text) or "en"
 
 
 def guess_language(text: str) -> str | None:

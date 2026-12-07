@@ -18,11 +18,11 @@ from urllib.parse import urlsplit
 
 import httpx
 
-from gloxi import ai_notice, upgrade
+from gloxi import ai_notice, net_live, upgrade
 from gloxi.backup_intro import BackupIntro, Turn
 from gloxi.chat import Conversation
 from gloxi.cli import model_consent_text, split_command, upgrade_consent_text
-from gloxi.config import Settings
+from gloxi.config import Settings, config_path
 from gloxi.engine import (
     LARGE_MODEL,
     LARGE_MODEL_MIN_RAM,
@@ -190,6 +190,8 @@ class ChatController:
             return self.offer_intro(always=True)
         if text == "/vpn":
             return self.offer_vpn(always=True)
+        if text == "/settings" or text.startswith("/settings "):
+            return self._settings_command(text)
         if self.feedback.active:
             self.view.show_user_message(text)
             if text == "/cancel":
@@ -222,6 +224,29 @@ class ChatController:
         mark_answer(self.view, ai_notice.mark(route.target))
         self._first_words()
         self.runner(lambda: self._stream(text, route))
+        return True
+
+    def _settings_command(self, text: str) -> bool:
+        """Show or change [network] live_data (the person's /settings command)."""
+        path = config_path()
+        mode, source = net_live.effective_mode(path)
+
+        def write(new: str) -> None:
+            net_live.write_file_mode(path, new)
+            if source != "env":
+                self.conversation.network_live_data = new
+
+        reply = net_live.settings_command(
+            text,
+            mode=mode,
+            source=source,
+            set_mode=write,
+            env_overrides=source == "env",
+        )
+        self.view.show_user_message(text)
+        self.view.start_answer(_("Gloxi"))
+        self.view.append_answer(reply or "")
+        self.view.finish_answer()
         return True
 
     def offer_intro(self, *, always: bool = False) -> bool:

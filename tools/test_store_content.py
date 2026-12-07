@@ -169,6 +169,45 @@ class Hidden(Base):
         self.assertIn("also on a banner", out)
 
 
+class Texts(Base):
+    """ADR 0037 point 6: the store's own words about apps."""
+
+    def text(self, app="org.example.App", trust=(), **kw):
+        three = ["a", "b", "c"]
+        return {"id": app, "trust": list(trust), "hook": {"uk": "Так", "en": "Yes"},
+                "reasons": {"uk": three, "en": three}, **kw}
+
+    def text_errors(self, apps, hidden=()):
+        sources = build_store.pick_sources(build_store.load(PICKS))
+        hid = {"app": [{"id": i} for i in hidden]}
+        return "\n".join(build_store.validate_texts({"app": apps}, hid, sources))
+
+    def test_committed_texts_are_valid_and_cover_the_banners(self) -> None:
+        texts = build_store.load(STORE_DIR / "texts.toml")
+        hidden = build_store.load(STORE_DIR / "hidden.toml")
+        self.assertEqual(self.text_errors(texts["app"], [a["id"] for a in hidden["app"]]), "")
+        showcase = build_store.load(STORE_DIR / "showcase.toml")
+        written = {a["id"] for a in texts["app"]}
+        self.assertEqual({s["app"] for s in showcase["slot"]} - written, set())
+        self.assertEqual(set(build_store.build(showcase, self.sections, texts)["texts"]), written)
+
+    def test_three_reasons_in_ukrainian_and_english(self) -> None:
+        self.assertEqual(self.text_errors([self.text()]), "")
+        short = self.text(reasons={"uk": ["a", "b"], "en": ["a", "b", "c"]})
+        self.assertIn("reasons has no proper uk", self.text_errors([short]))
+        self.assertIn("hook has no proper en", self.text_errors([self.text(hook={"uk": "Так"})]))
+
+    def test_trust_marks_agree_with_the_picks(self) -> None:
+        self.assertIn("«free»", self.text_errors([self.text(trust=["free"])]))
+        community = self.text("org.blender.Blender", ["verified-author"])
+        out = self.text_errors([community])
+        self.assertIn("«verified-author»", out)
+        self.assertIn("«unofficial»", out)
+
+    def test_no_text_for_a_hidden_app(self) -> None:
+        self.assertIn("hidden", self.text_errors([self.text()], ["org.example.App"]))
+
+
 class Sponsored(Base):
     def paid(self, **kw):
         kw.setdefault("end", "2026-12-07")

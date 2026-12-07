@@ -115,10 +115,10 @@ WORDS: dict[str, str] = {
     "lt": "ir yra kad ne su į tai kaip jūs aš man bet iš arba visi taip ačiū prašau gerai "
     "kas kodėl kur kai nes dar jau tik šis šį po iki ar jis ji mano savo labai būti "
     "kuris kurį",
-    "ca": "el els la les i és que què no un una de teu en et se del dels al amb per molt "
-    "també gràcies si sí plau aquest aquesta més quan l' d' s' 'm ahir això hi ja com",
-    "gl": "o os a as e é que de se non unha un do da dos no na co coa cun ao á teu polo "
-    "pola moi tamén grazas xa con iso isto máis ata cando en está favor vai por",
+    "ca": "el els la les i és que què no un una de teu en et se del dels al amb per molt també "
+    "gràcies si sí aquest aquesta més quan l' d' s' ahir això ja com pot sense meva",
+    "gl": "o os a as e é que de se non unha un do da dos no na co ao á teu polo pola moi tamén "
+    "grazas xa con iso isto máis cando en está favor vai por ola ben venres",
     "eu": "eta da ez bai bat zure nire dut duzu du naiz zara baina hau hori edo ere dira "
     "dago zer nola zergatik non noiz mesedez eskerrik asko ondo ezin nahi behar egin "
     "ari gabe hemen oso arte den duen",

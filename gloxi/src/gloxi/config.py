@@ -41,8 +41,22 @@ environment variables. The config file lives at
     live_data = "honest"         # honest | off: no weather, rates or news here, so say so
     web_answer = false           # check a web-search answer (D142); off until measured
 
+    [translate]
+    engine = "model"             # model | madlad: the translation model, if it was downloaded
+
+    [network]
+    live_data = "never"          # never | ask: live data from the internet (D145)
+                                 # never (default): do not offer live-data tools; ask is off
+                                 # until set. env: GLOXI_NETWORK_LIVE
+
     [language]
     langid = false               # gloxi.langid tells the person's language (D110); off: old guess
+
+    [network]
+    session_permission = false   # once-per-session grant for live data (D144); off: unused
+    [weather]
+    cache = false                # 15-minute forecast cache and request caps (D128)
+    daily_limit = 1000           # max requests to each forecast host per UTC day
 """
 
 from __future__ import annotations
@@ -114,12 +128,17 @@ class ModelEndpoint:
 
 ROUTER_MODES = ("auto", "local", "cloud")
 TOOLS_PICKERS = ("stems", "bm25")
+# [translate] engine (gloxi.translate_madlad): the chat model, or the translation model.
+TRANSLATE_ENGINES = ("model", "madlad")
 # [chat] help and language_hint (gloxi.help_inject, gloxi.lang_hint).
 CHAT_HELP_MODES = ("off", "inline")
 CHAT_LANGUAGE_HINTS = ("off", "inline")
 # [chat] live_data (gloxi.live_data): "honest" answers weather, rates and news questions
 # in fixed words, because the chat has no function for them; "off" leaves it to the model.
 CHAT_LIVE_DATA_MODES = ("off", "honest")
+# [network] live_data (gloxi.net_live): "never" does not offer live-data tools;
+# "ask" will ask once per session (that request is a later step).
+NETWORK_LIVE_DATA_MODES = ("never", "ask")
 
 
 @dataclass(frozen=True)
@@ -149,20 +168,30 @@ class Settings:
     # A "no" in Sandro's window holds for a few messages (gloxi.refusals, D116); off until measured.
     chat_remember_refusals: bool = False
     chat_live_data: str = "honest"
+    # never (default): the new ask-once path stays off; ask: once per session.
+    network_live_data: str = "never"
     # Check a web-search answer (gloxi.web_answer). Off until measured;
     # GLOXI_CHAT_WEB_ANSWER overrides.
     chat_web_answer: bool = False
     # Off until measured: gloxi.chat_budget, history from context_budget.fit.
     chat_context_budget: bool = False
+    # Forecast cache and caps (D128). Off until the weather client is wired.
+    weather_cache: bool = False
+    # Conservative default for one device; a setting or the environment can lower it.
+    weather_daily_limit: int = 1000
     # Show the Open-Meteo credit on a weather action card (D129). Off until measured.
     # Turn on together with the weather functions so the person sees the attribution.
     open_meteo_credit: bool = False
     # Start the bundled llama-server (engine.py) when nothing answers at local.url.
     start_server: bool = True
+    # Once-per-session grant for weather, news and web search (D144); off: unused.
+    network_session_permission: bool = False
     # gloxi.langid instead of the three older guesses (D110); off until measured.
     langid: bool = False
     # Shorter descriptions of program functions for the model (D115); off until measured.
     tools_compact: bool = False
+    # Which engine text.translate uses (gloxi.translate_madlad); the chat model by default.
+    translate_engine: str = "model"
     # Offer org.vilna.mcp.weather (D124). Off until measured; GLOXI_WEATHER overrides.
     tools_weather: bool = False
 
@@ -195,7 +224,11 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
     router = _table(data, "router", path)
     tools = _table(data, "tools", path)
     chat = _table(data, "chat", path)
+    network = _table(data, "network", path)
     language = _table(data, "language", path)
+    network = _table(data, "network", path)
+    translate = _table(data, "translate", path)
+    weather = _table(data, "weather", path)
 
     local_endpoint = ModelEndpoint(
         url=_url(_get(env, "GLOXI_LOCAL_URL", local, "url", DEFAULT_LOCAL_URL), "[local] url"),
@@ -257,6 +290,12 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
     chat_context_budget = _flag(
         _get(env, "GLOXI_CHAT_CONTEXT_BUDGET", chat, "context_budget", False)
     )
+    network_live_data = _choice(
+        _get(env, "GLOXI_NETWORK_LIVE", network, "live_data", "never"),
+        NETWORK_LIVE_DATA_MODES,
+        "live_data",
+        section="network",
+    )
     system_prompt = _text(data.get("system_prompt") or DEFAULT_SYSTEM_PROMPT, "system_prompt")
     return Settings(
         open_meteo_credit=_flag(
@@ -265,9 +304,22 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
         local=local_endpoint,
         cloud=cloud_endpoint,
         router=policy,
+        weather_cache=_flag(_get(env, "GLOXI_WEATHER_CACHE", weather, "cache", False)),
+        weather_daily_limit=_daily_limit(
+            _get(env, "GLOXI_WEATHER_DAILY_LIMIT", weather, "daily_limit", 1000)
+        ),
         system_prompt=system_prompt,
         tools_enabled=_flag(_get(env, "GLOXI_TOOLS", tools, "enabled", True)),
         tools_picker=picker,
+        network_session_permission=_flag(
+            _get(
+                env,
+                "GLOXI_NETWORK_SESSION_PERMISSION",
+                network,
+                "session_permission",
+                False,
+            )
+        ),
         tools_own=_flag(_get(env, "GLOXI_TOOLS_OWN", tools, "own", False)),
         chat_help=chat_help,
         chat_language_hint=chat_hint,
@@ -277,16 +329,22 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
         chat_live_data=chat_live_data,
         chat_web_answer=_flag(_get(env, "GLOXI_CHAT_WEB_ANSWER", chat, "web_answer", False)),
         chat_context_budget=chat_context_budget,
+        network_live_data=network_live_data,
         start_server=_flag(_get(env, "GLOXI_START_SERVER", local, "start_server", True)),
         langid=_flag(_get(env, "GLOXI_LANGID", language, "langid", False)),
         tools_compact=_flag(_get(env, "GLOXI_TOOLS_COMPACT", tools, "compact", False)),
+        translate_engine=_choice(
+            _get(env, "GLOXI_TRANSLATE_ENGINE", translate, "engine", "model"),
+            TRANSLATE_ENGINES,
+            "engine",
+        ),
         tools_weather=_flag(_get(env, "GLOXI_WEATHER", tools, "weather", False)),
     )
 
 
-def _choice(value: object, allowed: tuple[str, ...], name: str) -> str:
+def _choice(value: object, allowed: tuple[str, ...], name: str, section: str = "chat") -> str:
     if not isinstance(value, str) or value not in allowed:
-        raise ConfigError(f"[chat] {name} must be one of {', '.join(allowed)}, got {value!r}")
+        raise ConfigError(f"[{section}] {name} must be one of {', '.join(allowed)}, got {value!r}")
     return value
 
 
@@ -384,6 +442,14 @@ def _characters(raw) -> int:
                 max=MAX_CHARS, value=repr(raw)
             )
         )
+    return int(value)
+
+
+def _daily_limit(raw) -> int:
+    """Requests allowed to one forecast host in a UTC day. 0 means none."""
+    value = _number(raw, "daily_limit") if not isinstance(raw, bool) else math.nan
+    if not 0 <= value <= 1_000_000 or value != int(value):
+        raise ConfigError(f"daily_limit must be a whole number from 0 to 1000000, got {raw!r}")
     return int(value)
 
 

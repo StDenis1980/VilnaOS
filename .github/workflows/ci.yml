@@ -129,6 +129,8 @@ jobs:
         run: python3 tools/test_hw_report.py
       - name: The login-screen fingerprint patch removes one early return or nothing
         run: python3 tools/test_gdm_fingerprint_overlay.py
+      - name: Wi-Fi and cable links get the system resolvers, tunnels do not
+        run: python3 tools/test_link_dns_fallback.py
       - name: The image SBOM is whole
         run: |
           python3 tools/sbom_image.py --check
