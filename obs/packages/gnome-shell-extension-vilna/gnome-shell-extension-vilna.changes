@@ -1,4 +1,17 @@
 -------------------------------------------------------------------
+Mon Dec  7 12:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.34: wallpaper styles for the desktop (key desktop-face): the date,
+  time, weather and the music player drawn as text on the wallpaper,
+  with no cards. Three styles: the day of the month huge and
+  see-through with the month, the weekday and the time over it; the
+  time huge at the bottom left with the date under it; the date as a
+  sentence in large type. A style replaces the panel of cards while it
+  is chosen. The player is any MPRIS player (title and artist only,
+  with previous, play/pause and next); its equalizer bars move while a
+  track plays and do not follow the sound. 15 languages.
+
+-------------------------------------------------------------------
 Mon Dec  7 07:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.33: the layout indicator under a password field of the Shell

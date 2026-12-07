@@ -218,7 +218,9 @@ class ToolOutcome:
 
     def card(self) -> dict[str, Any]:
         """The same call as an action card in the window (``gloxi.gui.cards``): JSON-safe."""
-        return {
+        from gloxi.open_meteo_source import credit_enabled, decorate_card
+
+        card = {
             "program": self.label,
             "operation": self.operation,
             "target": _short(self.path) if self.path else "",
@@ -227,6 +229,7 @@ class ToolOutcome:
             "warnings": list(self.warnings),
             "rules": list(self.warning_rules),
         }
+        return decorate_card(card, self.result, enabled=credit_enabled())
 
 
 @dataclass(frozen=True)
@@ -913,6 +916,21 @@ def _external(
     ]
     warnings = tuple(str(f.get("description") or f.get("rule")) for f in found)
     rules = tuple(str(f.get("rule") or "") for f in found)
+    if op.name == "web_search":
+        from gloxi.web_answer import for_model_from_result
+
+        text = for_model_from_result(result, source=source, warnings=warnings)
+        return ToolOutcome(
+            op.name,
+            path,
+            "done",
+            code,
+            message,
+            text,
+            warnings,
+            warning_rules=rules,
+            result=result,
+        )
     header: dict[str, Any] = {"status": "done", "external_data": True, "note": EXTERNAL_NOTE}
     if warnings:
         header |= {"warnings": list(warnings), "warning_note": WARNING_NOTE}
