@@ -130,7 +130,15 @@ def sentences(text: str) -> list[str]:
     return [p for p in parts if p]
 
 
-def model_folder(models: Path) -> Path:
+# Where the optional package vilna-model-translate puts the model (OBS).
+SYSTEM_MODELS = Path("/usr/share/vilna/models")
+
+
+def model_folder(models: Path, system: Path = SYSTEM_MODELS) -> Path:
+    """The person's own copy, else the one of the package, else where a download goes."""
+    for root in (models, system):
+        if (root / FOLDER / "model.bin").is_file():
+            return root / FOLDER
     return models / FOLDER
 
 
@@ -158,7 +166,7 @@ def download_model(
     The person asks for this (``gloxi translate-model``); nothing downloads by
     itself. Raises ``gloxi.engine.EngineError`` when a file is damaged.
     """
-    folder = model_folder(models)
+    folder = models / FOLDER
     base = 0
     for file in FILES:
 
