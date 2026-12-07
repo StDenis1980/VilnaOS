@@ -9,7 +9,6 @@ import threading
 from collections.abc import Callable, Iterator
 from datetime import date
 
-from gloxi import chat_budget, help_inject, helpdocs, lang_hint, live_data, mail_flow, net_live
 from gloxi import (
     chat_budget,
     help_inject,
@@ -17,6 +16,7 @@ from gloxi import (
     lang_hint,
     live_data,
     mail_flow,
+    net_live,
     refusals,
 )
 from gloxi.llm import Message, ModelError, ToolCall
