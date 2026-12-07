@@ -317,6 +317,26 @@
   </supports>
 
   <releases>
+    <release version="0.2.0" type="development" date="2026-12-13">
+      <description>
+        <p>Preview of Gloxi 0.2 for testers: the first one without the alpha mark. Gloxi runs on your computer, answers in your language without internet and says where each answer came from.</p>
+        <p xml:lang="uk">Preview Gloxi 0.2 для тестувальників, перший без позначки «a». Gloxi працює на вашому комп’ютері, відповідає вашою мовою без інтернету й каже, звідки взято кожну відповідь.</p>
+        <ul>
+          <li>Answers questions about Vilna OS from built-in help: how to change a setting, what a window does</li>
+          <li xml:lang="uk">Відповідає на питання про Vilna OS із вбудованої довідки: як змінити налаштування, що робить вікно</li>
+          <li>Says plainly that it has no data when you ask about weather, exchange rates or news, instead of making an answer up</li>
+          <li xml:lang="uk">Прямо каже, що даних немає, коли питаєте про погоду, курси чи новини, і не вигадує відповідь</li>
+          <li>Says that it is an AI and marks the answers of the model; a "no" in the Sandro confirmation window holds for the next messages</li>
+          <li xml:lang="uk">Каже, що він ШІ, і позначає відповіді моделі; «ні» у вікні підтвердження Sandro діє ще кілька повідомлень</li>
+          <li>The input field grows with your text; a file dropped on the window is only read, never changed</li>
+          <li xml:lang="uk">Поле введення росте разом із текстом; файл, перетягнутий на вікно, лише читається, а не змінюється</li>
+          <li>15 interface languages; the last five (ca, ca@valencia, gl, eu, pt) are not yet reviewed by native speakers</li>
+          <li xml:lang="uk">15 мов інтерфейсу; останні п’ять (ca, ca@valencia, gl, eu, pt) ще не вичитали носії мов</li>
+          <li>Experimental, off by default and set in the config file: weather from Open-Meteo, live data with one permission per session, and an optional translation model (MADLAD-400) that is downloaded only after you agree</li>
+          <li xml:lang="uk">Експериментально, вимкнено типово, налаштовується у файлі конфігурації: погода з Open-Meteo, живі дані з одним дозволом на сеанс і необов’язкова модель перекладу (MADLAD-400), яку завантажують лише за вашою згодою</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.2.0~a1" type="development" date="2026-11-10">
       <description>
         <p>Second trial release for testers.</p>
