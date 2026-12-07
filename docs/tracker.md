@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
 # Трекер задач
 
 Задачі живуть в issue цього репозиторію, статус видно на дошці GitHub Projects «Vilna OS».
