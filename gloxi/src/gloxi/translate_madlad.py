@@ -35,35 +35,63 @@ from typing import Any
 
 from gloxi.engine import ModelFile, download
 
-_REPO = "https://huggingface.co/StDenys1980/madlad400-3b-mt-ct2-int8/resolve/"
 # A fixed revision of the repository, so the files cannot change under the
 # hashes. The weights are Google's google/madlad400-3b-mt (Apache-2.0),
 # converted to int8 with ct2-transformers-converter on 6.12.2026.
 REVISION = "10eb4cda8b1cb95b11689f67a9cb8d3100c09d21"
 _SOURCE = "Hugging Face, StDenys1980/madlad400-3b-mt-ct2-int8 (Google's MADLAD-400 3B, converted)"
-FILES = tuple(
+FILES = (
     ModelFile(
         name="MADLAD-400 3B translation model (int8)",
-        filename=name,
-        url=f"{_REPO}{REVISION}/{name}",
-        sha256=sha,
-        size=size,
+        filename="model.bin",
+        url="https://huggingface.co/StDenys1980/madlad400-3b-mt-ct2-int8/resolve/"
+        "10eb4cda8b1cb95b11689f67a9cb8d3100c09d21/model.bin",
+        sha256="890ed3b7e4654dcf1b9e7f2ce6ce641447462e782881e81aac443568eb1ca702",
+        size=2950208290,
         source=_SOURCE,
         licence="Apache-2.0",
-    )
-    for name, size, sha in (
-        ("model.bin", 2950208290,
-         "890ed3b7e4654dcf1b9e7f2ce6ce641447462e782881e81aac443568eb1ca702"),
-        ("config.json", 224,
-         "90fb54962455a4e0a0bc7235c0f063d7e46d9c1a1ae003af8059809abd6aeece"),
-        ("shared_vocabulary.json", 5477099,
-         "c327551ce3ca6efc7b437e11a267f79979893332dda8a1d146e2c950815193f8"),
-        ("sentencepiece.model", 4427844,
-         "ef11ac9a22c7503492f56d48dce53be20e339b63605983e9f27d2cd0e0f3922c"),
-        ("LICENSE", 11357,
-         "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"),
-    )
-)  # fmt: skip
+    ),
+    ModelFile(
+        name="MADLAD-400 3B translation model (int8)",
+        filename="config.json",
+        url="https://huggingface.co/StDenys1980/madlad400-3b-mt-ct2-int8/resolve/"
+        "10eb4cda8b1cb95b11689f67a9cb8d3100c09d21/config.json",
+        sha256="90fb54962455a4e0a0bc7235c0f063d7e46d9c1a1ae003af8059809abd6aeece",
+        size=224,
+        source=_SOURCE,
+        licence="Apache-2.0",
+    ),
+    ModelFile(
+        name="MADLAD-400 3B translation model (int8)",
+        filename="shared_vocabulary.json",
+        url="https://huggingface.co/StDenys1980/madlad400-3b-mt-ct2-int8/resolve/"
+        "10eb4cda8b1cb95b11689f67a9cb8d3100c09d21/shared_vocabulary.json",
+        sha256="c327551ce3ca6efc7b437e11a267f79979893332dda8a1d146e2c950815193f8",
+        size=5477099,
+        source=_SOURCE,
+        licence="Apache-2.0",
+    ),
+    ModelFile(
+        name="MADLAD-400 3B translation model (int8)",
+        filename="sentencepiece.model",
+        url="https://huggingface.co/StDenys1980/madlad400-3b-mt-ct2-int8/resolve/"
+        "10eb4cda8b1cb95b11689f67a9cb8d3100c09d21/sentencepiece.model",
+        sha256="ef11ac9a22c7503492f56d48dce53be20e339b63605983e9f27d2cd0e0f3922c",
+        size=4427844,
+        source=_SOURCE,
+        licence="Apache-2.0",
+    ),
+    ModelFile(
+        name="MADLAD-400 3B translation model (int8)",
+        filename="LICENSE",
+        url="https://huggingface.co/StDenys1980/madlad400-3b-mt-ct2-int8/resolve/"
+        "10eb4cda8b1cb95b11689f67a9cb8d3100c09d21/LICENSE",
+        sha256="c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+        size=11357,
+        source=_SOURCE,
+        licence="Apache-2.0",
+    ),
+)
 TOTAL_SIZE = sum(f.size for f in FILES)
 
 FOLDER = "madlad400-3b-ct2"
