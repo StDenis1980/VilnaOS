@@ -81,7 +81,28 @@ WITH_GLOXI = "Continue with Gloxi"
 TITLE = "Install Vilna"
 OTHER = "Other languages"
 SEARCH = "Search for a language"
-TEXTS = (WELCOME, RELEASE_CHIP, LEAD, SCREEN_READER, WITHOUT, WITH_GLOXI, TITLE, OTHER, SEARCH)
+# Alt+F4 or the close button on the first screen: ask, do not just end.
+QUIT_TITLE = "Quit the installer?"
+QUIT_BODY = (
+    "Nothing on your computer has been changed. You can start the installer again from the desktop."
+)
+QUIT_STAY = "Stay"
+QUIT_QUIT = "Quit"
+TEXTS = (
+    WELCOME,
+    RELEASE_CHIP,
+    LEAD,
+    SCREEN_READER,
+    WITHOUT,
+    WITH_GLOXI,
+    TITLE,
+    OTHER,
+    SEARCH,
+    QUIT_TITLE,
+    QUIT_BODY,
+    QUIT_STAY,
+    QUIT_QUIT,
+)
 # Shown only in a language Vilna has no translation for, so it stays in English.
 NOT_TRANSLATED = (
     "The system will be in this language. Vilna's own programs and Gloxi "
@@ -342,6 +363,24 @@ def session_input_sources(
     if not any(source[0] == "xkb" for source in rest) and layout != "us":
         rest.append(("xkb", "us"))
     return [wanted, *rest]
+
+
+LOCALE_SCHEMA = "org.gnome.system.locale"
+
+
+def session_region(current: str, language: str) -> str | None:
+    """The date, number and country setting of the live session for the chosen language.
+
+    The live image starts with en_US and a UTC clock, so the weather card
+    showed Washington on a Ukrainian screen (VM test Build15.30). A region the
+    person (or the image) has set already stays; None: nothing to change.
+    """
+    from vilna_mcp_installer.machine import LOCALE_OF
+
+    wanted = LOCALE_OF.get(language)
+    if wanted is None or current:
+        return None
+    return wanted
 
 
 def log(event: str, out: Callable[[str], object] | None = None) -> None:
