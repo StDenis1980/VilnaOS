@@ -841,3 +841,9 @@ msgstr "Quitar unha conta na nube deste dispositivo"
 
 msgid "Clear the cache of cloud files"
 msgstr "Baleirar a caché dos ficheiros da nube"
+
+msgid "Change whether Gloxi may use the internet for weather, news or search"
+msgstr "Cambiar se Gloxi pode usar internet para o tempo, as novas ou a busca"
+
+msgid "See the desktop settings and whether Gloxi may use the internet for weather, news or search"
+msgstr "Ver a configuración do escritorio e se Gloxi pode usar internet para o tempo, as novas ou a busca"

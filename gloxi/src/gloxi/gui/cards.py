@@ -84,12 +84,18 @@ def card_view(card: object) -> CardView:
     program, operation = _text(data.get("program")), _text(data.get("operation"))
     title = f"{program}: {operation}" if program and operation else program or operation
     warnings = _warnings(data.get("warnings"), data.get("rules"))
+    if status == "done":
+        from gloxi.open_meteo_source import detail_with_credit
+
+        detail = detail_with_credit(data)
+    else:
+        detail = _text(data.get("message"))
     return CardView(
         status=status,
         status_label=_(STATUSES[status]),
         title=title or _("Action"),
         target=_text(data.get("target")),
-        detail="" if status == "done" else _text(data.get("message")),
+        detail=detail,
         warnings=warnings,
     )
 

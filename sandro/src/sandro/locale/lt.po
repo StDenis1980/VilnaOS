@@ -840,3 +840,9 @@ msgstr "Pašalinti debesies paskyrą iš šio įrenginio"
 
 msgid "Clear the cache of cloud files"
 msgstr "Išvalyti debesies failų podėlį"
+
+msgid "Change whether Gloxi may use the internet for weather, news or search"
+msgstr "Pakeisti, ar Gloxi gali naudoti internetą orams, naujienoms ar paieškai"
+
+msgid "See the desktop settings and whether Gloxi may use the internet for weather, news or search"
+msgstr "Peržiūrėti darbalaukio nuostatas ir ar Gloxi gali naudoti internetą orams, naujienoms ar paieškai"

@@ -5,11 +5,11 @@
 name: mistral-vibe
 buildsystem: simple
 build-commands:
-  - pip3 install --no-index --no-build-isolation --find-links="file://${PWD}" --prefix=${FLATPAK_DEST} mistral-vibe==3.2.0
+  - pip3 install --no-index --no-build-isolation --find-links="file://${PWD}" --prefix=${FLATPAK_DEST} mistral-vibe==3.2.1
 sources:
   - type: file
-    url: https://files.pythonhosted.org/packages/a0/48/a1367dded7765f5489f9840389949d5aeac53a73aeb1b4e6c0ab61e1617a/agent_client_protocol-0.11.0-py3-none-any.whl
-    sha256: 2d8570cd4911f8af9fbab4808f7b05f09204a756f346c7409ecdcae3f37cdb2f
+    url: https://files.pythonhosted.org/packages/30/a1/7e29d00f01fede44ffdc84099552720727f8bfda942fea79a4f7d5ef1294/agent_client_protocol-1.0.0-py3-none-any.whl
+    sha256: 179c14266997841438ee15245a2668d31b2c695c13bff87d01c36e016185ddd0
   - type: file
     url: https://files.pythonhosted.org/packages/78/b6/6307fbef88d9b5ee7421e68d78a9f162e0da4900bc5f5793f6d3d0e34fb8/annotated_types-0.7.0-py3-none-any.whl
     sha256: 1f02e8b43a8fbbc3f3e0d4f0f4bfc8131bcb4eebe8849b8e5c773f3a1c582a53
@@ -72,6 +72,9 @@ sources:
   - type: file
     url: https://files.pythonhosted.org/packages/cf/22/fdc2e30d43ff853720042fa15baa3e6122722be1a7950a98233ebb55cd71/eval_type_backport-0.3.1-py3-none-any.whl
     sha256: 279ab641905e9f11129f56a8a78f493518515b83402b860f6f06dd7c011fdfa8
+  - type: file
+    url: https://files.pythonhosted.org/packages/28/00/db89d339bc4ecdc8087fa7b8607ba22ffc27bf96286f340c9620bea428b3/filelock-4.2.1-py3-none-any.whl
+    sha256: 7be2662e9e826b9bba28afc0f843a123280d799a2ea44bb5d35ccec67905ae44
   - type: file
     url: https://files.pythonhosted.org/packages/a0/61/5c78b91c3143ed5c14207f463aecfc8f9dbb5092fb2869baf37c273b2705/gitdb-4.0.12-py3-none-any.whl
     sha256: 67073e15955400952c6565cc3e707c554a4eea2e428946f7a4c162fab9bd9bcf
@@ -160,23 +163,26 @@ sources:
     sha256: 652ea126bba11a7e1604f6611c963c2be2d0444a0bf0949b88ffaf51f7d86922
   - type: file
     only-arches: [aarch64]
-    url: https://files.pythonhosted.org/packages/ab/8c/ba2ac79c78cc1c638107f0aa21de6e27d671124b15d3415b2f96e3cc7e40/mistral_vibe-3.2.0-cp312-abi3-manylinux_2_28_aarch64.whl
-    sha256: 5691e64f872c5a5573182422631449d632cdfc26dcd362bba33076d68b63d488
+    url: https://files.pythonhosted.org/packages/c0/a1/ba8ca64e28b9f6476d9635106452ac9e003765543214cbcea88268dfaaf0/mistral_vibe-3.2.1-cp312-abi3-manylinux_2_28_aarch64.whl
+    sha256: a74562a4fc56cf289903791d9dce88cfc82d64e9224bd4dc3c7324e9792364ab
   - type: file
     only-arches: [x86_64]
-    url: https://files.pythonhosted.org/packages/39/79/9707f4ccb7326655f37d166024284024ea6ff187cc59c3b488b623a158c0/mistral_vibe-3.2.0-cp312-abi3-manylinux_2_28_x86_64.whl
-    sha256: 9dcc7cce94405869af50c3f8ea2f7026ef71425000314379f9d01119ba6f1bb8
+    url: https://files.pythonhosted.org/packages/28/7c/d336b37428de48333b8d88fb0b9273bc51c55e5e43b615c10dc1228dac1c/mistral_vibe-3.2.1-cp312-abi3-manylinux_2_28_x86_64.whl
+    sha256: 598075329fb76c4218cb4b101a1a60f238dc38e55ee3f671dbf4c868c2b29c22
   - type: file
     url: https://files.pythonhosted.org/packages/ce/99/d658c482f3054895c10969abd54fd6e42e8279615d45e29007021793ab03/mistralai-3.5.0-py3-none-any.whl
     sha256: 41837ed438d878bd405d09f4650430e023ea7b67a8d44e4e4be86aa1c912e4b6
   - type: file
+    url: https://files.pythonhosted.org/packages/a9/53/735e125476740043b5f5978b6989defbeea57e40f514c2c30798f409b1c7/mistralai_otel_observability-0.5.2-py3-none-any.whl
+    sha256: a682bee9d2352f3f63078a7ccf1de8d3a4c6f5e8c6d33593d216a8aa60b0629e
+  - type: file
     only-arches: [aarch64]
-    url: https://files.pythonhosted.org/packages/de/c5/0529f86bc5946b2798dc460447481a796bd70384bb6102841e83ccecf6a0/mistralai_vibe_harness-0.1.28-cp312-abi3-manylinux_2_28_aarch64.whl
-    sha256: f1c48c2f3c8de02af8c4f605f8d3fae2850f42929b044f37a7c6924575a79fd4
+    url: https://files.pythonhosted.org/packages/71/3b/d88527b0a4097c612d8d88548bcafa4b297dcf91495263e74d596dd052d4/mistralai_vibe_harness-0.1.33-cp312-abi3-manylinux_2_28_aarch64.whl
+    sha256: 81381656160eece80eceb359174a48d9b2ec1cef4f1f46314b7ff242af1d4724
   - type: file
     only-arches: [x86_64]
-    url: https://files.pythonhosted.org/packages/be/fe/52d03dbb4178ee7ea5792fc0353a1564c841ca37044134fbed36251ab3dc/mistralai_vibe_harness-0.1.28-cp312-abi3-manylinux_2_28_x86_64.whl
-    sha256: 2d71404d5d24f160c35fed2287fd5cd0519176bc669a857f8061806c78da1662
+    url: https://files.pythonhosted.org/packages/f5/6a/01aed3ea62c34268728093cb66111a01e41660419d108954d530c1905cd3/mistralai_vibe_harness-0.1.33-cp312-abi3-manylinux_2_28_x86_64.whl
+    sha256: 07440898b39beb6b13b9a7ef681091b4de36abbe1c40221512f6c9f7e85bdcf7
   - type: file
     url: https://files.pythonhosted.org/packages/cb/98/6af411189d9413534c3eb691182bff1f5c6d44ed2f93f2edfe52a1bbceb8/more_itertools-11.0.2-py3-none-any.whl
     sha256: 6e35b35f818b01f691643c6c611bc0902f2e92b46c18fffa77ae1e7c46e912e4
