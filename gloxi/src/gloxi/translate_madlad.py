@@ -18,7 +18,7 @@ What the bench found, and the code does:
 - No repetition penalty: it changed "21:00" into "21:30".
 - It works in a process of its own (``Worker``) that ends after two idle
   minutes: dropping the model inside Gloxi's process gave back only about
-  3 of its 5.5 GiB. Without 6 GiB free memory it does not start and the
+  3 of its 5.5 GiB. Without 8 GiB free memory it does not start and the
   chat model translates.
 - Numbers and times of the source must come back, else the answer is
   refused (the chat model then translates).
@@ -171,7 +171,7 @@ class Madlad:
 # the process gives back only about half (measured 7.12.2026): so it works in
 # a process of its own that leaves when it has nothing to do, and a computer
 # that does not have the memory free keeps the chat model.
-NEEDS_AVAILABLE = 6 << 30
+NEEDS_AVAILABLE = 8 << 30
 IDLE_SECONDS = 120.0
 ANSWER_SECONDS = 180.0
 
