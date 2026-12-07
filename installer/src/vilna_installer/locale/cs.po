@@ -937,3 +937,54 @@ msgstr "Pokračovat, mám, co potřebuji"
 
 msgid "Change the disk choice"
 msgstr "Změnit volbu disku"
+
+msgid "{n} TiB"
+msgstr "{n} TiB"
+
+msgid "Ukrainian"
+msgstr "Ukrajinská"
+
+msgid "English (US)"
+msgstr "Anglická (USA)"
+
+msgid "Spanish"
+msgstr "Španělská"
+
+msgid "Polish"
+msgstr "Polská"
+
+msgid "German"
+msgstr "Německá"
+
+msgid "French"
+msgstr "Francouzská"
+
+msgid "Italian"
+msgstr "Italská"
+
+msgid "Romanian"
+msgstr "Rumunská"
+
+msgid "Czech"
+msgstr "Česká"
+
+msgid "Lithuanian"
+msgstr "Litevská"
+
+msgid "Portuguese"
+msgstr "Portugalská"
+
+msgid "Quit the installer?"
+msgstr "Ukončit instalátor?"
+
+msgid "Nothing on your computer has been changed. You can start the installer again from the desktop."
+msgstr "V počítači se nic nezměnilo. Instalátor můžete znovu spustit z plochy."
+
+msgid "Stay"
+msgstr "Zůstat"
+
+msgid "Quit"
+msgstr "Ukončit"
+
+msgid "Keep the recovery key safe: it opens the disk if you forget the passphrase."
+msgstr "Uschovejte obnovovací klíč na bezpečném místě: otevře disk, pokud zapomenete heslo."

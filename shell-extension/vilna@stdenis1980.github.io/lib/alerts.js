@@ -425,6 +425,18 @@ export function translationTarget(original, languageNames) {
     return language === target.split('@')[0] ? null : target;
 }
 
+// True for the usual headline «[severity] [event] warning. [zone]» of a
+// warning whose hazard we know (the service's code): our own label says the
+// hazard and the level in the person's language, and the zone is a name, so
+// a translation of the whole headline adds nothing but the model's mistakes
+// («Moderate rain warning. Litoral norte de Valencia» became «Середній
+// дощовий наголос. Північний літорал Валентини», Denys, 5.12.2026).
+export function standardHeadline(headline, hazard) {
+    if (!hazard || hazard === 'other')
+        return false;
+    return /^\s*(?:(?:minor|moderate|severe|extreme)\s+)?[a-z][a-z -]*?\s+warning\s*[.:-]\s*\S/i.test(String(headline ?? ''));
+}
+
 // Our short label for a warning: "Orange warning: Wind".
 export function alertLabel(alert, t) {
     const level = t.levels[Math.min(2, Math.max(0, (alert?.level ?? 2) - 2))];

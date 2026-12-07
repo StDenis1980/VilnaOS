@@ -6,7 +6,7 @@
 #
 
 Name:           vilna-store-content
-Version:        0.4
+Version:        0.6
 Release:        0
 Summary:        Sections and banners of the Vilna store
 License:        GPL-3.0-or-later
@@ -53,6 +53,7 @@ install -D -m 0644 out/showcase.json %{buildroot}%{_datadir}/vilna-store/showcas
 install -d %{buildroot}%{_datadir}/vilna-store/covers
 install -m 0644 out/covers/*.svg %{buildroot}%{_datadir}/vilna-store/covers/
 install -D -m 0644 out/vilna-store-hidden.xml %{buildroot}%{_datadir}/swcatalog/xml/vilna-store-hidden.xml
+install -D -m 0644 out/vilna-store-home.xml %{buildroot}%{_datadir}/swcatalog/xml/vilna-store-home.xml
 
 %check
 python3 build_store.py --no-picks check
@@ -67,5 +68,6 @@ python3 -c 'import json, sys; json.load(open(sys.argv[1], encoding="utf-8"))' %{
 %dir %{_datadir}/swcatalog
 %dir %{_datadir}/swcatalog/xml
 %{_datadir}/swcatalog/xml/vilna-store-hidden.xml
+%{_datadir}/swcatalog/xml/vilna-store-home.xml
 
 %changelog
