@@ -10,6 +10,15 @@ permissions:
   contents: read
 
 jobs:
+  searxng:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install pytest
+      - run: python3 -m pytest infra/searxng/tests -q
+
   licences:
     runs-on: ubuntu-latest
     steps:
