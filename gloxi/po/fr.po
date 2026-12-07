@@ -1326,6 +1326,34 @@ msgstr "Dans le chat, je n'ai pas de données météo, donc tout ce que je dirai
 msgid "cannot reach the model at {url}: {reason}"
 msgstr "impossible de joindre le modèle à {url} : {reason}"
 
+#: src/gloxi/net_permission.py
+msgid "Internet access for news was allowed."
+msgstr "L'accès à internet pour les actualités a été autorisé."
+
+#: src/gloxi/net_permission.py
+msgid "Internet access for weather was allowed."
+msgstr "L'accès à internet pour la météo a été autorisé."
+
+#: src/gloxi/net_permission.py
+msgid "Internet access for web search was allowed."
+msgstr "L'accès à internet pour la recherche web a été autorisé."
+
+#: src/gloxi/net_permission.py
+msgid "Internet access was allowed for this session."
+msgstr "L'accès à internet a été autorisé pour cette session."
+
+#: src/gloxi/net_permission.py
+msgid "No data."
+msgstr "Aucune donnée."
+
+#: src/gloxi/net_permission.py
+msgid "No data. Internet access is not allowed for this session."
+msgstr "Aucune donnée. L'accès à internet n'est pas autorisé pour cette session."
+
+#: src/gloxi/net_permission.py
+msgid "The internet permission was withdrawn."
+msgstr "L'autorisation d'accès à internet a été retirée."
+
 #: src/gloxi/network.py
 msgid "Gloxi checks whether it may reach the internet."
 msgstr "Gloxi vérifie s'il peut accéder à Internet."

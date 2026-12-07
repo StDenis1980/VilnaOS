@@ -1327,6 +1327,34 @@ msgstr "Txatean ez daukat eguraldiaren daturik, beraz esango nukeen edozer asmak
 msgid "cannot reach the model at {url}: {reason}"
 msgstr "ezin da {url} helbideko eredura iritsi: {reason}"
 
+#: src/gloxi/net_permission.py
+msgid "Internet access for news was allowed."
+msgstr "Albisteentzako interneterako sarbidea baimendu da."
+
+#: src/gloxi/net_permission.py
+msgid "Internet access for weather was allowed."
+msgstr "Eguraldiarentzako interneterako sarbidea baimendu da."
+
+#: src/gloxi/net_permission.py
+msgid "Internet access for web search was allowed."
+msgstr "Web bilaketarako interneterako sarbidea baimendu da."
+
+#: src/gloxi/net_permission.py
+msgid "Internet access was allowed for this session."
+msgstr "Saio honetarako interneterako sarbidea baimendu da."
+
+#: src/gloxi/net_permission.py
+msgid "No data."
+msgstr "Ez dago daturik."
+
+#: src/gloxi/net_permission.py
+msgid "No data. Internet access is not allowed for this session."
+msgstr "Ez dago daturik. Saio honetarako interneterako sarbidea ez dago baimenduta."
+
+#: src/gloxi/net_permission.py
+msgid "The internet permission was withdrawn."
+msgstr "Interneterako sarbide-baimena kendu da."
+
 #: src/gloxi/network.py
 msgid "Gloxi checks whether it may reach the internet."
 msgstr "Gloxik egiaztatzen du internetera konekta daitekeen."

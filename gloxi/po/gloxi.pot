@@ -1318,6 +1318,34 @@ msgstr ""
 msgid "cannot reach the model at {url}: {reason}"
 msgstr ""
 
+#: src/gloxi/net_permission.py
+msgid "Internet access for news was allowed."
+msgstr ""
+
+#: src/gloxi/net_permission.py
+msgid "Internet access for weather was allowed."
+msgstr ""
+
+#: src/gloxi/net_permission.py
+msgid "Internet access for web search was allowed."
+msgstr ""
+
+#: src/gloxi/net_permission.py
+msgid "Internet access was allowed for this session."
+msgstr ""
+
+#: src/gloxi/net_permission.py
+msgid "No data."
+msgstr ""
+
+#: src/gloxi/net_permission.py
+msgid "No data. Internet access is not allowed for this session."
+msgstr ""
+
+#: src/gloxi/net_permission.py
+msgid "The internet permission was withdrawn."
+msgstr ""
+
 #: src/gloxi/network.py
 msgid "Gloxi checks whether it may reach the internet."
 msgstr ""

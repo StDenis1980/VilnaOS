@@ -1326,6 +1326,34 @@ msgstr "V chatu nemám data o počasí, takže cokoli bych řekl, by byl odhad. 
 msgid "cannot reach the model at {url}: {reason}"
 msgstr "model na adrese {url} není dostupný: {reason}"
 
+#: src/gloxi/net_permission.py
+msgid "Internet access for news was allowed."
+msgstr "Přístup k internetu pro zprávy byl povolen."
+
+#: src/gloxi/net_permission.py
+msgid "Internet access for weather was allowed."
+msgstr "Přístup k internetu pro počasí byl povolen."
+
+#: src/gloxi/net_permission.py
+msgid "Internet access for web search was allowed."
+msgstr "Přístup k internetu pro vyhledávání na webu byl povolen."
+
+#: src/gloxi/net_permission.py
+msgid "Internet access was allowed for this session."
+msgstr "Přístup k internetu byl povolen pro tuto relaci."
+
+#: src/gloxi/net_permission.py
+msgid "No data."
+msgstr "Žádná data."
+
+#: src/gloxi/net_permission.py
+msgid "No data. Internet access is not allowed for this session."
+msgstr "Žádná data. Přístup k internetu pro tuto relaci není povolen."
+
+#: src/gloxi/net_permission.py
+msgid "The internet permission was withdrawn."
+msgstr "Povolení přístupu k internetu bylo odvoláno."
+
 #: src/gloxi/network.py
 msgid "Gloxi checks whether it may reach the internet."
 msgstr "Gloxi ověřuje, zda smí přistupovat k internetu."

@@ -1326,6 +1326,34 @@ msgstr "Pokalbyje neturiu orų duomenų, todėl bet kas, ką pasakyčiau, būtų
 msgid "cannot reach the model at {url}: {reason}"
 msgstr "nepavyksta pasiekti modelio adresu {url}: {reason}"
 
+#: src/gloxi/net_permission.py
+msgid "Internet access for news was allowed."
+msgstr "Prieiga prie interneto naujienoms buvo leista."
+
+#: src/gloxi/net_permission.py
+msgid "Internet access for weather was allowed."
+msgstr "Prieiga prie interneto orams buvo leista."
+
+#: src/gloxi/net_permission.py
+msgid "Internet access for web search was allowed."
+msgstr "Prieiga prie interneto paieškai žiniatinklyje buvo leista."
+
+#: src/gloxi/net_permission.py
+msgid "Internet access was allowed for this session."
+msgstr "Prieiga prie interneto šiam seansui buvo leista."
+
+#: src/gloxi/net_permission.py
+msgid "No data."
+msgstr "Duomenų nėra."
+
+#: src/gloxi/net_permission.py
+msgid "No data. Internet access is not allowed for this session."
+msgstr "Duomenų nėra. Prieiga prie interneto šiam seansui neleidžiama."
+
+#: src/gloxi/net_permission.py
+msgid "The internet permission was withdrawn."
+msgstr "Leidimas naudotis internetu buvo atšauktas."
+
 #: src/gloxi/network.py
 msgid "Gloxi checks whether it may reach the internet."
 msgstr "Gloxi tikrina, ar gali jungtis prie interneto."

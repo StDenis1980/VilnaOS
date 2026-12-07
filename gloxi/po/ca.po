@@ -1327,6 +1327,34 @@ msgstr "Al xat no tinc dades del temps, així que qualsevol cosa que digués ser
 msgid "cannot reach the model at {url}: {reason}"
 msgstr "no es pot contactar amb el model a {url}: {reason}"
 
+#: src/gloxi/net_permission.py
+msgid "Internet access for news was allowed."
+msgstr "S'ha permès l'accés a internet per a les notícies."
+
+#: src/gloxi/net_permission.py
+msgid "Internet access for weather was allowed."
+msgstr "S'ha permès l'accés a internet per al temps."
+
+#: src/gloxi/net_permission.py
+msgid "Internet access for web search was allowed."
+msgstr "S'ha permès l'accés a internet per a la cerca web."
+
+#: src/gloxi/net_permission.py
+msgid "Internet access was allowed for this session."
+msgstr "S'ha permès l'accés a internet per a aquesta sessió."
+
+#: src/gloxi/net_permission.py
+msgid "No data."
+msgstr "No hi ha dades."
+
+#: src/gloxi/net_permission.py
+msgid "No data. Internet access is not allowed for this session."
+msgstr "No hi ha dades. No s'ha permès l'accés a internet per a aquesta sessió."
+
+#: src/gloxi/net_permission.py
+msgid "The internet permission was withdrawn."
+msgstr "S'ha retirat el permís d'accés a internet."
+
 #: src/gloxi/network.py
 msgid "Gloxi checks whether it may reach the internet."
 msgstr "Gloxi comprova si pot connectar-se a internet."

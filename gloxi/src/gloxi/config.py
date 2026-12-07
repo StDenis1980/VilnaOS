@@ -47,6 +47,8 @@ environment variables. The config file lives at
     [language]
     langid = false               # gloxi.langid tells the person's language (D110); off: old guess
 
+    [network]
+    session_permission = false   # once-per-session grant for live data (D144); off: unused
     [weather]
     cache = false                # 15-minute forecast cache and request caps (D128)
     daily_limit = 1000           # max requests to each forecast host per UTC day
@@ -172,6 +174,8 @@ class Settings:
     open_meteo_credit: bool = False
     # Start the bundled llama-server (engine.py) when nothing answers at local.url.
     start_server: bool = True
+    # Once-per-session grant for weather, news and web search (D144); off: unused.
+    network_session_permission: bool = False
     # gloxi.langid instead of the three older guesses (D110); off until measured.
     langid: bool = False
     # Shorter descriptions of program functions for the model (D115); off until measured.
@@ -211,6 +215,7 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
     tools = _table(data, "tools", path)
     chat = _table(data, "chat", path)
     language = _table(data, "language", path)
+    network = _table(data, "network", path)
     translate = _table(data, "translate", path)
     weather = _table(data, "weather", path)
 
@@ -289,6 +294,15 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
         system_prompt=system_prompt,
         tools_enabled=_flag(_get(env, "GLOXI_TOOLS", tools, "enabled", True)),
         tools_picker=picker,
+        network_session_permission=_flag(
+            _get(
+                env,
+                "GLOXI_NETWORK_SESSION_PERMISSION",
+                network,
+                "session_permission",
+                False,
+            )
+        ),
         tools_own=_flag(_get(env, "GLOXI_TOOLS_OWN", tools, "own", False)),
         chat_help=chat_help,
         chat_language_hint=chat_hint,
