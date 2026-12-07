@@ -937,3 +937,54 @@ msgstr "Tęsti, turiu, ko reikia"
 
 msgid "Change the disk choice"
 msgstr "Pakeisti disko pasirinkimą"
+
+msgid "{n} TiB"
+msgstr "{n} TiB"
+
+msgid "Ukrainian"
+msgstr "Ukrainiečių"
+
+msgid "English (US)"
+msgstr "Anglų (JAV)"
+
+msgid "Spanish"
+msgstr "Ispanų"
+
+msgid "Polish"
+msgstr "Lenkų"
+
+msgid "German"
+msgstr "Vokiečių"
+
+msgid "French"
+msgstr "Prancūzų"
+
+msgid "Italian"
+msgstr "Italų"
+
+msgid "Romanian"
+msgstr "Rumunų"
+
+msgid "Czech"
+msgstr "Čekų"
+
+msgid "Lithuanian"
+msgstr "Lietuvių"
+
+msgid "Portuguese"
+msgstr "Portugalų"
+
+msgid "Quit the installer?"
+msgstr "Išeiti iš diegimo programos?"
+
+msgid "Nothing on your computer has been changed. You can start the installer again from the desktop."
+msgstr "Kompiuteryje nieko nepakeista. Diegimo programą galite paleisti iš naujo iš darbalaukio."
+
+msgid "Stay"
+msgstr "Likti"
+
+msgid "Quit"
+msgstr "Išeiti"
+
+msgid "Keep the recovery key safe: it opens the disk if you forget the passphrase."
+msgstr "Saugokite atkūrimo raktą: jis atidarys diską, jei pamirštumėte slaptafrazę."
