@@ -209,6 +209,9 @@ def test_examples_file_has_three_phrases_in_each_of_fifteen_languages():
     assert ops == 72
     loaded = load_examples()
     assert len(loaded) == 72
+    assert ops == 73
+    loaded = load_examples()
+    assert len(loaded) == 73
     for phrases in loaded.values():
         assert len(phrases) >= 15
 
