@@ -41,6 +41,9 @@ environment variables. The config file lives at
     live_data = "honest"         # honest | off: no weather, rates or news here, so say so
     web_answer = false           # check a web-search answer (D142); off until measured
 
+    [translate]
+    engine = "model"             # model | madlad: the translation model, if it was downloaded
+
     [language]
     langid = false               # gloxi.langid tells the person's language (D110); off: old guess
 
@@ -118,6 +121,8 @@ class ModelEndpoint:
 
 ROUTER_MODES = ("auto", "local", "cloud")
 TOOLS_PICKERS = ("stems", "bm25")
+# [translate] engine (gloxi.translate_madlad): the chat model, or the translation model.
+TRANSLATE_ENGINES = ("model", "madlad")
 # [chat] help and language_hint (gloxi.help_inject, gloxi.lang_hint).
 CHAT_HELP_MODES = ("off", "inline")
 CHAT_LANGUAGE_HINTS = ("off", "inline")
@@ -171,6 +176,8 @@ class Settings:
     langid: bool = False
     # Shorter descriptions of program functions for the model (D115); off until measured.
     tools_compact: bool = False
+    # Which engine text.translate uses (gloxi.translate_madlad); the chat model by default.
+    translate_engine: str = "model"
     # Offer org.vilna.mcp.weather (D124). Off until measured; GLOXI_WEATHER overrides.
     tools_weather: bool = False
 
@@ -204,6 +211,7 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
     tools = _table(data, "tools", path)
     chat = _table(data, "chat", path)
     language = _table(data, "language", path)
+    translate = _table(data, "translate", path)
     weather = _table(data, "weather", path)
 
     local_endpoint = ModelEndpoint(
@@ -293,6 +301,11 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
         start_server=_flag(_get(env, "GLOXI_START_SERVER", local, "start_server", True)),
         langid=_flag(_get(env, "GLOXI_LANGID", language, "langid", False)),
         tools_compact=_flag(_get(env, "GLOXI_TOOLS_COMPACT", tools, "compact", False)),
+        translate_engine=_choice(
+            _get(env, "GLOXI_TRANSLATE_ENGINE", translate, "engine", "model"),
+            TRANSLATE_ENGINES,
+            "engine",
+        ),
         tools_weather=_flag(_get(env, "GLOXI_WEATHER", tools, "weather", False)),
     )
 
