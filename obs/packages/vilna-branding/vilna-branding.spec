@@ -142,9 +142,6 @@ install -D -m 0644 %{SOURCE15} %{buildroot}%{_prefix}/lib/NetworkManager/conf.d/
 install -D -m 0644 %{SOURCE16} %{buildroot}%{_tmpfilesdir}/vilna-dns.conf
 install -D -m 0755 %{SOURCE17} %{buildroot}%{_prefix}/lib/snapper/plugins/20-vilna-loader-preferred.snapper
 install -D -m 0755 %{SOURCE18} %{buildroot}%{_libexecdir}/vilna/health-last-working
-%{_libexecdir}/vilna/gdm-fingerprint-overlay
-%dir %{_userunitdir}/org.gnome.Shell@gdm.service.d
-%{_userunitdir}/org.gnome.Shell@gdm.service.d/50-vilna-fingerprint.conf
 install -D -m 0644 %{SOURCE19} %{buildroot}%{_unitdir}/health-checker.service.d/50-vilna-last-working.conf
 install -D -m 0644 %{SOURCE20} %{buildroot}%{_unitdir}/sdbootutil-update-predictions.service.d/50-vilna-after-bless-boot.conf
 install -D -m 0644 %{SOURCE21} %{buildroot}%{_datadir}/vilna/ptyxis/vilna.palette
@@ -166,6 +163,9 @@ install -D -m 0644 %{SOURCE25} %{buildroot}%{_userunitdir}/org.gnome.Shell@gdm.s
 %{_prefix}/lib/snapper/plugins/20-vilna-loader-preferred.snapper
 %dir %{_libexecdir}/vilna
 %{_libexecdir}/vilna/health-last-working
+%{_libexecdir}/vilna/gdm-fingerprint-overlay
+%dir %{_userunitdir}/org.gnome.Shell@gdm.service.d
+%{_userunitdir}/org.gnome.Shell@gdm.service.d/50-vilna-fingerprint.conf
 %dir %{_unitdir}/health-checker.service.d
 %{_unitdir}/health-checker.service.d/50-vilna-last-working.conf
 %dir %{_unitdir}/sdbootutil-update-predictions.service.d
