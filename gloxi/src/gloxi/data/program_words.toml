@@ -722,6 +722,62 @@ clear_cache = [
   "cache", "limpar",
 ]
 
+
+# News (mcp/news, D132). Offered only when [tools] news / GLOXI_NEWS is on.
+# German "nachricht", Polish "wiadomosc" and Czech "zprav" are mail already
+# ("message"), so Neuigkeit / aktualności / novinky are used instead.
+["org.vilna.mcp.news"]
+words = [
+  "новин", "заголовк", "стрічк",
+  "news$", "headline", "headlines",
+  "noticias", "titular",
+  "aktualnosc", "naglowk", "newsy", "doniesien",
+  "neuigkeit", "schlagzeil",
+  "actualit",
+  "notizie",
+  "stiri",
+  "novink", "titulk",
+  "naujien",
+  "noticies", "notici",
+  "novas$",
+  "albiste",
+  "noticias",
+]
+
+["org.vilna.mcp.news".operations]
+news_sources = [
+  "джерел", "каталог",
+  "source", "sources",
+  "fuente", "fuentes",
+  "zrodl",
+  "quellen", "quelle$",
+  "sources",
+  "fonti", "fonte$",
+  "surse", "sursa$",
+  "zdroj",
+  "saltin",
+  "fonts$", "font$",
+  "fontes",
+  "iturri",
+  "fontes", "fonte$",
+]
+news_headlines = [
+  "заголовк", "стрічк", "останн",
+  "headline", "headlines", "latest",
+  "titular", "titulares",
+  "naglowk",
+  "schlagzeil",
+  "titres", "titre$",
+  "titoli", "titolo",
+  "titlur", "titluri",
+  "titulk",
+  "antrast",
+  "titulars", "titular",
+  "titulars",
+  "izenburu",
+  "titulos", "titulo",
+]
+
 # Weather (mcp/weather, D124). Offered only when [tools] weather / GLOXI_WEATHER
 # is on. "tiempo" / "temps" / "tempo" are not here: they also mean "time".
 ["org.vilna.mcp.weather"]

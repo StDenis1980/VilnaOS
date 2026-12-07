@@ -28,6 +28,7 @@ environment variables. The config file lives at
     [tools]
     enabled = true               # files tool through Sandro, when Sandro is running
     picker = "bm25"              # bm25 (gloxi.toolpick) | stems (the earlier word-stem score)
+    news = false                 # offer mcp/news (D132); off until measured
     open_meteo_credit = false    # show Open-Meteo (CC BY 4.0) on weather cards (D129); off
     compact = false              # shorter descriptions of program functions (gloxi.compact, D115)
     own = false                  # calculate, date_math and recipe hints; off until measured
@@ -175,6 +176,8 @@ class Settings:
     chat_web_answer: bool = False
     # Off until measured: gloxi.chat_budget, history from context_budget.fit.
     chat_context_budget: bool = False
+    # Offer org.vilna.mcp.news (D132). Off until measured; GLOXI_NEWS overrides.
+    tools_news: bool = False
     # Forecast cache and caps (D128). Off until the weather client is wired.
     weather_cache: bool = False
     # Conservative default for one device; a setting or the environment can lower it.
@@ -298,6 +301,7 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
     )
     system_prompt = _text(data.get("system_prompt") or DEFAULT_SYSTEM_PROMPT, "system_prompt")
     return Settings(
+        tools_news=_flag(_get(env, "GLOXI_NEWS", tools, "news", False)),
         open_meteo_credit=_flag(
             _get(env, "GLOXI_OPEN_METEO_CREDIT", tools, "open_meteo_credit", False)
         ),
