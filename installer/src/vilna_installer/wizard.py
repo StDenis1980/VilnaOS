@@ -83,6 +83,16 @@ SUGGEST = "Suggest a layout"
 USE = "Use"
 FORMAT = "Format (erase)"
 SIZE_GIB = "Size, GiB"
+UNIT_TIB = "{n} TiB"
+UNIT_GIB = "{n} GiB"
+UNIT_MIB = "{n} MiB"
+# The layout names xkb gives in English; the languages' own keyboards are
+# named in the person's language («Ukrainian, English (US)» was English on
+# a Ukrainian screen, VM test Build15.30). Any other layout keeps xkb's name.
+LAYOUT_NAMES = (
+    "Ukrainian", "English (US)", "Spanish", "Polish", "German", "French",
+    "Italian", "Romanian", "Czech", "Lithuanian", "Portuguese",
+)  # fmt: skip
 # What the screen reader says for a new partition's use, size and «Remove» (several look alike).
 NEW_PARTITION = "New partition {n}"
 NOT_USED = "Not used, keep"
@@ -254,6 +264,10 @@ PROBLEM_TEXT = {
 LATER_SCREEN = frozenset({"recovery_key", "confirmed_invalid"})
 
 TEXTS = (
+    UNIT_TIB,
+    UNIT_GIB,
+    UNIT_MIB,
+    *LAYOUT_NAMES,
     SUMMARY,
     STEP_OF,
     BACK,
@@ -429,18 +443,27 @@ def keyboards_for(locales: list[str], extra: str | None = None) -> list[str]:
     return out
 
 
-def size_text(n: int) -> str:
+def _same(text: str) -> str:
+    return text
+
+
+def size_text(n: int, _: start.Texts = _same) -> str:
+    """«512 GiB»; the unit is translated («ГіБ», «Gio») when ``_`` is given."""
     if n >= 1000 * GiB:
-        return f"{n / (1024 * GiB):.1f} TiB"
+        return _(UNIT_TIB).format(n=f"{n / (1024 * GiB):.1f}")
     if n >= GiB:
-        return f"{n / GiB:.0f} GiB"
-    return f"{n / MiB:.0f} MiB"
+        return _(UNIT_GIB).format(n=f"{n / GiB:.0f}")
+    return _(UNIT_MIB).format(n=f"{n / MiB:.0f}")
 
 
-def disk_title(disk: dict[str, Any]) -> str:
+def layout_name(name: str, _: start.Texts = _same) -> str:
+    return _(name) if name in LAYOUT_NAMES else name
+
+
+def disk_title(disk: dict[str, Any], _: start.Texts = _same) -> str:
     """«Demo SSD 512 · 512 GiB»; the model is external text (shown, never markup)."""
     model = disk.get("model") or disk.get("name") or disk.get("id")
-    return f"{model} · {size_text(disk.get('size', 0))}"
+    return f"{model} · {size_text(disk.get('size', 0), _)}"
 
 
 def disk_subtitle(disk: dict[str, Any], _: start.Texts) -> str:
@@ -451,7 +474,7 @@ def disk_subtitle(disk: dict[str, Any], _: start.Texts) -> str:
     encrypted = sorted({p["encrypted"] for p in disk.get("partitions", []) if p.get("encrypted")})
     parts.extend(e.capitalize() if e != "bitlocker" else "BitLocker" for e in encrypted)
     if not disk.get("empty") and disk.get("largest_free", 0) >= GiB:
-        parts.append(_(FREE).format(size=size_text(disk["largest_free"])))
+        parts.append(_(FREE).format(size=size_text(disk["largest_free"], _)))
     return " · ".join([disk.get("name", ""), *parts])
 
 
@@ -468,10 +491,10 @@ def erased_by_replace(disk: dict[str, Any]) -> str | None:
     return ", ".join(w for w in what if w) or None
 
 
-def partition_title(part: dict[str, Any]) -> str:
+def partition_title(part: dict[str, Any], _: start.Texts = _same) -> str:
     what = [part.get("label"), part.get("system"), part.get("fstype")]
     words = " · ".join(dict.fromkeys(w for w in what if w))
-    return f"{part.get('name')} · {size_text(part.get('size', 0))}" + (
+    return f"{part.get('name')} · {size_text(part.get('size', 0), _)}" + (
         f" · {words}" if words else ""
     )
 
@@ -479,7 +502,7 @@ def partition_title(part: dict[str, Any]) -> str:
 def change_text(change: dict[str, Any], _: start.Texts) -> str:
     """One line of the validator's ``changes`` in words for the person."""
     action = change.get("action")
-    size = size_text(change.get("size") or 0)
+    size = size_text(change.get("size") or 0, _)
     what = change.get("system") or change.get("label") or ""
     what = f", {what}" if what else ""
     use = _(USE_TEXT.get(change.get("use"), NOT_USED))

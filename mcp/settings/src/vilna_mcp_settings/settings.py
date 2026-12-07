@@ -18,6 +18,16 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Any, Protocol
 
+from vilna_mcp_settings import gloxi_network
+
+GLOXI_NETWORK = gloxi_network.SCHEMA
+NETWORK_LIVE_KEY = gloxi_network.KEY
+NETWORK_LIVE_MODES = gloxi_network.MODES
+NETWORK_LIVE_DEFAULT = gloxi_network.DEFAULT
+GloxiConfigBackend = gloxi_network.GloxiConfigBackend
+NetworkLiveError = gloxi_network.NetworkLiveError
+parse_network_live = gloxi_network.parse_mode
+
 
 class SettingsError(Exception):
     """Something the caller can fix: a bad value or a key this GNOME lacks."""
@@ -148,6 +158,9 @@ KEYS: dict[str, Key] = {
     ),
     "event_sounds": Key(DESKTOP_SOUND, "event-sounds", _boolean, "true or false"),
     "sound_theme": Key(SHELL, "sound-theme", _one_of(*SOUND_THEMES), str(SOUND_THEMES)),
+    "network_live_data": Key(
+        GLOXI_NETWORK, NETWORK_LIVE_KEY, _one_of(*NETWORK_LIVE_MODES), "never or ask"
+    ),
     "disabled_sounds": Key(
         SHELL, "disabled-sounds", _events, f"a list of distinct events from {SOUND_EVENTS}"
     ),
@@ -199,12 +212,23 @@ class MemorySound(MemoryBackend):
 
 
 class Settings:
-    def __init__(self, backend: Backend, sound: Backend | None = None) -> None:
+    def __init__(
+        self,
+        backend: Backend,
+        sound: Backend | None = None,
+        network: Backend | None = None,
+    ) -> None:
         self.backend = backend
         self.sound = sound
+        # Gloxi [network] live_data: a memory store unless the server passed a file backend.
+        self.network = network or GloxiConfigBackend(
+            memory={NETWORK_LIVE_KEY: NETWORK_LIVE_DEFAULT}
+        )
         self._boosted: set[int] = set()  # louder than 100 % volumes an undo may put back
 
     def _for(self, k: Key) -> Backend | None:
+        if k.schema == GLOXI_NETWORK:
+            return self.network
         return self.sound if k.schema == SOUND else self.backend
 
     # -- reading ----------------------------------------------------------
@@ -304,6 +328,14 @@ class Settings:
         current = self.backend.get(k.schema, k.key)
         held = {e for e in current if isinstance(e, str)} if isinstance(current, list) else set()
         return lambda v: _names(v) and all(e in SOUND_EVENTS or e in held for e in v)
+
+    def set_network_live_data(self, mode: str) -> dict:
+        """Change whether Gloxi may use the internet for weather, news or search."""
+        try:
+            mode = parse_network_live(mode)
+        except NetworkLiveError as exc:
+            raise SettingsError("'mode' must be 'never' or 'ask'") from exc
+        return self._apply({"network_live_data": mode})
 
     def restore(self, values: Any) -> dict:
         """Put keys back as they were (the undo of an earlier change)."""

@@ -1227,3 +1227,17 @@ def test_there_is_nothing_before_the_first_question(plan_path):
         assert c.previous() is None and c.back() is None
     finally:
         tools.close()
+
+
+def test_the_reason_to_keep_the_recovery_key_fits_the_way_the_disk_opens():
+    """VM test Build15.30: a passphrase disk was told «if something in this computer changes»."""
+    from types import SimpleNamespace
+
+    def said(method):
+        plan = {"disk": {"encryption": {"method": method}}}
+        fake = SimpleNamespace(plan=plan, texts=lambda t: t)
+        return conv.Conversation.keep_key_text(fake)
+
+    assert said("passphrase") == conv.KEEP_KEY_PASSPHRASE
+    assert "forget the passphrase" in said("passphrase")
+    assert said("tpm2") == conv.KEEP_KEY and said("tpm2-pin") == conv.KEEP_KEY

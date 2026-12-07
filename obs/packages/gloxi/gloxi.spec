@@ -47,6 +47,13 @@ Requires:       libggml-vulkan
 Requires:       util-linux
 # vilna-llm.service starts only when the weights are there.
 Recommends:     vilna-model-default
+# The optional translation model for text.translate ("[translate] engine =
+# madlad"): the weights and the two libraries it needs. Suggested, so that
+# neither the image nor an update pulls in about 3 GB or the C++ libraries
+# for somebody who did not ask (gloxi translate-model fetches the weights too).
+Suggests:       vilna-model-translate
+Suggests:       python3-ctranslate2
+Suggests:       python3-sentencepiece
 %{?systemd_ordering}
 BuildArch:      noarch
 

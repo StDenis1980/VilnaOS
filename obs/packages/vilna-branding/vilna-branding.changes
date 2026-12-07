@@ -1,4 +1,35 @@
 -------------------------------------------------------------------
+Mon Dec  7 19:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 0.30
+- No false question mark on the Wi-Fi icon when the router hands out
+  dead DNS servers. NetworkManager checks the internet through the
+  resolvers of the link alone; with DNS-over-TLS only, a router's
+  resolver (here two that never answered) leaves "no name servers" and
+  the state "limited", while every program works through Quad9. A
+  NetworkManager dispatcher script (50-vilna-link-dns-fallback) adds the
+  resolvers resolved uses for the system after the network's own on
+  Wi-Fi and cable links, and does it again when the state turns
+  "limited" or "portal". Tunnels are not touched; the captive-portal
+  window of vilna-netguard works as before
+  (tools/test_link_dns_fallback.py).
+
+-------------------------------------------------------------------
+Sun Dec  6 22:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 0.29
+- The login screen asks for a fingerprint again. GNOME Shell 51 sets up
+  the fingerprint reader only on the lock screen (an early return in
+  gdm/authServicesLegacy.js). A drop-in for org.gnome.Shell@gdm.service
+  runs gdm-fingerprint-overlay before the shell starts: it writes the
+  shell's own file without that return to the runtime folder and
+  G_RESOURCE_OVERLAYS uses it. Nothing under /usr is changed. The
+  program removes that one return and nothing else, and only when the
+  file has the expected shape; otherwise the login screen is as GNOME
+  made it (tools/test_gdm_fingerprint_overlay.py; after each gnome-shell
+  update check with "gdm-fingerprint-overlay --check").
+
+-------------------------------------------------------------------
 Wed Dec  2 18:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Version 0.28
