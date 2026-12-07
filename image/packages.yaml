@@ -85,6 +85,7 @@ vilna:
     # Локальна модель
     - {name: llama.cpp,                    license: MIT,              status: upstream}
     - {name: vilna-model-default,          license: model,            status: obs}      # Qwen3 4B Q4_0 в образі, з Q8_0 від Qwen (ADR 0006, 0008)
+    - {name: vilna-model-translate,        license: Apache-2.0,       status: obs}      # необов'язкова: MADLAD-400 3B для text.translate, не в образі (лише за згодою; gloxi translate-model — те саме без пакета)
     - {name: vilna-model-fetch,            license: GPL-3.0-or-later, status: planned}  # більші моделі за бажанням
     # Встановлення
     - {name: vilna-installer,              license: GPL-3.0-or-later, status: obs}      # живий ISO Vilna-Live

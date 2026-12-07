@@ -333,3 +333,14 @@ def test_on_the_live_system_the_clock_takes_the_chosen_zone(tmp_path, monkeypatc
     w.machine = Machine()
     assert w.set_time("Europe/Kyiv", "uk_UA.UTF-8") is None
     assert followed[-1]["locale"]["timezone"] == "Europe/Kyiv"
+
+
+def test_sizes_and_layout_names_are_translated_when_asked():
+    fr = {"{n} GiB": "{n} Gio", "{n} MiB": "{n} Mio", "{n} TiB": "{n} To", "French": "Français"}.get
+    assert wiz.size_text(512 * wiz.GiB) == "512 GiB"
+    assert wiz.size_text(512 * wiz.GiB, lambda t: fr(t, t)) == "512 Gio"
+    assert wiz.size_text(20 * wiz.MiB, lambda t: fr(t, t)) == "20 Mio"
+    assert wiz.size_text(2048 * wiz.GiB, lambda t: fr(t, t)) == "2.0 To"
+    assert wiz.layout_name("French", lambda t: fr(t, t)) == "Français"
+    # Another layout keeps xkb's own name.
+    assert wiz.layout_name("Klingon", lambda t: "?") == "Klingon"

@@ -427,3 +427,30 @@ def test_the_network_the_live_session_is_on_is_chosen_and_needs_no_password(plan
     win.step(+1)
     net = plans.load(plan_path)["network"]
     assert (net["mode"], net["wifi"], net["secret"]) == ("wifi", "Home", plans.ENTERED)
+
+
+def test_the_network_step_starts_on_the_chosen_way_not_on_the_refresh_button(plan_path):
+    """VM test Build15.30: the focus ended on the Wi-Fi list's refresh button."""
+    win = window(plan_path)
+    win.present()
+    spin(lambda: False, 0.5)  # the window is on the screen and has its first focus
+    win.go("network", strict=False)
+    spin(lambda: False, 0.6)  # the focus moves a few times before it settles
+    focus = win.get_focus()
+    assert isinstance(focus, Gtk.CheckButton) and focus.get_active(), type(focus).__name__
+
+
+def test_alt_f4_on_the_first_screen_asks_before_it_closes(plan_path):
+    """VM test Build15.30: the welcome window closed without a word."""
+    app = welcome.InstallerApp(plan_path, True, "uk", demo="empty")
+    app.register(None)
+    first = welcome.Welcome(app, plan_path, "uk")
+    first.present()
+    spin(lambda: False, 0.3)
+    first.close()  # what Alt+F4 does
+    spin(lambda: False, 0.3)
+    assert first.get_visible(), "the window must stay while the question is open"
+    first._on_quit_answer(None, "stay")
+    assert first.get_visible() and not first.leaving
+    first._on_quit_answer(None, "quit")
+    assert first.leaving
