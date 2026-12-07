@@ -4,7 +4,8 @@
 
 Reads ``sections.toml`` (the sections of the side panel),
 ``showcase.toml`` (what the banners of the home page and of each section
-show, in what order and when) and ``hidden.toml`` (the apps the store does
+show, in what order and when), ``texts.toml`` (the store's own words about
+apps) and ``hidden.toml`` (the apps the store does
 not show, ADR 0037 point 11). Writes ``showcase.json``, which the Vilna
 patches of GNOME Software read (stage 4 of ADR 0037), and
 ``vilna-store-hidden.xml``, an AppStream catalog of
@@ -19,7 +20,8 @@ no program is ever left out; a ``vilna-pick`` slot only for an app of
 always with who advertises and who paid, never open-ended, at most one per
 page on a day, its app never on an editorial or «Рекомендує Вільна» slot
 on the same days; and no sponsored slot at all while ``sponsored_enabled``
-is false.
+is false. A text (point 6) has a hook and three reasons at least in
+Ukrainian and English, and its trust marks agree with ``picks.toml``.
 
 Standard library only (Python 3.11+): it runs inside the OBS build.
 """
@@ -59,6 +61,9 @@ SECTION_FIELDS = {"id", "colors", "categories", "title"}
 SLOT_FIELDS = {"page", "position", "kind", "app", "start", "end", "headline", "sponsor"}
 SPONSOR_FIELDS = {"name", "payer"}
 HIDDEN_FIELDS = {"id", "reason", "decided"}
+TEXT_FIELDS = {"id", "trust", "hook", "reasons"}
+TRUST = ("free", "verified-author", "offline", "unofficial")
+REASONS = 3
 HIDDEN_XML = "vilna-store-hidden.xml"
 HOME_XML = "vilna-store-home.xml"
 # The mark that lets the store find the apps of the home banner: its query
@@ -75,6 +80,67 @@ def load(path: Path) -> dict:
 def picked_apps(picks: dict) -> set[str]:
     """The app ids of «Рекомендовано Vilna» (picks.toml of vilna-software-picks)."""
     return {a["id"] for a in picks.get("app", []) if isinstance(a, dict) and "id" in a}
+
+
+def pick_sources(picks: dict) -> dict[str, str]:
+    """app id -> where its build comes from (``source`` of picks.toml)."""
+    return {a["id"]: a.get("source", "") for a in picks.get("app", []) if isinstance(a, dict) and "id" in a}
+
+
+def _text(value) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
+def validate_texts(texts: dict, hidden: dict, sources: dict[str, str] | None) -> list[str]:
+    """ADR 0037 point 6: the store's own words about an app."""
+    errors = [f"texts.toml: unknown field {k!r}" for k in sorted(set(texts) - {"app"})]
+    apps = texts.get("app", [])
+    if not isinstance(apps, list):
+        return errors + ["texts.toml: [[app]] must be a list"]
+    hidden_ids = {a.get("id") for a in hidden.get("app", []) if isinstance(a, dict)}
+    seen: set[str] = set()
+    for n, app in enumerate(apps, start=1):
+        where = f"text {n}"
+        if not isinstance(app, dict):
+            errors.append(f"{where}: not a table")
+            continue
+        app_id = app.get("id")
+        if not isinstance(app_id, str) or not APP_ID.match(app_id):
+            errors.append(f"{where}: bad app id")
+            continue
+        where = f"text {n} ({app_id})"
+        errors += [f"{where}: unknown field {k!r}" for k in sorted(set(app) - TEXT_FIELDS)]
+        if app_id in seen:
+            errors.append(f"{where}: listed twice")
+        seen.add(app_id)
+        if app_id in hidden_ids:
+            errors.append(f"{where}: the app is hidden (hidden.toml)")
+        for field, good in (("hook", _text),
+                            ("reasons", lambda v: isinstance(v, list) and len(v) == REASONS and all(map(_text, v)))):
+            value = app.get(field)
+            if not isinstance(value, dict):
+                errors.append(f"{where}: no [app.{field}]")
+                continue
+            for lang in sorted(set(HEADLINE_REQUIRED) | set(value)):
+                if lang not in LANGUAGES:
+                    errors.append(f"{where}: {field} in a language outside ADR 0009: {lang}")
+                elif not good(value.get(lang)):
+                    errors.append(f"{where}: {field} has no proper {lang}"
+                                  + (f" ({REASONS} sentences)" if field == "reasons" else ""))
+        trust = app.get("trust")
+        if not isinstance(trust, list) or not all(t in TRUST for t in trust) or len(set(trust)) != len(trust):
+            errors.append(f"{where}: trust must be a list of {', '.join(TRUST)}")
+            continue
+        if sources is None:
+            continue
+        source = sources.get(app_id)
+        if "free" in trust and source is None:
+            errors.append(f"{where}: «free» only for apps of picks.toml, whose licence is checked")
+        if "verified-author" in trust and source != "flathub-verified":
+            errors.append(f"{where}: «verified-author» only for a verified Flathub author")
+        if source == "flathub-community" and "unofficial" not in trust:
+            errors.append(f"{where}: a Flathub community build is marked «unofficial»")
+    return errors
 
 
 def _date(value, where: str, errors: list[str]) -> dt.date | None:
@@ -330,9 +396,9 @@ def render_home(showcase: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
-def build(showcase: dict, sections: dict) -> dict:
+def build(showcase: dict, sections: dict, texts: dict | None = None) -> dict:
     """The showcase.json the store reads: sections in order, slots sorted by
-    page and position, dates as ISO strings."""
+    page and position, dates as ISO strings, and the texts by app id."""
     out_sections = [{
         "id": s["id"],
         "title": {lang: s["title"][lang] for lang in LANGUAGES},
@@ -361,6 +427,8 @@ def build(showcase: dict, sections: dict) -> dict:
         "sponsored_enabled": bool(showcase.get("sponsored_enabled", False)),
         "sections": out_sections,
         "slots": slots,
+        "texts": {a["id"]: {"hook": a["hook"], "reasons": a["reasons"], "trust": a["trust"]}
+                  for a in (texts or {}).get("app", [])},
     }
 
 
@@ -369,6 +437,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--sections", type=Path, default=HERE / "sections.toml")
     p.add_argument("--showcase", type=Path, default=HERE / "showcase.toml")
     p.add_argument("--hidden", type=Path, default=HERE / "hidden.toml")
+    p.add_argument("--texts", type=Path, default=HERE / "texts.toml")
     p.add_argument("--picks", type=Path,
                    default=HERE.parent / "vilna-software-picks" / "picks.toml",
                    help="picks.toml of «Рекомендовано Vilna»")
@@ -384,25 +453,29 @@ def main(argv: list[str] | None = None) -> int:
         sections = load(args.sections)
         showcase = load(args.showcase)
         hidden = load(args.hidden)
-        picks = None if args.no_picks else picked_apps(load(args.picks))
+        texts = load(args.texts)
+        picks_data = None if args.no_picks else load(args.picks)
+        picks = None if picks_data is None else picked_apps(picks_data)
     except (OSError, tomllib.TOMLDecodeError) as e:
         print(f"build_store: {e}", file=sys.stderr)
         return 1
     errors = validate_sections(sections)
     errors += [] if errors else validate_showcase(showcase, sections, picks)
     errors += validate_hidden(hidden, showcase, picks)
+    errors += validate_texts(texts, hidden, None if picks_data is None else pick_sources(picks_data))
     for e in errors:
         print(f"error: {e}", file=sys.stderr)
     if errors:
         return 1
     if args.cmd == "build":
         args.out.mkdir(parents=True, exist_ok=True)
-        text = json.dumps(build(showcase, sections), ensure_ascii=False, indent=1, sort_keys=True)
+        text = json.dumps(build(showcase, sections, texts), ensure_ascii=False, indent=1, sort_keys=True)
         (args.out / "showcase.json").write_text(text + "\n", encoding="utf-8")
         (args.out / HIDDEN_XML).write_text(render_hidden(hidden), encoding="utf-8")
         (args.out / HOME_XML).write_text(render_home(showcase), encoding="utf-8")
     n = len(showcase.get("slot", []))
-    print(f"{len(sections['section'])} sections, {n} slots, {len(hidden.get('app', []))} hidden: OK")
+    print(f"{len(sections['section'])} sections, {n} slots, {len(hidden.get('app', []))} hidden, "
+          f"{len(texts.get('app', []))} texts: OK")
     return 0
 
 

@@ -1,0 +1,178 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Власні тексти «Крамниці» про програми (ADR 0037, п. 6): речення-зачіпка,
+# три причини спробувати й позначки довіри. build_store.py перевіряє цей файл
+# і додає тексти в showcase.json. Пишемо самі, з того, що програма робить;
+# описів інших магазинів не копіюємо.
+#
+# Поля [[app]]:
+#   id      — id програми AppStream / Flatpak
+#   trust   — позначки довіри: "free" (вільна програма), "verified-author"
+#             (перевірений автор), "offline" (працює без інтернету),
+#             "unofficial" (неофіційна збірка). "free" і "verified-author"
+#             перевіряються за picks.toml; збірка спільноти Flathub завжди
+#             має "unofficial"
+#   [app.hook]    — одне речення; "uk" і "en" обов'язкові
+#   [app.reasons] — рівно три причини кожною мовою; "uk" і "en" обов'язкові
+
+[[app]]
+id = "io.github.stdenis1980.tintatexto"
+trust = ["free", "offline"]
+[app.hook]
+uk = "Документи, які лишаються у вас на комп'ютері"
+en = "Documents that stay on your computer"
+[app.reasons]
+uk = [
+    "Відкриває й зберігає DOCX та ODT",
+    "Для письма не потрібні ні обліковий запис, ні хмара",
+    "Уже стоїть у Вільній, нічого встановлювати не треба",
+]
+en = [
+    "Opens and saves DOCX and ODT",
+    "Writing needs no account and no cloud",
+    "Already part of Vilna, nothing to install",
+]
+
+[[app]]
+id = "org.keepassxc.KeePassXC"
+trust = ["free", "verified-author", "offline"]
+[app.hook]
+uk = "Один надійний пароль замість десятків у пам'яті"
+en = "One strong password to remember instead of dozens"
+[app.reasons]
+uk = [
+    "Паролі лежать у зашифрованому файлі, який зберігаєте ви",
+    "Сама придумує довгі паролі",
+    "Файл паролів відкривається й на інших системах",
+]
+en = [
+    "Passwords live in an encrypted file that you keep",
+    "Makes long passwords for you",
+    "The password file opens on other systems too",
+]
+
+[[app]]
+id = "org.blender.Blender"
+trust = ["free", "offline", "unofficial"]
+[app.hook]
+uk = "Ціла 3D-студія в одній програмі"
+en = "A whole 3D studio in one program"
+[app.reasons]
+uk = [
+    "Моделювання, анімація й рендер в одному місці",
+    "Монтує відео й малює 2D-анімацію",
+    "Безкоштовна навіть для комерційної роботи",
+]
+en = [
+    "Modelling, animation and rendering in one place",
+    "Edits video and draws 2D animation",
+    "Free of charge, also for commercial work",
+]
+
+[[app]]
+id = "dev.zed.Zed"
+trust = ["free", "unofficial"]
+[app.hook]
+uk = "Код відкривається й гортається без затримок"
+en = "Code opens and scrolls without waiting"
+[app.reasons]
+uk = [
+    "Швидкий редактор, написаний на Rust",
+    "Кілька людей можуть редагувати один проєкт разом",
+    "ШІ-помічник є, але користуватися ним не обов'язково",
+]
+en = [
+    "A fast editor written in Rust",
+    "Several people can edit one project together",
+    "Has an AI assistant, which you do not have to use",
+]
+
+[[app]]
+id = "net.supertuxkart.SuperTuxKart"
+trust = ["free", "verified-author", "offline"]
+[app.hook]
+uk = "Перегони на картах з пінгвіном Туксом"
+en = "Kart racing with Tux the penguin"
+[app.reasons]
+uk = [
+    "Кілька гравців за одним екраном",
+    "Сюжетний режим для одного гравця",
+    "Без покупок у грі",
+]
+en = [
+    "Several players on one screen",
+    "A story mode for one player",
+    "No in-game purchases",
+]
+
+[[app]]
+id = "org.stellarium.Stellarium"
+trust = ["free", "verified-author", "offline"]
+[app.hook]
+uk = "Дізнайтеся, що за зірка у вас над головою"
+en = "Find out which star is above you"
+[app.reasons]
+uk = [
+    "Показує небо над будь-яким місцем і в будь-який час",
+    "Планети, сузір'я й туманності з назвами",
+    "Сузір'я різних народів світу",
+]
+en = [
+    "Shows the sky over any place at any time",
+    "Planets, constellations and nebulae with their names",
+    "Constellations as different cultures see them",
+]
+
+[[app]]
+id = "org.musescore.MuseScore"
+trust = ["free", "offline", "unofficial"]
+[app.hook]
+uk = "Запишіть мелодію нотами й одразу послухайте"
+en = "Write your tune as notes and hear it at once"
+[app.reasons]
+uk = [
+    "Ноти для одного інструмента й цілого оркестру",
+    "Програє написане",
+    "Друкує партитуру та окремі партії",
+]
+en = [
+    "Scores for one instrument or a whole orchestra",
+    "Plays back what you write",
+    "Prints the full score and single parts",
+]
+
+[[app]]
+id = "io.github.stdenis1980.Lumo"
+trust = []
+[app.hook]
+uk = "ШІ-помічник зі Швейцарії"
+en = "An AI assistant from Switzerland"
+[app.reasons]
+uk = [
+    "Proton каже, що не вчить моделі на ваших розмовах",
+    "У цьому пакунку бачить лише «Завантаження» й прикріплені файли",
+    "Є безкоштовний план з обмеженнями; запитання йдуть на сервери Proton",
+]
+en = [
+    "Proton says it does not train models on your chats",
+    "In this package it sees only Downloads and the files you attach",
+    "Has a limited free plan; your questions go to Proton's servers",
+]
+
+[[app]]
+id = "io.github.stdenis1980.MistralVibe"
+trust = []
+[app.hook]
+uk = "Агент для програмування з Франції"
+en = "A coding agent from France"
+[app.reasons]
+uk = [
+    "Читає проєкт і питає перед кожною зміною",
+    "Телеметрію в цьому пакунку вимкнено",
+    "Може працювати з моделлю на вашому комп'ютері",
+]
+en = [
+    "Reads your project and asks before each change",
+    "Telemetry is off in this package",
+    "Can work with a model on your own computer",
+]
