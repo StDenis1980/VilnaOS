@@ -1,0 +1,98 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Let the GDM login screen ask for a fingerprint again (GNOME Shell 51).
+
+GNOME Shell 51 sets up the fingerprint reader only on the lock screen:
+gdm/authServicesLegacy.js leaves _connectFingerprintManager() at once
+when the screen is not a "reauth only" one, so the login screen never
+starts the gdm-fingerprint service. The drop-in
+org.gnome.Shell@gdm.service.d/50-vilna-fingerprint.conf runs this
+program before the shell starts: it takes that file out of the shell's
+own resource, removes the early return and writes the result to the path
+it is given, and the drop-in points G_RESOURCE_OVERLAYS at it. Nothing
+on disk under /usr changes, so a shell update brings its own file, and
+this program patches that one in turn.
+
+The change is made only when the file has exactly the shape expected
+(one early return in that method). Otherwise the file is written as it
+is, which leaves the shell as GNOME made it.
+
+Guards against a changed shell (every new gnome-shell is checked, none
+is trusted): the early return must occur exactly once, only the early
+return may be removed (at most MAX_REMOVED characters), and the braces
+of the file must stay balanced. Anything else leaves the file as GNOME
+made it and says so in the journal.
+
+Usage: gdm-fingerprint-overlay OUTPUT [GRESOURCE]
+       gdm-fingerprint-overlay --check [GRESOURCE]   (prints the verdict only)
+"""
+
+from __future__ import annotations
+
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+RESOURCE_PATH = "/org/gnome/shell/gdm/authServicesLegacy.js"
+GRESOURCES = ("/usr/share/gnome-shell/gnome-shell-js.gresource",)
+
+# The early return of _connectFingerprintManager(), and nothing else.
+EARLY_RETURN = re.compile(
+    r"(_connectFingerprintManager\s*\([^)]*\)\s*\{\s*)"
+    r"if\s*\(\s*!\s*this\._reauthOnly\s*\)\s*\{?\s*return\s*;?\s*\}?\s*",
+)
+
+
+MAX_REMOVED = 120
+
+
+def patch(source: str) -> str:
+    """The source without the early return, or unchanged if it is not safe to remove."""
+    if len(EARLY_RETURN.findall(source)) != 1:
+        return source
+    result = EARLY_RETURN.sub(r"\1", source, count=1)
+    if not 0 < len(source) - len(result) <= MAX_REMOVED:
+        return source
+    if EARLY_RETURN.search(result):  # a second guard behind the first: not ours to guess at
+        return source
+    if result.count("{") - result.count("}") != source.count("{") - source.count("}"):
+        return source
+    return result
+
+
+def extract(resource_file: str) -> str:
+    done = subprocess.run(
+        ["gresource", "extract", resource_file, RESOURCE_PATH],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    return done.stdout
+
+
+def main(argv: list[str]) -> int:
+    if not 1 <= len(argv) <= 2:
+        print(__doc__, file=sys.stderr)
+        return 2
+    check = argv[0] == "--check"
+    out = None if check else Path(argv[0])
+    candidates = argv[1:] or list(GRESOURCES)
+    source = None
+    for resource_file in candidates:
+        if Path(resource_file).is_file():
+            source = extract(resource_file)
+            break
+    if source is None:
+        print(f"vilna: no GNOME Shell resource file in {candidates}", file=sys.stderr)
+        return 1
+    result = patch(source)
+    if out is not None:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(result, encoding="utf-8")
+    print("vilna: login-screen fingerprint " + ("enabled" if result != source else "left as GNOME made it"))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
