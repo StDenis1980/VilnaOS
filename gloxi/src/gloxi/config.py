@@ -38,6 +38,7 @@ environment variables. The config file lives at
     remember_refusals = false    # a "no" to an action holds for 3 more messages (D116)
     context_budget = false       # fit history to --ctx-size; off: last DEFAULT_MAX_TURNS
     live_data = "honest"         # honest | off: no weather, rates or news here, so say so
+    web_answer = false           # check a web-search answer (D142); off until measured
 
     [language]
     langid = false               # gloxi.langid tells the person's language (D110); off: old guess
@@ -147,6 +148,9 @@ class Settings:
     # A "no" in Sandro's window holds for a few messages (gloxi.refusals, D116); off until measured.
     chat_remember_refusals: bool = False
     chat_live_data: str = "honest"
+    # Check a web-search answer (gloxi.web_answer). Off until measured;
+    # GLOXI_CHAT_WEB_ANSWER overrides.
+    chat_web_answer: bool = False
     # Off until measured: gloxi.chat_budget, history from context_budget.fit.
     chat_context_budget: bool = False
     # Show the Open-Meteo credit on a weather action card (D129). Off until measured.
@@ -268,6 +272,7 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
             _get(env, "GLOXI_CHAT_REMEMBER_REFUSALS", chat, "remember_refusals", False)
         ),
         chat_live_data=chat_live_data,
+        chat_web_answer=_flag(_get(env, "GLOXI_CHAT_WEB_ANSWER", chat, "web_answer", False)),
         chat_context_budget=chat_context_budget,
         start_server=_flag(_get(env, "GLOXI_START_SERVER", local, "start_server", True)),
         langid=_flag(_get(env, "GLOXI_LANGID", language, "langid", False)),

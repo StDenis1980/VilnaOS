@@ -312,6 +312,7 @@ class Conversation:
                     }
 
         parts: list[str] = []
+        search_results: object | None = None
         if tools and self.remember_refusals:
             # Earlier "no"s lapse or, when the person asks again, are lifted.
             self.refusals.begin(text, self.user_turn, ui_lang=self.ui_lang)
@@ -390,6 +391,8 @@ class Conversation:
                 else:
                     ran = True
                     outcome = tools.call(call.name, call.arguments, user_turn=self.user_turn)
+                    if outcome.status == "done" and call.name == "web_search":
+                        search_results = outcome.result
                     if outcome.status == "denied":
                         refused.add(key)
                         if self.remember_refusals and outcome.code == "denied_user":
@@ -424,5 +427,12 @@ class Conversation:
             yield told
         # Tool messages are not kept: file contents stay out of the history,
         # which a later message may send to the cloud.
+        if search_results is not None:
+            from gloxi import web_answer
+
+            if web_answer.enabled():
+                extra = web_answer.apply(parts, search_results, lang=self.ui_lang or "en")
+                if extra:
+                    yield extra
         self.history.append(pending)
         self.history.append({"role": "assistant", "content": "".join(parts)})
