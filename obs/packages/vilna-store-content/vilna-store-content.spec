@@ -6,7 +6,7 @@
 #
 
 Name:           vilna-store-content
-Version:        0.6
+Version:        0.7
 Release:        0
 Summary:        Sections and banners of the Vilna store
 License:        GPL-3.0-or-later
@@ -16,6 +16,7 @@ Source1:        showcase.toml
 Source2:        build_store.py
 Source3:        hidden.toml
 Source4:        covers.py
+Source5:        texts.toml
 BuildRequires:  python3 >= 3.11
 BuildArch:      noarch
 # Only GNOME Software with the Vilna patches reads this file.
@@ -36,10 +37,13 @@ Temporary covers of the sections (1200x400, light and dark, a
 Petrykivka-style motif in each section's colours) are in
 /usr/share/vilna-store/covers.
 
+It carries the store's own words about apps (a hook, three reasons to try
+and trust marks) for the app page.
+
 Paid promotion is described by the format but switched off.
 
 %prep
-cp %{SOURCE0} %{SOURCE1} %{SOURCE2} %{SOURCE3} %{SOURCE4} .
+cp %{SOURCE0} %{SOURCE1} %{SOURCE2} %{SOURCE3} %{SOURCE4} %{SOURCE5} .
 
 %build
 # picks.toml lives in vilna-software-picks; CI checks vilna-pick slots

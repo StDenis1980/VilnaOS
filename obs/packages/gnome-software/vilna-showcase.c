@@ -195,3 +195,158 @@ vilna_showcase_pick (GsAppList *apps, const gchar *page_id, VilnaShowcaseFilter 
 	}
 	return g_steal_pointer (&result);
 }
+
+/* The words of the app page that are not data, in the language of the text
+ * they stand next to (the texts are in Ukrainian and English so far). */
+static const struct {
+	const gchar *id;
+	const gchar *uk;
+	const gchar *en;
+} vilna_about_words[] = {
+	{ "free", "Вільна програма", "Free software" },
+	{ "verified-author", "Перевірений автор", "Verified author" },
+	{ "offline", "Працює без інтернету", "Works offline" },
+	{ "unofficial", "Неофіційна збірка", "Unofficial build" },
+	{ "from-author", "Від автора", "From the author" },
+};
+
+static const gchar *
+vilna_about_word (const gchar *id, const gchar *lang)
+{
+	for (guint i = 0; i < G_N_ELEMENTS (vilna_about_words); i++) {
+		if (g_strcmp0 (vilna_about_words[i].id, id) == 0)
+			return g_strcmp0 (lang, "uk") == 0 ? vilna_about_words[i].uk : vilna_about_words[i].en;
+	}
+	return NULL;
+}
+
+/* The member @name of @object when it is an object, else NULL. */
+static JsonObject *
+vilna_about_object (JsonObject *object, const gchar *name)
+{
+	if (object == NULL || !json_object_has_member (object, name) ||
+	    !JSON_NODE_HOLDS_OBJECT (json_object_get_member (object, name)))
+		return NULL;
+	return json_object_get_object_member (object, name);
+}
+
+/* The language to show: the person's, when there is a hook in it, else
+ * English. */
+static gchar *
+vilna_about_language (JsonObject *hook)
+{
+	const gchar * const *langs = g_get_language_names ();
+
+	for (guint i = 0; langs[i] != NULL; i++) {
+		g_autofree gchar *lang = g_strdup (langs[i]);
+		gchar *cut = strpbrk (lang, "._");
+
+		if (cut != NULL)
+			*cut = '\0';
+		if (json_object_has_member (hook, lang))
+			return g_steal_pointer (&lang);
+	}
+	return g_strdup ("en");
+}
+
+static GtkWidget *
+vilna_about_label (const gchar *text, const gchar *style_class)
+{
+	GtkWidget *label = gtk_label_new (text);
+
+	gtk_label_set_xalign (GTK_LABEL (label), 0);
+	gtk_label_set_wrap (GTK_LABEL (label), TRUE);
+	gtk_label_set_max_width_chars (GTK_LABEL (label), 60);
+	if (style_class != NULL)
+		gtk_widget_add_css_class (label, style_class);
+	return label;
+}
+
+GtkWidget *
+vilna_showcase_about (GsApp *app)
+{
+	g_autoptr(JsonParser) parser = json_parser_new ();
+	const gchar *path = g_getenv ("VILNA_STORE_SHOWCASE");
+	const gchar *origin = gs_app_get_origin (app);
+	JsonObject *texts, *text = NULL, *hook, *reasons;
+	g_autoptr(GList) ids = NULL;
+	g_autofree gchar *lang = NULL;
+	const gchar *sentence;
+	GtkWidget *box;
+
+	if (gs_app_get_bundle_kind (app) != AS_BUNDLE_KIND_FLATPAK ||
+	    (g_strcmp0 (origin, "flathub") != 0 && g_strcmp0 (origin, "vilna") != 0))
+		return NULL;
+	if (path == NULL)
+		path = "/usr/share/vilna-store/showcase.json";
+	if (!json_parser_load_from_file (parser, path, NULL) ||
+	    !JSON_NODE_HOLDS_OBJECT (json_parser_get_root (parser)))
+		return NULL;
+	texts = vilna_about_object (json_node_get_object (json_parser_get_root (parser)), "texts");
+	if (texts == NULL)
+		return NULL;
+	ids = json_object_get_members (texts);
+	for (GList *l = ids; l != NULL && text == NULL; l = l->next) {
+		if (vilna_showcase_is_app (app, l->data))
+			text = vilna_about_object (texts, l->data);
+	}
+	hook = vilna_about_object (text, "hook");
+	reasons = vilna_about_object (text, "reasons");
+	if (hook == NULL || reasons == NULL)
+		return NULL;
+	lang = vilna_about_language (hook);
+	sentence = json_object_get_string_member_with_default (hook, lang, NULL);
+	if (sentence == NULL)
+		return NULL;
+
+	box = gtk_box_new (GTK_ORIENTATION_VERTICAL, 6);
+	gtk_box_append (GTK_BOX (box), vilna_about_label (sentence, "title-4"));
+
+	if (json_object_has_member (reasons, lang) &&
+	    JSON_NODE_HOLDS_ARRAY (json_object_get_member (reasons, lang))) {
+		JsonArray *list = json_object_get_array_member (reasons, lang);
+
+		for (guint i = 0; i < json_array_get_length (list); i++) {
+			const gchar *reason = json_array_get_string_element (list, i);
+			g_autofree gchar *line = NULL;
+
+			if (reason == NULL)
+				continue;
+			line = g_strdup_printf ("• %s", reason);
+			gtk_box_append (GTK_BOX (box), vilna_about_label (line, NULL));
+		}
+	}
+
+	if (json_object_has_member (text, "trust") &&
+	    JSON_NODE_HOLDS_ARRAY (json_object_get_member (text, "trust"))) {
+		JsonArray *trust = json_object_get_array_member (text, "trust");
+		GtkWidget *marks = adw_wrap_box_new ();
+
+		adw_wrap_box_set_child_spacing (ADW_WRAP_BOX (marks), 6);
+		adw_wrap_box_set_line_spacing (ADW_WRAP_BOX (marks), 6);
+		gtk_widget_set_margin_top (marks, 6);
+		for (guint i = 0; i < json_array_get_length (trust); i++) {
+			const gchar *id = json_array_get_string_element (trust, i);
+			const gchar *word = vilna_about_word (id, lang);
+			GtkWidget *mark;
+
+			if (word == NULL)
+				continue;
+			mark = vilna_about_label (word, "vilna-trust");
+			/* A warning, not praise: told apart by its border too. */
+			if (g_strcmp0 (id, "unofficial") == 0)
+				gtk_widget_add_css_class (mark, "vilna-trust-warning");
+			adw_wrap_box_append (ADW_WRAP_BOX (marks), mark);
+		}
+		gtk_box_append (GTK_BOX (box), marks);
+	}
+
+	/* What follows on the page is the author's own description. */
+	{
+		GtkWidget *from = vilna_about_label (vilna_about_word ("from-author", lang), "heading");
+
+		gtk_widget_set_margin_top (from, 12);
+		gtk_box_append (GTK_BOX (box), from);
+	}
+	return box;
+}

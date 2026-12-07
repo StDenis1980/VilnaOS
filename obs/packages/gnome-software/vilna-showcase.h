@@ -8,6 +8,8 @@
 
 #pragma once
 
+#include <gtk/gtk.h>
+
 #include "gnome-software.h"
 
 G_BEGIN_DECLS
@@ -29,5 +31,11 @@ GsAppList  *vilna_showcase_pick (GsAppList           *apps,
                                  const gchar         *page_id,
                                  VilnaShowcaseFilter  filter,
                                  gpointer             user_data);
+
+/* The store's own words about @app (ADR 0037 point 6): the hook, three
+ * reasons and the trust marks, for the app page. NULL when the showcase has
+ * none, or when @app is not the build they are about (a Flatpak from Flathub
+ * or from the Vilna repository). */
+GtkWidget  *vilna_showcase_about (GsApp *app);
 
 G_END_DECLS
