@@ -841,3 +841,9 @@ msgstr "Treure un compte al núvol d’aquest dispositiu"
 
 msgid "Clear the cache of cloud files"
 msgstr "Buidar la memòria cau dels fitxers del núvol"
+
+msgid "Change whether Gloxi may use the internet for weather, news or search"
+msgstr "Canviar si Gloxi pot fer servir internet per al temps, les notícies o la cerca"
+
+msgid "See the desktop settings and whether Gloxi may use the internet for weather, news or search"
+msgstr "Veure la configuració de l'escriptori i si Gloxi pot fer servir internet per al temps, les notícies o la cerca"
