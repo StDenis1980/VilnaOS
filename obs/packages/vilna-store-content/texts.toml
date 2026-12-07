@@ -168,11 +168,11 @@ en = "A coding agent from France"
 [app.reasons]
 uk = [
     "Читає проєкт і питає перед кожною зміною",
-    "Телеметрію в цьому пакунку вимкнено",
+    "Може працювати з моделлю на вашому комп'ютері",
     "Бачить і може змінювати всю домашню теку, запускає команди в системі",
 ]
 en = [
     "Reads your project and asks before each change",
-    "Telemetry is off in this package",
+    "Can work with a model on your own computer",
     "Can read and change your whole home folder and runs commands",
 ]
