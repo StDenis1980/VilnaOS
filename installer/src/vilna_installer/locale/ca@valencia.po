@@ -937,3 +937,54 @@ msgstr "Continua, ja tinc el que necessite"
 
 msgid "Change the disk choice"
 msgstr "Canvia l'elecció del disc"
+
+msgid "{n} TiB"
+msgstr "{n} TiB"
+
+msgid "Ukrainian"
+msgstr "Ucraïnés"
+
+msgid "English (US)"
+msgstr "Anglés (EUA)"
+
+msgid "Spanish"
+msgstr "Espanyol"
+
+msgid "Polish"
+msgstr "Polonés"
+
+msgid "German"
+msgstr "Alemany"
+
+msgid "French"
+msgstr "Francés"
+
+msgid "Italian"
+msgstr "Italià"
+
+msgid "Romanian"
+msgstr "Romanés"
+
+msgid "Czech"
+msgstr "Txec"
+
+msgid "Lithuanian"
+msgstr "Lituà"
+
+msgid "Portuguese"
+msgstr "Portugués"
+
+msgid "Quit the installer?"
+msgstr "Voleu eixir de l'instal·lador?"
+
+msgid "Nothing on your computer has been changed. You can start the installer again from the desktop."
+msgstr "No s'ha canviat res a l'ordinador. Podeu tornar a obrir l'instal·lador des de l'escriptori."
+
+msgid "Stay"
+msgstr "Queda't"
+
+msgid "Quit"
+msgstr "Ix"
+
+msgid "Keep the recovery key safe: it opens the disk if you forget the passphrase."
+msgstr "Guardeu bé la clau de recuperació: obri el disc si oblideu la frase de contrasenya."

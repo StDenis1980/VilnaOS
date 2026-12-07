@@ -218,6 +218,26 @@
       <summary>Key that shows or hides the widget panel</summary>
       <description>Opens and closes the hidden or compact panel; brings an always visible panel over the windows, or puts away one that is over them already.</description>
     </key>
+    <key name="desktop-face" type="s">
+      <choices>
+        <choice value="off"/>
+        <choice value="date"/>
+        <choice value="time"/>
+        <choice value="sentence"/>
+      </choices>
+      <default>'off'</default>
+      <summary>Date, time, weather and player drawn on the wallpaper</summary>
+      <description>off: the panel of cards. date: the day of the month huge and see-through, the month, the weekday and the time over it. time: the time huge at the bottom left, the date under it. sentence: the date as a sentence in large type. Any style but off replaces the panel of cards; the widgets key must be on.</description>
+    </key>
+    <key name="desktop-face-weather" type="b">
+      <default>true</default>
+      <summary>Weather in the wallpaper style</summary>
+    </key>
+    <key name="desktop-face-player" type="b">
+      <default>true</default>
+      <summary>Music player in the wallpaper style</summary>
+      <description>The track of a player that speaks MPRIS (title and artist only), with buttons; shown only while a player runs.</description>
+    </key>
     <key name="clock-alarm" type="b">
       <default>true</default>
       <summary>Next alarm on the clock card</summary>

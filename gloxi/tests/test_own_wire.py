@@ -174,12 +174,16 @@ def _ask_with_own(server: ScriptedLlamaServer, prompt: str) -> str:
 def test_file_tools_offers_and_runs_them_without_the_security_layer():
     """Needs the proposed tools.py change; skipped on an unchanged main."""
     pytest.importorskip("sandro")
+    import inspect
+
     from test_tools import tools
 
-    t = tools()
-    names = [d["function"]["name"] for d in t.definitions()]
-    if "calculate" not in names or "date_math" not in names:
-        pytest.skip("needs the proposed tools.py change that always offers calculate/date_math")
+    from gloxi.tools import FileTools
+
+    if "own" not in inspect.signature(FileTools.__init__).parameters:
+        pytest.skip("needs the proposed tools.py change that adds FileTools(own=...)")
+    t = tools(own=True)
+    names = [d["function"]["name"] for d in t.definitions("15% of 240")]
     assert names[:5] == [
         "files_list",
         "files_search",
@@ -192,20 +196,25 @@ def test_file_tools_offers_and_runs_them_without_the_security_layer():
     assert out.status == "done" and "36" in out.for_model
     # The fake security layer must not have been asked.
     assert t._client is None or getattr(t._client, "calls", []) == []
+    # A greeting does not offer them.
+    assert "calculate" not in [d["function"]["name"] for d in t.definitions("привіт")]
 
 
 def test_conversation_answers_the_bench_tasks_through_the_own_functions():
     """Needs the proposed chat.py / tools.py change; skipped on an unchanged main."""
     pytest.importorskip("sandro")
+    import inspect
+
     from test_tools import Connector, conversation, tools
 
-    t = tools(Connector())
-    if "calculate" not in [d["function"]["name"] for d in t.definitions()]:
-        pytest.skip("needs the proposed tools.py change that always offers calculate/date_math")
+    from gloxi.tools import FileTools
+
+    if "own" not in inspect.signature(FileTools.__init__).parameters:
+        pytest.skip("needs the proposed tools.py change that adds FileTools(own=...)")
 
     math = TASKS["math-uk-percent"]
     conn = Connector()
-    ft = tools(conn)
+    ft = tools(conn, own=True)
     server = ScriptedLlamaServer(
         [("calculate", json.dumps({"expression": "15% of 240"}))],
         "36",
@@ -217,7 +226,7 @@ def test_conversation_answers_the_bench_tasks_through_the_own_functions():
 
     date = TASKS["date-uk-weekday"]
     conn = Connector()
-    ft = tools(conn)
+    ft = tools(conn, own=True)
     today = TODAY().isoformat()
     server = ScriptedLlamaServer(
         [("date_math", json.dumps({"base": today, "op": "add", "days": 3}))],

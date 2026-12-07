@@ -589,3 +589,51 @@
 .vilna-alert-source {
   font-size: 8pt;
 }
+
+/* The face of the desktop (wallpaperFace.js, lib/wallpaperFace.js): text on
+   the wallpaper, no cards. The ink follows the light or dark style. */
+.vilna-face { spacing: 6px; }
+.vilna-dark .vilna-face {
+  color: rgba(255, 255, 255, 0.95);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
+}
+.vilna-light .vilna-face {
+  color: #13213a;
+}
+.vilna-face-number {
+  font-size: 230px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -8px;
+}
+.vilna-dark .vilna-face-number { color: rgba(255, 255, 255, 0.26); text-shadow: none; }
+.vilna-light .vilna-face-number { color: rgba(19, 33, 58, 0.13); }
+.vilna-face-names { padding: 96px 0 0 6px; spacing: 0; }
+.vilna-face-month { font-size: 30px; font-weight: 800; letter-spacing: 1px; }
+.vilna-face-weekday { font-size: 14px; font-weight: 600; letter-spacing: 4px; opacity: 0.8; }
+.vilna-face-time { font-size: 26px; font-weight: 300; padding-top: 6px; }
+.vilna-face-weather { font-size: 13px; padding-top: 12px; opacity: 0.9; }
+.vilna-face-bigtime {
+  font-size: 150px;
+  font-weight: 200;
+  letter-spacing: -6px;
+  padding-bottom: 6px;
+}
+.vilna-dark .vilna-face-bigtime { color: rgba(255, 255, 255, 0.24); text-shadow: none; }
+.vilna-light .vilna-face-bigtime { color: rgba(19, 33, 58, 0.14); }
+.vilna-face-line { spacing: 18px; }
+.vilna-face-dateline { font-size: 13px; font-weight: 700; letter-spacing: 3px; }
+.vilna-face-line .vilna-face-weather { padding-top: 0; }
+.vilna-face-smalltime { font-size: 11px; font-weight: 600; letter-spacing: 4px; padding-bottom: 8px; opacity: 0.8; }
+.vilna-face-sentence { font-size: 50px; font-weight: 300; line-height: 1.1; }
+.vilna-face-rule { height: 3px; width: 46px; margin: 14px 0; background-color: #8fb4ff; }
+.vilna-light .vilna-face-rule { background-color: #2f5fd0; }
+.vilna-face-weather-words { font-size: 17px; padding-top: 0; }
+.vilna-face-player { spacing: 4px; padding-top: 28px; }
+.vilna-face-track { font-size: 11px; opacity: 0.85; }
+.vilna-face-bars { spacing: 2px; height: 26px; }
+.vilna-face-bar { width: 3px; height: 4px; border-radius: 1px; background-color: #8fb4ff; }
+.vilna-light .vilna-face-bar { background-color: #2f5fd0; }
+.vilna-face-buttons { spacing: 10px; }
+.vilna-face-button { padding: 2px 6px; border-radius: 99px; color: inherit; opacity: 0.8; }
+.vilna-face-button:hover, .vilna-face-button:focus { opacity: 1; background-color: rgba(128, 128, 128, 0.25); }

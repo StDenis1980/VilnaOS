@@ -83,6 +83,10 @@ LEGACY: dict[tuple[str, str, str], str] = {
     ): "a placeholder task of the benchmark, not a live key",
     # Made-up keys in the detector tests (the same value on two lines).
     ("privacy-gateway/tests/test_detectors.py", "api-key", "8856c5dc"): "made-up test key",
+    # SHA-256 digests of two GNOME Shell files whose names contain "credential" and
+    # "token": the baseline of tools/check_gnome_shell.py lists a digest per file name.
+    ("tools/gnome_shell_baseline.json", "secret-assignment", "64652f0a"): "a file digest, not a secret",
+    ("tools/gnome_shell_baseline.json", "secret-assignment", "0c25e404"): "a file digest, not a secret",
     # Made-up secrets that the hostile tests pass in on purpose.
     ("mcp/backup/tests/test_hostile_backup.py", "secret-assignment", "8d7661d4"): "made-up test value",
     ("mcp/desktop/tests/test_hostile_desktop.py", "secret-assignment", "8f7fd819"): "made-up test value",

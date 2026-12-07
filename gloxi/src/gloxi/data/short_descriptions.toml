@@ -110,3 +110,9 @@ description = "Put a permission back as it was (undo_arguments of revoke or gran
 
 ['org.vilna.mcp.settings'.operations.set_event_sounds]
 description = "Turn all event sounds (notifications, warnings, USB, Gloxi signals) on or off."
+
+['org.vilna.mcp.settings'.operations.get]
+description = "Show the desktop settings and whether Gloxi may use the internet for live data."
+
+['org.vilna.mcp.settings'.operations.set_network_live_data]
+description = "Set whether Gloxi may use the internet for weather, news or search (never or ask)."
