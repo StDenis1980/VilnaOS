@@ -74,12 +74,32 @@ TAGS = {
     "eu": "eu", "pt": "pt",
 }  # fmt: skip
 
-_SENTENCE_END = re.compile(r"(?<=[.!?])(?:\s+|(?=[^\W\d_a-z]))")
-_NUMBER = re.compile(r"\d+(?:[.,:]\d+)*")
+_AFTER_STOP = re.compile(r"(?<=[.!?])\s+")
+_DIGITS = re.compile(r"\d+")
+_WORD = re.compile(r"\w+")
+_OPENERS = "\"'(\u00ab\u201c\u00bf\u00a1"
+
+
+def _ends_sentence(before: str, after: str) -> bool:
+    """A full stop ends a sentence unless it follows a number or a one-letter
+    abbreviation ("12 d.", "o godz.") or the next word does not start a sentence."""
+    if not after or not (after[0].isupper() or after[0] in _OPENERS):
+        return False
+    last = before.split()[-1] if before.split() else ""
+    word = last.rstrip(".!?")
+    return not (last.endswith(".") and (word.isdigit() or len(word) == 1))
 
 
 def sentences(text: str) -> list[str]:
-    return [s for s in _SENTENCE_END.split(text.strip()) if s]
+    text = text.strip()
+    parts: list[str] = []
+    start = 0
+    for match in _AFTER_STOP.finditer(text):
+        if _ends_sentence(text[start : match.start()], text[match.end() :]):
+            parts.append(text[start : match.start()])
+            start = match.end()
+    parts.append(text[start:])
+    return [p for p in parts if p]
 
 
 def model_folder(models: Path) -> Path:
@@ -122,8 +142,29 @@ def download_model(
     return folder
 
 
+def _figures(text: str) -> set[str]:
+    """The numbers in a text, however they are written: "10.30" and "10:30"
+    give the same figures, and a lone "00" (minutes of "19:00") is not one."""
+    return {g.lstrip("0") or "0" for g in _DIGITS.findall(text) if g.strip("0")}
+
+
 def numbers_kept(source: str, answer: str) -> bool:
-    return all(n in answer for n in _NUMBER.findall(source))
+    """Every number of the source is in the answer, and the answer has no other."""
+    return _figures(source) == _figures(answer)
+
+
+def invented(source: str, answer: str) -> bool:
+    """The answer repeats itself or is far longer than the source."""
+    if len(answer) > 2.2 * len(source) + 40:
+        return True
+    words = [w.lower() for w in _WORD.findall(answer)]
+    seen: set[tuple[str, ...]] = set()
+    for i in range(len(words) - 2):
+        gram = tuple(words[i : i + 3])
+        if gram in seen:
+            return True
+        seen.add(gram)
+    return any(a == b and len(a) > 2 for a, b in zip(words, words[1:], strict=False))
 
 
 class Madlad:
@@ -163,7 +204,9 @@ class Madlad:
                 done.append(first[0])
         answer = " ".join(done)
         if not numbers_kept(text, answer):
-            raise ValueError("the translation lost a number")
+            raise ValueError("the translation changed a number")
+        if invented(text, answer):
+            raise ValueError("the translation repeats or adds text")
         return answer
 
 

@@ -162,3 +162,34 @@ def test_memory_available_reads_meminfo(tmp_path):
     info.write_text("MemTotal: 100 kB\nMemAvailable: 2048 kB\n")
     assert tm.memory_available(info) == 2048 * 1024
     assert tm.memory_available(tmp_path / "none") is None
+
+
+def test_full_stop_after_number_or_abbreviation_is_not_a_sentence_end():
+    from gloxi import translate_madlad as m
+
+    assert m.sentences("Reunión o godz. 10:30 w piątek. Potem wiatr.") == [
+        "Reunión o godz. 10:30 w piątek.",
+        "Potem wiatr.",
+    ]
+    assert m.sentences("Vėjas 12 d. Gruodžio mėn.") == ["Vėjas 12 d. Gruodžio mėn."]
+    assert len(m.sentences("It rains. Then it stops. Wind.")) == 3
+
+
+def test_numbers_may_change_separator_but_not_value():
+    from gloxi import translate_madlad as m
+
+    assert m.numbers_kept("Departs at 10:30.", "Wyjazd o 10.30.")
+    assert m.numbers_kept("Wind from 19:00.", "Vėjas nuo 19 val.")
+    assert not m.numbers_kept("Departs at 21:00.", "Salida a las 21:30.")
+    assert not m.numbers_kept("Delayed.", "Retraso de 45 minutos.")
+
+
+def test_repeats_and_added_text_are_refused():
+    from gloxi import translate_madlad as m
+
+    src = "Salt and water arrive."
+    assert m.invented(src, "12 camiones de agua y 12 camiones de agua")
+    assert m.invented(src, "Dziękuję, dziękuję")
+    assert m.invented("Rain.", "Lluvia " + "intensa y persistente " * 6)
+    ok = "Se espera viento fuerte en la costa."
+    assert not m.invented("Strong wind expected on the coast.", ok)
