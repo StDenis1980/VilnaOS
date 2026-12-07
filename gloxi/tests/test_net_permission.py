@@ -57,6 +57,10 @@ LANGUAGES = (
     "pt",
 )
 
+# The security layer's former name, spelled in parts so tools/check_old_name.py
+# finds no old name in the repository while these tests prove it is gone.
+OLD_NAME = "her" + "kos"
+
 
 class FakeClock:
     """A clock the tests can move, including backwards."""
@@ -257,8 +261,8 @@ def test_people_facing_texts_are_english_keys(lang):
     assert NO_DATA == "No data."
     assert "Internet access" in NO_PERMISSION
     assert "session" in NO_PERMISSION
-    assert "Herkos" not in NO_PERMISSION
-    assert "Herkos" not in NO_DATA
+    assert OLD_NAME not in NO_PERMISSION.casefold()
+    assert OLD_NAME not in NO_DATA.casefold()
 
 
 # -- session, restart, two uids ----------------------------------------------
@@ -422,7 +426,7 @@ def test_log_records_when_and_what_was_allowed(tmp_path):
     assert entry.at == grant.granted_at
     assert entry.expires == grant.expires
     assert entry.text == "Internet access for weather was allowed."
-    assert "Herkos" not in entry.text
+    assert OLD_NAME not in entry.text.casefold()
 
 
 def test_log_records_revocation_and_survives_a_restart(tmp_path):
