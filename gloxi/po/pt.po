@@ -930,6 +930,10 @@ msgstr "Nuvem: {host}, ocultado"
 msgid "Cloud: {host}, not masked"
 msgstr "Nuvem: {host}, não ocultado"
 
+#: src/gloxi/gui/controller.py src/gloxi/gui/remote.py
+msgid "Gloxi"
+msgstr "Gloxi"
+
 #: src/gloxi/gui/controller.py
 msgid "Gloxi, VPN"
 msgstr "Gloxi, VPN"
@@ -1001,10 +1005,6 @@ msgstr "O Gloxi está a pensar"
 #: src/gloxi/gui/panel.py
 msgid "Gloxi is waiting for you"
 msgstr "O Gloxi está à espera"
-
-#: src/gloxi/gui/remote.py
-msgid "Gloxi"
-msgstr "Gloxi"
 
 #: src/gloxi/gui/remote.py
 msgid "Gloxi is not reachable: its service is not running. Try again in a moment."
@@ -1327,6 +1327,80 @@ msgstr "No chat não tenho dados do tempo, por isso qualquer coisa que eu disses
 msgid "cannot reach the model at {url}: {reason}"
 msgstr "não é possível contactar o modelo em {url}: {reason}"
 
+#: src/gloxi/net_live.py
+msgid "Ask once per session before using the internet for weather, news or search."
+msgstr "Perguntar uma vez por sessão antes de usar a internet para o tempo, as notícias ou a pesquisa."
+
+#: src/gloxi/net_live.py
+#, python-brace-format
+msgid "Current mode: {mode}."
+msgstr "Modo atual: {mode}."
+
+#: src/gloxi/net_live.py
+msgid "No data — network access is disabled."
+msgstr "Não há dados — o acesso à rede está desativado."
+
+#: src/gloxi/net_live.py
+msgid "Off. Gloxi will not use the internet for weather, news or search."
+msgstr "Desativado. O Gloxi não usará a internet para o tempo, as notícias nem a pesquisa."
+
+#: src/gloxi/net_live.py
+msgid "The environment variable GLOXI_NETWORK_LIVE still decides the effective mode until it is unset."
+msgstr "A variável de ambiente GLOXI_NETWORK_LIVE continua a decidir o modo efetivo até ser removida."
+
+#: src/gloxi/net_live.py
+msgid "This comes from the GLOXI_NETWORK_LIVE environment variable."
+msgstr "Isto vem da variável de ambiente GLOXI_NETWORK_LIVE."
+
+#: src/gloxi/net_live.py
+msgid "This comes from the Gloxi configuration file."
+msgstr "Isto vem do ficheiro de configuração do Gloxi."
+
+#: src/gloxi/net_live.py
+msgid "This copy of Gloxi cannot change the setting."
+msgstr "Esta cópia do Gloxi não pode alterar a definição."
+
+#: src/gloxi/net_live.py
+msgid "This is the default."
+msgstr "Este é o valor predefinido."
+
+#: src/gloxi/net_live.py
+msgid "Type /settings never or /settings ask to change this. You can also ask Gloxi, or set [network] live_data in the configuration file."
+msgstr "Escreva /settings never ou /settings ask para alterar. Também pode pedir ao Gloxi ou definir [network] live_data no ficheiro de configuração."
+
+#: src/gloxi/net_live.py
+#, python-brace-format
+msgid "Unknown mode {value}. Use /settings never or /settings ask."
+msgstr "Modo desconhecido {value}. Use /settings never ou /settings ask."
+
+#: src/gloxi/net_permission.py
+msgid "Internet access for news was allowed."
+msgstr "O acesso à internet para as notícias foi permitido."
+
+#: src/gloxi/net_permission.py
+msgid "Internet access for weather was allowed."
+msgstr "O acesso à internet para o tempo foi permitido."
+
+#: src/gloxi/net_permission.py
+msgid "Internet access for web search was allowed."
+msgstr "O acesso à internet para a pesquisa na web foi permitido."
+
+#: src/gloxi/net_permission.py
+msgid "Internet access was allowed for this session."
+msgstr "O acesso à internet foi permitido para esta sessão."
+
+#: src/gloxi/net_permission.py
+msgid "No data."
+msgstr "Não há dados."
+
+#: src/gloxi/net_permission.py
+msgid "No data. Internet access is not allowed for this session."
+msgstr "Não há dados. O acesso à internet não é permitido para esta sessão."
+
+#: src/gloxi/net_permission.py
+msgid "The internet permission was withdrawn."
+msgstr "A permissão de acesso à internet foi retirada."
+
 #: src/gloxi/network.py
 msgid "Gloxi checks whether it may reach the internet."
 msgstr "O Gloxi verifica se pode ligar-se à internet."
@@ -1346,6 +1420,11 @@ msgstr "O Sandro não está a funcionar, por isso o Gloxi não pode ligar-se à 
 #: src/gloxi/network.py
 msgid "The cloud is turned off."
 msgstr "A nuvem está desligada."
+
+#: src/gloxi/open_meteo_source.py
+#, python-brace-format
+msgid "Weather data by Open-Meteo.com ({url}). Open-Meteo (CC BY 4.0)."
+msgstr "Dados meteorológicos da Open-Meteo.com ({url}). Open-Meteo (CC BY 4.0)."
 
 #: src/gloxi/programs.py
 msgid "Off: Gloxi cannot use it"

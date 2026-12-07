@@ -840,3 +840,9 @@ msgstr "Eliminați un cont din cloud de pe acest dispozitiv"
 
 msgid "Clear the cache of cloud files"
 msgstr "Goliți memoria cache a fișierelor din cloud"
+
+msgid "Change whether Gloxi may use the internet for weather, news or search"
+msgstr "Schimbă dacă Gloxi poate folosi internetul pentru vreme, știri sau căutare"
+
+msgid "See the desktop settings and whether Gloxi may use the internet for weather, news or search"
+msgstr "Vezi setările desktopului și dacă Gloxi poate folosi internetul pentru vreme, știri sau căutare"

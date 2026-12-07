@@ -1,4 +1,39 @@
 -------------------------------------------------------------------
+Mon Dec  7 12:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.34: wallpaper styles for the desktop (key desktop-face): the date,
+  time, weather and the music player drawn as text on the wallpaper,
+  with no cards. Three styles: the day of the month huge and
+  see-through with the month, the weekday and the time over it; the
+  time huge at the bottom left with the date under it; the date as a
+  sentence in large type. A style replaces the panel of cards while it
+  is chosen. The player is any MPRIS player (title and artist only,
+  with previous, play/pause and next); its equalizer bars move while a
+  track plays and do not follow the sound. 15 languages.
+
+-------------------------------------------------------------------
+Mon Dec  7 07:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.33: the layout indicator under a password field of the Shell
+  (login and lock screens, Wi-Fi, disk, polkit) is bound to the field
+  itself and no longer follows the cursor place the dialog reports. It
+  used to show in different places: the login dialog moves and changes
+  its height when the fingerprint line appears, and the anchor kept the
+  old place. Now it follows the field and stays under its left edge. GTK
+  windows keep the cursor anchor.
+
+-------------------------------------------------------------------
+Sun Dec  6 21:15:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.32: the usual headline of a MeteoAlarm warning («Moderate rain
+  warning. Litoral norte de Valencia») is no longer translated at all:
+  our label above it («Жовте попередження: Дощ») already says the
+  hazard and the level in the person's language from the service's
+  codes, and the zone is a name. This replaces the Ukrainian-only table
+  of 0.31 (lib/alertWords.js) with something that works in all 15
+  languages; the model translates only other texts.
+
+-------------------------------------------------------------------
 Sun Dec  6 20:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.31: the weather warnings of the common form «[severity] [event]
