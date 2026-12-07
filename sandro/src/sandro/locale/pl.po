@@ -840,3 +840,9 @@ msgstr "Usunąć konto w chmurze z tego urządzenia"
 
 msgid "Clear the cache of cloud files"
 msgstr "Wyczyścić pamięć podręczną plików z chmury"
+
+msgid "Change whether Gloxi may use the internet for weather, news or search"
+msgstr "Zmienić, czy Gloxi może używać internetu do pogody, wiadomości lub wyszukiwania"
+
+msgid "See the desktop settings and whether Gloxi may use the internet for weather, news or search"
+msgstr "Zobaczyć ustawienia pulpitu i to, czy Gloxi może używać internetu do pogody, wiadomości lub wyszukiwania"

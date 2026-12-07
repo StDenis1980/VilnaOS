@@ -18,6 +18,7 @@ from collections.abc import Callable
 from typing import Any, TextIO
 
 from vilna_mcp_settings import __version__
+from vilna_mcp_settings.gloxi_network import GloxiConfigBackend, config_path
 from vilna_mcp_settings.settings import (
     ACCENT_COLORS,
     COLOR,
@@ -59,10 +60,20 @@ _CHANGE = {"readOnlyHint": False, "destructiveHint": False, "idempotentHint": Tr
 TOOLS = [
     _tool(
         "get",
-        "Current appearance, night light, notification and sound settings",
+        "Current appearance, night light, notification and sound settings, "
+        "and whether Gloxi may use the internet for weather, news or search",
         {},
         [],
         readOnlyHint=True,
+    ),
+    _tool(
+        "set_network_live_data",
+        "Change whether Gloxi may use the internet for weather, news or search. "
+        "'never' turns this off; 'ask' means Gloxi will ask once per session. "
+        "This is a reversible change.",
+        {"mode": {"type": "string", "enum": ["never", "ask"]}},
+        ["mode"],
+        **_CHANGE,
     ),
     _tool(
         "set_color_scheme",
@@ -216,6 +227,7 @@ class Server:
         self.settings = settings
         self._handlers: dict[str, Callable[..., dict]] = {
             "get": settings.get,
+            "set_network_live_data": settings.set_network_live_data,
             "set_color_scheme": settings.set_color_scheme,
             "set_accent_color": settings.set_accent_color,
             "set_text_scale": settings.set_text_scale,
@@ -373,5 +385,6 @@ def main(argv: list[str] | None = None) -> int:
         except (ImportError, OSError, SettingsError) as e:
             # Appearance still works; sound operations say it is not available.
             print(f"vilna-mcp-settings: no sound control ({e})", file=sys.stderr)
-    Server(Settings(backend, sound)).serve(sys.stdin, sys.stdout)
+    network = None if args.memory else GloxiConfigBackend(config_path())
+    Server(Settings(backend, sound, network=network)).serve(sys.stdin, sys.stdout)
     return 0

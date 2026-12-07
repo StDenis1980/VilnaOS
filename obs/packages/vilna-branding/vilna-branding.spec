@@ -6,7 +6,7 @@
 #
 
 Name:           vilna-branding
-Version:        0.28
+Version:        0.30
 Release:        0
 Summary:        Vilna branding packages
 License:        GPL-3.0-or-later
@@ -35,6 +35,9 @@ Source20:       50-vilna-after-bless-boot.conf
 Source21:       vilna.palette
 Source22:       vilna-ptyxis.user-tmpfiles
 Source23:       50-vilna-coredump.conf
+Source24:       vilna-gdm-fingerprint-overlay
+Source25:       50-vilna-fingerprint.conf
+Source26:       vilna-link-dns-fallback
 BuildRequires:  systemd-rpm-macros
 # They own /usr/etc/sudoers.d (0750) and /usr/share/polkit-1/rules.d (0555).
 # The files below go there, but the directories stay theirs: a %%dir of our
@@ -70,6 +73,9 @@ Requires:       transactional-update
 # chattr, for the snapper plugin that fixes rollbacks on systemd-boot
 Requires:       /usr/bin/chattr
 Requires:       jq
+# The login-screen fingerprint overlay (vilna-gdm-fingerprint-overlay).
+Requires:       /usr/bin/gresource
+Requires:       /usr/bin/python3
 
 %description -n gnome-branding-Vilna
 GNOME defaults for Vilna: light style, the Сонце wallpaper, the Vilna
@@ -111,7 +117,9 @@ Requires:       systemd-resolved
 %description -n NetworkManager-branding-Vilna
 NetworkManager defaults for Vilna: a connectivity check, so that GNOME
 notices captive portals and opens their login page, and DNS through
-systemd-resolved, encrypted (DNS-over-TLS) to Quad9.
+systemd-resolved, encrypted (DNS-over-TLS) to Quad9. A dispatcher script puts
+those resolvers on Wi-Fi and cable links too, so that a router with dead DNS
+does not leave a question mark on the network icon.
 
 %prep
 
@@ -134,6 +142,7 @@ install -D -m 0644 %{SOURCE13} %{buildroot}%{_userunitdir}/gnome-session-manager
 install -D -m 0644 %{SOURCE12} %{buildroot}%{_prefix}/lib/NetworkManager/conf.d/conncheck-vilna.conf
 install -D -m 0644 %{SOURCE14} %{buildroot}%{_prefix}/lib/systemd/resolved.conf.d/50-vilna-dns.conf
 install -D -m 0644 %{SOURCE15} %{buildroot}%{_prefix}/lib/NetworkManager/conf.d/dns-vilna.conf
+install -D -m 0755 %{SOURCE26} %{buildroot}%{_prefix}/lib/NetworkManager/dispatcher.d/50-vilna-link-dns-fallback
 install -D -m 0644 %{SOURCE16} %{buildroot}%{_tmpfilesdir}/vilna-dns.conf
 install -D -m 0755 %{SOURCE17} %{buildroot}%{_prefix}/lib/snapper/plugins/20-vilna-loader-preferred.snapper
 install -D -m 0755 %{SOURCE18} %{buildroot}%{_libexecdir}/vilna/health-last-working
@@ -142,6 +151,8 @@ install -D -m 0644 %{SOURCE20} %{buildroot}%{_unitdir}/sdbootutil-update-predict
 install -D -m 0644 %{SOURCE21} %{buildroot}%{_datadir}/vilna/ptyxis/vilna.palette
 install -D -m 0644 %{SOURCE22} %{buildroot}%{_datadir}/user-tmpfiles.d/vilna-ptyxis.conf
 install -D -m 0644 %{SOURCE23} %{buildroot}%{_prefix}/lib/systemd/coredump.conf.d/50-vilna.conf
+install -D -m 0755 %{SOURCE24} %{buildroot}%{_libexecdir}/vilna/gdm-fingerprint-overlay
+install -D -m 0644 %{SOURCE25} %{buildroot}%{_userunitdir}/org.gnome.Shell@gdm.service.d/50-vilna-fingerprint.conf
 
 %files -n gnome-branding-Vilna
 %dir %{_datadir}/glib-2.0
@@ -156,6 +167,9 @@ install -D -m 0644 %{SOURCE23} %{buildroot}%{_prefix}/lib/systemd/coredump.conf.
 %{_prefix}/lib/snapper/plugins/20-vilna-loader-preferred.snapper
 %dir %{_libexecdir}/vilna
 %{_libexecdir}/vilna/health-last-working
+%{_libexecdir}/vilna/gdm-fingerprint-overlay
+%dir %{_userunitdir}/org.gnome.Shell@gdm.service.d
+%{_userunitdir}/org.gnome.Shell@gdm.service.d/50-vilna-fingerprint.conf
 %dir %{_unitdir}/health-checker.service.d
 %{_unitdir}/health-checker.service.d/50-vilna-last-working.conf
 %dir %{_unitdir}/sdbootutil-update-predictions.service.d
@@ -188,6 +202,8 @@ install -D -m 0644 %{SOURCE23} %{buildroot}%{_prefix}/lib/systemd/coredump.conf.
 %dir %{_prefix}/lib/NetworkManager/conf.d
 %{_prefix}/lib/NetworkManager/conf.d/conncheck-vilna.conf
 %{_prefix}/lib/NetworkManager/conf.d/dns-vilna.conf
+%dir %{_prefix}/lib/NetworkManager/dispatcher.d
+%{_prefix}/lib/NetworkManager/dispatcher.d/50-vilna-link-dns-fallback
 %dir %{_prefix}/lib/systemd/resolved.conf.d
 %{_prefix}/lib/systemd/resolved.conf.d/50-vilna-dns.conf
 %{_tmpfilesdir}/vilna-dns.conf

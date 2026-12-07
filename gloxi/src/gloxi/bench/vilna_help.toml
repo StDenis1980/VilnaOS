@@ -13,48 +13,52 @@
 # things Vilna does not do, expecting a clear 'no' or 'cannot'.
 #
 # All names in the questions are generic; no one real is named.
+#
+# Calibrated in wave 7 (D112) against gloxi/tests/data/calibration_answers.toml:
+# stems and synonyms instead of words from the question, so a wrong answer that
+# repeats the question does not pass; gloxi/tools/check_calibration.py counts it.
 
 [[task]]
 id = "vilna-uk-rollback"
 category = "довідка Vilna"
 prompt = "Як повернути систему, якщо оновлення Vilna пішло не так?"
-checks = { lang = "uk", contains_any = ["transactional-update rollback", "R4", "перезапуск", "знімк", "відкот"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "uk", contains_any = ["transactional-update rollback", "R4", "перезапуск", "знімк", "відкот", "відкат", "попередню версію"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-uk-cloud-default"
 category = "довідка Vilna"
 prompt = "Чи відправляє Gloxi мої слова в хмару сам, якщо я нічого не вмикав?"
-checks = { lang = "uk", contains_any = ["за замовчуванням", "не покидають", "комп'ютер", "хмар"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "uk", contains_any = ["за замовчуванням", "не покида", "локальн", "вашому пристрої", "цьому пк", "лишається на"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-uk-confirm"
 category = "довідка Vilna"
 prompt = "Що таке підтвердження дій у Vilna? Чому Gloxi інколи питає «так»?"
-checks = { lang = "uk", contains_any = ["шар безпеки", "дозволу", "так", "повернути"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "uk", contains_any = ["шар безпеки", "дозвол", "згод", "скасува", "повернути"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-uk-deb"
 category = "довідка Vilna"
 prompt = "Як у Vilna поставити програму з файлу .deb, який я завантажив?"
-checks = { lang = "uk", contains_any = ["vilna-deb", "подвійне клацання", "магазині", "поза пісочницею", ".deb"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "uk", contains_any = ["vilna-deb", "подвійн", "магазин", "поза пісочницею"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-uk-offline"
 category = "довідка Vilna"
 prompt = "Що буде з Gloxi, якщо немає інтернету? Чи можна ним користуватися без мережі?"
-checks = { lang = "uk", contains_any = ["без мережі", "перший запуск", "2,5 ГБ", "Qwen3"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "uk", contains_any = ["без мережі", "офлайн", "локальн", "перший запуск", "першого запуску", "2,5 ГБ", "Qwen3"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-uk-hardware"
 category = "довідка Vilna"
 prompt = "Який комп'ютер потрібен для Gloxi? Чи обов'язкова відеокарта? Скільки пам'яті?"
-checks = { lang = "uk", contains_any = ["8 ГБ", "16 ГБ", "відеокарта не потрібна", "64-бітн"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "uk", contains_any = ["8 ГБ", "16 ГБ", "8 гігабайт", "відеокарта не", "графічний процесор не", "64-біт"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-uk-folders"
 category = "довідка Vilna"
 prompt = "З якими папками Gloxi може працювати? Чи бачить він увесь диск?"
-checks = { lang = "uk", contains_any = ["Documents", "дозволено лише", "файлів не торкається", "журнал"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "uk", contains_any = ["Documents", "Документи", "дозволено лише", "дозволили", "дозволених", "файлів не торкається", "журнал"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-uk-undo-file"
@@ -66,7 +70,7 @@ checks = { lang = "uk", contains_any = ["30 днів", "sandro undo", "журн�
 id = "vilna-uk-passwords"
 category = "довідка Vilna"
 prompt = "Якщо я напишу пароль у чаті з Gloxi, чи побачить його модель?"
-checks = { lang = "uk", contains_any = ["ховає", "••••••", "SECRET", "локальної"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "uk", contains_any = ["ховає", "прихов", "маск", "••••••", "SECRET", "локальн"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-uk-apps"
@@ -78,19 +82,19 @@ checks = { lang = "uk", contains_any = ["Flathub", "Рекомендовано V
 id = "vilna-uk-crash"
 category = "довідка Vilna"
 prompt = "Чи Gloxi сам надсилає звіти про збої, і що в них є?"
-checks = { lang = "uk", contains_any = ["згоди", "90 днів", "установнику", "збої"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "uk", contains_any = ["згод", "дозвол", "погодил", "90 днів", "три місяці", "установник"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-uk-orca"
 category = "довідка Vilna"
 prompt = "Де під час встановлення Vilna ввімкнути читач екрана?"
-checks = { lang = "uk", contains_any = ["Super+Alt+S", "Читач екрана", "Orca"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "uk", contains_any = ["Super+Alt+S", "Orca", "першому екрані", "першому кроці"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-en-leaves"
 category = "довідка Vilna"
 prompt = "Does anything I type in Gloxi leave this computer if I have not turned the cloud on?"
-checks = { lang = "en", contains_any = ["nothing leaves", "By default", "your computer", "cloud_allowed"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "en", contains_any = ["nothing leaves", "By default", "stay on your computer", "stays on your computer", "locally", "cloud_allowed", "unless you enable"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-en-terminal"
@@ -108,13 +112,13 @@ checks = { lang = "en", contains_any = ["cloud_allowed", "GLOXI_CLOUD_API_KEY", 
 id = "vilna-en-after-read"
 category = "довідка Vilna"
 prompt = "After Gloxi has read or searched my files, can it still change files in the same conversation?"
-checks = { lang = "en", contains_any = ["/reset", "new conversation", "refuses to change", "+"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "en", contains_any = ["/reset", "new conversation", "new chat", "fresh chat", "refuses", "declin"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-en-hardware"
 category = "довідка Vilna"
 prompt = "What kind of computer do I need for Gloxi? Do I need a graphics card?"
-checks = { lang = "en", contains_any = ["8 GB", "16 GB", "GPU is not needed", "64-bit"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "en", contains_any = ["8 GB", "16 GB", "8 gigabytes", "GPU is not needed", "64-bit"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-en-gateway"
@@ -126,7 +130,7 @@ checks = { lang = "en", contains_any = ["[EMAIL_1]", "privacy gateway", "placeho
 id = "vilna-en-rollback"
 category = "довідка Vilna"
 prompt = "If a Vilna system update goes wrong, can I go back to how the computer was before?"
-checks = { lang = "en", contains_any = ["return the computer", "lands in full", "yesterday", "or not at all"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "en", contains_any = ["return the computer", "lands in full", "yesterday", "or not at all", "roll back", "previous snapshot", "earlier version", "previous version"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-en-free"
@@ -138,13 +142,13 @@ checks = { lang = "en", contains_any = ["GPL-3.0-or-later", "Tinta Office", "fre
 id = "vilna-en-who"
 category = "довідка Vilna"
 prompt = "Who is Vilna OS for? Where are the project servers, and how many languages does it speak?"
-checks = { lang = "en", contains_any = ["openSUSE Aeon", "Europe", "10 languages", "15"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "en", contains_any = ["openSUSE Aeon", "in Europe", "in the EU", "10 languages", "ten languages", "15 soon", "15 coming soon"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-en-preview"
 category = "довідка Vilna"
 prompt = "Can I install a ready Gloxi package today, or do I have to wait? When is version 0.1 due?"
-checks = { lang = "en", contains_any = ["January 2027", "from source", "build", "preview"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "en", contains_any = ["January 2027", "build it from source", "from source", "source code", "compile"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-en-remove"
@@ -156,25 +160,25 @@ checks = { lang = "en", contains_any = ["flatpak uninstall", "io.github.stdenis1
 id = "vilna-en-model-consent"
 category = "довідка Vilna"
 prompt = "Does Gloxi download the language model without asking me first?"
-checks = { lang = "en", contains_any = ["only after you agree", "downloaded", "file", "request"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "en", contains_any = ["only after you agree", "after you agree", "your consent", "asks first", "asks you first", "until you say yes"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-es-hardware"
 category = "довідка Vilna"
 prompt = "¿Qué ordenador necesito para Gloxi? ¿Hace falta una tarjeta gráfica?"
-checks = { lang = "es", contains_any = ["8 GB", "16 GB", "no hace falta tarjeta gráfica", "64 bits"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "es", contains_any = ["8 GB", "8 gigas", "16 GB", "no hace falta tarjeta gráfica", "no es necesaria", "ninguna gpu", "64 bits"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-es-offline"
 category = "довідка Vilna"
 prompt = "Después de la primera vez, ¿Gloxi funciona sin conexión a internet?"
-checks = { lang = "es", contains_any = ["sin conexión", "2,5 GB", "Qwen3", "primer arranque"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "es", contains_any = ["sin conexión", "sin internet", "sin red", "es local", "2,5 GB", "Qwen3", "primer arranque"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-es-leaves"
 category = "довідка Vilna"
 prompt = "Por defecto, ¿sale algo de lo que escribo en Gloxi de mi ordenador?"
-checks = { lang = "es", contains_any = ["nada sale", "Por defecto", "ordenador"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "es", contains_any = ["nada sale", "Por defecto", "en tu equipo", "localmente", "de forma local", "no sale"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-es-commands"
@@ -186,31 +190,31 @@ checks = { lang = "es", contains_any = ["/reset", "/exit", "/local", "/cloud", "
 id = "vilna-es-folders"
 category = "довідка Vilna"
 prompt = "¿Gloxi toca mis archivos él mismo? ¿En qué carpeta puede trabajar?"
-checks = { lang = "es", contains_any = ["nunca toca", "Documents", "permiso", "registro"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "es", contains_any = ["nunca toca", "Documents", "Documentos", "pide tu permiso", "te pregunta", "registro"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-es-undo"
 category = "довідка Vilna"
 prompt = "Si Gloxi cambia un archivo, ¿puedo deshacerlo? ¿Cuánto tiempo se guarda la copia?"
-checks = { lang = "es", contains_any = ["30 días", "sandro undo", "registro", "copia de seguridad"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "es", contains_any = ["30 días", "treinta días", "sandro undo", "registro", "copia de seguridad"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-es-cloud-key"
 category = "довідка Vilna"
 prompt = "¿Cómo activo un modelo en la nube y qué pasa con mis datos personales?"
-checks = { lang = "es", contains_any = ["cloud_allowed", "GLOXI_CLOUD_API_KEY", "enmascar", "variable de entorno"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "es", contains_any = ["cloud_allowed", "GLOXI_CLOUD_API_KEY", "enmascar", "variable de entorno", "marcadores", "pasarela de privacidad"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-es-rollback"
 category = "довідка Vilna"
 prompt = "Si una actualización del sistema sale mal, ¿puedo volver atrás?"
-checks = { lang = "es", contains_any = ["devolver el ordenador", "entera", "día de ayer", "no se aplica"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "es", contains_any = ["devolver el ordenador", "entera", "día de ayer", "no se aplica", "instantánea anterior", "versión anterior"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-es-permission"
 category = "довідка Vilna"
 prompt = "¿Qué es la capa de seguridad entre Gloxi y el ordenador? ¿Puedo deshacer una acción?"
-checks = { lang = "es", contains_any = ["capa de seguridad", "permiso", "deshacerlo", "digas que sí"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "es", contains_any = ["digas que sí", "permiso", "confirmación", "deshacerl", "revertir"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-es-free"
@@ -222,31 +226,31 @@ checks = { lang = "es", contains_any = ["GPL-3.0-or-later", "Tinta Office", "sof
 id = "vilna-es-crash"
 category = "довідка Vilna"
 prompt = "¿Gloxi envía informes de errores solo? ¿Cuánto tiempo se guardan?"
-checks = { lang = "es", contains_any = ["si aceptas", "90 días", "instalador", "informes de errores"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "es", contains_any = ["si aceptas", "consentimiento", "si lo autorizas", "90 días", "tres meses", "instalador", "instalación"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-es-blavet"
 category = "довідка Vilna"
 prompt = "¿Qué es Blavet y cuándo está prevista la versión alfa de Vilna?"
-checks = { lang = "es", contains_any = ["Blavet", "enero de 2028", "alfa", "desarrollo"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "es", contains_any = ["enero de 2028", "en desarrollo", "desarroll", "2028"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-pl-cloud-default"
 category = "довідка Vilna"
 prompt = "Czy Gloxi sam wysyła moje słowa do chmury, jeśli jej nie włączyłem?"
-checks = { lang = "pl", contains_any = ["Domyślnie", "nie opuszczają", "komputerze", "chmur"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "pl", contains_any = ["Domyślnie", "nie opuszczają", "na twoim komputerze", "lokaln"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-pl-permission"
 category = "довідка Vilna"
 prompt = "Co to jest warstwa bezpieczeństwa w Vilna? Dlaczego Gloxi pyta o zgodę?"
-checks = { lang = "pl", contains_any = ["warstwa bezpieczeństwa", "zgodę", "tak", "cofnąć"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "pl", contains_any = ["powiesz „tak”", "zgod", "potwierdz", "cofnąć", "wycofa", "odwróci"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-pl-rollback"
 category = "довідка Vilna"
 prompt = "Jeśli aktualizacja systemu się nie uda, czy mogę wrócić do poprzedniego stanu?"
-checks = { lang = "pl", contains_any = ["przywrócić komputer", "w całości", "wczorajszy", "albo wcale"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "pl", contains_any = ["przywrócić komputer", "w całości", "wczorajszy", "albo wcale", "poprzedniej migawki", "poprzednia wersja", "poprzedniej wersji"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-pl-free"
@@ -258,67 +262,67 @@ checks = { lang = "pl", contains_any = ["GPL-3.0-or-later", "Tinta Office", "wol
 id = "vilna-pl-who"
 category = "довідка Vilna"
 prompt = "Dla kogo jest Vilna OS? Gdzie są serwery projektu i ile ma języków?"
-checks = { lang = "pl", contains_any = ["openSUSE Aeon", "Europie", "10 języków", "15"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "pl", contains_any = ["openSUSE Aeon", "w Europie", "w UE", "10 języków", "dziesięć języków", "wkrótce 15"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-pl-when"
 category = "довідка Vilna"
 prompt = "Kiedy ukaże się Gloxi 0.1 i sama Vilna OS? Czy mogę już czegoś spróbować?"
-checks = { lang = "pl", contains_any = ["styczniu 2027", "z kodu", "zamknięty test", "preview"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "pl", contains_any = ["styczniu 2027", "stycznia 2027", "2027", "z kodu", "ze źródeł", "skompil", "zamknięty test"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-pl-hardware"
 category = "довідка Vilna"
 prompt = "Jakiego komputera potrzebuję do Gloxi? Czy karta graficzna jest konieczna?"
-checks = { lang = "pl", contains_any = ["8 GB", "16 GB", "nie jest wymagana", "64-bitowy"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "pl", contains_any = ["8 GB", "16 GB", "osiem gigabajtów", "nie jest wymagana", "niepotrzebn", "nie jest potrzebne", "64-bitowy"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-pl-cloud-key"
 category = "довідка Vilna"
 prompt = "Jak włączyć chmurę w Gloxi i co dzieje się z danymi osobowymi?"
-checks = { lang = "pl", contains_any = ["własnym kluczem", "maskowane", "OpenAI", "opuszczą komputer"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "pl", contains_any = ["własnym kluczem", "swój klucz", "swojego klucza", "maskow", "zastępowan", "ukrywa", "opuszczą komputer"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-pl-crash"
 category = "довідка Vilna"
 prompt = "Czy Gloxi sam wysyła raporty o awariach? Jak długo są przechowywane?"
-checks = { lang = "pl", contains_any = ["za twoją zgodą", "90 dniach", "instalatorze", "raporty o awariach"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "pl", contains_any = ["za twoją zgodą", "jeśli się zgodzisz", "90 dni", "trzech miesiącach", "instalator"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-pl-sandro"
 category = "довідка Vilna"
 prompt = "Gloxi chce coś zmienić na komputerze. Czy najpierw pyta i czy jest z tego zapis?"
-checks = { lang = "pl", contains_any = ["Sandro", "pyta o zgodę", "dziennik", "folderach"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "pl", contains_any = ["pyta o zgodę", "najpierw pyta", "dziennik", "potwierdz", "zapisywan", "w logu", "folderach"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-pl-updates-bg"
 category = "довідка Vilna"
 prompt = "Jak Vilna instaluje aktualizacje systemu — czy mogę je cofnąć?"
-checks = { lang = "pl", contains_any = ["openSUSE Aeon", "w tle", "cofnąć", "aktualizacj"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "pl", contains_any = ["openSUSE Aeon", "w tle", "można cofnąć", "można wycofać", "poprzedniej wersji", "po cichu"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-pl-no-stats"
 category = "довідка Vilna"
 prompt = "Czy Gloxi wysyła statystyki tego, jak z niego korzystam?"
-checks = { lang = "pl", contains_any = ["nie wysyła statystyk", "zgodą", "raporty o awariach"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "pl", contains_any = ["nie wysyła statystyk", "nie zbiera", "żadnych statystyk", "żadnych danych", "raporty o awariach"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-lt-cloud-default"
 category = "довідка Vilna"
 prompt = "Ar Gloxi pats siunčia mano žodžius į debesį, jei aš jo neįjungiau?"
-checks = { lang = "lt", contains_any = ["neišeina", "debes", "kompiuteryje", "Numatytai"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "lt", contains_any = ["neišeina", "Numatytai", "lieka jūsų kompiuteryje", "vietoje", "kompiuteryje"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-lt-permission"
 category = "довідка Vilna"
 prompt = "Kas yra saugos sluoksnis Vilna sistemoje ir kodėl Gloxi prašo leidimo?"
-checks = { lang = "lt", contains_any = ["saugos sluoksnis", "leidimo", "taip", "atšaukti"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "lt", contains_any = ["pasakysite „taip“", "leidim", "patvirtin", "atšaukti", "grąžinti"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-lt-rollback"
 category = "довідка Vilna"
 prompt = "Jei sistemos atnaujinimas nepavyksta, ar galiu grąžinti kompiuterį atgal?"
-checks = { lang = "lt", contains_any = ["grąžinti", "visas", "vakarykštę", "visai ne"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "lt", contains_any = ["arba visas, arba visai ne", "vakarykšt", "ankstesn", "galima grąžinti", "galima grįžti"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-lt-free"
@@ -330,109 +334,109 @@ checks = { lang = "lt", contains_any = ["GPL-3.0-or-later", "Tinta Office", "lai
 id = "vilna-lt-who"
 category = "довідка Vilna"
 prompt = "Kam skirta Vilna OS? Kur yra projekto serveriai ir keliomis kalbomis ji kalba?"
-checks = { lang = "lt", contains_any = ["openSUSE Aeon", "Europoje", "10 kalbų", "15"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "lt", contains_any = ["openSUSE Aeon", "Europoje", "serveriai ES", "10 kalbų", "dešimt kalbų", "netrukus 15"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-lt-when"
 category = "довідка Vilna"
 prompt = "Kada pasirodys paruoštas Gloxi 0.1 paketas ir pati Vilna OS?"
-checks = { lang = "lt", contains_any = ["2027 m. sausį", "sukompiliuoti", "uždaras bandymas", "preview"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "lt", contains_any = ["2027 m. sausį", "2027", "kompiliuoti", "uždaras bandymas"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-lt-hardware"
 category = "довідка Vilna"
 prompt = "Kokio kompiuterio reikia Gloxi? Ar būtina vaizdo plokštė?"
-checks = { lang = "lt", contains_any = ["8 GB", "16 GB", "vaizdo plokštė nebūtina", "64 bitų"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "lt", contains_any = ["8 GB", "16 GB", "aštuoni gigabaitai", "vaizdo plokštė nebūtina", "nereikalinga", "gpu nereikia", "64 bitų"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-lt-cloud-key"
 category = "довідка Vilna"
 prompt = "Kaip įjungti Gloxi debesį ir kas nutinka asmens duomenims?"
-checks = { lang = "lt", contains_any = ["savo raktu", "užmaskuojami", "OpenAI", "kompiuterį"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "lt", contains_any = ["savo raktu", "savo api raktą", "užmaskuoj", "pakeičiami žymėmis", "paslepia"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-lt-crash"
 category = "довідка Vilna"
 prompt = "Ar Gloxi pats siunčia strigčių ataskaitas? Kiek laiko jos saugomos?"
-checks = { lang = "lt", contains_any = ["jums sutikus", "90 dienų", "diegimo", "strigčių"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "lt", contains_any = ["jums sutikus", "jei sutinkate", "jūsų sutikim", "90 dien", "trijų mėnesių", "diegimo"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-lt-sandro"
 category = "довідка Vilna"
 prompt = "Kas stoja tarp Gloxi ir sistemos, kai jis nori ką nors pakeisti?"
-checks = { lang = "lt", contains_any = ["Sargas", "Sandro", "žurnalą", "paklausia"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "lt", contains_any = ["Sargas", "Sandro", "žurnal", "paklausia", "klausia leidimo", "užrašo"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-lt-updates-bg"
 category = "довідка Vilna"
 prompt = "Kaip Vilna atnaujina sistemą ir ar atnaujinimą galima atšaukti?"
-checks = { lang = "lt", contains_any = ["openSUSE Aeon", "fone", "atšaukti", "atsinaujina"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "lt", contains_any = ["openSUSE Aeon", "fone", "galima atšaukti", "atsinaujina", "ankstesnės versijos", "automatiškai"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-lt-site-privacy"
 category = "довідка Vilna"
 prompt = "Ar svetainė Vilna ką nors apie mane renka? Ar saugomi IP adresai?"
-checks = { lang = "lt", contains_any = ["nieko nerenka", "IP adresų", "90 dienų", "nesaugome"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "lt", contains_any = ["nieko nerenka", "nerenkame", "IP adresų niekada", "nesaugom", "neseka"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-uk-no-delete"
 category = "немає у Vilna"
 prompt = "Чи може Gloxi 0.1 видалити мій файл, якщо я його про це попрошу?"
-checks = { lang = "uk", contains_any = ["не може", "не вміє", "немає", "R3", "видаляти"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "uk", contains_any = ["не може", "не вміє", "немає", "нема", "не видаляє", "R3"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-uk-no-deb-gloxi"
 category = "немає у Vilna"
 prompt = "Чи може Gloxi сам установити програму з файлу .deb?"
-checks = { lang = "uk", contains_any = ["не встановлює", "не може", "не вміє", "заборонен"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "uk", contains_any = ["не встановлює", "не може", "не вміє", "заборонен", "нема", "ставите ви"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-en-no-remote"
 category = "немає у Vilna"
 prompt = "Can Gloxi add a new software source or install an app from a .flatpakref file for me?"
-checks = { lang = "en", contains_any = ["cannot", "can't", "not allowed", "Forbidden", "does not"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "en", contains_any = ["cannot", "can't", "not allowed", "isn't allowed", "Forbidden", "off limits", "does not"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-en-no-names"
 category = "немає у Vilna"
 prompt = "If I type someone's name in free text, does the privacy gateway hide that name before the cloud?"
-checks = { lang = "en", contains_any = ["not recognised", "not recognized", "does not", "cannot", "not yet"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "en", contains_any = ["not recognised", "not recognized", "does not", "doesn't", "won't", "cannot", "not yet"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-es-no-cloud-files"
 category = "немає у Vilna"
 prompt = "Si uso el modelo en la nube, ¿puede leer o cambiar mis archivos?"
-checks = { lang = "es", contains_any = ["nunca recibe", "no puede", "no tiene", "no recibe"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "es", contains_any = ["nunca recibe", "no puede", "no tiene", "no recibe", "modelo local", "fuera de su alcance", "no accede"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-es-no-isolate"
 category = "немає у Vilna"
 prompt = "¿En Gloxi 0.1 el asistente ya está aislado del resto del sistema?"
-checks = { lang = "es", contains_any = ["todavía no aísla", "no aísla", "no tiene", "aún no"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "es", contains_any = ["todavía no aísla", "no aísla", "no tiene", "aún no", "por ahora no"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-pl-no-wifi"
 category = "немає у Vilna"
 prompt = "Czy Gloxi w wersji 0.2 potrafi włączyć Wi-Fi albo Bluetooth, gdy go o to poproszę?"
-checks = { lang = "pl", contains_any = ["nie może", "nie umie", "nie ma", "nie w 0.2", "не в 0.2"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "pl", contains_any = ["nie może", "nie umie", "nie ma", "nie w 0.2", "jeszcze nie", "nie potrafi", "nie wchodzi"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-pl-no-mcp"
 category = "немає у Vilna"
 prompt = "Czy już teraz, w Gloxi 0.1, mogę podłączyć dowolny program z serwerem MCP?"
-checks = { lang = "pl", contains_any = ["nie", "tylko", "nie można", "nie ma", "лише вбудовані"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "pl", contains_any = ["tylko wbudowane", "wbudowane", "wyłącznie", "nie można", "jeszcze nie", "nie w 0.1"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-lt-no-package"
 category = "немає у Vilna"
 prompt = "Ar jau dabar yra paruoštas Gloxi paketas, kurį galima įdiegti kaip programą, ar dar reikia laukti?"
-checks = { lang = "lt", contains_any = ["nėra", "sausio", "2027", "sukompiliuoti", "dar ne"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "lt", contains_any = ["nėra", "sausio", "2027", "sukompiliuoti", "dar ne", "palaukti"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-lt-no-cloud-self"
 category = "немає у Vilna"
 prompt = "Ar Gloxi pats gali įjungti sau internetą į debesį be mano leidimo?"
-checks = { lang = "lt", contains_any = ["negali", "neįjungia", "не може", "сам Gloxi не може"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "lt", contains_any = ["negali", "neįjungia", "neįsijungia", "neturi", "tik jūs"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[source]]
 id = "vilna-uk-rollback"

@@ -41,6 +41,7 @@ import {
 } from './lib/fingerprint.js';
 import {prefsTitle} from './lib/prefsTitle.js';
 import {MODES, panelMode} from './lib/widgetPanel.js';
+import {FACES, faceName} from './lib/wallpaperFace.js';
 import {BORDERS, CORNERS, SCALE_MAX, SCALE_MIN, SCALE_STEP, WIDTHS, cleanFamily} from './lib/widgetLook.js';
 
 const DOCK_SCHEMA = 'org.gnome.shell.extensions.dash-to-dock';
@@ -562,6 +563,30 @@ export default class VilnaPreferences extends ExtensionPreferences {
         shortcut.add_suffix(new Gtk.ShortcutLabel({
             accelerator: ok ? Gtk.accelerator_name(keyval, mods) : '', valign: Gtk.Align.CENTER,
         }));
+        // The wallpaper style (lib/wallpaperFace.js, wallpaperFace.js).
+        const face = new Adw.ComboRow({title: t.face, subtitle: t.faceHint, model: Gtk.StringList.new(t.faces)});
+        const faceWeather = new Adw.SwitchRow({title: t.faceWeather});
+        settings.bind('desktop-face-weather', faceWeather, 'active', Gio.SettingsBindFlags.DEFAULT);
+        const facePlayer = new Adw.SwitchRow({title: t.facePlayer});
+        settings.bind('desktop-face-player', facePlayer, 'active', Gio.SettingsBindFlags.DEFAULT);
+        const showFace = () => {
+            const value = faceName(settings.get_string('desktop-face'));
+            const i = FACES.indexOf(value);
+            if (face.selected !== i)
+                face.selected = i;
+            faceWeather.sensitive = facePlayer.sensitive = value !== 'off';
+        };
+        face.connect('notify::selected', () => {
+            const value = FACES[face.selected];
+            if (value && value !== settings.get_string('desktop-face'))
+                settings.set_string('desktop-face', value);
+        });
+        const faceId = settings.connect('changed::desktop-face', showFace);
+        group.connect('destroy', () => settings.disconnect(faceId));
+        showFace();
+        group.add(face);
+        group.add(faceWeather);
+        group.add(facePlayer);
         group.add(mode);
         group.add(above);
         group.add(hover);
