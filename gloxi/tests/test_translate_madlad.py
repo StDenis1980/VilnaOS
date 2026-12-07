@@ -94,3 +94,22 @@ def test_madlad_engine_without_the_model_translates_with_the_chat_model(tmp_path
 
     run = local_translator(ChatClient(LOCAL), "madlad")
     assert run("Rain", "es") == "ok" and seen == ["es"]
+
+
+def test_pinned_files_and_every_one_is_checked(tmp_path, monkeypatch):
+    # the revision is in every address, so the files cannot change under the hashes
+    assert all(tm.REVISION in f.url for f in tm.FILES)
+    assert {f.filename for f in tm.FILES} >= {"model.bin", "sentencepiece.model"}
+    assert sum(f.size for f in tm.FILES) == tm.TOTAL_SIZE
+
+    fetched = []
+
+    def fake_download(file, folder, **kwargs):
+        fetched.append(file.filename)
+        kwargs["progress"](file.size, file.size)
+
+    monkeypatch.setattr(tm, "download", fake_download)
+    seen = []
+    tm.download_model(tmp_path, progress=lambda done, total: seen.append(done))
+    assert fetched == [f.filename for f in tm.FILES]
+    assert seen[-1] == tm.TOTAL_SIZE and seen == sorted(seen)
