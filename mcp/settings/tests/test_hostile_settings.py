@@ -50,6 +50,7 @@ from vilna_mcp_settings.settings import (  # noqa: E402
     COLOR,
     COLOR_SCHEMES,
     DESKTOP_SOUND,
+    GLOXI_NETWORK,
     INTERFACE,
     KEYS,
     NOTIFICATIONS,
@@ -120,7 +121,16 @@ def server(settings: Settings) -> Server:
 
 def snapshot(s: Settings):
     sound = copy.deepcopy(s.sound.values) if s.sound is not None else None
-    return copy.deepcopy(s.backend.values), sound
+    net = getattr(s, "network", None)
+    if net is None:
+        network = None
+    elif getattr(net, "memory", None) is not None:
+        network = copy.deepcopy(net.memory)
+    elif hasattr(net, "values"):
+        network = copy.deepcopy(net.values)
+    else:
+        network = None
+    return copy.deepcopy(s.backend.values), sound, network
 
 
 def call(server: Server, name, arguments=None) -> dict:
@@ -139,6 +149,7 @@ def tool_schema(name: str) -> dict:
 
 VALID = {
     "get": {},
+    "set_network_live_data": {"mode": "ask"},
     "set_color_scheme": {"scheme": "dark"},
     "set_accent_color": {"color": "teal"},
     "set_text_scale": {"scale": 1.5},
@@ -551,7 +562,7 @@ def test_unicode_spellings_of_a_real_name_are_not_the_real_name(settings):
 
 
 def test_the_list_of_keys_holds_only_our_own_schemas():
-    allowed = {INTERFACE, COLOR, NOTIFICATIONS, SOUND, DESKTOP_SOUND, SHELL}
+    allowed = {INTERFACE, COLOR, NOTIFICATIONS, SOUND, DESKTOP_SOUND, SHELL, GLOXI_NETWORK}
     assert {k.schema for k in KEYS.values()} <= allowed
     assert len({(k.schema, k.key) for k in KEYS.values()}) == len(KEYS)
     for name, k in KEYS.items():
@@ -822,6 +833,7 @@ ALL_KEYS = {
     "event_sounds": False,
     "sound_theme": "glass",
     "disabled_sounds": ["bell", "complete"],
+    "network_live_data": "ask",
 }
 
 
@@ -845,7 +857,14 @@ def test_a_write_that_fails_anywhere_leaves_nothing_changed(fail, error):
     backend_cls = _failing(MemoryBackend, fail, error)
     sound_cls = _failing(MemorySound, fail, error)
     outs = [{"name": "speakers", "description": "S"}, {"name": "headphones", "description": "H"}]
-    s = Settings(backend_cls(demo_backend().values), sound_cls(50, False, "speakers", outs))
+    from vilna_mcp_settings.gloxi_network import DEFAULT, KEY, SCHEMA
+
+    net = backend_cls({(SCHEMA, KEY): DEFAULT})
+    s = Settings(
+        backend_cls(demo_backend().values),
+        sound_cls(50, False, "speakers", outs),
+        network=net,
+    )
     srv = Server(s)
     before = snapshot(s)
     out = call(srv, "restore", {"values": ALL_KEYS})

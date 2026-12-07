@@ -84,7 +84,7 @@ def test_key_missing_on_this_gnome():
     s = Settings(MemoryBackend({(INTERFACE, "color-scheme"): "default"}))
     with pytest.raises(SettingsError, match="not available"):
         s.set_accent_color("teal")
-    assert s.get() == {"values": {"color_scheme": "default"}}
+    assert s.get() == {"values": {"color_scheme": "default", "network_live_data": "never"}}
 
 
 def test_all_or_nothing_when_a_write_fails():

@@ -937,3 +937,54 @@ msgstr "Jarraitu, behar dudana badut"
 
 msgid "Change the disk choice"
 msgstr "Aldatu diskoaren aukera"
+
+msgid "{n} TiB"
+msgstr "{n} TiB"
+
+msgid "Ukrainian"
+msgstr "Ukrainera"
+
+msgid "English (US)"
+msgstr "Ingelesa (AEB)"
+
+msgid "Spanish"
+msgstr "Gaztelania"
+
+msgid "Polish"
+msgstr "Poloniera"
+
+msgid "German"
+msgstr "Alemana"
+
+msgid "French"
+msgstr "Frantsesa"
+
+msgid "Italian"
+msgstr "Italiera"
+
+msgid "Romanian"
+msgstr "Errumaniera"
+
+msgid "Czech"
+msgstr "Txekiera"
+
+msgid "Lithuanian"
+msgstr "Lituaniera"
+
+msgid "Portuguese"
+msgstr "Portugesa"
+
+msgid "Quit the installer?"
+msgstr "Instalatzailetik irten?"
+
+msgid "Nothing on your computer has been changed. You can start the installer again from the desktop."
+msgstr "Ez da ezer aldatu zure ordenagailuan. Instalatzailea berriro abiarazi dezakezu mahaigainetik."
+
+msgid "Stay"
+msgstr "Geratu"
+
+msgid "Quit"
+msgstr "Irten"
+
+msgid "Keep the recovery key safe: it opens the disk if you forget the passphrase."
+msgstr "Gorde ondo berreskuratze-gakoa: diskoa irekiko du pasaesaldia ahazten baduzu."
