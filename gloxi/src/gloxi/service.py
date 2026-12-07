@@ -570,15 +570,30 @@ def build_controller(view: EventView, owner_uid: int | None = None):
         intro=backup_intro(settings.tools_enabled),
         vpn=vpn_intro(settings.tools_enabled),
     )
-    return controller, local_translator(local)
+    return controller, local_translator(local, settings.translate_engine)
 
 
-def local_translator(local) -> Callable[[str, str], str]:
-    """Translations by the model on this computer, never the cloud (gloxi.translate)."""
+def local_translator(local, engine: str = "model") -> Callable[[str, str], str]:
+    """Translations by the model on this computer, never the cloud (gloxi.translate).
+
+    With ``[translate] engine = "madlad"`` and the translation model downloaded,
+    that model translates and the chat model only steps in when it fails.
+    """
     from gloxi.translate import translate, translator_client
 
     client = translator_client(local)
-    return lambda text, language: translate(client, text, language)
+
+    def by_chat_model(text: str, language: str) -> str:
+        return translate(client, text, language)
+
+    if engine == "madlad":
+        from gloxi import translate_madlad
+        from gloxi.engine import models_dir
+
+        if translate_madlad.available(models_dir()):
+            model = translate_madlad.Worker(models_dir())
+            return translate_madlad.chain(model.translate, by_chat_model)
+    return by_chat_model
 
 
 def inherited_listener() -> socket.socket | None:

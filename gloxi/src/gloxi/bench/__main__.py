@@ -36,6 +36,7 @@ def build_parser() -> argparse.ArgumentParser:
         "(read an email, add the event, prepare the answer; through "
         "Gloxi's own conversation and a stand-in for the security layer), agent (a person "
         "asks for an action in Vilna's programs), dialog (multi-step conversations), or "
+        "translate (gloxi.translate in every language, with and without its glossary), or "
         "pick (offline: whether the needed function is offered; no model)",
     )
     p.add_argument(
@@ -114,6 +115,18 @@ def main(argv: list[str] | None = None) -> int:
                 args.both,
                 args.results_json,
                 server_pid=args.server_pid,
+            )
+    if args.tasks == "translate":
+        # gloxi.translate in every language, with and without its glossary.
+        from gloxi.bench import translate_scenario
+
+        endpoint = ModelEndpoint(url=args.url.rstrip("/"), model=args.model, timeout=args.timeout)
+        with ChatClient(endpoint) as client:
+            if not client.is_available():
+                print(f"gloxi-bench: no model answers at {endpoint.url}", file=sys.stderr)
+                return 1
+            return translate_scenario.main(
+                client, args.out, args.model, args.only, args.results_json
             )
     if args.tasks in ("agent", "dialog"):
         # Through Gloxi's own conversation loop and a stand-in for the security
