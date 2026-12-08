@@ -4,7 +4,7 @@ The server that `mcp/speedtest` measures against. LibreSpeed (LGPL-3.0, free
 software, no tracking) in backend mode on the Axarnet VPS next to Vilna Chat, in
 the same k3s.
 
-1. DNS: `speed` A 84.246.213.250 (`site/dns/vilnaos.com.toml`); merge the PR first.
+1. DNS: the `speed` A record next to `matrix` (`site/dns/vilnaos.com.toml`); merge the PR first.
 2. On the server: `sudo bash install.sh` (from a clone of this folder).
 3. The Sandro unit already sets `VILNA_SPEEDTEST_SERVER=https://speed.vilnaos.com`;
    `/etc/vilna/speedtest.env` overrides it (another server, or a test one).
