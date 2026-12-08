@@ -16,6 +16,7 @@ from __future__ import annotations
 import codecs
 import contextlib
 import filecmp
+import hashlib
 import json
 import os
 import pwd
@@ -25,6 +26,8 @@ import stat
 import time
 from collections.abc import Iterable
 from pathlib import Path
+
+from vilna_mcp_files import tidy
 
 MAX_READ_BYTES = 1024 * 1024
 MAX_WRITE_BYTES = 10 * 1024 * 1024
@@ -37,6 +40,13 @@ DEFAULT_KEEP_DAYS = 30
 # Where snapper keeps the snapshots of a home that is a subvolume of its own.
 SNAPSHOTS = ".snapshots"
 MAX_RESTORE = 1000
+MAX_MOVES = 400
+MAX_PLAN_SCAN = 5000
+MAX_HASHED_FILES = 2000
+MAX_HASHED_BYTES = 1024 * 1024 * 1024
+# A file touched this recently may still be downloading: it stays where it is.
+RECENT_SECONDS = 600
+DEFAULT_OLD_INSTALLER_DAYS = 90
 
 
 class FilesError(Exception):
@@ -276,6 +286,302 @@ class Files:
             os.close(dir_fd)
         return {"path": str(f), "backup_id": backup}
 
+    # -- tidying -----------------------------------------------------------
+
+    def tidy_plan(self, path: str, old_days: int = DEFAULT_OLD_INSTALLER_DAYS) -> dict:
+        """What a tidy-up of ``path`` would do. Changes nothing, deletes nothing.
+
+        Files lying directly in the folder go into one subfolder per kind
+        (Documents, Images, ...); a copy of a file that is already there goes to
+        ``Duplicates``; installers older than ``old_days`` are only listed.
+        """
+        folder = self.resolve(path)
+        if not folder.is_dir():
+            raise FilesError(f"{path} is not a folder")
+        dir_fd = self._open_dir(folder)
+        now = self.clock()
+        files, skipped, taken_top, subfolders = [], [], set(), {}
+        try:
+            with os.scandir(dir_fd) as it:
+                for i, entry in enumerate(it):
+                    name = entry.name
+                    taken_top.add(name)
+                    if i >= MAX_PLAN_SCAN:
+                        skipped.append(
+                            {"name": "...", "why": "too many entries; the rest are not looked at"}
+                        )
+                        break
+                    try:
+                        st = entry.stat(follow_symlinks=False)
+                    except OSError:
+                        continue
+                    if stat.S_ISDIR(st.st_mode):
+                        subfolders[name] = None
+                    elif not stat.S_ISREG(st.st_mode):
+                        skipped.append({"name": name, "why": "not a regular file"})
+                    elif name.startswith("."):
+                        skipped.append({"name": name, "why": "hidden file"})
+                    elif tidy.is_partial(name):
+                        skipped.append({"name": name, "why": "an unfinished download"})
+                    elif now - st.st_mtime < RECENT_SECONDS:
+                        skipped.append({"name": name, "why": "changed in the last minutes"})
+                    else:
+                        files.append((name, st))
+            taken = {
+                cat: self._names_in(dir_fd, cat)
+                for cat in [*tidy.CATEGORY_OF.values(), tidy.DUPLICATES]
+                if cat in subfolders
+            }
+        finally:
+            os.close(dir_fd)
+        files.sort(key=lambda f: f[0])
+
+        duplicates = self._find_duplicates(folder, files)
+        copies = {c for d in duplicates for c in d["copies_names"]}
+        moves, left = [], 0
+        planned: dict[str, set[str]] = {}
+
+        def place(sub: str, name: str, kind: str, reason: str) -> None:
+            names = planned.setdefault(sub, set(taken.get(sub, ())))
+            final = tidy.unique_name(name, names)
+            names.add(final)
+            moves.append(
+                {
+                    "from": str(folder / name),
+                    "to": str(folder / sub / final),
+                    "category": kind,
+                    "reason": reason,
+                }
+            )
+
+        for name, _ in files:
+            if name in copies:
+                place(tidy.DUPLICATES, name, "Duplicates", "an identical copy of another file here")
+                continue
+            cat = tidy.category(name)
+            if cat is None:
+                left += 1
+                continue
+            place(cat, name, cat, f"a .{tidy.extension(name)} file")
+        # A category folder that is really a file would make the move fail: say so now.
+        clash = [
+            c
+            for c in {m["to"].split("/")[-2] for m in moves}
+            if c in taken_top and c not in subfolders
+        ]
+        if clash:
+            raise FilesError(f"{sorted(clash)} exist in {folder} but are not folders")
+
+        cutoff = now - max(int(old_days), 0) * 86400
+        old = [
+            {
+                "path": str(folder / n),
+                "size": st.st_size,
+                "days_old": int((now - st.st_mtime) // 86400),
+            }
+            for n, st in files
+            if tidy.extension(n) in tidy.INSTALLER_EXTENSIONS and st.st_mtime < cutoff
+        ]
+        truncated = len(moves) > MAX_MOVES
+        out_duplicates = [
+            {"keep": d["keep"], "copies": d["copies"], "size": d["size"]} for d in duplicates
+        ]
+        return {
+            "path": str(folder),
+            "moves": moves[:MAX_MOVES],
+            "moves_total": len(moves),
+            "truncated": truncated,
+            "duplicates": out_duplicates,
+            "old_installers": old,
+            "left_in_place": left,
+            "skipped": skipped[:50],
+            "deletes": 0,
+        }
+
+    @staticmethod
+    def _names_in(dir_fd: int, name: str) -> set[str]:
+        try:
+            sub = os.open(
+                name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=dir_fd
+            )
+        except OSError:
+            return set()
+        try:
+            with os.scandir(sub) as it:
+                return {e.name for e in it}
+        except OSError:
+            return set()
+        finally:
+            os.close(sub)
+
+    def _find_duplicates(self, folder: Path, files: list) -> list[dict]:
+        """Groups of identical files (same size, same SHA-256); the oldest is kept."""
+        by_size: dict[int, list] = {}
+        for name, st in files:
+            if st.st_size > 0:
+                by_size.setdefault(st.st_size, []).append((name, st))
+        hashed_files = hashed_bytes = 0
+        groups = []
+        for size, same in sorted(by_size.items()):
+            if len(same) < 2:
+                continue
+            by_hash: dict[str, list] = {}
+            for name, st in same:
+                if hashed_files >= MAX_HASHED_FILES or hashed_bytes + size > MAX_HASHED_BYTES:
+                    break
+                try:
+                    digest = self._sha256(folder / name)
+                except FilesError:
+                    continue
+                hashed_files += 1
+                hashed_bytes += size
+                by_hash.setdefault(digest, []).append((name, st))
+            for items in by_hash.values():
+                if len(items) > 1:
+                    items.sort(key=lambda it: (it[1].st_mtime, it[0]))
+                    groups.append(
+                        {
+                            "keep": str(folder / items[0][0]),
+                            "copies": [str(folder / n) for n, _ in items[1:]],
+                            "copies_names": [n for n, _ in items[1:]],
+                            "size": size,
+                        }
+                    )
+        return groups
+
+    def _sha256(self, f: Path) -> str:
+        h = hashlib.sha256()
+        with os.fdopen(self._open_file(f), "rb") as handle:
+            while chunk := handle.read(1024 * 1024):
+                h.update(chunk)
+        return h.hexdigest()
+
+    def move(self, folder: str, sources: list[str], destinations: list[str]) -> dict:
+        """Move files inside ``folder``: ``sources[i]`` to ``destinations[i]``.
+
+        Nothing is overwritten and nothing is deleted. Either every move is done
+        or none is. The undo is a journal: ``restore`` with the returned backup_id.
+        """
+        root = self.resolve(folder)
+        if not root.is_dir():
+            raise FilesError(f"{folder} is not a folder")
+        if not sources or len(sources) != len(destinations):
+            raise FilesError("sources and destinations must be lists of the same, non-zero length")
+        if len(sources) > MAX_MOVES:
+            raise FilesError(f"at most {MAX_MOVES} files in one call")
+        pairs, seen = [], set()
+        for s, d in zip(sources, destinations, strict=True):
+            src, dst = self.resolve(s), self.resolve(d)
+            self._own(s, src)
+            self._own(d, dst)
+            if src.parent != root:
+                raise FilesError(f"{s} is not directly in {folder}")
+            if dst.parent.parent != root and dst.parent != root:
+                raise FilesError(f"{d} must be in {folder} or in a folder directly inside it")
+            if src == dst:
+                raise FilesError(f"{s} would not move")
+            if dst in seen:
+                raise FilesError(f"two files would both go to {d}")
+            seen.add(dst)
+            st = os.lstat(src) if (src.exists() or src.is_symlink()) else None
+            if st is None or not stat.S_ISREG(st.st_mode):
+                raise FilesError(f"{s} is not a file")
+            if os.path.lexists(dst):
+                raise FilesError(f"{d} already exists")
+            if dst.parent != root and dst.parent.exists() and not dst.parent.is_dir():
+                raise FilesError(f"{dst.parent} is not a folder")
+            pairs.append((src, dst))
+        root_fd = self._open_dir(root)
+        made: list[str] = []
+        done: list[tuple[Path, Path]] = []
+        try:
+            try:
+                for src, dst in pairs:
+                    if (
+                        dst.parent != root
+                        and dst.parent.name not in made
+                        and not dst.parent.exists()
+                    ):
+                        os.mkdir(dst.parent.name, 0o755, dir_fd=root_fd)
+                        made.append(dst.parent.name)
+                    self._move_one(src, dst)
+                    done.append((src, dst))
+            except (OSError, FilesError) as e:
+                self._undo_moves(root, done, made)
+                reason = e.strerror if isinstance(e, OSError) else str(e)
+                raise FilesError(f"no file was moved: {reason}") from None
+        finally:
+            os.close(root_fd)
+        backup_id = self._journal_moves(root, done, made)
+        return {
+            "path": str(root),
+            "moved": len(done),
+            "moves": [{"from": str(a), "to": str(b)} for a, b in done],
+            "backup_id": backup_id,
+        }
+
+    def _move_one(self, src: Path, dst: Path) -> None:
+        """Hard-link then unlink: unlike a rename, it never replaces an existing file."""
+        sfd, dfd = self._open_dir(src.parent), self._open_dir(dst.parent)
+        try:
+            try:
+                os.link(src.name, dst.name, src_dir_fd=sfd, dst_dir_fd=dfd, follow_symlinks=False)
+            except OSError as e:
+                raise FilesError(f"cannot move {src.name}: {e.strerror}") from None
+            os.unlink(src.name, dir_fd=sfd)
+        finally:
+            os.close(sfd)
+            os.close(dfd)
+
+    def _undo_moves(self, root: Path, done: list, made: list[str]) -> tuple[list[str], list[dict]]:
+        restored, skipped = [], []
+        for src, dst in reversed(done):
+            try:
+                if os.path.lexists(src):
+                    raise FilesError("the original place is taken again")
+                st = os.lstat(dst)
+                if not stat.S_ISREG(st.st_mode):
+                    raise FilesError("it is no longer a file")
+                self._move_one(dst, src)
+                restored.append(str(src))
+            except (OSError, FilesError) as e:
+                why = e.strerror if isinstance(e, OSError) else str(e)
+                skipped.append({"path": str(dst), "why": why or "missing"})
+        for name in reversed(made):
+            with contextlib.suppress(OSError):
+                (root / name).rmdir()  # only if empty: the person's files stay
+        return restored, skipped
+
+    def _journal_moves(self, root: Path, done: list, made: list[str]) -> str:
+        self.prune()
+        backup_id = f"{int(self.clock())}{secrets.token_hex(6)}"
+        self.backup_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
+        self.backup_dir.chmod(0o700)
+        folder = self.backup_dir / backup_id
+        folder.mkdir(mode=0o700)
+        meta = {
+            "kind": "moves",
+            "path": str(root),
+            "existed": False,
+            "time": self.clock(),
+            "moves": [[str(a), str(b)] for a, b in done],
+            "made": made,
+        }
+        (folder / "meta.json").write_text(json.dumps(meta), encoding="utf-8")
+        return backup_id
+
+    def _restore_moves(self, path: str, backup_id: str, meta: dict) -> dict:
+        root = self.resolve(path)
+        if root != Path(meta["path"]) or not root.is_dir():
+            raise FilesError(f"backup {backup_id} belongs to another folder")
+        try:
+            done = [(self.resolve(a), self.resolve(b)) for a, b in meta["moves"]]
+            made = [m for m in meta["made"] if isinstance(m, str) and "/" not in m]
+        except (TypeError, ValueError, KeyError):
+            raise FilesError(f"backup {backup_id} is damaged") from None
+        restored, skipped = self._undo_moves(root, done, made)
+        return {"path": str(root), "restored": restored, "skipped": skipped, "undone": backup_id}
+
     @staticmethod
     def _own(path: str, real: Path) -> None:
         """A link is not changed through: the change would land on another file."""
@@ -296,6 +602,8 @@ class Files:
             raise FilesError(
                 f"no backup {backup_id} (backups are kept {self.keep_seconds / 86400:g} days)"
             ) from None
+        if isinstance(meta, dict) and meta.get("kind") == "moves":
+            return self._restore_moves(path, backup_id, meta)
         if (
             not isinstance(meta, dict)
             or not isinstance(meta.get("path"), str)

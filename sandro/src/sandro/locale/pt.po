@@ -847,3 +847,15 @@ msgstr "Alterar se o Gloxi pode usar a internet para o tempo, as notícias ou a 
 
 msgid "See the desktop settings and whether Gloxi may use the internet for weather, news or search"
 msgstr "Ver as definições do ambiente de trabalho e se o Gloxi pode usar a internet para o tempo, as notícias ou a pesquisa"
+
+msgid "Plan how to tidy a folder, without changing anything"
+msgstr "Preparar um plano para arrumar uma pasta, sem alterar nada"
+
+msgid "Move files into subfolders of the same folder"
+msgstr "Mover ficheiros para subpastas da mesma pasta"
+
+msgid "Gloxi planned how to tidy a folder"
+msgstr "O Gloxi planeou como arrumar uma pasta"
+
+msgid "Gloxi moved files into folders"
+msgstr "O Gloxi moveu ficheiros para pastas"

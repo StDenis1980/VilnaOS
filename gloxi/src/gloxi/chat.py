@@ -18,6 +18,7 @@ from gloxi import (
     mail_flow,
     net_live,
     refusals,
+    tidy_flow,
 )
 from gloxi.llm import Message, ModelError, ToolCall
 from gloxi.router import Route, Router, Target
@@ -351,6 +352,15 @@ class Conversation:
                 self.history.append({"role": "assistant", "content": told})
                 yield told
                 return
+        if tools and tidy_flow.wants(tools, text):
+            # "Tidy up Downloads" as fixed steps: plan, tell, move after Sandro asks.
+            flow = tidy_flow.TidyFlow(tools, user_turn=self.user_turn, on_tool=self.on_tool)
+            for piece in flow.run(text):
+                parts.append(piece)
+                yield piece
+            self.history.append(pending)
+            self.history.append({"role": "assistant", "content": "".join(parts)})
+            return
         if tools and mail_flow.wants(tools, text):
             # Milestone В3 as fixed steps: the model only reads and writes.
             flow = mail_flow.MailFlow(

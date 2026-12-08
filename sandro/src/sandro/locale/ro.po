@@ -846,3 +846,15 @@ msgstr "Schimbă dacă Gloxi poate folosi internetul pentru vreme, știri sau c�
 
 msgid "See the desktop settings and whether Gloxi may use the internet for weather, news or search"
 msgstr "Vezi setările desktopului și dacă Gloxi poate folosi internetul pentru vreme, știri sau căutare"
+
+msgid "Plan how to tidy a folder, without changing anything"
+msgstr "Pregătește un plan pentru ordonarea unui dosar, fără a schimba nimic"
+
+msgid "Move files into subfolders of the same folder"
+msgstr "Mută fișiere în subdosare ale aceluiași dosar"
+
+msgid "Gloxi planned how to tidy a folder"
+msgstr "Gloxi a planificat ordonarea unui dosar"
+
+msgid "Gloxi moved files into folders"
+msgstr "Gloxi a mutat fișiere în dosare"

@@ -847,3 +847,15 @@ msgstr "Canviar si Gloxi pot fer servir internet per al temps, les notícies o l
 
 msgid "See the desktop settings and whether Gloxi may use the internet for weather, news or search"
 msgstr "Veure la configuració de l'escriptori i si Gloxi pot fer servir internet per al temps, les notícies o la cerca"
+
+msgid "Plan how to tidy a folder, without changing anything"
+msgstr "Preparar un pla per endreçar una carpeta, sense canviar res"
+
+msgid "Move files into subfolders of the same folder"
+msgstr "Moure fitxers a subcarpetes de la mateixa carpeta"
+
+msgid "Gloxi planned how to tidy a folder"
+msgstr "Gloxi ha planificat com endreçar una carpeta"
+
+msgid "Gloxi moved files into folders"
+msgstr "Gloxi ha mogut fitxers a carpetes"
