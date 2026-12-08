@@ -1,0 +1,94 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Speed test server of Vilna (speed.vilnaos.com) on the Axarnet VPS, in the same
+# k3s as Vilna Chat (Traefik on 80/443, cert-manager issuer letsencrypt-prod).
+# LibreSpeed (LGPL-3.0) in backend mode: only empty.php, garbage.php and
+# getIP.php, no web page, no database, no telemetry, no cookies. The client in
+# mcp/speedtest uses empty.php and garbage.php only.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: speed
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: librespeed
+  namespace: speed
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: librespeed}
+  template:
+    metadata:
+      labels: {app: librespeed}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: librespeed
+          # Pin to a digest after the first pull (install.sh prints it).
+          image: ghcr.io/librespeed/speedtest:latest-alpine
+          env:
+            - {name: MODE, value: backend}
+          ports:
+            - {containerPort: 8080}
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {cpu: "1", memory: 256Mi}
+          readinessProbe:
+            httpGet: {path: /empty.php, port: 8080}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: librespeed
+  namespace: speed
+spec:
+  selector: {app: librespeed}
+  ports:
+    - {port: 80, targetPort: 8080}
+---
+# One address may not turn the server into a free pipe: a test makes about 15
+# requests in 20 seconds; 10 per second with a burst of 40 leaves room for
+# several people behind one router, and 8 requests at once at most.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: limit
+  namespace: speed
+spec:
+  rateLimit:
+    average: 10
+    burst: 40
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: inflight
+  namespace: speed
+spec:
+  inFlightReq:
+    amount: 8
+    sourceCriterion:
+      ipStrategy: {depth: 0}
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: librespeed
+  namespace: speed
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    traefik.ingress.kubernetes.io/router.middlewares: speed-limit@kubernetescrd,speed-inflight@kubernetescrd
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts: [speed.vilnaos.com]
+      secretName: speed-tls
+  rules:
+    - host: speed.vilnaos.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service: {name: librespeed, port: {number: 80}}

@@ -1408,6 +1408,20 @@ msgstr "Žádná data. Přístup k internetu pro tuto relaci není povolen."
 msgid "The internet permission was withdrawn."
 msgstr "Povolení přístupu k internetu bylo odvoláno."
 
+#: src/gloxi/netspeed.py
+msgid "About a minute or less at your speed."
+msgstr "Asi minuta nebo méně při vaší rychlosti."
+
+#: src/gloxi/netspeed.py
+#, python-brace-format
+msgid "About {hours} h at your speed. Consider doing this on a faster network."
+msgstr "Asi {hours} h při vaší rychlosti. Raději to udělejte na rychlejší síti."
+
+#: src/gloxi/netspeed.py
+#, python-brace-format
+msgid "About {minutes} min at your speed."
+msgstr "Asi {minutes} min při vaší rychlosti."
+
 #: src/gloxi/network.py
 msgid "Gloxi checks whether it may reach the internet."
 msgstr "Gloxi ověřuje, zda smí přistupovat k internetu."
