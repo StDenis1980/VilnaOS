@@ -1408,6 +1408,20 @@ msgstr "Nu există date. Accesul la internet nu este permis pentru această sesi
 msgid "The internet permission was withdrawn."
 msgstr "Permisiunea de acces la internet a fost retrasă."
 
+#: src/gloxi/netspeed.py
+msgid "About a minute or less at your speed."
+msgstr "Aproximativ un minut sau mai puțin la viteza ta."
+
+#: src/gloxi/netspeed.py
+#, python-brace-format
+msgid "About {hours} h at your speed. Consider doing this on a faster network."
+msgstr "Aproximativ {hours} h la viteza ta. Mai bine fă asta pe o rețea mai rapidă."
+
+#: src/gloxi/netspeed.py
+#, python-brace-format
+msgid "About {minutes} min at your speed."
+msgstr "Aproximativ {minutes} min la viteza ta."
+
 #: src/gloxi/network.py
 msgid "Gloxi checks whether it may reach the internet."
 msgstr "Gloxi verifică dacă se poate conecta la internet."

@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Manifest for the "speedtest" MCP server (mcp/speedtest, Gloxi 0.2).
+# It measures the speed of the internet: ping, download and upload against one
+# LibreSpeed test server chosen by the system, not by the model. Only test bytes
+# go out, no personal data; up to about 50 MB of traffic. Because it uses the
+# network and the person's data plan, every run is R1 (the person confirms it),
+# and the result is a number from outside, so it taints the conversation.
+# Gloxi offers this operation only when [tools] speedtest is on (off by default).
+tool = "org.vilna.mcp.speedtest"
+description = "Speed of the internet connection"
+
+[launch]
+program = "vilna-mcp-speedtest"
+module = "vilna_mcp_speedtest"
+args = []
+
+[operations.speedtest_run]
+level = "R1"
+summary = "Measure the speed of the internet"
+returns_external = true

@@ -70,6 +70,7 @@ MCP_OPERATION_SOURCES: dict[str, tuple[str, ...]] = {
     "org.vilna.mcp.news": ("mcp/news/src/vilna_mcp_news/server.py",),
     "org.vilna.mcp.weather": ("mcp/weather/src/vilna_mcp_weather/server.py",),
     "org.vilna.mcp.hardware": ("mcp/hardware/src/vilna_mcp_hardware/server.py",),
+    "org.vilna.mcp.speedtest": ("mcp/speedtest/src/vilna_mcp_speedtest/server.py",),
 }
 
 # MCP packages that declare operations but have no security-layer manifest, so

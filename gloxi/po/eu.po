@@ -1409,6 +1409,20 @@ msgstr "Ez dago daturik. Saio honetarako interneterako sarbidea ez dago baimendu
 msgid "The internet permission was withdrawn."
 msgstr "Interneterako sarbide-baimena kendu da."
 
+#: src/gloxi/netspeed.py
+msgid "About a minute or less at your speed."
+msgstr "Gutxi gorabehera minutu bat edo gutxiago zure abiaduran."
+
+#: src/gloxi/netspeed.py
+#, python-brace-format
+msgid "About {hours} h at your speed. Consider doing this on a faster network."
+msgstr "Gutxi gorabehera {hours} ordu zure abiaduran. Hobe da sare azkarrago batean egitea."
+
+#: src/gloxi/netspeed.py
+#, python-brace-format
+msgid "About {minutes} min at your speed."
+msgstr "Gutxi gorabehera {minutes} min zure abiaduran."
+
 #: src/gloxi/network.py
 msgid "Gloxi checks whether it may reach the internet."
 msgstr "Gloxik egiaztatzen du internetera konekta daitekeen."
