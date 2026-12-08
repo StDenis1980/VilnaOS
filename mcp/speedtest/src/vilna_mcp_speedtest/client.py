@@ -17,6 +17,8 @@ from __future__ import annotations
 
 import math
 import os
+import socket
+import ssl
 import statistics
 import time
 import urllib.error
@@ -80,7 +82,7 @@ class UrllibTransport:
         try:
             return self._opener.open(req, timeout=timeout)
         except (urllib.error.URLError, OSError, ValueError) as e:
-            raise SpeedError(type(e).__name__) from e
+            raise SpeedError(failure_reason(e)) from e
 
     def get(self, url: str, *, timeout: float, max_bytes: int) -> int:
         self._check(url)
@@ -111,6 +113,34 @@ class UrllibTransport:
                 resp.read(MAX_PING_BYTES)
             except OSError as e:
                 raise SpeedError(type(e).__name__) from e
+
+
+def failure_reason(e: BaseException) -> str:
+    """Why a request failed, in a few fixed words: ``dns``, ``tls``, ``timeout``, ``connect``,
+    ``http`` or ``other``. A dead DNS and a dead network are different problems."""
+    inner = e.reason if isinstance(e, urllib.error.URLError) else e
+    if isinstance(e, urllib.error.HTTPError):
+        return "http"
+    if isinstance(inner, socket.gaierror):
+        return "dns"
+    if isinstance(inner, TimeoutError | socket.timeout):
+        return "timeout"
+    if isinstance(inner, ssl.SSLError):
+        return "tls"
+    if isinstance(inner, ConnectionError | OSError):
+        return "connect"
+    return "other"
+
+
+REASON_TEXT = {
+    "dns": _("The name of the test server could not be resolved (DNS)."),
+    "connect": _("The test server could not be reached."),
+    "timeout": _("The test server did not answer in time."),
+    "tls": _("The secure connection to the test server failed."),
+    "http": _("The test server refused the request."),
+}
+SLOW_MBIT = 5.0
+FAST_MBIT = 50.0
 
 
 def parse_server(raw: str | None) -> tuple[str, str] | None:
@@ -161,7 +191,7 @@ class Client:
             down_bytes, down_s = self._download(transport, base)
             up_bytes, up_s = self._upload(transport, base)
         except SpeedError as e:
-            out.update(reason=e.reason, message=NO_RESULT)
+            out.update(reason=e.reason, message=REASON_TEXT.get(e.reason, NO_RESULT))
             return out
         down, up = _mbit(down_bytes, down_s), _mbit(up_bytes, up_s)
         if down is None and up is None:
@@ -175,6 +205,10 @@ class Client:
             upload_mbit_s=up,
             data_used_mb=round((down_bytes + up_bytes) / MB, 1),
         )
+        if down is not None:
+            out["quality"] = "slow" if down < SLOW_MBIT else "fast" if down >= FAST_MBIT else "ok"
+            # For the person's questions about how long a download takes.
+            out["minutes_per_100_mb"] = round(100 * 8 / down / 60, 2)
         return out
 
     def _ping(self, transport: Transport, base: str) -> tuple[float, float]:

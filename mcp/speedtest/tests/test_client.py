@@ -111,3 +111,23 @@ def test_the_transport_refuses_any_other_host_and_plain_http():
             t.get(url, timeout=1, max_bytes=10)
         with pytest.raises(SpeedError):
             t.post(url, b"", timeout=1)
+
+
+def test_a_dead_dns_is_told_apart_from_a_dead_network():
+    import socket
+    import urllib.error
+
+    from vilna_mcp_speedtest.client import failure_reason
+
+    assert failure_reason(urllib.error.URLError(socket.gaierror(-2, "no name"))) == "dns"
+    assert failure_reason(urllib.error.URLError(ConnectionRefusedError())) == "connect"
+    assert failure_reason(urllib.error.URLError(TimeoutError())) == "timeout"
+    out, _ = run(fail="dns")
+    assert out["reason"] == "dns" and "DNS" in out["message"]
+
+
+def test_the_result_says_how_long_a_hundred_megabytes_take_and_whether_it_is_slow():
+    slow, _ = run(step=10.0)
+    fast, _ = run(step=0.05)
+    assert slow["quality"] == "slow" and fast["quality"] == "fast"
+    assert slow["minutes_per_100_mb"] > fast["minutes_per_100_mb"] > 0

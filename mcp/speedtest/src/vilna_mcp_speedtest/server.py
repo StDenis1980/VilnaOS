@@ -48,7 +48,11 @@ TOOLS = [
         "Measure the speed of the internet connection: ping, download and upload. "
         "It sends no personal data, only test bytes, to one fixed test server, and "
         "uses up to about 50 MB of traffic. Run it only when the person asks for the "
-        "speed of the internet. Not the same as the link speed to the router.",
+        "speed of the internet. Not the same as the link speed to the router: to tell "
+        "whether a slow internet is the Wi-Fi or the provider, compare download_mbit_s "
+        "with link_speed_mbit of hardware_network. The result has quality (slow, ok, "
+        "fast) and minutes_per_100_mb for how long a download takes. If reason is dns, "
+        "the name of the server could not be resolved: a DNS problem, not a dead network.",
         {},
         [],
         **_READ,
