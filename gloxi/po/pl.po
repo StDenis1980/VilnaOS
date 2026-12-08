@@ -1408,6 +1408,20 @@ msgstr "Brak danych. Dostęp do internetu w tej sesji nie jest dozwolony."
 msgid "The internet permission was withdrawn."
 msgstr "Cofnięto zezwolenie na dostęp do internetu."
 
+#: src/gloxi/netspeed.py
+msgid "About a minute or less at your speed."
+msgstr "Około minuty lub mniej przy twojej prędkości."
+
+#: src/gloxi/netspeed.py
+#, python-brace-format
+msgid "About {hours} h at your speed. Consider doing this on a faster network."
+msgstr "Około {hours} godz. przy twojej prędkości. Lepiej zrobić to w szybszej sieci."
+
+#: src/gloxi/netspeed.py
+#, python-brace-format
+msgid "About {minutes} min at your speed."
+msgstr "Około {minutes} min przy twojej prędkości."
+
 #: src/gloxi/network.py
 msgid "Gloxi checks whether it may reach the internet."
 msgstr "Gloxi sprawdza, czy może łączyć się z internetem."
