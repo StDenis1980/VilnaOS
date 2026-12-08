@@ -24,6 +24,8 @@ from gettext import gettext as _
 from typing import Any, Protocol
 from urllib.parse import quote, urlencode, urljoin, urlsplit, urlunsplit
 
+from vilna_mcp_websearch.sanitize import sanitize_results
+
 SCHEME = "https"
 MAX_BYTES = 512 * 1024
 DEFAULT_TIMEOUT = 10.0
@@ -303,7 +305,9 @@ def parse_results(data: dict[str, Any], limit: int) -> dict[str, Any]:
             snippet = _clip(item.get("snippet"), MAX_SNIPPET) or ""
         engine = _clip(item.get("engine"), MAX_ENGINE) or ""
         out.append({"title": title, "url": url, "snippet": snippet, "engine": engine})
-    return {"available": True, "results": out}
+    # D140: drop internal addresses and tracking, clean the text of what is left.
+    hits = sanitize_results(out)
+    return {"available": True, "results": [hit.as_dict() for hit in hits]}
 
 
 _KNOWN_REASONS = frozenset(
