@@ -957,3 +957,41 @@ disconnect = [
   "deskonekta", "desaktiba", "itzali", "moztu",
   "desligue", "deslig", "desconect", "desativ", "para$", "interromp",
 ]
+
+# Internet speed test (mcp/speedtest). Offered only when [tools] speedtest /
+# GLOXI_SPEEDTEST is on. Every run is R1: the person confirms it first.
+["org.vilna.mcp.speedtest"]
+words = [
+  "інтернет", "швидк", "speedtest",
+  "internet", "speed", "speedtest",
+  "internet", "velocidad", "speedtest",
+  "internet", "predkosc", "speedtest",
+  "internet", "geschwindigkeit", "speedtest",
+  "internet", "vitesse", "speedtest",
+  "internet", "velocita", "speedtest",
+  "internet", "viteza", "speedtest",
+  "internet", "rychlost", "speedtest",
+  "internet", "greit", "speedtest",
+  "internet", "velocitat", "speedtest",
+  "internet", "velocidade", "speedtest",
+  "internet", "abiadura", "speedtest",
+  "internet", "velocidade", "speedtest",
+]
+
+["org.vilna.mcp.speedtest".operations]
+speedtest_run = [
+  "інтернет", "швидк", "speedtest",
+  "internet", "speed", "speedtest",
+  "internet", "velocidad", "speedtest",
+  "internet", "predkosc", "speedtest",
+  "internet", "geschwindigkeit", "speedtest",
+  "internet", "vitesse", "speedtest",
+  "internet", "velocita", "speedtest",
+  "internet", "viteza", "speedtest",
+  "internet", "rychlost", "speedtest",
+  "internet", "greit", "speedtest",
+  "internet", "velocitat", "speedtest",
+  "internet", "velocidade", "speedtest",
+  "internet", "abiadura", "speedtest",
+  "internet", "velocidade", "speedtest",
+]
