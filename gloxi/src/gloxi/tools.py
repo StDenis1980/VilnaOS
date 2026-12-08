@@ -46,6 +46,7 @@ CALENDAR_TOOL = "org.vilna.mcp.calendar"
 NEWS_TOOL = "org.vilna.mcp.news"
 WEATHER_TOOL = "org.vilna.mcp.weather"
 HARDWARE_TOOL = "org.vilna.mcp.hardware"
+REMINDERS_TOOL = "org.vilna.mcp.reminders"
 SETTINGS_TOOL = "org.vilna.mcp.settings"
 SYSTEM_TOOL = "org.vilna.mcp.system"
 ATSPI_TOOL = "org.vilna.mcp.atspi"
@@ -1311,6 +1312,30 @@ def hardware_enabled(env: Mapping[str, str] | None = None) -> bool:
         return False
 
 
+REMINDERS_FLAG_ENV = "GLOXI_REMINDERS"
+
+
+def reminders_enabled(env: Mapping[str, str] | None = None) -> bool:
+    """Whether Gloxi offers the reminders program (off by default).
+
+    ``GLOXI_REMINDERS`` wins when it is set (``1`` / ``true`` / ``yes`` / ``on``);
+    otherwise ``[tools] reminders`` in the config file, which is false if missing
+    or unreadable.
+    """
+    env = os.environ if env is None else env
+    if REMINDERS_FLAG_ENV in env:
+        return str(env[REMINDERS_FLAG_ENV]).strip().lower() in {"1", "true", "yes", "on"}
+    try:
+        from gloxi.config import config_path, load_settings
+
+        path = config_path(env)
+        if not path.is_file():
+            return False
+        return load_settings(path, env).tools_reminders
+    except Exception:
+        return False
+
+
 WEATHER_FLAG_ENV = "GLOXI_WEATHER"
 
 
@@ -1367,6 +1392,8 @@ def _program_operations(listed: Sequence[Any]) -> dict[str, ProgramOperation]:
         if tool == WEATHER_TOOL and not weather_enabled():
             continue
         if tool == HARDWARE_TOOL and not hardware_enabled():
+            continue
+        if tool == REMINDERS_TOOL and not reminders_enabled():
             continue
         only = MODEL_OPERATIONS.get(tool) if _own_tool(tool) else None
         label = _slug(tool.rsplit(".", 1)[-1]) or "program"

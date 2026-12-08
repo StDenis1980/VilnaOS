@@ -1267,6 +1267,7 @@ def test_a_stem_chosen_for_one_message_picks_its_own_program_first(monkeypatch):
     monkeypatch.setenv("GLOXI_WEATHER", "1")
     # Hardware is behind [tools] hardware / GLOXI_HARDWARE, off by default.
     monkeypatch.setenv("GLOXI_HARDWARE", "1")
+    monkeypatch.setenv("GLOXI_REMINDERS", "1")
     for tool in stem_file():
         stems = [w for w in gtools._program_words()[tool][""] if not w.endswith("$")]
         sample = stems[0]
