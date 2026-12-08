@@ -70,7 +70,8 @@ jobs:
             app/io.github.stdenis1980.MistralVibe/x86_64/stable
           flatpak build-update-repo --gpg-sign="$fpr" --gpg-homedir="$GNUPGHOME" \
             --title=Vilna --generate-static-deltas --prune vilna-flatpak/repo
-          refs="$(ostree refs --repo=vilna-flatpak/repo | sort | tr '\n' ' ')"
+          # The appstream refs are the catalogue flatpak adds; only apps are checked.
+          refs="$(ostree refs --repo=vilna-flatpak/repo | grep '^app/' | sort | tr '\n' ' ')"
           echo "refs: $refs"
           test "$refs" = "app/io.github.stdenis1980.Lumo/x86_64/stable app/io.github.stdenis1980.MistralVibe/x86_64/stable " \
             || { echo "::error::Unexpected refs in the repository."; exit 1; }
