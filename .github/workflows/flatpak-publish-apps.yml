@@ -1,0 +1,92 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Publishes only Lumo and Mistral Vibe (the store's AI section; Denys, 2026-12-07)
+# to Vilna's Flatpak repository on bunny.net, without a gloxi-v* tag
+# (flatpak.yml publishes everything, with Gloxi, on that tag).
+# Run by hand ("Run workflow"); the publish job waits for the reviewer of the
+# flatpak-publish environment. Nothing else goes into this repository: no Gloxi,
+# no Tinta Office, no other wrapper. When flatpak.yml publishes the full
+# repository later, it replaces this one and includes both apps.
+name: Flatpak publish apps
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-50
+      options: --privileged
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build the two apps from their pinned sources
+        run: |
+          set -eu
+          flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          for app in lumo/io.github.stdenis1980.Lumo mistral-vibe/io.github.stdenis1980.MistralVibe; do
+            flatpak-builder --disable-rofiles-fuse --install-deps-from=flathub --default-branch=stable \
+              --repo=wrappers-repo --force-clean "wrappers-build" "thirdparty/$app.yml"
+          done
+          tar -cf wrappers-repo.tar wrappers-repo
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wrappers-repo
+          path: wrappers-repo.tar
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: flatpak-publish
+    concurrency: vilna-flatpak-publish
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: wrappers-repo
+      - name: Sign into a Vilna repository with the real key
+        env:
+          REPO_KEY: ${{ secrets.VILNA_FLATPAK_KEY }}
+          REPO_URL: ${{ vars.VILNA_FLATPAK_URL }}
+        run: |
+          set -eu
+          test -n "$REPO_KEY" || { echo "::error::No VILNA_FLATPAK_KEY secret."; exit 1; }
+          test -n "$REPO_URL" || { echo "::error::No VILNA_FLATPAK_URL variable."; exit 1; }
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq flatpak ostree gnupg
+          tar -xf wrappers-repo.tar
+          export GNUPGHOME="$(mktemp -d)"
+          printf '%s\n' "$REPO_KEY" | gpg --batch --import
+          fpr="$(gpg --batch --list-secret-keys --with-colons | awk -F: '/^fpr:/ {print $10; exit}')"
+          gpg --batch --export "$fpr" > vilna-key.gpg
+          mkdir -p vilna-flatpak
+          ostree init --mode=archive-z2 --repo=vilna-flatpak/repo
+          # Only these two refs: nothing else is imported into the repository.
+          flatpak build-commit-from --src-repo=wrappers-repo --gpg-sign="$fpr" --gpg-homedir="$GNUPGHOME" \
+            vilna-flatpak/repo app/io.github.stdenis1980.Lumo/x86_64/stable \
+            app/io.github.stdenis1980.MistralVibe/x86_64/stable
+          flatpak build-update-repo --gpg-sign="$fpr" --gpg-homedir="$GNUPGHOME" \
+            --title=Vilna --generate-static-deltas --prune vilna-flatpak/repo
+          # The appstream refs are the catalogue flatpak adds; only apps are checked.
+          refs="$(ostree refs --repo=vilna-flatpak/repo | grep '^app/' | sort | tr '\n' ' ')"
+          echo "refs: $refs"
+          test "$refs" = "app/io.github.stdenis1980.Lumo/x86_64/stable app/io.github.stdenis1980.MistralVibe/x86_64/stable " \
+            || { echo "::error::Unexpected refs in the repository."; exit 1; }
+          # The .flatpakrepo (the key and address people add); the Gloxi .flatpakref
+          # is not written, as Gloxi is not in this repository yet.
+          python3 gloxi/tools/flatpak_repo.py --key vilna-key.gpg --url "$REPO_URL" --out vilna-flatpak
+          rm -f vilna-flatpak/*.flatpakref
+          ls vilna-flatpak
+      - name: Upload, summary last
+        env:
+          BUNNY_STORAGE_PASSWORD: ${{ secrets.BUNNY_STORAGE_PASSWORD }}
+          ZONE: ${{ vars.BUNNY_STORAGE_ZONE }}
+          ENDPOINT: ${{ vars.BUNNY_STORAGE_ENDPOINT || 'storage.bunnycdn.com' }}
+        run: python3 gloxi/tools/upload_bunny.py vilna-flatpak --zone "$ZONE" --endpoint "$ENDPOINT"

@@ -108,7 +108,8 @@ def extras(
     a reminder. ``help_mode="inline"`` adds Vilna help to questions about Vilna
     (``help_inject``); ``language_hint="inline"`` reminds the model of the
     person's language in any of the 15 (``lang_hint``). The settings turn
-    help on by default (measured 5.12); language_hint stays off in ``[chat]``.
+    both on by default (measured 5.12 and 7.12); Catalan and Valencian get no
+    language reminder (``lang_hint.NOT_REMINDED``).
     """
     if help_mode != "inline" and language_hint != "inline":
         # Small local models drift from Ukrainian into Russian, above all
@@ -122,7 +123,7 @@ def extras(
         if found:
             added.append(found)
     if language_hint == "inline":
-        reminder = lang_hint.hint(lang)
+        reminder = None if lang in lang_hint.NOT_REMINDED else lang_hint.hint(lang)
         if reminder:
             added.append(reminder)
     elif is_ukrainian(text):
