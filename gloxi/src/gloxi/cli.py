@@ -21,7 +21,16 @@ from typing import TextIO
 
 import httpx
 
-from gloxi import __version__, ai_notice, check, crash, lang_hint, net_live, upgrade
+from gloxi import (
+    __version__,
+    ai_notice,
+    check,
+    crash,
+    lang_hint,
+    net_live,
+    netspeed,
+    upgrade,
+)
 from gloxi.backup_intro import BackupIntro, Turn, backup_intro
 from gloxi.chat import Conversation
 from gloxi.config import (
@@ -106,18 +115,25 @@ class NoModel(Exception):
     """The model is needed but missing: declined, failed to download or to start."""
 
 
+def with_eta(text: str, folder, size: int) -> str:
+    """``text`` and, when the person measured the internet today, how long the download takes."""
+    line = netspeed.eta_for(folder, size)
+    return f"{text} {line}" if line else text
+
+
 def model_consent_text(p: Plan) -> str:
-    return _(MODEL_CONSENT).format(
+    text = _(MODEL_CONSENT).format(
         name=p.model.name,
         size=human_size(p.model.size),
         licence=p.model.licence,
         source=_(p.model.source),
         folder=p.folder,
     )
+    return with_eta(text, p.folder, p.model.size)
 
 
 def upgrade_consent_text(folder, expected: float, model: ModelFile = LARGE_MODEL) -> str:
-    return _(UPGRADE_CONSENT).format(
+    text = _(UPGRADE_CONSENT).format(
         name=model.name,
         size=human_size(model.size),
         licence=model.licence,
@@ -125,6 +141,7 @@ def upgrade_consent_text(folder, expected: float, model: ModelFile = LARGE_MODEL
         speed=human_number(expected),
         folder=folder,
     )
+    return with_eta(text, folder, model.size)
 
 
 def human_number(value: float) -> str:
@@ -201,6 +218,17 @@ def _offer_large_model(p, settings, ram, read, out, fetch, measure, machine) -> 
         return
     offer = upgrade.should_offer(p.folder, machine(p.folder, ram))
     if offer is None:
+        return
+    mbit = netspeed.load_measurement(p.folder)
+    if mbit is not None and netspeed.is_slow(mbit):
+        # Not a "no": the question is kept for a start on a faster network.
+        print(
+            _(
+                "The internet is slow now ({speed} Mbit/s, measured today), so Gloxi will offer "
+                "the better model later, on a faster network."
+            ).format(speed=human_number(mbit)),
+            file=out,
+        )
         return
     print(upgrade_consent_text(p.folder, offer.expected, offer.model), file=out)
     try:
@@ -482,6 +510,9 @@ def _translate_model(assume_yes: bool) -> int:
     print(
         f"Translation model: {first.source}, {human_size(tm.TOTAL_SIZE)}, licence {first.licence}."
     )
+    eta = netspeed.eta_for(folder, tm.TOTAL_SIZE)
+    if eta:
+        print(eta)
     if free is not None and free < tm.TOTAL_SIZE * 1.1:
         print(f"Not enough free space: {human_size(free)}.", file=sys.stderr)
         return 1
