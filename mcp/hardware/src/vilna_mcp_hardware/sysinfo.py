@@ -9,7 +9,9 @@ computer name and the user name are never read, so they cannot be shown.
 
 from __future__ import annotations
 
+import os
 import re
+from collections.abc import Callable
 from pathlib import Path
 
 MAX_READ = 64 * 1024
@@ -265,4 +267,137 @@ def network(root: Path) -> dict:
             "not measured: only the speed of the link to the router or the access point is known"
         ),
         "drivers_note": DRIVERS_NOTE,
+    }
+
+
+# -- health: disk, memory, battery -------------------------------------------
+
+REAL_FILESYSTEMS = {"btrfs", "ext4", "ext3", "xfs", "f2fs", "vfat", "exfat", "ntfs3", "ntfs"}
+LOW_DISK_FRACTION = 0.10
+LOW_DISK_GIB = 5.0
+LOW_MEMORY_FRACTION = 0.10
+WORN_BATTERY_PERCENT = 70
+GIB = 1024**3
+
+
+def _meminfo(root: Path) -> dict[str, int]:
+    out: dict[str, int] = {}
+    for line in read(root / "proc/meminfo").splitlines():
+        m = re.match(r"(\w+):\s+(\d+)", line)
+        if m:
+            out[m.group(1)] = int(m.group(2)) * 1024
+    return out
+
+
+def disks(root: Path, statvfs: Callable[[str], os.statvfs_result] = os.statvfs) -> list[dict]:
+    """Free space of the mounted disks (one row per device, the shortest mount point)."""
+    seen: dict[str, str] = {}
+    for line in read(root / "proc/mounts").splitlines():
+        parts = line.split()
+        if len(parts) < 3 or parts[2] not in REAL_FILESYSTEMS:
+            continue
+        device, mount = parts[0], parts[1].replace("\\040", " ")
+        if device not in seen or len(mount) < len(seen[device]):
+            seen[device] = mount
+    rows = []
+    for mount in sorted(seen.values())[:MAX_DEVICES]:
+        try:
+            st = statvfs(mount)
+        except (OSError, ValueError):
+            continue
+        total = st.f_blocks * st.f_frsize
+        free = st.f_bavail * st.f_frsize
+        if total <= 0:
+            continue
+        rows.append(
+            {
+                "mount": mount,
+                "total_gib": round(total / GIB, 1),
+                "free_gib": round(free / GIB, 1),
+                "free_percent": round(100 * free / total),
+            }
+        )
+    return rows
+
+
+def memory_state(root: Path) -> dict:
+    info = _meminfo(root)
+    total = info.get("MemTotal", 0)
+    avail = info.get("MemAvailable", 0)
+    swap = info.get("SwapTotal", 0)
+    swap_used = swap - info.get("SwapFree", swap)
+    out = {
+        "total_gib": round(total / GIB, 1),
+        "available_gib": round(avail / GIB, 1),
+        "available_percent": round(100 * avail / total) if total else 0,
+        "swap_total_gib": round(swap / GIB, 1),
+        "swap_used_gib": round(max(swap_used, 0) / GIB, 1),
+    }
+    for line in read(root / "proc/pressure/memory").splitlines():
+        m = re.match(r"some .*avg10=([0-9.]+)", line)
+        if m:
+            out["waiting_for_memory_percent"] = round(float(m.group(1)))
+    return out
+
+
+def batteries(root: Path) -> list[dict]:
+    rows = []
+    base = root / "sys/class/power_supply"
+    try:
+        names = sorted(p.name for p in base.iterdir() if p.name.startswith("BAT"))
+    except OSError:
+        return rows
+    for name in names[:4]:
+        d = base / name
+        full = read_int(d / "energy_full") or read_int(d / "charge_full")
+        design = read_int(d / "energy_full_design") or read_int(d / "charge_full_design")
+        row: dict = {"status": read(d / "status") or "unknown"}
+        cap = read_int(d / "capacity")
+        if cap is not None:
+            row["charge_percent"] = cap
+        if full and design:
+            row["health_percent"] = min(100, round(100 * full / design))
+        cycles = read_int(d / "cycle_count")
+        if cycles:
+            row["cycles"] = cycles
+        rows.append(row)
+    return rows
+
+
+def uptime_hours(root: Path) -> float | None:
+    try:
+        return round(float(read(root / "proc/uptime").split()[0]) / 3600, 1)
+    except (IndexError, ValueError):
+        return None
+
+
+def health(root: Path, statvfs: Callable[[str], os.statvfs_result] = os.statvfs) -> dict:
+    """Disk space, memory, battery wear and uptime, with the things worth a word.
+
+    ``attention`` lists only what is wrong; an empty list means nothing is.
+    """
+    disk_rows = disks(root, statvfs)
+    mem = memory_state(root)
+    bats = batteries(root)
+    attention = []
+    for d in disk_rows:
+        if d["free_gib"] < LOW_DISK_GIB or d["free_percent"] < LOW_DISK_FRACTION * 100:
+            attention.append({"kind": "disk_almost_full", "mount": d["mount"],
+                              "free_gib": d["free_gib"]})  # fmt: skip
+    if mem["total_gib"] and mem["available_percent"] < LOW_MEMORY_FRACTION * 100:
+        attention.append({"kind": "memory_low", "available_gib": mem["available_gib"]})
+    if mem["swap_total_gib"] and mem["swap_used_gib"] > mem["swap_total_gib"] / 2:
+        attention.append({"kind": "swap_busy", "swap_used_gib": mem["swap_used_gib"]})
+    if mem.get("waiting_for_memory_percent", 0) >= 10:
+        attention.append({"kind": "slow_for_memory", "percent": mem["waiting_for_memory_percent"]})
+    for b in bats:
+        if b.get("health_percent", 100) < WORN_BATTERY_PERCENT:
+            attention.append({"kind": "battery_worn", "health_percent": b["health_percent"]})
+    return {
+        "disks": disk_rows,
+        "memory": mem,
+        "batteries": bats,
+        "uptime_hours": uptime_hours(root),
+        "attention": attention,
+        "not_checked": "services that failed, updates waiting, temperature and fans",
     }

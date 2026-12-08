@@ -61,6 +61,17 @@ TOOLS = [
         [],
         **_READ,
     ),
+    _tool(
+        "hardware_health",
+        "How the computer is doing: free space on the disks, free memory and swap, "
+        "battery wear and charge, hours since the last start, and `attention`, the "
+        "list of what is wrong (empty if nothing). Use it for 'why is it slow', "
+        "'am I running out of space', 'is my battery ok'. It does not look at "
+        "failed services or waiting updates.",
+        {},
+        [],
+        **_READ,
+    ),
 ]
 _SCHEMAS = {t["name"]: t["inputSchema"] for t in TOOLS}
 
@@ -81,6 +92,7 @@ class Server:
         self._handlers: dict[str, Callable[[], dict]] = {
             "hardware_report": lambda: sysinfo.hardware(self.root),
             "hardware_network": lambda: sysinfo.network(self.root),
+            "hardware_health": lambda: sysinfo.health(self.root),
         }
 
     def handle(self, msg: Any) -> dict | None:
