@@ -160,3 +160,30 @@ def test_the_index_goes_before_the_summary_and_a_marker_skips_mirrored_files(too
         "repo/summary.sig",
         "repo/summary",
     ]
+
+
+def test_objects_already_on_the_public_address_are_not_sent_again(tool, repo):
+    asked = []
+
+    def exists(url, size):
+        asked.append((url, size))
+        return "objects/" in url
+
+    sent = []
+    n = tool.upload(
+        repo,
+        "vilna-flatpak",
+        "storage.bunnycdn.com",
+        "secret",
+        skip_at="https://flatpak.example.org/",
+        exists=exists,
+        send=lambda r: sent.append(r.full_url) or 201,
+        sleep=lambda s: None,
+        log=lambda m: None,
+    )
+    assert asked and all(
+        u.startswith("https://flatpak.example.org/repo/objects/") for u, _ in asked
+    )
+    assert not any("/objects/" in u for u in sent)
+    assert sent[-1].endswith("repo/summary")
+    assert n == len(sent)
