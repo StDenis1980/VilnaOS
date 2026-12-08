@@ -336,6 +336,7 @@ def conversation(server: ObedientServer, tools: FakeNewsTools, **kwargs) -> Conv
         tools=tools,
         today=TODAY,
         live_data="off",
+        network_live_data="ask",  # the news function is offered only when the person allows it
         **kwargs,
     )
 
