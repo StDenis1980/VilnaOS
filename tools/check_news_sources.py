@@ -178,7 +178,7 @@ def check_path(path: Path) -> list[Problem]:
     loc = str(path)
     try:
         raw = path.read_bytes()
-    except OSError as exc:
+    except (OSError, ValueError) as exc:
         return [Problem(loc, f"cannot read file: {exc}")]
     problems = check_file_bytes(path, raw)
     if any("UTF-8" in p.message for p in problems):
