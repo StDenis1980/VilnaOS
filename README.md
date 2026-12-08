@@ -14,7 +14,7 @@ Vilna is a free Linux operating system for everyone in Europe, with a built-in A
 *Free as in freedom.*
 
 <p align="center">
-  <img src="docs/images/gloxi-window.png" alt="The Gloxi window (development build): the assistant says at once that it is an AI and can be wrong." width="300">
+  <img src="docs/images/gloxi-window.jpg" alt="The Gloxi window (development build): the assistant says at once that it is an AI and can be wrong." width="600">
 </p>
 
 > **Status: early development.** Nothing has been released yet. The first release, **Gloxi 0.1 preview** for ordinary Linux desktops with GNOME, is planned for the end of January 2027. You can already build and run it from source: see [Getting started](docs/getting-started.md).
