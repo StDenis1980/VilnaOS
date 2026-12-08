@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # The speed test tool for the person with uid %i, started by the
 # system Sandro (50-sandro.rules). It runs as the person and reaches only
-# the one test server named by VILNA_SPEEDTEST_SERVER; the client accepts
+# the one test server named by VILNA_SPEEDTEST_SERVER (default
+# https://speed.vilnaos.com, infra/speedtest; /etc/vilna/speedtest.env overrides); the client accepts
 # only that host, only over https, and refuses redirects.
 [Unit]
 Description=Speed test tool of Sandro for uid %i
@@ -20,6 +21,7 @@ Restart=no
 
 # Sandbox: outbound network is required for the measurement. The client
 # still rejects any other host and anything but https.
+Environment=VILNA_SPEEDTEST_SERVER=https://speed.vilnaos.com
 EnvironmentFile=-/etc/vilna/speedtest.env
 NoNewPrivileges=yes
 ProtectSystem=strict
