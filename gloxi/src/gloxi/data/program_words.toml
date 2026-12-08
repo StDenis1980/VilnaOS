@@ -95,6 +95,39 @@ read_message = [
   "irakur", "ireki", "begira", "azter", "idatzi", "bidali", "jaso",
   "le$", "ler$", "leia", "abre", "abra", "escreveu", "enviou", "recebi",
 ]
+# Sorting the inbox: move to the archive, the bin or spam; mark read or starred.
+move_message = [
+  "архів", "перенес", "перемісти", "спам", "кошик", "розклад", "розбер",
+  "archive", "move$", "spam", "junk", "trash", "bin$", "sort", "tidy",
+  "archiv", "mueve", "mover", "papelera", "basura", "ordena", "clasifica",
+  "archiwiz", "przenies", "przenos", "kosz", "posortuj", "uporzadkuj", "segreg",
+  "archivier", "verschieb", "papierkorb", "sortier", "aufraum",
+  "archiv", "deplac", "corbeille", "pourriel", "trier", "range",
+  "archivi", "sposta", "cestin", "ordina", "smista",
+  "arhiv", "muta$", "gunoi", "cosul", "sorteaz",
+  "archiv", "presun", "kos$", "trid", "uklid",
+  "archyv", "perkel", "siuksl", "rusiuo",
+  "arxiv", "mou$", "moguda", "paperera", "brossa", "classifica",
+  "arquiv", "move$", "mova", "lixo", "papeleira", "clasifica",
+  "artxib", "mugitu", "zakarrontzi", "zabor", "sailkatu", "antolatu",
+  "arquiv", "mov$", "lixeira", "classific", "organiz",
+]
+mark_message = [
+  "познач", "прапор", "зірочк", "прочитан", "непрочитан",
+  "mark", "flag", "star$", "starred", "unread",
+  "marca", "destaca", "estrella", "leido",
+  "oznacz", "flag", "gwiazd", "przeczytan", "nieprzeczytan",
+  "markier", "stern", "gelesen", "ungelesen",
+  "marqu", "drapeau", "etoile", "lu$", "nonlu",
+  "segna", "contrassegn", "stella", "letto",
+  "marcheaz", "steag", "citit", "necitit",
+  "oznac", "vlajk", "hvezd", "prectene", "neprectene",
+  "pazymek", "veliav", "zvaigzd", "perskaityt", "neperskaityt",
+  "marca", "estel", "llegit", "senyal",
+  "marca", "estrela", "lido", "bandeira", "assinal",
+  "markatu", "izar", "irakurri", "bandera",
+  "marca", "bandeira", "estrela", "lido", "assinal",
+]
 save_draft = [
   "відповід", "відпиш", "чернет", "підготу", "напиш", "склади",
   "reply", "answer", "respond", "draft", "prepare", "write",

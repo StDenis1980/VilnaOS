@@ -495,8 +495,14 @@ msgstr "Salvarea unui mesaj ca ciornă fără a-l trimite"
 msgid "Send a message"
 msgstr "Trimiterea unui mesaj"
 
-msgid "Remove a draft Gloxi saved"
-msgstr "Eliminarea unei ciorne salvate de Gloxi"
+msgid "Mark a message read or unread, starred or not"
+msgstr "Marcarea unui mesaj ca citit sau necitit, cu sau fără stea"
+
+msgid "Move a message to the archive, bin, spam or another folder"
+msgstr "Mutarea unui mesaj în arhivă, în coșul de gunoi, în spam sau în alt dosar"
+
+msgid "Undo a draft, a move or a mark Gloxi made"
+msgstr "Anularea unei ciorne, a unei mutări sau a unei marcări făcute de Gloxi"
 
 msgid "See whether Gloxi may reach the internet"
 msgstr "Verificarea dacă Gloxi poate accesa internetul"

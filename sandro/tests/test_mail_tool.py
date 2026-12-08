@@ -66,6 +66,8 @@ def test_levels_and_no_module_for_sandro_lite():
         "read_message": Level.R1,
         "save_draft": Level.R2,
         "send": Level.R4,
+        "move_message": Level.R2,
+        "mark_message": Level.R2,
         "restore": Level.R2,
     }
     assert m.operation("send").egress

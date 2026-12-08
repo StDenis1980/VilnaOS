@@ -496,8 +496,14 @@ msgstr "Guardar uma mensagem como rascunho sem a enviar"
 msgid "Send a message"
 msgstr "Enviar uma mensagem"
 
-msgid "Remove a draft Gloxi saved"
-msgstr "Remover um rascunho guardado pelo Gloxi"
+msgid "Mark a message read or unread, starred or not"
+msgstr "Marcar uma mensagem como lida ou não lida, com ou sem estrela"
+
+msgid "Move a message to the archive, bin, spam or another folder"
+msgstr "Mover uma mensagem para o arquivo, o lixo, o spam ou outra pasta"
+
+msgid "Undo a draft, a move or a mark Gloxi made"
+msgstr "Anular um rascunho, uma movimentação ou uma marca feitos pelo Gloxi"
 
 msgid "See whether Gloxi may reach the internet"
 msgstr "Ver se o Gloxi pode aceder à internet"

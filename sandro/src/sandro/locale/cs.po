@@ -495,8 +495,14 @@ msgstr "Uložit zprávu jako koncept bez odeslání"
 msgid "Send a message"
 msgstr "Odeslat zprávu"
 
-msgid "Remove a draft Gloxi saved"
-msgstr "Odstranit koncept, který uložil Gloxi"
+msgid "Mark a message read or unread, starred or not"
+msgstr "Označit zprávu jako přečtenou nebo nepřečtenou, s hvězdičkou nebo bez"
+
+msgid "Move a message to the archive, bin, spam or another folder"
+msgstr "Přesunout zprávu do archivu, koše, spamu nebo jiné složky"
+
+msgid "Undo a draft, a move or a mark Gloxi made"
+msgstr "Vrátit zpět koncept, přesun nebo označení, které provedl Gloxi"
 
 msgid "See whether Gloxi may reach the internet"
 msgstr "Zjistit, zda Gloxi smí na internet"

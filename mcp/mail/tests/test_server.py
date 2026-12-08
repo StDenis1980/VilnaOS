@@ -27,6 +27,8 @@ def test_lists_every_operation():
         "read_message",
         "save_draft",
         "send",
+        "move_message",
+        "mark_message",
         "restore",
     ]
     send = next(t for t in TOOLS if t["name"] == "send")

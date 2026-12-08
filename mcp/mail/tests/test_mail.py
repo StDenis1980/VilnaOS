@@ -267,3 +267,49 @@ def test_sending_a_reply_takes_its_own_draft_out_of_drafts(box):
     with pytest.raises(MailError, match="replaces_draft"):
         box.send(**reply, replaces_draft="<demo2@example.net>")
     assert box.send(**reply, replaces_draft=saved["message_id"])["draft_removed"] is False
+
+
+def _inbox(box):
+    return {m["subject"]: m for m in box.list_messages()["messages"]}
+
+
+def test_move_takes_a_message_out_of_the_inbox_and_undo_returns_it(box):
+    m = _inbox(box)["Lunch on Friday?"]
+    out = box.move_message(m["uid"], "archive", account=DEMO_ACCOUNT)
+    assert out["moved"] and out["to"] == "Archive"
+    assert "Lunch on Friday?" not in _inbox(box)
+    assert box.list_messages(folder="Archive")["messages"][0]["subject"] == "Lunch on Friday?"
+    box.restore(**out["undo_arguments"])
+    assert "Lunch on Friday?" in _inbox(box)
+    assert box.list_messages(folder="Archive")["messages"] == []
+
+
+def test_move_only_goes_to_a_real_folder_never_drafts_or_sent(box):
+    uid = _inbox(box)["This week"]["uid"]
+    for to in ("drafts", "Sent", "nowhere", "", None):
+        with pytest.raises(MailError):
+            box.move_message(uid, to, account=DEMO_ACCOUNT)
+    with pytest.raises(MailError):  # already there
+        box.move_message(uid, "INBOX", account=DEMO_ACCOUNT)
+    assert "This week" in _inbox(box)
+
+
+def test_undoing_a_move_refuses_what_is_not_a_message_id(box):
+    with pytest.raises(MailError):
+        box.restore(account=DEMO_ACCOUNT, folder="Archive", message_id='x" OR ALL', to="INBOX")
+
+
+def test_mark_changes_only_what_is_named_and_hands_back_the_old_marks(box):
+    m = _inbox(box)["Lunch on Friday?"]
+    assert m["unread"] is True
+    out = box.mark_message(m["uid"], account=DEMO_ACCOUNT, read=True, flagged=True)
+    after = _inbox(box)["Lunch on Friday?"]
+    assert after["flagged"] is True and after["unread"] is False
+    assert box.list_messages(unread_only=True)["total"] < box.list_messages()["total"]
+    box.restore(**out["undo_arguments"])
+    assert _inbox(box)["Lunch on Friday?"]["flagged"] is False
+    assert "Lunch on Friday?" in {
+        x["subject"] for x in box.list_messages(unread_only=True)["messages"]
+    }
+    with pytest.raises(MailError):
+        box.mark_message(m["uid"], account=DEMO_ACCOUNT)

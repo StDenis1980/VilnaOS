@@ -475,6 +475,59 @@ class ImapSmtpStore:
                 _ok(conn.uid("EXPUNGE", ",".join(uids)), "remove")
         return True
 
+    def _move_uids(self, conn: imaplib.IMAP4, uids: list[str], target: str) -> None:
+        """Move these UIDs of the selected folder; only them, never other \\Deleted mail."""
+        dest = quote(utf7_encode(target))
+        ids = ",".join(uids)
+        if "MOVE" in conn.capabilities:
+            _ok(conn.uid("MOVE", ids, dest), "move")
+            return
+        if "UIDPLUS" not in conn.capabilities:
+            raise MailError("this mail server cannot move a message safely (no MOVE or UIDPLUS)")
+        _ok(conn.uid("COPY", ids, dest), "move")
+        _ok(conn.uid("STORE", ids, "+FLAGS.SILENT", "(\\Deleted)"), "move")
+        _ok(conn.uid("EXPUNGE", ids), "move")
+
+    def move(self, account: Account, folder: str, uid: int, target: str) -> bool:
+        with self._imap(account) as conn:
+            self._examine(conn, folder, write=True)
+            if not self._has(conn, ["UID", str(uid)]):
+                return False
+            self._move_uids(conn, [str(uid)], target)
+        return True
+
+    def move_by_id(self, account: Account, folder: str, message_id: str, target: str) -> bool:
+        with self._imap(account) as conn:
+            self._examine(conn, folder, write=True)
+            data = _ok(conn.uid("SEARCH", "HEADER", "Message-ID", quote(message_id)), "search")
+            uids = [
+                u.decode()
+                for u in b" ".join(d for d in data if isinstance(d, bytes)).split()
+                if u.isdigit()
+            ]
+            if not uids:
+                return False
+            self._move_uids(conn, uids, target)
+        return True
+
+    @staticmethod
+    def _has(conn: imaplib.IMAP4, keys: list[str]) -> bool:
+        data = _ok(conn.uid("SEARCH", *keys), "search")
+        return bool(b" ".join(d for d in data if isinstance(d, bytes)).split())
+
+    def mark(
+        self, account: Account, folder: str, uid: int, seen: bool | None, flagged: bool | None
+    ) -> bool:
+        with self._imap(account) as conn:
+            self._examine(conn, folder, write=True)
+            if not self._has(conn, ["UID", str(uid)]):
+                return False
+            for flag, on in (("\\Seen", seen), ("\\Flagged", flagged)):
+                if on is not None:
+                    sign = "+FLAGS.SILENT" if on else "-FLAGS.SILENT"
+                    _ok(conn.uid("STORE", str(uid), sign, f"({flag})"), "mark")
+        return True
+
     # -- SMTP --
 
     def send(self, account: Account, raw: bytes, recipients: list[str]) -> list[str]:

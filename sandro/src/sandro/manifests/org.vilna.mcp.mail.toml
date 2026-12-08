@@ -7,10 +7,12 @@
 # 6, 10). A draft is R2: it stays in the person's own Drafts and restore
 # takes it away again. Sending is R4 (permissions.md 4): asked every time,
 # never for the session or for good, with the whole message shown, because
-# the server builds what it sends from exactly those arguments. Nothing can
-# delete, move or forward mail here.
+# the server builds what it sends from exactly those arguments. Sorting the
+# inbox is R2 and undoable: move_message goes to the archive, bin, spam or a
+# folder (never deleted, never to Drafts or Sent) and mark_message sets read
+# and starred; restore puts either back. Nothing can delete or forward mail.
 tool = "org.vilna.mcp.mail"
-description = "The person's mail: read, write drafts, send"
+description = "The person's mail: read, write drafts, sort, send"
 
 # Only the system Sandro starts it: vilna-mcp-mail@<uid>, as the person, with
 # the network (it talks to the mail servers). Sandro-lite has no module to
@@ -52,9 +54,19 @@ level = "R4"
 summary = "Send a message"
 egress = true
 
-# Undoing save_draft. Removing the draft cannot itself be undone, so the
+[operations.move_message]
+level = "R2"
+summary = "Move a message to the archive, bin, spam or another folder"
+undoable = true
+
+[operations.mark_message]
+level = "R2"
+summary = "Mark a message read or unread, starred or not"
+undoable = true
+
+# Undoing save_draft, move_message and mark_message. Removing the draft cannot itself be undone, so the
 # usual modifier makes it R3 (permissions.md 4.2), and it only removes a
 # draft whose message id save_draft made.
 [operations.restore]
 level = "R2"
-summary = "Remove a draft Gloxi saved"
+summary = "Undo a draft, a move or a mark Gloxi made"
