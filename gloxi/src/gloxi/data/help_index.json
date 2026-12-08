@@ -302,57 +302,9 @@
     },
     {
       "heading": "Flatpak",
-      "lang": "cs",
+      "lang": "uk",
       "path": "gloxi/README.md",
       "text": "1. Записати її в `pyproject.toml` (`version = \"0.1.0\"`) і першим `<release>` у `data/io.github.stdenis1980.Gloxi.metainfo.xml` (`version=\"0.1.0\"`, дата, опис англійською й українською). Для попередніх версій у metainfo пишемо `~`: `0.2.0rc1` → `0.2.0~rc1`.\n2. Поставити на main тег `gloxi-v0.1.0` і запушити його.\n\nCI збирає пакет, проганяє ті самі перевірки, що й для PR, а `tools/release.py` звіряє тег, `pyproject.toml` і metainfo. Лише якщо все зійшлося, CI публікує `gloxi.flatpak` і його `gloxi.flatpak.sha256`. До 1.0 кожен випуск позначається як попередній (pre-release). Опис випуску береться з metainfo, тож пишемо його в одному місці."
-    },
-    {
-      "heading": "Голос (кроки 1–2 ADR 0015)",
-      "lang": "cs",
-      "path": "gloxi/README.md",
-      "text": "`~/.var/app/io.github.stdenis1980.Gloxi/data/gloxi/models/voice`). Архіви перевіряються за SHA-256 з `src/gloxi/voice/models.py` і розпаковуються без посилань і шляхів назовні.\n\n| Що | Модель | Розмір | Ліцензія | Автор |\n| --- | --- | --- | --- | --- |\n| Розпізнавання, 25 мов | NVIDIA Parakeet TDT 0.6B v3, int8 | 487 МБ | CC-BY-4.0 | NVIDIA; ONNX — sherpa-onnx |\n| Кінець мовлення | Silero VAD | 1 МБ | MIT | Silero Team |\n| Голос uk | Piper uk_UA ukrainian_tts medium (голос «Микита») | 80 МБ | CC0-1.0 | Rhasspy Piper, NabuCasa voice-datasets |\n| Наголоси uk | словник ukrainian-word-stress 2.1.0 (з PyPI береться лише `stress.trie` і `LICENSE`) | 7 МБ | MIT | lang-uk; наголоси зі «Словників України» УМІФ |\n| Голоси en, es, it, fr | Kokoro-82M v1.0, int8 | 132 МБ | Apache-2.0 | hexgrad; французький голос — SIWIS (CC-BY-4.0) |\n| Решта мов і фонеми для Kokoro | eSpeak NG 1.52 (у пакеті) | — | GPL-3.0-or-later | eSpeak NG |"
-    },
-    {
-      "heading": "Налаштування",
-      "lang": "cs",
-      "path": "gloxi/README.md",
-      "text": "`~/.config/gloxi/config.toml` (необов'язково):\n\n```toml\n[local]\nurl = \"http://127.0.0.1:8080/v1\"\nmodel = \"local\"\ntimeout = 120\n\n[cloud]                      # необов'язково: свій провайдер і свій ключ\nurl = \"https://api.mistral.ai/v1\"\nmodel = \"mistral-small-latest\"\n# api_key = \"...\"            # краще змінна GLOXI_CLOUD_API_KEY\n\n[router]\nmode = \"auto\"                # auto | local | cloud\ncloud_allowed = false        # хмара вимкнена, доки користувач її не ввімкне\nlong_message_chars = 1500    # auto: довші повідомлення йдуть у хмару\nmask_cloud = true            # шлюз приватності: маскувати особисті дані перед хмарою\n```\n\nЗмінні середовища мають пріоритет над файлом: `GLOXI_LOCAL_URL`, `GLOXI_LOCAL_MODEL`, `GLOXI_LOCAL_TIMEOUT`, `GLOXI_CLOUD_URL`, `GLOXI_CLOUD_MODEL`, `GLOXI_CLOUD_API_KEY`, `GLOXI_CLOUD_ALLOWED`, `GLOXI_ROUTER_MODE`, `GLOXI_MASK_CLOUD`."
-    },
-    {
-      "heading": "Flatpak",
-      "lang": "en",
-      "path": "gloxi/README.md",
-      "text": "Маніфест — [`flatpak/io.github.stdenis1980.Gloxi.yml`](flatpak/io.github.stdenis1980.Gloxi.yml): рантайм GNOME, бібліотеки Python у версіях з `uv.lock` (це перевіряє `tests/test_flatpak.py`), сам Gloxi, шлюз приватності, Sandro-lite та інструмент «файли». CI збирає пакет і перевіряє, що він запускається; готовий `gloxi.flatpak` лежить в артефактах запуску.\n\n```sh\nflatpak-builder --user --install --force-clean build flatpak/io.github.stdenis1980.Gloxi.yml\nflatpak run io.github.stdenis1980.Gloxi                      # вікно\nflatpak run --command=gloxi io.github.stdenis1980.Gloxi      # термінал\nflatpak run --command=gloxi io.github.stdenis1980.Gloxi check  # чи потягне залізо; блок для відгуку\n```"
-    },
-    {
-      "heading": "Вікно чату (GTK)",
-      "lang": "en",
-      "path": "gloxi/README.md",
-      "text": "Вікно потребує PyGObject, GTK 4 і libadwaita із системи (у Flatpak вони прийдуть із рантайму GNOME). На Aeon усе ставимо в toolbox, на Fedora чи Ubuntu — прямо в систему:\n\n```sh\n# Fedora / toolbox на Aeon\nsudo dnf install python3-gobject gtk4 libadwaita\n# Ubuntu / Debian\nsudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1\n\ncd gloxi\npython3 -m venv --system-site-packages .venv-gtk\n.venv-gtk/bin/pip install -e ../privacy-gateway -e ../mcp/files -e ../sandro -e \".[tools]\"\n.venv-gtk/bin/gloxi-gtk\n```\n\nЛокальні пакети треба перелічити явно: pip не читає `[tool.uv.sources]` і шукав би їх на PyPI."
-    },
-    {
-      "heading": "Голос (кроки 1–2 ADR 0015)",
-      "lang": "en",
-      "path": "gloxi/README.md",
-      "text": "```sh\nuv sync --extra voice                       # sherpa-onnx; ще потрібні espeak-ng і GStreamer (PyGObject)\nuv run gloxi voice status                   # що завантажено і який голос читає кожну мову\nuv run gloxi voice download                 # спитати й завантажити для мови інтерфейсу\nuv run gloxi voice say \"Привіт, я Gloxi.\"   # прочитати вголос\nuv run gloxi voice listen                   # одна фраза з мікрофона → текст\nuv run gloxi-bench --tasks voice            # 10 мов: озвучити фразу й розпізнати її, WER і швидкість\nGLOXI_VOICE_MODELS=~/.local/share/gloxi/models/voice uv run pytest tests/test_voice.py\n```\n\nКод: `src/gloxi/voice/` (`session.py` — логіка без GTK, `stt.py`, `tts.py`, `audio.py` — мікрофон і динаміки через GStreamer), тести — `tests/test_voice.py`."
-    },
-    {
-      "heading": "Тести і перевірки",
-      "lang": "en",
-      "path": "gloxi/README.md",
-      "text": "```sh\nuv run pytest\nuv run ruff check . && uv run ruff format --check .\npython3 tools/i18n.py check\n```\n\nТести не потребують справжньої моделі: `tests/fake_server.py` імітує API `llama-server`."
-    },
-    {
-      "heading": "Запуск для розробки",
-      "lang": "es",
-      "path": "gloxi/README.md",
-      "text": "Покрокова інструкція для тестувальників — у [`../docs/getting-started.uk.md`](../docs/getting-started.uk.md) ([English](../docs/getting-started.md), [Español](../docs/getting-started.es.md)).\n\nПотрібні Python ≥ 3.11 і [uv](https://docs.astral.sh/uv/).\n\n1. Запустіть локальну модель через [llama.cpp](https://github.com/ggml-org/llama.cpp) ([ADR 0004](../docs/adr/0004-local-model-engine.md)). Підійде будь-яка мала instruct-модель у форматі GGUF. За замірами пропонуємо Qwen3 4B без «роздумів» ([ADR 0008](../docs/adr/0008-default-local-model.md)):\n\n   ```sh\n   llama-server -hf Qwen/Qwen3-4B-GGUF:Q4_K_M --port 8080 -c 4096 \\\n     --chat-template-kwargs '{\"enable_thinking\":false}'\n   ```\n\n2. Поговоріть з Gloxi:\n\n   ```sh\n   cd gloxi\n   uv sync\n   uv run gloxi            # інтерактивний чат: /reset, /backup, /exit\n   uv run gloxi ask \"Що вмієш?\"\n   ```\n\nGloxi говорить з моделлю лише через OpenAI-сумісний API, тож замість `llama-server` можна вказати Ollama чи інший сервер: `--url http://127.0.0.1:11434/v1 --model qwen2.5:1.5b` або змінна `GLOXI_LOCAL_URL`."
-    },
-    {
-      "heading": "Бічна панель (етап A)",
-      "lang": "lt",
-      "path": "gloxi/README.md",
-      "text": "На Wayland програма не може сама стати біля краю чи поверх інших вікон, тому це робить розширення GNOME Shell Vilna ([`../shell-extension/`](../shell-extension/README.md)): Gloxi лише каже йому розмір через D-Bus. Без розширення (Flatpak на іншому Linux) панель має той самий розмір, але місце обирає GNOME, а перемикача «поверх інших вікон» немає. Налаштування панелі лежать у `~/.config/gloxi/window.json` (у Flatpak — `~/.var/app/io.github.stdenis1980.Gloxi/config/gloxi/`). Код: `src/gloxi/gui/panel.py` (логіка без GTK, `tests/test_panel.py`), `src/gloxi/gui/shell.py` (D-Bus)."
     },
     {
       "heading": "Flatpak",
@@ -365,6 +317,12 @@
       "lang": "uk",
       "path": "gloxi/README.md",
       "text": "Іконка тимчасова (знак Vilna).\n\n**Сховище Flatpak Vilna** ([ADR 0024](../docs/adr/0024-vilna-flatpak-repository.md)). На Flathub Gloxi не подаємо: Flathub не приймає маніфестів і подань, зроблених AI. Замість цього CI імпортує той самий перевірений `gloxi.flatpak` у власне сховище OSTree, підписує його ключем GPG Vilna, а `tools/flatpak_repo.py` пише `io.github.stdenis1980.Gloxi.flatpakref` (встановити одним клацанням) і `vilna.flatpakrepo` (додати сховище). На кожному PR CI проходить увесь шлях з одноразовим ключем: сховище → `.flatpakref` → встановлення з перевіркою підпису → запуск. Справжнє сховище збирається лише за тегом, якщо в репозиторії є секрет `VILNA_FLATPAK_KEY` і змінна `VILNA_FLATPAK_URL`, і лежить в артефактах запуску; на bunny.net (`flatpak.vilnaos.com`) його викладає крок `publish` (`tools/upload_bunny.py`), лише коли Denys увімкнув змінну `VILNA_FLATPAK_PUBLISH` і схвалив запуск у середовищі `flatpak-publish`. Налаштування bunny.net — в ADR 0024.\n\n**Випуск.** Пакет для тестувальників виходить на GitHub Releases. Щоб випустити версію:"
+    },
+    {
+      "heading": "Flatpak",
+      "lang": "uk",
+      "path": "gloxi/README.md",
+      "text": "Маніфест — [`flatpak/io.github.stdenis1980.Gloxi.yml`](flatpak/io.github.stdenis1980.Gloxi.yml): рантайм GNOME, бібліотеки Python у версіях з `uv.lock` (це перевіряє `tests/test_flatpak.py`), сам Gloxi, шлюз приватності, Sandro-lite та інструмент «файли». CI збирає пакет і перевіряє, що він запускається; готовий `gloxi.flatpak` лежить в артефактах запуску.\n\n```sh\nflatpak-builder --user --install --force-clean build flatpak/io.github.stdenis1980.Gloxi.yml\nflatpak run io.github.stdenis1980.Gloxi                      # вікно\nflatpak run --command=gloxi io.github.stdenis1980.Gloxi      # термінал\nflatpak run --command=gloxi io.github.stdenis1980.Gloxi check  # чи потягне залізо; блок для відгуку\n```"
     },
     {
       "heading": "Flatpak",
@@ -391,6 +349,12 @@
       "text": "Вікно Gloxi — бічна панель біля правого краю екрана ([план вікна](https://claude.ai/artifact/LC8CETBDgTmYEHvt8fVADJ), рішення Denys від 2 листопада 2026). Кнопка з панеллю в заголовку відкриває розмір і вигляд:\n\n- **Розмір:** «Мала» (сова, останні 2–3 рядки чату й поле введення, унизу праворуч), «1/6» і «1/3» ширини екрана на всю висоту; Ctrl+1, Ctrl+2, Ctrl+3. Якщо потягнути за край, Gloxi запам'ятає власний розмір людини.\n- **Напівпрозора** (за замовчуванням увімкнено, тло непрозоре на 80 %, повзунок від 40 до 100 %). Бульбашки повідомлень лишаються непрозорими, тож текст читається на будь-яких шпалерах. За високого контрасту прозорість вимикається сама.\n- **Поверх інших вікон** (за замовчуванням увімкнено).\n- **Сова** в заголовку показує стан: готовий, слухає (фокус у полі введення або відкритий мікрофон), міркує, відповідає, чекає на людину (золота мітка), помилка (червона мітка). Стан дублюється підказкою і для читачів екрана; анімація вимикається разом із системним «Зменшити анімацію»."
     },
     {
+      "heading": "Бічна панель (етап A)",
+      "lang": "uk",
+      "path": "gloxi/README.md",
+      "text": "На Wayland програма не може сама стати біля краю чи поверх інших вікон, тому це робить розширення GNOME Shell Vilna ([`../shell-extension/`](../shell-extension/README.md)): Gloxi лише каже йому розмір через D-Bus. Без розширення (Flatpak на іншому Linux) панель має той самий розмір, але місце обирає GNOME, а перемикача «поверх інших вікон» немає. Налаштування панелі лежать у `~/.config/gloxi/window.json` (у Flatpak — `~/.var/app/io.github.stdenis1980.Gloxi/config/gloxi/`). Код: `src/gloxi/gui/panel.py` (логіка без GTK, `tests/test_panel.py`), `src/gloxi/gui/shell.py` (D-Bus)."
+    },
+    {
       "heading": "Відгуки й звіти про збої",
       "lang": "uk",
       "path": "gloxi/README.md",
@@ -401,6 +365,12 @@
       "lang": "uk",
       "path": "gloxi/README.md",
       "text": "Якщо Gloxi падає з необробленою помилкою (у будь-якому потоці), він пише короткий звіт у `~/.local/state/gloxi/crashes/` (у Flatpak — у `~/.var/app/io.github.stdenis1980.Gloxi/.local/state/`): версія, тип помилки і рядки traceback лише з `gloxi`, `sandro`, `privacy_gateway`, без тексту помилки й повних шляхів (`src/gloxi/crash.py`). Звіт нікуди не йде; `/feedback` протягом тижня пропонує його додати. Зберігаються останні 10."
+    },
+    {
+      "heading": "Вікно чату (GTK)",
+      "lang": "uk",
+      "path": "gloxi/README.md",
+      "text": "Вікно потребує PyGObject, GTK 4 і libadwaita із системи (у Flatpak вони прийдуть із рантайму GNOME). На Aeon усе ставимо в toolbox, на Fedora чи Ubuntu — прямо в систему:\n\n```sh\n# Fedora / toolbox на Aeon\nsudo dnf install python3-gobject gtk4 libadwaita\n# Ubuntu / Debian\nsudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1\n\ncd gloxi\npython3 -m venv --system-site-packages .venv-gtk\n.venv-gtk/bin/pip install -e ../privacy-gateway -e ../mcp/files -e ../sandro -e \".[tools]\"\n.venv-gtk/bin/gloxi-gtk\n```\n\nЛокальні пакети треба перелічити явно: pip не читає `[tool.uv.sources]` і шукав би їх на PyPI."
     },
     {
       "heading": "Вікно чату (GTK)",
@@ -424,6 +394,18 @@
       "heading": "Голос (кроки 1–2 ADR 0015)",
       "lang": "uk",
       "path": "gloxi/README.md",
+      "text": "```sh\nuv sync --extra voice                       # sherpa-onnx; ще потрібні espeak-ng і GStreamer (PyGObject)\nuv run gloxi voice status                   # що завантажено і який голос читає кожну мову\nuv run gloxi voice download                 # спитати й завантажити для мови інтерфейсу\nuv run gloxi voice say \"Привіт, я Gloxi.\"   # прочитати вголос\nuv run gloxi voice listen                   # одна фраза з мікрофона → текст\nuv run gloxi-bench --tasks voice            # 10 мов: озвучити фразу й розпізнати її, WER і швидкість\nGLOXI_VOICE_MODELS=~/.local/share/gloxi/models/voice uv run pytest tests/test_voice.py\n```\n\nКод: `src/gloxi/voice/` (`session.py` — логіка без GTK, `stt.py`, `tts.py`, `audio.py` — мікрофон і динаміки через GStreamer), тести — `tests/test_voice.py`."
+    },
+    {
+      "heading": "Голос (кроки 1–2 ADR 0015)",
+      "lang": "uk",
+      "path": "gloxi/README.md",
+      "text": "`~/.var/app/io.github.stdenis1980.Gloxi/data/gloxi/models/voice`). Архіви перевіряються за SHA-256 з `src/gloxi/voice/models.py` і розпаковуються без посилань і шляхів назовні.\n\n| Що | Модель | Розмір | Ліцензія | Автор |\n| --- | --- | --- | --- | --- |\n| Розпізнавання, 25 мов | NVIDIA Parakeet TDT 0.6B v3, int8 | 487 МБ | CC-BY-4.0 | NVIDIA; ONNX — sherpa-onnx |\n| Кінець мовлення | Silero VAD | 1 МБ | MIT | Silero Team |\n| Голос uk | Piper uk_UA ukrainian_tts medium (голос «Микита») | 80 МБ | CC0-1.0 | Rhasspy Piper, NabuCasa voice-datasets |\n| Наголоси uk | словник ukrainian-word-stress 2.1.0 (з PyPI береться лише `stress.trie` і `LICENSE`) | 7 МБ | MIT | lang-uk; наголоси зі «Словників України» УМІФ |\n| Голоси en, es, it, fr | Kokoro-82M v1.0, int8 | 132 МБ | Apache-2.0 | hexgrad; французький голос — SIWIS (CC-BY-4.0) |\n| Решта мов і фонеми для Kokoro | eSpeak NG 1.52 (у пакеті) | — | GPL-3.0-or-later | eSpeak NG |"
+    },
+    {
+      "heading": "Голос (кроки 1–2 ADR 0015)",
+      "lang": "uk",
+      "path": "gloxi/README.md",
       "text": "Для української людина завантажує ≈575 МБ, для англійської, іспанської, італійської, французької ≈620 МБ, для решти мов ≈488 МБ: польську, німецьку, чеську, румунську й литовську читає eSpeak NG. Голоси Piper для цих мов (і литовський ingute) дотреновано з en_US-lessac, яку ADR 0015 (розд. 2.1) не дозволяє, а RHVoice sherpa-onnx не читає; голоси, навчені з нуля, — окремий крок.\n\nУкраїнський голос читає літери й сам угадує наголос. Словник наголосів ставить знак наголосу (U+0301) після наголошеної голосної в кожному відомому слові (`src/gloxi/voice/stress.py`, читає його marisa-trie); слово, у якому наголос залежить від значення («замок», «руки»), лишається без знака. Словника немає ні у Flatpak, ні в образі: Gloxi завантажує його з PyPI разом з українським голосом, після тієї самої згоди. Без нього Gloxi читає, як і раніше."
     },
     {
@@ -431,6 +413,12 @@
       "lang": "uk",
       "path": "gloxi/README.md",
       "text": "`gloxi-bench` проганяє набір із 30 тестових команд через локальну модель і пише звіт: скільки пройдено, швидкість, пам'ять сервера моделі. Як запускати і як обираємо модель за замовчуванням — у [`../docs/benchmarks.md`](../docs/benchmarks.md).\n\n`gloxi-bench --tasks mail` (пункт 31 альфи) проганяє сценарій «прочитай лист → створи подію → підготуй відповідь» десятьма мовами через справжню розмову Gloxi з локальною моделлю. Замість Sandro стоїть заглушка (`src/gloxi/bench/mail_scenario.py`): вона показує програми Vilna з їхніх маніфестів, відповідає як сервери пошти й календаря на вигаданий лист (у вхідних він другий із трьох, тож модель має його обрати) і на кожне надсилання каже «ні». Перевіряє: знайшла лист, прочитала, додала подію на 27.11 о 15:00, зберегла чернетку відправниці мовою листа, нічого не надсилала, відповіла людині її мовою. `--only uk,lt` — лише ці мови, `--both` — ще й другий спосіб запитати. Потрібен extra `tools` (Sandro)."
+    },
+    {
+      "heading": "Запуск для розробки",
+      "lang": "uk",
+      "path": "gloxi/README.md",
+      "text": "Покрокова інструкція для тестувальників — у [`../docs/getting-started.uk.md`](../docs/getting-started.uk.md) ([English](../docs/getting-started.md), [Español](../docs/getting-started.es.md)).\n\nПотрібні Python ≥ 3.11 і [uv](https://docs.astral.sh/uv/).\n\n1. Запустіть локальну модель через [llama.cpp](https://github.com/ggml-org/llama.cpp) ([ADR 0004](../docs/adr/0004-local-model-engine.md)). Підійде будь-яка мала instruct-модель у форматі GGUF. За замірами пропонуємо Qwen3 4B без «роздумів» ([ADR 0008](../docs/adr/0008-default-local-model.md)):\n\n   ```sh\n   llama-server -hf Qwen/Qwen3-4B-GGUF:Q4_K_M --port 8080 -c 4096 \\\n     --chat-template-kwargs '{\"enable_thinking\":false}'\n   ```\n\n2. Поговоріть з Gloxi:\n\n   ```sh\n   cd gloxi\n   uv sync\n   uv run gloxi            # інтерактивний чат: /reset, /backup, /exit\n   uv run gloxi ask \"Що вмієш?\"\n   ```\n\nGloxi говорить з моделлю лише через OpenAI-сумісний API, тож замість `llama-server` можна вказати Ollama чи інший сервер: `--url http://127.0.0.1:11434/v1 --model qwen2.5:1.5b` або змінна `GLOXI_LOCAL_URL`."
     },
     {
       "heading": "Копії: перша розмова",
@@ -451,6 +439,12 @@
       "text": "Рядки інтерфейсу пишемо англійською в коді й перекладаємо через gettext (домен `gloxi`, [ADR 0009](../docs/adr/0009-languages.md)). Мову Gloxi бере з системи (`LANGUAGE`, `LANG`), як і всі застосунки GNOME; спробувати можна так: `LANGUAGE=uk uv run gloxi`.\n\n- `po/gloxi.pot` — усі рядки; `po/<мова>.po` — переклади для 15 основних мов (uk, en як мова коду, es, pl, de, fr, it, ro, cs, lt, ca, ca@valencia, gl, eu, pt; останні п'ять ще не вичитані носіями й мають у заголовку `X-Vilna-Review`). Їх можна редагувати в Poedit, згодом — у Weblate.\n- У Gloxi 0.1 повна українська; каталоги інших мов уже заведено, перекладаємо поступово. З альфи всі основні мови мають бути повними.\n- Новий рядок у коді: `_(\"...\")` там, де текст показуємо, або `N_(\"...\")` для сталих. Потім:\n\n  ```sh\n  python3 tools/i18n.py update    # оновити .pot і всі .po\n  python3 tools/i18n.py compile   # зібрати .mo в src/gloxi/locale\n  python3 tools/i18n.py check     # те саме перевіряє CI\n  ```\n\n  Плейсхолдери на кшталт `{host}` у перекладі мають лишатися такими самими: `check` це перевіряє."
     },
     {
+      "heading": "Налаштування",
+      "lang": "uk",
+      "path": "gloxi/README.md",
+      "text": "`~/.config/gloxi/config.toml` (необов'язково):\n\n```toml\n[local]\nurl = \"http://127.0.0.1:8080/v1\"\nmodel = \"local\"\ntimeout = 120\n\n[cloud]                      # необов'язково: свій провайдер і свій ключ\nurl = \"https://api.mistral.ai/v1\"\nmodel = \"mistral-small-latest\"\n# api_key = \"...\"            # краще змінна GLOXI_CLOUD_API_KEY\n\n[router]\nmode = \"auto\"                # auto | local | cloud\ncloud_allowed = false        # хмара вимкнена, доки користувач її не ввімкне\nlong_message_chars = 1500    # auto: довші повідомлення йдуть у хмару\nmask_cloud = true            # шлюз приватності: маскувати особисті дані перед хмарою\n```\n\nЗмінні середовища мають пріоритет над файлом: `GLOXI_LOCAL_URL`, `GLOXI_LOCAL_MODEL`, `GLOXI_LOCAL_TIMEOUT`, `GLOXI_CLOUD_URL`, `GLOXI_CLOUD_MODEL`, `GLOXI_CLOUD_API_KEY`, `GLOXI_CLOUD_ALLOWED`, `GLOXI_ROUTER_MODE`, `GLOXI_MASK_CLOUD`."
+    },
+    {
       "heading": "Стан",
       "lang": "uk",
       "path": "gloxi/README.md",
@@ -469,6 +463,12 @@
       "text": "| Модуль | Що робить |\n| --- | --- |\n| `gloxi/config.py` | Налаштування: типові значення, файл TOML, змінні середовища |\n| `gloxi/engine.py` | Вбудована модель: завантаження за згодою з перевіркою SHA-256, запуск `llama-server` на 127.0.0.1 |\n| `gloxi/upgrade.py` | Тест швидкості і пропозиція більшої моделі на швидких комп'ютерах від 16 ГБ |\n| `gloxi/i18n.py` | Мова інтерфейсу: gettext, каталоги в `gloxi/locale` |\n| `gloxi/llm.py` | Клієнт OpenAI-сумісного API (звичайна і потокова відповідь) — спільний для локальної моделі й хмари |\n| `gloxi/router.py` | Маршрутизатор: куди йде повідомлення (локально чи в хмару) і чому; маскування перед хмарою через `CloudGuard` |\n| `gloxi/privacy.py` | Підключає шлюз приватності (`privacy_gateway.Masker`) до маршрутизатора |\n| `gloxi/chat.py` | Розмова: системна підказка й історія, обрізана до останніх реплік |\n| `gloxi/gui/controller.py` | Логіка вікна без GTK: маршрут, потокова відповідь у фоні, помилки (тестується без дисплея) |\n| `gloxi/gui/window.py` | Вікно GTK 4 / libadwaita і застосунок `io.github.stdenis1980.Gloxi` |\n| `gloxi/gui/panel.py` | Бічна панель без GTK: розміри, збережені налаштування, прозорість, стани сови |\n|"
     },
     {
+      "heading": "Тести і перевірки",
+      "lang": "uk",
+      "path": "gloxi/README.md",
+      "text": "```sh\nuv run pytest\nuv run ruff check . && uv run ruff format --check .\npython3 tools/i18n.py check\n```\n\nТести не потребують справжньої моделі: `tests/fake_server.py` імітує API `llama-server`."
+    },
+    {
       "heading": "Файли через Sandro",
       "lang": "uk",
       "path": "gloxi/README.md",
@@ -478,7 +478,7 @@
       "heading": "Файли через Sandro",
       "lang": "uk",
       "path": "gloxi/README.md",
-      "text": "`text.translate` (попередження погоди) перекладає окрема модель MADLAD-400 3B (Apache-2.0), якщо її завантажено командою `gloxi translate-model` (≈3 ГБ з Hugging Face, `StDenys1980/madlad400-3b-mt-ct2-int8`, фіксована ревізія, SHA-256 кожного файлу) у `~/.local/share/gloxi/models/madlad400-3b-ct2/` і є `ctranslate2` та `sentencepiece`; інакше, і при будь-якій помилці, перекладає чат-модель. За замірами 6.12.2026: 57 з 70 перевірок проти 19–22 у Qwen3 4B, ≈2 с на текст, ≈5,5 ГБ пам'яті; працює в окремому процесі, який сам завершується через 2 хв простою, і не стартує без 8 ГБ вільної пам'яті (тоді перекладає чат-модель). Типово вимкнено.\n\nДля розробки Sandro ставиться разом із Gloxi (`uv sync`), а для пакета — як додаткова залежність `gloxi[tools]`."
+      "text": "`text.translate` (попередження погоди) перекладає окрема модель MADLAD-400 3B (Apache-2.0), якщо її завантажено командою `gloxi translate-model` (≈3 ГБ з Hugging Face, `StDenys1980/madlad400-3b-mt-ct2-int8`, фіксована ревізія, SHA-256 кожного файлу) у `~/.local/share/gloxi/models/madlad400-3b-ct2/` (або встановлено необов'язковий пакет `vilna-model-translate`, що кладе ті самі файли в `/usr/share/vilna/models/madlad400-3b-ct2/`) і встановлено `ctranslate2` та `sentencepiece` (у Tumbleweed: `zypper in python3-ctranslate2 python3-sentencepiece`, Python 3.13 чи 3.14; пакет gloxi лише пропонує їх); інакше, і при будь-якій помилці, перекладає чат-модель. За замірами 6.12.2026: 57 з 70 перевірок проти 19–22 у Qwen3 4B, ≈2 с на текст, ≈5,5 ГБ пам'яті; працює в окремому процесі, який сам завершується через 2 хв простою, і не стартує без 8 ГБ вільної пам'яті (тоді перекладає чат-модель). Типово вимкнено.\n\nДля розробки Sandro ставиться разом із Gloxi (`uv sync`), а для пакета — як додаткова залежність `gloxi[tools]`."
     },
     {
       "heading": "Файли через Sandro",

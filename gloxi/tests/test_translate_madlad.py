@@ -193,3 +193,16 @@ def test_repeats_and_added_text_are_refused():
     assert m.invented("Rain.", "Lluvia " + "intensa y persistente " * 6)
     ok = "Se espera viento fuerte en la costa."
     assert not m.invented("Strong wind expected on the coast.", ok)
+
+
+def test_model_of_the_package_is_found_when_the_person_has_none(tmp_path):
+    from gloxi import translate_madlad as m
+
+    own, system = tmp_path / "own", tmp_path / "system"
+    assert m.model_folder(own, system) == own / m.FOLDER  # nothing yet: where a download goes
+    (system / m.FOLDER).mkdir(parents=True)
+    (system / m.FOLDER / "model.bin").write_bytes(b"x")
+    assert m.model_folder(own, system) == system / m.FOLDER
+    (own / m.FOLDER).mkdir(parents=True)
+    (own / m.FOLDER / "model.bin").write_bytes(b"y")
+    assert m.model_folder(own, system) == own / m.FOLDER

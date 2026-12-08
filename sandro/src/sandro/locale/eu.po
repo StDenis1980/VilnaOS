@@ -841,3 +841,9 @@ msgstr "Kendu hodeiko kontu bat gailu honetatik"
 
 msgid "Clear the cache of cloud files"
 msgstr "Hustu hodeiko fitxategien cachea"
+
+msgid "Change whether Gloxi may use the internet for weather, news or search"
+msgstr "Aldatu Gloxik internet erabil dezakeen eguraldirako, albisteetarako edo bilaketarako"
+
+msgid "See the desktop settings and whether Gloxi may use the internet for weather, news or search"
+msgstr "Ikusi mahaigainaren ezarpenak eta Gloxik internet erabil dezakeen eguraldirako, albisteetarako edo bilaketarako"

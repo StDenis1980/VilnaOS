@@ -22,6 +22,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal
 from gettext import gettext as _
+from pathlib import Path
 from typing import Any, Protocol
 from urllib.parse import parse_qsl, urlencode, urlsplit
 
@@ -361,6 +362,11 @@ class Client:
         timeout: float = DEFAULT_TIMEOUT,
         max_bytes: int = MAX_BYTES,
         resolver: PlaceResolver | None = None,
+        cache: Any = None,
+        use_cache: bool | None = None,
+        permission: bool | Callable[[], bool] = True,
+        network_ok: bool | Callable[[], bool] = True,
+        cache_dir: str | Path | None = None,
     ) -> None:
         if not math.isfinite(timeout) or timeout <= 0 or timeout > 120:
             raise WeatherError("timeout must be a positive number of seconds, at most 120")
@@ -370,6 +376,47 @@ class Client:
         self.timeout = float(timeout)
         self.max_bytes = min(max_bytes, MAX_BYTES)
         self.resolver: PlaceResolver = resolver if resolver is not None else UnresolvedPlace()
+        # D128: the cache is off until the flag is on. Tests inject a cache and a clock.
+        self._maybe_attach_cache(
+            cache=cache,
+            use_cache=use_cache,
+            permission=permission,
+            network_ok=network_ok,
+            cache_dir=cache_dir,
+        )
+
+    def _maybe_attach_cache(
+        self,
+        *,
+        cache: Any,
+        use_cache: bool | None,
+        permission: bool | Callable[[], bool],
+        network_ok: bool | Callable[[], bool],
+        cache_dir: str | Path | None,
+    ) -> None:
+        if use_cache is False:
+            return
+        try:
+            from vilna_mcp_weather import cache as cache_mod
+        except ImportError:
+            return
+        enabled = True if use_cache is True else cache_mod.cache_enabled()
+        if not enabled:
+            return
+        if cache is None:
+            directory = cache_dir if cache_dir is not None else cache_mod.default_cache_dir()
+            cache = cache_mod.WeatherCache(
+                directory,
+                daily_limit=cache_mod.daily_limit_from_sources(),
+            )
+        cache_mod.attach_cache(
+            self,
+            cache,
+            permission=permission,
+            network_ok=network_ok,
+            host=ALLOWED_HOST,
+            enabled=True,
+        )
 
     def resolve(
         self, place: Any = None, latitude: Any = None, longitude: Any = None

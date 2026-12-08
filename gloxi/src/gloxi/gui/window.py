@@ -1420,6 +1420,7 @@ class GloxiApp(Adw.Application):
             language_hint=settings.chat_language_hint,
             remember_refusals=settings.chat_remember_refusals,
             live_data=settings.chat_live_data,
+            network_live_data=settings.network_live_data,
             ui_lang=lang_hint.ui_language(os.environ),
         )
         self._intro = backup_intro(settings.tools_enabled)
@@ -1441,6 +1442,7 @@ class GloxiApp(Adw.Application):
             self._voice = voice_session.VoiceController(window, prefs=voice_session.load_prefs())
             window.enable_voice(self._voice)
         self._model_setup = window.model_setup = ModelSetup(settings, window)
+        window.controller.model_declined = lambda: self._model_setup.declined
         self._model_setup.begin()
         GLib.idle_add(lambda: window.controller.offer_intro() and False)
         return window

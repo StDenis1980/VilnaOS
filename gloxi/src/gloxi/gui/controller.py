@@ -18,11 +18,11 @@ from urllib.parse import urlsplit
 
 import httpx
 
-from gloxi import ai_notice, upgrade
+from gloxi import ai_notice, net_live, upgrade
 from gloxi.backup_intro import BackupIntro, Turn
 from gloxi.chat import Conversation
 from gloxi.cli import model_consent_text, split_command, upgrade_consent_text
-from gloxi.config import Settings
+from gloxi.config import Settings, config_path
 from gloxi.engine import (
     LARGE_MODEL,
     LARGE_MODEL_MIN_RAM,
@@ -166,6 +166,8 @@ class ChatController:
         self.intro = intro
         self.vpn = vpn
         self.busy = False
+        # Set by the window: True once the person said no to the model download.
+        self.model_declined: Callable[[], bool] = lambda: False
         # Gloxi's first message in a conversation says it is an AI (ADR 0033).
         self.disclosed = False
         conversation.on_tool = lambda outcome: show_outcome(view, outcome)
@@ -190,6 +192,8 @@ class ChatController:
             return self.offer_intro(always=True)
         if text == "/vpn":
             return self.offer_vpn(always=True)
+        if text == "/settings" or text.startswith("/settings "):
+            return self._settings_command(text)
         if self.feedback.active:
             self.view.show_user_message(text)
             if text == "/cancel":
@@ -222,6 +226,29 @@ class ChatController:
         mark_answer(self.view, ai_notice.mark(route.target))
         self._first_words()
         self.runner(lambda: self._stream(text, route))
+        return True
+
+    def _settings_command(self, text: str) -> bool:
+        """Show or change [network] live_data (the person's /settings command)."""
+        path = config_path()
+        mode, source = net_live.effective_mode(path)
+
+        def write(new: str) -> None:
+            net_live.write_file_mode(path, new)
+            if source != "env":
+                self.conversation.network_live_data = new
+
+        reply = net_live.settings_command(
+            text,
+            mode=mode,
+            source=source,
+            set_mode=write,
+            env_overrides=source == "env",
+        )
+        self.view.show_user_message(text)
+        self.view.start_answer(_("Gloxi"))
+        self.view.append_answer(reply or "")
+        self.view.finish_answer()
         return True
 
     def offer_intro(self, *, always: bool = False) -> bool:
@@ -359,7 +386,14 @@ class ChatController:
             for piece in self.conversation.ask(text, route):
                 self.view.append_answer(piece)
         except ModelUnavailable:
-            if route.target == "local":
+            if route.target == "local" and self.model_declined():
+                self.view.show_error(
+                    _(
+                        "Gloxi has no language model on this computer, so it cannot answer. "
+                        "Restart Gloxi to be asked about downloading it again."
+                    )
+                )
+            elif route.target == "local":
                 self.view.show_error(
                     _("The local model is not running. Start llama-server and try again.")
                 )
@@ -416,6 +450,7 @@ class ModelSetup:
         self.engine: Engine | None = None
         self._plan: Plan | None = None
         self._cancel = threading.Event()
+        self.declined = False
 
     def begin(self) -> None:
         self.runner(self._look)
@@ -430,8 +465,15 @@ class ModelSetup:
 
     def answer(self, yes: bool) -> None:
         if not yes:
-            self.view.show_note(_("Not downloaded. Gloxi will ask again next time."))
+            self.declined = True
+            self.view.show_note(
+                _(
+                    "Not downloaded. Without the language model Gloxi cannot answer. "
+                    "It will ask again next time."
+                )
+            )
             return
+        self.declined = False
         self.runner(self._download)
 
     def cancel(self) -> None:

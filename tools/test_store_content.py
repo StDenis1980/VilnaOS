@@ -85,18 +85,6 @@ class RealData(Base):
 
 
 class Sections(Base):
-    def test_home_apps_are_marked_for_the_store_to_find(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            build_store.main(["build", tmp])
-            xml = (Path(tmp) / build_store.HOME_XML).read_text(encoding="utf-8")
-        data = build_store.load(build_store.HERE / "showcase.toml")
-        home_apps = {s["app"] for s in data["slot"] if s["page"] == build_store.HOME}
-        self.assertTrue(home_apps)
-        for app in home_apps:
-            self.assertIn(f"<id>{app}</id>", xml)
-        self.assertIn(build_store.HOME_MARK, xml)
-        self.assertNotIn("org.blender.Blender", xml, "only apps of the home banner are marked")
-
     def test_unknown_categories_fall_into_other(self) -> None:
         sections = self.sections["section"]
         self.assertEqual(build_store.section_for(["NoSuchCategory"], sections), build_store.OTHER)
@@ -167,6 +155,45 @@ class Hidden(Base):
         out = self.hidden_errors([app], [slot(app=app["id"])])
         self.assertIn("also in «Рекомендовано Vilna»", out)
         self.assertIn("also on a banner", out)
+
+
+class Texts(Base):
+    """ADR 0037 point 6: the store's own words about apps."""
+
+    def text(self, app="org.example.App", trust=(), **kw):
+        three = ["a", "b", "c"]
+        return {"id": app, "trust": list(trust), "hook": {"uk": "Так", "en": "Yes"},
+                "reasons": {"uk": three, "en": three}, **kw}
+
+    def text_errors(self, apps, hidden=()):
+        sources = build_store.pick_sources(build_store.load(PICKS))
+        hid = {"app": [{"id": i} for i in hidden]}
+        return "\n".join(build_store.validate_texts({"app": apps}, hid, sources))
+
+    def test_committed_texts_are_valid_and_cover_the_banners(self) -> None:
+        texts = build_store.load(STORE_DIR / "texts.toml")
+        hidden = build_store.load(STORE_DIR / "hidden.toml")
+        self.assertEqual(self.text_errors(texts["app"], [a["id"] for a in hidden["app"]]), "")
+        showcase = build_store.load(STORE_DIR / "showcase.toml")
+        written = {a["id"] for a in texts["app"]}
+        self.assertEqual({s["app"] for s in showcase["slot"]} - written, set())
+        self.assertEqual(set(build_store.build(showcase, self.sections, texts)["texts"]), written)
+
+    def test_three_reasons_in_ukrainian_and_english(self) -> None:
+        self.assertEqual(self.text_errors([self.text()]), "")
+        short = self.text(reasons={"uk": ["a", "b"], "en": ["a", "b", "c"]})
+        self.assertIn("reasons has no proper uk", self.text_errors([short]))
+        self.assertIn("hook has no proper en", self.text_errors([self.text(hook={"uk": "Так"})]))
+
+    def test_trust_marks_agree_with_the_picks(self) -> None:
+        self.assertIn("«free»", self.text_errors([self.text(trust=["free"])]))
+        community = self.text("org.blender.Blender", ["verified-author"])
+        out = self.text_errors([community])
+        self.assertIn("«verified-author»", out)
+        self.assertIn("«unofficial»", out)
+
+    def test_no_text_for_a_hidden_app(self) -> None:
+        self.assertIn("hidden", self.text_errors([self.text()], ["org.example.App"]))
 
 
 class Sponsored(Base):

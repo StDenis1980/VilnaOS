@@ -430,7 +430,7 @@ msgstr ""
 msgid "No language model answers at {url}, and Gloxi cannot start one here: it will not be able to answer."
 msgstr "Ez dago {url} helbidean erantzuten duen hizkuntza-eredurik, eta Gloxik ezin du hemen bat abiarazi: ezin izango du erantzun."
 
-#: src/gloxi/cli.py src/gloxi/gui/controller.py
+#: src/gloxi/cli.py
 msgid "Not downloaded. Gloxi will ask again next time."
 msgstr "Ez da deskargatu. Gloxik berriro galdetuko du hurrengoan."
 
@@ -930,6 +930,14 @@ msgstr "Hodeia: {host}, maskaratuta"
 msgid "Cloud: {host}, not masked"
 msgstr "Hodeia: {host}, maskaratu gabe"
 
+#: src/gloxi/gui/controller.py src/gloxi/gui/remote.py
+msgid "Gloxi"
+msgstr "Gloxi"
+
+#: src/gloxi/gui/controller.py
+msgid "Gloxi has no language model on this computer, so it cannot answer. Restart Gloxi to be asked about downloading it again."
+msgstr "Gloxik ez du hizkuntza-eredurik ordenagailu honetan, beraz ezin du erantzun. Berrabiarazi Gloxi, berriro galdetu dezan deskargatu nahi duzun."
+
 #: src/gloxi/gui/controller.py
 msgid "Gloxi, VPN"
 msgstr "Gloxi, VPNa"
@@ -945,6 +953,10 @@ msgstr "Gloxi, iritzia"
 #: src/gloxi/gui/controller.py src/gloxi/gui/remote.py
 msgid "Local"
 msgstr "Tokikoa"
+
+#: src/gloxi/gui/controller.py
+msgid "Not downloaded. Without the language model Gloxi cannot answer. It will ask again next time."
+msgstr "Ez da deskargatu. Hizkuntza-eredurik gabe Gloxik ezin du erantzun. Hurrengoan berriro galdetuko du."
 
 #: src/gloxi/gui/controller.py src/gloxi/gui/remote.py src/gloxi/gui/switcher.py
 msgid "On this computer"
@@ -1001,10 +1013,6 @@ msgstr "Gloxi pentsatzen ari da"
 #: src/gloxi/gui/panel.py
 msgid "Gloxi is waiting for you"
 msgstr "Gloxi zure zain dago"
-
-#: src/gloxi/gui/remote.py
-msgid "Gloxi"
-msgstr "Gloxi"
 
 #: src/gloxi/gui/remote.py
 msgid "Gloxi is not reachable: its service is not running. Try again in a moment."
@@ -1326,6 +1334,80 @@ msgstr "Txatean ez daukat eguraldiaren daturik, beraz esango nukeen edozer asmak
 #, python-brace-format
 msgid "cannot reach the model at {url}: {reason}"
 msgstr "ezin da {url} helbideko eredura iritsi: {reason}"
+
+#: src/gloxi/net_live.py
+msgid "Ask once per session before using the internet for weather, news or search."
+msgstr "Saioko behin galdetu, interneta eguraldirako, albisteetarako edo bilaketarako erabili aurretik."
+
+#: src/gloxi/net_live.py
+#, python-brace-format
+msgid "Current mode: {mode}."
+msgstr "Uneko modua: {mode}."
+
+#: src/gloxi/net_live.py
+msgid "No data — network access is disabled."
+msgstr "Ez dago daturik: sareko sarbidea desgaituta dago."
+
+#: src/gloxi/net_live.py
+msgid "Off. Gloxi will not use the internet for weather, news or search."
+msgstr "Desgaituta. Gloxik ez du interneta erabiliko eguraldirako, albisteetarako edo bilaketarako."
+
+#: src/gloxi/net_live.py
+msgid "The environment variable GLOXI_NETWORK_LIVE still decides the effective mode until it is unset."
+msgstr "GLOXI_NETWORK_LIVE ingurune-aldagaiak erabakitzen du indarreko modua, kendu arte."
+
+#: src/gloxi/net_live.py
+msgid "This comes from the GLOXI_NETWORK_LIVE environment variable."
+msgstr "Hau GLOXI_NETWORK_LIVE ingurune-aldagaitik dator."
+
+#: src/gloxi/net_live.py
+msgid "This comes from the Gloxi configuration file."
+msgstr "Hau Gloxiren konfigurazio-fitxategitik dator."
+
+#: src/gloxi/net_live.py
+msgid "This copy of Gloxi cannot change the setting."
+msgstr "Gloxiren kopia honek ezin du ezarpena aldatu."
+
+#: src/gloxi/net_live.py
+msgid "This is the default."
+msgstr "Hau balio lehenetsia da."
+
+#: src/gloxi/net_live.py
+msgid "Type /settings never or /settings ask to change this. You can also ask Gloxi, or set [network] live_data in the configuration file."
+msgstr "Idatzi /settings never edo /settings ask hau aldatzeko. Gloxiri ere eska diezaiokezu, edo ezarri [network] live_data konfigurazio-fitxategian."
+
+#: src/gloxi/net_live.py
+#, python-brace-format
+msgid "Unknown mode {value}. Use /settings never or /settings ask."
+msgstr "Modu ezezaguna: {value}. Erabili /settings never edo /settings ask."
+
+#: src/gloxi/net_permission.py
+msgid "Internet access for news was allowed."
+msgstr "Albisteentzako interneterako sarbidea baimendu da."
+
+#: src/gloxi/net_permission.py
+msgid "Internet access for weather was allowed."
+msgstr "Eguraldiarentzako interneterako sarbidea baimendu da."
+
+#: src/gloxi/net_permission.py
+msgid "Internet access for web search was allowed."
+msgstr "Web bilaketarako interneterako sarbidea baimendu da."
+
+#: src/gloxi/net_permission.py
+msgid "Internet access was allowed for this session."
+msgstr "Saio honetarako interneterako sarbidea baimendu da."
+
+#: src/gloxi/net_permission.py
+msgid "No data."
+msgstr "Ez dago daturik."
+
+#: src/gloxi/net_permission.py
+msgid "No data. Internet access is not allowed for this session."
+msgstr "Ez dago daturik. Saio honetarako interneterako sarbidea ez dago baimenduta."
+
+#: src/gloxi/net_permission.py
+msgid "The internet permission was withdrawn."
+msgstr "Interneterako sarbide-baimena kendu da."
 
 #: src/gloxi/network.py
 msgid "Gloxi checks whether it may reach the internet."

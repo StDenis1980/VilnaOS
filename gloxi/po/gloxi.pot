@@ -421,7 +421,7 @@ msgstr ""
 msgid "No language model answers at {url}, and Gloxi cannot start one here: it will not be able to answer."
 msgstr ""
 
-#: src/gloxi/cli.py src/gloxi/gui/controller.py
+#: src/gloxi/cli.py
 msgid "Not downloaded. Gloxi will ask again next time."
 msgstr ""
 
@@ -921,6 +921,14 @@ msgstr ""
 msgid "Cloud: {host}, not masked"
 msgstr ""
 
+#: src/gloxi/gui/controller.py src/gloxi/gui/remote.py
+msgid "Gloxi"
+msgstr ""
+
+#: src/gloxi/gui/controller.py
+msgid "Gloxi has no language model on this computer, so it cannot answer. Restart Gloxi to be asked about downloading it again."
+msgstr ""
+
 #: src/gloxi/gui/controller.py
 msgid "Gloxi, VPN"
 msgstr ""
@@ -935,6 +943,10 @@ msgstr ""
 
 #: src/gloxi/gui/controller.py src/gloxi/gui/remote.py
 msgid "Local"
+msgstr ""
+
+#: src/gloxi/gui/controller.py
+msgid "Not downloaded. Without the language model Gloxi cannot answer. It will ask again next time."
 msgstr ""
 
 #: src/gloxi/gui/controller.py src/gloxi/gui/remote.py src/gloxi/gui/switcher.py
@@ -991,10 +1003,6 @@ msgstr ""
 
 #: src/gloxi/gui/panel.py
 msgid "Gloxi is waiting for you"
-msgstr ""
-
-#: src/gloxi/gui/remote.py
-msgid "Gloxi"
 msgstr ""
 
 #: src/gloxi/gui/remote.py
@@ -1316,6 +1324,80 @@ msgstr ""
 #: src/gloxi/llm.py
 #, python-brace-format
 msgid "cannot reach the model at {url}: {reason}"
+msgstr ""
+
+#: src/gloxi/net_live.py
+msgid "Ask once per session before using the internet for weather, news or search."
+msgstr ""
+
+#: src/gloxi/net_live.py
+#, python-brace-format
+msgid "Current mode: {mode}."
+msgstr ""
+
+#: src/gloxi/net_live.py
+msgid "No data — network access is disabled."
+msgstr ""
+
+#: src/gloxi/net_live.py
+msgid "Off. Gloxi will not use the internet for weather, news or search."
+msgstr ""
+
+#: src/gloxi/net_live.py
+msgid "The environment variable GLOXI_NETWORK_LIVE still decides the effective mode until it is unset."
+msgstr ""
+
+#: src/gloxi/net_live.py
+msgid "This comes from the GLOXI_NETWORK_LIVE environment variable."
+msgstr ""
+
+#: src/gloxi/net_live.py
+msgid "This comes from the Gloxi configuration file."
+msgstr ""
+
+#: src/gloxi/net_live.py
+msgid "This copy of Gloxi cannot change the setting."
+msgstr ""
+
+#: src/gloxi/net_live.py
+msgid "This is the default."
+msgstr ""
+
+#: src/gloxi/net_live.py
+msgid "Type /settings never or /settings ask to change this. You can also ask Gloxi, or set [network] live_data in the configuration file."
+msgstr ""
+
+#: src/gloxi/net_live.py
+#, python-brace-format
+msgid "Unknown mode {value}. Use /settings never or /settings ask."
+msgstr ""
+
+#: src/gloxi/net_permission.py
+msgid "Internet access for news was allowed."
+msgstr ""
+
+#: src/gloxi/net_permission.py
+msgid "Internet access for weather was allowed."
+msgstr ""
+
+#: src/gloxi/net_permission.py
+msgid "Internet access for web search was allowed."
+msgstr ""
+
+#: src/gloxi/net_permission.py
+msgid "Internet access was allowed for this session."
+msgstr ""
+
+#: src/gloxi/net_permission.py
+msgid "No data."
+msgstr ""
+
+#: src/gloxi/net_permission.py
+msgid "No data. Internet access is not allowed for this session."
+msgstr ""
+
+#: src/gloxi/net_permission.py
+msgid "The internet permission was withdrawn."
 msgstr ""
 
 #: src/gloxi/network.py
