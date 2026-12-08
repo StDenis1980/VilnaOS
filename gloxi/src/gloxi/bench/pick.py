@@ -67,6 +67,7 @@ MCP_OPERATION_SOURCES: dict[str, tuple[str, ...]] = {
     "org.vilna.mcp.mail": ("mcp/mail/src/vilna_mcp_mail/server.py",),
     "org.vilna.mcp.portals": ("mcp/desktop/src/vilna_mcp_desktop/portals.py",),
     "org.vilna.mcp.settings": ("mcp/settings/src/vilna_mcp_settings/server.py",),
+    "org.vilna.mcp.websearch": ("mcp/websearch/src/vilna_mcp_websearch/server.py",),
     "org.vilna.mcp.news": ("mcp/news/src/vilna_mcp_news/server.py",),
     "org.vilna.mcp.weather": ("mcp/weather/src/vilna_mcp_weather/server.py",),
     "org.vilna.mcp.hardware": ("mcp/hardware/src/vilna_mcp_hardware/server.py",),

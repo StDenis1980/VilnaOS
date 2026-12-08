@@ -43,6 +43,7 @@ from gloxi import compact
 FILES_TOOL = "org.vilna.mcp.files"
 MAIL_TOOL = "org.vilna.mcp.mail"
 CALENDAR_TOOL = "org.vilna.mcp.calendar"
+WEBSEARCH_TOOL = "org.vilna.mcp.websearch"
 NEWS_TOOL = "org.vilna.mcp.news"
 WEATHER_TOOL = "org.vilna.mcp.weather"
 HARDWARE_TOOL = "org.vilna.mcp.hardware"
@@ -1263,6 +1264,30 @@ def _own_tool(tool: Any) -> bool:
     return isinstance(tool, str) and tool.startswith("org.vilna.")
 
 
+WEBSEARCH_FLAG_ENV = "GLOXI_WEBSEARCH"
+
+
+def websearch_enabled(env: Mapping[str, str] | None = None) -> bool:
+    """Whether Gloxi offers the web search program (off by default).
+
+    ``GLOXI_WEBSEARCH`` wins when it is set (``1`` / ``true`` / ``yes`` / ``on``);
+    otherwise ``[tools] websearch`` in the config file, which is false if missing
+    or unreadable.
+    """
+    env = os.environ if env is None else env
+    if WEBSEARCH_FLAG_ENV in env:
+        return str(env[WEBSEARCH_FLAG_ENV]).strip().lower() in {"1", "true", "yes", "on"}
+    try:
+        from gloxi.config import config_path, load_settings
+
+        path = config_path(env)
+        if not path.is_file():
+            return False
+        return load_settings(path, env).tools_websearch
+    except Exception:
+        return False
+
+
 NEWS_FLAG_ENV = "GLOXI_NEWS"
 
 
@@ -1362,6 +1387,8 @@ def _program_operations(listed: Sequence[Any]) -> dict[str, ProgramOperation]:
             continue
         if tool in NOT_GENERIC:
             continue
+        if tool == WEBSEARCH_TOOL and not websearch_enabled():
+            continue
         if tool == NEWS_TOOL and not news_enabled():
             continue
         if tool == WEATHER_TOOL and not weather_enabled():
@@ -1442,7 +1469,8 @@ def _function_name(
     op = _slug(name)
     if not op:
         return None
-    first = (op,) if op == label or op.startswith(f"{label}_") else ()
+    compact = op.replace("_", "")
+    first = (op,) if op == label or op.startswith(f"{label}_") or compact == label else ()
     for candidate in (*first, *(f"{prefix}_{op}" for prefix in (label, _slug(tool)))):
         if (
             len(candidate) <= MAX_FUNCTION_NAME
