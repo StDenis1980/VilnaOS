@@ -134,6 +134,7 @@ ALPHA_ALIASES: tuple[tuple[str, tuple[str | None, ...]], ...] = (
             "vilna-mcp-apps",
             "vilna-mcp-news",
             "vilna-mcp-weather",
+            "vilna-mcp-hardware",
         ),
     ),
     ("копії (restic)", ("vilna-backup",)),
