@@ -1,0 +1,501 @@
+# SPDX-License-Identifier: Apache-2.0
+#
+# Catalog of news sources for vilna-mcp-news (D134).
+# The research table research/gloxi/pohoda-novyny-po-krainakh-2026-12-05.md is
+# not in main; this list was assembled from the outlets' own public pages and
+# live HTTPS feeds (see the delivery notes). It is not a political ranking.
+#
+# type = "public" (public-service media) | "agency" (news agency) | "private"
+# verified = true only when this HTTPS address returned an RSS or Atom document.
+# note describes who controls the outlet, in English (data, not a UI string).
+# Russian and Belarusian outlets, and state propaganda brands, are not listed.
+
+[[sources]]
+id = "suspilne-novyny"
+name = "Suspilne Novyny"
+language = "uk"
+country = "UA"
+url = "https://suspilne.media/rss/all.rss"
+type = "public"
+verified = true
+note = "Public-service news of UA:PBC (Suspilne Movlennia), funded from Ukraine's public budget."
+
+[[sources]]
+id = "ukrainska-pravda"
+name = "Ukrainska Pravda"
+language = "uk"
+country = "UA"
+url = "https://www.pravda.com.ua/rss/"
+type = "private"
+verified = true
+note = "Private independent newspaper (Ukrainska Pravda). Official feed list: /rss-info/."
+
+[[sources]]
+id = "nv-ukraine"
+name = "NV"
+language = "uk"
+country = "UA"
+url = "https://nv.ua/ukr/rss/all.xml"
+type = "private"
+verified = true
+note = "Private news site (New Voice / NV). The homepage advertises this RSS URL."
+
+[[sources]]
+id = "bbc-ukrainian"
+name = "BBC News Ukrainian"
+language = "uk"
+country = "GB"
+url = "https://feeds.bbci.co.uk/ukrainian/rss.xml"
+type = "public"
+verified = true
+note = "BBC World Service Ukrainian service. UK public-service broadcaster, not a Ukrainian state outlet."
+
+[[sources]]
+id = "bbc-news"
+name = "BBC News"
+language = "en"
+country = "GB"
+url = "https://feeds.bbci.co.uk/news/rss.xml"
+type = "public"
+verified = true
+note = "UK public-service news. Listed on the BBC's public news-feeds page as Top Stories."
+
+[[sources]]
+id = "cbc-news"
+name = "CBC News"
+language = "en"
+country = "CA"
+url = "https://www.cbc.ca/webfeed/rss/rss-topstories"
+type = "public"
+verified = true
+note = "Canadian public-service news. Listed on CBC's public RSS index."
+
+[[sources]]
+id = "conversation-europe"
+name = "The Conversation Europe"
+language = "en"
+country = "GB"
+url = "https://theconversation.com/europe/home-page.atom"
+type = "private"
+verified = true
+note = "Not-for-profit academic journalism (The Conversation Trust). Europe edition feed listed on /europe/feeds."
+
+[[sources]]
+id = "eldiario-es"
+name = "elDiario.es"
+language = "es"
+country = "ES"
+url = "https://www.eldiario.es/rss/"
+type = "private"
+verified = true
+note = "Private Spanish news site. The homepage advertises this RSS URL."
+
+[[sources]]
+id = "el-pais"
+name = "El País"
+language = "es"
+country = "ES"
+url = "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/portada"
+type = "private"
+verified = true
+note = "Private newspaper (PRISA group). The homepage advertises this official feeds host."
+
+[[sources]]
+id = "europa-press"
+name = "Europa Press"
+language = "es"
+country = "ES"
+url = "https://www.europapress.es/rss/rss.aspx?ch=94"
+type = "agency"
+verified = true
+note = "Private Spanish news agency (not a state agency). The homepage advertises this RSS URL."
+
+[[sources]]
+id = "wyborcza"
+name = "Gazeta Wyborcza"
+language = "pl"
+country = "PL"
+url = "https://wyborcza.pl/pub/rss/najnowsze_wyborcza.xml"
+type = "private"
+verified = true
+note = "Private newspaper (Agora). The homepage advertises this RSS URL."
+
+[[sources]]
+id = "oko-press"
+name = "OKO.press"
+language = "pl"
+country = "PL"
+url = "https://oko.press/feed"
+type = "private"
+verified = true
+note = "Private foundation-backed investigative newsroom. Official /feed on the publisher's host."
+
+[[sources]]
+id = "tvn24"
+name = "TVN24"
+language = "pl"
+country = "PL"
+url = "https://tvn24.pl/najnowsze.xml"
+type = "private"
+verified = true
+note = "Private TV news channel (TVN). Official host returns a live RSS document at this path."
+
+[[sources]]
+id = "tagesschau"
+name = "tagesschau"
+language = "de"
+country = "DE"
+url = "https://www.tagesschau.de/index~rss2.xml"
+type = "public"
+verified = true
+note = "Public-service news of ARD. The homepage advertises this RSS URL; also listed under /infoservices/."
+
+[[sources]]
+id = "spiegel"
+name = "Der Spiegel"
+language = "de"
+country = "DE"
+url = "https://www.spiegel.de/schlagzeilen/index.rss"
+type = "private"
+verified = true
+note = "Private magazine (Spiegel-Verlag). The homepage advertises this RSS URL."
+
+[[sources]]
+id = "taz"
+name = "taz"
+language = "de"
+country = "DE"
+url = "https://taz.de/rss.xml"
+type = "private"
+verified = true
+note = "Private cooperative newspaper (taz). The homepage advertises this RSS URL."
+
+[[sources]]
+id = "zeit"
+name = "Die Zeit"
+language = "de"
+country = "DE"
+url = "https://newsfeed.zeit.de/index"
+type = "private"
+verified = true
+note = "Private newspaper (Zeitverlag). Official newsfeed host returns a live RSS document."
+
+[[sources]]
+id = "franceinfo"
+name = "franceinfo"
+language = "fr"
+country = "FR"
+url = "https://www.franceinfo.fr/titres.rss"
+type = "public"
+verified = true
+note = "Public-service news brand (France Télévisions / Radio France). Listed on the official /rss/ page."
+
+[[sources]]
+id = "le-monde"
+name = "Le Monde"
+language = "fr"
+country = "FR"
+url = "https://www.lemonde.fr/rss/une.xml"
+type = "private"
+verified = true
+note = "Private newspaper (Groupe Le Monde). The homepage advertises this RSS URL."
+
+[[sources]]
+id = "liberation"
+name = "Libération"
+language = "fr"
+country = "FR"
+url = "https://www.liberation.fr/arc/outboundfeeds/rss/?outputType=xml"
+type = "private"
+verified = true
+note = "Private newspaper. Official host returns a live RSS document; the homepage was not readable here (HTTP 403)."
+
+[[sources]]
+id = "rai-news"
+name = "Rai News"
+language = "it"
+country = "IT"
+url = "https://www.rainews.it/rss/tutti"
+type = "public"
+verified = true
+note = "Public-service news of RAI. The homepage links to /rss; this path on the same host returns the feed."
+
+[[sources]]
+id = "ansa"
+name = "ANSA"
+language = "it"
+country = "IT"
+url = "https://www.ansa.it/sito/ansait_rss.xml"
+type = "agency"
+verified = true
+note = "Italian news agency (cooperative of publishers). Listed on the official ANSA RSS page."
+
+[[sources]]
+id = "open-online"
+name = "Open"
+language = "it"
+country = "IT"
+url = "https://www.open.online/feed/"
+type = "private"
+verified = true
+note = "Private Italian news site. The homepage advertises this RSS URL."
+
+[[sources]]
+id = "internazionale"
+name = "Internazionale"
+language = "it"
+country = "IT"
+url = "https://www.internazionale.it/sitemaps/rss.xml"
+type = "private"
+verified = true
+note = "Private weekly (Internazionale). The homepage advertises this RSS URL."
+
+[[sources]]
+id = "g4media"
+name = "G4Media"
+language = "ro"
+country = "RO"
+url = "https://www.g4media.ro/feed"
+type = "private"
+verified = true
+note = "Private Romanian news site. The homepage advertises this RSS URL."
+
+[[sources]]
+id = "hotnews"
+name = "HotNews"
+language = "ro"
+country = "RO"
+url = "https://hotnews.ro/feed"
+type = "private"
+verified = true
+note = "Private Romanian news site. The homepage advertises this RSS URL."
+
+[[sources]]
+id = "recorder"
+name = "Recorder"
+language = "ro"
+country = "RO"
+url = "https://recorder.ro/feed/"
+type = "private"
+verified = true
+note = "Private Romanian investigative newsroom. The homepage advertises this RSS URL."
+
+[[sources]]
+id = "digi24"
+name = "Digi24"
+language = "ro"
+country = "RO"
+url = "https://www.digi24.ro/rss"
+type = "private"
+verified = true
+note = "Private Romanian TV news channel (Digi). The homepage advertises this RSS URL."
+
+[[sources]]
+id = "ctk-ceskenoviny"
+name = "České noviny"
+language = "cs"
+country = "CZ"
+url = "https://www.ceskenoviny.cz/sluzby/rss/zpravy.php"
+type = "agency"
+verified = true
+note = "News agency ČTK (publicly owned Czech press agency). Listed on the official /rss/ page and the homepage."
+
+[[sources]]
+id = "denik-n"
+name = "Deník N"
+language = "cs"
+country = "CZ"
+url = "https://denikn.cz/feed/"
+type = "private"
+verified = true
+note = "Private Czech newspaper. Official subscription-help page and homepage advertise this RSS URL."
+
+[[sources]]
+id = "irozhlas"
+name = "iROZHLAS"
+language = "cs"
+country = "CZ"
+url = "https://www.irozhlas.cz/rss/irozhlas"
+type = "public"
+verified = true
+note = "Public-service news of Czech Radio. Official host returns a live RSS document; the homepage was not readable here (HTTP 403)."
+
+[[sources]]
+id = "lrt"
+name = "LRT"
+language = "lt"
+country = "LT"
+url = "https://www.lrt.lt/?rss"
+type = "public"
+verified = true
+note = "Public-service news of Lithuanian National Radio and Television. The homepage advertises this RSS URL."
+
+[[sources]]
+id = "fifteen-min"
+name = "15min"
+language = "lt"
+country = "LT"
+url = "https://www.15min.lt/rss"
+type = "private"
+verified = true
+note = "Private Lithuanian news site. The homepage advertises this RSS URL."
+
+[[sources]]
+id = "verslo-zinios"
+name = "Verslo žinios"
+language = "lt"
+country = "LT"
+url = "https://www.vz.lt/rss"
+type = "private"
+verified = true
+note = "Private Lithuanian business daily. The homepage advertises this RSS URL."
+
+[[sources]]
+id = "vilaweb"
+name = "VilaWeb"
+language = "ca"
+country = "ES"
+url = "https://www.vilaweb.cat/feed/"
+type = "private"
+verified = true
+note = "Private Catalan news site. Official /feed on the publisher's host returns a live RSS document."
+
+[[sources]]
+id = "ara"
+name = "Ara"
+language = "ca"
+country = "ES"
+url = "https://www.ara.cat/rss/"
+type = "private"
+verified = true
+note = "Private Catalan newspaper. The homepage advertises this RSS URL."
+
+[[sources]]
+id = "nacio-digital"
+name = "Nació Digital"
+language = "ca"
+country = "ES"
+url = "https://naciodigital.cat/feed_rss/"
+type = "private"
+verified = true
+note = "Private Catalan news site. The homepage advertises this RSS URL."
+
+[[sources]]
+id = "a-punt"
+name = "À Punt"
+language = "ca@valencia"
+country = "ES"
+url = "https://www.apuntmedia.es/rss/"
+type = "public"
+verified = true
+note = "Public-service media of the Valencian Community. The homepage advertises this RSS URL."
+
+[[sources]]
+id = "diari-la-veu"
+name = "Diari La Veu"
+language = "ca@valencia"
+country = "ES"
+url = "https://www.diarilaveu.cat/feed/"
+type = "private"
+verified = true
+note = "Private Valencian-language news site (Diari La Veu del País Valencià). Official /feed on the publisher's host."
+
+[[sources]]
+id = "revista-sao"
+name = "Revista Saó"
+language = "ca@valencia"
+country = "ES"
+url = "https://revistasao.cat/feed/"
+type = "private"
+verified = true
+note = "Private Valencian cultural magazine, not a daily newsroom. The homepage advertises this RSS URL."
+
+[[sources]]
+id = "praza"
+name = "Praza Pública"
+language = "gl"
+country = "ES"
+url = "https://praza.gal/rss/novas"
+type = "private"
+verified = true
+note = "Private Galician news site. The homepage advertises this RSS URL."
+
+[[sources]]
+id = "nos-diario"
+name = "Nós Diario"
+language = "gl"
+country = "ES"
+url = "https://www.nosdiario.gal/rss/"
+type = "private"
+verified = true
+note = "Private Galician newspaper. The homepage advertises this RSS URL."
+
+[[sources]]
+id = "galicia-confidencial"
+name = "Galicia Confidencial"
+language = "gl"
+country = "ES"
+url = "https://www.galiciaconfidencial.com/feed/all"
+type = "private"
+verified = true
+note = "Private Galician news site. The homepage advertises this RSS URL."
+
+[[sources]]
+id = "eitb-albisteak"
+name = "EITB"
+language = "eu"
+country = "ES"
+url = "https://www.eitb.eus/eu/rss/albisteak/"
+type = "public"
+verified = true
+note = "Public-service media of the Basque Autonomous Community. Listed on the official /eu/rss/ page."
+
+[[sources]]
+id = "berria"
+name = "Berria"
+language = "eu"
+country = "ES"
+url = "https://www.berria.eus/uploads/feeds/feed_berria_eu.xml"
+type = "private"
+verified = true
+note = "Private Basque-language newspaper (cooperative). The homepage advertises this RSS URL."
+
+[[sources]]
+id = "argia"
+name = "Argia"
+language = "eu"
+country = "ES"
+url = "https://www.argia.eus/rss/haria"
+type = "private"
+verified = true
+note = "Private Basque-language magazine. Listed on the official /rss page."
+
+[[sources]]
+id = "rtp-noticias"
+name = "RTP Notícias"
+language = "pt"
+country = "PT"
+url = "https://www.rtp.pt/noticias/rss"
+type = "public"
+verified = true
+note = "Public-service news of RTP. Listed on the official /noticias/rss/feeds page."
+
+[[sources]]
+id = "observador"
+name = "Observador"
+language = "pt"
+country = "PT"
+url = "https://observador.pt/feed/"
+type = "private"
+verified = true
+note = "Private Portuguese news site. The homepage advertises this RSS URL."
+
+[[sources]]
+id = "jornal-de-negocios"
+name = "Jornal de Negócios"
+language = "pt"
+country = "PT"
+url = "https://www.jornaldenegocios.pt/rss"
+type = "private"
+verified = true
+note = "Private Portuguese business daily. Official host returns a live RSS document at this path."
