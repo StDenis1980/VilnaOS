@@ -66,16 +66,30 @@ jobs:
           printf '%s\n' "$REPO_KEY" | gpg --batch --import
           fpr="$(gpg --batch --list-secret-keys --with-colons | awk -F: '/^fpr:/ {print $10; exit}')"
           gpg --batch --export "$fpr" > vilna-key.gpg
-          # What is already published stays: its commits are copied with their own
-          # signatures, and only the apps below are added. Clients read the
-          # indexed summary (summary.idx), so it is rebuilt from all refs.
+          # What is already published stays. The summary on the server lists only
+          # what the last run put there, so the apps people already have are
+          # fetched by their commit (the ref files on the server still hold it)
+          # and not by the summary. Clients read the indexed summary
+          # (summary.idx), so it is rebuilt from all refs.
           mkdir -p vilna-flatpak
           ostree init --mode=archive-z2 --repo=vilna-flatpak/repo
           ostree remote add --repo=vilna-flatpak/repo --no-gpg-verify published "$REPO_URL"
-          ostree pull --repo=vilna-flatpak/repo --mirror published
+          for ref in app/io.github.stdenis1980.Gloxi/x86_64/master \
+              app/io.github.stdenis1980.ibercorreo/x86_64/stable \
+              app/io.github.stdenis1980.tintacalculo/x86_64/stable \
+              app/io.github.stdenis1980.tintapdf/x86_64/stable \
+              app/io.github.stdenis1980.tintapresenta/x86_64/stable \
+              app/io.github.stdenis1980.tintatexto/x86_64/stable; do
+            commit="$(curl -fsS "${REPO_URL}refs/heads/$ref" | tr -d '[:space:]')" \
+              || { echo "::error::No ref $ref on the server; refusing to publish without it."; exit 1; }
+            echo "$ref $commit" | grep -Eq ' [0-9a-f]{64}$' \
+              || { echo "::error::Not a commit for $ref."; exit 1; }
+            ostree pull --repo=vilna-flatpak/repo published "$ref@$commit"
+            ostree refs --repo=vilna-flatpak/repo --create="$ref" "$commit"
+          done
           ostree refs --repo=vilna-flatpak/repo | grep '^app/' | sort > refs-before.txt
-          echo "published before:"; cat refs-before.txt
-          test -s refs-before.txt || { echo "::error::The published repository has no apps; refusing to replace it."; exit 1; }
+          echo "kept from the published repository:"; cat refs-before.txt
+          test "$(wc -l < refs-before.txt)" -eq 6 || { echo "::error::Expected 6 published apps."; exit 1; }
           sleep 2
           touch mirrored-marker
           sleep 2
