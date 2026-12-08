@@ -724,7 +724,7 @@ clear_cache = [
 
 ["org.vilna.mcp.websearch"]
 words = [
-  "інтернет", "мереж",
+  "інтернет",
   "internet", "websearch", "web$",
   "internet", "web$",
   "internecie",
