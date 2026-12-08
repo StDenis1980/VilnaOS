@@ -262,7 +262,10 @@ def network(root: Path) -> dict:
     return {
         "adapters": adapters,
         "internet_speed": (
-            "not measured: only the speed of the link to the router or the access point is known"
+            "not measured: only the speed of the link to the router or the access point is "
+            "known. To tell whether a slow internet comes from the Wi-Fi or from the provider, "
+            "compare link_speed_mbit with the download speed of speedtest_run, if the person "
+            "asks for that test"
         ),
         "drivers_note": DRIVERS_NOTE,
     }
