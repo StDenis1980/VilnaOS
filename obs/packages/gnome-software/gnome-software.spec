@@ -168,7 +168,7 @@ grep -q 'vilna_sidebar_setup (shell);' src/gs-shell.c
 grep -q 'vilna_sidebar_sync (shell);' src/gs-shell.c
 # The banners of a section and of the home page read the showcase of the store.
 grep -q 'vilna_showcase_pick (data->apps' src/gs-category-page.c
-grep -q 'vilna_showcase_pick (list, "home"' src/gs-overview-page.c
+grep -q 'vilna_showcase_pick (found, "home"' src/gs-overview-page.c
 grep -q 'id="vilna_sidebar_list"' src/gs-shell.ui
 # The app page shows the texts of the store.
 grep -q 'vilna_showcase_about (self->app)' src/gs-details-page.c
