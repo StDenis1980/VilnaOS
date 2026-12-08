@@ -404,3 +404,27 @@ def test_no_question_when_nothing_stayed_local():
     assert ctl.set_mode("cloud") and ctl.held_back() == 0  # the cloud has seen it already
     conv.reset()
     assert conv.cloud_from == 0 and not conv.sent_to_cloud
+
+
+def test_model_setup_remembers_the_no(tmp_path):
+    setup, _view = _setup(tmp_path, False, [])
+    assert setup.declined is False
+    setup.begin()
+    assert setup.declined is True
+
+
+def test_without_a_model_the_answer_says_why_after_a_no():
+    import httpx
+
+    class Down(FakeLlamaServer):
+        def _handle(self, request):
+            raise httpx.ConnectError("refused", request=request)
+
+    ctl, view, _ = make(Down())
+    ctl.submit("hola")
+    plain = [e[1] for e in view.events if e[0] == "error"]
+    ctl.model_declined = lambda: True
+    ctl.submit("hola")
+    declined = [e[1] for e in view.events if e[0] == "error"][len(plain) :]
+    assert plain and declined and plain[0] != declined[0]
+    assert "no language model" in declined[0]

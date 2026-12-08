@@ -36,7 +36,7 @@ environment variables. The config file lives at
 
     [chat]
     help = "inline"              # inline | off: Vilna help with questions about Vilna
-    language_hint = "off"        # off | inline: remind the model of the person's language
+    language_hint = "inline"     # inline | off: remind the model of the person's language
     remember_refusals = false    # a "no" to an action holds for 3 more messages (D116)
     context_budget = false       # fit history to --ctx-size; off: last DEFAULT_MAX_TURNS
     live_data = "honest"         # honest | off: no weather, rates or news here, so say so
@@ -51,7 +51,7 @@ environment variables. The config file lives at
                                  # until set. env: GLOXI_NETWORK_LIVE
 
     [language]
-    langid = false               # gloxi.langid tells the person's language (D110); off: old guess
+    langid = true                # gloxi.langid tells the person's language (D110); false: old guess
 
     [network]
     session_permission = false   # once-per-session grant for live data (D144); off: unused
@@ -163,9 +163,9 @@ class Settings:
     tools_picker: str = "bm25"
     # calculate, date_math and recipe hints (D121); off until measured.
     tools_own: bool = False
-    # Both off until measured with the model (wave 7): see gloxi.chat.extras.
+    # Both on, measured with the model (5.12 and 7.12): see gloxi.chat.extras.
     chat_help: str = "inline"
-    chat_language_hint: str = "off"
+    chat_language_hint: str = "inline"
     # A "no" in Sandro's window holds for a few messages (gloxi.refusals, D116); off until measured.
     chat_remember_refusals: bool = False
     chat_live_data: str = "honest"
@@ -189,8 +189,8 @@ class Settings:
     start_server: bool = True
     # Once-per-session grant for weather, news and web search (D144); off: unused.
     network_session_permission: bool = False
-    # gloxi.langid instead of the three older guesses (D110); off until measured.
-    langid: bool = False
+    # gloxi.langid instead of the three older guesses (D110); on since 7.12.
+    langid: bool = True
     # Shorter descriptions of program functions for the model (D115); off until measured.
     tools_compact: bool = False
     # Which engine text.translate uses (gloxi.translate_madlad); the chat model by default.
@@ -281,7 +281,7 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
         _get(env, "GLOXI_CHAT_HELP", chat, "help", "inline"), CHAT_HELP_MODES, "help"
     )
     chat_hint = _choice(
-        _get(env, "GLOXI_CHAT_LANGUAGE_HINT", chat, "language_hint", "off"),
+        _get(env, "GLOXI_CHAT_LANGUAGE_HINT", chat, "language_hint", "inline"),
         CHAT_LANGUAGE_HINTS,
         "language_hint",
     )
@@ -335,7 +335,7 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
         chat_context_budget=chat_context_budget,
         network_live_data=network_live_data,
         start_server=_flag(_get(env, "GLOXI_START_SERVER", local, "start_server", True)),
-        langid=_flag(_get(env, "GLOXI_LANGID", language, "langid", False)),
+        langid=_flag(_get(env, "GLOXI_LANGID", language, "langid", True)),
         tools_compact=_flag(_get(env, "GLOXI_TOOLS_COMPACT", tools, "compact", False)),
         translate_engine=_choice(
             _get(env, "GLOXI_TRANSLATE_ENGINE", translate, "engine", "model"),

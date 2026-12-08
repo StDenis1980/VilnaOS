@@ -430,7 +430,7 @@ msgstr ""
 msgid "No language model answers at {url}, and Gloxi cannot start one here: it will not be able to answer."
 msgstr "Ez dago {url} helbidean erantzuten duen hizkuntza-eredurik, eta Gloxik ezin du hemen bat abiarazi: ezin izango du erantzun."
 
-#: src/gloxi/cli.py src/gloxi/gui/controller.py
+#: src/gloxi/cli.py
 msgid "Not downloaded. Gloxi will ask again next time."
 msgstr "Ez da deskargatu. Gloxik berriro galdetuko du hurrengoan."
 
@@ -935,6 +935,10 @@ msgid "Gloxi"
 msgstr "Gloxi"
 
 #: src/gloxi/gui/controller.py
+msgid "Gloxi has no language model on this computer, so it cannot answer. Restart Gloxi to be asked about downloading it again."
+msgstr "Gloxik ez du hizkuntza-eredurik ordenagailu honetan, beraz ezin du erantzun. Berrabiarazi Gloxi, berriro galdetu dezan deskargatu nahi duzun."
+
+#: src/gloxi/gui/controller.py
 msgid "Gloxi, VPN"
 msgstr "Gloxi, VPNa"
 
@@ -949,6 +953,10 @@ msgstr "Gloxi, iritzia"
 #: src/gloxi/gui/controller.py src/gloxi/gui/remote.py
 msgid "Local"
 msgstr "Tokikoa"
+
+#: src/gloxi/gui/controller.py
+msgid "Not downloaded. Without the language model Gloxi cannot answer. It will ask again next time."
+msgstr "Ez da deskargatu. Hizkuntza-eredurik gabe Gloxik ezin du erantzun. Hurrengoan berriro galdetuko du."
 
 #: src/gloxi/gui/controller.py src/gloxi/gui/remote.py src/gloxi/gui/switcher.py
 msgid "On this computer"
