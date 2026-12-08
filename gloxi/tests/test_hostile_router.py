@@ -1263,6 +1263,8 @@ def test_no_two_programs_share_a_program_wide_stem():
 def test_a_stem_chosen_for_one_message_picks_its_own_program_first(monkeypatch):
     # Web search is behind [tools] websearch / GLOXI_WEBSEARCH, off by default (D138).
     monkeypatch.setenv("GLOXI_WEBSEARCH", "1")
+    # News is behind [tools] news / GLOXI_NEWS, off by default (D132).
+    monkeypatch.setenv("GLOXI_NEWS", "1")
     # Weather is behind [tools] weather / GLOXI_WEATHER, off by default (D124).
     monkeypatch.setenv("GLOXI_WEATHER", "1")
     for tool in stem_file():

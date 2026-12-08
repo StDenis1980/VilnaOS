@@ -29,6 +29,7 @@ environment variables. The config file lives at
     enabled = true               # files tool through Sandro, when Sandro is running
     picker = "bm25"              # bm25 (gloxi.toolpick) | stems (the earlier word-stem score)
     websearch = false            # offer mcp/websearch (D138); off until measured
+    news = false                 # offer mcp/news (D132); off until measured
     open_meteo_credit = false    # show Open-Meteo (CC BY 4.0) on weather cards (D129); off
     compact = false              # shorter descriptions of program functions (gloxi.compact, D115)
     own = false                  # calculate, date_math and recipe hints; off until measured
@@ -36,7 +37,7 @@ environment variables. The config file lives at
 
     [chat]
     help = "inline"              # inline | off: Vilna help with questions about Vilna
-    language_hint = "off"        # off | inline: remind the model of the person's language
+    language_hint = "inline"     # inline | off: remind the model of the person's language
     remember_refusals = false    # a "no" to an action holds for 3 more messages (D116)
     context_budget = false       # fit history to --ctx-size; off: last DEFAULT_MAX_TURNS
     live_data = "honest"         # honest | off: no weather, rates or news here, so say so
@@ -51,7 +52,7 @@ environment variables. The config file lives at
                                  # until set. env: GLOXI_NETWORK_LIVE
 
     [language]
-    langid = false               # gloxi.langid tells the person's language (D110); off: old guess
+    langid = true                # gloxi.langid tells the person's language (D110); false: old guess
 
     [network]
     session_permission = false   # once-per-session grant for live data (D144); off: unused
@@ -163,9 +164,9 @@ class Settings:
     tools_picker: str = "bm25"
     # calculate, date_math and recipe hints (D121); off until measured.
     tools_own: bool = False
-    # Both off until measured with the model (wave 7): see gloxi.chat.extras.
+    # Both on, measured with the model (5.12 and 7.12): see gloxi.chat.extras.
     chat_help: str = "inline"
-    chat_language_hint: str = "off"
+    chat_language_hint: str = "inline"
     # A "no" in Sandro's window holds for a few messages (gloxi.refusals, D116); off until measured.
     chat_remember_refusals: bool = False
     chat_live_data: str = "honest"
@@ -178,6 +179,8 @@ class Settings:
     chat_context_budget: bool = False
     # Offer org.vilna.mcp.websearch (D138). Off until measured; GLOXI_WEBSEARCH overrides.
     tools_websearch: bool = False
+    # Offer org.vilna.mcp.news (D132). Off until measured; GLOXI_NEWS overrides.
+    tools_news: bool = False
     # Forecast cache and caps (D128). Off until the weather client is wired.
     weather_cache: bool = False
     # Conservative default for one device; a setting or the environment can lower it.
@@ -189,8 +192,8 @@ class Settings:
     start_server: bool = True
     # Once-per-session grant for weather, news and web search (D144); off: unused.
     network_session_permission: bool = False
-    # gloxi.langid instead of the three older guesses (D110); off until measured.
-    langid: bool = False
+    # gloxi.langid instead of the three older guesses (D110); on since 7.12.
+    langid: bool = True
     # Shorter descriptions of program functions for the model (D115); off until measured.
     tools_compact: bool = False
     # Which engine text.translate uses (gloxi.translate_madlad); the chat model by default.
@@ -281,7 +284,7 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
         _get(env, "GLOXI_CHAT_HELP", chat, "help", "inline"), CHAT_HELP_MODES, "help"
     )
     chat_hint = _choice(
-        _get(env, "GLOXI_CHAT_LANGUAGE_HINT", chat, "language_hint", "off"),
+        _get(env, "GLOXI_CHAT_LANGUAGE_HINT", chat, "language_hint", "inline"),
         CHAT_LANGUAGE_HINTS,
         "language_hint",
     )
@@ -302,6 +305,7 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
     system_prompt = _text(data.get("system_prompt") or DEFAULT_SYSTEM_PROMPT, "system_prompt")
     return Settings(
         tools_websearch=_flag(_get(env, "GLOXI_WEBSEARCH", tools, "websearch", False)),
+        tools_news=_flag(_get(env, "GLOXI_NEWS", tools, "news", False)),
         open_meteo_credit=_flag(
             _get(env, "GLOXI_OPEN_METEO_CREDIT", tools, "open_meteo_credit", False)
         ),
@@ -335,7 +339,7 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
         chat_context_budget=chat_context_budget,
         network_live_data=network_live_data,
         start_server=_flag(_get(env, "GLOXI_START_SERVER", local, "start_server", True)),
-        langid=_flag(_get(env, "GLOXI_LANGID", language, "langid", False)),
+        langid=_flag(_get(env, "GLOXI_LANGID", language, "langid", True)),
         tools_compact=_flag(_get(env, "GLOXI_TOOLS_COMPACT", tools, "compact", False)),
         translate_engine=_choice(
             _get(env, "GLOXI_TRANSLATE_ENGINE", translate, "engine", "model"),
