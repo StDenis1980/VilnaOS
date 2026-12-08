@@ -166,6 +166,8 @@ class ChatController:
         self.intro = intro
         self.vpn = vpn
         self.busy = False
+        # Set by the window: True once the person said no to the model download.
+        self.model_declined: Callable[[], bool] = lambda: False
         # Gloxi's first message in a conversation says it is an AI (ADR 0033).
         self.disclosed = False
         conversation.on_tool = lambda outcome: show_outcome(view, outcome)
@@ -384,7 +386,14 @@ class ChatController:
             for piece in self.conversation.ask(text, route):
                 self.view.append_answer(piece)
         except ModelUnavailable:
-            if route.target == "local":
+            if route.target == "local" and self.model_declined():
+                self.view.show_error(
+                    _(
+                        "Gloxi has no language model on this computer, so it cannot answer. "
+                        "Restart Gloxi to be asked about downloading it again."
+                    )
+                )
+            elif route.target == "local":
                 self.view.show_error(
                     _("The local model is not running. Start llama-server and try again.")
                 )
@@ -441,6 +450,7 @@ class ModelSetup:
         self.engine: Engine | None = None
         self._plan: Plan | None = None
         self._cancel = threading.Event()
+        self.declined = False
 
     def begin(self) -> None:
         self.runner(self._look)
@@ -455,8 +465,15 @@ class ModelSetup:
 
     def answer(self, yes: bool) -> None:
         if not yes:
-            self.view.show_note(_("Not downloaded. Gloxi will ask again next time."))
+            self.declined = True
+            self.view.show_note(
+                _(
+                    "Not downloaded. Without the language model Gloxi cannot answer. "
+                    "It will ask again next time."
+                )
+            )
             return
+        self.declined = False
         self.runner(self._download)
 
     def cancel(self) -> None:

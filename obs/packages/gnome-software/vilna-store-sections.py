@@ -656,6 +656,80 @@ def apply_sidebar(sections: list[dict]) -> None:
 
 # ---------------------------------------------------------------- the name
 
+VILNA_HOME_C = r"""/* Vilna: the carousel of the home page shows the slots of the showcase of
+ * the store (vilna-store-content, ADR 0037 point 4). */
+static void
+gs_overview_page_vilna_refine_cb (GObject *source_object,
+                                  GAsyncResult *res,
+                                  gpointer user_data)
+{
+	GsOverviewPage *self = GS_OVERVIEW_PAGE (user_data);
+	GsPluginLoader *plugin_loader = GS_PLUGIN_LOADER (source_object);
+	g_autoptr(GError) error = NULL;
+	g_autoptr(GsPluginJobRefine) refine_job = NULL;
+	g_autoptr(GsAppList) found = gs_app_list_new ();
+	g_autoptr(GsAppList) picked = NULL;
+	GsAppList *list;
+
+	g_object_set_data (G_OBJECT (self), "vilna-home-loading", NULL);
+	gs_plugin_loader_job_process_finish (plugin_loader, res, (GsPluginJob **) &refine_job, &error);
+	if (g_error_matches (error, GS_PLUGIN_ERROR, GS_PLUGIN_ERROR_CANCELLED) ||
+	    g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+		goto out;
+	if (refine_job == NULL || self->featured_overwritten)
+		goto out;
+
+	list = gs_plugin_job_refine_get_result_list (refine_job);
+	for (guint i = 0; list != NULL && i < gs_app_list_length (list); i++) {
+		GsApp *app = gs_app_list_index (list, i);
+
+		if (!gs_app_has_quirk (app, GS_APP_QUIRK_IS_WILDCARD) &&
+		    filter_hi_res_icon (app, self))
+			gs_app_list_add (found, app);
+	}
+	picked = vilna_showcase_pick (found, "home", NULL, NULL);
+	if (gs_app_list_length (picked) == 0) {
+		g_debug ("none of the apps of the home slots was found; keeping the upstream pick");
+		goto out;
+	}
+	g_object_set_data (G_OBJECT (self), "vilna-home-applied", GINT_TO_POINTER (1));
+	gtk_widget_set_visible (self->featured_carousel, TRUE);
+	gs_featured_carousel_set_apps (GS_FEATURED_CAROUSEL (self->featured_carousel), picked);
+	self->empty = FALSE;
+
+out:
+	gs_overview_page_decrement_action_cnt (self);
+}
+
+static void
+gs_overview_page_vilna_load (GsOverviewPage *self)
+{
+	g_auto(GStrv) ids = vilna_showcase_ids ("home");
+	g_autoptr(GsAppList) wildcards = NULL;
+	g_autoptr(GsPluginJob) plugin_job = NULL;
+
+	if (ids[0] == NULL || g_object_get_data (G_OBJECT (self), "vilna-home-loading") != NULL)
+		return;
+
+	wildcards = gs_app_list_new ();
+	for (guint i = 0; ids[i] != NULL; i++) {
+		g_autoptr(GsApp) app = gs_app_new (ids[i]);
+
+		gs_app_add_quirk (app, GS_APP_QUIRK_IS_WILDCARD);
+		gs_app_list_add (wildcards, app);
+	}
+	plugin_job = gs_plugin_job_refine_new (wildcards,
+					       GS_PLUGIN_REFINE_FLAGS_INTERACTIVE,
+					       GS_PLUGIN_REFINE_REQUIRE_FLAGS_ICON);
+	g_object_set_data (G_OBJECT (self), "vilna-home-loading", GINT_TO_POINTER (1));
+	self->action_cnt++;
+	gs_plugin_loader_job_process_async (self->plugin_loader, plugin_job, self->cancellable,
+					    gs_overview_page_vilna_refine_cb, self);
+}
+
+"""
+
+
 def apply_carousel() -> None:
     """The banners come from the showcase of the store (ADR 0037 point 4,
     vilna-showcase.c): the top carousel of a section and of the home page
@@ -687,44 +761,20 @@ def apply_carousel() -> None:
     path = "src/gs-overview-page.c"
     replace(path, r'#include "gs-featured-carousel.h"\n',
             '#include "gs-featured-carousel.h"\n#include "vilna-showcase.h"\n', "gs-featured-carousel")
-    text = Path(path).read_text(encoding="utf-8")
-    anchor = "\tlist = gs_plugin_job_list_apps_get_result_list (list_apps_job);\n\n\tif (list == NULL || gs_app_list_length (list) == 0) {\n\t\tg_warning (\"failed to get featured apps"
-    if text.count(anchor) != 1:
-        fail(Path(path), f"{text.count(anchor)} matches of the featured list, expected 1", text, "failed to get featured apps")
-    text = text.replace(anchor,
-        "\tlist = gs_plugin_job_list_apps_get_result_list (list_apps_job);\n"
-        "\tvilna_list = (list != NULL) ? vilna_showcase_pick (list, \"home\", NULL, NULL) : NULL;\n"
-        "\tif (vilna_list != NULL && gs_app_list_length (vilna_list) > 0)\n"
-        "\t\tlist = vilna_list;\n\n"
-        + anchor.split("\n\n", 1)[1])
-    head = "\tg_autoptr(GsPluginJobListApps) list_apps_job = NULL;\n\tGsAppList *list;\n\n\tgs_plugin_loader_job_process_finish"
-    if text.count(head) < 1:
-        fail(Path(path), "no featured callback declarations", text, "GsAppList *list;")
-    i = text.index("gs_overview_page_get_featured_cb (GObject")
-    j = text.index(head, i)
-    text = text[:j] + "\tg_autoptr(GsPluginJobListApps) list_apps_job = NULL;\n\tg_autoptr(GsAppList) vilna_list = NULL;\n\tGsAppList *list;\n\n\tgs_plugin_loader_job_process_finish" + text[j + len(head):]
-    Path(path).write_text(text, encoding="utf-8")
-    # The featured query: the apps of the home slots (marked by
-    # vilna-store-content) when there are any, else the upstream query.
+    # The apps of the home slots are looked up by id (a refine job resolves
+    # the wildcard apps from every catalog), not by a mark on them; when
+    # they are found they take the carousel, else the upstream pick stays.
+    replace(path, r'(?m)^(static void\ngs_overview_page_get_featured_cb \()',
+            VILNA_HOME_C + "static void\ngs_overview_page_get_featured_cb (", "gs_overview_page_get_featured_cb")
+    replace(path, r'\tif \(self->featured_overwritten\) \{\n\t\tg_debug \("Skipping set of featured apps, because being overwritten"\);',
+            "\tif (self->featured_overwritten || g_object_get_data (G_OBJECT (self), \"vilna-home-applied\") != NULL) {\n"
+            "\t\tg_debug (\"Skipping set of featured apps, because being overwritten\");",
+            "Skipping set of featured apps")
     replace(path,
-            r'(\t\tplugin_job = gs_plugin_job_list_apps_new \(query, flags\);\n\n\t\tself->loading_featured = TRUE;)',
-            "\t\t{\n"
-            "\t\t\tg_auto(GStrv) vilna_ids = vilna_showcase_ids (\"home\");\n"
-            "\t\t\tconst gchar * const vilna_marks[] = { \"vilna-home\", NULL };\n\n"
-            "\t\t\tif (vilna_ids[0] != NULL) {\n"
-            "\t\t\t\tg_clear_object (&query);\n"
-            "\t\t\t\tquery = gs_app_query_new (\"deployment-featured\", vilna_marks,\n"
-            "\t\t\t\t\t\t\t  \"max-results\", 5,\n"
-            "\t\t\t\t\t\t\t  \"refine-require-flags\", GS_PLUGIN_REFINE_REQUIRE_FLAGS_ICON,\n"
-            "\t\t\t\t\t\t\t  \"dedupe-flags\", GS_APP_LIST_FILTER_FLAG_PREFER_INSTALLED |\n"
-            "\t\t\t\t\t\t\t\t\t  GS_APP_LIST_FILTER_FLAG_KEY_ID_PROVIDES,\n"
-            "\t\t\t\t\t\t\t  \"filter-func\", filter_hi_res_icon,\n"
-            "\t\t\t\t\t\t\t  \"filter-user-data\", self,\n"
-            "\t\t\t\t\t\t\t  NULL);\n"
-            "\t\t\t}\n"
-            "\t\t}\n\n"
-            "\t\tplugin_job = gs_plugin_job_list_apps_new (query, flags);\n\n\t\tself->loading_featured = TRUE;",
-            "self->loading_featured = TRUE")
+            r'(\t\t\t\t\t\t    gs_overview_page_get_featured_cb,\n\t\t\t\t\t\t    self\);\n\t\tself->action_cnt\+\+;\n\t\}\n)',
+            "\t\t\t\t\t\t    gs_overview_page_get_featured_cb,\n\t\t\t\t\t\t    self);\n\t\tself->action_cnt++;\n\t}\n"
+            "\n\tgs_overview_page_vilna_load (self);\n",
+            "gs_overview_page_get_featured_cb")
 
 
 ABOUT_CSS = """
