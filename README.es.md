@@ -13,6 +13,10 @@ Vilna es un sistema operativo Linux libre para toda Europa, con un asistente de 
 
 *Free as in freedom.*
 
+<p align="center">
+  <img src="docs/images/gloxi-window.png" alt="La ventana de Gloxi (versión de desarrollo): el asistente avisa de entrada de que es una IA y puede equivocarse." width="300">
+</p>
+
 > **Estado: desarrollo temprano.** Todavía no hay ninguna versión publicada. La primera, **Gloxi 0.1 preview** para escritorios Linux con GNOME, está prevista para finales de enero de 2027. Ya se puede compilar y ejecutar desde el código fuente: consulta la [guía de inicio](docs/getting-started.es.md).
 
 ## Qué es Vilna
