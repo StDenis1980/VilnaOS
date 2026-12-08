@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # Speed test server (speed.vilnaos.com)
 
 The server that `mcp/speedtest` measures against. LibreSpeed (LGPL-3.0, free
