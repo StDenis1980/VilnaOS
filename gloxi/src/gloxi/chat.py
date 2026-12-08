@@ -95,6 +95,16 @@ def refusal_key(name: str, raw_arguments: str) -> tuple[str, str]:
         return name, raw_arguments
 
 
+# After a help block, outside its data boundary (the help text is data, this is
+# Gloxi's own words): the person asked how, so explain, and in their language.
+# On the clean VM (8.12) "how do I switch to the dark theme?" switched the theme,
+# and "what is Sandro?" was answered in English.
+HELP_NOTE = (
+    "\nIf the question asks how to do something, explain the steps in words "
+    "and do not do it yourself. Answer in the language of the question."
+)
+
+
 def extras(
     text: str,
     *,
@@ -120,7 +130,7 @@ def extras(
     if help_mode == "inline":
         found = help_inject.for_message(text, lang)
         if found:
-            added.append(found)
+            added.append(found + HELP_NOTE)
     if language_hint == "inline":
         reminder = lang_hint.hint(lang)
         if reminder:
