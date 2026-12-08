@@ -195,6 +195,14 @@ class Files:
             raise FilesError(f"{path} is not a UTF-8 text file") from None
         return {"path": str(f), "text": text, "truncated": truncated}
 
+    def search_content(self, path: str, query: str) -> dict:
+        """Ranked search of the text of documents under ``path`` (BM25, excerpts)."""
+        from vilna_mcp_files import content_search
+
+        return content_search.search(
+            path, query, roots=self.roots, backup_dir=self.backup_dir
+        )
+
     def search(self, path: str, query: str) -> dict:
         folder = self.resolve(path)
         if not folder.is_dir():

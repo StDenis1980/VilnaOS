@@ -138,6 +138,9 @@ msgstr "Переглянути папку"
 msgid "Search files by name and text"
 msgstr "Шукати файли за назвою і текстом"
 
+msgid "Find documents by what they say"
+msgstr "Знаходити документи за змістом"
+
 msgid "Read a file"
 msgstr "Прочитати файл"
 

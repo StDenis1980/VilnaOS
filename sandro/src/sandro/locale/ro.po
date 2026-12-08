@@ -138,6 +138,9 @@ msgstr "Listarea unui dosar"
 msgid "Search files by name and text"
 msgstr "Căutarea fișierelor după nume și text"
 
+msgid "Find documents by what they say"
+msgstr "Găsește documente după conținut"
+
 msgid "Read a file"
 msgstr "Citirea unui fișier"
 
