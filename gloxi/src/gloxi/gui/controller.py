@@ -387,7 +387,9 @@ class ChatController:
                 self.view.append_answer(piece)
         except ModelUnavailable:
             if route.target == "local" and self.model_declined():
-                self.view.show_error(
+                # In the conversation, where the person looks: a toast is gone in seconds
+                # and the empty answer bubble is hidden (clean VM, 8.12).
+                self.view.append_answer(
                     _(
                         "Gloxi has no language model on this computer, so it cannot answer. "
                         "Restart Gloxi to be asked about downloading it again."
