@@ -1408,6 +1408,20 @@ msgstr "Duomenų nėra. Prieiga prie interneto šiam seansui neleidžiama."
 msgid "The internet permission was withdrawn."
 msgstr "Leidimas naudotis internetu buvo atšauktas."
 
+#: src/gloxi/netspeed.py
+msgid "About a minute or less at your speed."
+msgstr "Maždaug minutė ar mažiau jūsų greičiu."
+
+#: src/gloxi/netspeed.py
+#, python-brace-format
+msgid "About {hours} h at your speed. Consider doing this on a faster network."
+msgstr "Maždaug {hours} val. jūsų greičiu. Geriau tai daryti greitesniame tinkle."
+
+#: src/gloxi/netspeed.py
+#, python-brace-format
+msgid "About {minutes} min at your speed."
+msgstr "Maždaug {minutes} min. jūsų greičiu."
+
 #: src/gloxi/network.py
 msgid "Gloxi checks whether it may reach the internet."
 msgstr "Gloxi tikrina, ar gali jungtis prie interneto."

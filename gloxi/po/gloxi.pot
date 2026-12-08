@@ -1400,6 +1400,20 @@ msgstr ""
 msgid "The internet permission was withdrawn."
 msgstr ""
 
+#: src/gloxi/netspeed.py
+msgid "About a minute or less at your speed."
+msgstr ""
+
+#: src/gloxi/netspeed.py
+#, python-brace-format
+msgid "About {hours} h at your speed. Consider doing this on a faster network."
+msgstr ""
+
+#: src/gloxi/netspeed.py
+#, python-brace-format
+msgid "About {minutes} min at your speed."
+msgstr ""
+
 #: src/gloxi/network.py
 msgid "Gloxi checks whether it may reach the internet."
 msgstr ""
