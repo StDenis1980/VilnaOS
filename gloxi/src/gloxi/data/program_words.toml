@@ -724,7 +724,7 @@ clear_cache = [
 
 ["org.vilna.mcp.websearch"]
 words = [
-  "інтернет", "мереж",
+  "інтернет",
   "internet", "websearch", "web$",
   "internet", "web$",
   "internecie",
@@ -756,6 +756,62 @@ web_search = [
   "busca", "procura",
   "bilatu", "bilaket",
   "pesquis", "procur",
+]
+
+
+# News (mcp/news, D132). Offered only when [tools] news / GLOXI_NEWS is on.
+# German "nachricht", Polish "wiadomosc" and Czech "zprav" are mail already
+# ("message"), so Neuigkeit / aktualności / novinky are used instead.
+["org.vilna.mcp.news"]
+words = [
+  "новин", "заголовк", "стрічк",
+  "news$", "headline", "headlines",
+  "noticias", "titular",
+  "aktualnosc", "naglowk", "newsy", "doniesien",
+  "neuigkeit", "schlagzeil",
+  "actualit",
+  "notizie",
+  "stiri",
+  "novink", "titulk",
+  "naujien",
+  "noticies", "notici",
+  "novas$",
+  "albiste",
+  "noticias",
+]
+
+["org.vilna.mcp.news".operations]
+news_sources = [
+  "джерел", "каталог",
+  "source", "sources",
+  "fuente", "fuentes",
+  "zrodl",
+  "quellen", "quelle$",
+  "sources",
+  "fonti", "fonte$",
+  "surse", "sursa$",
+  "zdroj",
+  "saltin",
+  "fonts$", "font$",
+  "fontes",
+  "iturri",
+  "fontes", "fonte$",
+]
+news_headlines = [
+  "заголовк", "стрічк", "останн",
+  "headline", "headlines", "latest",
+  "titular", "titulares",
+  "naglowk",
+  "schlagzeil",
+  "titres", "titre$",
+  "titoli", "titolo",
+  "titlur", "titluri",
+  "titulk",
+  "antrast",
+  "titulars", "titular",
+  "titulars",
+  "izenburu",
+  "titulos", "titulo",
 ]
 
 # Weather (mcp/weather, D124). Offered only when [tools] weather / GLOXI_WEATHER
@@ -810,4 +866,59 @@ weather_forecast = [
   "predicion", "mana$", "semana", "proximos",
   "iragarpen", "bihar", "aste", "hurrengo",
   "previsao", "amanha", "semana", "proximos", "proximo",
+]
+
+# Hardware and network (mcp/hardware). Offered only when [tools] hardware /
+# GLOXI_HARDWARE is on. "red" (es), "sit" (cs), "rede" (gl, pt) and "rete" (it)
+# are whole-word stems because they are short.
+["org.vilna.mcp.hardware"]
+words = [
+  "обладнан", "драйвер", "залізо", "мереж", "wifi", "ethernet", "роутер", "процесор", "відеокарт",
+  "hardware", "driver", "drivers", "network", "wifi", "ethernet", "router", "adapter", "processor",
+  "hardware", "controlador", "driver", "red$", "wifi", "ethernet", "router", "adaptador", "procesador",
+  "sprzet", "sterownik", "siec", "wifi", "ethernet", "router", "adapter", "procesor",
+  "hardware", "treiber", "netzwerk", "wlan", "wifi", "ethernet", "router", "adapter", "prozessor",
+  "materiel", "pilote", "reseau", "wifi", "ethernet", "routeur", "adaptateur", "processeur",
+  "hardware", "driver", "rete$", "wifi", "ethernet", "router", "adattatore", "processore",
+  "hardware", "driver", "retea", "wifi", "ethernet", "router", "adaptor", "procesor",
+  "hardware", "ovladac", "sit$", "wifi", "ethernet", "router", "adapter", "procesor",
+  "iranga", "tvarkykl", "tinkl", "wifi", "ethernet", "marsrutizator", "adapter", "procesor",
+  "maquinari", "controlador", "xarxa", "wifi", "ethernet", "router", "adaptador", "processador",
+  "hardware", "controlador", "rede$", "wifi", "ethernet", "router", "adaptador", "procesador",
+  "hardware", "kontrolatzaile", "sare", "wifi", "ethernet", "router", "egokitzaile", "prozesadore",
+  "hardware", "driver", "rede$", "wifi", "ethernet", "router", "adaptador", "processador",
+]
+
+["org.vilna.mcp.hardware".operations]
+hardware_report = [
+  "обладнан", "драйвер", "залізо", "процесор", "відеокарт", "характеристик",
+  "hardware", "driver", "drivers", "processor", "graphics", "specs",
+  "hardware", "controlador", "driver", "procesador", "grafica", "caracteristic",
+  "sprzet", "sterownik", "procesor", "graficzn", "parametr",
+  "hardware", "treiber", "prozessor", "grafik", "ausstattung",
+  "materiel", "pilote", "processeur", "graphique", "caracteristique",
+  "hardware", "driver", "processore", "scheda", "grafic",
+  "hardware", "driver", "procesor", "placa", "grafic",
+  "hardware", "ovladac", "procesor", "grafick", "parametr",
+  "iranga", "tvarkykl", "procesor", "grafik", "charakteristik",
+  "maquinari", "controlador", "driver", "processador", "grafic",
+  "hardware", "controlador", "driver", "procesador", "grafic",
+  "hardware", "kontrolatzaile", "driver", "prozesadore", "grafiko",
+  "hardware", "driver", "processador", "grafic", "caracteristic",
+]
+hardware_network = [
+  "мереж", "швидк", "wifi", "ethernet", "сигнал", "кабел", "роутер",
+  "network", "wifi", "ethernet", "router", "signal", "speed", "adapter", "cable",
+  "red$", "wifi", "ethernet", "router", "senal", "velocidad", "adaptador", "cable",
+  "siec", "wifi", "ethernet", "router", "sygnal", "predkosc", "adapter", "kabel",
+  "netzwerk", "wlan", "wifi", "ethernet", "router", "signal", "geschwindigkeit", "kabel",
+  "reseau", "wifi", "ethernet", "routeur", "signal", "vitesse", "adaptateur", "cable",
+  "rete$", "wifi", "ethernet", "router", "segnale", "velocita", "adattatore", "cavo$",
+  "retea", "wifi", "ethernet", "router", "semnal", "viteza", "adaptor", "cablu",
+  "sit$", "wifi", "ethernet", "router", "signal", "rychlost", "adapter", "kabel",
+  "tinkl", "wifi", "ethernet", "signal", "greit", "adapter", "kabel",
+  "xarxa", "wifi", "ethernet", "router", "senyal", "velocitat", "adaptador", "cable",
+  "rede$", "wifi", "ethernet", "router", "sinal", "velocidade", "adaptador", "cable",
+  "sare", "wifi", "ethernet", "router", "seinale", "abiadura", "egokitzaile", "kable",
+  "rede$", "wifi", "ethernet", "router", "sinal", "velocidade", "adaptador", "cabo$",
 ]
