@@ -22,6 +22,8 @@ jobs:
       options: --privileged
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Build the two apps from their pinned sources
         run: |
           set -eu
@@ -44,6 +46,8 @@ jobs:
     concurrency: vilna-flatpak-publish
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
           name: wrappers-repo
