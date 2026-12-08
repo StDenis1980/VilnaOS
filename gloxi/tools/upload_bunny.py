@@ -145,11 +145,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--since",
         type=Path,
-        help="a marker file: upload only what changed after it (the rest was mirrored from the server)",
+        help="a marker file: upload only what changed after it (the rest is mirrored)",
     )
     args = parser.parse_args(argv)
     try:
-        upload(args.folder, args.zone, args.endpoint, os.environ.get("BUNNY_STORAGE_PASSWORD", ""), since=args.since)
+        password = os.environ.get("BUNNY_STORAGE_PASSWORD", "")
+        upload(args.folder, args.zone, args.endpoint, password, since=args.since)
     except (UploadError, OSError) as e:
         print(f"upload_bunny: {e}", file=sys.stderr)
         return 1
