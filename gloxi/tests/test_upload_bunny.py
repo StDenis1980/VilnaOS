@@ -125,3 +125,26 @@ def test_cli_without_password(tool, repo, monkeypatch, capsys):
     monkeypatch.delenv("BUNNY_STORAGE_PASSWORD", raising=False)
     assert tool.main([str(repo), "--zone", "vilna-flatpak"]) == 1
     assert "BUNNY_STORAGE_PASSWORD" in capsys.readouterr().err
+
+
+def test_the_index_goes_before_the_summary_and_a_marker_skips_mirrored_files(tool, repo):
+    import os
+
+    for rel in ("repo/summary.idx", "repo/summary.idx.sig"):
+        (repo / rel).write_bytes(b"x")
+    marker = repo.parent / "marker"
+    marker.write_bytes(b"")
+    old = marker.stat().st_mtime_ns - 10**9
+    for path in repo.rglob("*"):
+        if path.is_file():
+            os.utime(path, ns=(old, old))
+    changed = [repo / "repo/objects/ab/cdef.filez", repo / "repo/summary.idx",
+               repo / "repo/summary.idx.sig", repo / "repo/summary.sig", repo / "repo/summary"]
+    new = marker.stat().st_mtime_ns + 10**9
+    for path in changed:
+        os.utime(path, ns=(new, new))
+    files = tool.ordered_files(repo, marker)
+    assert [f.as_posix() for f in files] == [
+        "repo/objects/ab/cdef.filez", "repo/summary.idx", "repo/summary.idx.sig",
+        "repo/summary.sig", "repo/summary",
+    ]
