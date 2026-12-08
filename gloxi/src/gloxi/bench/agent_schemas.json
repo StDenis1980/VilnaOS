@@ -1248,6 +1248,35 @@
       "properties": {},
       "additionalProperties": false
     },
+    "list_tunnels": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "connect": {
+      "type": "object",
+      "properties": {
+        "tunnel": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "tunnel"
+      ],
+      "additionalProperties": false
+    },
+    "disconnect": {
+      "type": "object",
+      "properties": {
+        "tunnel": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "tunnel"
+      ],
+      "additionalProperties": false
+    },
     "killswitch_on": {
       "type": "object",
       "properties": {},

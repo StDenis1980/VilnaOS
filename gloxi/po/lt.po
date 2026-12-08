@@ -1613,12 +1613,26 @@ msgid "password hidden"
 msgstr "slaptažodis paslėptas"
 
 #: src/gloxi/vpn_intro.py
+msgid "All right."
+msgstr "Gerai."
+
+#: src/gloxi/vpn_intro.py
 msgid "All right. I will ask once more in a week. You can also type /vpn any time."
 msgstr "Gerai. Paklausiu dar kartą po savaitės. Taip pat bet kada galite įvesti /vpn."
 
 #: src/gloxi/vpn_intro.py
 msgid "All right. Type /vpn when you want to go on."
 msgstr "Gerai. Kai norėsite tęsti, įveskite /vpn."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "Connect the VPN {name}"
+msgstr "Prijungti VPN {name}"
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "Connect {name}"
+msgstr "Prijungti {name}"
 
 #: src/gloxi/vpn_intro.py
 msgid "Connected"
@@ -1629,12 +1643,26 @@ msgid "Create a free Proton account (5 countries, 1 device)"
 msgstr "Sukurti nemokamą Proton paskyrą (5 šalys, 1 įrenginys)"
 
 #: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "Disconnect the VPN {name}"
+msgstr "Atjungti VPN {name}"
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "Disconnect {name}"
+msgstr "Atjungti {name}"
+
+#: src/gloxi/vpn_intro.py
 msgid "Gloxi checks whether a VPN protects this computer"
 msgstr "Gloxi tikrina, ar šį kompiuterį saugo VPN"
 
 #: src/gloxi/vpn_intro.py
 msgid "Gloxi checks whether the VPN is connected"
 msgstr "Gloxi tikrina, ar VPN prijungtas"
+
+#: src/gloxi/vpn_intro.py
+msgid "Gloxi checks which VPNs can be connected"
+msgstr "Gloxi tikrina, kuriuos VPN galima prijungti"
 
 #: src/gloxi/vpn_intro.py
 msgid "I am opening Proton's sign-up page. You can create the account with a Proton address, without another email. Then sign in in the Proton VPN app that I open next, press Connect and tell me when it is connected."
@@ -1650,8 +1678,18 @@ msgstr "Atidarau programą Proton VPN. Prisijunkite ten, ne čia: aš nematau j�
 
 #: src/gloxi/vpn_intro.py
 #, python-brace-format
+msgid "I asked for the connection, but {name} is not connected yet. Wait a few seconds and type /vpn to check."
+msgstr "Paprašiau prijungti, bet {name} dar neprijungtas. Palaukite kelias sekundes ir įveskite /vpn, kad patikrintumėte."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
 msgid "I could not continue: {why}. We can go on later: type /vpn."
 msgstr "Nepavyko tęsti: {why}. Galime tęsti vėliau: įveskite /vpn."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "I could not do that: {why}."
+msgstr "Nepavyko to padaryti: {why}."
 
 #: src/gloxi/vpn_intro.py
 msgid "I do not see a VPN connection yet. Press Connect in the app, wait a few seconds and tell me again."
@@ -1662,12 +1700,20 @@ msgid "I have a Mullvad account number or code"
 msgstr "Turiu Mullvad paskyros numerį arba kodą"
 
 #: src/gloxi/vpn_intro.py
+msgid "Nothing"
+msgstr "Nieko"
+
+#: src/gloxi/vpn_intro.py
 msgid "One more step in the Mullvad app: in its settings turn on “Auto-connect”, so the VPN comes up by itself."
 msgstr "Dar vienas žingsnis programoje Mullvad: jos nustatymuose įjunkite „Auto-connect“ (automatinis prisijungimas), kad VPN įsijungtų pats."
 
 #: src/gloxi/vpn_intro.py
 msgid "One more step in the Proton VPN app: in its settings turn on “Connect at startup”, so the VPN comes up by itself."
 msgstr "Dar vienas žingsnis programoje Proton VPN: jos nustatymuose įjunkite „Connect at startup“ (prisijungti paleidžiant), kad VPN įsijungtų pats."
+
+#: src/gloxi/vpn_intro.py
+msgid "Set up another VPN"
+msgstr "Nustatyti dar vieną VPN"
 
 #: src/gloxi/vpn_intro.py
 msgid "Sign in to Proton VPN"
@@ -1680,6 +1726,28 @@ msgstr "Paleisti Mullvad VPN ir palikti jo tarnybą įjungtą po paleidimo iš n
 #: src/gloxi/vpn_intro.py
 msgid "The VPN is connected. Shall I turn on the kill switch? Then nothing leaves this computer outside the VPN: if the VPN drops, the internet stops until it is back. Turning it off later always asks you first."
 msgstr "VPN prijungtas. Ar įjungti avarinį jungiklį? Tada niekas neišeis iš šio kompiuterio aplenkiant VPN: jei VPN nutrūks, internetas sustos, kol jis grįš. Prieš išjungiant vėliau visada pirmiausia paklausiu jūsų."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "The VPN {name} is connected."
+msgstr "VPN {name} prijungtas."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "The VPN {name} is disconnected."
+msgstr "VPN {name} atjungtas."
+
+#: src/gloxi/vpn_intro.py
+msgid "The kill switch is off."
+msgstr "Avarinis išjungiklis išjungtas."
+
+#: src/gloxi/vpn_intro.py
+msgid "The kill switch is on, but there is no VPN on this computer that I can connect. Add one in the Proton VPN or Mullvad app, or as a WireGuard connection in the network settings, and type /vpn again."
+msgstr "Avarinis išjungiklis įjungtas, bet šiame kompiuteryje nėra VPN, kurį galėčiau prijungti. Pridėkite jį Proton VPN ar Mullvad programoje arba kaip WireGuard ryšį tinklo nustatymuose ir vėl įveskite /vpn."
+
+#: src/gloxi/vpn_intro.py
+msgid "The kill switch is on, so the internet stays blocked until a VPN is connected again. To use the internet without a VPN, ask me to turn the kill switch off."
+msgstr "Avarinis išjungiklis įjungtas, todėl internetas lieka užblokuotas, kol VPN vėl bus prijungtas. Norėdami naudotis internetu be VPN, paprašykite manęs išjungti avarinį išjungiklį."
 
 #: src/gloxi/vpn_intro.py
 msgid "The kill switch is on."
@@ -1708,3 +1776,13 @@ msgstr "Tai pasirinkote diegdami Vilna."
 #: src/gloxi/vpn_intro.py
 msgid "Your connection is already protected: Vilna encrypts DNS, so the network you are on does not see which sites you look up. Do you want even more protection with a VPN? It also hides the rest of your traffic from that network (a cafe, a hotel) and your address from websites. The VPN provider sees where you go, so I only suggest proven ones."
 msgstr "Jūsų ryšys jau apsaugotas: Vilna šifruoja DNS, todėl tinklas, kuriame esate, nemato, kokių svetainių ieškote. Norite dar daugiau apsaugos su VPN? Jis nuo to tinklo (kavinės, viešbučio) paslepia ir likusį srautą, o jūsų adresą – nuo svetainių. VPN teikėjas mato, kur lankotės, todėl siūlau tik patikrintus."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "{name}: connected"
+msgstr "{name}: prijungtas"
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "{name}: not connected"
+msgstr "{name}: neprijungtas"

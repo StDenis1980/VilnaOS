@@ -17,6 +17,12 @@ leaves the answer in this talk's state: ``{"status": "chosen", "choice": …}``
 for a provider, so the first start goes straight to it instead of asking
 again, and ``declined`` for «Skip».
 
+After the one-time set-up ``/vpn`` is the control: :meth:`VpnIntro.manage`
+lists the VPNs this computer can bring up (NetworkManager profiles, Mullvad) and
+connects or disconnects one through the Sandro tool, each step confirmed by
+Sandro (connect R2, disconnect R3). Gloxi still never sees a password or key:
+the profile or the provider's app was set up by the person.
+
 The wizard writes that file in the person's home. In Vilna the talk runs in
 gloxid (ADR 0025), as gloxi-<uid> with its own state and no access to the
 home (``ProtectHome=yes``), so the window hands the choice on: it reads
@@ -41,6 +47,8 @@ from gloxi.backup_intro import IntroStopped, Request, Turn, _pick
 
 VPN_TOOL = "org.vilna.mcp.vpn"
 REMIND_AFTER = 7 * 86400
+# More VPN profiles than anybody keeps; the menu stays short.
+MAX_TUNNELS = 6
 
 # The providers' own apps. The window launches only these (LAUNCHABLE, checked
 # again by gui/window.py and gui/remote.py), trying each desktop file id in
@@ -72,6 +80,7 @@ class VpnIntro:
     step: str = "idle"
     _provider: str = ""
     _last: Turn | None = None
+    _items: list[tuple[str, str]] = field(default_factory=list)
     close: Callable[[], None] = lambda: None
 
     # -- when to ask ----------------------------------------------------------
@@ -142,7 +151,6 @@ class VpnIntro:
         if status.get("tunnels"):
             self._provider = "connected"
             return self._ask_killswitch()
-        self.step = "choose"
         choice = self.chosen()
         if choice:
             # Asked already in the installer: go straight to the provider.
@@ -154,7 +162,12 @@ class VpnIntro:
                 turn, text=_("You chose this while installing Vilna.") + " " + turn.text
             )
             return self._last
-        self._last = Turn(
+        self._last = self._choose_turn()
+        return self._last
+
+    def _choose_turn(self) -> Turn:
+        self.step = "choose"
+        return Turn(
             _(
                 "Your connection is already protected: Vilna encrypts DNS, so the network "
                 "you are on does not see which sites you look up. Do you want even more "
@@ -169,7 +182,118 @@ class VpnIntro:
                 _("Later"),
             ),
         )
+
+    # -- /vpn: connect and disconnect ---------------------------------------------
+
+    def manage(self) -> Turn | None:
+        """``/vpn``: list the VPNs and offer to connect or disconnect one.
+
+        With no VPN to manage yet this is the set-up talk (:meth:`start`).
+        """
+        try:
+            tunnels = self._tunnels()
+            status = self._call(
+                "status", {}, _("Gloxi checks whether a VPN protects this computer")
+            )
+        except IntroStopped as e:
+            return self._stop(str(e), save=False)
+        if not tunnels:
+            if status.get("enabled"):
+                self.step = "end"
+                return Turn(
+                    _(
+                        "The kill switch is on, but there is no VPN on this computer that I "
+                        "can connect. Add one in the Proton VPN or Mullvad app, or as a "
+                        "WireGuard connection in the network settings, and type /vpn again."
+                    ),
+                    done=True,
+                )
+            return self.start()
+        self._items = []
+        lines = []
+        choices = []
+        for t in tunnels:
+            if t["active"]:
+                lines.append(_("{name}: connected").format(name=t["name"]))
+                self._items.append(("disconnect", t["name"]))
+                choices.append(_("Disconnect {name}").format(name=t["name"]))
+            else:
+                lines.append(_("{name}: not connected").format(name=t["name"]))
+                self._items.append(("connect", t["name"]))
+                choices.append(_("Connect {name}").format(name=t["name"]))
+        lines.append(
+            _("The kill switch is on.") if status.get("enabled") else _("The kill switch is off.")
+        )
+        self._items.append(("setup", ""))
+        choices.append(_("Set up another VPN"))
+        self._items.append(("close", ""))
+        choices.append(_("Nothing"))
+        self.step = "manage"
+        self._last = Turn("\n".join(lines), tuple(choices))
         return self._last
+
+    def _tunnels(self) -> list[dict[str, Any]]:
+        result = self._call("list_tunnels", {}, _("Gloxi checks which VPNs can be connected"))
+        found = []
+        for t in result.get("tunnels") or []:
+            if isinstance(t, dict) and isinstance(t.get("name"), str) and t["name"]:
+                found.append({"name": t["name"], "active": bool(t.get("active"))})
+        return found[:MAX_TUNNELS]
+
+    def _on_manage(self, text: str) -> Turn:
+        pick = _pick(text, len(self._items))
+        if pick is None:
+            return _again(len(self._items))
+        action, name = self._items[pick - 1]
+        if action == "close":
+            self.step = "end"
+            return Turn(_("All right."), done=True)
+        if action == "setup":
+            return self._choose_turn()
+        try:
+            if action == "connect":
+                self._call(
+                    "connect",
+                    {"tunnel": name},
+                    _("Connect the VPN {name}").format(name=name),
+                )
+                after = {t["name"]: t["active"] for t in self._tunnels()}
+                status = self._call("status", {}, _("Gloxi checks whether the VPN is connected"))
+            else:
+                result = self._call(
+                    "disconnect",
+                    {"tunnel": name},
+                    _("Disconnect the VPN {name}").format(name=name),
+                )
+                self.step = "end"
+                text = _("The VPN {name} is disconnected.").format(name=name)
+                if result.get("killswitch"):
+                    text += " " + _(
+                        "The kill switch is on, so the internet stays blocked until a VPN is "
+                        "connected again. To use the internet without a VPN, ask me to turn "
+                        "the kill switch off."
+                    )
+                return Turn(text, done=True)
+        except IntroStopped as e:
+            self.step = "end"
+            return Turn(_("I could not do that: {why}.").format(why=e), done=True)
+        if not after.get(name):
+            self.step = "end"
+            return Turn(
+                _(
+                    "I asked for the connection, but {name} is not connected yet. Wait a few "
+                    "seconds and type /vpn to check."
+                ).format(name=name),
+                done=True,
+            )
+        self._provider = "connected"
+        if status.get("enabled"):
+            self.step = "end"
+            return Turn(_("The VPN {name} is connected.").format(name=name), done=True)
+        turn = self._ask_killswitch()
+        return replace(
+            turn, text=_("The VPN {name} is connected.").format(name=name) + " " + turn.text
+        )
 
     def answer(self, text: str) -> Turn:
         handler = getattr(self, f"_on_{self.step}", None)

@@ -846,3 +846,21 @@ msgstr "Zmienić, czy Gloxi może używać internetu do pogody, wiadomości lub 
 
 msgid "See the desktop settings and whether Gloxi may use the internet for weather, news or search"
 msgstr "Zobaczyć ustawienia pulpitu i to, czy Gloxi może używać internetu do pogody, wiadomości lub wyszukiwania"
+
+msgid "See which VPNs this computer can connect and which are connected"
+msgstr "Zobaczyć, które VPN można połączyć na tym komputerze i które są połączone"
+
+msgid "Connect a VPN"
+msgstr "Połączyć VPN"
+
+msgid "Disconnect a VPN"
+msgstr "Rozłączyć VPN"
+
+msgid "Gloxi looked at which VPNs can be connected"
+msgstr "Gloxi sprawdził, które VPN można połączyć"
+
+msgid "Gloxi connected a VPN"
+msgstr "Gloxi połączył VPN"
+
+msgid "Gloxi disconnected a VPN"
+msgstr "Gloxi rozłączył VPN"

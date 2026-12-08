@@ -1042,7 +1042,7 @@ mod tests {
                 "{op}"
             );
         }
-        for op in ["killswitch_off", "allow_lan", "open_portal"] {
+        for op in ["killswitch_off", "allow_lan", "open_portal", "disconnect"] {
             assert_eq!(
                 action("org.vilna.mcp.vpn", op).as_deref(),
                 Some("org.vilna.sandro.network.weaken"),
@@ -1050,6 +1050,7 @@ mod tests {
             );
         }
         assert_eq!(action("org.vilna.mcp.vpn", "killswitch_on"), None);
+        assert_eq!(action("org.vilna.mcp.vpn", "connect"), None);
         assert_eq!(action("org.vilna.mcp.files", "delete"), None);
     }
 

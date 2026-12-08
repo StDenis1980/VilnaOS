@@ -282,7 +282,8 @@ class ChatController:
             return False
         if not always and not self.vpn.due():
             return False
-        return self._intro_step(self.vpn.start, _("Gloxi, VPN"))
+        # /vpn is the control (connect, disconnect); the first-run ask is the set-up talk.
+        return self._intro_step(self.vpn.manage if always else self.vpn.start, _("Gloxi, VPN"))
 
     def _intro_step(self, step: Callable[[], Turn | None], label: str | None = None) -> bool:
         # Sandro may show its window and wait for the person: off the UI thread.

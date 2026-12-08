@@ -847,3 +847,21 @@ msgstr "Aldatu Gloxik internet erabil dezakeen eguraldirako, albisteetarako edo 
 
 msgid "See the desktop settings and whether Gloxi may use the internet for weather, news or search"
 msgstr "Ikusi mahaigainaren ezarpenak eta Gloxik internet erabil dezakeen eguraldirako, albisteetarako edo bilaketarako"
+
+msgid "See which VPNs this computer can connect and which are connected"
+msgstr "Ikusi ordenagailu honek zein VPN konekta ditzakeen eta zein dauden konektatuta"
+
+msgid "Connect a VPN"
+msgstr "VPN bat konektatu"
+
+msgid "Disconnect a VPN"
+msgstr "VPN bat deskonektatu"
+
+msgid "Gloxi looked at which VPNs can be connected"
+msgstr "Gloxik zein VPN konekta daitezkeen begiratu du"
+
+msgid "Gloxi connected a VPN"
+msgstr "Gloxik VPN bat konektatu du"
+
+msgid "Gloxi disconnected a VPN"
+msgstr "Gloxik VPN bat deskonektatu du"
