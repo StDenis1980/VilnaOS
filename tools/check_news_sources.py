@@ -33,10 +33,23 @@ from urllib.parse import urlsplit
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parent.parent
 NEWS_SRC = ROOT / "mcp" / "news" / "src"
-if str(NEWS_SRC) not in sys.path:
-    sys.path.insert(0, str(NEWS_SRC))
 
-from vilna_mcp_news import sources as catalog  # noqa: E402  (after sys.path.insert above)
+
+def _catalog():
+    """Import the shipped catalog module on first use (not at import time)."""
+    if str(NEWS_SRC) not in sys.path:
+        sys.path.insert(0, str(NEWS_SRC))
+    from vilna_mcp_news import sources
+
+    return sources
+
+
+def __getattr__(name: str) -> object:
+    # Keeps `check_news_sources.catalog` working for the tests, without importing early.
+    if name == "catalog":
+        return _catalog()
+    raise AttributeError(name)
+
 
 BOM = "\ufeff"
 ID_RE = re.compile(r"^[a-z][a-z0-9-]{0,79}$")
@@ -90,7 +103,7 @@ class Problem:
 
 
 def shipped_path() -> Path:
-    return catalog.default_path()
+    return _catalog().default_path()
 
 
 def looks_like_feed(body: bytes) -> bool:
@@ -138,7 +151,7 @@ def check_policy(path: Path, items: list[catalog.Source]) -> list[Problem]:
     loc = str(path)
     problems: list[Problem] = []
     counts = Counter(item.language for item in items)
-    for language in catalog.LANGUAGES:
+    for language in _catalog().LANGUAGES:
         n = counts.get(language, 0)
         if n < MIN_PER_LANGUAGE or n > MAX_PER_LANGUAGE:
             problems.append(
@@ -148,14 +161,14 @@ def check_policy(path: Path, items: list[catalog.Source]) -> list[Problem]:
                     f"{MAX_PER_LANGUAGE} sources, has {n}",
                 )
             )
-    unexpected = sorted(lang for lang in counts if lang not in catalog.LANGUAGES)
+    unexpected = sorted(lang for lang in counts if lang not in _catalog().LANGUAGES)
     for language in unexpected:
         problems.append(Problem(loc, f"language {language} is not in the catalog list"))
     seen_urls: set[str] = set()
     for item in items:
         if not ID_RE.fullmatch(item.id):
             problems.append(Problem(loc, f"id {item.id!r} must be a lowercase hyphenated token"))
-        if item.kind not in catalog.TYPES:
+        if item.kind not in _catalog().TYPES:
             problems.append(Problem(loc, f"{item.id}: type must be public, agency or private"))
         if not COUNTRY_RE.fullmatch(item.country) or item.country in BLOCKED_COUNTRIES:
             problems.append(Problem(loc, f"{item.id}: country {item.country!r} is not allowed"))
@@ -184,8 +197,8 @@ def check_path(path: Path) -> list[Problem]:
     if any("UTF-8" in p.message for p in problems):
         return problems
     try:
-        items = catalog.load_catalog_file(path)
-    except catalog.CatalogError as exc:
+        items = _catalog().load_catalog_file(path)
+    except _catalog().CatalogError as exc:
         problems.append(Problem(loc, str(exc)))
         return problems
     problems.extend(check_policy(path, items))
@@ -196,7 +209,7 @@ def default_fetch(url: str) -> tuple[int, str, str | None, bytes]:
     """Fetch one HTTPS URL. Used only by ``--online``."""
     parts = urlsplit(url, allow_fragments=False)
     if parts.scheme != "https":
-        raise catalog.CatalogError("online check only follows https")
+        raise _catalog().CatalogError("online check only follows https")
     req = urllib.request.Request(
         url,
         headers={
@@ -212,9 +225,9 @@ def default_fetch(url: str) -> tuple[int, str, str | None, bytes]:
         final = resp.geturl()
         final_parts = urlsplit(final, allow_fragments=False)
         if final_parts.scheme != "https":
-            raise catalog.CatalogError("redirect is not https")
+            raise _catalog().CatalogError("redirect is not https")
         if (final_parts.hostname or "").casefold() != (parts.hostname or "").casefold():
-            raise catalog.CatalogError("redirect goes to another host")
+            raise _catalog().CatalogError("redirect goes to another host")
         body = resp.read(ONLINE_MAX_BYTES + 1)
         if len(body) > ONLINE_MAX_BYTES:
             body = body[:ONLINE_MAX_BYTES]
@@ -275,8 +288,8 @@ def main(argv: list[str] | None = None) -> int:
         "cannot read" in p.message or "UTF-8" in p.message for p in problems
     ):
         try:
-            items = catalog.load_catalog_file(path)
-        except catalog.CatalogError as exc:
+            items = _catalog().load_catalog_file(path)
+        except _catalog().CatalogError as exc:
             problems.append(Problem(str(path), str(exc)))
         else:
             problems.extend(check_online(path, items))
