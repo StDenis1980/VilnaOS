@@ -884,12 +884,12 @@ msgid "The content {what}."
 msgstr "El contenido {what}."
 
 #: src/gloxi/gui/cards.py
-msgid "Tidy up Downloads"
-msgstr "Ordenar Descargas"
+msgid "What's new in my mail?"
+msgstr "¿Qué hay de nuevo en mi correo?"
 
 #: src/gloxi/gui/cards.py
-msgid "Turn on the dark theme"
-msgstr "Activar el tema oscuro"
+msgid "Set up a VPN"
+msgstr "Configurar una VPN"
 
 #: src/gloxi/gui/cards.py
 msgid "What do I have today?"

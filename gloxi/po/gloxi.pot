@@ -876,11 +876,11 @@ msgid "The content {what}."
 msgstr ""
 
 #: src/gloxi/gui/cards.py
-msgid "Tidy up Downloads"
+msgid "What's new in my mail?"
 msgstr ""
 
 #: src/gloxi/gui/cards.py
-msgid "Turn on the dark theme"
+msgid "Set up a VPN"
 msgstr ""
 
 #: src/gloxi/gui/cards.py
