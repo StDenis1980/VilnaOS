@@ -422,9 +422,9 @@ def test_without_a_model_the_answer_says_why_after_a_no():
 
     ctl, view, _ = make(Down())
     ctl.submit("hola")
-    plain = [e[1] for e in view.events if e[0] == "error"]
+    assert [e for e in view.events if e[0] == "error"]
+    assert "no language model" not in view.answer()
     ctl.model_declined = lambda: True
     ctl.submit("hola")
-    declined = [e[1] for e in view.events if e[0] == "error"][len(plain) :]
-    assert plain and declined and plain[0] != declined[0]
-    assert "no language model" in declined[0]
+    # Said in the chat itself, not in a toast that disappears.
+    assert "no language model" in view.answer()
