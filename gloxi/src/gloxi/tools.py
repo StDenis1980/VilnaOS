@@ -917,6 +917,13 @@ def _external(
     ]
     warnings = tuple(str(f.get("description") or f.get("rule")) for f in found)
     rules = tuple(str(f.get("rule") or "") for f in found)
+    if op.name == "news_headlines":
+        from gloxi.news_frame import for_model_from_result
+
+        text = for_model_from_result(result, source=source, warnings=warnings)
+        return ToolOutcome(
+            op.name, path, "done", code, message, text, warnings, warning_rules=rules
+        )
     if op.name == "web_search":
         from gloxi.web_answer import for_model_from_result
 
