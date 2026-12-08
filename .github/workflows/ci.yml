@@ -179,6 +179,10 @@ jobs:
         run: |
           python3 tools/check_data_files.py
           python3 tools/test_check_data_files.py
+      - name: News source catalog is well formed
+        run: |
+          python3 tools/check_news_sources.py
+          python3 tools/test_check_news_sources.py
       - name: Shell extensions are consistent
         run: |
           python3 tools/check_shell_extension.py
@@ -633,6 +637,26 @@ jobs:
       - run: uv run ruff format --check .
       - run: uv run pytest
 
+  mcp-news:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.13"]
+    defaults:
+      run:
+        working-directory: mcp/news
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest
+
   mcp-weather:
     runs-on: ubuntu-latest
     strategy:
@@ -641,6 +665,26 @@ jobs:
     defaults:
       run:
         working-directory: mcp/weather
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest
+
+  mcp-hardware:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.13"]
+    defaults:
+      run:
+        working-directory: mcp/hardware
     steps:
       - uses: actions/checkout@v4
         with:

@@ -43,7 +43,9 @@ from gloxi import compact
 FILES_TOOL = "org.vilna.mcp.files"
 MAIL_TOOL = "org.vilna.mcp.mail"
 CALENDAR_TOOL = "org.vilna.mcp.calendar"
+NEWS_TOOL = "org.vilna.mcp.news"
 WEATHER_TOOL = "org.vilna.mcp.weather"
+HARDWARE_TOOL = "org.vilna.mcp.hardware"
 SETTINGS_TOOL = "org.vilna.mcp.settings"
 SYSTEM_TOOL = "org.vilna.mcp.system"
 ATSPI_TOOL = "org.vilna.mcp.atspi"
@@ -916,6 +918,13 @@ def _external(
     ]
     warnings = tuple(str(f.get("description") or f.get("rule")) for f in found)
     rules = tuple(str(f.get("rule") or "") for f in found)
+    if op.name == "news_headlines":
+        from gloxi.news_frame import for_model_from_result
+
+        text = for_model_from_result(result, source=source, warnings=warnings)
+        return ToolOutcome(
+            op.name, path, "done", code, message, text, warnings, warning_rules=rules
+        )
     if op.name == "web_search":
         from gloxi.web_answer import for_model_from_result
 
@@ -1254,6 +1263,54 @@ def _own_tool(tool: Any) -> bool:
     return isinstance(tool, str) and tool.startswith("org.vilna.")
 
 
+NEWS_FLAG_ENV = "GLOXI_NEWS"
+
+
+def news_enabled(env: Mapping[str, str] | None = None) -> bool:
+    """Whether Gloxi offers the news program (off by default).
+
+    ``GLOXI_NEWS`` wins when it is set (``1`` / ``true`` / ``yes`` / ``on``);
+    otherwise ``[tools] news`` in the config file, which is false if missing
+    or unreadable.
+    """
+    env = os.environ if env is None else env
+    if NEWS_FLAG_ENV in env:
+        return str(env[NEWS_FLAG_ENV]).strip().lower() in {"1", "true", "yes", "on"}
+    try:
+        from gloxi.config import config_path, load_settings
+
+        path = config_path(env)
+        if not path.is_file():
+            return False
+        return load_settings(path, env).tools_news
+    except Exception:
+        return False
+
+
+HARDWARE_FLAG_ENV = "GLOXI_HARDWARE"
+
+
+def hardware_enabled(env: Mapping[str, str] | None = None) -> bool:
+    """Whether Gloxi offers the hardware and network program (off by default).
+
+    ``GLOXI_HARDWARE`` wins when it is set (``1`` / ``true`` / ``yes`` / ``on``);
+    otherwise ``[tools] hardware`` in the config file, which is false if missing
+    or unreadable.
+    """
+    env = os.environ if env is None else env
+    if HARDWARE_FLAG_ENV in env:
+        return str(env[HARDWARE_FLAG_ENV]).strip().lower() in {"1", "true", "yes", "on"}
+    try:
+        from gloxi.config import config_path, load_settings
+
+        path = config_path(env)
+        if not path.is_file():
+            return False
+        return load_settings(path, env).tools_hardware
+    except Exception:
+        return False
+
+
 WEATHER_FLAG_ENV = "GLOXI_WEATHER"
 
 
@@ -1305,7 +1362,11 @@ def _program_operations(listed: Sequence[Any]) -> dict[str, ProgramOperation]:
             continue
         if tool in NOT_GENERIC:
             continue
+        if tool == NEWS_TOOL and not news_enabled():
+            continue
         if tool == WEATHER_TOOL and not weather_enabled():
+            continue
+        if tool == HARDWARE_TOOL and not hardware_enabled():
             continue
         only = MODEL_OPERATIONS.get(tool) if _own_tool(tool) else None
         label = _slug(tool.rsplit(".", 1)[-1]) or "program"

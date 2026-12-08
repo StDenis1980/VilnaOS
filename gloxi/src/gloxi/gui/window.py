@@ -1442,6 +1442,7 @@ class GloxiApp(Adw.Application):
             self._voice = voice_session.VoiceController(window, prefs=voice_session.load_prefs())
             window.enable_voice(self._voice)
         self._model_setup = window.model_setup = ModelSetup(settings, window)
+        window.controller.model_declined = lambda: self._model_setup.declined
         self._model_setup.begin()
         GLib.idle_add(lambda: window.controller.offer_intro() and False)
         return window
