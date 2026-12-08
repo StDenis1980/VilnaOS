@@ -140,13 +140,13 @@ def test_unreadable_or_empty_local_key_is_a_config_error(tmp_path):
         load_settings(env=env)
 
 
-def test_chat_help_is_on_and_language_hint_off_until_turned_on(tmp_path):
+def test_chat_help_and_language_hint_are_on_until_turned_off(tmp_path):
     path = tmp_path / "c.toml"
     settings = load_settings(path, env={})
-    assert (settings.chat_help, settings.chat_language_hint) == ("inline", "off")
-    path.write_text('[chat]\nhelp = "off"\nlanguage_hint = "inline"\n')
+    assert (settings.chat_help, settings.chat_language_hint) == ("inline", "inline")
+    path.write_text('[chat]\nhelp = "off"\nlanguage_hint = "off"\n')
     settings = load_settings(path, env={})
-    assert (settings.chat_help, settings.chat_language_hint) == ("off", "inline")
+    assert (settings.chat_help, settings.chat_language_hint) == ("off", "off")
     env = {"GLOXI_CHAT_HELP": "inline"}
     assert load_settings(path, env=env).chat_help == "inline"
 

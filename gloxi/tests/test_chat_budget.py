@@ -844,13 +844,13 @@ def test_help_and_language_reminder_stay_out_of_the_history_when_fitting(monkeyp
     block = '<external-data source="vilna_help">roll back with the snapshot list</external-data>'
     monkeypatch.setattr(help_inject, "for_message", lambda text, lang=None, chunks=None: block)
     server = FakeLlamaServer("ok")
-    conv = make_talk(server, on=True, help_mode="inline", language_hint="inline", ui_lang="ca")
-    ask(conv, "Com puc tornar enrere una actualització?")
+    conv = make_talk(server, on=True, help_mode="inline", language_hint="inline", ui_lang="gl")
+    ask(conv, "Como podo reverter unha actualización?")
     sent = sent_messages(server)[-1]["content"]
-    assert sent.startswith("Com puc tornar enrere una actualització?")
+    assert sent.startswith("Como podo reverter unha actualización?")
     assert block in sent
-    assert sent.rstrip().endswith("(Answer in Catalan.)")
-    assert conv.history[0]["content"] == "Com puc tornar enrere una actualització?"
+    assert sent.rstrip().endswith("(Answer in Galician.)")
+    assert conv.history[0]["content"] == "Como podo reverter unha actualización?"
 
 
 @wired

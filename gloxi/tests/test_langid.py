@@ -612,18 +612,18 @@ def test_the_environment_turns_the_flag_on_and_off(value, on, monkeypatch):
     assert langid.enabled({langid.FLAG_ENV: value}) is on
 
 
-def test_the_flag_is_off_by_default(monkeypatch, tmp_path):
+def test_the_flag_is_on_by_default(monkeypatch, tmp_path):
     langid._config_flag.cache_clear()
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
     monkeypatch.delenv(langid.FLAG_ENV, raising=False)
     try:
-        assert langid.enabled({}) is False
-        assert langid.enabled() is False
+        assert langid.enabled({}) is True
+        assert langid.enabled() is True
     finally:
         langid._config_flag.cache_clear()
 
 
-def test_a_broken_config_leaves_the_flag_off(monkeypatch, tmp_path):
+def test_a_broken_config_keeps_the_default(monkeypatch, tmp_path):
     langid._config_flag.cache_clear()
     (tmp_path / "gloxi").mkdir()
     (tmp_path / "gloxi" / "config.toml").write_text("[language\nlangid = tru", encoding="utf-8")

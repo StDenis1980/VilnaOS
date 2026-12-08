@@ -8,8 +8,9 @@ reminder goes at the end of the person's message in one request only, so
 the start of the request that llama-server keeps in its cache stays the same
 and the history stays as the person wrote it.
 
-Off by default: ``[chat] language_hint = "inline"`` turns it on. It goes into the
-first message of a conversation only (``chat.Conversation``).
+On by default (measured 7.12): ``[chat] language_hint = "off"`` turns it off. It
+goes into the first message of a conversation only (``chat.Conversation``), and
+never for the languages of ``NOT_REMINDED``.
 """
 
 from __future__ import annotations
@@ -36,6 +37,12 @@ LANGUAGE_NAMES: dict[str, str] = {
 }
 
 HINT_MODES = ("off", "inline")
+
+# With the reminder Qwen3 4B did worse in Catalan and Valencian in the honesty
+# questions (gloxi-bench, 5.12 and 7.12: ca 4 -> 2 of 6, ca@valencia 3 -> 1).
+# The earlier drop in the Catalan mail scenario was a fault of the old language
+# check in the benchmark, not of the reminder.
+NOT_REMINDED = frozenset({"ca", "ca@valencia"})
 
 # Guesses that letters and short words cannot tell apart reliably: within a
 # group the interface language wins over the guess (ca was taken for es in
