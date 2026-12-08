@@ -32,6 +32,7 @@ environment variables. The config file lives at
     open_meteo_credit = false    # show Open-Meteo (CC BY 4.0) on weather cards (D129); off
     compact = false              # shorter descriptions of program functions (gloxi.compact, D115)
     own = false                  # calculate, date_math and recipe hints; off until measured
+    hardware = false             # offer mcp/hardware (hardware and network); off until measured
     weather = false              # offer mcp/weather (D124); off until measured
 
     [chat]
@@ -197,6 +198,8 @@ class Settings:
     translate_engine: str = "model"
     # Offer org.vilna.mcp.weather (D124). Off until measured; GLOXI_WEATHER overrides.
     tools_weather: bool = False
+    # Offer org.vilna.mcp.hardware. Off until measured; GLOXI_HARDWARE overrides.
+    tools_hardware: bool = False
 
 
 def config_path(env: dict[str, str] | None = None) -> Path:
@@ -343,6 +346,7 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
             "engine",
         ),
         tools_weather=_flag(_get(env, "GLOXI_WEATHER", tools, "weather", False)),
+        tools_hardware=_flag(_get(env, "GLOXI_HARDWARE", tools, "hardware", False)),
     )
 
 
