@@ -91,7 +91,11 @@ def test_each_request_carries_the_password_and_checksum(tool, repo):
 
 def test_retries_then_fails_without_showing_the_password(tool, repo):
     with pytest.raises(tool.UploadError) as e:
-        _upload(tool, repo, [500, urllib.error.URLError("down"), 401])
+        _upload(
+            tool,
+            repo,
+            [500, urllib.error.URLError("down")] + [503] * (tool.RETRIES - 3) + [401],
+        )
     assert "secret" not in str(e.value)
     assert "401" in str(e.value)
 

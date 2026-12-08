@@ -32,7 +32,7 @@ LAST = ("summary.idx", "summary.idx.sig", "summary.sig", "summary")
 FIRST_DIRS = ("objects", "deltas")
 MAX_FILES = 200_000
 TIMEOUT = 120
-RETRIES = 3
+RETRIES = 6
 
 
 class UploadError(Exception):
@@ -130,7 +130,7 @@ def upload(
                 break
             if attempt == RETRIES:
                 raise UploadError(f"{rel.as_posix()}: upload failed ({reason})")
-            sleep(2**attempt)
+            sleep(min(2**attempt, 30))
     log(f"uploaded {len(files)} files to {zone}, summary last")
     return len(files)
 
