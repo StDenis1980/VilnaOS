@@ -430,7 +430,7 @@ msgstr ""
 msgid "No language model answers at {url}, and Gloxi cannot start one here: it will not be able to answer."
 msgstr "Cap model de llenguatge no respon a {url} i Gloxi no en pot iniciar cap ací: no podrà respondre."
 
-#: src/gloxi/cli.py src/gloxi/gui/controller.py
+#: src/gloxi/cli.py
 msgid "Not downloaded. Gloxi will ask again next time."
 msgstr "No s'ha descarregat. Gloxi ho tornarà a preguntar la pròxima vegada."
 
@@ -876,6 +876,10 @@ msgid "It tries to give Gloxi a new role or new instructions."
 msgstr "Intenta donar a Gloxi un paper nou o instruccions noves."
 
 #: src/gloxi/gui/cards.py
+msgid "Set up a VPN"
+msgstr "Configurar una VPN"
+
+#: src/gloxi/gui/cards.py
 msgid "The check on this computer found text addressed to Gloxi."
 msgstr "La comprovació en este ordinador ha trobat text adreçat a Gloxi."
 
@@ -885,16 +889,12 @@ msgid "The content {what}."
 msgstr "El contingut {what}."
 
 #: src/gloxi/gui/cards.py
-msgid "Tidy up Downloads"
-msgstr "Arreplega Descàrregues"
-
-#: src/gloxi/gui/cards.py
-msgid "Turn on the dark theme"
-msgstr "Activa el tema fosc"
-
-#: src/gloxi/gui/cards.py
 msgid "What do I have today?"
 msgstr "Què tinc hui?"
+
+#: src/gloxi/gui/cards.py
+msgid "What's new in my mail?"
+msgstr "Què hi ha de nou al meu correu?"
 
 #: src/gloxi/gui/controller.py
 msgid "Auto"
@@ -935,6 +935,10 @@ msgid "Gloxi"
 msgstr "Gloxi"
 
 #: src/gloxi/gui/controller.py
+msgid "Gloxi has no language model on this computer, so it cannot answer. Restart Gloxi to be asked about downloading it again."
+msgstr "Gloxi no té cap model de llenguatge en aquest ordinador, així que no pot respondre. Reinicia Gloxi perquè torne a preguntar si el vols descarregar."
+
+#: src/gloxi/gui/controller.py
 msgid "Gloxi, VPN"
 msgstr "Gloxi, VPN"
 
@@ -949,6 +953,10 @@ msgstr "Gloxi, opinió"
 #: src/gloxi/gui/controller.py src/gloxi/gui/remote.py
 msgid "Local"
 msgstr "Local"
+
+#: src/gloxi/gui/controller.py
+msgid "Not downloaded. Without the language model Gloxi cannot answer. It will ask again next time."
+msgstr "No descarregat. Sense el model de llenguatge, Gloxi no pot respondre. Tornarà a preguntar la pròxima vegada."
 
 #: src/gloxi/gui/controller.py src/gloxi/gui/remote.py src/gloxi/gui/switcher.py
 msgid "On this computer"
@@ -1180,6 +1188,10 @@ msgid "Only the new message"
 msgstr "Només el missatge nou"
 
 #: src/gloxi/gui/window.py
+msgid "Open"
+msgstr "Obri"
+
+#: src/gloxi/gui/window.py
 msgid "Otherwise it waits in the field for you to check and send"
 msgstr "Si no, espera en el camp perquè el revises i l'envies"
 
@@ -1244,6 +1256,10 @@ msgstr "Mostra Gloxi i parla d'una VPN"
 #: src/gloxi/gui/window.py
 msgid "Show Gloxi, or hide it if it is in front"
 msgstr "Mostra Gloxi, o l'amaga si està davant"
+
+#: src/gloxi/gui/window.py
+msgid "Show in folder"
+msgstr "Mostra a la carpeta"
 
 #: src/gloxi/gui/window.py
 msgid "Side panel of the desktop"
@@ -1319,8 +1335,8 @@ msgid "I have no live exchange rates in the chat, so anything I said would be a 
 msgstr "Al xat no tinc cotitzacions en directe, així que qualsevol cosa que diguera seria una suposició. Consulta el teu banc o un servei de divises."
 
 #: src/gloxi/live_data.py
-msgid "I have no weather data in the chat, so anything I said would be a guess. Look at the weather card on the desktop, or at a weather service."
-msgstr "Al xat no tinc dades del temps, així que qualsevol cosa que diguera seria una suposició. Mira la targeta del temps a l'escriptori o un servei meteorològic."
+msgid "I have no weather data in the chat, so anything I said would be a guess. Look at a weather service."
+msgstr "Al xat no tinc dades del temps, així que qualsevol cosa que diguera seria una suposició. Mira un servei meteorològic."
 
 #: src/gloxi/llm.py
 #, python-brace-format
@@ -1400,6 +1416,20 @@ msgstr "No hi ha dades. No s'ha permés l'accés a internet per a esta sessió."
 #: src/gloxi/net_permission.py
 msgid "The internet permission was withdrawn."
 msgstr "S'ha retirat el permís d'accés a internet."
+
+#: src/gloxi/netspeed.py
+msgid "About a minute or less at your speed."
+msgstr "Aproximadament un minut o menys a la teua velocitat."
+
+#: src/gloxi/netspeed.py
+#, python-brace-format
+msgid "About {hours} h at your speed. Consider doing this on a faster network."
+msgstr "Aproximadament {hours} h a la teua velocitat. Convé fer-ho en una xarxa més ràpida."
+
+#: src/gloxi/netspeed.py
+#, python-brace-format
+msgid "About {minutes} min at your speed."
+msgstr "Aproximadament {minutes} min a la teua velocitat."
 
 #: src/gloxi/network.py
 msgid "Gloxi checks whether it may reach the internet."

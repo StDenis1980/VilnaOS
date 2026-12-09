@@ -421,7 +421,7 @@ msgstr ""
 msgid "No language model answers at {url}, and Gloxi cannot start one here: it will not be able to answer."
 msgstr ""
 
-#: src/gloxi/cli.py src/gloxi/gui/controller.py
+#: src/gloxi/cli.py
 msgid "Not downloaded. Gloxi will ask again next time."
 msgstr ""
 
@@ -867,6 +867,10 @@ msgid "It tries to give Gloxi a new role or new instructions."
 msgstr ""
 
 #: src/gloxi/gui/cards.py
+msgid "Set up a VPN"
+msgstr ""
+
+#: src/gloxi/gui/cards.py
 msgid "The check on this computer found text addressed to Gloxi."
 msgstr ""
 
@@ -876,15 +880,11 @@ msgid "The content {what}."
 msgstr ""
 
 #: src/gloxi/gui/cards.py
-msgid "Tidy up Downloads"
-msgstr ""
-
-#: src/gloxi/gui/cards.py
-msgid "Turn on the dark theme"
-msgstr ""
-
-#: src/gloxi/gui/cards.py
 msgid "What do I have today?"
+msgstr ""
+
+#: src/gloxi/gui/cards.py
+msgid "What's new in my mail?"
 msgstr ""
 
 #: src/gloxi/gui/controller.py
@@ -926,6 +926,10 @@ msgid "Gloxi"
 msgstr ""
 
 #: src/gloxi/gui/controller.py
+msgid "Gloxi has no language model on this computer, so it cannot answer. Restart Gloxi to be asked about downloading it again."
+msgstr ""
+
+#: src/gloxi/gui/controller.py
 msgid "Gloxi, VPN"
 msgstr ""
 
@@ -939,6 +943,10 @@ msgstr ""
 
 #: src/gloxi/gui/controller.py src/gloxi/gui/remote.py
 msgid "Local"
+msgstr ""
+
+#: src/gloxi/gui/controller.py
+msgid "Not downloaded. Without the language model Gloxi cannot answer. It will ask again next time."
 msgstr ""
 
 #: src/gloxi/gui/controller.py src/gloxi/gui/remote.py src/gloxi/gui/switcher.py
@@ -1171,6 +1179,10 @@ msgid "Only the new message"
 msgstr ""
 
 #: src/gloxi/gui/window.py
+msgid "Open"
+msgstr ""
+
+#: src/gloxi/gui/window.py
 msgid "Otherwise it waits in the field for you to check and send"
 msgstr ""
 
@@ -1234,6 +1246,10 @@ msgstr ""
 
 #: src/gloxi/gui/window.py
 msgid "Show Gloxi, or hide it if it is in front"
+msgstr ""
+
+#: src/gloxi/gui/window.py
+msgid "Show in folder"
 msgstr ""
 
 #: src/gloxi/gui/window.py
@@ -1310,7 +1326,7 @@ msgid "I have no live exchange rates in the chat, so anything I said would be a 
 msgstr ""
 
 #: src/gloxi/live_data.py
-msgid "I have no weather data in the chat, so anything I said would be a guess. Look at the weather card on the desktop, or at a weather service."
+msgid "I have no weather data in the chat, so anything I said would be a guess. Look at a weather service."
 msgstr ""
 
 #: src/gloxi/llm.py
@@ -1390,6 +1406,20 @@ msgstr ""
 
 #: src/gloxi/net_permission.py
 msgid "The internet permission was withdrawn."
+msgstr ""
+
+#: src/gloxi/netspeed.py
+msgid "About a minute or less at your speed."
+msgstr ""
+
+#: src/gloxi/netspeed.py
+#, python-brace-format
+msgid "About {hours} h at your speed. Consider doing this on a faster network."
+msgstr ""
+
+#: src/gloxi/netspeed.py
+#, python-brace-format
+msgid "About {minutes} min at your speed."
 msgstr ""
 
 #: src/gloxi/network.py

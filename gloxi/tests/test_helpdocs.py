@@ -786,3 +786,14 @@ def test_permissions_of_the_index_file_are_ordinary() -> None:
     # The index is public help, not a secret: it must not be 0600-only, and
     # it must not be world-writable.
     assert mode & stat.S_IWOTH == 0
+
+
+def test_cyrillic_stem_length_follows_the_flag(monkeypatch) -> None:
+    # Off by default: unchanged. On: Ukrainian words keep a longer prefix, Latin ones do not.
+    monkeypatch.delenv("GLOXI_HELP_STEM_CYR", raising=False)
+    assert stem("мережі") == "мере"
+    monkeypatch.setenv("GLOXI_HELP_STEM_CYR", "5")
+    assert len(stem("мережі")) > len("мере")
+    assert stem("network") == "netw"
+    monkeypatch.setenv("GLOXI_HELP_STEM_CYR", "junk")
+    assert stem("мережі") == "мере"

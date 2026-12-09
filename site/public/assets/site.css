@@ -120,6 +120,10 @@ footer.site a { color: var(--muted); }
 .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin: 16px 0; }
 .shots img { width: 100%; height: auto; border-radius: var(--radius); border: 1px solid var(--line); display: block; }
 
+.window-shot { margin: 0 0 40px; max-width: 340px; }
+.window-shot img { width: 100%; height: auto; border-radius: var(--radius); border: 1px solid var(--line); display: block; }
+.window-shot figcaption { margin-top: 8px; font-size: 0.9em; opacity: 0.8; }
+
 /* Feedback form: no JavaScript; the browser checks required fields. */
 form.feedback { margin: 24px 0; }
 form.feedback fieldset { border: 0; margin: 0 0 20px; padding: 0; }

@@ -29,6 +29,8 @@
   "gloxi_badge": "Předběžná verze pro testery",
   "gloxi_lead": "AI asistent pro GNOME, který mluví s modelem na vašem vlastním počítači a jedná jen s vaším svolením.",
   "gloxi_icon_alt": "Ikona Gloxi",
+  "gloxi_shot_alt": "Okno Gloxi: sova, otázka „S čím pomoci?“, tři navržené požadavky a pole pro zprávu.",
+  "gloxi_shot_cap": "Okno Gloxi po otevření: hned říká, že je AI a může se mýlit. Snímek vývojové verze s obyčejným motivem plochy.",
   "gloxi_local_h": "Ve výchozím stavu lokálně",
   "gloxi_local_p": "Na vašem počítači běží malý jazykový model. Bez cloudu nic z toho, co napíšete, počítač neopustí. Jakmile je model stažený, Gloxi funguje bez internetu, bez předplatného a bez poplatku za každý dotaz.",
   "gloxi_cloud_h": "Cloud jen s vaším klíčem",

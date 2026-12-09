@@ -32,6 +32,9 @@ environment variables. The config file lives at
     open_meteo_credit = false    # show Open-Meteo (CC BY 4.0) on weather cards (D129); off
     compact = false              # shorter descriptions of program functions (gloxi.compact, D115)
     own = false                  # calculate, date_math and recipe hints; off until measured
+    hardware = false             # offer mcp/hardware (hardware and network); off until measured
+    reminders = false            # offer mcp/reminders (remind me at a time); off until measured
+    speedtest = false            # offer mcp/speedtest (speed of the internet, with consent); off
     weather = false              # offer mcp/weather (D124); off until measured
 
     [chat]
@@ -197,6 +200,12 @@ class Settings:
     translate_engine: str = "model"
     # Offer org.vilna.mcp.weather (D124). Off until measured; GLOXI_WEATHER overrides.
     tools_weather: bool = False
+    # Offer org.vilna.mcp.hardware. Off until measured; GLOXI_HARDWARE overrides.
+    tools_hardware: bool = False
+    # Offer org.vilna.mcp.reminders. Off until measured; GLOXI_REMINDERS overrides.
+    tools_reminders: bool = False
+    # Offer org.vilna.mcp.speedtest. Off until measured; GLOXI_SPEEDTEST overrides.
+    tools_speedtest: bool = False
 
 
 def config_path(env: dict[str, str] | None = None) -> Path:
@@ -343,6 +352,9 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
             "engine",
         ),
         tools_weather=_flag(_get(env, "GLOXI_WEATHER", tools, "weather", False)),
+        tools_hardware=_flag(_get(env, "GLOXI_HARDWARE", tools, "hardware", False)),
+        tools_reminders=_flag(_get(env, "GLOXI_REMINDERS", tools, "reminders", False)),
+        tools_speedtest=_flag(_get(env, "GLOXI_SPEEDTEST", tools, "speedtest", False)),
     )
 
 

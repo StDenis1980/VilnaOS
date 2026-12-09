@@ -1234,7 +1234,28 @@ class ChatWindow(Adw.ApplicationWindow):
             words.append(Gtk.Label(label=strict, xalign=0, wrap=True))
             warn.append(words)
             box.append(warn)
+        for path in view.files:
+            box.append(self._found_file_row(path))
         self._add_message(box)
+
+    def _found_file_row(self, path: str) -> Gtk.Box:
+        """A found file with "Open" and "Show in folder" (the file selected there)."""
+        row = Gtk.Box(spacing=6)
+        name = Gtk.Label(
+            label=os.path.basename(path), xalign=0, ellipsize=Pango.EllipsizeMode.MIDDLE
+        )
+        name.set_hexpand(True)
+        name.set_tooltip_text(path)
+        row.append(name)
+        launcher = Gtk.FileLauncher.new(Gio.File.new_for_path(path))
+        for label, action in (
+            (_("Open"), lambda: launcher.launch(self, None, None, None)),
+            (_("Show in folder"), lambda: launcher.open_containing_folder(self, None, None, None)),
+        ):
+            button = Gtk.Button(label=label)
+            button.connect("clicked", lambda _b, run=action: run())
+            row.append(button)
+        return row
 
     @_idle
     def open_uri(self, url: str) -> None:
@@ -1419,6 +1440,7 @@ class GloxiApp(Adw.Application):
             help_mode=settings.chat_help,
             language_hint=settings.chat_language_hint,
             remember_refusals=settings.chat_remember_refusals,
+            say_denial=True,
             live_data=settings.chat_live_data,
             network_live_data=settings.network_live_data,
             ui_lang=lang_hint.ui_language(os.environ),
@@ -1442,6 +1464,8 @@ class GloxiApp(Adw.Application):
             self._voice = voice_session.VoiceController(window, prefs=voice_session.load_prefs())
             window.enable_voice(self._voice)
         self._model_setup = window.model_setup = ModelSetup(settings, window)
+        window.controller.model_declined = lambda: self._model_setup.declined
+        self._model_setup.on_started = window.controller.warm
         self._model_setup.begin()
         GLib.idle_add(lambda: window.controller.offer_intro() and False)
         return window

@@ -831,3 +831,182 @@ weather_forecast = [
   "iragarpen", "bihar", "aste", "hurrengo",
   "previsao", "amanha", "semana", "proximos", "proximo",
 ]
+
+# Hardware and network (mcp/hardware). Offered only when [tools] hardware /
+# GLOXI_HARDWARE is on. "red" (es), "sit" (cs), "rede" (gl, pt) and "rete" (it)
+# are whole-word stems because they are short.
+["org.vilna.mcp.hardware"]
+words = [
+  "обладнан", "драйвер", "залізо", "мереж", "wifi", "ethernet", "роутер", "процесор", "відеокарт",
+  "hardware", "driver", "drivers", "network", "wifi", "ethernet", "router", "adapter", "processor",
+  "hardware", "controlador", "driver", "red$", "wifi", "ethernet", "router", "adaptador", "procesador",
+  "sprzet", "sterownik", "siec", "wifi", "ethernet", "router", "adapter", "procesor",
+  "hardware", "treiber", "netzwerk", "wlan", "wifi", "ethernet", "router", "adapter", "prozessor",
+  "materiel", "pilote", "reseau", "wifi", "ethernet", "routeur", "adaptateur", "processeur",
+  "hardware", "driver", "rete$", "wifi", "ethernet", "router", "adattatore", "processore",
+  "hardware", "driver", "retea", "wifi", "ethernet", "router", "adaptor", "procesor",
+  "hardware", "ovladac", "sit$", "wifi", "ethernet", "router", "adapter", "procesor",
+  "iranga", "tvarkykl", "tinkl", "wifi", "ethernet", "marsrutizator", "adapter", "procesor",
+  "maquinari", "controlador", "xarxa", "wifi", "ethernet", "router", "adaptador", "processador",
+  "hardware", "controlador", "rede$", "wifi", "ethernet", "router", "adaptador", "procesador",
+  "hardware", "kontrolatzaile", "sare", "wifi", "ethernet", "router", "egokitzaile", "prozesadore",
+  "hardware", "driver", "rede$", "wifi", "ethernet", "router", "adaptador", "processador",
+]
+
+["org.vilna.mcp.hardware".operations]
+hardware_report = [
+  "обладнан", "драйвер", "залізо", "процесор", "відеокарт", "характеристик",
+  "hardware", "driver", "drivers", "processor", "graphics", "specs",
+  "hardware", "controlador", "driver", "procesador", "grafica", "caracteristic",
+  "sprzet", "sterownik", "procesor", "graficzn", "parametr",
+  "hardware", "treiber", "prozessor", "grafik", "ausstattung",
+  "materiel", "pilote", "processeur", "graphique", "caracteristique",
+  "hardware", "driver", "processore", "scheda", "grafic",
+  "hardware", "driver", "procesor", "placa", "grafic",
+  "hardware", "ovladac", "procesor", "grafick", "parametr",
+  "iranga", "tvarkykl", "procesor", "grafik", "charakteristik",
+  "maquinari", "controlador", "driver", "processador", "grafic",
+  "hardware", "controlador", "driver", "procesador", "grafic",
+  "hardware", "kontrolatzaile", "driver", "prozesadore", "grafiko",
+  "hardware", "driver", "processador", "grafic", "caracteristic",
+]
+hardware_network = [
+  "мереж", "швидк", "wifi", "ethernet", "сигнал", "кабел", "роутер",
+  "network", "wifi", "ethernet", "router", "signal", "speed", "adapter", "cable",
+  "red$", "wifi", "ethernet", "router", "senal", "velocidad", "adaptador", "cable",
+  "siec", "wifi", "ethernet", "router", "sygnal", "predkosc", "adapter", "kabel",
+  "netzwerk", "wlan", "wifi", "ethernet", "router", "signal", "geschwindigkeit", "kabel",
+  "reseau", "wifi", "ethernet", "routeur", "signal", "vitesse", "adaptateur", "cable",
+  "rete$", "wifi", "ethernet", "router", "segnale", "velocita", "adattatore", "cavo$",
+  "retea", "wifi", "ethernet", "router", "semnal", "viteza", "adaptor", "cablu",
+  "sit$", "wifi", "ethernet", "router", "signal", "rychlost", "adapter", "kabel",
+  "tinkl", "wifi", "ethernet", "signal", "greit", "adapter", "kabel",
+  "xarxa", "wifi", "ethernet", "router", "senyal", "velocitat", "adaptador", "cable",
+  "rede$", "wifi", "ethernet", "router", "sinal", "velocidade", "adaptador", "cable",
+  "sare", "wifi", "ethernet", "router", "seinale", "abiadura", "egokitzaile", "kable",
+  "rede$", "wifi", "ethernet", "router", "sinal", "velocidade", "adaptador", "cabo$",
+]
+hardware_health = [
+  "повільн", "гальму", "місц", "диск", "батаре", "пам'ят", "заряд",
+  "slow", "space", "disk", "battery", "memory", "storage",
+  "lent", "espacio", "disco", "bateria", "memoria", "almacenamiento",
+  "wolno", "miejsc", "dysk", "bateri", "pamiec",
+  "langsam", "platz", "festplatte", "akku", "speicher",
+  "lent", "espace", "disque", "batterie", "memoire",
+  "lent", "spazio", "disco", "batteria", "memoria",
+  "lent", "spatiu", "disc", "baterie", "memorie",
+  "pomal", "misto", "disk", "baterie", "pamet",
+  "let", "vietos", "diskas", "baterij", "atmint",
+  "lent", "espai", "disc", "bateria", "memoria",
+  "lent", "espazo", "disco", "bateria", "memoria",
+  "motel", "leku", "disko", "bateria", "memoria",
+  "lent", "espaco", "disco", "bateria", "memoria",
+
+]
+
+# Reminders (mcp/reminders). Offered only when [tools] reminders /
+# GLOXI_REMINDERS is on.
+["org.vilna.mcp.reminders"]
+words = [
+  "нагад",
+  "remind",
+  "record",
+  "przypomn",
+  "erinner",
+  "rappel",
+  "ricord",
+  "amint",
+  "pripomen",
+  "primin",
+  "recorda",
+  "lembr",
+  "gogorarazi",
+  "lembr",
+]
+
+["org.vilna.mcp.reminders".operations]
+set = [
+  "нагад", "через", "хвилин", "годин", "завтра",
+  "remind", "minutes", "hour", "tomorrow", "later",
+  "record", "minutos", "hora", "manana", "dentro",
+  "przypomn", "minut", "godzin", "jutro",
+  "erinner", "minuten", "stunde", "morgen",
+  "rappel", "minutes", "heure", "demain", "dans",
+  "ricord", "minuti", "ora", "domani", "tra",
+  "amint", "minute", "ora", "maine", "peste",
+  "pripomen", "minut", "hodin", "zitra",
+  "primin", "minut", "valand", "rytoj",
+  "recorda", "minuts", "hora", "dema", "daqui",
+  "lembr", "minutos", "hora", "mana", "dentro",
+  "gogorarazi", "minutu", "ordu", "bihar", "barru",
+  "lembr", "minutos", "hora", "amanha", "daqui",
+]
+list = [
+  "які", "список", "покаж", "чекають",
+  "which", "list", "show", "pending", "waiting",
+  "cuales", "lista", "muestra", "pendientes",
+  "jakie", "lista", "pokaz", "oczekuj",
+  "welche", "liste", "zeig", "offen",
+  "quels", "liste", "montre", "attente",
+  "quali", "elenco", "mostra", "attesa",
+  "care", "lista", "arata", "asteptare",
+  "jake", "seznam", "ukaz", "ceka",
+  "kokie", "sarasas", "parodyk", "laukia",
+  "quins", "llista", "mostra", "pendents",
+  "cales", "lista", "amosa", "pendentes",
+  "zein", "zerrenda", "erakutsi", "zain",
+  "quais", "lista", "mostra", "pendentes",
+]
+cancel = [
+  "скасув", "видал", "прибер", "відміні",
+  "cancel", "delete", "remove", "drop",
+  "cancel", "elimin", "borra", "quita",
+  "anuluj", "usun", "skasuj", "odwolaj",
+  "abbrech", "losch", "entfern", "storni",
+  "annul", "supprim", "retir", "efface",
+  "annull", "elimin", "cancell", "rimuov",
+  "anul", "sterg", "elimin", "renunt",
+  "zrus", "smaz", "odstran", "odvolej",
+  "atsauk", "istrink", "pasalink", "nutrauk",
+  "cancel", "elimin", "esborr", "treu",
+  "cancel", "elimin", "borra", "quita",
+  "ezeztatu", "ezabatu", "kendu", "baliogabetu",
+  "cancel", "elimin", "apag", "remov",
+]
+# Internet speed test (mcp/speedtest). Offered only when [tools] speedtest /
+# GLOXI_SPEEDTEST is on. Every run is R1: the person confirms it first.
+["org.vilna.mcp.speedtest"]
+words = [
+  "інтернет", "швидк", "speedtest",
+  "internet", "speed", "speedtest",
+  "internet", "velocidad", "speedtest",
+  "internet", "predkosc", "speedtest",
+  "internet", "geschwindigkeit", "speedtest",
+  "internet", "vitesse", "speedtest",
+  "internet", "velocita", "speedtest",
+  "internet", "viteza", "speedtest",
+  "internet", "rychlost", "speedtest",
+  "internet", "greit", "speedtest",
+  "internet", "velocitat", "speedtest",
+  "internet", "velocidade", "speedtest",
+  "internet", "abiadura", "speedtest",
+  "internet", "velocidade", "speedtest",
+]
+
+["org.vilna.mcp.speedtest".operations]
+speedtest_run = [
+  "інтернет", "швидк", "speedtest",
+  "internet", "speed", "speedtest",
+  "internet", "velocidad", "speedtest",
+  "internet", "predkosc", "speedtest",
+  "internet", "geschwindigkeit", "speedtest",
+  "internet", "vitesse", "speedtest",
+  "internet", "velocita", "speedtest",
+  "internet", "viteza", "speedtest",
+  "internet", "rychlost", "speedtest",
+  "internet", "greit", "speedtest",
+  "internet", "velocitat", "speedtest",
+  "internet", "velocidade", "speedtest",
+  "internet", "abiadura", "speedtest",
+  "internet", "velocidade", "speedtest",
+]

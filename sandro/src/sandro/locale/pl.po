@@ -138,6 +138,9 @@ msgstr "Wyświetlić zawartość folderu"
 msgid "Search files by name and text"
 msgstr "Szukać plików po nazwie i treści"
 
+msgid "Find documents by what they say"
+msgstr "Znajdź dokumenty według treści"
+
 msgid "Read a file"
 msgstr "Przeczytać plik"
 

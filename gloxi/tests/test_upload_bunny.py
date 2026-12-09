@@ -91,7 +91,11 @@ def test_each_request_carries_the_password_and_checksum(tool, repo):
 
 def test_retries_then_fails_without_showing_the_password(tool, repo):
     with pytest.raises(tool.UploadError) as e:
-        _upload(tool, repo, [500, urllib.error.URLError("down"), 401])
+        _upload(
+            tool,
+            repo,
+            [500, urllib.error.URLError("down")] + [503] * (tool.RETRIES - 3) + [401],
+        )
     assert "secret" not in str(e.value)
     assert "401" in str(e.value)
 
@@ -125,3 +129,61 @@ def test_cli_without_password(tool, repo, monkeypatch, capsys):
     monkeypatch.delenv("BUNNY_STORAGE_PASSWORD", raising=False)
     assert tool.main([str(repo), "--zone", "vilna-flatpak"]) == 1
     assert "BUNNY_STORAGE_PASSWORD" in capsys.readouterr().err
+
+
+def test_the_index_goes_before_the_summary_and_a_marker_skips_mirrored_files(tool, repo):
+    import os
+
+    for rel in ("repo/summary.idx", "repo/summary.idx.sig"):
+        (repo / rel).write_bytes(b"x")
+    marker = repo.parent / "marker"
+    marker.write_bytes(b"")
+    old = marker.stat().st_mtime_ns - 10**9
+    for path in repo.rglob("*"):
+        if path.is_file():
+            os.utime(path, ns=(old, old))
+    changed = [
+        repo / "repo/objects/ab/cdef.filez",
+        repo / "repo/summary.idx",
+        repo / "repo/summary.idx.sig",
+        repo / "repo/summary.sig",
+        repo / "repo/summary",
+    ]
+    new = marker.stat().st_mtime_ns + 10**9
+    for path in changed:
+        os.utime(path, ns=(new, new))
+    files = tool.ordered_files(repo, marker)
+    assert [f.as_posix() for f in files] == [
+        "repo/objects/ab/cdef.filez",
+        "repo/summary.idx",
+        "repo/summary.idx.sig",
+        "repo/summary.sig",
+        "repo/summary",
+    ]
+
+
+def test_objects_already_on_the_public_address_are_not_sent_again(tool, repo):
+    asked = []
+
+    def exists(url, size):
+        asked.append((url, size))
+        return "objects/" in url
+
+    sent = []
+    n = tool.upload(
+        repo,
+        "vilna-flatpak",
+        "storage.bunnycdn.com",
+        "secret",
+        skip_at="https://flatpak.example.org/",
+        exists=exists,
+        send=lambda r: sent.append(r.full_url) or 201,
+        sleep=lambda s: None,
+        log=lambda m: None,
+    )
+    assert asked and all(
+        u.startswith("https://flatpak.example.org/repo/objects/") for u, _ in asked
+    )
+    assert not any("/objects/" in u for u in sent)
+    assert sent[-1].endswith("repo/summary")
+    assert n == len(sent)

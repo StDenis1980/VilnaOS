@@ -18,6 +18,7 @@ from __future__ import annotations
 import html
 import json
 import math
+import os
 import re
 import secrets
 import unicodedata
@@ -52,6 +53,10 @@ BM25_K1 = 1.2
 BM25_B = 0.5
 # Prefix length used as a stem when a word is longer.
 STEM_LEN = 4
+# Cyrillic words (Ukrainian) are inflected more, so a longer prefix separates
+# neighbouring words better. Off (same as STEM_LEN) until measured on the bench:
+# GLOXI_HELP_STEM_CYR=5 turns it on.
+STEM_CYR_ENV = "GLOXI_HELP_STEM_CYR"
 
 INDEX_VERSION = 1
 FUNCTION_NAME = "search_vilna_help"
@@ -195,9 +200,18 @@ def tokens(text: str) -> list[str]:
     return out
 
 
+def _stem_len(word: str) -> int:
+    if word and "\u0400" <= word[0] <= "\u04ff":
+        raw = os.environ.get(STEM_CYR_ENV, "").strip()
+        if raw.isdigit() and STEM_LEN <= int(raw) <= 8:
+            return int(raw)
+    return STEM_LEN
+
+
 def stem(word: str) -> str:
     """A short prefix of a folded word; the word itself when it is already short."""
-    return word if len(word) <= STEM_LEN else word[:STEM_LEN]
+    n = _stem_len(word)
+    return word if len(word) <= n else word[:n]
 
 
 def stems(text: str) -> list[str]:
@@ -670,7 +684,7 @@ class Bm25:
     def from_chunks(cls, chunks: Sequence[Chunk], *, use_cache: bool = True) -> Bm25:
         items = list(chunks)
         if use_cache and is_enabled():
-            key = helpdocs_key(items)
+            key = helpdocs_key(items) + "|" + os.environ.get(STEM_CYR_ENV, "")
             return get_or_build(key, lambda: cls._from_chunks(items), n_docs=len(items))
         return cls._from_chunks(items)
 
