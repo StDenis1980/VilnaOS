@@ -84,6 +84,12 @@ name = "mrtc"
 type = "A"
 values = ["84.246.213.250"]
 
+# Speed test server (mcp/speedtest, infra/speedtest): LibreSpeed on the same VPS.
+[[rrset]]
+name = "speed"
+type = "A"
+values = ["84.246.213.250"]
+
 # Mail: mailbox.org (business/mail/mailbox-org-plan.md in the project files).
 [[rrset]]
 name = ""
