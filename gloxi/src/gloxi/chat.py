@@ -18,6 +18,7 @@ from gloxi import (
     live_data,
     mail_flow,
     net_live,
+    quick_settings,
     refusals,
 )
 from gloxi.llm import Message, ModelError, ToolCall
@@ -187,6 +188,7 @@ class Conversation:
         network_live_data: str = "never",
         ui_lang: str | None = None,
         remember_refusals: bool = False,
+        quick_settings: bool = False,
         say_denial: bool = False,
         context_budget: bool | None = None,
         ctx_size: int | None = None,
@@ -202,6 +204,8 @@ class Conversation:
         self.ui_lang = ui_lang
         # [chat] remember_refusals: a "no" holds for a few more messages (D116).
         self.remember_refusals = remember_refusals
+        # [tools] quick_settings: clear settings commands without the model (off until measured).
+        self.quick_settings = quick_settings
         # After a "no" in the Sandro window Gloxi says it in fixed words (the apps turn it on). The
         # benchmark turns it off to measure what the model itself does.
         self.say_denial = say_denial
@@ -400,6 +404,15 @@ class Conversation:
                 self.history.append({"role": "assistant", "content": told})
                 yield told
                 return
+        if tools and self.quick_settings and quick_settings.wants(tools, text):
+            for piece in quick_settings.QuickSettings(
+                tools, user_turn=self.user_turn, on_tool=self.on_tool
+            ).run(text):
+                parts.append(piece)
+                yield piece
+            self.history.append(pending)
+            self.history.append({"role": "assistant", "content": "".join(parts)})
+            return
         if tools and mail_flow.wants(tools, text):
             # Milestone В3 as fixed steps: the model only reads and writes.
             flow = mail_flow.MailFlow(

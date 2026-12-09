@@ -1440,6 +1440,7 @@ class GloxiApp(Adw.Application):
             help_mode=settings.chat_help,
             language_hint=settings.chat_language_hint,
             remember_refusals=settings.chat_remember_refusals,
+            quick_settings=settings.tools_quick_settings,
             say_denial=True,
             live_data=settings.chat_live_data,
             network_live_data=settings.network_live_data,
