@@ -1466,6 +1466,7 @@ class GloxiApp(Adw.Application):
         self._model_setup = window.model_setup = ModelSetup(settings, window)
         window.controller.model_declined = lambda: self._model_setup.declined
         self._model_setup.on_started = window.controller.warm
+        self._model_setup.model_busy = lambda: window.controller.conversation.busy
         self._model_setup.begin()
         GLib.idle_add(lambda: window.controller.offer_intro() and False)
         return window
