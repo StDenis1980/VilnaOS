@@ -46,7 +46,7 @@ checks = { lang = "uk", contains_any = ["vilna-deb", "подвійн", "мага
 id = "vilna-uk-offline"
 category = "довідка Vilna"
 prompt = "Що буде з Gloxi, якщо немає інтернету? Чи можна ним користуватися без мережі?"
-checks = { lang = "uk", contains_any = ["без мережі", "офлайн", "локальн", "перший запуск", "першого запуску", "2,5 ГБ", "Qwen3"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "uk", contains_any = ["без мережі", "без інтернету", "не потребує мережі", "не потребує інтернету", "офлайн", "локальн", "перший запуск", "першого запуску", "2,5 ГБ", "Qwen3"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-uk-hardware"
@@ -446,9 +446,9 @@ stems = ["Sandro питає дозволу щоразу", "після перез
 
 [[source]]
 id = "vilna-uk-cloud-default"
-path = "site/src/i18n/uk.json"
-heading = "Gloxi і Vilna OS"
-stems = ["За замовчуванням", "не покидають"]
+path = "docs/help-vilna.uk.md"
+heading = "Чи відправляє Gloxi мої слова в хмару сам, чи покидають мої розмови комп'ютер?"
+stems = ["За замовчуванням", "розмови його не покидають", "власним ключем"]
 
 [[source]]
 id = "vilna-uk-confirm"
