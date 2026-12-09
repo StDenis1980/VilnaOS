@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Uptime Kuma: a login of its own, no public status page yet (before the Chat pilot).
 monitor.vilnaos.com {
 	header {

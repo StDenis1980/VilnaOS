@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 # ntfy for the watch of Vilna (infra/monitoring). Nobody can read or write
 # without a login or a token; no sign-up; the messages stay 3 days.
 base-url: "https://ntfy.vilnaos.com"
