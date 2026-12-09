@@ -329,3 +329,21 @@ def test_a_read_file_swapped_for_a_link_is_refused(tmp_path):
     dropped.symlink_to(tmp_path / "secret")
     with pytest.raises(FilesError):
         f.read(str(dropped))
+
+
+def test_search_content_is_a_server_tool_that_ranks_by_what_a_document_says(files):
+    (docs(files) / "orenda.txt").write_text(
+        "Договір оренди квартири: оренда щомісяця, оренда на рік."
+    )
+    (docs(files) / "shopping.txt").write_text("молоко, хліб, сир")
+    server = Server(files)
+    reply = server.call("search_content", {"path": str(docs(files)), "query": "оренда квартири"})
+    assert reply["isError"] is False
+    found = reply["structuredContent"]["matches"]
+    assert found and found[0]["path"].endswith("orenda.txt")
+    assert all(not m["path"].endswith("shopping.txt") for m in found)
+
+
+def test_search_content_stays_inside_the_allowed_folders(files, tmp_path):
+    reply = Server(files).call("search_content", {"path": str(tmp_path), "query": "x"})
+    assert reply["isError"] is True
