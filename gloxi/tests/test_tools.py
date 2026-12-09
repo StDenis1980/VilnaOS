@@ -977,3 +977,25 @@ def test_a_posix_path_without_a_drive_still_gets_a_file_address():
 
     windows = _file_uri(PureWindowsPath("\\home\\ola\\a b.txt"))  # type: ignore[arg-type]
     assert windows == Path("/home/ola/a b.txt").as_uri()
+
+
+def test_a_portal_path_is_shown_as_the_file_name():
+    from gloxi import tools
+
+    assert tools._short("/run/user/1000/doc/3f9a1c/report.pdf") == "report.pdf"
+    assert tools._short("/run/user/1000/other/report.pdf") == "/run/user/1000/other/report.pdf"
+
+
+def test_a_search_card_offers_the_first_found_files_and_nothing_else():
+    from gloxi import tools
+    from gloxi.gui.cards import card_view
+
+    result = {
+        "matches": [{"path": f"/home/u/Documents/{i}.txt"} for i in range(5)]
+        + [{"path": "relative.txt"}]
+    }
+    assert tools.found_files(result) == [f"/home/u/Documents/{i}.txt" for i in range(3)]
+    assert tools.found_files("nonsense") == [] and tools.found_files({"matches": [1, None]}) == []
+    shown = card_view({"status": "done", "files": ["/a/b.txt", "rel", 3, "/c\x00"]})
+    assert shown.files == ("/a/b.txt",)
+    assert card_view({"status": "denied", "files": ["/a/b.txt"]}).files == ()

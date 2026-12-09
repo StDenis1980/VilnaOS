@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Manifest for the "reminders" MCP server (mcp/reminders, Gloxi 0.3).
+# It keeps the person's reminders (a short text and a moment) in one small
+# file and uses no network. Setting or cancelling one is R2 and undoable: each
+# answer carries undo_arguments for `restore`. The text is the person's own
+# words, but listing returns it to the model as data.
+# Gloxi offers these operations only when [tools] reminders is on (off by default).
+tool = "org.vilna.mcp.reminders"
+description = "Reminders for the person"
+
+[launch]
+program = "vilna-mcp-reminders"
+module = "vilna_mcp_reminders"
+args = []
+
+[operations.set]
+level = "R2"
+summary = "Set a reminder for a time"
+undoable = true
+
+[operations.list]
+level = "R0"
+summary = "See the reminders that are waiting"
+
+[operations.cancel]
+level = "R2"
+summary = "Cancel a reminder"
+undoable = true
+
+[operations.restore]
+level = "R2"
+summary = "Undo an earlier change to the reminders"
+undoable = true

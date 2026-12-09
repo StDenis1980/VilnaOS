@@ -50,6 +50,7 @@ class CardView:
     target: str
     detail: str  # why it was denied or failed
     warnings: tuple[str, ...]  # Keros findings on the content
+    files: tuple[str, ...] = ()  # found files the card offers to open (search)
 
 
 def _text(value: object) -> str:
@@ -75,6 +76,13 @@ def _warnings(descriptions: object, rules: object) -> tuple[str, ...]:
     return tuple(out[:5])
 
 
+def _files(value: object) -> tuple[str, ...]:
+    """Absolute paths only, at most three; anything else is not offered."""
+    items = value if isinstance(value, list) else []
+    paths = [p for p in items if isinstance(p, str) and p.startswith("/") and "\x00" not in p]
+    return tuple(paths[:3])
+
+
 def card_view(card: object) -> CardView:
     """What to show for a card; anything malformed is shown as a failure."""
     data = card if isinstance(card, dict) else {}
@@ -97,6 +105,7 @@ def card_view(card: object) -> CardView:
         target=_text(data.get("target")),
         detail=detail,
         warnings=warnings,
+        files=_files(data.get("files")) if status == "done" else (),
     )
 
 

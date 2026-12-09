@@ -133,6 +133,7 @@ LEGACY_MISSING: frozenset[tuple[str, str]] = frozenset(
         ("org.vilna.mcp.settings", "set_sound"),
         ("org.vilna.mcp.settings", "restore"),
         ("org.vilna.mcp.system", "restore"),
+        ("org.vilna.mcp.reminders", "restore"),
     }
 )
 

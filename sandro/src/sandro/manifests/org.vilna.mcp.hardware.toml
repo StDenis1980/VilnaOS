@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Manifest for the "hardware" MCP server (mcp/hardware, Gloxi 0.2).
-# It only reads /sys and /proc: the model of the computer, its processor,
+# It only reads /sys and /proc (and the free space of the disks): the model of the computer, its processor,
 # memory, graphics and network adapters with their kernel drivers, and the
 # state of the network adapters (Wi-Fi or cable, link speed, signal). It runs
 # no program and uses no network, and it never reads serial numbers, MAC or IP
@@ -21,3 +21,7 @@ summary = "See the hardware of this computer and its drivers"
 [operations.hardware_network]
 level = "R0"
 summary = "See the network adapters of this computer"
+
+[operations.hardware_health]
+level = "R0"
+summary = "See how the computer is doing: disk space, memory, battery"

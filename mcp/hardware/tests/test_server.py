@@ -13,9 +13,9 @@ def ask(srv: Server, method: str, params=None, id_=1):
     return srv.handle({"jsonrpc": "2.0", "id": id_, "method": method, "params": params or {}})
 
 
-def test_the_two_tools_are_listed_and_read_only(tmp_path: Path):
+def test_the_tools_are_listed_and_read_only(tmp_path: Path):
     tools = ask(Server(tmp_path), "tools/list")["result"]["tools"]
-    assert {t["name"] for t in tools} == {"hardware_report", "hardware_network"}
+    assert {t["name"] for t in tools} == {"hardware_report", "hardware_network", "hardware_health"}
     assert all(t["annotations"]["readOnlyHint"] for t in tools)
 
 
