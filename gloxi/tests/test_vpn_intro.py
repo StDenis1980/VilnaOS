@@ -23,14 +23,18 @@ from gloxi.vpn_intro import (
 class FakeSandro:
     """Answers like Sandro with the VPN tool (vilna-netguard) behind it."""
 
-    def __init__(self, enabled=False, tunnels=(0,), deny=()):
+    def __init__(self, enabled=False, tunnels=(0,), deny=(), profiles=()):
         self.calls = []
+        self.args = []
+        # VPN profiles NetworkManager keeps: {name: connected?}
+        self.profiles = dict(profiles)
         self.enabled = enabled
         self.tunnels = list(tunnels)
         self.deny = set(deny)
 
     def __call__(self, operation, arguments, reason, resources):
         self.calls.append(operation)
+        self.args.append(arguments)
         assert reason  # always a reason for the Sandro window
         if operation in self.deny:
             return {"decision": "denied", "code": "denied_user", "message": "the user said no"}
@@ -40,6 +44,17 @@ class FakeSandro:
             result = {"enabled": self.enabled, "tunnels": tunnels}
         elif operation == "killswitch_on":
             self.enabled = True
+        elif operation == "list_tunnels":
+            result = {
+                "tunnels": [
+                    {"name": n, "active": a, "kind": "networkmanager"}
+                    for n, a in self.profiles.items()
+                ],
+                "killswitch": self.enabled,
+            }
+        elif operation in ("connect", "disconnect"):
+            self.profiles[arguments["tunnel"]] = operation == "connect"
+            result = {"tunnel": arguments["tunnel"], "killswitch": self.enabled}
         return {"decision": "allowed", "code": "allowed", "result": result}
 
 
@@ -269,3 +284,71 @@ def test_gloxid_adopts_a_handed_choice_only_into_an_empty_state(make, tmp_path):
     assert installer_choice(home) is None
     home.write_text("[]")
     assert installer_choice(home) is None
+
+
+# -- /vpn once a VPN is set up: connect and disconnect -----------------------------
+
+
+def test_vpn_command_lists_and_connects_a_profile(make):
+    intro, sandro, _ = make(profiles={"Work VPN": False, "home": True})
+    menu = intro.manage()
+    assert "Work VPN: not connected" in menu.text and "home: connected" in menu.text
+    assert "kill switch is off" in menu.text
+    assert any("Connect Work VPN" in c for c in menu.choices)
+    assert any("Disconnect home" in c for c in menu.choices)
+    turn = intro.answer("1")
+    assert sandro.calls.count("connect") == 1
+    assert sandro.args[sandro.calls.index("connect")] == {"tunnel": "Work VPN"}
+    # connected and no kill switch yet: the usual offer follows
+    assert "Work VPN is connected" in turn.text and "kill switch" in turn.text
+    assert intro.step == "killswitch"
+
+
+def test_vpn_command_disconnects_and_warns_when_the_kill_switch_blocks(make):
+    intro, sandro, _ = make(enabled=True, profiles={"home": True})
+    menu = intro.manage()
+    assert "kill switch is on" in menu.text
+    turn = intro.answer("1")
+    assert turn.done and "home is disconnected" in turn.text
+    assert "blocked" in turn.text
+    assert sandro.profiles["home"] is False
+
+
+def test_a_refused_connection_says_why_and_changes_nothing(make):
+    intro, sandro, _ = make(profiles={"home": False}, deny={"connect"})
+    intro.manage()
+    turn = intro.answer("1")
+    assert turn.done and "the user said no" in turn.text
+    assert sandro.profiles["home"] is False
+    # asking again later is not blocked by a "later" mark
+    assert intro.due() is True
+
+
+def test_vpn_command_without_a_profile_is_the_set_up_talk(make):
+    intro, _, _ = make()
+    turn = intro.manage()
+    assert len(turn.choices) == 4 and "Proton" in turn.choices[0]
+    assert intro.step == "choose"
+
+
+def test_vpn_command_can_start_the_set_up_from_the_menu(make):
+    intro, _, _ = make(profiles={"home": False})
+    menu = intro.manage()
+    setup = intro.answer(str(len(menu.choices) - 1))
+    assert len(setup.choices) == 4 and intro.step == "choose"
+
+
+def test_vpn_command_only_takes_numbers_from_the_menu(make):
+    intro, sandro, _ = make(profiles={"home": False})
+    intro.manage()
+    for bad in ("0", "9", "connect", ""):
+        assert "Choose a number" in intro.answer(bad).text
+    assert "connect" not in sandro.calls
+
+
+def test_a_new_tunnel_is_not_asked_for_while_the_kill_switch_blocks_it(make):
+    intro, sandro, _ = make(enabled=True, profiles={"home": False})
+    intro.manage()
+    turn = intro.answer("1")
+    assert turn.done and "kill switch" in turn.text and "home" in turn.text
+    assert "connect" not in sandro.calls  # Sandro asked the person nothing
