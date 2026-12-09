@@ -862,3 +862,21 @@ msgstr "O Gloxi planeou como arrumar uma pasta"
 
 msgid "Gloxi moved files into folders"
 msgstr "O Gloxi moveu ficheiros para pastas"
+
+msgid "See which VPNs this computer can connect and which are connected"
+msgstr "Ver que VPN este computador pode ligar e quais estão ligadas"
+
+msgid "Connect a VPN"
+msgstr "Ligar uma VPN"
+
+msgid "Disconnect a VPN"
+msgstr "Desligar uma VPN"
+
+msgid "Gloxi looked at which VPNs can be connected"
+msgstr "O Gloxi viu que VPN podem ser ligadas"
+
+msgid "Gloxi connected a VPN"
+msgstr "O Gloxi ligou uma VPN"
+
+msgid "Gloxi disconnected a VPN"
+msgstr "O Gloxi desligou uma VPN"

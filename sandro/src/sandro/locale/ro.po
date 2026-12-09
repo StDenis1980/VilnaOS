@@ -861,3 +861,21 @@ msgstr "Gloxi a planificat ordonarea unui dosar"
 
 msgid "Gloxi moved files into folders"
 msgstr "Gloxi a mutat fișiere în dosare"
+
+msgid "See which VPNs this computer can connect and which are connected"
+msgstr "Vezi ce VPN-uri poate conecta acest calculator și care sunt conectate"
+
+msgid "Connect a VPN"
+msgstr "Conectează un VPN"
+
+msgid "Disconnect a VPN"
+msgstr "Deconectează un VPN"
+
+msgid "Gloxi looked at which VPNs can be connected"
+msgstr "Gloxi a verificat ce VPN-uri se pot conecta"
+
+msgid "Gloxi connected a VPN"
+msgstr "Gloxi a conectat un VPN"
+
+msgid "Gloxi disconnected a VPN"
+msgstr "Gloxi a deconectat un VPN"

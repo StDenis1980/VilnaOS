@@ -198,7 +198,7 @@ Keros не вважається достатнім захистом сам по 
   | --- | --- | --- |
   | `org.vilna.sandro.apps.change` | «програми»: `install`, `update`, `uninstall`, `restore` (R3) | Адміністратор (група `wheel`) за комп'ютером — без пароля, як у самому Flatpak (`50-sandro-actions.rules`); будь-хто інший — з паролем адміністратора |
   | `org.vilna.sandro.system.rollback` | «система»: `rollback`, `restore` (R4) | Лише з паролем адміністратора, щоразу |
-  | `org.vilna.sandro.network.weaken` | «VPN»: `killswitch_off`, `allow_lan`, `open_portal` (R3) | Той, хто сидить за комп'ютером (активний місцевий сеанс), як керування мережею в NetworkManager |
+  | `org.vilna.sandro.network.weaken` | «VPN»: `killswitch_off`, `allow_lan`, `open_portal`, `disconnect` (R3) | Той, хто сидить за комп'ютером (активний місцевий сеанс), як керування мережею в NetworkManager |
 
   Ніхто з іншого місця (SSH, неактивний сеанс) цих дій не отримає (`allow_any` і `allow_inactive` — `no`). Якщо polkit каже «ні», людина закрила його вікно або агента сеансу немає, дія не виконується (`denied_user`, `denied_timeout` або `denied_error`, з причиною в повідомленні). Sandro-lite polkit не питає: операцію з полем `polkit` він не виконує.
 - Для системних змін Sandro не обходить polkit, а викликає звичайні системні сервіси (PackageKit, NetworkManager, systemd), які самі запитують polkit. Автентифікацію адміністратора виконує стандартний агент polkit робочого середовища: Sandro не бачить і не зберігає пароль.

@@ -274,6 +274,10 @@ class Conversation:
         context. On the local model, the answer may include calls to the
         files tool through Sandro (``gloxi.tools``).
         """
+        # A warm-up in progress gives way: the message must not wait behind it.
+        cancel = getattr(self.router.local, "cancel_prefill", None)
+        if callable(cancel):
+            cancel()
         with self._model_lock:
             yield from self._ask(text, route)
 

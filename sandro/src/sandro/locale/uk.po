@@ -861,3 +861,21 @@ msgstr "Gloxi склав план, як прибрати в теці"
 
 msgid "Gloxi moved files into folders"
 msgstr "Gloxi розклав файли по теках"
+
+msgid "See which VPNs this computer can connect and which are connected"
+msgstr "Побачити, які VPN можна підключити на цьому комп'ютері і які підключені"
+
+msgid "Connect a VPN"
+msgstr "Підключити VPN"
+
+msgid "Disconnect a VPN"
+msgstr "Відключити VPN"
+
+msgid "Gloxi looked at which VPNs can be connected"
+msgstr "Gloxi подивився, які VPN можна підключити"
+
+msgid "Gloxi connected a VPN"
+msgstr "Gloxi підключив VPN"
+
+msgid "Gloxi disconnected a VPN"
+msgstr "Gloxi відключив VPN"
