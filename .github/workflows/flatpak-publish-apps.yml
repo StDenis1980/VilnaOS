@@ -135,8 +135,9 @@ jobs:
           BUNNY_STORAGE_PASSWORD: ${{ secrets.BUNNY_STORAGE_PASSWORD }}
           ZONE: ${{ vars.BUNNY_STORAGE_ZONE }}
           ENDPOINT: ${{ vars.BUNNY_STORAGE_ENDPOINT || 'storage.bunnycdn.com' }}
-        run: python3 gloxi/tools/upload_bunny.py vilna-flatpak --zone "$ZONE" --endpoint "$ENDPOINT" --since mirrored-marker \
-            --skip-at "${REPO_URL%repo/}"
+        run: |
+          python3 gloxi/tools/upload_bunny.py vilna-flatpak --zone "$ZONE" --endpoint "$ENDPOINT" \
+            --since mirrored-marker --skip-at "${REPO_URL%repo/}"
       - name: What people get is what was uploaded
         env:
           REPO_URL: ${{ vars.VILNA_FLATPAK_URL }}
