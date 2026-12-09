@@ -94,3 +94,21 @@ def test_a_remind_me_request_offers_set(lang, monkeypatch):
     monkeypatch.setenv("GLOXI_REMINDERS", "1")
     names = _offered(ASK[lang])
     assert "reminders_set" in names, sorted(names)
+
+
+ALARM = {
+    "uk": "Постав будильник на 7:00 щодня",
+    "en": "Set an alarm for 7 am every weekday",
+    "es": "Pon una alarma a las 7 cada día",
+    "pl": "Ustaw budzik na 7:00 codziennie",
+    "de": "Stell einen Wecker auf 7 Uhr jeden Tag",
+    "fr": "Mets un réveil à 7 h tous les jours",
+    "it": "Imposta una sveglia alle 7 ogni giorno",
+}
+
+
+@pytest.mark.parametrize("lang", ALARM)
+def test_an_alarm_request_offers_set(lang, monkeypatch):
+    monkeypatch.setenv("GLOXI_REMINDERS", "1")
+    names = _offered(ALARM[lang])
+    assert "reminders_set" in names, sorted(names)

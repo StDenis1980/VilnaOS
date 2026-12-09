@@ -922,6 +922,18 @@ words = [
   "lembr",
   "gogorarazi",
   "lembr",
+  "будильн",
+  "alarm",
+  "budzik",
+  "wecker",
+  "reveil",
+  "sveglia",
+  "desteptator",
+  "budik",
+  "zadintuv",
+  "despert",
+  "espertador",
+  "esnatzaile",
 ]
 
 ["org.vilna.mcp.reminders".operations]
@@ -940,6 +952,10 @@ set = [
   "lembr", "minutos", "hora", "mana", "dentro",
   "gogorarazi", "minutu", "ordu", "bihar", "barru",
   "lembr", "minutos", "hora", "amanha", "daqui",
+  "щодня", "будн", "daily", "every", "weekday", "cada", "diari", "laborable",
+  "codzien", "robocz", "taglich", "jeden", "werkt", "chaque", "tous", "quotidien",
+  "ogni", "giorn", "feriali", "zilnic", "fiecare", "lucrat", "kazdy", "denne",
+  "pracovn", "kasdien", "darbo", "egunero", "uteis",
 ]
 list = [
   "які", "список", "покаж", "чекають",
