@@ -886,6 +886,23 @@ hardware_network = [
   "sare", "wifi", "ethernet", "router", "seinale", "abiadura", "egokitzaile", "kable",
   "rede$", "wifi", "ethernet", "router", "sinal", "velocidade", "adaptador", "cabo$",
 ]
+hardware_health = [
+  "повільн", "гальму", "місц", "диск", "батаре", "пам'ят", "заряд",
+  "slow", "space", "disk", "battery", "memory", "storage",
+  "lent", "espacio", "disco", "bateria", "memoria", "almacenamiento",
+  "wolno", "miejsc", "dysk", "bateri", "pamiec",
+  "langsam", "platz", "festplatte", "akku", "speicher",
+  "lent", "espace", "disque", "batterie", "memoire",
+  "lent", "spazio", "disco", "batteria", "memoria",
+  "lent", "spatiu", "disc", "baterie", "memorie",
+  "pomal", "misto", "disk", "baterie", "pamet",
+  "let", "vietos", "diskas", "baterij", "atmint",
+  "lent", "espai", "disc", "bateria", "memoria",
+  "lent", "espazo", "disco", "bateria", "memoria",
+  "motel", "leku", "disko", "bateria", "memoria",
+  "lent", "espaco", "disco", "bateria", "memoria",
+
+]
 
 # Reminders (mcp/reminders). Offered only when [tools] reminders /
 # GLOXI_REMINDERS is on.
