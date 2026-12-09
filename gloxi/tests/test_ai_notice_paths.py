@@ -205,13 +205,13 @@ def test_a_cloud_answer_is_marked_as_coming_from_the_cloud():
     assert_model_mark(marks_of(view)[0], location="cloud")
 
 
-def test_reset_says_the_notice_again():
+def test_reset_does_not_say_the_notice_again():
     ctl, view, _conv = window(FakeLlamaServer("Yes."))
     ctl.submit("hello")
     ctl.reset()
     view.events.clear()
     ctl.submit("again")
-    assert view.answer().startswith(ai_notice.notice() + "\n\n")
+    assert ai_notice.notice() not in view.answer()
     assert_model_mark(marks_of(view)[0])
 
 

@@ -46,7 +46,7 @@ class RecordingView:
 
 
 # Gloxi's first answer in a conversation starts by saying it is an AI (ADR 0033).
-FIRST = ai_notice.notice() + "\n\n"
+FIRST = ai_notice.notice("привіт") + "\n\n"  # the notice follows the language of the message
 
 
 def sync(job):
