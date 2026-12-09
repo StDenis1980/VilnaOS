@@ -1187,6 +1187,10 @@ msgid "Only the new message"
 msgstr "Лише нове повідомлення"
 
 #: src/gloxi/gui/window.py
+msgid "Open"
+msgstr "Відкрити"
+
+#: src/gloxi/gui/window.py
 msgid "Otherwise it waits in the field for you to check and send"
 msgstr "Інакше текст чекає в полі, щоб ви перевірили й надіслали"
 
@@ -1251,6 +1255,10 @@ msgstr "Показати Gloxi й поговорити про VPN"
 #: src/gloxi/gui/window.py
 msgid "Show Gloxi, or hide it if it is in front"
 msgstr "Показати Gloxi або сховати, якщо він на передньому плані"
+
+#: src/gloxi/gui/window.py
+msgid "Show in folder"
+msgstr "Показати в теці"
 
 #: src/gloxi/gui/window.py
 msgid "Side panel of the desktop"

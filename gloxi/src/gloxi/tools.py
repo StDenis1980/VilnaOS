@@ -233,7 +233,25 @@ class ToolOutcome:
             "warnings": list(self.warnings),
             "rules": list(self.warning_rules),
         }
+        if self.status == "done" and self.label == "files" and self.operation == "search":
+            card["files"] = found_files(self.result)
         return decorate_card(card, self.result, enabled=credit_enabled())
+
+
+MAX_FOUND_FILES = 3
+
+
+def found_files(result: Any) -> list[str]:
+    """Absolute paths of the first files a search found: the card offers to open them."""
+    matches = result.get("matches") if isinstance(result, dict) else None
+    out: list[str] = []
+    for m in matches if isinstance(matches, list) else []:
+        path = m.get("path") if isinstance(m, dict) else None
+        if isinstance(path, str) and path.startswith("/") and "\x00" not in path:
+            out.append(path)
+        if len(out) >= MAX_FOUND_FILES:
+            break
+    return out
 
 
 @dataclass(frozen=True)

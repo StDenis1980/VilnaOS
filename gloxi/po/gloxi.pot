@@ -1179,6 +1179,10 @@ msgid "Only the new message"
 msgstr ""
 
 #: src/gloxi/gui/window.py
+msgid "Open"
+msgstr ""
+
+#: src/gloxi/gui/window.py
 msgid "Otherwise it waits in the field for you to check and send"
 msgstr ""
 
@@ -1242,6 +1246,10 @@ msgstr ""
 
 #: src/gloxi/gui/window.py
 msgid "Show Gloxi, or hide it if it is in front"
+msgstr ""
+
+#: src/gloxi/gui/window.py
+msgid "Show in folder"
 msgstr ""
 
 #: src/gloxi/gui/window.py
