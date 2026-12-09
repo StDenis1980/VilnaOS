@@ -29,6 +29,8 @@
   "gloxi_badge": "Previzualizare pentru testeri",
   "gloxi_lead": "Un asistent AI pentru GNOME care vorbește cu un model de pe propriul tău calculator și acționează doar cu permisiunea ta.",
   "gloxi_icon_alt": "Pictograma Gloxi",
+  "gloxi_shot_alt": "Fereastra Gloxi: bufnița, întrebarea «Cu ce te pot ajuta?», trei cereri sugerate și un câmp de mesaj.",
+  "gloxi_shot_cap": "Fereastra Gloxi la deschidere: spune de la început că este un AI și se poate înșela. Captură din versiunea de dezvoltare, cu o temă simplă de desktop.",
   "gloxi_local_h": "Local în mod implicit",
   "gloxi_local_p": "Un model de limbaj mic rulează pe calculatorul tău. Fără cloud, nimic din ce scrii nu iese de acolo. După ce modelul este descărcat, Gloxi funcționează fără internet, fără abonament și fără plată pentru fiecare cerere.",
   "gloxi_cloud_h": "Cloud doar cu cheia ta",

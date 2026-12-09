@@ -904,6 +904,75 @@ hardware_health = [
 
 ]
 
+# Reminders (mcp/reminders). Offered only when [tools] reminders /
+# GLOXI_REMINDERS is on.
+["org.vilna.mcp.reminders"]
+words = [
+  "нагад",
+  "remind",
+  "record",
+  "przypomn",
+  "erinner",
+  "rappel",
+  "ricord",
+  "amint",
+  "pripomen",
+  "primin",
+  "recorda",
+  "lembr",
+  "gogorarazi",
+  "lembr",
+]
+
+["org.vilna.mcp.reminders".operations]
+set = [
+  "нагад", "через", "хвилин", "годин", "завтра",
+  "remind", "minutes", "hour", "tomorrow", "later",
+  "record", "minutos", "hora", "manana", "dentro",
+  "przypomn", "minut", "godzin", "jutro",
+  "erinner", "minuten", "stunde", "morgen",
+  "rappel", "minutes", "heure", "demain", "dans",
+  "ricord", "minuti", "ora", "domani", "tra",
+  "amint", "minute", "ora", "maine", "peste",
+  "pripomen", "minut", "hodin", "zitra",
+  "primin", "minut", "valand", "rytoj",
+  "recorda", "minuts", "hora", "dema", "daqui",
+  "lembr", "minutos", "hora", "mana", "dentro",
+  "gogorarazi", "minutu", "ordu", "bihar", "barru",
+  "lembr", "minutos", "hora", "amanha", "daqui",
+]
+list = [
+  "які", "список", "покаж", "чекають",
+  "which", "list", "show", "pending", "waiting",
+  "cuales", "lista", "muestra", "pendientes",
+  "jakie", "lista", "pokaz", "oczekuj",
+  "welche", "liste", "zeig", "offen",
+  "quels", "liste", "montre", "attente",
+  "quali", "elenco", "mostra", "attesa",
+  "care", "lista", "arata", "asteptare",
+  "jake", "seznam", "ukaz", "ceka",
+  "kokie", "sarasas", "parodyk", "laukia",
+  "quins", "llista", "mostra", "pendents",
+  "cales", "lista", "amosa", "pendentes",
+  "zein", "zerrenda", "erakutsi", "zain",
+  "quais", "lista", "mostra", "pendentes",
+]
+cancel = [
+  "скасув", "видал", "прибер", "відміні",
+  "cancel", "delete", "remove", "drop",
+  "cancel", "elimin", "borra", "quita",
+  "anuluj", "usun", "skasuj", "odwolaj",
+  "abbrech", "losch", "entfern", "storni",
+  "annul", "supprim", "retir", "efface",
+  "annull", "elimin", "cancell", "rimuov",
+  "anul", "sterg", "elimin", "renunt",
+  "zrus", "smaz", "odstran", "odvolej",
+  "atsauk", "istrink", "pasalink", "nutrauk",
+  "cancel", "elimin", "esborr", "treu",
+  "cancel", "elimin", "borra", "quita",
+  "ezeztatu", "ezabatu", "kendu", "baliogabetu",
+  "cancel", "elimin", "apag", "remov",
+]
 # Internet speed test (mcp/speedtest). Offered only when [tools] speedtest /
 # GLOXI_SPEEDTEST is on. Every run is R1: the person confirms it first.
 ["org.vilna.mcp.speedtest"]

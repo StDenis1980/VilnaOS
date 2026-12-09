@@ -29,6 +29,8 @@
   "gloxi_badge": "Preview for testers",
   "gloxi_lead": "An AI assistant for GNOME that talks to a model on your own computer and acts only with your permission.",
   "gloxi_icon_alt": "Gloxi icon",
+  "gloxi_shot_alt": "Gloxi window: the owl, the question “How can I help?”, three suggested requests and a message box.",
+  "gloxi_shot_cap": "The Gloxi window as it opens: it says it is an AI and can be wrong. Screenshot of the development build, on a plain desktop theme.",
   "gloxi_local_h": "Local by default",
   "gloxi_local_p": "A small language model runs on your computer. Without the cloud, nothing you write leaves it. Once the model is downloaded, Gloxi works without the internet, with no subscription and no fee per request.",
   "gloxi_cloud_h": "Cloud only with your key",
