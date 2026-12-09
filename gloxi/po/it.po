@@ -1187,6 +1187,10 @@ msgid "Only the new message"
 msgstr "Solo il nuovo messaggio"
 
 #: src/gloxi/gui/window.py
+msgid "Open"
+msgstr "Apri"
+
+#: src/gloxi/gui/window.py
 msgid "Otherwise it waits in the field for you to check and send"
 msgstr "Altrimenti resta nel campo finché non lo controlli e invii"
 
@@ -1251,6 +1255,10 @@ msgstr "Mostra Gloxi e parla di una VPN"
 #: src/gloxi/gui/window.py
 msgid "Show Gloxi, or hide it if it is in front"
 msgstr "Mostra Gloxi, o nascondilo se è in primo piano"
+
+#: src/gloxi/gui/window.py
+msgid "Show in folder"
+msgstr "Mostra nella cartella"
 
 #: src/gloxi/gui/window.py
 msgid "Side panel of the desktop"
@@ -1326,8 +1334,8 @@ msgid "I have no live exchange rates in the chat, so anything I said would be a 
 msgstr "Nella chat non ho i cambi in tempo reale, quindi qualsiasi cosa dicessi sarebbe un'ipotesi. Controlla la tua banca o un servizio di cambio."
 
 #: src/gloxi/live_data.py
-msgid "I have no weather data in the chat, so anything I said would be a guess. Look at the weather card on the desktop, or at a weather service."
-msgstr "Nella chat non ho dati meteo, quindi qualsiasi cosa dicessi sarebbe un'ipotesi. Guarda la scheda del meteo sul desktop o un servizio meteorologico."
+msgid "I have no weather data in the chat, so anything I said would be a guess. Look at a weather service."
+msgstr "Nella chat non ho dati meteo, quindi qualsiasi cosa dicessi sarebbe un'ipotesi. Guarda un servizio meteorologico."
 
 #: src/gloxi/llm.py
 #, python-brace-format
