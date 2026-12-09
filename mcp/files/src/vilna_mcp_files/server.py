@@ -49,6 +49,7 @@ TOOLS = [
         readOnlyHint=True,
     ),
     _tool(
+<<<<<<< HEAD
         "tidy_plan",
         "Plan a tidy-up of a folder such as Downloads: which files go into which subfolder "
         "by kind, which are duplicates, which installers are old. Changes and deletes nothing.",
@@ -62,6 +63,13 @@ TOOLS = [
             },
         },
         ["path"],
+=======
+        "search_content",
+        "Find the documents (text, Markdown, CSV, ODF, DOCX) that talk about the query, "
+        "best match first, with a short excerpt; PDF files are not searched",
+        {"path": _PATH, "query": {"type": "string"}},
+        ["path", "query"],
+>>>>>>> origin/main
         readOnlyHint=True,
     ),
     _tool("read", "Read a text file", {"path": _PATH}, ["path"], readOnlyHint=True),
@@ -184,6 +192,7 @@ class Server:
         self._handlers: dict[str, Callable[..., dict]] = {
             "list": files.list,
             "search": files.search,
+            "search_content": files.search_content,
             "read": files.read,
             "tidy_plan": files.tidy_plan,
             "move": files.move,

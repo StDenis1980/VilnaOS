@@ -138,6 +138,9 @@ msgstr "Vypsat složku"
 msgid "Search files by name and text"
 msgstr "Hledat soubory podle názvu a textu"
 
+msgid "Find documents by what they say"
+msgstr "Najít dokumenty podle obsahu"
+
 msgid "Read a file"
 msgstr "Přečíst soubor"
 

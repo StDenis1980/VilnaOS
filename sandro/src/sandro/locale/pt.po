@@ -139,6 +139,9 @@ msgstr "Listar uma pasta"
 msgid "Search files by name and text"
 msgstr "Procurar ficheiros por nome e texto"
 
+msgid "Find documents by what they say"
+msgstr "Encontrar documentos pelo que dizem"
+
 msgid "Read a file"
 msgstr "Ler um ficheiro"
 

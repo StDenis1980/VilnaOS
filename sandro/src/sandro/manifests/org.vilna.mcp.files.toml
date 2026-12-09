@@ -24,6 +24,12 @@ summary = "Search files by name and text"
 returns_external = true
 resource_args = ["path"]
 
+[operations.search_content]
+level = "R1"
+summary = "Find documents by what they say"
+returns_external = true
+resource_args = ["path"]
+
 [operations.read]
 level = "R1"
 summary = "Read a file"

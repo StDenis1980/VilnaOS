@@ -138,6 +138,9 @@ msgstr "Parodyti aplanko turinį"
 msgid "Search files by name and text"
 msgstr "Ieškoti failų pagal pavadinimą ir tekstą"
 
+msgid "Find documents by what they say"
+msgstr "Rasti dokumentus pagal turinį"
+
 msgid "Read a file"
 msgstr "Perskaityti failą"
 

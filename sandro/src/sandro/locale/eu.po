@@ -139,6 +139,9 @@ msgstr "Karpeta baten zerrenda"
 msgid "Search files by name and text"
 msgstr "Bilatu fitxategiak izenaren eta testuaren arabera"
 
+msgid "Find documents by what they say"
+msgstr "Dokumentuak edukiaren arabera aurkitu"
+
 msgid "Read a file"
 msgstr "Irakurri fitxategi bat"
 
