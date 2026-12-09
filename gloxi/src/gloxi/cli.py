@@ -379,7 +379,7 @@ def repl(
             continue
         if text == "/vpn":
             if vpn:
-                run_intro(vpn, read, out, open_url)
+                run_intro(vpn, read, out, open_url, manage=True)
             else:
                 print(_("The VPN needs Vilna and Sandro, and Sandro is not running."), file=out)
             continue
@@ -438,9 +438,14 @@ def run_intro(
     read: Callable[[str], str],
     out: TextIO,
     open_url: Callable[[str], object] = webbrowser.open,
+    *,
+    manage: bool = False,
 ) -> None:
-    """A first-run talk (backups, VPN) in the terminal; Ctrl+D leaves it."""
-    turn = intro.start()
+    """A first-run talk (backups, VPN) in the terminal; Ctrl+D leaves it.
+
+    ``manage``: ``/vpn``, which connects and disconnects a VPN once it is set up.
+    """
+    turn = intro.manage() if manage and isinstance(intro, VpnIntro) else intro.start()
     while turn is not None:
         print(f"\nGloxi: {turn.render()}", file=out)
         if turn.open_uri:

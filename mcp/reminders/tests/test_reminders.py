@@ -91,3 +91,35 @@ def test_a_reminder_missed_for_a_long_time_is_marked_late(reminders):
     bodies: list[str] = []
     notify.check(reminders.store, NOW + timedelta(hours=3), lambda t, b: bodies.append(b) or True)
     assert "late" in bodies[0]
+
+
+def test_a_repeating_reminder_rings_again_on_the_next_allowed_day(reminders):
+    # Friday 2026-12-11 at 07:00 local, weekdays only: after it rings, Monday is next.
+    local = NOW.astimezone()
+    friday = datetime(2026, 12, 11, 7, 0).astimezone()
+    item = reminders.store.add("прокинутися", friday, local, "weekdays")
+    shown = []
+    after = datetime(2026, 12, 11, 7, 1).astimezone()
+    assert notify.check(reminders.store, after, lambda t, b: shown.append(t) or True) == 1
+    left = reminders.store.items()
+    assert [i["id"] for i in left] == [item["id"]]
+    nxt = datetime.fromisoformat(left[0]["due"])
+    assert nxt > after and nxt.weekday() == 0 and (nxt.hour, nxt.minute) == (7, 0)
+
+
+def test_a_repeat_that_the_bus_refused_keeps_its_old_moment(reminders):
+    local = NOW.astimezone()
+    due = datetime(2026, 12, 10, 7, 0).astimezone()
+    item = reminders.store.add("щодня", due, local, "daily")
+    after = datetime(2026, 12, 10, 7, 1).astimezone()
+    assert notify.check(reminders.store, after, lambda t, b: False) == 0
+    assert reminders.store.items()[0]["due"] == item["due"]
+
+
+def test_an_unknown_repeat_is_refused_and_the_repeat_survives_cancel_and_undo(reminders):
+    with pytest.raises(ReminderError):
+        reminders.store.add("x", NOW + timedelta(hours=1), NOW, "yearly")
+    made = reminders.set("зарядка", at="2026-12-10T07:00+01:00", repeat="weekdays")
+    gone = reminders.cancel(made["id"])
+    reminders.restore(gone["undo_arguments"]["values"])
+    assert reminders.list()["reminders"][0]["repeat"] == "weekdays"

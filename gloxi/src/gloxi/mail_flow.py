@@ -515,11 +515,44 @@ def language(text: str) -> str:
 
     interface = _interface_language()
     found = guess_language(text)
+    if found is None:
+        found = _by_request_words(text)
     if found is None and re.search("[âîÂÎ]", text) and not re.search("[çœêèûÇŒÊÈÛ]", text):
         found = "ro"
     if found is None or (found == "ca" and interface == "ca@valencia"):
         found = interface
     return found if found in SAY else "en"
+
+
+# Short requests ("Pon el tema oscuro") have none of the common words the guess
+# counts, and then Gloxi answered in the interface language (VM check 2026-12-09,
+# a Spanish request answered in Ukrainian). Words of such requests, only for
+# this fallback; a word two languages share is left out.
+_REQUEST_WORDS = {
+    "es": "pon activa desactiva abre lee busca muestra envía envia borra crea guarda tema oscuro "
+    "claro archivo archivos carpeta carpetas documentos correo mensaje notas descargas "
+    "música imágenes escritorio",
+    "pl": "włącz wyłącz otwórz przeczytaj znajdź pokaż wyślij usuń utwórz zapisz motyw ciemny "
+    "jasny plik pliki folder dokumenty poczta wiadomość notatki pobrane",
+    "de": "schalte öffne lies suche zeige sende lösche erstelle speichere design dunkel hell "
+    "datei dateien ordner dokumente nachricht notizen downloads",
+    "fr": "active désactive ouvre lis cherche montre envoie supprime crée enregistre thème "
+    "sombre clair fichier fichiers dossier documents courriel message notes téléchargements",
+    "it": "attiva disattiva apri leggi cerca mostra invia elimina crea salva tema scuro "
+    "chiaro file cartella documenti messaggio appunti scaricati",
+    "pt": "ative desative abra leia procure mostre envie apague crie salve tema escuro "
+    "claro arquivo arquivos pasta documentos mensagem notas transferências",
+    "ca": "activa desactiva obre llegeix cerca mostra envia esborra crea desa tema fosc "
+    "clar fitxer fitxers carpeta documents missatge notes baixades",
+}
+
+
+def _by_request_words(text: str) -> str | None:
+    words = set(re.findall(r"[^\W\d_]+", text.lower()))
+    best = [(len(words & set(vocab.split())), lang) for lang, vocab in _REQUEST_WORDS.items()]
+    score, lang = max(best)
+    ties = [b for b in best if b[0] == score]
+    return lang if score and len(ties) == 1 else None
 
 
 def _interface_language() -> str:
