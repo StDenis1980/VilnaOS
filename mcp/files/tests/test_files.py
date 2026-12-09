@@ -332,7 +332,9 @@ def test_a_read_file_swapped_for_a_link_is_refused(tmp_path):
 
 
 def test_search_content_is_a_server_tool_that_ranks_by_what_a_document_says(files):
-    (docs(files) / "orenda.txt").write_text("Договір оренди квартири: оренда щомісяця, оренда на рік.")
+    (docs(files) / "orenda.txt").write_text(
+        "Договір оренди квартири: оренда щомісяця, оренда на рік."
+    )
     (docs(files) / "shopping.txt").write_text("молоко, хліб, сир")
     server = Server(files)
     reply = server.call("search_content", {"path": str(docs(files)), "query": "оренда квартири"})
