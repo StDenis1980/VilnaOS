@@ -988,6 +988,8 @@ def test_a_portal_path_is_shown_as_the_file_name():
         == "Demo/a.txt"
     )
     assert tools._short("file:///run/user/1000/doc/3f9a1c/report.pdf") == "report.pdf"
+    # The real ids are 22 characters of base64 (seen in a VM, 2026-12-09).
+    assert tools._short("/run/user/1000/doc/2qyp9_FQ4yoEfSWz2DymcA/Демо/notes") == "Демо/notes"
     assert tools._short("/run/user/1000/other/report.pdf") == "/run/user/1000/other/report.pdf"
 
 

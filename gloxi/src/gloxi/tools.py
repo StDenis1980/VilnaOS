@@ -1617,7 +1617,7 @@ def _json(value: Any) -> str:
 
 # The Flatpak documents portal gives a file the person picked a path like
 # /run/user/1000/doc/3f9a1c/report.pdf: nothing a person can read, so show the name.
-_PORTAL_PATH = re.compile(r"^(?:file://)?/run/user/\d+/doc/(?:by-app/[^/]+/)?[0-9a-fA-F]+/(.+)$")
+_PORTAL_PATH = re.compile(r"^(?:file://)?/run/user/\d+/doc/(?:by-app/[^/]+/)?[0-9A-Za-z_-]+/(.+)$")
 
 
 def _short(path: str) -> str:
