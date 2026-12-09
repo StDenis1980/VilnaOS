@@ -861,3 +861,6 @@ msgstr "Gloxi ha pianificato il riordino di una cartella"
 
 msgid "Gloxi moved files into folders"
 msgstr "Gloxi ha spostato file in cartelle"
+
+msgid "Let Gloxi work in the folder {folder}"
+msgstr "Lascia che Gloxi lavori nella cartella {folder}"

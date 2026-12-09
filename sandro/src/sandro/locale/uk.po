@@ -861,3 +861,6 @@ msgstr "Gloxi склав план, як прибрати в теці"
 
 msgid "Gloxi moved files into folders"
 msgstr "Gloxi розклав файли по теках"
+
+msgid "Let Gloxi work in the folder {folder}"
+msgstr "Дозволити Gloxi працювати в теці {folder}"

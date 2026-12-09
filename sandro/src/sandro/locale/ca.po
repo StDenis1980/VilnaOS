@@ -862,3 +862,6 @@ msgstr "Gloxi ha planificat com endreçar una carpeta"
 
 msgid "Gloxi moved files into folders"
 msgstr "Gloxi ha mogut fitxers a carpetes"
+
+msgid "Let Gloxi work in the folder {folder}"
+msgstr "Deixa que Gloxi treballi a la carpeta {folder}"

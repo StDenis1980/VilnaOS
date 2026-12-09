@@ -1490,8 +1490,24 @@ msgid "Gloxi moves the files of the Downloads folder into folders by kind"
 msgstr "Gloxi move os ficheiros do cartafol Descargas a cartafoles por tipo"
 
 #: src/gloxi/tidy_flow.py
+msgid "Gloxi needs the Downloads folder to tidy it up"
+msgstr "Gloxi necesita o cartafol Descargas para ordenalo"
+
+#: src/gloxi/tidy_flow.py
+msgid "I cannot see your Downloads folder yet. I will ask for it: if a window opens, choose the folder, and then Sandro asks you to confirm. Nothing is read before you agree."
+msgstr "Aínda non vexo o teu cartafol Descargas. Pedirei acceso: se se abre unha xanela, escolle o cartafol e despois Sandro pedirache que o confirmes. Non se le nada antes de que aceptes."
+
+#: src/gloxi/tidy_flow.py
+msgid "I cannot tidy folders yet: the file tool is not ready."
+msgstr "Aínda non podo ordenar cartafoles: a ferramenta de ficheiros non está lista."
+
+#: src/gloxi/tidy_flow.py
 msgid "I could not find your Downloads folder."
 msgstr "Non atopei o teu cartafol Descargas."
+
+#: src/gloxi/tidy_flow.py
+msgid "I could not get access to the Downloads folder. You can add it yourself with the folder button in the window title."
+msgstr "Non puiden acceder ao cartafol Descargas. Podes engadilo ti mesmo co botón do cartafol no título da xanela."
 
 #: src/gloxi/tidy_flow.py
 msgid "I will ask you to confirm before anything moves."
@@ -1501,6 +1517,18 @@ msgstr "Pedireiche que confirmes antes de mover nada."
 #, python-brace-format
 msgid "In Downloads I can sort {n} files into folders by kind: {kinds}."
 msgstr "En Descargas podo ordenar {n} ficheiros en cartafoles por tipo: {kinds}."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was changed: nobody answered the question about Downloads in time."
+msgstr "Non se cambiou nada: ninguén respondeu a tempo á pregunta sobre Descargas."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was changed: the folder you chose is not the Downloads folder."
+msgstr "Non se cambiou nada: o cartafol que escolliches non é Descargas."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was changed: you did not give me access to the Downloads folder."
+msgstr "Non se cambiou nada: non me deches acceso ao cartafol Descargas."
 
 #: src/gloxi/tidy_flow.py
 msgid "Nothing was moved, as you said."
@@ -1526,6 +1554,10 @@ msgstr "Había máis ficheiros dos que caben dunha vez: pídemo outra vez para o
 #, python-brace-format
 msgid "These installers are old: {names}. I only sorted them into Installers and deleted nothing; if you no longer need them, tell me and I will ask you before deleting."
 msgstr "Estes instaladores son antigos: {names}. Só os ordenei en Installers e non borrei nada; se xa non os necesitas, dímo e pedireiche confirmación antes de borralos."
+
+#: src/gloxi/tidy_flow.py
+msgid "You allowed the Downloads folder, but Sandro has to be restarted before I can use it: restart Gloxi and ask me again."
+msgstr "Permitiches o cartafol Descargas, pero hai que reiniciar Sandro para que poida usalo: reinicia Gloxi e pídemo de novo."
 
 #: src/gloxi/tidy_flow.py
 msgid "Your Downloads folder is already tidy: there is nothing I would move."

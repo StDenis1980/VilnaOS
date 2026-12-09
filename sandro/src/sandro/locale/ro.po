@@ -861,3 +861,6 @@ msgstr "Gloxi a planificat ordonarea unui dosar"
 
 msgid "Gloxi moved files into folders"
 msgstr "Gloxi a mutat fișiere în dosare"
+
+msgid "Let Gloxi work in the folder {folder}"
+msgstr "Lasă Gloxi să lucreze în dosarul {folder}"

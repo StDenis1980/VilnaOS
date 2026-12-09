@@ -862,3 +862,6 @@ msgstr "Gloxi planificou como ordenar un cartafol"
 
 msgid "Gloxi moved files into folders"
 msgstr "Gloxi moveu ficheiros a cartafoles"
+
+msgid "Let Gloxi work in the folder {folder}"
+msgstr "Deixar que Gloxi traballe no cartafol {folder}"

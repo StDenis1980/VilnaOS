@@ -1490,8 +1490,24 @@ msgid "Gloxi moves the files of the Downloads folder into folders by kind"
 msgstr "O Gloxi move os ficheiros da pasta Transferências para pastas por tipo"
 
 #: src/gloxi/tidy_flow.py
+msgid "Gloxi needs the Downloads folder to tidy it up"
+msgstr "O Gloxi precisa da pasta Transferências para a arrumar"
+
+#: src/gloxi/tidy_flow.py
+msgid "I cannot see your Downloads folder yet. I will ask for it: if a window opens, choose the folder, and then Sandro asks you to confirm. Nothing is read before you agree."
+msgstr "Ainda não vejo a tua pasta Transferências. Vou pedir acesso: se se abrir uma janela, escolhe a pasta e depois o Sandro pede-te que confirmes. Nada é lido antes de concordares."
+
+#: src/gloxi/tidy_flow.py
+msgid "I cannot tidy folders yet: the file tool is not ready."
+msgstr "Ainda não posso arrumar pastas: a ferramenta de ficheiros não está pronta."
+
+#: src/gloxi/tidy_flow.py
 msgid "I could not find your Downloads folder."
 msgstr "Não encontrei a tua pasta Transferências."
+
+#: src/gloxi/tidy_flow.py
+msgid "I could not get access to the Downloads folder. You can add it yourself with the folder button in the window title."
+msgstr "Não consegui aceder à pasta Transferências. Podes adicioná-la tu mesmo com o botão da pasta no título da janela."
 
 #: src/gloxi/tidy_flow.py
 msgid "I will ask you to confirm before anything moves."
@@ -1501,6 +1517,18 @@ msgstr "Vou pedir-te que confirmes antes de mover o que quer que seja."
 #, python-brace-format
 msgid "In Downloads I can sort {n} files into folders by kind: {kinds}."
 msgstr "Em Transferências posso organizar {n} ficheiros em pastas por tipo: {kinds}."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was changed: nobody answered the question about Downloads in time."
+msgstr "Nada foi alterado: ninguém respondeu a tempo à pergunta sobre Transferências."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was changed: the folder you chose is not the Downloads folder."
+msgstr "Nada foi alterado: a pasta que escolheste não é a pasta Transferências."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was changed: you did not give me access to the Downloads folder."
+msgstr "Nada foi alterado: não me deste acesso à pasta Transferências."
 
 #: src/gloxi/tidy_flow.py
 msgid "Nothing was moved, as you said."
@@ -1526,6 +1554,10 @@ msgstr "Havia mais ficheiros do que cabem de uma vez: pede-me outra vez para o r
 #, python-brace-format
 msgid "These installers are old: {names}. I only sorted them into Installers and deleted nothing; if you no longer need them, tell me and I will ask you before deleting."
 msgstr "Estes instaladores são antigos: {names}. Só os organizei em Installers e não apaguei nada; se já não precisas deles, diz-me e peço confirmação antes de apagar."
+
+#: src/gloxi/tidy_flow.py
+msgid "You allowed the Downloads folder, but Sandro has to be restarted before I can use it: restart Gloxi and ask me again."
+msgstr "Permitiste a pasta Transferências, mas é preciso reiniciar o Sandro para que a possa usar: reinicia o Gloxi e pede-me outra vez."
 
 #: src/gloxi/tidy_flow.py
 msgid "Your Downloads folder is already tidy: there is nothing I would move."

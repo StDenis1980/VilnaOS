@@ -182,10 +182,27 @@ class SandroLike(Protocol):
 
     def tools(self) -> list[dict[str, Any]]: ...
 
+    def allow_folder(self, path: str, reason: str = "") -> dict[str, Any]: ...
+
     def close(self) -> None: ...
 
 
 Connect = Callable[[], SandroLike]
+
+
+@dataclass(frozen=True)
+class FolderAnswer:
+    """What came of asking for a folder (``FileTools.ask_folder``).
+
+    ``code``: ``done``; ``denied_user`` (the person said no or closed the window);
+    ``denied_timeout`` (nobody answered); ``other_folder`` (they picked another
+    folder than the one asked for); ``restart`` (allowed, but Sandro must be
+    restarted before it counts); ``refused`` (Sandro never offers this folder);
+    ``unavailable``.
+    """
+
+    code: str
+    folder: Path | None = None
 
 
 @dataclass(frozen=True)
@@ -345,6 +362,12 @@ class FileTools:
         self._heard_text = ""
         # What the mail program said in this conversation (``_MailSeen``).
         self._mail = _MailSeen()
+        # Asking for a folder (``ask_folder``). Where Gloxi is sandboxed it cannot see
+        # a folder until the person picks it in the system chooser: ``folder_picker``
+        # shows it (None when they cancel). ``restart_sandro`` starts Sandro again so
+        # that its files program sees the new folder.
+        self.folder_picker: Callable[[Path], Path | None] | None = None
+        self.restart_sandro: Callable[[], None] | None = None
 
     # -- offering -------------------------------------------------------------
 
@@ -411,6 +434,55 @@ class FileTools:
         """The allowed folders changed (Sandro restarted): start a new connection."""
         self.roots = tuple(roots)
         self.reset()
+
+    def can_ask_folder(self) -> bool:
+        """Whether Sandro runs, so that Gloxi can ask the person for one more folder."""
+        return not self._lost and self._available()
+
+    def ask_folder(self, folder: Path, reason: str, *, name: str | None = None) -> FolderAnswer:
+        """Ask the person to let Gloxi work in ``folder`` (``sandro.allow_folder``).
+
+        Sandro asks in its own window; Gloxi, and so the model, cannot answer for
+        the person. In a sandbox the person first picks the folder in the system
+        chooser; ``name`` is what the folder must be called (they may pick another).
+        A fresh connection is used: nothing read in this conversation taints it.
+        """
+        from sandro.client import SandroError, SandroUnavailable
+
+        target = folder
+        if self.folder_picker is not None:
+            picked = self.folder_picker(folder)
+            if picked is None:
+                return FolderAnswer("denied_user")
+            if name is not None and picked.name.casefold() != name.casefold():
+                return FolderAnswer("other_folder", picked)
+            target = picked
+        client: SandroLike | None = None
+        try:
+            client = self._connect()
+            answer = client.allow_folder(str(target), reason[:MAX_REASON])
+        except SandroUnavailable:
+            return FolderAnswer("unavailable")
+        except SandroError:
+            return FolderAnswer("refused")
+        finally:
+            if client is not None:
+                client.close()
+        code = answer.get("code") if isinstance(answer, dict) else None
+        if code != "done":
+            return FolderAnswer(code if code in ("denied_user", "denied_timeout") else "refused")
+        if answer.get("restart_needed"):
+            try:
+                if self.restart_sandro is None:
+                    raise OSError("no way to restart Sandro")
+                self.restart_sandro()
+            except Exception:  # noqa: BLE001 - told to the person in words
+                return FolderAnswer("restart", target)
+        if target not in self.roots:
+            self.set_roots([*self.roots, target])
+        else:
+            self.reset()
+        return FolderAnswer("done", target)
 
     def set_read_files(self, files: Sequence[Path]) -> None:
         """The dropped files changed (Sandro restarted): start a new connection."""
@@ -866,7 +938,7 @@ def file_tools(
         return _own_only(own, owner_home=owner_home, picker=picker)
     try:
         if owner_home is None:
-            roots = load_config().allowed_roots
+            roots = load_config().all_roots()
         else:
             roots = load_config(SYSTEM_CONFIG_PATH, home=owner_home).allowed_roots
     except (ConfigError, OSError):

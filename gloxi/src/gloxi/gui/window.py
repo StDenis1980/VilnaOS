@@ -46,6 +46,7 @@ from gloxi.sandro_local import (  # noqa: E402
     add_folder,
     allowed_folders,
     dropped_files,
+    in_flatpak,
     remove_folder,
     set_dropped_files,
     start_if_needed,
@@ -848,6 +849,37 @@ class ChatWindow(Adw.ApplicationWindow):
     def enable_folders(self, sandro: LocalSandro, tools) -> None:
         self.sandro, self.tools = sandro, tools
         self.folders_button.set_visible(True)
+        # When Gloxi asks for a folder (Downloads, to tidy it): Sandro asks the person,
+        # then restarts so that its files program sees it; in the Flatpak the person
+        # first picks the folder in the system chooser, since the sandbox sees none.
+        if tools is not None:
+            tools.restart_sandro = sandro.restart
+            if in_flatpak():
+                tools.folder_picker = self._pick_folder
+
+    def _pick_folder(self, initial: Path) -> Path | None:
+        """The system folder chooser for a worker thread: blocks until the person answers."""
+        answered, box = threading.Event(), []
+
+        def finished(dialog, result) -> None:
+            try:
+                chosen = dialog.select_folder_finish(result)
+            except GLib.Error:
+                chosen = None  # cancelled
+            path = chosen.get_path() if chosen else None
+            box.append(Path(path) if path else None)
+            answered.set()
+
+        def show() -> bool:
+            chooser = Gtk.FileDialog(title=_("Choose a folder for Gloxi"))
+            chooser.set_initial_folder(Gio.File.new_for_path(str(initial)))
+            chooser.select_folder(self, None, finished)
+            return False
+
+        GLib.idle_add(show)
+        if not answered.wait(timeout=600):
+            return None
+        return box[0] if box else None
 
     def _on_folders(self, *_args) -> None:
         dialog = Adw.PreferencesDialog(title=_("Folders Gloxi may use"))
