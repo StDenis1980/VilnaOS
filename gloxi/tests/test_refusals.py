@@ -846,3 +846,21 @@ def test_after_a_no_gloxi_says_access_denied_in_the_language_of_the_message():
 def test_without_the_switch_the_model_words_the_no_itself():
     conv, _layer, _server = _conversation([CALL, "Ви заперечили."], lang="uk")
     assert "заперечили" in _say(conv, "Увімкни темну тему")
+
+
+@pytest.mark.parametrize(
+    ("text", "lang"),
+    [
+        ("Pon el tema oscuro", "es"),
+        ("Lee el archivo notas", "es"),
+        ("Otwórz plik z notatkami", "pl"),
+        ("Ouvre le dossier documents", "fr"),
+    ],
+)
+def test_a_short_request_is_answered_in_its_own_language_not_the_interface_one(
+    text, lang, monkeypatch
+):
+    from gloxi import mail_flow
+
+    monkeypatch.setenv("LANGUAGE", "uk")
+    assert mail_flow.language(text) == lang

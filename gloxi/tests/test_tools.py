@@ -983,6 +983,11 @@ def test_a_portal_path_is_shown_as_the_file_name():
     from gloxi import tools
 
     assert tools._short("/run/user/1000/doc/3f9a1c/report.pdf") == "report.pdf"
+    assert (
+        tools._short("/run/user/1000/doc/by-app/io.github.x.Gloxi/3F9A1C/Demo/a.txt")
+        == "Demo/a.txt"
+    )
+    assert tools._short("file:///run/user/1000/doc/3f9a1c/report.pdf") == "report.pdf"
     assert tools._short("/run/user/1000/other/report.pdf") == "/run/user/1000/other/report.pdf"
 
 
