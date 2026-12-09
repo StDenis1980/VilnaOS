@@ -725,6 +725,30 @@ class Bm25:
         return scored[:limit]
 
 
+# Everyday Ukrainian words for what the help calls by another name. A word that
+# starts with one of the prefixes adds the help's own words to the query (the
+# index stays as it is). Word search only: it does not understand a paraphrase.
+UK_SYNONYMS: tuple[tuple[tuple[str, ...], str], ...] = (
+    (("вайфа", "wifi", "офлайн", "зв'язк", "звязк", "мереж"), "інтернет мережі"),
+    (("апдейт", "апгрейд"), "оновлення"),
+    (("відмот", "відкот", "відкат", "зламал"), "оновлення відкат повернути"),
+    (("нічн", "темн"), "тему темну"),
+    (("асистент", "помічник"), "gloxi"),
+    (("тек", "папк", "фотограф"), "папками"),
+    (("сервер", "передают", "передаєт"), "хмару"),
+    (("інсталю", "завантаж", "плеєр", "браузер"), "програму поставити"),
+    (("перепиту",), "підтвердження дій"),
+    (("передплат", "платит"), "підписки оплати"),
+)
+
+
+def expand_uk(text: str) -> str:
+    """``text`` plus the help's words for the everyday ones in it."""
+    words = re.findall(r"[\w']+", text.casefold().replace("’", "'"))
+    extra = [add for starts, add in UK_SYNONYMS if any(w.startswith(starts) for w in words)]
+    return " ".join([text, *extra])
+
+
 def search(
     query: str,
     chunks: Sequence[Chunk] | None = None,
@@ -740,6 +764,8 @@ def search(
     if not corpus:
         return []
     wanted = base_lang(lang) if lang is not None else base_lang(guess_language(text))
+    if wanted == "uk":
+        text = expand_uk(text)
     hits: list[Hit] = []
     seen: set[tuple[str, str, str]] = set()
 
