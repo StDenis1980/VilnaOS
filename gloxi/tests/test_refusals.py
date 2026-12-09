@@ -818,3 +818,31 @@ def test_sending_the_refused_message_again_asks_the_person_again():
     layer.refuse.clear()
     assert _say(conv, "Turn on dark theme") == "Done."
     assert len(_theme_calls(layer)) == 2
+
+
+# -- the fixed words after a "no" (video check, 2026-12-09) ---------------------------------------
+
+
+@pytest.mark.parametrize("lang", sorted(refusals.DENIED))
+def test_every_language_has_the_denial_line_and_it_is_not_the_english_one(lang):
+    assert refusals.denied(lang)
+    if lang != "en":
+        assert refusals.denied(lang) != refusals.DENIED["en"]
+
+
+@hook
+@needs_checkout
+def test_after_a_no_gloxi_says_access_denied_in_the_language_of_the_message():
+    conv, layer, server = _conversation([CALL, "Ви заперечили."], lang="uk")
+    conv.say_denial = True
+    answer = _say(conv, "Увімкни темну тему")
+    assert answer.endswith(refusals.DENIED["uk"])
+    assert "заперечи" not in answer
+    assert len(_theme_calls(layer)) == 1
+
+
+@hook
+@needs_checkout
+def test_without_the_switch_the_model_words_the_no_itself():
+    conv, _layer, _server = _conversation([CALL, "Ви заперечили."], lang="uk")
+    assert "заперечили" in _say(conv, "Увімкни темну тему")

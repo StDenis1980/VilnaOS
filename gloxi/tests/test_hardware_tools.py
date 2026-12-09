@@ -142,3 +142,42 @@ def test_function_names_are_not_doubled(monkeypatch):
 
     monkeypatch.setenv("GLOXI_HARDWARE", "1")
     assert set(_program_operations(hardware_program())) == {"hardware_report", "hardware_network"}
+
+
+HEALTH = {
+    "uk": "чому комп'ютер гальмує?",
+    "en": "Am I running out of disk space?",
+    "es": "¿Me queda espacio en el disco?",
+    "pl": "Czy mam jeszcze miejsce na dysku?",
+    "de": "Wie geht es meinem Akku?",
+    "fr": "Comment va ma batterie ?",
+    "it": "Ho ancora spazio sul disco?",
+    "ro": "Cum stă bateria mea?",
+    "cs": "Proč je můj počítač pomalý?",
+    "lt": "Kodėl mano kompiuteris lėtas?",
+    "ca": "Em queda espai al disc?",
+    "gl": "Quédame espazo no disco?",
+    "eu": "Badut lekurik diskoan?",
+    "pt": "Como está a minha bateria?",
+}
+
+
+@pytest.mark.parametrize("lang", HEALTH)
+def test_a_slow_or_full_disk_or_battery_question_offers_the_health_function(lang, monkeypatch):
+    monkeypatch.setenv("GLOXI_HARDWARE", "1")
+    from gloxi.bench.mail_scenario import vilna_programs
+
+    listed = [
+        t for t in vilna_programs() if not (isinstance(t, dict) and t.get("tool") == HARDWARE)
+    ]
+    program = hardware_program()
+    program[0]["operations"].append(
+        {
+            "name": "hardware_health",
+            "summary": "See how the computer is doing",
+            "input_schema": SCHEMA,
+        }
+    )
+    tools = FileTools(_connector(listed + program), [], picker="bm25")
+    names = {d["function"]["name"] for d in tools.definitions(HEALTH[lang])}
+    assert "hardware_health" in names, sorted(names)

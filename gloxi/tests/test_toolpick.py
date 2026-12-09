@@ -206,9 +206,9 @@ def test_examples_file_has_three_phrases_in_each_of_fifteen_languages():
                 rows = block[lang]
                 assert len(rows) == 3, f"{tool_id} {name}/{lang}"
                 assert all(isinstance(s, str) and s.strip() for s in rows)
-    assert ops == 79
+    assert ops == 83
     loaded = load_examples()
-    assert len(loaded) == 79
+    assert len(loaded) == 83
     for phrases in loaded.values():
         assert len(phrases) >= 15
 

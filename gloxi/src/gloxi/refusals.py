@@ -455,6 +455,38 @@ SAY: dict[str, str] = {
 }
 
 
+# What Gloxi says right after the person said "no" in the Sandro window. Fixed
+# words, not the model's: models wrote "you forbade" and answered in the wrong
+# language (video check, 2026-12-09).
+DENIED: dict[str, str] = {
+    "uk": "Відмовлено у доступі: у вікні Sandro ти не дозволив цю дію, тож я її не виконав.",
+    "en": "Access denied: you did not allow this in the Sandro window, so I did not do it.",
+    "es": "Acceso denegado: no permitiste esta acción en la ventana de Sandro, así que no la hice.",
+    "pl": "Odmowa dostępu: nie zgodziłeś się na to w oknie Sandro, więc tego nie zrobiłem.",
+    "de": "Zugriff verweigert: Du hast das im Fenster von Sandro "
+    "nicht erlaubt, deshalb habe ich es nicht getan.",
+    "fr": "Accès refusé : tu n’as pas autorisé cette action dans "
+    "la fenêtre de Sandro, je ne l’ai donc pas faite.",
+    "it": "Accesso negato: non hai consentito questa azione "
+    "nella finestra di Sandro, quindi non l'ho fatta.",
+    "ro": "Acces refuzat: nu ai permis această acțiune în fereastra Sandro, așa că nu am făcut-o.",
+    "cs": "Přístup odepřen: v okně Sandro jsi to nepovolil, takže jsem to neudělal.",
+    "lt": "Prieiga atmesta: Sandro lange to neleidai, todėl to nepadariau.",
+    "ca": "Accés denegat: no vas permetre aquesta acció a "
+    "la finestra de Sandro, així que no l'he feta.",
+    "ca@valencia": "Accés denegat: no vas permetre esta acció en la "
+    "finestra de Sandro, així que no l'he feta.",
+    "gl": "Acceso denegado: non permitiches esta acción na xanela de Sandro, así que non a fixen.",
+    "eu": "Sarbidea ukatu da: Sandroren leihoan ez zenuen ekintza hau baimendu, beraz ez dut egin.",
+    "pt": "Acesso negado: não permitiu esta ação na janela do Sandro, por isso não a fiz.",
+}
+
+
+def denied(lang: str | None) -> str:
+    """What Gloxi says when the person refused an action in the Sandro window."""
+    return DENIED.get(lang or "en", DENIED["en"])
+
+
 def not_done(lang: str | None) -> str:
     """What Gloxi says when it did not do what the person refused earlier."""
     return SAY.get(lang or "en", SAY["en"])
