@@ -29,9 +29,10 @@ use vilna_netguard::endpoints::parse_wg_endpoints;
 use vilna_netguard::portal_dns::{self, Connectivity};
 use vilna_netguard::ruleset::{self, PROVIDER_SERVICES, TABLE};
 use vilna_netguard::state::{Lan, State};
+use vilna_netguard::tunnels;
 
-const USAGE: &str = "usage: vilna-netguard [--state PATH] [--nft PATH] [--wg PATH] [--cgroup-root DIR] [--resolved-dir DIR] [--systemctl PATH] [--ip PATH] [--resolvectl PATH] [--nmcli PATH] [--portal-dns FILE] COMMAND\n\
-commands:\n  status\n  apply\n  watch [SECONDS]\n  on | off\n  allow-lan CIDR | forget-lan CIDR\n  portal SECONDS\n  dns quad9|mullvad\n  provider mullvad";
+const USAGE: &str = "usage: vilna-netguard [--state PATH] [--nft PATH] [--wg PATH] [--cgroup-root DIR] [--resolved-dir DIR] [--systemctl PATH] [--ip PATH] [--resolvectl PATH] [--nmcli PATH] [--mullvad PATH] [--portal-dns FILE] COMMAND\n\
+commands:\n  status\n  apply\n  watch [SECONDS]\n  on | off\n  allow-lan CIDR | forget-lan CIDR\n  portal SECONDS\n  dns quad9|mullvad\n  provider mullvad\n  tunnels\n  connect NAME | disconnect NAME";
 
 const COMMAND_TIMEOUT: Duration = Duration::from_secs(10);
 const MAX_OUTPUT: u64 = 1024 * 1024;
@@ -47,6 +48,7 @@ struct Paths {
     ip: PathBuf,
     resolvectl: PathBuf,
     nmcli: PathBuf,
+    mullvad: PathBuf,
     /// The links whose DNS a portal window opened (see `portal_dns`).
     portal_dns: PathBuf,
 }
@@ -63,6 +65,7 @@ fn main() -> ExitCode {
         ip: PathBuf::from("/usr/sbin/ip"),
         resolvectl: PathBuf::from("/usr/bin/resolvectl"),
         nmcli: PathBuf::from("/usr/bin/nmcli"),
+        mullvad: PathBuf::from("/usr/bin/mullvad"),
         portal_dns: PathBuf::from("/var/lib/vilna-netguard/portal-dns"),
     };
     while args.first().is_some_and(|a| a.starts_with("--")) {
@@ -81,6 +84,7 @@ fn main() -> ExitCode {
             "--ip" => paths.ip = value,
             "--resolvectl" => paths.resolvectl = value,
             "--nmcli" => paths.nmcli = value,
+            "--mullvad" => paths.mullvad = value,
             "--portal-dns" => paths.portal_dns = value,
             _ => {
                 eprintln!("unknown option {flag}\n{USAGE}");
@@ -173,8 +177,110 @@ fn run(paths: &Paths, words: &[&str]) -> Result<String, String> {
             )?;
             Ok(serde_json::json!({ "provider": "mullvad", "service": "started" }).to_string())
         }
+        ["tunnels"] => Ok(tunnel_list(paths).to_string()),
+        ["connect", name] => connect(paths, name),
+        ["disconnect", name] => disconnect(paths, name),
         _ => Err(USAGE.to_owned()),
     }
+}
+
+/// The VPNs this computer can bring up: NetworkManager's WireGuard and VPN
+/// profiles, and the Mullvad app if it is installed. Never keys or accounts.
+fn tunnel_list(paths: &Paths) -> serde_json::Value {
+    let profiles = run_command(
+        Command::new(&paths.nmcli).args(["-t", "-f", "NAME,TYPE", "connection", "show"]),
+        None,
+    )
+    .map(|out| tunnels::parse_profiles(&out))
+    .unwrap_or_default();
+    let active = run_command(
+        Command::new(&paths.nmcli).args(["-t", "-f", "NAME", "connection", "show", "--active"]),
+        None,
+    )
+    .map(|out| tunnels::parse_active(&out))
+    .unwrap_or_default();
+    let mut list: Vec<serde_json::Value> = profiles
+        .iter()
+        .map(|n| serde_json::json!({ "name": n, "kind": "networkmanager", "active": active.contains(n) }))
+        .collect();
+    if paths.mullvad.exists() {
+        let state = mullvad_state(paths);
+        list.push(serde_json::json!({
+            "name": tunnels::MULLVAD,
+            "kind": "mullvad",
+            "active": state == "connected",
+            "state": state,
+        }));
+    }
+    serde_json::json!({ "tunnels": list, "killswitch": load(&paths.state).enabled })
+}
+
+fn mullvad_state(paths: &Paths) -> &'static str {
+    run_command(Command::new(&paths.mullvad).arg("status"), None)
+        .map(|out| tunnels::mullvad_state(&out))
+        .unwrap_or("unknown")
+}
+
+/// A name that is in the list, nothing else: a request cannot make this run
+/// `nmcli` on a connection that is not a VPN.
+fn known_profile(paths: &Paths, name: &str) -> Result<(), String> {
+    let out = run_command(
+        Command::new(&paths.nmcli).args(["-t", "-f", "NAME,TYPE", "connection", "show"]),
+        None,
+    )?;
+    if tunnels::parse_profiles(&out).iter().any(|n| n == name) {
+        Ok(())
+    } else {
+        Err(format!("no VPN profile named {name} in NetworkManager"))
+    }
+}
+
+fn connect(paths: &Paths, name: &str) -> Result<String, String> {
+    if name == tunnels::MULLVAD {
+        // Mullvad's own service is let through the kill switch, so this works with it on.
+        run_command(Command::new(&paths.mullvad).arg("connect"), None)?;
+        let v = serde_json::json!({ "tunnel": name, "state": mullvad_state(paths) });
+        return Ok(v.to_string());
+    }
+    if !tunnels::is_profile_name(name) {
+        return Err("not a valid VPN name".into());
+    }
+    known_profile(paths, name)?;
+    if load(&paths.state).enabled {
+        // A new tunnel cannot reach its server through the kill switch, and the
+        // server list comes only from tunnels that are already up.
+        return Err(
+            "the kill switch is on and blocks a new tunnel: turn it off first, \
+                    or connect from the Mullvad app"
+                .into(),
+        );
+    }
+    run_command(
+        Command::new(&paths.nmcli).args(["--wait", "8", "connection", "up", "id", name]),
+        None,
+    )?;
+    Ok(serde_json::json!({ "tunnel": name, "state": "connected" }).to_string())
+}
+
+fn disconnect(paths: &Paths, name: &str) -> Result<String, String> {
+    if name == tunnels::MULLVAD {
+        run_command(Command::new(&paths.mullvad).arg("disconnect"), None)?;
+        let v = serde_json::json!({ "tunnel": name, "state": mullvad_state(paths) });
+        return Ok(v.to_string());
+    }
+    if !tunnels::is_profile_name(name) {
+        return Err("not a valid VPN name".into());
+    }
+    known_profile(paths, name)?;
+    run_command(
+        Command::new(&paths.nmcli).args(["--wait", "8", "connection", "down", "id", name]),
+        None,
+    )?;
+    let ks = load(&paths.state).enabled;
+    Ok(
+        serde_json::json!({ "tunnel": name, "state": "disconnected", "killswitch": ks })
+            .to_string(),
+    )
 }
 
 fn now() -> u64 {
@@ -612,6 +718,7 @@ mod tests {
             ip: dir.join("ip"),
             resolvectl: dir.join("resolvectl"),
             nmcli: dir.join("nmcli"),
+            mullvad: dir.join("mullvad"),
             portal_dns: dir.join("portal-dns"),
         };
         (p, dir)
@@ -840,5 +947,76 @@ mod tests {
             assert!(run(&p, words).is_err(), "{words:?}");
         }
         assert!(!dir.join("log").exists());
+    }
+
+    /// A fake nmcli that lists two VPN profiles and one Wi-Fi, one VPN active, and logs `up`/`down`.
+    fn vpn_nmcli(p: &Paths, dir: &Path) {
+        let d = dir.display();
+        script_file(
+            &p.nmcli,
+            &format!(
+                "case \"$*\" in\n*'connection show --active'*) echo 'Work VPN';;\n*'connection show'*) printf 'Cafe:802-11-wireless\\nWork VPN:vpn\\nhome:wireguard\\n';;\n*) echo \"$@\" >> {d}/nmcli.log;;\nesac"
+            ),
+        );
+    }
+
+    #[test]
+    fn tunnels_lists_profiles_and_who_is_up() {
+        let (p, dir) = paths("tunnels");
+        vpn_nmcli(&p, &dir);
+        let out: serde_json::Value = serde_json::from_str(&run(&p, &["tunnels"]).unwrap()).unwrap();
+        let list = out["tunnels"].as_array().unwrap();
+        assert_eq!(list.len(), 2);
+        assert_eq!(list[0]["name"], "Work VPN");
+        assert_eq!(list[0]["active"], true);
+        assert_eq!(list[1]["active"], false);
+        assert_eq!(out["killswitch"], false);
+    }
+
+    #[test]
+    fn connect_and_disconnect_only_known_profiles() {
+        let (p, dir) = paths("connect");
+        vpn_nmcli(&p, &dir);
+        run(&p, &["connect", "home"]).unwrap();
+        run(&p, &["disconnect", "Work VPN"]).unwrap();
+        assert_eq!(
+            nmcli_log(&dir),
+            "--wait 8 connection up id home\n--wait 8 connection down id Work VPN\n"
+        );
+        for name in ["Cafe", "--help", "nope", ""] {
+            assert!(run(&p, &["connect", name]).is_err(), "{name}");
+            assert!(run(&p, &["disconnect", name]).is_err(), "{name}");
+        }
+        assert_eq!(nmcli_log(&dir).lines().count(), 2);
+    }
+
+    #[test]
+    fn a_new_tunnel_waits_for_the_kill_switch_but_mullvad_does_not() {
+        let (p, dir) = paths("ks");
+        vpn_nmcli(&p, &dir);
+        script_file(
+            &p.mullvad,
+            &format!(
+                "echo \"$@\" >> {}/mullvad.log; echo Connected",
+                dir.display()
+            ),
+        );
+        let state = State {
+            enabled: true,
+            ..State::default()
+        };
+        save(&p.state, &state).unwrap();
+        let e = run(&p, &["connect", "home"]).unwrap_err();
+        assert!(e.contains("kill switch"));
+        assert!(nmcli_log(&dir).is_empty());
+        let out = run(&p, &["connect", "mullvad"]).unwrap();
+        assert!(out.contains("\"connected\""));
+        assert_eq!(
+            fs::read_to_string(dir.join("mullvad.log")).unwrap(),
+            "connect\nstatus\n"
+        );
+        // taking a tunnel down is always allowed here; Sandro asked the person first
+        let out = run(&p, &["disconnect", "home"]).unwrap();
+        assert!(out.contains("\"killswitch\":true"));
     }
 }

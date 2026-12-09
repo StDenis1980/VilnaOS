@@ -864,3 +864,21 @@ msgstr "Gloxi přesunul soubory do složek"
 
 msgid "Let Gloxi work in the folder {folder}"
 msgstr "Nechat Gloxi pracovat ve složce {folder}"
+
+msgid "See which VPNs this computer can connect and which are connected"
+msgstr "Zobrazit, které VPN může tento počítač připojit a které jsou připojené"
+
+msgid "Connect a VPN"
+msgstr "Připojit VPN"
+
+msgid "Disconnect a VPN"
+msgstr "Odpojit VPN"
+
+msgid "Gloxi looked at which VPNs can be connected"
+msgstr "Gloxi zjistil, které VPN lze připojit"
+
+msgid "Gloxi connected a VPN"
+msgstr "Gloxi připojil VPN"
+
+msgid "Gloxi disconnected a VPN"
+msgstr "Gloxi odpojil VPN"

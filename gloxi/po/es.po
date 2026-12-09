@@ -1760,12 +1760,26 @@ msgid "password hidden"
 msgstr "contraseña oculta"
 
 #: src/gloxi/vpn_intro.py
+msgid "All right."
+msgstr "De acuerdo."
+
+#: src/gloxi/vpn_intro.py
 msgid "All right. I will ask once more in a week. You can also type /vpn any time."
 msgstr "De acuerdo. Te lo preguntaré otra vez dentro de una semana. También puedes escribir /vpn cuando quieras."
 
 #: src/gloxi/vpn_intro.py
 msgid "All right. Type /vpn when you want to go on."
 msgstr "De acuerdo. Escribe /vpn cuando quieras continuar."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "Connect the VPN {name}"
+msgstr "Conectar la VPN {name}"
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "Connect {name}"
+msgstr "Conectar {name}"
 
 #: src/gloxi/vpn_intro.py
 msgid "Connected"
@@ -1776,12 +1790,26 @@ msgid "Create a free Proton account (5 countries, 1 device)"
 msgstr "Crear una cuenta gratuita de Proton (5 países, 1 dispositivo)"
 
 #: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "Disconnect the VPN {name}"
+msgstr "Desconectar la VPN {name}"
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "Disconnect {name}"
+msgstr "Desconectar {name}"
+
+#: src/gloxi/vpn_intro.py
 msgid "Gloxi checks whether a VPN protects this computer"
 msgstr "Gloxi comprueba si una VPN protege este ordenador"
 
 #: src/gloxi/vpn_intro.py
 msgid "Gloxi checks whether the VPN is connected"
 msgstr "Gloxi comprueba si la VPN está conectada"
+
+#: src/gloxi/vpn_intro.py
+msgid "Gloxi checks which VPNs can be connected"
+msgstr "Gloxi comprueba qué VPN se pueden conectar"
 
 #: src/gloxi/vpn_intro.py
 msgid "I am opening Proton's sign-up page. You can create the account with a Proton address, without another email. Then sign in in the Proton VPN app that I open next, press Connect and tell me when it is connected."
@@ -1797,8 +1825,18 @@ msgstr "Abro la aplicación Proton VPN. Inicia sesión allí, no aquí: yo no ve
 
 #: src/gloxi/vpn_intro.py
 #, python-brace-format
+msgid "I asked for the connection, but {name} is not connected yet. Wait a few seconds and type /vpn to check."
+msgstr "He pedido la conexión, pero {name} aún no está conectada. Espera unos segundos y escribe /vpn para comprobarlo."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
 msgid "I could not continue: {why}. We can go on later: type /vpn."
 msgstr "No he podido continuar: {why}. Podemos seguir más tarde: escribe /vpn."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "I could not do that: {why}."
+msgstr "No pude hacerlo: {why}."
 
 #: src/gloxi/vpn_intro.py
 msgid "I do not see a VPN connection yet. Press Connect in the app, wait a few seconds and tell me again."
@@ -1809,12 +1847,20 @@ msgid "I have a Mullvad account number or code"
 msgstr "Tengo un número de cuenta o un código de Mullvad"
 
 #: src/gloxi/vpn_intro.py
+msgid "Nothing"
+msgstr "Nada"
+
+#: src/gloxi/vpn_intro.py
 msgid "One more step in the Mullvad app: in its settings turn on “Auto-connect”, so the VPN comes up by itself."
 msgstr "Un paso más en la aplicación Mullvad: en sus ajustes activa «Auto-connect» (conexión automática) para que la VPN se active sola."
 
 #: src/gloxi/vpn_intro.py
 msgid "One more step in the Proton VPN app: in its settings turn on “Connect at startup”, so the VPN comes up by itself."
 msgstr "Un paso más en la aplicación Proton VPN: en sus ajustes activa «Connect at startup» (conectar al iniciar) para que la VPN se active sola."
+
+#: src/gloxi/vpn_intro.py
+msgid "Set up another VPN"
+msgstr "Configurar otra VPN"
 
 #: src/gloxi/vpn_intro.py
 msgid "Sign in to Proton VPN"
@@ -1827,6 +1873,33 @@ msgstr "Iniciar Mullvad VPN y mantener su servicio activo tras reiniciar"
 #: src/gloxi/vpn_intro.py
 msgid "The VPN is connected. Shall I turn on the kill switch? Then nothing leaves this computer outside the VPN: if the VPN drops, the internet stops until it is back. Turning it off later always asks you first."
 msgstr "La VPN está conectada. ¿Activo el interruptor de emergencia? Así nada sale de este ordenador fuera de la VPN: si la VPN se cae, internet se detiene hasta que vuelva. Para desactivarlo más tarde siempre te preguntaré antes."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "The VPN {name} is connected."
+msgstr "La VPN {name} está conectada."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "The VPN {name} is disconnected."
+msgstr "La VPN {name} está desconectada."
+
+#: src/gloxi/vpn_intro.py
+msgid "The kill switch is off."
+msgstr "El interruptor de emergencia está apagado."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "The kill switch is on and blocks a new connection to {name}. Ask me to turn the kill switch off first, then connect again, or connect from the Mullvad app."
+msgstr "El interruptor de emergencia está encendido y bloquea una nueva conexión a {name}. Pídeme que lo apague primero y conecta de nuevo, o conecta desde la aplicación Mullvad."
+
+#: src/gloxi/vpn_intro.py
+msgid "The kill switch is on, but there is no VPN on this computer that I can connect. Add one in the Proton VPN or Mullvad app, or as a WireGuard connection in the network settings, and type /vpn again."
+msgstr "El interruptor de emergencia está encendido, pero en este ordenador no hay ninguna VPN que pueda conectar. Añade una en la aplicación Proton VPN o Mullvad, o como conexión WireGuard en los ajustes de red, y escribe /vpn de nuevo."
+
+#: src/gloxi/vpn_intro.py
+msgid "The kill switch is on, so the internet stays blocked until a VPN is connected again. To use the internet without a VPN, ask me to turn the kill switch off."
+msgstr "El interruptor de emergencia está encendido, así que internet seguirá bloqueado hasta que una VPN vuelva a conectarse. Para usar internet sin VPN, pídeme que apague el interruptor de emergencia."
 
 #: src/gloxi/vpn_intro.py
 msgid "The kill switch is on."
@@ -1855,3 +1928,13 @@ msgstr "Elegiste esto al instalar Vilna."
 #: src/gloxi/vpn_intro.py
 msgid "Your connection is already protected: Vilna encrypts DNS, so the network you are on does not see which sites you look up. Do you want even more protection with a VPN? It also hides the rest of your traffic from that network (a cafe, a hotel) and your address from websites. The VPN provider sees where you go, so I only suggest proven ones."
 msgstr "Tu conexión ya está protegida: Vilna cifra el DNS, así que la red en la que estás no ve qué sitios buscas. ¿Quieres aún más protección con una VPN? También oculta el resto de tu tráfico a esa red (una cafetería, un hotel) y tu dirección a los sitios web. El proveedor de la VPN ve adónde vas, por eso solo te propongo proveedores de confianza probada."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "{name}: connected"
+msgstr "{name}: conectada"
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "{name}: not connected"
+msgstr "{name}: no conectada"

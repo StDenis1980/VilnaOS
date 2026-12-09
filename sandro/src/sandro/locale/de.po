@@ -864,3 +864,21 @@ msgstr "Gloxi hat Dateien in Ordner verschoben"
 
 msgid "Let Gloxi work in the folder {folder}"
 msgstr "Gloxi im Ordner {folder} arbeiten lassen"
+
+msgid "See which VPNs this computer can connect and which are connected"
+msgstr "Sehen, welche VPNs dieser Computer verbinden kann und welche verbunden sind"
+
+msgid "Connect a VPN"
+msgstr "Ein VPN verbinden"
+
+msgid "Disconnect a VPN"
+msgstr "Ein VPN trennen"
+
+msgid "Gloxi looked at which VPNs can be connected"
+msgstr "Gloxi hat nachgesehen, welche VPNs verbunden werden können"
+
+msgid "Gloxi connected a VPN"
+msgstr "Gloxi hat ein VPN verbunden"
+
+msgid "Gloxi disconnected a VPN"
+msgstr "Gloxi hat ein VPN getrennt"

@@ -904,6 +904,77 @@ hardware_health = [
 
 ]
 
+# VPN (ADR 0027): connect and disconnect a VPN that is set up already
+# (alpha item 44). The kill switch and DNS operations are chosen by the program
+# words alone until they get their own stems.
+["org.vilna.mcp.vpn"]
+words = [
+  "vpn", "впн", "тунел",
+  "vpn", "tunnel",
+  "vpn", "tunel",
+  "vpn", "tunel",
+  "vpn", "tunnel",
+  "vpn", "tunnel",
+  "vpn", "tunnel",
+  "vpn", "tunel",
+  "vpn", "tunel",
+  "vpn", "tunel",
+  "vpn", "tunel",
+  "vpn", "tunel",
+  "vpn", "tunel",
+  "vpn", "tunel",
+]
+
+["org.vilna.mcp.vpn".operations]
+list_tunnels = [
+  "доступн", "список", "перелік", "профіл",
+  "available", "list", "which", "profile",
+  "disponible", "lista", "cuales", "perfil",
+  "dostepn", "lista", "jakie", "profil",
+  "verfugbar", "liste", "welche", "profil",
+  "disponible", "liste", "quels", "profil",
+  "disponibil", "elenco", "lista", "quali", "profil",
+  "disponibil", "lista", "profil",
+  "dostupn", "seznam", "jake", "profil",
+  "prieinam", "sarasas", "kokie", "profil",
+  "disponible", "llista", "quines", "perfil",
+  "disponible", "lista", "cales", "perfil",
+  "eskuragarri", "zerrenda", "zein", "profil",
+  "disponivel", "lista", "quais", "perfil",
+]
+connect = [
+  "підключ", "увімк", "ввімк", "включ", "поєдн", "запуст",
+  "connect", "enable", "start", "turn", "bring",
+  "conect", "activ", "enciend", "encend", "inici",
+  "połącz", "polacz", "włącz", "wlacz", "uruchom",
+  "verbind", "aktivier", "einschalt", "anschalt", "start",
+  "connect", "activ", "allum", "lance",
+  "collega", "connett", "attiva", "accend", "avvia",
+  "conect", "activ", "porne", "porneste",
+  "připoj", "pripoj", "zapn", "aktivuj", "spust",
+  "prijung", "įjung", "ijung", "aktyvuo", "paleisk",
+  "connect", "activ", "encen", "inicia",
+  "conect", "activ", "acend", "inicia",
+  "konekta", "aktiba", "piztu", "hasi",
+  "ligue", "liga$", "conect", "ativ", "inici",
+]
+disconnect = [
+  "відключ", "вимк", "відімкн", "розєдн", "зупин",
+  "disconnect", "disable", "stop", "turn", "off$",
+  "desconect", "desactiv", "apag", "corta", "deten",
+  "rozłącz", "rozlacz", "wyłącz", "wylacz", "odłącz", "odlacz",
+  "trenn", "ausschalt", "deaktivier", "beend", "unterbrech",
+  "deconnect", "desactiv", "eteins", "etein", "coupe", "arret",
+  "scollega", "disconnett", "disattiv", "spegn", "interromp",
+  "deconect", "dezactiv", "opre", "oprest",
+  "odpoj", "vypn", "deaktiv", "ukonc",
+  "atjung", "išjung", "isjung", "deaktyvuo", "nutrauk",
+  "desconnect", "desactiv", "apaga", "atura", "talla",
+  "desconect", "desactiv", "apaga", "para$", "corta",
+  "deskonekta", "desaktiba", "itzali", "moztu",
+  "desligue", "deslig", "desconect", "desativ", "para$", "interromp",
+]
+
 # Reminders (mcp/reminders). Offered only when [tools] reminders /
 # GLOXI_REMINDERS is on.
 ["org.vilna.mcp.reminders"]
@@ -922,6 +993,18 @@ words = [
   "lembr",
   "gogorarazi",
   "lembr",
+  "будильн",
+  "alarm",
+  "budzik",
+  "wecker",
+  "reveil",
+  "sveglia",
+  "desteptator",
+  "budik",
+  "zadintuv",
+  "despert",
+  "espertador",
+  "esnatzaile",
 ]
 
 ["org.vilna.mcp.reminders".operations]
@@ -940,6 +1023,10 @@ set = [
   "lembr", "minutos", "hora", "mana", "dentro",
   "gogorarazi", "minutu", "ordu", "bihar", "barru",
   "lembr", "minutos", "hora", "amanha", "daqui",
+  "щодня", "будн", "daily", "every", "weekday", "cada", "diari", "laborable",
+  "codzien", "robocz", "taglich", "jeden", "werkt", "chaque", "tous", "quotidien",
+  "ogni", "giorn", "feriali", "zilnic", "fiecare", "lucrat", "kazdy", "denne",
+  "pracovn", "kasdien", "darbo", "egunero", "uteis",
 ]
 list = [
   "які", "список", "покаж", "чекають",
@@ -973,6 +1060,7 @@ cancel = [
   "ezeztatu", "ezabatu", "kendu", "baliogabetu",
   "cancel", "elimin", "apag", "remov",
 ]
+
 # Internet speed test (mcp/speedtest). Offered only when [tools] speedtest /
 # GLOXI_SPEEDTEST is on. Every run is R1: the person confirms it first.
 ["org.vilna.mcp.speedtest"]
