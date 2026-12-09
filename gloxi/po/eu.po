@@ -452,6 +452,11 @@ msgstr "{name} abiarazten ordenagailu honetan…"
 msgid "The VPN needs Vilna and Sandro, and Sandro is not running."
 msgstr "VPNak Vilna eta Sandro behar ditu, eta Sandro ez dago martxan."
 
+#: src/gloxi/cli.py
+#, python-brace-format
+msgid "The internet is slow now ({speed} Mbit/s, measured today), so Gloxi will offer the better model later, on a faster network."
+msgstr "Internet motela da orain ({speed} Mbit/s, gaur neurtuta), beraz Gloxik eredu hobea geroago eskainiko du, sare azkarrago batean."
+
 #: src/gloxi/cli.py src/gloxi/gui/controller.py
 #, python-brace-format
 msgid "The model could not be started: {why}"
