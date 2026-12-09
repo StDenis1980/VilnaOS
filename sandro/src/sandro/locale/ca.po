@@ -850,3 +850,21 @@ msgstr "Canviar si Gloxi pot fer servir internet per al temps, les notícies o l
 
 msgid "See the desktop settings and whether Gloxi may use the internet for weather, news or search"
 msgstr "Veure la configuració de l'escriptori i si Gloxi pot fer servir internet per al temps, les notícies o la cerca"
+
+msgid "See which VPNs this computer can connect and which are connected"
+msgstr "Veure quines VPN pot connectar aquest ordinador i quines estan connectades"
+
+msgid "Connect a VPN"
+msgstr "Connectar una VPN"
+
+msgid "Disconnect a VPN"
+msgstr "Desconnectar una VPN"
+
+msgid "Gloxi looked at which VPNs can be connected"
+msgstr "Gloxi ha mirat quines VPN es poden connectar"
+
+msgid "Gloxi connected a VPN"
+msgstr "Gloxi ha connectat una VPN"
+
+msgid "Gloxi disconnected a VPN"
+msgstr "Gloxi ha desconnectat una VPN"

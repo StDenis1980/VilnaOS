@@ -192,6 +192,26 @@ def test_vpn_talk_after_the_backup_talk(tmp_path):
     assert server.requests == []
 
 
+def test_vpn_command_connects_a_vpn_that_is_set_up(tmp_path):
+    from test_vpn_intro import FakeSandro as FakeVpn
+
+    from gloxi.vpn_intro import VpnIntro
+
+    server = FakeLlamaServer()
+    view = RecordingView()
+    sandro = FakeVpn(profiles={"home": False})
+    vpn = VpnIntro(sandro, path=tmp_path / "vpn.json")
+    controller = ChatController(make_conversation(server), view, runner=sync, vpn=vpn)
+    # /vpn (also the start-screen hint and `gloxi-gtk --vpn`) lists the VPN first...
+    assert controller.submit("/vpn")
+    assert "home: not connected" in view.answer()
+    assert controller.submit("1")
+    # ...and the next line is the choice, not a question for the model
+    assert sandro.profiles == {"home": True}
+    assert "The VPN home is connected." in view.answer()
+    assert server.requests == []
+
+
 def test_a_vpn_chosen_in_the_installer_comes_before_the_backup_talk(tmp_path):
     from test_backup_intro import FakeSandro
     from test_vpn_intro import FakeSandro as FakeVpn

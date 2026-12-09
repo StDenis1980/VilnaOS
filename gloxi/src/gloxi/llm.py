@@ -65,6 +65,7 @@ class ChatClient:
     ) -> None:
         headers = localkey.headers_for(endpoint.url, endpoint.api_key)
         self.endpoint = endpoint
+        self._prefilling: httpx.Response | None = None
         self._http = httpx.Client(
             base_url=endpoint.url,
             headers=headers,
@@ -136,10 +137,27 @@ class ChatClient:
         payload.update(max_tokens=1, cache_prompt=True)
         timeout = httpx.Timeout(max(self.endpoint.timeout, PREFILL_TIMEOUT), connect=5.0)
         try:
-            response = self._http.post("/chat/completions", json=payload, timeout=timeout)
-        except httpx.TransportError as exc:
+            with self._http.stream("POST", "/chat/completions", json=payload, timeout=timeout) as r:
+                self._prefilling = r
+                try:
+                    r.read()
+                finally:
+                    self._prefilling = None
+                _raise_for_status(r)
+        except (httpx.TransportError, httpx.StreamError) as exc:
             raise ModelUnavailable(self._unavailable_text(exc)) from exc
-        _raise_for_status(response)
+
+    def cancel_prefill(self) -> None:
+        """Stop a prefill in progress: a message came while the model was warming up.
+
+        Closing the connection makes llama-server drop the task, so the
+        message does not wait behind it (on 8 GB the first question asked
+        during the warm-up waited minutes, VM check 2026-12-09).
+        """
+        response = self._prefilling
+        if response is not None:
+            with contextlib.suppress(Exception):
+                response.close()
 
     def stream(self, messages: Sequence[Message]) -> Iterator[str]:
         """Yield the reply in pieces as the model produces them (SSE)."""

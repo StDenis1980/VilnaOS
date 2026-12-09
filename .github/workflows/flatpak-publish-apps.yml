@@ -28,6 +28,15 @@ jobs:
         run: |
           set -eu
           flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          # Launchpad is slow from CI runners at times, and flatpak-builder gives up below
+          # 10 kB/s. Fetch this one file patiently into its download cache (the sha256 is the key
+          # and flatpak-builder checks it again), so the build finds it there.
+          SRC_SHA=b9cc4a2acd74509435892823607d966d424bd9ad5d0b00938f27240a1bfa878a
+          SRC_URL=https://launchpad.net/libdbusmenu/16.04/16.04.0/+download/libdbusmenu-16.04.0.tar.gz
+          mkdir -p ".flatpak-builder/downloads/$SRC_SHA"
+          curl -fsSL --retry 8 --retry-all-errors --retry-delay 20 --max-time 900 \
+            -o ".flatpak-builder/downloads/$SRC_SHA/libdbusmenu-16.04.0.tar.gz" "$SRC_URL"
+          echo "$SRC_SHA  .flatpak-builder/downloads/$SRC_SHA/libdbusmenu-16.04.0.tar.gz" | sha256sum -c -
           for app in lumo/io.github.stdenis1980.Lumo mistral-vibe/io.github.stdenis1980.MistralVibe; do
             # The sources come from other servers (Launchpad is slow at times): a few tries.
             for try in 1 2 3 4; do
@@ -126,8 +135,9 @@ jobs:
           BUNNY_STORAGE_PASSWORD: ${{ secrets.BUNNY_STORAGE_PASSWORD }}
           ZONE: ${{ vars.BUNNY_STORAGE_ZONE }}
           ENDPOINT: ${{ vars.BUNNY_STORAGE_ENDPOINT || 'storage.bunnycdn.com' }}
-        run: python3 gloxi/tools/upload_bunny.py vilna-flatpak --zone "$ZONE" --endpoint "$ENDPOINT" --since mirrored-marker \
-            --skip-at "${REPO_URL%repo/}"
+        run: |
+          python3 gloxi/tools/upload_bunny.py vilna-flatpak --zone "$ZONE" --endpoint "$ENDPOINT" \
+            --since mirrored-marker --skip-at "${REPO_URL%repo/}"
       - name: What people get is what was uploaded
         env:
           REPO_URL: ${{ vars.VILNA_FLATPAK_URL }}
