@@ -326,8 +326,14 @@
           <li xml:lang="uk">Відповідає на питання про Vilna OS із вбудованої довідки: як змінити налаштування, що робить вікно</li>
           <li>Says plainly that it has no data when you ask about weather, exchange rates or news, instead of making an answer up</li>
           <li xml:lang="uk">Прямо каже, що даних немає, коли питаєте про погоду, курси чи новини, і не вигадує відповідь</li>
-          <li>Says that it is an AI and marks the answers of the model</li>
-          <li xml:lang="uk">Каже, що він ШІ, і позначає відповіді моделі</li>
+          <li>Says that it is an AI, in the language of your first message, and marks the answers of the model</li>
+          <li xml:lang="uk">Каже, що він ШІ, мовою вашого першого повідомлення, і позначає відповіді моделі</li>
+          <li>When you refuse an action in the Sandro window, says so in your language: access denied, nothing was done</li>
+          <li xml:lang="uk">Коли ви відмовляєте дію у вікні Sandro, каже про це вашою мовою: відмовлено у доступі, нічого не виконано</li>
+          <li>Under the files it finds, offers Open and Show in folder</li>
+          <li xml:lang="uk">Під знайденими файлами пропонує «Відкрити» і «Показати в теці»</li>
+          <li>On a computer with 8 GB of memory the first start is slow: the model needs up to about a minute to be ready. Gloxi warms it up as soon as it starts, so ask your first question a little later</li>
+          <li xml:lang="uk">На комп’ютері з 8 ГБ пам’яті перший запуск повільний: моделі потрібно до хвилини, щоб бути готовою. Gloxi прогріває її одразу після запуску, тож перше питання краще поставити трохи згодом</li>
           <li>The input field grows with your text; a file dropped on the window is only read, never changed</li>
           <li xml:lang="uk">Поле введення росте разом із текстом; файл, перетягнутий на вікно, лише читається, а не змінюється</li>
           <li>15 interface languages; the last five (ca, ca@valencia, gl, eu, pt) are not yet reviewed by native speakers</li>
