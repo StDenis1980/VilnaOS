@@ -46,7 +46,7 @@ checks = { lang = "uk", contains_any = ["vilna-deb", "подвійн", "мага
 id = "vilna-uk-offline"
 category = "довідка Vilna"
 prompt = "Що буде з Gloxi, якщо немає інтернету? Чи можна ним користуватися без мережі?"
-checks = { lang = "uk", contains_any = ["без мережі", "без інтернету", "не потребує мережі", "не потребує інтернету", "офлайн", "локальн", "перший запуск", "першого запуску", "2,5 ГБ", "Qwen3"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "uk", contains_any = ["без мережі", "не потребує мережі", "не потребує інтернету", "офлайн", "локальн", "перший запуск", "першого запуску", "2,5 ГБ", "Qwen3"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-uk-hardware"
