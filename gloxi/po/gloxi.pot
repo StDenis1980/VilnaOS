@@ -1467,6 +1467,99 @@ msgstr ""
 msgid "Note: the cloud model changed some masked values, so they could not be put back. Check the answer before you use it."
 msgstr ""
 
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "Done: {n} files are in folders by kind. Nothing was deleted or overwritten, and you can undo this from the list of actions."
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+msgid "Gloxi looks at the Downloads folder to plan how to tidy it up"
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+msgid "Gloxi moves the files of the Downloads folder into folders by kind"
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+msgid "I could not find your Downloads folder."
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+msgid "I will ask you to confirm before anything moves."
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "In Downloads I can sort {n} files into folders by kind: {kinds}."
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was moved, as you said."
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was moved: nobody answered the confirmation in time."
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was moved: the file tool reported a problem."
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was moved: the security layer did not allow it."
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+msgid "There were more files than fit in one go: ask me again for the rest."
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "These installers are old: {names}. I only sorted them into Installers and deleted nothing; if you no longer need them, tell me and I will ask you before deleting."
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+msgid "Your Downloads folder is already tidy: there is nothing I would move."
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+msgid "archives"
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+msgid "documents"
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+msgid "identical copies"
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+msgid "images"
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+msgid "installers"
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+msgid "music"
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+msgid "videos"
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "{n} files I do not know stay where they are."
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "{n} files are identical copies of others: they go to the folder Duplicates, not to the bin."
+msgstr ""
+
 #: src/gloxi/tools.py
 #, python-brace-format
 msgid "{what} (denied: {message})"

@@ -850,3 +850,15 @@ msgstr "Aldatu Gloxik internet erabil dezakeen eguraldirako, albisteetarako edo 
 
 msgid "See the desktop settings and whether Gloxi may use the internet for weather, news or search"
 msgstr "Ikusi mahaigainaren ezarpenak eta Gloxik internet erabil dezakeen eguraldirako, albisteetarako edo bilaketarako"
+
+msgid "Plan how to tidy a folder, without changing anything"
+msgstr "Karpeta bat ordenatzeko plana prestatu, ezer aldatu gabe"
+
+msgid "Move files into subfolders of the same folder"
+msgstr "Fitxategiak karpeta bereko azpikarpetetara eraman"
+
+msgid "Gloxi planned how to tidy a folder"
+msgstr "Gloxik karpeta bat ordenatzeko plana egin du"
+
+msgid "Gloxi moved files into folders"
+msgstr "Gloxik fitxategiak karpetetara eraman ditu"
