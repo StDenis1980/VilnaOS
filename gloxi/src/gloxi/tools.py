@@ -763,7 +763,18 @@ class FileTools:
             return _error(op.name, where, f"Sandro refused the request: {exc}")
         if tool == MAIL_TOOL and isinstance(answer, dict) and answer.get("code") == "allowed":
             self._mail.note(op.name, answer.get("result"), arguments)
+        if tool == SPEEDTEST_TOOL and isinstance(answer, dict) and answer.get("code") == "allowed":
+            self._remember_speed(answer.get("result"))
         return replace(_from_answer(op, where, answer, tool), arguments=arguments)
+
+    def _remember_speed(self, result: Any) -> None:
+        """Keep a fresh download speed for the consent texts of big downloads."""
+        from gloxi import netspeed
+        from gloxi.engine import models_dir
+
+        mbit = netspeed.download_mbit(result)
+        if mbit is not None:
+            netspeed.save_measurement(models_dir(), mbit)
 
     def heard(self, text: str) -> None:
         """The person's own message: the addresses they wrote are theirs to choose."""
