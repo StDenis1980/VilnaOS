@@ -37,6 +37,23 @@ RestartSec=2
 # A broken config.toml: do not restart in a loop (gloxid exits with 78).
 RestartPreventExitStatus=78
 
+# Memory envelope. The model itself lives in vilna-llm.service; this unit is
+# Gloxi's Python process and, when the computer has the memory, the translation
+# model's worker (MADLAD-400 keeps ~5.5 GiB, translate_madlad.py). On 7.12.2026
+# the laptop froze after the conversion of that model: the whole system paged
+# to disk. A cap on this unit makes the kernel stop Gloxi, which systemd
+# restarts, instead of slowing the desktop down. MemoryHigh throttles first;
+# no swap for this unit, so a runaway cannot grind the disk; the OOM killer
+# picks it before the desktop. systemd-oomd is not in the image (openSUSE ships
+# it in systemd-experimental), so only kernel limits are used. Shares of the
+# RAM, like MemoryLow in vilna-llm.service: 8 GB gives ~4.8 GB, enough for the
+# process without the translation model (it needs 8 GiB free to start).
+# Not measured on a running system yet.
+MemoryHigh=50%
+MemoryMax=60%
+MemorySwapMax=0
+OOMScoreAdjust=300
+
 # Hardening (permissions.md 9.1).
 NoNewPrivileges=yes
 ProtectSystem=strict
