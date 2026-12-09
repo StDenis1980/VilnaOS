@@ -63,3 +63,15 @@ def test_a_weak_match_gives_no_help_unless_the_message_names_vilna():
     assert help_inject.relevant("How do I roll back an update in Vilna?", [weak])
     assert help_inject.passages("", chunks=chunks) == []
     assert help_inject.for_message("good morning", chunks=chunks) is None
+
+
+def test_help_in_a_request_asks_to_explain_and_answer_in_the_questions_language(monkeypatch):
+    from gloxi import chat
+
+    monkeypatch.setattr(help_inject, "for_message", lambda text, lang=None, chunks=None: "<help/>")
+    out = chat.extras("Як змінити тему на темну?", help_mode="inline")
+    assert out.startswith("\n\n<help/>")
+    assert "explain the steps" in out and "language of the question" in out
+    # Without help in the request there is nothing to explain from.
+    monkeypatch.setattr(help_inject, "for_message", lambda text, lang=None, chunks=None: None)
+    assert "explain the steps" not in chat.extras("Привіт", help_mode="inline")
