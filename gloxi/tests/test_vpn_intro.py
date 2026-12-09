@@ -46,7 +46,10 @@ class FakeSandro:
             self.enabled = True
         elif operation == "list_tunnels":
             result = {
-                "tunnels": [{"name": n, "active": a} for n, a in self.profiles.items()],
+                "tunnels": [
+                    {"name": n, "active": a, "kind": "networkmanager"}
+                    for n, a in self.profiles.items()
+                ],
                 "killswitch": self.enabled,
             }
         elif operation in ("connect", "disconnect"):
@@ -341,3 +344,11 @@ def test_vpn_command_only_takes_numbers_from_the_menu(make):
     for bad in ("0", "9", "connect", ""):
         assert "Choose a number" in intro.answer(bad).text
     assert "connect" not in sandro.calls
+
+
+def test_a_new_tunnel_is_not_asked_for_while_the_kill_switch_blocks_it(make):
+    intro, sandro, _ = make(enabled=True, profiles={"home": False})
+    intro.manage()
+    turn = intro.answer("1")
+    assert turn.done and "kill switch" in turn.text and "home" in turn.text
+    assert "connect" not in sandro.calls  # Sandro asked the person nothing

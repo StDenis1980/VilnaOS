@@ -1764,6 +1764,11 @@ msgid "The kill switch is off."
 msgstr "Avarinis išjungiklis išjungtas."
 
 #: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "The kill switch is on and blocks a new connection to {name}. Ask me to turn the kill switch off first, then connect again, or connect from the Mullvad app."
+msgstr "Avarinis išjungiklis įjungtas ir blokuoja naują ryšį su {name}. Paprašykite manęs jį pirmiausia išjungti, tada prisijunkite iš naujo arba prisijunkite per Mullvad programą."
+
+#: src/gloxi/vpn_intro.py
 msgid "The kill switch is on, but there is no VPN on this computer that I can connect. Add one in the Proton VPN or Mullvad app, or as a WireGuard connection in the network settings, and type /vpn again."
 msgstr "Avarinis išjungiklis įjungtas, bet šiame kompiuteryje nėra VPN, kurį galėčiau prijungti. Pridėkite jį Proton VPN ar Mullvad programoje arba kaip WireGuard ryšį tinklo nustatymuose ir vėl įveskite /vpn."
 

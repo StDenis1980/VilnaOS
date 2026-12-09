@@ -1765,6 +1765,11 @@ msgid "The kill switch is off."
 msgstr "Larrialdi-etengailua itzalita dago."
 
 #: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "The kill switch is on and blocks a new connection to {name}. Ask me to turn the kill switch off first, then connect again, or connect from the Mullvad app."
+msgstr "Larrialdi-etengailua piztuta dago eta {name}(r)ekin konexio berri bat blokeatzen du. Eskatu niri lehenik itzaltzeko eta konektatu berriro, edo konektatu Mullvad aplikaziotik."
+
+#: src/gloxi/vpn_intro.py
 msgid "The kill switch is on, but there is no VPN on this computer that I can connect. Add one in the Proton VPN or Mullvad app, or as a WireGuard connection in the network settings, and type /vpn again."
 msgstr "Larrialdi-etengailua piztuta dago, baina ordenagailu honetan ez dago nik konekta dezakedan VPNrik. Gehitu bat Proton VPN edo Mullvad aplikazioan, edo WireGuard konexio gisa sareko ezarpenetan, eta idatzi /vpn berriro."
 

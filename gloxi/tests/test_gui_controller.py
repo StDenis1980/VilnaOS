@@ -199,7 +199,7 @@ def test_vpn_command_connects_a_vpn_that_is_set_up(tmp_path):
 
     server = FakeLlamaServer()
     view = RecordingView()
-    sandro = FakeVpn(enabled=True, profiles={"home": False})
+    sandro = FakeVpn(profiles={"home": False})
     vpn = VpnIntro(sandro, path=tmp_path / "vpn.json")
     controller = ChatController(make_conversation(server), view, runner=sync, vpn=vpn)
     # /vpn (also the start-screen hint and `gloxi-gtk --vpn`) lists the VPN first...

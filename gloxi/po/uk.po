@@ -1764,6 +1764,11 @@ msgid "The kill switch is off."
 msgstr "Аварійний вимикач вимкнено."
 
 #: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "The kill switch is on and blocks a new connection to {name}. Ask me to turn the kill switch off first, then connect again, or connect from the Mullvad app."
+msgstr "Аварійний вимикач увімкнено й блокує нове підключення до {name}. Попросіть мене спершу вимкнути аварійний вимикач, потім підключіться знову, або підключіться із застосунку Mullvad."
+
+#: src/gloxi/vpn_intro.py
 msgid "The kill switch is on, but there is no VPN on this computer that I can connect. Add one in the Proton VPN or Mullvad app, or as a WireGuard connection in the network settings, and type /vpn again."
 msgstr "Аварійний вимикач увімкнено, але на цьому комп'ютері немає VPN, який я можу підключити. Додайте його в застосунку Proton VPN чи Mullvad або як підключення WireGuard у налаштуваннях мережі й наберіть /vpn ще раз."
 

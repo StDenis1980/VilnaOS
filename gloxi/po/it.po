@@ -1764,6 +1764,11 @@ msgid "The kill switch is off."
 msgstr "Il kill switch è spento."
 
 #: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "The kill switch is on and blocks a new connection to {name}. Ask me to turn the kill switch off first, then connect again, or connect from the Mullvad app."
+msgstr "Il kill switch è acceso e blocca una nuova connessione a {name}. Chiedimi di spegnerlo prima, poi collega di nuovo, oppure collega dall'app Mullvad."
+
+#: src/gloxi/vpn_intro.py
 msgid "The kill switch is on, but there is no VPN on this computer that I can connect. Add one in the Proton VPN or Mullvad app, or as a WireGuard connection in the network settings, and type /vpn again."
 msgstr "Il kill switch è acceso, ma su questo computer non c'è nessuna VPN che io possa collegare. Aggiungine una nell'app Proton VPN o Mullvad, o come connessione WireGuard nelle impostazioni di rete, e scrivi di nuovo /vpn."
 

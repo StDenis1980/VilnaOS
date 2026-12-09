@@ -36,6 +36,7 @@ summary = "See which VPNs this computer can connect and which are connected"
 [operations.connect]
 level = "R2"
 summary = "Connect a VPN"
+reversible = true
 
 [operations.disconnect]
 level = "R3"

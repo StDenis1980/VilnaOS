@@ -81,6 +81,8 @@ class VpnIntro:
     _provider: str = ""
     _last: Turn | None = None
     _items: list[tuple[str, str]] = field(default_factory=list)
+    _kinds: dict[str, str] = field(default_factory=dict)
+    _killswitch: bool = False
     close: Callable[[], None] = lambda: None
 
     # -- when to ask ----------------------------------------------------------
@@ -210,6 +212,8 @@ class VpnIntro:
                 )
             return self.start()
         self._items = []
+        self._killswitch = bool(status.get("enabled"))
+        self._kinds = {t["name"]: t["kind"] for t in tunnels}
         lines = []
         choices = []
         for t in tunnels:
@@ -237,7 +241,13 @@ class VpnIntro:
         found = []
         for t in result.get("tunnels") or []:
             if isinstance(t, dict) and isinstance(t.get("name"), str) and t["name"]:
-                found.append({"name": t["name"], "active": bool(t.get("active"))})
+                found.append(
+                    {
+                        "name": t["name"],
+                        "active": bool(t.get("active")),
+                        "kind": str(t.get("kind", "")),
+                    }
+                )
         return found[:MAX_TUNNELS]
 
     def _on_manage(self, text: str) -> Turn:
@@ -250,6 +260,18 @@ class VpnIntro:
             return Turn(_("All right."), done=True)
         if action == "setup":
             return self._choose_turn()
+        if action == "connect" and self._killswitch and self._kinds.get(name) != "mullvad":
+            # A new tunnel cannot reach its server through the kill switch: say so
+            # before Sandro asks the person anything.
+            self.step = "end"
+            return Turn(
+                _(
+                    "The kill switch is on and blocks a new connection to {name}. Ask me to "
+                    "turn the kill switch off first, then connect again, or connect from the "
+                    "Mullvad app."
+                ).format(name=name),
+                done=True,
+            )
         try:
             if action == "connect":
                 self._call(

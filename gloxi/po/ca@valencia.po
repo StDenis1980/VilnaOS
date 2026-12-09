@@ -1765,6 +1765,11 @@ msgid "The kill switch is off."
 msgstr "L'interruptor d'emergència està apagat."
 
 #: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "The kill switch is on and blocks a new connection to {name}. Ask me to turn the kill switch off first, then connect again, or connect from the Mullvad app."
+msgstr "L'interruptor d'emergència està encés i bloqueja una connexió nova a {name}. Demana'm que l'apague primer i torna a connectar, o connecta des de l'aplicació Mullvad."
+
+#: src/gloxi/vpn_intro.py
 msgid "The kill switch is on, but there is no VPN on this computer that I can connect. Add one in the Proton VPN or Mullvad app, or as a WireGuard connection in the network settings, and type /vpn again."
 msgstr "L'interruptor d'emergència està encés, però en este ordinador no hi ha cap VPN que puga connectar. Afig-ne una a l'aplicació Proton VPN o Mullvad, o com a connexió WireGuard a la configuració de xarxa, i torna a escriure /vpn."
 
