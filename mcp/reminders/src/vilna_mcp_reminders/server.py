@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import Any, TextIO
 
 from vilna_mcp_reminders import __version__
-from vilna_mcp_reminders.store import MAX_TEXT, ReminderError, Store, default_path
+from vilna_mcp_reminders.store import MAX_TEXT, REPEATS, ReminderError, Store, default_path
 
 PROTOCOL_VERSIONS = ("2025-06-18", "2025-03-26", "2024-11-05")
 MAX_MINUTES = 366 * 24 * 60
@@ -48,11 +48,14 @@ TOOLS = [
         "set",
         "Remind the person of something. Give `text` and either `in_minutes` "
         "(minutes from now) or `at` (the date and time in the person's own time, "
-        "like 2026-12-09T18:00). The answer says when it will ring.",
+        "like 2026-12-09T18:00). For an alarm that rings again, add `repeat`: daily, "
+        "weekdays or weekends; it rings first at the given time. "
+        "The answer says when it will ring.",
         {
             "text": {"type": "string", "maxLength": MAX_TEXT},
             "in_minutes": {"type": "integer", "minimum": 1, "maximum": MAX_MINUTES},
             "at": {"type": "string", "maxLength": 40},
+            "repeat": {"type": "string", "maxLength": 20, "enum": sorted(REPEATS)},
         },
         ["text"],
         **_CHANGE,
@@ -112,7 +115,10 @@ def _local(now: datetime) -> str:
 
 
 def _view(item: dict) -> dict:
-    return {"id": item["id"], "text": item["text"], "due": item["due"]}
+    view = {"id": item["id"], "text": item["text"], "due": item["due"]}
+    if "repeat" in item:
+        view["repeat"] = item["repeat"]
+    return view
 
 
 class Reminders:
@@ -120,7 +126,13 @@ class Reminders:
         self.store = store
         self.clock = clock or (lambda: datetime.now().astimezone())
 
-    def set(self, text: str, in_minutes: int | None = None, at: str | None = None) -> dict:
+    def set(
+        self,
+        text: str,
+        in_minutes: int | None = None,
+        at: str | None = None,
+        repeat: str | None = None,
+    ) -> dict:
         if (in_minutes is None) == (at is None):
             raise ReminderError("give either in_minutes or at, not both and not neither")
         now = self.clock()
@@ -133,7 +145,7 @@ class Reminders:
                 raise ReminderError("at must look like 2026-12-09T18:00") from None
             if due.tzinfo is None:
                 due = due.astimezone()  # the person's own time
-        item = self.store.add(text, due.replace(second=0, microsecond=0), now)
+        item = self.store.add(text, due.replace(second=0, microsecond=0), now, repeat)
         return {
             **_view(item),
             "now": _local(now),
