@@ -875,6 +875,10 @@ msgid "It tries to give Gloxi a new role or new instructions."
 msgstr "Bando suteikti Gloxi naują vaidmenį ar naujus nurodymus."
 
 #: src/gloxi/gui/cards.py
+msgid "Set up a VPN"
+msgstr "Nustatyti VPN"
+
+#: src/gloxi/gui/cards.py
 msgid "The check on this computer found text addressed to Gloxi."
 msgstr "Patikra šiame kompiuteryje rado tekstą, skirtą Gloxi."
 
@@ -884,16 +888,12 @@ msgid "The content {what}."
 msgstr "Turinys {what}."
 
 #: src/gloxi/gui/cards.py
-msgid "Tidy up Downloads"
-msgstr "Sutvarkyti Atsisiuntimus"
-
-#: src/gloxi/gui/cards.py
-msgid "Turn on the dark theme"
-msgstr "Įjungti tamsią temą"
-
-#: src/gloxi/gui/cards.py
 msgid "What do I have today?"
 msgstr "Ką šiandien turiu?"
+
+#: src/gloxi/gui/cards.py
+msgid "What's new in my mail?"
+msgstr "Kas naujo mano pašte?"
 
 #: src/gloxi/gui/controller.py
 msgid "Auto"

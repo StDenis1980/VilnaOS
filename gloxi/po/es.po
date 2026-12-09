@@ -875,6 +875,10 @@ msgid "It tries to give Gloxi a new role or new instructions."
 msgstr "Intenta dar a Gloxi un nuevo papel o nuevas instrucciones."
 
 #: src/gloxi/gui/cards.py
+msgid "Set up a VPN"
+msgstr "Configurar una VPN"
+
+#: src/gloxi/gui/cards.py
 msgid "The check on this computer found text addressed to Gloxi."
 msgstr "La comprobación en este ordenador encontró texto dirigido a Gloxi."
 
@@ -884,16 +888,12 @@ msgid "The content {what}."
 msgstr "El contenido {what}."
 
 #: src/gloxi/gui/cards.py
-msgid "Tidy up Downloads"
-msgstr "Ordenar Descargas"
-
-#: src/gloxi/gui/cards.py
-msgid "Turn on the dark theme"
-msgstr "Activar el tema oscuro"
-
-#: src/gloxi/gui/cards.py
 msgid "What do I have today?"
 msgstr "¿Qué tengo hoy?"
+
+#: src/gloxi/gui/cards.py
+msgid "What's new in my mail?"
+msgstr "¿Qué hay de nuevo en mi correo?"
 
 #: src/gloxi/gui/controller.py
 msgid "Auto"

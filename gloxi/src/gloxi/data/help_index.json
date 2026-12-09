@@ -580,7 +580,7 @@
       "heading": "Gloxi 0.1",
       "lang": "cs",
       "path": "site/src/i18n/cs.json",
-      "text": "Předběžná verze pro testery\n\nAI asistent pro GNOME, který mluví s modelem na vašem vlastním počítači a jedná jen s vaším svolením."
+      "text": "Předběžná verze pro testery\n\nAI asistent pro GNOME, který mluví s modelem na vašem vlastním počítači a jedná jen s vaším svolením.\n\n Okno Gloxi po otevření: hned říká, že je AI a může se mýlit. Snímek vývojové verze s obyčejným motivem plochy."
     },
     {
       "heading": "Gloxi a Vilna OS",
@@ -928,7 +928,7 @@
       "heading": "Gloxi 0.1",
       "lang": "de",
       "path": "site/src/i18n/de.json",
-      "text": "Vorschau für Tester\n\nEin KI-Assistent für GNOME, der mit einem Modell auf deinem eigenen Computer spricht und nur mit deiner Erlaubnis handelt."
+      "text": "Vorschau für Tester\n\nEin KI-Assistent für GNOME, der mit einem Modell auf deinem eigenen Computer spricht und nur mit deiner Erlaubnis handelt.\n\n Das Gloxi-Fenster beim Öffnen: Es sagt gleich, dass es eine KI ist und sich irren kann. Bildschirmfoto der Entwicklungsversion mit einem schlichten Desktop-Thema."
     },
     {
       "heading": "Gloxi und Vilna OS",
@@ -1186,7 +1186,7 @@
       "heading": "Gloxi 0.1",
       "lang": "en",
       "path": "site/src/i18n/en.json",
-      "text": "Preview for testers\n\nAn AI assistant for GNOME that talks to a model on your own computer and acts only with your permission."
+      "text": "Preview for testers\n\nAn AI assistant for GNOME that talks to a model on your own computer and acts only with your permission.\n\n The Gloxi window as it opens: it says it is an AI and can be wrong. Screenshot of the development build, on a plain desktop theme."
     },
     {
       "heading": "Gloxi and Vilna OS",
@@ -1492,7 +1492,7 @@
       "heading": "Gloxi 0.1",
       "lang": "es",
       "path": "site/src/i18n/es.json",
-      "text": "Versión preliminar para testers\n\nUn asistente de IA para GNOME que habla con un modelo en tu propio ordenador y solo actúa con tu permiso."
+      "text": "Versión preliminar para testers\n\nUn asistente de IA para GNOME que habla con un modelo en tu propio ordenador y solo actúa con tu permiso.\n\n La ventana de Gloxi al abrirse: avisa de que es una IA y puede equivocarse. Captura de la versión de desarrollo, con un tema de escritorio sencillo."
     },
     {
       "heading": "Gloxi y Vilna OS",
@@ -1786,7 +1786,7 @@
       "heading": "Gloxi 0.1",
       "lang": "fr",
       "path": "site/src/i18n/fr.json",
-      "text": "Préversion pour les testeurs\n\nUn assistant IA pour GNOME qui dialogue avec un modèle sur votre propre ordinateur et n'agit qu'avec votre permission."
+      "text": "Préversion pour les testeurs\n\nUn assistant IA pour GNOME qui dialogue avec un modèle sur votre propre ordinateur et n'agit qu'avec votre permission.\n\n La fenêtre de Gloxi à l’ouverture : elle indique d’emblée qu’elle est une IA et peut se tromper. Capture de la version de développement, avec un thème de bureau simple."
     },
     {
       "heading": "Gloxi et Vilna OS",
@@ -2098,7 +2098,7 @@
       "heading": "Gloxi 0.1",
       "lang": "it",
       "path": "site/src/i18n/it.json",
-      "text": "Anteprima per i tester\n\nUn assistente IA per GNOME che parla con un modello sul tuo computer e agisce solo con il tuo permesso."
+      "text": "Anteprima per i tester\n\nUn assistente IA per GNOME che parla con un modello sul tuo computer e agisce solo con il tuo permesso.\n\n La finestra di Gloxi all’apertura: dice subito di essere un’IA e di poter sbagliare. Schermata della versione di sviluppo, con un semplice tema del desktop."
     },
     {
       "heading": "Gloxi e Vilna OS",
@@ -2368,7 +2368,7 @@
       "heading": "Gloxi 0.1",
       "lang": "lt",
       "path": "site/src/i18n/lt.json",
-      "text": "Peržiūros versija testuotojams\n\nGNOME DI asistentas, kuris kalbasi su modeliu jūsų kompiuteryje ir veikia tik jums leidus."
+      "text": "Peržiūros versija testuotojams\n\nGNOME DI asistentas, kuris kalbasi su modeliu jūsų kompiuteryje ir veikia tik jums leidus.\n\n Gloxi langas jį atidarius: iš karto sako, kad yra DI ir gali klysti. Kūrimo versijos ekrano nuotrauka su paprasta darbalaukio tema."
     },
     {
       "heading": "Gloxi ir Vilna OS",
@@ -2674,7 +2674,7 @@
       "heading": "Gloxi 0.1",
       "lang": "pl",
       "path": "site/src/i18n/pl.json",
-      "text": "Wersja wstępna dla testerów\n\nAsystent AI dla GNOME, który rozmawia z modelem na Twoim komputerze i działa tylko za Twoją zgodą."
+      "text": "Wersja wstępna dla testerów\n\nAsystent AI dla GNOME, który rozmawia z modelem na Twoim komputerze i działa tylko za Twoją zgodą.\n\n Okno Gloxi tuż po otwarciu: od razu mówi, że jest AI i może się mylić. Zrzut wersji deweloperskiej, ze zwykłym motywem pulpitu."
     },
     {
       "heading": "Gloxi i Vilna OS",
@@ -3016,7 +3016,7 @@
       "heading": "Gloxi 0.1",
       "lang": "ro",
       "path": "site/src/i18n/ro.json",
-      "text": "Previzualizare pentru testeri\n\nUn asistent AI pentru GNOME care vorbește cu un model de pe propriul tău calculator și acționează doar cu permisiunea ta."
+      "text": "Previzualizare pentru testeri\n\nUn asistent AI pentru GNOME care vorbește cu un model de pe propriul tău calculator și acționează doar cu permisiunea ta.\n\n Fereastra Gloxi la deschidere: spune de la început că este un AI și se poate înșela. Captură din versiunea de dezvoltare, cu o temă simplă de desktop."
     },
     {
       "heading": "Gloxi și Vilna OS",
@@ -3202,7 +3202,7 @@
       "heading": "Gloxi 0.1",
       "lang": "uk",
       "path": "site/src/i18n/uk.json",
-      "text": "Preview для тестувальників\n\nAI-асистент для GNOME, який говорить із моделлю на вашому комп'ютері й діє лише з вашого дозволу."
+      "text": "Preview для тестувальників\n\nAI-асистент для GNOME, який говорить із моделлю на вашому комп'ютері й діє лише з вашого дозволу.\n\n Вікно Gloxi, яким воно відкривається: воно одразу каже, що це ШІ і може помилятися. Знімок збірки для розробки, зі звичайною темою стільниці."
     },
     {
       "heading": "Gloxi і Vilna OS",
