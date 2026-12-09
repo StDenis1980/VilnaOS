@@ -118,7 +118,8 @@ def extras(
     a reminder. ``help_mode="inline"`` adds Vilna help to questions about Vilna
     (``help_inject``); ``language_hint="inline"`` reminds the model of the
     person's language in any of the 15 (``lang_hint``). The settings turn
-    help on by default (measured 5.12); language_hint stays off in ``[chat]``.
+    both on by default (measured 5.12 and 7.12); Catalan and Valencian get no
+    language reminder (``lang_hint.NOT_REMINDED``).
     """
     if help_mode != "inline" and language_hint != "inline":
         # Small local models drift from Ukrainian into Russian, above all
@@ -132,7 +133,7 @@ def extras(
         if found:
             added.append(found + HELP_NOTE)
     if language_hint == "inline":
-        reminder = lang_hint.hint(lang)
+        reminder = None if lang in lang_hint.NOT_REMINDED else lang_hint.hint(lang)
         if reminder:
             added.append(reminder)
     elif is_ukrainian(text):
@@ -155,6 +156,7 @@ class Conversation:
         network_live_data: str = "never",
         ui_lang: str | None = None,
         remember_refusals: bool = False,
+        say_denial: bool = False,
         context_budget: bool | None = None,
         ctx_size: int | None = None,
         answer_reserve: int | None = None,
@@ -169,6 +171,9 @@ class Conversation:
         self.ui_lang = ui_lang
         # [chat] remember_refusals: a "no" holds for a few more messages (D116).
         self.remember_refusals = remember_refusals
+        # After a "no" in the Sandro window Gloxi says it in fixed words (the apps turn it on). The
+        # benchmark turns it off to measure what the model itself does.
+        self.say_denial = say_denial
         self.refusals = refusals.RefusalMemory()
         self.system_prompt = system_prompt
         self.today = today
@@ -278,6 +283,10 @@ class Conversation:
         context. On the local model, the answer may include calls to the
         files tool through Sandro (``gloxi.tools``).
         """
+        # A warm-up in progress gives way: the message must not wait behind it.
+        cancel = getattr(self.router.local, "cancel_prefill", None)
+        if callable(cancel):
+            cancel()
         with self._model_lock:
             yield from self._ask(text, route)
 
@@ -404,6 +413,7 @@ class Conversation:
             # mail, 2026-11-23). After a read, the rest waits for the next round.
             read: str | None = None
             not_sent: ToolOutcome | None = None
+            said_no = False  # the person refused a call in the Sandro window
             ran = False  # a call went to Sandro in this round
             for i, call in enumerate(calls):
                 key = refusal_key(call.name, call.arguments)
@@ -435,6 +445,8 @@ class Conversation:
                         self.on_tool(outcome)
                     if tools.sends_mail(call.name) and outcome.status != "done":
                         not_sent = not_sent or outcome
+                    elif outcome.code == "denied_user":
+                        said_no = True
                 request.append(
                     {"role": "tool", "tool_call_id": call.id, "content": outcome.for_model}
                 )
@@ -444,6 +456,14 @@ class Conversation:
                 # English (6 of 12 right, VM check after PR #232): Gloxi says
                 # it in fixed words, as on the steps of mail_flow.
                 told = mail_flow.not_sent(text, not_sent)
+                told = f"\n\n{told}" if parts else told
+                parts.append(told)
+                yield told
+                break
+            if said_no and self.say_denial:
+                # Fixed words in the language of the message: "denied", not the
+                # model's wording of it, and not in another language.
+                told = refusals.denied(mail_flow.language(text))
                 told = f"\n\n{told}" if parts else told
                 parts.append(told)
                 yield told

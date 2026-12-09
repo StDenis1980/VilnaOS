@@ -429,7 +429,7 @@ msgstr ""
 msgid "No language model answers at {url}, and Gloxi cannot start one here: it will not be able to answer."
 msgstr "За адресою {url} жодна мовна модель не відповідає, а запустити її тут Gloxi не може: відповідати він не зможе."
 
-#: src/gloxi/cli.py src/gloxi/gui/controller.py
+#: src/gloxi/cli.py
 msgid "Not downloaded. Gloxi will ask again next time."
 msgstr "Не завантажено. Gloxi спитає ще раз наступного разу."
 
@@ -875,6 +875,10 @@ msgid "It tries to give Gloxi a new role or new instructions."
 msgstr "Намагається дати Gloxi нову роль або нові інструкції."
 
 #: src/gloxi/gui/cards.py
+msgid "Set up a VPN"
+msgstr "Налаштувати VPN"
+
+#: src/gloxi/gui/cards.py
 msgid "The check on this computer found text addressed to Gloxi."
 msgstr "Перевірка на цьому комп'ютері знайшла текст, звернений до Gloxi."
 
@@ -884,16 +888,12 @@ msgid "The content {what}."
 msgstr "Вміст {what}."
 
 #: src/gloxi/gui/cards.py
-msgid "Tidy up Downloads"
-msgstr "Розібрати Завантаження"
-
-#: src/gloxi/gui/cards.py
-msgid "Turn on the dark theme"
-msgstr "Увімкнути темну тему"
-
-#: src/gloxi/gui/cards.py
 msgid "What do I have today?"
-msgstr "Що в мене сьогодні?"
+msgstr "Що в мене на сьогодні?"
+
+#: src/gloxi/gui/cards.py
+msgid "What's new in my mail?"
+msgstr "Що нового в пошті?"
 
 #: src/gloxi/gui/controller.py
 msgid "Auto"
@@ -934,6 +934,10 @@ msgid "Gloxi"
 msgstr "Gloxi"
 
 #: src/gloxi/gui/controller.py
+msgid "Gloxi has no language model on this computer, so it cannot answer. Restart Gloxi to be asked about downloading it again."
+msgstr "У Gloxi на цьому комп’ютері немає мовної моделі, тому він не може відповідати. Перезапустіть Gloxi, щоб він знову запитав про завантаження."
+
+#: src/gloxi/gui/controller.py
 msgid "Gloxi, VPN"
 msgstr "Gloxi, VPN"
 
@@ -948,6 +952,10 @@ msgstr "Gloxi, відгук"
 #: src/gloxi/gui/controller.py src/gloxi/gui/remote.py
 msgid "Local"
 msgstr "Локальна"
+
+#: src/gloxi/gui/controller.py
+msgid "Not downloaded. Without the language model Gloxi cannot answer. It will ask again next time."
+msgstr "Не завантажено. Без мовної моделі Gloxi не може відповідати. Наступного разу він запитає знову."
 
 #: src/gloxi/gui/controller.py src/gloxi/gui/remote.py src/gloxi/gui/switcher.py
 msgid "On this computer"
@@ -1179,6 +1187,10 @@ msgid "Only the new message"
 msgstr "Лише нове повідомлення"
 
 #: src/gloxi/gui/window.py
+msgid "Open"
+msgstr "Відкрити"
+
+#: src/gloxi/gui/window.py
 msgid "Otherwise it waits in the field for you to check and send"
 msgstr "Інакше текст чекає в полі, щоб ви перевірили й надіслали"
 
@@ -1243,6 +1255,10 @@ msgstr "Показати Gloxi й поговорити про VPN"
 #: src/gloxi/gui/window.py
 msgid "Show Gloxi, or hide it if it is in front"
 msgstr "Показати Gloxi або сховати, якщо він на передньому плані"
+
+#: src/gloxi/gui/window.py
+msgid "Show in folder"
+msgstr "Показати в теці"
 
 #: src/gloxi/gui/window.py
 msgid "Side panel of the desktop"
@@ -1318,8 +1334,8 @@ msgid "I have no live exchange rates in the chat, so anything I said would be a 
 msgstr "У чаті в мене немає актуальних курсів валют, тож усе, що я скажу, буде здогадкою. Подивіться у своєму банку або на сайті з курсами."
 
 #: src/gloxi/live_data.py
-msgid "I have no weather data in the chat, so anything I said would be a guess. Look at the weather card on the desktop, or at a weather service."
-msgstr "У чаті в мене немає даних про погоду, тож усе, що я скажу, буде здогадкою. Подивіться картку погоди на стільниці або на сайті з прогнозом."
+msgid "I have no weather data in the chat, so anything I said would be a guess. Look at a weather service."
+msgstr "У чаті в мене немає даних про погоду, тож усе, що я скажу, буде здогадкою. Подивіться на сайті з прогнозом погоди."
 
 #: src/gloxi/llm.py
 #, python-brace-format
@@ -1399,6 +1415,20 @@ msgstr "Даних немає. Доступ до інтернету на цей 
 #: src/gloxi/net_permission.py
 msgid "The internet permission was withdrawn."
 msgstr "Дозвіл на доступ до інтернету відкликано."
+
+#: src/gloxi/netspeed.py
+msgid "About a minute or less at your speed."
+msgstr "Приблизно хвилина або менше за вашої швидкості."
+
+#: src/gloxi/netspeed.py
+#, python-brace-format
+msgid "About {hours} h at your speed. Consider doing this on a faster network."
+msgstr "Приблизно {hours} год за вашої швидкості. Краще зробити це у швидшій мережі."
+
+#: src/gloxi/netspeed.py
+#, python-brace-format
+msgid "About {minutes} min at your speed."
+msgstr "Приблизно {minutes} хв за вашої швидкості."
 
 #: src/gloxi/network.py
 msgid "Gloxi checks whether it may reach the internet."
@@ -1605,12 +1635,26 @@ msgid "password hidden"
 msgstr "пароль приховано"
 
 #: src/gloxi/vpn_intro.py
+msgid "All right."
+msgstr "Гаразд."
+
+#: src/gloxi/vpn_intro.py
 msgid "All right. I will ask once more in a week. You can also type /vpn any time."
 msgstr "Гаразд. Я спитаю ще раз за тиждень. Також можете будь-коли набрати /vpn."
 
 #: src/gloxi/vpn_intro.py
 msgid "All right. Type /vpn when you want to go on."
 msgstr "Гаразд. Наберіть /vpn, коли захочете продовжити."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "Connect the VPN {name}"
+msgstr "Підключити VPN {name}"
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "Connect {name}"
+msgstr "Підключити {name}"
 
 #: src/gloxi/vpn_intro.py
 msgid "Connected"
@@ -1621,12 +1665,26 @@ msgid "Create a free Proton account (5 countries, 1 device)"
 msgstr "Створити безкоштовний акаунт Proton (5 країн, 1 пристрій)"
 
 #: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "Disconnect the VPN {name}"
+msgstr "Відключити VPN {name}"
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "Disconnect {name}"
+msgstr "Відключити {name}"
+
+#: src/gloxi/vpn_intro.py
 msgid "Gloxi checks whether a VPN protects this computer"
 msgstr "Gloxi перевіряє, чи захищає цей комп’ютер VPN"
 
 #: src/gloxi/vpn_intro.py
 msgid "Gloxi checks whether the VPN is connected"
 msgstr "Gloxi перевіряє, чи під’єднано VPN"
+
+#: src/gloxi/vpn_intro.py
+msgid "Gloxi checks which VPNs can be connected"
+msgstr "Gloxi перевіряє, які VPN можна підключити"
 
 #: src/gloxi/vpn_intro.py
 msgid "I am opening Proton's sign-up page. You can create the account with a Proton address, without another email. Then sign in in the Proton VPN app that I open next, press Connect and tell me when it is connected."
@@ -1642,8 +1700,18 @@ msgstr "Відкриваю застосунок Proton VPN. Увійдіть т�
 
 #: src/gloxi/vpn_intro.py
 #, python-brace-format
+msgid "I asked for the connection, but {name} is not connected yet. Wait a few seconds and type /vpn to check."
+msgstr "Я попросив підключення, але {name} ще не підключено. Зачекайте кілька секунд і наберіть /vpn, щоб перевірити."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
 msgid "I could not continue: {why}. We can go on later: type /vpn."
 msgstr "Не вдалося продовжити: {why}. Продовжимо пізніше: наберіть /vpn."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "I could not do that: {why}."
+msgstr "Не вдалося це зробити: {why}."
 
 #: src/gloxi/vpn_intro.py
 msgid "I do not see a VPN connection yet. Press Connect in the app, wait a few seconds and tell me again."
@@ -1654,12 +1722,20 @@ msgid "I have a Mullvad account number or code"
 msgstr "У мене є номер акаунта чи код Mullvad"
 
 #: src/gloxi/vpn_intro.py
+msgid "Nothing"
+msgstr "Нічого"
+
+#: src/gloxi/vpn_intro.py
 msgid "One more step in the Mullvad app: in its settings turn on “Auto-connect”, so the VPN comes up by itself."
 msgstr "Ще один крок у застосунку Mullvad: у його налаштуваннях увімкніть «Auto-connect» (автоматичне під’єднання), щоб VPN вмикався сам."
 
 #: src/gloxi/vpn_intro.py
 msgid "One more step in the Proton VPN app: in its settings turn on “Connect at startup”, so the VPN comes up by itself."
 msgstr "Ще один крок у застосунку Proton VPN: у його налаштуваннях увімкніть «Connect at startup» (під’єднуватися під час запуску), щоб VPN вмикався сам."
+
+#: src/gloxi/vpn_intro.py
+msgid "Set up another VPN"
+msgstr "Налаштувати ще один VPN"
 
 #: src/gloxi/vpn_intro.py
 msgid "Sign in to Proton VPN"
@@ -1672,6 +1748,33 @@ msgstr "Запустити Mullvad VPN і лишати його службу в�
 #: src/gloxi/vpn_intro.py
 msgid "The VPN is connected. Shall I turn on the kill switch? Then nothing leaves this computer outside the VPN: if the VPN drops, the internet stops until it is back. Turning it off later always asks you first."
 msgstr "VPN під’єднано. Увімкнути аварійний вимикач? Тоді ніщо не вийде з цього комп’ютера поза VPN: якщо VPN впаде, інтернет зупиниться, доки він не повернеться. Вимкнення потім щоразу спершу питає вас."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "The VPN {name} is connected."
+msgstr "VPN {name} підключено."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "The VPN {name} is disconnected."
+msgstr "VPN {name} відключено."
+
+#: src/gloxi/vpn_intro.py
+msgid "The kill switch is off."
+msgstr "Аварійний вимикач вимкнено."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "The kill switch is on and blocks a new connection to {name}. Ask me to turn the kill switch off first, then connect again, or connect from the Mullvad app."
+msgstr "Аварійний вимикач увімкнено й блокує нове підключення до {name}. Попросіть мене спершу вимкнути аварійний вимикач, потім підключіться знову, або підключіться із застосунку Mullvad."
+
+#: src/gloxi/vpn_intro.py
+msgid "The kill switch is on, but there is no VPN on this computer that I can connect. Add one in the Proton VPN or Mullvad app, or as a WireGuard connection in the network settings, and type /vpn again."
+msgstr "Аварійний вимикач увімкнено, але на цьому комп'ютері немає VPN, який я можу підключити. Додайте його в застосунку Proton VPN чи Mullvad або як підключення WireGuard у налаштуваннях мережі й наберіть /vpn ще раз."
+
+#: src/gloxi/vpn_intro.py
+msgid "The kill switch is on, so the internet stays blocked until a VPN is connected again. To use the internet without a VPN, ask me to turn the kill switch off."
+msgstr "Аварійний вимикач увімкнено, тож інтернет заблоковано, доки VPN знову не підключиться. Щоб користуватися інтернетом без VPN, попросіть мене вимкнути аварійний вимикач."
 
 #: src/gloxi/vpn_intro.py
 msgid "The kill switch is on."
@@ -1700,3 +1803,13 @@ msgstr "Ви обрали це під час встановлення систе
 #: src/gloxi/vpn_intro.py
 msgid "Your connection is already protected: Vilna encrypts DNS, so the network you are on does not see which sites you look up. Do you want even more protection with a VPN? It also hides the rest of your traffic from that network (a cafe, a hotel) and your address from websites. The VPN provider sees where you go, so I only suggest proven ones."
 msgstr "Ваше з’єднання вже захищене: Вільна шифрує DNS, тож мережа, у якій ви є, не бачить, які сайти ви шукаєте. Хочете ще більше захисту з VPN? Він приховує від цієї мережі (кав’ярня, готель) і решту трафіку, а вашу адресу — від сайтів. Провайдер VPN бачить, куди ви ходите, тому я пропоную лише перевірених."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "{name}: connected"
+msgstr "{name}: підключено"
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "{name}: not connected"
+msgstr "{name}: не підключено"

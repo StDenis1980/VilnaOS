@@ -3,9 +3,9 @@
 # to Vilna's Flatpak repository on bunny.net, without a gloxi-v* tag
 # (flatpak.yml publishes everything, with Gloxi, on that tag).
 # Run by hand ("Run workflow"); the publish job waits for the reviewer of the
-# flatpak-publish environment. Nothing else goes into this repository: no Gloxi,
-# no Tinta Office, no other wrapper. When flatpak.yml publishes the full
-# repository later, it replaces this one and includes both apps.
+# flatpak-publish environment. Nothing else is added: no Gloxi,
+# no Tinta Office, no other wrapper. It adds the two to what is published: the
+# existing apps are mirrored first, and only new files are uploaded.
 name: Flatpak publish apps
 
 on:
@@ -22,13 +22,30 @@ jobs:
       options: --privileged
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Build the two apps from their pinned sources
         run: |
           set -eu
           flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          # Launchpad is slow from CI runners at times, and flatpak-builder gives up below
+          # 10 kB/s. Fetch this one file patiently into its download cache (the sha256 is the key
+          # and flatpak-builder checks it again), so the build finds it there.
+          SRC_SHA=b9cc4a2acd74509435892823607d966d424bd9ad5d0b00938f27240a1bfa878a
+          SRC_URL=https://launchpad.net/libdbusmenu/16.04/16.04.0/+download/libdbusmenu-16.04.0.tar.gz
+          mkdir -p ".flatpak-builder/downloads/$SRC_SHA"
+          curl -fsSL --retry 8 --retry-all-errors --retry-delay 20 --max-time 900 \
+            -o ".flatpak-builder/downloads/$SRC_SHA/libdbusmenu-16.04.0.tar.gz" "$SRC_URL"
+          echo "$SRC_SHA  .flatpak-builder/downloads/$SRC_SHA/libdbusmenu-16.04.0.tar.gz" | sha256sum -c -
           for app in lumo/io.github.stdenis1980.Lumo mistral-vibe/io.github.stdenis1980.MistralVibe; do
-            flatpak-builder --disable-rofiles-fuse --install-deps-from=flathub --default-branch=stable \
-              --repo=wrappers-repo --force-clean "wrappers-build" "thirdparty/$app.yml"
+            # The sources come from other servers (Launchpad is slow at times): a few tries.
+            for try in 1 2 3 4; do
+              flatpak-builder --disable-rofiles-fuse --install-deps-from=flathub --default-branch=stable \
+                --repo=wrappers-repo --force-clean "wrappers-build" "thirdparty/$app.yml" && break
+              test "$try" -lt 4 || { echo "::error::$app did not build after 4 tries."; exit 1; }
+              echo "::warning::$app: try $try failed, waiting before the next one."
+              sleep $((try * 60))
+            done
           done
           tar -cf wrappers-repo.tar wrappers-repo
       - uses: actions/upload-artifact@v4
@@ -44,10 +61,12 @@ jobs:
     concurrency: vilna-flatpak-publish
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
           name: wrappers-repo
-      - name: Sign into a Vilna repository with the real key
+      - name: Mirror the published repository, add the two apps, sign with the real key
         env:
           REPO_KEY: ${{ secrets.VILNA_FLATPAK_KEY }}
           REPO_URL: ${{ vars.VILNA_FLATPAK_URL }}
@@ -62,26 +81,76 @@ jobs:
           printf '%s\n' "$REPO_KEY" | gpg --batch --import
           fpr="$(gpg --batch --list-secret-keys --with-colons | awk -F: '/^fpr:/ {print $10; exit}')"
           gpg --batch --export "$fpr" > vilna-key.gpg
+          # What is already published stays. The summary on the server lists only
+          # what the last run put there, so the apps people already have are
+          # fetched by their commit (the ref files on the server still hold it)
+          # and not by the summary. Clients read the indexed summary
+          # (summary.idx), so it is rebuilt from all refs.
           mkdir -p vilna-flatpak
           ostree init --mode=archive-z2 --repo=vilna-flatpak/repo
-          # Only these two refs: nothing else is imported into the repository.
+          ostree remote add --repo=vilna-flatpak/repo --no-gpg-verify published "$REPO_URL"
+          for ref in app/io.github.stdenis1980.Gloxi/x86_64/master \
+              app/io.github.stdenis1980.ibercorreo/x86_64/stable \
+              app/io.github.stdenis1980.tintacalculo/x86_64/stable \
+              app/io.github.stdenis1980.tintapdf/x86_64/stable \
+              app/io.github.stdenis1980.tintapresenta/x86_64/stable \
+              app/io.github.stdenis1980.tintatexto/x86_64/stable; do
+            commit="$(curl -fsS "${REPO_URL}refs/heads/$ref" | tr -d '[:space:]')" \
+              || { echo "::error::No ref $ref on the server; refusing to publish without it."; exit 1; }
+            echo "$ref $commit" | grep -Eq ' [0-9a-f]{64}$' \
+              || { echo "::error::Not a commit for $ref."; exit 1; }
+            ostree pull --repo=vilna-flatpak/repo published "$ref@$commit"
+            ostree refs --repo=vilna-flatpak/repo --create="$ref" "$commit"
+          done
+          ostree refs --repo=vilna-flatpak/repo | grep '^app/' | sort > refs-before.txt
+          echo "kept from the published repository:"; cat refs-before.txt
+          test "$(wc -l < refs-before.txt)" -eq 6 || { echo "::error::Expected 6 published apps."; exit 1; }
+          sleep 2
+          touch mirrored-marker
+          sleep 2
           flatpak build-commit-from --src-repo=wrappers-repo --gpg-sign="$fpr" --gpg-homedir="$GNUPGHOME" \
             vilna-flatpak/repo app/io.github.stdenis1980.Lumo/x86_64/stable \
             app/io.github.stdenis1980.MistralVibe/x86_64/stable
+          # No static deltas: the old apps keep the ones already on the server, and a
+          # fresh delta for a big app is a file too large to send in one request.
           flatpak build-update-repo --gpg-sign="$fpr" --gpg-homedir="$GNUPGHOME" \
-            --title=Vilna --generate-static-deltas --prune vilna-flatpak/repo
-          refs="$(ostree refs --repo=vilna-flatpak/repo | sort | tr '\n' ' ')"
-          echo "refs: $refs"
-          test "$refs" = "app/io.github.stdenis1980.Lumo/x86_64/stable app/io.github.stdenis1980.MistralVibe/x86_64/stable " \
-            || { echo "::error::Unexpected refs in the repository."; exit 1; }
-          # The .flatpakrepo (the key and address people add); the Gloxi .flatpakref
-          # is not written, as Gloxi is not in this repository yet.
-          python3 gloxi/tools/flatpak_repo.py --key vilna-key.gpg --url "$REPO_URL" --out vilna-flatpak
-          rm -f vilna-flatpak/*.flatpakref
+            --title=Vilna vilna-flatpak/repo
+          ostree refs --repo=vilna-flatpak/repo | grep '^app/' | sort > refs-after.txt
+          echo "published after:"; cat refs-after.txt
+          # Nothing that was published may be missing, and exactly these two are new.
+          test "$(comm -23 refs-before.txt refs-after.txt | wc -l)" -eq 0 \
+            || { echo "::error::An already published app is missing."; exit 1; }
+          test "$(comm -13 refs-before.txt refs-after.txt | tr '\n' ' ')" = "app/io.github.stdenis1980.Lumo/x86_64/stable app/io.github.stdenis1980.MistralVibe/x86_64/stable " \
+            || { echo "::error::The new refs are not exactly Lumo and Mistral Vibe."; exit 1; }
+          test -f vilna-flatpak/repo/summary.idx || { echo "::error::No summary.idx: clients would not see the new apps."; exit 1; }
+          # The same key as the published repository, so the existing signatures still count.
+          python3 gloxi/tools/flatpak_repo.py --key vilna-key.gpg --url "$REPO_URL" --out new-files
+          served="$(curl -fsS "${REPO_URL%repo/}vilna.flatpakrepo" | grep '^GPGKey=')"
+          ours="$(grep '^GPGKey=' new-files/vilna.flatpakrepo)"
+          test "$served" = "$ours" || { echo "::error::The signing key is not the one of the published repository."; exit 1; }
           ls vilna-flatpak
-      - name: Upload, summary last
+      - name: Upload what is new, summary last
         env:
+          REPO_URL: ${{ vars.VILNA_FLATPAK_URL }}
           BUNNY_STORAGE_PASSWORD: ${{ secrets.BUNNY_STORAGE_PASSWORD }}
           ZONE: ${{ vars.BUNNY_STORAGE_ZONE }}
           ENDPOINT: ${{ vars.BUNNY_STORAGE_ENDPOINT || 'storage.bunnycdn.com' }}
-        run: python3 gloxi/tools/upload_bunny.py vilna-flatpak --zone "$ZONE" --endpoint "$ENDPOINT"
+        run: python3 gloxi/tools/upload_bunny.py vilna-flatpak --zone "$ZONE" --endpoint "$ENDPOINT" --since mirrored-marker \
+            --skip-at "${REPO_URL%repo/}"
+      - name: What people get is what was uploaded
+        env:
+          REPO_URL: ${{ vars.VILNA_FLATPAK_URL }}
+        run: |
+          set -eu
+          # The files clients read first. A CDN that keeps an old copy (a missing
+          # "no cache" rule for summary.idx) is told here, not found out later.
+          bad=0
+          for f in summary summary.sig summary.idx summary.idx.sig; do
+            ok=false
+            for try in 1 2 3 4 5 6; do
+              if curl -fsS "${REPO_URL}$f" | cmp -s - "vilna-flatpak/repo/$f"; then ok=true; break; fi
+              sleep 20
+            done
+            if [ "$ok" = true ]; then echo "$f: served as uploaded"; else echo "::error::$f is served differently from what was uploaded: the CDN keeps an old copy. Add it to the no-cache rule or purge the cache."; bad=1; fi
+          done
+          exit "$bad"

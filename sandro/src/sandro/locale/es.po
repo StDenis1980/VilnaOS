@@ -138,6 +138,9 @@ msgstr "Listar una carpeta"
 msgid "Search files by name and text"
 msgstr "Buscar archivos por nombre y texto"
 
+msgid "Find documents by what they say"
+msgstr "Encontrar documentos por lo que dicen"
+
 msgid "Read a file"
 msgstr "Leer un archivo"
 
@@ -846,3 +849,21 @@ msgstr "Cambiar si Gloxi puede usar internet para el tiempo, las noticias o la b
 
 msgid "See the desktop settings and whether Gloxi may use the internet for weather, news or search"
 msgstr "Ver la configuración del escritorio y si Gloxi puede usar internet para el tiempo, las noticias o la búsqueda"
+
+msgid "See which VPNs this computer can connect and which are connected"
+msgstr "Ver qué VPN puede conectar este ordenador y cuáles están conectadas"
+
+msgid "Connect a VPN"
+msgstr "Conectar una VPN"
+
+msgid "Disconnect a VPN"
+msgstr "Desconectar una VPN"
+
+msgid "Gloxi looked at which VPNs can be connected"
+msgstr "Gloxi miró qué VPN se pueden conectar"
+
+msgid "Gloxi connected a VPN"
+msgstr "Gloxi conectó una VPN"
+
+msgid "Gloxi disconnected a VPN"
+msgstr "Gloxi desconectó una VPN"

@@ -139,6 +139,9 @@ msgstr "Llista una carpeta"
 msgid "Search files by name and text"
 msgstr "Cerca fitxers per nom i text"
 
+msgid "Find documents by what they say"
+msgstr "Trobar documents pel seu contingut"
+
 msgid "Read a file"
 msgstr "Llig un fitxer"
 
@@ -847,3 +850,21 @@ msgstr "Canviar si Gloxi pot utilitzar internet per al temps, les notícies o la
 
 msgid "See the desktop settings and whether Gloxi may use the internet for weather, news or search"
 msgstr "Vore la configuració de l'escriptori i si Gloxi pot utilitzar internet per al temps, les notícies o la cerca"
+
+msgid "See which VPNs this computer can connect and which are connected"
+msgstr "Veure quines VPN pot connectar este ordinador i quines estan connectades"
+
+msgid "Connect a VPN"
+msgstr "Connectar una VPN"
+
+msgid "Disconnect a VPN"
+msgstr "Desconnectar una VPN"
+
+msgid "Gloxi looked at which VPNs can be connected"
+msgstr "Gloxi ha mirat quines VPN es poden connectar"
+
+msgid "Gloxi connected a VPN"
+msgstr "Gloxi ha connectat una VPN"
+
+msgid "Gloxi disconnected a VPN"
+msgstr "Gloxi ha desconnectat una VPN"

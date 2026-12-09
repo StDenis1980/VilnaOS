@@ -45,6 +45,9 @@ MAIL_TOOL = "org.vilna.mcp.mail"
 CALENDAR_TOOL = "org.vilna.mcp.calendar"
 NEWS_TOOL = "org.vilna.mcp.news"
 WEATHER_TOOL = "org.vilna.mcp.weather"
+HARDWARE_TOOL = "org.vilna.mcp.hardware"
+REMINDERS_TOOL = "org.vilna.mcp.reminders"
+SPEEDTEST_TOOL = "org.vilna.mcp.speedtest"
 SETTINGS_TOOL = "org.vilna.mcp.settings"
 SYSTEM_TOOL = "org.vilna.mcp.system"
 ATSPI_TOOL = "org.vilna.mcp.atspi"
@@ -230,7 +233,25 @@ class ToolOutcome:
             "warnings": list(self.warnings),
             "rules": list(self.warning_rules),
         }
+        if self.status == "done" and self.label == "files" and self.operation == "search":
+            card["files"] = found_files(self.result)
         return decorate_card(card, self.result, enabled=credit_enabled())
+
+
+MAX_FOUND_FILES = 3
+
+
+def found_files(result: Any) -> list[str]:
+    """Absolute paths of the first files a search found: the card offers to open them."""
+    matches = result.get("matches") if isinstance(result, dict) else None
+    out: list[str] = []
+    for m in matches if isinstance(matches, list) else []:
+        path = m.get("path") if isinstance(m, dict) else None
+        if isinstance(path, str) and path.startswith("/") and "\x00" not in path:
+            out.append(path)
+        if len(out) >= MAX_FOUND_FILES:
+            break
+    return out
 
 
 @dataclass(frozen=True)
@@ -917,6 +938,13 @@ def _external(
     ]
     warnings = tuple(str(f.get("description") or f.get("rule")) for f in found)
     rules = tuple(str(f.get("rule") or "") for f in found)
+    if op.name == "news_headlines":
+        from gloxi.news_frame import for_model_from_result
+
+        text = for_model_from_result(result, source=source, warnings=warnings)
+        return ToolOutcome(
+            op.name, path, "done", code, message, text, warnings, warning_rules=rules
+        )
     if op.name == "web_search":
         from gloxi.web_answer import for_model_from_result
 
@@ -1279,6 +1307,78 @@ def news_enabled(env: Mapping[str, str] | None = None) -> bool:
         return False
 
 
+HARDWARE_FLAG_ENV = "GLOXI_HARDWARE"
+
+
+def hardware_enabled(env: Mapping[str, str] | None = None) -> bool:
+    """Whether Gloxi offers the hardware and network program (off by default).
+
+    ``GLOXI_HARDWARE`` wins when it is set (``1`` / ``true`` / ``yes`` / ``on``);
+    otherwise ``[tools] hardware`` in the config file, which is false if missing
+    or unreadable.
+    """
+    env = os.environ if env is None else env
+    if HARDWARE_FLAG_ENV in env:
+        return str(env[HARDWARE_FLAG_ENV]).strip().lower() in {"1", "true", "yes", "on"}
+    try:
+        from gloxi.config import config_path, load_settings
+
+        path = config_path(env)
+        if not path.is_file():
+            return False
+        return load_settings(path, env).tools_hardware
+    except Exception:
+        return False
+
+
+SPEEDTEST_FLAG_ENV = "GLOXI_SPEEDTEST"
+
+
+def speedtest_enabled(env: Mapping[str, str] | None = None) -> bool:
+    """Whether Gloxi offers the speedtest and network program (off by default).
+
+    ``GLOXI_SPEEDTEST`` wins when it is set (``1`` / ``true`` / ``yes`` / ``on``);
+    otherwise ``[tools] speedtest`` in the config file, which is false if missing
+    or unreadable.
+    """
+    env = os.environ if env is None else env
+    if SPEEDTEST_FLAG_ENV in env:
+        return str(env[SPEEDTEST_FLAG_ENV]).strip().lower() in {"1", "true", "yes", "on"}
+    try:
+        from gloxi.config import config_path, load_settings
+
+        path = config_path(env)
+        if not path.is_file():
+            return False
+        return load_settings(path, env).tools_speedtest
+    except Exception:
+        return False
+
+
+REMINDERS_FLAG_ENV = "GLOXI_REMINDERS"
+
+
+def reminders_enabled(env: Mapping[str, str] | None = None) -> bool:
+    """Whether Gloxi offers the reminders program (off by default).
+
+    ``GLOXI_REMINDERS`` wins when it is set (``1`` / ``true`` / ``yes`` / ``on``);
+    otherwise ``[tools] reminders`` in the config file, which is false if missing
+    or unreadable.
+    """
+    env = os.environ if env is None else env
+    if REMINDERS_FLAG_ENV in env:
+        return str(env[REMINDERS_FLAG_ENV]).strip().lower() in {"1", "true", "yes", "on"}
+    try:
+        from gloxi.config import config_path, load_settings
+
+        path = config_path(env)
+        if not path.is_file():
+            return False
+        return load_settings(path, env).tools_reminders
+    except Exception:
+        return False
+
+
 WEATHER_FLAG_ENV = "GLOXI_WEATHER"
 
 
@@ -1333,6 +1433,12 @@ def _program_operations(listed: Sequence[Any]) -> dict[str, ProgramOperation]:
         if tool == NEWS_TOOL and not news_enabled():
             continue
         if tool == WEATHER_TOOL and not weather_enabled():
+            continue
+        if tool == HARDWARE_TOOL and not hardware_enabled():
+            continue
+        if tool == REMINDERS_TOOL and not reminders_enabled():
+            continue
+        if tool == SPEEDTEST_TOOL and not speedtest_enabled():
             continue
         only = MODEL_OPERATIONS.get(tool) if _own_tool(tool) else None
         label = _slug(tool.rsplit(".", 1)[-1]) or "program"
@@ -1509,6 +1615,13 @@ def _json(value: Any) -> str:
     return json.dumps(value, ensure_ascii=False)
 
 
+# The Flatpak documents portal gives a file the person picked a path like
+# /run/user/1000/doc/3f9a1c/report.pdf: nothing a person can read, so show the name.
+_PORTAL_PATH = re.compile(r"^(?:file://)?/run/user/\d+/doc/(?:by-app/[^/]+/)?[0-9a-fA-F]+/(.+)$")
+
+
 def _short(path: str) -> str:
+    if m := _PORTAL_PATH.match(path):
+        return m.group(1)
     home = str(Path.home())
     return "~" + path[len(home) :] if path.startswith(home + os.sep) else path

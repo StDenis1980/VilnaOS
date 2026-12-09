@@ -48,6 +48,14 @@ TOOLS = [
         ["path", "query"],
         readOnlyHint=True,
     ),
+    _tool(
+        "search_content",
+        "Find the documents (text, Markdown, CSV, ODF, DOCX) that talk about the query, "
+        "best match first, with a short excerpt; PDF files are not searched",
+        {"path": _PATH, "query": {"type": "string"}},
+        ["path", "query"],
+        readOnlyHint=True,
+    ),
     _tool("read", "Read a text file", {"path": _PATH}, ["path"], readOnlyHint=True),
     _tool(
         "create",
@@ -155,6 +163,7 @@ class Server:
         self._handlers: dict[str, Callable[..., dict]] = {
             "list": files.list,
             "search": files.search,
+            "search_content": files.search_content,
             "read": files.read,
             "create": files.create,
             "write": files.write,

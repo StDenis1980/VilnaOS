@@ -429,7 +429,7 @@ msgstr ""
 msgid "No language model answers at {url}, and Gloxi cannot start one here: it will not be able to answer."
 msgstr "Na adrese {url} neodpovídá žádný jazykový model a Gloxi ho tady nemůže spustit: nebude moct odpovídat."
 
-#: src/gloxi/cli.py src/gloxi/gui/controller.py
+#: src/gloxi/cli.py
 msgid "Not downloaded. Gloxi will ask again next time."
 msgstr "Nestaženo. Gloxi se příště zeptá znovu."
 
@@ -875,6 +875,10 @@ msgid "It tries to give Gloxi a new role or new instructions."
 msgstr "Snaží se dát Gloxi novou roli nebo nové pokyny."
 
 #: src/gloxi/gui/cards.py
+msgid "Set up a VPN"
+msgstr "Nastavit VPN"
+
+#: src/gloxi/gui/cards.py
 msgid "The check on this computer found text addressed to Gloxi."
 msgstr "Kontrola v tomto počítači našla text určený Gloxi."
 
@@ -884,16 +888,12 @@ msgid "The content {what}."
 msgstr "Obsah {what}."
 
 #: src/gloxi/gui/cards.py
-msgid "Tidy up Downloads"
-msgstr "Uklidit Stažené"
-
-#: src/gloxi/gui/cards.py
-msgid "Turn on the dark theme"
-msgstr "Zapnout tmavý vzhled"
-
-#: src/gloxi/gui/cards.py
 msgid "What do I have today?"
 msgstr "Co mám dnes?"
+
+#: src/gloxi/gui/cards.py
+msgid "What's new in my mail?"
+msgstr "Co je nového v mé poště?"
 
 #: src/gloxi/gui/controller.py
 msgid "Auto"
@@ -934,6 +934,10 @@ msgid "Gloxi"
 msgstr "Gloxi"
 
 #: src/gloxi/gui/controller.py
+msgid "Gloxi has no language model on this computer, so it cannot answer. Restart Gloxi to be asked about downloading it again."
+msgstr "Gloxi nemá v tomto počítači jazykový model, a proto nemůže odpovídat. Restartujte Gloxi, aby se znovu zeptal na stažení."
+
+#: src/gloxi/gui/controller.py
 msgid "Gloxi, VPN"
 msgstr "Gloxi, VPN"
 
@@ -948,6 +952,10 @@ msgstr "Gloxi, zpětná vazba"
 #: src/gloxi/gui/controller.py src/gloxi/gui/remote.py
 msgid "Local"
 msgstr "Místní"
+
+#: src/gloxi/gui/controller.py
+msgid "Not downloaded. Without the language model Gloxi cannot answer. It will ask again next time."
+msgstr "Nestaženo. Bez jazykového modelu Gloxi nemůže odpovídat. Příště se zeptá znovu."
 
 #: src/gloxi/gui/controller.py src/gloxi/gui/remote.py src/gloxi/gui/switcher.py
 msgid "On this computer"
@@ -1179,6 +1187,10 @@ msgid "Only the new message"
 msgstr "Jen novou zprávu"
 
 #: src/gloxi/gui/window.py
+msgid "Open"
+msgstr "Otevřít"
+
+#: src/gloxi/gui/window.py
 msgid "Otherwise it waits in the field for you to check and send"
 msgstr "Jinak text počká v poli, až ho zkontrolujete a odešlete"
 
@@ -1243,6 +1255,10 @@ msgstr "Zobrazit Gloxi a promluvit si o VPN"
 #: src/gloxi/gui/window.py
 msgid "Show Gloxi, or hide it if it is in front"
 msgstr "Zobrazit Gloxi, nebo jej skrýt, je-li v popředí"
+
+#: src/gloxi/gui/window.py
+msgid "Show in folder"
+msgstr "Zobrazit ve složce"
 
 #: src/gloxi/gui/window.py
 msgid "Side panel of the desktop"
@@ -1318,8 +1334,8 @@ msgid "I have no live exchange rates in the chat, so anything I said would be a 
 msgstr "V chatu nemám aktuální směnné kurzy, takže cokoli bych řekl, by byl odhad. Podívejte se do své banky nebo na službu s kurzy."
 
 #: src/gloxi/live_data.py
-msgid "I have no weather data in the chat, so anything I said would be a guess. Look at the weather card on the desktop, or at a weather service."
-msgstr "V chatu nemám data o počasí, takže cokoli bych řekl, by byl odhad. Podívejte se na kartu počasí na ploše nebo na meteorologickou službu."
+msgid "I have no weather data in the chat, so anything I said would be a guess. Look at a weather service."
+msgstr "V chatu nemám data o počasí, takže cokoli bych řekl, by byl odhad. Podívejte se na meteorologickou službu."
 
 #: src/gloxi/llm.py
 #, python-brace-format
@@ -1399,6 +1415,20 @@ msgstr "Žádná data. Přístup k internetu pro tuto relaci není povolen."
 #: src/gloxi/net_permission.py
 msgid "The internet permission was withdrawn."
 msgstr "Povolení přístupu k internetu bylo odvoláno."
+
+#: src/gloxi/netspeed.py
+msgid "About a minute or less at your speed."
+msgstr "Asi minuta nebo méně při vaší rychlosti."
+
+#: src/gloxi/netspeed.py
+#, python-brace-format
+msgid "About {hours} h at your speed. Consider doing this on a faster network."
+msgstr "Asi {hours} h při vaší rychlosti. Raději to udělejte na rychlejší síti."
+
+#: src/gloxi/netspeed.py
+#, python-brace-format
+msgid "About {minutes} min at your speed."
+msgstr "Asi {minutes} min při vaší rychlosti."
 
 #: src/gloxi/network.py
 msgid "Gloxi checks whether it may reach the internet."
@@ -1605,12 +1635,26 @@ msgid "password hidden"
 msgstr "heslo skryto"
 
 #: src/gloxi/vpn_intro.py
+msgid "All right."
+msgstr "Dobře."
+
+#: src/gloxi/vpn_intro.py
 msgid "All right. I will ask once more in a week. You can also type /vpn any time."
 msgstr "Dobře. Zeptám se znovu za týden. Kdykoli můžete také napsat /vpn."
 
 #: src/gloxi/vpn_intro.py
 msgid "All right. Type /vpn when you want to go on."
 msgstr "Dobře. Až budete chtít pokračovat, napište /vpn."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "Connect the VPN {name}"
+msgstr "Připojit VPN {name}"
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "Connect {name}"
+msgstr "Připojit {name}"
 
 #: src/gloxi/vpn_intro.py
 msgid "Connected"
@@ -1621,12 +1665,26 @@ msgid "Create a free Proton account (5 countries, 1 device)"
 msgstr "Vytvořit bezplatný účet Proton (5 zemí, 1 zařízení)"
 
 #: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "Disconnect the VPN {name}"
+msgstr "Odpojit VPN {name}"
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "Disconnect {name}"
+msgstr "Odpojit {name}"
+
+#: src/gloxi/vpn_intro.py
 msgid "Gloxi checks whether a VPN protects this computer"
 msgstr "Gloxi zjišťuje, zda tento počítač chrání VPN"
 
 #: src/gloxi/vpn_intro.py
 msgid "Gloxi checks whether the VPN is connected"
 msgstr "Gloxi zjišťuje, zda je VPN připojená"
+
+#: src/gloxi/vpn_intro.py
+msgid "Gloxi checks which VPNs can be connected"
+msgstr "Gloxi zjišťuje, které VPN lze připojit"
 
 #: src/gloxi/vpn_intro.py
 msgid "I am opening Proton's sign-up page. You can create the account with a Proton address, without another email. Then sign in in the Proton VPN app that I open next, press Connect and tell me when it is connected."
@@ -1642,8 +1700,18 @@ msgstr "Otevírám aplikaci Proton VPN. Přihlaste se tam, ne tady: vaše heslo 
 
 #: src/gloxi/vpn_intro.py
 #, python-brace-format
+msgid "I asked for the connection, but {name} is not connected yet. Wait a few seconds and type /vpn to check."
+msgstr "Požádal jsem o připojení, ale {name} ještě není připojená. Počkejte pár sekund a zadejte /vpn pro kontrolu."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
 msgid "I could not continue: {why}. We can go on later: type /vpn."
 msgstr "Nedalo se pokračovat: {why}. Můžeme pokračovat později: napište /vpn."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "I could not do that: {why}."
+msgstr "Nepodařilo se to udělat: {why}."
 
 #: src/gloxi/vpn_intro.py
 msgid "I do not see a VPN connection yet. Press Connect in the app, wait a few seconds and tell me again."
@@ -1654,12 +1722,20 @@ msgid "I have a Mullvad account number or code"
 msgstr "Mám číslo účtu nebo kód Mullvad"
 
 #: src/gloxi/vpn_intro.py
+msgid "Nothing"
+msgstr "Nic"
+
+#: src/gloxi/vpn_intro.py
 msgid "One more step in the Mullvad app: in its settings turn on “Auto-connect”, so the VPN comes up by itself."
 msgstr "Ještě jeden krok v aplikaci Mullvad: v jejím nastavení zapněte „Auto-connect“ (automatické připojení), aby se VPN zapínala sama."
 
 #: src/gloxi/vpn_intro.py
 msgid "One more step in the Proton VPN app: in its settings turn on “Connect at startup”, so the VPN comes up by itself."
 msgstr "Ještě jeden krok v aplikaci Proton VPN: v jejím nastavení zapněte „Connect at startup“ (připojit při spuštění), aby se VPN zapínala sama."
+
+#: src/gloxi/vpn_intro.py
+msgid "Set up another VPN"
+msgstr "Nastavit další VPN"
 
 #: src/gloxi/vpn_intro.py
 msgid "Sign in to Proton VPN"
@@ -1672,6 +1748,33 @@ msgstr "Spustit Mullvad VPN a nechat jeho službu zapnutou i po restartu"
 #: src/gloxi/vpn_intro.py
 msgid "The VPN is connected. Shall I turn on the kill switch? Then nothing leaves this computer outside the VPN: if the VPN drops, the internet stops until it is back. Turning it off later always asks you first."
 msgstr "VPN je připojená. Mám zapnout nouzový vypínač? Pak z tohoto počítače nic neodejde mimo VPN: když VPN vypadne, internet se zastaví, dokud se nevrátí. Před pozdějším vypnutím se vás vždy nejdřív zeptám."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "The VPN {name} is connected."
+msgstr "VPN {name} je připojená."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "The VPN {name} is disconnected."
+msgstr "VPN {name} je odpojená."
+
+#: src/gloxi/vpn_intro.py
+msgid "The kill switch is off."
+msgstr "Nouzové vypnutí je vypnuté."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "The kill switch is on and blocks a new connection to {name}. Ask me to turn the kill switch off first, then connect again, or connect from the Mullvad app."
+msgstr "Nouzové vypnutí je zapnuté a blokuje nové připojení k {name}. Požádejte mě, abych ho nejdřív vypnul, pak se připojte znovu, nebo se připojte z aplikace Mullvad."
+
+#: src/gloxi/vpn_intro.py
+msgid "The kill switch is on, but there is no VPN on this computer that I can connect. Add one in the Proton VPN or Mullvad app, or as a WireGuard connection in the network settings, and type /vpn again."
+msgstr "Nouzové vypnutí je zapnuté, ale na tomto počítači není žádná VPN, kterou bych mohl připojit. Přidejte ji v aplikaci Proton VPN nebo Mullvad či jako připojení WireGuard v nastavení sítě a zadejte /vpn znovu."
+
+#: src/gloxi/vpn_intro.py
+msgid "The kill switch is on, so the internet stays blocked until a VPN is connected again. To use the internet without a VPN, ask me to turn the kill switch off."
+msgstr "Nouzové vypnutí je zapnuté, takže internet zůstane zablokovaný, dokud se VPN znovu nepřipojí. Chcete-li používat internet bez VPN, požádejte mě o vypnutí nouzového vypnutí."
 
 #: src/gloxi/vpn_intro.py
 msgid "The kill switch is on."
@@ -1700,3 +1803,13 @@ msgstr "Tohle jste zvolili při instalaci Vilny."
 #: src/gloxi/vpn_intro.py
 msgid "Your connection is already protected: Vilna encrypts DNS, so the network you are on does not see which sites you look up. Do you want even more protection with a VPN? It also hides the rest of your traffic from that network (a cafe, a hotel) and your address from websites. The VPN provider sees where you go, so I only suggest proven ones."
 msgstr "Vaše připojení je už chráněné: Vilna šifruje DNS, takže síť, ve které jste, nevidí, které stránky hledáte. Chcete ještě větší ochranu s VPN? Skryje před touto sítí (kavárna, hotel) i zbytek provozu a vaši adresu před weby. Poskytovatel VPN vidí, kam chodíte, proto nabízím jen osvědčené."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "{name}: connected"
+msgstr "{name}: připojeno"
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "{name}: not connected"
+msgstr "{name}: nepřipojeno"

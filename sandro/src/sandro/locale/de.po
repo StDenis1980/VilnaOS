@@ -138,6 +138,9 @@ msgstr "Einen Ordner auflisten"
 msgid "Search files by name and text"
 msgstr "Dateien nach Name und Text durchsuchen"
 
+msgid "Find documents by what they say"
+msgstr "Dokumente nach ihrem Inhalt finden"
+
 msgid "Read a file"
 msgstr "Eine Datei lesen"
 
@@ -846,3 +849,21 @@ msgstr "Ändern, ob Gloxi das Internet für Wetter, Nachrichten oder Suche nutze
 
 msgid "See the desktop settings and whether Gloxi may use the internet for weather, news or search"
 msgstr "Die Einstellungen des Desktops ansehen und ob Gloxi das Internet für Wetter, Nachrichten oder Suche nutzen darf"
+
+msgid "See which VPNs this computer can connect and which are connected"
+msgstr "Sehen, welche VPNs dieser Computer verbinden kann und welche verbunden sind"
+
+msgid "Connect a VPN"
+msgstr "Ein VPN verbinden"
+
+msgid "Disconnect a VPN"
+msgstr "Ein VPN trennen"
+
+msgid "Gloxi looked at which VPNs can be connected"
+msgstr "Gloxi hat nachgesehen, welche VPNs verbunden werden können"
+
+msgid "Gloxi connected a VPN"
+msgstr "Gloxi hat ein VPN verbunden"
+
+msgid "Gloxi disconnected a VPN"
+msgstr "Gloxi hat ein VPN getrennt"
