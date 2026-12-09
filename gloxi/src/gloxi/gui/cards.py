@@ -102,9 +102,9 @@ def card_view(card: object) -> CardView:
 
 # The empty panel's starts (brief 10.4): things Gloxi can do with its own tools.
 STARTERS = (
-    N_("Tidy up Downloads"),
     N_("What do I have today?"),
-    N_("Turn on the dark theme"),
+    N_("What's new in my mail?"),
+    N_("Set up a VPN"),
 )
 
 

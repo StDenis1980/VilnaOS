@@ -96,8 +96,10 @@ jobs:
           flatpak build-commit-from --src-repo=wrappers-repo --gpg-sign="$fpr" --gpg-homedir="$GNUPGHOME" \
             vilna-flatpak/repo app/io.github.stdenis1980.Lumo/x86_64/stable \
             app/io.github.stdenis1980.MistralVibe/x86_64/stable
+          # No static deltas: the old apps keep the ones already on the server, and a
+          # fresh delta for a big app is a file too large to send in one request.
           flatpak build-update-repo --gpg-sign="$fpr" --gpg-homedir="$GNUPGHOME" \
-            --title=Vilna --generate-static-deltas vilna-flatpak/repo
+            --title=Vilna vilna-flatpak/repo
           ostree refs --repo=vilna-flatpak/repo | grep '^app/' | sort > refs-after.txt
           echo "published after:"; cat refs-after.txt
           # Nothing that was published may be missing, and exactly these two are new.
@@ -114,7 +116,26 @@ jobs:
           ls vilna-flatpak
       - name: Upload what is new, summary last
         env:
+          REPO_URL: ${{ vars.VILNA_FLATPAK_URL }}
           BUNNY_STORAGE_PASSWORD: ${{ secrets.BUNNY_STORAGE_PASSWORD }}
           ZONE: ${{ vars.BUNNY_STORAGE_ZONE }}
           ENDPOINT: ${{ vars.BUNNY_STORAGE_ENDPOINT || 'storage.bunnycdn.com' }}
-        run: python3 gloxi/tools/upload_bunny.py vilna-flatpak --zone "$ZONE" --endpoint "$ENDPOINT" --since mirrored-marker
+        run: python3 gloxi/tools/upload_bunny.py vilna-flatpak --zone "$ZONE" --endpoint "$ENDPOINT" --since mirrored-marker \
+            --skip-at "${REPO_URL%repo/}"
+      - name: What people get is what was uploaded
+        env:
+          REPO_URL: ${{ vars.VILNA_FLATPAK_URL }}
+        run: |
+          set -eu
+          # The files clients read first. A CDN that keeps an old copy (a missing
+          # "no cache" rule for summary.idx) is told here, not found out later.
+          bad=0
+          for f in summary summary.sig summary.idx summary.idx.sig; do
+            ok=false
+            for try in 1 2 3 4 5 6; do
+              if curl -fsS "${REPO_URL}$f" | cmp -s - "vilna-flatpak/repo/$f"; then ok=true; break; fi
+              sleep 20
+            done
+            if [ "$ok" = true ]; then echo "$f: served as uploaded"; else echo "::error::$f is served differently from what was uploaded: the CDN keeps an old copy. Add it to the no-cache rule or purge the cache."; bad=1; fi
+          done
+          exit "$bad"

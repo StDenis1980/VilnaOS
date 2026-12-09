@@ -29,6 +29,8 @@
   "gloxi_badge": "Anteprima per i tester",
   "gloxi_lead": "Un assistente IA per GNOME che parla con un modello sul tuo computer e agisce solo con il tuo permesso.",
   "gloxi_icon_alt": "Icona di Gloxi",
+  "gloxi_shot_alt": "Finestra di Gloxi: il gufo, la domanda «Come posso aiutare?», tre richieste suggerite e una casella di messaggio.",
+  "gloxi_shot_cap": "La finestra di Gloxi all’apertura: dice subito di essere un’IA e di poter sbagliare. Schermata della versione di sviluppo, con un semplice tema del desktop.",
   "gloxi_local_h": "Locale per impostazione predefinita",
   "gloxi_local_p": "Un piccolo modello linguistico gira sul tuo computer. Senza il cloud, niente di ciò che scrivi ne esce. Una volta scaricato il modello, Gloxi funziona senza internet, senza abbonamento e senza costi per ogni richiesta.",
   "gloxi_cloud_h": "Cloud solo con la tua chiave",
