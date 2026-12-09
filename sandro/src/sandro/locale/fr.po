@@ -138,6 +138,9 @@ msgstr "Lister un dossier"
 msgid "Search files by name and text"
 msgstr "Chercher des fichiers par nom et par texte"
 
+msgid "Find documents by what they say"
+msgstr "Trouver des documents selon leur contenu"
+
 msgid "Read a file"
 msgstr "Lire un fichier"
 

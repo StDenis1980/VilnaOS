@@ -104,3 +104,48 @@ def test_a_garbage_file_does_not_stop_the_report(root: Path):
     put(root, "proc/meminfo", "MemTotal: lots\n")
     put(root, "proc/net/wireless", "\x00\x01 garbage\n")
     assert sysinfo.hardware(root)["memory_gib"] == 0.0
+
+
+class _Stat:
+    def __init__(self, total_gib: float, free_gib: float):
+        self.f_frsize = 4096
+        self.f_blocks = int(total_gib * 1024**3 / 4096)
+        self.f_bavail = int(free_gib * 1024**3 / 4096)
+
+
+def _health_root(tmp_path: Path, *, avail_kb: int, battery_full: int) -> Path:
+    put(tmp_path, "proc/meminfo", f"MemTotal: 16777216 kB\nMemAvailable: {avail_kb} kB\n"
+        "SwapTotal: 4194304 kB\nSwapFree: 4194304 kB\n")  # fmt: skip
+    put(tmp_path, "proc/mounts", "/dev/nvme0n1p2 / btrfs rw 0 0\ntmpfs /run tmpfs rw 0 0\n"
+        "/dev/nvme0n1p2 /home btrfs rw 0 0\n")  # fmt: skip
+    put(tmp_path, "proc/uptime", "7200.5 100.0\n")
+    put(tmp_path, "sys/class/power_supply/BAT0/status", "Discharging\n")
+    put(tmp_path, "sys/class/power_supply/BAT0/capacity", "80\n")
+    put(tmp_path, "sys/class/power_supply/BAT0/energy_full", f"{battery_full}\n")
+    put(tmp_path, "sys/class/power_supply/BAT0/energy_full_design", "50000000\n")
+    return tmp_path
+
+
+def test_a_healthy_computer_has_nothing_that_needs_attention(tmp_path: Path):
+    root = _health_root(tmp_path, avail_kb=8_000_000, battery_full=45_000_000)
+    out = sysinfo.health(root, lambda mount: _Stat(500, 300))
+    assert out["attention"] == []
+    assert [d["mount"] for d in out["disks"]] == ["/"]  # one device once, tmpfs never
+    assert out["uptime_hours"] == 2.0
+    assert out["batteries"][0]["health_percent"] == 90
+
+
+def test_a_full_disk_low_memory_and_a_worn_battery_are_named(tmp_path: Path):
+    root = _health_root(tmp_path, avail_kb=500_000, battery_full=20_000_000)
+    out = sysinfo.health(root, lambda mount: _Stat(500, 3))
+    kinds = {a["kind"] for a in out["attention"]}
+    assert {"disk_almost_full", "memory_low", "battery_worn"} <= kinds
+
+
+def test_a_disk_that_cannot_be_read_is_left_out_not_an_error(tmp_path: Path):
+    root = _health_root(tmp_path, avail_kb=8_000_000, battery_full=45_000_000)
+
+    def broken(mount: str):
+        raise OSError("no")
+
+    assert sysinfo.health(root, broken)["disks"] == []

@@ -139,6 +139,9 @@ msgstr "Listar un cartafol"
 msgid "Search files by name and text"
 msgstr "Buscar ficheiros por nome e texto"
 
+msgid "Find documents by what they say"
+msgstr "Atopar documentos polo seu contido"
+
 msgid "Read a file"
 msgstr "Ler un ficheiro"
 
