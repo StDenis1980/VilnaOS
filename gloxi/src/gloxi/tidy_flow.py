@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""«Tidy up Downloads» as fixed steps, in the language of the person's message.
+"""«Tidy up Downloads» as fixed steps, said in the interface language.
 
 A small local model cannot be trusted with a hundred file names and two lists
 that must match, so Gloxi takes the steps itself and asks the model nothing:
@@ -201,7 +201,7 @@ class TidyFlow:
         counts: dict[str, int] = {}
         for m in moves:
             counts[str(m.get("category"))] = counts.get(str(m.get("category")), 0) + 1
-        parts = [f"{n} {_(KINDS[k])}" for k, n in counts.items() if k in KINDS]
+        parts = [f"{_(KINDS[k])}: {n}" for k, n in counts.items() if k in KINDS]
         out = _("In Downloads I can sort {n} files into folders by kind: {kinds}.").format(
             n=len(moves), kinds=", ".join(parts)
         )
@@ -226,8 +226,8 @@ class TidyFlow:
         more = len(old) - len(names)
         listed = ", ".join(names) + (f" (+{more})" if more > 0 else "")
         return "\n\n" + _(
-            "These installers are old: {names}. I did not touch them; if you no longer need "
-            "them, tell me and I will ask you before deleting."
+            "These installers are old: {names}. I only sorted them into Installers and deleted "
+            "nothing; if you no longer need them, tell me and I will ask you before deleting."
         ).format(names=listed)
 
     @staticmethod

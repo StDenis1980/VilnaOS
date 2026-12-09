@@ -1523,8 +1523,8 @@ msgstr "Había más archivos de los que caben de una vez: pídemelo otra vez par
 
 #: src/gloxi/tidy_flow.py
 #, python-brace-format
-msgid "These installers are old: {names}. I did not touch them; if you no longer need them, tell me and I will ask you before deleting."
-msgstr "Estos instaladores son antiguos: {names}. No los he tocado; si ya no los necesitas, dímelo y te pediré confirmación antes de borrarlos."
+msgid "These installers are old: {names}. I only sorted them into Installers and deleted nothing; if you no longer need them, tell me and I will ask you before deleting."
+msgstr "Estos instaladores son antiguos: {names}. Solo los he clasificado en Installers y no he borrado nada; si ya no los necesitas, dímelo y te pediré confirmación antes de borrarlos."
 
 #: src/gloxi/tidy_flow.py
 msgid "Your Downloads folder is already tidy: there is nothing I would move."

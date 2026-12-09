@@ -1523,8 +1523,8 @@ msgstr "Erau mai multe fișiere decât încap deodată: cere-mi din nou pentru r
 
 #: src/gloxi/tidy_flow.py
 #, python-brace-format
-msgid "These installers are old: {names}. I did not touch them; if you no longer need them, tell me and I will ask you before deleting."
-msgstr "Aceste programe de instalare sunt vechi: {names}. Nu le-am atins; dacă nu mai ai nevoie de ele, spune-mi și te voi întreba înainte de ștergere."
+msgid "These installers are old: {names}. I only sorted them into Installers and deleted nothing; if you no longer need them, tell me and I will ask you before deleting."
+msgstr "Aceste programe de instalare sunt vechi: {names}. Le-am pus doar în Installers și n-am șters nimic; dacă nu mai ai nevoie de ele, spune-mi și te voi întreba înainte de ștergere."
 
 #: src/gloxi/tidy_flow.py
 msgid "Your Downloads folder is already tidy: there is nothing I would move."

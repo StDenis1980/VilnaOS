@@ -1515,7 +1515,7 @@ msgstr ""
 
 #: src/gloxi/tidy_flow.py
 #, python-brace-format
-msgid "These installers are old: {names}. I did not touch them; if you no longer need them, tell me and I will ask you before deleting."
+msgid "These installers are old: {names}. I only sorted them into Installers and deleted nothing; if you no longer need them, tell me and I will ask you before deleting."
 msgstr ""
 
 #: src/gloxi/tidy_flow.py
