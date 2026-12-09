@@ -447,7 +447,7 @@ def markdown_sources(root: Path) -> list[str]:
     docs = root / "docs"
     if docs.is_dir():
         for path in sorted(docs.iterdir()):
-            if path.name.startswith("getting-started") and path.suffix == ".md":
+            if path.name.startswith(("getting-started", "help-")) and path.suffix == ".md":
                 found.append(f"docs/{path.name}")
         orca = docs / "accessibility-orca.md"
         if orca.is_file():

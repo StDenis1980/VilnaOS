@@ -75,3 +75,26 @@ def test_help_in_a_request_asks_to_explain_and_answer_in_the_questions_language(
     # Without help in the request there is nothing to explain from.
     monkeypatch.setattr(help_inject, "for_message", lambda text, lang=None, chunks=None: None)
     assert "explain the steps" not in chat.extras("Привіт", help_mode="inline")
+
+
+def test_a_request_to_do_something_is_not_told_to_explain_instead(monkeypatch):
+    # VM 9.12: with help found, "List the files in my Documents folder" was explained, not done.
+    from gloxi import chat
+
+    monkeypatch.setattr(help_inject, "for_message", lambda text, lang=None, chunks=None: "<help/>")
+    for request in (
+        "List the files in my Documents folder",
+        "Створи файл notes.txt",
+        "Pon el tema oscuro",
+    ):
+        out = chat.extras(request, help_mode="inline")
+        assert "<help/>" in out and "language of the question" in out
+        assert "explain the steps" not in out and "do not do it yourself" not in out
+    for question in (
+        "How do I switch to the dark theme?",
+        "Що таке Sandro?",
+        "¿Cómo cambio el tema?",
+        "Wie ändere ich das Thema?",
+        "Com puc canviar el tema?",
+    ):
+        assert "explain the steps" in chat.extras(question, help_mode="inline"), question
