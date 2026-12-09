@@ -133,6 +133,8 @@ const rate = (prev, cur, seconds) =>
 // The package temperature of the processor, in degrees, or null.
 const CPU_SENSORS = new Set(['coretemp', 'k10temp', 'zenpower', 'cpu_thermal', 'x86_pkg_temp']);
 
+const STATIC_DIRS = new Set(['/sys/devices/system/cpu', '/sys/class/hwmon', '/sys/class/drm', '/sys/class/accel']);
+
 export class History {
     constructor(length = HISTORY_LENGTH) {
         this.length = length;
@@ -152,10 +154,20 @@ export class History {
 
 export class HwSampler {
     constructor(env, enabled = INDICATORS) {
-        this._env = env;
         this._enabled = new Set(enabled);
         this._prev = {};
         this._prevAt = null;
+        this._lists = new Map();
+        // Directories that do not change while the computer runs are listed
+        // once (processor cores, sensors, graphics cards, NPUs).
+        const list = env.list;
+        this._env = {...env, list: path => {
+            if (!STATIC_DIRS.has(path))
+                return list(path);
+            if (!this._lists.has(path))
+                this._lists.set(path, list(path));
+            return this._lists.get(path);
+        }};
     }
 
     // The indicators the person turned off are not read at all.
