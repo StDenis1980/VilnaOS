@@ -1,0 +1,11 @@
+# ntfy for the watch of Vilna (infra/monitoring). Nobody can read or write
+# without a login or a token; no sign-up; the messages stay 3 days.
+base-url: "https://ntfy.vilnaos.com"
+listen-http: ":80"
+behind-proxy: true
+cache-file: "/var/lib/ntfy/cache.db"
+cache-duration: "72h"
+auth-file: "/var/lib/ntfy/user.db"
+auth-default-access: "deny-all"
+enable-signup: false
+enable-login: true

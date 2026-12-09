@@ -1,0 +1,19 @@
+[Unit]
+Description=ntfy (push messages of the Vilna watch)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# Pin by digest after the first install (README.md): image@sha256:...
+Environment=IMAGE=docker.io/binwiederhier/ntfy:v2
+ExecStartPre=-/usr/bin/podman rm -f vilna-ntfy
+ExecStart=/usr/bin/podman run --rm --name vilna-ntfy -p 127.0.0.1:8088:80 \
+  -v /var/lib/vilna-monitoring/ntfy:/var/lib/ntfy \
+  -v /etc/ntfy/server.yml:/etc/ntfy/server.yml:ro \
+  --memory 128m $IMAGE serve
+ExecStop=/usr/bin/podman stop -t 10 vilna-ntfy
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

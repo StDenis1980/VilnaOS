@@ -1,0 +1,9 @@
+# Uptime Kuma: a login of its own, no public status page yet (before the Chat pilot).
+monitor.vilnaos.com {
+	header {
+		-Server
+		Strict-Transport-Security "max-age=31536000"
+		X-Robots-Tag "noindex"
+	}
+	reverse_proxy 127.0.0.1:3001
+}
