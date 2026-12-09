@@ -6,6 +6,7 @@
 
 - [`../sandro/docs/permissions.md`](../sandro/docs/permissions.md) — модель дозволів Sandro (чернетка v0.1). Дорожня карта на неї спирається і не повторює її.
 - [`../README.md`](../README.md) — що таке Vilna і як влаштований репозиторій.
+- [`gloxi-skills.md`](gloxi-skills.md) — перелік умінь Gloxi за пріоритетом, стан і версії.
 
 ## 0. Вихідні умови
 

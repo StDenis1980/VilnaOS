@@ -880,6 +880,10 @@ msgid "It tries to give Gloxi a new role or new instructions."
 msgstr "Snaží se dát Gloxi novou roli nebo nové pokyny."
 
 #: src/gloxi/gui/cards.py
+msgid "Set up a VPN"
+msgstr "Nastavit VPN"
+
+#: src/gloxi/gui/cards.py
 msgid "The check on this computer found text addressed to Gloxi."
 msgstr "Kontrola v tomto počítači našla text určený Gloxi."
 
@@ -889,16 +893,12 @@ msgid "The content {what}."
 msgstr "Obsah {what}."
 
 #: src/gloxi/gui/cards.py
-msgid "Tidy up Downloads"
-msgstr "Uklidit Stažené"
-
-#: src/gloxi/gui/cards.py
-msgid "Turn on the dark theme"
-msgstr "Zapnout tmavý vzhled"
-
-#: src/gloxi/gui/cards.py
 msgid "What do I have today?"
 msgstr "Co mám dnes?"
+
+#: src/gloxi/gui/cards.py
+msgid "What's new in my mail?"
+msgstr "Co je nového v mé poště?"
 
 #: src/gloxi/gui/controller.py
 msgid "Auto"
