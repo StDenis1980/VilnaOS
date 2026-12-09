@@ -1,4 +1,18 @@
 -------------------------------------------------------------------
+Wed Dec  9 17:45:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.35: the Computer card of the desktop widgets (key widget-hardware,
+  off by default in the alpha): how busy the processor, memory, disk,
+  network, graphics, NPU and battery are, a line for the last minute for
+  each, and a strip with a mark and words when something is wrong that
+  asks Gloxi when clicked. Each indicator can be turned off (hw-* keys)
+  and is then not read at all. Read from /proc and /sys only, once a
+  second (every two on battery) and only while the card is on the
+  screen; nothing is run and nothing leaves the computer. A load the
+  computer does not give is said so instead of drawn as idle. 15
+  languages.
+
+-------------------------------------------------------------------
 Mon Dec  7 12:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.34: wallpaper styles for the desktop (key desktop-face): the date,
