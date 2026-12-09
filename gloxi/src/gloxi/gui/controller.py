@@ -453,6 +453,10 @@ class ModelSetup:
         self._plan: Plan | None = None
         self._cancel = threading.Event()
         self.declined = False
+        # Called once the model runs: the window has it read the prompt and the
+        # functions, so the first message does not wait for that (on 8 GB the
+        # first word took 26-100 s after a cold start, VM check 2026-12-08).
+        self.on_started: Callable[[], None] | None = None
 
     def begin(self) -> None:
         self.runner(self._look)
@@ -510,6 +514,8 @@ class ModelSetup:
         finally:
             self.view.hide_model_progress()
         self.engine = engine
+        if self.on_started is not None:
+            self.on_started()
         self._offer_large_model()
 
     # -- the larger model, once, after the speed test (gloxi.upgrade) ----------------

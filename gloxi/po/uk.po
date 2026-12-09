@@ -1326,8 +1326,8 @@ msgid "I have no live exchange rates in the chat, so anything I said would be a 
 msgstr "У чаті в мене немає актуальних курсів валют, тож усе, що я скажу, буде здогадкою. Подивіться у своєму банку або на сайті з курсами."
 
 #: src/gloxi/live_data.py
-msgid "I have no weather data in the chat, so anything I said would be a guess. Look at the weather card on the desktop, or at a weather service."
-msgstr "У чаті в мене немає даних про погоду, тож усе, що я скажу, буде здогадкою. Подивіться картку погоди на стільниці або на сайті з прогнозом."
+msgid "I have no weather data in the chat, so anything I said would be a guess. Look at a weather service."
+msgstr "У чаті в мене немає даних про погоду, тож усе, що я скажу, буде здогадкою. Подивіться на сайті з прогнозом погоди."
 
 #: src/gloxi/llm.py
 #, python-brace-format

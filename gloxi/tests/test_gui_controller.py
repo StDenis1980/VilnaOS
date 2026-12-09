@@ -310,6 +310,18 @@ def test_model_setup_downloads_after_yes_and_starts(tmp_path):
     assert setup.engine is None
 
 
+def test_model_is_warmed_as_soon_as_it_runs_and_not_when_declined(tmp_path):
+    warmed = []
+    setup, _view = _setup(tmp_path, True, [])
+    setup.on_started = lambda: warmed.append(setup.engine.running)
+    setup.begin()
+    assert warmed == [True]  # the engine already runs when the warm-up is asked
+    setup, _view = _setup(tmp_path, False, [])
+    setup.on_started = lambda: warmed.append("declined")
+    setup.begin()
+    assert warmed == [True]
+
+
 def test_model_switcher_choices():
     from gloxi.gui.controller import current_choice, model_choices
 

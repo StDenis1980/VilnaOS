@@ -1326,8 +1326,8 @@ msgid "I have no live exchange rates in the chat, so anything I said would be a 
 msgstr "Pokalbyje neturiu dabartinių valiutų kursų, todėl bet kas, ką pasakyčiau, būtų spėjimas. Pasitikrinkite savo banke arba valiutų kursų svetainėje."
 
 #: src/gloxi/live_data.py
-msgid "I have no weather data in the chat, so anything I said would be a guess. Look at the weather card on the desktop, or at a weather service."
-msgstr "Pokalbyje neturiu orų duomenų, todėl bet kas, ką pasakyčiau, būtų spėjimas. Pažiūrėkite į orų kortelę darbalaukyje arba į orų tarnybą."
+msgid "I have no weather data in the chat, so anything I said would be a guess. Look at a weather service."
+msgstr "Pokalbyje neturiu orų duomenų, todėl bet kas, ką pasakyčiau, būtų spėjimas. Pažiūrėkite į orų tarnybą."
 
 #: src/gloxi/llm.py
 #, python-brace-format

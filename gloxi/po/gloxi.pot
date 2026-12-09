@@ -1318,7 +1318,7 @@ msgid "I have no live exchange rates in the chat, so anything I said would be a 
 msgstr ""
 
 #: src/gloxi/live_data.py
-msgid "I have no weather data in the chat, so anything I said would be a guess. Look at the weather card on the desktop, or at a weather service."
+msgid "I have no weather data in the chat, so anything I said would be a guess. Look at a weather service."
 msgstr ""
 
 #: src/gloxi/llm.py

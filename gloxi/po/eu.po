@@ -1327,8 +1327,8 @@ msgid "I have no live exchange rates in the chat, so anything I said would be a 
 msgstr "Txatean ez daukat truke-tasa eguneratuen daturik, beraz esango nukeen edozer asmakizuna izango litzateke. Begiratu zure bankuan edo truke-tasen zerbitzu batean."
 
 #: src/gloxi/live_data.py
-msgid "I have no weather data in the chat, so anything I said would be a guess. Look at the weather card on the desktop, or at a weather service."
-msgstr "Txatean ez daukat eguraldiaren daturik, beraz esango nukeen edozer asmakizuna izango litzateke. Begiratu mahaigaineko eguraldi-txartelari edo eguraldi-zerbitzu bati."
+msgid "I have no weather data in the chat, so anything I said would be a guess. Look at a weather service."
+msgstr "Txatean ez daukat eguraldiaren daturik, beraz esango nukeen edozer asmakizuna izango litzateke. Begiratu eguraldi-zerbitzu bati."
 
 #: src/gloxi/llm.py
 #, python-brace-format

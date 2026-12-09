@@ -1327,8 +1327,8 @@ msgid "I have no live exchange rates in the chat, so anything I said would be a 
 msgstr "No chat não tenho câmbios em tempo real, por isso qualquer coisa que eu dissesse seria um palpite. Consulte o seu banco ou um serviço de câmbio."
 
 #: src/gloxi/live_data.py
-msgid "I have no weather data in the chat, so anything I said would be a guess. Look at the weather card on the desktop, or at a weather service."
-msgstr "No chat não tenho dados do tempo, por isso qualquer coisa que eu dissesse seria um palpite. Veja o cartão do tempo no ambiente de trabalho ou um serviço meteorológico."
+msgid "I have no weather data in the chat, so anything I said would be a guess. Look at a weather service."
+msgstr "No chat não tenho dados do tempo, por isso qualquer coisa que eu dissesse seria um palpite. Veja um serviço meteorológico."
 
 #: src/gloxi/llm.py
 #, python-brace-format
