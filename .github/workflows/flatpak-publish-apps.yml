@@ -138,6 +138,24 @@ jobs:
         run: |
           python3 gloxi/tools/upload_bunny.py vilna-flatpak --zone "$ZONE" --endpoint "$ENDPOINT" \
             --since mirrored-marker --skip-at "${REPO_URL%repo/}"
+      - name: Purge the CDN copies of the index files
+        env:
+          REPO_URL: ${{ vars.VILNA_FLATPAK_URL }}
+          BUNNY_API_KEY: ${{ secrets.BUNNY_API_KEY }}
+        run: |
+          set -eu
+          # bunny keeps summary.idx for 30 days at each edge. Without the
+          # "no cache" rule, drop the files clients read first. The key is the
+          # account API key, not the storage password; without it, say so and go on.
+          if [ -z "$BUNNY_API_KEY" ]; then
+            echo "::warning::No BUNNY_API_KEY secret: the CDN may keep an old summary.idx. Add the secret or a no-cache rule."
+            exit 0
+          fi
+          for u in "summary*" "delta-indexes/*" "summaries/*"; do
+            curl -fsS -X POST -H "AccessKey: $BUNNY_API_KEY" -G "https://api.bunny.net/purge" \
+              --data-urlencode "url=${REPO_URL}$u" --data-urlencode "async=false"
+            echo "purged ${REPO_URL}$u"
+          done
       - name: What people get is what was uploaded
         env:
           REPO_URL: ${{ vars.VILNA_FLATPAK_URL }}
