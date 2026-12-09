@@ -1,4 +1,14 @@
 -------------------------------------------------------------------
+Wed Dec  9 22:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.36: the clock card of the desktop widgets also shows Gloxi's own
+  alarms and reminders (the file ~/.local/share/vilna/reminders.json of
+  vilna-mcp-reminders), the nearest one together with the alarms of GNOME
+  Clocks. The file is only read, never written. The warning that Clocks
+  rings only while it is open is shown for a Clocks alarm only: Gloxi's
+  alarms ring from their own service.
+
+-------------------------------------------------------------------
 Wed Dec  9 17:45:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.35: the Computer card of the desktop widgets (key widget-hardware,
