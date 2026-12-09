@@ -46,7 +46,7 @@ class RecordingView:
 
 
 # Gloxi's first answer in a conversation starts by saying it is an AI (ADR 0033).
-FIRST = ai_notice.notice() + "\n\n"
+FIRST = ai_notice.notice("привіт") + "\n\n"  # the notice follows the language of the message
 
 
 def sync(job):
@@ -328,6 +328,18 @@ def test_model_setup_downloads_after_yes_and_starts(tmp_path):
     assert view.events[-1] == ("hide",)
     setup.stop()
     assert setup.engine is None
+
+
+def test_model_is_warmed_as_soon_as_it_runs_and_not_when_declined(tmp_path):
+    warmed = []
+    setup, _view = _setup(tmp_path, True, [])
+    setup.on_started = lambda: warmed.append(setup.engine.running)
+    setup.begin()
+    assert warmed == [True]  # the engine already runs when the warm-up is asked
+    setup, _view = _setup(tmp_path, False, [])
+    setup.on_started = lambda: warmed.append("declined")
+    setup.begin()
+    assert warmed == [True]
 
 
 def test_model_switcher_choices():

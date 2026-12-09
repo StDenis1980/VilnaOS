@@ -172,7 +172,7 @@ class ChatController:
         self.disclosed = False
         conversation.on_tool = lambda outcome: show_outcome(view, outcome)
 
-    def _first_words(self) -> None:
+    def _first_words(self, text: str | None = None) -> None:
         """Start Gloxi's first message of the conversation with the AI notice.
 
         Called right after ``start_answer``: the notice is the first piece of
@@ -181,7 +181,7 @@ class ChatController:
         """
         if not self.disclosed:
             self.disclosed = True
-            self.view.append_answer(ai_notice.notice() + "\n\n")
+            self.view.append_answer(ai_notice.notice(text) + "\n\n")
 
     def submit(self, raw: str) -> bool:
         """Handle one line of input. Returns False if it was ignored."""
@@ -224,7 +224,7 @@ class ChatController:
         self.view.show_user_message(text)
         self.view.start_answer(route_label(route, self.conversation.router.masks_cloud))
         mark_answer(self.view, ai_notice.mark(route.target))
-        self._first_words()
+        self._first_words(text)
         self.runner(lambda: self._stream(text, route))
         return True
 
@@ -337,7 +337,8 @@ class ChatController:
     def reset(self) -> None:
         if not self.busy:
             self.conversation.reset()
-            self.disclosed = False
+            # Not said again: Gloxi told the person once in this window, and the
+            # empty window still shows it (9.12: it was repeated before every question).
             self.warm()
 
     def warm(self) -> None:
@@ -454,6 +455,10 @@ class ModelSetup:
         self._plan: Plan | None = None
         self._cancel = threading.Event()
         self.declined = False
+        # Called once the model runs: the window has it read the prompt and the
+        # functions, so the first message does not wait for that (on 8 GB the
+        # first word took 26-100 s after a cold start, VM check 2026-12-08).
+        self.on_started: Callable[[], None] | None = None
 
     def begin(self) -> None:
         self.runner(self._look)
@@ -511,6 +516,8 @@ class ModelSetup:
         finally:
             self.view.hide_model_progress()
         self.engine = engine
+        if self.on_started is not None:
+            self.on_started()
         self._offer_large_model()
 
     # -- the larger model, once, after the speed test (gloxi.upgrade) ----------------
