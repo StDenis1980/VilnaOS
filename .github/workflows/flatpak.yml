@@ -157,6 +157,15 @@ jobs:
           # computer at install time (thirdparty/<app>/README.md). A bundle
           # cannot carry extra-data, so they go through an OSTree repository.
           flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          # Launchpad is slow from CI runners at times, and flatpak-builder gives up below
+          # 10 kB/s. Fetch this one file patiently into its download cache (the sha256 is the key
+          # and flatpak-builder checks it again), so the build finds it there.
+          SRC_SHA=b9cc4a2acd74509435892823607d966d424bd9ad5d0b00938f27240a1bfa878a
+          SRC_URL=https://launchpad.net/libdbusmenu/16.04/16.04.0/+download/libdbusmenu-16.04.0.tar.gz
+          mkdir -p ".flatpak-builder/downloads/$SRC_SHA"
+          curl -fsSL --retry 8 --retry-all-errors --retry-delay 20 --max-time 900 \
+            -o ".flatpak-builder/downloads/$SRC_SHA/libdbusmenu-16.04.0.tar.gz" "$SRC_URL"
+          echo "$SRC_SHA  .flatpak-builder/downloads/$SRC_SHA/libdbusmenu-16.04.0.tar.gz" | sha256sum -c -
           # Mistral Vibe is built from its pinned wheels (python-deps.yml), not extra-data.
           for app in antigravity/io.github.stdenis1980.Antigravity kiro/io.github.stdenis1980.Kiro \
               warp/io.github.stdenis1980.Warp lumo/io.github.stdenis1980.Lumo \
