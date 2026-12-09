@@ -29,6 +29,8 @@
   "gloxi_badge": "Vorschau für Tester",
   "gloxi_lead": "Ein KI-Assistent für GNOME, der mit einem Modell auf deinem eigenen Computer spricht und nur mit deiner Erlaubnis handelt.",
   "gloxi_icon_alt": "Gloxi-Symbol",
+  "gloxi_shot_alt": "Gloxi-Fenster: die Eule, die Frage „Wie kann ich helfen?“, drei Vorschläge und ein Nachrichtenfeld.",
+  "gloxi_shot_cap": "Das Gloxi-Fenster beim Öffnen: Es sagt gleich, dass es eine KI ist und sich irren kann. Bildschirmfoto der Entwicklungsversion mit einem schlichten Desktop-Thema.",
   "gloxi_local_h": "Standardmäßig lokal",
   "gloxi_local_p": "Ein kleines Sprachmodell läuft auf deinem Computer. Ohne Cloud verlässt nichts, was du schreibst, deinen Rechner. Ist das Modell einmal heruntergeladen, arbeitet Gloxi ohne Internet, ohne Abo und ohne Gebühr pro Anfrage.",
   "gloxi_cloud_h": "Cloud nur mit deinem Schlüssel",
