@@ -22,6 +22,8 @@ export const CLOCKS_APP = 'org.gnome.clocks.desktop';
 // The tabs of Clocks (its enum org.gnome.clocks.panelid).
 export const PANELS = ['world', 'alarm', 'stopwatch', 'timer'];
 export const MAX_ZONES = 2;
+// Gloxi's reminders, under XDG_DATA_HOME (mcp/reminders/store.py).
+export const REMINDERS_FILE = ['vilna', 'reminders.json'];
 
 const DAY = 86400000;
 
@@ -72,6 +74,28 @@ export function nextAlarm(alarms, now) {
             best = {at, name: typeof alarm.name === 'string' ? alarm.name.trim() : ''};
     }
     return best;
+}
+
+// data: the parsed reminders.json of Gloxi's reminders (vilna-mcp-reminders),
+// {items: [{text, due, repeat?}]}; a repeating one is an alarm. Returns
+// {at: Date, name} of the one due first after now, or null. The notifier
+// moves a repeating alarm on after it rings, so a past due is skipped here.
+export function nextReminder(data, now) {
+    let best = null;
+    for (const item of Array.isArray(data?.items) ? data.items : []) {
+        const at = parseIso(item?.due);
+        if (at && at > now && (!best || at < best.at))
+            best = {at, name: typeof item.text === 'string' ? item.text.trim() : ''};
+    }
+    return best;
+}
+
+// The alarm the card shows: the earlier of Clocks' and Gloxi's. `clocks`
+// says which it is, since only Clocks has to stay open to ring.
+export function firstAlarm(fromClocks, fromGloxi) {
+    if (fromClocks && (!fromGloxi || fromClocks.at <= fromGloxi.at))
+        return {...fromClocks, clocks: true};
+    return fromGloxi ? {...fromGloxi, clocks: false} : null;
 }
 
 // 'today', 'tomorrow', 'week' (within six days: the weekday is enough) or
