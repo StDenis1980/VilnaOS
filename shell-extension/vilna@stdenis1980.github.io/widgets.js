@@ -46,6 +46,7 @@ import {panelEvent, panelMode, panelState, stripLines, tabIconSize} from './lib/
 import {clockText} from './lib/clockInfo.js';
 import {skyColours} from './lib/weatherSky.js';
 import {ClockCard} from './clockCard.js';
+import {HwCard} from './hwCard.js';
 import {WallpaperFace} from './wallpaperFace.js';
 import {Sky} from './sky.js';
 import {WeatherAlerts} from './weatherAlerts.js';
@@ -219,8 +220,14 @@ export class Widgets {
         backup.add_child(backupButton);
         this._root.add_child(backup);
 
+        // Computer: how busy the hardware is (hwCard.js); a click on its
+        // "Attention" strip asks Gloxi.
+        this._hardware = new HwCard(this._settings, text => this._askText(text), this._dir);
+        this._root.add_child(this._hardware.actor);
+
         this._cards = {
             clock: this._clock.actor, gloxi, calendar: this._events, weather: this._weatherCard, backup,
+            hardware: this._hardware.actor,
         };
         this._arrange();
 
@@ -369,6 +376,8 @@ export class Widgets {
         this._wallClock = null;
         this._clock.destroy();
         this._clock = null;
+        this._hardware.destroy();
+        this._hardware = null;
         this._calendar.disconnect(this._calendarId);
         this._calendar.destroy();
         this._calendar = null;
@@ -909,6 +918,12 @@ export class Widgets {
         const text = this._gloxiEntry.get_text().trim();
         if (!text)
             return;
+        this._askText(text);
+        this._gloxiEntry.set_text('');
+    }
+
+    // A question to the Gloxi side panel, or to the Gloxi app without it.
+    _askText(text) {
         let handled = false;
         try {
             handled = Boolean(this._askPanel?.(text));
@@ -917,7 +932,7 @@ export class Widgets {
         }
         if (!handled)
             this._ask(text);
-        this._gloxiEntry.set_text('');
+        return true;
     }
 
     _ask(question) {
