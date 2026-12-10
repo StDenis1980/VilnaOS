@@ -203,6 +203,8 @@ class Conversation:
         self._live_kind: str | None = None
         self.help_mode = help_mode
         self.language_hint = language_hint
+        # The language of the previous message: a switch is reminded again (below).
+        self._last_language: str | None = None
         self.ui_lang = ui_lang
         # [chat] remember_refusals: a "no" holds for a few more messages (D116).
         self.remember_refusals = remember_refusals
@@ -238,6 +240,7 @@ class Conversation:
     def reset(self) -> None:
         self.history.clear()
         self.user_turn = 0
+        self._last_language = None
         self.cloud_from = 0
         self.sent_to_cloud = False
         self.refusals.reset()
@@ -341,13 +344,19 @@ class Conversation:
             # Reminders and help go only into this request: at the end, so the
             # cached start stays, and not into the history (which may go to
             # the cloud later).
+            # The reminder goes with the first message of a conversation: after the
+            # first exchange it made the 4B model choose the wrong function
+            # (measured 5.12, dialog step 2: 45 -> 73 failures). It goes again
+            # when the person changes language: a Spanish question after a
+            # Ukrainian one was answered in English (VM check 2026-12-10).
+            guessed = helpdocs.guess_language(text) if text else None
+            switched = guessed is not None and guessed != self._last_language
+            if guessed is not None:
+                self._last_language = guessed
             added = extras(
                 text,
                 help_mode=self.help_mode,
-                # Only the first message of a conversation: after the first
-                # exchange the reminder made the 4B model choose the wrong
-                # function (measured 5.12, dialog step 2: 45 -> 73 failures).
-                language_hint=self.language_hint if not self.history else "off",
+                language_hint=self.language_hint if (not self.history or switched) else "off",
                 ui_lang=self.ui_lang,
             )
         pending_sent: Message = {"role": "user", "content": text + added} if added else pending
