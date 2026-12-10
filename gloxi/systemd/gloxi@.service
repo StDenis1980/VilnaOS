@@ -36,8 +36,8 @@ Restart=on-failure
 RestartSec=2
 # A broken config.toml: do not restart in a loop (gloxid exits with 78).
 RestartPreventExitStatus=78
-# CPU weight for Gloxi lives in system-gloxi.slice.d (the unit alone has no
-# siblings to compete with, so a weight here does nothing).
+# Gloxi runs in gloxi.slice, which carries the lower CPU weight (see there).
+Slice=gloxi.slice
 
 # Hardening (permissions.md 9.1).
 NoNewPrivileges=yes

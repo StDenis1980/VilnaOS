@@ -105,7 +105,7 @@ install -Dm0644 data/icons/io.github.stdenis1980.Gloxi.svg \
   %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/io.github.stdenis1980.Gloxi.svg
 install -Dm0644 data/icons/io.github.stdenis1980.Gloxi-symbolic.svg \
   %{buildroot}%{_datadir}/icons/hicolor/symbolic/apps/io.github.stdenis1980.Gloxi-symbolic.svg
-for unit in gloxi@.socket gloxi@.service vilna-llm.service \
+for unit in gloxi@.socket gloxi@.service gloxi.slice vilna-llm.service \
             vilna-people-sync.service vilna-people-sync.path \
             vilna-mcp-gloxi-network@.service; do
   install -Dm0644 systemd/$unit %{buildroot}%{_unitdir}/$unit
@@ -114,11 +114,7 @@ install -Dm0755 systemd/vilna-llm-start \
   %{buildroot}%{_libexecdir}/vilna-llm/vilna-llm-start
 install -Dm0644 systemd/system.slice.d/50-vilna-llm.conf \
   %{buildroot}%{_unitdir}/system.slice.d/50-vilna-llm.conf
-install -Dm0644 systemd/system-gloxi.slice.d/50-vilna-gloxi.conf \
-  %{buildroot}%{_unitdir}/system-gloxi.slice.d/50-vilna-gloxi.conf
-install -Dm0644 systemd/gloxi.sysusers %{buildroot}%dir %{_unitdir}/system-gloxi.slice.d
-%{_unitdir}/system-gloxi.slice.d/50-vilna-gloxi.conf
-%{_sysusersdir}/gloxi.conf
+install -Dm0644 systemd/gloxi.sysusers %{buildroot}%{_sysusersdir}/gloxi.conf
 install -d %{buildroot}%{_datadir}/vilna/models
 
 %check
@@ -149,6 +145,7 @@ install -d %{buildroot}%{_datadir}/vilna/models
 %{_unitdir}/vilna-llm.service
 %dir %{_libexecdir}/vilna-llm
 %{_libexecdir}/vilna-llm/vilna-llm-start
+%{_unitdir}/gloxi.slice
 %{_unitdir}/vilna-people-sync.service
 %{_unitdir}/vilna-people-sync.path
 %{_unitdir}/vilna-mcp-gloxi-network@.service
