@@ -1,4 +1,21 @@
 -------------------------------------------------------------------
+Thu Dec 10 23:45:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.6: the Blavet layer of wave 4 by Dmytro Sizmin (CC-BY-SA-4.0): his
+  background (the glow and the Petrykivka stems, with the fixed leaf at
+  the berry sprig), the cornflowers of Blavet on the stems in the
+  bottom left and top right corners, the release label (sign and name
+  as one picture, centre at 84 % of the height, 82 % opaque), and the
+  disk password field with a lock, bullets and a caret. A wrong
+  password turns the field red with a "!" in it and the text under it
+  turns light red (a frame and a sign as well as the colour); the hint
+  moved from above the field to under it. The corner stems no longer
+  grow in code (make_theme.py draws only the three dots now): the
+  background comes up with the glow and the cornflowers fade in. The
+  pictures are placed as one 1920x1080 frame scaled to cover the screen,
+  so on 4:3 and 5:4 screens part of the corners is cut.
+
+-------------------------------------------------------------------
 Fri Dec  4 19:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.5: the disk password prompt in the person's language and a

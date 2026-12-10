@@ -26,10 +26,12 @@ BuildArch:      noarch
 %description
 The Vilna boot splash, a Plymouth theme named "vilna": on a night-blue
 screen the brush stroke of the Vilna logo closes into a circle, the
-swallow flies out of it and Petrykivka-style stems grow in two corners;
+swallow flies out of it and Petrykivka stems with cornflowers bloom in two
+corners;
 three gold nodes pulse while the system starts. The logo animation
-(60 frames) and the Blavet release sign at the bottom are by Dmytro
-Sizmin, CC-BY-SA-4.0. It asks for the disk
+(60 frames) and the Blavet label at the bottom, the
+Petrykivka corners and the password field are by Dmytro Sizmin,
+CC-BY-SA-4.0. It asks for the disk
 password in the same style and stays still when the login screen takes
 over. It also carries plymouthd.defaults (theme vilna, no show delay,
 8 s device timeout), as every plymouth-branding package does.

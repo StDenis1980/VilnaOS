@@ -199,9 +199,11 @@ TARBALLS: dict[str, Tarball] = {
             ("docs/design/logo/Vilna_logo_dark-bg.svg", "Vilna_logo_dark-bg.svg"),
             # Dmytro Sizmin's graphics (CC-BY-SA-4.0, LICENSING.md)
             ("LICENSES/CC-BY-SA-4.0.txt", "LICENSE.CC-BY-SA-4.0"),
-            ("docs/design/blavet/svg/blavet-mark-dark-bg.svg", "release/mark.svg"),
         ),
-        extra_folders=(("docs/design/plymouth/logo@2x", "frames"),),
+        extra_folders=(
+            ("docs/design/plymouth/logo@2x", "frames"),
+            ("docs/design/plymouth/blavet", "blavet"),
+        ),
     ),
 }
 
