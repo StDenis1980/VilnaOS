@@ -52,6 +52,8 @@ DONE: dict[tuple[str, str], str] = {
     (FILES, "create"): "Gloxi created a file",
     (FILES, "write"): "Gloxi changed a file",
     (FILES, "delete"): "Gloxi deleted a file",
+    (FILES, "tidy_plan"): "Gloxi planned how to tidy a folder",
+    (FILES, "move"): "Gloxi moved files into folders",
     (FILES, "restore"): "Gloxi brought back an earlier version of a file",
     (FILES, "restore_snapshot"): "Gloxi brought back files from a snapshot",
     (SYSTEM, "list_snapshots"): "Gloxi looked at the saved states of the system",
