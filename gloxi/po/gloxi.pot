@@ -892,6 +892,10 @@ msgstr ""
 msgid "What's new in my mail?"
 msgstr ""
 
+#: src/gloxi/gui/cards.py
+msgid "You said no"
+msgstr ""
+
 #: src/gloxi/gui/controller.py
 msgid "Auto"
 msgstr ""
@@ -1470,6 +1474,136 @@ msgstr ""
 
 #: src/gloxi/router.py
 msgid "Note: the cloud model changed some masked values, so they could not be put back. Check the answer before you use it."
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "Done: {n} files are in folders by kind. Nothing was deleted or overwritten, and you can undo this from the list of actions."
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+msgid "Gloxi looks at the Downloads folder to plan how to tidy it up"
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+msgid "Gloxi moves the files of the Downloads folder into folders by kind"
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+msgid "Gloxi needs the Downloads folder to tidy it up"
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+msgid "I cannot see your Downloads folder yet. I will ask for it: if a window opens, choose the folder, and then Sandro asks you to confirm. Nothing is read before you agree."
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+msgid "I cannot tidy folders yet: the file tool is not ready."
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+msgid "I could not find your Downloads folder."
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+msgid "I could not get access to the Downloads folder. You can add it yourself with the folder button in the window title."
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+msgid "I will ask you to confirm before anything moves."
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "In Downloads I can sort {n} files into folders by kind: {kinds}."
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was changed: nobody answered the question about Downloads in time."
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was changed: the folder you chose is not the Downloads folder."
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was changed: you did not give me access to the Downloads folder."
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was moved, as you said."
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was moved: nobody answered the confirmation in time."
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was moved: the file tool reported a problem."
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was moved: the security layer did not allow it."
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+msgid "There were more files than fit in one go: ask me again for the rest."
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "These installers are old: {names}. I only sorted them into Installers and deleted nothing; if you no longer need them, tell me and I will ask you before deleting."
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+msgid "You allowed the Downloads folder, but Sandro has to be restarted before I can use it: restart Gloxi and ask me again."
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+msgid "Your Downloads folder is already tidy: there is nothing I would move."
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+msgid "archives"
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+msgid "documents"
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+msgid "identical copies"
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+msgid "images"
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+msgid "installers"
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+msgid "music"
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+msgid "videos"
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "{n} files I do not know stay where they are."
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "{n} files are identical copies of others: they go to the folder Duplicates, not to the bin."
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "{n} files changed a few minutes ago and stay where they are, in case they are still downloading: ask me again later."
 msgstr ""
 
 #: src/gloxi/tools.py

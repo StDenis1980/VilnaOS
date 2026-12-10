@@ -49,6 +49,22 @@ TOOLS = [
         readOnlyHint=True,
     ),
     _tool(
+        "tidy_plan",
+        "Plan a tidy-up of a folder such as Downloads: which files go into which subfolder "
+        "by kind, which are duplicates, which installers are old. Changes and deletes nothing.",
+        {
+            "path": _PATH,
+            "old_days": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3650,
+                "description": "Installers older than this many days are listed",
+            },
+        },
+        ["path"],
+        readOnlyHint=True,
+    ),
+    _tool(
         "search_content",
         "Find the documents (text, Markdown, CSV, ODF, DOCX) that talk about the query, "
         "best match first, with a short excerpt; PDF files are not searched",
@@ -80,6 +96,19 @@ TOOLS = [
         ["path"],
         readOnlyHint=False,
         destructiveHint=True,
+    ),
+    _tool(
+        "move",
+        "Move files inside a folder: sources[i] to destinations[i]. Never overwrites, never "
+        "deletes; all or nothing. Undo with restore (folder, backup_id).",
+        {
+            "folder": _PATH,
+            "sources": {"type": "array", "items": _PATH, "minItems": 1, "maxItems": 400},
+            "destinations": {"type": "array", "items": _PATH, "minItems": 1, "maxItems": 400},
+        },
+        ["folder", "sources", "destinations"],
+        readOnlyHint=False,
+        destructiveHint=False,
     ),
     _tool(
         "restore",
@@ -165,6 +194,8 @@ class Server:
             "search": files.search,
             "search_content": files.search_content,
             "read": files.read,
+            "tidy_plan": files.tidy_plan,
+            "move": files.move,
             "create": files.create,
             "write": files.write,
             "delete": files.delete,

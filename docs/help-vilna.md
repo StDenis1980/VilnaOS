@@ -42,3 +42,7 @@ Sandro is the Vilna safety layer between Gloxi and the computer. Gloxi changes n
 ## How do I turn on dark mode, the dark theme?
 
 Open "Appearance" in the system settings and choose the dark style (dark mode). You can also ask Gloxi, for example "Turn on the dark theme", and it changes the style at your request. The light theme comes back the same way.
+
+## Does Gloxi send my words to the cloud by itself, do my conversations leave the computer?
+
+No. By default Gloxi uses the model on your computer and your conversations do not leave it. You turn the cloud on yourself, with your own key to a service you choose, and personal data is masked on your device before sending. What the service does with the masked text is set by its own policy. Gloxi sends no usage statistics; feedback and crash reports leave the computer only with your consent.

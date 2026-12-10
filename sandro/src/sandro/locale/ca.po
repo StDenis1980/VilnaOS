@@ -499,8 +499,14 @@ msgstr "Guarda un missatge com a esborrany sense enviar-lo"
 msgid "Send a message"
 msgstr "Envia un missatge"
 
-msgid "Remove a draft Gloxi saved"
-msgstr "Treu un esborrany que ha guardat Gloxi"
+msgid "Mark a message read or unread, starred or not"
+msgstr "Marca un missatge com a llegit o no llegit, amb estrella o sense"
+
+msgid "Move a message to the archive, bin, spam or another folder"
+msgstr "Mou un missatge a l'arxiu, la paperera, el correu brossa o una altra carpeta"
+
+msgid "Undo a draft, a move or a mark Gloxi made"
+msgstr "Desfà un esborrany, un moviment o una marca fets per Gloxi"
 
 msgid "See whether Gloxi may reach the internet"
 msgstr "Mira si Gloxi pot sortir a internet"
@@ -851,6 +857,21 @@ msgstr "Canviar si Gloxi pot fer servir internet per al temps, les notícies o l
 msgid "See the desktop settings and whether Gloxi may use the internet for weather, news or search"
 msgstr "Veure la configuració de l'escriptori i si Gloxi pot fer servir internet per al temps, les notícies o la cerca"
 
+msgid "Plan how to tidy a folder, without changing anything"
+msgstr "Preparar un pla per endreçar una carpeta, sense canviar res"
+
+msgid "Move files into subfolders of the same folder"
+msgstr "Moure fitxers a subcarpetes de la mateixa carpeta"
+
+msgid "Gloxi planned how to tidy a folder"
+msgstr "Gloxi ha planificat com endreçar una carpeta"
+
+msgid "Gloxi moved files into folders"
+msgstr "Gloxi ha mogut fitxers a carpetes"
+
+msgid "Let Gloxi work in the folder {folder}"
+msgstr "Deixa que Gloxi treballi a la carpeta {folder}"
+
 msgid "See which VPNs this computer can connect and which are connected"
 msgstr "Veure quines VPN pot connectar aquest ordinador i quines estan connectades"
 
@@ -868,3 +889,6 @@ msgstr "Gloxi ha connectat una VPN"
 
 msgid "Gloxi disconnected a VPN"
 msgstr "Gloxi ha desconnectat una VPN"
+
+msgid "Undo action {action_id}"
+msgstr "Desfés l'acció {action_id}"

@@ -153,6 +153,12 @@ OPERATIONS = {
         Operation("delete", "Delete a file (it can be restored)", {"path": _PATH}, False),
     )
 }
+# Operations the model never sees: Gloxi runs them itself, in fixed steps
+# (gloxi.tidy_flow). Their arguments are lists, which a small model gets wrong.
+FLOW_OPERATIONS = {
+    "tidy_plan": Operation("tidy_plan", "Plan how to tidy a folder", {"path": _PATH}, True),
+    "move": Operation("move", "Move files into subfolders", {"folder": _PATH}, False),
+}
 # What Gloxi offers when Sandro is too old to answer sandro.tools: what
 # Sandro-lite runs. Deleting is R3, which Sandro-lite never runs.
 LITE_OPERATIONS = ("list", "search", "read", "create", "write")
@@ -176,10 +182,27 @@ class SandroLike(Protocol):
 
     def tools(self) -> list[dict[str, Any]]: ...
 
+    def allow_folder(self, path: str, reason: str = "") -> dict[str, Any]: ...
+
     def close(self) -> None: ...
 
 
 Connect = Callable[[], SandroLike]
+
+
+@dataclass(frozen=True)
+class FolderAnswer:
+    """What came of asking for a folder (``FileTools.ask_folder``).
+
+    ``code``: ``done``; ``denied_user`` (the person said no or closed the window);
+    ``denied_timeout`` (nobody answered); ``other_folder`` (they picked another
+    folder than the one asked for); ``restart`` (allowed, but Sandro must be
+    restarted before it counts); ``refused`` (Sandro never offers this folder);
+    ``unavailable``.
+    """
+
+    code: str
+    folder: Path | None = None
 
 
 @dataclass(frozen=True)
@@ -319,6 +342,8 @@ class FileTools:
         self._lost = False
         # The operations Sandro lists for this connection (sandro.tools).
         self._offer: tuple[str, ...] | None = None
+        # Of FLOW_OPERATIONS, those Sandro lists.
+        self._flow: frozenset[str] = frozenset()
         # Other programs' operations Sandro lists, by function name.
         self._programs: dict[str, ProgramOperation] = {}
         # The program functions offered last, in the order sent (``programs``),
@@ -337,6 +362,12 @@ class FileTools:
         self._heard_text = ""
         # What the mail program said in this conversation (``_MailSeen``).
         self._mail = _MailSeen()
+        # Asking for a folder (``ask_folder``). Where Gloxi is sandboxed it cannot see
+        # a folder until the person picks it in the system chooser: ``folder_picker``
+        # shows it (None when they cancel). ``restart_sandro`` starts Sandro again so
+        # that its files program sees the new folder.
+        self.folder_picker: Callable[[Path], Path | None] | None = None
+        self.restart_sandro: Callable[[], None] | None = None
 
     # -- offering -------------------------------------------------------------
 
@@ -392,6 +423,7 @@ class FileTools:
                 if isinstance(op, dict)
             }
         self._offer = tuple(n for n in OPERATIONS if n in names)
+        self._flow = frozenset(n for n in FLOW_OPERATIONS if listed is not None and n in names)
         self._programs = _program_operations(listed or [])
         self._chosen, self._asked = [], {}
         self._previous = ""
@@ -402,6 +434,55 @@ class FileTools:
         """The allowed folders changed (Sandro restarted): start a new connection."""
         self.roots = tuple(roots)
         self.reset()
+
+    def can_ask_folder(self) -> bool:
+        """Whether Sandro runs, so that Gloxi can ask the person for one more folder."""
+        return not self._lost and self._available()
+
+    def ask_folder(self, folder: Path, reason: str, *, name: str | None = None) -> FolderAnswer:
+        """Ask the person to let Gloxi work in ``folder`` (``sandro.allow_folder``).
+
+        Sandro asks in its own window; Gloxi, and so the model, cannot answer for
+        the person. In a sandbox the person first picks the folder in the system
+        chooser; ``name`` is what the folder must be called (they may pick another).
+        A fresh connection is used: nothing read in this conversation taints it.
+        """
+        from sandro.client import SandroError, SandroUnavailable
+
+        target = folder
+        if self.folder_picker is not None:
+            picked = self.folder_picker(folder)
+            if picked is None:
+                return FolderAnswer("denied_user")
+            if name is not None and picked.name.casefold() != name.casefold():
+                return FolderAnswer("other_folder", picked)
+            target = picked
+        client: SandroLike | None = None
+        try:
+            client = self._connect()
+            answer = client.allow_folder(str(target), reason[:MAX_REASON])
+        except SandroUnavailable:
+            return FolderAnswer("unavailable")
+        except SandroError:
+            return FolderAnswer("refused")
+        finally:
+            if client is not None:
+                client.close()
+        code = answer.get("code") if isinstance(answer, dict) else None
+        if code != "done":
+            return FolderAnswer(code if code in ("denied_user", "denied_timeout") else "refused")
+        if answer.get("restart_needed"):
+            try:
+                if self.restart_sandro is None:
+                    raise OSError("no way to restart Sandro")
+                self.restart_sandro()
+            except Exception:  # noqa: BLE001 - told to the person in words
+                return FolderAnswer("restart", target)
+        if target not in self.roots:
+            self.set_roots([*self.roots, target])
+        else:
+            self.reset()
+        return FolderAnswer("done", target)
 
     def set_read_files(self, files: Sequence[Path]) -> None:
         """The dropped files changed (Sandro restarted): start a new connection."""
@@ -662,6 +743,50 @@ class FileTools:
 
         return self._request(op, path, arguments, reason[:MAX_REASON], user_turn)
 
+    def flow_ready(self, *names: str) -> bool:
+        """Whether Sandro lists all of these flow operations (``FLOW_OPERATIONS``)."""
+        if not self.roots:
+            return False
+        self.offered()
+        return all(n in self._flow for n in names)
+
+    def call_flow(
+        self,
+        name: str,
+        arguments: dict,
+        paths: Sequence[Path],
+        reason: str,
+        user_turn: int,
+    ) -> ToolOutcome:
+        """One flow operation through Sandro, which decides and asks as for any call.
+
+        Every path must be inside the allowed folders; the model has no say in it.
+        """
+        op = FLOW_OPERATIONS[name]
+        self.offered()
+        if name not in self._flow:
+            return _error(name, None, f"there is no function {name}")
+        for p in paths:
+            if not self._inside_roots(p):
+                return _error(name, str(p), "use an absolute path in an allowed folder")
+        where = str(paths[0]) if paths else None
+        return self._request(op, list(paths), arguments, reason[:MAX_REASON], user_turn, where)
+
+    def _inside_roots(self, path: Path) -> bool:
+        """Whether ``path`` is in an allowed folder, however either is spelled.
+
+        A folder the person picked in a sandbox is given as /run/user/<uid>/doc/…,
+        and the files program names its files by the real path /run/flatpak/doc/…
+        """
+        real = Path(os.path.realpath(path))
+        for root in self.roots:
+            if path == root or path.is_relative_to(root):
+                return True
+            real_root = Path(os.path.realpath(root))
+            if real == real_root or real.is_relative_to(real_root):
+                return True
+        return False
+
     def _call_program(self, op: ProgramOperation, raw: str, user_turn: int) -> ToolOutcome:
         try:
             args = json.loads(raw or "{}")
@@ -702,8 +827,20 @@ class FileTools:
         tool = op.tool if isinstance(op, ProgramOperation) else FILES_TOOL
         if self._lost:
             return _unavailable(op.name, where, "the connection to Sandro was lost")
-        if tool == MAIL_TOOL and op.name in ("save_draft", "send"):
+        if tool == MAIL_TOOL and op.name in (
+            "save_draft",
+            "send",
+            "move_message",
+            "mark_message",
+        ):
             arguments = self._mail.fill(op.name, arguments)
+            if self._mail.not_listed(op.name, arguments):
+                return _error(
+                    op.name,
+                    where,
+                    "that email was not listed in this conversation: list the emails "
+                    "(list_messages) and use the uid of the one the person means",
+                )
         try:
             if self._client is None:
                 self._client = self._connect()
@@ -800,6 +937,7 @@ class FileTools:
         self._drop()
         self._lost = False
         self._offer = None
+        self._flow = frozenset()
         self._programs = {}
         self._chosen, self._asked = [], {}
         self._previous = ""
@@ -838,7 +976,7 @@ def file_tools(
         return _own_only(own, owner_home=owner_home, picker=picker)
     try:
         if owner_home is None:
-            roots = load_config().allowed_roots
+            roots = load_config().all_roots()
         else:
             roots = load_config(SYSTEM_CONFIG_PATH, home=owner_home).allowed_roots
     except (ConfigError, OSError):
@@ -1022,6 +1160,10 @@ class _MailSeen:
         self.message_id = ""
         self.subject = ""
         self.draft: dict[str, Any] = {}  # the reply saved last, with its message_id
+        # "sender: subject" of the emails the program listed or gave, by (folder, uid),
+        # for the Sandro window of move_message and mark_message.
+        self.labels: dict[tuple[str, int], str] = {}
+        self.listed_account = ""  # the account of the emails listed last
 
     def heard(self, text: str) -> None:
         found = [a.casefold() for a in _ADDRESS.findall(text)]
@@ -1036,12 +1178,24 @@ class _MailSeen:
             if isinstance(saved, str) and isinstance(arguments, dict):
                 self.draft = {**arguments, "message_id": saved}
             return
+        if operation in ("list_messages", "search_messages"):
+            folder = result.get("folder") if isinstance(result.get("folder"), str) else "INBOX"
+            listed = result.get("account")
+            if isinstance(listed, str) and listed:
+                self.listed_account = listed
+                if listed not in self.accounts:
+                    self.accounts.append(listed)
+            for m in result.get("messages") or ():
+                if isinstance(m, dict):
+                    self._label(folder, m)
         if operation == "list_accounts":
             for a in result.get("accounts") or ():
                 address = a.get("address") or a.get("email") if isinstance(a, dict) else None
                 if isinstance(address, str) and address and address not in self.accounts:
                     self.accounts.append(address)
         elif operation == "read_message":
+            folder = result.get("folder") if isinstance(result.get("folder"), str) else "INBOX"
+            self._label(folder, result)
             account, message_id = result.get("account"), result.get("message_id")
             sender = parseaddr(str(result.get("from") or ""))[1]
             if isinstance(account, str) and account:
@@ -1059,12 +1213,46 @@ class _MailSeen:
             self.subject = " ".join(subject.split()) if isinstance(subject, str) else ""
             self.draft = {}
 
+    def not_listed(self, operation: str, arguments: dict[str, Any]) -> bool:
+        """A move or mark of an email the program never showed in this conversation: the
+        model made up the uid, and in a real mailbox that number is another email."""
+        if operation not in ("move_message", "mark_message"):
+            return False
+        folder = arguments.get("folder") if isinstance(arguments.get("folder"), str) else "INBOX"
+        uid = arguments.get("uid")
+        return not isinstance(uid, int) or (folder, uid) not in self.labels
+
+    def _label(self, folder: str, message: dict[str, Any]) -> None:
+        uid = message.get("uid")
+        if not isinstance(uid, int) or isinstance(uid, bool):
+            return
+        who = " ".join(str(message.get("from") or "").split())
+        subject = " ".join(str(message.get("subject") or "").split())
+        text = f"{who}: {subject}" if who else subject
+        if text:
+            self.labels[(folder, uid)] = text if len(text) <= 160 else text[:159] + "…"
+
     def fill(self, operation: str, arguments: dict[str, Any]) -> dict[str, Any]:
         out = dict(arguments)
+        if operation in ("move_message", "mark_message"):
+            # The window shows which email: what the mail program said, never what
+            # the model wrote (it could name another email than the uid).
+            folder = out.get("folder") if isinstance(out.get("folder"), str) else "INBOX"
+            label = (
+                self.labels.get((folder, out.get("uid")))
+                if isinstance(out.get("uid"), int)
+                else None
+            )
+            if label:
+                out["label"] = label
+            else:
+                out.pop("label", None)
         account = out.get("account")
         known = [a.casefold() for a in self.accounts]
         if not isinstance(account, str) or account.casefold() not in known:
-            if self.account:
+            if operation in ("move_message", "mark_message") and self.listed_account:
+                out["account"] = self.listed_account  # the emails it listed are this account's
+            elif self.account:
                 out["account"] = self.account
             elif len(self.accounts) == 1:
                 out["account"] = self.accounts[0]

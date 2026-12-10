@@ -19,7 +19,7 @@
 ```sh
 ssh <вхід адміністратора>@<адреса VPS>   # своїм ключем, адреса — у запису A acme.vilnaos.com
 cd /opt/VilnaOS && git pull
-sh reports/deploy/install.sh          # новий Caddyfile з рядком import sites/*.caddy
+sh reports/deploy/install.sh          # новий Caddyfile з рядком import /etc/caddy/sites/*.caddy
 sh site/deploy/install.sh
 systemctl start vilna-site-cert.service
 journalctl -u vilna-site-cert -u vilna-site-update --since -10min

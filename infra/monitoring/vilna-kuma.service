@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+[Unit]
+Description=Uptime Kuma (inside watch of Vilna)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# Pinned by digest (10.12.2026: ntfy v2.38.4, Uptime Kuma 2). To update: pull the new
+# tag, check it, replace the digest here and in a PR.
+Environment=IMAGE=docker.io/louislam/uptime-kuma@sha256:d4cc60d8f4f2b103425ae4206ddbb2f2cc8f01b3280c7b9f9b4f1a5dc9eb279e
+ExecStartPre=-/usr/bin/podman rm -f vilna-kuma
+ExecStart=/usr/bin/podman run --rm --name vilna-kuma -p 127.0.0.1:3001:3001 \
+  -v /var/lib/vilna-monitoring/kuma:/app/data \
+  --memory 450m $IMAGE
+ExecStop=/usr/bin/podman stop -t 20 vilna-kuma
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

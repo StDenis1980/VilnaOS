@@ -16,9 +16,12 @@ from gloxi import (
     helpdocs,
     lang_hint,
     live_data,
+    mail_digest,
     mail_flow,
+    morning_digest,
     net_live,
     refusals,
+    tidy_flow,
 )
 from gloxi.llm import Message, ModelError, ToolCall
 from gloxi.router import Route, Router, Target
@@ -206,6 +209,7 @@ class Conversation:
         network_live_data: str = "never",
         ui_lang: str | None = None,
         remember_refusals: bool = False,
+        morning_digest: bool = False,
         say_denial: bool = False,
         context_budget: bool | None = None,
         ctx_size: int | None = None,
@@ -221,6 +225,8 @@ class Conversation:
         self.ui_lang = ui_lang
         # [chat] remember_refusals: a "no" holds for a few more messages (D116).
         self.remember_refusals = remember_refusals
+        # [tools] morning_digest: "what is on today" without the model (off until measured).
+        self.morning_digest = morning_digest
         # After a "no" in the Sandro window Gloxi says it in fixed words (the apps turn it on). The
         # benchmark turns it off to measure what the model itself does.
         self.say_denial = say_denial
@@ -281,6 +287,11 @@ class Conversation:
 
     def share_history_with_cloud(self) -> None:
         self.cloud_from = 0
+
+    @property
+    def busy(self) -> bool:
+        """True while the local model answers a message or warms up."""
+        return self._model_lock.locked()
 
     def warm(self) -> bool:
         """Have the local model read the system prompt and the functions in advance.
@@ -419,6 +430,40 @@ class Conversation:
                 self.history.append({"role": "assistant", "content": told})
                 yield told
                 return
+        if tools and tidy_flow.wants(tools, text):
+            # "Tidy up Downloads" as fixed steps: plan, tell, move after Sandro asks.
+            flow = tidy_flow.TidyFlow(tools, user_turn=self.user_turn, on_tool=self.on_tool)
+            for piece in flow.run(text):
+                parts.append(piece)
+                yield piece
+            self.history.append(pending)
+            self.history.append({"role": "assistant", "content": "".join(parts)})
+            return
+        if tools and mail_digest.wants(tools, text):
+            # "What's new in my mail?" as fixed steps; the model only guesses what needs an answer.
+            digest = mail_digest.MailDigest(
+                tools,
+                self.router.complete_local,
+                user_turn=self.user_turn,
+                on_tool=self.on_tool,
+            )
+            for piece in digest.run(text):
+                parts.append(piece)
+                yield piece
+            self.history.append(pending)
+            # The model's next turn also gets the uids, which the person's text leaves out.
+            told = "".join(parts) + (f"\n\n{digest.listing}" if digest.listing else "")
+            self.history.append({"role": "assistant", "content": told})
+            return
+        if tools and self.morning_digest and morning_digest.wants(tools, text):
+            for piece in morning_digest.MorningDigest(
+                tools, user_turn=self.user_turn, on_tool=self.on_tool, ui_lang=self.ui_lang
+            ).run(text):
+                parts.append(piece)
+                yield piece
+            self.history.append(pending)
+            self.history.append({"role": "assistant", "content": "".join(parts)})
+            return
         if tools and mail_flow.wants(tools, text):
             # Milestone В3 as fixed steps: the model only reads and writes.
             flow = mail_flow.MailFlow(

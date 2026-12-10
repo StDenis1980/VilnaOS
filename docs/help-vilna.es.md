@@ -42,3 +42,7 @@ Sandro es la capa de seguridad de Vilna entre Gloxi y el ordenador. Gloxi no cam
 ## ¿Cómo activo el tema oscuro?
 
 En los ajustes del sistema abre «Apariencia» y elige el estilo oscuro. También puedes pedírselo a Gloxi, por ejemplo «Activa el tema oscuro», y cambia el estilo a petición tuya. El tema claro vuelve igual.
+
+## ¿Envía Gloxi mis palabras a la nube por sí solo, salen mis conversaciones del ordenador?
+
+No. Por defecto Gloxi usa el modelo de tu ordenador y tus conversaciones no salen de él. La nube la activas tú, con tu propia clave de un servicio que elijas, y los datos personales se enmascaran en tu dispositivo antes de enviar. Lo que el servicio haga con el texto enmascarado lo fija su propia política. Gloxi no envía estadísticas de uso; los comentarios y los informes de fallos salen del ordenador solo con tu consentimiento.

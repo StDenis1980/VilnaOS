@@ -498,8 +498,14 @@ msgstr "Salvarea unui mesaj ca ciornă fără a-l trimite"
 msgid "Send a message"
 msgstr "Trimiterea unui mesaj"
 
-msgid "Remove a draft Gloxi saved"
-msgstr "Eliminarea unei ciorne salvate de Gloxi"
+msgid "Mark a message read or unread, starred or not"
+msgstr "Marcarea unui mesaj ca citit sau necitit, cu sau fără stea"
+
+msgid "Move a message to the archive, bin, spam or another folder"
+msgstr "Mutarea unui mesaj în arhivă, în coșul de gunoi, în spam sau în alt dosar"
+
+msgid "Undo a draft, a move or a mark Gloxi made"
+msgstr "Anularea unei ciorne, a unei mutări sau a unei marcări făcute de Gloxi"
 
 msgid "See whether Gloxi may reach the internet"
 msgstr "Verificarea dacă Gloxi poate accesa internetul"
@@ -850,6 +856,21 @@ msgstr "Schimbă dacă Gloxi poate folosi internetul pentru vreme, știri sau c�
 msgid "See the desktop settings and whether Gloxi may use the internet for weather, news or search"
 msgstr "Vezi setările desktopului și dacă Gloxi poate folosi internetul pentru vreme, știri sau căutare"
 
+msgid "Plan how to tidy a folder, without changing anything"
+msgstr "Pregătește un plan pentru ordonarea unui dosar, fără a schimba nimic"
+
+msgid "Move files into subfolders of the same folder"
+msgstr "Mută fișiere în subdosare ale aceluiași dosar"
+
+msgid "Gloxi planned how to tidy a folder"
+msgstr "Gloxi a planificat ordonarea unui dosar"
+
+msgid "Gloxi moved files into folders"
+msgstr "Gloxi a mutat fișiere în dosare"
+
+msgid "Let Gloxi work in the folder {folder}"
+msgstr "Lasă Gloxi să lucreze în dosarul {folder}"
+
 msgid "See which VPNs this computer can connect and which are connected"
 msgstr "Vezi ce VPN-uri poate conecta acest calculator și care sunt conectate"
 
@@ -867,3 +888,6 @@ msgstr "Gloxi a conectat un VPN"
 
 msgid "Gloxi disconnected a VPN"
 msgstr "Gloxi a deconectat un VPN"
+
+msgid "Undo action {action_id}"
+msgstr "Anulează acțiunea {action_id}"

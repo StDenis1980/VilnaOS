@@ -900,6 +900,10 @@ msgstr "Ką šiandien turiu?"
 msgid "What's new in my mail?"
 msgstr "Kas naujo mano pašte?"
 
+#: src/gloxi/gui/cards.py
+msgid "You said no"
+msgstr "Tu atsisakei"
+
 #: src/gloxi/gui/controller.py
 msgid "Auto"
 msgstr "Automatiškai"
@@ -1479,6 +1483,136 @@ msgstr "Šią programą įjungėte Gloxi nustatymuose"
 #: src/gloxi/router.py
 msgid "Note: the cloud model changed some masked values, so they could not be put back. Check the answer before you use it."
 msgstr "Pastaba: debesies modelis pakeitė kai kurias maskuotas reikšmes, todėl jų nepavyko grąžinti. Prieš naudodami atsakymą, jį patikrinkite."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "Done: {n} files are in folders by kind. Nothing was deleted or overwritten, and you can undo this from the list of actions."
+msgstr "Atlikta: {n} failų sudėta į aplankus pagal tipą. Niekas neištrinta ir neperrašyta, o tai galima atšaukti iš veiksmų sąrašo."
+
+#: src/gloxi/tidy_flow.py
+msgid "Gloxi looks at the Downloads folder to plan how to tidy it up"
+msgstr "Gloxi žiūri į aplanką Atsisiuntimai, kad suplanuotų tvarkymą"
+
+#: src/gloxi/tidy_flow.py
+msgid "Gloxi moves the files of the Downloads folder into folders by kind"
+msgstr "Gloxi perkelia failus iš aplanko Atsisiuntimai į aplankus pagal tipą"
+
+#: src/gloxi/tidy_flow.py
+msgid "Gloxi needs the Downloads folder to tidy it up"
+msgstr "Gloxi reikia aplanko Atsisiuntimai, kad jį sutvarkytų"
+
+#: src/gloxi/tidy_flow.py
+msgid "I cannot see your Downloads folder yet. I will ask for it: if a window opens, choose the folder, and then Sandro asks you to confirm. Nothing is read before you agree."
+msgstr "Dar nematau tavo aplanko Atsisiuntimai. Paprašysiu prieigos: jei atsivers langas, pasirink aplanką, o tada Sandro paprašys tavo patvirtinimo. Kol nesutiksi, niekas neskaitoma."
+
+#: src/gloxi/tidy_flow.py
+msgid "I cannot tidy folders yet: the file tool is not ready."
+msgstr "Kol kas negaliu tvarkyti aplankų: failų įrankis nepasiruošęs."
+
+#: src/gloxi/tidy_flow.py
+msgid "I could not find your Downloads folder."
+msgstr "Neradau tavo aplanko Atsisiuntimai."
+
+#: src/gloxi/tidy_flow.py
+msgid "I could not get access to the Downloads folder. You can add it yourself with the folder button in the window title."
+msgstr "Nepavyko gauti prieigos prie aplanko Atsisiuntimai. Gali jį pridėti pats mygtuku su aplanku lango antraštėje."
+
+#: src/gloxi/tidy_flow.py
+msgid "I will ask you to confirm before anything moves."
+msgstr "Prieš ką nors perkeldamas paprašysiu patvirtinti."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "In Downloads I can sort {n} files into folders by kind: {kinds}."
+msgstr "Atsisiuntimuose galiu išrūšiuoti {n} failų į aplankus pagal tipą: {kinds}."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was changed: nobody answered the question about Downloads in time."
+msgstr "Nieko nepakeista: niekas laiku neatsakė į klausimą apie Atsisiuntimus."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was changed: the folder you chose is not the Downloads folder."
+msgstr "Nieko nepakeista: pasirinktas aplankas nėra aplankas Atsisiuntimai."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was changed: you did not give me access to the Downloads folder."
+msgstr "Nieko nepakeista: nesuteikei man prieigos prie aplanko Atsisiuntimai."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was moved, as you said."
+msgstr "Nieko neperkelta, kaip ir sakei."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was moved: nobody answered the confirmation in time."
+msgstr "Nieko neperkelta: niekas laiku neatsakė į patvirtinimą."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was moved: the file tool reported a problem."
+msgstr "Nieko neperkelta: failų įrankis pranešė apie problemą."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was moved: the security layer did not allow it."
+msgstr "Nieko neperkelta: saugumo sluoksnis neleido."
+
+#: src/gloxi/tidy_flow.py
+msgid "There were more files than fit in one go: ask me again for the rest."
+msgstr "Failų buvo daugiau, nei telpa iš karto: paprašyk manęs dar kartą dėl likusių."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "These installers are old: {names}. I only sorted them into Installers and deleted nothing; if you no longer need them, tell me and I will ask you before deleting."
+msgstr "Šios diegimo programos senos: {names}. Tik išrūšiavau jas į Installers ir nieko neištryniau; jei jų nebereikia, pasakyk, ir prieš trindamas paklausiu."
+
+#: src/gloxi/tidy_flow.py
+msgid "You allowed the Downloads folder, but Sandro has to be restarted before I can use it: restart Gloxi and ask me again."
+msgstr "Leidai aplanką Atsisiuntimai, bet Sandro reikia paleisti iš naujo, kad galėčiau juo naudotis: paleisk Gloxi iš naujo ir paprašyk dar kartą."
+
+#: src/gloxi/tidy_flow.py
+msgid "Your Downloads folder is already tidy: there is nothing I would move."
+msgstr "Tavo aplankas Atsisiuntimai jau sutvarkytas: nieko neperkelčiau."
+
+#: src/gloxi/tidy_flow.py
+msgid "archives"
+msgstr "archyvai"
+
+#: src/gloxi/tidy_flow.py
+msgid "documents"
+msgstr "dokumentai"
+
+#: src/gloxi/tidy_flow.py
+msgid "identical copies"
+msgstr "identiškos kopijos"
+
+#: src/gloxi/tidy_flow.py
+msgid "images"
+msgstr "paveikslėliai"
+
+#: src/gloxi/tidy_flow.py
+msgid "installers"
+msgstr "diegimo programos"
+
+#: src/gloxi/tidy_flow.py
+msgid "music"
+msgstr "muzika"
+
+#: src/gloxi/tidy_flow.py
+msgid "videos"
+msgstr "vaizdo įrašai"
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "{n} files I do not know stay where they are."
+msgstr "{n} man nepažįstamų failų lieka savo vietoje."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "{n} files are identical copies of others: they go to the folder Duplicates, not to the bin."
+msgstr "{n} failų yra identiškos kitų kopijos: jie keliauja į aplanką Duplicates, o ne į šiukšlinę."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "{n} files changed a few minutes ago and stay where they are, in case they are still downloading: ask me again later."
+msgstr "{n} failų pasikeitė prieš kelias minutes ir lieka savo vietoje, nes gal dar siunčiami: paprašyk manęs vėliau dar kartą."
 
 #: src/gloxi/tools.py
 #, python-brace-format

@@ -901,6 +901,10 @@ msgstr "Zer daukat gaur?"
 msgid "What's new in my mail?"
 msgstr "Zer berri dago nire postan?"
 
+#: src/gloxi/gui/cards.py
+msgid "You said no"
+msgstr "Ezetz esan duzu"
+
 #: src/gloxi/gui/controller.py
 msgid "Auto"
 msgstr "Automatikoa"
@@ -1480,6 +1484,136 @@ msgstr "Programa hau Gloxiren ezarpenetan aktibatu duzu"
 #: src/gloxi/router.py
 msgid "Note: the cloud model changed some masked values, so they could not be put back. Check the answer before you use it."
 msgstr "Kontuz: hodeiko ereduak maskaratutako balio batzuk aldatu ditu, beraz ezin izan dira berrezarri. Berrikusi erantzuna erabili aurretik."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "Done: {n} files are in folders by kind. Nothing was deleted or overwritten, and you can undo this from the list of actions."
+msgstr "Eginda: {n} fitxategi motaren araberako karpetetan daude. Ez da ezer ezabatu edo gainidatzi, eta ekintzen zerrendatik desegin dezakezu."
+
+#: src/gloxi/tidy_flow.py
+msgid "Gloxi looks at the Downloads folder to plan how to tidy it up"
+msgstr "Gloxi Deskargak karpeta aztertzen ari da, ordenatzeko plana egiteko"
+
+#: src/gloxi/tidy_flow.py
+msgid "Gloxi moves the files of the Downloads folder into folders by kind"
+msgstr "Gloxi Deskargak karpetako fitxategiak motaren araberako karpetetara eramaten ari da"
+
+#: src/gloxi/tidy_flow.py
+msgid "Gloxi needs the Downloads folder to tidy it up"
+msgstr "Gloxik Deskargak karpeta behar du hura antolatzeko"
+
+#: src/gloxi/tidy_flow.py
+msgid "I cannot see your Downloads folder yet. I will ask for it: if a window opens, choose the folder, and then Sandro asks you to confirm. Nothing is read before you agree."
+msgstr "Oraindik ez dut ikusten zure Deskargak karpeta. Sarbidea eskatuko dut: leiho bat irekitzen bada, aukeratu karpeta, eta gero Sandrok berresteko eskatuko dizu. Ez da ezer irakurtzen onartu arte."
+
+#: src/gloxi/tidy_flow.py
+msgid "I cannot tidy folders yet: the file tool is not ready."
+msgstr "Oraindik ezin ditut karpetak antolatu: fitxategi-tresna ez dago prest."
+
+#: src/gloxi/tidy_flow.py
+msgid "I could not find your Downloads folder."
+msgstr "Ez dut zure Deskargak karpeta aurkitu."
+
+#: src/gloxi/tidy_flow.py
+msgid "I could not get access to the Downloads folder. You can add it yourself with the folder button in the window title."
+msgstr "Ezin izan dut Deskargak karpetarako sarbidea lortu. Zuk zeuk gehi dezakezu leihoaren izenburuko karpeta-botoiarekin."
+
+#: src/gloxi/tidy_flow.py
+msgid "I will ask you to confirm before anything moves."
+msgstr "Ezer mugitu aurretik berrestea eskatuko dizut."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "In Downloads I can sort {n} files into folders by kind: {kinds}."
+msgstr "Deskargak karpetan {n} fitxategi sailka ditzaket motaren araberako karpetetan: {kinds}."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was changed: nobody answered the question about Downloads in time."
+msgstr "Ez da ezer aldatu: inork ez dio garaiz erantzun Deskargak karpetari buruzko galderari."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was changed: the folder you chose is not the Downloads folder."
+msgstr "Ez da ezer aldatu: aukeratu duzun karpeta ez da Deskargak karpeta."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was changed: you did not give me access to the Downloads folder."
+msgstr "Ez da ezer aldatu: ez didazu Deskargak karpetarako sarbiderik eman."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was moved, as you said."
+msgstr "Ez da ezer mugitu, esan duzun bezala."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was moved: nobody answered the confirmation in time."
+msgstr "Ez da ezer mugitu: inork ez zuen garaiz erantzun berrespenari."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was moved: the file tool reported a problem."
+msgstr "Ez da ezer mugitu: fitxategi-tresnak arazo bat jakinarazi du."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was moved: the security layer did not allow it."
+msgstr "Ez da ezer mugitu: segurtasun-geruzak ez du onartu."
+
+#: src/gloxi/tidy_flow.py
+msgid "There were more files than fit in one go: ask me again for the rest."
+msgstr "Fitxategi gehiago zeuden aldi berean sartzen direnak baino: eskatu berriro gainerakoa."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "These installers are old: {names}. I only sorted them into Installers and deleted nothing; if you no longer need them, tell me and I will ask you before deleting."
+msgstr "Instalatzaile hauek zaharrak dira: {names}. Installers karpetan sailkatu ditut bakarrik eta ez dut ezer ezabatu; behar ez badituzu, esan eta ezabatu aurretik berrespena eskatuko dizut."
+
+#: src/gloxi/tidy_flow.py
+msgid "You allowed the Downloads folder, but Sandro has to be restarted before I can use it: restart Gloxi and ask me again."
+msgstr "Deskargak karpeta baimendu duzu, baina Sandro berrabiarazi behar da hura erabili ahal izateko: berrabiarazi Gloxi eta eskatu berriro."
+
+#: src/gloxi/tidy_flow.py
+msgid "Your Downloads folder is already tidy: there is nothing I would move."
+msgstr "Zure Deskargak karpeta ordenatuta dago jada: ez nuke ezer mugituko."
+
+#: src/gloxi/tidy_flow.py
+msgid "archives"
+msgstr "artxiboak"
+
+#: src/gloxi/tidy_flow.py
+msgid "documents"
+msgstr "dokumentuak"
+
+#: src/gloxi/tidy_flow.py
+msgid "identical copies"
+msgstr "kopia berdinak"
+
+#: src/gloxi/tidy_flow.py
+msgid "images"
+msgstr "irudiak"
+
+#: src/gloxi/tidy_flow.py
+msgid "installers"
+msgstr "instalatzaileak"
+
+#: src/gloxi/tidy_flow.py
+msgid "music"
+msgstr "musika"
+
+#: src/gloxi/tidy_flow.py
+msgid "videos"
+msgstr "bideoak"
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "{n} files I do not know stay where they are."
+msgstr "Ezagutzen ez ditudan {n} fitxategi dauden lekuan geratzen dira."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "{n} files are identical copies of others: they go to the folder Duplicates, not to the bin."
+msgstr "{n} fitxategi beste batzuen kopia berdinak dira: Duplicates karpetara doaz, ez zakarrontzira."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "{n} files changed a few minutes ago and stay where they are, in case they are still downloading: ask me again later."
+msgstr "{n} fitxategi duela minutu batzuk aldatu dira eta dauden lekuan geratzen dira, oraindik deskargatzen ari badira: eskatu berriro geroago."
 
 #: src/gloxi/tools.py
 #, python-brace-format

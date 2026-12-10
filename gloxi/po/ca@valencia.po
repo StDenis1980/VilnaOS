@@ -901,6 +901,10 @@ msgstr "Què tinc hui?"
 msgid "What's new in my mail?"
 msgstr "Què hi ha de nou al meu correu?"
 
+#: src/gloxi/gui/cards.py
+msgid "You said no"
+msgstr "Has dit que no"
+
 #: src/gloxi/gui/controller.py
 msgid "Auto"
 msgstr "Automàtic"
@@ -1480,6 +1484,136 @@ msgstr "Has activat este programa en la configuració de Gloxi"
 #: src/gloxi/router.py
 msgid "Note: the cloud model changed some masked values, so they could not be put back. Check the answer before you use it."
 msgstr "Atenció: el model en el núvol ha canviat alguns valors emmascarats, així que no s'han pogut restaurar. Revisa la resposta abans d'utilitzar-la."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "Done: {n} files are in folders by kind. Nothing was deleted or overwritten, and you can undo this from the list of actions."
+msgstr "Fet: {n} fitxers són en carpetes per tipus. No s'ha esborrat ni sobreescrit res, i ho pots desfer des de la llista d'accions."
+
+#: src/gloxi/tidy_flow.py
+msgid "Gloxi looks at the Downloads folder to plan how to tidy it up"
+msgstr "Gloxi mira la carpeta Baixades per a planificar com endreçar-la"
+
+#: src/gloxi/tidy_flow.py
+msgid "Gloxi moves the files of the Downloads folder into folders by kind"
+msgstr "Gloxi mou els fitxers de la carpeta Baixades a carpetes per tipus"
+
+#: src/gloxi/tidy_flow.py
+msgid "Gloxi needs the Downloads folder to tidy it up"
+msgstr "Gloxi necessita la carpeta Baixades per a ordenar-la"
+
+#: src/gloxi/tidy_flow.py
+msgid "I cannot see your Downloads folder yet. I will ask for it: if a window opens, choose the folder, and then Sandro asks you to confirm. Nothing is read before you agree."
+msgstr "Encara no veig la teua carpeta Baixades. En demanaré l'accés: si s'obri una finestra, tria la carpeta i després Sandro et demanarà que ho confirmes. No es llig res abans que hi estigues d'acord."
+
+#: src/gloxi/tidy_flow.py
+msgid "I cannot tidy folders yet: the file tool is not ready."
+msgstr "Encara no puc ordenar carpetes: l'eina de fitxers no està a punt."
+
+#: src/gloxi/tidy_flow.py
+msgid "I could not find your Downloads folder."
+msgstr "No he trobat la teua carpeta Baixades."
+
+#: src/gloxi/tidy_flow.py
+msgid "I could not get access to the Downloads folder. You can add it yourself with the folder button in the window title."
+msgstr "No he pogut accedir a la carpeta Baixades. La pots afegir tu mateix amb el botó de la carpeta al títol de la finestra."
+
+#: src/gloxi/tidy_flow.py
+msgid "I will ask you to confirm before anything moves."
+msgstr "Et demanaré que confirmes abans de moure res."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "In Downloads I can sort {n} files into folders by kind: {kinds}."
+msgstr "A Baixades puc ordenar {n} fitxers en carpetes per tipus: {kinds}."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was changed: nobody answered the question about Downloads in time."
+msgstr "No s'ha canviat res: ningú no ha respost a temps la pregunta sobre Baixades."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was changed: the folder you chose is not the Downloads folder."
+msgstr "No s'ha canviat res: la carpeta que has triat no és Baixades."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was changed: you did not give me access to the Downloads folder."
+msgstr "No s'ha canviat res: no m'has donat accés a la carpeta Baixades."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was moved, as you said."
+msgstr "No s'ha mogut res, tal com has dit."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was moved: nobody answered the confirmation in time."
+msgstr "No s'ha mogut res: ningú no ha respost a temps a la confirmació."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was moved: the file tool reported a problem."
+msgstr "No s'ha mogut res: l'eina de fitxers ha informat d'un problema."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was moved: the security layer did not allow it."
+msgstr "No s'ha mogut res: la capa de seguretat no ho ha permés."
+
+#: src/gloxi/tidy_flow.py
+msgid "There were more files than fit in one go: ask me again for the rest."
+msgstr "Hi havia més fitxers dels que caben d'una vegada: torna a demanar-m'ho per a la resta."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "These installers are old: {names}. I only sorted them into Installers and deleted nothing; if you no longer need them, tell me and I will ask you before deleting."
+msgstr "Aquests instal·ladors són antics: {names}. Només els he classificat a Installers i no he esborrat res; si ja no els necessites, digues-m'ho i et demanaré confirmació abans d'esborrar-los."
+
+#: src/gloxi/tidy_flow.py
+msgid "You allowed the Downloads folder, but Sandro has to be restarted before I can use it: restart Gloxi and ask me again."
+msgstr "Has permés la carpeta Baixades, però cal reiniciar Sandro perquè la puga utilitzar: reinicia Gloxi i torna-m'ho a demanar."
+
+#: src/gloxi/tidy_flow.py
+msgid "Your Downloads folder is already tidy: there is nothing I would move."
+msgstr "La teua carpeta Baixades ja està endreçada: no mouria res."
+
+#: src/gloxi/tidy_flow.py
+msgid "archives"
+msgstr "arxius comprimits"
+
+#: src/gloxi/tidy_flow.py
+msgid "documents"
+msgstr "documents"
+
+#: src/gloxi/tidy_flow.py
+msgid "identical copies"
+msgstr "còpies idèntiques"
+
+#: src/gloxi/tidy_flow.py
+msgid "images"
+msgstr "imatges"
+
+#: src/gloxi/tidy_flow.py
+msgid "installers"
+msgstr "instal·ladors"
+
+#: src/gloxi/tidy_flow.py
+msgid "music"
+msgstr "música"
+
+#: src/gloxi/tidy_flow.py
+msgid "videos"
+msgstr "vídeos"
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "{n} files I do not know stay where they are."
+msgstr "{n} fitxers que no conec es queden on són."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "{n} files are identical copies of others: they go to the folder Duplicates, not to the bin."
+msgstr "{n} fitxers són còpies idèntiques d'altres: van a la carpeta Duplicates, no a la paperera."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "{n} files changed a few minutes ago and stay where they are, in case they are still downloading: ask me again later."
+msgstr "{n} fitxers han canviat fa uns minuts i es queden on són, per si encara s'estan baixant: torna a demanar-m'ho més tard."
 
 #: src/gloxi/tools.py
 #, python-brace-format

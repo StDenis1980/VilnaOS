@@ -498,8 +498,14 @@ msgstr "Zapisać wiadomość jako wersję roboczą bez wysyłania"
 msgid "Send a message"
 msgstr "Wysłać wiadomość"
 
-msgid "Remove a draft Gloxi saved"
-msgstr "Usunąć wersję roboczą zapisaną przez Gloxi"
+msgid "Mark a message read or unread, starred or not"
+msgstr "Oznaczyć wiadomość jako przeczytaną lub nie, z gwiazdką lub bez"
+
+msgid "Move a message to the archive, bin, spam or another folder"
+msgstr "Przenieść wiadomość do archiwum, kosza, spamu lub innego folderu"
+
+msgid "Undo a draft, a move or a mark Gloxi made"
+msgstr "Cofnąć wersję roboczą, przeniesienie lub oznaczenie wykonane przez Gloxi"
 
 msgid "See whether Gloxi may reach the internet"
 msgstr "Sprawdzić, czy Gloxi może łączyć się z internetem"
@@ -850,6 +856,21 @@ msgstr "Zmienić, czy Gloxi może używać internetu do pogody, wiadomości lub 
 msgid "See the desktop settings and whether Gloxi may use the internet for weather, news or search"
 msgstr "Zobaczyć ustawienia pulpitu i to, czy Gloxi może używać internetu do pogody, wiadomości lub wyszukiwania"
 
+msgid "Plan how to tidy a folder, without changing anything"
+msgstr "Przygotować plan porządkowania folderu bez zmieniania czegokolwiek"
+
+msgid "Move files into subfolders of the same folder"
+msgstr "Przenieść pliki do podfolderów tego samego folderu"
+
+msgid "Gloxi planned how to tidy a folder"
+msgstr "Gloxi zaplanował porządkowanie folderu"
+
+msgid "Gloxi moved files into folders"
+msgstr "Gloxi przeniósł pliki do folderów"
+
+msgid "Let Gloxi work in the folder {folder}"
+msgstr "Pozwolić Gloxi pracować w folderze {folder}"
+
 msgid "See which VPNs this computer can connect and which are connected"
 msgstr "Zobaczyć, które VPN można połączyć na tym komputerze i które są połączone"
 
@@ -867,3 +888,6 @@ msgstr "Gloxi połączył VPN"
 
 msgid "Gloxi disconnected a VPN"
 msgstr "Gloxi rozłączył VPN"
+
+msgid "Undo action {action_id}"
+msgstr "Cofnij działanie {action_id}"

@@ -343,6 +343,12 @@
       "text": "Vilna guarda estados del sistema antes de las actualizaciones. Para volver, pídeselo a Gloxi: muestra los estados guardados (número, fecha, cuál está en uso) y propone volver al que elijas. Volver atrás es una acción de riesgo: Sandro pide permiso cada vez y muestra el número del estado, y Gloxi no lo hace por sí solo. Solo un administrador puede hacerlo. Surte efecto tras reiniciar, y se puede deshacer volviendo al estado anterior. No pierdes tus archivos personales."
     },
     {
+      "heading": "¿Envía Gloxi mis palabras a la nube por sí solo, salen mis conversaciones del ordenador?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "No. Por defecto Gloxi usa el modelo de tu ordenador y tus conversaciones no salen de él. La nube la activas tú, con tu propia clave de un servicio que elijas, y los datos personales se enmascaran en tu dispositivo antes de enviar. Lo que el servicio haga con el texto enmascarado lo fija su propia política. Gloxi no envía estadísticas de uso; los comentarios y los informes de fallos salen del ordenador solo con tu consentimiento."
+    },
+    {
       "heading": "¿Funciona Gloxi sin internet, sin conexión?",
       "lang": "es",
       "path": "docs/help-vilna.es.md",
@@ -383,6 +389,12 @@
       "lang": "en",
       "path": "docs/help-vilna.md",
       "text": "No. Gloxi does not install `.deb` files: installing from a file is forbidden for it. You do it yourself in the `vilna-deb` window. Gloxi also cannot add new software sources or install `.flatpak` files."
+    },
+    {
+      "heading": "Does Gloxi send my words to the cloud by itself, do my conversations leave the computer?",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "No. By default Gloxi uses the model on your computer and your conversations do not leave it. You turn the cloud on yourself, with your own key to a service you choose, and personal data is masked on your device before sending. What the service does with the masked text is set by its own policy. Gloxi sends no usage statistics; feedback and crash reports leave the computer only with your consent."
     },
     {
       "heading": "Does Gloxi work without the internet, offline?",
@@ -461,6 +473,12 @@
       "lang": "uk",
       "path": "docs/help-vilna.uk.md",
       "text": "Ні, не весь диск. За замовчуванням Gloxi працює лише з дозволеними папками (на початку це `~/Documents`). Інші папки можна дозволити в налаштуваннях Sandro. Видалити файли Gloxi не може. Кожну зміну файлу Sandro зберігає 30 днів, тож її можна скасувати."
+    },
+    {
+      "heading": "Чи відправляє Gloxi мої слова в хмару сам, чи покидають мої розмови комп'ютер?",
+      "lang": "uk",
+      "path": "docs/help-vilna.uk.md",
+      "text": "Ні. За замовчуванням Gloxi працює з моделлю на вашому комп'ютері, і розмови його не покидають. Хмару ви вмикаєте самі, власним ключем до обраного вами сервісу, а перед відправленням особисті дані маскуються на вашому пристрої. Що сервіс робить із замаскованим текстом, визначає його власна політика. Gloxi не надсилає статистики використання; відгуки й звіти про збої покидають комп'ютер лише з вашої згоди."
     },
     {
       "heading": "Чи може Gloxi сам установити програму з файлу .deb?",

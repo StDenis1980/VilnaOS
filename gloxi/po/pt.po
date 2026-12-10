@@ -901,6 +901,10 @@ msgstr "O que tenho hoje?"
 msgid "What's new in my mail?"
 msgstr "O que há de novo no meu correio?"
 
+#: src/gloxi/gui/cards.py
+msgid "You said no"
+msgstr "Disseste que não"
+
 #: src/gloxi/gui/controller.py
 msgid "Auto"
 msgstr "Automático"
@@ -1480,6 +1484,136 @@ msgstr "Ativou este programa nas definições do Gloxi"
 #: src/gloxi/router.py
 msgid "Note: the cloud model changed some masked values, so they could not be put back. Check the answer before you use it."
 msgstr "Atenção: o modelo na nuvem alterou alguns valores ocultados, por isso não foi possível repô-los. Verifique a resposta antes de a usar."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "Done: {n} files are in folders by kind. Nothing was deleted or overwritten, and you can undo this from the list of actions."
+msgstr "Feito: {n} ficheiros estão em pastas por tipo. Nada foi apagado nem substituído, e podes desfazer a partir da lista de ações."
+
+#: src/gloxi/tidy_flow.py
+msgid "Gloxi looks at the Downloads folder to plan how to tidy it up"
+msgstr "O Gloxi está a ver a pasta Transferências para planear a arrumação"
+
+#: src/gloxi/tidy_flow.py
+msgid "Gloxi moves the files of the Downloads folder into folders by kind"
+msgstr "O Gloxi move os ficheiros da pasta Transferências para pastas por tipo"
+
+#: src/gloxi/tidy_flow.py
+msgid "Gloxi needs the Downloads folder to tidy it up"
+msgstr "O Gloxi precisa da pasta Transferências para a arrumar"
+
+#: src/gloxi/tidy_flow.py
+msgid "I cannot see your Downloads folder yet. I will ask for it: if a window opens, choose the folder, and then Sandro asks you to confirm. Nothing is read before you agree."
+msgstr "Ainda não vejo a tua pasta Transferências. Vou pedir acesso: se se abrir uma janela, escolhe a pasta e depois o Sandro pede-te que confirmes. Nada é lido antes de concordares."
+
+#: src/gloxi/tidy_flow.py
+msgid "I cannot tidy folders yet: the file tool is not ready."
+msgstr "Ainda não posso arrumar pastas: a ferramenta de ficheiros não está pronta."
+
+#: src/gloxi/tidy_flow.py
+msgid "I could not find your Downloads folder."
+msgstr "Não encontrei a tua pasta Transferências."
+
+#: src/gloxi/tidy_flow.py
+msgid "I could not get access to the Downloads folder. You can add it yourself with the folder button in the window title."
+msgstr "Não consegui aceder à pasta Transferências. Podes adicioná-la tu mesmo com o botão da pasta no título da janela."
+
+#: src/gloxi/tidy_flow.py
+msgid "I will ask you to confirm before anything moves."
+msgstr "Vou pedir-te que confirmes antes de mover o que quer que seja."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "In Downloads I can sort {n} files into folders by kind: {kinds}."
+msgstr "Em Transferências posso organizar {n} ficheiros em pastas por tipo: {kinds}."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was changed: nobody answered the question about Downloads in time."
+msgstr "Nada foi alterado: ninguém respondeu a tempo à pergunta sobre Transferências."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was changed: the folder you chose is not the Downloads folder."
+msgstr "Nada foi alterado: a pasta que escolheste não é a pasta Transferências."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was changed: you did not give me access to the Downloads folder."
+msgstr "Nada foi alterado: não me deste acesso à pasta Transferências."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was moved, as you said."
+msgstr "Nada foi movido, como disseste."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was moved: nobody answered the confirmation in time."
+msgstr "Nada foi movido: ninguém respondeu a tempo à confirmação."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was moved: the file tool reported a problem."
+msgstr "Nada foi movido: a ferramenta de ficheiros comunicou um problema."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was moved: the security layer did not allow it."
+msgstr "Nada foi movido: a camada de segurança não permitiu."
+
+#: src/gloxi/tidy_flow.py
+msgid "There were more files than fit in one go: ask me again for the rest."
+msgstr "Havia mais ficheiros do que cabem de uma vez: pede-me outra vez para o resto."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "These installers are old: {names}. I only sorted them into Installers and deleted nothing; if you no longer need them, tell me and I will ask you before deleting."
+msgstr "Estes instaladores são antigos: {names}. Só os organizei em Installers e não apaguei nada; se já não precisas deles, diz-me e peço confirmação antes de apagar."
+
+#: src/gloxi/tidy_flow.py
+msgid "You allowed the Downloads folder, but Sandro has to be restarted before I can use it: restart Gloxi and ask me again."
+msgstr "Permitiste a pasta Transferências, mas é preciso reiniciar o Sandro para que a possa usar: reinicia o Gloxi e pede-me outra vez."
+
+#: src/gloxi/tidy_flow.py
+msgid "Your Downloads folder is already tidy: there is nothing I would move."
+msgstr "A tua pasta Transferências já está arrumada: não moveria nada."
+
+#: src/gloxi/tidy_flow.py
+msgid "archives"
+msgstr "arquivos"
+
+#: src/gloxi/tidy_flow.py
+msgid "documents"
+msgstr "documentos"
+
+#: src/gloxi/tidy_flow.py
+msgid "identical copies"
+msgstr "cópias idênticas"
+
+#: src/gloxi/tidy_flow.py
+msgid "images"
+msgstr "imagens"
+
+#: src/gloxi/tidy_flow.py
+msgid "installers"
+msgstr "instaladores"
+
+#: src/gloxi/tidy_flow.py
+msgid "music"
+msgstr "música"
+
+#: src/gloxi/tidy_flow.py
+msgid "videos"
+msgstr "vídeos"
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "{n} files I do not know stay where they are."
+msgstr "{n} ficheiros que não conheço ficam onde estão."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "{n} files are identical copies of others: they go to the folder Duplicates, not to the bin."
+msgstr "{n} ficheiros são cópias idênticas de outros: vão para a pasta Duplicates, não para o lixo."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "{n} files changed a few minutes ago and stay where they are, in case they are still downloading: ask me again later."
+msgstr "{n} ficheiros mudaram há poucos minutos e ficam onde estão, caso ainda estejam a ser transferidos: pede-me outra vez mais tarde."
 
 #: src/gloxi/tools.py
 #, python-brace-format

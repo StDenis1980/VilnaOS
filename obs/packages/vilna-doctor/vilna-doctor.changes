@@ -1,0 +1,6 @@
+-------------------------------------------------------------------
+Thu Dec 10 12:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- First package, 0.1: vilna-doctor gathers failed services, journal error
+  counts per service (never messages), free space, memory, uptime and the
+  hardware report in one text for the alpha testers; sends nothing

@@ -498,8 +498,14 @@ msgstr "Uložit zprávu jako koncept bez odeslání"
 msgid "Send a message"
 msgstr "Odeslat zprávu"
 
-msgid "Remove a draft Gloxi saved"
-msgstr "Odstranit koncept, který uložil Gloxi"
+msgid "Mark a message read or unread, starred or not"
+msgstr "Označit zprávu jako přečtenou nebo nepřečtenou, s hvězdičkou nebo bez"
+
+msgid "Move a message to the archive, bin, spam or another folder"
+msgstr "Přesunout zprávu do archivu, koše, spamu nebo jiné složky"
+
+msgid "Undo a draft, a move or a mark Gloxi made"
+msgstr "Vrátit zpět koncept, přesun nebo označení, které provedl Gloxi"
 
 msgid "See whether Gloxi may reach the internet"
 msgstr "Zjistit, zda Gloxi smí na internet"
@@ -850,6 +856,21 @@ msgstr "Změnit, zda smí Gloxi používat internet pro počasí, zprávy nebo v
 msgid "See the desktop settings and whether Gloxi may use the internet for weather, news or search"
 msgstr "Zobrazit nastavení plochy a zda smí Gloxi používat internet pro počasí, zprávy nebo vyhledávání"
 
+msgid "Plan how to tidy a folder, without changing anything"
+msgstr "Připravit plán úklidu složky, aniž by se cokoli změnilo"
+
+msgid "Move files into subfolders of the same folder"
+msgstr "Přesunout soubory do podsložek téže složky"
+
+msgid "Gloxi planned how to tidy a folder"
+msgstr "Gloxi naplánoval úklid složky"
+
+msgid "Gloxi moved files into folders"
+msgstr "Gloxi přesunul soubory do složek"
+
+msgid "Let Gloxi work in the folder {folder}"
+msgstr "Nechat Gloxi pracovat ve složce {folder}"
+
 msgid "See which VPNs this computer can connect and which are connected"
 msgstr "Zobrazit, které VPN může tento počítač připojit a které jsou připojené"
 
@@ -867,3 +888,6 @@ msgstr "Gloxi připojil VPN"
 
 msgid "Gloxi disconnected a VPN"
 msgstr "Gloxi odpojil VPN"
+
+msgid "Undo action {action_id}"
+msgstr "Vrátit akci {action_id}"
