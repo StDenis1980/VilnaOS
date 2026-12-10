@@ -24,6 +24,7 @@ from gettext import gettext as _
 from pathlib import Path
 from typing import Any
 
+from gloxi.gui import APP_ID
 from gloxi.i18n import N_
 from gloxi.tools import FileTools, FolderAnswer, ToolOutcome, _folded_words, _has, plain_line
 
@@ -148,6 +149,13 @@ def allowed_downloads(tools: FileTools, wanted: Path) -> Path | None:
     return None
 
 
+# In a Flatpak the system's folder chooser gave the sandbox access that only the host
+# can take back. Said in words, with the way to do it, whenever the answer was no.
+KEPT_ACCESS_NOTE = N_(
+    "The system still lets me see the folder you chose, although Sandro did not allow it. "
+    "To take that back, run this in a terminal: flatpak permissions-reset {app}"
+)
+
 KINDS = {
     "Documents": N_("documents"),
     "Images": N_("images"),
@@ -198,6 +206,13 @@ class TidyFlow:
 
     @staticmethod
     def _no_access(answer: FolderAnswer) -> str:
+        text = TidyFlow._no_access_reason(answer)
+        if answer.access_kept:
+            text += "\n\n" + _(KEPT_ACCESS_NOTE).format(app=APP_ID)
+        return text
+
+    @staticmethod
+    def _no_access_reason(answer: FolderAnswer) -> str:
         if answer.code == "denied_user":
             return _("Nothing was changed: you did not give me access to the Downloads folder.")
         if answer.code == "denied_timeout":

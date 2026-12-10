@@ -42,6 +42,8 @@ from urllib.parse import quote
 from gloxi import compact
 
 FILES_TOOL = "org.vilna.mcp.files"
+# A folder the documents portal gave a sandbox (/run/flatpak/doc or /run/user/<uid>/doc).
+PORTAL_FOLDER = re.compile(r"^/run/(?:flatpak|user/\d+)/doc/[0-9A-Za-z_-]+(?:/|$)")
 MAIL_TOOL = "org.vilna.mcp.mail"
 CALENDAR_TOOL = "org.vilna.mcp.calendar"
 NEWS_TOOL = "org.vilna.mcp.news"
@@ -206,6 +208,9 @@ class FolderAnswer:
 
     code: str
     folder: Path | None = None
+    # The system (portal) still lets Gloxi see the folder the person picked, although
+    # the answer was no: only the host can take that back (see ``release_folder``).
+    access_kept: bool = False
 
 
 @dataclass(frozen=True)
@@ -458,8 +463,7 @@ class FileTools:
             if picked is None:
                 return FolderAnswer("denied_user")
             if name is not None and picked.name.casefold() != name.casefold():
-                self.release_folder(picked)
-                return FolderAnswer("other_folder", picked)
+                return FolderAnswer("other_folder", picked, self.release_folder(picked) is False)
             target = picked
         client: SandroLike | None = None
         try:
@@ -468,17 +472,16 @@ class FileTools:
         except SandroUnavailable:
             return FolderAnswer("unavailable")
         except SandroError:
-            if self.folder_picker is not None:
-                self.release_folder(target)
-            return FolderAnswer("refused")
+            kept = self.folder_picker is not None and self.release_folder(target) is False
+            return FolderAnswer("refused", None, kept)
         finally:
             if client is not None:
                 client.close()
         code = answer.get("code") if isinstance(answer, dict) else None
         if code != "done":
-            if self.folder_picker is not None:
-                self.release_folder(target)
-            return FolderAnswer(code if code in ("denied_user", "denied_timeout") else "refused")
+            kept = self.folder_picker is not None and self.release_folder(target) is False
+            known = code in ("denied_user", "denied_timeout")
+            return FolderAnswer(code if known else "refused", None, kept)
         if answer.get("restart_needed"):
             try:
                 if self.restart_sandro is None:
@@ -492,20 +495,26 @@ class FileTools:
             self.reset()
         return FolderAnswer("done", target)
 
-    def release_folder(self, folder: Path) -> None:
+    def release_folder(self, folder: Path) -> bool | None:
         """Sandro forgets the folder and takes the portal's access back (best effort).
 
         A sandboxed Gloxi cannot take back its own portal access (the portal says
-        ``NotAllowed``), so Sandro, which runs on the host, does it.
+        ``NotAllowed``), so Sandro, which runs on the host, does it. The bundled
+        Sandro of the Flatpak runs inside the sandbox and cannot either. True when
+        the portal's access is gone, False when it stays, None when there was none.
         """
         if folder == Path("/"):
-            return
+            return None
         client: SandroLike | None = None
         try:
             client = self._connect()
-            client.release_folder(str(folder))
+            answer = client.release_folder(str(folder))
+            if PORTAL_FOLDER.match(str(folder)):
+                return bool(answer.get("portal_released"))
+            return None
         except Exception as e:  # noqa: BLE001 - the person's answer stands without it
             print(f"gloxi: Sandro did not take back access to {folder}: {e}", file=sys.stderr)
+            return False if PORTAL_FOLDER.match(str(folder)) else None
         finally:
             if client is not None:
                 client.close()

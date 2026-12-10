@@ -57,7 +57,8 @@ from gloxi.sandro_local import (  # noqa: E402
     start_if_needed,
 )
 from gloxi.service import service_socket  # noqa: E402
-from gloxi.tools import file_tools  # noqa: E402
+from gloxi.tidy_flow import KEPT_ACCESS_NOTE  # noqa: E402
+from gloxi.tools import PORTAL_FOLDER, file_tools  # noqa: E402
 from gloxi.voice import session as voice_session  # noqa: E402
 from gloxi.vpn_intro import DESKTOP_IDS, LAUNCHABLE, VpnIntro, vpn_intro  # noqa: E402
 
@@ -930,8 +931,10 @@ class ChatWindow(Adw.ApplicationWindow):
     def _stop_sharing(self, folder: Path) -> None:
         """Sandro forgets the folder; in the sandbox it takes back the portal's access too."""
         folders = remove_folder(folder)
-        if self.tools is not None and in_flatpak():
-            threading.Thread(target=self.tools.release_folder, args=(folder,), daemon=True).start()
+        if in_flatpak() and PORTAL_FOLDER.match(str(folder)):
+            # The system still shows the folder to the sandbox: only the host takes it back.
+            note = _(KEPT_ACCESS_NOTE).format(app=APP_ID)
+            self.toasts.add_toast(Adw.Toast(title=note, timeout=20))
         self._apply(folders)
 
     def _on_add_folder(self, *_args) -> None:

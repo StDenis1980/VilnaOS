@@ -1556,6 +1556,11 @@ msgid "Nothing was moved: the security layer did not allow it."
 msgstr "No s'ha mogut res: la capa de seguretat no ho ha permès."
 
 #: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "The system still lets me see the folder you chose, although Sandro did not allow it. To take that back, run this in a terminal: flatpak permissions-reset {app}"
+msgstr "El sistema encara em deixa veure la carpeta que has triat, tot i que Sandro no ho ha permès. Per retirar-ho, executa en un terminal: flatpak permissions-reset {app}"
+
+#: src/gloxi/tidy_flow.py
 msgid "There were more files than fit in one go: ask me again for the rest."
 msgstr "Hi havia més fitxers dels que caben d'un cop: torna-me-ho a demanar per a la resta."
 

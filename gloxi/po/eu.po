@@ -1556,6 +1556,11 @@ msgid "Nothing was moved: the security layer did not allow it."
 msgstr "Ez da ezer mugitu: segurtasun-geruzak ez du onartu."
 
 #: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "The system still lets me see the folder you chose, although Sandro did not allow it. To take that back, run this in a terminal: flatpak permissions-reset {app}"
+msgstr "Sistemak oraindik aukeratu duzun karpeta ikusten uzten dit, Sandrok baimendu ez badu ere. Hori kentzeko, exekutatu terminal batean: flatpak permissions-reset {app}"
+
+#: src/gloxi/tidy_flow.py
 msgid "There were more files than fit in one go: ask me again for the rest."
 msgstr "Fitxategi gehiago zeuden aldi berean sartzen direnak baino: eskatu berriro gainerakoa."
 

@@ -48,6 +48,7 @@ class Scripted(FakeSandro):
         self.asked_folders = []
         self.folder_answer = {"code": "done", "restart_needed": True}
         self.released: list[str] = []
+        self.portal_released = True
 
     def allow_folder(self, path, reason=""):
         self.asked_folders.append((path, reason))
@@ -57,7 +58,7 @@ class Scripted(FakeSandro):
 
     def release_folder(self, path):
         self.released.append(path)
-        return {"path": path, "forgotten": True, "portal_released": True}
+        return {"path": path, "forgotten": True, "portal_released": self.portal_released}
 
     def request_action(self, **kw):
         self.calls.append(kw)
@@ -301,3 +302,17 @@ def test_a_folder_the_person_refused_is_released_by_sandro_not_by_gloxi(tmp_path
     t.folder_picker = lambda wanted: tmp_path / "Downloads"
     assert t.ask_folder(tmp_path / "Downloads", "x", name="Downloads").code == "done"
     assert sandro.released == []
+
+
+def test_a_no_in_the_sandbox_says_that_the_system_access_stays_and_how_to_take_it_back(tmp_path):
+    sandro = Scripted(tmp_path)
+    sandro.folder_answer = {"code": "denied_user", "restart_needed": False}
+    sandro.portal_released = False  # the bundled Sandro cannot take it back
+    t = FileTools(Connector(sandro), [], home=tmp_path)
+    t.folder_picker = lambda wanted: type(tmp_path)("/run/flatpak/doc/aB3x/Downloads")
+    answer = t.ask_folder(tmp_path / "Downloads", "x", name="Downloads")
+    assert answer.code == "denied_user" and answer.access_kept
+    said = tidy_flow.TidyFlow._no_access(answer)
+    assert "flatpak permissions-reset" in said and "Nothing was changed" in said
+    sandro.portal_released = True  # a host Sandro did
+    assert not t.ask_folder(tmp_path / "Downloads", "x", name="Downloads").access_kept

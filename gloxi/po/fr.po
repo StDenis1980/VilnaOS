@@ -1555,6 +1555,11 @@ msgid "Nothing was moved: the security layer did not allow it."
 msgstr "Rien n'a été déplacé : la couche de sécurité ne l'a pas autorisé."
 
 #: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "The system still lets me see the folder you chose, although Sandro did not allow it. To take that back, run this in a terminal: flatpak permissions-reset {app}"
+msgstr "Le système me laisse encore voir le dossier que vous avez choisi, bien que Sandro ne l'ait pas autorisé. Pour le retirer, exécutez dans un terminal : flatpak permissions-reset {app}"
+
+#: src/gloxi/tidy_flow.py
 msgid "There were more files than fit in one go: ask me again for the rest."
 msgstr "Il y avait plus de fichiers que ce qui tient d'un coup : redemandez-moi pour le reste."
 
