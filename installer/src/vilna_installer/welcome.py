@@ -450,7 +450,9 @@ class Welcome(Adw.ApplicationWindow):
         if pixbuf is None:
             return
         scale = min(width / pixbuf.get_width(), height / pixbuf.get_height())
-        cr.translate((width - pixbuf.get_width() * scale) / 2, (height - pixbuf.get_height() * scale) / 2)
+        left = (width - pixbuf.get_width() * scale) / 2
+        top = (height - pixbuf.get_height() * scale) / 2
+        cr.translate(left, top)
         cr.scale(scale, scale)
         Gdk.cairo_set_source_pixbuf(cr, pixbuf, 0, 0)
         cr.paint()
