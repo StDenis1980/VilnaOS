@@ -58,11 +58,14 @@ egress = true
 level = "R2"
 summary = "Move a message to the archive, bin, spam or another folder"
 undoable = true
+# Which email: the window shows sender and subject Gloxi took from the mail program.
+show_arguments = true
 
 [operations.mark_message]
 level = "R2"
 summary = "Mark a message read or unread, starred or not"
 undoable = true
+show_arguments = true
 
 # Undoing save_draft, move_message and mark_message. Removing the draft cannot itself be undone, so the
 # usual modifier makes it R3 (permissions.md 4.2), and it only removes a

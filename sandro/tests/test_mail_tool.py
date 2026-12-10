@@ -127,3 +127,22 @@ def test_mail_that_gives_orders_puts_writing_out_of_sandro_lite(gate):
         text="all of them",
     )
     assert (out.code, out.level) == ("denied_level", Level.R4)
+
+
+def test_the_window_for_a_move_names_the_email(gate):
+    g, confirmer = gate
+    s = SessionState()
+    found = call(g, "search_messages", s, query="lunch").result["messages"]
+    uid = found[0]["uid"]
+    out = call(
+        g,
+        "move_message",
+        s,
+        account=ME,
+        uid=uid,
+        to="archive",
+        label="Marta <marta@example.com>: Lunch on Friday?",
+    )
+    assert out.code == "allowed", out.message
+    q = confirmer.questions[-1]
+    assert q.content["label"].endswith("Lunch on Friday?") and q.content["uid"] == uid
