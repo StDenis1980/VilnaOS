@@ -129,8 +129,8 @@ def download_dir(home: Path | None) -> Path:
 
 
 # The documents portal path of a folder the person picked in a sandbox:
-# /run/user/1000/doc/3f9a1c/Downloads.
-_PORTAL = re.compile(r"^/run/user/\d+/doc/(?:by-app/[^/]+/)?[0-9a-fA-F]+/[^/]+$")
+# /run/user/1000/doc/3f9a1c/Downloads (the id is not always hex).
+_PORTAL = re.compile(r"^/run/(?:user/\d+|flatpak)/doc/(?:by-app/[^/]+/)?[0-9A-Za-z_-]+/[^/]+$")
 
 
 def allowed_downloads(tools: FileTools, wanted: Path) -> Path | None:

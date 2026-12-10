@@ -29,6 +29,7 @@ use sandro_core::risk::Level;
 use serde_json::{Map, Value, json};
 
 use crate::config::Config;
+use crate::folders::{FolderStore, vet_folder};
 use crate::grants::{Duration, GrantStore, grant_listing, grant_record};
 use crate::keros_model::ModelCheck;
 use crate::mitos::{Journal, JournalError, digest, read_records, verify};
@@ -458,6 +459,8 @@ pub struct Gate {
     pins: PinStore,
     /// Which catalogue programs the person turned on (ADR 0017, step 6).
     pub programs: ProgramStore,
+    /// Folders the person let Gloxi use when it asked (`sandro.allow_folder`).
+    pub folders: FolderStore,
     /// Snapshots of the person's home, where the system has them (ADR 0026).
     snapshots: Option<Box<dyn Snapshots>>,
     /// polkit, for operations that name an `org.vilna.sandro.*` action. Only
@@ -491,9 +494,11 @@ impl Gate {
         if let Some(e) = &programs.load_error {
             eprintln!("sandrod: programs file unreadable, every catalogue program is off: {e}");
         }
+        let folders = FolderStore::new(&config.folders_path());
         Gate {
             pins,
             programs,
+            folders,
             config,
             manifests,
             tools,
@@ -652,6 +657,74 @@ impl Gate {
         }))
     }
 
+    /// `sandro.allow_folder`: Gloxi asks to work in one more folder.
+    ///
+    /// Sandro vets the folder, then asks the person in its own window (R2, only
+    /// "yes" or "no"); the model cannot answer for them. A "yes" is kept in
+    /// `folders.json` and counts from the next start of the tools
+    /// (`restart_needed`). `Err` for a folder that is never offered.
+    pub fn allow_folder(&self, path: &str, reason: &str) -> Result<Value, String> {
+        let mut protected = vec![self.config.state_dir.clone()];
+        if let Some(runtime) = std::env::var_os("XDG_RUNTIME_DIR").map(PathBuf::from) {
+            protected.push(runtime.join("vilna"));
+        }
+        let folder = vet_folder(path, &self.config.home, &protected)?;
+        let real = resolve_path(&folder);
+        if self
+            .config
+            .all_roots()
+            .iter()
+            .any(|r| real.starts_with(resolve_path(r)))
+        {
+            return Ok(json!({"path": folder, "code": "done", "already": true,
+                "restart_needed": false}));
+        }
+        let name = folder.file_name().map_or_else(
+            || folder.display().to_string(),
+            |n| n.to_string_lossy().into_owned(),
+        );
+        let question = Question {
+            summary: format!("Let Gloxi work in the folder {name}"),
+            reason: reason.to_owned(),
+            tool: "org.vilna.mcp.files".to_owned(),
+            operation: "allow_folder".to_owned(),
+            resources: vec![format!("file://{}", folder.display())],
+            level: Level::R2,
+            undoable: true,
+            raises: Vec::new(),
+            taint_sources: Vec::new(),
+            choices: vec![Answer::Once],
+            content: None,
+        };
+        let answer = {
+            let _one = self
+                .ask_lock
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
+            self.confirmer.ask(&question, self.config.confirm_timeout)
+        };
+        match answer {
+            Answer::Once => {}
+            Answer::TimedOut => {
+                return Ok(json!({"path": folder, "code": "denied_timeout",
+                    "restart_needed": false}));
+            }
+            _ => {
+                return Ok(json!({"path": folder, "code": "denied_user",
+                    "restart_needed": false}));
+            }
+        }
+        self.journal
+            .append(
+                "folder",
+                json!({"folder": folder.display().to_string(), "allowed": true}),
+                None,
+            )
+            .map_err(|e| e.0)?;
+        self.folders.add(&folder)?;
+        Ok(json!({"path": folder, "code": "done", "already": false, "restart_needed": true}))
+    }
+
     #[cfg(test)]
     pub fn available_tools(&self) -> Value {
         self.listing()["tools"].clone()
@@ -700,7 +773,7 @@ impl Gate {
             return files && !op.resource_args.is_empty() && !request.resources.is_empty();
         }
         // A program writes where it may: in the allowed folders.
-        let roots = &self.config.allowed_roots;
+        let roots = self.config.all_roots();
         files && !roots.is_empty() && roots.iter().all(|r| inside(&r.to_string_lossy()))
     }
 
@@ -751,8 +824,9 @@ impl Gate {
         } else {
             None
         };
+        let roots = self.config.all_roots();
         let limits = Limits {
-            allowed_roots: &self.config.allowed_roots,
+            allowed_roots: &roots,
             bulk_threshold: self.config.bulk_threshold,
             resolve: &resolve_path,
         };
@@ -870,8 +944,9 @@ impl Gate {
         } else {
             None
         };
+        let roots = self.config.all_roots();
         let limits = Limits {
-            allowed_roots: &self.config.allowed_roots,
+            allowed_roots: &roots,
             bulk_threshold: self.config.bulk_threshold,
             resolve: &resolve_path,
         };
@@ -1528,7 +1603,7 @@ impl Gate {
             }
         };
         let home = snapshots.subvolume();
-        let roots = &self.config.allowed_roots;
+        let roots = self.config.all_roots();
         let mut paths: Vec<String> = changes
             .into_iter()
             .filter(|c| c.kind != '.')
@@ -1877,6 +1952,91 @@ pub(crate) mod tests {
         let (g, _) = notes_gate("programs-keros-ok", Answer::Deny);
         g.programs.set("org.example.notes", true).expect("on");
         assert_eq!(g.listing()["hidden"], json!([]));
+    }
+
+    /// A gate whose person has a home with a Downloads and a hidden folder.
+    fn folder_gate(name: &str, answer: Answer) -> (Gate, std::sync::Arc<Asked>, PathBuf) {
+        let (base, docs) = gate(name, Answer::Deny);
+        let home = docs.parent().expect("dir").join("home");
+        let downloads = home.join("Downloads");
+        std::fs::create_dir_all(&downloads).expect("mkdir");
+        std::fs::create_dir_all(home.join(".ssh")).expect("mkdir");
+        let mut config = base.config.clone();
+        config.home = home;
+        let asked = std::sync::Arc::new(Asked(Mutex::new(Vec::new()), answer));
+        let g = Gate::new(
+            config.clone(),
+            Registry::builtin().expect("manifests"),
+            Box::new(FakeTools),
+            GrantStore::new(&config.state_dir.join("g.json"), now),
+            Journal::open(&config.state_dir.join("j.jsonl")).expect("journal"),
+            Box::new(std::sync::Arc::clone(&asked)),
+        );
+        (g, asked, downloads)
+    }
+
+    #[test]
+    fn a_yes_keeps_the_folder_for_the_next_start() {
+        let (g, asked, downloads) = folder_gate("folder-yes", Answer::Once);
+        let answer = g
+            .allow_folder(&downloads.display().to_string(), "tidy up")
+            .expect("ok");
+        assert_eq!(answer["code"], "done");
+        assert_eq!(answer["restart_needed"], true);
+        assert!(g.config.all_roots().contains(&downloads));
+        let qs = asked.0.lock().expect("asked");
+        let q = qs.last().expect("asked");
+        assert_eq!((q.operation.as_str(), q.level), ("allow_folder", Level::R2));
+        assert_eq!(q.choices, vec![Answer::Once]);
+        assert!(q.summary.contains("Downloads") && q.reason == "tidy up");
+        assert_eq!(q.resources, vec![format!("file://{}", downloads.display())]);
+    }
+
+    #[test]
+    fn a_no_or_no_answer_changes_nothing() {
+        for (name, answer, code) in [
+            ("folder-no", Answer::Deny, "denied_user"),
+            ("folder-failed", Answer::Failed, "denied_user"),
+            ("folder-late", Answer::TimedOut, "denied_timeout"),
+        ] {
+            let (g, _, downloads) = folder_gate(name, answer);
+            let out = g
+                .allow_folder(&downloads.display().to_string(), "x")
+                .expect("ok");
+            assert_eq!(out["code"], code);
+            assert!(!g.config.all_roots().contains(&downloads));
+        }
+    }
+
+    #[test]
+    fn a_folder_that_is_never_offered_is_refused_without_asking() {
+        let (g, asked, _) = folder_gate("folder-never", Answer::Once);
+        let home = g.config.home.clone();
+        for bad in [
+            home.display().to_string(),
+            home.join(".ssh").display().to_string(),
+            "/".to_owned(),
+            "/etc".to_owned(),
+        ] {
+            assert!(g.allow_folder(&bad, "x").is_err(), "{bad}");
+        }
+        assert!(asked.0.lock().expect("asked").is_empty());
+        assert!(!g.config.folders_path().exists());
+    }
+
+    #[test]
+    fn a_folder_already_allowed_is_not_asked_about() {
+        let (g, asked, _) = folder_gate("folder-already", Answer::Deny);
+        let inside = g.config.allowed_roots[0].join("sub");
+        std::fs::create_dir_all(&inside).expect("mkdir");
+        let out = g
+            .allow_folder(&inside.display().to_string(), "x")
+            .expect("ok");
+        assert_eq!(
+            (&out["code"], &out["already"]),
+            (&json!("done"), &json!(true))
+        );
+        assert!(asked.0.lock().expect("asked").is_empty());
     }
 
     #[test]

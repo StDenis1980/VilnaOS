@@ -141,6 +141,27 @@ impl Connection {
                     ),
                 }
             }
+            "sandro.allow_folder" => {
+                let path = params.get("path").and_then(Value::as_str);
+                let reason = match params.get("reason") {
+                    None => Some(""),
+                    Some(r) => r.as_str(),
+                };
+                match (path, reason) {
+                    (Some(path), Some(reason)) => {
+                        let reason: String = reason.chars().take(500).collect();
+                        match self.gate.allow_folder(path, &reason) {
+                            Ok(answer) => result(id, answer),
+                            Err(e) => error(id, INVALID_PARAMS, &e),
+                        }
+                    }
+                    _ => error(
+                        id,
+                        INVALID_PARAMS,
+                        "'path' (absolute folder) and 'reason' (text)",
+                    ),
+                }
+            }
             "sandro.session" => {
                 // Verdicts that came in meanwhile are part of the answer.
                 self.gate.settle(&mut self.session, false);

@@ -367,6 +367,9 @@ class FileTools:
         # shows it (None when they cancel). ``restart_sandro`` starts Sandro again so
         # that its files program sees the new folder.
         self.folder_picker: Callable[[Path], Path | None] | None = None
+        # Takes back what the chooser gave when the person then says no (the portal's
+        # access outlives the question); set where there is a portal.
+        self.folder_revoker: Callable[[Path], object] | None = None
         self.restart_sandro: Callable[[], None] | None = None
 
     # -- offering -------------------------------------------------------------
@@ -455,6 +458,7 @@ class FileTools:
             if picked is None:
                 return FolderAnswer("denied_user")
             if name is not None and picked.name.casefold() != name.casefold():
+                self._take_back(picked)
                 return FolderAnswer("other_folder", picked)
             target = picked
         client: SandroLike | None = None
@@ -462,14 +466,17 @@ class FileTools:
             client = self._connect()
             answer = client.allow_folder(str(target), reason[:MAX_REASON])
         except SandroUnavailable:
+            self._take_back(target)
             return FolderAnswer("unavailable")
         except SandroError:
+            self._take_back(target)
             return FolderAnswer("refused")
         finally:
             if client is not None:
                 client.close()
         code = answer.get("code") if isinstance(answer, dict) else None
         if code != "done":
+            self._take_back(target)
             return FolderAnswer(code if code in ("denied_user", "denied_timeout") else "refused")
         if answer.get("restart_needed"):
             try:
@@ -483,6 +490,11 @@ class FileTools:
         else:
             self.reset()
         return FolderAnswer("done", target)
+
+    def _take_back(self, folder: Path) -> None:
+        """The person did not give the folder: the chooser's access goes too."""
+        if self.folder_revoker is not None and folder != Path("/"):
+            self.folder_revoker(folder)
 
     def set_read_files(self, files: Sequence[Path]) -> None:
         """The dropped files changed (Sandro restarted): start a new connection."""
