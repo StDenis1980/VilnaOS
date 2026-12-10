@@ -16,9 +16,9 @@
 | Файл | Звідки | Що змінено |
 | --- | --- | --- |
 | `background-1920x1080.png` | `background/vilna-boot-background-fixed-1920x1080.png` | нічого; виправлений Дмитром наш фон (рішення Denys 10.12.2026) |
-| `corner-bl.png`, `corner-tr.png` | `corners/blavet-corner-{bl,tr}@2x.png` | обрізано до пікселів кута (в оригіналі повний кадр 3840×2160); місця на кадрі 1920×1080: (11, 675) і (1482, 5) |
-| `label.png` | `label/blavet-label@2x.png` | нічого |
-| `field.png`, `field-error.png` | `luks/luks-field{,-error}@2x.png` | нічого |
-| `bullet.png`, `caret.png` | `luks/luks-{bullet,caret}@2x.png` | нічого |
+| `corner-bl.png`, `corner-tr.png` | `corners/blavet-corner-bl` і `-tr` у версії вдвічі більшого розміру | обрізано до пікселів кута (в оригіналі повний кадр 3840×2160); місця на кадрі 1920×1080: (11, 675) і (1482, 5) |
+| `label.png` | `label/blavet-label` (версія вдвічі більшого розміру) | нічого |
+| `field.png`, `field-error.png` | `luks/luks-field` і `luks-field-error` (вдвічі більший розмір) | нічого |
+| `bullet.png`, `caret.png` | `luks/luks-bullet` і `luks-caret` (вдвічі більший розмір) | нічого |
 
 Це джерела; тему з них збирає `image/plymouth/make_theme.py` ([опис](../../../image/plymouth/README.md)).
