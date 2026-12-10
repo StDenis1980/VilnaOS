@@ -124,7 +124,7 @@ _DO = (
     "attiv", "metti", "imposta", "passa",
     "seteaz", "schimb", "treci", "pune$",
     "zapn", "nastav", "prepn", "zmente",
-    "ijung", "nustat", "pakeisk", "perjung",
+    "ijung", "ijunk", "nustat", "nustatyk", "pakeisk", "perjung", "perjunk",
     "posa", "canvi", "canvieu",
     "coloque", "mude", "ponha", "troque", "ligue", "ative",
     "aktibatu", "jarri", "aldatu",
@@ -178,13 +178,13 @@ _LIGHT = (
 
 _ON = (
     "увімкн", "ввімкн", "включ", "enable", "on$", "activ", "aktiv", "włacz", "zapn", "ijung",
-    "gaitu", "piztu", "ative", "ligue", "liga$", "attiv", "accend", "allum", "ein$", "an$",
+    "ijunk", "gaitu", "piztu", "ative", "ligue", "liga$", "attiv", "accend", "allum", "ein$", "an$",
     "seteaz", "porne",
 )  # fmt: skip
 _OFF = (
     "вимкн", "виключ", "disable", "off$", "desactiv", "desativ", "desligue", "deslig",
     "wyłacz", "ausschalt", "aus$", "deaktiv", "eteins", "eteign", "disattiv", "spegn",
-    "dezactiv", "opreste", "vypn", "isjung", "desgaitu", "itzali", "desaktibatu",
+    "dezactiv", "opreste", "vypn", "isjung", "isjunk", "desgaitu", "itzali", "desaktibatu",
 )  # fmt: skip
 
 _PERCENT = re.compile(
@@ -193,6 +193,14 @@ _PERCENT = re.compile(
     re.I,
 )
 _NUMBER = re.compile(r"(?<![\d.,:])(\d{1,3})(?![\d.,:])")
+# "put it back", "as it was": the model knows what was changed before; a shortcut does not.
+_BACK = (
+    "поверн", "назад", "було$", "скасуй", "відкот", "undo", "back$", "revert", "restore",
+    "before$", "vuelve", "vuelv", "deshaz", "anterior", "przywr", "cofn", "wroc", "zuruck",
+    "ruckgangig", "rétabl", "retabl", "annule", "retour", "indietro", "ripristin", "annulla",
+    "inapoi", "anulea", "zpet", "obnov", "grazink", "atsauk", "torna", "desfe", "desfai",
+    "volta", "desfaz", "itzuli", "leheneratu",
+)  # fmt: skip
 _UNMUTE = ("unmut", "desmut", "desilenc", "dessilenc", "stummschaltung aufheben")
 
 _VOLUME = ("гучн", "volum", "glosn", "głosn", "lautstark", "hlasit", "garsum", "bolumen")
@@ -282,6 +290,13 @@ def understand(text: str) -> Command | None:
     volume = _volume(text, folded)
     if volume is not None:
         return Command("set_volume", {"percent": volume}, "volume")
+    if _any(folded, _BACK):
+        return None
+    if "звук" in folded or "звуку" in folded:
+        if any(w.startswith("вимкн") for w in folded):
+            return Command("set_mute", {"muted": True}, "mute")
+        if any(w.startswith(("увімкн", "ввімкн")) for w in folded):
+            return Command("set_mute", {"muted": False}, "unmute")
     if _any(folded, _stems(SETTINGS_TOOL, "set_mute")):
         muted = not any(w.startswith(_UNMUTE) for w in folded)
         return Command("set_mute", {"muted": muted}, "mute" if muted else "unmute")
@@ -489,8 +504,40 @@ WHY: dict[str, str] = {
 }
 
 
-def language(text: str) -> str:
+_ENGLISH = frozenset(
+    [
+        "the",
+        "to",
+        "on",
+        "off",
+        "mute",
+        "unmute",
+        "dark",
+        "light",
+        "night",
+        "volume",
+        "turn",
+        "switch",
+        "set",
+        "mode",
+        "theme",
+        "sound",
+        "disturb",
+        "percent",
+        "please",
+        "make",
+        "enable",
+        "disable",
+    ]
+)
+
+
+def language(text: str, ui_lang: str | None = None) -> str:
+    """The language of the answer. A short command has few words to guess from: when it
+    has no English word and the guess says English, the interface language is used."""
     lang = mail_flow.language(text)
+    if lang == "en" and ui_lang in SAY and ui_lang != "en" and not _folded_words(text) & _ENGLISH:
+        lang = ui_lang
     return lang if lang in SAY else "en"
 
 
@@ -503,10 +550,18 @@ class QuickSettings:
         *,
         user_turn: int,
         on_tool: Callable[[ToolOutcome], None] | None = None,
+        ui_lang: str | None = None,
+        blocked: Callable[[str, str], str | None] | None = None,
+        remember_no: Callable[[str, str], None] | None = None,
     ) -> None:
         self.tools = tools
         self.user_turn = user_turn
         self.on_tool = on_tool
+        self.ui_lang = ui_lang
+        # An earlier "no" in the window holds for a few messages (gloxi.refusals): ``blocked``
+        # returns the fixed words to say instead of calling, ``remember_no`` keeps a new "no".
+        self.blocked = blocked
+        self.remember_no = remember_no
 
     def run(self, text: str) -> Iterator[str]:
         command = understand(text)
@@ -515,11 +570,16 @@ class QuickSettings:
         name = self.tools.function_for(SETTINGS_TOOL, command.operation)
         if not name:
             return
-        lang = language(text)
+        lang = language(text, self.ui_lang)
         say = SAY[lang]
         reason = WHY.get(lang, WHY["en"])
         raw = json.dumps({**command.arguments, "reason": reason}, ensure_ascii=False)
+        if self.blocked is not None and (told := self.blocked(name, raw)) is not None:
+            yield told
+            return
         outcome = self.tools.call(name, raw, user_turn=self.user_turn)
+        if outcome.code == "denied_user" and self.remember_no is not None:
+            self.remember_no(name, raw)
         if self.on_tool:
             self.on_tool(outcome)
         if outcome.status != "done":

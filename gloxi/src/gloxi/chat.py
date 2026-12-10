@@ -405,8 +405,23 @@ class Conversation:
                 yield told
                 return
         if tools and self.quick_settings and quick_settings.wants(tools, text):
+
+            def _blocked(name: str, raw: str) -> str | None:
+                if self.remember_refusals and self.refusals.blocked(name, raw, self.user_turn):
+                    return self.refusals.say()
+                return None
+
+            def _remember(name: str, raw: str) -> None:
+                if self.remember_refusals:
+                    self.refusals.remember(name, raw, self.user_turn, text)
+
             for piece in quick_settings.QuickSettings(
-                tools, user_turn=self.user_turn, on_tool=self.on_tool
+                tools,
+                user_turn=self.user_turn,
+                on_tool=self.on_tool,
+                ui_lang=self.ui_lang,
+                blocked=_blocked,
+                remember_no=_remember,
             ).run(text):
                 parts.append(piece)
                 yield piece

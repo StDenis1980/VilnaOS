@@ -118,3 +118,34 @@ def test_every_language_says_every_result():
     keys = set(SAY["en"])
     assert all(set(says) == keys for says in SAY.values())
     assert len(SAY) == 15
+
+
+def test_a_short_command_without_english_words_is_answered_in_the_interface_language():
+    from gloxi.quick_settings import language
+
+    assert language("Silencia el sonido", "es") == "es"
+    assert language("Mute the sound", "es") == "en"
+
+
+def test_put_it_back_is_left_to_the_model_and_uk_sound_off_is_understood():
+    assert understand("Поверни тему як було") is None
+    assert understand("Вимкни звук").arguments == {"muted": True}
+    assert understand("Увімкни звук").arguments == {"muted": False}
+
+
+def test_an_earlier_no_stops_the_call_and_a_new_no_is_remembered():
+    remembered: list[tuple[str, str]] = []
+    tools = SettingsTools(status="denied", code="denied_user")
+    told = "".join(
+        QuickSettings(tools, user_turn=1, remember_no=lambda n, r: remembered.append((n, r))).run(
+            "Увімкни темну тему"
+        )
+    )
+    assert told and remembered and remembered[0][0] == "settings_set_color_scheme"
+    tools = SettingsTools()
+    told = "".join(
+        QuickSettings(tools, user_turn=2, blocked=lambda n, r: "fixed words").run(
+            "Увімкни темну тему"
+        )
+    )
+    assert told == "fixed words" and not tools.calls
