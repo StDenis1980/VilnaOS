@@ -105,8 +105,13 @@ HELP_NOTE = (
     "and do not do it yourself. Answer in the language of the question."
 )
 # For a request ("list the files in my Documents folder") the person wants the
-# thing done: only the language line, or the model explains instead of acting (VM 9.12).
-HELP_NOTE_ACT = "\nAnswer in the language of the question."
+# thing done: no "explain" note, or the model explains instead of acting (VM 9.12). With
+# the en/es help in the prompt, "Turn on dark mode" was done 2 of 12 times (KLX 10.12), so the
+# note says to act.
+HELP_NOTE_ACT = (
+    "\nIf the message asks you to do something, do it now with your tools; "
+    "the help above is only background. Answer in the language of the question."
+)
 
 # The start of a "how", "what is" or "why" question in the 15 languages, after
 # folding (no accents, lower case). Only such a question gets HELP_NOTE.
