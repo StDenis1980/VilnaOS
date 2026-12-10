@@ -64,4 +64,31 @@
     <pcolor>#F7F0E3</pcolor>
     <scolor>#0D1830</scolor>
   </wallpaper>
+  <wallpaper deleted="false">
+    <name>Vilna · Blavet · На гілці</name>
+    <filename>/usr/share/backgrounds/vilna/vilna-blavet-hilka-light.xml</filename>
+    <filename-dark>/usr/share/backgrounds/vilna/vilna-blavet-hilka-dark.xml</filename-dark>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+    <pcolor>#F7F0E3</pcolor>
+    <scolor>#0D1830</scolor>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>Vilna · Blavet · Низький політ</name>
+    <filename>/usr/share/backgrounds/vilna/vilna-blavet-polit-light.xml</filename>
+    <filename-dark>/usr/share/backgrounds/vilna/vilna-blavet-polit-dark.xml</filename-dark>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+    <pcolor>#F7F0E3</pcolor>
+    <scolor>#0D1830</scolor>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>Vilna · Blavet · Ближчий план</name>
+    <filename>/usr/share/backgrounds/vilna/vilna-blavet-portret-light.xml</filename>
+    <filename-dark>/usr/share/backgrounds/vilna/vilna-blavet-portret-dark.xml</filename-dark>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+    <pcolor>#F7F0E3</pcolor>
+    <scolor>#0D1830</scolor>
+  </wallpaper>
 </wallpapers>
