@@ -52,7 +52,11 @@ def parse_conf(text: str) -> dict[str, str]:
     return conf
 
 
-def outbound_addresses(table: str, local: Iterable[str]) -> set[str]:
+def is_public(addr: str) -> bool:
+    return ipaddress.ip_address(addr).is_global
+
+
+def outbound_addresses(table: str, local: Iterable[str], public: Callable[[str], bool] = is_public) -> set[str]:
     """Public destination addresses of connections that start on this machine or in its containers.
 
     `local` are address prefixes ("10.88." for podman, the host's own address). Only the
@@ -71,7 +75,7 @@ def outbound_addresses(table: str, local: Iterable[str]) -> set[str]:
         if not src.startswith(prefixes):
             continue
         try:
-            if ipaddress.ip_address(dst).is_global:
+            if public(dst):
                 found.add(dst)
         except ValueError:
             continue
