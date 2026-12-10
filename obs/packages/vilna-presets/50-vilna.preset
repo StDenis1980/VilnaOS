@@ -28,6 +28,8 @@ enable vilna-netguard.service
 # every boot and whenever /etc/passwd changes (ADR 0025); the shared
 # local model starts with the system.
 enable sandrod.socket
+# Crash reports: collects only; it sends only as the installer answer says (ADR 0018).
+enable vilna-reportd.service
 enable vilna-people-sync.service
 enable vilna-people-sync.path
 enable vilna-llm.service

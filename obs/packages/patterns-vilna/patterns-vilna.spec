@@ -6,7 +6,7 @@
 #
 
 Name:           patterns-vilna
-Version:        0.24
+Version:        0.25
 Release:        0
 Summary:        Patterns for Vilna OS
 License:        GPL-3.0-or-later
@@ -44,6 +44,9 @@ Requires:       gloxi-session
 Requires:       vilna-model-default
 Requires:       vilna-mcp-files
 Requires:       vilna-backup
+# Crash reports and feedback, only as the person answered in the installer (ADR 0018).
+Requires:       vilna-reportd
+Requires:       vilna-feedback
 Requires:       vilna-mcp-backup
 # Cloud folders kept on the device or on demand (ADR 0036).
 Requires:       vilna-cloudfolders
