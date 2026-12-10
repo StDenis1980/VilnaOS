@@ -110,3 +110,14 @@ def test_how_to_the_dark_theme_gets_help_in_english_and_spanish():
     ):
         found = help_inject.for_message(question, lang)
         assert found and "help-vilna" in found, question
+
+
+def test_a_polite_request_in_english_or_spanish_gets_no_help_block(monkeypatch):
+    # KLX 10.12: with the help in the prompt, "Can you switch to the dark theme?" was
+    # answered "yes, I can" and not done.
+    from gloxi import chat
+
+    monkeypatch.setattr(help_inject, "for_message", lambda text, lang=None, chunks=None: "<help/>")
+    for request in ("Can you switch to the dark theme?", "¿Puedes poner el tema oscuro?"):
+        assert "<help/>" not in chat.extras(request, help_mode="inline"), request
+    assert "<help/>" in chat.extras("How do I turn on dark mode?", help_mode="inline")
