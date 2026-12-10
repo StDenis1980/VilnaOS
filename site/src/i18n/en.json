@@ -211,5 +211,8 @@
   "ai_c2_h": "Works without the internet",
   "ai_c2_p": "Once the model is downloaded, Gloxi works without the internet, with no subscription and no fee per request.",
   "ai_c3_h": "The cloud is your choice",
-  "ai_c3_p": "Gloxi turns to the cloud only if you switch it on and agree."
+  "ai_c3_p": "Gloxi turns to the cloud only if you switch it on and agree.",
+  "sandro_badge_1": "Vilna security layer",
+  "sandro_badge_2": "Asks before it changes anything",
+  "sandro_badge_alt": "Sandro mark"
 }

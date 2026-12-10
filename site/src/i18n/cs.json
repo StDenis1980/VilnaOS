@@ -211,5 +211,8 @@
   "ai_c2_h": "Funguje bez internetu",
   "ai_c2_p": "Když je model stažený, Gloxi funguje bez internetu, bez předplatného a bez poplatku za každý dotaz.",
   "ai_c3_h": "Cloud je vaše volba",
-  "ai_c3_p": "Gloxi použije cloud jen tehdy, když ho zapnete a souhlasíte."
+  "ai_c3_p": "Gloxi použije cloud jen tehdy, když ho zapnete a souhlasíte.",
+  "sandro_badge_1": "Bezpečnostní vrstva Vilna",
+  "sandro_badge_2": "Zeptá se, než něco změní",
+  "sandro_badge_alt": "Znak Sandro"
 }

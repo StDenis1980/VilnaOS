@@ -211,5 +211,8 @@
   "ai_c2_h": "Funktioniert ohne Internet",
   "ai_c2_p": "Ist das Modell einmal heruntergeladen, arbeitet Gloxi ohne Internet, ohne Abo und ohne Gebühr pro Anfrage.",
   "ai_c3_h": "Die Cloud ist deine Entscheidung",
-  "ai_c3_p": "Gloxi wendet sich nur dann an die Cloud, wenn du sie einschaltest und zustimmst."
+  "ai_c3_p": "Gloxi wendet sich nur dann an die Cloud, wenn du sie einschaltest und zustimmst.",
+  "sandro_badge_1": "Sicherheitsschicht von Vilna",
+  "sandro_badge_2": "Fragt, bevor sie etwas ändert",
+  "sandro_badge_alt": "Sandro-Zeichen"
 }

@@ -211,5 +211,8 @@
   "ai_c2_h": "Funciona sin internet",
   "ai_c2_p": "Una vez descargado el modelo, Gloxi funciona sin internet, sin suscripción y sin pagar por cada petición.",
   "ai_c3_h": "La nube es tu decisión",
-  "ai_c3_p": "Gloxi recurre a la nube solo si la activas y estás de acuerdo."
+  "ai_c3_p": "Gloxi recurre a la nube solo si la activas y estás de acuerdo.",
+  "sandro_badge_1": "Capa de seguridad de Vilna",
+  "sandro_badge_2": "Pregunta antes de cambiar algo",
+  "sandro_badge_alt": "Marca de Sandro"
 }

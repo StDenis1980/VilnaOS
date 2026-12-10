@@ -211,5 +211,8 @@
   "ai_c2_h": "Funcționează fără internet",
   "ai_c2_p": "După ce modelul este descărcat, Gloxi funcționează fără internet, fără abonament și fără plată pentru fiecare cerere.",
   "ai_c3_h": "Norul este alegerea ta",
-  "ai_c3_p": "Gloxi apelează la cloud doar dacă îl activezi și ești de acord."
+  "ai_c3_p": "Gloxi apelează la cloud doar dacă îl activezi și ești de acord.",
+  "sandro_badge_1": "Stratul de securitate Vilna",
+  "sandro_badge_2": "Întreabă înainte să schimbe",
+  "sandro_badge_alt": "Semnul Sandro"
 }

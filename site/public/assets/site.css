@@ -162,3 +162,10 @@ dl.facts dd { margin: 0; }
 .illus .ov-refuse, .illus .ov-allow { top: 72.5%; height: 7%; display: flex; align-items: center; justify-content: center; font-size: 1.7cqw; }
 .illus .ov-refuse { left: 58.33%; width: 15.5%; }
 .illus .ov-allow { left: 75.17%; width: 17.17%; color: #fff; }
+
+/* Sandro badge (320x120): the two lines under the name are text in the page language. */
+.sandro-badge { position: relative; width: 320px; max-width: 100%; margin: 0 0 32px; container-type: inline-size; }
+.sandro-badge img { width: 100%; height: auto; display: block; }
+.sandro-badge .bt { position: absolute; left: 36.56%; white-space: nowrap; line-height: 1; }
+.sandro-badge .bt1 { top: 52.9%; font-size: 4.06cqw; font-weight: 700; color: #eef2f8; }
+.sandro-badge .bt2 { top: 69.6%; font-size: 3.75cqw; color: #a9b6cc; }

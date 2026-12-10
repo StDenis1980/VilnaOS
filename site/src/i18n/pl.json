@@ -211,5 +211,8 @@
   "ai_c2_h": "Działa bez internetu",
   "ai_c2_p": "Gdy model jest pobrany, Gloxi działa bez internetu, bez subskrypcji i bez opłat za każde zapytanie.",
   "ai_c3_h": "Chmura to Twój wybór",
-  "ai_c3_p": "Gloxi korzysta z chmury tylko wtedy, gdy ją włączysz i się zgodzisz."
+  "ai_c3_p": "Gloxi korzysta z chmury tylko wtedy, gdy ją włączysz i się zgodzisz.",
+  "sandro_badge_1": "Warstwa ochrony Vilna",
+  "sandro_badge_2": "Pyta, zanim coś zmieni",
+  "sandro_badge_alt": "Znak Sandro"
 }
