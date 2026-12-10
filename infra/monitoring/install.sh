@@ -25,12 +25,15 @@ install -d -m 0755 /etc/ntfy
 # also change the mode of a folder that exists, so it is 0755 here, not 0750.
 install -d -m 0755 /etc/caddy/sites
 install -m 0644 "$HERE/ntfy-server.yml" /etc/ntfy/server.yml
-install -m 0644 "$HERE/vilna-kuma.service" "$HERE/vilna-ntfy.service" /etc/systemd/system/
+install -m 0644 "$HERE/vilna-kuma.service" "$HERE/vilna-ntfy.service" "$HERE/vilna-pulse.service" "$HERE/vilna-pulse.timer" /etc/systemd/system/
+# The pulse address is a secret: an empty file, mode 0600, that the administrator fills.
+install -d -m 0700 /etc/vilna-monitoring
+[[ -e /etc/vilna-monitoring/pulse.conf ]] || install -m 0600 /dev/null /etc/vilna-monitoring/pulse.conf
 install -m 0644 "$HERE/monitor.caddy" /etc/caddy/sites/monitor.caddy
 install -m 0644 "$HERE/ntfy.caddy" /etc/caddy/sites/ntfy.caddy
 
 systemctl daemon-reload
-systemctl enable --now vilna-ntfy.service vilna-kuma.service
+systemctl enable --now vilna-ntfy.service vilna-kuma.service vilna-pulse.timer
 # Caddy's imports are read from its own folder; check as the user caddy would.
 (cd / && caddy validate --config /etc/caddy/Caddyfile)
 systemctl reload caddy
