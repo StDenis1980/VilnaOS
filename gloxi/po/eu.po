@@ -901,6 +901,10 @@ msgstr "Zer daukat gaur?"
 msgid "What's new in my mail?"
 msgstr "Zer berri dago nire postan?"
 
+#: src/gloxi/gui/cards.py
+msgid "You said no"
+msgstr "Ezetz esan duzu"
+
 #: src/gloxi/gui/controller.py
 msgid "Auto"
 msgstr "Automatikoa"
