@@ -86,6 +86,7 @@ const SIZES = [
     ['.vilna-widget-date', 11], ['.vilna-widget-heading-small', 11], ['.vilna-clock-row-time', 11],
     ['.vilna-widget-message', 10.5], ['.vilna-widget-field', 10.5], ['.vilna-widget-line', 9.5],
     ['.vilna-widget-title', 8],
+    ['.vilna-hw-name', 11], ['.vilna-hw-value', 10.5], ['.vilna-hw-sub', 8.5], ['.vilna-hw-attention-text', 9.5], ['.vilna-hw-attention-ask', 9],
 ];
 
 const SCHEMES = {

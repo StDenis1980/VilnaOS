@@ -1605,6 +1605,11 @@ msgstr "{n} man nepažįstamų failų lieka savo vietoje."
 msgid "{n} files are identical copies of others: they go to the folder Duplicates, not to the bin."
 msgstr "{n} failų yra identiškos kitų kopijos: jie keliauja į aplanką Duplicates, o ne į šiukšlinę."
 
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "{n} files changed a few minutes ago and stay where they are, in case they are still downloading: ask me again later."
+msgstr "{n} failų pasikeitė prieš kelias minutes ir lieka savo vietoje, nes gal dar siunčiami: paprašyk manęs vėliau dar kartą."
+
 #: src/gloxi/tools.py
 #, python-brace-format
 msgid "{what} (denied: {message})"

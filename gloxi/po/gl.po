@@ -1606,6 +1606,11 @@ msgstr "{n} ficheiros que non coñezo quedan onde están."
 msgid "{n} files are identical copies of others: they go to the folder Duplicates, not to the bin."
 msgstr "{n} ficheiros son copias idénticas doutros: van ao cartafol Duplicates, non ao lixo."
 
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "{n} files changed a few minutes ago and stay where they are, in case they are still downloading: ask me again later."
+msgstr "{n} ficheiros cambiaron hai uns minutos e quedan onde están, por se aínda se están descargando: pídemo outra vez máis tarde."
+
 #: src/gloxi/tools.py
 #, python-brace-format
 msgid "{what} (denied: {message})"

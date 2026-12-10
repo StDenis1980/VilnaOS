@@ -269,3 +269,11 @@ def test_a_path_spelled_another_way_is_still_in_the_allowed_folder(tmp_path):
     assert t._inside_roots(real / "a.pdf")
     assert t._inside_roots(link / "Downloads" / "Images" / "b.jpg")
     assert not t._inside_roots(tmp_path / "elsewhere" / "c.pdf")
+
+
+def test_files_left_because_they_are_fresh_are_not_hidden(setup):
+    sandro, t = setup()
+    sandro.plan["moves"] = []
+    sandro.plan["recent_files"] = 4
+    out = run(t)
+    assert "4" in out and "already tidy" not in out

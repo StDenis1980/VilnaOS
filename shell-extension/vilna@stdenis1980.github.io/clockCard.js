@@ -22,7 +22,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {
-    CLOCKS_APP, CLOCKS_BUS_NAME, CLOCKS_GROUP, CLOCKS_STATE_GROUP, FLATPAK_KEYFILE, clockState, nextAlarm,
+    CLOCKS_APP, CLOCKS_BUS_NAME, CLOCKS_GROUP, CLOCKS_STATE_GROUP, FLATPAK_KEYFILE, clockState, firstAlarm, nextAlarm, nextReminder, REMINDERS_FILE,
     whenKind, zoneRows,
 } from './lib/clockInfo.js';
 import {ACCENT} from './lib/widgetLook.js';
@@ -56,6 +56,7 @@ export class ClockCard {
         this._dir = dir;
         this._t = text;
         this._alarms = [];
+        this._gloxi = null;
         this._zones = [];
         this._clocksRunning = false;
 
@@ -80,6 +81,15 @@ export class ClockCard {
             this._monitorId = this._monitor.connect('changed', () => this._read());
         } catch (e) {
             console.warn(`Vilna clock: cannot watch the Clocks settings: ${e.message}`);
+        }
+        // Gloxi's reminders and alarms (vilna-mcp-reminders): one small file.
+        try {
+            this._remindersPath = GLib.build_filenamev([GLib.get_user_data_dir(), ...REMINDERS_FILE]);
+            this._remindersMonitor = Gio.File.new_for_path(this._remindersPath)
+                .monitor_file(Gio.FileMonitorFlags.NONE, null);
+            this._remindersMonitorId = this._remindersMonitor.connect('changed', () => this._read());
+        } catch (e) {
+            console.warn(`Vilna clock: cannot watch the Gloxi reminders: ${e.message}`);
         }
         // Clocks installed as a package (not a Flatpak) uses dconf.
         if (lookupSchema('org.gnome.clocks')) {
@@ -109,6 +119,11 @@ export class ClockCard {
         this._watchId = 0;
         this._settingsIds.forEach(id => this._settings.disconnect(id));
         this._settingsIds = [];
+        if (this._remindersMonitor) {
+            this._remindersMonitor.disconnect(this._remindersMonitorId);
+            this._remindersMonitor.cancel();
+            this._remindersMonitor = null;
+        }
         if (this._monitor) {
             this._monitor.disconnect(this._monitorId);
             this._monitor.cancel();
@@ -325,6 +340,15 @@ export class ClockCard {
             return this._clocksSettings?.get_value(key) ?? null;
         };
 
+        this._gloxi = null;
+        try {
+            const [ok, bytes] = Gio.File.new_for_path(this._remindersPath).load_contents(null);
+            if (ok)
+                this._gloxi = JSON.parse(new TextDecoder().decode(bytes));
+        } catch {
+            // No reminders yet, or a file that is not ours: nothing to show.
+        }
+
         const alarms = value('alarms');
         try {
             this._alarms = alarms?.recursiveUnpack() ?? [];
@@ -366,14 +390,15 @@ export class ClockCard {
             return;
         }
         const now = new Date();
-        const alarm = this._settings.get_boolean('clock-alarm') ? nextAlarm(this._alarms, now) : null;
+        const alarm = this._settings.get_boolean('clock-alarm')
+            ? firstAlarm(nextAlarm(this._alarms, now), nextReminder(this._gloxi, now)) : null;
         if (alarm) {
             const at = GLib.DateTime.new_from_unix_local(Math.floor(alarm.at.getTime() / 1000));
             const kind = whenKind(alarm.at, now);
             const when = kind === 'today' ? this._t.today : kind === 'tomorrow' ? this._t.tomorrow
                 : at.format(kind === 'week' ? '%A' : '%-d %B') ?? '';
             this._row('vilnaClockAlarm', 'alarm', this._hhmm(at), alarm.name ? `${when} · ${alarm.name}` : when);
-            if (!this._clocksRunning)
+            if (alarm.clocks && !this._clocksRunning)
                 this._extra.add_child(label(this._t.closed, 'vilna-widget-line vilna-clock-warning', {x_expand: true}));
         }
         if (this._settings.get_boolean('clock-zones')) {

@@ -83,6 +83,7 @@ def test_unfinished_recent_hidden_and_linked_files_stay(files, dl):
     plan = files.tidy_plan(str(dl))
     assert plan["moves"] == []
     assert len(plan["skipped"]) == 4
+    assert plan["recent_files"] == 1
 
 
 def test_move_is_undone_by_restore(files, dl):
