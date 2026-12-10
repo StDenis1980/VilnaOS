@@ -75,6 +75,7 @@ def test_a_clear_request_starts_it(text):
 @pytest.mark.parametrize(
     "text",
     ["Привіт", "Підсумуй цей лист", "Resumen del correo de hoy", "Summary of the book",
+     "Summary of my emails today", "Email digest",
      "Що таке дайджест тієї довгої статті яку я читав вчора ввечері на роботі"],
 )  # fmt: skip
 def test_other_requests_are_left_alone(text):
@@ -116,3 +117,27 @@ def test_unread_mail_is_a_count_without_senders_or_subjects():
     mail = {"total": 7, "messages": [{"uid": 1, "from": "Eve", "subject": "Secret plan"}]}
     out = told(Tools({"list_events": {"events": []}, "list_messages": mail}), "Morning briefing")
     assert "7" in out and "Eve" not in out and "Secret" not in out
+
+
+def test_the_calendar_is_read_last_so_mail_needs_no_extra_consent():
+    tools = Tools({"list_events": EVENTS, "list_messages": {"total": 1}})
+    told(tools, "Morning briefing")
+    names = [name for name, _ in tools.calls]
+    assert names.index("calendar_list_events") == len(names) - 1
+
+
+def test_a_short_spanish_request_is_answered_in_spanish():
+    out = told(Tools({"list_events": {"events": []}, "status": GOOD_BACKUP}), "Resumen de hoy")
+    assert SAY["es"]["no_events"] in out
+
+
+def test_a_program_that_is_not_there_is_said_not_skipped():
+    programs = {k: v for k, v in PROGRAMS.items() if k[0] != HARDWARE_TOOL}
+    out = told(Tools({"list_events": EVENTS, "status": GOOD_BACKUP}, programs), "Morning briefing")
+    assert SAY["en"]["partial"] in out
+
+
+def test_a_small_boot_partition_is_not_a_problem():
+    health = {"attention": [{"kind": "disk_almost_full", "mount": "/boot/efi", "free_gib": 0.1}]}
+    out = told(Tools({"list_events": EVENTS, "hardware_health": health}), "Morning briefing")
+    assert "/boot/efi" not in out

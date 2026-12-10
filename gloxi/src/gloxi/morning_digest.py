@@ -47,11 +47,14 @@ MAX_TITLE = 80
 LATE_DAYS = 2
 
 # (tool, operation, arguments) of each step.
+# The calendar goes last: its titles are other people's text, and Sandro asks
+# for a separate consent (with a warning about suspicious content) for a program
+# called after one has read such text.
 STEPS = (
-    (CALENDAR_TOOL, "list_events", {"period": "today"}),
     (BACKUP_TOOL, "status", {}),
     (HARDWARE_TOOL, "hardware_health", {}),
     (MAIL_TOOL, "list_messages", {"unread_only": True, "limit": 1}),
+    (CALENDAR_TOOL, "list_events", {"period": "today"}),
 )
 
 # Folded stems. A word like "digest" or "briefing" alone is enough; a plain
@@ -70,7 +73,22 @@ _TODAY = (
     "avui", "hoxe", "gaur", "hoje", "ранк", "morning", "manana", "rano$", "morgen", "matin",
     "mattina", "dimineata", "rytas", "rytoj", "mati$", "manha", "goiza",
 )  # fmt: skip
-_NOT_MINE = ("лист", "пошт", "mail", "correo", "poczt", "post$", "courriel", "posta")
+_NOT_MINE = (
+    "лист", "пошт", "mail", "email", "correo", "poczt", "post$", "courriel", "posta",
+)  # fmt: skip
+
+# Request words that give the language away (mail_flow.language reads "Resumen
+# de hoy" as German because of "de").
+_MARKERS: dict[str, tuple[str, ...]] = {
+    "es": ("resumen", "hoy$", "manana", "resum"),
+    "uk": ("сьогодн", "підсум", "огляд", "зведен", "ранк"),
+    "pl": ("dzis", "podsumow", "zestawien", "rano$"),
+    "de": ("heute", "zusammenfass", "ubersicht", "tagesubersicht"),
+    "fr": ("aujourd", "bilan", "matin"),
+    "it": ("oggi", "riepilog", "sintesi", "mattina"),
+    "pt": ("hoje", "sumario", "manha"),
+    "en": ("today", "summary", "overview", "briefing", "digest", "morning"),
+}
 
 
 def wants(tools: FileTools, text: str) -> bool:
@@ -313,6 +331,10 @@ WHY: dict[str, str] = {
 
 
 def _lang(text: str, ui_lang: str | None) -> str:
+    folded = _folded_words(text)
+    for code, stems in _MARKERS.items():
+        if any(_has(folded, stem) for stem in stems):
+            return code
     lang = mail_flow.language(text)
     return lang if lang in SAY else (ui_lang if ui_lang in SAY else "en")
 
@@ -344,6 +366,7 @@ class MorningDigest:
         for tool, operation, arguments in STEPS:
             name = self.tools.function_for(tool, operation)
             if not name:
+                missed = True  # a program that is off or not installed: say so, once
                 continue
             raw = json.dumps({**arguments, "reason": reason}, ensure_ascii=False)
             outcome = self.tools.call(name, raw, user_turn=self.user_turn)
@@ -417,6 +440,9 @@ def _health(health: Any, say: dict[str, str]) -> list[str]:
         if not isinstance(item, dict):
             continue
         kind = item.get("kind")
+        mount = str(item.get("mount", ""))
+        if kind == "disk_almost_full" and mount.startswith("/boot"):
+            continue  # the boot partitions are small by design
         if kind == "disk_almost_full":
             lines.append(
                 say["disk"].format(
