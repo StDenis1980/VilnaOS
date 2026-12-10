@@ -869,6 +869,9 @@ msgstr "Gloxik karpeta bat ordenatzeko plana egin du"
 msgid "Gloxi moved files into folders"
 msgstr "Gloxik fitxategiak karpetetara eraman ditu"
 
+msgid "Let Gloxi work in the folder {folder}"
+msgstr "Utzi Gloxiri {folder} karpetan lan egiten"
+
 msgid "See which VPNs this computer can connect and which are connected"
 msgstr "Ikusi ordenagailu honek zein VPN konekta ditzakeen eta zein dauden konektatuta"
 

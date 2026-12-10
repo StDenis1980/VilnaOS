@@ -590,6 +590,9 @@ def main(argv: list[str] | None = None) -> int:
         )
         if tools:
             stack.callback(tools.close)
+            if sandro:
+                # Asking for a folder (Downloads): Sandro asks in the terminal, then restarts.
+                tools.restart_sandro = sandro.restart
         conversation = Conversation(
             router,
             settings.system_prompt,

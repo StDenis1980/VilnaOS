@@ -25,8 +25,8 @@ Nothing here holds a password or token. They are made by hand on the server.
    with a 10 minute period and 10 minute grace; in Kuma add a "Push" style heartbeat
    to it every 5 minutes. The restic timer of the Axarnet VPS and the iapc backup task
    ping their own checks the same way (stage 2).
-6. Pin the images: copy the digests the script prints into `IMAGE=` of both units and
-   run `sudo systemctl daemon-reload && sudo systemctl restart vilna-kuma vilna-ntfy`.
+6. The images are pinned by digest in the units; to update, pull the new tag, check it,
+   and change the digest in a PR.
 
 ## Quiet time
 

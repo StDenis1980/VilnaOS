@@ -868,6 +868,9 @@ msgstr "Gloxi suplanavo aplanko tvarkymą"
 msgid "Gloxi moved files into folders"
 msgstr "Gloxi perkėlė failus į aplankus"
 
+msgid "Let Gloxi work in the folder {folder}"
+msgstr "Leisti Gloxi dirbti aplanke {folder}"
+
 msgid "See which VPNs this computer can connect and which are connected"
 msgstr "Pamatyti, kokius VPN gali prijungti šis kompiuteris ir kurie prijungti"
 

@@ -1498,8 +1498,24 @@ msgid "Gloxi moves the files of the Downloads folder into folders by kind"
 msgstr "Gloxi přesouvá soubory ze složky Stažené do složek podle typu"
 
 #: src/gloxi/tidy_flow.py
+msgid "Gloxi needs the Downloads folder to tidy it up"
+msgstr "Gloxi potřebuje složku Stažené, aby ji uklidil"
+
+#: src/gloxi/tidy_flow.py
+msgid "I cannot see your Downloads folder yet. I will ask for it: if a window opens, choose the folder, and then Sandro asks you to confirm. Nothing is read before you agree."
+msgstr "Tvou složku Stažené zatím nevidím. Požádám o přístup: pokud se otevře okno, vyber složku a potom tě Sandro požádá o potvrzení. Dokud nesouhlasíš, nic se nečte."
+
+#: src/gloxi/tidy_flow.py
+msgid "I cannot tidy folders yet: the file tool is not ready."
+msgstr "Zatím neumím uklízet složky: nástroj pro soubory není připravený."
+
+#: src/gloxi/tidy_flow.py
 msgid "I could not find your Downloads folder."
 msgstr "Nenašel jsem tvou složku Stažené."
+
+#: src/gloxi/tidy_flow.py
+msgid "I could not get access to the Downloads folder. You can add it yourself with the folder button in the window title."
+msgstr "Nepodařilo se mi získat přístup ke složce Stažené. Můžeš ji přidat sám tlačítkem se složkou v záhlaví okna."
 
 #: src/gloxi/tidy_flow.py
 msgid "I will ask you to confirm before anything moves."
@@ -1509,6 +1525,18 @@ msgstr "Než cokoli přesunu, požádám tě o potvrzení."
 #, python-brace-format
 msgid "In Downloads I can sort {n} files into folders by kind: {kinds}."
 msgstr "Ve Stažených mohu roztřídit {n} souborů do složek podle typu: {kinds}."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was changed: nobody answered the question about Downloads in time."
+msgstr "Nic se nezměnilo: nikdo včas neodpověděl na otázku o složce Stažené."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was changed: the folder you chose is not the Downloads folder."
+msgstr "Nic se nezměnilo: vybraná složka není složka Stažené."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was changed: you did not give me access to the Downloads folder."
+msgstr "Nic se nezměnilo: nedal jsi mi přístup ke složce Stažené."
 
 #: src/gloxi/tidy_flow.py
 msgid "Nothing was moved, as you said."
@@ -1534,6 +1562,10 @@ msgstr "Souborů bylo víc, než se vejde najednou: požádej mě znovu o zbytek
 #, python-brace-format
 msgid "These installers are old: {names}. I only sorted them into Installers and deleted nothing; if you no longer need them, tell me and I will ask you before deleting."
 msgstr "Tyto instalátory jsou staré: {names}. Jen jsem je roztřídil do Installers a nic jsem nesmazal; pokud je už nepotřebuješ, řekni a před smazáním se zeptám."
+
+#: src/gloxi/tidy_flow.py
+msgid "You allowed the Downloads folder, but Sandro has to be restarted before I can use it: restart Gloxi and ask me again."
+msgstr "Povolil jsi složku Stažené, ale Sandro je třeba restartovat, než ji budu moci používat: restartuj Gloxi a požádej mě znovu."
 
 #: src/gloxi/tidy_flow.py
 msgid "Your Downloads folder is already tidy: there is nothing I would move."

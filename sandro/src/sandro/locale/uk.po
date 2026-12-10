@@ -868,6 +868,9 @@ msgstr "Gloxi склав план, як прибрати в теці"
 msgid "Gloxi moved files into folders"
 msgstr "Gloxi розклав файли по теках"
 
+msgid "Let Gloxi work in the folder {folder}"
+msgstr "Дозволити Gloxi працювати в теці {folder}"
+
 msgid "See which VPNs this computer can connect and which are connected"
 msgstr "Побачити, які VPN можна підключити на цьому комп'ютері і які підключені"
 
