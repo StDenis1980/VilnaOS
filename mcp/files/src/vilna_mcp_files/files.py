@@ -307,6 +307,7 @@ class Files:
         dir_fd = self._open_dir(folder)
         now = self.clock()
         files, skipped, taken_top, subfolders = [], [], set(), {}
+        recent = 0
         try:
             with os.scandir(dir_fd) as it:
                 for i, entry in enumerate(it):
@@ -330,6 +331,7 @@ class Files:
                     elif tidy.is_partial(name):
                         skipped.append({"name": name, "why": "an unfinished download"})
                     elif now - st.st_mtime < RECENT_SECONDS:
+                        recent += 1
                         skipped.append({"name": name, "why": "changed in the last minutes"})
                     else:
                         files.append((name, st))
@@ -400,6 +402,7 @@ class Files:
             "duplicates": out_duplicates,
             "old_installers": old,
             "left_in_place": left,
+            "recent_files": recent,
             "skipped": skipped[:50],
             "deletes": 0,
         }

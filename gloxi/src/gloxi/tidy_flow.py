@@ -171,8 +171,12 @@ class TidyFlow:
             yield self._not_done(outcome)
             return
         moves = [m for m in plan["moves"] if _is_move(m)]
+        recent = _count(plan.get("recent_files"))
         if not moves:
-            yield _("Your Downloads folder is already tidy: there is nothing I would move.")
+            if recent:
+                yield self._recent(recent)
+            else:
+                yield _("Your Downloads folder is already tidy: there is nothing I would move.")
             yield self._old_installers(plan)
             return
         yield self._describe(plan, moves)
@@ -215,7 +219,17 @@ class TidyFlow:
                 "{n} files are identical copies of others: they go to the folder Duplicates, "
                 "not to the bin."
             ).format(n=sum(len(d.get("copies", [])) for d in dups if isinstance(d, dict)))
+        recent = _count(plan.get("recent_files"))
+        if recent:
+            out += " " + self._recent(recent)
         return out + " " + _("I will ask you to confirm before anything moves.")
+
+    @staticmethod
+    def _recent(n: int) -> str:
+        return _(
+            "{n} files changed a few minutes ago and stay where they are, in case they are "
+            "still downloading: ask me again later."
+        ).format(n=n)
 
     @staticmethod
     def _old_installers(plan: dict) -> str:

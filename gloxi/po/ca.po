@@ -1574,6 +1574,11 @@ msgstr "{n} fitxers que no conec es queden on són."
 msgid "{n} files are identical copies of others: they go to the folder Duplicates, not to the bin."
 msgstr "{n} fitxers són còpies idèntiques d'altres: van a la carpeta Duplicates, no a la paperera."
 
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "{n} files changed a few minutes ago and stay where they are, in case they are still downloading: ask me again later."
+msgstr "{n} fitxers han canviat fa uns minuts i es queden on són, per si encara s'estan baixant: torna-m'ho a demanar més tard."
+
 #: src/gloxi/tools.py
 #, python-brace-format
 msgid "{what} (denied: {message})"

@@ -145,3 +145,11 @@ def test_the_folder_comes_from_the_users_dirs(tmp_path):
     (tmp_path / ".config/user-dirs.dirs").write_text('XDG_DOWNLOAD_DIR="$HOME/Prenosi"\n')
     assert tidy_flow.download_dir(tmp_path) == tmp_path / "Prenosi"
     assert tidy_flow.download_dir(tmp_path / "nobody") == tmp_path / "nobody" / "Downloads"
+
+
+def test_files_left_because_they_are_fresh_are_not_hidden(setup):
+    sandro, t = setup()
+    sandro.plan["moves"] = []
+    sandro.plan["recent_files"] = 4
+    out = run(t)
+    assert "4" in out and "already tidy" not in out
