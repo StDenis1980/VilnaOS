@@ -499,8 +499,14 @@ msgstr "Gorde mezu bat zirriborro gisa, bidali gabe"
 msgid "Send a message"
 msgstr "Bidali mezu bat"
 
-msgid "Remove a draft Gloxi saved"
-msgstr "Kendu Gloxik gordetako zirriborro bat"
+msgid "Mark a message read or unread, starred or not"
+msgstr "Mezu bat irakurri edo irakurri gabe, izarrarekin edo gabe markatu"
+
+msgid "Move a message to the archive, bin, spam or another folder"
+msgstr "Mezu bat artxibora, zakarrontzira, spamera edo beste karpeta batera eraman"
+
+msgid "Undo a draft, a move or a mark Gloxi made"
+msgstr "Gloxik egindako zirriborro, mugimendu edo marka bat desegin"
 
 msgid "See whether Gloxi may reach the internet"
 msgstr "Ikusi Gloxi internetera irten daitekeen"

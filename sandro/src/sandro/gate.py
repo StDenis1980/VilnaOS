@@ -529,7 +529,7 @@ class Gate:
             raises=a.raises,
             taint_sources=tuple(session.taint_sources),
             choices=(Answer.ONCE,) if exact else choices_for(a.level, a.in_bounds),
-            content=dict(request.arguments) if exact else None,
+            content=dict(request.arguments) if exact or a.operation.show_arguments else None,
         )
         with self._ask_lock:
             started = time.monotonic()

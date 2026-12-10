@@ -498,8 +498,14 @@ msgstr "Guardar un mensaje como borrador sin enviarlo"
 msgid "Send a message"
 msgstr "Enviar un mensaje"
 
-msgid "Remove a draft Gloxi saved"
-msgstr "Quitar un borrador que guardó Gloxi"
+msgid "Mark a message read or unread, starred or not"
+msgstr "Marcar un mensaje como leído o no leído, con estrella o sin ella"
+
+msgid "Move a message to the archive, bin, spam or another folder"
+msgstr "Mover un mensaje al archivo, la papelera, el spam u otra carpeta"
+
+msgid "Undo a draft, a move or a mark Gloxi made"
+msgstr "Deshacer un borrador, un movimiento o una marca de Gloxi"
 
 msgid "See whether Gloxi may reach the internet"
 msgstr "Ver si Gloxi puede salir a internet"

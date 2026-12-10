@@ -498,8 +498,14 @@ msgstr "Enregistrer un message comme brouillon sans l’envoyer"
 msgid "Send a message"
 msgstr "Envoyer un message"
 
-msgid "Remove a draft Gloxi saved"
-msgstr "Retirer un brouillon enregistré par Gloxi"
+msgid "Mark a message read or unread, starred or not"
+msgstr "Marquer un message comme lu ou non lu, avec ou sans étoile"
+
+msgid "Move a message to the archive, bin, spam or another folder"
+msgstr "Déplacer un message vers les archives, la corbeille, les indésirables ou un autre dossier"
+
+msgid "Undo a draft, a move or a mark Gloxi made"
+msgstr "Annuler un brouillon, un déplacement ou un marquage fait par Gloxi"
 
 msgid "See whether Gloxi may reach the internet"
 msgstr "Voir si Gloxi peut accéder à Internet"

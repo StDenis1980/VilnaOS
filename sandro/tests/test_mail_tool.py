@@ -66,6 +66,8 @@ def test_levels_and_no_module_for_sandro_lite():
         "read_message": Level.R1,
         "save_draft": Level.R2,
         "send": Level.R4,
+        "move_message": Level.R2,
+        "mark_message": Level.R2,
         "restore": Level.R2,
     }
     assert m.operation("send").egress
@@ -125,3 +127,22 @@ def test_mail_that_gives_orders_puts_writing_out_of_sandro_lite(gate):
         text="all of them",
     )
     assert (out.code, out.level) == ("denied_level", Level.R4)
+
+
+def test_the_window_for_a_move_names_the_email(gate):
+    g, confirmer = gate
+    s = SessionState()
+    found = call(g, "search_messages", s, query="lunch").result["messages"]
+    uid = found[0]["uid"]
+    out = call(
+        g,
+        "move_message",
+        s,
+        account=ME,
+        uid=uid,
+        to="archive",
+        label="Marta <marta@example.com>: Lunch on Friday?",
+    )
+    assert out.code == "allowed", out.message
+    q = confirmer.questions[-1]
+    assert q.content["label"].endswith("Lunch on Friday?") and q.content["uid"] == uid

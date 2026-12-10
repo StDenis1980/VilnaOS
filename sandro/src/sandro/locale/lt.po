@@ -498,8 +498,14 @@ msgstr "Išsaugoti laišką kaip juodraštį jo nesiunčiant"
 msgid "Send a message"
 msgstr "Išsiųsti laišką"
 
-msgid "Remove a draft Gloxi saved"
-msgstr "Pašalinti juodraštį, kurį išsaugojo Gloxi"
+msgid "Mark a message read or unread, starred or not"
+msgstr "Pažymėti laišką kaip perskaitytą ar neperskaitytą, su žvaigždute ar be"
+
+msgid "Move a message to the archive, bin, spam or another folder"
+msgstr "Perkelti laišką į archyvą, šiukšlių dėžę, šlamštą ar kitą aplanką"
+
+msgid "Undo a draft, a move or a mark Gloxi made"
+msgstr "Atšaukti Gloxi sukurtą juodraštį, perkėlimą ar žymėjimą"
 
 msgid "See whether Gloxi may reach the internet"
 msgstr "Pažiūrėti, ar Gloxi gali jungtis prie interneto"
