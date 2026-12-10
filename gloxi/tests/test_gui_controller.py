@@ -460,3 +460,17 @@ def test_without_a_model_the_answer_says_why_after_a_no():
     ctl.submit("hola")
     # Said in the chat itself, not in a toast that disappears.
     assert "no language model" in view.answer()
+
+
+def test_the_speed_test_waits_until_the_model_is_idle(tmp_path, monkeypatch):
+    from gloxi import upgrade
+
+    busy = [True, True, False]
+    seen = []
+    setup, _view = _setup(tmp_path, True, [])
+    monkeypatch.setattr("gloxi.gui.controller.time.sleep", lambda s: seen.append(s))
+    setup.model_busy = lambda: busy.pop(0) if busy else False
+    monkeypatch.setattr(upgrade, "needs_test", lambda p, ram: True)
+    monkeypatch.setattr(setup, "measure", lambda url: (_ for _ in ()).throw(ValueError("x")))
+    setup.begin()
+    assert busy == []  # it asked until the model was free, then ran the test

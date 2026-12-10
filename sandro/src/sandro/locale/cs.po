@@ -868,6 +868,9 @@ msgstr "Gloxi naplánoval úklid složky"
 msgid "Gloxi moved files into folders"
 msgstr "Gloxi přesunul soubory do složek"
 
+msgid "Let Gloxi work in the folder {folder}"
+msgstr "Nechat Gloxi pracovat ve složce {folder}"
+
 msgid "See which VPNs this computer can connect and which are connected"
 msgstr "Zobrazit, které VPN může tento počítač připojit a které jsou připojené"
 
@@ -885,3 +888,6 @@ msgstr "Gloxi připojil VPN"
 
 msgid "Gloxi disconnected a VPN"
 msgstr "Gloxi odpojil VPN"
+
+msgid "Undo action {action_id}"
+msgstr "Vrátit akci {action_id}"

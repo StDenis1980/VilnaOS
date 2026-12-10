@@ -25,7 +25,7 @@ from pathlib import Path
 from typing import Any
 
 from gloxi.i18n import N_
-from gloxi.tools import FileTools, ToolOutcome, _folded_words, _has, plain_line
+from gloxi.tools import FileTools, FolderAnswer, ToolOutcome, _folded_words, _has, plain_line
 
 # Starts of words (folded: lower case, no accents) that say "tidy / sort / clean".
 TIDY_STEMS = (
@@ -100,13 +100,16 @@ DOWNLOAD_STEMS = (
 
 def wants(tools: FileTools, text: str) -> bool:
     """A message that asks to tidy the Downloads folder, in any of the main
-    languages, when Sandro lists the operations the steps need."""
+    languages, when Sandro lists the operations the steps need, or when no folder is
+    allowed yet and Sandro can be asked for Downloads."""
     folded = _folded_words(text)
     if not (
         any(_has(folded, s) for s in TIDY_STEMS) and any(_has(folded, s) for s in DOWNLOAD_STEMS)
     ):
         return False
-    return tools.flow_ready("tidy_plan", "move")
+    if tools.flow_ready("tidy_plan", "move"):
+        return True
+    return not tools.roots and tools.can_ask_folder()
 
 
 def download_dir(home: Path | None) -> Path:
@@ -123,6 +126,26 @@ def download_dir(home: Path | None) -> Path:
         if candidate.is_absolute() and candidate != home:
             return candidate
     return home / "Downloads"
+
+
+# The documents portal path of a folder the person picked in a sandbox:
+# /run/user/1000/doc/3f9a1c/Downloads.
+_PORTAL = re.compile(r"^/run/user/\d+/doc/(?:by-app/[^/]+/)?[0-9a-fA-F]+/[^/]+$")
+
+
+def allowed_downloads(tools: FileTools, wanted: Path) -> Path | None:
+    """The allowed folder that is the person's Downloads, if there is one.
+
+    In the sandbox the folder the person picked has a portal path, not the real
+    one; it counts when it is called the same.
+    """
+    for root in tools.roots:
+        if wanted == root or wanted.is_relative_to(root):
+            return wanted
+    for root in tools.roots:
+        if _PORTAL.match(str(root)) and root.name.casefold() == wanted.name.casefold():
+            return root
+    return None
 
 
 KINDS = {
@@ -155,8 +178,58 @@ class TidyFlow:
             self.on_tool(outcome)
         return outcome
 
+    def _get_access(self, wanted: Path) -> Iterator[str | Path]:
+        """Ask the person to let Gloxi work in Downloads; the last item is the folder, or none."""
+        yield (
+            _(
+                "I cannot see your Downloads folder yet. I will ask for it: if a window opens, "
+                "choose the folder, and then Sandro asks you to confirm. Nothing is read before "
+                "you agree."
+            )
+            + "\n\n"
+        )
+        answer = self.tools.ask_folder(
+            wanted, _("Gloxi needs the Downloads folder to tidy it up"), name=wanted.name
+        )
+        if answer.code == "done" and answer.folder is not None:
+            yield answer.folder
+            return
+        yield self._no_access(answer)
+
+    @staticmethod
+    def _no_access(answer: FolderAnswer) -> str:
+        if answer.code == "denied_user":
+            return _("Nothing was changed: you did not give me access to the Downloads folder.")
+        if answer.code == "denied_timeout":
+            return _("Nothing was changed: nobody answered the question about Downloads in time.")
+        if answer.code == "other_folder":
+            return _("Nothing was changed: the folder you chose is not the Downloads folder.")
+        if answer.code == "restart":
+            return _(
+                "You allowed the Downloads folder, but Sandro has to be restarted before I can "
+                "use it: restart Gloxi and ask me again."
+            )
+        return _(
+            "I could not get access to the Downloads folder. You can add it yourself with the "
+            "folder button in the window title."
+        )
+
     def run(self, text: str) -> Iterator[str]:
-        folder = download_dir(self.tools.home)
+        wanted = download_dir(self.tools.home)
+        folder = allowed_downloads(self.tools, wanted)
+        if folder is None:
+            granted: Path | None = None
+            for piece in self._get_access(wanted):
+                if isinstance(piece, Path):
+                    granted = piece
+                else:
+                    yield piece
+            if granted is None:
+                return
+            folder = allowed_downloads(self.tools, wanted) or granted
+            if not self.tools.flow_ready("tidy_plan", "move"):
+                yield _("I cannot tidy folders yet: the file tool is not ready.")
+                return
         if not folder.is_dir():
             yield _("I could not find your Downloads folder.")
             return

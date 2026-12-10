@@ -269,6 +269,11 @@ class Conversation:
     def share_history_with_cloud(self) -> None:
         self.cloud_from = 0
 
+    @property
+    def busy(self) -> bool:
+        """True while the local model answers a message or warms up."""
+        return self._model_lock.locked()
+
     def warm(self) -> bool:
         """Have the local model read the system prompt and the functions in advance.
 

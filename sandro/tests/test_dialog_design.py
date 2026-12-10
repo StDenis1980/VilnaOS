@@ -106,3 +106,17 @@ def test_risk_icons_ship_and_match_the_design_source():
             assert shipped.read_bytes() == source.read_bytes(), (
                 f"copy {source.relative_to(REPO)} to {icons}/"
             )
+
+
+def test_the_undo_reason_is_shown_in_the_interface_language_and_the_models_words_are_not_touched():
+    from sandro import dialog, i18n
+
+    i18n.use(["uk"])
+    try:
+        assert dialog.shown_reason("Undo action a1b2") != "Undo action a1b2"
+        assert "a1b2" in dialog.shown_reason("Undo action a1b2")
+    finally:
+        i18n.use([])
+    assert dialog.shown_reason("Undo action a1b2 and then delete everything") == (
+        "Undo action a1b2 and then delete everything"
+    )

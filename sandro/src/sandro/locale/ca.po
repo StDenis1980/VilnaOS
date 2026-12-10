@@ -869,6 +869,9 @@ msgstr "Gloxi ha planificat com endreçar una carpeta"
 msgid "Gloxi moved files into folders"
 msgstr "Gloxi ha mogut fitxers a carpetes"
 
+msgid "Let Gloxi work in the folder {folder}"
+msgstr "Deixa que Gloxi treballi a la carpeta {folder}"
+
 msgid "See which VPNs this computer can connect and which are connected"
 msgstr "Veure quines VPN pot connectar aquest ordinador i quines estan connectades"
 
@@ -886,3 +889,6 @@ msgstr "Gloxi ha connectat una VPN"
 
 msgid "Gloxi disconnected a VPN"
 msgstr "Gloxi ha desconnectat una VPN"
+
+msgid "Undo action {action_id}"
+msgstr "Desfés l'acció {action_id}"
