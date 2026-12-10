@@ -17,8 +17,13 @@ for name in monitor ntfy; do
   fi
 done
 
-apt-get install -y --no-install-recommends podman caddy curl ca-certificates
-install -d -m 0750 /var/lib/vilna-monitoring/kuma /var/lib/vilna-monitoring/ntfy /etc/ntfy /etc/caddy/sites
+# nftables: netavark (the network of podman) needs the nft program.
+apt-get install -y --no-install-recommends podman nftables caddy curl ca-certificates
+install -d -m 0750 /var/lib/vilna-monitoring/kuma /var/lib/vilna-monitoring/ntfy
+install -d -m 0755 /etc/ntfy
+# Caddy runs as its own user and must read this folder; `install -d -m` would
+# also change the mode of a folder that exists, so it is 0755 here, not 0750.
+install -d -m 0755 /etc/caddy/sites
 install -m 0644 "$HERE/ntfy-server.yml" /etc/ntfy/server.yml
 install -m 0644 "$HERE/vilna-kuma.service" "$HERE/vilna-ntfy.service" /etc/systemd/system/
 install -m 0644 "$HERE/monitor.caddy" /etc/caddy/sites/monitor.caddy
@@ -26,11 +31,18 @@ install -m 0644 "$HERE/ntfy.caddy" /etc/caddy/sites/ntfy.caddy
 
 systemctl daemon-reload
 systemctl enable --now vilna-ntfy.service vilna-kuma.service
-caddy validate --config /etc/caddy/Caddyfile
+# Caddy's imports are read from its own folder; check as the user caddy would.
+(cd / && caddy validate --config /etc/caddy/Caddyfile)
 systemctl reload caddy
 
+echo "Waiting for the services (the first start pulls the images)..."
+for i in $(seq 1 60); do
+  if curl -fsS http://127.0.0.1:8088/v1/health >/dev/null 2>&1 && curl -fsSI http://127.0.0.1:3001 >/dev/null 2>&1; then ok=1; break; fi
+  sleep 5
+done
+[[ "${ok:-0}" = 1 ]] || echo "WARNING: ntfy or Kuma did not answer in 5 minutes: journalctl -u vilna-ntfy -u vilna-kuma" >&2
 echo
-echo "Image digests to pin in vilna-kuma.service and vilna-ntfy.service:"
+echo "Image digests (the units pin them as image@sha256:...):"
 podman images --digests --format '{{.Repository}} {{.Digest}}' | grep -E 'uptime-kuma|ntfy' || true
 echo
 echo "Next (README.md): create the ntfy user, then open https://monitor.vilnaos.com."
