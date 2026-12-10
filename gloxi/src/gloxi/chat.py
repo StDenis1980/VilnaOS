@@ -364,7 +364,9 @@ class Conversation:
                 parts.append(piece)
                 yield piece
             self.history.append(pending)
-            self.history.append({"role": "assistant", "content": "".join(parts)})
+            # The model's next turn also gets the uids, which the person's text leaves out.
+            told = "".join(parts) + (f"\n\n{digest.listing}" if digest.listing else "")
+            self.history.append({"role": "assistant", "content": told})
             return
         if tools and mail_flow.wants(tools, text):
             # Milestone В3 as fixed steps: the model only reads and writes.

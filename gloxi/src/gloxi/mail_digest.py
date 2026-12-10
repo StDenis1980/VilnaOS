@@ -236,6 +236,9 @@ class MailDigest:
         self.complete = complete
         self.user_turn = user_turn
         self.on_tool = on_tool
+        # For the model's next turn, not for the person: which uid is which email, so a
+        # request to move or mark one does not make the model guess a number.
+        self.listing = ""
 
     def run(self, text: str) -> Iterator[str]:
         lang = language(text)
@@ -263,6 +266,12 @@ class MailDigest:
             return
         total = result.get("total")
         n = total if isinstance(total, int) and total >= len(found) else len(found)
+        folder = result.get("folder") if isinstance(result.get("folder"), str) else "INBOX"
+        account = result.get("account") if isinstance(result.get("account"), str) else ""
+        self.listing = (
+            f"[Emails shown above, account {account or '?'}, folder {folder}; "
+            "uid: sender: subject]\n" + "\n".join(f"{m['uid']}: {_line(m)}" for m in found)
+        )
         lines = [say["head"].format(n=n)] + [f"• {_line(m)}" for m in found]
         needs = self._needs_reply(found, listing)
         if needs:

@@ -149,3 +149,13 @@ def test_a_move_after_the_listing_uses_the_listed_account():
     tools.call(move, '{"uid": 41, "to": "archive", "account": "Marta", "reason": "x"}', user_turn=1)
     sent = [c for c in box.calls if c["operation"] == "move_message"][0]["arguments"]
     assert sent["account"] != "Marta" and "@" in sent["account"]
+
+
+def test_the_next_turn_knows_which_uid_is_which_email():
+    box = make_box()
+    server = ScriptedLlamaServer('{"uids": []}', "ok")
+    conv = conversation(server, tools_for(box))
+    shown = ask(conv, STARTER["en"])
+    assert "41:" not in shown  # the person's text carries no uids
+    told = [m for m in conv.history if m.get("role") == "assistant"][-1]["content"]
+    assert "41: " in told and "Marta" in told
