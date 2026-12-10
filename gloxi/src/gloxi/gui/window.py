@@ -928,8 +928,10 @@ class ChatWindow(Adw.ApplicationWindow):
             self._folder_rows.append(row)
 
     def _stop_sharing(self, folder: Path) -> None:
-        """Sandro forgets the folder; the portal's own grant can only be taken back from outside."""
+        """Sandro forgets the folder; in the sandbox it takes back the portal's access too."""
         folders = remove_folder(folder)
+        if self.tools is not None and in_flatpak():
+            threading.Thread(target=self.tools.release_folder, args=(folder,), daemon=True).start()
         self._apply(folders)
 
     def _on_add_folder(self, *_args) -> None:

@@ -47,12 +47,17 @@ class Scripted(FakeSandro):
         self.move_answer = move_answer
         self.asked_folders = []
         self.folder_answer = {"code": "done", "restart_needed": True}
+        self.released: list[str] = []
 
     def allow_folder(self, path, reason=""):
         self.asked_folders.append((path, reason))
         if isinstance(self.folder_answer, Exception):
             raise self.folder_answer
         return self.folder_answer
+
+    def release_folder(self, path):
+        self.released.append(path)
+        return {"path": path, "forgotten": True, "portal_released": True}
 
     def request_action(self, **kw):
         self.calls.append(kw)
@@ -277,3 +282,22 @@ def test_files_left_because_they_are_fresh_are_not_hidden(setup):
     sandro.plan["recent_files"] = 4
     out = run(t)
     assert "4" in out and "already tidy" not in out
+
+
+def test_a_folder_the_person_refused_is_released_by_sandro_not_by_gloxi(tmp_path):
+    (tmp_path / "Downloads").mkdir()
+    sandro = Scripted(tmp_path)
+    t = FileTools(Connector(sandro), [], home=tmp_path)
+    t.folder_picker = lambda wanted: tmp_path / "Downloads"
+    sandro.folder_answer = {"code": "denied_user", "restart_needed": False}
+    assert t.ask_folder(tmp_path / "Downloads", "x", name="Downloads").code == "denied_user"
+    assert sandro.released == [str(tmp_path / "Downloads")]
+    sandro.released.clear()
+    t.folder_picker = lambda wanted: tmp_path / "Other"
+    assert t.ask_folder(tmp_path / "Downloads", "x", name="Downloads").code == "other_folder"
+    assert sandro.released == [str(tmp_path / "Other")]
+    sandro.released.clear()
+    sandro.folder_answer = {"code": "done", "restart_needed": False}
+    t.folder_picker = lambda wanted: tmp_path / "Downloads"
+    assert t.ask_folder(tmp_path / "Downloads", "x", name="Downloads").code == "done"
+    assert sandro.released == []

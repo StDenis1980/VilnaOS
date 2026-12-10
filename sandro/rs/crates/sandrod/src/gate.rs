@@ -725,6 +725,22 @@ impl Gate {
         Ok(json!({"path": folder, "code": "done", "already": false, "restart_needed": true}))
     }
 
+    /// `sandro.release_folder`: forget a folder and take the portal's access
+    /// back. Only lessens what Gloxi reaches, so it asks nothing.
+    pub fn release_folder(&self, path: &str) -> Result<Value, String> {
+        if path.is_empty() || path.len() > 4096 || !path.starts_with('/') || path.contains('\0') {
+            return Err("'path' must be an absolute folder".into());
+        }
+        let forgotten = self.folders.remove(Path::new(path))?;
+        let released = crate::folders::release_portal(path);
+        if forgotten {
+            self.journal
+                .append("folder", json!({"folder": path, "allowed": false}), None)
+                .map_err(|e| e.0)?;
+        }
+        Ok(json!({"path": path, "forgotten": forgotten, "portal_released": released}))
+    }
+
     #[cfg(test)]
     pub fn available_tools(&self) -> Value {
         self.listing()["tools"].clone()
@@ -2022,6 +2038,20 @@ pub(crate) mod tests {
         }
         assert!(asked.0.lock().expect("asked").is_empty());
         assert!(!g.config.folders_path().exists());
+    }
+
+    #[test]
+    fn releasing_a_folder_forgets_it_and_refuses_a_relative_path() {
+        let (g, _asked, downloads) = folder_gate("folder-release", Answer::Once);
+        g.allow_folder(&downloads.display().to_string(), "tidy up")
+            .expect("asked");
+        let out = g
+            .release_folder(&downloads.display().to_string())
+            .expect("released");
+        assert_eq!(out["forgotten"], true);
+        assert_eq!(out["portal_released"], false); // not a portal folder
+        assert!(g.folders.folders().is_empty());
+        assert!(g.release_folder("Downloads").is_err());
     }
 
     #[test]

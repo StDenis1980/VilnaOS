@@ -86,3 +86,22 @@ def test_a_folder_that_is_never_offered_is_an_error_and_nobody_is_asked(with_age
         assert not (h.state / "sandro" / "folders.json").exists()
     finally:
         c.close()
+
+
+def test_releasing_a_folder_forgets_it_and_needs_no_question(with_agent):
+    h, agent = with_agent
+    downloads = home_of(h) / "Downloads"
+    downloads.mkdir()
+    agent.answer("once")
+    c = open_client(h)
+    try:
+        c.call("sandro.allow_folder", {"path": str(downloads)})
+        out = c.call("sandro.release_folder", {"path": str(downloads)})["result"]
+        assert (out["forgotten"], out["portal_released"]) == (True, False), out
+        kept = json.loads((h.state / "sandro" / "folders.json").read_text(encoding="utf-8"))
+        assert kept["folders"] == []
+        assert len(agent.questions()) == 1  # only the earlier allow asked
+        for bad in ({}, {"path": "Downloads"}, {"path": 5}):
+            assert c.call("sandro.release_folder", bad)["error"]["code"] == -32602
+    finally:
+        c.close()

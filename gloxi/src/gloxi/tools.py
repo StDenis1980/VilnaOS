@@ -26,6 +26,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import sys
 import tomllib
 import unicodedata
 from collections.abc import Callable, Mapping, Sequence
@@ -183,6 +184,8 @@ class SandroLike(Protocol):
     def tools(self) -> list[dict[str, Any]]: ...
 
     def allow_folder(self, path: str, reason: str = "") -> dict[str, Any]: ...
+
+    def release_folder(self, path: str) -> dict[str, Any]: ...
 
     def close(self) -> None: ...
 
@@ -455,6 +458,7 @@ class FileTools:
             if picked is None:
                 return FolderAnswer("denied_user")
             if name is not None and picked.name.casefold() != name.casefold():
+                self.release_folder(picked)
                 return FolderAnswer("other_folder", picked)
             target = picked
         client: SandroLike | None = None
@@ -464,12 +468,16 @@ class FileTools:
         except SandroUnavailable:
             return FolderAnswer("unavailable")
         except SandroError:
+            if self.folder_picker is not None:
+                self.release_folder(target)
             return FolderAnswer("refused")
         finally:
             if client is not None:
                 client.close()
         code = answer.get("code") if isinstance(answer, dict) else None
         if code != "done":
+            if self.folder_picker is not None:
+                self.release_folder(target)
             return FolderAnswer(code if code in ("denied_user", "denied_timeout") else "refused")
         if answer.get("restart_needed"):
             try:
@@ -483,6 +491,24 @@ class FileTools:
         else:
             self.reset()
         return FolderAnswer("done", target)
+
+    def release_folder(self, folder: Path) -> None:
+        """Sandro forgets the folder and takes the portal's access back (best effort).
+
+        A sandboxed Gloxi cannot take back its own portal access (the portal says
+        ``NotAllowed``), so Sandro, which runs on the host, does it.
+        """
+        if folder == Path("/"):
+            return
+        client: SandroLike | None = None
+        try:
+            client = self._connect()
+            client.release_folder(str(folder))
+        except Exception as e:  # noqa: BLE001 - the person's answer stands without it
+            print(f"gloxi: Sandro did not take back access to {folder}: {e}", file=sys.stderr)
+        finally:
+            if client is not None:
+                client.close()
 
     def set_read_files(self, files: Sequence[Path]) -> None:
         """The dropped files changed (Sandro restarted): start a new connection."""

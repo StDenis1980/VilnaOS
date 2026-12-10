@@ -162,6 +162,13 @@ impl Connection {
                     ),
                 }
             }
+            "sandro.release_folder" => match params.get("path").and_then(Value::as_str) {
+                Some(path) => match self.gate.release_folder(path) {
+                    Ok(answer) => result(id, answer),
+                    Err(e) => error(id, INVALID_PARAMS, &e),
+                },
+                None => error(id, INVALID_PARAMS, "'path' (absolute folder)"),
+            },
             "sandro.session" => {
                 // Verdicts that came in meanwhile are part of the answer.
                 self.gate.settle(&mut self.session, false);

@@ -115,6 +115,61 @@ impl FolderStore {
         }
         write(&self.path, &items)
     }
+
+    /// True when the folder was there.
+    pub fn remove(&self, folder: &Path) -> Result<bool, String> {
+        let _one = self.lock.lock();
+        let items = read(&self.path).unwrap_or_default();
+        if !items.iter().any(|f| f == folder) {
+            return Ok(false);
+        }
+        let kept: Vec<PathBuf> = items.into_iter().filter(|f| f != folder).collect();
+        write(&self.path, &kept)?;
+        Ok(true)
+    }
+}
+
+/// The host's path of a portal folder given as a sandbox saw it
+/// (`/run/flatpak/doc/<id>/…` or `/run/user/<uid>/doc/<id>/…`), or None.
+pub fn portal_host_path(path: &str, uid: u32) -> Option<String> {
+    let rest = path.strip_prefix("/run/flatpak/doc/").or_else(|| {
+        let r = path.strip_prefix("/run/user/")?;
+        let (digits, tail) = r.split_once('/')?;
+        if digits.is_empty() || !digits.bytes().all(|b| b.is_ascii_digit()) {
+            return None;
+        }
+        tail.strip_prefix("doc/")
+    })?;
+    let (id, tail) = match rest.split_once('/') {
+        Some((id, tail)) => (id, Some(tail)),
+        None => (rest, None),
+    };
+    let id_ok = !id.is_empty()
+        && id
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-');
+    if !id_ok || path.contains('\0') || path.split('/').any(|p| p == "..") {
+        return None;
+    }
+    Some(match tail {
+        Some(t) if !t.is_empty() => format!("/run/user/{uid}/doc/{id}/{t}"),
+        _ => format!("/run/user/{uid}/doc/{id}"),
+    })
+}
+
+/// Takes the documents portal's access back (`flatpak document-unexport`): a
+/// sandboxed app cannot do it for itself. Best effort.
+pub fn release_portal(path: &str) -> bool {
+    let Some(host) = portal_host_path(path, rustix::process::getuid().as_raw()) else {
+        return false;
+    };
+    std::process::Command::new("flatpak")
+        .args(["document-unexport", &host])
+        .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .status()
+        .is_ok_and(|s| s.success())
 }
 
 fn read(path: &Path) -> Result<Vec<PathBuf>, String> {
@@ -175,6 +230,22 @@ mod tests {
         let _ = fs::remove_dir_all(&d);
         fs::create_dir_all(&d).expect("mkdir");
         d
+    }
+
+    #[test]
+    fn a_portal_folder_is_unexported_by_its_host_path() {
+        assert_eq!(
+            portal_host_path("/run/flatpak/doc/aB3_x-/Downloads", 1000).as_deref(),
+            Some("/run/user/1000/doc/aB3_x-/Downloads")
+        );
+        for odd in [
+            "/home/u/Downloads",
+            "/run/flatpak/doc/a/../b",
+            "/run/flatpak/doc/",
+            "/run/user/x/doc/a/b",
+        ] {
+            assert_eq!(portal_host_path(odd, 1000), None, "{odd}");
+        }
     }
 
     #[test]

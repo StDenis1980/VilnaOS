@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import contextlib
 import json
+import os
 import posixpath
 import secrets
 import threading
@@ -27,7 +28,7 @@ from typing import Any
 
 from sandro.config import Config, ConfigError, default_config_path, runtime_dir
 from sandro.confirm import Answer, Confirmer, Question, choices_for
-from sandro.folders import FolderStore, vet_folder
+from sandro.folders import FolderStore, release_portal, vet_folder
 from sandro.grants import GrantStore
 from sandro.i18n import _
 from sandro.keros import scan
@@ -354,6 +355,20 @@ class Gate:
         self.journal.append("folder", {"folder": str(folder), "allowed": True})
         self.folders.add(folder)
         return {"path": str(folder), "code": "done", "already": False, "restart_needed": True}
+
+    def release_folder(self, path: str) -> dict[str, Any]:
+        """``sandro.release_folder``: forget a folder and take the portal's access back.
+
+        Only ever lessens what Gloxi can reach, so it needs no question. The portal
+        part is for a sandboxed Gloxi, which cannot take back its own access.
+        """
+        if not path or len(path) > 4096 or not os.path.isabs(path) or "\0" in path:
+            raise ValueError("'path' must be an absolute folder")
+        forgotten = self.folders.remove(Path(path))
+        released = release_portal(path)
+        if forgotten:
+            self.journal.append("folder", {"folder": path, "allowed": False})
+        return {"path": path, "forgotten": forgotten, "portal_released": released}
 
     def handle(self, request: ActionRequest, session: SessionState) -> Outcome:
         action_id = new_action_id()

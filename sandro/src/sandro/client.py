@@ -119,6 +119,11 @@ class SandroClient:
         answer = self._call("sandro.allow_folder", {"path": path, "reason": reason})
         return answer if isinstance(answer, dict) else {}
 
+    def release_folder(self, path: str) -> dict[str, Any]:
+        """Forget a folder and take the documents portal's access back (best effort)."""
+        answer = self._call("sandro.release_folder", {"path": path})
+        return answer if isinstance(answer, dict) else {}
+
     def session(self) -> dict[str, Any]:
         return self._call("sandro.session", {})
 
