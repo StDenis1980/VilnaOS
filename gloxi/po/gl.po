@@ -901,6 +901,10 @@ msgstr "Que teño hoxe?"
 msgid "What's new in my mail?"
 msgstr "Que hai de novo no meu correo?"
 
+#: src/gloxi/gui/cards.py
+msgid "You said no"
+msgstr "Dixeches que non"
+
 #: src/gloxi/gui/controller.py
 msgid "Auto"
 msgstr "Automático"

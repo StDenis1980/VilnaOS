@@ -900,6 +900,10 @@ msgstr "Ką šiandien turiu?"
 msgid "What's new in my mail?"
 msgstr "Kas naujo mano pašte?"
 
+#: src/gloxi/gui/cards.py
+msgid "You said no"
+msgstr "Tu atsisakei"
+
 #: src/gloxi/gui/controller.py
 msgid "Auto"
 msgstr "Automatiškai"

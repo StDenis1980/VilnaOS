@@ -885,3 +885,6 @@ msgstr "Gloxi připojil VPN"
 
 msgid "Gloxi disconnected a VPN"
 msgstr "Gloxi odpojil VPN"
+
+msgid "Undo action {action_id}"
+msgstr "Vrátit akci {action_id}"

@@ -886,3 +886,6 @@ msgstr "O Gloxi ligou uma VPN"
 
 msgid "Gloxi disconnected a VPN"
 msgstr "O Gloxi desligou uma VPN"
+
+msgid "Undo action {action_id}"
+msgstr "Anular a ação {action_id}"

@@ -20,12 +20,24 @@ from __future__ import annotations
 import contextlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
 
 from sandro.confirm import content_lines, readable_resource
 from sandro.i18n import _
+
+_UNDO_REASON = re.compile(r"Undo action ([A-Za-z0-9_-]{1,64})")
+
+
+def shown_reason(reason: object) -> str:
+    """The reason as the window shows it: Sandro's own "Undo action <id>" in the
+    interface language, whatever else is the model's words."""
+    text = str(reason)
+    m = _UNDO_REASON.fullmatch(text)
+    return _("Undo action {action_id}").format(action_id=m.group(1)) if m else text
+
 
 CONSENT_SOUND = "x-vilna-sandro-consent"
 
@@ -298,7 +310,9 @@ def main() -> int:
         inner.append(head)
 
         # 3. Why: the model's words, shown as such.
-        inner.append(text(_("Gloxi's reason: ") + str(question.get("reason", "")), selectable=True))
+        inner.append(
+            text(_("Gloxi's reason: ") + shown_reason(question.get("reason", "")), selectable=True)
+        )
 
         # 4. What changes and whether it can be undone.
         facts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)

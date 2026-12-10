@@ -900,6 +900,10 @@ msgstr "Co mám dnes?"
 msgid "What's new in my mail?"
 msgstr "Co je nového v mé poště?"
 
+#: src/gloxi/gui/cards.py
+msgid "You said no"
+msgstr "Odmítl jsi"
+
 #: src/gloxi/gui/controller.py
 msgid "Auto"
 msgstr "Automaticky"
