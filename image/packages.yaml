@@ -116,6 +116,7 @@ flatpak_defaults:
   - org.gnome.Calculator
   - org.gnome.clocks
   - org.gnome.Weather
+  - org.gnome.Maps            # рішення Denys 2026-12-10
   - org.keepassxc.KeePassXC   # рішення 2026-11-02
 
 not_in_image:
