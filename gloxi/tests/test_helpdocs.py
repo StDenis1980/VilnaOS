@@ -786,3 +786,11 @@ def test_permissions_of_the_index_file_are_ordinary() -> None:
     # The index is public help, not a secret: it must not be 0600-only, and
     # it must not be world-writable.
     assert mode & stat.S_IWOTH == 0
+
+
+def test_everyday_ukrainian_words_add_the_helps_own_words() -> None:
+    from gloxi.helpdocs import expand_uk
+
+    assert "інтернет" in expand_uk("Чи працює без вайфаю?")
+    assert "gloxi" in expand_uk("Чи є в помічника передплата?")
+    assert expand_uk("Котра година?") == "Котра година?"

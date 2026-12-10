@@ -393,3 +393,38 @@ def test_everything_against_dovecot(dovecot, smtp):
 
     with pytest.raises(MailError, match="no folder"):
         box.list_messages(folder="Nope")
+
+
+class _Conn:
+    """An IMAP connection whose capability list grows only after sign-in, as at many servers."""
+
+    def __init__(self, after):
+        self.capabilities = ("IMAP4REV1",)
+        self._after = after
+        self.sent = []
+
+    def capability(self):
+        # As imaplib: the answer is returned, conn.capabilities is not updated.
+        return "OK", [" ".join(self._after).encode()]
+
+    def uid(self, *args):
+        self.sent.append(args[0])
+        return "OK", [b""]
+
+
+def test_a_move_uses_what_the_server_offers_after_sign_in():
+    store = ImapSmtpStore(None)  # the directory is not used here
+    with_move = _Conn(("IMAP4REV1", "MOVE", "UIDPLUS"))
+    store._move_uids(with_move, ["7"], "Archive")
+    assert with_move.sent == ["MOVE"]
+    plus = _Conn(("IMAP4REV1", "UIDPLUS"))
+    store._move_uids(plus, ["7"], "Archive")
+    assert plus.sent == ["COPY", "STORE", "EXPUNGE"]
+
+
+def test_a_server_with_neither_move_nor_uidplus_refuses_and_changes_nothing():
+    store = ImapSmtpStore(None)
+    bare = _Conn(("IMAP4REV1",))
+    with pytest.raises(MailError):
+        store._move_uids(bare, ["7"], "Archive")
+    assert bare.sent == []

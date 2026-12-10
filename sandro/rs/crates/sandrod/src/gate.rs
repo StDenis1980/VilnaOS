@@ -1149,7 +1149,7 @@ impl Gate {
             } else {
                 choices_for(level, a.in_bounds())
             },
-            content: self.content(request, op, level >= Level::R4 || once),
+            content: self.content(request, op, level >= Level::R4 || once || op.show_arguments),
         };
         let answer = {
             // A poisoned lock still serialises; a broken dialog is a "no".

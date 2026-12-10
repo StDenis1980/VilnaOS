@@ -507,8 +507,14 @@ msgstr "Зберегти лист як чернетку, не надсилаюч
 msgid "Send a message"
 msgstr "Надіслати лист"
 
-msgid "Remove a draft Gloxi saved"
-msgstr "Прибрати чернетку, яку зберіг Gloxi"
+msgid "Mark a message read or unread, starred or not"
+msgstr "Позначити лист прочитаним чи непрочитаним, із зірочкою чи без"
+
+msgid "Move a message to the archive, bin, spam or another folder"
+msgstr "Перенести лист в архів, кошик, спам або іншу теку"
+
+msgid "Undo a draft, a move or a mark Gloxi made"
+msgstr "Скасувати чернетку, переміщення чи позначку, зроблені Gloxi"
 
 msgid "See whether Gloxi may reach the internet"
 msgstr "Подивитися, чи може Gloxi виходити в інтернет"
