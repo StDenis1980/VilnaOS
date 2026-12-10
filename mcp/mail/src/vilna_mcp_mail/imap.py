@@ -480,9 +480,10 @@ class ImapSmtpStore:
         """What the server offers *after* sign-in: the list sent before it can be shorter
         (many servers add MOVE, UIDPLUS... only once the person is in)."""
         try:
-            typ, _data = conn.capability()
-            if typ == "OK":
-                return {str(c).upper() for c in conn.capabilities}
+            # imaplib does not store this answer in conn.capabilities: read the reply itself.
+            typ, data = conn.capability()
+            if typ == "OK" and data and isinstance(data[-1], bytes):
+                return set(data[-1].decode("ascii", "replace").upper().split())
         except (imaplib.IMAP4.error, OSError, AttributeError):
             pass
         return {str(c).upper() for c in getattr(conn, "capabilities", ())}

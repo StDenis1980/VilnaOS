@@ -404,8 +404,8 @@ class _Conn:
         self.sent = []
 
     def capability(self):
-        self.capabilities = self._after
-        return "OK", [b""]
+        # As imaplib: the answer is returned, conn.capabilities is not updated.
+        return "OK", [" ".join(self._after).encode()]
 
     def uid(self, *args):
         self.sent.append(args[0])
