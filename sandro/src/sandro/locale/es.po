@@ -868,6 +868,9 @@ msgstr "Gloxi planeó cómo ordenar una carpeta"
 msgid "Gloxi moved files into folders"
 msgstr "Gloxi movió archivos a carpetas"
 
+msgid "Let Gloxi work in the folder {folder}"
+msgstr "Permitir que Gloxi trabaje en la carpeta {folder}"
+
 msgid "See which VPNs this computer can connect and which are connected"
 msgstr "Ver qué VPN puede conectar este ordenador y cuáles están conectadas"
 

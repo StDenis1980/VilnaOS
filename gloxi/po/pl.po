@@ -1494,8 +1494,24 @@ msgid "Gloxi moves the files of the Downloads folder into folders by kind"
 msgstr "Gloxi przenosi pliki z folderu Pobrane do folderów według typu"
 
 #: src/gloxi/tidy_flow.py
+msgid "Gloxi needs the Downloads folder to tidy it up"
+msgstr "Gloxi potrzebuje folderu Pobrane, żeby go uporządkować"
+
+#: src/gloxi/tidy_flow.py
+msgid "I cannot see your Downloads folder yet. I will ask for it: if a window opens, choose the folder, and then Sandro asks you to confirm. Nothing is read before you agree."
+msgstr "Jeszcze nie widzę Twojego folderu Pobrane. Poproszę o dostęp: jeśli otworzy się okno, wybierz folder, a potem Sandro poprosi Cię o potwierdzenie. Nic nie jest czytane, dopóki się nie zgodzisz."
+
+#: src/gloxi/tidy_flow.py
+msgid "I cannot tidy folders yet: the file tool is not ready."
+msgstr "Nie mogę jeszcze porządkować folderów: narzędzie do plików nie jest gotowe."
+
+#: src/gloxi/tidy_flow.py
 msgid "I could not find your Downloads folder."
 msgstr "Nie znalazłem Twojego folderu Pobrane."
+
+#: src/gloxi/tidy_flow.py
+msgid "I could not get access to the Downloads folder. You can add it yourself with the folder button in the window title."
+msgstr "Nie udało mi się uzyskać dostępu do folderu Pobrane. Możesz go dodać sam przyciskiem z folderem w tytule okna."
 
 #: src/gloxi/tidy_flow.py
 msgid "I will ask you to confirm before anything moves."
@@ -1505,6 +1521,18 @@ msgstr "Zanim cokolwiek przeniosę, poproszę o potwierdzenie."
 #, python-brace-format
 msgid "In Downloads I can sort {n} files into folders by kind: {kinds}."
 msgstr "W Pobranych mogę uporządkować {n} plików w foldery według typu: {kinds}."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was changed: nobody answered the question about Downloads in time."
+msgstr "Nic nie zmieniono: nikt nie odpowiedział na czas na pytanie o Pobrane."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was changed: the folder you chose is not the Downloads folder."
+msgstr "Nic nie zmieniono: wybrany folder to nie folder Pobrane."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was changed: you did not give me access to the Downloads folder."
+msgstr "Nic nie zmieniono: nie dałeś mi dostępu do folderu Pobrane."
 
 #: src/gloxi/tidy_flow.py
 msgid "Nothing was moved, as you said."
@@ -1530,6 +1558,10 @@ msgstr "Plików było więcej, niż mieści się naraz: poproś mnie ponownie o 
 #, python-brace-format
 msgid "These installers are old: {names}. I only sorted them into Installers and deleted nothing; if you no longer need them, tell me and I will ask you before deleting."
 msgstr "Te instalatory są stare: {names}. Tylko posortowałem je do folderu Installers i niczego nie usunąłem; jeśli już ich nie potrzebujesz, powiedz, a poproszę o potwierdzenie przed usunięciem."
+
+#: src/gloxi/tidy_flow.py
+msgid "You allowed the Downloads folder, but Sandro has to be restarted before I can use it: restart Gloxi and ask me again."
+msgstr "Zezwoliłeś na folder Pobrane, ale Sandro trzeba uruchomić ponownie, zanim będę mógł z niego korzystać: uruchom Gloxi ponownie i poproś mnie jeszcze raz."
 
 #: src/gloxi/tidy_flow.py
 msgid "Your Downloads folder is already tidy: there is nothing I would move."

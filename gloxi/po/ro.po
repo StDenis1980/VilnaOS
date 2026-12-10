@@ -1494,8 +1494,24 @@ msgid "Gloxi moves the files of the Downloads folder into folders by kind"
 msgstr "Gloxi mută fișierele din dosarul Descărcări în dosare după tip"
 
 #: src/gloxi/tidy_flow.py
+msgid "Gloxi needs the Downloads folder to tidy it up"
+msgstr "Gloxi are nevoie de dosarul Descărcări ca să-l ordoneze"
+
+#: src/gloxi/tidy_flow.py
+msgid "I cannot see your Downloads folder yet. I will ask for it: if a window opens, choose the folder, and then Sandro asks you to confirm. Nothing is read before you agree."
+msgstr "Încă nu văd dosarul tău Descărcări. Voi cere acces: dacă se deschide o fereastră, alege dosarul, iar apoi Sandro îți va cere să confirmi. Nu se citește nimic înainte să fii de acord."
+
+#: src/gloxi/tidy_flow.py
+msgid "I cannot tidy folders yet: the file tool is not ready."
+msgstr "Încă nu pot ordona dosare: instrumentul pentru fișiere nu este pregătit."
+
+#: src/gloxi/tidy_flow.py
 msgid "I could not find your Downloads folder."
 msgstr "Nu am găsit dosarul tău Descărcări."
+
+#: src/gloxi/tidy_flow.py
+msgid "I could not get access to the Downloads folder. You can add it yourself with the folder button in the window title."
+msgstr "Nu am putut obține acces la dosarul Descărcări. Îl poți adăuga singur cu butonul cu dosar din titlul ferestrei."
 
 #: src/gloxi/tidy_flow.py
 msgid "I will ask you to confirm before anything moves."
@@ -1505,6 +1521,18 @@ msgstr "Te voi ruga să confirmi înainte de a muta ceva."
 #, python-brace-format
 msgid "In Downloads I can sort {n} files into folders by kind: {kinds}."
 msgstr "În Descărcări pot sorta {n} fișiere în dosare după tip: {kinds}."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was changed: nobody answered the question about Downloads in time."
+msgstr "Nu s-a schimbat nimic: nimeni nu a răspuns la timp la întrebarea despre Descărcări."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was changed: the folder you chose is not the Downloads folder."
+msgstr "Nu s-a schimbat nimic: dosarul ales nu este dosarul Descărcări."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was changed: you did not give me access to the Downloads folder."
+msgstr "Nu s-a schimbat nimic: nu mi-ai dat acces la dosarul Descărcări."
 
 #: src/gloxi/tidy_flow.py
 msgid "Nothing was moved, as you said."
@@ -1530,6 +1558,10 @@ msgstr "Erau mai multe fișiere decât încap deodată: cere-mi din nou pentru r
 #, python-brace-format
 msgid "These installers are old: {names}. I only sorted them into Installers and deleted nothing; if you no longer need them, tell me and I will ask you before deleting."
 msgstr "Aceste programe de instalare sunt vechi: {names}. Le-am pus doar în Installers și n-am șters nimic; dacă nu mai ai nevoie de ele, spune-mi și te voi întreba înainte de ștergere."
+
+#: src/gloxi/tidy_flow.py
+msgid "You allowed the Downloads folder, but Sandro has to be restarted before I can use it: restart Gloxi and ask me again."
+msgstr "Ai permis dosarul Descărcări, dar Sandro trebuie repornit ca să-l pot folosi: repornește Gloxi și cere-mi din nou."
 
 #: src/gloxi/tidy_flow.py
 msgid "Your Downloads folder is already tidy: there is nothing I would move."

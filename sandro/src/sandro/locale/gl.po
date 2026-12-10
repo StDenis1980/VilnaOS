@@ -869,6 +869,9 @@ msgstr "Gloxi planificou como ordenar un cartafol"
 msgid "Gloxi moved files into folders"
 msgstr "Gloxi moveu ficheiros a cartafoles"
 
+msgid "Let Gloxi work in the folder {folder}"
+msgstr "Deixar que Gloxi traballe no cartafol {folder}"
+
 msgid "See which VPNs this computer can connect and which are connected"
 msgstr "Ver que VPN pode conectar este ordenador e cales están conectadas"
 

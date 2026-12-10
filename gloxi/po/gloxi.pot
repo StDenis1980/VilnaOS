@@ -1486,7 +1486,23 @@ msgid "Gloxi moves the files of the Downloads folder into folders by kind"
 msgstr ""
 
 #: src/gloxi/tidy_flow.py
+msgid "Gloxi needs the Downloads folder to tidy it up"
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+msgid "I cannot see your Downloads folder yet. I will ask for it: if a window opens, choose the folder, and then Sandro asks you to confirm. Nothing is read before you agree."
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+msgid "I cannot tidy folders yet: the file tool is not ready."
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
 msgid "I could not find your Downloads folder."
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+msgid "I could not get access to the Downloads folder. You can add it yourself with the folder button in the window title."
 msgstr ""
 
 #: src/gloxi/tidy_flow.py
@@ -1496,6 +1512,18 @@ msgstr ""
 #: src/gloxi/tidy_flow.py
 #, python-brace-format
 msgid "In Downloads I can sort {n} files into folders by kind: {kinds}."
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was changed: nobody answered the question about Downloads in time."
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was changed: the folder you chose is not the Downloads folder."
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was changed: you did not give me access to the Downloads folder."
 msgstr ""
 
 #: src/gloxi/tidy_flow.py
@@ -1521,6 +1549,10 @@ msgstr ""
 #: src/gloxi/tidy_flow.py
 #, python-brace-format
 msgid "These installers are old: {names}. I only sorted them into Installers and deleted nothing; if you no longer need them, tell me and I will ask you before deleting."
+msgstr ""
+
+#: src/gloxi/tidy_flow.py
+msgid "You allowed the Downloads folder, but Sandro has to be restarted before I can use it: restart Gloxi and ask me again."
 msgstr ""
 
 #: src/gloxi/tidy_flow.py

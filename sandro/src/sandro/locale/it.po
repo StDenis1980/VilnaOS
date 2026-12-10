@@ -868,6 +868,9 @@ msgstr "Gloxi ha pianificato il riordino di una cartella"
 msgid "Gloxi moved files into folders"
 msgstr "Gloxi ha spostato file in cartelle"
 
+msgid "Let Gloxi work in the folder {folder}"
+msgstr "Lascia che Gloxi lavori nella cartella {folder}"
+
 msgid "See which VPNs this computer can connect and which are connected"
 msgstr "Vedere quali VPN questo computer può collegare e quali sono collegati"
 

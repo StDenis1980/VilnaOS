@@ -868,6 +868,9 @@ msgstr "Gloxi a planificat ordonarea unui dosar"
 msgid "Gloxi moved files into folders"
 msgstr "Gloxi a mutat fișiere în dosare"
 
+msgid "Let Gloxi work in the folder {folder}"
+msgstr "Lasă Gloxi să lucreze în dosarul {folder}"
+
 msgid "See which VPNs this computer can connect and which are connected"
 msgstr "Vezi ce VPN-uri poate conecta acest calculator și care sunt conectate"
 
