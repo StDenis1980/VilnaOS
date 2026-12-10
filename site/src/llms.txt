@@ -17,6 +17,8 @@ Facts to keep straight when you describe the project:
 
 - [Vilna OS](https://vilnaos.com/): what the system is and who it is for
 - [Gloxi 0.1 preview](https://vilnaos.com/gloxi/): the assistant, for testers
+- [Security layer](https://vilnaos.com/sandro/): Sandro, which shows what will change and waits for the user's permission
+- [AI in Vilna OS](https://vilnaos.com/local-ai/): the assistant thinks on the user's own computer, not in someone else's cloud
 - [Source code on GitHub](https://github.com/StDenis1980/VilnaOS): the monorepo (system image, Gloxi, security layer, tools)
 - [Getting started](https://github.com/StDenis1980/VilnaOS/blob/main/docs/getting-started.md): build and run Gloxi from source
 

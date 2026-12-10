@@ -28,6 +28,7 @@
 | Сова Gloxi в розмові установника (копії станів) | `installer/src/vilna_installer/data/owl/` |
 | Сова Gloxi в бічній панелі (копії станів) | `shell-extension/vilna@stdenis1980.github.io/owl/` |
 | Знак Blavet у логотипі «Про систему» | `obs/packages/distribution-logos-Vilna/vilna-logo-text*.svg` (малює `docs/design/logo/make_text_logo.py`) |
+| Ілюстрації сторінок «Шар безпеки» і «ШІ у Vilna» (SVG) | `site/public/assets/shar-bezpeky.svg`, `shi-u-vilna.svg` |
 | Токени руху | `docs/design/motion/` |
 | Шпалери (вектор і JPEG) | `docs/design/wallpapers/`, `obs/packages/vilna-backgrounds/*.jpg` |
 | Картинки для попереднього перегляду посилань (зі шпалер і знака Blavet) | `site/public/assets/og/` |
