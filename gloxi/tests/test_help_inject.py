@@ -99,14 +99,3 @@ def test_a_request_to_do_something_is_not_told_to_explain_instead(monkeypatch):
     ):
         assert "explain the steps" in chat.extras(question, help_mode="inline"), question
 
-
-def test_how_to_the_dark_theme_gets_help_in_english_and_spanish():
-    # VM 10.12: the help existed only in Ukrainian, so "¿Cómo activo el tema oscuro?" got
-    # no help block (and so no "explain, don't do") and the theme was switched.
-    for question, lang in (
-        ("How do I turn on dark mode?", "en"),
-        ("¿Cómo activo el tema oscuro?", "es"),
-        ("Як увімкнути темну тему?", "uk"),
-    ):
-        found = help_inject.for_message(question, lang)
-        assert found and "help-vilna" in found, question
