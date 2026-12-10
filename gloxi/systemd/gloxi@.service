@@ -36,6 +36,8 @@ Restart=on-failure
 RestartSec=2
 # A broken config.toml: do not restart in a loop (gloxid exits with 78).
 RestartPreventExitStatus=78
+# Gloxi runs in gloxi.slice, which carries the lower CPU weight (see there).
+Slice=gloxi.slice
 
 # Memory envelope. The model itself lives in vilna-llm.service; this unit is
 # Gloxi's Python process and, when the computer has the memory, the translation
