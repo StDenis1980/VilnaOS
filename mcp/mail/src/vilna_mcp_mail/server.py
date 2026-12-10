@@ -167,7 +167,7 @@ TOOLS = [
             "label": {
                 "type": "string",
                 "maxLength": 200,
-                "description": "Leave out: Gloxi fills in the sender and subject for the person to see",
+                "description": "Leave out: Gloxi fills in the sender and subject for the person",
             },
             "account": _SENDER,
             "folder": _FOLDER,
@@ -190,7 +190,7 @@ TOOLS = [
             "label": {
                 "type": "string",
                 "maxLength": 200,
-                "description": "Leave out: Gloxi fills in the sender and subject for the person to see",
+                "description": "Leave out: Gloxi fills in the sender and subject for the person",
             },
         },
         ["uid", "account"],
