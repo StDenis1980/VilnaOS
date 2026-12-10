@@ -847,7 +847,7 @@ msgstr "Action"
 msgid "Denied"
 msgstr "Refusé"
 
-#: src/gloxi/gui/cards.py
+#: src/gloxi/gui/cards.py src/gloxi/gui/window.py
 msgid "Done"
 msgstr "Fait"
 
@@ -1106,6 +1106,10 @@ msgstr "Opacité de l’arrière-plan"
 #: src/gloxi/gui/window.py
 msgid "Choose a folder for Gloxi"
 msgstr "Choisir un dossier pour Gloxi"
+
+#: src/gloxi/gui/window.py
+msgid "Copy the command"
+msgstr "Copier la commande"
 
 #: src/gloxi/gui/window.py
 msgid "Ctrl + / opens this list"
@@ -1556,8 +1560,8 @@ msgstr "Rien n'a été déplacé : la couche de sécurité ne l'a pas autorisé.
 
 #: src/gloxi/tidy_flow.py
 #, python-brace-format
-msgid "The system still lets me see the folder you chose, although Sandro did not allow it. To take that back, run this in a terminal: flatpak permissions-reset {app}"
-msgstr "Le système me laisse encore voir le dossier que vous avez choisi, bien que Sandro ne l'ait pas autorisé. Pour le retirer, exécutez dans un terminal : flatpak permissions-reset {app}"
+msgid "The system still lets me see the folder you chose, although Sandro did not allow it. To take that back, run this in a terminal: {command}"
+msgstr "Le système me laisse encore voir le dossier que vous avez choisi, bien que Sandro ne l'ait pas autorisé. Pour le retirer, exécutez dans un terminal : {command}"
 
 #: src/gloxi/tidy_flow.py
 msgid "There were more files than fit in one go: ask me again for the rest."

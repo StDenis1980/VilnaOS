@@ -58,7 +58,7 @@ from gloxi.sandro_local import (  # noqa: E402
 )
 from gloxi.service import service_socket  # noqa: E402
 from gloxi.tidy_flow import KEPT_ACCESS_NOTE  # noqa: E402
-from gloxi.tools import PORTAL_FOLDER, file_tools  # noqa: E402
+from gloxi.tools import file_tools, unexport_command  # noqa: E402
 from gloxi.voice import session as voice_session  # noqa: E402
 from gloxi.vpn_intro import DESKTOP_IDS, LAUNCHABLE, VpnIntro, vpn_intro  # noqa: E402
 
@@ -931,11 +931,29 @@ class ChatWindow(Adw.ApplicationWindow):
     def _stop_sharing(self, folder: Path) -> None:
         """Sandro forgets the folder; in the sandbox it takes back the portal's access too."""
         folders = remove_folder(folder)
-        if in_flatpak() and PORTAL_FOLDER.match(str(folder)):
-            # The system still shows the folder to the sandbox: only the host takes it back.
-            note = _(KEPT_ACCESS_NOTE).format(app=APP_ID)
-            self.toasts.add_toast(Adw.Toast(title=note, timeout=20))
+        command = unexport_command(folder) if in_flatpak() else None
+        if command is not None:
+            self._show_kept_access(command)
         self._apply(folders)
+
+    def _show_kept_access(self, command: str) -> None:
+        """The system still shows the folder to the sandbox: only the host takes it back."""
+        dialog = Adw.AlertDialog(
+            heading=_("Stop sharing this folder"),
+            body=_(KEPT_ACCESS_NOTE).format(command=command),
+        )
+        dialog.add_response("copy", _("Copy the command"))
+        dialog.add_response("done", _("Done"))
+        dialog.set_response_appearance("copy", Adw.ResponseAppearance.SUGGESTED)
+        dialog.set_default_response("copy")
+        dialog.set_close_response("done")
+
+        def respond(_dialog, response: str) -> None:
+            if response == "copy":
+                self.get_clipboard().set(command)
+
+        dialog.connect("response", respond)
+        dialog.present(self)
 
     def _on_add_folder(self, *_args) -> None:
         chooser = Gtk.FileDialog(title=_("Choose a folder for Gloxi"))

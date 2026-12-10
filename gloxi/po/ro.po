@@ -847,7 +847,7 @@ msgstr "Acțiune"
 msgid "Denied"
 msgstr "Refuzat"
 
-#: src/gloxi/gui/cards.py
+#: src/gloxi/gui/cards.py src/gloxi/gui/window.py
 msgid "Done"
 msgstr "Gata"
 
@@ -1106,6 +1106,10 @@ msgstr "Opacitatea fundalului"
 #: src/gloxi/gui/window.py
 msgid "Choose a folder for Gloxi"
 msgstr "Alegeți un dosar pentru Gloxi"
+
+#: src/gloxi/gui/window.py
+msgid "Copy the command"
+msgstr "Copiază comanda"
 
 #: src/gloxi/gui/window.py
 msgid "Ctrl + / opens this list"
@@ -1556,8 +1560,8 @@ msgstr "Nu s-a mutat nimic: stratul de securitate nu a permis."
 
 #: src/gloxi/tidy_flow.py
 #, python-brace-format
-msgid "The system still lets me see the folder you chose, although Sandro did not allow it. To take that back, run this in a terminal: flatpak permissions-reset {app}"
-msgstr "Sistemul încă îmi permite să văd dosarul ales de tine, deși Sandro nu a permis asta. Ca să retragi accesul, rulează într-un terminal: flatpak permissions-reset {app}"
+msgid "The system still lets me see the folder you chose, although Sandro did not allow it. To take that back, run this in a terminal: {command}"
+msgstr "Sistemul încă îmi permite să văd dosarul ales de tine, deși Sandro nu a permis asta. Ca să retragi accesul, rulează într-un terminal: {command}"
 
 #: src/gloxi/tidy_flow.py
 msgid "There were more files than fit in one go: ask me again for the rest."

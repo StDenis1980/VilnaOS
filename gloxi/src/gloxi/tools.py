@@ -26,6 +26,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import shlex
 import sys
 import tomllib
 import unicodedata
@@ -43,7 +44,7 @@ from gloxi import compact
 
 FILES_TOOL = "org.vilna.mcp.files"
 # A folder the documents portal gave a sandbox (/run/flatpak/doc or /run/user/<uid>/doc).
-PORTAL_FOLDER = re.compile(r"^/run/(?:flatpak|user/\d+)/doc/[0-9A-Za-z_-]+(?:/|$)")
+PORTAL_FOLDER = re.compile(r"^/run/(?:flatpak|user/\d+)/doc/([0-9A-Za-z_-]+)((?:/[^\0]*)?)$")
 MAIL_TOOL = "org.vilna.mcp.mail"
 CALENDAR_TOOL = "org.vilna.mcp.calendar"
 NEWS_TOOL = "org.vilna.mcp.news"
@@ -195,6 +196,19 @@ class SandroLike(Protocol):
 Connect = Callable[[], SandroLike]
 
 
+def unexport_command(folder: Path, uid: int | None = None) -> str | None:
+    """The terminal command that takes the documents portal's access to ``folder`` back.
+
+    Only the host can do it, a sandbox cannot revoke its own access. The folder is
+    named as the host sees it: ``/run/user/<uid>/doc/<id>/<name>``.
+    """
+    m = PORTAL_FOLDER.match(str(folder))
+    if m is None or ".." in folder.parts:
+        return None
+    host = f"/run/user/{os.getuid() if uid is None else uid}/doc/{m.group(1)}{m.group(2)}"
+    return "flatpak document-unexport " + shlex.quote(host)
+
+
 @dataclass(frozen=True)
 class FolderAnswer:
     """What came of asking for a folder (``FileTools.ask_folder``).
@@ -208,9 +222,9 @@ class FolderAnswer:
 
     code: str
     folder: Path | None = None
-    # The system (portal) still lets Gloxi see the folder the person picked, although
+    # The system (portal) still lets Gloxi see this folder the person picked, although
     # the answer was no: only the host can take that back (see ``release_folder``).
-    access_kept: bool = False
+    kept: Path | None = None
 
 
 @dataclass(frozen=True)
@@ -463,7 +477,9 @@ class FileTools:
             if picked is None:
                 return FolderAnswer("denied_user")
             if name is not None and picked.name.casefold() != name.casefold():
-                return FolderAnswer("other_folder", picked, self.release_folder(picked) is False)
+                return FolderAnswer(
+                    "other_folder", picked, picked if self.release_folder(picked) is False else None
+                )
             target = picked
         client: SandroLike | None = None
         try:
@@ -473,7 +489,7 @@ class FileTools:
             return FolderAnswer("unavailable")
         except SandroError:
             kept = self.folder_picker is not None and self.release_folder(target) is False
-            return FolderAnswer("refused", None, kept)
+            return FolderAnswer("refused", None, target if kept else None)
         finally:
             if client is not None:
                 client.close()
@@ -481,7 +497,7 @@ class FileTools:
         if code != "done":
             kept = self.folder_picker is not None and self.release_folder(target) is False
             known = code in ("denied_user", "denied_timeout")
-            return FolderAnswer(code if known else "refused", None, kept)
+            return FolderAnswer(code if known else "refused", None, target if kept else None)
         if answer.get("restart_needed"):
             try:
                 if self.restart_sandro is None:

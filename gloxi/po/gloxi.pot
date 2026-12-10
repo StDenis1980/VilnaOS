@@ -839,7 +839,7 @@ msgstr ""
 msgid "Denied"
 msgstr ""
 
-#: src/gloxi/gui/cards.py
+#: src/gloxi/gui/cards.py src/gloxi/gui/window.py
 msgid "Done"
 msgstr ""
 
@@ -1097,6 +1097,10 @@ msgstr ""
 
 #: src/gloxi/gui/window.py
 msgid "Choose a folder for Gloxi"
+msgstr ""
+
+#: src/gloxi/gui/window.py
+msgid "Copy the command"
 msgstr ""
 
 #: src/gloxi/gui/window.py
@@ -1548,7 +1552,7 @@ msgstr ""
 
 #: src/gloxi/tidy_flow.py
 #, python-brace-format
-msgid "The system still lets me see the folder you chose, although Sandro did not allow it. To take that back, run this in a terminal: flatpak permissions-reset {app}"
+msgid "The system still lets me see the folder you chose, although Sandro did not allow it. To take that back, run this in a terminal: {command}"
 msgstr ""
 
 #: src/gloxi/tidy_flow.py

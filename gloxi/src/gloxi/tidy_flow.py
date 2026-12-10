@@ -24,9 +24,16 @@ from gettext import gettext as _
 from pathlib import Path
 from typing import Any
 
-from gloxi.gui import APP_ID
 from gloxi.i18n import N_
-from gloxi.tools import FileTools, FolderAnswer, ToolOutcome, _folded_words, _has, plain_line
+from gloxi.tools import (
+    FileTools,
+    FolderAnswer,
+    ToolOutcome,
+    _folded_words,
+    _has,
+    plain_line,
+    unexport_command,
+)
 
 # Starts of words (folded: lower case, no accents) that say "tidy / sort / clean".
 TIDY_STEMS = (
@@ -153,7 +160,7 @@ def allowed_downloads(tools: FileTools, wanted: Path) -> Path | None:
 # can take back. Said in words, with the way to do it, whenever the answer was no.
 KEPT_ACCESS_NOTE = N_(
     "The system still lets me see the folder you chose, although Sandro did not allow it. "
-    "To take that back, run this in a terminal: flatpak permissions-reset {app}"
+    "To take that back, run this in a terminal: {command}"
 )
 
 KINDS = {
@@ -207,8 +214,9 @@ class TidyFlow:
     @staticmethod
     def _no_access(answer: FolderAnswer) -> str:
         text = TidyFlow._no_access_reason(answer)
-        if answer.access_kept:
-            text += "\n\n" + _(KEPT_ACCESS_NOTE).format(app=APP_ID)
+        command = unexport_command(answer.kept) if answer.kept is not None else None
+        if command is not None:
+            text += "\n\n" + _(KEPT_ACCESS_NOTE).format(command=command)
         return text
 
     @staticmethod

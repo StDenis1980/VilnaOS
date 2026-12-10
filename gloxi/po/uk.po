@@ -847,7 +847,7 @@ msgstr "Дія"
 msgid "Denied"
 msgstr "Відмовлено"
 
-#: src/gloxi/gui/cards.py
+#: src/gloxi/gui/cards.py src/gloxi/gui/window.py
 msgid "Done"
 msgstr "Виконано"
 
@@ -1106,6 +1106,10 @@ msgstr "Непрозорість тла"
 #: src/gloxi/gui/window.py
 msgid "Choose a folder for Gloxi"
 msgstr "Оберіть теку для Gloxi"
+
+#: src/gloxi/gui/window.py
+msgid "Copy the command"
+msgstr "Скопіювати команду"
 
 #: src/gloxi/gui/window.py
 msgid "Ctrl + / opens this list"
@@ -1556,8 +1560,8 @@ msgstr "Нічого не переміщено: шар безпеки цього
 
 #: src/gloxi/tidy_flow.py
 #, python-brace-format
-msgid "The system still lets me see the folder you chose, although Sandro did not allow it. To take that back, run this in a terminal: flatpak permissions-reset {app}"
-msgstr "Система все ще дозволяє мені бачити обрану вами теку, хоча Sandro цього не дозволив. Щоб це забрати, виконайте в терміналі: flatpak permissions-reset {app}"
+msgid "The system still lets me see the folder you chose, although Sandro did not allow it. To take that back, run this in a terminal: {command}"
+msgstr "Система все ще дозволяє мені бачити обрану вами теку, хоча Sandro цього не дозволив. Щоб це забрати, виконайте в терміналі: {command}"
 
 #: src/gloxi/tidy_flow.py
 msgid "There were more files than fit in one go: ask me again for the rest."

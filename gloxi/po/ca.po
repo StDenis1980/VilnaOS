@@ -848,7 +848,7 @@ msgstr "Acció"
 msgid "Denied"
 msgstr "Denegat"
 
-#: src/gloxi/gui/cards.py
+#: src/gloxi/gui/cards.py src/gloxi/gui/window.py
 msgid "Done"
 msgstr "Fet"
 
@@ -1107,6 +1107,10 @@ msgstr "Opacitat del fons"
 #: src/gloxi/gui/window.py
 msgid "Choose a folder for Gloxi"
 msgstr "Tria una carpeta per a Gloxi"
+
+#: src/gloxi/gui/window.py
+msgid "Copy the command"
+msgstr "Copia l'ordre"
 
 #: src/gloxi/gui/window.py
 msgid "Ctrl + / opens this list"
@@ -1557,8 +1561,8 @@ msgstr "No s'ha mogut res: la capa de seguretat no ho ha permès."
 
 #: src/gloxi/tidy_flow.py
 #, python-brace-format
-msgid "The system still lets me see the folder you chose, although Sandro did not allow it. To take that back, run this in a terminal: flatpak permissions-reset {app}"
-msgstr "El sistema encara em deixa veure la carpeta que has triat, tot i que Sandro no ho ha permès. Per retirar-ho, executa en un terminal: flatpak permissions-reset {app}"
+msgid "The system still lets me see the folder you chose, although Sandro did not allow it. To take that back, run this in a terminal: {command}"
+msgstr "El sistema encara em deixa veure la carpeta que has triat, tot i que Sandro no ho ha permès. Per retirar-ho, executa en un terminal: {command}"
 
 #: src/gloxi/tidy_flow.py
 msgid "There were more files than fit in one go: ask me again for the rest."

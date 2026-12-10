@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """«Tidy up Downloads» as fixed steps (gloxi.tidy_flow): all folders and files are invented."""
 
+from pathlib import Path
+
 import pytest
 from test_tools import Connector, FakeSandro
 
@@ -311,8 +313,18 @@ def test_a_no_in_the_sandbox_says_that_the_system_access_stays_and_how_to_take_i
     t = FileTools(Connector(sandro), [], home=tmp_path)
     t.folder_picker = lambda wanted: type(tmp_path)("/run/flatpak/doc/aB3x/Downloads")
     answer = t.ask_folder(tmp_path / "Downloads", "x", name="Downloads")
-    assert answer.code == "denied_user" and answer.access_kept
+    assert answer.code == "denied_user" and answer.kept is not None
     said = tidy_flow.TidyFlow._no_access(answer)
-    assert "flatpak permissions-reset" in said and "Nothing was changed" in said
+    assert "flatpak document-unexport /run/user/" in said and "/doc/aB3x/Downloads" in said
+    assert "Nothing was changed" in said
     sandro.portal_released = True  # a host Sandro did
-    assert not t.ask_folder(tmp_path / "Downloads", "x", name="Downloads").access_kept
+    assert t.ask_folder(tmp_path / "Downloads", "x", name="Downloads").kept is None
+
+
+def test_the_command_that_takes_back_a_portal_folder_names_it_as_the_host_sees_it():
+    from gloxi.tools import unexport_command
+
+    host = "flatpak document-unexport /run/user/1000/doc/aB3x/Downloads"
+    assert unexport_command(Path("/run/flatpak/doc/aB3x/Downloads"), 1000) == host
+    assert unexport_command(Path("/run/user/1000/doc/aB3x/Downloads"), 1000) == host
+    assert unexport_command(Path("/home/me/Downloads"), 1000) is None
