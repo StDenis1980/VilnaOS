@@ -34,6 +34,7 @@ from gloxi.gui.chime import Chime  # noqa: E402
 from gloxi.gui.controller import ChatController, ModelSetup  # noqa: E402
 from gloxi.gui.input import MessageInput  # noqa: E402
 from gloxi.gui.panel import OwlState, OwlStates, PanelPrefs  # noqa: E402
+from gloxi.gui.quiet import person_is_busy  # noqa: E402
 from gloxi.gui.remote import RemoteController, ServiceError  # noqa: E402
 from gloxi.gui.shortcuts import FALLBACK_COMMAND, GlobalShortcut  # noqa: E402
 from gloxi.i18n import setup  # noqa: E402
@@ -1297,6 +1298,7 @@ class GloxiApp(Adw.Application):
         super().__init__(application_id=APP_ID, flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE)
         self._clients: list[ChatClient] = []
         self._shortcut: GlobalShortcut | None = None
+        self._bind_waiting = False
         # `gloxi-gtk --toggle`: what a key of one's own runs where the
         # GlobalShortcuts portal is missing (ADR 0023, section 5).
         self.add_main_option(
@@ -1390,6 +1392,23 @@ class GloxiApp(Adw.Application):
             window.entry.grab_focus()
 
     def _bind_shortcut(self) -> None:
+        """Ask for the key when the person is not typing: GNOME's window takes the focus."""
+        if self._shortcut is not None or self._bind_waiting:
+            return
+        self._bind_waiting = True
+        GLib.timeout_add_seconds(3, self._bind_when_quiet)
+
+    def _bind_when_quiet(self) -> bool:
+        window = self.get_active_window()
+        if isinstance(window, ChatWindow) and person_is_busy(
+            window.entry.get_text(), window.controller.busy
+        ):
+            return True  # try again in a few seconds
+        self._bind_waiting = False
+        self._start_shortcut()
+        return False
+
+    def _start_shortcut(self) -> None:
         if self._shortcut is not None:
             return
         self._shortcut = GlobalShortcut(
