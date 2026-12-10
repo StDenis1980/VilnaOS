@@ -1,0 +1,48 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+# Vilna: respuestas cortas a preguntas frecuentes
+
+Una ayuda breve para quien pregunta a Gloxi por el propio sistema. Solo recoge lo que ya funciona o ya está decidido, sin promesas.
+
+## ¿Funciona Gloxi sin internet, sin conexión?
+
+Sí. Gloxi piensa en tu ordenador. El primer arranque descarga el modelo (unos 2,5 GB); después funciona sin internet: conversaciones, archivos en las carpetas permitidas, ajustes. Solo no responden las funciones que necesitan datos en vivo de la red, y Gloxi dice claramente que no hay datos.
+
+## ¿Qué ordenador necesita Gloxi, cuánta memoria, hace falta tarjeta gráfica?
+
+Un procesador Intel o AMD de 64 bits y al menos 8 GB de memoria; con 16 GB va más cómodo. El modelo necesita unos 3 GB de espacio libre. No hace falta tarjeta gráfica. El comando `gloxi check` te dice si este ordenador basta.
+
+## ¿Cómo vuelvo atrás si una actualización de Vilna sale mal, cómo deshago la actualización?
+
+Vilna guarda estados del sistema antes de las actualizaciones. Para volver, pídeselo a Gloxi: muestra los estados guardados (número, fecha, cuál está en uso) y propone volver al que elijas. Volver atrás es una acción de riesgo: Sandro pide permiso cada vez y muestra el número del estado, y Gloxi no lo hace por sí solo. Solo un administrador puede hacerlo. Surte efecto tras reiniciar, y se puede deshacer volviendo al estado anterior. No pierdes tus archivos personales.
+
+## ¿Cómo instalo un programa desde un archivo .deb?
+
+Haz doble clic en el archivo `.deb`: se abre la ventana `vilna-deb`. Muestra nombre, versión, autor, tamaño y suma de comprobación, y avisa de que el programa se ejecuta fuera del entorno aislado y ve tu carpeta personal; la primera vez Vilna descarga unos 300 MB para un contenedor Debian aparte. Para programas conocidos la ventana ofrece antes la versión de la tienda (Flatpak). Instalar requiere que pulses el botón «Instalar». Para quitarlo, clic derecho o `vilna-deb remove`.
+
+## ¿Puede Gloxi instalar solo un programa desde un archivo .deb?
+
+No. Gloxi no instala archivos `.deb`: instalar desde un archivo le está prohibido. Lo haces tú en la ventana `vilna-deb`. Gloxi tampoco puede añadir fuentes de programas nuevas ni instalar archivos `.flatpak`.
+
+## ¿Cómo instalo un programa con Gloxi, de dónde lo saca, me pregunta?
+
+Gloxi puede buscar, instalar, actualizar y quitar un programa Flatpak. Busca primero en la selección «Recomendado por Vilna» y luego en Flathub. Gloxi no instala nada por sí solo: cada vez Sandro te pide confirmación y muestra el nombre, el desarrollador, si el programa está verificado en Flathub, el tamaño, la licencia y los permisos que pide. Para un programa fuera de la selección, el diálogo dice claramente que Vilna no lo ha comprobado. Quitar un programa también pide confirmación; sus datos se conservan.
+
+## ¿Qué es la confirmación de acciones en Vilna, por qué Gloxi pregunta «sí»?
+
+Entre Gloxi y el ordenador está la capa de seguridad Sandro. Deja pasar las acciones normales (leer un archivo). Una acción de riesgo, como cambiar el sistema, instalar un programa o volver a una versión anterior, espera hasta que digas «sí». Ves qué va a pasar y puedes deshacerlo.
+
+## ¿Con qué carpetas puede trabajar Gloxi, ve todo el disco?
+
+No, no todo el disco. Por defecto Gloxi trabaja solo con carpetas permitidas (al principio `~/Documents`). Puedes permitir otras en los ajustes de Sandro. Gloxi no puede borrar archivos. Sandro guarda cada cambio de archivo 30 días, así que se puede deshacer.
+
+## ¿Qué es Sandro?
+
+Sandro es la capa de seguridad de Vilna entre Gloxi y el ordenador. Gloxi no cambia nada por sí solo: se lo pide a Sandro, y Sandro comprueba cuánto riesgo tiene la acción. La segura la ejecuta de inmediato, la de riesgo solo tras tu «sí», y anota cada acción en un registro. Los cambios de archivos se pueden deshacer durante 30 días.
+
+## ¿Cómo activo el tema oscuro?
+
+En los ajustes del sistema abre «Apariencia» y elige el estilo oscuro. También puedes pedírselo a Gloxi, por ejemplo «Activa el tema oscuro», y cambia el estilo a petición tuya. El tema claro vuelve igual.
+
+## ¿Envía Gloxi mis palabras a la nube por sí solo, salen mis conversaciones del ordenador?
+
+No. Por defecto Gloxi usa el modelo de tu ordenador y tus conversaciones no salen de él. La nube la activas tú, con tu propia clave de un servicio que elijas, y los datos personales se enmascaran en tu dispositivo antes de enviar. Lo que el servicio haga con el texto enmascarado lo fija su propia política. Gloxi no envía estadísticas de uso; los comentarios y los informes de fallos salen del ordenador solo con tu consentimiento.
