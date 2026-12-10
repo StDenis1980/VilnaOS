@@ -302,6 +302,162 @@
     },
     {
       "heading": "",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "<!-- SPDX-License-Identifier: GPL-3.0-or-later -->"
+    },
+    {
+      "heading": "Vilna: respuestas cortas a preguntas frecuentes",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "Una ayuda breve para quien pregunta a Gloxi por el propio sistema. Solo recoge lo que ya funciona o ya está decidido, sin promesas."
+    },
+    {
+      "heading": "¿Con qué carpetas puede trabajar Gloxi, ve todo el disco?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "No, no todo el disco. Por defecto Gloxi trabaja solo con carpetas permitidas (al principio `~/Documents`). Puedes permitir otras en los ajustes de Sandro. Gloxi no puede borrar archivos. Sandro guarda cada cambio de archivo 30 días, así que se puede deshacer."
+    },
+    {
+      "heading": "¿Cómo activo el tema oscuro?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "En los ajustes del sistema abre «Apariencia» y elige el estilo oscuro. También puedes pedírselo a Gloxi, por ejemplo «Activa el tema oscuro», y cambia el estilo a petición tuya. El tema claro vuelve igual."
+    },
+    {
+      "heading": "¿Cómo instalo un programa con Gloxi, de dónde lo saca, me pregunta?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "Gloxi puede buscar, instalar, actualizar y quitar un programa Flatpak. Busca primero en la selección «Recomendado por Vilna» y luego en Flathub. Gloxi no instala nada por sí solo: cada vez Sandro te pide confirmación y muestra el nombre, el desarrollador, si el programa está verificado en Flathub, el tamaño, la licencia y los permisos que pide. Para un programa fuera de la selección, el diálogo dice claramente que Vilna no lo ha comprobado. Quitar un programa también pide confirmación; sus datos se conservan."
+    },
+    {
+      "heading": "¿Cómo instalo un programa desde un archivo .deb?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "Haz doble clic en el archivo `.deb`: se abre la ventana `vilna-deb`. Muestra nombre, versión, autor, tamaño y suma de comprobación, y avisa de que el programa se ejecuta fuera del entorno aislado y ve tu carpeta personal; la primera vez Vilna descarga unos 300 MB para un contenedor Debian aparte. Para programas conocidos la ventana ofrece antes la versión de la tienda (Flatpak). Instalar requiere que pulses el botón «Instalar». Para quitarlo, clic derecho o `vilna-deb remove`."
+    },
+    {
+      "heading": "¿Cómo vuelvo atrás si una actualización de Vilna sale mal, cómo deshago la actualización?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "Vilna guarda estados del sistema antes de las actualizaciones. Para volver, pídeselo a Gloxi: muestra los estados guardados (número, fecha, cuál está en uso) y propone volver al que elijas. Volver atrás es una acción de riesgo: Sandro pide permiso cada vez y muestra el número del estado, y Gloxi no lo hace por sí solo. Solo un administrador puede hacerlo. Surte efecto tras reiniciar, y se puede deshacer volviendo al estado anterior. No pierdes tus archivos personales."
+    },
+    {
+      "heading": "¿Envía Gloxi mis palabras a la nube por sí solo, salen mis conversaciones del ordenador?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "No. Por defecto Gloxi usa el modelo de tu ordenador y tus conversaciones no salen de él. La nube la activas tú, con tu propia clave de un servicio que elijas, y los datos personales se enmascaran en tu dispositivo antes de enviar. Lo que el servicio haga con el texto enmascarado lo fija su propia política. Gloxi no envía estadísticas de uso; los comentarios y los informes de fallos salen del ordenador solo con tu consentimiento."
+    },
+    {
+      "heading": "¿Funciona Gloxi sin internet, sin conexión?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "Sí. Gloxi piensa en tu ordenador. El primer arranque descarga el modelo (unos 2,5 GB); después funciona sin internet: conversaciones, archivos en las carpetas permitidas, ajustes. Solo no responden las funciones que necesitan datos en vivo de la red, y Gloxi dice claramente que no hay datos."
+    },
+    {
+      "heading": "¿Puede Gloxi instalar solo un programa desde un archivo .deb?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "No. Gloxi no instala archivos `.deb`: instalar desde un archivo le está prohibido. Lo haces tú en la ventana `vilna-deb`. Gloxi tampoco puede añadir fuentes de programas nuevas ni instalar archivos `.flatpak`."
+    },
+    {
+      "heading": "¿Qué es Sandro?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "Sandro es la capa de seguridad de Vilna entre Gloxi y el ordenador. Gloxi no cambia nada por sí solo: se lo pide a Sandro, y Sandro comprueba cuánto riesgo tiene la acción. La segura la ejecuta de inmediato, la de riesgo solo tras tu «sí», y anota cada acción en un registro. Los cambios de archivos se pueden deshacer durante 30 días."
+    },
+    {
+      "heading": "¿Qué es la confirmación de acciones en Vilna, por qué Gloxi pregunta «sí»?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "Entre Gloxi y el ordenador está la capa de seguridad Sandro. Deja pasar las acciones normales (leer un archivo). Una acción de riesgo, como cambiar el sistema, instalar un programa o volver a una versión anterior, espera hasta que digas «sí». Ves qué va a pasar y puedes deshacerlo."
+    },
+    {
+      "heading": "¿Qué ordenador necesita Gloxi, cuánta memoria, hace falta tarjeta gráfica?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "Un procesador Intel o AMD de 64 bits y al menos 8 GB de memoria; con 16 GB va más cómodo. El modelo necesita unos 3 GB de espacio libre. No hace falta tarjeta gráfica. El comando `gloxi check` te dice si este ordenador basta."
+    },
+    {
+      "heading": "",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "<!-- SPDX-License-Identifier: GPL-3.0-or-later -->"
+    },
+    {
+      "heading": "Can Gloxi install a program from a .deb file by itself?",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "No. Gloxi does not install `.deb` files: installing from a file is forbidden for it. You do it yourself in the `vilna-deb` window. Gloxi also cannot add new software sources or install `.flatpak` files."
+    },
+    {
+      "heading": "Does Gloxi send my words to the cloud by itself, do my conversations leave the computer?",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "No. By default Gloxi uses the model on your computer and your conversations do not leave it. You turn the cloud on yourself, with your own key to a service you choose, and personal data is masked on your device before sending. What the service does with the masked text is set by its own policy. Gloxi sends no usage statistics; feedback and crash reports leave the computer only with your consent."
+    },
+    {
+      "heading": "Does Gloxi work without the internet, offline?",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "Yes. Gloxi thinks on your computer. The first start downloads the model (about 2.5 GB); after that it works without the internet: conversations, files in the allowed folders, settings. Only features that need live data from the network do not answer offline, and Gloxi says plainly that there is no data."
+    },
+    {
+      "heading": "How do I install a program from a .deb file?",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "Double-click the `.deb` file: the `vilna-deb` window opens. It shows the name, version, author, size and checksum, and warns that the program runs outside the sandbox and sees your home folder; the first time Vilna downloads about 300 MB for a separate Debian container. For known programs the window first offers the store version (Flatpak). Installing needs you to press the \"Install\" button. To remove the program, right-click it or use `vilna-deb remove`."
+    },
+    {
+      "heading": "How do I install a program through Gloxi, where does it come from, does it ask me?",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "Gloxi can find, install, update and remove a Flatpak program. It searches the \"Recommended by Vilna\" selection first, then Flathub. Gloxi installs nothing on its own: each time Sandro asks for your confirmation and shows the name, the developer, whether the program is verified on Flathub, the size, the licence and the permissions it asks for. For a program outside the selection the dialog says directly that Vilna has not checked it. Removing a program also needs confirmation; the program's data stays."
+    },
+    {
+      "heading": "How do I roll back the system if a Vilna update went wrong?",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "Vilna keeps system states before updates. To go back, ask Gloxi: it shows the saved states (number, date, which one is running) and offers a rollback to the one you choose. A rollback is a risky action: Sandro asks your permission every time and shows the state number, and Gloxi does not do it by itself. Only an administrator can roll back. It takes effect after a restart, and the rollback itself can be undone by returning to the previous state. Your personal files are not lost."
+    },
+    {
+      "heading": "How do I turn on dark mode, the dark theme?",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "Open \"Appearance\" in the system settings and choose the dark style (dark mode). You can also ask Gloxi, for example \"Turn on the dark theme\", and it changes the style at your request. The light theme comes back the same way."
+    },
+    {
+      "heading": "Vilna: short answers to common questions",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "A short help for people who ask Gloxi about the system itself. It holds only what already works or is already decided, with no promises."
+    },
+    {
+      "heading": "What computer does Gloxi need, how much memory, is a graphics card required?",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "A 64-bit Intel or AMD processor and at least 8 GB of memory; 16 GB is more comfortable. The model needs about 3 GB of free disk space. A graphics card is not required. The command `gloxi check` tells you whether this computer is enough."
+    },
+    {
+      "heading": "What is Sandro?",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "Sandro is the Vilna safety layer between Gloxi and the computer. Gloxi changes nothing on the computer by itself: it asks Sandro, and Sandro checks how risky the action is. It runs a safe action at once, runs a risky one only after your \"yes\", and writes every action to a log. File changes can be undone for 30 days."
+    },
+    {
+      "heading": "What is action confirmation in Vilna, why does Gloxi ask for a \"yes\"?",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "The Sandro safety layer sits between Gloxi and the computer. It lets ordinary actions (reading a file) through. A risky action, such as changing the system, installing a program or rolling back an update, waits until you say \"yes\". You see exactly what will happen and can undo it."
+    },
+    {
+      "heading": "Which folders can Gloxi work with, does it see the whole disk?",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "No, not the whole disk. By default Gloxi works only with allowed folders (at first `~/Documents`). You can allow other folders in the Sandro settings. Gloxi cannot delete files. Sandro keeps every file change for 30 days, so it can be undone."
+    },
+    {
+      "heading": "",
       "lang": "uk",
       "path": "docs/help-vilna.uk.md",
       "text": "<!-- SPDX-License-Identifier: GPL-3.0-or-later -->"
