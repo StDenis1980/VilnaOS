@@ -21,7 +21,6 @@ from gloxi import (  # noqa: E402
     ai_notice,
     crash,
     lang_hint,
-    portal,  # noqa: E402
 )
 from gloxi.backup_intro import BackupIntro, backup_intro  # noqa: E402
 from gloxi.chat import Conversation  # noqa: E402
@@ -862,7 +861,6 @@ class ChatWindow(Adw.ApplicationWindow):
             tools.restart_sandro = sandro.restart
             if in_flatpak():
                 tools.folder_picker = self._pick_folder
-                tools.folder_revoker = portal.revoke
 
     def _pick_folder(self, initial: Path) -> Path | None:
         """The system folder chooser for a worker thread: blocks until the person answers."""
@@ -930,10 +928,8 @@ class ChatWindow(Adw.ApplicationWindow):
             self._folder_rows.append(row)
 
     def _stop_sharing(self, folder: Path) -> None:
-        """Sandro forgets the folder, and in the sandbox the portal takes its access back."""
+        """Sandro forgets the folder; the portal's own grant can only be taken back from outside."""
         folders = remove_folder(folder)
-        if in_flatpak():
-            threading.Thread(target=portal.revoke, args=(folder,), daemon=True).start()
         self._apply(folders)
 
     def _on_add_folder(self, *_args) -> None:
