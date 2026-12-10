@@ -27,7 +27,7 @@ doctor = importlib.util.module_from_spec(_spec)
 sys.modules[_loader.name] = doctor
 _loader.exec_module(doctor)
 
-SECRET_MESSAGE = "cannot open /home/eve/taxes-2026.pdf"
+SECRET_MESSAGE = "cannot open the file taxes-2026.pdf"
 
 
 def journal(*units: str) -> str:
