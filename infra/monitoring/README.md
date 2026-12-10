@@ -41,3 +41,19 @@ notification itself and sends one summary.
 
 The VPS has 2 GB: Kuma is limited to 450 MB and ntfy to 128 MB. If `reports` or the
 spare site start to starve, move Kuma to a third small VPS (plan, stage 4).
+
+## Egress watch (which countries the server talks to)
+
+`tools/egress_watch.py`, run every ten minutes by `vilna-egress.timer`, lists the public
+addresses this server and its containers connect to, finds their countries (a DNS
+question to Team Cymru about the address, nothing else leaves) and reports to a Kuma
+push monitor: `down` when an address lies in a denied country (default RU BY CN HK MO IN
+KP IR SY). To switch it on:
+
+1. In Kuma add a monitor of type **Push**, name `egress`, heartbeat interval 900 s,
+   retries 1. Copy its push URL (it looks like `https://monitor.vilnaos.com/api/push/<token>`).
+2. On the server: `sudoedit /etc/vilna-monitoring/egress.conf` and write
+   `PUSH_URL=<the URL without the part after ?>` (the file is 0600, never commit it).
+   Optional lines: `DENY="RU BY CN ..."`, `IGNORE="<known fine addresses>"`.
+3. `systemctl start vilna-egress.service`, then `python3 /opt/VilnaOS/tools/egress_watch.py report`
+   to read the list of addresses and countries.
