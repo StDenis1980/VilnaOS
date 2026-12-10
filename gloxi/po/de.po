@@ -1480,6 +1480,104 @@ msgstr "Sie haben dieses Programm in den Einstellungen von Gloxi eingeschaltet"
 msgid "Note: the cloud model changed some masked values, so they could not be put back. Check the answer before you use it."
 msgstr "Hinweis: Das Cloud-Modell hat einige maskierte Werte verändert, daher konnten sie nicht zurückgesetzt werden. Prüfen Sie die Antwort, bevor Sie sie verwenden."
 
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "Done: {n} files are in folders by kind. Nothing was deleted or overwritten, and you can undo this from the list of actions."
+msgstr "Fertig: {n} Dateien liegen jetzt in Ordnern nach Art. Nichts wurde gelöscht oder überschrieben, und du kannst es in der Liste der Aktionen rückgängig machen."
+
+#: src/gloxi/tidy_flow.py
+msgid "Gloxi looks at the Downloads folder to plan how to tidy it up"
+msgstr "Gloxi sieht sich den Ordner Downloads an, um das Aufräumen zu planen"
+
+#: src/gloxi/tidy_flow.py
+msgid "Gloxi moves the files of the Downloads folder into folders by kind"
+msgstr "Gloxi verschiebt die Dateien aus dem Ordner Downloads in Ordner nach Art"
+
+#: src/gloxi/tidy_flow.py
+msgid "I could not find your Downloads folder."
+msgstr "Ich konnte deinen Ordner Downloads nicht finden."
+
+#: src/gloxi/tidy_flow.py
+msgid "I will ask you to confirm before anything moves."
+msgstr "Bevor etwas verschoben wird, bitte ich dich um Bestätigung."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "In Downloads I can sort {n} files into folders by kind: {kinds}."
+msgstr "In Downloads kann ich {n} Dateien in Ordner nach Art sortieren: {kinds}."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was moved, as you said."
+msgstr "Es wurde nichts verschoben, wie du gesagt hast."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was moved: nobody answered the confirmation in time."
+msgstr "Es wurde nichts verschoben: Niemand hat die Bestätigung rechtzeitig beantwortet."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was moved: the file tool reported a problem."
+msgstr "Es wurde nichts verschoben: Das Dateiwerkzeug meldete ein Problem."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was moved: the security layer did not allow it."
+msgstr "Es wurde nichts verschoben: Die Sicherheitsschicht hat es nicht erlaubt."
+
+#: src/gloxi/tidy_flow.py
+msgid "There were more files than fit in one go: ask me again for the rest."
+msgstr "Es waren mehr Dateien, als auf einmal passen: Bitte mich noch einmal um den Rest."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "These installers are old: {names}. I only sorted them into Installers and deleted nothing; if you no longer need them, tell me and I will ask you before deleting."
+msgstr "Diese Installationsdateien sind alt: {names}. Ich habe sie nur in Installers einsortiert und nichts gelöscht; wenn du sie nicht mehr brauchst, sag es mir, und ich frage vor dem Löschen nach."
+
+#: src/gloxi/tidy_flow.py
+msgid "Your Downloads folder is already tidy: there is nothing I would move."
+msgstr "Dein Ordner Downloads ist schon aufgeräumt: Ich würde nichts verschieben."
+
+#: src/gloxi/tidy_flow.py
+msgid "archives"
+msgstr "Archive"
+
+#: src/gloxi/tidy_flow.py
+msgid "documents"
+msgstr "Dokumente"
+
+#: src/gloxi/tidy_flow.py
+msgid "identical copies"
+msgstr "identische Kopien"
+
+#: src/gloxi/tidy_flow.py
+msgid "images"
+msgstr "Bilder"
+
+#: src/gloxi/tidy_flow.py
+msgid "installers"
+msgstr "Installationsdateien"
+
+#: src/gloxi/tidy_flow.py
+msgid "music"
+msgstr "Musik"
+
+#: src/gloxi/tidy_flow.py
+msgid "videos"
+msgstr "Videos"
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "{n} files I do not know stay where they are."
+msgstr "{n} Dateien, die ich nicht kenne, bleiben, wo sie sind."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "{n} files are identical copies of others: they go to the folder Duplicates, not to the bin."
+msgstr "{n} Dateien sind identische Kopien anderer: Sie kommen in den Ordner Duplicates, nicht in den Papierkorb."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "{n} files changed a few minutes ago and stay where they are, in case they are still downloading: ask me again later."
+msgstr "{n} Dateien wurden vor wenigen Minuten geändert und bleiben, wo sie sind, falls sie noch heruntergeladen werden: Frag mich später noch einmal."
+
 #: src/gloxi/tools.py
 #, python-brace-format
 msgid "{what} (denied: {message})"
