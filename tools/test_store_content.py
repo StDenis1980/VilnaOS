@@ -316,7 +316,21 @@ class GnomeSoftwareSections(unittest.TestCase):
 
 
 class Covers(unittest.TestCase):
-    """covers.py draws a light and a dark cover for every section (stage 4б)."""
+    """The shipped covers (the designer's SVG) and covers.py (sketches only)."""
+
+    def test_every_section_ships_a_light_and_a_dark_cover_listed_in_the_spec(self) -> None:
+        sections = build_store.load(STORE_DIR / "sections.toml")["section"]
+        spec = (STORE_DIR / "vilna-store-content.spec").read_text(encoding="utf-8")
+        for s in sections:
+            for theme in ("light", "dark"):
+                name = f"{s['id']}-{theme}.svg"
+                svg = (STORE_DIR / name).read_text(encoding="utf-8")
+                self.assertIn('viewBox="0 0 1200 400"', svg, name)
+                # A raster or a font would not scale and would not be ours to ship.
+                self.assertNotIn("<image", svg, name)
+                self.assertNotIn("<text", svg, name)
+                self.assertIn(name, spec, name)
+
 
     def test_every_section_has_a_motif_and_readable_text(self) -> None:
         sections = build_store.load(STORE_DIR / "sections.toml")["section"]
