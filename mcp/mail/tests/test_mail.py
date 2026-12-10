@@ -313,3 +313,13 @@ def test_mark_changes_only_what_is_named_and_hands_back_the_old_marks(box):
     }
     with pytest.raises(MailError):
         box.mark_message(m["uid"], account=DEMO_ACCOUNT)
+
+
+def test_undoing_a_move_brings_back_the_newest_copy_only(box):
+    first = _inbox(box)["Lunch on Friday?"]
+    out = box.move_message(first["uid"], "archive", account=DEMO_ACCOUNT)
+    # An older copy with the same Message-ID is already in the archive.
+    box.store.add(DEMO_ACCOUNT, "Archive", box.store.boxes[DEMO_ACCOUNT]["Archive"][0].raw)
+    box.restore(**out["undo_arguments"])
+    assert len(box.list_messages(folder="Archive")["messages"]) == 1
+    assert "Lunch on Friday?" in _inbox(box)

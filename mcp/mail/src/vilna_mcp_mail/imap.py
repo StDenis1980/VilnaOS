@@ -471,18 +471,31 @@ class ImapSmtpStore:
             _ok(conn.uid("STORE", ",".join(uids), "+FLAGS.SILENT", "(\\Deleted)"), "remove")
             # Only these messages: EXPUNGE alone would also remove whatever
             # else the person marked as deleted.
-            if "UIDPLUS" in conn.capabilities:
+            if "UIDPLUS" in self._caps(conn):
                 _ok(conn.uid("EXPUNGE", ",".join(uids)), "remove")
         return True
+
+    @staticmethod
+    def _caps(conn: imaplib.IMAP4) -> set[str]:
+        """What the server offers *after* sign-in: the list sent before it can be shorter
+        (many servers add MOVE, UIDPLUS... only once the person is in)."""
+        try:
+            typ, _data = conn.capability()
+            if typ == "OK":
+                return {str(c).upper() for c in conn.capabilities}
+        except (imaplib.IMAP4.error, OSError, AttributeError):
+            pass
+        return {str(c).upper() for c in getattr(conn, "capabilities", ())}
 
     def _move_uids(self, conn: imaplib.IMAP4, uids: list[str], target: str) -> None:
         """Move these UIDs of the selected folder; only them, never other \\Deleted mail."""
         dest = quote(utf7_encode(target))
         ids = ",".join(uids)
-        if "MOVE" in conn.capabilities:
+        caps = self._caps(conn)
+        if "MOVE" in caps:
             _ok(conn.uid("MOVE", ids, dest), "move")
             return
-        if "UIDPLUS" not in conn.capabilities:
+        if "UIDPLUS" not in caps:
             raise MailError("this mail server cannot move a message safely (no MOVE or UIDPLUS)")
         _ok(conn.uid("COPY", ids, dest), "move")
         _ok(conn.uid("STORE", ids, "+FLAGS.SILENT", "(\\Deleted)"), "move")
@@ -507,7 +520,9 @@ class ImapSmtpStore:
             ]
             if not uids:
                 return False
-            self._move_uids(conn, uids, target)
+            # Only the newest copy: an older one with the same Message-ID (say, an earlier
+            # archived copy) is not what the person just had moved.
+            self._move_uids(conn, [str(max(int(u) for u in uids))], target)
         return True
 
     @staticmethod

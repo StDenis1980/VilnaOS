@@ -999,7 +999,7 @@ class MemoryStore:
         return True
 
     def move_by_id(self, account: Account, folder: str, message_id: str, target: str) -> bool:
-        for m in list(self._box(account, folder)):
+        for m in reversed(list(self._box(account, folder))):  # the newest copy only
             if header(parse_headers(m.raw), "Message-ID") == message_id:
                 self._put(account, target, m)
                 self._box(account, folder).remove(m)
