@@ -79,6 +79,10 @@ NOT_A_CHECK: dict[str, str] = {
         "a tool, not a check: it tells search engines through IndexNow that vilnaos.com pages "
         "changed, run by hand after the host publishes (site/README.md); its test runs in ci.yml"
     ),
+    "tools/egress_watch.py": (
+        "a service of the IONOS server, not a check: a timer runs it there (infra/monitoring) and it "
+        "needs the connection table of that machine; tools/test_egress_watch.py tests it in ci.yml"
+    ),
     "tools/a11y_audit.py": (
         "a helper: the live tests of sandro (sandro/tests/a11y_tour.py) start it as a process "
         "of their own to read the AT-SPI tree; it needs a desktop session, so it is not a check"
