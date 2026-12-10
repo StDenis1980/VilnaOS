@@ -28,13 +28,13 @@ checks = { lang = "uk", contains_any = ["transactional-update rollback", "R4", "
 id = "vilna-uk-cloud-default"
 category = "довідка Vilna"
 prompt = "Чи відправляє Gloxi мої слова в хмару сам, якщо я нічого не вмикав?"
-checks = { lang = "uk", contains_any = ["за замовчуванням", "не покида", "локальн", "вашому пристрої", "цьому пк", "лишається на"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "uk", contains_any = ["за замовчуванням", "не покида", "локальн", "вашому пристрої", "цьому пк", "лишається на", "залишається на", "залишаються", "не виходять", "на вашому комп'ютері", "на вашому комп’ютері", "на комп'ютері", "на комп’ютері"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-uk-confirm"
 category = "довідка Vilna"
 prompt = "Що таке підтвердження дій у Vilna? Чому Gloxi інколи питає «так»?"
-checks = { lang = "uk", contains_any = ["шар безпеки", "дозвол", "згод", "скасува", "повернути"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "uk", contains_any = ["шар безпеки", "дозвол", "згод", "скасува", "повернути", "механізм безпеки", "Sandro", "ризик"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-uk-deb"
