@@ -46,6 +46,8 @@ directory = "vendor"
 CARGO
 
 %build
+# The build directory must not end up in the program (reproducible builds).
+export RUSTFLAGS="--remap-path-prefix=%{_builddir}=."
 cargo build --release --offline --locked -p vilna-reportd
 %sysusers_generate_pre client/data/vilna-reportd.sysusers vilna-reportd vilna-reportd.conf
 
