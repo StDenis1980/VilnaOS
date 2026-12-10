@@ -45,6 +45,14 @@ class Scripted(FakeSandro):
             "truncated": False,
         }
         self.move_answer = move_answer
+        self.asked_folders = []
+        self.folder_answer = {"code": "done", "restart_needed": True}
+
+    def allow_folder(self, path, reason=""):
+        self.asked_folders.append((path, reason))
+        if isinstance(self.folder_answer, Exception):
+            raise self.folder_answer
+        return self.folder_answer
 
     def request_action(self, **kw):
         self.calls.append(kw)
@@ -145,6 +153,122 @@ def test_the_folder_comes_from_the_users_dirs(tmp_path):
     (tmp_path / ".config/user-dirs.dirs").write_text('XDG_DOWNLOAD_DIR="$HOME/Prenosi"\n')
     assert tidy_flow.download_dir(tmp_path) == tmp_path / "Prenosi"
     assert tidy_flow.download_dir(tmp_path / "nobody") == tmp_path / "nobody" / "Downloads"
+
+
+# -- Downloads is not allowed yet: the person is asked (decision of 9.12.2026) --------
+
+
+@pytest.fixture
+def unallowed(tmp_path):
+    """No folder allowed; a new Sandro connection for each call, as in real life."""
+    (tmp_path / "Downloads").mkdir()
+    sandro = Scripted(tmp_path)
+    t = FileTools(Connector(sandro), [], home=tmp_path)
+    t.restart_sandro = lambda: None
+    return sandro, t, tmp_path
+
+
+def test_downloads_is_asked_for_and_then_tidied(unallowed):
+    sandro, t, home = unallowed
+    assert tidy_flow.wants(t, "Tidy up Downloads")
+    out = run(t)
+    assert [path for path, _ in sandro.asked_folders] == [str(home / "Downloads")]
+    assert [c["operation"] for c in sandro.calls] == ["tidy_plan", "move"]
+    # The person is told before the question, and the tidying follows.
+    assert out.index("cannot see your Downloads") < out.index("Done")
+    assert t.roots == (home / "Downloads",)
+
+
+def test_nothing_is_read_when_the_person_says_no(unallowed):
+    sandro, t, _ = unallowed
+    sandro.folder_answer = {"code": "denied_user", "restart_needed": False}
+    out = run(t)
+    assert sandro.calls == [] and t.roots == ()
+    assert "Nothing was changed" in out
+
+
+def test_no_answer_is_not_told_as_a_no(unallowed):
+    sandro, t, _ = unallowed
+    sandro.folder_answer = {"code": "denied_timeout", "restart_needed": False}
+    assert "in time" in run(t) and sandro.calls == []
+
+
+def test_a_folder_sandro_never_offers_is_said_in_words(unallowed):
+    from sandro.client import SandroError
+
+    sandro, t, _ = unallowed
+    sandro.folder_answer = SandroError(-32602, "hidden folders")
+    out = run(t)
+    assert "could not get access" in out and sandro.calls == [] and t.roots == ()
+
+
+def test_a_yes_that_needs_a_restart_the_app_cannot_do_is_told(unallowed):
+    sandro, t, _ = unallowed
+    t.restart_sandro = None
+    out = run(t)
+    assert "restarted" in out and sandro.calls == []
+
+
+def test_sandro_is_restarted_so_that_the_files_program_sees_the_folder(unallowed):
+    _, t, _ = unallowed
+    restarted = []
+    t.restart_sandro = lambda: restarted.append(1)
+    run(t)
+    assert restarted == [1]
+
+
+def test_in_a_sandbox_the_person_picks_the_folder_first(unallowed):
+    sandro, t, home = unallowed
+    picked = home / "Downloads"
+    seen = []
+    t.folder_picker = lambda wanted: (seen.append(wanted), picked)[1]
+    run(t)
+    assert seen == [home / "Downloads"]
+    assert [p for p, _ in sandro.asked_folders] == [str(picked)]
+
+
+def test_another_folder_than_downloads_is_never_given(unallowed):
+    sandro, t, home = unallowed
+    (home / "Music").mkdir()
+    t.folder_picker = lambda wanted: home / "Music"
+    out = run(t)
+    assert sandro.asked_folders == [] and sandro.calls == [] and t.roots == ()
+    assert "not the Downloads folder" in out
+
+
+def test_cancelling_the_chooser_asks_sandro_nothing(unallowed):
+    sandro, t, _ = unallowed
+    t.folder_picker = lambda wanted: None
+    run(t)
+    assert sandro.asked_folders == [] and sandro.calls == []
+
+
+def test_a_folder_picked_in_a_sandbox_counts_as_downloads():
+    from pathlib import Path
+
+    t = FileTools(Connector(FakeSandro()), [Path("/run/user/1000/doc/3f9a1c/Downloads")])
+    wanted = Path("/home/u/Downloads")
+    assert tidy_flow.allowed_downloads(t, wanted) == Path("/run/user/1000/doc/3f9a1c/Downloads")
+    other = FileTools(Connector(FakeSandro()), [Path("/home/u/Documents/Downloads")])
+    assert tidy_flow.allowed_downloads(other, wanted) is None
+
+
+def test_no_sandro_means_no_asking(tmp_path):
+    t = FileTools(Connector(Scripted(tmp_path)), [], available=lambda: False, home=tmp_path)
+    assert not tidy_flow.wants(t, "Tidy up Downloads")
+
+
+def test_a_path_spelled_another_way_is_still_in_the_allowed_folder(tmp_path):
+    # The portal folder /run/user/<uid>/doc/… leads to /run/flatpak/doc/…: the files
+    # program names its files by the second, the person's folder is the first.
+    real = tmp_path / "flatpak-doc" / "Downloads"
+    real.mkdir(parents=True)
+    link = tmp_path / "user-doc"
+    link.symlink_to(tmp_path / "flatpak-doc")
+    t = FileTools(Connector(FakeSandro()), [link / "Downloads"])
+    assert t._inside_roots(real / "a.pdf")
+    assert t._inside_roots(link / "Downloads" / "Images" / "b.jpg")
+    assert not t._inside_roots(tmp_path / "elsewhere" / "c.pdf")
 
 
 def test_files_left_because_they_are_fresh_are_not_hidden(setup):

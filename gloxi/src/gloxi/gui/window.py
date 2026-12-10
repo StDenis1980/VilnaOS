@@ -34,6 +34,7 @@ from gloxi.gui.chime import Chime  # noqa: E402
 from gloxi.gui.controller import ChatController, ModelSetup  # noqa: E402
 from gloxi.gui.input import MessageInput  # noqa: E402
 from gloxi.gui.panel import OwlState, OwlStates, PanelPrefs  # noqa: E402
+from gloxi.gui.quiet import person_is_busy  # noqa: E402
 from gloxi.gui.remote import RemoteController, ServiceError  # noqa: E402
 from gloxi.gui.shortcuts import FALLBACK_COMMAND, GlobalShortcut  # noqa: E402
 from gloxi.i18n import setup  # noqa: E402
@@ -46,6 +47,7 @@ from gloxi.sandro_local import (  # noqa: E402
     add_folder,
     allowed_folders,
     dropped_files,
+    in_flatpak,
     remove_folder,
     set_dropped_files,
     start_if_needed,
@@ -848,6 +850,37 @@ class ChatWindow(Adw.ApplicationWindow):
     def enable_folders(self, sandro: LocalSandro, tools) -> None:
         self.sandro, self.tools = sandro, tools
         self.folders_button.set_visible(True)
+        # When Gloxi asks for a folder (Downloads, to tidy it): Sandro asks the person,
+        # then restarts so that its files program sees it; in the Flatpak the person
+        # first picks the folder in the system chooser, since the sandbox sees none.
+        if tools is not None:
+            tools.restart_sandro = sandro.restart
+            if in_flatpak():
+                tools.folder_picker = self._pick_folder
+
+    def _pick_folder(self, initial: Path) -> Path | None:
+        """The system folder chooser for a worker thread: blocks until the person answers."""
+        answered, box = threading.Event(), []
+
+        def finished(dialog, result) -> None:
+            try:
+                chosen = dialog.select_folder_finish(result)
+            except GLib.Error:
+                chosen = None  # cancelled
+            path = chosen.get_path() if chosen else None
+            box.append(Path(path) if path else None)
+            answered.set()
+
+        def show() -> bool:
+            chooser = Gtk.FileDialog(title=_("Choose a folder for Gloxi"))
+            chooser.set_initial_folder(Gio.File.new_for_path(str(initial)))
+            chooser.select_folder(self, None, finished)
+            return False
+
+        GLib.idle_add(show)
+        if not answered.wait(timeout=600):
+            return None
+        return box[0] if box else None
 
     def _on_folders(self, *_args) -> None:
         dialog = Adw.PreferencesDialog(title=_("Folders Gloxi may use"))
@@ -1297,6 +1330,7 @@ class GloxiApp(Adw.Application):
         super().__init__(application_id=APP_ID, flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE)
         self._clients: list[ChatClient] = []
         self._shortcut: GlobalShortcut | None = None
+        self._bind_waiting = False
         # `gloxi-gtk --toggle`: what a key of one's own runs where the
         # GlobalShortcuts portal is missing (ADR 0023, section 5).
         self.add_main_option(
@@ -1390,6 +1424,23 @@ class GloxiApp(Adw.Application):
             window.entry.grab_focus()
 
     def _bind_shortcut(self) -> None:
+        """Ask for the key when the person is not typing: GNOME's window takes the focus."""
+        if self._shortcut is not None or self._bind_waiting:
+            return
+        self._bind_waiting = True
+        GLib.timeout_add_seconds(3, self._bind_when_quiet)
+
+    def _bind_when_quiet(self) -> bool:
+        window = self.get_active_window()
+        if isinstance(window, ChatWindow) and person_is_busy(
+            window.entry.get_text(), window.controller.busy
+        ):
+            return True  # try again in a few seconds
+        self._bind_waiting = False
+        self._start_shortcut()
+        return False
+
+    def _start_shortcut(self) -> None:
         if self._shortcut is not None:
             return
         self._shortcut = GlobalShortcut(
@@ -1441,6 +1492,7 @@ class GloxiApp(Adw.Application):
             language_hint=settings.chat_language_hint,
             remember_refusals=settings.chat_remember_refusals,
             quick_settings=settings.tools_quick_settings,
+            morning_digest=settings.tools_morning_digest,
             say_denial=True,
             live_data=settings.chat_live_data,
             network_live_data=settings.network_live_data,
@@ -1467,6 +1519,7 @@ class GloxiApp(Adw.Application):
         self._model_setup = window.model_setup = ModelSetup(settings, window)
         window.controller.model_declined = lambda: self._model_setup.declined
         self._model_setup.on_started = window.controller.warm
+        self._model_setup.model_busy = lambda: window.controller.conversation.busy
         self._model_setup.begin()
         GLib.idle_add(lambda: window.controller.offer_intro() and False)
         return window

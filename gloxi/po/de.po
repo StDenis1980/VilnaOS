@@ -900,6 +900,10 @@ msgstr "Was steht heute an?"
 msgid "What's new in my mail?"
 msgstr "Was gibt es Neues in meiner Post?"
 
+#: src/gloxi/gui/cards.py
+msgid "You said no"
+msgstr "Du hast abgelehnt"
+
 #: src/gloxi/gui/controller.py
 msgid "Auto"
 msgstr "Auto"
@@ -1494,8 +1498,24 @@ msgid "Gloxi moves the files of the Downloads folder into folders by kind"
 msgstr "Gloxi verschiebt die Dateien aus dem Ordner Downloads in Ordner nach Art"
 
 #: src/gloxi/tidy_flow.py
+msgid "Gloxi needs the Downloads folder to tidy it up"
+msgstr "Gloxi braucht den Ordner Downloads, um ihn aufzuräumen"
+
+#: src/gloxi/tidy_flow.py
+msgid "I cannot see your Downloads folder yet. I will ask for it: if a window opens, choose the folder, and then Sandro asks you to confirm. Nothing is read before you agree."
+msgstr "Ich sehe deinen Ordner Downloads noch nicht. Ich bitte um Zugriff: Wenn sich ein Fenster öffnet, wähle den Ordner aus, und danach bittet Sandro dich um eine Bestätigung. Vor deiner Zustimmung wird nichts gelesen."
+
+#: src/gloxi/tidy_flow.py
+msgid "I cannot tidy folders yet: the file tool is not ready."
+msgstr "Ich kann noch keine Ordner aufräumen: Das Dateiwerkzeug ist nicht bereit."
+
+#: src/gloxi/tidy_flow.py
 msgid "I could not find your Downloads folder."
 msgstr "Ich konnte deinen Ordner Downloads nicht finden."
+
+#: src/gloxi/tidy_flow.py
+msgid "I could not get access to the Downloads folder. You can add it yourself with the folder button in the window title."
+msgstr "Ich konnte keinen Zugriff auf den Ordner Downloads bekommen. Du kannst ihn selbst mit dem Ordner-Knopf in der Fenstertitelleiste hinzufügen."
 
 #: src/gloxi/tidy_flow.py
 msgid "I will ask you to confirm before anything moves."
@@ -1505,6 +1525,18 @@ msgstr "Bevor etwas verschoben wird, bitte ich dich um Bestätigung."
 #, python-brace-format
 msgid "In Downloads I can sort {n} files into folders by kind: {kinds}."
 msgstr "In Downloads kann ich {n} Dateien in Ordner nach Art sortieren: {kinds}."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was changed: nobody answered the question about Downloads in time."
+msgstr "Nichts wurde geändert: Niemand hat die Frage zu Downloads rechtzeitig beantwortet."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was changed: the folder you chose is not the Downloads folder."
+msgstr "Nichts wurde geändert: Der gewählte Ordner ist nicht der Ordner Downloads."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was changed: you did not give me access to the Downloads folder."
+msgstr "Nichts wurde geändert: Du hast mir keinen Zugriff auf den Ordner Downloads gegeben."
 
 #: src/gloxi/tidy_flow.py
 msgid "Nothing was moved, as you said."
@@ -1530,6 +1562,10 @@ msgstr "Es waren mehr Dateien, als auf einmal passen: Bitte mich noch einmal um 
 #, python-brace-format
 msgid "These installers are old: {names}. I only sorted them into Installers and deleted nothing; if you no longer need them, tell me and I will ask you before deleting."
 msgstr "Diese Installationsdateien sind alt: {names}. Ich habe sie nur in Installers einsortiert und nichts gelöscht; wenn du sie nicht mehr brauchst, sag es mir, und ich frage vor dem Löschen nach."
+
+#: src/gloxi/tidy_flow.py
+msgid "You allowed the Downloads folder, but Sandro has to be restarted before I can use it: restart Gloxi and ask me again."
+msgstr "Du hast den Ordner Downloads erlaubt, aber Sandro muss neu gestartet werden, bevor ich ihn nutzen kann: Starte Gloxi neu und bitte mich noch einmal."
 
 #: src/gloxi/tidy_flow.py
 msgid "Your Downloads folder is already tidy: there is nothing I would move."

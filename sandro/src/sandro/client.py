@@ -114,6 +114,11 @@ class SandroClient:
         )
         return answer if isinstance(answer, dict) else {}
 
+    def allow_folder(self, path: str, reason: str = "") -> dict[str, Any]:
+        """Ask to work in one more folder; Sandro asks the person in its own window."""
+        answer = self._call("sandro.allow_folder", {"path": path, "reason": reason})
+        return answer if isinstance(answer, dict) else {}
+
     def session(self) -> dict[str, Any]:
         return self._call("sandro.session", {})
 

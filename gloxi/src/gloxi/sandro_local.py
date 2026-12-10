@@ -93,10 +93,44 @@ def _save(path: Path, data: dict) -> None:
     tmp.replace(path)
 
 
-def allowed_folders(path: Path | None = None) -> list[Path]:
-    """The folders the person chose; none until they choose (not Sandro's default)."""
+def granted_file(env: dict[str, str] | None = None) -> Path:
+    """``folders.json``: folders the person let Gloxi use when it asked (``sandro.allow_folder``).
+
+    Sandro writes it after a "yes" in its own window; Gloxi only reads it and,
+    when the person stops sharing a folder, takes it out.
+    """
+    env = os.environ if env is None else env
+    base = env.get("XDG_STATE_HOME") or str(Path.home() / ".local" / "state")
+    return Path(base) / "sandro" / "folders.json"
+
+
+def granted_folders(path: Path | None = None) -> list[Path]:
+    try:
+        data = json.loads((path or granted_file()).read_text(encoding="utf-8"))
+        items = data.get("folders") if isinstance(data, dict) else None
+    except (OSError, ValueError):
+        return []
+    return [Path(f) for f in items if isinstance(f, str) and f.startswith("/")] if items else []
+
+
+def _forget_granted(folder: Path, path: Path | None = None) -> None:
+    path = path or granted_file()
+    kept = [f for f in granted_folders(path) if f != folder]
+    if len(kept) == len(granted_folders(path)):
+        return
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(json.dumps({"folders": [str(f) for f in kept]}), encoding="utf-8")
+    tmp.replace(path)
+
+
+def allowed_folders(path: Path | None = None, granted: Path | None = None) -> list[Path]:
+    """The folders the person chose, and those they allowed when Gloxi asked.
+
+    None until they choose (not Sandro's default).
+    """
     data = _load(path or config_file())
-    return [Path(p) for p in data.get("allowed_roots", [])]
+    chosen = [Path(p) for p in data.get("allowed_roots", [])]
+    return chosen + [f for f in granted_folders(granted) if f not in chosen]
 
 
 def ensure_config(path: Path | None = None) -> None:
@@ -119,17 +153,22 @@ def set_allowed_folders(folders: list[Path], path: Path | None = None) -> None:
 
 
 def add_folder(folder: Path, path: Path | None = None) -> list[Path]:
-    folders = allowed_folders(path)
-    if folder not in folders:
-        folders.append(folder)
-    set_allowed_folders(folders, path)
-    return folders
+    data = _load(path or config_file())
+    chosen = [Path(p) for p in data.get("allowed_roots", [])]
+    if folder not in chosen:
+        chosen.append(folder)
+    set_allowed_folders(chosen, path)
+    return allowed_folders(path)
 
 
-def remove_folder(folder: Path, path: Path | None = None) -> list[Path]:
-    folders = [f for f in allowed_folders(path) if f != folder]
-    set_allowed_folders(folders, path)
-    return folders
+def remove_folder(
+    folder: Path, path: Path | None = None, granted: Path | None = None
+) -> list[Path]:
+    _forget_granted(folder, granted)
+    data = _load(path or config_file())
+    chosen = [Path(p) for p in data.get("allowed_roots", []) if Path(p) != folder]
+    set_allowed_folders(chosen, path)
+    return allowed_folders(path, granted)
 
 
 def dropped_files(path: Path | None = None) -> list[Path]:

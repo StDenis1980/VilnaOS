@@ -58,6 +58,16 @@ def _text(value: object) -> str:
     return text if len(text) <= MAX_FIELD else text[: MAX_FIELD - 1] + "…"
 
 
+# What Sandro says in English when it answers a call (its protocol messages); the
+# card shows these in the interface language.
+SANDRO_SAYS = {"the user said no": N_("You said no")}
+
+
+def _said(message: object) -> str:
+    text = _text(message)
+    return _(SANDRO_SAYS[text]) if text in SANDRO_SAYS else text
+
+
 def _warnings(descriptions: object, rules: object) -> tuple[str, ...]:
     """Keros findings in the window's language; duplicates once, at most five."""
     texts = descriptions if isinstance(descriptions, list) else []
@@ -97,7 +107,7 @@ def card_view(card: object) -> CardView:
 
         detail = detail_with_credit(data)
     else:
-        detail = _text(data.get("message"))
+        detail = _said(data.get("message"))
     return CardView(
         status=status,
         status_label=_(STATUSES[status]),
