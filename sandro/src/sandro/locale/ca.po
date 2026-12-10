@@ -889,3 +889,6 @@ msgstr "Gloxi ha connectat una VPN"
 
 msgid "Gloxi disconnected a VPN"
 msgstr "Gloxi ha desconnectat una VPN"
+
+msgid "Undo action {action_id}"
+msgstr "Desfés l'acció {action_id}"

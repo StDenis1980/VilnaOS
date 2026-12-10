@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+[Unit]
+Description=Outside heartbeat of the monitoring server (Healthchecks.io)
+After=network-online.target vilna-kuma.service vilna-ntfy.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=-/etc/vilna-monitoring/pulse.conf
+ExecStart=/opt/VilnaOS/infra/monitoring/pulse.sh
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes

@@ -34,6 +34,7 @@ environment variables. The config file lives at
     own = false                  # calculate, date_math and recipe hints; off until measured
     hardware = false             # offer mcp/hardware (hardware and network); off until measured
     reminders = false            # offer mcp/reminders (remind me at a time); off until measured
+    morning_digest = false       # "what is on today": events, backups, health; off until measured
     speedtest = false            # offer mcp/speedtest (speed of the internet, with consent); off
     weather = false              # offer mcp/weather (D124); off until measured
 
@@ -206,6 +207,8 @@ class Settings:
     tools_reminders: bool = False
     # Offer org.vilna.mcp.speedtest. Off until measured; GLOXI_SPEEDTEST overrides.
     tools_speedtest: bool = False
+    # A morning digest from calendar, backup and health (gloxi.morning_digest). Off until measured.
+    tools_morning_digest: bool = False
 
 
 def config_path(env: dict[str, str] | None = None) -> Path:
@@ -354,6 +357,9 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
         tools_weather=_flag(_get(env, "GLOXI_WEATHER", tools, "weather", False)),
         tools_hardware=_flag(_get(env, "GLOXI_HARDWARE", tools, "hardware", False)),
         tools_reminders=_flag(_get(env, "GLOXI_REMINDERS", tools, "reminders", False)),
+        tools_morning_digest=_flag(
+            _get(env, "GLOXI_MORNING_DIGEST", tools, "morning_digest", False)
+        ),
         tools_speedtest=_flag(_get(env, "GLOXI_SPEEDTEST", tools, "speedtest", False)),
     )
 
