@@ -856,6 +856,18 @@ msgstr "Pakeisti, ar Gloxi gali naudoti internetą orams, naujienoms ar paieška
 msgid "See the desktop settings and whether Gloxi may use the internet for weather, news or search"
 msgstr "Peržiūrėti darbalaukio nuostatas ir ar Gloxi gali naudoti internetą orams, naujienoms ar paieškai"
 
+msgid "Plan how to tidy a folder, without changing anything"
+msgstr "Parengti aplanko tvarkymo planą nieko nekeičiant"
+
+msgid "Move files into subfolders of the same folder"
+msgstr "Perkelti failus į to paties aplanko poaplankius"
+
+msgid "Gloxi planned how to tidy a folder"
+msgstr "Gloxi suplanavo aplanko tvarkymą"
+
+msgid "Gloxi moved files into folders"
+msgstr "Gloxi perkėlė failus į aplankus"
+
 msgid "See which VPNs this computer can connect and which are connected"
 msgstr "Pamatyti, kokius VPN gali prijungti šis kompiuteris ir kurie prijungti"
 

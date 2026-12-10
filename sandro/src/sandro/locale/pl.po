@@ -856,6 +856,18 @@ msgstr "Zmienić, czy Gloxi może używać internetu do pogody, wiadomości lub 
 msgid "See the desktop settings and whether Gloxi may use the internet for weather, news or search"
 msgstr "Zobaczyć ustawienia pulpitu i to, czy Gloxi może używać internetu do pogody, wiadomości lub wyszukiwania"
 
+msgid "Plan how to tidy a folder, without changing anything"
+msgstr "Przygotować plan porządkowania folderu bez zmieniania czegokolwiek"
+
+msgid "Move files into subfolders of the same folder"
+msgstr "Przenieść pliki do podfolderów tego samego folderu"
+
+msgid "Gloxi planned how to tidy a folder"
+msgstr "Gloxi zaplanował porządkowanie folderu"
+
+msgid "Gloxi moved files into folders"
+msgstr "Gloxi przeniósł pliki do folderów"
+
 msgid "See which VPNs this computer can connect and which are connected"
 msgstr "Zobaczyć, które VPN można połączyć na tym komputerze i które są połączone"
 

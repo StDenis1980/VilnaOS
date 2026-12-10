@@ -153,6 +153,12 @@ OPERATIONS = {
         Operation("delete", "Delete a file (it can be restored)", {"path": _PATH}, False),
     )
 }
+# Operations the model never sees: Gloxi runs them itself, in fixed steps
+# (gloxi.tidy_flow). Their arguments are lists, which a small model gets wrong.
+FLOW_OPERATIONS = {
+    "tidy_plan": Operation("tidy_plan", "Plan how to tidy a folder", {"path": _PATH}, True),
+    "move": Operation("move", "Move files into subfolders", {"folder": _PATH}, False),
+}
 # What Gloxi offers when Sandro is too old to answer sandro.tools: what
 # Sandro-lite runs. Deleting is R3, which Sandro-lite never runs.
 LITE_OPERATIONS = ("list", "search", "read", "create", "write")
@@ -319,6 +325,8 @@ class FileTools:
         self._lost = False
         # The operations Sandro lists for this connection (sandro.tools).
         self._offer: tuple[str, ...] | None = None
+        # Of FLOW_OPERATIONS, those Sandro lists.
+        self._flow: frozenset[str] = frozenset()
         # Other programs' operations Sandro lists, by function name.
         self._programs: dict[str, ProgramOperation] = {}
         # The program functions offered last, in the order sent (``programs``),
@@ -392,6 +400,7 @@ class FileTools:
                 if isinstance(op, dict)
             }
         self._offer = tuple(n for n in OPERATIONS if n in names)
+        self._flow = frozenset(n for n in FLOW_OPERATIONS if listed is not None and n in names)
         self._programs = _program_operations(listed or [])
         self._chosen, self._asked = [], {}
         self._previous = ""
@@ -662,6 +671,35 @@ class FileTools:
 
         return self._request(op, path, arguments, reason[:MAX_REASON], user_turn)
 
+    def flow_ready(self, *names: str) -> bool:
+        """Whether Sandro lists all of these flow operations (``FLOW_OPERATIONS``)."""
+        if not self.roots:
+            return False
+        self.offered()
+        return all(n in self._flow for n in names)
+
+    def call_flow(
+        self,
+        name: str,
+        arguments: dict,
+        paths: Sequence[Path],
+        reason: str,
+        user_turn: int,
+    ) -> ToolOutcome:
+        """One flow operation through Sandro, which decides and asks as for any call.
+
+        Every path must be inside the allowed folders; the model has no say in it.
+        """
+        op = FLOW_OPERATIONS[name]
+        self.offered()
+        if name not in self._flow:
+            return _error(name, None, f"there is no function {name}")
+        for p in paths:
+            if not any(p == r or p.is_relative_to(r) for r in self.roots):
+                return _error(name, str(p), "use an absolute path in an allowed folder")
+        where = str(paths[0]) if paths else None
+        return self._request(op, list(paths), arguments, reason[:MAX_REASON], user_turn, where)
+
     def _call_program(self, op: ProgramOperation, raw: str, user_turn: int) -> ToolOutcome:
         try:
             args = json.loads(raw or "{}")
@@ -812,6 +850,7 @@ class FileTools:
         self._drop()
         self._lost = False
         self._offer = None
+        self._flow = frozenset()
         self._programs = {}
         self._chosen, self._asked = [], {}
         self._previous = ""
