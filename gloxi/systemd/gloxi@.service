@@ -36,14 +36,8 @@ Restart=on-failure
 RestartSec=2
 # A broken config.toml: do not restart in a loop (gloxid exits with 78).
 RestartPreventExitStatus=78
-# Gloxi's own work (the conversation, the translation worker, indexing the help)
-# gives way to the desktop when both want the processor or the disk: half the
-# share of a normal service, and a little nicer. The model itself, which the
-# person waits for, is vilna-llm.service and keeps its normal weight. Not
-# measured yet: see the PR for how to check the desktop's response under load.
-CPUWeight=50
-IOWeight=50
-Nice=5
+# CPU weight for Gloxi lives in system-gloxi.slice.d (the unit alone has no
+# siblings to compete with, so a weight here does nothing).
 
 # Hardening (permissions.md 9.1).
 NoNewPrivileges=yes

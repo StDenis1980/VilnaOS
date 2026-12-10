@@ -114,7 +114,11 @@ install -Dm0755 systemd/vilna-llm-start \
   %{buildroot}%{_libexecdir}/vilna-llm/vilna-llm-start
 install -Dm0644 systemd/system.slice.d/50-vilna-llm.conf \
   %{buildroot}%{_unitdir}/system.slice.d/50-vilna-llm.conf
-install -Dm0644 systemd/gloxi.sysusers %{buildroot}%{_sysusersdir}/gloxi.conf
+install -Dm0644 systemd/system-gloxi.slice.d/50-vilna-gloxi.conf \
+  %{buildroot}%{_unitdir}/system-gloxi.slice.d/50-vilna-gloxi.conf
+install -Dm0644 systemd/gloxi.sysusers %{buildroot}%dir %{_unitdir}/system-gloxi.slice.d
+%{_unitdir}/system-gloxi.slice.d/50-vilna-gloxi.conf
+%{_sysusersdir}/gloxi.conf
 install -d %{buildroot}%{_datadir}/vilna/models
 
 %check
