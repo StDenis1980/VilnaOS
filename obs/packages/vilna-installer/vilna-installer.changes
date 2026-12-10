@@ -1,4 +1,18 @@
 -------------------------------------------------------------------
+Thu Dec 10 23:55:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Blavet in the installer, wave 4 by Dmytro Sizmin (CC-BY-SA-4.0): the
+  welcome screen shows the kingfisher on a branch with cornflowers above
+  the title (light and dark); the progress screen plays his 60 frames of
+  the growing branch (frame = 1 + round(percent / 100 x 59); the
+  kingfisher arrives at 86-96 %) in place of the temporary drawn frames,
+  and the "Done" screen is his last frame. With animations turned off
+  the finished last frame is shown (his rule). The release sign is no
+  longer drawn over his frames. The welcome title text stays
+  "Welcome to Vilna" in all languages (Ukrainian: "Vitaiemo v systemi
+  Vilna"), Gloxi greets in the line below, as in his mockup.
+
+-------------------------------------------------------------------
 Sun Dec  6 22:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Small faults from the VM test of Build15.30: the keyboard layouts of
