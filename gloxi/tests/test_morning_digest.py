@@ -141,3 +141,12 @@ def test_a_small_boot_partition_is_not_a_problem():
     health = {"attention": [{"kind": "disk_almost_full", "mount": "/boot/efi", "free_gib": 0.1}]}
     out = told(Tools({"list_events": EVENTS, "hardware_health": health}), "Morning briefing")
     assert "/boot/efi" not in out
+
+
+@pytest.mark.parametrize(
+    ("text", "lang"),
+    [("Resumo de hoje", "pt"), ("Resum d'avui", "ca"), ("Résumé du jour d'aujourd'hui", "fr")],
+)
+def test_neighbouring_languages_are_not_read_as_spanish(text, lang):
+    out = told(Tools({"list_events": {"events": []}, "status": GOOD_BACKUP}), text)
+    assert SAY[lang]["no_events"] in out

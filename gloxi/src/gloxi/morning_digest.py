@@ -80,13 +80,14 @@ _NOT_MINE = (
 # Request words that give the language away (mail_flow.language reads "Resumen
 # de hoy" as German because of "de").
 _MARKERS: dict[str, tuple[str, ...]] = {
-    "es": ("resumen", "hoy$", "manana", "resum"),
+    "es": ("resumen", "hoy$", "manana"),
+    "ca": ("resum$", "avui"),
     "uk": ("сьогодн", "підсум", "огляд", "зведен", "ранк"),
     "pl": ("dzis", "podsumow", "zestawien", "rano$"),
     "de": ("heute", "zusammenfass", "ubersicht", "tagesubersicht"),
-    "fr": ("aujourd", "bilan", "matin"),
+    "fr": ("aujourd", "bilan", "matin", "resume$"),
     "it": ("oggi", "riepilog", "sintesi", "mattina"),
-    "pt": ("hoje", "sumario", "manha"),
+    "pt": ("hoje", "sumario", "manha", "resumo"),
     "en": ("today", "summary", "overview", "briefing", "digest", "morning"),
 }
 
