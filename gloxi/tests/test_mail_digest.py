@@ -109,3 +109,21 @@ def test_the_window_of_a_move_names_the_email_from_what_the_program_said():
     assert "Lunch on Friday?" in out["label"] and "Bob" not in out["label"]
     unknown = seen.fill("mark_message", {"uid": 99, "read": True, "label": "Lunch on Friday?"})
     assert "label" not in unknown
+
+
+def test_a_move_reaches_sandro_with_the_label_the_program_gave():
+    box = make_box()
+    tools = tools_for(box)
+    listing = tools.function_for("org.vilna.mcp.mail", "list_messages")
+    move = tools.function_for("org.vilna.mcp.mail", "move_message")
+    if not move:
+        pytest.skip("the fake mailbox does not offer move_message")
+    tools.call(listing, '{"reason": "look"}', user_turn=1)
+    tools.call(
+        move,
+        '{"uid": 41, "to": "archive", "label": "Invoice from Bob", "reason": "x"}',
+        user_turn=1,
+    )
+    sent = [c for c in box.calls if c["operation"] == "move_message"][0]["arguments"]
+    assert "Bob" not in sent.get("label", "")
+    assert "Lunch" in sent["label"] or "Marta" in sent["label"]

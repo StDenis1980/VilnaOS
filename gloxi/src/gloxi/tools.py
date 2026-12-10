@@ -682,7 +682,12 @@ class FileTools:
         tool = op.tool if isinstance(op, ProgramOperation) else FILES_TOOL
         if self._lost:
             return _unavailable(op.name, where, "the connection to Sandro was lost")
-        if tool == MAIL_TOOL and op.name in ("save_draft", "send"):
+        if tool == MAIL_TOOL and op.name in (
+            "save_draft",
+            "send",
+            "move_message",
+            "mark_message",
+        ):
             arguments = self._mail.fill(op.name, arguments)
         try:
             if self._client is None:
