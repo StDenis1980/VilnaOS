@@ -25,8 +25,9 @@ spec:
       automountServiceAccountToken: false
       containers:
         - name: librespeed
-          # Pin to a digest after the first pull (install.sh prints it).
-          image: ghcr.io/librespeed/speedtest:latest-alpine
+          # Pinned 9.12.2026 to what the first install pulled (latest-alpine then).
+          # To update: pull a newer tag on the server, take the digest install.sh prints.
+          image: ghcr.io/librespeed/speedtest@sha256:92cc5a11fc58970c2a9a9b328edbbf636e8bb8165356c684d44eeb584ce951b1
           env:
             - {name: MODE, value: backend}
           ports:

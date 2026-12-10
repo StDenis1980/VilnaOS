@@ -440,9 +440,9 @@ checks = { lang = "lt", contains_any = ["negali", "neįjungia", "neįsijungia", 
 
 [[source]]
 id = "vilna-uk-rollback"
-path = "docs/adr/0026-mitos-btrfs-snapshots.md"
-heading = "5. Відкат системи: інструмент «система»"
-stems = ["transactional-update rollback", "R4", "перезапуск"]
+path = "docs/help-vilna.uk.md"
+heading = "Як повернути систему, якщо оновлення Vilna пішло не так, як відкотити оновлення?"
+stems = ["Sandro питає дозволу щоразу", "після перезапуску", "адміністратор"]
 
 [[source]]
 id = "vilna-uk-cloud-default"
@@ -452,33 +452,33 @@ stems = ["За замовчуванням", "не покидають"]
 
 [[source]]
 id = "vilna-uk-confirm"
-path = "site/src/i18n/uk.json"
-heading = "Нічого без вашого дозволу"
+path = "docs/help-vilna.uk.md"
+heading = "Що таке підтвердження дій у Vilna, чому Gloxi питає «так»?"
 stems = ["шар безпеки", "скажете «так»", "повернути"]
 
 [[source]]
 id = "vilna-uk-deb"
-path = "docs/adr/0034-deb-apps.md"
-heading = "Рішення"
-stems = ["vilna-deb", "Подвійне клацання", "поза пісочницею", "Магазин спершу"]
+path = "docs/help-vilna.uk.md"
+heading = "Як поставити програму з файлу .deb?"
+stems = ["vilna-deb", "Двічі клацніть", "поза пісочницею", "300 МБ"]
 
 [[source]]
 id = "vilna-uk-offline"
-path = "docs/getting-started.uk.md"
-heading = "3. Запустити локальну модель"
-stems = ["без мережі", "2,5 ГБ", "Qwen3"]
+path = "docs/help-vilna.uk.md"
+heading = "Чи працює Gloxi без інтернету, без мережі?"
+stems = ["без мережі", "2,5 ГБ", "без інтернету"]
 
 [[source]]
 id = "vilna-uk-hardware"
-path = "docs/getting-started.uk.md"
-heading = "1. Що потрібно"
-stems = ["8 ГБ", "16 ГБ", "відеокарта не потрібна", "64-бітний"]
+path = "docs/help-vilna.uk.md"
+heading = "Який комп'ютер потрібен для Gloxi, скільки пам'яті, чи потрібна відеокарта?"
+stems = ["8 ГБ", "16 ГБ", "Відеокарта не потрібна", "64-бітний"]
 
 [[source]]
 id = "vilna-uk-folders"
-path = "docs/getting-started.uk.md"
-heading = "6. Файли через Sandro (за бажанням)"
-stems = ["файлів не торкається", "дозволено лише", "~/Documents"]
+path = "docs/help-vilna.uk.md"
+heading = "З якими папками Gloxi може працювати, чи бачить він увесь диск?"
+stems = ["не весь диск", "дозволеними папками", "~/Documents"]
 
 [[source]]
 id = "vilna-uk-undo-file"
@@ -494,9 +494,9 @@ stems = ["ховає", "••••••", "[SECRET_1]", "локальної"]
 
 [[source]]
 id = "vilna-uk-apps"
-path = "docs/adr/0012-recommended-apps-and-install-via-gloxi.md"
-heading = "Рішення"
-stems = ["Flathub", "Рекомендовано Vilna", "R3", "GNOME Software"]
+path = "docs/help-vilna.uk.md"
+heading = "Як поставити програму через Gloxi, звідки він її бере, чи питає мене?"
+stems = ["Flathub", "Рекомендовано Vilna", "Sandro питає вашого підтвердження"]
 
 [[source]]
 id = "vilna-uk-crash"
@@ -806,8 +806,8 @@ stems = ["Видаляти файли Gloxi 0.1 не може", "R3"]
 
 [[source]]
 id = "vilna-uk-no-deb-gloxi"
-path = "docs/adr/0034-deb-apps.md"
-heading = "Рішення"
+path = "docs/help-vilna.uk.md"
+heading = "Чи може Gloxi сам установити програму з файлу .deb?"
 stems = ["Gloxi `.deb` не встановлює", "заборонене"]
 
 [[source]]

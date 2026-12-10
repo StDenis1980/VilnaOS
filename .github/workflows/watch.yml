@@ -1,0 +1,51 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Outside watch over the public parts of Vilna (tools/watch.py): sites,
+# redirects, Flatpak repo, TLS and domain dates, both DNS providers, mail
+# records. One open issue labelled `monitoring` says what is red; it closes
+# itself when all is green. site-watch.yml keeps the two hosts of vilnaos.com
+# and the failover; this one does not move anything.
+#
+# Nothing is written to the issue from a quarter of an hour before Friday's
+# sunset in Valencia to a quarter of an hour after Saturday's (project rule,
+# no exceptions): the checks go on and the first run after reports it all.
+name: Watch
+
+on:
+  schedule:
+    - cron: "11,41 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Make sure dig and the label exist
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          command -v dig >/dev/null || { sudo apt-get update -q && sudo apt-get install -y -q dnsutils; }
+          gh label create monitoring --color D93F0B --description "Automatic watch (tools/watch.py)" 2>/dev/null || true
+      - name: Ask every public address
+        id: run
+        run: python3 tools/watch.py run --out results.json
+        continue-on-error: true
+      - name: Open, update or close the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/watch.py report --in results.json
+      - name: Red run when something is red
+        if: steps.run.outcome == 'failure'
+        run: exit 1

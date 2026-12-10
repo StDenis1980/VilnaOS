@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import posixpath
+import re
 import threading
 from collections.abc import Callable, Iterator
 from datetime import date
@@ -96,6 +97,46 @@ def refusal_key(name: str, raw_arguments: str) -> tuple[str, str]:
         return name, raw_arguments
 
 
+# After a help block, outside its data boundary (the help text is data, this is
+# Gloxi's own words): the person asked how, so explain, and in their language.
+# On the clean VM (8.12) "how do I switch to the dark theme?" switched the theme,
+# and "what is Sandro?" was answered in English.
+HELP_NOTE = (
+    "\nIf the question asks how to do something, explain the steps in words "
+    "and do not do it yourself. Answer in the language of the question."
+)
+# For a request ("list the files in my Documents folder") the person wants the
+# thing done: only the language line, or the model explains instead of acting (VM 9.12).
+HELP_NOTE_ACT = "\nAnswer in the language of the question."
+
+# The start of a "how", "what is" or "why" question in the 15 languages, after
+# folding (no accents, lower case). Only such a question gets HELP_NOTE.
+_HOWTO_START = re.compile(
+    r"^\W*(?:"
+    r"як|що таке|що це|чому|навіщо|"
+    r"how|what is|what are|what's|why|"
+    r"como|com|que es|qué es|por que|"
+    r"jak|co to|co jest|dlaczego|czemu|"
+    r"wie|was ist|was sind|warum|"
+    r"comment|qu'est|qu est|pourquoi|"
+    r"come|cos'e|cos e|che cos|perche|"
+    r"cum|ce este|ce e|de ce|"
+    r"co je|proc|"
+    r"kaip|kas yra|kodel|"
+    r"que es|per que|què és|"
+    r"que e|por que|"
+    r"nola|zer da|zergatik|"
+    r"o que e|o que é"
+    r")\b",
+    re.IGNORECASE,
+)
+
+
+def is_howto(text: str) -> bool:
+    """A question that asks how or why, as opposed to a request to do something."""
+    return bool(_HOWTO_START.match(helpdocs.fold(text).strip()))
+
+
 def extras(
     text: str,
     *,
@@ -122,7 +163,7 @@ def extras(
     if help_mode == "inline":
         found = help_inject.for_message(text, lang)
         if found:
-            added.append(found)
+            added.append(found + (HELP_NOTE if is_howto(text) else HELP_NOTE_ACT))
     if language_hint == "inline":
         reminder = None if lang in lang_hint.NOT_REMINDED else lang_hint.hint(lang)
         if reminder:
