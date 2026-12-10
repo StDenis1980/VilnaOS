@@ -8,7 +8,7 @@ import json
 import pytest
 
 from gloxi.morning_digest import BACKUP_TOOL, SAY, MorningDigest, wants
-from gloxi.tools import CALENDAR_TOOL, HARDWARE_TOOL, ToolOutcome
+from gloxi.tools import CALENDAR_TOOL, HARDWARE_TOOL, MAIL_TOOL, ToolOutcome
 
 NOW = 1_800_000_000.0
 DAY = 86400
@@ -27,6 +27,7 @@ PROGRAMS = {
     (CALENDAR_TOOL, "list_events"): "calendar_list_events",
     (BACKUP_TOOL, "status"): "backup_status",
     (HARDWARE_TOOL, "hardware_health"): "hardware_hardware_health",
+    (MAIL_TOOL, "list_messages"): "mail_list_messages",
 }
 
 
@@ -109,3 +110,9 @@ def test_a_program_that_failed_is_said_not_guessed():
 def test_every_language_has_every_sentence():
     keys = set(SAY["en"])
     assert all(set(v) == keys for v in SAY.values()) and len(SAY) == 15
+
+
+def test_unread_mail_is_a_count_without_senders_or_subjects():
+    mail = {"total": 7, "messages": [{"uid": 1, "from": "Eve", "subject": "Secret plan"}]}
+    out = told(Tools({"list_events": {"events": []}, "list_messages": mail}), "Morning briefing")
+    assert "7" in out and "Eve" not in out and "Secret" not in out

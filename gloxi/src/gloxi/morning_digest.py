@@ -6,16 +6,17 @@ programs itself, with no model between them, and tells the result in fixed
 sentences in the language of the message:
 
 1. today's events (calendar ``list_events``, ``period=today``);
-2. the backups (backup ``status``): off, none yet, failed or older than two days;
-3. the computer's health (hardware ``hardware_health``): low disk space or
+2. the number of unread emails (mail ``list_messages``, one email asked for, nothing marked);
+3. the backups (backup ``status``): off, none yet, failed or older than two days;
+4. the computer's health (hardware ``hardware_health``): low disk space or
    memory, a worn battery.
 
 Every call is read-only and goes through Sandro like any other. What a
 program could not give is said once ("some of it could not be read"), never
 guessed. The titles of events are other people's text: they are shown to the
 person as they are (one line, no control or direction marks), never given to
-a model. Email is not part of it yet; the digest of the inbox is
-``gloxi.mail_digest`` (a separate request).
+a model. Email is only a count of the unread ones, no senders or subjects; the digest
+of the inbox itself is ``gloxi.mail_digest`` (a separate request).
 
 Off until measured: ``[tools] morning_digest`` or ``GLOXI_MORNING_DIGEST``.
 """
@@ -31,6 +32,7 @@ from gloxi import mail_flow
 from gloxi.tools import (
     CALENDAR_TOOL,
     HARDWARE_TOOL,
+    MAIL_TOOL,
     FileTools,
     ToolOutcome,
     _folded_words,
@@ -49,6 +51,7 @@ STEPS = (
     (CALENDAR_TOOL, "list_events", {"period": "today"}),
     (BACKUP_TOOL, "status", {}),
     (HARDWARE_TOOL, "hardware_health", {}),
+    (MAIL_TOOL, "list_messages", {"unread_only": True, "limit": 1}),
 )
 
 # Folded stems. A word like "digest" or "briefing" alone is enough; a plain
@@ -90,6 +93,7 @@ def wants(tools: FileTools, text: str) -> bool:
 
 SAY: dict[str, dict[str, str]] = {
     "uk": {
+        "unread": "Непрочитаних листів: {n}.",
         "head": "Сьогодні:",
         "events": "Події:",
         "no_events": "Подій на сьогодні немає.",
@@ -104,6 +108,7 @@ SAY: dict[str, dict[str, str]] = {
         "partial": "Частину даних отримати не вдалося.",
     },
     "en": {
+        "unread": "Unread emails: {n}.",
         "head": "Today:",
         "events": "Events:",
         "no_events": "No events today.",
@@ -118,6 +123,7 @@ SAY: dict[str, dict[str, str]] = {
         "partial": "Some of it could not be read.",
     },
     "es": {
+        "unread": "Correos sin leer: {n}.",
         "head": "Hoy:",
         "events": "Eventos:",
         "no_events": "Hoy no hay eventos.",
@@ -132,6 +138,7 @@ SAY: dict[str, dict[str, str]] = {
         "partial": "No se pudo leer una parte.",
     },
     "pl": {
+        "unread": "Nieprzeczytane wiadomości: {n}.",
         "head": "Dziś:",
         "events": "Wydarzenia:",
         "no_events": "Dziś nie ma wydarzeń.",
@@ -146,6 +153,7 @@ SAY: dict[str, dict[str, str]] = {
         "partial": "Części danych nie udało się odczytać.",
     },
     "de": {
+        "unread": "Ungelesene E-Mails: {n}.",
         "head": "Heute:",
         "events": "Termine:",
         "no_events": "Heute stehen keine Termine an.",
@@ -160,6 +168,7 @@ SAY: dict[str, dict[str, str]] = {
         "partial": "Ein Teil konnte nicht gelesen werden.",
     },
     "fr": {
+        "unread": "Courriels non lus : {n}.",
         "head": "Aujourd'hui :",
         "events": "Événements :",
         "no_events": "Aucun événement aujourd'hui.",
@@ -174,6 +183,7 @@ SAY: dict[str, dict[str, str]] = {
         "partial": "Une partie n'a pas pu être lue.",
     },
     "it": {
+        "unread": "Email non lette: {n}.",
         "head": "Oggi:",
         "events": "Eventi:",
         "no_events": "Oggi non ci sono eventi.",
@@ -188,6 +198,7 @@ SAY: dict[str, dict[str, str]] = {
         "partial": "Una parte non si è potuta leggere.",
     },
     "ro": {
+        "unread": "E-mailuri necitite: {n}.",
         "head": "Astăzi:",
         "events": "Evenimente:",
         "no_events": "Astăzi nu sunt evenimente.",
@@ -202,6 +213,7 @@ SAY: dict[str, dict[str, str]] = {
         "partial": "O parte nu a putut fi citită.",
     },
     "cs": {
+        "unread": "Nepřečtené e-maily: {n}.",
         "head": "Dnes:",
         "events": "Události:",
         "no_events": "Dnes nejsou žádné události.",
@@ -216,6 +228,7 @@ SAY: dict[str, dict[str, str]] = {
         "partial": "Část se nepodařilo přečíst.",
     },
     "lt": {
+        "unread": "Neperskaityti laiškai: {n}.",
         "head": "Šiandien:",
         "events": "Įvykiai:",
         "no_events": "Šiandien įvykių nėra.",
@@ -230,6 +243,7 @@ SAY: dict[str, dict[str, str]] = {
         "partial": "Dalies nepavyko perskaityti.",
     },
     "ca": {
+        "unread": "Correus sense llegir: {n}.",
         "head": "Avui:",
         "events": "Esdeveniments:",
         "no_events": "Avui no hi ha esdeveniments.",
@@ -244,6 +258,7 @@ SAY: dict[str, dict[str, str]] = {
         "partial": "No s'ha pogut llegir una part.",
     },
     "gl": {
+        "unread": "Correos sen ler: {n}.",
         "head": "Hoxe:",
         "events": "Eventos:",
         "no_events": "Hoxe non hai eventos.",
@@ -258,6 +273,7 @@ SAY: dict[str, dict[str, str]] = {
         "partial": "Non se puido ler unha parte.",
     },
     "eu": {
+        "unread": "Irakurri gabeko mezuak: {n}.",
         "head": "Gaur:",
         "events": "Gertaerak:",
         "no_events": "Gaur ez dago gertaerarik.",
@@ -272,6 +288,7 @@ SAY: dict[str, dict[str, str]] = {
         "partial": "Zati bat ezin izan da irakurri.",
     },
     "pt": {
+        "unread": "E-mails por ler: {n}.",
         "head": "Hoje:",
         "events": "Eventos:",
         "no_events": "Hoje não há eventos.",
@@ -339,6 +356,9 @@ class MorningDigest:
         lines = [say["head"]]
         if "list_events" in results:
             lines.append(_events(results["list_events"], say))
+        unread = _unread(results.get("list_messages"))
+        if unread:
+            lines.append(say["unread"].format(n=unread))
         problems = _backup(results.get("status"), say, self.now()) + _health(
             results.get("hardware_health"), say
         )
@@ -346,6 +366,16 @@ class MorningDigest:
         if missed:
             lines.append(say["partial"])
         yield "\n".join(lines)
+
+
+def _unread(result: Any) -> int:
+    if not isinstance(result, dict):
+        return 0
+    total = result.get("total")
+    if isinstance(total, int) and total > 0:
+        return total
+    found = result.get("messages")
+    return len(found) if isinstance(found, list) else 0
 
 
 def _events(result: dict[str, Any], say: dict[str, str]) -> str:
