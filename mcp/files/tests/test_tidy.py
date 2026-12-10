@@ -171,3 +171,59 @@ def test_plan_then_move_over_mcp(files, dl):
     assert listing(dl) == ["Documents/a.pdf", "Documents/b.pdf"]
     call("restore", path=str(dl), backup_id=moved["backup_id"])
     assert listing(dl) == ["a.pdf", "b.pdf"]
+
+
+def test_a_folder_shown_as_deleted_by_name_only_is_still_the_same_folder(files, dl, monkeypatch):
+    # The documents portal sometimes lists a folder as "<path> (deleted)" for a moment.
+    real = os.readlink
+    monkeypatch.setattr(
+        os,
+        "readlink",
+        lambda p, *a, **k: (
+            real(p, *a, **k) + " (deleted)"
+            if str(p).startswith("/proc/self/fd")
+            else real(p, *a, **k)
+        ),
+    )
+    a = make(dl, "a.pdf", "A")
+    files.move(str(dl), [str(a)], [str(dl / "Documents/a.pdf")])
+    assert listing(dl) == ["Documents/a.pdf"]
+
+
+def test_a_folder_that_really_went_away_is_not_trusted_by_its_old_name(files, dl, tmp_path):
+    from vilna_mcp_files.files import _fd_path
+
+    other = tmp_path / "Other"
+    other.mkdir()
+    fd = os.open(other, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        other.rename(tmp_path / "Moved")
+        assert _fd_path(fd) == tmp_path / "Moved"
+        (tmp_path / "Moved").rmdir()
+        assert str(_fd_path(fd)).endswith("(deleted)")
+        other.mkdir()  # another folder now has the old name: not the same inode
+        assert str(_fd_path(fd)).endswith("(deleted)")
+    finally:
+        os.close(fd)
+
+
+def test_a_move_that_cannot_be_taken_back_says_so(files, dl, monkeypatch):
+    a, b = make(dl, "a.pdf", "A"), make(dl, "b.jpg", "B")
+    real = files._move_one
+    calls = []
+
+    def flaky(src, dst):
+        calls.append(src)
+        if len(calls) == 2:
+            raise FilesError("boom")
+        if len(calls) >= 3:  # the undo
+            raise FilesError("still boom")
+        real(src, dst)
+
+    monkeypatch.setattr(files, "_move_one", flaky)
+    with pytest.raises(FilesError) as e:
+        files.move(
+            str(dl), [str(a), str(b)], [str(dl / "Documents/a.pdf"), str(dl / "Images/b.jpg")]
+        )
+    assert "could not be taken back" in str(e.value) and "a.pdf" in str(e.value)
+    assert "no file was moved" not in str(e.value)
