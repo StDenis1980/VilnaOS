@@ -69,3 +69,19 @@ resource_args = ["path"]
 level = "R2"
 summary = "Undo an earlier change from a snapshot"
 resource_args = ["paths"]
+
+# Tidying a folder such as Downloads (plan first, then moves). The plan only
+# reads; `move` never overwrites or deletes and is undone with `restore`
+# (the folder plus the backup_id of its journal). The folder is the first
+# resource argument, so Mitos undoes it by that folder.
+[operations.tidy_plan]
+level = "R1"
+summary = "Plan how to tidy a folder, without changing anything"
+returns_external = true
+resource_args = ["path"]
+
+[operations.move]
+level = "R2"
+summary = "Move files into subfolders of the same folder"
+undoable = true
+resource_args = ["folder", "sources", "destinations"]

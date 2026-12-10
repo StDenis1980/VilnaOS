@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+[Unit]
+Description=Uptime Kuma (inside watch of Vilna)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# Pin by digest after the first install (README.md): image@sha256:...
+Environment=IMAGE=docker.io/louislam/uptime-kuma:2
+ExecStartPre=-/usr/bin/podman rm -f vilna-kuma
+ExecStart=/usr/bin/podman run --rm --name vilna-kuma -p 127.0.0.1:3001:3001 \
+  -v /var/lib/vilna-monitoring/kuma:/app/data \
+  --memory 450m $IMAGE
+ExecStop=/usr/bin/podman stop -t 20 vilna-kuma
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
