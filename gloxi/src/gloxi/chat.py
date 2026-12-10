@@ -153,6 +153,19 @@ def is_polite_request(text: str) -> bool:
     return bool(_POLITE.match(helpdocs.fold(text).strip()))
 
 
+def is_plain_order(text: str, lang: str | None) -> bool:
+    """An English or Spanish message that is no question and does not name Vilna.
+
+    "Turn on dark mode" with the help in the prompt was done 1 time of 3, and twice the
+    model wrote "I have switched the style" without a call (KLX 10.12). Orders need no help.
+    """
+    if lang not in (None, "en", "es"):
+        return False
+    if "?" in text or "\u00bf" in text or help_inject.names_vilna(text):
+        return False
+    return not is_howto(text)
+
+
 def is_howto(text: str) -> bool:
     """A question that asks how or why, as opposed to a request to do something."""
     return bool(_HOWTO_START.match(helpdocs.fold(text).strip()))
@@ -181,7 +194,7 @@ def extras(
     added: list[str] = []
     guessed = helpdocs.guess_language(text) if text else None
     lang = lang_hint.choose(guessed, ui_lang)
-    if help_mode == "inline" and not is_polite_request(text):
+    if help_mode == "inline" and not (is_polite_request(text) or is_plain_order(text, lang)):
         found = help_inject.for_message(text, lang)
         if found:
             added.append(found + (HELP_NOTE if is_howto(text) else HELP_NOTE_ACT))
