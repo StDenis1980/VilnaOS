@@ -109,8 +109,9 @@ HELP_NOTE = (
 # the en/es help in the prompt, "Turn on dark mode" was done 2 of 12 times (KLX 10.12), so the
 # note says to act.
 HELP_NOTE_ACT = (
-    "\nIf the message asks you to do something, do it now with your tools; "
-    "the help above is only background. Answer in the language of the question."
+    '\nIf the message asks you to do something, even politely ("can you...?"), do it '
+    "now with your tools and then say what you did; do not only answer that you can. "
+    "The help above is only background. Answer in the language of the question."
 )
 
 # The start of a "how", "what is" or "why" question in the 15 languages, after
