@@ -689,6 +689,13 @@ class FileTools:
             "mark_message",
         ):
             arguments = self._mail.fill(op.name, arguments)
+            if self._mail.not_listed(op.name, arguments):
+                return _error(
+                    op.name,
+                    where,
+                    "that email was not listed in this conversation: list the emails "
+                    "(list_messages) and use the uid of the one the person means",
+                )
         try:
             if self._client is None:
                 self._client = self._connect()
@@ -999,6 +1006,7 @@ class _MailSeen:
         # "sender: subject" of the emails the program listed or gave, by (folder, uid),
         # for the Sandro window of move_message and mark_message.
         self.labels: dict[tuple[str, int], str] = {}
+        self.listed_account = ""  # the account of the emails listed last
 
     def heard(self, text: str) -> None:
         found = [a.casefold() for a in _ADDRESS.findall(text)]
@@ -1015,6 +1023,11 @@ class _MailSeen:
             return
         if operation in ("list_messages", "search_messages"):
             folder = result.get("folder") if isinstance(result.get("folder"), str) else "INBOX"
+            listed = result.get("account")
+            if isinstance(listed, str) and listed:
+                self.listed_account = listed
+                if listed not in self.accounts:
+                    self.accounts.append(listed)
             for m in result.get("messages") or ():
                 if isinstance(m, dict):
                     self._label(folder, m)
@@ -1042,6 +1055,15 @@ class _MailSeen:
             subject = result.get("subject")
             self.subject = " ".join(subject.split()) if isinstance(subject, str) else ""
             self.draft = {}
+
+    def not_listed(self, operation: str, arguments: dict[str, Any]) -> bool:
+        """A move or mark of an email the program never showed in this conversation: the
+        model made up the uid, and in a real mailbox that number is another email."""
+        if operation not in ("move_message", "mark_message"):
+            return False
+        folder = arguments.get("folder") if isinstance(arguments.get("folder"), str) else "INBOX"
+        uid = arguments.get("uid")
+        return not isinstance(uid, int) or (folder, uid) not in self.labels
 
     def _label(self, folder: str, message: dict[str, Any]) -> None:
         uid = message.get("uid")
@@ -1071,7 +1093,9 @@ class _MailSeen:
         account = out.get("account")
         known = [a.casefold() for a in self.accounts]
         if not isinstance(account, str) or account.casefold() not in known:
-            if self.account:
+            if operation in ("move_message", "mark_message") and self.listed_account:
+                out["account"] = self.listed_account  # the emails it listed are this account's
+            elif self.account:
                 out["account"] = self.account
             elif len(self.accounts) == 1:
                 out["account"] = self.accounts[0]

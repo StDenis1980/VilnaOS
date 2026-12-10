@@ -127,3 +127,25 @@ def test_a_move_reaches_sandro_with_the_label_the_program_gave():
     sent = [c for c in box.calls if c["operation"] == "move_message"][0]["arguments"]
     assert "Bob" not in sent.get("label", "")
     assert "Lunch" in sent["label"] or "Marta" in sent["label"]
+
+
+def test_a_move_of_an_email_nobody_listed_is_refused_before_sandro():
+    box = make_box()
+    tools = tools_for(box)
+    move = tools.function_for("org.vilna.mcp.mail", "move_message")
+    out = tools.call(
+        move, '{"uid": 1, "to": "archive", "account": "Marta", "reason": "x"}', user_turn=1
+    )
+    assert out.status == "error"
+    assert not [c for c in box.calls if c["operation"] == "move_message"]
+
+
+def test_a_move_after_the_listing_uses_the_listed_account():
+    box = make_box()
+    tools = tools_for(box)
+    listing = tools.function_for("org.vilna.mcp.mail", "list_messages")
+    move = tools.function_for("org.vilna.mcp.mail", "move_message")
+    tools.call(listing, '{"reason": "look"}', user_turn=1)
+    tools.call(move, '{"uid": 41, "to": "archive", "account": "Marta", "reason": "x"}', user_turn=1)
+    sent = [c for c in box.calls if c["operation"] == "move_message"][0]["arguments"]
+    assert sent["account"] != "Marta" and "@" in sent["account"]
