@@ -256,3 +256,16 @@ def test_a_folder_picked_in_a_sandbox_counts_as_downloads():
 def test_no_sandro_means_no_asking(tmp_path):
     t = FileTools(Connector(Scripted(tmp_path)), [], available=lambda: False, home=tmp_path)
     assert not tidy_flow.wants(t, "Tidy up Downloads")
+
+
+def test_a_path_spelled_another_way_is_still_in_the_allowed_folder(tmp_path):
+    # The portal folder /run/user/<uid>/doc/… leads to /run/flatpak/doc/…: the files
+    # program names its files by the second, the person's folder is the first.
+    real = tmp_path / "flatpak-doc" / "Downloads"
+    real.mkdir(parents=True)
+    link = tmp_path / "user-doc"
+    link.symlink_to(tmp_path / "flatpak-doc")
+    t = FileTools(Connector(FakeSandro()), [link / "Downloads"])
+    assert t._inside_roots(real / "a.pdf")
+    assert t._inside_roots(link / "Downloads" / "Images" / "b.jpg")
+    assert not t._inside_roots(tmp_path / "elsewhere" / "c.pdf")

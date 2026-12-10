@@ -27,6 +27,18 @@ MAX_PATH = 4096
 SYSTEM_DIRS = ("/etc", "/proc", "/sys", "/dev", "/boot", "/usr", "/bin", "/sbin", "/lib", "/var")
 
 
+def _portal_folder(real: Path) -> bool:
+    """A folder inside the documents portal's mount, as a sandbox sees it.
+
+    In a Flatpak ``/run/user/<uid>/doc`` is a link to ``/run/flatpak/doc``, so the
+    resolved path of a folder the person picked starts with the latter.
+    """
+    parts = real.parts
+    if real.is_relative_to("/run/flatpak/doc"):
+        return len(parts) > 5  # /run/flatpak/doc/<id>/<folder>
+    return real.is_relative_to("/run/user") and len(parts) > 6 and parts[4] == "doc"
+
+
 class FolderRefused(ValueError):
     """The folder cannot be offered to the person; the message says why (English, short)."""
 
@@ -59,10 +71,7 @@ def vet_folder(raw: object, *, home: Path, protected: Iterable[Path] = ()) -> Pa
         if any(part.startswith(".") for part in inside):
             raise FolderRefused("hidden folders of the home hold settings and keys")
     else:
-        runtime = Path("/run/user")
-        if real.is_relative_to("/run") and not (
-            real.is_relative_to(runtime) and len(real.parts) > 5 and real.parts[4] == "doc"
-        ):
+        if real.is_relative_to("/run") and not _portal_folder(real):
             raise FolderRefused("system folders are not for Gloxi")
         if any(real.is_relative_to(d) for d in SYSTEM_DIRS) or real == Path("/root"):
             raise FolderRefused("system folders are not for Gloxi")

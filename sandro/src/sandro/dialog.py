@@ -317,7 +317,15 @@ def main() -> int:
         if content is not None:
             facts.append(text(_("Exactly this will be done:"), "heading"))
             facts.append(narrow(text(content, "monospace", selectable=True)))
-        inner.append(facts)
+        # Many files or a long list of arguments must not push the buttons off the
+        # screen: the facts scroll, the answer stays in view.
+        scroller = Gtk.ScrolledWindow(
+            hscrollbar_policy=Gtk.PolicyType.NEVER,
+            propagate_natural_height=True,
+            max_content_height=320,
+        )
+        scroller.set_child(facts)
+        inner.append(scroller)
 
         # 5. Suspicious content (Keros): its own block, noticeable, no panic.
         if suspicious(question):

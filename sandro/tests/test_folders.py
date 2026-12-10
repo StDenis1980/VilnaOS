@@ -129,3 +129,15 @@ def test_remove_forgets_the_folder(tmp_path):
     store.add(folder)
     assert store.remove(folder) and store.folders() == ()
     assert not store.remove(folder)
+
+
+def test_a_portal_folder_is_judged_by_where_the_sandbox_sees_it(tmp_path, monkeypatch):
+    # In a Flatpak /run/user/<uid>/doc leads to /run/flatpak/doc.
+    from sandro import folders
+
+    real = type(tmp_path)("/run/flatpak/doc/3f9a1c/Downloads")
+    assert folders._portal_folder(real)
+    assert folders._portal_folder(type(tmp_path)("/run/user/1000/doc/3f9a1c/Downloads"))
+    assert not folders._portal_folder(type(tmp_path)("/run/flatpak/doc"))
+    assert not folders._portal_folder(type(tmp_path)("/run/flatpak/other/x/y"))
+    assert not folders._portal_folder(type(tmp_path)("/run/user/1000/bus/x/y/z"))

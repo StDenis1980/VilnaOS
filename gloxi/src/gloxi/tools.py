@@ -767,10 +767,25 @@ class FileTools:
         if name not in self._flow:
             return _error(name, None, f"there is no function {name}")
         for p in paths:
-            if not any(p == r or p.is_relative_to(r) for r in self.roots):
+            if not self._inside_roots(p):
                 return _error(name, str(p), "use an absolute path in an allowed folder")
         where = str(paths[0]) if paths else None
         return self._request(op, list(paths), arguments, reason[:MAX_REASON], user_turn, where)
+
+    def _inside_roots(self, path: Path) -> bool:
+        """Whether ``path`` is in an allowed folder, however either is spelled.
+
+        A folder the person picked in a sandbox is given as /run/user/<uid>/doc/…,
+        and the files program names its files by the real path /run/flatpak/doc/…
+        """
+        real = Path(os.path.realpath(path))
+        for root in self.roots:
+            if path == root or path.is_relative_to(root):
+                return True
+            real_root = Path(os.path.realpath(root))
+            if real == real_root or real.is_relative_to(real_root):
+                return True
+        return False
 
     def _call_program(self, op: ProgramOperation, raw: str, user_turn: int) -> ToolOutcome:
         try:
