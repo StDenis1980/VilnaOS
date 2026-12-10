@@ -27,7 +27,7 @@ PROGRAMS = {
     (CALENDAR_TOOL, "list_events"): "calendar_list_events",
     (BACKUP_TOOL, "status"): "backup_status",
     (HARDWARE_TOOL, "hardware_health"): "hardware_hardware_health",
-    (MAIL_TOOL, "list_messages"): "mail_list_messages",
+    (MAIL_TOOL, "list_folders"): "mail_list_folders",
 }
 
 
@@ -113,14 +113,18 @@ def test_every_language_has_every_sentence():
     assert all(set(v) == keys for v in SAY.values()) and len(SAY) == 15
 
 
-def test_unread_mail_is_a_count_without_senders_or_subjects():
-    mail = {"total": 7, "messages": [{"uid": 1, "from": "Eve", "subject": "Secret plan"}]}
-    out = told(Tools({"list_events": {"events": []}, "list_messages": mail}), "Morning briefing")
-    assert "7" in out and "Eve" not in out and "Secret" not in out
+def test_unread_mail_is_the_inbox_count_and_no_message_is_read():
+    mail = {"folders": [{"folder": "Spam", "role": "junk", "unread": 40},
+                        {"folder": "INBOX", "role": "inbox", "unread": 7}]}  # fmt: skip
+    tools = Tools({"list_events": {"events": []}, "list_folders": mail})
+    out = told(tools, "Morning briefing")
+    assert "7" in out and "40" not in out
+    # Reading a message would make Sandro warn about every program called after it.
+    assert all("messages" not in name for name, _ in tools.calls)
 
 
 def test_the_calendar_is_read_last_so_mail_needs_no_extra_consent():
-    tools = Tools({"list_events": EVENTS, "list_messages": {"total": 1}})
+    tools = Tools({"list_events": EVENTS, "list_folders": {"folders": []}})
     told(tools, "Morning briefing")
     names = [name for name, _ in tools.calls]
     assert names.index("calendar_list_events") == len(names) - 1
