@@ -41,7 +41,14 @@ from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
 
-from gloxi.bench import LANGUAGES, _lang_ok, chat_options, machine_info, tools_picker
+from gloxi.bench import (
+    LANGUAGES,
+    _lang_ok,
+    chat_options,
+    machine_info,
+    tools_picker,
+    two_stage_pick,
+)
 from gloxi.bench import results as bench_results
 
 DEFAULT_LANGUAGES = ("uk", "en", "es", "pl", "lt", "de")
@@ -907,6 +914,7 @@ def run_one(
         tools=tools,
         today=lambda: TODAY,
         ui_lang=lang,
+        two_stage_pick=two_stage_pick(),
         **chat_options(),
     )
     tools.definitions()

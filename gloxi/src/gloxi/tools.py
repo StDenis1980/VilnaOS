@@ -523,19 +523,41 @@ class FileTools:
 
             out.extend(own_definitions())
         for p in self.programs(query):
-            out.append(
-                {
-                    "type": "function",
-                    "function": {
-                        "name": p.function,
-                        # [tools] compact: shorter text for the model; the picker
-                        # still ranks with p.description (gloxi.compact, D115).
-                        "description": compact.describe(p.tool, p.name, p.description),
-                        "parameters": p.parameters,
-                    },
-                }
-            )
+            out.append(self.program_definition(p))
         return out
+
+    @staticmethod
+    def program_definition(p: ProgramOperation) -> dict:
+        """One program function as the model sees it."""
+        return {
+            "type": "function",
+            "function": {
+                "name": p.function,
+                # [tools] compact: shorter text for the model; the picker
+                # still ranks with p.description (gloxi.compact, D115).
+                "description": compact.describe(p.tool, p.name, p.description),
+                "parameters": p.parameters,
+            },
+        }
+
+    def shortlist(self, query: str, limit: int = 4) -> list[ProgramOperation]:
+        """The program operations that fit ``query`` best, best first (gloxi.twostage).
+
+        Only operations the message gives a reason for (a word stem or an
+        example phrase), ranked like the picker ranks them; it does not touch
+        the set ``programs`` keeps for the model's cache.
+        """
+        from gloxi import toolpick
+
+        self.offered()
+        ops = self._programs
+        if not query or not ops:
+            return []
+        ranked = toolpick.scores(ops, query)
+        support = toolpick.support_hits(ops, query)
+        names = [n for n, score in ranked.items() if score > 0 and support.get(n)]
+        names.sort(key=lambda n: (-ranked[n], list(ops).index(n)))
+        return [ops[n] for n in names[: max(1, limit)]]
 
     def programs(self, query: str | None = None) -> list[ProgramOperation]:
         """Other programs' operations to offer now, at most ``MAX_PROGRAM_FUNCTIONS``.
