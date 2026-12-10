@@ -294,7 +294,13 @@ def main() -> int:
         box.append(inner)
 
         # 1. Who asks.  2. What and how risky: the chip has text, not only colour.
-        inner.append(text(_("Sandro: Gloxi asks for permission"), "vilna-requester"))
+        who = Gtk.Box(spacing=6)
+        mark = Gtk.Image.new_from_icon_name("sandro-symbolic")  # Dmytro Sizmin's sign
+        mark.set_pixel_size(16)
+        mark.set_accessible_role(Gtk.AccessibleRole.PRESENTATION)  # the words say it
+        who.append(mark)
+        who.append(text(_("Sandro: Gloxi asks for permission"), "vilna-requester"))
+        inner.append(who)
         head = Gtk.Box(spacing=10)
         title = text(_(str(question.get("summary", ""))), "title-3")
         title.set_hexpand(True)
