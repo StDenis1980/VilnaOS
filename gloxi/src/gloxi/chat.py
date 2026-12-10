@@ -16,6 +16,7 @@ from gloxi import (
     helpdocs,
     lang_hint,
     live_data,
+    mail_digest,
     mail_flow,
     net_live,
     refusals,
@@ -400,6 +401,22 @@ class Conversation:
                 self.history.append({"role": "assistant", "content": told})
                 yield told
                 return
+        if tools and mail_digest.wants(tools, text):
+            # "What's new in my mail?" as fixed steps; the model only guesses what needs an answer.
+            digest = mail_digest.MailDigest(
+                tools,
+                self.router.complete_local,
+                user_turn=self.user_turn,
+                on_tool=self.on_tool,
+            )
+            for piece in digest.run(text):
+                parts.append(piece)
+                yield piece
+            self.history.append(pending)
+            # The model's next turn also gets the uids, which the person's text leaves out.
+            told = "".join(parts) + (f"\n\n{digest.listing}" if digest.listing else "")
+            self.history.append({"role": "assistant", "content": told})
+            return
         if tools and mail_flow.wants(tools, text):
             # Milestone В3 as fixed steps: the model only reads and writes.
             flow = mail_flow.MailFlow(
