@@ -164,6 +164,11 @@ TOOLS = [
                 "type": "string",
                 "description": "archive, trash, junk, or a folder name from list_folders",
             },
+            "label": {
+                "type": "string",
+                "maxLength": 200,
+                "description": "Leave out: Gloxi fills in the sender and subject for the person to see",
+            },
             "account": _SENDER,
             "folder": _FOLDER,
         },
@@ -182,6 +187,11 @@ TOOLS = [
             "folder": _FOLDER,
             "read": {"type": "boolean"},
             "flagged": {"type": "boolean"},
+            "label": {
+                "type": "string",
+                "maxLength": 200,
+                "description": "Leave out: Gloxi fills in the sender and subject for the person to see",
+            },
         },
         ["uid", "account"],
         readOnlyHint=False,

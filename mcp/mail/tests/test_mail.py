@@ -323,3 +323,14 @@ def test_undoing_a_move_brings_back_the_newest_copy_only(box):
     box.restore(**out["undo_arguments"])
     assert len(box.list_messages(folder="Archive")["messages"]) == 1
     assert "Lunch on Friday?" in _inbox(box)
+
+
+def test_a_label_for_the_window_is_accepted_and_changes_nothing(box):
+    from vilna_mcp_mail.server import Server
+
+    uid = _inbox(box)["This week"]["uid"]
+    s = Server(box)
+    out = s.call(
+        "mark_message", {"uid": uid, "account": DEMO_ACCOUNT, "read": True, "label": "x: y"}
+    )
+    assert out["isError"] is False

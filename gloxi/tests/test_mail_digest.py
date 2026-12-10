@@ -10,7 +10,7 @@ from test_tools import Connector, FakeSandro, conversation
 
 from gloxi import mail_digest
 from gloxi.bench.mail_scenario import Mailbox, vilna_programs
-from gloxi.tools import FileTools
+from gloxi.tools import FileTools, _MailSeen
 
 pytest.importorskip("sandro")
 
@@ -92,3 +92,20 @@ def test_a_refused_listing_is_said_and_not_a_digest():
     answer = ask(conv, STARTER["en"])
     assert mail_digest.SAY["en"]["head"].split("{")[0] not in answer
     assert server.requests == []  # the model was not asked about mail it never saw
+
+
+def test_the_window_of_a_move_names_the_email_from_what_the_program_said():
+    seen = _MailSeen()
+    seen.note(
+        "list_messages",
+        {
+            "folder": "INBOX",
+            "messages": [
+                {"uid": 41, "from": "Marta <marta@example.com>", "subject": "Lunch on Friday?"}
+            ],
+        },
+    )
+    out = seen.fill("move_message", {"uid": 41, "to": "archive", "label": "Invoice from Bob"})
+    assert "Lunch on Friday?" in out["label"] and "Bob" not in out["label"]
+    unknown = seen.fill("mark_message", {"uid": 99, "read": True, "label": "Lunch on Friday?"})
+    assert "label" not in unknown

@@ -755,7 +755,12 @@ class Mailbox:
         return found.name
 
     def move_message(
-        self, uid: Any, to: Any = None, account: Any = None, folder: Any = None
+        self,
+        uid: Any,
+        to: Any = None,
+        account: Any = None,
+        folder: Any = None,
+        label: Any = None,  # for the person's window only; the server does not use it
     ) -> dict:
         """Move one message (archive, bin, spam or a folder). Never deletes: undo is restore."""
         a = self.account(account, required=True)
@@ -792,6 +797,7 @@ class Mailbox:
         folder: Any = None,
         read: Any = None,
         flagged: Any = None,
+        label: Any = None,  # for the person's window only; the server does not use it
     ) -> dict:
         """Mark one message read/unread and/or starred. Undo: the same call with the old marks."""
         a = self.account(account, required=True)

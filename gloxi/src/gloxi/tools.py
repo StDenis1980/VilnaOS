@@ -991,6 +991,9 @@ class _MailSeen:
         self.message_id = ""
         self.subject = ""
         self.draft: dict[str, Any] = {}  # the reply saved last, with its message_id
+        # "sender: subject" of the emails the program listed or gave, by (folder, uid),
+        # for the Sandro window of move_message and mark_message.
+        self.labels: dict[tuple[str, int], str] = {}
 
     def heard(self, text: str) -> None:
         found = [a.casefold() for a in _ADDRESS.findall(text)]
@@ -1005,12 +1008,19 @@ class _MailSeen:
             if isinstance(saved, str) and isinstance(arguments, dict):
                 self.draft = {**arguments, "message_id": saved}
             return
+        if operation in ("list_messages", "search_messages"):
+            folder = result.get("folder") if isinstance(result.get("folder"), str) else "INBOX"
+            for m in result.get("messages") or ():
+                if isinstance(m, dict):
+                    self._label(folder, m)
         if operation == "list_accounts":
             for a in result.get("accounts") or ():
                 address = a.get("address") or a.get("email") if isinstance(a, dict) else None
                 if isinstance(address, str) and address and address not in self.accounts:
                     self.accounts.append(address)
         elif operation == "read_message":
+            folder = result.get("folder") if isinstance(result.get("folder"), str) else "INBOX"
+            self._label(folder, result)
             account, message_id = result.get("account"), result.get("message_id")
             sender = parseaddr(str(result.get("from") or ""))[1]
             if isinstance(account, str) and account:
@@ -1028,8 +1038,31 @@ class _MailSeen:
             self.subject = " ".join(subject.split()) if isinstance(subject, str) else ""
             self.draft = {}
 
+    def _label(self, folder: str, message: dict[str, Any]) -> None:
+        uid = message.get("uid")
+        if not isinstance(uid, int) or isinstance(uid, bool):
+            return
+        who = " ".join(str(message.get("from") or "").split())
+        subject = " ".join(str(message.get("subject") or "").split())
+        text = f"{who}: {subject}" if who else subject
+        if text:
+            self.labels[(folder, uid)] = text if len(text) <= 160 else text[:159] + "…"
+
     def fill(self, operation: str, arguments: dict[str, Any]) -> dict[str, Any]:
         out = dict(arguments)
+        if operation in ("move_message", "mark_message"):
+            # The window shows which email: what the mail program said, never what
+            # the model wrote (it could name another email than the uid).
+            folder = out.get("folder") if isinstance(out.get("folder"), str) else "INBOX"
+            label = (
+                self.labels.get((folder, out.get("uid")))
+                if isinstance(out.get("uid"), int)
+                else None
+            )
+            if label:
+                out["label"] = label
+            else:
+                out.pop("label", None)
         account = out.get("account")
         known = [a.casefold() for a in self.accounts]
         if not isinstance(account, str) or account.casefold() not in known:
