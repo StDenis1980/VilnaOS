@@ -21,10 +21,13 @@ Nothing here holds a password or token. They are made by hand on the server.
 4. Open https://monitor.vilnaos.com, create the admin account, add a notification
    "ntfy" (server, topic `vilna-critical`, the token), and the monitors of the plan
    (infra/monitoring in the project folder, section 2).
-5. Outside heartbeat: in a Healthchecks.io project (or a self-hosted one) make a check
-   with a 10 minute period and 10 minute grace; in Kuma add a "Push" style heartbeat
-   to it every 5 minutes. The restic timer of the Axarnet VPS and the iapc backup task
-   ping their own checks the same way (stage 2).
+5. Outside heartbeat: in a Healthchecks.io project make a check `ionos-kuma` with a
+   10 minute period and 10 minute grace and a mail integration. Put its ping address
+   (a secret, never in chat or a file of the repository) into
+   `/etc/vilna-monitoring/pulse.conf` as `PING_URL=https://...` (mode 0600, made empty by
+   install.sh), then `systemctl start vilna-pulse.service`. `vilna-pulse.timer` pings every
+   5 minutes, and only while Kuma and ntfy answer here. The restic timer of the Axarnet
+   VPS and the iapc backup task ping their own checks the same way (stage 2).
 6. The images are pinned by digest in the units; to update, pull the new tag, check it,
    and change the digest in a PR.
 
