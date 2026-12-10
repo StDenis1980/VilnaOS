@@ -118,8 +118,11 @@ def denied(state: dict[str, dict], deny: set[str], ignore: set[str]) -> list[tup
 
 
 def push(url: str, up: bool, message: str) -> None:
+    # Kuma shows the Push URL with "?status=up&msg=OK&ping=" already on it; a second copy of
+    # those parameters would make `status` a list and read as down, so the query is dropped.
+    base = url.split("?", 1)[0]
     query = urllib.parse.urlencode({"status": "up" if up else "down", "msg": message[:200], "ping": ""})
-    with urllib.request.urlopen(f"{url}{'&' if '?' in url else '?'}{query}", timeout=15) as resp:
+    with urllib.request.urlopen(f"{base}?{query}", timeout=15) as resp:
         resp.read(256)
 
 

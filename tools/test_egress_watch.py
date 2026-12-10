@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import sys
 import unittest
+from unittest import mock
 from pathlib import Path
 
 sys.dont_write_bytecode = True
@@ -61,6 +62,20 @@ class Verdict(unittest.TestCase):
     def test_config_lines(self):
         conf = ew.parse_conf('# c\nPUSH_URL=https://x/y\nDENY="RU CN"\n')
         self.assertEqual(conf, {"PUSH_URL": "https://x/y", "DENY": "RU CN"})
+
+
+class Push(unittest.TestCase):
+    def test_the_query_kuma_shows_on_the_url_is_not_repeated(self):
+        seen: list[str] = []
+
+        def fake_open(url, timeout):
+            seen.append(url)
+            return mock.MagicMock(__enter__=lambda s: s, __exit__=lambda *a: None, read=lambda n: b"")
+
+        with mock.patch.object(ew.urllib.request, "urlopen", fake_open):
+            ew.push("https://monitor.example/api/push/abc?status=up&msg=OK&ping=", False, "bad")
+        self.assertEqual(seen[0].count("status="), 1)
+        self.assertIn("status=down", seen[0])
 
 
 if __name__ == "__main__":
