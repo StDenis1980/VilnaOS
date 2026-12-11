@@ -188,3 +188,16 @@ def test_a_long_list_is_cut_and_says_so():
     many = "\n".join(f"u{n}.service loaded failed failed x" for n in range(50))
     out = sysinfo.services(lambda scope: many if scope == "system" else "")
     assert len(out["failed"]) < out["count"] and out["truncated"] is True
+
+
+def test_the_user_scope_gets_the_runtime_dir_and_the_system_scope_does_not(monkeypatch):
+    seen = {}
+
+    def fake_run(argv, **kw):
+        seen["--user" in argv] = kw["env"]
+        return type("Done", (), {"returncode": 0, "stdout": ""})()
+
+    monkeypatch.setattr(sysinfo.subprocess, "run", fake_run)
+    sysinfo._systemctl_failed("system")
+    sysinfo._systemctl_failed("user")
+    assert "XDG_RUNTIME_DIR" in seen[True] and "XDG_RUNTIME_DIR" not in seen[False]

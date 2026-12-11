@@ -418,15 +418,19 @@ SYSTEMCTL = "/usr/bin/systemctl"
 def _systemctl_failed(scope: str) -> str:
     """The text of ``systemctl --failed``: a fixed command, no shell, no arguments from outside."""
     argv = [SYSTEMCTL, "--failed", "--no-legend", "--plain", "--no-pager"]
+    env = {"LANG": "C", "PATH": "/usr/bin"}
     if scope == "user":
         argv.insert(1, "--user")
+        # The program runs with a clean environment; without this directory
+        # systemctl --user cannot find the bus of the person's session.
+        env["XDG_RUNTIME_DIR"] = f"/run/user/{os.getuid()}"
     done = subprocess.run(  # noqa: S603 - fixed argv
         argv,
         capture_output=True,
         text=True,
         timeout=5,
         check=False,
-        env={"LANG": "C", "PATH": "/usr/bin"},
+        env=env,
         stdin=subprocess.DEVNULL,
     )
     if done.returncode != 0:
