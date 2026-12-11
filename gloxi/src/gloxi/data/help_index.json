@@ -145,10 +145,28 @@
       "text": "| Síntoma | Qué hacer |\n| --- | --- |\n| Gloxi dice que no puede conectar con el modelo local | Comprueba que `llama-server` está en marcha y escucha en el puerto 8080: `curl http://127.0.0.1:8080/v1/models`. Para otra dirección usa `--url` o `GLOXI_LOCAL_URL` |\n| La primera respuesta tarda mucho | El modelo se está cargando o aún se descarga; mira la terminal de `llama-server`. Con 8 GB prueba el modelo más pequeño del paso 3 |\n| El modelo «razona» largo rato antes de responder | `llama-server` se arrancó sin `--chat-template-kwargs '{\"enable_thinking\":false}'` |\n| Gloxi no usa la herramienta de archivos | Sandro no está en marcha, o `llama-server` de una versión antigua se arrancó sin `--jinja` |\n| `sandro: vilna-mcp-files is not installed; no files tool` | Arranca Sandro desde la carpeta `gloxi/` después de `uv sync`, o instala `../mcp/files` en el entorno GTK como en el paso 5 |\n| `XDG_RUNTIME_DIR is not set` | Sandro necesita una sesión de escritorio, que define esa variable. Por ssh, inicia antes sesión en el escritorio o trabaja sin Sandro |\n| `gloxi-gtk` falla con `No module named 'gi'` | El entorno GTK se creó sin `--system-site-packages`, o PyGObject no está instalado en"
     },
     {
-      "heading": "Guía de inicio: compilar y ejecutar Gloxi 0.1 preview",
+      "heading": "Compilar desde el código",
       "lang": "es",
       "path": "docs/getting-started.es.md",
-      "text": "[English](getting-started.md) · [Українська](getting-started.uk.md) · **Español**\n\nEsta guía ejecuta Gloxi desde el código fuente en tu propio ordenador con Linux. Está pensada para personas que prueban el proyecto y para desarrolladores: Gloxi 0.1 preview todavía no se ha publicado y aún no hay paquete ni Flatpak que instalar. La guía de usuario llegará más cerca de la publicación.\n\nLo que tendrás al final:\n\n1. Un modelo local funcionando en tu ordenador con llama.cpp. Nada sale del ordenador.\n2. Un chat con Gloxi en la terminal y, si quieres, en una ventana GTK.\n3. Opcionalmente, Gloxi trabajando con archivos de `~/Documents` a través de Sandro-lite, que pide tu permiso y lleva un registro.\n4. Opcionalmente, un modelo en la nube con tu propia clave de API; los datos personales se enmascaran antes de salir del ordenador."
+      "text": "Lo que tendrás al final:\n\n1. Un modelo local funcionando en tu ordenador con llama.cpp. Nada sale del ordenador.\n2. Un chat con Gloxi en la terminal y, si quieres, en una ventana GTK.\n3. Opcionalmente, Gloxi trabajando con archivos de `~/Documents` a través de Sandro-lite, que pide tu permiso y lleva un registro.\n4. Opcionalmente, un modelo en la nube con tu propia clave de API; los datos personales se enmascaran antes de salir del ordenador."
+    },
+    {
+      "heading": "Guía de inicio: instalar o compilar Gloxi 0.2 preview",
+      "lang": "es",
+      "path": "docs/getting-started.es.md",
+      "text": "[English](getting-started.md) · [Українська](getting-started.uk.md) · **Español**\n\nGloxi 0.2 preview es un Flatpak: la forma más rápida de probarlo es la instalación de abajo. El resto de esta guía (desde la sección 1) ejecuta Gloxi desde el código fuente y es para personas que prueban el proyecto y para desarrolladores. El Flatpak funciona en un entorno aislado y no incluye el tiempo, las noticias, la búsqueda web ni el modelo de traducción; si preguntas por ellos, Gloxi dice que no tiene datos."
+    },
+    {
+      "heading": "Instalar el preview (Flatpak)",
+      "lang": "es",
+      "path": "docs/getting-started.es.md",
+      "text": "En el primer arranque Gloxi pregunta si puede descargar el modelo (unos 2,5 GB, Qwen3 4B). Si dices que no, no se descarga nada y Gloxi avisa de que sin modelo no puede responder. Si dices que sí, muestra el progreso y comprueba el archivo. Después funciona sin internet. En un ordenador con 8 GB el primer arranque es lento: espera hasta un minuto antes de la primera pregunta.\n\nEl Gloxi del Flatpak no ve ningún archivo hasta que eliges una carpeta con el botón de carpeta de la cabecera de la ventana; pregunta antes de cambiar algo.\n\nPara quitarlo junto con sus datos: `flatpak uninstall --delete-data io.github.stdenis1980.Gloxi`."
+    },
+    {
+      "heading": "Instalar el preview (Flatpak)",
+      "lang": "es",
+      "path": "docs/getting-started.es.md",
+      "text": "Necesitas Linux con [Flatpak](https://flatpak.org/setup/) y el repositorio Flathub (de ahí viene el runtime GNOME 50), 8 GB de RAM (mejor 16 GB) y unos 3 GB de espacio libre en disco.\n\n**Desde el repositorio de Vilna** (las actualizaciones llegan por GNOME Software):\n\n```sh\nflatpak install --user --from https://flatpak.vilnaos.com/io.github.stdenis1980.Gloxi.flatpakref\n```\n\nFlatpak comprueba la firma de cada descarga.\n\n**Desde un archivo** ([versión Gloxi 0.2.0](https://github.com/StDenis1980/VilnaOS/releases) en GitHub): descarga `gloxi.flatpak` y `gloxi.flatpak.sha256` en la misma carpeta y comprueba el hash antes de instalar:\n\n```sh\nsha256sum -c gloxi.flatpak.sha256\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n```\n\nInicia Gloxi desde el menú de aplicaciones o con `flatpak run io.github.stdenis1980.Gloxi`. `flatpak run --command=gloxi io.github.stdenis1980.Gloxi check` indica si el ordenador basta para el modelo local."
     },
     {
       "heading": "1. What you need",
@@ -223,10 +241,28 @@
       "text": "| Symptom | What to do |\n| --- | --- |\n| Gloxi says it cannot reach the local model | Check that `llama-server` is running and listening on port 8080: `curl http://127.0.0.1:8080/v1/models`. For another address use `--url` or `GLOXI_LOCAL_URL` |\n| The first answer takes a long time | The model is loading or still downloading; watch the `llama-server` terminal. On 8 GB machines try the smaller model from step 3 |\n| The model writes long \"thinking\" before answering | `llama-server` was started without `--chat-template-kwargs '{\"enable_thinking\":false}'` |\n| Gloxi does not use the files tool | Sandro is not running, or `llama-server` was started without `--jinja` (older builds) |\n| `sandro: vilna-mcp-files is not installed; no files tool` | Start Sandro from the `gloxi/` folder after `uv sync`, or install `../mcp/files` into the GTK environment as in step 5 |\n| `XDG_RUNTIME_DIR is not set` | Sandro needs a desktop session, which sets it. Over ssh, log in to the desktop first, or run without Sandro |\n| `gloxi-gtk` fails with `No module named 'gi'` | The GTK environment was created without `--system-site-packages`, or PyGObject is not installed in the system (step 5) |"
     },
     {
-      "heading": "Getting started: build and run Gloxi 0.1 preview",
+      "heading": "Build from source",
       "lang": "en",
       "path": "docs/getting-started.md",
-      "text": "**English** · [Українська](getting-started.uk.md) · [Español](getting-started.es.md)\n\nThis guide runs Gloxi from source on your own Linux computer. It is for testers and developers: Gloxi 0.1 preview has not been released yet, and there is no package or Flatpak to install. A user guide will follow closer to the release.\n\nWhat you will have at the end:\n\n1. A local model running on your computer through llama.cpp. Nothing leaves the computer.\n2. A chat with Gloxi in the terminal and, optionally, in a GTK window.\n3. Optionally, Gloxi working with files in `~/Documents` through Sandro-lite, which asks for your permission and keeps a journal.\n4. Optionally, a cloud model with your own API key, with personal data masked before it leaves the computer."
+      "text": "What you will have at the end:\n\n1. A local model running on your computer through llama.cpp. Nothing leaves the computer.\n2. A chat with Gloxi in the terminal and, optionally, in a GTK window.\n3. Optionally, Gloxi working with files in `~/Documents` through Sandro-lite, which asks for your permission and keeps a journal.\n4. Optionally, a cloud model with your own API key, with personal data masked before it leaves the computer."
+    },
+    {
+      "heading": "Getting started: install or build Gloxi 0.2 preview",
+      "lang": "en",
+      "path": "docs/getting-started.md",
+      "text": "**English** · [Українська](getting-started.uk.md) · [Español](getting-started.es.md)\n\nGloxi 0.2 preview is a Flatpak: the quickest way to try it is the install below. The rest of this guide (from section 1) runs Gloxi from source and is for testers and developers. The Flatpak runs in a sandbox and has no weather, news, web search or translation model; asked about them, Gloxi says it has no data."
+    },
+    {
+      "heading": "Install the preview (Flatpak)",
+      "lang": "en",
+      "path": "docs/getting-started.md",
+      "text": "On the first start Gloxi asks whether it may download the model (about 2.5 GB, Qwen3 4B). If you say no, nothing is downloaded and Gloxi tells you it cannot answer without a model. If you say yes, it shows the progress and checks the file. After that it works without internet. On a computer with 8 GB the first start is slow: wait up to a minute before the first question.\n\nGloxi in the Flatpak sees no files until you choose a folder with the folder button in the window header; it asks before it changes anything.\n\nTo remove it together with its data: `flatpak uninstall --delete-data io.github.stdenis1980.Gloxi`."
+    },
+    {
+      "heading": "Install the preview (Flatpak)",
+      "lang": "en",
+      "path": "docs/getting-started.md",
+      "text": "You need Linux with [Flatpak](https://flatpak.org/setup/) and the Flathub remote (the GNOME 50 runtime comes from there), 8 GB RAM (16 GB recommended) and about 3 GB of free disk space.\n\n**From the Vilna repository** (updates arrive through GNOME Software):\n\n```sh\nflatpak install --user --from https://flatpak.vilnaos.com/io.github.stdenis1980.Gloxi.flatpakref\n```\n\nFlatpak checks the signature of every download.\n\n**From a file** (the [Gloxi 0.2.0 release](https://github.com/StDenis1980/VilnaOS/releases) on GitHub): download `gloxi.flatpak` and `gloxi.flatpak.sha256` into one folder, then check the hash before installing:\n\n```sh\nsha256sum -c gloxi.flatpak.sha256\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n```\n\nStart Gloxi from the application menu, or with `flatpak run io.github.stdenis1980.Gloxi`. `flatpak run --command=gloxi io.github.stdenis1980.Gloxi check` says whether the computer is enough for the local model."
     },
     {
       "heading": "1. Що потрібно",
@@ -295,10 +331,28 @@
       "text": "| Що бачите | Що робити |\n| --- | --- |\n| Gloxi пише, що не може дістатися локальної моделі | Перевірте, що `llama-server` запущено й він слухає порт 8080: `curl http://127.0.0.1:8080/v1/models`. Для іншої адреси — `--url` або `GLOXI_LOCAL_URL` |\n| Перша відповідь дуже довга | Модель завантажується або ще качається; дивіться термінал `llama-server`. На 8 ГБ спробуйте меншу модель із кроку 3 |\n| Модель довго «думає» перед відповіддю | `llama-server` запущено без `--chat-template-kwargs '{\"enable_thinking\":false}'` |\n| Gloxi не користується файлами | Sandro не запущено, або `llama-server` старої збірки запущено без `--jinja` |\n| `sandro: vilna-mcp-files is not installed; no files tool` | Запускайте Sandro з папки `gloxi/` після `uv sync` або встановіть `../mcp/files` у середовище GTK, як у кроці 5 |\n| `XDG_RUNTIME_DIR is not set` | Sandro потребує сеансу робочого столу, який задає цю змінну. Через ssh спершу увійдіть у робочий стіл або працюйте без Sandro |\n| `gloxi-gtk` падає з `No module named 'gi'` | Середовище GTK створено без `--system-site-packages`, або PyGObject не встановлено в системі (крок 5) |\n\nЗнайшли щось інше? Створіть issue."
     },
     {
-      "heading": "Перший запуск: зібрати й запустити Gloxi 0.1 preview",
+      "heading": "Встановити preview (Flatpak)",
       "lang": "uk",
       "path": "docs/getting-started.uk.md",
-      "text": "[English](getting-started.md) · **Українська** · [Español](getting-started.es.md)\n\nЦя інструкція запускає Gloxi з коду на вашому комп'ютері з Linux. Вона для тестувальників і розробників: Gloxi 0.1 preview ще не випущено, пакета чи Flatpak для встановлення поки немає. Посібник користувача з'явиться ближче до випуску.\n\nЩо буде в кінці:\n\n1. Локальна модель на вашому комп'ютері через llama.cpp. Нічого не залишає комп'ютер.\n2. Чат із Gloxi у терміналі і, за бажанням, у вікні GTK.\n3. За бажанням — Gloxi працює з файлами в `~/Documents` через Sandro-lite, який питає дозволу і веде журнал.\n4. За бажанням — хмарна модель із вашим власним ключем; особисті дані маскуються, перш ніж залишити комп'ютер."
+      "text": "Потрібні Linux із [Flatpak](https://flatpak.org/setup/) і джерело Flathub (звідти береться рантайм GNOME 50), 8 ГБ пам'яті (бажано 16 ГБ) і близько 3 ГБ вільного місця на диску.\n\n**Зі сховища Vilna** (оновлення приходять через GNOME Software):\n\n```sh\nflatpak install --user --from https://flatpak.vilnaos.com/io.github.stdenis1980.Gloxi.flatpakref\n```\n\nFlatpak перевіряє підпис кожного завантаження.\n\n**З файлу** ([випуск Gloxi 0.2.0](https://github.com/StDenis1980/VilnaOS/releases) на GitHub): завантажте `gloxi.flatpak` і `gloxi.flatpak.sha256` в одну теку й перед встановленням перевірте хеш:\n\n```sh\nsha256sum -c gloxi.flatpak.sha256\nflatpak install --user flathub org.gnome.Platform//50\nflatpak install --user gloxi.flatpak\n```\n\nЗапустіть Gloxi з меню програм або командою `flatpak run io.github.stdenis1980.Gloxi`. Команда `flatpak run --command=gloxi io.github.stdenis1980.Gloxi check` каже, чи достатньо комп'ютера для локальної моделі."
+    },
+    {
+      "heading": "Встановити preview (Flatpak)",
+      "lang": "uk",
+      "path": "docs/getting-started.uk.md",
+      "text": "Під час першого запуску Gloxi питає, чи можна завантажити модель (близько 2,5 ГБ, Qwen3 4B). Якщо відповісти «ні», нічого не завантажується, а Gloxi каже, що без моделі відповідати не може. Якщо «так», він показує перебіг і перевіряє файл. Далі працює без інтернету. На комп'ютері з 8 ГБ перший запуск повільний: зачекайте до хвилини перед першим питанням.\n\nGloxi у Flatpak не бачить жодних файлів, доки ви не оберете теку кнопкою з текою в заголовку вікна; перед будь-якою зміною він питає дозволу.\n\nЩоб видалити його разом із даними: `flatpak uninstall --delete-data io.github.stdenis1980.Gloxi`."
+    },
+    {
+      "heading": "Зібрати з коду",
+      "lang": "uk",
+      "path": "docs/getting-started.uk.md",
+      "text": "Що буде в кінці:\n\n1. Локальна модель на вашому комп'ютері через llama.cpp. Нічого не залишає комп'ютер.\n2. Чат із Gloxi у терміналі і, за бажанням, у вікні GTK.\n3. За бажанням — Gloxi працює з файлами в `~/Documents` через Sandro-lite, який питає дозволу і веде журнал.\n4. За бажанням — хмарна модель із вашим власним ключем; особисті дані маскуються, перш ніж залишити комп'ютер."
+    },
+    {
+      "heading": "Перший запуск: встановити чи зібрати Gloxi 0.2 preview",
+      "lang": "uk",
+      "path": "docs/getting-started.uk.md",
+      "text": "[English](getting-started.md) · **Українська** · [Español](getting-started.es.md)\n\nGloxi 0.2 preview — це Flatpak: найшвидше спробувати його за встановленням нижче. Решта інструкції (від розділу 1) запускає Gloxi з коду й призначена тестувальникам і розробникам. Flatpak працює в пісочниці й не має погоди, новин, веб-пошуку та моделі перекладу; коли питаєте про них, Gloxi каже, що даних немає."
     },
     {
       "heading": "",
