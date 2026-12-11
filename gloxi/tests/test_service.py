@@ -791,7 +791,9 @@ def _device_chosen_by_start(tmp_path: Path, listing: str, preset: str | None = N
 
 
 def test_the_start_script_names_the_vulkan_device_not_openvino(tmp_path):
-    listing = "Available devices:\n  OpenVINO0: Intel GPU (1 MiB)\n  Vulkan0: Intel Iris Xe (3000 MiB)"
+    listing = (
+        "Available devices:\n  OpenVINO0: Intel GPU (1 MiB)\n  Vulkan0: Intel Iris Xe (3000 MiB)"
+    )
     assert _device_chosen_by_start(tmp_path, listing) == "Vulkan0"
 
 
