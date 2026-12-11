@@ -1,8 +1,38 @@
-# Getting started: build and run Gloxi 0.1 preview
+# Getting started: install or build Gloxi 0.2 preview
 
 **English** · [Українська](getting-started.uk.md) · [Español](getting-started.es.md)
 
-This guide runs Gloxi from source on your own Linux computer. It is for testers and developers: Gloxi 0.1 preview has not been released yet, and there is no package or Flatpak to install. A user guide will follow closer to the release.
+Gloxi 0.2 preview is a Flatpak: the quickest way to try it is the install below. The rest of this guide (from section 1) runs Gloxi from source and is for testers and developers. The Flatpak runs in a sandbox and has no weather, news, web search or translation model; asked about them, Gloxi says it has no data.
+
+## Install the preview (Flatpak)
+
+You need Linux with [Flatpak](https://flatpak.org/setup/) and the Flathub remote (the GNOME 50 runtime comes from there), 8 GB RAM (16 GB recommended) and about 3 GB of free disk space.
+
+**From the Vilna repository** (updates arrive through GNOME Software):
+
+```sh
+flatpak install --user --from https://flatpak.vilnaos.com/io.github.stdenis1980.Gloxi.flatpakref
+```
+
+Flatpak checks the signature of every download.
+
+**From a file** (the [Gloxi 0.2.0 release](https://github.com/StDenis1980/VilnaOS/releases) on GitHub): download `gloxi.flatpak` and `gloxi.flatpak.sha256` into one folder, then check the hash before installing:
+
+```sh
+sha256sum -c gloxi.flatpak.sha256
+flatpak install --user flathub org.gnome.Platform//50
+flatpak install --user gloxi.flatpak
+```
+
+Start Gloxi from the application menu, or with `flatpak run io.github.stdenis1980.Gloxi`. `flatpak run --command=gloxi io.github.stdenis1980.Gloxi check` says whether the computer is enough for the local model.
+
+On the first start Gloxi asks whether it may download the model (about 2.5 GB, Qwen3 4B). If you say no, nothing is downloaded and Gloxi tells you it cannot answer without a model. If you say yes, it shows the progress and checks the file. After that it works without internet. On a computer with 8 GB the first start is slow: wait up to a minute before the first question.
+
+Gloxi in the Flatpak sees no files until you choose a folder with the folder button in the window header; it asks before it changes anything.
+
+To remove it together with its data: `flatpak uninstall --delete-data io.github.stdenis1980.Gloxi`.
+
+## Build from source
 
 What you will have at the end:
 
