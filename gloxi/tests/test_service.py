@@ -763,6 +763,48 @@ def test_the_start_script_counts_the_p_cores(tmp_path, cpulist, threads):
     assert out[4:] == ["--threads", threads, "--port", "8080"]
 
 
+def _device_chosen_by_start(tmp_path: Path, listing: str, preset: str | None = None) -> str:
+    # Run the start script with a fake llama-server that answers --list-devices
+    # with `listing` and otherwise prints the device it was started with.
+    script = (Path(__file__).resolve().parents[1] / "systemd" / "vilna-llm-start").read_text()
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    server = bin_dir / "llama-server"
+    server.write_text(
+        '#!/bin/sh\nif [ "$1" = --list-devices ]; then cat <<\'L\'\n'
+        + listing
+        + '\nL\nelse echo "${LLAMA_ARG_DEVICE-unset}"; fi\n'
+    )
+    server.chmod(0o755)
+    start = tmp_path / "start"
+    start.write_text(
+        script.replace("server=/usr/bin/llama-server", f"server={server}").replace(
+            "/sys/bus/event_source/devices/", str(tmp_path / "nosys") + "/"
+        )
+    )
+    start.chmod(0o755)
+    env = {"PATH": f"{bin_dir}:/usr/bin:/bin"}
+    if preset:
+        env["LLAMA_ARG_DEVICE"] = preset
+    done = subprocess.run([str(start)], env=env, capture_output=True, text=True, check=True)
+    return done.stdout.strip()
+
+
+def test_the_start_script_names_the_vulkan_device_not_openvino(tmp_path):
+    listing = "Available devices:\n  OpenVINO0: Intel GPU (1 MiB)\n  Vulkan0: Intel Iris Xe (3000 MiB)"
+    assert _device_chosen_by_start(tmp_path, listing) == "Vulkan0"
+
+
+def test_the_start_script_uses_the_processor_without_a_vulkan_device(tmp_path):
+    listing = "Available devices:\n  OpenVINO0: Intel GPU (1 MiB)"
+    assert _device_chosen_by_start(tmp_path, listing) == "none"
+
+
+def test_a_device_set_by_the_person_is_not_overridden(tmp_path):
+    listing = "Available devices:\n  Vulkan0: Intel Iris Xe (3000 MiB)"
+    assert _device_chosen_by_start(tmp_path, listing, preset="Vulkan1") == "Vulkan1"
+
+
 def test_the_service_builds_its_conversation_with_the_same_chat_settings_as_the_window(
     monkeypatch, tmp_path
 ):
