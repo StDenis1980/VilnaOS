@@ -1,8 +1,38 @@
-# Guía de inicio: compilar y ejecutar Gloxi 0.1 preview
+# Guía de inicio: instalar o compilar Gloxi 0.2 preview
 
 [English](getting-started.md) · [Українська](getting-started.uk.md) · **Español**
 
-Esta guía ejecuta Gloxi desde el código fuente en tu propio ordenador con Linux. Está pensada para personas que prueban el proyecto y para desarrolladores: Gloxi 0.1 preview todavía no se ha publicado y aún no hay paquete ni Flatpak que instalar. La guía de usuario llegará más cerca de la publicación.
+Gloxi 0.2 preview es un Flatpak: la forma más rápida de probarlo es la instalación de abajo. El resto de esta guía (desde la sección 1) ejecuta Gloxi desde el código fuente y es para personas que prueban el proyecto y para desarrolladores. El Flatpak funciona en un entorno aislado y no incluye el tiempo, las noticias, la búsqueda web ni el modelo de traducción; si preguntas por ellos, Gloxi dice que no tiene datos.
+
+## Instalar el preview (Flatpak)
+
+Necesitas Linux con [Flatpak](https://flatpak.org/setup/) y el repositorio Flathub (de ahí viene el runtime GNOME 50), 8 GB de RAM (mejor 16 GB) y unos 3 GB de espacio libre en disco.
+
+**Desde el repositorio de Vilna** (las actualizaciones llegan por GNOME Software):
+
+```sh
+flatpak install --user --from https://flatpak.vilnaos.com/io.github.stdenis1980.Gloxi.flatpakref
+```
+
+Flatpak comprueba la firma de cada descarga.
+
+**Desde un archivo** ([versión Gloxi 0.2.0](https://github.com/StDenis1980/VilnaOS/releases) en GitHub): descarga `gloxi.flatpak` y `gloxi.flatpak.sha256` en la misma carpeta y comprueba el hash antes de instalar:
+
+```sh
+sha256sum -c gloxi.flatpak.sha256
+flatpak install --user flathub org.gnome.Platform//50
+flatpak install --user gloxi.flatpak
+```
+
+Inicia Gloxi desde el menú de aplicaciones o con `flatpak run io.github.stdenis1980.Gloxi`. `flatpak run --command=gloxi io.github.stdenis1980.Gloxi check` indica si el ordenador basta para el modelo local.
+
+En el primer arranque Gloxi pregunta si puede descargar el modelo (unos 2,5 GB, Qwen3 4B). Si dices que no, no se descarga nada y Gloxi avisa de que sin modelo no puede responder. Si dices que sí, muestra el progreso y comprueba el archivo. Después funciona sin internet. En un ordenador con 8 GB el primer arranque es lento: espera hasta un minuto antes de la primera pregunta.
+
+El Gloxi del Flatpak no ve ningún archivo hasta que eliges una carpeta con el botón de carpeta de la cabecera de la ventana; pregunta antes de cambiar algo.
+
+Para quitarlo junto con sus datos: `flatpak uninstall --delete-data io.github.stdenis1980.Gloxi`.
+
+## Compilar desde el código
 
 Lo que tendrás al final:
 
