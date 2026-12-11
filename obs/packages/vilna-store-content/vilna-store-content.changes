@@ -1,4 +1,12 @@
 -------------------------------------------------------------------
+Thu Dec 10 23:40:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 0.9 (design wave 4): the designer's final covers of the 11
+  sections (22 SVG, 1200x400, light and dark; Dmytro Sizmin, CC-BY-SA-4.0)
+  replace the temporary ones drawn by covers.py. Same names and place in
+  /usr/share/vilna-store/covers, so gnome-software needs no change.
+
+-------------------------------------------------------------------
 Mon Dec  7 23:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Version 0.8: no more vilna-store-home.xml (0.6): the home page looks up
