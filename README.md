@@ -17,7 +17,7 @@ Vilna is a free Linux operating system for everyone in Europe, with a built-in A
   <img src="docs/images/gloxi-window.jpg" alt="The Gloxi window (development build): the assistant says at once that it is an AI and can be wrong." width="300">
 </p>
 
-> **Status: early development.** Nothing has been released yet. The first release, **Gloxi 0.1 preview** for ordinary Linux desktops with GNOME, is planned for the end of January 2027. You can already build and run it from source: see [Getting started](docs/getting-started.md).
+> **Status: early development.** The Vilna image has not been released yet. The first preview, **Gloxi 0.2 preview** (a Flatpak for ordinary Linux desktops with GNOME), is planned for 13 December 2026. Until then you can build and run Gloxi from source: see [Getting started](docs/getting-started.md).
 
 ## What Vilna is
 
@@ -29,7 +29,7 @@ Vilna is a free Linux operating system for everyone in Europe, with a built-in A
 - **Models.** A router sends private and simple requests to a small local model, and complex ones to the cloud only if you turn the cloud on and give your own key. The default local model is Qwen3 4B ([ADR 0008](docs/adr/0008-default-local-model.md)); any OpenAI-compatible server can replace it.
 - **Minimum hardware:** Intel Core 8th gen or AMD Ryzen 2000, 8 GB RAM. 16 GB is recommended for comfortable work with the local model.
 
-## Try Gloxi 0.1 preview
+## Try Gloxi 0.2 preview
 
 Gloxi currently runs as a development build on openSUSE Aeon, Fedora, Ubuntu or any other Linux with Python 3.11 or newer. In short:
 
@@ -67,7 +67,7 @@ This is a monorepo: each component lives in its own top-level folder with its ow
 | Folder | Contents |
 | --- | --- |
 | [`gloxi/`](gloxi/) | The Gloxi assistant: terminal chat, GTK window, model router, files tool client |
-| [`sandro/`](sandro/) | Security layer: permission gate, Keros, Mitos. Sandro-lite (Python) for Gloxi 0.1 |
+| [`sandro/`](sandro/) | Security layer: permission gate, Keros, Mitos. Sandro-lite (Python) for Gloxi 0.2 |
 | [`privacy-gateway/`](privacy-gateway/) | Privacy gateway library: reversible on-device masking (Apache-2.0) |
 | [`mcp/`](mcp/) | MCP tool servers, starting with files (Apache-2.0) |
 | [`sdk/`](sdk/) | SDK for third-party developers (Apache-2.0) |
