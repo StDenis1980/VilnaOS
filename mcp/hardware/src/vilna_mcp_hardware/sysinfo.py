@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import os
 import re
+import subprocess
 from collections.abc import Callable
 from pathlib import Path
 
@@ -402,5 +403,64 @@ def health(root: Path, statvfs: Callable[[str], os.statvfs_result] = os.statvfs)
         "batteries": bats,
         "uptime_hours": uptime_hours(root),
         "attention": attention,
-        "not_checked": "services that failed, updates waiting, temperature and fans",
+        "not_checked": "updates waiting, temperature and fans (failed services: hardware_services)",
     }
+
+
+# systemd unit names: letters, digits and : _ . - @ \ then a known type.
+_UNIT = re.compile(
+    r"^[\w:.@\\-]{1,120}\.(service|socket|timer|mount|automount|path|swap|scope|slice)$"
+)
+MAX_FAILED = 20
+SYSTEMCTL = "/usr/bin/systemctl"
+
+
+def _systemctl_failed(scope: str) -> str:
+    """The text of ``systemctl --failed``: a fixed command, no shell, no arguments from outside."""
+    argv = [SYSTEMCTL, "--failed", "--no-legend", "--plain", "--no-pager"]
+    env = {"LANG": "C", "PATH": "/usr/bin"}
+    if scope == "user":
+        argv.insert(1, "--user")
+        # The program runs with a clean environment; without this directory
+        # systemctl --user cannot find the bus of the person's session.
+        env["XDG_RUNTIME_DIR"] = f"/run/user/{os.getuid()}"
+    done = subprocess.run(  # noqa: S603 - fixed argv
+        argv,
+        capture_output=True,
+        text=True,
+        timeout=5,
+        check=False,
+        env=env,
+        stdin=subprocess.DEVNULL,
+    )
+    if done.returncode != 0:
+        raise OSError(f"systemctl exited with {done.returncode}")
+    return done.stdout
+
+
+def services(run: Callable[[str], str] = _systemctl_failed) -> dict:
+    """The units that failed, by name only.
+
+    Never the messages of the journal or the command lines: those hold other
+    people's text and file names. A scope that cannot be asked (no systemd
+    user session, no ``systemctl``) is listed under ``not_checked``.
+    """
+    failed: list[dict] = []
+    not_checked: list[str] = []
+    for scope in ("system", "user"):
+        try:
+            text = run(scope)
+        except (OSError, subprocess.SubprocessError):
+            not_checked.append(scope)
+            continue
+        for line in text.splitlines():
+            fields = line.replace("●", " ").replace("*", " ").split()
+            if fields and _UNIT.match(fields[0]):
+                failed.append({"unit": fields[0], "scope": scope})
+    shown = failed[:MAX_FAILED]
+    out: dict = {"failed": shown, "count": len(failed)}
+    if len(failed) > len(shown):
+        out["truncated"] = True
+    if not_checked:
+        out["not_checked"] = not_checked
+    return out
