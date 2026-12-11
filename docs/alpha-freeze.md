@@ -49,9 +49,9 @@
 
 | Програма | Звідки | Для альфи |
 | --- | --- | --- |
-| Firefox, Text Editor, Loupe, Calculator, Clocks, Weather, KeePassXC | Flathub | входить |
+| Firefox, Text Editor, Loupe, Calculator, Clocks, Weather, Maps, KeePassXC | Flathub | входить |
 | Tinta Texto, Calculo, Presenta, PDF, Correo | сховище Flatpak Vilna ([`../image/tinta-bundles.toml`](../image/tinta-bundles.toml)) | входить остаточно |
-| «Рекомендовано Vilna» (114 програм, до 12 на розділ) | Flathub і сховище Vilna | входить |
+| «Рекомендовано Vilna» (115 програм, до 12 на розділ) | Flathub і сховище Vilna | входить |
 | Vilna Chat, сервер копій у Vilna хмара | — | не входить (рішення 9.11.2026) |
 
 ## Tinta: що зробити до альфи
