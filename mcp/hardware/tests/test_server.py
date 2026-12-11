@@ -15,7 +15,12 @@ def ask(srv: Server, method: str, params=None, id_=1):
 
 def test_the_tools_are_listed_and_read_only(tmp_path: Path):
     tools = ask(Server(tmp_path), "tools/list")["result"]["tools"]
-    assert {t["name"] for t in tools} == {"hardware_report", "hardware_network", "hardware_health"}
+    assert {t["name"] for t in tools} == {
+        "hardware_report",
+        "hardware_network",
+        "hardware_health",
+        "hardware_services",
+    }
     assert all(t["annotations"]["readOnlyHint"] for t in tools)
 
 
