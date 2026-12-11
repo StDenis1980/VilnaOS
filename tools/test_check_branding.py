@@ -1737,5 +1737,38 @@ class RealRepo(unittest.TestCase):
         self.assertTrue(any(p.rule == "png-text-path" for p in problems))
 
 
+class PlymouthPromptTexts(unittest.TestCase):
+    """The disk prompt texts of the boot splash are pictures drawn by make_theme.py."""
+
+    @staticmethod
+    def make_theme():
+        import importlib.util
+
+        path = ROOT / "image" / "plymouth" / "make_theme.py"
+        spec = importlib.util.spec_from_file_location("make_theme", path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module
+
+    def test_every_language_of_the_script_has_all_texts(self):
+        import re
+
+        script = (ROOT / "image/plymouth/vilna.script").read_text(encoding="utf-8")
+        codes = set(re.findall(r'LANGS\[\d+\] = "([a-z]+)"', script))
+        prompts = self.make_theme().PROMPTS
+        self.assertTrue(codes)
+        self.assertEqual(codes, set(prompts))
+        for code, texts in prompts.items():
+            self.assertEqual(len(texts), 4, code)
+            self.assertTrue(all(t.strip() for t in texts), code)
+
+    def test_the_script_asks_for_the_pictures_the_build_draws(self):
+        import re
+
+        script = (ROOT / "image/plymouth/vilna.script").read_text(encoding="utf-8")
+        kinds = set(re.findall(r'return "(pass|key|recovery)"', script)) | {"wrong"}
+        self.assertEqual(kinds, set(self.make_theme().PROMPT_KINDS))
+
+
 if __name__ == "__main__":
     unittest.main()
