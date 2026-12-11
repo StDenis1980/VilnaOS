@@ -71,6 +71,10 @@ jobs:
         run: python3 tools/check_terminal.py
       - name: The memory check tool (image/docs/low-memory-check.md)
         run: python3 image/tools/test_memcheck.py
+      - name: The nightly QEMU smoke check, its verdict logic (image/docs/nightly-qemu.md)
+        run: |
+          python3 image/tools/test_qemu_smoke.py
+          python3 image/tools/qemu_smoke.py --self-check
       - name: Tinta Office bundles are pinned and in the image (ADR 0011)
         run: |
           python3 tools/tinta_bundles.py check
