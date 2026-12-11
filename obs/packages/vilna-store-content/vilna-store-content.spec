@@ -79,7 +79,7 @@ install -D -m 0644 out/vilna-store-hidden.xml %{buildroot}%{_datadir}/swcatalog/
 %check
 python3 build_store.py --no-picks check
 # A light and a dark cover for every section.
-test "$(ls %{buildroot}%{_datadir}/vilna-store/*.svg | wc -l)" -eq "$(( 2 * $(grep -c '^\[\[section\]\]' sections.toml) ))"
+test "$(ls %{buildroot}%{_datadir}/vilna-store/covers/*.svg | wc -l)" -eq "$(( 2 * $(grep -c '^\[\[section\]\]' sections.toml) ))"
 python3 -c 'import json, sys; json.load(open(sys.argv[1], encoding="utf-8"))' %{buildroot}%{_datadir}/vilna-store/showcase.json
 
 %files
