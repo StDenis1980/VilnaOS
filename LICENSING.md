@@ -49,7 +49,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 або `SPDX-License-Identifier: Apache-2.0` для спільних компонентів.
 
-Тимчасові кадри гілки на екрані встановлення (`installer/src/vilna_installer/data/branch/`) малює код `tools/make_branch_frames.py`, вони під GPL-3.0-or-later, як і код. Їх замінить анімація дизайнера.
+Кадри гілки з рибалочкою на екрані встановлення (`installer/src/vilna_installer/data/branch/`) і ілюстрація привітання (`data/welcome/`) — графіка Дмитра Сізьміна (хвиля 4, CC-BY-SA-4.0), з його архіву `vilna-khvylia4-2-ustanovnyk.zip`: кадри без змін, ілюстрація привітання — `@2x` PNG.
 
 ## Внески
 

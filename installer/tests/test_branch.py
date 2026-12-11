@@ -136,18 +136,31 @@ def test_designer_frames_replace_the_drawing(tmp_path, monkeypatch, animations):
     win.destroy()
 
 
-def test_the_temporary_frames_ship_for_both_styles():
-    """Until the designer's animation arrives: tools/make_branch_frames.py draws them
-    (2× the widget, transparent ground, one set per style, the same count)."""
+def test_the_designers_frames_ship_for_both_styles():
+    """Dmytro Sizmin's frames of wave 4: 60 per style, 2x of 800 x 300, transparent."""
     from gi.repository import GdkPixbuf
 
     light = branch.frames(branch.FRAMES / "light")
     dark = branch.frames(branch.FRAMES / "dark")
-    assert len(light) == len(dark) >= 24
+    assert len(light) == len(dark) == 60
     assert [p.name for p in light] == [p.name for p in dark]
     for path in (light[0], light[-1], dark[-1]):
         pixbuf = GdkPixbuf.Pixbuf.new_from_file(str(path))
-        assert (pixbuf.get_width(), pixbuf.get_height()) == (960, 300)
+        assert (pixbuf.get_width(), pixbuf.get_height()) == (1600, 600)
         assert pixbuf.get_has_alpha()
     b = branch.Branch()
     assert len(b.frames_for(False)) == len(b.frames_for(True)) == len(light)
+
+
+def test_the_frame_follows_the_percent_and_reduced_motion_shows_the_last(animations):
+    b = branch.Branch()
+    animations.set_property("gtk-enable-animations", True)
+    b.shown = 0.0
+    assert b.frame_index(60) == 0
+    b.shown = 0.5
+    assert 0 < b.frame_index(60) < 59
+    b.shown = 1.0
+    assert b.frame_index(60) == 59
+    animations.set_property("gtk-enable-animations", False)
+    b.shown = 0.0
+    assert b.frame_index(60) == 59
