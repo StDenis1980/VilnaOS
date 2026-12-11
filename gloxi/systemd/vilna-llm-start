@@ -16,6 +16,17 @@ set -eu
 server=/usr/bin/llama-server
 cores=/sys/bus/event_source/devices/cpu_core/cpus
 
+# The device is named here, not left to llama-server. After an update brought
+# libggml-openvino, llama-server chose OpenVINO on an Intel laptop and every
+# request failed with "Compute error" (11.12.2026). Vulkan is what Gloxi is
+# measured on; without a Vulkan device the model runs on the processor. A
+# LLAMA_ARG_DEVICE set by the person or a drop-in wins.
+if [ -z "${LLAMA_ARG_DEVICE:-}" ]; then
+    vulkan=$("$server" --list-devices 2>/dev/null | sed -n 's/^ *\(Vulkan[0-9][0-9]*\):.*/\1/p' | head -n 1 || true)
+    LLAMA_ARG_DEVICE=${vulkan:-none}
+    export LLAMA_ARG_DEVICE
+fi
+
 if [ -r "$cores" ] && [ -r /sys/bus/event_source/devices/cpu_atom/cpus ]; then
     list=$(cat "$cores")
     # Count the CPUs in a list such as "0-7" or "0-3,8,10-11".
