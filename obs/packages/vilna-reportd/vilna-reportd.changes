@@ -1,0 +1,6 @@
+-------------------------------------------------------------------
+Thu Dec 10 22:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- First package: the crash report collector vilna-reportd (ADR 0018)
+  and its service, so the answer about crash reports given in the
+  installer takes effect on the installed system.

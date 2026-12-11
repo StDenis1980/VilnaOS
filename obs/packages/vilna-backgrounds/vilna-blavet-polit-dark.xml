@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Blavet, wave 4 (version 2): the bird and the main flowers stand in the
+     strip between the desktop widgets and the Gloxi panel, so that no panel
+     covers them. Only the 16:9 shape exists so far (4K and 5K); on other
+     monitors GNOME crops the sides. -->
+<background>
+  <static>
+    <duration>8640000.0</duration>
+    <file>
+      <size width="3840" height="2160">/usr/share/backgrounds/vilna/vilna-blavet-polit-dark.jpg</size>
+      <size width="5120" height="2880">/usr/share/backgrounds/vilna/vilna-blavet-polit-dark-5k.jpg</size>
+    </file>
+  </static>
+</background>

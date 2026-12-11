@@ -498,8 +498,14 @@ msgstr "Eine Nachricht als Entwurf speichern, ohne sie zu senden"
 msgid "Send a message"
 msgstr "Eine Nachricht senden"
 
-msgid "Remove a draft Gloxi saved"
-msgstr "Einen Entwurf entfernen, den Gloxi gespeichert hat"
+msgid "Mark a message read or unread, starred or not"
+msgstr "Eine Nachricht als gelesen oder ungelesen, mit oder ohne Stern markieren"
+
+msgid "Move a message to the archive, bin, spam or another folder"
+msgstr "Eine Nachricht ins Archiv, in den Papierkorb, in den Spam oder in einen anderen Ordner verschieben"
+
+msgid "Undo a draft, a move or a mark Gloxi made"
+msgstr "Einen Entwurf, eine Verschiebung oder eine Markierung von Gloxi rückgängig machen"
 
 msgid "See whether Gloxi may reach the internet"
 msgstr "Nachsehen, ob Gloxi ins Internet darf"
@@ -849,3 +855,39 @@ msgstr "Ändern, ob Gloxi das Internet für Wetter, Nachrichten oder Suche nutze
 
 msgid "See the desktop settings and whether Gloxi may use the internet for weather, news or search"
 msgstr "Die Einstellungen des Desktops ansehen und ob Gloxi das Internet für Wetter, Nachrichten oder Suche nutzen darf"
+
+msgid "Plan how to tidy a folder, without changing anything"
+msgstr "Einen Plan zum Aufräumen eines Ordners erstellen, ohne etwas zu ändern"
+
+msgid "Move files into subfolders of the same folder"
+msgstr "Dateien in Unterordner desselben Ordners verschieben"
+
+msgid "Gloxi planned how to tidy a folder"
+msgstr "Gloxi hat das Aufräumen eines Ordners geplant"
+
+msgid "Gloxi moved files into folders"
+msgstr "Gloxi hat Dateien in Ordner verschoben"
+
+msgid "Let Gloxi work in the folder {folder}"
+msgstr "Gloxi im Ordner {folder} arbeiten lassen"
+
+msgid "See which VPNs this computer can connect and which are connected"
+msgstr "Sehen, welche VPNs dieser Computer verbinden kann und welche verbunden sind"
+
+msgid "Connect a VPN"
+msgstr "Ein VPN verbinden"
+
+msgid "Disconnect a VPN"
+msgstr "Ein VPN trennen"
+
+msgid "Gloxi looked at which VPNs can be connected"
+msgstr "Gloxi hat nachgesehen, welche VPNs verbunden werden können"
+
+msgid "Gloxi connected a VPN"
+msgstr "Gloxi hat ein VPN verbunden"
+
+msgid "Gloxi disconnected a VPN"
+msgstr "Gloxi hat ein VPN getrennt"
+
+msgid "Undo action {action_id}"
+msgstr "Aktion {action_id} rückgängig machen"

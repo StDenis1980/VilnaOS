@@ -1,4 +1,11 @@
 -------------------------------------------------------------------
+Thu Dec 10 21:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 0.8: GNOME Maps is a default app (section «Система й утиліти»,
+  no tile of its own); Organic Maps is added to «Навчання й наука»
+  (decision of Denys, 2026-12-10).
+
+-------------------------------------------------------------------
 Fri Dec  4 13:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Version 0.7: a pick gets the category X-Vilna-Pick-<section> instead of

@@ -1038,7 +1038,11 @@ async function widgets() {
             place('New York', 'KNYC', 0.7118, -1.2910), place('Tokyo', 'RJTT', 0.6227, 2.4405)].join(', ')}]`,
         '',
     ].join('\n'));
-    check('clock: the next alarm that is on, tomorrow', await waitFor(() => clockTexts()[3] === 'tomorrow · Work', 5000)
+    // The alarm was set for the day after the day the test began; if the
+    // clock passed midnight meanwhile, that day is already today.
+    const ringWord = () => GLib.DateTime.new_now_local().get_day_of_month() === ringAt.get_day_of_month()
+        ? 'today' : 'tomorrow';
+    check('clock: the next alarm that is on, tomorrow', await waitFor(() => clockTexts()[3] === `${ringWord()} · Work`, 5000)
         ? clockTexts()[2] : clockTexts(), '07:00');
     check('clock: Clocks is closed, so the card warns', clockTexts()[4], 'Rings only while Clocks is open');
     check('clock: two other zones, without our own', clockTexts().slice(5).filter((_, i) => i % 2 === 1),

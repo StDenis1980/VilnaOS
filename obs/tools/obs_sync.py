@@ -82,6 +82,16 @@ def extension_version(folder: str) -> Callable[[], str]:
     return read
 
 
+def cargo_workspace_version(manifest: str) -> Callable[[], str]:
+    """The [workspace.package] version of a Cargo.toml."""
+
+    def read() -> str:
+        data = tomllib.loads((ROOT / manifest).read_text(encoding="utf-8"))
+        return str(data["workspace"]["package"]["version"])
+
+    return read
+
+
 def file_version(path: str) -> Callable[[], str]:
     """The version written alone in a file (image/plymouth/VERSION)."""
 
@@ -105,6 +115,17 @@ TARBALLS: dict[str, Tarball] = {
             ),
         ),
         cargo="sandro/rs/Cargo.toml",
+    ),
+    "vilna-reportd": Tarball(
+        "reports",
+        cargo_workspace_version("reports/Cargo.toml"),
+        extra=(("LICENSE", "LICENSE"),),
+        cargo="reports/Cargo.toml",
+    ),
+    "vilna-feedback": Tarball(
+        "reports/feedback",
+        pyproject_version("reports/feedback"),
+        extra=(("LICENSE", "LICENSE"),),
     ),
     "vilna-backup": Tarball(
         "backup",

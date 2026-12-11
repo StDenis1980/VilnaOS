@@ -129,6 +129,25 @@ class Connection:
             except ValueError as e:
                 return _error(id_, INVALID_PARAMS, str(e))
             return _result(id_, answer)
+        if method == "sandro.allow_folder":
+            p = params if isinstance(params, dict) else {}
+            folder, reason = p.get("path"), p.get("reason", "")
+            if not isinstance(folder, str) or not isinstance(reason, str):
+                return _error(id_, INVALID_PARAMS, "'path' (absolute folder) and 'reason' (text)")
+            try:
+                answer = self.gate.allow_folder(folder, reason[:500])
+            except ValueError as e:
+                return _error(id_, INVALID_PARAMS, str(e))
+            return _result(id_, answer)
+        if method == "sandro.release_folder":
+            p = params if isinstance(params, dict) else {}
+            folder = p.get("path")
+            if not isinstance(folder, str):
+                return _error(id_, INVALID_PARAMS, "'path' (absolute folder)")
+            try:
+                return _result(id_, self.gate.release_folder(folder))
+            except ValueError as e:
+                return _error(id_, INVALID_PARAMS, str(e))
         if method == "sandro.session":
             return _result(
                 id_,

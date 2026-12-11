@@ -471,8 +471,77 @@ class ImapSmtpStore:
             _ok(conn.uid("STORE", ",".join(uids), "+FLAGS.SILENT", "(\\Deleted)"), "remove")
             # Only these messages: EXPUNGE alone would also remove whatever
             # else the person marked as deleted.
-            if "UIDPLUS" in conn.capabilities:
+            if "UIDPLUS" in self._caps(conn):
                 _ok(conn.uid("EXPUNGE", ",".join(uids)), "remove")
+        return True
+
+    @staticmethod
+    def _caps(conn: imaplib.IMAP4) -> set[str]:
+        """What the server offers *after* sign-in: the list sent before it can be shorter
+        (many servers add MOVE, UIDPLUS... only once the person is in)."""
+        try:
+            # imaplib does not store this answer in conn.capabilities: read the reply itself.
+            typ, data = conn.capability()
+            if typ == "OK" and data and isinstance(data[-1], bytes):
+                return set(data[-1].decode("ascii", "replace").upper().split())
+        except (imaplib.IMAP4.error, OSError, AttributeError):
+            pass
+        return {str(c).upper() for c in getattr(conn, "capabilities", ())}
+
+    def _move_uids(self, conn: imaplib.IMAP4, uids: list[str], target: str) -> None:
+        """Move these UIDs of the selected folder; only them, never other \\Deleted mail."""
+        dest = quote(utf7_encode(target))
+        ids = ",".join(uids)
+        caps = self._caps(conn)
+        if "MOVE" in caps:
+            _ok(conn.uid("MOVE", ids, dest), "move")
+            return
+        if "UIDPLUS" not in caps:
+            raise MailError("this mail server cannot move a message safely (no MOVE or UIDPLUS)")
+        _ok(conn.uid("COPY", ids, dest), "move")
+        _ok(conn.uid("STORE", ids, "+FLAGS.SILENT", "(\\Deleted)"), "move")
+        _ok(conn.uid("EXPUNGE", ids), "move")
+
+    def move(self, account: Account, folder: str, uid: int, target: str) -> bool:
+        with self._imap(account) as conn:
+            self._examine(conn, folder, write=True)
+            if not self._has(conn, ["UID", str(uid)]):
+                return False
+            self._move_uids(conn, [str(uid)], target)
+        return True
+
+    def move_by_id(self, account: Account, folder: str, message_id: str, target: str) -> bool:
+        with self._imap(account) as conn:
+            self._examine(conn, folder, write=True)
+            data = _ok(conn.uid("SEARCH", "HEADER", "Message-ID", quote(message_id)), "search")
+            uids = [
+                u.decode()
+                for u in b" ".join(d for d in data if isinstance(d, bytes)).split()
+                if u.isdigit()
+            ]
+            if not uids:
+                return False
+            # Only the newest copy: an older one with the same Message-ID (say, an earlier
+            # archived copy) is not what the person just had moved.
+            self._move_uids(conn, [str(max(int(u) for u in uids))], target)
+        return True
+
+    @staticmethod
+    def _has(conn: imaplib.IMAP4, keys: list[str]) -> bool:
+        data = _ok(conn.uid("SEARCH", *keys), "search")
+        return bool(b" ".join(d for d in data if isinstance(d, bytes)).split())
+
+    def mark(
+        self, account: Account, folder: str, uid: int, seen: bool | None, flagged: bool | None
+    ) -> bool:
+        with self._imap(account) as conn:
+            self._examine(conn, folder, write=True)
+            if not self._has(conn, ["UID", str(uid)]):
+                return False
+            for flag, on in (("\\Seen", seen), ("\\Flagged", flagged)):
+                if on is not None:
+                    sign = "+FLAGS.SILENT" if on else "-FLAGS.SILENT"
+                    _ok(conn.uid("STORE", str(uid), sign, f"({flag})"), "mark")
         return True
 
     # -- SMTP --

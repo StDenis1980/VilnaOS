@@ -37,7 +37,7 @@ MAX_PASSAGE_CHARS = 900
 STRONG_SCORE = 10.0
 NAMED_SCORE = 4.0
 
-_NAMES = re.compile(r"vilna|gloxi|вільн|sandro", re.IGNORECASE)
+_NAMES = re.compile(r"vilna|gloxi|вільн|sandro|асистент|помічник", re.IGNORECASE)
 
 
 def names_vilna(text: str) -> bool:

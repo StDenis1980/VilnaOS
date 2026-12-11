@@ -10,6 +10,7 @@ test it without a display.
 from __future__ import annotations
 
 import threading
+import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from gettext import gettext as _
@@ -282,7 +283,8 @@ class ChatController:
             return False
         if not always and not self.vpn.due():
             return False
-        return self._intro_step(self.vpn.start, _("Gloxi, VPN"))
+        # /vpn is the control (connect, disconnect); the first-run ask is the set-up talk.
+        return self._intro_step(self.vpn.manage if always else self.vpn.start, _("Gloxi, VPN"))
 
     def _intro_step(self, step: Callable[[], Turn | None], label: str | None = None) -> bool:
         # Sandro may show its window and wait for the person: off the UI thread.
@@ -458,6 +460,9 @@ class ModelSetup:
         # functions, so the first message does not wait for that (on 8 GB the
         # first word took 26-100 s after a cold start, VM check 2026-12-08).
         self.on_started: Callable[[], None] | None = None
+        # True while the model answers or warms up: the speed test (about a minute
+        # of the same processor) waits for it, so it does not slow a first question.
+        self.model_busy: Callable[[], bool] | None = None
 
     def begin(self) -> None:
         self.runner(self._look)
@@ -525,6 +530,7 @@ class ModelSetup:
         p = self._plan
         ram = self.ram()
         if upgrade.needs_test(p, ram):
+            self._wait_until_model_idle()
             self.view.show_model_progress(
                 _("Checking how fast this computer runs the model (about a minute)…"), None
             )
@@ -542,6 +548,14 @@ class ModelSetup:
                 upgrade_consent_text(p.folder, self._offer.expected, self._offer.model),
                 self.answer_large,
             )
+
+    def _wait_until_model_idle(self, limit: float = 300.0) -> None:
+        if self.model_busy is None:
+            return
+        time.sleep(1.0)  # the warm-up started by on_started takes the model first
+        deadline = time.monotonic() + limit
+        while self.model_busy() and time.monotonic() < deadline:
+            time.sleep(2.0)
 
     def answer_large(self, yes: bool) -> None:
         offer = self._offer

@@ -499,8 +499,14 @@ msgstr "Gardar unha mensaxe como borrador sen enviala"
 msgid "Send a message"
 msgstr "Enviar unha mensaxe"
 
-msgid "Remove a draft Gloxi saved"
-msgstr "Quitar un borrador que gardou Gloxi"
+msgid "Mark a message read or unread, starred or not"
+msgstr "Marcar unha mensaxe como lida ou non lida, con estrela ou sen ela"
+
+msgid "Move a message to the archive, bin, spam or another folder"
+msgstr "Mover unha mensaxe ao arquivo, ao lixo, ao spam ou a outro cartafol"
+
+msgid "Undo a draft, a move or a mark Gloxi made"
+msgstr "Desfacer un borrador, un movemento ou unha marca feitos por Gloxi"
 
 msgid "See whether Gloxi may reach the internet"
 msgstr "Ver se Gloxi pode saír a internet"
@@ -850,3 +856,39 @@ msgstr "Cambiar se Gloxi pode usar internet para o tempo, as novas ou a busca"
 
 msgid "See the desktop settings and whether Gloxi may use the internet for weather, news or search"
 msgstr "Ver a configuración do escritorio e se Gloxi pode usar internet para o tempo, as novas ou a busca"
+
+msgid "Plan how to tidy a folder, without changing anything"
+msgstr "Preparar un plan para ordenar un cartafol, sen cambiar nada"
+
+msgid "Move files into subfolders of the same folder"
+msgstr "Mover ficheiros a subcartafoles do mesmo cartafol"
+
+msgid "Gloxi planned how to tidy a folder"
+msgstr "Gloxi planificou como ordenar un cartafol"
+
+msgid "Gloxi moved files into folders"
+msgstr "Gloxi moveu ficheiros a cartafoles"
+
+msgid "Let Gloxi work in the folder {folder}"
+msgstr "Deixar que Gloxi traballe no cartafol {folder}"
+
+msgid "See which VPNs this computer can connect and which are connected"
+msgstr "Ver que VPN pode conectar este ordenador e cales están conectadas"
+
+msgid "Connect a VPN"
+msgstr "Conectar unha VPN"
+
+msgid "Disconnect a VPN"
+msgstr "Desconectar unha VPN"
+
+msgid "Gloxi looked at which VPNs can be connected"
+msgstr "Gloxi mirou que VPN se poden conectar"
+
+msgid "Gloxi connected a VPN"
+msgstr "Gloxi conectou unha VPN"
+
+msgid "Gloxi disconnected a VPN"
+msgstr "Gloxi desconectou unha VPN"
+
+msgid "Undo action {action_id}"
+msgstr "Desfacer a acción {action_id}"

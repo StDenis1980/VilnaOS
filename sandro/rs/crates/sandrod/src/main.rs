@@ -12,6 +12,7 @@ mod config;
 mod confirm;
 mod dbusproxy;
 mod ext;
+mod folders;
 mod gate;
 mod grants;
 mod keros_model;
@@ -42,7 +43,7 @@ use serde_json::Value;
 /// A longer message closes the connection (protocol.md).
 const MAX_LINE: usize = 1024 * 1024;
 
-const USAGE: &str = "usage: sandrod serve [--socket PATH] [--confirm auto|gui|terminal|deny] [--confirm-command PATH]\n       sandrod system [--socket PATH] [--system-config PATH] [--config PATH] [--state DIR] [--passwd PATH] [--tools-dir DIR] [--start-command PATH] [--pkcheck-command PATH]\n       sandrod journal verify [--file PATH]\n       sandrod mitos-setup [--system-config PATH] [--passwd PATH]\n       sandrod system-tool UID\n       sandrod vpn-tool UID\n       sandrod ext-unit MANIFEST.toml\n       sandrod dbus-proxy TOOL DIR\n       sandrod ext-exec PROGRAM ARGS-FILE\n       sandrod --version";
+const USAGE: &str = "usage: sandrod serve [--socket PATH] [--confirm auto|gui|terminal|deny] [--confirm-command PATH]\n       sandrod system [--socket PATH] [--system-config PATH] [--config PATH] [--state DIR] [--passwd PATH] [--tools-dir DIR] [--start-command PATH] [--pkcheck-command PATH] [--any-session-agent]\n       sandrod journal verify [--file PATH]\n       sandrod mitos-setup [--system-config PATH] [--passwd PATH]\n       sandrod system-tool UID\n       sandrod vpn-tool UID\n       sandrod ext-unit MANIFEST.toml\n       sandrod dbus-proxy TOOL DIR\n       sandrod ext-exec PROGRAM ARGS-FILE\n       sandrod --version";
 
 fn default_socket() -> Result<PathBuf, String> {
     let runtime = std::env::var_os("XDG_RUNTIME_DIR")
@@ -243,10 +244,9 @@ fn start_tools(config: &config::Config) -> mcp::McpTools {
         return tools;
     };
     let roots: Vec<PathBuf> = config
-        .allowed_roots
-        .iter()
+        .all_roots()
+        .into_iter()
         .filter(|r| r.is_dir())
-        .cloned()
         .collect();
     let backups = config.state_dir.join("backups").join("files");
     let programs = programs::ProgramStore::new(&config.state_dir.join("programs.json"));
@@ -387,6 +387,7 @@ fn run_system(args: &[String]) -> Result<(), String> {
         .unwrap_or_else(|| PathBuf::from("/run/sandro-tools"));
     let mut start = PathBuf::from("systemctl");
     let mut pkcheck = PathBuf::from("pkcheck");
+    let mut any_agent = false;
     let mut rest = args.iter();
     while let Some(a) = rest.next() {
         match a.as_str() {
@@ -398,6 +399,9 @@ fn run_system(args: &[String]) -> Result<(), String> {
             "--tools-dir" => tools_dir = absolute(a, rest.next())?,
             // A stand-in for systemctl (tests).
             "--start-command" => start = absolute(a, rest.next())?,
+            // Tests and development: any process of the person may register as
+            // the session agent (otherwise only their sandro-agent unit).
+            "--any-session-agent" => any_agent = true,
             // A stand-in for pkcheck (tests).
             "--pkcheck-command" => pkcheck = absolute(a, rest.next())?,
             _ => return Err(format!("unknown argument {a}\n{USAGE}")),
@@ -423,6 +427,7 @@ fn run_system(args: &[String]) -> Result<(), String> {
         Box::new(move |config, person| units.tools_for(config, person));
     let mut sys = system::System::new(people, config_path, state, tools);
     sys.pkcheck = pkcheck;
+    sys.require_agent_unit = !any_agent;
     let sys = Arc::new(sys);
     eprintln!(
         "sandrod: system service for {} people",

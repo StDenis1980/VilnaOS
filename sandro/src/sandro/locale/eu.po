@@ -499,8 +499,14 @@ msgstr "Gorde mezu bat zirriborro gisa, bidali gabe"
 msgid "Send a message"
 msgstr "Bidali mezu bat"
 
-msgid "Remove a draft Gloxi saved"
-msgstr "Kendu Gloxik gordetako zirriborro bat"
+msgid "Mark a message read or unread, starred or not"
+msgstr "Mezu bat irakurri edo irakurri gabe, izarrarekin edo gabe markatu"
+
+msgid "Move a message to the archive, bin, spam or another folder"
+msgstr "Mezu bat artxibora, zakarrontzira, spamera edo beste karpeta batera eraman"
+
+msgid "Undo a draft, a move or a mark Gloxi made"
+msgstr "Gloxik egindako zirriborro, mugimendu edo marka bat desegin"
 
 msgid "See whether Gloxi may reach the internet"
 msgstr "Ikusi Gloxi internetera irten daitekeen"
@@ -850,3 +856,39 @@ msgstr "Aldatu Gloxik internet erabil dezakeen eguraldirako, albisteetarako edo 
 
 msgid "See the desktop settings and whether Gloxi may use the internet for weather, news or search"
 msgstr "Ikusi mahaigainaren ezarpenak eta Gloxik internet erabil dezakeen eguraldirako, albisteetarako edo bilaketarako"
+
+msgid "Plan how to tidy a folder, without changing anything"
+msgstr "Karpeta bat ordenatzeko plana prestatu, ezer aldatu gabe"
+
+msgid "Move files into subfolders of the same folder"
+msgstr "Fitxategiak karpeta bereko azpikarpetetara eraman"
+
+msgid "Gloxi planned how to tidy a folder"
+msgstr "Gloxik karpeta bat ordenatzeko plana egin du"
+
+msgid "Gloxi moved files into folders"
+msgstr "Gloxik fitxategiak karpetetara eraman ditu"
+
+msgid "Let Gloxi work in the folder {folder}"
+msgstr "Utzi Gloxiri {folder} karpetan lan egiten"
+
+msgid "See which VPNs this computer can connect and which are connected"
+msgstr "Ikusi ordenagailu honek zein VPN konekta ditzakeen eta zein dauden konektatuta"
+
+msgid "Connect a VPN"
+msgstr "VPN bat konektatu"
+
+msgid "Disconnect a VPN"
+msgstr "VPN bat deskonektatu"
+
+msgid "Gloxi looked at which VPNs can be connected"
+msgstr "Gloxik zein VPN konekta daitezkeen begiratu du"
+
+msgid "Gloxi connected a VPN"
+msgstr "Gloxik VPN bat konektatu du"
+
+msgid "Gloxi disconnected a VPN"
+msgstr "Gloxik VPN bat deskonektatu du"
+
+msgid "Undo action {action_id}"
+msgstr "Desegin {action_id} ekintza"

@@ -6,7 +6,7 @@
 #
 
 Name:           vilna-backgrounds
-Version:        0.5
+Version:        0.6
 Release:        0
 Summary:        Vilna desktop wallpapers
 License:        CC-BY-SA-4.0 AND GPL-3.0-or-later
@@ -101,6 +101,24 @@ Source84:      vilna-blavet-dark.xml
 # and the sun's ring is not a brown glow. Made by
 # tools/make_login_background.py in the Vilna repository.
 Source85:      vilna-login.jpg
+Source86:      vilna-blavet-hilka-light.jpg
+Source87:      vilna-blavet-hilka-light-5k.jpg
+Source88:      vilna-blavet-hilka-light.xml
+Source89:      vilna-blavet-hilka-dark.jpg
+Source90:      vilna-blavet-hilka-dark-5k.jpg
+Source91:      vilna-blavet-hilka-dark.xml
+Source92:      vilna-blavet-polit-light.jpg
+Source93:      vilna-blavet-polit-light-5k.jpg
+Source94:      vilna-blavet-polit-light.xml
+Source95:      vilna-blavet-polit-dark.jpg
+Source96:      vilna-blavet-polit-dark-5k.jpg
+Source97:      vilna-blavet-polit-dark.xml
+Source98:      vilna-blavet-portret-light.jpg
+Source99:      vilna-blavet-portret-light-5k.jpg
+Source100:      vilna-blavet-portret-light.xml
+Source101:      vilna-blavet-portret-dark.jpg
+Source102:      vilna-blavet-portret-dark-5k.jpg
+Source103:      vilna-blavet-portret-dark.xml
 BuildArch:      noarch
 
 %description
@@ -108,7 +126,8 @@ The Vilna wallpapers for GNOME by Dmytro Sizmin (CC-BY-SA-4.0): one
 Petrykivka element on a play of light and shadow, each as a light and a
 dark picture that GNOME switches with the style. Сонце, Схід, Тюльпан,
 Соняшник, Волошка, Мальва and Blavet (the wing of the kingfisher, for
-the first Vilna release). Each picture comes in five shapes (16:9,
+the first Vilna release), and three Blavet pictures with the bird
+itself (on a branch, a low flight, a close-up; wave 4, version 2). Each picture comes in five shapes (16:9,
 16:10, 3:2, 4:3, 21:9); GNOME shows the one closest to the screen, so the
 Vilna sign keeps the same place in the bottom left corner. Сонце is the
 default (gnome-branding-Vilna). vilna-login.jpg is the background of

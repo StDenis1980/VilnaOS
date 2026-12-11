@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import posixpath
+import re
 import threading
 from collections.abc import Callable, Iterator
 from datetime import date
@@ -15,9 +16,12 @@ from gloxi import (
     helpdocs,
     lang_hint,
     live_data,
+    mail_digest,
     mail_flow,
+    morning_digest,
     net_live,
     refusals,
+    tidy_flow,
 )
 from gloxi.llm import Message, ModelError, ToolCall
 from gloxi.router import Route, Router, Target
@@ -95,6 +99,46 @@ def refusal_key(name: str, raw_arguments: str) -> tuple[str, str]:
         return name, raw_arguments
 
 
+# After a help block, outside its data boundary (the help text is data, this is
+# Gloxi's own words): the person asked how, so explain, and in their language.
+# On the clean VM (8.12) "how do I switch to the dark theme?" switched the theme,
+# and "what is Sandro?" was answered in English.
+HELP_NOTE = (
+    "\nIf the question asks how to do something, explain the steps in words "
+    "and do not do it yourself. Answer in the language of the question."
+)
+# For a request ("list the files in my Documents folder") the person wants the
+# thing done: only the language line, or the model explains instead of acting (VM 9.12).
+HELP_NOTE_ACT = "\nAnswer in the language of the question."
+
+# The start of a "how", "what is" or "why" question in the 15 languages, after
+# folding (no accents, lower case). Only such a question gets HELP_NOTE.
+_HOWTO_START = re.compile(
+    r"^\W*(?:"
+    r"як|що таке|що це|чому|навіщо|"
+    r"how|what is|what are|what's|why|"
+    r"como|com|que es|qué es|por que|"
+    r"jak|co to|co jest|dlaczego|czemu|"
+    r"wie|was ist|was sind|warum|"
+    r"comment|qu'est|qu est|pourquoi|"
+    r"come|cos'e|cos e|che cos|perche|"
+    r"cum|ce este|ce e|de ce|"
+    r"co je|proc|"
+    r"kaip|kas yra|kodel|"
+    r"que es|per que|què és|"
+    r"que e|por que|"
+    r"nola|zer da|zergatik|"
+    r"o que e|o que é"
+    r")\b",
+    re.IGNORECASE,
+)
+
+
+def is_howto(text: str) -> bool:
+    """A question that asks how or why, as opposed to a request to do something."""
+    return bool(_HOWTO_START.match(helpdocs.fold(text).strip()))
+
+
 def extras(
     text: str,
     *,
@@ -121,7 +165,7 @@ def extras(
     if help_mode == "inline":
         found = help_inject.for_message(text, lang)
         if found:
-            added.append(found)
+            added.append(found + (HELP_NOTE if is_howto(text) else HELP_NOTE_ACT))
     if language_hint == "inline":
         reminder = None if lang in lang_hint.NOT_REMINDED else lang_hint.hint(lang)
         if reminder:
@@ -146,6 +190,7 @@ class Conversation:
         network_live_data: str = "never",
         ui_lang: str | None = None,
         remember_refusals: bool = False,
+        morning_digest: bool = False,
         say_denial: bool = False,
         context_budget: bool | None = None,
         ctx_size: int | None = None,
@@ -158,9 +203,13 @@ class Conversation:
         self._live_kind: str | None = None
         self.help_mode = help_mode
         self.language_hint = language_hint
+        # The language of the previous message: a switch is reminded again (below).
+        self._last_language: str | None = None
         self.ui_lang = ui_lang
         # [chat] remember_refusals: a "no" holds for a few more messages (D116).
         self.remember_refusals = remember_refusals
+        # [tools] morning_digest: "what is on today" without the model (off until measured).
+        self.morning_digest = morning_digest
         # After a "no" in the Sandro window Gloxi says it in fixed words (the apps turn it on). The
         # benchmark turns it off to measure what the model itself does.
         self.say_denial = say_denial
@@ -191,6 +240,7 @@ class Conversation:
     def reset(self) -> None:
         self.history.clear()
         self.user_turn = 0
+        self._last_language = None
         self.cloud_from = 0
         self.sent_to_cloud = False
         self.refusals.reset()
@@ -221,6 +271,11 @@ class Conversation:
 
     def share_history_with_cloud(self) -> None:
         self.cloud_from = 0
+
+    @property
+    def busy(self) -> bool:
+        """True while the local model answers a message or warms up."""
+        return self._model_lock.locked()
 
     def warm(self) -> bool:
         """Have the local model read the system prompt and the functions in advance.
@@ -289,13 +344,19 @@ class Conversation:
             # Reminders and help go only into this request: at the end, so the
             # cached start stays, and not into the history (which may go to
             # the cloud later).
+            # The reminder goes with the first message of a conversation: after the
+            # first exchange it made the 4B model choose the wrong function
+            # (measured 5.12, dialog step 2: 45 -> 73 failures). It goes again
+            # when the person changes language: a Spanish question after a
+            # Ukrainian one was answered in English (VM check 2026-12-10).
+            guessed = helpdocs.guess_language(text) if text else None
+            switched = guessed is not None and guessed != self._last_language
+            if guessed is not None:
+                self._last_language = guessed
             added = extras(
                 text,
                 help_mode=self.help_mode,
-                # Only the first message of a conversation: after the first
-                # exchange the reminder made the 4B model choose the wrong
-                # function (measured 5.12, dialog step 2: 45 -> 73 failures).
-                language_hint=self.language_hint if not self.history else "off",
+                language_hint=self.language_hint if (not self.history or switched) else "off",
                 ui_lang=self.ui_lang,
             )
         pending_sent: Message = {"role": "user", "content": text + added} if added else pending
@@ -359,6 +420,40 @@ class Conversation:
                 self.history.append({"role": "assistant", "content": told})
                 yield told
                 return
+        if tools and tidy_flow.wants(tools, text):
+            # "Tidy up Downloads" as fixed steps: plan, tell, move after Sandro asks.
+            flow = tidy_flow.TidyFlow(tools, user_turn=self.user_turn, on_tool=self.on_tool)
+            for piece in flow.run(text):
+                parts.append(piece)
+                yield piece
+            self.history.append(pending)
+            self.history.append({"role": "assistant", "content": "".join(parts)})
+            return
+        if tools and mail_digest.wants(tools, text):
+            # "What's new in my mail?" as fixed steps; the model only guesses what needs an answer.
+            digest = mail_digest.MailDigest(
+                tools,
+                self.router.complete_local,
+                user_turn=self.user_turn,
+                on_tool=self.on_tool,
+            )
+            for piece in digest.run(text):
+                parts.append(piece)
+                yield piece
+            self.history.append(pending)
+            # The model's next turn also gets the uids, which the person's text leaves out.
+            told = "".join(parts) + (f"\n\n{digest.listing}" if digest.listing else "")
+            self.history.append({"role": "assistant", "content": told})
+            return
+        if tools and self.morning_digest and morning_digest.wants(tools, text):
+            for piece in morning_digest.MorningDigest(
+                tools, user_turn=self.user_turn, on_tool=self.on_tool, ui_lang=self.ui_lang
+            ).run(text):
+                parts.append(piece)
+                yield piece
+            self.history.append(pending)
+            self.history.append({"role": "assistant", "content": "".join(parts)})
+            return
         if tools and mail_flow.wants(tools, text):
             # Milestone В3 as fixed steps: the model only reads and writes.
             flow = mail_flow.MailFlow(

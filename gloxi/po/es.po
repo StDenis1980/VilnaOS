@@ -451,6 +451,11 @@ msgstr "Iniciando {name} en este ordenador…"
 msgid "The VPN needs Vilna and Sandro, and Sandro is not running."
 msgstr "La VPN necesita Vilna y Sandro, y Sandro no está en marcha."
 
+#: src/gloxi/cli.py
+#, python-brace-format
+msgid "The internet is slow now ({speed} Mbit/s, measured today), so Gloxi will offer the better model later, on a faster network."
+msgstr "Internet va lento ahora ({speed} Mbit/s, medido hoy), así que Gloxi ofrecerá el modelo mejor más tarde, en una red más rápida."
+
 #: src/gloxi/cli.py src/gloxi/gui/controller.py
 #, python-brace-format
 msgid "The model could not be started: {why}"
@@ -842,7 +847,7 @@ msgstr "Acción"
 msgid "Denied"
 msgstr "Denegado"
 
-#: src/gloxi/gui/cards.py
+#: src/gloxi/gui/cards.py src/gloxi/gui/window.py
 msgid "Done"
 msgstr "Hecho"
 
@@ -894,6 +899,10 @@ msgstr "¿Qué tengo hoy?"
 #: src/gloxi/gui/cards.py
 msgid "What's new in my mail?"
 msgstr "¿Qué hay de nuevo en mi correo?"
+
+#: src/gloxi/gui/cards.py
+msgid "You said no"
+msgstr "Dijiste que no"
 
 #: src/gloxi/gui/controller.py
 msgid "Auto"
@@ -1097,6 +1106,10 @@ msgstr "Opacidad del fondo"
 #: src/gloxi/gui/window.py
 msgid "Choose a folder for Gloxi"
 msgstr "Elige una carpeta para Gloxi"
+
+#: src/gloxi/gui/window.py
+msgid "Copy the command"
+msgstr "Copiar el comando"
 
 #: src/gloxi/gui/window.py
 msgid "Ctrl + / opens this list"
@@ -1475,6 +1488,141 @@ msgstr "Activaste este programa en la configuración de Gloxi"
 msgid "Note: the cloud model changed some masked values, so they could not be put back. Check the answer before you use it."
 msgstr "Atención: el modelo en la nube cambió algunos valores enmascarados, así que no se pudieron restaurar. Revisa la respuesta antes de usarla."
 
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "Done: {n} files are in folders by kind. Nothing was deleted or overwritten, and you can undo this from the list of actions."
+msgstr "Hecho: {n} archivos están en carpetas por tipo. No se borró ni se sobrescribió nada, y puedes deshacerlo desde la lista de acciones."
+
+#: src/gloxi/tidy_flow.py
+msgid "Gloxi looks at the Downloads folder to plan how to tidy it up"
+msgstr "Gloxi mira la carpeta Descargas para planear cómo ordenarla"
+
+#: src/gloxi/tidy_flow.py
+msgid "Gloxi moves the files of the Downloads folder into folders by kind"
+msgstr "Gloxi mueve los archivos de la carpeta Descargas a carpetas por tipo"
+
+#: src/gloxi/tidy_flow.py
+msgid "Gloxi needs the Downloads folder to tidy it up"
+msgstr "Gloxi necesita la carpeta Descargas para ordenarla"
+
+#: src/gloxi/tidy_flow.py
+msgid "I cannot see your Downloads folder yet. I will ask for it: if a window opens, choose the folder, and then Sandro asks you to confirm. Nothing is read before you agree."
+msgstr "Todavía no veo tu carpeta Descargas. Te pediré acceso: si se abre una ventana, elige la carpeta y después Sandro te pedirá que confirmes. No se lee nada antes de que aceptes."
+
+#: src/gloxi/tidy_flow.py
+msgid "I cannot tidy folders yet: the file tool is not ready."
+msgstr "Todavía no puedo ordenar carpetas: la herramienta de archivos no está lista."
+
+#: src/gloxi/tidy_flow.py
+msgid "I could not find your Downloads folder."
+msgstr "No he encontrado tu carpeta Descargas."
+
+#: src/gloxi/tidy_flow.py
+msgid "I could not get access to the Downloads folder. You can add it yourself with the folder button in the window title."
+msgstr "No he podido acceder a la carpeta Descargas. Puedes añadirla tú mismo con el botón de la carpeta en el título de la ventana."
+
+#: src/gloxi/tidy_flow.py
+msgid "I will ask you to confirm before anything moves."
+msgstr "Te pediré que confirmes antes de mover nada."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "In Downloads I can sort {n} files into folders by kind: {kinds}."
+msgstr "En Descargas puedo ordenar {n} archivos en carpetas por tipo: {kinds}."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was changed: nobody answered the question about Downloads in time."
+msgstr "No se ha cambiado nada: nadie respondió a tiempo a la pregunta sobre Descargas."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was changed: the folder you chose is not the Downloads folder."
+msgstr "No se ha cambiado nada: la carpeta que elegiste no es Descargas."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was changed: you did not give me access to the Downloads folder."
+msgstr "No se ha cambiado nada: no me diste acceso a la carpeta Descargas."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was moved, as you said."
+msgstr "No se movió nada, como dijiste."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was moved: nobody answered the confirmation in time."
+msgstr "No se movió nada: nadie respondió a la confirmación a tiempo."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was moved: the file tool reported a problem."
+msgstr "No se movió nada: la herramienta de archivos notificó un problema."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was moved: the security layer did not allow it."
+msgstr "No se movió nada: la capa de seguridad no lo permitió."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "The system still lets me see the folder you chose, although Sandro did not allow it. To take that back, run this in a terminal: {command}"
+msgstr "El sistema aún me deja ver la carpeta que elegiste, aunque Sandro no lo permitió. Para quitarlo, ejecuta esto en una terminal: {command}"
+
+#: src/gloxi/tidy_flow.py
+msgid "There were more files than fit in one go: ask me again for the rest."
+msgstr "Había más archivos de los que caben de una vez: pídemelo otra vez para el resto."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "These installers are old: {names}. I only sorted them into Installers and deleted nothing; if you no longer need them, tell me and I will ask you before deleting."
+msgstr "Estos instaladores son antiguos: {names}. Solo los he clasificado en Installers y no he borrado nada; si ya no los necesitas, dímelo y te pediré confirmación antes de borrarlos."
+
+#: src/gloxi/tidy_flow.py
+msgid "You allowed the Downloads folder, but Sandro has to be restarted before I can use it: restart Gloxi and ask me again."
+msgstr "Permitiste la carpeta Descargas, pero hay que reiniciar Sandro para que pueda usarla: reinicia Gloxi y vuelve a pedírmelo."
+
+#: src/gloxi/tidy_flow.py
+msgid "Your Downloads folder is already tidy: there is nothing I would move."
+msgstr "Tu carpeta Descargas ya está ordenada: no movería nada."
+
+#: src/gloxi/tidy_flow.py
+msgid "archives"
+msgstr "archivos comprimidos"
+
+#: src/gloxi/tidy_flow.py
+msgid "documents"
+msgstr "documentos"
+
+#: src/gloxi/tidy_flow.py
+msgid "identical copies"
+msgstr "copias idénticas"
+
+#: src/gloxi/tidy_flow.py
+msgid "images"
+msgstr "imágenes"
+
+#: src/gloxi/tidy_flow.py
+msgid "installers"
+msgstr "instaladores"
+
+#: src/gloxi/tidy_flow.py
+msgid "music"
+msgstr "música"
+
+#: src/gloxi/tidy_flow.py
+msgid "videos"
+msgstr "vídeos"
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "{n} files I do not know stay where they are."
+msgstr "Los {n} archivos que no conozco se quedan donde están."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "{n} files are identical copies of others: they go to the folder Duplicates, not to the bin."
+msgstr "{n} archivos son copias idénticas de otros: van a la carpeta Duplicates, no a la papelera."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "{n} files changed a few minutes ago and stay where they are, in case they are still downloading: ask me again later."
+msgstr "{n} archivos cambiaron hace unos minutos y se quedan donde están, por si aún se están descargando: pídemelo de nuevo más tarde."
+
 #: src/gloxi/tools.py
 #, python-brace-format
 msgid "{what} (denied: {message})"
@@ -1635,12 +1783,26 @@ msgid "password hidden"
 msgstr "contraseña oculta"
 
 #: src/gloxi/vpn_intro.py
+msgid "All right."
+msgstr "De acuerdo."
+
+#: src/gloxi/vpn_intro.py
 msgid "All right. I will ask once more in a week. You can also type /vpn any time."
 msgstr "De acuerdo. Te lo preguntaré otra vez dentro de una semana. También puedes escribir /vpn cuando quieras."
 
 #: src/gloxi/vpn_intro.py
 msgid "All right. Type /vpn when you want to go on."
 msgstr "De acuerdo. Escribe /vpn cuando quieras continuar."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "Connect the VPN {name}"
+msgstr "Conectar la VPN {name}"
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "Connect {name}"
+msgstr "Conectar {name}"
 
 #: src/gloxi/vpn_intro.py
 msgid "Connected"
@@ -1651,12 +1813,26 @@ msgid "Create a free Proton account (5 countries, 1 device)"
 msgstr "Crear una cuenta gratuita de Proton (5 países, 1 dispositivo)"
 
 #: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "Disconnect the VPN {name}"
+msgstr "Desconectar la VPN {name}"
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "Disconnect {name}"
+msgstr "Desconectar {name}"
+
+#: src/gloxi/vpn_intro.py
 msgid "Gloxi checks whether a VPN protects this computer"
 msgstr "Gloxi comprueba si una VPN protege este ordenador"
 
 #: src/gloxi/vpn_intro.py
 msgid "Gloxi checks whether the VPN is connected"
 msgstr "Gloxi comprueba si la VPN está conectada"
+
+#: src/gloxi/vpn_intro.py
+msgid "Gloxi checks which VPNs can be connected"
+msgstr "Gloxi comprueba qué VPN se pueden conectar"
 
 #: src/gloxi/vpn_intro.py
 msgid "I am opening Proton's sign-up page. You can create the account with a Proton address, without another email. Then sign in in the Proton VPN app that I open next, press Connect and tell me when it is connected."
@@ -1672,8 +1848,18 @@ msgstr "Abro la aplicación Proton VPN. Inicia sesión allí, no aquí: yo no ve
 
 #: src/gloxi/vpn_intro.py
 #, python-brace-format
+msgid "I asked for the connection, but {name} is not connected yet. Wait a few seconds and type /vpn to check."
+msgstr "He pedido la conexión, pero {name} aún no está conectada. Espera unos segundos y escribe /vpn para comprobarlo."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
 msgid "I could not continue: {why}. We can go on later: type /vpn."
 msgstr "No he podido continuar: {why}. Podemos seguir más tarde: escribe /vpn."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "I could not do that: {why}."
+msgstr "No pude hacerlo: {why}."
 
 #: src/gloxi/vpn_intro.py
 msgid "I do not see a VPN connection yet. Press Connect in the app, wait a few seconds and tell me again."
@@ -1684,12 +1870,20 @@ msgid "I have a Mullvad account number or code"
 msgstr "Tengo un número de cuenta o un código de Mullvad"
 
 #: src/gloxi/vpn_intro.py
+msgid "Nothing"
+msgstr "Nada"
+
+#: src/gloxi/vpn_intro.py
 msgid "One more step in the Mullvad app: in its settings turn on “Auto-connect”, so the VPN comes up by itself."
 msgstr "Un paso más en la aplicación Mullvad: en sus ajustes activa «Auto-connect» (conexión automática) para que la VPN se active sola."
 
 #: src/gloxi/vpn_intro.py
 msgid "One more step in the Proton VPN app: in its settings turn on “Connect at startup”, so the VPN comes up by itself."
 msgstr "Un paso más en la aplicación Proton VPN: en sus ajustes activa «Connect at startup» (conectar al iniciar) para que la VPN se active sola."
+
+#: src/gloxi/vpn_intro.py
+msgid "Set up another VPN"
+msgstr "Configurar otra VPN"
 
 #: src/gloxi/vpn_intro.py
 msgid "Sign in to Proton VPN"
@@ -1702,6 +1896,33 @@ msgstr "Iniciar Mullvad VPN y mantener su servicio activo tras reiniciar"
 #: src/gloxi/vpn_intro.py
 msgid "The VPN is connected. Shall I turn on the kill switch? Then nothing leaves this computer outside the VPN: if the VPN drops, the internet stops until it is back. Turning it off later always asks you first."
 msgstr "La VPN está conectada. ¿Activo el interruptor de emergencia? Así nada sale de este ordenador fuera de la VPN: si la VPN se cae, internet se detiene hasta que vuelva. Para desactivarlo más tarde siempre te preguntaré antes."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "The VPN {name} is connected."
+msgstr "La VPN {name} está conectada."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "The VPN {name} is disconnected."
+msgstr "La VPN {name} está desconectada."
+
+#: src/gloxi/vpn_intro.py
+msgid "The kill switch is off."
+msgstr "El interruptor de emergencia está apagado."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "The kill switch is on and blocks a new connection to {name}. Ask me to turn the kill switch off first, then connect again, or connect from the Mullvad app."
+msgstr "El interruptor de emergencia está encendido y bloquea una nueva conexión a {name}. Pídeme que lo apague primero y conecta de nuevo, o conecta desde la aplicación Mullvad."
+
+#: src/gloxi/vpn_intro.py
+msgid "The kill switch is on, but there is no VPN on this computer that I can connect. Add one in the Proton VPN or Mullvad app, or as a WireGuard connection in the network settings, and type /vpn again."
+msgstr "El interruptor de emergencia está encendido, pero en este ordenador no hay ninguna VPN que pueda conectar. Añade una en la aplicación Proton VPN o Mullvad, o como conexión WireGuard en los ajustes de red, y escribe /vpn de nuevo."
+
+#: src/gloxi/vpn_intro.py
+msgid "The kill switch is on, so the internet stays blocked until a VPN is connected again. To use the internet without a VPN, ask me to turn the kill switch off."
+msgstr "El interruptor de emergencia está encendido, así que internet seguirá bloqueado hasta que una VPN vuelva a conectarse. Para usar internet sin VPN, pídeme que apague el interruptor de emergencia."
 
 #: src/gloxi/vpn_intro.py
 msgid "The kill switch is on."
@@ -1730,3 +1951,13 @@ msgstr "Elegiste esto al instalar Vilna."
 #: src/gloxi/vpn_intro.py
 msgid "Your connection is already protected: Vilna encrypts DNS, so the network you are on does not see which sites you look up. Do you want even more protection with a VPN? It also hides the rest of your traffic from that network (a cafe, a hotel) and your address from websites. The VPN provider sees where you go, so I only suggest proven ones."
 msgstr "Tu conexión ya está protegida: Vilna cifra el DNS, así que la red en la que estás no ve qué sitios buscas. ¿Quieres aún más protección con una VPN? También oculta el resto de tu tráfico a esa red (una cafetería, un hotel) y tu dirección a los sitios web. El proveedor de la VPN ve adónde vas, por eso solo te propongo proveedores de confianza probada."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "{name}: connected"
+msgstr "{name}: conectada"
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "{name}: not connected"
+msgstr "{name}: no conectada"

@@ -60,6 +60,8 @@ vilna:
     - {name: python-vilna-privacy-gateway, license: Apache-2.0,       status: obs}
     - {name: vilna-mcp-files,              license: Apache-2.0,       status: obs}
     - {name: vilna-backup,                 license: GPL-3.0-or-later, status: obs}      # копії: вікно «Копії» і таймери, backup/
+    - {name: vilna-reportd,                license: GPL-3.0-or-later, status: obs}      # збір звітів про збої за згодою (ADR 0018), reports/client
+    - {name: vilna-feedback,               license: GPL-3.0-or-later, status: obs}      # вікно «Відгук про Vilna» і сповіщення, reports/feedback
     - {name: vilna-mcp-backup,             license: Apache-2.0,       status: obs}
     - {name: vilna-cloudfolders,           license: GPL-3.0-or-later, status: obs}      # ADR 0036: вікно «Хмарні теки», cloudfolders/
     - {name: vilna-mcp-cloudfolders,       license: Apache-2.0,       status: obs}
@@ -116,6 +118,7 @@ flatpak_defaults:
   - org.gnome.Calculator
   - org.gnome.clocks
   - org.gnome.Weather
+  - org.gnome.Maps            # рішення Denys 2026-12-10
   - org.keepassxc.KeePassXC   # рішення 2026-11-02
 
 not_in_image:

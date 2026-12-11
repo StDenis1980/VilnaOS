@@ -452,6 +452,11 @@ msgstr "{name} abiarazten ordenagailu honetan…"
 msgid "The VPN needs Vilna and Sandro, and Sandro is not running."
 msgstr "VPNak Vilna eta Sandro behar ditu, eta Sandro ez dago martxan."
 
+#: src/gloxi/cli.py
+#, python-brace-format
+msgid "The internet is slow now ({speed} Mbit/s, measured today), so Gloxi will offer the better model later, on a faster network."
+msgstr "Internet motela da orain ({speed} Mbit/s, gaur neurtuta), beraz Gloxik eredu hobea geroago eskainiko du, sare azkarrago batean."
+
 #: src/gloxi/cli.py src/gloxi/gui/controller.py
 #, python-brace-format
 msgid "The model could not be started: {why}"
@@ -843,7 +848,7 @@ msgstr "Ekintza"
 msgid "Denied"
 msgstr "Ukatuta"
 
-#: src/gloxi/gui/cards.py
+#: src/gloxi/gui/cards.py src/gloxi/gui/window.py
 msgid "Done"
 msgstr "Eginda"
 
@@ -895,6 +900,10 @@ msgstr "Zer daukat gaur?"
 #: src/gloxi/gui/cards.py
 msgid "What's new in my mail?"
 msgstr "Zer berri dago nire postan?"
+
+#: src/gloxi/gui/cards.py
+msgid "You said no"
+msgstr "Ezetz esan duzu"
 
 #: src/gloxi/gui/controller.py
 msgid "Auto"
@@ -1098,6 +1107,10 @@ msgstr "Atzealdearen opakutasuna"
 #: src/gloxi/gui/window.py
 msgid "Choose a folder for Gloxi"
 msgstr "Aukeratu karpeta bat Gloxirentzat"
+
+#: src/gloxi/gui/window.py
+msgid "Copy the command"
+msgstr "Kopiatu komandoa"
 
 #: src/gloxi/gui/window.py
 msgid "Ctrl + / opens this list"
@@ -1476,6 +1489,141 @@ msgstr "Programa hau Gloxiren ezarpenetan aktibatu duzu"
 msgid "Note: the cloud model changed some masked values, so they could not be put back. Check the answer before you use it."
 msgstr "Kontuz: hodeiko ereduak maskaratutako balio batzuk aldatu ditu, beraz ezin izan dira berrezarri. Berrikusi erantzuna erabili aurretik."
 
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "Done: {n} files are in folders by kind. Nothing was deleted or overwritten, and you can undo this from the list of actions."
+msgstr "Eginda: {n} fitxategi motaren araberako karpetetan daude. Ez da ezer ezabatu edo gainidatzi, eta ekintzen zerrendatik desegin dezakezu."
+
+#: src/gloxi/tidy_flow.py
+msgid "Gloxi looks at the Downloads folder to plan how to tidy it up"
+msgstr "Gloxi Deskargak karpeta aztertzen ari da, ordenatzeko plana egiteko"
+
+#: src/gloxi/tidy_flow.py
+msgid "Gloxi moves the files of the Downloads folder into folders by kind"
+msgstr "Gloxi Deskargak karpetako fitxategiak motaren araberako karpetetara eramaten ari da"
+
+#: src/gloxi/tidy_flow.py
+msgid "Gloxi needs the Downloads folder to tidy it up"
+msgstr "Gloxik Deskargak karpeta behar du hura antolatzeko"
+
+#: src/gloxi/tidy_flow.py
+msgid "I cannot see your Downloads folder yet. I will ask for it: if a window opens, choose the folder, and then Sandro asks you to confirm. Nothing is read before you agree."
+msgstr "Oraindik ez dut ikusten zure Deskargak karpeta. Sarbidea eskatuko dut: leiho bat irekitzen bada, aukeratu karpeta, eta gero Sandrok berresteko eskatuko dizu. Ez da ezer irakurtzen onartu arte."
+
+#: src/gloxi/tidy_flow.py
+msgid "I cannot tidy folders yet: the file tool is not ready."
+msgstr "Oraindik ezin ditut karpetak antolatu: fitxategi-tresna ez dago prest."
+
+#: src/gloxi/tidy_flow.py
+msgid "I could not find your Downloads folder."
+msgstr "Ez dut zure Deskargak karpeta aurkitu."
+
+#: src/gloxi/tidy_flow.py
+msgid "I could not get access to the Downloads folder. You can add it yourself with the folder button in the window title."
+msgstr "Ezin izan dut Deskargak karpetarako sarbidea lortu. Zuk zeuk gehi dezakezu leihoaren izenburuko karpeta-botoiarekin."
+
+#: src/gloxi/tidy_flow.py
+msgid "I will ask you to confirm before anything moves."
+msgstr "Ezer mugitu aurretik berrestea eskatuko dizut."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "In Downloads I can sort {n} files into folders by kind: {kinds}."
+msgstr "Deskargak karpetan {n} fitxategi sailka ditzaket motaren araberako karpetetan: {kinds}."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was changed: nobody answered the question about Downloads in time."
+msgstr "Ez da ezer aldatu: inork ez dio garaiz erantzun Deskargak karpetari buruzko galderari."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was changed: the folder you chose is not the Downloads folder."
+msgstr "Ez da ezer aldatu: aukeratu duzun karpeta ez da Deskargak karpeta."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was changed: you did not give me access to the Downloads folder."
+msgstr "Ez da ezer aldatu: ez didazu Deskargak karpetarako sarbiderik eman."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was moved, as you said."
+msgstr "Ez da ezer mugitu, esan duzun bezala."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was moved: nobody answered the confirmation in time."
+msgstr "Ez da ezer mugitu: inork ez zuen garaiz erantzun berrespenari."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was moved: the file tool reported a problem."
+msgstr "Ez da ezer mugitu: fitxategi-tresnak arazo bat jakinarazi du."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was moved: the security layer did not allow it."
+msgstr "Ez da ezer mugitu: segurtasun-geruzak ez du onartu."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "The system still lets me see the folder you chose, although Sandro did not allow it. To take that back, run this in a terminal: {command}"
+msgstr "Sistemak oraindik aukeratu duzun karpeta ikusten uzten dit, Sandrok baimendu ez badu ere. Hori kentzeko, exekutatu terminal batean: {command}"
+
+#: src/gloxi/tidy_flow.py
+msgid "There were more files than fit in one go: ask me again for the rest."
+msgstr "Fitxategi gehiago zeuden aldi berean sartzen direnak baino: eskatu berriro gainerakoa."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "These installers are old: {names}. I only sorted them into Installers and deleted nothing; if you no longer need them, tell me and I will ask you before deleting."
+msgstr "Instalatzaile hauek zaharrak dira: {names}. Installers karpetan sailkatu ditut bakarrik eta ez dut ezer ezabatu; behar ez badituzu, esan eta ezabatu aurretik berrespena eskatuko dizut."
+
+#: src/gloxi/tidy_flow.py
+msgid "You allowed the Downloads folder, but Sandro has to be restarted before I can use it: restart Gloxi and ask me again."
+msgstr "Deskargak karpeta baimendu duzu, baina Sandro berrabiarazi behar da hura erabili ahal izateko: berrabiarazi Gloxi eta eskatu berriro."
+
+#: src/gloxi/tidy_flow.py
+msgid "Your Downloads folder is already tidy: there is nothing I would move."
+msgstr "Zure Deskargak karpeta ordenatuta dago jada: ez nuke ezer mugituko."
+
+#: src/gloxi/tidy_flow.py
+msgid "archives"
+msgstr "artxiboak"
+
+#: src/gloxi/tidy_flow.py
+msgid "documents"
+msgstr "dokumentuak"
+
+#: src/gloxi/tidy_flow.py
+msgid "identical copies"
+msgstr "kopia berdinak"
+
+#: src/gloxi/tidy_flow.py
+msgid "images"
+msgstr "irudiak"
+
+#: src/gloxi/tidy_flow.py
+msgid "installers"
+msgstr "instalatzaileak"
+
+#: src/gloxi/tidy_flow.py
+msgid "music"
+msgstr "musika"
+
+#: src/gloxi/tidy_flow.py
+msgid "videos"
+msgstr "bideoak"
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "{n} files I do not know stay where they are."
+msgstr "Ezagutzen ez ditudan {n} fitxategi dauden lekuan geratzen dira."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "{n} files are identical copies of others: they go to the folder Duplicates, not to the bin."
+msgstr "{n} fitxategi beste batzuen kopia berdinak dira: Duplicates karpetara doaz, ez zakarrontzira."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "{n} files changed a few minutes ago and stay where they are, in case they are still downloading: ask me again later."
+msgstr "{n} fitxategi duela minutu batzuk aldatu dira eta dauden lekuan geratzen dira, oraindik deskargatzen ari badira: eskatu berriro geroago."
+
 #: src/gloxi/tools.py
 #, python-brace-format
 msgid "{what} (denied: {message})"
@@ -1636,12 +1784,26 @@ msgid "password hidden"
 msgstr "pasahitza ezkutatuta"
 
 #: src/gloxi/vpn_intro.py
+msgid "All right."
+msgstr "Ados."
+
+#: src/gloxi/vpn_intro.py
 msgid "All right. I will ask once more in a week. You can also type /vpn any time."
 msgstr "Ados. Astebete barru galdetuko dizut berriro. /vpn ere idatz dezakezu nahi duzunean."
 
 #: src/gloxi/vpn_intro.py
 msgid "All right. Type /vpn when you want to go on."
 msgstr "Ados. Idatzi /vpn jarraitu nahi duzunean."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "Connect the VPN {name}"
+msgstr "Konektatu {name} VPN-a"
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "Connect {name}"
+msgstr "Konektatu {name}"
 
 #: src/gloxi/vpn_intro.py
 msgid "Connected"
@@ -1652,12 +1814,26 @@ msgid "Create a free Proton account (5 countries, 1 device)"
 msgstr "Sortu doako Proton kontu bat (5 herrialde, gailu 1)"
 
 #: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "Disconnect the VPN {name}"
+msgstr "Deskonektatu {name} VPN-a"
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "Disconnect {name}"
+msgstr "Deskonektatu {name}"
+
+#: src/gloxi/vpn_intro.py
 msgid "Gloxi checks whether a VPN protects this computer"
 msgstr "Gloxik egiaztatzen du VPN batek ordenagailu hau babesten duen"
 
 #: src/gloxi/vpn_intro.py
 msgid "Gloxi checks whether the VPN is connected"
 msgstr "Gloxik egiaztatzen du VPNa konektatuta dagoen"
+
+#: src/gloxi/vpn_intro.py
+msgid "Gloxi checks which VPNs can be connected"
+msgstr "Gloxik zein VPN konekta daitezkeen egiaztatzen ari da"
 
 #: src/gloxi/vpn_intro.py
 msgid "I am opening Proton's sign-up page. You can create the account with a Proton address, without another email. Then sign in in the Proton VPN app that I open next, press Connect and tell me when it is connected."
@@ -1673,8 +1849,18 @@ msgstr "Proton VPN aplikazioa irekitzen ari naiz. Hasi saioa han, ez hemen: nik 
 
 #: src/gloxi/vpn_intro.py
 #, python-brace-format
+msgid "I asked for the connection, but {name} is not connected yet. Wait a few seconds and type /vpn to check."
+msgstr "Konexioa eskatu dut, baina {name} ez dago konektatuta oraindik. Itxaron segundo batzuk eta idatzi /vpn egiaztatzeko."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
 msgid "I could not continue: {why}. We can go on later: type /vpn."
 msgstr "Ezin izan dut jarraitu: {why}. Geroago jarrai dezakegu: idatzi /vpn."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "I could not do that: {why}."
+msgstr "Ezin izan dut egin: {why}."
 
 #: src/gloxi/vpn_intro.py
 msgid "I do not see a VPN connection yet. Press Connect in the app, wait a few seconds and tell me again."
@@ -1685,12 +1871,20 @@ msgid "I have a Mullvad account number or code"
 msgstr "Mullvad kontu-zenbaki edo kode bat daukat"
 
 #: src/gloxi/vpn_intro.py
+msgid "Nothing"
+msgstr "Ezer ez"
+
+#: src/gloxi/vpn_intro.py
 msgid "One more step in the Mullvad app: in its settings turn on “Auto-connect”, so the VPN comes up by itself."
 msgstr "Urrats bat gehiago Mullvad aplikazioan: bere ezarpenetan aktibatu «Auto-connect» (konexio automatikoa), VPNa bere kabuz aktiba dadin."
 
 #: src/gloxi/vpn_intro.py
 msgid "One more step in the Proton VPN app: in its settings turn on “Connect at startup”, so the VPN comes up by itself."
 msgstr "Urrats bat gehiago Proton VPN aplikazioan: bere ezarpenetan aktibatu «Connect at startup» (konektatu abiaraztean), VPNa bere kabuz aktiba dadin."
+
+#: src/gloxi/vpn_intro.py
+msgid "Set up another VPN"
+msgstr "Konfiguratu beste VPN bat"
 
 #: src/gloxi/vpn_intro.py
 msgid "Sign in to Proton VPN"
@@ -1703,6 +1897,33 @@ msgstr "Abiarazi Mullvad VPN eta mantendu bere zerbitzua aktibo berrabiarazi ond
 #: src/gloxi/vpn_intro.py
 msgid "The VPN is connected. Shall I turn on the kill switch? Then nothing leaves this computer outside the VPN: if the VPN drops, the internet stops until it is back. Turning it off later always asks you first."
 msgstr "VPNa konektatuta dago. Larrialdiko etengailua aktibatuko dut? Horrela ez da ezer aterako ordenagailu honetatik VPNtik kanpo: VPNa erortzen bada, internet gelditu egingo da itzuli arte. Geroago desaktibatzeko beti galdetuko dizut lehenik."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "The VPN {name} is connected."
+msgstr "{name} VPN-a konektatuta dago."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "The VPN {name} is disconnected."
+msgstr "{name} VPN-a deskonektatuta dago."
+
+#: src/gloxi/vpn_intro.py
+msgid "The kill switch is off."
+msgstr "Larrialdi-etengailua itzalita dago."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "The kill switch is on and blocks a new connection to {name}. Ask me to turn the kill switch off first, then connect again, or connect from the Mullvad app."
+msgstr "Larrialdi-etengailua piztuta dago eta {name}(r)ekin konexio berri bat blokeatzen du. Eskatu niri lehenik itzaltzeko eta konektatu berriro, edo konektatu Mullvad aplikaziotik."
+
+#: src/gloxi/vpn_intro.py
+msgid "The kill switch is on, but there is no VPN on this computer that I can connect. Add one in the Proton VPN or Mullvad app, or as a WireGuard connection in the network settings, and type /vpn again."
+msgstr "Larrialdi-etengailua piztuta dago, baina ordenagailu honetan ez dago nik konekta dezakedan VPNrik. Gehitu bat Proton VPN edo Mullvad aplikazioan, edo WireGuard konexio gisa sareko ezarpenetan, eta idatzi /vpn berriro."
+
+#: src/gloxi/vpn_intro.py
+msgid "The kill switch is on, so the internet stays blocked until a VPN is connected again. To use the internet without a VPN, ask me to turn the kill switch off."
+msgstr "Larrialdi-etengailua piztuta dago, beraz internet blokeatuta egongo da VPN bat berriro konektatu arte. Internet VPNrik gabe erabiltzeko, eskatu niri larrialdi-etengailua itzaltzeko."
 
 #: src/gloxi/vpn_intro.py
 msgid "The kill switch is on."
@@ -1731,3 +1952,13 @@ msgstr "Hau aukeratu zenuen Vilna instalatzean."
 #: src/gloxi/vpn_intro.py
 msgid "Your connection is already protected: Vilna encrypts DNS, so the network you are on does not see which sites you look up. Do you want even more protection with a VPN? It also hides the rest of your traffic from that network (a cafe, a hotel) and your address from websites. The VPN provider sees where you go, so I only suggest proven ones."
 msgstr "Zure konexioa babestuta dago jada: Vilnak DNSa zifratzen du, beraz zauden sareak ez du ikusten zein gune bilatzen dituzun. Babes gehiago nahi duzu VPN batekin? Zure gainerako trafikoa ere ezkutatzen dio sare horri (kafetegi bat, hotel bat), eta zure helbidea webguneei. VPN hornitzaileak ikusten du nora zoazen; horregatik, konfiantza frogatuko hornitzaileak soilik proposatzen dizkizut."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "{name}: connected"
+msgstr "{name}: konektatuta"
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "{name}: not connected"
+msgstr "{name}: konektatu gabe"

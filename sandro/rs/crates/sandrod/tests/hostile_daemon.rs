@@ -1885,6 +1885,45 @@ fn bad_requests_to_turn_programs_on_or_off_are_refused_with_an_error() {
     assert_eq!(client.act(TOOL, "read")["code"], "denied_no_tool");
 }
 
+#[test]
+fn asking_for_a_folder_never_gets_one_without_the_person() {
+    let world = World::new();
+    let _daemon = world.serve().running("tool");
+    let mut client = Client::connect(&world.socket());
+    client.hello();
+    let home = world.root.join("home");
+    fs::create_dir_all(home.join("Downloads")).expect("mkdir");
+    fs::create_dir_all(home.join(".ssh")).expect("mkdir");
+    let long = "x".repeat(5000);
+    let bad: Vec<Value> = vec![
+        json!({}),
+        json!({"path": 5}),
+        json!({"path": null}),
+        json!({"path": ["/tmp"]}),
+        json!({"path": ""}),
+        json!({"path": "relative"}),
+        json!({"path": "/"}),
+        json!({"path": "/etc"}),
+        json!({"path": "/no/such/place"}),
+        json!({"path": "/tmp/../etc"}),
+        json!({"path": long}),
+        json!({"path": home.display().to_string()}),
+        json!({"path": home.join(".ssh").display().to_string()}),
+        json!({"path": home.join("Downloads").display().to_string(), "reason": 5}),
+    ];
+    for params in bad {
+        let answer = client.call("sandro.allow_folder", params.clone());
+        assert_eq!(answer["error"]["code"], -32602, "{params}: {answer}");
+    }
+    // A fine folder is asked about; with nobody to answer it is a no.
+    let answer = client.call(
+        "sandro.allow_folder",
+        json!({"path": home.join("Downloads").display().to_string(), "reason": "tidy"}),
+    );
+    assert_eq!(answer["result"]["code"], "denied_user", "{answer}");
+    assert!(!world.state().join("folders.json").exists());
+}
+
 // ---------------------------------------------------------------------------
 // The conversation on the socket
 // ---------------------------------------------------------------------------

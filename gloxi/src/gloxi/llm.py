@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import contextlib
 import json
+import time
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from gettext import gettext as _
@@ -66,6 +67,7 @@ class ChatClient:
         headers = localkey.headers_for(endpoint.url, endpoint.api_key)
         self.endpoint = endpoint
         self._prefilling: httpx.Response | None = None
+        self._stop_prefill = False
         self._http = httpx.Client(
             base_url=endpoint.url,
             headers=headers,
@@ -115,7 +117,7 @@ class ChatClient:
                 "json_schema": {"name": "answer", "schema": schema, "strict": True},
             }
         try:
-            response = self._http.post("/chat/completions", json=payload)
+            response = _post_waiting(self._http, "/chat/completions", json=payload)
         except httpx.TransportError as exc:
             raise ModelUnavailable(self._unavailable_text(exc)) from exc
         _raise_for_status(response)
@@ -136,14 +138,34 @@ class ChatClient:
         payload = self._payload(messages, False, tools)
         payload.update(max_tokens=1, cache_prompt=True)
         timeout = httpx.Timeout(max(self.endpoint.timeout, PREFILL_TIMEOUT), connect=5.0)
+        self._stop_prefill = False
+        deadline = time.monotonic() + LOADING_WAIT
         try:
-            with self._http.stream("POST", "/chat/completions", json=payload, timeout=timeout) as r:
-                self._prefilling = r
-                try:
-                    r.read()
-                finally:
-                    self._prefilling = None
-                _raise_for_status(r)
+            while True:
+                with self._http.stream(
+                    "POST", "/chat/completions", json=payload, timeout=timeout
+                ) as r:
+                    self._prefilling = r
+                    try:
+                        r.read()
+                    finally:
+                        self._prefilling = None
+                    # The model is still loading (the window was opened soon after
+                    # the computer started): wait for it, so the prompt is read
+                    # before the first message and not after it. Giving up here
+                    # made the first answer wait for the whole reading (#410).
+                    # A message that arrives meanwhile stops the waiting.
+                    if (
+                        _loading(r.status_code, r.text)
+                        and not self._stop_prefill
+                        and time.monotonic() < deadline
+                    ):
+                        wait = True
+                    else:
+                        _raise_for_status(r)  # the warm-up is only best effort
+                        return
+                if wait:
+                    time.sleep(LOADING_STEP)
         except (httpx.TransportError, httpx.StreamError) as exc:
             raise ModelUnavailable(self._unavailable_text(exc)) from exc
 
@@ -154,6 +176,7 @@ class ChatClient:
         message does not wait behind it (on 8 GB the first question asked
         during the warm-up waited minutes, VM check 2026-12-09).
         """
+        self._stop_prefill = True
         response = self._prefilling
         if response is not None:
             with contextlib.suppress(Exception):
@@ -173,14 +196,25 @@ class ChatClient:
         For a local model, llama-server needs a chat template that knows tools
         (``--jinja``, the default in current builds).
         """
+        payload = self._payload(messages, True, tools)
+        deadline = time.monotonic() + LOADING_WAIT
         try:
-            with self._http.stream(
-                "POST", "/chat/completions", json=self._payload(messages, True, tools)
-            ) as response:
-                if response.status_code >= 400:
-                    response.read()
-                    _raise_for_status(response)
-                yield from _parse_sse(response.iter_lines())
+            while True:
+                with self._http.stream("POST", "/chat/completions", json=payload) as response:
+                    if response.status_code >= 400:
+                        response.read()
+                        if _loading(response.status_code, response.text) and (
+                            time.monotonic() < deadline
+                        ):
+                            wait = True
+                        else:
+                            _raise_for_status(response)
+                            wait = False
+                    else:
+                        yield from _parse_sse(response.iter_lines())
+                        return
+                if wait:
+                    time.sleep(LOADING_STEP)
         except httpx.TransportError as exc:
             raise ModelUnavailable(self._unavailable_text(exc)) from exc
 
@@ -188,6 +222,26 @@ class ChatClient:
         return _("cannot reach the model at {url}: {reason}").format(
             url=self.endpoint.url, reason=exc
         )
+
+
+# llama-server answers 503 "Loading model" for the first seconds after it listens
+# (seen on a laptop 2026-12-09: a message sent then was lost). A request waits
+# for it instead of failing.
+LOADING_WAIT = 90.0
+LOADING_STEP = 1.0
+
+
+def _loading(status: int, body: str) -> bool:
+    return status == 503 and "loading model" in body.lower()
+
+
+def _post_waiting(client: httpx.Client, path: str, **kwargs: Any) -> httpx.Response:
+    deadline = time.monotonic() + LOADING_WAIT
+    while True:
+        response = client.post(path, **kwargs)
+        if not _loading(response.status_code, response.text) or time.monotonic() >= deadline:
+            return response
+        time.sleep(LOADING_STEP)
 
 
 def _raise_for_status(response: httpx.Response) -> None:

@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+[Unit]
+Description=ntfy (push messages of the Vilna watch)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# Pinned by digest (10.12.2026: ntfy v2.38.4, Uptime Kuma 2). To update: pull the new
+# tag, check it, replace the digest here and in a PR.
+Environment=IMAGE=docker.io/binwiederhier/ntfy@sha256:921f9adcb8687d2e72904519b572f7dafdcba51fc37984d0df5466c88ec15559
+ExecStartPre=-/usr/bin/podman rm -f vilna-ntfy
+ExecStart=/usr/bin/podman run --rm --name vilna-ntfy -p 127.0.0.1:8088:80 \
+  -v /var/lib/vilna-monitoring/ntfy:/var/lib/ntfy \
+  -v /etc/ntfy/server.yml:/etc/ntfy/server.yml:ro \
+  --memory 128m $IMAGE serve
+ExecStop=/usr/bin/podman stop -t 10 vilna-ntfy
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
