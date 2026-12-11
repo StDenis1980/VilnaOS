@@ -15,6 +15,7 @@ URL:            https://github.com/StDenis1980/VilnaOS
 Source0:        %{name}-%{version}.tar.gz
 BuildRequires:  python3
 BuildRequires:  rsvg-convert
+BuildRequires:  dejavu-fonts
 Requires:       plymouth
 Requires:       plymouth-dracut
 Requires:       plymouth-plugin-label

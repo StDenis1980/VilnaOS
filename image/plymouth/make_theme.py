@@ -171,6 +171,115 @@ def write(out: Path, name: str, svg: str, svg_only: bool) -> None:
     src.unlink()
 
 
+# The texts of the disk prompt, one picture each (prompt-<code>-<kind>.png).
+# The font plugin of Plymouth in the initrd shows non-ASCII letters as
+# boxes, so the script shows these pictures and not text. Kinds: pass,
+# key (password or recovery key), recovery (recovery key only), wrong.
+PROMPTS = {
+    "uk": (
+        "Введіть пароль диска",
+        "Введіть пароль диска або ключ відновлення",
+        "Введіть ключ відновлення",
+        "Пароль не підійшов. Спробуйте ще раз.",
+    ),
+    "en": (
+        "Enter the disk password",
+        "Enter the disk password or recovery key",
+        "Enter the recovery key",
+        "That password did not work. Try again.",
+    ),
+    "es": (
+        "Introduce la contraseña del disco",
+        "Introduce la contraseña del disco o la clave de recuperación",
+        "Introduce la clave de recuperación",
+        "La contraseña no es correcta. Inténtalo de nuevo.",
+    ),
+    "pl": (
+        "Wpisz hasło dysku",
+        "Wpisz hasło dysku lub klucz odzyskiwania",
+        "Wpisz klucz odzyskiwania",
+        "Hasło jest nieprawidłowe. Spróbuj ponownie.",
+    ),
+    "de": (
+        "Passwort des Datenträgers eingeben",
+        "Passwort des Datenträgers oder Wiederherstellungsschlüssel eingeben",
+        "Wiederherstellungsschlüssel eingeben",
+        "Das Passwort ist falsch. Versuche es noch einmal.",
+    ),
+    "fr": (
+        "Saisissez le mot de passe du disque",
+        "Saisissez le mot de passe du disque ou la clé de récupération",
+        "Saisissez la clé de récupération",
+        "Mot de passe incorrect. Réessayez.",
+    ),
+    "it": (
+        "Inserisci la password del disco",
+        "Inserisci la password del disco o la chiave di ripristino",
+        "Inserisci la chiave di ripristino",
+        "Password errata. Riprova.",
+    ),
+    "ro": (
+        "Introdu parola discului",
+        "Introdu parola discului sau cheia de recuperare",
+        "Introdu cheia de recuperare",
+        "Parola nu este corectă. Încearcă din nou.",
+    ),
+    "cs": (
+        "Zadejte heslo disku",
+        "Zadejte heslo disku nebo obnovovací klíč",
+        "Zadejte obnovovací klíč",
+        "Heslo není správné. Zkuste to znovu.",
+    ),
+    "lt": (
+        "Įveskite disko slaptažodį",
+        "Įveskite disko slaptažodį arba atkūrimo raktą",
+        "Įveskite atkūrimo raktą",
+        "Slaptažodis netinka. Bandykite dar kartą.",
+    ),
+    "ca": (
+        "Introduïu la contrasenya del disc",
+        "Introduïu la contrasenya del disc o la clau de recuperació",
+        "Introduïu la clau de recuperació",
+        "La contrasenya no és correcta. Torneu-ho a provar.",
+    ),
+    "gl": (
+        "Introduce o contrasinal do disco",
+        "Introduce o contrasinal do disco ou a chave de recuperación",
+        "Introduce a chave de recuperación",
+        "O contrasinal non é correcto. Téntao de novo.",
+    ),
+    "eu": (
+        "Idatzi diskoaren pasahitza",
+        "Idatzi diskoaren pasahitza edo berreskuratze-gakoa",
+        "Idatzi berreskuratze-gakoa",
+        "Pasahitza ez da zuzena. Saiatu berriro.",
+    ),
+    "pt": (
+        "Introduza a palavra-passe do disco",
+        "Introduza a palavra-passe do disco ou a chave de recuperação",
+        "Introduza a chave de recuperação",
+        "A palavra-passe não está correta. Tente novamente.",
+    ),
+}
+PROMPT_KINDS = ("pass", "key", "recovery", "wrong")
+PROMPT_COLOURS = {"wrong": "#FF9EA1"}  # the others are cream, as the old text
+PROMPT_CREAM = "#F2E8D5"
+PROMPT_SIZE = 38  # twice the 19 px of a 1080 line; the script scales it
+PROMPT_W = 1800  # the text sits in the middle, so the margins are equal
+
+
+def prompt_svg(text: str, colour: str) -> str:
+    text = text.replace("&", "&amp;").replace("<", "&lt;")
+    return svg_doc(
+        f"0 0 {PROMPT_W} {PROMPT_SIZE * 2}",
+        PROMPT_W,
+        PROMPT_SIZE * 2,
+        f'<text x="{PROMPT_W // 2}" y="{round(PROMPT_SIZE * 1.4)}" '
+        f'text-anchor="middle" font-family="DejaVu Sans, Sans" '
+        f'font-size="{PROMPT_SIZE}" fill="{colour}">{text}</text>',
+    )
+
+
 HERE = Path(__file__).resolve().parent
 REPO_BLAVET = HERE.parents[1] / "docs/design/plymouth/blavet"
 REPO_FRAMES = HERE.parents[1] / "docs/design/plymouth/logo@2x"
@@ -275,6 +384,15 @@ def main(argv: list[str] | None = None) -> int:
             write(args.out, f"circle-{i}", frame, args.svg_only)
         write(args.out, "swallow", swallow(view, bird), args.svg_only)
     write(args.out, "dot", dot(), args.svg_only)
+    for code, texts in PROMPTS.items():
+        for kind, text in zip(PROMPT_KINDS, texts):
+            colour = PROMPT_COLOURS.get(kind, PROMPT_CREAM)
+            write(
+                args.out,
+                f"prompt-{code}-{kind}",
+                prompt_svg(text, colour),
+                args.svg_only,
+            )
     if not args.blavet:
         print("blavet: no folder with the Blavet layer", file=sys.stderr)
         return 1

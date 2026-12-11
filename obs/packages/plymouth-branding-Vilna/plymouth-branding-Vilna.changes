@@ -14,6 +14,11 @@ Thu Dec 10 23:45:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github
   background comes up with the glow and the cornflowers fade in. The
   pictures are placed as one 1920x1080 frame scaled to cover the screen,
   so on 4:3 and 5:4 screens part of the corners is cut.
+  The texts of the disk prompt (password, password or recovery key,
+  recovery key, wrong password) are pictures drawn at build time
+  (prompt-<code>-<kind>.png), since the font plugin in the initrd
+  showed Cyrillic as boxes in the VM; the prompt "Please enter recovery
+  key for disk" is translated as well.
 
 -------------------------------------------------------------------
 Fri Dec  4 19:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>

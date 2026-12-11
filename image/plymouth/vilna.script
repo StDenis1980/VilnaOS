@@ -318,35 +318,29 @@ for (i = 0; LANGS[i] && lang == ""; i++) {
     if (Image("lang-" + LANGS[i] + ".png")) lang = LANGS[i];
 }
 
-fun set_texts(pass, key, wrong) {
-    global.t.pass = pass;
-    global.t.key = key;
-    global.t.wrong = wrong;
+# The texts are pictures, drawn at build time by make_theme.py (PROMPTS),
+# because the font plugin in the initrd shows Cyrillic and other non-ASCII
+# letters as boxes. prompt-<code>-<kind>.png, kinds: pass, key, recovery,
+# wrong; they are drawn at twice the size of 1080 lines.
+fun prompt_image(kind) {
+    if (lang == "" || kind == "") return NULL;
+    img = Image("prompt-" + lang + "-" + kind + ".png");
+    if (!img) return NULL;
+    return img.Scale(Math.Max(1, Math.Int(img.GetWidth() * k / 2)),
+                     Math.Max(1, Math.Int(img.GetHeight() * k / 2)));
 }
-if (lang == "uk") set_texts("Введіть пароль диска", "Введіть пароль диска або ключ відновлення", "Пароль не підійшов. Спробуйте ще раз.");
-else if (lang == "en") set_texts("Enter the disk password", "Enter the disk password or recovery key", "That password did not work. Try again.");
-else if (lang == "es") set_texts("Introduce la contraseña del disco", "Introduce la contraseña del disco o la clave de recuperación", "La contraseña no es correcta. Inténtalo de nuevo.");
-else if (lang == "pl") set_texts("Wpisz hasło dysku", "Wpisz hasło dysku lub klucz odzyskiwania", "Hasło jest nieprawidłowe. Spróbuj ponownie.");
-else if (lang == "de") set_texts("Passwort des Datenträgers eingeben", "Passwort des Datenträgers oder Wiederherstellungsschlüssel eingeben", "Das Passwort ist falsch. Versuche es noch einmal.");
-else if (lang == "fr") set_texts("Saisissez le mot de passe du disque", "Saisissez le mot de passe du disque ou la clé de récupération", "Mot de passe incorrect. Réessayez.");
-else if (lang == "it") set_texts("Inserisci la password del disco", "Inserisci la password del disco o la chiave di ripristino", "Password errata. Riprova.");
-else if (lang == "ro") set_texts("Introdu parola discului", "Introdu parola discului sau cheia de recuperare", "Parola nu este corectă. Încearcă din nou.");
-else if (lang == "cs") set_texts("Zadejte heslo disku", "Zadejte heslo disku nebo obnovovací klíč", "Heslo není správné. Zkuste to znovu.");
-else if (lang == "lt") set_texts("Įveskite disko slaptažodį", "Įveskite disko slaptažodį arba atkūrimo raktą", "Slaptažodis netinka. Bandykite dar kartą.");
-else if (lang == "ca") set_texts("Introduïu la contrasenya del disc", "Introduïu la contrasenya del disc o la clau de recuperació", "La contrasenya no és correcta. Torneu-ho a provar.");
-else if (lang == "gl") set_texts("Introduce o contrasinal do disco", "Introduce o contrasinal do disco ou a chave de recuperación", "O contrasinal non é correcto. Téntao de novo.");
-else if (lang == "eu") set_texts("Idatzi diskoaren pasahitza", "Idatzi diskoaren pasahitza edo berreskuratze-gakoa", "Pasahitza ez da zuzena. Saiatu berriro.");
-else if (lang == "pt") set_texts("Introduza a palavra-passe do disco", "Introduza a palavra-passe do disco ou a chave de recuperação", "A palavra-passe não está correta. Tente novamente.");
 
-# systemd asks "Please enter passphrase for disk X:" or "... passphrase or
-# recovery key for disk X:". Only those two are translated; a PIN or any
-# other question keeps the text it came with.
-fun localized(text) {
-    if (lang == "") return text;
+# systemd asks "Please enter passphrase for disk X:", "... passphrase or
+# recovery key for disk X:" or "Please enter recovery key for disk X:".
+# Only those three are translated; a PIN or any other question keeps the
+# text it came with.
+fun prompt_kind(text) {
+    if (lang == "") return "";
     s = String(text);
-    if (s.SubString(0, 23) != "Please enter passphrase") return text;
-    if (s.SubString(23, 39) == " or recovery key") return t.key;
-    return t.pass;
+    if (s.SubString(0, 25) == "Please enter recovery key") return "recovery";
+    if (s.SubString(0, 23) != "Please enter passphrase") return "";
+    if (s.SubString(23, 39) == " or recovery key") return "key";
+    return "pass";
 }
 
 fun hide_fault() {
@@ -358,7 +352,8 @@ fun show_fault() {
     if (lang == "") return;
     global.fault.shown = 1;
     # The red frame and the "!" in the field say it too, not the colour alone.
-    img = Image.Text(t.wrong, 1, 0.620, 0.631, 1, font);
+    img = prompt_image("wrong");
+    if (!img) img = Image.Text("!", 1, 0.620, 0.631, 1, font);
     fault.sprite.SetImage(img);
     fault.sprite.SetPosition(screen.x + Math.Int((screen.w - img.GetWidth()) / 2),
                              entry.y + entry.h + Math.Int(12 * k), 20);
@@ -373,7 +368,8 @@ fun hide_bullets() {
 fun show_prompt(text) {
     global.asking = 1;
     # The hint stands under the field; the error text takes its place.
-    img = text_image(text, 1);
+    img = prompt_image(prompt_kind(text));
+    if (!img) img = text_image(text, 1);
     prompt.sprite.SetImage(img);
     prompt.sprite.SetPosition(screen.x + Math.Int((screen.w - img.GetWidth()) / 2),
                               entry.y + entry.h + Math.Int(12 * k), 20);
@@ -392,7 +388,7 @@ fun display_password(text, count) {
     global.asked.password = 1;
     global.asked.text = text;
     global.asked.count = count;
-    show_prompt(localized(text));
+    show_prompt(text);
     if (fault.shown) show_fault();
     else hide_fault();
     answer.sprite.SetOpacity(0);
