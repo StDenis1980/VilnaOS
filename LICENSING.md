@@ -29,6 +29,7 @@
 | Сова Gloxi в бічній панелі (копії станів) | `shell-extension/vilna@stdenis1980.github.io/owl/` |
 | Знак Blavet у логотипі «Про систему» | `obs/packages/distribution-logos-Vilna/vilna-logo-text*.svg` (малює `docs/design/logo/make_text_logo.py`) |
 | Обкладинки розділів «Крамниці» (22 SVG) | `obs/packages/vilna-store-content/*-light.svg`, `obs/packages/vilna-store-content/*-dark.svg` |
+| Ілюстрації сторінок «Шар безпеки» і «ШІ у Vilna» (SVG) | `site/public/assets/shar-bezpeky.svg`, `shi-u-vilna.svg`, `sandro-badge.svg` |
 | Токени руху | `docs/design/motion/` |
 | Знак шару безпеки Sandro (хвиля 4) | `docs/design/sandro/`, копія `sandro-symbolic.svg` у `sandro/src/sandro/data/icons/` |
 | Шпалери (вектор і JPEG) | `docs/design/wallpapers/`, `obs/packages/vilna-backgrounds/*.jpg` |
