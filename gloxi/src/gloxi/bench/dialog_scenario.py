@@ -31,7 +31,14 @@ from pathlib import Path
 from typing import Any
 
 from gloxi import chat_budget, refusals
-from gloxi.bench import LANGUAGES, _lang_ok, chat_options, machine_info, tools_picker
+from gloxi.bench import (
+    LANGUAGES,
+    _lang_ok,
+    chat_options,
+    machine_info,
+    tools_picker,
+    two_stage_pick,
+)
 from gloxi.bench import results as bench_results
 from gloxi.bench.standin import (
     ACCOUNT,
@@ -860,6 +867,7 @@ def run_dialog(
         today=lambda: TODAY,
         ui_lang=lang,
         remember_refusals=refusals.bench_enabled(),
+        two_stage_pick=two_stage_pick(),
         **chat_options(),
     )
     tools.definitions()

@@ -35,6 +35,7 @@ environment variables. The config file lives at
     hardware = false             # offer mcp/hardware (hardware and network); off until measured
     reminders = false            # offer mcp/reminders (remind me at a time); off until measured
     morning_digest = false       # "what is on today": events, backups, health; off until measured
+    two_stage_pick = false       # a short list, the model names one function; off until measured
     speedtest = false            # offer mcp/speedtest (speed of the internet, with consent); off
     weather = false              # offer mcp/weather (D124); off until measured
 
@@ -209,6 +210,8 @@ class Settings:
     tools_speedtest: bool = False
     # A morning digest from calendar, backup and health (gloxi.morning_digest). Off until measured.
     tools_morning_digest: bool = False
+    # Two-stage choice of a function (gloxi.twostage). Off until measured.
+    tools_two_stage_pick: bool = False
 
 
 def config_path(env: dict[str, str] | None = None) -> Path:
@@ -359,6 +362,9 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
         tools_reminders=_flag(_get(env, "GLOXI_REMINDERS", tools, "reminders", False)),
         tools_morning_digest=_flag(
             _get(env, "GLOXI_MORNING_DIGEST", tools, "morning_digest", False)
+        ),
+        tools_two_stage_pick=_flag(
+            _get(env, "GLOXI_TWO_STAGE_PICK", tools, "two_stage_pick", False)
         ),
         tools_speedtest=_flag(_get(env, "GLOXI_SPEEDTEST", tools, "speedtest", False)),
     )

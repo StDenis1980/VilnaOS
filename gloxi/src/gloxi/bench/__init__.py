@@ -109,6 +109,12 @@ def chat_options(env: dict[str, str] | None = None) -> dict[str, str]:
     }
 
 
+def two_stage_pick(env: dict[str, str] | None = None) -> bool:
+    """[tools] two_stage_pick for a run: GLOXI_TWO_STAGE_PICK (1, true, yes, on)."""
+    env = os.environ if env is None else env
+    return env.get("GLOXI_TWO_STAGE_PICK", "").strip().lower() in ("1", "true", "yes", "on")
+
+
 def load_tasks(path: Path | str | None = None) -> list[Task]:
     """A tasks file, or a built-in set by name (``BUILTIN_SETS``)."""
     name = "default" if path is None else str(path)

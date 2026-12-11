@@ -22,6 +22,7 @@ from gloxi import (
     net_live,
     refusals,
     tidy_flow,
+    twostage,
 )
 from gloxi.llm import Message, ModelError, ToolCall
 from gloxi.router import Route, Router, Target
@@ -191,6 +192,7 @@ class Conversation:
         ui_lang: str | None = None,
         remember_refusals: bool = False,
         morning_digest: bool = False,
+        two_stage_pick: bool = False,
         say_denial: bool = False,
         context_budget: bool | None = None,
         ctx_size: int | None = None,
@@ -210,6 +212,8 @@ class Conversation:
         self.remember_refusals = remember_refusals
         # [tools] morning_digest: "what is on today" without the model (off until measured).
         self.morning_digest = morning_digest
+        # [tools] two_stage_pick: a short list, then the model names one (off until measured).
+        self.two_stage_pick = two_stage_pick
         # After a "no" in the Sandro window Gloxi says it in fixed words (the apps turn it on). The
         # benchmark turns it off to measure what the model itself does.
         self.say_denial = say_denial
@@ -469,11 +473,20 @@ class Conversation:
             self.history.append(pending)
             self.history.append({"role": "assistant", "content": "".join(parts)})
             return
+        only: list[dict] | None = None  # two-stage choice: the one function offered this message
+        if tools and self.two_stage_pick and self.router.mode != "cloud":
+            op = twostage.pick(tools, self.router.complete_local, text)
+            if op is not None:
+                only = net_live.partition_definitions(
+                    [tools.program_definition(op)], self.network_live_data
+                )[0]
         refused: set[tuple[str, str]] = set()  # the person said no, this message
         owed: refusals.Refusal | None = None  # a call an earlier "no" stopped (D116)
         for round_ in range(MAX_TOOL_ROUNDS + 1):
             # The last round offers no tools, so the model has to answer in words.
             offered = self._visible_tools(text) if tools and round_ < MAX_TOOL_ROUNDS else None
+            if only and offered:
+                offered = only
             calls: list[ToolCall] = []
             said: list[str] = []
             for event in self.router.stream_events(request, route, offered):
