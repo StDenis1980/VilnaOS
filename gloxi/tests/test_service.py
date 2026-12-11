@@ -771,7 +771,7 @@ def _device_chosen_by_start(tmp_path: Path, listing: str, preset: str | None = N
     bin_dir.mkdir()
     server = bin_dir / "llama-server"
     server.write_text(
-        '#!/bin/sh\nif [ "$1" = --list-devices ]; then cat <<\'L\'\n'
+        "#!/bin/sh\nif [ \"$1\" = --list-devices ]; then cat <<'L'\n"
         + listing
         + '\nL\nelse echo "${LLAMA_ARG_DEVICE-unset}"; fi\n'
     )
