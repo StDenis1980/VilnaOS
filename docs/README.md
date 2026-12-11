@@ -24,6 +24,7 @@
 
 - Sandro: [`permissions.md`](../sandro/docs/permissions.md) (модель дозволів), [`protocol.md`](../sandro/docs/protocol.md), [`devices.md`](../sandro/docs/devices.md), [`keros-bench.md`](../sandro/docs/keros-bench.md).
 - Gloxi: [`service-protocol.md`](../gloxi/docs/service-protocol.md).
+- Тестери альфи: [`alpha-tester-guide.md`](alpha-tester-guide.md) (чернетка посібника, #503).
 - Образ і установник: [`composition.md`](../image/docs/composition.md), [`installer.md`](../image/docs/installer.md).
 - Копії: [`design.md`](../backup/docs/design.md).
 - Сервер звітів: [`protocol.md`](../reports/docs/protocol.md), [`deploy.md`](../reports/docs/deploy.md), [`operations.md`](../reports/docs/operations.md).
