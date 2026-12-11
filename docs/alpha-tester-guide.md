@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # Vilna Blavet: посібник тестера альфи (чернетка)
 
 Чернетка, задача #503. Місця, де потрібні відповіді Denys або перевірка на залізі, позначені **[?]**. Пишеться за docs/hardware.md, image/docs/update-rollback.md і reports/.
