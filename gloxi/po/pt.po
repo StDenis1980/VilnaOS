@@ -848,7 +848,7 @@ msgstr "Ação"
 msgid "Denied"
 msgstr "Recusado"
 
-#: src/gloxi/gui/cards.py
+#: src/gloxi/gui/cards.py src/gloxi/gui/window.py
 msgid "Done"
 msgstr "Feito"
 
@@ -1107,6 +1107,10 @@ msgstr "Opacidade do fundo"
 #: src/gloxi/gui/window.py
 msgid "Choose a folder for Gloxi"
 msgstr "Escolha uma pasta para o Gloxi"
+
+#: src/gloxi/gui/window.py
+msgid "Copy the command"
+msgstr "Copiar o comando"
 
 #: src/gloxi/gui/window.py
 msgid "Ctrl + / opens this list"
@@ -1554,6 +1558,11 @@ msgstr "Nada foi movido: a ferramenta de ficheiros comunicou um problema."
 #: src/gloxi/tidy_flow.py
 msgid "Nothing was moved: the security layer did not allow it."
 msgstr "Nada foi movido: a camada de segurança não permitiu."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "The system still lets me see the folder you chose, although Sandro did not allow it. To take that back, run this in a terminal: {command}"
+msgstr "O sistema ainda me deixa ver a pasta que escolheste, embora o Sandro não o tenha permitido. Para retirar isso, executa num terminal: {command}"
 
 #: src/gloxi/tidy_flow.py
 msgid "There were more files than fit in one go: ask me again for the rest."

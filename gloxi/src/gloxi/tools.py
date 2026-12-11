@@ -26,6 +26,8 @@ from __future__ import annotations
 import json
 import os
 import re
+import shlex
+import sys
 import tomllib
 import unicodedata
 from collections.abc import Callable, Mapping, Sequence
@@ -41,6 +43,8 @@ from urllib.parse import quote
 from gloxi import compact
 
 FILES_TOOL = "org.vilna.mcp.files"
+# A folder the documents portal gave a sandbox (/run/flatpak/doc or /run/user/<uid>/doc).
+PORTAL_FOLDER = re.compile(r"^/run/(?:flatpak|user/\d+)/doc/([0-9A-Za-z_-]+)((?:/[^\0]*)?)$")
 MAIL_TOOL = "org.vilna.mcp.mail"
 CALENDAR_TOOL = "org.vilna.mcp.calendar"
 NEWS_TOOL = "org.vilna.mcp.news"
@@ -184,10 +188,25 @@ class SandroLike(Protocol):
 
     def allow_folder(self, path: str, reason: str = "") -> dict[str, Any]: ...
 
+    def release_folder(self, path: str) -> dict[str, Any]: ...
+
     def close(self) -> None: ...
 
 
 Connect = Callable[[], SandroLike]
+
+
+def unexport_command(folder: Path, uid: int | None = None) -> str | None:
+    """The terminal command that takes the documents portal's access to ``folder`` back.
+
+    Only the host can do it, a sandbox cannot revoke its own access. The folder is
+    named as the host sees it: ``/run/user/<uid>/doc/<id>/<name>``.
+    """
+    m = PORTAL_FOLDER.match(str(folder))
+    if m is None or ".." in folder.parts:
+        return None
+    host = f"/run/user/{os.getuid() if uid is None else uid}/doc/{m.group(1)}{m.group(2)}"
+    return "flatpak document-unexport " + shlex.quote(host)
 
 
 @dataclass(frozen=True)
@@ -203,6 +222,9 @@ class FolderAnswer:
 
     code: str
     folder: Path | None = None
+    # The system (portal) still lets Gloxi see this folder the person picked, although
+    # the answer was no: only the host can take that back (see ``release_folder``).
+    kept: Path | None = None
 
 
 @dataclass(frozen=True)
@@ -455,7 +477,9 @@ class FileTools:
             if picked is None:
                 return FolderAnswer("denied_user")
             if name is not None and picked.name.casefold() != name.casefold():
-                return FolderAnswer("other_folder", picked)
+                return FolderAnswer(
+                    "other_folder", picked, picked if self.release_folder(picked) is False else None
+                )
             target = picked
         client: SandroLike | None = None
         try:
@@ -464,13 +488,16 @@ class FileTools:
         except SandroUnavailable:
             return FolderAnswer("unavailable")
         except SandroError:
-            return FolderAnswer("refused")
+            kept = self.folder_picker is not None and self.release_folder(target) is False
+            return FolderAnswer("refused", None, target if kept else None)
         finally:
             if client is not None:
                 client.close()
         code = answer.get("code") if isinstance(answer, dict) else None
         if code != "done":
-            return FolderAnswer(code if code in ("denied_user", "denied_timeout") else "refused")
+            kept = self.folder_picker is not None and self.release_folder(target) is False
+            known = code in ("denied_user", "denied_timeout")
+            return FolderAnswer(code if known else "refused", None, target if kept else None)
         if answer.get("restart_needed"):
             try:
                 if self.restart_sandro is None:
@@ -483,6 +510,30 @@ class FileTools:
         else:
             self.reset()
         return FolderAnswer("done", target)
+
+    def release_folder(self, folder: Path) -> bool | None:
+        """Sandro forgets the folder and takes the portal's access back (best effort).
+
+        A sandboxed Gloxi cannot take back its own portal access (the portal says
+        ``NotAllowed``), so Sandro, which runs on the host, does it. The bundled
+        Sandro of the Flatpak runs inside the sandbox and cannot either. True when
+        the portal's access is gone, False when it stays, None when there was none.
+        """
+        if folder == Path("/"):
+            return None
+        client: SandroLike | None = None
+        try:
+            client = self._connect()
+            answer = client.release_folder(str(folder))
+            if PORTAL_FOLDER.match(str(folder)):
+                return bool(answer.get("portal_released"))
+            return None
+        except Exception as e:  # noqa: BLE001 - the person's answer stands without it
+            print(f"gloxi: Sandro did not take back access to {folder}: {e}", file=sys.stderr)
+            return False if PORTAL_FOLDER.match(str(folder)) else None
+        finally:
+            if client is not None:
+                client.close()
 
     def set_read_files(self, files: Sequence[Path]) -> None:
         """The dropped files changed (Sandro restarted): start a new connection."""

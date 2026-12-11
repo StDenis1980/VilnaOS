@@ -847,7 +847,7 @@ msgstr "Akce"
 msgid "Denied"
 msgstr "Zamítnuto"
 
-#: src/gloxi/gui/cards.py
+#: src/gloxi/gui/cards.py src/gloxi/gui/window.py
 msgid "Done"
 msgstr "Hotovo"
 
@@ -1106,6 +1106,10 @@ msgstr "Neprůhlednost pozadí"
 #: src/gloxi/gui/window.py
 msgid "Choose a folder for Gloxi"
 msgstr "Vyberte složku pro Gloxi"
+
+#: src/gloxi/gui/window.py
+msgid "Copy the command"
+msgstr "Zkopírovat příkaz"
 
 #: src/gloxi/gui/window.py
 msgid "Ctrl + / opens this list"
@@ -1553,6 +1557,11 @@ msgstr "Nic se nepřesunulo: nástroj pro soubory ohlásil problém."
 #: src/gloxi/tidy_flow.py
 msgid "Nothing was moved: the security layer did not allow it."
 msgstr "Nic se nepřesunulo: bezpečnostní vrstva to nepovolila."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "The system still lets me see the folder you chose, although Sandro did not allow it. To take that back, run this in a terminal: {command}"
+msgstr "Systém mi stále dovoluje vidět složku, kterou jste vybrali, i když to služba Sandro nepovolila. Chcete-li to vzít zpět, spusťte v terminálu: {command}"
 
 #: src/gloxi/tidy_flow.py
 msgid "There were more files than fit in one go: ask me again for the rest."

@@ -12,6 +12,8 @@ from __future__ import annotations
 
 import json
 import os
+import re
+import subprocess
 import tempfile
 import threading
 from collections.abc import Iterable
@@ -37,6 +39,42 @@ def _portal_folder(real: Path) -> bool:
     if real.is_relative_to("/run/flatpak/doc"):
         return len(parts) > 5  # /run/flatpak/doc/<id>/<folder>
     return real.is_relative_to("/run/user") and len(parts) > 6 and parts[4] == "doc"
+
+
+_PORTAL_PATH = re.compile(r"^/run/(?:flatpak|user/\d+)/doc/([0-9A-Za-z_-]+)(/[^\0]+)?$")
+
+
+def portal_host_path(path: str, uid: int | None = None) -> str | None:
+    """The host's path of a portal folder given as a sandbox saw it, or None.
+
+    A sandbox sees ``/run/flatpak/doc/<id>/<folder>``; the host, where Sandro runs,
+    sees the same document at ``/run/user/<uid>/doc/<id>/<folder>``.
+    """
+    m = _PORTAL_PATH.match(path)
+    if m is None or ".." in path.split("/"):
+        return None
+    return f"/run/user/{os.getuid() if uid is None else uid}/doc/{m.group(1)}{m.group(2) or ''}"
+
+
+def release_portal(path: str) -> bool:
+    """Take the documents portal's access back (``flatpak document-unexport``).
+
+    A sandboxed app cannot do this for itself, so Sandro does it on the host.
+    Best effort: False when the path is not a portal folder or the command fails.
+    """
+    host = portal_host_path(path)
+    if host is None:
+        return False
+    try:
+        done = subprocess.run(  # noqa: S603 - fixed argument list, no shell
+            ["flatpak", "document-unexport", host],  # noqa: S607
+            capture_output=True,
+            timeout=10,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return done.returncode == 0
 
 
 class FolderRefused(ValueError):

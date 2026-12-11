@@ -16,6 +16,8 @@ pub const SESSION_IDLE_SECONDS: f64 = 30.0 * 60.0;
 #[derive(Debug, Clone, PartialEq)]
 pub struct Config {
     pub allowed_roots: Vec<PathBuf>,
+    /// The person's home: folders under it that Gloxi asks for are judged by it.
+    pub home: PathBuf,
     pub bulk_threshold: usize,
     pub confirm_timeout: f64,
     pub max_level: Level,
@@ -32,6 +34,22 @@ impl Config {
 
     pub fn grants_path(&self) -> PathBuf {
         self.state_dir.join("permissions.json")
+    }
+
+    /// Folders the person let Gloxi use when it asked (`sandro.allow_folder`).
+    pub fn folders_path(&self) -> PathBuf {
+        self.state_dir.join("folders.json")
+    }
+
+    /// `allowed_roots` and the folders added later, each once.
+    pub fn all_roots(&self) -> Vec<PathBuf> {
+        let mut roots = self.allowed_roots.clone();
+        for folder in crate::folders::FolderStore::new(&self.folders_path()).folders() {
+            if !roots.contains(&folder) {
+                roots.push(folder);
+            }
+        }
+        roots
     }
 }
 
@@ -84,6 +102,7 @@ impl Owner {
 fn defaults(owner: &Owner) -> Config {
     Config {
         allowed_roots: vec![expand_user("~/Documents", &owner.home)],
+        home: owner.home.clone(),
         bulk_threshold: 20,
         confirm_timeout: 120.0,
         max_level: MAX_LEVEL,
