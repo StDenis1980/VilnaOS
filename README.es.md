@@ -17,7 +17,7 @@ Vilna es un sistema operativo Linux libre para toda Europa, con un asistente de 
   <img src="docs/images/gloxi-window.jpg" alt="La ventana de Gloxi (versión de desarrollo): el asistente avisa de entrada de que es una IA y puede equivocarse." width="300">
 </p>
 
-> **Estado: desarrollo temprano.** Todavía no hay ninguna versión publicada. La primera, **Gloxi 0.1 preview** para escritorios Linux con GNOME, está prevista para finales de enero de 2027. Ya se puede compilar y ejecutar desde el código fuente: consulta la [guía de inicio](docs/getting-started.es.md).
+> **Estado: desarrollo temprano.** La imagen de Vilna todavía no se ha publicado. El primer preview, **Gloxi 0.2 preview** (un Flatpak para escritorios Linux con GNOME), está previsto para el 13 de diciembre de 2026. Hasta entonces puedes compilar y ejecutar Gloxi desde el código fuente: consulta la [guía de inicio](docs/getting-started.es.md).
 
 ## Qué es Vilna
 
@@ -29,7 +29,7 @@ Vilna es un sistema operativo Linux libre para toda Europa, con un asistente de 
 - **Modelos.** Un enrutador envía las peticiones privadas y sencillas a un modelo local pequeño, y las complejas a la nube solo si activas la nube y das tu propia clave. El modelo local por defecto es Qwen3 4B ([ADR 0008](docs/adr/0008-default-local-model.md)); se puede sustituir por cualquier servidor compatible con OpenAI.
 - **Hardware mínimo:** Intel Core de 8.ª generación o AMD Ryzen 2000, 8 GB de RAM. Se recomiendan 16 GB para trabajar con comodidad con el modelo local.
 
-## Probar Gloxi 0.1 preview
+## Probar Gloxi 0.2 preview
 
 Por ahora Gloxi funciona como versión de desarrollo en openSUSE Aeon, Fedora, Ubuntu o cualquier otro Linux con Python 3.11 o posterior. En resumen:
 
@@ -67,7 +67,7 @@ Es un monorrepositorio: cada componente vive en su propia carpeta de primer nive
 | Carpeta | Contenido |
 | --- | --- |
 | [`gloxi/`](gloxi/) | El asistente Gloxi: chat en terminal, ventana GTK, enrutador de modelos, cliente de la herramienta de archivos |
-| [`sandro/`](sandro/) | Capa de seguridad: puerta de permisos, Keros, Mitos. Sandro-lite (Python) para Gloxi 0.1 |
+| [`sandro/`](sandro/) | Capa de seguridad: puerta de permisos, Keros, Mitos. Sandro-lite (Python) para Gloxi 0.2 |
 | [`privacy-gateway/`](privacy-gateway/) | Biblioteca de la pasarela de privacidad: enmascaramiento reversible en el dispositivo (Apache-2.0) |
 | [`mcp/`](mcp/) | Servidores MCP de herramientas, empezando por archivos (Apache-2.0) |
 | [`sdk/`](sdk/) | SDK para desarrolladores externos (Apache-2.0) |
