@@ -694,7 +694,6 @@ def check_script(repo: Repo, rel: str, folder: str) -> None:
             repo.add(rel, "image-missing", f'Image("{shown}") is not made by make_theme.py')
     pairs = (
         ("CIRCLE_FRAMES", "CIRCLE_FRAMES"),
-        ("BLOOM_FRAMES", "BLOOM_FRAMES"),
         ("MAX_LOGO_FRAMES", "MAX_FRAMES"),
     )
     in_script = int_constants(text, r"^([A-Z_]+)\s*=\s*(\d+)\s*;")

@@ -114,7 +114,6 @@ SCRIPT = """# SPDX-License-Identifier: GPL-3.0-or-later
 # Image("not-a-real-image.png") in a comment is not an image.
 RELEASE_NAME = "Blavet";
 CIRCLE_FRAMES = 30;
-BLOOM_FRAMES = 24;
 MAX_LOGO_FRAMES = 3;
 first = Image("logo-0.png");
 glow = Image("glow.png");
@@ -125,7 +124,6 @@ name = Image.Text(RELEASE_NAME, 1, 1, 1, 1);
 
 MAKER = '''"""Makes the images."""
 CIRCLE_FRAMES = 30
-BLOOM_FRAMES = 24
 MAX_FRAMES = 3
 
 
@@ -1102,22 +1100,20 @@ class ScriptImages(Base):
         self.assertError(SCRIPT_FILE, "make_theme.py is missing")
 
     def test_frame_counts_differ(self):
-        for name in ("CIRCLE_FRAMES", "BLOOM_FRAMES"):
-            self.setUp()
-            self.edit(SCRIPT_FILE, f"{name} = ", f"{name} = 1")
-            self.assertError(SCRIPT_FILE, f"{name}=1")
+        self.edit(SCRIPT_FILE, "CIRCLE_FRAMES = ", "CIRCLE_FRAMES = 1")
+        self.assertError(SCRIPT_FILE, "CIRCLE_FRAMES=1")
 
     def test_max_frames_differ(self):
         self.edit("image/plymouth/make_theme.py", "MAX_FRAMES = 3", "MAX_FRAMES = 5")
         self.assertError(SCRIPT_FILE, "MAX_LOGO_FRAMES=3 but make_theme.py has MAX_FRAMES=5")
 
     def test_frame_count_missing_in_script(self):
-        self.edit(SCRIPT_FILE, "BLOOM_FRAMES = 24;\n", "")
-        self.assertError(SCRIPT_FILE, "BLOOM_FRAMES is not set")
+        self.edit(SCRIPT_FILE, "CIRCLE_FRAMES = 30;\n", "")
+        self.assertError(SCRIPT_FILE, "CIRCLE_FRAMES is not set")
 
     def test_frame_count_missing_in_make_theme(self):
-        self.edit("image/plymouth/make_theme.py", "BLOOM_FRAMES = 24\n", "")
-        self.assertError("image/plymouth/make_theme.py", "BLOOM_FRAMES is not set")
+        self.edit("image/plymouth/make_theme.py", "CIRCLE_FRAMES = 30\n", "")
+        self.assertError("image/plymouth/make_theme.py", "CIRCLE_FRAMES is not set")
 
 
 class PlymouthSpec(Base):
@@ -1727,7 +1723,7 @@ class RealRepo(unittest.TestCase):
                 info, problems = cb.check_png(rel, (ROOT / rel).read_bytes())
                 self.assertEqual([p for p in problems if not p.warning], [], rel)
                 sizes[rel] = (info.width, info.height)
-        self.assertEqual(sizes["docs/design/plymouth/background-1920x1080.png"], (1920, 1080))
+        self.assertEqual(sizes["docs/design/plymouth/blavet/background-1920x1080.png"], (1920, 1080))
         self.assertEqual(sizes["docs/design/plymouth/dots-120x35.png"], (120, 35))
         self.assertEqual(sizes["docs/design/plymouth/logo/vilna-logo-01.png"], (362, 362))
         self.assertEqual(sizes["docs/design/plymouth/logo@2x/vilna-logo-01.png"], (724, 724))
@@ -1739,6 +1735,39 @@ class RealRepo(unittest.TestCase):
         dirty = data[:end] + text_chunk("/home/olena/logo.png") + data[end:]
         _, problems = cb.check_png(rel, dirty)
         self.assertTrue(any(p.rule == "png-text-path" for p in problems))
+
+
+class PlymouthPromptTexts(unittest.TestCase):
+    """The disk prompt texts of the boot splash are pictures drawn by make_theme.py."""
+
+    @staticmethod
+    def make_theme():
+        import importlib.util
+
+        path = ROOT / "image" / "plymouth" / "make_theme.py"
+        spec = importlib.util.spec_from_file_location("make_theme", path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module
+
+    def test_every_language_of_the_script_has_all_texts(self):
+        import re
+
+        script = (ROOT / "image/plymouth/vilna.script").read_text(encoding="utf-8")
+        codes = set(re.findall(r'LANGS\[\d+\] = "([a-z]+)"', script))
+        prompts = self.make_theme().PROMPTS
+        self.assertTrue(codes)
+        self.assertEqual(codes, set(prompts))
+        for code, texts in prompts.items():
+            self.assertEqual(len(texts), 4, code)
+            self.assertTrue(all(t.strip() for t in texts), code)
+
+    def test_the_script_asks_for_the_pictures_the_build_draws(self):
+        import re
+
+        script = (ROOT / "image/plymouth/vilna.script").read_text(encoding="utf-8")
+        kinds = set(re.findall(r'return "(pass|key|recovery)"', script)) | {"wrong"}
+        self.assertEqual(kinds, set(self.make_theme().PROMPT_KINDS))
 
 
 if __name__ == "__main__":
