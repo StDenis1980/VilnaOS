@@ -936,6 +936,22 @@ hardware_health = [
   "lent", "espaco", "disco", "bateria", "memoria",
 
 ]
+hardware_services = [
+  "служб", "зламал", "впал", "несправн", "помилк", "збій",
+  "service", "broken", "failed", "failing",
+  "servicio", "roto", "fallo", "falla", "averiad",
+  "usług", "zepsut", "awari", "blad", "dziala",
+  "dienst", "kaputt", "fehler", "ausgefallen", "funktioniert",
+  "service", "casse", "panne", "echec", "defaillan",
+  "servizio", "rotto", "guasto", "errore", "fallit",
+  "serviciu", "stricat", "eroare", "defect", "esuat",
+  "sluzb", "rozbit", "chyba", "porucha", "nefunguje", "selhal",
+  "paslaug", "sugedo", "klaid", "neveikia", "gedim",
+  "servei", "trencat", "avaria", "error", "fallat",
+  "servizo", "roto", "avaria", "erro", "fallou",
+  "zerbitzu", "hautsi", "akats", "huts", "dabil",
+  "servico", "avariado", "falha", "erro", "falhou",
+]
 
 # VPN (ADR 0027): connect and disconnect a VPN that is set up already
 # (alpha item 44). The kill switch and DNS operations are chosen by the program
