@@ -646,6 +646,9 @@ msgstr "Це займе кілька хвилин. Не вимикайте ко�
 msgid "Vilna is installed"
 msgstr "Систему Вільна встановлено"
 
+msgid "Installation complete"
+msgstr "Установку завершено"
+
 msgid "Take out the stick Vilna started from, then restart the computer. Vilna starts from the disk."
 msgstr "Вийміть флешку, з якої запущено систему Вільна, і перезапустіть комп'ютер. Вільна запуститься з диска."
 

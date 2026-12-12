@@ -640,6 +640,9 @@ msgstr "Tai užtruks kelias minutes. Neišjunkite kompiuterio ir neištraukite a
 msgid "Vilna is installed"
 msgstr "Vilna įdiegta"
 
+msgid "Installation complete"
+msgstr "Įdiegimas baigtas"
+
 msgid "Take out the stick Vilna started from, then restart the computer. Vilna starts from the disk."
 msgstr "Ištraukite atmintuką, iš kurio paleista Vilna, ir paleiskite kompiuterį iš naujo. Vilna pasileis iš disko."
 
