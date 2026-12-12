@@ -30,23 +30,16 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, Gdk, GLib, Gtk  # noqa: E402
+from gi.repository import Adw, GLib, Gtk  # noqa: E402
 
 from sandro import permissions_view as view  # noqa: E402
+from sandro import style  # noqa: E402
 from sandro.i18n import _  # noqa: E402
 from sandro.manifest import ManifestRegistry  # noqa: E402
+from sandro.risk_chip import risk_chip  # noqa: E402
 
 APP_ID = "io.github.stdenis1980.VilnaPermissions"
 REFRESH_SECONDS = 5
-
-CSS = """
-.vilna-risk { font-weight: 800; font-size: 9pt; padding: 2px 9px; border-radius: 999px; }
-.vilna-r0 { background-color: alpha(@view_fg_color, 0.10); color: alpha(@view_fg_color, 0.7); }
-.vilna-r1 { background-color: alpha(@accent_bg_color, 0.14); color: @accent_color; }
-.vilna-r2 { background-color: alpha(@warning_bg_color, 0.18); color: @warning_color; }
-.vilna-r3 { background-color: alpha(@error_bg_color, 0.14); color: @error_color; }
-.vilna-r4 { background-color: @error_bg_color; color: @error_fg_color; }
-"""
 
 
 def _in_thread(work: Callable[[], Any], done: Callable[[Any, Exception | None], None]) -> None:
@@ -60,15 +53,10 @@ def _in_thread(work: Callable[[], Any], done: Callable[[Any, Exception | None], 
     threading.Thread(target=run, daemon=True).start()
 
 
-def _risk(level: str | None) -> Gtk.Label:
-    label = Gtk.Label(label=level or "—", valign=Gtk.Align.CENTER)
+def _risk(level: str | None) -> Gtk.Widget:
     # «R2» alone means nothing when read aloud.
     said = _("Risk level {level}").format(level=level) if level else _("Not assessed")
-    label.update_property([Gtk.AccessibleProperty.LABEL], [said])
-    label.add_css_class("vilna-risk")
-    if level and len(level) == 2 and level[0] == "R" and level[1] in "01234":
-        label.add_css_class(f"vilna-r{level[1]}")
-    return label
+    return risk_chip(level, level or "—", said)
 
 
 def _describe(widget: Gtk.Widget, text: str) -> None:
@@ -366,13 +354,7 @@ class PermissionsApp(Adw.Application):
 
     def do_startup(self) -> None:
         Adw.Application.do_startup(self)
-        css = Gtk.CssProvider()
-        css.load_from_string(CSS)
-        display = Gdk.Display.get_default()
-        if display is not None:
-            Gtk.StyleContext.add_provider_for_display(
-                display, css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
-            )
+        style.install()  # Vilna colours and the risk chip, light or dark
 
     def do_activate(self) -> None:
         win = self.get_active_window() or PermissionsWindow(self, self.sandro_for())

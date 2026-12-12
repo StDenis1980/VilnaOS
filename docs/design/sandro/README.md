@@ -1,6 +1,6 @@
 # Знак шару безпеки Sandro (хвиля 4)
 
-Автор: **Дмитро Сізьмін**. Ліцензія: [CC-BY-SA-4.0](../../../LICENSES/CC-BY-SA-4.0.txt) (письмова згода автора від 16.11.2026). Файли з його архіву `vilna-khvylia4-3-sandro.zip`, без змін. У програмах Sandro використано `sandro-symbolic.svg` (рядок «хто просить» у вікні «Дозволити?»; копія в `sandro/src/sandro/data/icons/hicolor/symbolic/apps/`, тест стежить, щоб вона збігалася). Чип з рівнями R0–R4 Дмитро ще не зробив, значки рівнів лишаються поки наші (`docs/design/icons/system/Vilna/symbolic/status/vilna-risk-*`).
+Автор: **Дмитро Сізьмін**. Ліцензія: [CC-BY-SA-4.0](../../../LICENSES/CC-BY-SA-4.0.txt) (письмова згода автора від 16.11.2026). Файли з його архіву `vilna-khvylia4-3-sandro.zip`, без змін. У програмах Sandro використано `sandro-symbolic.svg` (рядок «хто просить» у вікні «Дозволити?»; копія в `sandro/src/sandro/data/icons/hicolor/symbolic/apps/`, тест стежить, щоб вона збігалася). Чип з рівнями R0–R4 зробили ми (13.12.2026), не чекаючи макета: значки `vilna-risk-0…4` (`docs/design/icons/system/Vilna/symbolic/status/`) — чотири ромби знака Sandro, стільки суцільних, який рівень; код `sandro/src/sandro/risk_chip.py`, кольори в `docs/design/style/vilna.css`. Якщо Дмитро надішле свій чип, замінимо.
 
 # Дизайн Дмитра (його опис)
 
