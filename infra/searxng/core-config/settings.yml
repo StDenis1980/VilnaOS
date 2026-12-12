@@ -1,0 +1,234 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# SearXNG settings for a private Vilna instance (wave 8, D139).
+# Written against the official documentation dated 2026.12.4
+# (https://docs.searxng.org/admin/settings/settings.html) and the
+# default git://searx/settings.yml from SearXNG master as fetched on
+# 2026-12-05. Engine names must be re-checked when a version is pinned.
+#
+# This file is a template. It contains only placeholders: no real host
+# name, address, secret or contact. On the host, set SEARXNG_SECRET and
+# SEARXNG_BASE_URL in a local .env that is never committed (see
+# env.example and RUNBOOK.md).
+#
+# Do not treat this tree as a verified live instance.
+
+use_default_settings:
+  engines:
+    keep_only:
+      # European general-search operators (not a US commercial index).
+      - qwant
+      - qwant news
+      - qwant images
+      - qwant videos
+      - mojeek
+      - mojeek images
+      - mojeek news
+      - seznam
+      - swisscows
+      - swisscows images
+      - swisscows videos
+      - swisscows news
+      - marginalia
+      - mwmbl
+      # Open knowledge projects.
+      - wikipedia
+      - wikidata
+      - wiktionary
+      - wikinews
+      - wikibooks
+      - wikisource
+      - wikiquote
+      - wikiversity
+      - wikivoyage
+      - wikispecies
+      - wikicommons.images
+      - wikicommons.videos
+      - wikicommons.audio
+      - wikicommons.files
+      # Open maps.
+      - openstreetmap
+      - photon
+      # Open scholarly / technical sources.
+      - arxiv
+      - core.ac.uk
+      - europepmc
+      - mdn
+
+# Upstream defaults leave several of the engines above disabled; turn
+# on only this list. Everything else is not loaded (keep_only).
+engines:
+  - name: qwant
+    disabled: false
+  - name: qwant news
+    disabled: false
+  - name: qwant images
+    disabled: false
+  - name: qwant videos
+    disabled: false
+  - name: mojeek
+    disabled: false
+  - name: mojeek images
+    disabled: false
+  - name: mojeek news
+    disabled: false
+  - name: seznam
+    disabled: false
+  - name: swisscows
+    disabled: false
+  - name: swisscows images
+    disabled: false
+  - name: swisscows videos
+    disabled: false
+  - name: swisscows news
+    disabled: false
+  - name: marginalia
+    disabled: false
+  - name: mwmbl
+    disabled: false
+  - name: wikipedia
+    disabled: false
+  - name: wikidata
+    disabled: false
+  - name: wiktionary
+    disabled: false
+  - name: wikinews
+    disabled: false
+  - name: wikibooks
+    disabled: false
+  - name: wikisource
+    disabled: false
+  - name: wikiquote
+    disabled: false
+  - name: wikiversity
+    disabled: false
+  - name: wikivoyage
+    disabled: false
+  - name: wikispecies
+    disabled: false
+  - name: wikicommons.images
+    disabled: false
+  - name: wikicommons.videos
+    disabled: false
+  - name: wikicommons.audio
+    disabled: false
+  - name: wikicommons.files
+    disabled: false
+  - name: openstreetmap
+    disabled: false
+  - name: photon
+    disabled: false
+  - name: arxiv
+    disabled: false
+  - name: core.ac.uk
+    disabled: false
+  - name: europepmc
+    disabled: false
+  - name: mdn
+    disabled: false
+
+general:
+  debug: false
+  instance_name: "Vilna search"
+  # Publish a copy of WHAT-IS-COLLECTED.md on the host and put its URL
+  # here. Left false in the template so a missing page is not advertised.
+  privacypolicy_url: false
+  donation_url: false
+  # Placeholder only. Wikidata's policy expects a real contact on a
+  # live instance; replace this on the host (see RUNBOOK.md).
+  contact_url: "mailto:searxng-contact@example.invalid"
+  # Internal request statistics at /stats and /stats/errors. Off.
+  enable_metrics: false
+  # Empty disables the OpenMetrics endpoint at /metrics.
+  open_metrics: ""
+
+search:
+  # 0 none, 1 moderate, 2 strict. Moderate is the default here; raise
+  # to 2 on the host if you want a stricter filter.
+  safe_search: 1
+  # Autocomplete would send keystrokes to a third party. Leave blank.
+  autocomplete: ""
+  favicon_resolver: ""
+  default_lang: "auto"
+  # html is the web UI (localhost in the nginx template). json is for
+  # the Gloxi client. csv and rss are not enabled. nginx must still
+  # refuse format=json except from local and trusted addresses.
+  formats:
+    - html
+    - json
+
+server:
+  # Inside a published container the process must listen on the
+  # container interface; compose sets SEARXNG_BIND_ADDRESS=0.0.0.0 and
+  # publishes only 127.0.0.1 on the host. Keep 127.0.0.1 here so a
+  # copy run without compose does not listen on every interface.
+  port: 8080
+  bind_address: "127.0.0.1"
+  # Set SEARXNG_BASE_URL on the host, for example
+  # https://search.example.invalid/ (placeholder, not a real host).
+  base_url: false
+  limiter: true
+  public_instance: false
+  # Placeholder. The running process must get a fresh value from
+  # SEARXNG_SECRET on the host; never commit a real key.
+  secret_key: "replace-on-the-host"
+  image_proxy: false
+  # GET matches the Gloxi web-search client (query string, format=json).
+  method: "GET"
+  default_http_headers:
+    X-Content-Type-Options: nosniff
+    X-Download-Options: noopen
+    X-Robots-Tag: noindex, nofollow, noarchive
+    Referrer-Policy: no-referrer
+
+valkey:
+  # Compose service name "valkey", database 0. Overwritten by
+  # SEARXNG_VALKEY_URL. No password in the template: the instance is
+  # on an internal compose network and is not published.
+  url: valkey://valkey:6379/0
+
+ui:
+  query_in_title: false
+  default_theme: simple
+  default_locale: ""
+
+# People (and cookies) must not turn tracking-adjacent options back on.
+preferences:
+  lock:
+    - autocomplete
+    - favicon_resolver
+    - safesearch
+    - method
+    - query_in_title
+    - image_proxy
+
+outgoing:
+  request_timeout: 3.0
+  # Do not put an e-mail or host name here: it is sent to engines.
+  useragent_suffix: ""
+  enable_http2: true
+
+plugins:
+  searx.plugins.calculator.SXNGPlugin:
+    active: true
+  searx.plugins.infinite_scroll.SXNGPlugin:
+    active: false
+  searx.plugins.hash_plugin.SXNGPlugin:
+    active: true
+  # Would show the visitor IP / user-agent in the HTML UI. Off.
+  searx.plugins.self_info.SXNGPlugin:
+    active: false
+  searx.plugins.unit_converter.SXNGPlugin:
+    active: true
+  searx.plugins.ahmia_filter.SXNGPlugin:
+    active: true
+  searx.plugins.hostnames.SXNGPlugin:
+    active: true
+  searx.plugins.time_zone.SXNGPlugin:
+    active: true
+  searx.plugins.oa_doi_rewrite.SXNGPlugin:
+    active: false
+  searx.plugins.tor_check.SXNGPlugin:
+    active: false
+  searx.plugins.tracker_url_remover.SXNGPlugin:
+    active: true
