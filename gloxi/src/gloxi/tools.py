@@ -540,6 +540,11 @@ class FileTools:
             },
         }
 
+    def program_function_names(self) -> set[str]:
+        """The names of the program functions (other programs' operations), offered or not."""
+        self.offered()
+        return set(self._programs)
+
     def shortlist(self, query: str, limit: int = 4) -> list[ProgramOperation]:
         """The program operations that fit ``query`` best, best first (gloxi.twostage).
 

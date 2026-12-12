@@ -28,6 +28,8 @@ from gloxi.llm import ModelError
 from gloxi.tools import FileTools, ProgramOperation
 
 CANDIDATES = 4
+FROM_HISTORY = 2  # extra candidates taken from earlier messages
+HISTORY_MESSAGES = 2  # how many earlier messages of the person are looked at
 NONE = "none"
 
 SYSTEM = (
@@ -51,13 +53,52 @@ def _line(op: ProgramOperation) -> str:
     return f"- {op.function}: {text[:200]}"
 
 
+def candidates(tools: FileTools, text: str, previous: Sequence[str] = ()) -> list[ProgramOperation]:
+    """The shortlist for ``text``, topped up from the person's earlier messages.
+
+    "Now turn it off" names nothing; what it means is in the message before
+    (the 11.12 KLX bench: dialog 17 -> 8, the pick saw only the last words).
+    The earlier messages add at most ``FROM_HISTORY`` candidates, the newest first.
+    """
+    cands = tools.shortlist(text, CANDIDATES)
+    for earlier in reversed(list(previous)[-HISTORY_MESSAGES:]):
+        if len(cands) >= CANDIDATES + FROM_HISTORY:
+            break
+        for op in tools.shortlist(earlier, FROM_HISTORY):
+            if op not in cands and len(cands) < CANDIDATES + FROM_HISTORY:
+                cands.append(op)
+    return cands
+
+
+def offer(
+    tools: FileTools,
+    complete: Callable[[Sequence[dict], dict], str],
+    text: str,
+    previous: Sequence[str] = (),
+) -> list[ProgramOperation] | None:
+    """The program operations to offer for ``text`` (the chosen one first), or None.
+
+    The model's choice leads, but the other candidates stay: a person who asks
+    for two things, or whose choice the model gets wrong, still has the
+    function. None means the usual set.
+    """
+    cands = candidates(tools, text, previous)
+    chosen = pick(tools, complete, text, previous, cands)
+    if chosen is None:
+        return None
+    return [chosen, *[op for op in cands if op != chosen]]
+
+
 def pick(
     tools: FileTools,
     complete: Callable[[Sequence[dict], dict], str],
     text: str,
+    previous: Sequence[str] = (),
+    cands: list[ProgramOperation] | None = None,
 ) -> ProgramOperation | None:
-    """The one program operation to offer for ``text``, or None: offer the usual set."""
-    cands = tools.shortlist(text, CANDIDATES)
+    """The one program operation the model names for ``text``, or None: offer the usual set."""
+    if cands is None:
+        cands = candidates(tools, text, previous)
     if not cands:
         return None
     if len(cands) == 1:

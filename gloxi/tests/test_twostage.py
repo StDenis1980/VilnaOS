@@ -82,7 +82,33 @@ def test_a_model_that_cannot_be_reached_changes_nothing():
         assert twostage.pick(tools, broken, HEALTH["en"]) is None
 
 
-def test_the_conversation_offers_only_the_chosen_function(monkeypatch):
+def test_an_unclear_follow_up_takes_its_candidates_from_the_message_before():
+    tools = tools_with_health()
+    assert tools.shortlist("and then?", 4) == []
+    cands = twostage.candidates(tools, "and then?", [HEALTH["en"]])
+    assert "hardware_health" in [c.function for c in cands]
+    assert len(cands) <= twostage.CANDIDATES + twostage.FROM_HISTORY
+
+
+def test_history_adds_only_a_few_candidates_and_never_a_duplicate():
+    tools = tools_with_health()
+    cands = twostage.candidates(tools, HEALTH["en"], [HEALTH["en"]] * 5)
+    names = [c.function for c in cands]
+    assert len(names) == len(set(names))
+
+
+def test_the_chosen_function_leads_and_the_other_candidates_stay():
+    tools = tools_with_health()
+    cands = tools.shortlist(HEALTH["en"], 4)
+    if len(cands) < 2:
+        pytest.skip("one candidate is taken without asking")
+    last = cands[-1].function
+    ops = twostage.offer(tools, lambda m, s: json.dumps({"function": last}), HEALTH["en"])
+    assert ops is not None and ops[0].function == last
+    assert {o.function for o in ops} >= {c.function for c in cands}
+
+
+def test_the_conversation_holds_back_the_other_program_functions(monkeypatch):
     from fake_server import FakeLlamaServer
 
     server = FakeLlamaServer("Ok.")
@@ -96,4 +122,6 @@ def test_the_conversation_offers_only_the_chosen_function(monkeypatch):
     sent = [r for r in server.requests if r.get("tools")]
     assert sent, "no request offered functions"
     offered = {t["function"]["name"] for t in sent[0]["tools"]}
-    assert offered == {"hardware_health"}
+    programs = conv.tools.program_function_names()
+    assert "hardware_health" in offered
+    assert len(offered & programs) < len(programs)

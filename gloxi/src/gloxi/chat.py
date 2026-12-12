@@ -473,20 +473,27 @@ class Conversation:
             self.history.append(pending)
             self.history.append({"role": "assistant", "content": "".join(parts)})
             return
-        only: list[dict] | None = None  # two-stage choice: the one function offered this message
+        # Two-stage choice: the program functions offered this message (the others are held back;
+        # the files tool and the like stay).
+        only: set[str] | None = None
         if tools and self.two_stage_pick and self.router.mode != "cloud":
-            op = twostage.pick(tools, self.router.complete_local, text)
-            if op is not None:
-                only = net_live.partition_definitions(
-                    [tools.program_definition(op)], self.network_live_data
-                )[0]
+            earlier = [m["content"] for m in self.history if m.get("role") == "user"]
+            ops = twostage.offer(
+                tools,
+                self.router.complete_local,
+                text,
+                [e for e in earlier if isinstance(e, str)],
+            )
+            if ops:
+                only = {op.function for op in ops}
         refused: set[tuple[str, str]] = set()  # the person said no, this message
         owed: refusals.Refusal | None = None  # a call an earlier "no" stopped (D116)
         for round_ in range(MAX_TOOL_ROUNDS + 1):
             # The last round offers no tools, so the model has to answer in words.
             offered = self._visible_tools(text) if tools and round_ < MAX_TOOL_ROUNDS else None
             if only and offered:
-                offered = only
+                held = tools.program_function_names() - only
+                offered = [d for d in offered if d.get("function", {}).get("name") not in held]
             calls: list[ToolCall] = []
             said: list[str] = []
             for event in self.router.stream_events(request, route, offered):
