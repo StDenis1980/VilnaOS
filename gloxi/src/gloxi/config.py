@@ -37,6 +37,7 @@ environment variables. The config file lives at
     action_log = false           # "what did you do" and "undo that" from Gloxi's own list; off
     morning_digest = false       # "what is on today": events, backups, health; off until measured
     two_stage_pick = false       # a short list, the model names one function; off until measured
+    why_flow = false             # "why does it not work": services, health, backups; off
     speedtest = false            # offer mcp/speedtest (speed of the internet, with consent); off
     weather = false              # offer mcp/weather (D124); off until measured
 
@@ -213,6 +214,8 @@ class Settings:
     tools_morning_digest: bool = False
     # Two-stage choice of a function (gloxi.twostage). Off until measured.
     tools_two_stage_pick: bool = False
+    # "Why does it not work" from failed services, health, backups (gloxi.why_flow). Off by default.
+    tools_why_flow: bool = False
     # Gloxi's own list of changes: "what did you do", "undo" (gloxi.actionlog). Off until measured.
     tools_action_log: bool = False
 
@@ -369,6 +372,7 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
         tools_two_stage_pick=_flag(
             _get(env, "GLOXI_TWO_STAGE_PICK", tools, "two_stage_pick", False)
         ),
+        tools_why_flow=_flag(_get(env, "GLOXI_WHY_FLOW", tools, "why_flow", False)),
         tools_action_log=_flag(_get(env, "GLOXI_ACTION_LOG", tools, "action_log", False)),
         tools_speedtest=_flag(_get(env, "GLOXI_SPEEDTEST", tools, "speedtest", False)),
     )

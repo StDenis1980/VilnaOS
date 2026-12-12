@@ -24,6 +24,7 @@ from gloxi import (
     refusals,
     tidy_flow,
     twostage,
+    why_flow,
 )
 from gloxi.actionlog import ActionLog
 from gloxi.llm import Message, ModelError, ToolCall
@@ -223,6 +224,7 @@ class Conversation:
         remember_refusals: bool = False,
         morning_digest: bool = False,
         two_stage_pick: bool = False,
+        why_flow: bool = False,
         action_log: bool = False,
         say_denial: bool = False,
         context_budget: bool | None = None,
@@ -245,6 +247,8 @@ class Conversation:
         self.morning_digest = morning_digest
         # [tools] two_stage_pick: a short list, then the model names one (off until measured).
         self.two_stage_pick = two_stage_pick
+        # [tools] why_flow: "why does it not work" from fixed steps (off until measured).
+        self.why_flow = why_flow
         # [tools] action_log: "what did you do" and "undo that" (off until measured).
         self.action_log = action_log
         # After a "no" in the Sandro window Gloxi says it in fixed words (the apps turn it on). The
@@ -496,6 +500,15 @@ class Conversation:
                 return
         if tools and self.morning_digest and morning_digest.wants(tools, text):
             for piece in morning_digest.MorningDigest(
+                tools, user_turn=self.user_turn, on_tool=self.on_tool, ui_lang=self.ui_lang
+            ).run(text):
+                parts.append(piece)
+                yield piece
+            self.history.append(pending)
+            self.history.append({"role": "assistant", "content": "".join(parts)})
+            return
+        if tools and self.why_flow and why_flow.wants(tools, text):
+            for piece in why_flow.WhyFlow(
                 tools, user_turn=self.user_turn, on_tool=self.on_tool, ui_lang=self.ui_lang
             ).run(text):
                 parts.append(piece)

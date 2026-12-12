@@ -1525,6 +1525,7 @@ class GloxiApp(Adw.Application):
             remember_refusals=settings.chat_remember_refusals,
             morning_digest=settings.tools_morning_digest,
             two_stage_pick=settings.tools_two_stage_pick,
+            why_flow=settings.tools_why_flow,
             action_log=settings.tools_action_log,
             say_denial=True,
             live_data=settings.chat_live_data,
