@@ -24,6 +24,7 @@ OVERRIDE = BRANDING / "30_Vilna.gschema.override"
 PATTERN = ROOT / "obs" / "packages" / "patterns-vilna" / "patterns-vilna.spec"
 SPEC = BRANDING / "vilna-branding.spec"
 PTYXIS = ROOT / "obs" / "packages" / "ptyxis"
+USER_TMPFILES = BRANDING / "vilna-ptyxis.user-tmpfiles"
 
 TEXT_MIN = 4.5  # WCAG AA for normal text
 CURSOR_MIN = 3.0  # WCAG for a non-text element
@@ -182,6 +183,16 @@ def check() -> list[str]:
         patch = (PTYXIS / "vilna-right-click-paste.patch").read_text(encoding="utf-8")
         if f'<key name="{name}"' not in schema or f'"{name}"' not in patch:
             errors.append(f"org.vilna.Ptyxis {name}: not in obs/packages/ptyxis")
+    # The palette is linked («L»), not copied («C»): the user's
+    # systemd-tmpfiles cannot copy the root-owned file and fails at every
+    # login with «Operation not permitted» (Build15.30).
+    palette_lines = [
+        line.split()
+        for line in USER_TMPFILES.read_text(encoding="utf-8").splitlines()
+        if line.strip() and not line.startswith("#") and line.split()[1].endswith(".palette")
+    ]
+    if not palette_lines or any(fields[0] != "L" for fields in palette_lines):
+        errors.append("vilna-ptyxis.user-tmpfiles: link the palette with «L», do not copy it")
     if "kgx" in OVERRIDE.read_text(encoding="utf-8"):
         errors.append("30_Vilna.gschema.override still starts kgx (GNOME Console)")
     return errors

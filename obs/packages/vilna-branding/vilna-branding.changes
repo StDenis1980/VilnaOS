@@ -1,4 +1,12 @@
 -------------------------------------------------------------------
+Sat Dec 12 17:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 0.31
+- The Ptyxis palette is linked into the person's palettes («L»)
+  instead of copied («C»): the user's systemd-tmpfiles-setup.service
+  failed at every login with «Operation not permitted» (Build15.30)
+
+-------------------------------------------------------------------
 Mon Dec  7 19:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Version 0.30
