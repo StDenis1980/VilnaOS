@@ -98,7 +98,7 @@ _COMPILED = {kind: re.compile("|".join(pats)) for kind, pats in _PATTERNS.items(
 
 _WEATHER_SAYS = N_(
     "I have no weather data in the chat, so anything I said would be a guess. "
-    "Look at the weather card on the desktop, or at a weather service."
+    "Look at a weather service."
 )
 _RATES_SAYS = N_(
     "I have no live exchange rates in the chat, so anything I said would be a guess. "

@@ -111,7 +111,7 @@
       <description>A column of cards on the left of the desktop: clock, Gloxi, today in the calendar, weather and backups.</description>
     </key>
     <key name="widgets-order" type="as">
-      <default>['clock', 'gloxi', 'calendar', 'weather', 'backup']</default>
+      <default>['clock', 'gloxi', 'calendar', 'weather', 'backup', 'hardware']</default>
       <summary>Order of the widget cards</summary>
       <description>Top to bottom. Unknown names are ignored; a card left out goes after the others in the default order.</description>
     </key>
@@ -134,6 +134,51 @@
       <default>true</default>
       <summary>Backups widget</summary>
       <description>The state of the last backup of Копії.</description>
+    </key>
+    <key name="widget-hardware" type="b">
+      <default>false</default>
+      <summary>Computer widget</summary>
+      <description>How busy the processor, memory, disk, network, graphics, NPU and battery are, with a line for the last minute. Read from /proc and /sys only while the card is on the screen; nothing leaves the computer. Off by default in the alpha.</description>
+    </key>
+    <key name="hw-cpu" type="b">
+      <default>true</default>
+      <summary>Computer widget: processor</summary>
+      <description>Show this indicator on the Computer card. An indicator that is off is not read at all.</description>
+    </key>
+    <key name="hw-mem" type="b">
+      <default>true</default>
+      <summary>Computer widget: memory</summary>
+      <description>Show this indicator on the Computer card. An indicator that is off is not read at all.</description>
+    </key>
+    <key name="hw-disk" type="b">
+      <default>true</default>
+      <summary>Computer widget: disk</summary>
+      <description>Show this indicator on the Computer card. An indicator that is off is not read at all.</description>
+    </key>
+    <key name="hw-net" type="b">
+      <default>true</default>
+      <summary>Computer widget: network</summary>
+      <description>Show this indicator on the Computer card. An indicator that is off is not read at all.</description>
+    </key>
+    <key name="hw-gpu" type="b">
+      <default>true</default>
+      <summary>Computer widget: graphics</summary>
+      <description>Show this indicator on the Computer card. An indicator that is off is not read at all.</description>
+    </key>
+    <key name="hw-npu" type="b">
+      <default>true</default>
+      <summary>Computer widget: NPU</summary>
+      <description>Show this indicator on the Computer card. An indicator that is off is not read at all.</description>
+    </key>
+    <key name="hw-battery" type="b">
+      <default>true</default>
+      <summary>Computer widget: battery</summary>
+      <description>Show this indicator on the Computer card. An indicator that is off is not read at all.</description>
+    </key>
+    <key name="hw-temp" type="b">
+      <default>true</default>
+      <summary>Computer widget: temperature (a part of the processor row, and a warning above 85 °C)</summary>
+      <description>Show this indicator on the Computer card. An indicator that is off is not read at all.</description>
     </key>
     <key name="widgets-font" type="s">
       <default>''</default>

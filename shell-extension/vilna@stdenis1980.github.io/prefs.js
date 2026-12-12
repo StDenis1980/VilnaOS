@@ -30,6 +30,8 @@ import {
 import {DISCLAIMER, SITE_URL, alertText} from './lib/alerts.js';
 import {clockText} from './lib/clockInfo.js';
 import {LAYOUTS, layoutName} from './lib/clockLayout.js';
+import {INDICATORS} from './lib/hwStats.js';
+import {hwText} from './lib/hwText.js';
 import {SOUND_EVENTS, SOUND_THEMES, soundText} from './lib/soundTheme.js';
 import {ICON_STYLES, VILNA_ICON_THEMES, iconText, iconThemeFor} from './lib/iconTheme.js';
 import {
@@ -102,6 +104,7 @@ export default class VilnaPreferences extends ExtensionPreferences {
         page.add(shown);
         page.add(this._panelGroup(settings, t));
         page.add(this._cardsGroup(settings, t));
+        page.add(this._hardwareGroup(settings));
         page.add(this._lookGroup(settings, t));
 
         const clock = clockText(GLib.get_language_names());
@@ -461,7 +464,7 @@ export default class VilnaPreferences extends ExtensionPreferences {
         settings.bind('widgets', group, 'sensitive', Gio.SettingsBindFlags.GET);
         const names = {
             clock: t.clock, gloxi: t.gloxi, calendar: t.today, weather: t.weather,
-            backup: t.backupOk.split(/\s*:/)[0],
+            backup: t.backupOk.split(/\s*:/)[0], hardware: hwText(GLib.get_language_names()).cardName,
         };
         const list = new Gtk.ListBox({selection_mode: Gtk.SelectionMode.NONE, css_classes: ['boxed-list']});
         group.add(list);
@@ -524,6 +527,20 @@ export default class VilnaPreferences extends ExtensionPreferences {
         const changed = settings.connect('changed::widgets-order', fill);
         list.connect('destroy', () => settings.disconnect(changed));
         fill();
+        return group;
+    }
+
+    // The Computer card: each indicator can be turned off, and then it is
+    // not read at all (hwCard.js).
+    _hardwareGroup(settings) {
+        const h = hwText(GLib.get_language_names());
+        const group = new Adw.PreferencesGroup({title: h.title, description: h.indicatorsHint});
+        settings.bind('widget-hardware', group, 'sensitive', Gio.SettingsBindFlags.GET);
+        for (const id of INDICATORS) {
+            const row = new Adw.SwitchRow({title: h[id]});
+            settings.bind(`hw-${id}`, row, 'active', Gio.SettingsBindFlags.DEFAULT);
+            group.add(row);
+        }
         return group;
     }
 

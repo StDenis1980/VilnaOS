@@ -10,6 +10,7 @@ test it without a display.
 from __future__ import annotations
 
 import threading
+import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from gettext import gettext as _
@@ -172,7 +173,7 @@ class ChatController:
         self.disclosed = False
         conversation.on_tool = lambda outcome: show_outcome(view, outcome)
 
-    def _first_words(self) -> None:
+    def _first_words(self, text: str | None = None) -> None:
         """Start Gloxi's first message of the conversation with the AI notice.
 
         Called right after ``start_answer``: the notice is the first piece of
@@ -181,7 +182,7 @@ class ChatController:
         """
         if not self.disclosed:
             self.disclosed = True
-            self.view.append_answer(ai_notice.notice() + "\n\n")
+            self.view.append_answer(ai_notice.notice(text) + "\n\n")
 
     def submit(self, raw: str) -> bool:
         """Handle one line of input. Returns False if it was ignored."""
@@ -224,7 +225,7 @@ class ChatController:
         self.view.show_user_message(text)
         self.view.start_answer(route_label(route, self.conversation.router.masks_cloud))
         mark_answer(self.view, ai_notice.mark(route.target))
-        self._first_words()
+        self._first_words(text)
         self.runner(lambda: self._stream(text, route))
         return True
 
@@ -282,7 +283,8 @@ class ChatController:
             return False
         if not always and not self.vpn.due():
             return False
-        return self._intro_step(self.vpn.start, _("Gloxi, VPN"))
+        # /vpn is the control (connect, disconnect); the first-run ask is the set-up talk.
+        return self._intro_step(self.vpn.manage if always else self.vpn.start, _("Gloxi, VPN"))
 
     def _intro_step(self, step: Callable[[], Turn | None], label: str | None = None) -> bool:
         # Sandro may show its window and wait for the person: off the UI thread.
@@ -336,7 +338,8 @@ class ChatController:
     def reset(self) -> None:
         if not self.busy:
             self.conversation.reset()
-            self.disclosed = False
+            # Not said again: Gloxi told the person once in this window, and the
+            # empty window still shows it (9.12: it was repeated before every question).
             self.warm()
 
     def warm(self) -> None:
@@ -387,7 +390,9 @@ class ChatController:
                 self.view.append_answer(piece)
         except ModelUnavailable:
             if route.target == "local" and self.model_declined():
-                self.view.show_error(
+                # In the conversation, where the person looks: a toast is gone in seconds
+                # and the empty answer bubble is hidden (clean VM, 8.12).
+                self.view.append_answer(
                     _(
                         "Gloxi has no language model on this computer, so it cannot answer. "
                         "Restart Gloxi to be asked about downloading it again."
@@ -451,6 +456,13 @@ class ModelSetup:
         self._plan: Plan | None = None
         self._cancel = threading.Event()
         self.declined = False
+        # Called once the model runs: the window has it read the prompt and the
+        # functions, so the first message does not wait for that (on 8 GB the
+        # first word took 26-100 s after a cold start, VM check 2026-12-08).
+        self.on_started: Callable[[], None] | None = None
+        # True while the model answers or warms up: the speed test (about a minute
+        # of the same processor) waits for it, so it does not slow a first question.
+        self.model_busy: Callable[[], bool] | None = None
 
     def begin(self) -> None:
         self.runner(self._look)
@@ -508,6 +520,8 @@ class ModelSetup:
         finally:
             self.view.hide_model_progress()
         self.engine = engine
+        if self.on_started is not None:
+            self.on_started()
         self._offer_large_model()
 
     # -- the larger model, once, after the speed test (gloxi.upgrade) ----------------
@@ -516,6 +530,7 @@ class ModelSetup:
         p = self._plan
         ram = self.ram()
         if upgrade.needs_test(p, ram):
+            self._wait_until_model_idle()
             self.view.show_model_progress(
                 _("Checking how fast this computer runs the model (about a minute)…"), None
             )
@@ -533,6 +548,14 @@ class ModelSetup:
                 upgrade_consent_text(p.folder, self._offer.expected, self._offer.model),
                 self.answer_large,
             )
+
+    def _wait_until_model_idle(self, limit: float = 300.0) -> None:
+        if self.model_busy is None:
+            return
+        time.sleep(1.0)  # the warm-up started by on_started takes the model first
+        deadline = time.monotonic() + limit
+        while self.model_busy() and time.monotonic() < deadline:
+            time.sleep(2.0)
 
     def answer_large(self, yes: bool) -> None:
         offer = self._offer

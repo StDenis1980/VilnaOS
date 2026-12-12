@@ -491,8 +491,10 @@ def test_the_splash_script_knows_the_languages_the_installer_marks():
     script = path.read_text(encoding="utf-8")
     in_script = tuple(re.findall(r'LANGS\[\d+\] = "([a-z]+)"', script))
     assert in_script == eng.PLYMOUTH_LANGUAGES
+    # The texts are pictures drawn by make_theme.py, one set for each language.
+    theme = (path.parent / "make_theme.py").read_text(encoding="utf-8")
     for code in in_script:
-        assert f'lang == "{code}") set_texts(' in script, code
+        assert f'    "{code}": (' in theme, code
 
 
 def test_the_wifi_profile_of_the_live_session(tmp_path):

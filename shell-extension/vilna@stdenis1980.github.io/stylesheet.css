@@ -637,3 +637,63 @@
 .vilna-face-buttons { spacing: 10px; }
 .vilna-face-button { padding: 2px 6px; border-radius: 99px; color: inherit; opacity: 0.8; }
 .vilna-face-button:hover, .vilna-face-button:focus { opacity: 1; background-color: rgba(128, 128, 128, 0.25); }
+
+/* The Computer card (hwCard.js): a row for each indicator, a line for the
+   last minute, and a strip when something is wrong. A problem is a mark and
+   words as well as the amber, so colour is never the only signal. */
+.vilna-hw-list {
+  spacing: 6px;
+}
+
+.vilna-hw-row {
+  spacing: 8px;
+}
+
+.vilna-hw-icon {
+  icon-size: 14px;
+}
+
+.vilna-hw-name {
+  font-size: 11pt;
+  font-weight: bold;
+}
+
+.vilna-hw-sub {
+  font-size: 8.5pt;
+}
+
+.vilna-hw-value {
+  font-size: 10.5pt;
+  font-weight: bold;
+  text-align: right;
+}
+
+.vilna-hw-attention {
+  padding: 7px 10px;
+  border-radius: 12px;
+  border: 1px solid #c77b00;
+  background-color: rgba(240, 160, 48, 0.2);
+}
+
+.vilna-hw-attention:focus,
+.vilna-hw-attention:hover {
+  border-width: 2px;
+}
+
+.vilna-hw-attention-text {
+  font-size: 9.5pt;
+}
+
+.vilna-hw-attention-ask {
+  font-size: 9pt;
+  font-weight: bold;
+  text-decoration: underline;
+}
+
+.vilna-light .vilna-hw-attention-ask {
+  color: #2d6bff;
+}
+
+.vilna-dark .vilna-hw-attention-ask {
+  color: #8db4ff;
+}

@@ -198,3 +198,24 @@ def test_the_folders_chosen_before_the_rename_stay(tmp_path):
     assert path == tmp_path / "sandro" / "config.toml"
     assert "Documents" in path.read_text(encoding="utf-8")
     assert not old.exists()
+
+
+def test_a_folder_sandro_added_on_request_is_listed_and_can_be_taken_back(tmp_path):
+    import json
+
+    cfg, granted = tmp_path / "config.toml", tmp_path / "folders.json"
+    doc = Path("/home/u/Documents")
+    dl = Path("/home/u/Downloads")
+    add_folder(doc, cfg)
+    granted.write_text(json.dumps({"folders": [str(dl), 5, "relative"]}), encoding="utf-8")
+    assert allowed_folders(cfg, granted) == [doc, dl]
+    # Stopping to share it removes it from the file Sandro keeps, not from the config.
+    assert remove_folder(dl, cfg, granted) == [doc]
+    assert json.loads(granted.read_text(encoding="utf-8"))["folders"] == []
+    assert allowed_folders(cfg, granted) == [doc]
+
+
+def test_a_broken_granted_file_adds_nothing(tmp_path):
+    granted = tmp_path / "folders.json"
+    granted.write_text("{", encoding="utf-8")
+    assert allowed_folders(tmp_path / "config.toml", granted) == []

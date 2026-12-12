@@ -598,9 +598,10 @@ export function checkTables() {
 
 // The cards of the widget column, top to bottom by default, and the key
 // that turns each on (the weather keeps its older key).
-export const CARDS = ['clock', 'gloxi', 'calendar', 'weather', 'backup'];
+export const CARDS = ['clock', 'gloxi', 'calendar', 'weather', 'backup', 'hardware'];
 export const CARD_KEYS = {
     clock: 'widget-clock', gloxi: 'widget-gloxi', calendar: 'widget-calendar', weather: 'weather', backup: 'widget-backup',
+    hardware: 'widget-hardware',
 };
 
 // widgets-order as stored: whatever it holds, every card once, known ones

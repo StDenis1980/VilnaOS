@@ -764,12 +764,12 @@ default = false
 why = "Тренажер друку всліпу."
 
 [[app]]
-id = "org.gnome.Maps"
+id = "app.organicmaps.desktop"
 category = "learning"
-license = "GPL-2.0-or-later"
-source = "flathub-verified"
+license = "Apache-2.0"
+source = "flathub-community"
 default = false
-why = "Карти й маршрути OpenStreetMap."
+why = "Карти OpenStreetMap без мережі: пошук, маршрути пішки, на велосипеді й авто; неофіційна збірка спільноти Flathub."
 
 [[app]]
 id = "org.octave.Octave"
@@ -886,6 +886,14 @@ license = "GPL-2.0-or-later"
 source = "flathub-verified"
 default = true
 why = "Погода."
+
+[[app]]
+id = "org.gnome.Maps"
+category = "system"
+license = "GPL-2.0-or-later"
+source = "flathub-verified"
+default = true
+why = "Карти й маршрути OpenStreetMap."
 
 [[app]]
 id = "org.gnome.Loupe"

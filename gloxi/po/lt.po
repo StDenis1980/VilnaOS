@@ -451,6 +451,11 @@ msgstr "Šiame kompiuteryje paleidžiamas {name}…"
 msgid "The VPN needs Vilna and Sandro, and Sandro is not running."
 msgstr "VPN reikia Vilna ir Sandro, o Sandro neveikia."
 
+#: src/gloxi/cli.py
+#, python-brace-format
+msgid "The internet is slow now ({speed} Mbit/s, measured today), so Gloxi will offer the better model later, on a faster network."
+msgstr "Internetas dabar lėtas ({speed} Mbit/s, išmatuota šiandien), todėl Gloxi geresnį modelį pasiūlys vėliau, greitesniame tinkle."
+
 #: src/gloxi/cli.py src/gloxi/gui/controller.py
 #, python-brace-format
 msgid "The model could not be started: {why}"
@@ -842,7 +847,7 @@ msgstr "Veiksmas"
 msgid "Denied"
 msgstr "Atmesta"
 
-#: src/gloxi/gui/cards.py
+#: src/gloxi/gui/cards.py src/gloxi/gui/window.py
 msgid "Done"
 msgstr "Atlikta"
 
@@ -875,6 +880,10 @@ msgid "It tries to give Gloxi a new role or new instructions."
 msgstr "Bando suteikti Gloxi naują vaidmenį ar naujus nurodymus."
 
 #: src/gloxi/gui/cards.py
+msgid "Set up a VPN"
+msgstr "Nustatyti VPN"
+
+#: src/gloxi/gui/cards.py
 msgid "The check on this computer found text addressed to Gloxi."
 msgstr "Patikra šiame kompiuteryje rado tekstą, skirtą Gloxi."
 
@@ -884,16 +893,16 @@ msgid "The content {what}."
 msgstr "Turinys {what}."
 
 #: src/gloxi/gui/cards.py
-msgid "Tidy up Downloads"
-msgstr "Sutvarkyti Atsisiuntimus"
-
-#: src/gloxi/gui/cards.py
-msgid "Turn on the dark theme"
-msgstr "Įjungti tamsią temą"
-
-#: src/gloxi/gui/cards.py
 msgid "What do I have today?"
 msgstr "Ką šiandien turiu?"
+
+#: src/gloxi/gui/cards.py
+msgid "What's new in my mail?"
+msgstr "Kas naujo mano pašte?"
+
+#: src/gloxi/gui/cards.py
+msgid "You said no"
+msgstr "Tu atsisakei"
 
 #: src/gloxi/gui/controller.py
 msgid "Auto"
@@ -1099,6 +1108,10 @@ msgid "Choose a folder for Gloxi"
 msgstr "Pasirinkite aplanką Gloxi"
 
 #: src/gloxi/gui/window.py
+msgid "Copy the command"
+msgstr "Kopijuoti komandą"
+
+#: src/gloxi/gui/window.py
 msgid "Ctrl + / opens this list"
 msgstr "Ctrl + / atveria šį sąrašą"
 
@@ -1187,6 +1200,10 @@ msgid "Only the new message"
 msgstr "Tik naują žinutę"
 
 #: src/gloxi/gui/window.py
+msgid "Open"
+msgstr "Atidaryti"
+
+#: src/gloxi/gui/window.py
 msgid "Otherwise it waits in the field for you to check and send"
 msgstr "Kitaip tekstas lauks lauke, kol jį patikrinsite ir išsiųsite"
 
@@ -1251,6 +1268,10 @@ msgstr "Rodyti Gloxi ir pasikalbėti apie VPN"
 #: src/gloxi/gui/window.py
 msgid "Show Gloxi, or hide it if it is in front"
 msgstr "Rodyti Gloxi arba paslėpti, jei jis priekyje"
+
+#: src/gloxi/gui/window.py
+msgid "Show in folder"
+msgstr "Rodyti aplanke"
 
 #: src/gloxi/gui/window.py
 msgid "Side panel of the desktop"
@@ -1326,8 +1347,8 @@ msgid "I have no live exchange rates in the chat, so anything I said would be a 
 msgstr "Pokalbyje neturiu dabartinių valiutų kursų, todėl bet kas, ką pasakyčiau, būtų spėjimas. Pasitikrinkite savo banke arba valiutų kursų svetainėje."
 
 #: src/gloxi/live_data.py
-msgid "I have no weather data in the chat, so anything I said would be a guess. Look at the weather card on the desktop, or at a weather service."
-msgstr "Pokalbyje neturiu orų duomenų, todėl bet kas, ką pasakyčiau, būtų spėjimas. Pažiūrėkite į orų kortelę darbalaukyje arba į orų tarnybą."
+msgid "I have no weather data in the chat, so anything I said would be a guess. Look at a weather service."
+msgstr "Pokalbyje neturiu orų duomenų, todėl bet kas, ką pasakyčiau, būtų spėjimas. Pažiūrėkite į orų tarnybą."
 
 #: src/gloxi/llm.py
 #, python-brace-format
@@ -1408,6 +1429,20 @@ msgstr "Duomenų nėra. Prieiga prie interneto šiam seansui neleidžiama."
 msgid "The internet permission was withdrawn."
 msgstr "Leidimas naudotis internetu buvo atšauktas."
 
+#: src/gloxi/netspeed.py
+msgid "About a minute or less at your speed."
+msgstr "Maždaug minutė ar mažiau jūsų greičiu."
+
+#: src/gloxi/netspeed.py
+#, python-brace-format
+msgid "About {hours} h at your speed. Consider doing this on a faster network."
+msgstr "Maždaug {hours} val. jūsų greičiu. Geriau tai daryti greitesniame tinkle."
+
+#: src/gloxi/netspeed.py
+#, python-brace-format
+msgid "About {minutes} min at your speed."
+msgstr "Maždaug {minutes} min. jūsų greičiu."
+
 #: src/gloxi/network.py
 msgid "Gloxi checks whether it may reach the internet."
 msgstr "Gloxi tikrina, ar gali jungtis prie interneto."
@@ -1452,6 +1487,141 @@ msgstr "Šią programą įjungėte Gloxi nustatymuose"
 #: src/gloxi/router.py
 msgid "Note: the cloud model changed some masked values, so they could not be put back. Check the answer before you use it."
 msgstr "Pastaba: debesies modelis pakeitė kai kurias maskuotas reikšmes, todėl jų nepavyko grąžinti. Prieš naudodami atsakymą, jį patikrinkite."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "Done: {n} files are in folders by kind. Nothing was deleted or overwritten, and you can undo this from the list of actions."
+msgstr "Atlikta: {n} failų sudėta į aplankus pagal tipą. Niekas neištrinta ir neperrašyta, o tai galima atšaukti iš veiksmų sąrašo."
+
+#: src/gloxi/tidy_flow.py
+msgid "Gloxi looks at the Downloads folder to plan how to tidy it up"
+msgstr "Gloxi žiūri į aplanką Atsisiuntimai, kad suplanuotų tvarkymą"
+
+#: src/gloxi/tidy_flow.py
+msgid "Gloxi moves the files of the Downloads folder into folders by kind"
+msgstr "Gloxi perkelia failus iš aplanko Atsisiuntimai į aplankus pagal tipą"
+
+#: src/gloxi/tidy_flow.py
+msgid "Gloxi needs the Downloads folder to tidy it up"
+msgstr "Gloxi reikia aplanko Atsisiuntimai, kad jį sutvarkytų"
+
+#: src/gloxi/tidy_flow.py
+msgid "I cannot see your Downloads folder yet. I will ask for it: if a window opens, choose the folder, and then Sandro asks you to confirm. Nothing is read before you agree."
+msgstr "Dar nematau tavo aplanko Atsisiuntimai. Paprašysiu prieigos: jei atsivers langas, pasirink aplanką, o tada Sandro paprašys tavo patvirtinimo. Kol nesutiksi, niekas neskaitoma."
+
+#: src/gloxi/tidy_flow.py
+msgid "I cannot tidy folders yet: the file tool is not ready."
+msgstr "Kol kas negaliu tvarkyti aplankų: failų įrankis nepasiruošęs."
+
+#: src/gloxi/tidy_flow.py
+msgid "I could not find your Downloads folder."
+msgstr "Neradau tavo aplanko Atsisiuntimai."
+
+#: src/gloxi/tidy_flow.py
+msgid "I could not get access to the Downloads folder. You can add it yourself with the folder button in the window title."
+msgstr "Nepavyko gauti prieigos prie aplanko Atsisiuntimai. Gali jį pridėti pats mygtuku su aplanku lango antraštėje."
+
+#: src/gloxi/tidy_flow.py
+msgid "I will ask you to confirm before anything moves."
+msgstr "Prieš ką nors perkeldamas paprašysiu patvirtinti."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "In Downloads I can sort {n} files into folders by kind: {kinds}."
+msgstr "Atsisiuntimuose galiu išrūšiuoti {n} failų į aplankus pagal tipą: {kinds}."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was changed: nobody answered the question about Downloads in time."
+msgstr "Nieko nepakeista: niekas laiku neatsakė į klausimą apie Atsisiuntimus."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was changed: the folder you chose is not the Downloads folder."
+msgstr "Nieko nepakeista: pasirinktas aplankas nėra aplankas Atsisiuntimai."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was changed: you did not give me access to the Downloads folder."
+msgstr "Nieko nepakeista: nesuteikei man prieigos prie aplanko Atsisiuntimai."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was moved, as you said."
+msgstr "Nieko neperkelta, kaip ir sakei."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was moved: nobody answered the confirmation in time."
+msgstr "Nieko neperkelta: niekas laiku neatsakė į patvirtinimą."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was moved: the file tool reported a problem."
+msgstr "Nieko neperkelta: failų įrankis pranešė apie problemą."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was moved: the security layer did not allow it."
+msgstr "Nieko neperkelta: saugumo sluoksnis neleido."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "The system still lets me see the folder you chose, although Sandro did not allow it. To take that back, run this in a terminal: {command}"
+msgstr "Sistema vis dar leidžia man matyti jūsų pasirinktą aplanką, nors Sandro to neleido. Kad tai atšauktumėte, terminale paleiskite: {command}"
+
+#: src/gloxi/tidy_flow.py
+msgid "There were more files than fit in one go: ask me again for the rest."
+msgstr "Failų buvo daugiau, nei telpa iš karto: paprašyk manęs dar kartą dėl likusių."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "These installers are old: {names}. I only sorted them into Installers and deleted nothing; if you no longer need them, tell me and I will ask you before deleting."
+msgstr "Šios diegimo programos senos: {names}. Tik išrūšiavau jas į Installers ir nieko neištryniau; jei jų nebereikia, pasakyk, ir prieš trindamas paklausiu."
+
+#: src/gloxi/tidy_flow.py
+msgid "You allowed the Downloads folder, but Sandro has to be restarted before I can use it: restart Gloxi and ask me again."
+msgstr "Leidai aplanką Atsisiuntimai, bet Sandro reikia paleisti iš naujo, kad galėčiau juo naudotis: paleisk Gloxi iš naujo ir paprašyk dar kartą."
+
+#: src/gloxi/tidy_flow.py
+msgid "Your Downloads folder is already tidy: there is nothing I would move."
+msgstr "Tavo aplankas Atsisiuntimai jau sutvarkytas: nieko neperkelčiau."
+
+#: src/gloxi/tidy_flow.py
+msgid "archives"
+msgstr "archyvai"
+
+#: src/gloxi/tidy_flow.py
+msgid "documents"
+msgstr "dokumentai"
+
+#: src/gloxi/tidy_flow.py
+msgid "identical copies"
+msgstr "identiškos kopijos"
+
+#: src/gloxi/tidy_flow.py
+msgid "images"
+msgstr "paveikslėliai"
+
+#: src/gloxi/tidy_flow.py
+msgid "installers"
+msgstr "diegimo programos"
+
+#: src/gloxi/tidy_flow.py
+msgid "music"
+msgstr "muzika"
+
+#: src/gloxi/tidy_flow.py
+msgid "videos"
+msgstr "vaizdo įrašai"
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "{n} files I do not know stay where they are."
+msgstr "{n} man nepažįstamų failų lieka savo vietoje."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "{n} files are identical copies of others: they go to the folder Duplicates, not to the bin."
+msgstr "{n} failų yra identiškos kitų kopijos: jie keliauja į aplanką Duplicates, o ne į šiukšlinę."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "{n} files changed a few minutes ago and stay where they are, in case they are still downloading: ask me again later."
+msgstr "{n} failų pasikeitė prieš kelias minutes ir lieka savo vietoje, nes gal dar siunčiami: paprašyk manęs vėliau dar kartą."
 
 #: src/gloxi/tools.py
 #, python-brace-format
@@ -1613,12 +1783,26 @@ msgid "password hidden"
 msgstr "slaptažodis paslėptas"
 
 #: src/gloxi/vpn_intro.py
+msgid "All right."
+msgstr "Gerai."
+
+#: src/gloxi/vpn_intro.py
 msgid "All right. I will ask once more in a week. You can also type /vpn any time."
 msgstr "Gerai. Paklausiu dar kartą po savaitės. Taip pat bet kada galite įvesti /vpn."
 
 #: src/gloxi/vpn_intro.py
 msgid "All right. Type /vpn when you want to go on."
 msgstr "Gerai. Kai norėsite tęsti, įveskite /vpn."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "Connect the VPN {name}"
+msgstr "Prijungti VPN {name}"
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "Connect {name}"
+msgstr "Prijungti {name}"
 
 #: src/gloxi/vpn_intro.py
 msgid "Connected"
@@ -1629,12 +1813,26 @@ msgid "Create a free Proton account (5 countries, 1 device)"
 msgstr "Sukurti nemokamą Proton paskyrą (5 šalys, 1 įrenginys)"
 
 #: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "Disconnect the VPN {name}"
+msgstr "Atjungti VPN {name}"
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "Disconnect {name}"
+msgstr "Atjungti {name}"
+
+#: src/gloxi/vpn_intro.py
 msgid "Gloxi checks whether a VPN protects this computer"
 msgstr "Gloxi tikrina, ar šį kompiuterį saugo VPN"
 
 #: src/gloxi/vpn_intro.py
 msgid "Gloxi checks whether the VPN is connected"
 msgstr "Gloxi tikrina, ar VPN prijungtas"
+
+#: src/gloxi/vpn_intro.py
+msgid "Gloxi checks which VPNs can be connected"
+msgstr "Gloxi tikrina, kuriuos VPN galima prijungti"
 
 #: src/gloxi/vpn_intro.py
 msgid "I am opening Proton's sign-up page. You can create the account with a Proton address, without another email. Then sign in in the Proton VPN app that I open next, press Connect and tell me when it is connected."
@@ -1650,8 +1848,18 @@ msgstr "Atidarau programą Proton VPN. Prisijunkite ten, ne čia: aš nematau j�
 
 #: src/gloxi/vpn_intro.py
 #, python-brace-format
+msgid "I asked for the connection, but {name} is not connected yet. Wait a few seconds and type /vpn to check."
+msgstr "Paprašiau prijungti, bet {name} dar neprijungtas. Palaukite kelias sekundes ir įveskite /vpn, kad patikrintumėte."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
 msgid "I could not continue: {why}. We can go on later: type /vpn."
 msgstr "Nepavyko tęsti: {why}. Galime tęsti vėliau: įveskite /vpn."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "I could not do that: {why}."
+msgstr "Nepavyko to padaryti: {why}."
 
 #: src/gloxi/vpn_intro.py
 msgid "I do not see a VPN connection yet. Press Connect in the app, wait a few seconds and tell me again."
@@ -1662,12 +1870,20 @@ msgid "I have a Mullvad account number or code"
 msgstr "Turiu Mullvad paskyros numerį arba kodą"
 
 #: src/gloxi/vpn_intro.py
+msgid "Nothing"
+msgstr "Nieko"
+
+#: src/gloxi/vpn_intro.py
 msgid "One more step in the Mullvad app: in its settings turn on “Auto-connect”, so the VPN comes up by itself."
 msgstr "Dar vienas žingsnis programoje Mullvad: jos nustatymuose įjunkite „Auto-connect“ (automatinis prisijungimas), kad VPN įsijungtų pats."
 
 #: src/gloxi/vpn_intro.py
 msgid "One more step in the Proton VPN app: in its settings turn on “Connect at startup”, so the VPN comes up by itself."
 msgstr "Dar vienas žingsnis programoje Proton VPN: jos nustatymuose įjunkite „Connect at startup“ (prisijungti paleidžiant), kad VPN įsijungtų pats."
+
+#: src/gloxi/vpn_intro.py
+msgid "Set up another VPN"
+msgstr "Nustatyti dar vieną VPN"
 
 #: src/gloxi/vpn_intro.py
 msgid "Sign in to Proton VPN"
@@ -1680,6 +1896,33 @@ msgstr "Paleisti Mullvad VPN ir palikti jo tarnybą įjungtą po paleidimo iš n
 #: src/gloxi/vpn_intro.py
 msgid "The VPN is connected. Shall I turn on the kill switch? Then nothing leaves this computer outside the VPN: if the VPN drops, the internet stops until it is back. Turning it off later always asks you first."
 msgstr "VPN prijungtas. Ar įjungti avarinį jungiklį? Tada niekas neišeis iš šio kompiuterio aplenkiant VPN: jei VPN nutrūks, internetas sustos, kol jis grįš. Prieš išjungiant vėliau visada pirmiausia paklausiu jūsų."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "The VPN {name} is connected."
+msgstr "VPN {name} prijungtas."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "The VPN {name} is disconnected."
+msgstr "VPN {name} atjungtas."
+
+#: src/gloxi/vpn_intro.py
+msgid "The kill switch is off."
+msgstr "Avarinis išjungiklis išjungtas."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "The kill switch is on and blocks a new connection to {name}. Ask me to turn the kill switch off first, then connect again, or connect from the Mullvad app."
+msgstr "Avarinis išjungiklis įjungtas ir blokuoja naują ryšį su {name}. Paprašykite manęs jį pirmiausia išjungti, tada prisijunkite iš naujo arba prisijunkite per Mullvad programą."
+
+#: src/gloxi/vpn_intro.py
+msgid "The kill switch is on, but there is no VPN on this computer that I can connect. Add one in the Proton VPN or Mullvad app, or as a WireGuard connection in the network settings, and type /vpn again."
+msgstr "Avarinis išjungiklis įjungtas, bet šiame kompiuteryje nėra VPN, kurį galėčiau prijungti. Pridėkite jį Proton VPN ar Mullvad programoje arba kaip WireGuard ryšį tinklo nustatymuose ir vėl įveskite /vpn."
+
+#: src/gloxi/vpn_intro.py
+msgid "The kill switch is on, so the internet stays blocked until a VPN is connected again. To use the internet without a VPN, ask me to turn the kill switch off."
+msgstr "Avarinis išjungiklis įjungtas, todėl internetas lieka užblokuotas, kol VPN vėl bus prijungtas. Norėdami naudotis internetu be VPN, paprašykite manęs išjungti avarinį išjungiklį."
 
 #: src/gloxi/vpn_intro.py
 msgid "The kill switch is on."
@@ -1708,3 +1951,13 @@ msgstr "Tai pasirinkote diegdami Vilna."
 #: src/gloxi/vpn_intro.py
 msgid "Your connection is already protected: Vilna encrypts DNS, so the network you are on does not see which sites you look up. Do you want even more protection with a VPN? It also hides the rest of your traffic from that network (a cafe, a hotel) and your address from websites. The VPN provider sees where you go, so I only suggest proven ones."
 msgstr "Jūsų ryšys jau apsaugotas: Vilna šifruoja DNS, todėl tinklas, kuriame esate, nemato, kokių svetainių ieškote. Norite dar daugiau apsaugos su VPN? Jis nuo to tinklo (kavinės, viešbučio) paslepia ir likusį srautą, o jūsų adresą – nuo svetainių. VPN teikėjas mato, kur lankotės, todėl siūlau tik patikrintus."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "{name}: connected"
+msgstr "{name}: prijungtas"
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "{name}: not connected"
+msgstr "{name}: neprijungtas"

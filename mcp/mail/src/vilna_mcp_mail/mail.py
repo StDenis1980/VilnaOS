@@ -55,6 +55,9 @@ _MESSAGE_ID = re.compile(r"^<[^<>\s]{1,994}>$")
 # Message ids of drafts this server wrote (make_msgid with idstring "gloxi"):
 # only these may be removed again by ``restore``.
 _OWN_DRAFT_ID = re.compile(r"^<[^<>@\s]+\.gloxi@[^<>\s]+>$")
+# Any ordinary Message-ID: restore finds a moved message by it, and quotes it in a search.
+_OWN_MESSAGE_ID = re.compile(r'^<[^<>\s"\\]{1,200}>$')
+_MOVE_ROLES = ("archive", "trash", "junk")
 # AI Act, Art. 50(2): what Gloxi writes is marked, machine-readably, as made
 # by an AI (ADR 0033, Denys's decision of 2026-11-26). The person does not see
 # these in their mail program; a recipient may, in the raw message. The
@@ -157,6 +160,20 @@ class Store(Protocol):
 
     def send(self, account: Account, raw: bytes, recipients: list[str]) -> list[str]:
         """Send; returns the recipients the server refused while taking the others."""
+        ...
+
+    def move(self, account: Account, folder: str, uid: int, target: str) -> bool:
+        """Move one message to an existing folder; False if it is gone."""
+        ...
+
+    def move_by_id(self, account: Account, folder: str, message_id: str, target: str) -> bool:
+        """Move the message with that Message-ID (undo of ``move``); False if not there."""
+        ...
+
+    def mark(
+        self, account: Account, folder: str, uid: int, seen: bool | None, flagged: bool | None
+    ) -> bool:
+        """Set the read and flagged marks the caller names; False if the message is gone."""
         ...
 
 
@@ -721,10 +738,125 @@ class Mailbox:
         except MailError:
             return False  # sent all the same; the draft stays
 
-    def restore(self, account: Any = None, folder: Any = None, message_id: Any = None) -> dict:
-        """Undo ``save_draft``: remove that draft again, and only a draft Gloxi wrote."""
+    def _target(self, a: Account, to: Any, source: str) -> str:
+        """The folder ``to`` names: a role (archive, trash, junk) or a folder of the account."""
+        if not isinstance(to, str) or not to.strip():
+            raise MailError("'to' is archive, trash, junk or a folder from list_folders")
+        want = to.strip()
+        folders = self.store.folders(a)
+        found = next((f for f in folders if f.role == want.lower() and f.role in _MOVE_ROLES), None)
+        found = found or next((f for f in folders if f.name == want), None)
+        if found is None:
+            raise MailError(f"there is no folder {want!r} to move to; see list_folders")
+        if found.role in ("drafts", "sent"):
+            raise MailError("mail is not moved into Drafts or Sent")
+        if found.name == source:
+            raise MailError("the message is already in that folder")
+        return found.name
+
+    def move_message(
+        self,
+        uid: Any,
+        to: Any = None,
+        account: Any = None,
+        folder: Any = None,
+        label: Any = None,  # for the person's window only; the server does not use it
+    ) -> dict:
+        """Move one message (archive, bin, spam or a folder). Never deletes: undo is restore."""
+        a = self.account(account, required=True)
+        if not isinstance(uid, int) or isinstance(uid, bool) or not 1 <= uid < 2**32:
+            raise MailError("'uid' is a message's uid from list_messages")
+        source = _folder(folder)
+        got = self.store.summaries(a, source, [uid])
+        if not got:
+            raise MailError(f"there is no message {uid} in {source}")
+        message_id = header(parse_headers(got[0].headers), "Message-ID")
+        if not _OWN_MESSAGE_ID.fullmatch(message_id):
+            raise MailError("this message has no usable Message-ID, so it would not be undoable")
+        target = self._target(a, to, source)
+        if not self.store.move(a, source, uid, target):
+            raise MailError(f"there is no message {uid} in {source}")
+        return {
+            "account": a.email,
+            "moved": True,
+            "from": source,
+            "to": target,
+            "message_id": message_id,
+            "undo_arguments": {
+                "account": a.email,
+                "folder": target,
+                "message_id": message_id,
+                "to": source,
+            },
+        }
+
+    def mark_message(
+        self,
+        uid: Any,
+        account: Any = None,
+        folder: Any = None,
+        read: Any = None,
+        flagged: Any = None,
+        label: Any = None,  # for the person's window only; the server does not use it
+    ) -> dict:
+        """Mark one message read/unread and/or starred. Undo: the same call with the old marks."""
+        a = self.account(account, required=True)
+        if not isinstance(uid, int) or isinstance(uid, bool) or not 1 <= uid < 2**32:
+            raise MailError("'uid' is a message's uid from list_messages")
+        if read is None and flagged is None:
+            raise MailError("say what to mark: 'read' and/or 'flagged'")
+        name = _folder(folder)
+        before = self.store.summaries(a, name, [uid])
+        if not before:
+            raise MailError(f"there is no message {uid} in {name}")
+        if not self.store.mark(a, name, uid, read, flagged):
+            raise MailError(f"there is no message {uid} in {name}")
+        was = {"read": before[0].seen, "flagged": before[0].flagged}
+        undo = {"account": a.email, "folder": name, "uid": uid}
+        if read is not None:
+            undo["read"] = was["read"]
+        if flagged is not None:
+            undo["flagged"] = was["flagged"]
+        return {
+            "account": a.email,
+            "marked": True,
+            "folder": name,
+            "uid": uid,
+            "undo_arguments": undo,
+        }
+
+    def restore(
+        self,
+        account: Any = None,
+        folder: Any = None,
+        message_id: Any = None,
+        to: Any = None,
+        uid: Any = None,
+        read: Any = None,
+        flagged: Any = None,
+    ) -> dict:
+        """Sandro's one undo for this server. By what it is given it removes a draft that
+        ``save_draft`` wrote, puts back a message ``move_message`` moved (``to``: where it
+        was), or puts a message's read/flagged marks back (``uid``)."""
         a = self.account(account, required=True)
         name = _folder(folder)
+        if uid is not None:
+            if not isinstance(uid, int) or isinstance(uid, bool) or not 1 <= uid < 2**32:
+                raise MailError("'uid' is a message's uid from list_messages")
+            for key, v in (("read", read), ("flagged", flagged)):
+                if v is not None and not isinstance(v, bool):
+                    raise MailError(f"'{key}' is true or false")
+            if read is None and flagged is None:
+                raise MailError("say which marks to put back")
+            if not self.store.mark(a, name, uid, read, flagged):
+                raise MailError(f"there is no message {uid} in {name}")
+            return {"account": a.email, "folder": name, "marked": True}
+        if to is not None:
+            if not isinstance(message_id, str) or not _OWN_MESSAGE_ID.fullmatch(message_id):
+                raise MailError("restore needs the message_id move_message gave")
+            target = self._target(a, to, name)
+            moved = self.store.move_by_id(a, name, message_id, target)
+            return {"account": a.email, "folder": target, "moved_back": moved}
         if not isinstance(message_id, str) or not _OWN_DRAFT_ID.fullmatch(message_id):
             raise MailError("restore only removes a draft that save_draft wrote")
         removed = self.store.remove_draft(a, name, message_id)
@@ -748,12 +880,19 @@ class MemoryStore:
         self.roles: dict[str, dict[str, str]] = {}
         self.outbox: list[tuple[str, bytes, list[str]]] = []  # what "send" got
         for a in self._accounts:
-            self.boxes[a.email] = {"INBOX": [], "Sent": [], "Drafts": [], "Trash": []}
+            self.boxes[a.email] = {
+                "INBOX": [],
+                "Sent": [],
+                "Drafts": [],
+                "Trash": [],
+                "Archive": [],
+            }
             self.roles[a.email] = {
                 "INBOX": "inbox",
                 "Sent": "sent",
                 "Drafts": "drafts",
                 "Trash": "trash",
+                "Archive": "archive",
             }
 
     def add(self, account: str, folder: str, raw: bytes, seen: bool = False) -> int:
@@ -848,6 +987,43 @@ class MemoryStore:
                 box.remove(m)
                 return True
         return False
+
+    def _find(self, account: Account, folder: str, uid: int) -> _Stored | None:
+        return next((m for m in self._box(account, folder) if m.uid == uid), None)
+
+    def _put(self, account: Account, target: str, m: _Stored) -> None:
+        box = self._box(account, target)
+        uid = max((x.uid for x in box), default=0) + 1
+        box.append(_Stored(uid, m.raw, set(m.flags)))
+
+    def move(self, account: Account, folder: str, uid: int, target: str) -> bool:
+        m = self._find(account, folder, uid)
+        if m is None:
+            return False
+        self._put(account, target, m)
+        self._box(account, folder).remove(m)
+        return True
+
+    def move_by_id(self, account: Account, folder: str, message_id: str, target: str) -> bool:
+        for m in reversed(list(self._box(account, folder))):  # the newest copy only
+            if header(parse_headers(m.raw), "Message-ID") == message_id:
+                self._put(account, target, m)
+                self._box(account, folder).remove(m)
+                return True
+        return False
+
+    def mark(
+        self, account: Account, folder: str, uid: int, seen: bool | None, flagged: bool | None
+    ) -> bool:
+        m = self._find(account, folder, uid)
+        if m is None:
+            return False
+        for flag, on in (("\\Seen", seen), ("\\Flagged", flagged)):
+            if on is True:
+                m.flags.add(flag)
+            elif on is False:
+                m.flags.discard(flag)
+        return True
 
     def send(self, account: Account, raw: bytes, recipients: list[str]) -> list[str]:
         self.outbox.append((account.email, raw, recipients))

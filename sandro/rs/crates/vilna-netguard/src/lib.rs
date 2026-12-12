@@ -27,3 +27,4 @@ pub mod endpoints;
 pub mod portal_dns;
 pub mod ruleset;
 pub mod state;
+pub mod tunnels;

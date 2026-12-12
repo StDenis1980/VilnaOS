@@ -92,11 +92,12 @@ impl Units {
             let unit = launch.program.as_str();
             let short = unit.trim_start_matches("vilna-mcp-");
             // A program from Flatpak gets only its folders, one per line (ext.rs).
+            let all_roots = config.all_roots();
             let args = if launch.flatpak.is_some() {
-                let roots = &config.allowed_roots;
+                let roots = &all_roots;
                 (!roots.is_empty()).then(|| roots.iter().map(|r| r.display().to_string()).collect())
             } else {
-                mcp::launch_args(launch, &backups, &config.allowed_roots)
+                mcp::launch_args(launch, &backups, &all_roots)
             };
             let started = match args {
                 None => Err("no allowed folders".to_owned()),

@@ -131,6 +131,21 @@ class Config:
     def grants_path(self) -> Path:
         return self.state_dir / "permissions.json"
 
+    @property
+    def folders_path(self) -> Path:
+        """Folders the person let Gloxi use on request (``sandro.allow_folder``)."""
+        return self.state_dir / "folders.json"
+
+    def all_roots(self) -> tuple[Path, ...]:
+        """``allowed_roots`` and the folders the person added later, each once."""
+        from sandro.folders import FolderStore
+
+        roots = list(self.allowed_roots)
+        for folder in FolderStore(self.folders_path).folders():
+            if folder not in roots:
+                roots.append(folder)
+        return tuple(roots)
+
 
 def default_config_path() -> Path:
     return moved_from_old_name(_xdg("XDG_CONFIG_HOME", ".config") / "sandro") / "config.toml"

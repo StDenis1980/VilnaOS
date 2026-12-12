@@ -111,7 +111,6 @@ LEGACY_MISSING: frozenset[tuple[str, str]] = frozenset(
         ("org.vilna.mcp.portals", "revoke"),
         ("org.vilna.mcp.portals", "grant"),
         ("org.vilna.mcp.portals", "restore"),
-        ("org.vilna.mcp.vpn", ""),
         ("org.vilna.mcp.vpn", "status"),
         ("org.vilna.mcp.vpn", "killswitch_on"),
         ("org.vilna.mcp.vpn", "killswitch_off"),
@@ -133,6 +132,7 @@ LEGACY_MISSING: frozenset[tuple[str, str]] = frozenset(
         ("org.vilna.mcp.settings", "set_sound"),
         ("org.vilna.mcp.settings", "restore"),
         ("org.vilna.mcp.system", "restore"),
+        ("org.vilna.mcp.reminders", "restore"),
     }
 )
 

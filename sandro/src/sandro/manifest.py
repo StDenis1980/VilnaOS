@@ -63,6 +63,7 @@ _OPERATION_KEYS = {
     "reversible",
     "returns_external",
     "egress",
+    "show_arguments",
     "resource_args",
     "command_arg",
     "command_key",
@@ -132,6 +133,9 @@ class Operation:
     returns_external: bool = False
     # Data leaves the device (network, cloud, another person).
     egress: bool = False
+    # The confirmation window lists the call's arguments, not only the summary: for a
+    # change the person cannot judge without seeing which item it is about.
+    show_arguments: bool = False
     # Arguments that name files: each must be one of the request's declared
     # resources, so the model cannot declare one path and touch another.
     resource_args: tuple[str, ...] = ()
@@ -269,7 +273,7 @@ def parse_manifest(data: Mapping[str, Any], source: str = "<manifest>") -> Manif
             except ValueError as e:
                 raise ManifestError(f"{where}: {e}") from None
         flags = {}
-        for key in ("undoable", "reversible", "returns_external", "egress"):
+        for key in ("undoable", "reversible", "returns_external", "egress", "show_arguments"):
             value = op.get(key, False)
             if not isinstance(value, bool):
                 raise ManifestError(f"{where}: '{key}' must be true or false")

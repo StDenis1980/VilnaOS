@@ -63,3 +63,73 @@ def test_a_weak_match_gives_no_help_unless_the_message_names_vilna():
     assert help_inject.relevant("How do I roll back an update in Vilna?", [weak])
     assert help_inject.passages("", chunks=chunks) == []
     assert help_inject.for_message("good morning", chunks=chunks) is None
+
+
+def test_help_in_a_request_asks_to_explain_and_answer_in_the_questions_language(monkeypatch):
+    from gloxi import chat
+
+    monkeypatch.setattr(help_inject, "for_message", lambda text, lang=None, chunks=None: "<help/>")
+    out = chat.extras("Як змінити тему на темну?", help_mode="inline")
+    assert out.startswith("\n\n<help/>")
+    assert "explain the steps" in out and "language of the question" in out
+    # Without help in the request there is nothing to explain from.
+    monkeypatch.setattr(help_inject, "for_message", lambda text, lang=None, chunks=None: None)
+    assert "explain the steps" not in chat.extras("Привіт", help_mode="inline")
+
+
+def test_a_request_to_do_something_is_not_told_to_explain_instead(monkeypatch):
+    # VM 9.12: with help found, "List the files in my Documents folder" was explained, not done.
+    from gloxi import chat
+
+    monkeypatch.setattr(help_inject, "for_message", lambda text, lang=None, chunks=None: "<help/>")
+    # English and Spanish plain orders get no help block at all (is_plain_order).
+    for request in ("Створи файл notes.txt", "Зроби темну тему, Gloxi?"):
+        out = chat.extras(request, help_mode="inline")
+        assert "<help/>" in out and "language of the question" in out
+        assert "explain the steps" not in out and "do not do it yourself" not in out
+    for question in (
+        "How do I switch to the dark theme?",
+        "Що таке Sandro?",
+        "¿Cómo cambio el tema?",
+        "Wie ändere ich das Thema?",
+        "Com puc canviar el tema?",
+    ):
+        assert "explain the steps" in chat.extras(question, help_mode="inline"), question
+
+
+def test_how_to_the_dark_theme_gets_help_in_english_and_spanish():
+    # VM 10.12: the help existed only in Ukrainian, so "¿Cómo activo el tema oscuro?" got
+    # no help block (and so no "explain, don't do") and the theme was switched.
+    for question, lang in (
+        ("How do I turn on dark mode?", "en"),
+        ("¿Cómo activo el tema oscuro?", "es"),
+        ("Як увімкнути темну тему?", "uk"),
+    ):
+        found = help_inject.for_message(question, lang)
+        assert found and "help-vilna" in found, question
+
+
+def test_a_polite_request_in_english_or_spanish_gets_no_help_block(monkeypatch):
+    # KLX 10.12: with the help in the prompt, "Can you switch to the dark theme?" was
+    # answered "yes, I can" and not done.
+    from gloxi import chat
+
+    monkeypatch.setattr(help_inject, "for_message", lambda text, lang=None, chunks=None: "<help/>")
+    for request in ("Can you switch to the dark theme?", "¿Puedes poner el tema oscuro?"):
+        assert "<help/>" not in chat.extras(request, help_mode="inline"), request
+    assert "<help/>" in chat.extras("How do I turn on dark mode?", help_mode="inline")
+
+
+def test_a_plain_english_or_spanish_order_gets_no_help_block(monkeypatch):
+    # KLX 10.12: "Turn on dark mode" with help in the prompt was done 1 time of 3.
+    from gloxi import chat
+
+    monkeypatch.setattr(help_inject, "for_message", lambda text, lang=None, chunks=None: "<help/>")
+    for order in ("Turn on dark mode", "Activa el tema oscuro"):
+        assert "<help/>" not in chat.extras(order, help_mode="inline"), order
+    for question in (
+        "Does Gloxi work offline?",
+        "How do I turn on dark mode?",
+        "Увімкни темну тему",
+    ):
+        assert "<help/>" in chat.extras(question, help_mode="inline"), question

@@ -29,7 +29,7 @@ from pathlib import Path
 from typing import Any
 
 GENESIS = "0" * 64
-KINDS = {"start", "request", "decision", "result", "grant", "program", "keros_model"}
+KINDS = {"start", "request", "decision", "result", "grant", "program", "folder", "keros_model"}
 
 
 class JournalError(Exception):

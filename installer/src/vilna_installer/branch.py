@@ -9,17 +9,22 @@ the end of the branch.
 
 Two layers can be replaced without touching the window:
 
-- the drawing: until the designer's animation arrives this module draws
-  an abstract branch in code. If ``data/branch/light/`` and
-  ``data/branch/dark/`` (or ``data/branch/`` for both styles) hold
-  numbered PNG frames (``branch-01.png`` …), the window shows the frame
-  for the current percent instead, scaled to fit;
+- the drawing: ``data/branch/light/`` and ``data/branch/dark/`` hold
+  Dmytro Sizmin's 60 numbered PNG frames (``branch-01.png`` …, wave 4).
+  The window shows the frame for the current percent, scaled to fit:
+  frame = 1 + round(percent / 100 × 59). Each frame is a finished
+  picture; the kingfisher flies in at 86–96 % and sits on the branch from
+  97 %, so the last frame is also the picture of «Done». Without frames
+  (the next release has not made them yet) this module draws an abstract
+  branch in code;
 - the release layer (``release.py``): the sign and the name of the
-  current release.
+  current release. It is drawn over the branch only when the frames are
+  missing; the frames carry the bird themselves.
 
 With animations turned off (Settings → Accessibility → Reduce
-animation, ``gtk-enable-animations``) the picture jumps to each new
-percent instead of growing smoothly.
+animation, ``gtk-enable-animations``) the picture shows the finished
+last frame instead of growing (the designer's rule); the drawn branch
+jumps to each new percent.
 """
 
 from __future__ import annotations
@@ -102,8 +107,8 @@ def opened(at: float, grown: float, span: float = 0.06) -> float:
 class Branch(Gtk.DrawingArea):
     def __init__(self) -> None:
         super().__init__(accessible_role=Gtk.AccessibleRole.PRESENTATION)
-        self.set_content_height(150)
-        self.set_content_width(480)
+        self.set_content_height(240)
+        self.set_content_width(640)
         self.set_hexpand(True)
         self.target = 0.0  # the engine's fraction
         self.shown = 0.0  # what is drawn now
@@ -189,8 +194,8 @@ class Branch(Gtk.DrawingArea):
         dark = Adw.StyleManager.get_default().get_dark()
         if self.frames_for(dark):
             self._draw_frame(cr, width, height, self.frames_for(dark))
-        else:
-            self._draw_branch(cr, width, height, dark)
+            return  # the kingfisher of the last frame is the sign of the release
+        self._draw_branch(cr, width, height, dark)
         if self.mark_alpha > 0:
             self._draw_mark(cr, width, height, dark)
 
@@ -199,9 +204,15 @@ class Branch(Gtk.DrawingArea):
         scale = min(width / 1000, height / 300)
         return scale, (width - 1000 * scale) / 2, (height - 300 * scale) / 2
 
+    def frame_index(self, count: int) -> int:
+        """Which of ``count`` frames shows now: by the percent; with animations
+        turned off the finished last one, not the growing one (the designer's rule)."""
+        if not self.animate:
+            return count - 1
+        return round(self.shown * (count - 1))
+
     def _draw_frame(self, cr, width: int, height: int, frames: list) -> None:
-        index = round(self.shown * (len(frames) - 1))
-        pixbuf = frames[index]
+        pixbuf = frames[self.frame_index(len(frames))]
         fw, fh = pixbuf.get_width(), pixbuf.get_height()
         scale = min(width / fw, height / fh)
         cr.save()

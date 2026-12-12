@@ -46,7 +46,7 @@ class RecordingView:
 
 
 # Gloxi's first answer in a conversation starts by saying it is an AI (ADR 0033).
-FIRST = ai_notice.notice() + "\n\n"
+FIRST = ai_notice.notice("привіт") + "\n\n"  # the notice follows the language of the message
 
 
 def sync(job):
@@ -192,6 +192,26 @@ def test_vpn_talk_after_the_backup_talk(tmp_path):
     assert server.requests == []
 
 
+def test_vpn_command_connects_a_vpn_that_is_set_up(tmp_path):
+    from test_vpn_intro import FakeSandro as FakeVpn
+
+    from gloxi.vpn_intro import VpnIntro
+
+    server = FakeLlamaServer()
+    view = RecordingView()
+    sandro = FakeVpn(profiles={"home": False})
+    vpn = VpnIntro(sandro, path=tmp_path / "vpn.json")
+    controller = ChatController(make_conversation(server), view, runner=sync, vpn=vpn)
+    # /vpn (also the start-screen hint and `gloxi-gtk --vpn`) lists the VPN first...
+    assert controller.submit("/vpn")
+    assert "home: not connected" in view.answer()
+    assert controller.submit("1")
+    # ...and the next line is the choice, not a question for the model
+    assert sandro.profiles == {"home": True}
+    assert "The VPN home is connected." in view.answer()
+    assert server.requests == []
+
+
 def test_a_vpn_chosen_in_the_installer_comes_before_the_backup_talk(tmp_path):
     from test_backup_intro import FakeSandro
     from test_vpn_intro import FakeSandro as FakeVpn
@@ -310,6 +330,18 @@ def test_model_setup_downloads_after_yes_and_starts(tmp_path):
     assert setup.engine is None
 
 
+def test_model_is_warmed_as_soon_as_it_runs_and_not_when_declined(tmp_path):
+    warmed = []
+    setup, _view = _setup(tmp_path, True, [])
+    setup.on_started = lambda: warmed.append(setup.engine.running)
+    setup.begin()
+    assert warmed == [True]  # the engine already runs when the warm-up is asked
+    setup, _view = _setup(tmp_path, False, [])
+    setup.on_started = lambda: warmed.append("declined")
+    setup.begin()
+    assert warmed == [True]
+
+
 def test_model_switcher_choices():
     from gloxi.gui.controller import current_choice, model_choices
 
@@ -422,9 +454,23 @@ def test_without_a_model_the_answer_says_why_after_a_no():
 
     ctl, view, _ = make(Down())
     ctl.submit("hola")
-    plain = [e[1] for e in view.events if e[0] == "error"]
+    assert [e for e in view.events if e[0] == "error"]
+    assert "no language model" not in view.answer()
     ctl.model_declined = lambda: True
     ctl.submit("hola")
-    declined = [e[1] for e in view.events if e[0] == "error"][len(plain) :]
-    assert plain and declined and plain[0] != declined[0]
-    assert "no language model" in declined[0]
+    # Said in the chat itself, not in a toast that disappears.
+    assert "no language model" in view.answer()
+
+
+def test_the_speed_test_waits_until_the_model_is_idle(tmp_path, monkeypatch):
+    from gloxi import upgrade
+
+    busy = [True, True, False]
+    seen = []
+    setup, _view = _setup(tmp_path, True, [])
+    monkeypatch.setattr("gloxi.gui.controller.time.sleep", lambda s: seen.append(s))
+    setup.model_busy = lambda: busy.pop(0) if busy else False
+    monkeypatch.setattr(upgrade, "needs_test", lambda p, ram: True)
+    monkeypatch.setattr(setup, "measure", lambda url: (_ for _ in ()).throw(ValueError("x")))
+    setup.begin()
+    assert busy == []  # it asked until the model was free, then ran the test

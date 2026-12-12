@@ -24,7 +24,7 @@
 
 | Компонент | Версія на 23.11.2026 | Для альфи |
 | --- | --- | --- |
-| Gloxi: системний сервіс, панель, гаряча клавіша; gloxi-session | 0.2.0~a1 | входить |
+| Gloxi: системний сервіс, панель, гаряча клавіша; gloxi-session | 0.2.0 | входить |
 | Модель Qwen3 4B Q4_K_M в образі; Ministral 3 8B від 16 ГБ — завантаженням | vilna-model-default 2025.04 | входить |
 | Шлюз приватності | 0.1.0~dev0 | входить |
 | MCP: файли, копії, налаштування, календар із записом, пошта (надсилання R4), стільниця, програми | 0.1.0~dev0 | входить; календар і пошта — перевірка у VM (№27, №28) |
@@ -49,9 +49,9 @@
 
 | Програма | Звідки | Для альфи |
 | --- | --- | --- |
-| Firefox, Text Editor, Loupe, Calculator, Clocks, Weather, KeePassXC | Flathub | входить |
+| Firefox, Text Editor, Loupe, Calculator, Clocks, Weather, Maps, KeePassXC | Flathub | входить |
 | Tinta Texto, Calculo, Presenta, PDF, Correo | сховище Flatpak Vilna ([`../image/tinta-bundles.toml`](../image/tinta-bundles.toml)) | входить остаточно |
-| «Рекомендовано Vilna» (114 програм, до 12 на розділ) | Flathub і сховище Vilna | входить |
+| «Рекомендовано Vilna» (115 програм, до 12 на розділ) | Flathub і сховище Vilna | входить |
 | Vilna Chat, сервер копій у Vilna хмара | — | не входить (рішення 9.11.2026) |
 
 ## Tinta: що зробити до альфи

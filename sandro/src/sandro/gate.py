@@ -15,7 +15,9 @@ Every failure along the way is a denial, never an allowance.
 
 from __future__ import annotations
 
+import contextlib
 import json
+import os
 import posixpath
 import secrets
 import threading
@@ -24,8 +26,9 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
-from sandro.config import Config
+from sandro.config import Config, ConfigError, default_config_path, runtime_dir
 from sandro.confirm import Answer, Confirmer, Question, choices_for
+from sandro.folders import FolderStore, release_portal, vet_folder
 from sandro.grants import GrantStore
 from sandro.i18n import _
 from sandro.keros import scan
@@ -33,7 +36,7 @@ from sandro.keros_model import ModelCheck
 from sandro.manifest import ManifestRegistry, Operation
 from sandro.mitos import Journal, JournalError, digest, read_records, verify
 from sandro.pins import PinStore
-from sandro.policy import Assessment, SessionState, assess
+from sandro.policy import Assessment, SessionState, assess, resolve_path
 from sandro.programs import ProgramStore
 from sandro.request import ActionRequest, RequestError, parse_request
 from sandro.risk import Level
@@ -153,6 +156,12 @@ def new_action_id() -> str:
     return f"{int(time.time() * 1000):013x}{secrets.token_hex(6)}"
 
 
+def containing_root_of(folder: Path, root: Path) -> bool:
+    """Whether ``folder`` is ``root`` or inside it, symbolic links followed."""
+    real, real_root = resolve_path(str(folder)), resolve_path(str(root))
+    return real == real_root or real.is_relative_to(real_root)
+
+
 class Gate:
     def __init__(
         self,
@@ -173,6 +182,7 @@ class Gate:
         self.confirmer = confirmer
         self.pins = PinStore(config.state_dir / "tool-pins.json")
         self.programs = ProgramStore(config.state_dir / "programs.json")
+        self.folders = FolderStore(config.folders_path)
         # One question on screen at a time.
         self._ask_lock = threading.Lock()
         # Undos that are running now, by the id of the action they undo.
@@ -306,6 +316,60 @@ class Gate:
             "restart_needed": on and not running,
         }
 
+    def allow_folder(self, path: str, reason: str) -> dict[str, Any]:
+        """``sandro.allow_folder``: Gloxi asks to work in one more folder.
+
+        Sandro vets the folder, then asks the person in its own window (R2, only
+        "yes" or "no"); the model cannot answer for them. A "yes" is kept in
+        ``folders.json`` and counts from the next start of the tools
+        (``restart_needed``). Raises ValueError (``FolderRefused``) for a folder
+        that is never offered, such as the home itself or a hidden folder in it.
+        """
+        protected = [self.config.state_dir, default_config_path().parent]
+        with contextlib.suppress(ConfigError):
+            protected.append(runtime_dir())
+        folder = vet_folder(path, home=Path.home(), protected=protected)
+        if any(containing_root_of(folder, root) for root in self.config.all_roots()):
+            return {"path": str(folder), "code": "done", "already": True, "restart_needed": False}
+        question = Question(
+            summary=_("Let Gloxi work in the folder {folder}").format(folder=folder.name or folder),
+            reason=reason,
+            tool="org.vilna.mcp.files",
+            operation="allow_folder",
+            resources=(folder.as_uri(),),
+            level=Level.R2,
+            undoable=True,
+            raises=(),
+            taint_sources=(),
+            choices=(Answer.ONCE,),
+        )
+        with self._ask_lock:
+            try:
+                answer = self.confirmer.ask(question, self.config.confirm_timeout)
+            except Exception:  # a broken dialog is a "no"
+                answer = Answer.DENY
+        if answer is Answer.TIMED_OUT:
+            return {"path": str(folder), "code": "denied_timeout", "restart_needed": False}
+        if answer is not Answer.ONCE:
+            return {"path": str(folder), "code": "denied_user", "restart_needed": False}
+        self.journal.append("folder", {"folder": str(folder), "allowed": True})
+        self.folders.add(folder)
+        return {"path": str(folder), "code": "done", "already": False, "restart_needed": True}
+
+    def release_folder(self, path: str) -> dict[str, Any]:
+        """``sandro.release_folder``: forget a folder and take the portal's access back.
+
+        Only ever lessens what Gloxi can reach, so it needs no question. The portal
+        part is for a sandboxed Gloxi, which cannot take back its own access.
+        """
+        if not path or len(path) > 4096 or not os.path.isabs(path) or "\0" in path:
+            raise ValueError("'path' must be an absolute folder")
+        forgotten = self.folders.remove(Path(path))
+        released = release_portal(path)
+        if forgotten:
+            self.journal.append("folder", {"folder": path, "allowed": False})
+        return {"path": path, "forgotten": forgotten, "portal_released": released}
+
     def handle(self, request: ActionRequest, session: SessionState) -> Outcome:
         action_id = new_action_id()
         try:
@@ -348,7 +412,7 @@ class Gate:
             request,
             manifest,
             session,
-            allowed_roots=self.config.allowed_roots,
+            allowed_roots=self.config.all_roots(),
             bulk_threshold=self.config.bulk_threshold,
             annotations=annotations,
             read_files=self.config.read_files,
@@ -480,7 +544,7 @@ class Gate:
             raises=a.raises,
             taint_sources=tuple(session.taint_sources),
             choices=(Answer.ONCE,) if exact else choices_for(a.level, a.in_bounds),
-            content=dict(request.arguments) if exact else None,
+            content=dict(request.arguments) if exact or a.operation.show_arguments else None,
         )
         with self._ask_lock:
             started = time.monotonic()

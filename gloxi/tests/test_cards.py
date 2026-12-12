@@ -181,3 +181,21 @@ def test_switcher_icon_follows_the_tag():
     assert switcher.icon("cloud") == "vilna-cloud-symbolic"
     assert switcher.icon("auto") == "vilna-model-symbolic"
     assert switcher.icon("strange") == switcher.icon("local")
+
+
+def test_sandros_english_refusal_is_shown_in_the_interface_language(monkeypatch):
+    import gettext
+
+    from gloxi import i18n
+    from gloxi.gui import cards
+
+    uk = gettext.translation(i18n.DOMAIN, str(i18n.LOCALE_DIR), languages=["uk"])
+    monkeypatch.setattr(cards, "_", uk.gettext)
+    card = {
+        "program": "files",
+        "operation": "move",
+        "status": "denied",
+        "message": "the user said no",
+    }
+    assert cards.card_view(card).detail not in ("", "the user said no", "You said no")
+    assert cards.card_view({**card, "message": "something else"}).detail == "something else"

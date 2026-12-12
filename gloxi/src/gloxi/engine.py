@@ -421,14 +421,22 @@ class Engine:
                 return
             # Run from the server's own folder: llama.cpp also loads backends
             # from the working directory, which must not be the person's.
-            self._proc = subprocess.Popen(
-                [*self.argv, "--api-key-file", str(key_path)],
-                cwd=Path(self.argv[0]).resolve().parent,
-                stdin=subprocess.DEVNULL,
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-                start_new_session=True,
-            )
+            # GLOXI_ENGINE_LOG=<file>: keep the server's messages there, to find
+            # out why a first question waits (a VM check). Off by default.
+            log_path = os.environ.get("GLOXI_ENGINE_LOG")
+            log = open(log_path, "ab") if log_path else subprocess.DEVNULL  # noqa: SIM115
+            try:
+                self._proc = subprocess.Popen(
+                    [*self.argv, "--api-key-file", str(key_path)],
+                    cwd=Path(self.argv[0]).resolve().parent,
+                    stdin=subprocess.DEVNULL,
+                    stdout=log,
+                    stderr=log,
+                    start_new_session=True,
+                )
+            finally:
+                if log_path:
+                    log.close()
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
             if self._proc.poll() is not None:

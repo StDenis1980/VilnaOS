@@ -89,8 +89,14 @@ description = "Show a desktop notification from Gloxi (plain text, no links or b
 ['org.vilna.mcp.mail'.operations.list_messages]
 description = "The newest messages in a folder: sender, subject, date, unread or not. Reading does not mark them read."
 
+['org.vilna.mcp.mail'.operations.mark_message]
+description = "Mark one message read or unread, starred or not."
+
+['org.vilna.mcp.mail'.operations.move_message]
+description = "Move one message to the archive, bin, spam or a folder. Nothing is deleted. Only when the person asks."
+
 ['org.vilna.mcp.mail'.operations.restore]
-description = "Remove a draft that save_draft wrote (used by Sandro to undo save_draft)."
+description = "Undo for Sandro: remove a draft, put back a moved message or its marks."
 
 ['org.vilna.mcp.mail'.operations.save_draft]
 description = "Save a message in Drafts without sending it; the person can finish it in their mail program."

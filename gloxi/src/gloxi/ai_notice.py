@@ -16,6 +16,8 @@ description of the answer in the window (AT-SPI).
 
 from __future__ import annotations
 
+import gettext
+from functools import cache
 from gettext import gettext as _
 
 from gloxi import __version__
@@ -32,8 +34,25 @@ WRITTEN_BY_AI = N_("Written by AI")
 DIGITAL_SOURCE_TYPE = "http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia"
 
 
-def notice() -> str:
-    """The sentence Gloxi starts a conversation with, in the interface language."""
+@cache
+def _catalogue(lang: str):
+    from gloxi.i18n import DOMAIN, LOCALE_DIR
+
+    return gettext.translation(DOMAIN, str(LOCALE_DIR), languages=[lang], fallback=True)
+
+
+def notice(text: str | None = None) -> str:
+    """The sentence Gloxi starts a conversation with.
+
+    In the language of the person's first message ``text`` when it can be told
+    (clean VM, 9.12: a Spanish question was answered under a Ukrainian notice);
+    otherwise in the interface language.
+    """
+    if text:
+        from gloxi.mail_flow import language
+
+        lang = language(text)
+        return NOTICE if lang == "en" else _catalogue(lang).gettext(NOTICE)
     return _(NOTICE)
 
 

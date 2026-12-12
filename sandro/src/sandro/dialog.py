@@ -20,12 +20,24 @@ from __future__ import annotations
 import contextlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
 
 from sandro.confirm import content_lines, readable_resource
 from sandro.i18n import _
+
+_UNDO_REASON = re.compile(r"Undo action ([A-Za-z0-9_-]{1,64})")
+
+
+def shown_reason(reason: object) -> str:
+    """The reason as the window shows it: Sandro's own "Undo action <id>" in the
+    interface language, whatever else is the model's words."""
+    text = str(reason)
+    m = _UNDO_REASON.fullmatch(text)
+    return _("Undo action {action_id}").format(action_id=m.group(1)) if m else text
+
 
 CONSENT_SOUND = "x-vilna-sandro-consent"
 
@@ -282,7 +294,13 @@ def main() -> int:
         box.append(inner)
 
         # 1. Who asks.  2. What and how risky: the chip has text, not only colour.
-        inner.append(text(_("Sandro: Gloxi asks for permission"), "vilna-requester"))
+        who = Gtk.Box(spacing=6)
+        mark = Gtk.Image.new_from_icon_name("sandro-symbolic")  # Dmytro Sizmin's sign
+        mark.set_pixel_size(16)
+        mark.set_accessible_role(Gtk.AccessibleRole.PRESENTATION)  # the words say it
+        who.append(mark)
+        who.append(text(_("Sandro: Gloxi asks for permission"), "vilna-requester"))
+        inner.append(who)
         head = Gtk.Box(spacing=10)
         title = text(_(str(question.get("summary", ""))), "title-3")
         title.set_hexpand(True)
@@ -298,7 +316,9 @@ def main() -> int:
         inner.append(head)
 
         # 3. Why: the model's words, shown as such.
-        inner.append(text(_("Gloxi's reason: ") + str(question.get("reason", "")), selectable=True))
+        inner.append(
+            text(_("Gloxi's reason: ") + shown_reason(question.get("reason", "")), selectable=True)
+        )
 
         # 4. What changes and whether it can be undone.
         facts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
@@ -317,7 +337,15 @@ def main() -> int:
         if content is not None:
             facts.append(text(_("Exactly this will be done:"), "heading"))
             facts.append(narrow(text(content, "monospace", selectable=True)))
-        inner.append(facts)
+        # Many files or a long list of arguments must not push the buttons off the
+        # screen: the facts scroll, the answer stays in view.
+        scroller = Gtk.ScrolledWindow(
+            hscrollbar_policy=Gtk.PolicyType.NEVER,
+            propagate_natural_height=True,
+            max_content_height=320,
+        )
+        scroller.set_child(facts)
+        inner.append(scroller)
 
         # 5. Suspicious content (Keros): its own block, noticeable, no panic.
         if suspicious(question):

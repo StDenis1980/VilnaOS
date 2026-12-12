@@ -309,6 +309,8 @@ def language_matches(text: str, lang: str) -> bool:
 
 
 def _lang_ok(answer: str, lang: str) -> bool:
+    # Commands and paths in backticks are not the language of the answer.
+    answer = re.sub(r"```.*?```|`[^`\n]*`", " ", answer, flags=re.S)
     if lang == "uk":
         # Russian letters in a "Ukrainian" answer mean the model mixed them up.
         return cyrillic_share(answer) >= 0.6 and not re.search(r"[ыэъёЫЭЪЁ]", answer)

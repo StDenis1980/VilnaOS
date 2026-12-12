@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+[Unit]
+Description=Gloxi, the assistant's own work
+Documentation=file:/usr/share/doc/gloxi/
+
+# Gloxi's own work (the conversation, the translation worker, indexing the help)
+# gives way to the desktop when both want the processor. The weight has to sit
+# on a slice of its own that is a sibling of the other top-level slices: a
+# weight inside system.slice competes only with other system services, and a
+# weight on a unit alone in its slice competes with nobody. Measured on iapc
+# 10.12.2026 with the processor full: Gloxi 133 %, the desktop 267 % (of 400 %).
+# The model, vilna-llm.service, stays in system.slice with its normal weight.
+# IOWeight is left out: it has no effect with the none I/O scheduler.
+[Slice]
+CPUWeight=50

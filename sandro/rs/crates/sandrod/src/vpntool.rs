@@ -90,6 +90,15 @@ impl Vpn {
                 }
                 Ok(v)
             }
+            "list_tunnels" => {
+                only(obj, &[])?;
+                self.netguard(&["tunnels"])
+            }
+            "connect" | "disconnect" => {
+                only(obj, &["tunnel"])?;
+                let tunnel = tunnel_arg(obj)?;
+                self.netguard(&[name, tunnel])
+            }
             "start_provider" => {
                 only(obj, &["provider"])?;
                 let provider = text_arg(obj, "provider", 16)?;
@@ -124,6 +133,22 @@ fn text_arg<'a>(obj: &'a Map<String, Value>, key: &str, max: usize) -> Result<&'
         .ok_or_else(|| format!("'{key}' is missing or not valid"))
 }
 
+/// The name of a VPN profile: spaces and non-ASCII letters are fine (people name
+/// their own), control characters and an option-like start are not. `vilna-netguard`
+/// checks again that the name is a VPN profile of NetworkManager (or `mullvad`).
+fn tunnel_arg(obj: &Map<String, Value>) -> Result<&str, String> {
+    obj.get("tunnel")
+        .and_then(Value::as_str)
+        .filter(|s| {
+            !s.is_empty()
+                && s.chars().count() <= 64
+                && !s.starts_with('-')
+                && s.trim() == *s
+                && s.chars().all(|c| !c.is_control())
+        })
+        .ok_or_else(|| "'tunnel' is missing or not valid".to_owned())
+}
+
 fn tools() -> Value {
     let empty = json!({"type": "object", "properties": {}, "additionalProperties": false});
     let network = json!({
@@ -132,10 +157,22 @@ fn tools() -> Value {
         "required": ["network"],
         "additionalProperties": false,
     });
+    let tunnel = json!({
+        "type": "object",
+        "properties": {"tunnel": {"type": "string", "description": "A name from list_tunnels"}},
+        "required": ["tunnel"],
+        "additionalProperties": false,
+    });
     let change = json!({"readOnlyHint": false, "destructiveHint": false, "idempotentHint": true});
     json!([
         {"name": "status", "description": "The state of the VPN kill switch and which encrypted DNS is used",
          "inputSchema": empty, "annotations": {"readOnlyHint": true}},
+        {"name": "list_tunnels", "description": "The VPNs this computer can bring up (NetworkManager profiles, Mullvad) and which are connected",
+         "inputSchema": empty, "annotations": {"readOnlyHint": true}},
+        {"name": "connect", "description": "Connect a VPN from list_tunnels",
+         "inputSchema": tunnel, "annotations": change},
+        {"name": "disconnect", "description": "Disconnect a VPN from list_tunnels",
+         "inputSchema": tunnel, "annotations": change},
         {"name": "killswitch_on", "description": "Let traffic leave only through a VPN tunnel",
          "inputSchema": empty, "annotations": change},
         {"name": "killswitch_off", "description": "Turn the VPN kill switch off",
@@ -303,9 +340,14 @@ mod tests {
             .expect("forget");
         v.call("start_provider", &json!({"provider": "mullvad"}))
             .expect("provider");
+        v.call("list_tunnels", &json!({})).expect("tunnels");
+        v.call("connect", &json!({"tunnel": "Work VPN"}))
+            .expect("connect");
+        v.call("disconnect", &json!({"tunnel": "mullvad"}))
+            .expect("disconnect");
         assert_eq!(
             log(&dir),
-            "on\noff\nportal 300\nallow-lan 192.168.1.0/24\nforget-lan 192.168.1.0/24\nprovider mullvad\n"
+            "on\noff\nportal 300\nallow-lan 192.168.1.0/24\nforget-lan 192.168.1.0/24\nprovider mullvad\ntunnels\nconnect Work VPN\ndisconnect mullvad\n"
         );
     }
 
@@ -335,6 +377,14 @@ mod tests {
             ("allow_lan", json!({"network": 5})),
             ("set_dns", json!({"resolver": "8.8.8.8"})),
             ("set_dns", json!({"resolver": "quad9", "x": 1})),
+            ("connect", json!({})),
+            ("connect", json!({"tunnel": "--help"})),
+            ("connect", json!({"tunnel": " x"})),
+            ("connect", json!({"tunnel": "a\nb"})),
+            ("disconnect", json!({"tunnel": ""})),
+            ("disconnect", json!({"tunnel": 5})),
+            ("disconnect", json!({"tunnel": "x", "force": true})),
+            ("list_tunnels", json!({"x": 1})),
             ("start_provider", json!({})),
             ("start_provider", json!({"provider": "proton"})),
             ("start_provider", json!({"provider": "sshd"})),
@@ -367,7 +417,7 @@ mod tests {
         assert_eq!(replies.len(), 4);
         assert_eq!(
             replies[1]["result"]["tools"].as_array().map(Vec::len),
-            Some(8)
+            Some(11)
         );
         assert_eq!(replies[2]["result"]["structuredContent"]["dns"], "quad9");
         assert_eq!(replies[3]["error"]["code"], -32700);

@@ -43,6 +43,17 @@ type = "A"
 values = ["217.160.125.31"]
 
 [[rrset]]
+# Inside watch (infra/monitoring): Uptime Kuma and ntfy on the same VPS as reports.
+name = "monitor"
+type = "A"
+values = ["217.160.125.31"]
+
+[[rrset]]
+name = "ntfy"
+type = "A"
+values = ["217.160.125.31"]
+
+[[rrset]]
 # Flatpak repository on bunny.net (ADR 0024).
 name = "flatpak"
 type = "CNAME"
@@ -81,6 +92,12 @@ values = ["84.246.213.250"]
 
 [[rrset]]
 name = "mrtc"
+type = "A"
+values = ["84.246.213.250"]
+
+# Speed test server (mcp/speedtest, infra/speedtest): LibreSpeed on the same VPS.
+[[rrset]]
+name = "speed"
 type = "A"
 values = ["84.246.213.250"]
 

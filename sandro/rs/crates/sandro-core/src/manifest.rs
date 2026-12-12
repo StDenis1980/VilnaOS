@@ -13,13 +13,14 @@ use crate::request::is_name;
 use crate::risk::Level;
 
 pub const FORBIDDEN: &str = "forbidden";
-const OPERATION_KEYS: [&str; 12] = [
+const OPERATION_KEYS: [&str; 13] = [
     "level",
     "summary",
     "undoable",
     "reversible",
     "returns_external",
     "egress",
+    "show_arguments",
     "resource_args",
     "command_arg",
     "command_key",
@@ -209,6 +210,8 @@ pub struct Operation {
     pub returns_external: bool,
     /// Data leaves the device.
     pub egress: bool,
+    /// The dialog lists the call's arguments, not only the summary.
+    pub show_arguments: bool,
     /// Arguments that name files; each must be a declared resource.
     pub resource_args: Vec<String>,
     /// The argument that names the program's command(s) this call runs: a
@@ -540,6 +543,7 @@ pub fn parse_manifest(data: &Table, source: &str) -> Result<Manifest, ManifestEr
                 reversible: flag("reversible")?,
                 returns_external: flag("returns_external")?,
                 egress: flag("egress")?,
+                show_arguments: flag("show_arguments")?,
                 resource_args,
                 command_arg,
                 command_key,
@@ -1042,7 +1046,7 @@ mod tests {
                 "{op}"
             );
         }
-        for op in ["killswitch_off", "allow_lan", "open_portal"] {
+        for op in ["killswitch_off", "allow_lan", "open_portal", "disconnect"] {
             assert_eq!(
                 action("org.vilna.mcp.vpn", op).as_deref(),
                 Some("org.vilna.sandro.network.weaken"),
@@ -1050,6 +1054,7 @@ mod tests {
             );
         }
         assert_eq!(action("org.vilna.mcp.vpn", "killswitch_on"), None);
+        assert_eq!(action("org.vilna.mcp.vpn", "connect"), None);
         assert_eq!(action("org.vilna.mcp.files", "delete"), None);
     }
 

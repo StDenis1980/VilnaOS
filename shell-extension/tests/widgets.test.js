@@ -175,14 +175,14 @@ test('words in all main languages, English as the fallback', () => {
 
 test('the card order keeps every card once, whatever is stored', () => {
     assert.deepEqual(cardOrder(undefined), CARDS);
-    assert.deepEqual(cardOrder(['weather', 'clock']), ['weather', 'clock', 'gloxi', 'calendar', 'backup']);
-    assert.deepEqual(cardOrder(['backup', 'nonsense', 'backup', 'gloxi']), ['backup', 'gloxi', 'clock', 'calendar', 'weather']);
+    assert.deepEqual(cardOrder(['weather', 'clock']), ['weather', 'clock', 'gloxi', 'calendar', 'backup', 'hardware']);
+    assert.deepEqual(cardOrder(['backup', 'nonsense', 'backup', 'gloxi']), ['backup', 'gloxi', 'clock', 'calendar', 'weather', 'hardware']);
     assert.deepEqual(Object.keys(CARD_KEYS).sort(), [...CARDS].sort());
 });
 
 test('a card moves to the place asked, within the column', () => {
-    assert.deepEqual(placeCard(CARDS, 'weather', 0), ['weather', 'clock', 'gloxi', 'calendar', 'backup']);
-    assert.deepEqual(placeCard(CARDS, 'clock', 1), ['gloxi', 'clock', 'calendar', 'weather', 'backup']);
+    assert.deepEqual(placeCard(CARDS, 'weather', 0), ['weather', 'clock', 'gloxi', 'calendar', 'backup', 'hardware']);
+    assert.deepEqual(placeCard(CARDS, 'clock', 1), ['gloxi', 'clock', 'calendar', 'weather', 'backup', 'hardware']);
     assert.deepEqual(placeCard(CARDS, 'clock', 99).at(-1), 'clock');
     assert.deepEqual(placeCard(CARDS, 'backup', -3)[0], 'backup');
     assert.deepEqual(placeCard(CARDS, 'unknown', 0), CARDS);

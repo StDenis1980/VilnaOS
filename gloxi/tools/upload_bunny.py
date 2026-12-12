@@ -28,19 +28,22 @@ from collections.abc import Callable
 from pathlib import Path
 
 # Written last, in this order: Flatpak reads the summary and checks it with its .sig.
-LAST = ("summary.sig", "summary")
+LAST = ("summary.idx", "summary.idx.sig", "summary.sig", "summary")
 FIRST_DIRS = ("objects", "deltas")
 MAX_FILES = 200_000
-TIMEOUT = 120
-RETRIES = 3
+TIMEOUT = 600
+RETRIES = 6
 
 
 class UploadError(Exception):
     pass
 
 
-def ordered_files(root: Path) -> list[Path]:
-    """Relative paths, in the order they must be uploaded."""
+def ordered_files(root: Path, since: Path | None = None) -> list[Path]:
+    """Relative paths, in the order they must be uploaded.
+
+    With ``since`` (a marker file), only files changed after it: the rest
+    came from the server and are already there."""
     if not root.is_dir():
         raise UploadError(f"{root} is not a folder")
     files = []
@@ -48,6 +51,8 @@ def ordered_files(root: Path) -> list[Path]:
         if path.is_symlink():
             raise UploadError(f"{path} is a symbolic link; the repository has none")
         if path.is_file():
+            if since is not None and path.stat().st_mtime_ns <= since.stat().st_mtime_ns:
+                continue
             files.append(path.relative_to(root))
             if len(files) > MAX_FILES:
                 raise UploadError(f"more than {MAX_FILES} files under {root}")
@@ -78,6 +83,19 @@ def url_for(endpoint: str, zone: str, rel: Path) -> str:
 
 
 Send = Callable[[urllib.request.Request], int]
+# Is this public address already there with this size? (objects never change)
+Exists = Callable[[str, int], bool]
+
+
+def _exists(url: str, size: int) -> bool:
+    request = urllib.request.Request(url, method="HEAD")
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            return (
+                response.status == 200 and int(response.headers.get("Content-Length", -1)) == size
+            )
+    except (urllib.error.URLError, OSError, ValueError):
+        return False
 
 
 def _send(request: urllib.request.Request) -> int:
@@ -91,6 +109,9 @@ def upload(
     endpoint: str,
     password: str,
     *,
+    since: Path | None = None,
+    skip_at: str | None = None,
+    exists: Exists = _exists,
     send: Send = _send,
     sleep: Callable[[float], None] = time.sleep,
     log: Callable[[str], None] = print,
@@ -99,8 +120,18 @@ def upload(
     endpoint = check_name(endpoint, "storage endpoint")
     if not password:
         raise UploadError("no storage zone password (BUNNY_STORAGE_PASSWORD)")
-    files = ordered_files(root)
+    files = ordered_files(root, since)
+    skipped = 0
     for rel in files:
+        # An object is named by its content: the same name and size on the
+        # public address means the very same file, so it is not sent again.
+        if skip_at and rel.parts[:2] == ("repo", "objects"):
+            size = (root / rel).stat().st_size
+            if exists(
+                skip_at.rstrip("/") + "/" + "/".join(urllib.parse.quote(p) for p in rel.parts), size
+            ):
+                skipped += 1
+                continue
         data = (root / rel).read_bytes()
         request = urllib.request.Request(
             url_for(endpoint, zone, rel),
@@ -124,9 +155,9 @@ def upload(
                 break
             if attempt == RETRIES:
                 raise UploadError(f"{rel.as_posix()}: upload failed ({reason})")
-            sleep(2**attempt)
-    log(f"uploaded {len(files)} files to {zone}, summary last")
-    return len(files)
+            sleep(min(2**attempt, 30))
+    log(f"uploaded {len(files) - skipped} files to {zone}, {skipped} already there, summary last")
+    return len(files) - skipped
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -136,9 +167,21 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--zone", required=True, help="storage zone name")
     parser.add_argument("--endpoint", default="storage.bunnycdn.com", help="storage region host")
+    parser.add_argument(
+        "--since",
+        type=Path,
+        help="a marker file: upload only what changed after it (the rest is mirrored)",
+    )
+    parser.add_argument(
+        "--skip-at",
+        help="public address of the zone: objects already there with the same size are skipped",
+    )
     args = parser.parse_args(argv)
     try:
-        upload(args.folder, args.zone, args.endpoint, os.environ.get("BUNNY_STORAGE_PASSWORD", ""))
+        password = os.environ.get("BUNNY_STORAGE_PASSWORD", "")
+        upload(
+            args.folder, args.zone, args.endpoint, password, since=args.since, skip_at=args.skip_at
+        )
     except (UploadError, OSError) as e:
         print(f"upload_bunny: {e}", file=sys.stderr)
         return 1

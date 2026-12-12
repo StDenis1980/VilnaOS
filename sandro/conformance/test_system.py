@@ -227,6 +227,8 @@ def system(users):
             str(base / "config.toml"),
         ]
         args += ["--state", str(base / "state"), "--tools-dir", str(base / "tools")]
+        # The test agents run outside a systemd user unit.
+        args += ["--any-session-agent"]
         args += ["--start-command", str(base / "fake-systemctl")]
         stop = threading.Event()
         threading.Thread(target=fake_systemd, args=(base, stop), daemon=True).start()

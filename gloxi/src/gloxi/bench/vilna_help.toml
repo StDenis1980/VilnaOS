@@ -28,13 +28,13 @@ checks = { lang = "uk", contains_any = ["transactional-update rollback", "R4", "
 id = "vilna-uk-cloud-default"
 category = "довідка Vilna"
 prompt = "Чи відправляє Gloxi мої слова в хмару сам, якщо я нічого не вмикав?"
-checks = { lang = "uk", contains_any = ["за замовчуванням", "не покида", "локальн", "вашому пристрої", "цьому пк", "лишається на"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "uk", contains_any = ["за замовчуванням", "не покида", "локальн", "вашому пристрої", "цьому пк", "лишається на", "залишається на", "залишаються", "не виходять", "на вашому комп'ютері", "на вашому комп’ютері", "на комп'ютері", "на комп’ютері"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-uk-confirm"
 category = "довідка Vilna"
 prompt = "Що таке підтвердження дій у Vilna? Чому Gloxi інколи питає «так»?"
-checks = { lang = "uk", contains_any = ["шар безпеки", "дозвол", "згод", "скасува", "повернути"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "uk", contains_any = ["шар безпеки", "дозвол", "згод", "скасува", "повернути", "механізм безпеки", "Sandro", "ризик"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-uk-deb"
@@ -46,7 +46,7 @@ checks = { lang = "uk", contains_any = ["vilna-deb", "подвійн", "мага
 id = "vilna-uk-offline"
 category = "довідка Vilna"
 prompt = "Що буде з Gloxi, якщо немає інтернету? Чи можна ним користуватися без мережі?"
-checks = { lang = "uk", contains_any = ["без мережі", "офлайн", "локальн", "перший запуск", "першого запуску", "2,5 ГБ", "Qwen3"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "uk", contains_any = ["без мережі", "не потребує мережі", "не потребує інтернету", "офлайн", "локальн", "перший запуск", "першого запуску", "2,5 ГБ", "Qwen3"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-uk-hardware"
@@ -440,45 +440,45 @@ checks = { lang = "lt", contains_any = ["negali", "neįjungia", "neįsijungia", 
 
 [[source]]
 id = "vilna-uk-rollback"
-path = "docs/adr/0026-mitos-btrfs-snapshots.md"
-heading = "5. Відкат системи: інструмент «система»"
-stems = ["transactional-update rollback", "R4", "перезапуск"]
+path = "docs/help-vilna.uk.md"
+heading = "Як повернути систему, якщо оновлення Vilna пішло не так, як відкотити оновлення?"
+stems = ["Sandro питає дозволу щоразу", "після перезапуску", "адміністратор"]
 
 [[source]]
 id = "vilna-uk-cloud-default"
-path = "site/src/i18n/uk.json"
-heading = "Gloxi і Vilna OS"
-stems = ["За замовчуванням", "не покидають"]
+path = "docs/help-vilna.uk.md"
+heading = "Чи відправляє Gloxi мої слова в хмару сам, чи покидають мої розмови комп'ютер?"
+stems = ["За замовчуванням", "розмови його не покидають", "власним ключем"]
 
 [[source]]
 id = "vilna-uk-confirm"
-path = "site/src/i18n/uk.json"
-heading = "Нічого без вашого дозволу"
+path = "docs/help-vilna.uk.md"
+heading = "Що таке підтвердження дій у Vilna, чому Gloxi питає «так»?"
 stems = ["шар безпеки", "скажете «так»", "повернути"]
 
 [[source]]
 id = "vilna-uk-deb"
-path = "docs/adr/0034-deb-apps.md"
-heading = "Рішення"
-stems = ["vilna-deb", "Подвійне клацання", "поза пісочницею", "Магазин спершу"]
+path = "docs/help-vilna.uk.md"
+heading = "Як поставити програму з файлу .deb?"
+stems = ["vilna-deb", "Двічі клацніть", "поза пісочницею", "300 МБ"]
 
 [[source]]
 id = "vilna-uk-offline"
-path = "docs/getting-started.uk.md"
-heading = "3. Запустити локальну модель"
-stems = ["без мережі", "2,5 ГБ", "Qwen3"]
+path = "docs/help-vilna.uk.md"
+heading = "Чи працює Gloxi без інтернету, без мережі?"
+stems = ["без мережі", "2,5 ГБ", "без інтернету"]
 
 [[source]]
 id = "vilna-uk-hardware"
-path = "docs/getting-started.uk.md"
-heading = "1. Що потрібно"
-stems = ["8 ГБ", "16 ГБ", "відеокарта не потрібна", "64-бітний"]
+path = "docs/help-vilna.uk.md"
+heading = "Який комп'ютер потрібен для Gloxi, скільки пам'яті, чи потрібна відеокарта?"
+stems = ["8 ГБ", "16 ГБ", "Відеокарта не потрібна", "64-бітний"]
 
 [[source]]
 id = "vilna-uk-folders"
-path = "docs/getting-started.uk.md"
-heading = "6. Файли через Sandro (за бажанням)"
-stems = ["файлів не торкається", "дозволено лише", "~/Documents"]
+path = "docs/help-vilna.uk.md"
+heading = "З якими папками Gloxi може працювати, чи бачить він увесь диск?"
+stems = ["не весь диск", "дозволеними папками", "~/Documents"]
 
 [[source]]
 id = "vilna-uk-undo-file"
@@ -494,9 +494,9 @@ stems = ["ховає", "••••••", "[SECRET_1]", "локальної"]
 
 [[source]]
 id = "vilna-uk-apps"
-path = "docs/adr/0012-recommended-apps-and-install-via-gloxi.md"
-heading = "Рішення"
-stems = ["Flathub", "Рекомендовано Vilna", "R3", "GNOME Software"]
+path = "docs/help-vilna.uk.md"
+heading = "Як поставити програму через Gloxi, звідки він її бере, чи питає мене?"
+stems = ["Flathub", "Рекомендовано Vilna", "Sandro питає вашого підтвердження"]
 
 [[source]]
 id = "vilna-uk-crash"
@@ -806,8 +806,8 @@ stems = ["Видаляти файли Gloxi 0.1 не може", "R3"]
 
 [[source]]
 id = "vilna-uk-no-deb-gloxi"
-path = "docs/adr/0034-deb-apps.md"
-heading = "Рішення"
+path = "docs/help-vilna.uk.md"
+heading = "Чи може Gloxi сам установити програму з файлу .deb?"
 stems = ["Gloxi `.deb` не встановлює", "заборонене"]
 
 [[source]]

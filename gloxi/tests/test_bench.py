@@ -353,3 +353,10 @@ def test_uk_quality_set_is_built_in_and_its_good_answers_pass():
     }
     for task_id, answer in bad.items():
         assert run_checks(answer, tasks[task_id].checks), task_id
+
+
+def test_a_command_in_backticks_does_not_count_against_the_language() -> None:
+    from gloxi.bench import run_checks
+
+    answer = "Виконайте `uv run sandro journal show` і `uv run sandro undo <action_id>`."
+    assert "lang" not in run_checks(answer, {"lang": "uk"})
