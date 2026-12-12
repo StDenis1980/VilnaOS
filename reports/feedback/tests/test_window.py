@@ -15,7 +15,7 @@ try:
     gi.require_version("Gtk", "4.0")
     gi.require_version("Adw", "1")
     from gi.repository import Adw, GLib, Gtk
-except (ImportError, ValueError):
+except (ImportError, ValueError, AttributeError):  # AttributeError: a bare `gi` without PyGObject
     pytest.skip("GTK 4 or libadwaita is missing", allow_module_level=True)
 if not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")) or not Gtk.init_check():
     pytest.skip("no display", allow_module_level=True)

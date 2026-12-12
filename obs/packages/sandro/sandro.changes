@@ -1,4 +1,13 @@
 -------------------------------------------------------------------
+Fri Dec 11 00:05:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- The "Sandro: Gloxi asks for permission" line of the permission
+  window has the sign of the security layer in front of it, the
+  symbolic version drawn by Dmytro Sizmin (wave 4, CC-BY-SA-4.0): a
+  rhombus of four rhombi with a grain in each, no letter, shield or
+  tick. All variants of the sign are in docs/design/sandro/.
+
+-------------------------------------------------------------------
 Fri Dec  4 10:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Renamed from herkos: the security layer is called Sandro. Packages

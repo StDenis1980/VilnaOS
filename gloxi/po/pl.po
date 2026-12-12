@@ -847,7 +847,7 @@ msgstr "Działanie"
 msgid "Denied"
 msgstr "Odmówiono"
 
-#: src/gloxi/gui/cards.py
+#: src/gloxi/gui/cards.py src/gloxi/gui/window.py
 msgid "Done"
 msgstr "Wykonano"
 
@@ -1106,6 +1106,10 @@ msgstr "Krycie tła"
 #: src/gloxi/gui/window.py
 msgid "Choose a folder for Gloxi"
 msgstr "Wybierz folder dla Gloxi"
+
+#: src/gloxi/gui/window.py
+msgid "Copy the command"
+msgstr "Skopiuj polecenie"
 
 #: src/gloxi/gui/window.py
 msgid "Ctrl + / opens this list"
@@ -1553,6 +1557,11 @@ msgstr "Nic nie przeniesiono: narzędzie plików zgłosiło problem."
 #: src/gloxi/tidy_flow.py
 msgid "Nothing was moved: the security layer did not allow it."
 msgstr "Nic nie przeniesiono: warstwa bezpieczeństwa na to nie pozwoliła."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "The system still lets me see the folder you chose, although Sandro did not allow it. To take that back, run this in a terminal: {command}"
+msgstr "System nadal pozwala mi widzieć wybrany przez ciebie folder, chociaż usługa Sandro tego nie zezwoliła. Aby to cofnąć, uruchom w terminalu: {command}"
 
 #: src/gloxi/tidy_flow.py
 msgid "There were more files than fit in one go: ask me again for the rest."

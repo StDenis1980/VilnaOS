@@ -17,7 +17,11 @@ gi.require_version("Adw", "1")
 gi.require_version("Pango", "1.0")
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango  # noqa: E402
 
-from gloxi import ai_notice, crash, lang_hint  # noqa: E402
+from gloxi import (  # noqa: E402
+    ai_notice,
+    crash,
+    lang_hint,
+)
 from gloxi.backup_intro import BackupIntro, backup_intro  # noqa: E402
 from gloxi.chat import Conversation  # noqa: E402
 from gloxi.config import ConfigError, check_addresses, load_settings  # noqa: E402
@@ -53,7 +57,8 @@ from gloxi.sandro_local import (  # noqa: E402
     start_if_needed,
 )
 from gloxi.service import service_socket  # noqa: E402
-from gloxi.tools import file_tools  # noqa: E402
+from gloxi.tidy_flow import KEPT_ACCESS_NOTE  # noqa: E402
+from gloxi.tools import file_tools, unexport_command  # noqa: E402
 from gloxi.voice import session as voice_session  # noqa: E402
 from gloxi.vpn_intro import DESKTOP_IDS, LAUNCHABLE, VpnIntro, vpn_intro  # noqa: E402
 
@@ -918,10 +923,37 @@ class ChatWindow(Adw.ApplicationWindow):
                 valign=Gtk.Align.CENTER,
             )
             remove.add_css_class("flat")
-            remove.connect("clicked", lambda _b, f=folder: self._apply(remove_folder(f)))
+            remove.connect("clicked", lambda _b, f=folder: self._stop_sharing(f))
             row.add_suffix(remove)
             self._folders_group.add(row)
             self._folder_rows.append(row)
+
+    def _stop_sharing(self, folder: Path) -> None:
+        """Sandro forgets the folder; in the sandbox it takes back the portal's access too."""
+        folders = remove_folder(folder)
+        command = unexport_command(folder) if in_flatpak() else None
+        if command is not None:
+            self._show_kept_access(command)
+        self._apply(folders)
+
+    def _show_kept_access(self, command: str) -> None:
+        """The system still shows the folder to the sandbox: only the host takes it back."""
+        dialog = Adw.AlertDialog(
+            heading=_("Stop sharing this folder"),
+            body=_(KEPT_ACCESS_NOTE).format(command=command),
+        )
+        dialog.add_response("copy", _("Copy the command"))
+        dialog.add_response("done", _("Done"))
+        dialog.set_response_appearance("copy", Adw.ResponseAppearance.SUGGESTED)
+        dialog.set_default_response("copy")
+        dialog.set_close_response("done")
+
+        def respond(_dialog, response: str) -> None:
+            if response == "copy":
+                self.get_clipboard().set(command)
+
+        dialog.connect("response", respond)
+        dialog.present(self)
 
     def _on_add_folder(self, *_args) -> None:
         chooser = Gtk.FileDialog(title=_("Choose a folder for Gloxi"))

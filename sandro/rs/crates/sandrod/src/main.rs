@@ -12,6 +12,7 @@ mod config;
 mod confirm;
 mod dbusproxy;
 mod ext;
+mod folders;
 mod gate;
 mod grants;
 mod keros_model;
@@ -243,10 +244,9 @@ fn start_tools(config: &config::Config) -> mcp::McpTools {
         return tools;
     };
     let roots: Vec<PathBuf> = config
-        .allowed_roots
-        .iter()
+        .all_roots()
+        .into_iter()
         .filter(|r| r.is_dir())
-        .cloned()
         .collect();
     let backups = config.state_dir.join("backups").join("files");
     let programs = programs::ProgramStore::new(&config.state_dir.join("programs.json"));

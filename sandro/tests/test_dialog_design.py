@@ -108,6 +108,18 @@ def test_risk_icons_ship_and_match_the_design_source():
             )
 
 
+def test_the_sandro_sign_ships_and_matches_the_design_source():
+    """The requester line of the dialog has Dmytro Sizmin's symbolic sign."""
+    icons = Path(style.icon_dir() or "") / "hicolor" / "symbolic" / "apps"
+    shipped = icons / "sandro-symbolic.svg"
+    assert shipped.is_file(), f"sandro-symbolic.svg missing from {icons}/"
+    source = REPO / "docs" / "design" / "sandro" / "svg" / "sandro-symbolic.svg"
+    if source.exists():  # only in a checkout of the whole repository
+        assert shipped.read_bytes() == source.read_bytes(), (
+            f"copy {source.relative_to(REPO)} to {icons}/"
+        )
+
+
 def test_the_undo_reason_is_shown_in_the_interface_language_and_the_models_words_are_not_touched():
     from sandro import dialog, i18n
 
