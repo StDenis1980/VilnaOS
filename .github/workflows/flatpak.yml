@@ -19,6 +19,12 @@ on:
     paths: ["gloxi/**", "privacy-gateway/**", "sandro/**", "mcp/files/**", "mcp/settings/**", "mcp/calendar/**", "image/tinta-bundles.toml", "tools/tinta_bundles.py", "thirdparty/antigravity/**", "thirdparty/kiro/**", "thirdparty/warp/**", "thirdparty/electron-deb/**", "thirdparty/lumo/**", "thirdparty/mistral-vibe/**", ".github/workflows/flatpak.yml"]
   workflow_dispatch:
 
+# A new push to a pull request cancels that pull request's older run; runs on
+# main (and tags, and manual runs) are never cancelled, each has its own group.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 
