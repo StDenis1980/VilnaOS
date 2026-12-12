@@ -3,8 +3,8 @@
 
     vilna-mcp-calendar [--demo]
 
-Started by Herkos, never by Gloxi directly (ADR 0023). It reads calendars
-and, since plan item 27, creates, changes and deletes single events; Herkos
+Started by Sandro, never by Gloxi directly (ADR 0023). It reads calendars
+and, since plan item 27, creates, changes and deletes single events; Sandro
 sets the level of each operation and asks the person. ``--demo`` serves a
 calendar in memory instead of Evolution Data Server, for tests and demos.
 """
@@ -143,7 +143,7 @@ TOOLS = [
     ),
     _tool(
         "restore",
-        "Undo an earlier change to the calendar (Herkos sends the token it kept)",
+        "Undo an earlier change to the calendar (Sandro sends the token it kept)",
         {"token": {"type": "string"}},
         ["token"],
         **_WRITE,

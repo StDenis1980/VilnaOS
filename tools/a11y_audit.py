@@ -7,7 +7,7 @@
 one). Each line ``audit`` prints one line of JSON: the shown objects (role,
 name, description, focusable) and the problems found — a control with no
 name. ``focus`` prints only the object that has the focus. The installer's and
-Herkos's live tests run it in a process of its own: a program cannot answer
+Sandro's live tests run it in a process of its own: a program cannot answer
 AT-SPI calls about itself while it waits for them.
 
 Needs PyGObject with Atspi and a running accessibility bus.

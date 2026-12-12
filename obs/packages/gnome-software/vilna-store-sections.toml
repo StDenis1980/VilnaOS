@@ -1,0 +1,247 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Розділи «Крамниці» (ADR 0037, п. 2–3). З цього файлу build_store.py робить
+# частину showcase.json, яку читають латки GNOME Software (етап 4).
+#
+# Порядок у файлі — порядок у бічній панелі. Програма потрапляє в перший
+# розділ, чия категорія AppStream є в її метаданих; категорії — з переліку
+# freedesktop (Main і Additional Categories) і AppStream. Розділ `other` —
+# останній і без категорій: туди йде все, що не підійшло нікуди (Denys
+# 2026-12-02). `colors` — дві барви градієнта позначки й карток розділу.
+#
+# Назви — мовами ADR 0009, усі 15 обов'язкові.
+#
+# Копія для збірки магазину: obs/packages/gnome-software/vilna-store-sections.toml
+# (з неї vilna-store-sections.py робить розділи GNOME Software). Після зміни
+# скопіюйте файл туди; tools/test_store_content.py перевіряє, що вони однакові.
+
+[[section]]
+id = "work"
+colors = ["#2D6BFF", "#7FA6FF"]
+categories = ["Office", "WordProcessor", "Spreadsheet", "Presentation", "Calendar", "ContactManagement", "Finance", "ProjectManagement"]
+[section.title]
+uk = "Робота й офіс"
+en = "Work & Office"
+es = "Trabajo y oficina"
+pl = "Praca i biuro"
+de = "Arbeit & Büro"
+fr = "Travail et bureau"
+it = "Lavoro e ufficio"
+ro = "Muncă și birou"
+cs = "Práce a kancelář"
+lt = "Darbas ir biuras"
+ca = "Feina i oficina"
+"ca@valencia" = "Faena i oficina"
+gl = "Traballo e oficina"
+eu = "Lana eta bulegoa"
+pt = "Trabalho e escritório"
+
+[[section]]
+id = "ai"
+colors = ["#6D4AFF", "#B3A1FF"]
+categories = ["ArtificialIntelligence"]
+[section.title]
+uk = "Штучний інтелект"
+en = "Artificial Intelligence"
+es = "Inteligencia artificial"
+pl = "Sztuczna inteligencja"
+de = "Künstliche Intelligenz"
+fr = "Intelligence artificielle"
+it = "Intelligenza artificiale"
+ro = "Inteligență artificială"
+cs = "Umělá inteligence"
+lt = "Dirbtinis intelektas"
+ca = "Intel·ligència artificial"
+"ca@valencia" = "Intel·ligència artificial"
+gl = "Intelixencia artificial"
+eu = "Adimen artifiziala"
+pt = "Inteligência artificial"
+
+[[section]]
+id = "development"
+colors = ["#1F345C", "#4B6AA3"]
+categories = ["Development", "IDE", "Debugger", "RevisionControl", "TerminalEmulator"]
+[section.title]
+uk = "Розробка"
+en = "Development"
+es = "Desarrollo"
+pl = "Programowanie"
+de = "Entwicklung"
+fr = "Développement"
+it = "Sviluppo"
+ro = "Dezvoltare"
+cs = "Vývoj"
+lt = "Programavimas"
+ca = "Desenvolupament"
+"ca@valencia" = "Desenrotllament"
+gl = "Desenvolvemento"
+eu = "Garapena"
+pt = "Desenvolvimento"
+
+[[section]]
+id = "internet"
+colors = ["#0B8F87", "#63D1C8"]
+categories = ["Network", "WebBrowser", "Email", "Chat", "InstantMessaging", "VideoConference", "Feed", "News", "FileTransfer", "P2P"]
+[section.title]
+uk = "Інтернет і спілкування"
+en = "Internet & Chat"
+es = "Internet y mensajería"
+pl = "Internet i komunikacja"
+de = "Internet & Kommunikation"
+fr = "Internet et messagerie"
+it = "Internet e messaggi"
+ro = "Internet și comunicare"
+cs = "Internet a komunikace"
+lt = "Internetas ir bendravimas"
+ca = "Internet i missatgeria"
+"ca@valencia" = "Internet i missatgeria"
+gl = "Internet e mensaxería"
+eu = "Internet eta mezularitza"
+pt = "Internet e mensagens"
+
+[[section]]
+id = "creativity"
+colors = ["#E0602B", "#FFB07F"]
+categories = ["Graphics", "2DGraphics", "3DGraphics", "VectorGraphics", "RasterGraphics", "Photography", "AudioVideoEditing"]
+[section.title]
+uk = "Творчість"
+en = "Creativity"
+es = "Creatividad"
+pl = "Twórczość"
+de = "Kreativität"
+fr = "Créativité"
+it = "Creatività"
+ro = "Creativitate"
+cs = "Tvorba"
+lt = "Kūryba"
+ca = "Creativitat"
+"ca@valencia" = "Creativitat"
+gl = "Creatividade"
+eu = "Sormena"
+pt = "Criatividade"
+
+[[section]]
+id = "music"
+colors = ["#C2337A", "#F28DBD"]
+categories = ["Audio", "Music", "Player", "Recorder", "Midi", "Mixer", "Sequencer", "Tuner", "Video", "TV"]
+[section.title]
+uk = "Музика й відео"
+en = "Music & Video"
+es = "Música y vídeo"
+pl = "Muzyka i wideo"
+de = "Musik & Video"
+fr = "Musique et vidéo"
+it = "Musica e video"
+ro = "Muzică și video"
+cs = "Hudba a video"
+lt = "Muzika ir vaizdo įrašai"
+ca = "Música i vídeo"
+"ca@valencia" = "Música i vídeo"
+gl = "Música e vídeo"
+eu = "Musika eta bideoa"
+pt = "Música e vídeo"
+
+[[section]]
+id = "games"
+colors = ["#2F9E44", "#8FDC9C"]
+categories = ["Game", "ActionGame", "AdventureGame", "ArcadeGame", "BoardGame", "BlocksGame", "CardGame", "LogicGame", "RolePlaying", "Shooter", "Simulation", "SportsGame", "StrategyGame", "Emulator"]
+[section.title]
+uk = "Ігри"
+en = "Games"
+es = "Juegos"
+pl = "Gry"
+de = "Spiele"
+fr = "Jeux"
+it = "Giochi"
+ro = "Jocuri"
+cs = "Hry"
+lt = "Žaidimai"
+ca = "Jocs"
+"ca@valencia" = "Jocs"
+gl = "Xogos"
+eu = "Jokoak"
+pt = "Jogos"
+
+[[section]]
+id = "learning"
+colors = ["#B7791F", "#F5C24A"]
+categories = ["Education", "Science", "Math", "Astronomy", "Languages", "Geography", "Dictionary", "Literature"]
+[section.title]
+uk = "Навчання й наука"
+en = "Learning & Science"
+es = "Aprendizaje y ciencia"
+pl = "Nauka i edukacja"
+de = "Lernen & Wissenschaft"
+fr = "Apprentissage et science"
+it = "Studio e scienza"
+ro = "Învățare și știință"
+cs = "Vzdělávání a věda"
+lt = "Mokymasis ir mokslas"
+ca = "Aprenentatge i ciència"
+"ca@valencia" = "Aprenentatge i ciència"
+gl = "Aprendizaxe e ciencia"
+eu = "Ikasketa eta zientzia"
+pt = "Aprendizagem e ciência"
+
+[[section]]
+id = "privacy"
+colors = ["#334155", "#7C8AA0"]
+categories = ["Security", "Privacy"]
+[section.title]
+uk = "Приватність і безпека"
+en = "Privacy & Security"
+es = "Privacidad y seguridad"
+pl = "Prywatność i bezpieczeństwo"
+de = "Privatsphäre & Sicherheit"
+fr = "Confidentialité et sécurité"
+it = "Privacy e sicurezza"
+ro = "Confidențialitate și securitate"
+cs = "Soukromí a zabezpečení"
+lt = "Privatumas ir saugumas"
+ca = "Privadesa i seguretat"
+"ca@valencia" = "Privadesa i seguretat"
+gl = "Privacidade e seguranza"
+eu = "Pribatutasuna eta segurtasuna"
+pt = "Privacidade e segurança"
+
+[[section]]
+id = "system"
+colors = ["#4B5563", "#9CA3AF"]
+categories = ["System", "Utility", "Monitor", "Archiving", "Compression", "DiskBurning", "FileManager", "FileTools", "Settings", "PackageManager"]
+[section.title]
+uk = "Система й утиліти"
+en = "System & Utilities"
+es = "Sistema y utilidades"
+pl = "System i narzędzia"
+de = "System & Werkzeuge"
+fr = "Système et utilitaires"
+it = "Sistema e utilità"
+ro = "Sistem și utilitare"
+cs = "Systém a nástroje"
+lt = "Sistema ir įrankiai"
+ca = "Sistema i utilitats"
+"ca@valencia" = "Sistema i utilitats"
+gl = "Sistema e utilidades"
+eu = "Sistema eta tresnak"
+pt = "Sistema e utilitários"
+
+[[section]]
+id = "other"
+colors = ["#6B7280", "#D1D5DB"]
+categories = []
+[section.title]
+uk = "Інші"
+en = "Other"
+es = "Otras"
+pl = "Inne"
+de = "Sonstige"
+fr = "Autres"
+it = "Altre"
+ro = "Altele"
+cs = "Ostatní"
+lt = "Kitos"
+ca = "Altres"
+"ca@valencia" = "Altres"
+gl = "Outras"
+eu = "Besteak"
+pt = "Outras"

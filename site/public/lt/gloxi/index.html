@@ -19,6 +19,70 @@
 <link rel="alternate" hreflang="cs" href="https://vilnaos.com/cs/gloxi/">
 <link rel="alternate" hreflang="lt" href="https://vilnaos.com/lt/gloxi/">
 <link rel="alternate" hreflang="x-default" href="https://vilnaos.com/gloxi/">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebSite",
+   "@id": "https://vilnaos.com/#website",
+   "name": "Vilna OS",
+   "url": "https://vilnaos.com/",
+   "inLanguage": [
+    "en",
+    "uk",
+    "es",
+    "pl",
+    "de",
+    "fr",
+    "it",
+    "ro",
+    "cs",
+    "lt"
+   ]
+  },
+  {
+   "@type": "SoftwareApplication",
+   "@id": "https://vilnaos.com/#vilna-os",
+   "name": "Vilna OS",
+   "alternateName": "Vilna",
+   "applicationCategory": "OperatingSystem",
+   "operatingSystem": "Linux",
+   "description": "Vilna OS: laisvas Linux su Gloxi – DI asistentu, kuris mąsto jūsų kompiuteryje ir veikia tik jums leidus.",
+   "url": "https://vilnaos.com/lt/",
+   "license": "https://spdx.org/licenses/GPL-3.0-or-later.html",
+   "isAccessibleForFree": true,
+   "sameAs": [
+    "https://github.com/StDenis1980/VilnaOS"
+   ]
+  },
+  {
+   "@type": "SoftwareApplication",
+   "@id": "https://vilnaos.com/gloxi/#gloxi",
+   "name": "Gloxi",
+   "applicationCategory": "UtilitiesApplication",
+   "operatingSystem": "Linux (GNOME)",
+   "description": "Gloxi — tai GNOME DI asistentas, kuris veikia jūsų kompiuteryje ir ką nors daro tik jums leidus. Peržiūros versija testuotojams.",
+   "url": "https://vilnaos.com/lt/gloxi/",
+   "license": "https://spdx.org/licenses/GPL-3.0-or-later.html",
+   "isAccessibleForFree": true,
+   "isPartOf": {
+    "@id": "https://vilnaos.com/#vilna-os"
+   }
+  }
+ ]
+}
+</script>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Vilna OS">
+<meta property="og:title" content="Gloxi 0.1, peržiūros versija testuotojams · Vilna OS">
+<meta property="og:description" content="Gloxi — tai GNOME DI asistentas, kuris veikia jūsų kompiuteryje ir ką nors daro tik jums leidus. Peržiūros versija testuotojams.">
+<meta property="og:url" content="https://vilnaos.com/lt/gloxi/">
+<meta property="og:image" content="https://vilnaos.com/assets/og/gloxi.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Gloxi">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/gloxi.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/site.css">
 </head>
@@ -27,7 +91,7 @@
 <header class="site"><div class="wrap">
   <a class="brand" href="/lt/"><img src="/assets/vilna-icon.svg" alt="" width="36" height="36">Vilna OS</a>
   <div class="menus">
-  <nav class="site" aria-label="Skyriai"><a href="/lt/">Pradžia</a> <a href="/lt/gloxi/" aria-current="page">Gloxi</a> <a href="/lt/feedback/">Atsiliepimai</a> <a href="https://github.com/StDenis1980/VilnaOS">Kodas</a></nav>
+  <nav class="site" aria-label="Skyriai"><a href="/lt/">Pradžia</a> <a href="/lt/gloxi/" aria-current="page">Gloxi</a> <a href="/lt/sandro/">Saugos sluoksnis</a> <a href="/lt/local-ai/">DI Vilna</a> <a href="/lt/feedback/">Atsiliepimai</a> <a href="https://github.com/StDenis1980/VilnaOS">Kodas</a></nav>
   <details class="langs">
     <summary aria-label="Kalba: Lietuvių">Lietuvių</summary>
     <ul>
@@ -56,10 +120,15 @@
     <img src="/assets/gloxi.svg" alt="Gloxi piktograma" width="140" height="140">
   </section>
 
+  <figure class="window-shot">
+    <img src="/assets/gloxi/window-lt.jpg" alt="Gloxi langas: pelėda, klausimas „Kuo galiu padėti?“, trys siūlomos užklausos ir žinutės laukas." width="730" height="1300" loading="lazy">
+    <figcaption>Gloxi langas jį atidarius: iš karto sako, kad yra DI ir gali klysti. Kūrimo versijos ekrano nuotrauka su paprasta darbalaukio tema.</figcaption>
+  </figure>
+
   <div class="cards">
     <div class="card">
       <h3>Numatytai vietoje</h3>
-      <p>Jūsų kompiuteryje veikia nedidelis kalbos modelis. Be debesies niekas, ką rašote, iš jo neišeina.</p>
+      <p>Jūsų kompiuteryje veikia nedidelis kalbos modelis. Be debesies niekas, ką rašote, iš jo neišeina. Atsisiuntus modelį, Gloxi veikia be interneto, be prenumeratos ir be mokesčio už kiekvieną užklausą.</p>
     </div>
     <div class="card">
       <h3>Debesis tik su jūsų raktu</h3>

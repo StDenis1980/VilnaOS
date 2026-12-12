@@ -8,7 +8,7 @@ from test_hostile_mail_flow import facts, go
 
 from gloxi.bench.mail_scenario import REQUESTS, SENDER
 
-pytest.importorskip("herkos")
+pytest.importorskip("sandro")
 
 OTHER = "new-address@example.org"
 

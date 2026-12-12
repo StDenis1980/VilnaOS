@@ -1,0 +1,8 @@
+-------------------------------------------------------------------
+Tue Dec  1 21:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Initial package (ADR 0036): the «Хмарні теки» window
+  vilna-cloud-folders-gui and the command vilna-cloud-folders. Each
+  cloud folder is kept on the device (onedrive), on demand (rclone
+  mount with a size-limited cache) or not synced. User units
+  vilna-cloud-sync@ and vilna-cloud-mount@. Ukrainian translation.

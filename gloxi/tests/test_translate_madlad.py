@@ -1,0 +1,208 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+from pathlib import Path
+
+import pytest
+from helpers import LOCAL
+
+from gloxi import translate as translate_mod
+from gloxi import translate_madlad as tm
+from gloxi.config import ConfigError, load_settings
+from gloxi.service import local_translator
+
+
+class FakeSp:
+    def encode(self, text, out_type=str):
+        return [text]
+
+    def decode(self, pieces):
+        return pieces[0]
+
+
+class FakeResult:
+    def __init__(self, text):
+        self.hypotheses = [[text]]
+
+
+class FakeEngine:
+    """Answers each sentence with a repeat and an invented sentence, as the model does."""
+
+    def __init__(self, extra=" Se repite. Se inventa algo."):
+        self.extra = extra
+
+    def translate_batch(self, batch, **options):
+        assert "repetition_penalty" not in options  # it changed 21:00 to 21:30
+        return [FakeResult(sentence.split("> ", 1)[1] + self.extra) for [sentence] in batch]
+
+
+def madlad(engine):
+    model = tm.Madlad(Path("/nonexistent"))
+    model._engine, model._sp = engine, FakeSp()
+    return model
+
+
+def test_only_the_first_sentence_of_each_answer_is_kept():
+    out = madlad(FakeEngine()).translate("Aviso naranja. Hasta las 21:00.", "es")
+    assert out == "Aviso naranja. Hasta las 21:00."
+
+
+def test_a_lost_number_is_refused():
+    with pytest.raises(ValueError):
+        _lossy().translate("Heat: up to 40 °C.", "es")
+
+
+def _lossy():
+    class Lossy(FakeEngine):
+        def translate_batch(self, batch, **options):
+            return [FakeResult("Calor extremo.") for _ in batch]
+
+    return madlad(Lossy())
+
+
+def test_not_available_without_the_model(tmp_path):
+    assert not tm.available(tmp_path)
+
+
+def test_the_chat_model_steps_in_when_the_model_fails():
+    def broken(text, language):
+        raise ValueError("no")
+
+    assert tm.chain(broken, lambda text, language: "fallback")("x", "es") == "fallback"
+
+
+def test_every_language_has_help_for_the_chat_model():
+    assert set(translate_mod.GLOSSARY) == set(translate_mod.LANGUAGES) - {"en"}
+    assert set(tm.TAGS) == set(translate_mod.LANGUAGES)
+
+
+def test_engine_setting(tmp_path):
+    assert load_settings(tmp_path / "none.toml", env={}).translate_engine == "model"
+    path = tmp_path / "c.toml"
+    path.write_text('[translate]\nengine = "madlad"\n')
+    assert load_settings(path, env={}).translate_engine == "madlad"
+    path.write_text('[translate]\nengine = "x"\n')
+    with pytest.raises(ConfigError):
+        load_settings(path, env={})
+
+
+def test_madlad_engine_without_the_model_translates_with_the_chat_model(tmp_path, monkeypatch):
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path))
+    seen = []
+    monkeypatch.setattr(
+        translate_mod, "translate", lambda client, text, lang: seen.append(lang) or "ok"
+    )
+    from gloxi.llm import ChatClient
+
+    run = local_translator(ChatClient(LOCAL), "madlad")
+    assert run("Rain", "es") == "ok" and seen == ["es"]
+
+
+def test_pinned_files_and_every_one_is_checked(tmp_path, monkeypatch):
+    # the revision is in every address, so the files cannot change under the hashes
+    assert all(tm.REVISION in f.url for f in tm.FILES)
+    assert {f.filename for f in tm.FILES} >= {"model.bin", "sentencepiece.model"}
+    assert sum(f.size for f in tm.FILES) == tm.TOTAL_SIZE
+
+    fetched = []
+
+    def fake_download(file, folder, **kwargs):
+        fetched.append(file.filename)
+        kwargs["progress"](file.size, file.size)
+
+    monkeypatch.setattr(tm, "download", fake_download)
+    seen = []
+    tm.download_model(tmp_path, progress=lambda done, total: seen.append(done))
+    assert fetched == [f.filename for f in tm.FILES]
+    assert seen[-1] == tm.TOTAL_SIZE and seen == sorted(seen)
+
+
+def fake_serve(models, conn, idle):
+    """A stand-in for the process of the model (it must be importable: spawn)."""
+    while conn.poll(idle):
+        text, language = conn.recv()
+        conn.send(("error", "ValueError: no") if text == "bad" else ("ok", f"{language}:{text}"))
+
+
+def worker(tmp_path, **kwargs):
+    return tm.Worker(tmp_path, serve=fake_serve, idle=1.0, answer_timeout=20, **kwargs)
+
+
+def test_worker_answers_and_reports_errors(tmp_path):
+    w = worker(tmp_path, available=lambda: None)
+    try:
+        assert w.translate("rain", "es") == "es:rain"
+        with pytest.raises(ValueError):
+            w.translate("bad", "es")
+        assert w.translate("snow", "uk") == "uk:snow"  # still the same process
+    finally:
+        w._stop()
+
+
+def test_worker_leaves_when_idle_and_starts_again(tmp_path):
+
+    w = worker(tmp_path, available=lambda: None)
+    try:
+        w.translate("rain", "es")
+        proc = w._proc
+        proc.join(10)  # nothing asked for: it ends by itself, with its memory
+        assert not proc.is_alive()
+        assert w.translate("rain", "pl") == "pl:rain" and w._proc is not proc
+    finally:
+        w._stop()
+
+
+def test_worker_does_not_start_without_free_memory(tmp_path):
+    w = worker(tmp_path, available=lambda: 1 << 30)
+    with pytest.raises(MemoryError):
+        w.translate("rain", "es")
+    assert w._proc is None
+
+
+def test_memory_available_reads_meminfo(tmp_path):
+    info = tmp_path / "meminfo"
+    info.write_text("MemTotal: 100 kB\nMemAvailable: 2048 kB\n")
+    assert tm.memory_available(info) == 2048 * 1024
+    assert tm.memory_available(tmp_path / "none") is None
+
+
+def test_full_stop_after_number_or_abbreviation_is_not_a_sentence_end():
+    from gloxi import translate_madlad as m
+
+    assert m.sentences("Reunión o godz. 10:30 w piątek. Potem wiatr.") == [
+        "Reunión o godz. 10:30 w piątek.",
+        "Potem wiatr.",
+    ]
+    assert m.sentences("Vėjas 12 d. Gruodžio mėn.") == ["Vėjas 12 d. Gruodžio mėn."]
+    assert len(m.sentences("It rains. Then it stops. Wind.")) == 3
+
+
+def test_numbers_may_change_separator_but_not_value():
+    from gloxi import translate_madlad as m
+
+    assert m.numbers_kept("Departs at 10:30.", "Wyjazd o 10.30.")
+    assert m.numbers_kept("Wind from 19:00.", "Vėjas nuo 19 val.")
+    assert not m.numbers_kept("Departs at 21:00.", "Salida a las 21:30.")
+    assert not m.numbers_kept("Delayed.", "Retraso de 45 minutos.")
+
+
+def test_repeats_and_added_text_are_refused():
+    from gloxi import translate_madlad as m
+
+    src = "Salt and water arrive."
+    assert m.invented(src, "12 camiones de agua y 12 camiones de agua")
+    assert m.invented(src, "Dziękuję, dziękuję")
+    assert m.invented("Rain.", "Lluvia " + "intensa y persistente " * 6)
+    ok = "Se espera viento fuerte en la costa."
+    assert not m.invented("Strong wind expected on the coast.", ok)
+
+
+def test_model_of_the_package_is_found_when_the_person_has_none(tmp_path):
+    from gloxi import translate_madlad as m
+
+    own, system = tmp_path / "own", tmp_path / "system"
+    assert m.model_folder(own, system) == own / m.FOLDER  # nothing yet: where a download goes
+    (system / m.FOLDER).mkdir(parents=True)
+    (system / m.FOLDER / "model.bin").write_bytes(b"x")
+    assert m.model_folder(own, system) == system / m.FOLDER
+    (own / m.FOLDER).mkdir(parents=True)
+    (own / m.FOLDER / "model.bin").write_bytes(b"y")
+    assert m.model_folder(own, system) == own / m.FOLDER

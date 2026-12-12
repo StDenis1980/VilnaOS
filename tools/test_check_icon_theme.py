@@ -706,12 +706,15 @@ class Main(unittest.TestCase):
 
 
 class RealRepo(unittest.TestCase):
-    def test_tracked_icon_themes_are_the_two_vilna_themes(self) -> None:
+    def test_tracked_icon_themes_are_the_five_vilna_themes(self) -> None:
         paths = cit.tracked_icon_themes(ROOT)
         self.assertEqual(
             paths,
             [
+                "docs/design/icons/system/Vilna-Classic-Dark/index.theme",
                 "docs/design/icons/system/Vilna-Classic/index.theme",
+                "docs/design/icons/system/Vilna-Contrast-Dark/index.theme",
+                "docs/design/icons/system/Vilna-Contrast/index.theme",
                 "docs/design/icons/system/Vilna/index.theme",
             ],
         )
@@ -733,7 +736,7 @@ class RealRepo(unittest.TestCase):
             code = cit.main([])
         self.assertEqual(code, 0, err.getvalue())
         self.assertEqual(err.getvalue(), "")
-        self.assertIn("2 icon themes checked:", out.getvalue())
+        self.assertIn("5 icon themes checked:", out.getvalue())
         self.assertIn("0 errors", out.getvalue())
 
 

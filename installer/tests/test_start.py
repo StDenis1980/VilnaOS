@@ -68,6 +68,10 @@ def test_the_texts_used_by_the_window_are_the_known_ones():
         "TITLE",
         "OTHER",
         "SEARCH",
+        "QUIT_TITLE",
+        "QUIT_BODY",
+        "QUIT_STAY",
+        "QUIT_QUIT",
     }
     assert len(used) == len(start.TEXTS)
 
@@ -321,3 +325,19 @@ def test_nothing_changes_when_the_layout_is_already_first_or_unknown():
 
 def test_english_alone_needs_no_second_layout():
     assert start.session_input_sources([], "en") == [("xkb", "us")]
+
+
+def test_the_first_screen_asks_before_it_closes():
+    """VM test Build15.30: Alt+F4 closed the welcome window without a word."""
+    text = (SRC / "welcome.py").read_text()
+    assert 'self.connect("close-request", self._on_close_request)' in text
+    assert "self.leaving" in text and "AlertDialog" in text
+
+
+def test_the_live_session_takes_the_country_of_the_chosen_language():
+    """VM test Build15.30: the weather card showed Washington on a Ukrainian screen."""
+    assert start.session_region("", "uk") == "uk_UA.UTF-8"
+    assert start.session_region("", "ca@valencia") == "ca_ES.UTF-8@valencia"
+    # What is set already stays, and an unknown language changes nothing.
+    assert start.session_region("pl_PL.UTF-8", "uk") is None
+    assert start.session_region("", "ja") is None

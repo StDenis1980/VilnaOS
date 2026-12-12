@@ -3,8 +3,8 @@
 
     vilna-mcp-mail [--demo]
 
-Started by the system Herkos only, never by Gloxi directly (ADR 0030). The
-levels are Herkos's (manifest org.vilna.mcp.mail): reading is R1, a draft
+Started by the system Sandro only, never by Gloxi directly (ADR 0030). The
+levels are Sandro's (manifest org.vilna.mcp.mail): reading is R1, a draft
 R2, sending R4, asked every time with the whole message shown. ``--demo``
 serves a made-up mailbox instead of GNOME Online Accounts and sends nothing,
 for tests and demos.
@@ -154,10 +154,64 @@ TOOLS = [
         openWorldHint=True,
     ),
     _tool(
+        "move_message",
+        "Move one message out of its folder: to the archive, the bin, spam or a folder "
+        "from list_folders. Nothing is deleted; Sandro can undo it. Only when the person "
+        "asked for it, one message at a time.",
+        {
+            "uid": {"type": "integer"},
+            "to": {
+                "type": "string",
+                "description": "archive, trash, junk, or a folder name from list_folders",
+            },
+            "label": {
+                "type": "string",
+                "maxLength": 200,
+                "description": "Leave out: Gloxi fills in the sender and subject for the person",
+            },
+            "account": _SENDER,
+            "folder": _FOLDER,
+        },
+        ["uid", "to", "account"],
+        readOnlyHint=False,
+        destructiveHint=False,
+        openWorldHint=False,
+    ),
+    _tool(
+        "mark_message",
+        "Mark one message read or unread and/or starred or not. The person's mail program "
+        "shows the marks; the text is not changed.",
+        {
+            "uid": {"type": "integer"},
+            "account": _SENDER,
+            "folder": _FOLDER,
+            "read": {"type": "boolean"},
+            "flagged": {"type": "boolean"},
+            "label": {
+                "type": "string",
+                "maxLength": 200,
+                "description": "Leave out: Gloxi fills in the sender and subject for the person",
+            },
+        },
+        ["uid", "account"],
+        readOnlyHint=False,
+        destructiveHint=False,
+        openWorldHint=False,
+    ),
+    _tool(
         "restore",
-        "Remove a draft that save_draft wrote (used by Herkos to undo save_draft)",
-        {"account": _SENDER, "folder": _FOLDER, "message_id": {"type": "string"}},
-        ["account", "folder", "message_id"],
+        "Undo for Sandro: remove a draft save_draft wrote, put back a message move_message "
+        "moved, or put back the marks mark_message changed",
+        {
+            "account": _SENDER,
+            "folder": _FOLDER,
+            "message_id": {"type": "string"},
+            "to": {"type": "string", "description": "The folder a moved message came from"},
+            "uid": {"type": "integer"},
+            "read": {"type": "boolean"},
+            "flagged": {"type": "boolean"},
+        },
+        ["account", "folder"],
         readOnlyHint=False,
         destructiveHint=True,
         openWorldHint=False,
@@ -233,6 +287,8 @@ class Server:
             "save_draft": mailbox.save_draft,
             "send": mailbox.send,
             "restore": mailbox.restore,
+            "move_message": mailbox.move_message,
+            "mark_message": mailbox.mark_message,
         }
 
     def handle(self, msg: Any) -> dict | None:

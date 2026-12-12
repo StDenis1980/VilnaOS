@@ -297,3 +297,53 @@ def test_restore_is_not_done_through_a_link_named_by_the_caller(tmp_path):
     else:
         raise AssertionError("restore went through the link")
     assert real.read_text(encoding="utf-8") == "two"
+
+
+def test_a_read_file_can_be_read_but_nothing_else(tmp_path):
+    # Sandro read_files (roadmap 1.2, R-3): a file dropped on Gloxi, outside the folders.
+    docs_dir = tmp_path / "Documents"
+    docs_dir.mkdir()
+    dropped = tmp_path / "Downloads" / "report.txt"
+    dropped.parent.mkdir()
+    dropped.write_text("звіт")
+    (dropped.parent / "other.txt").write_text("не для Gloxi")
+    f = Files([docs_dir], tmp_path / "backups", read_files=[dropped])
+    assert f.read(str(dropped))["text"] == "звіт"
+    with pytest.raises(FilesError):
+        f.read(str(dropped.parent / "other.txt"))
+    with pytest.raises(FilesError):
+        f.write(str(dropped), "змінено")
+    with pytest.raises(FilesError):
+        f.delete(str(dropped))
+    with pytest.raises(FilesError):
+        f.list(str(dropped.parent))
+    assert dropped.read_text() == "звіт"
+
+
+def test_a_read_file_swapped_for_a_link_is_refused(tmp_path):
+    dropped = tmp_path / "report.txt"
+    dropped.write_text("звіт")
+    f = Files([], tmp_path / "backups", read_files=[dropped])
+    (tmp_path / "secret").write_text("x")
+    dropped.unlink()
+    dropped.symlink_to(tmp_path / "secret")
+    with pytest.raises(FilesError):
+        f.read(str(dropped))
+
+
+def test_search_content_is_a_server_tool_that_ranks_by_what_a_document_says(files):
+    (docs(files) / "orenda.txt").write_text(
+        "Договір оренди квартири: оренда щомісяця, оренда на рік."
+    )
+    (docs(files) / "shopping.txt").write_text("молоко, хліб, сир")
+    server = Server(files)
+    reply = server.call("search_content", {"path": str(docs(files)), "query": "оренда квартири"})
+    assert reply["isError"] is False
+    found = reply["structuredContent"]["matches"]
+    assert found and found[0]["path"].endswith("orenda.txt")
+    assert all(not m["path"].endswith("shopping.txt") for m in found)
+
+
+def test_search_content_stays_inside_the_allowed_folders(files, tmp_path):
+    reply = Server(files).call("search_content", {"path": str(tmp_path), "query": "x"})
+    assert reply["isError"] is True

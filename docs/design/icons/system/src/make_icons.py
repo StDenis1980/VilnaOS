@@ -17,6 +17,7 @@ BLUE_XL = "#9DBBFF"
 GOLD = "#F5C24A"
 ORANGE = "#F0963A"
 CREAM = "#F2E8D5"
+SPDX = "<!-- SPDX-License-Identifier: GPL-3.0-or-later -->\n"
 SYM = "#13213A"  # GNOME перефарбовує symbolic, колір лише для перегляду
 
 # Емблеми на передній стінці теки: 128-px координати, центр ~ (64, 78).
@@ -94,7 +95,7 @@ Name=Vilna
 Comment=Vilna folders, trash, drives and Vilna symbolic icons; everything else from Adwaita
 Inherits=Adwaita,hicolor
 Example=folder
-Directories=scalable/places,scalable/devices,symbolic/status,symbolic/actions
+Directories=scalable/places,scalable/devices,scalable/emblems,symbolic/status,symbolic/actions,symbolic/emblems,symbolic/apps,symbolic/categories
 
 [scalable/places]
 Context=Places
@@ -110,6 +111,13 @@ MinSize=8
 MaxSize=512
 Type=Scalable
 
+[scalable/emblems]
+Context=Emblems
+Size=128
+MinSize=8
+MaxSize=512
+Type=Scalable
+
 [symbolic/status]
 Context=Status
 Size=16
@@ -119,6 +127,27 @@ Type=Scalable
 
 [symbolic/actions]
 Context=Actions
+Size=16
+MinSize=8
+MaxSize=512
+Type=Scalable
+
+[symbolic/emblems]
+Context=Emblems
+Size=16
+MinSize=8
+MaxSize=512
+Type=Scalable
+
+[symbolic/apps]
+Context=Applications
+Size=16
+MinSize=8
+MaxSize=512
+Type=Scalable
+
+[symbolic/categories]
+Context=Categories
 Size=16
 MinSize=8
 MaxSize=512
@@ -160,10 +189,166 @@ SYMBOLIC = {
 }
 
 
-def symbolic(body: str, name: str) -> str:
+def _gear(cx: float = 8, cy: float = 8, outer: float = 7.2, inner: float = 5.4,
+          hole: float = 2.3, teeth: int = 8) -> str:
+    """A gear of ``teeth`` flat teeth with a round hole (evenodd)."""
+    import math
+    pts = []
+    step = 2 * math.pi / teeth
+    for i in range(teeth):
+        a = i * step - math.pi / 2
+        for da, r in ((-0.36, inner), (-0.2, outer), (0.2, outer), (0.36, inner)):
+            pts.append(f"{cx + r * math.cos(a + da * step / 0.72 * 0.5):.2f} {cy + r * math.sin(a + da * step / 0.72 * 0.5):.2f}")
+    ring = "M" + " L".join(pts) + "Z"
+    return (f'<path d="{ring} M{cx - hole} {cy} A{hole} {hole} 0 1 0 {cx + hole} {cy} '
+            f'A{hole} {hole} 0 1 0 {cx - hole} {cy}Z" fill-rule="evenodd"/>')
+
+
+def _sparkle(cx: float, cy: float, r: float, waist: float = 0.1) -> str:
+    """A four-point star (the gold spark of the store's bag) as path data."""
+    w = r * waist
+    return (f"M{cx} {cy - r} Q{cx + w} {cy - w} {cx + r} {cy} Q{cx + w} {cy + w} {cx} {cy + r} "
+            f"Q{cx - w} {cy + w} {cx - r} {cy} Q{cx - w} {cy - w} {cx} {cy - r}Z")
+
+
+# «Крамниця» (етап 4б ADR 0037, 4.12.2026, без дизайнера): торбинка магазину і
+# знаки його 11 розділів (sections.toml). Кожен знак — своя форма, тож розділ
+# упізнається й без кольору; у бічній панелі GNOME Software кладе знак білим на
+# колір розділу. Лише заливки й вирізи evenodd.
+SYMBOLIC["apps"] = {
+    # Торбинка з ручкою та іскрою-вирізом, як значок «Крамниці» в Classic.
+    "org.gnome.Software": (
+        '<path d="M4.6 5.5 V4.6 A3.4 3.4 0 0 1 11.4 4.6 V5.5 H9.8 V4.6 A1.8 1.8 0 0 0 6.2 4.6 V5.5Z"/>'
+        f'<path d="M1.5 5.5 H14.5 L13.6 13.9 Q13.5 15 12.4 15 H3.6 Q2.5 15 2.4 13.9Z {_sparkle(8, 10.3, 3.1, 0.13)}" fill-rule="evenodd"/>'),
+}
+SYMBOLIC["categories"] = {
+    # Робота й офіс: портфель.
+    "vilna-store-work": (
+        '<path d="M5 5 V3.5 Q5 2.5 6 2.5 H10 Q11 2.5 11 3.5 V5 H9.6 V4 H6.4 V5Z"/>'
+        '<path d="M2.5 5 H13.5 Q15 5 15 6.5 V8.4 H1 V6.5 Q1 5 2.5 5Z"/>'
+        '<path d="M1 9.6 H6.8 V10.6 H9.2 V9.6 H15 V12.5 Q15 14 13.5 14 H2.5 Q1 14 1 12.5Z"/>'),
+    # Штучний інтелект: велика й мала іскри.
+    "vilna-store-ai": f'<path d="{_sparkle(6.5, 9.5, 5.5)} {_sparkle(12.5, 3.5, 2.5)}"/>',
+    # Розробка: кутові дужки й скісна риска.
+    "vilna-store-development": (
+        '<path d="M5 3.5 L6.4 4.9 L3.3 8 L6.4 11.1 L5 12.5 L0.5 8Z"/>'
+        '<path d="M11 3.5 L15.5 8 L11 12.5 L9.6 11.1 L12.7 8 L9.6 4.9Z"/>'
+        '<path d="M8.9 2.5 L10.3 2.9 L7.1 13.5 L5.7 13.1Z"/>'),
+    # Інтернет і спілкування: хмаринка розмови.
+    "vilna-store-internet": '<path d="M3 1.5 H13 Q15 1.5 15 3.5 V9.5 Q15 11.5 13 11.5 H8.2 L4.5 14.8 V11.5 H3 Q1 11.5 1 9.5 V3.5 Q1 1.5 3 1.5Z"/>',
+    # Творчість: олівець навскіс.
+    "vilna-store-creativity": (
+        '<g transform="rotate(45 8 8)"><path d="M6.4 0.5 H9.6 V11 H6.4Z"/><path d="M6.4 12 H9.6 L8 15.5Z"/></g>'),
+    # Музика й відео: нота.
+    "vilna-store-music": (
+        '<path d="M9.2 2 L14.5 3.4 V6.4 L10.8 5.4 V11.6 H9.2Z"/>'
+        '<path d="M4 11.8 A3 2.2 0 1 0 10 11.8 A3 2.2 0 1 0 4 11.8Z"/>'),
+    # Ігри: ігровий пульт із хрестиком і двома кнопками.
+    "vilna-store-games": (
+        '<path d="M4.5 3.8 H11.5 Q14.8 3.8 15.4 8 L15.8 11 Q16 13 14.3 13 Q13.3 13 12.4 11.8 L11.4 10.4 H4.6 L3.6 11.8 '
+        'Q2.7 13 1.7 13 Q0 13 0.2 11 L0.6 8 Q1.2 3.8 4.5 3.8Z '
+        'M3.9 5.6 H5.1 V6.9 H6.4 V8.1 H5.1 V9.4 H3.9 V8.1 H2.6 V6.9 H3.9Z '
+        'M10.4 6.4 A0.9 0.9 0 1 0 12.2 6.4 A0.9 0.9 0 1 0 10.4 6.4Z '
+        'M12 8.4 A0.9 0.9 0 1 0 13.8 8.4 A0.9 0.9 0 1 0 12 8.4Z" fill-rule="evenodd"/>'),
+    # Навчання й наука: розгорнута книжка.
+    "vilna-store-learning": (
+        '<path d="M0.8 3.2 Q4.4 2.2 7.3 4.2 V14 Q4.4 12.3 0.8 13Z"/>'
+        '<path d="M15.2 3.2 Q11.6 2.2 8.7 4.2 V14 Q11.6 12.3 15.2 13Z"/>'),
+    # Приватність і безпека: замок із замковою щілиною (щит уже мають рівні ризику).
+    "vilna-store-privacy": (
+        '<path d="M4.4 7 V5 A3.6 3.6 0 0 1 11.6 5 V7 H10 V5 A2 2 0 0 0 6 5 V7Z"/>'
+        '<path d="M4.5 7 H11.5 Q13 7 13 8.5 V13.5 Q13 15 11.5 15 H4.5 Q3 15 3 13.5 V8.5 Q3 7 4.5 7Z '
+        'M6.8 10.2 A1.2 1.2 0 1 0 9.2 10.2 A1.2 1.2 0 1 0 6.8 10.2Z M7.4 11.4 H8.6 V13 H7.4Z" fill-rule="evenodd"/>'),
+    # Система й утиліти: шестерня.
+    "vilna-store-system": _gear(),
+    # Інші: три крапки.
+    "vilna-store-other": (
+        '<path d="M1.2 8 A1.8 1.8 0 1 0 4.8 8 A1.8 1.8 0 1 0 1.2 8Z '
+        'M6.2 8 A1.8 1.8 0 1 0 9.8 8 A1.8 1.8 0 1 0 6.2 8Z '
+        'M11.2 8 A1.8 1.8 0 1 0 14.8 8 A1.8 1.8 0 1 0 11.2 8Z"/>'),
+}
+
+# «Хмарні теки» (4.12.2026, без дизайнера, хвиля 4 розд. 4): емблеми стану для
+# Файлів і вікна. Кожен стан — своя форма, а не лише колір: повна хмара з галочкою
+# (на пристрої), контур зі стрілкою вниз (на вимогу), порожній контур (лише в
+# хмарі), повна зі стрілками вгору й униз (синхронізується), повна зі знаком
+# оклику (помилка). Вирізи — fill-rule evenodd, без масок: GNOME перефарбовує
+# symbolic-значок цілком, і маска зламалася б.
+CLOUD = "M4.5 13 A3.5 3.5 0 0 1 4 6.05 A4.5 4.5 0 0 1 12.6 6.6 A3.2 3.2 0 0 1 12 13Z"
+CLOUD_HOLE = ("M4.6 11.5 A2 2 0 0 1 4.15 7.55 L5.15 7.45 L5.45 6.5 A3 3 0 0 1 11.2 7.05 "
+              "L11.4 8 L12.35 8.1 A1.7 1.7 0 0 1 12 11.5Z")
+
+
+def _cloud_cut(cut: str) -> str:
+    return f'<path d="{CLOUD} {cut}" fill-rule="evenodd"/>'
+
+
+SYMBOLIC["emblems"] = {
+    "emblem-vilna-cloud-local": _cloud_cut("M4.36 9.14 L7 11.77 L11.64 7.14 L10.36 5.86 L7 9.23 L5.64 7.86Z"),
+    "emblem-vilna-cloud-ondemand": _cloud_cut(CLOUD_HOLE) + '<path d="M7.3 6.2 H8.7 V8.6 H10.1 L8 10.8 L5.9 8.6 H7.3Z"/>',
+    "emblem-vilna-cloud-only": _cloud_cut(CLOUD_HOLE),
+    "emblem-vilna-cloud-syncing": _cloud_cut("M5.3 11.8 V8.1 H4.3 L6 6 L7.7 8.1 H6.7 V11.8Z "
+                                             "M9.3 6 V9.7 H8.3 L10 11.8 L11.7 9.7 H10.7 V6Z"),
+    "emblem-vilna-cloud-error": _cloud_cut("M7.1 4.8 H8.9 V9.2 H7.1Z M7.1 10.2 H8.9 V11.9 H7.1Z"),
+}
+
+
+# Кольорові емблеми з тими самими формами для місць, які просять не symbolic-значок:
+# біла форма на круглому значку кольору стану. Колір лише підказує, розрізняє форма.
+EMBLEM_BADGE = {
+    "emblem-vilna-cloud-local": "#2D6BFF",
+    "emblem-vilna-cloud-ondemand": "#2D6BFF",
+    "emblem-vilna-cloud-only": "#5E6A80",
+    "emblem-vilna-cloud-syncing": "#2D6BFF",
+    "emblem-vilna-cloud-error": "#C01C28",
+}
+
+
+def emblem_badge(name: str) -> str:
+    glyph = SYMBOLIC["emblems"][name]
+    # Drawn on the 16 grid, scaled to the 128 the theme folder says (tools/check_icon_theme.py
+    # wants width and height equal to the viewBox).
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">'
+            f'<title>{name}</title><g transform="scale(8)"><circle cx="8" cy="8" r="7.6" fill="{EMBLEM_BADGE[name]}"/>'
+            f'<circle cx="8" cy="8" r="7.6" fill="none" stroke="#FFFFFF" stroke-width=".8"/>'
+            f'<g fill="#FFFFFF" transform="translate(8 8.4) scale(.68) translate(-8 -8.4)">{glyph}</g></g></svg>\n')
+
+
+def _folder_line(x: float, y: float, w: float, h: float) -> str:
+    """A folder drawn as a 3-px line on the 64 grid."""
+    d = (f"M{x} {y + 3} a3 3 0 0 1 3-3 h10 l3 3 h{w - 19} a3 3 0 0 1 3 3 v{h - 6} a3 3 0 0 1-3 3 "
+         f"h{-(w - 6)} a3 3 0 0 1-3-3Z M{x + 3} {y + 9} v{h - 12} h{w - 6} v{-(h - 12)}Z")
+    return f'<path d="{d}" fill-rule="evenodd"/>'
+
+
+def _cloud_at(tx: float, ty: float, scale: float, hollow: bool) -> str:
+    d = f"{CLOUD} {CLOUD_HOLE}" if hollow else CLOUD
+    return f'<path transform="translate({tx} {ty}) scale({scale})" d="{d}" fill-rule="evenodd"/>'
+
+
+# Більші картинки для порожніх сторінок вікна «Хмарні теки» (Adw.StatusPage, 128 px),
+# на сітці 64: «Ще не під'єднано» (тека й хмара, між ними пунктир) і перша довга
+# синхронізація (хмара, стрілка вниз, тека).
+SYMBOLIC_64 = {
+    "status": {
+        "vilna-cloud-folders-empty": (
+            _folder_line(2, 36, 34, 24) + _cloud_at(30, 0, 2.1, True)
+            + '<path d="M38 40 L50 30" fill="none" stroke="currentColor" stroke-width="3" '
+              'stroke-linecap="round" stroke-dasharray="0.1 4.6"/>'),
+        "vilna-cloud-folders-first-sync": (
+            _cloud_at(12, -3, 2.5, False) + '<path d="M29.5 31 h5 v6 h4.5 L32 44 L25 37 h4.5Z"/>'
+            + _folder_line(13, 43, 38, 19)),
+    },
+}
+
+
+def symbolic(body: str, name: str, grid: int = 16, spdx: bool = False) -> str:
     body = body.replace("currentColor", SYM)
+    header = "\n<!-- SPDX-License-Identifier: GPL-3.0-or-later -->\n" if spdx else ""
+    if grid != 16:  # drawn on a finer grid, scaled down to the 16 of the viewBox
+        body = f'<g transform="scale({16 / grid})">{body}</g>'
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">'
-            f'<title>{name}</title><g fill="{SYM}">{body}</g></svg>\n')
+            f'{header}<title>{name}</title><g fill="{SYM}">{body}</g></svg>\n')
 
 
 def build() -> dict[str, str]:
@@ -177,7 +362,18 @@ def build() -> dict[str, str]:
         files[f"scalable/devices/{name}.svg"] = svg128(name, body)
     for ctx, icons in SYMBOLIC.items():
         for name, body in icons.items():
-            files[f"symbolic/{ctx}/{name}-symbolic.svg"] = symbolic(body, name)
+            # The store's icons (4.12.2026) carry their licence in the file.
+            files[f"symbolic/{ctx}/{name}-symbolic.svg"] = symbolic(body, name, spdx=ctx in ("apps", "categories"))
+    for name in EMBLEM_BADGE:
+        files[f"scalable/emblems/{name}.svg"] = emblem_badge(name)
+    for ctx, icons in SYMBOLIC_64.items():
+        for name, body in icons.items():
+            files[f"symbolic/{ctx}/{name}-symbolic.svg"] = symbolic(body, name, 64)
+    # New icons carry their licence in the file (tools/check_reuse.py); the older ones
+    # are on its list of known files.
+    for rel in files:
+        if "emblems/" in rel or "vilna-cloud-folders-" in rel:
+            files[rel] = SPDX + files[rel]
     return files
 
 

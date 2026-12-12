@@ -6,7 +6,7 @@
 #
 
 Name:           Vilna-release
-Version:        0.5
+Version:        0.6
 Release:        0
 Summary:        Vilna operating system identification
 License:        GPL-3.0-or-later
@@ -16,6 +16,7 @@ Source0:        os-release
 # signing key (fingerprint 0DC0 DF20 38AD A1C1 ABFD 2A67 D5CA DF01 0638 6694).
 Source1:        vilna.repo
 Source2:        vilna-obs.asc
+Source3:        vilna-vendors.conf
 BuildArch:      noarch
 # No Requires on openSUSE-repos-Tumbleweed (the Tumbleweed repositories
 # as a zypp service): KIWI installs this package in its bootstrap, and
@@ -53,6 +54,7 @@ install -D -m 0644 os-release %{buildroot}%{_prefix}/lib/os-release
 install -d %{buildroot}%{_sysconfdir}
 ln -s ../usr/lib/os-release %{buildroot}%{_sysconfdir}/os-release
 install -D -m 0644 %{SOURCE1} %{buildroot}%{_sysconfdir}/zypp/repos.d/vilna.repo
+install -D -m 0644 %{SOURCE3} %{buildroot}%{_sysconfdir}/zypp/vendors.d/vilna.conf
 install -D -m 0644 %{SOURCE2} %{buildroot}%{_prefix}/lib/rpm/gnupg/keys/gpg-pubkey-06386694.asc
 
 %files
@@ -61,6 +63,8 @@ install -D -m 0644 %{SOURCE2} %{buildroot}%{_prefix}/lib/rpm/gnupg/keys/gpg-pubk
 %dir %{_sysconfdir}/zypp
 %dir %{_sysconfdir}/zypp/repos.d
 %config(noreplace) %{_sysconfdir}/zypp/repos.d/vilna.repo
+%dir %{_sysconfdir}/zypp/vendors.d
+%config(noreplace) %{_sysconfdir}/zypp/vendors.d/vilna.conf
 %dir %{_prefix}/lib/rpm/gnupg
 %dir %{_prefix}/lib/rpm/gnupg/keys
 %{_prefix}/lib/rpm/gnupg/keys/gpg-pubkey-06386694.asc

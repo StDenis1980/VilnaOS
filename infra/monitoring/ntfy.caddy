@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# ntfy: closed to anyone without a login or a token (ntfy-server.yml).
+ntfy.vilnaos.com {
+	header {
+		-Server
+		Strict-Transport-Security "max-age=31536000"
+		X-Robots-Tag "noindex"
+	}
+	reverse_proxy 127.0.0.1:8088
+}

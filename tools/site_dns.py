@@ -222,6 +222,16 @@ def check(z: Zone) -> list[str]:
     ]
     if len(spf) > 1:
         problems.append("more than one SPF record at the apex")
+    # A domain people get mail from must refuse every other sender: a soft
+    # SPF (~all, ?all) or DMARC p=none lets anyone write as vilnaos.com.
+    for r in spf:
+        if not r.value.endswith(" -all"):
+            problems.append(f"{r}: SPF must end with -all")
+    for r in z.records:
+        if r.name == "_dmarc" and r.type == "TXT":
+            tags = dict(t.strip().split("=", 1) for t in r.value.split(";") if "=" in t)
+            if tags.get("p") not in ("quarantine", "reject"):
+                problems.append(f"{r}: DMARC policy must be quarantine or reject")
     for r in z.records:
         if r.type == "TXT" and len(r.value.encode()) > 255:
             problems.append(f"{r}: TXT longer than 255 bytes; split it")

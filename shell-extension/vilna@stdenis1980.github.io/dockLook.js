@@ -38,12 +38,6 @@ export class DockLook {
         this._themeId = this._context.connect('changed', () => {
             if (this._context.get_theme() === this._theme)
                 return;
-            try {
-                this._file?.delete(null);
-            } catch {
-                // Already gone.
-            }
-            this._file = null;
             this._load();
         });
         this._load();
@@ -71,6 +65,9 @@ export class DockLook {
         const theme = this._context?.get_theme();
         if (!theme)
             return;
+        // Before the unload below: it emits 'changed', which must see the
+        // theme as ours and not load again.
+        this._theme = theme;
         const dir = GLib.build_filenamev([GLib.get_user_runtime_dir(), 'vilna-shell']);
         // A new name each time: the theme keeps a stylesheet by its file.
         const file = Gio.File.new_for_path(GLib.build_filenamev([dir, `dock-${++this._serial}.css`]));
@@ -80,7 +77,6 @@ export class DockLook {
                 {springy: this._settings.get_string('dock-icon-motion') === 'spring'})),
                 null, false, Gio.FileCreateFlags.REPLACE_DESTINATION, null);
             this._unload();
-            this._theme = theme;
             theme.load_stylesheet(file);
             this._file = file;
         } catch (e) {

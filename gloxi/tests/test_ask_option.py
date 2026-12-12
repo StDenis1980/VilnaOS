@@ -49,6 +49,25 @@ def test_no_option_just_shows_gloxi():
     assert app.calls == [("activate",)]
 
 
+class FakeShell:
+    side_panel = True
+
+    def __init__(self):
+        self.opened = []
+
+    def use_side_panel(self, on):
+        self.opened.append(on)
+
+
+def test_plain_launch_opens_the_side_panel_not_a_second_window(monkeypatch):
+    shell = FakeShell()
+    monkeypatch.setattr(window.vilna_shell, "connect", lambda: shell)
+    app = FakeApp()
+    assert window.GloxiApp.do_command_line(app, FakeCommandLine()) == 0
+    assert app.calls == []
+    assert shell.opened == [True]
+
+
 class FakeController:
     def __init__(self):
         self.sent = []

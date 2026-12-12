@@ -32,7 +32,10 @@ ExecStartPre=/bin/sh -c 'test -s "$STATE_DIRECTORY/key" || (umask 0027; head -c 
 # tokens take ~7 s instead of ~23 s; writing stays ~8.4 tok/s. It takes ~1.15 GB
 # more memory (+3.55 GB against +2.39 GB). Without a Vulkan device llama-server
 # keeps working on the processor.
-ExecStart=/usr/bin/llama-server --model /usr/share/vilna/models/default.gguf \
+# vilna-llm-start runs /usr/bin/llama-server with these arguments, on the
+# P-cores only when the processor has P- and E-cores (12.0 instead of 11.0
+# tokens a second on the processor, i5-1340P, 2.12.2026).
+ExecStart=/usr/libexec/vilna-llm/vilna-llm-start --model /usr/share/vilna/models/default.gguf \
   --host 127.0.0.1 --port 8080 --api-key-file ${STATE_DIRECTORY}/key \
   --ctx-size 4096 --no-cache-idle-slots --n-gpu-layers 99 \
   --jinja --chat-template-kwargs '{"enable_thinking":false}'

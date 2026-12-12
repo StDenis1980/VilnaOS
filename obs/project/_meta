@@ -2,7 +2,7 @@
 <!-- Template: obs/tools/obs_sync.py replaces @PROJECT@ and @USER@ -->
 <project name="@PROJECT@">
   <title>Vilna</title>
-  <description>Vilna OS packages: branding, Gloxi, Herkos and friends.
+  <description>Vilna OS packages: branding, Gloxi, Sandro and friends.
 Built against openSUSE Tumbleweed (the base of openSUSE Aeon).
 Source: https://github.com/StDenis1980/VilnaOS (obs/)</description>
   <person userid="@USER@" role="maintainer"/>

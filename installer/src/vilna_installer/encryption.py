@@ -13,7 +13,7 @@ guide), so that updates seal the key again the same way:
 3. With the new system mounted, ``steps`` writes ``/etc/crypttab``, the
    kernel command line and the PCR list, installs systemd-boot with
    ``sdbootutil``, and adds the keys that stay: the **recovery key** (the one
-   the person saw and typed back on the Herkos screen, through the keyring as
+   the person saw and typed back on the Sandro screen, through the keyring as
    ``sdbootutil``) and either the **TPM2** seal or the **passphrase**.
 4. Slot 0 is wiped, the key file overwritten and removed, the keyring entries
    dropped.

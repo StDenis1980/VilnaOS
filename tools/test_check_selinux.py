@@ -79,9 +79,9 @@ GOOD_FC = (
 """
 )
 GOOD_FILES = {
-    "herkos/selinux/demo.te": GOOD_TE,
-    "herkos/selinux/demo.if": GOOD_IF,
-    "herkos/selinux/demo.fc": GOOD_FC,
+    "sandro/selinux/demo.te": GOOD_TE,
+    "sandro/selinux/demo.if": GOOD_IF,
+    "sandro/selinux/demo.fc": GOOD_FC,
 }
 
 GOOD_CIL = (
@@ -111,7 +111,7 @@ def warnings(problems: list[cs.Problem]) -> list[cs.Problem]:
     return [p for p in problems if p.warning]
 
 
-def te(body: str, name: str = "herkos/selinux/demo.te") -> dict[str, str]:
+def te(body: str, name: str = "sandro/selinux/demo.te") -> dict[str, str]:
     return {name: SPDX + body}
 
 
@@ -128,16 +128,16 @@ class GoodFiles(Base):
         self.assertClean(check(GOOD_FILES))
 
     def test_good_cil_has_no_problems(self) -> None:
-        self.assertClean(check({"herkos/selinux/demo.cil": GOOD_CIL}))
+        self.assertClean(check({"sandro/selinux/demo.cil": GOOD_CIL}))
 
     def test_the_cil_module_of_the_repo_is_good(self) -> None:
-        rel = "herkos/selinux/herkos.cil"
+        rel = "sandro/selinux/sandro.cil"
         self.assertTrue((ROOT / rel).is_file())
         self.assertEqual(errors(cs.check_files(ROOT, [rel])), [])
 
     def test_problem_text_has_path_first(self) -> None:
         problems = check(te("allow a_t self:capability sys_admin;\n"))
-        self.assertTrue(str(problems[0]).startswith("herkos/selinux/demo.te: line 2: "))
+        self.assertTrue(str(problems[0]).startswith("sandro/selinux/demo.te: line 2: "))
 
     def test_result_is_sorted_and_repeatable(self) -> None:
         files = {
@@ -149,7 +149,7 @@ class GoodFiles(Base):
         self.assertEqual([p.path for p in first], sorted(p.path for p in first))
         self.assertEqual(
             [(p.path, p.line) for p in first][1:],
-            [("herkos/selinux/demo.te", 2), ("herkos/selinux/demo.te", 3)],
+            [("sandro/selinux/demo.te", 2), ("sandro/selinux/demo.te", 3)],
         )
 
 
@@ -157,9 +157,9 @@ class FileContextTypes(Base):
     def fc(self, line: str, te_text: str = GOOD_TE) -> list[cs.Problem]:
         return check(
             {
-                "herkos/selinux/demo.te": te_text,
-                "herkos/selinux/demo.if": GOOD_IF,
-                "herkos/selinux/demo.fc": SPDX + line + "\n",
+                "sandro/selinux/demo.te": te_text,
+                "sandro/selinux/demo.if": GOOD_IF,
+                "sandro/selinux/demo.fc": SPDX + line + "\n",
             }
         )
 
@@ -223,9 +223,9 @@ class FileContextTypes(Base):
     def test_type_of_another_module_does_not_count(self) -> None:
         problems = check(
             {
-                "herkos/selinux/one.te": SPDX + "type one_t;\n",
-                "herkos/selinux/two.te": SPDX + "type two_t;\n",
-                "herkos/selinux/two.fc": SPDX + "/a gen_context(system_u:object_r:one_t,s0)\n",
+                "sandro/selinux/one.te": SPDX + "type one_t;\n",
+                "sandro/selinux/two.te": SPDX + "type two_t;\n",
+                "sandro/selinux/two.fc": SPDX + "/a gen_context(system_u:object_r:one_t,s0)\n",
             }
         )
         self.assertErrors(problems, "fc-type")
@@ -233,20 +233,20 @@ class FileContextTypes(Base):
     def test_fc_in_another_folder_does_not_use_this_te(self) -> None:
         problems = check(
             {
-                "herkos/selinux/demo.te": GOOD_TE,
-                "herkos/selinux/demo.if": GOOD_IF,
+                "sandro/selinux/demo.te": GOOD_TE,
+                "sandro/selinux/demo.if": GOOD_IF,
                 "docs/demo.fc": SPDX + "/a gen_context(system_u:object_r:demo_t,s0)\n",
             }
         )
         self.assertErrors(problems, "fc-type")
 
     def test_fc_with_no_te_is_an_error(self) -> None:
-        problems = check({"herkos/selinux/demo.fc": GOOD_FC})
+        problems = check({"sandro/selinux/demo.fc": GOOD_FC})
         self.assertErrors(problems, "fc-type")
         self.assertIn("no .te or .cil", problems[0].message)
 
     def test_fc_with_no_types_needs_no_te(self) -> None:
-        self.assertClean(check({"herkos/selinux/demo.fc": SPDX + "/a <<none>>\n"}))
+        self.assertClean(check({"sandro/selinux/demo.fc": SPDX + "/a <<none>>\n"}))
 
     def test_fc_comment_and_blank_lines_are_ignored(self) -> None:
         text = "# object_r:ghost_t\n\n/a gen_context(system_u:object_r:demo_t,s0) # object_r:x_t\n"
@@ -269,8 +269,8 @@ class FileContextTypes(Base):
 
     def test_type_defined_in_the_cil_of_the_module(self) -> None:
         files = {
-            "herkos/selinux/demo.cil": CIL_SPDX + "(type demo_t)\n",
-            "herkos/selinux/demo.fc": SPDX + "/a gen_context(system_u:object_r:demo_t,s0)\n",
+            "sandro/selinux/demo.cil": CIL_SPDX + "(type demo_t)\n",
+            "sandro/selinux/demo.fc": SPDX + "/a gen_context(system_u:object_r:demo_t,s0)\n",
         }
         self.assertClean(check(files))
 
@@ -278,9 +278,9 @@ class FileContextTypes(Base):
         self,
     ) -> None:
         files = {
-            "herkos/selinux/one.te": SPDX + "gen_require(`\n type x_t;\n')\n",
-            "herkos/selinux/two.te": SPDX + "type two_t;\n",
-            "herkos/selinux/two.fc": SPDX + "/a gen_context(system_u:object_r:x_t,s0)\n",
+            "sandro/selinux/one.te": SPDX + "gen_require(`\n type x_t;\n')\n",
+            "sandro/selinux/two.te": SPDX + "type two_t;\n",
+            "sandro/selinux/two.fc": SPDX + "/a gen_context(system_u:object_r:x_t,s0)\n",
         }
         self.assertErrors(check(files), "fc-type")
 
@@ -325,7 +325,7 @@ class SysAdmin(Base):
 
     def test_sys_admin_in_an_interface(self) -> None:
         text = SPDX + "interface(`demo_x',`\n allow $1 self:capability sys_admin;\n')\n"
-        self.assertErrors(check({"herkos/selinux/demo.if": text}), "sys-admin")
+        self.assertErrors(check({"sandro/selinux/demo.if": text}), "sys-admin")
 
     def test_sys_admin_inside_optional_policy_and_ifdef(self) -> None:
         rule = "optional_policy(`\n ifdef(`x',`\n allow a_t self:capability sys_admin;\n')\n')"
@@ -360,7 +360,7 @@ class SysAdmin(Base):
 
     def test_crlf_line_endings(self) -> None:
         text = SPDX + "allow demo_t self:capability sys_admin;\r\n"
-        problems = check({"herkos/selinux/demo.te": text.replace("\n", "\r\n")})
+        problems = check({"sandro/selinux/demo.te": text.replace("\n", "\r\n")})
         self.assertErrors(problems, "sys-admin")
 
 
@@ -416,8 +416,8 @@ class Wildcards(Base):
 
     def test_spdx_line_is_not_an_explanation(self) -> None:
         text = "allow demo_t demo_var_t:file *;\n"
-        self.assertErrors(check({"herkos/selinux/demo.te": SPDX + text}), "wildcard")
-        self.assertErrors(check({"herkos/selinux/demo.te": text}), "wildcard")
+        self.assertErrors(check({"sandro/selinux/demo.te": SPDX + text}), "wildcard")
+        self.assertErrors(check({"sandro/selinux/demo.te": text}), "wildcard")
 
     def test_empty_or_decoration_comments_are_not_explanations(self) -> None:
         for comment in ("#", "# TODO", "######", "# ---- ----", "# 1234567890123", "#  x  "):
@@ -445,11 +445,11 @@ class Wildcards(Base):
 
     def test_m4_argument_lists_with_star_are_not_a_wildcard(self) -> None:
         text = "interface(`demo_x',`\n allow $1 demo_var_t:file { read $* };\n')"
-        self.assertClean(check({"herkos/selinux/demo.if": SPDX + text + "\n"}))
+        self.assertClean(check({"sandro/selinux/demo.if": SPDX + text + "\n"}))
 
     def test_star_in_an_interface_body_is_checked(self) -> None:
         text = "interface(`demo_x',`\n allow $1 demo_var_t:file *;\n')\n"
-        self.assertErrors(check({"herkos/selinux/demo.if": SPDX + text}), "wildcard")
+        self.assertErrors(check({"sandro/selinux/demo.if": SPDX + text}), "wildcard")
 
     def test_the_line_of_the_error_is_the_first_line_of_the_rule(self) -> None:
         problems = self.one("type a_t;\n\nallow demo_t\n  demo_var_t:file *;")
@@ -462,14 +462,14 @@ class Interfaces(Base):
 
     def test_call_of_an_interface_of_another_if_file(self) -> None:
         files = {
-            "herkos/selinux/lib.if": SPDX + "interface(`lib_use',`\n')\n",
+            "sandro/selinux/lib.if": SPDX + "interface(`lib_use',`\n')\n",
             **te("lib_use(demo_t)\n"),
         }
         self.assertClean(check(files))
 
     def test_template_and_define_are_definitions(self) -> None:
         files = {
-            "herkos/selinux/lib.if": SPDX + "template(`lib_t_one',`\n')\ndefine(`lib_m',`x')\n",
+            "sandro/selinux/lib.if": SPDX + "template(`lib_t_one',`\n')\ndefine(`lib_m',`x')\n",
             **te("lib_t_one(demo)\nlib_m(demo)\n"),
         }
         self.assertClean(check(files))
@@ -483,20 +483,20 @@ class Interfaces(Base):
     def test_misspelled_interface_is_an_error(self) -> None:
         files = {
             **GOOD_FILES,
-            "herkos/selinux/demo.te": GOOD_TE.replace("demo_read(", "demo_raed("),
+            "sandro/selinux/demo.te": GOOD_TE.replace("demo_read(", "demo_raed("),
         }
         self.assertErrors(check(files), "interface")
 
     def test_interface_defined_only_in_a_comment_is_undefined(self) -> None:
         files = {
-            "herkos/selinux/lib.if": SPDX + "# interface(`lib_use',`')\n",
+            "sandro/selinux/lib.if": SPDX + "# interface(`lib_use',`')\n",
             **te("lib_use(demo_t)\n"),
         }
         self.assertErrors(check(files), "interface")
 
     def test_interface_with_the_same_prefix_is_not_the_same(self) -> None:
         files = {
-            "herkos/selinux/lib.if": SPDX + "interface(`lib_use',`\n')\n",
+            "sandro/selinux/lib.if": SPDX + "interface(`lib_use',`\n')\n",
             **te("lib_use_more(demo_t)\nlib_us(demo_t)\n"),
         }
         self.assertErrors(check(files), "interface", "interface")
@@ -507,11 +507,11 @@ class Interfaces(Base):
 
     def test_call_in_an_if_file_is_checked(self) -> None:
         text = SPDX + "interface(`demo_a',`\n demo_missing($1)\n')\n"
-        self.assertErrors(check({"herkos/selinux/demo.if": text}), "interface")
+        self.assertErrors(check({"sandro/selinux/demo.if": text}), "interface")
 
     def test_interface_calling_another_interface_of_the_file(self) -> None:
         text = SPDX + "interface(`demo_a',`\n')\ninterface(`demo_b',`\n demo_a($1)\n')\n"
-        self.assertClean(check({"herkos/selinux/demo.if": text}))
+        self.assertClean(check({"sandro/selinux/demo.if": text}))
 
     def test_reference_policy_interface_is_a_warning(self) -> None:
         problems = check(te("files_read_etc_files(demo_t)\nsystemd_use_fds(demo_t)\n"))
@@ -554,14 +554,14 @@ class Interfaces(Base):
 
     def test_name_after_dollar_or_digit_is_not_a_call(self) -> None:
         text = SPDX + "template(`demo_t1',`\n type $1_t;\n $1_domain($1)\n')\n"
-        self.assertClean(check({"herkos/selinux/demo.if": text}))
+        self.assertClean(check({"sandro/selinux/demo.if": text}))
 
     def test_call_with_space_before_the_bracket(self) -> None:
         self.assertErrors(check(te("demo_missing (demo_t)\n")), "interface")
 
 
 class CilRules(Base):
-    def one(self, text: str, name: str = "herkos/selinux/demo.cil") -> list[cs.Problem]:
+    def one(self, text: str, name: str = "sandro/selinux/demo.cil") -> list[cs.Problem]:
         return check({name: CIL_SPDX + text})
 
     def test_sys_admin(self) -> None:
@@ -669,7 +669,7 @@ class CilRules(Base):
 
 class CilReferences(Base):
     def files(self, text: str, extra: str = "") -> dict[str, str]:
-        return {"herkos/selinux/demo.cil": CIL_SPDX + text, "herkos/selinux/lib.cil": extra}
+        return {"sandro/selinux/demo.cil": CIL_SPDX + text, "sandro/selinux/lib.cil": extra}
 
     def test_call_of_a_macro(self) -> None:
         text = "(macro m ((type t)) (typeattribute t))\n(call m (a_t))\n"
@@ -725,8 +725,8 @@ class CilReferences(Base):
 
     def test_filecon_type_defined_by_the_te_of_the_module(self) -> None:
         files = {
-            "herkos/selinux/demo.te": SPDX + "type a_t;\n",
-            "herkos/selinux/demo.cil": CIL_SPDX
+            "sandro/selinux/demo.te": SPDX + "type a_t;\n",
+            "sandro/selinux/demo.cil": CIL_SPDX
             + '(filecon "/a" file (system_u object_r a_t ((s0) (s0))))\n',
         }
         self.assertClean(check(files))
@@ -817,7 +817,7 @@ class DocsBlocks(Base):
 class Files(Base):
     def test_bom_is_an_error_and_the_rest_is_still_checked(self) -> None:
         text = "\ufeff" + SPDX + "allow a_t self:capability sys_admin;\n"
-        self.assertErrors(check({"herkos/selinux/demo.te": text}), "file", "sys-admin")
+        self.assertErrors(check({"sandro/selinux/demo.te": text}), "file", "sys-admin")
 
     def test_invalid_utf8(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -833,14 +833,14 @@ class Files(Base):
         self.assertTrue(all(not p.warning for p in problems))
 
     def test_empty_files(self) -> None:
-        self.assertClean(check({"herkos/selinux/demo.te": "", "herkos/selinux/demo.if": ""}))
+        self.assertClean(check({"sandro/selinux/demo.te": "", "sandro/selinux/demo.if": ""}))
 
     def test_file_without_final_newline(self) -> None:
-        problems = check({"herkos/selinux/demo.te": "allow a_t self:capability sys_admin;"})
+        problems = check({"sandro/selinux/demo.te": "allow a_t self:capability sys_admin;"})
         self.assertErrors(problems, "sys-admin")
 
     def test_statement_without_semicolon_at_the_end(self) -> None:
-        problems = check({"herkos/selinux/demo.te": "allow a_t self:capability sys_admin"})
+        problems = check({"sandro/selinux/demo.te": "allow a_t self:capability sys_admin"})
         self.assertErrors(problems, "sys-admin")
 
     def test_the_same_path_twice_is_checked_once(self) -> None:
@@ -850,7 +850,7 @@ class Files(Base):
         self.assertEqual(len(problems), 1)
 
     def test_legacy_problem_is_a_warning(self) -> None:
-        legacy = frozenset({("herkos/selinux/demo.te", "sys-admin")})
+        legacy = frozenset({("sandro/selinux/demo.te", "sys-admin")})
         with mock.patch.object(cs, "LEGACY", legacy):
             problems = check(te("allow a_t self:capability sys_admin;\n"))
         self.assertEqual(errors(problems), [])
@@ -858,10 +858,10 @@ class Files(Base):
         self.assertIn("warning: LEGACY: line 2: ", str(problems[0]))
 
     def test_legacy_covers_only_its_file_and_rule(self) -> None:
-        legacy = frozenset({("herkos/selinux/demo.te", "sys-admin")})
+        legacy = frozenset({("sandro/selinux/demo.te", "sys-admin")})
         with mock.patch.object(cs, "LEGACY", legacy):
             problems = check(te("allow a_t b_t:file *;\n"))
-            other = check(te("allow a_t self:capability sys_admin;\n", "herkos/selinux/other.te"))
+            other = check(te("allow a_t self:capability sys_admin;\n", "sandro/selinux/other.te"))
         self.assertErrors(problems, "wildcard")
         self.assertErrors(other, "sys-admin")
 
@@ -881,14 +881,14 @@ class BigInput(Base):
 
     def test_many_rules_with_comments(self) -> None:
         problems = self.timed(
-            "herkos/selinux/a.te", "# the daemon owns it\nallow a b:c *;\n" * 20000
+            "sandro/selinux/a.te", "# the daemon owns it\nallow a b:c *;\n" * 20000
         )
         self.assertEqual(len(problems), 0)
-        problems = self.timed("herkos/selinux/a.te", "allow a b:c *;\n" * 20000)
+        problems = self.timed("sandro/selinux/a.te", "allow a b:c *;\n" * 20000)
         self.assertEqual(len(problems), 20000)
 
     def test_many_calls_and_blocks_that_never_close(self) -> None:
-        self.assertEqual(len(self.timed("herkos/selinux/a.te", "demo_x(y)\n" * 20000)), 1)
+        self.assertEqual(len(self.timed("sandro/selinux/a.te", "demo_x(y)\n" * 20000)), 1)
         for text in (
             "gen_require(`\n",
             "require {\n",
@@ -896,15 +896,15 @@ class BigInput(Base):
             "typealias a alias ",
             "allow ",
         ):
-            self.assertEqual(self.timed("herkos/selinux/a.te", text * 50000), [])
+            self.assertEqual(self.timed("sandro/selinux/a.te", text * 50000), [])
 
     def test_many_cil_forms(self) -> None:
-        problems = self.timed("herkos/selinux/a.cil", "(allow a b (file (read)))\n" * 50000)
+        problems = self.timed("sandro/selinux/a.cil", "(allow a b (file (read)))\n" * 50000)
         self.assertEqual(problems, [])
-        self.assertEqual(self.timed("herkos/selinux/a.cil", "(" * 50000 + ")" * 50000), [])
+        self.assertEqual(self.timed("sandro/selinux/a.cil", "(" * 50000 + ")" * 50000), [])
 
     def test_one_very_long_line(self) -> None:
-        self.assertEqual(self.timed("herkos/selinux/a.te", "x" * 2_000_000), [])
+        self.assertEqual(self.timed("sandro/selinux/a.te", "x" * 2_000_000), [])
         self.assertEqual(self.timed("docs/a.md", "`" * 2_000_000), [])
 
 
@@ -955,11 +955,11 @@ class Main(Base):
         self.assertIn("0 errors, 1 warnings", out)
 
     def test_no_arguments_use_git_ls_files(self) -> None:
-        listing = "herkos/selinux/herkos.cil\0docs/a.md\0docs/a.png\0README.md\0"
+        listing = "sandro/selinux/sandro.cil\0docs/a.md\0docs/a.png\0README.md\0"
         run = mock.Mock(return_value=mock.Mock(stdout=listing))
         with mock.patch.object(cs.subprocess, "run", run):
             files = cs.tracked_files(ROOT)
-        self.assertEqual(files, ["docs/a.md", "herkos/selinux/herkos.cil"])
+        self.assertEqual(files, ["docs/a.md", "sandro/selinux/sandro.cil"])
         self.assertEqual(run.call_args.args[0][:2], ["git", "ls-files"])
 
     def test_git_failure_is_exit_2(self) -> None:
@@ -988,7 +988,7 @@ class Main(Base):
 class WaysAroundTheRules(Base):
     def test_a_permissive_domain_is_an_error(self) -> None:
         self.assertErrors(check(te("type a_t;\npermissive a_t;\n")), "permissive")
-        cil = {"herkos/selinux/demo.cil": "; " + SPDX + "(type a_t)\n(typepermissive a_t)\n"}
+        cil = {"sandro/selinux/demo.cil": "; " + SPDX + "(type a_t)\n(typepermissive a_t)\n"}
         self.assertErrors(check(cil), "permissive")
 
     def test_sys_admin_behind_a_macro_is_an_error(self) -> None:

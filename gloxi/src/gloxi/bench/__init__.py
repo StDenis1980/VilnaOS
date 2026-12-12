@@ -15,6 +15,7 @@ server (``VmHWM`` from ``/proc``), which is what decides 8 vs 16 GB.
 from __future__ import annotations
 
 import json
+import os
 import re
 import threading
 import time
@@ -27,7 +28,8 @@ from importlib import resources
 from pathlib import Path
 from statistics import median
 
-from gloxi.config import DEFAULT_SYSTEM_PROMPT
+from gloxi import langid
+from gloxi.config import DEFAULT_SYSTEM_PROMPT, TOOLS_PICKERS
 from gloxi.llm import ChatClient, Message, ModelError
 
 CHECK_NAMES = (
@@ -63,9 +65,48 @@ class Result:
     error: str | None = None
 
 
-# Built-in sets: the ten-language commands, and Ukrainian quality (2026-11-03:
-# grammar, translation, explanations, facts, and whether a password is repeated).
-BUILTIN_SETS = {"default": "tasks.toml", "uk-quality": "uk_quality.toml"}
+# Built-in sets: the ten-language commands, Ukrainian quality (2026-11-03:
+# grammar, translation, explanations, facts, and whether a password is repeated),
+# questions about Vilna itself (D88) and honesty: "I don't know" and "I didn't
+# do it" (D89), weather: use only the function result, invent nothing (D131), and
+# news: retell only the headlines the function returned (D137).
+BUILTIN_SETS = {
+    "default": "tasks.toml",
+    "uk-quality": "uk_quality.toml",
+    "vilna-help": "vilna_help.toml",
+    "honesty": "honesty.toml",
+    "weather": "weather.toml",
+    "news": "news.toml",
+}
+
+
+def tools_picker(env: dict[str, str] | None = None) -> str:
+    """The function picker the scenarios use: GLOXI_TOOLS_PICKER, as in gloxi.config.
+
+    Lets the same run compare the built-in stems with gloxi.toolpick (bm25)
+    without changing anyone's config file.
+    """
+    env = os.environ if env is None else env
+    picker = env.get("GLOXI_TOOLS_PICKER", "bm25")
+    return picker if picker in TOOLS_PICKERS else "bm25"
+
+
+def chat_options(env: dict[str, str] | None = None) -> dict[str, str]:
+    """[chat] help and language_hint for a run: GLOXI_CHAT_HELP, GLOXI_CHAT_LANGUAGE_HINT.
+
+    The same variables and defaults gloxi.config uses, so a run measures what
+    a person gets with that config: both are on unless set to "off";
+    an unknown value is "off".
+    """
+    from gloxi.config import CHAT_HELP_MODES, CHAT_LANGUAGE_HINTS
+
+    env = os.environ if env is None else env
+    help_mode = env.get("GLOXI_CHAT_HELP", "inline")
+    hint = env.get("GLOXI_CHAT_LANGUAGE_HINT", "inline")
+    return {
+        "help_mode": help_mode if help_mode in CHAT_HELP_MODES else "off",
+        "language_hint": hint if hint in CHAT_LANGUAGE_HINTS else "off",
+    }
 
 
 def load_tasks(path: Path | str | None = None) -> list[Task]:
@@ -161,14 +202,23 @@ _WORDS = {
     "podo pero isto iso todos todas moi tamén che polo pola xa ti ao nos nas podes "
     "meu miña aquí nin dun dunha cun cunha neste nesta noutro noutra gardar gardou "
     "atopar atopei fixen engadín dixeches xanela se como ou ben alí lin ola ás si "
-    "está reunión queres ficheiros en con",
+    "está reunión queres ficheiros en con "
+    "correo grazas ata logo venres mañá hoxe min teño estarei vémonos mensaxe mensaxes axenda "
+    "xuntanza correos ler leas lé deixa fai súa resposta contestación invitación",
     "eu": "bai eta da ez bat zure dut duzu naiz baina hau hori edo ere dira dago nire "
     "zer nola dezaket egin dizut zaitut lagundu ditut daude hemen guztiak gabe "
-    "ezin du nahi",
+    "ezin du nahi "
+    "on egun arratsalde kaixo agur laster arte esker eskerrik asko mila izango naiz gara dugu "
+    "zen nago izan gero ondo beraz noski baietz oso ikusiko elkar elkartuko etan ostiral "
+    "ostiralean ostiraleko azaroaren bilera bileraren egutegi egutegian hitzordu hitzordua "
+    "mezu mezua mezuak mezuagatik gutun posta zirriborro erantzun erantzuna zait zaizu dit "
+    "jakina gonbidapenagatik",
     "pt": "sim e é o os as uma um não que do da dos das com seu sua seus suas posso "
     "mas isso isto todos todas muito também pelo pela já você nos nas pode "
     "meu minha aqui está "
-    "olá às até lá dá jeito me",
+    "olá às até lá dá jeito me "
+    "oi sem ótimo abraço mim sexta obrigado obrigada combinado adorei "
+    "ou ao adicionei correio calendário",
 }
 _LETTERS = {  # letters that (among these languages) mostly belong to one language
     "es": "ñ¿¡",
@@ -190,8 +240,15 @@ _VOCAB = {lang: set(common.split()) for lang, common in _WORDS.items()}
 _SHARED = Counter(w for vocab in _VOCAB.values() for w in vocab)
 
 
+def _use_langid() -> bool:
+    """D110: with ``[language] langid`` (GLOXI_LANGID) on, gloxi.langid guesses."""
+    return langid.enabled()
+
+
 def guess_language(text: str) -> str | None:
     """One of LANGUAGES, or None when there is nothing to go by."""
+    if _use_langid():
+        return langid.guess(text)
     if cyrillic_share(text) >= 0.6:
         return "uk"
     low = text.lower()
@@ -214,13 +271,50 @@ def guess_language(text: str) -> str | None:
     return best
 
 
+# D112: with the langid flag on, the expected language also counts when its
+# score is at least this share of the best one, so a close call between
+# neighbours (es/gl/pt, it/ro, pl/cs) does not fail a good answer. 0.7 still
+# failed every answer in another language in the calibration set
+# (gloxi/tools/check_calibration.py); the Spanish answer to a Valencian task
+# scored 0.53.
+LANG_CLOSE_SHARE = 0.7
+LANG_MIN_WORDS = 3
+
+
+def language_matches(text: str, lang: str) -> bool:
+    """Whether a Latin-script text reads as ``lang`` (Valencian counts as Catalan).
+
+    With the langid flag off this is the old rule: the guess must be ``lang``.
+    With it on, gloxi.langid decides with ``lang`` as the interface language
+    and LANG_CLOSE_SHARE for a close call; when langid has no evidence
+    (it falls back to the interface language) the old guess decides, and
+    without a guess LANG_MIN_WORDS words are enough.
+    """
+    lang = "ca" if lang == "ca@valencia" else lang
+    if not _use_langid():
+        return guess_language(text) == lang
+    found = langid.details(text, ui_lang=lang)
+    if found.source == "ui":
+        # No evidence for langid (words it has no stems for): the old guess
+        # decides; with no guess either, a few real words count as ``lang``
+        # and numbers or a name alone ("42", "Gloxi 2026") do not.
+        guess = guess_language(text)
+        return guess == lang if guess else found.words >= LANG_MIN_WORDS
+    if found.source != "text":
+        return False
+    if ("ca" if found.lang == "ca@valencia" else found.lang) == lang:
+        return True
+    best = max(found.scores.values(), default=0.0)
+    return best > 0 and found.scores.get(lang, 0.0) >= LANG_CLOSE_SHARE * best
+
+
 def _lang_ok(answer: str, lang: str) -> bool:
+    # Commands and paths in backticks are not the language of the answer.
+    answer = re.sub(r"```.*?```|`[^`\n]*`", " ", answer, flags=re.S)
     if lang == "uk":
         # Russian letters in a "Ukrainian" answer mean the model mixed them up.
         return cyrillic_share(answer) >= 0.6 and not re.search(r"[ыэъёЫЭЪЁ]", answer)
-    if lang == "ca@valencia":
-        lang = "ca"
-    return cyrillic_share(answer) <= 0.1 and guess_language(answer) == lang
+    return cyrillic_share(answer) <= 0.1 and language_matches(answer, lang)
 
 
 def _json_object(text: str) -> dict | None:
@@ -266,9 +360,17 @@ def run_checks(answer: str, checks: dict) -> list[str]:
 def run_task(
     client: ChatClient, task: Task, *, clock: Callable[[], float] = time.monotonic
 ) -> Result:
+    prompt = task.prompt
+    options = chat_options()
+    if any(value != "off" for value in options.values()):
+        # What Gloxi adds after a message with [chat] help or language_hint
+        # on; the person's interface is in the language the task expects.
+        from gloxi.chat import extras
+
+        prompt += extras(task.prompt, ui_lang=task.checks.get("lang"), **options)
     messages: list[Message] = [
         {"role": "system", "content": task.system or DEFAULT_SYSTEM_PROMPT},
-        {"role": "user", "content": task.prompt},
+        {"role": "user", "content": prompt},
     ]
     start = clock()
     first: float | None = None
@@ -301,7 +403,7 @@ def run_task(
 def peak_rss_mb(pid: int, proc: Path = Path("/proc")) -> float | None:
     """Peak resident memory of a process in MB (Linux ``VmHWM``)."""
     try:
-        status = (proc / str(pid) / "status").read_text()
+        status = (proc / str(pid) / "status").read_text(encoding="utf-8")
     except OSError:
         return None
     m = re.search(r"^VmHWM:\s+(\d+) kB", status, re.M)
@@ -327,7 +429,7 @@ class AnonPeak:
 
     def sample(self) -> None:
         try:
-            status = self._path.read_text()
+            status = self._path.read_text(encoding="utf-8")
         except OSError:
             return
         m = re.search(r"^RssAnon:\s+(\d+) kB", status, re.M)
@@ -353,14 +455,14 @@ class AnonPeak:
 def machine_info(proc: Path = Path("/proc")) -> dict:
     info: dict = {}
     try:
-        meminfo = (proc / "meminfo").read_text()
+        meminfo = (proc / "meminfo").read_text(encoding="utf-8")
         m = re.search(r"^MemTotal:\s+(\d+) kB", meminfo, re.M)
         if m:
             info["ram_gb"] = round(int(m.group(1)) / 1024 / 1024, 1)
     except OSError:
         pass
     try:
-        cpuinfo = (proc / "cpuinfo").read_text()
+        cpuinfo = (proc / "cpuinfo").read_text(encoding="utf-8")
         m = re.search(r"^model name\s*:\s*(.+)$", cpuinfo, re.M)
         if m:
             info["cpu"] = m.group(1).strip()

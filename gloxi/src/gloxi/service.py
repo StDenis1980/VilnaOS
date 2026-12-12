@@ -3,7 +3,7 @@
 
 In Vilna each person's Gloxi runs as its own system user (``gloxi-<uid>``,
 unit ``gloxi@<uid>.service``). It keeps the conversation, the router, the
-privacy gateway, the cloud key and the Herkos connection; the window in the
+privacy gateway, the cloud key and the Sandro connection; the window in the
 person's session (``gloxi-gtk``) only shows what it sends and passes on what
 the person types. They talk over a Unix socket, one JSON object per line
 (``docs/service-protocol.md``).
@@ -33,7 +33,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from gloxi import __version__, ai_notice
+from gloxi import __version__, ai_notice, lang_hint
 from gloxi.vpn_intro import CHOSEN
 
 # 2: hello takes "client": "panel" (the Shell's side panel beside the window).
@@ -526,7 +526,7 @@ def build_controller(view: EventView, owner_uid: int | None = None):
     from gloxi.config import check_addresses, load_settings
     from gloxi.gui.controller import ChatController
     from gloxi.llm import ChatClient
-    from gloxi.network import herkos_network
+    from gloxi.network import sandro_network
     from gloxi.privacy import guard_factory
     from gloxi.router import Router
     from gloxi.tools import file_tools
@@ -536,8 +536,8 @@ def build_controller(view: EventView, owner_uid: int | None = None):
     local = ChatClient(settings.local)
     cloud = ChatClient(settings.cloud) if settings.cloud else None
     # The service may reach only this computer; the cloud needs a yes from
-    # the person through Herkos first (ADR 0025, section 3).
-    network = herkos_network()
+    # the person through Sandro first (ADR 0025, section 3).
+    network = sandro_network()
     router = Router(
         local,
         cloud,
@@ -549,23 +549,54 @@ def build_controller(view: EventView, owner_uid: int | None = None):
         # The cloud was turned off: close the way it may have left open.
         threading.Thread(target=network.close, daemon=True).start()
     home = owner_home(owner_uid) if owner_uid is not None else None
-    tools = file_tools(settings.tools_enabled, owner_home=home)
-    conversation = Conversation(router, settings.system_prompt, tools=tools)
+    tools = file_tools(
+        settings.tools_enabled,
+        owner_home=home,
+        picker=settings.tools_picker,
+        own=settings.tools_own,
+    )
+    conversation = Conversation(
+        router,
+        settings.system_prompt,
+        tools=tools,
+        help_mode=settings.chat_help,
+        language_hint=settings.chat_language_hint,
+        morning_digest=settings.tools_morning_digest,
+        action_log=settings.tools_action_log,
+        live_data=settings.chat_live_data,
+        network_live_data=settings.network_live_data,
+        ui_lang=lang_hint.ui_language(os.environ),
+    )
     controller = ChatController(
         conversation,
         view,
         intro=backup_intro(settings.tools_enabled),
         vpn=vpn_intro(settings.tools_enabled),
     )
-    return controller, local_translator(local)
+    return controller, local_translator(local, settings.translate_engine)
 
 
-def local_translator(local) -> Callable[[str, str], str]:
-    """Translations by the model on this computer, never the cloud (gloxi.translate)."""
+def local_translator(local, engine: str = "model") -> Callable[[str, str], str]:
+    """Translations by the model on this computer, never the cloud (gloxi.translate).
+
+    With ``[translate] engine = "madlad"`` and the translation model downloaded,
+    that model translates and the chat model only steps in when it fails.
+    """
     from gloxi.translate import translate, translator_client
 
     client = translator_client(local)
-    return lambda text, language: translate(client, text, language)
+
+    def by_chat_model(text: str, language: str) -> str:
+        return translate(client, text, language)
+
+    if engine == "madlad":
+        from gloxi import translate_madlad
+        from gloxi.engine import models_dir
+
+        if translate_madlad.available(models_dir()):
+            model = translate_madlad.Worker(models_dir())
+            return translate_madlad.chain(model.translate, by_chat_model)
+    return by_chat_model
 
 
 def inherited_listener() -> socket.socket | None:

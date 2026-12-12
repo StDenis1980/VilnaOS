@@ -1,0 +1,89 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# NetworkManager dispatcher script: the resolvers of the image (Quad9 by
+# default, Mullvad when the person chose it) also stand on each Wi-Fi and
+# cable link, after the ones the network gave.
+#
+# Why: NetworkManager asks systemd-resolved to check the internet *on the
+# link* (conncheck.opensuse.org, see conncheck-vilna.conf), and a link that
+# has DNS servers of its own is asked with those alone. Vilna sends DNS
+# over TLS only (50-vilna-dns.conf), which the resolver a router hands out
+# usually cannot answer, and a router that hands out dead ones
+# leaves resolved with "no
+# name servers": NetworkManager says "limited" and GNOME shows a question
+# mark on the Wi-Fi icon while every program works through the global
+# resolvers. With the global ones on the link too, the check gets an
+# answer, and a real captive portal is still found: the network's own DNS
+# stays first, and the portal window of vilna-netguard (ADR 0027, section
+# 3) is not touched.
+#
+# Only the servers resolved already uses for the system are copied, read
+# from "resolvectl dns" ("Global:" line); nothing is named here. Tunnels
+# (VPN) are left alone: their DNS must stay the tunnel's own.
+#
+# Called as: <script> IFACE ACTION  (connectivity-change has no IFACE).
+
+iface=$1
+action=$2
+
+# What the person's chosen resolvers are, e.g. "ADDRESS#NAME ...".
+global_servers() {
+    resolvectl dns 2>/dev/null | sed -n 's/^Global: *//p' | head -n 1
+}
+
+# Servers on one link, in order.
+link_servers() {
+    resolvectl dns "$1" 2>/dev/null | sed -n 's/^Link [0-9]* ([^)]*): *//p' | head -n 1
+}
+
+# Wi-Fi and cable only: a tunnel keeps its own DNS.
+is_network_link() {
+    case $(nmcli -g GENERAL.TYPE device show "$1" 2>/dev/null) in
+        wifi | ethernet) return 0 ;;
+    esac
+    return 1
+}
+
+# Add the global servers the link lacks; print "changed" when it did.
+fix_link() {
+    link=$1
+    is_network_link "$link" || return 0
+    global=$(global_servers)
+    [ -n "$global" ] || return 0
+    have=$(link_servers "$link")
+    missing=
+    for server in $global; do
+        case " $have " in
+            *" $server "*) ;;
+            *) missing="$missing $server" ;;
+        esac
+    done
+    [ -n "$missing" ] || return 0
+    # shellcheck disable=SC2086 # the servers are words by design
+    resolvectl dns "$link" $have $missing 2>/dev/null && echo changed
+}
+
+case $action in
+    up | dhcp4-change | dhcp6-change | reapply)
+        [ -n "$iface" ] || exit 0
+        fix_link "$iface" >/dev/null
+        ;;
+    connectivity-change)
+        # NetworkManager can undo the change when it pushes the link's DNS
+        # again (a new router advertisement, for one). When it then finds
+        # the network limited, put the servers back and ask for a new check.
+        case $CONNECTIVITY_STATE in
+            LIMITED | PORTAL) ;;
+            *) exit 0 ;;
+        esac
+        changed=
+        for link in $(nmcli -t -f DEVICE,STATE device 2>/dev/null | sed -n 's/:connected$//p'); do
+            [ "$(fix_link "$link")" = changed ] && changed=yes
+        done
+        if [ -n "$changed" ]; then
+            nmcli networking connectivity check >/dev/null 2>&1 &
+        fi
+        ;;
+esac
+exit 0

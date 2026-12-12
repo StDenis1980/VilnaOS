@@ -29,7 +29,7 @@ The GNOME Shell extension of Vilna OS. In password fields (login and lock
 screens, Wi-Fi, encrypted disks, administrator prompts and GTK password
 entries) it switches to a Latin keyboard layout, shows which layout is on
 and switches back afterwards. It keeps the Gloxi assistant above other
-windows, and the Herkos confirmation dialog always. It can show Gloxi as a
+windows, and the Sandro confirmation dialog always. It can show Gloxi as a
 side panel at the right edge of the screen, in a strip kept free of other
 windows (experimental, off by default). It draws
 the dock (Dash to Dock) in the Vilna colours, light or dark with the style,

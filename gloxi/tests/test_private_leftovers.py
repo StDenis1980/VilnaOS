@@ -12,7 +12,7 @@ from urllib.parse import unquote
 
 from gloxi import crash
 from gloxi.feedback import FeedbackTalk
-from gloxi.herkos_local import add_folder, allowed_folders
+from gloxi.sandro_local import add_folder, allowed_folders
 from gloxi.tools import OPERATIONS, _from_answer
 
 PASSWORD = "FakePassw0rd!"
@@ -50,7 +50,7 @@ def test_crash_reports_and_the_folder_list_are_private_files(tmp_path: Path):
     old = os.umask(0o022)
     try:
         path = crash.save("Gloxi crashed\n", tmp_path / "crashes")
-        config = tmp_path / "herkos" / "config.toml"
+        config = tmp_path / "sandro" / "config.toml"
         add_folder(tmp_path / "docs", config)
     finally:
         os.umask(old)

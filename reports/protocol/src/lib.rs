@@ -404,9 +404,9 @@ pub enum Packaging {
 pub enum CrashKind {
     /// A native program died on a signal (`systemd-coredump`).
     Signal,
-    /// An unhandled Python exception (Gloxi, Herkos-lite).
+    /// An unhandled Python exception (Gloxi, Sandro-lite).
     Exception,
-    /// A Rust panic (`herkosd`).
+    /// A Rust panic (`sandrod`).
     Panic,
 }
 
@@ -694,7 +694,7 @@ pub enum FeedbackKind {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum Channel {
-    /// Gloxi in the Vilna image, sent as an R4 action through Herkos.
+    /// Gloxi in the Vilna image, sent as an R4 action through Sandro.
     Gloxi,
     /// The "Feedback about Vilna" window.
     Window,

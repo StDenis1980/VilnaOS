@@ -164,11 +164,11 @@ def test_one_line_never_ends_the_network_tool_and_every_answer_is_json():
 def test_closing_the_way_out_asks_to_block_when_the_state_is_unknown():
     asked = []
 
-    def herkos(op, why):
+    def sandro(op, why):
         asked.append(op)
         return {"decision": "denied"} if op == "status" else {"decision": "allowed"}
 
-    gate = CloudNetwork(herkos)
+    gate = CloudNetwork(sandro)
     gate.open = True
     gate.close()
     assert "block_cloud" in asked

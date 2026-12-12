@@ -9,10 +9,12 @@ from __future__ import annotations
 
 import contextlib
 import io
+import json
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from urllib.parse import urlparse
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parent.parent
@@ -103,6 +105,21 @@ class Check(unittest.TestCase):
     def test_second_spf_is_refused(self) -> None:
         z = self.zone('[[rrset]]\nname = ""\ntype = "TXT"\nvalues = ["v=spf1 -all"]\n')
         self.assertTrue(sd.check(z))
+
+    def replaced(self, old: str, new: str) -> sd.Zone:
+        text = (ROOT / "site" / "dns" / "vilnaos.com.toml").read_text(encoding="utf-8")
+        self.assertIn(old, text)
+        with tempfile.NamedTemporaryFile("w", suffix=".toml", delete=False) as f:
+            f.write(text.replace(old, new))
+        return sd.load(Path(f.name))
+
+    def test_soft_spf_is_refused(self) -> None:
+        z = self.replaced("mailbox.org -all", "mailbox.org ~all")
+        self.assertTrue(any("SPF must end" in p for p in sd.check(z)))
+
+    def test_dmarc_without_enforcement_is_refused(self) -> None:
+        z = self.replaced("p=quarantine", "p=none")
+        self.assertTrue(any("DMARC policy" in p for p in sd.check(z)))
 
     def test_site_address_outside_site_table_is_refused(self) -> None:
         z = self.zone('[[rrset]]\nname = "www"\ntype = "A"\nvalues = ["192.0.2.1"]\n')
@@ -212,8 +229,27 @@ class SpareHost(unittest.TestCase):
         self.text = caddy_site.render()
 
     def test_every_header_reaches_caddy(self) -> None:
-        for name, value in self.cs.headers(ROOT / "site" / "public"):
-            self.assertIn(f"{name} {self.cs.quote(value)}", self.text)
+        for pattern, block in self.cs.header_blocks(ROOT / "site" / "public"):
+            if pattern != "*":
+                self.assertIn(f"header {pattern} {{", self.text)
+            for name, value in block:
+                self.assertIn(f"{name} {self.cs.quote(value)}", self.text)
+
+    def test_matrix_delegation_points_at_our_names(self) -> None:
+        # @name:vilnaos.com is served by the Vilna Chat server; the names in
+        # /.well-known/matrix/ must exist in the zone, or every client and
+        # every other server loses the way to it.
+        wk = ROOT / "site" / "public" / ".well-known" / "matrix"
+        z = sd.load()
+        names = {r.name for r in z.records if r.type in ("A", "AAAA", "CNAME")}
+        server = json.loads((wk / "server").read_text(encoding="utf-8"))["m.server"]
+        client = json.loads((wk / "client").read_text(encoding="utf-8"))
+        hosts = [server.rsplit(":", 1)[0], urlparse(client["m.homeserver"]["base_url"]).hostname]
+        hosts += [urlparse(f["livekit_service_url"]).hostname
+                  for f in client.get("org.matrix.msc4143.rtc_foci", [])]
+        for host in hosts:
+            self.assertTrue(host and host.endswith("." + z.zone), host)
+            self.assertIn(host.removesuffix("." + z.zone), names)
 
     def test_every_language_has_its_404(self) -> None:
         langs = [p.name for p in (ROOT / "site" / "public").iterdir() if (p / "404.html").exists()]

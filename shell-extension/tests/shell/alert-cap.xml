@@ -13,7 +13,7 @@
     <language>en-GB</language>
     <event>Test warning</event>
     <senderName>Test Service</senderName>
-    <headline>Orange test warning. Test zone</headline>
+    <headline>Strong test gusts expected. Test zone</headline>
     <description>Test gusts.</description>
   </info>
 </alert>

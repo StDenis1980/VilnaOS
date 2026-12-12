@@ -6,3 +6,7 @@
     Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
     Cross-Origin-Opener-Policy: same-origin
     Cache-Control: public, max-age=300
+
+/.well-known/matrix/*
+    Content-Type: application/json
+    Access-Control-Allow-Origin: *

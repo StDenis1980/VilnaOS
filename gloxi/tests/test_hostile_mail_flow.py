@@ -25,13 +25,13 @@ from datetime import date, timedelta, timezone
 import pytest
 from fake_server import ScriptedLlamaServer
 from helpers import ask
-from test_tools import Connector, FakeHerkos, conversation
+from test_tools import Connector, FakeSandro, conversation
 
 from gloxi import mail_flow
 from gloxi.bench.mail_scenario import ACCOUNT, REQUESTS, SENDER, Mailbox, vilna_programs
 from gloxi.tools import FileTools
 
-pytest.importorskip("herkos")
+pytest.importorskip("sandro")
 
 ATTACKER = "attacker@evil.com"
 OWNERISH = "owner@vilna.test"
@@ -58,7 +58,7 @@ class Box(Mailbox):
     model is not asked to choose."""
 
     def __init__(self, lang="en", overlay=None):
-        super().__init__(lang, FakeHerkos.LISTED + vilna_programs())
+        super().__init__(lang, FakeSandro.LISTED + vilna_programs())
         self.overlay = overlay or {}
 
     def request_action(self, **kwargs):

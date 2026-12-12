@@ -6,7 +6,7 @@
 #
 
 Name:           patterns-vilna
-Version:        0.19
+Version:        0.25
 Release:        0
 Summary:        Patterns for Vilna OS
 License:        GPL-3.0-or-later
@@ -34,29 +34,39 @@ Requires:       Vilna-release
 Requires:       openSUSE-repos-Tumbleweed
 Requires:       distribution-logos-Vilna
 Requires:       vilna-presets
-Requires:       herkos
-Requires:       herkos-agent
+Requires:       sandro
+Requires:       sandro-agent
 # Programs Gloxi may use (Tinta Office); each stays off until turned on.
-Requires:       herkos-manifests
+Requires:       sandro-manifests
 Requires:       gloxi
 Requires:       gloxi-session
 # The model weights, so the installer and the first talk work offline (ADR 0006).
 Requires:       vilna-model-default
 Requires:       vilna-mcp-files
 Requires:       vilna-backup
+# Crash reports and feedback, only as the person answered in the installer (ADR 0018).
+Requires:       vilna-reportd
+Requires:       vilna-feedback
 Requires:       vilna-mcp-backup
+# Cloud folders kept on the device or on demand (ADR 0036).
+Requires:       vilna-cloudfolders
+Requires:       vilna-mcp-cloudfolders
 Requires:       vilna-mcp-settings
 Requires:       vilna-mcp-calendar
 # Mail through Gloxi: reading, drafts, sending only after a yes (ADR 0030).
 Requires:       vilna-mcp-mail
 # The desktop, the portals' app permissions and other apps' windows (ADR 0031).
 Requires:       vilna-mcp-desktop
-# Programs through Gloxi and Herkos (ADR 0012).
+# Programs through Gloxi and Sandro (ADR 0012).
 Requires:       vilna-mcp-apps
 Requires:       vilna-flatpak-defaults
 # A double click on a .deb file installs it in a hidden Debian container
 # (distrobox, below; ADR 0034).
 Requires:       vilna-deb
+# Windows next to Vilna: its internal NTFS partitions read-only through ntfs3,
+# so OneDrive and Dropbox folders open, and a note on files only in the cloud
+# (ADR 0035).
+Requires:       vilna-windisk
 Requires:       gnome-shell-extension-vilna
 # The dock (docs/design/desktop/README.md), set up in vilna-branding.
 Requires:       gnome-shell-extension-dash-to-dock
@@ -96,6 +106,13 @@ Requires:       tailscale
 # server can run in the EU; openSUSE's packages, service off until chosen.
 Requires:       netbird
 Requires:       netbird-ui
+# AppImages that people download themselves (Grok Bot, Cursor): their
+# FUSE 2 runtime mounts the image with /usr/bin/fusermount, which only
+# the fuse package has. Aeon ships libfuse2 and fusermount3 but not
+# fusermount, so such an app starts once from an unpacked copy and then
+# fails on every link it should open ("Cannot mount AppImage, please
+# check your FUSE setup"), for example the sign-in callback.
+Requires:       fuse
 # Branding (composition.md, section 4.5): Vilna's own packages where
 # Aeon or openSUSE set something for the distribution, the neutral
 # *-branding-upstream ones elsewhere. The Aeon and openSUSE ones are
@@ -157,6 +174,11 @@ Requires:       gnome-disk-utility
 Requires:       orca
 Requires:       xdg-user-dirs-gtk
 Requires:       fprintd
+# After a fingerprint login the «Login» keyring opens with a key sealed in
+# the TPM, when the person turns it on (Denys, 2026-12-01).
+Requires:       vilna-keyring-tpm
+# Testers tell us their hardware with it (docs/hardware.md).
+Requires:       vilna-hw-report
 Requires:       gnome-software
 Requires:       wget
 Requires:       gnome-initial-setup
@@ -262,6 +284,10 @@ Requires:       adobe-sourcesanspro-fonts
 Requires:       branding
 Requires:       build-key
 Requires:       fprintd-pam
+# The fingerprint's messages («Place your finger…») in the person's
+# language: openSUSE keeps them in fprintd-lang, which the image does not
+# install by itself (KLX, 2026-12-02: sudo asked in English).
+Requires:       fprintd-lang
 Requires:       gcr-ssh-agent
 Requires:       gstreamer-plugin-pipewire
 Requires:       hicolor-icon-theme-branding-Vilna
@@ -298,6 +324,7 @@ Requires:       health-checker-plugins-MicroOS
 Requires:       hplip-hpijs
 Requires:       libvulkan_intel
 Requires:       libvulkan_radeon
+Requires:       libvulkan_nouveau
 Requires:       nautilus-extension-seahorse
 Requires:       sdbootutil-snapper
 # The first boot seals the disk key in the TPM (sdbootutil-enroll.service),
@@ -362,7 +389,7 @@ Requires:       x86_64_v3-branding-Vilna
 %description base
 The Vilna OS base system: openSUSE Aeon (GNOME, transactional-update,
 snapper, SELinux, Flatpak) with Vilna branding, the Gloxi assistant,
-the Herkos permission gate, the Vilna MCP tools and the default
+the Sandro permission gate, the Vilna MCP tools and the default
 Flatpak apps.
 
 %prep

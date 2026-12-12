@@ -13,7 +13,7 @@ def test_only_settings(layout):
     p = plan.build_plan(Settings(preset="settings"), layout)
     got = rel(layout, p.includes)
     assert {".config/dconf", ".var/app", ".config/gloxi", ".local/share/gloxi"} <= got
-    assert ".local/state/herkos" in got
+    assert ".local/state/sandro" in got
     assert "Passwords.kdbx" in got  # KeePassXC database
     assert "Documents" not in got
 
@@ -33,7 +33,7 @@ def test_home_preset_leaves_out_downloads_caches_and_secrets(layout):
         ".ssh/id_ed25519",
         ".local/share/keyrings/login.keyring",
         ".var/app/org.gnome.Maps/cache/tiles.bin",
-        ".local/state/herkos/backups/files/x/meta.json",
+        ".local/state/sandro/backups/files/x/meta.json",
         ".local/share/gloxi/history/2026-11-02.jsonl",
         "Documents/models/qwen.gguf",
     ):

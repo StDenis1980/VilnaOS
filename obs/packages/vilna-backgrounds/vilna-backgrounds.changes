@@ -1,4 +1,40 @@
 -------------------------------------------------------------------
+Thu Dec 10 23:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.6: three new pairs with the Blavet bird, wave 4 version 2 by Dmytro
+  Sizmin (CC-BY-SA-4.0): "На гілці", "Низький політ" and "Ближчий
+  план", each light and dark, 3840x2160 and 5120x2880. The bird and the
+  main flowers stand in the strip between the desktop widgets and the
+  Gloxi panel, the Vilna sign in the bottom left corner. Only the 16:9
+  shape exists so far; the five-shape set is for the next version.
+  Vector sources in docs/design/wallpapers/svg/. The wing wallpaper
+  Blavet stays.
+
+-------------------------------------------------------------------
+Fri Dec  4 09:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.5: vilna-login.jpg made again: the darkened gold sun of Сонце made a
+  muddy brown glow behind the password field (VM check, 2026-11-24).
+  The blurred picture is now mapped by its lightness onto night blues,
+  so the ring is a calm cornflower dusk, the colour of the focused
+  field. White text in the middle keeps at least 7.4:1. Made by
+  tools/make_login_background.py.
+
+-------------------------------------------------------------------
+Tue Dec  1 22:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.4: the Vilna sign moves to the bottom left corner of every
+  wallpaper (Сонце had it in the middle under the dock, Тюльпан at the
+  right, where the Gloxi panel opens), 5 % of the screen height from
+  the left and the bottom edge. Each picture comes in five shapes,
+  3840x2160 (16:9), 3456x2160 (16:10), 3240x2160 (3:2), 2880x2160 (4:3)
+  and 3840x1646 (21:9), cut from the same picture of Dmytro Sizmin (the
+  middle; Тюльпан from the left, so that the flower stays clear of the
+  sign), and vilna-<name>-<style>.xml lists them for GNOME, which shows
+  the shape closest to the monitor. Only the corner of the sign is
+  changed in the pictures; the recipe is in docs/design/wallpapers/README.md.
+
+-------------------------------------------------------------------
 Mon Nov 16 19:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.3: the final wallpapers by Dmytro Sizmin (CC-BY-SA-4.0): the

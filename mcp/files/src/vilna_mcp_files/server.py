@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
 """MCP server over stdio (newline-delimited JSON-RPC 2.0).
 
-    vilna-mcp-files --root ~/Documents [--root ...] --backup-dir DIR
+    vilna-mcp-files --root ~/Documents [--root ...] [--read-file FILE ...] --backup-dir DIR
 
-In Vilna it is started by Herkos, never by Gloxi directly: Herkos decides
+In Vilna it is started by Sandro, never by Gloxi directly: Sandro decides
 whether a call may happen, this server only does it inside its roots.
 """
 
@@ -48,6 +48,30 @@ TOOLS = [
         ["path", "query"],
         readOnlyHint=True,
     ),
+    _tool(
+        "tidy_plan",
+        "Plan a tidy-up of a folder such as Downloads: which files go into which subfolder "
+        "by kind, which are duplicates, which installers are old. Changes and deletes nothing.",
+        {
+            "path": _PATH,
+            "old_days": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3650,
+                "description": "Installers older than this many days are listed",
+            },
+        },
+        ["path"],
+        readOnlyHint=True,
+    ),
+    _tool(
+        "search_content",
+        "Find the documents (text, Markdown, CSV, ODF, DOCX) that talk about the query, "
+        "best match first, with a short excerpt; PDF files are not searched",
+        {"path": _PATH, "query": {"type": "string"}},
+        ["path", "query"],
+        readOnlyHint=True,
+    ),
     _tool("read", "Read a text file", {"path": _PATH}, ["path"], readOnlyHint=True),
     _tool(
         "create",
@@ -72,6 +96,19 @@ TOOLS = [
         ["path"],
         readOnlyHint=False,
         destructiveHint=True,
+    ),
+    _tool(
+        "move",
+        "Move files inside a folder: sources[i] to destinations[i]. Never overwrites, never "
+        "deletes; all or nothing. Undo with restore (folder, backup_id).",
+        {
+            "folder": _PATH,
+            "sources": {"type": "array", "items": _PATH, "minItems": 1, "maxItems": 400},
+            "destinations": {"type": "array", "items": _PATH, "minItems": 1, "maxItems": 400},
+        },
+        ["folder", "sources", "destinations"],
+        readOnlyHint=False,
+        destructiveHint=False,
     ),
     _tool(
         "restore",
@@ -155,7 +192,10 @@ class Server:
         self._handlers: dict[str, Callable[..., dict]] = {
             "list": files.list,
             "search": files.search,
+            "search_content": files.search_content,
             "read": files.read,
+            "tidy_plan": files.tidy_plan,
+            "move": files.move,
             "create": files.create,
             "write": files.write,
             "delete": files.delete,
@@ -258,10 +298,16 @@ def _tool_error(message: str) -> dict:
 
 
 def main(argv: list[str] | None = None) -> int:
-    # @FILE: arguments from a file, one per line (how the system Herkos passes
-    # the allowed folders, herkos/systemd/vilna-mcp-files@.service).
+    # @FILE: arguments from a file, one per line (how the system Sandro passes
+    # the allowed folders, sandro/systemd/vilna-mcp-files@.service).
     p = argparse.ArgumentParser(prog="vilna-mcp-files", fromfile_prefix_chars="@")
-    p.add_argument("--root", action="append", required=True, help="allowed folder (repeatable)")
+    p.add_argument("--root", action="append", default=[], help="allowed folder (repeatable)")
+    p.add_argument(
+        "--read-file",
+        action="append",
+        default=[],
+        help="a single file outside the folders that may only be read (repeatable)",
+    )
     p.add_argument("--backup-dir", required=True, help="where backups for undo are kept")
     p.add_argument(
         "--keep-days",
@@ -277,6 +323,7 @@ def main(argv: list[str] | None = None) -> int:
             [Path(r).expanduser() for r in args.root],
             Path(args.backup_dir),
             keep_days=args.keep_days,
+            read_files=[Path(f).expanduser() for f in args.read_file],
         )
     except FilesError as e:
         print(f"vilna-mcp-files: {e}", file=sys.stderr)

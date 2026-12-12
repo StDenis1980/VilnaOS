@@ -10,7 +10,7 @@ echo "Configure image: [${kiwi_iname:-Vilna}]"
 
 # Services: the presets decide (vilna-presets, 50-vilna.preset, wins over
 # the openSUSE and Aeon presets): avahi, samba and openssh stay off,
-# herkos, gloxi and the first-boot Flatpak install are on.
+# sandro, gloxi and the first-boot Flatpak install are on.
 systemctl preset-all
 systemctl set-default graphical.target
 
@@ -184,8 +184,13 @@ done
 rpm -q gpg-pubkey-06386694 gpg-pubkey-29b700a4
 
 # The wallpaper 30_Vilna.gschema.override (gnome-branding-Vilna) sets.
-test -e /usr/share/backgrounds/vilna/vilna-sonce-light.jpg
-test -e /usr/share/backgrounds/vilna/vilna-sonce-dark.jpg
+# They are picture lists of the same picture in five shapes.
+for style in light dark; do
+    test -e /usr/share/backgrounds/vilna/vilna-sonce-$style.xml
+    for shape in '' -16x10 -3x2 -4x3 -21x9; do
+        test -e /usr/share/backgrounds/vilna/vilna-sonce-$style$shape.jpg
+    done
+done
 
 # zypper (inside transactional-update) installs only what is required,
 # as in Aeon: recommended packages do not slip into the system.
@@ -195,11 +200,11 @@ fi
 
 # Each new person's home is a btrfs subvolume of its own (ADR 0026):
 # useradd (also through AccountsService and GNOME Initial Setup) reads
-# BTRFS_SUBVOLUME_HOME. herkosd mitos-setup then gives that home a snapper
+# BTRFS_SUBVOLUME_HOME. sandrod mitos-setup then gives that home a snapper
 # config, and Mitos snapshots it around Gloxi's actions. A home that is a
 # plain folder still works, only without those snapshots.
 # Under SELinux the new subvolume has no label and useradd cannot give
-# it to the person; vilna-home-setup (herkos) finishes it right after.
+# it to the person; vilna-home-setup (sandro) finishes it right after.
 useradd_defaults=/etc/default/useradd
 if [ ! -e "$useradd_defaults" ] && [ -e /usr/etc/default/useradd ]; then
     install -Dm0644 /usr/etc/default/useradd "$useradd_defaults"

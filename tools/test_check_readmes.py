@@ -39,7 +39,7 @@ TEMPLATE = """\
 
 {switch}
 
-{words}: [`herkos/docs/permissions.md`](herkos/docs/permissions.md) and
+{words}: [`sandro/docs/permissions.md`](sandro/docs/permissions.md) and
 [guide](docs/getting-started{suffix}.md).
 
 ## Try
@@ -77,7 +77,7 @@ EXTRA_FILES = (
     "docs/getting-started.es.md",
     "docs/roadmap.md",
     "docs/logo.svg",
-    "herkos/docs/permissions.md",
+    "sandro/docs/permissions.md",
     "gloxi/x.py",
 )
 
@@ -294,9 +294,9 @@ class WrongLanguage(unittest.TestCase):
 
 class CodeBlocks(unittest.TestCase):
     def test_changed_command_has_line(self) -> None:
-        found = errors(edit("README.uk.md", "cd VilnaOS/gloxi", "cd VilnaOS/herkos"))
+        found = errors(edit("README.uk.md", "cd VilnaOS/gloxi", "cd VilnaOS/sandro"))
         self.assertTrue(
-            has(found, "README.uk.md: line 17", "'cd VilnaOS/herkos'", "'cd VilnaOS/gloxi'"), found
+            has(found, "README.uk.md: line 17", "'cd VilnaOS/sandro'", "'cd VilnaOS/gloxi'"), found
         )
 
     def test_missing_block(self) -> None:

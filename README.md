@@ -13,13 +13,17 @@ Vilna is a free Linux operating system for everyone in Europe, with a built-in A
 
 *Free as in freedom.*
 
+<p align="center">
+  <img src="docs/images/gloxi-window.jpg" alt="The Gloxi window (development build): the assistant says at once that it is an AI and can be wrong." width="300">
+</p>
+
 > **Status: early development.** Nothing has been released yet. The first release, **Gloxi 0.1 preview** for ordinary Linux desktops with GNOME, is planned for the end of January 2027. You can already build and run it from source: see [Getting started](docs/getting-started.md).
 
 ## What Vilna is
 
 - **Base:** openSUSE Aeon (GNOME) first, Kalpa (KDE) later. The system is immutable, updates are transactional and can be rolled back with btrfs snapshots. Fedora Atomic (bootc) is the fallback.
 - **Gloxi** is the assistant. It runs as a system service, can work with files, apps and settings, keeps your calendar and helps organise your time. It never touches the system directly.
-- **Sandro** is the security layer. Every action Gloxi wants to take goes through one permission gate, which checks the risk level, asks you when needed and writes a tamper-evident journal. It also includes a prompt-injection filter (Keros) and undo through journal and snapshots (Mitos). Specification: [`herkos/docs/permissions.md`](herkos/docs/permissions.md).
+- **Sandro** is the security layer. Every action Gloxi wants to take goes through one permission gate, which checks the risk level, asks you when needed and writes a tamper-evident journal. It also includes a prompt-injection filter (Keros) and undo through journal and snapshots (Mitos). Specification: [`sandro/docs/permissions.md`](sandro/docs/permissions.md).
 - **Privacy gateway.** Before anything goes to a cloud model, personal data (email addresses, phone numbers, IBANs, document numbers, keys and passwords) is replaced on your device with placeholders like `[EMAIL_1]`, and the real values are put back into the answer.
 - **Tools** are MCP servers: files, apps, settings, CalDAV calendar, IMAP mail.
 - **Models.** A router sends private and simple requests to a small local model, and complex ones to the cloud only if you turn the cloud on and give your own key. The default local model is Qwen3 4B ([ADR 0008](docs/adr/0008-default-local-model.md)); any OpenAI-compatible server can replace it.
@@ -63,7 +67,7 @@ This is a monorepo: each component lives in its own top-level folder with its ow
 | Folder | Contents |
 | --- | --- |
 | [`gloxi/`](gloxi/) | The Gloxi assistant: terminal chat, GTK window, model router, files tool client |
-| [`herkos/`](herkos/) | Security layer: permission gate, Keros, Mitos. Sandro-lite (Python) for Gloxi 0.1 |
+| [`sandro/`](sandro/) | Security layer: permission gate, Keros, Mitos. Sandro-lite (Python) for Gloxi 0.1 |
 | [`privacy-gateway/`](privacy-gateway/) | Privacy gateway library: reversible on-device masking (Apache-2.0) |
 | [`mcp/`](mcp/) | MCP tool servers, starting with files (Apache-2.0) |
 | [`sdk/`](sdk/) | SDK for third-party developers (Apache-2.0) |

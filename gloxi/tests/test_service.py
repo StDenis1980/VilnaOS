@@ -5,6 +5,7 @@ import dataclasses
 import json
 import os
 import socket
+import subprocess
 import threading
 import time
 from pathlib import Path
@@ -596,6 +597,32 @@ def test_translate_asks_the_local_model_alone(running):
     assert r.controller.conversation.history == []
 
 
+def test_ukrainian_translation_gets_the_weather_glossary(running):
+    model = FakeLlamaServer("Попередження про помірний дощ.")
+    r = running(translator=fake_translator(model))
+    raw_exchange(
+        r.path,
+        {
+            "id": 1,
+            "method": "text.translate",
+            "params": {"text": "Moderate rain warning.", "language": "uk"},
+        },
+    )
+    raw_exchange(
+        r.path,
+        {
+            "id": 2,
+            "method": "text.translate",
+            "params": {"text": "Moderate rain warning.", "language": "de"},
+        },
+    )
+    uk, de = (q["messages"][0]["content"] for q in model.requests)
+    # The words the model got wrong: the level, the coast and the city.
+    assert "помірний" in uk and "узбережжя" in uk and "Валенсія" in uk
+    # Another language does not get Ukrainian hints.
+    assert "помірний" not in de and "German" in de
+
+
 def test_a_translation_does_not_take_the_window_away(running):
     r = running(translator=fake_translator(FakeLlamaServer("Переклад.")))
     remote, view = r.client()
@@ -646,7 +673,7 @@ def test_a_translation_drops_thinking_and_refuses_an_empty_answer():
 def test_the_window_hands_the_installers_vpn_choice_to_gloxid(running, tmp_path):
     """VM Build12.9: gloxid runs with ProtectHome=yes and its own state, so the
     wizard's file in the person's home is handed on by the window."""
-    from test_vpn_intro import FakeHerkos as FakeVpn
+    from test_vpn_intro import FakeSandro as FakeVpn
 
     from gloxi.vpn_intro import MULLVAD_APP, VpnIntro
 
@@ -666,7 +693,7 @@ def test_the_window_hands_the_installers_vpn_choice_to_gloxid(running, tmp_path)
 
 
 def test_gloxid_keeps_its_own_vpn_talk_over_a_handed_choice(running, tmp_path):
-    from test_vpn_intro import FakeHerkos as FakeVpn
+    from test_vpn_intro import FakeSandro as FakeVpn
 
     from gloxi.vpn_intro import VpnIntro
 
@@ -682,3 +709,71 @@ def test_gloxid_keeps_its_own_vpn_talk_over_a_handed_choice(running, tmp_path):
     assert answers[0]["result"]["vpn_adopted"] is False
     assert answers[1]["error"]["code"] == "bad_params"
     assert json.loads(service_state.read_text())["status"] == "declined"
+
+
+def test_the_local_model_starts_on_the_p_cores(tmp_path):
+    # On an i5-1340P llama-server wrote 11.0 tokens a second when the kernel
+    # moved its threads onto the E-cores too, 12.0 on the P-cores (2.12.2026).
+    systemd = Path(__file__).resolve().parents[1] / "systemd"
+    unit = (systemd / "vilna-llm.service").read_text()
+    exec_start = unit.split("\nExecStart=", 1)[1]
+    assert exec_start.startswith("/usr/libexec/vilna-llm/vilna-llm-start --model ")
+    script = (systemd / "vilna-llm-start").read_text()
+    assert script.startswith("#!/bin/sh\n")
+    assert "/sys/bus/event_source/devices/cpu_core/cpus" in script
+    assert 'exec taskset -c "$list" "$server" --threads "$n" "$@"' in script
+    assert script.rstrip().endswith('exec "$server" "$@"')
+
+
+def _run_start(script: str, cpulist: str, tmp_path: Path) -> list[str]:
+    # Run the script with a fake sysfs, taskset and llama-server that print
+    # what they were given.
+    sysfs = tmp_path / "sys"
+    (sysfs / "cpu_core").mkdir(parents=True)
+    (sysfs / "cpu_atom").mkdir()
+    (sysfs / "cpu_core" / "cpus").write_text(cpulist + "\n")
+    (sysfs / "cpu_atom" / "cpus").write_text("99\n")
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    (bin_dir / "taskset").write_text('#!/bin/sh\necho taskset "$@"\n')
+    (bin_dir / "taskset").chmod(0o755)
+    server = bin_dir / "llama-server"
+    server.write_text('#!/bin/sh\necho server "$@"\n')
+    server.chmod(0o755)
+    text = script.replace("/sys/bus/event_source/devices/", str(sysfs) + "/").replace(
+        "server=/usr/bin/llama-server", f"server={server}"
+    )
+    fake = tmp_path / "start"
+    fake.write_text(text)
+    fake.chmod(0o755)
+    return subprocess.run(
+        [str(fake), "--port", "8080"],
+        env={"PATH": f"{bin_dir}:/usr/bin:/bin"},
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.split()
+
+
+@pytest.mark.parametrize(("cpulist", "threads"), [("0-7", "8"), ("0-3,8,10-11", "7"), ("4", "1")])
+def test_the_start_script_counts_the_p_cores(tmp_path, cpulist, threads):
+    script = (Path(__file__).resolve().parents[1] / "systemd" / "vilna-llm-start").read_text()
+    out = _run_start(script, cpulist, tmp_path)
+    assert out[:3] == ["taskset", "-c", cpulist]
+    assert out[4:] == ["--threads", threads, "--port", "8080"]
+
+
+def test_the_service_builds_its_conversation_with_the_same_chat_settings_as_the_window(
+    monkeypatch, tmp_path
+):
+    from gloxi.service import build_controller
+
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    monkeypatch.setenv("GLOXI_START_SERVER", "0")
+    monkeypatch.setenv("GLOXI_CHAT_HELP", "inline")
+    monkeypatch.setenv("GLOXI_CHAT_LANGUAGE_HINT", "inline")
+    monkeypatch.setenv("GLOXI_CHAT_LIVE_DATA", "off")
+    monkeypatch.setenv("LANGUAGE", "uk")
+    conv = build_controller(EventView())[0].conversation
+    assert (conv.help_mode, conv.language_hint, conv.live_data) == ("inline", "inline", "off")
+    assert conv.ui_lang == "uk"

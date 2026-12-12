@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """A small MCP server over stdio (newline-delimited JSON-RPC 2.0).
 
-Started by Herkos, never by Gloxi (ADR 0031): Herkos decides whether an
+Started by Sandro, never by Gloxi (ADR 0031): Sandro decides whether an
 action may happen, these servers only carry it out, and check their own
 arguments again.
 """
@@ -20,7 +20,7 @@ MAX_LINE = 1024 * 1024
 
 
 class ToolError(Exception):
-    """The action could not be done; the message goes back to Herkos and Gloxi."""
+    """The action could not be done; the message goes back to Sandro and Gloxi."""
 
 
 def tool(name: str, description: str, props: dict, required: list[str], **annotations) -> dict:

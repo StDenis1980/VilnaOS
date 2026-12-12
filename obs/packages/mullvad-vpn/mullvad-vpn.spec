@@ -47,7 +47,7 @@ The Mullvad VPN app and its system service, as Mullvad builds them. In
 Vilna it is the "most anonymity" choice beside Proton VPN: the person
 enters a Mullvad account number or activation code in this app only,
 never in Vilna or Gloxi. The service stays off until the person chooses
-Mullvad, and the Herkos kill switch (vilna-netguard) works with it.
+Mullvad, and the Sandro kill switch (vilna-netguard) works with it.
 
 %prep
 echo "%{sha256}  %{SOURCE0}" | sha256sum -c -

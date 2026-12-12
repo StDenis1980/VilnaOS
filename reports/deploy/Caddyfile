@@ -45,4 +45,4 @@ reports.vilnaos.com {
 
 # Other sites on this server, each in its own file: the spare copy of
 # vilnaos.com (site/deploy/, ADR 0032). An empty folder is fine.
-import sites/*.caddy
+import /etc/caddy/sites/*.caddy

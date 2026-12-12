@@ -1,0 +1,62 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- The optional translation model of Gloxi (MADLAD-400 3B, converted to int8).
+     OBS fetches the five files from our Hugging Face repository at a fixed
+     revision and checks each SHA-256. gloxi/src/gloxi/translate_madlad.py
+     pins the same files. CI fetches them with obs/tools/fetch_sources.py. -->
+<services>
+  <service name="download_url">
+    <param name="protocol">https</param>
+    <param name="host">huggingface.co</param>
+    <param name="path">/StDenys1980/madlad400-3b-mt-ct2-int8/resolve/10eb4cda8b1cb95b11689f67a9cb8d3100c09d21/model.bin</param>
+    <param name="filename">model.bin</param>
+  </service>
+  <service name="verify_file">
+    <param name="file">_service:download_url:model.bin</param>
+    <param name="verifier">sha256</param>
+    <param name="checksum">890ed3b7e4654dcf1b9e7f2ce6ce641447462e782881e81aac443568eb1ca702</param>
+  </service>
+  <service name="download_url">
+    <param name="protocol">https</param>
+    <param name="host">huggingface.co</param>
+    <param name="path">/StDenys1980/madlad400-3b-mt-ct2-int8/resolve/10eb4cda8b1cb95b11689f67a9cb8d3100c09d21/config.json</param>
+    <param name="filename">config.json</param>
+  </service>
+  <service name="verify_file">
+    <param name="file">_service:download_url:config.json</param>
+    <param name="verifier">sha256</param>
+    <param name="checksum">90fb54962455a4e0a0bc7235c0f063d7e46d9c1a1ae003af8059809abd6aeece</param>
+  </service>
+  <service name="download_url">
+    <param name="protocol">https</param>
+    <param name="host">huggingface.co</param>
+    <param name="path">/StDenys1980/madlad400-3b-mt-ct2-int8/resolve/10eb4cda8b1cb95b11689f67a9cb8d3100c09d21/shared_vocabulary.json</param>
+    <param name="filename">shared_vocabulary.json</param>
+  </service>
+  <service name="verify_file">
+    <param name="file">_service:download_url:shared_vocabulary.json</param>
+    <param name="verifier">sha256</param>
+    <param name="checksum">c327551ce3ca6efc7b437e11a267f79979893332dda8a1d146e2c950815193f8</param>
+  </service>
+  <service name="download_url">
+    <param name="protocol">https</param>
+    <param name="host">huggingface.co</param>
+    <param name="path">/StDenys1980/madlad400-3b-mt-ct2-int8/resolve/10eb4cda8b1cb95b11689f67a9cb8d3100c09d21/sentencepiece.model</param>
+    <param name="filename">sentencepiece.model</param>
+  </service>
+  <service name="verify_file">
+    <param name="file">_service:download_url:sentencepiece.model</param>
+    <param name="verifier">sha256</param>
+    <param name="checksum">ef11ac9a22c7503492f56d48dce53be20e339b63605983e9f27d2cd0e0f3922c</param>
+  </service>
+  <service name="download_url">
+    <param name="protocol">https</param>
+    <param name="host">huggingface.co</param>
+    <param name="path">/StDenys1980/madlad400-3b-mt-ct2-int8/resolve/10eb4cda8b1cb95b11689f67a9cb8d3100c09d21/LICENSE</param>
+    <param name="filename">LICENSE</param>
+  </service>
+  <service name="verify_file">
+    <param name="file">_service:download_url:LICENSE</param>
+    <param name="verifier">sha256</param>
+    <param name="checksum">c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4</param>
+  </service>
+</services>

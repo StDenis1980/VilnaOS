@@ -102,7 +102,7 @@ Después, desde la carpeta `gloxi/`:
 
 ```sh
 python3 -m venv --system-site-packages .venv-gtk
-.venv-gtk/bin/pip install -e ../privacy-gateway -e ../mcp/files -e ../herkos -e ".[tools]"
+.venv-gtk/bin/pip install -e ../privacy-gateway -e ../mcp/files -e ../sandro -e ".[tools]"
 .venv-gtk/bin/gloxi-gtk
 ```
 
@@ -117,9 +117,9 @@ Gloxi nunca toca los archivos por sí mismo. Se lo pide a Sandro-lite, que compr
 Arranca Sandro en una tercera terminal, desde la carpeta `gloxi/`:
 
 ```sh
-uv run herkos serve --confirm terminal      # pide permiso en esta terminal
+uv run sandro serve --confirm terminal      # pide permiso en esta terminal
 # o, con el entorno GTK del paso 5, en una ventana:
-.venv-gtk/bin/herkos serve
+.venv-gtk/bin/sandro serve
 ```
 
 Después vuelve a arrancar Gloxi (`uv run gloxi` o `.venv-gtk/bin/gloxi-gtk`) y pídele, por ejemplo, «¿Qué archivos hay en mi carpeta Documents?» o «Crea notes.txt en Documents con una lista de la compra». Cada llamada aparece en el chat, por ejemplo `[files: read ~/Documents/plan.txt (done)]`.
@@ -128,9 +128,9 @@ Conviene saber:
 
 - Gloxi 0.1 no puede borrar archivos: borrar es nivel de riesgo R3, y Sandro-lite solo ejecuta de R0 a R2.
 - Después de que Gloxi haya leído o buscado archivos, la conversación contiene texto ajeno, así que Sandro no permite modificar archivos hasta que empieces una conversación nueva (`/reset` o «+»).
-- Cada cambio guarda una copia de seguridad durante 30 días. Para deshacer uno, busca su id en el registro y ejecuta `uv run herkos undo <action_id>`.
-- Otros comandos útiles: `uv run herkos journal show`, `uv run herkos journal verify`, `uv run herkos permissions list`.
-- Las carpetas permitidas y otros ajustes están en `~/.config/herkos/config.toml`, por ejemplo `allowed_roots = ["~/Documents", "~/Desktop"]`.
+- Cada cambio guarda una copia de seguridad durante 30 días. Para deshacer uno, busca su id en el registro y ejecuta `uv run sandro undo <action_id>`.
+- Otros comandos útiles: `uv run sandro journal show`, `uv run sandro journal verify`, `uv run sandro permissions list`.
+- Las carpetas permitidas y otros ajustes están en `~/.config/sandro/config.toml`, por ejemplo `allowed_roots = ["~/Documents", "~/Desktop"]`.
 - Si Sandro no está en marcha, Gloxi simplemente conversa. `GLOXI_TOOLS=0` desactiva la herramienta de archivos.
 
 Sandro-lite funciona con tu propio usuario y todavía no aísla nada; el aislamiento llegará con el Sandro del sistema en la imagen de Vilna.
@@ -161,7 +161,7 @@ Con `mode = "auto"`, los mensajes cortos se quedan en local y los de más de 150
 Cada componente tiene sus propias pruebas, que no necesitan un modelo real:
 
 ```sh
-cd gloxi            # o herkos, privacy-gateway, mcp/files
+cd gloxi            # o sandro, privacy-gateway, mcp/files
 uv run pytest
 uv run ruff check . && uv run ruff format --check .
 ```
@@ -178,7 +178,7 @@ Para medir qué tal resuelve un modelo los 30 comandos de prueba de Gloxi, consu
 | La primera respuesta tarda mucho | El modelo se está cargando o aún se descarga; mira la terminal de `llama-server`. Con 8 GB prueba el modelo más pequeño del paso 3 |
 | El modelo «razona» largo rato antes de responder | `llama-server` se arrancó sin `--chat-template-kwargs '{"enable_thinking":false}'` |
 | Gloxi no usa la herramienta de archivos | Sandro no está en marcha, o `llama-server` de una versión antigua se arrancó sin `--jinja` |
-| `herkos: vilna-mcp-files is not installed; no files tool` | Arranca Sandro desde la carpeta `gloxi/` después de `uv sync`, o instala `../mcp/files` en el entorno GTK como en el paso 5 |
+| `sandro: vilna-mcp-files is not installed; no files tool` | Arranca Sandro desde la carpeta `gloxi/` después de `uv sync`, o instala `../mcp/files` en el entorno GTK como en el paso 5 |
 | `XDG_RUNTIME_DIR is not set` | Sandro necesita una sesión de escritorio, que define esa variable. Por ssh, inicia antes sesión en el escritorio o trabaja sin Sandro |
 | `gloxi-gtk` falla con `No module named 'gi'` | El entorno GTK se creó sin `--system-site-packages`, o PyGObject no está instalado en el sistema (paso 5) |
 

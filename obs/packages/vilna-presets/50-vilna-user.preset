@@ -2,8 +2,17 @@
 # The first matching line in any preset file wins.
 
 # The security layer's confirmation windows in every graphical session
-enable herkos-agent.service
+enable sandro-agent.service
 
 # Weekly updates of programs installed from .deb files (ADR 0034); the
 # service does nothing until the person has installed one.
 enable vilna-deb-update.timer
+
+# The «Login» keyring opens with the key sealed in the TPM after a
+# fingerprint login; the service does nothing until the person turns it
+# on (vilna-keyring-tpm).
+enable vilna-keyring-tpm.service
+
+# A note when a cloud folder on a Windows disk has files only in the cloud
+# (ADR 0035); reads only.
+enable vilna-windisk.service

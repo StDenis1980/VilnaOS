@@ -87,6 +87,21 @@ def test_tools_flag(tmp_path):
     assert load_settings(path, env={"GLOXI_TOOLS": "1"}).tools_enabled is True
 
 
+def test_tools_picker(tmp_path):
+    path = tmp_path / "c.toml"
+    assert load_settings(path, env={}).tools_picker == "bm25"
+    path.write_text('[tools]\npicker = "stems"\n')
+    assert load_settings(path, env={}).tools_picker == "stems"
+    assert load_settings(path, env={"GLOXI_TOOLS_PICKER": "bm25"}).tools_picker == "bm25"
+
+
+def test_unknown_tools_picker_is_rejected(tmp_path):
+    path = tmp_path / "c.toml"
+    path.write_text('[tools]\npicker = "magic"\n')
+    with pytest.raises(ConfigError, match="picker"):
+        load_settings(path, env={})
+
+
 def test_start_server(tmp_path):
     path = tmp_path / "config.toml"
     assert load_settings(path, env={}).start_server is True
@@ -123,3 +138,22 @@ def test_unreadable_or_empty_local_key_is_a_config_error(tmp_path):
     env["GLOXI_LOCAL_KEY_FILE"] = str(tmp_path / "empty")
     with pytest.raises(ConfigError):
         load_settings(env=env)
+
+
+def test_chat_help_and_language_hint_are_on_until_turned_off(tmp_path):
+    path = tmp_path / "c.toml"
+    settings = load_settings(path, env={})
+    assert (settings.chat_help, settings.chat_language_hint) == ("inline", "inline")
+    path.write_text('[chat]\nhelp = "off"\nlanguage_hint = "off"\n')
+    settings = load_settings(path, env={})
+    assert (settings.chat_help, settings.chat_language_hint) == ("off", "off")
+    env = {"GLOXI_CHAT_HELP": "inline"}
+    assert load_settings(path, env=env).chat_help == "inline"
+
+
+@pytest.mark.parametrize("line", ['help = "always"', "language_hint = true", "help = 1"])
+def test_unknown_chat_values_are_rejected(tmp_path, line):
+    path = tmp_path / "c.toml"
+    path.write_text(f"[chat]\n{line}\n")
+    with pytest.raises(ConfigError, match=r"\[chat\]"):
+        load_settings(path, env={})

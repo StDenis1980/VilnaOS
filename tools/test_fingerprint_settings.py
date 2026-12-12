@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Tests for obs/packages/fprintd/vilna-fingerprint-settings and its C twin.
+"""Tests for obs/packages/fprintd/vilna-fingerprint-settings and its C twin (tries only;
+no time limit since 2026-12-02).
 
 The program writes /etc/vilna/fingerprint.conf; Vilna's pam_fprintd reads
 it with vilna-fingerprint-conf.c. Both must read a file the same way, so the
@@ -33,28 +34,28 @@ fs = importlib.util.module_from_spec(_spec)
 _loader.exec_module(fs)
 
 CASES = [
-    ("written by the program", "MAX_TRIES=7\nTIMEOUT=45\n", (7, 45)),
-    ("spaces and CRLF", "  MAX_TRIES = 2 \r\n\tTIMEOUT\t=\t120\r\n", (2, 120)),
-    ("empty", "", (5, 30)),
-    ("out of range", "MAX_TRIES=0\nTIMEOUT=9\n", (5, 30)),
-    ("too big", "MAX_TRIES=11\nTIMEOUT=121\n", (5, 30)),
-    ("not numbers", "MAX_TRIES=-3\nTIMEOUT=30s\n", (5, 30)),
-    ("overflowing", "MAX_TRIES=99999999999999999999\nTIMEOUT=0x20\n", (5, 30)),
-    ("quoted and unknown keys", "MAX_TRIES=\"4\"\nFOO=1\nTIMEOUT\n=3\n", (5, 30)),
-    ("last one wins", "MAX_TRIES=3\nMAX_TRIES=8\n", (8, 30)),
-    ("commented out", "#MAX_TRIES=9\n", (5, 30)),
-    ("unicode digits", "MAX_TRIES=٥\nTIMEOUT=３０\n", (5, 30)),
+    ("written by the program", "MAX_TRIES=7\nTIMEOUT=45\n", 7),
+    ("spaces and CRLF", "  MAX_TRIES = 2 \r\n\tTIMEOUT\t=\t120\r\n", 2),
+    ("empty", "", 5),
+    ("out of range", "MAX_TRIES=0\nTIMEOUT=9\n", 5),
+    ("too big", "MAX_TRIES=11\nTIMEOUT=121\n", 5),
+    ("not numbers", "MAX_TRIES=-3\nTIMEOUT=30s\n", 5),
+    ("overflowing", "MAX_TRIES=99999999999999999999\nTIMEOUT=0x20\n", 5),
+    ("quoted and unknown keys", "MAX_TRIES=\"4\"\nFOO=1\nTIMEOUT\n=3\n", 5),
+    ("last one wins", "MAX_TRIES=3\nMAX_TRIES=8\n", 8),
+    ("commented out", "#MAX_TRIES=9\n", 5),
+    ("unicode digits", "MAX_TRIES=٥\nTIMEOUT=３０\n", 5),
 ]
 
 
 class Read(unittest.TestCase):
     def test_cases(self) -> None:
-        for what, text, (tries, timeout) in CASES:
+        for what, text, tries in CASES:
             with self.subTest(what):
-                self.assertEqual(fs.parse(text), {"max_tries": tries, "timeout": timeout})
+                self.assertEqual(fs.parse(text), {"max_tries": tries})
 
     def test_missing_file_gives_the_defaults(self) -> None:
-        self.assertEqual(fs.read("/nonexistent/vilna/fingerprint.conf"), {"max_tries": 5, "timeout": 30})
+        self.assertEqual(fs.read("/nonexistent/vilna/fingerprint.conf"), {"max_tries": 5})
 
     def test_only_the_first_4_kib_count(self) -> None:
         self.assertEqual(fs.parse("# padding\n" * 420 + "MAX_TRIES=9\n")["max_tries"], 5)
@@ -64,13 +65,14 @@ class Write(unittest.TestCase):
     def test_written_file_reads_back(self) -> None:
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "vilna", "fingerprint.conf")
-            fs.write(6, 40, path)
-            self.assertEqual(fs.read(path), {"max_tries": 6, "timeout": 40})
+            fs.write(6, path)
+            self.assertEqual(fs.read(path), {"max_tries": 6})
+            self.assertNotIn("TIMEOUT", Path(path).read_text())
             self.assertEqual(os.stat(path).st_mode & 0o777, 0o644)
             self.assertEqual(os.listdir(os.path.dirname(path)), ["fingerprint.conf"])
 
     def test_render_is_what_the_c_reader_reads(self) -> None:
-        self.assertEqual(fs.parse(fs.render(10, 120)), {"max_tries": 10, "timeout": 120})
+        self.assertEqual(fs.parse(fs.render(10)), {"max_tries": 10})
 
 
 class Command(unittest.TestCase):
@@ -83,16 +85,19 @@ class Command(unittest.TestCase):
         self.assertIn('"max_tries"', result.stdout)
 
     def test_bad_values_are_refused_before_anything_else(self) -> None:
-        for args in (("set", "0", "30"), ("set", "5", "9"), ("set", "5", "121"), ("set", "x", "30"),
-                     ("set", "5"), ("frobnicate",), ()):
+        for args in (("set", "0"), ("set", "11"), ("set", "x"), ("set", "0", "30"), ("set", "5", "x"),
+                     ("set", "5", "-1"), ("set",), ("set", "5", "30", "1"), ("frobnicate",), ()):
             with self.subTest(args):
                 self.assertEqual(self.run_program(*args).returncode, 2)
 
     @unittest.skipIf(os.geteuid() == 0, "as root the program would write /etc/vilna")
     def test_set_without_root_is_refused(self) -> None:
-        result = self.run_program("set", "5", "30")
-        self.assertEqual(result.returncode, 1)
-        self.assertIn("root", result.stderr)
+        # "set 5" now, and "set 5 30" from an older settings page.
+        for args in (("set", "5"), ("set", "5", "30")):
+            with self.subTest(args):
+                result = self.run_program(*args)
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("root", result.stderr)
 
 
 @unittest.skipUnless(shutil.which("gcc"), "no C compiler")
@@ -104,8 +109,8 @@ class SameAsC(unittest.TestCase):
             probe = Path(d) / "probe.c"
             probe.write_text(
                 '#include "vilna-fingerprint-conf.h"\n#include <stdio.h>\n'
-                "int main (int c, char **v) { unsigned t, s; (void) c;\n"
-                '  vilna_fingerprint_conf_read (v[1], &t, &s); printf ("%u %u\\n", t, s); return 0; }\n'
+                "int main (int c, char **v) { unsigned t; (void) c;\n"
+                '  vilna_fingerprint_conf_read (v[1], &t); printf ("%u\\n", t); return 0; }\n'
             )
             binary = Path(d) / "probe"
             subprocess.run(
@@ -118,8 +123,7 @@ class SameAsC(unittest.TestCase):
                     conf = Path(d) / "fingerprint.conf"
                     conf.write_bytes(text.encode("utf-8"))
                     out = subprocess.run([str(binary), str(conf)], capture_output=True, text=True, check=True)
-                    tries, timeout = (int(x) for x in out.stdout.split())
-                    self.assertEqual(fs.parse(text), {"max_tries": tries, "timeout": timeout})
+                    self.assertEqual(fs.parse(text), {"max_tries": int(out.stdout)})
 
 
 if __name__ == "__main__":

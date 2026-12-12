@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+[project]
+name = "vilna-cloudfolders"
+version = "0.1.0.dev0"
+description = "Vilna Cloud Folders: cloud folders kept on the device or on demand (onedrive + rclone)"
+readme = "README.md"
+license = "GPL-3.0-or-later"
+requires-python = ">=3.11"
+# Runtime: standard library only, plus the onedrive (abraunegg) and rclone programs.
+dependencies = []
+
+[project.scripts]
+vilna-cloud-folders = "vilna_cloudfolders.cli:main"
+
+# The window needs GTK 4 and libadwaita through PyGObject, taken from the system
+# (python3-gobject), not from PyPI.
+[project.gui-scripts]
+vilna-cloud-folders-gui = "vilna_cloudfolders.gui:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "ruff>=0.6",
+]
+
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/vilna_cloudfolders"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]

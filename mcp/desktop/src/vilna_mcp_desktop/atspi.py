@@ -102,7 +102,7 @@ TOOLS = [
     ),
     tool(
         "describe",
-        "Which app, window and control an element is (what Herkos shows the person)",
+        "Which app, window and control an element is (what Sandro shows the person)",
         {"element": _ELEMENT, "name": _NAME},
         ["element", "name"],
         **READ,
@@ -407,7 +407,7 @@ def atspi_desktop() -> Callable[[], Node]:
     from gi.repository import Atspi
 
     Atspi.init()
-    # A hung app must not hang Herkos: give up on it after 2 s.
+    # A hung app must not hang Sandro: give up on it after 2 s.
     Atspi.set_timeout(2000, 5000)
     return lambda: AtspiNode(Atspi.get_desktop(0), Atspi)
 

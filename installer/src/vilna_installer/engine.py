@@ -2,7 +2,7 @@
 """The installation engine: puts Vilna on the disk the person confirmed.
 
 image/docs/installer.md, sections 1.1, 2 and 8a. Gloxi never reaches this
-code: it runs only after the Herkos screen, as root, for the one plan whose
+code: it runs only after the Sandro screen, as root, for the one plan whose
 SHA-256 the person confirmed. It is deterministic and does only what the
 plan says:
 
@@ -287,9 +287,9 @@ def preflight(
     """Why this plan cannot be installed now, in plain words; empty when it can."""
     out = []
     if digest != expected:
-        out.append("the plan file is not the one confirmed on the Herkos screen")
+        out.append("the plan file is not the one confirmed on the Sandro screen")
     if plan.get("confirmed_by_user") is not True:
-        out.append("the plan was not confirmed on the Herkos screen")
+        out.append("the plan was not confirmed on the Sandro screen")
     report = plans.validate(plan, survey, stage=stage)
     for problem in report["problems"]:
         out.append(f"the plan check says: {problem.get('code')}")
@@ -307,7 +307,7 @@ def preflight(
     if method in plans.TPM_METHODS and tpm is False:
         out.append("this computer has no TPM 2.0 that can keep the key; choose a passphrase")
     if method in encryption.ENCRYPTED and not secrets.get("recovery_key"):
-        out.append("the recovery key shown on the Herkos screen is missing")
+        out.append("the recovery key shown on the Sandro screen is missing")
     if method == "passphrase" and not secrets.get("passphrase"):
         out.append("the disk passphrase is missing")
     if method == "tpm2-pin" and not plans.PIN_RE.match(secrets.get("pin", "")):
@@ -485,6 +485,63 @@ def wifi_connection(ssid: str, directory: Path = NM_CONNECTIONS) -> Path | None:
 # --- the configuration from the plan ---------------------------------------------
 
 
+# The boot splash cannot read the locale. The installer leaves an empty
+# lang-<code>.png in the theme and the script (image/plymouth/vilna.script)
+# translates the disk prompt for the language it finds. Keep the codes in
+# step with LANGS there.
+PLYMOUTH_THEME = "usr/share/plymouth/themes/vilna"
+PLYMOUTH_LANGUAGES = (
+    "uk", "en", "es", "pl", "de", "fr", "it", "ro", "cs", "lt", "ca", "gl", "eu", "pt",
+)  # fmt: skip
+# One transparent pixel.
+EMPTY_PNG = bytes.fromhex(
+    "89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4"
+    "890000000b49444154789c6360000200000500017a5eab3f0000000049454e44ae426082"
+)
+
+
+def prompt_language(plan: dict[str, Any]) -> str | None:
+    """The language of the disk password prompt: the main language, if the splash knows it."""
+    languages = (plan.get("locale") or {}).get("languages") or []
+    if not languages or not isinstance(languages[0], str):
+        return None
+    code = re.split(r"[_.@-]", languages[0], maxsplit=1)[0].lower()
+    code = "ca" if code == "va" else code
+    return code if code in PLYMOUTH_LANGUAGES else None
+
+
+def login_layouts(keyboards: list[str]) -> list[str]:
+    """The layouts of the login screen: Latin first, since every password is typed in it.
+
+    The first layout is the one the login screen starts in. A person whose
+    main layout is Ukrainian would otherwise have to switch it by hand
+    before typing the password (VM test, 1.12.2026).
+    """
+    return ["us", *(k for k in keyboards if k != "us")]
+
+
+def session_dconf(keyboards: list[str]) -> dict[str, str]:
+    """The person's own layout first once they are in: the login screen's order does not carry over.
+
+    The login screen reads the system keyboard (localed); the session reads
+    dconf, where this default puts the main language first again. Nothing is
+    written when that language already is Latin ``us``.
+    """
+    keyboards = [k for k in keyboards if isinstance(k, str) and re.fullmatch(r"[a-z0-9_+-]+", k)]
+    if not keyboards or keyboards[0] == "us":
+        return {}
+    ordered = [k for k in keyboards if k != "us"] + ["us"]
+    sources = ", ".join(f"('xkb', '{k}')" for k in ordered)
+    return {
+        "etc/dconf/profile/user": "user-db:user\nsystem-db:vilna\nsystem-db:local\n",
+        "etc/dconf/db/vilna.d/00-input-sources": (
+            "# The main language first in the session; the login screen starts in us.\n"
+            "[org/gnome/desktop/input-sources]\n"
+            f"sources=[{sources}]\n"
+        ),
+    }
+
+
 def system_files(plan: dict[str, Any]) -> dict[str, str]:
     """Files of the new system's /etc that come straight from the plan."""
     loc = plan.get("locale") or {}
@@ -501,7 +558,7 @@ def system_files(plan: dict[str, Any]) -> dict[str, str]:
         ]
     # The passphrase prompt and the console stay Latin: the installer typed
     # every password in a Latin layout too (password-layout).
-    layouts = ",".join(keyboards)
+    layouts = ",".join(login_layouts(keyboards))
     files = {
         "etc/locale.conf": "\n".join(locale) + "\n",
         "etc/vconsole.conf": "KEYMAP=us\n",
@@ -515,6 +572,7 @@ def system_files(plan: dict[str, Any]) -> dict[str, str]:
     }
     if user.get("hostname"):
         files["etc/hostname"] = f"{user['hostname']}\n"
+    files.update(session_dconf(keyboards))
     files.update(crash_report_files((plan.get("privacy") or {}).get("crash_reports")))
     return files
 
@@ -899,6 +957,14 @@ class Engine:
             path = self.root / rel
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text, encoding="utf-8")
+        language = prompt_language(plan)
+        if language:
+            marker = self.root / PLYMOUTH_THEME / f"lang-{language}.png"
+            marker.parent.mkdir(parents=True, exist_ok=True)
+            marker.write_bytes(EMPTY_PNG)
+        if "etc/dconf/db/vilna.d/00-input-sources" in system_files(plan):
+            self._cmd("compile the session's default settings",
+                      "chroot", str(self.root), "dconf", "update")  # fmt: skip
         zone = _safe((plan.get("locale") or {}).get("timezone"), ZONE_RE, "time zone")
         localtime = self.root / "etc/localtime"
         localtime.unlink(missing_ok=True)

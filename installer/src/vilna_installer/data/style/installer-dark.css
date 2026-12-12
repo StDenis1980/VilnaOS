@@ -2,7 +2,7 @@
  *
  * The installer's own surfaces in the dark theme: night blue, as in Dmytro
  * Sizmin's installer screens (P3 and P4) and docs/design/brief.md, section 2
- * (dark theme ground #0E1A2E). Only the installer loads this file: Herkos,
+ * (dark theme ground #0E1A2E). Only the installer loads this file: Sandro,
  * Gloxi and «Копії» keep libadwaita's surfaces. The installer prefers the
  * dark theme (style.install), so this is what people see on the live image.
  */

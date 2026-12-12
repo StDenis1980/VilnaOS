@@ -1,0 +1,33 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Starts llama-server for vilna-llm.service on the fast cores of the processor.
+#
+# On Intel processors with P- and E-cores llama.cpp starts as many threads as
+# there are P-cores and lets the kernel move them onto E-cores too; every token
+# then waits for the slowest thread. Measured on an i5-1340P (4 P + 8 E,
+# llama.cpp b12359, Qwen3 4B, processor only, 2.12.2026, docs/benchmarks.md):
+# 11.0 tokens a second unpinned, 12.0 with 8 threads on the P-cores (and the
+# spread fell from +-0.24 to +-0.01), 4.1 on the E-cores alone.
+#
+# The kernel lists the P-cores in /sys/bus/event_source/devices/cpu_core/cpus
+# (hybrid Intel only). Anywhere else this changes nothing.
+set -eu
+
+server=/usr/bin/llama-server
+cores=/sys/bus/event_source/devices/cpu_core/cpus
+
+if [ -r "$cores" ] && [ -r /sys/bus/event_source/devices/cpu_atom/cpus ]; then
+    list=$(cat "$cores")
+    # Count the CPUs in a list such as "0-7" or "0-3,8,10-11".
+    n=0
+    for part in $(echo "$list" | tr ',' ' '); do
+        case $part in
+            *-*) n=$((n + ${part#*-} - ${part%-*} + 1)) ;;
+            *) n=$((n + 1)) ;;
+        esac
+    done
+    if [ "$n" -gt 0 ] && command -v taskset >/dev/null 2>&1; then
+        exec taskset -c "$list" "$server" --threads "$n" "$@"
+    fi
+fi
+exec "$server" "$@"

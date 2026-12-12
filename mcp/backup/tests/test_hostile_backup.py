@@ -721,8 +721,8 @@ FILES = {
     ".config/gloxi/config.toml": "[router]\n",
     ".local/share/gloxi/memory.json": "{}",
     ".local/share/gloxi/history/2026-11-02.jsonl": "chat",
-    ".local/state/herkos/journal.jsonl": "{}\n",
-    ".local/state/herkos/backups/files/x/meta.json": "{}",
+    ".local/state/sandro/journal.jsonl": "{}\n",
+    ".local/state/sandro/backups/files/x/meta.json": "{}",
     ".var/app/org.gnome.Maps/cache/tiles.bin": "x" * 100,
     ".cache/big.bin": "x" * 1000,
     ".local/share/keyrings/login.keyring": "secret",
@@ -1269,7 +1269,7 @@ def test_the_home_preset_includes_the_home_and_still_leaves_secrets_out(rig: Rig
         ".local/share/containers/storage/x",
         ".local/share/flatpak/app/x",
         ".local/state/vilna-backup/runs.jsonl",
-        ".local/state/herkos/backups/files/x/meta.json",
+        ".local/state/sandro/backups/files/x/meta.json",
     ],
 )
 def test_names_that_are_never_backed_up_are_left_out_wherever_they_are(rig: Rig, rel):

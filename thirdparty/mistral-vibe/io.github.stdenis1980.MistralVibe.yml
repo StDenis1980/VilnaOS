@@ -1,0 +1,64 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Flatpak of Mistral Vibe, the coding agent for the terminal by Mistral AI
+# (Paris, France), for the Artificial Intelligence category of the store.
+#
+# Mistral publishes Vibe only on PyPI (Apache-2.0), as wheels that carry the
+# agent's own binaries. This Flatpak installs those wheels and every
+# dependency offline from the files pinned in python-deps.yml
+# (tools/mistral_vibe.py), and adds three things of ours: telemetry off by
+# default, the agent's commands in the person's shell on the system, and a
+# menu entry that opens Vibe in a terminal. See thirdparty/mistral-vibe/README.md.
+#
+#   python3 tools/mistral_vibe.py latest --write
+#   flatpak-builder --user --install --force-clean build \
+#     thirdparty/mistral-vibe/io.github.stdenis1980.MistralVibe.yml
+#   flatpak run io.github.stdenis1980.MistralVibe
+id: io.github.stdenis1980.MistralVibe
+runtime: org.freedesktop.Platform
+runtime-version: "25.08"
+sdk: org.freedesktop.Sdk
+branch: stable
+command: vilna-vibe
+separate-locales: false
+
+finish-args:
+  - --share=ipc
+  - --share=network
+  # The terminal user interface needs no display; voice input needs sound.
+  - --socket=pulseaudio
+  - --talk-name=org.freedesktop.Notifications
+  # The API key in the keyring (Vibe's keyring dependency).
+  - --talk-name=org.freedesktop.secrets
+  # A coding agent needs the person's projects and tools, as Cursor
+  # (decision of Denys, 2026-11-27): the home folder, removable drives, and
+  # the agent's commands in the person's shell on the system through
+  # flatpak-spawn --host (host-bash.sh). GNOME Software marks this as
+  # potentially unsafe.
+  - --filesystem=home
+  - --filesystem=/media
+  - --filesystem=/run/media
+  - --talk-name=org.freedesktop.Flatpak
+
+modules:
+  - python-deps.yml
+
+  - name: vilna-vibe
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 vilna-vibe.sh /app/bin/vilna-vibe
+      # Vibe looks for zsh, bash and sh on PATH; this "bash" comes first.
+      - install -Dm755 host-bash.sh /app/libexec/vilna-vibe/bash
+      - install -Dm644 io.github.stdenis1980.MistralVibe.desktop -t /app/share/applications
+      - install -Dm644 io.github.stdenis1980.MistralVibe.metainfo.xml -t /app/share/metainfo
+      - install -Dm644 io.github.stdenis1980.MistralVibe.svg /app/share/icons/hicolor/scalable/apps/io.github.stdenis1980.MistralVibe.svg
+    sources:
+      - type: file
+        path: vilna-vibe.sh
+      - type: file
+        path: host-bash.sh
+      - type: file
+        path: io.github.stdenis1980.MistralVibe.desktop
+      - type: file
+        path: io.github.stdenis1980.MistralVibe.metainfo.xml
+      - type: file
+        path: io.github.stdenis1980.MistralVibe.svg

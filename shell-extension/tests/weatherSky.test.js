@@ -146,3 +146,11 @@ test('junk sizes give a tiny sky, never a crash or a huge one', () => {
     }
     assert.equal(newSky('tornado', true, W, H, seeded(1)).kind, 'overcast');
 });
+
+test('a few pixels of growth keep the sky, a big change makes a new one', async () => {
+    const {keepSky, newSky} = await import('../vilna@stdenis1980.github.io/lib/weatherSky.js');
+    const sky = newSky('rain', true, 300, 200);
+    assert.equal(keepSky(sky, 300, 202), true, 'a hover border on a card');
+    assert.equal(keepSky(sky, 300, 260), false, 'a new line of text or warning');
+    assert.equal(keepSky(null, 300, 200), false);
+});

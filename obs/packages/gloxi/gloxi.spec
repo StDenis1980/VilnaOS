@@ -9,7 +9,7 @@
 %define pythons python3
 # Version comes from gloxi/pyproject.toml; obs/tools/obs_sync.py fills it in.
 Name:           gloxi
-Version:        0.2.0~a1
+Version:        0.2.0
 Release:        0
 Summary:        AI assistant of Vilna OS
 License:        GPL-3.0-or-later
@@ -31,10 +31,10 @@ BuildRequires:  systemd-rpm-macros
 Requires:       python3-httpx >= 0.27
 # Masks personal data before it goes to the cloud (on by default).
 Requires:       python3-vilna-privacy-gateway
-# Everything Gloxi does goes through the system Herkos (herkosd); the
-# client library is in herkos-agent.
-Requires:       herkos
-Requires:       herkos-agent
+# Everything Gloxi does goes through the system Sandro (sandrod); the
+# client library is in sandro-agent.
+Requires:       sandro
+Requires:       sandro-agent
 # useradd/userdel for vilna-people-sync.
 Requires:       shadow
 # The shared local model (vilna-llm.service).
@@ -42,19 +42,29 @@ Requires:       llamacpp
 # It reads the prompt on the graphics chip (Vulkan), 3x faster than on the
 # processor; without a Vulkan device it stays on the processor.
 Requires:       libggml-vulkan
+# taskset: vilna-llm-start keeps the model on the P-cores of hybrid Intel
+# processors.
+Requires:       util-linux
 # vilna-llm.service starts only when the weights are there.
 Recommends:     vilna-model-default
+# The optional translation model for text.translate ("[translate] engine =
+# madlad"): the weights and the two libraries it needs. Suggested, so that
+# neither the image nor an update pulls in about 3 GB or the C++ libraries
+# for somebody who did not ask (gloxi translate-model fetches the weights too).
+Suggests:       vilna-model-translate
+Suggests:       python3-ctranslate2
+Suggests:       python3-sentencepiece
 %{?systemd_ordering}
 BuildArch:      noarch
 
 %description
 Gloxi is the AI assistant of Vilna OS. It answers simple and private
 requests with a small local model and does everything on the system only
-through the Herkos permission gateway.
+through the Sandro permission gateway.
 
 This package is the Gloxi service (ADR 0025): each person's Gloxi runs
 as its own system user (gloxi@<uid>.service) and talks to the system
-Herkos; one local model (vilna-llm.service) serves everybody, and
+Sandro; one local model (vilna-llm.service) serves everybody, and
 vilna-people-sync gives every person on the computer their Gloxi.
 
 %package session
@@ -95,11 +105,13 @@ install -Dm0644 data/icons/io.github.stdenis1980.Gloxi.svg \
   %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/io.github.stdenis1980.Gloxi.svg
 install -Dm0644 data/icons/io.github.stdenis1980.Gloxi-symbolic.svg \
   %{buildroot}%{_datadir}/icons/hicolor/symbolic/apps/io.github.stdenis1980.Gloxi-symbolic.svg
-for unit in gloxi@.socket gloxi@.service vilna-llm.service \
+for unit in gloxi@.socket gloxi@.service gloxi.slice vilna-llm.service \
             vilna-people-sync.service vilna-people-sync.path \
             vilna-mcp-gloxi-network@.service; do
   install -Dm0644 systemd/$unit %{buildroot}%{_unitdir}/$unit
 done
+install -Dm0755 systemd/vilna-llm-start \
+  %{buildroot}%{_libexecdir}/vilna-llm/vilna-llm-start
 install -Dm0644 systemd/system.slice.d/50-vilna-llm.conf \
   %{buildroot}%{_unitdir}/system.slice.d/50-vilna-llm.conf
 install -Dm0644 systemd/gloxi.sysusers %{buildroot}%{_sysusersdir}/gloxi.conf
@@ -131,6 +143,9 @@ install -d %{buildroot}%{_datadir}/vilna/models
 %{_unitdir}/gloxi@.socket
 %{_unitdir}/gloxi@.service
 %{_unitdir}/vilna-llm.service
+%dir %{_libexecdir}/vilna-llm
+%{_libexecdir}/vilna-llm/vilna-llm-start
+%{_unitdir}/gloxi.slice
 %{_unitdir}/vilna-people-sync.service
 %{_unitdir}/vilna-people-sync.path
 %{_unitdir}/vilna-mcp-gloxi-network@.service

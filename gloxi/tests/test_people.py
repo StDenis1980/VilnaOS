@@ -7,7 +7,7 @@ from gloxi.people import Person, Sync, gloxi_users, people, system_toml
 
 PASSWD = """\
 root:x:0:0:root:/root:/bin/bash
-herkos:x:476:476:Herkos permission gate:/var/lib/herkos:/usr/sbin/nologin
+sandro:x:476:476:Sandro permission gate:/var/lib/sandro:/usr/sbin/nologin
 gdm:x:477:477:Gnome Display Manager daemon:/var/lib/gdm:/usr/sbin/nologin
 bohdan:x:1000:100:Bohdan:/home/bohdan:/bin/bash
 anna:x:1001:100:Anna:/home/anna:/usr/bin/zsh
@@ -33,7 +33,7 @@ def make(tmp_path, passwd, *, live=True, fail=()):
     rec = Recorder(fail)
     sync = Sync(
         passwd=tmp_path / "passwd",
-        config=tmp_path / "herkos" / "system.toml",
+        config=tmp_path / "sandro" / "system.toml",
         runner=rec,
         systemd_running=lambda: live,
     )
@@ -53,7 +53,7 @@ def test_system_toml_lists_each_person_and_their_gloxi():
     ]
 
 
-def test_first_run_creates_users_enables_sockets_and_restarts_herkos(tmp_path):
+def test_first_run_creates_users_enables_sockets_and_restarts_sandro(tmp_path):
     sync, rec = make(tmp_path, PASSWD)
     assert sync.apply() == 0
     assert any(
@@ -62,8 +62,8 @@ def test_first_run_creates_users_enables_sockets_and_restarts_herkos(tmp_path):
     assert any(c.endswith(" gloxi-1001") for c in rec.cmds if c.startswith("useradd"))
     assert "systemctl enable gloxi@1000.socket" in rec.cmds
     assert "systemctl start gloxi@1001.socket" in rec.cmds
-    assert rec.cmds[-1] == "systemctl try-restart herkosd.service"
-    data = tomllib.loads((tmp_path / "herkos" / "system.toml").read_text())
+    assert rec.cmds[-1] == "systemctl try-restart sandrod.service"
+    data = tomllib.loads((tmp_path / "sandro" / "system.toml").read_text())
     assert [p["user"] for p in data["person"]] == ["bohdan", "anna"]
     # No personal names in the system users' comments.
     assert not any("Bohdan" in c for c in rec.cmds)
@@ -79,7 +79,7 @@ def test_nothing_changes_the_second_time(tmp_path):
     rec.cmds.clear()
     assert sync.apply() == 0
     assert not any(c.startswith(("useradd", "userdel")) for c in rec.cmds)
-    assert "systemctl try-restart herkosd.service" not in rec.cmds
+    assert "systemctl try-restart sandrod.service" not in rec.cmds
 
 
 def test_a_person_who_left_loses_their_gloxi(tmp_path):
@@ -99,14 +99,14 @@ def test_in_an_image_build_nothing_is_started(tmp_path):
     assert not any(
         c.startswith(("systemctl start", "systemctl stop", "systemctl try")) for c in rec.cmds
     )
-    assert (tmp_path / "herkos" / "system.toml").exists()
+    assert (tmp_path / "sandro" / "system.toml").exists()
 
 
 def test_a_failed_command_is_reported_but_the_rest_still_runs(tmp_path):
     sync, rec = make(tmp_path, PASSWD, fail={"useradd"})
     assert sync.apply() == 1
     assert "systemctl enable gloxi@1001.socket" in rec.cmds
-    assert (tmp_path / "herkos" / "system.toml").exists()
+    assert (tmp_path / "sandro" / "system.toml").exists()
 
 
 def test_gloxi_users_are_recognised_by_name_only():

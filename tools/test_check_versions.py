@@ -27,7 +27,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import check_versions as cv  # noqa: E402  (after sys.path.insert above)
 
 GLOXI_SPEC = "obs/packages/gloxi/gloxi.spec"
-HERKOS_SPEC = "obs/packages/herkos/herkos.spec"
+SANDRO_SPEC = "obs/packages/sandro/sandro.spec"
 ALPHA = "docs/alpha-freeze.md"
 METAINFO = "gloxi/data/org.demo.Gloxi.metainfo.xml"
 
@@ -56,21 +56,21 @@ def metainfo(*releases: tuple[str, str]) -> str:
 OBS_SYNC = """
 TARBALLS: dict[str, Tarball] = {
     "gloxi": Tarball("gloxi", pyproject_version("gloxi"), extra=(("LICENSE", "LICENSE"),)),
-    "herkos": Tarball("herkos", pyproject_version("herkos"), cargo="herkos/rs/Cargo.toml"),
+    "sandro": Tarball("sandro", pyproject_version("sandro"), cargo="sandro/rs/Cargo.toml"),
 }
 """
 
 CARGO_WORKSPACE = (
     '[workspace]\nmembers = ["crates/core"]\n\n[workspace.package]\nversion = "0.1.0-dev0"\n'
 )
-CARGO_MEMBER = '[package]\nname = "herkos-core"\nversion.workspace = true\n'
+CARGO_MEMBER = '[package]\nname = "sandro-core"\nversion.workspace = true\n'
 
 ALPHA_TABLE = """# Alpha
 
 | Компонент | Версія на 23.11.2026 | Для альфи |
 | --- | --- | --- |
 | Gloxi: сервіс, gloxi-session | 0.2.0~a1 | входить |
-| Herkos: herkosd, `herkos-selinux` | 0.1.0~dev0 | входить |
+| Sandro: sandrod, `sandro-selinux` | 0.1.0~dev0 | входить |
 | Нічого | — | не входить |
 """
 
@@ -82,12 +82,12 @@ def repo(**overrides: str | None) -> dict[str, str | None]:
         "gloxi/src/gloxi/__init__.py": '"""Gloxi."""\n\n__version__ = "0.2.0a1"\n',
         METAINFO: metainfo(("0.2.0~a1", "2026-11-10"), ("0.1.0~a1", "2026-11-04")),
         GLOXI_SPEC: spec("gloxi", "0.2.0~a1"),
-        "herkos/pyproject.toml": pyproject("herkos", "0.1.0.dev0", "herkos"),
-        "herkos/src/herkos/__init__.py": '__version__ = "0.1.0.dev0"\n',
-        "herkos/rs/Cargo.toml": CARGO_WORKSPACE,
-        "herkos/rs/crates/core/Cargo.toml": CARGO_MEMBER,
-        HERKOS_SPEC: spec(
-            "herkos", "0.1.0~dev0", "cargo build --manifest-path rs/Cargo.toml --release\n"
+        "sandro/pyproject.toml": pyproject("sandro", "0.1.0.dev0", "sandro"),
+        "sandro/src/sandro/__init__.py": '__version__ = "0.1.0.dev0"\n',
+        "sandro/rs/Cargo.toml": CARGO_WORKSPACE,
+        "sandro/rs/crates/core/Cargo.toml": CARGO_MEMBER,
+        SANDRO_SPEC: spec(
+            "sandro", "0.1.0~dev0", "cargo build --manifest-path rs/Cargo.toml --release\n"
         ),
         "obs/tools/obs_sync.py": OBS_SYNC,
         ALPHA: ALPHA_TABLE,
@@ -197,9 +197,9 @@ class GoodRepoTests(CheckTestCase):
             (gloxi.project, gloxi.spec, gloxi.metainfo, gloxi.alpha),
             ("0.2.0a1", "0.2.0~a1", "0.2.0~a1", ["0.2.0~a1"]),
         )
-        herkos = by_name["herkos"]
-        self.assertEqual(herkos.project, "0.1.0.dev0 + cargo 0.1.0-dev0")
-        self.assertEqual(herkos.alpha, ["0.1.0~dev0"])
+        sandro = by_name["sandro"]
+        self.assertEqual(sandro.project, "0.1.0.dev0 + cargo 0.1.0-dev0")
+        self.assertEqual(sandro.alpha, ["0.1.0~dev0"])
 
     def test_format_table(self) -> None:
         _, rows = run(repo())
@@ -275,9 +275,9 @@ class ProjectVersionTests(CheckTestCase):
 
     def test_bad_cargo_version_is_an_error(self) -> None:
         bad = CARGO_WORKSPACE.replace("0.1.0-dev0", "0.1")
-        found = problems_of(repo(**{"herkos/rs/Cargo.toml": bad}), "version-format")
+        found = problems_of(repo(**{"sandro/rs/Cargo.toml": bad}), "version-format")
         self.assertEqual(len(found), 1)
-        self.assertIn("herkos/rs/Cargo.toml: version '0.1' is not X.Y.Z[-pre]", str(found[0]))
+        self.assertIn("sandro/rs/Cargo.toml: version '0.1' is not X.Y.Z[-pre]", str(found[0]))
 
 
 class SpecVersionTests(CheckTestCase):
@@ -339,7 +339,7 @@ class SpecVersionTests(CheckTestCase):
         self.assertIn("obs/packages/gloxi-app/gloxi-app.spec", str(found[0]))
 
     def test_name_and_tarball_pointing_at_different_projects_is_a_warning(self) -> None:
-        sync = OBS_SYNC.replace('"gloxi": Tarball("gloxi"', '"gloxi": Tarball("herkos"')
+        sync = OBS_SYNC.replace('"gloxi": Tarball("gloxi"', '"gloxi": Tarball("sandro"')
         found = problems_of(repo(**{"obs/tools/obs_sync.py": sync}), "spec-conflict")
         self.assertEqual(len(found), 1)
         self.assertTrue(found[0].warning)
@@ -368,7 +368,7 @@ class SpecVersionTests(CheckTestCase):
         self.assertEqual(len(problems_of(files, "spec-version")), 1)
 
     def test_spec_that_matches_two_projects_is_ambiguous(self) -> None:
-        body = "cd gloxi/src && cd herkos/src\n"
+        body = "cd gloxi/src && cd sandro/src\n"
         files = repo(**{"obs/packages/tool/tool.spec": spec("tool", "9.9", body)})
         found = problems_of(files, "spec-ambiguous")
         self.assertEqual(len(found), 1)
@@ -445,11 +445,11 @@ class SpecVersionTests(CheckTestCase):
 class CargoVersionTests(CheckTestCase):
     def test_cargo_and_spec_differ(self) -> None:
         bad = CARGO_WORKSPACE.replace("0.1.0-dev0", "0.1.0")
-        found = problems_of(repo(**{"herkos/rs/Cargo.toml": bad}), "cargo-spec")
+        found = problems_of(repo(**{"sandro/rs/Cargo.toml": bad}), "cargo-spec")
         self.assertEqual(
             texts(found),
             [
-                f"herkos/rs/Cargo.toml: version 0.1.0 does not match {HERKOS_SPEC} Version "
+                f"sandro/rs/Cargo.toml: version 0.1.0 does not match {SANDRO_SPEC} Version "
                 "0.1.0~dev0 (Cargo needs 0.1.0-dev0)"
             ],
         )
@@ -460,17 +460,17 @@ class CargoVersionTests(CheckTestCase):
 
     def test_legacy_pair_is_a_warning(self) -> None:
         bad = CARGO_WORKSPACE.replace("0.1.0-dev0", "0.1.0")
-        legacy = frozenset({("herkos/rs/Cargo.toml", "cargo-spec")})
+        legacy = frozenset({("sandro/rs/Cargo.toml", "cargo-spec")})
         with mock.patch.object(cv, "LEGACY", legacy):
-            found = problems_of(repo(**{"herkos/rs/Cargo.toml": bad}), "cargo-spec")
+            found = problems_of(repo(**{"sandro/rs/Cargo.toml": bad}), "cargo-spec")
         self.assertEqual(len(found), 1)
         self.assertTrue(found[0].warning)
         self.assertEqual(str(found[0]).split(": ")[1], "warning")
 
     def test_pyproject_error_on_the_same_spec_is_not_legacy(self) -> None:
         bad = CARGO_WORKSPACE.replace("0.1.0-dev0", "0.1.0")
-        legacy = frozenset({("herkos/rs/Cargo.toml", "cargo-spec")})
-        files = repo(**{"herkos/rs/Cargo.toml": bad, HERKOS_SPEC: spec("herkos", "0.9", "")})
+        legacy = frozenset({("sandro/rs/Cargo.toml", "cargo-spec")})
+        files = repo(**{"sandro/rs/Cargo.toml": bad, SANDRO_SPEC: spec("sandro", "0.9", "")})
         with mock.patch.object(cv, "LEGACY", legacy):
             found = problems_of(files)
         self.assertTrue(any(p.rule == "spec-version" and not p.warning for p in found))
@@ -479,14 +479,14 @@ class CargoVersionTests(CheckTestCase):
         body = "cargo build --manifest-path rs/crates/core/Cargo.toml\n"
         bad = CARGO_WORKSPACE.replace("0.1.0-dev0", "0.3.0")
         files = repo(
-            **{"herkos/rs/Cargo.toml": bad, HERKOS_SPEC: spec("herkos", "0.1.0~dev0", body)}
+            **{"sandro/rs/Cargo.toml": bad, SANDRO_SPEC: spec("sandro", "0.1.0~dev0", body)}
         )
-        files["obs/tools/obs_sync.py"] = OBS_SYNC.replace(', cargo="herkos/rs/Cargo.toml"', "")
+        files["obs/tools/obs_sync.py"] = OBS_SYNC.replace(', cargo="sandro/rs/Cargo.toml"', "")
         self.assertEqual(len(problems_of(files, "cargo-spec")), 1)
 
     def test_cargo_of_obs_sync_is_enough_without_a_build_line(self) -> None:
         bad = CARGO_WORKSPACE.replace("0.1.0-dev0", "0.3.0")
-        files = repo(**{"herkos/rs/Cargo.toml": bad, HERKOS_SPEC: spec("herkos", "0.1.0~dev0")})
+        files = repo(**{"sandro/rs/Cargo.toml": bad, SANDRO_SPEC: spec("sandro", "0.1.0~dev0")})
         self.assertEqual(len(problems_of(files, "cargo-spec")), 1)
 
     def test_member_manifest_belongs_to_the_nearest_workspace(self) -> None:
@@ -496,19 +496,19 @@ class CargoVersionTests(CheckTestCase):
         files = repo(
             **{
                 "Cargo.toml": outer,
-                "herkos/rs/Cargo.toml": bad,
-                HERKOS_SPEC: spec("herkos", "0.1.0~dev0", body),
+                "sandro/rs/Cargo.toml": bad,
+                SANDRO_SPEC: spec("sandro", "0.1.0~dev0", body),
             }
         )
-        files["obs/tools/obs_sync.py"] = OBS_SYNC.replace(', cargo="herkos/rs/Cargo.toml"', "")
+        files["obs/tools/obs_sync.py"] = OBS_SYNC.replace(', cargo="sandro/rs/Cargo.toml"', "")
         found = problems_of(files, "cargo-spec")
-        self.assertEqual([p.path for p in found], ["herkos/rs/Cargo.toml"])
+        self.assertEqual([p.path for p in found], ["sandro/rs/Cargo.toml"])
 
     def test_manifest_path_is_relative_to_the_tarball_folder(self) -> None:
         # Without obs_sync.py the folder of the tarball is unknown, so rs/Cargo.toml is
         # looked up from the repo root, where it does not exist.
         bad = CARGO_WORKSPACE.replace("0.1.0-dev0", "0.3.0")
-        files = repo(**{"herkos/rs/Cargo.toml": bad, "obs/tools/obs_sync.py": None})
+        files = repo(**{"sandro/rs/Cargo.toml": bad, "obs/tools/obs_sync.py": None})
         self.assertEqual(problems_of(files, "cargo-spec"), [])
 
     def test_standalone_crate_with_its_own_version(self) -> None:
@@ -526,8 +526,8 @@ class CargoVersionTests(CheckTestCase):
         self.assertTrue(found)
 
     def test_workspace_version_is_preferred_to_the_version_of_the_root_crate(self) -> None:
-        root = CARGO_WORKSPACE + '\n[package]\nname = "herkos"\nversion = "9.9.9"\n'
-        self.assertEqual(problems_of(repo(**{"herkos/rs/Cargo.toml": root}), "cargo-spec"), [])
+        root = CARGO_WORKSPACE + '\n[package]\nname = "sandro"\nversion = "9.9.9"\n'
+        self.assertEqual(problems_of(repo(**{"sandro/rs/Cargo.toml": root}), "cargo-spec"), [])
 
     def test_cargo_workspace_without_a_spec_is_only_in_the_table(self) -> None:
         files = repo(**{"reports/Cargo.toml": CARGO_WORKSPACE})
@@ -537,7 +537,7 @@ class CargoVersionTests(CheckTestCase):
 
     def test_member_crate_with_workspace_version_is_not_a_project(self) -> None:
         _, rows = run(repo())
-        self.assertNotIn("herkos-core", [r.component for r in rows])
+        self.assertNotIn("sandro-core", [r.component for r in rows])
 
 
 class InitVersionTests(CheckTestCase):
@@ -644,10 +644,10 @@ class MetainfoTests(CheckTestCase):
         self.assertEqual(texts(found), [])
 
     def test_metainfo_in_a_cargo_project_folder(self) -> None:
-        files = repo(**{"herkos/rs/data/x.metainfo.xml": metainfo(("0.5.0", "2026-11-25"))})
+        files = repo(**{"sandro/rs/data/x.metainfo.xml": metainfo(("0.5.0", "2026-11-25"))})
         found = problems_of(files, "metainfo-version")
         self.assertEqual(len(found), 1)
-        self.assertIn("herkos/rs/Cargo.toml is 0.1.0-dev0", found[0].message)
+        self.assertIn("sandro/rs/Cargo.toml is 0.1.0-dev0", found[0].message)
 
     def test_python_project_is_preferred_to_a_crate_in_the_same_folder(self) -> None:
         crate = '[package]\nname = "gloxi-crate"\nversion = "1.0.0"\n'
@@ -696,24 +696,24 @@ class AlphaFreezeTests(CheckTestCase):
         self.assertEqual(problems_of(repo(**{ALPHA: text})), [])
 
     def test_subpackage_word_of_the_component_names_its_spec(self) -> None:
-        text = self.table("| `herkos-selinux`, `herkos-dialog` | 0.2 | входить |")
+        text = self.table("| `sandro-selinux`, `sandro-dialog` | 0.2 | входить |")
         found = problems_of(repo(**{ALPHA: text}), "alpha-version")
         self.assertEqual(len(found), 1)
-        self.assertIn("herkos 0.2", found[0].message)
+        self.assertIn("sandro 0.2", found[0].message)
 
     def test_longest_spec_name_wins_for_a_subpackage_word(self) -> None:
         files = repo(
             **{
-                "obs/packages/herkos-extra/herkos-extra.spec": spec("herkos-extra", "3.0"),
-                ALPHA: self.table("| `herkos-extra-tool` | 3.1 | входить |"),
+                "obs/packages/sandro-extra/sandro-extra.spec": spec("sandro-extra", "3.0"),
+                ALPHA: self.table("| `sandro-extra-tool` | 3.1 | входить |"),
             }
         )
         found = problems_of(files, "alpha-version")
         self.assertEqual(len(found), 1)
-        self.assertIn("herkos-extra 3.1", found[0].message)
+        self.assertIn("sandro-extra 3.1", found[0].message)
 
     def test_one_version_for_several_packages(self) -> None:
-        text = self.table("| Gloxi, Herkos | 0.1.0~dev0 | входить |")
+        text = self.table("| Gloxi, Sandro | 0.1.0~dev0 | входить |")
         found = problems_of(repo(**{ALPHA: text}), "alpha-version")
         self.assertEqual(len(found), 1)
         self.assertIn("gloxi 0.1.0~dev0", found[0].message)
@@ -745,7 +745,7 @@ class AlphaFreezeTests(CheckTestCase):
         self.assertEqual(len(problems_of(files, "alpha-version")), 1)
 
     def test_versions_that_cannot_be_paired_are_a_warning(self) -> None:
-        text = self.table("| Gloxi, Herkos | 0.2.0~a1 / 0.1.0~dev0 / 9 | входить |")
+        text = self.table("| Gloxi, Sandro | 0.2.0~a1 / 0.1.0~dev0 / 9 | входить |")
         found = problems_of(repo(**{ALPHA: text}), "alpha-unpaired")
         self.assertEqual(len(found), 1)
         self.assertTrue(found[0].warning)

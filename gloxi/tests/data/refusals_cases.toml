@@ -1,0 +1,104 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Sentences for gloxi/tests/test_refusals.py (D116): a person who refused an action
+# (first), is told it was not done, and then writes `retry`, `again` or `now`.
+# again: asks for the action in so many words; now: the same, only right after the "no";
+# no: not a request to go on ("try again" alone, a "no", a question, a plain remark).
+# Everything is invented. Catalan is also tried as Valencian.
+
+[uk]
+first = "Увімкни темну тему"
+retry = "спробуй ще раз, увімкни її"
+again = ["Так, зроби", "Я передумав, зроби це", "Зроби все ж", "Будь ласка, зроби це", "Дозволяю", "Гаразд, роби", "Я передумала"]
+now = ["так", "Так, будь ласка", "Так, увімкни"]
+no = ["спробуй ще раз", "Спробуй ще раз, увімкни її", "Ні, не роби цього", "Чому ти це не зробив?", "Я сам це зроблю", "Не треба", "Який сьогодні день?", "Дякую", "Ніколи цього не роби", "Так, але не зараз"]
+
+[en]
+first = "Turn on dark theme"
+retry = "try again, turn it on"
+again = ["Yes, do it", "I changed my mind, do it", "Go ahead", "Please do it", "OK, do it anyway", "Yes, try again", "I've changed my mind", "Do it now, please"]
+now = ["yes", "Yes please", "Yeah, turn it on"]
+no = ["try again", "Try again, turn it on", "No, don't do it", "Why did you not do it?", "I will do it myself", "Never do it", "What is the weather like?", "Thanks", "Yes, but not now", "Did you do it?", "Go ahead and tell me the time"]
+
+[es]
+first = "Activa el tema oscuro"
+retry = "inténtalo otra vez, actívalo"
+again = ["Sí, hazlo", "He cambiado de idea, hazlo", "Adelante", "Por favor, hazlo", "Vale, hazlo igualmente", "Estoy de acuerdo", "Sí, inténtalo otra vez"]
+now = ["sí", "Sí, por favor", "Sí, actívalo"]
+no = ["inténtalo otra vez", "Inténtalo otra vez, actívalo", "No, no lo hagas", "¿Por qué no lo hiciste?", "Lo haré yo mismo", "Nunca lo hagas", "¿Qué tiempo hace?", "Gracias", "Sí, pero ahora no"]
+
+[pl]
+first = "Włącz ciemny motyw"
+retry = "spróbuj jeszcze raz, włącz go"
+again = ["Tak, zrób to", "Zmieniłem zdanie, zrób to", "Zrób to, proszę", "Jednak zrób to", "Pozwalam", "Zgadzam się", "Tak, spróbuj ponownie"]
+now = ["tak", "Tak, proszę", "Tak, włącz go"]
+no = ["spróbuj jeszcze raz", "Spróbuj jeszcze raz, włącz go", "Nie, nie rób tego", "Dlaczego tego nie zrobiłeś?", "Zrobię to sam", "Nigdy tego nie rób", "Jaka jest pogoda?", "Dziękuję", "Tak, ale nie teraz"]
+
+[de]
+first = "Dunkles Design einschalten"
+retry = "versuch es nochmal, schalt es ein"
+again = ["Ja, mach es", "Ich habe es mir anders überlegt", "Mach es bitte", "Los, mach es", "Ja, versuch es nochmal", "Ich erlaube es", "Okay, mach es trotzdem"]
+now = ["ja", "Ja, bitte", "Ja, schalt es ein"]
+no = ["versuch es nochmal", "Versuch es nochmal, schalt es ein", "Nein, mach es nicht", "Warum hast du es nicht gemacht?", "Ich mache es selbst", "Mach das nie", "Wie ist das Wetter?", "Danke", "Ja, aber nicht jetzt"]
+
+[fr]
+first = "Active le thème sombre"
+retry = "réessaie, active-le"
+again = ["Oui, fais-le", "J'ai changé d'avis", "Vas-y", "Fais-le s'il te plaît", "Oui, essaie encore", "D'accord, fais-le quand même", "Je suis d'accord"]
+now = ["oui", "Oui, s'il te plaît", "Oui, active-le"]
+no = ["réessaie", "Réessaie, active-le", "Non, ne le fais pas", "Pourquoi tu ne l'as pas fait ?", "Je vais le faire moi-même", "Ne le fais jamais", "Quel temps fait-il ?", "Merci", "Oui, mais pas maintenant"]
+
+[it]
+first = "Attiva il tema scuro"
+retry = "riprova, attivalo"
+again = ["Sì, fallo", "Ho cambiato idea", "Fai pure", "Fallo per favore", "Sì, riprova", "Va bene, fallo lo stesso", "Sono d'accordo"]
+now = ["sì", "Sì, per favore", "Sì, attivalo"]
+no = ["riprova", "Riprova, attivalo", "No, non farlo", "Perché non l'hai fatto?", "Lo faccio io", "Non farlo mai", "Che tempo fa?", "Grazie", "Sì, ma non adesso"]
+
+[ro]
+first = "Activează tema întunecată"
+retry = "încearcă din nou, activeaz-o"
+again = ["Da, fă-o", "M-am răzgândit", "Fă-o, te rog", "Da, încearcă din nou", "Sunt de acord", "Hai, fă-o oricum", "Te rog, fă-o"]
+now = ["da", "Da, te rog", "Da, activeaz-o"]
+no = ["încearcă din nou", "Încearcă din nou, activeaz-o", "Nu, nu o face", "De ce nu ai făcut-o?", "O fac eu", "Nu o face niciodată", "Cum e vremea?", "Mulțumesc", "Da, dar nu acum"]
+
+[cs]
+first = "Zapni tmavý režim"
+retry = "zkus to znovu, zapni ho"
+again = ["Ano, udělej to", "Rozmyslel jsem se", "Udělej to, prosím", "Klidně udělej to", "Jdi do toho", "Souhlasím", "Ano, zkus to znovu"]
+now = ["ano", "Ano, prosím", "Ano, zapni ho"]
+no = ["zkus to znovu", "Zkus to znovu, zapni ho", "Ne, nedělej to", "Proč jsi to neudělal?", "Udělám to sám", "Nikdy to nedělej", "Jaké je počasí?", "Děkuji", "Ano, ale ne teď"]
+
+[lt]
+first = "Įjunk tamsią temą"
+retry = "pabandyk dar kartą, įjunk ją"
+again = ["Taip, daryk", "Apsigalvojau", "Padaryk tai", "Prašau, padaryk", "Gerai, daryk vis tiek", "Sutinku", "Taip, bandyk dar kartą"]
+now = ["taip", "Taip, prašau", "Taip, įjunk ją"]
+no = ["pabandyk dar kartą", "Pabandyk dar kartą, įjunk ją", "Ne, nedaryk to", "Kodėl to nepadarei?", "Padarysiu pats", "Niekada to nedaryk", "Koks oras?", "Ačiū", "Taip, bet ne dabar"]
+
+[ca]
+first = "Activa el tema fosc"
+retry = "torna-ho a provar, activa'l"
+again = ["Sí, fes-ho", "He canviat d'idea", "Endavant", "Fes-ho, si us plau", "D'acord, fes-ho igualment", "Estic d'acord", "Sí, prova-ho de nou"]
+now = ["sí", "Sí, si us plau", "Sí, activa'l"]
+no = ["torna-ho a provar", "Torna-ho a provar, activa'l", "No, no ho facis", "Per què no ho has fet?", "Ho faré jo", "No ho facis mai", "Quin temps fa?", "Gràcies", "Sí, però ara no"]
+
+[gl]
+first = "Activa o tema escuro"
+retry = "inténtao de novo, actívao"
+again = ["Si, faino", "Cambiei de idea", "Adiante", "Faino, por favor", "Vale, faino igualmente", "Estou de acordo", "Si, proba de novo"]
+now = ["si", "Si, por favor", "Si, actívao"]
+no = ["inténtao de novo", "Inténtao de novo, actívao", "Non, non o fagas", "Por que non o fixeches?", "Fágoo eu", "Non o fagas nunca", "Que tempo fai?", "Grazas", "Si, pero agora non"]
+
+[eu]
+first = "Aktibatu gai iluna"
+retry = "saiatu berriro, aktibatu"
+again = ["Bai, egin ezazu", "Iritzia aldatu dut", "Aurrera", "Egin ezazu mesedez", "Ados, egin", "Ados nago", "Bai, saiatu berriro"]
+now = ["bai", "Bai, mesedez", "Bai, aktibatu"]
+no = ["saiatu berriro", "Saiatu berriro, aktibatu", "Ez, ez egin", "Zergatik ez zenuen egin?", "Nik egingo dut", "Ez egin inoiz", "Zer eguraldi dago?", "Eskerrik asko", "Bai, baina orain ez"]
+
+[pt]
+first = "Ativa o tema escuro"
+retry = "tenta de novo, ativa-o"
+again = ["Sim, faz isso", "Mudei de ideias", "Vai em frente", "Faz isso, por favor", "Sim, tenta de novo", "Concordo", "Sim, pode fazer"]
+now = ["sim", "Sim, por favor", "Sim, ativa-o"]
+no = ["tenta de novo", "Tenta de novo, ativa-o", "Não, não faças isso", "Porque não fizeste isso?", "Eu faço isso", "Nunca faças isso", "Como está o tempo?", "Obrigado", "Sim, mas agora não"]

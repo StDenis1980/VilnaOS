@@ -39,10 +39,10 @@
 | `program.name` | так | назва RPM або id Flatpak: літери, цифри, `. _ + -`, до 128 |
 | `program.version` | ні | до 64 символів |
 | `program.packaging` | ні | `rpm`, `flatpak`; інше — `other` |
-| `kind` | так | `signal` (`systemd-coredump`), `exception` (Python: Gloxi, Herkos-lite), `panic` (Rust: `herkosd`) |
+| `kind` | так | `signal` (`systemd-coredump`), `exception` (Python: Gloxi, Sandro-lite), `panic` (Rust: `sandrod`) |
 | `signal` | для `signal` | `SIGSEGV`, `SIGABRT`… |
 | `exception` | для `exception` | лише назва типу: `KeyError`. **Ніколи** текст повідомлення |
-| `location` | для `panic` | `crates/herkosd/src/gate.rs:12:5` |
+| `location` | для `panic` | `crates/sandrod/src/gate.rs:12:5` |
 | `frames` | ні | до 64 кадрів потоку, що впав, зверху вниз. Рідний код: `module` (лише ім'я файлу), `build_id`, `offset` (`0x…`), `function`, якщо вже є на пристрої. Python і Rust: `file` (відносно пакета: `gloxi/chat.py`), `line`, `function`. Кадри чужих пакетів Python не надсилаються |
 | `image` | ні | версія образу Vilna |
 | `locale`, `arch` | ні | `uk`, `pt_BR`; `x86_64`, `aarch64` |
@@ -82,7 +82,7 @@
 | --- | --- | --- |
 | `id` | так (JSON) | UUID v4; пристрій зберігає його, щоб можна було видалити |
 | `kind` | ні | `bug`, `idea`, `other` (за замовчуванням) |
-| `channel` | ні | `gloxi` (образ, R4 через Herkos), `window` («Відгук про Vilna»), `site` (за замовчуванням; і Flatpak Gloxi, що відкриває форму сайту) |
+| `channel` | ні | `gloxi` (образ, R4 через Sandro), `window` («Відгук про Vilna»), `site` (за замовчуванням; і Flatpak Gloxi, що відкриває форму сайту) |
 | `text` | так | до 8000 символів, той текст, який людина бачила й погодила |
 | `text_en` | ні | машинний переклад локальною моделлю (ADR 0018 розд. 5, крок 4) |
 | `system` | ні | блок про систему (як `gloxi check`), лише якщо людина погодилася; до 4000 |

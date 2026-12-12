@@ -72,7 +72,7 @@ PACKAGES_YAML = "image/packages.yaml"
 DEFAULT_LIST = "obs/tumbleweed-packages.txt"
 MAX_BYTES = 5 * 1024 * 1024
 # Package names that only this project can have (the security layer's package is the second).
-OWN_PREFIXES = ("vilna-", "herkos", "gloxi")
+OWN_PREFIXES = ("vilna-", "sandro", "gloxi")
 OPERATORS = frozenset({"=", "==", "<", ">", "<=", ">="})
 CHECKSUM_LENGTHS = {"sha256": 64, "sha512": 128}
 # Services that do not make a file the spec could name as its Source.

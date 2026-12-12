@@ -52,6 +52,9 @@ ALREADY = N_("Version {version} is installed already; this file replaces it.")
 def warnings(p: Prepared) -> list[tuple[str, str]]:
     """(kind, text): block, warn or note, translated."""
     out = [(f.kind, tr(f.msgid, f.args)) for f in p.findings]
+    if any(kind == "block" for kind, _line in out):
+        # Nothing is installed: no advice about installing it.
+        return out
     out.append(("warn", _(OUTSIDE_SANDBOX)))
     if p.first_time:
         out.append(("note", _(FIRST_TIME)))

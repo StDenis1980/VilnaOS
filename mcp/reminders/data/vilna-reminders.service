@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: Apache-2.0
+# Shows the reminders that Gloxi set, in the person's own session. It reads and
+# clears the file that vilna-mcp-reminders@<uid> keeps (see its unit).
+[Unit]
+Description=Vilna reminders
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/vilna-reminders-notify --file /var/lib/vilna-mcp-reminders/%U/reminders.json
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=yes
+PrivateNetwork=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/vilna-mcp-reminders
+ProtectHome=yes
+ProtectKernelTunables=yes
+RestrictAddressFamilies=AF_UNIX
+
+[Install]
+WantedBy=graphical-session.target

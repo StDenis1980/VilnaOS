@@ -102,7 +102,7 @@ sudo zypper install python3-gobject typelib-1_0-Gtk-4_0 typelib-1_0-Adw-1
 
 ```sh
 python3 -m venv --system-site-packages .venv-gtk
-.venv-gtk/bin/pip install -e ../privacy-gateway -e ../mcp/files -e ../herkos -e ".[tools]"
+.venv-gtk/bin/pip install -e ../privacy-gateway -e ../mcp/files -e ../sandro -e ".[tools]"
 .venv-gtk/bin/gloxi-gtk
 ```
 
@@ -117,9 +117,9 @@ python3 -m venv --system-site-packages .venv-gtk
 Запустіть Sandro у третьому терміналі, з папки `gloxi/`:
 
 ```sh
-uv run herkos serve --confirm terminal      # питає дозволу в цьому терміналі
+uv run sandro serve --confirm terminal      # питає дозволу в цьому терміналі
 # або, із середовищем GTK з кроку 5, у вікні:
-.venv-gtk/bin/herkos serve
+.venv-gtk/bin/sandro serve
 ```
 
 Потім знову запустіть Gloxi (`uv run gloxi` або `.venv-gtk/bin/gloxi-gtk`) і попросіть, наприклад, «Які файли в моїй папці Documents?» чи «Створи в Documents notes.txt зі списком покупок». Кожен виклик видно в чаті, наприклад `[files: read ~/Documents/plan.txt (done)]`.
@@ -128,9 +128,9 @@ uv run herkos serve --confirm terminal      # питає дозволу в ць�
 
 - Видаляти файли Gloxi 0.1 не може: видалення — рівень ризику R3, а Sandro-lite виконує лише R0–R2.
 - Після того як Gloxi прочитав чи пошукав файли, у розмові є чужий текст, тож Sandro не дає змінювати файли до нової розмови (`/reset` або «+»).
-- Для кожної зміни 30 днів зберігається резервна копія. Щоб скасувати зміну, знайдіть її id у журналі й виконайте `uv run herkos undo <action_id>`.
-- Інші корисні команди: `uv run herkos journal show`, `uv run herkos journal verify`, `uv run herkos permissions list`.
-- Дозволені папки та інші налаштування — у `~/.config/herkos/config.toml`, наприклад `allowed_roots = ["~/Documents", "~/Desktop"]`.
+- Для кожної зміни 30 днів зберігається резервна копія. Щоб скасувати зміну, знайдіть її id у журналі й виконайте `uv run sandro undo <action_id>`.
+- Інші корисні команди: `uv run sandro journal show`, `uv run sandro journal verify`, `uv run sandro permissions list`.
+- Дозволені папки та інші налаштування — у `~/.config/sandro/config.toml`, наприклад `allowed_roots = ["~/Documents", "~/Desktop"]`.
 - Якщо Sandro не запущено, Gloxi просто розмовляє. `GLOXI_TOOLS=0` вимикає інструмент «файли».
 
 Sandro-lite працює від вашого ж користувача і поки нічого не ізолює; ізоляція з'явиться із системним Sandro в образі Vilna.
@@ -161,7 +161,7 @@ export GLOXI_CLOUD_API_KEY=...
 Кожен компонент має власні тести, справжня модель їм не потрібна:
 
 ```sh
-cd gloxi            # або herkos, privacy-gateway, mcp/files
+cd gloxi            # або sandro, privacy-gateway, mcp/files
 uv run pytest
 uv run ruff check . && uv run ruff format --check .
 ```
@@ -178,7 +178,7 @@ uv run ruff check . && uv run ruff format --check .
 | Перша відповідь дуже довга | Модель завантажується або ще качається; дивіться термінал `llama-server`. На 8 ГБ спробуйте меншу модель із кроку 3 |
 | Модель довго «думає» перед відповіддю | `llama-server` запущено без `--chat-template-kwargs '{"enable_thinking":false}'` |
 | Gloxi не користується файлами | Sandro не запущено, або `llama-server` старої збірки запущено без `--jinja` |
-| `herkos: vilna-mcp-files is not installed; no files tool` | Запускайте Sandro з папки `gloxi/` після `uv sync` або встановіть `../mcp/files` у середовище GTK, як у кроці 5 |
+| `sandro: vilna-mcp-files is not installed; no files tool` | Запускайте Sandro з папки `gloxi/` після `uv sync` або встановіть `../mcp/files` у середовище GTK, як у кроці 5 |
 | `XDG_RUNTIME_DIR is not set` | Sandro потребує сеансу робочого столу, який задає цю змінну. Через ssh спершу увійдіть у робочий стіл або працюйте без Sandro |
 | `gloxi-gtk` падає з `No module named 'gi'` | Середовище GTK створено без `--system-site-packages`, або PyGObject не встановлено в системі (крок 5) |
 

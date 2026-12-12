@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+[Icon Theme]
+Name=Vilna Contrast Dark
+Comment=High-contrast Vilna icons in one colour, white, for the dark style
+Inherits=Vilna,Adwaita,hicolor
+Example=folder
+Directories=scalable/places,scalable/devices,scalable/apps,scalable/mimetypes
+
+[scalable/places]
+Context=Places
+Size=256
+MinSize=8
+MaxSize=512
+Type=Scalable
+
+[scalable/devices]
+Context=Devices
+Size=256
+MinSize=8
+MaxSize=512
+Type=Scalable
+
+[scalable/apps]
+Context=Applications
+Size=256
+MinSize=8
+MaxSize=512
+Type=Scalable
+
+[scalable/mimetypes]
+Context=MimeTypes
+Size=256
+MinSize=8
+MaxSize=512
+Type=Scalable

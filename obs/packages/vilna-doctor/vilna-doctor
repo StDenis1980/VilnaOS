@@ -1,0 +1,237 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""``vilna-doctor``: one report of what is wrong with this computer, for testers.
+
+It gathers, in one text: the system and kernel version, the services that
+failed, how many errors each service wrote to the journal since the start (the
+names and the counts, never the messages), free space, memory and swap, how
+long the computer has been on, and the hardware report of ``vilna-hw-report``
+when it is installed. The person reads it and decides alone whether to paste it
+into the feedback form: the program sends nothing and writes nothing.
+
+What is never shown: journal messages (they can hold file names, addresses and
+text of the person's documents), serial numbers, MAC addresses, the computer
+name and the user name (any line that has them gets them replaced by ``…``).
+
+Only the Python standard library and the system's own ``systemctl``,
+``journalctl`` and ``uname`` are used; a missing one is said, not guessed.
+
+Run: vilna-doctor [--json]. Exit code: 0, or 2 for a wrong call.
+"""
+
+from __future__ import annotations
+
+import argparse
+import getpass
+import json
+import os
+import shutil
+import socket
+import subprocess
+import sys
+from collections import Counter
+from collections.abc import Callable
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+
+VERSION = "0.1"
+MAX_JOURNAL_LINES = 3000
+TOP_NOISY = 8
+LOW_DISK_GIB = 5.0
+LOW_MEMORY_PERCENT = 10.0
+TIMEOUT = 20
+
+Runner = Callable[[list[str]], "str | None"]
+
+
+def run(command: list[str]) -> str | None:
+    """The output of a system program, or None when it is missing or fails."""
+    try:
+        done = subprocess.run(  # noqa: S603 - fixed commands, no shell
+            command, capture_output=True, text=True, timeout=TIMEOUT, check=False
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return done.stdout if done.returncode == 0 else None
+
+
+def os_release(root: Path) -> str:
+    try:
+        lines = (root / "etc" / "os-release").read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return "unknown"
+    values = dict(line.split("=", 1) for line in lines if "=" in line)
+    return values.get("PRETTY_NAME", "unknown").strip('"')
+
+
+def failed_units(runner: Runner) -> list[str] | None:
+    out = runner(["systemctl", "--failed", "--no-legend", "--plain", "--no-pager"])
+    if out is None:
+        return None
+    return [line.split()[0] for line in out.splitlines() if line.split()]
+
+
+def noisy_units(runner: Runner) -> list[tuple[str, int]] | None:
+    """The services that wrote the most errors since the start: names and counts only."""
+    out = runner(
+        [
+            "journalctl", "-b", "-p", "err", "--no-pager", "-o", "json",
+            "--output-fields=_SYSTEMD_UNIT,SYSLOG_IDENTIFIER", "-n", str(MAX_JOURNAL_LINES),
+        ]
+    )  # fmt: skip
+    if out is None:
+        return None
+    counts: Counter[str] = Counter()
+    for line in out.splitlines():
+        try:
+            entry = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(entry, dict):
+            name = entry.get("_SYSTEMD_UNIT") or entry.get("SYSLOG_IDENTIFIER") or "?"
+            counts[str(name)[:80]] += 1
+    return counts.most_common(TOP_NOISY)
+
+
+def disks(paths: tuple[str, ...] = ("/", "/home", "/var")) -> list[dict]:
+    seen: set[int] = set()
+    rows = []
+    for path in paths:
+        try:
+            usage = shutil.disk_usage(path)
+            device = os.stat(path).st_dev
+        except OSError:
+            continue
+        if device in seen:
+            continue
+        seen.add(device)
+        rows.append(
+            {"mount": path, "free_gib": round(usage.free / 2**30, 1),
+             "total_gib": round(usage.total / 2**30, 1)}
+        )  # fmt: skip
+    return rows
+
+
+def memory(root: Path) -> dict:
+    values: dict[str, int] = {}
+    try:
+        for line in (root / "proc" / "meminfo").read_text(encoding="utf-8").splitlines():
+            key, _, rest = line.partition(":")
+            if rest.split():
+                values[key] = int(rest.split()[0])
+    except (OSError, ValueError):
+        return {}
+    total = values.get("MemTotal", 0)
+    if not total:
+        return {}
+    swap_total = values.get("SwapTotal", 0)
+    return {
+        "total_gib": round(total / 2**20, 1),
+        "available_gib": round(values.get("MemAvailable", 0) / 2**20, 1),
+        "available_percent": round(100 * values.get("MemAvailable", 0) / total, 1),
+        "swap_total_gib": round(swap_total / 2**20, 1),
+        "swap_used_gib": round((swap_total - values.get("SwapFree", 0)) / 2**20, 1),
+    }
+
+
+def uptime_hours(root: Path) -> float | None:
+    try:
+        return round(float((root / "proc" / "uptime").read_text().split()[0]) / 3600, 1)
+    except (OSError, ValueError, IndexError):
+        return None
+
+
+def collect(runner: Runner = run, root: Path = Path("/")) -> dict:
+    report = {
+        "version": VERSION,
+        "system": os_release(root),
+        "kernel": (runner(["uname", "-r"]) or "unknown").strip(),
+        "failed_units": failed_units(runner),
+        "journal_errors": noisy_units(runner),
+        "disks": disks(),
+        "memory": memory(root),
+        "uptime_hours": uptime_hours(root),
+        "hardware": (runner(["vilna-hw-report"]) or "").strip() or None,
+    }
+    report["attention"] = attention(report)
+    return report
+
+
+def attention(report: dict) -> list[str]:
+    found = []
+    for unit in report.get("failed_units") or []:
+        found.append(f"service failed: {unit}")
+    for row in report.get("disks") or []:
+        if row["free_gib"] < LOW_DISK_GIB:
+            found.append(f"little space on {row['mount']}: {row['free_gib']} GiB free")
+    mem = report.get("memory") or {}
+    if mem and mem["available_percent"] < LOW_MEMORY_PERCENT:
+        found.append(f"little free memory: {mem['available_gib']} GiB")
+    if mem and mem["swap_total_gib"] and mem["swap_used_gib"] > mem["swap_total_gib"] / 2:
+        found.append("swap is more than half full")
+    return found
+
+
+def scrub(text: str) -> str:
+    """Last guard: the computer name and the user name never leave in a line."""
+    names = {socket.gethostname(), _user()} - {"", "root", "localhost"}
+    lines = []
+    for line in text.splitlines():
+        for name in names:
+            if len(name) >= 3 and name in line:
+                line = line.replace(name, "…")
+        lines.append(line)
+    return "\n".join(lines)
+
+
+def _user() -> str:
+    try:
+        return getpass.getuser()
+    except (KeyError, OSError):
+        return ""
+
+
+def render(report: dict) -> str:
+    lines = [
+        f"vilna-doctor {report['version']}",
+        f"System: {report['system']}, kernel {report['kernel']}",
+    ]
+    if report["uptime_hours"] is not None:
+        lines.append(f"On for {report['uptime_hours']} hours")
+    lines += ["", "What needs attention:"]
+    lines += [f"  - {item}" for item in report["attention"]] or ["  nothing found"]
+    failed = report["failed_units"]
+    lines += ["", "Failed services: " + ("could not be read" if failed is None else str(len(failed)))]
+    noisy = report["journal_errors"]
+    if noisy is None:
+        lines.append("Journal errors since the start: could not be read")
+    elif noisy:
+        lines.append("Journal errors since the start (service: count, no messages):")
+        lines += [f"  {name}: {count}" for name, count in noisy]
+    else:
+        lines.append("Journal errors since the start: none")
+    lines += ["", "Free space:"]
+    lines += [f"  {r['mount']}: {r['free_gib']} of {r['total_gib']} GiB" for r in report["disks"]]
+    mem = report["memory"]
+    if mem:
+        lines += [
+            "",
+            f"Memory: {mem['available_gib']} of {mem['total_gib']} GiB free, "
+            f"swap {mem['swap_used_gib']} of {mem['swap_total_gib']} GiB used",
+        ]
+    lines += ["", "Hardware:", report["hardware"] or "  vilna-hw-report is not installed"]
+    return scrub("\n".join(lines))
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="vilna-doctor", description=__doc__.split("\n")[0])
+    parser.add_argument("--json", action="store_true", help="print the report as JSON")
+    args = parser.parse_args(argv)
+    report = collect()
+    print(scrub(json.dumps(report, ensure_ascii=False, indent=2)) if args.json else render(report))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

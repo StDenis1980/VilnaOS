@@ -1,0 +1,182 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Word stems and short phrases that mark an explicit memory request
+# (gloxi.memory). Only the person can add or remove a fact; the model never
+# writes this file. Folding is the same as in program_words.toml: letters
+# without accents or case, an apostrophe dropped so "запам'ятай" is one word.
+# A stem ending in "$" matches only the whole word.
+#
+# Order of the lines: uk, en, es, pl, de, fr, it, ro, cs, lt, ca (with
+# Valencian), gl, eu, pt.
+
+[remember]
+# Imperative or infinitive "remember this", at the start of the message
+# after a greeting or "please".
+stems = [
+  "запамят", "затям",
+  "remember$", "memorise$", "memorize$",
+  "recuerd", "recordar$",
+  "zapamietaj", "zapamiętaj",
+  "merke$", "merkt$", "merk$", "erinnere$", "erinnre$",
+  "souviens$", "retiens$", "retenir$", "memorise$", "memorisez$",
+  "ricorda", "ricordare$",
+  "retine$", "retine", "memoreaz",
+  "zapamatuj", "zapamatovat",
+  "prisimink", "isimink", "atsimink",
+  "recorda$", "recorde$", "recordeu$", "recordar$",
+  "lembra$", "lembra", "lembrar$",
+  "gogoratu$", "gogora$",
+  "lembra$", "lembre$", "lembrar$",
+]
+
+# Words between the verb and the fact ("remember that I…").
+connectors = [
+  "що$", "that$", "que$", "dass$", "ze$", "che$", "ca$", "kad$", "ze$",
+  "to$", "toi$", "dir$", "si$", "te$", "ti$", "se$", "sau$",
+]
+
+# Multi-word commands that must stand at the start (Romanian "ține minte",
+# German "merk dir", French "souviens-toi" already splits to souviens + toi).
+phrases = [
+  "tine minte",
+  "tineti minte",
+  "merk dir",
+  "merke dir",
+  "souviens toi",
+  "retiens ceci",
+]
+
+[forget]
+stems = [
+  "забудь", "забути$", "забудьте$",
+  "forget$",
+  "olvida", "olvidar$",
+  "zapomnij", "zapomniec$",
+  "vergiss$", "vergesse$", "vergessen$",
+  "oublie$", "oubliez$", "oublier$",
+  "dimentica", "dimenticare$", "scorda$",
+  "uita$", "uitati$", "uita",
+  "zapomen", "zapomenout$",
+  "pamirsk", "uzmirsk",
+  "oblida$", "oblideu$", "oblidar$",
+  "esquece$", "esquecer$",
+  "ahaztu$", "ahazte$",
+  "esquece$", "esqueca$", "esquecer$",
+]
+
+# "forget everything" / "забудь усе" clears all facts.
+all = [
+  "усе$", "все$", "всі$", "усі$",
+  "everything$", "all$",
+  "todo$", "todas$", "todos$",
+  "wszystko$",
+  "alles$",
+  "tout$",
+  "tutto$",
+  "tot$", "toate$",
+  "vse$", "vsichno$",
+  "viska$", "viska",
+  "tot$", "tota$",
+  "todo$",
+  "dena$", "denak$", "guztia$",
+  "tudo$",
+]
+
+[list]
+# A list request needs a memory stem and usually an "about me" phrase.
+memory = [
+  "памята", "знаєш$", "знаєте$",
+  "remember$", "know$",
+  "recuerd", "sabes$", "sabe$",
+  "pamietasz", "pamiętasz", "wiesz$",
+  "erinnerst$", "weisst$", "weißt$", "weiss$",
+  "souviens$", "sais$", "retenu$",
+  "ricordi$", "ricorda$", "sai$",
+  "tii$", "tineti$", "stii$",
+  "pamatujes", "vis$",
+  "prisimeni$", "zinai$", "zino$",
+  "recordes$", "recorda$", "saps$",
+  "lembras$", "sabes$",
+  "gogoratzen$", "dakizu$",
+  "lembras$", "sabes$", "lembra$",
+]
+ask = [
+  "що$", "щось$",
+  "what$",
+  "que$", "cual$",
+  "co$",
+  "was$",
+  "quoi$", "que$",
+  "cosa$", "che$",
+  "ce$",
+  "co$",
+  "kas$",
+  "que$", "què$",
+  "que$",
+  "zer$",
+  "o$", "que$",
+]
+# Shown as whole folded phrases (spaces kept).
+about_me = [
+  "про мене",
+  "about me", "about myself",
+  "de mi", "sobre mi",
+  "o mnie",
+  "uber mich", "von mir",
+  "sur moi", "de moi", "a mon sujet",
+  "di me", "su di me",
+  "despre mine",
+  "o mne", "o mne",
+  "apie mane",
+  "de mi", "sobre mi",
+  "de min", "sobre min",
+  "niri buruz", "nitaz",
+  "sobre mim", "de mim",
+]
+# Whole folded phrases that are a list request even without "about me"
+# when the message is only this question.
+phrases = [
+  "що ти про мене памята",
+  "що ти памятаєш про мене",
+  "що ти знаєш про мене",
+  "що ти про мене знаєш",
+  "що ти памятаєш",
+  "що ви про мене памятаєте",
+  "what do you remember about me",
+  "what do you know about me",
+  "what have you remembered",
+  "what do you remember",
+  "que recuerdas de mi",
+  "que recuerdas sobre mi",
+  "que sabes de mi",
+  "que recuerdas",
+  "co o mnie pamietasz",
+  "co o mnie wiesz",
+  "was weisst du uber mich",
+  "was weisst du von mir",
+  "was erinnerst du",
+  "de quoi te souviens tu sur moi",
+  "que retiens tu sur moi",
+  "de quoi te souviens tu",
+  "cosa ricordi di me",
+  "cosa sai di me",
+  "cosa ricordi",
+  "ce tii minte despre mine",
+  "ce stii despre mine",
+  "co si o mne pamatujes",
+  "co o mne vis",
+  "ka tu prisimeni apie mane",
+  "ka zinai apie mane",
+  "que recordes de mi",
+  "que saps de mi",
+  "que recordes",
+  "que recordes de mi",
+  "que lembras de min",
+  "que sabes de min",
+  "zer gogoratzen duzu niri buruz",
+  "zer dakizu nitaz",
+  "o que lembras sobre mim",
+  "o que sabes sobre mim",
+  "o que voce lembra sobre mim",
+  "o que lembras de mim",
+]

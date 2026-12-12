@@ -26,8 +26,8 @@ def proc(tmp_path, pid, exe, argv, cgroup="0::/user.slice/app.slice\n", uid=ME):
         ("/usr/libexec/gcr-prompter", ["/usr/libexec/gcr-prompter"], ""),
         ("/usr/bin/keepassxc", ["keepassxc"], ""),
         # Vilna's own windows, also when Python runs them.
-        ("/usr/bin/python3.13", ["/usr/bin/python3", "/usr/bin/herkos-dialog"], ""),
-        ("/usr/bin/python3.13", ["python3", "-m", "herkos.dialog"], ""),
+        ("/usr/bin/python3.13", ["/usr/bin/python3", "/usr/bin/sandro-dialog"], ""),
+        ("/usr/bin/python3.13", ["python3", "-m", "sandro.dialog"], ""),
         ("/usr/bin/python3.13", ["python3", "-I", "/usr/bin/vilna-installer"], ""),
         ("/usr/bin/python3.13", ["/usr/bin/gloxi"], ""),
         # Administration and terminals.

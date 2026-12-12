@@ -72,7 +72,10 @@ def test_cyrillic_share_ignores_digits_and_punctuation():
     assert cyrillic_share("123") == 0.0
 
 
-def test_run_task_times_and_checks():
+def test_run_task_times_and_checks(monkeypatch):
+    # With [chat] help and language_hint off the prompt goes as it is (both are on by default).
+    monkeypatch.setenv("GLOXI_CHAT_HELP", "off")
+    monkeypatch.setenv("GLOXI_CHAT_LANGUAGE_HINT", "off")
     server = FakeLlamaServer("Вільнюс")
     client = ChatClient(LOCAL, transport=server.transport())
     ticks = iter([0.0, 0.5, 0.7])
@@ -350,3 +353,10 @@ def test_uk_quality_set_is_built_in_and_its_good_answers_pass():
     }
     for task_id, answer in bad.items():
         assert run_checks(answer, tasks[task_id].checks), task_id
+
+
+def test_a_command_in_backticks_does_not_count_against_the_language() -> None:
+    from gloxi.bench import run_checks
+
+    answer = "Виконайте `uv run sandro journal show` і `uv run sandro undo <action_id>`."
+    assert "lang" not in run_checks(answer, {"lang": "uk"})

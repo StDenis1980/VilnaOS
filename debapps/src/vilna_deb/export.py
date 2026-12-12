@@ -9,7 +9,10 @@ recorded, so removing the program removes exactly that:
 
 - launchers (``/usr/share/applications/*.desktop``) become
   ``~/.local/share/applications/vilna-deb-<id>.desktop``; every ``Exec``
-  runs the command through ``distrobox-enter``, ``TryExec`` and
+  runs the command through ``distrobox-enter`` (by its full path when the
+  package has it in ``/usr/bin`` or ``/usr/games``: the home, and so the
+  starters in ``~/.local/bin``, is shared with the container and comes
+  first in its ``PATH``), ``TryExec`` and
   ``DBusActivatable`` go (they would look on Vilna, not in the container),
   ``StartupWMClass`` keeps the window under its icon in the dock, and the
   launcher gets the action "Uninstall" (right click in the dock and the
@@ -23,7 +26,8 @@ recorded, so removing the program removes exactly that:
   ``~/.local/share/vilna-deb/icons/<package>/``;
 - commands in ``/usr/bin`` and ``/usr/games`` get a small starter in
   ``~/.local/bin``, only when Vilna has no command of that name: a .deb
-  never hides a command of the system.
+  never hides a command of the system. Inside the container the starter
+  runs the command itself, since ``distrobox-enter`` is only on Vilna.
 
 A file that exists and is not Vilna's is never overwritten.
 """
@@ -192,6 +196,13 @@ def _clean_texts(lines: list[tuple[str, str] | str], taken: frozenset[str]) -> N
         lines[i] = (line[0], value)
 
 
+def _full_path(command: str, full: dict[str, str]) -> str:
+    """The command with its first word as a full path, when the package has it."""
+    head, sep, rest = command.partition(" ")
+    path = full.get(head)
+    return path + sep + rest if path else command
+
+
 def rewrite_desktop(
     text: str,
     package: str,
@@ -200,12 +211,15 @@ def rewrite_desktop(
     icon_path: str | None = None,
     remove_command: str = "vilna-deb remove --gui",
     taken_names: Iterable[str] = (),
+    commands: Iterable[str] = (),
 ) -> tuple[str, bool] | None:
     """The launcher for Vilna, and whether it shows in the menu.
 
     None when the file is not a launcher of a program (a link, a folder, a
     broken file): nothing is exported for it. ``taken_names`` are the names
     of Vilna's own programs: a launcher with such a name says it is from Debian.
+    ``commands`` are the package's files in ``/usr/bin`` and ``/usr/games``:
+    an ``Exec`` that starts with one of their bare names gets the full path.
     """
     groups = parse_desktop(text)
     groups = [(n, ln) for n, ln in groups if n != f"Desktop Action {REMOVE_ACTION}"]
@@ -214,6 +228,7 @@ def rewrite_desktop(
         return None
     taken = frozenset(n.casefold() for n in taken_names)
     enter = f"distrobox-enter -n {shlex.quote(container)} -- "
+    full = {PurePosixPath(c).name: c for c in commands}
     for name, lines in groups:
         _first_only(lines)
         lines[:] = [
@@ -225,7 +240,7 @@ def rewrite_desktop(
         if name == "Desktop Entry" or name.startswith("Desktop Action "):
             exec_ = _get(lines, "Exec")
             if exec_:
-                _set(lines, "Exec", enter + exec_)
+                _set(lines, "Exec", enter + _full_path(exec_, full))
             _drop(lines, ("TryExec", "DBusActivatable", "Path"))
             icon = _get(lines, "Icon")
             if icon is not None and ("/" in icon or SYSTEM_IDS.match(icon)):
@@ -448,7 +463,13 @@ def export(
         if not SAFE_NAME.match(desktop_id):
             continue
         made = rewrite_desktop(
-            text, package, desktop_id, container, icon_paths.get(path), taken_names=taken
+            text,
+            package,
+            desktop_id,
+            container,
+            icon_paths.get(path),
+            taken_names=taken,
+            commands=kinds["bin"],
         )
         if made is None:
             continue
@@ -468,6 +489,10 @@ def export(
             continue
         script = (
             f"#!/bin/sh\n{BIN_MARK}{package}\n"
+            # In the container (distrobox shares the home): run it directly.
+            f"if [ -e /run/.containerenv ] && [ -x {shlex.quote(path)} ]; then\n"
+            f'    exec {shlex.quote(path)} "$@"\n'
+            "fi\n"
             f'exec distrobox-enter -n {shlex.quote(container)} -- {shlex.quote(path)} "$@"\n'
         )
         if _write(target, script.encode("utf-8"), 0o755):

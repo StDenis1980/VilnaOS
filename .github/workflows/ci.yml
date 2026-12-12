@@ -40,6 +40,10 @@ jobs:
         run: |
           python3 tools/check_polkit.py
           python3 tools/test_check_polkit.py
+      - name: The security layer is called Sandro everywhere
+        run: |
+          python3 tools/check_old_name.py
+          python3 tools/test_check_old_name.py
       - name: The RPM spec files are well formed
         run: |
           python3 tools/check_spec.py
@@ -52,10 +56,17 @@ jobs:
         run: |
           python3 tools/site_dns.py check
           python3 tools/test_site_dns.py
+          python3 tools/test_indexnow.py
+          python3 tools/test_watch.py
+          python3 tools/test_egress_watch.py
       - name: «Рекомендовано Vilna» follows ADR 0011 and 0012
         run: |
           python3 obs/packages/vilna-software-picks/build_picks.py --defaults image/packages.yaml check
           python3 tools/test_software_picks.py
+      - name: The store showcase follows ADR 0037
+        run: |
+          python3 obs/packages/vilna-store-content/build_store.py check
+          python3 tools/test_store_content.py
       - name: The terminal stays readable with its see-through background
         run: python3 tools/check_terminal.py
       - name: The memory check tool (image/docs/low-memory-check.md)
@@ -114,6 +125,16 @@ jobs:
           python3 tools/test_report_drivers.py
       - name: The fingerprint tries and timeout are read the same in Python and C
         run: python3 tools/test_fingerprint_settings.py
+      - name: The keyring opens with the TPM key and only with it
+        run: python3 tools/test_keyring_tpm.py
+      - name: The hardware report shows drivers and never serials or names
+        run: python3 tools/test_hw_report.py
+      - name: The doctor report shows no journal messages and no names
+        run: python3 tools/test_doctor.py
+      - name: The login-screen fingerprint patch removes one early return or nothing
+        run: python3 tools/test_gdm_fingerprint_overlay.py
+      - name: Wi-Fi and cable links get the system resolvers, tunnels do not
+        run: python3 tools/test_link_dns_fallback.py
       - name: The image SBOM is whole
         run: |
           python3 tools/sbom_image.py --check
@@ -153,10 +174,18 @@ jobs:
         run: |
           python3 tools/check_data_files.py
           python3 tools/test_check_data_files.py
+      - name: News source catalog is well formed
+        run: |
+          python3 tools/check_news_sources.py
+          python3 tools/test_check_news_sources.py
       - name: Shell extensions are consistent
         run: |
           python3 tools/check_shell_extension.py
           python3 tools/test_check_shell_extension.py
+      - name: What Vilna needs from GNOME Shell is written down
+        run: |
+          python3 tools/check_gnome_shell.py
+          python3 tools/test_check_gnome_shell.py
       - name: D-Bus files are consistent
         run: |
           python3 tools/check_dbus.py
@@ -185,6 +214,7 @@ jobs:
         run: |
           python3 tools/check_icon_theme.py
           python3 tools/test_check_icon_theme.py
+          python3 tools/test_grok_theme_icons.py
       - name: Branding files are consistent
         run: |
           python3 tools/check_branding.py
@@ -267,16 +297,20 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: uv run python tools/check_voice.py
+      - name: Every program the model sees has word stems in all languages
+        run: uv run python tools/check_program_words.py
+      - name: The packaged Vilna help index matches the documents
+        run: uv run python ../tools/build_help_index.py --check
       - run: uv run pytest
 
-  herkos:
+  sandro:
     runs-on: ubuntu-latest
     strategy:
       matrix:
         python: ["3.11", "3.13"]
     defaults:
       run:
-        working-directory: herkos
+        working-directory: sandro
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -286,14 +320,14 @@ jobs:
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run pytest
-      - name: Conformance tests against Herkos-lite
+      - name: Conformance tests against Sandro-lite
         run: uv run pytest conformance
 
-  herkos-rs:
+  sandro-rs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: herkos/rs
+        working-directory: sandro/rs
     steps:
       - uses: actions/checkout@v4
       - name: Rust toolchain
@@ -305,11 +339,11 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: "3.13"
-      - name: Conformance tests against herkosd
-        working-directory: herkos
+      - name: Conformance tests against sandrod
+        working-directory: sandro
         env:
-          HERKOS_SERVE: rs/target/debug/herkosd serve --confirm deny
-          HERKOSD: ${{ github.workspace }}/herkos/rs/target/debug/herkosd
+          SANDRO_SERVE: rs/target/debug/sandrod serve --confirm deny
+          SANDROD: ${{ github.workspace }}/sandro/rs/target/debug/sandrod
         run: uv sync --locked && uv run pytest conformance
 
   reports:
@@ -410,6 +444,46 @@ jobs:
       - run: uv run ruff format --check .
       - run: uv run pytest
 
+  cloudfolders:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.13"]
+    defaults:
+      run:
+        working-directory: cloudfolders
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest
+
+  mcp-cloudfolders:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.13"]
+    defaults:
+      run:
+        working-directory: mcp/cloudfolders
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest
+
   mcp-files:
     runs-on: ubuntu-latest
     strategy:
@@ -502,6 +576,26 @@ jobs:
       - run: uv run ruff format --check .
       - run: uv run pytest
 
+  windisk:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.13"]
+    defaults:
+      run:
+        working-directory: windisk
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest
+
   mcp-settings:
     runs-on: ubuntu-latest
     strategy:
@@ -530,6 +624,106 @@ jobs:
         working-directory: mcp/calendar
     steps:
       - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest
+
+  mcp-news:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.13"]
+    defaults:
+      run:
+        working-directory: mcp/news
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest
+
+  mcp-weather:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.13"]
+    defaults:
+      run:
+        working-directory: mcp/weather
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest
+
+  mcp-hardware:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.13"]
+    defaults:
+      run:
+        working-directory: mcp/hardware
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest
+
+  mcp-speedtest:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.13"]
+    defaults:
+      run:
+        working-directory: mcp/speedtest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest
+
+  mcp-reminders:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.13"]
+    defaults:
+      run:
+        working-directory: mcp/reminders
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: ${{ matrix.python }}

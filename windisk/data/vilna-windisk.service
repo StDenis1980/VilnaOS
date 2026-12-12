@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Tells the person once per mount when a cloud folder on a Windows disk has
+# files that are only in the cloud (docs/adr/0035-windows-disk.md). Reads
+# only; never writes to the disk.
+[Unit]
+Description=Cloud folders on Windows disks
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/vilna-windisk watch
+Restart=on-failure
+RestartSec=30
+Nice=10
+IOSchedulingClass=idle
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=graphical-session.target

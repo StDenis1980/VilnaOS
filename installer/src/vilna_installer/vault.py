@@ -4,7 +4,7 @@
 Kept in the memory of the installer process only, never in the plan, never
 on disk and never in the model's context (image/docs/installer.md, 1.5).
 The plan holds only the marker ``"entered"``. The conversation and the
-classic wizard share one ``Vault`` in the same process; the Herkos screen
+classic wizard share one ``Vault`` in the same process; the Sandro screen
 adds the recovery key it showed; the installation engine takes each secret
 once.
 """
@@ -29,7 +29,7 @@ class Vault:
         return which in self._values
 
     def peek(self, which: str) -> str | None:
-        """For a protected field of the installer itself (the Herkos screen)."""
+        """For a protected field of the installer itself (the Sandro screen)."""
         return self._values.get(which)
 
     def take(self, which: str) -> str | None:

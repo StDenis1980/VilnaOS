@@ -154,6 +154,29 @@ class ScriptAndAttributes(unittest.TestCase):
 
         self.assertEqual(build_and_check(tweak), ["index.html: <script> is not allowed"])
 
+    def test_structured_data_is_allowed(self) -> None:
+        def tweak(public: Path) -> None:
+            ld = '<script type="application/ld+json">{"@type": "WebSite"}</script>\n'
+            put(public, "index.html", html_page("en", body=ld))
+
+        self.assertEqual(build_and_check(tweak), [])
+
+    def test_structured_data_with_src_or_bad_json_is_reported(self) -> None:
+        def tweak(public: Path) -> None:
+            body = (
+                '<script type="application/ld+json" src="/style.css"></script>\n'
+                '<script type="application/ld+json">{oops</script>\n'
+            )
+            put(public, "index.html", html_page("en", body=body))
+
+        self.assertEqual(
+            build_and_check(tweak),
+            [
+                "index.html: <script> is not allowed",
+                "index.html: application/ld+json is not valid JSON",
+            ],
+        )
+
     def test_iframe_is_reported(self) -> None:
         def tweak(public: Path) -> None:
             put(public, "index.html", html_page("en", body='<iframe src="/style.css"></iframe>\n'))
@@ -304,6 +327,40 @@ class LocalLinks(unittest.TestCase):
 
         problems = build_and_check(tweak)
         self.assertEqual(problems, ["index.html: /../secret.html points outside the site"])
+
+
+class ShareImage(unittest.TestCase):
+    def test_share_image_on_this_site_must_exist(self) -> None:
+        url = build_site.BASE_URL + "/og/missing.jpg"
+        head = f'<meta property="og:image" content="{url}">\n'
+
+        def tweak(public: Path) -> None:
+            put(public, "index.html", html_page("en", head=head))
+
+        self.assertEqual(build_and_check(tweak), [f"index.html: og:image {url} does not exist"])
+
+    def test_share_image_from_another_host_is_reported(self) -> None:
+        url = "https://example.org/a.jpg"
+        head = f'<meta property="og:image" content="{url}">\n'
+
+        def tweak(public: Path) -> None:
+            put(public, "index.html", html_page("en", head=head))
+
+        problems = build_and_check(tweak)
+        self.assertEqual(
+            problems,
+            [f"index.html: og:image {url} is not a file on {build_site.BASE_URL}/"],
+        )
+
+    def test_existing_share_image_passes(self) -> None:
+        url = build_site.BASE_URL + "/og/home.jpg"
+        head = f'<meta property="og:image" content="{url}">\n'
+
+        def tweak(public: Path) -> None:
+            put(public, "og/home.jpg", "jpeg")
+            put(public, "index.html", html_page("en", head=head))
+
+        self.assertEqual(build_and_check(tweak), [])
 
 
 class Languages(unittest.TestCase):

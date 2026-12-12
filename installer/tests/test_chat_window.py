@@ -304,9 +304,16 @@ def test_the_person_answers_about_crash_reports_with_their_own_button(plan_path)
     """ADR 0018 section 3: three equal buttons, none suggested; Gloxi does not answer."""
     talk = Talk(plan_path)
     win = window(plan_path, talk=talk)
+    win.present()
     assert spin(lambda: "Hello" in bubbles(win))
+    spin(lambda: False, 0.3)
     win._card("crash_reports", plans.load(plan_path))
     (card,) = cards(win)
+    # No answer has the focus either (Build15.30: Enter would have sent reports).
+    spin(lambda: False, 0.3)
+    focus = win.get_focus()
+    assert focus is not None and not focus.is_ancestor(card)
+    assert focus is win.entry or focus.is_ancestor(win.entry)
     labels = [b.get_label() for b in buttons(card)]
     assert sorted(labels) == sorted(win._(title) for title, _hint in conv.CRASH_ANSWERS.values())
     assert not any(b.has_css_class("suggested-action") for b in buttons(card))
@@ -429,7 +436,8 @@ def test_the_chat_stays_at_its_end_when_its_content_grows_or_shrinks(plan_path):
     adj.configure(adj.get_value(), 0, 800, 10, 90, 100)  # shorter: the value is clamped
     adj.configure(adj.get_value(), 0, 1200, 10, 90, 100)  # longer again
     assert adj.get_value() == 1100
-    adj.set_value(300)  # the person scrolls up to read: it stays there
+    win._person_scrolls()  # the person scrolls up to read (the wheel): it stays there
+    adj.set_value(300)
     assert not win.at_end
     adj.configure(adj.get_value(), 0, 1500, 10, 90, 100)
     assert adj.get_value() == 300
@@ -451,6 +459,49 @@ def test_after_a_protected_field_the_focus_goes_to_the_message_entry(plan_path):
     focus = win.get_focus()
     assert focus is win.entry or (focus is not None and focus.is_ancestor(win.entry))
     assert spin(lambda: win.at_end)
+
+
+def test_the_chat_reaches_the_new_end_even_if_the_layout_pulls_it_back(plan_path):
+    """Build15.30 (VM, 2026-12-01): after each new answer the chat stopped at the end of
+    the one before, the new question and its buttons under the visible part. There the
+    layout moved the chat back while it grew; the chat goes on to the end over the
+    next frames, until the person scrolls."""
+    win = window(plan_path, talk=Talk(plan_path))
+    win.set_default_size(800, 400)
+    win.present()
+    assert spin(lambda: "Hello" in bubbles(win))
+    adj = win.scroll.get_vadjustment()
+    for _ in range(12):
+        win._say("A long line of the conversation so far, to fill the chat. " * 3)
+    spin(lambda: False, 1.0)  # every bubble laid out, the chat at its end
+    assert adj.get_upper() > adj.get_page_size() * 2
+    assert adj.get_value() >= adj.get_upper() - adj.get_page_size() - 2
+    old_end = adj.get_value()
+    pulled = []
+
+    def pull_back(adj, _pspec):
+        if not pulled and adj.get_upper() - adj.get_page_size() > old_end + 50:
+            pulled.append(True)
+            adj.set_value(old_end)  # what the VM showed: the end of the answer before
+
+    adj.connect("notify::upper", pull_back)
+    # The new answer grows after the chat went to its end (the VM's order: the card's
+    # wrapped lines were measured a frame later).
+    late = Gtk.Label(label="A new question, long enough to move the chat.\n" * 12, xalign=0)
+    win.list.append(late)
+    assert spin(lambda: bool(pulled))
+    assert spin(lambda: adj.get_value() >= adj.get_upper() - adj.get_page_size() - 2)
+    assert win.at_end
+    # Scrolled up by the person, at once or later: the chat stays where they put it.
+    win._person_scrolls()
+    adj.set_value(0)
+    spin(lambda: False, 0.7)
+    assert adj.get_value() == 0 and not win.at_end
+    # Without the wheel, a move long after the chat grew is the person's too.
+    adj.set_value(adj.get_upper())
+    win.at_end = True
+    adj.set_value(10)
+    assert not win.at_end
 
 
 class Choosing(Talk):

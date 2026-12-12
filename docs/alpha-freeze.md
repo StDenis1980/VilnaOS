@@ -12,19 +12,19 @@
 | --- | --- | --- |
 | Основа openSUSE Aeon (GNOME 49, Tumbleweed), патерн `vilna_base` | patterns-vilna 0.15 | входить |
 | Брендування: Vilna-release, логотипи, vilna-branding, vilna-presets, Plymouth, шпалери | 0.4 / 0.4 / 0.15 / 0.7 / 0.1 / 0.3 | входить |
-| Sandro: herkosd, herkos-agent, маніфести, дії polkit `org.vilna.herkos.*` | 0.1.0~dev0 | доробляється: polkit, портали, D-Bus і AT-SPI у VM (№25, №30) |
+| Sandro: sandrod, sandro-agent, маніфести, дії polkit `org.vilna.sandro.*` | 0.1.0~dev0 | доробляється: polkit, портали, D-Bus і AT-SPI у VM (№25, №30) |
 | Keros на моделі Gloxi, без окремого класифікатора | — | входить |
 | Mitos на знімках btrfs ([ADR 0026](adr/0026-mitos-btrfs-snapshots.md)) | — | доробляється: перевірка у VM |
 | Оновлення й автовідкат (В2) | — | доробляється: S7 на зовнішньому диску |
 | Пристрої, захист копій після крадіжки, «TPM2 + PIN» (№26) | — | доробляється: перевірка у VM |
 | VPN: Proton за замовчуванням, Mullvad ([ADR 0027](adr/0027-vpn-proton-mullvad.md)) | 4.15.0 / 2026.5 | входить |
-| herkos-selinux (модуль SELinux), `herkos-dialog` (вікно підтвердження в пакеті `herkos`) | 0.1.0~dev0 | входить |
+| sandro-selinux (модуль SELinux), `sandro-dialog` (вікно підтвердження в пакеті `sandro`) | 0.1.0~dev0 | входить |
 
 ## Gloxi та інструменти
 
 | Компонент | Версія на 23.11.2026 | Для альфи |
 | --- | --- | --- |
-| Gloxi: системний сервіс, панель, гаряча клавіша; gloxi-session | 0.2.0~a1 | входить |
+| Gloxi: системний сервіс, панель, гаряча клавіша; gloxi-session | 0.2.0 | входить |
 | Модель Qwen3 4B Q4_K_M в образі; Ministral 3 8B від 16 ГБ — завантаженням | vilna-model-default 2025.04 | входить |
 | Шлюз приватності | 0.1.0~dev0 | входить |
 | MCP: файли, копії, налаштування, календар із записом, пошта (надсилання R4), стільниця, програми | 0.1.0~dev0 | входить; календар і пошта — перевірка у VM (№27, №28) |
@@ -49,9 +49,9 @@
 
 | Програма | Звідки | Для альфи |
 | --- | --- | --- |
-| Firefox, Text Editor, Loupe, Calculator, Clocks, Weather, KeePassXC | Flathub | входить |
+| Firefox, Text Editor, Loupe, Calculator, Clocks, Weather, Maps, KeePassXC | Flathub | входить |
 | Tinta Texto, Calculo, Presenta, PDF, Correo | сховище Flatpak Vilna ([`../image/tinta-bundles.toml`](../image/tinta-bundles.toml)) | входить остаточно |
-| «Рекомендовано Vilna» (60 програм) | Flathub і сховище Vilna | входить |
+| «Рекомендовано Vilna» (115 програм, до 12 на розділ) | Flathub і сховище Vilna | входить |
 | Vilna Chat, сервер копій у Vilna хмара | — | не входить (рішення 9.11.2026) |
 
 ## Tinta: що зробити до альфи

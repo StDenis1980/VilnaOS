@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import os
 import signal
 import sys
 import webbrowser
@@ -20,10 +21,26 @@ from typing import TextIO
 
 import httpx
 
-from gloxi import __version__, ai_notice, check, crash, upgrade
+from gloxi import (
+    __version__,
+    ai_notice,
+    check,
+    crash,
+    lang_hint,
+    net_live,
+    netspeed,
+    upgrade,
+)
 from gloxi.backup_intro import BackupIntro, Turn, backup_intro
 from gloxi.chat import Conversation
-from gloxi.config import ROUTER_MODES, ConfigError, Settings, check_addresses, load_settings
+from gloxi.config import (
+    ROUTER_MODES,
+    ConfigError,
+    Settings,
+    check_addresses,
+    config_path,
+    load_settings,
+)
 from gloxi.engine import (
     DECIMAL_POINT,
     LARGE_MODEL,
@@ -39,11 +56,11 @@ from gloxi.engine import (
     total_ram,
 )
 from gloxi.feedback import FeedbackTalk, wants_feedback
-from gloxi.herkos_local import start_if_needed
 from gloxi.i18n import N_, setup
 from gloxi.llm import ChatClient, ModelError, ModelUnavailable
 from gloxi.privacy import guard_factory
 from gloxi.router import CloudNotAllowed, Route, Router, Target
+from gloxi.sandro_local import start_if_needed
 from gloxi.tools import ToolOutcome, file_tools
 from gloxi.upgrade import SpeedResult, measure_speed
 from gloxi.vpn_intro import VpnIntro, vpn_intro
@@ -98,18 +115,25 @@ class NoModel(Exception):
     """The model is needed but missing: declined, failed to download or to start."""
 
 
+def with_eta(text: str, folder, size: int) -> str:
+    """``text`` and, when the person measured the internet today, how long the download takes."""
+    line = netspeed.eta_for(folder, size)
+    return f"{text} {line}" if line else text
+
+
 def model_consent_text(p: Plan) -> str:
-    return _(MODEL_CONSENT).format(
+    text = _(MODEL_CONSENT).format(
         name=p.model.name,
         size=human_size(p.model.size),
         licence=p.model.licence,
         source=_(p.model.source),
         folder=p.folder,
     )
+    return with_eta(text, p.folder, p.model.size)
 
 
 def upgrade_consent_text(folder, expected: float, model: ModelFile = LARGE_MODEL) -> str:
-    return _(UPGRADE_CONSENT).format(
+    text = _(UPGRADE_CONSENT).format(
         name=model.name,
         size=human_size(model.size),
         licence=model.licence,
@@ -117,6 +141,7 @@ def upgrade_consent_text(folder, expected: float, model: ModelFile = LARGE_MODEL
         speed=human_number(expected),
         folder=folder,
     )
+    return with_eta(text, folder, model.size)
 
 
 def human_number(value: float) -> str:
@@ -194,6 +219,17 @@ def _offer_large_model(p, settings, ram, read, out, fetch, measure, machine) -> 
     offer = upgrade.should_offer(p.folder, machine(p.folder, ram))
     if offer is None:
         return
+    mbit = netspeed.load_measurement(p.folder)
+    if mbit is not None and netspeed.is_slow(mbit):
+        # Not a "no": the question is kept for a start on a faster network.
+        print(
+            _(
+                "The internet is slow now ({speed} Mbit/s, measured today), so Gloxi will offer "
+                "the better model later, on a faster network."
+            ).format(speed=human_number(mbit)),
+            file=out,
+        )
+        return
     print(upgrade_consent_text(p.folder, offer.expected, offer.model), file=out)
     try:
         answer = read(_("Download it now? [y/N] ")).strip().casefold()
@@ -238,6 +274,10 @@ def build_parser() -> argparse.ArgumentParser:
     ask = sub.add_parser("ask", help=_("ask one question and exit"))
     ask.add_argument("question", nargs="+")
     sub.add_parser("check", help=_("will this computer run the local model well?"))
+    tm = sub.add_parser(
+        "translate-model", help="download the translation model for [translate] engine"
+    )
+    tm.add_argument("--yes", action="store_true", help="do not ask before downloading")
     sub.add_parser("wake", help=_("start gloxid at login so it is ready (Vilna)"))
     voice = sub.add_parser(
         "voice", help=_("speech on this computer: status, download, say, listen")
@@ -339,18 +379,21 @@ def repl(
             continue
         if text == "/vpn":
             if vpn:
-                run_intro(vpn, read, out, open_url)
+                run_intro(vpn, read, out, open_url, manage=True)
             else:
-                print(_("The VPN needs Vilna and Herkos, and Herkos is not running."), file=out)
+                print(_("The VPN needs Vilna and Sandro, and Sandro is not running."), file=out)
             continue
         if text == "/backup":
             if intro:
                 run_intro(intro, read, out)
             else:
-                print(_("Backups need Herkos, and it is not running."), file=out)
+                print(_("Backups need Sandro, and it is not running."), file=out)
             continue
         if text == "/help":
             print(_(HELP), file=out)
+            continue
+        if text == "/settings" or text.startswith("/settings "):
+            print(_settings_reply(text, conversation), file=out)
             continue
         if text == "/feedback" or text.startswith("/feedback ") or wants_feedback(text):
             first = text.removeprefix("/feedback") if text.startswith("/feedback") else ""
@@ -395,9 +438,14 @@ def run_intro(
     read: Callable[[str], str],
     out: TextIO,
     open_url: Callable[[str], object] = webbrowser.open,
+    *,
+    manage: bool = False,
 ) -> None:
-    """A first-run talk (backups, VPN) in the terminal; Ctrl+D leaves it."""
-    turn = intro.start()
+    """A first-run talk (backups, VPN) in the terminal; Ctrl+D leaves it.
+
+    ``manage``: ``/vpn``, which connects and disconnects a VPN once it is set up.
+    """
+    turn = intro.manage() if manage and isinstance(intro, VpnIntro) else intro.start()
     while turn is not None:
         print(f"\nGloxi: {turn.render()}", file=out)
         if turn.open_uri:
@@ -414,6 +462,25 @@ def run_intro(
             break
         turn = intro.answer(text)
     print(file=out)
+
+
+def _settings_reply(text: str, conversation: Conversation) -> str:
+    """Show or change [network] live_data (the person's /settings command)."""
+    path = config_path()
+    mode, source = net_live.effective_mode(path)
+
+    def write(new: str) -> None:
+        net_live.write_file_mode(path, new)
+        if source != "env":
+            conversation.network_live_data = new
+
+    return net_live.settings_command(
+        text,
+        mode=mode,
+        source=source,
+        set_mode=write,
+        env_overrides=source == "env",
+    )
 
 
 def _settings(args: argparse.Namespace) -> Settings:
@@ -434,6 +501,45 @@ def _leave(signum: int, _frame: object) -> None:
     raise SystemExit(128 + signum)
 
 
+# English only: an advanced command, its text is not in the catalogs yet (the
+# translation of its few lines goes with the model leaving "experimental").
+def _translate_model(assume_yes: bool) -> int:
+    """The person asks for the translation model; ask again for the size, then fetch."""
+    from gloxi import translate_madlad as tm
+    from gloxi.check import free_space
+    from gloxi.engine import EngineError, human_size, models_dir
+
+    folder = models_dir()
+    free = free_space(folder)
+    first = tm.FILES[0]
+    print(
+        f"Translation model: {first.source}, {human_size(tm.TOTAL_SIZE)}, licence {first.licence}."
+    )
+    eta = netspeed.eta_for(folder, tm.TOTAL_SIZE)
+    if eta:
+        print(eta)
+    if free is not None and free < tm.TOTAL_SIZE * 1.1:
+        print(f"Not enough free space: {human_size(free)}.", file=sys.stderr)
+        return 1
+    if not assume_yes and (not sys.stdin.isatty() or input("Download it? [y/N] ").lower() != "y"):
+        return 1
+    try:
+        tm.download_model(
+            folder,
+            progress=lambda done, total: print(
+                f"\r{human_size(done)} / {human_size(total)}", end="", file=sys.stderr
+            ),
+        )
+    except EngineError as exc:
+        print(f"\ngloxi: {exc}", file=sys.stderr)
+        return 1
+    print(
+        '\nDone. Turn it on with [translate] engine = "madlad" in the settings; it also '
+        "needs the ctranslate2 and sentencepiece libraries."
+    )
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     setup()
     crash.install()
@@ -441,6 +547,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "check":
         print(check.collect().render())
         return 0
+    if args.command == "translate-model":
+        return _translate_model(args.yes)
     if args.command == "wake":
         from gloxi.service import wake
 
@@ -456,7 +564,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     # Closing the terminal (SIGHUP) or `kill` (SIGTERM) must stop the model
-    # and Herkos too: leave through the ExitStack below, as Ctrl+C does.
+    # and Sandro too: leave through the ExitStack below, as Ctrl+C does.
     for signum in (signal.SIGTERM, signal.SIGHUP):
         signal.signal(signum, _leave)
 
@@ -474,13 +582,31 @@ def main(argv: list[str] | None = None) -> int:
         cloud = stack.enter_context(ChatClient(settings.cloud)) if settings.cloud else None
         router = Router(local, cloud, settings.router, guard_factory=guard_factory(settings.router))
         tty = sys.stdin.fileno() if sys.stdin.isatty() else None
-        herkos = start_if_needed(settings.tools_enabled, confirm_fd=tty)
-        if herkos:
-            stack.callback(herkos.stop)
-        tools = file_tools(settings.tools_enabled)
+        sandro = start_if_needed(settings.tools_enabled, confirm_fd=tty)
+        if sandro:
+            stack.callback(sandro.stop)
+        tools = file_tools(
+            settings.tools_enabled, picker=settings.tools_picker, own=settings.tools_own
+        )
         if tools:
             stack.callback(tools.close)
-        conversation = Conversation(router, settings.system_prompt, tools=tools)
+            if sandro:
+                # Asking for a folder (Downloads): Sandro asks in the terminal, then restarts.
+                tools.restart_sandro = sandro.restart
+        conversation = Conversation(
+            router,
+            settings.system_prompt,
+            tools=tools,
+            help_mode=settings.chat_help,
+            language_hint=settings.chat_language_hint,
+            remember_refusals=settings.chat_remember_refusals,
+            morning_digest=settings.tools_morning_digest,
+            action_log=settings.tools_action_log,
+            say_denial=True,
+            live_data=settings.chat_live_data,
+            network_live_data=settings.network_live_data,
+            ui_lang=lang_hint.ui_language(os.environ),
+        )
         if args.command == "ask":
             force, text = split_command(" ".join(args.question))
             # Before the answer, where the answer goes when a person reads it

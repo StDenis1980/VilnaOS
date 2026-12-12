@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # A Gloxi for every person (ADR 0025): the system user gloxi-<uid>,
-# /etc/herkos/system.toml and gloxi@<uid>.socket. On every boot (a live
+# /etc/sandro/system.toml and gloxi@<uid>.socket. On every boot (a live
 # image already has its person in /etc/passwd) and after every change of
 # /etc/passwd (vilna-people-sync.path).
 [Unit]

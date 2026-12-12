@@ -7,7 +7,7 @@ model: the person chooses everything with ordinary controls, and the wizard
 writes it with the setters of the plan's own module
 (``vilna_mcp_installer.plan``), which check every value as they do for
 Gloxi. The validator of that module decides at the end, the same as after
-the conversation; the Herkos screen (R4) comes next.
+the conversation; the Sandro screen (R4) comes next.
 
 The wizard is the only way to make a manual layout: its partition editor
 (``editor_*`` here, ``wizard_window.PartitionEditor`` on the screen) writes
@@ -83,6 +83,16 @@ SUGGEST = "Suggest a layout"
 USE = "Use"
 FORMAT = "Format (erase)"
 SIZE_GIB = "Size, GiB"
+UNIT_TIB = "{n} TiB"
+UNIT_GIB = "{n} GiB"
+UNIT_MIB = "{n} MiB"
+# The layout names xkb gives in English; the languages' own keyboards are
+# named in the person's language («Ukrainian, English (US)» was English on
+# a Ukrainian screen, VM test Build15.30). Any other layout keeps xkb's name.
+LAYOUT_NAMES = (
+    "Ukrainian", "English (US)", "Spanish", "Polish", "German", "French",
+    "Italian", "Romanian", "Czech", "Lithuanian", "Portuguese",
+)  # fmt: skip
 # What the screen reader says for a new partition's use, size and «Remove» (several look alike).
 NEW_PARTITION = "New partition {n}"
 NOT_USED = "Not used, keep"
@@ -104,7 +114,8 @@ PIN_HINT = (
     "does not even reach the login screen."
 )
 NONE_HINT = "Anyone who has the disk can read your files."
-KEY_NEXT = "The next screen shows the recovery key; keep it safe."
+# The wizard shows the key on the Sandro screen, after the last step, not next.
+KEY_NEXT = "Before the installation starts, the Sandro screen shows the recovery key; keep it safe."
 FULL_NAME = "Your name"
 USERNAME = "Login name"
 HOSTNAME = "Computer name"
@@ -117,7 +128,7 @@ PRIVACY_LEAD = (
 )
 DISK_CHANGES = "What happens to the disk"
 STILL_TO_DO = "Still to do"
-READY = "The plan is ready. The next screen, from Herkos, shows exactly what will change."
+READY = "The plan is ready. The next screen, from Sandro, shows exactly what will change."
 NEEDED_TEXT = "Fill in this step."
 WORTH_KNOWING = "Worth knowing"
 BITLOCKER_KEY = (
@@ -249,10 +260,14 @@ PROBLEM_TEXT = {
     "bad_crash_reports": conv.CRASH_NEEDED,
     "bad_vpn": VPN_NEEDED,
 }
-# Settled on the Herkos screen that follows (alpha item 17), not in the wizard.
+# Settled on the Sandro screen that follows (alpha item 17), not in the wizard.
 LATER_SCREEN = frozenset({"recovery_key", "confirmed_invalid"})
 
 TEXTS = (
+    UNIT_TIB,
+    UNIT_GIB,
+    UNIT_MIB,
+    *LAYOUT_NAMES,
     SUMMARY,
     STEP_OF,
     BACK,
@@ -428,18 +443,27 @@ def keyboards_for(locales: list[str], extra: str | None = None) -> list[str]:
     return out
 
 
-def size_text(n: int) -> str:
+def _same(text: str) -> str:
+    return text
+
+
+def size_text(n: int, _: start.Texts = _same) -> str:
+    """«512 GiB»; the unit is translated («ГіБ», «Gio») when ``_`` is given."""
     if n >= 1000 * GiB:
-        return f"{n / (1024 * GiB):.1f} TiB"
+        return _(UNIT_TIB).format(n=f"{n / (1024 * GiB):.1f}")
     if n >= GiB:
-        return f"{n / GiB:.0f} GiB"
-    return f"{n / MiB:.0f} MiB"
+        return _(UNIT_GIB).format(n=f"{n / GiB:.0f}")
+    return _(UNIT_MIB).format(n=f"{n / MiB:.0f}")
 
 
-def disk_title(disk: dict[str, Any]) -> str:
+def layout_name(name: str, _: start.Texts = _same) -> str:
+    return _(name) if name in LAYOUT_NAMES else name
+
+
+def disk_title(disk: dict[str, Any], _: start.Texts = _same) -> str:
     """«Demo SSD 512 · 512 GiB»; the model is external text (shown, never markup)."""
     model = disk.get("model") or disk.get("name") or disk.get("id")
-    return f"{model} · {size_text(disk.get('size', 0))}"
+    return f"{model} · {size_text(disk.get('size', 0), _)}"
 
 
 def disk_subtitle(disk: dict[str, Any], _: start.Texts) -> str:
@@ -450,7 +474,7 @@ def disk_subtitle(disk: dict[str, Any], _: start.Texts) -> str:
     encrypted = sorted({p["encrypted"] for p in disk.get("partitions", []) if p.get("encrypted")})
     parts.extend(e.capitalize() if e != "bitlocker" else "BitLocker" for e in encrypted)
     if not disk.get("empty") and disk.get("largest_free", 0) >= GiB:
-        parts.append(_(FREE).format(size=size_text(disk["largest_free"])))
+        parts.append(_(FREE).format(size=size_text(disk["largest_free"], _)))
     return " · ".join([disk.get("name", ""), *parts])
 
 
@@ -467,10 +491,10 @@ def erased_by_replace(disk: dict[str, Any]) -> str | None:
     return ", ".join(w for w in what if w) or None
 
 
-def partition_title(part: dict[str, Any]) -> str:
+def partition_title(part: dict[str, Any], _: start.Texts = _same) -> str:
     what = [part.get("label"), part.get("system"), part.get("fstype")]
     words = " · ".join(dict.fromkeys(w for w in what if w))
-    return f"{part.get('name')} · {size_text(part.get('size', 0))}" + (
+    return f"{part.get('name')} · {size_text(part.get('size', 0), _)}" + (
         f" · {words}" if words else ""
     )
 
@@ -478,7 +502,7 @@ def partition_title(part: dict[str, Any]) -> str:
 def change_text(change: dict[str, Any], _: start.Texts) -> str:
     """One line of the validator's ``changes`` in words for the person."""
     action = change.get("action")
-    size = size_text(change.get("size") or 0)
+    size = size_text(change.get("size") or 0, _)
     what = change.get("system") or change.get("label") or ""
     what = f", {what}" if what else ""
     use = _(USE_TEXT.get(change.get("use"), NOT_USED))
@@ -546,9 +570,22 @@ def editor_suggest(disk: dict[str, Any]) -> list[EditorRow]:
     else:
         rows.append(EditorRow("efi", None, True, EFI_SIZE))
         free -= EFI_SIZE
-    # Whole GiB, so that the spin button shows exactly what is written.
-    rows.append(EditorRow("system", None, True, max(free // GiB, 0) * GiB))
+    # Whole GiB, so that the spin button shows exactly what is written. Rounding
+    # down must not take it under the minimum the free space still holds: with
+    # 40.4 GiB free it offered 39 GiB, which «Save» refused (VM, Build15.30).
+    size = max(free // GiB, 0) * GiB
+    if size < plans.MIN_SYSTEM <= free:
+        size = plans.MIN_SYSTEM
+    rows.append(EditorRow("system", None, True, size))
     return rows
+
+
+def editor_problem(rows: list[EditorRow]) -> str | None:
+    """Why a suggested layout cannot be saved: said at once, not only on «Save»."""
+    for row in rows:
+        if row.use == "system" and row.partition is None and row.size < plans.MIN_SYSTEM:
+            return PROBLEM_TEXT["too_small"]
+    return None
 
 
 def editor_partitions(rows: list[EditorRow]) -> list[dict[str, Any]]:
@@ -712,7 +749,7 @@ class Wizard:
         return report
 
     def to_do(self, report: dict[str, Any] | None = None) -> list[dict[str, str]]:
-        """What still blocks the plan here; the Herkos screen settles the rest."""
+        """What still blocks the plan here; the Sandro screen settles the rest."""
         report = report or self.report()
         rows = [p for p in report["problems"] if p["code"] not in LATER_SCREEN]
         rows += [{"code": "missing", "field": m, "message": m} for m in report["missing"]]

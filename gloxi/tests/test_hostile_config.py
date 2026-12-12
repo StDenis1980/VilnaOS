@@ -1442,21 +1442,21 @@ def test_both_shapes_of_a_tool_result_are_understood(result):
 
 
 def test_without_the_security_layer_there_is_no_gate(monkeypatch, tmp_path):
-    monkeypatch.setitem(sys.modules, "herkos.client", None)
-    assert network.herkos_network() is None
+    monkeypatch.setitem(sys.modules, "sandro.client", None)
+    assert network.sandro_network() is None
 
 
 def test_a_missing_socket_means_no_gate(monkeypatch, tmp_path):
-    monkeypatch.setenv("HERKOS_SOCKET", str(tmp_path / "no-such.sock"))
-    assert network.herkos_network() is None
+    monkeypatch.setenv("SANDRO_SOCKET", str(tmp_path / "no-such.sock"))
+    assert network.sandro_network() is None
 
 
 def test_a_relative_socket_setting_is_not_trusted(monkeypatch, tmp_path):
     (tmp_path / "x.sock").write_text("", encoding="ascii")
     monkeypatch.chdir(tmp_path)
-    monkeypatch.setenv("HERKOS_SOCKET", "x.sock")
+    monkeypatch.setenv("SANDRO_SOCKET", "x.sock")
     monkeypatch.setenv("XDG_RUNTIME_DIR", str(tmp_path / "run"))
-    assert network.herkos_network() is None
+    assert network.sandro_network() is None
 
 
 # -- the privacy switch --------------------------------------------------------------------

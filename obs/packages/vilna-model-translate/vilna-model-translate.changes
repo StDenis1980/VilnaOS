@@ -1,0 +1,6 @@
+-------------------------------------------------------------------
+Mon Dec  7 14:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- First package: MADLAD-400 3B (CTranslate2 int8) for Gloxi's text.translate,
+  from our Hugging Face repository at a fixed revision. Optional: not in
+  patterns-vilna, not in the image.

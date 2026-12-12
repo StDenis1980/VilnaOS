@@ -1,4 +1,13 @@
 -------------------------------------------------------------------
+Wed Dec  2 16:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Qwen3 4B Q4_0 instead of Q4_K_M, quantised while the package is built
+  from Qwen's own Q8_0 (Qwen publishes no Q4_0). On an i5-1340P it
+  writes 13.0 instead of 12.0 tokens a second on the processor and 9.7
+  instead of 9.4 on Iris Xe, and passes the same 36 of 49 Gloxi tests
+  (ADR 0008, addendum of 2026-12-02).
+
+-------------------------------------------------------------------
 Tue Nov 10 00:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Initial package: Qwen3 4B Q4_K_M for vilna-llm.service (ADR 0025,

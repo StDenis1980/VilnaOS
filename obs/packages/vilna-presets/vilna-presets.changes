@@ -1,4 +1,23 @@
 -------------------------------------------------------------------
+Thu Dec 10 22:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Update to 0.11: enable vilna-reportd.service (the crash report
+  collector, ADR 0018); it sends nothing without the person's answer
+
+-------------------------------------------------------------------
+Wed Dec  2 10:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Update to 0.10: enable the user service vilna-windisk.service (a note
+  about files only in the cloud on a Windows disk, ADR 0035)
+
+-------------------------------------------------------------------
+Wed Dec  2 08:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Update to 0.9: enable the user unit vilna-keyring-tpm.service (the
+  «Login» keyring opens with the key in the TPM after a fingerprint
+  login; it does nothing until the person turns it on)
+
+-------------------------------------------------------------------
 Mon Nov 30 10:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Update to 0.8: enable the user timer vilna-deb-update.timer (weekly

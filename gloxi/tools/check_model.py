@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Check that the models pinned in gloxi.engine are the files Hugging Face serves.
+"""Check that the models pinned in gloxi.engine (and the one in the image) are the
+files Hugging Face serves.
 
     uv run python tools/check_model.py
 
@@ -14,7 +15,7 @@ from urllib.parse import urlsplit
 
 import httpx
 
-from gloxi.engine import MODELS
+from gloxi.engine import IMAGE_MODEL, MODELS
 
 
 def published(url: str) -> dict:
@@ -32,7 +33,7 @@ def published(url: str) -> dict:
 
 def main() -> int:
     failed = 0
-    for m in MODELS:
+    for m in (*MODELS, IMAGE_MODEL):
         entry = published(m.url)
         lfs = entry.get("lfs") or {}
         sha, size = lfs.get("oid"), lfs.get("size", entry.get("size"))

@@ -12,7 +12,7 @@
   So far the installer has only its first screen (step 0): it writes the
   start of the plan to $XDG_RUNTIME_DIR/vilna-installer/plan.json and
   ends, and the live desktop stays to try Vilna. The conversation with
-  Gloxi, the plan check, Herkos's confirmation and the install engine
+  Gloxi, the plan check, Sandro's confirmation and the install engine
   come next (alpha work list, items 15 to 17).
 
   grub2 with shim, as the openSUSE live images: KIWI builds the ISO's

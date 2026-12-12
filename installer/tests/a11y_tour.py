@@ -136,7 +136,7 @@ def main() -> int:
 
     confirmed = tmp / "confirm.json"
     full_plan(confirmed)
-    herkos = confirm_window.ConfirmWindow(
+    sandro = confirm_window.ConfirmWindow(
         app,
         confirmed,
         machines.DemoMachine("windows"),
@@ -145,9 +145,9 @@ def main() -> int:
         tpm=True,
         finish=lambda _outcome: None,
     )
-    herkos.present()
+    sandro.present()
     spin(1.0)
-    record("confirm", herkos)
+    record("confirm", sandro)
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return 0
 

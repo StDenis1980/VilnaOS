@@ -7,11 +7,11 @@ how often. It is a fixed script, not the model: the questions and choices
 must be the same for everyone, and folder names and sizes never reach any
 model, local or cloud.
 
-Every change goes through Herkos (tool ``org.vilna.mcp.backup``, R0-R2), on
-a connection of its own, so the person sees Herkos's window the first time.
+Every change goes through Sandro (tool ``org.vilna.mcp.backup``, R0-R2), on
+a connection of its own, so the person sees Sandro's window the first time.
 Choosing the place and the recovery sheet are R3: Gloxi does not do them,
 it hands the person the exact ``vilna-backup setup`` command instead (later
-the Herkos window).
+the Sandro window).
 
 If the person says "later", Gloxi asks once more after a week, then never
 again; they can always ask with ``/backup``.
@@ -32,12 +32,12 @@ BACKUP_TOOL = "org.vilna.mcp.backup"
 REMIND_AFTER = 7 * 86400
 GB = 1000**3
 
-# Herkos request: (operation, arguments, reason, resources) -> Herkos answer.
+# Sandro request: (operation, arguments, reason, resources) -> Sandro answer.
 Request = Callable[[str, dict, str, list], dict]
 
 
 class IntroStopped(Exception):
-    """Herkos said no or failed: the talk ends, the person can come back later."""
+    """Sandro said no or failed: the talk ends, the person can come back later."""
 
 
 @dataclass(frozen=True)
@@ -74,7 +74,7 @@ def state_path() -> Path:
 
 
 GROUP_NAMES = {
-    "settings": lambda: _("Settings, passwords, Gloxi and Herkos"),
+    "settings": lambda: _("Settings, passwords, Gloxi and Sandro"),
     "documents": lambda: _("Documents"),
     "desktop": lambda: _("Desktop"),
     "pictures": lambda: _("Pictures"),
@@ -436,10 +436,10 @@ class BackupIntro:
     def _call(self, operation: str, arguments: dict, reason: str) -> dict[str, Any]:
         try:
             answer = self.request(operation, arguments, reason, [])
-        except Exception as e:  # Herkos is not running, the socket broke
-            raise IntroStopped(_("Herkos, the permission service, is not available")) from e
+        except Exception as e:  # Sandro is not running, the socket broke
+            raise IntroStopped(_("Sandro, the permission service, is not available")) from e
         if not isinstance(answer, dict):
-            raise IntroStopped(_("Herkos sent an answer Gloxi does not understand"))
+            raise IntroStopped(_("Sandro sent an answer Gloxi does not understand"))
         if answer.get("decision") != "allowed" or answer.get("code") != "allowed":
             raise IntroStopped(str(answer.get("message") or answer.get("code") or "denied"))
         result = answer.get("result")
@@ -472,17 +472,17 @@ def _short(path: str) -> str:
 
 
 def backup_intro(enabled: bool) -> BackupIntro | None:
-    """The talk wired to the real Herkos, or None if tools are off or Herkos is missing.
+    """The talk wired to the real Sandro, or None if tools are off or Sandro is missing.
 
     The Flatpak has no backup tool (backups are part of Vilna), so no talk there.
     """
-    from gloxi.herkos_local import in_flatpak
+    from gloxi.sandro_local import in_flatpak
 
     if not enabled or in_flatpak():
         return None
     try:
-        from herkos.client import HerkosClient
-        from herkos.config import ConfigError, socket_path
+        from sandro.client import SandroClient
+        from sandro.config import ConfigError, socket_path
     except ImportError:
         return None
     try:
@@ -499,7 +499,7 @@ def backup_intro(enabled: bool) -> BackupIntro | None:
 
     def request(operation: str, arguments: dict, reason: str, resources: list) -> dict:
         if not client:
-            client.append(HerkosClient.connect(sock))
+            client.append(SandroClient.connect(sock))
         return client[0].request_action(
             tool=BACKUP_TOOL,
             operation=operation,

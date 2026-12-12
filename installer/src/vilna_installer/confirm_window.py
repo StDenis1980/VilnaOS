@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The Herkos confirmation screen (GTK 4 + libadwaita), run as its own process.
+"""The Sandro confirmation screen (GTK 4 + libadwaita), run as its own process.
 
     vilna-installer-confirm --plan PATH [--window] [--demo empty|windows]
 
@@ -14,7 +14,7 @@ the same process, so the passwords in its ``Vault`` are still there for the
 engine.
 
 Every program of the same user can reach this window through accessibility
-(AT-SPI), which Orca needs (docs/adr/0029-herkos-real-input.md). So:
+(AT-SPI), which Orca needs (docs/adr/0029-sandro-real-input.md). So:
 
 - «Install» counts only a real press on it, from the keyboard or the
   pointer (``real_input``); a «click» sent over AT-SPI does nothing.
@@ -58,7 +58,7 @@ APP_ID = "io.github.stdenis1980.VilnaInstaller.Confirm"
 
 CSS = """
 .vilna-loss { color: @vilna_red_text; }
-.vilna-herkos { opacity: 0.75; }
+.vilna-sandro { opacity: 0.75; }
 """
 
 ICONS = {
@@ -139,7 +139,7 @@ class ConfirmWindow(Adw.ApplicationWindow):
         self.summary = checked.summary
         self.encrypted = confirm.encrypted(checked.plan)
         self.key = key if key and encryption.RECOVERY_RE.match(key) else encryption.recovery_key()
-        self.set_title(f"{_(confirm.HERKOS)}: {_(confirm.TITLE)}")
+        self.set_title(f"{_(confirm.SANDRO)}: {_(confirm.TITLE)}")
         self.set_default_size(900, 820)
         self.connect("close-request", self._on_close)
 
@@ -155,13 +155,13 @@ class ConfirmWindow(Adw.ApplicationWindow):
         title.set_accessible_role(Gtk.AccessibleRole.LABEL)
         head.append(title)
         head.append(Gtk.Label(label=_(confirm.LEAD), xalign=0, wrap=True))
-        herkos = Gtk.Box(spacing=8)
-        herkos.append(Gtk.Image(icon_name="security-high-symbolic"))
-        note = Gtk.Label(label=_(confirm.FROM_HERKOS), xalign=0, wrap=True)
+        sandro = Gtk.Box(spacing=8)
+        sandro.append(Gtk.Image(icon_name="security-high-symbolic"))
+        note = Gtk.Label(label=_(confirm.FROM_SANDRO), xalign=0, wrap=True)
         note.add_css_class("caption")
-        herkos.append(note)
-        herkos.add_css_class("vilna-herkos")
-        head.append(herkos)
+        sandro.append(note)
+        sandro.add_css_class("vilna-sandro")
+        head.append(sandro)
         page.append(head)
 
         s = self.summary
@@ -233,7 +233,7 @@ class ConfirmWindow(Adw.ApplicationWindow):
         bar.append(self.install)
 
         header = Adw.HeaderBar()
-        header.set_title_widget(Adw.WindowTitle(title=_(confirm.TITLE), subtitle=_(confirm.HERKOS)))
+        header.set_title_widget(Adw.WindowTitle(title=_(confirm.TITLE), subtitle=_(confirm.SANDRO)))
         header.pack_start(style.theme_button(_))
         view = Adw.ToolbarView()
         view.add_top_bar(header)
@@ -246,7 +246,9 @@ class ConfirmWindow(Adw.ApplicationWindow):
 
     def _key_group(self) -> Gtk.Widget:
         _ = self._
-        group = Adw.PreferencesGroup(title=_(confirm.KEY_HEAD), description=_(confirm.KEY_LEAD))
+        group = Adw.PreferencesGroup(
+            title=_(confirm.KEY_HEAD), description=_(confirm.key_lead(self.seen))
+        )
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
         # Two lines of four groups: readable and easy to copy by hand.
         parts = encryption.groups(self.key)
@@ -417,7 +419,7 @@ def main(argv: list[str] | None = None) -> int:
         except ValueError:
             given = {}
     app = ConfirmApp(args, given)
-    GLib.set_application_name("Herkos")
+    GLib.set_application_name("Sandro")
     app.run([sys.argv[0]])
     print(confirm.answer(app.outcome), flush=True)
     return 0 if app.outcome.confirmed else 1
@@ -436,7 +438,7 @@ def ask(
     window: bool = False,
     stage: str = "alpha",
 ) -> None:
-    """Open the Herkos screen and call ``on_done`` with its answer; the parent waits.
+    """Open the Sandro screen and call ``on_done`` with its answer; the parent waits.
 
     A confirmed answer puts the recovery key into ``vault`` for the engine.
     """
@@ -447,7 +449,7 @@ def ask(
             argv, Gio.SubprocessFlags.STDIN_PIPE | Gio.SubprocessFlags.STDOUT_PIPE
         )
     except GLib.Error as e:
-        print(f"vilna-installer: the Herkos screen did not start: {e.message}", file=sys.stderr)
+        print(f"vilna-installer: the Sandro screen did not start: {e.message}", file=sys.stderr)
         parent.set_sensitive(True)
         on_done(confirm.Outcome(False))
         return

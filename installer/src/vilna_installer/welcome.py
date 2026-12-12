@@ -11,7 +11,7 @@ plan (``start.write_plan``). With Gloxi, the conversation window
 assistant, the classic wizard (``wizard_window.WizardWindow``) does, with
 the same plan and no model.
 
-Exit status: 0 when the plan goes to the Herkos confirmation screen, 1 when
+Exit status: 0 when the plan goes to the Sandro confirmation screen, 1 when
 the window was closed before.
 
 Under the greeting: the Blavet mark and the release name, on the Blavet
@@ -31,6 +31,7 @@ import threading
 from collections.abc import Callable
 from importlib import resources
 from pathlib import Path
+from typing import Any
 
 import gi
 
@@ -166,8 +167,16 @@ class Welcome(Adw.ApplicationWindow):
             halign=Gtk.Align.CENTER,
             valign=Gtk.Align.CENTER,
         )
-        self.mark = mark = Gtk.Image()
-        mark.set_pixel_size(104)
+        # Blavet on a branch with cornflowers, above the title (wave 4);
+        # the picture is 960 x 640, twice the size it is shown at.
+        self.mark = mark = Gtk.DrawingArea(
+            content_width=480,
+            content_height=320,
+            halign=Gtk.Align.CENTER,
+            accessible_role=Gtk.AccessibleRole.PRESENTATION,
+        )
+        self.mark_pixbuf: GdkPixbuf.Pixbuf | None = None
+        mark.set_draw_func(self._draw_mark)
         center.append(mark)
         self.title = Gtk.Label()
         self.title.add_css_class("vilna-welcome")
@@ -269,6 +278,8 @@ class Welcome(Adw.ApplicationWindow):
         # Read every language of the system once the screen is up, so that
         # «Other languages…» opens at once (it took 1-2 s in the VM).
         GLib.timeout_add(500, self._load_others)
+        self.leaving = False  # set when the person has said «Quit»
+        self.connect("close-request", self._on_close_request)
         self.connect("map", self._on_map)
 
     preloaded: threading.Event | None = None
@@ -415,11 +426,48 @@ class Welcome(Adw.ApplicationWindow):
         start.gtk_language(loc)  # GTK has words in more languages than ours
         self._relabel()
 
+    def _on_close_request(self, *_args: Any) -> bool:
+        """Alt+F4 and the close button ask first; the program closes the window with destroy()."""
+        if self.leaving or not hasattr(Adw, "AlertDialog"):
+            return False
+        _ = self.texts
+        dialog = Adw.AlertDialog(heading=_(start.QUIT_TITLE), body=_(start.QUIT_BODY))
+        dialog.add_response("stay", _(start.QUIT_STAY))
+        dialog.add_response("quit", _(start.QUIT_QUIT))
+        dialog.set_default_response("stay")
+        dialog.set_close_response("stay")
+        dialog.connect("response", self._on_quit_answer)
+        dialog.present(self)
+        return True
+
+    def _on_quit_answer(self, _dialog: Adw.AlertDialog, response: str) -> None:
+        if response == "quit":
+            self.leaving = True
+            self.close()
+
+    def _draw_mark(self, _area: Gtk.DrawingArea, cr, width: int, height: int) -> None:
+        pixbuf = self.mark_pixbuf
+        if pixbuf is None:
+            return
+        scale = min(width / pixbuf.get_width(), height / pixbuf.get_height())
+        left = (width - pixbuf.get_width() * scale) / 2
+        top = (height - pixbuf.get_height() * scale) / 2
+        cr.translate(left, top)
+        cr.scale(scale, scale)
+        Gdk.cairo_set_source_pixbuf(cr, pixbuf, 0, 0)
+        cr.paint()
+
     def _show_theme(self) -> None:
         variant = "dark" if Adw.StyleManager.get_default().get_dark() else "light"
         self.backdrop.set_paintable(_wallpaper(BACKGROUNDS / f"vilna-blavet-{variant}.jpg"))
-        for image in (self.mark, self.small_mark):
-            image.set_from_file(_data(f"blavet-mark-{variant}.svg"))
+        try:
+            self.mark_pixbuf = GdkPixbuf.Pixbuf.new_from_file(
+                _data(f"welcome/blavet-welcome-{variant}.png")
+            )
+        except GLib.Error:
+            self.mark_pixbuf = None
+        self.mark.queue_draw()
+        self.small_mark.set_from_file(_data(f"blavet-mark-{variant}.svg"))
 
     def _relabel(self) -> None:
         _ = self.texts
@@ -472,8 +520,21 @@ class Welcome(Adw.ApplicationWindow):
 KEYBOARD_SECOND_WRITE_MS = 500
 
 
+def follow_region(language: str) -> None:
+    """The chosen language's country for dates and the weather card of the live session."""
+    source = Gio.SettingsSchemaSource.get_default()
+    if source is None or source.lookup(start.LOCALE_SCHEMA, True) is None:
+        return
+    settings = Gio.Settings.new(start.LOCALE_SCHEMA)
+    region = start.session_region(settings.get_string("region"), language)
+    if region:
+        settings.set_string("region", region)
+        start.log(f"region: {region}")
+
+
 def follow_keyboard(language: str) -> None:
     """The chosen language's layout in the live session at once, before the conversation."""
+    follow_region(language)
     source = Gio.SettingsSchemaSource.get_default()
     if source is None or source.lookup(start.INPUT_SOURCES_SCHEMA, True) is None:
         return

@@ -691,7 +691,7 @@ class BuildRequires(unittest.TestCase):
         )
 
     def test_name_of_the_project_that_no_spec_builds(self) -> None:
-        for name in ("vilna-missing", "herkos-missing", "gloxi-missing", "python3-vilna-missing"):
+        for name in ("vilna-missing", "sandro-missing", "gloxi-missing", "python3-vilna-missing"):
             errors = req_errors(name)
             self.assertEqual(len(errors), 1, name)
             self.assertIn("a name of this project that no spec in obs/packages builds", errors[0])

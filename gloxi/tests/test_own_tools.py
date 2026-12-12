@@ -13,7 +13,7 @@ from test_mail_scenario import offered
 from gloxi.bench.mail_scenario import vilna_programs
 from gloxi.tools import FileTools
 
-pytest.importorskip("herkos")
+pytest.importorskip("sandro")
 
 DARK = {
     "uk": "Увімкнути темну тему",
@@ -67,6 +67,6 @@ def test_the_prompt_sends_settings_to_their_functions_and_atspi_ids_to_list_wind
 
 
 def _connector(listed):
-    from test_tools import Connector, FakeHerkos
+    from test_tools import Connector, FakeSandro
 
-    return Connector(FakeHerkos(listed=FakeHerkos.LISTED + listed))
+    return Connector(FakeSandro(listed=FakeSandro.LISTED + listed))

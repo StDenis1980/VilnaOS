@@ -1,4 +1,12 @@
 -------------------------------------------------------------------
+Wed Dec  2 17:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 50.1+vilna2
+- Called «Console» («Консоль», «Consola», «Konsola» and so on in the
+  main Vilna languages) instead of «Terminal» (vilna-console-name.sh);
+  «термінал» and «terminal» still find it in the search
+
+-------------------------------------------------------------------
 Wed Nov 25 17:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Initial package: Ptyxis 50.1, the latest GNOME release, with

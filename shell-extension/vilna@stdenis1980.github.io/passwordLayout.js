@@ -23,7 +23,9 @@ import * as Keyboard from 'resource:///org/gnome/shell/ui/status/keyboard.js';
 
 import {nextSource} from './lib/inputSources.js';
 import {PasswordSession} from './lib/passwordSession.js';
-import {drawsOwnLayoutHint, indicatorAnchor, indicatorPosition, monitorAt} from './lib/geometry.js';
+import {
+    drawsOwnLayoutHint, indicatorAnchor, indicatorPosition, monitorAt, underFieldOffset,
+} from './lib/geometry.js';
 
 function sourcesOf(manager) {
     return Object.values(manager?.inputSources ?? {})
@@ -41,6 +43,7 @@ export class PasswordLayout {
         this._noLatin = false;
         this._reapply = false;
         this._indicator = null;
+        this._bound = null;
     }
 
     enable() {
@@ -81,6 +84,7 @@ export class PasswordLayout {
         // Give the person's layout back if the field still has focus.
         if (this._session.active)
             this._leave();
+        this._unbind();
         this._indicator?.destroy();
         this._indicator = null;
         this._im = null;
@@ -168,10 +172,58 @@ export class PasswordLayout {
         return this._indicator;
     }
 
+    // The Shell's own password field that has the keyboard focus, if any
+    // (login and lock screens, Wi-Fi, disk and polkit dialogs).
+    _focusedEntry() {
+        let actor = global.stage.get_key_focus();
+        while (actor && !(actor instanceof St.Entry))
+            actor = actor.get_parent();
+        return actor && actor.mapped ? actor : null;
+    }
+
+    // Bind the indicator to the field: the constraint follows the field
+    // wherever its dialog moves, so the indicator stays in one place under it.
+    _bindTo(entry) {
+        const indicator = this._ensureIndicator();
+        if (this._bound?.entry !== entry) {
+            this._unbind();
+            const x = new Clutter.BindConstraint({
+                source: entry, coordinate: Clutter.BindCoordinate.X, offset: 0,
+            });
+            const y = new Clutter.BindConstraint({
+                source: entry, coordinate: Clutter.BindCoordinate.Y, offset: 0,
+            });
+            indicator.add_constraint(x);
+            indicator.add_constraint(y);
+            const heightId = entry.connect('notify::height', () => {
+                y.offset = underFieldOffset(entry.height);
+            });
+            const destroyId = entry.connect('destroy', () => this._unbind());
+            this._bound = {entry, x, y, heightId, destroyId};
+        }
+        this._bound.y.offset = underFieldOffset(entry.height);
+    }
+
+    _unbind() {
+        const bound = this._bound;
+        if (!bound)
+            return;
+        this._bound = null;
+        try {
+            bound.entry.disconnect(bound.heightId);
+            bound.entry.disconnect(bound.destroyId);
+        } catch (e) {
+            // The field is already gone.
+        }
+        this._indicator?.remove_constraint(bound.x);
+        this._indicator?.remove_constraint(bound.y);
+    }
+
     _updateIndicator() {
         if (!this._session.active) {
             if (this._indicator)
                 this._indicator.visible = false;
+            this._unbind();
             return;
         }
         // The installer draws the layout under its own fields, in a fixed
@@ -191,8 +243,18 @@ export class PasswordLayout {
         else
             indicator.remove_style_class_name('vilna-layout-indicator-warning');
 
-        // Shell dialogs may not report a cursor; then the indicator sits at
-        // the top centre of the primary monitor.
+        // A Shell field: the indicator is bound to it and the cursor place,
+        // which the dialogs report unevenly, is not used at all.
+        const entry = this._focusedEntry();
+        if (entry) {
+            this._bindTo(entry);
+            indicator.visible = true;
+            return;
+        }
+        this._unbind();
+
+        // A GTK window: where the cursor is. Where none is reported, the
+        // indicator sits at the top centre of the primary monitor.
         const primary = Main.layoutManager.primaryMonitor;
         const [, natWidth] = indicator.get_preferred_width(-1);
         const [, natHeight] = indicator.get_preferred_height(natWidth);

@@ -7,13 +7,13 @@ shell) it makes sure that:
 
 1. the system user ``gloxi-<uid>`` exists (group ``gloxi``), so that the
    person's Gloxi runs apart from them and from everybody else;
-2. ``/etc/herkos/system.toml`` lists the person and their Gloxi, so the
-   system Herkos knows whom a connection speaks for; herkosd reads the file
+2. ``/etc/sandro/system.toml`` lists the person and their Gloxi, so the
+   system Sandro knows whom a connection speaks for; sandrod reads the file
    only when it starts, so it is restarted when the list changes;
 3. the socket ``gloxi@<uid>.socket`` is enabled, so the window finds Gloxi.
 
 For a person who is gone it undoes all three. The person's own data in
-``/var/lib/gloxi/<uid>/`` and ``/var/lib/herkos/<uid>/`` is left for whoever
+``/var/lib/gloxi/<uid>/`` and ``/var/lib/sandro/<uid>/`` is left for whoever
 removes the account.
 
 Nothing here needs a running systemd: inside an image build (a chroot) it
@@ -41,7 +41,7 @@ NAME = re.compile(r"^[a-z_][a-z0-9_.-]{0,31}\$?$", re.IGNORECASE)
 
 HEADER = """\
 # SPDX-License-Identifier: GPL-3.0-or-later
-# /etc/herkos/system.toml: who the system Herkos answers.
+# /etc/sandro/system.toml: who the system Sandro answers.
 #
 # Written by vilna-people-sync (gloxi package) from /etc/passwd: one
 # [[person]] per person on this computer, and the system user their Gloxi
@@ -126,7 +126,7 @@ class Sync:
         self,
         *,
         passwd: Path = Path("/etc/passwd"),
-        config: Path = Path("/etc/herkos/system.toml"),
+        config: Path = Path("/etc/sandro/system.toml"),
         runner: Runner = run,
         systemd_running: Callable[[], bool] = lambda: Path("/run/systemd/system").is_dir(),
     ) -> None:
@@ -185,8 +185,8 @@ class Sync:
         if new != old:
             write_atomic(self.config, new)
             if live:
-                # herkosd reads the list only when it starts; agents reconnect.
-                self._do("systemctl", "try-restart", "herkosd.service")
+                # sandrod reads the list only when it starts; agents reconnect.
+                self._do("systemctl", "try-restart", "sandrod.service")
 
         for cmd in self.failed:
             print(f"vilna-people-sync: failed: {cmd}", file=sys.stderr)
@@ -198,7 +198,7 @@ def main(argv: list[str] | None = None) -> int:
         prog="vilna-people-sync", description="A Gloxi for every person (ADR 0025)"
     )
     parser.add_argument("--passwd", type=Path, default=Path("/etc/passwd"))
-    parser.add_argument("--config", type=Path, default=Path("/etc/herkos/system.toml"))
+    parser.add_argument("--config", type=Path, default=Path("/etc/sandro/system.toml"))
     args = parser.parse_args(argv)
     if os.geteuid() != 0:
         print("vilna-people-sync: must run as root", file=sys.stderr)

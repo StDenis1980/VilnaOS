@@ -3,11 +3,28 @@
 
 from __future__ import annotations
 
+import json
+import posixpath
+import re
 import threading
 from collections.abc import Callable, Iterator
 from datetime import date
 
-from gloxi import mail_flow
+from gloxi import (
+    actions_flow,
+    chat_budget,
+    help_inject,
+    helpdocs,
+    lang_hint,
+    live_data,
+    mail_digest,
+    mail_flow,
+    morning_digest,
+    net_live,
+    refusals,
+    tidy_flow,
+)
+from gloxi.actionlog import ActionLog
 from gloxi.llm import Message, ModelError, ToolCall
 from gloxi.router import Route, Router, Target
 from gloxi.tools import FileTools, ToolOutcome
@@ -55,6 +72,139 @@ def is_ukrainian(text: str) -> bool:
     return not any(c in _RUSSIAN_ONLY for c in text)
 
 
+def refusal_key(name: str, raw_arguments: str) -> tuple[str, str]:
+    """What makes two calls "the same action" for the person's no.
+
+    The raw argument string is not enough: the same action came back to the
+    person with other spaces, keys in another order, another reason or a path
+    with "/./" in it. The reason only explains the action, so it is left out;
+    paths are compared normalised. Arguments that are not a JSON object are
+    compared as they are.
+    """
+    try:
+        args = json.loads(raw_arguments)
+    except (ValueError, RecursionError):
+        return name, raw_arguments
+    if not isinstance(args, dict):
+        return name, raw_arguments
+    args = {k: v for k, v in args.items() if k != "reason"}
+    for k in ("path", "source", "destination", "target"):
+        if isinstance(args.get(k), str) and args[k]:
+            args[k] = posixpath.normpath(args[k])
+    if isinstance(args.get("paths"), list):
+        args["paths"] = [
+            posixpath.normpath(p) if isinstance(p, str) and p else p for p in args["paths"]
+        ]
+    try:
+        return name, json.dumps(args, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    except (TypeError, ValueError, RecursionError):
+        return name, raw_arguments
+
+
+# After a help block, outside its data boundary (the help text is data, this is
+# Gloxi's own words): the person asked how, so explain, and in their language.
+# On the clean VM (8.12) "how do I switch to the dark theme?" switched the theme,
+# and "what is Sandro?" was answered in English.
+HELP_NOTE = (
+    "\nIf the question asks how to do something, explain the steps in words "
+    "and do not do it yourself. Answer in the language of the question."
+)
+# For a request ("list the files in my Documents folder") the person wants the
+# thing done: only the language line, or the model explains instead of acting (VM 9.12).
+# A longer "do it now" note cost the Spanish help set 2 points (KLX 10.12); English and
+# Spanish plain orders get no help block at all (is_plain_order).
+HELP_NOTE_ACT = "\nAnswer in the language of the question."
+
+# The start of a "how", "what is" or "why" question in the 15 languages, after
+# folding (no accents, lower case). Only such a question gets HELP_NOTE.
+_HOWTO_START = re.compile(
+    r"^\W*(?:"
+    r"як|що таке|що це|чому|навіщо|"
+    r"how|what is|what are|what's|why|"
+    r"como|com|que es|qué es|por que|"
+    r"jak|co to|co jest|dlaczego|czemu|"
+    r"wie|was ist|was sind|warum|"
+    r"comment|qu'est|qu est|pourquoi|"
+    r"come|cos'e|cos e|che cos|perche|"
+    r"cum|ce este|ce e|de ce|"
+    r"co je|proc|"
+    r"kaip|kas yra|kodel|"
+    r"que es|per que|què és|"
+    r"que e|por que|"
+    r"nola|zer da|zergatik|"
+    r"o que e|o que é"
+    r")\b",
+    re.IGNORECASE,
+)
+
+
+# A polite request ("can you switch to the dark theme?"): with the help in the prompt the
+# model answers "yes, I can" and does nothing (KLX 10.12: 12/12 done without help, 0-1 of 3
+# with). So no help block for these in English and Spanish; capability questions such as
+# "can you delete files?" lose it too.
+_POLITE = re.compile(
+    r"^\W*(?:(?:can|could|would|will) you|(?:me )?(?:puedes|podrias))\b", re.IGNORECASE
+)
+
+
+def is_polite_request(text: str) -> bool:
+    return bool(_POLITE.match(helpdocs.fold(text).strip()))
+
+
+def is_plain_order(text: str, lang: str | None) -> bool:
+    """An English or Spanish message that is no question and does not name Vilna.
+
+    "Turn on dark mode" with the help in the prompt was done 1 time of 3, and twice the
+    model wrote "I have switched the style" without a call (KLX 10.12). Orders need no help.
+    """
+    if lang not in (None, "en", "es"):
+        return False
+    if "?" in text or "\u00bf" in text or help_inject.names_vilna(text):
+        return False
+    return not is_howto(text)
+
+
+def is_howto(text: str) -> bool:
+    """A question that asks how or why, as opposed to a request to do something."""
+    return bool(_HOWTO_START.match(helpdocs.fold(text).strip()))
+
+
+def extras(
+    text: str,
+    *,
+    help_mode: str = "off",
+    language_hint: str = "off",
+    ui_lang: str | None = None,
+) -> str:
+    """What goes after the person's message in one request to the local model.
+
+    The defaults keep what Gloxi did before: only a Ukrainian message gets
+    a reminder. ``help_mode="inline"`` adds Vilna help to questions about Vilna
+    (``help_inject``); ``language_hint="inline"`` reminds the model of the
+    person's language in any of the 15 (``lang_hint``). The settings turn
+    both on by default (measured 5.12 and 7.12); Catalan and Valencian get no
+    language reminder (``lang_hint.NOT_REMINDED``).
+    """
+    if help_mode != "inline" and language_hint != "inline":
+        # Small local models drift from Ukrainian into Russian, above all
+        # after a function result in English (Build14.6).
+        return f"\n\n{UKRAINIAN_HINT}" if is_ukrainian(text) else ""
+    added: list[str] = []
+    guessed = helpdocs.guess_language(text) if text else None
+    lang = lang_hint.choose(guessed, ui_lang)
+    if help_mode == "inline" and not (is_polite_request(text) or is_plain_order(text, lang)):
+        found = help_inject.for_message(text, lang)
+        if found:
+            added.append(found + (HELP_NOTE if is_howto(text) else HELP_NOTE_ACT))
+    if language_hint == "inline":
+        reminder = None if lang in lang_hint.NOT_REMINDED else lang_hint.hint(lang)
+        if reminder:
+            added.append(reminder)
+    elif is_ukrainian(text):
+        added.append(UKRAINIAN_HINT)
+    return "".join(f"\n\n{part}" for part in added)
+
+
 class Conversation:
     def __init__(
         self,
@@ -64,12 +214,50 @@ class Conversation:
         max_turns: int = DEFAULT_MAX_TURNS,
         tools: FileTools | None = None,
         today: Callable[[], date] = date.today,
+        help_mode: str = "off",
+        language_hint: str = "off",
+        live_data: str = "off",
+        network_live_data: str = "never",
+        ui_lang: str | None = None,
+        remember_refusals: bool = False,
+        morning_digest: bool = False,
+        action_log: bool = False,
+        say_denial: bool = False,
+        context_budget: bool | None = None,
+        ctx_size: int | None = None,
+        answer_reserve: int | None = None,
     ) -> None:
         self.router = router
+        self.live_data = live_data
+        self.network_live_data = network_live_data
+        # The kind of live data the last message asked for (live_data.py).
+        self._live_kind: str | None = None
+        self.help_mode = help_mode
+        self.language_hint = language_hint
+        # The language of the previous message: a switch is reminded again (below).
+        self._last_language: str | None = None
+        self.ui_lang = ui_lang
+        # [chat] remember_refusals: a "no" holds for a few more messages (D116).
+        self.remember_refusals = remember_refusals
+        # [tools] morning_digest: "what is on today" without the model (off until measured).
+        self.morning_digest = morning_digest
+        # [tools] action_log: "what did you do" and "undo that" (off until measured).
+        self.action_log = action_log
+        # After a "no" in the Sandro window Gloxi says it in fixed words (the apps turn it on). The
+        # benchmark turns it off to measure what the model itself does.
+        self.say_denial = say_denial
+        self.refusals = refusals.RefusalMemory()
         self.system_prompt = system_prompt
         self.today = today
         self.max_turns = max_turns
         self.tools = tools
+        # [chat] context_budget (off by default): take the history from fit().
+        self.context_budget = (
+            chat_budget.enabled() if context_budget is None else bool(context_budget)
+        )
+        self.ctx_size = chat_budget.context_size() if ctx_size is None else ctx_size
+        self.answer_reserve = chat_budget.answer_reserve(answer_reserve)
+        self.last_fit = None
         # Called after each tool call, from the thread that runs ask().
         self.on_tool: Callable[[ToolOutcome], None] | None = None
         self.history: list[Message] = []
@@ -85,11 +273,19 @@ class Conversation:
     def reset(self) -> None:
         self.history.clear()
         self.user_turn = 0
+        self._last_language = None
         self.cloud_from = 0
         self.sent_to_cloud = False
+        self.refusals.reset()
         self.router.new_conversation()
         if self.tools:
             self.tools.reset()
+
+    def _earlier_no(self, call: ToolCall) -> refusals.Refusal | None:
+        """The person's "no" from an earlier message that this call runs into."""
+        if not self.remember_refusals:
+            return None
+        return self.refusals.blocked(call.name, call.arguments, self.user_turn)
 
     def system(self) -> str:
         """The system prompt with today's date."""
@@ -108,6 +304,11 @@ class Conversation:
 
     def share_history_with_cloud(self) -> None:
         self.cloud_from = 0
+
+    @property
+    def busy(self) -> bool:
+        """True while the local model answers a message or warms up."""
+        return self._model_lock.locked()
 
     def warm(self) -> bool:
         """Have the local model read the system prompt and the functions in advance.
@@ -129,11 +330,24 @@ class Conversation:
             system = self.system() + (tools.prompt() if tools else "")
             try:
                 prefill(
-                    [{"role": "system", "content": system}], tools.definitions() if tools else None
+                    [{"role": "system", "content": system}],
+                    self._visible_tools() if tools else None,
                 )
             except ModelError:
                 return False
         return True
+
+    def _offered_split(self, query: str | None = None) -> tuple[list[dict], list[dict]]:
+        """Tool definitions visible to the model, and those withheld in never mode."""
+        if not self.tools:
+            return [], []
+        return net_live.partition_definitions(self.tools.definitions(query), self.network_live_data)
+
+    def _visible_tools(self, query: str | None = None) -> list[dict]:
+        return self._offered_split(query)[0]
+
+    def _hidden_tools(self, query: str | None = None) -> list[dict]:
+        return self._offered_split(query)[1]
 
     def route(self, text: str, *, force: Target | None = None) -> Route:
         """Decide where ``text`` would go, without sending it."""
@@ -145,8 +359,12 @@ class Conversation:
         The exchange is added to the history only once the answer is
         complete, so a failed or interrupted reply does not poison the
         context. On the local model, the answer may include calls to the
-        files tool through Herkos (``gloxi.tools``).
+        files tool through Sandro (``gloxi.tools``).
         """
+        # A warm-up in progress gives way: the message must not wait behind it.
+        cancel = getattr(self.router.local, "cancel_prefill", None)
+        if callable(cancel):
+            cancel()
         with self._model_lock:
             yield from self._ask(text, route)
 
@@ -154,24 +372,133 @@ class Conversation:
         self.last_route = route
         self.user_turn += 1
         pending: Message = {"role": "user", "content": text}
-        request = [*self.messages(route.target), pending]
+        added = ""
+        if route.target == "local":
+            # Reminders and help go only into this request: at the end, so the
+            # cached start stays, and not into the history (which may go to
+            # the cloud later).
+            # The reminder goes with the first message of a conversation: after the
+            # first exchange it made the 4B model choose the wrong function
+            # (measured 5.12, dialog step 2: 45 -> 73 failures). It goes again
+            # when the person changes language: a Spanish question after a
+            # Ukrainian one was answered in English (VM check 2026-12-10).
+            guessed = helpdocs.guess_language(text) if text else None
+            switched = guessed is not None and guessed != self._last_language
+            if guessed is not None:
+                self._last_language = guessed
+            added = extras(
+                text,
+                help_mode=self.help_mode,
+                language_hint=self.language_hint if (not self.history or switched) else "off",
+                ui_lang=self.ui_lang,
+            )
+        pending_sent: Message = {"role": "user", "content": text + added} if added else pending
         if route.target == "cloud":
             self.sent_to_cloud = True
-        if route.target == "local" and is_ukrainian(text):
-            # Small local models drift from Ukrainian into Russian, above all
-            # after a function result in English (Build14.6). The reminder goes
-            # only into this request: at the end, so the cached start stays,
-            # and not into the history.
-            request[-1] = {"role": "user", "content": f"{text}\n\n{UKRAINIAN_HINT}"}
-        tools = self.tools if route.target == "local" and self.tools else None
-        if tools and not tools.available():
+            request = [*self.messages(route.target), pending]
             tools = None
-        if tools:
-            request[0] = {"role": "system", "content": request[0]["content"] + tools.prompt()}
+        else:
+            tools = self.tools if self.tools else None
+            if tools and not tools.available():
+                tools = None
+            if tools:
+                # Hear the message first so the system prompt can name
+                # calculate/date_math or a recipe when this message needs them.
+                tools.heard(text)
+            if self.context_budget:
+                result = chat_budget.fit_request(
+                    system=self.system(),
+                    tools_prompt=tools.prompt() if tools else "",
+                    tools_definitions=tools.definitions(text) if tools else None,
+                    history=self.history,
+                    pending=pending_sent,
+                    ctx_size=self.ctx_size,
+                    reserve=self.answer_reserve,
+                    lang=self.ui_lang,
+                )
+                self.last_fit = result
+                if result.too_long:
+                    self.user_turn -= 1
+                    yield result.notice
+                    return
+                request = list(result.messages)
+            else:
+                request = [*self.messages(route.target), pending_sent]
+                if tools:
+                    request[0] = {
+                        "role": "system",
+                        "content": request[0]["content"] + tools.prompt(),
+                    }
 
         parts: list[str] = []
-        if tools:
-            tools.heard(text)
+        search_results: object | None = None
+        if tools and self.remember_refusals:
+            # Earlier "no"s lapse or, when the person asks again, are lifted.
+            self.refusals.begin(text, self.user_turn, ui_lang=self.ui_lang)
+        if self.live_data == "honest":
+            wanted = live_data.kind(text, self._live_kind)
+            self._live_kind = wanted
+            offered_now, hidden_now = self._visible_tools(text), self._hidden_tools(text)
+            names = net_live.definition_names(offered_now or [])
+            hidden_names = net_live.definition_names(hidden_now)
+            if wanted and not live_data.covered(wanted, names):
+                # No function can answer: fixed words, not a model's guess.
+                if net_live.should_say_disabled(
+                    self.network_live_data, wanted, names, hidden_names
+                ):
+                    told = net_live.disabled_says()
+                else:
+                    told = live_data.says(wanted)
+                self.history.append(pending)
+                self.history.append({"role": "assistant", "content": told})
+                yield told
+                return
+        if tools and tidy_flow.wants(tools, text):
+            # "Tidy up Downloads" as fixed steps: plan, tell, move after Sandro asks.
+            flow = tidy_flow.TidyFlow(tools, user_turn=self.user_turn, on_tool=self.on_tool)
+            for piece in flow.run(text):
+                parts.append(piece)
+                yield piece
+            self.history.append(pending)
+            self.history.append({"role": "assistant", "content": "".join(parts)})
+            return
+        if tools and mail_digest.wants(tools, text):
+            # "What's new in my mail?" as fixed steps; the model only guesses what needs an answer.
+            digest = mail_digest.MailDigest(
+                tools,
+                self.router.complete_local,
+                user_turn=self.user_turn,
+                on_tool=self.on_tool,
+            )
+            for piece in digest.run(text):
+                parts.append(piece)
+                yield piece
+            self.history.append(pending)
+            # The model's next turn also gets the uids, which the person's text leaves out.
+            told = "".join(parts) + (f"\n\n{digest.listing}" if digest.listing else "")
+            self.history.append({"role": "assistant", "content": told})
+            return
+        if tools and self.action_log:
+            if tools.actions is None:
+                tools.actions = ActionLog()
+            if actions_flow.wants(tools, text):
+                for piece in actions_flow.ActionsFlow(
+                    tools, tools.actions, ui_lang=self.ui_lang
+                ).run(text):
+                    parts.append(piece)
+                    yield piece
+                self.history.append(pending)
+                self.history.append({"role": "assistant", "content": "".join(parts)})
+                return
+        if tools and self.morning_digest and morning_digest.wants(tools, text):
+            for piece in morning_digest.MorningDigest(
+                tools, user_turn=self.user_turn, on_tool=self.on_tool, ui_lang=self.ui_lang
+            ).run(text):
+                parts.append(piece)
+                yield piece
+            self.history.append(pending)
+            self.history.append({"role": "assistant", "content": "".join(parts)})
+            return
         if tools and mail_flow.wants(tools, text):
             # Milestone В3 as fixed steps: the model only reads and writes.
             flow = mail_flow.MailFlow(
@@ -188,9 +515,10 @@ class Conversation:
             self.history.append({"role": "assistant", "content": "".join(parts)})
             return
         refused: set[tuple[str, str]] = set()  # the person said no, this message
+        owed: refusals.Refusal | None = None  # a call an earlier "no" stopped (D116)
         for round_ in range(MAX_TOOL_ROUNDS + 1):
             # The last round offers no tools, so the model has to answer in words.
-            offered = tools.definitions(text) if tools and round_ < MAX_TOOL_ROUNDS else None
+            offered = self._visible_tools(text) if tools and round_ < MAX_TOOL_ROUNDS else None
             calls: list[ToolCall] = []
             said: list[str] = []
             for event in self.router.stream_events(request, route, offered):
@@ -215,32 +543,45 @@ class Conversation:
             # mail, 2026-11-23). After a read, the rest waits for the next round.
             read: str | None = None
             not_sent: ToolOutcome | None = None
+            said_no = False  # the person refused a call in the Sandro window
+            ran = False  # a call went to Sandro in this round
             for i, call in enumerate(calls):
-                key = (call.name, call.arguments)
+                key = refusal_key(call.name, call.arguments)
                 if i >= MAX_CALLS_PER_ANSWER:
                     outcome = tools.not_run(call.name, f"at most {MAX_CALLS_PER_ANSWER} at once")
                 elif call.name not in names:
-                    # Only what was offered this time (Herkos decides anyway).
+                    # Only what was offered this time (Sandro decides anyway).
                     outcome = tools.not_run(call.name, "it was not offered now")
                 elif key in refused:
                     outcome = tools.not_run(call.name, "the person already said no to this")
+                elif (earlier := self._earlier_no(call)) is not None:
+                    # Not passed on: the person would see the same window again.
+                    outcome = tools.not_run(call.name, self.refusals.note(earlier))
+                    owed = owed or earlier
                 elif read is not None and not tools.reads_outside(call.name):
                     outcome = tools.not_yet(call.name, read)
                 else:
+                    ran = True
                     outcome = tools.call(call.name, call.arguments, user_turn=self.user_turn)
+                    if outcome.status == "done" and call.name == "web_search":
+                        search_results = outcome.result
                     if outcome.status == "denied":
                         refused.add(key)
+                        if self.remember_refusals and outcome.code == "denied_user":
+                            self.refusals.remember(call.name, call.arguments, self.user_turn, text)
                     if outcome.status == "done" and tools.reads_outside(call.name):
                         read = call.name
                     if self.on_tool:
                         self.on_tool(outcome)
                     if tools.sends_mail(call.name) and outcome.status != "done":
                         not_sent = not_sent or outcome
+                    elif outcome.code == "denied_user":
+                        said_no = True
                 request.append(
                     {"role": "tool", "tool_call_id": call.id, "content": outcome.for_model}
                 )
             if not_sent is not None:
-                # After a send Herkos did not run, the models passed Gloxi's
+                # After a send Sandro did not run, the models passed Gloxi's
                 # note on to the person, offered to try again, or answered in
                 # English (6 of 12 right, VM check after PR #232): Gloxi says
                 # it in fixed words, as on the steps of mail_flow.
@@ -249,7 +590,31 @@ class Conversation:
                 parts.append(told)
                 yield told
                 break
+            if said_no and self.say_denial:
+                # Fixed words in the language of the message: "denied", not the
+                # model's wording of it, and not in another language.
+                told = refusals.denied(mail_flow.language(text))
+                told = f"\n\n{told}" if parts else told
+                parts.append(told)
+                yield told
+                break
+            if owed is not None and not ran:
+                break  # nothing else to tell: the fixed words follow
+        if owed is not None:
+            # The call was not made, whatever the model says next (it saw the note
+            # only if it went on): fixed words, as for a send Sandro did not run.
+            told = self.refusals.say()
+            told = f"\n\n{told}" if parts else told
+            parts.append(told)
+            yield told
         # Tool messages are not kept: file contents stay out of the history,
         # which a later message may send to the cloud.
+        if search_results is not None:
+            from gloxi import web_answer
+
+            if web_answer.enabled():
+                extra = web_answer.apply(parts, search_results, lang=self.ui_lang or "en")
+                if extra:
+                    yield extra
         self.history.append(pending)
         self.history.append({"role": "assistant", "content": "".join(parts)})

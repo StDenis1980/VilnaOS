@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Backup operations: set up, run, check, list, restore, recover.
 
-The levels of each operation (design.md 5) are enforced by Herkos, not here:
+The levels of each operation (design.md 5) are enforced by Sandro, not here:
 the MCP server ``mcp/backup`` offers Gloxi only the R0-R2 ones. What this
 module enforces itself, whoever calls it (defence in depth):
 

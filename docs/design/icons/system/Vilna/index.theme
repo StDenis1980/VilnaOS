@@ -3,7 +3,7 @@ Name=Vilna
 Comment=Vilna folders, trash, drives and Vilna symbolic icons; everything else from Adwaita
 Inherits=Adwaita,hicolor
 Example=folder
-Directories=scalable/places,scalable/devices,symbolic/status,symbolic/actions
+Directories=scalable/places,scalable/devices,scalable/emblems,symbolic/status,symbolic/actions,symbolic/emblems,symbolic/apps,symbolic/categories
 
 [scalable/places]
 Context=Places
@@ -19,6 +19,13 @@ MinSize=8
 MaxSize=512
 Type=Scalable
 
+[scalable/emblems]
+Context=Emblems
+Size=128
+MinSize=8
+MaxSize=512
+Type=Scalable
+
 [symbolic/status]
 Context=Status
 Size=16
@@ -28,6 +35,27 @@ Type=Scalable
 
 [symbolic/actions]
 Context=Actions
+Size=16
+MinSize=8
+MaxSize=512
+Type=Scalable
+
+[symbolic/emblems]
+Context=Emblems
+Size=16
+MinSize=8
+MaxSize=512
+Type=Scalable
+
+[symbolic/apps]
+Context=Applications
+Size=16
+MinSize=8
+MaxSize=512
+Type=Scalable
+
+[symbolic/categories]
+Context=Categories
 Size=16
 MinSize=8
 MaxSize=512

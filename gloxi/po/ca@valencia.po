@@ -104,14 +104,6 @@ msgstr ""
 "  vilna-backup recover <on estan les còpies>\n"
 "Després: vilna-backup restore --in-place"
 
-#: src/gloxi/backup_intro.py src/gloxi/vpn_intro.py
-msgid "Herkos sent an answer Gloxi does not understand"
-msgstr "Herkos ha enviat una resposta que Gloxi no entén"
-
-#: src/gloxi/backup_intro.py src/gloxi/vpn_intro.py
-msgid "Herkos, the permission service, is not available"
-msgstr "Herkos, el servei de permisos, no està disponible"
-
 #: src/gloxi/backup_intro.py
 msgid "How much space are you ready to give to backups?"
 msgstr "Quant d'espai vols dedicar a les còpies?"
@@ -187,6 +179,14 @@ msgstr "Les contrasenyes i els comptes només els actives tu:"
 msgid "Pictures"
 msgstr "Imatges"
 
+#: src/gloxi/backup_intro.py src/gloxi/vpn_intro.py
+msgid "Sandro sent an answer Gloxi does not understand"
+msgstr "Sandro ha enviat una resposta que Gloxi no entén"
+
+#: src/gloxi/backup_intro.py src/gloxi/vpn_intro.py
+msgid "Sandro, the permission service, is not available"
+msgstr "Sandro, el servei de permisos, no està disponible"
+
 #: src/gloxi/backup_intro.py
 msgid "Set how much space backups may take"
 msgstr "Fixa quant d'espai poden ocupar les còpies"
@@ -205,8 +205,8 @@ msgid "Settings are always kept. Which folders to add? Type their numbers, for e
 msgstr "La configuració sempre es guarda. Quines carpetes hi afig? Escriu-ne els números, per exemple: 1 3"
 
 #: src/gloxi/backup_intro.py
-msgid "Settings, passwords, Gloxi and Herkos"
-msgstr "Configuració, contrasenyes, Gloxi i Herkos"
+msgid "Settings, passwords, Gloxi and Sandro"
+msgstr "Configuració, contrasenyes, Gloxi i Sandro"
 
 #: src/gloxi/backup_intro.py
 msgid "Shall I keep backups of your data, so you do not lose it along with the computer?"
@@ -369,8 +369,8 @@ msgid "(interrupted)"
 msgstr "(interromput)"
 
 #: src/gloxi/cli.py src/gloxi/gui/controller.py
-msgid "Backups need Herkos, and it is not running."
-msgstr "Les còpies necessiten Herkos, i no està en marxa."
+msgid "Backups need Sandro, and it is not running."
+msgstr "Les còpies necessiten Sandro, i no està en marxa."
 
 #: src/gloxi/cli.py
 msgid "Chat with Gloxi."
@@ -430,7 +430,7 @@ msgstr ""
 msgid "No language model answers at {url}, and Gloxi cannot start one here: it will not be able to answer."
 msgstr "Cap model de llenguatge no respon a {url} i Gloxi no en pot iniciar cap ací: no podrà respondre."
 
-#: src/gloxi/cli.py src/gloxi/gui/controller.py
+#: src/gloxi/cli.py
 msgid "Not downloaded. Gloxi will ask again next time."
 msgstr "No s'ha descarregat. Gloxi ho tornarà a preguntar la pròxima vegada."
 
@@ -449,8 +449,13 @@ msgid "Starting {name} on this computer…"
 msgstr "S'està iniciant {name} en este ordinador…"
 
 #: src/gloxi/cli.py src/gloxi/gui/controller.py
-msgid "The VPN needs Vilna and Herkos, and Herkos is not running."
-msgstr "La VPN necessita Vilna i Herkos, i Herkos no està en marxa."
+msgid "The VPN needs Vilna and Sandro, and Sandro is not running."
+msgstr "La VPN necessita Vilna i Sandro, i Sandro no està en marxa."
+
+#: src/gloxi/cli.py
+#, python-brace-format
+msgid "The internet is slow now ({speed} Mbit/s, measured today), so Gloxi will offer the better model later, on a faster network."
+msgstr "Internet va lent ara ({speed} Mbit/s, mesurat hui), així que Gloxi oferirà el model millor més tard, en una xarxa més ràpida."
 
 #: src/gloxi/cli.py src/gloxi/gui/controller.py
 #, python-brace-format
@@ -634,6 +639,21 @@ msgstr "adreça de {name}: {problem}"
 #, python-brace-format
 msgid "{path}: [{name}] must be a table"
 msgstr "{path}: [{name}] ha de ser una taula"
+
+#: src/gloxi/dropping.py
+#, python-brace-format
+msgid "Gloxi takes up to {n} files at a time, and no folders. Not taken: {names}."
+msgstr "Gloxi accepta fins a {n} fitxers alhora i cap carpeta. No acceptats: {names}."
+
+#: src/gloxi/dropping.py
+#, python-brace-format
+msgid "Read the file “{path}” and tell me briefly what it is about."
+msgstr "Llig el fitxer «{path}» i digues-me breument de què tracta."
+
+#: src/gloxi/dropping.py
+#, python-brace-format
+msgid "Read the files {paths} and tell me briefly what each is about."
+msgstr "Llig els fitxers {paths} i digues-me breument de què tracta cadascun."
 
 #: src/gloxi/engine.py
 msgid "."
@@ -828,7 +848,7 @@ msgstr "Acció"
 msgid "Denied"
 msgstr "Denegat"
 
-#: src/gloxi/gui/cards.py
+#: src/gloxi/gui/cards.py src/gloxi/gui/window.py
 msgid "Done"
 msgstr "Fet"
 
@@ -861,6 +881,10 @@ msgid "It tries to give Gloxi a new role or new instructions."
 msgstr "Intenta donar a Gloxi un paper nou o instruccions noves."
 
 #: src/gloxi/gui/cards.py
+msgid "Set up a VPN"
+msgstr "Configurar una VPN"
+
+#: src/gloxi/gui/cards.py
 msgid "The check on this computer found text addressed to Gloxi."
 msgstr "La comprovació en este ordinador ha trobat text adreçat a Gloxi."
 
@@ -870,16 +894,16 @@ msgid "The content {what}."
 msgstr "El contingut {what}."
 
 #: src/gloxi/gui/cards.py
-msgid "Tidy up Downloads"
-msgstr "Arreplega Descàrregues"
-
-#: src/gloxi/gui/cards.py
-msgid "Turn on the dark theme"
-msgstr "Activa el tema fosc"
-
-#: src/gloxi/gui/cards.py
 msgid "What do I have today?"
 msgstr "Què tinc hui?"
+
+#: src/gloxi/gui/cards.py
+msgid "What's new in my mail?"
+msgstr "Què hi ha de nou al meu correu?"
+
+#: src/gloxi/gui/cards.py
+msgid "You said no"
+msgstr "Has dit que no"
 
 #: src/gloxi/gui/controller.py
 msgid "Auto"
@@ -915,6 +939,14 @@ msgstr "Núvol: {host}, emmascarat"
 msgid "Cloud: {host}, not masked"
 msgstr "Núvol: {host}, sense emmascarar"
 
+#: src/gloxi/gui/controller.py src/gloxi/gui/remote.py
+msgid "Gloxi"
+msgstr "Gloxi"
+
+#: src/gloxi/gui/controller.py
+msgid "Gloxi has no language model on this computer, so it cannot answer. Restart Gloxi to be asked about downloading it again."
+msgstr "Gloxi no té cap model de llenguatge en aquest ordinador, així que no pot respondre. Reinicia Gloxi perquè torne a preguntar si el vols descarregar."
+
 #: src/gloxi/gui/controller.py
 msgid "Gloxi, VPN"
 msgstr "Gloxi, VPN"
@@ -930,6 +962,10 @@ msgstr "Gloxi, opinió"
 #: src/gloxi/gui/controller.py src/gloxi/gui/remote.py
 msgid "Local"
 msgstr "Local"
+
+#: src/gloxi/gui/controller.py
+msgid "Not downloaded. Without the language model Gloxi cannot answer. It will ask again next time."
+msgstr "No descarregat. Sense el model de llenguatge, Gloxi no pot respondre. Tornarà a preguntar la pròxima vegada."
 
 #: src/gloxi/gui/controller.py src/gloxi/gui/remote.py src/gloxi/gui/switcher.py
 msgid "On this computer"
@@ -986,10 +1022,6 @@ msgstr "Gloxi està pensant"
 #: src/gloxi/gui/panel.py
 msgid "Gloxi is waiting for you"
 msgstr "Gloxi t'espera"
-
-#: src/gloxi/gui/remote.py
-msgid "Gloxi"
-msgstr "Gloxi"
 
 #: src/gloxi/gui/remote.py
 msgid "Gloxi is not reachable: its service is not running. Try again in a moment."
@@ -1077,6 +1109,10 @@ msgid "Choose a folder for Gloxi"
 msgstr "Tria una carpeta per a Gloxi"
 
 #: src/gloxi/gui/window.py
+msgid "Copy the command"
+msgstr "Copia l'orde"
+
+#: src/gloxi/gui/window.py
 msgid "Ctrl + / opens this list"
 msgstr "Ctrl + / obri esta llista"
 
@@ -1101,42 +1137,28 @@ msgid "Folders Gloxi may use"
 msgstr "Carpetes que Gloxi pot utilitzar"
 
 #: src/gloxi/gui/window.py
-msgid "Gloxi can use only the programs you turn on here. Herkos asks you before turning one on, and every action still goes through it."
-msgstr "Gloxi només pot utilitzar els programes que actives ací. Herkos et pregunta abans d'activar-ne un, i cada acció continua passant per Herkos."
+msgid "Gloxi can use only the programs you turn on here. Sandro asks you before turning one on, and every action still goes through it."
+msgstr "Gloxi només pot utilitzar els programes que actives ací. Sandro et pregunta abans d'activar-ne un, i cada acció continua passant per Sandro."
 
 #: src/gloxi/gui/window.py
-msgid "Gloxi sees only the folders you choose here, and every action in them goes through Herkos, which asks you first."
-msgstr "Gloxi només veu les carpetes que tries ací, i cada acció que hi fa passa per Herkos, que primer t'ho pregunta."
+msgid "Gloxi cannot read dropped files here yet."
+msgstr "Ací Gloxi encara no pot llegir fitxers arrossegats."
+
+#: src/gloxi/gui/window.py
+msgid "Gloxi sees only the folders you choose here, and every action in them goes through Sandro, which asks you first."
+msgstr "Gloxi només veu les carpetes que tries ací, i cada acció que hi fa passa per Sandro, que primer t'ho pregunta."
 
 #: src/gloxi/gui/window.py
 msgid "Gloxi stays at the right edge; windows make room. Super+G opens and closes it"
 msgstr "Gloxi es queda en la vora dreta; les finestres li deixen lloc. Super+G l'obri i el tanca"
 
 #: src/gloxi/gui/window.py
-msgid "Herkos checks Gloxi's next actions more strictly."
-msgstr "Herkos revisarà amb més rigor les pròximes accions de Gloxi."
-
-#: src/gloxi/gui/window.py
-#, python-brace-format
-msgid "Herkos could not change it: {why}"
-msgstr "Herkos no ho ha pogut canviar: {why}"
-
-#: src/gloxi/gui/window.py
-#, python-brace-format
-msgid "Herkos could not restart: {why}"
-msgstr "Herkos no s'ha pogut reiniciar: {why}"
-
-#: src/gloxi/gui/window.py
-msgid "Herkos found something suspicious in how the program describes them."
-msgstr "Herkos ha trobat alguna cosa sospitosa en com les descriu el programa."
-
-#: src/gloxi/gui/window.py
 msgid "How can I help?"
 msgstr "En què et puc ajudar?"
 
 #: src/gloxi/gui/window.py
-msgid "It starts the next time Herkos starts."
-msgstr "S'inicia la pròxima vegada que s'inicie Herkos."
+msgid "It starts the next time Sandro starts."
+msgstr "S'inicia la pròxima vegada que s'inicie Sandro."
 
 #: src/gloxi/gui/window.py
 msgid "Listening… press again to finish (Esc to cancel)"
@@ -1167,8 +1189,8 @@ msgid "Not now"
 msgstr "Ara no"
 
 #: src/gloxi/gui/window.py
-msgid "Not turned on: you said no in the Herkos window."
-msgstr "No activat: has dit que no en la finestra d'Herkos."
+msgid "Not turned on: you said no in the Sandro window."
+msgstr "No activat: has dit que no en la finestra d'Sandro."
 
 #: src/gloxi/gui/window.py
 msgid "Off in high contrast"
@@ -1177,6 +1199,10 @@ msgstr "Desactivat amb contrast alt"
 #: src/gloxi/gui/window.py
 msgid "Only the new message"
 msgstr "Només el missatge nou"
+
+#: src/gloxi/gui/window.py
+msgid "Open"
+msgstr "Obri"
 
 #: src/gloxi/gui/window.py
 msgid "Otherwise it waits in the field for you to check and send"
@@ -1197,6 +1223,24 @@ msgstr "Llig les respostes en veu alta"
 #: src/gloxi/gui/window.py
 msgid "Report a problem or suggest something"
 msgstr "Informa d'un problema o suggerix alguna cosa"
+
+#: src/gloxi/gui/window.py
+msgid "Sandro checks Gloxi's next actions more strictly."
+msgstr "Sandro revisarà amb més rigor les pròximes accions de Gloxi."
+
+#: src/gloxi/gui/window.py
+#, python-brace-format
+msgid "Sandro could not change it: {why}"
+msgstr "Sandro no ho ha pogut canviar: {why}"
+
+#: src/gloxi/gui/window.py
+#, python-brace-format
+msgid "Sandro could not restart: {why}"
+msgstr "Sandro no s'ha pogut reiniciar: {why}"
+
+#: src/gloxi/gui/window.py
+msgid "Sandro found something suspicious in how the program describes them."
+msgstr "Sandro ha trobat alguna cosa sospitosa en com les descriu el programa."
 
 #: src/gloxi/gui/window.py
 msgid "Send"
@@ -1225,6 +1269,10 @@ msgstr "Mostra Gloxi i parla d'una VPN"
 #: src/gloxi/gui/window.py
 msgid "Show Gloxi, or hide it if it is in front"
 msgstr "Mostra Gloxi, o l'amaga si està davant"
+
+#: src/gloxi/gui/window.py
+msgid "Show in folder"
+msgstr "Mostra a la carpeta"
 
 #: src/gloxi/gui/window.py
 msgid "Side panel of the desktop"
@@ -1291,10 +1339,110 @@ msgstr "Tu:"
 msgid "Your own size. Drag an edge of the panel to change it."
 msgstr "La teua grandària. Arrossega una vora del tauler per a canviar-la."
 
+#: src/gloxi/live_data.py
+msgid "I cannot read the news from the chat, so anything I said would be a guess. Look at a news site you trust."
+msgstr "No puc llegir les notícies des del xat, així que qualsevol cosa que diguera seria una suposició. Consulta un lloc de notícies de confiança."
+
+#: src/gloxi/live_data.py
+msgid "I have no live exchange rates in the chat, so anything I said would be a guess. Look at your bank or a currency service."
+msgstr "Al xat no tinc cotitzacions en directe, així que qualsevol cosa que diguera seria una suposició. Consulta el teu banc o un servei de divises."
+
+#: src/gloxi/live_data.py
+msgid "I have no weather data in the chat, so anything I said would be a guess. Look at a weather service."
+msgstr "Al xat no tinc dades del temps, així que qualsevol cosa que diguera seria una suposició. Mira un servei meteorològic."
+
 #: src/gloxi/llm.py
 #, python-brace-format
 msgid "cannot reach the model at {url}: {reason}"
 msgstr "no es pot contactar amb el model a {url}: {reason}"
+
+#: src/gloxi/net_live.py
+msgid "Ask once per session before using the internet for weather, news or search."
+msgstr "Pregunta una vegada per sessió abans d'usar internet per al temps, les notícies o la cerca."
+
+#: src/gloxi/net_live.py
+#, python-brace-format
+msgid "Current mode: {mode}."
+msgstr "Mode actual: {mode}."
+
+#: src/gloxi/net_live.py
+msgid "No data — network access is disabled."
+msgstr "No hi ha dades: l'accés a la xarxa està desactivat."
+
+#: src/gloxi/net_live.py
+msgid "Off. Gloxi will not use the internet for weather, news or search."
+msgstr "Desactivat. Gloxi no usarà internet per al temps, les notícies ni la cerca."
+
+#: src/gloxi/net_live.py
+msgid "The environment variable GLOXI_NETWORK_LIVE still decides the effective mode until it is unset."
+msgstr "La variable d'entorn GLOXI_NETWORK_LIVE continua decidint el mode efectiu fins que se suprimisca."
+
+#: src/gloxi/net_live.py
+msgid "This comes from the GLOXI_NETWORK_LIVE environment variable."
+msgstr "Això ve de la variable d'entorn GLOXI_NETWORK_LIVE."
+
+#: src/gloxi/net_live.py
+msgid "This comes from the Gloxi configuration file."
+msgstr "Això ve del fitxer de configuració de Gloxi."
+
+#: src/gloxi/net_live.py
+msgid "This copy of Gloxi cannot change the setting."
+msgstr "Esta còpia de Gloxi no pot canviar l'ajust."
+
+#: src/gloxi/net_live.py
+msgid "This is the default."
+msgstr "Este és el valor per defecte."
+
+#: src/gloxi/net_live.py
+msgid "Type /settings never or /settings ask to change this. You can also ask Gloxi, or set [network] live_data in the configuration file."
+msgstr "Escriu /settings never o /settings ask per a canviar-ho. També pots demanar-ho a Gloxi o definir [network] live_data en el fitxer de configuració."
+
+#: src/gloxi/net_live.py
+#, python-brace-format
+msgid "Unknown mode {value}. Use /settings never or /settings ask."
+msgstr "Mode desconegut {value}. Usa /settings never o /settings ask."
+
+#: src/gloxi/net_permission.py
+msgid "Internet access for news was allowed."
+msgstr "S'ha permés l'accés a internet per a les notícies."
+
+#: src/gloxi/net_permission.py
+msgid "Internet access for weather was allowed."
+msgstr "S'ha permés l'accés a internet per al temps."
+
+#: src/gloxi/net_permission.py
+msgid "Internet access for web search was allowed."
+msgstr "S'ha permés l'accés a internet per a la cerca web."
+
+#: src/gloxi/net_permission.py
+msgid "Internet access was allowed for this session."
+msgstr "S'ha permés l'accés a internet per a esta sessió."
+
+#: src/gloxi/net_permission.py
+msgid "No data."
+msgstr "No hi ha dades."
+
+#: src/gloxi/net_permission.py
+msgid "No data. Internet access is not allowed for this session."
+msgstr "No hi ha dades. No s'ha permés l'accés a internet per a esta sessió."
+
+#: src/gloxi/net_permission.py
+msgid "The internet permission was withdrawn."
+msgstr "S'ha retirat el permís d'accés a internet."
+
+#: src/gloxi/netspeed.py
+msgid "About a minute or less at your speed."
+msgstr "Aproximadament un minut o menys a la teua velocitat."
+
+#: src/gloxi/netspeed.py
+#, python-brace-format
+msgid "About {hours} h at your speed. Consider doing this on a faster network."
+msgstr "Aproximadament {hours} h a la teua velocitat. Convé fer-ho en una xarxa més ràpida."
+
+#: src/gloxi/netspeed.py
+#, python-brace-format
+msgid "About {minutes} min at your speed."
+msgstr "Aproximadament {minutes} min a la teua velocitat."
 
 #: src/gloxi/network.py
 msgid "Gloxi checks whether it may reach the internet."
@@ -1309,12 +1457,17 @@ msgid "Gloxi needs the internet to send your message to the cloud model."
 msgstr "Gloxi necessita internet per a enviar el teu missatge al model en el núvol."
 
 #: src/gloxi/network.py
-msgid "Herkos is not running, so Gloxi cannot connect to the internet for the cloud."
-msgstr "Herkos no està en marxa, així que Gloxi no pot connectar-se a internet per al núvol."
+msgid "Sandro is not running, so Gloxi cannot connect to the internet for the cloud."
+msgstr "Sandro no està en marxa, així que Gloxi no pot connectar-se a internet per al núvol."
 
 #: src/gloxi/network.py
 msgid "The cloud is turned off."
 msgstr "El núvol està desactivat."
+
+#: src/gloxi/open_meteo_source.py
+#, python-brace-format
+msgid "Weather data by Open-Meteo.com ({url}). Open-Meteo (CC BY 4.0)."
+msgstr "Dades meteorològiques d'Open-Meteo.com ({url}). Open-Meteo (CC BY 4.0)."
 
 #: src/gloxi/programs.py
 msgid "Off: Gloxi cannot use it"
@@ -1325,8 +1478,8 @@ msgid "On"
 msgstr "Activat"
 
 #: src/gloxi/programs.py
-msgid "On: starts when Herkos starts again"
-msgstr "Activat: s'inicia quan Herkos es reinicie"
+msgid "On: starts when Sandro starts again"
+msgstr "Activat: s'inicia quan Sandro es reinicie"
 
 #: src/gloxi/programs.py
 msgid "You turned this program on in Gloxi's settings"
@@ -1335,6 +1488,141 @@ msgstr "Has activat este programa en la configuració de Gloxi"
 #: src/gloxi/router.py
 msgid "Note: the cloud model changed some masked values, so they could not be put back. Check the answer before you use it."
 msgstr "Atenció: el model en el núvol ha canviat alguns valors emmascarats, així que no s'han pogut restaurar. Revisa la resposta abans d'utilitzar-la."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "Done: {n} files are in folders by kind. Nothing was deleted or overwritten, and you can undo this from the list of actions."
+msgstr "Fet: {n} fitxers són en carpetes per tipus. No s'ha esborrat ni sobreescrit res, i ho pots desfer des de la llista d'accions."
+
+#: src/gloxi/tidy_flow.py
+msgid "Gloxi looks at the Downloads folder to plan how to tidy it up"
+msgstr "Gloxi mira la carpeta Baixades per a planificar com endreçar-la"
+
+#: src/gloxi/tidy_flow.py
+msgid "Gloxi moves the files of the Downloads folder into folders by kind"
+msgstr "Gloxi mou els fitxers de la carpeta Baixades a carpetes per tipus"
+
+#: src/gloxi/tidy_flow.py
+msgid "Gloxi needs the Downloads folder to tidy it up"
+msgstr "Gloxi necessita la carpeta Baixades per a ordenar-la"
+
+#: src/gloxi/tidy_flow.py
+msgid "I cannot see your Downloads folder yet. I will ask for it: if a window opens, choose the folder, and then Sandro asks you to confirm. Nothing is read before you agree."
+msgstr "Encara no veig la teua carpeta Baixades. En demanaré l'accés: si s'obri una finestra, tria la carpeta i després Sandro et demanarà que ho confirmes. No es llig res abans que hi estigues d'acord."
+
+#: src/gloxi/tidy_flow.py
+msgid "I cannot tidy folders yet: the file tool is not ready."
+msgstr "Encara no puc ordenar carpetes: l'eina de fitxers no està a punt."
+
+#: src/gloxi/tidy_flow.py
+msgid "I could not find your Downloads folder."
+msgstr "No he trobat la teua carpeta Baixades."
+
+#: src/gloxi/tidy_flow.py
+msgid "I could not get access to the Downloads folder. You can add it yourself with the folder button in the window title."
+msgstr "No he pogut accedir a la carpeta Baixades. La pots afegir tu mateix amb el botó de la carpeta al títol de la finestra."
+
+#: src/gloxi/tidy_flow.py
+msgid "I will ask you to confirm before anything moves."
+msgstr "Et demanaré que confirmes abans de moure res."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "In Downloads I can sort {n} files into folders by kind: {kinds}."
+msgstr "A Baixades puc ordenar {n} fitxers en carpetes per tipus: {kinds}."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was changed: nobody answered the question about Downloads in time."
+msgstr "No s'ha canviat res: ningú no ha respost a temps la pregunta sobre Baixades."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was changed: the folder you chose is not the Downloads folder."
+msgstr "No s'ha canviat res: la carpeta que has triat no és Baixades."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was changed: you did not give me access to the Downloads folder."
+msgstr "No s'ha canviat res: no m'has donat accés a la carpeta Baixades."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was moved, as you said."
+msgstr "No s'ha mogut res, tal com has dit."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was moved: nobody answered the confirmation in time."
+msgstr "No s'ha mogut res: ningú no ha respost a temps a la confirmació."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was moved: the file tool reported a problem."
+msgstr "No s'ha mogut res: l'eina de fitxers ha informat d'un problema."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was moved: the security layer did not allow it."
+msgstr "No s'ha mogut res: la capa de seguretat no ho ha permés."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "The system still lets me see the folder you chose, although Sandro did not allow it. To take that back, run this in a terminal: {command}"
+msgstr "El sistema encara em deixa veure la carpeta que has triat, tot i que Sandro no ho ha permés. Per a retirar-ho, executa en un terminal: {command}"
+
+#: src/gloxi/tidy_flow.py
+msgid "There were more files than fit in one go: ask me again for the rest."
+msgstr "Hi havia més fitxers dels que caben d'una vegada: torna a demanar-m'ho per a la resta."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "These installers are old: {names}. I only sorted them into Installers and deleted nothing; if you no longer need them, tell me and I will ask you before deleting."
+msgstr "Aquests instal·ladors són antics: {names}. Només els he classificat a Installers i no he esborrat res; si ja no els necessites, digues-m'ho i et demanaré confirmació abans d'esborrar-los."
+
+#: src/gloxi/tidy_flow.py
+msgid "You allowed the Downloads folder, but Sandro has to be restarted before I can use it: restart Gloxi and ask me again."
+msgstr "Has permés la carpeta Baixades, però cal reiniciar Sandro perquè la puga utilitzar: reinicia Gloxi i torna-m'ho a demanar."
+
+#: src/gloxi/tidy_flow.py
+msgid "Your Downloads folder is already tidy: there is nothing I would move."
+msgstr "La teua carpeta Baixades ja està endreçada: no mouria res."
+
+#: src/gloxi/tidy_flow.py
+msgid "archives"
+msgstr "arxius comprimits"
+
+#: src/gloxi/tidy_flow.py
+msgid "documents"
+msgstr "documents"
+
+#: src/gloxi/tidy_flow.py
+msgid "identical copies"
+msgstr "còpies idèntiques"
+
+#: src/gloxi/tidy_flow.py
+msgid "images"
+msgstr "imatges"
+
+#: src/gloxi/tidy_flow.py
+msgid "installers"
+msgstr "instal·ladors"
+
+#: src/gloxi/tidy_flow.py
+msgid "music"
+msgstr "música"
+
+#: src/gloxi/tidy_flow.py
+msgid "videos"
+msgstr "vídeos"
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "{n} files I do not know stay where they are."
+msgstr "{n} fitxers que no conec es queden on són."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "{n} files are identical copies of others: they go to the folder Duplicates, not to the bin."
+msgstr "{n} fitxers són còpies idèntiques d'altres: van a la carpeta Duplicates, no a la paperera."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "{n} files changed a few minutes ago and stay where they are, in case they are still downloading: ask me again later."
+msgstr "{n} fitxers han canviat fa uns minuts i es queden on són, per si encara s'estan baixant: torna a demanar-m'ho més tard."
 
 #: src/gloxi/tools.py
 #, python-brace-format
@@ -1496,12 +1784,26 @@ msgid "password hidden"
 msgstr "contrasenya amagada"
 
 #: src/gloxi/vpn_intro.py
+msgid "All right."
+msgstr "D'acord."
+
+#: src/gloxi/vpn_intro.py
 msgid "All right. I will ask once more in a week. You can also type /vpn any time."
 msgstr "D'acord. T'ho tornaré a preguntar d'ací a una setmana. També pots escriure /vpn quan vulgues."
 
 #: src/gloxi/vpn_intro.py
 msgid "All right. Type /vpn when you want to go on."
 msgstr "D'acord. Escriu /vpn quan vulgues continuar."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "Connect the VPN {name}"
+msgstr "Connectar la VPN {name}"
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "Connect {name}"
+msgstr "Connectar {name}"
 
 #: src/gloxi/vpn_intro.py
 msgid "Connected"
@@ -1512,12 +1814,26 @@ msgid "Create a free Proton account (5 countries, 1 device)"
 msgstr "Crea un compte gratuït de Proton (5 països, 1 dispositiu)"
 
 #: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "Disconnect the VPN {name}"
+msgstr "Desconnectar la VPN {name}"
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "Disconnect {name}"
+msgstr "Desconnectar {name}"
+
+#: src/gloxi/vpn_intro.py
 msgid "Gloxi checks whether a VPN protects this computer"
 msgstr "Gloxi comprova si una VPN protegix este ordinador"
 
 #: src/gloxi/vpn_intro.py
 msgid "Gloxi checks whether the VPN is connected"
 msgstr "Gloxi comprova si la VPN està connectada"
+
+#: src/gloxi/vpn_intro.py
+msgid "Gloxi checks which VPNs can be connected"
+msgstr "Gloxi comprova quines VPN es poden connectar"
 
 #: src/gloxi/vpn_intro.py
 msgid "I am opening Proton's sign-up page. You can create the account with a Proton address, without another email. Then sign in in the Proton VPN app that I open next, press Connect and tell me when it is connected."
@@ -1533,8 +1849,18 @@ msgstr "Obri l'aplicació Proton VPN. Inicia-hi la sessió, no ací: jo no veig 
 
 #: src/gloxi/vpn_intro.py
 #, python-brace-format
+msgid "I asked for the connection, but {name} is not connected yet. Wait a few seconds and type /vpn to check."
+msgstr "He demanat la connexió, però {name} encara no està connectada. Espera uns segons i escriu /vpn per a comprovar-ho."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
 msgid "I could not continue: {why}. We can go on later: type /vpn."
 msgstr "No he pogut continuar: {why}. Podem seguir més tard: escriu /vpn."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "I could not do that: {why}."
+msgstr "No he pogut fer-ho: {why}."
 
 #: src/gloxi/vpn_intro.py
 msgid "I do not see a VPN connection yet. Press Connect in the app, wait a few seconds and tell me again."
@@ -1545,12 +1871,20 @@ msgid "I have a Mullvad account number or code"
 msgstr "Tinc un número de compte o un codi de Mullvad"
 
 #: src/gloxi/vpn_intro.py
+msgid "Nothing"
+msgstr "Res"
+
+#: src/gloxi/vpn_intro.py
 msgid "One more step in the Mullvad app: in its settings turn on “Auto-connect”, so the VPN comes up by itself."
 msgstr "Un pas més en l'aplicació Mullvad: en la configuració, activa «Auto-connect» (connexió automàtica) perquè la VPN s'active sola."
 
 #: src/gloxi/vpn_intro.py
 msgid "One more step in the Proton VPN app: in its settings turn on “Connect at startup”, so the VPN comes up by itself."
 msgstr "Un pas més en l'aplicació Proton VPN: en la configuració, activa «Connect at startup» (connecta en iniciar) perquè la VPN s'active sola."
+
+#: src/gloxi/vpn_intro.py
+msgid "Set up another VPN"
+msgstr "Configurar una altra VPN"
 
 #: src/gloxi/vpn_intro.py
 msgid "Sign in to Proton VPN"
@@ -1563,6 +1897,33 @@ msgstr "Inicia Mullvad VPN i mantén-ne el servei actiu després de reiniciar"
 #: src/gloxi/vpn_intro.py
 msgid "The VPN is connected. Shall I turn on the kill switch? Then nothing leaves this computer outside the VPN: if the VPN drops, the internet stops until it is back. Turning it off later always asks you first."
 msgstr "La VPN està connectada. Active l'interruptor d'emergència? Així res no ix d'este ordinador fora de la VPN: si la VPN cau, internet s'atura fins que torne. Per a desactivar-lo més tard sempre t'ho preguntaré abans."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "The VPN {name} is connected."
+msgstr "La VPN {name} està connectada."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "The VPN {name} is disconnected."
+msgstr "La VPN {name} està desconnectada."
+
+#: src/gloxi/vpn_intro.py
+msgid "The kill switch is off."
+msgstr "L'interruptor d'emergència està apagat."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "The kill switch is on and blocks a new connection to {name}. Ask me to turn the kill switch off first, then connect again, or connect from the Mullvad app."
+msgstr "L'interruptor d'emergència està encés i bloqueja una connexió nova a {name}. Demana'm que l'apague primer i torna a connectar, o connecta des de l'aplicació Mullvad."
+
+#: src/gloxi/vpn_intro.py
+msgid "The kill switch is on, but there is no VPN on this computer that I can connect. Add one in the Proton VPN or Mullvad app, or as a WireGuard connection in the network settings, and type /vpn again."
+msgstr "L'interruptor d'emergència està encés, però en este ordinador no hi ha cap VPN que puga connectar. Afig-ne una a l'aplicació Proton VPN o Mullvad, o com a connexió WireGuard a la configuració de xarxa, i torna a escriure /vpn."
+
+#: src/gloxi/vpn_intro.py
+msgid "The kill switch is on, so the internet stays blocked until a VPN is connected again. To use the internet without a VPN, ask me to turn the kill switch off."
+msgstr "L'interruptor d'emergència està encés, així que internet continua bloquejat fins que una VPN es torne a connectar. Per a fer servir internet sense VPN, demana'm que apague l'interruptor d'emergència."
 
 #: src/gloxi/vpn_intro.py
 msgid "The kill switch is on."
@@ -1591,3 +1952,13 @@ msgstr "Ho vas triar en instal·lar Vilna."
 #: src/gloxi/vpn_intro.py
 msgid "Your connection is already protected: Vilna encrypts DNS, so the network you are on does not see which sites you look up. Do you want even more protection with a VPN? It also hides the rest of your traffic from that network (a cafe, a hotel) and your address from websites. The VPN provider sees where you go, so I only suggest proven ones."
 msgstr "La teua connexió ja està protegida: Vilna xifra el DNS, així que la xarxa en què estàs no veu quins llocs cerques. Vols encara més protecció amb una VPN? També amaga la resta del teu trànsit a esta xarxa (una cafeteria, un hotel) i la teua adreça als llocs web. El proveïdor de la VPN veu on vas, per això només et propose proveïdors de confiança provada."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "{name}: connected"
+msgstr "{name}: connectada"
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "{name}: not connected"
+msgstr "{name}: no connectada"

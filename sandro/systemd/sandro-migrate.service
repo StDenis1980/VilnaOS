@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Once, after the rename Herkos -> Sandro: move the old state of the
+# system Sandro to its new place before sandrod starts (sandro-migrate).
+# sandrod.service pulls it in; on a new computer it is skipped.
+[Unit]
+Description=Move Sandro's state from its old name Herkos
+Before=sandrod.service
+After=systemd-sysusers.service
+RequiresMountsFor=/var/lib
+ConditionPathIsDirectory=/var/lib/herkos
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/sandro/sandro-migrate

@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The reminders tool for the person with uid %i, started by the
+# system Sandro (50-sandro.rules). It runs as the person and keeps their reminders (a small file in its own state
+# folder). It has no network and no session bus.
+[Unit]
+Description=Reminders tool of Sandro for uid %i
+ConditionPathExists=/run/sandro-tools/%i/reminders.sock
+
+[Service]
+Type=simple
+User=%i
+Environment=XDG_RUNTIME_DIR=/run/user/%i
+ExecStart=/usr/bin/vilna-mcp-reminders --file /var/lib/vilna-mcp-reminders/%i/reminders.json
+StandardInput=file:/run/sandro-tools/%i/reminders.sock
+StandardOutput=file:/run/sandro-tools/%i/reminders.sock
+StandardError=journal
+# The tool stops when sandrod closes the connection; no restarts behind its back.
+Restart=no
+
+# Sandbox: no network. The one folder it writes is its own state folder, which
+# holds the reminders; the notifier of the person's session (vilna-reminders
+# .service) reads and clears the same file.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+StateDirectory=vilna-mcp-reminders/%i
+StateDirectoryMode=0700
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources

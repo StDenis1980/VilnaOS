@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The Herkos screen on a display: nothing is confirmed until the person did all of it.
+"""The Sandro screen on a display: nothing is confirmed until the person did all of it.
 
 Needs GTK 4, libadwaita and a display (Xvfb is enough); skipped without them.
 """

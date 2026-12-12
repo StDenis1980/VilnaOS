@@ -2,3 +2,4 @@
 # carry <meta name="robots" content="noindex"> instead.
 User-agent: *
 Allow: /
+Sitemap: https://vilnaos.com/sitemap.xml

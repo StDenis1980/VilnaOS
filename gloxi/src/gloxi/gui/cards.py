@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Action cards: what Gloxi did through Herkos, as a card in the conversation.
+"""Action cards: what Gloxi did through Sandro, as a card in the conversation.
 
 A card is plain data (``ToolOutcome.card()``), so the system service gloxid
 can send it to the window as JSON. This module turns it into what the
@@ -14,7 +14,7 @@ from gettext import gettext as _
 
 from gloxi.i18n import N_
 
-# What Keros found, by rule id (herkos.keros and herkos-core keros.rs use the
+# What Keros found, by rule id (sandro.keros and sandro-core keros.rs use the
 # same ids), as the person reads it. An unknown rule shows its English text.
 KEROS_RULES = {
     "override": N_("It asks Gloxi to ignore its instructions."),
@@ -26,7 +26,7 @@ KEROS_RULES = {
     "model": N_("The check on this computer found text addressed to Gloxi."),
 }
 
-# What Keros found, by rule id (herkos.keros and herkos-core keros.rs use the
+# What Keros found, by rule id (sandro.keros and sandro-core keros.rs use the
 # same ids), as the person reads it. An unknown rule shows its English text.
 KEROS_RULES = {
     "override": N_("It asks Gloxi to ignore its instructions."),
@@ -50,11 +50,22 @@ class CardView:
     target: str
     detail: str  # why it was denied or failed
     warnings: tuple[str, ...]  # Keros findings on the content
+    files: tuple[str, ...] = ()  # found files the card offers to open (search)
 
 
 def _text(value: object) -> str:
     text = value if isinstance(value, str) else ""
     return text if len(text) <= MAX_FIELD else text[: MAX_FIELD - 1] + "…"
+
+
+# What Sandro says in English when it answers a call (its protocol messages); the
+# card shows these in the interface language.
+SANDRO_SAYS = {"the user said no": N_("You said no")}
+
+
+def _said(message: object) -> str:
+    text = _text(message)
+    return _(SANDRO_SAYS[text]) if text in SANDRO_SAYS else text
 
 
 def _warnings(descriptions: object, rules: object) -> tuple[str, ...]:
@@ -75,6 +86,13 @@ def _warnings(descriptions: object, rules: object) -> tuple[str, ...]:
     return tuple(out[:5])
 
 
+def _files(value: object) -> tuple[str, ...]:
+    """Absolute paths only, at most three; anything else is not offered."""
+    items = value if isinstance(value, list) else []
+    paths = [p for p in items if isinstance(p, str) and p.startswith("/") and "\x00" not in p]
+    return tuple(paths[:3])
+
+
 def card_view(card: object) -> CardView:
     """What to show for a card; anything malformed is shown as a failure."""
     data = card if isinstance(card, dict) else {}
@@ -84,21 +102,28 @@ def card_view(card: object) -> CardView:
     program, operation = _text(data.get("program")), _text(data.get("operation"))
     title = f"{program}: {operation}" if program and operation else program or operation
     warnings = _warnings(data.get("warnings"), data.get("rules"))
+    if status == "done":
+        from gloxi.open_meteo_source import detail_with_credit
+
+        detail = detail_with_credit(data)
+    else:
+        detail = _said(data.get("message"))
     return CardView(
         status=status,
         status_label=_(STATUSES[status]),
         title=title or _("Action"),
         target=_text(data.get("target")),
-        detail="" if status == "done" else _text(data.get("message")),
+        detail=detail,
         warnings=warnings,
+        files=_files(data.get("files")) if status == "done" else (),
     )
 
 
 # The empty panel's starts (brief 10.4): things Gloxi can do with its own tools.
 STARTERS = (
-    N_("Tidy up Downloads"),
     N_("What do I have today?"),
-    N_("Turn on the dark theme"),
+    N_("What's new in my mail?"),
+    N_("Set up a VPN"),
 )
 
 

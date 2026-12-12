@@ -4,14 +4,14 @@
 The plan is the one result of the conversation (installer.md, section 4) and
 of the classic wizard alike. Gloxi only fills it; a deterministic engine
 installs only a plan that this validator passed and that the person
-confirmed on the Herkos screen (section 1).
+confirmed on the Sandro screen (section 1).
 
 Three kinds of fields:
 
 - **Gloxi may set** them through the MCP server (``SETTERS``): languages,
   keyboards, network, disk, encryption method, account names, time.
 - **Only the person** sets them, in the installer's own protected fields or
-  on the Herkos screen, never through the model: the markers that a secret
+  on the Sandro screen, never through the model: the markers that a secret
   was entered (``network.secret``, ``user.password``,
   ``disk.encryption.passphrase``, ``disk.encryption.pin``),
   ``disk.encryption.recovery_key_acknowledged``,
@@ -118,7 +118,7 @@ RESERVED_USERS = frozenset(
         "polkitd",
         "gdm",
         "vilna-llm",
-        "herkos",
+        "sandro",
         "admin",
         "live",
         "linux",
@@ -208,7 +208,7 @@ def _strings(value: Any, name: str, pattern: re.Pattern[str], *, most: int = 8) 
 
 
 def _unconfirm(plan: dict[str, Any]) -> None:
-    # Any change after the Herkos screen means the person must look again.
+    # Any change after the Sandro screen means the person must look again.
     plan["confirmed_by_user"] = False
 
 
@@ -434,7 +434,7 @@ SETTERS: dict[str, Callable[..., dict[str, Any]]] = {
 }
 
 
-# --- what only the person sets (installer window, Herkos screen) ---------------
+# --- what only the person sets (installer window, Sandro screen) ---------------
 
 SECRET_FIELDS = {
     "network": ("network", "secret"),
@@ -533,7 +533,7 @@ def validate(plan: Any, survey: dict[str, Any], *, stage: str = "alpha") -> dict
     Returns ``valid`` (nothing blocks installing), ``problems`` (what blocks
     it), ``warnings``, ``missing`` (steps not decided yet: the conversation
     uses them) and ``changes``: every partition that is erased, kept, shrunk
-    or created, one line each, for the Herkos confirmation screen.
+    or created, one line each, for the Sandro confirmation screen.
     """
     r = _Report()
     if not isinstance(plan, dict):

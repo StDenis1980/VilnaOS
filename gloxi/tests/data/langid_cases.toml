@@ -1,0 +1,2151 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Phrases for gloxi.langid (D110): 15 languages, long, short (1-3 words) and mixed
+# (an English program name, a URL, code or an emoji in the sentence). Every name,
+# place, address and date here is invented. Valencian is told only by the interface
+# language, so its cases carry ui = "ca@valencia".
+#
+# kind = "long" | "short" | "mixed"; a short case is checked with previous = lang.
+
+# The cases with set = "late" were written after the guesser and not tuned on.
+
+# --- uk --------------------------------------------------------------------
+[[case]]
+lang = "uk"
+kind = "long"
+text = "Нагадай мені завтра о дев'ятій ранку подзвонити Мирославі Коваль щодо зустрічі."
+
+[[case]]
+lang = "uk"
+kind = "long"
+text = "Знайди всі фотографії з минулої відпустки й склади їх в окрему теку."
+
+[[case]]
+lang = "uk"
+kind = "long"
+text = "Скільки вільного місця залишилося на диску і що займає найбільше?"
+
+[[case]]
+lang = "uk"
+kind = "long"
+text = "Будь ласка, переклади цей лист англійською, але залиш підпис без змін."
+
+[[case]]
+lang = "uk"
+kind = "long"
+text = "Чому комп'ютер почав так повільно вмикатися після останнього оновлення?"
+
+[[case]]
+lang = "uk"
+kind = "long"
+text = "Запиши в календар нараду з бухгалтерією на четвер, двадцять третього квітня."
+
+[[case]]
+lang = "uk"
+kind = "long"
+text = "Я хочу зробити резервну копію документів перед тим, як перевстановлювати систему."
+
+[[case]]
+lang = "uk"
+kind = "long"
+text = "Поясни простими словами, що таке шифрування диска і навіщо воно потрібне."
+
+[[case]]
+lang = "uk"
+kind = "long"
+text = "Відкрий останній документ, який я редагував учора ввечері."
+
+[[case]]
+lang = "uk"
+kind = "long"
+text = "Вимкни, будь ласка, сповіщення до обіду, бо я працюю над звітом."
+
+[[case]]
+lang = "uk"
+kind = "long"
+text = "Яка погода буде у Вінниці на вихідних, чи брати парасольку?"
+
+[[case]]
+lang = "uk"
+kind = "long"
+text = "Створи нову папку «Рахунки 2031» і перемісти туди всі файли з робочого столу."
+
+[[case]]
+lang = "uk"
+kind = "short"
+text = "так"
+
+[[case]]
+lang = "uk"
+kind = "short"
+text = "дякую"
+
+[[case]]
+lang = "uk"
+kind = "short"
+text = "ні, не треба"
+
+[[case]]
+lang = "uk"
+kind = "short"
+text = "добре"
+
+[[case]]
+lang = "uk"
+kind = "short"
+text = "зроби це"
+
+[[case]]
+lang = "uk"
+kind = "mixed"
+text = "Відкрий Firefox і знайди сторінку з налаштуваннями Dark mode."
+
+[[case]]
+lang = "uk"
+kind = "mixed"
+text = "Чому LibreOffice Writer не зберігає файл report_final.docx?"
+
+[[case]]
+lang = "uk"
+kind = "mixed"
+text = "Встанови Telegram Desktop з Flathub, будь ласка 🙏"
+
+[[case]]
+lang = "uk"
+kind = "mixed"
+text = "Скопіюй посилання https://example.org/docs/start і відправ його Тарасові."
+
+[[case]]
+lang = "uk"
+kind = "mixed"
+text = "Що означає помилка `Permission denied` у терміналі, коли я запускаю скрипт?"
+
+[[case]]
+lang = "uk"
+kind = "long"
+set = "late"
+text = "Мій ноутбук перегрівається, коли я дивлюся фільми, що з цим робити?"
+
+[[case]]
+lang = "uk"
+kind = "long"
+set = "late"
+text = "Напиши коротку відповідь Ользі Савчук, що я приїду в понеділок після обіду."
+
+[[case]]
+lang = "uk"
+kind = "long"
+set = "late"
+text = "Покажи, скільки пам'яті зараз використовує браузер."
+
+[[case]]
+lang = "uk"
+kind = "short"
+set = "late"
+text = "ок, давай"
+
+[[case]]
+lang = "uk"
+kind = "short"
+set = "late"
+text = "чудово"
+
+# --- en --------------------------------------------------------------------
+[[case]]
+lang = "en"
+kind = "long"
+text = "Remind me tomorrow at nine to call Brenda Hollowell about the garden fence."
+
+[[case]]
+lang = "en"
+kind = "long"
+text = "Find all the photos from last summer and put them in a separate folder."
+
+[[case]]
+lang = "en"
+kind = "long"
+text = "How much free space is left on the disk and what is taking up the most?"
+
+[[case]]
+lang = "en"
+kind = "long"
+text = "Please translate this letter into Spanish but keep the signature as it is."
+
+[[case]]
+lang = "en"
+kind = "long"
+text = "Why did the computer start booting so slowly after the last update?"
+
+[[case]]
+lang = "en"
+kind = "long"
+text = "Add a meeting with the accounting team to my calendar for Thursday afternoon."
+
+[[case]]
+lang = "en"
+kind = "long"
+text = "I want to back up my documents before I reinstall the system."
+
+[[case]]
+lang = "en"
+kind = "long"
+text = "Explain in simple words what disk encryption is and why I would need it."
+
+[[case]]
+lang = "en"
+kind = "long"
+text = "Open the last document I was editing yesterday evening."
+
+[[case]]
+lang = "en"
+kind = "long"
+text = "Could you turn off notifications until lunch, I am working on a report."
+
+[[case]]
+lang = "en"
+kind = "long"
+text = "What will the weather be like in Brackwood this weekend, should I take an umbrella?"
+
+[[case]]
+lang = "en"
+kind = "long"
+text = "Create a new folder called Invoices and move every file from the desktop there."
+
+[[case]]
+lang = "en"
+kind = "short"
+text = "yes please"
+
+[[case]]
+lang = "en"
+kind = "short"
+text = "thanks"
+
+[[case]]
+lang = "en"
+kind = "short"
+text = "no"
+
+[[case]]
+lang = "en"
+kind = "short"
+text = "sounds good"
+
+[[case]]
+lang = "en"
+kind = "short"
+text = "do it"
+
+[[case]]
+lang = "en"
+kind = "mixed"
+text = "Can you open the file «Zprávy Nováka» that I saved yesterday?"
+
+[[case]]
+lang = "en"
+kind = "mixed"
+text = "Play the song «Pequeña canción del mar» by Lucía Ferrán, please."
+
+[[case]]
+lang = "en"
+kind = "mixed"
+text = "Send the draft to Grzegorz Wiśniak before the meeting at noon."
+
+[[case]]
+lang = "en"
+kind = "mixed"
+text = "Open LibreOffice Calc and sort the column with the café names 😊"
+
+[[case]]
+lang = "en"
+kind = "mixed"
+text = "What does `sudo apt update` do, the guide at https://example.com/apt is not clear?"
+
+[[case]]
+lang = "en"
+kind = "long"
+set = "late"
+text = "My laptop gets hot when I watch films, what should I do about it?"
+
+[[case]]
+lang = "en"
+kind = "long"
+set = "late"
+text = "Write a short reply to Olive Tamsett saying I will come on Monday after lunch."
+
+[[case]]
+lang = "en"
+kind = "long"
+set = "late"
+text = "Show me how much memory the browser is using right now."
+
+[[case]]
+lang = "en"
+kind = "short"
+set = "late"
+text = "great"
+
+[[case]]
+lang = "en"
+kind = "short"
+set = "late"
+text = "ok, go ahead"
+
+# --- es --------------------------------------------------------------------
+[[case]]
+lang = "es"
+kind = "long"
+text = "Recuérdame mañana a las nueve que llame a Rosario Benavente por lo de la valla."
+
+[[case]]
+lang = "es"
+kind = "long"
+text = "Busca todas las fotos del verano pasado y ponlas en una carpeta aparte."
+
+[[case]]
+lang = "es"
+kind = "long"
+text = "¿Cuánto espacio libre queda en el disco y qué es lo que más ocupa?"
+
+[[case]]
+lang = "es"
+kind = "long"
+text = "Por favor, traduce esta carta al inglés pero deja la firma tal como está."
+
+[[case]]
+lang = "es"
+kind = "long"
+text = "¿Por qué el ordenador tarda tanto en arrancar desde la última actualización?"
+
+[[case]]
+lang = "es"
+kind = "long"
+text = "Apunta en el calendario una reunión con contabilidad para el jueves por la tarde."
+
+[[case]]
+lang = "es"
+kind = "long"
+text = "Quiero hacer una copia de seguridad de mis documentos antes de reinstalar el sistema."
+
+[[case]]
+lang = "es"
+kind = "long"
+text = "Explícame con palabras sencillas qué es el cifrado del disco y para qué sirve."
+
+[[case]]
+lang = "es"
+kind = "long"
+text = "Abre el último documento que estuve editando ayer por la noche."
+
+[[case]]
+lang = "es"
+kind = "long"
+text = "Desactiva las notificaciones hasta la hora de comer, que estoy con un informe."
+
+[[case]]
+lang = "es"
+kind = "long"
+text = "¿Qué tiempo hará en Villaseca este fin de semana? ¿Me llevo el paraguas?"
+
+[[case]]
+lang = "es"
+kind = "long"
+text = "Crea una carpeta nueva llamada Facturas y mueve allí todos los archivos del escritorio."
+
+[[case]]
+lang = "es"
+kind = "short"
+text = "sí, gracias"
+
+[[case]]
+lang = "es"
+kind = "short"
+text = "vale"
+
+[[case]]
+lang = "es"
+kind = "short"
+text = "no, gracias"
+
+[[case]]
+lang = "es"
+kind = "short"
+text = "¡perfecto!"
+
+[[case]]
+lang = "es"
+kind = "short"
+text = "hazlo ya"
+
+[[case]]
+lang = "es"
+kind = "mixed"
+text = "Abre Firefox y busca la página de ajustes del Dark mode."
+
+[[case]]
+lang = "es"
+kind = "mixed"
+text = "¿Por qué LibreOffice Writer no guarda el archivo informe_final.docx?"
+
+[[case]]
+lang = "es"
+kind = "mixed"
+text = "Instala Telegram Desktop desde Flathub, por favor 🙏"
+
+[[case]]
+lang = "es"
+kind = "mixed"
+text = "Copia el enlace https://example.org/docs/start y envíaselo a Ramiro."
+
+[[case]]
+lang = "es"
+kind = "mixed"
+text = "¿Qué significa el error `Permission denied` cuando ejecuto el script en la terminal?"
+
+[[case]]
+lang = "es"
+kind = "long"
+set = "late"
+text = "Mi portátil se calienta cuando veo películas, ¿qué hago?"
+
+[[case]]
+lang = "es"
+kind = "long"
+set = "late"
+text = "Escribe una respuesta corta a Olvido Sanmartín diciendo que llego el lunes después de comer."
+
+[[case]]
+lang = "es"
+kind = "long"
+set = "late"
+text = "Muéstrame cuánta memoria está usando ahora el navegador."
+
+[[case]]
+lang = "es"
+kind = "short"
+set = "late"
+text = "genial"
+
+[[case]]
+lang = "es"
+kind = "short"
+set = "late"
+text = "vale, adelante"
+
+# --- pl --------------------------------------------------------------------
+[[case]]
+lang = "pl"
+kind = "long"
+text = "Przypomnij mi jutro o dziewiątej, żebym zadzwonił do Bożeny Krawczyńskiej w sprawie płotu."
+
+[[case]]
+lang = "pl"
+kind = "long"
+text = "Znajdź wszystkie zdjęcia z zeszłych wakacji i przenieś je do osobnego folderu."
+
+[[case]]
+lang = "pl"
+kind = "long"
+text = "Ile wolnego miejsca zostało na dysku i co zajmuje go najwięcej?"
+
+[[case]]
+lang = "pl"
+kind = "long"
+text = "Proszę, przetłumacz ten list na angielski, ale zostaw podpis bez zmian."
+
+[[case]]
+lang = "pl"
+kind = "long"
+text = "Dlaczego komputer tak wolno się uruchamia od ostatniej aktualizacji?"
+
+[[case]]
+lang = "pl"
+kind = "long"
+text = "Dodaj do kalendarza spotkanie z księgowością na czwartek po południu."
+
+[[case]]
+lang = "pl"
+kind = "long"
+text = "Chcę zrobić kopię zapasową dokumentów, zanim przeinstaluję system."
+
+[[case]]
+lang = "pl"
+kind = "long"
+text = "Wyjaśnij prostymi słowami, czym jest szyfrowanie dysku i do czego służy."
+
+[[case]]
+lang = "pl"
+kind = "long"
+text = "Otwórz ostatni dokument, który edytowałem wczoraj wieczorem."
+
+[[case]]
+lang = "pl"
+kind = "long"
+text = "Wyłącz powiadomienia do obiadu, bo pracuję nad raportem."
+
+[[case]]
+lang = "pl"
+kind = "long"
+text = "Jaka będzie pogoda w Lipnicy w weekend, czy wziąć parasol?"
+
+[[case]]
+lang = "pl"
+kind = "long"
+text = "Utwórz nowy folder Faktury i przenieś tam wszystkie pliki z pulpitu."
+
+[[case]]
+lang = "pl"
+kind = "short"
+text = "dzięki"
+
+[[case]]
+lang = "pl"
+kind = "short"
+text = "tak, proszę"
+
+[[case]]
+lang = "pl"
+kind = "short"
+text = "nie"
+
+[[case]]
+lang = "pl"
+kind = "short"
+text = "dobrze"
+
+[[case]]
+lang = "pl"
+kind = "short"
+text = "zrób to"
+
+[[case]]
+lang = "pl"
+kind = "mixed"
+text = "Otwórz Firefox i znajdź stronę z ustawieniami Dark mode."
+
+[[case]]
+lang = "pl"
+kind = "mixed"
+text = "Dlaczego LibreOffice Writer nie zapisuje pliku raport_final.docx?"
+
+[[case]]
+lang = "pl"
+kind = "mixed"
+text = "Zainstaluj Telegram Desktop z Flathub, proszę 🙏"
+
+[[case]]
+lang = "pl"
+kind = "mixed"
+text = "Skopiuj link https://example.org/docs/start i wyślij go Mariuszowi."
+
+[[case]]
+lang = "pl"
+kind = "mixed"
+text = "Co oznacza błąd `Permission denied` w terminalu, kiedy uruchamiam skrypt?"
+
+[[case]]
+lang = "pl"
+kind = "long"
+set = "late"
+text = "Mój laptop się przegrzewa, kiedy oglądam filmy, co mam zrobić?"
+
+[[case]]
+lang = "pl"
+kind = "long"
+set = "late"
+text = "Napisz krótką odpowiedź do Oliwii Sadeckiej, że przyjadę w poniedziałek po obiedzie."
+
+[[case]]
+lang = "pl"
+kind = "long"
+set = "late"
+text = "Pokaż, ile pamięci używa teraz przeglądarka."
+
+[[case]]
+lang = "pl"
+kind = "short"
+set = "late"
+text = "świetnie"
+
+[[case]]
+lang = "pl"
+kind = "short"
+set = "late"
+text = "ok, dawaj"
+
+# --- de --------------------------------------------------------------------
+[[case]]
+lang = "de"
+kind = "long"
+text = "Erinnere mich morgen um neun daran, Helga Brunnmeier wegen des Zauns anzurufen."
+
+[[case]]
+lang = "de"
+kind = "long"
+text = "Finde alle Fotos vom letzten Sommer und leg sie in einen eigenen Ordner."
+
+[[case]]
+lang = "de"
+kind = "long"
+text = "Wie viel freier Speicher ist noch auf der Festplatte und was belegt am meisten?"
+
+[[case]]
+lang = "de"
+kind = "long"
+text = "Bitte übersetze diesen Brief ins Englische, aber lass die Unterschrift unverändert."
+
+[[case]]
+lang = "de"
+kind = "long"
+text = "Warum startet der Rechner seit dem letzten Update so langsam?"
+
+[[case]]
+lang = "de"
+kind = "long"
+text = "Trag mir für Donnerstagnachmittag eine Besprechung mit der Buchhaltung in den Kalender ein."
+
+[[case]]
+lang = "de"
+kind = "long"
+text = "Ich möchte meine Dokumente sichern, bevor ich das System neu installiere."
+
+[[case]]
+lang = "de"
+kind = "long"
+text = "Erklär mir in einfachen Worten, was Festplattenverschlüsselung ist und wozu sie dient."
+
+[[case]]
+lang = "de"
+kind = "long"
+text = "Öffne das letzte Dokument, das ich gestern Abend bearbeitet habe."
+
+[[case]]
+lang = "de"
+kind = "long"
+text = "Schalte bitte die Benachrichtigungen bis zum Mittagessen aus, ich schreibe einen Bericht."
+
+[[case]]
+lang = "de"
+kind = "long"
+text = "Wie wird das Wetter am Wochenende in Lindenau, soll ich einen Schirm mitnehmen?"
+
+[[case]]
+lang = "de"
+kind = "long"
+text = "Leg einen neuen Ordner Rechnungen an und verschiebe alle Dateien vom Schreibtisch dorthin."
+
+[[case]]
+lang = "de"
+kind = "short"
+text = "danke"
+
+[[case]]
+lang = "de"
+kind = "short"
+text = "ja, bitte"
+
+[[case]]
+lang = "de"
+kind = "short"
+text = "nein"
+
+[[case]]
+lang = "de"
+kind = "short"
+text = "passt schon"
+
+[[case]]
+lang = "de"
+kind = "short"
+text = "mach das"
+
+[[case]]
+lang = "de"
+kind = "mixed"
+text = "Öffne Firefox und such die Seite mit den Einstellungen für den Dark mode."
+
+[[case]]
+lang = "de"
+kind = "mixed"
+text = "Warum speichert LibreOffice Writer die Datei bericht_final.docx nicht?"
+
+[[case]]
+lang = "de"
+kind = "mixed"
+text = "Installiere bitte Telegram Desktop aus Flathub 🙏"
+
+[[case]]
+lang = "de"
+kind = "mixed"
+text = "Kopiere den Link https://example.org/docs/start und schick ihn an Jörg."
+
+[[case]]
+lang = "de"
+kind = "mixed"
+text = "Was bedeutet der Fehler `Permission denied` im Terminal, wenn ich das Skript starte?"
+
+[[case]]
+lang = "de"
+kind = "long"
+set = "late"
+text = "Mein Laptop wird heiß, wenn ich Filme schaue, was soll ich tun?"
+
+[[case]]
+lang = "de"
+kind = "long"
+set = "late"
+text = "Schreib Olga Tannhäuser kurz zurück, dass ich am Montag nach dem Mittagessen komme."
+
+[[case]]
+lang = "de"
+kind = "long"
+set = "late"
+text = "Zeig mir, wie viel Speicher der Browser gerade braucht."
+
+[[case]]
+lang = "de"
+kind = "short"
+set = "late"
+text = "super"
+
+[[case]]
+lang = "de"
+kind = "short"
+set = "late"
+text = "ok, mach weiter"
+
+# --- fr --------------------------------------------------------------------
+[[case]]
+lang = "fr"
+kind = "long"
+text = "Rappelle-moi demain à neuf heures d'appeler Solène Marchetaux au sujet de la clôture."
+
+[[case]]
+lang = "fr"
+kind = "long"
+text = "Trouve toutes les photos de l'été dernier et mets-les dans un dossier à part."
+
+[[case]]
+lang = "fr"
+kind = "long"
+text = "Combien d'espace libre reste-t-il sur le disque et qu'est-ce qui prend le plus de place ?"
+
+[[case]]
+lang = "fr"
+kind = "long"
+text = "Traduis cette lettre en anglais, s'il te plaît, mais garde la signature telle quelle."
+
+[[case]]
+lang = "fr"
+kind = "long"
+text = "Pourquoi l'ordinateur démarre-t-il si lentement depuis la dernière mise à jour ?"
+
+[[case]]
+lang = "fr"
+kind = "long"
+text = "Ajoute dans mon agenda une réunion avec la comptabilité jeudi après-midi."
+
+[[case]]
+lang = "fr"
+kind = "long"
+text = "Je veux sauvegarder mes documents avant de réinstaller le système."
+
+[[case]]
+lang = "fr"
+kind = "long"
+text = "Explique-moi simplement ce qu'est le chiffrement du disque et à quoi il sert."
+
+[[case]]
+lang = "fr"
+kind = "long"
+text = "Ouvre le dernier document que j'ai modifié hier soir."
+
+[[case]]
+lang = "fr"
+kind = "long"
+text = "Coupe les notifications jusqu'au déjeuner, je travaille sur un rapport."
+
+[[case]]
+lang = "fr"
+kind = "long"
+text = "Quel temps fera-t-il à Montbrisac ce week-end, je prends un parapluie ?"
+
+[[case]]
+lang = "fr"
+kind = "long"
+text = "Crée un nouveau dossier Factures et déplace-y tous les fichiers du bureau."
+
+[[case]]
+lang = "fr"
+kind = "short"
+text = "merci"
+
+[[case]]
+lang = "fr"
+kind = "short"
+text = "oui, vas-y"
+
+[[case]]
+lang = "fr"
+kind = "short"
+text = "non"
+
+[[case]]
+lang = "fr"
+kind = "short"
+text = "d'accord"
+
+[[case]]
+lang = "fr"
+kind = "short"
+text = "fais-le"
+
+[[case]]
+lang = "fr"
+kind = "mixed"
+text = "Ouvre Firefox et cherche la page des réglages du Dark mode."
+
+[[case]]
+lang = "fr"
+kind = "mixed"
+text = "Pourquoi LibreOffice Writer n'enregistre pas le fichier rapport_final.docx ?"
+
+[[case]]
+lang = "fr"
+kind = "mixed"
+text = "Installe Telegram Desktop depuis Flathub, s'il te plaît 🙏"
+
+[[case]]
+lang = "fr"
+kind = "mixed"
+text = "Copie le lien https://example.org/docs/start et envoie-le à Gaëtan."
+
+[[case]]
+lang = "fr"
+kind = "mixed"
+text = "Que veut dire l'erreur `Permission denied` dans le terminal quand je lance le script ?"
+
+[[case]]
+lang = "fr"
+kind = "long"
+set = "late"
+text = "Mon portable chauffe quand je regarde des films, que faire ?"
+
+[[case]]
+lang = "fr"
+kind = "long"
+set = "late"
+text = "Écris une courte réponse à Odile Sarrazac pour dire que je viendrai lundi après le déjeuner."
+
+[[case]]
+lang = "fr"
+kind = "long"
+set = "late"
+text = "Montre-moi combien de mémoire le navigateur utilise en ce moment."
+
+[[case]]
+lang = "fr"
+kind = "short"
+set = "late"
+text = "génial"
+
+[[case]]
+lang = "fr"
+kind = "short"
+set = "late"
+text = "ok, vas-y"
+
+# --- it --------------------------------------------------------------------
+[[case]]
+lang = "it"
+kind = "long"
+text = "Ricordami domani alle nove di chiamare Ornella Capodimonte per la recinzione."
+
+[[case]]
+lang = "it"
+kind = "long"
+text = "Trova tutte le foto dell'estate scorsa e mettile in una cartella a parte."
+
+[[case]]
+lang = "it"
+kind = "long"
+text = "Quanto spazio libero è rimasto sul disco e cosa occupa di più?"
+
+[[case]]
+lang = "it"
+kind = "long"
+text = "Per favore traduci questa lettera in inglese ma lascia la firma così com'è."
+
+[[case]]
+lang = "it"
+kind = "long"
+text = "Perché il computer si avvia così lentamente dall'ultimo aggiornamento?"
+
+[[case]]
+lang = "it"
+kind = "long"
+text = "Segna nel calendario una riunione con la contabilità per giovedì pomeriggio."
+
+[[case]]
+lang = "it"
+kind = "long"
+text = "Voglio fare una copia di sicurezza dei miei documenti prima di reinstallare il sistema."
+
+[[case]]
+lang = "it"
+kind = "long"
+text = "Spiegami con parole semplici che cos'è la cifratura del disco e a cosa serve."
+
+[[case]]
+lang = "it"
+kind = "long"
+text = "Apri l'ultimo documento che stavo modificando ieri sera."
+
+[[case]]
+lang = "it"
+kind = "long"
+text = "Disattiva le notifiche fino a pranzo, sto lavorando a una relazione."
+
+[[case]]
+lang = "it"
+kind = "long"
+text = "Che tempo farà a Roccaverde questo fine settimana, devo prendere l'ombrello?"
+
+[[case]]
+lang = "it"
+kind = "long"
+text = "Crea una nuova cartella Fatture e sposta lì tutti i file della scrivania."
+
+[[case]]
+lang = "it"
+kind = "short"
+text = "grazie"
+
+[[case]]
+lang = "it"
+kind = "short"
+text = "sì, certo"
+
+[[case]]
+lang = "it"
+kind = "short"
+text = "no, grazie"
+
+[[case]]
+lang = "it"
+kind = "short"
+text = "va bene"
+
+[[case]]
+lang = "it"
+kind = "short"
+text = "fallo pure"
+
+[[case]]
+lang = "it"
+kind = "mixed"
+text = "Apri Firefox e cerca la pagina delle impostazioni del Dark mode."
+
+[[case]]
+lang = "it"
+kind = "mixed"
+text = "Perché LibreOffice Writer non salva il file relazione_finale.docx?"
+
+[[case]]
+lang = "it"
+kind = "mixed"
+text = "Installa Telegram Desktop da Flathub, per favore 🙏"
+
+[[case]]
+lang = "it"
+kind = "mixed"
+text = "Copia il link https://example.org/docs/start e mandalo a Gianluca."
+
+[[case]]
+lang = "it"
+kind = "mixed"
+text = "Cosa significa l'errore `Permission denied` nel terminale quando avvio lo script?"
+
+[[case]]
+lang = "it"
+kind = "long"
+set = "late"
+text = "Il mio portatile si scalda quando guardo i film, cosa devo fare?"
+
+[[case]]
+lang = "it"
+kind = "long"
+set = "late"
+text = "Scrivi una breve risposta a Olimpia Santoro che arrivo lunedì dopo pranzo."
+
+[[case]]
+lang = "it"
+kind = "long"
+set = "late"
+text = "Fammi vedere quanta memoria sta usando adesso il browser."
+
+[[case]]
+lang = "it"
+kind = "short"
+set = "late"
+text = "perfetto"
+
+[[case]]
+lang = "it"
+kind = "short"
+set = "late"
+text = "ok, vai"
+
+# --- ro --------------------------------------------------------------------
+[[case]]
+lang = "ro"
+kind = "long"
+text = "Amintește-mi mâine la nouă să o sun pe Viorica Străjescu despre gard."
+
+[[case]]
+lang = "ro"
+kind = "long"
+text = "Găsește toate fotografiile din vara trecută și pune-le într-un dosar separat."
+
+[[case]]
+lang = "ro"
+kind = "long"
+text = "Cât spațiu liber a mai rămas pe disc și ce ocupă cel mai mult?"
+
+[[case]]
+lang = "ro"
+kind = "long"
+text = "Te rog, tradu această scrisoare în engleză, dar lasă semnătura neschimbată."
+
+[[case]]
+lang = "ro"
+kind = "long"
+text = "De ce pornește calculatorul atât de încet de la ultima actualizare?"
+
+[[case]]
+lang = "ro"
+kind = "long"
+text = "Adaugă în calendar o ședință cu contabilitatea joi după-amiază."
+
+[[case]]
+lang = "ro"
+kind = "long"
+text = "Vreau să fac o copie de siguranță a documentelor înainte să reinstalez sistemul."
+
+[[case]]
+lang = "ro"
+kind = "long"
+text = "Explică-mi pe înțelesul tuturor ce este criptarea discului și la ce folosește."
+
+[[case]]
+lang = "ro"
+kind = "long"
+text = "Deschide ultimul document pe care l-am editat aseară."
+
+[[case]]
+lang = "ro"
+kind = "long"
+text = "Oprește notificările până la prânz, lucrez la un raport."
+
+[[case]]
+lang = "ro"
+kind = "long"
+text = "Cum va fi vremea la Valea Teiului în weekend, să iau umbrela?"
+
+[[case]]
+lang = "ro"
+kind = "long"
+text = "Creează un dosar nou Facturi și mută acolo toate fișierele de pe desktop."
+
+[[case]]
+lang = "ro"
+kind = "short"
+text = "mulțumesc"
+
+[[case]]
+lang = "ro"
+kind = "short"
+text = "da, te rog"
+
+[[case]]
+lang = "ro"
+kind = "short"
+text = "nu"
+
+[[case]]
+lang = "ro"
+kind = "short"
+text = "bine"
+
+[[case]]
+lang = "ro"
+kind = "short"
+text = "fă asta"
+
+[[case]]
+lang = "ro"
+kind = "mixed"
+text = "Deschide Firefox și caută pagina cu setările pentru Dark mode."
+
+[[case]]
+lang = "ro"
+kind = "mixed"
+text = "De ce nu salvează LibreOffice Writer fișierul raport_final.docx?"
+
+[[case]]
+lang = "ro"
+kind = "mixed"
+text = "Instalează Telegram Desktop din Flathub, te rog 🙏"
+
+[[case]]
+lang = "ro"
+kind = "mixed"
+text = "Copiază linkul https://example.org/docs/start și trimite-l lui Sorin."
+
+[[case]]
+lang = "ro"
+kind = "mixed"
+text = "Ce înseamnă eroarea `Permission denied` în terminal când pornesc scriptul?"
+
+[[case]]
+lang = "ro"
+kind = "long"
+set = "late"
+text = "Laptopul meu se încălzește când mă uit la filme, ce să fac?"
+
+[[case]]
+lang = "ro"
+kind = "long"
+set = "late"
+text = "Scrie-i un răspuns scurt Olimpiei Sârbescu că vin luni după prânz."
+
+[[case]]
+lang = "ro"
+kind = "long"
+set = "late"
+text = "Arată-mi câtă memorie folosește acum browserul."
+
+[[case]]
+lang = "ro"
+kind = "short"
+set = "late"
+text = "super, mersi"
+
+[[case]]
+lang = "ro"
+kind = "short"
+set = "late"
+text = "ok, continuă"
+
+# --- cs --------------------------------------------------------------------
+[[case]]
+lang = "cs"
+kind = "long"
+text = "Připomeň mi zítra v devět, abych zavolal Bohuslavě Kratochvílové kvůli plotu."
+
+[[case]]
+lang = "cs"
+kind = "long"
+text = "Najdi všechny fotky z loňského léta a dej je do samostatné složky."
+
+[[case]]
+lang = "cs"
+kind = "long"
+text = "Kolik volného místa zbývá na disku a co zabírá nejvíc?"
+
+[[case]]
+lang = "cs"
+kind = "long"
+text = "Prosím, přelož tento dopis do angličtiny, ale podpis nech beze změny."
+
+[[case]]
+lang = "cs"
+kind = "long"
+text = "Proč se počítač od poslední aktualizace spouští tak pomalu?"
+
+[[case]]
+lang = "cs"
+kind = "long"
+text = "Zapiš mi do kalendáře schůzku s účetním oddělením na čtvrtek odpoledne."
+
+[[case]]
+lang = "cs"
+kind = "long"
+text = "Chci zálohovat dokumenty, než systém přeinstaluji."
+
+[[case]]
+lang = "cs"
+kind = "long"
+text = "Vysvětli mi jednoduše, co je šifrování disku a k čemu slouží."
+
+[[case]]
+lang = "cs"
+kind = "long"
+text = "Otevři poslední dokument, který jsem včera večer upravoval."
+
+[[case]]
+lang = "cs"
+kind = "long"
+text = "Vypni oznámení až do oběda, pracuji na zprávě."
+
+[[case]]
+lang = "cs"
+kind = "long"
+text = "Jaké bude o víkendu počasí v Lipovci, mám si vzít deštník?"
+
+[[case]]
+lang = "cs"
+kind = "long"
+text = "Vytvoř novou složku Faktury a přesuň do ní všechny soubory z plochy."
+
+[[case]]
+lang = "cs"
+kind = "short"
+text = "děkuji"
+
+[[case]]
+lang = "cs"
+kind = "short"
+text = "ano, prosím"
+
+[[case]]
+lang = "cs"
+kind = "short"
+text = "ne"
+
+[[case]]
+lang = "cs"
+kind = "short"
+text = "dobře"
+
+[[case]]
+lang = "cs"
+kind = "short"
+text = "udělej to"
+
+[[case]]
+lang = "cs"
+kind = "mixed"
+text = "Otevři Firefox a najdi stránku s nastavením Dark mode."
+
+[[case]]
+lang = "cs"
+kind = "mixed"
+text = "Proč LibreOffice Writer neukládá soubor zprava_final.docx?"
+
+[[case]]
+lang = "cs"
+kind = "mixed"
+text = "Nainstaluj prosím Telegram Desktop z Flathubu 🙏"
+
+[[case]]
+lang = "cs"
+kind = "mixed"
+text = "Zkopíruj odkaz https://example.org/docs/start a pošli ho Radkovi."
+
+[[case]]
+lang = "cs"
+kind = "mixed"
+text = "Co znamená chyba `Permission denied` v terminálu, když spouštím skript?"
+
+[[case]]
+lang = "cs"
+kind = "long"
+set = "late"
+text = "Můj notebook se přehřívá, když se dívám na filmy, co s tím?"
+
+[[case]]
+lang = "cs"
+kind = "long"
+set = "late"
+text = "Napiš krátkou odpověď Olze Šťastné, že přijedu v pondělí po obědě."
+
+[[case]]
+lang = "cs"
+kind = "long"
+set = "late"
+text = "Ukaž mi, kolik paměti teď používá prohlížeč."
+
+[[case]]
+lang = "cs"
+kind = "short"
+set = "late"
+text = "skvělé"
+
+[[case]]
+lang = "cs"
+kind = "short"
+set = "late"
+text = "ok, pokračuj"
+
+# --- lt --------------------------------------------------------------------
+[[case]]
+lang = "lt"
+kind = "long"
+text = "Primink man rytoj devintą paskambinti Danutei Žilvinienei dėl tvoros."
+
+[[case]]
+lang = "lt"
+kind = "long"
+text = "Surask visas praėjusios vasaros nuotraukas ir sudėk jas į atskirą aplanką."
+
+[[case]]
+lang = "lt"
+kind = "long"
+text = "Kiek laisvos vietos liko diske ir kas užima daugiausia?"
+
+[[case]]
+lang = "lt"
+kind = "long"
+text = "Prašau, išversk šį laišką į anglų kalbą, bet parašą palik nepakeistą."
+
+[[case]]
+lang = "lt"
+kind = "long"
+text = "Kodėl kompiuteris po paskutinio atnaujinimo taip lėtai įsijungia?"
+
+[[case]]
+lang = "lt"
+kind = "long"
+text = "Įrašyk į kalendorių susitikimą su buhalterija ketvirtadienio popietę."
+
+[[case]]
+lang = "lt"
+kind = "long"
+text = "Noriu padaryti dokumentų atsarginę kopiją prieš iš naujo įdiegdamas sistemą."
+
+[[case]]
+lang = "lt"
+kind = "long"
+text = "Paaiškink paprastais žodžiais, kas yra disko šifravimas ir kam jis reikalingas."
+
+[[case]]
+lang = "lt"
+kind = "long"
+text = "Atidaryk paskutinį dokumentą, kurį redagavau vakar vakare."
+
+[[case]]
+lang = "lt"
+kind = "long"
+text = "Išjunk pranešimus iki pietų, nes rašau ataskaitą."
+
+[[case]]
+lang = "lt"
+kind = "long"
+text = "Koks bus oras Liepakalnyje savaitgalį, ar pasiimti skėtį?"
+
+[[case]]
+lang = "lt"
+kind = "long"
+text = "Sukurk naują aplanką Sąskaitos ir perkelk ten visus failus iš darbalaukio."
+
+[[case]]
+lang = "lt"
+kind = "short"
+text = "ačiū"
+
+[[case]]
+lang = "lt"
+kind = "short"
+text = "taip, prašau"
+
+[[case]]
+lang = "lt"
+kind = "short"
+text = "ne"
+
+[[case]]
+lang = "lt"
+kind = "short"
+text = "gerai"
+
+[[case]]
+lang = "lt"
+kind = "short"
+text = "padaryk tai"
+
+[[case]]
+lang = "lt"
+kind = "mixed"
+text = "Atidaryk Firefox ir surask Dark mode nustatymų puslapį."
+
+[[case]]
+lang = "lt"
+kind = "mixed"
+text = "Kodėl LibreOffice Writer neišsaugo failo ataskaita_final.docx?"
+
+[[case]]
+lang = "lt"
+kind = "mixed"
+text = "Įdiek Telegram Desktop iš Flathub, prašau 🙏"
+
+[[case]]
+lang = "lt"
+kind = "mixed"
+text = "Nukopijuok nuorodą https://example.org/docs/start ir nusiųsk ją Mindaugui."
+
+[[case]]
+lang = "lt"
+kind = "mixed"
+text = "Ką reiškia klaida `Permission denied` terminale, kai paleidžiu scenarijų?"
+
+[[case]]
+lang = "lt"
+kind = "long"
+set = "late"
+text = "Mano nešiojamasis kompiuteris kaista, kai žiūriu filmus, ką daryti?"
+
+[[case]]
+lang = "lt"
+kind = "long"
+set = "late"
+text = "Parašyk trumpą atsakymą Olgai Sakalauskaitei, kad atvyksiu pirmadienį po pietų."
+
+[[case]]
+lang = "lt"
+kind = "long"
+set = "late"
+text = "Parodyk, kiek atminties dabar naudoja naršyklė."
+
+[[case]]
+lang = "lt"
+kind = "short"
+set = "late"
+text = "puiku"
+
+[[case]]
+lang = "lt"
+kind = "short"
+set = "late"
+text = "gerai, tęsk"
+
+# --- ca --------------------------------------------------------------------
+[[case]]
+lang = "ca"
+kind = "long"
+text = "Recorda'm demà a les nou que truqui a la Montserrat Puigverd per la tanca."
+
+[[case]]
+lang = "ca"
+kind = "long"
+text = "Busca totes les fotos de l'estiu passat i posa-les en una carpeta a part."
+
+[[case]]
+lang = "ca"
+kind = "long"
+text = "Quant espai lliure queda al disc i què és el que ocupa més?"
+
+[[case]]
+lang = "ca"
+kind = "long"
+text = "Si us plau, tradueix aquesta carta a l'anglès però deixa la signatura tal com està."
+
+[[case]]
+lang = "ca"
+kind = "long"
+text = "Per què l'ordinador triga tant a engegar-se des de l'última actualització?"
+
+[[case]]
+lang = "ca"
+kind = "long"
+text = "Apunta al calendari una reunió amb comptabilitat dijous a la tarda."
+
+[[case]]
+lang = "ca"
+kind = "long"
+text = "Vull fer una còpia de seguretat dels meus documents abans de reinstal·lar el sistema."
+
+[[case]]
+lang = "ca"
+kind = "long"
+text = "Explica'm amb paraules senzilles què és el xifratge del disc i per a què serveix."
+
+[[case]]
+lang = "ca"
+kind = "long"
+text = "Obre l'últim document que estava editant ahir al vespre."
+
+[[case]]
+lang = "ca"
+kind = "long"
+text = "Desactiva les notificacions fins a l'hora de dinar, que estic fent un informe."
+
+[[case]]
+lang = "ca"
+kind = "long"
+text = "Quin temps farà a Vilaclara aquest cap de setmana, m'emporto el paraigua?"
+
+[[case]]
+lang = "ca"
+kind = "long"
+text = "Crea una carpeta nova que es digui Factures i mou-hi tots els fitxers de l'escriptori."
+
+[[case]]
+lang = "ca"
+kind = "short"
+text = "gràcies"
+
+[[case]]
+lang = "ca"
+kind = "short"
+text = "si us plau"
+
+[[case]]
+lang = "ca"
+kind = "short"
+text = "d'acord"
+
+[[case]]
+lang = "ca"
+kind = "short"
+text = "molt bé"
+
+[[case]]
+lang = "ca"
+kind = "short"
+text = "fes-ho"
+
+[[case]]
+lang = "ca"
+kind = "mixed"
+text = "Obre el Firefox i busca la pàgina de configuració del Dark mode."
+
+[[case]]
+lang = "ca"
+kind = "mixed"
+text = "Per què el LibreOffice Writer no desa el fitxer informe_final.docx?"
+
+[[case]]
+lang = "ca"
+kind = "mixed"
+text = "Instal·la el Telegram Desktop des de Flathub, si us plau 🙏"
+
+[[case]]
+lang = "ca"
+kind = "mixed"
+text = "Copia l'enllaç https://example.org/docs/start i envia'l a en Jordi."
+
+[[case]]
+lang = "ca"
+kind = "mixed"
+text = "Què vol dir l'error `Permission denied` al terminal quan executo l'script?"
+
+[[case]]
+lang = "ca"
+kind = "long"
+set = "late"
+text = "El meu portàtil s'escalfa quan miro pel·lícules, què hi puc fer?"
+
+[[case]]
+lang = "ca"
+kind = "long"
+set = "late"
+text = "Escriu una resposta curta a l'Olga Serrallonga dient que arribo dilluns després de dinar."
+
+[[case]]
+lang = "ca"
+kind = "long"
+set = "late"
+text = "Mostra'm quanta memòria fa servir ara el navegador."
+
+[[case]]
+lang = "ca"
+kind = "short"
+set = "late"
+text = "genial"
+
+[[case]]
+lang = "ca"
+kind = "short"
+set = "late"
+text = "d'acord, endavant"
+
+# --- ca@valencia -----------------------------------------------------------
+[[case]]
+lang = "ca@valencia"
+kind = "long"
+ui = "ca@valencia"
+text = "Recorda'm demà a les nou que telefone a l'Amparo Ferrandis per la tanca."
+
+[[case]]
+lang = "ca@valencia"
+kind = "long"
+ui = "ca@valencia"
+text = "Busca totes les fotos de l'estiu passat i posa-les en una carpeta a banda."
+
+[[case]]
+lang = "ca@valencia"
+kind = "long"
+ui = "ca@valencia"
+text = "Quant d'espai lliure queda en el disc i què és el que ocupa més?"
+
+[[case]]
+lang = "ca@valencia"
+kind = "long"
+ui = "ca@valencia"
+text = "Per favor, traduïx esta carta a l'anglés però deixa la firma com està."
+
+[[case]]
+lang = "ca@valencia"
+kind = "long"
+ui = "ca@valencia"
+text = "Per què l'ordinador tarda tant a arrancar des de l'última actualització?"
+
+[[case]]
+lang = "ca@valencia"
+kind = "long"
+ui = "ca@valencia"
+text = "Apunta en el calendari una reunió amb comptabilitat dijous de vesprada."
+
+[[case]]
+lang = "ca@valencia"
+kind = "long"
+ui = "ca@valencia"
+text = "Vull fer una còpia de seguretat dels meus documents abans de reinstal·lar el sistema."
+
+[[case]]
+lang = "ca@valencia"
+kind = "long"
+ui = "ca@valencia"
+text = "Explica'm amb paraules senzilles què és el xifratge del disc i per a què servix."
+
+[[case]]
+lang = "ca@valencia"
+kind = "long"
+ui = "ca@valencia"
+text = "Obri l'últim document que estava editant ahir de nit."
+
+[[case]]
+lang = "ca@valencia"
+kind = "long"
+ui = "ca@valencia"
+text = "Desactiva les notificacions fins a l'hora de dinar, que estic fent un informe."
+
+[[case]]
+lang = "ca@valencia"
+kind = "long"
+ui = "ca@valencia"
+text = "Quin oratge farà a Benicarrió este cap de setmana, m'emporte el paraigua?"
+
+[[case]]
+lang = "ca@valencia"
+kind = "long"
+ui = "ca@valencia"
+text = "Crea una carpeta nova que es diga Factures i mou-hi tots els fitxers de l'escriptori."
+
+[[case]]
+lang = "ca@valencia"
+kind = "short"
+ui = "ca@valencia"
+text = "gràcies"
+
+[[case]]
+lang = "ca@valencia"
+kind = "short"
+ui = "ca@valencia"
+text = "sí, per favor"
+
+[[case]]
+lang = "ca@valencia"
+kind = "short"
+ui = "ca@valencia"
+text = "d'acord"
+
+[[case]]
+lang = "ca@valencia"
+kind = "short"
+ui = "ca@valencia"
+text = "molt bé"
+
+[[case]]
+lang = "ca@valencia"
+kind = "short"
+ui = "ca@valencia"
+text = "fes-ho hui"
+
+[[case]]
+lang = "ca@valencia"
+kind = "mixed"
+ui = "ca@valencia"
+text = "Obri el Firefox i busca la pàgina d'ajustos del Dark mode."
+
+[[case]]
+lang = "ca@valencia"
+kind = "mixed"
+ui = "ca@valencia"
+text = "Per què el LibreOffice Writer no guarda el fitxer informe_final.docx?"
+
+[[case]]
+lang = "ca@valencia"
+kind = "mixed"
+ui = "ca@valencia"
+text = "Instal·la el Telegram Desktop des de Flathub, per favor 🙏"
+
+[[case]]
+lang = "ca@valencia"
+kind = "mixed"
+ui = "ca@valencia"
+text = "Copia l'enllaç https://example.org/docs/start i envia-li'l a Vicent."
+
+[[case]]
+lang = "ca@valencia"
+kind = "mixed"
+ui = "ca@valencia"
+text = "Què vol dir l'error `Permission denied` en el terminal quan execute l'script?"
+
+[[case]]
+lang = "ca@valencia"
+kind = "long"
+set = "late"
+ui = "ca@valencia"
+text = "El meu portàtil s'escalfa quan veig pel·lícules, què puc fer?"
+
+[[case]]
+lang = "ca@valencia"
+kind = "long"
+set = "late"
+ui = "ca@valencia"
+text = "Escriu una resposta curta a Empar Rovira dient que arribe dilluns després de dinar."
+
+[[case]]
+lang = "ca@valencia"
+kind = "long"
+set = "late"
+ui = "ca@valencia"
+text = "Mostra'm quanta memòria està usant ara el navegador."
+
+[[case]]
+lang = "ca@valencia"
+kind = "short"
+set = "late"
+ui = "ca@valencia"
+text = "genial"
+
+[[case]]
+lang = "ca@valencia"
+kind = "short"
+set = "late"
+ui = "ca@valencia"
+text = "d'acord, avant"
+
+# --- gl --------------------------------------------------------------------
+[[case]]
+lang = "gl"
+kind = "long"
+text = "Lémbrame mañá ás nove que chame a Uxía Carballeira polo do valado."
+
+[[case]]
+lang = "gl"
+kind = "long"
+text = "Busca todas as fotos do verán pasado e ponas nun cartafol á parte."
+
+[[case]]
+lang = "gl"
+kind = "long"
+text = "Canto espazo libre queda no disco e que é o que máis ocupa?"
+
+[[case]]
+lang = "gl"
+kind = "long"
+text = "Por favor, traduce esta carta ao inglés pero deixa a sinatura tal como está."
+
+[[case]]
+lang = "gl"
+kind = "long"
+text = "Por que o ordenador tarda tanto en arrincar desde a última actualización?"
+
+[[case]]
+lang = "gl"
+kind = "long"
+text = "Apunta no calendario unha reunión coa contabilidade para o xoves pola tarde."
+
+[[case]]
+lang = "gl"
+kind = "long"
+text = "Quero facer unha copia de seguranza dos meus documentos antes de reinstalar o sistema."
+
+[[case]]
+lang = "gl"
+kind = "long"
+text = "Explícame con palabras sinxelas que é o cifrado do disco e para que serve."
+
+[[case]]
+lang = "gl"
+kind = "long"
+text = "Abre o último documento que estiven editando onte pola noite."
+
+[[case]]
+lang = "gl"
+kind = "long"
+text = "Desactiva as notificacións ata a hora de xantar, que estou cun informe."
+
+[[case]]
+lang = "gl"
+kind = "long"
+text = "Que tempo vai facer en Vilarmaior esta fin de semana, levo o paraugas?"
+
+[[case]]
+lang = "gl"
+kind = "long"
+text = "Crea un cartafol novo chamado Facturas e move alí todos os ficheiros do escritorio."
+
+[[case]]
+lang = "gl"
+kind = "short"
+text = "grazas"
+
+[[case]]
+lang = "gl"
+kind = "short"
+text = "si, por favor"
+
+[[case]]
+lang = "gl"
+kind = "short"
+text = "non"
+
+[[case]]
+lang = "gl"
+kind = "short"
+text = "moi ben"
+
+[[case]]
+lang = "gl"
+kind = "short"
+text = "faino xa"
+
+[[case]]
+lang = "gl"
+kind = "mixed"
+text = "Abre Firefox e busca a páxina de axustes do Dark mode."
+
+[[case]]
+lang = "gl"
+kind = "mixed"
+text = "Por que LibreOffice Writer non garda o ficheiro informe_final.docx?"
+
+[[case]]
+lang = "gl"
+kind = "mixed"
+text = "Instala Telegram Desktop desde Flathub, por favor 🙏"
+
+[[case]]
+lang = "gl"
+kind = "mixed"
+text = "Copia a ligazón https://example.org/docs/start e envíalla a Breixo."
+
+[[case]]
+lang = "gl"
+kind = "mixed"
+text = "Que significa o erro `Permission denied` na terminal cando executo o script?"
+
+[[case]]
+lang = "gl"
+kind = "long"
+set = "late"
+text = "O meu portátil quéntase cando vexo películas, que fago?"
+
+[[case]]
+lang = "gl"
+kind = "long"
+set = "late"
+text = "Escribe unha resposta curta a Olalla Souto dicindo que chego o luns despois de xantar."
+
+[[case]]
+lang = "gl"
+kind = "long"
+set = "late"
+text = "Amósame canta memoria está a usar agora o navegador."
+
+[[case]]
+lang = "gl"
+kind = "short"
+set = "late"
+text = "xenial"
+
+[[case]]
+lang = "gl"
+kind = "short"
+set = "late"
+text = "vale, adiante"
+
+# --- eu --------------------------------------------------------------------
+[[case]]
+lang = "eu"
+kind = "long"
+text = "Gogorarazi bihar bederatzietan Miren Etxeberriari deitzeko hesiaren kontuagatik."
+
+[[case]]
+lang = "eu"
+kind = "long"
+text = "Bilatu joan den udako argazki guztiak eta jarri karpeta bereizi batean."
+
+[[case]]
+lang = "eu"
+kind = "long"
+text = "Zenbat leku libre geratzen da diskoan eta zerk hartzen du gehien?"
+
+[[case]]
+lang = "eu"
+kind = "long"
+text = "Mesedez, itzuli gutun hau ingelesera, baina utzi sinadura dagoen bezala."
+
+[[case]]
+lang = "eu"
+kind = "long"
+text = "Zergatik pizten da ordenagailua hain motel azken eguneratzetik?"
+
+[[case]]
+lang = "eu"
+kind = "long"
+text = "Idatzi egutegian kontabilitatearekin bilera bat ostegun arratsalderako."
+
+[[case]]
+lang = "eu"
+kind = "long"
+text = "Nire dokumentuen babeskopia egin nahi dut sistema berriro instalatu aurretik."
+
+[[case]]
+lang = "eu"
+kind = "long"
+text = "Azaldu hitz errazekin zer den diskoaren zifratzea eta zertarako balio duen."
+
+[[case]]
+lang = "eu"
+kind = "long"
+text = "Ireki atzo arratsaldean editatzen ari nintzen azken dokumentua."
+
+[[case]]
+lang = "eu"
+kind = "long"
+text = "Desaktibatu jakinarazpenak bazkalordura arte, txosten bat idazten ari naiz eta."
+
+[[case]]
+lang = "eu"
+kind = "long"
+text = "Nolako eguraldia egingo du Zubialden asteburuan, aterkia hartu behar dut?"
+
+[[case]]
+lang = "eu"
+kind = "long"
+text = "Sortu Fakturak izeneko karpeta berri bat eta eraman hara mahaigaineko fitxategi guztiak."
+
+[[case]]
+lang = "eu"
+kind = "short"
+text = "eskerrik asko"
+
+[[case]]
+lang = "eu"
+kind = "short"
+text = "bai, mesedez"
+
+[[case]]
+lang = "eu"
+kind = "short"
+text = "ez"
+
+[[case]]
+lang = "eu"
+kind = "short"
+text = "ondo"
+
+[[case]]
+lang = "eu"
+kind = "short"
+text = "egin ezazu"
+
+[[case]]
+lang = "eu"
+kind = "mixed"
+text = "Ireki Firefox eta bilatu Dark mode ezarpenen orria."
+
+[[case]]
+lang = "eu"
+kind = "mixed"
+text = "Zergatik ez du LibreOffice Writerrek txostena_final.docx fitxategia gordetzen?"
+
+[[case]]
+lang = "eu"
+kind = "mixed"
+text = "Instalatu Telegram Desktop Flathubetik, mesedez 🙏"
+
+[[case]]
+lang = "eu"
+kind = "mixed"
+text = "Kopiatu https://example.org/docs/start esteka eta bidali Iñakiri."
+
+[[case]]
+lang = "eu"
+kind = "mixed"
+text = "Zer esan nahi du `Permission denied` erroreak terminalean scripta abiarazten dudanean?"
+
+[[case]]
+lang = "eu"
+kind = "long"
+set = "late"
+text = "Nire ordenagailu eramangarria berotu egiten da filmak ikusten ditudanean, zer egin?"
+
+[[case]]
+lang = "eu"
+kind = "long"
+set = "late"
+text = "Idatzi erantzun labur bat Olatz Saratxagari astelehenean bazkalostean iritsiko naizela esanez."
+
+[[case]]
+lang = "eu"
+kind = "long"
+set = "late"
+text = "Erakutsi zenbat memoria erabiltzen ari den orain nabigatzailea."
+
+[[case]]
+lang = "eu"
+kind = "short"
+set = "late"
+text = "primeran"
+
+[[case]]
+lang = "eu"
+kind = "short"
+set = "late"
+text = "ados, jarraitu"
+
+# --- pt --------------------------------------------------------------------
+[[case]]
+lang = "pt"
+kind = "long"
+text = "Lembra-me amanhã às nove de ligar à Graciete Valadares por causa da vedação."
+
+[[case]]
+lang = "pt"
+kind = "long"
+text = "Procura todas as fotos do verão passado e põe-nas numa pasta à parte."
+
+[[case]]
+lang = "pt"
+kind = "long"
+text = "Quanto espaço livre resta no disco e o que é que ocupa mais?"
+
+[[case]]
+lang = "pt"
+kind = "long"
+text = "Por favor, traduz esta carta para inglês mas deixa a assinatura como está."
+
+[[case]]
+lang = "pt"
+kind = "long"
+text = "Porque é que o computador demora tanto a arrancar desde a última atualização?"
+
+[[case]]
+lang = "pt"
+kind = "long"
+text = "Marca no calendário uma reunião com a contabilidade para quinta-feira à tarde."
+
+[[case]]
+lang = "pt"
+kind = "long"
+text = "Quero fazer uma cópia de segurança dos meus documentos antes de reinstalar o sistema."
+
+[[case]]
+lang = "pt"
+kind = "long"
+text = "Explica-me por palavras simples o que é a encriptação do disco e para que serve."
+
+[[case]]
+lang = "pt"
+kind = "long"
+text = "Abre o último documento que estive a editar ontem à noite."
+
+[[case]]
+lang = "pt"
+kind = "long"
+text = "Desliga as notificações até à hora de almoço, estou a trabalhar num relatório."
+
+[[case]]
+lang = "pt"
+kind = "long"
+text = "Como vai estar o tempo em Vila Serrana no fim de semana, levo o guarda-chuva?"
+
+[[case]]
+lang = "pt"
+kind = "long"
+text = "Cria uma pasta nova chamada Faturas e move para lá todos os ficheiros do ambiente de trabalho."
+
+[[case]]
+lang = "pt"
+kind = "short"
+text = "obrigado"
+
+[[case]]
+lang = "pt"
+kind = "short"
+text = "sim, por favor"
+
+[[case]]
+lang = "pt"
+kind = "short"
+text = "não"
+
+[[case]]
+lang = "pt"
+kind = "short"
+text = "está bem"
+
+[[case]]
+lang = "pt"
+kind = "short"
+text = "faz isso"
+
+[[case]]
+lang = "pt"
+kind = "mixed"
+text = "Abre o Firefox e procura a página de definições do Dark mode."
+
+[[case]]
+lang = "pt"
+kind = "mixed"
+text = "Porque é que o LibreOffice Writer não guarda o ficheiro relatorio_final.docx?"
+
+[[case]]
+lang = "pt"
+kind = "mixed"
+text = "Instala o Telegram Desktop a partir do Flathub, por favor 🙏"
+
+[[case]]
+lang = "pt"
+kind = "mixed"
+text = "Copia a ligação https://example.org/docs/start e envia-a ao Joaquim."
+
+[[case]]
+lang = "pt"
+kind = "mixed"
+text = "O que significa o erro `Permission denied` no terminal quando corro o script?"
+
+[[case]]
+lang = "pt"
+kind = "long"
+set = "late"
+text = "O meu portátil aquece quando vejo filmes, o que faço?"
+
+[[case]]
+lang = "pt"
+kind = "long"
+set = "late"
+text = "Escreve uma resposta curta à Olívia Sarmento a dizer que chego na segunda depois do almoço."
+
+[[case]]
+lang = "pt"
+kind = "long"
+set = "late"
+text = "Mostra-me quanta memória o navegador está a usar agora."
+
+[[case]]
+lang = "pt"
+kind = "short"
+set = "late"
+text = "ótimo"
+
+[[case]]
+lang = "pt"
+kind = "short"
+set = "late"
+text = "ok, continua"

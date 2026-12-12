@@ -4,17 +4,14 @@
 from __future__ import annotations
 
 import argparse
-import contextlib
 import sys
 from datetime import datetime
 from pathlib import Path
 
 from gloxi.bench import (
-    AnonPeak,
+    hardware,
     load_tasks,
-    machine_info,
     markdown_report,
-    peak_rss_mb,
     run_task,
     summarise,
     write_results,
@@ -32,14 +29,21 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument(
         "--tasks",
         default="default",
-        help="tasks file, or a built-in set: default (ten languages), uk-quality, voice, "
-        "or mail (read an email, add the event, prepare the answer; through Gloxi's own "
-        "conversation and a stand-in for Herkos)",
+        help="tasks file, or a built-in set: default (ten languages), uk-quality, "
+        'vilna-help (questions about Vilna itself), honesty ("I don\'t know", "I didn\'t do '
+        'it"), weather (use only the function result; invent no weather figures), news '
+        "(retell only the headlines the function returned), voice, mail "
+        "(read an email, add the event, prepare the answer; through "
+        "Gloxi's own conversation and a stand-in for the security layer), agent (a person "
+        "asks for an action in Vilna's programs), dialog (multi-step conversations), or "
+        "translate (gloxi.translate in every language, with and without its glossary), or "
+        "pick (offline: whether the needed function is offered; no model)",
     )
     p.add_argument(
         "--only",
-        help="run only tasks whose id or category contains this; voice and mail: "
-        "languages, e.g. uk,lt",
+        help="run only tasks whose id or category contains this; voice, mail, agent, "
+        "dialog and pick: languages, e.g. uk,lt; pick also accepts an intent id, dialog "
+        "a dialog id",
     )
     p.add_argument("--server-pid", type=int, help="PID of llama-server, to report its peak RAM")
     p.add_argument("--timeout", type=float, default=300, help="seconds per answer")
@@ -47,13 +51,46 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--no-warmup", action="store_true", help="skip the first, untimed request")
     p.add_argument("--json", action="store_true", help="voice: print the results as JSON")
     p.add_argument(
+        "--results-json",
+        action="store_true",
+        help="agent, dialog and mail: also write the common JSON (gloxi.bench.results) next to "
+        "the Markdown, with the time to the first word and the tokens of every message",
+    )
+    p.add_argument(
         "--both", action="store_true", help="mail: also the second way of asking in each language"
+    )
+    p.add_argument(
+        "--all-languages",
+        action="store_true",
+        help="agent: also the other languages of Gloxi, not only uk, en, es, pl, lt and de",
+    )
+    p.add_argument(
+        "--repeat",
+        type=int,
+        default=None,
+        help="run the sets this many times, write each run as results JSON and the "
+        "median / min / max; --tasks may be a comma-separated list",
+    )
+    p.add_argument(
+        "--resume",
+        type=Path,
+        help="skip finished runs in this folder after a crash (also the output folder)",
+    )
+    p.add_argument(
+        "--matrix",
+        type=Path,
+        help="run each row of a matrix.toml: start the server, measure, stop",
     )
     return p
 
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    if args.matrix is not None or args.repeat is not None or args.resume is not None:
+        # New flags, off unless one of them is set.
+        from gloxi.bench import repeat as bench_repeat
+
+        return bench_repeat.cli(args)
     if args.tasks == "voice":
         # ADR 0015, section 7: the voice models, not the language model.
         from gloxi.bench import voice
@@ -70,7 +107,65 @@ def main(argv: list[str] | None = None) -> int:
             if not client.is_available():
                 print(f"gloxi-bench: no model answers at {endpoint.url}", file=sys.stderr)
                 return 1
-            return mail_scenario.main(client, args.out, args.model, args.only, args.both)
+            return mail_scenario.main(
+                client,
+                args.out,
+                args.model,
+                args.only,
+                args.both,
+                args.results_json,
+                server_pid=args.server_pid,
+            )
+    if args.tasks == "translate":
+        # gloxi.translate in every language, with and without its glossary.
+        from gloxi.bench import translate_scenario
+
+        endpoint = ModelEndpoint(url=args.url.rstrip("/"), model=args.model, timeout=args.timeout)
+        with ChatClient(endpoint) as client:
+            if not client.is_available():
+                print(f"gloxi-bench: no model answers at {endpoint.url}", file=sys.stderr)
+                return 1
+            return translate_scenario.main(
+                client, args.out, args.model, args.only, args.results_json
+            )
+    if args.tasks in ("agent", "dialog"):
+        # Through Gloxi's own conversation loop and a stand-in for the security
+        # layer: a person asks for an action (D85), or several in a row (D86).
+        from gloxi.bench import agent_scenario, dialog_scenario
+
+        endpoint = ModelEndpoint(url=args.url.rstrip("/"), model=args.model, timeout=args.timeout)
+        with ChatClient(endpoint) as client:
+            if not client.is_available():
+                print(f"gloxi-bench: no model answers at {endpoint.url}", file=sys.stderr)
+                return 1
+            if args.tasks == "agent":
+                return agent_scenario.main(
+                    client,
+                    args.out,
+                    args.model,
+                    args.only,
+                    args.all_languages,
+                    args.results_json,
+                    server_pid=args.server_pid,
+                )
+            return dialog_scenario.main(
+                client,
+                args.out,
+                args.model,
+                args.only,
+                args.results_json,
+                server_pid=args.server_pid,
+            )
+    if args.tasks == "pick":
+        # Offline: no model. Whether the needed function is among those offered.
+        from gloxi.bench import pick
+
+        argv = ["--out", str(args.out)]
+        if args.only:
+            argv += ["--only", args.only]
+        if args.json:
+            argv.append("--json")
+        return pick.main(argv)
     tasks = load_tasks(args.tasks)
     if args.only:
         tasks = [t for t in tasks if args.only in t.id or args.only in t.category]
@@ -79,8 +174,11 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     endpoint = ModelEndpoint(url=args.url.rstrip("/"), model=args.model, timeout=args.timeout)
-    sampler = AnonPeak(args.server_pid) if args.server_pid else None
-    with ChatClient(endpoint) as client, sampler or contextlib.nullcontext():
+    # Hardware is collected once; a sampler then watches free RAM, the server
+    # process and VRAM once a second. This does not change how Gloxi answers.
+    snapshot = hardware.collect()
+    sampler = hardware.Sampler(args.server_pid)
+    with ChatClient(endpoint) as client, sampler:
         if not client.is_available():
             print(f"gloxi-bench: no model answers at {endpoint.url}", file=sys.stderr)
             return 1
@@ -94,18 +192,18 @@ def main(argv: list[str] | None = None) -> int:
             print(f"[{n}/{len(tasks)}] {task.id}: {mark} ({r.total_s} s)", file=sys.stderr)
             results.append(r)
 
+    vmhwm = hardware.linux_vmhwm_mb(args.server_pid) if args.server_pid else None
     meta = {
         "model": args.model,
         "url": endpoint.url,
         "date": datetime.now().strftime("%Y-%m-%d_%H%M"),
-        **machine_info(),
+        **hardware.for_results_meta(snapshot, sampler, server_peak=vmhwm),
     }
-    if args.server_pid:
-        meta["server_peak_mb"] = peak_rss_mb(args.server_pid)
-        meta["server_anon_peak_mb"] = sampler.peak_mb
     summary = summarise(results)
     report = write_results(args.out, meta, summary, results)
-    print(markdown_report(meta, summary, results))
+    text = hardware.inject_markdown(markdown_report(meta, summary, results), meta)
+    report.write_text(text, encoding="utf-8")
+    print(text)
     print(f"Report: {report}", file=sys.stderr)
     return 0
 

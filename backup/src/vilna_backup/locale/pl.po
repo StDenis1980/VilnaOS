@@ -56,8 +56,8 @@ msgstr "Cały katalog domowy"
 msgid "Chosen by you"
 msgstr "Wybrane przez ciebie"
 
-msgid "Settings, Gloxi, Herkos, passwords"
-msgstr "Ustawienia, Gloxi, Herkos, hasła"
+msgid "Settings, Gloxi, Sandro, passwords"
+msgstr "Ustawienia, Gloxi, Sandro, hasła"
 
 msgid "Also Documents, Desktop and Pictures"
 msgstr "Także Dokumenty, Pulpit i Obrazy"

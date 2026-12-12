@@ -103,14 +103,6 @@ msgstr ""
 "  vilna-backup recover <gdzie są kopie>\n"
 "Następnie: vilna-backup restore --in-place"
 
-#: src/gloxi/backup_intro.py src/gloxi/vpn_intro.py
-msgid "Herkos sent an answer Gloxi does not understand"
-msgstr "Herkos wysłał odpowiedź, której Gloxi nie rozumie"
-
-#: src/gloxi/backup_intro.py src/gloxi/vpn_intro.py
-msgid "Herkos, the permission service, is not available"
-msgstr "Herkos, usługa uprawnień, jest niedostępny"
-
 #: src/gloxi/backup_intro.py
 msgid "How much space are you ready to give to backups?"
 msgstr "Ile miejsca chcesz przeznaczyć na kopie?"
@@ -186,6 +178,14 @@ msgstr "Hasła i konta włączasz tylko ty:"
 msgid "Pictures"
 msgstr "Obrazy"
 
+#: src/gloxi/backup_intro.py src/gloxi/vpn_intro.py
+msgid "Sandro sent an answer Gloxi does not understand"
+msgstr "Sandro wysłał odpowiedź, której Gloxi nie rozumie"
+
+#: src/gloxi/backup_intro.py src/gloxi/vpn_intro.py
+msgid "Sandro, the permission service, is not available"
+msgstr "Sandro, usługa uprawnień, jest niedostępny"
+
 #: src/gloxi/backup_intro.py
 msgid "Set how much space backups may take"
 msgstr "Ustaw, ile miejsca mogą zajmować kopie"
@@ -204,8 +204,8 @@ msgid "Settings are always kept. Which folders to add? Type their numbers, for e
 msgstr "Ustawienia są zawsze zachowywane. Które foldery dodać? Wpisz ich numery, na przykład: 1 3"
 
 #: src/gloxi/backup_intro.py
-msgid "Settings, passwords, Gloxi and Herkos"
-msgstr "Ustawienia, hasła, Gloxi i Herkos"
+msgid "Settings, passwords, Gloxi and Sandro"
+msgstr "Ustawienia, hasła, Gloxi i Sandro"
 
 #: src/gloxi/backup_intro.py
 msgid "Shall I keep backups of your data, so you do not lose it along with the computer?"
@@ -368,8 +368,8 @@ msgid "(interrupted)"
 msgstr "(przerwano)"
 
 #: src/gloxi/cli.py src/gloxi/gui/controller.py
-msgid "Backups need Herkos, and it is not running."
-msgstr "Kopie potrzebują Herkosa, a on nie działa."
+msgid "Backups need Sandro, and it is not running."
+msgstr "Kopie potrzebują usługi Sandro, a ona nie działa."
 
 #: src/gloxi/cli.py
 msgid "Chat with Gloxi."
@@ -429,7 +429,7 @@ msgstr ""
 msgid "No language model answers at {url}, and Gloxi cannot start one here: it will not be able to answer."
 msgstr "Pod adresem {url} nie odpowiada żaden model językowy, a Gloxi nie może go tu uruchomić: nie będzie w stanie odpowiadać."
 
-#: src/gloxi/cli.py src/gloxi/gui/controller.py
+#: src/gloxi/cli.py
 msgid "Not downloaded. Gloxi will ask again next time."
 msgstr "Nie pobrano. Gloxi zapyta ponownie następnym razem."
 
@@ -448,8 +448,13 @@ msgid "Starting {name} on this computer…"
 msgstr "Uruchamianie {name} na tym komputerze…"
 
 #: src/gloxi/cli.py src/gloxi/gui/controller.py
-msgid "The VPN needs Vilna and Herkos, and Herkos is not running."
-msgstr "VPN wymaga systemu Vilna i Herkosa, a Herkos nie działa."
+msgid "The VPN needs Vilna and Sandro, and Sandro is not running."
+msgstr "VPN wymaga systemu Vilna i usługi Sandro, a Sandro nie działa."
+
+#: src/gloxi/cli.py
+#, python-brace-format
+msgid "The internet is slow now ({speed} Mbit/s, measured today), so Gloxi will offer the better model later, on a faster network."
+msgstr "Internet jest teraz wolny ({speed} Mbit/s, zmierzone dzisiaj), więc Gloxi zaproponuje lepszy model później, w szybszej sieci."
 
 #: src/gloxi/cli.py src/gloxi/gui/controller.py
 #, python-brace-format
@@ -633,6 +638,21 @@ msgstr "adres {name}: {problem}"
 #, python-brace-format
 msgid "{path}: [{name}] must be a table"
 msgstr "{path}: [{name}] musi być tabelą"
+
+#: src/gloxi/dropping.py
+#, python-brace-format
+msgid "Gloxi takes up to {n} files at a time, and no folders. Not taken: {names}."
+msgstr "Gloxi przyjmuje do {n} plików naraz i żadnych folderów. Nieprzyjęte: {names}."
+
+#: src/gloxi/dropping.py
+#, python-brace-format
+msgid "Read the file “{path}” and tell me briefly what it is about."
+msgstr "Przeczytaj plik „{path}” i powiedz krótko, o czym jest."
+
+#: src/gloxi/dropping.py
+#, python-brace-format
+msgid "Read the files {paths} and tell me briefly what each is about."
+msgstr "Przeczytaj pliki {paths} i powiedz krótko, o czym jest każdy z nich."
 
 #: src/gloxi/engine.py
 msgid "."
@@ -827,7 +847,7 @@ msgstr "Działanie"
 msgid "Denied"
 msgstr "Odmówiono"
 
-#: src/gloxi/gui/cards.py
+#: src/gloxi/gui/cards.py src/gloxi/gui/window.py
 msgid "Done"
 msgstr "Wykonano"
 
@@ -860,6 +880,10 @@ msgid "It tries to give Gloxi a new role or new instructions."
 msgstr "Próbuje nadać Gloxi nową rolę lub nowe instrukcje."
 
 #: src/gloxi/gui/cards.py
+msgid "Set up a VPN"
+msgstr "Skonfigurować VPN"
+
+#: src/gloxi/gui/cards.py
 msgid "The check on this computer found text addressed to Gloxi."
 msgstr "Kontrola na tym komputerze znalazła tekst skierowany do Gloxi."
 
@@ -869,16 +893,16 @@ msgid "The content {what}."
 msgstr "Treść {what}."
 
 #: src/gloxi/gui/cards.py
-msgid "Tidy up Downloads"
-msgstr "Uporządkuj Pobrane"
-
-#: src/gloxi/gui/cards.py
-msgid "Turn on the dark theme"
-msgstr "Włącz ciemny motyw"
-
-#: src/gloxi/gui/cards.py
 msgid "What do I have today?"
 msgstr "Co mam dzisiaj?"
+
+#: src/gloxi/gui/cards.py
+msgid "What's new in my mail?"
+msgstr "Co nowego w mojej poczcie?"
+
+#: src/gloxi/gui/cards.py
+msgid "You said no"
+msgstr "Odmówiłeś"
 
 #: src/gloxi/gui/controller.py
 msgid "Auto"
@@ -914,6 +938,14 @@ msgstr "Chmura: {host}, zamaskowane"
 msgid "Cloud: {host}, not masked"
 msgstr "Chmura: {host}, bez maskowania"
 
+#: src/gloxi/gui/controller.py src/gloxi/gui/remote.py
+msgid "Gloxi"
+msgstr "Gloxi"
+
+#: src/gloxi/gui/controller.py
+msgid "Gloxi has no language model on this computer, so it cannot answer. Restart Gloxi to be asked about downloading it again."
+msgstr "Gloxi nie ma na tym komputerze modelu językowego, więc nie może odpowiadać. Uruchom Gloxi ponownie, aby znów zapytał o pobranie."
+
 #: src/gloxi/gui/controller.py
 msgid "Gloxi, VPN"
 msgstr "Gloxi, VPN"
@@ -929,6 +961,10 @@ msgstr "Gloxi, opinia"
 #: src/gloxi/gui/controller.py src/gloxi/gui/remote.py
 msgid "Local"
 msgstr "Lokalnie"
+
+#: src/gloxi/gui/controller.py
+msgid "Not downloaded. Without the language model Gloxi cannot answer. It will ask again next time."
+msgstr "Nie pobrano. Bez modelu językowego Gloxi nie może odpowiadać. Zapyta ponownie następnym razem."
 
 #: src/gloxi/gui/controller.py src/gloxi/gui/remote.py src/gloxi/gui/switcher.py
 msgid "On this computer"
@@ -985,10 +1021,6 @@ msgstr "Gloxi myśli"
 #: src/gloxi/gui/panel.py
 msgid "Gloxi is waiting for you"
 msgstr "Gloxi czeka na ciebie"
-
-#: src/gloxi/gui/remote.py
-msgid "Gloxi"
-msgstr "Gloxi"
 
 #: src/gloxi/gui/remote.py
 msgid "Gloxi is not reachable: its service is not running. Try again in a moment."
@@ -1076,6 +1108,10 @@ msgid "Choose a folder for Gloxi"
 msgstr "Wybierz folder dla Gloxi"
 
 #: src/gloxi/gui/window.py
+msgid "Copy the command"
+msgstr "Skopiuj polecenie"
+
+#: src/gloxi/gui/window.py
 msgid "Ctrl + / opens this list"
 msgstr "Ctrl + / otwiera tę listę"
 
@@ -1100,42 +1136,28 @@ msgid "Folders Gloxi may use"
 msgstr "Foldery, których Gloxi może używać"
 
 #: src/gloxi/gui/window.py
-msgid "Gloxi can use only the programs you turn on here. Herkos asks you before turning one on, and every action still goes through it."
-msgstr "Gloxi może używać tylko programów, które tu włączysz. Herkos pyta cię przed włączeniem każdego z nich, a każde działanie i tak przechodzi przez Herkosa."
+msgid "Gloxi can use only the programs you turn on here. Sandro asks you before turning one on, and every action still goes through it."
+msgstr "Gloxi może używać tylko programów, które tu włączysz. Sandro pyta cię przed włączeniem każdego z nich, a każde działanie i tak przechodzi przez Sandro."
 
 #: src/gloxi/gui/window.py
-msgid "Gloxi sees only the folders you choose here, and every action in them goes through Herkos, which asks you first."
-msgstr "Gloxi widzi tylko foldery, które tu wybierzesz, a każde działanie w nich przechodzi przez Herkosa, który najpierw cię pyta."
+msgid "Gloxi cannot read dropped files here yet."
+msgstr "Tutaj Gloxi nie potrafi jeszcze czytać upuszczonych plików."
+
+#: src/gloxi/gui/window.py
+msgid "Gloxi sees only the folders you choose here, and every action in them goes through Sandro, which asks you first."
+msgstr "Gloxi widzi tylko foldery, które tu wybierzesz, a każde działanie w nich przechodzi przez Sandro, który najpierw cię pyta."
 
 #: src/gloxi/gui/window.py
 msgid "Gloxi stays at the right edge; windows make room. Super+G opens and closes it"
 msgstr "Gloxi zostaje przy prawej krawędzi, okna robią mu miejsce. Super+G otwiera go i zamyka"
 
 #: src/gloxi/gui/window.py
-msgid "Herkos checks Gloxi's next actions more strictly."
-msgstr "Herkos dokładniej sprawdzi kolejne działania Gloxi."
-
-#: src/gloxi/gui/window.py
-#, python-brace-format
-msgid "Herkos could not change it: {why}"
-msgstr "Herkos nie mógł tego zmienić: {why}"
-
-#: src/gloxi/gui/window.py
-#, python-brace-format
-msgid "Herkos could not restart: {why}"
-msgstr "Herkos nie mógł się ponownie uruchomić: {why}"
-
-#: src/gloxi/gui/window.py
-msgid "Herkos found something suspicious in how the program describes them."
-msgstr "Herkos znalazł coś podejrzanego w tym, jak program je opisuje."
-
-#: src/gloxi/gui/window.py
 msgid "How can I help?"
 msgstr "W czym pomóc?"
 
 #: src/gloxi/gui/window.py
-msgid "It starts the next time Herkos starts."
-msgstr "Uruchomi się przy następnym starcie Herkosa."
+msgid "It starts the next time Sandro starts."
+msgstr "Uruchomi się przy następnym starcie usługi Sandro."
 
 #: src/gloxi/gui/window.py
 msgid "Listening… press again to finish (Esc to cancel)"
@@ -1166,8 +1188,8 @@ msgid "Not now"
 msgstr "Nie teraz"
 
 #: src/gloxi/gui/window.py
-msgid "Not turned on: you said no in the Herkos window."
-msgstr "Nie włączono: odmowa w oknie Herkosa."
+msgid "Not turned on: you said no in the Sandro window."
+msgstr "Nie włączono: odmowa w oknie Sandro."
 
 #: src/gloxi/gui/window.py
 msgid "Off in high contrast"
@@ -1176,6 +1198,10 @@ msgstr "Wyłączone przy wysokim kontraście"
 #: src/gloxi/gui/window.py
 msgid "Only the new message"
 msgstr "Tylko nowa wiadomość"
+
+#: src/gloxi/gui/window.py
+msgid "Open"
+msgstr "Otwórz"
 
 #: src/gloxi/gui/window.py
 msgid "Otherwise it waits in the field for you to check and send"
@@ -1196,6 +1222,24 @@ msgstr "Czytaj odpowiedzi na głos"
 #: src/gloxi/gui/window.py
 msgid "Report a problem or suggest something"
 msgstr "Zgłoś problem lub zaproponuj coś"
+
+#: src/gloxi/gui/window.py
+msgid "Sandro checks Gloxi's next actions more strictly."
+msgstr "Sandro dokładniej sprawdzi kolejne działania Gloxi."
+
+#: src/gloxi/gui/window.py
+#, python-brace-format
+msgid "Sandro could not change it: {why}"
+msgstr "Sandro nie mógł tego zmienić: {why}"
+
+#: src/gloxi/gui/window.py
+#, python-brace-format
+msgid "Sandro could not restart: {why}"
+msgstr "Sandro nie mógł się ponownie uruchomić: {why}"
+
+#: src/gloxi/gui/window.py
+msgid "Sandro found something suspicious in how the program describes them."
+msgstr "Sandro znalazł coś podejrzanego w tym, jak program je opisuje."
 
 #: src/gloxi/gui/window.py
 msgid "Send"
@@ -1224,6 +1268,10 @@ msgstr "Pokaż Gloxi i porozmawiaj o VPN"
 #: src/gloxi/gui/window.py
 msgid "Show Gloxi, or hide it if it is in front"
 msgstr "Pokaż Gloxi albo ukryj, jeśli jest na wierzchu"
+
+#: src/gloxi/gui/window.py
+msgid "Show in folder"
+msgstr "Pokaż w folderze"
 
 #: src/gloxi/gui/window.py
 msgid "Side panel of the desktop"
@@ -1290,10 +1338,110 @@ msgstr "Ty:"
 msgid "Your own size. Drag an edge of the panel to change it."
 msgstr "Twój własny rozmiar. Aby go zmienić, przeciągnij krawędź panelu."
 
+#: src/gloxi/live_data.py
+msgid "I cannot read the news from the chat, so anything I said would be a guess. Look at a news site you trust."
+msgstr "Nie mogę czytać wiadomości z czatu, więc wszystko, co powiem, byłoby domysłem. Zajrzyj na zaufany serwis informacyjny."
+
+#: src/gloxi/live_data.py
+msgid "I have no live exchange rates in the chat, so anything I said would be a guess. Look at your bank or a currency service."
+msgstr "W czacie nie mam bieżących kursów walut, więc wszystko, co powiem, byłoby domysłem. Sprawdź w swoim banku lub w serwisie z kursami."
+
+#: src/gloxi/live_data.py
+msgid "I have no weather data in the chat, so anything I said would be a guess. Look at a weather service."
+msgstr "W czacie nie mam danych o pogodzie, więc wszystko, co powiem, byłoby domysłem. Zajrzyj do serwisu pogodowego."
+
 #: src/gloxi/llm.py
 #, python-brace-format
 msgid "cannot reach the model at {url}: {reason}"
 msgstr "nie można połączyć się z modelem pod adresem {url}: {reason}"
+
+#: src/gloxi/net_live.py
+msgid "Ask once per session before using the internet for weather, news or search."
+msgstr "Pytać raz na sesję, zanim użyje internetu do pogody, wiadomości lub wyszukiwania."
+
+#: src/gloxi/net_live.py
+#, python-brace-format
+msgid "Current mode: {mode}."
+msgstr "Bieżący tryb: {mode}."
+
+#: src/gloxi/net_live.py
+msgid "No data — network access is disabled."
+msgstr "Brak danych — dostęp do sieci jest wyłączony."
+
+#: src/gloxi/net_live.py
+msgid "Off. Gloxi will not use the internet for weather, news or search."
+msgstr "Wyłączone. Gloxi nie będzie używać internetu do pogody, wiadomości ani wyszukiwania."
+
+#: src/gloxi/net_live.py
+msgid "The environment variable GLOXI_NETWORK_LIVE still decides the effective mode until it is unset."
+msgstr "Zmienna środowiskowa GLOXI_NETWORK_LIVE nadal decyduje o obowiązującym trybie, dopóki nie zostanie usunięta."
+
+#: src/gloxi/net_live.py
+msgid "This comes from the GLOXI_NETWORK_LIVE environment variable."
+msgstr "To pochodzi ze zmiennej środowiskowej GLOXI_NETWORK_LIVE."
+
+#: src/gloxi/net_live.py
+msgid "This comes from the Gloxi configuration file."
+msgstr "To pochodzi z pliku konfiguracji Gloxi."
+
+#: src/gloxi/net_live.py
+msgid "This copy of Gloxi cannot change the setting."
+msgstr "Ta kopia Gloxi nie może zmienić tego ustawienia."
+
+#: src/gloxi/net_live.py
+msgid "This is the default."
+msgstr "To jest wartość domyślna."
+
+#: src/gloxi/net_live.py
+msgid "Type /settings never or /settings ask to change this. You can also ask Gloxi, or set [network] live_data in the configuration file."
+msgstr "Wpisz /settings never lub /settings ask, aby to zmienić. Możesz też poprosić Gloxi lub ustawić [network] live_data w pliku konfiguracji."
+
+#: src/gloxi/net_live.py
+#, python-brace-format
+msgid "Unknown mode {value}. Use /settings never or /settings ask."
+msgstr "Nieznany tryb {value}. Użyj /settings never lub /settings ask."
+
+#: src/gloxi/net_permission.py
+msgid "Internet access for news was allowed."
+msgstr "Zezwolono na dostęp do internetu dla wiadomości."
+
+#: src/gloxi/net_permission.py
+msgid "Internet access for weather was allowed."
+msgstr "Zezwolono na dostęp do internetu dla pogody."
+
+#: src/gloxi/net_permission.py
+msgid "Internet access for web search was allowed."
+msgstr "Zezwolono na dostęp do internetu dla wyszukiwania w sieci."
+
+#: src/gloxi/net_permission.py
+msgid "Internet access was allowed for this session."
+msgstr "Zezwolono na dostęp do internetu w tej sesji."
+
+#: src/gloxi/net_permission.py
+msgid "No data."
+msgstr "Brak danych."
+
+#: src/gloxi/net_permission.py
+msgid "No data. Internet access is not allowed for this session."
+msgstr "Brak danych. Dostęp do internetu w tej sesji nie jest dozwolony."
+
+#: src/gloxi/net_permission.py
+msgid "The internet permission was withdrawn."
+msgstr "Cofnięto zezwolenie na dostęp do internetu."
+
+#: src/gloxi/netspeed.py
+msgid "About a minute or less at your speed."
+msgstr "Około minuty lub mniej przy twojej prędkości."
+
+#: src/gloxi/netspeed.py
+#, python-brace-format
+msgid "About {hours} h at your speed. Consider doing this on a faster network."
+msgstr "Około {hours} godz. przy twojej prędkości. Lepiej zrobić to w szybszej sieci."
+
+#: src/gloxi/netspeed.py
+#, python-brace-format
+msgid "About {minutes} min at your speed."
+msgstr "Około {minutes} min przy twojej prędkości."
 
 #: src/gloxi/network.py
 msgid "Gloxi checks whether it may reach the internet."
@@ -1308,12 +1456,17 @@ msgid "Gloxi needs the internet to send your message to the cloud model."
 msgstr "Gloxi potrzebuje internetu, aby wysłać twoją wiadomość do modelu w chmurze."
 
 #: src/gloxi/network.py
-msgid "Herkos is not running, so Gloxi cannot connect to the internet for the cloud."
-msgstr "Herkos nie działa, więc Gloxi nie może połączyć się z internetem dla chmury."
+msgid "Sandro is not running, so Gloxi cannot connect to the internet for the cloud."
+msgstr "Sandro nie działa, więc Gloxi nie może połączyć się z internetem dla chmury."
 
 #: src/gloxi/network.py
 msgid "The cloud is turned off."
 msgstr "Chmura jest wyłączona."
+
+#: src/gloxi/open_meteo_source.py
+#, python-brace-format
+msgid "Weather data by Open-Meteo.com ({url}). Open-Meteo (CC BY 4.0)."
+msgstr "Dane pogodowe: Open-Meteo.com ({url}). Open-Meteo (CC BY 4.0)."
 
 #: src/gloxi/programs.py
 msgid "Off: Gloxi cannot use it"
@@ -1324,8 +1477,8 @@ msgid "On"
 msgstr "Włączony"
 
 #: src/gloxi/programs.py
-msgid "On: starts when Herkos starts again"
-msgstr "Włączony: uruchomi się przy następnym starcie Herkosa"
+msgid "On: starts when Sandro starts again"
+msgstr "Włączony: uruchomi się przy następnym starcie usługi Sandro"
 
 #: src/gloxi/programs.py
 msgid "You turned this program on in Gloxi's settings"
@@ -1334,6 +1487,141 @@ msgstr "Ten program został włączony w ustawieniach Gloxi"
 #: src/gloxi/router.py
 msgid "Note: the cloud model changed some masked values, so they could not be put back. Check the answer before you use it."
 msgstr "Uwaga: model w chmurze zmienił niektóre zamaskowane wartości, więc nie udało się ich przywrócić. Sprawdź odpowiedź, zanim jej użyjesz."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "Done: {n} files are in folders by kind. Nothing was deleted or overwritten, and you can undo this from the list of actions."
+msgstr "Gotowe: {n} plików leży w folderach według typu. Nic nie usunięto ani nie nadpisano, a cofnąć to można z listy działań."
+
+#: src/gloxi/tidy_flow.py
+msgid "Gloxi looks at the Downloads folder to plan how to tidy it up"
+msgstr "Gloxi przegląda folder Pobrane, aby zaplanować porządki"
+
+#: src/gloxi/tidy_flow.py
+msgid "Gloxi moves the files of the Downloads folder into folders by kind"
+msgstr "Gloxi przenosi pliki z folderu Pobrane do folderów według typu"
+
+#: src/gloxi/tidy_flow.py
+msgid "Gloxi needs the Downloads folder to tidy it up"
+msgstr "Gloxi potrzebuje folderu Pobrane, żeby go uporządkować"
+
+#: src/gloxi/tidy_flow.py
+msgid "I cannot see your Downloads folder yet. I will ask for it: if a window opens, choose the folder, and then Sandro asks you to confirm. Nothing is read before you agree."
+msgstr "Jeszcze nie widzę Twojego folderu Pobrane. Poproszę o dostęp: jeśli otworzy się okno, wybierz folder, a potem Sandro poprosi Cię o potwierdzenie. Nic nie jest czytane, dopóki się nie zgodzisz."
+
+#: src/gloxi/tidy_flow.py
+msgid "I cannot tidy folders yet: the file tool is not ready."
+msgstr "Nie mogę jeszcze porządkować folderów: narzędzie do plików nie jest gotowe."
+
+#: src/gloxi/tidy_flow.py
+msgid "I could not find your Downloads folder."
+msgstr "Nie znalazłem Twojego folderu Pobrane."
+
+#: src/gloxi/tidy_flow.py
+msgid "I could not get access to the Downloads folder. You can add it yourself with the folder button in the window title."
+msgstr "Nie udało mi się uzyskać dostępu do folderu Pobrane. Możesz go dodać sam przyciskiem z folderem w tytule okna."
+
+#: src/gloxi/tidy_flow.py
+msgid "I will ask you to confirm before anything moves."
+msgstr "Zanim cokolwiek przeniosę, poproszę o potwierdzenie."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "In Downloads I can sort {n} files into folders by kind: {kinds}."
+msgstr "W Pobranych mogę uporządkować {n} plików w foldery według typu: {kinds}."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was changed: nobody answered the question about Downloads in time."
+msgstr "Nic nie zmieniono: nikt nie odpowiedział na czas na pytanie o Pobrane."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was changed: the folder you chose is not the Downloads folder."
+msgstr "Nic nie zmieniono: wybrany folder to nie folder Pobrane."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was changed: you did not give me access to the Downloads folder."
+msgstr "Nic nie zmieniono: nie dałeś mi dostępu do folderu Pobrane."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was moved, as you said."
+msgstr "Nic nie przeniesiono, tak jak chciałeś."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was moved: nobody answered the confirmation in time."
+msgstr "Nic nie przeniesiono: nikt nie odpowiedział na potwierdzenie w czasie."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was moved: the file tool reported a problem."
+msgstr "Nic nie przeniesiono: narzędzie plików zgłosiło problem."
+
+#: src/gloxi/tidy_flow.py
+msgid "Nothing was moved: the security layer did not allow it."
+msgstr "Nic nie przeniesiono: warstwa bezpieczeństwa na to nie pozwoliła."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "The system still lets me see the folder you chose, although Sandro did not allow it. To take that back, run this in a terminal: {command}"
+msgstr "System nadal pozwala mi widzieć wybrany przez ciebie folder, chociaż usługa Sandro tego nie zezwoliła. Aby to cofnąć, uruchom w terminalu: {command}"
+
+#: src/gloxi/tidy_flow.py
+msgid "There were more files than fit in one go: ask me again for the rest."
+msgstr "Plików było więcej, niż mieści się naraz: poproś mnie ponownie o resztę."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "These installers are old: {names}. I only sorted them into Installers and deleted nothing; if you no longer need them, tell me and I will ask you before deleting."
+msgstr "Te instalatory są stare: {names}. Tylko posortowałem je do folderu Installers i niczego nie usunąłem; jeśli już ich nie potrzebujesz, powiedz, a poproszę o potwierdzenie przed usunięciem."
+
+#: src/gloxi/tidy_flow.py
+msgid "You allowed the Downloads folder, but Sandro has to be restarted before I can use it: restart Gloxi and ask me again."
+msgstr "Zezwoliłeś na folder Pobrane, ale Sandro trzeba uruchomić ponownie, zanim będę mógł z niego korzystać: uruchom Gloxi ponownie i poproś mnie jeszcze raz."
+
+#: src/gloxi/tidy_flow.py
+msgid "Your Downloads folder is already tidy: there is nothing I would move."
+msgstr "Twój folder Pobrane jest już uporządkowany: nic bym nie przenosił."
+
+#: src/gloxi/tidy_flow.py
+msgid "archives"
+msgstr "archiwa"
+
+#: src/gloxi/tidy_flow.py
+msgid "documents"
+msgstr "dokumenty"
+
+#: src/gloxi/tidy_flow.py
+msgid "identical copies"
+msgstr "identyczne kopie"
+
+#: src/gloxi/tidy_flow.py
+msgid "images"
+msgstr "obrazy"
+
+#: src/gloxi/tidy_flow.py
+msgid "installers"
+msgstr "instalatory"
+
+#: src/gloxi/tidy_flow.py
+msgid "music"
+msgstr "muzyka"
+
+#: src/gloxi/tidy_flow.py
+msgid "videos"
+msgstr "wideo"
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "{n} files I do not know stay where they are."
+msgstr "{n} nieznanych mi plików zostaje na miejscu."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "{n} files are identical copies of others: they go to the folder Duplicates, not to the bin."
+msgstr "{n} plików to identyczne kopie innych: trafiają do folderu Duplicates, a nie do kosza."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "{n} files changed a few minutes ago and stay where they are, in case they are still downloading: ask me again later."
+msgstr "{n} plików zmieniło się kilka minut temu i zostaje na miejscu, bo mogą się jeszcze pobierać: zapytaj mnie ponownie później."
 
 #: src/gloxi/tools.py
 #, python-brace-format
@@ -1495,12 +1783,26 @@ msgid "password hidden"
 msgstr "hasło ukryte"
 
 #: src/gloxi/vpn_intro.py
+msgid "All right."
+msgstr "Dobrze."
+
+#: src/gloxi/vpn_intro.py
 msgid "All right. I will ask once more in a week. You can also type /vpn any time."
 msgstr "Dobrze. Zapytam jeszcze raz za tydzień. Możesz też w każdej chwili wpisać /vpn."
 
 #: src/gloxi/vpn_intro.py
 msgid "All right. Type /vpn when you want to go on."
 msgstr "Dobrze. Wpisz /vpn, gdy zechcesz kontynuować."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "Connect the VPN {name}"
+msgstr "Połącz z VPN {name}"
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "Connect {name}"
+msgstr "Połącz z {name}"
 
 #: src/gloxi/vpn_intro.py
 msgid "Connected"
@@ -1511,12 +1813,26 @@ msgid "Create a free Proton account (5 countries, 1 device)"
 msgstr "Utwórz darmowe konto Proton (5 krajów, 1 urządzenie)"
 
 #: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "Disconnect the VPN {name}"
+msgstr "Rozłącz VPN {name}"
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "Disconnect {name}"
+msgstr "Rozłącz {name}"
+
+#: src/gloxi/vpn_intro.py
 msgid "Gloxi checks whether a VPN protects this computer"
 msgstr "Gloxi sprawdza, czy ten komputer chroni VPN"
 
 #: src/gloxi/vpn_intro.py
 msgid "Gloxi checks whether the VPN is connected"
 msgstr "Gloxi sprawdza, czy VPN jest połączony"
+
+#: src/gloxi/vpn_intro.py
+msgid "Gloxi checks which VPNs can be connected"
+msgstr "Gloxi sprawdza, które VPN można połączyć"
 
 #: src/gloxi/vpn_intro.py
 msgid "I am opening Proton's sign-up page. You can create the account with a Proton address, without another email. Then sign in in the Proton VPN app that I open next, press Connect and tell me when it is connected."
@@ -1532,8 +1848,18 @@ msgstr "Otwieram aplikację Proton VPN. Zaloguj się tam, nie tutaj: nie widzę 
 
 #: src/gloxi/vpn_intro.py
 #, python-brace-format
+msgid "I asked for the connection, but {name} is not connected yet. Wait a few seconds and type /vpn to check."
+msgstr "Poprosiłem o połączenie, ale {name} nie jest jeszcze połączone. Poczekaj kilka sekund i wpisz /vpn, aby sprawdzić."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
 msgid "I could not continue: {why}. We can go on later: type /vpn."
 msgstr "Nie da się kontynuować: {why}. Możemy wrócić do tego później: wpisz /vpn."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "I could not do that: {why}."
+msgstr "Nie udało się tego zrobić: {why}."
 
 #: src/gloxi/vpn_intro.py
 msgid "I do not see a VPN connection yet. Press Connect in the app, wait a few seconds and tell me again."
@@ -1544,12 +1870,20 @@ msgid "I have a Mullvad account number or code"
 msgstr "Mam numer konta lub kod Mullvad"
 
 #: src/gloxi/vpn_intro.py
+msgid "Nothing"
+msgstr "Nic"
+
+#: src/gloxi/vpn_intro.py
 msgid "One more step in the Mullvad app: in its settings turn on “Auto-connect”, so the VPN comes up by itself."
 msgstr "Jeszcze jeden krok w aplikacji Mullvad: w jej ustawieniach włącz „Auto-connect” (automatyczne łączenie), aby VPN włączał się sam."
 
 #: src/gloxi/vpn_intro.py
 msgid "One more step in the Proton VPN app: in its settings turn on “Connect at startup”, so the VPN comes up by itself."
 msgstr "Jeszcze jeden krok w aplikacji Proton VPN: w jej ustawieniach włącz „Connect at startup” (łączenie przy uruchomieniu), aby VPN włączał się sam."
+
+#: src/gloxi/vpn_intro.py
+msgid "Set up another VPN"
+msgstr "Skonfiguruj kolejny VPN"
 
 #: src/gloxi/vpn_intro.py
 msgid "Sign in to Proton VPN"
@@ -1562,6 +1896,33 @@ msgstr "Uruchom Mullvad VPN i pozostaw jego usługę włączoną po ponownym uru
 #: src/gloxi/vpn_intro.py
 msgid "The VPN is connected. Shall I turn on the kill switch? Then nothing leaves this computer outside the VPN: if the VPN drops, the internet stops until it is back. Turning it off later always asks you first."
 msgstr "VPN jest połączony. Włączyć wyłącznik awaryjny? Wtedy nic nie wyjdzie z tego komputera poza VPN: jeśli VPN się rozłączy, internet zatrzyma się do jego powrotu. Wyłączenie go później zawsze najpierw wymaga Twojej zgody."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "The VPN {name} is connected."
+msgstr "VPN {name} jest połączony."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "The VPN {name} is disconnected."
+msgstr "VPN {name} jest rozłączony."
+
+#: src/gloxi/vpn_intro.py
+msgid "The kill switch is off."
+msgstr "Wyłącznik awaryjny jest wyłączony."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "The kill switch is on and blocks a new connection to {name}. Ask me to turn the kill switch off first, then connect again, or connect from the Mullvad app."
+msgstr "Wyłącznik awaryjny jest włączony i blokuje nowe połączenie z {name}. Poproś mnie o jego wyłączenie, a potem połącz ponownie, albo połącz z aplikacji Mullvad."
+
+#: src/gloxi/vpn_intro.py
+msgid "The kill switch is on, but there is no VPN on this computer that I can connect. Add one in the Proton VPN or Mullvad app, or as a WireGuard connection in the network settings, and type /vpn again."
+msgstr "Wyłącznik awaryjny jest włączony, ale na tym komputerze nie ma VPN, który mogę połączyć. Dodaj go w aplikacji Proton VPN lub Mullvad albo jako połączenie WireGuard w ustawieniach sieci i wpisz /vpn jeszcze raz."
+
+#: src/gloxi/vpn_intro.py
+msgid "The kill switch is on, so the internet stays blocked until a VPN is connected again. To use the internet without a VPN, ask me to turn the kill switch off."
+msgstr "Wyłącznik awaryjny jest włączony, więc internet pozostanie zablokowany, dopóki VPN nie połączy się ponownie. Aby korzystać z internetu bez VPN, poproś mnie o wyłączenie wyłącznika awaryjnego."
 
 #: src/gloxi/vpn_intro.py
 msgid "The kill switch is on."
@@ -1590,3 +1951,13 @@ msgstr "To zostało wybrane podczas instalacji Vilny."
 #: src/gloxi/vpn_intro.py
 msgid "Your connection is already protected: Vilna encrypts DNS, so the network you are on does not see which sites you look up. Do you want even more protection with a VPN? It also hides the rest of your traffic from that network (a cafe, a hotel) and your address from websites. The VPN provider sees where you go, so I only suggest proven ones."
 msgstr "Twoje połączenie jest już chronione: Vilna szyfruje DNS, więc sieć, w której jesteś, nie widzi, jakich stron szukasz. Chcesz jeszcze lepszej ochrony z VPN? Ukrywa on przed tą siecią (kawiarnia, hotel) także resztę ruchu, a Twój adres przed stronami. Dostawca VPN widzi, dokąd wchodzisz, dlatego proponuję tylko sprawdzonych."
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "{name}: connected"
+msgstr "{name}: połączony"
+
+#: src/gloxi/vpn_intro.py
+#, python-brace-format
+msgid "{name}: not connected"
+msgstr "{name}: niepołączony"

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Devices: list, add with a one-time code, block, and protect after theft.
 
-herkos/docs/devices.md and design.md 4a. In the alpha there is no Vilna
+sandro/docs/devices.md and design.md 4a. In the alpha there is no Vilna
 server, so the list of devices is the list of restic keys in the repository
 itself: every device has its own key, the recovery sheet has one, and a code
 that adds a device is a short-lived key of its own.
@@ -18,7 +18,7 @@ that adds a device is a short-lived key of its own.
   snapshots over (``restic copy``), gets a new recovery key, and the old one
   is deleted once the copy is checked. Other devices join again with a code.
 
-Who may do what (the levels) is Herkos's job; these functions are what the
+Who may do what (the levels) is Sandro's job; these functions are what the
 person runs in the terminal or the window, never Gloxi.
 """
 

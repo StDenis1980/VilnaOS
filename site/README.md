@@ -11,10 +11,15 @@
 | `/privacy/` | політика приватності за GDPR: сайт, відгуки, звіти про збої, Gloxi, обробники, права (`noindex` до релізу) |
 | `/feedback/` | форма відгуку без JavaScript і без GitHub; надсилає на `reports.vilnaos.com/v1/feedback` ([протокол](../reports/docs/protocol.md)); помилку сервер повертає якорем `#error-<поле>`, її показує CSS `:target` |
 | `/feedback/thanks/` | «Дякуємо», сюди сервер звітів повертає після надсилання |
+| `/sandro/` | шар безпеки Sandro: «нічого важливого без вашого дозволу». Ілюстрація Дмитра Сізьміна (`assets/shar-bezpeky.svg`, темна, варіант без написів): заголовок вікна і кнопки «Відмовити»/«Дозволити» — справжній текст поверх картинки (`.illus .ov` у `site.css`, місця в координатах рисунка 1200×800), тож кожна мова має свій |
+| `/local-ai/` | ШІ у Vilna: асистент думає на вашому комп'ютері, а не в чужій хмарі (`assets/shi-u-vilna.svg`, Дмитро Сізьмін) |
 | `/blavet/` | перший випуск Vilna «Blavet»: назва, знак, шпалери (`noindex`, лише за прямим посиланням) |
 | `/404.html` | сторінка «не знайдено», для кожної мови своя |
 | `/security/` | як приватно повідомити про вразливість (посилання «Безпека» в підвалі) |
 | `/.well-known/security.txt` | контакт для вразливостей (RFC 9116) |
+| `/llms.txt` | короткий опис проєкту англійською для ШІ-асистентів і пошуку ([llmstxt.org](https://llmstxt.org/)); джерело — [`src/llms.txt`](src/llms.txt), збірка копіює його |
+| `/sitemap.xml` | карта сайту: усі сторінки без `noindex` усіма мовами з `hreflang`; генерує `build_site.py`, `robots.txt` посилається на неї |
+| `/<ключ>.txt` | ключ IndexNow (32 шістнадцяткові знаки, текст файлу = ключ): через нього Bing та інші пошуковики приймають від нас повідомлення про змінені сторінки. Ключ публічний за задумом. Надіслати: `python3 tools/indexnow.py --send` після того, як хостинг опублікував зміну (без `--send` лише показує запит) |
 
 ## Як змінювати текст
 
@@ -29,6 +34,10 @@
 Відгуки тестувальників приходять через форму [`.github/ISSUE_TEMPLATE/gloxi-feedback.yml`](../.github/ISSUE_TEMPLATE/gloxi-feedback.yml) з міткою `gloxi-feedback` і через `/feedback/` на сервер звітів (ADR 0018).
 
 Власника й контакт на `/privacy/` задають рядки `owner` і `contact` у кожному `src/i18n/<мова>.json`; поки (рішення Denys 12.11.2026) — без імені, контакт через форму. Сторінка правової інформації (Aviso legal / Impressum) уже написана, `src/pages/legal.html` і рядки `legal_*`, але не публікується: щоб увімкнути, додайте `"legal": ("legal.html", "legal/index.html", NOINDEX)` у `PAGES` і посилання в підвал, коли буде рішення про ім'я, адресу й пошту.
+
+## Структуровані дані
+
+Головна й `/gloxi/` несуть розмітку schema.org у `<script type="application/ld+json">` (функція `structured_data` у `build_site.py`): назви, що таке Vilna OS і Gloxi, ліцензія, посилання на код. Браузер її не виконує, CSP не заважає. `check_site.py` дозволяє лише такий `<script>`, без `src`, і перевіряє, що в ньому правильний JSON. Факти в розмітці й у `src/llms.txt` мають збігатися з текстом сторінок: мови — «зараз 10, скоро 15», без внутрішніх назв.
 
 ## Перевірка
 
@@ -53,7 +62,7 @@ python3 tools/check_site.py
 Хостинг — [statichost.eu](https://statichost.eu/) (рішення Denys 3.11.2026). Публікує й змінює DNS лише Denys або за його згодою.
 
 - [`statichost.yml`](statichost.yml): збірки немає, публікується тека `public/` як є.
-- [`public/_headers`](public/_headers): заголовки безпеки для всього сайту (CSP без сторонніх джерел; `form-action` дозволяє лише сервер звітів і повернення на vilnaos.com; HSTS на тиждень, `no-referrer`). Через місяць без проблем — `Strict-Transport-Security: max-age=31536000; includeSubDomains`.
+- [`public/_headers`](public/_headers): заголовки безпеки для всього сайту (CSP без сторонніх джерел; `form-action` дозволяє лише сервер звітів і повернення на vilnaos.com; HSTS на тиждень, `no-referrer`). Через місяць без проблем — `Strict-Transport-Security: max-age=31536000; includeSubDomains`. Переадресації statichost з `www.vilnaos.com`, `vilnaos.es`, `.eu`, `.online` (відповідь 301) несуть власний заголовок платформи `max-age=31536000; includeSubDomains; preload`; `_headers` на них не діє. Він покриває лише ці імена та їхні підімена, не `flatpak` чи `reports`. У список preload браузерів ці домени не подаємо (пентест, хвиля B, 01.12.2026).
 - На кожній сторінці `<link rel="canonical">` на https://vilnaos.com/…, тож копії на інших адресах не заважають пошуку.
 
 ### Один раз у панелі statichost.eu

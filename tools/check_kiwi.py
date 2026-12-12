@@ -11,7 +11,7 @@ For every tracked ``*.kiwi`` file the checker verifies:
   and ``name`` (equal to the image folder, as OBS and obs_sync.py name it),
   a ``<description>`` and ``<preferences>`` with a ``<version>``;
 * every ``<package name>`` that is ours (it starts with vilna-, Vilna-, gloxi,
-  herkos, patterns-vilna, python3-vilna-, distribution-logos-Vilna,
+  sandro, patterns-vilna, python3-vilna-, distribution-logos-Vilna,
   gnome-shell-extension-vilna, ends with -branding-Vilna, or is the name of a
   folder in obs/packages) is built by a spec in obs/packages: its ``Name`` or
   a ``%package`` (``-n name`` or ``<Name>-<suffix>``) that has ``%files``;
@@ -62,7 +62,7 @@ OUR_PREFIXES = (
     "vilna-",
     "Vilna-",
     "gloxi",
-    "herkos",
+    "sandro",
     "patterns-vilna",
     "python3-vilna-",
     "distribution-logos-Vilna",
@@ -229,7 +229,7 @@ COMPARATORS = frozenset({"<", ">", "=", "<=", ">=", "=="})
 def capabilities(value: str) -> list[str]:
     """The package names of a Requires value; files and ``name(...)`` capabilities are skipped.
 
-    A rich dependency such as ``(herkos-selinux if selinux-policy-targeted)``
+    A rich dependency such as ``(sandro-selinux if selinux-policy-targeted)``
     gives every package name in it.
     """
     if value.startswith("("):

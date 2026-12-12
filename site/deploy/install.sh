@@ -12,8 +12,8 @@ if [ "$(id -u)" -ne 0 ]; then
 	echo "Run as root." >&2
 	exit 1
 fi
-if [ ! -f /etc/caddy/Caddyfile ] || ! grep -q 'import sites/\*.caddy' /etc/caddy/Caddyfile; then
-	echo "Install reports first (reports/deploy/install.sh): its Caddyfile imports sites/*.caddy." >&2
+if [ ! -f /etc/caddy/Caddyfile ] || ! grep -q 'import .*sites/\*.caddy' /etc/caddy/Caddyfile; then
+	echo "Install reports first (reports/deploy/install.sh): its Caddyfile imports /etc/caddy/sites/*.caddy." >&2
 	exit 1
 fi
 

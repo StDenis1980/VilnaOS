@@ -29,7 +29,7 @@ Seven sound themes of Vilna OS after the freedesktop Sound Theme spec:
 wood, bell, water, air, birds, glass and star. Every event has the same
 short motif in each theme, only the timbre changes, so a sound keeps its
 meaning after a change of theme. Besides the usual desktop events there
-are a login sound and signals for Gloxi and Herkos. Wood, bell, star,
+are a login sound and signals for Gloxi and Sandro. Wood, bell, star,
 water and air are synthesised by make_sounds.py; birds and glass use
 short excerpts of CC0 and public-domain recordings (SOURCES.md). The
 sounds are CC-BY-SA-4.0, the scripts GPL-3.0-or-later. The Vilna GNOME

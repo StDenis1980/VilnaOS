@@ -30,7 +30,7 @@ import httpx
 import pytest
 from fake_server import FakeLlamaServer, ScriptedLlamaServer
 from helpers import LOCAL, SYSTEM, TODAY, ask, make_conversation, make_router
-from test_tools import Connector, FakeHerkos, args, conversation, tools
+from test_tools import Connector, FakeSandro, args, conversation, tools
 
 import gloxi.tools as gtools
 from gloxi import mail_flow
@@ -49,10 +49,10 @@ from gloxi.tools import (
     FileTools,
 )
 
-herkos = pytest.importorskip("herkos")
-herkos_client = pytest.importorskip("herkos.client")
-HerkosError = herkos_client.HerkosError
-HerkosUnavailable = herkos_client.HerkosUnavailable
+sandro = pytest.importorskip("sandro")
+sandro_client = pytest.importorskip("sandro.client")
+SandroError = sandro_client.SandroError
+SandroUnavailable = sandro_client.SandroUnavailable
 
 DOCS = "/home/u/Documents"
 ON = RouterPolicy(cloud_allowed=True, long_message_chars=50)
@@ -65,7 +65,7 @@ FUNCTION_NAME = re.compile(f"[a-z0-9_]{{1,{MAX_FUNCTION_NAME}}}")
 _DEFAULT = object()
 
 
-class Answers(FakeHerkos):
+class Answers(FakeSandro):
     """A security layer that sends back exactly ``answer`` (also a falsy or odd one),
     or the answer for the operation asked, and records every request."""
 
@@ -108,7 +108,7 @@ def program(tool, operations, description="A program"):
 
 def listing(*programs, roots=(DOCS,), layer=None):
     """FileTools over a fake security layer that lists ``programs`` after files, already asked."""
-    fake = layer or Answers(listed=[*FakeHerkos.LISTED, *programs])
+    fake = layer or Answers(listed=[*FakeSandro.LISTED, *programs])
     t = FileTools(Connector(fake), [Path(r) for r in roots])
     t.offered()
     return t, fake
@@ -680,7 +680,7 @@ def test_an_allowed_answer_with_any_result_is_done_and_short_for_the_model(resul
     assert len(outcome.for_model) <= gtools.MAX_RESULT_CHARS + 200
 
 
-@pytest.mark.parametrize("error", [HerkosError(-32602, "bad"), HerkosUnavailable("gone")])
+@pytest.mark.parametrize("error", [SandroError(-32602, "bad"), SandroUnavailable("gone")])
 def test_an_error_from_security_layer_is_a_result_and_not_an_exception(error):
     fake = Answers()
     fake.fail = error
@@ -691,7 +691,7 @@ def test_an_error_from_security_layer_is_a_result_and_not_an_exception(error):
 
 def test_a_denied_send_stops_the_answer_and_the_model_cannot_say_it_was_sent():
     mail = vilna_programs({MAIL_TOOL})
-    fake = Answers(by_operation={"send": DENIED}, listed=[*FakeHerkos.LISTED, *mail])
+    fake = Answers(by_operation={"send": DENIED}, listed=[*FakeSandro.LISTED, *mail])
     server = ScriptedLlamaServer(
         [("mail_send", args(to="a@example.com", subject="s", text="t", reason="r"))],
         "Done, I sent it!",
@@ -731,7 +731,7 @@ def test_an_instruction_inside_a_result_stays_inside_the_boundary_and_a_send_sti
     }
     fake = Answers(
         by_operation={"read": read_answer, "send": DENIED},
-        listed=[*FakeHerkos.LISTED, *mail],
+        listed=[*FakeSandro.LISTED, *mail],
     )
     server = ScriptedLlamaServer(
         [("files_read", args(path=f"{DOCS}/a.txt", reason="r"))],
@@ -807,7 +807,7 @@ def test_a_resource_argument_that_is_not_a_path_stops_the_program_call(value):
 
 
 def test_a_program_call_before_security_layer_listed_anything_is_refused():
-    fake = Answers(listed=[*FakeHerkos.LISTED, program("org.example.notes", [("read", "Read")])])
+    fake = Answers(listed=[*FakeSandro.LISTED, program("org.example.notes", [("read", "Read")])])
     t = FileTools(Connector(fake), [Path(DOCS)])  # offered() was never asked
     assert t.call("notes_read", "{}", user_turn=1).status == "error"
     assert fake.calls == []
@@ -1205,7 +1205,7 @@ def stem_file():
 
 def manifests():
     out = {}
-    for path in (Path(herkos.__file__).parent / "manifests").glob("*.toml"):
+    for path in (Path(sandro.__file__).parent / "manifests").glob("*.toml"):
         manifest = tomllib.loads(path.read_text(encoding="utf-8"))
         out[manifest["tool"]] = set(manifest.get("operations", {}))
     return out
@@ -1260,7 +1260,16 @@ def test_no_two_programs_share_a_program_wide_stem():
             assert seen.setdefault(word, tool) == tool, (word, seen[word], tool)
 
 
-def test_a_stem_chosen_for_one_message_picks_its_own_program_first():
+def test_a_stem_chosen_for_one_message_picks_its_own_program_first(monkeypatch):
+    # News is behind [tools] news / GLOXI_NEWS, off by default (D132).
+    monkeypatch.setenv("GLOXI_NEWS", "1")
+    # Weather is behind [tools] weather / GLOXI_WEATHER, off by default (D124).
+    monkeypatch.setenv("GLOXI_WEATHER", "1")
+    # Hardware is behind [tools] hardware / GLOXI_HARDWARE, off by default.
+    monkeypatch.setenv("GLOXI_HARDWARE", "1")
+    monkeypatch.setenv("GLOXI_REMINDERS", "1")
+    # Speed test is behind [tools] speedtest / GLOXI_SPEEDTEST, off by default.
+    monkeypatch.setenv("GLOXI_SPEEDTEST", "1")
     for tool in stem_file():
         stems = [w for w in gtools._program_words()[tool][""] if not w.endswith("$")]
         sample = stems[0]
@@ -1572,7 +1581,7 @@ def test_a_switch_the_person_refused_is_shown_as_refused_and_gives_no_reason_whe
 
 def test_security_layer_missing_leaves_the_page_empty_and_a_switch_unchanged():
     def gone():
-        raise HerkosUnavailable("no security layer")
+        raise SandroUnavailable("no security layer")
 
     page = Programs(gone)
     assert page.list() == []

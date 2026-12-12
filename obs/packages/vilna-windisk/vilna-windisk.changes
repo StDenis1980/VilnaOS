@@ -1,0 +1,6 @@
+-------------------------------------------------------------------
+Tue Dec  1 20:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- First package, 0.1.0~dev0 (ADR 0035): ntfs3 allowed; NTFS partitions on
+  internal disks opened with ntfs3 and read-only; a user service that tells
+  about files only in the cloud in OneDrive, Dropbox and other cloud folders

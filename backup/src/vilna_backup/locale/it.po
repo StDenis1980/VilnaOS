@@ -56,8 +56,8 @@ msgstr "Tutta la cartella home"
 msgid "Chosen by you"
 msgstr "Scelte da te"
 
-msgid "Settings, Gloxi, Herkos, passwords"
-msgstr "Impostazioni, Gloxi, Herkos, password"
+msgid "Settings, Gloxi, Sandro, passwords"
+msgstr "Impostazioni, Gloxi, Sandro, password"
 
 msgid "Also Documents, Desktop and Pictures"
 msgstr "Anche Documenti, Scrivania e Immagini"

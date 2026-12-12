@@ -39,6 +39,9 @@ msgstr "Instalează"
 msgid "Install a program"
 msgstr "Instalare program"
 
+msgid "{name} cannot be installed"
+msgstr "{name} nu poate fi instalat"
+
 msgid "Install {name}?"
 msgstr "Instalați {name}?"
 

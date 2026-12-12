@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Step 13 on the screen: the engine's progress, then «Restart» (GTK 4 + libadwaita).
 
-After the Herkos screen the conversation and the classic wizard call
+After the Sandro screen the conversation and the classic wizard call
 ``start``: it hands the plan's SHA-256 and the secrets in the ``Vault`` to
 the engine (``vilna-installer-engine`` as root, one JSON line on its
 standard input) and shows ``progress.json`` while the engine works. The

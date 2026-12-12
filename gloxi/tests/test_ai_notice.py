@@ -30,27 +30,30 @@ def test_the_first_answer_of_each_conversation_says_gloxi_is_an_ai():
     conv = make_conversation(FakeLlamaServer("Так."))
     ctl = ChatController(conv, view, runner=sync)
 
+    said = ai_notice.notice("привіт")
+    assert said != ai_notice.NOTICE  # in the language of the message
     ctl.submit("привіт")
-    assert pieces(view)[0].startswith(ai_notice.notice())
+    assert pieces(view)[0].startswith(said)
     view.events.clear()
     ctl.submit("ще")
-    assert ai_notice.notice() not in "".join(pieces(view))
+    assert said not in "".join(pieces(view))
 
+    # A new conversation does not say it again (ADR 0033, amended).
     ctl.reset()
     view.events.clear()
     ctl.submit("знову")
-    assert pieces(view)[0].startswith(ai_notice.notice())
+    assert said not in "".join(pieces(view))
     # Shown and read aloud, never sent to the model as something it said.
-    assert all(ai_notice.notice() not in (m["content"] or "") for m in conv.history)
+    assert all(said not in (m["content"] or "") for m in conv.history)
 
 
 def test_a_first_run_talk_is_the_first_message_and_says_it_too(tmp_path):
-    from test_backup_intro import FakeHerkos
+    from test_backup_intro import FakeSandro
 
     from gloxi.backup_intro import BackupIntro
 
     view = MarkingView()
-    intro = BackupIntro(FakeHerkos(), path=tmp_path / "intro.json")
+    intro = BackupIntro(FakeSandro(), path=tmp_path / "intro.json")
     ctl = ChatController(make_conversation(FakeLlamaServer("Так.")), view, runner=sync, intro=intro)
     assert ctl.offer_intro()
     assert pieces(view)[0].startswith(ai_notice.notice())

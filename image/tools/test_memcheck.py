@@ -152,7 +152,7 @@ class Parsing(unittest.TestCase):
             "firefox",
         )
         self.assertEqual(memcheck.group_of("python3", "/usr/bin/python3 -m gloxi.service"), "gloxi")
-        self.assertEqual(memcheck.group_of("herkosd", "/usr/libexec/herkosd"), "herkos")
+        self.assertEqual(memcheck.group_of("sandrod", "/usr/libexec/sandrod"), "sandro")
         self.assertEqual(memcheck.group_of("nautilus", "/usr/bin/nautilus"), "nautilus")
 
     def test_kernel_arguments_keep_only_memory_ones(self) -> None:

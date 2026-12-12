@@ -581,7 +581,6 @@ class RealRepo(unittest.TestCase):
         problems = ca.check_files(ca.ROOT, ca.tracked_files(ca.ROOT))
         self.assertEqual([str(p) for p in problems if not p.warning], [])
         messages = [str(p) for p in problems if p.warning]
-        self.assertTrue(any("missing ADR number 0020" in item for item in messages), messages)
         self.assertTrue(
             any(
                 "0032-site-hosts-dns.md" in item
@@ -589,10 +588,6 @@ class RealRepo(unittest.TestCase):
                 in item
                 for item in messages
             ),
-            messages,
-        )
-        self.assertTrue(
-            any("0020-gloxi-cloud-models.md" in item for item in messages),
             messages,
         )
 

@@ -11,7 +11,7 @@
 Name:           vilna-mcp-desktop
 Version:        0.1.0~dev0
 Release:        0
-Summary:        Herkos's tools for the desktop, app permissions and other apps
+Summary:        Sandro's tools for the desktop, app permissions and other apps
 License:        Apache-2.0
 URL:            https://github.com/StDenis1980/VilnaOS
 Source0:        %{name}-%{version}.tar.gz
@@ -31,8 +31,8 @@ Requires:       xdg-dbus-proxy
 BuildArch:      noarch
 
 %description
-Three MCP servers of Vilna OS (ADR 0031), started only by Herkos, as the
-person, each behind a D-Bus filter made from its Herkos manifest:
+Three MCP servers of Vilna OS (ADR 0031), started only by Sandro, as the
+person, each behind a D-Bus filter made from its Sandro manifest:
 vilna-mcp-desktop (battery, notifications from Gloxi, music players, screen
 lock), vilna-mcp-portals (what the Flatpak portals let each app do) and
 vilna-mcp-atspi (windows of other apps through accessibility, never those

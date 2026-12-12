@@ -22,9 +22,11 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {
-    CLOCKS_APP, CLOCKS_BUS_NAME, CLOCKS_GROUP, CLOCKS_STATE_GROUP, FLATPAK_KEYFILE, clockState, nextAlarm,
+    CLOCKS_APP, CLOCKS_BUS_NAME, CLOCKS_GROUP, CLOCKS_STATE_GROUP, FLATPAK_KEYFILE, clockState, firstAlarm, nextAlarm, nextReminder, REMINDERS_FILE,
     whenKind, zoneRows,
 } from './lib/clockInfo.js';
+import {ACCENT} from './lib/widgetLook.js';
+import {clockParts, dialAngles, layoutName, timeText} from './lib/clockLayout.js';
 import {verticalBox} from './vbox.js';
 
 const DATE_TIME_PANEL = 'gnome-datetime-panel.desktop';
@@ -54,15 +56,14 @@ export class ClockCard {
         this._dir = dir;
         this._t = text;
         this._alarms = [];
+        this._gloxi = null;
         this._zones = [];
         this._clocksRunning = false;
 
-        this._time = label('', 'vilna-widget-time', {x_expand: true});
-        this._date = label('', 'vilna-widget-date', {x_expand: true});
+        this._head = verticalBox({x_expand: true});
         this._extra = verticalBox({style_class: 'vilna-clock-extra', x_expand: true});
         const box = verticalBox({x_expand: true});
-        box.add_child(this._time);
-        box.add_child(this._date);
+        box.add_child(this._head);
         box.add_child(this._extra);
         this.actor = new St.Button({
             style_class: 'vilna-widget vilna-widget-clock', child: box, x_expand: true,
@@ -81,6 +82,15 @@ export class ClockCard {
         } catch (e) {
             console.warn(`Vilna clock: cannot watch the Clocks settings: ${e.message}`);
         }
+        // Gloxi's reminders and alarms (vilna-mcp-reminders): one small file.
+        try {
+            this._remindersPath = GLib.build_filenamev([GLib.get_user_data_dir(), ...REMINDERS_FILE]);
+            this._remindersMonitor = Gio.File.new_for_path(this._remindersPath)
+                .monitor_file(Gio.FileMonitorFlags.NONE, null);
+            this._remindersMonitorId = this._remindersMonitor.connect('changed', () => this._read());
+        } catch (e) {
+            console.warn(`Vilna clock: cannot watch the Gloxi reminders: ${e.message}`);
+        }
         // Clocks installed as a package (not a Flatpak) uses dconf.
         if (lookupSchema('org.gnome.clocks')) {
             this._clocksSettings = new Gio.Settings({schema_id: 'org.gnome.clocks'});
@@ -93,17 +103,27 @@ export class ClockCard {
         }
         this._settingsIds = ['changed::clock-alarm', 'changed::clock-zones']
             .map(signal => this._settings.connect(signal, () => this._sync()));
+        // The layout and the seconds (lib/clockLayout.js).
+        for (const key of ['clock-layout', 'clock-seconds'])
+            this._settingsIds.push(this._settings.connect(`changed::${key}`, () => this._relayout()));
+        this._relayout();
         this._watchId = Gio.bus_watch_name(Gio.BusType.SESSION, CLOCKS_BUS_NAME, Gio.BusNameWatcherFlags.NONE,
             () => this._setRunning(true), () => this._setRunning(false));
         this._read();
     }
 
     destroy() {
+        this._stopSeconds();
         if (this._watchId)
             Gio.bus_unwatch_name(this._watchId);
         this._watchId = 0;
         this._settingsIds.forEach(id => this._settings.disconnect(id));
         this._settingsIds = [];
+        if (this._remindersMonitor) {
+            this._remindersMonitor.disconnect(this._remindersMonitorId);
+            this._remindersMonitor.cancel();
+            this._remindersMonitor = null;
+        }
         if (this._monitor) {
             this._monitor.disconnect(this._monitorId);
             this._monitor.cancel();
@@ -131,11 +151,157 @@ export class ClockCard {
     // Called every minute and when the 12/24-hour setting changes.
     tick(twelve) {
         this._twelve = twelve;
-        const now = GLib.DateTime.new_now_local();
-        this._time.text = now.format(twelve ? '%l:%M' : '%H:%M').trim();
-        const date = now.format('%A, %-d %B') ?? '';
-        this._date.text = date.charAt(0).toLocaleUpperCase() + date.slice(1);
+        this._refresh();
         this._sync();
+    }
+
+    // For the headless test: the layout's labels and dial.
+    get parts() {
+        return {...this._labels, dial: this._dial};
+    }
+
+    // The head of the card for the layout (clockParts): the labels, the
+    // dial and the day number that layout is made of.
+    _relayout() {
+        const parts = clockParts(layoutName(this._settings.get_string('clock-layout')));
+        this._parts = parts;
+        this._head.destroy_all_children();
+        this._labels = {};
+        this._dial = null;
+        // The head is a column; a horizontal layout puts a row in it.
+        const box = parts.horizontal ? new St.BoxLayout({x_expand: true, style: 'spacing: 14px;'}) : this._head;
+        if (parts.horizontal)
+            this._head.add_child(box);
+        const make = (name, style, params = {}) => {
+            this._labels[name] = label('', style, params);
+            return this._labels[name];
+        };
+        const lines = [];
+        const add = name => {
+            if (name === 'weekday')
+                lines.push(make('weekday', 'vilna-widget-heading'));
+            else if (name === 'date')
+                lines.push(make('date', 'vilna-widget-date', {x_expand: true}));
+            else
+                lines.push(make(name, 'vilna-widget-date'));
+        };
+        parts.lines.forEach(add);
+        if (parts.dial) {
+            this._dial = new St.DrawingArea({style_class: 'vilna-clock-dial', y_align: Clutter.ActorAlign.CENTER});
+            this._dial.connect('repaint', area => this._paintDial(area));
+            box.add_child(this._dial);
+        }
+        if (parts.number)
+            box.add_child(make('number', 'vilna-widget-time vilna-clock-daynumber', {y_align: Clutter.ActorAlign.CENTER}));
+        if (parts.timeSize) {
+            const style = parts.timeSize === 'big' ? 'vilna-widget-time' : `vilna-widget-time vilna-widget-time-${parts.timeSize}`;
+            const time = make('time', style, {x_expand: true, y_align: Clutter.ActorAlign.CENTER});
+            box.insert_child_at_index(time, 0);
+            if (parts.timeSize === 'huge')
+                time.x_align = Clutter.ActorAlign.CENTER;
+        }
+        if (lines.length) {
+            // The date parts stand in a column (beside the time, dial or number), or under the time.
+            if (parts.horizontal) {
+                const column = verticalBox({y_align: Clutter.ActorAlign.CENTER, x_expand: true});
+                lines.forEach(l => column.add_child(l));
+                box.add_child(column);
+            } else {
+                lines.forEach(l => box.add_child(l));
+            }
+        }
+        this._syncSeconds();
+        if (this._twelve !== undefined)
+            this._refresh();
+        this._sync();
+    }
+
+    // Fills the labels from the clock; with seconds on, once a second.
+    _refresh() {
+        if (!this._labels)
+            return;
+        const now = GLib.DateTime.new_now_local();
+        const seconds = this._settings.get_boolean('clock-seconds');
+        const text = timeText({hour: now.get_hour(), minute: now.get_minute(), second: now.get_second()},
+            {twelve: this._twelve, seconds});
+        const cap = s => (s ?? '').charAt(0).toLocaleUpperCase() + (s ?? '').slice(1);
+        const set = (name, value) => {
+            if (this._labels[name])
+                this._labels[name].text = value;
+        };
+        set('time', text);
+        set('date', cap(now.format('%A, %-d %B')));
+        set('weekday', cap(now.format('%A')));
+        set('dayMonth', now.format('%-d %B') ?? '');
+        // The month by itself is in its own form (grudень, not grudня).
+        set('month', cap(now.format('%OB') ?? now.format('%B')));
+        set('number', String(now.get_day_of_month()));
+        this._dial?.queue_repaint();
+    }
+
+    _syncSeconds() {
+        if (this._settings.get_boolean('clock-seconds')) {
+            if (!this._secondsTimer) {
+                this._secondsTimer = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 1, () => {
+                    // Only while the card is on screen.
+                    if (this.actor?.mapped)
+                        this._refresh();
+                    return GLib.SOURCE_CONTINUE;
+                });
+            }
+        } else {
+            this._stopSeconds();
+        }
+    }
+
+    _stopSeconds() {
+        if (this._secondsTimer)
+            GLib.source_remove(this._secondsTimer);
+        this._secondsTimer = 0;
+    }
+
+    // The dial: twelve ticks, the hour and minute hands in the card's text
+    // colour, the second hand and the centre in the accent colour.
+    _paintDial(area) {
+        const [width, height] = area.get_surface_size();
+        const cr = area.get_context();
+        const ink = area.get_theme_node().get_foreground_color();
+        const rgba = (c, alpha = 1) => cr.setSourceRGBA(c.red / 255, c.green / 255, c.blue / 255, (c.alpha / 255) * alpha);
+        const cx = width / 2;
+        const cy = height / 2;
+        const radius = Math.min(width, height) / 2 - 2;
+        const now = GLib.DateTime.new_now_local();
+        const seconds = this._settings.get_boolean('clock-seconds');
+        const angles = dialAngles(now.get_hour(), now.get_minute(), seconds ? now.get_second() : 0);
+        const polar = (deg, r) => [cx + Math.sin(deg * Math.PI / 180) * r, cy - Math.cos(deg * Math.PI / 180) * r];
+        cr.setLineCap(1);
+        for (let i = 0; i < 12; i++) {
+            const major = i % 3 === 0;
+            const [x1, y1] = polar(i * 30, radius);
+            const [x2, y2] = polar(i * 30, radius - (major ? 7 : 4));
+            rgba(ink, major ? 1 : 0.6);
+            cr.setLineWidth(major ? 2.2 : 1.2);
+            cr.moveTo(x1, y1);
+            cr.lineTo(x2, y2);
+            cr.stroke();
+        }
+        const hand = (deg, length, lineWidth) => {
+            const [x, y] = polar(deg, length);
+            cr.setLineWidth(lineWidth);
+            cr.moveTo(cx, cy);
+            cr.lineTo(x, y);
+            cr.stroke();
+        };
+        rgba(ink);
+        hand(angles.hour, radius * 0.5, 3);
+        hand(angles.minute, radius * 0.75, 2);
+        const [ar, ag, ab] = ACCENT;
+        cr.setSourceRGBA(ar / 255, ag / 255, ab / 255, 1);
+        if (seconds)
+            hand(angles.second, radius * 0.82, 1.2);
+        cr.arc(cx, cy, 3.4, 0, 2 * Math.PI);
+        cr.fill();
+        cr.$dispose();
     }
 
     _setRunning(running) {
@@ -174,6 +340,15 @@ export class ClockCard {
             return this._clocksSettings?.get_value(key) ?? null;
         };
 
+        this._gloxi = null;
+        try {
+            const [ok, bytes] = Gio.File.new_for_path(this._remindersPath).load_contents(null);
+            if (ok)
+                this._gloxi = JSON.parse(new TextDecoder().decode(bytes));
+        } catch {
+            // No reminders yet, or a file that is not ours: nothing to show.
+        }
+
         const alarms = value('alarms');
         try {
             this._alarms = alarms?.recursiveUnpack() ?? [];
@@ -209,15 +384,21 @@ export class ClockCard {
         if (!this._extra)
             return;
         this._extra.destroy_all_children();
+        // The time-only layout shows nothing else.
+        if (!this._parts?.rows) {
+            this._extra.remove_style_class_name('vilna-clock-extra-shown');
+            return;
+        }
         const now = new Date();
-        const alarm = this._settings.get_boolean('clock-alarm') ? nextAlarm(this._alarms, now) : null;
+        const alarm = this._settings.get_boolean('clock-alarm')
+            ? firstAlarm(nextAlarm(this._alarms, now), nextReminder(this._gloxi, now)) : null;
         if (alarm) {
             const at = GLib.DateTime.new_from_unix_local(Math.floor(alarm.at.getTime() / 1000));
             const kind = whenKind(alarm.at, now);
             const when = kind === 'today' ? this._t.today : kind === 'tomorrow' ? this._t.tomorrow
                 : at.format(kind === 'week' ? '%A' : '%-d %B') ?? '';
             this._row('vilnaClockAlarm', 'alarm', this._hhmm(at), alarm.name ? `${when} · ${alarm.name}` : when);
-            if (!this._clocksRunning)
+            if (alarm.clocks && !this._clocksRunning)
                 this._extra.add_child(label(this._t.closed, 'vilna-widget-line vilna-clock-warning', {x_expand: true}));
         }
         if (this._settings.get_boolean('clock-zones')) {

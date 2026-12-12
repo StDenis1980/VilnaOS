@@ -14,7 +14,7 @@ import GObject from 'gi://GObject';
 import Meta from 'gi://Meta';
 import St from 'gi://St';
 
-import {Jelly, wobbles} from './lib/wobble.js';
+import {Jelly, MAX_OFFSET, wobbles} from './lib/wobble.js';
 import {liftPivot} from './lib/windowMotion.js';
 
 const MOVING = new Set([Meta.GrabOp.MOVING, Meta.GrabOp.KEYBOARD_MOVING]
@@ -30,6 +30,24 @@ class VilnaWobbleEffect extends Clutter.DeformEffect {
         super._init();
         this.jelly = jelly;
         this.set_n_tiles(TILES, TILES);
+    }
+
+    // The bent picture reaches up to MAX_OFFSET px past the window, but
+    // Clutter repaints only the window's own box when it moves or the
+    // effect redraws it. Without this the bent edges were never wiped
+    // and a dragged window left a trail behind it (Denys, 2.12.2026).
+    // The margin is fixed, not the current bend, so the area the last
+    // frame painted is always inside the one the next frame clears.
+    vfunc_modify_paint_volume(volume) {
+        if (!super.vfunc_modify_paint_volume(volume))
+            return false;
+        const origin = volume.get_origin();
+        origin.x -= MAX_OFFSET;
+        origin.y -= MAX_OFFSET;
+        volume.set_origin(origin);
+        volume.set_width(volume.get_width() + 2 * MAX_OFFSET);
+        volume.set_height(volume.get_height() + 2 * MAX_OFFSET);
+        return true;
     }
 
     vfunc_deform_vertex(_width, _height, vertex) {

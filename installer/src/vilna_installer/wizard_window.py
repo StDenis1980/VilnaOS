@@ -12,7 +12,7 @@ Text that came from outside (disk models, partition labels, Wi-Fi names)
 is shown as plain text, never as markup.
 
 Exit status: 0 when the person pressed «Check and confirm the plan» (the
-Herkos confirmation screen comes next), 1 when the window was closed.
+Sandro confirmation screen comes next), 1 when the window was closed.
 """
 
 from __future__ import annotations
@@ -202,12 +202,12 @@ class PartitionEditor(Adw.Dialog):
         _ = self._
         for group in getattr(self, "_groups", []):
             self.page.remove(group)
-        lead = _group(wiz.disk_title(self.disk) if self.disk else "", _(wiz.EDITOR_LEAD))
+        lead = _group(wiz.disk_title(self.disk, _) if self.disk else "", _(wiz.EDITOR_LEAD))
         existing = _group(_(wiz.EXISTING))
         parts = {p["id"]: p for p in self.disk.get("partitions", [])}
         new = _group(_(wiz.NEW_PARTITIONS))
         free = self.disk.get("largest_free", 0)
-        new.set_description(_(wiz.FREE).format(size=wiz.size_text(free)))
+        new.set_description(_(wiz.FREE).format(size=wiz.size_text(free, _)))
         add = Gtk.Button(label=_(wiz.ADD_PARTITION), valign=Gtk.Align.CENTER)
         add.add_css_class("flat")
         add.connect("clicked", self._on_add)
@@ -225,7 +225,7 @@ class PartitionEditor(Adw.Dialog):
 
     def _existing_row(self, group, row: wiz.EditorRow, part: dict[str, Any]) -> None:
         _ = self._
-        title = wiz.partition_title(part)
+        title = wiz.partition_title(part, _)
         combo = plain_row(Adw.ComboRow, title=title, model=self._uses(True))
         combo.set_selected(USES.index(row.use))
         fmt = Adw.SwitchRow(title=_(wiz.FORMAT), active=row.format)
@@ -291,6 +291,11 @@ class PartitionEditor(Adw.Dialog):
     def _on_suggest(self, _button: Gtk.Button) -> None:
         self.rows = wiz.editor_suggest(self.disk)
         self._fill()
+        problem = wiz.editor_problem(self.rows)
+        if problem:
+            self._show_error(self._(problem))
+        else:
+            self.error.set_visible(False)
 
     def _show_error(self, text: str) -> None:
         self.error.set_label(text)
@@ -328,7 +333,7 @@ class WizardWindow(Adw.ApplicationWindow):
         super().__init__(application=app)
         self.wizard = wiz.Wizard(plan_path, machine)
         self.secrets = secrets if secrets is not None else Vault()
-        self.demo = demo  # the synthetic computer, for the Herkos screen too
+        self.demo = demo  # the synthetic computer, for the Sandro screen too
         self.confirmed: confirm_window.confirm.Outcome | None = None
         code = (self.wizard.plan.get("ui") or {}).get("language", "en")
         self._ = start.Texts(code if code in start.CODES else "en")
@@ -428,6 +433,7 @@ class WizardWindow(Adw.ApplicationWindow):
         child = self.holder.get_first_child()
         if child is not None:
             self.holder.remove(child)
+        self.focus_first = None  # a page may name the widget that gets the focus
         page, self.commit = getattr(self, f"_page_{key}")()
         page.set_vexpand(True)
         self.holder.append(page)
@@ -442,7 +448,14 @@ class WizardWindow(Adw.ApplicationWindow):
             self.title,
             _(wiz.STEP_OF).format(number=number, count=len(wiz.STEPS), title=heading),
         )
-        GLib.idle_add(_once(lambda: page.child_focus(Gtk.DirectionType.TAB_FORWARD)))
+        target = self.focus_first
+
+        def focus_page() -> None:
+            if target is not None and target.get_mapped() and target.grab_focus():
+                return
+            page.child_focus(Gtk.DirectionType.TAB_FORWARD)
+
+        GLib.idle_add(_once(focus_page))
 
     def _mark_steps(self) -> None:
         for key, (row, done) in self.step_rows.items():
@@ -464,7 +477,7 @@ class WizardWindow(Adw.ApplicationWindow):
         announce(self.error, text)
 
     def _finish(self) -> None:
-        """The plan is ready: the Herkos screen shows every change and asks for the yes."""
+        """The plan is ready: the Sandro screen shows every change and asks for the yes."""
         if self.wizard.to_do():
             self.go("summary", strict=False)
             return
@@ -519,12 +532,12 @@ class WizardWindow(Adw.ApplicationWindow):
         main = plain_row(title=_(wiz.MAIN_LANGUAGE))
         names = dict(choices)
         layouts = self.wizard.keyboards()
-        layout_names = {k["code"]: k["name"] for k in layouts}
+        layout_names = {k["code"]: wiz.layout_name(k["name"], _) for k in layouts}
         kbd_row = plain_row(title=_(wiz.KEYBOARDS))
         extra_codes = [None] + [k["code"] for k in layouts]
         extra = Adw.ComboRow(
             title=_(wiz.ANOTHER_KEYBOARD),
-            model=Gtk.StringList.new([_(wiz.NONE)] + [k["name"] for k in layouts]),
+            model=Gtk.StringList.new([_(wiz.NONE)] + [layout_names[k["code"]] for k in layouts]),
         )
         if hasattr(extra, "set_enable_search"):
             extra.set_enable_search(True)
@@ -736,6 +749,9 @@ class WizardWindow(Adw.ApplicationWindow):
                 return wiz.WIFI_NOT_CONNECTED
             return self.wizard.set_network("wifi", net["ssid"], net["secured"])
 
+        # The first stop is the chosen way, not the refresh button of the Wi-Fi list
+        # that Tab found first («Network» step, VM test Build15.30).
+        self.focus_first = wired if wired is not None and wired.get_active() else offline
         return self._page(ways, secret, wifi), commit
 
     def _page_disk(self):
@@ -781,7 +797,7 @@ class WizardWindow(Adw.ApplicationWindow):
                 manual_row.set_subtitle(_(wiz.MANUAL_HINT))
 
         for disk in self.wizard.disks():
-            row, check = radio_row(wiz.disk_title(disk), wiz.disk_subtitle(disk, _), disk_leader)
+            row, check = radio_row(wiz.disk_title(disk, _), wiz.disk_subtitle(disk, _), disk_leader)
 
             def pick(button: Gtk.CheckButton, disk: dict[str, Any] = disk) -> None:
                 if button.get_active():

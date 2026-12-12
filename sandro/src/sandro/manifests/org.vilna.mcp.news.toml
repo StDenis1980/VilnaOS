@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Manifest for the "news" MCP server (mcp/news, Gloxi 0.2, D132).
+# Headlines are someone else's words fetched from the internet, so every
+# read taints the conversation (permissions.md 6). The session-level
+# network switch is a later task. Gloxi offers these operations only when
+# [tools] news is on (off by default).
+tool = "org.vilna.mcp.news"
+description = "News headlines"
+
+[launch]
+program = "vilna-mcp-news"
+module = "vilna_mcp_news"
+args = []
+
+[operations.news_sources]
+level = "R0"
+summary = "List news sources"
+
+[operations.news_headlines]
+level = "R1"
+summary = "Read news headlines"
+returns_external = true

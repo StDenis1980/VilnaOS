@@ -20,18 +20,22 @@ from gloxi.vpn_intro import (
 )
 
 
-class FakeHerkos:
-    """Answers like Herkos with the VPN tool (vilna-netguard) behind it."""
+class FakeSandro:
+    """Answers like Sandro with the VPN tool (vilna-netguard) behind it."""
 
-    def __init__(self, enabled=False, tunnels=(0,), deny=()):
+    def __init__(self, enabled=False, tunnels=(0,), deny=(), profiles=()):
         self.calls = []
+        self.args = []
+        # VPN profiles NetworkManager keeps: {name: connected?}
+        self.profiles = dict(profiles)
         self.enabled = enabled
         self.tunnels = list(tunnels)
         self.deny = set(deny)
 
     def __call__(self, operation, arguments, reason, resources):
         self.calls.append(operation)
-        assert reason  # always a reason for the Herkos window
+        self.args.append(arguments)
+        assert reason  # always a reason for the Sandro window
         if operation in self.deny:
             return {"decision": "denied", "code": "denied_user", "message": "the user said no"}
         result = {"ok": True}
@@ -40,6 +44,17 @@ class FakeHerkos:
             result = {"enabled": self.enabled, "tunnels": tunnels}
         elif operation == "killswitch_on":
             self.enabled = True
+        elif operation == "list_tunnels":
+            result = {
+                "tunnels": [
+                    {"name": n, "active": a, "kind": "networkmanager"}
+                    for n, a in self.profiles.items()
+                ],
+                "killswitch": self.enabled,
+            }
+        elif operation in ("connect", "disconnect"):
+            self.profiles[arguments["tunnel"]] = operation == "connect"
+            result = {"tunnel": arguments["tunnel"], "killswitch": self.enabled}
         return {"decision": "allowed", "code": "allowed", "result": result}
 
 
@@ -54,9 +69,9 @@ class Clock:
 @pytest.fixture
 def make(tmp_path):
     def make(**kw):
-        herkos = FakeHerkos(**kw)
+        sandro = FakeSandro(**kw)
         clock = Clock()
-        return VpnIntro(herkos, path=tmp_path / "vpn.json", clock=clock), herkos, clock
+        return VpnIntro(sandro, path=tmp_path / "vpn.json", clock=clock), sandro, clock
 
     return make
 
@@ -69,7 +84,7 @@ def talk(intro, *answers):
 
 
 def test_proton_sign_in_then_kill_switch(make):
-    intro, herkos, _ = make(tunnels=(0, 1))
+    intro, sandro, _ = make(tunnels=(0, 1))
     first, opened, connected, end = talk(intro, "1", "1", "1")
     assert "already protected" in first.text and "even more protection" in first.text
     assert len(first.choices) == 4 and "Proton" in first.choices[0]
@@ -78,7 +93,7 @@ def test_proton_sign_in_then_kill_switch(make):
     assert "kill switch" in connected.text
     assert end.done and "kill switch is on" in end.text
     assert "Connect at startup" in end.text
-    assert herkos.calls == ["status", "status", "killswitch_on"]
+    assert sandro.calls == ["status", "status", "killswitch_on"]
     assert not intro.active and not intro.due()
 
 
@@ -90,13 +105,13 @@ def test_free_proton_account_opens_the_sign_up_page(make):
 
 
 def test_mullvad(make):
-    intro, herkos, _ = make(tunnels=(0, 1))
+    intro, sandro, _ = make(tunnels=(0, 1))
     _, opened, _, end = talk(intro, "3", "1", "2")
     assert opened.launch == MULLVAD_APP and opened.open_uri is None
     assert "account number" in opened.text
     assert "stays off" in end.text and "Auto-connect" in end.text
-    assert "killswitch_on" not in herkos.calls
-    assert herkos.calls[:2] == ["status", "start_provider"]
+    assert "killswitch_on" not in sandro.calls
+    assert sandro.calls[:2] == ["status", "start_provider"]
 
 
 def test_mullvad_service_refused(make):
@@ -122,10 +137,10 @@ def test_already_connected_goes_straight_to_the_kill_switch(make):
 
 
 def test_kill_switch_already_on_asks_nothing(make):
-    intro, herkos, _ = make(enabled=True, tunnels=(1,))
+    intro, sandro, _ = make(enabled=True, tunnels=(1,))
     assert intro.start() is None
     assert not intro.due()
-    assert herkos.calls == ["status"]
+    assert sandro.calls == ["status"]
 
 
 def test_later_asks_once_more_after_a_week(make, tmp_path):
@@ -156,13 +171,13 @@ def test_a_denial_ends_the_talk_politely(make):
     assert not intro.active
 
 
-def test_herkos_not_running_does_not_count_as_asked(tmp_path):
+def test_sandro_not_running_does_not_count_as_asked(tmp_path):
     def broken(*a):
         raise OSError("no socket")
 
     intro = VpnIntro(broken, path=tmp_path / "vpn.json")
     turn = intro.start()
-    assert turn.done and "Herkos" in turn.text
+    assert turn.done and "Sandro" in turn.text
     assert intro.due()
 
 
@@ -178,9 +193,9 @@ def test_only_the_providers_apps_can_be_launched():
     assert PROTON_SIGNUP.startswith("https://")
 
 
-def test_every_operation_is_in_the_herkos_manifest():
-    pytest.importorskip("herkos")
-    from herkos.manifest import ManifestRegistry
+def test_every_operation_is_in_the_sandro_manifest():
+    pytest.importorskip("sandro")
+    from sandro.manifest import ManifestRegistry
 
     manifest = ManifestRegistry.builtin().get(VPN_TOOL)
     assert manifest is not None
@@ -212,19 +227,19 @@ def test_the_choice_of_the_installer_wizard_goes_straight_to_the_provider(
     make, choice, launch, uri, first_call
 ):
     """ADR 0027 section 2: the wizard asked already, so the first start does not ask again."""
-    intro, herkos, _ = make(tunnels=(0, 1))
+    intro, sandro, _ = make(tunnels=(0, 1))
     intro.path.write_text(json.dumps({"status": "chosen", "choice": choice}))
     assert intro.chosen() == choice and intro.due()
     first = intro.start()
     assert first.text.startswith("You chose this while installing Vilna.")
     assert first.launch == launch and first.open_uri == uri
     assert first.choices and "already protected" not in first.text
-    assert herkos.calls == ["status"] + ([first_call] if first_call else [])
+    assert sandro.calls == ["status"] + ([first_call] if first_call else [])
     assert intro.chosen() == choice  # not carried out until the talk ends
     connected = intro.answer("1")
     assert "kill switch" in connected.text
     end = intro.answer("1")
-    assert end.done and herkos.enabled
+    assert end.done and sandro.enabled
     assert intro.chosen() is None and not intro.due()
 
 
@@ -269,3 +284,71 @@ def test_gloxid_adopts_a_handed_choice_only_into_an_empty_state(make, tmp_path):
     assert installer_choice(home) is None
     home.write_text("[]")
     assert installer_choice(home) is None
+
+
+# -- /vpn once a VPN is set up: connect and disconnect -----------------------------
+
+
+def test_vpn_command_lists_and_connects_a_profile(make):
+    intro, sandro, _ = make(profiles={"Work VPN": False, "home": True})
+    menu = intro.manage()
+    assert "Work VPN: not connected" in menu.text and "home: connected" in menu.text
+    assert "kill switch is off" in menu.text
+    assert any("Connect Work VPN" in c for c in menu.choices)
+    assert any("Disconnect home" in c for c in menu.choices)
+    turn = intro.answer("1")
+    assert sandro.calls.count("connect") == 1
+    assert sandro.args[sandro.calls.index("connect")] == {"tunnel": "Work VPN"}
+    # connected and no kill switch yet: the usual offer follows
+    assert "Work VPN is connected" in turn.text and "kill switch" in turn.text
+    assert intro.step == "killswitch"
+
+
+def test_vpn_command_disconnects_and_warns_when_the_kill_switch_blocks(make):
+    intro, sandro, _ = make(enabled=True, profiles={"home": True})
+    menu = intro.manage()
+    assert "kill switch is on" in menu.text
+    turn = intro.answer("1")
+    assert turn.done and "home is disconnected" in turn.text
+    assert "blocked" in turn.text
+    assert sandro.profiles["home"] is False
+
+
+def test_a_refused_connection_says_why_and_changes_nothing(make):
+    intro, sandro, _ = make(profiles={"home": False}, deny={"connect"})
+    intro.manage()
+    turn = intro.answer("1")
+    assert turn.done and "the user said no" in turn.text
+    assert sandro.profiles["home"] is False
+    # asking again later is not blocked by a "later" mark
+    assert intro.due() is True
+
+
+def test_vpn_command_without_a_profile_is_the_set_up_talk(make):
+    intro, _, _ = make()
+    turn = intro.manage()
+    assert len(turn.choices) == 4 and "Proton" in turn.choices[0]
+    assert intro.step == "choose"
+
+
+def test_vpn_command_can_start_the_set_up_from_the_menu(make):
+    intro, _, _ = make(profiles={"home": False})
+    menu = intro.manage()
+    setup = intro.answer(str(len(menu.choices) - 1))
+    assert len(setup.choices) == 4 and intro.step == "choose"
+
+
+def test_vpn_command_only_takes_numbers_from_the_menu(make):
+    intro, sandro, _ = make(profiles={"home": False})
+    intro.manage()
+    for bad in ("0", "9", "connect", ""):
+        assert "Choose a number" in intro.answer(bad).text
+    assert "connect" not in sandro.calls
+
+
+def test_a_new_tunnel_is_not_asked_for_while_the_kill_switch_blocks_it(make):
+    intro, sandro, _ = make(enabled=True, profiles={"home": False})
+    intro.manage()
+    turn = intro.answer("1")
+    assert turn.done and "kill switch" in turn.text and "home" in turn.text
+    assert "connect" not in sandro.calls  # Sandro asked the person nothing

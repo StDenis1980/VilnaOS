@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The way to the internet for the Gloxi service (ADR 0025, section 3).
 
-``gloxi@<uid>.service`` may only reach this computer: the model and Herkos.
-When the person uses the cloud, Gloxi asks Herkos for the action
-``org.vilna.gloxi.network.allow_cloud`` (R2), and Herkos asks the person.
+``gloxi@<uid>.service`` may only reach this computer: the model and Sandro.
+When the person uses the cloud, Gloxi asks Sandro for the action
+``org.vilna.gloxi.network.allow_cloud`` (R2), and Sandro asks the person.
 Only then does the tool below open the internet to that person's Gloxi.
 Gloxi cannot do it itself: the tool runs as root, started by the system
-Herkos (``vilna-mcp-gloxi-network@<uid>.service``, polkit rule of Herkos).
+Sandro (``vilna-mcp-gloxi-network@<uid>.service``, polkit rule of Sandro).
 
 Two parts:
 
@@ -107,7 +107,7 @@ class Network:
 
     def block_cloud(self) -> dict:
         # An empty assignment drops every earlier one; then localhost again,
-        # as in the unit itself (the model and Herkos).
+        # as in the unit itself (the model and Sandro).
         self._systemctl(
             "set-property", self.unit, "IPAddressAllow=", f"IPAddressAllow={LOCAL_ONLY}"
         )
@@ -208,11 +208,11 @@ def _tool_error(message: str) -> dict:
 
 # -- gloxid's side ----------------------------------------------------------------
 
-Request = Callable[[str, str], Any]  # (operation, reason) -> Herkos's answer
+Request = Callable[[str, str], Any]  # (operation, reason) -> Sandro's answer
 
 
 class CloudNetwork:
-    """Asks Herkos once per run of gloxid; afterwards the way stays open."""
+    """Asks Sandro once per run of gloxid; afterwards the way stays open."""
 
     def __init__(self, request: Request) -> None:
         self.request = request
@@ -222,9 +222,9 @@ class CloudNetwork:
     def _ask(self, operation: str, reason: str) -> dict:
         try:
             answer = self.request(operation, reason)
-        except Exception:  # Herkos is not running or the connection broke
+        except Exception:  # Sandro is not running or the connection broke
             raise NetworkRefused(
-                _("Herkos is not running, so Gloxi cannot connect to the internet for the cloud.")
+                _("Sandro is not running, so Gloxi cannot connect to the internet for the cloud.")
             ) from None
         return answer if isinstance(answer, dict) else {}
 
@@ -250,7 +250,7 @@ class CloudNetwork:
                 status = self._ask("status", _("Gloxi checks whether it may reach the internet."))
                 closed = _result_of(status).get("cloud") is False
                 if status.get("decision") == "allowed" and closed:
-                    return True  # Herkos says it is closed already
+                    return True  # Sandro says it is closed already
                 answer = self._ask("block_cloud", _("The cloud is turned off."))
             except NetworkRefused:
                 return False
@@ -258,7 +258,7 @@ class CloudNetwork:
 
 
 def _result_of(answer: dict) -> dict:
-    """The tool's own result inside Herkos's answer, when Herkos allowed the action."""
+    """The tool's own result inside Sandro's answer, when Sandro allowed the action."""
     if answer.get("decision") != "allowed":
         return {}
     result = answer.get("result")
@@ -267,11 +267,11 @@ def _result_of(answer: dict) -> dict:
     return result if isinstance(result, dict) else {}
 
 
-def herkos_network() -> CloudNetwork | None:
-    """The gate over the system Herkos, or None where there is none."""
+def sandro_network() -> CloudNetwork | None:
+    """The gate over the system Sandro, or None where there is none."""
     try:
-        from herkos.client import HerkosClient
-        from herkos.config import ConfigError, socket_path
+        from sandro.client import SandroClient
+        from sandro.config import ConfigError, socket_path
     except ImportError:
         return None
     try:
@@ -282,7 +282,7 @@ def herkos_network() -> CloudNetwork | None:
         return None
 
     def request(operation: str, reason: str) -> Any:
-        client = HerkosClient.connect(sock)
+        client = SandroClient.connect(sock)
         try:
             return client.request_action(tool=TOOL, operation=operation, reason=reason)
         finally:

@@ -3,17 +3,17 @@
 
     vilna-mcp-backup [--command "vilna-backup"]
 
-It offers Gloxi only what Herkos-lite may carry out (R0-R2, design.md 5):
+It offers Gloxi only what Sandro-lite may carry out (R0-R2, design.md 5):
 status, backups list, sizes, what and how often to back up, run now, and a
 restore into a new folder. Setting up the place, the recovery key, restoring
 over files and anything with keys stay with the person (``vilna-backup`` in a
-terminal, later the Herkos window).
+terminal, later the Sandro window).
 
 The work is done by the ``vilna-backup`` program, run as a separate process
 with ``--json``: this server never sees the repository password, which restic
 fetches from the key store itself.
 
-In Vilna it is started by Herkos, never by Gloxi directly.
+In Vilna it is started by Sandro, never by Gloxi directly.
 """
 
 from __future__ import annotations
@@ -34,7 +34,7 @@ from vilna_mcp_backup import __version__
 PROTOCOL_VERSIONS = ("2025-06-18", "2025-03-26", "2024-11-05")
 PRESETS = ["settings", "documents", "home", "custom"]
 SCHEDULES = ["hourly", "daily", "weekly", "off"]
-CALL_TIMEOUT = 50.0  # below Herkos's 60 s for one tool call
+CALL_TIMEOUT = 50.0  # below Sandro's 60 s for one tool call
 MAX_LIST = 200
 # An error message is a line; the model gains nothing from a megabyte of it.
 MAX_ERROR = 1000

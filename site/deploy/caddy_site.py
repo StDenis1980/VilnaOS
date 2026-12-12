@@ -35,21 +35,28 @@ ACME_HOST = "acme.vilnaos.com"
 ZONE = "vilnaos.com"
 
 
-def headers(public: Path) -> list[tuple[str, str]]:
-    """Headers for every path ("*") from _headers, in order."""
-    out: list[tuple[str, str]] = []
-    current = None
+def header_blocks(public: Path) -> list[tuple[str, list[tuple[str, str]]]]:
+    """(path pattern, headers) from _headers, in order; "*" is every path."""
+    out: list[tuple[str, list[tuple[str, str]]]] = []
     for line in (public / "_headers").read_text(encoding="utf-8").splitlines():
         if not line.strip() or line.lstrip().startswith("#"):
             continue
         if not line[0].isspace():
-            current = line.strip()
+            pattern = line.strip()
+            if pattern != "*" and not re.fullmatch(r"/[A-Za-z0-9._/-]*\*?", pattern):
+                raise ValueError(f"_headers: path not supported here: {pattern!r}")
+            out.append((pattern, []))
             continue
-        if current != "*":
-            raise ValueError(f"_headers: only '*' is supported here, not {current!r}")
+        if not out:
+            raise ValueError("_headers: a header before any path")
         name, _, value = line.strip().partition(":")
-        out.append((name.strip(), value.strip()))
+        out[-1][1].append((name.strip(), value.strip()))
     return out
+
+
+def headers(public: Path) -> list[tuple[str, str]]:
+    """Headers for every path ("*") from _headers, in order."""
+    return [h for pattern, block in header_blocks(public) if pattern == "*" for h in block]
 
 
 def redirects(public: Path) -> tuple[list[tuple[str, str]], list[str]]:
@@ -92,6 +99,14 @@ def render(public: Path = PUBLIC) -> str:
     ]
     lines += [f"\t\t{name} {quote(value)}" for name, value in headers(public)]
     lines.append("\t}")
+    # Headers for one path, such as JSON and CORS on /.well-known/matrix/*.
+    # file_server keeps a Content-Type that is already set.
+    for pattern, block in header_blocks(public):
+        if pattern == "*":
+            continue
+        lines.append(f"\theader {pattern} {{")
+        lines += [f"\t\t{name} {quote(value)}" for name, value in block]
+        lines.append("\t}")
     lines += [
         f"\t@acme path {ACME_PATH}*",
         "\thandle @acme {",

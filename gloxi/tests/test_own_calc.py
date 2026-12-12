@@ -1,0 +1,172 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Gloxi's own calculate function: arithmetic, limits, and a small unit table."""
+
+from __future__ import annotations
+
+from decimal import Decimal
+
+import pytest
+
+from gloxi.own.calc import (
+    MAX_DEPTH,
+    MAX_EXPONENT_ABS,
+    MAX_EXPRESSION_LENGTH,
+    MAX_RESULT_DIGITS,
+    CalcError,
+    calculate,
+    calculate_report,
+)
+
+
+def test_percent_of_two_hundred_and_forty_is_thirty_six():
+    assert calculate("15% of 240") == Decimal(36)
+    assert calculate("240*15%") == Decimal(36)
+    assert calculate("15%*240") == Decimal(36)
+    assert calculate_report("15% of 240")["result"] == "36"
+
+
+def test_arithmetic_and_parentheses():
+    assert calculate("1+2*3") == Decimal(7)
+    assert calculate("(1+2)*3") == Decimal(9)
+    assert calculate("-(2+3)*-4") == Decimal(20)
+    assert calculate("10/4") == Decimal("2.5")
+    assert calculate("2**8") == Decimal(256)
+    assert calculate("2^8") == Decimal(256)
+    assert calculate("2^(3+1)") == Decimal(16)
+
+
+def test_decimal_comma_and_period():
+    assert calculate("3.14 + 2.86") == Decimal(6)
+    assert calculate("3,14 + 2,86") == Decimal(6)
+    assert calculate("0,5 * 10") == Decimal(5)
+
+
+def test_mixed_or_repeated_separators_are_refused():
+    with pytest.raises(CalcError, match="one kind of decimal separator"):
+        calculate("3.14 + 2,86")
+    with pytest.raises(CalcError, match="only one decimal separator"):
+        calculate("1.000.000")
+    with pytest.raises(CalcError, match="only one decimal separator"):
+        calculate("1,000,000")
+
+
+def test_report_has_no_trailing_zeros_and_no_traceback_on_error():
+    assert calculate_report("10/4") == {
+        "status": "done",
+        "result": "2.5",
+        "message": "2.5",
+    }
+    err = calculate_report("1/0")
+    assert err["status"] == "error"
+    assert "zero" in err["message"]
+    assert "Traceback" not in err["message"]
+    assert "File " not in err["message"]
+
+
+@pytest.mark.parametrize(
+    ("expression", "expected", "unit"),
+    [
+        ("1 km to mi", Decimal("1000") / Decimal("1609.344"), "mi"),
+        ("1 mile to km", Decimal("1.609344"), "km"),
+        ("10 km to miles", Decimal("10000") / Decimal("1609.344"), "mi"),
+        ("100 C to F", Decimal(212), "F"),
+        ("212 F to C", Decimal(100), "C"),
+        ("0 C to F", Decimal(32), "F"),
+        ("32 °F to °C", Decimal(0), "C"),
+        ("-40 C to F", Decimal(-40), "F"),
+        ("1 kg to lb", Decimal(1) / Decimal("0.45359237"), "lb"),
+        ("1 pound to kg", Decimal("0.45359237"), "kg"),
+        ("1 l to gal", Decimal(1) / Decimal("3.785411784"), "gal"),
+        ("1 gal to l", Decimal("3.785411784"), "l"),
+        ("1 imperial_gal to l", Decimal("4.54609"), "l"),
+        ("1 uk_gal to litres", Decimal("4.54609"), "l"),
+    ],
+)
+def test_unit_table(expression, expected, unit):
+    got = calculate(expression)
+    assert isinstance(got, Decimal)
+    assert got == expected
+    report = calculate_report(expression)
+    assert report["status"] == "done" and report["unit"] == unit
+
+
+def test_unknown_or_mismatched_units_and_currency_are_refused():
+    with pytest.raises(CalcError, match="not supported"):
+        calculate("10 parsec to mi")
+    with pytest.raises(CalcError, match="same thing"):
+        calculate("10 km to kg")
+    with pytest.raises(CalcError, match="currency"):
+        calculate("10 USD to EUR")
+    with pytest.raises(CalcError, match="currency"):
+        calculate("10$ to EUR")
+    with pytest.raises(CalcError, match="currency"):
+        calculate("10 euro to usd")
+
+
+@pytest.mark.parametrize(
+    "expression",
+    [
+        "__import__('os')",
+        "().__class__",
+        "eval('1')",
+        "exec('1')",
+        "lambda: 1",
+        "abs(1)",
+        "pi",
+        "e",
+        "(1).__class__",
+        "1 if 1 else 2",
+        "[1]+[2]",
+        "{1}",
+        "'a'*3",
+        "1 and 2",
+        "1 << 2",
+        "1 // 2",
+        "1 % 2",  # leftover % is a postfix percent; "1 % 2" is 0.01 * 2? or invalid
+    ],
+)
+def test_names_calls_and_other_nodes_are_refused(expression):
+    with pytest.raises(CalcError):
+        calculate(expression)
+    err = calculate_report(expression)
+    assert err["status"] == "error"
+    assert "Traceback" not in err["message"]
+
+
+def test_percent_is_not_modulo():
+    # "1 % 2" rewrites both? Only one % : "1 /100 2" which is invalid, not 1.
+    with pytest.raises(CalcError):
+        calculate("1 % 2")
+    assert calculate("1%") == Decimal("0.01")
+
+
+def test_limits_are_clear_errors():
+    with pytest.raises(CalcError, match="longer than"):
+        calculate("1+" * (MAX_EXPRESSION_LENGTH // 2 + 1) + "1")
+    with pytest.raises(CalcError, match="nested deeper"):
+        calculate("(" * (MAX_DEPTH + 2) + "1" + ")" * (MAX_DEPTH + 2))
+    with pytest.raises(CalcError, match="exponent"):
+        calculate(f"2**{MAX_EXPONENT_ABS + 1}")
+    with pytest.raises(CalcError, match="too large"):
+        calculate(f"10**{MAX_RESULT_DIGITS}")
+    with pytest.raises(CalcError, match="zero"):
+        calculate("0**0")
+    with pytest.raises(CalcError, match="zero"):
+        calculate("1/0")
+    with pytest.raises(CalcError, match="negative base"):
+        calculate("(-2)**0.5")
+    with pytest.raises(CalcError, match="empty"):
+        calculate("   ")
+
+
+def test_control_characters_are_refused():
+    with pytest.raises(CalcError, match="not allowed"):
+        calculate("1+2\x00")
+    with pytest.raises(CalcError, match="not allowed"):
+        calculate("1+2\n3")
+
+
+def test_scientific_notation_within_limits():
+    assert calculate("1e2") == Decimal(100)
+    with pytest.raises(CalcError, match="too large|more than"):
+        calculate("1e20")

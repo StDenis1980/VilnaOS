@@ -196,7 +196,7 @@ class ImagePackages(unittest.TestCase):
             "vilna-nothere",
             "Vilna-x",
             "gloxi-x",
-            "herkos-x",
+            "sandro-x",
             "patterns-vilna-x",
             "python3-vilna-x",
             "gnome-branding-Vilna",

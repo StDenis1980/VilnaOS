@@ -20,7 +20,7 @@ processes; without it, other users' processes show only RSS.
 Every sample holds: /proc/meminfo, memory pressure (/proc/pressure/memory),
 the counters of /proc/vmstat that matter (major faults, swap in/out, OOM
 kills), each zram device, and the memory of process groups (the model, GNOME
-Shell, Firefox, Gloxi, Herkos...). The thresholds in ``THRESHOLDS`` are a
+Shell, Firefox, Gloxi, Sandro...). The thresholds in ``THRESHOLDS`` are a
 first guess, to be calibrated on the first real 8 GB machine.
 """
 
@@ -48,8 +48,8 @@ GROUPS: tuple[tuple[str, str, str], ...] = (
     ("gnome-shell", "comm", "gnome-shell"),
     ("Xwayland", "comm", "Xwayland"),
     ("firefox", "cmdline", "firefox"),
-    ("herkos", "comm", "herkosd"),
-    ("herkos", "cmdline", "herkos"),
+    ("sandro", "comm", "sandrod"),
+    ("sandro", "cmdline", "sandro"),
     ("gloxi", "cmdline", "gloxi"),
     ("installer", "cmdline", "vilna-installer"),
     ("tinta", "cmdline", "tinta"),

@@ -6,7 +6,7 @@
 It reads the computer (hardware, disks, Wi-Fi networks, keyboards, time
 zones) and changes **only the plan** (installer.md, section 2). There is no
 tool that erases, partitions, connects or installs: erasing is only ever the
-result of a plan the person confirmed on the Herkos screen.
+result of a plan the person confirmed on the Sandro screen.
 
 Function names use ``_`` instead of the ``.`` of installer.md
 (``disks_survey`` for ``disks.survey``), because OpenAI-style function
@@ -344,7 +344,7 @@ class Installer:
 
     def plan_set_encryption(self, method: str) -> dict[str, Any]:
         # The model tends to pick the recommended TPM2 without looking at the
-        # hardware (VM test of Build8.9, 2026-11-15); the Herkos screen then
+        # hardware (VM test of Build8.9, 2026-11-15); the Sandro screen then
         # blocks the plan at the very end. Refuse it here, while the person is
         # still on this step. None (no /sys/class/tpm) is a computer without one.
         if method in plans.TPM_METHODS and self.machine.hardware().get("tpm") != 2:

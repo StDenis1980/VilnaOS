@@ -3,7 +3,7 @@
 
 The validator (``vilna_mcp_installer.plan``) says whether a manual layout
 makes sense; this module says whether this version of the engine can write
-it, so that the wizard's summary and the Herkos screen say so before the
+it, so that the wizard's summary and the Sandro screen say so before the
 person confirms, not the progress screen after (KLX laptop, 23.11.2026).
 
 What the engine writes for a manual layout:
@@ -24,7 +24,7 @@ from __future__ import annotations
 
 from typing import Any
 
-# Codes for the wizard's summary and the Herkos screen (``wizard.PROBLEM_TEXT``,
+# Codes for the wizard's summary and the Sandro screen (``wizard.PROBLEM_TEXT``,
 # ``summary.PROBLEMS``); the engine refuses the same plans.
 LATER_HOME_SWAP = "manual_home_swap_later"
 NEW_EFI_BESIDE_EFI = "manual_new_efi_beside_efi"

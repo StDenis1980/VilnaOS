@@ -5,11 +5,14 @@
     python3 tools/check_site.py [site/public]
 
 - No page loads anything from another host: no <script> at all, and every
-  src, stylesheet, icon or preload is a local path. Links (<a href>) to
+  src, stylesheet, icon or preload is a local path. The one exception is
+  inline structured data (<script type="application/ld+json"> without src):
+  browsers never run it, and it must be valid JSON. Links (<a href>) to
   other sites are fine: following one is the visitor's choice.
 - No inline style or event-handler attributes, so a strict
   Content-Security-Policy (site/README.md) holds.
-- Every local link and resource exists.
+- Every local link and resource exists, and so does the picture that link
+  previews show (og:image, an address on this site).
 - Every page exists in all site languages (English at the root, the others
   under /<lang>/), each with the right lang, and site/public matches what
   tools/build_site.py generates from site/src.
@@ -20,6 +23,7 @@ Stdlib only, so it runs anywhere CI does.
 
 from __future__ import annotations
 
+import json
 import sys
 from datetime import UTC, datetime
 from html.parser import HTMLParser
@@ -58,13 +62,21 @@ class Page(HTMLParser):
         self.resources: list[str] = []  # loaded by the browser: must be local
         self.problems: list[str] = []
         self.lang: str | None = None
+        self.share_images: list[str] = []  # og:image: absolute, on this site
+        self._ld_json: list[str] | None = None  # text of an open ld+json block
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         a = {k: v or "" for k, v in attrs}
         if tag == "html":
             self.lang = a.get("lang")
         if tag == "script":
-            self.problems.append("<script> is not allowed")
+            kind = a.get("type", "").strip().lower()
+            if kind == "application/ld+json" and "src" not in a:
+                self._ld_json = []
+            else:
+                self.problems.append("<script> is not allowed")
+        if tag == "meta" and a.get("property", "").strip().lower() == "og:image":
+            self.share_images.append(a.get("content", "").strip())
         if tag == "iframe":
             self.problems.append("<iframe> is not allowed")
         if tag == "base":
@@ -94,6 +106,19 @@ class Page(HTMLParser):
             else:
                 # <link rel=stylesheet>, <use href>, <image href>: the browser loads it.
                 self.resources.append(a[name])
+
+
+    def handle_data(self, data: str) -> None:
+        if self._ld_json is not None:
+            self._ld_json.append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "script" and self._ld_json is not None:
+            try:
+                json.loads("".join(self._ld_json))
+            except ValueError:
+                self.problems.append("application/ld+json is not valid JSON")
+            self._ld_json = None
 
 
 def read_page(page: Path) -> tuple[str | None, str]:
@@ -168,6 +193,17 @@ def check(public: Path) -> list[str]:
                 problems.append(f"{rel}: {url} points outside the site")
             elif not is_file(dest):
                 problems.append(f"{rel}: {url} does not exist")
+        # Link previews fetch og:image from the live site, so it must be
+        # an address on this site that exists in site/public.
+        own = build_site.BASE_URL + "/"
+        for url in parser.share_images:
+            dest = target(public, page, url[len(own) - 1 :]) if url.startswith(own) else None
+            if dest is None:
+                problems.append(f"{rel}: og:image {url} is not a file on {own}")
+            elif not dest.is_relative_to(site):
+                problems.append(f"{rel}: og:image {url} points outside the site")
+            elif not is_file(dest):
+                problems.append(f"{rel}: og:image {url} does not exist")
         # Language twins: /x <-> /<lang>/x for every site language.
         first = rel.parts[0] if len(rel.parts) > 1 else ""
         lang = first if first in build_site.LANGUAGES else build_site.DEFAULT

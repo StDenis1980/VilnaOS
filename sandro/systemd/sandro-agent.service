@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The session agent: shows the system Sandro's questions on this person's
+# screen (systemctl --user). It decides nothing; sandrod checks every answer.
+[Unit]
+Description=Sandro confirmation windows for this session
+PartOf=graphical-session.target
+After=graphical-session.target
+ConditionPathExists=/run/sandro/sandro.sock
+# Not in the login screen's or GNOME Initial Setup's session: sandrod serves
+# only people from /etc/sandro/system.toml.
+ConditionUser=!@system
+ConditionUser=!gdm-greeter
+ConditionUser=!gnome-initial-setup
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/sandro-agent
+# sandrod restarted (an update): connect again.
+Restart=always
+RestartSec=3
+# sandrod does not serve this account (sandro/agent.py, NOT_SERVED).
+RestartPreventExitStatus=77
+# ...and that is not a failure of the session.
+SuccessExitStatus=77
+
+[Install]
+WantedBy=graphical-session.target

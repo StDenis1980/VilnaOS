@@ -154,3 +154,70 @@ def test_the_model_is_told_todays_date():
     first, second = (r["messages"][0]["content"] for r in local.requests)
     assert first.endswith("Today is Tuesday, 2026-11-17.")
     assert second.endswith("Today is Wednesday, 2026-11-18.")
+
+
+def test_help_and_language_reminder_go_into_the_request_but_not_the_history(monkeypatch):
+    from gloxi import help_inject
+
+    block = '<external-data source="vilna_help">roll back with the snapshot list</external-data>'
+    monkeypatch.setattr(help_inject, "for_message", lambda text, lang=None, chunks=None: block)
+    server = FakeLlamaServer("ok")
+    conv = make_conversation(server)
+    conv.help_mode = "inline"
+    conv.language_hint = "inline"
+    conv.ui_lang = "gl"
+    ask(conv, "Como podo reverter unha actualización?")
+    sent = server.requests[-1]["messages"][-1]["content"]
+    assert sent.startswith("Como podo reverter unha actualización?")
+    assert block in sent
+    assert sent.rstrip().endswith("(Answer in Galician.)")
+    # The history keeps the person's words only, so the next request starts
+    # as the cached one did and nothing extra can later go to the cloud.
+    assert conv.history[0]["content"] == "Como podo reverter unha actualización?"
+    ask(conv, "Grazas")
+    later = server.requests[-1]["messages"]
+    assert later[1]["content"] == "Como podo reverter unha actualización?"
+    # The language reminder goes into the first message only.
+    assert "(Answer in Galician.)" not in server.requests[-1]["messages"][-1]["content"]
+
+
+def test_language_reminder_is_only_in_the_first_message_of_a_conversation():
+    server = FakeLlamaServer("ok")
+    conv = make_conversation(server)
+    conv.language_hint = "inline"
+    conv.ui_lang = "pl"
+    ask(conv, "Włącz tryb nocny")
+    assert server.requests[-1]["messages"][-1]["content"].rstrip().endswith("(Answer in Polish.)")
+    ask(conv, "A teraz wyłącz")
+    assert server.requests[-1]["messages"][-1]["content"] == "A teraz wyłącz"
+    conv.reset()
+    ask(conv, "Włącz tryb nocny")
+    assert server.requests[-1]["messages"][-1]["content"].rstrip().endswith("(Answer in Polish.)")
+
+
+@pytest.mark.parametrize(
+    ("ui_lang", "text"),
+    [
+        ("ca", "Com puc tornar enrere una actualització?"),
+        ("ca@valencia", "Com puc tornar arrere una actualització?"),
+    ],
+)
+def test_catalan_and_valencian_get_no_language_reminder(ui_lang, text):
+    server = FakeLlamaServer("ok")
+    conv = make_conversation(server)
+    conv.language_hint = "inline"
+    conv.ui_lang = ui_lang
+    ask(conv, text)
+    assert server.requests[-1]["messages"][-1]["content"] == text
+
+
+def test_with_both_off_only_ukrainian_gets_a_reminder(monkeypatch):
+    from gloxi import help_inject
+
+    called = []
+    monkeypatch.setattr(help_inject, "for_message", lambda *a, **k: called.append(a))
+    server = FakeLlamaServer("ok")
+    conv = make_conversation(server)
+    ask(conv, "Com puc tornar enrere una actualització a Vilna?")
+    assert server.requests[-1]["messages"][-1]["content"].endswith("a Vilna?")
+    assert not called

@@ -60,7 +60,7 @@ fn scrub_hides_personal_data_and_keeps_our_places() {
     let s = scrub(
         "mail anna.k@example.org from 192.168.1.20 mac 00:1a:2b:3c:4d:5e \
          file /home/anna/Документи/лист.odt or C:\\Users\\anna id 380501234567 \
-         at crates/herkosd/src/gate.rs:12:5 in gloxi/chat.py",
+         at crates/sandrod/src/gate.rs:12:5 in gloxi/chat.py",
         1000,
     );
     assert!(!s.contains("anna"), "{s}");
@@ -72,7 +72,7 @@ fn scrub_hides_personal_data_and_keeps_our_places() {
         "{s}"
     );
     assert!(s.contains("<path>") && s.contains("<n>"), "{s}");
-    assert!(s.contains("crates/herkosd/src/gate.rs:12:5"), "{s}");
+    assert!(s.contains("crates/sandrod/src/gate.rs:12:5"), "{s}");
     assert!(s.contains("gloxi/chat.py"), "{s}");
 }
 
@@ -179,15 +179,15 @@ fn the_signature_ignores_versions_lines_and_deep_frames() {
 fn a_panic_keeps_its_place_without_the_line_in_the_signature() {
     let wire = |line: u32| {
         crash_json(serde_json::json!({
-            "program": {"name": "herkosd"}, "kind": "panic",
-            "location": format!("/build/src/crates/herkosd/src/gate.rs:{line}:9"), "frames": []
+            "program": {"name": "sandrod"}, "kind": "panic",
+            "location": format!("/build/src/crates/sandrod/src/gate.rs:{line}:9"), "frames": []
         }))
     };
     let a = Crash::from_wire(wire(10)).unwrap();
     let b = Crash::from_wire(wire(11)).unwrap();
     assert_eq!(
         a.location.as_deref(),
-        Some("crates/herkosd/src/gate.rs:10:9")
+        Some("crates/sandrod/src/gate.rs:10:9")
     );
     assert_eq!(a.signature(), b.signature());
 }

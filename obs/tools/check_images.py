@@ -31,7 +31,7 @@ IMAGES = ROOT / "obs" / "images"
 PACKAGES = ROOT / "obs" / "packages"
 # Packages of this project; all others come from openSUSE.
 OURS = re.compile(
-    r"^(Vilna-|vilna-|distribution-logos-Vilna|.*-branding-Vilna$|herkos|gloxi|python3-vilna-|patterns-vilna|gnome-shell-extension-vilna)"
+    r"^(Vilna-|vilna-|distribution-logos-Vilna|.*-branding-Vilna$|sandro|gloxi|python3-vilna-|patterns-vilna|gnome-shell-extension-vilna)"
 )
 
 

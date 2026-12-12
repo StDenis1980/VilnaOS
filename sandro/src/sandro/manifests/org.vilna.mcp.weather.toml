@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Manifest for the "weather" MCP server (mcp/weather, Gloxi 0.2, D124).
+# The forecast is public data, but the request goes out on the internet and
+# the result is someone else's words, so every read taints the conversation
+# (permissions.md 6). The session-level network switch is a later task.
+# Gloxi offers these operations only when [tools] weather is on (off by default).
+tool = "org.vilna.mcp.weather"
+description = "Weather forecast"
+
+[launch]
+program = "vilna-mcp-weather"
+module = "vilna_mcp_weather"
+args = []
+
+[operations.weather_now]
+level = "R1"
+summary = "Current weather"
+returns_external = true
+
+[operations.weather_forecast]
+level = "R1"
+summary = "Weather forecast"
+returns_external = true

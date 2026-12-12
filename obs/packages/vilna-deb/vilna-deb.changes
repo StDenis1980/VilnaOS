@@ -1,4 +1,15 @@
 -------------------------------------------------------------------
+Tue Dec  1 21:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Fixes from the first run in a VM:
+  * a launcher with a bare command name runs the package's program by
+    its full path; inside the container a starter in ~/.local/bin runs
+    the command itself (the menu entry did nothing)
+  * a refused file shows "… cannot be installed" and only the reason,
+    no advice about installing it
+  * removing the container also removes its Debian image
+
+-------------------------------------------------------------------
 Mon Nov 30 10:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - First package, 0.1.0~dev0 (ADR 0034): programs from .deb files in a

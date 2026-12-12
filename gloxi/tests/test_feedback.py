@@ -50,11 +50,11 @@ def test_suggestion_without_computer_details():
     t = talk()
     t.start()
     t.answer("2")
-    t.answer("A dark theme for the Herkos window")
+    t.answer("A dark theme for the Sandro window")
     t.answer("2")  # no computer details
     t.answer("1")
     fields = form(t.url)
-    assert fields["idea"] == "A dark theme for the Herkos window"
+    assert fields["idea"] == "A dark theme for the Sandro window"
     assert "check" not in fields and "system" not in fields and "failed" not in fields
 
 
@@ -84,7 +84,7 @@ def test_cancel_and_never_mind_open_nothing():
 
 def test_security_problem_goes_to_the_private_channel():
     t = talk()
-    end = t.start("I found a way to bypass Herkos")
+    end = t.start("I found a way to bypass Sandro")
     assert end.done and "security/advisories" in end.text and t.url is None
 
 

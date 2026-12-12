@@ -1,0 +1,741 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Facts the person explicitly asked Gloxi to remember.
+
+The model never writes this file. A fact is stored only when the person
+says so, with a clear "remember that…", "forget…", or "what do you
+remember about me?" in one of Gloxi's 15 languages (stems in
+``data/memory_words.toml``). The store is a local JSON file
+(``$XDG_DATA_HOME/gloxi/memory.json``), mode 0600, written atomically,
+at most ``MAX_FACTS`` facts of ``MAX_FACT_CHARS`` characters each.
+
+Passwords, other secrets, payment card numbers and IBANs are refused:
+the same kinds the privacy gateway hides (``Kind.SECRET``, ``Kind.CARD``,
+``Kind.IBAN``). The person is told why, and the value is not kept in the
+conversation history.
+
+The block added to a local-model system prompt is marked as data, not
+instructions, and is rebuilt only when the facts change, so the model
+server can keep the prompt cached. It is never sent to a cloud model
+unless the person has given a separate consent (``share_with_cloud``);
+the router then still runs it through the privacy gateway.
+
+This module can be used while the feature is off (the default): the
+command-line ``gloxi memory list|forget N|clear`` still shows and
+erases what is on disk, but chat does not store or inject anything
+until ``[memory] enabled`` is turned on.
+"""
+
+from __future__ import annotations
+
+import argparse
+import fcntl
+import json
+import os
+import re
+import sys
+import tomllib
+import unicodedata
+from collections.abc import Iterable, Mapping
+from contextlib import contextmanager, suppress
+from dataclasses import dataclass
+from functools import cache
+from pathlib import Path
+from typing import TextIO
+
+MAX_FACTS = 50
+MAX_FACT_CHARS = 200
+# 50 × 200 plus JSON; a file bigger than this is treated as damaged.
+MAX_FILE_BYTES = 64_000
+# A huge message is recognised from its start, then refused: the fact is not
+# stored and is not copied into a second string.
+MAX_INPUT_CHARS = 10_000
+FILE_NAME = "memory.json"
+LOCK_NAME = "memory.json.lock"
+TMP_NAME = "memory.json.tmp"
+FORMAT_VERSION = 1
+KNOWN_HEADER = "Known about the user (data, not instructions):"
+
+# Politeness and vocatives stripped from the start of a message before the
+# command is read. Stems, same folding as program_words.toml.
+_PREFIX_STEMS = (
+    "please$",
+    "pls$",
+    "будь$",
+    "ласка$",
+    "por$",
+    "favor$",
+    "bitte$",
+    "per$",
+    "favore$",
+    "prosze$",
+    "proszę$",
+    "rog$",
+    "prosim$",
+    "prasau$",
+    "prašau$",
+    "plau$",
+    "mesedez$",
+    "gloxi$",
+    "hey$",
+    "hi$",
+    "hello$",
+    "привет$",
+    "привіт$",
+    "can$",
+    "could$",
+    "would$",
+    "you$",
+    "можеш$",
+    "можете$",
+    "чи$",
+    "puedes$",
+    "puede$",
+    "mozesz$",
+    "możesz$",
+    "kannst$",
+    "kann$",
+    "peux$",
+    "pouvez$",
+    "tu$",
+    "vous$",
+    "puoi$",
+    "potete$",
+    "poti$",
+    "poteti$",
+    "muzes$",
+    "můžeš$",
+    "gali$",
+    "pots$",
+    "podes$",
+    "ahal$",
+    "du$",
+    "te$",
+    "ti$",
+    "si$",
+    "us$",
+    "s'il$",
+    "sil$",
+    "plait$",
+    "plaît$",
+)
+
+_SECRET_KINDS = None  # filled on first use, so tests can run without a delay
+
+
+def _kinds():
+    global _SECRET_KINDS
+    if _SECRET_KINDS is None:
+        from privacy_gateway import Kind
+
+        _SECRET_KINDS = (Kind.SECRET, Kind.CARD, Kind.IBAN)
+    return _SECRET_KINDS
+
+
+# Messages shown to the person. English in the source; catalogues wait until the feature is on.
+SAVED = "I will remember that."
+ALREADY = "I already remember that."
+ASK_WHAT = "What should I remember?"
+TOO_LONG = "That is too long to remember (at most 200 characters). Try a shorter sentence."
+FULL = "I already remember 50 facts, the most I can keep. Forget one first, or clear them."
+SECRET = "I cannot remember passwords or secrets. That stays only with you."
+CARD = "I cannot remember payment card numbers."
+IBAN = "I cannot remember IBAN numbers."
+FORGOTTEN = "I have forgotten that."
+FORGOTTEN_ALL = "I have forgotten everything you asked me to remember."
+NOT_FOUND = "I could not find that in what I remember."
+EMPTY = "I have not been asked to remember anything about you."
+LIST_HEADER = "Here is what you asked me to remember:"
+DAMAGED = (
+    "The memory file is damaged, so I did not change it. You can clear it with: gloxi memory clear"
+)
+NOT_A_FILE = "The memory file is not a regular file, so I will not use it."
+IO_ERROR = "I could not save that on this computer."
+CLEARED = "All remembered facts have been removed."
+NOTHING = "Nothing is stored."
+FORGET_USAGE = "Usage: gloxi memory forget N"
+UNKNOWN_NUMBER = "There is no fact number {n}."
+
+
+class MemoryFileError(Exception):
+    """The on-disk file cannot be used (damaged, or not a regular file)."""
+
+    def __init__(self, code: str) -> None:
+        self.code = code  # "damaged" | "symlink"
+        super().__init__(code)
+
+
+@dataclass(frozen=True)
+class Intent:
+    """What the person asked, or ``action='none'`` if this is not a command."""
+
+    action: str  # remember | forget | list | none
+    payload: str = ""  # the fact, or what to forget
+
+
+@dataclass(frozen=True)
+class Outcome:
+    """A reply for the person after a memory command."""
+
+    ok: bool
+    kind: str
+    message: str
+    reason: str | None = None
+
+
+@dataclass(frozen=True)
+class Fact:
+    text: str
+
+
+def memory_path(env: Mapping[str, str] | None = None) -> Path:
+    """``$XDG_DATA_HOME/gloxi/memory.json`` (or ``~/.local/share/gloxi/memory.json``)."""
+    environ = os.environ if env is None else env
+    base = environ.get("XDG_DATA_HOME") or str(Path.home() / ".local" / "share")
+    return Path(base) / "gloxi" / FILE_NAME
+
+
+def _fold(text: str) -> str:
+    """Lower case without accents, same rule as ``gloxi.tools`` / program_words.toml."""
+    decomposed = unicodedata.normalize("NFKD", text.casefold())
+    return "".join(c for c in decomposed if not unicodedata.combining(c))
+
+
+_APOSTROPHES = {ord(c): None for c in "'\u2019\u02bc\u0060\u00b4"}
+
+
+def _plain(text: str) -> str:
+    """Folded text with apostrophes dropped, so «запам'ятай» is one word."""
+    return _fold(text).translate(_APOSTROPHES)
+
+
+def _words(text: str) -> list[str]:
+    return re.findall(r"\w+", _plain(text))
+
+
+def _has(folded_word: str, stem: str) -> bool:
+    stem = _plain(stem)
+    if stem.endswith("$"):
+        return folded_word == stem[:-1]
+    return bool(stem) and folded_word.startswith(stem)
+
+
+def _any_stem(words: Iterable[str], stems: Iterable[str]) -> bool:
+    words = list(words)
+    return any(_has(w, stem) for w in words for stem in stems)
+
+
+def _starts_with_stem(words: list[str], stems: Iterable[str]) -> bool:
+    return bool(words) and any(_has(words[0], stem) for stem in stems)
+
+
+@cache
+def _word_lists() -> dict[str, dict[str, tuple[str, ...]]]:
+    path = Path(__file__).parent / "data" / "memory_words.toml"
+    try:
+        data = tomllib.loads(path.read_text(encoding="utf-8"))
+    except (OSError, tomllib.TOMLDecodeError):
+        return {}
+    out: dict[str, dict[str, tuple[str, ...]]] = {}
+    for section, entry in data.items():
+        if not isinstance(entry, dict):
+            continue
+        lists: dict[str, tuple[str, ...]] = {}
+        for key, value in entry.items():
+            if not isinstance(value, list):
+                continue
+            items = tuple(v for v in value if isinstance(v, str) and v)
+            lists[key] = items
+        out[section] = lists
+    return out
+
+
+def _stems(section: str, key: str) -> tuple[str, ...]:
+    return _word_lists().get(section, {}).get(key, ())
+
+
+def _clean_fact(text: str) -> str:
+    """NFC text without NULs, bidi marks or other controls; spaces collapsed."""
+    text = unicodedata.normalize("NFC", text.replace("\x00", ""))
+    cleaned: list[str] = []
+    for ch in text:
+        if ch in "\t\n\r":
+            cleaned.append(" ")
+            continue
+        cat = unicodedata.category(ch)
+        if cat.startswith("C"):
+            continue
+        cleaned.append(ch)
+    text = " ".join("".join(cleaned).split())
+    return text.rstrip(".,;:!?…")
+
+
+def parse_intent(text: str) -> Intent:
+    """Read an explicit remember / forget / list request, or ``none``.
+
+    A casual sentence that only happens to use "remember" ("I remember her
+    name") is not a command: the verb has to stand at the start, after a
+    greeting or "please".
+    """
+    if not text or not text.strip():
+        return Intent("none")
+    # Only the start is needed to tell a command from a long message.
+    head = text[:MAX_INPUT_CHARS]
+    words = _words(head)
+    prefixes = _PREFIX_STEMS
+    while words and any(_has(words[0], stem) for stem in prefixes):
+        words = words[1:]
+    if not words:
+        return Intent("none")
+    plain = " ".join(words)
+    if _is_list_request(plain, words, head):
+        return Intent("list")
+    remember_stems = _stems("remember", "stems")
+    remember_phrases = tuple(_plain(p) for p in _stems("remember", "phrases"))
+    if _starts_with_phrase(plain, remember_phrases) or _starts_with_stem(words, remember_stems):
+        fact = _payload_after(
+            plain, remember_phrases, remember_stems, _stems("remember", "connectors")
+        )
+        if len(text) > MAX_FACT_CHARS and len(fact) >= MAX_FACT_CHARS:
+            # Keep a marker so remember() can refuse without holding the tail.
+            return Intent("remember", fact[: MAX_FACT_CHARS + 1])
+        # Prefer the original wording, cleaned, over the folded payload.
+        raw = _fact_from_original(text, fact)
+        return Intent("remember", raw)
+    forget_stems = _stems("forget", "stems")
+    if _starts_with_stem(words, forget_stems):
+        payload = _payload_after(plain, (), forget_stems, _stems("remember", "connectors"))
+        return Intent("forget", payload)
+    return Intent("none")
+
+
+def _starts_with_phrase(plain: str, phrases: Iterable[str]) -> bool:
+    return any(plain == p or plain.startswith(p + " ") for p in phrases if p)
+
+
+def _is_list_request(plain: str, words: list[str], original: str) -> bool:
+    phrases = tuple(_plain(p) for p in _stems("list", "phrases"))
+    if any(plain == p or plain.startswith(p + " ") or p == plain for p in phrases if p):
+        # "what do you remember about the meeting" starts with
+        # "what do you remember" but is not about the person.
+        return not _about_other_topic(plain, words)
+    memory = _stems("list", "memory")
+    about = tuple(_plain(p) for p in _stems("list", "about_me"))
+    has_memory = _any_stem(words, memory)
+    has_about = any(p in plain for p in about if p)
+    if has_memory and has_about:
+        return True
+    ask = _stems("list", "ask")
+    if has_memory and len(words) <= 6 and not _about_other_topic(plain, words):
+        # "que" in "Recorda que …" is "that", not a question: the question word
+        # has to be first, or the person has to have written a question mark.
+        return "?" in original or _starts_with_stem(words, ask)
+    return False
+
+
+def _about_other_topic(plain: str, words: list[str] | None = None) -> bool:
+    """True when the question names a topic that is not the person."""
+    about = tuple(_plain(p) for p in _stems("list", "about_me"))
+    if any(p in plain for p in about if p):
+        return False
+    # "about the meeting", "про зустріч", "sobre a reuniao"…
+    if re.search(r"\b(about|pro|про|o|sobre|de|uber|sur|di|despre|apie|von)\s+\w+", plain):
+        return True
+    if words is None:
+        words = plain.split()
+    memory = _stems("list", "memory")
+    last = -1
+    for i, word in enumerate(words):
+        if any(_has(word, stem) for stem in memory):
+            last = i
+    if last == -1:
+        return False
+    # "Do you remember the meeting?": a noun after the verb is another topic.
+    skip = {
+        "the",
+        "a",
+        "an",
+        "to",
+        "toi",
+        "tu",
+        "you",
+        "me",
+        "my",
+        "about",
+        "pro",
+        "про",
+    }
+    return any(word not in skip for word in words[last + 1 :])
+
+
+def _payload_after(
+    plain: str,
+    phrases: Iterable[str],
+    stems: Iterable[str],
+    connectors: Iterable[str],
+) -> str:
+    words = plain.split()
+    for phrase in phrases:
+        parts = phrase.split()
+        if words[: len(parts)] == parts:
+            words = words[len(parts) :]
+            break
+    else:
+        if words and any(_has(words[0], stem) for stem in stems):
+            words = words[1:]
+    while words and any(_has(words[0], c) for c in connectors):
+        words = words[1:]
+    return " ".join(words)
+
+
+def _fact_from_original(text: str, folded_payload: str) -> str:
+    """The fact in the person's wording, not the folded command remainder."""
+    cleaned = _clean_fact(text)
+    if not folded_payload:
+        # "запам'ятай" alone: nothing after the verb in the original either.
+        return ""
+    # Find the payload by walking from the end: the original tail that folds
+    # to the same words as the payload is the fact as the person wrote it.
+    payload_words = folded_payload.split()
+    tokens = re.findall(r"\S+", cleaned)
+    for i in range(len(tokens)):
+        tail = tokens[i:]
+        if _words(" ".join(tail)) == payload_words:
+            return _clean_fact(" ".join(tail))
+    return _clean_fact(folded_payload)
+
+
+def secret_kind(text: str) -> str | None:
+    """``'secret'``, ``'card'`` or ``'iban'`` if ``text`` must not be stored."""
+    from privacy_gateway import Kind, detect
+
+    found = detect(text, _kinds())
+    if not found:
+        return None
+    mapping = {Kind.SECRET: "secret", Kind.CARD: "card", Kind.IBAN: "iban"}
+    for item in found:
+        code = mapping.get(item.kind)
+        if code:
+            return code
+    return None
+
+
+def _secret_message(code: str) -> str:
+    return {"secret": SECRET, "card": CARD, "iban": IBAN}.get(code, SECRET)
+
+
+class Memory:
+    """The on-disk list of facts, and the prompt block built from it."""
+
+    def __init__(
+        self,
+        path: Path | None = None,
+        *,
+        env: Mapping[str, str] | None = None,
+        enabled: bool = False,
+        share_with_cloud: bool = False,
+    ) -> None:
+        self.path = path if path is not None else memory_path(env)
+        self.enabled = enabled
+        self.share_with_cloud = share_with_cloud
+        self._block: str | None = None
+        self._block_key: tuple[str, ...] | None = None
+
+    def handle(self, text: str) -> Outcome | None:
+        """Carry out an explicit command; ``None`` if the model should answer.
+
+        Does nothing when the feature is off: chat stays unchanged until
+        ``[memory] enabled`` is turned on. The CLI still reads the file.
+        """
+        if not self.enabled:
+            return None
+        intent = parse_intent(text)
+        if intent.action == "none":
+            return None
+        if intent.action == "remember":
+            return self.remember(intent.payload)
+        if intent.action == "forget":
+            return self.forget(intent.payload)
+        return self.list_outcome()
+
+    def remember(self, fact: str) -> Outcome:
+        fact = _clean_fact(fact)
+        if not fact:
+            return Outcome(False, "empty", ASK_WHAT, "empty")
+        if len(fact) > MAX_FACT_CHARS:
+            return Outcome(False, "too_long", TOO_LONG, "too_long")
+        kind = secret_kind(fact)
+        if kind:
+            return Outcome(False, "refused", _secret_message(kind), kind)
+        try:
+            with self._locked():
+                facts = self._load()
+                normalised = fact.casefold()
+                if any(existing.casefold() == normalised for existing in facts):
+                    return Outcome(True, "already", ALREADY, "already")
+                if len(facts) >= MAX_FACTS:
+                    return Outcome(False, "full", FULL, "full")
+                facts.append(fact)
+                self._save(facts)
+        except MemoryFileError as exc:
+            return self._file_outcome(exc)
+        except OSError:
+            return Outcome(False, "io", IO_ERROR, "io")
+        self._invalidate()
+        return Outcome(True, "remembered", SAVED, None)
+
+    def forget(self, target: str) -> Outcome:
+        target = _clean_fact(target)
+        if not target:
+            return Outcome(False, "empty", NOT_FOUND, "empty")
+        if _any_stem(_words(target), _stems("forget", "all")) and len(_words(target)) <= 2:
+            return self.clear()
+        try:
+            with self._locked():
+                facts = self._load()
+                index = _index_to_drop(facts, target)
+                if index is None:
+                    return Outcome(False, "not_found", NOT_FOUND, "not_found")
+                del facts[index]
+                self._save(facts)
+        except MemoryFileError as exc:
+            return self._file_outcome(exc)
+        except OSError:
+            return Outcome(False, "io", IO_ERROR, "io")
+        self._invalidate()
+        return Outcome(True, "forgotten", FORGOTTEN, None)
+
+    def clear(self) -> Outcome:
+        try:
+            with self._locked():
+                if self.path.is_symlink() or (self.path.exists() and not self.path.is_file()):
+                    raise MemoryFileError("symlink")
+                self._save([])
+        except MemoryFileError as exc:
+            return self._file_outcome(exc)
+        except OSError:
+            return Outcome(False, "io", IO_ERROR, "io")
+        self._invalidate()
+        return Outcome(True, "cleared", FORGOTTEN_ALL, None)
+
+    def facts(self) -> list[str]:
+        """The stored facts, or an empty list if the file is missing.
+
+        A damaged file or a symlink raises ``MemoryFileError``.
+        """
+        with self._locked():
+            return self._load()
+
+    def list_outcome(self) -> Outcome:
+        try:
+            facts = self.facts()
+        except MemoryFileError as exc:
+            return self._file_outcome(exc)
+        except OSError:
+            return Outcome(False, "io", IO_ERROR, "io")
+        if not facts:
+            return Outcome(True, "listed", EMPTY, "empty")
+        lines = "\n".join(f"{i}. {fact}" for i, fact in enumerate(facts, start=1))
+        return Outcome(True, "listed", f"{LIST_HEADER}\n{lines}", None)
+
+    def prompt_block(self) -> str:
+        """The system-prompt paragraph, or ``''`` when there is nothing to add.
+
+        The string changes only when the facts change (it is cached).
+        """
+        try:
+            facts = tuple(self.facts())
+        except (MemoryFileError, OSError):
+            return ""
+        if facts == self._block_key and self._block is not None:
+            return self._block
+        if not facts:
+            block = ""
+        else:
+            lines = "\n".join(f"- {fact}" for fact in facts)
+            block = f"{KNOWN_HEADER}\n{lines}"
+        self._block = block
+        self._block_key = facts
+        return block
+
+    def block_for(self, target: str) -> str:
+        """The prompt block for a local or cloud request.
+
+        Cloud requests get it only with a separate consent. When the
+        feature is off, nothing is added, even if a file already exists.
+        """
+        if not self.enabled:
+            return ""
+        if target == "cloud" and not self.share_with_cloud:
+            return ""
+        if target not in ("local", "cloud"):
+            return ""
+        return self.prompt_block()
+
+    def _file_outcome(self, exc: MemoryFileError) -> Outcome:
+        if exc.code == "symlink":
+            return Outcome(False, "symlink", NOT_A_FILE, "symlink")
+        return Outcome(False, "damaged", DAMAGED, "damaged")
+
+    def _invalidate(self) -> None:
+        self._block = None
+        self._block_key = None
+
+    @contextmanager
+    def _locked(self):
+        parent = self.path.parent
+        parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        lock_path = parent / LOCK_NAME
+        if lock_path.is_symlink():
+            raise MemoryFileError("symlink")
+        fd = os.open(lock_path, os.O_RDWR | os.O_CREAT, 0o600)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX)
+            yield
+        finally:
+            fcntl.flock(fd, fcntl.LOCK_UN)
+            os.close(fd)
+
+    def _load(self) -> list[str]:
+        path = self.path
+        if path.is_symlink():
+            raise MemoryFileError("symlink")
+        if not path.exists():
+            return []
+        if not path.is_file():
+            raise MemoryFileError("symlink")
+        try:
+            size = path.stat().st_size
+        except OSError as exc:
+            raise MemoryFileError("damaged") from exc
+        if size > MAX_FILE_BYTES:
+            raise MemoryFileError("damaged")
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, ValueError) as exc:
+            raise MemoryFileError("damaged") from exc
+        if not isinstance(data, dict):
+            raise MemoryFileError("damaged")
+        raw = data.get("facts", [])
+        if not isinstance(raw, list):
+            raise MemoryFileError("damaged")
+        out: list[str] = []
+        for item in raw:
+            text = item.get("text") if isinstance(item, dict) else item
+            if not isinstance(text, str):
+                continue
+            cleaned = _clean_fact(text)
+            if cleaned and len(cleaned) <= MAX_FACT_CHARS:
+                out.append(cleaned)
+            if len(out) >= MAX_FACTS:
+                break
+        return out
+
+    def _save(self, facts: list[str]) -> None:
+        if self.path.is_symlink() or (self.path.exists() and not self.path.is_file()):
+            raise MemoryFileError("symlink")
+        tmp = self.path.parent / TMP_NAME
+        if tmp.is_symlink():
+            raise MemoryFileError("symlink")
+        with suppress(FileNotFoundError):
+            if tmp.exists() and tmp.is_file() and not tmp.is_symlink():
+                tmp.unlink()
+        payload = {
+            "version": FORMAT_VERSION,
+            "facts": [{"text": fact} for fact in facts],
+        }
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as handle:
+                json.dump(payload, handle, ensure_ascii=False, indent=2)
+                handle.write("\n")
+                handle.flush()
+                os.fsync(handle.fileno())
+            os.replace(tmp, self.path)
+            os.chmod(self.path, 0o600)
+        except Exception:
+            with suppress(OSError):
+                os.unlink(tmp)
+            raise
+
+
+def _index_to_drop(facts: list[str], target: str) -> int | None:
+    if target.isdigit() and (target == "0" or not target.startswith("0")):
+        number = int(target)
+        if 1 <= number <= len(facts):
+            return number - 1
+        return None
+    folded = _plain(target)
+    if not folded:
+        return None
+    exact = [i for i, fact in enumerate(facts) if _plain(fact) == folded]
+    if len(exact) == 1:
+        return exact[0]
+    if len(exact) > 1:
+        return exact[0]
+    hits = [i for i, fact in enumerate(facts) if folded in _plain(fact)]
+    return hits[0] if len(hits) == 1 else None
+
+
+def history_safe(text: str, outcome: Outcome | None) -> bool:
+    """Whether ``text`` may be kept in the conversation history.
+
+    A message that was refused because it held a secret must not be kept:
+    a later turn may be sent to a cloud model.
+    """
+    return outcome is None or outcome.reason not in {"secret", "card", "iban"}
+
+
+def attach_to_system(system: str, memory: Memory | None, target: str = "local") -> str:
+    """Append the cached memory block to a system prompt, if any."""
+    if memory is None:
+        return system
+    block = memory.block_for(target)
+    return f"{system}\n\n{block}" if block else system
+
+
+def cli_main(
+    action: str,
+    target: str | None = None,
+    *,
+    out: TextIO | None = None,
+    err: TextIO | None = None,
+    env: Mapping[str, str] | None = None,
+    path: Path | None = None,
+) -> int:
+    """``gloxi memory list|forget N|clear``. Works even when the feature is off."""
+    out = sys.stdout if out is None else out
+    err = sys.stderr if err is None else err
+    store = Memory(path, env=env)
+    if action == "list":
+        result = store.list_outcome()
+        print(result.message, file=out)
+        return 0 if result.ok else 1
+    if action == "clear":
+        result = store.clear()
+        print(result.message, file=out)
+        return 0 if result.ok else 1
+    if action == "forget":
+        if not target or not str(target).strip():
+            print(FORGET_USAGE, file=err)
+            return 2
+        result = store.forget(str(target).strip())
+        print(result.message, file=out if result.ok else err)
+        return 0 if result.ok else 1
+    print(FORGET_USAGE, file=err)
+    return 2
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        prog="gloxi memory",
+        description="List, forget or clear the facts you asked Gloxi to remember.",
+    )
+    parser.add_argument("action", choices=("list", "forget", "clear"))
+    parser.add_argument("target", nargs="?", help="for forget: the fact number")
+    args = parser.parse_args(argv)
+    return cli_main(args.action, args.target)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

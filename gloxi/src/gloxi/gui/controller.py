@@ -10,6 +10,7 @@ test it without a display.
 from __future__ import annotations
 
 import threading
+import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from gettext import gettext as _
@@ -18,11 +19,11 @@ from urllib.parse import urlsplit
 
 import httpx
 
-from gloxi import ai_notice, upgrade
+from gloxi import ai_notice, net_live, upgrade
 from gloxi.backup_intro import BackupIntro, Turn
 from gloxi.chat import Conversation
 from gloxi.cli import model_consent_text, split_command, upgrade_consent_text
-from gloxi.config import Settings
+from gloxi.config import Settings, config_path
 from gloxi.engine import (
     LARGE_MODEL,
     LARGE_MODEL_MIN_RAM,
@@ -166,11 +167,13 @@ class ChatController:
         self.intro = intro
         self.vpn = vpn
         self.busy = False
+        # Set by the window: True once the person said no to the model download.
+        self.model_declined: Callable[[], bool] = lambda: False
         # Gloxi's first message in a conversation says it is an AI (ADR 0033).
         self.disclosed = False
         conversation.on_tool = lambda outcome: show_outcome(view, outcome)
 
-    def _first_words(self) -> None:
+    def _first_words(self, text: str | None = None) -> None:
         """Start Gloxi's first message of the conversation with the AI notice.
 
         Called right after ``start_answer``: the notice is the first piece of
@@ -179,7 +182,7 @@ class ChatController:
         """
         if not self.disclosed:
             self.disclosed = True
-            self.view.append_answer(ai_notice.notice() + "\n\n")
+            self.view.append_answer(ai_notice.notice(text) + "\n\n")
 
     def submit(self, raw: str) -> bool:
         """Handle one line of input. Returns False if it was ignored."""
@@ -190,6 +193,8 @@ class ChatController:
             return self.offer_intro(always=True)
         if text == "/vpn":
             return self.offer_vpn(always=True)
+        if text == "/settings" or text.startswith("/settings "):
+            return self._settings_command(text)
         if self.feedback.active:
             self.view.show_user_message(text)
             if text == "/cancel":
@@ -220,8 +225,31 @@ class ChatController:
         self.view.show_user_message(text)
         self.view.start_answer(route_label(route, self.conversation.router.masks_cloud))
         mark_answer(self.view, ai_notice.mark(route.target))
-        self._first_words()
+        self._first_words(text)
         self.runner(lambda: self._stream(text, route))
+        return True
+
+    def _settings_command(self, text: str) -> bool:
+        """Show or change [network] live_data (the person's /settings command)."""
+        path = config_path()
+        mode, source = net_live.effective_mode(path)
+
+        def write(new: str) -> None:
+            net_live.write_file_mode(path, new)
+            if source != "env":
+                self.conversation.network_live_data = new
+
+        reply = net_live.settings_command(
+            text,
+            mode=mode,
+            source=source,
+            set_mode=write,
+            env_overrides=source == "env",
+        )
+        self.view.show_user_message(text)
+        self.view.start_answer(_("Gloxi"))
+        self.view.append_answer(reply or "")
+        self.view.finish_answer()
         return True
 
     def offer_intro(self, *, always: bool = False) -> bool:
@@ -239,7 +267,7 @@ class ChatController:
             return self.offer_vpn()
         if self.intro is None:
             if always:
-                self.view.show_error(_("Backups need Herkos, and it is not running."))
+                self.view.show_error(_("Backups need Sandro, and it is not running."))
                 return False
         elif always or self.intro.due():
             return self._intro_step(self.intro.start)
@@ -250,15 +278,16 @@ class ChatController:
         if self.busy or self.vpn is None:
             if always and self.vpn is None:
                 self.view.show_error(
-                    _("The VPN needs Vilna and Herkos, and Herkos is not running.")
+                    _("The VPN needs Vilna and Sandro, and Sandro is not running.")
                 )
             return False
         if not always and not self.vpn.due():
             return False
-        return self._intro_step(self.vpn.start, _("Gloxi, VPN"))
+        # /vpn is the control (connect, disconnect); the first-run ask is the set-up talk.
+        return self._intro_step(self.vpn.manage if always else self.vpn.start, _("Gloxi, VPN"))
 
     def _intro_step(self, step: Callable[[], Turn | None], label: str | None = None) -> bool:
-        # Herkos may show its window and wait for the person: off the UI thread.
+        # Sandro may show its window and wait for the person: off the UI thread.
         self.busy = True
         self.view.set_busy(True)
 
@@ -309,7 +338,8 @@ class ChatController:
     def reset(self) -> None:
         if not self.busy:
             self.conversation.reset()
-            self.disclosed = False
+            # Not said again: Gloxi told the person once in this window, and the
+            # empty window still shows it (9.12: it was repeated before every question).
             self.warm()
 
     def warm(self) -> None:
@@ -359,7 +389,16 @@ class ChatController:
             for piece in self.conversation.ask(text, route):
                 self.view.append_answer(piece)
         except ModelUnavailable:
-            if route.target == "local":
+            if route.target == "local" and self.model_declined():
+                # In the conversation, where the person looks: a toast is gone in seconds
+                # and the empty answer bubble is hidden (clean VM, 8.12).
+                self.view.append_answer(
+                    _(
+                        "Gloxi has no language model on this computer, so it cannot answer. "
+                        "Restart Gloxi to be asked about downloading it again."
+                    )
+                )
+            elif route.target == "local":
                 self.view.show_error(
                     _("The local model is not running. Start llama-server and try again.")
                 )
@@ -416,6 +455,14 @@ class ModelSetup:
         self.engine: Engine | None = None
         self._plan: Plan | None = None
         self._cancel = threading.Event()
+        self.declined = False
+        # Called once the model runs: the window has it read the prompt and the
+        # functions, so the first message does not wait for that (on 8 GB the
+        # first word took 26-100 s after a cold start, VM check 2026-12-08).
+        self.on_started: Callable[[], None] | None = None
+        # True while the model answers or warms up: the speed test (about a minute
+        # of the same processor) waits for it, so it does not slow a first question.
+        self.model_busy: Callable[[], bool] | None = None
 
     def begin(self) -> None:
         self.runner(self._look)
@@ -430,8 +477,15 @@ class ModelSetup:
 
     def answer(self, yes: bool) -> None:
         if not yes:
-            self.view.show_note(_("Not downloaded. Gloxi will ask again next time."))
+            self.declined = True
+            self.view.show_note(
+                _(
+                    "Not downloaded. Without the language model Gloxi cannot answer. "
+                    "It will ask again next time."
+                )
+            )
             return
+        self.declined = False
         self.runner(self._download)
 
     def cancel(self) -> None:
@@ -466,6 +520,8 @@ class ModelSetup:
         finally:
             self.view.hide_model_progress()
         self.engine = engine
+        if self.on_started is not None:
+            self.on_started()
         self._offer_large_model()
 
     # -- the larger model, once, after the speed test (gloxi.upgrade) ----------------
@@ -474,6 +530,7 @@ class ModelSetup:
         p = self._plan
         ram = self.ram()
         if upgrade.needs_test(p, ram):
+            self._wait_until_model_idle()
             self.view.show_model_progress(
                 _("Checking how fast this computer runs the model (about a minute)…"), None
             )
@@ -491,6 +548,14 @@ class ModelSetup:
                 upgrade_consent_text(p.folder, self._offer.expected, self._offer.model),
                 self.answer_large,
             )
+
+    def _wait_until_model_idle(self, limit: float = 300.0) -> None:
+        if self.model_busy is None:
+            return
+        time.sleep(1.0)  # the warm-up started by on_started takes the model first
+        deadline = time.monotonic() + limit
+        while self.model_busy() and time.monotonic() < deadline:
+            time.sleep(2.0)
 
     def answer_large(self, yes: bool) -> None:
         offer = self._offer

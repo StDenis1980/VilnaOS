@@ -205,13 +205,13 @@ fn scrub_hides_every_documented_form() {
 fn scrub_keeps_our_own_places_and_plain_words() {
     assert_eq!(scrub("in gloxi/chat.py", 100), "in gloxi/chat.py");
     assert_eq!(
-        scrub("at crates/herkosd/src/gate.rs:12:5", 100),
-        "at crates/herkosd/src/gate.rs:12:5"
+        scrub("at crates/sandrod/src/gate.rs:12:5", 100),
+        "at crates/sandrod/src/gate.rs:12:5"
     );
     // The build machine's folders before `crates/` or `src/` go.
     assert_eq!(
-        scrub("/home/anna/build/crates/herkosd/src/gate.rs:12", 100),
-        "crates/herkosd/src/gate.rs:12"
+        scrub("/home/anna/build/crates/sandrod/src/gate.rs:12", 100),
+        "crates/sandrod/src/gate.rs:12"
     );
     assert_eq!(
         scrub("C:\\Users\\anna\\proj/src/main.rs:5", 100),
@@ -594,12 +594,12 @@ fn a_signal_report_keeps_only_signal_fields() {
 fn a_panic_location_is_scrubbed_and_bounded() {
     let c = crash(serde_json::json!({
         "kind": "panic",
-        "location": "/home/anna/.cargo/proj/crates/herkosd/src/gate.rs:10:9"
+        "location": "/home/anna/.cargo/proj/crates/sandrod/src/gate.rs:10:9"
     }))
     .unwrap();
     assert_eq!(
         c.location.as_deref(),
-        Some("crates/herkosd/src/gate.rs:10:9")
+        Some("crates/sandrod/src/gate.rs:10:9")
     );
     let c = crash(serde_json::json!({
         "kind": "panic",
@@ -748,7 +748,7 @@ fn the_signature_uses_only_the_top_frames() {
 fn the_signature_changes_with_what_the_crash_is() {
     let base = crash(serde_json::json!({})).unwrap().signature();
     for extra in [
-        serde_json::json!({"program": {"name": "herkosd"}}),
+        serde_json::json!({"program": {"name": "sandrod"}}),
         serde_json::json!({"exception": "ValueError"}),
         serde_json::json!({"kind": "panic", "exception": null}),
         serde_json::json!({"frames": [{"file": "gloxi/chat.py", "function": "ask"}]}),

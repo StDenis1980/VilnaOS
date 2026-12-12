@@ -70,8 +70,21 @@ UNKNOWN = "?"  # a working directory we cannot work out (a variable, a matrix va
 # is not a check when its name does not start with check_ or test_; if it is
 # really a check, rename it and call it from ci.yml instead of listing it here.
 NOT_A_CHECK: dict[str, str] = {
+    "gloxi/tools/check_calibration.py": (
+        "a bench tool, not a check: it counts false failures and false passes of the bench "
+        "checks on made-up good and bad answers, run by hand after a change of the bench "
+        "sets; gloxi/tests/test_check_calibration.py runs it in ci.yml"
+    ),
+    "tools/indexnow.py": (
+        "a tool, not a check: it tells search engines through IndexNow that vilnaos.com pages "
+        "changed, run by hand after the host publishes (site/README.md); its test runs in ci.yml"
+    ),
+    "tools/egress_watch.py": (
+        "a service of the IONOS server, not a check: a timer runs it there (infra/monitoring) and it "
+        "needs the connection table of that machine; tools/test_egress_watch.py tests it in ci.yml"
+    ),
     "tools/a11y_audit.py": (
-        "a helper: the live tests of herkos (herkos/tests/a11y_tour.py) start it as a process "
+        "a helper: the live tests of sandro (sandro/tests/a11y_tour.py) start it as a process "
         "of their own to read the AT-SPI tree; it needs a desktop session, so it is not a check"
     ),
     "tools/quality_report.py": (
@@ -81,6 +94,10 @@ NOT_A_CHECK: dict[str, str] = {
     "tools/vuln_match.py": (
         "it needs an OSV file downloaded separately (CI has no feed by design); "
         "tools/test_vuln_match.py tests it on made-up data"
+    ),
+    "tools/make_login_background.py": (
+        "a builder run by hand (needs Pillow): it makes vilna-login.jpg and refuses to "
+        "write it when white text would have less than 6.9:1"
     ),
     "tools/build_site.py": (
         "the builder of site/public; tools/check_site.py (run by ci.yml) calls "

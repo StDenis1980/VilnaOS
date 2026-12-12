@@ -150,12 +150,21 @@ def q(value: object, limit: int = 60) -> str:
     return text if len(text) <= limit else text[: limit - 4] + "...'"
 
 
+# Real Flathub ids from before the "no '-' last" rule; flatpak still installs
+# them, and they are in «Рекомендовано Vilna» (ADR 0012, 2026-12-02).
+DASHED_FLATHUB_IDS = frozenset({
+    "org.jitsi.jitsi-meet",
+    "io.github.gnoooo.typst-ide",
+    "org.torproject.torbrowser-launcher",
+})
+
+
 def is_app_id(value: object) -> bool:
     return (
         isinstance(value, str)
         and len(value) <= MAX_ID_CHARS
         and APP_ID.fullmatch(value) is not None
-        and not value.rsplit(".", 1)[1].count("-")
+        and (not value.rsplit(".", 1)[1].count("-") or value in DASHED_FLATHUB_IDS)
     )
 
 

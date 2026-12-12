@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-    CLOCK_LANGUAGES, checkClockTables, clockState, clockText, nextAlarm, nextRing, offsetText, whenKind, zoneRows,
+    CLOCK_LANGUAGES, checkClockTables, clockState, clockText, firstAlarm, nextAlarm, nextReminder, nextRing, offsetText, whenKind, zoneRows,
 } from '../vilna@stdenis1980.github.io/lib/clockInfo.js';
 import {LANGUAGES} from '../vilna@stdenis1980.github.io/lib/widgets.js';
 
@@ -87,4 +87,30 @@ test('every widget language has every clock word', () => {
         assert.ok(t.menu.startsWith(t.clock), `${code}: the menu name starts with the card's name`);
     }
     assert.equal(clockText(['sv_SE']).alarms, 'Alarms');
+});
+
+test('Gloxi reminders: the nearest future one is shown, past and junk ones are skipped', () => {
+    const data = {items: [
+        {text: 'old', due: '2026-11-25T21:00+01:00'},
+        {text: ' Work ', due: '2026-11-26T07:00+01:00', repeat: 'weekdays'},
+        {text: 'later', due: '2026-11-27T07:00+01:00'},
+        {text: 'no date', due: 'soon'},
+        null,
+    ]};
+    const next = nextReminder(data, new Date('2026-11-25T21:25:00Z'));
+    assert.equal(next?.name, 'Work');
+    assert.ok(next.at > new Date('2026-11-25T21:25:00Z'));
+    assert.equal(nextReminder(data, new Date('2026-12-30T00:00:00Z')), null);
+    assert.equal(nextReminder('nonsense', NOW), null);
+    assert.equal(nextReminder(null, NOW), null);
+});
+
+test('the card shows the earlier of the Clocks alarm and the Gloxi one', () => {
+    const early = {at: new Date(2026, 10, 26, 6, 0), name: 'G'};
+    const late = {at: new Date(2026, 10, 26, 7, 0), name: 'C'};
+    assert.equal(firstAlarm(late, early).clocks, false);
+    assert.equal(firstAlarm(early, late).clocks, true);
+    assert.equal(firstAlarm(late, null).name, 'C');
+    assert.equal(firstAlarm(null, early).clocks, false);
+    assert.equal(firstAlarm(null, null), null);
 });

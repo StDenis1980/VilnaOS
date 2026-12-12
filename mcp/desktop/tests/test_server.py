@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The servers speak MCP, and their tools are exactly their Herkos manifests'
-operations (ADR 0031): a tool without a level would be unknown to Herkos, an
+"""The servers speak MCP, and their tools are exactly their Sandro manifests'
+operations (ADR 0031): a tool without a level would be unknown to Sandro, an
 operation without a tool would never work."""
 
 import io
@@ -13,10 +13,10 @@ from fakes import FakeBus, FakeNode
 
 from vilna_mcp_desktop import atspi, desktop, portals
 
-MANIFESTS = Path(__file__).resolve().parents[3] / "herkos" / "src" / "herkos" / "manifests"
+MANIFESTS = Path(__file__).resolve().parents[3] / "sandro" / "src" / "sandro" / "manifests"
 if not MANIFESTS.is_dir():
-    # The package's own tarball (OBS) has no Herkos next to it.
-    pytest.skip("needs the Herkos manifests of the repository", allow_module_level=True)
+    # The package's own tarball (OBS) has no Sandro next to it.
+    pytest.skip("needs the Sandro manifests of the repository", allow_module_level=True)
 SERVERS = {
     "org.vilna.mcp.desktop": (desktop, lambda: desktop.server(desktop.Desktop(FakeBus({})))),
     "org.vilna.mcp.portals": (portals, lambda: portals.server(portals.Portals(FakeBus({})))),
@@ -35,7 +35,7 @@ def test_tools_match_the_manifest(tool):
     assert manifest["launch"]["program"] == f"vilna-mcp-{tool.rsplit('.', 1)[1]}"
     for t in module.TOOLS:
         op = manifest["operations"][t["name"]]
-        # Herkos raises an operation a tool says changes things; it never lowers.
+        # Sandro raises an operation a tool says changes things; it never lowers.
         if op["level"] == "R0":
             assert t["annotations"].get("readOnlyHint") is True, t["name"]
 

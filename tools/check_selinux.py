@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Check the tracked SELinux policy sources of the repo, as text (no ``checkmodule``).
 
-Files: every tracked ``*.te``, ``*.fc``, ``*.if`` and ``*.cil`` file under ``herkos/selinux/``
+Files: every tracked ``*.te``, ``*.fc``, ``*.if`` and ``*.cil`` file under ``sandro/selinux/``
 or ``docs/``, and the fenced code blocks of ``docs/**/*.md`` that hold policy (language
 ``te``, ``selinux``, ``sepolicy``, ``refpolicy``, ``if`` or ``cil``, or no language when the
 block has an ``allow`` rule). A module is the set of files with the same folder and name
@@ -49,7 +49,7 @@ Only ``git ls-files`` is run. Nothing is read from the network, nothing is writt
 policy is compiled or loaded.
 
 Run: python3 tools/check_selinux.py [FILE.te | FILE.fc | FILE.if | FILE.cil | FILE.md ...]
-Without arguments every tracked file under ``herkos/selinux/`` and ``docs/`` is checked.
+Without arguments every tracked file under ``sandro/selinux/`` and ``docs/`` is checked.
 Exit code: 0 all good (warnings allowed), 1 problems found, 2 wrong call.
 """
 
@@ -67,7 +67,7 @@ from pathlib import Path, PurePosixPath
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parent.parent
 
-SCAN_ROOTS = ("herkos/selinux/", "docs/")
+SCAN_ROOTS = ("sandro/selinux/", "docs/")
 POLICY_SUFFIXES = (".te", ".fc", ".if", ".cil")
 SUFFIXES = (*POLICY_SUFFIXES, ".md")
 # Violations that the repo already has: (path, rule). Each one is a warning, not an error.
