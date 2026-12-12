@@ -11,6 +11,7 @@ from collections.abc import Callable, Iterator
 from datetime import date
 
 from gloxi import (
+    actions_flow,
     chat_budget,
     help_inject,
     helpdocs,
@@ -24,6 +25,7 @@ from gloxi import (
     tidy_flow,
     why_flow,
 )
+from gloxi.actionlog import ActionLog
 from gloxi.llm import Message, ModelError, ToolCall
 from gloxi.router import Route, Router, Target
 from gloxi.tools import FileTools, ToolOutcome
@@ -221,6 +223,7 @@ class Conversation:
         remember_refusals: bool = False,
         morning_digest: bool = False,
         why_flow: bool = False,
+        action_log: bool = False,
         say_denial: bool = False,
         context_budget: bool | None = None,
         ctx_size: int | None = None,
@@ -242,6 +245,8 @@ class Conversation:
         self.morning_digest = morning_digest
         # [tools] why_flow: "why does it not work" from fixed steps (off until measured).
         self.why_flow = why_flow
+        # [tools] action_log: "what did you do" and "undo that" (off until measured).
+        self.action_log = action_log
         # After a "no" in the Sandro window Gloxi says it in fixed words (the apps turn it on). The
         # benchmark turns it off to measure what the model itself does.
         self.say_denial = say_denial
@@ -477,6 +482,18 @@ class Conversation:
             told = "".join(parts) + (f"\n\n{digest.listing}" if digest.listing else "")
             self.history.append({"role": "assistant", "content": told})
             return
+        if tools and self.action_log:
+            if tools.actions is None:
+                tools.actions = ActionLog()
+            if actions_flow.wants(tools, text):
+                for piece in actions_flow.ActionsFlow(
+                    tools, tools.actions, ui_lang=self.ui_lang
+                ).run(text):
+                    parts.append(piece)
+                    yield piece
+                self.history.append(pending)
+                self.history.append({"role": "assistant", "content": "".join(parts)})
+                return
         if tools and self.morning_digest and morning_digest.wants(tools, text):
             for piece in morning_digest.MorningDigest(
                 tools, user_turn=self.user_turn, on_tool=self.on_tool, ui_lang=self.ui_lang
