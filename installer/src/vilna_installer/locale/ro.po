@@ -640,6 +640,9 @@ msgstr "Durează câteva minute. Nu opriți calculatorul și nu scoateți stick-
 msgid "Vilna is installed"
 msgstr "Vilna este instalat"
 
+msgid "Installation complete"
+msgstr "Instalare încheiată"
+
 msgid "Take out the stick Vilna started from, then restart the computer. Vilna starts from the disk."
 msgstr "Scoateți stick-ul de pe care a pornit Vilna, apoi reporniți calculatorul. Vilna pornește de pe disc."
 
