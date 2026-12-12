@@ -29,6 +29,7 @@ from gloxi.tools import FileTools, ProgramOperation
 
 CANDIDATES = 4
 FROM_HISTORY = 2  # extra candidates taken from earlier messages
+SIBLINGS = 2  # operations of the same program as the first candidate from history
 HISTORY_MESSAGES = 2  # how many earlier messages of the person are looked at
 NONE = "none"
 
@@ -58,15 +59,24 @@ def candidates(tools: FileTools, text: str, previous: Sequence[str] = ()) -> lis
 
     "Now turn it off" names nothing; what it means is in the message before
     (the 11.12 KLX bench: dialog 17 -> 8, the pick saw only the last words).
-    The earlier messages add at most ``FROM_HISTORY`` candidates, the newest first.
+    The earlier messages add at most ``FROM_HISTORY`` candidates, the newest first,
+    and the first of them brings up to ``SIBLINGS`` other operations of its program.
     """
     cands = tools.shortlist(text, CANDIDATES)
+    taken: list[ProgramOperation] = []  # candidates that came from earlier messages
     for earlier in reversed(list(previous)[-HISTORY_MESSAGES:]):
         if len(cands) >= CANDIDATES + FROM_HISTORY:
             break
         for op in tools.shortlist(earlier, FROM_HISTORY):
             if op not in cands and len(cands) < CANDIDATES + FROM_HISTORY:
                 cands.append(op)
+                taken.append(op)
+    # "How much space did it take?" after "make a copy" names nothing of the backup
+    # program, but its other operation (the state) is what the question is about.
+    for op in taken[:1]:
+        for sibling in tools.siblings(op, SIBLINGS):
+            if sibling not in cands:
+                cands.append(sibling)
     return cands
 
 

@@ -601,6 +601,12 @@ class FileTools:
         self.offered()
         return set(self._programs)
 
+    def siblings(self, op: ProgramOperation, limit: int = 2) -> list[ProgramOperation]:
+        """Other offered operations of the same program, in the program's own order."""
+        self.offered()
+        same = [o for o in self._programs.values() if o.tool == op.tool and o != op]
+        return same[: max(0, limit)]
+
     def shortlist(self, query: str, limit: int = 4) -> list[ProgramOperation]:
         """The program operations that fit ``query`` best, best first (gloxi.twostage).
 

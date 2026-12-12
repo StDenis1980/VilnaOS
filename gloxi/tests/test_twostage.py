@@ -87,7 +87,16 @@ def test_an_unclear_follow_up_takes_its_candidates_from_the_message_before():
     assert tools.shortlist("and then?", 4) == []
     cands = twostage.candidates(tools, "and then?", [HEALTH["en"]])
     assert "hardware_health" in [c.function for c in cands]
-    assert len(cands) <= twostage.CANDIDATES + twostage.FROM_HISTORY
+    assert len(cands) <= twostage.CANDIDATES + twostage.FROM_HISTORY + twostage.SIBLINGS
+
+
+def test_a_candidate_from_history_brings_the_other_operations_of_its_program():
+    tools = tools_with_health()
+    first = tools.shortlist(HEALTH["en"], 1)[0]
+    cands = twostage.candidates(tools, "and then?", [HEALTH["en"]])
+    brothers = {o.function for o in tools.siblings(first, twostage.SIBLINGS)}
+    assert first in cands and brothers <= {c.function for c in cands}
+    assert all(s.tool == first.tool for s in tools.siblings(first))
 
 
 def test_history_adds_only_a_few_candidates_and_never_a_duplicate():
