@@ -32,13 +32,14 @@ use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 
 pub const GENESIS: &str = "0000000000000000000000000000000000000000000000000000000000000000";
-const KINDS: [&str; 7] = [
+const KINDS: [&str; 8] = [
     "start",
     "request",
     "decision",
     "result",
     "grant",
     "program",
+    "folder",
     "keros_model",
 ];
 

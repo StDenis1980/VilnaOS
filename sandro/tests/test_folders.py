@@ -141,3 +141,45 @@ def test_a_portal_folder_is_judged_by_where_the_sandbox_sees_it(tmp_path, monkey
     assert not folders._portal_folder(type(tmp_path)("/run/flatpak/doc"))
     assert not folders._portal_folder(type(tmp_path)("/run/flatpak/other/x/y"))
     assert not folders._portal_folder(type(tmp_path)("/run/user/1000/bus/x/y/z"))
+
+
+def test_releasing_a_folder_forgets_it_and_unexports_its_portal_document(
+    env, downloads, monkeypatch
+):
+    import sandro.gate as gate_mod
+
+    calls: list[str] = []
+    monkeypatch.setattr(gate_mod, "release_portal", lambda p: calls.append(p) or True)
+    g = gate(env, Answer.ONCE)
+    g.allow_folder(str(downloads), "tidy up")
+    answer = g.release_folder(str(downloads))
+    assert answer["forgotten"] and answer["portal_released"]
+    assert downloads not in env.config.all_roots()
+    assert calls == [str(downloads)]
+
+
+def test_release_refuses_a_path_that_is_not_absolute(env):
+    with pytest.raises(ValueError):
+        gate(env, Answer.DENY).release_folder("Downloads")
+
+
+def test_a_sandbox_portal_path_is_unexported_by_its_host_path(monkeypatch):
+    import subprocess
+
+    from sandro.folders import portal_host_path, release_portal
+
+    assert portal_host_path("/run/flatpak/doc/aB3_x-/Downloads", 1000) == (
+        "/run/user/1000/doc/aB3_x-/Downloads"
+    )
+    for odd in ("/home/u/Downloads", "/run/flatpak/doc/a/../b", "/run/flatpak/doc/"):
+        assert portal_host_path(odd, 1000) is None
+    seen: list[list[str]] = []
+
+    def fake(argv, **kw):
+        seen.append(argv)
+        return subprocess.CompletedProcess(argv, 0)
+
+    monkeypatch.setattr(subprocess, "run", fake)
+    assert not release_portal("/home/u/Downloads") and not seen
+    assert release_portal("/run/flatpak/doc/abc/Downloads")
+    assert seen[0][:2] == ["flatpak", "document-unexport"]

@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Thu Dec 10 22:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.25: require vilna-reportd and vilna-feedback, so the answer about
+  crash reports given in the installer takes effect (ADR 0018)
+
+-------------------------------------------------------------------
 Sat Dec  5 23:50:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.24: require libvulkan_nouveau (NVK), so Gloxi can use NVIDIA

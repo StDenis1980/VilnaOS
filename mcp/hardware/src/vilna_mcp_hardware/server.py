@@ -67,7 +67,16 @@ TOOLS = [
         "battery wear and charge, hours since the last start, and `attention`, the "
         "list of what is wrong (empty if nothing). Use it for 'why is it slow', "
         "'am I running out of space', 'is my battery ok'. It does not look at "
-        "failed services or waiting updates.",
+        "failed services (hardware_services) or waiting updates.",
+        {},
+        [],
+        **_READ,
+    ),
+    _tool(
+        "hardware_services",
+        "Which services of the system and of the person's session have failed: "
+        "their names only, never their messages. Use it for 'why does something "
+        "not work', 'what is broken', 'is any service down'.",
         {},
         [],
         **_READ,
@@ -93,6 +102,7 @@ class Server:
             "hardware_report": lambda: sysinfo.hardware(self.root),
             "hardware_network": lambda: sysinfo.network(self.root),
             "hardware_health": lambda: sysinfo.health(self.root),
+            "hardware_services": sysinfo.services,
         }
 
     def handle(self, msg: Any) -> dict | None:

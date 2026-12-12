@@ -11,6 +11,7 @@ from collections.abc import Callable, Iterator
 from datetime import date
 
 from gloxi import (
+    actions_flow,
     chat_budget,
     help_inject,
     helpdocs,
@@ -24,6 +25,7 @@ from gloxi import (
     tidy_flow,
     twostage,
 )
+from gloxi.actionlog import ActionLog
 from gloxi.llm import Message, ModelError, ToolCall
 from gloxi.router import Route, Router, Target
 from gloxi.tools import FileTools, ToolOutcome
@@ -110,6 +112,8 @@ HELP_NOTE = (
 )
 # For a request ("list the files in my Documents folder") the person wants the
 # thing done: only the language line, or the model explains instead of acting (VM 9.12).
+# A longer "do it now" note cost the Spanish help set 2 points (KLX 10.12); English and
+# Spanish plain orders get no help block at all (is_plain_order).
 HELP_NOTE_ACT = "\nAnswer in the language of the question."
 
 # The start of a "how", "what is" or "why" question in the 15 languages, after
@@ -133,6 +137,32 @@ _HOWTO_START = re.compile(
     r")\b",
     re.IGNORECASE,
 )
+
+
+# A polite request ("can you switch to the dark theme?"): with the help in the prompt the
+# model answers "yes, I can" and does nothing (KLX 10.12: 12/12 done without help, 0-1 of 3
+# with). So no help block for these in English and Spanish; capability questions such as
+# "can you delete files?" lose it too.
+_POLITE = re.compile(
+    r"^\W*(?:(?:can|could|would|will) you|(?:me )?(?:puedes|podrias))\b", re.IGNORECASE
+)
+
+
+def is_polite_request(text: str) -> bool:
+    return bool(_POLITE.match(helpdocs.fold(text).strip()))
+
+
+def is_plain_order(text: str, lang: str | None) -> bool:
+    """An English or Spanish message that is no question and does not name Vilna.
+
+    "Turn on dark mode" with the help in the prompt was done 1 time of 3, and twice the
+    model wrote "I have switched the style" without a call (KLX 10.12). Orders need no help.
+    """
+    if lang not in (None, "en", "es"):
+        return False
+    if "?" in text or "\u00bf" in text or help_inject.names_vilna(text):
+        return False
+    return not is_howto(text)
 
 
 def is_howto(text: str) -> bool:
@@ -163,7 +193,7 @@ def extras(
     added: list[str] = []
     guessed = helpdocs.guess_language(text) if text else None
     lang = lang_hint.choose(guessed, ui_lang)
-    if help_mode == "inline":
+    if help_mode == "inline" and not (is_polite_request(text) or is_plain_order(text, lang)):
         found = help_inject.for_message(text, lang)
         if found:
             added.append(found + (HELP_NOTE if is_howto(text) else HELP_NOTE_ACT))
@@ -193,6 +223,7 @@ class Conversation:
         remember_refusals: bool = False,
         morning_digest: bool = False,
         two_stage_pick: bool = False,
+        action_log: bool = False,
         say_denial: bool = False,
         context_budget: bool | None = None,
         ctx_size: int | None = None,
@@ -214,6 +245,8 @@ class Conversation:
         self.morning_digest = morning_digest
         # [tools] two_stage_pick: a short list, then the model names one (off until measured).
         self.two_stage_pick = two_stage_pick
+        # [tools] action_log: "what did you do" and "undo that" (off until measured).
+        self.action_log = action_log
         # After a "no" in the Sandro window Gloxi says it in fixed words (the apps turn it on). The
         # benchmark turns it off to measure what the model itself does.
         self.say_denial = say_denial
@@ -449,6 +482,18 @@ class Conversation:
             told = "".join(parts) + (f"\n\n{digest.listing}" if digest.listing else "")
             self.history.append({"role": "assistant", "content": told})
             return
+        if tools and self.action_log:
+            if tools.actions is None:
+                tools.actions = ActionLog()
+            if actions_flow.wants(tools, text):
+                for piece in actions_flow.ActionsFlow(
+                    tools, tools.actions, ui_lang=self.ui_lang
+                ).run(text):
+                    parts.append(piece)
+                    yield piece
+                self.history.append(pending)
+                self.history.append({"role": "assistant", "content": "".join(parts)})
+                return
         if tools and self.morning_digest and morning_digest.wants(tools, text):
             for piece in morning_digest.MorningDigest(
                 tools, user_turn=self.user_turn, on_tool=self.on_tool, ui_lang=self.ui_lang

@@ -18,22 +18,24 @@ for name in monitor ntfy; do
 done
 
 # nftables: netavark (the network of podman) needs the nft program.
-apt-get install -y --no-install-recommends podman nftables caddy curl ca-certificates
+apt-get install -y --no-install-recommends podman nftables caddy curl ca-certificates python3 bind9-dnsutils
 install -d -m 0750 /var/lib/vilna-monitoring/kuma /var/lib/vilna-monitoring/ntfy
 install -d -m 0755 /etc/ntfy
 # Caddy runs as its own user and must read this folder; `install -d -m` would
 # also change the mode of a folder that exists, so it is 0755 here, not 0750.
 install -d -m 0755 /etc/caddy/sites
 install -m 0644 "$HERE/ntfy-server.yml" /etc/ntfy/server.yml
-install -m 0644 "$HERE/vilna-kuma.service" "$HERE/vilna-ntfy.service" "$HERE/vilna-pulse.service" "$HERE/vilna-pulse.timer" /etc/systemd/system/
-# The pulse address is a secret: an empty file, mode 0600, that the administrator fills.
+install -m 0644 "$HERE/vilna-kuma.service" "$HERE/vilna-ntfy.service" "$HERE/vilna-pulse.service" "$HERE/vilna-pulse.timer" "$HERE/vilna-egress.service" "$HERE/vilna-egress.timer" /etc/systemd/system/
+# The configs hold secrets (a ping address, a push URL of Kuma): the folder is 0700, the
+# files are created empty with mode 0600 and filled by hand (README.md).
 install -d -m 0700 /etc/vilna-monitoring
 [[ -e /etc/vilna-monitoring/pulse.conf ]] || install -m 0600 /dev/null /etc/vilna-monitoring/pulse.conf
+[[ -e /etc/vilna-monitoring/egress.conf ]] || install -m 0600 /dev/null /etc/vilna-monitoring/egress.conf
 install -m 0644 "$HERE/monitor.caddy" /etc/caddy/sites/monitor.caddy
 install -m 0644 "$HERE/ntfy.caddy" /etc/caddy/sites/ntfy.caddy
 
 systemctl daemon-reload
-systemctl enable --now vilna-ntfy.service vilna-kuma.service vilna-pulse.timer
+systemctl enable --now vilna-ntfy.service vilna-kuma.service vilna-pulse.timer vilna-egress.timer
 # Caddy's imports are read from its own folder; check as the user caddy would.
 (cd / && caddy validate --config /etc/caddy/Caddyfile)
 systemctl reload caddy

@@ -82,11 +82,8 @@ def test_a_request_to_do_something_is_not_told_to_explain_instead(monkeypatch):
     from gloxi import chat
 
     monkeypatch.setattr(help_inject, "for_message", lambda text, lang=None, chunks=None: "<help/>")
-    for request in (
-        "List the files in my Documents folder",
-        "Створи файл notes.txt",
-        "Pon el tema oscuro",
-    ):
+    # English and Spanish plain orders get no help block at all (is_plain_order).
+    for request in ("Створи файл notes.txt", "Зроби темну тему, Gloxi?"):
         out = chat.extras(request, help_mode="inline")
         assert "<help/>" in out and "language of the question" in out
         assert "explain the steps" not in out and "do not do it yourself" not in out
@@ -110,3 +107,29 @@ def test_how_to_the_dark_theme_gets_help_in_english_and_spanish():
     ):
         found = help_inject.for_message(question, lang)
         assert found and "help-vilna" in found, question
+
+
+def test_a_polite_request_in_english_or_spanish_gets_no_help_block(monkeypatch):
+    # KLX 10.12: with the help in the prompt, "Can you switch to the dark theme?" was
+    # answered "yes, I can" and not done.
+    from gloxi import chat
+
+    monkeypatch.setattr(help_inject, "for_message", lambda text, lang=None, chunks=None: "<help/>")
+    for request in ("Can you switch to the dark theme?", "¿Puedes poner el tema oscuro?"):
+        assert "<help/>" not in chat.extras(request, help_mode="inline"), request
+    assert "<help/>" in chat.extras("How do I turn on dark mode?", help_mode="inline")
+
+
+def test_a_plain_english_or_spanish_order_gets_no_help_block(monkeypatch):
+    # KLX 10.12: "Turn on dark mode" with help in the prompt was done 1 time of 3.
+    from gloxi import chat
+
+    monkeypatch.setattr(help_inject, "for_message", lambda text, lang=None, chunks=None: "<help/>")
+    for order in ("Turn on dark mode", "Activa el tema oscuro"):
+        assert "<help/>" not in chat.extras(order, help_mode="inline"), order
+    for question in (
+        "Does Gloxi work offline?",
+        "How do I turn on dark mode?",
+        "Увімкни темну тему",
+    ):
+        assert "<help/>" in chat.extras(question, help_mode="inline"), question

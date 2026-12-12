@@ -25,7 +25,15 @@ from pathlib import Path
 from typing import Any
 
 from gloxi.i18n import N_
-from gloxi.tools import FileTools, FolderAnswer, ToolOutcome, _folded_words, _has, plain_line
+from gloxi.tools import (
+    FileTools,
+    FolderAnswer,
+    ToolOutcome,
+    _folded_words,
+    _has,
+    plain_line,
+    unexport_command,
+)
 
 # Starts of words (folded: lower case, no accents) that say "tidy / sort / clean".
 TIDY_STEMS = (
@@ -129,8 +137,8 @@ def download_dir(home: Path | None) -> Path:
 
 
 # The documents portal path of a folder the person picked in a sandbox:
-# /run/user/1000/doc/3f9a1c/Downloads.
-_PORTAL = re.compile(r"^/run/user/\d+/doc/(?:by-app/[^/]+/)?[0-9a-fA-F]+/[^/]+$")
+# /run/user/1000/doc/3f9a1c/Downloads (the id is not always hex).
+_PORTAL = re.compile(r"^/run/(?:user/\d+|flatpak)/doc/(?:by-app/[^/]+/)?[0-9A-Za-z_-]+/[^/]+$")
 
 
 def allowed_downloads(tools: FileTools, wanted: Path) -> Path | None:
@@ -147,6 +155,13 @@ def allowed_downloads(tools: FileTools, wanted: Path) -> Path | None:
             return root
     return None
 
+
+# In a Flatpak the system's folder chooser gave the sandbox access that only the host
+# can take back. Said in words, with the way to do it, whenever the answer was no.
+KEPT_ACCESS_NOTE = N_(
+    "The system still lets me see the folder you chose, although Sandro did not allow it. "
+    "To take that back, run this in a terminal: {command}"
+)
 
 KINDS = {
     "Documents": N_("documents"),
@@ -198,6 +213,14 @@ class TidyFlow:
 
     @staticmethod
     def _no_access(answer: FolderAnswer) -> str:
+        text = TidyFlow._no_access_reason(answer)
+        command = unexport_command(answer.kept) if answer.kept is not None else None
+        if command is not None:
+            text += "\n\n" + _(KEPT_ACCESS_NOTE).format(command=command)
+        return text
+
+    @staticmethod
+    def _no_access_reason(answer: FolderAnswer) -> str:
         if answer.code == "denied_user":
             return _("Nothing was changed: you did not give me access to the Downloads folder.")
         if answer.code == "denied_timeout":

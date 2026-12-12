@@ -516,8 +516,14 @@ class Files:
                     self._move_one(src, dst)
                     done.append((src, dst))
             except (OSError, FilesError) as e:
-                self._undo_moves(root, done, made)
+                _, left = self._undo_moves(root, done, made)
                 reason = e.strerror if isinstance(e, OSError) else str(e)
+                if left:
+                    where = ", ".join(str(item["path"]) for item in left[:5])
+                    raise FilesError(
+                        f"the move stopped ({reason}) and could not be taken back for "
+                        f"{len(left)} file(s), which stay where they are now: {where}"
+                    ) from None
                 raise FilesError(f"no file was moved: {reason}") from None
         finally:
             os.close(root_fd)
@@ -796,12 +802,27 @@ def _temp_name() -> str:
     return f".vilna-{secrets.token_hex(6)}.tmp"
 
 
+_DELETED = " (deleted)"
+
+
 def _fd_path(fd: int) -> Path:
     """Where an open folder really is now, as the kernel sees it."""
     try:
-        return Path(os.readlink(f"/proc/self/fd/{fd}"))
+        path = os.readlink(f"/proc/self/fd/{fd}")
     except OSError:
         return Path(os.path.realpath(f"/dev/fd/{fd}"))
+    # A folder of the documents portal sometimes shows as ``… (deleted)`` for a
+    # moment although it is there. The name is trusted only if it leads to this
+    # very folder (same device and inode); a folder that really went away does not.
+    if path.endswith(_DELETED):
+        named = path[: -len(_DELETED)]
+        try:
+            now, there = os.fstat(fd), os.stat(named)
+        except OSError:
+            return Path(path)
+        if (now.st_dev, now.st_ino) == (there.st_dev, there.st_ino):
+            return Path(named)
+    return Path(path)
 
 
 def _same(a: Path, b: Path) -> bool:
