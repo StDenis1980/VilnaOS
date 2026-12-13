@@ -35,9 +35,9 @@ The Sandro safety layer sits between Gloxi and the computer. It lets ordinary ac
 
 No, not the whole disk. By default Gloxi works only with allowed folders (at first `~/Documents`). You can allow other folders in the Sandro settings. Gloxi cannot delete files. Sandro keeps every file change for 30 days, so it can be undone.
 
-## What is Sandro?
+## What is Sandro? What does Sandro do?
 
-Sandro is the Vilna safety layer between Gloxi and the computer. Gloxi changes nothing on the computer by itself: it asks Sandro, and Sandro checks how risky the action is. It runs a safe action at once, runs a risky one only after your "yes", and writes every action to a log. File changes can be undone for 30 days.
+Sandro is the Vilna safety layer between Gloxi and the computer. Sandro is not an assistant and not a program you talk to. Gloxi changes nothing on the computer by itself: it asks Sandro, and Sandro checks how risky the action is. Sandro runs a safe action at once, runs a risky one only after your "yes", and writes every action to a log. File changes made through Sandro can be undone for 30 days.
 
 ## How do I turn on dark mode, the dark theme?
 

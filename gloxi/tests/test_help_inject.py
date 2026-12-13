@@ -133,3 +133,10 @@ def test_a_plain_english_or_spanish_order_gets_no_help_block(monkeypatch):
         "Увімкни темну тему",
     ):
         assert "<help/>" in chat.extras(question, help_mode="inline"), question
+
+
+def test_a_question_about_sandro_gets_the_help_in_english_and_spanish():
+    # KLX 10.12: "What is Sandro?" scored 3.3-3.8, under NAMED_SCORE, so no help and a vague answer.
+    for question, lang in (("What is Sandro?", "en"), ("¿Qué es Sandro?", "es")):
+        found = help_inject.for_message(question, lang)
+        assert found and "Sandro" in found, question

@@ -361,10 +361,10 @@
       "text": "No. Gloxi no instala archivos `.deb`: instalar desde un archivo le está prohibido. Lo haces tú en la ventana `vilna-deb`. Gloxi tampoco puede añadir fuentes de programas nuevas ni instalar archivos `.flatpak`."
     },
     {
-      "heading": "¿Qué es Sandro?",
+      "heading": "¿Qué es Sandro? ¿Qué hace Sandro?",
       "lang": "es",
       "path": "docs/help-vilna.es.md",
-      "text": "Sandro es la capa de seguridad de Vilna entre Gloxi y el ordenador. Gloxi no cambia nada por sí solo: se lo pide a Sandro, y Sandro comprueba cuánto riesgo tiene la acción. La segura la ejecuta de inmediato, la de riesgo solo tras tu «sí», y anota cada acción en un registro. Los cambios de archivos se pueden deshacer durante 30 días."
+      "text": "Sandro es la capa de seguridad de Vilna entre Gloxi y el ordenador. Sandro no es un asistente ni un programa con el que hables. Gloxi no cambia nada por sí solo: se lo pide a Sandro, y Sandro comprueba cuánto riesgo tiene la acción. Sandro ejecuta de inmediato la acción segura, la de riesgo solo tras tu «sí», y anota cada acción en un registro. Los cambios de archivos hechos con Sandro se pueden deshacer durante 30 días."
     },
     {
       "heading": "¿Qué es la confirmación de acciones en Vilna, por qué Gloxi pregunta «sí»?",
@@ -439,10 +439,10 @@
       "text": "A 64-bit Intel or AMD processor and at least 8 GB of memory; 16 GB is more comfortable. The model needs about 3 GB of free disk space. A graphics card is not required. The command `gloxi check` tells you whether this computer is enough."
     },
     {
-      "heading": "What is Sandro?",
+      "heading": "What is Sandro? What does Sandro do?",
       "lang": "en",
       "path": "docs/help-vilna.md",
-      "text": "Sandro is the Vilna safety layer between Gloxi and the computer. Gloxi changes nothing on the computer by itself: it asks Sandro, and Sandro checks how risky the action is. It runs a safe action at once, runs a risky one only after your \"yes\", and writes every action to a log. File changes can be undone for 30 days."
+      "text": "Sandro is the Vilna safety layer between Gloxi and the computer. Sandro is not an assistant and not a program you talk to. Gloxi changes nothing on the computer by itself: it asks Sandro, and Sandro checks how risky the action is. Sandro runs a safe action at once, runs a risky one only after your \"yes\", and writes every action to a log. File changes made through Sandro can be undone for 30 days."
     },
     {
       "heading": "What is action confirmation in Vilna, why does Gloxi ask for a \"yes\"?",
@@ -475,16 +475,34 @@
       "text": "Ні, не весь диск. За замовчуванням Gloxi працює лише з дозволеними папками (на початку це `~/Documents`). Інші папки можна дозволити в налаштуваннях Sandro. Видалити файли Gloxi не може. Кожну зміну файлу Sandro зберігає 30 днів, тож її можна скасувати."
     },
     {
+      "heading": "Чи вміє Gloxi показувати новини, звідки він бере заголовки?",
+      "lang": "uk",
+      "path": "docs/help-vilna.uk.md",
+      "text": "Так, коли цю можливість увімкнено в налаштуваннях Gloxi (типово вона вимкнена). Gloxi читає лише ті джерела з каталогу, які ви самі обрали, і показує заголовки з назвою джерела, часом і посиланням. Тексти статей він не повертає й нічого не вигадує: якщо мережі немає або джерело не відповіло, чесно скаже, що новин немає. Новини це живі дані, тому потрібен доступ до мережі, і Gloxi питає на це дозволу."
+    },
+    {
       "heading": "Чи відправляє Gloxi мої слова в хмару сам, чи покидають мої розмови комп'ютер?",
       "lang": "uk",
       "path": "docs/help-vilna.uk.md",
       "text": "Ні. За замовчуванням Gloxi працює з моделлю на вашому комп'ютері, і розмови його не покидають. Хмару ви вмикаєте самі, власним ключем до обраного вами сервісу, а перед відправленням особисті дані маскуються на вашому пристрої. Що сервіс робить із замаскованим текстом, визначає його власна політика. Gloxi не надсилає статистики використання; відгуки й звіти про збої покидають комп'ютер лише з вашої згоди."
     },
     {
+      "heading": "Чи знає Gloxi погоду, звідки він її бере?",
+      "lang": "uk",
+      "path": "docs/help-vilna.uk.md",
+      "text": "Погоду і прогноз на 1–7 днів Gloxi бере з Open-Meteo, коли ввімкнено інструмент погоди й ви дозволили мережу. У запит ідуть лише координати, округлені до 0,1°, без назви місця. Якщо інструмента немає або мережа вимкнена, Gloxi чесно скаже «даних немає», а не вигадуватиме температуру чи прогноз."
+    },
+    {
       "heading": "Чи може Gloxi сам установити програму з файлу .deb?",
       "lang": "uk",
       "path": "docs/help-vilna.uk.md",
       "text": "Ні. Gloxi `.deb` не встановлює: встановлення з файлу для нього заборонене. Це робите ви самі у вікні `vilna-deb`. Так само Gloxi не може додавати нові джерела програм і ставити файли `.flatpak`."
+    },
+    {
+      "heading": "Чи може Gloxi сказати, який у мене комп'ютер, диск, пам'ять, батарея, Wi-Fi?",
+      "lang": "uk",
+      "path": "docs/help-vilna.uk.md",
+      "text": "Так, коли ввімкнено інструмент заліза (типово вимкнений). Gloxi лише читає: модель процесора, пам'ять, відеокарту, вільне місце на дисках, знос і заряд батареї, швидкість і сигнал Wi-Fi або кабелю, а також які служби системи впали. Серійних номерів, MAC- й IP-адрес, назв мереж, імені комп'ютера й імені користувача він не показує. Швидкість інтернету цей інструмент не міряє. Драйвери у Vilna приходять з ядром і оновленням системи, тож на питання «чи треба оновити драйвери» відповідь це оновлення системи."
     },
     {
       "heading": "Чи працює Gloxi без інтернету, без мережі?",
@@ -515,6 +533,12 @@
       "lang": "uk",
       "path": "docs/help-vilna.uk.md",
       "text": "Vilna зберігає стани системи перед оновленнями. Щоб повернутися, можна попросити Gloxi: він покаже збережені стани системи (номер, дату, який працює зараз) і запропонує відкат до вибраного. Відкат це ризикована дія: Sandro питає дозволу щоразу і показує номер стану, а Gloxi не робить цього сам. Повернути систему може лише адміністратор. Відкат починає діяти після перезапуску комп'ютера; його саму теж можна скасувати, повернувши попередній стан. Особисті файли відкат не втрачає."
+    },
+    {
+      "heading": "Як поставити нагадування чи будильник через Gloxi?",
+      "lang": "uk",
+      "path": "docs/help-vilna.uk.md",
+      "text": "Скажіть, наприклад, «нагадай о 18:00 купити хліб» або «через 20 хвилин вимкни плиту». Gloxi ставить нагадування, а окрема служба показує його у свій час і більше не повторює. Нагадування можна переглянути й скасувати словами, скасування можна повернути. Будильник це нагадування, що повторюється щодня, у будні чи на вихідних. Ця можливість вмикається в налаштуваннях Gloxi (типово вимкнена), мережі не потребує, а стан лежить у вашій домашній теці."
     },
     {
       "heading": "Як поставити програму з файлу .deb?",

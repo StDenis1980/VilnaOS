@@ -38,7 +38,7 @@ HELP_WORD = {
     "weather": "погод",
 }
 # Programs whose help is not written yet (10.12.2026). Take a name off when it is.
-NOT_YET = {"news"}
+NOT_YET: set[str] = set()
 
 
 def _help_text() -> str:
