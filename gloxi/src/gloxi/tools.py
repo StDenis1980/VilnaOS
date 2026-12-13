@@ -389,6 +389,7 @@ class FileTools:
         self._heard_text = ""
         # What the mail program said in this conversation (``_MailSeen``).
         self._mail = _MailSeen()
+        self._calendar = _CalendarSeen()
         # Asking for a folder (``ask_folder``). Where Gloxi is sandboxed it cannot see
         # a folder until the person picks it in the system chooser: ``folder_picker``
         # shows it (None when they cancel). ``restart_sandro`` starts Sandro again so
@@ -455,6 +456,7 @@ class FileTools:
         self._chosen, self._asked = [], {}
         self._previous = ""
         self._mail = _MailSeen()
+        self._calendar = _CalendarSeen()
         return self._offer
 
     def set_roots(self, roots: Sequence[Path]) -> None:
@@ -897,6 +899,10 @@ class FileTools:
                     "that email was not listed in this conversation: list the emails "
                     "(list_messages) and use the uid of the one the person means",
                 )
+        if tool == CALENDAR_TOOL and op.name in ("update_event", "delete_event"):
+            arguments, unknown = self._calendar.fill(arguments)
+            if unknown:
+                return _error(op.name, where, unknown)
         try:
             if self._client is None:
                 self._client = self._connect()
@@ -922,6 +928,8 @@ class FileTools:
             self.actions.note(label, op.name, reason, answer, level)
         if tool == MAIL_TOOL and isinstance(answer, dict) and answer.get("code") == "allowed":
             self._mail.note(op.name, answer.get("result"), arguments)
+        if tool == CALENDAR_TOOL and isinstance(answer, dict) and answer.get("code") == "allowed":
+            self._calendar.note(op.name, answer.get("result"))
         if tool == SPEEDTEST_TOOL and isinstance(answer, dict) and answer.get("code") == "allowed":
             self._remember_speed(answer.get("result"))
         return replace(_from_answer(op, where, answer, tool), arguments=arguments)
@@ -1209,6 +1217,59 @@ def _same_subject(subject: str, original: str) -> bool:
         return text.casefold()
 
     return bare(subject) == bare(original)
+
+
+class _CalendarSeen:
+    """The events the calendar program listed in this conversation.
+
+    "Move the first one an hour later" rests on the answer before it, and a
+    small local model gives the change an invented id or title instead of the
+    id it was shown (gloxi-bench dialog calendar-shift, KLX 12-13.12.2026:
+    15 of 15 failures, the right function every time). When the program did list
+    events and the change names one it never listed, the call is not made:
+    the answer to the model lists the events with their ids, so it can try
+    again. A call with nothing listed yet goes through (the program decides).
+    """
+
+    MAX_SHOWN = 8
+
+    def __init__(self) -> None:
+        self.events: dict[str, dict[str, str]] = {}  # id -> title, start
+
+    def note(self, operation: str, result: Any) -> None:
+        if not isinstance(result, dict):
+            return
+        if operation in ("list_events", "search_events"):
+            self.events = {}  # the newest list is the one the person means
+            found = result.get("events")
+        elif operation == "create_event":
+            found = [result.get("created")]
+        else:
+            return
+        for e in found or ():
+            if isinstance(e, dict) and isinstance(e.get("id"), str) and e["id"]:
+                self.events[e["id"]] = {
+                    "title": str(e.get("title") or ""),
+                    "start": str(e.get("start") or ""),
+                }
+
+    def fill(self, arguments: dict) -> tuple[dict, str]:
+        """The arguments with a title turned into the id it names, and a refusal text or ""."""
+        if not self.events:
+            return arguments, ""
+        given = arguments.get("id")
+        if isinstance(given, str) and given in self.events:
+            return arguments, ""
+        if isinstance(given, str):
+            named = [i for i, e in self.events.items() if e["title"].casefold() == given.casefold()]
+            if len(named) == 1:
+                return {**arguments, "id": named[0]}, ""
+        shown = list(self.events.items())[: self.MAX_SHOWN]
+        rows = "; ".join(f"id {i}: {plain_line(e['title'])[:60]} ({e['start']})" for i, e in shown)
+        return arguments, (
+            "that event was not listed in this conversation: use the id of the event the "
+            f"person means, from these, in this order: {rows}"
+        )
 
 
 class _MailSeen:
