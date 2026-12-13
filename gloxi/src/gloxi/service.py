@@ -563,6 +563,7 @@ def build_controller(view: EventView, owner_uid: int | None = None):
         language_hint=settings.chat_language_hint,
         morning_digest=settings.tools_morning_digest,
         read_after_search=settings.tools_read_after_search,
+        retry_without_call=settings.tools_retry_without_call,
         why_flow=settings.tools_why_flow,
         action_log=settings.tools_action_log,
         live_data=settings.chat_live_data,

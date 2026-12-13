@@ -989,6 +989,15 @@ class FileTools:
             if isinstance(result.get(key), str) and result[key]:
                 found[key] = result[key]
         return found
+    def has_support(self, query: str) -> bool:
+        """Whether any program function has a reason (a word stem or an example) for ``query``."""
+        from gloxi import toolpick
+
+        self.offered()
+        ops = self._programs
+        if not query or not ops:
+            return False
+        return any(toolpick.support_hits(ops, query).values())
 
     def reads_outside(self, name: str) -> bool:
         """Whether a function brings in content from outside (an email, a file):
