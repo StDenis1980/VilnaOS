@@ -81,12 +81,11 @@ const rgba = ([r, g, b], a) => `rgba(${r}, ${g}, ${b}, ${Math.round(a * 1000) / 
 // outrank Dash to Dock's own (#dashtodockContainer.bottom #dash …) on
 // every side the dock can take.
 //
-// boost and halo come from lib/dockContrast.js, when the wallpaper under the
-// dock would leave the icons under 3:1: boost is glass added to the
-// person's own (0..1, never more than solid), halo draws a glow in the
-// glass colour round each icon.
-export function dockStylesheet(transparency, {springy = false, boost = 0, halo = false} = {}) {
-    const a = Math.min(1, glassAlpha(transparency) + Math.max(0, Number(boost) || 0));
+// halo comes from lib/dockContrast.js, when even the most glass it may add
+// leaves the icons under 3:1 on the wallpaper: a glow in the glass colour
+// round each icon. (The glass it adds goes into the transparency itself.)
+export function dockStylesheet(transparency, {springy = false, halo = false} = {}) {
+    const a = glassAlpha(transparency);
     const rules = [];
     for (const [scheme, c] of Object.entries(SCHEMES)) {
         for (const side of SIDES) {

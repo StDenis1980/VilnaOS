@@ -4,8 +4,12 @@
 // the wallpaper of the light or dark style (org.gnome.desktop.background),
 // shrinks it, takes the pixels where the dock stands and asks
 // lib/dockContrast.js whether the icons keep 3:1 against them through the
-// glass. If not, dockLook.js gets more glass and, if that is not enough, a
-// halo. It looks again when the wallpaper, the style, the dock's place or
+// glass. If not, dock-transparency is lowered (more glass, by up to 40
+// points) so that the slider on the Dock page shows what the dock really is,
+// and if that is not enough dockLook.js gets a halo for the icons. What the
+// person chose is kept in dock-transparency-wish; the last value written
+// here in dock-transparency-auto, so that a change of the slider by the
+// person (any other value) is told from ours and becomes the new wish. It looks again when the wallpaper, the style, the dock's place or
 // icon size, or the transparency changes. The picture never leaves this
 // process and is not stored; a wallpaper it cannot read changes nothing.
 //
@@ -18,7 +22,9 @@ import GLib from 'gi://GLib';
 import GdkPixbuf from 'gi://GdkPixbuf';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import {bandInImage, contrastPlan, dockBand, firstFileOfXml, sampleBand, visibleRegion} from './lib/dockContrast.js';
+import {
+    bandInImage, contrastPlan, dockBand, effectiveTransparency, firstFileOfXml, sampleBand, visibleRegion,
+} from './lib/dockContrast.js';
 import {schemeClass} from './lib/colorScheme.js';
 
 const DOCK_SCHEMA = 'org.gnome.shell.extensions.dash-to-dock';
@@ -28,7 +34,7 @@ const THUMB = 480;
 const DEBOUNCE_MS = 400;
 
 export class DockContrast {
-    // onPlan({boost, halo}): called when what the stylesheet needs changes.
+    // onPlan({halo}): called when what the stylesheet needs changes.
     constructor(settings, onPlan) {
         this._settings = settings;
         this._onPlan = onPlan;
@@ -39,7 +45,8 @@ export class DockContrast {
         this._timeout = 0;
         this._generation = 0;
         this._cancellable = null;
-        this._plan = {boost: 0, halo: false};
+        this._plan = {halo: false};
+        this._writing = false;
     }
 
     enable() {
@@ -53,7 +60,9 @@ export class DockContrast {
         };
         watch(this._background, ['picture-uri', 'picture-uri-dark', 'picture-options']);
         watch(this._interface, ['color-scheme']);
-        watch(this._settings, ['dock-auto-contrast', 'dock-transparency']);
+        watch(this._settings, ['dock-auto-contrast']);
+        this._ids.push([this._settings, this._settings.connect('changed::dock-transparency', () => this._onTransparency())]);
+        this._adoptWish();
         if (this._dock)
             watch(this._dock, ['dock-position', 'dash-max-icon-size']);
         // The primary monitor's size changes the band and the crop.
@@ -74,6 +83,43 @@ export class DockContrast {
         this._background = this._interface = this._dock = null;
     }
 
+    // The person's wish: kept while we have not touched the slider, and
+    // taken from the slider when it is not where we last put it (the person
+    // moved it, here or while the Shell was not running).
+    _adoptWish() {
+        const now = this._settings.get_int('dock-transparency');
+        const auto = this._settings.get_int('dock-transparency-auto');
+        if (this._settings.get_int('dock-transparency-wish') < 0 || (auto >= 0 && now !== auto))
+            this._settings.set_int('dock-transparency-wish', now);
+    }
+
+    _onTransparency() {
+        if (this._writing)
+            return; // our own write (the signal comes back at once)
+        const now = this._settings.get_int('dock-transparency');
+        if (now === this._settings.get_int('dock-transparency-auto'))
+            return;
+        this._settings.set_int('dock-transparency-wish', now);
+        this._settings.set_int('dock-transparency-auto', -1);
+        this._schedule();
+    }
+
+    // Puts dock-transparency where the plan says; the wish stays.
+    _apply(boost) {
+        const wish = this._settings.get_int('dock-transparency-wish');
+        const target = boost > 0 ? effectiveTransparency(wish, boost) : wish;
+        if (boost === 0 && this._settings.get_int('dock-transparency-auto') < 0)
+            return; // never touched: nothing to give back
+        this._writing = true;
+        try {
+            this._settings.set_int('dock-transparency-auto', boost > 0 ? target : -1);
+            if (this._settings.get_int('dock-transparency') !== target)
+                this._settings.set_int('dock-transparency', target);
+        } finally {
+            this._writing = false;
+        }
+    }
+
     _schedule() {
         if (this._timeout)
             GLib.source_remove(this._timeout);
@@ -85,17 +131,22 @@ export class DockContrast {
     }
 
     _publish(plan) {
-        if (plan.boost === this._plan.boost && plan.halo === this._plan.halo)
+        if (plan.halo === this._plan.halo)
             return;
         this._plan = plan;
         this._onPlan(plan);
+    }
+
+    _release() {
+        this._apply(0);
+        this._publish({halo: false});
     }
 
     async _update() {
         const generation = ++this._generation;
         this._cancellable?.cancel();
         if (!this._settings.get_boolean('dock-auto-contrast')) {
-            this._publish({boost: 0, halo: false});
+            this._release();
             return;
         }
         const scheme = schemeClass(this._interface.get_string('color-scheme'));
@@ -105,7 +156,7 @@ export class DockContrast {
             uri = this._background.get_string('picture-uri');
         const monitor = Main.layoutManager.primaryMonitor;
         if (!uri || !monitor) {
-            this._publish({boost: 0, halo: false});
+            this._release();
             return;
         }
         this._cancellable = new Gio.Cancellable();
@@ -117,7 +168,7 @@ export class DockContrast {
             if (!e.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
                 log(`Vilna: dock contrast: cannot read the wallpaper (${e.message})`);
             if (generation === this._generation)
-                this._publish({boost: 0, halo: false});
+                this._release();
             return;
         }
         if (generation !== this._generation)
@@ -130,8 +181,9 @@ export class DockContrast {
             width: pixbuf.get_width(), height: pixbuf.get_height(), rowstride: pixbuf.get_rowstride(),
             channels: pixbuf.get_n_channels(), data: pixbuf.get_pixels(),
         }, band);
-        const plan = contrastPlan(pixels, scheme, this._settings.get_int('dock-transparency'));
-        this._publish({boost: plan.boost, halo: plan.halo});
+        const plan = contrastPlan(pixels, scheme, this._settings.get_int('dock-transparency-wish'));
+        this._apply(plan.boost);
+        this._publish({halo: plan.halo});
     }
 
     // The wallpaper's file as a small pixbuf. A dynamic wallpaper (XML)

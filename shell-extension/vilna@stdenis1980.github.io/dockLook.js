@@ -27,7 +27,7 @@ export class DockLook {
         this._themeId = 0;
         this._theme = null;
         // What dockContrast.js asks for, so the icons read on the wallpaper.
-        this._plan = {boost: 0, halo: false};
+        this._plan = {halo: false};
         this._contrast = new DockContrast(settings, plan => {
             this._plan = plan;
             this._load();
@@ -53,7 +53,7 @@ export class DockLook {
 
     disable() {
         this._contrast.disable();
-        this._plan = {boost: 0, halo: false};
+        this._plan = {halo: false};
         for (const id of this._settingsIds ?? [])
             this._settings.disconnect(id);
         this._settingsIds = [];

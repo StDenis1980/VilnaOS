@@ -128,8 +128,14 @@ export function worstContrast(pixels, scheme, alpha) {
     return ratios[Math.min(ratios.length - 1, Math.floor(ratios.length * TOLERATED_SHARE))];
 }
 
-// What to do for these pixels at this transparency (the person's setting,
-// 0–100): {boost, halo, contrast}. boost: glass to add (0..MAX_BOOST).
+// The transparency (0–100) that gives this much extra glass: the slider
+// of the Dock page shows it, so that it matches what the dock really is.
+export function effectiveTransparency(wish, boost) {
+    return Math.max(0, Math.round(Number(wish) - boost * 100));
+}
+
+// What to do for these pixels at this transparency (what the person asked
+// for, 0–100): {boost, halo, contrast}. boost: glass to add (0..MAX_BOOST).
 // halo: the plate was not enough, so the icons get a halo as well.
 // contrast: what the icons end up with. No pixels: nothing to do.
 export function contrastPlan(pixels, scheme, transparency) {

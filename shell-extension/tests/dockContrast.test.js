@@ -2,9 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import {dockStylesheet} from '../vilna@stdenis1980.github.io/lib/dock.js';
+import {dockStylesheet, glassAlpha} from '../vilna@stdenis1980.github.io/lib/dock.js';
 import {
-    MAX_BOOST, MIN_CONTRAST, bandInImage, contrastPlan, contrastRatio, dockBand, firstFileOfXml, luminance,
+    MAX_BOOST, MIN_CONTRAST, bandInImage, contrastPlan, contrastRatio, dockBand, effectiveTransparency, firstFileOfXml, luminance,
     sampleBand, visibleRegion, worstContrast,
 } from '../vilna@stdenis1980.github.io/lib/dockContrast.js';
 
@@ -106,12 +106,30 @@ test('a dynamic wallpaper names its first picture', () => {
     assert.equal(firstFileOfXml('<background/>'), null);
 });
 
-test('the stylesheet takes the extra glass and the halo, and drops them again', () => {
-    const alphaOf = css => Number(/\.dash-background \{\n  background-color: rgba\([^)]*, ([0-9.]+)\)/.exec(css)[1]);
-    const plain = dockStylesheet(50);
-    const boosted = dockStylesheet(50, {boost: 0.3});
-    assert.ok(Math.abs(alphaOf(boosted) - alphaOf(plain) - 0.3) < 1e-9);
-    assert.ok(alphaOf(dockStylesheet(0, {boost: 0.4})) <= 1);
-    assert.ok(!plain.includes('icon-shadow'));
+test('the slider shows the glass that was added, and never goes below solid', () => {
+    const wish = 70;
+    const plan = contrastPlan(fill([240, 240, 240]), 'vilna-dark', wish);
+    assert.ok(plan.boost > 0);
+    const shown = effectiveTransparency(wish, plan.boost);
+    assert.ok(shown < wish);
+    // The dock really is that much glass: what the plan checked.
+    assert.ok(Math.abs((1 - shown / 100) - Math.min(1, glassAlpha(wish) + plan.boost)) < 0.01);
+    assert.equal(effectiveTransparency(wish, 0), wish);
+    assert.equal(effectiveTransparency(10, MAX_BOOST), 0);
+});
+
+test('the same wallpaper and wish always give the same slider (no drift, no loop)', () => {
+    // Re-planning from the wish, not from the lowered slider, is what stops
+    // the glass from piling up each time the check runs.
+    const pixels = fill([240, 240, 240]);
+    const a = effectiveTransparency(80, contrastPlan(pixels, 'vilna-dark', 80).boost);
+    const b = effectiveTransparency(80, contrastPlan(pixels, 'vilna-dark', 80).boost);
+    assert.equal(a, b);
+    // Planning from the lowered value would ask for yet more glass.
+    assert.ok(effectiveTransparency(a, contrastPlan(pixels, 'vilna-dark', a).boost) <= a);
+});
+
+test('the stylesheet draws a halo only when asked', () => {
+    assert.ok(!dockStylesheet(50).includes('icon-shadow'));
     assert.ok(dockStylesheet(50, {halo: true}).includes('icon-shadow'));
 });

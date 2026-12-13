@@ -103,7 +103,19 @@
     <key name="dock-auto-contrast" type="b">
       <default>true</default>
       <summary>Keep the dock icons readable on the wallpaper</summary>
-      <description>When the wallpaper under the dock would leave the icons with less than 3:1 contrast (WCAG non-text contrast), the glass gets up to 40 percentage points more opaque than dock-transparency says, and if that is not enough the icons get a halo. The setting itself is not changed. Checked again whenever the wallpaper, the light or dark style, or the dock's place or icon size changes.</description>
+      <description>When the wallpaper under the dock would leave the icons with less than 3:1 contrast (WCAG non-text contrast), dock-transparency is lowered by up to 40 points (more glass), and if that is not enough the icons get a halo. The slider on the Dock page follows dock-transparency, so it shows what the dock really is; the value the person chose is kept in dock-transparency-wish and comes back when the wallpaper allows it or this is turned off. Checked again whenever the wallpaper, the light or dark style, or the dock's place or icon size changes.</description>
+    </key>
+    <key name="dock-transparency-wish" type="i">
+      <range min="-1" max="100"/>
+      <default>-1</default>
+      <summary>Transparency the person chose for the dock</summary>
+      <description>Kept by dock-auto-contrast: what the slider was set to, before the contrast check lowered dock-transparency. -1 means not yet known (the current dock-transparency is taken).</description>
+    </key>
+    <key name="dock-transparency-auto" type="i">
+      <range min="-1" max="100"/>
+      <default>-1</default>
+      <summary>Transparency the contrast check set</summary>
+      <description>Kept by dock-auto-contrast: the value it last wrote to dock-transparency, to tell its own change from the person's. -1 means none.</description>
     </key>
     <key name="dock-icon-motion" enum="org.gnome.shell.extensions.vilna.DockIconMotion">
       <default>'spring'</default>
