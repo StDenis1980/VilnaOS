@@ -964,6 +964,24 @@ class FileTools:
                 return function
         return None
 
+    @staticmethod
+    def single_found(outcome: ToolOutcome) -> dict | None:
+        """The arguments to read the one email a search found, or None (none, or several)."""
+        result = outcome.result
+        if outcome.operation != "search_messages" or not isinstance(result, dict):
+            return None
+        messages = [m for m in result.get("messages") or () if isinstance(m, dict)]
+        if len(messages) != 1:
+            return None
+        uid = messages[0].get("uid")
+        if not isinstance(uid, int) or isinstance(uid, bool):
+            return None
+        found: dict = {"uid": uid}
+        for key in ("folder", "account"):
+            if isinstance(result.get(key), str) and result[key]:
+                found[key] = result[key]
+        return found
+
     def reads_outside(self, name: str) -> bool:
         """Whether a function brings in content from outside (an email, a file):
         what the model does with it has to wait until it has seen it."""
