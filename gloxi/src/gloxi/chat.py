@@ -615,7 +615,7 @@ class Conversation:
                             self.refusals.remember(call.name, call.arguments, self.user_turn, text)
                     if outcome.status == "done" and tools.reads_outside(call.name):
                         read = call.name
-                        found_one = tools.single_found(outcome)
+                        found_one = tools.single_found(outcome) if self.read_after_search else None
                     if self.on_tool:
                         self.on_tool(outcome)
                     if tools.sends_mail(call.name) and outcome.status != "done":
