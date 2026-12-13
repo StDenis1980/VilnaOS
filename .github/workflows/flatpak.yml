@@ -361,4 +361,10 @@ jobs:
           BUNNY_STORAGE_PASSWORD: ${{ secrets.BUNNY_STORAGE_PASSWORD }}
           ZONE: ${{ vars.BUNNY_STORAGE_ZONE }}
           ENDPOINT: ${{ vars.BUNNY_STORAGE_ENDPOINT || 'storage.bunnycdn.com' }}
-        run: python3 gloxi/tools/upload_bunny.py vilna-flatpak --zone "$ZONE" --endpoint "$ENDPOINT"
+          REPO_URL: ${{ vars.VILNA_FLATPAK_URL }}
+        # An object is named by its content: one already on the public address
+        # with the same size is not sent again (the repository is rebuilt from
+        # the bundles on every release, so most objects are unchanged).
+        run: |
+          python3 gloxi/tools/upload_bunny.py vilna-flatpak --zone "$ZONE" --endpoint "$ENDPOINT" \
+            --skip-at "${REPO_URL%repo/}"
