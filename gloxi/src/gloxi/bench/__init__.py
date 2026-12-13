@@ -109,6 +109,12 @@ def chat_options(env: dict[str, str] | None = None) -> dict[str, str]:
     }
 
 
+def read_after_search(env: dict[str, str] | None = None) -> bool:
+    """[tools] read_after_search for a run: GLOXI_READ_AFTER_SEARCH ("1", "true" or "on")."""
+    env = os.environ if env is None else env
+    return env.get("GLOXI_READ_AFTER_SEARCH", "").lower() in ("1", "true", "on")
+
+
 def load_tasks(path: Path | str | None = None) -> list[Task]:
     """A tasks file, or a built-in set by name (``BUILTIN_SETS``)."""
     name = "default" if path is None else str(path)

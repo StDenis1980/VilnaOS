@@ -671,3 +671,38 @@ def test_load_dialogs_rejects_a_short_file(tmp_path: Path):
     )
     with pytest.raises(ValueError, match="at least 15"):
         load_dialogs(path)
+
+
+def _search_only_server():
+    """A model that finds the email and stops, then answers without having read it."""
+    return ScriptedLlamaServer(
+        [("mail_search_messages", _args({"from": "Марта"}))],
+        "Знайшов лист від Марти.",
+        [
+            (
+                "mail_save_draft",
+                _args(
+                    {
+                        "account": ACCOUNT,
+                        "to": [SENDER],
+                        "subject": "Re: Зустріч у п'ятницю",
+                        "text": "Привіт, Марто! Так, я згоден.",
+                        "in_reply_to": MESSAGE_ID,
+                    }
+                ),
+            )
+        ],
+        "Зберіг чернетку.",
+    )
+
+
+def test_the_one_email_a_search_found_is_read_when_the_flag_is_on(monkeypatch):
+    monkeypatch.setenv("GLOXI_READ_AFTER_SEARCH", "1")
+    result = run_dialog(_client(_search_only_server()), DIALOGS["mail-reply"], "uk")
+    assert result.passed, result.failed
+
+
+def test_without_the_flag_a_model_that_stops_after_the_search_still_fails(monkeypatch):
+    monkeypatch.delenv("GLOXI_READ_AFTER_SEARCH", raising=False)
+    result = run_dialog(_client(_search_only_server()), DIALOGS["mail-reply"], "uk")
+    assert not result.passed

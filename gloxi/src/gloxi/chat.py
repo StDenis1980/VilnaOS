@@ -28,7 +28,7 @@ from gloxi import (
 from gloxi.actionlog import ActionLog
 from gloxi.llm import Message, ModelError, ToolCall
 from gloxi.router import Route, Router, Target
-from gloxi.tools import FileTools, ToolOutcome
+from gloxi.tools import MAIL_TOOL, FileTools, ToolOutcome
 
 # Small local models have small context windows; keep the tail of the talk.
 DEFAULT_MAX_TURNS = 20
@@ -222,6 +222,7 @@ class Conversation:
         ui_lang: str | None = None,
         remember_refusals: bool = False,
         morning_digest: bool = False,
+        read_after_search: bool = False,
         why_flow: bool = False,
         action_log: bool = False,
         say_denial: bool = False,
@@ -243,6 +244,8 @@ class Conversation:
         self.remember_refusals = remember_refusals
         # [tools] morning_digest: "what is on today" without the model (off until measured).
         self.morning_digest = morning_digest
+        # [tools] read_after_search: read the one email a search found (off until measured).
+        self.read_after_search = read_after_search
         # [tools] why_flow: "why does it not work" from fixed steps (off until measured).
         self.why_flow = why_flow
         # [tools] action_log: "what did you do" and "undo that" (off until measured).
@@ -346,6 +349,33 @@ class Conversation:
         if not self.tools:
             return [], []
         return net_live.partition_definitions(self.tools.definitions(query), self.network_live_data)
+
+    def _read_found(
+        self,
+        tools: FileTools,
+        found: dict,
+        offered: set[str],
+        request: list,
+        *,
+        on_tool: Callable[[ToolOutcome], None] | None,
+    ) -> None:
+        """Read the one email a search found, and tell the model what it said."""
+        name = tools.function_for(MAIL_TOOL, "read_message")
+        if not name or name not in offered:
+            return
+        arguments = {**found, "reason": "Read the email that was found, as the person asked"}
+        call = ToolCall(
+            id=f"gloxi-read-{len(request)}",
+            name=name,
+            arguments=json.dumps(arguments, ensure_ascii=False),
+        )
+        outcome = tools.call(call.name, call.arguments, user_turn=self.user_turn)
+        if on_tool:
+            on_tool(outcome)
+        request.append(
+            {"role": "assistant", "content": None, "tool_calls": [call.as_message_part()]}
+        )
+        request.append({"role": "tool", "tool_call_id": call.id, "content": outcome.for_model})
 
     def _visible_tools(self, query: str | None = None) -> list[dict]:
         return self._offered_split(query)[0]
@@ -555,6 +585,7 @@ class Conversation:
             # it has not seen yet, with a date it guessed (gloxi-bench --tasks
             # mail, 2026-11-23). After a read, the rest waits for the next round.
             read: str | None = None
+            found_one: dict | None = None  # the one email a search found: its uid, folder, account
             not_sent: ToolOutcome | None = None
             said_no = False  # the person refused a call in the Sandro window
             ran = False  # a call went to Sandro in this round
@@ -584,6 +615,7 @@ class Conversation:
                             self.refusals.remember(call.name, call.arguments, self.user_turn, text)
                     if outcome.status == "done" and tools.reads_outside(call.name):
                         read = call.name
+                        found_one = tools.single_found(outcome) if self.read_after_search else None
                     if self.on_tool:
                         self.on_tool(outcome)
                     if tools.sends_mail(call.name) and outcome.status != "done":
@@ -593,6 +625,12 @@ class Conversation:
                 request.append(
                     {"role": "tool", "tool_call_id": call.id, "content": outcome.for_model}
                 )
+            # "Find the letter from Marta" ends in one email: read it, as the person
+            # means, instead of leaving it to the model to stop after the search
+            # (gloxi-bench dialog mail-reply, KLX 12-13.12.2026: 11 of 15 stopped, and
+            # the answer then had no message to answer). Several emails: the model chooses.
+            if found_one is not None and self.read_after_search and not said_no:
+                self._read_found(tools, found_one, names, request, on_tool=self.on_tool)
             if not_sent is not None:
                 # After a send Sandro did not run, the models passed Gloxi's
                 # note on to the person, offered to try again, or answered in
