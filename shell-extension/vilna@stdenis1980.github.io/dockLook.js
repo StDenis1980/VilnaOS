@@ -14,6 +14,7 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {dockStylesheet} from './lib/dock.js';
+import {DockContrast} from './dockContrast.js';
 
 const DOCK_CLASS = 'vilna-dock';
 
@@ -25,6 +26,12 @@ export class DockLook {
         this._settingsIds = [];
         this._themeId = 0;
         this._theme = null;
+        // What dockContrast.js asks for, so the icons read on the wallpaper.
+        this._plan = {boost: 0, halo: false};
+        this._contrast = new DockContrast(settings, plan => {
+            this._plan = plan;
+            this._load();
+        });
     }
 
     enable() {
@@ -41,9 +48,12 @@ export class DockLook {
             this._load();
         });
         this._load();
+        this._contrast.enable();
     }
 
     disable() {
+        this._contrast.disable();
+        this._plan = {boost: 0, halo: false};
         for (const id of this._settingsIds ?? [])
             this._settings.disconnect(id);
         this._settingsIds = [];
@@ -74,7 +84,7 @@ export class DockLook {
         try {
             GLib.mkdir_with_parents(dir, 0o700);
             file.replace_contents(new TextEncoder().encode(dockStylesheet(this._settings.get_int('dock-transparency'),
-                {springy: this._settings.get_string('dock-icon-motion') === 'spring'})),
+                {springy: this._settings.get_string('dock-icon-motion') === 'spring', ...this._plan})),
                 null, false, Gio.FileCreateFlags.REPLACE_DESTINATION, null);
             this._unload();
             theme.load_stylesheet(file);

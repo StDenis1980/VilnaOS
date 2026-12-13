@@ -100,6 +100,11 @@
       <summary>Transparency of the dock</summary>
       <description>How much of the desktop shows through the glass of the dock, in percent: 0 solid, 100 only the icons. The default matches the terminal's 92 % opacity.</description>
     </key>
+    <key name="dock-auto-contrast" type="b">
+      <default>true</default>
+      <summary>Keep the dock icons readable on the wallpaper</summary>
+      <description>When the wallpaper under the dock would leave the icons with less than 3:1 contrast (WCAG non-text contrast), the glass gets up to 40 percentage points more opaque than dock-transparency says, and if that is not enough the icons get a halo. The setting itself is not changed. Checked again whenever the wallpaper, the light or dark style, or the dock's place or icon size changes.</description>
+    </key>
     <key name="dock-icon-motion" enum="org.gnome.shell.extensions.vilna.DockIconMotion">
       <default>'spring'</default>
       <summary>How dock icons move</summary>
