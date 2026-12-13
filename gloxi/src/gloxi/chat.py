@@ -30,6 +30,13 @@ from gloxi.llm import Message, ModelError, ToolCall
 from gloxi.router import Route, Router, Target
 from gloxi.tools import FileTools, ToolOutcome
 
+# Said to the model once when it answered an order in words only.
+NO_CALL_NOTE = (
+    "You answered without calling a function. If the person asked you to change something or "
+    "to look something up, call the right function now. Do not say it is done before a "
+    "function has done it. If nothing needs a function, repeat your answer."
+)
+
 # Small local models have small context windows; keep the tail of the talk.
 DEFAULT_MAX_TURNS = 20
 # Tool calls the model may make while answering one message. Milestone В3's
@@ -222,6 +229,7 @@ class Conversation:
         ui_lang: str | None = None,
         remember_refusals: bool = False,
         morning_digest: bool = False,
+        retry_without_call: bool = False,
         why_flow: bool = False,
         action_log: bool = False,
         say_denial: bool = False,
@@ -243,6 +251,8 @@ class Conversation:
         self.remember_refusals = remember_refusals
         # [tools] morning_digest: "what is on today" without the model (off until measured).
         self.morning_digest = morning_digest
+        # [tools] retry_without_call: an order answered without a call is asked once more (off).
+        self.retry_without_call = retry_without_call
         # [tools] why_flow: "why does it not work" from fixed steps (off until measured).
         self.why_flow = why_flow
         # [tools] action_log: "what did you do" and "undo that" (off until measured).
@@ -346,6 +356,13 @@ class Conversation:
         if not self.tools:
             return [], []
         return net_live.partition_definitions(self.tools.definitions(query), self.network_live_data)
+
+    @staticmethod
+    def _is_order(tools: FileTools, text: str) -> bool:
+        """A short statement (not a question) that a program function has a reason for."""
+        if len(text) > 120 or "?" in text or "¿" in text:
+            return False
+        return tools.has_support(text)
 
     def _visible_tools(self, query: str | None = None) -> list[dict]:
         return self._offered_split(query)[0]
@@ -529,9 +546,20 @@ class Conversation:
             return
         refused: set[tuple[str, str]] = set()  # the person said no, this message
         owed: refusals.Refusal | None = None  # a call an earlier "no" stopped (D116)
+        # An order the picker has a function for, answered in words only: the model said it
+        # was done and made no call (dialog theme-restore, KLX 12-13.12.2026: 8 of 11 failures).
+        # The first answer is held back, and one more round asks for the call (see below).
+        retried = False
         for round_ in range(MAX_TOOL_ROUNDS + 1):
             # The last round offers no tools, so the model has to answer in words.
             offered = self._visible_tools(text) if tools and round_ < MAX_TOOL_ROUNDS else None
+            hold = bool(
+                offered
+                and round_ == 0
+                and self.retry_without_call
+                and tools is not None
+                and self._is_order(tools, text)
+            )
             calls: list[ToolCall] = []
             said: list[str] = []
             for event in self.router.stream_events(request, route, offered):
@@ -539,6 +567,17 @@ class Conversation:
                     calls.append(event)
                 else:
                     said.append(event)
+                    if not hold:
+                        parts.append(event)
+                        yield event
+            if hold and not calls and not retried and "".join(said).strip():
+                retried = True
+                hold = False
+                request.append({"role": "assistant", "content": "".join(said)})
+                request.append({"role": "user", "content": NO_CALL_NOTE})
+                continue
+            if hold:  # nothing to retry: what the model said goes to the person now
+                for event in said:
                     parts.append(event)
                     yield event
             if not calls or tools is None or not offered:

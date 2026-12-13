@@ -671,3 +671,29 @@ def test_load_dialogs_rejects_a_short_file(tmp_path: Path):
     )
     with pytest.raises(ValueError, match="at least 15"):
         load_dialogs(path)
+
+
+def _claims_without_a_call_server():
+    """The model sets the theme, then says it put it back without calling anything."""
+    return ScriptedLlamaServer(
+        [("settings_set_color_scheme", _args({"scheme": "dark"}))],
+        "Увімкнув темну тему.",
+        "Темну тему вимкнено, усе як було.",
+        [("settings_set_color_scheme", _args({"scheme": "light"}))],
+        "Повернув світлу тему.",
+    )
+
+
+def test_an_order_answered_in_words_only_is_asked_once_more_when_the_flag_is_on(monkeypatch):
+    monkeypatch.setenv("GLOXI_RETRY_WITHOUT_CALL", "1")
+    server = _claims_without_a_call_server()
+    result = run_dialog(_client(server), DIALOGS["theme-restore"], "uk")
+    assert result.passed, result.failed
+    # The false claim never reached the person.
+    assert all("вимкнено, усе як було" not in s.answer for s in result.steps)
+
+
+def test_without_the_flag_the_claim_stands_and_the_dialog_fails(monkeypatch):
+    monkeypatch.delenv("GLOXI_RETRY_WITHOUT_CALL", raising=False)
+    result = run_dialog(_client(_claims_without_a_call_server()), DIALOGS["theme-restore"], "uk")
+    assert not result.passed

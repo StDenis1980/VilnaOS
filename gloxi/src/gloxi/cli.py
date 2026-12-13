@@ -601,6 +601,7 @@ def main(argv: list[str] | None = None) -> int:
             language_hint=settings.chat_language_hint,
             remember_refusals=settings.chat_remember_refusals,
             morning_digest=settings.tools_morning_digest,
+            retry_without_call=settings.tools_retry_without_call,
             why_flow=settings.tools_why_flow,
             action_log=settings.tools_action_log,
             say_denial=True,
