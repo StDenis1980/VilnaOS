@@ -705,6 +705,9 @@ def test_the_one_email_a_search_found_is_read_when_the_flag_is_on(monkeypatch):
 def test_without_the_flag_a_model_that_stops_after_the_search_still_fails(monkeypatch):
     monkeypatch.delenv("GLOXI_READ_AFTER_SEARCH", raising=False)
     result = run_dialog(_client(_search_only_server()), DIALOGS["mail-reply"], "uk")
+    assert not result.passed
+
+
 def _claims_without_a_call_server():
     """The model sets the theme, then says it put it back without calling anything."""
     return ScriptedLlamaServer(

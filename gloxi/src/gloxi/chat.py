@@ -386,6 +386,7 @@ class Conversation:
             {"role": "assistant", "content": None, "tool_calls": [call.as_message_part()]}
         )
         request.append({"role": "tool", "tool_call_id": call.id, "content": outcome.for_model})
+
     @staticmethod
     def _is_order(tools: FileTools, text: str) -> bool:
         """A short statement (not a question) that a program function has a reason for."""

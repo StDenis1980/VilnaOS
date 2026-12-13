@@ -113,6 +113,8 @@ def read_after_search(env: dict[str, str] | None = None) -> bool:
     """[tools] read_after_search for a run: GLOXI_READ_AFTER_SEARCH ("1", "true" or "on")."""
     env = os.environ if env is None else env
     return env.get("GLOXI_READ_AFTER_SEARCH", "").lower() in ("1", "true", "on")
+
+
 def retry_without_call(env: dict[str, str] | None = None) -> bool:
     """[tools] retry_without_call for a run: GLOXI_RETRY_WITHOUT_CALL ("1", "true" or "on")."""
     env = os.environ if env is None else env

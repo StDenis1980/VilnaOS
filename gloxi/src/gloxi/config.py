@@ -371,6 +371,7 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
         tools_reminders=_flag(_get(env, "GLOXI_REMINDERS", tools, "reminders", False)),
         tools_read_after_search=_flag(
             _get(env, "GLOXI_READ_AFTER_SEARCH", tools, "read_after_search", False)
+        ),
         tools_retry_without_call=_flag(
             _get(env, "GLOXI_RETRY_WITHOUT_CALL", tools, "retry_without_call", False)
         ),
