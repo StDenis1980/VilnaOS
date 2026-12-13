@@ -112,3 +112,14 @@ def test_an_alarm_request_offers_set(lang, monkeypatch):
     monkeypatch.setenv("GLOXI_REMINDERS", "1")
     names = _offered(ALARM[lang])
     assert "reminders_set" in names, sorted(names)
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["Постав будильник на 7 ранку", "Set an alarm for 7 am", "Ustaw budzik na 7 rano"],
+)
+def test_an_alarm_without_a_repeat_word_offers_set(text, monkeypatch):
+    # KLX 12.12: "Постав будильник на 7 ранку" offered reminders_list but not set, and the
+    # model chose calendar.create_event.
+    monkeypatch.setenv("GLOXI_REMINDERS", "1")
+    assert "reminders_set" in _offered(text)

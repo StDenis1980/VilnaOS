@@ -1076,6 +1076,8 @@ set = [
   "codzien", "robocz", "taglich", "jeden", "werkt", "chaque", "tous", "quotidien",
   "ogni", "giorn", "feriali", "zilnic", "fiecare", "lucrat", "kazdy", "denne",
   "pracovn", "kasdien", "darbo", "egunero", "uteis",
+  "будильн", "alarm", "budzik", "wecker", "reveil", "sveglia", "desteptator", "budik",
+  "zadintuv", "despert", "espertador", "esnatzaile",
 ]
 list = [
   "які", "список", "покаж", "чекають",
