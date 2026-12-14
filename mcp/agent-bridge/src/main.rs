@@ -474,7 +474,7 @@ mod tests {
         let r = ask(
             &mut b,
             "tools/call",
-            json!({"name": "files_read", "arguments": {"path": "/home/a b/n.txt", "reason": "to summarise"}}),
+            json!({"name": "files_read", "arguments": {"path": "/srv/data/a b/n.txt", "reason": "to summarise"}}),
         );
         assert_eq!(r["result"]["isError"], false, "{r}");
         let (_, sent) = b
@@ -486,7 +486,7 @@ mod tests {
             .expect("call")
             .clone();
         assert_eq!(sent["reason"], "to summarise");
-        assert_eq!(sent["resources"][0], "file:///home/a%20b/n.txt");
+        assert_eq!(sent["resources"][0], "file:///srv/data/a%20b/n.txt");
         // The reason is Sandro's business, not an argument of the tool.
         assert!(sent["arguments"].get("reason").is_none());
     }
