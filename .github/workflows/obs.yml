@@ -30,10 +30,16 @@ jobs:
     container: opensuse/tumbleweed
     steps:
       - name: Install build tools
-        run: >
-          zypper -n --gpg-auto-import-keys install --no-recommends
-          git python3 rpm-build rpmlint python-rpm-macros systemd-rpm-macros sysuser-tools
-          tar gzip xz cargo python3-kiwi
+        # Bring the image's own rpm stack up to the repository first: a stale
+        # librpm next to a newer rpm-build makes rpmspec abort with
+        # "PANIC: unprotected error in call to Lua API" (14.12.2026).
+        run: |
+          zypper -n --gpg-auto-import-keys refresh
+          zypper -n update --no-recommends
+          zypper -n --gpg-auto-import-keys install --no-recommends \
+            git python3 rpm-build rpmlint python-rpm-macros systemd-rpm-macros sysuser-tools \
+            tar gzip xz cargo python3-kiwi
+          rpm -qa 'rpm*' 'librpm*' 'liblua*' | sort
       - uses: actions/checkout@v4
       - name: Assemble packages
         run: |
