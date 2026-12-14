@@ -55,3 +55,26 @@ def test_every_language_gets_its_own_reminder():
         assert lang_hint.LANGUAGE_NAMES[lang] in text
     assert lang_hint.hint("ru") is None
     assert lang_hint.hint(None) is None
+
+
+UK_TRACEBACK = """Що означає ця помилка і як її виправити? Коротко.
+
+Traceback (most recent call last):
+  File "contacts.py", line 12, in <module>
+    print(person["email"])
+KeyError: 'email'"""
+
+
+def test_pasted_error_output_does_not_decide_the_language():
+    # iapc 14.12: the whole text was guessed as German, and four models of four
+    # answered a Ukrainian question in German.
+    from gloxi.chat import extras
+
+    added = extras(UK_TRACEBACK, help_mode="inline", language_hint="inline")
+    assert lang_hint.hint("uk") in added
+    assert "German" not in added
+
+
+def test_a_message_that_is_only_code_is_still_guessed_from_all_of_it():
+    code = "```python\ndef f():\n    return 1\n```"
+    assert lang_hint.prose(code) == code

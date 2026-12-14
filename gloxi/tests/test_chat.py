@@ -221,3 +221,24 @@ def test_with_both_off_only_ukrainian_gets_a_reminder(monkeypatch):
     ask(conv, "Com puc tornar enrere una actualització a Vilna?")
     assert server.requests[-1]["messages"][-1]["content"].endswith("a Vilna?")
     assert not called
+
+
+def test_a_code_request_gets_no_vilna_help():
+    # iapc 14.12: the help block, with "do not do it yourself", came with 10 of 24 code
+    # tasks. A fixed function is what the person wants there.
+    from gloxi.chat import extras
+
+    asked = (
+        "Чому percent(1, 3) повертає 0? Виправ, щоб повертало відсоток з одним знаком "
+        "після коми (33.3), а коли total дорівнює 0 — 0.0. Дай виправлену функцію в "
+        "блоці ```python.\n\n"
+        "```python\ndef percent(part, total):\n    return part // total * 100\n```"
+    )
+    assert "vilna_help" not in extras(asked, help_mode="inline", language_hint="inline")
+
+
+def test_a_code_question_about_vilna_still_gets_help():
+    from gloxi.chat import extras
+
+    asked = "Як у Вільна запустити скрипт на Python під час входу?"
+    assert "vilna_help" in extras(asked, help_mode="inline", language_hint="inline")

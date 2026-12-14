@@ -167,6 +167,21 @@ def is_plain_order(text: str, lang: str | None) -> bool:
     return not is_howto(text)
 
 
+# A message about code: pasted code or error output, or a named programming language.
+# The Vilna help block came with 10 of the 24 code tasks (iapc 14.12), with "do not do
+# it yourself" for the "why" ones, and Ministral 3 14B then gave no fixed function.
+_CODE_REQUEST = re.compile(
+    r"```|Traceback \(most recent call last\)|^\s*[\w.]*(?:Error|Exception):"
+    r"|\b(?:python\w*|javascript|typescript)\b",
+    re.IGNORECASE | re.MULTILINE,
+)
+
+
+def is_code_request(text: str) -> bool:
+    """A message about code that does not name Vilna or Gloxi: it gets no Vilna help."""
+    return bool(_CODE_REQUEST.search(text)) and not help_inject.names_vilna(lang_hint.prose(text))
+
+
 def is_howto(text: str) -> bool:
     """A question that asks how or why, as opposed to a request to do something."""
     return bool(_HOWTO_START.match(helpdocs.fold(text).strip()))
@@ -193,9 +208,11 @@ def extras(
         # after a function result in English (Build14.6).
         return f"\n\n{UKRAINIAN_HINT}" if is_ukrainian(text) else ""
     added: list[str] = []
-    guessed = helpdocs.guess_language(text) if text else None
+    guessed = helpdocs.guess_language(lang_hint.prose(text)) if text else None
     lang = lang_hint.choose(guessed, ui_lang)
-    if help_mode == "inline" and not (is_polite_request(text) or is_plain_order(text, lang)):
+    if help_mode == "inline" and not (
+        is_polite_request(text) or is_plain_order(text, lang) or is_code_request(text)
+    ):
         found = help_inject.for_message(text, lang)
         if found:
             added.append(found + (HELP_NOTE if is_howto(text) else HELP_NOTE_ACT))
@@ -388,7 +405,7 @@ class Conversation:
             # (measured 5.12, dialog step 2: 45 -> 73 failures). It goes again
             # when the person changes language: a Spanish question after a
             # Ukrainian one was answered in English (VM check 2026-12-10).
-            guessed = helpdocs.guess_language(text) if text else None
+            guessed = helpdocs.guess_language(lang_hint.prose(text)) if text else None
             switched = guessed is not None and guessed != self._last_language
             if guessed is not None:
                 self._last_language = guessed

@@ -15,6 +15,7 @@ never for the languages of ``NOT_REMINDED``.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping
 
 # Gloxi's 15 languages (ADR 0009) by the English name the model knows best.
@@ -54,6 +55,33 @@ _CONFUSABLE = (
 )
 
 _LOCALE_VARS = ("LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG")
+
+# Pasted code and error output are mostly English words: a Ukrainian question with a
+# Python traceback under it was guessed as German, and all four models then answered
+# in German (iapc 14.12, explain-uk-keyerror). The language is guessed from the rest.
+_FENCE = re.compile(r"```.*?(?:```|\Z)", re.DOTALL)
+_CODE_LINE = re.compile(
+    r"^(?:[ \t]+\S"  # indented: code, or a traceback's "  File ..." lines
+    r"|\s*Traceback \(most recent call last\)"
+    r"|\s*[\w.]*(?:Error|Exception|Warning)\b"  # KeyError: 'email'
+    r"|\s*(?:\$|>>>|#!)"  # shell prompt, Python prompt, script header
+    r")"
+)
+
+
+def prose(text: str) -> str:
+    """The person's own words in a message, without pasted code and error output.
+
+    The whole text when nothing else is left, so a message that is only code is
+    still guessed as before.
+    """
+    kept = [
+        line
+        for line in _FENCE.sub("\n", text).splitlines()
+        if line.strip() and not _CODE_LINE.match(line)
+    ]
+    rest = "\n".join(kept)
+    return rest if any(ch.isalpha() for ch in rest) else text
 
 
 def normalise(lang: str | None) -> str | None:
