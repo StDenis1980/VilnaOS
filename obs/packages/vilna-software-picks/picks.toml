@@ -904,12 +904,12 @@ default = true
 why = "Перегляд зображень."
 
 [[app]]
-id = "io.missioncenter.MissionCenter"
+id = "net.nokyan.Resources"
 category = "system"
 license = "GPL-3.0-or-later"
 source = "flathub-verified"
 default = false
-why = "Що навантажує процесор, пам'ять, диск і відеокарту."
+why = "Що навантажує процесор, пам'ять, диск, мережу і NPU; відкривається з картки «Комп'ютер»."
 
 [[app]]
 id = "io.github.flattool.Warehouse"
