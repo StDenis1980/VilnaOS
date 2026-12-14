@@ -13,6 +13,7 @@
 // icon size, or the transparency changes. The picture never leaves this
 // process and is not stored; a wallpaper it cannot read changes nothing.
 //
+// (load_contents_finish gives [ok, bytes, etag] in GJS.)
 // Approximation: the picture is placed as "zoom" (GNOME's default) on the
 // primary monitor, whatever picture-options says; a slideshow is judged by
 // its first picture.
@@ -191,7 +192,7 @@ export class DockContrast {
     async _load(uri, cancellable) {
         let file = Gio.File.new_for_uri(uri);
         if (file.get_basename()?.endsWith('.xml')) {
-            const [bytes] = await new Promise((resolve, reject) => file.load_contents_async(cancellable, (f, res) => {
+            const [, bytes] = await new Promise((resolve, reject) => file.load_contents_async(cancellable, (f, res) => {
                 try {
                     resolve(f.load_contents_finish(res));
                 } catch (e) {
