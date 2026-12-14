@@ -58,6 +58,8 @@ NOINDEX = '<meta name="robots" content="noindex">\n'
 PAGES = {
     "home": ("home.html", "index.html", ""),
     "gloxi": ("gloxi.html", "gloxi/index.html", ""),
+    "sandro": ("sandro.html", "sandro/index.html", ""),
+    "ai": ("ai.html", "local-ai/index.html", ""),
     "privacy": ("privacy.html", "privacy/index.html", NOINDEX),
     "blavet": ("blavet.html", "blavet/index.html", NOINDEX),
     "security": ("security.html", "security/index.html", NOINDEX),
@@ -278,6 +280,8 @@ def render(lang: str, strings: dict[str, str]) -> dict[str, str]:
             lang=lang,
             home_url=lang_root(lang),
             gloxi_url=page_url(lang, PAGES["gloxi"][1]),
+            sandro_url=page_url(lang, PAGES["sandro"][1]),
+            ai_url=page_url(lang, PAGES["ai"][1]),
             privacy_url=page_url(lang, PAGES["privacy"][1]),
             feedback_url=page_url(lang, PAGES["feedback"][1]),
             security_url=page_url(lang, PAGES["security"][1]),
@@ -290,6 +294,8 @@ def render(lang: str, strings: dict[str, str]) -> dict[str, str]:
             icon="/assets/gloxi.svg" if page == "gloxi" else "/assets/vilna-icon.svg",
             privacy_current=' aria-current="page"' if page == "privacy" else "",
             gloxi_current=' aria-current="page"' if page == "gloxi" else "",
+            sandro_current=' aria-current="page"' if page == "sandro" else "",
+            ai_current=' aria-current="page"' if page == "ai" else "",
             security_current=' aria-current="page"' if page == "security" else "",
             feedback_current=' aria-current="page"' if page == "feedback" else "",
         )

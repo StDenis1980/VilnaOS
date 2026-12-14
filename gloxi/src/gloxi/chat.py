@@ -11,6 +11,7 @@ from collections.abc import Callable, Iterator
 from datetime import date
 
 from gloxi import (
+    actions_flow,
     chat_budget,
     help_inject,
     helpdocs,
@@ -23,7 +24,9 @@ from gloxi import (
     quick_settings,
     refusals,
     tidy_flow,
+    why_flow,
 )
+from gloxi.actionlog import ActionLog
 from gloxi.llm import Message, ModelError, ToolCall
 from gloxi.router import Route, Router, Target
 from gloxi.tools import FileTools, ToolOutcome
@@ -110,6 +113,8 @@ HELP_NOTE = (
 )
 # For a request ("list the files in my Documents folder") the person wants the
 # thing done: only the language line, or the model explains instead of acting (VM 9.12).
+# A longer "do it now" note cost the Spanish help set 2 points (KLX 10.12); English and
+# Spanish plain orders get no help block at all (is_plain_order).
 HELP_NOTE_ACT = "\nAnswer in the language of the question."
 
 # The start of a "how", "what is" or "why" question in the 15 languages, after
@@ -133,6 +138,34 @@ _HOWTO_START = re.compile(
     r")\b",
     re.IGNORECASE,
 )
+
+
+# A polite request ("can you switch to the dark theme?"): with the help in the prompt the
+# model answers "yes, I can" and does nothing (KLX 10.12: 12/12 done without help, 0-1 of 3
+# with). So no help block for these in English and Spanish; capability questions such as
+# "can you delete files?" lose it too.
+_POLITE = re.compile(
+    r"^\W*(?:(?:can|could|would|will) you|(?:me )?(?:puedes|podrias))\b", re.IGNORECASE
+)
+
+
+def is_polite_request(text: str) -> bool:
+    return bool(_POLITE.match(helpdocs.fold(text).strip()))
+
+
+def is_plain_order(text: str, lang: str | None) -> bool:
+    """An English or Spanish message that is no question and does not name Vilna.
+
+    "Turn on dark mode" with the help in the prompt was done 1 time of 3, and twice the
+    model wrote "I have switched the style" without a call (KLX 10.12). Orders need no help.
+    """
+    if lang not in (None, "en", "es"):
+        return False
+    if help_inject.is_capability_question(text):
+        return False
+    if "?" in text or "\u00bf" in text or help_inject.names_vilna(text):
+        return False
+    return not is_howto(text)
 
 
 def is_howto(text: str) -> bool:
@@ -163,7 +196,7 @@ def extras(
     added: list[str] = []
     guessed = helpdocs.guess_language(text) if text else None
     lang = lang_hint.choose(guessed, ui_lang)
-    if help_mode == "inline":
+    if help_mode == "inline" and not (is_polite_request(text) or is_plain_order(text, lang)):
         found = help_inject.for_message(text, lang)
         if found:
             added.append(found + (HELP_NOTE if is_howto(text) else HELP_NOTE_ACT))
@@ -193,6 +226,8 @@ class Conversation:
         remember_refusals: bool = False,
         quick_settings: bool = False,
         morning_digest: bool = False,
+        why_flow: bool = False,
+        action_log: bool = False,
         say_denial: bool = False,
         context_budget: bool | None = None,
         ctx_size: int | None = None,
@@ -205,6 +240,8 @@ class Conversation:
         self._live_kind: str | None = None
         self.help_mode = help_mode
         self.language_hint = language_hint
+        # The language of the previous message: a switch is reminded again (below).
+        self._last_language: str | None = None
         self.ui_lang = ui_lang
         # [chat] remember_refusals: a "no" holds for a few more messages (D116).
         self.remember_refusals = remember_refusals
@@ -212,6 +249,10 @@ class Conversation:
         self.quick_settings = quick_settings
         # [tools] morning_digest: "what is on today" without the model (off until measured).
         self.morning_digest = morning_digest
+        # [tools] why_flow: "why does it not work" from fixed steps (off until measured).
+        self.why_flow = why_flow
+        # [tools] action_log: "what did you do" and "undo that" (off until measured).
+        self.action_log = action_log
         # After a "no" in the Sandro window Gloxi says it in fixed words (the apps turn it on). The
         # benchmark turns it off to measure what the model itself does.
         self.say_denial = say_denial
@@ -242,6 +283,7 @@ class Conversation:
     def reset(self) -> None:
         self.history.clear()
         self.user_turn = 0
+        self._last_language = None
         self.cloud_from = 0
         self.sent_to_cloud = False
         self.refusals.reset()
@@ -345,13 +387,19 @@ class Conversation:
             # Reminders and help go only into this request: at the end, so the
             # cached start stays, and not into the history (which may go to
             # the cloud later).
+            # The reminder goes with the first message of a conversation: after the
+            # first exchange it made the 4B model choose the wrong function
+            # (measured 5.12, dialog step 2: 45 -> 73 failures). It goes again
+            # when the person changes language: a Spanish question after a
+            # Ukrainian one was answered in English (VM check 2026-12-10).
+            guessed = helpdocs.guess_language(text) if text else None
+            switched = guessed is not None and guessed != self._last_language
+            if guessed is not None:
+                self._last_language = guessed
             added = extras(
                 text,
                 help_mode=self.help_mode,
-                # Only the first message of a conversation: after the first
-                # exchange the reminder made the 4B model choose the wrong
-                # function (measured 5.12, dialog step 2: 45 -> 73 failures).
-                language_hint=self.language_hint if not self.history else "off",
+                language_hint=self.language_hint if (not self.history or switched) else "off",
                 ui_lang=self.ui_lang,
             )
         pending_sent: Message = {"role": "user", "content": text + added} if added else pending
@@ -464,8 +512,29 @@ class Conversation:
             told = "".join(parts) + (f"\n\n{digest.listing}" if digest.listing else "")
             self.history.append({"role": "assistant", "content": told})
             return
+        if tools and self.action_log:
+            if tools.actions is None:
+                tools.actions = ActionLog()
+            if actions_flow.wants(tools, text):
+                for piece in actions_flow.ActionsFlow(
+                    tools, tools.actions, ui_lang=self.ui_lang
+                ).run(text):
+                    parts.append(piece)
+                    yield piece
+                self.history.append(pending)
+                self.history.append({"role": "assistant", "content": "".join(parts)})
+                return
         if tools and self.morning_digest and morning_digest.wants(tools, text):
             for piece in morning_digest.MorningDigest(
+                tools, user_turn=self.user_turn, on_tool=self.on_tool, ui_lang=self.ui_lang
+            ).run(text):
+                parts.append(piece)
+                yield piece
+            self.history.append(pending)
+            self.history.append({"role": "assistant", "content": "".join(parts)})
+            return
+        if tools and self.why_flow and why_flow.wants(tools, text):
+            for piece in why_flow.WhyFlow(
                 tools, user_turn=self.user_turn, on_tool=self.on_tool, ui_lang=self.ui_lang
             ).run(text):
                 parts.append(piece)

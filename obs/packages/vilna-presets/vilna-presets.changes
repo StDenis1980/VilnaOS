@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Thu Dec 10 22:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Update to 0.11: enable vilna-reportd.service (the crash report
+  collector, ADR 0018); it sends nothing without the person's answer
+
+-------------------------------------------------------------------
 Wed Dec  2 10:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Update to 0.10: enable the user service vilna-windisk.service (a note

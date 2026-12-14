@@ -6,6 +6,12 @@ on:
     branches: [main]
   pull_request:
 
+# A new push to a pull request cancels that pull request's older run; runs on
+# main (and tags, and manual runs) are never cancelled, each has its own group.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 
@@ -58,6 +64,7 @@ jobs:
           python3 tools/test_site_dns.py
           python3 tools/test_indexnow.py
           python3 tools/test_watch.py
+          python3 tools/test_egress_watch.py
       - name: «Рекомендовано Vilna» follows ADR 0011 and 0012
         run: |
           python3 obs/packages/vilna-software-picks/build_picks.py --defaults image/packages.yaml check

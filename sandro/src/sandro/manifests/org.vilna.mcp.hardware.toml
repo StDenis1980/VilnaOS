@@ -1,9 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Manifest for the "hardware" MCP server (mcp/hardware, Gloxi 0.2).
-# It only reads /sys and /proc (and the free space of the disks): the model of the computer, its processor,
+# It reads /sys and /proc (and the free space of the disks): the model of the computer, its processor,
 # memory, graphics and network adapters with their kernel drivers, and the
-# state of the network adapters (Wi-Fi or cable, link speed, signal). It runs
-# no program and uses no network, and it never reads serial numbers, MAC or IP
+# state of the network adapters (Wi-Fi or cable, link speed, signal). The one
+# program it runs is `systemctl --failed` (fixed arguments, no shell) for
+# hardware_services, which gives the names of failed units, never journal
+# messages. It uses no network, and it never reads serial numbers, MAC or IP
 # addresses, names of networks or the name of the computer.
 # Gloxi offers these operations only when [tools] hardware is on (off by default).
 tool = "org.vilna.mcp.hardware"
@@ -25,3 +27,7 @@ summary = "See the network adapters of this computer"
 [operations.hardware_health]
 level = "R0"
 summary = "See how the computer is doing: disk space, memory, battery"
+
+[operations.hardware_services]
+level = "R0"
+summary = "See which services of this computer have failed"

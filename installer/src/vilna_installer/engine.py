@@ -125,6 +125,7 @@ PHASE_TEXT = {
 TITLE = "Installing Vilna"
 LEAD = "This takes a few minutes. Do not switch the computer off and do not pull out the stick."
 DONE = "Vilna is installed"
+DONE_CHIP = "Installation complete"
 DONE_LEAD = (
     "Take out the stick Vilna started from, then restart the computer. Vilna starts from the disk."
 )
@@ -137,8 +138,8 @@ FAILED_TOUCHED = (
 RESTART = "Restart"
 CLOSE = "Close"
 WHAT_HAPPENED = "What went wrong (for a bug report):"
-TEXTS = (TITLE, LEAD, DONE, DONE_LEAD, FAILED, FAILED_LEAD, FAILED_TOUCHED, RESTART, CLOSE,
-         WHAT_HAPPENED, *PHASE_TEXT.values())  # fmt: skip
+TEXTS = (TITLE, LEAD, DONE, DONE_CHIP, DONE_LEAD, FAILED, FAILED_LEAD, FAILED_TOUCHED,
+         RESTART, CLOSE, WHAT_HAPPENED, *PHASE_TEXT.values())  # fmt: skip
 
 
 class EngineError(Exception):

@@ -764,12 +764,12 @@ default = false
 why = "Тренажер друку всліпу."
 
 [[app]]
-id = "org.gnome.Maps"
+id = "app.organicmaps.desktop"
 category = "learning"
-license = "GPL-2.0-or-later"
-source = "flathub-verified"
+license = "Apache-2.0"
+source = "flathub-community"
 default = false
-why = "Карти й маршрути OpenStreetMap."
+why = "Карти OpenStreetMap без мережі: пошук, маршрути пішки, на велосипеді й авто; неофіційна збірка спільноти Flathub."
 
 [[app]]
 id = "org.octave.Octave"
@@ -888,6 +888,14 @@ default = true
 why = "Погода."
 
 [[app]]
+id = "org.gnome.Maps"
+category = "system"
+license = "GPL-2.0-or-later"
+source = "flathub-verified"
+default = true
+why = "Карти й маршрути OpenStreetMap."
+
+[[app]]
 id = "org.gnome.Loupe"
 category = "system"
 license = "GPL-3.0-or-later"
@@ -896,12 +904,12 @@ default = true
 why = "Перегляд зображень."
 
 [[app]]
-id = "io.missioncenter.MissionCenter"
+id = "net.nokyan.Resources"
 category = "system"
 license = "GPL-3.0-or-later"
 source = "flathub-verified"
 default = false
-why = "Що навантажує процесор, пам'ять, диск і відеокарту."
+why = "Що навантажує процесор, пам'ять, диск, мережу і NPU; відкривається з картки «Комп'ютер»."
 
 [[app]]
 id = "io.github.flattool.Warehouse"

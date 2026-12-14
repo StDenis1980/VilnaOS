@@ -640,6 +640,9 @@ msgstr "Cela prend quelques minutes. N’éteignez pas l’ordinateur et ne reti
 msgid "Vilna is installed"
 msgstr "Vilna est installé"
 
+msgid "Installation complete"
+msgstr "Installation terminée"
+
 msgid "Take out the stick Vilna started from, then restart the computer. Vilna starts from the disk."
 msgstr "Retirez la clé USB depuis laquelle Vilna a démarré, puis redémarrez l’ordinateur. Vilna démarre depuis le disque."
 

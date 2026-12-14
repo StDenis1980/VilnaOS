@@ -640,6 +640,9 @@ msgstr "Das dauert ein paar Minuten. Schalten Sie den Computer nicht aus und zie
 msgid "Vilna is installed"
 msgstr "Vilna ist installiert"
 
+msgid "Installation complete"
+msgstr "Installation abgeschlossen"
+
 msgid "Take out the stick Vilna started from, then restart the computer. Vilna starts from the disk."
 msgstr "Nehmen Sie den Stick heraus, von dem Vilna gestartet wurde, und starten Sie den Computer neu. Vilna startet dann von der Festplatte."
 

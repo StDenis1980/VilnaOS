@@ -697,3 +697,23 @@
 .vilna-dark .vilna-hw-attention-ask {
   color: #8db4ff;
 }
+
+.vilna-hw-open {
+  padding: 0 4px;
+  border-radius: 6px;
+  font-size: 8.5pt;
+  font-weight: bold;
+}
+
+.vilna-hw-open:focus,
+.vilna-hw-open:hover {
+  text-decoration: underline;
+}
+
+.vilna-light .vilna-hw-open {
+  color: #2d6bff;
+}
+
+.vilna-dark .vilna-hw-open {
+  color: #8db4ff;
+}

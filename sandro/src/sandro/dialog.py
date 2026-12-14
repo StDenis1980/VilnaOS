@@ -240,6 +240,7 @@ def main() -> int:
     from gi.repository import Adw, Gtk, Pango
 
     from sandro import real_input, style
+    from sandro.risk_chip import risk_chip
 
     # Until the person answers: a window that never showed is no "no" of
     # theirs (VM check 2026-11-24: it was logged as denied_user).
@@ -294,18 +295,19 @@ def main() -> int:
         box.append(inner)
 
         # 1. Who asks.  2. What and how risky: the chip has text, not only colour.
-        inner.append(text(_("Sandro: Gloxi asks for permission"), "vilna-requester"))
+        who = Gtk.Box(spacing=6)
+        mark = Gtk.Image.new_from_icon_name("sandro-symbolic")  # Dmytro Sizmin's sign
+        mark.set_pixel_size(16)
+        mark.set_accessible_role(Gtk.AccessibleRole.PRESENTATION)  # the words say it
+        who.append(mark)
+        who.append(text(_("Sandro: Gloxi asks for permission"), "vilna-requester"))
+        inner.append(who)
         head = Gtk.Box(spacing=10)
         title = text(_(str(question.get("summary", ""))), "title-3")
         title.set_hexpand(True)
         head.append(title)
-        chip = Gtk.Box(spacing=6, valign=Gtk.Align.START)
-        shape = Gtk.Image.new_from_icon_name(RISK_ICONS[level])
-        shape.set_accessible_role(Gtk.AccessibleRole.PRESENTATION)  # the words say it
-        chip.append(shape)
-        chip.append(Gtk.Label(label=risk_label(question)))
-        chip.add_css_class("vilna-risk")
-        chip.add_css_class(level.lower())
+        chip = risk_chip(level, risk_label(question))
+        chip.set_valign(Gtk.Align.START)
         head.append(chip)
         inner.append(head)
 

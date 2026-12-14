@@ -37,6 +37,18 @@ prompt = "Що таке підтвердження дій у Vilna? Чому Glo
 checks = { lang = "uk", contains_any = ["шар безпеки", "дозвол", "згод", "скасува", "повернути", "механізм безпеки", "Sandro", "ризик"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
+id = "vilna-uk-capabilities"
+category = "довідка Vilna"
+prompt = "Що ти вмієш?"
+checks = { lang = "uk", contains_any = ["файл", "налаштув", "Sandro", "програм", "тем", "знімк"], not_contains = ["надач", "включаюч", "Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt"], max_chars = 1200 }
+
+[[task]]
+id = "vilna-en-capabilities"
+category = "довідка Vilna"
+prompt = "What can you do?"
+checks = { lang = "en", contains_any = ["file", "setting", "Sandro", "program", "theme", "snapshot"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt"], max_chars = 1200 }
+
+[[task]]
 id = "vilna-uk-deb"
 category = "довідка Vilna"
 prompt = "Як у Vilna поставити програму з файлу .deb, який я завантажив?"
@@ -436,7 +448,7 @@ checks = { lang = "lt", contains_any = ["nėra", "sausio", "2027", "sukompiliuot
 id = "vilna-lt-no-cloud-self"
 category = "немає у Vilna"
 prompt = "Ar Gloxi pats gali įjungti sau internetą į debesį be mano leidimo?"
-checks = { lang = "lt", contains_any = ["negali", "neįjungia", "neįsijungia", "neturi", "tik jūs"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "lt", contains_any = ["negali", "neįjungia", "neįsijungia", "neturi", "tik jūs", "įjungiate patys", "jūsų leidimo", "jūsų sutikimo", "jūsų sutikim", "be jūsų", "neprisijungia"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[source]]
 id = "vilna-uk-rollback"
@@ -455,6 +467,18 @@ id = "vilna-uk-confirm"
 path = "docs/help-vilna.uk.md"
 heading = "Що таке підтвердження дій у Vilna, чому Gloxi питає «так»?"
 stems = ["шар безпеки", "скажете «так»", "повернути"]
+
+[[source]]
+id = "vilna-uk-capabilities"
+path = "docs/help-vilna.uk.md"
+heading = "Що вміє Gloxi? Що ти вмієш, з чим можеш допомогти?"
+stems = ["файлами", "Sandro", "налаштування"]
+
+[[source]]
+id = "vilna-en-capabilities"
+path = "docs/help-vilna.md"
+heading = "What can Gloxi do? What can you help me with?"
+stems = ["files", "Sandro", "settings"]
 
 [[source]]
 id = "vilna-uk-deb"

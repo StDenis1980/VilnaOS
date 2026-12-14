@@ -6,7 +6,7 @@ programs itself, with no model between them, and tells the result in fixed
 sentences in the language of the message:
 
 1. today's events (calendar ``list_events``, ``period=today``);
-2. the number of unread emails (mail ``list_messages``, one email asked for, nothing marked);
+2. the number of unread emails (mail ``list_folders``: the count of the inbox, no message is read);
 3. the backups (backup ``status``): off, none yet, failed or older than two days;
 4. the computer's health (hardware ``hardware_health``): low disk space or
    memory, a worn battery.
@@ -47,13 +47,15 @@ MAX_TITLE = 80
 LATE_DAYS = 2
 
 # (tool, operation, arguments) of each step.
-# The calendar goes last: its titles are other people's text, and Sandro asks
-# for a separate consent (with a warning about suspicious content) for a program
-# called after one has read such text.
+# The unread count comes from the folder list (read level, no one else's text),
+# not from a list of messages: reading a message puts other people's words in the
+# conversation, and then Sandro asks for every later program with a warning about
+# suspicious content. The calendar goes last for the same reason: its titles are
+# other people's text.
 STEPS = (
     (BACKUP_TOOL, "status", {}),
     (HARDWARE_TOOL, "hardware_health", {}),
-    (MAIL_TOOL, "list_messages", {"unread_only": True, "limit": 1}),
+    (MAIL_TOOL, "list_folders", {}),
     (CALENDAR_TOOL, "list_events", {"period": "today"}),
 )
 
@@ -380,7 +382,7 @@ class MorningDigest:
         lines = [say["head"]]
         if "list_events" in results:
             lines.append(_events(results["list_events"], say))
-        unread = _unread(results.get("list_messages"))
+        unread = _unread(results.get("list_folders"))
         if unread:
             lines.append(say["unread"].format(n=unread))
         problems = _backup(results.get("status"), say, self.now()) + _health(
@@ -395,11 +397,11 @@ class MorningDigest:
 def _unread(result: Any) -> int:
     if not isinstance(result, dict):
         return 0
-    total = result.get("total")
-    if isinstance(total, int) and total > 0:
-        return total
-    found = result.get("messages")
-    return len(found) if isinstance(found, list) else 0
+    for folder in result.get("folders") or []:
+        if isinstance(folder, dict) and folder.get("role") == "inbox":
+            count = folder.get("unread")
+            return count if isinstance(count, int) and count > 0 else 0
+    return 0
 
 
 def _events(result: dict[str, Any], say: dict[str, str]) -> str:

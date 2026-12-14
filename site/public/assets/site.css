@@ -149,3 +149,23 @@ form.feedback button { border: 0; font: inherit; font-weight: 700; cursor: point
 dl.facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; margin: 12px 0; }
 dl.facts dt { color: var(--muted); }
 dl.facts dd { margin: 0; }
+
+/* Pages with an illustration (Sandro, AI): text on the left, picture on the right. The
+   words in the permission window are real text over the picture, so each language has its
+   own: positions are those of the 1200x800 drawing, in percent of the figure. */
+.feature { display: grid; grid-template-columns: 1fr 1.7fr; gap: 24px; align-items: center; margin-bottom: 40px; }
+@media (max-width: 760px) { .feature { grid-template-columns: 1fr; } }
+.illus { position: relative; margin: 0; container-type: inline-size; }
+.illus img { width: 100%; height: auto; display: block; }
+.illus .ov { position: absolute; font-weight: 700; line-height: 1; white-space: nowrap; color: #eef2f8; }
+.illus .ov-title { left: 58.33%; top: 45.4%; font-size: 2.6cqw; }
+.illus .ov-refuse, .illus .ov-allow { top: 72.5%; height: 7%; display: flex; align-items: center; justify-content: center; font-size: 1.7cqw; }
+.illus .ov-refuse { left: 58.33%; width: 15.5%; }
+.illus .ov-allow { left: 75.17%; width: 17.17%; color: #fff; }
+
+/* Sandro badge (320x120): the two lines under the name are text in the page language. */
+.sandro-badge { position: relative; width: 320px; max-width: 100%; margin: 0 0 32px; container-type: inline-size; }
+.sandro-badge img { width: 100%; height: auto; display: block; }
+.sandro-badge .bt { position: absolute; left: 36.56%; white-space: nowrap; line-height: 1; }
+.sandro-badge .bt1 { top: 52.9%; font-size: 4.06cqw; font-weight: 700; color: #eef2f8; }
+.sandro-badge .bt2 { top: 69.6%; font-size: 3.75cqw; color: #a9b6cc; }

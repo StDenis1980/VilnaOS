@@ -347,6 +347,9 @@ pub struct System {
     pub snapper_configs: PathBuf,
     /// `pkcheck`: polkit for what changes the whole computer (polkit.rs).
     pub pkcheck: PathBuf,
+    /// Only the person's own `sandro-agent` unit may register as the session
+    /// agent (tests turn this off).
+    pub require_agent_unit: bool,
 }
 
 impl System {
@@ -365,6 +368,7 @@ impl System {
             gates: Mutex::new(HashMap::new()),
             snapper_configs: PathBuf::from(SNAPPER_CONFIGS),
             pkcheck: PathBuf::from("pkcheck"),
+            require_agent_unit: true,
         }
     }
 
@@ -458,6 +462,7 @@ fn agent(stream: UnixStream, person: &Person, system: &System) {
         stream,
         person.account.uid,
         &system.agents,
+        system.require_agent_unit,
         &|id: &Value, method: &str, params: &Value| match system.gate(person) {
             Ok(gate) => person_method(&gate, id, method, params),
             Err(e) => rpc::error(id, rpc::INTERNAL_ERROR, &e),
@@ -465,9 +470,31 @@ fn agent(stream: UnixStream, person: &Person, system: &System) {
     );
 }
 
+/// Is this process in the person's `sandro-agent.service` user unit? The
+/// control group is systemd's record, which the process cannot rewrite.
+fn in_agent_unit(pid: i32) -> bool {
+    std::fs::read_to_string(format!("/proc/{pid}/cgroup")).is_ok_and(|t| cgroup_is_agent_unit(&t))
+}
+
+/// `/proc/<pid>/cgroup` text: the last path component of a cgroup line must be
+/// the unit itself. A process in a sub-group of the unit still counts, one in
+/// a unit that merely contains the name does not.
+fn cgroup_is_agent_unit(text: &str) -> bool {
+    text.lines().any(|line| {
+        let path = line.splitn(3, ':').nth(2).unwrap_or("");
+        path.split('/').any(|c| c == "sandro-agent.service") && path.contains("/user@")
+    })
+}
+
 type PersonMethods<'a> = dyn Fn(&Value, &str, &Value) -> Value + 'a;
 
-fn agent_loop(stream: UnixStream, uid: u32, agents: &Agents, person: &PersonMethods<'_>) {
+fn agent_loop(
+    stream: UnixStream,
+    uid: u32,
+    agents: &Agents,
+    require_unit: bool,
+    person: &PersonMethods<'_>,
+) {
     let Ok(w) = stream.try_clone() else {
         return;
     };
@@ -542,6 +569,17 @@ fn agent_loop(stream: UnixStream, uid: u32, agents: &Agents, person: &PersonMeth
                 }
             }
             _ if !hello => rpc::error(&id, rpc::HELLO_REQUIRED, "call sandro.hello first"),
+            // Any process of the person can connect, so a program in their
+            // session (a third-party AI agent, say) could register and answer
+            // "yes" to every question, or replace the real agent. Only the
+            // `sandro-agent` unit of the person's own systemd may register.
+            "sandro.agent.register" if require_unit && !pid.is_some_and(in_agent_unit) => {
+                rpc::error(
+                    &id,
+                    rpc::INVALID_REQUEST,
+                    "only the sandro-agent service of this session may register",
+                )
+            }
             "sandro.agent.register" => {
                 if serial.is_none() {
                     serial = Some(agents.register(
@@ -711,7 +749,7 @@ mod tests {
             let (ours, theirs) = UnixStream::pair().expect("pair");
             let a = Arc::clone(agents);
             thread::spawn(move || {
-                agent_loop(theirs, 1000, &a, &|id, _, _| {
+                agent_loop(theirs, 1000, &a, false, &|id, _, _| {
                     rpc::result(id, json!({"person": true}))
                 })
             });
@@ -751,6 +789,47 @@ mod tests {
                 q
             })
         }
+    }
+
+    #[test]
+    fn only_the_session_agent_unit_may_register() {
+        let user = "0::/user.slice/user-1000.slice/user@1000.service/app.slice/";
+        assert!(cgroup_is_agent_unit(&format!(
+            "{user}sandro-agent.service\n"
+        )));
+        // Not the unit: a terminal, a look-alike name, a system service.
+        assert!(!cgroup_is_agent_unit(&format!(
+            "{user}app-gnome-kitty-42.scope\n"
+        )));
+        assert!(!cgroup_is_agent_unit(&format!(
+            "{user}not-sandro-agent.service\n"
+        )));
+        assert!(!cgroup_is_agent_unit(
+            "0::/system.slice/sandro-agent.service\n"
+        ));
+        assert!(!cgroup_is_agent_unit(""));
+    }
+
+    #[test]
+    fn a_program_outside_the_unit_cannot_become_the_agent() {
+        let agents = Arc::new(Agents::default());
+        let (ours, theirs) = UnixStream::pair().expect("pair");
+        let a = Arc::clone(&agents);
+        thread::spawn(move || {
+            agent_loop(theirs, 1000, &a, true, &|id, _, _| {
+                rpc::result(id, json!({}))
+            })
+        });
+        let mut fake = FakeAgent {
+            reader: std::io::BufReader::new(ours.try_clone().expect("clone")),
+            writer: ours,
+        };
+        fake.send(&json!({"jsonrpc": "2.0", "id": 1, "method": "sandro.hello", "params": {"protocol": sandro_core::PROTOCOL_VERSION}}));
+        assert_eq!(fake.read()["result"]["role"], "agent");
+        fake.send(&json!({"jsonrpc": "2.0", "id": 2, "method": "sandro.agent.register"}));
+        let r = fake.read();
+        assert!(r["result"].is_null(), "registered: {r}");
+        assert!(agents.pid(1000).is_none(), "the link was made");
     }
 
     #[test]

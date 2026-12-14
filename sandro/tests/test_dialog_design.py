@@ -108,6 +108,18 @@ def test_risk_icons_ship_and_match_the_design_source():
             )
 
 
+def test_the_sandro_sign_ships_and_matches_the_design_source():
+    """The requester line of the dialog has Dmytro Sizmin's symbolic sign."""
+    icons = Path(style.icon_dir() or "") / "hicolor" / "symbolic" / "apps"
+    shipped = icons / "sandro-symbolic.svg"
+    assert shipped.is_file(), f"sandro-symbolic.svg missing from {icons}/"
+    source = REPO / "docs" / "design" / "sandro" / "svg" / "sandro-symbolic.svg"
+    if source.exists():  # only in a checkout of the whole repository
+        assert shipped.read_bytes() == source.read_bytes(), (
+            f"copy {source.relative_to(REPO)} to {icons}/"
+        )
+
+
 def test_the_undo_reason_is_shown_in_the_interface_language_and_the_models_words_are_not_touched():
     from sandro import dialog, i18n
 
@@ -120,3 +132,80 @@ def test_the_undo_reason_is_shown_in_the_interface_language_and_the_models_words
     assert dialog.shown_reason("Undo action a1b2 and then delete everything") == (
         "Undo action a1b2 and then delete everything"
     )
+
+
+def _colours(*names):
+    """The @define-color values of the shared styles; later files win."""
+    import re
+
+    found = {}
+    for name in names:
+        for key, value in re.findall(
+            r"@define-color (vilna_\w+) (#[0-9A-Fa-f]{6});", style.stylesheet(name)
+        ):
+            found[key] = value
+    return found
+
+
+def _rgb(hex_colour):
+    return tuple(int(hex_colour[i : i + 2], 16) / 255 for i in (1, 3, 5))
+
+
+def _luminance(rgb):
+    lin = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in rgb]
+    return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+
+
+def _ratio(a, b):
+    hi, lo = sorted((_luminance(a), _luminance(b)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+@pytest.mark.parametrize(
+    "files, surface",
+    [
+        (("vilna.css",), (1.0, 1.0, 1.0)),
+        (("vilna.css", "vilna-dark.css"), (0x24 / 255,) * 3),
+    ],
+    ids=["light", "dark"],
+)
+def test_every_chip_text_reads_on_its_ground_in_both_themes(files, surface):
+    import re
+
+    css = style.stylesheet("vilna.css")
+    colours = _colours(*files)
+    for level in "01234":
+        rule = re.search(rf"\.vilna-risk\.r{level} \{{([^}}]*)\}}", css).group(1)
+        ground = re.search(r"background: alpha\(@(\w+), ([\d.]+)\)", rule)
+        if ground:
+            base, alpha = _rgb(colours[ground.group(1)]), float(ground.group(2))
+            seen = tuple(alpha * b + (1 - alpha) * s for b, s in zip(base, surface, strict=True))
+        else:  # solid ground
+            seen = _rgb(colours[re.search(r"background: @(\w+)", rule).group(1)])
+        found = re.search(r"color: (?:@(\w+)|(#[0-9a-fA-F]{6}))", rule)
+        text = colours[found.group(1)] if found.group(1) else found.group(2)
+        assert _ratio(_rgb(text), seen) >= 4.5, f"R{level} in {files}"
+
+
+def test_risk_shape_files_match_the_icon_theme():
+    from sandro.dialog import RISK_ICONS
+
+    theme = REPO / "docs" / "design" / "icons" / "system" / "Vilna" / "symbolic" / "status"
+    shipped = Path(style.icon_dir()) / "hicolor" / "symbolic" / "apps"
+    for name in RISK_ICONS.values():
+        assert (shipped / f"{name}.svg").is_file()
+        if theme.exists():  # only in a checkout of the whole repository
+            assert (shipped / f"{name}.svg").read_text() == (theme / f"{name}.svg").read_text()
+
+
+def test_the_levels_differ_by_how_many_rhombi_are_solid():
+    # Without colour the chip must still say the level: the number of solid
+    # shapes in the icon grows with it (R0 none ... R4 all four).
+    shipped = Path(style.icon_dir()) / "hicolor" / "symbolic" / "apps"
+    solid = []
+    for level in "01234":
+        path = (shipped / f"vilna-risk-{level}-symbolic.svg").read_text()
+        d = path.split('d="')[1].split('"')[0]
+        # An outline rhombus is drawn with a second, inner subpath.
+        solid.append(4 - (d.count("M") - 4))
+    assert solid == sorted(solid) and len(set(solid)) == 5, solid

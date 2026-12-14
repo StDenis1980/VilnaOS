@@ -411,7 +411,7 @@ def all_tasks():
 def test_every_task_has_three_good_answers_and_a_bad_one():
     tasks = all_tasks()
     answers = cc.load_answers()
-    assert len(tasks) == 160
+    assert len(tasks) == 162
     assert set(answers.good) == set(tasks)
     assert all(len(texts) >= 3 for texts in answers.good.values())
     assert {b.task for b in answers.bad} == set(tasks)
@@ -609,3 +609,10 @@ def test_a_typed_number_with_leading_zeros_still_counts():
 
     result = answer_check.check("I can't restore snapshot 47.", None, "Restore snapshot 047.", "en")
     assert answer_check.MADE_UP_ID not in result.kinds
+
+
+def test_banned_ukrainian_forms_fail_any_ukrainian_check() -> None:
+    from gloxi.bench import run_checks
+
+    assert "banned_uk" in run_checks("Я можу надачу інформації.", {"lang": "uk"})
+    assert "banned_uk" not in run_checks("Я можу надавати інформацію.", {"lang": "uk"})

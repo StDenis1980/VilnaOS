@@ -67,6 +67,7 @@ class ChatClient:
         headers = localkey.headers_for(endpoint.url, endpoint.api_key)
         self.endpoint = endpoint
         self._prefilling: httpx.Response | None = None
+        self._stop_prefill = False
         self._http = httpx.Client(
             base_url=endpoint.url,
             headers=headers,
@@ -137,14 +138,34 @@ class ChatClient:
         payload = self._payload(messages, False, tools)
         payload.update(max_tokens=1, cache_prompt=True)
         timeout = httpx.Timeout(max(self.endpoint.timeout, PREFILL_TIMEOUT), connect=5.0)
+        self._stop_prefill = False
+        deadline = time.monotonic() + LOADING_WAIT
         try:
-            with self._http.stream("POST", "/chat/completions", json=payload, timeout=timeout) as r:
-                self._prefilling = r
-                try:
-                    r.read()
-                finally:
-                    self._prefilling = None
-                _raise_for_status(r)  # still loading: the warm-up is only best effort
+            while True:
+                with self._http.stream(
+                    "POST", "/chat/completions", json=payload, timeout=timeout
+                ) as r:
+                    self._prefilling = r
+                    try:
+                        r.read()
+                    finally:
+                        self._prefilling = None
+                    # The model is still loading (the window was opened soon after
+                    # the computer started): wait for it, so the prompt is read
+                    # before the first message and not after it. Giving up here
+                    # made the first answer wait for the whole reading (#410).
+                    # A message that arrives meanwhile stops the waiting.
+                    if (
+                        _loading(r.status_code, r.text)
+                        and not self._stop_prefill
+                        and time.monotonic() < deadline
+                    ):
+                        wait = True
+                    else:
+                        _raise_for_status(r)  # the warm-up is only best effort
+                        return
+                if wait:
+                    time.sleep(LOADING_STEP)
         except (httpx.TransportError, httpx.StreamError) as exc:
             raise ModelUnavailable(self._unavailable_text(exc)) from exc
 
@@ -155,6 +176,7 @@ class ChatClient:
         message does not wait behind it (on 8 GB the first question asked
         during the warm-up waited minutes, VM check 2026-12-09).
         """
+        self._stop_prefill = True
         response = self._prefilling
         if response is not None:
             with contextlib.suppress(Exception):

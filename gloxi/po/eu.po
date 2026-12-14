@@ -848,7 +848,7 @@ msgstr "Ekintza"
 msgid "Denied"
 msgstr "Ukatuta"
 
-#: src/gloxi/gui/cards.py
+#: src/gloxi/gui/cards.py src/gloxi/gui/window.py
 msgid "Done"
 msgstr "Eginda"
 
@@ -1107,6 +1107,10 @@ msgstr "Atzealdearen opakutasuna"
 #: src/gloxi/gui/window.py
 msgid "Choose a folder for Gloxi"
 msgstr "Aukeratu karpeta bat Gloxirentzat"
+
+#: src/gloxi/gui/window.py
+msgid "Copy the command"
+msgstr "Kopiatu komandoa"
 
 #: src/gloxi/gui/window.py
 msgid "Ctrl + / opens this list"
@@ -1554,6 +1558,11 @@ msgstr "Ez da ezer mugitu: fitxategi-tresnak arazo bat jakinarazi du."
 #: src/gloxi/tidy_flow.py
 msgid "Nothing was moved: the security layer did not allow it."
 msgstr "Ez da ezer mugitu: segurtasun-geruzak ez du onartu."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "The system still lets me see the folder you chose, although Sandro did not allow it. To take that back, run this in a terminal: {command}"
+msgstr "Sistemak oraindik aukeratu duzun karpeta ikusten uzten dit, Sandrok baimendu ez badu ere. Hori kentzeko, exekutatu terminal batean: {command}"
 
 #: src/gloxi/tidy_flow.py
 msgid "There were more files than fit in one go: ask me again for the rest."

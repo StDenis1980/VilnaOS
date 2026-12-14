@@ -63,3 +63,24 @@ def test_it_gives_up_when_the_model_never_loads(monkeypatch):
     with pytest.raises(llm.ModelError, match="503"):
         c.complete(MESSAGES)
     assert len(calls) == 1
+
+
+def test_a_warm_up_waits_while_the_model_loads_and_then_reads_the_prompt():
+    c, calls = client(3)
+    c.prefill(MESSAGES)
+    assert len(calls) == 4
+    assert b'"max_tokens":1' in calls[-1].content.replace(b" ", b"")
+
+
+def test_a_warm_up_stops_waiting_when_a_message_arrives(monkeypatch):
+    c, calls = client(99)
+    slept = []
+
+    def sleep(_seconds):
+        slept.append(True)
+        c.cancel_prefill()  # the person typed while the model was loading
+
+    monkeypatch.setattr(llm.time, "sleep", sleep)
+    with pytest.raises(llm.ModelError):
+        c.prefill(MESSAGES)
+    assert len(slept) == 1 and len(calls) == 2

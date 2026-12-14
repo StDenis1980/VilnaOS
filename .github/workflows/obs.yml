@@ -11,6 +11,12 @@ on:
     paths: ["obs/**", "gloxi/**", "sandro/**", "privacy-gateway/**", "shell-extension/**", "backup/**", "mcp/**", "installer/**", "windisk/**", "image/**", "docs/design/icons/**", "LICENSE", ".github/workflows/obs.yml"]
   workflow_dispatch:
 
+# A new push to a pull request cancels that pull request's older run; runs on
+# main (and tags, and manual runs) are never cancelled, each has its own group.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 
