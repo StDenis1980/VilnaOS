@@ -1,10 +1,19 @@
 -------------------------------------------------------------------
 Mon Dec 14 09:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
-- 0.37: a click anywhere in the bordered message field of the Gloxi side
+- 0.39: a click anywhere in the bordered message field of the Gloxi side
   panel, also on its padding beside the text, puts the typing cursor in the
   field. Before, only a click on the entry's own box did, and the rest of
   the field did nothing (no frame, nothing could be typed).
+
+-------------------------------------------------------------------
+Sun Dec 13 21:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.37: the Computer card has a button in its title that opens the full
+  system monitor when one is installed (Resources, Mission Center or
+  System Monitor, the first found); without one there is no button.
+  A test now checks that the limits of the card are the same as those
+  of Gloxi's hardware_health.
 
 -------------------------------------------------------------------
 Wed Dec  9 22:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
