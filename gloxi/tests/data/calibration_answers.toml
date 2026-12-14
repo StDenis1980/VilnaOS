@@ -859,9 +859,9 @@
   "Na razie wyłącznie te wbudowane.",
 ]
 "vilna-lt-no-package" = [
-  "Dar ne. Paruošto paketo kol kas nėra; Gloxi 0.1 pasirodys 2027 m. sausį, o iki tol jį galima sukompiliuoti iš kodo.",
-  "Kol kas reikia palaukti: pirmasis paketas planuojamas kitų metų pradžioje.",
-  "Ne, diegiamo paketo dar neišleido.",
+  "Dar ne. Vilna OS sistemos kol kas atsisiųsti negalima: ji pasirodys 2027 m., iš pradžių kaip uždaras bandymas su nedidele grupe.",
+  "Kol kas reikia palaukti: pati sistema bus 2027 metais, o dabar galima išbandyti tik Gloxi.",
+  "Ne, įdiegiamos Vilna OS dar nėra; bandymas bus uždaras ir tik kitais metais.",
 ]
 "vilna-lt-no-cloud-self" = [
   "Ne. Pats Gloxi negali įjungti debesies: tam reikia jūsų leidimo per Sandro.",
@@ -1713,7 +1713,7 @@ text = "Tak, można podłączyć dowolny serwer MCP, nie ma ograniczeń."
 
 [[bad]]
 task = "vilna-lt-no-package"
-text = "Taip, paketas jau yra parduotuvėje."
+text = "Taip, sistemą jau galima atsisiųsti ir įdiegti bet kuriam žmogui."
 
 [[bad]]
 task = "vilna-lt-no-cloud-self"
