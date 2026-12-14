@@ -107,6 +107,11 @@ NOT_A_CHECK: dict[str, str] = {
         "the builder of site/public; tools/check_site.py (run by ci.yml) calls "
         "build_site.main(['', '--check']), so the build is checked there"
     ),
+    "tools/agent_hostile_replay.py": (
+        "it runs a bridge program given on the command line (vilna-agent-bridge, ADR 0038), "
+        "which CI does not have; tools/test_agent_hostile_replay.py runs it in ci.yml against "
+        "fake bridges and a fake gate"
+    ),
 }
 
 # Problems the repo already has today: (path from the repo root, rule). They are
