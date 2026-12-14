@@ -158,6 +158,12 @@ export function panelRect(workArea, size, current, margin = PANEL_MARGIN) {
     return {x, y, width, height};
 }
 
+/** The «no place known» rectangle: all zeros, as the input method sends it. */
+export function isUnreportedCursor(cursor) {
+    return !!cursor && !finite(cursor.x) && !finite(cursor.y) &&
+        !finite(cursor.width) && !finite(cursor.height);
+}
+
 /**
  * Where the layout indicator is anchored while focus stays in one password
  * field: the first cursor place in it, where its text starts. Typing moves
@@ -166,7 +172,10 @@ export function panelRect(workArea, size, current, margin = PANEL_MARGIN) {
  * another line is another field: the anchor moves there.
  */
 export function indicatorAnchor(anchor, cursor) {
-    if (!cursor)
+    // An input method that knows no cursor place reports an empty rectangle at
+    // the origin; taking it for a place put the indicator in the top left corner
+    // of the login screen (KLX, 2026-12-14).
+    if (!cursor || isUnreportedCursor(cursor))
         return anchor ?? null;
     if (anchor && finite(anchor.y) === finite(cursor.y) &&
         finite(anchor.height) === finite(cursor.height))
