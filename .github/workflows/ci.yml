@@ -74,6 +74,11 @@ jobs:
         run: |
           python3 obs/packages/vilna-store-content/build_store.py check
           python3 tools/test_store_content.py
+      - name: The hostile corpus for the agent bridge (ADR 0038, issue #517)
+        run: |
+          python3 tools/agent_hostile_corpus.py --check
+          python3 tools/test_agent_hostile_corpus.py
+          python3 tools/test_agent_hostile_replay.py
       - name: The terminal stays readable with its see-through background
         run: python3 tools/check_terminal.py
       - name: The memory check tool (image/docs/low-memory-check.md)
