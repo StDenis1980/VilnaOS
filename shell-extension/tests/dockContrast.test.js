@@ -103,6 +103,12 @@ test('only the band\'s pixels are read, with the stride of the picture', () => {
 test('a dynamic wallpaper names its first picture', () => {
     assert.equal(firstFileOfXml('<background><static><duration>3</duration><file>/usr/share/a.jpg</file></static></background>'),
         '/usr/share/a.jpg');
+    // Vilna's own wallpapers list their sizes inside <file>.
+    assert.equal(firstFileOfXml(`<background><static><duration>3</duration>
+  <file>
+    <size width="1920" height="1080">/usr/share/backgrounds/vilna/sonce-1920.jpg</size>
+    <size width="3840" height="2160">/usr/share/backgrounds/vilna/sonce-3840.jpg</size>
+  </file></static></background>`), '/usr/share/backgrounds/vilna/sonce-1920.jpg');
     assert.equal(firstFileOfXml('<background/>'), null);
 });
 

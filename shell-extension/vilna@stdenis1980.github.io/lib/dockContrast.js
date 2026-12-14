@@ -151,8 +151,12 @@ export function contrastPlan(pixels, scheme, transparency) {
     return {boost, halo: contrast < MIN_CONTRAST, contrast};
 }
 
-// The first file a dynamic wallpaper (GNOME's XML) names, or null.
+// The first picture a dynamic wallpaper (GNOME's XML) names, or null. The
+// file is either the path itself, <file>/a.jpg</file>, or a list of sizes,
+// <file><size width="1920" height="1080">/a.jpg</size>…</file> (Vilna's
+// own wallpapers); the first size stands in, since the picture is shrunk
+// anyway.
 export function firstFileOfXml(text) {
-    const m = /<file[^>]*>\s*([^<\s][^<]*?)\s*<\/file>/.exec(String(text));
+    const m = /<file[^>]*>\s*(?:<size[^>]*>\s*)?([^<\s][^<]*?)\s*<\/(?:size|file)>/.exec(String(text));
     return m ? m[1] : null;
 }
