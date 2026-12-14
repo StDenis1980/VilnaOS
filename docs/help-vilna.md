@@ -46,3 +46,19 @@ Open "Appearance" in the system settings and choose the dark style (dark mode). 
 ## Does Gloxi send my words to the cloud by itself, do my conversations leave the computer?
 
 No. By default Gloxi uses the model on your computer and your conversations do not leave it. You turn the cloud on yourself, with your own key to a service you choose, and personal data is masked on your device before sending. What the service does with the masked text is set by its own policy. Gloxi sends no usage statistics; feedback and crash reports leave the computer only with your consent.
+
+## Can I play games on Vilna, are Steam and Epic Games supported?
+
+Yes, with limits. Steam is in the Store (section "Games") as a Flatpak, marked as non-free software because it is a closed program from Valve; most Windows games run in it through Proton. Epic Games has no client for Linux, so Vilna offers Heroic Games Launcher, a free program that opens your Epic, GOG and Amazon libraries. Lutris is also in the Store. Games with kernel-level anti-cheat (for example Fortnite and Valorant) do not run on Linux at all, and a few others refuse to start. Gloxi can find and install these programs, and Sandro asks for your confirmation first.
+
+## What can Gloxi do? What can you help me with?
+
+Gloxi is the assistant of the Vilna system and runs on your computer. Among other things it can:
+
+- answer questions about the system itself: how to turn something on, what Sandro is, how to roll back a bad update, how to install a program;
+- work with files in the allowed folders (at first `~/Documents`): find, read, create or change a file; it cannot delete a file;
+- change settings when you ask: dark theme, night light, volume, do not disturb, text size;
+- find, install, update and remove Flatpak programs, each time only after your confirmation through Sandro;
+- show the state of backups and start a backup, and show the saved system states for rolling back an update.
+
+Gloxi does anything risky only after your "yes" through Sandro. Some abilities are turned on separately in the Gloxi settings: reminders, hardware information, weather and news. Live data from the network (weather, news) is available only when it is turned on and the network is allowed; otherwise Gloxi says plainly that there is no data.

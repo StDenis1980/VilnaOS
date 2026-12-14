@@ -65,6 +65,7 @@ jobs:
           python3 tools/test_indexnow.py
           python3 tools/test_watch.py
           python3 tools/test_egress_watch.py
+          python3 tools/test_quiet_gate.py
       - name: «Рекомендовано Vilna» follows ADR 0011 and 0012
         run: |
           python3 obs/packages/vilna-software-picks/build_picks.py --defaults image/packages.yaml check
@@ -73,6 +74,11 @@ jobs:
         run: |
           python3 obs/packages/vilna-store-content/build_store.py check
           python3 tools/test_store_content.py
+      - name: The hostile corpus for the agent bridge (ADR 0038, issue #517)
+        run: |
+          python3 tools/agent_hostile_corpus.py --check
+          python3 tools/test_agent_hostile_corpus.py
+          python3 tools/test_agent_hostile_replay.py
       - name: The terminal stays readable with its see-through background
         run: python3 tools/check_terminal.py
       - name: The memory check tool (image/docs/low-memory-check.md)

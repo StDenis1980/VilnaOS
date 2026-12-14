@@ -13,6 +13,7 @@ import pytest
 from fake_server import FakeLlamaServer
 from helpers import TODAY, ask, make_router
 
+from gloxi import helpdocs, lang_hint
 from gloxi.chat import Conversation
 from gloxi.config import ConfigError, load_settings
 from gloxi.net_live import (
@@ -482,10 +483,12 @@ def test_when_never_hides_weather_the_answer_is_network_disabled(lang, text):
     tools = _FakeTools(["weather_now", "files_read"])
     conv = _talk("never", tools)
     answer = ask(conv, text)
-    assert answer == disabled_says()
+    # In the language of the question (#561), which the chat guesses from the words.
+    said = disabled_says(lang_hint.choose(helpdocs.guess_language(text), None))
+    assert answer == said
     assert "16 degrees" not in answer
     # The model was not offered the weather function (and did not answer).
-    assert conv.history[-1]["content"] == disabled_says()
+    assert conv.history[-1]["content"] == said
 
 
 @needs_chat_diff

@@ -9,8 +9,9 @@
 #   id      — id програми AppStream / Flatpak
 #   trust   — позначки довіри: "free" (вільна програма), "verified-author"
 #             (перевірений автор), "offline" (працює без інтернету),
-#             "unofficial" (неофіційна збірка). "free" і "verified-author"
-#             перевіряються за picks.toml; збірка спільноти Flathub завжди
+#             "unofficial" (неофіційна збірка), "nonfree" (невільна програма:
+#             лише для програми поза picks.toml, ніколи разом з "free").
+#             "free" і "verified-author" перевіряються за picks.toml; збірка спільноти Flathub завжди
 #             має "unofficial"
 #   [app.hook]    — одне речення; "uk" і "en" обов'язкові
 #   [app.reasons] — рівно три причини кожною мовою; "uk" і "en" обов'язкові
@@ -175,4 +176,40 @@ en = [
     "Reads your project and asks before each change",
     "Can work with a model on your own computer",
     "Can read and change your whole home folder and runs commands",
+]
+
+[[app]]
+id = "com.heroicgameslauncher.hgl"
+trust = ["free", "verified-author"]
+[app.hook]
+uk = "Ігри з Epic, GOG і Amazon в одному вікні"
+en = "Your Epic, GOG and Amazon games in one window"
+[app.reasons]
+uk = [
+    "Epic не випускає клієнта для Linux, а тут ваша бібліотека Epic доступна",
+    "Ігри для Windows запускаються через Wine і Proton, які програма сама підбирає",
+    "Не всі ігри підуть: ті, що мають античит рівня ядра, на Linux не працюють",
+]
+en = [
+    "Epic has no Linux client, and here your Epic library works",
+    "Windows games run through Wine and Proton, which the app picks for you",
+    "Not every game will run: those with kernel-level anti-cheat do not work on Linux",
+]
+
+[[app]]
+id = "com.valvesoftware.Steam"
+trust = ["nonfree"]
+[app.hook]
+uk = "Найбільша бібліотека ігор, більшість з яких працює на Linux"
+en = "The biggest games library, most of it playable on Linux"
+[app.reasons]
+uk = [
+    "Ігри для Windows запускаються через Proton, окремо налаштовувати нічого не треба",
+    "Це закрита програма компанії Valve, тому вона позначена як невільна",
+    "Ігри з античитом рівня ядра (Fortnite, Valorant) на Linux не працюють",
+]
+en = [
+    "Windows games run through Proton with no setup of your own",
+    "It is a closed program from Valve, which is why it is marked non-free",
+    "Games with kernel-level anti-cheat (Fortnite, Valorant) do not work on Linux",
 ]

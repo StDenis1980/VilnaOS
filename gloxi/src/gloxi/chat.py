@@ -160,6 +160,8 @@ def is_plain_order(text: str, lang: str | None) -> bool:
     """
     if lang not in (None, "en", "es"):
         return False
+    if help_inject.is_capability_question(text):
+        return False
     if "?" in text or "\u00bf" in text or help_inject.names_vilna(text):
         return False
     return not is_howto(text)
@@ -446,13 +448,15 @@ class Conversation:
             names = net_live.definition_names(offered_now or [])
             hidden_names = net_live.definition_names(hidden_now)
             if wanted and not live_data.covered(wanted, names):
-                # No function can answer: fixed words, not a model's guess.
+                # No function can answer: fixed words, not a model's guess, in the
+                # language of the question (the interface may be another one).
+                said = lang_hint.choose(helpdocs.guess_language(text), self.ui_lang)
                 if net_live.should_say_disabled(
                     self.network_live_data, wanted, names, hidden_names
                 ):
-                    told = net_live.disabled_says()
+                    told = net_live.disabled_says(said)
                 else:
-                    told = live_data.says(wanted)
+                    told = live_data.says(wanted, said)
                 self.history.append(pending)
                 self.history.append({"role": "assistant", "content": told})
                 yield told

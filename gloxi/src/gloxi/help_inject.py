@@ -48,6 +48,38 @@ def names_vilna(text: str) -> bool:
     return bool(_NAMES.search(helpdocs.strip_bidi(text or "")))
 
 
+# "What can you do?" in the three help languages. BM25 scores these low (the words are common),
+# so a match goes straight to the section that lists what Gloxi can do.
+_CAPABILITY = re.compile(
+    r"що\s+(ти\s+|ви\s+|вміє\s+|уміє\s+)?(вмієш|вмієте|умієш|можеш|можете|вміє|уміє|може)\b"
+    r"|з\s+чим\s+(ти\s+|ви\s+)?(можеш|можете|допоможеш|допоможете)"
+    r"|чим\s+(ти\s+|ви\s+)?(можеш|можете)\s+допомогти"
+    r"|what\s+(can|could)\s+(you|gloxi)\s+(do|help)"
+    r"|what\s+do\s+you\s+do\b"
+    r"|qu[eé]\s+(sabes|sabe|puedes|puede)\s+(hacer|gloxi\s+hacer)"
+    r"|qu[eé]\s+(sabe\s+)?gloxi\s+(sabe\s+)?hacer"
+    r"|en\s+qu[eé]\s+(me\s+)?(puedes|puede)\s+ayudar",
+    re.IGNORECASE,
+)
+CAPABILITY_HEADINGS = ("Що вміє Gloxi", "What can Gloxi do", "¿Qué sabe hacer Gloxi")
+
+
+def is_capability_question(text: str) -> bool:
+    """The message asks what Gloxi can do."""
+    return bool(_CAPABILITY.search(helpdocs.strip_bidi(text or "")))
+
+
+def capability_hits(chunks: Sequence[helpdocs.Chunk], lang: str | None) -> list[helpdocs.Hit]:
+    """The "what can Gloxi do" section, in the language of the question when there is one."""
+    found = [
+        helpdocs.Hit(c.path, c.heading, c.lang, c.text, STRONG_SCORE)
+        for c in chunks
+        if c.heading.startswith(CAPABILITY_HEADINGS)
+    ]
+    mine = [h for h in found if lang and h.lang == helpdocs.base_lang(lang)]
+    return mine or found
+
+
 def relevant(text: str, hits: Sequence[helpdocs.Hit]) -> bool:
     """Whether ``hits`` for ``text`` are worth putting in front of the model."""
     if not hits:
@@ -66,6 +98,10 @@ def passages(
     """The help passages for ``text``, or none when it does not look like a question about Vilna."""
     if not isinstance(text, str) or not text.strip():
         return []
+    if is_capability_question(text):
+        found = capability_hits(chunks if chunks is not None else helpdocs.default_chunks(), lang)
+        if found:
+            return found[:MAX_PASSAGES]
     hits = helpdocs.search(text, chunks, lang=lang, limit=MAX_PASSAGES)
     return list(hits) if relevant(text, hits) else []
 

@@ -83,6 +83,10 @@ NOT_A_CHECK: dict[str, str] = {
         "a service of the IONOS server, not a check: a timer runs it there (infra/monitoring) and it "
         "needs the connection table of that machine; tools/test_egress_watch.py tests it in ci.yml"
     ),
+    "tools/quiet_gate.py": (
+        "a service of the IONOS server, not a check: it runs there between Uptime Kuma and ntfy "
+        "(infra/monitoring) and holds alerts in the shabbat quiet time; tools/test_quiet_gate.py tests it in ci.yml"
+    ),
     "tools/a11y_audit.py": (
         "a helper: the live tests of sandro (sandro/tests/a11y_tour.py) start it as a process "
         "of their own to read the AT-SPI tree; it needs a desktop session, so it is not a check"
@@ -102,6 +106,11 @@ NOT_A_CHECK: dict[str, str] = {
     "tools/build_site.py": (
         "the builder of site/public; tools/check_site.py (run by ci.yml) calls "
         "build_site.main(['', '--check']), so the build is checked there"
+    ),
+    "tools/agent_hostile_replay.py": (
+        "it runs a bridge program given on the command line (vilna-agent-bridge, ADR 0038), "
+        "which CI does not have; tools/test_agent_hostile_replay.py runs it in ci.yml against "
+        "fake bridges and a fake gate"
     ),
 }
 
