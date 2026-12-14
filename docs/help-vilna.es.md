@@ -46,3 +46,15 @@ En los ajustes del sistema abre «Apariencia» y elige el estilo oscuro. Tambié
 ## ¿Envía Gloxi mis palabras a la nube por sí solo, salen mis conversaciones del ordenador?
 
 No. Por defecto Gloxi usa el modelo de tu ordenador y tus conversaciones no salen de él. La nube la activas tú, con tu propia clave de un servicio que elijas, y los datos personales se enmascaran en tu dispositivo antes de enviar. Lo que el servicio haga con el texto enmascarado lo fija su propia política. Gloxi no envía estadísticas de uso; los comentarios y los informes de fallos salen del ordenador solo con tu consentimiento.
+
+## ¿Qué sabe hacer Gloxi? ¿En qué puedes ayudarme?
+
+Gloxi es el asistente del sistema Vilna y funciona en tu ordenador. Entre otras cosas, puede:
+
+- responder preguntas sobre el propio sistema: cómo activar algo, qué es Sandro, cómo volver atrás tras una mala actualización, cómo instalar un programa;
+- trabajar con archivos en las carpetas permitidas (al principio `~/Documents`): buscar, leer, crear o cambiar un archivo; no puede borrar archivos;
+- cambiar ajustes cuando se lo pides: tema oscuro, luz nocturna, volumen, no molestar, tamaño del texto;
+- buscar, instalar, actualizar y quitar programas Flatpak, cada vez solo tras tu confirmación a través de Sandro;
+- mostrar el estado de las copias de seguridad y lanzar una copia, y mostrar los estados guardados del sistema para volver atrás tras una actualización.
+
+Gloxi hace cualquier acción de riesgo solo tras tu «sí» a través de Sandro. Algunas funciones se activan aparte en los ajustes de Gloxi: recordatorios, información del equipo, tiempo y noticias. Los datos en vivo de la red (tiempo, noticias) solo están disponibles cuando se activan y se permite la red; si no, Gloxi dice claramente que no hay datos.
