@@ -100,6 +100,11 @@ class Gate(unittest.TestCase):
         self.assertIn("Зараз не працює: Chat", text)
         self.assertFalse(qg.digest(SATURDAY_NOON, CONF, log, self.send))  # never in the quiet time
 
+    def test_a_generic_webhook_with_title_and_message_reads_too(self):
+        read = qg.read_alert({"title": "Disk over 80% on IONOS", "message": "81%"}, SATURDAY_NOON)
+        self.assertEqual(read["name"], "Disk over 80% on IONOS")
+        self.assertEqual(read["msg"], "81%")
+
 
 if __name__ == "__main__":
     unittest.main()

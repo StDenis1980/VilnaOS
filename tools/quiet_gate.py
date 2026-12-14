@@ -57,9 +57,10 @@ def read_alert(payload: dict, now: dt.datetime) -> dict:
     status = beat.get("status")
     return {
         "time": now.isoformat(timespec="seconds"),
-        "name": monitor.get("name") or "Kuma",
+        # Kuma sends monitor/heartbeat/msg; Beszel (a generic webhook) sends title/message
+        "name": monitor.get("name") or payload.get("title") or "Kuma",
         "status": status if isinstance(status, int) else None,
-        "msg": str(payload.get("msg") or beat.get("msg") or "")[:300],
+        "msg": str(payload.get("msg") or beat.get("msg") or payload.get("message") or "")[:300],
     }
 
 
