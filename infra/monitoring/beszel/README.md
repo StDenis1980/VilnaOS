@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # Beszel: disk, memory and temperature of the servers
 
 Beszel (MIT) shows the load of the servers of Vilna and sends alerts at thresholds: a hub on
