@@ -287,10 +287,18 @@ def understand(text: str) -> Command | None:
                 "set_night_light", {"enabled": switch}, "night_on" if switch else "night_off"
             )
         return Command("set_do_not_disturb", {"enabled": switch}, "dnd_on" if switch else "dnd_off")
+    scheme = _scheme(folded)
     volume = _volume(text, folded)
     if volume is not None:
+        if scheme:
+            return None  # two settings in one message: the model does both, not half
         return Command("set_volume", {"percent": volume}, "volume")
     if _any(folded, _BACK):
+        return None
+    muting = (
+        "звук" in folded or "звуку" in folded or _any(folded, _stems(SETTINGS_TOOL, "set_mute"))
+    )
+    if muting and scheme:
         return None
     if "звук" in folded or "звуку" in folded:
         if any(w.startswith("вимкн") for w in folded):
@@ -300,7 +308,6 @@ def understand(text: str) -> Command | None:
     if _any(folded, _stems(SETTINGS_TOOL, "set_mute")):
         muted = not any(w.startswith(_UNMUTE) for w in folded)
         return Command("set_mute", {"muted": muted}, "mute" if muted else "unmute")
-    scheme = _scheme(folded)
     return Command("set_color_scheme", {"scheme": scheme}, scheme) if scheme else None
 
 

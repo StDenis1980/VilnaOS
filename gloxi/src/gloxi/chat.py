@@ -472,6 +472,8 @@ class Conversation:
             self.history.append(pending)
             self.history.append({"role": "assistant", "content": "".join(parts)})
             return
+        if tools and self.action_log and tools.actions is None:
+            tools.actions = ActionLog()
         if tools and self.quick_settings and quick_settings.wants(tools, text):
 
             def _blocked(name: str, raw: str) -> str | None:

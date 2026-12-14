@@ -35,6 +35,9 @@ CLEAR = [
 # Questions, talk about the thing, two requests, relative changes and other
 # surprises: the model answers these, as before.
 LEFT_TO_THE_MODEL = [
+    "Увімкни світлу тему і встанови гучність 20%",
+    "Turn on the light theme and set the volume to 20%",
+    "Вимкни звук і зроби темну тему",
     "Як змінити тему на темну?",
     "How do I switch to the dark theme?",
     "Мені подобається темна тема",
@@ -149,3 +152,32 @@ def test_an_earlier_no_stops_the_call_and_a_new_no_is_remembered():
         )
     )
     assert told == "fixed words" and not tools.calls
+
+
+def test_a_quick_command_is_kept_in_the_action_log_so_undo_finds_it():
+    from fake_server import FakeLlamaServer
+    from helpers import ask, make_conversation
+
+    class Logged(SettingsTools):
+        actions = None
+
+        def available(self):
+            return True
+
+        def prompt(self):
+            return ""
+
+        def definitions(self, query=None):
+            return []
+
+        def heard(self, text):
+            return None
+
+    tools = Logged()
+    conv = make_conversation(FakeLlamaServer("ok"))
+    conv.tools = tools
+    conv.quick_settings = True
+    conv.action_log = True
+    ask(conv, "Увімкни темну тему")
+    assert tools.calls
+    assert tools.actions is not None
