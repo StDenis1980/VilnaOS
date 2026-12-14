@@ -35,9 +35,9 @@ Entre Gloxi y el ordenador está la capa de seguridad Sandro. Deja pasar las acc
 
 No, no todo el disco. Por defecto Gloxi trabaja solo con carpetas permitidas (al principio `~/Documents`). Puedes permitir otras en los ajustes de Sandro. Gloxi no puede borrar archivos. Sandro guarda cada cambio de archivo 30 días, así que se puede deshacer.
 
-## ¿Qué es Sandro?
+## ¿Qué es Sandro? ¿Qué hace Sandro?
 
-Sandro es la capa de seguridad de Vilna entre Gloxi y el ordenador. Gloxi no cambia nada por sí solo: se lo pide a Sandro, y Sandro comprueba cuánto riesgo tiene la acción. La segura la ejecuta de inmediato, la de riesgo solo tras tu «sí», y anota cada acción en un registro. Los cambios de archivos se pueden deshacer durante 30 días.
+Sandro es la capa de seguridad de Vilna entre Gloxi y el ordenador. Sandro no es un asistente ni un programa con el que hables. Gloxi no cambia nada por sí solo: se lo pide a Sandro, y Sandro comprueba cuánto riesgo tiene la acción. Sandro ejecuta de inmediato la acción segura, la de riesgo solo tras tu «sí», y anota cada acción en un registro. Los cambios de archivos hechos con Sandro se pueden deshacer durante 30 días.
 
 ## ¿Cómo activo el tema oscuro?
 

@@ -36,6 +36,9 @@ MAX_PASSAGE_CHARS = 900
 # needs only NAMED_SCORE, so that "can Gloxi turn on Wi-Fi?" still gets it.
 STRONG_SCORE = 10.0
 NAMED_SCORE = 4.0
+# "What is Sandro?" has one rare word and scores 3.3-3.8; the word itself is a sure sign of a
+# question about the system (KLX 10.12: without help the answers were vague or wrong).
+SANDRO_SCORE = 3.0
 
 _NAMES = re.compile(r"vilna|gloxi|вільн|sandro|асистент|помічник", re.IGNORECASE)
 
@@ -50,6 +53,8 @@ def relevant(text: str, hits: Sequence[helpdocs.Hit]) -> bool:
     if not hits:
         return False
     best = max(hit.score for hit in hits)
+    if "sandro" in helpdocs.strip_bidi(text or "").lower() and best >= SANDRO_SCORE:
+        return True
     return best >= STRONG_SCORE or (names_vilna(text) and best >= NAMED_SCORE)
 
 

@@ -35,7 +35,9 @@ def build_parser() -> argparse.ArgumentParser:
         "(retell only the headlines the function returned), voice, mail "
         "(read an email, add the event, prepare the answer; through "
         "Gloxi's own conversation and a stand-in for the security layer), agent (a person "
-        "asks for an action in Vilna's programs), dialog (multi-step conversations), or "
+        "asks for an action in Vilna's programs), dialog (multi-step conversations), code "
+        "(help with programming; see --run-code), code-fim (completion in the line "
+        "through llama-server's /infill), "
         "translate (gloxi.translate in every language, with and without its glossary), or "
         "pick (offline: whether the needed function is offered; no model)",
     )
@@ -55,6 +57,13 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="agent, dialog and mail: also write the common JSON (gloxi.bench.results) next to "
         "the Markdown, with the time to the first word and the tokens of every message",
+    )
+    p.add_argument(
+        "--run-code",
+        action="store_true",
+        help="code and code-fim: run the model's Python with each task's tests in a "
+        "separate Python process (a temporary folder, a time limit); without it, the "
+        "tasks that need running are left out",
     )
     p.add_argument(
         "--both", action="store_true", help="mail: also the second way of asking in each language"
@@ -155,6 +164,29 @@ def main(argv: list[str] | None = None) -> int:
                 args.only,
                 args.results_json,
                 server_pid=args.server_pid,
+            )
+    if args.tasks in ("code", "code-fim"):
+        # Programming is secondary for Gloxi; this only measures (ADR 0016).
+        from gloxi.bench import code
+
+        if args.tasks == "code-fim":
+            return code.main_fim(
+                args.url,
+                args.out,
+                args.model,
+                args.only,
+                args.run_code,
+                warmup=not args.no_warmup,
+            )
+        endpoint = ModelEndpoint(url=args.url.rstrip("/"), model=args.model, timeout=args.timeout)
+        with ChatClient(endpoint) as client:
+            return code.main_code(
+                client,
+                args.out,
+                args.model,
+                args.only,
+                args.run_code,
+                warmup=not args.no_warmup,
             )
     if args.tasks == "pick":
         # Offline: no model. Whether the needed function is among those offered.

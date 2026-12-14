@@ -640,6 +640,9 @@ msgstr "Tardará uns minutos. Non apagues o ordenador nin saques a memoria USB."
 msgid "Vilna is installed"
 msgstr "Vilna está instalado"
 
+msgid "Installation complete"
+msgstr "Instalación completada"
+
 msgid "Take out the stick Vilna started from, then restart the computer. Vilna starts from the disk."
 msgstr "Saca a memoria USB desde a que se iniciou Vilna e reinicia o ordenador. Vilna arrancará desde o disco."
 

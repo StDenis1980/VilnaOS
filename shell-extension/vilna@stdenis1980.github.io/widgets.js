@@ -222,7 +222,7 @@ export class Widgets {
 
         // Computer: how busy the hardware is (hwCard.js); a click on its
         // "Attention" strip asks Gloxi.
-        this._hardware = new HwCard(this._settings, text => this._askText(text), this._dir);
+        this._hardware = new HwCard(this._settings, text => this._askText(text), this._dir, id => this._launch(id));
         this._root.add_child(this._hardware.actor);
 
         this._cards = {

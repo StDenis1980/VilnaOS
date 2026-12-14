@@ -41,6 +41,7 @@ from typing import Any, Protocol
 from urllib.parse import quote
 
 from gloxi import compact
+from gloxi.actionlog import ActionLog
 
 FILES_TOOL = "org.vilna.mcp.files"
 # A folder the documents portal gave a sandbox (/run/flatpak/doc or /run/user/<uid>/doc).
@@ -318,6 +319,8 @@ class ProgramOperation:
     # (``program_words.toml``): of this operation, and of the whole program.
     stems: tuple[str, ...] = ()
     program_stems: tuple[str, ...] = ()
+    # The Sandro level of the operation (R0..R4): only what changes something is logged.
+    level: str = ""
 
     def words(self) -> set[str]:
         return _words(f"{self.function} {self.description} {self.about}")
@@ -360,6 +363,8 @@ class FileTools:
         self.home = home
         self._available = available
         self._client: SandroLike | None = None
+        # [tools] action_log: what went through and changed something (gloxi.actionlog).
+        self.actions: ActionLog | None = None
         # Set once a connection that may carry taint is lost; cleared by reset().
         self._lost = False
         # The operations Sandro lists for this connection (sandro.tools).
@@ -911,11 +916,27 @@ class FileTools:
             return _unavailable(op.name, where, str(exc))
         except SandroError as exc:
             return _error(op.name, where, f"Sandro refused the request: {exc}")
+        if self.actions is not None:
+            label = op.label if isinstance(op, ProgramOperation) else "files"
+            level = op.level if isinstance(op, ProgramOperation) else None
+            self.actions.note(label, op.name, reason, answer, level)
         if tool == MAIL_TOOL and isinstance(answer, dict) and answer.get("code") == "allowed":
             self._mail.note(op.name, answer.get("result"), arguments)
         if tool == SPEEDTEST_TOOL and isinstance(answer, dict) and answer.get("code") == "allowed":
             self._remember_speed(answer.get("result"))
         return replace(_from_answer(op, where, answer, tool), arguments=arguments)
+
+    def undo(self, action_id: str) -> bool:
+        """Ask Sandro to take one action back (it asks the person first). True if it did."""
+        from sandro.client import SandroError, SandroUnavailable
+
+        try:
+            if self._client is None:
+                self._client = self._connect()
+            answer = self._client.undo(action_id)
+        except (SandroError, SandroUnavailable):
+            return False
+        return isinstance(answer, dict) and answer.get("decision") == "allowed"
 
     def _remember_speed(self, result: Any) -> None:
         """Keep a fresh download speed for the consent texts of big downloads."""
@@ -1749,6 +1770,7 @@ def _program_operation(
         about=about,
         stems=_stems(tool, name),
         program_stems=_stems(tool, ""),
+        level=str(op.get("level") or ""),
     )
 
 

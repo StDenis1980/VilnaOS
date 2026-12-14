@@ -640,6 +640,9 @@ msgstr "Potrvá to několik minut. Nevypínejte počítač a nevytahujte USB dis
 msgid "Vilna is installed"
 msgstr "Vilna je nainstalovaná"
 
+msgid "Installation complete"
+msgstr "Instalace dokončena"
+
 msgid "Take out the stick Vilna started from, then restart the computer. Vilna starts from the disk."
 msgstr "Vytáhněte USB disk, ze kterého se Vilna spustila, a restartujte počítač. Vilna se spustí z disku."
 

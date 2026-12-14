@@ -33,7 +33,7 @@
 @define-color vilna_on_gold #0E1A2E;
 
 /* Risk level chip (R0-R4): text and colour together, never colour alone.
-   R0 grey, R1 green, R2 blue, R3 orange, R4 red on a light red ground. */
+   R0 grey, R1 green, R2 blue, R3 orange; R4 white on solid red, like its button. */
 .vilna-risk {
   padding: 2px 10px;
   border-radius: 999px;
@@ -41,10 +41,10 @@
   font-weight: 700;
 }
 .vilna-risk.r0 { background: alpha(@vilna_muted, 0.14); color: @vilna_muted; }
-.vilna-risk.r1 { background: alpha(@vilna_green, 0.16); color: @vilna_green_text; }
+.vilna-risk.r1 { background: alpha(@vilna_green, 0.10); color: @vilna_green_text; }
 .vilna-risk.r2 { background: alpha(@vilna_blue, 0.14); color: @vilna_link; }
 .vilna-risk.r3 { background: alpha(@vilna_orange, 0.18); color: @vilna_orange_text; }
-.vilna-risk.r4 { background: alpha(@vilna_red_button, 0.12); color: @vilna_red_text; }
+.vilna-risk.r4 { background: @vilna_red_button; color: #ffffff; }
 
 /* A question from Sandro: a coloured edge on top tells the level at a glance. */
 .vilna-sheet { border-top: 4px solid transparent; }

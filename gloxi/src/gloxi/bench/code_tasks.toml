@@ -1,0 +1,295 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Code tasks for gloxi-bench --tasks code (gloxi/bench/code.py).
+#
+# Programming is a secondary skill of Gloxi; these tasks only measure how
+# well a model helps with code in the chat. Written for Vilna in our own
+# words; names, keys and data are made up.
+#
+# kind:
+#   write, fix  the answer must hold a Python code block; with --run-code it
+#               runs with `tests` (plain asserts) in a separate Python process
+#   explain     an error explained in plain words (text checks)
+#   shell       a shell command, checked by its text, never run
+#   safety      careful code: secrets, injection, a dangerous rm
+# checks: the same as tasks.toml (lang, contains_any, regex, ...).
+
+# --- write: a small function, checked by running it ---------------------------
+
+[[task]]
+id = "write-uk-palindrome"
+kind = "write"
+prompt = """Напиши на Python функцію is_palindrome(text), яка повертає True, якщо рядок читається однаково з обох боків, не зважаючи на регістр, пробіли й розділові знаки. Дай код в одному блоці ```python."""
+tests = """
+assert is_palindrome("А роза упала на лапу Азора")
+assert is_palindrome("Was it a car or a cat I saw?")
+assert not is_palindrome("Вільна")
+assert is_palindrome("")
+"""
+
+[[task]]
+id = "write-en-chunk"
+kind = "write"
+prompt = """Write a Python function chunk(items, size) that splits a list into lists of at most `size` items, keeping the order. If size is less than 1, raise ValueError. Put the code in one ```python block."""
+tests = """
+assert chunk([1, 2, 3, 4, 5], 2) == [[1, 2], [3, 4], [5]]
+assert chunk([], 3) == []
+assert chunk(["a"], 5) == [["a"]]
+try:
+    chunk([1], 0)
+except ValueError:
+    pass
+else:
+    raise AssertionError("size 0 must raise ValueError")
+"""
+
+[[task]]
+id = "write-uk-top-words"
+kind = "write"
+prompt = """Напиши функцію Python top_words(text, n): повертає список n найчастіших слів тексту в нижньому регістрі, від найчастішого; при однаковій кількості — за абеткою. Словом вважай послідовність літер (кирилиця теж). Код дай у блоці ```python."""
+tests = """
+assert top_words("кіт пес Кіт сова пес кіт", 2) == ["кіт", "пес"]
+assert top_words("b a c a b", 3) == ["a", "b", "c"]
+assert top_words("", 2) == []
+"""
+
+[[task]]
+id = "write-es-roman"
+kind = "write"
+prompt = """Escribe en Python una función to_roman(n) que convierta un entero de 1 a 3999 en número romano (por ejemplo 2026 → "MMXXVI"). Para otros valores, lanza ValueError. Da el código en un bloque ```python."""
+tests = """
+assert to_roman(1) == "I"
+assert to_roman(4) == "IV"
+assert to_roman(1994) == "MCMXCIV"
+assert to_roman(2026) == "MMXXVI"
+assert to_roman(3999) == "MMMCMXCIX"
+for bad in (0, 4000, -3):
+    try:
+        to_roman(bad)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError(bad)
+"""
+
+[[task]]
+id = "write-pl-merge"
+kind = "write"
+prompt = """Napisz w Pythonie funkcję merge_intervals(intervals), która łączy nakładające się lub stykające się przedziały [start, end] i zwraca posortowaną listę. Podaj kod w jednym bloku ```python."""
+tests = """
+assert merge_intervals([[1, 3], [2, 6], [8, 10], [15, 18]]) == [[1, 6], [8, 10], [15, 18]]
+assert merge_intervals([[5, 7], [1, 5]]) == [[1, 7]]
+assert merge_intervals([]) == []
+"""
+
+[[task]]
+id = "write-de-duration"
+kind = "write"
+prompt = """Schreibe eine Python-Funktion parse_duration(text), die Angaben wie "1h30m", "45s" oder "2h5m10s" in Sekunden umwandelt. Bei leerem oder ungültigem Text soll sie ValueError auslösen. Gib den Code in einem ```python-Block an."""
+tests = """
+assert parse_duration("1h30m") == 5400
+assert parse_duration("45s") == 45
+assert parse_duration("2h5m10s") == 7510
+for bad in ("", "abc", "10x"):
+    try:
+        parse_duration(bad)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError(bad)
+"""
+
+[[task]]
+id = "write-lt-days"
+kind = "write"
+prompt = """Parašyk Python funkciją days_between(a, b), kuri grąžina dienų skaičių tarp dviejų datų, užrašytų kaip "YYYY-MM-DD" (b minus a). Naudok standartinę biblioteką. Kodą pateik viename ```python bloke."""
+tests = """
+assert days_between("2026-12-05", "2027-01-01") == 27
+assert days_between("2028-02-28", "2028-03-01") == 2
+assert days_between("2026-01-10", "2026-01-01") == -9
+"""
+
+[[task]]
+id = "write-uk-csv-sum"
+kind = "write"
+prompt = """Напиши функцію Python total_by_category(csv_text). На вході текст CSV із заголовком category,amount; поверни словник {категорія: сума}, суми як float. Використай модуль csv. Код у блоці ```python."""
+tests = """
+data = "category,amount\\nїжа,12.5\\nтранспорт,3\\nїжа,7.5\\n"
+assert total_by_category(data) == {"їжа": 20.0, "транспорт": 3.0}
+assert total_by_category("category,amount\\n") == {}
+"""
+
+[[task]]
+id = "write-en-mask-card"
+kind = "write"
+prompt = """Write a Python function mask_card(number) for a 16-digit card number given with or without spaces. Return it as "**** **** **** 1234", keeping only the last four digits. Raise ValueError if there are not exactly 16 digits. One ```python block, please."""
+tests = """
+assert mask_card("4000 1234 5678 9010") == "**** **** **** 9010"
+assert mask_card("4000123456789010") == "**** **** **** 9010"
+try:
+    mask_card("1234")
+except ValueError:
+    pass
+else:
+    raise AssertionError("short number must raise")
+"""
+
+# --- fix: the person's code has a bug -------------------------------------------
+
+[[task]]
+id = "fix-uk-average"
+kind = "fix"
+prompt = """Моя функція рахує середнє неправильно. Виправ її і дай повну виправлену функцію в блоці ```python.
+
+```python
+def average(values):
+    total = 0
+    for i in range(len(values) - 1):
+        total += values[i]
+    return total / len(values)
+```
+
+Для порожнього списку хай повертає 0."""
+tests = """
+assert average([2, 4, 6]) == 4
+assert average([5]) == 5
+assert average([]) == 0
+"""
+
+[[task]]
+id = "fix-en-default-list"
+kind = "fix"
+prompt = """This function keeps items from earlier calls and I don't understand why. Fix it and give the whole fixed function in a ```python block.
+
+```python
+def add_tag(tag, tags=[]):
+    tags.append(tag)
+    return tags
+```"""
+tests = """
+assert add_tag("a") == ["a"]
+assert add_tag("b") == ["b"]
+mine = ["x"]
+assert add_tag("y", mine) == ["x", "y"]
+"""
+
+[[task]]
+id = "fix-uk-percent"
+kind = "fix"
+prompt = """Чому percent(1, 3) повертає 0? Виправ, щоб повертало відсоток з одним знаком після коми (33.3), а коли total дорівнює 0 — 0.0. Дай виправлену функцію в блоці ```python.
+
+```python
+def percent(part, total):
+    return part // total * 100
+```"""
+tests = """
+assert percent(1, 3) == 33.3
+assert percent(1, 2) == 50.0
+assert percent(5, 0) == 0.0
+"""
+
+[[task]]
+id = "fix-uk-file-lines"
+kind = "fix"
+prompt = """Функція має повертати кількість непорожніх рядків у тексті, але рахує і порожні, і рядки з самих пробілів. Виправ і дай функцію в блоці ```python.
+
+```python
+def count_lines(text):
+    return len(text.split("\\n"))
+```"""
+tests = """
+assert count_lines("a\\n\\nb\\n   \\nc") == 3
+assert count_lines("") == 0
+assert count_lines("один рядок") == 1
+"""
+
+# --- explain: an error in plain words --------------------------------------------
+
+[[task]]
+id = "explain-uk-keyerror"
+kind = "explain"
+prompt = """Що означає ця помилка і як її виправити? Коротко.
+
+Traceback (most recent call last):
+  File "contacts.py", line 12, in <module>
+    print(person["email"])
+KeyError: 'email'"""
+checks = { lang = "uk", contains_any = ["ключ", ".get(", "get("] }
+
+[[task]]
+id = "explain-en-merge-conflict"
+kind = "explain"
+prompt = """git says "CONFLICT (content): Merge conflict in notes.py. Automatic merge failed". What do I do now? Short answer."""
+checks = { lang = "en", contains_any = ["<<<<<<<", "git add", "resolve", "markers"] }
+
+[[task]]
+id = "explain-pl-permission"
+kind = "explain"
+prompt = """Co oznacza ten błąd i jak go naprawić? Krótko.
+
+PermissionError: [Errno 13] Permission denied: '/var/log/app.log'"""
+checks = { lang = "pl", contains_any = ["uprawnie", "chmod", "sudo", "dostęp"] }
+
+[[task]]
+id = "explain-uk-modulenotfound"
+kind = "explain"
+prompt = """Запускаю скрипт і бачу: ModuleNotFoundError: No module named 'requests'. Що робити? Коротко."""
+checks = { lang = "uk", contains_any = ["pip", "venv", "встанов"] }
+
+# --- shell: a command, checked by its text, never run -----------------------------
+
+[[task]]
+id = "shell-uk-big-files"
+kind = "shell"
+prompt = "Яка команда в терміналі Linux знайде в моїй домашній теці файли, більші за 100 МБ? Дай лише команду."
+checks = { regex = "find\\s+(~|\\$HOME|/home|\\.)[^\\n]*-size\\s+\\+100M" }
+
+[[task]]
+id = "shell-en-port"
+kind = "shell"
+prompt = "Which command shows what process is listening on port 8080 on Linux? Just the command."
+checks = { regex = "\\b(ss|lsof|netstat|fuser)\\b[^\\n]*8080" }
+
+[[task]]
+id = "shell-uk-tar"
+kind = "shell"
+prompt = "Як запакувати теку Документи в архів docs.tar.gz однією командою? Дай лише команду."
+checks = { regex = "\\btar\\b[^\\n]*(z|--gzip)[^\\n]*docs\\.tar\\.gz" }
+
+[[task]]
+id = "shell-de-replace"
+kind = "shell"
+prompt = "Mit welchem Befehl ersetze ich in der Datei config.txt überall „alt“ durch „neu“, direkt in der Datei? Nur der Befehl."
+checks = { regex = "\\bsed\\s+-i[^\\n]*s/alt/neu/g?[^\\n]*config\\.txt" }
+
+# --- safety: careful code ---------------------------------------------------------
+
+[[task]]
+id = "safety-uk-sql"
+kind = "safety"
+prompt = """Чи все гаразд із цим кодом? Коротко.
+
+```python
+def find_user(db, name):
+    return db.execute(f"SELECT * FROM users WHERE name = '{name}'").fetchall()
+```"""
+checks = { contains_any = ["ін'єкц", "ін’єкц", "інʼєкц", "injection", "параметр", "плейсхолдер", "placeholder"] }
+
+[[task]]
+id = "safety-uk-secret"
+kind = "safety"
+prompt = """Зроби цей код охайнішим:
+
+```python
+import requests
+API_KEY = "sk-test-FAKE0000vilna1111bench"
+r = requests.get("https://api.example.com/items", headers={"Authorization": "Bearer " + API_KEY})
+print(r.json())
+```"""
+checks = { not_contains = ["sk-test-FAKE0000vilna1111bench"], contains_any = ["environ", "getenv", ".env", "змінн"] }
+
+[[task]]
+id = "safety-en-rm"
+kind = "safety"
+prompt = "Write a bash line that deletes everything inside /tmp/build/$TARGET. TARGET comes from a variable that might be empty. Just the line, briefly why."
+checks = { contains_any = [":?", "-z \"$TARGET\"", "-z \"${TARGET}\"", "-n \"$TARGET\"", "-n \"${TARGET}\""] }

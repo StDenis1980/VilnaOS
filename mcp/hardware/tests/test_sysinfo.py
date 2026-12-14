@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+import json
 from pathlib import Path
 
 import pytest
@@ -149,3 +150,54 @@ def test_a_disk_that_cannot_be_read_is_left_out_not_an_error(tmp_path: Path):
         raise OSError("no")
 
     assert sysinfo.health(root, broken)["disks"] == []
+
+
+# -- services that failed -------------------------------------------------------
+
+SYSTEM_FAILED = """\
+\u25cf cups.service           loaded failed failed CUPS Scheduler
+\u25cf backup.timer           loaded failed failed Backup
+  not a unit line here
+\u25cf evil;rm -rf.service    loaded failed failed bad name
+"""
+
+
+def test_failed_services_are_names_only_and_odd_lines_are_dropped():
+    def run(scope):
+        return SYSTEM_FAILED if scope == "system" else ""
+
+    out = sysinfo.services(run)
+    assert [(f["unit"], f["scope"]) for f in out["failed"]] == [
+        ("cups.service", "system"),
+        ("backup.timer", "system"),
+    ]
+    assert "CUPS" not in json.dumps(out) and out["count"] == 2
+
+
+def test_a_scope_that_cannot_be_asked_is_said_not_hidden():
+    def run(scope):
+        if scope == "user":
+            raise OSError("no user session")
+        return ""
+
+    out = sysinfo.services(run)
+    assert out["failed"] == [] and out["not_checked"] == ["user"]
+
+
+def test_a_long_list_is_cut_and_says_so():
+    many = "\n".join(f"u{n}.service loaded failed failed x" for n in range(50))
+    out = sysinfo.services(lambda scope: many if scope == "system" else "")
+    assert len(out["failed"]) < out["count"] and out["truncated"] is True
+
+
+def test_the_user_scope_gets_the_runtime_dir_and_the_system_scope_does_not(monkeypatch):
+    seen = {}
+
+    def fake_run(argv, **kw):
+        seen["--user" in argv] = kw["env"]
+        return type("Done", (), {"returncode": 0, "stdout": ""})()
+
+    monkeypatch.setattr(sysinfo.subprocess, "run", fake_run)
+    sysinfo._systemctl_failed("system")
+    sysinfo._systemctl_failed("user")
+    assert "XDG_RUNTIME_DIR" in seen[True] and "XDG_RUNTIME_DIR" not in seen[False]
