@@ -151,6 +151,14 @@ def ghost_mask(rows: list[bytearray]) -> tuple[list[list[int]], int, int, int, i
             if light > 40:
                 box = [min(box[0], x // 4), min(box[1], y), max(box[2], x // 4), max(box[3], y)]
         mask.append(line)
+    # The vendor's picture ends in rounded bottom corners; on the tile they
+    # would be a dark rim under the ghost. Below a column's lowest ghost pixel
+    # the ghost continues to the edge (the eyes are above it).
+    for x in range(len(mask[0]) if mask else 0):
+        low = max((y for y in range(len(mask)) if mask[y][x] > 128), default=None)
+        if low is not None:
+            for y in range(low + 1, len(mask)):
+                mask[y][x] = 255
     return (mask, *box)
 
 
