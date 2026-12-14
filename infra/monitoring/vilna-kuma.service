@@ -9,7 +9,9 @@ Wants=network-online.target
 # tag, check it, replace the digest here and in a PR.
 Environment=IMAGE=docker.io/louislam/uptime-kuma@sha256:d4cc60d8f4f2b103425ae4206ddbb2f2cc8f01b3280c7b9f9b4f1a5dc9eb279e
 ExecStartPre=-/usr/bin/podman rm -f vilna-kuma
-ExecStart=/usr/bin/podman run --rm --name vilna-kuma -p 127.0.0.1:3001:3001 \
+# Host network, so that Kuma can reach the shabbat gate on 127.0.0.1:8099; it listens on
+# loopback only (UPTIME_KUMA_HOST), Caddy proxies to it as before.
+ExecStart=/usr/bin/podman run --rm --name vilna-kuma --network host -e UPTIME_KUMA_HOST=127.0.0.1 \
   -v /var/lib/vilna-monitoring/kuma:/app/data \
   --memory 450m $IMAGE
 ExecStop=/usr/bin/podman stop -t 20 vilna-kuma

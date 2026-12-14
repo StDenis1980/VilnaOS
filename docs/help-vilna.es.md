@@ -46,3 +46,19 @@ En los ajustes del sistema abre «Apariencia» y elige el estilo oscuro. Tambié
 ## ¿Envía Gloxi mis palabras a la nube por sí solo, salen mis conversaciones del ordenador?
 
 No. Por defecto Gloxi usa el modelo de tu ordenador y tus conversaciones no salen de él. La nube la activas tú, con tu propia clave de un servicio que elijas, y los datos personales se enmascaran en tu dispositivo antes de enviar. Lo que el servicio haga con el texto enmascarado lo fija su propia política. Gloxi no envía estadísticas de uso; los comentarios y los informes de fallos salen del ordenador solo con tu consentimiento.
+
+## ¿Puedo jugar en Vilna, se admiten Steam y Epic Games?
+
+Sí, con límites. Steam está en la Tienda (sección «Juegos») como Flatpak y aparece marcado como software no libre, porque es un programa cerrado de Valve; la mayoría de los juegos de Windows funcionan en él con Proton. Epic Games no tiene cliente para Linux, así que Vilna ofrece Heroic Games Launcher, un programa libre que abre tus bibliotecas de Epic, GOG y Amazon. Lutris también está en la Tienda. Los juegos con antitrampas a nivel de núcleo (por ejemplo Fortnite y Valorant) no funcionan en Linux, y algunos más se niegan a arrancar. Gloxi puede encontrar e instalar estos programas, y Sandro pide tu confirmación antes.
+
+## ¿Qué sabe hacer Gloxi? ¿En qué puedes ayudarme?
+
+Gloxi es el asistente del sistema Vilna y funciona en tu ordenador. Entre otras cosas, puede:
+
+- responder preguntas sobre el propio sistema: cómo activar algo, qué es Sandro, cómo volver atrás tras una mala actualización, cómo instalar un programa;
+- trabajar con archivos en las carpetas permitidas (al principio `~/Documents`): buscar, leer, crear o cambiar un archivo; no puede borrar archivos;
+- cambiar ajustes cuando se lo pides: tema oscuro, luz nocturna, volumen, no molestar, tamaño del texto;
+- buscar, instalar, actualizar y quitar programas Flatpak, cada vez solo tras tu confirmación a través de Sandro;
+- mostrar el estado de las copias de seguridad y lanzar una copia, y mostrar los estados guardados del sistema para volver atrás tras una actualización.
+
+Gloxi hace cualquier acción de riesgo solo tras tu «sí» a través de Sandro. Algunas funciones se activan aparte en los ajustes de Gloxi: recordatorios, información del equipo, tiempo y noticias. Los datos en vivo de la red (tiempo, noticias) solo están disponibles cuando se activan y se permite la red; si no, Gloxi dice claramente que no hay datos.

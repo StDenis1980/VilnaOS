@@ -160,6 +160,8 @@ def is_plain_order(text: str, lang: str | None) -> bool:
     """
     if lang not in (None, "en", "es"):
         return False
+    if help_inject.is_capability_question(text):
+        return False
     if "?" in text or "\u00bf" in text or help_inject.names_vilna(text):
         return False
     return not is_howto(text)
