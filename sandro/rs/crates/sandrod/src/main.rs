@@ -7,6 +7,7 @@
 //! stays the reference;
 //! `sandro/conformance/` checks that both answer the same way.
 
+mod agents;
 mod catalogue;
 mod config;
 mod confirm;
@@ -43,7 +44,7 @@ use serde_json::Value;
 /// A longer message closes the connection (protocol.md).
 const MAX_LINE: usize = 1024 * 1024;
 
-const USAGE: &str = "usage: sandrod serve [--socket PATH] [--confirm auto|gui|terminal|deny] [--confirm-command PATH]\n       sandrod system [--socket PATH] [--system-config PATH] [--config PATH] [--state DIR] [--passwd PATH] [--tools-dir DIR] [--start-command PATH] [--pkcheck-command PATH] [--any-session-agent]\n       sandrod journal verify [--file PATH]\n       sandrod mitos-setup [--system-config PATH] [--passwd PATH]\n       sandrod system-tool UID\n       sandrod vpn-tool UID\n       sandrod ext-unit MANIFEST.toml\n       sandrod dbus-proxy TOOL DIR\n       sandrod ext-exec PROGRAM ARGS-FILE\n       sandrod --version";
+const USAGE: &str = "usage: sandrod serve [--socket PATH] [--confirm auto|gui|terminal|deny] [--confirm-command PATH]\n       sandrod system [--socket PATH] [--system-config PATH] [--config PATH] [--state DIR] [--passwd PATH] [--tools-dir DIR] [--start-command PATH] [--pkcheck-command PATH] [--any-session-agent] [--agents-socket PATH]\n       sandrod journal verify [--file PATH]\n       sandrod mitos-setup [--system-config PATH] [--passwd PATH]\n       sandrod system-tool UID\n       sandrod vpn-tool UID\n       sandrod ext-unit MANIFEST.toml\n       sandrod dbus-proxy TOOL DIR\n       sandrod ext-exec PROGRAM ARGS-FILE\n       sandrod --version";
 
 fn default_socket() -> Result<PathBuf, String> {
     let runtime = std::env::var_os("XDG_RUNTIME_DIR")
@@ -388,6 +389,7 @@ fn run_system(args: &[String]) -> Result<(), String> {
     let mut start = PathBuf::from("systemctl");
     let mut pkcheck = PathBuf::from("pkcheck");
     let mut any_agent = false;
+    let mut agents_socket = PathBuf::from(system::AGENTS_SOCKET);
     let mut rest = args.iter();
     while let Some(a) = rest.next() {
         match a.as_str() {
@@ -402,6 +404,8 @@ fn run_system(args: &[String]) -> Result<(), String> {
             // Tests and development: any process of the person may register as
             // the session agent (otherwise only their sandro-agent unit).
             "--any-session-agent" => any_agent = true,
+            // Where the bridge of an outside agent connects (ADR 0038).
+            "--agents-socket" => agents_socket = absolute(a, rest.next())?,
             // A stand-in for pkcheck (tests).
             "--pkcheck-command" => pkcheck = absolute(a, rest.next())?,
             _ => return Err(format!("unknown argument {a}\n{USAGE}")),
@@ -433,6 +437,14 @@ fn run_system(args: &[String]) -> Result<(), String> {
         "sandrod: system service for {} people",
         sys.config.people.len()
     );
+    // Without this socket outside agents cannot connect; nothing else changes.
+    match bind_public(&agents_socket) {
+        Ok(l) => {
+            let sys = Arc::clone(&sys);
+            std::thread::spawn(move || system::serve_agents(&l, sys));
+        }
+        Err(e) => eprintln!("sandrod: no agent socket: {e}"),
+    }
     system::serve(&listener, sys);
     Ok(())
 }
