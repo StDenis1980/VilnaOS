@@ -805,6 +805,8 @@ jobs:
         working-directory: mcp/agent-bridge
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - run: cargo fmt --check
       - run: cargo clippy --all-targets --locked -- -D warnings
       - run: cargo test --locked
