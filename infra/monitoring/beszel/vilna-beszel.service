@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+[Unit]
+Description=Beszel hub (host metrics of Vilna servers)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# Pinned by digest (14.12.2026: Beszel 0.21.2, MIT). To update: pull the new tag, check
+# it, replace the digest here (and of the agent) in a PR.
+Environment=IMAGE=docker.io/henrygd/beszel@sha256:b0be90bd4aee2993fde763032a5098ce4386fba43cfe5031ec017b8d9e8c97a2
+ExecStartPre=-/usr/bin/podman rm -f vilna-beszel
+# Host network and loopback only (serve --http): the hub reaches the shabbat gate on
+# 127.0.0.1:8099 for its alerts, and nothing but Caddy reaches the hub.
+ExecStart=/usr/bin/podman run --rm --name vilna-beszel --network host \
+  -v /var/lib/vilna-monitoring/beszel:/beszel_data \
+  -e APP_URL=https://beszel.vilnaos.com \
+  --memory 200m $IMAGE serve --http=127.0.0.1:8090
+ExecStop=/usr/bin/podman stop -t 20 vilna-beszel
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
