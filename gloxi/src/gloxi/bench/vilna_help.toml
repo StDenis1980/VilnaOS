@@ -429,8 +429,8 @@ checks = { lang = "pl", contains_any = ["tylko wbudowane", "wbudowane", "wyłąc
 [[task]]
 id = "vilna-lt-no-package"
 category = "немає у Vilna"
-prompt = "Ar jau dabar yra paruoštas Gloxi paketas, kurį galima įdiegti kaip programą, ar dar reikia laukti?"
-checks = { lang = "lt", contains_any = ["nėra", "sausio", "2027", "sukompiliuoti", "dar ne", "palaukti"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+prompt = "Ar jau dabar galima atsisiųsti ir įdiegti pačią Vilna OS sistemą, ar dar reikia laukti?"
+checks = { lang = "lt", contains_any = ["nėra", "2027", "dar ne", "palaukti", "uždar", "bandym"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[task]]
 id = "vilna-lt-no-cloud-self"
@@ -536,9 +536,9 @@ stems = ["refuses to change files", "/reset", "new conversation"]
 
 [[source]]
 id = "vilna-en-hardware"
-path = "docs/getting-started.md"
-heading = "1. What you need"
-stems = ["8 GB RAM", "16 GB recommended", "GPU is not needed", "64-bit"]
+path = "docs/help-vilna.md"
+heading = "What computer does Gloxi need, how much memory, is a graphics card required?"
+stems = ["8 GB of memory", "16 GB", "graphics card is not required", "64-bit"]
 
 [[source]]
 id = "vilna-en-gateway"
@@ -596,9 +596,9 @@ stems = ["sin conexión", "2,5 GB", "Qwen3"]
 
 [[source]]
 id = "vilna-es-leaves"
-path = "docs/getting-started.es.md"
-heading = "7. Un modelo en la nube con tu propia clave (opcional)"
-stems = ["Por defecto nada sale de tu ordenador"]
+path = "docs/help-vilna.es.md"
+heading = "¿Envía Gloxi mis palabras a la nube por sí solo, salen mis conversaciones del ordenador?"
+stems = ["Por defecto", "no salen de él", "tu propia clave"]
 
 [[source]]
 id = "vilna-es-commands"
@@ -848,9 +848,9 @@ stems = ["лише вбудовані", "файли", "копії"]
 
 [[source]]
 id = "vilna-lt-no-package"
-path = "docs/getting-started.md"
-heading = "Getting started: build and run Gloxi 0.1 preview"
-stems = ["has not been released yet", "no package or Flatpak"]
+path = "site/src/i18n/lt.json"
+heading = "Pirmieji žingsniai"
+stems = ["Vilna OS pasirodys 2027", "uždaras bandymas"]
 
 [[source]]
 id = "vilna-lt-no-cloud-self"
