@@ -242,3 +242,12 @@ def test_a_code_question_about_vilna_still_gets_help():
 
     asked = "Як у Вільна запустити скрипт на Python під час входу?"
     assert "vilna_help" in extras(asked, help_mode="inline", language_hint="inline")
+
+
+def test_an_error_quoted_inside_a_sentence_gets_no_vilna_help():
+    # iapc 14.12 with the fix above: explain-uk-modulenotfound still got the help block.
+    from gloxi.chat import extras
+
+    asked = "Запускаю скрипт і бачу: ModuleNotFoundError: No module named 'requests'. Що робити?"
+    added = extras(asked, help_mode="inline", language_hint="inline", ui_lang="uk")
+    assert "vilna_help" not in added

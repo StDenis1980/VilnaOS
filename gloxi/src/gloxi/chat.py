@@ -171,15 +171,16 @@ def is_plain_order(text: str, lang: str | None) -> bool:
 # The Vilna help block came with 10 of the 24 code tasks (iapc 14.12), with "do not do
 # it yourself" for the "why" ones, and Ministral 3 14B then gave no fixed function.
 _CODE_REQUEST = re.compile(
-    r"```|Traceback \(most recent call last\)|^\s*[\w.]*(?:Error|Exception):"
-    r"|\b(?:python\w*|javascript|typescript)\b",
-    re.IGNORECASE | re.MULTILINE,
+    r"```|Traceback \(most recent call last\)|\b(?:python\w*|javascript|typescript)\b",
+    re.IGNORECASE,
 )
 
 
 def is_code_request(text: str) -> bool:
     """A message about code that does not name Vilna or Gloxi: it gets no Vilna help."""
-    return bool(_CODE_REQUEST.search(text)) and not help_inject.names_vilna(lang_hint.prose(text))
+    if help_inject.names_vilna(lang_hint.prose(text)):
+        return False
+    return bool(_CODE_REQUEST.search(text) or lang_hint.ERROR_NAME.search(text))
 
 
 def is_howto(text: str) -> bool:

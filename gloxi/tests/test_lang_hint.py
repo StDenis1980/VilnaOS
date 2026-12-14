@@ -78,3 +78,10 @@ def test_pasted_error_output_does_not_decide_the_language():
 def test_a_message_that_is_only_code_is_still_guessed_from_all_of_it():
     code = "```python\ndef f():\n    return 1\n```"
     assert lang_hint.prose(code) == code
+
+
+def test_an_error_quoted_inside_a_sentence_does_not_decide_the_language():
+    from gloxi import helpdocs
+
+    asked = "Запускаю скрипт і бачу: ModuleNotFoundError: No module named 'requests'. Що робити?"
+    assert helpdocs.guess_language(lang_hint.prose(asked)) == "uk"

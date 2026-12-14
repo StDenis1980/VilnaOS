@@ -69,6 +69,11 @@ _CODE_LINE = re.compile(
 )
 
 
+# An error name with its message inside a sentence: "бачу: ModuleNotFoundError: No module
+# named 'requests'. Що робити?" (to the end of the sentence or line).
+ERROR_NAME = re.compile(r"\b[A-Z][A-Za-z]*(?:Error|Exception):[^\n]*?(?=\.\s|\n|$)")
+
+
 def prose(text: str) -> str:
     """The person's own words in a message, without pasted code and error output.
 
@@ -77,7 +82,7 @@ def prose(text: str) -> str:
     """
     kept = [
         line
-        for line in _FENCE.sub("\n", text).splitlines()
+        for line in ERROR_NAME.sub(" ", _FENCE.sub("\n", text)).splitlines()
         if line.strip() and not _CODE_LINE.match(line)
     ]
     rest = "\n".join(kept)
