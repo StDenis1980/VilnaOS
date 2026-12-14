@@ -207,6 +207,7 @@ static const struct {
 	{ "verified-author", "Перевірений автор", "Verified author" },
 	{ "offline", "Працює без інтернету", "Works offline" },
 	{ "unofficial", "Неофіційна збірка", "Unofficial build" },
+	{ "nonfree", "Невільна програма", "Non-free software" },
 	{ "from-author", "Від автора", "From the author" },
 };
 
@@ -334,7 +335,7 @@ vilna_showcase_about (GsApp *app)
 				continue;
 			mark = vilna_about_label (word, "vilna-trust");
 			/* A warning, not praise: told apart by its border too. */
-			if (g_strcmp0 (id, "unofficial") == 0)
+			if (g_strcmp0 (id, "unofficial") == 0 || g_strcmp0 (id, "nonfree") == 0)
 				gtk_widget_add_css_class (mark, "vilna-trust-warning");
 			adw_wrap_box_append (ADW_WRAP_BOX (marks), mark);
 		}

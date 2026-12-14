@@ -78,6 +78,26 @@ uk = "Перегони для всієї родини"
 en = "Kart racing for the whole family"
 
 [[slot]]
+page = "games"
+position = 2
+kind = "vilna-pick"
+app = "com.heroicgameslauncher.hgl"
+start = "2026-12-14"
+[slot.headline]
+uk = "Ігри з Epic, GOG і Amazon без Windows"
+en = "Epic, GOG and Amazon games without Windows"
+
+[[slot]]
+page = "games"
+position = 3
+kind = "editorial"
+app = "com.valvesoftware.Steam"
+start = "2026-12-14"
+[slot.headline]
+uk = "Steam із Proton: більшість ігор для Windows працює"
+en = "Steam with Proton: most Windows games just work"
+
+[[slot]]
 page = "learning"
 position = 1
 kind = "vilna-pick"

@@ -361,6 +361,12 @@
       "text": "No. Gloxi no instala archivos `.deb`: instalar desde un archivo le está prohibido. Lo haces tú en la ventana `vilna-deb`. Gloxi tampoco puede añadir fuentes de programas nuevas ni instalar archivos `.flatpak`."
     },
     {
+      "heading": "¿Puedo jugar en Vilna, se admiten Steam y Epic Games?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "Sí, con límites. Steam está en la Tienda (sección «Juegos») como Flatpak y aparece marcado como software no libre, porque es un programa cerrado de Valve; la mayoría de los juegos de Windows funcionan en él con Proton. Epic Games no tiene cliente para Linux, así que Vilna ofrece Heroic Games Launcher, un programa libre que abre tus bibliotecas de Epic, GOG y Amazon. Lutris también está en la Tienda. Los juegos con antitrampas a nivel de núcleo (por ejemplo Fortnite y Valorant) no funcionan en Linux, y algunos más se niegan a arrancar. Gloxi puede encontrar e instalar estos programas, y Sandro pide tu confirmación antes."
+    },
+    {
       "heading": "¿Qué es Sandro? ¿Qué hace Sandro?",
       "lang": "es",
       "path": "docs/help-vilna.es.md",
@@ -395,6 +401,12 @@
       "lang": "en",
       "path": "docs/help-vilna.md",
       "text": "No. Gloxi does not install `.deb` files: installing from a file is forbidden for it. You do it yourself in the `vilna-deb` window. Gloxi also cannot add new software sources or install `.flatpak` files."
+    },
+    {
+      "heading": "Can I play games on Vilna, are Steam and Epic Games supported?",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "Yes, with limits. Steam is in the Store (section \"Games\") as a Flatpak, marked as non-free software because it is a closed program from Valve; most Windows games run in it through Proton. Epic Games has no client for Linux, so Vilna offers Heroic Games Launcher, a free program that opens your Epic, GOG and Amazon libraries. Lutris is also in the Store. Games with kernel-level anti-cheat (for example Fortnite and Valorant) do not run on Linux at all, and a few others refuse to start. Gloxi can find and install these programs, and Sandro asks for your confirmation first."
     },
     {
       "heading": "Does Gloxi send my words to the cloud by itself, do my conversations leave the computer?",
@@ -515,6 +527,12 @@
       "lang": "uk",
       "path": "docs/help-vilna.uk.md",
       "text": "Так, коли ввімкнено інструмент заліза (типово вимкнений). Gloxi лише читає: модель процесора, пам'ять, відеокарту, вільне місце на дисках, знос і заряд батареї, швидкість і сигнал Wi-Fi або кабелю, а також які служби системи впали. Серійних номерів, MAC- й IP-адрес, назв мереж, імені комп'ютера й імені користувача він не показує. Швидкість інтернету цей інструмент не міряє. Драйвери у Vilna приходять з ядром і оновленням системи, тож на питання «чи треба оновити драйвери» відповідь це оновлення системи."
+    },
+    {
+      "heading": "Чи можна грати в ігри у Vilna, чи підтримуються Steam та Epic Games?",
+      "lang": "uk",
+      "path": "docs/help-vilna.uk.md",
+      "text": "Так, але з обмеженнями. Steam є в Крамниці (розділ «Ігри») як Flatpak і позначений «Невільна програма», бо це закрита програма Valve; більшість ігор для Windows запускаються в ньому через Proton. Для Epic Games клієнта під Linux не існує, тому Vilna пропонує Heroic Games Launcher: це вільна програма, яка відкриває вашу бібліотеку Epic, GOG і Amazon. Lutris теж є в Крамниці. Ігри з античитом рівня ядра (наприклад, Fortnite і Valorant) на Linux не працюють узагалі, а кілька інших відмовляються запускатися. Gloxi може знайти й поставити ці програми, а Sandro спершу попросить вашого підтвердження."
     },
     {
       "heading": "Чи працює Gloxi без інтернету, без мережі?",

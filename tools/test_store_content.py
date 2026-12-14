@@ -192,6 +192,11 @@ class Texts(Base):
         self.assertIn("«verified-author»", out)
         self.assertIn("«unofficial»", out)
 
+    def test_nonfree_mark_only_for_apps_outside_the_picks(self) -> None:
+        self.assertEqual(self.text_errors([self.text(trust=["nonfree"])]), "")
+        self.assertIn("«nonfree»", self.text_errors([self.text("org.blender.Blender", ["nonfree"])]))
+        self.assertIn("«nonfree»", self.text_errors([self.text(trust=["free", "nonfree"])]))
+
     def test_no_text_for_a_hidden_app(self) -> None:
         self.assertIn("hidden", self.text_errors([self.text()], ["org.example.App"]))
 

@@ -47,6 +47,10 @@ Open "Appearance" in the system settings and choose the dark style (dark mode). 
 
 No. By default Gloxi uses the model on your computer and your conversations do not leave it. You turn the cloud on yourself, with your own key to a service you choose, and personal data is masked on your device before sending. What the service does with the masked text is set by its own policy. Gloxi sends no usage statistics; feedback and crash reports leave the computer only with your consent.
 
+## Can I play games on Vilna, are Steam and Epic Games supported?
+
+Yes, with limits. Steam is in the Store (section "Games") as a Flatpak, marked as non-free software because it is a closed program from Valve; most Windows games run in it through Proton. Epic Games has no client for Linux, so Vilna offers Heroic Games Launcher, a free program that opens your Epic, GOG and Amazon libraries. Lutris is also in the Store. Games with kernel-level anti-cheat (for example Fortnite and Valorant) do not run on Linux at all, and a few others refuse to start. Gloxi can find and install these programs, and Sandro asks for your confirmation first.
+
 ## What can Gloxi do? What can you help me with?
 
 Gloxi is the assistant of the Vilna system and runs on your computer. Among other things it can:
