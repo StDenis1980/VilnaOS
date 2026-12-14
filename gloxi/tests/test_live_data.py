@@ -70,7 +70,7 @@ def test_in_honest_mode_the_model_is_not_asked_and_the_answer_says_there_is_no_d
     answer = ask(conv, "привіт що по погоді в Сагунто?")
     assert server.requests == []
     assert "12" not in answer
-    assert answer == live_data.says(live_data.WEATHER)
+    assert answer == live_data.says(live_data.WEATHER, "uk")
     # Both sides stay in the history, so the next message has its context.
     assert [m["role"] for m in conv.history] == ["user", "assistant"]
 
@@ -111,3 +111,37 @@ def test_the_setting_is_honest_by_default_and_checked(monkeypatch, tmp_path):
     monkeypatch.setenv("GLOXI_CHAT_LIVE_DATA", "maybe")
     with pytest.raises(ConfigError):
         load_settings()
+
+
+def test_the_answer_is_in_the_language_of_the_question_not_of_the_interface():
+    # VM check 14.12 (#561): an English interface answered a Ukrainian question in English.
+    server = FakeLlamaServer("вигадка")
+    conv = Conversation(make_router(server), "SYS", today=TODAY, live_data="honest", ui_lang="en")
+    answer = ask(conv, "Яка зараз погода в Сагунто?")
+    assert server.requests == []
+    assert answer == live_data.says(live_data.WEATHER, "uk")
+    assert answer != live_data.says(live_data.WEATHER, "en")
+    assert any("\u0400" <= ch <= "\u04ff" for ch in answer)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "¿Cuál es el cambio del euro?",
+        "¿Cuál es el cambio del dólar hoy?",
+        "¿Cuánto vale el euro?",
+    ],
+)
+def test_spanish_exchange_rate_questions_get_the_no_data_answer(text):
+    # #561: "cambio" in "cambio del euro" started a theme change (or a calendar change).
+    assert live_data.kind(text) == live_data.RATES
+    server = FakeLlamaServer("hecho")
+    conv = Conversation(make_router(server), "SYS", today=TODAY, live_data="honest", ui_lang="en")
+    answer = ask(conv, text)
+    assert server.requests == []
+    assert answer == live_data.says(live_data.RATES, "es")
+
+
+def test_cambio_alone_is_not_an_exchange_rate():
+    assert live_data.kind("Deshaz el último cambio de tema") is None
+    assert live_data.kind("Cambia el tema a oscuro") is None
