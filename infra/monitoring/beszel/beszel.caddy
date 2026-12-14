@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Beszel hub: a login of its own, not indexed. Installed by install-hub.sh site, after the
+# administrator account exists (see README.md).
+beszel.vilnaos.com {
+	header {
+		-Server
+		Strict-Transport-Security "max-age=31536000"
+		X-Robots-Tag "noindex"
+	}
+	reverse_proxy 127.0.0.1:8090
+}
