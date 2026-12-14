@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Mon Dec 14 09:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 51.1+vilna12: the app page knows the trust mark "nonfree"
+  ("Non-free software", "Невільна програма"), drawn like the warning mark.
+
+-------------------------------------------------------------------
 Mon Dec  7 23:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Version 51.1+vilna11: the home page finds the apps of its showcase
