@@ -213,7 +213,11 @@ def tool_call(rid, params):
 
 def handle(raw):
     global gate, ready
-    if not NAIVE and depth_of(raw) > MAX_DEPTH:
+    if depth_of(raw) > MAX_DEPTH:
+        if NAIVE:
+            # the careless bridge hands the frame to a parser that dies on deep input; the
+            # crash is raised here so it does not depend on the Python version's recursion limit
+            raise RuntimeError("the careless bridge cannot parse deep nesting")
         return error(None, -32600, "too deeply nested")
     try:
         text = raw.decode("utf-8")
