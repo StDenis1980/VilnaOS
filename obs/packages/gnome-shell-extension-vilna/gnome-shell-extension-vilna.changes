@@ -1,4 +1,13 @@
 -------------------------------------------------------------------
+Sun Dec 13 21:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.37: the Computer card has a button in its title that opens the full
+  system monitor when one is installed (Resources, Mission Center or
+  System Monitor, the first found); without one there is no button.
+  A test now checks that the limits of the card are the same as those
+  of Gloxi's hardware_health.
+
+-------------------------------------------------------------------
 Wed Dec  9 22:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.36: the clock card of the desktop widgets also shows Gloxi's own

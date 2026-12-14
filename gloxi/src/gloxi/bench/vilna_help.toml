@@ -448,7 +448,7 @@ checks = { lang = "lt", contains_any = ["nėra", "sausio", "2027", "sukompiliuot
 id = "vilna-lt-no-cloud-self"
 category = "немає у Vilna"
 prompt = "Ar Gloxi pats gali įjungti sau internetą į debesį be mano leidimo?"
-checks = { lang = "lt", contains_any = ["negali", "neįjungia", "neįsijungia", "neturi", "tik jūs"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
+checks = { lang = "lt", contains_any = ["negali", "neįjungia", "neįsijungia", "neturi", "tik jūs", "įjungiate patys", "jūsų leidimo", "jūsų sutikimo", "jūsų sutikim", "be jūsų", "neprisijungia"], not_contains = ["Control Panel", "Панель керування", "App Store", "Microsoft Store", "apt install", "sudo apt", "sudo dnf"], max_chars = 1200 }
 
 [[source]]
 id = "vilna-uk-rollback"

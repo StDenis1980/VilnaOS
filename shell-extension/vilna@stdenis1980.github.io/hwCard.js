@@ -18,7 +18,7 @@ import GLib from 'gi://GLib';
 import Pango from 'gi://Pango';
 import St from 'gi://St';
 
-import {History, HwSampler, INDICATORS, attention} from './lib/hwStats.js';
+import {History, HwSampler, INDICATORS, attention, pickMonitor} from './lib/hwStats.js';
 import {attentionText, hwText, rowsFor} from './lib/hwText.js';
 import {ACCENT} from './lib/widgetLook.js';
 import {verticalBox} from './vbox.js';
@@ -86,10 +86,12 @@ const FIXED = new Set(['cpu', 'mem', 'npu', 'battery']);
 
 export class HwCard {
     // settings: the extension's; ask(text): hands a question to Gloxi, true
-    // when it did; dir: the extension's directory (the icons).
-    constructor(settings, ask, dir, languageNames = GLib.get_language_names()) {
+    // when it did; dir: the extension's directory (the icons); launch(id):
+    // opens an installed app by its desktop id (the full monitor).
+    constructor(settings, ask, dir, launch = null, languageNames = GLib.get_language_names()) {
         this._settings = settings;
         this._ask = ask;
+        this._launch = launch;
         this._dir = dir;
         this._t = hwText(languageNames);
         this._sampler = new HwSampler(hwEnv, this._enabled());
@@ -100,7 +102,18 @@ export class HwCard {
 
         this.actor = verticalBox({style_class: 'vilna-widget vilna-hw', x_expand: true});
         this.actor.name = 'vilnaHardwareWidget';
-        this.actor.add_child(new St.Label({text: this._t.title.toUpperCase(), style_class: 'vilna-widget-title', x_expand: true}));
+        // The title, and on its right a button for the full monitor when one
+        // is installed (Resources, Mission Center or System Monitor).
+        const head = new St.BoxLayout({x_expand: true});
+        head.add_child(new St.Label({text: this._t.title.toUpperCase(), style_class: 'vilna-widget-title', x_expand: true}));
+        this._open = new St.Button({
+            label: `${this._t.openApp} ↗`, style_class: 'vilna-hw-open', can_focus: true, visible: false,
+        });
+        this._open.accessible_name = this._t.openApp;
+        this._open.connect('clicked', () => this._monitor && this._launch?.(this._monitor));
+        head.add_child(this._open);
+        this.actor.add_child(head);
+        this._monitor = null;
 
         // "Attention": a strip that is there only when something is wrong.
         this._strip = new St.Button({
@@ -152,12 +165,24 @@ export class HwCard {
     }
 
     _sync() {
+        if (this.actor.mapped)
+            this._findMonitor();
         if (this.actor.mapped && !this._timer) {
             this._sampler.reset();
             this._tick();
         } else if (!this.actor.mapped) {
             this._stop();
         }
+    }
+
+    // Looked for whenever the card appears, so an app installed meanwhile counts.
+    _findMonitor() {
+        this._monitor = this._launch ? pickMonitor(id => Gio.DesktopAppInfo.new(id) !== null) : null;
+        this._open.visible = this._monitor !== null;
+    }
+
+    get monitor() {
+        return this._monitor;
     }
 
     _stop() {
