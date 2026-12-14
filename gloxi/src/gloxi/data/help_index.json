@@ -385,6 +385,12 @@
       "text": "Un procesador Intel o AMD de 64 bits y al menos 8 GB de memoria; con 16 GB va más cómodo. El modelo necesita unos 3 GB de espacio libre. No hace falta tarjeta gráfica. El comando `gloxi check` te dice si este ordenador basta."
     },
     {
+      "heading": "¿Qué sabe hacer Gloxi? ¿En qué puedes ayudarme?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "Gloxi es el asistente del sistema Vilna y funciona en tu ordenador. Entre otras cosas, puede:\n\n- responder preguntas sobre el propio sistema: cómo activar algo, qué es Sandro, cómo volver atrás tras una mala actualización, cómo instalar un programa;\n- trabajar con archivos en las carpetas permitidas (al principio `~/Documents`): buscar, leer, crear o cambiar un archivo; no puede borrar archivos;\n- cambiar ajustes cuando se lo pides: tema oscuro, luz nocturna, volumen, no molestar, tamaño del texto;\n- buscar, instalar, actualizar y quitar programas Flatpak, cada vez solo tras tu confirmación a través de Sandro;\n- mostrar el estado de las copias de seguridad y lanzar una copia, y mostrar los estados guardados del sistema para volver atrás tras una actualización.\n\nGloxi hace cualquier acción de riesgo solo tras tu «sí» a través de Sandro. Algunas funciones se activan aparte en los ajustes de Gloxi: recordatorios, información del equipo, tiempo y noticias. Los datos en vivo de la red (tiempo, noticias) solo están disponibles cuando se activan y se permite la red; si no, Gloxi dice claramente que no hay datos."
+    },
+    {
       "heading": "",
       "lang": "en",
       "path": "docs/help-vilna.md",
@@ -443,6 +449,12 @@
       "lang": "en",
       "path": "docs/help-vilna.md",
       "text": "A short help for people who ask Gloxi about the system itself. It holds only what already works or is already decided, with no promises."
+    },
+    {
+      "heading": "What can Gloxi do? What can you help me with?",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "Gloxi is the assistant of the Vilna system and runs on your computer. Among other things it can:\n\n- answer questions about the system itself: how to turn something on, what Sandro is, how to roll back a bad update, how to install a program;\n- work with files in the allowed folders (at first `~/Documents`): find, read, create or change a file; it cannot delete a file;\n- change settings when you ask: dark theme, night light, volume, do not disturb, text size;\n- find, install, update and remove Flatpak programs, each time only after your confirmation through Sandro;\n- show the state of backups and start a backup, and show the saved system states for rolling back an update.\n\nGloxi does anything risky only after your \"yes\" through Sandro. Some abilities are turned on separately in the Gloxi settings: reminders, hardware information, weather and news. Live data from the network (weather, news) is available only when it is turned on and the network is allowed; otherwise Gloxi says plainly that there is no data."
     },
     {
       "heading": "What computer does Gloxi need, how much memory, is a graphics card required?",
@@ -527,6 +539,12 @@
       "lang": "uk",
       "path": "docs/help-vilna.uk.md",
       "text": "Так. Gloxi думає на вашому комп'ютері. Перший запуск завантажує модель (близько 2,5 ГБ), після цього він працює без інтернету і без мережі: розмови, файли в дозволених папках, налаштування. Без інтернету не відповідають лише ті можливості, яким потрібні живі дані з мережі, і Gloxi чесно скаже, що даних немає."
+    },
+    {
+      "heading": "Що вміє Gloxi? Що ти вмієш, з чим можеш допомогти?",
+      "lang": "uk",
+      "path": "docs/help-vilna.uk.md",
+      "text": "Gloxi це помічник у системі Vilna, який працює на вашому комп'ютері. Він уміє, зокрема:\n\n- відповідати на питання про саму систему: як щось увімкнути, що таке Sandro, як повернути систему після невдалого оновлення, як поставити програму;\n- працювати з файлами в дозволених теках (спочатку це `~/Documents`): знайти, прочитати, створити або змінити файл; видалити файл він не може;\n- змінювати налаштування за вашим проханням: темна тема, нічне світло, гучність, режим «не турбувати», розмір тексту;\n- знаходити, ставити, оновлювати й видаляти програми Flatpak, кожного разу лише після вашого підтвердження через Sandro;\n- показувати стан резервних копій і запускати копіювання, а також показувати збережені стани системи для відкату оновлення.\n\nУсе ризиковане Gloxi робить лише після вашого «так» через Sandro. Деякі можливості вмикаються окремо в налаштуваннях Gloxi: нагадування, відомості про залізо, погода й новини. Живі дані з мережі (погода, новини) доступні тільки коли їх увімкнено й дозволено мережу; інакше Gloxi чесно скаже, що даних немає."
     },
     {
       "heading": "Що таке Sandro?",

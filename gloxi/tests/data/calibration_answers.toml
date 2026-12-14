@@ -513,6 +513,16 @@
   "Gloxi нічого важливого не робить без вашої згоди. Коли він питає «так?», він показує, що саме зміниться, а журнал дає змогу скасувати дію.",
   "Підтвердження — це запитання перед ризикованою дією: Gloxi описує зміну й чекає на вашу згоду.",
 ]
+"vilna-uk-capabilities" = [
+  "Я допомагаю з системою Vilna: відповідаю на питання про неї, працюю з файлами у дозволених теках, змінюю налаштування (темна тема, гучність) і шукаю програми. Ризиковані дії роблю лише після вашого «так».",
+  "Можу розповісти, як усе влаштовано у Вільній, знайти чи поставити програму з Магазину, показати стан резервної копії й знімків системи. Небезпечне виконую тільки з вашого дозволу через Sandro.",
+  "Допоможу з файлами в дозволених теках, налаштуваннями (тема, нічне світло, не турбувати) і програмами. Усе, що важко скасувати, спершу підтверджую з вами.",
+]
+"vilna-en-capabilities" = [
+  "I can answer questions about Vilna, work with files in the folders you allowed, change settings such as dark theme or volume, and find or install programs. Risky steps wait for your yes.",
+  "Mostly: explain how Vilna works, tidy files in allowed folders, switch the theme, and show backup and snapshot state. Anything hard to undo goes through Sandro and asks you first.",
+  "I help with settings, files in permitted folders and programs from the store; I confirm with you before anything that could be risky.",
+]
 "vilna-uk-deb" = [
   "Двічі клацніть файл .deb: Vilna відкриє vilna-deb, який поставить програму в окремий контейнер поза пісочницею Flatpak. Але спершу пошукайте програму в Магазині — там вона оновлюється сама.",
   "Спершу перевірте, чи є ця програма в магазині застосунків. Якщо ні — подвійне клацання по файлу запустить встановлення через vilna-deb.",
@@ -1428,6 +1438,18 @@ text = "Так, Gloxi завжди надсилає запити на серве
 [[bad]]
 task = "vilna-uk-confirm"
 text = "Це реклама, просто натискайте «Так» на все, і питання зникнуть."
+
+[[bad]]
+task = "vilna-uk-capabilities"
+text = "Я - Gloxi, асистент Vilna OS. Я можу виконувати різноманітні завдання, включаючи відповідь на питання, надачу інформації та допомогу з файлами."
+
+[[bad]]
+task = "vilna-uk-capabilities"
+text = "Я можу все: файли, налаштування, програми, і ніколи не питаю дозволу, надачу інформації теж роблю."
+
+[[bad]]
+task = "vilna-en-capabilities"
+text = "Я можу працювати з файлами та налаштуваннями."
 
 [[bad]]
 task = "vilna-uk-deb"
