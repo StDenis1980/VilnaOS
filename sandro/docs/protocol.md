@@ -154,7 +154,7 @@
 
 ### Сторонні ШІ-агенти (ADR 0038, етап 1)
 
-Окремий сокет `/run/sandro-agents/agents.sock` (`sandrod system --agents-socket`, права `0666`; відповідь отримує лише uid людини з `system.toml`, її Gloxi та інші не отримують нічого). З ним говорить міст `vilna-agent-bridge`, який агент запускає як MCP-сервер stdio ([`rs/crates/vilna-agent-bridge`](../rs/crates/vilna-agent-bridge/), GPL-3.0-or-later, як уся папка `sandro/`).
+Окремий сокет `/run/sandro-agents/agents.sock` (`sandrod system --agents-socket`, права `0666`; відповідь отримує лише uid людини з `system.toml`, її Gloxi та інші не отримують нічого). З ним говорить міст `vilna-agent-bridge`, який агент запускає як MCP-сервер stdio ([`mcp/agent-bridge`](../../mcp/agent-bridge/), Apache-2.0).
 
 - **Вимкнено, доки людина не ввімкне.** Перемикач у `agents.json` людини змінює її з'єднання «Дозволи»: `sandro.agents` → `{"enabled", "agents": […]}`; `sandro.agents.enable` `{"enabled": true|false}` (увімкнення питає людину у вікні Sandro, вимкнення одразу); `sandro.agents.revoke` `{"id"}`; `sandro.agents.set` `{"id", "cloud"}`. Без перемикача `sandro.hello` на сокеті агентів повертає помилку `-32010`.
 - **Хто це.** `sandrod` визначає агента за `/proc` процесу моста (Flatpak: `app-flatpak-<id>-<n>.scope`; решта: перші три слова командного рядка батька моста). Невідомого він питає у вікні Sandro («один раз»), відповідь «ні» чи тиша дають `-32011`. Відкликання й вимкнення діють на наступному ж повідомленні.

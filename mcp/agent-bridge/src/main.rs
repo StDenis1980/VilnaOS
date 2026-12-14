@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: Apache-2.0
 //! `vilna-agent-bridge`: the MCP server (stdio) an outside AI agent starts to
 //! use Vilna through Sandro (ADR 0038).
 //!

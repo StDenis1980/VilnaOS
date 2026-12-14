@@ -3,7 +3,7 @@
 # sandro/docs/protocol.md, the manifests, the Mitos journal format.
 [workspace]
 resolver = "3"
-members = ["crates/sandro-core", "crates/sandrod", "crates/vilna-netguard", "crates/vilna-agent-bridge"]
+members = ["crates/sandro-core", "crates/sandrod", "crates/vilna-netguard"]
 
 [workspace.package]
 version = "0.1.0"
