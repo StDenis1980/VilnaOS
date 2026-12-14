@@ -31,6 +31,14 @@ export const LIMITS = {
     temperatureC: 85,
 };
 
+// The full monitors the title of the card can open, the first one installed
+// wins. Vilna does not ship one yet; whichever the person has is used.
+export const MONITOR_APPS = [
+    'net.nokyan.Resources.desktop', 'io.missioncenter.MissionCenter.desktop', 'org.gnome.SystemMonitor.desktop',
+];
+
+export const pickMonitor = (isInstalled, apps = MONITOR_APPS) => apps.find(id => isInstalled(id)) ?? null;
+
 const num = text => {
     const v = Number.parseInt(String(text ?? '').trim(), 10);
     return Number.isFinite(v) ? v : null;
