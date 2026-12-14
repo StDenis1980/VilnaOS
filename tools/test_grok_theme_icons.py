@@ -76,7 +76,7 @@ class GhostTest(unittest.TestCase):
         _, _, filtered = ti.read_png(encode(rgb, 2, 3))
         self.assertEqual(plain, filtered)
 
-    def test_the_ghost_sits_small_and_centred_on_a_rounded_tile(self):
+    def test_the_picture_sits_on_a_rounded_tile_with_a_margin(self):
         _, _, rows = ti.read_png(encode(stand_in(), 2, 3))
         for colours in ti.THEMES.values():
             tile_c, ink, _ = colours
@@ -86,12 +86,7 @@ class GhostTest(unittest.TestCase):
             self.assertGreater(edge[3], 240, "the tile reaches near the canvas edge")
             self.assertEqual(edge[:3], tile_c, "the tile has its own colour")
             self.assertEqual(pixel(out, 16, 16)[3], 255)
-            # the ghost is smaller than the vendor's, which filled the canvas
             near = lambda c, want: max(abs(a - b) for a, b in zip(c, want)) <= 8  # the stand-in is 250, not 255
-            ghost_cols = [x for x in range(SIZE) if pixel(out, x, 16)[3] > 200 and near(pixel(out, x, 16)[:3], ink)]
-            self.assertTrue(ghost_cols)
-            self.assertGreater(min(ghost_cols), 6)
-            self.assertLess(max(ghost_cols), SIZE - 7)
             self.assertTrue(near(body[:3], ink))
 
     def test_writes_a_copy_for_each_vilna_theme(self):

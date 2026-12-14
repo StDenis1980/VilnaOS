@@ -4,8 +4,9 @@
 
 xAI's icon is a white ghost on a black square that fills the whole canvas, so in
 the dock it looks far bigger than its neighbours. Vilna keeps the vendor's
-ghost unchanged, only scaled and recoloured, and sets it on a rounded tile
-with the margin and corner radius of the other app icons (Denys, 14.12.2026;
+picture (the ghost, cropped by its square) unchanged, only scaled and
+recoloured, and sets it on a rounded tile with the margin and corner radius of
+the other app icons (Denys, 14.12.2026;
 before that, 2.12.2026, the square was dropped). The tile is black with a white
 ghost in Vilna-Classic and Vilna-Contrast, near-black with a thin rim in
 Vilna-Classic-Dark, white with a black ghost in Vilna-Contrast-Dark. The Vilna
@@ -36,7 +37,7 @@ THEMES = {
 # Tile geometry as in the other app icons of the dock (fractions of the canvas).
 TILE_MARGIN = 0.06   # empty edge around the tile
 TILE_RADIUS = 0.22   # corner radius, as a fraction of the tile side
-GHOST_SIZE = 0.56    # longer side of the ghost, as a fraction of the tile side
+ART_SIZE = 1.0       # the vendor picture (a ghost cropped by its square) as a fraction of the tile side
 FLOOR = 24           # luminance below this is the vendor's square
 RIM_WIDTH = 0.012    # rim thickness, as a fraction of the canvas
 CHANNELS = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}
@@ -158,18 +159,21 @@ def _lerp(a, b, t):
 
 
 def tile(width: int, height: int, rows: list[bytearray], colours) -> list[bytearray]:
-    """The ghost, scaled down and centred on a rounded tile with an even
-    margin; the soft edges of both stay soft."""
-    mask, x0, y0, x1, y1 = ghost_mask(rows)
-    if x1 < x0 or y1 < y0:
+    """The vendor picture, scaled down onto a rounded tile with an even margin;
+    the tile clips it and the soft edges stay soft."""
+    mask, bx0, by0, bx1, by1 = ghost_mask(rows)
+    if bx1 < bx0 or by1 < by0:
         raise NotSupported("no ghost in the icon")
+    # The vendor's ghost is cropped by its canvas, so the whole picture goes on
+    # the tile, not a box around the ghost.
+    x0, y0, x1, y1 = 0, 0, width - 1, height - 1
     tile_c, ink, rim = colours
     side = min(width, height)
     t = side * (1 - 2 * TILE_MARGIN)           # tile side
     radius = t * TILE_RADIUS
     cx, cy = width / 2, height / 2
     gw, gh = x1 - x0 + 1, y1 - y0 + 1
-    scale = t * GHOST_SIZE / max(gw, gh)        # output px per source px
+    scale = t * ART_SIZE / max(gw, gh)        # output px per source px
     rim_w = side * RIM_WIDTH
     out = []
     for y in range(height):
@@ -187,26 +191,25 @@ def tile(width: int, height: int, rows: list[bytearray], colours) -> list[bytear
                 colour = _lerp(tile_c, rim, min(1.0, (d + rim_w) / 1.0))
             sx = x0 + gw / 2 + (x + 0.5 - cx) / scale - 0.5
             sy = y0 + gh / 2 + (y + 0.5 - cy) / scale - 0.5
-            if x0 - 1 <= sx <= x1 + 1 and y0 - 1 <= sy <= y1 + 1:
-                # bilinear sample, averaged over the shrink so edges stay clean
-                span = max(1.0, 1 / scale)
-                acc = n = 0
-                steps = 2 if span > 1 else 1
-                for j in range(steps):
-                    for i in range(steps):
-                        fx = sx + ((i + 0.5) / steps - 0.5) * span
-                        fy = sy + ((j + 0.5) / steps - 0.5) * span
-                        ix, iy = int(fx // 1), int(fy // 1)
-                        ux, uy = fx - ix, fy - iy
-                        v = 0.0
-                        for dy, wy in ((0, 1 - uy), (1, uy)):
-                            for dx, wx in ((0, 1 - ux), (1, ux)):
-                                px, py = ix + dx, iy + dy
-                                if x0 <= px <= x1 and y0 <= py <= y1:
-                                    v += mask[py][px] * wx * wy
-                        acc += v
-                        n += 1
-                colour = _lerp(colour, ink, min(1.0, acc / n / 255))
+            # bilinear sample, averaged over the shrink so edges stay clean
+            span = max(1.0, 1 / scale)
+            acc = n = 0
+            steps = 2 if span > 1 else 1
+            for j in range(steps):
+                for i in range(steps):
+                    fx = sx + ((i + 0.5) / steps - 0.5) * span
+                    fy = sy + ((j + 0.5) / steps - 0.5) * span
+                    ix, iy = int(fx // 1), int(fy // 1)
+                    ux, uy = fx - ix, fy - iy
+                    v = 0.0
+                    for dy, wy in ((0, 1 - uy), (1, uy)):
+                        for dx, wx in ((0, 1 - ux), (1, ux)):
+                            px = min(max(ix + dx, x0), x1)
+                            py = min(max(iy + dy, y0), y1)
+                            v += mask[py][px] * wx * wy
+                    acc += v
+                    n += 1
+            colour = _lerp(colour, ink, min(1.0, acc / n / 255))
             new[x * 4:x * 4 + 4] = bytes((*colour, round(cover * 255)))
         out.append(new)
     return out
