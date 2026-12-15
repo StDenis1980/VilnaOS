@@ -161,9 +161,10 @@ class TrueOfTheImage(unittest.TestCase):
         spec = PATTERNS.read_text(encoding="utf-8")
         cls.requires = set(re.findall(r"^(?:Requires|Recommends):\s*(\S+)", spec, re.MULTILINE))
 
-    def test_vulkan_drivers_and_steam_devices_are_in(self) -> None:
-        for name in ("libvulkan_intel", "libvulkan_radeon", "libvulkan_nouveau", "steam-devices"):
+    def test_vulkan_drivers_are_in_and_steam_devices_is_not(self) -> None:
+        for name in ("libvulkan_intel", "libvulkan_radeon", "libvulkan_nouveau"):
             self.assertIn(name, self.requires)
+        self.assertNotIn("steam-devices", self.requires)
 
     def test_gamemode_32_bit_and_closed_nvidia_are_out(self) -> None:
         self.assertFalse({n for n in self.requires if "gamemode" in n.lower()})

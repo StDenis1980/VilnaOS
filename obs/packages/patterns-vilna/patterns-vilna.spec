@@ -332,7 +332,6 @@ Requires:       sdbootutil-snapper
 # new system's measurements (installer/src/vilna_installer/encryption.py).
 Requires:       sdbootutil-enroll
 Requires:       spice-vdagent
-Requires:       steam-devices
 Requires:       system-group-wheel
 Requires:       systemd-zram-service
 Requires:       transactional-update-notifier

@@ -16,7 +16,9 @@ button, just before ``clicked``:
 
 On GNOME (Wayland) a program cannot make real input events for another
 window: that needs the remote desktop portal, which asks the person, or
-``/dev/uinput``, which only root may open. Orca users are not hindered:
+``/dev/uinput``, which the image keeps for root (a udev rule can
+change that, so do not rely on this alone for the riskiest actions:
+see ADR 0029). Orca users are not hindered:
 Orca passes their Tab, Enter and Space on to the window as real keys.
 
 This file is copied as is into the installer

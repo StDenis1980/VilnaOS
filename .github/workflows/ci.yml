@@ -96,7 +96,9 @@ jobs:
           python3 tools/check_flatpak_repo.py
           python3 tools/test_check_flatpak_repo.py
       - name: The games guide says the same in uk, en and es
-        run: python3 tools/test_games_guide.py
+        run: |
+          python3 tools/test_games_guide.py
+          python3 tools/test_image_uinput.py
       - name: The terminal stays readable with its see-through background
         run: python3 tools/check_terminal.py
       - name: The memory check tool (image/docs/low-memory-check.md)

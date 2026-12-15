@@ -58,7 +58,7 @@ flatpak list --runtime --columns=application,branch | grep -i GL
 
 ## 4. Mandos y reglas udev
 
-La mayoría de los mandos necesitan reglas udev en el propio sistema; el Flatpak de Steam no puede instalarlas, y Flathub sugiere el paquete `steam-devices` de la distribución ([wiki del Flatpak de Steam](https://github.com/flathub/com.valvesoftware.Steam/wiki)). Vilna lleva `steam-devices` en la imagen, como Aeon ([patterns-vilna.spec](../obs/packages/patterns-vilna/patterns-vilna.spec), [composición, sección 5](../image/docs/composition.md)). Para ver si las reglas están:
+La mayoría de los mandos necesitan reglas udev en el propio sistema; el Flatpak de Steam no puede instalarlas, y Flathub sugiere el paquete `steam-devices` de la distribución ([wiki del Flatpak de Steam](https://github.com/flathub/com.valvesoftware.Steam/wiki)). Vilna no instala `steam-devices` por defecto: sus reglas cambian quién puede usar dispositivos de entrada, algo que la imagen deja solo a root ([composición, sección 5](../image/docs/composition.md)). Si necesitas las reglas de los mandos, instala el paquete tú mismo. Para ver si las reglas están:
 
 ```sh
 ls /usr/lib/udev/rules.d/ | grep -i steam

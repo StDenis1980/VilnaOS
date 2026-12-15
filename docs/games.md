@@ -58,7 +58,7 @@ flatpak list --runtime --columns=application,branch | grep -i GL
 
 ## 4. Controllers and udev rules
 
-Most controllers need udev rules installed on the system itself; the Steam Flatpak cannot install them, and Flathub suggests the `steam-devices` package of the distribution ([Steam Flatpak wiki](https://github.com/flathub/com.valvesoftware.Steam/wiki)). Vilna has `steam-devices` in the image, as Aeon does ([patterns-vilna.spec](../obs/packages/patterns-vilna/patterns-vilna.spec), [composition, section 5](../image/docs/composition.md)). See whether the rules are there:
+Most controllers need udev rules installed on the system itself; the Steam Flatpak cannot install them, and Flathub suggests the `steam-devices` package of the distribution ([Steam Flatpak wiki](https://github.com/flathub/com.valvesoftware.Steam/wiki)). Vilna does not install `steam-devices` by default: its rules change who may use input devices, which the image keeps for root ([composition, section 5](../image/docs/composition.md)). If you need the controller rules, install the package yourself. See whether the rules are there:
 
 ```sh
 ls /usr/lib/udev/rules.d/ | grep -i steam
