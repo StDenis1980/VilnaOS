@@ -1,4 +1,11 @@
 -------------------------------------------------------------------
+Tue Dec 15 19:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 51.1+vilna13: the headline of a showcase slot stays the summary
+  of the banner when a later refine sets the Flatpak summary again
+  (issue #574).
+
+-------------------------------------------------------------------
 Mon Dec 14 09:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Version 51.1+vilna12: the app page knows the trust mark "nonfree"

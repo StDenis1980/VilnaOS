@@ -160,6 +160,36 @@ vilna_showcase_ids (const gchar *page_id)
 	return (gchar **) g_ptr_array_free (g_steal_pointer (&ids), FALSE);
 }
 
+/* The appstream plugin sets the summary of an app at the same, highest,
+ * quality as the headline and may do it after the slot was applied (a later
+ * refine), which put the English summary of the Flatpak back on the banner
+ * (issue #574). So the headline is kept on the app and put back whenever
+ * the summary stops being it. Setting the same text again changes nothing,
+ * so the handler does not loop. */
+#define VILNA_HEADLINE_KEY "vilna-showcase-headline"
+
+static void
+vilna_showcase_summary_changed (GsApp *app, GParamSpec *pspec, gpointer user_data)
+{
+	const gchar *headline = g_object_get_data (G_OBJECT (app), VILNA_HEADLINE_KEY);
+
+	if (headline != NULL && g_strcmp0 (gs_app_get_summary (app), headline) != 0)
+		gs_app_set_summary (app, GS_APP_QUALITY_HIGHEST, headline);
+}
+
+static void
+vilna_showcase_keep_headline (GsApp *app, const gchar *headline)
+{
+	gboolean watched = g_object_get_data (G_OBJECT (app), "vilna-showcase-watched") != NULL;
+
+	g_object_set_data_full (G_OBJECT (app), VILNA_HEADLINE_KEY, g_strdup (headline), g_free);
+	gs_app_set_summary (app, GS_APP_QUALITY_HIGHEST, headline);
+	if (!watched) {
+		g_object_set_data (G_OBJECT (app), "vilna-showcase-watched", GINT_TO_POINTER (1));
+		g_signal_connect (app, "notify::summary", G_CALLBACK (vilna_showcase_summary_changed), NULL);
+	}
+}
+
 GsAppList *
 vilna_showcase_pick (GsAppList *apps, const gchar *page_id, VilnaShowcaseFilter filter, gpointer user_data)
 {
@@ -187,7 +217,7 @@ vilna_showcase_pick (GsAppList *apps, const gchar *page_id, VilnaShowcaseFilter 
 			    gs_app_list_lookup (result, gs_app_get_unique_id (app)) != NULL)
 				break;
 			if (headline != NULL)
-				gs_app_set_summary (app, GS_APP_QUALITY_HIGHEST, headline);
+				vilna_showcase_keep_headline (app, headline);
 			vilna_showcase_set_cover (app, page_id);
 			gs_app_list_add (result, app);
 			break;
