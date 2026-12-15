@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Tue Dec 15 19:20:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.41: while the keyring is opened by the TPM key, GNOME's window "The
+  login keyring did not get unlocked" (it asks a password that cannot fit)
+  is replaced by a notice that says the key did not answer.
+-------------------------------------------------------------------
 Mon Dec 14 22:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.40: in the Computer card a value is no longer cut ("6,9 GB of 15,7 GB"):
