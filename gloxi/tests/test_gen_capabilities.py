@@ -43,8 +43,7 @@ def load_tool():
     return module
 
 
-# The tool reads Sandro's manifests: not in the RPM build, where only Gloxi's own
-# sources are (the same way the tests of vilna_mcp_* modules skip).
+# The tool reads Sandro's manifests; the RPM build of Gloxi has no sandro package.
 pytest.importorskip("sandro")
 gc = load_tool()
 
