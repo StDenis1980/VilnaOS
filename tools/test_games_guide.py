@@ -5,7 +5,7 @@
 The three files must say the same thing (headings, commands, sources), every
 section must link to where its statements can be checked, nothing may promise
 speed or name a price, and what the guide says about the Vilna image must stay
-true of the image files (Vulkan drivers and steam-devices in, GameMode, 32-bit
+true of the image files (Vulkan drivers in and steam-devices only in the games set, GameMode, 32-bit
 libraries and the closed NVIDIA driver out). Nothing here uses the network.
 
 Run: python3 tools/test_games_guide.py

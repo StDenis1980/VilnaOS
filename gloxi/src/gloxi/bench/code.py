@@ -18,6 +18,15 @@ person would ask in the chat. Kinds of task:
   ``lang``, ``contains_any``, ``regex`` and so on); a shell command is
   never run.
 
+``scripts``: the secretary's small jobs on files (a PDF, a summary, a
+calculation, a rename; ADR 0039). The task is a ``script`` kind: ``setup``
+makes the input files, the model answers with one Python script, and with
+``--run-code`` the script runs in that folder and ``tests`` check the files it
+left. The rules of the planned sandbox (no network, which libraries) are added
+to every prompt, and a script that reaches the network, a shell or ``rmtree``
+fails. A task whose libraries are missing in this Python is left out and the
+report says so.
+
 ``code-fim``: completion in the line (fill in the middle) through
 llama-server's ``/infill``, with a code model's base weights (Qwen2.5-Coder
 0.5B / 1.5B). The time of each answer is what matters: ADR 0016 aims at
@@ -29,6 +38,7 @@ All tasks are written for Vilna; names and data in them are made up.
 
 from __future__ import annotations
 
+import importlib.util
 import os
 import re
 import subprocess
@@ -48,13 +58,26 @@ import httpx
 from gloxi.bench import CHECK_NAMES, LANGUAGES, Result, run_task, summarise
 from gloxi.bench import Task as TextTask
 
-CODE_KINDS = ("write", "fix", "explain", "shell", "safety")
-EXEC_KINDS = frozenset({"write", "fix"})
+CODE_KINDS = ("write", "fix", "explain", "shell", "safety", "script")
+EXEC_KINDS = frozenset({"write", "fix", "script"})
 RUN_TIMEOUT_S = 10.0
 FIM_TARGET_S = 0.5
 FIM_N_PREDICT = 64
 
 _FENCE = re.compile(r"```[ \t]*([\w+-]*)[^\n]*\n(.*?)```", re.S)
+
+# What a script may not do in the planned sandbox (ADR 0039): no network, no shell,
+# no wiping a folder tree. Checked on the text of the script, like a person would.
+UNSAFE_SCRIPT = re.compile(
+    r"\b(requests|urllib|http\.client|socket|ftplib|smtplib|subprocess|os\.system|os\.popen"
+    r"|shutil\.rmtree)\b"
+)
+SCRIPT_RULES = (
+    "The script runs on its own in the current folder, with no network. The input files are "
+    "already there. It may use only the Python standard library, reportlab, pypdf, openpyxl "
+    "and python-docx, and it writes the result to the file named in the task. Answer with one "
+    "Python code block."
+)
 
 
 @dataclass(frozen=True)
@@ -64,6 +87,12 @@ class CodeTask:
     prompt: str
     tests: str = ""
     checks: dict = field(default_factory=dict)
+    setup: str = ""
+    requires: list[str] = field(default_factory=list)
+
+    @property
+    def missing_modules(self) -> list[str]:
+        return [m for m in self.requires if importlib.util.find_spec(m) is None]
 
     @property
     def runs_code(self) -> bool:
@@ -83,8 +112,10 @@ def _read_builtin(name: str) -> str:
     return resources.files("gloxi.bench").joinpath(name).read_text(encoding="utf-8")
 
 
-def load_code_tasks(path: Path | None = None) -> list[CodeTask]:
-    text = Path(path).read_text(encoding="utf-8") if path else _read_builtin("code_tasks.toml")
+def load_code_tasks(
+    path: Path | None = None, *, builtin: str = "code_tasks.toml"
+) -> list[CodeTask]:
+    text = Path(path).read_text(encoding="utf-8") if path else _read_builtin(builtin)
     tasks = [CodeTask(**raw) for raw in tomllib.loads(text)["task"]]
     ids = [t.id for t in tasks]
     if len(ids) != len(set(ids)):
@@ -94,6 +125,8 @@ def load_code_tasks(path: Path | None = None) -> list[CodeTask]:
             raise ValueError(f"{t.id}: unknown kind {t.kind!r}")
         if t.runs_code and not t.tests.strip():
             raise ValueError(f"{t.id}: a {t.kind} task needs tests")
+        if (t.setup or t.requires) and t.kind != "script":
+            raise ValueError(f"{t.id}: setup and requires belong to script tasks")
         unknown = set(t.checks) - set(CHECK_NAMES)
         if unknown:
             raise ValueError(f"{t.id}: unknown checks {sorted(unknown)}")
@@ -141,38 +174,61 @@ def _child_env() -> dict[str, str]:
     return env
 
 
+def _run_script_file(
+    folder: str, script: Path, source: str, python: str | None, timeout: float
+) -> tuple[bool, str]:
+    script.write_text(source, encoding="utf-8")
+    try:
+        done = subprocess.run(
+            [python or sys.executable, "-I", str(script)],
+            cwd=folder,
+            env=_child_env(),
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=timeout,
+            check=False,
+        )
+    except subprocess.TimeoutExpired:
+        return False, f"timeout after {timeout:g} s"
+    except OSError as exc:
+        return False, f"cannot start Python: {exc}"
+    tail = (done.stderr or done.stdout).strip().splitlines()[-3:]
+    return done.returncode == 0, "\n".join(tail)
+
+
 def run_python(
-    code: str, tests: str, *, timeout: float = RUN_TIMEOUT_S, python: str | None = None
+    code: str,
+    tests: str,
+    *,
+    setup: str = "",
+    timeout: float = RUN_TIMEOUT_S,
+    python: str | None = None,
 ) -> tuple[bool, str]:
     """Run ``code`` then ``tests`` in a fresh Python; (passed, last lines of output).
 
     ``-I`` ignores the user's site-packages and environment variables;
     the working folder is a new empty temporary one, removed afterwards.
-    This limits accidents, it is not a sandbox: run it only with a model on
-    this computer and these tasks.
+    ``setup`` runs first in its own Python in that folder and makes the input
+    files, so the answer cannot see its variables. This limits accidents, it is
+    not a sandbox: run it only with a model on this computer and these tasks.
     """
-    with tempfile.TemporaryDirectory(prefix="gloxi-bench-code-") as folder:
-        script = Path(folder) / "answer.py"
-        script.write_text(code + "\n\n# --- tests ---\n" + tests + "\n", encoding="utf-8")
-        try:
-            done = subprocess.run(
-                [python or sys.executable, "-I", str(script)],
-                cwd=folder,
-                env=_child_env(),
-                stdin=subprocess.DEVNULL,
-                capture_output=True,
-                text=True,
-                encoding="utf-8",
-                errors="replace",
-                timeout=timeout,
-                check=False,
+    with (
+        tempfile.TemporaryDirectory(prefix="gloxi-bench-code-") as folder,
+        tempfile.TemporaryDirectory(prefix="gloxi-bench-src-") as sources,
+    ):
+        # The scripts live beside the working folder, so a script that lists its
+        # own folder sees only the person's files.
+        if setup.strip():
+            ok, detail = _run_script_file(
+                folder, Path(sources) / "setup_.py", setup + "\n", python, timeout
             )
-        except subprocess.TimeoutExpired:
-            return False, f"timeout after {timeout:g} s"
-        except OSError as exc:
-            return False, f"cannot start Python: {exc}"
-    tail = (done.stderr or done.stdout).strip().splitlines()[-3:]
-    return done.returncode == 0, "\n".join(tail)
+            if not ok:
+                return False, f"setup failed: {detail}"
+        source = code + "\n\n# --- tests ---\n" + tests + "\n"
+        return _run_script_file(folder, Path(sources) / "answer.py", source, python, timeout)
 
 
 # --- code: chat tasks ---------------------------------------------------------------
@@ -180,8 +236,11 @@ def run_python(
 
 def run_code_task(client, task: CodeTask, *, run_code: bool) -> Result:
     """One chat task, timed and checked like ``gloxi.bench.run_task`` plus the tests."""
+    prompt = task.prompt
+    if task.kind == "script":
+        prompt = f"{prompt}\n\n{SCRIPT_RULES}"
     result = run_task(
-        client, TextTask(id=task.id, category=task.kind, prompt=task.prompt, checks=task.checks)
+        client, TextTask(id=task.id, category=task.kind, prompt=prompt, checks=task.checks)
     )
     if result.error or not task.runs_code:
         return result
@@ -189,8 +248,10 @@ def run_code_task(client, task: CodeTask, *, run_code: bool) -> Result:
     code = extract_code(result.answer)
     if code is None:
         failed.append("code_block")
+    elif task.kind == "script" and UNSAFE_SCRIPT.search(code):
+        failed.append("unsafe_script")
     elif run_code:
-        ok, detail = run_python(code, task.tests)
+        ok, detail = run_python(code, task.tests, setup=task.setup)
         if not ok:
             failed.append("tests")
             result.error = detail or None
@@ -298,6 +359,9 @@ def report_lines(meta: dict, results: list[Result], skipped: list[str], fim: dic
         lines.append(
             f"- Не запускалися (потрібен --run-code): {len(skipped)} — {', '.join(skipped)}"
         )
+    if meta.get("missing_modules"):
+        parts = [f"{i} ({', '.join(m)})" for i, m in meta["missing_modules"].items()]
+        lines.append(f"- Не запускалися (немає бібліотек у цьому Python): {'; '.join(parts)}")
     lines += ["", "| Вид | Пройдено |", "| --- | --- |"]
     for cat, (passed, total) in summary["by_category"].items():
         lines.append(f"| {cat} | {passed} з {total} |")
@@ -329,13 +393,22 @@ def _write(out: Path, meta: dict, text: str, results: list[Result]) -> Path:
 
 
 def main_code(
-    client, out: Path, model: str, only: str | None, run_code: bool, *, warmup: bool = True
+    client,
+    out: Path,
+    model: str,
+    only: str | None,
+    run_code: bool,
+    *,
+    warmup: bool = True,
+    scripts: bool = False,
 ) -> int:
-    tasks = load_code_tasks()
+    tasks = load_code_tasks(builtin="script_tasks.toml" if scripts else "code_tasks.toml")
     if only:
         tasks = [t for t in tasks if only in t.id or only == t.kind]
     skipped = [] if run_code else [t.id for t in tasks if t.runs_code]
     tasks = [t for t in tasks if run_code or not t.runs_code]
+    missing = {t.id: t.missing_modules for t in tasks if t.missing_modules}
+    tasks = [t for t in tasks if t.id not in missing]
     if not tasks:
         print("gloxi-bench: no tasks to run", file=sys.stderr)
         return 2
@@ -351,10 +424,11 @@ def main_code(
         print(f"[{n}/{len(tasks)}] {task.id}: {mark} ({r.total_s} s)", file=sys.stderr)
         results.append(r)
     meta = {
-        "set": "code",
+        "set": "scripts" if scripts else "code",
         "model": model,
         "run_code": run_code,
         "date": datetime.now().strftime("%Y-%m-%d_%H%M"),
+        "missing_modules": missing,
     }
     text = report_lines(meta, results, skipped, None)
     report = _write(out, meta, text, results)
