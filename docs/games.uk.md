@@ -58,7 +58,7 @@ flatpak list --runtime --columns=application,branch | grep -i GL
 
 ## 4. Контролери й правила udev
 
-Більшості контролерів потрібні правила udev у самій системі; Flatpak Steam не може їх поставити, і Flathub радить пакет `steam-devices` дистрибутива ([вікі Flatpak Steam](https://github.com/flathub/com.valvesoftware.Steam/wiki)). `steam-devices` є в образі Вільної, як і в Aeon ([patterns-vilna.spec](../obs/packages/patterns-vilna/patterns-vilna.spec), [склад образу, розділ 5](../image/docs/composition.md)). Перевірити, що правила на місці:
+Більшості контролерів потрібні правила udev у самій системі; Flatpak Steam не може їх поставити, і Flathub радить пакет `steam-devices` дистрибутива ([вікі Flatpak Steam](https://github.com/flathub/com.valvesoftware.Steam/wiki)). Вільна за замовчуванням не ставить `steam-devices`: його правила змінюють, кому дозволено пристрої введення, а образ лишає їх лише root ([склад образу, розділ 5](../image/docs/composition.md)). Якщо граєте з контролером, поставте набір «Ігри»: `transactional-update pkg install patterns-vilna-games`, потім перезавантажтеся. Перевірити, що правила на місці:
 
 ```sh
 ls /usr/lib/udev/rules.d/ | grep -i steam

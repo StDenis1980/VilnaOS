@@ -5,7 +5,7 @@
 The three files must say the same thing (headings, commands, sources), every
 section must link to where its statements can be checked, nothing may promise
 speed or name a price, and what the guide says about the Vilna image must stay
-true of the image files (Vulkan drivers and steam-devices in, GameMode, 32-bit
+true of the image files (Vulkan drivers in and steam-devices only in the games set, GameMode, 32-bit
 libraries and the closed NVIDIA driver out). Nothing here uses the network.
 
 Run: python3 tools/test_games_guide.py
@@ -158,12 +158,13 @@ class TrueOfTheImage(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls) -> None:
-        spec = PATTERNS.read_text(encoding="utf-8")
+        spec = PATTERNS.read_text(encoding="utf-8").split("%package games")[0]  # the image
         cls.requires = set(re.findall(r"^(?:Requires|Recommends):\s*(\S+)", spec, re.MULTILINE))
 
-    def test_vulkan_drivers_and_steam_devices_are_in(self) -> None:
-        for name in ("libvulkan_intel", "libvulkan_radeon", "libvulkan_nouveau", "steam-devices"):
+    def test_vulkan_drivers_are_in_and_steam_devices_is_not(self) -> None:
+        for name in ("libvulkan_intel", "libvulkan_radeon", "libvulkan_nouveau"):
             self.assertIn(name, self.requires)
+        self.assertNotIn("steam-devices", self.requires)
 
     def test_gamemode_32_bit_and_closed_nvidia_are_out(self) -> None:
         self.assertFalse({n for n in self.requires if "gamemode" in n.lower()})
