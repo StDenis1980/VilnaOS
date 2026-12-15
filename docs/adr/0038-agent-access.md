@@ -31,7 +31,7 @@
 ### 2. Архітектура
 
 ```
-Агент  ── stdio ──►  vilna-agent-bridge  ── /run/sandro/agents.sock ──►  sandrod (ворота агентів)
+Агент  ── stdio ──►  vilna-agent-bridge  ── /run/sandro-agents/agents.sock ──►  sandrod (ворота агентів)
                      (ретранслятор MCP)                                   │ реєстр агентів, origin=external
                                                                           ▼
                                             той самий конвеєр: маніфест → Keros → R0–R4 → підтвердження → Mitos → інструмент

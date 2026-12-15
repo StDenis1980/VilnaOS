@@ -112,6 +112,22 @@ NOT_A_CHECK: dict[str, str] = {
         "which CI does not have; tools/test_agent_hostile_replay.py runs it in ci.yml against "
         "fake bridges and a fake gate"
     ),
+    "tools/agent_client_config.py": (
+        "it only prints the MCP client configuration for vilna-agent-bridge (ADR 0038) for a "
+        "person to paste; tools/test_agent_client_config.py tests every format in ci.yml"
+    ),
+    "tools/alpha_gonogo.py": (
+        "it reports the alpha go/no-go state (issue #505) and exits 1 until every criterion is "
+        "ready, which is the truth today; tools/test_alpha_gonogo.py runs it in ci.yml"
+    ),
+    "tools/feedback_triage.py": (
+        "it sorts a folder of tester reports on a maintainer's machine; "
+        "tools/test_feedback_triage.py tests it in ci.yml"
+    ),
+    "tools/hw_report_aggregate.py": (
+        "it summarises hardware reports from tester machines, which the repository does not "
+        "hold; tools/test_hw_report_aggregate.py tests it in ci.yml"
+    ),
 }
 
 # Problems the repo already has today: (path from the repo root, rule). They are
