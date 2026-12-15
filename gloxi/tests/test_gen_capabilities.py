@@ -43,6 +43,9 @@ def load_tool():
     return module
 
 
+# The tool reads Sandro's manifests: not in the RPM build, where only Gloxi's own
+# sources are (the same way the tests of vilna_mcp_* modules skip).
+pytest.importorskip("sandro")
 gc = load_tool()
 
 # Answers a good model could give, made of one sentence per group (all made up).
