@@ -130,6 +130,25 @@ IMAGE_MODEL = ModelFile(
     licence="Apache-2.0",
 )
 
+# ADR 0016: inline suggestions in code editors (Gloxi for other programs). A base
+# model trained for filling in the middle, not a chat model. On an RTX 3060 (14.12)
+# 8 of 8 cases in every run, 0.05-0.09 s each; the 0.5B missed one. Downloaded only
+# when the person asks (gloxi apps code-model), and run only while [apps] is on.
+CODE_MODEL = ModelFile(
+    name="Qwen2.5-Coder 1.5B (Q8_0)",
+    filename="qwen2.5-coder-1.5b-q8_0.gguf",
+    url=(
+        "https://huggingface.co/ggml-org/Qwen2.5-Coder-1.5B-Q8_0-GGUF/resolve/main/"
+        "qwen2.5-coder-1.5b-q8_0.gguf"
+    ),
+    sha256="29871c94d15727a6e243f79a37113d4ae625a6215b5e800bf41a23af2da32832",
+    size=1_646_573_056,
+    source=N_("ggml-org (llama.cpp) on Hugging Face"),
+    licence="Apache-2.0",
+)
+# The code model's own server, beside the chat model's 8080.
+CODE_URL = "http://127.0.0.1:8867/v1"
+
 MODELS = (DEFAULT_MODEL, LARGE_MODEL, GPU_MODEL, BEST_MODEL)
 # The model Gloxi starts when several are present: the best first.
 START_ORDER = (BEST_MODEL, GPU_MODEL, LARGE_MODEL, DEFAULT_MODEL)
@@ -158,6 +177,9 @@ SERVER_ARGS = (
     "--chat-template-kwargs",
     '{"enable_thinking":false}',
 )
+# Inline suggestions read the code around the cursor: a short context is enough and
+# keeps the answer fast. No chat template: the editor sends the code itself.
+CODE_SERVER_ARGS = ("--ctx-size", "2048")
 
 
 class EngineError(Exception):
@@ -173,7 +195,7 @@ def model_name(path: Path | str | None) -> str:
     if path is None:
         return _("the model")
     filename = Path(path).name
-    return next((m.name for m in MODELS if m.filename == filename), filename)
+    return next((m.name for m in (*MODELS, CODE_MODEL) if m.filename == filename), filename)
 
 
 def models_dir(env: dict[str, str] | None = None) -> Path:
@@ -358,7 +380,7 @@ def recheck(model: ModelFile, dest_dir: Path) -> bool:
 
 def recheck_models(dest_dir: Path, models: tuple[ModelFile, ...] | None = None) -> None:
     """The background check: every model that is due is hashed again."""
-    for model in MODELS if models is None else models:
+    for model in (*MODELS, CODE_MODEL) if models is None else models:
         if recheck_due(model, dest_dir):
             recheck(model, dest_dir)
 
@@ -391,7 +413,9 @@ def listening(url: str, client: httpx.Client | None = None, timeout: float = 2.0
 class Engine:
     """A ``llama-server`` child process on 127.0.0.1, stopped with Gloxi."""
 
-    def __init__(self, binary: str, model_path: Path, url: str) -> None:
+    def __init__(
+        self, binary: str, model_path: Path, url: str, *, args: tuple[str, ...] = SERVER_ARGS
+    ) -> None:
         host, port = _host_port(url)
         if host not in ("127.0.0.1", "localhost"):
             raise EngineError("Gloxi starts the model only on 127.0.0.1")
@@ -403,7 +427,7 @@ class Engine:
             "127.0.0.1",
             "--port",
             str(port),
-            *SERVER_ARGS,
+            *args,
         ]
         self.url = url
         self._proc: subprocess.Popen | None = None

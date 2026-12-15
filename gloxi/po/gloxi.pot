@@ -704,6 +704,10 @@ msgid "Qwen (Alibaba Cloud) on Hugging Face"
 msgstr ""
 
 #: src/gloxi/engine.py
+msgid "ggml-org (llama.cpp) on Hugging Face"
+msgstr ""
+
+#: src/gloxi/engine.py
 msgid "the model"
 msgstr ""
 

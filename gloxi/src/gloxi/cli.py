@@ -288,15 +288,57 @@ def build_parser() -> argparse.ArgumentParser:
     apps = sub.add_parser(
         "apps", help=_("keys of programs, such as code editors, that may use Gloxi")
     )
-    apps.add_argument("action", choices=("list", "add", "revoke"))
+    apps.add_argument("action", choices=("list", "add", "revoke", "code-model"))
     apps.add_argument("name", nargs="*", help=_("the program, for example VS Code"))
+    apps.add_argument(
+        "--yes", action="store_true", help="code-model: do not ask before downloading"
+    )
     return parser
 
 
-def _apps(action: str, name: str) -> int:
+def _code_model(assume_yes: bool) -> int:
+    """The person asks for the code model for inline suggestions; say what it is, then fetch."""
+    from gloxi.check import free_space
+    from gloxi.engine import CODE_MODEL, EngineError, download, human_size, models_dir, verified
+
+    folder = models_dir()
+    if verified(CODE_MODEL, folder) is not None:
+        print(f"{CODE_MODEL.name} is already here: {folder}")
+        return 0
+    print(
+        f"Code model for inline suggestions: {CODE_MODEL.name}, {human_size(CODE_MODEL.size)}, "
+        f"from {_(CODE_MODEL.source)}, licence {CODE_MODEL.licence}. It will be kept in {folder}."
+    )
+    eta = netspeed.eta_for(folder, CODE_MODEL.size)
+    if eta:
+        print(eta)
+    free = free_space(folder)
+    if free is not None and free < CODE_MODEL.size * 1.1:
+        print(f"Not enough free space: {human_size(free)}.", file=sys.stderr)
+        return 1
+    if not assume_yes and (not sys.stdin.isatty() or input("Download it? [y/N] ").lower() != "y"):
+        return 1
+    try:
+        download(
+            CODE_MODEL,
+            folder,
+            progress=lambda done, total: print(
+                f"\r{human_size(done)} / {human_size(total)}", end="", file=sys.stderr
+            ),
+        )
+    except EngineError as exc:
+        print(f"\ngloxi: {exc}", file=sys.stderr)
+        return 1
+    print("\nDone. Gloxi starts it with [apps] enabled = true, the next time it starts.")
+    return 0
+
+
+def _apps(action: str, name: str, assume_yes: bool = False) -> int:
     """``gloxi apps``: give a program its own key, list the programs, take a key back."""
     from gloxi.appkeys import AppKeyError, KeyStore
 
+    if action == "code-model":
+        return _code_model(assume_yes)
     store = KeyStore()
     try:
         if action == "list":
@@ -596,7 +638,7 @@ def main(argv: list[str] | None = None) -> int:
 
         return voice_cli.main(args.action, args.text, args.lang)
     if args.command == "apps":
-        return _apps(args.action, " ".join(args.name))
+        return _apps(args.action, " ".join(args.name), args.yes)
     try:
         settings = _settings(args)
     except ConfigError as exc:

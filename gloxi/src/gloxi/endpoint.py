@@ -10,9 +10,10 @@ OpenAI-compatible server. They get Gloxi's, not llama-server itself:
   are no CORS headers, so a browser stops the request before it leaves.
 - The model on this computer only. The cloud for other programs needs the
   privacy gateway's code mode first (ADR 0016, point 2), so it is not offered.
-- Inline suggestions (``/v1/completions``, ``/infill``) go to the code model's
-  server (``[apps] fim_url``); without one they are refused, not sent to the
-  chat model, which is not trained for them and is slow.
+- Inline suggestions (``/v1/completions``, ``/infill``) go to the code model:
+  Gloxi starts its own server for it if the person downloaded it (``gloxi apps
+  code-model``), or uses ``[apps] fim_url``. Without one they are refused, not
+  sent to the chat model, which is not trained for them and is slow.
 - One line per request in the log: program, path, status. Never the code.
 """
 
@@ -39,8 +40,11 @@ FIM_MODEL_ID = "gloxi-code"
 _DROPPED = ("id_slot",)
 
 FIM_MISSING = (
-    "Inline suggestions need Gloxi's code model, and it is not set up on this computer yet."
+    "Inline suggestions need Gloxi's code model, and it is not set up on this computer yet. "
+    "Download it with: gloxi apps code-model"
 )
+FIM_STARTING = "Gloxi's code model is still starting. Try again in a moment."
+FIM_FAILED = "Gloxi's code model could not start."
 
 
 def _log(line: str) -> None:
@@ -63,9 +67,17 @@ class Upstreams:
         self.chat_url = chat_url.rstrip("/")
         self.chat_model = chat_model
         self.chat_headers = localkey.headers_for(self.chat_url, chat_key)
-        self.fim_url = fim_url.rstrip("/")
-        self.fim_headers = localkey.headers_for(self.fim_url) if self.fim_url else {}
+        self.fim_url = ""
+        self.fim_headers: dict[str, str] = {}
+        # Why there is no code model yet: shown to the program instead of a suggestion.
+        self.fim_problem = FIM_MISSING
+        if fim_url:
+            self.use_fim(fim_url)
         self.http = httpx.Client(timeout=httpx.Timeout(timeout, connect=5.0), transport=transport)
+
+    def use_fim(self, url: str) -> None:
+        self.fim_headers = localkey.headers_for(url.rstrip("/"))
+        self.fim_url = url.rstrip("/")
 
     def close(self) -> None:
         self.http.close()
@@ -189,7 +201,7 @@ def make_handler(store: KeyStore, upstreams: Upstreams) -> type[BaseHTTPRequestH
                 if data is None:
                     return
                 if not upstreams.fim_url:
-                    self._refuse(503, FIM_MISSING, app)
+                    self._refuse(503, upstreams.fim_problem, app)
                     return
                 data.pop("model", None)
                 target = (
@@ -252,6 +264,7 @@ class Endpoint:
         self, store: KeyStore, upstreams: Upstreams, port: int, *, host: str = HOST
     ) -> None:
         self.upstreams = upstreams
+        self.code_engine: Any = None
         self.server = ThreadingHTTPServer((host, port), make_handler(store, upstreams))
         self.server.daemon_threads = True
         self._thread = threading.Thread(target=self.server.serve_forever, daemon=True)
@@ -269,10 +282,54 @@ class Endpoint:
         self.server.shutdown()
         self.server.server_close()
         self.upstreams.close()
+        if self.code_engine is not None:
+            self.code_engine.stop()
+
+    def start_code_model(self, engine: Any) -> threading.Thread:
+        """Start the code model's server beside the endpoint; suggestions wait until it runs."""
+        self.code_engine = engine
+        self.upstreams.fim_problem = FIM_STARTING
+
+        def run() -> None:
+            try:
+                engine.start()
+            except Exception as exc:  # noqa: BLE001 - chat keeps working without it
+                self.upstreams.fim_problem = FIM_FAILED
+                _log(f"code model did not start: {exc}")
+                return
+            self.upstreams.use_fim(engine.url)
+            _log("code model ready")
+
+        thread = threading.Thread(target=run, daemon=True)
+        thread.start()
+        return thread
+
+
+def code_engine(env: dict[str, str] | None = None) -> Any:
+    """The code model's server, if the person downloaded the model and there is llama-server."""
+    from gloxi.engine import (
+        CODE_MODEL,
+        CODE_SERVER_ARGS,
+        CODE_URL,
+        Engine,
+        models_dir,
+        server_binary,
+        verified,
+    )
+
+    binary = server_binary()
+    path = verified(CODE_MODEL, models_dir(env))
+    if binary is None or path is None:
+        return None
+    return Engine(binary, path, CODE_URL, args=CODE_SERVER_ARGS)
 
 
 def start_from_settings(
-    settings: Any, *, store: KeyStore | None = None, report: Callable[[str], None] = _log
+    settings: Any,
+    *,
+    store: KeyStore | None = None,
+    report: Callable[[str], None] = _log,
+    find_code_engine: Callable[[], Any] | None = None,
 ) -> Endpoint | None:
     """Start Gloxi for other programs if the person turned it on; never stop Gloxi itself."""
     if not getattr(settings, "apps_enabled", False):
@@ -284,8 +341,13 @@ def start_from_settings(
         fim_url=settings.apps_fim_url,
     )
     try:
-        return Endpoint(store or KeyStore(), upstreams, settings.apps_port).start()
+        started = Endpoint(store or KeyStore(), upstreams, settings.apps_port).start()
     except OSError as exc:
         upstreams.close()
         report(f"cannot listen on {HOST}:{settings.apps_port}: {exc}")
         return None
+    if not settings.apps_fim_url:
+        engine = (find_code_engine or code_engine)()
+        if engine is not None:
+            started.start_code_model(engine)
+    return started

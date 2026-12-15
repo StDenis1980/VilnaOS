@@ -5,6 +5,8 @@ from __future__ import annotations
 
 import json
 import stat
+import threading
+from pathlib import Path
 from types import SimpleNamespace
 
 import httpx
@@ -15,6 +17,7 @@ from gloxi import endpoint, localkey
 from gloxi.appkeys import AppKeyError, KeyStore
 from gloxi.cli import main as cli_main
 from gloxi.config import ConfigError, load_settings
+from gloxi.engine import CODE_URL
 
 
 class FimServer(FakeLlamaServer):
@@ -272,3 +275,76 @@ def test_gloxi_apps_add_list_revoke(tmp_path, monkeypatch, capsys):
     assert "VS Code" in capsys.readouterr().out
     assert cli_main(["apps", "revoke", "VS Code"]) == 0
     assert cli_main(["apps", "revoke", "VS Code"]) == 1
+
+
+# -- the code model --------------------------------------------------------------------
+
+
+class FakeEngine:
+    url = "http://127.0.0.1:8867/v1"
+
+    def __init__(self, *, fail: bool = False) -> None:
+        self.go = threading.Event()
+        self.fail = fail
+        self.stopped = False
+
+    def start(self) -> None:
+        self.go.wait(5)
+        if self.fail:
+            raise RuntimeError("no memory")
+
+    def stop(self) -> None:
+        self.stopped = True
+
+
+def test_suggestions_wait_for_the_code_model_then_go_to_it(store, running):
+    key = store.add("VS Code")
+    ep, fake, client = running()
+    engine = FakeEngine()
+    thread = ep.start_code_model(engine)
+    r = client.post("/infill", json={"input_prefix": "def f("}, headers=auth(key))
+    assert r.status_code == 503
+    assert "starting" in r.json()["error"]["message"]
+    engine.go.set()
+    thread.join(5)
+    r = client.post("/infill", json={"input_prefix": "def f("}, headers=auth(key))
+    assert r.status_code == 200
+    assert fake.paths == ["/infill"]
+    ep.stop()
+    assert engine.stopped
+
+
+def test_a_code_model_that_fails_leaves_the_chat_working(store, running):
+    key = store.add("VS Code")
+    ep, fake, client = running()
+    engine = FakeEngine(fail=True)
+    engine.go.set()
+    ep.start_code_model(engine).join(5)
+    r = client.post("/v1/completions", json={"prompt": "x"}, headers=auth(key))
+    assert r.status_code == 503
+    assert "could not start" in r.json()["error"]["message"]
+    r = client.post("/v1/chat/completions", json={"messages": []}, headers=auth(key))
+    assert r.status_code == 200
+
+
+def test_the_code_model_runs_without_the_chat_template():
+    from gloxi.engine import CODE_SERVER_ARGS, SERVER_ARGS, Engine
+
+    code = Engine("/usr/bin/llama-server", Path("m.gguf"), CODE_URL, args=CODE_SERVER_ARGS)
+    chat = Engine("/usr/bin/llama-server", Path("m.gguf"), "http://127.0.0.1:8080/v1")
+    assert "--jinja" not in code.argv
+    assert "--jinja" in chat.argv and tuple(chat.argv[-len(SERVER_ARGS) :]) == SERVER_ARGS
+    assert code.argv[code.argv.index("--port") + 1] != chat.argv[chat.argv.index("--port") + 1]
+
+
+def test_the_code_model_is_never_downloaded_without_a_yes(tmp_path, monkeypatch, capsys):
+    from gloxi import engine
+
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path))
+    fetched = []
+    monkeypatch.setattr(engine, "download", lambda *a, **k: fetched.append(a))
+    monkeypatch.setattr("sys.stdin.isatty", lambda: False, raising=False)
+    assert cli_main(["apps", "code-model"]) == 1
+    assert fetched == []
+    out = capsys.readouterr().out
+    assert "Apache-2.0" in out and "1.5B" in out
