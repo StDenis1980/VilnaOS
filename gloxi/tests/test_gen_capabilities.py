@@ -43,6 +43,8 @@ def load_tool():
     return module
 
 
+# The tool reads Sandro's manifests; the RPM build of Gloxi has no sandro package.
+pytest.importorskip("sandro")
 gc = load_tool()
 
 # Answers a good model could give, made of one sentence per group (all made up).
