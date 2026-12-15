@@ -1,4 +1,11 @@
 -------------------------------------------------------------------
+Mon Dec 14 22:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.40: in the Computer card a value is no longer cut ("6,9 GB of 15,7 GB"):
+  the line under the name wraps and the name column takes what is left.
+  The button for the full monitor also finds GNOME System Monitor under its
+  older name gnome-system-monitor.desktop.
+-------------------------------------------------------------------
 Sun Dec 13 21:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.37: the Computer card has a button in its title that opens the full
