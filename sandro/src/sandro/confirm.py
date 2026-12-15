@@ -13,6 +13,7 @@ import contextlib
 import importlib.util
 import json
 import os
+import re
 import select
 import subprocess
 import sys
@@ -99,8 +100,18 @@ _LABELS = {
 def readable_resource(uri: str) -> str:
     """``file:///home/ola/%D0%97%D0%B2%D1%96%D1%82`` → ``/home/ola/Звіт``."""
     if uri.startswith("file://"):
-        return unquote(urlsplit(uri).path)
-    return uri
+        uri = unquote(urlsplit(uri).path)
+    return _without_portal_prefix(uri)
+
+
+# A folder or file the person gave a sandboxed Gloxi is seen at
+# /run/flatpak/doc/<id>/<name> (sandbox) or /run/user/<uid>/doc/<id>/<name>
+# (host). The prefix is plumbing; the person knows only <name>.
+_PORTAL_PREFIX = re.compile(r"^/run/(?:flatpak|user/\d+)/doc/[0-9A-Za-z_-]+/(?=[^/])")
+
+
+def _without_portal_prefix(path: str) -> str:
+    return _PORTAL_PREFIX.sub("", path, count=1)
 
 
 # The lines a tool's preview gives (`facts` of vilna-mcp-apps' describe,
