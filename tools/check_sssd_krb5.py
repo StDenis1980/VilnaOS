@@ -1144,6 +1144,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.lang is not None and args.lang not in LANGUAGES:
         print("error: --lang is not one of the supported languages", file=sys.stderr)
         return 2
+    if any("\0" in name for name in args.files):
+        print("error: a file name has a NUL character", file=sys.stderr)
+        return 2
     if len(args.files) > MAX_FILES:
         print(f"error: more than {MAX_FILES} files", file=sys.stderr)
         return 2
