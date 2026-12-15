@@ -1,4 +1,11 @@
 -------------------------------------------------------------------
+Tue Dec 15 19:40:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.42: the dock's icons stay visible in the light style on black or dark
+  wallpapers: the reference for the dark icons is now their darkest
+  strokes (the navy of the "Apps" button dots), not their body, and the
+  automatic glass may add up to 60 points instead of 40.
+-------------------------------------------------------------------
 Tue Dec 15 19:20:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.41: while the keyring is opened by the TPM key, GNOME's window "The
