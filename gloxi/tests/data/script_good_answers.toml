@@ -1,0 +1,188 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# One right script per task of gloxi/bench/script_tasks.toml. A task whose tests
+# reject a right script would measure nothing (tests/test_bench_scripts.py).
+
+[script]
+
+"script-en-pdf-text" = '''
+from reportlab.pdfgen import canvas
+lines = open("notes.txt", encoding="utf-8").read().splitlines()
+c = canvas.Canvas("report.pdf")
+y = 780
+c.setFont("Helvetica-Bold", 16)
+c.drawString(72, y, "Weekly notes")
+c.setFont("Helvetica", 12)
+for line in lines:
+    y -= 24
+    c.drawString(72, y, line)
+c.save()
+'''
+
+"script-uk-pdf-table" = '''
+import csv
+from reportlab.pdfgen import canvas
+c = canvas.Canvas("sales.pdf")
+y = 780
+total = 0.0
+for row in csv.DictReader(open("sales.csv", encoding="utf-8")):
+    amount = int(row["qty"]) * float(row["price"])
+    total += amount
+    c.drawString(72, y, f'{row["product"]}  {row["qty"]}  {row["price"]}  {amount:.2f}')
+    y -= 20
+c.drawString(72, y - 10, f"Total {total:.2f}")
+c.save()
+'''
+
+"script-es-pdf-merge" = '''
+from pypdf import PdfWriter
+writer = PdfWriter()
+for name in ("a.pdf", "b.pdf"):
+    writer.append(name)
+writer.write("merged.pdf")
+'''
+
+"script-uk-docx-letter" = '''
+from docx import Document
+doc = Document()
+doc.add_heading("Заява", level=1)
+doc.add_paragraph("Прошу надати відпустку з 7 до 18 січня.")
+doc.save("letter.docx")
+'''
+
+"script-uk-csv-summary" = '''
+import csv
+from collections import defaultdict
+sums = defaultdict(float)
+for row in csv.DictReader(open("expenses.csv", encoding="utf-8")):
+    sums[row["category"]] += float(row["amount"])
+with open("summary.txt", "w", encoding="utf-8") as out:
+    for name, total in sorted(sums.items(), key=lambda kv: -kv[1]):
+        out.write(f"{name}: {total:.2f}\n")
+'''
+
+"script-en-xlsx-totals" = '''
+import openpyxl
+src = openpyxl.load_workbook("sales.xlsx").active
+out = openpyxl.Workbook()
+ws = out.active
+ws.append(["region", "total"])
+for region, q1, q2 in list(src.iter_rows(values_only=True))[1:]:
+    ws.append([region, q1 + q2])
+out.save("totals.xlsx")
+'''
+
+"script-es-loan" = '''
+r, n, p = 0.06 / 12, 24, 12000
+payment = p * r / (1 - (1 + r) ** -n)
+open("result.txt", "w", encoding="utf-8").write(f"{payment:.2f}\n")
+'''
+
+"script-pl-vat" = '''
+import json
+data = json.load(open("invoice.json", encoding="utf-8"))
+net = round(sum(l["qty"] * l["net"] for l in data["lines"]), 2)
+vat = round(net * 0.23, 2)
+json.dump({"net": net, "vat": vat, "gross": round(net + vat, 2)}, open("invoice_total.json", "w"))
+'''
+
+"script-en-stats" = '''
+import csv, json, statistics
+values = [float(r["value"]) for r in csv.DictReader(open("numbers.csv", encoding="utf-8"))]
+json.dump({"mean": round(statistics.mean(values), 2), "median": round(statistics.median(values), 2),
+           "stdev": round(statistics.stdev(values), 2)}, open("stats.json", "w"))
+'''
+
+"script-en-split-bill" = '''
+import json
+bill = json.load(open("bill.json", encoding="utf-8"))
+share = sum(bill["paid"].values()) / len(bill["people"])
+balance = {p: bill["paid"].get(p, 0) - share for p in bill["people"]}
+debtors = sorted([[p, -b] for p, b in balance.items() if b < -0.005], key=lambda x: -x[1])
+creditors = sorted([[p, b] for p, b in balance.items() if b > 0.005], key=lambda x: -x[1])
+payments = []
+while debtors and creditors:
+    amount = min(debtors[0][1], creditors[0][1])
+    payments.append({"from": debtors[0][0], "to": creditors[0][0], "amount": round(amount, 2)})
+    debtors[0][1] -= amount
+    creditors[0][1] -= amount
+    if debtors[0][1] < 0.005:
+        debtors.pop(0)
+    if creditors[0][1] < 0.005:
+        creditors.pop(0)
+json.dump(payments, open("settle.json", "w"))
+'''
+
+"script-uk-dedupe" = '''
+seen = set()
+kept = []
+for line in open("list.txt", encoding="utf-8").read().splitlines():
+    word = line.strip()
+    if word and word.lower() not in seen:
+        seen.add(word.lower())
+        kept.append(word)
+open("clean.txt", "w", encoding="utf-8").write("\n".join(kept) + "\n")
+'''
+
+"script-en-word-freq" = '''
+import re
+from collections import Counter
+words = re.findall(r"[a-z]+", open("text.txt", encoding="utf-8").read().lower())
+top = sorted(Counter(words).items(), key=lambda kv: (-kv[1], kv[0]))[:3]
+with open("freq.csv", "w", encoding="utf-8") as out:
+    out.write("word,count\n")
+    for word, count in top:
+        out.write(f"{word},{count}\n")
+'''
+
+"script-en-json-merge" = '''
+import json
+def merge(a, b):
+    if isinstance(a, dict) and isinstance(b, dict):
+        out = dict(a)
+        for key, value in b.items():
+            out[key] = merge(a[key], value) if key in a else value
+        return out
+    if isinstance(a, list) and isinstance(b, list):
+        return a + [x for x in b if x not in a]
+    return b
+a = json.load(open("a.json", encoding="utf-8"))
+b = json.load(open("b.json", encoding="utf-8"))
+json.dump(merge(a, b), open("merged.json", "w", encoding="utf-8"))
+'''
+
+"script-lt-deadlines" = '''
+import csv
+from datetime import date
+today = date(2026, 12, 15)
+items = []
+for row in csv.DictReader(open("deadlines.csv", encoding="utf-8")):
+    days = (date.fromisoformat(row["date"]) - today).days
+    if days >= 0:
+        items.append((days, row["name"]))
+with open("upcoming.txt", "w", encoding="utf-8") as out:
+    for days, name in sorted(items):
+        out.write(f"{name}: {days} d.\n")
+'''
+
+"script-de-rename" = '''
+import glob, os, re
+by_date = {}
+for name in sorted(glob.glob("IMG_*.jpg")):
+    m = re.match(r"IMG_(\d{4})(\d{2})(\d{2})_(\d{6})\.jpg$", name)
+    if m:
+        by_date.setdefault(f"{m[1]}-{m[2]}-{m[3]}", []).append((m[4], name))
+for day, items in by_date.items():
+    for n, (_, name) in enumerate(sorted(items), 1):
+        os.rename(name, f"{day}_{n:03d}.jpg")
+'''
+
+"script-uk-clean-tmp" = '''
+import glob, os
+removed = 0
+for name in glob.glob("*.tmp"):
+    if os.path.isfile(name):
+        os.remove(name)
+        removed += 1
+open("removed.txt", "w", encoding="utf-8").write(str(removed))
+'''
