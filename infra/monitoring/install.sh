@@ -34,6 +34,7 @@ install -d -m 0700 /etc/vilna-monitoring
 [[ -e /etc/vilna-monitoring/gate.conf ]] || install -m 0600 /dev/null /etc/vilna-monitoring/gate.conf
 install -m 0644 "$HERE/monitor.caddy" /etc/caddy/sites/monitor.caddy
 install -m 0644 "$HERE/ntfy.caddy" /etc/caddy/sites/ntfy.caddy
+install -m 0644 "$HERE/status.caddy" /etc/caddy/sites/status.caddy
 
 systemctl daemon-reload
 systemctl enable --now vilna-ntfy.service vilna-kuma.service vilna-pulse.timer vilna-egress.timer vilna-gate.service vilna-digest.timer
