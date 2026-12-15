@@ -42,7 +42,9 @@ SECRET = secrets.token_hex(
     32
 ).encode()  # a new one every run; it exists only in memory and in temp files
 OTHER = secrets.token_hex(32).encode()
-FAKE = b"FAKE-test-secret-not-real-0123456789-abcdef"  # obviously fake
+FAKE = b"FAKE-test-secret-not-real-0123456789-abcdef"  # obviously fake, not hex
+PUBLIC = eb.public_key(SECRET)
+OTHER_PUBLIC = eb.public_key(OTHER)
 
 
 def policy_text(org: str = "example-org") -> bytes:
@@ -59,13 +61,19 @@ def profile_text(
     return f'version = 1\norg_id = "{org}"\nname = "{name}"\nrole = "{role}"\n'.encode()
 
 
-KEY = b"FAKE ORG PUBLIC KEY (made up for a test)\nabcdef0123456789\n"
+KEY = PUBLIC + b"\n"  # org.key is the public key of SECRET
 
 
 def build(
     version: int = 3, org: str = "example-org", secret: bytes = SECRET
 ) -> eb.Built:
-    return eb.build_bundle(profile_text(org), policy_text(org), KEY, version, secret)
+    return eb.build_bundle(
+        profile_text(org),
+        policy_text(org),
+        eb.public_key(secret) + b"\n",
+        version,
+        secret,
+    )
 
 
 # --- a tar archive written by hand, so that it can be wrong in ways tarfile will not write --------
@@ -119,7 +127,8 @@ def signed(tar: bytes, secret: bytes = SECRET) -> tuple[bytes, str]:
 
 
 def verify(tar: bytes, sig: str, secret: bytes = SECRET, **kw) -> eb.Verified:
-    return eb.verify_bundle(tar, sig, secret, **kw)
+    """Verify with the public key of `secret`, the way a workstation that trusts it would."""
+    return eb.verify_bundle(tar, sig, eb.public_key(secret), **kw)
 
 
 def codes(result) -> list[str]:
@@ -157,6 +166,7 @@ class Tmp(unittest.TestCase):
             "policy": self.write("policy.toml", policy_text(org)),
             "key": self.write("org.key", KEY),
             "secret": self.write("secret", SECRET + b"\n"),
+            "public": self.write("public", PUBLIC + b"\n", 0o644),
         }
 
     def cli_build(self, version: int = 3, org: str = "example-org") -> dict[str, str]:
@@ -216,7 +226,7 @@ class Switch(Tmp):
                 "--secret-file",
                 files["secret"],
             ],
-            ["verify", out, "--secret-file", files["secret"]],
+            ["verify", out, "--public-key-file", files["public"]],
         ]
         for argv in calls:
             for env in ({}, {eb.ENV_FLAG: "0"}):
@@ -267,28 +277,30 @@ class Switch(Tmp):
 
 
 class Secret(Tmp):
-    def test_weak_secrets_are_refused(self):
+    def test_only_a_64_character_hex_key_is_a_private_key(self):
         for bad in (
             b"",
             b"short",
-            b"a" * 31,
-            b"a" * 64,
-            b"ab" * 20,
+            b"a" * 63,
+            b"a1" * 33,
             b"x" * 5000,
-            b"has a space in it, long enough to pass 32",
+            b"A1" * 32,  # upper case
+            b"g1" * 32,  # not hex
+            b" " + b"a1" * 31 + b"b",
             b"caf\xc3\xa9" * 12,
-            b"tab\there" * 8,
+            b"0" * 64,  # too regular
+            b"ab" * 32,
         ):
             self.assertIsNotNone(eb.secret_problem(bad), bad[:20])
         self.assertIsNone(eb.secret_problem(SECRET))
-        self.assertIsNone(eb.secret_problem(FAKE))
+        self.assertIsNotNone(eb.secret_problem(FAKE))
 
-    def test_a_secret_of_31_different_characters_is_too_short_and_32_is_enough(self):
-        text = b"0123456789abcdefghijklmnopqrstuvwxyz"
-        self.assertIn("shorter", eb.secret_problem(text[:31]))
-        self.assertIsNone(eb.secret_problem(text[:32]))
-        self.assertIn("too regular", eb.secret_problem(b"abcdefghi" * 4))
-        self.assertIsNone(eb.secret_problem(b"abcdefghij" * 4))
+    def test_a_public_key_is_64_hex_characters_too(self):
+        self.assertIsNone(eb.public_problem(PUBLIC))
+        for bad in (b"", PUBLIC[:-1], PUBLIC + b"0", PUBLIC.upper(), b"g" * 64):
+            self.assertIsNotNone(eb.public_problem(bad), bad[:20])
+        self.assertEqual(eb.public_key(SECRET), PUBLIC)
+        self.assertNotEqual(PUBLIC, OTHER_PUBLIC)
 
     def test_a_secret_file_of_another_owner_is_refused(self):
         path = self.write("s", SECRET)
@@ -301,7 +313,7 @@ class Secret(Tmp):
         self.assertEqual(eb.read_secret_file(path), SECRET)
 
     def test_the_answer_never_contains_the_secret(self):
-        for bad in (b"a" * 64, b"ab" * 20, b"abcdefghij" * 2 + b" " * 15):
+        for bad in (b"0" * 64, b"ab" * 32, b"A1" * 32):
             self.assertNotIn(bad.decode(), eb.secret_problem(bad))
 
     def test_a_secret_file_is_read_and_its_newline_dropped(self):
@@ -350,24 +362,35 @@ class Secret(Tmp):
         ]
         if HAVE_D174:
             self.assertEqual(run(args, env)[0], 0)
-            self.assertEqual(run(["verify", out], env)[0], 0)
-            # the file is used before the environment: a wrong file means a refusal, whatever the variable holds
-            wrong = self.write("wrong", OTHER)
-            self.assertEqual(run(["verify", out, "--secret-file", wrong], env)[0], 1)
+            envp = {**ON, eb.ENV_PUBLIC: PUBLIC.decode()}
+            self.assertEqual(run(["verify", out], envp)[0], 0)
+            # the file is used before the environment: a wrong key file means a refusal
+            wrong = self.write("wrong", OTHER_PUBLIC + b"\n")
+            self.assertEqual(
+                run(["verify", out, "--public-key-file", wrong], envp)[0], 1
+            )
 
     def test_no_secret_at_all_is_exit_2(self):
         files = self.inputs()
         code, _, err = run(
-            ["verify", files["profile"], "--secret-file", str(self.dir / "none")], ON
+            ["verify", files["profile"], "--public-key-file", str(self.dir / "none")],
+            ON,
         )
         self.assertEqual(code, 2)
         code, _, err = run(["verify", files["profile"]], ON)
+        self.assertEqual((code, "VILNA_ENROLL_SECRET" in err), (2, False))
+        self.assertIn("VILNA_ENROLL_PUBLIC_KEY", err)
+        code, _, err = run(["build", "--profile", "p", "--policy", "q", "--bundle-version", "1", "--out", "o"], ON)
         self.assertEqual((code, "VILNA_ENROLL_SECRET" in err), (2, True))
 
     def test_a_weak_environment_secret_is_exit_2(self):
-        code, _, err = run(["verify", "x"], {**ON, eb.ENV_SECRET: "tooshort"})
-        self.assertEqual(code, 2)
-        self.assertNotIn("tooshort", err)
+        for argv, name in (
+            (["verify", "x"], eb.ENV_PUBLIC),
+            (["build", "--profile", "p", "--policy", "q", "--bundle-version", "1", "--out", "o"], eb.ENV_SECRET),
+        ):
+            code, _, err = run(argv, {**ON, name: "tooshort"})
+            self.assertEqual(code, 2)
+            self.assertNotIn("tooshort", err)
 
     def test_there_is_no_way_to_give_the_secret_on_the_command_line(self):
         for argv in (
@@ -383,6 +406,92 @@ class Secret(Tmp):
             self.assertNotIn(SECRET.decode(), err.getvalue())
             if "--secret-file" not in argv:
                 self.assertIn("never given as an argument", err.getvalue())
+
+    def test_genkey_writes_the_public_key_next_to_it_and_it_works_end_to_end(self):
+        path = str(self.dir / "org")
+        code, out, err = run(["genkey", "--out", path], ON)
+        self.assertEqual(code, 0, err)
+        private = Path(path).read_text().strip().encode()
+        public = Path(path + ".pub").read_text()
+        self.assertEqual(public, eb.public_key(private).decode() + "\n")
+        self.assertNotIn(private.decode(), out + err)
+        self.assertIn(path + ".pub", out)
+        if HAVE_D174:
+            files = self.inputs()
+            tar = str(self.dir / "e.tar")
+            built = run(
+                [
+                    "build",
+                    "--profile",
+                    files["profile"],
+                    "--policy",
+                    files["policy"],
+                    "--bundle-version",
+                    "2",
+                    "--out",
+                    tar,
+                    "--secret-file",
+                    path,
+                ],
+                ON,
+            )
+            self.assertEqual(built[0], 0, built[2])
+            ok = run(["verify", tar, "--public-key-file", path + ".pub"], ON)
+            self.assertEqual(ok[0], 0, ok[2])
+            # the private key given as a public key, and another organisation's key, do not verify
+            self.assertEqual(run(["verify", tar, "--public-key-file", path], ON)[0], 1)
+            other = run(["verify", tar, "--public-key-file", files["public"]], ON)
+            self.assertEqual(other[0], 1)
+
+    def test_gensalt_and_build_with_the_salt(self):
+        salt_path = str(self.dir / "salt")
+        code, out, err = run(["gensalt", "--out", salt_path], ON)
+        self.assertEqual(code, 0, err)
+        text = Path(salt_path).read_text()
+        self.assertRegex(text, r"^[0-9a-f]{64}\n$")
+        self.assertNotIn(text.strip(), out + err)
+        self.assertEqual(stat.S_IMODE(os.stat(salt_path).st_mode), 0o600)
+        self.assertEqual(run(["gensalt", "--out", salt_path], ON)[0], 2)  # never overwrites
+        if HAVE_D174:
+            files = self.inputs()
+            tar = str(self.dir / "s.tar")
+            args = [
+                "build",
+                "--profile",
+                files["profile"],
+                "--policy",
+                files["policy"],
+                "--bundle-version",
+                "1",
+                "--out",
+                tar,
+                "--secret-file",
+                files["secret"],
+                "--org-salt-file",
+                salt_path,
+            ]
+            self.assertEqual(run(args, ON)[0], 0)
+            result = eb.verify_bundle(
+                Path(tar).read_bytes(), Path(tar + ".sig").read_bytes(), PUBLIC
+            )
+            self.assertEqual(result.bundle.org_salt, text.strip())
+
+    def test_genkey_leaves_nothing_behind_when_the_public_file_cannot_be_made(self):
+        path = self.dir / "org"
+        (self.dir / "org.pub").write_text("in the way")
+        self.assertEqual(run(["genkey", "--out", str(path)], ON)[0], 2)
+        self.assertFalse(path.exists())
+
+    def test_without_the_ed25519_module_every_command_refuses(self):
+        with mock.patch.object(eb, "vilna_ed25519", None):
+            self.assertEqual(
+                codes(eb.verify_bundle(b"", "", PUBLIC)), ["dependency"]
+            )
+            self.assertEqual(
+                [p.code for p in eb.build_bundle(b"", b"", KEY, 1, SECRET).problems],
+                ["dependency"],
+            )
+            self.assertEqual(run(["genkey", "--out", str(self.dir / "x")], ON)[0], 2)
 
     def test_genkey_writes_a_random_private_file_and_never_overwrites(self):
         path = str(self.dir / "new")
@@ -489,9 +598,6 @@ class Build(Tmp):
             )
 
     def test_org_key_faults(self):
-        private = (
-            "-----BEGIN " + "OPENSSH PRIVATE " + "KEY-----\nzzzz\n"
-        )  # written in two pieces: it is not a real key
         cases = [
             b"",
             b"   \n",
@@ -499,23 +605,49 @@ class Build(Tmp):
             b"has a nul\x00",
             b"a\x1b[31mred",
             ("x" * 8193).encode(),
-            private.encode(),
-            b"private_key = 1",
-            b"my Private-Key",
+            b"FAKE ORG PUBLIC KEY",
+            PUBLIC[:-1] + b"\n",
+            PUBLIC + b"0\n",
+            PUBLIC.upper() + b"\n",
+            PUBLIC + b"\n\n",
+            OTHER_PUBLIC + b"\n",  # a public key, but not the one of this private key
         ]
         for data in cases:
             self.assertFalse(
                 eb.build_bundle(profile_text(), policy_text(), data, 1, SECRET).ok,
                 data[:20],
             )
-        for good in (
-            b"FAKE ORG PUBLIC KEY",
-            "ключ організації\nline2\n".encode(),
-            b"x" * 8192,
-        ):
+        for good in (PUBLIC, PUBLIC + b"\n"):
             self.assertTrue(
                 eb.build_bundle(profile_text(), policy_text(), good, 1, SECRET).ok
             )
+
+    def test_the_org_key_in_a_bundle_is_the_public_key_of_the_signer(self):
+        built = build()
+        self.assertEqual(built.bundle.files["org.key"], PUBLIC + b"\n")
+        other = eb.verify_bundle(built.tar, built.sig, OTHER_PUBLIC)
+        self.assertEqual(codes(other), ["signature"])
+
+    def test_the_organisation_salt_is_optional_and_comes_back_from_verify(self):
+        salt = secrets.token_hex(32).encode()
+        without = build()
+        self.assertIsNone(verify(without.tar, without.sig).bundle.org_salt)
+        built = eb.build_bundle(
+            profile_text(), policy_text(), KEY, 3, SECRET, org_salt=salt
+        )
+        self.assertTrue(built.ok, built.problems)
+        self.assertEqual(verify(built.tar, built.sig).bundle.org_salt, salt.decode())
+        self.assertIn(b"org_salt", verify(built.tar, built.sig).bundle.files["manifest.toml"])
+        self.assertNotEqual(built.tar, without.tar)
+
+    def test_a_bad_salt_is_refused_when_building_and_in_a_signed_manifest(self):
+        for bad in (b"", b"abc", b"a1" * 33, b"A1" * 32, b"0" * 64, b"g1" * 32, "é".encode()):
+            built = eb.build_bundle(
+                profile_text(), policy_text(), KEY, 1, SECRET, org_salt=bad
+            )
+            self.assertFalse(built.ok, bad)
+            self.assertIsNotNone(eb.salt_problem(bad))
+        self.assertIsNone(eb.salt_problem(secrets.token_hex(32).encode()))
 
     def test_versions(self):
         for bad in (0, -1, 2**31, 2**40, True, False, "3", 3.0, None):
@@ -573,7 +705,7 @@ class Signature(unittest.TestCase):
         self.built = build()
 
     def test_a_forged_signature_is_refused(self):
-        forged = f"{eb.SIG_MAGIC} 1 {eb.SIG_ALG} " + secrets.token_hex(32) + "\n"
+        forged = f"{eb.SIG_MAGIC} {eb.SIG_SCHEME} {eb.SIG_ALG} " + secrets.token_hex(64) + "\n"
         result = verify(self.built.tar, forged)
         self.assertEqual((result.ok, codes(result)), (False, ["signature"]))
         self.assertIsNone(result.bundle)
@@ -606,8 +738,8 @@ class Signature(unittest.TestCase):
             "\n",
             mac,
             good.upper(),
-            good.replace("hmac-sha256", "ed25519"),
-            good.replace(" 1 ", " 2 "),
+            good.replace(" 2 ed25519", " 1 hmac-sha256"),
+            good.replace(" 2 ", " 3 "),
             good + "x",
             good + "\n",
             good.rstrip("\n") + " ",
@@ -634,15 +766,28 @@ class Signature(unittest.TestCase):
             verify(self.built.tar, good.rstrip("\n")).ok
         )  # the final newline is optional
 
-    def test_the_mac_is_not_a_plain_hmac_of_the_bytes(self):
+    def test_the_old_shared_secret_scheme_is_refused(self):
         import hashlib
         import hmac
 
         plain = hmac.new(SECRET, self.built.tar, hashlib.sha256).hexdigest()
         self.assertEqual(
-            codes(verify(self.built.tar, f"{eb.SIG_MAGIC} 1 {eb.SIG_ALG} {plain}\n")),
+            codes(verify(self.built.tar, f"{eb.SIG_MAGIC} 1 hmac-sha256 {plain}\n")),
             ["signature"],
         )
+
+    def test_a_signature_over_the_bytes_without_the_domain_is_refused(self):
+        import vilna_ed25519
+
+        raw = vilna_ed25519.sign(bytes.fromhex(SECRET.decode()), self.built.tar)
+        sig = f"{eb.SIG_MAGIC} {eb.SIG_SCHEME} {eb.SIG_ALG} {raw.hex()}\n"
+        self.assertEqual(codes(verify(self.built.tar, sig)), ["signature"])
+
+    def test_the_computer_holds_only_the_public_key(self):
+        # a computer that trusts the public key cannot sign: the public key is not a private key
+        self.assertNotEqual(PUBLIC, SECRET)
+        self.assertEqual(len(PUBLIC), 64)
+        self.assertNotEqual(codes(eb.verify_bundle(self.built.tar, self.built.sig, SECRET)), [])
 
     def test_nothing_inside_the_archive_is_read_before_the_signature_is_checked(self):
         hostile = raw_tar(
@@ -663,9 +808,9 @@ class Signature(unittest.TestCase):
             ):
                 self.assertEqual(codes(verify(tar, sig)), ["signature"])
 
-    def test_the_signature_is_compared_in_constant_time(self):
+    def test_the_signature_is_checked_once_by_ed25519(self):
         with mock.patch.object(
-            eb.hmac, "compare_digest", wraps=eb.hmac.compare_digest
+            eb.vilna_ed25519, "verify", wraps=eb.vilna_ed25519.verify
         ) as spy:
             verify(self.built.tar, self.built.sig)
         self.assertEqual(spy.call_count, 1)
@@ -674,7 +819,7 @@ class Signature(unittest.TestCase):
         results = [
             verify(self.built.tar, self.built.sig, OTHER),
             verify(self.built.tar, "x"),
-            verify(self.built.tar, self.built.sig, b"short"),
+            eb.verify_bundle(self.built.tar, self.built.sig, b"short"),
         ]
         for result in results:
             for problem in result.problems:
@@ -891,7 +1036,9 @@ class Huge(Tmp):
     def test_an_archive_over_the_limit_is_refused_before_anything_is_computed(self):
         big = b"\0" * (eb.MAX_BUNDLE + 1)
         with mock.patch.object(
-            eb.hmac, "new", side_effect=AssertionError("computed on a huge archive")
+            eb.vilna_ed25519,
+            "verify",
+            side_effect=AssertionError("computed on a huge archive"),
         ):
             result = verify(big, "x")
         self.assertEqual(codes(result), ["size"])
@@ -904,7 +1051,7 @@ class Huge(Tmp):
         with open(path, "wb") as handle:
             handle.truncate(3 * 1024**3)  # sparse: it costs no disk
         (self.dir / "huge.tar.sig").write_text("x")
-        secret = self.write("s", SECRET)
+        secret = self.write("s", PUBLIC)
         real_read = os.read
 
         def spy(fd, n):
@@ -913,7 +1060,7 @@ class Huge(Tmp):
             return real_read(fd, n)
 
         with mock.patch.object(eb.os, "read", spy):
-            code, _out, err = run(["verify", str(path), "--secret-file", secret], ON)
+            code, _out, err = run(["verify", str(path), "--public-key-file", secret], ON)
         self.assertEqual(code, 1)
         self.assertIn("larger than 1 MiB", err)
 
@@ -923,7 +1070,7 @@ class Huge(Tmp):
         with open(sig, "wb") as handle:
             handle.truncate(10 * 1024**2)
         secret = self.write("s", SECRET)
-        self.assertEqual(run(["verify", tar, "--secret-file", secret], ON)[0], 2)
+        self.assertEqual(run(["verify", tar, "--public-key-file", secret], ON)[0], 2)
 
     def test_input_files_over_their_limits_are_refused_on_build(self):
         files = self.inputs()
@@ -957,7 +1104,7 @@ class Huge(Tmp):
 def with_files(**changes: bytes) -> tuple[bytes, str]:
     """A signed archive made from the good files with some of them replaced."""
     base = build()
-    files = dict(eb.verify_bundle(base.tar, base.sig, SECRET).bundle.files)
+    files = dict(eb.verify_bundle(base.tar, base.sig, PUBLIC).bundle.files)
     for name, data in changes.items():
         files[name.replace("_", ".")] = data
     return signed(eb._make_tar(files))
@@ -1080,7 +1227,7 @@ class Rollback(Tmp):
 
     def test_the_command_line_min_version_and_state(self):
         files = self.cli_build(5)
-        secret = ["--secret-file", files["secret"]]
+        secret = ["--public-key-file", files["public"]]
         self.assertEqual(
             run(["verify", files["tar"], *secret, "--min-version", "5"], ON)[0], 0
         )
@@ -1124,7 +1271,7 @@ class Rollback(Tmp):
 
     def test_the_higher_of_the_state_and_min_version_counts(self):
         files = self.cli_build(5)
-        secret = ["--secret-file", files["secret"]]
+        secret = ["--public-key-file", files["public"]]
         state = self.write("hi", b'{"org_id": "example-org", "bundle_version": 9}')
         self.assertEqual(
             run(
@@ -1144,7 +1291,7 @@ class Rollback(Tmp):
 
     def test_a_bad_state_file_is_exit_2(self):
         files = self.cli_build()
-        secret = ["--secret-file", files["secret"]]
+        secret = ["--public-key-file", files["public"]]
         bad = [
             b"",
             b"not json",
@@ -1176,8 +1323,8 @@ class Rollback(Tmp):
             [
                 "verify",
                 files["tar"],
-                "--secret-file",
-                files["secret"],
+                "--public-key-file",
+                files["public"],
                 "--state",
                 state,
             ],
@@ -1325,7 +1472,7 @@ class Command(Tmp):
             stat.S_IMODE(Path(files["tar"] + ".sig").stat().st_mode), 0o600
         )
         code, out, err = run(
-            ["verify", files["tar"], "--secret-file", files["secret"]], ON
+            ["verify", files["tar"], "--public-key-file", files["public"]], ON
         )
         self.assertEqual((code, err), (0, ""))
         for text in (
@@ -1339,7 +1486,7 @@ class Command(Tmp):
     def test_verify_json(self):
         files = self.cli_build(4)
         code, out, _ = run(
-            ["verify", files["tar"], "--secret-file", files["secret"], "--json"], ON
+            ["verify", files["tar"], "--public-key-file", files["public"], "--json"], ON
         )
         self.assertEqual(code, 0)
         data = json.loads(out)
@@ -1349,7 +1496,7 @@ class Command(Tmp):
         )
         Path(files["tar"]).write_bytes(Path(files["tar"]).read_bytes()[:-1] + b"x")
         code, out, _ = run(
-            ["verify", files["tar"], "--secret-file", files["secret"], "--json"], ON
+            ["verify", files["tar"], "--public-key-file", files["public"], "--json"], ON
         )
         data = json.loads(out)
         self.assertEqual(
@@ -1359,15 +1506,15 @@ class Command(Tmp):
     def test_exit_1_for_a_forged_bundle_and_nothing_is_extracted(self):
         files = self.cli_build()
         Path(files["tar"] + ".sig").write_text(
-            f"{eb.SIG_MAGIC} 1 {eb.SIG_ALG} " + "0" * 64 + "\n"
+            f"{eb.SIG_MAGIC} {eb.SIG_SCHEME} {eb.SIG_ALG} " + "0" * 128 + "\n"
         )
         dest = self.dir / "dest"
         code, out, err = run(
             [
                 "verify",
                 files["tar"],
-                "--secret-file",
-                files["secret"],
+                "--public-key-file",
+                files["public"],
                 "--extract",
                 str(dest),
             ],
@@ -1386,8 +1533,8 @@ class Command(Tmp):
                 [
                     "verify",
                     files["tar"],
-                    "--secret-file",
-                    files["secret"],
+                    "--public-key-file",
+                    files["public"],
                     "--extract",
                     str(dest),
                 ],
@@ -1402,8 +1549,8 @@ class Command(Tmp):
             [
                 "verify",
                 files["tar"],
-                "--secret-file",
-                files["secret"],
+                "--public-key-file",
+                files["public"],
                 "--extract",
                 str(dest),
             ],
@@ -1415,29 +1562,29 @@ class Command(Tmp):
         files = self.cli_build()
         os.unlink(files["tar"] + ".sig")
         self.assertEqual(
-            run(["verify", files["tar"], "--secret-file", files["secret"]], ON)[0], 2
+            run(["verify", files["tar"], "--public-key-file", files["public"]], ON)[0], 2
         )
         self.assertEqual(
             run(
                 [
                     "verify",
                     str(self.dir / "none.tar"),
-                    "--secret-file",
-                    files["secret"],
+                    "--public-key-file",
+                    files["public"],
                 ],
                 ON,
             )[0],
             2,
         )
         self.assertEqual(
-            run(["verify", str(self.dir), "--secret-file", files["secret"]], ON)[0], 2
+            run(["verify", str(self.dir), "--public-key-file", files["public"]], ON)[0], 2
         )
 
     def test_the_signature_may_be_given_by_name_and_a_link_is_not_followed(self):
         files = self.cli_build()
         other = str(self.dir / "elsewhere.sig")
         os.rename(files["tar"] + ".sig", other)
-        secret = ["--secret-file", files["secret"]]
+        secret = ["--public-key-file", files["public"]]
         self.assertEqual(
             run(["verify", files["tar"], *secret, "--sig", other], ON)[0], 0
         )
@@ -1549,7 +1696,7 @@ class Command(Tmp):
         files = self.cli_build()
         with mock.patch.object(eb, "vilna_policy", None):
             code, _, err = run(
-                ["verify", files["tar"], "--secret-file", files["secret"]], ON
+                ["verify", files["tar"], "--public-key-file", files["public"]], ON
             )
         self.assertEqual(code, 2)
         self.assertIn("D174", err)
@@ -1558,8 +1705,8 @@ class Command(Tmp):
         files = self.cli_build()
         seen = []
         for argv, env in (
-            (["verify", files["tar"], "--secret-file", files["secret"]], ON),
-            (["verify", files["tar"], "--secret-file", files["secret"], "--json"], ON),
+            (["verify", files["tar"], "--public-key-file", files["public"]], ON),
+            (["verify", files["tar"], "--public-key-file", files["public"], "--json"], ON),
             (["verify", files["tar"]], {**ON, eb.ENV_SECRET: OTHER.decode()}),
             (["verify", files["tar"], "--secret-file", self.write("weak", b"abc")], ON),
             (
@@ -1687,8 +1834,6 @@ class Source(unittest.TestCase):
         allowed = {
             "argparse",
             "gettext",
-            "hashlib",
-            "hmac",
             "io",
             "json",
             "os",
@@ -1703,6 +1848,7 @@ class Source(unittest.TestCase):
             "dataclasses",
             "__future__",
             "vilna_policy",
+            "vilna_ed25519",
         }
         found = set()
         for node in ast.walk(self.tree):
@@ -1774,23 +1920,13 @@ class Source(unittest.TestCase):
             )
         self.assertIn("--secret-file", options)
 
-    def test_the_mac_is_checked_with_compare_digest_and_never_with_equals(self):
-        self.assertIn("hmac.compare_digest", self.text)
-        for node in ast.walk(self.tree):
-            if isinstance(node, ast.Compare) and any(
-                isinstance(op, (ast.Eq, ast.NotEq)) for op in node.ops
-            ):
-                names = {n.id for n in ast.walk(node) if isinstance(n, ast.Name)} | {
-                    n.attr for n in ast.walk(node) if isinstance(n, ast.Attribute)
-                }
-                self.assertFalse(
-                    {"expected", "_mac", "digest"} & names, ast.dump(node)[:100]
-                )
-
-    def test_the_text_says_that_the_scheme_is_temporary_and_needs_ed25519(self):
+    def test_the_old_shared_secret_scheme_is_gone_from_the_source(self):
+        for word in ("hmac", "hashlib", "compare_digest"):
+            self.assertNotIn(word, self.text.replace("(HMAC with a shared secret)", ""))
         doc = ast.get_docstring(self.tree)
-        for word in ("TEMPORARY", "Ed25519", "public-key", "forge"):
+        for word in ("Ed25519", "PRIVATE", "PUBLIC", "not constant time"):
             self.assertIn(word, doc)
+        self.assertNotIn("TEMPORARY", doc)
 
     def test_no_secret_or_key_is_written_in_the_source_or_in_this_test(self):
         import re
