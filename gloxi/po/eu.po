@@ -1163,7 +1163,7 @@ msgstr "Ctrl + / teklek zerrenda hau irekitzen dute"
 
 #: src/gloxi/gui/window.py
 msgid "Download"
-msgstr "Deskarga"
+msgstr "Deskargatu"
 
 #: src/gloxi/gui/window.py
 msgid "Download Gloxi's voice?"

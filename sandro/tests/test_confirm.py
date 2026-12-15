@@ -125,3 +125,15 @@ def test_questions_are_readable_for_a_person():
     assert "/home/u/нотатка.txt" in shown and "%D0" not in shown
     assert "  Демо: п'ятниця" in shown and "\\n" not in shown
     assert "\\n" not in content_text({"content": content})
+
+
+def test_a_portal_path_is_shown_as_the_folder_the_person_chose():
+    """Seen in a VM 14.12: the confirmation showed /run/user/1000/doc/<id>/…"""
+    from sandro.confirm import readable_resource
+
+    for prefix in ("/run/user/1000/doc/3f9a1c", "/run/flatpak/doc/3f9a1c"):
+        assert readable_resource(f"{prefix}/Downloads/a.pdf") == "Downloads/a.pdf"
+        assert readable_resource(f"file://{prefix}/Звіти") == "Звіти"
+    # Other /run and home paths are shown as they are.
+    assert readable_resource("/run/user/1000/bus") == "/run/user/1000/bus"
+    assert readable_resource("/home/u/doc/x/y") == "/home/u/doc/x/y"

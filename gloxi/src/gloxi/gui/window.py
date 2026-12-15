@@ -158,6 +158,7 @@ class ChatWindow(Adw.ApplicationWindow):
         header = self.header = Adw.HeaderBar()
         self.title = Adw.WindowTitle(title="Gloxi", subtitle=self.controller.cloud_status())
         header.set_title_widget(self.title)
+        self.title.set_tooltip_text(self.controller.cloud_status())  # the whole line (#410)
         header.pack_start(self._make_owl())
         new_button = Gtk.Button(icon_name="list-add-symbolic", tooltip_text=_("New conversation"))
         new_button.connect("clicked", self._on_new)
@@ -731,6 +732,7 @@ class ChatWindow(Adw.ApplicationWindow):
         self.model_switch.set_tooltip_text(chosen.detail)
         self.model_switch.set_popover(self._make_model_popover(current))
         self.title.set_subtitle(self.controller.cloud_status())
+        self.title.set_tooltip_text(self.controller.cloud_status())
 
     def _make_model_popover(self, current: str) -> Gtk.Popover:
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)

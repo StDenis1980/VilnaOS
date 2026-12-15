@@ -1162,7 +1162,7 @@ msgstr "Ctrl + / deschide această listă"
 
 #: src/gloxi/gui/window.py
 msgid "Download"
-msgstr "Descărcare"
+msgstr "Descarcă"
 
 #: src/gloxi/gui/window.py
 msgid "Download Gloxi's voice?"

@@ -891,3 +891,61 @@ msgstr "Gloxi a déconnecté un VPN"
 
 msgid "Undo action {action_id}"
 msgstr "Annuler l'action {action_id}"
+
+# Other AI agents (ADR 0038)
+msgid "Agent revoked."
+msgstr "Agent révoqué."
+
+msgid "Agents"
+msgstr "Agents"
+
+msgid "Agents you let in"
+msgstr "Agents que vous avez laissés entrer"
+
+msgid "An agent appears here after you let it in."
+msgstr "Un agent apparaît ici après que vous l’avez laissé entrer."
+
+msgid "App from a store"
+msgstr "Application d’une boutique"
+
+msgid "Done."
+msgstr "Terminé."
+
+msgid "Let other AI agents ask Sandro"
+msgstr "Laisser d’autres agents d’IA demander l’accès à Sandro"
+
+msgid "No agents yet"
+msgstr "Aucun agent pour l’instant"
+
+msgid "Not changed: you said no."
+msgstr "Rien n’a changé : vous avez refusé."
+
+msgid "Not changed: {why}"
+msgstr "Rien n’a changé : {why}"
+
+msgid "Program on this computer"
+msgstr "Programme de cet ordinateur"
+
+msgid "Revoke this agent?"
+msgstr "Révoquer cet agent ?"
+
+msgid "Sends what it reads to a cloud model"
+msgstr "Envoie ce qu’il lit à un modèle dans le cloud"
+
+msgid "Switch to a cloud model"
+msgstr "Passer à un modèle dans le cloud"
+
+msgid "Switch to a local model"
+msgstr "Passer à un modèle local"
+
+msgid "Works with a model on this computer"
+msgstr "Travaille avec un modèle sur cet ordinateur"
+
+msgid "can only look, never change"
+msgstr "peut seulement regarder, jamais modifier"
+
+msgid "{name} will have to ask you again before it can look at anything."
+msgstr "{name} devra vous redemander avant de pouvoir regarder quoi que ce soit."
+
+msgid "AI agents such as Claude Desktop or Cursor can ask Sandro to look at your files, settings and hardware. They can only look, never change, and Sandro asks you about each one the first time."
+msgstr "Des agents d’IA comme Claude Desktop ou Cursor peuvent demander à Sandro de regarder vos fichiers, réglages et matériel. Ils peuvent seulement regarder, jamais modifier, et Sandro vous demande pour chacun la première fois."

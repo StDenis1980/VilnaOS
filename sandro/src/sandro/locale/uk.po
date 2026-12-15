@@ -891,3 +891,61 @@ msgstr "Gloxi відключив VPN"
 
 msgid "Undo action {action_id}"
 msgstr "Скасувати дію {action_id}"
+
+# Other AI agents (ADR 0038)
+msgid "Agent revoked."
+msgstr "Агента відкликано."
+
+msgid "Agents"
+msgstr "Агенти"
+
+msgid "Agents you let in"
+msgstr "Агенти, яких ви впустили"
+
+msgid "An agent appears here after you let it in."
+msgstr "Агент з’явиться тут після того, як ви його впустите."
+
+msgid "App from a store"
+msgstr "Застосунок із магазину"
+
+msgid "Done."
+msgstr "Готово."
+
+msgid "Let other AI agents ask Sandro"
+msgstr "Дозволити іншим ШІ-агентам звертатися до Sandro"
+
+msgid "No agents yet"
+msgstr "Агентів ще немає"
+
+msgid "Not changed: you said no."
+msgstr "Не змінено: ви відмовили."
+
+msgid "Not changed: {why}"
+msgstr "Не змінено: {why}"
+
+msgid "Program on this computer"
+msgstr "Програма на цьому комп’ютері"
+
+msgid "Revoke this agent?"
+msgstr "Відкликати цього агента?"
+
+msgid "Sends what it reads to a cloud model"
+msgstr "Надсилає прочитане хмарній моделі"
+
+msgid "Switch to a cloud model"
+msgstr "Перемкнути на хмарну модель"
+
+msgid "Switch to a local model"
+msgstr "Перемкнути на локальну модель"
+
+msgid "Works with a model on this computer"
+msgstr "Працює з моделлю на цьому комп’ютері"
+
+msgid "can only look, never change"
+msgstr "може лише дивитися, не змінювати"
+
+msgid "{name} will have to ask you again before it can look at anything."
+msgstr "{name} має знову запитати вас, перш ніж щось переглядати."
+
+msgid "AI agents such as Claude Desktop or Cursor can ask Sandro to look at your files, settings and hardware. They can only look, never change, and Sandro asks you about each one the first time."
+msgstr "ШІ-агенти, як-от Claude Desktop чи Cursor, можуть просити Sandro подивитися ваші файли, налаштування й обладнання. Вони можуть лише дивитися, не змінювати, а Sandro питає вас про кожного вперше."

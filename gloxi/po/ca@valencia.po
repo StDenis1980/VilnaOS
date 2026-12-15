@@ -1163,7 +1163,7 @@ msgstr "Ctrl + / obri esta llista"
 
 #: src/gloxi/gui/window.py
 msgid "Download"
-msgstr "Descàrrega"
+msgstr "Descarrega"
 
 #: src/gloxi/gui/window.py
 msgid "Download Gloxi's voice?"
