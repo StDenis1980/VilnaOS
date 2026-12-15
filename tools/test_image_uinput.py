@@ -25,8 +25,19 @@ OPENS_UINPUT = {"steam-devices"}
 class ImageKeepsUinputClosed(unittest.TestCase):
     def test_no_package_that_opens_uinput_is_pulled_in(self) -> None:
         spec = PATTERNS.read_text(encoding="utf-8")
-        wanted = set(re.findall(r"^(?:Requires|Recommends|Suggests):\s*(\S+)", spec, re.MULTILINE))
+        base = spec.split("%package games")[0]  # vilna_base is the whole image
+        wanted = set(re.findall(r"^(?:Requires|Recommends|Suggests):\s*(\S+)", base, re.MULTILINE))
         self.assertEqual(wanted & OPENS_UINPUT, set())
+
+    def test_steam_devices_lives_only_in_the_games_pattern(self) -> None:
+        spec = PATTERNS.read_text(encoding="utf-8")
+        parts = re.split(r"^%package\s+", spec, flags=re.MULTILINE)
+        owners = {
+            part.split()[0]: set(re.findall(r"^Requires:\s*(\S+)", part, re.MULTILINE))
+            for part in parts[1:]
+        }
+        self.assertIn("steam-devices", owners["games"])
+        self.assertNotIn("steam-devices", owners["base"])
 
     def test_the_check_for_the_vm_is_written_down(self) -> None:
         text = (ROOT / "image" / "docs" / "composition.md").read_text(encoding="utf-8")

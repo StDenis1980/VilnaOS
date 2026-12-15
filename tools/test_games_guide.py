@@ -158,7 +158,7 @@ class TrueOfTheImage(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls) -> None:
-        spec = PATTERNS.read_text(encoding="utf-8")
+        spec = PATTERNS.read_text(encoding="utf-8").split("%package games")[0]  # the image
         cls.requires = set(re.findall(r"^(?:Requires|Recommends):\s*(\S+)", spec, re.MULTILINE))
 
     def test_vulkan_drivers_are_in_and_steam_devices_is_not(self) -> None:

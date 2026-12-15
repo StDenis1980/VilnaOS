@@ -6,7 +6,7 @@
 #
 
 Name:           patterns-vilna
-Version:        0.25
+Version:        0.26
 Release:        0
 Summary:        Patterns for Vilna OS
 License:        GPL-3.0-or-later
@@ -385,6 +385,23 @@ Requires:       jxl-thumbnailer
 Requires:       sdbootutil-rpm-scriptlets
 Requires:       x86_64_v3-branding-Vilna
 
+%package games
+Summary:        Vilna OS games set
+Group:          Metapackages
+Provides:       pattern() = vilna_games
+Provides:       pattern-icon() = pattern-generic
+Provides:       pattern-order() = 1100
+Provides:       pattern-visible()
+# The controller rules of Steam. Not in vilna_base: their udev rules change who
+# may use /dev/uinput, which the image keeps for root (ADR 0029). Whoever
+# chooses games, and installs this set, gets the controllers working.
+Requires:       steam-devices
+
+%description games
+The Vilna OS games set: the udev rules for Steam controllers and other game
+controllers. Install it with transactional-update pkg install patterns-vilna-games
+if you play with a controller. See docs/games.md.
+
 %description base
 The Vilna OS base system: openSUSE Aeon (GNOME, transactional-update,
 snapper, SELinux, Flatpak) with Vilna branding, the Gloxi assistant,
@@ -400,8 +417,15 @@ mkdir -p %{buildroot}%{_docdir}/patterns-vilna
 echo 'This file marks the pattern vilna_base to be installed.' \
     > %{buildroot}%{_docdir}/patterns-vilna/vilna_base.txt
 
+echo 'This file marks the pattern vilna_games to be installed.' \
+    > %{buildroot}%{_docdir}/patterns-vilna/vilna_games.txt
+
 %files base
 %dir %{_docdir}/patterns-vilna
 %{_docdir}/patterns-vilna/vilna_base.txt
+
+%files games
+%dir %{_docdir}/patterns-vilna
+%{_docdir}/patterns-vilna/vilna_games.txt
 
 %changelog
