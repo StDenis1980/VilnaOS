@@ -16,6 +16,7 @@ from gloxi import (
     help_inject,
     helpdocs,
     lang_hint,
+    langid,
     live_data,
     mail_digest,
     mail_flow,
@@ -297,6 +298,11 @@ class Conversation:
         """The system prompt with today's date."""
         return f"{self.system_prompt}\n\n{today_line(self.today())}"
 
+    def _language_of(self, text: str) -> str | None:
+        """The question's language when it is clear, else None (the interface language)."""
+        lang, confidence = langid.detect(text, ui_lang=self.ui_lang)
+        return lang if confidence >= 0.25 else None
+
     def messages(self, target: str = "local") -> list[Message]:
         # One turn is a user message and the assistant's answer.
         history = self.history[self.cloud_from :] if target == "cloud" else self.history
@@ -449,12 +455,14 @@ class Conversation:
             hidden_names = net_live.definition_names(hidden_now)
             if wanted and not live_data.covered(wanted, names):
                 # No function can answer: fixed words, not a model's guess.
+                # In the language of the question, not of the interface (#561).
+                asked_in = self._language_of(text)
                 if net_live.should_say_disabled(
                     self.network_live_data, wanted, names, hidden_names
                 ):
-                    told = net_live.disabled_says()
+                    told = net_live.disabled_says(asked_in)
                 else:
-                    told = live_data.says(wanted)
+                    told = live_data.says(wanted, asked_in)
                 self.history.append(pending)
                 self.history.append({"role": "assistant", "content": told})
                 yield told

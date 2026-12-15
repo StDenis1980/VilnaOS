@@ -26,7 +26,7 @@ from collections.abc import Callable, Mapping, Sequence
 from gettext import gettext as _
 from pathlib import Path
 
-from gloxi.i18n import N_
+from gloxi.i18n import N_, translate_to
 
 MODES = ("never", "ask")
 DEFAULT = "never"
@@ -145,9 +145,9 @@ def should_say_disabled(
     return any(_covers(wanted, name) for name in hidden_names)
 
 
-def disabled_says() -> str:
-    """The fixed refusal, in the interface language."""
-    return _(DISABLED_SAYS)
+def disabled_says(lang: str | None = None) -> str:
+    """The fixed refusal, in ``lang`` (the question's language) or else the interface language."""
+    return translate_to(DISABLED_SAYS, lang) if lang else _(DISABLED_SAYS)
 
 
 def settings_text(mode: str, source: str = "default", *, env_overrides: bool = False) -> str:

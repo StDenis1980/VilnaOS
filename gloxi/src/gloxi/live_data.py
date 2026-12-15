@@ -18,7 +18,7 @@ from __future__ import annotations
 import re
 from gettext import gettext as _
 
-from gloxi.i18n import N_
+from gloxi.i18n import N_, translate_to
 
 MODES = ("off", "honest")
 
@@ -55,6 +55,9 @@ _PATTERNS: dict[str, tuple[str, ...]] = {
         r"курс (?:долар|євро|гривн|валют|біткоїн|bitcoin)",
         r"курс\w* валют",
         r"tipo de cambio",
+        r"\bcambio (?:del?|al?|entre) (?:\w+ )?"
+        r"(?:euros?|d[oó]lar(?:es)?|libras?|divisas?|monedas?|yen|bitcoin)",
+        r"(?:euros?|d[oó]lar(?:es)?|libras?) (?:a|en|por) (?:euros?|d[oó]lar(?:es)?|libras?)\b",
         r"cotizaci[oó]n",
         r"wechselkurs",
         r"taux de change",
@@ -131,6 +134,6 @@ def covered(name: str, offered_names: list[str]) -> bool:
     return any(h in n.lower() for n in offered_names for h in hints)
 
 
-def says(name: str) -> str:
-    """What Gloxi answers, in the interface language."""
-    return _(_SAYS[name])
+def says(name: str, lang: str | None = None) -> str:
+    """What Gloxi answers, in ``lang`` (the question's language) or else the interface language."""
+    return translate_to(_SAYS[name], lang) if lang else _(_SAYS[name])

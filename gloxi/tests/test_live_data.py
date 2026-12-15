@@ -70,7 +70,7 @@ def test_in_honest_mode_the_model_is_not_asked_and_the_answer_says_there_is_no_d
     answer = ask(conv, "привіт що по погоді в Сагунто?")
     assert server.requests == []
     assert "12" not in answer
-    assert answer == live_data.says(live_data.WEATHER)
+    assert answer == live_data.says(live_data.WEATHER, "uk")  # the question's language
     # Both sides stay in the history, so the next message has its context.
     assert [m["role"] for m in conv.history] == ["user", "assistant"]
 
@@ -111,3 +111,26 @@ def test_the_setting_is_honest_by_default_and_checked(monkeypatch, tmp_path):
     monkeypatch.setenv("GLOXI_CHAT_LIVE_DATA", "maybe")
     with pytest.raises(ConfigError):
         load_settings()
+
+
+def test_an_exchange_rate_question_in_spanish_is_a_rates_question():
+    """#561: «cambio» alone sent it to the theme function."""
+    assert live_data.kind("¿Cuál es el cambio del euro?") == live_data.RATES
+    assert live_data.kind("Cambia el tema a oscuro") is None
+
+
+@pytest.mark.parametrize(
+    ("text", "lang"),
+    [
+        ("Яка погода завтра у Києві?", "uk"),
+        ("¿Cuál es el cambio del euro?", "es"),
+    ],
+)
+def test_the_fixed_answer_follows_the_language_of_the_question_not_the_interface(text, lang):
+    """#561: a Ukrainian question got English words when the interface was English."""
+    server = FakeLlamaServer("вигадка")
+    conv = Conversation(make_router(server), "SYS", today=TODAY, live_data="honest", ui_lang="en")
+    answer = ask(conv, text)
+    kind = live_data.kind(text)
+    assert answer == live_data.says(kind, lang)
+    assert answer != live_data.says(kind, "en")

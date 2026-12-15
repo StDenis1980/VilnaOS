@@ -478,14 +478,15 @@ def _talk(mode, tools, text="what is the weather in Neryva today?", live="honest
 @needs_chat_diff
 @pytest.mark.parametrize(("lang", "text"), WEATHER)
 def test_when_never_hides_weather_the_answer_is_network_disabled(lang, text):
-    del lang
     tools = _FakeTools(["weather_now", "files_read"])
     conv = _talk("never", tools)
     answer = ask(conv, text)
-    assert answer == disabled_says()
+    # The words follow the language of the question when it is clear (#561; Valencian is
+    # written like Catalan), else the interface language.
+    assert answer in {disabled_says(lang), disabled_says(lang.split("@")[0]), disabled_says()}
     assert "16 degrees" not in answer
     # The model was not offered the weather function (and did not answer).
-    assert conv.history[-1]["content"] == disabled_says()
+    assert conv.history[-1]["content"] == answer
 
 
 @needs_chat_diff

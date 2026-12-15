@@ -30,3 +30,21 @@ def setup() -> None:
     if LOCALE_DIR.is_dir():
         gettext.bindtextdomain(DOMAIN, str(LOCALE_DIR))
     gettext.textdomain(DOMAIN)
+
+
+def translate_to(text: str, lang: str | None) -> str:
+    """``text`` in ``lang`` (a code such as ``uk`` or ``ca@valencia``), not the interface language.
+
+    For fixed answers that must follow the language of the person's question
+    (#561). With no catalogue for ``lang`` the interface language is used.
+    """
+    if lang and lang != "en" and LOCALE_DIR.is_dir():
+        try:
+            return gettext.translation(
+                DOMAIN, str(LOCALE_DIR), languages=[lang], fallback=False
+            ).gettext(text)
+        except (OSError, ValueError):
+            pass
+    elif lang == "en":
+        return text
+    return gettext.gettext(text)
