@@ -11,6 +11,8 @@
 - [`sbom.md`](sbom.md) — SBOM у кожному випуску (CycloneDX 1.6): що в ньому, де лежить і чого бракує до BSI TR-03183-2.
 - [`benchmarks.md`](benchmarks.md) — заміри локальної моделі на 8 і 16 ГБ RAM і вибір моделі за замовчуванням.
 - [`hardware.md`](hardware.md) — сумісність заліза: що перевірено на справжніх машинах і у VM, що ще ні, і прогалини образу.
+- [`agents/connect.uk.md`](agents/connect.uk.md) — під'єднати стороннього ШІ-агента (Claude Desktop, Cursor, Goose, Codex) через «Вільна для агентів»: конфігурація, спарювання, вікно дозволу ([English](agents/connect.md), [Español](agents/connect.es.md)).
+- [`games.uk.md`](games.uk.md) — ігри у Вільній: Steam, Heroic і Lutris із Flatpak, Proton, драйвери Vulkan, контролери, що не працює і як позначено невільні програми ([English](games.md), [Español](games.es.md)).
 - [`adr/`](adr/) — архітектурні рішення; повний перелік зі станами — у [`adr/README.md`](adr/README.md).
 
 ## Дизайн
