@@ -271,3 +271,29 @@ def test_a_socket_that_is_not_ours_falls_back_to_lite(tmp_path: Path, monkeypatc
     FakeSandrod(tmp_path / "s.sock", role=None)
     assert isinstance(view.find_sandro(tmp_path / "s.sock"), view.LiteSandro)
     assert isinstance(view.find_sandro(tmp_path / "missing.sock"), view.LiteSandro)
+
+
+def test_agents_from_the_system_service():
+    from sandro.permissions_view import Agents, agent_subtitle, agents_from
+
+    got = agents_from(
+        {
+            "enabled": True,
+            "agents": [
+                {"id": "a1", "name": "Cursor", "kind": "native", "cloud": True},
+                {"id": "a2", "kind": "flatpak", "cloud": False},
+                {"name": "no id"},
+                "junk",
+            ],
+        }
+    )
+    assert got.available and got.enabled
+    assert [(a.id, a.name, a.cloud) for a in got.items] == [
+        ("a1", "Cursor", True),
+        ("a2", "a2", False),
+    ]
+    # Where the model runs is told apart in words, not only by a flag.
+    assert agent_subtitle(got.items[0]) != agent_subtitle(got.items[1])
+    # Not knowing is "the door is shut", never "open".
+    assert agents_from(None) == Agents(available=True)
+    assert Agents().available is False  # Sandro-lite has no door
