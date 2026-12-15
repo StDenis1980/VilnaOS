@@ -73,6 +73,17 @@ TOOLS = [
         **_READ,
     ),
     _tool(
+        "hardware_now",
+        "How loaded the computer is right now: processor load measured over half a "
+        "second, memory, which programs (by their short name) use the most processor "
+        "and memory, and `attention`, what is wrong (empty if nothing). Use it for "
+        "'what is slowing it down', 'what is using the processor or memory'. It "
+        "does not see the graphics card or NPU load; it takes about half a second.",
+        {},
+        [],
+        **_READ,
+    ),
+    _tool(
         "hardware_services",
         "Which services of the system and of the person's session have failed: "
         "their names only, never their messages. Use it for 'why does something "
@@ -102,6 +113,7 @@ class Server:
             "hardware_report": lambda: sysinfo.hardware(self.root),
             "hardware_network": lambda: sysinfo.network(self.root),
             "hardware_health": lambda: sysinfo.health(self.root),
+            "hardware_now": lambda: sysinfo.now(self.root),
             "hardware_services": sysinfo.services,
         }
 

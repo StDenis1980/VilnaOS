@@ -38,6 +38,8 @@ use crate::rpc;
 use crate::snapshots::{Snapper, Snapshots};
 
 pub const SYSTEM_CONFIG: &str = "/etc/sandro/system.toml";
+/// Where the bridge of an outside agent connects (ADR 0038).
+pub const AGENTS_SOCKET: &str = "/run/sandro-agents/agents.sock";
 pub const CONFIG: &str = "/etc/sandro/config.toml";
 pub const STATE: &str = "/var/lib/sandro";
 pub const SNAPPER_CONFIGS: &str = "/etc/snapper/configs";
@@ -342,6 +344,11 @@ pub struct System {
     pub agents: Arc<Agents>,
     pub tools: Box<ToolsFor>,
     gates: Mutex<HashMap<u32, Arc<Gate>>>,
+    /// The tools of each person's gate, shared with their agents' gates.
+    shared_tools: Mutex<HashMap<u32, Arc<dyn Tools>>>,
+    /// One gate per paired outside agent (ADR 0038): its own permissions
+    /// and journal.
+    agent_gates: Mutex<HashMap<(u32, String), Arc<Gate>>>,
     /// Where snapper keeps its configs: a person with `mitos-<uid>` there
     /// gets Mitos snapshots of their home (ADR 0026).
     pub snapper_configs: PathBuf,
@@ -366,10 +373,72 @@ impl System {
             agents: Arc::new(Agents::default()),
             tools,
             gates: Mutex::new(HashMap::new()),
+            shared_tools: Mutex::new(HashMap::new()),
+            agent_gates: Mutex::new(HashMap::new()),
             snapper_configs: PathBuf::from(SNAPPER_CONFIGS),
             pkcheck: PathBuf::from("pkcheck"),
             require_agent_unit: true,
         }
+    }
+
+    /// The gate of one paired outside agent (ADR 0038): the person's tools
+    /// and folders, but its own permissions and journal, at most R1, and
+    /// questions that name the agent.
+    pub fn agent_gate(
+        &self,
+        person: &Person,
+        agent: &crate::agents::Record,
+    ) -> Result<Arc<Gate>, String> {
+        let uid = person.account.uid;
+        let key = (uid, agent.id.clone());
+        if let Some(g) = self
+            .agent_gates
+            .lock()
+            .map_err(|_| "gates poisoned".to_owned())?
+            .get(&key)
+        {
+            return Ok(Arc::clone(g));
+        }
+        let person_gate = self.gate(person)?;
+        let tools = self
+            .shared_tools
+            .lock()
+            .map_err(|_| "tools poisoned".to_owned())?
+            .get(&uid)
+            .cloned()
+            .ok_or("no tools for this person")?;
+        let mut config = person_gate.config.clone();
+        // Only the folders the person allowed when the agent connected.
+        config.allowed_roots = config.all_roots();
+        config.max_level = crate::agents::OBSERVER_MAX_LEVEL;
+        config.state_dir =
+            crate::agents::agent_state(&self.state_root.join(uid.to_string()), &agent.id);
+        let confirmer = crate::agents::NamedConfirmer {
+            inner: AgentConfirmer {
+                uid,
+                agents: Arc::clone(&self.agents),
+            },
+            name: agent.name.clone(),
+        };
+        let gate = Arc::new(crate::build_gate_from(
+            config,
+            Box::new(crate::agents::SharedTools(tools)),
+            Box::new(confirmer),
+        )?);
+        let start = json!({
+            "server": concat!("sandrod/", env!("CARGO_PKG_VERSION")),
+            "mode": "agent",
+            "agent": {"id": agent.id, "name": agent.name, "kind": agent.kind},
+            "person": person.account.name,
+        });
+        gate.journal()
+            .append("start", start, None)
+            .map_err(|e| e.0)?;
+        self.agent_gates
+            .lock()
+            .map_err(|_| "gates poisoned".to_owned())?
+            .insert(key, Arc::clone(&gate));
+        Ok(gate)
     }
 
     pub fn owner(&self, person: &Person) -> Owner {
@@ -390,7 +459,11 @@ impl System {
         // The system Sandro isolates Gloxi from the person: it carries out
         // R3-R4 too, asking every time (ADR 0013, step 7).
         config.max_level = sandro_core::risk::Level::R4;
-        let tools = (self.tools)(&config, person);
+        let tools: Arc<dyn Tools> = Arc::from((self.tools)(&config, person));
+        if let Ok(mut shared) = self.shared_tools.lock() {
+            shared.insert(uid, Arc::clone(&tools));
+        }
+        let tools = Box::new(crate::agents::SharedTools(tools));
         let confirmer = AgentConfirmer {
             uid,
             agents: Arc::clone(&self.agents),
@@ -437,6 +510,28 @@ pub fn serve(listener: &UnixListener, system: Arc<System>) {
     }
 }
 
+/// The socket the bridge of an outside agent connects to (ADR 0038). Only a
+/// person from `system.toml` is answered; their Gloxi and everybody else
+/// are not.
+pub fn serve_agents(listener: &UnixListener, system: Arc<System>) {
+    for stream in listener.incoming() {
+        match stream {
+            Ok(s) => {
+                let system = Arc::clone(&system);
+                thread::spawn(move || {
+                    let Ok(cred) = rustix::net::sockopt::socket_peercred(&s) else {
+                        return;
+                    };
+                    if let Some(Role::Agent(person)) = system.config.role(cred.uid.as_raw()) {
+                        crate::agents::serve(s, person, &system);
+                    }
+                });
+            }
+            Err(e) => eprintln!("sandrod: accept (agents): {e}"),
+        }
+    }
+}
+
 fn connection(stream: UnixStream, system: &System) {
     let Ok(cred) = rustix::net::sockopt::socket_peercred(&stream) else {
         return;
@@ -463,9 +558,14 @@ fn agent(stream: UnixStream, person: &Person, system: &System) {
         person.account.uid,
         &system.agents,
         system.require_agent_unit,
-        &|id: &Value, method: &str, params: &Value| match system.gate(person) {
-            Ok(gate) => person_method(&gate, id, method, params),
-            Err(e) => rpc::error(id, rpc::INTERNAL_ERROR, &e),
+        &|id: &Value, method: &str, params: &Value| {
+            if method.starts_with("sandro.agents") {
+                return crate::agents::person_method(system, person, id, method, params);
+            }
+            match system.gate(person) {
+                Ok(gate) => person_method(&gate, id, method, params),
+                Err(e) => rpc::error(id, rpc::INTERNAL_ERROR, &e),
+            }
         },
     );
 }
@@ -592,7 +692,14 @@ fn agent_loop(
                 }
                 rpc::result(&id, json!({"registered": true}))
             }
-            "sandro.permissions" | "sandro.revoke" | "sandro.journal" | "sandro.undo" => {
+            "sandro.permissions"
+            | "sandro.revoke"
+            | "sandro.journal"
+            | "sandro.undo"
+            | "sandro.agents"
+            | "sandro.agents.enable"
+            | "sandro.agents.revoke"
+            | "sandro.agents.set" => {
                 let params = msg.get("params").cloned().unwrap_or(Value::Null);
                 person(&id, method, &params)
             }

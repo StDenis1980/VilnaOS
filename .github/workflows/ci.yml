@@ -802,6 +802,20 @@ jobs:
         env:
           VILNA_MCP_DESKTOP_LIVE: "1"
 
+  # ADR 0038: the stdio bridge for third-party AI agents (Rust, Apache-2.0, own workspace).
+  mcp-agent-bridge:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mcp/agent-bridge
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets --locked -- -D warnings
+      - run: cargo test --locked
+
   shell-extension:
     runs-on: ubuntu-24.04
     defaults:

@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# vilna-reportd runs as its own system user; it reads crash entries of the
-# journal as a member of systemd-journal (ADR 0018 section 4).
+# vilna-reportd runs as its own system user. It reads crash entries of the
+# journal through SupplementaryGroups=systemd-journal in the unit (ADR 0018
+# section 4), not through a group line here: «m ... systemd-journal» made the
+# package's %pre fail where the group is not made yet (OBS install check,
+# 14.12.2026: «group 'systemd-journal' does not exist»).
 u vilna-reports - "Vilna crash reports" /var/lib/vilna-reports /usr/sbin/nologin
-m vilna-reports systemd-journal

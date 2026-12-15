@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -201,3 +202,56 @@ def test_the_user_scope_gets_the_runtime_dir_and_the_system_scope_does_not(monke
     sysinfo._systemctl_failed("system")
     sysinfo._systemctl_failed("user")
     assert "XDG_RUNTIME_DIR" in seen[True] and "XDG_RUNTIME_DIR" not in seen[False]
+
+
+def _proc(root: Path, pid: int, comm: str, ticks: int, pages: int) -> None:
+    # fields after "(comm)": state, 10 more, then utime and stime (14th and 15th overall)
+    put(root, f"proc/{pid}/stat", f"{pid} ({comm}) S 1 1 1 0 -1 0 0 0 0 0 {ticks} 0 0 0\n")
+    put(root, f"proc/{pid}/statm", f"100 {pages} 10 1 0 0 0\n")
+
+
+def _now_root(tmp_path: Path) -> Path:
+    put(tmp_path, "proc/stat", "cpu  100 0 100 800 0 0 0 0\n")
+    put(tmp_path, "proc/meminfo", "MemTotal: 16777216 kB\nMemAvailable: 8388608 kB\n")
+    _proc(tmp_path, 11, "firefox", 0, 262144)  # 1 GiB at 4 KiB pages
+    _proc(tmp_path, 12, "my secret name!", 0, 1000)
+    _proc(tmp_path, 13, "kworker", 0, 0)  # a kernel thread: no memory
+    return tmp_path
+
+
+def test_now_names_the_programs_that_load_the_computer(tmp_path: Path):
+    root = _now_root(tmp_path)
+
+    def later(_seconds: float) -> None:
+        put(root, "proc/stat", "cpu  150 0 150 900 0 0 0 0\n")  # 50% busy
+        _proc(root, 11, "firefox", 100, 262144)  # 100 ticks in 0.5 s = 2 cores at 100 Hz
+        _proc(root, 12, "my secret name!", 1, 1000)
+        _proc(root, 13, "kworker", 500, 0)
+
+    out = sysinfo.now(root, sleep=later, clock_ticks=100, seconds=0.5)
+    assert out["cpu_percent"] == 50
+    assert out["top_by_cpu"][0]["program"] == "firefox"
+    cpu = [r["cpu_percent_of_one_core"] for r in out["top_by_cpu"]]
+    assert cpu == sorted(cpu, reverse=True) and cpu[0] > 100
+    assert out["top_by_memory"][0] == {"program": "firefox", "memory_gib": 1.0}
+    names = {r["program"] for r in out["top_by_cpu"] + out["top_by_memory"]}
+    assert "kworker" not in names
+    assert all(re.fullmatch(r"[\w.+@:?-]+", n) for n in names)  # odd characters are replaced
+    assert out["attention"] == []
+
+
+def test_now_says_cpu_busy_and_reuses_the_health_attention(tmp_path: Path):
+    root = _now_root(tmp_path)
+    put(root, "proc/meminfo", "MemTotal: 16777216 kB\nMemAvailable: 100000 kB\n")
+
+    def later(_seconds: float) -> None:
+        put(root, "proc/stat", "cpu  1000 0 100 810 0 0 0 0\n")
+
+    kinds = {a["kind"] for a in sysinfo.now(root, sleep=later, clock_ticks=100)["attention"]}
+    assert {"cpu_busy", "memory_low"} <= kinds
+
+
+def test_now_leaves_out_what_it_cannot_read_instead_of_showing_zero(tmp_path: Path):
+    out = sysinfo.now(tmp_path, sleep=lambda _s: None)
+    assert "cpu_percent" not in out
+    assert out["top_by_cpu"] == [] and out["top_by_memory"] == []

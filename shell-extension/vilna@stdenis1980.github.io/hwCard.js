@@ -259,7 +259,11 @@ export class HwCard {
         const sub = new St.Label({style_class: 'vilna-widget-line vilna-hw-sub'});
         names.add_child(name);
         names.add_child(sub);
+        // The value is never cut ("6,9 GB of 15,7 GB"): the line under the name
+        // wraps instead and the name column takes what is left.
+        sub.clutter_text.set({line_wrap: true, line_wrap_mode: Pango.WrapMode.WORD_CHAR, ellipsize: Pango.EllipsizeMode.NONE});
         const value = new St.Label({style_class: 'vilna-hw-value', y_align: Clutter.ActorAlign.CENTER});
+        value.clutter_text.set({ellipsize: Pango.EllipsizeMode.NONE});
         const spark = new St.DrawingArea({style_class: 'vilna-hw-spark', width: SPARK_W, height: SPARK_H, y_align: Clutter.ActorAlign.CENTER});
         const r = {actor, name, sub, value, spark, warn: false};
         spark.connect('repaint', area => this._paint(area, id, r));
