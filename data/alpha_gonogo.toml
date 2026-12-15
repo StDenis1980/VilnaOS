@@ -1,0 +1,101 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Go/no-go criteria for inviting the alpha testers (issue #505). Read by tools/alpha_gonogo.py.
+#
+# Each criterion: id, title (English, a gettext key), owner (a role, not a person), check
+# ("auto": a tool in the repo gives the verdict; "manual": a person looks), how (what is
+# checked), threshold and threshold_source (the document the threshold comes from; empty when
+# the repo has no threshold, and then the threshold is "set by Denys"), issue, sources (files
+# of the repo the criterion rests on).
+#
+# Nothing here invents a number: every threshold is quoted from its source document, or left
+# to Denys. The state (pass / fail / unknown and the date) is a separate JSON file.
+
+version = 1
+
+[[criterion]]
+id = "installer-hardware"
+title = "The installer works on real hardware"
+owner = "installer"
+check = "manual"
+how = "Scenario S1 of image/docs/update-rollback.md on a real laptop, not a VM; the state is saved with image/tests/update-rollback.sh state"
+threshold = "S1: the install needs no manual steps; the first boot opens the disk (TPM2 without a password, otherwise the password in Plymouth)"
+threshold_source = "image/docs/update-rollback.md"
+issue = "#505"
+sources = ["image/docs/update-rollback.md", "image/docs/installer.md", "docs/alpha-freeze.md"]
+
+[[criterion]]
+id = "update-rollback"
+title = "Updates and rollback work on real hardware"
+owner = "image-and-updates"
+check = "manual"
+how = "Scenarios S2 to S6 of image/docs/update-rollback.md on a real laptop: update, rollback through Gloxi and from the boot menu, automatic rollback of a broken update"
+threshold = "The success column of S2 to S6 in image/docs/update-rollback.md"
+threshold_source = "image/docs/update-rollback.md"
+issue = "#505"
+sources = ["image/docs/update-rollback.md", "image/tests/update-rollback.sh", "docs/adr/0026-mitos-btrfs-snapshots.md"]
+
+[[criterion]]
+id = "secure-boot"
+title = "Install, update and rollback with Secure Boot on"
+owner = "image-and-updates"
+check = "manual"
+how = "Scenario S7 of image/docs/update-rollback.md: Secure Boot on, Wi-Fi, sleep and wake, a real TPM2, the password on the built-in keyboard"
+threshold = "S7: the same as S1 to S6, without turning Secure Boot off"
+threshold_source = "image/docs/update-rollback.md"
+issue = "#505"
+sources = ["image/docs/update-rollback.md", "docs/hardware.md"]
+
+[[criterion]]
+id = "tpm-recovery"
+title = "The disk opens with the recovery key when TPM2 does not unseal it"
+owner = "security"
+check = "manual"
+how = "Change what TPM2 measures (for example the Secure Boot state), boot, open the disk with the recovery key shown by the installer, then seal TPM2 again"
+threshold = "set by Denys"
+threshold_source = ""
+issue = "#505"
+sources = ["image/docs/installer.md", "docs/hardware.md"]
+
+[[criterion]]
+id = "gloxi-8gb"
+title = "Gloxi works on a computer with 8 GB of memory"
+owner = "gloxi"
+check = "auto"
+how = "image/tools/memcheck.py on scenario V of image/docs/low-memory-check.md (a real computer with 8 GB); the tool gives the verdict"
+threshold = "No verdict fail: no OOM kill and full avg10 below 20 %. Time to the first answer of Gloxi: set by Denys"
+threshold_source = "image/docs/low-memory-check.md"
+issue = "#505"
+sources = ["image/docs/low-memory-check.md", "image/tools/memcheck.py"]
+
+[[criterion]]
+id = "crash-channel"
+title = "Crash reports reach the server only with consent"
+owner = "reports"
+check = "manual"
+how = "On the alpha image, a crash makes a report; the person sees its contents, agrees, and the report reaches reports.vilnaos.com; without consent nothing is sent (ADR 0018)"
+threshold = "set by Denys"
+threshold_source = ""
+issue = "#505"
+sources = ["docs/adr/0018-error-reports-and-feedback.md", "reports/README.md"]
+
+[[criterion]]
+id = "tester-guide"
+title = "A guide for testers exists"
+owner = "docs"
+check = "manual"
+how = "A guide tells a tester how to install the alpha, how to send feedback and a crash report, and how to run vilna-hw-report and decide what to send"
+threshold = "set by Denys"
+threshold_source = ""
+issue = "#505"
+sources = ["docs/hardware.md", "docs/adr/0018-error-reports-and-feedback.md"]
+
+[[criterion]]
+id = "limits-page"
+title = "A page lists the known limits of the alpha"
+owner = "docs"
+check = "manual"
+how = "A page lists what is not in the alpha and what is still being checked (the marks of docs/alpha-freeze.md), in words a tester understands"
+threshold = "set by Denys"
+threshold_source = ""
+issue = "#505"
+sources = ["docs/alpha-freeze.md"]

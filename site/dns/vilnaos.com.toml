@@ -54,6 +54,12 @@ type = "A"
 values = ["217.160.125.31"]
 
 [[rrset]]
+# Public status page (infra/monitoring/status.caddy): the Uptime Kuma status page, same VPS.
+name = "status"
+type = "A"
+values = ["217.160.125.31"]
+
+[[rrset]]
 # Beszel hub (infra/monitoring/beszel): metrics of the servers, on the same VPS.
 name = "beszel"
 type = "A"

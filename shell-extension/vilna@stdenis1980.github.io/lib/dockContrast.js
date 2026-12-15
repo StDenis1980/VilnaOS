@@ -16,7 +16,7 @@ export const MIN_CONTRAST = 3;
 // How much glass the automation may add on top of the person's own
 // transparency (0.4 = 40 percentage points). Their slider is not changed;
 // at 100 % transparency this is the most the dock ever shows.
-export const MAX_BOOST = 0.4;
+export const MAX_BOOST = 0.6;
 const BOOST_STEP = 0.02;
 
 // Pixels allowed to miss the mark before the dock counts as missing it: a
@@ -28,7 +28,7 @@ export const TOLERATED_SHARE = 0.05;
 // one (icon-themes-light-dark). A rough figure on purpose: a colourful
 // icon has both lighter and darker parts, and 3:1 against its body is what
 // keeps its shape readable.
-export const ICON_LUMINANCE = {'vilna-light': 0.12, 'vilna-dark': 0.45};
+export const ICON_LUMINANCE = {'vilna-light': 0.03, 'vilna-dark': 0.45};
 
 const linear = c => {
     const s = c / 255;

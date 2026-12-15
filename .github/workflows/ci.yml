@@ -74,11 +74,31 @@ jobs:
         run: |
           python3 obs/packages/vilna-store-content/build_store.py check
           python3 tools/test_store_content.py
+          python3 tools/check_store_picks.py
+          python3 tools/test_check_store_picks.py
       - name: The hostile corpus for the agent bridge (ADR 0038, issue #517)
         run: |
           python3 tools/agent_hostile_corpus.py --check
           python3 tools/test_agent_hostile_corpus.py
           python3 tools/test_agent_hostile_replay.py
+          python3 tools/test_agent_client_config.py
+      - name: Agent profiles (ADR 0038) keep writes and forbidden actions away from agents
+        run: |
+          python3 tools/check_agent_profiles.py
+          python3 tools/test_check_agent_profiles.py
+      - name: Alpha go/no-go criteria, feedback triage and hardware reports (issues #502, #505, #506)
+        run: |
+          python3 tools/test_alpha_gonogo.py
+          python3 tools/test_feedback_triage.py
+          python3 tools/test_hw_report_aggregate.py
+      - name: The public Flatpak repo checker (offline self-check and tests)
+        run: |
+          python3 tools/check_flatpak_repo.py
+          python3 tools/test_check_flatpak_repo.py
+      - name: The games guide says the same in uk, en and es
+        run: |
+          python3 tools/test_games_guide.py
+          python3 tools/test_image_uinput.py
       - name: The terminal stays readable with its see-through background
         run: python3 tools/check_terminal.py
       - name: The memory check tool (image/docs/low-memory-check.md)

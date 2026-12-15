@@ -57,7 +57,8 @@ class MessageInput(Gtk.Overlay):
             margin_start=10,
             margin_end=10,
             margin_top=8,
-            ellipsize=Pango.EllipsizeMode.END,
+            wrap=True,  # a long hint wraps instead of being cut (#410)
+            wrap_mode=Pango.WrapMode.WORD_CHAR,
             can_target=False,
         )
         self.placeholder.add_css_class("dim-label")

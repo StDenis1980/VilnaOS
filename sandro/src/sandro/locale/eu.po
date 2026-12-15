@@ -892,3 +892,61 @@ msgstr "Gloxik VPN bat deskonektatu du"
 
 msgid "Undo action {action_id}"
 msgstr "Desegin {action_id} ekintza"
+
+# Other AI agents (ADR 0038)
+msgid "Agent revoked."
+msgstr "Agentea indargabetu da."
+
+msgid "Agents"
+msgstr "Agenteak"
+
+msgid "Agents you let in"
+msgstr "Sartzen utzi dituzun agenteak"
+
+msgid "An agent appears here after you let it in."
+msgstr "Agente bat hemen agertuko da sartzen utzi ondoren."
+
+msgid "App from a store"
+msgstr "Denda bateko aplikazioa"
+
+msgid "Done."
+msgstr "Eginda."
+
+msgid "Let other AI agents ask Sandro"
+msgstr "Utzi beste IA agenteei Sandrori sarbidea eskatzen"
+
+msgid "No agents yet"
+msgstr "Oraindik ez dago agenterik"
+
+msgid "Not changed: you said no."
+msgstr "Ez da aldatu: ezetz esan duzu."
+
+msgid "Not changed: {why}"
+msgstr "Ez da aldatu: {why}"
+
+msgid "Program on this computer"
+msgstr "Ordenagailu honetako programa"
+
+msgid "Revoke this agent?"
+msgstr "Agente hau indargabetu nahi duzu?"
+
+msgid "Sends what it reads to a cloud model"
+msgstr "Irakurtzen duena hodeiko eredu bati bidaltzen dio"
+
+msgid "Switch to a cloud model"
+msgstr "Aldatu hodeiko eredura"
+
+msgid "Switch to a local model"
+msgstr "Aldatu eredu lokalera"
+
+msgid "Works with a model on this computer"
+msgstr "Ordenagailu honetako eredu batekin lan egiten du"
+
+msgid "can only look, never change"
+msgstr "begiratu bakarrik egin dezake, inoiz ez aldatu"
+
+msgid "{name} will have to ask you again before it can look at anything."
+msgstr "{name}(e)k berriro galdetu beharko dizu ezer begiratu aurretik."
+
+msgid "AI agents such as Claude Desktop or Cursor can ask Sandro to look at your files, settings and hardware. They can only look, never change, and Sandro asks you about each one the first time."
+msgstr "Claude Desktop edo Cursor bezalako IA agenteek Sandrori eska diezaiokete zure fitxategiak, ezarpenak eta hardwarea begiratzeko. Begiratu bakarrik egin dezakete, inoiz ez aldatu, eta Sandrok bakoitzari buruz galdetzen dizu lehen aldian."

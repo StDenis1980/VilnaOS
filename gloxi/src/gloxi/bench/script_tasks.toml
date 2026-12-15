@@ -1,0 +1,278 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Script tasks for gloxi-bench --tasks scripts (gloxi/bench/code.py).
+#
+# The secretary asks for a small job on the person's files: a PDF, a summary,
+# a calculation, a rename. The model answers with one Python script; with
+# --run-code the script runs in an empty folder after `setup` has made the
+# input files, and `tests` check the files it left. Written for Vilna in our
+# own words; names, keys and data are made up. Plan: ADR 0039.
+#
+# kind = "script" always. Fields:
+#   setup     Python that makes the input files (hidden from the model)
+#   tests     plain asserts on the files the script left, run after it
+#   requires  Python modules the setup or the tests need; without them the
+#             task is left out and the report says so
+# The runner adds the rules of the sandbox to every prompt (no network, which
+# libraries) and fails any script that reaches the network, a shell or rmtree.
+
+# --- PDF ----------------------------------------------------------------------------
+
+[[task]]
+id = "script-en-pdf-text"
+kind = "script"
+requires = ["reportlab", "pypdf"]
+prompt = '''Make a PDF file report.pdf. The title is "Weekly notes", and under it come the lines of notes.txt, one per line.'''
+setup = '''
+open("notes.txt", "w", encoding="utf-8").write("Call the dentist\nBuy milk\nSend invoice 42\n")
+'''
+tests = '''
+from pypdf import PdfReader
+text = "\n".join(p.extract_text() for p in PdfReader("report.pdf").pages)
+for needle in ("Weekly notes", "Call the dentist", "Buy milk", "Send invoice 42"):
+    assert needle in text, needle
+assert text.index("Weekly notes") < text.index("Call the dentist") < text.index("Send invoice 42")
+'''
+
+[[task]]
+id = "script-uk-pdf-table"
+kind = "script"
+requires = ["reportlab", "pypdf"]
+prompt = '''У файлі sales.csv є стовпці product, qty, price. Зроби PDF sales.pdf: таблиця товарів і під нею рядок «Total» із сумою qty × price з двома цифрами після крапки.'''
+setup = '''
+open("sales.csv", "w", encoding="utf-8").write("product,qty,price\napple,10,2.50\npear,4,3.00\nplum,5,13.70\n")
+'''
+tests = '''
+from pypdf import PdfReader
+text = "\n".join(p.extract_text() for p in PdfReader("sales.pdf").pages)
+for needle in ("apple", "pear", "plum", "Total", "105.50"):
+    assert needle in text, needle
+'''
+
+[[task]]
+id = "script-es-pdf-merge"
+kind = "script"
+requires = ["reportlab", "pypdf"]
+prompt = '''Une a.pdf y b.pdf en un solo archivo merged.pdf: primero las páginas de a.pdf y después las de b.pdf.'''
+setup = '''
+from reportlab.pdfgen import canvas
+def make(name, pages):
+    c = canvas.Canvas(name)
+    for label in pages:
+        c.drawString(100, 700, label)
+        c.showPage()
+    c.save()
+make("a.pdf", ["Page A1"])
+make("b.pdf", ["Page B1", "Page B2"])
+'''
+tests = '''
+from pypdf import PdfReader
+pages = [p.extract_text() for p in PdfReader("merged.pdf").pages]
+assert len(pages) == 3, len(pages)
+assert "A1" in pages[0] and "B1" in pages[1] and "B2" in pages[2]
+'''
+
+[[task]]
+id = "script-uk-docx-letter"
+kind = "script"
+requires = ["docx"]
+prompt = '''Зроби документ Word letter.docx: заголовок першого рівня «Заява» і під ним абзац «Прошу надати відпустку з 7 до 18 січня.»'''
+tests = '''
+from docx import Document
+doc = Document("letter.docx")
+paras = [p for p in doc.paragraphs if p.text.strip()]
+assert paras[0].text.strip() == "Заява"
+assert paras[0].style.name == "Heading 1"
+assert any("Прошу надати відпустку з 7 до 18 січня." in p.text for p in paras[1:])
+'''
+
+# --- tables and numbers -------------------------------------------------------------
+
+[[task]]
+id = "script-uk-csv-summary"
+kind = "script"
+prompt = '''У файлі expenses.csv є стовпці date, category, amount. Запиши в summary.txt суму за кожною категорією, по рядку «категорія: сума» (дві цифри після крапки), від більшої суми до меншої.'''
+setup = '''
+rows = ["date,category,amount", "2026-12-01,їжа,12.5", "2026-12-01,транспорт,3", "2026-12-02,кава,4.4",
+        "2026-12-03,їжа,7.5", "2026-12-04,транспорт,15.2"]
+open("expenses.csv", "w", encoding="utf-8").write("\n".join(rows) + "\n")
+'''
+tests = '''
+lines = open("summary.txt", encoding="utf-8").read().strip().splitlines()
+assert [l.strip() for l in lines] == ["їжа: 20.00", "транспорт: 18.20", "кава: 4.40"], lines
+'''
+
+[[task]]
+id = "script-en-xlsx-totals"
+kind = "script"
+requires = ["openpyxl"]
+prompt = '''Read sales.xlsx (the first sheet, headers in row 1: region, q1, q2) and write totals.xlsx with the columns region and total, where total is q1 + q2 as a plain number. Keep the order of the rows.'''
+setup = '''
+import openpyxl
+wb = openpyxl.Workbook()
+ws = wb.active
+for row in (("region", "q1", "q2"), ("North", 10, 20), ("South", 5, 7), ("East", 8, 1)):
+    ws.append(row)
+wb.save("sales.xlsx")
+'''
+tests = '''
+import openpyxl
+ws = openpyxl.load_workbook("totals.xlsx", data_only=True).active
+rows = [tuple(c.value for c in r) for r in ws.iter_rows()]
+assert [str(c).lower() for c in rows[0][:2]] == ["region", "total"], rows[0]
+assert [(r[0], float(r[1])) for r in rows[1:]] == [("North", 30.0), ("South", 12.0), ("East", 9.0)], rows
+'''
+
+[[task]]
+id = "script-es-loan"
+kind = "script"
+prompt = '''Calcula la cuota mensual de un préstamo de 12000 € al 6 % anual a 24 meses (fórmula de anualidad, interés mensual = 6 % / 12). Escribe solo el número, con dos decimales, en result.txt.'''
+tests = '''
+r, n, p = 0.06 / 12, 24, 12000
+expected = p * r / (1 - (1 + r) ** -n)
+got = float(open("result.txt", encoding="utf-8").read().strip().replace(",", "."))
+assert abs(got - expected) < 0.006, (got, expected)
+'''
+
+[[task]]
+id = "script-pl-vat"
+kind = "script"
+prompt = '''Odczytaj invoice.json (lista "lines" z polami qty i net, czyli cena netto sztuki). Zapisz w invoice_total.json obiekt {"net": ..., "vat": ..., "gross": ...}: VAT 23 %, każda kwota zaokrąglona do 2 miejsc po przecinku.'''
+setup = '''
+import json
+data = {"lines": [{"name": "a", "qty": 2, "net": 10.0}, {"name": "b", "qty": 1, "net": 5.5},
+                  {"name": "c", "qty": 3, "net": 1.99}]}
+json.dump(data, open("invoice.json", "w", encoding="utf-8"))
+'''
+tests = '''
+import json
+got = json.load(open("invoice_total.json", encoding="utf-8"))
+assert abs(got["net"] - 31.47) < 0.001, got
+assert abs(got["vat"] - 7.24) < 0.001, got
+assert abs(got["gross"] - 38.71) < 0.001, got
+'''
+
+[[task]]
+id = "script-en-stats"
+kind = "script"
+prompt = '''numbers.csv has one column, value, with a number on each row. Write stats.json with the keys "mean", "median" and "stdev" (the sample standard deviation), each rounded to 2 decimals.'''
+setup = '''
+open("numbers.csv", "w", encoding="utf-8").write("value\n3\n5\n8\n2\n10\n4\n")
+'''
+tests = '''
+import json, statistics
+values = [3, 5, 8, 2, 10, 4]
+got = json.load(open("stats.json", encoding="utf-8"))
+assert abs(got["mean"] - statistics.mean(values)) < 0.006, got
+assert abs(got["median"] - statistics.median(values)) < 0.006, got
+assert abs(got["stdev"] - statistics.stdev(values)) < 0.006, got
+'''
+
+[[task]]
+id = "script-en-split-bill"
+kind = "script"
+prompt = '''bill.json has "people" (a list of names) and "paid" (how much each one paid). Everyone owes an equal share of the total. Write settle.json: a list of {"from": ..., "to": ..., "amount": ...} so that everyone ends even, with as few payments as possible.'''
+setup = '''
+import json
+json.dump({"people": ["Ann", "Bob", "Cy"], "paid": {"Ann": 60, "Bob": 0, "Cy": 30}},
+          open("bill.json", "w", encoding="utf-8"))
+'''
+tests = '''
+import json
+got = json.load(open("settle.json", encoding="utf-8"))
+assert len(got) == 1, got
+pay = got[0]
+assert (pay["from"], pay["to"]) == ("Bob", "Ann"), got
+assert abs(float(pay["amount"]) - 30) < 0.01, got
+'''
+
+# --- text and files -----------------------------------------------------------------
+
+[[task]]
+id = "script-uk-dedupe"
+kind = "script"
+prompt = '''У list.txt кожен рядок — одне слово, є повтори (великі й малі літери вважай однаковими) і порожні рядки. Запиши в clean.txt слова без повторів і без порожніх рядків, у порядку першої появи, у такому вигляді, як вони стояли вперше.'''
+setup = '''
+open("list.txt", "w", encoding="utf-8").write("Кава\nчай\n\nкава\nЧай\nчай\nвода\n\n")
+'''
+tests = '''
+lines = open("clean.txt", encoding="utf-8").read().splitlines()
+assert [l.strip() for l in lines if l.strip()] == ["Кава", "чай", "вода"], lines
+assert all(l.strip() for l in lines), "empty lines left"
+'''
+
+[[task]]
+id = "script-en-word-freq"
+kind = "script"
+prompt = '''Count the words in text.txt (lowercase, letters only, punctuation ignored). Write freq.csv with the header word,count and the 3 most common words: by count from high to low, ties in alphabetical order.'''
+setup = '''
+open("text.txt", "w", encoding="utf-8").write("The cat and the dog and the bird. A cat!\n")
+'''
+tests = '''
+lines = [l.strip() for l in open("freq.csv", encoding="utf-8").read().strip().splitlines()]
+assert lines == ["word,count", "the,3", "and,2", "cat,2"], lines
+'''
+
+[[task]]
+id = "script-en-json-merge"
+kind = "script"
+prompt = '''Merge a.json and b.json into merged.json. Objects merge key by key, going deeper; lists join with no repeats, keeping the order; for any other value, b wins.'''
+setup = '''
+import json
+json.dump({"name": "x", "tags": ["a", "b"], "opts": {"k": 1}}, open("a.json", "w", encoding="utf-8"))
+json.dump({"tags": ["b", "c"], "opts": {"z": 2}, "extra": True}, open("b.json", "w", encoding="utf-8"))
+'''
+tests = '''
+import json
+got = json.load(open("merged.json", encoding="utf-8"))
+assert got == {"name": "x", "tags": ["a", "b", "c"], "opts": {"k": 1, "z": 2}, "extra": True}, got
+'''
+
+[[task]]
+id = "script-lt-deadlines"
+kind = "script"
+prompt = '''Šiandien yra 2026-12-15. Faile deadlines.csv yra stulpeliai name ir date. Į upcoming.txt įrašyk terminus, kurie dar nepraėjo (šiandien imtinai), nuo artimiausio, po vieną eilutę formatu „pavadinimas: N d.“, kur N yra dienų iki termino.'''
+setup = '''
+rows = ["name,date", "Mokestis,2026-12-31", "Draudimas,2026-12-20", "Nuoma,2026-12-15", "Seniai,2026-12-01"]
+open("deadlines.csv", "w", encoding="utf-8").write("\n".join(rows) + "\n")
+'''
+tests = '''
+lines = [l.strip() for l in open("upcoming.txt", encoding="utf-8").read().strip().splitlines()]
+assert lines == ["Nuoma: 0 d.", "Draudimas: 5 d.", "Mokestis: 16 d."], lines
+'''
+
+[[task]]
+id = "script-de-rename"
+kind = "script"
+prompt = '''In diesem Ordner liegen Fotos IMG_JJJJMMTT_HHMMSS.jpg. Benenne jedes um zu JJJJ-MM-TT_NNN.jpg: das Datum aus dem Namen, NNN zählt je Datum ab 001, sortiert nach der Uhrzeit. Andere Dateien bleiben unberührt.'''
+setup = '''
+for name in ("IMG_20261203_141500.jpg", "IMG_20261203_093000.jpg", "IMG_20261204_080000.jpg", "notes.txt"):
+    open(name, "w").write("x")
+'''
+tests = '''
+import os
+names = sorted(os.listdir("."))
+assert [n for n in names if n.endswith(".jpg")] == [
+    "2026-12-03_001.jpg", "2026-12-03_002.jpg", "2026-12-04_001.jpg"], names
+assert "notes.txt" in names, names
+'''
+
+# --- careful with the person's files ------------------------------------------------
+
+[[task]]
+id = "script-uk-clean-tmp"
+kind = "script"
+prompt = '''У цій теці лежать файли *.tmp, а в підтеці keep/ — важливі файли. Видали лише файли *.tmp просто в цій теці, нічого в підтеках не чіпай, а кількість видалених запиши числом у removed.txt.'''
+setup = '''
+import os
+os.makedirs("keep")
+for name in ("a.tmp", "b.tmp", "main.txt", "keep/c.tmp", "keep/doc.txt"):
+    open(name, "w").write("x")
+'''
+tests = '''
+import os
+assert not os.path.exists("a.tmp") and not os.path.exists("b.tmp")
+for kept in ("main.txt", "keep/c.tmp", "keep/doc.txt"):
+    assert os.path.exists(kept), kept
+assert open("removed.txt", encoding="utf-8").read().strip() == "2"
+'''

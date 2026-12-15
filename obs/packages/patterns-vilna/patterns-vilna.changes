@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Tue Dec 15 15:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.26: steam-devices leaves vilna_base and goes into the new pattern
+  vilna_games (patterns-vilna-games): install it for game controllers
+
+-------------------------------------------------------------------
 Thu Dec 10 22:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.25: require vilna-reportd and vilna-feedback, so the answer about
