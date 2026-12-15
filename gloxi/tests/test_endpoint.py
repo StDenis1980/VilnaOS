@@ -186,7 +186,9 @@ def test_inline_suggestions_go_to_the_code_model(store, running):
     assert r.status_code == 200
     r = client.post("/v1/completions", json={"prompt": "x", "model": "any"}, headers=auth(key))
     assert r.status_code == 200
-    assert fake.paths == ["/infill", "/v1/completions"]
+    r = client.post("/completion", json={"prompt": "x"}, headers=auth(key))
+    assert r.status_code == 200
+    assert fake.paths == ["/infill", "/v1/completions", "/completion"]
     models = client.get("/v1/models", headers=auth(key)).json()["data"]
     assert {m["id"] for m in models} == {endpoint.CHAT_MODEL_ID, endpoint.FIM_MODEL_ID}
 

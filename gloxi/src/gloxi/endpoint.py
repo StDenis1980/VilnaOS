@@ -10,7 +10,7 @@ OpenAI-compatible server. They get Gloxi's, not llama-server itself:
   are no CORS headers, so a browser stops the request before it leaves.
 - The model on this computer only. The cloud for other programs needs the
   privacy gateway's code mode first (ADR 0016, point 2), so it is not offered.
-- Inline suggestions (``/v1/completions``, ``/infill``) go to the code model:
+- Inline suggestions (``/v1/completions``, ``/infill``, ``/completion``) go to the code model:
   Gloxi starts its own server for it if the person downloaded it (``gloxi apps
   code-model``), or uses ``[apps] fim_url``. Without one they are refused, not
   sent to the chat model, which is not trained for them and is slow.
@@ -196,7 +196,7 @@ def make_handler(store: KeyStore, upstreams: Upstreams) -> type[BaseHTTPRequestH
                     upstreams.chat_headers,
                     data,
                 )
-            elif path in ("/v1/completions", "/completions", "/infill"):
+            elif path in ("/v1/completions", "/completions", "/infill", "/completion"):
                 data = self._body(app)
                 if data is None:
                     return
@@ -204,9 +204,11 @@ def make_handler(store: KeyStore, upstreams: Upstreams) -> type[BaseHTTPRequestH
                     self._refuse(503, upstreams.fim_problem, app)
                     return
                 data.pop("model", None)
+                # llama-server's own paths (/infill, /completion: llama.vim, llama.vscode,
+                # Continue's llama.cpp provider) or the OpenAI one (JetBrains, Continue).
                 target = (
-                    _server_root(upstreams.fim_url) + "/infill"
-                    if path == "/infill"
+                    _server_root(upstreams.fim_url) + path
+                    if path in ("/infill", "/completion")
                     else f"{upstreams.fim_url}/completions"
                 )
                 self._forward(app, target, upstreams.fim_headers, data)
