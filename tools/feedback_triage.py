@@ -442,9 +442,37 @@ def walk(folder: Path) -> Iterator[Path | Skipped]:
             yield here / name
 
 
+MAX_JSON_DEPTH = 64  # reports are shallow; the reader's own recursion limit differs per Python
+
+
+def too_deep(text: str) -> bool:
+    """True when brackets nest deeper than MAX_JSON_DEPTH (strings are skipped)."""
+    depth = 0
+    in_string = escaped = False
+    for ch in text:
+        if in_string:
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == '"':
+                in_string = False
+        elif ch == '"':
+            in_string = True
+        elif ch in "[{":
+            depth += 1
+            if depth > MAX_JSON_DEPTH:
+                return True
+        elif ch in "]}":
+            depth -= 1
+    return False
+
+
 def parse(suffix: str, text: str, scrubber: Scrubber) -> tuple[list[Report], str]:
     if suffix == ".txt":
         return [from_text(text, scrubber.masker())], ""
+    if too_deep(text):
+        return [], "not valid JSON (or nested too deep)"
     try:
         if suffix == ".jsonl":
             items = [json.loads(line) for line in text.splitlines() if line.strip()]
