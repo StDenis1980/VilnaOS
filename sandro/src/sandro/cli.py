@@ -14,6 +14,7 @@ import argparse
 import asyncio
 import importlib.util
 import json
+import os
 import socket
 import sys
 from collections import deque
@@ -202,6 +203,65 @@ def _permissions_revoke(args: argparse.Namespace) -> int:
     return 1
 
 
+def _agents_call(action):
+    """Run ``action(client)`` against the system service; print what went wrong."""
+    from sandro.client import SandroClient, SandroError, SandroUnavailable
+
+    # The person's agents live in the system service, not in Sandro-lite.
+    path = None if os.environ.get("SANDRO_SOCKET") else Path("/run/sandro/sandro.sock")
+    try:
+        with SandroClient.connect(path, client_name="sandro-cli") as client:
+            return action(client)
+    except SandroUnavailable as e:
+        print(f"sandro: is the system service running? ({e})", file=sys.stderr)
+    except SandroError as e:
+        print(f"sandro: {e}", file=sys.stderr)
+    return None
+
+
+def _agents_list(args: argparse.Namespace) -> int:
+    state = _agents_call(lambda c: c.agents())
+    if state is None:
+        return 1
+    print("agents: " + ("on" if state["enabled"] else "off"))
+    for a in state["agents"]:
+        where = "cloud" if a.get("cloud", True) else "local"
+        print(f"{a.get('id')}  {a.get('name')}  {a.get('kind')}  {where}  {a.get('profile')}")
+    return 0
+
+
+def _agents_enable(args: argparse.Namespace) -> int:
+    on = args.agents_command == "enable"
+    answer = _agents_call(lambda c: c.set_agents_enabled(on))
+    if answer is None:
+        return 1
+    if answer.get("code") != "done":
+        print(f"sandro: {answer.get('code', 'not changed')}", file=sys.stderr)
+        return 1
+    print("agents: " + ("on" if on else "off"))
+    return 0
+
+
+def _agents_revoke(args: argparse.Namespace) -> int:
+    answer = _agents_call(lambda c: c.revoke_agent(args.id))
+    if answer is None:
+        return 1
+    if not answer.get("revoked"):
+        print(f"sandro: no agent {args.id}", file=sys.stderr)
+        return 1
+    print(f"revoked {args.id}")
+    return 0
+
+
+def _agents_cloud(args: argparse.Namespace) -> int:
+    cloud = args.where == "cloud"
+    answer = _agents_call(lambda c: c.set_agent_cloud(args.id, cloud))
+    if answer is None:
+        return 1
+    print(f"{args.id}: {args.where}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="sandro", description="Sandro-lite permission gate")
     p.add_argument("--version", action="version", version=f"sandro-lite {__version__}")
@@ -245,6 +305,21 @@ def build_parser() -> argparse.ArgumentParser:
     revoke = perms.add_parser("revoke")
     revoke.add_argument("id")
     revoke.set_defaults(func=_permissions_revoke)
+
+    agents = sub.add_parser("agents", help="other AI agents that may ask Sandro (ADR 0038)")
+    agents_sub = agents.add_subparsers(dest="agents_command", required=True)
+    agents_sub.add_parser("list").set_defaults(func=_agents_list)
+    agents_sub.add_parser("enable", help="let them in (Sandro asks you first)").set_defaults(
+        func=_agents_enable
+    )
+    agents_sub.add_parser("disable", help="close the door").set_defaults(func=_agents_enable)
+    agent_revoke = agents_sub.add_parser("revoke", help="forget one agent")
+    agent_revoke.add_argument("id")
+    agent_revoke.set_defaults(func=_agents_revoke)
+    agent_where = agents_sub.add_parser("where", help="say whether an agent uses a cloud model")
+    agent_where.add_argument("id")
+    agent_where.add_argument("where", choices=["cloud", "local"])
+    agent_where.set_defaults(func=_agents_cloud)
 
     undo = sub.add_parser("undo", help="undo a change by its action id")
     undo.add_argument("action_id")

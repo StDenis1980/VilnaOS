@@ -71,7 +71,7 @@ def test_the_python_block_is_found_and_other_languages_are_not():
 def test_run_python_stops_a_loop_and_starts_in_an_empty_folder():
     ok, detail = code.run_python("while True:\n    pass", "", timeout=1)
     assert not ok and "timeout" in detail
-    ok, detail = code.run_python("import os\nassert os.listdir('.') == ['answer.py']", "")
+    ok, detail = code.run_python("import os\nassert os.listdir('.') == []", "")
     assert ok, detail
 
 

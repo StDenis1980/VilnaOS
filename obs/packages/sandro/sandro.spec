@@ -52,6 +52,8 @@ Recommends:     vilna-mcp-mail
 # Desktop, app permissions of the portals and other apps' windows (ADR 0031).
 Recommends:     vilna-mcp-desktop
 Recommends:     vilna-mcp-apps
+# The door for outside AI agents (ADR 0038); off until the person turns it on.
+Recommends:     vilna-agent-bridge
 # Mitos snapshots of people's homes and the system's saved states (ADR 0026).
 Recommends:     snapper
 Recommends:     transactional-update

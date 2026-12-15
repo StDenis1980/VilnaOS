@@ -357,6 +357,58 @@ def permission_subtitle(p: Permission) -> str:
 # -- talking to Sandro ----------------------------------------------------------
 
 
+@dataclass(frozen=True)
+class Agent:
+    """One AI agent other than Gloxi that Sandro let in (ADR 0038)."""
+
+    id: str
+    name: str
+    kind: str  # "flatpak" or "native"
+    cloud: bool  # it sends what it reads to a cloud model
+
+
+@dataclass(frozen=True)
+class Agents:
+    available: bool = False  # only the system service has the door
+    enabled: bool = False
+    items: tuple[Agent, ...] = field(default_factory=tuple)
+
+
+def agents_from(answer: Any) -> Agents:
+    if not isinstance(answer, Mapping):
+        return Agents(available=True)
+    items = []
+    for a in answer.get("agents") or []:
+        if isinstance(a, Mapping) and isinstance(a.get("id"), str):
+            items.append(
+                Agent(
+                    id=a["id"],
+                    name=str(a.get("name") or a["id"]),
+                    kind=str(a.get("kind") or "native"),
+                    cloud=a.get("cloud") is not False,
+                )
+            )
+    return Agents(available=True, enabled=answer.get("enabled") is True, items=tuple(items))
+
+
+def agent_subtitle(a: Agent) -> str:
+    where = (
+        _("Sends what it reads to a cloud model")
+        if a.cloud
+        else _("Works with a model on this computer")
+    )
+    how = _("App from a store") if a.kind == "flatpak" else _("Program on this computer")
+    return f"{where} · {how} · " + _("can only look, never change")
+
+
+def agents_switch_message(code: Any) -> str:
+    if code == "done":
+        return _("Done.")
+    if code == "denied_user":
+        return _("Not changed: you said no.")
+    return _("Not changed: {why}").format(why=code)
+
+
 class SandroUnreachable(Exception):
     """Sandro is not running, or does not serve this account."""
 
@@ -427,6 +479,20 @@ class SystemSandro:
         answer = self._call("sandro.revoke", {"grant_id": grant_id})
         return isinstance(answer, Mapping) and answer.get("revoked") is True
 
+    def agents(self) -> Agents:
+        return agents_from(self._call("sandro.agents"))
+
+    def set_agents_enabled(self, enabled: bool) -> str:
+        answer = self._call("sandro.agents.enable", {"enabled": enabled})
+        return str(answer.get("code")) if isinstance(answer, Mapping) else "error"
+
+    def revoke_agent(self, agent_id: str) -> bool:
+        answer = self._call("sandro.agents.revoke", {"id": agent_id})
+        return isinstance(answer, Mapping) and answer.get("revoked") is True
+
+    def set_agent_cloud(self, agent_id: str, cloud: bool) -> None:
+        self._call("sandro.agents.set", {"id": agent_id, "cloud": cloud})
+
     def records(self) -> list[Any]:
         answer = self._call("sandro.journal", {"limit": JOURNAL_LIMIT})
         recs = answer.get("records") if isinstance(answer, Mapping) else None
@@ -446,6 +512,9 @@ class LiteSandro:
         self.state_dir = state_dir or load_config().state_dir
         self.socket = socket
         self._socket_path = socket_path
+
+    def agents(self) -> Agents:
+        return Agents(available=False)
 
     def permissions(self) -> list[Permission]:
         from sandro.grants import GrantStore
