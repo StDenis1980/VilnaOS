@@ -285,7 +285,45 @@ def build_parser() -> argparse.ArgumentParser:
     voice.add_argument("action", choices=("status", "download", "say", "listen"))
     voice.add_argument("text", nargs="*", help=_("for say: what to read aloud"))
     voice.add_argument("--lang", help=_("language code (uk, en, es, pl, de, fr, it, ro, cs, lt)"))
+    apps = sub.add_parser(
+        "apps", help=_("keys of programs, such as code editors, that may use Gloxi")
+    )
+    apps.add_argument("action", choices=("list", "add", "revoke"))
+    apps.add_argument("name", nargs="*", help=_("the program, for example VS Code"))
     return parser
+
+
+def _apps(action: str, name: str) -> int:
+    """``gloxi apps``: give a program its own key, list the programs, take a key back."""
+    from gloxi.appkeys import AppKeyError, KeyStore
+
+    store = KeyStore()
+    try:
+        if action == "list":
+            keys = store.load()
+            if not keys:
+                print(_('No program has a key yet. Make one: gloxi apps add "VS Code"'))
+            for key in keys:
+                print(f"{key.name}\t{key.created}")
+            return 0
+        if not name:
+            print(_("gloxi apps {action}: name the program").format(action=action), file=sys.stderr)
+            return 2
+        if action == "add":
+            key = store.add(name)
+            print(
+                _("Key for {name} (shown only now; Gloxi keeps only its hash):").format(name=name)
+            )
+            print(key)
+            return 0
+        if store.revoke(name):
+            print(_("{name} can no longer use Gloxi.").format(name=name))
+            return 0
+        print(_("{name} has no key.").format(name=name), file=sys.stderr)
+        return 1
+    except AppKeyError as exc:
+        print(f"gloxi: {exc}", file=sys.stderr)
+        return 1
 
 
 def split_command(text: str) -> tuple[Target | None, str]:
@@ -557,6 +595,8 @@ def main(argv: list[str] | None = None) -> int:
         from gloxi.voice import cli as voice_cli
 
         return voice_cli.main(args.action, args.text, args.lang)
+    if args.command == "apps":
+        return _apps(args.action, " ".join(args.name))
     try:
         settings = _settings(args)
     except ConfigError as exc:

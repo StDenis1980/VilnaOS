@@ -20,6 +20,7 @@ from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango  # noqa: E402
 from gloxi import (  # noqa: E402
     ai_notice,
     crash,
+    endpoint,
     lang_hint,
 )
 from gloxi.backup_intro import BackupIntro, backup_intro  # noqa: E402
@@ -1554,6 +1555,8 @@ class GloxiApp(Adw.Application):
         self._model_setup.on_started = window.controller.warm
         self._model_setup.model_busy = lambda: window.controller.conversation.busy
         self._model_setup.begin()
+        # Gloxi for other programs (ADR 0016), if the person turned it on in [apps].
+        self._endpoint = endpoint.start_from_settings(settings)
         GLib.idle_add(lambda: window.controller.offer_intro() and False)
         return window
 
@@ -1571,6 +1574,8 @@ class GloxiApp(Adw.Application):
             self._intro.close()
         if getattr(self, "_vpn", None):
             self._vpn.close()
+        if getattr(self, "_endpoint", None):
+            self._endpoint.stop()
         if getattr(self, "_model_setup", None):
             self._model_setup.stop()
         if getattr(self, "_voice", None):
