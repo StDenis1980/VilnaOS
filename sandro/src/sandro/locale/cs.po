@@ -949,3 +949,28 @@ msgstr "{name} se vás bude muset znovu zeptat, než se bude moci na cokoli pod�
 
 msgid "AI agents such as Claude Desktop or Cursor can ask Sandro to look at your files, settings and hardware. They can only look, never change, and Sandro asks you about each one the first time."
 msgstr "AI agenti jako Claude Desktop nebo Cursor mohou žádat Sandro, aby se podíval na vaše soubory, nastavení a hardware. Mohou jen prohlížet, nikdy měnit, a Sandro se vás na každého zeptá poprvé."
+
+# Sandro's own questions
+msgid "Each program is asked about separately the first time and can only read."
+msgstr "Na každý program se ptáme zvlášť poprvé a smí jen číst."
+
+msgid "Let AI agents other than Gloxi ask Sandro for access?"
+msgstr "Povolit jiným AI agentům než Gloxi žádat Sandro o přístup?"
+
+msgid "Not changed: Sandro could not show you its window."
+msgstr "Beze změny: Sandro vám nemohl ukázat své okno."
+
+msgid "Not changed: there was no answer in time."
+msgstr "Beze změny: odpověď nepřišla včas."
+
+msgid "Reason: "
+msgstr "Důvod: "
+
+msgid "Sandro asks for your permission"
+msgstr "Sandro žádá o vaše svolení"
+
+msgid "Let the program «{name}» read the state of this computer (agent access, observer)?"
+msgstr "Povolit programu «{name}» číst stav tohoto počítače (přístup agenta, pozorovatel)?"
+
+msgid "A program that is not Gloxi asks to use Sandro as an AI agent. It could only read, within the folders you allowed, and every call is written to its own journal."
+msgstr "Program, který není Gloxi, žádá o používání Sandra jako AI agenta. Mohl by jen číst, ve složkách, které jste povolili, a každé volání se zapisuje do jeho vlastního deníku."
