@@ -82,7 +82,9 @@ dbus-run-session -- bash -c '
 '
 
 if ! grep -qs "^END" "$VILNA_TEST_OUT"; then
-    echo "no result from the Shell; its log:" >&2
+    echo "no result from the Shell; what the checks wrote so far:" >&2
+    tail -n 15 "$VILNA_TEST_OUT" >&2 2>/dev/null || true
+    echo "its log:" >&2
     tail -n 60 "$HOME/shell.log" >&2
     exit 1
 fi
