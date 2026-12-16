@@ -36,7 +36,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from typing import Any
 
-from gloxi import mail_flow, morning_digest
+from gloxi import mail_flow, morning_digest, secretary_quick
 from gloxi.llm import Message, ModelError, ModelUnavailable
 from gloxi.mail_flow import MailFlow
 from gloxi.recipes import function_for
@@ -127,6 +127,14 @@ _ENGLISH = frozenset(
 
 
 BACKUP_TOOL = "org.vilna.mcp.backup"
+SETTINGS_TOOL = "org.vilna.mcp.settings"
+APPS_TOOL = "org.vilna.mcp.apps"
+LAUNCHER_TOOL = "org.vilna.mcp.launcher"
+ATSPI_TOOL = "org.vilna.mcp.atspi"
+VOLUME_STEP = 10
+QUICK = frozenset(
+    {"volume", "apps_list", "apps_open", "windows_list", "windows_read", "windows_press"}
+)
 MAX_REPLY = 2000
 MAX_EMAIL_CHARS = 4000
 MAX_LISTED = 8
@@ -172,6 +180,7 @@ class State:
     turn: int = 0
     events_at: int = 0
     mails_at: int = 0
+    shown: dict[str, tuple[int, Any]] = field(default_factory=dict)  # apps, windows, ...
 
     def next_turn(self) -> None:
         self.turn += 1
@@ -181,6 +190,14 @@ class State:
 
     def recent_mails(self) -> list[dict[str, Any]]:
         return self.mails if self.turn - self.mails_at <= FRESH_TURNS else []
+
+    def remember(self, key: str, value: Any) -> None:
+        self.shown[key] = (self.turn, value)
+
+    def recent(self, key: str) -> Any:
+        """What was shown under ``key`` in the last few messages, or None."""
+        turn, value = self.shown.get(key, (-99, None))
+        return value if self.turn - turn <= FRESH_TURNS else None
 
     def remember_events(self, events: list[dict[str, Any]]) -> None:
         self.events, self.events_at = events, self.turn
@@ -209,6 +226,86 @@ def _backup_words(folded: set[str]) -> bool:
     """A backup word. The bare "back" ("put it back as it was") is not one; "back up" is."""
     stems = tuple(x for x in _stems(BACKUP_TOOL, "") if x != "back$")
     return _said(folded, stems) or {"back", "up"} <= folded
+
+
+def _index(folded: set[str]) -> int | None:
+    """0 for "the first", 1 for "the second", -1 for "the last"; None when none is said."""
+    for index, stems in secretary_quick.INDEX:
+        if _said(folded, stems):
+            return index
+    return None
+
+
+def _quick(tools: FileTools, text: str, folded: set[str], state: State | None) -> str | None:
+    """The small desktop recipes: volume, installed programs, open windows."""
+    q = secretary_quick
+    words = len(text.split())
+    if words > 8:
+        return None
+    volume = _said(folded, q.VOLUME)
+    lower, higher = _said(folded, q.QUIETER), _said(folded, q.LOUDER)
+    if (
+        _available(tools, SETTINGS_TOOL, "get", "set_volume")
+        and not _said(folded, q.MUTE)
+        and (
+            (volume and (lower or higher or re.search(r"\b\d{1,3}\s*%", text)))
+            or ((lower != higher) and state is not None and state.recent("volume") is not None)
+            or (volume and words <= 5 and not (lower or higher))
+        )
+    ):
+        return "volume"
+    shown_apps = state.recent("apps") if state is not None else None
+    if (
+        state is not None
+        and state.recent("elements")
+        and _said(folded, q.PRESS_WORD)
+        and _said(folded, q.BUTTON_WORD)
+        and _available(tools, ATSPI_TOOL, "activate")
+    ):
+        return "windows_press"
+    if (
+        state is not None
+        and state.recent("windows")
+        and _said(folded, q.READ_WORD)
+        and _available(tools, ATSPI_TOOL, "read_window")
+    ):
+        return "windows_read"
+    listing = _said(folded, q.LISTING) and not _said(folded, q.OPEN_WORD)
+    if (
+        _said(folded, q.LISTING)
+        and _said(folded, q.WINDOW_WORD)
+        and _available(tools, ATSPI_TOOL, "list_windows")
+    ):
+        return "windows_list"
+    if (
+        shown_apps
+        and _said(folded, q.OPEN_WORD)
+        and (_index(folded) is not None or _app_named(folded, shown_apps) is not None)
+        and _available(tools, LAUNCHER_TOOL, "launch")
+    ):
+        return "apps_open"
+    if listing and _said(folded, q.APPS_WORD) and _available(tools, APPS_TOOL, "list_installed"):
+        return "apps_list"
+    return None
+
+
+def _app_named(folded: set[str], apps: list[dict[str, Any]]) -> dict[str, Any] | None:
+    for app in apps:
+        name = _fold(str(app.get("name") or ""))
+        if name and name in folded:
+            return app
+    return None
+
+
+def _pick(items: list[Any], folded: set[str]) -> Any | None:
+    """The item "the first one" / "the last one" means; the only one when there is one."""
+    index = _index(folded)
+    if index is None:
+        return items[0] if len(items) == 1 else None
+    try:
+        return items[index]
+    except IndexError:
+        return None
 
 
 def detect(tools: FileTools, text: str, state: State | None = None) -> str | None:
@@ -263,6 +360,9 @@ def detect(tools: FileTools, text: str, state: State | None = None) -> str | Non
         and "search" in _offered_files(tools)
     ):
         return "files"
+    quick = _quick(tools, text, folded, state)
+    if quick:
+        return quick
     create = _said(folded, _stems(CALENDAR_TOOL, "create_event"))
     change = _said(folded, _stems(CALENDAR_TOOL, "update_event")) or _said(
         folded, _stems(CALENDAR_TOOL, "delete_event")
@@ -904,11 +1004,18 @@ WHY: dict[str, dict[str, str]] = {
 }
 
 
-def language(text: str, ui_lang: str | None = None) -> str:
-    """The language of the message for the fixed sentences (as ``mail_flow.language``)."""
+def language(text: str, ui_lang: str | None = None, previous: str | None = None) -> str:
+    """The language of the message for the fixed sentences (as ``mail_flow.language``).
+
+    A short follow-up ("quieter", "más bajo") has no common words to go by: it is answered in
+    the language of the last recipe answer, when there was one a moment ago."""
+    from gloxi.bench import guess_language
+
     words = re.findall(r"[a-z']+", text.lower())
     if sum(w in _ENGLISH for w in words) >= 2:
         return "en"  # short English requests were guessed as German ("in", "call")
+    if previous in SAY and not (guess_language(text) or mail_flow._by_request_words(text)):
+        return previous
     found = mail_flow.language(text)
     if found in SAY:
         return found
@@ -920,6 +1027,38 @@ def _when(start: str) -> str:
         return mail_flow._when(start)
     except ValueError:
         return plain_line(start)[:20]
+
+
+WHY["volume"] = {
+    "uk": "Змінити гучність, як ти просиш",
+    "en": "Change the volume as you asked",
+    "es": "Cambiar el volumen como has pedido",
+}
+WHY["apps_list"] = {
+    "uk": "Показати встановлені програми",
+    "en": "Show the installed programs",
+    "es": "Mostrar los programas instalados",
+}
+WHY["apps_open"] = {
+    "uk": "Відкрити програму, про яку ти просиш",
+    "en": "Open the program you asked for",
+    "es": "Abrir el programa que has pedido",
+}
+WHY["windows_list"] = {
+    "uk": "Показати відкриті вікна",
+    "en": "Show the open windows",
+    "es": "Mostrar las ventanas abiertas",
+}
+WHY["windows_read"] = {
+    "uk": "Прочитати вікно, про яке ти просиш",
+    "en": "Read the window you asked about",
+    "es": "Leer la ventana que has indicado",
+}
+WHY["windows_press"] = {
+    "uk": "Натиснути кнопку, про яку ти просиш",
+    "en": "Press the button you asked for",
+    "es": "Pulsar el botón que has pedido",
+}
 
 
 class Secretary:
@@ -953,8 +1092,11 @@ class Secretary:
         if recipe is None:
             return
         self.recipe = recipe
-        self.lang = language(text, self.ui_lang)
-        yield from getattr(self, f"_{recipe}")(text, SAY[self.lang])
+        hinted = secretary_quick.hinted_language(text) if recipe in QUICK else None
+        self.lang = hinted or language(text, self.ui_lang, self.state.recent("lang"))
+        self.state.remember("lang", self.lang)
+        say = {**SAY[self.lang], **secretary_quick.SAY[self.lang]}
+        yield from getattr(self, f"_{recipe}")(text, say)
 
     # -- 1. the agenda -----------------------------------------------------------
 
@@ -1382,6 +1524,131 @@ class Secretary:
         )
         line = say["backup_ok"].format(when=shown) if shown else ""
         yield digest["backup_failed"] if not last.get("ok") else line or digest["backup_none"]
+
+    # -- 11. the volume, the programs and the windows ----------------------------------
+
+    def _volume(self, text: str, say: dict[str, str]) -> Iterator[str]:
+        q = secretary_quick
+        folded = _folded_words(text)
+        outcome = self._call(SETTINGS_TOOL, "get", {})
+        values = outcome.result.get("values") if isinstance(outcome.result, dict) else None
+        current = values.get("volume") if isinstance(values, dict) else None
+        if outcome.status != "done" or not isinstance(current, int) or isinstance(current, bool):
+            yield self._not_done(say, outcome, "quick_failed")
+            return
+        self.state.remember("volume", current)
+        lower, higher = _said(folded, q.QUIETER), _said(folded, q.LOUDER)
+        number = re.search(r"\b(\d{1,3})\s*%", text)
+        if number and lower == higher:
+            target = min(100, int(number.group(1)))
+        elif lower and not higher:
+            target = max(0, current - VOLUME_STEP)
+        elif higher and not lower:
+            target = min(100, current + VOLUME_STEP)
+        else:
+            yield say["volume_now"].format(percent=current)
+            return
+        outcome = self._call(SETTINGS_TOOL, "set_volume", {"percent": target})
+        if outcome.status != "done":
+            yield self._not_done(say, outcome, "quick_failed")
+            return
+        self.state.remember("volume", target)
+        yield say["volume_set"].format(percent=target)
+
+    def _apps_list(self, text: str, say: dict[str, str]) -> Iterator[str]:
+        outcome = self._call(APPS_TOOL, "list_installed", {})
+        listed = outcome.result.get("apps") if isinstance(outcome.result, dict) else None
+        if outcome.status != "done" or not isinstance(listed, list):
+            yield self._not_done(say, outcome, "quick_failed")
+            return
+        apps = [
+            {
+                "app_id": a["app_id"],
+                "name": plain_line(str(a.get("name") or a["app_id"]))[:MAX_LINE],
+            }
+            for a in listed
+            if isinstance(a, dict) and isinstance(a.get("app_id"), str)
+        ][:MAX_LISTED]
+        self.state.remember("apps", apps)
+        if not apps:
+            yield say["apps_none"]
+            return
+        yield say["apps_head"] + "\n" + "\n".join(f"• {a['name']}" for a in apps)
+
+    def _apps_open(self, text: str, say: dict[str, str]) -> Iterator[str]:
+        folded = _folded_words(text)
+        apps = self.state.recent("apps") or []
+        app = _app_named(folded, apps) or _pick(apps, folded)
+        if app is None:
+            yield say["need_pick"]
+            return
+        outcome = self._call(LAUNCHER_TOOL, "launch", {"app_id": app["app_id"]})
+        if outcome.status != "done":
+            yield self._not_done(say, outcome, "quick_failed")
+            return
+        yield say["app_opened"].format(name=app["name"])
+
+    def _windows_list(self, text: str, say: dict[str, str]) -> Iterator[str]:
+        outcome = self._call(ATSPI_TOOL, "list_windows", {})
+        listed = outcome.result.get("windows") if isinstance(outcome.result, dict) else None
+        if outcome.status != "done" or not isinstance(listed, list):
+            yield self._not_done(say, outcome, "quick_failed")
+            return
+        windows = [
+            {
+                "id": w["id"],
+                "title": plain_line(str(w.get("title") or w.get("app") or ""))[:MAX_LINE],
+            }
+            for w in listed
+            if isinstance(w, dict) and isinstance(w.get("id"), str)
+        ][:MAX_LISTED]
+        self.state.remember("windows", windows)
+        if not windows:
+            yield say["windows_none"]
+            return
+        yield say["windows_head"] + "\n" + "\n".join(f"• {w['title']}" for w in windows)
+
+    def _windows_read(self, text: str, say: dict[str, str]) -> Iterator[str]:
+        windows = self.state.recent("windows") or []
+        window = _pick(windows, _folded_words(text))
+        if window is None:
+            yield say["need_pick"]
+            return
+        outcome = self._call(ATSPI_TOOL, "read_window", {"window": window["id"]})
+        listed = outcome.result.get("elements") if isinstance(outcome.result, dict) else None
+        if outcome.status != "done" or not isinstance(listed, list):
+            yield self._not_done(say, outcome, "quick_failed")
+            return
+        elements = [
+            {
+                "id": e["id"],
+                "name": plain_line(str(e.get("name") or ""))[:MAX_LINE],
+                "role": str(e.get("role") or ""),
+            }
+            for e in listed
+            if isinstance(e, dict) and isinstance(e.get("id"), str) and e.get("name")
+        ][: MAX_LISTED * 3]
+        self.state.remember("elements", elements)
+        if not elements:
+            yield say["window_empty"]
+            return
+        head = say["window_read"].format(title=window["title"])
+        yield head + "\n" + "\n".join(f"• {e['name']} ({e['role']})" for e in elements)
+
+    def _windows_press(self, text: str, say: dict[str, str]) -> Iterator[str]:
+        elements = self.state.recent("elements") or []
+        buttons = [e for e in elements if e["role"] == "button"] or elements
+        element = _pick(buttons, _folded_words(text)) if buttons else None
+        if element is None:
+            yield say["need_pick"] if buttons else say["window_empty"]
+            return
+        outcome = self._call(
+            ATSPI_TOOL, "activate", {"element": element["id"], "name": element["name"]}
+        )
+        if outcome.status != "done":
+            yield self._not_done(say, outcome, "quick_failed")
+            return
+        yield say["pressed"].format(name=element["name"])
 
     # -- plumbing -----------------------------------------------------------------
 
