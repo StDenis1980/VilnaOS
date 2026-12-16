@@ -236,7 +236,14 @@ def _agents_enable(args: argparse.Namespace) -> int:
     if answer is None:
         return 1
     if answer.get("code") != "done":
-        print(f"sandro: {answer.get('code', 'not changed')}", file=sys.stderr)
+        code = answer.get("code", "not changed")
+        why = {
+            "denied_user": "you said no",
+            "denied_timeout": "no answer in time",
+            "denied_error": "Sandro could not show its window "
+            "(is it running? systemctl --user status sandro-agent)",
+        }.get(code, code)
+        print(f"sandro: not changed: {why}", file=sys.stderr)
         return 1
     print("agents: " + ("on" if on else "off"))
     return 0

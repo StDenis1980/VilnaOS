@@ -5,7 +5,15 @@ from pathlib import Path
 import pytest
 
 from sandro import i18n
-from sandro.confirm import _LABELS, PREVIEW_LABELS, PREVIEW_PHRASES, Question, choices_for, render
+from sandro.confirm import (
+    _LABELS,
+    OWN_QUESTIONS,
+    PREVIEW_LABELS,
+    PREVIEW_PHRASES,
+    Question,
+    choices_for,
+    render,
+)
 from sandro.dialog import LABELS, RISK_LABELS
 from sandro.keros import MODEL_FINDING, RULES
 from sandro.manifest import ManifestRegistry
@@ -24,7 +32,7 @@ def used_messages() -> set[str]:
     found.add(MODEL_FINDING.description)
     found |= set(_LABELS.values()) | set(LABELS.values()) | set(RISK_LABELS.values())
     found |= set(DONE.values()) | {ASKED} | set(MONTHS)
-    found |= set(PREVIEW_LABELS) | set(PREVIEW_PHRASES)
+    found |= set(PREVIEW_LABELS) | set(PREVIEW_PHRASES) | set(OWN_QUESTIONS)
     for tool in (
         "org.vilna.mcp.files",
         "org.vilna.mcp.backup",

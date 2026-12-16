@@ -199,12 +199,31 @@ def shown(text: str) -> str:
     return "".join(c if c.isprintable() else f"\\u{ord(c):04x}" for c in text)
 
 
+# What the system service words in English when it asks for itself; translated here.
+OWN_QUESTIONS = (
+    "Let AI agents other than Gloxi ask Sandro for access?",
+    "Each program is asked about separately the first time and can only read.",
+)
+
+
+def own_question(tool: str) -> bool:
+    """A question Sandro itself asks (turning the door for other agents on), not
+    one a program or Gloxi asks on a person's behalf: its heading must not say Gloxi."""
+    return tool.startswith("org.vilna.sandro.")
+
+
 def render(question: Question) -> str:
+    own = own_question(question.tool)
+    heading = (
+        _("Sandro asks for your permission") if own else _("Sandro: Gloxi asks for permission")
+    )
     lines = [
         "",
-        f"─── {_('Sandro: Gloxi asks for permission')} ───",
+        f"─── {heading} ───",
         f"  {shown(question.summary)}  ({question.level.name})",
-        "  " + _("Gloxi's reason: ") + shown(question.reason),
+        "  "
+        + (_("Reason: ") if own_question(question.tool) else _("Gloxi's reason: "))
+        + shown(_(question.reason) if own_question(question.tool) else question.reason),
     ]
     lines += [f"    • {shown(readable_resource(r))}" for r in question.resources[:10]]
     if len(question.resources) > 10:

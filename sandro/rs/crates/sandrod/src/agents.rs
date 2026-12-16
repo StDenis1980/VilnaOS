@@ -580,6 +580,16 @@ fn admit(
     Ok((gate, record))
 }
 
+/// What to tell the person when turning the door on did not go through: a
+/// "no" they said is `denied_user`; no window or no answer is not theirs.
+fn refusal_code(answer: Answer) -> &'static str {
+    match answer {
+        Answer::TimedOut => "denied_timeout",
+        Answer::Failed => "denied_error",
+        _ => "denied_user",
+    }
+}
+
 /// The person's methods about agents (their «Дозволи» window).
 pub fn person_method(
     system: &System,
@@ -619,8 +629,12 @@ pub fn person_method(
                     choices: vec![Answer::Once],
                     content: None,
                 };
-                if system.agents.ask(uid, &q, 120.0) != Answer::Once {
-                    return rpc::result(id, json!({"enabled": false, "code": "denied_user"}));
+                let answer = system.agents.ask(uid, &q, 120.0);
+                if answer != Answer::Once {
+                    return rpc::result(
+                        id,
+                        json!({"enabled": false, "code": refusal_code(answer)}),
+                    );
                 }
             }
             state.enabled = on;
@@ -676,6 +690,13 @@ mod tests {
     use std::sync::Mutex;
 
     const USER: &str = "0::/user.slice/user-1000.slice/user@1000.service/app.slice/";
+
+    #[test]
+    fn a_missing_window_is_not_the_persons_no() {
+        assert_eq!(refusal_code(Answer::Deny), "denied_user");
+        assert_eq!(refusal_code(Answer::Failed), "denied_error");
+        assert_eq!(refusal_code(Answer::TimedOut), "denied_timeout");
+    }
 
     #[test]
     fn a_flatpak_app_is_known_by_its_scope() {

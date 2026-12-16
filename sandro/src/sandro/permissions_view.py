@@ -406,6 +406,10 @@ def agents_switch_message(code: Any) -> str:
         return _("Done.")
     if code == "denied_user":
         return _("Not changed: you said no.")
+    if code == "denied_error":
+        return _("Not changed: Sandro could not show you its window.")
+    if code == "denied_timeout":
+        return _("Not changed: there was no answer in time.")
     return _("Not changed: {why}").format(why=code)
 
 

@@ -137,3 +137,13 @@ def test_a_portal_path_is_shown_as_the_folder_the_person_chose():
     # Other /run and home paths are shown as they are.
     assert readable_resource("/run/user/1000/bus") == "/run/user/1000/bus"
     assert readable_resource("/home/u/doc/x/y") == "/home/u/doc/x/y"
+
+
+def test_a_question_sandro_asks_for_itself_does_not_say_gloxi_asks():
+    from dataclasses import replace
+
+    from sandro.confirm import render
+
+    own = replace(q(), tool="org.vilna.sandro.agents", operation="enable")
+    assert "Gloxi asks" not in render(own)
+    assert "Gloxi asks" in render(q())

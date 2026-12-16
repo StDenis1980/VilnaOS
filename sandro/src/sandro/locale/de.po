@@ -949,3 +949,22 @@ msgstr "{name} muss dich erneut fragen, bevor er etwas ansehen kann."
 
 msgid "AI agents such as Claude Desktop or Cursor can ask Sandro to look at your files, settings and hardware. They can only look, never change, and Sandro asks you about each one the first time."
 msgstr "KI-Agenten wie Claude Desktop oder Cursor können Sandro bitten, deine Dateien, Einstellungen und Hardware anzusehen. Sie können nur ansehen, nie ändern, und Sandro fragt dich bei jedem beim ersten Mal."
+
+# Sandro's own questions
+msgid "Each program is asked about separately the first time and can only read."
+msgstr "Jedes Programm wird beim ersten Mal einzeln gefragt und darf nur lesen."
+
+msgid "Let AI agents other than Gloxi ask Sandro for access?"
+msgstr "Anderen KI-Agenten als Gloxi erlauben, Sandro um Zugriff zu bitten?"
+
+msgid "Not changed: Sandro could not show you its window."
+msgstr "Nicht geändert: Sandro konnte dir sein Fenster nicht zeigen."
+
+msgid "Not changed: there was no answer in time."
+msgstr "Nicht geändert: Es kam keine Antwort rechtzeitig."
+
+msgid "Reason: "
+msgstr "Grund: "
+
+msgid "Sandro asks for your permission"
+msgstr "Sandro bittet um deine Erlaubnis"
