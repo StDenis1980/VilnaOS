@@ -6,28 +6,32 @@ A bundle is how an organisation hands a computer its settings: one tar archive,
 `enroll.tar`, and next to it a signature file, `enroll.tar.sig`. The archive holds exactly four
 plain files:
 
-    manifest.toml   format = 1, bundle_version = N, org_id = "..."
+    manifest.toml   format = 1, bundle_version = N, org_id = "...", and optionally org_salt = "..."
+                    (64 hex characters from `gensalt`: the organisation's salt for hashing a
+                    computer's machine id; keep it THE SAME in every bundle of the organisation)
     profile.toml    the device profile (version, org_id, name, role)
     policy.toml     the organisation policy, in the format of tools/vilna_policy.py (D174)
-    org.key         the organisation's PUBLIC key or key fingerprint, as text
+    org.key         the organisation's PUBLIC key (64 hex characters)
 
 This tool only builds and checks bundles. It applies nothing to the system, starts no program, opens
 no network connection and writes only the files you ask for. The whole command line is behind a
 switch that is OFF by default: set the environment variable VILNA_ENROLL_BUNDLE=1 to use it.
 
-THE SIGNATURE IS A TEMPORARY SCHEME. The Python standard library has no Ed25519, so the bundle is
-signed with HMAC-SHA256 over a secret that the organisation and the computer SHARE. That is weak in
-a way that matters: whoever can verify a bundle can also forge one, so every enrolled computer holds
-the key that can sign for the whole organisation. A real deployment must move to a public-key
-signature (Ed25519): the organisation signs with a private key it never shares, and a computer holds
-only the public key (the "org.key" file is meant for exactly that). The signature file names its
-algorithm ("vilna-enroll-sig 1 hmac-sha256 ..."), so a later "2 ed25519" can be told apart and the
-old scheme can be refused. Until then treat this bundle as protection against accident and against
-outsiders who do not hold the secret, not against an insider.
+THE SIGNATURE is Ed25519 (RFC 8032), made by tools/vilna_ed25519.py, which uses only the standard
+library. The organisation signs with a PRIVATE key that never leaves the computer that builds
+bundles; a workstation holds only the PUBLIC key, so a stolen workstation cannot sign a bundle for
+the others. `genkey` makes both: the private key file (64 hex characters, mode 0600) and next to it
+a `.pub` file with the public key (64 hex characters), which is what you hand to a computer. The
+signature file reads "vilna-enroll-sig 2 ed25519 <128 hex characters>"; the old scheme 1
+(HMAC with a shared secret) is refused. The signing in vilna_ed25519.py is not constant time:
+build bundles on a computer that only you use.
 
-The secret comes from a file (--secret-file) or from the environment (VILNA_ENROLL_SECRET), never
-from a command-line argument, which any user can read in the process list. The file must be a plain
-file, owned by you, not readable by anybody else (chmod 600). `genkey` makes such a file.
+The private key comes from a file (--secret-file) or from the environment (VILNA_ENROLL_SECRET),
+never from a command-line argument, which any user can read in the process list. The file must be a
+plain file, owned by you, not readable by anybody else (chmod 600). The public key for `verify`
+comes from --public-key-file or from VILNA_ENROLL_PUBLIC_KEY; it is not a secret, so its file may
+be read by anybody. The org.key file inside a bundle is that same public key, as 64 hex characters
+and a newline; a bundle whose org.key is not the key that signed it is refused.
 
 verify checks, in this order, and stops at the first failure:
 
@@ -57,8 +61,6 @@ from __future__ import annotations
 
 import argparse
 import gettext
-import hashlib
-import hmac
 import io
 import json
 import os
@@ -72,6 +74,11 @@ import unicodedata
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 
+try:  # Ed25519 with the standard library only; the same folder. Not vendored.
+    import vilna_ed25519
+except ImportError:
+    vilna_ed25519 = None
+
 try:  # D174; the same folder once it is merged. Not vendored.
     import vilna_policy
 except ImportError:
@@ -80,6 +87,7 @@ except ImportError:
 __all__ = [
     "ALLOWED_NAMES",
     "ENV_FLAG",
+    "ENV_PUBLIC",
     "ENV_SECRET",
     "FORMAT_VERSION",
     "Built",
@@ -93,7 +101,11 @@ __all__ = [
     "extract_bundle",
     "main",
     "parse_profile",
+    "public_key",
+    "public_problem",
+    "read_public_key_file",
     "read_secret_file",
+    "salt_problem",
     "secret_problem",
     "sign",
     "verify_bundle",
@@ -102,6 +114,7 @@ __all__ = [
 FORMAT_VERSION = 1
 ENV_FLAG = "VILNA_ENROLL_BUNDLE"
 ENV_SECRET = "VILNA_ENROLL_SECRET"
+ENV_PUBLIC = "VILNA_ENROLL_PUBLIC_KEY"
 
 MANIFEST = "manifest.toml"
 PROFILE = "profile.toml"
@@ -118,26 +131,25 @@ MAX_MEMBERS = len(ALLOWED_NAMES)
 MAX_TOTAL = sum(FILE_LIMITS.values())
 MAX_BUNDLE = 1024 * 1024  # the archive with its padding; a real one is about 20 KiB
 MAX_SIG = 512
-MAX_SECRET = 4096
-MIN_SECRET = 32
-MIN_DISTINCT = 10  # different characters in a secret
+KEY_HEX = 64  # a private seed or a public key: 32 bytes as lowercase hex
+MAX_SECRET = KEY_HEX + 2
 MAX_VERSION = 2**31 - 1
 MAX_STATE = 4096
 MAX_NAME = 64
 MAX_PROBLEMS = 20
 
 SIG_MAGIC = "vilna-enroll-sig"
-SIG_SCHEME = "1"
-SIG_ALG = "hmac-sha256"
-MAC_DOMAIN = (
-    b"vilna-enroll-bundle-v1\0"  # the MAC never covers bytes that mean something else
+SIG_SCHEME = "2"
+SIG_ALG = "ed25519"
+SIGNED_DOMAIN = (
+    b"vilna-enroll-bundle-v2\0"  # the signature never covers bytes that mean something else
 )
-_SIG_RE = re.compile(rf"{SIG_MAGIC} {SIG_SCHEME} {SIG_ALG} ([0-9a-f]{{64}})\n?")
+_SIG_RE = re.compile(rf"{SIG_MAGIC} {SIG_SCHEME} {SIG_ALG} ([0-9a-f]{{128}})\n?")
+_HEX_KEY_RE = re.compile(rf"[0-9a-f]{{{KEY_HEX}}}")
 
 ROLES = ("workstation", "laptop", "kiosk", "shared")
-MANIFEST_KEYS = ("format", "bundle_version", "org_id")
+MANIFEST_KEYS = ("format", "bundle_version", "org_id", "org_salt")
 PROFILE_KEYS = ("version", "org_id", "name", "role")
-_PRIVATE_KEY_RE = re.compile(r"PRIVATE[\s_-]*KEY", re.IGNORECASE)
 _TAR_PLAIN = (tarfile.REGTYPE, tarfile.AREGTYPE)
 
 
@@ -194,6 +206,7 @@ class Bundle:
     files: Mapping[str, bytes]
     policy: object  # a vilna_policy.Policy
     profile: Profile
+    org_salt: str | None = None  # the salt for hashing a machine id, if the organisation set one
 
 
 @dataclass(frozen=True)
@@ -232,16 +245,26 @@ def enabled(environ: Mapping[str, str] | None = None) -> bool:
 
 
 def secret_problem(secret: bytes) -> str | None:
-    """Why a secret cannot be used, or None. The secret itself never appears in the answer."""
-    if len(secret) < MIN_SECRET:
-        return _("the secret is shorter than 32 characters")
-    if len(secret) > MAX_SECRET:
-        return _("the secret is longer than 4096 characters")
-    if any(not 0x21 <= b <= 0x7E for b in secret):
-        return _("the secret must be printable ASCII without spaces")
-    if len(set(secret)) < MIN_DISTINCT:
-        return _("the secret is too regular: it has fewer than 10 different characters")
+    """Why a private key cannot be used, or None. The key itself never appears in the answer."""
+    if not isinstance(secret, bytes) or _HEX_KEY_RE.fullmatch(secret.decode("latin-1")) is None:
+        return _("the private key must be 64 lowercase hex characters (make one with genkey)")
+    if len(set(secret)) < 3:
+        return _("the private key is too regular to be a real key")
     return None
+
+
+def public_problem(public: bytes) -> str | None:
+    """Why a public key cannot be used, or None."""
+    if not isinstance(public, bytes) or _HEX_KEY_RE.fullmatch(public.decode("latin-1")) is None:
+        return _("the public key must be 64 lowercase hex characters")
+    return None
+
+
+def public_key(secret: bytes) -> bytes:
+    """The public key, as 64 hex characters, for a private key that passed secret_problem."""
+    if vilna_ed25519 is None:
+        raise InputError(_("tools/vilna_ed25519.py is missing: the tool refuses to run without it"))
+    return vilna_ed25519.public_key(bytes.fromhex(secret.decode("ascii"))).hex().encode("ascii")
 
 
 def _secret_from_bytes(raw: bytes) -> bytes:
@@ -270,9 +293,9 @@ def read_secret_file(path: str) -> bytes:
             )
         if info.st_uid != os.geteuid():
             raise InputError(_("the secret file is not owned by you"))
-        if info.st_size > MAX_SECRET + 2:
+        if info.st_size > MAX_SECRET:
             raise InputError(_("the secret file is too large"))
-        raw = os.read(fd, MAX_SECRET + 3)
+        raw = os.read(fd, MAX_SECRET + 1)
     finally:
         os.close(fd)
     return _secret_from_bytes(raw)
@@ -286,23 +309,42 @@ def _secret_from_env(environ: Mapping[str, str]) -> bytes | None:
         return _secret_from_bytes(value.encode("utf-8"))
     except UnicodeEncodeError:
         raise InputError(
-            _("the secret must be printable ASCII without spaces")
+            _("the private key must be 64 lowercase hex characters (make one with genkey)")
         ) from None
+
+
+def read_public_key_file(path: str) -> bytes:
+    """Read a public key file (64 hex characters and a newline). Raises InputError."""
+    raw = read_file(path, MAX_SECRET).rstrip(b"\r\n")
+    why = public_problem(raw)
+    if why:
+        raise InputError(why)
+    return raw
+
+
+def _public_from_env(environ: Mapping[str, str]) -> bytes | None:
+    value = environ.get(ENV_PUBLIC)
+    if value is None:
+        return None
+    raw = value.strip().encode("utf-8", "replace")
+    why = public_problem(raw)
+    if why:
+        raise InputError(why)
+    return raw
 
 
 # --- the signature --------------------------------------------------------------------------------
 
 
-def _mac(tar: bytes, secret: bytes) -> str:
-    return hmac.new(secret, MAC_DOMAIN + tar, hashlib.sha256).hexdigest()
-
-
 def sign(tar: bytes, secret: bytes) -> str:
-    """The text of the signature file for these archive bytes. TEMPORARY: see the module text."""
-    return f"{SIG_MAGIC} {SIG_SCHEME} {SIG_ALG} {_mac(tar, secret)}\n"
+    """The text of the signature file for these archive bytes (Ed25519, private key as hex)."""
+    if vilna_ed25519 is None:
+        raise InputError(_("tools/vilna_ed25519.py is missing: the tool refuses to run without it"))
+    raw = vilna_ed25519.sign(bytes.fromhex(secret.decode("ascii")), SIGNED_DOMAIN + tar)
+    return f"{SIG_MAGIC} {SIG_SCHEME} {SIG_ALG} {raw.hex()}\n"
 
 
-def _signature_problem(tar: bytes, sig: bytes | str, secret: bytes) -> Problem | None:
+def _signature_problem(tar: bytes, sig: bytes | str, public: bytes) -> Problem | None:
     if isinstance(sig, str):
         sig = sig.encode("utf-8", "replace")
     if len(sig) > MAX_SIG:
@@ -313,8 +355,12 @@ def _signature_problem(tar: bytes, sig: bytes | str, secret: bytes) -> Problem |
         found = None
     if found is None:
         return Problem("signature", _("the signature file is not in the expected form"))
-    expected = _mac(tar, secret).encode("ascii")
-    if not hmac.compare_digest(found.group(1).encode("ascii"), expected):
+    ok = vilna_ed25519.verify(
+        bytes.fromhex(public.decode("ascii")),
+        SIGNED_DOMAIN + tar,
+        bytes.fromhex(found.group(1)),
+    )
+    if not ok:
         return Problem(
             "signature", _("the signature does not match: the bundle is refused")
         )
@@ -410,19 +456,11 @@ def parse_profile(data: bytes) -> tuple[Profile | None, list[Problem]]:
 def _org_key_problem(data: bytes) -> Problem | None:
     if not data or len(data) > FILE_LIMITS[ORG_KEY]:
         return Problem("limit", _("org.key must have between 1 byte and 8 KiB"))
-    try:
-        text = data.decode("utf-8")
-    except UnicodeDecodeError:
-        return Problem("content", _("org.key is not UTF-8 text"))
-    if any(ch not in "\n" and unicodedata.category(ch)[0] == "C" for ch in text):
-        return Problem("content", _("org.key has a control or invisible character"))
-    if _PRIVATE_KEY_RE.search(text):
+    if _HEX_KEY_RE.fullmatch(data.decode("latin-1").rstrip("\n")) is None or data.count(b"\n") > 1:
         return Problem(
             "content",
-            _("org.key looks like a private key: a bundle carries only a public key"),
+            _("org.key must be the public key: 64 lowercase hex characters and a newline"),
         )
-    if not text.strip():
-        return Problem("content", _("org.key is empty"))
     return None
 
 
@@ -459,14 +497,28 @@ def _check_policy(data: bytes) -> tuple[object | None, list[Problem]]:
     return result.policy, problems
 
 
-def _manifest_text(org_id: str, version: int) -> bytes:
+def _manifest_text(org_id: str, version: int, org_salt: str | None = None) -> bytes:
     name = json.dumps(
         org_id, ensure_ascii=False
     )  # an org_id has no quote, backslash or control
-    return f"format = {FORMAT_VERSION}\nbundle_version = {version}\norg_id = {name}\n".encode()
+    text = f"format = {FORMAT_VERSION}\nbundle_version = {version}\norg_id = {name}\n"
+    if org_salt is not None:
+        text += f'org_salt = "{org_salt}"\n'  # 64 hex characters: nothing to escape
+    return text.encode()
 
 
-def _check_manifest(data: bytes) -> tuple[tuple[int, str] | None, list[Problem]]:
+def salt_problem(salt: bytes) -> str | None:
+    """Why an organisation salt cannot be used, or None. A salt is 64 lowercase hex characters."""
+    if not isinstance(salt, bytes) or _HEX_KEY_RE.fullmatch(salt.decode("latin-1")) is None:
+        return _("the organisation salt must be 64 lowercase hex characters (make one with gensalt)")
+    if len(set(salt)) < 3:
+        return _("the organisation salt is too regular to be random")
+    return None
+
+
+def _check_manifest(
+    data: bytes,
+) -> tuple[tuple[int, str, str | None] | None, list[Problem]]:
     doc, bad = _toml(data, MANIFEST)
     if doc is None:
         return None, [bad]
@@ -497,9 +549,19 @@ def _check_manifest(data: bytes) -> tuple[tuple[int, str] | None, list[Problem]]
         problems.append(
             Problem("content", _("manifest.toml: org_id must be a non-empty text"))
         )
+    salt = doc.get("org_salt")
+    if salt is not None and (
+        not isinstance(salt, str) or salt_problem(salt.encode("utf-8", "replace"))
+    ):
+        problems.append(
+            Problem(
+                "content",
+                _("manifest.toml: org_salt must be 64 lowercase hex characters"),
+            )
+        )
     if problems:
         return None, problems
-    return (version, doc["org_id"]), []
+    return (version, doc["org_id"], salt), []
 
 
 # --- building -------------------------------------------------------------------------------------
@@ -521,13 +583,25 @@ def _make_tar(files: Mapping[str, bytes]) -> bytes:
 
 
 def build_bundle(
-    profile: bytes, policy: bytes, org_key: bytes, version: int, secret: bytes
+    profile: bytes,
+    policy: bytes,
+    org_key: bytes,
+    version: int,
+    secret: bytes,
+    org_salt: bytes | None = None,
 ) -> Built:
     """Check the three inputs, pack them with a manifest, sign. Never raises, never writes a file."""
 
     def fail(*problems: Problem) -> Built:
         return Built(None, None, tuple(problems))
 
+    if vilna_ed25519 is None:
+        return fail(
+            Problem(
+                "dependency",
+                _("tools/vilna_ed25519.py is missing: the tool refuses to build without it"),
+            )
+        )
     why = secret_problem(secret)
     if why:
         return fail(Problem("secret", why))
@@ -538,6 +612,10 @@ def build_bundle(
                 _("the bundle version must be a whole number from 1 to 2147483647"),
             )
         )
+    if org_salt is not None:
+        why = salt_problem(org_salt)
+        if why:
+            return fail(Problem("content", why))
     parsed, problems = _check_policy(policy)
     if parsed is None:
         return fail(*problems)
@@ -555,8 +633,18 @@ def build_bundle(
     bad_key = _org_key_problem(org_key)
     if bad_key:
         return fail(bad_key)
+    public = public_key(secret)
+    if org_key.rstrip(b"\n") != public:
+        return fail(
+            Problem(
+                "content",
+                _("org.key is not the public key of the private key that signs the bundle"),
+            )
+        )
     files = {
-        MANIFEST: _manifest_text(org_id, version),
+        MANIFEST: _manifest_text(
+            org_id, version, org_salt.decode("ascii") if org_salt else None
+        ),
         PROFILE: profile,
         POLICY: vilna_policy.dump_policy(parsed).encode(
             "utf-8"
@@ -570,7 +658,7 @@ def build_bundle(
             )
     tar = _make_tar(files)
     sig = sign(tar, secret)
-    again = verify_bundle(tar, sig, secret)  # what we made must pass what we check
+    again = verify_bundle(tar, sig, public)  # what we made must pass what we check
     if not again.ok:
         return fail(*again.errors)
     return Built(tar, sig, tuple(problems), again.bundle)
@@ -645,7 +733,7 @@ def _read_members(tar: bytes) -> tuple[dict[str, bytes] | None, Problem | None]:
 def verify_bundle(
     tar: bytes,
     sig: bytes | str,
-    secret: bytes,
+    public: bytes,
     *,
     last_version: int | None = None,
     last_org_id: str | None = None,
@@ -661,10 +749,17 @@ def verify_bundle(
 
     if len(tar) > MAX_BUNDLE:
         return stop(Problem("size", _("the archive is larger than 1 MiB")))
-    why = secret_problem(secret)
+    if vilna_ed25519 is None:
+        return stop(
+            Problem(
+                "dependency",
+                _("tools/vilna_ed25519.py is missing: the tool refuses to verify without it"),
+            )
+        )
+    why = public_problem(public)
     if why:
         return stop(Problem("secret", why))
-    bad_sig = _signature_problem(tar, sig, secret)  # 2: before anything is read
+    bad_sig = _signature_problem(tar, sig, public)  # 2: before anything is read
     if bad_sig:
         return stop(bad_sig)
     files, bad = _read_members(tar)  # 3
@@ -680,6 +775,13 @@ def verify_bundle(
     key_problem = _org_key_problem(files[ORG_KEY])
     if key_problem:
         found.append(key_problem)
+    elif files[ORG_KEY].rstrip(b"\n") != public:
+        found.append(
+            Problem(
+                "content",
+                _("org.key is not the public key this computer trusts"),
+            )
+        )
     if any(p.code == "dependency" for p in found):
         return stop(*[p for p in found if p.code == "dependency"])
     if (
@@ -689,7 +791,7 @@ def verify_bundle(
         or policy is None
     ):
         return stop(*found)
-    version, org_id = meta
+    version, org_id, org_salt = meta
     if not (org_id == prof.org_id == policy.org_id):
         return stop(
             *found,
@@ -716,7 +818,7 @@ def verify_bundle(
                 ),
             ),
         )
-    bundle = Bundle(org_id, version, dict(files), policy, prof)
+    bundle = Bundle(org_id, version, dict(files), policy, prof, org_salt)
     return Verified(bundle, tuple(found[:MAX_PROBLEMS]))
 
 
@@ -877,22 +979,33 @@ def _parser() -> argparse.ArgumentParser:
         allow_abbrev=False,
         description=_(
             "Build and verify a Vilna enrolment bundle. Switched off unless VILNA_ENROLL_BUNDLE=1. "
-            "The secret is read from --secret-file or from VILNA_ENROLL_SECRET, never from an argument."
+            "The private key is read from --secret-file or from VILNA_ENROLL_SECRET, never from an argument; "
+            "verify uses the public key from --public-key-file or VILNA_ENROLL_PUBLIC_KEY."
         ),
     )
     sub = parser.add_subparsers(dest="command", required=True)
     gen = sub.add_parser(
         "genkey",
         allow_abbrev=False,
-        help=_("make a new random secret file (mode 0600)"),
+        help=_("make a new key pair: the private key file (mode 0600) and FILE.pub"),
     )
     gen.add_argument("--out", required=True, metavar="FILE")
+    salt = sub.add_parser(
+        "gensalt",
+        allow_abbrev=False,
+        help=_("make a new random organisation salt file (mode 0600)"),
+    )
+    salt.add_argument("--out", required=True, metavar="FILE")
     build = sub.add_parser(
         "build", allow_abbrev=False, help=_("pack and sign a bundle")
     )
     build.add_argument("--profile", required=True, metavar="FILE")
     build.add_argument("--policy", required=True, metavar="FILE")
-    build.add_argument("--org-key", required=True, metavar="FILE")
+    build.add_argument(
+        "--org-key",
+        metavar="FILE",
+        help=_("default: the public key of the private key"),
+    )
     build.add_argument("--bundle-version", required=True, type=int, metavar="N")
     build.add_argument(
         "--out",
@@ -901,12 +1014,17 @@ def _parser() -> argparse.ArgumentParser:
         help=_("also writes ENROLL.TAR.sig"),
     )
     build.add_argument("--secret-file", metavar="FILE")
+    build.add_argument(
+        "--org-salt-file",
+        metavar="FILE",
+        help=_("the organisation salt (from gensalt); use the SAME one in every bundle"),
+    )
     verify = sub.add_parser("verify", allow_abbrev=False, help=_("check a bundle"))
     verify.add_argument("bundle", metavar="ENROLL.TAR")
     verify.add_argument(
         "--sig", metavar="FILE", help=_("default: the bundle name plus .sig")
     )
-    verify.add_argument("--secret-file", metavar="FILE")
+    verify.add_argument("--public-key-file", metavar="FILE")
     verify.add_argument(
         "--min-version", type=int, metavar="N", help=_("refuse a bundle older than N")
     )
@@ -922,6 +1040,19 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _get_public(path: str | None, environ: Mapping[str, str]) -> bytes:
+    if path:
+        return read_public_key_file(path)
+    found = _public_from_env(environ)
+    if found is None:
+        raise InputError(
+            _(
+                "no public key: use --public-key-file FILE or the environment variable VILNA_ENROLL_PUBLIC_KEY"
+            )
+        )
+    return found
+
+
 def _get_secret(path: str | None, environ: Mapping[str, str]) -> bytes:
     if path:
         return read_secret_file(path)
@@ -929,7 +1060,7 @@ def _get_secret(path: str | None, environ: Mapping[str, str]) -> bytes:
     if found is None:
         raise InputError(
             _(
-                "no secret: use --secret-file FILE or the environment variable VILNA_ENROLL_SECRET"
+                "no private key: use --secret-file FILE or the environment variable VILNA_ENROLL_SECRET"
             )
         )
     return found
@@ -945,10 +1076,29 @@ def _exit_for(problems) -> int:
 
 
 def _cmd_genkey(args) -> int:
+    secret = _secrets.token_hex(32).encode("ascii")
+    public = public_key(secret)
+    _create(args.out, secret + b"\n")
+    try:
+        _create(args.out + ".pub", public + b"\n")
+    except InputError:
+        os.unlink(args.out)  # the file we have just made
+        raise
+    print(
+        _(
+            "A new private key was written to {path}: keep it on this computer and share it with nobody. "
+            "The public key is in {path}.pub: that is the file a workstation gets."
+        ).format(path=clean(args.out))
+    )
+    return 0
+
+
+def _cmd_gensalt(args) -> int:
     _create(args.out, (_secrets.token_hex(32) + "\n").encode("ascii"))
     print(
         _(
-            "A new secret was written to {path}. Share it only over a channel you trust."
+            "A new organisation salt was written to {path}. Put the same salt in every bundle of this organisation: "
+            "a new salt gives every computer a new machine identifier."
         ).format(path=clean(args.out))
     )
     return 0
@@ -959,9 +1109,18 @@ def _cmd_build(args, environ) -> int:
     built = build_bundle(
         read_file(args.profile, FILE_LIMITS[PROFILE]),
         read_file(args.policy, FILE_LIMITS[POLICY]),
-        read_file(args.org_key, FILE_LIMITS[ORG_KEY]),
+        (
+            read_file(args.org_key, FILE_LIMITS[ORG_KEY])
+            if args.org_key
+            else public_key(secret) + b"\n"
+        ),
         args.bundle_version,
         secret,
+        (
+            read_file(args.org_salt_file, MAX_SECRET).rstrip(b"\r\n")
+            if args.org_salt_file
+            else None
+        ),
     )
     _show(built.problems, sys.stderr)
     if not built.ok:
@@ -983,7 +1142,7 @@ def _cmd_build(args, environ) -> int:
 
 
 def _cmd_verify(args, environ) -> int:
-    secret = _get_secret(args.secret_file, environ)
+    public = _get_public(args.public_key_file, environ)
     last_org = last_version = None
     if args.state:
         last_org, last_version = _read_state(args.state)
@@ -997,7 +1156,7 @@ def _cmd_verify(args, environ) -> int:
     try:
         tar = read_file(args.bundle, MAX_BUNDLE)
         result = verify_bundle(
-            tar, sig, secret, last_version=last_version, last_org_id=last_org
+            tar, sig, public, last_version=last_version, last_org_id=last_org
         )
     except TooBigError:
         result = Verified(
@@ -1042,7 +1201,7 @@ def main(
         if re.match(r"--sec", arg) and not re.match(r"--secret-file(=|$)", arg):
             print(
                 _(
-                    "error: the secret is never given as an argument: use --secret-file or VILNA_ENROLL_SECRET"
+                    "error: the private key is never given as an argument: use --secret-file or VILNA_ENROLL_SECRET"
                 ),
                 file=sys.stderr,
             )
@@ -1062,6 +1221,8 @@ def main(
     try:
         if args.command == "genkey":
             return _cmd_genkey(args)
+        if args.command == "gensalt":
+            return _cmd_gensalt(args)
         if args.command == "build":
             return _cmd_build(args, env)
         return _cmd_verify(args, env)

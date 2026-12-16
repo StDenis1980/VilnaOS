@@ -243,6 +243,7 @@ jobs:
       - name: The enrolment bundle tool (D177)
         run: |
           python3 tools/vilna_enroll_bundle.py --help
+          python3 tools/test_vilna_ed25519.py
           python3 tools/test_vilna_enroll_bundle.py
       - name: Site pages are consistent
         run: |

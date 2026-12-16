@@ -28,6 +28,7 @@ Rules for SSSD (sssd-ldap(5), sssd.conf(5), checked 15.12.2026):
 * cache-credentials: cache_credentials = true and no offline_credentials_expiration (it is an
   option of [pam]) or 0 = no limit (warning); krb5_store_password_if_offline = true (warning);
 * file-mode: sssd.conf and its snippets must have the mode 0600 (error);
+* file-owner: with --live, a file that root does not own (error);
 * unknown-section: a section SSSD does not know (warning);
 * domains: a domain named in [sssd] domains has no [domain/x] section, or a [domain/x] section
   is not named there (warning); config_file_version other than 2 (warning).
@@ -56,7 +57,9 @@ then the files of conf.d in alphabetical order); a later value overrides an earl
 With no file the tracked files of the repo that are named like that are checked (none today).
 
 Run: python3 tools/check_sssd_krb5.py [--kind auto|sssd|krb5] [--format text|json]
-         [--allow-enumerate DOMAIN] [--ignore-mode] [--lang CODE --localedir DIR] [FILE ...]
+         [--allow-enumerate DOMAIN] [--ignore-mode] [--live] [--strict] [--lang CODE --localedir DIR] [FILE ...]
+With --live the files are the ones a running system reads, so their owner must be root; with
+--strict a warning gives the exit code 1 too (CI does not use it: it checks the repo).
 Exit code: 0 no error (warnings allowed), 1 errors found, 2 wrong call or a file that cannot
 be read. Findings go to stderr, the summary line to stdout (--format json: all to stdout).
 """
@@ -242,6 +245,7 @@ class Parsed:
     display: str
     kind: str | None = None
     mode: int | None = None
+    uid: int | None = None
     entries: list[Entry] = field(default_factory=list)
     sections: list[tuple[str, int]] = field(default_factory=list)  # (name, line)
     includes: list[tuple[int, str, str]] = field(default_factory=list)
@@ -298,6 +302,7 @@ def read_file(path: str, index: int) -> tuple[Parsed, list[str] | None]:
             )  # fmt: skip
             return parsed, None
         parsed.mode = stat.S_IMODE(info.st_mode)
+        parsed.uid = info.st_uid
         chunks, total = [], 0
         while True:
             try:
@@ -1046,6 +1051,7 @@ def lint(
     allow_enumerate: Sequence[str] = (),
     check_mode: bool = True,
     kinds: Mapping[str, str] | None = None,
+    check_owner: bool = False,
 ) -> list[Parsed]:
     """All findings for the files, as one Parsed per file (in the order given)."""
     results: list[Parsed] = []
@@ -1055,6 +1061,12 @@ def lint(
         results.append(parsed)
         if not check_mode:
             parsed.mode = None
+        if check_owner and parsed.uid is not None and parsed.uid != 0:
+            parsed.add(
+                "file-owner", ERROR, 0,
+                N_("The file is not owned by root."),
+                N_("Run chown root:root on it: whoever owns it can change how the whole machine signs in."),
+            )  # fmt: skip
         if lines is None:
             continue
         chosen = (
@@ -1113,6 +1125,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--format", choices=("text", "json"), default="text")
     p.add_argument("--allow-enumerate", action="append", default=[], metavar="DOMAIN")
     p.add_argument("--ignore-mode", action="store_true", help="do not check the file mode (a copy)")
+    p.add_argument(
+        "--live",
+        action="store_true",
+        help="the files are the ones a running system reads: their owner must be root",
+    )
+    p.add_argument("--strict", action="store_true", help="warnings give the exit code 1 too")
     p.add_argument("--lang", help="language of the messages (one of the 15 supported languages)")
     p.add_argument("--localedir")
     return p
@@ -1136,6 +1154,9 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.files:
             paths, kinds, check_mode = args.files, None, not args.ignore_mode
+            if args.live and args.ignore_mode:
+                print("error: --live and --ignore-mode do not go together", file=sys.stderr)
+                return 2
         else:
             try:
                 tracked = tracked_files(ROOT)
@@ -1145,7 +1166,10 @@ def main(argv: list[str] | None = None) -> int:
             paths = [str(ROOT / name) for name, _ in tracked]
             kinds = {str(ROOT / name): kind for name, kind in tracked}
             check_mode = False  # git keeps no 0600: the mode of a checkout says nothing
-        results = lint(paths, args.kind, args.allow_enumerate, check_mode, kinds)
+        if args.live and not args.files:
+            print("error: --live needs the files of the running system as arguments", file=sys.stderr)
+            return 2
+        results = lint(paths, args.kind, args.allow_enumerate, check_mode, kinds, args.live)
     except Unreadable as err:
         print(str(err), file=sys.stderr)
         return 2
@@ -1176,7 +1200,7 @@ def main(argv: list[str] | None = None) -> int:
                     file=sys.stderr,
                 )
         print(f"{len(results)} files checked: {errors} errors, {warnings} warnings")
-    return 1 if errors else 0
+    return 1 if errors or (args.strict and warnings) else 0
 
 
 if __name__ == "__main__":

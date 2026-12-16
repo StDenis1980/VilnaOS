@@ -19,6 +19,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 import unittest.mock
 from pathlib import Path
 
@@ -374,6 +375,42 @@ class FileModes(Tmp):
         path = self.write("sssd.conf", sssd_text(), 0o600)
         os.chmod(path, 0o4600)
         self.assertEqual(keys(cs.lint([path])), {("file-mode", "error")})
+
+
+class LiveAndStrict(Tmp):
+    """--live: the owner must be root (a live system); --strict: warnings fail the run too."""
+
+    def test_the_owner_is_checked_only_when_asked(self):
+        path = self.write("sssd.conf", sssd_text())
+        if os.geteuid() == 0:
+            self.assertEqual(keys(cs.lint([path], check_owner=True)), set())
+        else:
+            self.assertEqual(keys(cs.lint([path], check_owner=True)), {("file-owner", "error")})
+        self.assertEqual(keys(cs.lint([path])), set())
+
+    def test_a_file_of_another_owner_fails_with_live_even_with_a_good_mode(self):
+        path = self.write("krb5.conf", krb5_text(), 0o644)
+        real = os.fstat
+
+        def other_owner(fd):
+            info = real(fd)
+            return os.stat_result((*info[:4], 1000, *info[5:]))
+
+        with mock.patch.object(os, "fstat", other_owner):
+            results = cs.lint([path], check_owner=True)
+        self.assertEqual(keys(results), {("file-owner", "error")})
+
+    def test_live_needs_files_and_does_not_go_with_ignore_mode(self):
+        path = self.write("sssd.conf", sssd_text())
+        self.assertEqual(run_main("--live")[0], 2)
+        self.assertEqual(run_main("--live", "--ignore-mode", path)[0], 2)
+
+    def test_strict_turns_a_warning_into_exit_1(self):
+        path = self.write("sssd.conf", sssd_text("cache_credentials = true\n"))
+        self.assertEqual(run_main(path)[0], 0)
+        self.assertEqual(run_main("--strict", path)[0], 1)
+        clean = self.write("clean/sssd.conf", sssd_text())
+        self.assertEqual(run_main("--strict", clean)[0], 0)
 
 
 class Krb5Rules(Tmp):
