@@ -339,6 +339,8 @@ class ChatController:
                 self._first_words()
                 self.view.append_answer(turn.render())
                 self.view.finish_answer()
+                if turn.open_uri:
+                    self.view.open_uri(turn.open_uri)
             finally:
                 self.busy = False
                 self.view.set_busy(False)

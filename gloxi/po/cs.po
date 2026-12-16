@@ -377,8 +377,8 @@ msgstr "Uložit v tomto počítači"
 
 #: src/gloxi/bad_answer.py
 #, python-brace-format
-msgid "Saved on this computer only: {path}. Nothing was sent. Thank you! If you want to share it, send us the file yourself."
-msgstr "Uloženo jen v tomto počítači: {path}. Nic nebylo odesláno. Děkujeme! Chcete-li ho sdílet, pošlete nám soubor sami."
+msgid "Saved on this computer only: {path}. Nothing was sent. Thank you! If you want to share it, attach the file to an e-mail to {address}. It is your choice."
+msgstr "Uloženo jen v tomto počítači: {path}. Nic nebylo odesláno. Děkujeme! Chcete-li ho sdílet, připojte soubor k e-mailu na {address}. Je to vaše rozhodnutí."
 
 #: src/gloxi/bad_answer.py
 msgid "Something else"

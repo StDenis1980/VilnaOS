@@ -378,8 +378,8 @@ msgstr "Desa en aquest ordinador"
 
 #: src/gloxi/bad_answer.py
 #, python-brace-format
-msgid "Saved on this computer only: {path}. Nothing was sent. Thank you! If you want to share it, send us the file yourself."
-msgstr "Desat només en aquest ordinador: {path}. No s’ha enviat res. Gràcies! Si el voleu compartir, envieu-nos vós mateix el fitxer."
+msgid "Saved on this computer only: {path}. Nothing was sent. Thank you! If you want to share it, attach the file to an e-mail to {address}. It is your choice."
+msgstr "Desat només en aquest ordinador: {path}. No s’ha enviat res. Gràcies! Si el voleu compartir, adjunteu el fitxer a un correu a {address}. És decisió vostra."
 
 #: src/gloxi/bad_answer.py
 msgid "Something else"

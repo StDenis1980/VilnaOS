@@ -377,8 +377,8 @@ msgstr "Salvează pe acest calculator"
 
 #: src/gloxi/bad_answer.py
 #, python-brace-format
-msgid "Saved on this computer only: {path}. Nothing was sent. Thank you! If you want to share it, send us the file yourself."
-msgstr "Salvat doar pe acest calculator: {path}. Nu s-a trimis nimic. Mulțumim! Dacă doriți să-l împărtășiți, trimiteți-ne fișierul dumneavoastră."
+msgid "Saved on this computer only: {path}. Nothing was sent. Thank you! If you want to share it, attach the file to an e-mail to {address}. It is your choice."
+msgstr "Salvat doar pe acest calculator: {path}. Nu s-a trimis nimic. Mulțumim! Dacă doriți să-l împărtășiți, atașați fișierul la un e-mail către {address}. Este alegerea dumneavoastră."
 
 #: src/gloxi/bad_answer.py
 msgid "Something else"

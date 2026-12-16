@@ -378,8 +378,8 @@ msgstr "Gardar neste ordenador"
 
 #: src/gloxi/bad_answer.py
 #, python-brace-format
-msgid "Saved on this computer only: {path}. Nothing was sent. Thank you! If you want to share it, send us the file yourself."
-msgstr "Gardado só neste ordenador: {path}. Non se enviou nada. Grazas! Se o quere compartir, envíenos vostede o ficheiro."
+msgid "Saved on this computer only: {path}. Nothing was sent. Thank you! If you want to share it, attach the file to an e-mail to {address}. It is your choice."
+msgstr "Gardado só neste ordenador: {path}. Non se enviou nada. Grazas! Se o quere compartir, anexe o ficheiro a un correo a {address}. É decisión súa."
 
 #: src/gloxi/bad_answer.py
 msgid "Something else"

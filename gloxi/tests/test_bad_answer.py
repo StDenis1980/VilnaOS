@@ -87,3 +87,11 @@ def test_last_exchange_skips_tool_turns_and_empty_answers():
     assert last_exchange(history) == (HISTORY[0]["content"], HISTORY[1]["content"])
     assert last_exchange([]) is None
     assert last_exchange([HISTORY[1]]) is None
+
+
+def test_saving_names_the_mailbox_and_points_at_the_folder(tmp_path):
+    t = talk(tmp_path)
+    run_to_confirm(t, "")
+    done = t.answer("1")
+    assert "@" in done.text and str(t.path) in done.text
+    assert done.open_uri and done.open_uri.startswith("file://")

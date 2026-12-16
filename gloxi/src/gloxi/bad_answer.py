@@ -32,6 +32,9 @@ from gloxi.feedback import _yes, home_paths, kind_name
 from gloxi.i18n import N_
 from gloxi.llm import Message
 
+# Where a tester may send a saved record, if they choose to (an alias of the project mailbox).
+SHARE_ADDRESS = "gloxi@vilnaos.com"
+
 # Each part is cut to this many characters: a record is a test case, not a log.
 MAX_TEXT = 1500
 MAX_COMMENT = 500
@@ -225,9 +228,10 @@ class BadAnswerTalk:
         return Turn(
             _(
                 "Saved on this computer only: {path}. Nothing was sent. Thank you! If you want "
-                "to share it, send us the file yourself."
-            ).format(path=self.path),
+                "to share it, attach the file to an e-mail to {address}. It is your choice."
+            ).format(path=self.path, address=SHARE_ADDRESS),
             done=True,
+            open_uri=self.path.parent.as_uri(),  # the window shows the folder; the terminal prints
         )
 
     def _write(self) -> Path:
