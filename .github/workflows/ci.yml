@@ -868,4 +868,4 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends gnome-shell gjs gir1.2-gtk-4.0 dbus dbus-x11 libglib2.0-bin
       - name: The extension in a headless GNOME Shell
-        run: timeout 400 tests/shell/run.sh
+        run: timeout 300 tests/shell/run.sh
