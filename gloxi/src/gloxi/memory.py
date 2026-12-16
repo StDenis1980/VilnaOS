@@ -462,7 +462,7 @@ class Memory:
     def for_user(cls, path: Path | None = None, **kwargs) -> Memory:
         """A memory sealed with the key in the person's keyring."""
         if kwargs.get("keystore") is None:
-            kwargs["keystore"] = vault.SecretToolKeys()
+            kwargs["keystore"] = vault.default_keystore()
         return cls(path, **kwargs)
 
     def handle(self, text: str) -> Outcome | None:
@@ -752,6 +752,15 @@ def _index_to_drop(facts: list[str], target: str) -> int | None:
         return exact[0]
     hits = [i for i, fact in enumerate(facts) if folded in _plain(fact)]
     return hits[0] if len(hits) == 1 else None
+
+
+def from_settings(settings) -> Memory | None:
+    """The memory for a conversation, or ``None`` while ``[memory] enabled`` is off."""
+    if not getattr(settings, "memory_enabled", False):
+        return None
+    return Memory.for_user(
+        enabled=True, share_with_cloud=bool(getattr(settings, "memory_share_with_cloud", False))
+    )
 
 
 def history_safe(text: str, outcome: Outcome | None) -> bool:

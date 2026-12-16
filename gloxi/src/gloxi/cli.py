@@ -31,6 +31,9 @@ from gloxi import (
     netspeed,
     upgrade,
 )
+from gloxi import (
+    memory as memory_store,
+)
 from gloxi.backup_intro import BackupIntro, Turn, backup_intro
 from gloxi.chat import Conversation
 from gloxi.config import (
@@ -294,10 +297,10 @@ def build_parser() -> argparse.ArgumentParser:
         "--yes", action="store_true", help="code-model: do not ask before downloading"
     )
     memory = sub.add_parser(
-        "memory", help=_("what Gloxi remembers about you: list, forget, clear, status")
+        "memory", help="what Gloxi remembers about you: list, forget, clear, status"
     )
     memory.add_argument("action", choices=("list", "forget", "clear", "status"))
-    memory.add_argument("target", nargs="?", help=_("for forget: the fact number"))
+    memory.add_argument("target", nargs="?", help="for forget: the fact number")
     return parser
 
 
@@ -643,8 +646,6 @@ def main(argv: list[str] | None = None) -> int:
 
         return voice_cli.main(args.action, args.text, args.lang)
     if args.command == "memory":
-        from gloxi import memory as memory_store
-
         return memory_store.cli_main(args.action, args.target)
     if args.command == "apps":
         return _apps(args.action, " ".join(args.name), args.yes)
@@ -693,6 +694,7 @@ def main(argv: list[str] | None = None) -> int:
             remember_refusals=settings.chat_remember_refusals,
             morning_digest=settings.tools_morning_digest,
             why_flow=settings.tools_why_flow,
+            memory=memory_store.from_settings(settings),
             action_log=settings.tools_action_log,
             say_denial=True,
             live_data=settings.chat_live_data,

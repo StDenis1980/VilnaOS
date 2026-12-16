@@ -119,3 +119,20 @@ def test_secret_tool_keys_are_stored_and_read_back():
     assert keys.get() is None
     made = keys.create()
     assert keys.get() == made
+
+
+def test_chat_answers_memory_commands_itself_and_keeps_them_out_of_history(tmp_path):
+    from fake_server import FakeLlamaServer
+    from helpers import ask, make_router
+
+    from gloxi.chat import Conversation
+
+    mem = sealed(tmp_path, enabled=True)
+    local = FakeLlamaServer(["model answer"])
+    conv = Conversation(make_router(local), "SYS", memory=mem)
+    answer = ask(conv, f"remember that {FACT}")
+    assert answer and answer != "model answer"
+    assert mem.facts() == [FACT]
+    assert conv.history == []
+    assert FACT in conv.system("local")
+    assert FACT not in conv.system("cloud")

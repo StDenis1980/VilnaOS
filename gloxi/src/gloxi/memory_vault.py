@@ -125,3 +125,67 @@ def unseal(blob: bytes, key: bytes) -> bytes:
         raise
     except Exception as exc:  # InvalidTag: wrong key or a changed file
         raise VaultError("wrongkey") from exc
+
+
+class LibsecretKeys:
+    """The key through libsecret (the Secret Service), as inside the Flatpak.
+
+    Needs PyGObject and the Secret typelib, which the GNOME runtime has, and
+    ``--talk-name=org.freedesktop.secrets`` in the sandbox.
+    """
+
+    def __init__(self) -> None:
+        try:
+            import gi
+
+            gi.require_version("Secret", "1")
+            from gi.repository import Secret
+        except (ImportError, ValueError) as exc:
+            raise VaultError("nokeystore") from exc
+        self._secret = Secret
+        self._schema = Secret.Schema.new(
+            "org.vilna.GloxiMemory",
+            Secret.SchemaFlags.NONE,
+            {"item": Secret.SchemaAttributeType.STRING},
+        )
+
+    def get(self) -> bytes | None:
+        try:
+            text = self._secret.password_lookup_sync(self._schema, {"item": "key"}, None)
+        except Exception as exc:  # GLib.Error: the keyring is locked or absent
+            raise VaultError("nokeystore") from exc
+        if not text:
+            return None
+        try:
+            key = base64.urlsafe_b64decode(text + "=" * (-len(text) % 4))
+        except ValueError as exc:
+            raise VaultError("badkey") from exc
+        if len(key) != KEY_LEN:
+            raise VaultError("badkey")
+        return key
+
+    def create(self) -> bytes:
+        key = secrets.token_bytes(KEY_LEN)
+        text = base64.urlsafe_b64encode(key).rstrip(b"=").decode("ascii")
+        try:
+            ok = self._secret.password_store_sync(
+                self._schema,
+                {"item": "key"},
+                self._secret.COLLECTION_DEFAULT,
+                "Gloxi memory",
+                text,
+                None,
+            )
+        except Exception as exc:
+            raise VaultError("nokeystore") from exc
+        if not ok:
+            raise VaultError("nokeystore")
+        return key
+
+
+def default_keystore() -> KeyStore:
+    """libsecret where PyGObject has it (the Flatpak), else ``secret-tool``."""
+    try:
+        return LibsecretKeys()
+    except VaultError:
+        return SecretToolKeys()

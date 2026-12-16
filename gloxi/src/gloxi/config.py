@@ -48,6 +48,10 @@ environment variables. The config file lives at
     live_data = "honest"         # honest | off: no weather, rates or news here, so say so
     web_answer = false           # check a web-search answer (D142); off until measured
 
+    [memory]
+    enabled = false              # remember what the person asks to; sealed, see "gloxi memory"
+    share_with_cloud = false     # also give the facts to a cloud model (through the gateway)
+
     [translate]
     engine = "model"             # model | madlad: the translation model, if it was downloaded
 
@@ -222,6 +226,9 @@ class Settings:
     tools_morning_digest: bool = False
     # "Why does it not work" from failed services, health, backups (gloxi.why_flow). Off by default.
     tools_why_flow: bool = False
+    # [memory] (ADR 0040): remember what the person asks to; off by default.
+    memory_enabled: bool = False
+    memory_share_with_cloud: bool = False
     # Gloxi's own list of changes: "what did you do", "undo" (gloxi.actionlog). Off until measured.
     tools_action_log: bool = False
     # Gloxi for other programs (gloxi.endpoint, ADR 0016): off until the person turns it on.
@@ -263,6 +270,7 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
     language = _table(data, "language", path)
     network = _table(data, "network", path)
     translate = _table(data, "translate", path)
+    memory = _table(data, "memory", path)
     weather = _table(data, "weather", path)
     apps = _table(data, "apps", path)
 
@@ -382,6 +390,10 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
             _get(env, "GLOXI_MORNING_DIGEST", tools, "morning_digest", False)
         ),
         tools_why_flow=_flag(_get(env, "GLOXI_WHY_FLOW", tools, "why_flow", False)),
+        memory_enabled=_flag(_get(env, "GLOXI_MEMORY", memory, "enabled", False)),
+        memory_share_with_cloud=_flag(
+            _get(env, "GLOXI_MEMORY_CLOUD", memory, "share_with_cloud", False)
+        ),
         tools_action_log=_flag(_get(env, "GLOXI_ACTION_LOG", tools, "action_log", False)),
         tools_speedtest=_flag(_get(env, "GLOXI_SPEEDTEST", tools, "speedtest", False)),
         apps_enabled=_flag(_get(env, "GLOXI_APPS", apps, "enabled", False)),
