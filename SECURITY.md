@@ -8,7 +8,7 @@ Gloxi 0.1 is a preview: in a regular Linux session Sandro runs in the same sandb
 
 ## Політика скоординованого розкриття (CVD)
 
-1. **Звіт.** Приватно, через форму GitHub або на security@vilnaos.com. Опишіть, що зачеплено (ОС, Gloxi, Sandro, шлюз приватності, установник, сайт), версію, кроки відтворення й можливий наслідок. Не надсилайте чужих особистих даних.
+1. **Звіт.** Приватно, через форму GitHub або на security@vilnaos.com. Опишіть, що зачеплено (ОС, Gloxi, Sandro, шлюз приватності, установник, сайт), версію, кроки відтворення й можливий наслідок. Не надсилайте чужих особистих даних. Подробиці експлойту краще слати через форму GitHub, а не відкритою поштою: шифрування пошти (OpenPGP) ми поки не пропонуємо.
 2. **Підтвердження.** Протягом 7 днів.
 3. **Оцінка.** Перевіряємо, чи це вразливість і наскільки серйозна, і повідомляємо вам рішення.
 4. **Виправлення.** Робимо в приватній гілці й погоджуємо з вами дату розкриття. За замовчуванням розкриваємо не пізніше ніж через 90 днів після звіту, раніше — коли виправлення вже вийшло.
@@ -31,7 +31,7 @@ Gloxi 0.1 is a preview: in a regular Linux session Sandro runs in the same sandb
 
 ## Coordinated vulnerability disclosure (CVD) policy
 
-1. **Report.** Privately, through the GitHub form or at security@vilnaos.com. Describe what is affected (OS, Gloxi, Sandro, privacy gateway, installer, website), the version, steps to reproduce and the possible impact. Please do not send other people's personal data.
+1. **Report.** Privately, through the GitHub form or at security@vilnaos.com. Describe what is affected (OS, Gloxi, Sandro, privacy gateway, installer, website), the version, steps to reproduce and the possible impact. Please do not send other people's personal data. Send exploit details through the GitHub form rather than plain email: we do not offer encrypted email (OpenPGP) yet.
 2. **Acknowledgement.** Within 7 days.
 3. **Assessment.** We check whether it is a vulnerability and how severe, and tell you our decision.
 4. **Fix.** We fix it in a private branch and agree a disclosure date with you. By default we disclose no later than 90 days after your report, sooner when the fix is already out.
