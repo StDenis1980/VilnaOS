@@ -16,7 +16,7 @@ def talk(tmp_path, pair=("Who wrote Kobzar?", "Lesya Ukrainka, write to olena@ex
     return BadAnswerTalk(last=lambda: pair, folder=lambda: tmp_path / "bad")
 
 
-def run_to_confirm(t, comment="It was Shevchenko, call +380 67 123 45 67"):
+def run_to_confirm(t, comment="It was Shevchenko, call +1 202 555 0123"):
     t.start()
     t.answer("1")
     return t.answer(comment)
@@ -33,11 +33,11 @@ def test_nothing_is_written_before_the_person_says_save(tmp_path):
 def test_personal_data_is_hidden_in_what_is_shown_and_saved(tmp_path):
     t = talk(tmp_path)
     shown = run_to_confirm(t)
-    assert "olena@example.com" not in shown.text and "123 45 67" not in shown.text
+    assert "olena@example.com" not in shown.text and "555 0123" not in shown.text
     assert "e-mail address" in shown.text
     assert t.answer("1").done
     saved = t.path.read_text(encoding="utf-8")
-    assert "olena@example.com" not in saved and "123 45 67" not in saved
+    assert "olena@example.com" not in saved and "555 0123" not in saved
     assert "Who wrote Kobzar?" in saved
 
 
