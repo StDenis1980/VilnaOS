@@ -1,0 +1,190 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# The guest half of the update gate (image/docs/update-gate.md). It runs
+# inside the VM that image/tools/update_gate.py starts: combustion installs it
+# as vilna-gate.service on the first boot, and it goes on after every reboot,
+# one stage per boot, state in /var/lib/vilna-gate (/var is shared by all
+# snapshots, so a rollback does not lose it).
+#
+#   first boot  -> stage "initial": record snapshot and packages
+#   dup         -> stage "update":  transactional-update dup, reboot
+#   new snapshot-> stage "updated": booted, no failed units, packages changed;
+#                  roll back to the first snapshot, reboot
+#   old snapshot-> stage "rolledback": same packages as before the update
+#   optional    -> stage "autorollback": a snapshot whose health check always
+#                  fails must hand back the old one by itself
+#
+# Every result is one line on the serial port:
+#   VILNA-GATE <stage> PASS|FAIL|INFO <text>
+# and the last one is VILNA-GATE-END PASS|FAIL. Nothing leaves the VM except
+# those lines; the host reads them from its own serial log.
+
+set -u
+
+STATE_DIR=/var/lib/vilna-gate
+CONF=$STATE_DIR/gate.conf         # GATE_REPO=, GATE_AUTO=1, GATE_ALLOW_EMPTY=1
+SERIAL=/dev/ttyS0
+FAIL_ALLOW=${GATE_FAILED_ALLOW:-}  # extra unit names allowed to be failed
+
+say() {  # say STAGE PASS|FAIL|INFO text...
+    local stage=$1 kind=$2; shift 2
+    echo "VILNA-GATE $stage $kind $*" | tee -a "$STATE_DIR/log" >"$SERIAL" 2>/dev/null ||
+        echo "VILNA-GATE $stage $kind $*" >>"$STATE_DIR/log"
+}
+
+finish() {  # finish PASS|FAIL text
+    echo "$1" >"$STATE_DIR/done"
+    echo "VILNA-GATE-END $1 ${2:-}" >"$SERIAL" 2>/dev/null
+    sync
+    systemctl --no-block poweroff
+    exit 0
+}
+
+# The number of the snapshot that is the root now.
+snapshot_now() {
+    local src
+    src=$(findmnt -no OPTIONS / | tr ',' '\n' | sed -n 's|^subvol=.*/\([0-9]\+\)/snapshot$|\1|p')
+    echo "${src:-unknown}"
+}
+
+packages() { rpm -qa --qf '%{NAME} %{VERSION}-%{RELEASE}\n' | sort; }
+
+failed_units() {
+    local u
+    systemctl --failed --no-legend --plain | awk '{print $1}' | while read -r u; do
+        case " vilna-gate.service $FAIL_ALLOW " in *" $u "*) ;; *) echo "$u" ;; esac
+    done
+}
+
+settle() {  # wait until boot jobs are over, so --failed is meaningful
+    local i
+    for i in $(seq 1 60); do
+        [ "$(systemctl list-jobs --no-legend | grep -vc vilna-gate)" -eq 0 ] && break
+        sleep 5
+    done
+}
+
+check_clean() {  # check_clean STAGE: no failed units, SELinux enforcing
+    local stage=$1 bad
+    bad=$(failed_units | tr '\n' ' ')
+    if [ -n "$bad" ]; then say "$stage" FAIL "failed units: $bad"; return 1; fi
+    if [ "$(getenforce 2>/dev/null)" != Enforcing ]; then
+        say "$stage" FAIL "SELinux is $(getenforce 2>/dev/null)"; return 1
+    fi
+    say "$stage" INFO "snapshot $(snapshot_now), no failed units, SELinux Enforcing"
+}
+
+main() {
+    mkdir -p "$STATE_DIR"
+    [ -e "$STATE_DIR/done" ] && exit 0
+    # shellcheck disable=SC1090
+    [ -r "$CONF" ] && . "$CONF"
+    local stage now base
+    stage=$(cat "$STATE_DIR/stage" 2>/dev/null || echo initial)
+    now=$(snapshot_now)
+    base=$(cat "$STATE_DIR/base" 2>/dev/null || echo "")
+    settle
+
+    case $stage in
+    initial)
+        echo "$now" >"$STATE_DIR/base"
+        packages >"$STATE_DIR/pkgs-before"
+        check_clean initial || finish FAIL "the image is not clean before the update"
+        say initial PASS "snapshot $now, $(wc -l <"$STATE_DIR/pkgs-before") packages"
+        echo update >"$STATE_DIR/stage"
+        exec "$0"
+        ;;
+    update)
+        if [ -n "${GATE_REPO:-}" ]; then
+            cat >/etc/zypp/repos.d/vilna-gate-test.repo <<REPO
+[vilna-gate-test]
+name=Vilna test channel (gate)
+baseurl=$GATE_REPO
+enabled=1
+autorefresh=1
+gpgcheck=0
+priority=90
+REPO
+        fi
+        local log=$STATE_DIR/dup.log
+        if ! transactional-update --non-interactive dup >"$log" 2>&1; then
+            # The failure of 11.12 (a broken %pre) ends up exactly here.
+            say update FAIL "transactional-update dup failed: $(tail -n 8 "$log" | tr '\n' '|' | cut -c1-600)"
+            finish FAIL "dup failed"
+        fi
+        local latest
+        latest=$(snapper --no-dbus -c root list --columns number | awk '/^[0-9]+/ {n=$1} END {print n}')
+        if [ -z "$latest" ] || [ "$latest" = "$base" ]; then
+            say update FAIL "dup said OK but made no new snapshot"; finish FAIL "no snapshot"
+        fi
+        say update PASS "dup made snapshot $latest from snapshot $base"
+        echo updated >"$STATE_DIR/stage"
+        sync; systemctl --no-block reboot
+        ;;
+    updated)
+        if [ "$now" = "$base" ]; then
+            say updated FAIL "the machine came back on the old snapshot $now by itself"
+            finish FAIL "unexpected rollback"
+        fi
+        check_clean updated || finish FAIL "the updated snapshot is not clean"
+        packages >"$STATE_DIR/pkgs-after"
+        if diff -q "$STATE_DIR/pkgs-before" "$STATE_DIR/pkgs-after" >/dev/null; then
+            if [ "${GATE_ALLOW_EMPTY:-0}" = 1 ]; then
+                say updated INFO "the update changed no package (allowed)"
+            else
+                say updated FAIL "the update changed no package: the gate tested nothing"
+                finish FAIL "empty update"
+            fi
+        fi
+        if ! systemctl is-active --quiet health-checker.service &&
+           [ "$(systemctl show -p Result --value health-checker.service)" != success ]; then
+            say updated FAIL "health-checker did not finish OK"; finish FAIL "health-checker"
+        fi
+        say updated PASS "snapshot $now runs, $(diff "$STATE_DIR/pkgs-before" "$STATE_DIR/pkgs-after" | grep -c '^>') packages changed"
+        if ! transactional-update --non-interactive rollback "$base" >"$STATE_DIR/rollback.log" 2>&1; then
+            say updated FAIL "rollback to $base failed: $(tail -n 5 "$STATE_DIR/rollback.log" | tr '\n' '|' | cut -c1-400)"
+            finish FAIL "rollback"
+        fi
+        echo rolledback >"$STATE_DIR/stage"
+        sync; systemctl --no-block reboot
+        ;;
+    rolledback)
+        if [ "$now" != "$base" ]; then
+            say rolledback FAIL "snapshot $now runs, expected $base"; finish FAIL "wrong snapshot"
+        fi
+        check_clean rolledback || finish FAIL "the rolled-back system is not clean"
+        packages >"$STATE_DIR/pkgs-rolled"
+        if ! diff -q "$STATE_DIR/pkgs-before" "$STATE_DIR/pkgs-rolled" >/dev/null; then
+            say rolledback FAIL "packages differ from before the update: $(diff "$STATE_DIR/pkgs-before" "$STATE_DIR/pkgs-rolled" | head -n 5 | tr '\n' '|')"
+            finish FAIL "rollback is not exact"
+        fi
+        say rolledback PASS "snapshot $now, packages as before the update"
+        if [ "${GATE_AUTO:-0}" != 1 ]; then finish PASS "update and rollback"; fi
+        # Scenario S6: a snapshot that always fails its health check.
+        if ! /var/lib/vilna-gate/update-rollback.sh break-next >"$STATE_DIR/break.log" 2>&1; then
+            say autorollback FAIL "could not make the broken snapshot: $(tail -n 3 "$STATE_DIR/break.log" | tr '\n' '|')"
+            finish FAIL "break-next"
+        fi
+        echo autorollback >"$STATE_DIR/stage"
+        sync; systemctl --no-block reboot
+        ;;
+    autorollback)
+        if [ "$now" != "$base" ]; then
+            # The broken snapshot is up: health-checker must fail it and go back.
+            say autorollback INFO "broken snapshot $now is running, waiting for health-checker"
+            exit 0
+        fi
+        check_clean autorollback || finish FAIL "not clean after the automatic rollback"
+        if [ ! -s /var/lib/misc/vilna-auto-rollback ]; then
+            say autorollback FAIL "back on $now, but the rollback left no note for the person"
+            finish FAIL "no notice"
+        fi
+        say autorollback PASS "health-checker returned snapshot $now by itself, the notice is written"
+        finish PASS "update, rollback and automatic rollback"
+        ;;
+    *) say "$stage" FAIL "unknown stage"; finish FAIL "state file" ;;
+    esac
+}
+
+main "$@"
