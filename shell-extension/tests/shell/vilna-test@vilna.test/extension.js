@@ -47,6 +47,8 @@ const sleep = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAUL
 function check(name, got, want) {
     const ok = JSON.stringify(got) === JSON.stringify(want);
     lines.push(`${ok ? 'PASS' : 'FAIL'} ${name}: got ${JSON.stringify(got)}${ok ? '' : `, want ${JSON.stringify(want)}`}`);
+    // Also to the Shell's log, so that a run that hangs shows how far it got.
+    console.log(`vilna-test: ${lines.at(-1)}`);
 }
 
 function flush() {
