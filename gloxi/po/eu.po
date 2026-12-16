@@ -974,16 +974,6 @@ msgstr "Hodeia aktibatuta, maskaratzea desaktibatuta: mezuak EZ dira maskaratzen
 msgid "Cloud on, private data is masked"
 msgstr "Hodeia aktibatuta, datu pribatuak maskaratzen dira"
 
-#: src/gloxi/gui/controller.py
-#, python-brace-format
-msgid "Cloud: {host}, masked"
-msgstr "Hodeia: {host}, maskaratuta"
-
-#: src/gloxi/gui/controller.py
-#, python-brace-format
-msgid "Cloud: {host}, not masked"
-msgstr "Hodeia: {host}, maskaratu gabe"
-
 #: src/gloxi/gui/controller.py src/gloxi/gui/remote.py
 msgid "Gloxi"
 msgstr "Gloxi"
@@ -1012,7 +1002,7 @@ msgstr "Tokikoa"
 msgid "Not downloaded. Without the language model Gloxi cannot answer. It will ask again next time."
 msgstr "Ez da deskargatu. Hizkuntza-eredurik gabe Gloxik ezin du erantzun. Hurrengoan berriro galdetuko du."
 
-#: src/gloxi/gui/controller.py src/gloxi/gui/remote.py src/gloxi/gui/switcher.py
+#: src/gloxi/gui/controller.py src/gloxi/gui/remote.py src/gloxi/gui/switcher.py src/gloxi/where.py
 msgid "On this computer"
 msgstr "Ordenagailu honetan"
 
@@ -2007,3 +1997,18 @@ msgstr "{name}: konektatuta"
 #, python-brace-format
 msgid "{name}: not connected"
 msgstr "{name}: konektatu gabe"
+
+#: src/gloxi/where.py
+#, python-brace-format
+msgid "Cloud: {host}, masked"
+msgstr "Hodeia: {host}, maskaratuta"
+
+#: src/gloxi/where.py
+#, python-brace-format
+msgid "Cloud: {host}, not masked"
+msgstr "Hodeia: {host}, maskaratu gabe"
+
+#: src/gloxi/where.py
+#, python-brace-format
+msgid "Local model on {host}"
+msgstr "Eredu lokala hemen: {host}"
