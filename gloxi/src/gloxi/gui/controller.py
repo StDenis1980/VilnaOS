@@ -62,6 +62,8 @@ class ChatView(Protocol):
     def show_error(self, text: str) -> None: ...
     def set_busy(self, busy: bool) -> None: ...
     def show_note(self, text: str) -> None: ...
+    # Optional: tell the person the model is still reading its prompt (a long warm-up).
+    # def show_warming(self, on: bool) -> None: ...
     # Optional: a view without cards (the terminal) gets a note instead.
     # def show_action(self, card: dict) -> None: ...
     # Optional: the machine-readable mark of the answer just started (ADR 0033).
@@ -384,9 +386,38 @@ class ChatController:
             # empty window still shows it (9.12: it was repeated before every question).
             self.warm()
 
+    # A warm-up quicker than this shows nothing (a new conversation is cached already).
+    WARMING_NOTICE_AFTER = 2.0
+
     def warm(self) -> None:
         """Let the local model read the prompt and the functions before the next message."""
-        self.runner(self.conversation.warm)
+        self.runner(self._warm_with_notice)
+
+    def _warm_with_notice(self) -> None:
+        """Warm up; when it takes long, tell the person why the first answer waits (#410).
+
+        On a computer without a GPU the first reading takes about half a minute
+        (iapc VM, 8 GB, 2026-12-16: 18 s to the first word when asked at 12 s).
+        """
+        show = getattr(self.view, "show_warming", None)
+        shown = threading.Event()
+
+        def notice() -> None:
+            shown.set()
+            show(True)
+
+        timer = None
+        if callable(show):
+            timer = threading.Timer(self.WARMING_NOTICE_AFTER, notice)
+            timer.daemon = True
+            timer.start()
+        try:
+            self.conversation.warm()
+        finally:
+            if timer is not None:
+                timer.cancel()
+                if shown.is_set():
+                    show(False)
 
     # -- the model switcher and the header (the same calls as RemoteController) ---
 
