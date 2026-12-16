@@ -5,6 +5,15 @@
 # Shell changed, and GitHub tells Denys by mail. On a pull request that
 # touches the extension only the dependencies are checked, so that an update
 # upstream does not turn unrelated work red.
+#
+# Besides the contracts, each night on the new Shell:
+#   * the login-screen fingerprint patch (vilna-gdm-fingerprint-overlay) still
+#     applies to the real Shell file, which since GNOME 50 lives in
+#     /usr/lib64/gnome-shell/libshell-N.so and not in a .gresource file (#617);
+#   * the extension runs in a headless Shell of that version, in a user session
+#     and on the login screen (shell-extension/tests/shell/run.sh).
+# Job "next" does the same for the coming GNOME (beta of 52) from the
+# GNOME:Next repository of openSUSE, and only says so when it has none yet.
 name: GNOME Shell watch
 
 on:
@@ -16,6 +25,9 @@ on:
       - "shell-extension/**"
       - "tools/check_gnome_shell.py"
       - "tools/gnome_shell_baseline.json"
+      - "tools/test_gdm_fingerprint_overlay.py"
+      - "obs/packages/vilna-branding/vilna-gdm-fingerprint-overlay"
+      - ".github/scripts/headless-shell.sh"
       - ".github/workflows/gnome-shell-watch.yml"
 
 permissions:
@@ -40,3 +52,93 @@ jobs:
           python3 tools/check_gnome_shell.py $baseline \
             --library /usr/lib64/gnome-shell/libshell-*.so \
             --version "$(rpm -q --qf '%{VERSION}-%{RELEASE}' gnome-shell)"
+      - name: The login-screen fingerprint patch still applies
+        run: |
+          python3 tools/test_gdm_fingerprint_overlay.py
+          out=$(python3 obs/packages/vilna-branding/vilna-gdm-fingerprint-overlay --check)
+          echo "$out"
+          case "$out" in
+            *enabled*) ;;
+            *)
+              lib=$(ls /usr/lib64/gnome-shell/libshell-*.so | sort -V | tail -n 1)
+              if gresource extract "$lib" /org/gnome/shell/gdm/authServicesLegacy.js \
+                  | grep -A3 '_connectFingerprintManager' | grep -q '_reauthOnly'; then
+                echo "::error::GNOME Shell still stops the fingerprint on the login screen and the patch no longer applies"
+                exit 1
+              fi
+              echo "::notice::GNOME Shell no longer needs the fingerprint patch; remove it from vilna-branding"
+              ;;
+          esac
+      - name: Install what a headless Shell needs
+        run: >
+          zypper -n install --no-recommends
+          gjs typelib-1_0-Gtk-4_0 dbus-1
+          adwaita-icon-theme gsettings-desktop-schemas
+      - name: The extension in a headless Shell, user session
+        run: |
+          .github/scripts/headless-shell.sh user
+      - name: The extension in a headless Shell, login screen
+        run: |
+          .github/scripts/headless-shell.sh gdm
+
+  next:
+    # The coming GNOME (the beta of 52 from GNOME:Next). Without a package of
+    # that major version yet, the job only says so and passes.
+    runs-on: ubuntu-latest
+    container: opensuse/tumbleweed
+    env:
+      NEXT_MAJOR: "52"
+    steps:
+      - name: Install the coming GNOME Shell
+        id: install
+        run: |
+          zypper -n --gpg-auto-import-keys install --no-recommends git tar gzip python3 glib2-tools
+          if zypper -n --gpg-auto-import-keys ar -f -p 70 \
+              https://download.opensuse.org/repositories/GNOME:/Next/openSUSE_Tumbleweed/ gnome-next \
+             && zypper -n --gpg-auto-import-keys refresh gnome-next \
+             && zypper -n install --no-recommends --allow-vendor-change --from gnome-next gnome-shell \
+             && [ "$(rpm -q --qf '%{VERSION}' gnome-shell | cut -d. -f1)" = "$NEXT_MAJOR" ]; then
+            echo "have=yes" >>"$GITHUB_OUTPUT"
+          else
+            echo "have=no" >>"$GITHUB_OUTPUT"
+            echo "::notice::No GNOME Shell $NEXT_MAJOR in GNOME:Next yet; nothing to check"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.install.outputs.have == 'yes'
+        with:
+          persist-credentials: false
+      - name: What Vilna depends on is in the coming GNOME Shell
+        if: steps.install.outputs.have == 'yes'
+        run: |
+          python3 tools/check_gnome_shell.py \
+            --library /usr/lib64/gnome-shell/libshell-*.so \
+            --version "$(rpm -q --qf '%{VERSION}-%{RELEASE}' gnome-shell)"
+      - name: The login-screen fingerprint patch still applies
+        if: steps.install.outputs.have == 'yes'
+        run: |
+          out=$(python3 obs/packages/vilna-branding/vilna-gdm-fingerprint-overlay --check)
+          echo "$out"
+          case "$out" in
+            *enabled*) ;;
+            *)
+              lib=$(ls /usr/lib64/gnome-shell/libshell-*.so | sort -V | tail -n 1)
+              if gresource extract "$lib" /org/gnome/shell/gdm/authServicesLegacy.js \
+                  | grep -A3 '_connectFingerprintManager' | grep -q '_reauthOnly'; then
+                echo "::error::GNOME Shell $NEXT_MAJOR still stops the fingerprint on the login screen and the patch no longer applies"
+                exit 1
+              fi
+              ;;
+          esac
+      - name: Install what a headless Shell needs
+        if: steps.install.outputs.have == 'yes'
+        run: >
+          zypper -n install --no-recommends
+          gjs typelib-1_0-Gtk-4_0 dbus-1
+          adwaita-icon-theme gsettings-desktop-schemas
+      - name: The extension in a headless Shell (the extension may not list this version yet)
+        if: steps.install.outputs.have == 'yes'
+        run: |
+          # Only in this run: the extension is allowed to load on the new major.
+          sed -i "s/\"51\"\]/\"51\", \"$NEXT_MAJOR\"]/" shell-extension/vilna@stdenis1980.github.io/metadata.json
+          .github/scripts/headless-shell.sh user
+          .github/scripts/headless-shell.sh gdm
