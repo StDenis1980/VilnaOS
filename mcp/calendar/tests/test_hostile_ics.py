@@ -422,7 +422,10 @@ def _import_ical():
     try:
         import gi
 
-        gi.require_version("ICalGLib", "3.0")
+        try:
+            gi.require_version("ICalGLib", "4.0")
+        except ValueError:
+            gi.require_version("ICalGLib", "3.0")
         from gi.repository import ICalGLib
     except (ImportError, ValueError):
         return None, None
