@@ -25,7 +25,7 @@ import shutil
 import subprocess
 import sys
 
-from sandro.confirm import content_lines, readable_resource
+from sandro.confirm import content_lines, own_question, own_text, readable_resource
 from sandro.i18n import _
 
 _UNDO_REASON = re.compile(r"Undo action ([A-Za-z0-9_-]{1,64})")
@@ -308,10 +308,23 @@ def main() -> int:
         mark.set_pixel_size(16)
         mark.set_accessible_role(Gtk.AccessibleRole.PRESENTATION)  # the words say it
         who.append(mark)
-        who.append(text(_("Sandro: Gloxi asks for permission"), "vilna-requester"))
+        own = own_question(str(question.get("tool", "")))
+        who.append(
+            text(
+                _("Sandro asks for your permission")
+                if own
+                else _("Sandro: Gloxi asks for permission"),
+                "vilna-requester",
+            )
+        )
         inner.append(who)
         head = Gtk.Box(spacing=10)
-        title = text(_(str(question.get("summary", ""))), "title-3")
+        title = text(
+            own_text(str(question.get("summary", "")))
+            if own
+            else _(str(question.get("summary", ""))),
+            "title-3",
+        )
         title.set_hexpand(True)
         head.append(title)
         chip = risk_chip(level, risk_label(question))
@@ -321,7 +334,13 @@ def main() -> int:
 
         # 3. Why: the model's words, shown as such.
         inner.append(
-            text(_("Gloxi's reason: ") + shown_reason(question.get("reason", "")), selectable=True)
+            text(
+                (_("Reason: ") if own else _("Gloxi's reason: "))
+                + shown_reason(
+                    _(str(question.get("reason", ""))) if own else question.get("reason", "")
+                ),
+                selectable=True,
+            )
         )
 
         # 4. What changes and whether it can be undone.

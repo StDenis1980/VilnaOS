@@ -949,3 +949,28 @@ msgstr "{name} має знову запитати вас, перш ніж щос
 
 msgid "AI agents such as Claude Desktop or Cursor can ask Sandro to look at your files, settings and hardware. They can only look, never change, and Sandro asks you about each one the first time."
 msgstr "ШІ-агенти, як-от Claude Desktop чи Cursor, можуть просити Sandro подивитися ваші файли, налаштування й обладнання. Вони можуть лише дивитися, не змінювати, а Sandro питає вас про кожного вперше."
+
+# Sandro's own questions
+msgid "Each program is asked about separately the first time and can only read."
+msgstr "Про кожну програму питаємо окремо вперше, і вона може лише читати."
+
+msgid "Let AI agents other than Gloxi ask Sandro for access?"
+msgstr "Дозволити іншим ШІ-агентам, крім Gloxi, звертатися до Sandro?"
+
+msgid "Not changed: Sandro could not show you its window."
+msgstr "Не змінено: Sandro не зміг показати вам вікно."
+
+msgid "Not changed: there was no answer in time."
+msgstr "Не змінено: відповіді не було вчасно."
+
+msgid "Reason: "
+msgstr "Причина: "
+
+msgid "Sandro asks for your permission"
+msgstr "Sandro питає вашого дозволу"
+
+msgid "Let the program «{name}» read the state of this computer (agent access, observer)?"
+msgstr "Дозволити програмі «{name}» читати стан цього комп’ютера (доступ агента, спостерігач)?"
+
+msgid "A program that is not Gloxi asks to use Sandro as an AI agent. It could only read, within the folders you allowed, and every call is written to its own journal."
+msgstr "Програма, що не є Gloxi, просить користуватися Sandro як ШІ-агент. Вона зможе лише читати в тих теках, які ви дозволили, а кожен її виклик записується в її власний журнал."
