@@ -25,6 +25,11 @@ const SANDRO = 'io.github.stdenis1980.Gloxi.SandroDialog';
 const OTHER = 'org.example.Other';
 
 const lines = [];
+// GNOME 51 removed Clutter.get_default_backend(); the backend now comes from the stage's context.
+const defaultSeat = () => (Clutter.get_default_backend
+    ? Clutter.get_default_backend()
+    : global.stage.context.get_backend()).get_default_seat();
+
 const sleep = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
     resolve();
     return GLib.SOURCE_REMOVE;
@@ -372,7 +377,7 @@ async function shot(name) {
 
 // Stage B: the side panel the Shell draws in the strip, talking to gloxid.
 async function sidePanel(settings, [mx, mw, mh, top]) {
-    const seat = Clutter.get_default_backend().get_default_seat();
+    const seat = defaultSeat();
     const keyboard = seat.create_virtual_device(Clutter.InputDeviceType.KEYBOARD_DEVICE);
     const pointer = seat.create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
     const press = async (...keys) => {
@@ -1163,7 +1168,7 @@ async function widgets() {
 
     // Panel modes (stage 3, lib/widgetPanel.js).
     {
-        const seat = Clutter.get_default_backend().get_default_seat();
+        const seat = defaultSeat();
         const keyboard = seat.create_virtual_device(Clutter.InputDeviceType.KEYBOARD_DEVICE);
         const pointer = seat.create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
         const moveTo = async (x, y) => {
