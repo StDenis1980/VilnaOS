@@ -34,6 +34,8 @@ dev = [
     "pytest>=8",
     "ruff>=0.6",
     "sandro",
+    # The memory tests seal and open a real file (ADR 0040).
+    "cryptography>=42",
     # The tool servers, for the end-to-end tests through Sandro.
     "vilna-mcp-files",
     "vilna-mcp-backup",

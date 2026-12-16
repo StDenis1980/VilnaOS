@@ -231,6 +231,7 @@ voice = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "cryptography" },
     { name = "marisa-trie" },
     { name = "pytest" },
     { name = "ruff" },
@@ -253,6 +254,7 @@ provides-extras = ["tools", "memory", "voice"]
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "cryptography", specifier = ">=42" },
     { name = "marisa-trie", specifier = ">=1.4.1" },
     { name = "pytest", specifier = ">=8" },
     { name = "ruff", specifier = ">=0.6" },
