@@ -323,7 +323,11 @@ impl<C: Confirmer> Confirmer for NamedConfirmer<C> {
     fn ask(&self, question: &Question, timeout: f64) -> Answer {
         let mut q = question.clone();
         q.summary = format!("Agent «{}»: {}", self.name, q.summary);
-        q.taint_sources.push(format!("agent:{}", self.name));
+        // The session is already tainted by this agent; list it once.
+        let source = format!("agent:{}", self.name);
+        if !q.taint_sources.contains(&source) {
+            q.taint_sources.push(source);
+        }
         self.inner.ask(&q, timeout)
     }
 }
@@ -928,6 +932,28 @@ mod tests {
             asked[0].summary
         );
         assert!(asked[0].taint_sources.iter().any(|s| s == "agent:goose"));
+    }
+
+    #[test]
+    fn the_agent_is_listed_once_as_the_source_of_untrusted_content() {
+        let seen = Capture(Mutex::new(Vec::new()));
+        let c = NamedConfirmer {
+            inner: &seen,
+            name: "goose".into(),
+        };
+        let mut q = pairing_question(&Identity {
+            kind: Kind::Native,
+            key: "/usr/bin/x".into(),
+        });
+        q.taint_sources.push("agent:goose".into());
+        c.ask(&q, 1.0);
+        let asked = seen.0.lock().expect("lock");
+        let n = asked[0]
+            .taint_sources
+            .iter()
+            .filter(|s| *s == "agent:goose")
+            .count();
+        assert_eq!(n, 1);
     }
 
     fn system_for(name: &str) -> (System, Person) {
