@@ -32,6 +32,7 @@ from gloxi import (
     upgrade,
 )
 from gloxi.backup_intro import BackupIntro, Turn, backup_intro
+from gloxi.bad_answer import BadAnswerTalk, last_exchange
 from gloxi.chat import Conversation
 from gloxi.config import (
     ROUTER_MODES,
@@ -422,8 +423,13 @@ def repl(
     feedback: FeedbackTalk | None = None,
     open_url: Callable[[str], object] = webbrowser.open,
     vpn: VpnIntro | None = None,
+    bad_answer: BadAnswerTalk | None = None,
 ) -> int:
     feedback = feedback or FeedbackTalk()
+    bad_answer = bad_answer or BadAnswerTalk(
+        last=lambda: last_exchange(conversation.history),
+        where=lambda: conversation.last_route.target if conversation.last_route else "local",
+    )
     print(f"Gloxi {__version__}. {_(HELP)}", file=out)
     # Gloxi's first words in a conversation: it is an AI (ADR 0033).
     print(ai_notice.notice(), file=out)
@@ -479,6 +485,9 @@ def repl(
             first = text.removeprefix("/feedback") if text.startswith("/feedback") else ""
             run_feedback(feedback, feedback.start(first), read, out, open_url)
             continue
+        if text in ("/badanswer", "/bad"):
+            run_bad_answer(bad_answer, bad_answer.start(), read, out)
+            continue
         force, text = split_command(text)
         if not text:
             print(_(HELP), file=out)
@@ -487,6 +496,22 @@ def repl(
             _answer(conversation, text, out, force=force)
         except KeyboardInterrupt:
             print("\n" + _("(interrupted)"), file=out)
+
+
+def run_bad_answer(
+    talk: BadAnswerTalk, turn: Turn, read: Callable[[str], str], out: TextIO
+) -> None:
+    """``/badanswer`` in the terminal; Ctrl+D or /cancel leaves it."""
+    while True:
+        print(f"\nGloxi: {turn.render()}", file=out)
+        if turn.done:
+            break
+        try:
+            text = read("> ").strip()
+        except (EOFError, KeyboardInterrupt):
+            text = "/cancel"
+        turn = talk.cancel() if text == "/cancel" else talk.answer(text)
+    print(file=out)
 
 
 def run_feedback(

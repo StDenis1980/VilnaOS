@@ -21,6 +21,7 @@ import httpx
 
 from gloxi import ai_notice, net_live, upgrade
 from gloxi.backup_intro import BackupIntro, Turn
+from gloxi.bad_answer import BadAnswerTalk, last_exchange
 from gloxi.chat import Conversation
 from gloxi.cli import model_consent_text, split_command, upgrade_consent_text
 from gloxi.config import Settings, config_path
@@ -159,9 +160,14 @@ class ChatController:
         intro: BackupIntro | None = None,
         feedback: FeedbackTalk | None = None,
         vpn: VpnIntro | None = None,
+        bad_answer: BadAnswerTalk | None = None,
     ) -> None:
         self.conversation = conversation
         self.feedback = feedback or FeedbackTalk()
+        self.bad_answer = bad_answer or BadAnswerTalk(
+            last=lambda: last_exchange(conversation.history),
+            where=lambda: conversation.last_route.target if conversation.last_route else "local",
+        )
         self.view = view
         self.runner = runner
         self.intro = intro
@@ -195,6 +201,13 @@ class ChatController:
             return self.offer_vpn(always=True)
         if text == "/settings" or text.startswith("/settings "):
             return self._settings_command(text)
+        if self.bad_answer.active:
+            self.view.show_user_message(text)
+            if text == "/cancel":
+                return self._talk_step(self.bad_answer, self.bad_answer.cancel)
+            return self._talk_step(self.bad_answer, lambda: self.bad_answer.answer(text))
+        if text in ("/badanswer", "/bad"):
+            return self._talk_step(self.bad_answer, self.bad_answer.start)
         if self.feedback.active:
             self.view.show_user_message(text)
             if text == "/cancel":
@@ -303,6 +316,29 @@ class ChatController:
                         self.view.open_uri(turn.open_uri)
                     if turn.launch:
                         self.view.launch_app(turn.launch)
+            finally:
+                self.busy = False
+                self.view.set_busy(False)
+
+        self.runner(job)
+        return True
+
+    def report_bad_answer(self) -> bool:
+        """The window's "Bad answer" button: same as /badanswer."""
+        return self.submit("/badanswer")
+
+    def _talk_step(self, talk: BadAnswerTalk, step: Callable[[], Turn]) -> bool:
+        # The record is masked and written off the UI thread, like /feedback.
+        self.busy = True
+        self.view.set_busy(True)
+
+        def job() -> None:
+            try:
+                turn = step()
+                self.view.start_answer(_("Gloxi, bad answer"))
+                self._first_words()
+                self.view.append_answer(turn.render())
+                self.view.finish_answer()
             finally:
                 self.busy = False
                 self.view.set_busy(False)

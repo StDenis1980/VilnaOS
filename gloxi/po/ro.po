@@ -317,6 +317,97 @@ msgstr ""
 msgid "{size} does not fit. Choose a larger amount."
 msgstr "{size} nu încape. Alegeți o cantitate mai mare."
 
+#: src/gloxi/bad_answer.py
+msgid "All right, nothing was saved or sent."
+msgstr "Bine, nu s-a salvat și nu s-a trimis nimic."
+
+#: src/gloxi/bad_answer.py
+msgid "Anything to add, for example what the right answer is? (Enter to skip)"
+msgstr "Doriți să adăugați ceva, de exemplu care este răspunsul corect? (Enter pentru a sări)"
+
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py src/gloxi/gui/window.py
+msgid "Cancel"
+msgstr "Anulare"
+
+#: src/gloxi/bad_answer.py
+msgid "Gloxi's answer:"
+msgstr "Răspunsul lui Gloxi:"
+
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py
+#, python-brace-format
+msgid "Hidden before showing it here: {what}."
+msgstr "Ascuns înainte de afișare aici: {what}."
+
+#: src/gloxi/bad_answer.py
+msgid "I could not save the file, so nothing was kept."
+msgstr "Nu am putut salva fișierul, deci nu s-a păstrat nimic."
+
+#: src/gloxi/bad_answer.py
+msgid "It answered in the wrong language"
+msgstr "A răspuns în limba greșită"
+
+#: src/gloxi/bad_answer.py
+msgid "It did not do what I asked"
+msgstr "Nu a făcut ce am cerut"
+
+#: src/gloxi/bad_answer.py
+msgid "It made something up"
+msgstr "A inventat ceva"
+
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py
+msgid "Never mind"
+msgstr "Nu contează"
+
+#: src/gloxi/bad_answer.py
+msgid "Nothing has been sent and nothing is saved yet. If you save it, it stays in a file on this computer that you can read and delete; you decide whether to hand it to us. Please check that no personal data is left in it."
+msgstr "Nu s-a trimis nimic și încă nu s-a salvat nimic. Dacă salvați, înregistrarea rămâne într-un fișier pe acest calculator, pe care îl puteți citi și șterge; dumneavoastră decideți dacă ni-l dați. Verificați că nu au rămas date personale în el."
+
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py
+msgid "Please answer 1 or 2."
+msgstr "Răspundeți cu 1 sau 2."
+
+#: src/gloxi/bad_answer.py
+#, python-brace-format
+msgid "Please answer with a number from 1 to {n}."
+msgstr "Răspundeți cu un număr de la 1 la {n}."
+
+#: src/gloxi/bad_answer.py
+msgid "Save it on this computer"
+msgstr "Salvează pe acest calculator"
+
+#: src/gloxi/bad_answer.py
+#, python-brace-format
+msgid "Saved on this computer only: {path}. Nothing was sent. Thank you! If you want to share it, send us the file yourself."
+msgstr "Salvat doar pe acest calculator: {path}. Nu s-a trimis nimic. Mulțumim! Dacă doriți să-l împărtășiți, trimiteți-ne fișierul dumneavoastră."
+
+#: src/gloxi/bad_answer.py
+msgid "Something else"
+msgstr "Altceva"
+
+#: src/gloxi/bad_answer.py
+msgid "Sorry about that. What was wrong with my last answer?"
+msgstr "Îmi pare rău. Ce a fost greșit în ultimul meu răspuns?"
+
+#: src/gloxi/bad_answer.py
+msgid "The answer was wrong"
+msgstr "Răspunsul a fost greșit"
+
+#: src/gloxi/bad_answer.py
+msgid "There is no answer of mine to report yet."
+msgstr "Nu există încă un răspuns de-al meu de raportat."
+
+#: src/gloxi/bad_answer.py
+msgid "What was wrong:"
+msgstr "Ce a fost greșit:"
+
+#: src/gloxi/bad_answer.py
+msgid "Your note:"
+msgstr "Nota dumneavoastră:"
+
+#: src/gloxi/bad_answer.py
+msgid "Your question:"
+msgstr "Întrebarea dumneavoastră:"
+
 #: src/gloxi/check.py
 msgid "Could not read the memory size; the local model may still work."
 msgstr "Nu s-a putut citi mărimea memoriei; modelul local poate funcționa totuși."
@@ -741,10 +832,6 @@ msgstr "Despre acest calculator:"
 msgid "All right, nothing was sent."
 msgstr "Bine, nu s-a trimis nimic."
 
-#: src/gloxi/feedback.py src/gloxi/gui/window.py
-msgid "Cancel"
-msgstr "Anulare"
-
 #: src/gloxi/feedback.py
 msgid "Crash report:"
 msgstr "Raport de eroare gravă:"
@@ -758,17 +845,8 @@ msgid "Gloxi stopped with an error recently. Add that crash report?"
 msgstr "Gloxi s-a oprit recent cu o eroare. Adăugăm acel raport?"
 
 #: src/gloxi/feedback.py
-#, python-brace-format
-msgid "Hidden before showing it here: {what}."
-msgstr "Ascuns înainte de afișare aici: {what}."
-
-#: src/gloxi/feedback.py
 msgid "May I add what this computer is (system, processor, memory, graphics, models), as gloxi check shows it? Nothing personal."
 msgstr "Pot adăuga ce calculator este acesta (sistem, procesor, memorie, grafică, modele), așa cum îl arată gloxi check? Nimic personal."
-
-#: src/gloxi/feedback.py
-msgid "Never mind"
-msgstr "Nu contează"
 
 #: src/gloxi/feedback.py
 msgid "Open the form"
@@ -778,10 +856,6 @@ msgstr "Deschide formularul"
 #, python-brace-format
 msgid "Opening the form in your browser. Thank you! If it does not open: {url}"
 msgstr "Deschid formularul în browser. Mulțumim! Dacă nu se deschide: {url}"
-
-#: src/gloxi/feedback.py
-msgid "Please answer 1 or 2."
-msgstr "Răspundeți cu 1 sau 2."
 
 #: src/gloxi/feedback.py
 msgid "Please answer 1, 2 or 3."
@@ -1000,6 +1074,10 @@ msgid "Gloxi, backups"
 msgstr "Gloxi, copii de siguranță"
 
 #: src/gloxi/gui/controller.py
+msgid "Gloxi, bad answer"
+msgstr "Gloxi, răspuns prost"
+
+#: src/gloxi/gui/controller.py
 msgid "Gloxi, feedback"
 msgstr "Gloxi, feedback"
 
@@ -1149,6 +1227,10 @@ msgid "Background opacity"
 msgstr "Opacitatea fundalului"
 
 #: src/gloxi/gui/window.py
+msgid "Bad answer"
+msgstr "Răspuns prost"
+
+#: src/gloxi/gui/window.py
 msgid "Choose a folder for Gloxi"
 msgstr "Alegeți un dosar pentru Gloxi"
 
@@ -1203,6 +1285,10 @@ msgstr "Cu ce vă pot ajuta?"
 #: src/gloxi/gui/window.py
 msgid "It starts the next time Sandro starts."
 msgstr "Pornește la următoarea pornire a lui Sandro."
+
+#: src/gloxi/gui/window.py
+msgid "Keep my last answer as a bad answer (nothing is sent)"
+msgstr "Păstrează ultimul meu răspuns ca răspuns prost (nu se trimite nimic)"
 
 #: src/gloxi/gui/window.py
 msgid "Listening… press again to finish (Esc to cancel)"
