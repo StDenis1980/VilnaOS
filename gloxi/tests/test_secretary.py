@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import re
 from datetime import date, datetime
 
 import pytest
@@ -53,7 +54,7 @@ PROGRAMS = {
 
 
 class Tools:
-    roots = ("/home/denys/Documents", "/home/denys/Downloads")
+    roots = ("/home/example/Documents", "/home/example/Downloads")
 
     def __init__(self, results=None, programs=None, outcomes=None):
         self.results = results or {}
@@ -382,7 +383,7 @@ def test_every_language_has_every_sentence():
         assert set(say) == set(SAY["en"]), lang
         assert all(isinstance(v, str) and v for v in say.values()), lang
     for key in ("event_added", "event_moved", "event_deleted", "reminder_set"):
-        placeholders = {k: set(v[key].replace("}", "{").split("{")[1::2]) for k, v in SAY.items()}
+        placeholders = {k: set(re.findall(r"\{(\w+)\}", v[key])) for k, v in SAY.items()}
         assert all(p == placeholders["en"] for p in placeholders.values()), key
 
 
@@ -481,12 +482,15 @@ def test_no_email_found_is_said():
 
 
 def test_files_are_searched_in_every_allowed_folder_and_listed_once():
-    one = {"matches": [{"path": "/home/denys/Documents/budget.ods"}]}
-    two = {"matches": [{"path": "/home/denys/Documents/budget.ods"},
-                       {"path": "/home/denys/Downloads/budget-old.csv"}]}  # fmt: skip
+    one = {"matches": [{"path": "/home/example/Documents/budget.ods"}]}
+    two = {"matches": [{"path": "/home/example/Documents/budget.ods"},
+                       {"path": "/home/example/Downloads/budget-old.csv"}]}  # fmt: skip
     tools = Tools({"search": [one, two]})
     told, _ = run(tools, "Find the file about the budget", {"query": "budget"})
-    assert [c[1]["path"] for c in tools.calls] == ["/home/denys/Documents", "/home/denys/Downloads"]
+    assert [c[1]["path"] for c in tools.calls] == [
+        "/home/example/Documents",
+        "/home/example/Downloads",
+    ]
     assert all(name == "files_search" for name in tools.names())
     assert told.startswith("Found 2:")
     assert told.count("budget.ods") == 1
