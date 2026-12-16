@@ -975,3 +975,6 @@ msgstr "«{name}» programari utzi nahi diozu ordenagailu honen egoera irakurtze
 
 msgid "A program that is not Gloxi asks to use Sandro as an AI agent. It could only read, within the folders you allowed, and every call is written to its own journal."
 msgstr "Gloxi ez den programa batek Sandro IA agente gisa erabili nahi du. Irakurri bakarrik egin lezake, baimendu dituzun karpetetan, eta bere dei bakoitza bere egunkarian idazten da."
+
+msgid "Program «{name}»: {what}"
+msgstr "«{name}» programa: {what}"

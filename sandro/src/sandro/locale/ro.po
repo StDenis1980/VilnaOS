@@ -974,3 +974,6 @@ msgstr "Permiți programului «{name}» să citească starea acestui calculator 
 
 msgid "A program that is not Gloxi asks to use Sandro as an AI agent. It could only read, within the folders you allowed, and every call is written to its own journal."
 msgstr "Un program care nu este Gloxi cere să folosească Sandro ca agent IA. Ar putea doar să citească, în dosarele permise de tine, iar fiecare apel este scris în jurnalul lui propriu."
+
+msgid "Program «{name}»: {what}"
+msgstr "Programul «{name}»: {what}"
