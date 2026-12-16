@@ -139,3 +139,12 @@ test('the stylesheet draws a halo only when asked', () => {
     assert.ok(!dockStylesheet(50).includes('icon-shadow'));
     assert.ok(dockStylesheet(50, {halo: true}).includes('icon-shadow'));
 });
+
+test('the light style on a black wallpaper gets glass: dark icons must not vanish', () => {
+    const black = Array.from({length: 400}, () => [4, 4, 8]);
+    const plan = contrastPlan(black, 'vilna-light', 100);
+    assert.ok(plan.boost > 0.3);
+    assert.ok(plan.contrast >= MIN_CONTRAST);
+    // The dark style on the same wallpaper needs nothing.
+    assert.equal(contrastPlan(black, 'vilna-dark', 100).boost, 0);
+});

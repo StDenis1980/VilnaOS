@@ -138,6 +138,13 @@ NOT_REAL = (
     "from other programs."
 )
 
+# R4 only: a program that made its own keyboard or mouse can press for the
+# person, and the window cannot tell (docs/adr/0029).
+NOT_VIRTUAL = (
+    "A virtual keyboard or mouse is running ({names}). Sandro cannot tell your press from a "
+    "program's, so it takes no press for this action. Close the program that made it and ask again."
+)
+
 LABELS = {
     "once": "Allow once",
     "session": "Allow for this session",
@@ -239,7 +246,7 @@ def main() -> int:
     gi.require_version("Adw", "1")
     from gi.repository import Adw, Gtk, Pango
 
-    from sandro import real_input, style
+    from sandro import real_input, style, virtual_input
     from sandro.risk_chip import risk_chip
 
     # Until the person answers: a window that never showed is no "no" of
@@ -285,6 +292,7 @@ def main() -> int:
         win.connect("close-request", lambda *_: finish("deny") or False)
         gate = real_input.RealInput()
         real_input.watch_window(win, gate)
+        virtual = virtual_input.devices() if level == "R4" else []
 
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         box.add_css_class("vilna-sheet")
@@ -362,10 +370,14 @@ def main() -> int:
         allow_buttons: list[Gtk.Button] = []
         not_real = text(_(NOT_REAL), "dim-label")
         not_real.set_visible(False)
+        if virtual:
+            names = ", ".join(sorted(set(virtual))[:3])
+            not_real.set_label(_(NOT_VIRTUAL).format(names=names))
+            not_real.set_visible(True)
 
         def allow(button: Gtk.Button, choice: str) -> None:
             # A press sent by a program over AT-SPI is not the person's answer.
-            if gate.allows(button):
+            if not virtual and gate.allows(button):
                 finish(choice)
             else:
                 not_real.set_visible(True)
@@ -379,7 +391,7 @@ def main() -> int:
             ack = Gtk.CheckButton(label=_("I have read exactly what will be done"))
             ack.connect(
                 "toggled",
-                lambda b: [x.set_sensitive(b.get_active()) for x in allow_buttons],
+                lambda b: [x.set_sensitive(b.get_active() and not virtual) for x in allow_buttons],
             )
             inner.append(ack)
         buttons = Gtk.Box(spacing=8, halign=Gtk.Align.END)
@@ -393,7 +405,7 @@ def main() -> int:
                 default = b
             if level == "R4":
                 b.add_css_class("vilna-danger")
-            if needs_acknowledgement(question):
+            if needs_acknowledgement(question) or virtual:
                 b.set_sensitive(False)
             allow_buttons.append(b)
             buttons.append(b)

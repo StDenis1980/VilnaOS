@@ -6,7 +6,7 @@
 //  - user: everything (password layout, Gloxi above, Gloxi at the right
 //    edge, the Gloxi side panel, D-Bus, the VPN offer after a Wi-Fi login page,
 //    the light or dark Vilna colours of the dock, its transparency and springy icons, the Vilna icon theme of the light or dark style, Vilna's window motion and rubber windows, the desktop widgets,
-//    the sound theme, one notification after an automatic rollback of an update,
+//    the sound theme, the «keyring not unlocked» window replaced by a notice while the TPM key opens the keyring (keyringNotice.js), one notification after an automatic rollback of an update,
 //    the dock button «Show Apps» named «Apps», «Програми» (appsButton.js));
 //  - unlock-dialog: kept enabled while the screen is locked, so the
 //    password field of the lock screen gets the Latin layout too; the
@@ -28,6 +28,7 @@ import {DockMotion} from './dockMotion.js';
 import {IconTheme} from './iconTheme.js';
 import {AppsButton} from './appsButton.js';
 import {KeepAbove} from './keepAbove.js';
+import {KeyringNotice} from './keyringNotice.js';
 import {LoginHint} from './loginHint.js';
 import {LoginUser} from './loginUser.js';
 import {PanelPlacement} from './panel.js';
@@ -119,6 +120,7 @@ export default class VilnaExtension extends Extension {
             new PanelPlacement(this._settings),
             new VilnaShellService(this._settings),
             new VpnOffer(this._settings),
+            new KeyringNotice(),
             new RollbackNotice(this._settings),
             new ColorSchemeClass(),
             new IconTheme(this._settings),

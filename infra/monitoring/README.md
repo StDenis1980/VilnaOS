@@ -62,6 +62,35 @@ Setting it up once (after `git pull && bash infra/monitoring/install.sh`):
 5. `python3 /opt/VilnaOS/tools/quiet_gate.py status` shows whether it is quiet time now and
    what waits.
 
+## Public status page (status.vilnaos.com)
+
+A page with a coloured light for each service, for testers and the public. It is the
+status page feature of Uptime Kuma, shown on its own address. Caddy (`status.caddy`)
+lets only the paths of that page through to Kuma (`/`, `/status/*`, `/api/status-page/*`,
+assets, uploads, icons); everything else answers 404, so the login, the administrator API,
+the socket and `/metrics` cannot be reached from `status.vilnaos.com`.
+
+What the page shows is decided in Kuma, and nothing else is public: names and states of the
+chosen monitors, no addresses, no ping or push URLs, no metrics. Do not put a monitor's
+URL or hostname into its public name or description.
+
+Setting it up once (after the DNS record `status` is live and `git pull && bash infra/monitoring/install.sh`):
+
+1. In Kuma: Status Pages → New Status Page, name `Vilna`, slug `vilna`.
+2. Groups and monitors (group names are public text): Site (Vilna), Flatpak, Chat and
+   Matrix (Chat, Matrix), Speed, Reports. Leave out `Matrix SSH`, `egress` and all push
+   monitors: they are for the administrator.
+3. Domain Names: add `status.vilnaos.com`, so the address opens the page directly.
+   Turn off "Show Powered By" if you like, keep "Show Tags" off, and set a short
+   description such as "State of the Vilna services".
+4. Save, then open https://status.vilnaos.com in a private window (not logged in) and check
+   that the lights show and that https://status.vilnaos.com/dashboard answers 404.
+5. If the page stays blank, open the browser console and send the name of the blocked path
+   (not a screenshot of the Kuma admin): the list in `status.caddy` is then extended.
+
+The page is `noindex` for now. Whether it is announced, and when, is decided before the
+Chat pilot.
+
 ## Memory
 
 The VPS has 2 GB: Kuma is limited to 450 MB and ntfy to 128 MB. If `reports` or the
