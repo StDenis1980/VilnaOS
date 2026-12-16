@@ -1373,7 +1373,7 @@ msgstr "Paskutinės pokalbio eilutės ir įvesties laukas"
 
 #: src/gloxi/gui/window.py
 msgid "The owl is waking up… about half a minute more"
-msgstr ""
+msgstr "Pelėda bunda… dar pusė minutės 🦉"
 
 #: src/gloxi/gui/window.py
 msgid "Translucent"

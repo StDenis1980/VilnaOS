@@ -1373,7 +1373,7 @@ msgstr "Ultimele rânduri ale conversației și câmpul de scriere"
 
 #: src/gloxi/gui/window.py
 msgid "The owl is waking up… about half a minute more"
-msgstr ""
+msgstr "Bufnița se trezește… încă o jumătate de minut 🦉"
 
 #: src/gloxi/gui/window.py
 msgid "Translucent"

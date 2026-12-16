@@ -1373,7 +1373,7 @@ msgstr "Poslední řádky konverzace a pole pro psaní"
 
 #: src/gloxi/gui/window.py
 msgid "The owl is waking up… about half a minute more"
-msgstr ""
+msgstr "Sova se probouzí… ještě půl minuty 🦉"
 
 #: src/gloxi/gui/window.py
 msgid "Translucent"
