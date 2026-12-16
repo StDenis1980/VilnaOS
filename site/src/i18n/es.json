@@ -214,5 +214,20 @@
   "ai_c3_p": "Gloxi recurre a la nube solo si la activas y estás de acuerdo.",
   "sandro_badge_1": "Capa de seguridad de Vilna",
   "sandro_badge_2": "Pregunta antes de cambiar algo",
-  "sandro_badge_alt": "Marca de Sandro"
+  "sandro_badge_alt": "Marca de Sandro",
+  "alpha_desc": "Ayuda a probar Vilna OS y Gloxi 0.3: buscamos a los primeros probadores.",
+  "alpha_badge": "Buscamos probadores · enero–febrero de 2027",
+  "alpha_title": "Prueba Vilna con nosotros",
+  "alpha_lead": "Buscamos personas que usen Gloxi 0.3 durante unas semanas y nos digan con franqueza qué funciona y qué no. Empezamos con cinco personas conocidas y después invitaremos a entre 10 y 20 más.",
+  "alpha_who_h": "A quién buscamos",
+  "alpha_who_p": "Personas que sepan instalar un programa o un sistema Linux en un ordenador que puedan dedicar a la prueba. Cualquiera de nuestros diez idiomas. Nos interesan sobre todo quienes no son programadores: una secretaria, un profesor, un autónomo.",
+  "alpha_ask_h": "Qué pedimos",
+  "alpha_ask_p": "Usar Gloxi para tareas reales (correo, calendario, archivos, traducción) durante al menos dos semanas y enviar comentarios: unos minutos por semana.",
+  "alpha_give_h": "Qué recibes",
+  "alpha_give_p": "Acceso anticipado, contacto directo con los desarrolladores y, si quieres, tu nombre en los créditos. No se paga nada y no se vende nada.",
+  "alpha_priv_h": "Tus datos",
+  "alpha_priv_p": "No se envía nada sin tu respuesta. La ventana de comentarios muestra la solicitud exacta antes de enviarla. Guardamos las solicitudes solo para elegir probadores y las borramos después. Más en <a href=\"{{privacy_url}}\">Privacidad</a>.",
+  "alpha_how_h": "Cómo apuntarse",
+  "alpha_how_p": "Escríbenos con el <a href=\"{{feedback_url}}\">formulario de comentarios</a>: elige «Otra cosa», empieza con la palabra «Probador» e indica tu idioma, tu ordenador (modelo y memoria) y para qué usarías un asistente. Añade un correo si quieres un código de invitación.",
+  "alpha_note": "Las plazas son limitadas. Respondemos a todos, pero quizá no podamos invitar a todos a la vez."
 }

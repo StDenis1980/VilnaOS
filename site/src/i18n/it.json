@@ -214,5 +214,20 @@
   "ai_c3_p": "Gloxi si rivolge al cloud solo se lo attivi e sei d'accordo.",
   "sandro_badge_1": "Livello di sicurezza di Vilna",
   "sandro_badge_2": "Chiede prima di cambiare",
-  "sandro_badge_alt": "Marchio Sandro"
+  "sandro_badge_alt": "Marchio Sandro",
+  "alpha_desc": "Aiuta a provare Vilna OS e Gloxi 0.3: cerchiamo i primi tester.",
+  "alpha_badge": "Cerchiamo tester · gennaio–febbraio 2027",
+  "alpha_title": "Prova Vilna con noi",
+  "alpha_lead": "Cerchiamo persone che usino Gloxi 0.3 per qualche settimana e ci dicano con sincerità cosa funziona e cosa no. Partiamo con cinque conoscenti, poi invitiamo da 10 a 20 persone.",
+  "alpha_who_h": "Chi cerchiamo",
+  "alpha_who_p": "Persone in grado di installare un programma o un sistema Linux su un computer che possono dedicare al test. Una qualsiasi delle nostre dieci lingue. Ci interessano soprattutto i non sviluppatori: una segretaria, un insegnante, una piccola imprenditrice.",
+  "alpha_ask_h": "Cosa chiediamo",
+  "alpha_ask_p": "Usare Gloxi per compiti reali (posta, calendario, file, traduzione) per almeno due settimane e inviare un riscontro: qualche minuto a settimana.",
+  "alpha_give_h": "Cosa ricevi",
+  "alpha_give_p": "Accesso anticipato, una linea diretta con gli sviluppatori e, se vuoi, il tuo nome nei ringraziamenti. Non si paga nulla e non si vende nulla.",
+  "alpha_priv_h": "I tuoi dati",
+  "alpha_priv_p": "Non viene inviato nulla senza la tua risposta. La finestra del riscontro mostra la richiesta esatta prima dell'invio. Conserviamo le candidature solo per scegliere i tester e poi le cancelliamo. Altro in <a href=\"{{privacy_url}}\">Privacy</a>.",
+  "alpha_how_h": "Come candidarsi",
+  "alpha_how_p": "Scrivici dal <a href=\"{{feedback_url}}\">modulo di riscontro</a>: scegli «Altro», inizia con la parola «Tester» e indica lingua, computer (modello e memoria) e per cosa useresti un assistente. Aggiungi un'email se vuoi un codice d'invito.",
+  "alpha_note": "I posti sono limitati. Rispondiamo a tutti, ma potremmo non invitare tutti subito."
 }
