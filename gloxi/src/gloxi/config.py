@@ -37,7 +37,7 @@ environment variables. The config file lives at
     action_log = false           # "what did you do" and "undo that" from Gloxi's own list; off
     morning_digest = false       # "what is on today": events, backups, health; off until measured
     why_flow = false             # "why does it not work": services, health, backups; off
-    recipes = false              # fixed steps: rollback, copy, install, agenda, events, reminders; off
+    recipes = false              # fixed steps: rollback, copy, install, calendar, reminders; off
     speedtest = false            # offer mcp/speedtest (speed of the internet, with consent); off
     weather = false              # offer mcp/weather (D124); off until measured
 
