@@ -72,7 +72,7 @@ jobs:
       - name: Install what a headless Shell needs
         run: >
           zypper -n install --no-recommends
-          gjs typelib-1_0-Gtk-4_0 dbus-1
+          gjs typelib-1_0-Gtk-4_0 dbus-1 dbus-1-daemon
           adwaita-icon-theme gsettings-desktop-schemas
       - name: The extension in a headless Shell, user session
         run: |
@@ -133,7 +133,7 @@ jobs:
         if: steps.install.outputs.have == 'yes'
         run: >
           zypper -n install --no-recommends
-          gjs typelib-1_0-Gtk-4_0 dbus-1
+          gjs typelib-1_0-Gtk-4_0 dbus-1 dbus-1-daemon
           adwaita-icon-theme gsettings-desktop-schemas
       - name: The extension in a headless Shell (the extension may not list this version yet)
         if: steps.install.outputs.have == 'yes'
