@@ -15,7 +15,7 @@ from urllib.parse import urlsplit
 
 import httpx
 
-from gloxi.engine import IMAGE_MODEL, MODELS
+from gloxi.engine import CODE_MODEL, IMAGE_MODEL, MODELS
 
 
 def published(url: str) -> dict:
@@ -33,7 +33,7 @@ def published(url: str) -> dict:
 
 def main() -> int:
     failed = 0
-    for m in (*MODELS, IMAGE_MODEL):
+    for m in (*MODELS, IMAGE_MODEL, CODE_MODEL):
         entry = published(m.url)
         lfs = entry.get("lfs") or {}
         sha, size = lfs.get("oid"), lfs.get("size", entry.get("size"))

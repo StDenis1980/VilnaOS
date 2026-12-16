@@ -5,7 +5,7 @@
 name: mistral-vibe
 buildsystem: simple
 build-commands:
-  - pip3 install --no-index --no-build-isolation --find-links="file://${PWD}" --prefix=${FLATPAK_DEST} mistral-vibe==3.2.1
+  - pip3 install --no-index --no-build-isolation --find-links="file://${PWD}" --ignore-installed --prefix=${FLATPAK_DEST} mistral-vibe==3.2.1
 sources:
   - type: file
     url: https://files.pythonhosted.org/packages/30/a1/7e29d00f01fede44ffdc84099552720727f8bfda942fea79a4f7d5ef1294/agent_client_protocol-1.0.0-py3-none-any.whl
