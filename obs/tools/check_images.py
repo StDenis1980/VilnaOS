@@ -92,6 +92,7 @@ def resolve(image: str, capabilities: list[str]) -> list[str]:
             [
                 "zypper",
                 "--non-interactive",
+                "--gpg-auto-import-keys",
                 "--installroot",
                 root,
                 "install",
