@@ -36,14 +36,20 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from typing import Any
 
-from gloxi import mail_flow
+from gloxi import mail_flow, morning_digest
 from gloxi.llm import Message, ModelError, ModelUnavailable
 from gloxi.mail_flow import MailFlow
+from gloxi.recipes import function_for
 from gloxi.tools import (
     CALENDAR_TOOL,
+    FILES_TOOL,
+    MAIL_TOOL,
+    NEWS_TOOL,
     REMINDERS_TOOL,
+    WEATHER_TOOL,
     FileTools,
     ToolOutcome,
+    _fold,
     _folded_words,
     _has,
     _stems,
@@ -64,40 +70,51 @@ _DAY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 _TIME = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
 _WEEKDAYS = mail_flow._WEEKDAYS
 
+
 # Folded stems of the period words, in the 15 languages. "next" only matters
 # beside "week".
-_TODAY = (
+def _folded(stems: tuple[str, ...]) -> tuple[str, ...]:
+    """Stems folded like the messages ("й" is "и" with a mark: "знайд" is "знаид")."""
+    return tuple(_fold(stem) for stem in stems)
+
+
+_TODAY = _folded((
     "сьогодн", "today", "hoy$", "dzis", "dzisiaj", "heute", "aujourd", "oggi", "azi$", "astazi",
     "dnes", "siandien", "avui", "hoxe", "gaur", "hoje",
-)  # fmt: skip
-_TOMORROW = (
+))  # fmt: skip
+_TOMORROW = _folded((
     "завтра", "tomorrow", "manana", "jutro", "morgen", "demain", "domani", "maine", "zitra",
     "rytoj", "dema$", "mana$", "bihar", "amanha",
-)  # fmt: skip
-_WEEK = (
+))  # fmt: skip
+_WEEK = _folded((
     "тижн", "тиждень", "week", "semana", "tydzien", "tygodni", "woche", "semaine", "settiman",
     "saptaman", "tyden", "tydn", "savait", "setman", "aste$", "astean", "asteko",
-)  # fmt: skip
-_NEXT = (
+))  # fmt: skip
+_NEXT = _folded((
     "наступн", "next", "proxim", "przyszl", "nastep", "nachst", "prochain", "prossim", "urmator",
     "viitoar", "pristi", "kit", "proper", "vinent", "seguinte", "hurrengo", "que$", "ven$",
-)  # fmt: skip
+))  # fmt: skip
 # "When is the meeting with X" is a question about one event, not an agenda.
-_WHEN = (
+_WHEN = _folded((
     "коли$", "when$", "cuando", "kiedy", "wann", "quand$", "quando", "cand$", "kdy$", "kada$",
     "quan$", "cando$", "noiz",
-)  # fmt: skip
-_MAIL_WORDS = ("лист", "пошт", "mail", "email", "correo", "poczt", "courriel", "posta", "corre")
+))  # fmt: skip
+_MAIL_WORDS = _folded(
+    ("лист", "пошт", "mail", "email", "correo", "poczt", "courriel", "posta", "corre")
+)
 # The follow-up without a calendar word ("move the first one an hour later") counts only after
 # an agenda has been shown, and only with an ordinal or a pronoun-like word.
-_ORDINAL = (
+_ORDINAL = _folded((
     "перш", "друг", "трет", "остан", "first", "second", "third", "last$", "primer", "segund",
     "tercer", "ultim", "pierwsz", "drug", "trzec", "ostatn", "erste", "zweite", "dritte",
     "letzte", "premier", "deuxieme", "dernier", "primo", "secondo", "ultimo", "prim", "pristi",
     "prvni", "druh", "posledn", "pirm", "antr", "paskutin", "primer", "segon", "ultim",
     "lehen", "bigarren", "azken", "primeir", "segund", "ultim", "it$", "that$", "this$",
     "ту$", "цю$", "ese$", "esa$", "ten$", "tę$", "ta$", "das$", "ce$", "cet$", "cela",
-)  # fmt: skip
+    "її$", "його$", "her$", "him$", "lo$", "la$", "ja$", "go$", "te$", "il$", "ji$", "ho$",
+    "tuto", "tento", "aquest", "hori$", "hau$", "essa", "esse", "esta", "este", "quel", "quest",
+    "acest", "sie$", "ihn$", "elle$", "cette", "diese", "dieses", "je$",
+))  # fmt: skip
 
 
 _ENGLISH = frozenset(
@@ -109,15 +126,75 @@ _ENGLISH = frozenset(
 )  # fmt: skip
 
 
+BACKUP_TOOL = "org.vilna.mcp.backup"
+MAX_REPLY = 2000
+MAX_EMAIL_CHARS = 4000
+MAX_LISTED = 8
+MAX_LINE = 120
+MAX_EXCERPT = 240
+MAX_PLACE = 80
+MAX_SOURCES = 3
+MAX_HEADLINES = 5
+
+# Folded stems. "Reply" in the 15 languages: only these make a mail request a reply
+# ("write" would also match a new letter).
+_REPLY = _folded((
+    "відповід", "відпиш", "reply", "answer", "respond", "respuest", "contest", "odpowied",
+    "odpisz", "antwort", "beantwort", "repon", "rispond", "rispost", "raspun", "odpoved",
+    "odpovez", "atsak", "resposta", "erantzun", "erantzut",
+))  # fmt: skip
+# "File", "document", "folder" in the 15 languages.
+_FILE = _folded((
+    "файл", "документ", "тек$", "file", "document", "archivo", "fichero", "plik", "dokument",
+    "datei", "fichier", "fisier", "soubor", "failas", "failus", "dokumentas", "fitxer", "ficheiro",
+    "arquivo", "fitxategi", "carpeta",
+))  # fmt: skip
+_FIND = _folded((
+    "знайд", "пошук", "шука", "find", "search", "look", "busca", "encuentr", "znajdz", "szuk",
+    "wyszuk", "such", "cherch", "trouv", "recherch", "cerca", "trova", "caut", "gases", "najdi",
+    "najit", "hled", "rask", "surask", "iesk", "troba", "atopa", "bilatu", "aurkitu", "procur",
+    "encontr", "pesquis", "де$", "where", "donde", "gdzie", "wo$", "ou$", "dove", "unde", "kde$",
+    "kur$", "onde", "non$", "nun$",
+))  # fmt: skip
+
+
+FRESH_TURNS = 4  # a list shown this many messages ago is still what "the first one" means
+
+
 @dataclass
 class State:
-    """What the last agenda showed, so that "move the first one" has events to pick from."""
+    """What the last answers showed, so that a follow-up ("move the first one", "reply to her")
+    has something to pick from. Kept by the conversation, one per person; forgotten after a
+    few messages."""
 
     events: list[dict[str, Any]] = field(default_factory=list)
+    mails: list[dict[str, Any]] = field(default_factory=list)
+    turn: int = 0
+    events_at: int = 0
+    mails_at: int = 0
+
+    def next_turn(self) -> None:
+        self.turn += 1
+
+    def recent_events(self) -> list[dict[str, Any]]:
+        return self.events if self.turn - self.events_at <= FRESH_TURNS else []
+
+    def recent_mails(self) -> list[dict[str, Any]]:
+        return self.mails if self.turn - self.mails_at <= FRESH_TURNS else []
+
+    def remember_events(self, events: list[dict[str, Any]]) -> None:
+        self.events, self.events_at = events, self.turn
+
+    def remember_mails(self, mails: list[dict[str, Any]]) -> None:
+        self.mails, self.mails_at = mails, self.turn
 
 
 def _said(folded: set[str], stems: tuple[str, ...]) -> bool:
     return any(_has(folded, s) for s in stems)
+
+
+def _mail_words(folded: set[str]) -> bool:
+    return _said(folded, _MAIL_WORDS) or _said(folded, _stems(MAIL_TOOL, ""))
 
 
 def _calendar_words(folded: set[str]) -> bool:
@@ -139,8 +216,47 @@ def detect(tools: FileTools, text: str, state: State | None = None) -> str | Non
     folded = _folded_words(text)
     if not folded or len(folded) > MAX_WORDS:
         return None
-    if _said(folded, _MAIL_WORDS):  # mail_flow, mail_digest and the model have these
+    if (
+        state is not None
+        and state.recent_mails()
+        and not _mail_words(folded)
+        and not _calendar_words(folded)
+        and _said(folded, _REPLY)
+        and _available(tools, MAIL_TOOL, "read_message", "save_draft")
+    ):
+        return "mail_reply"  # "reply to her that I agree", right after a search
+    if _mail_words(folded):
+        # The mail and calendar scenario is mail_flow's, "what is new" is mail_digest's.
+        if _calendar_words(folded):
+            return None
+        if _said(folded, _REPLY) and _available(
+            tools, MAIL_TOOL, "list_messages", "read_message", "save_draft"
+        ):
+            return "mail_reply"
+        if _said(folded, _stems(MAIL_TOOL, "search_messages")) and _available(
+            tools, MAIL_TOOL, "search_messages"
+        ):
+            return "mail_search"
         return None
+    if _said(folded, _stems(WEATHER_TOOL, "")) and (
+        _available(tools, WEATHER_TOOL, "weather_now")
+        or _available(tools, WEATHER_TOOL, "weather_forecast")
+    ):
+        return "weather"
+    if _said(folded, _stems(NEWS_TOOL, "")) and _available(
+        tools, NEWS_TOOL, "news_sources", "news_headlines"
+    ):
+        return "news"
+    if _said(folded, _stems(BACKUP_TOOL, "")) and _available(tools, BACKUP_TOOL, "status"):
+        return "backup"
+    if (
+        _said(folded, _FILE)
+        and _said(folded, _FIND)
+        and not _calendar_words(folded)
+        and getattr(tools, "roots", None)
+        and "search" in _offered_files(tools)
+    ):
+        return "files"
     create = _said(folded, _stems(CALENDAR_TOOL, "create_event"))
     change = _said(folded, _stems(CALENDAR_TOOL, "update_event")) or _said(
         folded, _stems(CALENDAR_TOOL, "delete_event")
@@ -154,7 +270,8 @@ def detect(tools: FileTools, text: str, state: State | None = None) -> str | Non
         and _available(tools, REMINDERS_TOOL, "set")
     ):
         return "reminder"
-    if change and (calendar or (state is not None and state.events and _said(folded, _ORDINAL))):
+    recent = state.recent_events() if state is not None else []
+    if change and (calendar or (recent and _said(folded, _ORDINAL))):
         if _available(tools, CALENDAR_TOOL, "list_events", "update_event", "delete_event"):
             return "event_change"
         return None
@@ -167,6 +284,11 @@ def detect(tools: FileTools, text: str, state: State | None = None) -> str | Non
         if not asks_when:
             return "agenda"
     return None
+
+
+def _offered_files(tools: FileTools) -> tuple[str, ...]:
+    offered = tools.offered() if hasattr(tools, "offered") else ()
+    return tuple(offered)
 
 
 def wants(tools: FileTools, text: str, state: State | None = None) -> bool:
@@ -227,6 +349,32 @@ REMINDER_PROMPT = (
     'every day, on working days or at weekends, otherwise "".'
 )
 
+REPLY_PROMPT = (
+    "The user asked you to prepare an answer to an email. Answer with one JSON "
+    "object only: reply: the answer written as the user to the sender, in the "
+    "language of the email, short and friendly, saying what the user asked "
+    "(yes unless they said otherwise); no subject line, no placeholders like [Name]."
+)
+
+SEARCH_PROMPT = (
+    "The user wants to find an email. Answer with one JSON object only: from: part of "
+    "the sender's name or address, empty when the user named nobody; query: one or two "
+    "words the email is about, empty when the user said none. Use words of the user's "
+    "message only."
+)
+
+FILES_PROMPT = (
+    "The user wants to find a file. Answer with one JSON object only: query: one word or "
+    "a short name that is in the file's name or text, taken from the user's message only."
+)
+
+WEATHER_PROMPT = (
+    "The user asks about the weather. Answer with one JSON object only: place: the "
+    "name of the place in its nominative form, empty when the user named none; days: 0 "
+    "for the weather now, otherwise how many days of forecast (1 for tomorrow, 3, 7 "
+    "for a week), at most 7."
+)
+
 _FIELDS = {
     "weekday": {"type": "string", "enum": ["", *_WEEKDAYS]},
     "day_of_month": {"type": "integer"},
@@ -257,6 +405,28 @@ REMINDER_SCHEMA: dict[str, Any] = {
         "repeat": {"type": "string", "enum": ["", "daily", "weekdays", "weekends"]},
     },
     "required": ["text", "in_minutes", "weekday", "day_of_month", "date", "time", "repeat"],
+}
+
+
+REPLY_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "properties": {"reply": {"type": "string"}},
+    "required": ["reply"],
+}
+SEARCH_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "properties": {"from": {"type": "string"}, "query": {"type": "string"}},
+    "required": ["from", "query"],
+}
+FILES_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "properties": {"query": {"type": "string"}},
+    "required": ["query"],
+}
+WEATHER_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "properties": {"place": {"type": "string"}, "days": {"type": "integer"}},
+    "required": ["place", "days"],
 }
 
 
@@ -413,8 +583,264 @@ _TEXTS: dict[str, tuple[str, ...]] = {
     ),
 }  # fmt: skip
 
+
+_KEYS_MORE = (
+    "mail_found", "mail_none", "need_search", "files_found", "files_none", "need_files",
+    "sky_clear", "sky_cloudy", "sky_fog", "sky_rain", "sky_snow", "sky_storm",
+    "weather_now", "weather_day", "weather_none", "need_place", "news_head", "news_none",
+    "backup_ok", "backup_started", "backup_start_failed", "news_unavailable",
+)  # fmt: skip
+
+_MORE: dict[str, tuple[str, ...]] = {
+    "uk": (
+        "Знайдено {n}:", "Таких листів не знайшов.", "Скажи, від кого лист або про що він.",
+        "Знайдено {n}:", "У дозволених теках таких файлів не знайшов.",
+        "Скажи назву файлу або слово з нього.",
+        "ясно", "хмарно", "туман", "дощ", "сніг", "гроза",
+        "{place}: зараз {t} °C (відчувається як {f} °C), {sky}, вітер {w} км/год, опади {p} мм.",
+        "{date}: {lo}…{hi} °C, {sky}, вітер {w} км/год, опади {p} мм.",
+        "Не можу дізнатися погоду: місце невідоме або служба прогнозу недоступна.",
+        "Назви місце, для якого потрібна погода.", "Останні заголовки:",
+        "Для твоєї мови ще немає джерел новин.",
+        "Остання копія — {when}.", "Копію запущено.", "Копію не запущено.",
+        "Не можу отримати новини зараз: немає дозволу на мережу або джерела не відповідають.",
+    ),
+    "en": (
+        "Found {n}:", "I found no emails like that.",
+        "Say who the email is from or what it is about.",
+        "Found {n}:", "I found no such files in the allowed folders.",
+        "Say the name of the file or a word from it.",
+        "clear", "cloudy", "fog", "rain", "snow", "thunderstorm",
+        "{place}: now {t} °C (feels like {f} °C), {sky}, wind {w} km/h, rain {p} mm.",
+        "{date}: {lo}…{hi} °C, {sky}, wind {w} km/h, rain {p} mm.",
+        (
+            "I cannot get the weather now: the place is unknown or the forecast service cannot "
+            "be reached."
+        ),
+        "Name the place you want the weather for.", "Latest headlines:",
+        "There are no news sources for your language yet.",
+        "The last backup was on {when}.", "A backup has started.", "The backup was not started.",
+        "I cannot get the news now: there is no network permission or the sources do not answer.",
+    ),
+    "es": (
+        "Encontrados {n}:", "No encontré correos así.",
+        "Dime de quién es el correo o de qué trata.",
+        "Encontrados {n}:", "No encontré esos archivos en las carpetas permitidas.",
+        "Dime el nombre del archivo o una palabra suya.",
+        "despejado", "nublado", "niebla", "lluvia", "nieve", "tormenta",
+        "{place}: ahora {t} °C (sensación {f} °C), {sky}, viento {w} km/h, lluvia {p} mm.",
+        "{date}: {lo}…{hi} °C, {sky}, viento {w} km/h, lluvia {p} mm.",
+        (
+            "Ahora no puedo obtener el tiempo: el lugar es desconocido o el servicio de "
+            "previsión no responde."
+        ),
+        "Dime de qué lugar quieres el tiempo.", "Últimos titulares:",
+        "Aún no hay fuentes de noticias para tu idioma.",
+        "La última copia fue el {when}.", "Se ha iniciado una copia.", "No se inició la copia.",
+        "Ahora no puedo obtener las noticias: falta el permiso de red o las fuentes no responden.",
+    ),
+    "pl": (
+        "Znaleziono {n}:", "Nie znalazłem takich wiadomości.",
+        "Powiedz, od kogo jest wiadomość lub czego dotyczy.",
+        "Znaleziono {n}:", "Nie znalazłem takich plików w dozwolonych folderach.",
+        "Podaj nazwę pliku lub słowo z niego.",
+        "bezchmurnie", "pochmurno", "mgła", "deszcz", "śnieg", "burza",
+        "{place}: teraz {t} °C (odczuwalna {f} °C), {sky}, wiatr {w} km/h, opady {p} mm.",
+        "{date}: {lo}…{hi} °C, {sky}, wiatr {w} km/h, opady {p} mm.",
+        (
+            "Nie mogę teraz sprawdzić pogody: miejsce jest nieznane albo usługa prognozy nie "
+            "odpowiada."
+        ),
+        "Podaj miejsce, dla którego chcesz pogodę.", "Najnowsze nagłówki:",
+        "Nie ma jeszcze źródeł wiadomości dla twojego języka.",
+        "Ostatnia kopia: {when}.", "Kopia została uruchomiona.", "Nie uruchomiono kopii.",
+        "Nie mogę teraz pobrać wiadomości: brak zgody na sieć albo źródła nie odpowiadają.",
+    ),
+    "de": (
+        "{n} gefunden:", "Ich habe keine solchen E-Mails gefunden.",
+        "Sag mir, von wem die E-Mail ist oder worum es geht.",
+        "{n} gefunden:", "Ich habe solche Dateien in den erlaubten Ordnern nicht gefunden.",
+        "Sag mir den Dateinamen oder ein Wort daraus.",
+        "klar", "bewölkt", "Nebel", "Regen", "Schnee", "Gewitter",
+        "{place}: jetzt {t} °C (gefühlt {f} °C), {sky}, Wind {w} km/h, Niederschlag {p} mm.",
+        "{date}: {lo}…{hi} °C, {sky}, Wind {w} km/h, Niederschlag {p} mm.",
+        (
+            "Ich kann das Wetter gerade nicht abrufen: Der Ort ist unbekannt oder der "
+            "Vorhersagedienst ist nicht erreichbar."
+        ),
+        "Nenne den Ort, für den du das Wetter willst.", "Neueste Schlagzeilen:",
+        "Für deine Sprache gibt es noch keine Nachrichtenquellen.",
+        "Die letzte Sicherung war am {when}.", "Eine Sicherung wurde gestartet.",
+        "Die Sicherung wurde nicht gestartet.",
+        (
+            "Ich kann die Nachrichten gerade nicht abrufen: Es fehlt die Netzwerkerlaubnis oder "
+            "die Quellen antworten nicht."
+        ),
+    ),
+    "fr": (
+        "{n} trouvé(s) :", "Je n'ai trouvé aucun courriel de ce genre.",
+        "Dis-moi de qui est le courriel ou de quoi il parle.",
+        "{n} trouvé(s) :", "Je n'ai pas trouvé de tels fichiers dans les dossiers autorisés.",
+        "Dis-moi le nom du fichier ou un mot qu'il contient.",
+        "dégagé", "nuageux", "brouillard", "pluie", "neige", "orage",
+        (
+            "{place} : maintenant {t} °C (ressenti {f} °C), {sky}, vent {w} km/h, précipitations "
+            "{p} mm."
+        ),
+        "{date} : {lo}…{hi} °C, {sky}, vent {w} km/h, précipitations {p} mm.",
+        (
+            "Je ne peux pas obtenir la météo maintenant : le lieu est inconnu ou le service de "
+            "prévisions est injoignable."
+        ),
+        "Dis-moi pour quel lieu tu veux la météo.", "Derniers titres :",
+        "Il n'y a pas encore de sources d'actualités pour ta langue.",
+        "La dernière sauvegarde date du {when}.", "Une sauvegarde a démarré.",
+        "La sauvegarde n'a pas démarré.",
+        (
+            "Je ne peux pas obtenir les actualités maintenant : pas d'autorisation réseau ou les "
+            "sources ne répondent pas."
+        ),
+    ),
+    "it": (
+        "Trovati {n}:", "Non ho trovato email del genere.",
+        "Dimmi da chi è l'email o di cosa parla.",
+        "Trovati {n}:", "Non ho trovato questi file nelle cartelle consentite.",
+        "Dimmi il nome del file o una parola al suo interno.",
+        "sereno", "nuvoloso", "nebbia", "pioggia", "neve", "temporale",
+        "{place}: ora {t} °C (percepita {f} °C), {sky}, vento {w} km/h, precipitazioni {p} mm.",
+        "{date}: {lo}…{hi} °C, {sky}, vento {w} km/h, precipitazioni {p} mm.",
+        (
+            "Non riesco a ottenere il meteo ora: il luogo è sconosciuto o il servizio di "
+            "previsioni non risponde."
+        ),
+        "Dimmi per quale luogo vuoi il meteo.", "Ultimi titoli:",
+        "Non ci sono ancora fonti di notizie per la tua lingua.",
+        "L'ultimo backup è del {when}.", "Un backup è stato avviato.",
+        "Il backup non è stato avviato.",
+        (
+            "Non riesco a ottenere le notizie ora: manca il permesso di rete o le fonti non "
+            "rispondono."
+        ),
+    ),
+    "ro": (
+        "Găsite {n}:", "Nu am găsit astfel de e-mailuri.",
+        "Spune-mi de la cine este e-mailul sau despre ce e.",
+        "Găsite {n}:", "Nu am găsit astfel de fișiere în dosarele permise.",
+        "Spune-mi numele fișierului sau un cuvânt din el.",
+        "senin", "înnorat", "ceață", "ploaie", "ninsoare", "furtună",
+        "{place}: acum {t} °C (se simte ca {f} °C), {sky}, vânt {w} km/h, precipitații {p} mm.",
+        "{date}: {lo}…{hi} °C, {sky}, vânt {w} km/h, precipitații {p} mm.",
+        "Nu pot afla vremea acum: locul este necunoscut sau serviciul de prognoză nu răspunde.",
+        "Spune-mi pentru ce loc vrei vremea.", "Ultimele titluri:",
+        "Nu există încă surse de știri pentru limba ta.",
+        "Ultima copie a fost pe {when}.", "O copie a pornit.", "Copia nu a pornit.",
+        "Nu pot obține știrile acum: lipsește permisiunea de rețea sau sursele nu răspund.",
+    ),
+    "cs": (
+        "Nalezeno {n}:", "Takové e-maily jsem nenašel.", "Řekni, od koho e-mail je nebo o čem je.",
+        "Nalezeno {n}:", "V povolených složkách jsem takové soubory nenašel.",
+        "Řekni název souboru nebo slovo z něj.",
+        "jasno", "oblačno", "mlha", "déšť", "sníh", "bouřka",
+        "{place}: nyní {t} °C (pocitově {f} °C), {sky}, vítr {w} km/h, srážky {p} mm.",
+        "{date}: {lo}…{hi} °C, {sky}, vítr {w} km/h, srážky {p} mm.",
+        "Počasí teď nezjistím: místo je neznámé nebo služba předpovědi není dostupná.",
+        "Řekni, pro které místo chceš počasí.", "Nejnovější titulky:",
+        "Pro tvůj jazyk zatím nejsou zdroje zpráv.",
+        "Poslední záloha byla {when}.", "Záloha byla spuštěna.", "Zálohu se nepodařilo spustit.",
+        "Zprávy teď nezískám: chybí povolení k síti nebo zdroje neodpovídají.",
+    ),
+    "lt": (
+        "Rasta {n}:", "Tokių laiškų nerasta.", "Pasakyk, nuo ko laiškas arba apie ką jis.",
+        "Rasta {n}:", "Leidžiamuose aplankuose tokių failų nerasta.",
+        "Pasakyk failo pavadinimą arba žodį iš jo.",
+        "giedra", "debesuota", "rūkas", "lietus", "sniegas", "perkūnija",
+        "{place}: dabar {t} °C (jaučiasi kaip {f} °C), {sky}, vėjas {w} km/h, krituliai {p} mm.",
+        "{date}: {lo}…{hi} °C, {sky}, vėjas {w} km/h, krituliai {p} mm.",
+        "Dabar negaliu sužinoti oro: vieta nežinoma arba prognozių paslauga nepasiekiama.",
+        "Pasakyk vietą, kurios orų nori.", "Naujausios antraštės:",
+        "Tavo kalbai dar nėra naujienų šaltinių.",
+        "Paskutinė kopija buvo {when}.", "Kopija paleista.", "Kopija nepaleista.",
+        "Dabar negaliu gauti naujienų: nėra tinklo leidimo arba šaltiniai neatsako.",
+    ),
+    "ca": (
+        "Trobats {n}:", "No he trobat correus així.", "Digues de qui és el correu o de què tracta.",
+        "Trobats {n}:", "No he trobat aquests fitxers a les carpetes permeses.",
+        "Digues el nom del fitxer o una paraula seva.",
+        "serè", "ennuvolat", "boira", "pluja", "neu", "tempesta",
+        "{place}: ara {t} °C (sensació {f} °C), {sky}, vent {w} km/h, precipitació {p} mm.",
+        "{date}: {lo}…{hi} °C, {sky}, vent {w} km/h, precipitació {p} mm.",
+        "Ara no puc obtenir el temps: el lloc és desconegut o el servei de previsió no respon.",
+        "Digues de quin lloc vols el temps.", "Últims titulars:",
+        "Encara no hi ha fonts de notícies per a la teva llengua.",
+        "L'última còpia va ser el {when}.", "S'ha iniciat una còpia.",
+        "No s'ha iniciat la còpia.",
+        "Ara no puc obtenir les notícies: falta el permís de xarxa o les fonts no responen.",
+    ),
+    "gl": (
+        "Atopados {n}:", "Non atopei correos así.", "Dime de quen é o correo ou de que trata.",
+        "Atopados {n}:", "Non atopei eses ficheiros nos cartafoles permitidos.",
+        "Dime o nome do ficheiro ou unha palabra del.",
+        "despexado", "nubrado", "néboa", "choiva", "neve", "treboada",
+        "{place}: agora {t} °C (sensación {f} °C), {sky}, vento {w} km/h, choiva {p} mm.",
+        "{date}: {lo}…{hi} °C, {sky}, vento {w} km/h, choiva {p} mm.",
+        (
+            "Agora non podo obter o tempo: o lugar é descoñecido ou o servizo de previsión non "
+            "responde."
+        ),
+        "Dime de que lugar queres o tempo.", "Últimos titulares:",
+        "Aínda non hai fontes de novas para o teu idioma.",
+        "A última copia foi o {when}.", "Iniciouse unha copia.", "Non se iniciou a copia.",
+        "Agora non podo obter as novas: falta o permiso de rede ou as fontes non responden.",
+    ),
+    "eu": (
+        "{n} aurkitu da:", "Ez dut halako mezurik aurkitu.",
+        "Esan noren mezua den edo zertaz doan.",
+        "{n} aurkitu da:", "Ez dut halako fitxategirik aurkitu baimendutako karpetetan.",
+        "Esan fitxategiaren izena edo bertako hitz bat.",
+        "garbi", "hodeitsu", "lainoa", "euria", "elurra", "ekaitza",
+        "{place}: orain {t} °C (sentsazioa {f} °C), {sky}, haizea {w} km/h, euria {p} mm.",
+        "{date}: {lo}…{hi} °C, {sky}, haizea {w} km/h, euria {p} mm.",
+        (
+            "Orain ezin dut eguraldia lortu: lekua ezezaguna da edo iragarpen-zerbitzua ez dago "
+            "eskuragarri."
+        ),
+        "Esan zein lekutako eguraldia nahi duzun.", "Azken titularrak:",
+        "Oraindik ez dago albiste-iturririk zure hizkuntzarako.",
+        "Azken babeskopia {when} egunekoa da.", "Babeskopia abiarazi da.",
+        "Babeskopia ez da abiarazi.",
+        (
+            "Orain ezin ditut albisteak lortu: sareko baimenik ez dago edo iturriek ez dute "
+            "erantzuten."
+        ),
+    ),
+    "pt": (
+        "Encontrados {n}:", "Não encontrei e-mails assim.",
+        "Diga-me de quem é o e-mail ou de que trata.",
+        "Encontrados {n}:", "Não encontrei esses ficheiros nas pastas permitidas.",
+        "Diga-me o nome do ficheiro ou uma palavra dele.",
+        "limpo", "nublado", "nevoeiro", "chuva", "neve", "trovoada",
+        "{place}: agora {t} °C (sensação {f} °C), {sky}, vento {w} km/h, chuva {p} mm.",
+        "{date}: {lo}…{hi} °C, {sky}, vento {w} km/h, chuva {p} mm.",
+        (
+            "Agora não consigo obter o tempo: o local é desconhecido ou o serviço de previsão "
+            "não responde."
+        ),
+        "Diga-me de que local quer o tempo.", "Últimos títulos:",
+        "Ainda não há fontes de notícias para o seu idioma.",
+        "A última cópia foi em {when}.", "Foi iniciada uma cópia.", "A cópia não foi iniciada.",
+        (
+            "Agora não consigo obter as notícias: falta a permissão de rede ou as fontes não "
+            "respondem."
+        ),
+    ),
+}  # fmt: skip
+
 SAY: dict[str, dict[str, str]] = {
-    lang: dict(zip(_KEYS, row, strict=True)) for lang, row in _TEXTS.items()
+    lang: {
+        **dict(zip(_KEYS, row, strict=True)),
+        **dict(zip(_KEYS_MORE, _MORE[lang], strict=True)),
+    }
+    for lang, row in _TEXTS.items()
 }
 SAY["ca@valencia"] = SAY["ca"]
 
@@ -438,6 +864,36 @@ WHY: dict[str, dict[str, str]] = {
         "uk": "Створити нагадування, про яке ти попросив",
         "en": "Set the reminder you asked for",
         "es": "Crear el recordatorio que has pedido",
+    },
+    "mail_reply": {
+        "uk": "Підготувати відповідь на лист, про який ти попросив",
+        "en": "Prepare the answer to the email you asked about",
+        "es": "Preparar la respuesta al correo que has indicado",
+    },
+    "mail_search": {
+        "uk": "Знайти лист, про який ти питаєш",
+        "en": "Find the email you asked about",
+        "es": "Buscar el correo que has indicado",
+    },
+    "files": {
+        "uk": "Знайти файл, про який ти питаєш",
+        "en": "Find the file you asked about",
+        "es": "Buscar el archivo que has indicado",
+    },
+    "weather": {
+        "uk": "Дізнатися погоду, про яку ти питаєш",
+        "en": "Get the weather you asked about",
+        "es": "Obtener el tiempo que has pedido",
+    },
+    "news": {
+        "uk": "Показати заголовки новин",
+        "en": "Show the news headlines",
+        "es": "Mostrar los titulares de noticias",
+    },
+    "backup": {
+        "uk": "Показати стан копій або зробити копію, як ти просиш",
+        "en": "Show the backups or make one, as you asked",
+        "es": "Mostrar las copias o hacer una, como has pedido",
     },
 }
 
@@ -503,7 +959,7 @@ class Secretary:
             yield self._not_done(say, outcome, "event_failed")
             return
         events = [e for e in outcome.result.get("events") or [] if isinstance(e, dict)]
-        self.state.events = [e for e in events if isinstance(e.get("id"), str)][:MAX_EVENTS]
+        self.state.remember_events([e for e in events if isinstance(e.get("id"), str)][:MAX_EVENTS])
         label = say[which]
         if not events:
             yield f"{label}: {say['no_events']}"
@@ -522,14 +978,25 @@ class Secretary:
     # -- 2. add an event ---------------------------------------------------------
 
     def _event_add(self, text: str, say: dict[str, str]) -> Iterator[str]:
-        answer = self._json(
-            [
-                {"role": "system", "content": f"{EVENT_PROMPT}\n\n{_today_line(self.today)}"},
-                {"role": "user", "content": text},
-            ],
-            EVENT_SCHEMA,
-        )
-        facts = mail_flow._checked(answer or {}, fallback_title="") if answer else None
+        facts = None
+        mails = self.state.recent_mails()
+        if (
+            mails
+            and not re.search(r"\d", text)
+            and self.tools.function_for(MAIL_TOOL, "read_message")
+        ):
+            # "Add that meeting to the calendar" after an email was found: the day and the
+            # time are in the email.
+            facts = self._facts_from_mail(text, mails[0])
+        else:
+            answer = self._json(
+                [
+                    {"role": "system", "content": f"{EVENT_PROMPT}\n\n{_today_line(self.today)}"},
+                    {"role": "user", "content": text},
+                ],
+                EVENT_SCHEMA,
+            )
+            facts = mail_flow._checked(answer, fallback_title="") if answer else None
         if facts is None or not facts.start or not facts.title:
             yield say["need_event"]
             return
@@ -538,14 +1005,41 @@ class Secretary:
             arguments["location"] = facts.location
         outcome = self._call(CALENDAR_TOOL, "create_event", arguments)
         if outcome.status == "done":
+            result = outcome.result if isinstance(outcome.result, dict) else {}
+            if isinstance(result.get("id"), str):
+                made = {**arguments, "id": result["id"]}
+                if isinstance(result.get("calendar"), str):
+                    made["calendar"] = result["calendar"]
+                self.state.remember_events([made])
             yield say["event_added"].format(title=facts.title, when=_when(facts.start))
         else:
             yield self._not_done(say, outcome, "event_failed")
 
+    def _facts_from_mail(self, text: str, mail: dict[str, Any]) -> mail_flow.Facts | None:
+        flow = self._mail_flow()
+        arguments: dict[str, Any] = {"uid": mail["uid"]}
+        if isinstance(mail.get("account"), str):
+            arguments["account"] = mail["account"]
+        read = flow._call(MAIL_TOOL, "read_message", arguments, flow.why["read"])
+        if read.status != "done" or not isinstance(read.result, dict):
+            return None
+        return flow._facts(text, read)
+
+    def _mail_flow(self) -> MailFlow:
+        flow = MailFlow(
+            self.tools,
+            self.complete,
+            today=self.today,
+            user_turn=self.user_turn,
+            on_tool=self.on_tool,
+        )
+        flow.why = mail_flow.WHY[self.lang]
+        return flow
+
     # -- 3. move or cancel an event ----------------------------------------------
 
     def _event_change(self, text: str, say: dict[str, str]) -> Iterator[str]:
-        events = list(self.state.events)
+        events = list(self.state.recent_events())
         if not events or not _said(_folded_words(text), _ORDINAL):
             listed = self._call(
                 CALENDAR_TOOL,
@@ -563,7 +1057,7 @@ class Secretary:
                 for e in listed.result.get("events") or []
                 if isinstance(e, dict) and isinstance(e.get("id"), str)
             ][:MAX_EVENTS]
-            self.state.events = events
+            self.state.remember_events(events)
         by_id = {e["id"]: e for e in events}
         if not by_id:
             yield say["event_unclear"]
@@ -594,7 +1088,7 @@ class Secretary:
         if answer.get("action") == "cancel":
             outcome = self._call(CALENDAR_TOOL, "delete_event", base)
             if outcome.status == "done":
-                self.state.events = [e for e in events if e is not picked]
+                self.state.remember_events([e for e in events if e is not picked])
                 yield say["event_deleted"].format(title=title)
             else:
                 yield self._not_done(say, outcome, "event_not_changed")
@@ -643,10 +1137,250 @@ class Secretary:
         shown = _when(due) if due else (_when(when) if isinstance(when, str) else "")
         yield say["reminder_set"].format(when=shown, text=what).replace("  ", " ")
 
+    # -- 5. an answer to an email (a draft, nothing is sent) -----------------------
+
+    def _mail_reply(self, text: str, say: dict[str, str]) -> Iterator[str]:
+        mail = mail_flow.SAY[self.lang]
+        flow = self._mail_flow()
+        mails = self.state.recent_mails()
+        if mails and not _mail_words(_folded_words(text)):
+            # "Reply to her that I agree", right after the email was found.
+            arguments: dict[str, Any] = {"uid": mails[0]["uid"]}
+            if isinstance(mails[0].get("account"), str):
+                arguments["account"] = mails[0]["account"]
+            read = flow._call(MAIL_TOOL, "read_message", arguments, flow.why["read"])
+            if read.status != "done" or not isinstance(read.result, dict):
+                read = None
+        else:
+            read = flow._find(text)
+        if read is None:
+            why = flow._why_not(mail, flow.stopped)
+            yield f"{mail['not_read']} {why}" if why else mail["no_mail"]
+            return
+        letter = read.for_model[: MAX_EMAIL_CHARS + 1000]
+        answer = self._json(
+            [
+                {"role": "system", "content": REPLY_PROMPT},
+                {"role": "user", "content": f"The user asked: {text}\n\nThe email:\n{letter}"},
+            ],
+            REPLY_SCHEMA,
+        )
+        reply = str(answer.get("reply") or "").strip()[:MAX_REPLY] if answer else ""
+        draft = flow._draft(read.result, reply) if reply else None
+        if draft is not None and draft.status == "done":
+            to = mail_flow._draft_to(draft) or mail_flow._reply_address(read.result)
+            yield mail["draft"].format(to=to) + "\n\n" + reply
+        else:
+            yield mail_flow._joined(mail["draft_failed"], flow._why_not(mail, draft))
+
+    # -- 6. find an email ----------------------------------------------------------
+
+    def _mail_search(self, text: str, say: dict[str, str]) -> Iterator[str]:
+        answer = self._json(
+            [{"role": "system", "content": SEARCH_PROMPT}, {"role": "user", "content": text}],
+            SEARCH_SCHEMA,
+        )
+        arguments: dict[str, Any] = {"limit": MAX_LISTED}
+        for key in ("from", "query"):
+            value = plain_line(str(answer.get(key) or ""))[:80].replace('"', "") if answer else ""
+            if value:
+                arguments[key] = value
+        if len(arguments) == 1:
+            yield say["need_search"]
+            return
+        outcome = self._call(MAIL_TOOL, "search_messages", arguments)
+        if outcome.status != "done" or not isinstance(outcome.result, dict):
+            yield self._not_done(say, outcome, "mail_none")
+            return
+        found = [m for m in outcome.result.get("messages") or [] if isinstance(m, dict)]
+        if not found:
+            yield say["mail_none"]
+            return
+        account = outcome.result.get("account")
+        self.state.remember_mails(
+            [
+                {"uid": m["uid"], **({"account": account} if isinstance(account, str) else {})}
+                for m in found
+                if isinstance(m.get("uid"), int) and m["uid"] > 0
+            ][:MAX_LISTED]
+        )
+        rows = [
+            f"• {plain_line(str(m.get('from') or ''))[:50]}: "
+            f"{plain_line(str(m.get('subject') or '')) or '—'}"[:MAX_LINE]
+            for m in found[:MAX_LISTED]
+        ]
+        shown = say["mail_found"].format(n=len(found[:MAX_LISTED])) + "\n" + "\n".join(rows)
+        if len(found) == 1 and self.state.mails:
+            # One email is the one meant: read it, so that "reply to her" has it to answer.
+            # Its words are shown as they are, as one line; the model does not see them here.
+            arguments = {"uid": self.state.mails[0]["uid"]}
+            if isinstance(self.state.mails[0].get("account"), str):
+                arguments["account"] = self.state.mails[0]["account"]
+            read = self._call(MAIL_TOOL, "read_message", arguments)
+            body = read.result.get("text") if isinstance(read.result, dict) else None
+            if read.status == "done" and isinstance(body, str) and body.strip():
+                shown += "\n> " + plain_line(body)[:MAX_EXCERPT]
+        yield shown
+
+    # -- 7. find a file --------------------------------------------------------------
+
+    def _files(self, text: str, say: dict[str, str]) -> Iterator[str]:
+        answer = self._json(
+            [{"role": "system", "content": FILES_PROMPT}, {"role": "user", "content": text}],
+            FILES_SCHEMA,
+        )
+        query = plain_line(str(answer.get("query") or ""))[:60] if answer else ""
+        if not query:
+            yield say["need_files"]
+            return
+        found: list[str] = []
+        failed: ToolOutcome | None = None
+        for root in list(getattr(self.tools, "roots", ()))[:3]:
+            outcome = self._call(FILES_TOOL, "search", {"path": str(root), "query": query})
+            if outcome.status != "done":
+                failed = failed or outcome
+                continue
+            matches = outcome.result.get("matches") if isinstance(outcome.result, dict) else None
+            for match in matches if isinstance(matches, list) else []:
+                path = match.get("path") if isinstance(match, dict) else None
+                if isinstance(path, str) and path not in found:
+                    found.append(path)
+        if not found and failed is not None:
+            yield self._not_done(say, failed, "files_none")
+            return
+        if not found:
+            yield say["files_none"]
+            return
+        shown = found[:MAX_LISTED]
+        rows = [f"• {plain_line(path)[:MAX_LINE]}" for path in shown]
+        yield say["files_found"].format(n=len(shown)) + "\n" + "\n".join(rows)
+
+    # -- 8. the weather ---------------------------------------------------------------
+
+    def _weather(self, text: str, say: dict[str, str]) -> Iterator[str]:
+        answer = self._json(
+            [{"role": "system", "content": WEATHER_PROMPT}, {"role": "user", "content": text}],
+            WEATHER_SCHEMA,
+        )
+        place = plain_line(str(answer.get("place") or ""))[:MAX_PLACE] if answer else ""
+        if not place:
+            yield say["need_place"]
+            return
+        days = answer.get("days") if answer else 0
+        days = days if isinstance(days, int) and not isinstance(days, bool) else 0
+        days = max(0, min(days, 7))
+        if days == 0:
+            outcome = self._call(WEATHER_TOOL, "weather_now", {"place": place})
+        else:
+            outcome = self._call(WEATHER_TOOL, "weather_forecast", {"place": place, "days": days})
+        result = outcome.result if isinstance(outcome.result, dict) else {}
+        if outcome.status != "done" or not result.get("available"):
+            yield (
+                self._not_done(say, outcome, "weather_none")
+                if outcome.status != "done"
+                else (say["weather_none"])
+            )
+            return
+        credit = "Open-Meteo.com (CC BY 4.0)"
+        if days == 0:
+            yield (
+                say["weather_now"].format(
+                    place=place,
+                    t=_deg(result.get("temperature_c")),
+                    f=_deg(result.get("feels_like_c")),
+                    sky=_sky(say, result.get("weather_code")),
+                    w=_deg(result.get("wind_kmh")),
+                    p=_deg(result.get("precipitation_mm")),
+                )
+                + f"\n{credit}"
+            )
+            return
+        rows = []
+        for day in [d for d in result.get("days") or [] if isinstance(d, dict)][:7]:
+            rows.append(
+                say["weather_day"].format(
+                    date=plain_line(str(day.get("date") or ""))[:10],
+                    lo=_deg(day.get("temperature_min_c")),
+                    hi=_deg(day.get("temperature_max_c")),
+                    sky=_sky(say, day.get("weather_code")),
+                    w=_deg(day.get("wind_kmh")),
+                    p=_deg(day.get("precipitation_mm")),
+                )
+            )
+        yield f"{place}\n" + "\n".join(rows) + f"\n{credit}"
+
+    # -- 9. the news ---------------------------------------------------------------------
+
+    def _news(self, text: str, say: dict[str, str]) -> Iterator[str]:
+        listed = self._call(NEWS_TOOL, "news_sources", {"language": self.lang})
+        if listed.status != "done" or not isinstance(listed.result, dict):
+            yield self._not_done(say, listed, "news_unavailable")
+            return
+        raw = listed.result.get("sources")
+        rows = raw if isinstance(raw, list) else []
+        ids = [r["id"] for r in rows if isinstance(r, dict) and isinstance(r.get("id"), str)]
+        ids = ids[:MAX_SOURCES]
+        if not ids:
+            yield say["news_none"]
+            return
+        outcome = self._call(
+            NEWS_TOOL, "news_headlines", {"source_ids": ids, "limit": MAX_HEADLINES}
+        )
+        result = outcome.result if isinstance(outcome.result, dict) else {}
+        items = result.get("headlines")
+        if outcome.status != "done" or not result.get("available") or not isinstance(items, list):
+            yield self._not_done(say, outcome, "news_unavailable")
+            return
+        rows = []
+        for item in [i for i in items if isinstance(i, dict)][:MAX_HEADLINES]:
+            title = plain_line(str(item.get("title") or ""))[:MAX_LINE]
+            source = plain_line(str(item.get("source") or ""))[:40]
+            if title:
+                rows.append(f"• {title}" + (f" ({source})" if source else ""))
+        yield say["news_head"] + "\n" + "\n".join(rows) if rows else say["news_none"]
+
+    # -- 10. the backups --------------------------------------------------------------------
+
+    def _backup(self, text: str, say: dict[str, str]) -> Iterator[str]:
+        folded = _folded_words(text)
+        if (
+            _said(folded, _stems(BACKUP_TOOL, "run_now"))
+            and not _said(folded, _stems(BACKUP_TOOL, "status"))
+            and self.tools.function_for(BACKUP_TOOL, "run_now")
+        ):
+            outcome = self._call(BACKUP_TOOL, "run_now", {})
+            if outcome.status == "done":
+                yield say["backup_started"]
+            else:
+                yield self._not_done(say, outcome, "backup_start_failed")
+            return
+        outcome = self._call(BACKUP_TOOL, "status", {})
+        status = outcome.result if isinstance(outcome.result, dict) else None
+        if outcome.status != "done" or status is None:
+            mail = mail_flow.SAY[self.lang]
+            yield flow_why if (flow_why := MailFlow._why_not(mail, outcome)) else mail["tool_error"]
+            return
+        digest = morning_digest.SAY[self.lang]
+        if not status.get("enabled"):
+            yield digest["backup_off"]
+            return
+        last = status.get("last_backup")
+        if not isinstance(last, dict):
+            yield digest["backup_none"]
+            return
+        when = last.get("time")
+        shown = (
+            datetime.fromtimestamp(when).strftime("%d.%m.%Y, %H:%M")
+            if isinstance(when, int | float) and not isinstance(when, bool)
+            else ""
+        )
+        line = say["backup_ok"].format(when=shown) if shown else ""
+        yield digest["backup_failed"] if not last.get("ok") else line or digest["backup_none"]
+
     # -- plumbing -----------------------------------------------------------------
 
     def _call(self, tool: str, operation: str, arguments: dict[str, Any]) -> ToolOutcome:
-        name = self.tools.function_for(tool, operation) or ""
+        name = function_for(self.tools, tool, operation) or ""
         reason = WHY[self.recipe].get(self.lang) or WHY[self.recipe]["en"]
         raw = json.dumps({**arguments, "reason": reason}, ensure_ascii=False)
         outcome = self.tools.call(name, raw, user_turn=self.user_turn)
@@ -671,6 +1405,32 @@ class Secretary:
         except (ValueError, RecursionError):
             return None
         return value if isinstance(value, dict) else None
+
+
+def _deg(value: Any) -> str:
+    """A number from a program for a sentence: no more than one decimal, never text."""
+    if isinstance(value, bool) or not isinstance(value, int | float):
+        return "?"
+    return f"{value:.1f}".rstrip("0").rstrip(".")
+
+
+def _sky(say: dict[str, str], code: Any) -> str:
+    """The sky, in words, from a WMO weather code."""
+    if isinstance(code, bool) or not isinstance(code, int):
+        return ""
+    if code in (0, 1):
+        return say["sky_clear"]
+    if code in (2, 3):
+        return say["sky_cloudy"]
+    if code in (45, 48):
+        return say["sky_fog"]
+    if 51 <= code <= 67 or 80 <= code <= 82:
+        return say["sky_rain"]
+    if 71 <= code <= 77 or code in (85, 86):
+        return say["sky_snow"]
+    if 95 <= code <= 99:
+        return say["sky_storm"]
+    return ""
 
 
 def _today_line(today: date) -> str:

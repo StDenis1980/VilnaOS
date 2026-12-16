@@ -540,6 +540,8 @@ class Conversation:
             self.history.append(pending)
             self.history.append({"role": "assistant", "content": "".join(parts)})
             return
+        if self.recipes:
+            self.secretary_state.next_turn()
         if tools and self.recipes and recipes.wants(tools, text):
             # Rollback, copy and install as fixed steps: the model only reads and writes.
             for piece in recipes.RecipeEngine(
