@@ -688,7 +688,8 @@ def test_29_february_in_a_date_and_in_a_yearly_repeat():
         ("SUMMARY:\r\n \r\n \r\n Folded\r\n", "Folded"),
         ("SUMMARY:a\\nb\\;c\\,d\\\\e\r\n", "a\nb;c,d\\e"),
         ("SUMMARY:caf\u00e9 \u0434\u0435\u043d\u044c \U0001f600\r\n", "café день \U0001f600"),
-        ("SUMMARY:" + ("x" * 70 + "\r\n ") * 1000 + "end\r\n", "x" * 70000 + "end"),
+        # 1000 folds: unfolded, then cut once to MAX_TITLE like every title (eds.py).
+        ("SUMMARY:" + ("x" * 70 + "\r\n ") * 1000 + "end\r\n", "x" * (MAX_TITLE - 1) + "\u2026"),
     ],
 )
 def test_folded_and_escaped_lines_are_unfolded_and_unescaped(body, title):
