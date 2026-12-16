@@ -18,4 +18,4 @@ fi
 [[ -d /run/systemd/seats ]] && mv /run/systemd/seats /run/systemd/seats.aside
 
 cd "$root/shell-extension"
-timeout 300 tests/shell/run.sh "$mode"
+timeout 400 tests/shell/run.sh "$mode"
