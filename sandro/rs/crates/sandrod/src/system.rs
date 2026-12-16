@@ -951,7 +951,7 @@ mod tests {
         assert!(ok("/usr/bin/sandro-agent"));
         assert!(ok("/usr/bin/python3.13 /usr/bin/sandro-agent"));
         assert!(ok("/usr/bin/python3 -I /usr/bin/sandro-agent"));
-        // A unit of the same name that starts something else.
+        // Other programs.
         assert!(!ok("/home/x/evil"));
         assert!(!ok("/usr/bin/python3 /home/x/evil.py"));
         assert!(!ok("/usr/bin/python3 -c print(1) /usr/bin/sandro-agent"));
