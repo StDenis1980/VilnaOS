@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Статуси вразливостей для tools/vex.py (OpenVEX). Поки порожньо: жодної знайденої вразливості,
+# для якої треба заяву. Формат і приклад — у шапці tools/vex.py.
+author = "Vilna OS project"
+role = "document creator"

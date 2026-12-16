@@ -186,6 +186,9 @@ class EventView:
     def mark_answer(self, mark: dict) -> None:
         self._event("answer_mark", mark=mark)
 
+    def mark_place(self, place: str) -> None:
+        self._event("answer_place", place=place)
+
     def append_answer(self, piece: str) -> None:
         self._event("append_answer", piece=piece)
 

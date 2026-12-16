@@ -150,3 +150,14 @@ test('a conversation shown again starts with Gloxi saying it is an AI (ADR 0033)
     chat.loadHistory([], notice);
     assert.deepEqual(chat.lines, []); // an empty panel says it in its welcome instead
 });
+
+test('the place an answer is thought is kept on its line, and only a known one', () => {
+    const chat = new PanelChat();
+    feed(chat, {event: 'user_message', text: 'q'}, {event: 'start_answer', label: 'Cloud: x, masked'},
+        {event: 'answer_place', place: 'masked'}, {event: 'append_answer', piece: 'a'},
+        {event: 'finish_answer'});
+    assert.equal(chat.lines[1].place, 'masked');
+    feed(chat, {event: 'start_answer', label: 'y'}, {event: 'answer_place', place: 'x; evil'},
+        {event: 'append_answer', piece: 'b'}, {event: 'finish_answer'});
+    assert.equal(chat.lines[2].place, undefined);
+});

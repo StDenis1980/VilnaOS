@@ -1,11 +1,17 @@
 -------------------------------------------------------------------
-Wed Dec 16 08:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+Wed Dec 16 16:20:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
-- 0.43: a click anywhere in the bordered message field of the Gloxi side
+- 0.44: a click anywhere in the bordered message field of the Gloxi side
   panel, also on its padding beside the text, puts the typing cursor in the
   field. Before, only a click on the entry's own box did, and the rest of
   the field did nothing (no frame, nothing could be typed).
+-------------------------------------------------------------------
+Wed Dec 16 15:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
+- 0.43: the extension writes one line to the journal when it is enabled
+  (with the session mode) and one on the login screen saying whether a
+  person was picked and why not, to find out why a login screen asks for a
+  name by hand.
 -------------------------------------------------------------------
 Tue Dec 15 19:40:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 

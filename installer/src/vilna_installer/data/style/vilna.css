@@ -129,6 +129,12 @@ button.vilna-starter { font-weight: 500; }
 .vilna-who { font-weight: 700; }
 window.compact .bubble { padding: 0; background: none; border-radius: 0; }
 
+/* Where an answer is thought (Gloxi): the words say it, the colour only helps. */
+.where-local, .where-masked, .where-cloud { font-weight: 700; opacity: 1; }
+.where-local { color: @vilna_green_text; }
+.where-masked { color: @vilna_orange_text; }
+.where-cloud { color: @vilna_red_text; }
+
 /* «Копії»: the recovery key, written down once on paper (design.md 5),
  * and the quiet line that says the backups are safe. */
 .vilna-key {

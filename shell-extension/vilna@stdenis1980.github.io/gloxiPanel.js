@@ -455,7 +455,10 @@ export class PanelView {
         const t = this._t;
         const box = verticalBox({style_class: `vilna-gloxi-line ${line.kind}`, x_expand: true});
         if (line.caption)
-            box.add_child(new St.Label({text: line.caption, style_class: 'vilna-gloxi-caption'}));
+            box.add_child(new St.Label({
+                text: line.caption,
+                style_class: `vilna-gloxi-caption${line.place ? ` where-${line.place}` : ''}`,
+            }));
         const label = new St.Label({style_class: 'vilna-gloxi-text', x_expand: true});
         label.clutter_text.line_wrap = true;
         label.clutter_text.line_wrap_mode = Pango.WrapMode.WORD_CHAR;

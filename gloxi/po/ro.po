@@ -426,8 +426,17 @@ msgstr ""
 
 #: src/gloxi/cli.py
 #, python-brace-format
+msgid "Key for {name} (shown only now; Gloxi keeps only its hash):"
+msgstr "Cheia pentru {name} (afișată doar acum; Gloxi păstrează doar hash-ul ei):"
+
+#: src/gloxi/cli.py
+#, python-brace-format
 msgid "No language model answers at {url}, and Gloxi cannot start one here: it will not be able to answer."
 msgstr "La {url} nu răspunde niciun model de limbaj, iar Gloxi nu poate porni unul aici: nu va putea răspunde."
+
+#: src/gloxi/cli.py
+msgid "No program has a key yet. Make one: gloxi apps add \"VS Code\""
+msgstr "Niciun program nu are încă o cheie. Creați una: gloxi apps add \"VS Code\""
 
 #: src/gloxi/cli.py
 msgid "Not downloaded. Gloxi will ask again next time."
@@ -510,8 +519,17 @@ msgid "for say: what to read aloud"
 msgstr "pentru say: ce să citească cu voce tare"
 
 #: src/gloxi/cli.py
+#, python-brace-format
+msgid "gloxi apps {action}: name the program"
+msgstr "gloxi apps {action}: numiți programul"
+
+#: src/gloxi/cli.py
 msgid "interactive chat (default)"
 msgstr "conversație (implicit)"
+
+#: src/gloxi/cli.py
+msgid "keys of programs, such as code editors, that may use Gloxi"
+msgstr "cheile programelor, de exemplu editoare de cod, care pot folosi Gloxi"
 
 #: src/gloxi/cli.py
 msgid "language code (uk, en, es, pl, de, fr, it, ro, cs, lt)"
@@ -534,12 +552,35 @@ msgid "start gloxid at login so it is ready (Vilna)"
 msgstr "pornește gloxid la autentificare, ca să fie gata (Vilna)"
 
 #: src/gloxi/cli.py
+msgid "the program, for example VS Code"
+msgstr "programul, de exemplu VS Code"
+
+#: src/gloxi/cli.py
 msgid "where messages go (default: auto)"
 msgstr "unde merg mesajele (implicit: auto)"
 
 #: src/gloxi/cli.py
 msgid "will this computer run the local model well?"
 msgstr "va rula bine modelul local pe acest calculator?"
+
+#: src/gloxi/cli.py
+#, python-brace-format
+msgid "{name} can no longer use Gloxi."
+msgstr "{name} nu mai poate folosi Gloxi."
+
+#: src/gloxi/cli.py
+#, python-brace-format
+msgid "{name} has no key."
+msgstr "{name} nu are cheie."
+
+#: src/gloxi/config.py
+msgid "[apps] fim_url must be a server on this computer"
+msgstr "[apps] fim_url trebuie să fie un server de pe acest computer"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "[apps] port must be a number from 1024 to 65535, got {value}"
+msgstr "[apps] port trebuie să fie un număr de la 1024 la 65535, nu {value}"
 
 #: src/gloxi/config.py
 msgid "[cloud] needs a model name"
@@ -669,6 +710,10 @@ msgstr "Mistral AI pe Hugging Face"
 #: src/gloxi/engine.py
 msgid "Qwen (Alibaba Cloud) on Hugging Face"
 msgstr "Qwen (Alibaba Cloud) pe Hugging Face"
+
+#: src/gloxi/engine.py
+msgid "ggml-org (llama.cpp) on Hugging Face"
+msgstr "ggml-org (llama.cpp) pe Hugging Face"
 
 #: src/gloxi/engine.py
 msgid "the model"
@@ -928,16 +973,6 @@ msgstr "Cloud activat, mascare dezactivată: mesajele NU sunt mascate"
 msgid "Cloud on, private data is masked"
 msgstr "Cloud activat, datele private sunt mascate"
 
-#: src/gloxi/gui/controller.py
-#, python-brace-format
-msgid "Cloud: {host}, masked"
-msgstr "Cloud: {host}, mascat"
-
-#: src/gloxi/gui/controller.py
-#, python-brace-format
-msgid "Cloud: {host}, not masked"
-msgstr "Cloud: {host}, nemascat"
-
 #: src/gloxi/gui/controller.py src/gloxi/gui/remote.py
 msgid "Gloxi"
 msgstr "Gloxi"
@@ -966,7 +1001,7 @@ msgstr "Local"
 msgid "Not downloaded. Without the language model Gloxi cannot answer. It will ask again next time."
 msgstr "Nedescărcat. Fără modelul de limbaj, Gloxi nu poate răspunde. Te va întreba din nou data viitoare."
 
-#: src/gloxi/gui/controller.py src/gloxi/gui/remote.py src/gloxi/gui/switcher.py
+#: src/gloxi/gui/controller.py src/gloxi/gui/remote.py src/gloxi/gui/switcher.py src/gloxi/where.py
 msgid "On this computer"
 msgstr "Pe acest calculator"
 
@@ -1961,3 +1996,18 @@ msgstr "{name}: conectat"
 #, python-brace-format
 msgid "{name}: not connected"
 msgstr "{name}: neconectat"
+
+#: src/gloxi/where.py
+#, python-brace-format
+msgid "Cloud: {host}, masked"
+msgstr "Cloud: {host}, mascat"
+
+#: src/gloxi/where.py
+#, python-brace-format
+msgid "Cloud: {host}, not masked"
+msgstr "Cloud: {host}, nemascat"
+
+#: src/gloxi/where.py
+#, python-brace-format
+msgid "Local model on {host}"
+msgstr "Model local pe {host}"

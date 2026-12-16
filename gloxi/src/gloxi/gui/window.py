@@ -20,7 +20,9 @@ from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango  # noqa: E402
 from gloxi import (  # noqa: E402
     ai_notice,
     crash,
+    endpoint,
     lang_hint,
+    where,
 )
 from gloxi.backup_intro import BackupIntro, backup_intro  # noqa: E402
 from gloxi.chat import Conversation  # noqa: E402
@@ -147,6 +149,7 @@ class ChatWindow(Adw.ApplicationWindow):
         else:
             self.controller = ChatController(conversation, self, intro=intro, vpn=vpn)
         self._answer_label: Gtk.Label | None = None
+        self._caption_label: Gtk.Label | None = None
         # The side panel (stage A): its size and look, and the Shell that
         # keeps it at the right edge, when the Vilna extension runs.
         self.shell = shell
@@ -1169,6 +1172,7 @@ class ChatWindow(Adw.ApplicationWindow):
     # -- ChatView -----------------------------------------------------------
 
     def _bubble(self, text: str, kind: str, caption: str | None = None) -> Gtk.Label:
+        self._caption_label = None
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
         box.set_halign(Gtk.Align.END if kind == "user" else Gtk.Align.START)
         if caption:
@@ -1176,6 +1180,7 @@ class ChatWindow(Adw.ApplicationWindow):
             small.add_css_class("caption")
             small.add_css_class("dim-label")
             box.append(small)
+            self._caption_label = small
         label = Gtk.Label(label=text, wrap=True, xalign=0, selectable=True, max_width_chars=48)
         label.add_css_class("bubble")
         label.add_css_class(kind)
@@ -1218,6 +1223,11 @@ class ChatWindow(Adw.ApplicationWindow):
     def start_answer(self, label: str) -> None:
         self._answer_label = self._bubble("…", "assistant", caption=label)
         self._answer_text = ""
+
+    def mark_place(self, place: str) -> None:
+        """Colour the caption of the answer just started by where it is thought."""
+        if self._caption_label is not None and place in where.PLACES:
+            self._caption_label.add_css_class(f"where-{place}")
 
     def mark_answer(self, mark: dict) -> None:
         """The answer just started is the model's: say so to AT-SPI (ADR 0033).
@@ -1556,6 +1566,8 @@ class GloxiApp(Adw.Application):
         self._model_setup.on_started = window.controller.warm
         self._model_setup.model_busy = lambda: window.controller.conversation.busy
         self._model_setup.begin()
+        # Gloxi for other programs (ADR 0016), if the person turned it on in [apps].
+        self._endpoint = endpoint.start_from_settings(settings)
         GLib.idle_add(lambda: window.controller.offer_intro() and False)
         return window
 
@@ -1573,6 +1585,8 @@ class GloxiApp(Adw.Application):
             self._intro.close()
         if getattr(self, "_vpn", None):
             self._vpn.close()
+        if getattr(self, "_endpoint", None):
+            self._endpoint.stop()
         if getattr(self, "_model_setup", None):
             self._model_setup.stop()
         if getattr(self, "_voice", None):

@@ -116,6 +116,15 @@ NOT_A_CHECK: dict[str, str] = {
         "it only prints the MCP client configuration for vilna-agent-bridge (ADR 0038) for a "
         "person to paste; tools/test_agent_client_config.py tests every format in ci.yml"
     ),
+    "tools/vilna_ed25519.py": (
+        "it is a library (Ed25519 signing and verifying), not a check; "
+        "tools/test_vilna_ed25519.py tests it against the RFC 8032 vectors in ci.yml"
+    ),
+    "tools/vilna_compliance.py": (
+        "it reports the state of the computer it runs on (disk, boot, firewall, ports), which "
+        "a CI runner does not represent; tools/test_vilna_compliance.py tests every check on "
+        "made-up computers in ci.yml"
+    ),
     "tools/alpha_gonogo.py": (
         "it reports the alpha go/no-go state (issue #505) and exits 1 until every criterion is "
         "ready, which is the truth today; tools/test_alpha_gonogo.py runs it in ci.yml"

@@ -91,6 +91,12 @@ jobs:
           python3 tools/test_alpha_gonogo.py
           python3 tools/test_feedback_triage.py
           python3 tools/test_hw_report_aggregate.py
+      - name: Organisation policy files, their schema, validator and merge (D174)
+        run: |
+          python3 tools/vilna_policy.py check tools/vilna_policy_example.toml
+          python3 tools/test_vilna_policy.py
+      - name: The local compliance report of a workstation reads only files and sends nothing (D175)
+        run: python3 tools/test_vilna_compliance.py
       - name: The public Flatpak repo checker (offline self-check and tests)
         run: |
           python3 tools/check_flatpak_repo.py
@@ -230,6 +236,15 @@ jobs:
         run: |
           python3 tools/check_selinux.py
           python3 tools/test_check_selinux.py
+      - name: sssd.conf and krb5.conf linter and its tests (D176)
+        run: |
+          python3 tools/check_sssd_krb5.py
+          python3 tools/test_check_sssd_krb5.py
+      - name: The enrolment bundle tool (D177)
+        run: |
+          python3 tools/vilna_enroll_bundle.py --help
+          python3 tools/test_vilna_ed25519.py
+          python3 tools/test_vilna_enroll_bundle.py
       - name: Site pages are consistent
         run: |
           python3 tools/check_site_pages.py
