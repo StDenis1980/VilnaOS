@@ -973,16 +973,6 @@ msgstr "Chmura włączona, maskowanie wyłączone: wiadomości NIE są maskowane
 msgid "Cloud on, private data is masked"
 msgstr "Chmura włączona, prywatne dane są maskowane"
 
-#: src/gloxi/gui/controller.py
-#, python-brace-format
-msgid "Cloud: {host}, masked"
-msgstr "Chmura: {host}, zamaskowane"
-
-#: src/gloxi/gui/controller.py
-#, python-brace-format
-msgid "Cloud: {host}, not masked"
-msgstr "Chmura: {host}, bez maskowania"
-
 #: src/gloxi/gui/controller.py src/gloxi/gui/remote.py
 msgid "Gloxi"
 msgstr "Gloxi"
@@ -1011,7 +1001,7 @@ msgstr "Lokalnie"
 msgid "Not downloaded. Without the language model Gloxi cannot answer. It will ask again next time."
 msgstr "Nie pobrano. Bez modelu językowego Gloxi nie może odpowiadać. Zapyta ponownie następnym razem."
 
-#: src/gloxi/gui/controller.py src/gloxi/gui/remote.py src/gloxi/gui/switcher.py
+#: src/gloxi/gui/controller.py src/gloxi/gui/remote.py src/gloxi/gui/switcher.py src/gloxi/where.py
 msgid "On this computer"
 msgstr "Na tym komputerze"
 
@@ -2010,3 +2000,18 @@ msgstr "{name}: połączony"
 #, python-brace-format
 msgid "{name}: not connected"
 msgstr "{name}: niepołączony"
+
+#: src/gloxi/where.py
+#, python-brace-format
+msgid "Cloud: {host}, masked"
+msgstr "Chmura: {host}, zamaskowane"
+
+#: src/gloxi/where.py
+#, python-brace-format
+msgid "Cloud: {host}, not masked"
+msgstr "Chmura: {host}, bez maskowania"
+
+#: src/gloxi/where.py
+#, python-brace-format
+msgid "Local model on {host}"
+msgstr "Model lokalny na {host}"

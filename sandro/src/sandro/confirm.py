@@ -199,12 +199,48 @@ def shown(text: str) -> str:
     return "".join(c if c.isprintable() else f"\\u{ord(c):04x}" for c in text)
 
 
+# What the system service words in English when it asks for itself; translated here.
+OWN_QUESTIONS = (
+    "Let AI agents other than Gloxi ask Sandro for access?",
+    "Each program is asked about separately the first time and can only read.",
+    "Let the program «{name}» read the state of this computer (agent access, observer)?",
+    "A program that is not Gloxi asks to use Sandro as an AI agent. It could only read, "
+    "within the folders you allowed, and every call is written to its own journal.",
+)
+
+
+def own_text(text: str) -> str:
+    """The translation of what Sandro words in English for itself. The program's name in
+    the pairing question is not part of the message, so it is cut out and put back."""
+    found = re.fullmatch(
+        r"Let the program «(.*)» read the state of this computer \(agent access, observer\)\?",
+        text,
+        re.S,
+    )
+    if found:
+        return _(OWN_QUESTIONS[2]).format(name=found.group(1))
+    return _(text)
+
+
+def own_question(tool: str) -> bool:
+    """A question Sandro itself asks (turning the door for other agents on), not
+    one a program or Gloxi asks on a person's behalf: its heading must not say Gloxi."""
+    return tool.startswith("org.vilna.sandro.")
+
+
 def render(question: Question) -> str:
+    own = own_question(question.tool)
+    summary = own_text(question.summary) if own else question.summary
+    heading = (
+        _("Sandro asks for your permission") if own else _("Sandro: Gloxi asks for permission")
+    )
     lines = [
         "",
-        f"─── {_('Sandro: Gloxi asks for permission')} ───",
-        f"  {shown(question.summary)}  ({question.level.name})",
-        "  " + _("Gloxi's reason: ") + shown(question.reason),
+        f"─── {heading} ───",
+        f"  {shown(summary)}  ({question.level.name})",
+        "  "
+        + (_("Reason: ") if own_question(question.tool) else _("Gloxi's reason: "))
+        + shown(own_text(question.reason) if own_question(question.tool) else question.reason),
     ]
     lines += [f"    • {shown(readable_resource(r))}" for r in question.resources[:10]]
     if len(question.resources) > 10:

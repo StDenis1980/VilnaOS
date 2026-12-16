@@ -502,3 +502,27 @@ def test_a_quick_warm_up_shows_nothing(monkeypatch):
     controller, view = _controller_with_warmup(0, monkeypatch)
     controller.warm()
     assert "warming" not in view.kinds()
+
+
+class PlaceView(RecordingView):
+    def mark_place(self, place):
+        self.events.append(("place", place))
+
+
+def test_each_answer_says_where_it_is_thought():
+    from gloxi import where
+
+    local, cloud = FakeLlamaServer(), FakeLlamaServer("хмара")
+    view = PlaceView()
+    conv = make_conversation(local, cloud=cloud, policy=RouterPolicy(cloud_allowed=True))
+    ChatController(conv, view, runner=lambda f: f()).submit("привіт")
+    assert ("place", "local") in view.events
+    view = PlaceView()
+    conv = make_conversation(local, cloud=cloud, policy=RouterPolicy(cloud_allowed=True))
+    ChatController(conv, view, runner=lambda f: f()).submit("/cloud поясни")
+    kind = "masked" if conv.router.masks_cloud else "cloud"
+    assert ("place", kind) in view.events
+    assert kind in where.PLACES
+    # the place comes right after the caption, before any word of the answer
+    names = [e[0] for e in view.events]
+    assert names.index("start") < names.index("place") < names.index("piece")

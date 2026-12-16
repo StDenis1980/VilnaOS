@@ -323,7 +323,11 @@ impl<C: Confirmer> Confirmer for NamedConfirmer<C> {
     fn ask(&self, question: &Question, timeout: f64) -> Answer {
         let mut q = question.clone();
         q.summary = format!("Agent «{}»: {}", self.name, q.summary);
-        q.taint_sources.push(format!("agent:{}", self.name));
+        // The session is already tainted by this agent; list it once.
+        let source = format!("agent:{}", self.name);
+        if !q.taint_sources.contains(&source) {
+            q.taint_sources.push(source);
+        }
         self.inner.ask(&q, timeout)
     }
 }
@@ -580,6 +584,16 @@ fn admit(
     Ok((gate, record))
 }
 
+/// What to tell the person when turning the door on did not go through: a
+/// "no" they said is `denied_user`; no window or no answer is not theirs.
+fn refusal_code(answer: Answer) -> &'static str {
+    match answer {
+        Answer::TimedOut => "denied_timeout",
+        Answer::Failed => "denied_error",
+        _ => "denied_user",
+    }
+}
+
 /// The person's methods about agents (their «Дозволи» window).
 pub fn person_method(
     system: &System,
@@ -619,8 +633,12 @@ pub fn person_method(
                     choices: vec![Answer::Once],
                     content: None,
                 };
-                if system.agents.ask(uid, &q, 120.0) != Answer::Once {
-                    return rpc::result(id, json!({"enabled": false, "code": "denied_user"}));
+                let answer = system.agents.ask(uid, &q, 120.0);
+                if answer != Answer::Once {
+                    return rpc::result(
+                        id,
+                        json!({"enabled": false, "code": refusal_code(answer)}),
+                    );
                 }
             }
             state.enabled = on;
@@ -676,6 +694,13 @@ mod tests {
     use std::sync::Mutex;
 
     const USER: &str = "0::/user.slice/user-1000.slice/user@1000.service/app.slice/";
+
+    #[test]
+    fn a_missing_window_is_not_the_persons_no() {
+        assert_eq!(refusal_code(Answer::Deny), "denied_user");
+        assert_eq!(refusal_code(Answer::Failed), "denied_error");
+        assert_eq!(refusal_code(Answer::TimedOut), "denied_timeout");
+    }
 
     #[test]
     fn a_flatpak_app_is_known_by_its_scope() {
@@ -907,6 +932,28 @@ mod tests {
             asked[0].summary
         );
         assert!(asked[0].taint_sources.iter().any(|s| s == "agent:goose"));
+    }
+
+    #[test]
+    fn the_agent_is_listed_once_as_the_source_of_untrusted_content() {
+        let seen = Capture(Mutex::new(Vec::new()));
+        let c = NamedConfirmer {
+            inner: &seen,
+            name: "goose".into(),
+        };
+        let mut q = pairing_question(&Identity {
+            kind: Kind::Native,
+            key: "/usr/bin/x".into(),
+        });
+        q.taint_sources.push("agent:goose".into());
+        c.ask(&q, 1.0);
+        let asked = seen.0.lock().expect("lock");
+        let n = asked[0]
+            .taint_sources
+            .iter()
+            .filter(|s| *s == "agent:goose")
+            .count();
+        assert_eq!(n, 1);
     }
 
     fn system_for(name: &str) -> (System, Person) {
