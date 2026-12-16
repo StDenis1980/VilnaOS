@@ -968,3 +968,9 @@ msgstr "Причина: "
 
 msgid "Sandro asks for your permission"
 msgstr "Sandro питає вашого дозволу"
+
+msgid "Let the program «{name}» read the state of this computer (agent access, observer)?"
+msgstr "Дозволити програмі «{name}» читати стан цього комп’ютера (доступ агента, спостерігач)?"
+
+msgid "A program that is not Gloxi asks to use Sandro as an AI agent. It could only read, within the folders you allowed, and every call is written to its own journal."
+msgstr "Програма, що не є Gloxi, просить користуватися Sandro як ШІ-агент. Вона зможе лише читати в тих теках, які ви дозволили, а кожен її виклик записується в її власний журнал."

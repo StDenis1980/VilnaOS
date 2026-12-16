@@ -25,7 +25,7 @@ import shutil
 import subprocess
 import sys
 
-from sandro.confirm import content_lines, own_question, readable_resource
+from sandro.confirm import content_lines, own_question, own_text, readable_resource
 from sandro.i18n import _
 
 _UNDO_REASON = re.compile(r"Undo action ([A-Za-z0-9_-]{1,64})")
@@ -319,7 +319,12 @@ def main() -> int:
         )
         inner.append(who)
         head = Gtk.Box(spacing=10)
-        title = text(_(str(question.get("summary", ""))), "title-3")
+        title = text(
+            own_text(str(question.get("summary", "")))
+            if own
+            else _(str(question.get("summary", ""))),
+            "title-3",
+        )
         title.set_hexpand(True)
         head.append(title)
         chip = risk_chip(level, risk_label(question))

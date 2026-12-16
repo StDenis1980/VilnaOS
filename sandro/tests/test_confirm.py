@@ -147,3 +147,17 @@ def test_a_question_sandro_asks_for_itself_does_not_say_gloxi_asks():
     own = replace(q(), tool="org.vilna.sandro.agents", operation="enable")
     assert "Gloxi asks" not in render(own)
     assert "Gloxi asks" in render(q())
+
+
+def test_the_pairing_question_is_translated_around_the_program_name():
+    from sandro import i18n
+    from sandro.confirm import own_text
+
+    text = "Let the program «bash» read the state of this computer (agent access, observer)?"
+    i18n.use(["uk"])
+    try:
+        shown = own_text(text)
+    finally:
+        i18n.use([])
+    # Translated, and the name of the program is still the one that was asked about.
+    assert shown != text and "«bash»" in shown

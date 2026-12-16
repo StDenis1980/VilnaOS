@@ -968,3 +968,9 @@ msgstr "Motivo: "
 
 msgid "Sandro asks for your permission"
 msgstr "Sandro chiede il tuo permesso"
+
+msgid "Let the program «{name}» read the state of this computer (agent access, observer)?"
+msgstr "Consentire al programma «{name}» di leggere lo stato di questo computer (accesso agente, osservatore)?"
+
+msgid "A program that is not Gloxi asks to use Sandro as an AI agent. It could only read, within the folders you allowed, and every call is written to its own journal."
+msgstr "Un programma che non è Gloxi chiede di usare Sandro come agente IA. Potrebbe solo leggere, nelle cartelle che hai consentito, e ogni chiamata viene scritta nel suo diario."
