@@ -418,7 +418,16 @@ msgstr ""
 
 #: src/gloxi/cli.py
 #, python-brace-format
+msgid "Key for {name} (shown only now; Gloxi keeps only its hash):"
+msgstr ""
+
+#: src/gloxi/cli.py
+#, python-brace-format
 msgid "No language model answers at {url}, and Gloxi cannot start one here: it will not be able to answer."
+msgstr ""
+
+#: src/gloxi/cli.py
+msgid "No program has a key yet. Make one: gloxi apps add \"VS Code\""
 msgstr ""
 
 #: src/gloxi/cli.py
@@ -502,7 +511,16 @@ msgid "for say: what to read aloud"
 msgstr ""
 
 #: src/gloxi/cli.py
+#, python-brace-format
+msgid "gloxi apps {action}: name the program"
+msgstr ""
+
+#: src/gloxi/cli.py
 msgid "interactive chat (default)"
+msgstr ""
+
+#: src/gloxi/cli.py
+msgid "keys of programs, such as code editors, that may use Gloxi"
 msgstr ""
 
 #: src/gloxi/cli.py
@@ -526,11 +544,34 @@ msgid "start gloxid at login so it is ready (Vilna)"
 msgstr ""
 
 #: src/gloxi/cli.py
+msgid "the program, for example VS Code"
+msgstr ""
+
+#: src/gloxi/cli.py
 msgid "where messages go (default: auto)"
 msgstr ""
 
 #: src/gloxi/cli.py
 msgid "will this computer run the local model well?"
+msgstr ""
+
+#: src/gloxi/cli.py
+#, python-brace-format
+msgid "{name} can no longer use Gloxi."
+msgstr ""
+
+#: src/gloxi/cli.py
+#, python-brace-format
+msgid "{name} has no key."
+msgstr ""
+
+#: src/gloxi/config.py
+msgid "[apps] fim_url must be a server on this computer"
+msgstr ""
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "[apps] port must be a number from 1024 to 65535, got {value}"
 msgstr ""
 
 #: src/gloxi/config.py
@@ -660,6 +701,10 @@ msgstr ""
 
 #: src/gloxi/engine.py
 msgid "Qwen (Alibaba Cloud) on Hugging Face"
+msgstr ""
+
+#: src/gloxi/engine.py
+msgid "ggml-org (llama.cpp) on Hugging Face"
 msgstr ""
 
 #: src/gloxi/engine.py
