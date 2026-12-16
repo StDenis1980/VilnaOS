@@ -1039,16 +1039,6 @@ msgstr ""
 msgid "Cloud on, private data is masked"
 msgstr ""
 
-#: src/gloxi/gui/controller.py
-#, python-brace-format
-msgid "Cloud: {host}, masked"
-msgstr ""
-
-#: src/gloxi/gui/controller.py
-#, python-brace-format
-msgid "Cloud: {host}, not masked"
-msgstr ""
-
 #: src/gloxi/gui/controller.py src/gloxi/gui/remote.py
 msgid "Gloxi"
 msgstr ""
@@ -1081,7 +1071,7 @@ msgstr ""
 msgid "Not downloaded. Without the language model Gloxi cannot answer. It will ask again next time."
 msgstr ""
 
-#: src/gloxi/gui/controller.py src/gloxi/gui/remote.py src/gloxi/gui/switcher.py
+#: src/gloxi/gui/controller.py src/gloxi/gui/remote.py src/gloxi/gui/switcher.py src/gloxi/where.py
 msgid "On this computer"
 msgstr ""
 
@@ -2078,4 +2068,19 @@ msgstr ""
 #: src/gloxi/vpn_intro.py
 #, python-brace-format
 msgid "{name}: not connected"
+msgstr ""
+
+#: src/gloxi/where.py
+#, python-brace-format
+msgid "Cloud: {host}, masked"
+msgstr ""
+
+#: src/gloxi/where.py
+#, python-brace-format
+msgid "Cloud: {host}, not masked"
+msgstr ""
+
+#: src/gloxi/where.py
+#, python-brace-format
+msgid "Local model on {host}"
 msgstr ""

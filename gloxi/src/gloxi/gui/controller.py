@@ -19,7 +19,7 @@ from urllib.parse import urlsplit
 
 import httpx
 
-from gloxi import ai_notice, net_live, upgrade
+from gloxi import ai_notice, net_live, upgrade, where
 from gloxi.backup_intro import BackupIntro, Turn
 from gloxi.bad_answer import BadAnswerTalk, last_exchange
 from gloxi.chat import Conversation
@@ -95,11 +95,14 @@ def show_outcome(view: object, outcome: ToolOutcome) -> None:
 
 
 def route_label(route: Route, masks_cloud: bool) -> str:
-    if route.target == "local":
-        return _("On this computer")
-    if masks_cloud:
-        return _("Cloud: {host}, masked").format(host=route.destination)
-    return _("Cloud: {host}, not masked").format(host=route.destination)
+    return where.label(route, masks_cloud)
+
+
+def mark_place(view: object, place: str) -> None:
+    """Tell a view that draws it where the answer just started is being thought."""
+    draw = getattr(view, "mark_place", None)
+    if callable(draw):
+        draw(place)
 
 
 def cloud_status(conversation: Conversation) -> str:
@@ -238,6 +241,7 @@ class ChatController:
         self.view.show_user_message(text)
         self.view.start_answer(route_label(route, self.conversation.router.masks_cloud))
         mark_answer(self.view, ai_notice.mark(route.target))
+        mark_place(self.view, where.place(route, self.conversation.router.masks_cloud))
         self._first_words(text)
         self.runner(lambda: self._stream(text, route))
         return True

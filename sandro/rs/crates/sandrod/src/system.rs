@@ -570,10 +570,38 @@ fn agent(stream: UnixStream, person: &Person, system: &System) {
     );
 }
 
-/// Is this process in the person's `sandro-agent.service` user unit? The
-/// control group is systemd's record, which the process cannot rewrite.
+/// Is this process in the person's `sandro-agent.service` user unit, and
+/// running Sandro's own program? The control group is systemd's record, which
+/// the process cannot rewrite; the command line must also be the packaged
+/// program (ADR 0038).
 fn in_agent_unit(pid: i32) -> bool {
     std::fs::read_to_string(format!("/proc/{pid}/cgroup")).is_ok_and(|t| cgroup_is_agent_unit(&t))
+        && std::fs::read(format!("/proc/{pid}/cmdline")).is_ok_and(|c| cmdline_is_agent(&c))
+}
+
+/// The packaged session agent (`%{_bindir}/sandro-agent`).
+const AGENT_PROGRAM: &str = "/usr/bin/sandro-agent";
+
+/// `/proc/<pid>/cmdline` (arguments separated by NUL): the packaged script run
+/// directly, or by a Python interpreter with only harmless flags. Anything
+/// that could run other code (`-c`, `-m`, a different script) is refused.
+fn cmdline_is_agent(raw: &[u8]) -> bool {
+    let text = String::from_utf8_lossy(raw);
+    let args: Vec<&str> = text.trim_end_matches('\0').split('\0').collect();
+    let Some((last, head)) = args.split_last() else {
+        return false;
+    };
+    if *last != AGENT_PROGRAM {
+        return false;
+    }
+    let Some((interpreter, flags)) = head.split_first() else {
+        return true;
+    };
+    let name = interpreter.rsplit('/').next().unwrap_or("");
+    name.starts_with("python")
+        && flags
+            .iter()
+            .all(|f| matches!(*f, "-I" | "-s" | "-E" | "-S" | "-u" | "-B" | "-P"))
 }
 
 /// `/proc/<pid>/cgroup` text: the last path component of a cgroup line must be
@@ -915,6 +943,22 @@ mod tests {
             "0::/system.slice/sandro-agent.service\n"
         ));
         assert!(!cgroup_is_agent_unit(""));
+    }
+
+    #[test]
+    fn the_unit_must_run_the_packaged_agent() {
+        let ok = |s: &str| cmdline_is_agent(s.replace(' ', "\0").as_bytes());
+        assert!(ok("/usr/bin/sandro-agent"));
+        assert!(ok("/usr/bin/python3.13 /usr/bin/sandro-agent"));
+        assert!(ok("/usr/bin/python3 -I /usr/bin/sandro-agent"));
+        // Other programs.
+        assert!(!ok("/home/x/evil"));
+        assert!(!ok("/usr/bin/python3 /home/x/evil.py"));
+        assert!(!ok("/usr/bin/python3 -c print(1) /usr/bin/sandro-agent"));
+        assert!(!ok("/usr/bin/python3 -m http.server /usr/bin/sandro-agent"));
+        assert!(!ok("/bin/sh -c /usr/bin/sandro-agent"));
+        assert!(!ok("/usr/bin/sandro-agent --extra"));
+        assert!(!cmdline_is_agent(b""));
     }
 
     #[test]
