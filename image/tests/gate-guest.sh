@@ -20,7 +20,8 @@
 # and the last one is VILNA-GATE-END PASS|FAIL. Nothing leaves the VM except
 # those lines; the host reads them from its own serial log.
 
-set -u
+# Every check below runs inside if/||, so -e only catches a slip in the glue.
+set -euo pipefail
 
 STATE_DIR=/var/lib/vilna-gate
 CONF=$STATE_DIR/gate.conf         # GATE_REPO=, GATE_AUTO=1, GATE_ALLOW_EMPTY=1
@@ -97,6 +98,7 @@ main() {
         ;;
     update)
         if [ -n "${GATE_REPO:-}" ]; then
+            # The test channel is a repository of the VM only, never of an image.
             cat >/etc/zypp/repos.d/vilna-gate-test.repo <<REPO
 [vilna-gate-test]
 name=Vilna test channel (gate)
