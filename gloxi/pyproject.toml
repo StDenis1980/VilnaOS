@@ -14,6 +14,8 @@ dependencies = [
 [project.optional-dependencies]
 # The files tool goes through Sandro; without it Gloxi just chats.
 tools = ["sandro"]
+# Sealing what the person asked Gloxi to remember (ADR 0040).
+memory = ["cryptography>=42"]
 # Voice on this computer (ADR 0015): speech recognition and synthesis. In the
 # Flatpak it is always there; without it Gloxi has no microphone button.
 # marisa-trie reads the Ukrainian stress dictionary, downloaded after a yes.

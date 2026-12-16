@@ -293,6 +293,11 @@ def build_parser() -> argparse.ArgumentParser:
     apps.add_argument(
         "--yes", action="store_true", help="code-model: do not ask before downloading"
     )
+    memory = sub.add_parser(
+        "memory", help=_("what Gloxi remembers about you: list, forget, clear, status")
+    )
+    memory.add_argument("action", choices=("list", "forget", "clear", "status"))
+    memory.add_argument("target", nargs="?", help=_("for forget: the fact number"))
     return parser
 
 
@@ -637,6 +642,10 @@ def main(argv: list[str] | None = None) -> int:
         from gloxi.voice import cli as voice_cli
 
         return voice_cli.main(args.action, args.text, args.lang)
+    if args.command == "memory":
+        from gloxi import memory as memory_store
+
+        return memory_store.cli_main(args.action, args.target)
     if args.command == "apps":
         return _apps(args.action, " ".join(args.name), args.yes)
     try:

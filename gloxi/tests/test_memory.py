@@ -11,6 +11,7 @@ import threading
 from pathlib import Path
 
 import pytest
+from helpers import FakeKeys
 
 from gloxi.memory import (
     KNOWN_HEADER,
@@ -402,25 +403,26 @@ def test_planted_instructions_are_stored_as_data(tmp_path):
 def test_cli_list_forget_and_clear(tmp_path, monkeypatch):
     monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path))
     path = memory_path({"XDG_DATA_HOME": str(tmp_path)})
-    mem = Memory(path, enabled=True)
+    keys = FakeKeys()
+    mem = Memory(path, enabled=True, keystore=keys)
     mem.remember(TEA)
     mem.remember(LIBRARY)
     out, err = io.StringIO(), io.StringIO()
-    assert cli_main("list", out=out, err=err, path=path) == 0
+    assert cli_main("list", out=out, err=err, path=path, keystore=keys) == 0
     assert TEA in out.getvalue() and LIBRARY in out.getvalue()
     out, err = io.StringIO(), io.StringIO()
-    assert cli_main("forget", "1", out=out, err=err, path=path) == 0
-    assert Memory(path).facts() == [LIBRARY]
+    assert cli_main("forget", "1", out=out, err=err, path=path, keystore=keys) == 0
+    assert Memory(path, keystore=keys).facts() == [LIBRARY]
     out, err = io.StringIO(), io.StringIO()
-    assert cli_main("forget", out=out, err=err, path=path) == 2
+    assert cli_main("forget", out=out, err=err, path=path, keystore=keys) == 2
     assert "Usage" in err.getvalue()
     out, err = io.StringIO(), io.StringIO()
-    assert cli_main("forget", "9", out=out, err=err, path=path) == 1
+    assert cli_main("forget", "9", out=out, err=err, path=path, keystore=keys) == 1
     out, err = io.StringIO(), io.StringIO()
-    assert cli_main("clear", out=out, err=err, path=path) == 0
-    assert Memory(path).facts() == []
+    assert cli_main("clear", out=out, err=err, path=path, keystore=keys) == 0
+    assert Memory(path, keystore=keys).facts() == []
     out, err = io.StringIO(), io.StringIO()
-    assert cli_main("list", out=out, err=err, path=path) == 0
+    assert cli_main("list", out=out, err=err, path=path, keystore=keys) == 0
     assert "not been asked" in out.getvalue()
 
 
