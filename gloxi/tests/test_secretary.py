@@ -149,6 +149,7 @@ def test_the_recipe_a_request_starts(text, recipe):
         "Коли зустріч з Мартою в календарі?",  # one event's question: the model searches
         "Which reminders are waiting?",
         "Cancel the reminder",
+        "now put it back as it was",  # "back" alone is no backup word
         "Write a calendar app in Rust " * 30,  # too long to be a request
     ],
 )

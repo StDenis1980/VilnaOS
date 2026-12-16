@@ -205,6 +205,12 @@ def _available(tools: FileTools, tool: str, *operations: str) -> bool:
     return all(tools.function_for(tool, op) for op in operations)
 
 
+def _backup_words(folded: set[str]) -> bool:
+    """A backup word. The bare "back" ("put it back as it was") is not one; "back up" is."""
+    stems = tuple(x for x in _stems(BACKUP_TOOL, "") if x != "back$")
+    return _said(folded, stems) or {"back", "up"} <= folded
+
+
 def detect(tools: FileTools, text: str, state: State | None = None) -> str | None:
     """The recipe a message starts, or None (the model handles it as before).
 
@@ -247,7 +253,7 @@ def detect(tools: FileTools, text: str, state: State | None = None) -> str | Non
         tools, NEWS_TOOL, "news_sources", "news_headlines"
     ):
         return "news"
-    if _said(folded, _stems(BACKUP_TOOL, "")) and _available(tools, BACKUP_TOOL, "status"):
+    if _backup_words(folded) and _available(tools, BACKUP_TOOL, "status"):
         return "backup"
     if (
         _said(folded, _FILE)
@@ -1344,7 +1350,7 @@ class Secretary:
     def _backup(self, text: str, say: dict[str, str]) -> Iterator[str]:
         folded = _folded_words(text)
         if (
-            _said(folded, _stems(BACKUP_TOOL, "run_now"))
+            _said(folded, tuple(x for x in _stems(BACKUP_TOOL, "run_now") if x != "back$"))
             and not _said(folded, _stems(BACKUP_TOOL, "status"))
             and self.tools.function_for(BACKUP_TOOL, "run_now")
         ):
