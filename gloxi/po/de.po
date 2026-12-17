@@ -973,16 +973,6 @@ msgstr "Cloud an, Maskierung aus: Nachrichten werden NICHT maskiert"
 msgid "Cloud on, private data is masked"
 msgstr "Cloud an, private Daten werden maskiert"
 
-#: src/gloxi/gui/controller.py
-#, python-brace-format
-msgid "Cloud: {host}, masked"
-msgstr "Cloud: {host}, maskiert"
-
-#: src/gloxi/gui/controller.py
-#, python-brace-format
-msgid "Cloud: {host}, not masked"
-msgstr "Cloud: {host}, nicht maskiert"
-
 #: src/gloxi/gui/controller.py src/gloxi/gui/remote.py
 msgid "Gloxi"
 msgstr "Gloxi"
@@ -1011,7 +1001,7 @@ msgstr "Lokal"
 msgid "Not downloaded. Without the language model Gloxi cannot answer. It will ask again next time."
 msgstr "Nicht heruntergeladen. Ohne das Sprachmodell kann Gloxi nicht antworten. Beim nächsten Mal fragt es erneut."
 
-#: src/gloxi/gui/controller.py src/gloxi/gui/remote.py src/gloxi/gui/switcher.py
+#: src/gloxi/gui/controller.py src/gloxi/gui/remote.py src/gloxi/gui/switcher.py src/gloxi/where.py
 msgid "On this computer"
 msgstr "Auf diesem Computer"
 
@@ -1370,6 +1360,10 @@ msgstr "Die früheren Nachrichten gehen mit der nächsten in die Cloud."
 #: src/gloxi/gui/window.py
 msgid "The last lines of the chat and the input"
 msgstr "Die letzten Zeilen des Chats und das Eingabefeld"
+
+#: src/gloxi/gui/window.py
+msgid "The owl is waking up… about half a minute more"
+msgstr "Die Eule wacht auf … noch eine halbe Minute 🦉"
 
 #: src/gloxi/gui/window.py
 msgid "Translucent"
@@ -2006,3 +2000,18 @@ msgstr "{name}: verbunden"
 #, python-brace-format
 msgid "{name}: not connected"
 msgstr "{name}: nicht verbunden"
+
+#: src/gloxi/where.py
+#, python-brace-format
+msgid "Cloud: {host}, masked"
+msgstr "Cloud: {host}, maskiert"
+
+#: src/gloxi/where.py
+#, python-brace-format
+msgid "Cloud: {host}, not masked"
+msgstr "Cloud: {host}, nicht maskiert"
+
+#: src/gloxi/where.py
+#, python-brace-format
+msgid "Local model on {host}"
+msgstr "Lokales Modell auf {host}"

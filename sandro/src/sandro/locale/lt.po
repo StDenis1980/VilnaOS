@@ -949,3 +949,37 @@ msgstr "{name} turės vėl jūsų paklausti, prieš ką nors peržiūrėdamas."
 
 msgid "AI agents such as Claude Desktop or Cursor can ask Sandro to look at your files, settings and hardware. They can only look, never change, and Sandro asks you about each one the first time."
 msgstr "DI agentai, pavyzdžiui, Claude Desktop ar Cursor, gali prašyti Sandro pažiūrėti jūsų failus, nustatymus ir aparatinę įrangą. Jie gali tik žiūrėti, niekada keisti, o Sandro apie kiekvieną paklausia pirmą kartą."
+
+# Sandro's own questions
+msgid "Each program is asked about separately the first time and can only read."
+msgstr "Apie kiekvieną programą klausiame atskirai pirmą kartą, ir ji gali tik skaityti."
+
+msgid "Let AI agents other than Gloxi ask Sandro for access?"
+msgstr "Leisti kitiems DI agentams, išskyrus Gloxi, prašyti Sandro prieigos?"
+
+msgid "Not changed: Sandro could not show you its window."
+msgstr "Nepakeista: Sandro negalėjo parodyti savo lango."
+
+msgid "Not changed: there was no answer in time."
+msgstr "Nepakeista: atsakymo laiku nebuvo."
+
+msgid "Reason: "
+msgstr "Priežastis: "
+
+msgid "Sandro asks for your permission"
+msgstr "Sandro prašo jūsų leidimo"
+
+msgid "Let the program «{name}» read the state of this computer (agent access, observer)?"
+msgstr "Leisti programai «{name}» skaityti šio kompiuterio būseną (agento prieiga, stebėtojas)?"
+
+msgid "A program that is not Gloxi asks to use Sandro as an AI agent. It could only read, within the folders you allowed, and every call is written to its own journal."
+msgstr "Programa, kuri nėra Gloxi, prašo naudoti Sandro kaip DI agentą. Ji galėtų tik skaityti jūsų leistuose aplankuose, o kiekvienas jos kreipinys įrašomas į jos atskirą žurnalą."
+
+msgid "Other agents"
+msgstr "Kiti agentai"
+
+msgid "{agent} asked to {what}"
+msgstr "{agent} prašė {what}"
+
+msgid "{agent}: {what}"
+msgstr "{agent}: {what}"

@@ -1,4 +1,11 @@
 -------------------------------------------------------------------
+Wed Dec 16 15:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.43: the extension writes one line to the journal when it is enabled
+  (with the session mode) and one on the login screen saying whether a
+  person was picked and why not, to find out why a login screen asks for a
+  name by hand.
+-------------------------------------------------------------------
 Tue Dec 15 19:40:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.42: the dock's icons stay visible in the light style on black or dark

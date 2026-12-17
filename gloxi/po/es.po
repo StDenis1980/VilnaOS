@@ -973,16 +973,6 @@ msgstr "Nube activada, enmascaramiento desactivado: los mensajes NO se enmascara
 msgid "Cloud on, private data is masked"
 msgstr "Nube activada, los datos privados se enmascaran"
 
-#: src/gloxi/gui/controller.py
-#, python-brace-format
-msgid "Cloud: {host}, masked"
-msgstr "Nube: {host}, enmascarado"
-
-#: src/gloxi/gui/controller.py
-#, python-brace-format
-msgid "Cloud: {host}, not masked"
-msgstr "Nube: {host}, sin enmascarar"
-
 #: src/gloxi/gui/controller.py src/gloxi/gui/remote.py
 msgid "Gloxi"
 msgstr "Gloxi"
@@ -1011,7 +1001,7 @@ msgstr "Local"
 msgid "Not downloaded. Without the language model Gloxi cannot answer. It will ask again next time."
 msgstr "No descargado. Sin el modelo de lenguaje, Gloxi no puede responder. Volverá a preguntar la próxima vez."
 
-#: src/gloxi/gui/controller.py src/gloxi/gui/remote.py src/gloxi/gui/switcher.py
+#: src/gloxi/gui/controller.py src/gloxi/gui/remote.py src/gloxi/gui/switcher.py src/gloxi/where.py
 msgid "On this computer"
 msgstr "En este ordenador"
 
@@ -1370,6 +1360,10 @@ msgstr "Los mensajes anteriores irán a la nube con el siguiente."
 #: src/gloxi/gui/window.py
 msgid "The last lines of the chat and the input"
 msgstr "Las últimas líneas del chat y el campo de texto"
+
+#: src/gloxi/gui/window.py
+msgid "The owl is waking up… about half a minute more"
+msgstr "El búho se está despertando… medio minuto más 🦉"
 
 #: src/gloxi/gui/window.py
 msgid "Translucent"
@@ -2006,3 +2000,18 @@ msgstr "{name}: conectada"
 #, python-brace-format
 msgid "{name}: not connected"
 msgstr "{name}: no conectada"
+
+#: src/gloxi/where.py
+#, python-brace-format
+msgid "Cloud: {host}, masked"
+msgstr "Nube: {host}, enmascarado"
+
+#: src/gloxi/where.py
+#, python-brace-format
+msgid "Cloud: {host}, not masked"
+msgstr "Nube: {host}, sin enmascarar"
+
+#: src/gloxi/where.py
+#, python-brace-format
+msgid "Local model on {host}"
+msgstr "Modelo local en {host}"

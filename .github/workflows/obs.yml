@@ -143,3 +143,15 @@ jobs:
           python3 obs/tools/obs_sync.py upload
           --project "$OBS_PROJECT" --user "$OBS_USER"
           --message "Update from git ${GITHUB_SHA::12}"
+      - name: Upload to the test channel
+        # The test channel of the update gate (image/docs/update-gate.md). Same
+        # sources as above; for now the stable project above is still fed
+        # directly. Runs only when OBS_TEST_PROJECT (a variable) is set.
+        if: vars.OBS_TEST_PROJECT != ''
+        env:
+          OBS_TEST_PROJECT: ${{ vars.OBS_TEST_PROJECT }}
+          OBS_USER: ${{ vars.OBS_USER }}
+        run: >
+          python3 obs/tools/obs_sync.py upload
+          --project "$OBS_TEST_PROJECT" --user "$OBS_USER"
+          --message "Update from git ${GITHUB_SHA::12}"

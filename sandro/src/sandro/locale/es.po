@@ -949,3 +949,37 @@ msgstr "{name} tendrá que preguntarte de nuevo antes de poder mirar nada."
 
 msgid "AI agents such as Claude Desktop or Cursor can ask Sandro to look at your files, settings and hardware. They can only look, never change, and Sandro asks you about each one the first time."
 msgstr "Agentes de IA como Claude Desktop o Cursor pueden pedir a Sandro que mire tus archivos, ajustes y hardware. Solo pueden mirar, nunca cambiar, y Sandro te pregunta por cada uno la primera vez."
+
+# Sandro's own questions
+msgid "Each program is asked about separately the first time and can only read."
+msgstr "Se pregunta por cada programa por separado la primera vez y solo puede leer."
+
+msgid "Let AI agents other than Gloxi ask Sandro for access?"
+msgstr "¿Permitir que otros agentes de IA, aparte de Gloxi, pidan acceso a Sandro?"
+
+msgid "Not changed: Sandro could not show you its window."
+msgstr "Sin cambios: Sandro no pudo mostrarte su ventana."
+
+msgid "Not changed: there was no answer in time."
+msgstr "Sin cambios: no hubo respuesta a tiempo."
+
+msgid "Reason: "
+msgstr "Motivo: "
+
+msgid "Sandro asks for your permission"
+msgstr "Sandro pide tu permiso"
+
+msgid "Let the program «{name}» read the state of this computer (agent access, observer)?"
+msgstr "¿Permitir que el programa «{name}» lea el estado de este ordenador (acceso de agente, observador)?"
+
+msgid "A program that is not Gloxi asks to use Sandro as an AI agent. It could only read, within the folders you allowed, and every call is written to its own journal."
+msgstr "Un programa que no es Gloxi pide usar Sandro como agente de IA. Solo podría leer, dentro de las carpetas que permitiste, y cada llamada se escribe en su propio diario."
+
+msgid "Other agents"
+msgstr "Otros agentes"
+
+msgid "{agent} asked to {what}"
+msgstr "{agent} pidió {what}"
+
+msgid "{agent}: {what}"
+msgstr "{agent}: {what}"

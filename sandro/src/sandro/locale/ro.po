@@ -949,3 +949,37 @@ msgstr "{name} va trebui să te întrebe din nou înainte de a se uita la ceva."
 
 msgid "AI agents such as Claude Desktop or Cursor can ask Sandro to look at your files, settings and hardware. They can only look, never change, and Sandro asks you about each one the first time."
 msgstr "Agenții IA precum Claude Desktop sau Cursor pot cere Sandro să se uite la fișierele, setările și hardware-ul tău. Pot doar să se uite, niciodată să modifice, iar Sandro te întreabă despre fiecare prima dată."
+
+# Sandro's own questions
+msgid "Each program is asked about separately the first time and can only read."
+msgstr "Fiecare program este întrebat separat prima dată și poate doar să citească."
+
+msgid "Let AI agents other than Gloxi ask Sandro for access?"
+msgstr "Permiți altor agenți IA, în afară de Gloxi, să ceară acces la Sandro?"
+
+msgid "Not changed: Sandro could not show you its window."
+msgstr "Nemodificat: Sandro nu ți-a putut arăta fereastra."
+
+msgid "Not changed: there was no answer in time."
+msgstr "Nemodificat: nu a fost niciun răspuns la timp."
+
+msgid "Reason: "
+msgstr "Motiv: "
+
+msgid "Sandro asks for your permission"
+msgstr "Sandro îți cere permisiunea"
+
+msgid "Let the program «{name}» read the state of this computer (agent access, observer)?"
+msgstr "Permiți programului «{name}» să citească starea acestui calculator (acces de agent, observator)?"
+
+msgid "A program that is not Gloxi asks to use Sandro as an AI agent. It could only read, within the folders you allowed, and every call is written to its own journal."
+msgstr "Un program care nu este Gloxi cere să folosească Sandro ca agent IA. Ar putea doar să citească, în dosarele permise de tine, iar fiecare apel este scris în jurnalul lui propriu."
+
+msgid "Other agents"
+msgstr "Alți agenți"
+
+msgid "{agent} asked to {what}"
+msgstr "{agent} a cerut să {what}"
+
+msgid "{agent}: {what}"
+msgstr "{agent}: {what}"

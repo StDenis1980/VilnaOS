@@ -54,6 +54,7 @@ export default class VilnaExtension extends Extension {
         this._loginUser = null;
         this._sessionId = Main.sessionMode.connect('updated', () => this._syncSessionMode());
         this._syncSessionMode();
+        console.log(`Vilna: extension ${this.metadata['version-name']} enabled, session mode ${Main.sessionMode.currentMode}`);
     }
 
     disable() {
