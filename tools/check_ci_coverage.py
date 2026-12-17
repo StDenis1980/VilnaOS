@@ -120,6 +120,30 @@ NOT_A_CHECK: dict[str, str] = {
         "it is a library (Ed25519 signing and verifying), not a check; "
         "tools/test_vilna_ed25519.py tests it against the RFC 8032 vectors in ci.yml"
     ),
+    "tools/agent_action_log.py": (
+        "it reads one agent action log file a person gives it and prints a summary; tools/test_agent_action_log.py tests it in ci.yml"
+    ),
+    "tools/cra_clock.py": (
+        "it prints the CRA reporting deadlines for a date a person gives it; tools/test_cra_clock.py tests it in ci.yml"
+    ),
+    "tools/mcp_matrix.py": (
+        "it builds the MCP client compatibility table from result files a person collected on real clients; tools/test_mcp_matrix.py tests it in ci.yml"
+    ),
+    "tools/privacy_labels.py": (
+        "it prints the privacy labels of a Flatpak manifest a person gives it; tools/test_privacy_labels.py tests it in ci.yml"
+    ),
+    "tools/secretary_cases.py": (
+        "it checks the secretary scenario file against the server schemas on request; CI tests it; tools/test_secretary_cases.py tests it in ci.yml"
+    ),
+    "tools/secureboot_report.py": (
+        "it reads recorded output of mokutil, bootctl and efivars that a person gives it, which a CI runner does not have; tools/test_secureboot_report.py tests it in ci.yml"
+    ),
+    "tools/tinta_compat_table.py": (
+        "it builds the Tinta format table from JSON results a person collected; tools/test_tinta_compat_table.py tests it in ci.yml"
+    ),
+    "tools/translation_review.py": (
+        "it keeps the ledger of native-speaker review and is off unless VILNA_TRANSLATION_REVIEW=1; tools/test_translation_review.py tests it in ci.yml"
+    ),
     "tools/vilna_compliance.py": (
         "it reports the state of the computer it runs on (disk, boot, firewall, ports), which "
         "a CI runner does not represent; tools/test_vilna_compliance.py tests every check on "
