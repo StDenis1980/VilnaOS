@@ -50,7 +50,7 @@ BRIDGE="$PWD/target/debug/vilna-agent-bridge" COMPAT_RESULTS_DIR=/tmp/compat-res
   /tmp/compat/bin/python -m pytest compat -q
 ```
 
-Із `COMPAT_RESULTS_DIR` у теку лягає JSON з полями `client`, `client_version`, `server`, `server_version`, `scenario`, `result` (`pass|fail|skip`), `reason`, `date`: вхід для збирача матриці (`tools/mcp_matrix.py`, D183). Щоночі `.github/workflows/agent-compat.yml` ганяє ті самі тести з найновішим SDK і кладе результати артефактом на 30 діб. У кожному PR (`ci.yml`, задача `mcp-agent-compat`) SDK закріплено на версії з `compat/requirements.txt`.
+Із `COMPAT_RESULTS_DIR` у теку лягає JSON з полями `client`, `client_version`, `server`, `server_version`, `scenario`, `result` (`pass|fail|skip`), `reason`, `date`: вхід для збирача матриці (`tools/mcp_matrix.py`; формат записів звірено з його схемою, клієнт названо «stdio»). Щоночі `.github/workflows/agent-compat.yml` ганяє ті самі тести з найновішим SDK і кладе результати артефактом на 30 діб. У кожному PR (`ci.yml`, задача `mcp-agent-compat`) SDK закріплено на версії з `compat/requirements.txt`.
 
 ## Що ще не вирішено
 

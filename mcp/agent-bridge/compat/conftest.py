@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """With ``COMPAT_RESULTS_DIR`` set, write what each scenario did as JSON for the
-compatibility matrix (client, client_version, server_version, scenario, result, reason, date).
+compatibility matrix (the record of tools/mcp_matrix.py: client "stdio" is its generic stdio client).
 Without it, nothing is written."""
 
 from __future__ import annotations
@@ -29,7 +29,7 @@ def pytest_runtest_makereport(item, call):
     if report.when == "call" or (report.when == "setup" and report.skipped):
         result = "pass" if report.passed else "skip" if report.skipped else "fail"
         reason = "" if report.passed else str(report.longrepr)[-300:]
-        RESULTS.append({"scenario": item.name, "result": result, "reason": reason})
+        RESULTS.append({"scenario": item.name[:80], "result": result, "reason": reason})
 
 
 def pytest_sessionfinish(session, exitstatus):
@@ -44,8 +44,8 @@ def pytest_sessionfinish(session, exitstatus):
         server = "unknown"
     today = datetime.date.today().isoformat()
     rows = [
-        {"client": "mcp-python-sdk", "client_version": metadata.version("mcp"),
-         "server": "vilna-agent-bridge", "server_version": server, "date": today, **r}
+        {"client": "stdio", "client_version": "mcp-python-sdk " + metadata.version("mcp"),
+         "server": "bridge", "server_version": server, "date": today, **r}
         for r in RESULTS
     ]
     Path(out).mkdir(parents=True, exist_ok=True)
