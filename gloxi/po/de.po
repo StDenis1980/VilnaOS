@@ -426,8 +426,17 @@ msgstr ""
 
 #: src/gloxi/cli.py
 #, python-brace-format
+msgid "Key for {name} (shown only now; Gloxi keeps only its hash):"
+msgstr "Schlüssel für {name} (wird nur jetzt angezeigt; Gloxi speichert nur seinen Hash):"
+
+#: src/gloxi/cli.py
+#, python-brace-format
 msgid "No language model answers at {url}, and Gloxi cannot start one here: it will not be able to answer."
 msgstr "Unter {url} antwortet kein Sprachmodell, und Gloxi kann hier keins starten: Gloxi wird nicht antworten können."
+
+#: src/gloxi/cli.py
+msgid "No program has a key yet. Make one: gloxi apps add \"VS Code\""
+msgstr "Noch kein Programm hat einen Schlüssel. Erstelle einen: gloxi apps add \"VS Code\""
 
 #: src/gloxi/cli.py
 msgid "Not downloaded. Gloxi will ask again next time."
@@ -510,8 +519,17 @@ msgid "for say: what to read aloud"
 msgstr "für say: was vorgelesen werden soll"
 
 #: src/gloxi/cli.py
+#, python-brace-format
+msgid "gloxi apps {action}: name the program"
+msgstr "gloxi apps {action}: nenne das Programm"
+
+#: src/gloxi/cli.py
 msgid "interactive chat (default)"
 msgstr "Unterhaltung (Standard)"
+
+#: src/gloxi/cli.py
+msgid "keys of programs, such as code editors, that may use Gloxi"
+msgstr "Schlüssel für Programme wie Code-Editoren, die Gloxi nutzen dürfen"
 
 #: src/gloxi/cli.py
 msgid "language code (uk, en, es, pl, de, fr, it, ro, cs, lt)"
@@ -534,12 +552,35 @@ msgid "start gloxid at login so it is ready (Vilna)"
 msgstr "gloxid bei der Anmeldung starten, damit es bereit ist (Vilna)"
 
 #: src/gloxi/cli.py
+msgid "the program, for example VS Code"
+msgstr "das Programm, zum Beispiel VS Code"
+
+#: src/gloxi/cli.py
 msgid "where messages go (default: auto)"
 msgstr "wohin Nachrichten gehen (Standard: auto)"
 
 #: src/gloxi/cli.py
 msgid "will this computer run the local model well?"
 msgstr "Läuft das lokale Modell gut auf diesem Computer?"
+
+#: src/gloxi/cli.py
+#, python-brace-format
+msgid "{name} can no longer use Gloxi."
+msgstr "{name} kann Gloxi nicht mehr nutzen."
+
+#: src/gloxi/cli.py
+#, python-brace-format
+msgid "{name} has no key."
+msgstr "{name} hat keinen Schlüssel."
+
+#: src/gloxi/config.py
+msgid "[apps] fim_url must be a server on this computer"
+msgstr "[apps] fim_url muss ein Server auf diesem Computer sein"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "[apps] port must be a number from 1024 to 65535, got {value}"
+msgstr "[apps] port muss eine Zahl von 1024 bis 65535 sein, nicht {value}"
 
 #: src/gloxi/config.py
 msgid "[cloud] needs a model name"
@@ -669,6 +710,10 @@ msgstr "Mistral AI auf Hugging Face"
 #: src/gloxi/engine.py
 msgid "Qwen (Alibaba Cloud) on Hugging Face"
 msgstr "Qwen (Alibaba Cloud) auf Hugging Face"
+
+#: src/gloxi/engine.py
+msgid "ggml-org (llama.cpp) on Hugging Face"
+msgstr "ggml-org (llama.cpp) auf Hugging Face"
 
 #: src/gloxi/engine.py
 msgid "the model"
@@ -928,16 +973,6 @@ msgstr "Cloud an, Maskierung aus: Nachrichten werden NICHT maskiert"
 msgid "Cloud on, private data is masked"
 msgstr "Cloud an, private Daten werden maskiert"
 
-#: src/gloxi/gui/controller.py
-#, python-brace-format
-msgid "Cloud: {host}, masked"
-msgstr "Cloud: {host}, maskiert"
-
-#: src/gloxi/gui/controller.py
-#, python-brace-format
-msgid "Cloud: {host}, not masked"
-msgstr "Cloud: {host}, nicht maskiert"
-
 #: src/gloxi/gui/controller.py src/gloxi/gui/remote.py
 msgid "Gloxi"
 msgstr "Gloxi"
@@ -966,7 +1001,7 @@ msgstr "Lokal"
 msgid "Not downloaded. Without the language model Gloxi cannot answer. It will ask again next time."
 msgstr "Nicht heruntergeladen. Ohne das Sprachmodell kann Gloxi nicht antworten. Beim nächsten Mal fragt es erneut."
 
-#: src/gloxi/gui/controller.py src/gloxi/gui/remote.py src/gloxi/gui/switcher.py
+#: src/gloxi/gui/controller.py src/gloxi/gui/remote.py src/gloxi/gui/switcher.py src/gloxi/where.py
 msgid "On this computer"
 msgstr "Auf diesem Computer"
 
@@ -1325,6 +1360,10 @@ msgstr "Die früheren Nachrichten gehen mit der nächsten in die Cloud."
 #: src/gloxi/gui/window.py
 msgid "The last lines of the chat and the input"
 msgstr "Die letzten Zeilen des Chats und das Eingabefeld"
+
+#: src/gloxi/gui/window.py
+msgid "The owl is waking up… about half a minute more"
+msgstr "Die Eule wacht auf … noch eine halbe Minute 🦉"
 
 #: src/gloxi/gui/window.py
 msgid "Translucent"
@@ -1961,3 +2000,18 @@ msgstr "{name}: verbunden"
 #, python-brace-format
 msgid "{name}: not connected"
 msgstr "{name}: nicht verbunden"
+
+#: src/gloxi/where.py
+#, python-brace-format
+msgid "Cloud: {host}, masked"
+msgstr "Cloud: {host}, maskiert"
+
+#: src/gloxi/where.py
+#, python-brace-format
+msgid "Cloud: {host}, not masked"
+msgstr "Cloud: {host}, nicht maskiert"
+
+#: src/gloxi/where.py
+#, python-brace-format
+msgid "Local model on {host}"
+msgstr "Lokales Modell auf {host}"

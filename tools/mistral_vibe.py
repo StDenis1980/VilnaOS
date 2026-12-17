@@ -115,7 +115,7 @@ def render(version: str, sources: list[dict[str, str]]) -> str:
         "name: mistral-vibe",
         "buildsystem: simple",
         "build-commands:",
-        "  - pip3 install --no-index --no-build-isolation --find-links=\"file://${PWD}\""
+        "  - pip3 install --no-index --no-build-isolation --find-links=\"file://${PWD}\" --ignore-installed"
         f" --prefix=${{FLATPAK_DEST}} {PACKAGE}=={version}",
         "sources:",
     ]

@@ -145,9 +145,11 @@ def should_say_disabled(
     return any(_covers(wanted, name) for name in hidden_names)
 
 
-def disabled_says() -> str:
-    """The fixed refusal, in the interface language."""
-    return _(DISABLED_SAYS)
+def disabled_says(lang: str | None = None) -> str:
+    """The fixed refusal, in ``lang`` (the language of the question) or the interface language."""
+    from gloxi import live_data
+
+    return live_data.translate(DISABLED_SAYS, lang)
 
 
 def settings_text(mode: str, source: str = "default", *, env_overrides: bool = False) -> str:

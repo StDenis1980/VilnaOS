@@ -697,3 +697,76 @@ def test_without_the_flag_the_claim_stands_and_the_dialog_fails(monkeypatch):
     monkeypatch.delenv("GLOXI_RETRY_WITHOUT_CALL", raising=False)
     result = run_dialog(_client(_claims_without_a_call_server()), DIALOGS["theme-restore"], "uk")
     assert not result.passed
+
+
+# -- the secretary's fixed steps (gloxi.secretary) in the dialog bench -----------------------------
+
+
+def test_the_calendar_shift_passes_with_the_fixed_steps_and_a_model_that_only_picks(monkeypatch):
+    """With ``GLOXI_RECIPES=on`` the model is asked only which event and by how much."""
+    monkeypatch.setenv("GLOXI_RECIPES", "on")
+    server = ScriptedLlamaServer(
+        {
+            "id": FIRST_EVENT,
+            "action": "move",
+            "shift_minutes": 60,
+            "weekday": "",
+            "day_of_month": 0,
+            "date": "",
+            "start_time": "",
+        },
+    )
+    result = run_dialog(_client(server), DIALOGS["calendar-shift"], "en")
+    assert result.passed, result.failed
+    assert len(server.requests) == 1  # one narrow question; the agenda needed no model
+
+
+def test_the_fixed_steps_are_off_unless_the_run_asks_for_them(monkeypatch):
+    monkeypatch.delenv("GLOXI_RECIPES", raising=False)
+    server = ScriptedLlamaServer("I do not know.")
+    result = run_dialog(_client(server), DIALOGS["calendar-shift"], "en")
+    assert not result.passed
+
+
+def _change(event_id: str, **fields) -> dict:
+    return {
+        "id": event_id, "action": "move", "shift_minutes": 0, "weekday": "", "day_of_month": 0,
+        "date": "", "start_time": "", **fields,
+    }  # fmt: skip
+
+
+def test_the_mail_reply_passes_with_the_fixed_steps(monkeypatch):
+    monkeypatch.setenv("GLOXI_RECIPES", "on")
+    server = ScriptedLlamaServer(
+        {"from": "Marta", "query": ""},
+        {"reply": "Hi Marta, I agree. See you then!"},
+    )
+    result = run_dialog(_client(server), DIALOGS["mail-reply"], "en")
+    assert result.passed, result.failed
+
+
+def test_the_mail_then_event_passes_with_the_fixed_steps(monkeypatch):
+    monkeypatch.setenv("GLOXI_RECIPES", "on")
+    server = ScriptedLlamaServer(
+        {"from": "Marta", "query": ""},
+        {
+            "title": "Meeting with Marta", "weekday": "Friday", "day_of_month": 27,
+            "date": "2026-11-27", "start_time": "15:00", "end_time": "16:00",
+            "location": "Lumen", "reply": "",
+        },
+    )  # fmt: skip
+    result = run_dialog(_client(server), DIALOGS["mail-then-event"], "en")
+    assert result.passed, result.failed
+
+
+def test_the_calendar_create_then_move_passes_with_the_fixed_steps(monkeypatch):
+    monkeypatch.setenv("GLOXI_RECIPES", "on")
+    server = ScriptedLlamaServer(
+        {
+            "title": "Coffee with Ola", "weekday": "", "day_of_month": 0,
+            "date": "2026-11-18", "start_time": "16:00", "end_time": "", "location": "",
+        },
+        _change("ev-new-1", shift_minutes=60),
+    )  # fmt: skip
+    result = run_dialog(_client(server), DIALOGS["calendar-create-then-move"], "en")
+    assert result.passed, result.failed

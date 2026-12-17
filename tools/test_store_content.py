@@ -10,6 +10,7 @@ from __future__ import annotations
 import copy
 import datetime as dt
 import json
+import re
 import sys
 import tempfile
 import unittest
@@ -192,6 +193,11 @@ class Texts(Base):
         self.assertIn("«verified-author»", out)
         self.assertIn("«unofficial»", out)
 
+    def test_nonfree_mark_only_for_apps_outside_the_picks(self) -> None:
+        self.assertEqual(self.text_errors([self.text(trust=["nonfree"])]), "")
+        self.assertIn("«nonfree»", self.text_errors([self.text("org.blender.Blender", ["nonfree"])]))
+        self.assertIn("«nonfree»", self.text_errors([self.text(trust=["free", "nonfree"])]))
+
     def test_no_text_for_a_hidden_app(self) -> None:
         self.assertIn("hidden", self.text_errors([self.text()], ["org.example.App"]))
 
@@ -355,6 +361,30 @@ def _toml(data: dict) -> str:
         out.append("[section.title]")
         out += [f"{json.dumps(k)} = {val(v)}" for k, v in s["title"].items()]
     return "\n".join(out) + "\n"
+
+
+class PrivacyMarksWiring(unittest.TestCase):
+    """The privacy marks of the app page (ADR 0037 point 12, issue #618)."""
+
+    def test_package_ships_and_tests_the_rules(self) -> None:
+        spec = (GS_DIR / "gnome-software.spec").read_text(encoding="utf-8")
+        for name in ("vilna-privacy.c", "vilna-privacy.h", "vilna-privacy-test.c"):
+            self.assertTrue((GS_DIR / name).is_file(), name)
+            self.assertIn(name, spec)
+        self.assertIn("./vilna-privacy-test", spec)
+
+    def test_every_rule_has_both_languages(self) -> None:
+        text = (GS_DIR / "vilna-privacy.c").read_text(encoding="utf-8")
+        rules = re.findall(r'\{ "([a-z-]+)", VILNA_PRIVACY_\w+,\s*"([^"]+)",\s*"([^"]+)" \}', text)
+        self.assertGreaterEqual(len(rules), 15)
+        for rule_id, uk, en in rules:
+            self.assertNotEqual(uk, en, rule_id)
+            self.assertRegex(uk, r"[а-яіїєґ]", rule_id)
+
+    def test_page_patch_puts_the_marks_above_the_texts(self) -> None:
+        source = (GS_DIR / "vilna-store-sections.py").read_text(encoding="utf-8")
+        self.assertIn("vilna_showcase_privacy (self->app)", source)
+        self.assertIn("'vilna-privacy.c'", source)
 
 
 if __name__ == "__main__":

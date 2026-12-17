@@ -413,12 +413,14 @@ def test_main_measures_a_request_over_the_cases_it_is_given(tmp_path):
     assert "A whole request over 30 messages" in (tmp_path / "r.md").read_text(encoding="utf-8")
 
 
+@needs_checkout
 @pytest.mark.parametrize("argv", [["--speed", "0"], ["--speed", "-4"]])
 def test_main_refuses_a_bad_speed(argv, capsys):
     assert size.main([*argv, "--no-pick"]) == 1
     assert "speed" in capsys.readouterr().err
 
 
+@needs_checkout
 def test_main_refuses_a_cases_file_that_is_not_cases(tmp_path, capsys):
     bad = tmp_path / "cases.toml"
     bad.write_text("not = 'cases'\n", encoding="utf-8")
@@ -426,6 +428,7 @@ def test_main_refuses_a_cases_file_that_is_not_cases(tmp_path, capsys):
     assert "cases" in capsys.readouterr().err
 
 
+@needs_checkout
 def test_main_refuses_a_missing_cases_file(tmp_path, capsys):
     assert size.main(["--cases", str(tmp_path / "gone.toml")]) == 1
     assert "cases" in capsys.readouterr().err

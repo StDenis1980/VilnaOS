@@ -115,6 +115,12 @@ def retry_without_call(env: dict[str, str] | None = None) -> bool:
     return env.get("GLOXI_RETRY_WITHOUT_CALL", "").lower() in ("1", "true", "on")
 
 
+def recipes_enabled(env: dict[str, str] | None = None) -> bool:
+    """``GLOXI_RECIPES`` for a run, as ``[tools] recipes`` for a person (off unless set)."""
+    env = os.environ if env is None else env
+    return env.get("GLOXI_RECIPES", "").strip().lower() in ("1", "true", "yes", "on")
+
+
 def load_tasks(path: Path | str | None = None) -> list[Task]:
     """A tasks file, or a built-in set by name (``BUILTIN_SETS``)."""
     name = "default" if path is None else str(path)
@@ -336,6 +342,20 @@ def _json_object(text: str) -> dict | None:
     return value if isinstance(value, dict) else None
 
 
+# Forms Ukrainian does not have, or Russian calques the model likes (issue #548, Denys: there is
+# no word "надача", write "надання інформації"). Every Ukrainian answer is checked against them.
+BANNED_UK = (
+    "надач",
+    "включаюч",
+    "приймати участь",
+    "приймають участь",
+    "на протязі",
+    "являється",
+    "являються",
+    "відносно того",
+)
+
+
 def run_checks(answer: str, checks: dict) -> list[str]:
     """Names of the checks that failed (empty list: the answer passed)."""
     low = answer.lower()
@@ -343,6 +363,8 @@ def run_checks(answer: str, checks: dict) -> list[str]:
     lang = checks.get("lang")
     if lang is not None and not _lang_ok(answer, lang):
         failed.append("lang")
+    if lang == "uk" and any(f in low for f in BANNED_UK):
+        failed.append("banned_uk")
     if "contains_any" in checks and not any(s.lower() in low for s in checks["contains_any"]):
         failed.append("contains_any")
     if "contains_all" in checks and not all(s.lower() in low for s in checks["contains_all"]):

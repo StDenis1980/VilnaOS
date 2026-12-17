@@ -52,6 +52,8 @@ Recommends:     vilna-mcp-mail
 # Desktop, app permissions of the portals and other apps' windows (ADR 0031).
 Recommends:     vilna-mcp-desktop
 Recommends:     vilna-mcp-apps
+# The door for outside AI agents (ADR 0038); off until the person turns it on.
+Recommends:     vilna-agent-bridge
 # Mitos snapshots of people's homes and the system's saved states (ADR 0026).
 Recommends:     snapper
 Recommends:     transactional-update
@@ -187,6 +189,10 @@ install -Dm0644 systemd/sandro.sysusers %{buildroot}%{_sysusersdir}/sandro.conf
 install -Dm0644 selinux/sandro.cil %{buildroot}%{_datadir}/selinux/packages/sandro/sandro.cil
 install -Dm0644 systemd/system.toml %{buildroot}%{_sysconfdir}/sandro/system.toml
 install -Dm0644 systemd/sandro-agent.service %{buildroot}%{_userunitdir}/sandro-agent.service
+# On in every graphical session, whatever the order in which packages and presets
+# were installed (a unit that was "disabled; preset: enabled" gave no windows).
+mkdir -p %{buildroot}%{_userunitdir}/graphical-session.target.wants
+ln -s ../sandro-agent.service %{buildroot}%{_userunitdir}/graphical-session.target.wants/sandro-agent.service
 # The «Дозволи» window (sandro-permissions) in the app grid.
 install -Dm0644 data/io.github.stdenis1980.VilnaPermissions.desktop %{buildroot}%{_datadir}/applications/io.github.stdenis1980.VilnaPermissions.desktop
 install -Dm0644 data/vilna-permissions.svg %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/vilna-permissions.svg
@@ -294,6 +300,8 @@ fi
 %{_bindir}/sandro-dialog
 %{_bindir}/sandro-permissions
 %{_userunitdir}/sandro-agent.service
+%dir %{_userunitdir}/graphical-session.target.wants
+%{_userunitdir}/graphical-session.target.wants/sandro-agent.service
 %{_datadir}/applications/io.github.stdenis1980.VilnaPermissions.desktop
 %{_datadir}/icons/hicolor/scalable/apps/vilna-permissions.svg
 %{_datadir}/icons/hicolor/symbolic/apps/vilna-permissions-symbolic.svg

@@ -952,6 +952,38 @@ hardware_services = [
   "zerbitzu", "hautsi", "akats", "huts", "dabil",
   "servico", "avariado", "falha", "erro", "falhou",
 ]
+hardware_doctor = [
+  "діагностик", "діагноз", "звіт",
+  "diagnos", "report", "diagnostic",
+  "informe", "diagnostico",
+  "diagnoz", "raport", "sprawozd",
+  "bericht", "diagnose",
+  "rapport", "diagnostic",
+  "rapporto", "diagnosi",
+  "raport", "diagnostic",
+  "zprav", "diagnostik",
+  "ataskait", "diagnostika",
+  "informe", "diagnostic",
+  "informe", "diagnostico",
+  "txosten", "diagnostiko",
+  "relatorio", "diagnostico",
+]
+hardware_now = [
+  "навантаж", "гальмує", "процесор", "їсть", "найбільше",
+  "cpu$", "workload", "hogging", "slowing", "processor",
+  "carga", "consume", "ralentiza", "ocupa", "procesador",
+  "obciaz", "zuzywa", "spowalnia", "zajmuje", "zjada",
+  "auslastung", "belastet", "bremst", "frisst", "verbraucht",
+  "charge$", "consomme", "ralentit", "occupe", "processeur",
+  "carico", "consuma", "rallenta", "occupa", "processore",
+  "incarcarea", "consuma", "incetineste", "ocupa", "procesor",
+  "zatez", "zere", "zpomaluje", "vytezuje", "procesor",
+  "apkrov", "naudoja", "letina", "uzima", "procesor",
+  "carrega", "consumeix", "alenteix", "ocupa", "processador",
+  "carga", "consome", "ralentiza", "ocupa", "procesador",
+  "karga", "kontsumitzen", "moteltzen", "okupatzen", "prozesadore",
+  "carga", "consome", "abranda", "ocupa", "processador",
+]
 
 # VPN (ADR 0027): connect and disconnect a VPN that is set up already
 # (alpha item 44). The kill switch and DNS operations are chosen by the program
@@ -1031,6 +1063,7 @@ words = [
   "нагад",
   "remind",
   "record",
+  "recuerd",
   "przypomn",
   "erinner",
   "rappel",
