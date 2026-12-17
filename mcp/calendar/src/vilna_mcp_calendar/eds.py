@@ -19,7 +19,10 @@ import gi
 
 gi.require_version("EDataServer", "1.2")
 gi.require_version("ECal", "2.0")
-gi.require_version("ICalGLib", "3.0")
+try:  # Tumbleweed ships libical 4 (ICalGLib 4.0); older systems and the runtime 3.0
+    gi.require_version("ICalGLib", "4.0")
+except ValueError:
+    gi.require_version("ICalGLib", "3.0")
 from gi.repository import ECal, EDataServer, GLib, ICalGLib  # noqa: E402
 
 from vilna_mcp_calendar.calendar import (  # noqa: E402
