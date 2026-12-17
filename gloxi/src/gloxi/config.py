@@ -37,7 +37,7 @@ environment variables. The config file lives at
     action_log = false           # "what did you do" and "undo that" from Gloxi's own list; off
     morning_digest = false       # "what is on today": events, backups, health; off until measured
     why_flow = false             # "why does it not work": services, health, backups; off
-    recipes = false              # fixed steps: rollback, copy, install, calendar, reminders; off
+    recipes = true               # fixed steps: calendar, mail, reminders, volume, ...; off = false
     speedtest = false            # offer mcp/speedtest (speed of the internet, with consent); off
     weather = false              # offer mcp/weather (D124); off until measured
 
@@ -223,8 +223,8 @@ class Settings:
     tools_morning_digest: bool = False
     # "Why does it not work" from failed services, health, backups (gloxi.why_flow). Off by default.
     tools_why_flow: bool = False
-    # Frequent requests as fixed steps (gloxi.recipes, gloxi.secretary). Off until measured.
-    tools_recipes: bool = False
+    # Frequent requests as fixed steps (gloxi.recipes, gloxi.secretary). On since 0.3.
+    tools_recipes: bool = True
     # Gloxi's own list of changes: "what did you do", "undo" (gloxi.actionlog). Off until measured.
     tools_action_log: bool = False
     # Gloxi for other programs (gloxi.endpoint, ADR 0016): off until the person turns it on.
@@ -385,7 +385,7 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
             _get(env, "GLOXI_MORNING_DIGEST", tools, "morning_digest", False)
         ),
         tools_why_flow=_flag(_get(env, "GLOXI_WHY_FLOW", tools, "why_flow", False)),
-        tools_recipes=_flag(_get(env, "GLOXI_RECIPES", tools, "recipes", False)),
+        tools_recipes=_flag(_get(env, "GLOXI_RECIPES", tools, "recipes", True)),
         tools_action_log=_flag(_get(env, "GLOXI_ACTION_LOG", tools, "action_log", False)),
         tools_speedtest=_flag(_get(env, "GLOXI_SPEEDTEST", tools, "speedtest", False)),
         apps_enabled=_flag(_get(env, "GLOXI_APPS", apps, "enabled", False)),
