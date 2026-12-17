@@ -289,6 +289,24 @@ def test_a_document_over_the_limit_is_refused_before_anything_is_changed():
     assert "execute" not in fake.operations() and not fake.saved
 
 
+def test_a_paragraph_whose_numbers_changed_stays_as_it_was_and_is_counted():
+    fake, tools = make(["Meet on 3 March at 10:30.", "Plain words."])
+
+    def lossy(text, language, **kw):
+        return "Nos vemos el 4 de marzo." if "March" in text else "Palabras."
+
+    answer = said(flow(tools, translate=lossy), "Translate report.docx into Spanish")
+    assert next(iter(fake.saved.values())) == ["Meet on 3 March at 10:30.", "Palabras."]
+    assert "1 of them because the numbers" in answer
+
+
+def test_a_rewrite_that_invents_a_number_is_not_used():
+    fake, tools = make(["We pay 10 euros.", "Be kind."])
+    model = Model("We pay 12 euros.", "Be nice.")
+    said(flow(tools, model), "Rewrite notes.txt")
+    assert next(iter(fake.saved.values())) == ["We pay 10 euros.", "Be nice."]
+
+
 # -- what stands in the way ------------------------------------------------------
 
 

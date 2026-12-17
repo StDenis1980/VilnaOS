@@ -803,6 +803,11 @@ msgstr "řekli jste ne, jak jste chtěli."
 
 #: src/gloxi/document_flow.py
 #, python-brace-format
+msgid "{n} of them because the numbers in the new text did not match the old ones."
+msgstr "{n} z nich proto, že čísla v novém textu nesouhlasila se starými."
+
+#: src/gloxi/document_flow.py
+#, python-brace-format
 msgid "{n} paragraphs stay as they were: too long, or the model gave no usable text."
 msgstr "Odstavců, které zůstaly, jak byly: {n}. Jsou příliš dlouhé, nebo model nedal použitelný text."
 

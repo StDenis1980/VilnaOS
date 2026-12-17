@@ -41,6 +41,7 @@ from gloxi.tools import (
     _has,
     plain_line,
 )
+from gloxi.translate_madlad import numbers_kept
 
 TEXTO_TOOL = "io.github.stdenis1980.tintatexto"
 
@@ -49,8 +50,10 @@ Translate = Callable[[str, str], str]
 
 # Limits that keep one request inside what the local model and its context can do.
 MAX_SUMMARY_CHARS = 12_000
-MAX_PARAGRAPHS = 200
-MAX_REWRITE_CHARS = 40_000
+# Measured on the laptop (17.12.2026): 14 to 21 s a paragraph with the 4B chat model, so 50
+# paragraphs are 12 to 18 minutes. More is refused until the translation model is measured.
+MAX_PARAGRAPHS = 50
+MAX_REWRITE_CHARS = 20_000
 MAX_PARAGRAPH_CHARS = 3_000
 MAX_INSTRUCTION = 300
 MAX_SUMMARY_ANSWER = 3_000
@@ -261,6 +264,7 @@ class DocumentFlow:
         self.user_turn = user_turn
         self.on_tool = on_tool
         self.ui_lang = ui_lang
+        self.numbers_lost = 0
 
     # -- calls through Sandro ------------------------------------------------------
 
@@ -389,6 +393,7 @@ class DocumentFlow:
         translating = request.action == "translate"
         new: dict[int, str] = {}
         kept = 0
+        self.numbers_lost = 0
         for block in todo:
             done = (
                 self._new_text(request, block.text, said)
@@ -460,6 +465,10 @@ class DocumentFlow:
             yield " " + _(
                 "{n} paragraphs stay as they were: too long, or the model gave no usable text."
             ).format(n=kept)
+        if self.numbers_lost:
+            yield " " + _(
+                "{n} of them because the numbers in the new text did not match the old ones."
+            ).format(n=self.numbers_lost)
         yield " " + _("The text was handled by the model on this computer; nothing left it.")
 
     def _new_text(self, request: Request, text: str, said: str) -> str | None:
@@ -470,7 +479,7 @@ class DocumentFlow:
                 done = plain_text(self.translate(text, request.target))
             except (ModelError, ValueError, OSError, MemoryError):
                 return None
-            return done or None
+            return self._same_numbers(text, done)
         messages: list[Message] = [
             {
                 "role": "system",
@@ -494,7 +503,18 @@ class DocumentFlow:
         # A runaway answer is not a rewrite of one paragraph.
         if not done or len(done) > 3 * len(text) + 200:
             return None
-        return " ".join(done.split("\n")) if "\n" in done else done
+        done = " ".join(done.split("\n")) if "\n" in done else done
+        return self._same_numbers(text, done)
+
+    def _same_numbers(self, source: str, answer: str) -> str | None:
+        """The answer, unless a number of the source is lost or a new one is made up: such a
+        paragraph stays as it was (the 4B model did this in 3 paragraphs of 100)."""
+        if not answer:
+            return None
+        if not numbers_kept(source, answer):
+            self.numbers_lost += 1
+            return None
+        return answer
 
     @staticmethod
     def _output_path(path: Path, request: Request) -> Path:

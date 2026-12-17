@@ -803,6 +803,11 @@ msgstr "usted dijo que no, como quería."
 
 #: src/gloxi/document_flow.py
 #, python-brace-format
+msgid "{n} of them because the numbers in the new text did not match the old ones."
+msgstr "{n} de ellos porque los números del texto nuevo no coincidían con los del antiguo."
+
+#: src/gloxi/document_flow.py
+#, python-brace-format
 msgid "{n} paragraphs stay as they were: too long, or the model gave no usable text."
 msgstr "{n} párrafos quedan como estaban: son demasiado largos o el modelo no dio un texto utilizable."
 
