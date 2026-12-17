@@ -403,7 +403,10 @@ def add_effective_licence(comp: dict) -> None:
 def url_filename(url: str) -> str | None:
     if not url.startswith(("https://", "http://")):
         return None
-    name = PurePosixPath(urlsplit(url).path).name
+    try:
+        name = PurePosixPath(urlsplit(url).path).name
+    except ValueError:  # urlsplit refuses some addresses (a bad bracket, for one)
+        return None
     return name or None
 
 
