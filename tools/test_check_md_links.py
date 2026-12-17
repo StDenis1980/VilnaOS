@@ -409,5 +409,16 @@ class RealRepo(unittest.TestCase):
         self.assertEqual([str(p) for p in result.problems if not p.warning], [])
 
 
+class LongHeadings(unittest.TestCase):
+    def test_a_very_long_heading_is_handled_quickly(self):
+        import time
+
+        text = "# " + "[a](" * 20000 + "\n\n# Next\n"
+        start = time.monotonic()
+        slugs = cm.heading_slugs(text)
+        self.assertLess(time.monotonic() - start, 5)
+        self.assertIn("next", slugs)
+
+
 if __name__ == "__main__":
     unittest.main()

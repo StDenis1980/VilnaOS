@@ -36,7 +36,8 @@ def build_parser() -> argparse.ArgumentParser:
         "(read an email, add the event, prepare the answer; through "
         "Gloxi's own conversation and a stand-in for the security layer), agent (a person "
         "asks for an action in Vilna's programs), dialog (multi-step conversations), code "
-        "(help with programming; see --run-code), code-fim (completion in the line "
+        "(help with programming; see --run-code), scripts (small jobs on files: a PDF, a summary, "
+        "a calculation; see --run-code), code-fim (completion in the line "
         "through llama-server's /infill), "
         "translate (gloxi.translate in every language, with and without its glossary), or "
         "pick (offline: whether the needed function is offered; no model)",
@@ -165,7 +166,7 @@ def main(argv: list[str] | None = None) -> int:
                 args.results_json,
                 server_pid=args.server_pid,
             )
-    if args.tasks in ("code", "code-fim"):
+    if args.tasks in ("code", "code-fim", "scripts"):
         # Programming is secondary for Gloxi; this only measures (ADR 0016).
         from gloxi.bench import code
 
@@ -187,6 +188,7 @@ def main(argv: list[str] | None = None) -> int:
                 args.only,
                 args.run_code,
                 warmup=not args.no_warmup,
+                scripts=args.tasks == "scripts",
             )
     if args.tasks == "pick":
         # Offline: no model. Whether the needed function is among those offered.

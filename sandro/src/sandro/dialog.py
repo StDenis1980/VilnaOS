@@ -25,7 +25,14 @@ import shutil
 import subprocess
 import sys
 
-from sandro.confirm import content_lines, readable_resource
+from sandro.confirm import (
+    agent_text,
+    asked_by_agent,
+    content_lines,
+    own_question,
+    own_text,
+    readable_resource,
+)
 from sandro.i18n import _
 
 _UNDO_REASON = re.compile(r"Undo action ([A-Za-z0-9_-]{1,64})")
@@ -138,6 +145,13 @@ NOT_REAL = (
     "from other programs."
 )
 
+# R4 only: a program that made its own keyboard or mouse can press for the
+# person, and the window cannot tell (docs/adr/0029).
+NOT_VIRTUAL = (
+    "A virtual keyboard or mouse is running ({names}). Sandro cannot tell your press from a "
+    "program's, so it takes no press for this action. Close the program that made it and ask again."
+)
+
 LABELS = {
     "once": "Allow once",
     "session": "Allow for this session",
@@ -239,7 +253,7 @@ def main() -> int:
     gi.require_version("Adw", "1")
     from gi.repository import Adw, Gtk, Pango
 
-    from sandro import real_input, style
+    from sandro import real_input, style, virtual_input
     from sandro.risk_chip import risk_chip
 
     # Until the person answers: a window that never showed is no "no" of
@@ -285,6 +299,7 @@ def main() -> int:
         win.connect("close-request", lambda *_: finish("deny") or False)
         gate = real_input.RealInput()
         real_input.watch_window(win, gate)
+        virtual = virtual_input.devices() if level == "R4" else []
 
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         box.add_css_class("vilna-sheet")
@@ -300,10 +315,28 @@ def main() -> int:
         mark.set_pixel_size(16)
         mark.set_accessible_role(Gtk.AccessibleRole.PRESENTATION)  # the words say it
         who.append(mark)
-        who.append(text(_("Sandro: Gloxi asks for permission"), "vilna-requester"))
+        own = own_question(str(question.get("tool", "")))
+        agent = not own and asked_by_agent(
+            str(question.get("summary", "")), question.get("taint_sources") or ()
+        )
+        who.append(
+            text(
+                _("Sandro asks for your permission")
+                if own or agent
+                else _("Sandro: Gloxi asks for permission"),
+                "vilna-requester",
+            )
+        )
         inner.append(who)
         head = Gtk.Box(spacing=10)
-        title = text(_(str(question.get("summary", ""))), "title-3")
+        title = text(
+            own_text(str(question.get("summary", "")))
+            if own
+            else agent_text(str(question.get("summary", "")))
+            if agent
+            else _(str(question.get("summary", ""))),
+            "title-3",
+        )
         title.set_hexpand(True)
         head.append(title)
         chip = risk_chip(level, risk_label(question))
@@ -313,7 +346,13 @@ def main() -> int:
 
         # 3. Why: the model's words, shown as such.
         inner.append(
-            text(_("Gloxi's reason: ") + shown_reason(question.get("reason", "")), selectable=True)
+            text(
+                (_("Reason: ") if own or agent else _("Gloxi's reason: "))
+                + shown_reason(
+                    _(str(question.get("reason", ""))) if own else question.get("reason", "")
+                ),
+                selectable=True,
+            )
         )
 
         # 4. What changes and whether it can be undone.
@@ -362,10 +401,14 @@ def main() -> int:
         allow_buttons: list[Gtk.Button] = []
         not_real = text(_(NOT_REAL), "dim-label")
         not_real.set_visible(False)
+        if virtual:
+            names = ", ".join(sorted(set(virtual))[:3])
+            not_real.set_label(_(NOT_VIRTUAL).format(names=names))
+            not_real.set_visible(True)
 
         def allow(button: Gtk.Button, choice: str) -> None:
             # A press sent by a program over AT-SPI is not the person's answer.
-            if gate.allows(button):
+            if not virtual and gate.allows(button):
                 finish(choice)
             else:
                 not_real.set_visible(True)
@@ -379,7 +422,7 @@ def main() -> int:
             ack = Gtk.CheckButton(label=_("I have read exactly what will be done"))
             ack.connect(
                 "toggled",
-                lambda b: [x.set_sensitive(b.get_active()) for x in allow_buttons],
+                lambda b: [x.set_sensitive(b.get_active() and not virtual) for x in allow_buttons],
             )
             inner.append(ack)
         buttons = Gtk.Box(spacing=8, halign=Gtk.Align.END)
@@ -393,7 +436,7 @@ def main() -> int:
                 default = b
             if level == "R4":
                 b.add_css_class("vilna-danger")
-            if needs_acknowledgement(question):
+            if needs_acknowledgement(question) or virtual:
                 b.set_sensitive(False)
             allow_buttons.append(b)
             buttons.append(b)

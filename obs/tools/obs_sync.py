@@ -82,6 +82,16 @@ def extension_version(folder: str) -> Callable[[], str]:
     return read
 
 
+def cargo_package_version(manifest: str) -> Callable[[], str]:
+    """The [package] version of a Cargo.toml."""
+
+    def read() -> str:
+        data = tomllib.loads((ROOT / manifest).read_text(encoding="utf-8"))
+        return str(data["package"]["version"])
+
+    return read
+
+
 def cargo_workspace_version(manifest: str) -> Callable[[], str]:
     """The [workspace.package] version of a Cargo.toml."""
 
@@ -121,6 +131,12 @@ TARBALLS: dict[str, Tarball] = {
         cargo_workspace_version("reports/Cargo.toml"),
         extra=(("LICENSE", "LICENSE"),),
         cargo="reports/Cargo.toml",
+    ),
+    "vilna-agent-bridge": Tarball(
+        "mcp/agent-bridge",
+        cargo_package_version("mcp/agent-bridge/Cargo.toml"),
+        extra=(("mcp/LICENSE", "LICENSE"),),
+        cargo="mcp/agent-bridge/Cargo.toml",
     ),
     "vilna-feedback": Tarball(
         "reports/feedback",

@@ -38,6 +38,7 @@ environment variables. The config file lives at
     action_log = false           # "what did you do" and "undo that" from Gloxi's own list; off
     morning_digest = false       # "what is on today": events, backups, health; off until measured
     why_flow = false             # "why does it not work": services, health, backups; off
+    recipes = true               # fixed steps: calendar, mail, reminders, volume, ...; off = false
     speedtest = false            # offer mcp/speedtest (speed of the internet, with consent); off
     weather = false              # offer mcp/weather (D124); off until measured
 
@@ -62,6 +63,11 @@ environment variables. The config file lives at
 
     [network]
     session_permission = false   # once-per-session grant for live data (D144); off: unused
+    [apps]                       # Gloxi for other programs: code editors (ADR 0016)
+    enabled = false              # serve the local model to programs with their own key
+    port = 8866                  # on 127.0.0.1 only; not 8080 (llama-server), 11434, 1234
+    fim_url = ""                 # the code model's llama-server, for inline suggestions
+
     [weather]
     cache = false                # 15-minute forecast cache and request caps (D128)
     daily_limit = 1000           # max requests to each forecast host per UTC day
@@ -79,6 +85,10 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 DEFAULT_LOCAL_URL = "http://127.0.0.1:8080/v1"
+# Gloxi for other programs (gloxi.endpoint). Not llama-server's 8080, Ollama's
+# 11434 or LM Studio's 1234, so an editor set up for one of those does not reach
+# Gloxi by mistake, and Gloxi does not fail to start beside them.
+DEFAULT_APPS_PORT = 8866
 
 # No word about Ukrainian here: with one, Ministral 3 8B answered Spanish,
 # Polish, German and English messages in Ukrainian (gloxi-bench 37/69, 51/69
@@ -216,8 +226,15 @@ class Settings:
     tools_morning_digest: bool = False
     # "Why does it not work" from failed services, health, backups (gloxi.why_flow). Off by default.
     tools_why_flow: bool = False
+    # Frequent requests as fixed steps (gloxi.recipes, gloxi.secretary). On since 0.3.
+    tools_recipes: bool = True
     # Gloxi's own list of changes: "what did you do", "undo" (gloxi.actionlog). Off until measured.
     tools_action_log: bool = False
+    # Gloxi for other programs (gloxi.endpoint, ADR 0016): off until the person turns it on.
+    apps_enabled: bool = False
+    apps_port: int = DEFAULT_APPS_PORT
+    # The code model's server for inline suggestions; empty: none yet, and they are refused.
+    apps_fim_url: str = ""
 
 
 def config_path(env: dict[str, str] | None = None) -> Path:
@@ -253,6 +270,7 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
     network = _table(data, "network", path)
     translate = _table(data, "translate", path)
     weather = _table(data, "weather", path)
+    apps = _table(data, "apps", path)
 
     local_endpoint = ModelEndpoint(
         url=_url(_get(env, "GLOXI_LOCAL_URL", local, "url", DEFAULT_LOCAL_URL), "[local] url"),
@@ -373,9 +391,37 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
             _get(env, "GLOXI_MORNING_DIGEST", tools, "morning_digest", False)
         ),
         tools_why_flow=_flag(_get(env, "GLOXI_WHY_FLOW", tools, "why_flow", False)),
+        tools_recipes=_flag(_get(env, "GLOXI_RECIPES", tools, "recipes", True)),
         tools_action_log=_flag(_get(env, "GLOXI_ACTION_LOG", tools, "action_log", False)),
         tools_speedtest=_flag(_get(env, "GLOXI_SPEEDTEST", tools, "speedtest", False)),
+        apps_enabled=_flag(_get(env, "GLOXI_APPS", apps, "enabled", False)),
+        apps_port=_port(_get(env, "GLOXI_APPS_PORT", apps, "port", DEFAULT_APPS_PORT)),
+        apps_fim_url=_fim_url(_get(env, "GLOXI_APPS_FIM_URL", apps, "fim_url", "")),
     )
+
+
+def _port(raw) -> int:
+    try:
+        port = int(raw)
+    except (TypeError, ValueError):
+        port = 0
+    if isinstance(raw, bool) or not 1024 <= port <= 65535:
+        raise ConfigError(
+            _("[apps] port must be a number from 1024 to 65535, got {value}").format(
+                value=repr(raw)
+            )
+        )
+    return port
+
+
+def _fim_url(raw) -> str:
+    """The code model's server: on this computer only, or nothing."""
+    if raw in ("", None):
+        return ""
+    url = _url(raw, "[apps] fim_url")
+    if urlsplit(url).hostname not in ("127.0.0.1", "localhost", "::1"):
+        raise ConfigError(_("[apps] fim_url must be a server on this computer"))
+    return url.rstrip("/")
 
 
 def _choice(value: object, allowed: tuple[str, ...], name: str, section: str = "chat") -> str:

@@ -35,6 +35,23 @@ NETWORK = {
     "eu": "Zer abiadura du nire sareak?",
     "pt": "Qual é a velocidade da minha rede?",
 }
+# What loads the computer right now (hardware_now), from the examples of the file.
+NOW = {
+    "uk": "Що зараз гальмує комп'ютер?",
+    "en": "Which program is using the processor the most?",
+    "es": "¿Qué programa consume más procesador?",
+    "pl": "Który program najbardziej obciąża procesor?",
+    "de": "Welches Programm belastet den Prozessor am meisten?",
+    "fr": "Quel programme consomme le plus de processeur ?",
+    "it": "Quale programma usa di più il processore?",
+    "ro": "Care program încarcă cel mai mult procesorul?",
+    "cs": "Který program nejvíc zatěžuje procesor?",
+    "lt": "Kokia programa labiausiai apkrauna procesorių?",
+    "ca": "Quin programa carrega més el processador?",
+    "gl": "Que programa consome máis procesador?",
+    "eu": "Zein programak kargatzen du gehien prozesadorea?",
+    "pt": "Que programa usa mais o processador?",
+}
 REPORT = {
     "uk": "яке в мене мережеве обладнання і чи потрібно оновлювати драйвери?",
     "en": "Which drivers does my computer use?",
@@ -67,6 +84,11 @@ def hardware_program() -> list[dict]:
                 {
                     "name": "hardware_network",
                     "summary": "See the network adapters of this computer",
+                    "input_schema": SCHEMA,
+                },
+                {
+                    "name": "hardware_now",
+                    "summary": "See what loads this computer right now",
                     "input_schema": SCHEMA,
                 },
             ],
@@ -130,6 +152,13 @@ def test_a_network_question_offers_the_network_function(lang, monkeypatch):
     assert "hardware_network" in names, sorted(names)
 
 
+@pytest.mark.parametrize("lang", NOW)
+def test_a_what_is_slowing_it_question_offers_the_now_function(lang, monkeypatch):
+    monkeypatch.setenv("GLOXI_HARDWARE", "1")
+    names = _offered(NOW[lang])
+    assert "hardware_now" in names, sorted(names)
+
+
 @pytest.mark.parametrize("lang", REPORT)
 def test_a_drivers_question_offers_the_report_function(lang, monkeypatch):
     monkeypatch.setenv("GLOXI_HARDWARE", "1")
@@ -141,7 +170,11 @@ def test_function_names_are_not_doubled(monkeypatch):
     from gloxi.tools import _program_operations
 
     monkeypatch.setenv("GLOXI_HARDWARE", "1")
-    assert set(_program_operations(hardware_program())) == {"hardware_report", "hardware_network"}
+    assert set(_program_operations(hardware_program())) == {
+        "hardware_report",
+        "hardware_network",
+        "hardware_now",
+    }
 
 
 HEALTH = {

@@ -62,6 +62,7 @@ PAGES = {
     "ai": ("ai.html", "local-ai/index.html", ""),
     "privacy": ("privacy.html", "privacy/index.html", NOINDEX),
     "blavet": ("blavet.html", "blavet/index.html", NOINDEX),
+    "alpha": ("alpha.html", "alpha/index.html", NOINDEX),
     "security": ("security.html", "security/index.html", NOINDEX),
     "feedback": ("feedback.html", "feedback/index.html", NOINDEX),
     # The reports server sends the site form here (reports/server/src/app.rs).

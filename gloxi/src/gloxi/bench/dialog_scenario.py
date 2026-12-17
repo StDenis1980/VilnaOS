@@ -32,7 +32,14 @@ from pathlib import Path
 from typing import Any
 
 from gloxi import chat_budget, refusals
-from gloxi.bench import LANGUAGES, _lang_ok, chat_options, machine_info, tools_picker
+from gloxi.bench import (
+    LANGUAGES,
+    _lang_ok,
+    chat_options,
+    machine_info,
+    recipes_enabled,
+    tools_picker,
+)
 from gloxi.bench import results as bench_results
 from gloxi.bench.standin import (
     ACCOUNT,
@@ -864,6 +871,7 @@ def run_dialog(
         # GLOXI_QUICK_SETTINGS=1 measures the settings shortcut (gloxi.quick_settings).
         quick_settings=os.environ.get("GLOXI_QUICK_SETTINGS", "").strip().lower()
         in ("1", "true", "yes", "on"),
+        recipes=recipes_enabled(),
         **chat_options(),
     )
     tools.definitions()

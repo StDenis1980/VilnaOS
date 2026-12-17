@@ -264,7 +264,7 @@ pub struct Outcome {
 }
 
 impl Outcome {
-    fn new(
+    pub(crate) fn new(
         action_id: &str,
         allowed: bool,
         level: Option<Level>,
