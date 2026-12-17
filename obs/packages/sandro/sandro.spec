@@ -48,6 +48,10 @@ Recommends:     vilna-mcp-backup
 Recommends:     vilna-mcp-cloudfolders
 Recommends:     vilna-mcp-settings
 Recommends:     vilna-mcp-hardware
+Recommends:     vilna-mcp-speedtest
+Recommends:     vilna-mcp-reminders
+Recommends:     vilna-mcp-news
+Recommends:     vilna-mcp-weather
 Recommends:     vilna-mcp-calendar
 Recommends:     vilna-mcp-mail
 # Desktop, app permissions of the portals and other apps' windows (ADR 0031).
@@ -162,6 +166,10 @@ install -Dm0644 systemd/vilna-mcp-backup@.service %{buildroot}%{_unitdir}/vilna-
 install -Dm0644 systemd/vilna-mcp-cloudfolders@.service %{buildroot}%{_unitdir}/vilna-mcp-cloudfolders@.service
 install -Dm0644 systemd/vilna-mcp-settings@.service %{buildroot}%{_unitdir}/vilna-mcp-settings@.service
 install -Dm0644 systemd/vilna-mcp-hardware@.service %{buildroot}%{_unitdir}/vilna-mcp-hardware@.service
+install -Dm0644 systemd/vilna-mcp-speedtest@.service %{buildroot}%{_unitdir}/vilna-mcp-speedtest@.service
+install -Dm0644 systemd/vilna-mcp-reminders@.service %{buildroot}%{_unitdir}/vilna-mcp-reminders@.service
+install -Dm0644 systemd/vilna-mcp-news@.service %{buildroot}%{_unitdir}/vilna-mcp-news@.service
+install -Dm0644 systemd/vilna-mcp-weather@.service %{buildroot}%{_unitdir}/vilna-mcp-weather@.service
 install -Dm0644 systemd/vilna-mcp-calendar@.service %{buildroot}%{_unitdir}/vilna-mcp-calendar@.service
 install -Dm0644 systemd/vilna-mcp-mail@.service %{buildroot}%{_unitdir}/vilna-mcp-mail@.service
 # Tools behind a D-Bus filter (ADR 0031): each with its vilna-dbus-proxy-<name>@.
@@ -261,6 +269,10 @@ fi
 %{_unitdir}/vilna-mcp-cloudfolders@.service
 %{_unitdir}/vilna-mcp-settings@.service
 %{_unitdir}/vilna-mcp-hardware@.service
+%{_unitdir}/vilna-mcp-speedtest@.service
+%{_unitdir}/vilna-mcp-reminders@.service
+%{_unitdir}/vilna-mcp-news@.service
+%{_unitdir}/vilna-mcp-weather@.service
 %{_unitdir}/vilna-mcp-calendar@.service
 %{_unitdir}/vilna-mcp-mail@.service
 %{_unitdir}/vilna-mcp-desktop@.service
