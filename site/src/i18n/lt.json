@@ -214,5 +214,20 @@
   "ai_c3_p": "Gloxi kreipiasi į debesį tik tada, kai jį įjungiate ir sutinkate.",
   "sandro_badge_1": "Vilna saugos sluoksnis",
   "sandro_badge_2": "Paklausia prieš pakeisdama",
-  "sandro_badge_alt": "Sandro ženklas"
+  "sandro_badge_alt": "Sandro ženklas",
+  "alpha_desc": "Padėkite išbandyti Vilna OS ir Gloxi 0.3: ieškome pirmųjų bandytojų.",
+  "alpha_badge": "Ieškome bandytojų · 2027 m. sausis–vasaris",
+  "alpha_title": "Išbandykite Vilną kartu su mumis",
+  "alpha_lead": "Ieškome žmonių, kurie kelias savaites naudosis Gloxi 0.3 ir sąžiningai pasakys, kas veikia, o kas ne. Pradedame nuo penkių pažįstamų, paskui pakviesime dar 10–20.",
+  "alpha_who_h": "Ko ieškome",
+  "alpha_who_p": "Žmonių, gebančių įdiegti programą ar Linux sistemą kompiuteryje, kurį galima skirti bandymui. Bet kuri iš mūsų dešimties kalbų. Ypač laukiame ne programuotojų: sekretorės, mokytojo, mažo verslo savininko.",
+  "alpha_ask_h": "Ko prašome",
+  "alpha_ask_p": "Bent dvi savaites naudoti Gloxi tikroms užduotims (paštas, kalendorius, failai, vertimas) ir siųsti atsiliepimus: kelios minutės per savaitę.",
+  "alpha_give_h": "Ką gausite",
+  "alpha_give_p": "Ankstyvą prieigą, tiesioginį ryšį su kūrėjais ir, jei norite, savo vardą padėkose. Niekas nemokama ir niekas neparduodama.",
+  "alpha_priv_h": "Jūsų duomenys",
+  "alpha_priv_p": "Be jūsų atsakymo niekas nesiunčiama. Atsiliepimo languje prieš siunčiant matoma tiksli užklausa. Paraiškas saugome tik bandytojams atrinkti, paskui jas ištriname. Daugiau skiltyje <a href=\"{{privacy_url}}\">Privatumas</a>.",
+  "alpha_how_h": "Kaip pateikti paraišką",
+  "alpha_how_p": "Parašykite per <a href=\"{{feedback_url}}\">atsiliepimo formą</a>: pasirinkite „Kita“, pradėkite žodžiu „Bandytojas“ ir nurodykite kalbą, kompiuterį (modelį ir atmintį) bei kam naudotumėte asistentą. Pridėkite el. paštą, jei norite kvietimo kodo.",
+  "alpha_note": "Vietų ribotai. Atsakysime visiems, bet pakviesti visų iškart gal nespėsime."
 }

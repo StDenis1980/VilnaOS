@@ -1,0 +1,112 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Grants calendar (D191). Only public grant programmes and deadlines from the
+# research note G63 (grok-g63-fondy-2027-kalendar-2026-12-16), read 16.12.2026.
+# No personal data. Unknown values are written as "unknown".
+# kind: LOI | application | decision | report. status: draft | submitted | rejected | waiting.
+
+[calendar]
+place = "Valencia"
+latitude = 39.4699
+longitude = -0.3763
+timezone = "Europe/Madrid"
+margin_minutes = 30
+remind_days = [7, 1]
+
+[[grant]]
+id = "nlnet-codesupply-2027-01"
+program = "NLnet CodeSupply"
+url = "https://nlnet.nl/codesupply/"
+date = 2027-01-03
+time = "12:00"
+timezone = "CET"
+kind = "application"
+status = "draft"
+note = "Package metadata for supply-chain security and licence compliance (G63)."
+
+[[grant]]
+id = "nlnet-restack-2027-01"
+program = "NLnet Restack"
+url = "https://nlnet.nl/restack/"
+date = 2027-01-03
+time = "12:00"
+timezone = "CET"
+kind = "application"
+status = "draft"
+note = "G63: AI-related projects are out of scope, so G63 excludes this fund."
+
+[[grant]]
+id = "mozilla-fellowship-loi"
+program = "Mozilla Fellowship, letter of intent"
+url = "unknown"
+date = 2026-12-17
+time = "23:59"
+timezone = "PT"
+kind = "LOI"
+status = "draft"
+note = "G63 gives 17.12.2026; the plan says 11.12.2026. The difference is not resolved."
+
+[[grant]]
+id = "mozilla-fellowship-invitation"
+program = "Mozilla Fellowship, invitation to the full application"
+url = "unknown"
+date = 2027-02-16
+time = "unknown"
+timezone = "PT"
+kind = "decision"
+status = "waiting"
+note = "Only for those who sent a letter of intent."
+
+[[grant]]
+id = "mozilla-fellowship-full"
+program = "Mozilla Fellowship, full application"
+url = "unknown"
+date = 2027-03-12
+time = "23:59"
+timezone = "PT"
+kind = "application"
+status = "draft"
+note = "Only by invitation."
+
+[[grant]]
+id = "mozilla-fellowship-notice"
+program = "Mozilla Fellowship, notice of the result"
+url = "unknown"
+date = 2027-04-30
+time = "unknown"
+timezone = "PT"
+kind = "decision"
+status = "waiting"
+note = "Start on 01.06.2027."
+
+[[grant]]
+id = "floss-fund-2027-q1"
+program = "FLOSS/fund, quarterly review"
+url = "https://floss.fund/faq/"
+date = 2027-03-31
+time = "unknown"
+timezone = "unknown"
+kind = "decision"
+status = "waiting"
+note = "Review at the end of each quarter; the exact day is not given. G63: only established, widely used projects."
+
+[[grant]]
+id = "floss-fund-2027-q2"
+program = "FLOSS/fund, quarterly review"
+url = "https://floss.fund/faq/"
+date = 2027-06-30
+time = "unknown"
+timezone = "unknown"
+kind = "decision"
+status = "waiting"
+note = "Review at the end of each quarter; the exact day is not given."
+
+[[grant]]
+id = "horizon-cl4-2027-05"
+program = "Horizon Europe HORIZON-CL4-2027-05"
+url = "https://hadea.ec.europa.eu/calls-proposals/horizon-europe-digital-achieving-open-strategic-autonomy-digital-and-emerging-enabling-technologies_en"
+date = 2027-03-18
+time = "unknown"
+timezone = "unknown"
+kind = "application"
+status = "draft"
+note = "G63: the topic is photonics, not free software."

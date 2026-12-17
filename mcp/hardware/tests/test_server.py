@@ -21,6 +21,7 @@ def test_the_tools_are_listed_and_read_only(tmp_path: Path):
         "hardware_health",
         "hardware_now",
         "hardware_services",
+        "hardware_doctor",
     }
     assert all(t["annotations"]["readOnlyHint"] for t in tools)
 

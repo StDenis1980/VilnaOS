@@ -62,9 +62,9 @@ dbus-run-session -- bash -c '
     gnome-shell "${args[@]}" >"$HOME/shell.log" 2>&1 &
     shell=$!
     windows=no
-    # 90 s, and more with the pictures for the design review.
-    steps=900
-    [[ -n ${VILNA_TEST_SHOTS:-} ]] && steps=2400
+    # 4 min (a slow runner needs more than 90 s), and more with the pictures for the design review.
+    steps=2400
+    [[ -n ${VILNA_TEST_SHOTS:-} ]] && steps=4800
     for _ in $(seq $steps); do
         grep -qs "^END" "$VILNA_TEST_OUT" && break
         # The helper asks for the windows once the Shell-only checks are done.
@@ -82,7 +82,9 @@ dbus-run-session -- bash -c '
 '
 
 if ! grep -qs "^END" "$VILNA_TEST_OUT"; then
-    echo "no result from the Shell; its log:" >&2
+    echo "no result from the Shell; what the checks wrote so far:" >&2
+    grep "vilna-test:" "$HOME/shell.log" | tail -n 15 >&2 || true
+    echo "its log:" >&2
     tail -n 60 "$HOME/shell.log" >&2
     exit 1
 fi

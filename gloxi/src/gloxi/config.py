@@ -38,6 +38,7 @@ environment variables. The config file lives at
     morning_digest = false       # "what is on today": events, backups, health; off until measured
     why_flow = false             # "why does it not work": services, health, backups; off
     documents = false            # summarise, rewrite, translate a Tinta Texto document; off
+    recipes = true               # fixed steps: calendar, mail, reminders, volume, ...; off = false
     speedtest = false            # offer mcp/speedtest (speed of the internet, with consent); off
     weather = false              # offer mcp/weather (D124); off until measured
 
@@ -225,6 +226,8 @@ class Settings:
     tools_why_flow: bool = False
     # Summarise, rewrite or translate a document of Tinta Texto (gloxi.document_flow, ADR 0041).
     tools_documents: bool = False
+    # Frequent requests as fixed steps (gloxi.recipes, gloxi.secretary). On since 0.3.
+    tools_recipes: bool = True
     # Gloxi's own list of changes: "what did you do", "undo" (gloxi.actionlog). Off until measured.
     tools_action_log: bool = False
     # Gloxi for other programs (gloxi.endpoint, ADR 0016): off until the person turns it on.
@@ -386,6 +389,7 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
         ),
         tools_why_flow=_flag(_get(env, "GLOXI_WHY_FLOW", tools, "why_flow", False)),
         tools_documents=_flag(_get(env, "GLOXI_DOCUMENTS", tools, "documents", False)),
+        tools_recipes=_flag(_get(env, "GLOXI_RECIPES", tools, "recipes", True)),
         tools_action_log=_flag(_get(env, "GLOXI_ACTION_LOG", tools, "action_log", False)),
         tools_speedtest=_flag(_get(env, "GLOXI_SPEEDTEST", tools, "speedtest", False)),
         apps_enabled=_flag(_get(env, "GLOXI_APPS", apps, "enabled", False)),

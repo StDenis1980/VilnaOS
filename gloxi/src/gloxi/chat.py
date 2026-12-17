@@ -22,7 +22,9 @@ from gloxi import (
     mail_flow,
     morning_digest,
     net_live,
+    recipes,
     refusals,
+    secretary,
     tidy_flow,
     why_flow,
 )
@@ -246,6 +248,7 @@ class Conversation:
         why_flow: bool = False,
         documents: bool = False,
         translator: Callable[..., str] | None = None,
+        recipes: bool = False,
         action_log: bool = False,
         say_denial: bool = False,
         context_budget: bool | None = None,
@@ -272,6 +275,9 @@ class Conversation:
         # measured). The translator is the one on this computer, as in gloxi.translate.
         self.documents = documents
         self.translator = translator
+        # [tools] recipes: the secretary's frequent requests as fixed steps (gloxi.secretary).
+        self.recipes = recipes
+        self.secretary_state = secretary.State()
         # [tools] action_log: "what did you do" and "undo that" (off until measured).
         self.action_log = action_log
         # After a "no" in the Sandro window Gloxi says it in fixed words (the apps turn it on). The
@@ -555,6 +561,37 @@ class Conversation:
                 self.router.complete_local,
                 self._translate_document,
                 user_turn=self.user_turn,
+                on_tool=self.on_tool,
+                ui_lang=self.ui_lang,
+            ).run(text):
+                parts.append(piece)
+                yield piece
+            self.history.append(pending)
+            self.history.append({"role": "assistant", "content": "".join(parts)})
+            return
+        if self.recipes:
+            self.secretary_state.next_turn()
+        if tools and self.recipes and recipes.wants(tools, text):
+            # Rollback, copy and install as fixed steps: the model only reads and writes.
+            for piece in recipes.RecipeEngine(
+                tools,
+                self.router.complete_local,
+                today=self.today(),
+                user_turn=self.user_turn,
+                on_tool=self.on_tool,
+            ).run(text):
+                parts.append(piece)
+                yield piece
+            self.history.append(pending)
+            self.history.append({"role": "assistant", "content": "".join(parts)})
+            return
+        if tools and self.recipes and secretary.wants(tools, text, self.secretary_state):
+            for piece in secretary.Secretary(
+                tools,
+                self.router.complete_local,
+                today=self.today(),
+                user_turn=self.user_turn,
+                state=self.secretary_state,
                 on_tool=self.on_tool,
                 ui_lang=self.ui_lang,
             ).run(text):

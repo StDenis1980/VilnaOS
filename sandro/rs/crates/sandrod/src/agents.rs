@@ -898,6 +898,26 @@ mod tests {
     }
 
     #[test]
+    fn the_diagnostics_are_observer_tools_and_only_read() {
+        // The hardware tool comes from the installed manifests, not the built-in
+        // list, so read its file here.
+        let text = include_str!("../../../../src/sandro/manifests/org.vilna.mcp.hardware.toml");
+        let m = sandro_core::manifest::parse_manifest_str(text, "hardware").expect("manifest");
+        assert!(OBSERVER_TOOLS.contains(&m.tool.as_str()));
+        for op in [
+            "hardware_now",
+            "hardware_services",
+            "hardware_health",
+            "hardware_doctor",
+        ] {
+            let o = m.operation(op).unwrap_or_else(|| panic!("{op} missing"));
+            let level = o.level.expect("level");
+            assert!(level <= OBSERVER_MAX_LEVEL, "{op} is above the observer");
+            assert!(!o.changes_state(), "{op} changes state");
+        }
+    }
+
+    #[test]
     fn the_observer_reads_but_cannot_write_or_use_other_tools() {
         let (mut s, docs) = observer("agent-act", Answer::Once);
         let read = files("read", &docs.join("a.txt"));
