@@ -973,7 +973,7 @@ class _Parser(argparse.ArgumentParser):
 
 def build_parser() -> argparse.ArgumentParser:
     p = _Parser(
-        prog="check_hw_report_privacy.py",
+        prog="hw_report_privacy.py",
         description=ENGLISH("Check that a JSON hardware report carries no identifying data."),
     )
     p.add_argument(

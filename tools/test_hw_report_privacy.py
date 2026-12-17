@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Tests of tools/check_hw_report_privacy.py (wave 11, D179).
+"""Tests of tools/hw_report_privacy.py (wave 11, D179).
 
 The good reports are written by the real vilna-hw-report (obs/packages/vilna-hw-report)
 from a made-up computer under a temporary folder, so the checker sees exactly the format
 the program writes. Every serial number, MAC address, UUID, host name, user name, SSID
 and address in these tests is invented. Nothing uses the network or root.
 
-Run: python3 tools/test_check_hw_report_privacy.py
+Run: python3 tools/test_hw_report_privacy.py
 """
 
 from __future__ import annotations
@@ -28,7 +28,7 @@ sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-import check_hw_report_privacy as chk  # noqa: E402
+import hw_report_privacy as chk  # noqa: E402
 
 PROGRAM = HERE.parent / "obs" / "packages" / "vilna-hw-report" / "vilna-hw-report"
 _loader = importlib.machinery.SourceFileLoader("vilna_hw_report_for_privacy", str(PROGRAM))
