@@ -975,3 +975,12 @@ msgstr "Permitir que o programa «{name}» lea o estado deste computador (acceso
 
 msgid "A program that is not Gloxi asks to use Sandro as an AI agent. It could only read, within the folders you allowed, and every call is written to its own journal."
 msgstr "Un programa que non é Gloxi pide usar Sandro como axente de IA. Só podería ler, dentro dos cartafoles que permitiches, e cada chamada escríbese no seu propio diario."
+
+msgid "Other agents"
+msgstr "Outros axentes"
+
+msgid "{agent} asked to {what}"
+msgstr "{agent} pediu {what}"
+
+msgid "{agent}: {what}"
+msgstr "{agent}: {what}"
