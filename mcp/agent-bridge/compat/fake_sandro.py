@@ -16,7 +16,7 @@ import threading
 
 ALLOWED_ROOT = "file:///srv/data"
 
-TOOLS = {
+LISTING = {
     "tools": [
         {
             "tool": "org.vilna.mcp.files",
@@ -75,7 +75,7 @@ def answer(request: dict, log: list) -> dict:
     if method == "sandro.hello":
         result = {"protocol": "0.1", "server": "fake-sandro"}
     elif method == "sandro.tools":
-        result = TOOLS
+        result = LISTING
     elif method == "sandro.request_action":
         uris = params.get("resources") or []
         if any(u != ALLOWED_ROOT and not u.startswith(ALLOWED_ROOT + "/") for u in uris):
