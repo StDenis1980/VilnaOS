@@ -1,0 +1,125 @@
+{
+ "format": "vilna-honest-claims-baseline/1",
+ "entries": [
+  {
+   "path": "README.es.md",
+   "rule": "HC04",
+   "text": "15 idiomas",
+   "count": 1
+  },
+  {
+   "path": "README.md",
+   "rule": "HC04",
+   "text": "15 european languages",
+   "count": 1
+  },
+  {
+   "path": "README.uk.md",
+   "rule": "HC04",
+   "text": "15 moвax",
+   "count": 1
+  },
+  {
+   "path": "debapps/README.md",
+   "rule": "HC04",
+   "text": "15 moв",
+   "count": 1
+  },
+  {
+   "path": "docs/adr/README.md",
+   "rule": "HC04",
+   "text": "15 moвamи",
+   "count": 1
+  },
+  {
+   "path": "docs/alpha-testers.md",
+   "rule": "HC04",
+   "text": "3 moви",
+   "count": 1
+  },
+  {
+   "path": "docs/games.uk.md",
+   "rule": "HC08",
+   "text": "ceptифikoвaнoю",
+   "count": 1
+  },
+  {
+   "path": "docs/getting-started.es.md",
+   "rule": "HC05",
+   "text": "mas rapida",
+   "count": 1
+  },
+  {
+   "path": "docs/getting-started.uk.md",
+   "rule": "HC05",
+   "text": "нaйшвидшe",
+   "count": 1
+  },
+  {
+   "path": "docs/gloxi-skills.md",
+   "rule": "HC04",
+   "text": "15 moв",
+   "count": 1
+  },
+  {
+   "path": "docs/gloxi-skills.md",
+   "rule": "HC04",
+   "text": "15 moвamи",
+   "count": 2
+  },
+  {
+   "path": "docs/roadmap.md",
+   "rule": "HC04",
+   "text": "15 moвax",
+   "count": 1
+  },
+  {
+   "path": "docs/roadmap.md",
+   "rule": "HC04",
+   "text": "4 moвax",
+   "count": 1
+  },
+  {
+   "path": "docs/roadmap.md",
+   "rule": "HC05",
+   "text": "нaйшвидшe",
+   "count": 1
+  },
+  {
+   "path": "gloxi/README.md",
+   "rule": "HC04",
+   "text": "25 moв",
+   "count": 1
+  },
+  {
+   "path": "image/plymouth/README.md",
+   "rule": "HC04",
+   "text": "14 moв",
+   "count": 1
+  },
+  {
+   "path": "obs/packages/vilna-store-content/README.md",
+   "rule": "HC04",
+   "text": "15 moвamи",
+   "count": 1
+  },
+  {
+   "path": "shell-extension/README.md",
+   "rule": "HC04",
+   "text": "15 moв",
+   "count": 3
+  },
+  {
+   "path": "shell-extension/README.md",
+   "rule": "HC04",
+   "text": "15 moвamи",
+   "count": 7
+  },
+  {
+   "path": "shell-extension/README.md",
+   "rule": "HC04",
+   "text": "15 moвax",
+   "count": 1
+  }
+ ]
+}

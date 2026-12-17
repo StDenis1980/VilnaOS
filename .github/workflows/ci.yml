@@ -272,6 +272,9 @@ jobs:
           python3 tools/test_hostile_text_corpus.py
           python3 tools/test_release_notes.py
           python3 tools/test_honest_claims.py
+      - name: Honest claims in texts, only new findings (D197)
+        run: |
+          VILNA_HONEST_CLAIMS=1 python3 tools/honest_claims.py --baseline tools/honest_claims_baseline.json --check-baseline
       - name: sssd.conf and krb5.conf linter and its tests (D176)
         run: |
           python3 tools/check_sssd_krb5.py
