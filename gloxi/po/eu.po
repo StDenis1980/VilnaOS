@@ -869,6 +869,11 @@ msgstr "Testua ordenagailu honetako ereduak landu du; ez da ezer hemendik atera.
 
 #: src/gloxi/document_flow.py
 #, python-brace-format
+msgid "These numbers of the summary are not in the text I read, so check them: {numbers}."
+msgstr "Laburpeneko zenbaki hauek ez daude irakurri dudan testuan; egiaztatu itzazu: {numbers}."
+
+#: src/gloxi/document_flow.py
+#, python-brace-format
 msgid "This document has {n} paragraphs, which is more than I can do in one go on this computer. Ask me for a shorter file, or for a summary."
 msgstr "Dokumentu honek {n} paragrafo ditu, ordenagailu honetan aldi berean egin dezakedana baino gehiago. Eskatu fitxategi laburragoa edo laburpena."
 

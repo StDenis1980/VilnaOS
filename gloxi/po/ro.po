@@ -868,6 +868,11 @@ msgstr "Textul a fost prelucrat de modelul de pe acest calculator; nimic nu a ie
 
 #: src/gloxi/document_flow.py
 #, python-brace-format
+msgid "These numbers of the summary are not in the text I read, so check them: {numbers}."
+msgstr "Aceste numere din rezumat nu sunt în textul citit; verificați-le: {numbers}."
+
+#: src/gloxi/document_flow.py
+#, python-brace-format
 msgid "This document has {n} paragraphs, which is more than I can do in one go on this computer. Ask me for a shorter file, or for a summary."
 msgstr "Acest document are {n} paragrafe, mai mult decât pot face deodată pe acest calculator. Cereți un fișier mai scurt sau un rezumat."
 

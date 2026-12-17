@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Numbers and formulas taken out of a text and put back (gloxi.numbers)."""
+
+from __future__ import annotations
+
+import re
+
+import pytest
+
+from gloxi.numbers import made_up, mask, unmask
+
+TEXTS = [
+    "Meet on 3 March at 10:30.",
+    "Total: 5 + 3.",
+    "Use =SUM(A1:A9) and =IF(B2>0,1,2) in C3:D9, price 1.234,50 € (20 %).",
+    "COVID-19 in 2020-2021 and version 2.3.1 of 12/05/2026",
+    "x² + 3x = 12",
+    "1. First item",
+]
+
+
+@pytest.mark.parametrize("text", TEXTS)
+def test_what_is_taken_out_comes_back_as_it_was(text):
+    masked = mask(text)
+    assert masked.values
+    assert not re.search(r"\d", re.sub(r"\{\d+\}", "", masked.text))
+    assert unmask(masked, masked.text) == text
+
+
+def test_words_between_values_stay_in_the_text_for_the_translator():
+    assert "March" in mask("Meet on 3 March at 10:30.").text
+    assert "new start" in mask("Chapter 5 - A new start").text
+
+
+def test_a_text_without_numbers_is_left_alone():
+    masked = mask("Be kind to Wi-Fi.")
+    assert masked.values == () and masked.text == "Be kind to Wi-Fi."
+
+
+def test_a_lost_doubled_or_invented_marker_gives_nothing():
+    masked = mask("From 5 to 7 apples.")
+    assert unmask(masked, "{2} manzanas") is None
+    assert unmask(masked, "{1} {1} {2}") is None
+    assert unmask(masked, "{1} {2} {3}") is None
+    assert unmask(masked, "{ 2 } manzanas desde {1}") == "7 manzanas desde 5"
+
+
+def test_a_text_with_markers_of_its_own_is_not_masked():
+    masked = mask("Dear {1}, pay 5 euros.")
+    assert masked.values == ()
+
+
+def test_made_up_numbers_of_a_summary_are_found_as_written():
+    source = "The fee is 10 euros, paid on 3 March at 10:30."
+    assert made_up(source, "A fee of 10 euros on 3 March at 10.30.") == []
+    assert made_up(source, "A fee of 12,5 euros in 2026.") == ["12,5", "2026"]

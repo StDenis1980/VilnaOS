@@ -115,7 +115,9 @@ def _ends_sentence(before: str, after: str) -> bool:
         return False
     last = before.split()[-1] if before.split() else ""
     word = last.rstrip(".!?")
-    return not (last.endswith(".") and (word.isdigit() or len(word) == 1))
+    # "{1}" stands for a number the caller took out of the text (gloxi.numbers).
+    number = word.isdigit() or re.fullmatch(r"\{\d+\}", word) is not None
+    return not (last.endswith(".") and (number or len(word) == 1))
 
 
 def sentences(text: str) -> list[str]:

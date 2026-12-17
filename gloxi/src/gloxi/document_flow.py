@@ -34,6 +34,7 @@ from pathlib import Path
 from typing import Any
 
 from gloxi.llm import Message, ModelError
+from gloxi.numbers import Masked, made_up, mask, unmask
 from gloxi.tools import (
     FileTools,
     ToolOutcome,
@@ -372,6 +373,11 @@ class DocumentFlow:
             return
         yield summary
         yield "\n\n" + _("Nothing in the document was changed.")
+        wrong = made_up(body, summary)
+        if wrong:
+            yield " " + _(
+                "These numbers of the summary are not in the text I read, so check them: {numbers}."
+            ).format(numbers=", ".join(wrong[:6]))
         if cut:
             yield " " + _(
                 "The document is long: I summarised only its first {n} characters."
@@ -472,21 +478,38 @@ class DocumentFlow:
         yield " " + _("The text was handled by the model on this computer; nothing left it.")
 
     def _new_text(self, request: Request, text: str, said: str) -> str | None:
-        """One paragraph, translated or rewritten; None when nothing usable came back."""
+        """One paragraph, translated or rewritten; None when nothing usable came back.
+
+        The numbers and formulas are taken out first and put back after, so the model cannot
+        change them; when it loses a marker the paragraph is done once more as it is."""
+        masked = mask(text)
+        done = None
+        if masked.values:
+            done = self._ask(request, masked.text, said, masked)
+            done = unmask(masked, done) if done is not None else None
+        if done is None:
+            done = self._ask(request, text, said, None)
+        return self._same_numbers(text, done) if done else None
+
+    def _ask(self, request: Request, text: str, said: str, masked: Masked | None) -> str | None:
         if request.action == "translate":
             try:
                 assert self.translate is not None and request.target is not None
-                done = plain_text(self.translate(text, request.target))
+                return plain_text(self.translate(text, request.target))
             except (ModelError, ValueError, OSError, MemoryError):
                 return None
-            return self._same_numbers(text, done)
+        fixed = (
+            " The text has fixed values written {1}, {2} and so on: copy each one unchanged, once."
+            if masked is not None
+            else ""
+        )
         messages: list[Message] = [
             {
                 "role": "system",
                 "content": (
                     "Rewrite the paragraph as the person asked, in the same language as the "
                     "paragraph. Keep the meaning, the names, the numbers and the dates; add no "
-                    "fact. Reply with the paragraph only. " + _BOUNDARY
+                    "fact. Reply with the paragraph only." + fixed + " " + _BOUNDARY
                 ),
             },
             {
@@ -503,8 +526,7 @@ class DocumentFlow:
         # A runaway answer is not a rewrite of one paragraph.
         if not done or len(done) > 3 * len(text) + 200:
             return None
-        done = " ".join(done.split("\n")) if "\n" in done else done
-        return self._same_numbers(text, done)
+        return " ".join(done.split("\n")) if "\n" in done else done
 
     def _same_numbers(self, source: str, answer: str) -> str | None:
         """The answer, unless a number of the source is lost or a new one is made up: such a

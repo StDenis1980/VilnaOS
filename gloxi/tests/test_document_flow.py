@@ -302,9 +302,65 @@ def test_a_paragraph_whose_numbers_changed_stays_as_it_was_and_is_counted():
 
 def test_a_rewrite_that_invents_a_number_is_not_used():
     fake, tools = make(["We pay 10 euros.", "Be kind."])
-    model = Model("We pay 12 euros.", "Be nice.")
+    # The first answer loses the marker, the second (asked once more as it is) a number.
+    model = Model("We pay 12 euros.", "We pay 12 euros.", "Be nice.")
     said(flow(tools, model), "Rewrite notes.txt")
     assert next(iter(fake.saved.values())) == ["We pay 10 euros.", "Be nice."]
+
+
+def test_numbers_and_formulas_reach_the_translator_as_markers_and_come_back_as_written():
+    fake, tools = make(["Pay 1.234,50 € on 3 March at 10:30, see =SUM(A1:A9)."])
+    seen = []
+
+    def translate(text, language, **kw):
+        seen.append(text)
+        return text.replace("Pay", "Pague").replace("on", "el").replace("March", "de marzo")
+
+    said(flow(tools, translate=translate), "Translate report.docx into Spanish")
+    assert len(seen) == 1 and "SUM" not in seen[0] and "10:30" not in seen[0]
+    assert next(iter(fake.saved.values())) == [
+        "Pague 1.234,50 € el 3 de marzo at 10:30, see =SUM(A1:A9)."
+    ]
+
+
+def test_a_translator_that_loses_a_marker_is_asked_again_without_markers():
+    fake, tools = make(["Meet on 3 March."])
+    seen = []
+
+    def translate(text, language, **kw):
+        seen.append(text)
+        return "Nos vemos pronto." if "{" in text else "Nos vemos el 3 de marzo."
+
+    said(flow(tools, translate=translate), "Translate report.docx into Spanish")
+    assert len(seen) == 2 and "{" not in seen[1]
+    assert next(iter(fake.saved.values())) == ["Nos vemos el 3 de marzo."]
+
+
+def test_a_translator_that_moves_the_markers_keeps_every_value():
+    fake, tools = make(["From 5 to 7 apples."])
+    said(
+        flow(tools, translate=lambda t, language, **kw: "{2} manzanas desde {1}."),
+        "Translate report.docx into Spanish",
+    )
+    assert next(iter(fake.saved.values())) == ["7 manzanas desde 5."]
+
+
+def test_a_rewrite_is_told_about_the_markers_and_gets_the_values_back():
+    fake, tools = make(["We pay 10 euros on 3 March."])
+    model = Model("On {2} March we pay {1} euros.")
+    said(flow(tools, model), "Rewrite notes.txt")
+    assert "{1}" in json.dumps(model.asked[0])
+    assert next(iter(fake.saved.values())) == ["On 3 March we pay 10 euros."]
+
+
+def test_a_summary_with_a_number_that_is_not_in_the_text_says_so():
+    fake, tools = make(["The fee is 10 euros.", "Paid on 3 March."])
+    answer = said(
+        flow(tools, Model("The fee is 12 euros, paid on 3 March.")), "Summarize report.docx"
+    )
+    assert "check them: 12." in answer
+    ok = said(flow(tools, Model("A fee of 10 euros, paid on 3 March.")), "Summarize report.docx")
+    assert "check them" not in ok
 
 
 # -- what stands in the way ------------------------------------------------------

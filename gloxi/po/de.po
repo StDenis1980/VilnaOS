@@ -868,6 +868,11 @@ msgstr "Den Text hat das Modell auf diesem Computer bearbeitet; nichts hat ihn v
 
 #: src/gloxi/document_flow.py
 #, python-brace-format
+msgid "These numbers of the summary are not in the text I read, so check them: {numbers}."
+msgstr "Diese Zahlen der Zusammenfassung stehen nicht im gelesenen Text, bitte prüfen Sie sie: {numbers}."
+
+#: src/gloxi/document_flow.py
+#, python-brace-format
 msgid "This document has {n} paragraphs, which is more than I can do in one go on this computer. Ask me for a shorter file, or for a summary."
 msgstr "Dieses Dokument hat {n} Absätze, mehr, als ich auf diesem Computer auf einmal schaffe. Bitte um eine kürzere Datei oder um eine Zusammenfassung."
 
