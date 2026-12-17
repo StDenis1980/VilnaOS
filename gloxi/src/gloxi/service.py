@@ -186,6 +186,9 @@ class EventView:
     def mark_answer(self, mark: dict) -> None:
         self._event("answer_mark", mark=mark)
 
+    def mark_place(self, place: str) -> None:
+        self._event("answer_place", place=place)
+
     def append_answer(self, piece: str) -> None:
         self._event("append_answer", piece=piece)
 
@@ -562,6 +565,8 @@ def build_controller(view: EventView, owner_uid: int | None = None):
         help_mode=settings.chat_help,
         language_hint=settings.chat_language_hint,
         morning_digest=settings.tools_morning_digest,
+        why_flow=settings.tools_why_flow,
+        action_log=settings.tools_action_log,
         live_data=settings.chat_live_data,
         network_live_data=settings.network_live_data,
         ui_lang=lang_hint.ui_language(os.environ),

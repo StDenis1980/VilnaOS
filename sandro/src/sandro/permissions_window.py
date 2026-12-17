@@ -30,23 +30,16 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, Gdk, GLib, Gtk  # noqa: E402
+from gi.repository import Adw, GLib, Gtk  # noqa: E402
 
 from sandro import permissions_view as view  # noqa: E402
+from sandro import style  # noqa: E402
 from sandro.i18n import _  # noqa: E402
 from sandro.manifest import ManifestRegistry  # noqa: E402
+from sandro.risk_chip import risk_chip  # noqa: E402
 
 APP_ID = "io.github.stdenis1980.VilnaPermissions"
 REFRESH_SECONDS = 5
-
-CSS = """
-.vilna-risk { font-weight: 800; font-size: 9pt; padding: 2px 9px; border-radius: 999px; }
-.vilna-r0 { background-color: alpha(@view_fg_color, 0.10); color: alpha(@view_fg_color, 0.7); }
-.vilna-r1 { background-color: alpha(@accent_bg_color, 0.14); color: @accent_color; }
-.vilna-r2 { background-color: alpha(@warning_bg_color, 0.18); color: @warning_color; }
-.vilna-r3 { background-color: alpha(@error_bg_color, 0.14); color: @error_color; }
-.vilna-r4 { background-color: @error_bg_color; color: @error_fg_color; }
-"""
 
 
 def _in_thread(work: Callable[[], Any], done: Callable[[Any, Exception | None], None]) -> None:
@@ -60,15 +53,10 @@ def _in_thread(work: Callable[[], Any], done: Callable[[Any, Exception | None], 
     threading.Thread(target=run, daemon=True).start()
 
 
-def _risk(level: str | None) -> Gtk.Label:
-    label = Gtk.Label(label=level or "—", valign=Gtk.Align.CENTER)
+def _risk(level: str | None) -> Gtk.Widget:
     # «R2» alone means nothing when read aloud.
     said = _("Risk level {level}").format(level=level) if level else _("Not assessed")
-    label.update_property([Gtk.AccessibleProperty.LABEL], [said])
-    label.add_css_class("vilna-risk")
-    if level and len(level) == 2 and level[0] == "R" and level[1] in "01234":
-        label.add_css_class(f"vilna-r{level[1]}")
-    return label
+    return risk_chip(level, level or "—", said)
 
 
 def _describe(widget: Gtk.Widget, text: str) -> None:
@@ -249,6 +237,80 @@ class PermissionsPage(Gtk.Box):
         self.groups.append(group)
 
 
+class AgentsPage(Gtk.Box):
+    """Other AI agents (ADR 0038): the door, and who came through it."""
+
+    def __init__(self, window: PermissionsWindow) -> None:
+        super().__init__(orientation=Gtk.Orientation.VERTICAL)
+        self.window = window
+        self.page = Adw.PreferencesPage()
+        self.append(self.page)
+        self.groups: list[Adw.PreferencesGroup] = []
+        self._setting = False  # true while we set the switch ourselves
+
+    def show(self, agents: view.Agents) -> None:
+        for g in self.groups:
+            self.page.remove(g)
+        self.groups = []
+        door = Adw.PreferencesGroup(
+            description=_(
+                "AI agents such as Claude Desktop or Cursor can ask Sandro to look at "
+                "your files, settings and hardware. They can only look, never change, "
+                "and Sandro asks you about each one the first time."
+            )
+        )
+        self._add(door)
+        switch = Adw.SwitchRow(title=_("Let other AI agents ask Sandro"))
+        self._setting = True
+        switch.set_active(agents.enabled)
+        self._setting = False
+        switch.connect("notify::active", self._on_switch)
+        door.add(switch)
+        if not agents.items:
+            door.add(
+                Adw.ActionRow(
+                    title=_("No agents yet"),
+                    subtitle=_("An agent appears here after you let it in."),
+                )
+            )
+            return
+        group = Adw.PreferencesGroup(title=_("Agents you let in"))
+        for a in agents.items:
+            row = Adw.ActionRow(
+                title=GLib.markup_escape_text(a.name),
+                subtitle=GLib.markup_escape_text(view.agent_subtitle(a)),
+            )
+            _describe(row, f"{a.name}. {view.agent_subtitle(a)}")
+            local = Gtk.Button(
+                label=_("Switch to a local model") if a.cloud else _("Switch to a cloud model"),
+                valign=Gtk.Align.CENTER,
+            )
+            local.add_css_class("flat")
+            local.connect("clicked", lambda _b, ag=a: self.window.set_agent_cloud(ag, not ag.cloud))
+            local.reset_relation(Gtk.AccessibleRelation.LABELLED_BY)
+            local.update_property(
+                [Gtk.AccessibleProperty.LABEL], [f"{local.get_label()}: {a.name}"]
+            )
+            row.add_suffix(local)
+            forget = Gtk.Button(label=_("Revoke"), valign=Gtk.Align.CENTER)
+            forget.add_css_class("flat")
+            forget.add_css_class("error")
+            forget.connect("clicked", lambda _b, ag=a: self.window.revoke_agent(ag))
+            forget.reset_relation(Gtk.AccessibleRelation.LABELLED_BY)
+            forget.update_property([Gtk.AccessibleProperty.LABEL], [f"{_('Revoke')}: {a.name}"])
+            row.add_suffix(forget)
+            group.add(row)
+        self._add(group)
+
+    def _on_switch(self, switch: Adw.SwitchRow, _param: Any) -> None:
+        if not self._setting:
+            self.window.set_agents_enabled(switch.get_active())
+
+    def _add(self, group: Adw.PreferencesGroup) -> None:
+        self.page.add(group)
+        self.groups.append(group)
+
+
 class PermissionsWindow(Adw.ApplicationWindow):
     def __init__(self, app: Adw.Application, sandro: Any) -> None:
         super().__init__(application=app, title=_("Permissions"))
@@ -266,6 +328,11 @@ class PermissionsWindow(Adw.ApplicationWindow):
         self.stack.add_titled_with_icon(
             self.perms, "permissions", _("Permissions"), "security-high-symbolic"
         )
+        self.agents_page = AgentsPage(self)
+        self.agents_tab = self.stack.add_titled_with_icon(
+            self.agents_page, "agents", _("Agents"), "applications-science-symbolic"
+        )
+        self.agents_tab.set_visible(False)  # only the system service has the door
 
         header = Adw.HeaderBar()
         header.set_title_widget(
@@ -299,8 +366,13 @@ class PermissionsWindow(Adw.ApplicationWindow):
             return
         self.busy = True
 
-        def work() -> tuple[list[view.Action], list[view.Permission]]:
-            return view.actions(self.sandro.records()), self.sandro.permissions()
+        def work() -> tuple[list[view.Action], list[view.Permission], view.Agents]:
+            agents = self.sandro.agents()
+            return (
+                view.all_actions(self.sandro, agents),
+                self.sandro.permissions(),
+                agents,
+            )
 
         def done(result: Any, error: Exception | None) -> None:
             self.busy = False
@@ -311,9 +383,12 @@ class PermissionsWindow(Adw.ApplicationWindow):
                 self.banner.set_revealed(True)
                 return
             self.banner.set_revealed(False)
-            actions, permissions = result
+            actions, permissions, agents = result
             self.journal.show(actions)
             self.perms.show(permissions)
+            self.agents_tab.set_visible(agents.available)
+            if agents.available:
+                self.agents_page.show(agents)
 
         _in_thread(work, done)
 
@@ -328,6 +403,48 @@ class PermissionsWindow(Adw.ApplicationWindow):
             self.refresh()
 
         _in_thread(lambda: self.sandro.undo(action_id), done)
+
+    def set_agents_enabled(self, enabled: bool) -> None:
+        # Turning it on makes Sandro ask in its own window; wait for the answer.
+        def done(result: Any, error: Exception | None) -> None:
+            self.toast(str(error) if error else view.agents_switch_message(result))
+            self.refresh()
+
+        _in_thread(lambda: self.sandro.set_agents_enabled(enabled), done)
+
+    def set_agent_cloud(self, agent: view.Agent, cloud: bool) -> None:
+        def done(_result: Any, error: Exception | None) -> None:
+            if error:
+                self.toast(str(error))
+            self.refresh()
+
+        _in_thread(lambda: self.sandro.set_agent_cloud(agent.id, cloud), done)
+
+    def revoke_agent(self, agent: view.Agent) -> None:
+        dialog = Adw.AlertDialog(
+            heading=_("Revoke this agent?"),
+            body=_("{name} will have to ask you again before it can look at anything.").format(
+                name=agent.name
+            ),
+        )
+        dialog.add_response("cancel", _("Cancel"))
+        dialog.add_response("revoke", _("Revoke"))
+        dialog.set_response_appearance("revoke", Adw.ResponseAppearance.DESTRUCTIVE)
+        dialog.set_default_response("cancel")
+        dialog.set_close_response("cancel")
+
+        def answered(_d: Adw.AlertDialog, response: str) -> None:
+            if response != "revoke":
+                return
+
+            def done(result: Any, error: Exception | None) -> None:
+                self.toast(str(error) if error else _("Agent revoked."))
+                self.refresh()
+
+            _in_thread(lambda: self.sandro.revoke_agent(agent.id), done)
+
+        dialog.connect("response", answered)
+        dialog.present(self)
 
     def revoke(self, p: view.Permission) -> None:
         dialog = Adw.AlertDialog(
@@ -366,13 +483,7 @@ class PermissionsApp(Adw.Application):
 
     def do_startup(self) -> None:
         Adw.Application.do_startup(self)
-        css = Gtk.CssProvider()
-        css.load_from_string(CSS)
-        display = Gdk.Display.get_default()
-        if display is not None:
-            Gtk.StyleContext.add_provider_for_display(
-                display, css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
-            )
+        style.install()  # Vilna colours and the risk chip, light or dark
 
     def do_activate(self) -> None:
         win = self.get_active_window() or PermissionsWindow(self, self.sandro_for())

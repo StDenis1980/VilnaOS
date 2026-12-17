@@ -1,0 +1,154 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Which Sandro operations third-party agents may see ("Vilna Agent Access", ADR 0038).
+# Read by tools/check_agent_profiles.py; Sandro does not read this file. These are decisions:
+# the first release shows only the "Observer" profile (ADR 0038, section 3), and which of
+# its operations go out first is for Denys to decide from the table the check prints.
+version = 1
+
+[observer]
+# ADR 0038, section 3: "files in the allowed folders, hardware, settings, calendar, weather,
+# the list of apps (R0-R1)". Only R0-R1 operations of these tools count, and a check error
+# follows if one of them changes anything.
+tools = [
+  "org.vilna.mcp.files",
+  "org.vilna.mcp.hardware",
+  "org.vilna.mcp.settings",
+  "org.vilna.mcp.calendar",
+  "org.vilna.mcp.weather",
+]
+# "The list of apps": the installed apps, not the search in Flathub (that reaches the network).
+include = ["org.vilna.mcp.apps.list_installed"]
+exclude = []
+
+[personal]
+# May reveal personal data: yes (the content is the person's), maybe (traces of the person).
+yes = [
+  "org.vilna.mcp.files.*",
+  "org.vilna.mcp.calendar.*",
+  "org.vilna.mcp.mail.*",
+  "org.vilna.mcp.reminders.*",
+  "org.vilna.mcp.atspi.*",
+  "org.vilna.mcp.cloudfolders.*",
+  "org.vilna.mcp.backup.*",
+  "io.github.stdenis1980.ibercorreo.*",
+  "io.github.stdenis1980.tintacalculo.*",
+  "io.github.stdenis1980.tintapdf.*",
+  "io.github.stdenis1980.tintapresenta.*",
+  "io.github.stdenis1980.tintatexto.*",
+]
+maybe = [
+  "org.vilna.mcp.hardware.*",
+  "org.vilna.mcp.weather.*",
+  "org.vilna.mcp.apps.list_installed",
+  "org.vilna.mcp.desktop.media_status",
+  "org.vilna.mcp.portals.list",
+  "org.vilna.mcp.vpn.*",
+  "org.vilna.mcp.system.list_snapshots",
+  "org.vilna.gloxi.network.status",
+]
+
+# Forbidden to third-party agents always, even with a "yes" (ADR 0038, section 3).
+# rule: send-mail, passwords, sandro, journal, system-rollback, other-windows, vpn
+[[forbidden]]
+operation = "org.vilna.mcp.mail.send"
+rule = "send-mail"
+
+[[forbidden]]
+operation = "org.vilna.mcp.system.rollback"
+rule = "system-rollback"
+
+[[forbidden]]
+operation = "org.vilna.mcp.system.restore"
+rule = "system-rollback"
+
+[[forbidden]]
+operation = "org.vilna.mcp.atspi.activate"
+rule = "other-windows"
+
+[[forbidden]]
+operation = "org.vilna.mcp.atspi.set_text"
+rule = "other-windows"
+
+[[forbidden]]
+operation = "org.vilna.mcp.atspi.restore"
+rule = "other-windows"
+
+[[forbidden]]
+operation = "org.vilna.mcp.vpn.connect"
+rule = "vpn"
+
+[[forbidden]]
+operation = "org.vilna.mcp.vpn.disconnect"
+rule = "vpn"
+
+[[forbidden]]
+operation = "org.vilna.mcp.vpn.killswitch_on"
+rule = "vpn"
+
+[[forbidden]]
+operation = "org.vilna.mcp.vpn.killswitch_off"
+rule = "vpn"
+
+[[forbidden]]
+operation = "org.vilna.mcp.vpn.allow_lan"
+rule = "vpn"
+
+[[forbidden]]
+operation = "org.vilna.mcp.vpn.forget_lan"
+rule = "vpn"
+
+[[forbidden]]
+operation = "org.vilna.mcp.vpn.open_portal"
+rule = "vpn"
+
+[[forbidden]]
+operation = "org.vilna.mcp.vpn.set_dns"
+rule = "vpn"
+
+[[forbidden]]
+operation = "org.vilna.mcp.vpn.start_provider"
+rule = "vpn"
+
+# How answers are masked for agents (ADR 0038, section 4): "privacy-gateway" (placeholders of
+# the privacy gateway, stage 3) or "pending" (not decided yet: a warning, not an error).
+# Every Observer operation that returns external content or personal data needs an entry.
+
+[[masking]]
+operation = "org.vilna.mcp.files.list"
+how = "pending"
+
+[[masking]]
+operation = "org.vilna.mcp.files.search"
+how = "pending"
+
+[[masking]]
+operation = "org.vilna.mcp.files.search_content"
+how = "pending"
+
+[[masking]]
+operation = "org.vilna.mcp.files.read"
+how = "pending"
+
+[[masking]]
+operation = "org.vilna.mcp.files.tidy_plan"
+how = "pending"
+
+[[masking]]
+operation = "org.vilna.mcp.calendar.list_calendars"
+how = "pending"
+
+[[masking]]
+operation = "org.vilna.mcp.calendar.list_events"
+how = "pending"
+
+[[masking]]
+operation = "org.vilna.mcp.calendar.search_events"
+how = "pending"
+
+[[masking]]
+operation = "org.vilna.mcp.weather.weather_now"
+how = "pending"
+
+[[masking]]
+operation = "org.vilna.mcp.weather.weather_forecast"
+how = "pending"

@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Public status page of Uptime Kuma (status.vilnaos.com). Only the paths the public page
+# needs go through to Kuma; the login, the API of the administrator, the socket and the
+# metrics are not reachable from here (they stay on monitor.vilnaos.com).
+status.vilnaos.com {
+	header {
+		-Server
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		X-Robots-Tag "noindex"
+	}
+	@public {
+		path /
+		path /status/*
+		path /api/status-page/*
+		path /assets/*
+		path /upload/*
+		path /icon.svg
+		path /favicon.ico
+	}
+	handle @public {
+		reverse_proxy 127.0.0.1:3001
+	}
+	handle {
+		respond "Not found" 404
+	}
+}

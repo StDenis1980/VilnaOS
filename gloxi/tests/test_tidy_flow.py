@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """«Tidy up Downloads» as fixed steps (gloxi.tidy_flow): all folders and files are invented."""
 
+from pathlib import Path
+
 import pytest
 from test_tools import Connector, FakeSandro
 
@@ -47,12 +49,18 @@ class Scripted(FakeSandro):
         self.move_answer = move_answer
         self.asked_folders = []
         self.folder_answer = {"code": "done", "restart_needed": True}
+        self.released: list[str] = []
+        self.portal_released = True
 
     def allow_folder(self, path, reason=""):
         self.asked_folders.append((path, reason))
         if isinstance(self.folder_answer, Exception):
             raise self.folder_answer
         return self.folder_answer
+
+    def release_folder(self, path):
+        self.released.append(path)
+        return {"path": path, "forgotten": True, "portal_released": self.portal_released}
 
     def request_action(self, **kw):
         self.calls.append(kw)
@@ -277,3 +285,46 @@ def test_files_left_because_they_are_fresh_are_not_hidden(setup):
     sandro.plan["recent_files"] = 4
     out = run(t)
     assert "4" in out and "already tidy" not in out
+
+
+def test_a_folder_the_person_refused_is_released_by_sandro_not_by_gloxi(tmp_path):
+    (tmp_path / "Downloads").mkdir()
+    sandro = Scripted(tmp_path)
+    t = FileTools(Connector(sandro), [], home=tmp_path)
+    t.folder_picker = lambda wanted: tmp_path / "Downloads"
+    sandro.folder_answer = {"code": "denied_user", "restart_needed": False}
+    assert t.ask_folder(tmp_path / "Downloads", "x", name="Downloads").code == "denied_user"
+    assert sandro.released == [str(tmp_path / "Downloads")]
+    sandro.released.clear()
+    t.folder_picker = lambda wanted: tmp_path / "Other"
+    assert t.ask_folder(tmp_path / "Downloads", "x", name="Downloads").code == "other_folder"
+    assert sandro.released == [str(tmp_path / "Other")]
+    sandro.released.clear()
+    sandro.folder_answer = {"code": "done", "restart_needed": False}
+    t.folder_picker = lambda wanted: tmp_path / "Downloads"
+    assert t.ask_folder(tmp_path / "Downloads", "x", name="Downloads").code == "done"
+    assert sandro.released == []
+
+
+def test_a_no_in_the_sandbox_says_that_the_system_access_stays_and_how_to_take_it_back(tmp_path):
+    sandro = Scripted(tmp_path)
+    sandro.folder_answer = {"code": "denied_user", "restart_needed": False}
+    sandro.portal_released = False  # the bundled Sandro cannot take it back
+    t = FileTools(Connector(sandro), [], home=tmp_path)
+    t.folder_picker = lambda wanted: type(tmp_path)("/run/flatpak/doc/aB3x/Downloads")
+    answer = t.ask_folder(tmp_path / "Downloads", "x", name="Downloads")
+    assert answer.code == "denied_user" and answer.kept is not None
+    said = tidy_flow.TidyFlow._no_access(answer)
+    assert "flatpak document-unexport /run/user/" in said and "/doc/aB3x/Downloads" in said
+    assert "Nothing was changed" in said
+    sandro.portal_released = True  # a host Sandro did
+    assert t.ask_folder(tmp_path / "Downloads", "x", name="Downloads").kept is None
+
+
+def test_the_command_that_takes_back_a_portal_folder_names_it_as_the_host_sees_it():
+    from gloxi.tools import unexport_command
+
+    host = "flatpak document-unexport /run/user/1000/doc/aB3x/Downloads"
+    assert unexport_command(Path("/run/flatpak/doc/aB3x/Downloads"), 1000) == host
+    assert unexport_command(Path("/run/user/1000/doc/aB3x/Downloads"), 1000) == host
+    assert unexport_command(Path("/home/me/Downloads"), 1000) is None

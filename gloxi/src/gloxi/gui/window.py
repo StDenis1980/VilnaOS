@@ -17,7 +17,13 @@ gi.require_version("Adw", "1")
 gi.require_version("Pango", "1.0")
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango  # noqa: E402
 
-from gloxi import ai_notice, crash, lang_hint  # noqa: E402
+from gloxi import (  # noqa: E402
+    ai_notice,
+    crash,
+    endpoint,
+    lang_hint,
+    where,
+)
 from gloxi.backup_intro import BackupIntro, backup_intro  # noqa: E402
 from gloxi.chat import Conversation  # noqa: E402
 from gloxi.config import ConfigError, check_addresses, load_settings  # noqa: E402
@@ -53,7 +59,8 @@ from gloxi.sandro_local import (  # noqa: E402
     start_if_needed,
 )
 from gloxi.service import service_socket  # noqa: E402
-from gloxi.tools import file_tools  # noqa: E402
+from gloxi.tidy_flow import KEPT_ACCESS_NOTE  # noqa: E402
+from gloxi.tools import file_tools, unexport_command  # noqa: E402
 from gloxi.voice import session as voice_session  # noqa: E402
 from gloxi.vpn_intro import DESKTOP_IDS, LAUNCHABLE, VpnIntro, vpn_intro  # noqa: E402
 
@@ -142,6 +149,7 @@ class ChatWindow(Adw.ApplicationWindow):
         else:
             self.controller = ChatController(conversation, self, intro=intro, vpn=vpn)
         self._answer_label: Gtk.Label | None = None
+        self._caption_label: Gtk.Label | None = None
         # The side panel (stage A): its size and look, and the Shell that
         # keeps it at the right edge, when the Vilna extension runs.
         self.shell = shell
@@ -152,6 +160,7 @@ class ChatWindow(Adw.ApplicationWindow):
         header = self.header = Adw.HeaderBar()
         self.title = Adw.WindowTitle(title="Gloxi", subtitle=self.controller.cloud_status())
         header.set_title_widget(self.title)
+        self.title.set_tooltip_text(self.controller.cloud_status())  # the whole line (#410)
         header.pack_start(self._make_owl())
         new_button = Gtk.Button(icon_name="list-add-symbolic", tooltip_text=_("New conversation"))
         new_button.connect("clicked", self._on_new)
@@ -725,6 +734,7 @@ class ChatWindow(Adw.ApplicationWindow):
         self.model_switch.set_tooltip_text(chosen.detail)
         self.model_switch.set_popover(self._make_model_popover(current))
         self.title.set_subtitle(self.controller.cloud_status())
+        self.title.set_tooltip_text(self.controller.cloud_status())
 
     def _make_model_popover(self, current: str) -> Gtk.Popover:
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
@@ -918,10 +928,37 @@ class ChatWindow(Adw.ApplicationWindow):
                 valign=Gtk.Align.CENTER,
             )
             remove.add_css_class("flat")
-            remove.connect("clicked", lambda _b, f=folder: self._apply(remove_folder(f)))
+            remove.connect("clicked", lambda _b, f=folder: self._stop_sharing(f))
             row.add_suffix(remove)
             self._folders_group.add(row)
             self._folder_rows.append(row)
+
+    def _stop_sharing(self, folder: Path) -> None:
+        """Sandro forgets the folder; in the sandbox it takes back the portal's access too."""
+        folders = remove_folder(folder)
+        command = unexport_command(folder) if in_flatpak() else None
+        if command is not None:
+            self._show_kept_access(command)
+        self._apply(folders)
+
+    def _show_kept_access(self, command: str) -> None:
+        """The system still shows the folder to the sandbox: only the host takes it back."""
+        dialog = Adw.AlertDialog(
+            heading=_("Stop sharing this folder"),
+            body=_(KEPT_ACCESS_NOTE).format(command=command),
+        )
+        dialog.add_response("copy", _("Copy the command"))
+        dialog.add_response("done", _("Done"))
+        dialog.set_response_appearance("copy", Adw.ResponseAppearance.SUGGESTED)
+        dialog.set_default_response("copy")
+        dialog.set_close_response("done")
+
+        def respond(_dialog, response: str) -> None:
+            if response == "copy":
+                self.get_clipboard().set(command)
+
+        dialog.connect("response", respond)
+        dialog.present(self)
 
     def _on_add_folder(self, *_args) -> None:
         chooser = Gtk.FileDialog(title=_("Choose a folder for Gloxi"))
@@ -1132,9 +1169,18 @@ class ChatWindow(Adw.ApplicationWindow):
     def hide_model_progress(self) -> None:
         self.model_banner.set_revealed(False)
 
+    @_idle
+    def show_warming(self, on: bool) -> None:
+        """The long first reading of the prompt: the owl says why the answer waits (#410)."""
+        if on:
+            self.model_banner.set_title(_("The owl is waking up… about half a minute more"))
+            self.model_banner.set_button_label(None)
+        self.model_banner.set_revealed(on)
+
     # -- ChatView -----------------------------------------------------------
 
     def _bubble(self, text: str, kind: str, caption: str | None = None) -> Gtk.Label:
+        self._caption_label = None
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
         box.set_halign(Gtk.Align.END if kind == "user" else Gtk.Align.START)
         if caption:
@@ -1142,6 +1188,7 @@ class ChatWindow(Adw.ApplicationWindow):
             small.add_css_class("caption")
             small.add_css_class("dim-label")
             box.append(small)
+            self._caption_label = small
         label = Gtk.Label(label=text, wrap=True, xalign=0, selectable=True, max_width_chars=48)
         label.add_css_class("bubble")
         label.add_css_class(kind)
@@ -1184,6 +1231,11 @@ class ChatWindow(Adw.ApplicationWindow):
     def start_answer(self, label: str) -> None:
         self._answer_label = self._bubble("…", "assistant", caption=label)
         self._answer_text = ""
+
+    def mark_place(self, place: str) -> None:
+        """Colour the caption of the answer just started by where it is thought."""
+        if self._caption_label is not None and place in where.PLACES:
+            self._caption_label.add_css_class(f"where-{place}")
 
     def mark_answer(self, mark: dict) -> None:
         """The answer just started is the model's: say so to AT-SPI (ADR 0033).
@@ -1492,6 +1544,8 @@ class GloxiApp(Adw.Application):
             language_hint=settings.chat_language_hint,
             remember_refusals=settings.chat_remember_refusals,
             morning_digest=settings.tools_morning_digest,
+            why_flow=settings.tools_why_flow,
+            action_log=settings.tools_action_log,
             say_denial=True,
             live_data=settings.chat_live_data,
             network_live_data=settings.network_live_data,
@@ -1520,6 +1574,8 @@ class GloxiApp(Adw.Application):
         self._model_setup.on_started = window.controller.warm
         self._model_setup.model_busy = lambda: window.controller.conversation.busy
         self._model_setup.begin()
+        # Gloxi for other programs (ADR 0016), if the person turned it on in [apps].
+        self._endpoint = endpoint.start_from_settings(settings)
         GLib.idle_add(lambda: window.controller.offer_intro() and False)
         return window
 
@@ -1537,6 +1593,8 @@ class GloxiApp(Adw.Application):
             self._intro.close()
         if getattr(self, "_vpn", None):
             self._vpn.close()
+        if getattr(self, "_endpoint", None):
+            self._endpoint.stop()
         if getattr(self, "_model_setup", None):
             self._model_setup.stop()
         if getattr(self, "_voice", None):

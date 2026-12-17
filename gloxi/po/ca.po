@@ -427,8 +427,17 @@ msgstr ""
 
 #: src/gloxi/cli.py
 #, python-brace-format
+msgid "Key for {name} (shown only now; Gloxi keeps only its hash):"
+msgstr "Clau per a {name} (només es mostra ara; Gloxi en guarda només el resum):"
+
+#: src/gloxi/cli.py
+#, python-brace-format
 msgid "No language model answers at {url}, and Gloxi cannot start one here: it will not be able to answer."
 msgstr "Cap model de llenguatge no respon a {url} i Gloxi no en pot iniciar cap aquí: no podrà respondre."
+
+#: src/gloxi/cli.py
+msgid "No program has a key yet. Make one: gloxi apps add \"VS Code\""
+msgstr "Cap programa no té clau encara. Creeu-ne una: gloxi apps add \"VS Code\""
 
 #: src/gloxi/cli.py
 msgid "Not downloaded. Gloxi will ask again next time."
@@ -511,8 +520,17 @@ msgid "for say: what to read aloud"
 msgstr "per a say: què cal llegir en veu alta"
 
 #: src/gloxi/cli.py
+#, python-brace-format
+msgid "gloxi apps {action}: name the program"
+msgstr "gloxi apps {action}: indiqueu el programa"
+
+#: src/gloxi/cli.py
 msgid "interactive chat (default)"
 msgstr "conversa (per defecte)"
+
+#: src/gloxi/cli.py
+msgid "keys of programs, such as code editors, that may use Gloxi"
+msgstr "claus dels programes, com ara editors de codi, que poden fer servir Gloxi"
 
 #: src/gloxi/cli.py
 msgid "language code (uk, en, es, pl, de, fr, it, ro, cs, lt)"
@@ -535,12 +553,35 @@ msgid "start gloxid at login so it is ready (Vilna)"
 msgstr "inicia gloxid en entrar perquè estigui a punt (Vilna)"
 
 #: src/gloxi/cli.py
+msgid "the program, for example VS Code"
+msgstr "el programa, per exemple VS Code"
+
+#: src/gloxi/cli.py
 msgid "where messages go (default: auto)"
 msgstr "on van els missatges (per defecte: auto)"
 
 #: src/gloxi/cli.py
 msgid "will this computer run the local model well?"
 msgstr "aquest ordinador farà anar bé el model local?"
+
+#: src/gloxi/cli.py
+#, python-brace-format
+msgid "{name} can no longer use Gloxi."
+msgstr "{name} ja no pot fer servir Gloxi."
+
+#: src/gloxi/cli.py
+#, python-brace-format
+msgid "{name} has no key."
+msgstr "{name} no té clau."
+
+#: src/gloxi/config.py
+msgid "[apps] fim_url must be a server on this computer"
+msgstr "[apps] fim_url ha de ser un servidor d'aquest ordinador"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "[apps] port must be a number from 1024 to 65535, got {value}"
+msgstr "[apps] port ha de ser un nombre de 1024 a 65535, no {value}"
 
 #: src/gloxi/config.py
 msgid "[cloud] needs a model name"
@@ -670,6 +711,10 @@ msgstr "Mistral AI a Hugging Face"
 #: src/gloxi/engine.py
 msgid "Qwen (Alibaba Cloud) on Hugging Face"
 msgstr "Qwen (Alibaba Cloud) a Hugging Face"
+
+#: src/gloxi/engine.py
+msgid "ggml-org (llama.cpp) on Hugging Face"
+msgstr "ggml-org (llama.cpp) a Hugging Face"
 
 #: src/gloxi/engine.py
 msgid "the model"
@@ -848,7 +893,7 @@ msgstr "Acció"
 msgid "Denied"
 msgstr "Denegat"
 
-#: src/gloxi/gui/cards.py
+#: src/gloxi/gui/cards.py src/gloxi/gui/window.py
 msgid "Done"
 msgstr "Fet"
 
@@ -929,16 +974,6 @@ msgstr "Núvol activat, emmascarament desactivat: els missatges NO s'emmascaren"
 msgid "Cloud on, private data is masked"
 msgstr "Núvol activat, les dades privades s'emmascaren"
 
-#: src/gloxi/gui/controller.py
-#, python-brace-format
-msgid "Cloud: {host}, masked"
-msgstr "Núvol: {host}, emmascarat"
-
-#: src/gloxi/gui/controller.py
-#, python-brace-format
-msgid "Cloud: {host}, not masked"
-msgstr "Núvol: {host}, sense emmascarar"
-
 #: src/gloxi/gui/controller.py src/gloxi/gui/remote.py
 msgid "Gloxi"
 msgstr "Gloxi"
@@ -967,7 +1002,7 @@ msgstr "Local"
 msgid "Not downloaded. Without the language model Gloxi cannot answer. It will ask again next time."
 msgstr "No descarregat. Sense el model de llenguatge, Gloxi no pot respondre. Tornarà a preguntar la propera vegada."
 
-#: src/gloxi/gui/controller.py src/gloxi/gui/remote.py src/gloxi/gui/switcher.py
+#: src/gloxi/gui/controller.py src/gloxi/gui/remote.py src/gloxi/gui/switcher.py src/gloxi/where.py
 msgid "On this computer"
 msgstr "En aquest ordinador"
 
@@ -1109,12 +1144,16 @@ msgid "Choose a folder for Gloxi"
 msgstr "Tria una carpeta per a Gloxi"
 
 #: src/gloxi/gui/window.py
+msgid "Copy the command"
+msgstr "Copia l'ordre"
+
+#: src/gloxi/gui/window.py
 msgid "Ctrl + / opens this list"
 msgstr "Ctrl + / obre aquesta llista"
 
 #: src/gloxi/gui/window.py
 msgid "Download"
-msgstr "Baixada"
+msgstr "Baixa"
 
 #: src/gloxi/gui/window.py
 msgid "Download Gloxi's voice?"
@@ -1322,6 +1361,10 @@ msgstr "Els missatges anteriors aniran al núvol amb el següent."
 #: src/gloxi/gui/window.py
 msgid "The last lines of the chat and the input"
 msgstr "Les últimes línies del xat i el camp de text"
+
+#: src/gloxi/gui/window.py
+msgid "The owl is waking up… about half a minute more"
+msgstr "El mussol es desperta… encara mig minut 🦉"
 
 #: src/gloxi/gui/window.py
 msgid "Translucent"
@@ -1554,6 +1597,11 @@ msgstr "No s'ha mogut res: l'eina de fitxers ha informat d'un problema."
 #: src/gloxi/tidy_flow.py
 msgid "Nothing was moved: the security layer did not allow it."
 msgstr "No s'ha mogut res: la capa de seguretat no ho ha permès."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "The system still lets me see the folder you chose, although Sandro did not allow it. To take that back, run this in a terminal: {command}"
+msgstr "El sistema encara em deixa veure la carpeta que has triat, tot i que Sandro no ho ha permès. Per retirar-ho, executa en un terminal: {command}"
 
 #: src/gloxi/tidy_flow.py
 msgid "There were more files than fit in one go: ask me again for the rest."
@@ -1953,3 +2001,18 @@ msgstr "{name}: connectada"
 #, python-brace-format
 msgid "{name}: not connected"
 msgstr "{name}: no connectada"
+
+#: src/gloxi/where.py
+#, python-brace-format
+msgid "Cloud: {host}, masked"
+msgstr "Núvol: {host}, emmascarat"
+
+#: src/gloxi/where.py
+#, python-brace-format
+msgid "Cloud: {host}, not masked"
+msgstr "Núvol: {host}, sense emmascarar"
+
+#: src/gloxi/where.py
+#, python-brace-format
+msgid "Local model on {host}"
+msgstr "Model local a {host}"

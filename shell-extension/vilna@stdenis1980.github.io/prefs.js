@@ -782,6 +782,15 @@ export default class VilnaPreferences extends ExtensionPreferences {
         ids.push([settings, settings.connect('changed::dock-icon-motion',
             () => (motion.active = settings.get_string('dock-icon-motion') === 'spring'))]);
         look.add(motion);
+        const contrast = new Adw.SwitchRow({title: d.autoContrast, subtitle: d.autoContrastHint});
+        contrast.active = settings.get_boolean('dock-auto-contrast');
+        contrast.connect('notify::active', () => {
+            if (settings.get_boolean('dock-auto-contrast') !== contrast.active)
+                settings.set_boolean('dock-auto-contrast', contrast.active);
+        });
+        ids.push([settings, settings.connect('changed::dock-auto-contrast',
+            () => (contrast.active = settings.get_boolean('dock-auto-contrast')))]);
+        look.add(contrast);
         page.add(look);
 
         const place = new Adw.PreferencesGroup({title: d.groupPlace, description: dock ? '' : d.missing});

@@ -56,7 +56,13 @@ def test_the_demo_installation_ends_with_restart(tmp_path):
     assert not vault.has("recovery_key")  # handed over once
     assert not parent.get_visible()
     assert spin(lambda: win.ended)
-    assert win.restart.get_visible() and win.title.get_label() == "Систему Вільна встановлено"
+    assert win.done_box.get_visible() and win.title.get_label() == "Систему Вільна встановлено"
+    # The designer's «Done» screen: the whole branch moved into it, the progress page gone,
+    # the wallpaper under the veil, and the two buttons in it.
+    assert win.branch.get_parent() is win.done_slot and not win.page.get_visible()
+    assert win.backdrop.get_visible() and win.veil.get_visible()
+    assert win.done_title.get_label() == "Систему Вільна встановлено"
+    assert win.restart is win.done_restart and not win.close_button.get_visible()
     assert all(r.get_label().startswith("✓") for r in win.rows.values())
 
 
@@ -70,7 +76,7 @@ def test_a_failure_says_whether_the_disk_was_touched(tmp_path):
     assert win.rows["boot"].get_label().startswith("·")
     win.show_state({"state": "failed", "phase": "boot", "error": "sdbootutil failed",
                     "disk_changed": True})  # fmt: skip
-    assert win.ended and not win.restart.get_visible()
+    assert win.ended and not win.done_box.get_visible() and win.close_button.get_visible()
     assert "частково" in win.lead.get_label() and "sdbootutil" in win.error.get_label()
 
 

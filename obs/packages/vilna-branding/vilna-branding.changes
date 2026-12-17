@@ -1,4 +1,22 @@
 -------------------------------------------------------------------
+Mon Dec 14 22:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 0.32
+- gdm-fingerprint-overlay finds the Shell's JavaScript where GNOME 50+
+  keeps it (/usr/lib64/gnome-shell/libshell-N.so) and takes the first
+  file that really holds authServicesLegacy.js; before, it looked only for
+  gnome-shell-js.gresource, which GNOME 51 does not ship, so the login
+  screen never asked for a fingerprint on a real laptop (KLX, 14.12)
+
+-------------------------------------------------------------------
+Sat Dec 12 17:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 0.31
+- The Ptyxis palette is linked into the person's palettes («L»)
+  instead of copied («C»): the user's systemd-tmpfiles-setup.service
+  failed at every login with «Operation not permitted» (Build15.30)
+
+-------------------------------------------------------------------
 Mon Dec  7 19:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Version 0.30

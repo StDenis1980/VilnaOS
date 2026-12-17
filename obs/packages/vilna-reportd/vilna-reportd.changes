@@ -1,0 +1,15 @@
+-------------------------------------------------------------------
+Mon Dec 14 22:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- The sysusers file no longer adds vilna-reports to systemd-journal: the
+  group does not exist yet when %pre runs, so the package did not install
+  (usermod: group 'systemd-journal' does not exist, %prein exit 6) and
+  patterns-vilna-base 0.25 could not be installed. The unit already has
+  SupplementaryGroups=systemd-journal.
+
+-------------------------------------------------------------------
+Thu Dec 10 22:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- First package: the crash report collector vilna-reportd (ADR 0018)
+  and its service, so the answer about crash reports given in the
+  installer takes effect on the installed system.

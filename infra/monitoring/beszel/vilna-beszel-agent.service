@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+[Unit]
+Description=Beszel agent (sends the metrics of this server to the hub)
+After=network-online.target
+Wants=network-online.target
+# Stays off until the hub gave the key and the token (README.md)
+ConditionFileNotEmpty=/etc/vilna-monitoring/beszel-agent.env
+
+[Service]
+# Pinned by digest (14.12.2026: Beszel 0.21.2). The agent connects out to the hub
+# (HUB_URL), so no port is opened on this server. Host network: it reads the real
+# interfaces; the container sees the host's disk of / through its own root.
+Environment=IMAGE=docker.io/henrygd/beszel-agent@sha256:343254226ae57a5cc6f8c23c755b1464730aba2abc7043116a2e222711ec6e1a
+ExecStartPre=-/usr/bin/podman rm -f vilna-beszel-agent
+ExecStart=/usr/bin/podman run --rm --name vilna-beszel-agent --network host \
+  --env-file /etc/vilna-monitoring/beszel-agent.env \
+  -v /var/lib/vilna-monitoring/beszel-agent:/var/lib/beszel-agent \
+  --memory 96m $IMAGE
+ExecStop=/usr/bin/podman stop -t 20 vilna-beszel-agent
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

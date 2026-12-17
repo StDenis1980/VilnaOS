@@ -44,6 +44,7 @@ export class PasswordLayout {
         this._reapply = false;
         this._indicator = null;
         this._bound = null;
+        this._retryId = 0;
     }
 
     enable() {
@@ -81,6 +82,10 @@ export class PasswordLayout {
         for (const [object, id] of this._signals)
             object.disconnect(id);
         this._signals = [];
+        if (this._retryId) {
+            GLib.source_remove(this._retryId);
+            this._retryId = 0;
+        }
         // Give the person's layout back if the field still has focus.
         if (this._session.active)
             this._leave();
@@ -219,6 +224,16 @@ export class PasswordLayout {
         this._indicator?.remove_constraint(bound.y);
     }
 
+    _retryLater() {
+        if (this._retryId)
+            return;
+        this._retryId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 100, () => {
+            this._retryId = 0;
+            this._queueSync();
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
     _updateIndicator() {
         if (!this._session.active) {
             if (this._indicator)
@@ -246,6 +261,14 @@ export class PasswordLayout {
         // A Shell field: the indicator is bound to it and the cursor place,
         // which the dialogs report unevenly, is not used at all.
         const entry = this._focusedEntry();
+        if (entry && (entry.width <= 0 || entry.height <= 0)) {
+            // The dialog is not laid out yet: bound now, the indicator would
+            // sit at the origin, the top left corner. Wait for the layout.
+            this._unbind();
+            indicator.visible = false;
+            this._retryLater();
+            return;
+        }
         if (entry) {
             this._bindTo(entry);
             indicator.visible = true;

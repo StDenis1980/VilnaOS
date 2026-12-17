@@ -171,7 +171,8 @@
 | Знімки snapper | Домашня тека кожної людини — окремий підтом (`BTRFS_SUBVOLUME_HOME=yes` у `/etc/default/useradd`) зі своєю конфігурацією snapper `mitos-<uid>`, яку робить `sandrod mitos-setup`; знімки 30 днів ([ADR 0026](../../docs/adr/0026-mitos-btrfs-snapshots.md)) | Відкат змін Gloxi у файлах людини (у Aeon знімки лише для кореня), без доступу до файлів інших людей |
 | Автоматичні оновлення | Залишаємо як в Aeon; Mitos записує кожне оновлення в журнал | Користувач бачить, що змінилося |
 | Avahi, samba, openssh | **Вимкнені за замовчуванням** (рішення 2.11.2026): пакети залишаються, служби не вмикаються через `systemd-presets-branding-Vilna`. Користувач вмикає в налаштуваннях; через Gloxi — як дія R3 | Принцип найменшої поверхні атаки. Пакети не видаляємо, щоб не розходитися з Aeon |
-| kdump, `steam-devices` | Залишаємо | Видалення не дає переваг і створює розбіжність з Aeon |
+| kdump | Залишаємо | Видалення не дає переваг і створює розбіжність з Aeon |
+| `steam-devices` | Не ставимо за замовчуванням (15.12.2026) | Його правила udev змінюють доступ до `/dev/uinput`, а образ тримає цей вузол лише для root. Контролери Steam працюють в тих, хто ставить окремий набір «Ігри» (`patterns-vilna-games`, патерн `vilna_games`): `transactional-update pkg install patterns-vilna-games`. Перевірка: `tools/test_image_uinput.py` і команда з розділу «Перевірка у VM» нижче |
 
 ## 6. Програми за замовчуванням (Flatpak)
 
@@ -184,7 +185,7 @@
 | Браузер | Firefox | — |
 | Офіс | **Tinta Office** (рішення 2.11.2026, [ADR 0011](../../docs/adr/0011-default-office-suite.md)): Tinta Texto, Tinta Calculo, Tinta Presenta, Tinta PDF. Замість LibreOffice і Papers | Файли DOCX/XLSX/PPTX/ODT, з якими працює інструмент «файли»; Tinta має вбудований MCP-сервер, яким Gloxi може керувати через Sandro |
 | Пошта, календар, контакти | **Tinta Correo** (частина Tinta Office). Замість Thunderbird, GNOME Calendar і GNOME Contacts | Та сама скринька IMAP і ті самі календарі CalDAV, що й у MCP-серверів «пошта» і «календар»: події, які створює Gloxi, видно в Tinta Correo |
-| Базові | Text Editor, Loupe (зображення), Calculator, Clocks, Weather | — |
+| Базові | Text Editor, Loupe (зображення), Calculator, Clocks, Weather, Maps | — |
 | Менеджер паролів | **KeePassXC** (рішення 2.11.2026): офлайн, відкритий формат KDBX, інтеграція з браузером. Синхронізація — пізніше через зашифровану хмару компанії (файл бази в її папці). Розглянути після бети: підтримка браузера в GNOME Secrets для рідного вигляду GNOME | Sandro забороняє читати паролі; має бути зрозуміле місце для них |
 
 ## 7. Репозиторії й збірка
@@ -198,3 +199,15 @@
 
 1. Яку локальну модель брати за замовчуванням і як перевіряти її ліцензію?
 2. ~~Tinta Office поряд із LibreOffice чи замість?~~ Вирішено 2.11.2026: замість ([ADR 0011](../../docs/adr/0011-default-office-suite.md)), в альфі Blavet — остаточно, без умови стабільності (рішення Denys 23.11.2026; [склад альфи](../../docs/alpha-freeze.md)).
+
+## Перевірка у VM: `/dev/uinput` закрито для людини
+
+Після кожного збирання образу, у сеансі звичайної людини (не root), має бути так:
+
+```sh
+ls -l /dev/uinput                 # crw------- root root
+getfacl -p /dev/uinput | grep -c '^user:[^:]'   # 0: жодного ACL людини
+python3 -c 'import os; os.open("/dev/uinput", os.O_WRONLY)'   # PermissionError
+```
+
+Якщо відкриття вдається, знайдіть правило udev з `uaccess` для `uinput` (`grep -rl uinput /usr/lib/udev/rules.d /etc/udev/rules.d`) і приберіть пакет, що його приніс. Статична частина перевірки — `tools/test_image_uinput.py`.

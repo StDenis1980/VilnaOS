@@ -83,6 +83,10 @@ NOT_A_CHECK: dict[str, str] = {
         "a service of the IONOS server, not a check: a timer runs it there (infra/monitoring) and it "
         "needs the connection table of that machine; tools/test_egress_watch.py tests it in ci.yml"
     ),
+    "tools/quiet_gate.py": (
+        "a service of the IONOS server, not a check: it runs there between Uptime Kuma and ntfy "
+        "(infra/monitoring) and holds alerts in the shabbat quiet time; tools/test_quiet_gate.py tests it in ci.yml"
+    ),
     "tools/a11y_audit.py": (
         "a helper: the live tests of sandro (sandro/tests/a11y_tour.py) start it as a process "
         "of their own to read the AT-SPI tree; it needs a desktop session, so it is not a check"
@@ -95,10 +99,6 @@ NOT_A_CHECK: dict[str, str] = {
         "it needs an OSV file downloaded separately (CI has no feed by design); "
         "tools/test_vuln_match.py tests it on made-up data"
     ),
-    "tools/make_branch_frames.py": (
-        "a builder run by hand: it draws the temporary frames of the installer's branch; "
-        "installer/tests/test_branch.py checks the frames it wrote"
-    ),
     "tools/make_login_background.py": (
         "a builder run by hand (needs Pillow): it makes vilna-login.jpg and refuses to "
         "write it when white text would have less than 6.9:1"
@@ -106,6 +106,60 @@ NOT_A_CHECK: dict[str, str] = {
     "tools/build_site.py": (
         "the builder of site/public; tools/check_site.py (run by ci.yml) calls "
         "build_site.main(['', '--check']), so the build is checked there"
+    ),
+    "tools/agent_hostile_replay.py": (
+        "it runs a bridge program given on the command line (vilna-agent-bridge, ADR 0038), "
+        "which CI does not have; tools/test_agent_hostile_replay.py runs it in ci.yml against "
+        "fake bridges and a fake gate"
+    ),
+    "tools/agent_client_config.py": (
+        "it only prints the MCP client configuration for vilna-agent-bridge (ADR 0038) for a "
+        "person to paste; tools/test_agent_client_config.py tests every format in ci.yml"
+    ),
+    "tools/vilna_ed25519.py": (
+        "it is a library (Ed25519 signing and verifying), not a check; "
+        "tools/test_vilna_ed25519.py tests it against the RFC 8032 vectors in ci.yml"
+    ),
+    "tools/agent_action_log.py": (
+        "it reads one agent action log file a person gives it and prints a summary; tools/test_agent_action_log.py tests it in ci.yml"
+    ),
+    "tools/cra_clock.py": (
+        "it prints the CRA reporting deadlines for a date a person gives it; tools/test_cra_clock.py tests it in ci.yml"
+    ),
+    "tools/mcp_matrix.py": (
+        "it builds the MCP client compatibility table from result files a person collected on real clients; tools/test_mcp_matrix.py tests it in ci.yml"
+    ),
+    "tools/privacy_labels.py": (
+        "it prints the privacy labels of a Flatpak manifest a person gives it; tools/test_privacy_labels.py tests it in ci.yml"
+    ),
+    "tools/secretary_cases.py": (
+        "it checks the secretary scenario file against the server schemas on request; CI tests it; tools/test_secretary_cases.py tests it in ci.yml"
+    ),
+    "tools/secureboot_report.py": (
+        "it reads recorded output of mokutil, bootctl and efivars that a person gives it, which a CI runner does not have; tools/test_secureboot_report.py tests it in ci.yml"
+    ),
+    "tools/tinta_compat_table.py": (
+        "it builds the Tinta format table from JSON results a person collected; tools/test_tinta_compat_table.py tests it in ci.yml"
+    ),
+    "tools/translation_review.py": (
+        "it keeps the ledger of native-speaker review and is off unless VILNA_TRANSLATION_REVIEW=1; tools/test_translation_review.py tests it in ci.yml"
+    ),
+    "tools/vilna_compliance.py": (
+        "it reports the state of the computer it runs on (disk, boot, firewall, ports), which "
+        "a CI runner does not represent; tools/test_vilna_compliance.py tests every check on "
+        "made-up computers in ci.yml"
+    ),
+    "tools/alpha_gonogo.py": (
+        "it reports the alpha go/no-go state (issue #505) and exits 1 until every criterion is "
+        "ready, which is the truth today; tools/test_alpha_gonogo.py runs it in ci.yml"
+    ),
+    "tools/feedback_triage.py": (
+        "it sorts a folder of tester reports on a maintainer's machine; "
+        "tools/test_feedback_triage.py tests it in ci.yml"
+    ),
+    "tools/hw_report_aggregate.py": (
+        "it summarises hardware reports from tester machines, which the repository does not "
+        "hold; tools/test_hw_report_aggregate.py tests it in ci.yml"
     ),
 }
 

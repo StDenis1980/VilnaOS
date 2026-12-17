@@ -427,8 +427,17 @@ msgstr ""
 
 #: src/gloxi/cli.py
 #, python-brace-format
+msgid "Key for {name} (shown only now; Gloxi keeps only its hash):"
+msgstr "{name} programaren gakoa (orain bakarrik erakusten da; Gloxik bere hasha soilik gordetzen du):"
+
+#: src/gloxi/cli.py
+#, python-brace-format
 msgid "No language model answers at {url}, and Gloxi cannot start one here: it will not be able to answer."
 msgstr "Ez dago {url} helbidean erantzuten duen hizkuntza-eredurik, eta Gloxik ezin du hemen bat abiarazi: ezin izango du erantzun."
+
+#: src/gloxi/cli.py
+msgid "No program has a key yet. Make one: gloxi apps add \"VS Code\""
+msgstr "Oraindik ez du programa batek ere gakorik. Sortu bat: gloxi apps add \"VS Code\""
 
 #: src/gloxi/cli.py
 msgid "Not downloaded. Gloxi will ask again next time."
@@ -511,8 +520,17 @@ msgid "for say: what to read aloud"
 msgstr "say-rako: zer irakurri ozen"
 
 #: src/gloxi/cli.py
+#, python-brace-format
+msgid "gloxi apps {action}: name the program"
+msgstr "gloxi apps {action}: adierazi programa"
+
+#: src/gloxi/cli.py
 msgid "interactive chat (default)"
 msgstr "elkarrizketa (lehenetsia)"
+
+#: src/gloxi/cli.py
+msgid "keys of programs, such as code editors, that may use Gloxi"
+msgstr "Gloxi erabil dezaketen programen gakoak, adibidez kode-editoreenak"
 
 #: src/gloxi/cli.py
 msgid "language code (uk, en, es, pl, de, fr, it, ro, cs, lt)"
@@ -535,12 +553,35 @@ msgid "start gloxid at login so it is ready (Vilna)"
 msgstr "abiarazi gloxid saioa hastean, prest egon dadin (Vilna)"
 
 #: src/gloxi/cli.py
+msgid "the program, for example VS Code"
+msgstr "programa, adibidez VS Code"
+
+#: src/gloxi/cli.py
 msgid "where messages go (default: auto)"
 msgstr "nora doazen mezuak (lehenetsia: auto)"
 
 #: src/gloxi/cli.py
 msgid "will this computer run the local model well?"
 msgstr "ondo ibiliko al da tokiko eredua ordenagailu honetan?"
+
+#: src/gloxi/cli.py
+#, python-brace-format
+msgid "{name} can no longer use Gloxi."
+msgstr "{name} programak ezin du Gloxi erabili gehiago."
+
+#: src/gloxi/cli.py
+#, python-brace-format
+msgid "{name} has no key."
+msgstr "{name} programak ez du gakorik."
+
+#: src/gloxi/config.py
+msgid "[apps] fim_url must be a server on this computer"
+msgstr "[apps] fim_url ordenagailu honetako zerbitzari bat izan behar da"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "[apps] port must be a number from 1024 to 65535, got {value}"
+msgstr "[apps] port 1024 eta 65535 arteko zenbaki bat izan behar da, ez {value}"
 
 #: src/gloxi/config.py
 msgid "[cloud] needs a model name"
@@ -670,6 +711,10 @@ msgstr "Mistral AI Hugging Face-n"
 #: src/gloxi/engine.py
 msgid "Qwen (Alibaba Cloud) on Hugging Face"
 msgstr "Qwen (Alibaba Cloud) Hugging Face-n"
+
+#: src/gloxi/engine.py
+msgid "ggml-org (llama.cpp) on Hugging Face"
+msgstr "ggml-org (llama.cpp) Hugging Face-n"
 
 #: src/gloxi/engine.py
 msgid "the model"
@@ -848,7 +893,7 @@ msgstr "Ekintza"
 msgid "Denied"
 msgstr "Ukatuta"
 
-#: src/gloxi/gui/cards.py
+#: src/gloxi/gui/cards.py src/gloxi/gui/window.py
 msgid "Done"
 msgstr "Eginda"
 
@@ -929,16 +974,6 @@ msgstr "Hodeia aktibatuta, maskaratzea desaktibatuta: mezuak EZ dira maskaratzen
 msgid "Cloud on, private data is masked"
 msgstr "Hodeia aktibatuta, datu pribatuak maskaratzen dira"
 
-#: src/gloxi/gui/controller.py
-#, python-brace-format
-msgid "Cloud: {host}, masked"
-msgstr "Hodeia: {host}, maskaratuta"
-
-#: src/gloxi/gui/controller.py
-#, python-brace-format
-msgid "Cloud: {host}, not masked"
-msgstr "Hodeia: {host}, maskaratu gabe"
-
 #: src/gloxi/gui/controller.py src/gloxi/gui/remote.py
 msgid "Gloxi"
 msgstr "Gloxi"
@@ -967,7 +1002,7 @@ msgstr "Tokikoa"
 msgid "Not downloaded. Without the language model Gloxi cannot answer. It will ask again next time."
 msgstr "Ez da deskargatu. Hizkuntza-eredurik gabe Gloxik ezin du erantzun. Hurrengoan berriro galdetuko du."
 
-#: src/gloxi/gui/controller.py src/gloxi/gui/remote.py src/gloxi/gui/switcher.py
+#: src/gloxi/gui/controller.py src/gloxi/gui/remote.py src/gloxi/gui/switcher.py src/gloxi/where.py
 msgid "On this computer"
 msgstr "Ordenagailu honetan"
 
@@ -1109,12 +1144,16 @@ msgid "Choose a folder for Gloxi"
 msgstr "Aukeratu karpeta bat Gloxirentzat"
 
 #: src/gloxi/gui/window.py
+msgid "Copy the command"
+msgstr "Kopiatu komandoa"
+
+#: src/gloxi/gui/window.py
 msgid "Ctrl + / opens this list"
 msgstr "Ctrl + / teklek zerrenda hau irekitzen dute"
 
 #: src/gloxi/gui/window.py
 msgid "Download"
-msgstr "Deskarga"
+msgstr "Deskargatu"
 
 #: src/gloxi/gui/window.py
 msgid "Download Gloxi's voice?"
@@ -1322,6 +1361,10 @@ msgstr "Aurreko mezuak hurrengoarekin batera joango dira hodeira."
 #: src/gloxi/gui/window.py
 msgid "The last lines of the chat and the input"
 msgstr "Txataren azken lerroak eta testu-eremua"
+
+#: src/gloxi/gui/window.py
+msgid "The owl is waking up… about half a minute more"
+msgstr "Hontza esnatzen ari da… oraindik minutu erdi 🦉"
 
 #: src/gloxi/gui/window.py
 msgid "Translucent"
@@ -1554,6 +1597,11 @@ msgstr "Ez da ezer mugitu: fitxategi-tresnak arazo bat jakinarazi du."
 #: src/gloxi/tidy_flow.py
 msgid "Nothing was moved: the security layer did not allow it."
 msgstr "Ez da ezer mugitu: segurtasun-geruzak ez du onartu."
+
+#: src/gloxi/tidy_flow.py
+#, python-brace-format
+msgid "The system still lets me see the folder you chose, although Sandro did not allow it. To take that back, run this in a terminal: {command}"
+msgstr "Sistemak oraindik aukeratu duzun karpeta ikusten uzten dit, Sandrok baimendu ez badu ere. Hori kentzeko, exekutatu terminal batean: {command}"
 
 #: src/gloxi/tidy_flow.py
 msgid "There were more files than fit in one go: ask me again for the rest."
@@ -1953,3 +2001,18 @@ msgstr "{name}: konektatuta"
 #, python-brace-format
 msgid "{name}: not connected"
 msgstr "{name}: konektatu gabe"
+
+#: src/gloxi/where.py
+#, python-brace-format
+msgid "Cloud: {host}, masked"
+msgstr "Hodeia: {host}, maskaratuta"
+
+#: src/gloxi/where.py
+#, python-brace-format
+msgid "Cloud: {host}, not masked"
+msgstr "Hodeia: {host}, maskaratu gabe"
+
+#: src/gloxi/where.py
+#, python-brace-format
+msgid "Local model on {host}"
+msgstr "Eredu lokala hemen: {host}"

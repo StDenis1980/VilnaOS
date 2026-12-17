@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Reporting deadlines of the Cyber Resilience Act, Article 14, for tools/cra_clock.py (D185).
+# Change the numbers here, not in the code. Every length is counted in UTC.
+# This is deadline guidance, not legal advice.
+
+version = 1
+
+# The day the reporting duties of Article 14 start to apply, as recorded in
+# docs/cra-vulnerabilities.md. The tool shows it with the note to check the date with a lawyer.
+applies_from = "2026-09-11"
+
+[early_warning]
+# Early warning: 24 hours after we became aware.
+hours = 24
+
+[notification]
+# Notification: 72 hours after we became aware.
+hours = 72
+
+[final_vulnerability]
+# Final report for an actively exploited vulnerability: 14 days after a fix is available.
+days = 14
+
+[final_incident]
+# Final report for a severe incident: one calendar month after the incident notification
+# (the notification deadline is used unless the time of the notification is recorded).
+months = 1

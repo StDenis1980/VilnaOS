@@ -119,6 +119,42 @@ class SandroClient:
         answer = self._call("sandro.allow_folder", {"path": path, "reason": reason})
         return answer if isinstance(answer, dict) else {}
 
+    def release_folder(self, path: str) -> dict[str, Any]:
+        """Forget a folder and take the documents portal's access back (best effort)."""
+        answer = self._call("sandro.release_folder", {"path": path})
+        return answer if isinstance(answer, dict) else {}
+
+    def agents(self) -> dict[str, Any]:
+        """Other AI agents (ADR 0038): ``{"enabled": bool, "agents": [...]}``.
+
+        Only the system service (``sandrod``) answers; Sandro-lite does not.
+        """
+        answer = self._call("sandro.agents", {})
+        if not isinstance(answer, dict):
+            return {"enabled": False, "agents": []}
+        agents = answer.get("agents")
+        return {
+            "enabled": answer.get("enabled") is True,
+            "agents": [a for a in agents if isinstance(a, dict)]
+            if isinstance(agents, list)
+            else [],
+        }
+
+    def set_agents_enabled(self, enabled: bool) -> dict[str, Any]:
+        """Turn the door for other agents on (Sandro asks the person) or off."""
+        answer = self._call("sandro.agents.enable", {"enabled": enabled})
+        return answer if isinstance(answer, dict) else {}
+
+    def revoke_agent(self, agent_id: str) -> dict[str, Any]:
+        """Forget one agent; it is asked about again the next time it comes."""
+        answer = self._call("sandro.agents.revoke", {"id": agent_id})
+        return answer if isinstance(answer, dict) else {}
+
+    def set_agent_cloud(self, agent_id: str, cloud: bool) -> dict[str, Any]:
+        """Say whether an agent sends what it reads to a cloud model."""
+        answer = self._call("sandro.agents.set", {"id": agent_id, "cloud": cloud})
+        return answer if isinstance(answer, dict) else {}
+
     def session(self) -> dict[str, Any]:
         return self._call("sandro.session", {})
 

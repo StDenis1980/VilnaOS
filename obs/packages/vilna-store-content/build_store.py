@@ -62,7 +62,7 @@ SLOT_FIELDS = {"page", "position", "kind", "app", "start", "end", "headline", "s
 SPONSOR_FIELDS = {"name", "payer"}
 HIDDEN_FIELDS = {"id", "reason", "decided"}
 TEXT_FIELDS = {"id", "trust", "hook", "reasons"}
-TRUST = ("free", "verified-author", "offline", "unofficial")
+TRUST = ("free", "verified-author", "offline", "unofficial", "nonfree")
 REASONS = 3
 HIDDEN_XML = "vilna-store-hidden.xml"
 
@@ -133,6 +133,8 @@ def validate_texts(texts: dict, hidden: dict, sources: dict[str, str] | None) ->
             errors.append(f"{where}: «free» only for apps of picks.toml, whose licence is checked")
         if "verified-author" in trust and source != "flathub-verified":
             errors.append(f"{where}: «verified-author» only for a verified Flathub author")
+        if "nonfree" in trust and (source is not None or "free" in trust):
+            errors.append(f"{where}: «nonfree» only for an app outside picks.toml, never together with «free»")
         if source == "flathub-community" and "unofficial" not in trust:
             errors.append(f"{where}: a Flathub community build is marked «unofficial»")
     return errors

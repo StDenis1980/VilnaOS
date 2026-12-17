@@ -11,6 +11,7 @@ from collections.abc import Callable, Iterator
 from datetime import date
 
 from gloxi import (
+    actions_flow,
     chat_budget,
     help_inject,
     helpdocs,
@@ -22,7 +23,9 @@ from gloxi import (
     net_live,
     refusals,
     tidy_flow,
+    why_flow,
 )
+from gloxi.actionlog import ActionLog
 from gloxi.llm import Message, ModelError, ToolCall
 from gloxi.router import Route, Router, Target
 from gloxi.tools import FileTools, ToolOutcome
@@ -109,6 +112,8 @@ HELP_NOTE = (
 )
 # For a request ("list the files in my Documents folder") the person wants the
 # thing done: only the language line, or the model explains instead of acting (VM 9.12).
+# A longer "do it now" note cost the Spanish help set 2 points (KLX 10.12); English and
+# Spanish plain orders get no help block at all (is_plain_order).
 HELP_NOTE_ACT = "\nAnswer in the language of the question."
 
 # The start of a "how", "what is" or "why" question in the 15 languages, after
@@ -132,6 +137,50 @@ _HOWTO_START = re.compile(
     r")\b",
     re.IGNORECASE,
 )
+
+
+# A polite request ("can you switch to the dark theme?"): with the help in the prompt the
+# model answers "yes, I can" and does nothing (KLX 10.12: 12/12 done without help, 0-1 of 3
+# with). So no help block for these in English and Spanish; capability questions such as
+# "can you delete files?" lose it too.
+_POLITE = re.compile(
+    r"^\W*(?:(?:can|could|would|will) you|(?:me )?(?:puedes|podrias))\b", re.IGNORECASE
+)
+
+
+def is_polite_request(text: str) -> bool:
+    return bool(_POLITE.match(helpdocs.fold(text).strip()))
+
+
+def is_plain_order(text: str, lang: str | None) -> bool:
+    """An English or Spanish message that is no question and does not name Vilna.
+
+    "Turn on dark mode" with the help in the prompt was done 1 time of 3, and twice the
+    model wrote "I have switched the style" without a call (KLX 10.12). Orders need no help.
+    """
+    if lang not in (None, "en", "es"):
+        return False
+    if help_inject.is_capability_question(text):
+        return False
+    if "?" in text or "\u00bf" in text or help_inject.names_vilna(text):
+        return False
+    return not is_howto(text)
+
+
+# A message about code: pasted code or error output, or a named programming language.
+# The Vilna help block came with 10 of the 24 code tasks (iapc 14.12), with "do not do
+# it yourself" for the "why" ones, and Ministral 3 14B then gave no fixed function.
+_CODE_REQUEST = re.compile(
+    r"```|Traceback \(most recent call last\)|\b(?:python\w*|javascript|typescript)\b",
+    re.IGNORECASE,
+)
+
+
+def is_code_request(text: str) -> bool:
+    """A message about code that does not name Vilna or Gloxi: it gets no Vilna help."""
+    if help_inject.names_vilna(lang_hint.prose(text)):
+        return False
+    return bool(_CODE_REQUEST.search(text) or lang_hint.ERROR_NAME.search(text))
 
 
 def is_howto(text: str) -> bool:
@@ -160,9 +209,11 @@ def extras(
         # after a function result in English (Build14.6).
         return f"\n\n{UKRAINIAN_HINT}" if is_ukrainian(text) else ""
     added: list[str] = []
-    guessed = helpdocs.guess_language(text) if text else None
+    guessed = helpdocs.guess_language(lang_hint.prose(text)) if text else None
     lang = lang_hint.choose(guessed, ui_lang)
-    if help_mode == "inline":
+    if help_mode == "inline" and not (
+        is_polite_request(text) or is_plain_order(text, lang) or is_code_request(text)
+    ):
         found = help_inject.for_message(text, lang)
         if found:
             added.append(found + (HELP_NOTE if is_howto(text) else HELP_NOTE_ACT))
@@ -191,6 +242,8 @@ class Conversation:
         ui_lang: str | None = None,
         remember_refusals: bool = False,
         morning_digest: bool = False,
+        why_flow: bool = False,
+        action_log: bool = False,
         say_denial: bool = False,
         context_budget: bool | None = None,
         ctx_size: int | None = None,
@@ -210,6 +263,10 @@ class Conversation:
         self.remember_refusals = remember_refusals
         # [tools] morning_digest: "what is on today" without the model (off until measured).
         self.morning_digest = morning_digest
+        # [tools] why_flow: "why does it not work" from fixed steps (off until measured).
+        self.why_flow = why_flow
+        # [tools] action_log: "what did you do" and "undo that" (off until measured).
+        self.action_log = action_log
         # After a "no" in the Sandro window Gloxi says it in fixed words (the apps turn it on). The
         # benchmark turns it off to measure what the model itself does.
         self.say_denial = say_denial
@@ -349,7 +406,7 @@ class Conversation:
             # (measured 5.12, dialog step 2: 45 -> 73 failures). It goes again
             # when the person changes language: a Spanish question after a
             # Ukrainian one was answered in English (VM check 2026-12-10).
-            guessed = helpdocs.guess_language(text) if text else None
+            guessed = helpdocs.guess_language(lang_hint.prose(text)) if text else None
             switched = guessed is not None and guessed != self._last_language
             if guessed is not None:
                 self._last_language = guessed
@@ -409,13 +466,15 @@ class Conversation:
             names = net_live.definition_names(offered_now or [])
             hidden_names = net_live.definition_names(hidden_now)
             if wanted and not live_data.covered(wanted, names):
-                # No function can answer: fixed words, not a model's guess.
+                # No function can answer: fixed words, not a model's guess, in the
+                # language of the question (the interface may be another one).
+                said = lang_hint.choose(helpdocs.guess_language(text), self.ui_lang)
                 if net_live.should_say_disabled(
                     self.network_live_data, wanted, names, hidden_names
                 ):
-                    told = net_live.disabled_says()
+                    told = net_live.disabled_says(said)
                 else:
-                    told = live_data.says(wanted)
+                    told = live_data.says(wanted, said)
                 self.history.append(pending)
                 self.history.append({"role": "assistant", "content": told})
                 yield told
@@ -445,8 +504,29 @@ class Conversation:
             told = "".join(parts) + (f"\n\n{digest.listing}" if digest.listing else "")
             self.history.append({"role": "assistant", "content": told})
             return
+        if tools and self.action_log:
+            if tools.actions is None:
+                tools.actions = ActionLog()
+            if actions_flow.wants(tools, text):
+                for piece in actions_flow.ActionsFlow(
+                    tools, tools.actions, ui_lang=self.ui_lang
+                ).run(text):
+                    parts.append(piece)
+                    yield piece
+                self.history.append(pending)
+                self.history.append({"role": "assistant", "content": "".join(parts)})
+                return
         if tools and self.morning_digest and morning_digest.wants(tools, text):
             for piece in morning_digest.MorningDigest(
+                tools, user_turn=self.user_turn, on_tool=self.on_tool, ui_lang=self.ui_lang
+            ).run(text):
+                parts.append(piece)
+                yield piece
+            self.history.append(pending)
+            self.history.append({"role": "assistant", "content": "".join(parts)})
+            return
+        if tools and self.why_flow and why_flow.wants(tools, text):
+            for piece in why_flow.WhyFlow(
                 tools, user_turn=self.user_turn, on_tool=self.on_tool, ui_lang=self.ui_lang
             ).run(text):
                 parts.append(piece)

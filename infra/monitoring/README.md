@@ -31,14 +31,65 @@ Nothing here holds a password or token. They are made by hand on the server.
 6. The images are pinned by digest in the units; to update, pull the new tag, check it,
    and change the digest in a PR.
 
-## Quiet time
+## Quiet time (the gate)
 
-Kuma has no sunset rule, so the shabbat quiet time (no message from a quarter of an
-hour before sunset on Friday to a quarter of an hour after sunset on Saturday, no
-exceptions) is kept by ntfy: during that time the phone app is muted by the schedule
-the administrator sets in it, and the summary after sunset comes from
-`tools/watch.py report`. Stage 3 of the plan adds a script that holds the Kuma
-notification itself and sends one summary.
+Kuma has no sunset rule. The shabbat quiet time (no message from a quarter of an hour
+before sunset on Friday to a quarter of an hour after sunset on Saturday, no exceptions)
+is kept by a small local service, `vilna-gate` (`tools/quiet_gate.py`):
+
+- Kuma posts every alert to it (a "Webhook" notification to `http://127.0.0.1:8099/kuma`).
+  Kuma runs on the host network, listening on loopback only, so it can reach the gate.
+- Outside the quiet time the alert goes on to ntfy at once. In the quiet time it is kept
+  in `/var/lib/vilna-monitoring/gate-queue.jsonl`, and when the quiet time ends one
+  summary goes to ntfy (what is still down, what recovered). A failed send is kept too.
+- `vilna-digest.timer` sends one note every Sunday at 08:00 (Madrid): the week in numbers.
+- The pulse (`pulse.sh`) also asks the gate for `/health`; if the gate is down no pulse
+  goes out and Healthchecks.io writes.
+- Not covered: the mail of Healthchecks.io (it exists for the day IONOS itself is down).
+  Mute that mailbox on the phone by a schedule for shabbat.
+
+Setting it up once (after `git pull && bash infra/monitoring/install.sh`):
+
+1. Make an ntfy token for the gate and put it in `/etc/vilna-monitoring/gate.conf`
+   (mode 0600, one line `NTFY_TOKEN=tk_...`; a secret, never in chat or a file of the repository):
+   `sudo podman exec -it vilna-ntfy ntfy token add <name>`.
+2. `sudo systemctl restart vilna-kuma vilna-gate` (Kuma restarts once to join the host network).
+3. In Kuma: Settings → Notifications → set up a notification of type **Webhook**, name
+   `gate`, URL `http://127.0.0.1:8099/kuma`, content type JSON, "Default enabled" and
+   "Apply on all existing monitors" on. Press Test: the phone gets a note.
+4. Delete the old notification `ntfy critical` (or switch it off on all monitors), so that
+   nothing goes around the gate.
+5. `python3 /opt/VilnaOS/tools/quiet_gate.py status` shows whether it is quiet time now and
+   what waits.
+
+## Public status page (status.vilnaos.com)
+
+A page with a coloured light for each service, for testers and the public. It is the
+status page feature of Uptime Kuma, shown on its own address. Caddy (`status.caddy`)
+lets only the paths of that page through to Kuma (`/`, `/status/*`, `/api/status-page/*`,
+assets, uploads, icons); everything else answers 404, so the login, the administrator API,
+the socket and `/metrics` cannot be reached from `status.vilnaos.com`.
+
+What the page shows is decided in Kuma, and nothing else is public: names and states of the
+chosen monitors, no addresses, no ping or push URLs, no metrics. Do not put a monitor's
+URL or hostname into its public name or description.
+
+Setting it up once (after the DNS record `status` is live and `git pull && bash infra/monitoring/install.sh`):
+
+1. In Kuma: Status Pages → New Status Page, name `Vilna`, slug `vilna`.
+2. Groups and monitors (group names are public text): Site (Vilna), Flatpak, Chat and
+   Matrix (Chat, Matrix), Speed, Reports. Leave out `Matrix SSH`, `egress` and all push
+   monitors: they are for the administrator.
+3. Domain Names: add `status.vilnaos.com`, so the address opens the page directly.
+   Turn off "Show Powered By" if you like, keep "Show Tags" off, and set a short
+   description such as "State of the Vilna services".
+4. Save, then open https://status.vilnaos.com in a private window (not logged in) and check
+   that the lights show and that https://status.vilnaos.com/dashboard answers 404.
+5. If the page stays blank, open the browser console and send the name of the blocked path
+   (not a screenshot of the Kuma admin): the list in `status.caddy` is then extended.
+
+The page is `noindex` for now. Whether it is announced, and when, is decided before the
+Chat pilot.
 
 ## Memory
 

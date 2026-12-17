@@ -1,4 +1,46 @@
 -------------------------------------------------------------------
+Wed Dec 16 19:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.44: the journal lines of 0.43 (extension enabled, login screen pick)
+  are written as warnings: GNOME Shell does not put plain console.log
+  lines in the journal.
+-------------------------------------------------------------------
+Wed Dec 16 15:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.43: the extension writes one line to the journal when it is enabled
+  (with the session mode) and one on the login screen saying whether a
+  person was picked and why not, to find out why a login screen asks for a
+  name by hand.
+-------------------------------------------------------------------
+Tue Dec 15 19:40:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.42: the dock's icons stay visible in the light style on black or dark
+  wallpapers: the reference for the dark icons is now their darkest
+  strokes (the navy of the "Apps" button dots), not their body, and the
+  automatic glass may add up to 60 points instead of 40.
+-------------------------------------------------------------------
+Tue Dec 15 19:20:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.41: while the keyring is opened by the TPM key, GNOME's window "The
+  login keyring did not get unlocked" (it asks a password that cannot fit)
+  is replaced by a notice that says the key did not answer.
+-------------------------------------------------------------------
+Mon Dec 14 22:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.40: in the Computer card a value is no longer cut ("6,9 GB of 15,7 GB"):
+  the line under the name wraps and the name column takes what is left.
+  The button for the full monitor also finds GNOME System Monitor under its
+  older name gnome-system-monitor.desktop.
+-------------------------------------------------------------------
+Sun Dec 13 21:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.37: the Computer card has a button in its title that opens the full
+  system monitor when one is installed (Resources, Mission Center or
+  System Monitor, the first found); without one there is no button.
+  A test now checks that the limits of the card are the same as those
+  of Gloxi's hardware_health.
+
+-------------------------------------------------------------------
 Wed Dec  9 22:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.36: the clock card of the desktop widgets also shows Gloxi's own
