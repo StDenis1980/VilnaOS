@@ -737,7 +737,7 @@ def apply_carousel() -> None:
     With no slot for today, or none of its apps in the catalog, the upstream
     pick stays."""
     replace("src/meson.build", r"(?m)^(  )'vilna-layout-search\.c',\n",
-            "  'vilna-layout-search.c',\n  'vilna-showcase.c',\n", "vilna-layout-search.c")
+            "  'vilna-layout-search.c',\n  'vilna-privacy.c',\n  'vilna-showcase.c',\n", "vilna-layout-search.c")
 
     path = "src/gs-category-page.c"
     replace(path, r'#include "gs-app-list-private.h"\n',
@@ -798,7 +798,7 @@ def apply_about() -> None:
     path = "src/gs-details-page.c"
     replace(path, r'#include "gs-toast\.h"\n', '#include "gs-toast.h"\n#include "vilna-showcase.h"\n', "gs-toast.h")
     replace(path, r"(?m)^\tGtkWidget\t\t\*box_details_description;\n",
-            "\tGtkWidget\t\t*box_details_description;\n\tGtkWidget\t\t*vilna_about;\n",
+            "\tGtkWidget\t\t*box_details_description;\n\tGtkWidget\t\t*vilna_about;\n\tGtkWidget\t\t*vilna_privacy;\n",
             "*box_details_description;")
     replace(path,
             r"\t\tgtk_widget_set_visible \(self->application_details_summary, FALSE\);\n\t\}\n",
@@ -810,6 +810,12 @@ def apply_about() -> None:
             "\t\tself->vilna_about = vilna_showcase_about (self->app);\n"
             "\t\tif (self->vilna_about != NULL)\n"
             "\t\t\tgtk_box_insert_child_after (parent, self->vilna_about, self->application_details_summary);\n"
+            "\t\t/* The privacy marks go above the texts of the store. */\n"
+            "\t\tif (self->vilna_privacy != NULL)\n"
+            "\t\t\tgtk_box_remove (parent, self->vilna_privacy);\n"
+            "\t\tself->vilna_privacy = vilna_showcase_privacy (self->app);\n"
+            "\t\tif (self->vilna_privacy != NULL)\n"
+            "\t\t\tgtk_box_insert_child_after (parent, self->vilna_privacy, self->application_details_summary);\n"
             "\t}\n",
             "application_details_summary, FALSE")
     with Path("src/style.css").open("a", encoding="utf-8") as f:

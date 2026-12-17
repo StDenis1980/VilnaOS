@@ -1169,6 +1169,14 @@ class ChatWindow(Adw.ApplicationWindow):
     def hide_model_progress(self) -> None:
         self.model_banner.set_revealed(False)
 
+    @_idle
+    def show_warming(self, on: bool) -> None:
+        """The long first reading of the prompt: the owl says why the answer waits (#410)."""
+        if on:
+            self.model_banner.set_title(_("The owl is waking up… about half a minute more"))
+            self.model_banner.set_button_label(None)
+        self.model_banner.set_revealed(on)
+
     # -- ChatView -----------------------------------------------------------
 
     def _bubble(self, text: str, kind: str, caption: str | None = None) -> Gtk.Label:

@@ -1,4 +1,14 @@
 -------------------------------------------------------------------
+Wed Dec 16 15:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 51.1+vilna14 (issue #618, ADR 0037 point 12): the app page of a
+  Flatpak shows privacy marks in plain words from the permissions of the
+  app (internet, files, devices, screen, keys, services), most serious
+  first, with "Warning:" and a dashed border for what reaches beyond the
+  sandbox. No mark when the permissions are not loaded. The rules are in
+  vilna-privacy.c with a test run in %check.
+
+-------------------------------------------------------------------
 Tue Dec 15 19:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Version 51.1+vilna13: the headline of a showcase slot stays the summary

@@ -1354,6 +1354,10 @@ msgid "The last lines of the chat and the input"
 msgstr ""
 
 #: src/gloxi/gui/window.py
+msgid "The owl is waking up… about half a minute more"
+msgstr ""
+
+#: src/gloxi/gui/window.py
 msgid "Translucent"
 msgstr ""
 

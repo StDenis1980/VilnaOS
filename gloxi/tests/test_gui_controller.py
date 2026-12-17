@@ -476,6 +476,34 @@ def test_the_speed_test_waits_until_the_model_is_idle(tmp_path, monkeypatch):
     assert busy == []  # it asked until the model was free, then ran the test
 
 
+class WarmingView(RecordingView):
+    def show_warming(self, on):
+        self.events.append(("warming", on))
+
+
+def _controller_with_warmup(seconds, monkeypatch):
+    import time
+
+    view = WarmingView()
+    conv = make_conversation(FakeLlamaServer("ok"))
+    monkeypatch.setattr(conv, "warm", lambda: time.sleep(seconds))
+    controller = ChatController(conv, view, runner=sync)
+    monkeypatch.setattr(ChatController, "WARMING_NOTICE_AFTER", 0.05)
+    return controller, view
+
+
+def test_a_long_warm_up_is_announced_and_the_notice_goes_away(monkeypatch):
+    controller, view = _controller_with_warmup(0.3, monkeypatch)
+    controller.warm()
+    assert [e for e in view.events if e[0] == "warming"] == [("warming", True), ("warming", False)]
+
+
+def test_a_quick_warm_up_shows_nothing(monkeypatch):
+    controller, view = _controller_with_warmup(0, monkeypatch)
+    controller.warm()
+    assert "warming" not in view.kinds()
+
+
 class PlaceView(RecordingView):
     def mark_place(self, place):
         self.events.append(("place", place))
