@@ -255,3 +255,15 @@ def test_now_leaves_out_what_it_cannot_read_instead_of_showing_zero(tmp_path: Pa
     out = sysinfo.now(tmp_path, sleep=lambda _s: None)
     assert "cpu_percent" not in out
     assert out["top_by_cpu"] == [] and out["top_by_memory"] == []
+
+
+def test_doctor_passes_the_report_and_says_when_it_cannot():
+    ok = sysinfo.doctor(lambda: '{"failed_units": []}')
+    assert ok == {"available": True, "report": {"failed_units": []}}
+
+    def missing() -> str:
+        raise FileNotFoundError("vilna-doctor")
+
+    for run in (missing, lambda: "not json", lambda: "[1]", lambda: "x" * (1 << 20)):
+        out = sysinfo.doctor(run)
+        assert out["available"] is False and "report" not in out

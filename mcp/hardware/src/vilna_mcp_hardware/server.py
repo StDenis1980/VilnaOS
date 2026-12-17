@@ -92,6 +92,16 @@ TOOLS = [
         [],
         **_READ,
     ),
+    _tool(
+        "hardware_doctor",
+        "One report of what is wrong with this computer, from vilna-doctor: failed "
+        "services, how many errors each service wrote to the journal since the start "
+        "(names and counts, never the messages), free space, memory and swap, uptime. "
+        "Use it when asked to diagnose the computer or to prepare a bug report.",
+        {},
+        [],
+        **_READ,
+    ),
 ]
 _SCHEMAS = {t["name"]: t["inputSchema"] for t in TOOLS}
 
@@ -115,6 +125,7 @@ class Server:
             "hardware_health": lambda: sysinfo.health(self.root),
             "hardware_now": lambda: sysinfo.now(self.root),
             "hardware_services": sysinfo.services,
+            "hardware_doctor": sysinfo.doctor,
         }
 
     def handle(self, msg: Any) -> dict | None:

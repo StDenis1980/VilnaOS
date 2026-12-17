@@ -952,6 +952,22 @@ hardware_services = [
   "zerbitzu", "hautsi", "akats", "huts", "dabil",
   "servico", "avariado", "falha", "erro", "falhou",
 ]
+hardware_doctor = [
+  "діагностик", "діагноз", "звіт",
+  "diagnos", "report", "diagnostic",
+  "informe", "diagnostico",
+  "diagnoz", "raport", "sprawozd",
+  "bericht", "diagnose",
+  "rapport", "diagnostic",
+  "rapporto", "diagnosi",
+  "raport", "diagnostic",
+  "zprav", "diagnostik",
+  "ataskait", "diagnostika",
+  "informe", "diagnostic",
+  "informe", "diagnostico",
+  "txosten", "diagnostiko",
+  "relatorio", "diagnostico",
+]
 hardware_now = [
   "навантаж", "гальмує", "процесор", "їсть", "найбільше",
   "cpu$", "workload", "hogging", "slowing", "processor",
