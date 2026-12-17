@@ -144,6 +144,36 @@ NOT_A_CHECK: dict[str, str] = {
     "tools/translation_review.py": (
         "it keeps the ledger of native-speaker review and is off unless VILNA_TRANSLATION_REVIEW=1; tools/test_translation_review.py tests it in ci.yml"
     ),
+    "tools/accessibility_statement.py": (
+        "it builds a draft accessibility statement from a JSON list of known issues a person supplies; tools/test_accessibility_statement.py tests it in ci.yml"
+    ),
+    "tools/grants_calendar.py": (
+        "it turns grants_calendar.toml into an ICS file for a person and is off unless VILNA_GRANTS_CALENDAR=1; tools/test_grants_calendar.py tests it in ci.yml"
+    ),
+    "tools/hostile_text_corpus.py": (
+        "it throws hostile text at the tools of this repository on demand and is slow; tools/test_hostile_text_corpus.py tests it in ci.yml"
+    ),
+    "tools/model_licences.py": (
+        "it checks the model licence register model_licences.toml on demand; tools/test_model_licences.py tests it in ci.yml"
+    ),
+    "tools/nightly_update_verdict.py": (
+        "it reads the log and summary of a nightly update run, which exist only on the runner that made them; tools/test_nightly_update_verdict.py tests it in ci.yml"
+    ),
+    "tools/release_notes.py": (
+        "it writes release notes from a list of pull request titles a person supplies; tools/test_release_notes.py tests it in ci.yml"
+    ),
+    "tools/sbom_diff.py": (
+        "it compares two SBOM files a person supplies; tools/test_sbom_diff.py tests it in ci.yml"
+    ),
+    "tools/windows_disk_inventory.py": (
+        "it reads a mounted Windows disk, which a CI runner does not have; tools/test_windows_disk_inventory.py tests it in ci.yml"
+    ),
+    "tools/honest_claims.py": (
+        "it reads the texts of the repository against claim rules, is off unless VILNA_HONEST_CLAIMS=1 and reports 27 old findings until Denys decides; tools/test_honest_claims.py tests it in ci.yml"
+    ),
+    "tools/snapshot_policy.py": (
+        "it checks snapper config files and a listing a person supplies; tools/test_snapshot_policy.py tests it in ci.yml"
+    ),
     "tools/vilna_compliance.py": (
         "it reports the state of the computer it runs on (disk, boot, firewall, ports), which "
         "a CI runner does not represent; tools/test_vilna_compliance.py tests every check on "

@@ -260,6 +260,18 @@ jobs:
         run: |
           python3 tools/check_rpm_scriptlets.py
           python3 tools/test_check_rpm_scriptlets.py
+      - name: Wave 12 tools and their tests (D188 to D197)
+        run: |
+          python3 tools/test_nightly_update_verdict.py
+          python3 tools/test_model_licences.py
+          python3 tools/test_sbom_diff.py
+          python3 tools/test_grants_calendar.py
+          python3 tools/test_windows_disk_inventory.py
+          python3 tools/test_snapshot_policy.py
+          python3 tools/test_accessibility_statement.py
+          python3 tools/test_hostile_text_corpus.py
+          python3 tools/test_release_notes.py
+          python3 tools/test_honest_claims.py
       - name: sssd.conf and krb5.conf linter and its tests (D176)
         run: |
           python3 tools/check_sssd_krb5.py
