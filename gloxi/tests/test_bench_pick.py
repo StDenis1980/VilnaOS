@@ -92,6 +92,7 @@ def test_load_cases_rejects_a_bad_file(tmp_path):
         pick.load_cases(bad)
 
 
+@needs_checkout
 def test_listed_programs_match_manifests_and_mcp_sources():
     root = pick.repo_root(REPO)
     assert root is not None
@@ -126,6 +127,7 @@ def test_listed_programs_match_manifests_and_mcp_sources():
                 assert op["server_description"] == mcp[tool][op["name"]]["description"]
 
 
+@needs_checkout
 def test_every_mcp_tools_file_is_mapped_or_documented_as_unlisted():
     root = pick.repo_root(REPO)
     assert root is not None

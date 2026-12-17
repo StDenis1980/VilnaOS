@@ -37,7 +37,7 @@ uv run sandro undo <action_id>           # скасувати зміну (id —
 
 ## Вікно «Дозволи»
 
-`sandro-permissions` (GTK 4 і libadwaita, макет 10.9 «Vilna Design v0.1»): журнал дій Gloxi простими словами («Gloxi змінив файл: Нотатки.txt») по днях, з відбором «Файли / Копії / Програми» і кнопкою «Скасувати» для змін, яким ще не минуло 30 днів; і дозволи, які дала людина, з кнопкою «Відкликати». Із системним `sandrod` вікно говорить через власне з'єднання людини (`sandro.permissions`, `sandro.revoke`, `sandro.journal`, `sandro.undo`, [`docs/protocol.md`](docs/protocol.md), розд. 8), якого Gloxi не має. З Sandro-lite читає його файли саме (`--state-dir` — інша тека). Скасування — нова дія через Sandro, тож Sandro питає у своєму вікні. Логіка без GTK і її тести — `permissions_view.py`, `tests/test_permissions_view.py`.
+`sandro-permissions` (GTK 4 і libadwaita, макет 10.9 «Vilna Design v0.1»): журнал дій Gloxi простими словами («Gloxi змінив файл: Нотатки.txt») по днях, з відбором «Файли / Копії / Програми / Інші агенти» (у тому ж списку дії спарених сторонніх агентів із їхніх журналів, без «Скасувати»: агент лише дивиться) і кнопкою «Скасувати» для змін, яким ще не минуло 30 днів; і дозволи, які дала людина, з кнопкою «Відкликати». Із системним `sandrod` вікно говорить через власне з'єднання людини (`sandro.permissions`, `sandro.revoke`, `sandro.journal`, `sandro.undo`, [`docs/protocol.md`](docs/protocol.md), розд. 8), якого Gloxi не має. З Sandro-lite читає його файли саме (`--state-dir` — інша тека). Скасування — нова дія через Sandro, тож Sandro питає у своєму вікні. Логіка без GTK і її тести — `permissions_view.py`, `tests/test_permissions_view.py`.
 
 ## Тести відповідності
 

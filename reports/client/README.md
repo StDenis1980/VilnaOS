@@ -40,7 +40,7 @@
 
 ## Файли в образі
 
-- `data/vilna-reportd.service` → `/usr/lib/systemd/system/`: користувач `vilna-reports` у групі `systemd-journal`, `StateDirectory`, `RuntimeDirectory`, мережа лише до localhost і сервера звітів, решта систему лише читає.
+- `data/vilna-reportd.service` → `/usr/lib/systemd/system/`: користувач `vilna-reports` (група `systemd-journal` — через `SupplementaryGroups` юніта, не через sysusers), `StateDirectory`, `RuntimeDirectory`, мережа лише до localhost і сервера звітів, решта систему лише читає.
 - `data/vilna-reportd.sysusers` → `/usr/lib/sysusers.d/`.
 - Вікно й сповіщення — [`../feedback/`](../feedback/).
 

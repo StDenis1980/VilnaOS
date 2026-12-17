@@ -1,0 +1,5 @@
+-------------------------------------------------------------------
+Tue Dec 15 00:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- First package: vilna-agent-bridge, the stdio MCP server an outside AI
+  agent starts to reach Vilna through Sandro (ADR 0038, stage 1).

@@ -37,6 +37,7 @@ from gloxi.bench import (
     chat_options,
     machine_info,
     read_after_search,
+    recipes_enabled,
     tools_picker,
 )
 from gloxi.bench import results as bench_results
@@ -868,6 +869,7 @@ def run_dialog(
         ui_lang=lang,
         remember_refusals=refusals.bench_enabled(),
         read_after_search=read_after_search(),
+        recipes=recipes_enabled(),
         **chat_options(),
     )
     tools.definitions()

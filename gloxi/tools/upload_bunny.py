@@ -20,11 +20,13 @@ import argparse
 import hashlib
 import os
 import sys
+import threading
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 # Written last, in this order: Flatpak reads the summary and checks it with its .sig.
@@ -33,6 +35,8 @@ FIRST_DIRS = ("objects", "deltas")
 MAX_FILES = 200_000
 TIMEOUT = 600
 RETRIES = 6
+WORKERS = 8
+PROGRESS_EVERY = 200
 
 
 class UploadError(Exception):
@@ -111,6 +115,7 @@ def upload(
     *,
     since: Path | None = None,
     skip_at: str | None = None,
+    workers: int = WORKERS,
     exists: Exists = _exists,
     send: Send = _send,
     sleep: Callable[[float], None] = time.sleep,
@@ -121,8 +126,10 @@ def upload(
     if not password:
         raise UploadError("no storage zone password (BUNNY_STORAGE_PASSWORD)")
     files = ordered_files(root, since)
-    skipped = 0
-    for rel in files:
+    lock = threading.Lock()
+    counts = {"skipped": 0, "done": 0}
+
+    def put(rel: Path) -> None:
         # An object is named by its content: the same name and size on the
         # public address means the very same file, so it is not sent again.
         if skip_at and rel.parts[:2] == ("repo", "objects"):
@@ -130,8 +137,9 @@ def upload(
             if exists(
                 skip_at.rstrip("/") + "/" + "/".join(urllib.parse.quote(p) for p in rel.parts), size
             ):
-                skipped += 1
-                continue
+                with lock:
+                    counts["skipped"] += 1
+                return
         data = (root / rel).read_bytes()
         request = urllib.request.Request(
             url_for(endpoint, zone, rel),
@@ -156,6 +164,32 @@ def upload(
             if attempt == RETRIES:
                 raise UploadError(f"{rel.as_posix()}: upload failed ({reason})")
             sleep(min(2**attempt, 30))
+        with lock:
+            counts["done"] += 1
+            if counts["done"] % PROGRESS_EVERY == 0:
+                log(f"{counts['done'] + counts['skipped']} of {len(files)} files handled")
+
+    # Objects and deltas, then refs and the rest, each side by side (nothing
+    # points at them before the summary); the summary files one by one at the end.
+    def first(rel: Path) -> bool:
+        return any(part in FIRST_DIRS for part in rel.parts[:-1])
+
+    tail = [rel for rel in files if rel.name in LAST]
+    phases = [
+        [rel for rel in files if rel.name not in LAST and first(rel)],  # objects, deltas
+        [rel for rel in files if rel.name not in LAST and not first(rel)],  # refs, the rest
+    ]
+    for phase in phases:  # a phase ends before the next begins
+        if workers > 1 and len(phase) > 1:
+            with ThreadPoolExecutor(max_workers=workers) as pool:
+                for future in [pool.submit(put, rel) for rel in phase]:
+                    future.result()  # the first failure stops before the summary
+        else:
+            for rel in phase:
+                put(rel)
+    for rel in tail:
+        put(rel)
+    skipped = counts["skipped"]
     log(f"uploaded {len(files) - skipped} files to {zone}, {skipped} already there, summary last")
     return len(files) - skipped
 
@@ -176,11 +210,20 @@ def main(argv: list[str] | None = None) -> int:
         "--skip-at",
         help="public address of the zone: objects already there with the same size are skipped",
     )
+    parser.add_argument(
+        "--workers", type=int, default=WORKERS, help="uploads side by side (summary stays last)"
+    )
     args = parser.parse_args(argv)
     try:
         password = os.environ.get("BUNNY_STORAGE_PASSWORD", "")
         upload(
-            args.folder, args.zone, args.endpoint, password, since=args.since, skip_at=args.skip_at
+            args.folder,
+            args.zone,
+            args.endpoint,
+            password,
+            since=args.since,
+            skip_at=args.skip_at,
+            workers=max(1, args.workers),
         )
     except (UploadError, OSError) as e:
         print(f"upload_bunny: {e}", file=sys.stderr)

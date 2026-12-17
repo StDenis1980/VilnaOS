@@ -628,7 +628,10 @@ def test_concurrent_grants_and_a_final_revoke_are_consistent(tmp_path):
     for thread in threads:
         thread.start()
     for thread in threads:
-        thread.join(timeout=5)
+        thread.join(timeout=120)
+    # Every worker must be done before the revoke: a worker still running on a
+    # slow machine would grant again after it and make the final check fail.
+    assert not [t for t in threads if t.is_alive()]
     assert not errors
     assert perm.revoke() is True
     for scope in SCOPES:

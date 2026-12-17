@@ -76,14 +76,24 @@ export class LoginUser {
     }
 
     _pick(dialog) {
-        if (!dialog._userListLoaded || dialog._disableUserList || dialog._timedLoginBatch || dialog._user)
+        // One line in the journal says why a person was or was not picked,
+        // so a login screen that asks for a name can be told from one where
+        // this extension never ran.
+        const why = !dialog._userListLoaded ? 'the user list did not load'
+            : dialog._disableUserList ? 'the user list is turned off'
+            : dialog._timedLoginBatch ? 'a timed login is counting down'
+            : dialog._user ? 'somebody is already chosen'
+            : !dialog._userSelectionBox?.visible || !dialog._userList ? 'the user list is not shown'
+            : null;
+        if (why) {
+            console.warn(`Vilna: login screen: nobody picked, ${why}`);
             return;
-        if (!dialog._userSelectionBox?.visible || !dialog._userList)
-            return;
+        }
         const users = (dialog._userManager?.list_users() ?? [])
             .filter(u => dialog._userList.containsUser(u))
             .map(u => ({name: u.get_user_name(), loginTime: Number(u.get_login_time())}));
         const name = pickLoginUser(users);
+        console.warn(`Vilna: login screen: ${users.length} listed, picked ${name ?? 'nobody'}`);
         const item = name ? dialog._userList.getItemFromUserName(name) : null;
         if (item)
             dialog._onUserListActivated(item);

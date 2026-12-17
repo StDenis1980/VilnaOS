@@ -9,9 +9,12 @@ computer name and the user name are never read, so they cannot be shown.
 
 from __future__ import annotations
 
+import contextlib
+import json
 import os
 import re
 import subprocess
+import time
 from collections.abc import Callable
 from pathlib import Path
 
@@ -407,6 +410,119 @@ def health(root: Path, statvfs: Callable[[str], os.statvfs_result] = os.statvfs)
     }
 
 
+# --- hardware_now: what loads the computer right now ------------------------
+
+SAMPLE_SECONDS = 0.5
+BUSY_CPU_PERCENT = 90
+TOP_PROGRAMS = 5
+MAX_PROCESSES = 4000
+_PROGRAM_NAME = re.compile(r"[^\w.+@:-]")
+
+
+def _cpu_times(root: Path) -> tuple[int, int] | None:
+    """(busy, total) jiffies of all processors from the first line of /proc/stat."""
+    for line in read(root / "proc/stat").splitlines():
+        if line.startswith("cpu "):
+            try:
+                f = [int(x) for x in line.split()[1:9]]
+            except ValueError:
+                return None
+            idle = f[3] + (f[4] if len(f) > 4 else 0)
+            total = sum(f)
+            return total - idle, total
+    return None
+
+
+def _processes(root: Path) -> dict[int, tuple[str, int, int]]:
+    """pid -> (program name, CPU jiffies, resident bytes) for programs with memory.
+
+    Only the short program name (``comm``) is read, never the command line,
+    its arguments or the owner, and kernel threads (no memory) are left out.
+    """
+    out: dict[int, tuple[str, int, int]] = {}
+    try:
+        pids = [int(p.name) for p in (root / "proc").iterdir() if p.name.isdigit()]
+    except OSError:
+        return out
+    page = 4096
+    with contextlib.suppress(ValueError, OSError):
+        page = os.sysconf("SC_PAGE_SIZE")
+    for pid in sorted(pids)[:MAX_PROCESSES]:
+        if pid == os.getpid():
+            continue
+        stat = read(root / f"proc/{pid}/stat")
+        end = stat.rfind(")")
+        start = stat.find("(")
+        if start < 0 or end < start:
+            continue
+        rest = stat[end + 2 :].split()
+        try:
+            ticks = int(rest[11]) + int(rest[12])  # utime + stime
+            rss = int(read(root / f"proc/{pid}/statm").split()[1]) * page
+        except (IndexError, ValueError):
+            continue
+        if rss <= 0:
+            continue
+        name = _PROGRAM_NAME.sub("?", stat[start + 1 : end])[:40] or "?"
+        out[pid] = (name, ticks, rss)
+    return out
+
+
+def now(
+    root: Path,
+    sleep: Callable[[float], None] = time.sleep,
+    clock_ticks: int | None = None,
+    seconds: float = SAMPLE_SECONDS,
+) -> dict:
+    """How loaded the computer is at this moment and which programs cause it.
+
+    Looks twice, ``seconds`` apart, so the processor figure is a real
+    measurement. Programs are grouped by their short name. ``attention`` is the
+    one of hardware_health plus ``cpu_busy``; a value that cannot be read is
+    left out, never shown as 0.
+    """
+    if clock_ticks is None:
+        try:
+            clock_ticks = os.sysconf("SC_CLK_TCK")
+        except (ValueError, OSError):
+            clock_ticks = 100
+    cpu0, procs0 = _cpu_times(root), _processes(root)
+    sleep(seconds)
+    cpu1, procs1 = _cpu_times(root), _processes(root)
+
+    out: dict = {"sampled_seconds": seconds}
+    attention = health(root)["attention"]
+    if cpu0 and cpu1 and cpu1[1] > cpu0[1]:
+        busy = round(100 * (cpu1[0] - cpu0[0]) / (cpu1[1] - cpu0[1]))
+        out["cpu_percent"] = max(0, min(100, busy))
+        if out["cpu_percent"] >= BUSY_CPU_PERCENT:
+            attention.append({"kind": "cpu_busy", "percent": out["cpu_percent"]})
+    out["memory"] = memory_state(root)
+
+    cpu_by_name: dict[str, float] = {}
+    mem_by_name: dict[str, int] = {}
+    cores = os.cpu_count() or 1
+    for pid, (name, ticks1, rss) in procs1.items():
+        mem_by_name[name] = mem_by_name.get(name, 0) + rss
+        before = procs0.get(pid)
+        if before and before[0] == name and seconds > 0:
+            used = max(ticks1 - before[1], 0) / clock_ticks / seconds
+            cpu_by_name[name] = cpu_by_name.get(name, 0.0) + used
+    out["top_by_cpu"] = [
+        {"program": n, "cpu_percent_of_one_core": round(100 * v)}
+        for n, v in sorted(cpu_by_name.items(), key=lambda kv: -kv[1])[:TOP_PROGRAMS]
+        if round(100 * v) > 0
+    ]
+    out["top_by_memory"] = [
+        {"program": n, "memory_gib": round(v / GIB, 2)}
+        for n, v in sorted(mem_by_name.items(), key=lambda kv: -kv[1])[:TOP_PROGRAMS]
+    ]
+    out["cores"] = cores
+    out["attention"] = attention
+    out["not_checked"] = "graphics card and NPU load, temperature, network and disk speed"
+    return out
+
+
 # systemd unit names: letters, digits and : _ . - @ \ then a known type.
 _UNIT = re.compile(
     r"^[\w:.@\\-]{1,120}\.(service|socket|timer|mount|automount|path|swap|scope|slice)$"
@@ -464,3 +580,44 @@ def services(run: Callable[[str], str] = _systemctl_failed) -> dict:
     if not_checked:
         out["not_checked"] = not_checked
     return out
+
+
+DOCTOR = "/usr/bin/vilna-doctor"
+MAX_DOCTOR_BYTES = 64 * 1024
+
+
+def _run_doctor() -> str:
+    """The JSON of ``vilna-doctor --json``: a fixed command, no shell, no arguments from outside."""
+    done = subprocess.run(  # noqa: S603 - fixed argv
+        [DOCTOR, "--json"],
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=False,
+        env={"LANG": "C", "PATH": "/usr/bin"},
+        stdin=subprocess.DEVNULL,
+    )
+    if done.returncode != 0:
+        raise OSError(f"vilna-doctor exited with {done.returncode}")
+    return done.stdout
+
+
+def doctor(run: Callable[[], str] = _run_doctor) -> dict:
+    """The one-page report of vilna-doctor: failed services, error counts per service,
+    space, memory. It never holds journal messages (the program itself leaves them out).
+
+    A missing or failing ``vilna-doctor`` is said in the answer, not guessed.
+    """
+    try:
+        text = run()
+    except (OSError, subprocess.SubprocessError):
+        return {"available": False, "note": "vilna-doctor is not installed or did not run"}
+    if len(text) > MAX_DOCTOR_BYTES:
+        return {"available": False, "note": "vilna-doctor gave an answer that is too long"}
+    try:
+        report = json.loads(text)
+    except ValueError:
+        return {"available": False, "note": "vilna-doctor gave an answer that is not JSON"}
+    if not isinstance(report, dict):
+        return {"available": False, "note": "vilna-doctor gave an answer that is not a report"}
+    return {"available": True, "report": report}

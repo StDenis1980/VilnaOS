@@ -30,10 +30,23 @@ jobs:
     container: opensuse/tumbleweed
     steps:
       - name: Install build tools
-        run: >
-          zypper -n --gpg-auto-import-keys install --no-recommends
-          git python3 rpm-build rpmlint python-rpm-macros systemd-rpm-macros sysuser-tools
-          tar gzip xz cargo python3-kiwi
+        # The image can carry a newer rpm (linked to Lua 5.5) than the
+        # repository's rpm-build and librpmbuild (Lua 5.4), while the
+        # repository publishes the rpm update in pieces. rpmspec then aborts
+        # with "PANIC: unprotected error in call to Lua API" (14.12.2026).
+        # Install rpm-build first, then make rpm match its version.
+        run: |
+          zypper -n --gpg-auto-import-keys refresh
+          zypper -n --gpg-auto-import-keys install --no-recommends \
+            git python3 rpm-build rpmlint python-rpm-macros systemd-rpm-macros sysuser-tools \
+            tar gzip xz cargo python3-kiwi
+          rpm -qa 'rpm*' 'librpm*' 'liblua*' | sort
+          bv=$(rpm -q --qf '%{VERSION}-%{RELEASE}' rpm-build)
+          if [ "$(rpm -q --qf '%{VERSION}-%{RELEASE}' rpm)" != "$bv" ]; then
+            zypper -n install --oldpackage --no-recommends "rpm = $bv"
+          fi
+          rpm -qa 'rpm*' 'librpm*' 'liblua*' | sort
+          rpm --eval '%{lua: print("lua ok")}'
       - uses: actions/checkout@v4
       - name: Assemble packages
         run: |
@@ -129,4 +142,16 @@ jobs:
         run: >
           python3 obs/tools/obs_sync.py upload
           --project "$OBS_PROJECT" --user "$OBS_USER"
+          --message "Update from git ${GITHUB_SHA::12}"
+      - name: Upload to the test channel
+        # The test channel of the update gate (image/docs/update-gate.md). Same
+        # sources as above; for now the stable project above is still fed
+        # directly. Runs only when OBS_TEST_PROJECT (a variable) is set.
+        if: vars.OBS_TEST_PROJECT != ''
+        env:
+          OBS_TEST_PROJECT: ${{ vars.OBS_TEST_PROJECT }}
+          OBS_USER: ${{ vars.OBS_USER }}
+        run: >
+          python3 obs/tools/obs_sync.py upload
+          --project "$OBS_TEST_PROJECT" --user "$OBS_USER"
           --message "Update from git ${GITHUB_SHA::12}"
