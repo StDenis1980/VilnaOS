@@ -71,7 +71,7 @@ OVMF_VARS = (
 STAGES = ("initial", "update", "updated", "rolledback")
 STAGES_AUTO = STAGES + ("autorollback",)
 
-LINE = re.compile(r"VILNA-GATE(?P<end>-END)?\s+(?:(?P<stage>[a-z]+)\s+)?(?P<kind>PASS|FAIL|INFO)\s*(?P<text>.*)")
+LINE = re.compile(r"[ \t]*VILNA-GATE(?P<end>-END)?\s+(?:(?P<stage>[a-z]+)\s+)?(?P<kind>PASS|FAIL|INFO)\s*(?P<text>.*)")
 
 
 @dataclass
@@ -93,7 +93,7 @@ def parse_events(log: str) -> list[Event]:
     """The gate's lines in a serial log (a console adds ``\\r`` and noise)."""
     events: list[Event] = []
     for raw in log.replace("\r", "\n").splitlines():
-        m = LINE.search(raw)
+        m = LINE.match(raw)  # only at the start of a line: text a package prints in the middle of one is not the gate
         if not m:
             continue
         end = bool(m.group("end"))
