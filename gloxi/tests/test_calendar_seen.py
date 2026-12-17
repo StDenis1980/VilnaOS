@@ -50,3 +50,12 @@ def test_a_created_event_can_be_changed_at_once():
     s = _CalendarSeen()
     s.note("create_event", {"created": {"id": "n1", "title": "Call", "start": "x"}})
     assert s.fill({"id": "n1"})[1] == ""
+
+
+def test_a_place_number_in_the_list_becomes_the_event_in_that_place():
+    args, refusal = seen().fill({"id": "2", "start": "x"})
+    assert refusal == "" and args == {"id": "u2", "start": "x"}
+
+
+def test_a_number_beyond_the_list_is_refused():
+    assert seen().fill({"id": "3"})[1] != "" and seen().fill({"id": "0"})[1] != ""

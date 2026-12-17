@@ -1264,6 +1264,10 @@ class _CalendarSeen:
             named = [i for i, e in self.events.items() if e["title"].casefold() == given.casefold()]
             if len(named) == 1:
                 return {**arguments, "id": named[0]}, ""
+            # "The first one" given as its number: the nth of the list the person was shown
+            # (KLX/iapc 17.12: the model gave "1" again after the refusal and gave up).
+            if given.strip().isdecimal() and 1 <= int(given) <= len(self.events):
+                return {**arguments, "id": list(self.events)[int(given) - 1]}, ""
         shown = list(self.events.items())[: self.MAX_SHOWN]
         rows = "; ".join(f"id {i}: {plain_line(e['title'])[:60]} ({e['start']})" for i, e in shown)
         return arguments, (
