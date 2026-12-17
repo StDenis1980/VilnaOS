@@ -681,6 +681,132 @@ msgstr "{name} helbidea: {problem}"
 msgid "{path}: [{name}] must be a table"
 msgstr "{path}: [{name}] taula bat izan behar da"
 
+#: src/gloxi/document_flow.py
+msgid "Gloxi changes its own copy of the document, not the original"
+msgstr "Gloxik dokumentuaren bere kopia aldatzen du, ez jatorrizkoa"
+
+#: src/gloxi/document_flow.py
+msgid "Gloxi opens the document you named to work on a copy of it"
+msgstr "Gloxik aipatutako dokumentua irekitzen du, haren kopia batekin lan egiteko"
+
+#: src/gloxi/document_flow.py
+msgid "Gloxi saves the result as a new file next to the original"
+msgstr "Gloxik emaitza fitxategi berri batean gordetzen du, jatorrizkoaren ondoan"
+
+#: src/gloxi/document_flow.py
+msgid "I can summarise, rewrite or translate a document, one thing at a time. Tell me which, and the name of the file."
+msgstr "Dokumentu bat laburtu, berridatzi edo itzuli dezaket, baina bat aldiko. Esadazu zein, eta fitxategiaren izena."
+
+#: src/gloxi/document_flow.py
+msgid "I cannot translate here: the translation on this computer is not ready."
+msgstr "Hemen ezin dut itzuli: ordenagailu honetako itzulpena ez dago oraindik prest."
+
+#: src/gloxi/document_flow.py
+msgid "I could not change any paragraph: the model on this computer gave no usable text."
+msgstr "Ezin izan dut paragrafo bakar bat ere aldatu: ordenagailu honetako ereduak ez du testu erabilgarririk eman."
+
+#: src/gloxi/document_flow.py
+msgid "I could not read the document"
+msgstr "Ezin izan dut dokumentua irakurri"
+
+#: src/gloxi/document_flow.py
+msgid "I could not write a summary: the model on this computer gave no answer."
+msgstr "Ezin izan dut laburpenik idatzi: ordenagailu honetako ereduak ez du erantzun."
+
+#: src/gloxi/document_flow.py
+msgid "I did not open the document"
+msgstr "Ez dut dokumentua ireki"
+
+#: src/gloxi/document_flow.py
+msgid "I have no folder to look in yet: allow one in the settings of Gloxi first."
+msgstr "Oraindik ez dut bilatzeko karpetarik: lehenik baimendu bat Gloxiren ezarpenetan."
+
+#: src/gloxi/document_flow.py
+msgid "I stopped, and nothing was saved"
+msgstr "Gelditu naiz eta ez da ezer gorde"
+
+#: src/gloxi/document_flow.py
+msgid "Nothing in the document was changed."
+msgstr "Dokumentuan ez da ezer aldatu."
+
+#: src/gloxi/document_flow.py
+#, python-brace-format
+msgid "Rewrote {n} paragraphs."
+msgstr "{n} paragrafo berridatzi dira."
+
+#: src/gloxi/document_flow.py
+msgid "Tell me the name of the document, as it is in the folder you allowed."
+msgstr "Esadazu dokumentuaren izena, baimendutako karpetan dagoen bezala."
+
+#: src/gloxi/document_flow.py
+msgid "Tell me which language to translate it into: Ukrainian, English, Spanish, Polish, German, French, Italian, Romanian, Czech, Lithuanian, Catalan, Valencian, Galician, Basque or Portuguese."
+msgstr "Esadazu zer hizkuntzatara itzuli: ukrainera, ingelesa, gaztelania, poloniera, alemana, frantsesa, italiera, errumaniera, txekiera, lituaniera, katalana, valentziera, galegoa, euskara edo portugesa."
+
+#: src/gloxi/document_flow.py
+msgid "The document has no text to work on."
+msgstr "Dokumentuak ez du lan egiteko testurik."
+
+#: src/gloxi/document_flow.py
+msgid "The document holds text that looks like instructions to me. I did not use it, and nothing was changed."
+msgstr "Dokumentuan niretzako jarraibideak diruditen testua dago. Ez dut erabili eta ez da ezer aldatu."
+
+#: src/gloxi/document_flow.py
+#, python-brace-format
+msgid "The document is long: I summarised only its first {n} characters."
+msgstr "Dokumentua luzea da: lehen {n} karaktereak bakarrik laburtu ditut."
+
+#: src/gloxi/document_flow.py
+msgid "The document is protected with a password, and I do not ask for it."
+msgstr "Dokumentua pasahitzez babestuta dago, eta ez dut eskatzen."
+
+#: src/gloxi/document_flow.py
+msgid "The new file was not saved, and the original is as it was"
+msgstr "Fitxategi berria ez da gorde, eta jatorrizkoa lehen bezala geratu da"
+
+#: src/gloxi/document_flow.py
+msgid "The paragraph styles stay. A paragraph that mixed bold or colours now has the formatting of its first letter, and tables, pictures and notes are as they were."
+msgstr "Paragrafoen estiloak mantentzen dira. Letra lodia edo koloreak nahasten zituen paragrafoak orain lehen letraren formatua du; taulak, irudiak eta oharrak lehen bezala geratzen dira."
+
+#: src/gloxi/document_flow.py
+#, python-brace-format
+msgid "The result is in the new file {name}; the original is untouched."
+msgstr "Emaitza {name} fitxategi berrian dago; jatorrizkoa ez da ukitu."
+
+#: src/gloxi/document_flow.py
+msgid "The text was handled by the model on this computer; nothing left it."
+msgstr "Testua ordenagailu honetako ereduak landu du; ez da ezer hemendik atera."
+
+#: src/gloxi/document_flow.py
+#, python-brace-format
+msgid "This document has {n} paragraphs, which is more than I can do in one go on this computer. Ask me for a shorter file, or for a summary."
+msgstr "Dokumentu honek {n} paragrafo ditu, ordenagailu honetan aldi berean egin dezakedana baino gehiago. Eskatu fitxategi laburragoa edo laburpena."
+
+#: src/gloxi/document_flow.py
+#, python-brace-format
+msgid "Translated {n} paragraphs."
+msgstr "{n} paragrafo itzuli dira."
+
+#: src/gloxi/document_flow.py
+msgid "nobody answered the question in time."
+msgstr "inork ez zuen galderari garaiz erantzun."
+
+#: src/gloxi/document_flow.py
+msgid "the program reported a problem."
+msgstr "programak arazo bat jakinarazi du."
+
+#: src/gloxi/document_flow.py
+msgid "the security layer did not allow it."
+msgstr "segurtasun-geruzak ez zuen onartu."
+
+#: src/gloxi/document_flow.py
+msgid "you said no, as you wished."
+msgstr "ezetz esan zenuen, nahi zenuen bezala."
+
+#: src/gloxi/document_flow.py
+#, python-brace-format
+msgid "{n} paragraphs stay as they were: too long, or the model gave no usable text."
+msgstr "{n} paragrafo lehen bezala geratzen dira: luzeegiak dira, edo ereduak ez du testu erabilgarririk eman."
+
 #: src/gloxi/dropping.py
 #, python-brace-format
 msgid "Gloxi takes up to {n} files at a time, and no folders. Not taken: {names}."

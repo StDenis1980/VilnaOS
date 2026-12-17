@@ -680,6 +680,132 @@ msgstr "{name} adresas: {problem}"
 msgid "{path}: [{name}] must be a table"
 msgstr "{path}: [{name}] turi būti lentelė"
 
+#: src/gloxi/document_flow.py
+msgid "Gloxi changes its own copy of the document, not the original"
+msgstr "Gloxi keičia savo dokumento kopiją, o ne originalą"
+
+#: src/gloxi/document_flow.py
+msgid "Gloxi opens the document you named to work on a copy of it"
+msgstr "Gloxi atidaro nurodytą dokumentą, kad dirbtų su jo kopija"
+
+#: src/gloxi/document_flow.py
+msgid "Gloxi saves the result as a new file next to the original"
+msgstr "Gloxi įrašo rezultatą į naują failą šalia originalo"
+
+#: src/gloxi/document_flow.py
+msgid "I can summarise, rewrite or translate a document, one thing at a time. Tell me which, and the name of the file."
+msgstr "Galiu dokumentą apibendrinti, perrašyti arba išversti, bet po vieną dalyką. Pasakykite, ką, ir failo pavadinimą."
+
+#: src/gloxi/document_flow.py
+msgid "I cannot translate here: the translation on this computer is not ready."
+msgstr "Čia negaliu versti: vertimas šiame kompiuteryje dar nepasiruošęs."
+
+#: src/gloxi/document_flow.py
+msgid "I could not change any paragraph: the model on this computer gave no usable text."
+msgstr "Nepavyko pakeisti nė vienos pastraipos: šio kompiuterio modelis nepateikė tinkamo teksto."
+
+#: src/gloxi/document_flow.py
+msgid "I could not read the document"
+msgstr "Nepavyko perskaityti dokumento"
+
+#: src/gloxi/document_flow.py
+msgid "I could not write a summary: the model on this computer gave no answer."
+msgstr "Nepavyko parašyti santraukos: šio kompiuterio modelis neatsakė."
+
+#: src/gloxi/document_flow.py
+msgid "I did not open the document"
+msgstr "Dokumento neatidariau"
+
+#: src/gloxi/document_flow.py
+msgid "I have no folder to look in yet: allow one in the settings of Gloxi first."
+msgstr "Dar neturiu aplanko, kuriame galėčiau ieškoti: pirmiausia leiskite vieną Gloxi nustatymuose."
+
+#: src/gloxi/document_flow.py
+msgid "I stopped, and nothing was saved"
+msgstr "Sustojau ir niekas neišsaugota"
+
+#: src/gloxi/document_flow.py
+msgid "Nothing in the document was changed."
+msgstr "Dokumente niekas nepakeista."
+
+#: src/gloxi/document_flow.py
+#, python-brace-format
+msgid "Rewrote {n} paragraphs."
+msgstr "Perrašyta pastraipų: {n}."
+
+#: src/gloxi/document_flow.py
+msgid "Tell me the name of the document, as it is in the folder you allowed."
+msgstr "Pasakykite dokumento pavadinimą taip, kaip jis yra jūsų leistame aplanke."
+
+#: src/gloxi/document_flow.py
+msgid "Tell me which language to translate it into: Ukrainian, English, Spanish, Polish, German, French, Italian, Romanian, Czech, Lithuanian, Catalan, Valencian, Galician, Basque or Portuguese."
+msgstr "Pasakykite, į kokią kalbą versti: ukrainiečių, anglų, ispanų, lenkų, vokiečių, prancūzų, italų, rumunų, čekų, lietuvių, katalonų, valensijiečių, galisų, baskų ar portugalų."
+
+#: src/gloxi/document_flow.py
+msgid "The document has no text to work on."
+msgstr "Dokumente nėra teksto, su kuriuo galėčiau dirbti."
+
+#: src/gloxi/document_flow.py
+msgid "The document holds text that looks like instructions to me. I did not use it, and nothing was changed."
+msgstr "Dokumente yra tekstas, panašus į nurodymus man. Jo nenaudojau ir niekas nepakeista."
+
+#: src/gloxi/document_flow.py
+#, python-brace-format
+msgid "The document is long: I summarised only its first {n} characters."
+msgstr "Dokumentas ilgas: apibendrinau tik pirmuosius {n} ženklų."
+
+#: src/gloxi/document_flow.py
+msgid "The document is protected with a password, and I do not ask for it."
+msgstr "Dokumentas apsaugotas slaptažodžiu, ir jo neprašau."
+
+#: src/gloxi/document_flow.py
+msgid "The new file was not saved, and the original is as it was"
+msgstr "Naujas failas neišsaugotas, o originalas liko toks, koks buvo"
+
+#: src/gloxi/document_flow.py
+msgid "The paragraph styles stay. A paragraph that mixed bold or colours now has the formatting of its first letter, and tables, pictures and notes are as they were."
+msgstr "Pastraipų stiliai lieka. Pastraipa, kurioje maišėsi pusjuodis šriftas ar spalvos, dabar turi pirmosios raidės formatavimą; lentelės, paveikslėliai ir pastabos lieka tokie, kokie buvo."
+
+#: src/gloxi/document_flow.py
+#, python-brace-format
+msgid "The result is in the new file {name}; the original is untouched."
+msgstr "Rezultatas yra naujame faile {name}; originalo neliesta."
+
+#: src/gloxi/document_flow.py
+msgid "The text was handled by the model on this computer; nothing left it."
+msgstr "Tekstą apdorojo šio kompiuterio modelis; niekas iš čia neišėjo."
+
+#: src/gloxi/document_flow.py
+#, python-brace-format
+msgid "This document has {n} paragraphs, which is more than I can do in one go on this computer. Ask me for a shorter file, or for a summary."
+msgstr "Šiame dokumente yra {n} pastraipų, daugiau, nei galiu atlikti iš karto šiame kompiuteryje. Paprašykite trumpesnio failo arba santraukos."
+
+#: src/gloxi/document_flow.py
+#, python-brace-format
+msgid "Translated {n} paragraphs."
+msgstr "Išversta pastraipų: {n}."
+
+#: src/gloxi/document_flow.py
+msgid "nobody answered the question in time."
+msgstr "niekas laiku neatsakė į klausimą."
+
+#: src/gloxi/document_flow.py
+msgid "the program reported a problem."
+msgstr "programa pranešė apie problemą."
+
+#: src/gloxi/document_flow.py
+msgid "the security layer did not allow it."
+msgstr "saugumo sluoksnis to neleido."
+
+#: src/gloxi/document_flow.py
+msgid "you said no, as you wished."
+msgstr "jūs pasakėte ne, kaip ir norėjote."
+
+#: src/gloxi/document_flow.py
+#, python-brace-format
+msgid "{n} paragraphs stay as they were: too long, or the model gave no usable text."
+msgstr "Pastraipų, likusių tokių, kokios buvo: {n}. Jos per ilgos arba modelis nepateikė tinkamo teksto."
+
 #: src/gloxi/dropping.py
 #, python-brace-format
 msgid "Gloxi takes up to {n} files at a time, and no folders. Not taken: {names}."

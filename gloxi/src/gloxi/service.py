@@ -558,6 +558,9 @@ def build_controller(view: EventView, owner_uid: int | None = None):
         picker=settings.tools_picker,
         own=settings.tools_own,
     )
+    # One translator for the weather card and for documents: the translation model is
+    # loaded once, whoever asks.
+    translator = local_translator(local, settings.translate_engine)
     conversation = Conversation(
         router,
         settings.system_prompt,
@@ -566,6 +569,8 @@ def build_controller(view: EventView, owner_uid: int | None = None):
         language_hint=settings.chat_language_hint,
         morning_digest=settings.tools_morning_digest,
         why_flow=settings.tools_why_flow,
+        documents=settings.tools_documents,
+        translator=translator,
         action_log=settings.tools_action_log,
         live_data=settings.chat_live_data,
         network_live_data=settings.network_live_data,
@@ -577,10 +582,10 @@ def build_controller(view: EventView, owner_uid: int | None = None):
         intro=backup_intro(settings.tools_enabled),
         vpn=vpn_intro(settings.tools_enabled),
     )
-    return controller, local_translator(local, settings.translate_engine)
+    return controller, translator
 
 
-def local_translator(local, engine: str = "model") -> Callable[[str, str], str]:
+def local_translator(local, engine: str = "model") -> Callable[..., str]:
     """Translations by the model on this computer, never the cloud (gloxi.translate).
 
     With ``[translate] engine = "madlad"`` and the translation model downloaded,
@@ -590,8 +595,10 @@ def local_translator(local, engine: str = "model") -> Callable[[str, str], str]:
 
     client = translator_client(local)
 
-    def by_chat_model(text: str, language: str) -> str:
-        return translate(client, text, language)
+    def by_chat_model(text: str, language: str, subject: str | None = None) -> str:
+        if subject is None:
+            return translate(client, text, language)
+        return translate(client, text, language, subject)
 
     if engine == "madlad":
         from gloxi import translate_madlad

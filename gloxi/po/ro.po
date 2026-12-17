@@ -680,6 +680,132 @@ msgstr "adresa {name}: {problem}"
 msgid "{path}: [{name}] must be a table"
 msgstr "{path}: [{name}] trebuie să fie un tabel"
 
+#: src/gloxi/document_flow.py
+msgid "Gloxi changes its own copy of the document, not the original"
+msgstr "Gloxi modifică propria copie a documentului, nu originalul"
+
+#: src/gloxi/document_flow.py
+msgid "Gloxi opens the document you named to work on a copy of it"
+msgstr "Gloxi deschide documentul pe care l-ați numit, ca să lucreze pe o copie a lui"
+
+#: src/gloxi/document_flow.py
+msgid "Gloxi saves the result as a new file next to the original"
+msgstr "Gloxi salvează rezultatul într-un fișier nou, lângă original"
+
+#: src/gloxi/document_flow.py
+msgid "I can summarise, rewrite or translate a document, one thing at a time. Tell me which, and the name of the file."
+msgstr "Pot rezuma, rescrie sau traduce un document, câte un lucru pe rând. Spuneți-mi care și numele fișierului."
+
+#: src/gloxi/document_flow.py
+msgid "I cannot translate here: the translation on this computer is not ready."
+msgstr "Nu pot traduce aici: traducerea pe acest calculator nu este încă gata."
+
+#: src/gloxi/document_flow.py
+msgid "I could not change any paragraph: the model on this computer gave no usable text."
+msgstr "Nu am putut schimba niciun paragraf: modelul de pe acest calculator nu a dat un text utilizabil."
+
+#: src/gloxi/document_flow.py
+msgid "I could not read the document"
+msgstr "Nu am putut citi documentul"
+
+#: src/gloxi/document_flow.py
+msgid "I could not write a summary: the model on this computer gave no answer."
+msgstr "Nu am putut scrie un rezumat: modelul de pe acest calculator nu a răspuns."
+
+#: src/gloxi/document_flow.py
+msgid "I did not open the document"
+msgstr "Nu am deschis documentul"
+
+#: src/gloxi/document_flow.py
+msgid "I have no folder to look in yet: allow one in the settings of Gloxi first."
+msgstr "Încă nu am niciun dosar în care să caut: permiteți mai întâi unul în setările Gloxi."
+
+#: src/gloxi/document_flow.py
+msgid "I stopped, and nothing was saved"
+msgstr "M-am oprit și nu s-a salvat nimic"
+
+#: src/gloxi/document_flow.py
+msgid "Nothing in the document was changed."
+msgstr "Nu s-a schimbat nimic în document."
+
+#: src/gloxi/document_flow.py
+#, python-brace-format
+msgid "Rewrote {n} paragraphs."
+msgstr "Am rescris {n} paragrafe."
+
+#: src/gloxi/document_flow.py
+msgid "Tell me the name of the document, as it is in the folder you allowed."
+msgstr "Spuneți-mi numele documentului, așa cum este în dosarul permis."
+
+#: src/gloxi/document_flow.py
+msgid "Tell me which language to translate it into: Ukrainian, English, Spanish, Polish, German, French, Italian, Romanian, Czech, Lithuanian, Catalan, Valencian, Galician, Basque or Portuguese."
+msgstr "Spuneți-mi în ce limbă să traduc: ucraineană, engleză, spaniolă, poloneză, germană, franceză, italiană, română, cehă, lituaniană, catalană, valenciană, galițiană, bască sau portugheză."
+
+#: src/gloxi/document_flow.py
+msgid "The document has no text to work on."
+msgstr "Documentul nu are text cu care să lucrez."
+
+#: src/gloxi/document_flow.py
+msgid "The document holds text that looks like instructions to me. I did not use it, and nothing was changed."
+msgstr "Documentul conține text care mi se pare a fi instrucțiuni. Nu l-am folosit și nu s-a schimbat nimic."
+
+#: src/gloxi/document_flow.py
+#, python-brace-format
+msgid "The document is long: I summarised only its first {n} characters."
+msgstr "Documentul este lung: am rezumat doar primele {n} caractere."
+
+#: src/gloxi/document_flow.py
+msgid "The document is protected with a password, and I do not ask for it."
+msgstr "Documentul este protejat cu parolă și nu o cer."
+
+#: src/gloxi/document_flow.py
+msgid "The new file was not saved, and the original is as it was"
+msgstr "Fișierul nou nu a fost salvat, iar originalul a rămas cum era"
+
+#: src/gloxi/document_flow.py
+msgid "The paragraph styles stay. A paragraph that mixed bold or colours now has the formatting of its first letter, and tables, pictures and notes are as they were."
+msgstr "Stilurile paragrafelor rămân. Un paragraf în care se amestecau aldin sau culori are acum formatarea primei litere; tabelele, imaginile și notele rămân cum erau."
+
+#: src/gloxi/document_flow.py
+#, python-brace-format
+msgid "The result is in the new file {name}; the original is untouched."
+msgstr "Rezultatul este în fișierul nou {name}; originalul nu a fost atins."
+
+#: src/gloxi/document_flow.py
+msgid "The text was handled by the model on this computer; nothing left it."
+msgstr "Textul a fost prelucrat de modelul de pe acest calculator; nimic nu a ieșit de aici."
+
+#: src/gloxi/document_flow.py
+#, python-brace-format
+msgid "This document has {n} paragraphs, which is more than I can do in one go on this computer. Ask me for a shorter file, or for a summary."
+msgstr "Acest document are {n} paragrafe, mai mult decât pot face deodată pe acest calculator. Cereți un fișier mai scurt sau un rezumat."
+
+#: src/gloxi/document_flow.py
+#, python-brace-format
+msgid "Translated {n} paragraphs."
+msgstr "Am tradus {n} paragrafe."
+
+#: src/gloxi/document_flow.py
+msgid "nobody answered the question in time."
+msgstr "nimeni nu a răspuns la întrebare la timp."
+
+#: src/gloxi/document_flow.py
+msgid "the program reported a problem."
+msgstr "programul a raportat o problemă."
+
+#: src/gloxi/document_flow.py
+msgid "the security layer did not allow it."
+msgstr "stratul de securitate nu a permis-o."
+
+#: src/gloxi/document_flow.py
+msgid "you said no, as you wished."
+msgstr "ați spus nu, așa cum ați vrut."
+
+#: src/gloxi/document_flow.py
+#, python-brace-format
+msgid "{n} paragraphs stay as they were: too long, or the model gave no usable text."
+msgstr "{n} paragrafe rămân cum au fost: prea lungi sau modelul nu a dat un text utilizabil."
+
 #: src/gloxi/dropping.py
 #, python-brace-format
 msgid "Gloxi takes up to {n} files at a time, and no folders. Not taken: {names}."

@@ -680,6 +680,132 @@ msgstr "adresa {name}: {problem}"
 msgid "{path}: [{name}] must be a table"
 msgstr "{path}: [{name}] musí být tabulka"
 
+#: src/gloxi/document_flow.py
+msgid "Gloxi changes its own copy of the document, not the original"
+msgstr "Gloxi mění vlastní kopii dokumentu, ne originál"
+
+#: src/gloxi/document_flow.py
+msgid "Gloxi opens the document you named to work on a copy of it"
+msgstr "Gloxi otevře dokument, který jste pojmenovali, aby pracoval s jeho kopií"
+
+#: src/gloxi/document_flow.py
+msgid "Gloxi saves the result as a new file next to the original"
+msgstr "Gloxi uloží výsledek do nového souboru vedle originálu"
+
+#: src/gloxi/document_flow.py
+msgid "I can summarise, rewrite or translate a document, one thing at a time. Tell me which, and the name of the file."
+msgstr "Umím dokument shrnout, přepsat nebo přeložit, ale vždy jen jedno. Řekněte co a jak se soubor jmenuje."
+
+#: src/gloxi/document_flow.py
+msgid "I cannot translate here: the translation on this computer is not ready."
+msgstr "Tady nemohu překládat: překlad v tomto počítači ještě není připravený."
+
+#: src/gloxi/document_flow.py
+msgid "I could not change any paragraph: the model on this computer gave no usable text."
+msgstr "Nepodařilo se mi změnit žádný odstavec: model v tomto počítači nedal použitelný text."
+
+#: src/gloxi/document_flow.py
+msgid "I could not read the document"
+msgstr "Nepodařilo se mi dokument přečíst"
+
+#: src/gloxi/document_flow.py
+msgid "I could not write a summary: the model on this computer gave no answer."
+msgstr "Nepodařilo se mi napsat shrnutí: model v tomto počítači neodpověděl."
+
+#: src/gloxi/document_flow.py
+msgid "I did not open the document"
+msgstr "Dokument jsem neotevřel"
+
+#: src/gloxi/document_flow.py
+msgid "I have no folder to look in yet: allow one in the settings of Gloxi first."
+msgstr "Zatím nemám složku, kde bych hledal: nejdřív povolte jednu v nastavení Gloxi."
+
+#: src/gloxi/document_flow.py
+msgid "I stopped, and nothing was saved"
+msgstr "Zastavil jsem se a nic se neuložilo"
+
+#: src/gloxi/document_flow.py
+msgid "Nothing in the document was changed."
+msgstr "V dokumentu se nic nezměnilo."
+
+#: src/gloxi/document_flow.py
+#, python-brace-format
+msgid "Rewrote {n} paragraphs."
+msgstr "Přepsáno odstavců: {n}."
+
+#: src/gloxi/document_flow.py
+msgid "Tell me the name of the document, as it is in the folder you allowed."
+msgstr "Řekněte mi název dokumentu tak, jak je ve složce, kterou jste povolili."
+
+#: src/gloxi/document_flow.py
+msgid "Tell me which language to translate it into: Ukrainian, English, Spanish, Polish, German, French, Italian, Romanian, Czech, Lithuanian, Catalan, Valencian, Galician, Basque or Portuguese."
+msgstr "Řekněte, do jakého jazyka přeložit: ukrajinštiny, angličtiny, španělštiny, polštiny, němčiny, francouzštiny, italštiny, rumunštiny, češtiny, litevštiny, katalánštiny, valencijštiny, galicijštiny, baskičtiny nebo portugalštiny."
+
+#: src/gloxi/document_flow.py
+msgid "The document has no text to work on."
+msgstr "Dokument nemá žádný text, se kterým bych mohl pracovat."
+
+#: src/gloxi/document_flow.py
+msgid "The document holds text that looks like instructions to me. I did not use it, and nothing was changed."
+msgstr "Dokument obsahuje text, který mi připadá jako pokyny. Nepoužil jsem ho a nic se nezměnilo."
+
+#: src/gloxi/document_flow.py
+#, python-brace-format
+msgid "The document is long: I summarised only its first {n} characters."
+msgstr "Dokument je dlouhý: shrnul jsem jen jeho prvních {n} znaků."
+
+#: src/gloxi/document_flow.py
+msgid "The document is protected with a password, and I do not ask for it."
+msgstr "Dokument je chráněný heslem a já se na ně neptám."
+
+#: src/gloxi/document_flow.py
+msgid "The new file was not saved, and the original is as it was"
+msgstr "Nový soubor se neuložil a originál zůstal, jaký byl"
+
+#: src/gloxi/document_flow.py
+msgid "The paragraph styles stay. A paragraph that mixed bold or colours now has the formatting of its first letter, and tables, pictures and notes are as they were."
+msgstr "Styly odstavců zůstávají. Odstavec, v němž se mísilo tučné písmo nebo barvy, má nyní formátování svého prvního písmene; tabulky, obrázky a poznámky zůstávají, jak byly."
+
+#: src/gloxi/document_flow.py
+#, python-brace-format
+msgid "The result is in the new file {name}; the original is untouched."
+msgstr "Výsledek je v novém souboru {name}; originál jsem se nedotkl."
+
+#: src/gloxi/document_flow.py
+msgid "The text was handled by the model on this computer; nothing left it."
+msgstr "Text zpracoval model v tomto počítači; nic z něj neodešlo."
+
+#: src/gloxi/document_flow.py
+#, python-brace-format
+msgid "This document has {n} paragraphs, which is more than I can do in one go on this computer. Ask me for a shorter file, or for a summary."
+msgstr "Tento dokument má {n} odstavců, což je víc, než zvládnu najednou v tomto počítači. Požádejte o kratší soubor nebo o shrnutí."
+
+#: src/gloxi/document_flow.py
+#, python-brace-format
+msgid "Translated {n} paragraphs."
+msgstr "Přeloženo odstavců: {n}."
+
+#: src/gloxi/document_flow.py
+msgid "nobody answered the question in time."
+msgstr "nikdo na otázku včas neodpověděl."
+
+#: src/gloxi/document_flow.py
+msgid "the program reported a problem."
+msgstr "program ohlásil problém."
+
+#: src/gloxi/document_flow.py
+msgid "the security layer did not allow it."
+msgstr "bezpečnostní vrstva to nedovolila."
+
+#: src/gloxi/document_flow.py
+msgid "you said no, as you wished."
+msgstr "řekli jste ne, jak jste chtěli."
+
+#: src/gloxi/document_flow.py
+#, python-brace-format
+msgid "{n} paragraphs stay as they were: too long, or the model gave no usable text."
+msgstr "Odstavců, které zůstaly, jak byly: {n}. Jsou příliš dlouhé, nebo model nedal použitelný text."
+
 #: src/gloxi/dropping.py
 #, python-brace-format
 msgid "Gloxi takes up to {n} files at a time, and no folders. Not taken: {names}."

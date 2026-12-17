@@ -680,6 +680,132 @@ msgstr "adresse de {name} : {problem}"
 msgid "{path}: [{name}] must be a table"
 msgstr "{path} : [{name}] doit être une table"
 
+#: src/gloxi/document_flow.py
+msgid "Gloxi changes its own copy of the document, not the original"
+msgstr "Gloxi modifie sa propre copie du document, pas l'original"
+
+#: src/gloxi/document_flow.py
+msgid "Gloxi opens the document you named to work on a copy of it"
+msgstr "Gloxi ouvre le document que vous avez nommé pour travailler sur une copie"
+
+#: src/gloxi/document_flow.py
+msgid "Gloxi saves the result as a new file next to the original"
+msgstr "Gloxi enregistre le résultat dans un nouveau fichier à côté de l'original"
+
+#: src/gloxi/document_flow.py
+msgid "I can summarise, rewrite or translate a document, one thing at a time. Tell me which, and the name of the file."
+msgstr "Je peux résumer, réécrire ou traduire un document, une chose à la fois. Dites-moi laquelle, et le nom du fichier."
+
+#: src/gloxi/document_flow.py
+msgid "I cannot translate here: the translation on this computer is not ready."
+msgstr "Je ne peux pas traduire ici : la traduction sur cet ordinateur n'est pas encore prête."
+
+#: src/gloxi/document_flow.py
+msgid "I could not change any paragraph: the model on this computer gave no usable text."
+msgstr "Je n'ai pu modifier aucun paragraphe : le modèle de cet ordinateur n'a pas donné de texte utilisable."
+
+#: src/gloxi/document_flow.py
+msgid "I could not read the document"
+msgstr "Je n'ai pas pu lire le document"
+
+#: src/gloxi/document_flow.py
+msgid "I could not write a summary: the model on this computer gave no answer."
+msgstr "Je n'ai pas pu écrire de résumé : le modèle de cet ordinateur n'a pas répondu."
+
+#: src/gloxi/document_flow.py
+msgid "I did not open the document"
+msgstr "Je n'ai pas ouvert le document"
+
+#: src/gloxi/document_flow.py
+msgid "I have no folder to look in yet: allow one in the settings of Gloxi first."
+msgstr "Je n'ai pas encore de dossier où chercher : autorisez-en un d'abord dans les réglages de Gloxi."
+
+#: src/gloxi/document_flow.py
+msgid "I stopped, and nothing was saved"
+msgstr "Je me suis arrêté et rien n'a été enregistré"
+
+#: src/gloxi/document_flow.py
+msgid "Nothing in the document was changed."
+msgstr "Rien n'a été modifié dans le document."
+
+#: src/gloxi/document_flow.py
+#, python-brace-format
+msgid "Rewrote {n} paragraphs."
+msgstr "{n} paragraphes réécrits."
+
+#: src/gloxi/document_flow.py
+msgid "Tell me the name of the document, as it is in the folder you allowed."
+msgstr "Dites-moi le nom du document, tel qu'il est dans le dossier que vous avez autorisé."
+
+#: src/gloxi/document_flow.py
+msgid "Tell me which language to translate it into: Ukrainian, English, Spanish, Polish, German, French, Italian, Romanian, Czech, Lithuanian, Catalan, Valencian, Galician, Basque or Portuguese."
+msgstr "Dites-moi dans quelle langue traduire : ukrainien, anglais, espagnol, polonais, allemand, français, italien, roumain, tchèque, lituanien, catalan, valencien, galicien, basque ou portugais."
+
+#: src/gloxi/document_flow.py
+msgid "The document has no text to work on."
+msgstr "Le document n'a pas de texte avec lequel travailler."
+
+#: src/gloxi/document_flow.py
+msgid "The document holds text that looks like instructions to me. I did not use it, and nothing was changed."
+msgstr "Le document contient du texte qui ressemble à des instructions pour moi. Je ne l'ai pas utilisé et rien n'a été modifié."
+
+#: src/gloxi/document_flow.py
+#, python-brace-format
+msgid "The document is long: I summarised only its first {n} characters."
+msgstr "Le document est long : je n'ai résumé que ses {n} premiers caractères."
+
+#: src/gloxi/document_flow.py
+msgid "The document is protected with a password, and I do not ask for it."
+msgstr "Le document est protégé par un mot de passe, et je ne le demande pas."
+
+#: src/gloxi/document_flow.py
+msgid "The new file was not saved, and the original is as it was"
+msgstr "Le nouveau fichier n'a pas été enregistré et l'original est resté tel quel"
+
+#: src/gloxi/document_flow.py
+msgid "The paragraph styles stay. A paragraph that mixed bold or colours now has the formatting of its first letter, and tables, pictures and notes are as they were."
+msgstr "Les styles de paragraphe sont conservés. Un paragraphe qui mêlait gras ou couleurs a maintenant la mise en forme de sa première lettre ; les tableaux, images et notes restent comme ils étaient."
+
+#: src/gloxi/document_flow.py
+#, python-brace-format
+msgid "The result is in the new file {name}; the original is untouched."
+msgstr "Le résultat est dans le nouveau fichier {name} ; l'original n'a pas été touché."
+
+#: src/gloxi/document_flow.py
+msgid "The text was handled by the model on this computer; nothing left it."
+msgstr "Le texte a été traité par le modèle de cet ordinateur ; rien n'en est sorti."
+
+#: src/gloxi/document_flow.py
+#, python-brace-format
+msgid "This document has {n} paragraphs, which is more than I can do in one go on this computer. Ask me for a shorter file, or for a summary."
+msgstr "Ce document compte {n} paragraphes, plus que ce que je peux faire en une fois sur cet ordinateur. Demandez un fichier plus court ou un résumé."
+
+#: src/gloxi/document_flow.py
+#, python-brace-format
+msgid "Translated {n} paragraphs."
+msgstr "{n} paragraphes traduits."
+
+#: src/gloxi/document_flow.py
+msgid "nobody answered the question in time."
+msgstr "personne n'a répondu à la question à temps."
+
+#: src/gloxi/document_flow.py
+msgid "the program reported a problem."
+msgstr "le programme a signalé un problème."
+
+#: src/gloxi/document_flow.py
+msgid "the security layer did not allow it."
+msgstr "la couche de sécurité ne l'a pas permis."
+
+#: src/gloxi/document_flow.py
+msgid "you said no, as you wished."
+msgstr "vous avez dit non, comme vous le souhaitiez."
+
+#: src/gloxi/document_flow.py
+#, python-brace-format
+msgid "{n} paragraphs stay as they were: too long, or the model gave no usable text."
+msgstr "{n} paragraphes restent tels quels : trop longs, ou le modèle n'a pas donné de texte utilisable."
+
 #: src/gloxi/dropping.py
 #, python-brace-format
 msgid "Gloxi takes up to {n} files at a time, and no folders. Not taken: {names}."
