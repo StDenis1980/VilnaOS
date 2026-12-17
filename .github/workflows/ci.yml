@@ -91,6 +91,20 @@ jobs:
           python3 tools/test_alpha_gonogo.py
           python3 tools/test_feedback_triage.py
           python3 tools/test_hw_report_aggregate.py
+      - name: Agent action log reader, Secure Boot report and Tinta format table (D178, D180, D182)
+        run: |
+          python3 tools/test_agent_action_log.py
+          python3 tools/test_tinta_compat_table.py
+          python3 tools/test_secureboot_report.py
+      - name: Translation review ledger and the MCP client matrix (D181, D183)
+        run: |
+          python3 tools/test_translation_review.py
+          python3 tools/test_mcp_matrix.py
+      - name: Store privacy labels, CRA reporting clock and secretary scenarios (D184, D185, D186)
+        run: |
+          python3 tools/test_privacy_labels.py
+          python3 tools/test_cra_clock.py
+          python3 tools/test_secretary_cases.py
       - name: Organisation policy files, their schema, validator and merge (D174)
         run: |
           python3 tools/vilna_policy.py check tools/vilna_policy_example.toml
@@ -238,6 +252,14 @@ jobs:
         run: |
           python3 tools/check_selinux.py
           python3 tools/test_check_selinux.py
+      - name: Hardware report privacy check, tests (D179)
+        run: |
+          python3 tools/hw_report_privacy.py --help
+          python3 tools/test_hw_report_privacy.py
+      - name: RPM scriptlet linter and its tests (D187)
+        run: |
+          python3 tools/check_rpm_scriptlets.py
+          python3 tools/test_check_rpm_scriptlets.py
       - name: sssd.conf and krb5.conf linter and its tests (D176)
         run: |
           python3 tools/check_sssd_krb5.py

@@ -297,3 +297,44 @@ def test_agents_from_the_system_service():
     # Not knowing is "the door is shut", never "open".
     assert agents_from(None) == Agents(available=True)
     assert Agents().available is False  # Sandro-lite has no door
+
+
+def test_an_outside_agent_shows_by_name_and_has_nothing_to_undo(ukrainian):
+    recs = change("x1", "a.txt")  # even a record that carries undo data
+    got = view.actions(recs, agent="Cursor")
+    assert got[0].agent == "Cursor"
+    assert "Cursor" in view.title(got[0])
+    assert not got[0].can_undo(NOW)
+    assert view.actions(recs)[0].can_undo(NOW)  # Gloxi's own is unchanged
+
+
+def test_the_journals_of_gloxi_and_agents_are_one_list(ukrainian):
+    class Fake:
+        def records(self):
+            return change("g1", "g.txt", NOW - timedelta(hours=2))
+
+        def agent_records(self, agent_id):
+            if agent_id == "broken":
+                raise view.SandroUnreachable("gone")
+            return change("a1", "a.txt", NOW)
+
+    agents = view.Agents(
+        available=True,
+        enabled=True,
+        items=(
+            view.Agent("a1", "Cursor", "native", True),
+            view.Agent("broken", "X", "native", True),
+        ),
+    )
+    got = view.all_actions(Fake(), agents)
+    assert [a.action_id for a in got] == ["a1", "g1"]  # newest first; the broken one is skipped
+    only_agents = [a for _day, items in view.by_day(got, "agents") for a in items]
+    assert [a.agent for a in only_agents] == ["Cursor"]
+    assert len([a for _d, items in view.by_day(got, "files") for a in items]) == 2
+
+
+def test_lite_has_no_agent_journals_to_read(tmp_path: Path):
+    # Sandro-lite has no door for agents: nothing is asked of it.
+    assert view.all_actions(view.LiteSandro(tmp_path), view.Agents()) == view.actions(
+        view.LiteSandro(tmp_path).records()
+    )

@@ -86,14 +86,14 @@ export class LoginUser {
             : !dialog._userSelectionBox?.visible || !dialog._userList ? 'the user list is not shown'
             : null;
         if (why) {
-            console.log(`Vilna: login screen: nobody picked, ${why}`);
+            console.warn(`Vilna: login screen: nobody picked, ${why}`);
             return;
         }
         const users = (dialog._userManager?.list_users() ?? [])
             .filter(u => dialog._userList.containsUser(u))
             .map(u => ({name: u.get_user_name(), loginTime: Number(u.get_login_time())}));
         const name = pickLoginUser(users);
-        console.log(`Vilna: login screen: ${users.length} listed, picked ${name ?? 'nobody'}`);
+        console.warn(`Vilna: login screen: ${users.length} listed, picked ${name ?? 'nobody'}`);
         const item = name ? dialog._userList.getItemFromUserName(name) : null;
         if (item)
             dialog._onUserListActivated(item);
