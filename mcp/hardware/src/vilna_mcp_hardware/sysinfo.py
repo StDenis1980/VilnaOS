@@ -10,6 +10,7 @@ computer name and the user name are never read, so they cannot be shown.
 from __future__ import annotations
 
 import contextlib
+import json
 import os
 import re
 import subprocess
@@ -579,3 +580,44 @@ def services(run: Callable[[str], str] = _systemctl_failed) -> dict:
     if not_checked:
         out["not_checked"] = not_checked
     return out
+
+
+DOCTOR = "/usr/bin/vilna-doctor"
+MAX_DOCTOR_BYTES = 64 * 1024
+
+
+def _run_doctor() -> str:
+    """The JSON of ``vilna-doctor --json``: a fixed command, no shell, no arguments from outside."""
+    done = subprocess.run(  # noqa: S603 - fixed argv
+        [DOCTOR, "--json"],
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=False,
+        env={"LANG": "C", "PATH": "/usr/bin"},
+        stdin=subprocess.DEVNULL,
+    )
+    if done.returncode != 0:
+        raise OSError(f"vilna-doctor exited with {done.returncode}")
+    return done.stdout
+
+
+def doctor(run: Callable[[], str] = _run_doctor) -> dict:
+    """The one-page report of vilna-doctor: failed services, error counts per service,
+    space, memory. It never holds journal messages (the program itself leaves them out).
+
+    A missing or failing ``vilna-doctor`` is said in the answer, not guessed.
+    """
+    try:
+        text = run()
+    except (OSError, subprocess.SubprocessError):
+        return {"available": False, "note": "vilna-doctor is not installed or did not run"}
+    if len(text) > MAX_DOCTOR_BYTES:
+        return {"available": False, "note": "vilna-doctor gave an answer that is too long"}
+    try:
+        report = json.loads(text)
+    except ValueError:
+        return {"available": False, "note": "vilna-doctor gave an answer that is not JSON"}
+    if not isinstance(report, dict):
+        return {"available": False, "note": "vilna-doctor gave an answer that is not a report"}
+    return {"available": True, "report": report}

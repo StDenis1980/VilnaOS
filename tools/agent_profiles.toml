@@ -152,3 +152,12 @@ how = "pending"
 [[masking]]
 operation = "org.vilna.mcp.weather.weather_forecast"
 how = "pending"
+
+# Program names of hardware_now and the error counts of hardware_doctor may name what the person runs.
+[[masking]]
+operation = "org.vilna.mcp.hardware.hardware_now"
+how = "pending"
+
+[[masking]]
+operation = "org.vilna.mcp.hardware.hardware_doctor"
+how = "pending"

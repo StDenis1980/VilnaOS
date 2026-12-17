@@ -11,6 +11,8 @@
 # program name (comm) with its processor time and memory, over half a second:
 # never the command line, its arguments, the owner or the window titles. The
 # names go only to the local model (nothing leaves the computer).
+# hardware_doctor runs `vilna-doctor --json` (fixed arguments, no shell): failed services, error
+# counts per service (names and numbers, never messages), space, memory. A missing program is said.
 # Gloxi offers these operations only when [tools] hardware is on (off by default).
 tool = "org.vilna.mcp.hardware"
 description = "Hardware and network adapters of this computer"
@@ -39,3 +41,7 @@ summary = "See what loads this computer right now: processor, memory and the pro
 [operations.hardware_services]
 level = "R0"
 summary = "See which services of this computer have failed"
+
+[operations.hardware_doctor]
+level = "R0"
+summary = "See one report of what is wrong with this computer"
