@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Tests for tools/check_honest_claims.py (D197). All texts are invented."""
+"""Tests for tools/honest_claims.py (D197). All texts are invented."""
 
 from __future__ import annotations
 
@@ -19,9 +19,9 @@ sys.dont_write_bytecode = True
 TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
 
-import check_honest_claims as hc  # noqa: E402
+import honest_claims as hc  # noqa: E402
 
-TOOL = TOOLS / "check_honest_claims.py"
+TOOL = TOOLS / "honest_claims.py"
 BT = chr(96)
 ON = {**os.environ, "VILNA_HONEST_CLAIMS": "1"}
 OFF = {k: v for k, v in os.environ.items() if k != "VILNA_HONEST_CLAIMS"}

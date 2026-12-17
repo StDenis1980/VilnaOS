@@ -56,7 +56,7 @@ given. Symbolic links are not followed. Nothing is read from the network.
 The only file written is the baseline, and only with ``--baseline FILE``
 without ``--check-baseline``.
 
-Run: python3 tools/check_honest_claims.py [--root DIR] [options] [FILE ...]
+Run: python3 tools/honest_claims.py [--root DIR] [options] [FILE ...]
 Exit code: 0 no findings (or all of them in the baseline), 1 findings,
 2 wrong call, unreadable input, over a limit, or switched off.
 """
@@ -78,7 +78,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parent.parent
-DOMAIN = "check_honest_claims"
+DOMAIN = "honest_claims"
 ENV_FLAG = "VILNA_HONEST_CLAIMS"
 
 MAX_FILE_BYTES = 2 * 1024 * 1024
@@ -1033,7 +1033,7 @@ def split_known(
 
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
-        prog="check_honest_claims.py",
+        prog="honest_claims.py",
         description=(
             "Lint honest claims in site/, README*.md and docs/*.md. "
             "Switched off unless VILNA_HONEST_CLAIMS=1."

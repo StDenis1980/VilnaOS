@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Tests for tools/check_snapshot_policy.py (D193).
+"""Tests for tools/snapshot_policy.py (D193).
 
 All configs and listings are invented and live in a temporary folder.
 The tests never run snapper and never touch the system as root.
@@ -22,9 +22,9 @@ sys.dont_write_bytecode = True
 TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
 
-import check_snapshot_policy as sp  # noqa: E402
+import snapshot_policy as sp  # noqa: E402
 
-TOOL = TOOLS / "check_snapshot_policy.py"
+TOOL = TOOLS / "snapshot_policy.py"
 ON = {**os.environ, "VILNA_SNAPSHOT_POLICY": "1"}
 OFF = {k: v for k, v in os.environ.items() if k != "VILNA_SNAPSHOT_POLICY"}
 

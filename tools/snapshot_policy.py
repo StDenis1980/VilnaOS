@@ -32,7 +32,7 @@ Verdict, "enough for undo within 24 hours": yes, no or unknown. Exit code:
 off. The command line works only with VILNA_SNAPSHOT_POLICY=1; --help works
 always. Symbolic links are not followed.
 
-Run: python3 tools/check_snapshot_policy.py check --configs DIR [--list FILE]
+Run: python3 tools/snapshot_policy.py check --configs DIR [--list FILE]
 """
 
 from __future__ import annotations
@@ -51,7 +51,7 @@ from dataclasses import dataclass, field
 
 sys.dont_write_bytecode = True
 
-DOMAIN = "check_snapshot_policy"
+DOMAIN = "snapshot_policy"
 ENV_FLAG = "VILNA_SNAPSHOT_POLICY"
 MAX_CONFIG_BYTES = 1024 * 1024
 MAX_LIST_BYTES = 50 * 1024 * 1024
@@ -633,7 +633,7 @@ def render(rep: Report, hours: float, as_json: bool) -> str:
 
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
-        prog="check_snapshot_policy.py",
+        prog="snapshot_policy.py",
         description=(
             "Check the snapper snapshot policy. Switched off unless VILNA_SNAPSHOT_POLICY=1."
         ),
