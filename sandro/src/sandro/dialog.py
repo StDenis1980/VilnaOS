@@ -25,7 +25,14 @@ import shutil
 import subprocess
 import sys
 
-from sandro.confirm import content_lines, own_question, own_text, readable_resource
+from sandro.confirm import (
+    agent_text,
+    asked_by_agent,
+    content_lines,
+    own_question,
+    own_text,
+    readable_resource,
+)
 from sandro.i18n import _
 
 _UNDO_REASON = re.compile(r"Undo action ([A-Za-z0-9_-]{1,64})")
@@ -309,10 +316,13 @@ def main() -> int:
         mark.set_accessible_role(Gtk.AccessibleRole.PRESENTATION)  # the words say it
         who.append(mark)
         own = own_question(str(question.get("tool", "")))
+        agent = not own and asked_by_agent(
+            str(question.get("summary", "")), question.get("taint_sources") or ()
+        )
         who.append(
             text(
                 _("Sandro asks for your permission")
-                if own
+                if own or agent
                 else _("Sandro: Gloxi asks for permission"),
                 "vilna-requester",
             )
@@ -322,6 +332,8 @@ def main() -> int:
         title = text(
             own_text(str(question.get("summary", "")))
             if own
+            else agent_text(str(question.get("summary", "")))
+            if agent
             else _(str(question.get("summary", ""))),
             "title-3",
         )
@@ -335,7 +347,7 @@ def main() -> int:
         # 3. Why: the model's words, shown as such.
         inner.append(
             text(
-                (_("Reason: ") if own else _("Gloxi's reason: "))
+                (_("Reason: ") if own or agent else _("Gloxi's reason: "))
                 + shown_reason(
                     _(str(question.get("reason", ""))) if own else question.get("reason", "")
                 ),
