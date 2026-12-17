@@ -975,3 +975,15 @@ msgstr "Vols permetre que el programa «{name}» lligga l’estat d’este ordin
 
 msgid "A program that is not Gloxi asks to use Sandro as an AI agent. It could only read, within the folders you allowed, and every call is written to its own journal."
 msgstr "Un programa que no és Gloxi demana usar Sandro com a agent d’IA. Només podria llegir, dins de les carpetes que has permés, i cada crida s’escriu en el seu propi diari."
+
+msgid "Program «{name}»: {what}"
+msgstr "Programa «{name}»: {what}"
+
+msgid "Other agents"
+msgstr "Altres agents"
+
+msgid "{agent} asked to {what}"
+msgstr "{agent} ha demanat {what}"
+
+msgid "{agent}: {what}"
+msgstr "{agent}: {what}"

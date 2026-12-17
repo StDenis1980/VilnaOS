@@ -727,6 +727,7 @@ fn agent_loop(
             | "sandro.agents"
             | "sandro.agents.enable"
             | "sandro.agents.revoke"
+            | "sandro.agents.journal"
             | "sandro.agents.set" => {
                 let params = msg.get("params").cloned().unwrap_or(Value::Null);
                 person(&id, method, &params)

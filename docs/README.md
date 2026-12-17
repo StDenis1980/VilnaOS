@@ -30,3 +30,4 @@
 - Образ і установник: [`composition.md`](../image/docs/composition.md), [`installer.md`](../image/docs/installer.md).
 - Копії: [`design.md`](../backup/docs/design.md).
 - Сервер звітів: [`protocol.md`](../reports/docs/protocol.md), [`deploy.md`](../reports/docs/deploy.md), [`operations.md`](../reports/docs/operations.md).
+- Тестери альфи: [`alpha-tester-guide.md`](alpha-tester-guide.md) (посібник, #503), набір: [`alpha-testers.md`](alpha-testers.md) (#625).
