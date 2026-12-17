@@ -161,3 +161,20 @@ def test_the_pairing_question_is_translated_around_the_program_name():
         i18n.use([])
     # Translated, and the name of the program is still the one that was asked about.
     assert shown != text and "«bash»" in shown
+
+
+def test_a_question_an_agent_raises_does_not_say_gloxi_asks():
+    import dataclasses
+
+    from sandro.confirm import render
+
+    asked = dataclasses.replace(
+        q(Level.R1),
+        summary="Agent «org.gnome.Calculator»: List a folder",
+        reason="Check the folder",
+        taint_sources=("agent:org.gnome.Calculator",),
+    )
+    text = render(asked)
+    assert "Gloxi" not in text
+    assert "org.gnome.Calculator" in text
+    assert "Check the folder" in text
