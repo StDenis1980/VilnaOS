@@ -214,5 +214,20 @@
   "ai_c3_p": "Gloxi ne fait appel au cloud que si vous l'activez et l'acceptez.",
   "sandro_badge_1": "Couche de sécurité Vilna",
   "sandro_badge_2": "Demande avant de changer",
-  "sandro_badge_alt": "Marque Sandro"
+  "sandro_badge_alt": "Marque Sandro",
+  "alpha_desc": "Aidez à tester Vilna OS et Gloxi 0.3 : nous cherchons les premiers testeurs.",
+  "alpha_badge": "Testeurs recherchés · janvier–février 2027",
+  "alpha_title": "Testez Vilna avec nous",
+  "alpha_lead": "Nous cherchons des personnes qui utiliseront Gloxi 0.3 pendant quelques semaines et nous diront franchement ce qui marche et ce qui ne marche pas. Nous commençons avec cinq proches, puis nous invitons 10 à 20 personnes de plus.",
+  "alpha_who_h": "Qui nous cherchons",
+  "alpha_who_p": "Des personnes capables d'installer un programme ou un système Linux sur un ordinateur qu'elles peuvent consacrer au test. N'importe laquelle de nos dix langues. Nous voulons surtout des personnes qui ne sont pas développeuses : une secrétaire, un enseignant, une commerçante.",
+  "alpha_ask_h": "Ce que nous demandons",
+  "alpha_ask_p": "Utiliser Gloxi pour de vraies tâches (courrier, agenda, fichiers, traduction) pendant au moins deux semaines et envoyer vos retours : quelques minutes par semaine.",
+  "alpha_give_h": "Ce que vous recevez",
+  "alpha_give_p": "Un accès anticipé, une ligne directe avec les développeurs et, si vous le souhaitez, votre nom dans les remerciements. Rien n'est payant et rien n'est vendu.",
+  "alpha_priv_h": "Vos données",
+  "alpha_priv_p": "Rien n'est envoyé sans votre réponse. La fenêtre de retour montre la requête exacte avant l'envoi. Nous gardons les candidatures uniquement pour choisir les testeurs, puis les supprimons. Plus de détails dans <a href=\"{{privacy_url}}\">Confidentialité</a>.",
+  "alpha_how_h": "Comment candidater",
+  "alpha_how_p": "Écrivez-nous par le <a href=\"{{feedback_url}}\">formulaire de retour</a> : choisissez « Autre chose », commencez par le mot « Testeur » et indiquez votre langue, votre ordinateur (modèle et mémoire) et ce pour quoi vous utiliseriez un assistant. Ajoutez un e-mail si vous voulez un code d'invitation.",
+  "alpha_note": "Les places sont limitées. Nous répondons à tout le monde, mais nous n'inviterons peut-être pas tout le monde d'un coup."
 }
