@@ -952,7 +952,9 @@ _UPDATE = (
 def _intent_rollback(text: str) -> str | None:
     """``restore``, ``changed``, or None. Needs a system/update/snapshot word."""
     folded = _folded_words(text)
-    about_system = _said(folded, _system_stems()) or _said(folded, _UPDATE)
+    # A return word alone ("put it back as it was") is not about the system.
+    system = tuple(x for x in _system_stems() if x not in _RETURN)
+    about_system = _said(folded, system) or _said(folded, _UPDATE)
     if not about_system:
         return None
     if _said(folded, _RETURN):

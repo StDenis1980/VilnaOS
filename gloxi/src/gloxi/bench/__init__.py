@@ -109,6 +109,12 @@ def chat_options(env: dict[str, str] | None = None) -> dict[str, str]:
     }
 
 
+def recipes_enabled(env: dict[str, str] | None = None) -> bool:
+    """``GLOXI_RECIPES`` for a run, as ``[tools] recipes`` for a person (off unless set)."""
+    env = os.environ if env is None else env
+    return env.get("GLOXI_RECIPES", "").strip().lower() in ("1", "true", "yes", "on")
+
+
 def load_tasks(path: Path | str | None = None) -> list[Task]:
     """A tasks file, or a built-in set by name (``BUILTIN_SETS``)."""
     name = "default" if path is None else str(path)
