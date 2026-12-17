@@ -1,0 +1,564 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Status of the native-speaker review of the translations (wave 11, D181).
+# Read it with:  VILNA_TRANSLATION_REVIEW=1 python3 tools/translation_review.py report
+#
+# One table per language of ADR 0009 and per area (installer, gloxi, site, store, tinta):
+#   [languages.<language>.<area>]        ("ca@valencia" is quoted and is its own language)
+#   machine               true if the translation was made by a machine
+#   reviewed_by_native    true only after a native speaker has read it
+#   reviewer_credit       a handle, only with the reviewer's consent; empty otherwise.
+#                         Never an email address, a phone number or a path in a home folder.
+#   date                  the day of the review, YYYY-MM-DD as a string; "" if not reviewed
+#   share_percent_checked how much of the area the reviewer read, 0 to 100
+#
+# A language counts for the site ("now N languages, soon 15") only when
+# reviewed_by_native is true for installer, gloxi and site.
+#
+# The values below follow what the repository says on 2026-12-16: the catalogues of
+# ca, ca@valencia, gl, eu and pt carry "X-Vilna-Review: not reviewed by a native speaker",
+# and site/README.md says that the site translations es, pl, de, fr, it, ro, cs and lt
+# were made by a machine and not yet read by native speakers. No review is recorded yet,
+# so every reviewed_by_native is false and every credit is empty.
+
+version = 1
+
+# --- uk ---
+[languages.uk.installer]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages.uk.gloxi]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages.uk.site]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages.uk.store]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages.uk.tinta]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+# --- en (the source language of the code and of the site) ---
+[languages.en.installer]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages.en.gloxi]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages.en.site]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages.en.store]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages.en.tinta]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+# --- es ---
+[languages.es.installer]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages.es.gloxi]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages.es.site]
+machine = true
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages.es.store]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages.es.tinta]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+# --- pl ---
+[languages.pl.installer]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages.pl.gloxi]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages.pl.site]
+machine = true
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages.pl.store]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages.pl.tinta]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+# --- de ---
+[languages.de.installer]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages.de.gloxi]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages.de.site]
+machine = true
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages.de.store]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages.de.tinta]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+# --- fr ---
+[languages.fr.installer]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages.fr.gloxi]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages.fr.site]
+machine = true
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages.fr.store]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages.fr.tinta]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+# --- it ---
+[languages.it.installer]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages.it.gloxi]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages.it.site]
+machine = true
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages.it.store]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages.it.tinta]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+# --- ro ---
+[languages.ro.installer]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages.ro.gloxi]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages.ro.site]
+machine = true
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages.ro.store]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages.ro.tinta]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+# --- cs ---
+[languages.cs.installer]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages.cs.gloxi]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages.cs.site]
+machine = true
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages.cs.store]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages.cs.tinta]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+# --- lt ---
+[languages.lt.installer]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages.lt.gloxi]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages.lt.site]
+machine = true
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages.lt.store]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages.lt.tinta]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+# --- ca ---
+[languages.ca.installer]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages.ca.gloxi]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages.ca.site]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages.ca.store]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages.ca.tinta]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+# --- ca@valencia (a language of its own, not a variant of ca) ---
+[languages."ca@valencia".installer]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages."ca@valencia".gloxi]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages."ca@valencia".site]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages."ca@valencia".store]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages."ca@valencia".tinta]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+# --- gl ---
+[languages.gl.installer]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages.gl.gloxi]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages.gl.site]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages.gl.store]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages.gl.tinta]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+# --- eu ---
+[languages.eu.installer]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages.eu.gloxi]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages.eu.site]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages.eu.store]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages.eu.tinta]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+# --- pt (Portugal) ---
+[languages.pt.installer]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages.pt.gloxi]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages.pt.site]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages.pt.store]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0
+
+[languages.pt.tinta]
+machine = false
+reviewed_by_native = false
+reviewer_credit = ""
+date = ""
+share_percent_checked = 0

@@ -949,3 +949,40 @@ msgstr "{name} devra vous redemander avant de pouvoir regarder quoi que ce soit.
 
 msgid "AI agents such as Claude Desktop or Cursor can ask Sandro to look at your files, settings and hardware. They can only look, never change, and Sandro asks you about each one the first time."
 msgstr "Des agents d’IA comme Claude Desktop ou Cursor peuvent demander à Sandro de regarder vos fichiers, réglages et matériel. Ils peuvent seulement regarder, jamais modifier, et Sandro vous demande pour chacun la première fois."
+
+# Sandro's own questions
+msgid "Each program is asked about separately the first time and can only read."
+msgstr "Chaque programme est demandé séparément la première fois et ne peut que lire."
+
+msgid "Let AI agents other than Gloxi ask Sandro for access?"
+msgstr "Laisser d’autres agents d’IA que Gloxi demander l’accès à Sandro ?"
+
+msgid "Not changed: Sandro could not show you its window."
+msgstr "Rien n’a changé : Sandro n’a pas pu vous montrer sa fenêtre."
+
+msgid "Not changed: there was no answer in time."
+msgstr "Rien n’a changé : pas de réponse à temps."
+
+msgid "Reason: "
+msgstr "Raison : "
+
+msgid "Sandro asks for your permission"
+msgstr "Sandro demande votre autorisation"
+
+msgid "Let the program «{name}» read the state of this computer (agent access, observer)?"
+msgstr "Autoriser le programme «{name}» à lire l’état de cet ordinateur (accès d’agent, observateur) ?"
+
+msgid "A program that is not Gloxi asks to use Sandro as an AI agent. It could only read, within the folders you allowed, and every call is written to its own journal."
+msgstr "Un programme qui n’est pas Gloxi demande à utiliser Sandro comme agent d’IA. Il ne pourrait que lire, dans les dossiers que vous avez autorisés, et chaque appel est écrit dans son propre journal."
+
+msgid "Program «{name}»: {what}"
+msgstr "Programme «{name}» : {what}"
+
+msgid "Other agents"
+msgstr "Autres agents"
+
+msgid "{agent} asked to {what}"
+msgstr "{agent} a demandé de {what}"
+
+msgid "{agent}: {what}"
+msgstr "{agent} : {what}"

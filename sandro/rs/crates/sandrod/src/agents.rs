@@ -323,7 +323,11 @@ impl<C: Confirmer> Confirmer for NamedConfirmer<C> {
     fn ask(&self, question: &Question, timeout: f64) -> Answer {
         let mut q = question.clone();
         q.summary = format!("Agent «{}»: {}", self.name, q.summary);
-        q.taint_sources.push(format!("agent:{}", self.name));
+        // The session is already tainted by this agent; list it once.
+        let source = format!("agent:{}", self.name);
+        if !q.taint_sources.contains(&source) {
+            q.taint_sources.push(source);
+        }
         self.inner.ask(&q, timeout)
     }
 }
@@ -580,6 +584,16 @@ fn admit(
     Ok((gate, record))
 }
 
+/// What to tell the person when turning the door on did not go through: a
+/// "no" they said is `denied_user`; no window or no answer is not theirs.
+fn refusal_code(answer: Answer) -> &'static str {
+    match answer {
+        Answer::TimedOut => "denied_timeout",
+        Answer::Failed => "denied_error",
+        _ => "denied_user",
+    }
+}
+
 /// The person's methods about agents (their «Дозволи» window).
 pub fn person_method(
     system: &System,
@@ -619,8 +633,12 @@ pub fn person_method(
                     choices: vec![Answer::Once],
                     content: None,
                 };
-                if system.agents.ask(uid, &q, 120.0) != Answer::Once {
-                    return rpc::result(id, json!({"enabled": false, "code": "denied_user"}));
+                let answer = system.agents.ask(uid, &q, 120.0);
+                if answer != Answer::Once {
+                    return rpc::result(
+                        id,
+                        json!({"enabled": false, "code": refusal_code(answer)}),
+                    );
                 }
             }
             state.enabled = on;
@@ -640,6 +658,37 @@ pub fn person_method(
                 Ok(()) => rpc::result(id, json!({"revoked": revoked})),
                 Err(e) => rpc::error(id, rpc::INTERNAL_ERROR, &e),
             }
+        }
+        "sandro.agents.journal" => {
+            // What this agent did, for the «Дозволи» window: its own journal,
+            // oldest first. A paired agent only: the id picks a folder, so it
+            // must be one of the person's agents and nothing else.
+            let Some(agent) = params.get("id").and_then(Value::as_str) else {
+                return rpc::error(id, rpc::INVALID_PARAMS, "'id' must be an agent id");
+            };
+            let limit = match params.get("limit") {
+                None => Some(200),
+                Some(v) => v
+                    .as_u64()
+                    .filter(|n| (1..=crate::system::JOURNAL_MAX).contains(n)),
+            };
+            let Some(limit) = limit.and_then(|n| usize::try_from(n).ok()) else {
+                return rpc::error(id, rpc::INVALID_PARAMS, "'limit' must be from 1 to 1000");
+            };
+            if !state.agents.iter().any(|a| a.id == agent) {
+                return rpc::error(id, rpc::INVALID_PARAMS, "no such agent");
+            }
+            let path =
+                agent_state(&system.state_root.join(uid.to_string()), agent).join("journal.jsonl");
+            let records: Vec<Value> = match crate::mitos::read_records(&path) {
+                Ok(r) => r.into_iter().flatten().collect(),
+                Err(_) => Vec::new(),
+            };
+            let skip = records.len().saturating_sub(limit);
+            rpc::result(
+                id,
+                json!({"records": records.into_iter().skip(skip).collect::<Vec<_>>()}),
+            )
         }
         "sandro.agents.set" => {
             let agent = params.get("id").and_then(Value::as_str);
@@ -676,6 +725,13 @@ mod tests {
     use std::sync::Mutex;
 
     const USER: &str = "0::/user.slice/user-1000.slice/user@1000.service/app.slice/";
+
+    #[test]
+    fn a_missing_window_is_not_the_persons_no() {
+        assert_eq!(refusal_code(Answer::Deny), "denied_user");
+        assert_eq!(refusal_code(Answer::Failed), "denied_error");
+        assert_eq!(refusal_code(Answer::TimedOut), "denied_timeout");
+    }
 
     #[test]
     fn a_flatpak_app_is_known_by_its_scope() {
@@ -909,6 +965,28 @@ mod tests {
         assert!(asked[0].taint_sources.iter().any(|s| s == "agent:goose"));
     }
 
+    #[test]
+    fn the_agent_is_listed_once_as_the_source_of_untrusted_content() {
+        let seen = Capture(Mutex::new(Vec::new()));
+        let c = NamedConfirmer {
+            inner: &seen,
+            name: "goose".into(),
+        };
+        let mut q = pairing_question(&Identity {
+            kind: Kind::Native,
+            key: "/usr/bin/x".into(),
+        });
+        q.taint_sources.push("agent:goose".into());
+        c.ask(&q, 1.0);
+        let asked = seen.0.lock().expect("lock");
+        let n = asked[0]
+            .taint_sources
+            .iter()
+            .filter(|s| *s == "agent:goose")
+            .count();
+        assert_eq!(n, 1);
+    }
+
     fn system_for(name: &str) -> (System, Person) {
         let state =
             std::env::temp_dir().join(format!("sandrod-agents-sys-{}-{name}", std::process::id()));
@@ -954,6 +1032,44 @@ mod tests {
             &json!({"enabled": false}),
         );
         assert_eq!(off["result"]["code"], "done");
+    }
+
+    #[test]
+    fn an_agents_journal_is_read_only_for_a_paired_agent() {
+        let (system, person) = system_for("agent-journal");
+        let store = AgentStore::new(&system.state_root.join("1000"));
+        store
+            .save(&State {
+                enabled: true,
+                agents: vec![record()],
+            })
+            .expect("save");
+        let dir = agent_state(&system.state_root.join("1000"), "ab12");
+        fs::create_dir_all(&dir).expect("dir");
+        fs::write(dir.join("journal.jsonl"), "{\"kind\":\"start\"}\n").expect("journal");
+        let ok = person_method(
+            &system,
+            &person,
+            &json!(1),
+            "sandro.agents.journal",
+            &json!({"id": "ab12"}),
+        );
+        assert_eq!(
+            ok["result"]["records"].as_array().map(Vec::len),
+            Some(1),
+            "{ok}"
+        );
+        // An id that is not a paired agent never reaches the disk.
+        for bad in ["../ab12", "cd34", ""] {
+            let r = person_method(
+                &system,
+                &person,
+                &json!(2),
+                "sandro.agents.journal",
+                &json!({"id": bad}),
+            );
+            assert!(r.get("error").is_some(), "{bad}: {r}");
+        }
     }
 
     #[test]

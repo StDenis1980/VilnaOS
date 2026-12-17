@@ -38,4 +38,9 @@ GsAppList  *vilna_showcase_pick (GsAppList           *apps,
  * or from the Vilna repository). */
 GtkWidget  *vilna_showcase_about (GsApp *app);
 
+/* Privacy marks in plain words from the permissions of a Flatpak @app (ADR
+ * 0037 point 12; the rules are in vilna-privacy.c). NULL when @app is not a
+ * Flatpak or its permissions are not loaded: no mark rather than a wrong one. */
+GtkWidget  *vilna_showcase_privacy (GsApp *app);
+
 G_END_DECLS
