@@ -974,16 +974,6 @@ msgstr "Núvol activat, emmascarament desactivat: els missatges NO s'emmascaren"
 msgid "Cloud on, private data is masked"
 msgstr "Núvol activat, les dades privades s'emmascaren"
 
-#: src/gloxi/gui/controller.py
-#, python-brace-format
-msgid "Cloud: {host}, masked"
-msgstr "Núvol: {host}, emmascarat"
-
-#: src/gloxi/gui/controller.py
-#, python-brace-format
-msgid "Cloud: {host}, not masked"
-msgstr "Núvol: {host}, sense emmascarar"
-
 #: src/gloxi/gui/controller.py src/gloxi/gui/remote.py
 msgid "Gloxi"
 msgstr "Gloxi"
@@ -1012,7 +1002,7 @@ msgstr "Local"
 msgid "Not downloaded. Without the language model Gloxi cannot answer. It will ask again next time."
 msgstr "No descarregat. Sense el model de llenguatge, Gloxi no pot respondre. Tornarà a preguntar la pròxima vegada."
 
-#: src/gloxi/gui/controller.py src/gloxi/gui/remote.py src/gloxi/gui/switcher.py
+#: src/gloxi/gui/controller.py src/gloxi/gui/remote.py src/gloxi/gui/switcher.py src/gloxi/where.py
 msgid "On this computer"
 msgstr "En este ordinador"
 
@@ -1371,6 +1361,10 @@ msgstr "Els missatges anteriors aniran al núvol amb el següent."
 #: src/gloxi/gui/window.py
 msgid "The last lines of the chat and the input"
 msgstr "Les últimes línies del xat i el camp de text"
+
+#: src/gloxi/gui/window.py
+msgid "The owl is waking up… about half a minute more"
+msgstr "El mussol es desperta… encara mig minut 🦉"
 
 #: src/gloxi/gui/window.py
 msgid "Translucent"
@@ -2007,3 +2001,18 @@ msgstr "{name}: connectada"
 #, python-brace-format
 msgid "{name}: not connected"
 msgstr "{name}: no connectada"
+
+#: src/gloxi/where.py
+#, python-brace-format
+msgid "Cloud: {host}, masked"
+msgstr "Núvol: {host}, emmascarat"
+
+#: src/gloxi/where.py
+#, python-brace-format
+msgid "Cloud: {host}, not masked"
+msgstr "Núvol: {host}, sense emmascarar"
+
+#: src/gloxi/where.py
+#, python-brace-format
+msgid "Local model on {host}"
+msgstr "Model local a {host}"

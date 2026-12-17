@@ -367,10 +367,11 @@ class PermissionsWindow(Adw.ApplicationWindow):
         self.busy = True
 
         def work() -> tuple[list[view.Action], list[view.Permission], view.Agents]:
+            agents = self.sandro.agents()
             return (
-                view.actions(self.sandro.records()),
+                view.all_actions(self.sandro, agents),
                 self.sandro.permissions(),
-                self.sandro.agents(),
+                agents,
             )
 
         def done(result: Any, error: Exception | None) -> None:
