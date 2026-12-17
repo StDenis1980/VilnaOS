@@ -977,3 +977,12 @@ msgstr "Un program care nu este Gloxi cere să folosească Sandro ca agent IA. A
 
 msgid "Program «{name}»: {what}"
 msgstr "Programul «{name}»: {what}"
+
+msgid "Other agents"
+msgstr "Alți agenți"
+
+msgid "{agent} asked to {what}"
+msgstr "{agent} a cerut să {what}"
+
+msgid "{agent}: {what}"
+msgstr "{agent}: {what}"

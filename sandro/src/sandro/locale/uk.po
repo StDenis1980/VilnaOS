@@ -977,3 +977,12 @@ msgstr "Програма, що не є Gloxi, просить користува�
 
 msgid "Program «{name}»: {what}"
 msgstr "Програма «{name}»: {what}"
+
+msgid "Other agents"
+msgstr "Інші агенти"
+
+msgid "{agent} asked to {what}"
+msgstr "{agent} просив {what}"
+
+msgid "{agent}: {what}"
+msgstr "{agent}: {what}"

@@ -977,3 +977,12 @@ msgstr "Programa, kuri nėra Gloxi, prašo naudoti Sandro kaip DI agentą. Ji ga
 
 msgid "Program «{name}»: {what}"
 msgstr "Programa «{name}»: {what}"
+
+msgid "Other agents"
+msgstr "Kiti agentai"
+
+msgid "{agent} asked to {what}"
+msgstr "{agent} prašė {what}"
+
+msgid "{agent}: {what}"
+msgstr "{agent}: {what}"

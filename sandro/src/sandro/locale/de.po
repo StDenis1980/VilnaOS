@@ -977,3 +977,12 @@ msgstr "Ein Programm, das nicht Gloxi ist, möchte Sandro als KI-Agent nutzen. E
 
 msgid "Program «{name}»: {what}"
 msgstr "Programm «{name}»: {what}"
+
+msgid "Other agents"
+msgstr "Andere Agenten"
+
+msgid "{agent} asked to {what}"
+msgstr "{agent} wollte {what}"
+
+msgid "{agent}: {what}"
+msgstr "{agent}: {what}"

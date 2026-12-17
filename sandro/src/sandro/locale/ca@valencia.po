@@ -978,3 +978,12 @@ msgstr "Un programa que no és Gloxi demana usar Sandro com a agent d’IA. Nom�
 
 msgid "Program «{name}»: {what}"
 msgstr "Programa «{name}»: {what}"
+
+msgid "Other agents"
+msgstr "Altres agents"
+
+msgid "{agent} asked to {what}"
+msgstr "{agent} ha demanat {what}"
+
+msgid "{agent}: {what}"
+msgstr "{agent}: {what}"
