@@ -318,6 +318,97 @@ msgstr ""
 msgid "{size} does not fit. Choose a larger amount."
 msgstr "{size} no hi cap. Tria una quantitat més gran."
 
+#: src/gloxi/bad_answer.py
+msgid "All right, nothing was saved or sent."
+msgstr "D’acord, no s’ha desat ni enviat res."
+
+#: src/gloxi/bad_answer.py
+msgid "Anything to add, for example what the right answer is? (Enter to skip)"
+msgstr "Voleu afegir alguna cosa, per exemple quina és la resposta correcta? (Retorn per ometre)"
+
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py src/gloxi/gui/window.py
+msgid "Cancel"
+msgstr "Cancel·la"
+
+#: src/gloxi/bad_answer.py
+msgid "Gloxi's answer:"
+msgstr "Resposta de Gloxi:"
+
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py
+#, python-brace-format
+msgid "Hidden before showing it here: {what}."
+msgstr "S'ha amagat abans de mostrar-ho aquí: {what}."
+
+#: src/gloxi/bad_answer.py
+msgid "I could not save the file, so nothing was kept."
+msgstr "No he pogut desar el fitxer, així que no s’ha conservat res."
+
+#: src/gloxi/bad_answer.py
+msgid "It answered in the wrong language"
+msgstr "Ha respost en un idioma equivocat"
+
+#: src/gloxi/bad_answer.py
+msgid "It did not do what I asked"
+msgstr "No ha fet el que he demanat"
+
+#: src/gloxi/bad_answer.py
+msgid "It made something up"
+msgstr "S’ha inventat alguna cosa"
+
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py
+msgid "Never mind"
+msgstr "Deixa-ho"
+
+#: src/gloxi/bad_answer.py
+msgid "Nothing has been sent and nothing is saved yet. If you save it, it stays in a file on this computer that you can read and delete; you decide whether to hand it to us. Please check that no personal data is left in it."
+msgstr "No s’ha enviat res i encara no s’ha desat res. Si ho deseu, es queda en un fitxer d’aquest ordinador que podeu llegir i esborrar; vós decidiu si ens el feu arribar. Comproveu que no hi queden dades personals."
+
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py
+msgid "Please answer 1 or 2."
+msgstr "Respon 1 o 2."
+
+#: src/gloxi/bad_answer.py
+#, python-brace-format
+msgid "Please answer with a number from 1 to {n}."
+msgstr "Responeu amb un número de l’1 al {n}."
+
+#: src/gloxi/bad_answer.py
+msgid "Save it on this computer"
+msgstr "Desa en aquest ordinador"
+
+#: src/gloxi/bad_answer.py
+#, python-brace-format
+msgid "Saved on this computer only: {path}. Nothing was sent. Thank you! If you want to share it, attach the file to an e-mail to {address}. It is your choice."
+msgstr "Desat només en aquest ordinador: {path}. No s’ha enviat res. Gràcies! Si el voleu compartir, adjunteu el fitxer a un correu a {address}. És decisió vostra."
+
+#: src/gloxi/bad_answer.py
+msgid "Something else"
+msgstr "Una altra cosa"
+
+#: src/gloxi/bad_answer.py
+msgid "Sorry about that. What was wrong with my last answer?"
+msgstr "Ho sento. Què anava malament en la meva darrera resposta?"
+
+#: src/gloxi/bad_answer.py
+msgid "The answer was wrong"
+msgstr "La resposta era incorrecta"
+
+#: src/gloxi/bad_answer.py
+msgid "There is no answer of mine to report yet."
+msgstr "Encara no hi ha cap resposta meva per comunicar."
+
+#: src/gloxi/bad_answer.py
+msgid "What was wrong:"
+msgstr "Què anava malament:"
+
+#: src/gloxi/bad_answer.py
+msgid "Your note:"
+msgstr "La vostra nota:"
+
+#: src/gloxi/bad_answer.py
+msgid "Your question:"
+msgstr "La vostra pregunta:"
+
 #: src/gloxi/check.py
 msgid "Could not read the memory size; the local model may still work."
 msgstr "No s'ha pogut llegir la mida de la memòria; potser el model local funciona igualment."
@@ -873,10 +964,6 @@ msgstr "Sobre aquest ordinador:"
 msgid "All right, nothing was sent."
 msgstr "D'acord, no s'ha enviat res."
 
-#: src/gloxi/feedback.py src/gloxi/gui/window.py
-msgid "Cancel"
-msgstr "Cancel·la"
-
 #: src/gloxi/feedback.py
 msgid "Crash report:"
 msgstr "Informe de fallada:"
@@ -890,17 +977,8 @@ msgid "Gloxi stopped with an error recently. Add that crash report?"
 msgstr "Fa poc Gloxi s'ha aturat amb un error. Hi afegeixo aquell informe de fallada?"
 
 #: src/gloxi/feedback.py
-#, python-brace-format
-msgid "Hidden before showing it here: {what}."
-msgstr "S'ha amagat abans de mostrar-ho aquí: {what}."
-
-#: src/gloxi/feedback.py
 msgid "May I add what this computer is (system, processor, memory, graphics, models), as gloxi check shows it? Nothing personal."
 msgstr "Puc afegir quin ordinador és aquest (sistema, processador, memòria, gràfics, models), tal com ho mostra gloxi check? Res personal."
-
-#: src/gloxi/feedback.py
-msgid "Never mind"
-msgstr "Deixa-ho"
 
 #: src/gloxi/feedback.py
 msgid "Open the form"
@@ -910,10 +988,6 @@ msgstr "Obre el formulari"
 #, python-brace-format
 msgid "Opening the form in your browser. Thank you! If it does not open: {url}"
 msgstr "S'està obrint el formulari al navegador. Gràcies! Si no s'obre: {url}"
-
-#: src/gloxi/feedback.py
-msgid "Please answer 1 or 2."
-msgstr "Respon 1 o 2."
 
 #: src/gloxi/feedback.py
 msgid "Please answer 1, 2 or 3."
@@ -1122,6 +1196,10 @@ msgid "Gloxi, backups"
 msgstr "Gloxi, còpies de seguretat"
 
 #: src/gloxi/gui/controller.py
+msgid "Gloxi, bad answer"
+msgstr "Gloxi, mala resposta"
+
+#: src/gloxi/gui/controller.py
 msgid "Gloxi, feedback"
 msgstr "Gloxi, opinió"
 
@@ -1271,6 +1349,10 @@ msgid "Background opacity"
 msgstr "Opacitat del fons"
 
 #: src/gloxi/gui/window.py
+msgid "Bad answer"
+msgstr "Mala resposta"
+
+#: src/gloxi/gui/window.py
 msgid "Choose a folder for Gloxi"
 msgstr "Tria una carpeta per a Gloxi"
 
@@ -1325,6 +1407,10 @@ msgstr "En què et puc ajudar?"
 #: src/gloxi/gui/window.py
 msgid "It starts the next time Sandro starts."
 msgstr "S'inicia la pròxima vegada que s'iniciï Sandro."
+
+#: src/gloxi/gui/window.py
+msgid "Keep my last answer as a bad answer (nothing is sent)"
+msgstr "Conserva la meva darrera resposta com a mala resposta (no s’envia res)"
 
 #: src/gloxi/gui/window.py
 msgid "Listening… press again to finish (Esc to cancel)"

@@ -199,6 +199,13 @@ class ChatWindow(Adw.ApplicationWindow):
         )
         report_button.connect("clicked", lambda *_a: self.controller.report_problem())
         header.pack_end(report_button)
+        bad_button = Gtk.Button(
+            icon_name="dialog-warning-symbolic",
+            tooltip_text=_("Keep my last answer as a bad answer (nothing is sent)"),
+        )
+        bad_button.update_property([Gtk.AccessibleProperty.LABEL], [_("Bad answer")])
+        bad_button.connect("clicked", lambda *_a: self.controller.report_bad_answer())
+        header.pack_end(bad_button)
 
         self.messages = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         self.messages.add_css_class("messages")

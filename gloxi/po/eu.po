@@ -318,6 +318,97 @@ msgstr ""
 msgid "{size} does not fit. Choose a larger amount."
 msgstr "{size} ez da sartzen. Aukeratu kopuru handiago bat."
 
+#: src/gloxi/bad_answer.py
+msgid "All right, nothing was saved or sent."
+msgstr "Ados, ez da ezer gorde edo bidali."
+
+#: src/gloxi/bad_answer.py
+msgid "Anything to add, for example what the right answer is? (Enter to skip)"
+msgstr "Ezer gehitu nahi duzu, adibidez erantzun zuzena zein den? (Sartu saltatzeko)"
+
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py src/gloxi/gui/window.py
+msgid "Cancel"
+msgstr "Utzi"
+
+#: src/gloxi/bad_answer.py
+msgid "Gloxi's answer:"
+msgstr "Gloxiren erantzuna:"
+
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py
+#, python-brace-format
+msgid "Hidden before showing it here: {what}."
+msgstr "Hemen erakutsi aurretik ezkutatua: {what}."
+
+#: src/gloxi/bad_answer.py
+msgid "I could not save the file, so nothing was kept."
+msgstr "Ezin izan dut fitxategia gorde, beraz ez da ezer mantendu."
+
+#: src/gloxi/bad_answer.py
+msgid "It answered in the wrong language"
+msgstr "Hizkuntza okerrean erantzun du"
+
+#: src/gloxi/bad_answer.py
+msgid "It did not do what I asked"
+msgstr "Eskatu dudana ez du egin"
+
+#: src/gloxi/bad_answer.py
+msgid "It made something up"
+msgstr "Zerbait asmatu du"
+
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py
+msgid "Never mind"
+msgstr "Utzi"
+
+#: src/gloxi/bad_answer.py
+msgid "Nothing has been sent and nothing is saved yet. If you save it, it stays in a file on this computer that you can read and delete; you decide whether to hand it to us. Please check that no personal data is left in it."
+msgstr "Ez da ezer bidali eta oraindik ez da ezer gorde. Gordetzen baduzu, ordenagailu honetako fitxategi batean geratuko da, irakurri eta ezaba dezakezuna; zuk erabakitzen duzu guri ematen diguzun. Egiaztatu ez dela datu pertsonalik geratu."
+
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py
+msgid "Please answer 1 or 2."
+msgstr "Erantzun 1 edo 2."
+
+#: src/gloxi/bad_answer.py
+#, python-brace-format
+msgid "Please answer with a number from 1 to {n}."
+msgstr "Erantzun 1etik {n}ra bitarteko zenbaki batekin."
+
+#: src/gloxi/bad_answer.py
+msgid "Save it on this computer"
+msgstr "Gorde ordenagailu honetan"
+
+#: src/gloxi/bad_answer.py
+#, python-brace-format
+msgid "Saved on this computer only: {path}. Nothing was sent. Thank you! If you want to share it, attach the file to an e-mail to {address}. It is your choice."
+msgstr "Ordenagailu honetan bakarrik gorde da: {path}. Ez da ezer bidali. Eskerrik asko! Partekatu nahi baduzu, erantsi fitxategia {address} helbidera bidalitako posta elektroniko batean. Zure erabakia da."
+
+#: src/gloxi/bad_answer.py
+msgid "Something else"
+msgstr "Beste zerbait"
+
+#: src/gloxi/bad_answer.py
+msgid "Sorry about that. What was wrong with my last answer?"
+msgstr "Barkatu. Zer zegoen gaizki nire azken erantzunean?"
+
+#: src/gloxi/bad_answer.py
+msgid "The answer was wrong"
+msgstr "Erantzuna okerra zen"
+
+#: src/gloxi/bad_answer.py
+msgid "There is no answer of mine to report yet."
+msgstr "Oraindik ez dago jakinarazteko moduko erantzunik nigandik."
+
+#: src/gloxi/bad_answer.py
+msgid "What was wrong:"
+msgstr "Zer zegoen gaizki:"
+
+#: src/gloxi/bad_answer.py
+msgid "Your note:"
+msgstr "Zure oharra:"
+
+#: src/gloxi/bad_answer.py
+msgid "Your question:"
+msgstr "Zure galdera:"
+
 #: src/gloxi/check.py
 msgid "Could not read the memory size; the local model may still work."
 msgstr "Ezin izan da memoriaren tamaina irakurri; baliteke tokiko ereduak hala ere funtzionatzea."
@@ -873,10 +964,6 @@ msgstr "Ordenagailu honi buruz:"
 msgid "All right, nothing was sent."
 msgstr "Ados, ez da ezer bidali."
 
-#: src/gloxi/feedback.py src/gloxi/gui/window.py
-msgid "Cancel"
-msgstr "Utzi"
-
 #: src/gloxi/feedback.py
 msgid "Crash report:"
 msgstr "Hutsegite-txostena:"
@@ -890,17 +977,8 @@ msgid "Gloxi stopped with an error recently. Add that crash report?"
 msgstr "Gloxi errore batekin gelditu da duela gutxi. Hutsegite-txosten hori gehituko dut?"
 
 #: src/gloxi/feedback.py
-#, python-brace-format
-msgid "Hidden before showing it here: {what}."
-msgstr "Hemen erakutsi aurretik ezkutatua: {what}."
-
-#: src/gloxi/feedback.py
 msgid "May I add what this computer is (system, processor, memory, graphics, models), as gloxi check shows it? Nothing personal."
 msgstr "Gehi dezaket zer ordenagailu den hau (sistema, prozesadorea, memoria, grafikoak, ereduak), gloxi check-ek erakusten duen bezala? Ezer pertsonalik ez."
-
-#: src/gloxi/feedback.py
-msgid "Never mind"
-msgstr "Utzi"
 
 #: src/gloxi/feedback.py
 msgid "Open the form"
@@ -910,10 +988,6 @@ msgstr "Ireki inprimakia"
 #, python-brace-format
 msgid "Opening the form in your browser. Thank you! If it does not open: {url}"
 msgstr "Inprimakia zure nabigatzailean irekitzen. Eskerrik asko! Irekitzen ez bada: {url}"
-
-#: src/gloxi/feedback.py
-msgid "Please answer 1 or 2."
-msgstr "Erantzun 1 edo 2."
 
 #: src/gloxi/feedback.py
 msgid "Please answer 1, 2 or 3."
@@ -1122,6 +1196,10 @@ msgid "Gloxi, backups"
 msgstr "Gloxi, babeskopiak"
 
 #: src/gloxi/gui/controller.py
+msgid "Gloxi, bad answer"
+msgstr "Gloxi, erantzun txarra"
+
+#: src/gloxi/gui/controller.py
 msgid "Gloxi, feedback"
 msgstr "Gloxi, iritzia"
 
@@ -1271,6 +1349,10 @@ msgid "Background opacity"
 msgstr "Atzealdearen opakutasuna"
 
 #: src/gloxi/gui/window.py
+msgid "Bad answer"
+msgstr "Erantzun txarra"
+
+#: src/gloxi/gui/window.py
 msgid "Choose a folder for Gloxi"
 msgstr "Aukeratu karpeta bat Gloxirentzat"
 
@@ -1325,6 +1407,10 @@ msgstr "Zertan lagun zaitzaket?"
 #: src/gloxi/gui/window.py
 msgid "It starts the next time Sandro starts."
 msgstr "Sandro abiarazten den hurrengo aldian abiaraziko da."
+
+#: src/gloxi/gui/window.py
+msgid "Keep my last answer as a bad answer (nothing is sent)"
+msgstr "Gorde nire azken erantzuna erantzun txar gisa (ez da ezer bidaltzen)"
 
 #: src/gloxi/gui/window.py
 msgid "Listening… press again to finish (Esc to cancel)"
