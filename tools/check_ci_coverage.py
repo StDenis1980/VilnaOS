@@ -83,6 +83,10 @@ NOT_A_CHECK: dict[str, str] = {
         "a service of the IONOS server, not a check: a timer runs it there (infra/monitoring) and it "
         "needs the connection table of that machine; tools/test_egress_watch.py tests it in ci.yml"
     ),
+    "tools/site_guard.py": (
+        "a service of the IONOS server, not a check: a timer runs it there every minute (site/deploy) "
+        "and it needs the DNS tokens and both site hosts; tools/test_site_guard.py tests it in ci.yml"
+    ),
     "tools/quiet_gate.py": (
         "a service of the IONOS server, not a check: it runs there between Uptime Kuma and ntfy "
         "(infra/monitoring) and holds alerts in the shabbat quiet time; tools/test_quiet_gate.py tests it in ci.yml"
