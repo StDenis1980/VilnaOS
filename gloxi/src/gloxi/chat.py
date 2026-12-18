@@ -13,6 +13,7 @@ from datetime import date
 from gloxi import (
     actions_flow,
     calc_block,
+    calc_words,
     chat_budget,
     document_flow,
     help_inject,
@@ -433,7 +434,8 @@ class Conversation:
                 return
         if self.tools is not None and getattr(self.tools, "own", False):
             # A message that is only a sum: the program answers, the model is not asked.
-            quick = calc_block.quick_answer(text, mail_flow.language(text))
+            lang = mail_flow.language(text)
+            quick = calc_block.quick_answer(text, lang) or calc_words.quick_answer(text, lang)
             if quick is not None:
                 self.history.append({"role": "user", "content": text})
                 self.history.append({"role": "assistant", "content": quick})
