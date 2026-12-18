@@ -116,6 +116,113 @@ CASES: list[tuple[str, str, dict[str, str]]] = [
 ]
 
 
+# The functions of gloxi.own.calc (``--set fn``): the same shape, other expressions.
+FN_CASES: list[tuple[str, str, dict[str, str]]] = [
+    ("sqrt", "sqrt(144)", {
+        "uk": "Чому дорівнює квадратний корінь із 144?",
+        "en": "What is the square root of 144?",
+        "es": "¿Cuál es la raíz cuadrada de 144?",
+        "pl": "Ile wynosi pierwiastek kwadratowy z 144?",
+        "de": "Was ist die Quadratwurzel aus 144?",
+        "fr": "Quelle est la racine carrée de 144 ?",
+        "it": "Qual è la radice quadrata di 144?",
+        "ro": "Cât este rădăcina pătrată a lui 144?",
+        "cs": "Kolik je druhá odmocnina ze 144?",
+        "lt": "Kiek yra kvadratinė šaknis iš 144?",
+    }),
+    ("round", "round(3.14159; 2)", {
+        "uk": "Округли 3,14159 до двох знаків після коми.",
+        "en": "Round 3.14159 to two decimal places.",
+        "es": "Redondea 3,14159 a dos decimales.",
+        "pl": "Zaokrąglij 3,14159 do dwóch miejsc po przecinku.",
+        "de": "Runde 3,14159 auf zwei Nachkommastellen.",
+        "fr": "Arrondis 3,14159 à deux décimales.",
+        "it": "Arrotonda 3,14159 a due decimali.",
+        "ro": "Rotunjește 3,14159 la două zecimale.",
+        "cs": "Zaokrouhli 3,14159 na dvě desetinná místa.",
+        "lt": "Suapvalink 3,14159 iki dviejų skaitmenų po kablelio.",
+    }),
+    ("avg", "avg(4; 8; 15; 16; 23; 42)", {
+        "uk": "Яке середнє арифметичне чисел 4, 8, 15, 16, 23 і 42?",
+        "en": "What is the average of 4, 8, 15, 16, 23 and 42?",
+        "es": "¿Cuál es el promedio de 4, 8, 15, 16, 23 y 42?",
+        "pl": "Jaka jest średnia z liczb 4, 8, 15, 16, 23 i 42?",
+        "de": "Was ist der Durchschnitt von 4, 8, 15, 16, 23 und 42?",
+        "fr": "Quelle est la moyenne de 4, 8, 15, 16, 23 et 42 ?",
+        "it": "Qual è la media di 4, 8, 15, 16, 23 e 42?",
+        "ro": "Care este media numerelor 4, 8, 15, 16, 23 și 42?",
+        "cs": "Jaký je průměr čísel 4, 8, 15, 16, 23 a 42?",
+        "lt": "Koks yra skaičių 4, 8, 15, 16, 23 ir 42 vidurkis?",
+    }),
+    ("compound", "round(compound(1000; 5%; 10); 2)", {
+        "uk": (
+            "Вклад 1000 під 5% річних зі складними відсотками на 10 років. "
+            "Скільки буде в кінці? До центів."
+        ),
+        "en": (
+            "A deposit of 1000 at 5% a year, compounded yearly for 10 years. "
+            "How much at the end? To the cent."
+        ),
+        "es": (
+            "Un depósito de 1000 al 5% anual con interés compuesto durante 10 años. "
+            "¿Cuánto hay al final? Al céntimo."
+        ),
+        "pl": (
+            "Lokata 1000 na 5% rocznie z kapitalizacją roczną przez 10 lat. "
+            "Ile będzie na końcu? Do grosza."
+        ),
+        "de": (
+            "Eine Einlage von 1000 zu 5% im Jahr mit Zinseszins über 10 Jahre. "
+            "Wie viel am Ende? Auf den Cent genau."
+        ),
+        "fr": (
+            "Un dépôt de 1000 à 5 % par an en intérêts composés sur 10 ans. "
+            "Combien à la fin ? Au centime."
+        ),
+        "it": (
+            "Un deposito di 1000 al 5% annuo con interesse composto per 10 anni. "
+            "Quanto alla fine? Al centesimo."
+        ),
+        "ro": (
+            "Un depozit de 1000 cu 5% pe an, dobândă compusă, 10 ani. "
+            "Cât va fi la final? La cent."
+        ),
+        "cs": (
+            "Vklad 1000 při 5 % ročně se složeným úročením na 10 let. "
+            "Kolik bude na konci? Na haléř."
+        ),
+        "lt": (
+            "Indėlis 1000 su 5% per metus, sudėtinės palūkanos 10 metų. "
+            "Kiek bus pabaigoje? Iki cento."
+        ),
+    }),
+    ("loan", "round(pmt(3.5%/12; 300; 200000); 2)", {
+        "uk": "Кредит 200000 на 25 років під 3,5% річних. Який щомісячний платіж? До центів.",
+        "en": (
+            "A loan of 200000 for 25 years at 3.5% a year. "
+            "What is the monthly payment? To the cent."
+        ),
+        "es": (
+            "Un préstamo de 200000 a 25 años al 3,5% anual. "
+            "¿Cuál es la cuota mensual? Al céntimo."
+        ),
+        "pl": "Kredyt 200000 na 25 lat, 3,5% rocznie. Jaka jest miesięczna rata? Do grosza.",
+        "de": (
+            "Ein Kredit von 200000 über 25 Jahre zu 3,5% im Jahr. "
+            "Wie hoch ist die Monatsrate? Auf den Cent genau."
+        ),
+        "fr": "Un prêt de 200000 sur 25 ans à 3,5 % par an. Quelle est la mensualité ? Au centime.",
+        "it": (
+            "Un prestito di 200000 a 25 anni al 3,5% annuo. "
+            "Qual è la rata mensile? Al centesimo."
+        ),
+        "ro": "Un credit de 200000 pe 25 de ani cu 3,5% pe an. Care este rata lunară? La cent.",
+        "cs": "Úvěr 200000 na 25 let při 3,5 % ročně. Jaká je měsíční splátka? Na haléř.",
+        "lt": "Paskola 200000 25 metų su 3,5% per metus. Kokia mėnesinė įmoka? Iki cento.",
+    }),
+]  # fmt: skip
+
+
 def exact(expr: str) -> Fraction:
     """The exact value of the few expression shapes used above."""
     return {
@@ -125,6 +232,11 @@ def exact(expr: str) -> Fraction:
         "7 ^ 9": Fraction(7**9),
         "(1250 - 387) * 14 + 96 / 8": Fraction((1250 - 387) * 14) + Fraction(96, 8),
         "849 * (1 - 35%)": 849 * (1 - Fraction(35, 100)),
+        "sqrt(144)": Fraction(12),
+        "round(3.14159; 2)": Fraction(314, 100),
+        "avg(4; 8; 15; 16; 23; 42)": Fraction(108, 6),
+        "round(compound(1000; 5%; 10); 2)": Fraction(162889, 100),
+        "round(pmt(3.5%/12; 300; 200000); 2)": Fraction(100125, 100),
     }[expr]
 
 
@@ -145,24 +257,31 @@ def number_regex(value: Fraction) -> str:
     return r"(?<![\d.,])" + out + r"(?![\d])"
 
 
-def main() -> None:
+def main(which: str = "calc") -> None:
+    """Print a set: ``calc`` (arithmetic) or ``fn`` (the functions of gloxi.own.calc)."""
+    fn = which == "fn"
     print("# SPDX-License-Identifier: GPL-3.0-or-later")
     print("#")
-    print("# Arithmetic set for gloxi-bench (--tasks calc): the model alone, ten languages,")
-    print("# six kinds. The check is the exact number. Generated by tools/make_calc_cases.py;")
-    print("# do not edit by hand. tests/test_calc_cases.py checks gloxi.own.calc gives the")
-    print("# same numbers, so this set also guards the engine.")
-    for kind, expr, texts in CASES:
+    if fn:
+        print("# Functions set for gloxi-bench (--tasks calc-fn): sqrt, round, avg, compound")
+        print("# interest and a loan payment, ten languages. The check is the exact number.")
+    else:
+        print("# Arithmetic set for gloxi-bench (--tasks calc): the model alone, ten languages,")
+        print("# six kinds. The check is the exact number.")
+    print("# Generated by tools/make_calc_cases.py" + (" fn" if fn else "") + "; do not edit by")
+    print("# hand. tests/test_calc_cases.py checks gloxi.own.calc gives the same numbers, so this")
+    print("# set also guards the engine.")
+    for kind, expr, texts in FN_CASES if fn else CASES:
         rx = number_regex(exact(expr))
         for lang, prompt in texts.items():
             print()
             print("[[task]]")
-            print(f'id = "calc-{lang}-{kind}"')
+            print(f'id = "{"calcfn" if fn else "calc"}-{lang}-{kind}"')
             print('category = "розрахунки"')
             print(f'prompt = "{prompt}"')
             print("checks = { regex = '" + rx + "' }")
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1] if len(sys.argv) > 1 else "calc")
     sys.stdout.flush()
