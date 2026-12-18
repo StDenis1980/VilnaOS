@@ -362,13 +362,7 @@ def translator_client(client: ChatClient) -> ChatClient:
     return ChatClient(dataclasses.replace(client.endpoint, slot=None))
 
 
-# What the chat model is told the text is. Weather warnings were the first user; a document
-# of Tinta Texto is another (gloxi.document_flow).
-WARNING_SUBJECT = "an official weather warning"
-DOCUMENT_SUBJECT = "a paragraph of a document"
-
-
-def translate(client: ChatClient, text: str, language: str, subject: str = WARNING_SUBJECT) -> str:
+def translate(client: ChatClient, text: str, language: str) -> str:
     """``text`` in ``language`` (a code from LANGUAGES); raises ModelError."""
     name = LANGUAGES.get(language)
     if name is None:
@@ -382,8 +376,8 @@ def translate(client: ChatClient, text: str, language: str, subject: str = WARNI
         {
             "role": "system",
             "content": (
-                f"Translate the user's text into {name}. It is {subject}. "
-                "Reply with the translation only: no notes, no quotes, no "
+                f"Translate the user's text into {name}. It is an official weather "
+                "warning. Reply with the translation only: no notes, no quotes, no "
                 "explanations. Keep numbers, units, times and dates. Give a place its "
                 f"usual name in {name}. {GLOSSARY.get(language, '')}"
             ).strip(),
