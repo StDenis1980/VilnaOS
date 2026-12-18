@@ -56,6 +56,7 @@ ln -s ../vilna-reminders.service %{buildroot}%{_userunitdir}/graphical-session.t
 %{_bindir}/vilna-mcp-reminders
 %{_bindir}/vilna-reminders-notify
 %{_userunitdir}/vilna-reminders.service
+%dir %{_userunitdir}/graphical-session.target.wants
 %{_userunitdir}/graphical-session.target.wants/vilna-reminders.service
 %{python_sitelib}/vilna_mcp_reminders
 %{python_sitelib}/vilna_mcp_reminders-*.dist-info
