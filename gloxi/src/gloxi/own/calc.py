@@ -10,6 +10,7 @@ conversion is a separate phrase: ``10 km to mi``, ``100 C to F``.
 from __future__ import annotations
 
 import ast
+import math
 import re
 from decimal import (
     ROUND_CEILING,
@@ -175,7 +176,14 @@ def _calculate(expression: str) -> tuple[Decimal, str | None]:
     converted = _try_convert(text)
     if converted is not None:
         return converted
+    text = _ROUNDED_TO.sub(r"round(\1; \2)", text)
     return _evaluate(_to_python(text)), None
+
+
+# "3.14159 rounded to 2 decimals": the form a model writes for round(3.14159; 2).
+_ROUNDED_TO = re.compile(
+    r"(?i)\s*(-?\d+(?:[.,]\d+)?)\s+rounded\s+to\s+(\d+)\s+(?:decimal\s+places?|decimals?|places?)\s*\.?\s*"
+)
 
 
 def _try_convert(text: str) -> tuple[Decimal, str] | None:
@@ -264,7 +272,10 @@ def _to_python(text: str) -> str:
     # 1e2 is part of the number.
     stripped = _ALLOWED_NAMES.sub("0", _mask_scientific(_PERCENT_OF.sub(" ", text)))
     if re.search(r"[A-Za-z_°$€£¥₴]", stripped):
-        raise CalcError("names are not allowed; use numbers, operators, or '10 km to mi'")
+        raise CalcError(
+            "names are not allowed; use numbers, operators, functions like round(3.14159; 2),"
+            " or '10 km to mi'"
+        )
     if "(" in text and re.search(r"\b[a-z]+\s*\(", text.lower()) and _ALLOWED_NAMES.search(text):
         # Arguments are separated by ";" or by a comma and a space; a decimal comma has
         # no space after it.
@@ -451,8 +462,8 @@ def _power(base: Decimal, exp: Decimal) -> Decimal:
     if base < 0 and exp != exp.to_integral_value():
         raise CalcError("a negative base to a non-integer power is not allowed")
     if base != 0:
-        # digits of |base|**|exp| ≈ |exp| * (adjusted+1)
-        digits = int(abs(exp)) * (abs(base).adjusted() + 2)
+        # integer digits of |base|**exp: exp * log10|base| (a base near 1, as in 1.05**10, is small)
+        digits = abs(float(exp)) * abs(math.log10(abs(float(base)))) + 1
         if digits > MAX_RESULT_DIGITS + 2:
             raise CalcError("the result would be too large")
     try:

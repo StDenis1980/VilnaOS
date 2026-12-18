@@ -216,3 +216,12 @@ def test_function_arguments_with_dot_decimals_and_bare_commas():
     assert calculate("round(3.14159,2)") == Decimal("3.14")
     assert calculate("max(1.5,2.5)") == Decimal("2.5")
     assert calculate("round(3,14159; 2)") == Decimal("3.14")
+
+
+def test_rounded_to_phrase_and_compound_growth_expression():
+    assert calculate("3.14159 rounded to 2 decimals") == Decimal("3.14")
+    assert calculate("3,14159 rounded to 2 decimal places") == Decimal("3.14")
+    # A base near 1 raised to a modest power is a small number, not "too large".
+    assert Decimal("1628.89") < calculate("1000*(1+0.05)^10") < Decimal("1628.90")
+    with pytest.raises(CalcError):
+        calculate("10^20")
