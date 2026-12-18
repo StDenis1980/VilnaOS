@@ -139,6 +139,9 @@ export default class VilnaPreferences extends ExtensionPreferences {
         settings.bind('weather', where, 'sensitive', Gio.SettingsBindFlags.GET);
         const current = new Adw.ActionRow({title: '', subtitle: t.dataBy});
         current.add_css_class('property');
+        // The licence asks for a link next to the data.
+        const creditLink = new Gtk.LinkButton({uri: 'https://open-meteo.com/', label: 'open-meteo.com', valign: Gtk.Align.CENTER});
+        current.add_suffix(creditLink);
         where.add(current);
 
         const capitalButton = new Gtk.Button({label: t.backToCapital, valign: Gtk.Align.CENTER});
