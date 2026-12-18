@@ -34,6 +34,12 @@ class Verdict(unittest.TestCase):
         noisy = log("[  3.1] systemd[1]: Started x", *GOOD[:2], "Welcome to Vilna!", *GOOD[2:], "VILNA-GATE-END PASS")
         self.assertTrue(ug.judge(ug.parse_events(noisy), False).ok)
 
+    def test_marker_in_the_middle_of_a_line_is_not_the_gate(self):
+        # Text a package prints around a marker must not stand in for the gate.
+        quoted = [f"pkg output: {line}" for line in GOOD[1:]]
+        v = ug.judge(ug.parse_events(log(GOOD[0], *quoted, "pkg output: VILNA-GATE-END PASS")), False)
+        self.assertFalse(v.ok)
+
     def test_failed_dup_is_a_failure_with_its_reason(self):
         # The 11.12 case: a broken %pre makes dup fail.
         v = ug.judge(ug.parse_events(log(GOOD[0], "VILNA-GATE update FAIL transactional-update dup failed: %pre of vilna-reportd", "VILNA-GATE-END FAIL dup failed")), False)

@@ -50,6 +50,10 @@ environment variables. The config file lives at
     live_data = "honest"         # honest | off: no weather, rates or news here, so say so
     web_answer = false           # check a web-search answer (D142); off until measured
 
+    [memory]
+    enabled = false              # remember what the person asks to; sealed, see "gloxi memory"
+    share_with_cloud = false     # also give the facts to a cloud model (through the gateway)
+
     [translate]
     engine = "model"             # model | madlad: the translation model, if it was downloaded
 
@@ -226,6 +230,9 @@ class Settings:
     tools_why_flow: bool = False
     # Summarise, rewrite or translate a document of Tinta Texto (gloxi.document_flow, ADR 0041).
     tools_documents: bool = False
+    # [memory] (ADR 0040): remember what the person asks to; off by default.
+    memory_enabled: bool = False
+    memory_share_with_cloud: bool = False
     # Frequent requests as fixed steps (gloxi.recipes, gloxi.secretary). On since 0.3.
     tools_recipes: bool = True
     # Gloxi's own list of changes: "what did you do", "undo" (gloxi.actionlog). Off until measured.
@@ -269,6 +276,7 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
     language = _table(data, "language", path)
     network = _table(data, "network", path)
     translate = _table(data, "translate", path)
+    memory = _table(data, "memory", path)
     weather = _table(data, "weather", path)
     apps = _table(data, "apps", path)
 
@@ -389,6 +397,10 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
         ),
         tools_why_flow=_flag(_get(env, "GLOXI_WHY_FLOW", tools, "why_flow", False)),
         tools_documents=_flag(_get(env, "GLOXI_DOCUMENTS", tools, "documents", False)),
+        memory_enabled=_flag(_get(env, "GLOXI_MEMORY", memory, "enabled", False)),
+        memory_share_with_cloud=_flag(
+            _get(env, "GLOXI_MEMORY_CLOUD", memory, "share_with_cloud", False)
+        ),
         tools_recipes=_flag(_get(env, "GLOXI_RECIPES", tools, "recipes", True)),
         tools_action_log=_flag(_get(env, "GLOXI_ACTION_LOG", tools, "action_log", False)),
         tools_speedtest=_flag(_get(env, "GLOXI_SPEEDTEST", tools, "speedtest", False)),

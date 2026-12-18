@@ -31,6 +31,9 @@ from gloxi import (
     netspeed,
     upgrade,
 )
+from gloxi import (
+    memory as memory_store,
+)
 from gloxi.backup_intro import BackupIntro, Turn, backup_intro
 from gloxi.bad_answer import BadAnswerTalk, last_exchange
 from gloxi.chat import Conversation
@@ -294,6 +297,11 @@ def build_parser() -> argparse.ArgumentParser:
     apps.add_argument(
         "--yes", action="store_true", help="code-model: do not ask before downloading"
     )
+    memory = sub.add_parser(
+        "memory", help="what Gloxi remembers about you: list, forget, clear, status"
+    )
+    memory.add_argument("action", choices=("list", "forget", "clear", "status"))
+    memory.add_argument("target", nargs="?", help="for forget: the fact number")
     return parser
 
 
@@ -662,6 +670,8 @@ def main(argv: list[str] | None = None) -> int:
         from gloxi.voice import cli as voice_cli
 
         return voice_cli.main(args.action, args.text, args.lang)
+    if args.command == "memory":
+        return memory_store.cli_main(args.action, args.target)
     if args.command == "apps":
         return _apps(args.action, " ".join(args.name), args.yes)
     try:
@@ -710,6 +720,7 @@ def main(argv: list[str] | None = None) -> int:
             morning_digest=settings.tools_morning_digest,
             why_flow=settings.tools_why_flow,
             documents=settings.tools_documents,
+            memory=memory_store.from_settings(settings),
             recipes=settings.tools_recipes,
             action_log=settings.tools_action_log,
             say_denial=True,

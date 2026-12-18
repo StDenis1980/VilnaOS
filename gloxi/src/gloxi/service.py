@@ -34,6 +34,7 @@ from pathlib import Path
 from typing import Any
 
 from gloxi import __version__, ai_notice, lang_hint
+from gloxi import memory as memory_store
 from gloxi.vpn_intro import CHOSEN
 
 # 2: hello takes "client": "panel" (the Shell's side panel beside the window).
@@ -571,6 +572,7 @@ def build_controller(view: EventView, owner_uid: int | None = None):
         why_flow=settings.tools_why_flow,
         documents=settings.tools_documents,
         translator=translator,
+        memory=memory_store.from_settings(settings),
         recipes=settings.tools_recipes,
         action_log=settings.tools_action_log,
         live_data=settings.chat_live_data,
