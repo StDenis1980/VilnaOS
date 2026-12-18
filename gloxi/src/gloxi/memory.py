@@ -43,6 +43,8 @@ from functools import cache
 from pathlib import Path
 from typing import TextIO
 
+from . import memory_vault as vault
+
 MAX_FACTS = 50
 MAX_FACT_CHARS = 200
 # 50 × 200 plus JSON; a file bigger than this is treated as damaged.
@@ -148,6 +150,14 @@ EMPTY = "I have not been asked to remember anything about you."
 LIST_HEADER = "Here is what you asked me to remember:"
 DAMAGED = (
     "The memory file is damaged, so I did not change it. You can clear it with: gloxi memory clear"
+)
+LOCKED = (
+    "The memory is sealed and its key is not available on this computer, so I cannot read it. "
+    "You can erase it with: gloxi memory clear"
+)
+NO_KEYSTORE = (
+    "I cannot keep a memory safely here: there is no key store (GNOME Keyring) to seal it with, "
+    "so I stored nothing."
 )
 NOT_A_FILE = "The memory file is not a regular file, so I will not use it."
 IO_ERROR = "I could not save that on this computer."
@@ -434,12 +444,26 @@ class Memory:
         env: Mapping[str, str] | None = None,
         enabled: bool = False,
         share_with_cloud: bool = False,
+        keystore: vault.KeyStore | None = None,
     ) -> None:
+        """``keystore`` seals the file (ADR 0040); use :meth:`for_user` in the app.
+
+        Without one the file is plain JSON, which only tests and the
+        migration of an old file rely on.
+        """
         self.path = path if path is not None else memory_path(env)
+        self.keystore = keystore
         self.enabled = enabled
         self.share_with_cloud = share_with_cloud
         self._block: str | None = None
         self._block_key: tuple[str, ...] | None = None
+
+    @classmethod
+    def for_user(cls, path: Path | None = None, **kwargs) -> Memory:
+        """A memory sealed with the key in the person's keyring."""
+        if kwargs.get("keystore") is None:
+            kwargs["keystore"] = vault.default_keystore()
+        return cls(path, **kwargs)
 
     def handle(self, text: str) -> Outcome | None:
         """Carry out an explicit command; ``None`` if the model should answer.
@@ -510,13 +534,31 @@ class Memory:
             with self._locked():
                 if self.path.is_symlink() or (self.path.exists() and not self.path.is_file()):
                     raise MemoryFileError("symlink")
-                self._save([])
+                # Erasing must work even if the key is gone: delete, don't rewrite.
+                if self.keystore is not None:
+                    with suppress(FileNotFoundError):
+                        self.path.unlink()
+                else:
+                    self._save([])
         except MemoryFileError as exc:
             return self._file_outcome(exc)
         except OSError:
             return Outcome(False, "io", IO_ERROR, "io")
         self._invalidate()
         return Outcome(True, "cleared", FORGOTTEN_ALL, None)
+
+    def status_text(self) -> str:
+        """One honest line on where the memory is and how it is kept."""
+        if self.path.is_symlink() or (self.path.exists() and not self.path.is_file()):
+            return NOT_A_FILE
+        if not self.path.exists():
+            return f"{EMPTY} ({self.path})"
+        try:
+            sealed = vault.is_sealed(self.path.read_bytes())
+        except OSError:
+            return IO_ERROR
+        how = "sealed (AES-256-GCM, key in your keyring)" if sealed else "NOT sealed (plain text)"
+        return f"{self.path}: {how}. Show it: gloxi memory list. Erase it: gloxi memory clear"
 
     def facts(self) -> list[str]:
         """The stored facts, or an empty list if the file is missing.
@@ -575,6 +617,10 @@ class Memory:
     def _file_outcome(self, exc: MemoryFileError) -> Outcome:
         if exc.code == "symlink":
             return Outcome(False, "symlink", NOT_A_FILE, "symlink")
+        if exc.code == "locked":
+            return Outcome(False, "locked", LOCKED, "locked")
+        if exc.code == "nokeystore":
+            return Outcome(False, "nokeystore", NO_KEYSTORE, "nokeystore")
         return Outcome(False, "damaged", DAMAGED, "damaged")
 
     def _invalidate(self) -> None:
@@ -611,8 +657,14 @@ class Memory:
         if size > MAX_FILE_BYTES:
             raise MemoryFileError("damaged")
         try:
-            data = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, UnicodeDecodeError, ValueError) as exc:
+            raw_bytes = path.read_bytes()
+        except OSError as exc:
+            raise MemoryFileError("damaged") from exc
+        if vault.is_sealed(raw_bytes):
+            raw_bytes = self._unseal(raw_bytes)
+        try:
+            data = json.loads(raw_bytes.decode("utf-8"))
+        except (UnicodeDecodeError, ValueError) as exc:
             raise MemoryFileError("damaged") from exc
         if not isinstance(data, dict):
             raise MemoryFileError("damaged")
@@ -631,6 +683,30 @@ class Memory:
                 break
         return out
 
+    def _unseal(self, blob: bytes) -> bytes:
+        if self.keystore is None:
+            raise MemoryFileError("locked")
+        try:
+            key = self.keystore.get()
+            if key is None:
+                raise MemoryFileError("locked")
+            return vault.unseal(blob, key)
+        except vault.VaultError as exc:
+            if exc.code in ("nokeystore", "nocrypto"):
+                raise MemoryFileError("nokeystore") from exc
+            if exc.code in ("wrongkey", "badkey"):
+                raise MemoryFileError("locked") from exc
+            raise MemoryFileError("damaged") from exc
+
+    def _seal(self, plain: bytes) -> bytes:
+        if self.keystore is None:
+            return plain
+        try:
+            key = self.keystore.get() or self.keystore.create()
+            return vault.seal(plain, key)
+        except vault.VaultError as exc:
+            raise MemoryFileError("nokeystore") from exc
+
     def _save(self, facts: list[str]) -> None:
         if self.path.is_symlink() or (self.path.exists() and not self.path.is_file()):
             raise MemoryFileError("symlink")
@@ -646,9 +722,10 @@ class Memory:
         }
         fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         try:
-            with os.fdopen(fd, "w", encoding="utf-8") as handle:
-                json.dump(payload, handle, ensure_ascii=False, indent=2)
-                handle.write("\n")
+            body = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+            blob = self._seal(body.encode("utf-8"))
+            with os.fdopen(fd, "wb") as handle:
+                handle.write(blob)
                 handle.flush()
                 os.fsync(handle.fileno())
             os.replace(tmp, self.path)
@@ -677,6 +754,15 @@ def _index_to_drop(facts: list[str], target: str) -> int | None:
     return hits[0] if len(hits) == 1 else None
 
 
+def from_settings(settings) -> Memory | None:
+    """The memory for a conversation, or ``None`` while ``[memory] enabled`` is off."""
+    if not getattr(settings, "memory_enabled", False):
+        return None
+    return Memory.for_user(
+        enabled=True, share_with_cloud=bool(getattr(settings, "memory_share_with_cloud", False))
+    )
+
+
 def history_safe(text: str, outcome: Outcome | None) -> bool:
     """Whether ``text`` may be kept in the conversation history.
 
@@ -702,11 +788,19 @@ def cli_main(
     err: TextIO | None = None,
     env: Mapping[str, str] | None = None,
     path: Path | None = None,
+    keystore: vault.KeyStore | None = None,
 ) -> int:
-    """``gloxi memory list|forget N|clear``. Works even when the feature is off."""
+    """``gloxi memory list|forget N|clear|status``. Works even when the feature is off."""
     out = sys.stdout if out is None else out
     err = sys.stderr if err is None else err
-    store = Memory(path, env=env)
+    store = (
+        Memory.for_user(path, env=env, keystore=keystore)
+        if keystore is None
+        else Memory(path, env=env, keystore=keystore)
+    )
+    if action == "status":
+        print(store.status_text(), file=out)
+        return 0
     if action == "list":
         result = store.list_outcome()
         print(result.message, file=out)
@@ -731,7 +825,7 @@ def main(argv: list[str] | None = None) -> int:
         prog="gloxi memory",
         description="List, forget or clear the facts you asked Gloxi to remember.",
     )
-    parser.add_argument("action", choices=("list", "forget", "clear"))
+    parser.add_argument("action", choices=("list", "forget", "clear", "status"))
     parser.add_argument("target", nargs="?", help="for forget: the fact number")
     args = parser.parse_args(argv)
     return cli_main(args.action, args.target)
