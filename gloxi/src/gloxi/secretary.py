@@ -1429,7 +1429,7 @@ class Secretary:
                 else (say["weather_none"])
             )
             return
-        credit = "Open-Meteo.com (CC BY 4.0)"
+        credit = "Weather data by Open-Meteo.com (https://open-meteo.com/, CC BY 4.0)"
         if days == 0:
             yield (
                 say["weather_now"].format(
