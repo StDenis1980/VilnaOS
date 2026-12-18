@@ -1,4 +1,11 @@
 -------------------------------------------------------------------
+Fri Dec 18 14:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- List %{_userunitdir}/graphical-session.target.wants as %dir: the OBS
+  filelist check failed the build, so the Vilna image was unresolvable
+  (nothing provides vilna-mcp-reminders).
+
+-------------------------------------------------------------------
 Thu Dec 17 22:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Initial package: MCP server "reminders" 0.1, started by Sandro as the person

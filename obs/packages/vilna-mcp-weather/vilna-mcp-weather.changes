@@ -1,4 +1,11 @@
 -------------------------------------------------------------------
+Fri Dec 18 14:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- BuildRequires timezone: the tests read Europe/Madrid and the OBS build root
+  has no tzdata, so the build failed and the Vilna image was unresolvable
+  (nothing provides vilna-mcp-weather).
+
+-------------------------------------------------------------------
 Thu Dec 17 22:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Initial package: MCP server "weather" 0.1, started by Sandro as the person

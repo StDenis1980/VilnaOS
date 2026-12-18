@@ -22,6 +22,9 @@ BuildRequires:  %{python_module pytest >= 8}
 BuildRequires:  %{python_module wheel}
 BuildRequires:  fdupes
 BuildRequires:  python-rpm-macros
+# The tests read Europe/Madrid from the system time zone database (python zoneinfo);
+# the OBS build root has no tzdata, the GitHub CI container has.
+BuildRequires:  timezone
 Requires:       python3 >= 3.11
 BuildArch:      noarch
 
