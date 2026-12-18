@@ -479,8 +479,8 @@ _NAMES = _DAYS | _MONTHS
 
 # The line added to the system prompt when the two functions are offered.
 PROMPT_LINE = (
-    "For arithmetic, unit conversion (not currency) and dates, use calculate "
-    "and date_math; they do not go through Sandro."
+    "Always call calculate and date_math for arithmetic, units (not currency) and dates; "
+    "never ask for them. Power means ^, not degrees. Discount D%: price*(1-D%)."
 )
 
 _WORD = re.compile(r"[^\W\d_]+(?:['’ʼ][^\W\d_]+)*", re.UNICODE)

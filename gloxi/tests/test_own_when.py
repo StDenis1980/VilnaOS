@@ -572,3 +572,10 @@ def test_flag_off_adds_no_hint_and_does_not_run_own_functions():
         )
         assert expected not in t.prompt()
     assert "calculate" not in _names(t, "15%")
+
+
+def test_prompt_line_names_the_two_mistakes_seen_on_klx():
+    # 2026-12-18: "7 laipsniu" was read as degrees; a discount task was answered
+    # with a request for the function instead of a call.
+    assert "^" in PROMPT_LINE and "degrees" in PROMPT_LINE
+    assert "never ask" in PROMPT_LINE and "price*(1-D%)" in PROMPT_LINE
