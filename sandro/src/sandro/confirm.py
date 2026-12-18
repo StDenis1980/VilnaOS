@@ -235,12 +235,35 @@ def asked_by_agent(summary: str, taint_sources=()) -> bool:
     )
 
 
+def _desktop_name(app_id: str) -> str:
+    """The program's name from its .desktop file (Flatpak exports included); "" if none."""
+    try:
+        from gi.repository import Gio
+
+        info = Gio.DesktopAppInfo.new(f"{app_id}.desktop")
+        return (info.get_display_name() or "").strip() if info else ""
+    except Exception:  # no GLib here, or no such program: the id is the fallback
+        return ""
+
+
+def program_name(app_id: str) -> str:
+    """What the person calls the program: its name, else the app-id as Sandro has it."""
+    return _desktop_name(app_id) or app_id
+
+
+def source_label(source: str) -> str:
+    """A taint source for a person: ``agent:io.github.qwersyk.Newelle`` → ``Newelle``."""
+    if source.startswith("agent:") and len(source) > len("agent:"):
+        return program_name(source[len("agent:") :])
+    return source
+
+
 def agent_text(summary: str) -> str:
-    """The agent's question in the person's language; the name stays as it is."""
+    """The agent's question in the person's language; the name is the program's own."""
     found = _AGENT_ASKS.fullmatch(summary)
     if not found:
         return _(summary)
-    return _(AGENT_SUMMARY).format(name=found.group(1), what=_(found.group(2)))
+    return _(AGENT_SUMMARY).format(name=program_name(found.group(1)), what=_(found.group(2)))
 
 
 def own_question(tool: str) -> bool:
