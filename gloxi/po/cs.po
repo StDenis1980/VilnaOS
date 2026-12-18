@@ -325,7 +325,7 @@ msgstr "Dobře, nic se neuložilo ani neodeslalo."
 msgid "Anything to add, for example what the right answer is? (Enter to skip)"
 msgstr "Chcete něco doplnit, například jaká je správná odpověď? (Enter přeskočí)"
 
-#: src/gloxi/bad_answer.py src/gloxi/feedback.py src/gloxi/gui/window.py
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py src/gloxi/gui/memory_dialog.py src/gloxi/gui/window.py
 msgid "Cancel"
 msgstr "Zrušit"
 
@@ -1114,6 +1114,34 @@ msgstr "{model} na {host}, soukromé údaje maskované"
 #, python-brace-format
 msgid "{model}, on this computer"
 msgstr "{model}, na tomto počítači"
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Erase everything"
+msgstr "Smazat vše"
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Erase everything Gloxi remembers?"
+msgstr "Smazat vše, co si Gloxi pamatuje?"
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Forget this"
+msgstr "Zapomenout"
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Gloxi remembers nothing about you yet."
+msgstr "Gloxi si o vás zatím nic nepamatuje."
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Only what you asked Gloxi to remember. It is sealed on this computer, and you can forget any of it."
+msgstr "Jen to, oč jste Gloxi požádali, aby si zapamatoval. Je to na tomto počítači zašifrované a kteroukoli část můžete zapomenout."
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "This cannot be undone."
+msgstr "Tuto akci nelze vrátit zpět."
+
+#: src/gloxi/gui/memory_dialog.py src/gloxi/gui/window.py
+msgid "What Gloxi remembers about you"
+msgstr "Co si Gloxi o vás pamatuje"
 
 #: src/gloxi/gui/panel.py
 msgid "Gloxi is answering"

@@ -326,7 +326,7 @@ msgstr "Ados, ez da ezer gorde edo bidali."
 msgid "Anything to add, for example what the right answer is? (Enter to skip)"
 msgstr "Ezer gehitu nahi duzu, adibidez erantzun zuzena zein den? (Sartu saltatzeko)"
 
-#: src/gloxi/bad_answer.py src/gloxi/feedback.py src/gloxi/gui/window.py
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py src/gloxi/gui/memory_dialog.py src/gloxi/gui/window.py
 msgid "Cancel"
 msgstr "Utzi"
 
@@ -1115,6 +1115,34 @@ msgstr "{model} {host}(e)n, datu pribatuak maskaratuta"
 #, python-brace-format
 msgid "{model}, on this computer"
 msgstr "{model}, ordenagailu honetan"
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Erase everything"
+msgstr "Ezabatu dena"
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Erase everything Gloxi remembers?"
+msgstr "Gloxik gogoratzen duen guztia ezabatu?"
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Forget this"
+msgstr "Ahaztu hau"
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Gloxi remembers nothing about you yet."
+msgstr "Gloxik oraindik ez du zuri buruz ezer gogoratzen."
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Only what you asked Gloxi to remember. It is sealed on this computer, and you can forget any of it."
+msgstr "Gloxiri gogoratzeko eskatu diozuna soilik. Ordenagailu honetan zifratuta dago eta edozein zati ahaz dezakezu."
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "This cannot be undone."
+msgstr "Ekintza hau ezin da desegin."
+
+#: src/gloxi/gui/memory_dialog.py src/gloxi/gui/window.py
+msgid "What Gloxi remembers about you"
+msgstr "Gloxik zuri buruz gogoratzen duena"
 
 #: src/gloxi/gui/panel.py
 msgid "Gloxi is answering"

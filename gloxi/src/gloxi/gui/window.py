@@ -187,6 +187,15 @@ class ChatWindow(Adw.ApplicationWindow):
         )
         self.folders_button.connect("clicked", self._on_folders)
         header.pack_end(self.folders_button)
+        # What Gloxi was asked to remember: see it, forget one, erase all (ADR 0040).
+        memory_button = Gtk.Button(
+            icon_name="avatar-default-symbolic", tooltip_text=_("What Gloxi remembers about you")
+        )
+        memory_button.update_property(
+            [Gtk.AccessibleProperty.LABEL], [_("What Gloxi remembers about you")]
+        )
+        memory_button.connect("clicked", self._on_memory)
+        header.pack_end(memory_button)
         # Programs from the catalogue, once Sandro says there are any (ADR 0017, step 6).
         self.programs: Programs | None = None
         self.programs_button = Gtk.Button(
@@ -899,6 +908,11 @@ class ChatWindow(Adw.ApplicationWindow):
         if not answered.wait(timeout=600):
             return None
         return box[0] if box else None
+
+    def _on_memory(self, *_args) -> None:
+        from gloxi.gui.memory_dialog import MemoryDialog
+
+        MemoryDialog(self).present()
 
     def _on_folders(self, *_args) -> None:
         dialog = Adw.PreferencesDialog(title=_("Folders Gloxi may use"))
