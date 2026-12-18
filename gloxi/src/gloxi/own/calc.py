@@ -269,6 +269,9 @@ def _to_python(text: str) -> str:
         # Arguments are separated by ";" or by a comma and a space; a decimal comma has
         # no space after it.
         text = re.sub(r"\s*;\s*|,\s+", ";", text)
+        if "." in text:
+            # "round(3.14159,2)": a dot decimal means a comma can only separate arguments.
+            text = text.replace(",", ";")
     if "." in text and "," in text:
         raise CalcError("use only one kind of decimal separator, either ',' or '.'")
     if re.search(r"\d+[.,]\d+[.,]\d+", text):

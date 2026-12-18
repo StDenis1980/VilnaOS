@@ -210,3 +210,9 @@ def test_compound_interest_and_loan_payment_are_exact_past_the_power_limit():
 def test_results_show_fifteen_significant_digits():
     assert calculate_report("1/3")["result"] == "0.333333333333333"
     assert calculate_report("123456789 * 10")["result"] == "1234567890"
+
+
+def test_function_arguments_with_dot_decimals_and_bare_commas():
+    assert calculate("round(3.14159,2)") == Decimal("3.14")
+    assert calculate("max(1.5,2.5)") == Decimal("2.5")
+    assert calculate("round(3,14159; 2)") == Decimal("3.14")
