@@ -320,7 +320,7 @@ msgstr ""
 msgid "Anything to add, for example what the right answer is? (Enter to skip)"
 msgstr ""
 
-#: src/gloxi/bad_answer.py src/gloxi/feedback.py src/gloxi/gui/window.py
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py src/gloxi/gui/memory_dialog.py src/gloxi/gui/window.py
 msgid "Cancel"
 msgstr ""
 
@@ -1105,6 +1105,34 @@ msgstr ""
 #: src/gloxi/gui/controller.py
 #, python-brace-format
 msgid "{model}, on this computer"
+msgstr ""
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Erase everything"
+msgstr ""
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Erase everything Gloxi remembers?"
+msgstr ""
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Forget this"
+msgstr ""
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Gloxi remembers nothing about you yet."
+msgstr ""
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Only what you asked Gloxi to remember. It is sealed on this computer, and you can forget any of it."
+msgstr ""
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "This cannot be undone."
+msgstr ""
+
+#: src/gloxi/gui/memory_dialog.py src/gloxi/gui/window.py
+msgid "What Gloxi remembers about you"
 msgstr ""
 
 #: src/gloxi/gui/panel.py

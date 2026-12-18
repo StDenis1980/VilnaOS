@@ -325,7 +325,7 @@ msgstr "Dobrze, nic nie zapisano ani nie wysłano."
 msgid "Anything to add, for example what the right answer is? (Enter to skip)"
 msgstr "Chcesz coś dodać, na przykład jaka jest właściwa odpowiedź? (Enter — pomiń)"
 
-#: src/gloxi/bad_answer.py src/gloxi/feedback.py src/gloxi/gui/window.py
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py src/gloxi/gui/memory_dialog.py src/gloxi/gui/window.py
 msgid "Cancel"
 msgstr "Anuluj"
 
@@ -1114,6 +1114,34 @@ msgstr "{model} na {host}, prywatne dane zamaskowane"
 #, python-brace-format
 msgid "{model}, on this computer"
 msgstr "{model}, na tym komputerze"
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Erase everything"
+msgstr "Usuń wszystko"
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Erase everything Gloxi remembers?"
+msgstr "Usunąć wszystko, co pamięta Gloxi?"
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Forget this"
+msgstr "Zapomnij to"
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Gloxi remembers nothing about you yet."
+msgstr "Gloxi jeszcze nic o Tobie nie pamięta."
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Only what you asked Gloxi to remember. It is sealed on this computer, and you can forget any of it."
+msgstr "Tylko to, o co prosisz Gloxi, by zapamiętał. Jest zaszyfrowane na tym komputerze i możesz zapomnieć dowolną część."
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "This cannot be undone."
+msgstr "Tej czynności nie można cofnąć."
+
+#: src/gloxi/gui/memory_dialog.py src/gloxi/gui/window.py
+msgid "What Gloxi remembers about you"
+msgstr "Co Gloxi o Tobie pamięta"
 
 #: src/gloxi/gui/panel.py
 msgid "Gloxi is answering"
