@@ -104,3 +104,40 @@ def block(answer: str, computations: list[Computation], lang: str = "en") -> str
     if not all(shows(answer, c) for c in computations):
         lines.append(DIFFERS.get(lang, DIFFERS["en"]))
     return "\n\n" + "\n".join(lines)
+
+
+# A message that is only arithmetic: digits, operators, brackets, a trailing "=" or "?".
+# A minus counts only with spaces around it, so dates (18-12-2026) and phone numbers
+# are never taken for a sum.
+_PURE = re.compile(r"^[\s\d+\-*/^().,%×÷=?]+$")
+_OPERATION = re.compile(r"[\d%)]\s*(?:[+*/^×÷]|\s-\s)\s*[\d(]")
+_TRAILER = re.compile(r"[\s=?]+$")
+
+
+def pure_expression(text: str) -> str | None:
+    """The expression when the whole message is arithmetic, else None."""
+    if not text or len(text) > 200 or not _PURE.fullmatch(text):
+        return None
+    expression = _TRAILER.sub("", text).strip().replace("×", "*").replace("÷", "/")
+    if not _OPERATION.search(expression):
+        return None
+    return expression
+
+
+def quick_answer(text: str, lang: str = "en") -> str | None:
+    """The fixed answer for a message that is only a sum, computed without the model.
+
+    None when the message is not only arithmetic or ``calculate`` refuses it (the
+    model and its function then see the message as before).
+    """
+    expression = pure_expression(text)
+    if expression is None:
+        return None
+    from gloxi.own.calc import calculate_report
+
+    report = calculate_report(expression)
+    if report.get("status") != "done":
+        return None
+    message = str(report["message"])
+    comp = Computation(" ".join(expression.split()), message, str(report["result"]))
+    return block("", [comp], lang).lstrip("\n").split("\n")[0]

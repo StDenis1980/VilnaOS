@@ -56,3 +56,46 @@ def test_conversation_adds_the_block_after_a_model_that_gets_the_number_wrong():
     assert "trust the computed one" in text
     # The stored answer is the same text, so the next turn sees the block too.
     assert conv.history[-1]["content"] == text
+
+
+def test_only_a_pure_sum_is_answered_without_the_model():
+    from gloxi.calc_block import pure_expression, quick_answer
+
+    assert pure_expression("48371 * 927 =") == "48371 * 927"
+    assert pure_expression("(1250 - 387) × 14 + 96 ÷ 8") == "(1250 - 387) * 14 + 96 / 8"
+    assert pure_expression("18,5% * 2340") == "18,5% * 2340"
+    # Dates, phone numbers, plain numbers, words and lists are not sums.
+    for text in (
+        "2026-12-18",
+        "18-12-2026",
+        "+34 600 123 456",
+        "600-123-456",
+        "1234",
+        "",
+        "what is 2+2",
+        "1, 2, 3",
+        "3.5",
+        "12 / 5 / 2026 and more",
+    ):
+        assert pure_expression(text) is None, text
+    answer = quick_answer("7 / 16", "en")
+    assert answer == "Computed by the program: 7 / 16 = 0.4375"
+    assert quick_answer("1 / 0", "en") is None  # refused: the model path decides
+
+
+def test_conversation_answers_a_pure_sum_without_calling_the_model():
+    pytest.importorskip("sandro")
+    from test_tools import tools
+
+    server = ScriptedLlamaServer("must not be asked")
+    conv = make_conversation(server)
+    conv.tools = tools(own=True)
+    text = ask(conv, "48371 * 927")
+    assert text == "Обчислено програмою: 48371 * 927 = 44839917" or text.endswith(
+        "48371 * 927 = 44839917"
+    )
+    assert server.requests == []
+    assert conv.history[-1]["content"] == text
+    # Without the own functions the message goes to the model as before.
+    conv2 = make_conversation(ScriptedLlamaServer("ok"))
+    assert ask(conv2, "48371 * 927") == "ok"

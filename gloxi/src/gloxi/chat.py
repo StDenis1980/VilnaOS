@@ -416,6 +416,14 @@ class Conversation:
             if outcome is not None:
                 yield outcome.message
                 return
+        if self.tools is not None and getattr(self.tools, "own", False):
+            # A message that is only a sum: the program answers, the model is not asked.
+            quick = calc_block.quick_answer(text, mail_flow.language(text))
+            if quick is not None:
+                self.history.append({"role": "user", "content": text})
+                self.history.append({"role": "assistant", "content": quick})
+                yield quick
+                return
         pending: Message = {"role": "user", "content": text}
         added = ""
         if route.target == "local":
