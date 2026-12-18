@@ -111,8 +111,13 @@ def test_unknown_or_mismatched_units_and_currency_are_refused():
         "eval('1')",
         "exec('1')",
         "lambda: 1",
-        "abs(1)",
-        "pi",
+        "len(1)",
+        "pow(2, 3)",
+        "sqrt",
+        "abs.real",
+        "sqrt(1)(2)",
+        "min(1, key=2)",
+        "min(*[1])",
         "e",
         "(1).__class__",
         "1 if 1 else 2",
@@ -170,3 +175,38 @@ def test_scientific_notation_within_limits():
     assert calculate("1e2") == Decimal(100)
     with pytest.raises(CalcError, match="too large|more than"):
         calculate("1e20")
+
+
+def test_functions_and_pi_are_read_by_name_and_nothing_else():
+    assert calculate("abs(-5)") == 5
+    assert calculate("sqrt(144) + 1") == 13
+    assert calculate("round(3.14159, 2)") == Decimal("3.14")
+    assert calculate("round(3,14159; 2)") == Decimal("3.14")  # a decimal comma and a ;
+    assert calculate("floor(2.7) + ceil(2.1)") == 5
+    assert calculate("min(3, 1, 2)") == 1 and calculate("max(3; 1; 2)") == 3
+    assert calculate("sum(1, 2, 3)") == 6 and calculate("avg(1, 2, 3, 4)") == Decimal("2.5")
+    assert abs(calculate("2 * pi") - Decimal("6.283185307179586")) < Decimal("1e-12")
+    for bad in ("sqrt(-4)", "sqrt()", "round(1, 2, 3)", "round(1; 1,5)", "avg()"):
+        with pytest.raises(CalcError):
+            calculate(bad)
+
+
+def test_compound_interest_and_loan_payment_are_exact_past_the_power_limit():
+    # ** stops at MAX_EXPONENT_ABS; a loan of 25 years has 300 periods.
+    assert calculate("compound(1000, 5%, 10)") == Decimal("1628.89462677744140625")
+    payment = calculate("pmt(3.5%/12, 300, 200000)")
+    assert Decimal("1001.2471") < payment < Decimal("1001.2472")
+    assert calculate("pmt(0, 12, 1200)") == 100
+    # The payments pay the loan back: 300 payments are more than the loan, by the interest.
+    assert 300 * payment > 200000
+    with pytest.raises(CalcError, match="whole number"):
+        calculate("pmt(1%, 12.5, 100)")
+    with pytest.raises(CalcError, match="whole number"):
+        calculate("compound(1, 1%, 5000)")
+    with pytest.raises(CalcError, match="-100%"):
+        calculate("pmt(-100%, 12, 100)")
+
+
+def test_results_show_fifteen_significant_digits():
+    assert calculate_report("1/3")["result"] == "0.333333333333333"
+    assert calculate_report("123456789 * 10")["result"] == "1234567890"

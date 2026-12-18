@@ -11,7 +11,16 @@ from __future__ import annotations
 
 import ast
 import re
-from decimal import Decimal, DivisionByZero, InvalidOperation, Overflow, localcontext
+from decimal import (
+    ROUND_CEILING,
+    ROUND_FLOOR,
+    ROUND_HALF_UP,
+    Decimal,
+    DivisionByZero,
+    InvalidOperation,
+    Overflow,
+    localcontext,
+)
 from typing import Any
 
 # Tight limits: a 4B model may send a huge or deeply nested string.
@@ -19,6 +28,14 @@ MAX_EXPRESSION_LENGTH = 200
 MAX_DEPTH = 16
 MAX_EXPONENT_ABS = 32
 MAX_RESULT_DIGITS = 16
+# Functions and one constant, read by name; everything else with letters is refused.
+MAX_ARGUMENTS = 50
+MAX_PERIODS = 1200  # compound() and pmt(): 100 years of months
+_PI = Decimal("3.14159265358979323846264338327950")
+FUNCTION_NAMES = (
+    "sqrt", "abs", "round", "floor", "ceil", "min", "max", "sum", "avg", "compound", "pmt",
+)  # fmt: skip
+_ALLOWED_NAMES = re.compile(rf"\b(?:{'|'.join(FUNCTION_NAMES)})(?=\s*\()|\bpi\b")
 # Precision high enough for the exact unit factors, low enough to bound work.
 _PREC = 28
 
@@ -245,18 +262,22 @@ def _to_python(text: str) -> str:
     # "% of" is the only English the arithmetic path accepts; anything else
     # with a letter is a name or a unit phrase we did not recognise. "e" in
     # 1e2 is part of the number.
-    stripped = _mask_scientific(_PERCENT_OF.sub(" ", text))
+    stripped = _ALLOWED_NAMES.sub("0", _mask_scientific(_PERCENT_OF.sub(" ", text)))
     if re.search(r"[A-Za-z_°$€£¥₴]", stripped):
         raise CalcError("names are not allowed; use numbers, operators, or '10 km to mi'")
+    if "(" in text and re.search(r"\b[a-z]+\s*\(", text.lower()) and _ALLOWED_NAMES.search(text):
+        # Arguments are separated by ";" or by a comma and a space; a decimal comma has
+        # no space after it.
+        text = re.sub(r"\s*;\s*|,\s+", ";", text)
     if "." in text and "," in text:
         raise CalcError("use only one kind of decimal separator, either ',' or '.'")
     if re.search(r"\d+[.,]\d+[.,]\d+", text):
         raise CalcError("a number may have only one decimal separator")
-    expr = text.replace(",", ".")
+    expr = text.replace(",", ".").replace(";", ",")
     expr = _PERCENT_OF.sub("/100*", expr)
     expr = expr.replace("^", "**")
     expr = re.sub(r"%", "/100", expr)
-    if re.search(r"[A-Za-z_]", _mask_scientific(expr)):
+    if re.search(r"[A-Za-z_]", _ALLOWED_NAMES.sub("0", _mask_scientific(expr))):
         raise CalcError("names are not allowed; use numbers, operators, or '10 km to mi'")
     if len(expr) > MAX_EXPRESSION_LENGTH * 2:
         raise CalcError("the expression is too long")
@@ -331,8 +352,77 @@ def _eval(node: ast.AST, depth: int) -> Decimal:
         if isinstance(node.op, ast.Pow):
             return _power(left, right)
         raise CalcError("this operator is not allowed")
-    # Names, attributes, calls, subscripts, lambdas, strings, waits: refused.
-    raise CalcError("only numbers and + - * / ** (or ^), parentheses and % are allowed")
+    if isinstance(node, ast.Name) and node.id == "pi":
+        return _PI
+    if (
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id in FUNCTION_NAMES
+        and not node.keywords
+    ):
+        if len(node.args) > MAX_ARGUMENTS:
+            raise CalcError(f"at most {MAX_ARGUMENTS} arguments")
+        args = [_eval(a, depth + 1) for a in node.args]
+        return _bounded(_call(node.func.id, args))
+    # Other names, attributes, calls, subscripts, lambdas, strings, waits: refused.
+    raise CalcError(
+        "only numbers, + - * / ** (or ^), parentheses, % and the functions "
+        + ", ".join(FUNCTION_NAMES)
+        + " are allowed"
+    )
+
+
+def _call(name: str, args: list[Decimal]) -> Decimal:
+    """One of ``FUNCTION_NAMES`` on already evaluated arguments."""
+
+    def count(low: int, high: int | None = None) -> None:
+        if not low <= len(args) <= (high if high is not None else low):
+            raise CalcError(
+                f"{name} takes {low if high is None else f'{low} to {high}'} argument(s)"
+            )
+
+    def whole(value: Decimal, low: int, high: int, what: str) -> int:
+        if value != value.to_integral_value() or not low <= value <= high:
+            raise CalcError(f"{what} must be a whole number from {low} to {high}")
+        return int(value)
+
+    if name == "sqrt":
+        count(1)
+        if args[0] < 0:
+            raise CalcError("the square root of a negative number is not a real number")
+        return args[0].sqrt()
+    if name == "abs":
+        count(1)
+        return abs(args[0])
+    if name in ("floor", "ceil"):
+        count(1)
+        return args[0].to_integral_value(rounding=ROUND_FLOOR if name == "floor" else ROUND_CEILING)
+    if name == "round":
+        count(1, 2)
+        places = whole(args[1], 0, 12, "the places") if len(args) == 2 else 0
+        return args[0].quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP)
+    if name in ("min", "max", "sum", "avg"):
+        count(1, MAX_ARGUMENTS)
+        if name == "min":
+            return min(args)
+        if name == "max":
+            return max(args)
+        total = sum(args, Decimal(0))
+        return total if name == "sum" else total / len(args)
+    if name == "compound":
+        # compound(principal, rate per period, periods) = principal * (1 + rate) ** periods
+        count(3)
+        periods = whole(args[2], 0, MAX_PERIODS, "the periods")
+        return args[0] * (1 + args[1]) ** periods
+    # pmt(rate per period, periods, loan): the payment of one period, as a positive number
+    count(3)
+    periods = whole(args[1], 1, MAX_PERIODS, "the periods")
+    rate, loan = args[0], args[2]
+    if rate == 0:
+        return loan / periods
+    if rate <= -1:
+        raise CalcError("the rate must be above -100%")
+    return loan * rate / (1 - (1 + rate) ** -periods)
 
 
 def _constant(value: object) -> Decimal:
@@ -391,6 +481,10 @@ def _bounded(value: Decimal) -> Decimal:
 
 
 def _format(value: Decimal) -> str:
+    # 15 significant digits: the 28 of the working precision are noise to read
+    # (1/3 is 0.333333333333333, a loan payment is 1001.24714051899).
+    if value != 0 and value.adjusted() + 1 + 15 > 0:
+        value = value.quantize(Decimal(1).scaleb(value.adjusted() - 14), rounding=ROUND_HALF_UP)
     text = format(value.normalize(), "f")
     if "." in text:
         text = text.rstrip("0").rstrip(".")
