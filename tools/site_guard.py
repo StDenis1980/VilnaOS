@@ -58,6 +58,7 @@ STATE = Path("/var/lib/vilna-site/guard.json")
 HOLD = Path("/var/lib/vilna-site/guard.pause")
 MAIN, SPARE = "statichost", "ionos"
 DAY = 24 * 3600
+RECHECK = 600  # seconds between reads of DNS while the site was moved by hand
 
 DEFAULTS = {"FAILS": 3, "RETURN_OKS": 20, "MIN_DWELL": 65, "MAX_MOVES": 4}
 
@@ -72,6 +73,7 @@ def new_state() -> dict:
         "moves": [],  # times of the moves of the last 24 hours
         "frozen": False,  # too many moves: a person decides
         "both_down_told": False,
+        "checked_at": 0.0,  # when DNS was last read from the providers
     }
 
 
@@ -177,8 +179,8 @@ def move_site(z: site_dns.Zone, host: str) -> int:
 def detect_active(z: site_dns.Zone) -> str | None:
     """Where the apex and www point now, read from the providers (needs the tokens).
 
-    Only for the first run, when there is no state file. None if neither host
-    matches (someone changed DNS by hand): the script then assumes the main host."""
+    None if neither host matches (someone changed DNS by hand): the script then keeps
+    what it knew."""
     for host in (MAIN, SPARE):
         if site_dns.sync(z, None, False, yes=None, host=host) == 0:
             return host
@@ -212,13 +214,16 @@ def run(
     detect: Callable[[site_dns.Zone], str | None] = detect_active,
 ) -> int:
     now = time.time() if now is None else now
-    first = not state_path.exists()
     state = load_state(state_path)
-    if first:
+    # Where the site is: trusted when this script moved it; otherwise (first run, or a
+    # move by hand that this script cannot see) read from the providers every ten minutes.
+    if not state["by_guard"] and now - state["checked_at"] >= RECHECK:
         try:
-            state["active"] = detect(zone) or MAIN
-        except Exception as exc:  # noqa: BLE001 - the main host is the safe guess
-            print(f"could not read DNS, assuming {MAIN}: {exc}", file=sys.stderr)
+            found = detect(zone)
+            state["active"] = found or state["active"]
+            state["checked_at"] = now
+        except Exception as exc:  # noqa: BLE001 - keep what we knew
+            print(f"could not read DNS, keeping {state['active']}: {exc}", file=sys.stderr)
     main_ok, spare_ok = probe(zone)
     if hold.exists():
         # counters still run, so the state is right when the pause ends

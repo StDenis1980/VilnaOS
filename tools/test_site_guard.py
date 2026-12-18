@@ -164,6 +164,17 @@ class Run(unittest.TestCase):
         self.assertEqual(self.moves, [])
         self.assertEqual(sg.load_state(self.state)["active"], sg.SPARE)
 
+    def test_a_manual_return_to_the_main_host_is_noticed(self):
+        self.go(True, True, T0, detect=lambda z: sg.SPARE)
+        self.assertEqual(sg.load_state(self.state)["active"], sg.SPARE)
+        # Denys moves the site back by hand; within ten minutes the script reads DNS again
+        self.go(True, True, T0 + 700, detect=lambda z: sg.MAIN)
+        self.assertEqual(sg.load_state(self.state)["active"], sg.MAIN)
+        # and the main host failing now moves it, which a stale "spare" belief would miss
+        for i in range(sg.DEFAULTS["FAILS"]):
+            self.go(False, True, T0 + 800 + 60 * i, detect=lambda z: sg.MAIN)
+        self.assertEqual(self.moves, [sg.SPARE])
+
 
 if __name__ == "__main__":
     unittest.main()
