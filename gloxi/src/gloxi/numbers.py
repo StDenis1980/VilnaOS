@@ -34,8 +34,9 @@ _FORMULA = re.compile(
     r"|(?<!\w)\$?[A-Z]{1,3}\$?\d{1,7}(?::\$?[A-Z]{1,3}\$?\d{1,7})?(?!\w)"  # B2, A1:C9
     r"|(?:[€$£]\s?)?\d+(?:[.,:/'\u00a0\u202f]\d+)*(?:\s?(?:%|‰|°[CF]?|[€$£]))?"  # 1.234,50 €, 10:30
 )
-# A day next to a month name stays in the text: the translator must put the month in the
-# right case ("3 March" is "3 de marzo", "3 березня"), which it cannot do around a marker.
+# A text with a day beside a month name is not masked at all: the translator must put the
+# month in the right case ("3 March" is "3 de marzo", "3 березня"), and measured on the
+# translation model it does so only when the whole sentence reads as written (18.12.2026).
 _MONTH_STEMS = (
     "jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|ene|abr|ago|dic|gen|mag|giu|lug|set|"
     "mär|mai|juin|juil|août|déc|janv|févr|avr|sty|lut|kwi|maj|cze|lip|sie|wrz|paź|lis|gru|"
@@ -68,14 +69,20 @@ def mask(text: str) -> Masked:
         span = match.group(0)
         if not _DIGIT.search(span):  # a bracket group alone is not a value
             return span
-        if _DAY.fullmatch(span) and (
-            _MONTH_AFTER.match(text, match.end()) or _MONTH_BEFORE.search(text[: match.start()])
-        ):
-            return span
         values.append(span)
         return "{" + str(len(values)) + "}"
 
-    return Masked(_FORMULA.sub(replace, text), tuple(values))
+    result = Masked(_FORMULA.sub(replace, text), tuple(values))
+    return Masked(text, ()) if _has_dated_month(text) else result
+
+
+def _has_dated_month(text: str) -> bool:
+    """A day written beside a month name: the whole text is left to the translator."""
+    return any(
+        _DAY.fullmatch(m.group(0))
+        and (_MONTH_AFTER.match(text, m.end()) or _MONTH_BEFORE.search(text[: m.start()]))
+        for m in re.finditer(r"\d+\.?", text)
+    )
 
 
 def markers_kept(masked: Masked, answer: str) -> bool:

@@ -32,10 +32,10 @@ def test_words_between_values_stay_in_the_text_for_the_translator():
     assert "new start" in mask("Chapter 5 - A new start").text
 
 
-def test_a_day_next_to_its_month_stays_for_the_translator():
-    assert mask("Meet on 3 March at 10:30.").text == "Meet on 3 March at {1}."
+def test_a_text_with_a_day_next_to_its_month_is_left_to_the_translator():
+    assert mask("Meet on 3 March at 10:30.").values == ()
     assert mask("Lunes 3 de marzo").values == ()
-    assert mask("March 3, 2026").values == ("2026",)
+    assert mask("March 3, 2026").values == ()
     assert mask("Pay 3 apples").values == ("3",)
 
 
