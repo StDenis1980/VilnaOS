@@ -36,7 +36,7 @@ def test_every_bench_question_read_is_read_to_the_exact_number():
         assert re.search(task["checks"]["regex"], text.replace(".", ",")) or re.search(
             task["checks"]["regex"], text
         ), (task["id"], expr, text)
-    # Coverage: digit questions in the ten languages; not chains, "ninth", or an added "as a decimal".
+    # Coverage: digit questions in the ten languages (not chains, "ninth", "as a decimal").
     assert read >= 35
 
 
