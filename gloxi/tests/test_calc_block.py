@@ -1,0 +1,101 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""The computed number is shown by the program, and a wrong number in the text is flagged."""
+
+from __future__ import annotations
+
+import json
+
+import pytest
+from fake_server import ScriptedLlamaServer
+from helpers import ask, make_conversation
+
+from gloxi.calc_block import LABEL, Computation, block, record, shows
+
+
+def test_block_names_expression_and_result_in_the_language_of_the_message():
+    comp = record(json.dumps({"expression": "849 * (1 - 35%)"}), "551.85")
+    assert comp is not None
+    out = block("Ціна — 551,85.", [comp], "uk")
+    assert out.startswith("\n\n") and LABEL["uk"] in out
+    assert "849 * (1 - 35%) = 551.85" in out
+    assert "\n" not in out.strip()  # the number matches: no warning line
+
+
+def test_a_wrong_number_in_the_text_gets_a_warning_and_the_right_one_does_not():
+    comp = Computation("48371 * 927", "44839917", "44839917")
+    assert shows("It is 44 839 917.", comp) and shows("= 44,839,917", comp)
+    assert not shows("It is 44839971.", comp) and not shows("no numbers", comp)
+    wrong = block("It is 44839971.", [comp], "en")
+    assert wrong.count("\n") == 3 and wrong.rstrip().endswith("trust the computed one.")
+    assert block("It is 44839917.", [comp], "en").count("\n") == 2
+
+
+def test_unit_results_compare_on_the_number_and_bad_input_records_nothing():
+    comp = record(json.dumps({"expression": "10 km to mi"}), "6.2137119223733 mi")
+    assert comp is not None and comp.result == "6.2137119223733"
+    assert shows("10 km is about 6.2137119223733 miles", comp)
+    assert record("{not json", "1") is None
+    assert record(json.dumps({"expression": 5}), "1") is None
+    assert record(json.dumps({"expression": "1+1"}), "") is None
+    assert block("x", [], "uk") == ""
+
+
+def test_conversation_adds_the_block_after_a_model_that_gets_the_number_wrong():
+    pytest.importorskip("sandro")
+    from test_tools import tools
+
+    server = ScriptedLlamaServer(
+        [("calculate", json.dumps({"expression": "48371 * 927"}))],
+        "The product is 44839971.",
+    )
+    conv = make_conversation(server)
+    conv.tools = tools(own=True)
+    text = ask(conv, "What is 48371 times 927?")
+    assert "The product is 44839971." in text
+    assert "Computed by the program: 48371 * 927 = 44839917" in text
+    assert "trust the computed one" in text
+    # The stored answer is the same text, so the next turn sees the block too.
+    assert conv.history[-1]["content"] == text
+
+
+def test_only_a_pure_sum_is_answered_without_the_model():
+    from gloxi.calc_block import pure_expression, quick_answer
+
+    assert pure_expression("48371 * 927 =") == "48371 * 927"
+    assert pure_expression("(1250 - 387) × 14 + 96 ÷ 8") == "(1250 - 387) * 14 + 96 / 8"
+    assert pure_expression("18,5% * 2340") == "18,5% * 2340"
+    # Dates, phone numbers, plain numbers, words and lists are not sums.
+    for text in (
+        "2026-12-18",
+        "18-12-2026",
+        "+" + " ".join(["000"] * 4),
+        "-".join(["000"] * 3),
+        "1234",
+        "",
+        "what is 2+2",
+        "1, 2, 3",
+        "3.5",
+        "12 / 5 / 2026 and more",
+    ):
+        assert pure_expression(text) is None, text
+    answer = quick_answer("7 / 16", "en")
+    assert answer == "Computed by the program: 7 / 16 = 0.4375"
+    assert quick_answer("1 / 0", "en") is None  # refused: the model path decides
+
+
+def test_conversation_answers_a_pure_sum_without_calling_the_model():
+    pytest.importorskip("sandro")
+    from test_tools import tools
+
+    server = ScriptedLlamaServer("must not be asked")
+    conv = make_conversation(server)
+    conv.tools = tools(own=True)
+    text = ask(conv, "48371 * 927")
+    assert text == "Обчислено програмою: 48371 * 927 = 44839917" or text.endswith(
+        "48371 * 927 = 44839917"
+    )
+    assert server.requests == []
+    assert conv.history[-1]["content"] == text
+    # Without the own functions the message goes to the model as before.
+    conv2 = make_conversation(ScriptedLlamaServer("ok"))
+    assert ask(conv2, "48371 * 927") == "ok"
