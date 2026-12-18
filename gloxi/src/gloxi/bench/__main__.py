@@ -39,6 +39,7 @@ def build_parser() -> argparse.ArgumentParser:
         "(help with programming; see --run-code), scripts (small jobs on files: a PDF, a summary, "
         "a calculation; see --run-code), code-fim (completion in the line "
         "through llama-server's /infill), "
+        "calc (arithmetic in ten languages: is the number in the answer exact; the model alone), "
         "translate (gloxi.translate in every language, with and without its glossary), or "
         "pick (offline: whether the needed function is offered; no model)",
     )

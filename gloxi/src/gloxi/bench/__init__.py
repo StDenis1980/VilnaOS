@@ -77,6 +77,7 @@ BUILTIN_SETS = {
     "honesty": "honesty.toml",
     "weather": "weather.toml",
     "news": "news.toml",
+    "calc": "calc_cases.toml",
 }
 
 
