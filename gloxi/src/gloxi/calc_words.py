@@ -56,6 +56,69 @@ TIMES = _stems(
     "multiplié par", "moltiplicato per", "înmulțit cu", "inmultit cu", "krát", "krat",
     "vynásobeno", "padauginta iš", "padauginta is",
 )  # fmt: skip
+# The exponent written as a word: ordinals ("ninth") and cardinals ("nine") in the ten
+# languages, as stems of the folded word. A stem of four letters or more matches the start
+# of a word (endings differ by case and gender); a shorter one must be the whole word.
+# Written from the grammar of each language and to be checked by native speakers.
+EXPONENT_WORDS: dict[int, tuple[str, ...]] = {
+    2: (  # second, two
+        "друг", "два", "дві", "second", "two", "segund", "dos", "drug", "dwa", "dwu", "zweit",
+        "zwei", "deux", "deuxi", "second", "due", "doua", "doi", "druh", "dve", "dva", "antr",
+        "du",
+    ),
+    3: (
+        "трет", "три", "third", "three", "tercer", "tres", "trzec", "trzy", "dritt", "drei",
+        "trois", "troisi", "terz", "tre", "treia", "trei", "treti", "tri", "trec", "trys",
+    ),
+    4: (
+        "четверт", "чотир", "fourth", "four", "cuart", "cuatro", "czwart", "cztery", "viert",
+        "vier", "quatr", "quart", "quattro", "patra", "patru", "ctvrt", "ctyri", "ketvirt",
+        "keturi",
+    ),
+    5: (
+        "п'ят", "fifth", "five", "quint", "cinco", "piat", "piec", "funft", "funf", "cinq",
+        "cinque", "cinc", "pat", "pet", "penkt", "penki",
+    ),
+    6: (
+        "шост", "шіст", "sixth", "six", "sext", "seis", "szost", "szesc", "sechst", "sechs",
+        "sixi", "sest", "sei", "sas", "sasea", "sesi",
+    ),
+    7: (
+        "сьом", "сім", "seventh", "seven", "septim", "siete", "siodm", "siedem", "siebt",
+        "sieben", "sept", "settim", "sette", "sapt", "saptea", "sedm", "septint", "septyn",
+    ),
+    8: (
+        "восьм", "вісім", "eighth", "eight", "octav", "ocho", "osm", "acht", "huit", "ottav",
+        "otto", "opt", "opta", "astunt", "astuon",
+    ),
+    9: (
+        "дев'ят", "дев'ять", "ninth", "nine", "noven", "nueve", "dziewiat", "dziewiec",
+        "neunt", "neun", "neuv", "neuf", "nona", "nove", "nou", "noua", "devat", "devet", "devint",
+        "devyn",
+    ),
+    10: (
+        "десят", "десять", "tenth", "ten", "decim", "diez", "dziesiat", "dziesiec", "zehnt",
+        "zehn", "dixi", "dix", "dieci", "zec", "zecea", "desat", "deset", "desimt",
+    ),
+}  # fmt: skip
+# Czech says "7 na devátou" with no word for power: "na" and the accusative ordinal.
+CZECH_NA = {
+    f"na {_fold(w)}": n
+    for w, n in (
+        ("druhou", 2), ("třetí", 3), ("čtvrtou", 4), ("pátou", 5), ("šestou", 6),
+        ("sedmou", 7), ("osmou", 8), ("devátou", 9), ("desátou", 10),
+    )
+}  # fmt: skip
+# One number and a word for "squared" / "cubed": 7 squared, 7 al cubo, 7 у кубі.
+SQUARE = _stems(
+    "squared", "у квадрат", "в квадрат", "al cuadrado", "do kwadrat", "zum quadrat",
+    "im quadrat", "au carre", "al quadrato", "la patrat", "na druhou", "kvadrat",
+)  # fmt: skip
+CUBE = _stems(
+    "cubed", "у кубі", "в кубі", "al cubo", "do szescian", "zur dritten", "au cube",
+    "la cub", "kub",
+)  # fmt: skip
+
 # "por" (es) and "per" (it) also mean "for" and "per" ("10 euros por 2 kilos"): they are a
 # product only in a question that opens like one.
 TIMES_AMBIGUOUS = _stems("por", "per")
@@ -73,6 +136,27 @@ ASK = _stems(
 )  # fmt: skip
 # "X% of Y": the word between the two numbers, in the same ten languages.
 PERCENT_OF = ("від", "of", "de", "z", "von", "di", "din", "nuo")
+
+
+_TOKEN = re.compile(r"[^\W\d_]+(?:'[^\W\d_]+)*")
+_STEM_VALUE: dict[str, int] = {}
+for _value, _words in EXPONENT_WORDS.items():
+    for _word in _words:
+        _STEM_VALUE.setdefault(_fold(_word), _value)
+
+
+def _exponent_word(text: str) -> int | None:
+    """The one exponent written as a word in ``text``, or None (none, or two different)."""
+    found: set[int] = set()
+    for token in _TOKEN.findall(text):
+        best = None
+        for stem, value in _STEM_VALUE.items():
+            hit = token == stem or (len(stem) >= 4 and token.startswith(stem))
+            if hit and (best is None or len(stem) > len(best[0])):
+                best = (stem, value)
+        if best is not None:
+            found.add(best[1])
+    return found.pop() if len(found) == 1 else None
 
 
 def _numbers(text: str) -> list[tuple[str, bool]] | None:
@@ -97,6 +181,21 @@ def _between(text: str, words: tuple[str, ...]) -> bool:
     return any(re.search(rf"(?<!\w){re.escape(w)}", middle) for w in words)
 
 
+def _single_number(text: str, base: str) -> str | None:
+    """One number and a power in words: "7 to the ninth power", "7 squared"."""
+    for phrase, exponent in CZECH_NA.items():
+        if re.search(rf"(?<!\w){phrase}(?!\w)", text):
+            return f"{base} ^ {exponent}"
+    if any(k in text for k in SQUARE):
+        return f"{base} ^ 2"
+    if any(k in text for k in CUBE):
+        return f"{base} ^ 3"
+    if not any(k in text for k in POWER):
+        return None
+    exponent = _exponent_word(text)
+    return None if exponent is None else f"{base} ^ {exponent}"
+
+
 def expression(message: str) -> str | None:
     """The ``calculate`` expression for a short arithmetic question in words, or None."""
     if not message or len(message) > MAX_CHARS:
@@ -105,7 +204,9 @@ def expression(message: str) -> str | None:
     if len(text.split()) > MAX_WORDS or "\n" in text:
         return None
     nums = _numbers(text)
-    if nums is None or len(nums) != 2:
+    if nums is None:
+        return None
+    if len(nums) not in (1, 2):
         return None
     if "?" in text:
         # Nothing after the question: "... Write only the number." is an instruction the
@@ -114,6 +215,8 @@ def expression(message: str) -> str | None:
             return None
     elif not text.lstrip("¿¡ ").startswith(ASK) or re.search(r"[.!]\s+\S", text):
         return None
+    if len(nums) == 1:
+        return None if nums[0][1] else _single_number(text, nums[0][0])
     (a, a_pct), (b, b_pct) = nums
     if any(k in text for k in DISCOUNT):
         # "price 849, discount 35%": the price has no %, the discount has.

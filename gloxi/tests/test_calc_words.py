@@ -37,7 +37,7 @@ def test_every_bench_question_read_is_read_to_the_exact_number():
             task["checks"]["regex"], text
         ), (task["id"], expr, text)
     # Coverage: digit questions in the ten languages (not chains, "ninth", "as a decimal").
-    assert read >= 35
+    assert read >= 40
 
 
 @pytest.mark.parametrize(
@@ -94,3 +94,51 @@ def test_a_message_with_more_to_say_than_the_question_goes_to_the_model():
     assert expression("Скільки буде 15% від 240? Напиши лише число.") is None
     assert expression("Calculate 3 times 5. Answer only with the number") is None
     assert expression("What is 3 times 5? Explain.") is None
+
+
+POWER_WORDS = {
+    # language: (question for 2 to the 10th, question for 3 to the 5th). Written from
+    # grammar; native speakers are to check them (see the PR).
+    "uk": ("Скільки буде 2 у десятій степені?", "Скільки буде 3 у п'ятому степені?"),
+    "en": ("What is 2 to the tenth power?", "What is 3 to the power of five?"),
+    "es": ("¿Cuánto es 2 elevado a la décima potencia?", "¿Cuánto es 3 elevado a la quinta?"),
+    "pl": ("Ile to jest 2 do potęgi dziesiątej?", "Ile to jest 3 do piątej potęgi?"),
+    "de": ("Wie viel ist 2 in der zehnten Potenz?", "Wie viel ist 3 hoch fünf?"),
+    "fr": ("Combien font 2 à la puissance dix ?", "Combien font 3 à la puissance cinq ?"),
+    "it": ("Quanto fa 2 elevato alla decima?", "Quanto fa 3 elevato alla quinta?"),
+    "ro": ("Cât face 2 la puterea a zecea?", "Cât face 3 la puterea a cincea?"),
+    "cs": ("Kolik je 2 na desátou?", "Kolik je 3 na pátou?"),
+    "lt": ("Kiek yra 2 dešimtuoju laipsniu?", "Kiek yra 3 penktuoju laipsniu?"),
+}
+
+
+@pytest.mark.parametrize("lang", sorted(POWER_WORDS))
+def test_the_exponent_in_words_is_read_in_every_language(lang):
+    ten, five = POWER_WORDS[lang]
+    assert expression(ten) == "2 ^ 10", lang
+    assert expression(five) == "3 ^ 5", lang
+
+
+def test_squared_and_cubed_and_the_whole_bench_power_set():
+    assert expression("What is 5 squared?") == "5 ^ 2"
+    assert expression("¿Cuánto es 4 al cubo?") == "4 ^ 3"
+    assert expression("Скільки буде 3 у кубі?") == "3 ^ 3"
+    for task in _cases():
+        if "power" in task["id"]:
+            assert expression(task["prompt"]) == "7 ^ 9", task["id"]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "What is the power of 7?",
+        "What is 7 to the power of tenant?",
+        "What is 7 power of two or three?",
+        "What is 7 to the power of nine on a scale of ten?",
+        "I raised 7 to the ninth power yesterday",
+        "What is 7 to the ninth power? Write only the number.",
+        "Co je 5 na 2?",
+    ],
+)
+def test_power_words_that_are_not_one_clear_exponent_go_to_the_model(text):
+    assert expression(text) is None
