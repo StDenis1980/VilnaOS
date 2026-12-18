@@ -169,7 +169,7 @@ NOT_A_CHECK: dict[str, str] = {
         "it reads a mounted Windows disk, which a CI runner does not have; tools/test_windows_disk_inventory.py tests it in ci.yml"
     ),
     "tools/honest_claims.py": (
-        "it reads the texts of the repository against claim rules, is off unless VILNA_HONEST_CLAIMS=1 and reports 27 old findings until Denys decides; tools/test_honest_claims.py tests it in ci.yml"
+        "it reads the texts of the repository against claim rules and is off unless VILNA_HONEST_CLAIMS=1; ci.yml runs it with --check-baseline against tools/honest_claims_baseline.json, so only new findings fail; tools/test_honest_claims.py tests it in ci.yml"
     ),
     "tools/snapshot_policy.py": (
         "it checks snapper config files and a listing a person supplies; tools/test_snapshot_policy.py tests it in ci.yml"
