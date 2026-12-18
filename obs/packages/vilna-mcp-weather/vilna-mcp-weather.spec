@@ -22,7 +22,10 @@ BuildRequires:  %{python_module pytest >= 8}
 BuildRequires:  %{python_module wheel}
 BuildRequires:  fdupes
 BuildRequires:  python-rpm-macros
+# The tests and the program use zoneinfo; the build root has no time zone database.
+BuildRequires:  timezone
 Requires:       python3 >= 3.11
+Requires:       timezone
 BuildArch:      noarch
 
 %description
