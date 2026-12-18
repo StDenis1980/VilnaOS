@@ -892,8 +892,13 @@ mod tests {
             names.iter().all(|n| OBSERVER_TOOLS.contains(n)),
             "{names:?}"
         );
-        // Nothing above R1, whatever the manifests have.
+        // The diagnostics are among them, as read-only operations.
+        assert!(names.contains(&"org.vilna.mcp.hardware"), "{names:?}");
         let ops = r["result"]["tools"].to_string();
+        for op in ["hardware_now", "hardware_services", "hardware_doctor"] {
+            assert!(ops.contains(op), "{op} missing: {ops}");
+        }
+        // Nothing above R1, whatever the manifests have.
         assert!(!ops.contains("\"R2\"") && !ops.contains("\"R3\""), "{ops}");
     }
 

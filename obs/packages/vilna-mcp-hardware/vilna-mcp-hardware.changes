@@ -1,0 +1,6 @@
+-------------------------------------------------------------------
+Thu Dec 17 22:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Initial package: MCP server "hardware" 0.1 (hardware_report, _network,
+  _health, _now, _services, _doctor), started by Sandro as the person
+  (vilna-mcp-hardware@.service); until now it was not built in OBS
