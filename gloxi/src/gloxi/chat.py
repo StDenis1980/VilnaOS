@@ -27,6 +27,9 @@ from gloxi import (
     tidy_flow,
     why_flow,
 )
+from gloxi import (
+    memory as memory_store,
+)
 from gloxi.actionlog import ActionLog
 from gloxi.llm import Message, ModelError, ToolCall
 from gloxi.router import Route, Router, Target
@@ -251,8 +254,11 @@ class Conversation:
         context_budget: bool | None = None,
         ctx_size: int | None = None,
         answer_reserve: int | None = None,
+        memory: memory_store.Memory | None = None,
     ) -> None:
         self.router = router
+        # What the person asked Gloxi to remember (ADR 0040); None when it is off.
+        self.memory = memory
         self.live_data = live_data
         self.network_live_data = network_live_data
         # The kind of live data the last message asked for (live_data.py).
@@ -317,15 +323,16 @@ class Conversation:
             return None
         return self.refusals.blocked(call.name, call.arguments, self.user_turn)
 
-    def system(self) -> str:
-        """The system prompt with today's date."""
-        return f"{self.system_prompt}\n\n{today_line(self.today())}"
+    def system(self, target: str = "local") -> str:
+        """The system prompt with today's date and, if the person allows it, their facts."""
+        base = f"{self.system_prompt}\n\n{today_line(self.today())}"
+        return memory_store.attach_to_system(base, self.memory, target)
 
     def messages(self, target: str = "local") -> list[Message]:
         # One turn is a user message and the assistant's answer.
         history = self.history[self.cloud_from :] if target == "cloud" else self.history
         tail = history[-2 * self.max_turns :]
-        return [{"role": "system", "content": self.system()}, *tail]
+        return [{"role": "system", "content": self.system(target)}, *tail]
 
     def hold_history_from_cloud(self) -> int:
         """Keep what was said so far on this computer; returns how many messages."""
@@ -401,6 +408,13 @@ class Conversation:
     def _ask(self, text: str, route: Route) -> Iterator[str]:
         self.last_route = route
         self.user_turn += 1
+        if self.memory is not None:
+            # "Remember that…", "forget…", "what do you remember?": answered here, never by the
+            # model, and kept out of the history, which may go to the cloud later.
+            outcome = self.memory.handle(text)
+            if outcome is not None:
+                yield outcome.message
+                return
         pending: Message = {"role": "user", "content": text}
         added = ""
         if route.target == "local":
