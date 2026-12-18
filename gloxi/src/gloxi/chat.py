@@ -12,6 +12,7 @@ from datetime import date
 
 from gloxi import (
     actions_flow,
+    calc_block,
     chat_budget,
     help_inject,
     helpdocs,
@@ -476,6 +477,7 @@ class Conversation:
 
         parts: list[str] = []
         search_results: object | None = None
+        computed: list[calc_block.Computation] = []
         if tools and self.remember_refusals:
             # Earlier "no"s lapse or, when the person asks again, are lifted.
             self.refusals.begin(text, self.user_turn, ui_lang=self.ui_lang)
@@ -651,6 +653,10 @@ class Conversation:
                     outcome = tools.call(call.name, call.arguments, user_turn=self.user_turn)
                     if outcome.status == "done" and call.name == "web_search":
                         search_results = outcome.result
+                    if outcome.status == "done" and call.name == "calculate":
+                        found = calc_block.record(call.arguments, outcome.message)
+                        if found is not None:
+                            computed.append(found)
                     if outcome.status == "denied":
                         refused.add(key)
                         if self.remember_refusals and outcome.code == "denied_user":
@@ -691,6 +697,11 @@ class Conversation:
             # only if it went on): fixed words, as for a send Sandro did not run.
             told = self.refusals.say()
             told = f"\n\n{told}" if parts else told
+            parts.append(told)
+            yield told
+        if computed:
+            # The number is the program's, shown as fixed words after the model's text.
+            told = calc_block.block("".join(parts), computed, mail_flow.language(text))
             parts.append(told)
             yield told
         # Tool messages are not kept: file contents stay out of the history,
