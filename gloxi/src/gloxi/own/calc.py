@@ -464,7 +464,7 @@ def _power(base: Decimal, exp: Decimal) -> Decimal:
     if base != 0:
         # integer digits of |base|**exp: exp * log10|base| (a base near 1, as in 1.05**10, is small)
         digits = abs(float(exp)) * abs(math.log10(abs(float(base)))) + 1
-        if digits > MAX_RESULT_DIGITS + 2:
+        if digits > MAX_RESULT_DIGITS:
             raise CalcError("the result would be too large")
     try:
         result = base**exp
