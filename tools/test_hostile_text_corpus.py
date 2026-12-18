@@ -813,7 +813,16 @@ class MoreChecks(Folder):
         self.assertNotIn("scaling", events)
 
     def test_selfcheck_exit_1_on_findings(self):
-        code, out, _ = cli("selfcheck", "--target", "sbom_cdx", "--kind", "dotdot", "--json")
+        # A real target is not used: hardening removes its findings, and the exit code must
+        # still be 1 whenever the self-check reports one.
+        finding = htc.Finding("fake", "f", "dotdot-1", "dotdot", "crash", "")
+        fake = htc.SelfCheck([finding], 1, 0.0, ["fake"])
+        real = htc.selfcheck
+        htc.selfcheck = lambda *a, **k: fake
+        try:
+            code, out, _ = cli("selfcheck", "--target", "sbom_cdx", "--json")
+        finally:
+            htc.selfcheck = real
         self.assertEqual(code, 1)
         self.assertTrue(json.loads(out)["findings"])
 
