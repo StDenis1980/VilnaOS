@@ -14,7 +14,6 @@ from gloxi import (
     actions_flow,
     calc_block,
     chat_budget,
-    document_flow,
     help_inject,
     helpdocs,
     lang_hint,
@@ -250,8 +249,6 @@ class Conversation:
         remember_refusals: bool = False,
         morning_digest: bool = False,
         why_flow: bool = False,
-        documents: bool = False,
-        translator: Callable[..., str] | None = None,
         recipes: bool = False,
         action_log: bool = False,
         say_denial: bool = False,
@@ -278,10 +275,6 @@ class Conversation:
         self.morning_digest = morning_digest
         # [tools] why_flow: "why does it not work" from fixed steps (off until measured).
         self.why_flow = why_flow
-        # [tools] documents: summarise, rewrite, translate a Tinta Texto document (off until
-        # measured). The translator is the one on this computer, as in gloxi.translate.
-        self.documents = documents
-        self.translator = translator
         # [tools] recipes: the secretary's frequent requests as fixed steps (gloxi.secretary).
         self.recipes = recipes
         self.secretary_state = secretary.State()
@@ -324,14 +317,6 @@ class Conversation:
         self.router.new_conversation()
         if self.tools:
             self.tools.reset()
-
-    def _translate_document(self, text: str, language: str) -> str:
-        """A paragraph of a document in ``language``, by the model on this computer."""
-        if self.translator is None:
-            raise ModelError("the translation on this computer is not ready")
-        from gloxi.translate import DOCUMENT_SUBJECT
-
-        return self.translator(text, language, subject=DOCUMENT_SUBJECT)
 
     def _earlier_no(self, call: ToolCall) -> refusals.Refusal | None:
         """The person's "no" from an earlier message that this call runs into."""
@@ -573,20 +558,6 @@ class Conversation:
         if tools and self.why_flow and why_flow.wants(tools, text):
             for piece in why_flow.WhyFlow(
                 tools, user_turn=self.user_turn, on_tool=self.on_tool, ui_lang=self.ui_lang
-            ).run(text):
-                parts.append(piece)
-                yield piece
-            self.history.append(pending)
-            self.history.append({"role": "assistant", "content": "".join(parts)})
-            return
-        if tools and self.documents and document_flow.wants(tools, text):
-            for piece in document_flow.DocumentFlow(
-                tools,
-                self.router.complete_local,
-                self._translate_document,
-                user_turn=self.user_turn,
-                on_tool=self.on_tool,
-                ui_lang=self.ui_lang,
             ).run(text):
                 parts.append(piece)
                 yield piece
