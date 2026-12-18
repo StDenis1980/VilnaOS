@@ -34,6 +34,17 @@ _FORMULA = re.compile(
     r"|(?<!\w)\$?[A-Z]{1,3}\$?\d{1,7}(?::\$?[A-Z]{1,3}\$?\d{1,7})?(?!\w)"  # B2, A1:C9
     r"|(?:[€$£]\s?)?\d+(?:[.,:/'\u00a0\u202f]\d+)*(?:\s?(?:%|‰|°[CF]?|[€$£]))?"  # 1.234,50 €, 10:30
 )
+# A day next to a month name stays in the text: the translator must put the month in the
+# right case ("3 March" is "3 de marzo", "3 березня"), which it cannot do around a marker.
+_MONTH_STEMS = (
+    "jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|ene|abr|ago|dic|gen|mag|giu|lug|set|"
+    "mär|mai|juin|juil|août|déc|janv|févr|avr|sty|lut|kwi|maj|cze|lip|sie|wrz|paź|lis|gru|"
+    "led|úno|bře|dub|kvě|čvn|čvc|srp|zář|říj|sij|vel|ožu|trav|"
+    "січ|лют|бер|кві|тра|чер|лип|сер|вер|жов|лис|гру"
+)
+_MONTH_AFTER = re.compile(rf"\s?(?:(?:de|of|di|van|d.)\s?)?(?:{_MONTH_STEMS})", re.I)
+_MONTH_BEFORE = re.compile(rf"(?:{_MONTH_STEMS})\w*\.?\s?$", re.I)
+_DAY = re.compile(r"\d{1,2}\.?")
 _MARKER = re.compile(r"\{\s*(\d+)\s*\}")
 _DIGIT = re.compile(r"[\d²³]")
 
@@ -56,6 +67,10 @@ def mask(text: str) -> Masked:
     def replace(match: re.Match[str]) -> str:
         span = match.group(0)
         if not _DIGIT.search(span):  # a bracket group alone is not a value
+            return span
+        if _DAY.fullmatch(span) and (
+            _MONTH_AFTER.match(text, match.end()) or _MONTH_BEFORE.search(text[: match.start()])
+        ):
             return span
         values.append(span)
         return "{" + str(len(values)) + "}"

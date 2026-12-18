@@ -10,7 +10,7 @@ import pytest
 from gloxi.numbers import mask, protected, unmask
 
 TEXTS = [
-    "Meet on 3 March at 10:30.",
+    "Meet 3 people at 10:30.",
     "Total: 5 + 3.",
     "Use =SUM(A1:A9) and =IF(B2>0,1,2) in C3:D9, price 1.234,50 € (20 %).",
     "COVID-19 in 2020-2021 and version 2.3.1 of 12/05/2026",
@@ -28,8 +28,15 @@ def test_what_is_taken_out_comes_back_as_it_was(text):
 
 
 def test_words_between_values_stay_in_the_text_for_the_translator():
-    assert "March" in mask("Meet on 3 March at 10:30.").text
+    assert "people" in mask("Meet 3 people at 10:30.").text
     assert "new start" in mask("Chapter 5 - A new start").text
+
+
+def test_a_day_next_to_its_month_stays_for_the_translator():
+    assert mask("Meet on 3 March at 10:30.").text == "Meet on 3 March at {1}."
+    assert mask("Lunes 3 de marzo").values == ()
+    assert mask("March 3, 2026").values == ("2026",)
+    assert mask("Pay 3 apples").values == ("3",)
 
 
 def test_a_text_without_numbers_is_left_alone():
@@ -55,10 +62,10 @@ def test_protected_translator_gives_the_numbers_back_untouched():
 
     def engine(text, language):
         seen.append(text)
-        return text.replace("Meet on", "Nos vemos el").replace("at", "a las")
+        return text.replace("Meet", "Nos vemos").replace("at", "a las")
 
     run = protected(engine)
-    assert run("Meet on 3 March at 10:30.", "es") == "Nos vemos el 3 March a las 10:30."
+    assert run("Meet 3 people at 10:30.", "es") == "Nos vemos 3 people a las 10:30."
     assert not re.search(r"\d", re.sub(r"\{\d+\}", "", seen[0]))
 
 
