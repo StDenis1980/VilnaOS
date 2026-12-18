@@ -7,6 +7,7 @@
 //! stays the reference;
 //! `sandro/conformance/` checks that both answer the same way.
 
+mod agents;
 mod catalogue;
 mod config;
 mod confirm;
@@ -43,7 +44,27 @@ use serde_json::Value;
 /// A longer message closes the connection (protocol.md).
 const MAX_LINE: usize = 1024 * 1024;
 
-const USAGE: &str = "usage: sandrod serve [--socket PATH] [--confirm auto|gui|terminal|deny] [--confirm-command PATH]\n       sandrod system [--socket PATH] [--system-config PATH] [--config PATH] [--state DIR] [--passwd PATH] [--tools-dir DIR] [--start-command PATH] [--pkcheck-command PATH] [--any-session-agent]\n       sandrod journal verify [--file PATH]\n       sandrod mitos-setup [--system-config PATH] [--passwd PATH]\n       sandrod system-tool UID\n       sandrod vpn-tool UID\n       sandrod ext-unit MANIFEST.toml\n       sandrod dbus-proxy TOOL DIR\n       sandrod ext-exec PROGRAM ARGS-FILE\n       sandrod --version";
+/// The directory the tools connect to, out of systemd's `RUNTIME_DIRECTORY`
+/// (the runtime directories of the unit, joined by `:`, in no promised order).
+fn tools_dir_from(value: Option<std::ffi::OsString>) -> PathBuf {
+    let fallback = PathBuf::from("/run/sandro-tools");
+    let Some(value) = value else {
+        return fallback;
+    };
+    let value = value.to_string_lossy().into_owned();
+    let dirs: Vec<PathBuf> = value
+        .split(':')
+        .map(PathBuf::from)
+        .filter(|p| p.is_absolute())
+        .collect();
+    dirs.iter()
+        .find(|p| p.file_name().is_some_and(|n| n == "sandro-tools"))
+        .or_else(|| dirs.first().filter(|_| dirs.len() == 1))
+        .cloned()
+        .unwrap_or(fallback)
+}
+
+const USAGE: &str = "usage: sandrod serve [--socket PATH] [--confirm auto|gui|terminal|deny] [--confirm-command PATH]\n       sandrod system [--socket PATH] [--system-config PATH] [--config PATH] [--state DIR] [--passwd PATH] [--tools-dir DIR] [--start-command PATH] [--pkcheck-command PATH] [--any-session-agent] [--agents-socket PATH]\n       sandrod journal verify [--file PATH]\n       sandrod mitos-setup [--system-config PATH] [--passwd PATH]\n       sandrod system-tool UID\n       sandrod vpn-tool UID\n       sandrod ext-unit MANIFEST.toml\n       sandrod dbus-proxy TOOL DIR\n       sandrod ext-exec PROGRAM ARGS-FILE\n       sandrod --version";
 
 fn default_socket() -> Result<PathBuf, String> {
     let runtime = std::env::var_os("XDG_RUNTIME_DIR")
@@ -380,14 +401,13 @@ fn run_system(args: &[String]) -> Result<(), String> {
         .filter(|p| p.is_absolute())
         .unwrap_or_else(|| PathBuf::from(system::STATE));
     let mut passwd_path = PathBuf::from("/etc/passwd");
-    // systemd's RuntimeDirectory=sandro-tools: where the tools connect.
-    let mut tools_dir = std::env::var_os("RUNTIME_DIRECTORY")
-        .map(PathBuf::from)
-        .filter(|p| p.is_absolute())
-        .unwrap_or_else(|| PathBuf::from("/run/sandro-tools"));
+    // systemd's RuntimeDirectory=sandro-tools sandro-agents: where the tools connect
+    // is the first of them (RUNTIME_DIRECTORY lists all, colon-separated).
+    let mut tools_dir = tools_dir_from(std::env::var_os("RUNTIME_DIRECTORY"));
     let mut start = PathBuf::from("systemctl");
     let mut pkcheck = PathBuf::from("pkcheck");
     let mut any_agent = false;
+    let mut agents_socket = PathBuf::from(system::AGENTS_SOCKET);
     let mut rest = args.iter();
     while let Some(a) = rest.next() {
         match a.as_str() {
@@ -402,6 +422,8 @@ fn run_system(args: &[String]) -> Result<(), String> {
             // Tests and development: any process of the person may register as
             // the session agent (otherwise only their sandro-agent unit).
             "--any-session-agent" => any_agent = true,
+            // Where the bridge of an outside agent connects (ADR 0038).
+            "--agents-socket" => agents_socket = absolute(a, rest.next())?,
             // A stand-in for pkcheck (tests).
             "--pkcheck-command" => pkcheck = absolute(a, rest.next())?,
             _ => return Err(format!("unknown argument {a}\n{USAGE}")),
@@ -433,6 +455,14 @@ fn run_system(args: &[String]) -> Result<(), String> {
         "sandrod: system service for {} people",
         sys.config.people.len()
     );
+    // Without this socket outside agents cannot connect; nothing else changes.
+    match bind_public(&agents_socket) {
+        Ok(l) => {
+            let sys = Arc::clone(&sys);
+            std::thread::spawn(move || system::serve_agents(&l, sys));
+        }
+        Err(e) => eprintln!("sandrod: no agent socket: {e}"),
+    }
     system::serve(&listener, sys);
     Ok(())
 }
@@ -596,5 +626,32 @@ mod tests {
         drop(listener);
         assert!(prepare_socket_dir(&path).is_ok(), "a stale socket");
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn the_tools_directory_is_found_among_several_runtime_directories() {
+        use std::ffi::OsString;
+        let os = |s: &str| Some(OsString::from(s));
+        // What systemd gives for `RuntimeDirectory=sandro-tools sandro-agents`.
+        assert_eq!(
+            tools_dir_from(os("/run/sandro-agents:/run/sandro-tools")),
+            PathBuf::from("/run/sandro-tools")
+        );
+        assert_eq!(
+            tools_dir_from(os("/run/sandro-tools:/run/sandro-agents")),
+            PathBuf::from("/run/sandro-tools")
+        );
+        // One directory, as before the agents; nothing or nonsense: the default.
+        assert_eq!(tools_dir_from(os("/run/x")), PathBuf::from("/run/x"));
+        assert_eq!(
+            tools_dir_from(os("relative")),
+            PathBuf::from("/run/sandro-tools")
+        );
+        assert_eq!(tools_dir_from(None), PathBuf::from("/run/sandro-tools"));
+        // Two, none of them ours: do not guess.
+        assert_eq!(
+            tools_dir_from(os("/run/a:/run/b")),
+            PathBuf::from("/run/sandro-tools")
+        );
     }
 }

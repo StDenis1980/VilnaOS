@@ -65,15 +65,15 @@ modules:
       - type: extra-data
         filename: app.deb
         only-arches: [x86_64]
-        url: https://downloads.cursor.com/production/35373c21b6adbc9abeeaff77fdc78e2c008ba8a2/linux/x64/deb/amd64/deb/cursor_3.32.24_amd64.deb
-        sha256: "ca11c0fad055f87569c8b247cd983c1f7f0953411745d9e5170980e092409e7e"
-        size: 228284304
+        url: https://downloads.cursor.com/production/7150af14776f93fecc5aa6e07b0ad37930f6e921/linux/x64/deb/amd64/deb/cursor_3.34.14_amd64.deb
+        sha256: "bf71b413cd5ac66c137f209b07a4aecf2d5582af6f20c6e0c0fc2ffaa2249397"
+        size: 191756984
       - type: extra-data
         filename: app.deb
         only-arches: [aarch64]
-        url: https://downloads.cursor.com/production/35373c21b6adbc9abeeaff77fdc78e2c008ba8a2/linux/arm64/deb/arm64/deb/cursor_3.32.24_arm64.deb
-        sha256: "da97b07f34e058c6c02e72bb2d98b2690d399e9d0aca3ab35f7bd44f0cc7b891"
-        size: 200907060
+        url: https://downloads.cursor.com/production/7150af14776f93fecc5aa6e07b0ad37930f6e921/linux/arm64/deb/arm64/deb/cursor_3.34.14_arm64.deb
+        sha256: "2bdbfe0536ac58ab5aa9b93501acd12e7580353a623ee45c69829f8f816a9c73"
+        size: 168150980
       - type: file
         path: ../electron-deb/apply_extra.sh
       - type: file

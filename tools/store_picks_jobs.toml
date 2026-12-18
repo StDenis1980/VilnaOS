@@ -1,0 +1,78 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Програми, що роблять одне й те саме, для tools/check_store_picks.py:
+# в одному розділі «Крамниці» не більше max програм однієї групи (за
+# замовчуванням default_max). ADR 0012 і 0037 числа не задають; 2 — пропозиція,
+# для месенджерів 4, бо ADR 0019 радить саме чотири. Нову групу додає той, хто
+# веде добірку, разом із програмою.
+#
+# Поля [[job]]:
+#   id     — латиницею, малими літерами
+#   title  — назва групи англійською (так її покаже перевірка)
+#   max    — скільки програм групи можна в одному розділі (необов'язково)
+#   why    — звідки число (необов'язково)
+#   apps   — id програм із picks.toml
+
+default_max = 2
+
+[[job]]
+id = "messengers"
+title = "messengers"
+max = 4
+why = "ADR 0019: Fractal, Delta Chat, SimpleX, Signal"
+apps = ["org.gnome.Fractal", "chat.delta.desktop", "chat.simplex.simplex", "org.signal.Signal"]
+
+[[job]]
+id = "file-transfer"
+title = "sending files to another device"
+apps = ["app.drey.Warp", "org.localsend.localsend_app"]
+
+[[job]]
+id = "local-chat-models"
+title = "chatting with a local model"
+apps = ["com.jeffser.Alpaca", "ai.jan.Jan"]
+
+[[job]]
+id = "speech-to-text"
+title = "speech to text"
+apps = ["net.mkiol.SpeechNote", "io.github.chidiwilliams.Buzz"]
+
+[[job]]
+id = "containers"
+title = "containers"
+apps = ["io.github.dvlv.boxbuddyrs", "com.github.marhkb.Pods"]
+
+[[job]]
+id = "raster-editors"
+title = "editing raster images"
+apps = ["org.gimp.GIMP", "com.github.PintaProject.Pinta"]
+
+[[job]]
+id = "video-editors"
+title = "editing video"
+apps = ["org.kde.kdenlive", "org.gnome.gitlab.YaLTeR.VideoTrimmer"]
+
+[[job]]
+id = "video-players"
+title = "playing video"
+apps = ["org.videolan.VLC", "io.github.celluloid_player.Celluloid"]
+
+[[job]]
+id = "game-launchers"
+title = "launching games from other stores"
+apps = ["com.heroicgameslauncher.hgl", "net.lutris.Lutris"]
+
+[[job]]
+id = "strategy-games"
+title = "strategy games"
+apps = ["org.wesnoth.Wesnoth", "com.play0ad.zeroad"]
+
+[[job]]
+id = "two-factor-codes"
+title = "two-factor codes"
+apps = ["com.belmoussaoui.Authenticator", "io.ente.auth"]
+
+[[job]]
+id = "remote-desktop"
+title = "remote desktop"
+apps = ["com.rustdesk.RustDesk", "org.remmina.Remmina"]

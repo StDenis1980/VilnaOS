@@ -214,5 +214,20 @@
   "ai_c3_p": "Gloxi použije cloud jen tehdy, když ho zapnete a souhlasíte.",
   "sandro_badge_1": "Bezpečnostní vrstva Vilna",
   "sandro_badge_2": "Zeptá se, než něco změní",
-  "sandro_badge_alt": "Znak Sandro"
+  "sandro_badge_alt": "Znak Sandro",
+  "alpha_desc": "Pomozte otestovat Vilna OS a Gloxi 0.3: hledáme první testery.",
+  "alpha_badge": "Hledáme testery · leden–únor 2027",
+  "alpha_title": "Vyzkoušejte Vilnu s námi",
+  "alpha_lead": "Hledáme lidi, kteří budou několik týdnů používat Gloxi 0.3 a upřímně řeknou, co funguje a co ne. Začneme s pěti známými, pak pozveme dalších 10 až 20.",
+  "alpha_who_h": "Koho hledáme",
+  "alpha_who_p": "Lidi, kteří umějí nainstalovat program nebo systém Linux na počítač, který mohou postrádat pro test. Kterýkoli z našich deseti jazyků. Zvlášť nám záleží na lidech, kteří nejsou programátoři: sekretářka, učitel, majitel malé firmy.",
+  "alpha_ask_h": "O co žádáme",
+  "alpha_ask_p": "Používejte Gloxi na skutečné úkoly (pošta, kalendář, soubory, překlad) alespoň dva týdny a posílejte zpětnou vazbu: pár minut týdně.",
+  "alpha_give_h": "Co získáte",
+  "alpha_give_p": "Předběžný přístup, přímé spojení s vývojáři a na přání své jméno v poděkování. Nic se neplatí a nic se neprodává.",
+  "alpha_priv_h": "Vaše údaje",
+  "alpha_priv_p": "Bez vaší odpovědi se nic neodesílá. Okno zpětné vazby ukáže přesný požadavek před odesláním. Přihlášky uchováváme jen k výběru testerů a poté je smažeme. Více v části <a href=\"{{privacy_url}}\">Soukromí</a>.",
+  "alpha_how_h": "Jak se přihlásit",
+  "alpha_how_p": "Napište nám přes <a href=\"{{feedback_url}}\">formulář zpětné vazby</a>: vyberte „Něco jiného“, začněte slovem „Tester“ a napište jazyk, počítač (model a paměť) a k čemu byste asistenta používali. Přidejte e-mail, pokud chcete pozvánkový kód.",
+  "alpha_note": "Míst je málo. Odpovíme všem, ale nemusíme pozvat všechny najednou."
 }

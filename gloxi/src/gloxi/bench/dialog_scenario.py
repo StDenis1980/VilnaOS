@@ -36,6 +36,7 @@ from gloxi.bench import (
     _lang_ok,
     chat_options,
     machine_info,
+    recipes_enabled,
     tools_picker,
     two_stage_pick,
 )
@@ -868,6 +869,7 @@ def run_dialog(
         ui_lang=lang,
         remember_refusals=refusals.bench_enabled(),
         two_stage_pick=two_stage_pick(),
+        recipes=recipes_enabled(),
         **chat_options(),
     )
     tools.definitions()

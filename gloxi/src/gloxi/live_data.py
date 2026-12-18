@@ -15,6 +15,7 @@ towards saying nothing: a word has to point at the thing itself ("weather",
 
 from __future__ import annotations
 
+import gettext
 import re
 from gettext import gettext as _
 
@@ -55,6 +56,9 @@ _PATTERNS: dict[str, tuple[str, ...]] = {
         r"курс (?:долар|євро|гривн|валют|біткоїн|bitcoin)",
         r"курс\w* валют",
         r"tipo de cambio",
+        r"cambio (?:del?|de la) (?:euro|d[oó]lar|libra|yen|peso|franco|bitcoin|moneda|divisa)",
+        r"(?:valor|precio) (?:del?|de la) (?:euro|d[oó]lar|bitcoin)",
+        r"cu[aá]nto (?:vale|est[aá]) (?:el|la) (?:euro|d[oó]lar|libra|bitcoin)",
         r"cotizaci[oó]n",
         r"wechselkurs",
         r"taux de change",
@@ -131,6 +135,20 @@ def covered(name: str, offered_names: list[str]) -> bool:
     return any(h in n.lower() for n in offered_names for h in hints)
 
 
-def says(name: str) -> str:
-    """What Gloxi answers, in the interface language."""
-    return _(_SAYS[name])
+def says(name: str, lang: str | None = None) -> str:
+    """What Gloxi answers: in ``lang`` (the language of the question), else the interface language.
+
+    VM check 14.12: a Ukrainian question was answered in English, the language
+    of the interface, although the words were right.
+    """
+    return translate(_SAYS[name], lang)
+
+
+def translate(text: str, lang: str | None) -> str:
+    """``text`` (English source) in ``lang`` if Gloxi has its catalogue, else in the UI language."""
+    if not lang or lang == "en":
+        return text if lang == "en" else _(text)
+    from gloxi.i18n import DOMAIN, LOCALE_DIR
+
+    catalogue = gettext.translation(DOMAIN, str(LOCALE_DIR), languages=[lang], fallback=True)
+    return catalogue.gettext(text)

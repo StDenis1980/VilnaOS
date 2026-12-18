@@ -317,6 +317,97 @@ msgstr ""
 msgid "{size} does not fit. Choose a larger amount."
 msgstr "{size} se nevejde. Vyberte větší velikost."
 
+#: src/gloxi/bad_answer.py
+msgid "All right, nothing was saved or sent."
+msgstr "Dobře, nic se neuložilo ani neodeslalo."
+
+#: src/gloxi/bad_answer.py
+msgid "Anything to add, for example what the right answer is? (Enter to skip)"
+msgstr "Chcete něco doplnit, například jaká je správná odpověď? (Enter přeskočí)"
+
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py src/gloxi/gui/window.py
+msgid "Cancel"
+msgstr "Zrušit"
+
+#: src/gloxi/bad_answer.py
+msgid "Gloxi's answer:"
+msgstr "Odpověď Gloxi:"
+
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py
+#, python-brace-format
+msgid "Hidden before showing it here: {what}."
+msgstr "Před zobrazením zde skryto: {what}."
+
+#: src/gloxi/bad_answer.py
+msgid "I could not save the file, so nothing was kept."
+msgstr "Soubor se nepodařilo uložit, takže se nic nezachovalo."
+
+#: src/gloxi/bad_answer.py
+msgid "It answered in the wrong language"
+msgstr "Odpověděl v nesprávném jazyce"
+
+#: src/gloxi/bad_answer.py
+msgid "It did not do what I asked"
+msgstr "Neudělal, co jsem žádal"
+
+#: src/gloxi/bad_answer.py
+msgid "It made something up"
+msgstr "Něco si vymyslel"
+
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py
+msgid "Never mind"
+msgstr "Nevadí"
+
+#: src/gloxi/bad_answer.py
+msgid "Nothing has been sent and nothing is saved yet. If you save it, it stays in a file on this computer that you can read and delete; you decide whether to hand it to us. Please check that no personal data is left in it."
+msgstr "Nic nebylo odesláno a zatím se nic neuložilo. Pokud záznam uložíte, zůstane v souboru v tomto počítači, který můžete přečíst a smazat; zda nám ho předáte, rozhodujete vy. Zkontrolujte, že v něm nezůstaly osobní údaje."
+
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py
+msgid "Please answer 1 or 2."
+msgstr "Odpovězte prosím 1 nebo 2."
+
+#: src/gloxi/bad_answer.py
+#, python-brace-format
+msgid "Please answer with a number from 1 to {n}."
+msgstr "Odpovězte číslem od 1 do {n}."
+
+#: src/gloxi/bad_answer.py
+msgid "Save it on this computer"
+msgstr "Uložit v tomto počítači"
+
+#: src/gloxi/bad_answer.py
+#, python-brace-format
+msgid "Saved on this computer only: {path}. Nothing was sent. Thank you! If you want to share it, attach the file to an e-mail to {address}. It is your choice."
+msgstr "Uloženo jen v tomto počítači: {path}. Nic nebylo odesláno. Děkujeme! Chcete-li ho sdílet, připojte soubor k e-mailu na {address}. Je to vaše rozhodnutí."
+
+#: src/gloxi/bad_answer.py
+msgid "Something else"
+msgstr "Něco jiného"
+
+#: src/gloxi/bad_answer.py
+msgid "Sorry about that. What was wrong with my last answer?"
+msgstr "Omlouvám se. Co bylo špatně na mé poslední odpovědi?"
+
+#: src/gloxi/bad_answer.py
+msgid "The answer was wrong"
+msgstr "Odpověď byla chybná"
+
+#: src/gloxi/bad_answer.py
+msgid "There is no answer of mine to report yet."
+msgstr "Zatím není moje odpověď, kterou by šlo nahlásit."
+
+#: src/gloxi/bad_answer.py
+msgid "What was wrong:"
+msgstr "Co bylo špatně:"
+
+#: src/gloxi/bad_answer.py
+msgid "Your note:"
+msgstr "Vaše poznámka:"
+
+#: src/gloxi/bad_answer.py
+msgid "Your question:"
+msgstr "Vaše otázka:"
+
 #: src/gloxi/check.py
 msgid "Could not read the memory size; the local model may still work."
 msgstr "Velikost paměti se nepodařilo zjistit; místní model možná přesto poběží."
@@ -426,8 +517,17 @@ msgstr ""
 
 #: src/gloxi/cli.py
 #, python-brace-format
+msgid "Key for {name} (shown only now; Gloxi keeps only its hash):"
+msgstr "Klíč pro {name} (zobrazen jen teď; Gloxi si uchovává jen jeho otisk):"
+
+#: src/gloxi/cli.py
+#, python-brace-format
 msgid "No language model answers at {url}, and Gloxi cannot start one here: it will not be able to answer."
 msgstr "Na adrese {url} neodpovídá žádný jazykový model a Gloxi ho tady nemůže spustit: nebude moct odpovídat."
+
+#: src/gloxi/cli.py
+msgid "No program has a key yet. Make one: gloxi apps add \"VS Code\""
+msgstr "Žádný program zatím nemá klíč. Vytvořte ho: gloxi apps add \"VS Code\""
 
 #: src/gloxi/cli.py
 msgid "Not downloaded. Gloxi will ask again next time."
@@ -510,8 +610,17 @@ msgid "for say: what to read aloud"
 msgstr "pro say: co přečíst nahlas"
 
 #: src/gloxi/cli.py
+#, python-brace-format
+msgid "gloxi apps {action}: name the program"
+msgstr "gloxi apps {action}: uveďte program"
+
+#: src/gloxi/cli.py
 msgid "interactive chat (default)"
 msgstr "rozhovor (výchozí)"
+
+#: src/gloxi/cli.py
+msgid "keys of programs, such as code editors, that may use Gloxi"
+msgstr "klíče programů, například editorů kódu, které smějí používat Gloxi"
 
 #: src/gloxi/cli.py
 msgid "language code (uk, en, es, pl, de, fr, it, ro, cs, lt)"
@@ -534,12 +643,35 @@ msgid "start gloxid at login so it is ready (Vilna)"
 msgstr "spouštět gloxid při přihlášení, aby byl připraven (Vilna)"
 
 #: src/gloxi/cli.py
+msgid "the program, for example VS Code"
+msgstr "program, například VS Code"
+
+#: src/gloxi/cli.py
 msgid "where messages go (default: auto)"
 msgstr "kam jdou zprávy (výchozí: auto)"
 
 #: src/gloxi/cli.py
 msgid "will this computer run the local model well?"
 msgstr "poběží na tomto počítači místní model dobře?"
+
+#: src/gloxi/cli.py
+#, python-brace-format
+msgid "{name} can no longer use Gloxi."
+msgstr "{name} už nemůže používat Gloxi."
+
+#: src/gloxi/cli.py
+#, python-brace-format
+msgid "{name} has no key."
+msgstr "{name} nemá klíč."
+
+#: src/gloxi/config.py
+msgid "[apps] fim_url must be a server on this computer"
+msgstr "[apps] fim_url musí být server na tomto počítači"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "[apps] port must be a number from 1024 to 65535, got {value}"
+msgstr "[apps] port musí být číslo od 1024 do 65535, ne {value}"
 
 #: src/gloxi/config.py
 msgid "[cloud] needs a model name"
@@ -671,6 +803,10 @@ msgid "Qwen (Alibaba Cloud) on Hugging Face"
 msgstr "Qwen (Alibaba Cloud) na Hugging Face"
 
 #: src/gloxi/engine.py
+msgid "ggml-org (llama.cpp) on Hugging Face"
+msgstr "ggml-org (llama.cpp) na Hugging Face"
+
+#: src/gloxi/engine.py
 msgid "the model"
 msgstr "model"
 
@@ -696,10 +832,6 @@ msgstr "O tomto počítači:"
 msgid "All right, nothing was sent."
 msgstr "Dobře, nic se neodeslalo."
 
-#: src/gloxi/feedback.py src/gloxi/gui/window.py
-msgid "Cancel"
-msgstr "Zrušit"
-
 #: src/gloxi/feedback.py
 msgid "Crash report:"
 msgstr "Hlášení o pádu:"
@@ -713,17 +845,8 @@ msgid "Gloxi stopped with an error recently. Add that crash report?"
 msgstr "Gloxi se nedávno zastavil s chybou. Přidat to hlášení o pádu?"
 
 #: src/gloxi/feedback.py
-#, python-brace-format
-msgid "Hidden before showing it here: {what}."
-msgstr "Před zobrazením zde skryto: {what}."
-
-#: src/gloxi/feedback.py
 msgid "May I add what this computer is (system, processor, memory, graphics, models), as gloxi check shows it? Nothing personal."
 msgstr "Mohu přidat, o jaký počítač jde (systém, procesor, paměť, grafika, modely), tak jak to ukazuje gloxi check? Nic osobního."
-
-#: src/gloxi/feedback.py
-msgid "Never mind"
-msgstr "Nevadí"
 
 #: src/gloxi/feedback.py
 msgid "Open the form"
@@ -733,10 +856,6 @@ msgstr "Otevřít formulář"
 #, python-brace-format
 msgid "Opening the form in your browser. Thank you! If it does not open: {url}"
 msgstr "Otevírám formulář v prohlížeči. Děkujeme! Pokud se neotevře: {url}"
-
-#: src/gloxi/feedback.py
-msgid "Please answer 1 or 2."
-msgstr "Odpovězte prosím 1 nebo 2."
 
 #: src/gloxi/feedback.py
 msgid "Please answer 1, 2 or 3."
@@ -928,16 +1047,6 @@ msgstr "Cloud zapnutý, maskování vypnuté: zprávy NEJSOU maskované"
 msgid "Cloud on, private data is masked"
 msgstr "Cloud zapnutý, soukromé údaje se maskují"
 
-#: src/gloxi/gui/controller.py
-#, python-brace-format
-msgid "Cloud: {host}, masked"
-msgstr "Cloud: {host}, maskováno"
-
-#: src/gloxi/gui/controller.py
-#, python-brace-format
-msgid "Cloud: {host}, not masked"
-msgstr "Cloud: {host}, nemaskováno"
-
 #: src/gloxi/gui/controller.py src/gloxi/gui/remote.py
 msgid "Gloxi"
 msgstr "Gloxi"
@@ -955,6 +1064,10 @@ msgid "Gloxi, backups"
 msgstr "Gloxi, zálohy"
 
 #: src/gloxi/gui/controller.py
+msgid "Gloxi, bad answer"
+msgstr "Gloxi, špatná odpověď"
+
+#: src/gloxi/gui/controller.py
 msgid "Gloxi, feedback"
 msgstr "Gloxi, zpětná vazba"
 
@@ -966,7 +1079,7 @@ msgstr "Místní"
 msgid "Not downloaded. Without the language model Gloxi cannot answer. It will ask again next time."
 msgstr "Nestaženo. Bez jazykového modelu Gloxi nemůže odpovídat. Příště se zeptá znovu."
 
-#: src/gloxi/gui/controller.py src/gloxi/gui/remote.py src/gloxi/gui/switcher.py
+#: src/gloxi/gui/controller.py src/gloxi/gui/remote.py src/gloxi/gui/switcher.py src/gloxi/where.py
 msgid "On this computer"
 msgstr "Na tomto počítači"
 
@@ -1104,6 +1217,10 @@ msgid "Background opacity"
 msgstr "Neprůhlednost pozadí"
 
 #: src/gloxi/gui/window.py
+msgid "Bad answer"
+msgstr "Špatná odpověď"
+
+#: src/gloxi/gui/window.py
 msgid "Choose a folder for Gloxi"
 msgstr "Vyberte složku pro Gloxi"
 
@@ -1158,6 +1275,10 @@ msgstr "S čím pomoci?"
 #: src/gloxi/gui/window.py
 msgid "It starts the next time Sandro starts."
 msgstr "Spustí se při příštím spuštění služby Sandro."
+
+#: src/gloxi/gui/window.py
+msgid "Keep my last answer as a bad answer (nothing is sent)"
+msgstr "Uchovat moji poslední odpověď jako špatnou (nic se neodesílá)"
 
 #: src/gloxi/gui/window.py
 msgid "Listening… press again to finish (Esc to cancel)"
@@ -1325,6 +1446,10 @@ msgstr "Dřívější zprávy půjdou do cloudu s další zprávou."
 #: src/gloxi/gui/window.py
 msgid "The last lines of the chat and the input"
 msgstr "Poslední řádky konverzace a pole pro psaní"
+
+#: src/gloxi/gui/window.py
+msgid "The owl is waking up… about half a minute more"
+msgstr "Sova se probouzí… ještě půl minuty 🦉"
 
 #: src/gloxi/gui/window.py
 msgid "Translucent"
@@ -1961,3 +2086,18 @@ msgstr "{name}: připojeno"
 #, python-brace-format
 msgid "{name}: not connected"
 msgstr "{name}: nepřipojeno"
+
+#: src/gloxi/where.py
+#, python-brace-format
+msgid "Cloud: {host}, masked"
+msgstr "Cloud: {host}, maskováno"
+
+#: src/gloxi/where.py
+#, python-brace-format
+msgid "Cloud: {host}, not masked"
+msgstr "Cloud: {host}, nemaskováno"
+
+#: src/gloxi/where.py
+#, python-brace-format
+msgid "Local model on {host}"
+msgstr "Místní model na {host}"

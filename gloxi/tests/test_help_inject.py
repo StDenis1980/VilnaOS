@@ -133,3 +133,29 @@ def test_a_plain_english_or_spanish_order_gets_no_help_block(monkeypatch):
         "Увімкни темну тему",
     ):
         assert "<help/>" in chat.extras(question, help_mode="inline"), question
+
+
+def test_a_question_about_sandro_gets_the_help_in_english_and_spanish():
+    # KLX 10.12: "What is Sandro?" scored 3.3-3.8, under NAMED_SCORE, so no help and a vague answer.
+    for question, lang in (("What is Sandro?", "en"), ("¿Qué es Sandro?", "es")):
+        found = help_inject.for_message(question, lang)
+        assert found and "Sandro" in found, question
+
+
+def test_capability_question_gets_the_capabilities_section_in_its_language() -> None:
+    for text, lang in (
+        ("Що ти вмієш?", "uk"),
+        ("What can you do?", "en"),
+        ("¿Qué sabes hacer?", "es"),
+        ("Що ти можеш", "uk"),
+    ):
+        hits = help_inject.passages(text, lang)
+        assert hits, text
+        assert hits[0].lang == lang
+        assert "Gloxi" in hits[0].heading
+
+
+def test_capability_section_is_not_added_to_orders() -> None:
+    assert help_inject.passages("Turn on dark mode", "en")[0].heading != ""
+    assert not help_inject.is_capability_question("Turn on dark mode")
+    assert not help_inject.is_capability_question("Створи теку Звіти")

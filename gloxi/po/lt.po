@@ -317,6 +317,97 @@ msgstr ""
 msgid "{size} does not fit. Choose a larger amount."
 msgstr "{size} netelpa. Pasirinkite didesnį dydį."
 
+#: src/gloxi/bad_answer.py
+msgid "All right, nothing was saved or sent."
+msgstr "Gerai, nieko neišsaugota ir neišsiųsta."
+
+#: src/gloxi/bad_answer.py
+msgid "Anything to add, for example what the right answer is? (Enter to skip)"
+msgstr "Ar norite kažką pridėti, pavyzdžiui, koks teisingas atsakymas? (Enter – praleisti)"
+
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py src/gloxi/gui/window.py
+msgid "Cancel"
+msgstr "Atšaukti"
+
+#: src/gloxi/bad_answer.py
+msgid "Gloxi's answer:"
+msgstr "Gloxi atsakymas:"
+
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py
+#, python-brace-format
+msgid "Hidden before showing it here: {what}."
+msgstr "Paslėpta prieš rodant čia: {what}."
+
+#: src/gloxi/bad_answer.py
+msgid "I could not save the file, so nothing was kept."
+msgstr "Nepavyko išsaugoti failo, todėl nieko neišsaugota."
+
+#: src/gloxi/bad_answer.py
+msgid "It answered in the wrong language"
+msgstr "Atsakė netinkama kalba"
+
+#: src/gloxi/bad_answer.py
+msgid "It did not do what I asked"
+msgstr "Nepadarė to, ko prašiau"
+
+#: src/gloxi/bad_answer.py
+msgid "It made something up"
+msgstr "Kažką išsigalvojo"
+
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py
+msgid "Never mind"
+msgstr "Nesvarbu"
+
+#: src/gloxi/bad_answer.py
+msgid "Nothing has been sent and nothing is saved yet. If you save it, it stays in a file on this computer that you can read and delete; you decide whether to hand it to us. Please check that no personal data is left in it."
+msgstr "Nieko neišsiųsta ir kol kas nieko neišsaugota. Jei išsaugosite, įrašas liks faile šiame kompiuteryje, kurį galite perskaityti ir ištrinti; ar mums jį perduoti, nusprendžiate jūs. Patikrinkite, ar jame neliko asmens duomenų."
+
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py
+msgid "Please answer 1 or 2."
+msgstr "Atsakykite 1 arba 2."
+
+#: src/gloxi/bad_answer.py
+#, python-brace-format
+msgid "Please answer with a number from 1 to {n}."
+msgstr "Atsakykite skaičiumi nuo 1 iki {n}."
+
+#: src/gloxi/bad_answer.py
+msgid "Save it on this computer"
+msgstr "Išsaugoti šiame kompiuteryje"
+
+#: src/gloxi/bad_answer.py
+#, python-brace-format
+msgid "Saved on this computer only: {path}. Nothing was sent. Thank you! If you want to share it, attach the file to an e-mail to {address}. It is your choice."
+msgstr "Išsaugota tik šiame kompiuteryje: {path}. Nieko neišsiųsta. Ačiū! Jei norite pasidalyti, pridėkite failą prie el. laiško adresu {address}. Tai jūsų sprendimas."
+
+#: src/gloxi/bad_answer.py
+msgid "Something else"
+msgstr "Kas nors kita"
+
+#: src/gloxi/bad_answer.py
+msgid "Sorry about that. What was wrong with my last answer?"
+msgstr "Atsiprašau. Kas buvo ne taip mano paskutiniame atsakyme?"
+
+#: src/gloxi/bad_answer.py
+msgid "The answer was wrong"
+msgstr "Atsakymas buvo klaidingas"
+
+#: src/gloxi/bad_answer.py
+msgid "There is no answer of mine to report yet."
+msgstr "Mano atsakymo, apie kurį būtų galima pranešti, dar nėra."
+
+#: src/gloxi/bad_answer.py
+msgid "What was wrong:"
+msgstr "Kas buvo ne taip:"
+
+#: src/gloxi/bad_answer.py
+msgid "Your note:"
+msgstr "Jūsų pastaba:"
+
+#: src/gloxi/bad_answer.py
+msgid "Your question:"
+msgstr "Jūsų klausimas:"
+
 #: src/gloxi/check.py
 msgid "Could not read the memory size; the local model may still work."
 msgstr "Nepavyko nuskaityti atminties dydžio; vietinis modelis vis tiek gali veikti."
@@ -426,8 +517,17 @@ msgstr ""
 
 #: src/gloxi/cli.py
 #, python-brace-format
+msgid "Key for {name} (shown only now; Gloxi keeps only its hash):"
+msgstr "Raktas programai {name} (rodomas tik dabar; Gloxi saugo tik jo maišą):"
+
+#: src/gloxi/cli.py
+#, python-brace-format
 msgid "No language model answers at {url}, and Gloxi cannot start one here: it will not be able to answer."
 msgstr "Adresu {url} neatsako joks kalbos modelis, o Gloxi čia jo paleisti negali: atsakyti negalės."
+
+#: src/gloxi/cli.py
+msgid "No program has a key yet. Make one: gloxi apps add \"VS Code\""
+msgstr "Dar nė viena programa neturi rakto. Sukurkite jį: gloxi apps add \"VS Code\""
 
 #: src/gloxi/cli.py
 msgid "Not downloaded. Gloxi will ask again next time."
@@ -510,8 +610,17 @@ msgid "for say: what to read aloud"
 msgstr "say: ką perskaityti balsu"
 
 #: src/gloxi/cli.py
+#, python-brace-format
+msgid "gloxi apps {action}: name the program"
+msgstr "gloxi apps {action}: nurodykite programą"
+
+#: src/gloxi/cli.py
 msgid "interactive chat (default)"
 msgstr "pokalbis (numatytasis)"
+
+#: src/gloxi/cli.py
+msgid "keys of programs, such as code editors, that may use Gloxi"
+msgstr "programų, pavyzdžiui, kodo redaktorių, kurioms leidžiama naudotis Gloxi, raktai"
 
 #: src/gloxi/cli.py
 msgid "language code (uk, en, es, pl, de, fr, it, ro, cs, lt)"
@@ -534,12 +643,35 @@ msgid "start gloxid at login so it is ready (Vilna)"
 msgstr "paleisti gloxid prisijungus, kad būtų pasiruošęs (Vilna)"
 
 #: src/gloxi/cli.py
+msgid "the program, for example VS Code"
+msgstr "programa, pavyzdžiui, VS Code"
+
+#: src/gloxi/cli.py
 msgid "where messages go (default: auto)"
 msgstr "kur keliauja žinutės (numatytasis: auto)"
 
 #: src/gloxi/cli.py
 msgid "will this computer run the local model well?"
 msgstr "ar šis kompiuteris gerai paleis vietinį modelį?"
+
+#: src/gloxi/cli.py
+#, python-brace-format
+msgid "{name} can no longer use Gloxi."
+msgstr "{name} nebegali naudotis Gloxi."
+
+#: src/gloxi/cli.py
+#, python-brace-format
+msgid "{name} has no key."
+msgstr "{name} neturi rakto."
+
+#: src/gloxi/config.py
+msgid "[apps] fim_url must be a server on this computer"
+msgstr "[apps] fim_url turi būti serveris šiame kompiuteryje"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "[apps] port must be a number from 1024 to 65535, got {value}"
+msgstr "[apps] port turi būti skaičius nuo 1024 iki 65535, o ne {value}"
 
 #: src/gloxi/config.py
 msgid "[cloud] needs a model name"
@@ -671,6 +803,10 @@ msgid "Qwen (Alibaba Cloud) on Hugging Face"
 msgstr "Qwen (Alibaba Cloud) per Hugging Face"
 
 #: src/gloxi/engine.py
+msgid "ggml-org (llama.cpp) on Hugging Face"
+msgstr "ggml-org (llama.cpp) per Hugging Face"
+
+#: src/gloxi/engine.py
 msgid "the model"
 msgstr "modelis"
 
@@ -696,10 +832,6 @@ msgstr "Apie šį kompiuterį:"
 msgid "All right, nothing was sent."
 msgstr "Gerai, nieko neišsiųsta."
 
-#: src/gloxi/feedback.py src/gloxi/gui/window.py
-msgid "Cancel"
-msgstr "Atšaukti"
-
 #: src/gloxi/feedback.py
 msgid "Crash report:"
 msgstr "Strigties ataskaita:"
@@ -713,17 +845,8 @@ msgid "Gloxi stopped with an error recently. Add that crash report?"
 msgstr "Gloxi neseniai sustojo dėl klaidos. Pridėti tą strigties ataskaitą?"
 
 #: src/gloxi/feedback.py
-#, python-brace-format
-msgid "Hidden before showing it here: {what}."
-msgstr "Paslėpta prieš rodant čia: {what}."
-
-#: src/gloxi/feedback.py
 msgid "May I add what this computer is (system, processor, memory, graphics, models), as gloxi check shows it? Nothing personal."
 msgstr "Ar galiu pridėti, koks tai kompiuteris (sistema, procesorius, atmintis, grafika, modeliai), kaip rodo gloxi check? Nieko asmeniško."
-
-#: src/gloxi/feedback.py
-msgid "Never mind"
-msgstr "Nesvarbu"
 
 #: src/gloxi/feedback.py
 msgid "Open the form"
@@ -733,10 +856,6 @@ msgstr "Atverti formą"
 #, python-brace-format
 msgid "Opening the form in your browser. Thank you! If it does not open: {url}"
 msgstr "Forma atveriama naršyklėje. Ačiū! Jei ji neatsidaro: {url}"
-
-#: src/gloxi/feedback.py
-msgid "Please answer 1 or 2."
-msgstr "Atsakykite 1 arba 2."
 
 #: src/gloxi/feedback.py
 msgid "Please answer 1, 2 or 3."
@@ -928,16 +1047,6 @@ msgstr "Debesis įjungtas, maskavimas išjungtas: žinutės NĖRA maskuojamos"
 msgid "Cloud on, private data is masked"
 msgstr "Debesis įjungtas, privatūs duomenys maskuojami"
 
-#: src/gloxi/gui/controller.py
-#, python-brace-format
-msgid "Cloud: {host}, masked"
-msgstr "Debesis: {host}, maskuota"
-
-#: src/gloxi/gui/controller.py
-#, python-brace-format
-msgid "Cloud: {host}, not masked"
-msgstr "Debesis: {host}, nemaskuota"
-
 #: src/gloxi/gui/controller.py src/gloxi/gui/remote.py
 msgid "Gloxi"
 msgstr "Gloxi"
@@ -955,6 +1064,10 @@ msgid "Gloxi, backups"
 msgstr "Gloxi, atsarginės kopijos"
 
 #: src/gloxi/gui/controller.py
+msgid "Gloxi, bad answer"
+msgstr "Gloxi, blogas atsakymas"
+
+#: src/gloxi/gui/controller.py
 msgid "Gloxi, feedback"
 msgstr "Gloxi, atsiliepimas"
 
@@ -966,7 +1079,7 @@ msgstr "Vietinis"
 msgid "Not downloaded. Without the language model Gloxi cannot answer. It will ask again next time."
 msgstr "Neatsisiųsta. Be kalbos modelio „Gloxi“ negali atsakyti. Kitą kartą jis paklaus vėl."
 
-#: src/gloxi/gui/controller.py src/gloxi/gui/remote.py src/gloxi/gui/switcher.py
+#: src/gloxi/gui/controller.py src/gloxi/gui/remote.py src/gloxi/gui/switcher.py src/gloxi/where.py
 msgid "On this computer"
 msgstr "Šiame kompiuteryje"
 
@@ -1104,6 +1217,10 @@ msgid "Background opacity"
 msgstr "Fono neskaidrumas"
 
 #: src/gloxi/gui/window.py
+msgid "Bad answer"
+msgstr "Blogas atsakymas"
+
+#: src/gloxi/gui/window.py
 msgid "Choose a folder for Gloxi"
 msgstr "Pasirinkite aplanką Gloxi"
 
@@ -1158,6 +1275,10 @@ msgstr "Kuo galiu padėti?"
 #: src/gloxi/gui/window.py
 msgid "It starts the next time Sandro starts."
 msgstr "Ji pasileis, kai kitą kartą pasileis Sandro."
+
+#: src/gloxi/gui/window.py
+msgid "Keep my last answer as a bad answer (nothing is sent)"
+msgstr "Išsaugoti mano paskutinį atsakymą kaip blogą (nieko nesiunčiama)"
 
 #: src/gloxi/gui/window.py
 msgid "Listening… press again to finish (Esc to cancel)"
@@ -1325,6 +1446,10 @@ msgstr "Ankstesnės žinutės keliaus į debesį kartu su kita."
 #: src/gloxi/gui/window.py
 msgid "The last lines of the chat and the input"
 msgstr "Paskutinės pokalbio eilutės ir įvesties laukas"
+
+#: src/gloxi/gui/window.py
+msgid "The owl is waking up… about half a minute more"
+msgstr "Pelėda bunda… dar pusė minutės 🦉"
 
 #: src/gloxi/gui/window.py
 msgid "Translucent"
@@ -1961,3 +2086,18 @@ msgstr "{name}: prijungtas"
 #, python-brace-format
 msgid "{name}: not connected"
 msgstr "{name}: neprijungtas"
+
+#: src/gloxi/where.py
+#, python-brace-format
+msgid "Cloud: {host}, masked"
+msgstr "Debesis: {host}, maskuota"
+
+#: src/gloxi/where.py
+#, python-brace-format
+msgid "Cloud: {host}, not masked"
+msgstr "Debesis: {host}, nemaskuota"
+
+#: src/gloxi/where.py
+#, python-brace-format
+msgid "Local model on {host}"
+msgstr "Vietinis modelis: {host}"

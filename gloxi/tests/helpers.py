@@ -54,3 +54,26 @@ IN_CHECKOUT = (REPO / "sandro" / "src" / "sandro" / "manifests").is_dir() and (
 needs_checkout = pytest.mark.skipif(
     not IN_CHECKOUT, reason="needs the whole VilnaOS checkout, not gloxi alone"
 )
+
+
+class FakeKeys:
+    """A key store that keeps the key in memory, like the keyring would."""
+
+    def __init__(self, key: bytes | None = None, *, broken: bool = False) -> None:
+        self.key = key
+        self.broken = broken
+
+    def get(self) -> bytes | None:
+        from gloxi.memory_vault import VaultError
+
+        if self.broken:
+            raise VaultError("nokeystore")
+        return self.key
+
+    def create(self) -> bytes:
+        from gloxi.memory_vault import VaultError
+
+        if self.broken:
+            raise VaultError("nokeystore")
+        self.key = bytes(range(32))
+        return self.key

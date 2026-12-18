@@ -187,3 +187,43 @@ def test_objects_already_on_the_public_address_are_not_sent_again(tool, repo):
     assert not any("/objects/" in u for u in sent)
     assert sent[-1].endswith("repo/summary")
     assert n == len(sent)
+
+
+def test_uploads_run_side_by_side_but_the_summary_is_last_and_a_failure_stops_it(tool, repo):
+    import threading
+
+    for i in range(20):
+        path = repo / f"repo/objects/{i:02d}/o.filez"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b"x")
+    threads, sent = set(), []
+
+    def send(request):
+        threads.add(threading.get_ident())
+        sent.append(request.full_url)
+        return 201
+
+    tool.upload(repo, "z", "storage.bunnycdn.com", "p", send=send, workers=4, log=lambda m: None)
+    assert sent[-1].endswith("repo/summary") and sent[-2].endswith("repo/summary.sig")
+    last_object = max(i for i, u in enumerate(sent) if "/objects/" in u)
+    first_other = min(i for i, u in enumerate(sent) if "/refs/" in u or u.endswith("/config"))
+    assert last_object < first_other  # objects are all there before the refs
+
+    seen = []
+
+    def failing(request):
+        seen.append(request.full_url)
+        return 500 if "/objects/05/" in request.full_url else 201
+
+    with pytest.raises(tool.UploadError):
+        tool.upload(
+            repo,
+            "z",
+            "storage.bunnycdn.com",
+            "p",
+            send=failing,
+            workers=4,
+            sleep=lambda s: None,
+            log=lambda m: None,
+        )
+    assert not any(u.endswith("repo/summary") for u in seen)

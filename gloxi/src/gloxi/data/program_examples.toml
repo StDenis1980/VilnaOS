@@ -1451,6 +1451,23 @@ gl = ["Por que algo non funciona?", "Fallou algún servizo?", "Que se rompeu no 
 eu = ["Zergatik ez dabil zerbait?", "Zerbitzuren batek huts egin du?", "Zer hautsi da nire ordenagailuan?"]
 pt = ["Porque é que algo não funciona?", "Algum serviço falhou?", "O que se avariou no meu computador?"]
 
+['org.vilna.mcp.hardware'.operations.hardware_now]
+uk = ["Що зараз гальмує комп'ютер?", "Яка програма найбільше навантажує процесор?", "Що їсть мою пам'ять?"]
+en = ["What is slowing my computer down right now?", "Which program is using the processor the most?", "What is eating my memory?"]
+es = ["¿Qué está ralentizando mi ordenador ahora mismo?", "¿Qué programa consume más procesador?", "¿Qué se está comiendo mi memoria?"]
+pl = ["Co teraz spowalnia mój komputer?", "Który program najbardziej obciąża procesor?", "Co zjada moją pamięć?"]
+de = ["Was bremst meinen Computer gerade aus?", "Welches Programm belastet den Prozessor am meisten?", "Was frisst meinen Arbeitsspeicher?"]
+fr = ["Qu'est-ce qui ralentit mon ordinateur en ce moment ?", "Quel programme consomme le plus de processeur ?", "Qu'est-ce qui mange ma mémoire ?"]
+it = ["Cosa sta rallentando il mio computer adesso?", "Quale programma usa di più il processore?", "Cosa sta consumando la mia memoria?"]
+ro = ["Ce îmi încetinește acum calculatorul?", "Care program încarcă cel mai mult procesorul?", "Ce îmi ocupă memoria?"]
+cs = ["Co mi právě zpomaluje počítač?", "Který program nejvíc zatěžuje procesor?", "Co mi žere paměť?"]
+lt = ["Kas dabar lėtina mano kompiuterį?", "Kokia programa labiausiai apkrauna procesorių?", "Kas ryja mano atmintį?"]
+ca = ["Què alenteix ara el meu ordinador?", "Quin programa carrega més el processador?", "Què m'ocupa la memòria?"]
+"ca@valencia" = ["Què alenteix ara el meu ordinador?", "Quin programa carrega més el processador?", "Què m'ocupa la memòria?"]
+gl = ["Que está ralentizando agora o meu ordenador?", "Que programa consome máis procesador?", "Que me está ocupando a memoria?"]
+eu = ["Zerk moteltzen du orain nire ordenagailua?", "Zein programak kargatzen du gehien prozesadorea?", "Zerk betetzen du nire memoria?"]
+pt = ["O que está a abrandar o meu computador agora?", "Que programa usa mais o processador?", "O que está a ocupar a minha memória?"]
+
 ['org.vilna.mcp.reminders']
 
 ['org.vilna.mcp.reminders'.operations.set]

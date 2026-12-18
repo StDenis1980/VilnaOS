@@ -31,7 +31,11 @@ from gloxi import (
     netspeed,
     upgrade,
 )
+from gloxi import (
+    memory as memory_store,
+)
 from gloxi.backup_intro import BackupIntro, Turn, backup_intro
+from gloxi.bad_answer import BadAnswerTalk, last_exchange
 from gloxi.chat import Conversation
 from gloxi.config import (
     ROUTER_MODES,
@@ -285,7 +289,92 @@ def build_parser() -> argparse.ArgumentParser:
     voice.add_argument("action", choices=("status", "download", "say", "listen"))
     voice.add_argument("text", nargs="*", help=_("for say: what to read aloud"))
     voice.add_argument("--lang", help=_("language code (uk, en, es, pl, de, fr, it, ro, cs, lt)"))
+    apps = sub.add_parser(
+        "apps", help=_("keys of programs, such as code editors, that may use Gloxi")
+    )
+    apps.add_argument("action", choices=("list", "add", "revoke", "code-model"))
+    apps.add_argument("name", nargs="*", help=_("the program, for example VS Code"))
+    apps.add_argument(
+        "--yes", action="store_true", help="code-model: do not ask before downloading"
+    )
+    memory = sub.add_parser(
+        "memory", help="what Gloxi remembers about you: list, forget, clear, status"
+    )
+    memory.add_argument("action", choices=("list", "forget", "clear", "status"))
+    memory.add_argument("target", nargs="?", help="for forget: the fact number")
     return parser
+
+
+def _code_model(assume_yes: bool) -> int:
+    """The person asks for the code model for inline suggestions; say what it is, then fetch."""
+    from gloxi.check import free_space
+    from gloxi.engine import CODE_MODEL, EngineError, download, human_size, models_dir, verified
+
+    folder = models_dir()
+    if verified(CODE_MODEL, folder) is not None:
+        print(f"{CODE_MODEL.name} is already here: {folder}")
+        return 0
+    print(
+        f"Code model for inline suggestions: {CODE_MODEL.name}, {human_size(CODE_MODEL.size)}, "
+        f"from {_(CODE_MODEL.source)}, licence {CODE_MODEL.licence}. It will be kept in {folder}."
+    )
+    eta = netspeed.eta_for(folder, CODE_MODEL.size)
+    if eta:
+        print(eta)
+    free = free_space(folder)
+    if free is not None and free < CODE_MODEL.size * 1.1:
+        print(f"Not enough free space: {human_size(free)}.", file=sys.stderr)
+        return 1
+    if not assume_yes and (not sys.stdin.isatty() or input("Download it? [y/N] ").lower() != "y"):
+        return 1
+    try:
+        download(
+            CODE_MODEL,
+            folder,
+            progress=lambda done, total: print(
+                f"\r{human_size(done)} / {human_size(total)}", end="", file=sys.stderr
+            ),
+        )
+    except EngineError as exc:
+        print(f"\ngloxi: {exc}", file=sys.stderr)
+        return 1
+    print("\nDone. Gloxi starts it with [apps] enabled = true, the next time it starts.")
+    return 0
+
+
+def _apps(action: str, name: str, assume_yes: bool = False) -> int:
+    """``gloxi apps``: give a program its own key, list the programs, take a key back."""
+    from gloxi.appkeys import AppKeyError, KeyStore
+
+    if action == "code-model":
+        return _code_model(assume_yes)
+    store = KeyStore()
+    try:
+        if action == "list":
+            keys = store.load()
+            if not keys:
+                print(_('No program has a key yet. Make one: gloxi apps add "VS Code"'))
+            for key in keys:
+                print(f"{key.name}\t{key.created}")
+            return 0
+        if not name:
+            print(_("gloxi apps {action}: name the program").format(action=action), file=sys.stderr)
+            return 2
+        if action == "add":
+            key = store.add(name)
+            print(
+                _("Key for {name} (shown only now; Gloxi keeps only its hash):").format(name=name)
+            )
+            print(key)
+            return 0
+        if store.revoke(name):
+            print(_("{name} can no longer use Gloxi.").format(name=name))
+            return 0
+        print(_("{name} has no key.").format(name=name), file=sys.stderr)
+        return 1
+    except AppKeyError as exc:
+        print(f"gloxi: {exc}", file=sys.stderr)
+        return 1
 
 
 def split_command(text: str) -> tuple[Target | None, str]:
@@ -342,8 +431,13 @@ def repl(
     feedback: FeedbackTalk | None = None,
     open_url: Callable[[str], object] = webbrowser.open,
     vpn: VpnIntro | None = None,
+    bad_answer: BadAnswerTalk | None = None,
 ) -> int:
     feedback = feedback or FeedbackTalk()
+    bad_answer = bad_answer or BadAnswerTalk(
+        last=lambda: last_exchange(conversation.history),
+        where=lambda: conversation.last_route.target if conversation.last_route else "local",
+    )
     print(f"Gloxi {__version__}. {_(HELP)}", file=out)
     # Gloxi's first words in a conversation: it is an AI (ADR 0033).
     print(ai_notice.notice(), file=out)
@@ -399,6 +493,9 @@ def repl(
             first = text.removeprefix("/feedback") if text.startswith("/feedback") else ""
             run_feedback(feedback, feedback.start(first), read, out, open_url)
             continue
+        if text in ("/badanswer", "/bad"):
+            run_bad_answer(bad_answer, bad_answer.start(), read, out)
+            continue
         force, text = split_command(text)
         if not text:
             print(_(HELP), file=out)
@@ -407,6 +504,22 @@ def repl(
             _answer(conversation, text, out, force=force)
         except KeyboardInterrupt:
             print("\n" + _("(interrupted)"), file=out)
+
+
+def run_bad_answer(
+    talk: BadAnswerTalk, turn: Turn, read: Callable[[str], str], out: TextIO
+) -> None:
+    """``/badanswer`` in the terminal; Ctrl+D or /cancel leaves it."""
+    while True:
+        print(f"\nGloxi: {turn.render()}", file=out)
+        if turn.done:
+            break
+        try:
+            text = read("> ").strip()
+        except (EOFError, KeyboardInterrupt):
+            text = "/cancel"
+        turn = talk.cancel() if text == "/cancel" else talk.answer(text)
+    print(file=out)
 
 
 def run_feedback(
@@ -557,6 +670,10 @@ def main(argv: list[str] | None = None) -> int:
         from gloxi.voice import cli as voice_cli
 
         return voice_cli.main(args.action, args.text, args.lang)
+    if args.command == "memory":
+        return memory_store.cli_main(args.action, args.target)
+    if args.command == "apps":
+        return _apps(args.action, " ".join(args.name), args.yes)
     try:
         settings = _settings(args)
     except ConfigError as exc:
@@ -603,6 +720,8 @@ def main(argv: list[str] | None = None) -> int:
             morning_digest=settings.tools_morning_digest,
             two_stage_pick=settings.tools_two_stage_pick,
             why_flow=settings.tools_why_flow,
+            memory=memory_store.from_settings(settings),
+            recipes=settings.tools_recipes,
             action_log=settings.tools_action_log,
             say_denial=True,
             live_data=settings.chat_live_data,

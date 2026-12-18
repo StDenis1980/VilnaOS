@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+[Unit]
+Description=Shabbat gate between Uptime Kuma and ntfy (tools/quiet_gate.py)
+After=network-online.target vilna-ntfy.service
+# Stays off until the token is in the config (README.md), then: systemctl restart vilna-gate
+ConditionFileNotEmpty=/etc/vilna-monitoring/gate.conf
+
+[Service]
+ExecStart=/usr/bin/python3 /opt/VilnaOS/tools/quiet_gate.py serve
+Restart=always
+RestartSec=10
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/var/lib/vilna-monitoring
+
+[Install]
+WantedBy=multi-user.target

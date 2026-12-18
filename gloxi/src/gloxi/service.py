@@ -34,6 +34,7 @@ from pathlib import Path
 from typing import Any
 
 from gloxi import __version__, ai_notice, lang_hint
+from gloxi import memory as memory_store
 from gloxi.vpn_intro import CHOSEN
 
 # 2: hello takes "client": "panel" (the Shell's side panel beside the window).
@@ -185,6 +186,9 @@ class EventView:
 
     def mark_answer(self, mark: dict) -> None:
         self._event("answer_mark", mark=mark)
+
+    def mark_place(self, place: str) -> None:
+        self._event("answer_place", place=place)
 
     def append_answer(self, piece: str) -> None:
         self._event("append_answer", piece=piece)
@@ -564,6 +568,8 @@ def build_controller(view: EventView, owner_uid: int | None = None):
         morning_digest=settings.tools_morning_digest,
         two_stage_pick=settings.tools_two_stage_pick,
         why_flow=settings.tools_why_flow,
+        memory=memory_store.from_settings(settings),
+        recipes=settings.tools_recipes,
         action_log=settings.tools_action_log,
         live_data=settings.chat_live_data,
         network_live_data=settings.network_live_data,

@@ -109,6 +109,21 @@
   font-size: 9pt;
 }
 
+/* Where an answer is thought: the caption says it in words, colour only helps. */
+.vilna-gloxi-caption.where-local,
+.vilna-gloxi-caption.where-masked,
+.vilna-gloxi-caption.where-cloud {
+  font-weight: bold;
+}
+
+.vilna-gloxi-caption.where-local { color: #1a6b3f; }
+.vilna-gloxi-caption.where-masked { color: #8a5300; }
+.vilna-gloxi-caption.where-cloud { color: #b3202f; }
+
+.vilna-dark .vilna-gloxi-caption.where-local { color: #5fd696; }
+.vilna-dark .vilna-gloxi-caption.where-masked { color: #ffc56b; }
+.vilna-dark .vilna-gloxi-caption.where-cloud { color: #ff8a8f; }
+
 .vilna-gloxi-caption.warning {
   color: #8a5300; /* 6.2:1 on cream */
 }
@@ -695,5 +710,25 @@
 }
 
 .vilna-dark .vilna-hw-attention-ask {
+  color: #8db4ff;
+}
+
+.vilna-hw-open {
+  padding: 0 4px;
+  border-radius: 6px;
+  font-size: 8.5pt;
+  font-weight: bold;
+}
+
+.vilna-hw-open:focus,
+.vilna-hw-open:hover {
+  text-decoration: underline;
+}
+
+.vilna-light .vilna-hw-open {
+  color: #2d6bff;
+}
+
+.vilna-dark .vilna-hw-open {
   color: #8db4ff;
 }

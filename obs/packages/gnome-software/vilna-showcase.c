@@ -11,6 +11,7 @@
 #include <json-glib/json-glib.h>
 
 #include "vilna-showcase.h"
+#include "vilna-privacy.h"
 
 #define VILNA_SHOWCASE_MAX 5
 #define VILNA_SHOWCASE_COVERS "/usr/share/vilna-store/covers"
@@ -160,6 +161,36 @@ vilna_showcase_ids (const gchar *page_id)
 	return (gchar **) g_ptr_array_free (g_steal_pointer (&ids), FALSE);
 }
 
+/* The appstream plugin sets the summary of an app at the same, highest,
+ * quality as the headline and may do it after the slot was applied (a later
+ * refine), which put the English summary of the Flatpak back on the banner
+ * (issue #574). So the headline is kept on the app and put back whenever
+ * the summary stops being it. Setting the same text again changes nothing,
+ * so the handler does not loop. */
+#define VILNA_HEADLINE_KEY "vilna-showcase-headline"
+
+static void
+vilna_showcase_summary_changed (GsApp *app, GParamSpec *pspec, gpointer user_data)
+{
+	const gchar *headline = g_object_get_data (G_OBJECT (app), VILNA_HEADLINE_KEY);
+
+	if (headline != NULL && g_strcmp0 (gs_app_get_summary (app), headline) != 0)
+		gs_app_set_summary (app, GS_APP_QUALITY_HIGHEST, headline);
+}
+
+static void
+vilna_showcase_keep_headline (GsApp *app, const gchar *headline)
+{
+	gboolean watched = g_object_get_data (G_OBJECT (app), "vilna-showcase-watched") != NULL;
+
+	g_object_set_data_full (G_OBJECT (app), VILNA_HEADLINE_KEY, g_strdup (headline), g_free);
+	gs_app_set_summary (app, GS_APP_QUALITY_HIGHEST, headline);
+	if (!watched) {
+		g_object_set_data (G_OBJECT (app), "vilna-showcase-watched", GINT_TO_POINTER (1));
+		g_signal_connect (app, "notify::summary", G_CALLBACK (vilna_showcase_summary_changed), NULL);
+	}
+}
+
 GsAppList *
 vilna_showcase_pick (GsAppList *apps, const gchar *page_id, VilnaShowcaseFilter filter, gpointer user_data)
 {
@@ -187,7 +218,7 @@ vilna_showcase_pick (GsAppList *apps, const gchar *page_id, VilnaShowcaseFilter 
 			    gs_app_list_lookup (result, gs_app_get_unique_id (app)) != NULL)
 				break;
 			if (headline != NULL)
-				gs_app_set_summary (app, GS_APP_QUALITY_HIGHEST, headline);
+				vilna_showcase_keep_headline (app, headline);
 			vilna_showcase_set_cover (app, page_id);
 			gs_app_list_add (result, app);
 			break;
@@ -207,6 +238,7 @@ static const struct {
 	{ "verified-author", "Перевірений автор", "Verified author" },
 	{ "offline", "Працює без інтернету", "Works offline" },
 	{ "unofficial", "Неофіційна збірка", "Unofficial build" },
+	{ "nonfree", "Невільна програма", "Non-free software" },
 	{ "from-author", "Від автора", "From the author" },
 };
 
@@ -334,7 +366,7 @@ vilna_showcase_about (GsApp *app)
 				continue;
 			mark = vilna_about_label (word, "vilna-trust");
 			/* A warning, not praise: told apart by its border too. */
-			if (g_strcmp0 (id, "unofficial") == 0)
+			if (g_strcmp0 (id, "unofficial") == 0 || g_strcmp0 (id, "nonfree") == 0)
 				gtk_widget_add_css_class (mark, "vilna-trust-warning");
 			adw_wrap_box_append (ADW_WRAP_BOX (marks), mark);
 		}
@@ -348,5 +380,60 @@ vilna_showcase_about (GsApp *app)
 		gtk_widget_set_margin_top (from, 12);
 		gtk_box_append (GTK_BOX (box), from);
 	}
+	return box;
+}
+
+/* The privacy marks of the app page (ADR 0037 point 12): what the app is
+ * allowed to do, in plain words, from the permissions of its Flatpak. */
+GtkWidget *
+vilna_showcase_privacy (GsApp *app)
+{
+	g_autoptr(GsAppPermissions) permissions = NULL;
+	g_autoptr(GPtrArray) rules = NULL;
+	const gchar * const *langs = g_get_language_names ();
+	const gchar *lang = "en";
+	GtkWidget *box, *marks;
+
+	if (gs_app_get_bundle_kind (app) != AS_BUNDLE_KIND_FLATPAK)
+		return NULL;
+	/* No permissions loaded is not "no permission": say nothing then. */
+	permissions = gs_app_dup_permissions (app);
+	if (permissions == NULL)
+		return NULL;
+	for (guint i = 0; langs[i] != NULL; i++) {
+		if (g_str_has_prefix (langs[i], "uk")) {
+			lang = "uk";
+			break;
+		}
+		if (g_str_has_prefix (langs[i], "en"))
+			break;
+	}
+	rules = vilna_privacy_rules_for (gs_app_permissions_get_flags (permissions));
+
+	box = gtk_box_new (GTK_ORIENTATION_VERTICAL, 6);
+	gtk_widget_set_margin_top (box, 6);
+	gtk_box_append (GTK_BOX (box), vilna_about_label (g_strcmp0 (lang, "uk") == 0 ?
+							 "Що програма може" : "What the app can do",
+							 "heading"));
+	marks = adw_wrap_box_new ();
+	adw_wrap_box_set_child_spacing (ADW_WRAP_BOX (marks), 6);
+	adw_wrap_box_set_line_spacing (ADW_WRAP_BOX (marks), 6);
+	for (guint i = 0; i < rules->len; i++) {
+		const VilnaPrivacyRule *rule = g_ptr_array_index (rules, i);
+		const gchar *words = vilna_privacy_rule_text (rule, lang);
+		g_autofree gchar *text = NULL;
+		GtkWidget *mark;
+
+		/* A warning is told by a word and a dashed border, not by colour. */
+		if (rule->level == VILNA_PRIVACY_WARNING)
+			text = g_strdup_printf ("%s %s", g_strcmp0 (lang, "uk") == 0 ? "Увага:" : "Warning:", words);
+		else
+			text = g_strdup (words);
+		mark = vilna_about_label (text, "vilna-trust");
+		if (rule->level == VILNA_PRIVACY_WARNING)
+			gtk_widget_add_css_class (mark, "vilna-trust-warning");
+		adw_wrap_box_append (ADW_WRAP_BOX (marks), mark);
+	}
+	gtk_box_append (GTK_BOX (box), marks);
 	return box;
 }

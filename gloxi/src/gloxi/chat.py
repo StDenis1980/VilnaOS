@@ -21,10 +21,15 @@ from gloxi import (
     mail_flow,
     morning_digest,
     net_live,
+    recipes,
     refusals,
+    secretary,
     tidy_flow,
     twostage,
     why_flow,
+)
+from gloxi import (
+    memory as memory_store,
 )
 from gloxi.actionlog import ActionLog
 from gloxi.llm import Message, ModelError, ToolCall
@@ -161,9 +166,27 @@ def is_plain_order(text: str, lang: str | None) -> bool:
     """
     if lang not in (None, "en", "es"):
         return False
+    if help_inject.is_capability_question(text):
+        return False
     if "?" in text or "\u00bf" in text or help_inject.names_vilna(text):
         return False
     return not is_howto(text)
+
+
+# A message about code: pasted code or error output, or a named programming language.
+# The Vilna help block came with 10 of the 24 code tasks (iapc 14.12), with "do not do
+# it yourself" for the "why" ones, and Ministral 3 14B then gave no fixed function.
+_CODE_REQUEST = re.compile(
+    r"```|Traceback \(most recent call last\)|\b(?:python\w*|javascript|typescript)\b",
+    re.IGNORECASE,
+)
+
+
+def is_code_request(text: str) -> bool:
+    """A message about code that does not name Vilna or Gloxi: it gets no Vilna help."""
+    if help_inject.names_vilna(lang_hint.prose(text)):
+        return False
+    return bool(_CODE_REQUEST.search(text) or lang_hint.ERROR_NAME.search(text))
 
 
 def is_howto(text: str) -> bool:
@@ -192,9 +215,11 @@ def extras(
         # after a function result in English (Build14.6).
         return f"\n\n{UKRAINIAN_HINT}" if is_ukrainian(text) else ""
     added: list[str] = []
-    guessed = helpdocs.guess_language(text) if text else None
+    guessed = helpdocs.guess_language(lang_hint.prose(text)) if text else None
     lang = lang_hint.choose(guessed, ui_lang)
-    if help_mode == "inline" and not (is_polite_request(text) or is_plain_order(text, lang)):
+    if help_mode == "inline" and not (
+        is_polite_request(text) or is_plain_order(text, lang) or is_code_request(text)
+    ):
         found = help_inject.for_message(text, lang)
         if found:
             added.append(found + (HELP_NOTE if is_howto(text) else HELP_NOTE_ACT))
@@ -225,13 +250,17 @@ class Conversation:
         morning_digest: bool = False,
         two_stage_pick: bool = False,
         why_flow: bool = False,
+        recipes: bool = False,
         action_log: bool = False,
         say_denial: bool = False,
         context_budget: bool | None = None,
         ctx_size: int | None = None,
         answer_reserve: int | None = None,
+        memory: memory_store.Memory | None = None,
     ) -> None:
         self.router = router
+        # What the person asked Gloxi to remember (ADR 0040); None when it is off.
+        self.memory = memory
         self.live_data = live_data
         self.network_live_data = network_live_data
         # The kind of live data the last message asked for (live_data.py).
@@ -249,6 +278,9 @@ class Conversation:
         self.two_stage_pick = two_stage_pick
         # [tools] why_flow: "why does it not work" from fixed steps (off until measured).
         self.why_flow = why_flow
+        # [tools] recipes: the secretary's frequent requests as fixed steps (gloxi.secretary).
+        self.recipes = recipes
+        self.secretary_state = secretary.State()
         # [tools] action_log: "what did you do" and "undo that" (off until measured).
         self.action_log = action_log
         # After a "no" in the Sandro window Gloxi says it in fixed words (the apps turn it on). The
@@ -295,15 +327,16 @@ class Conversation:
             return None
         return self.refusals.blocked(call.name, call.arguments, self.user_turn)
 
-    def system(self) -> str:
-        """The system prompt with today's date."""
-        return f"{self.system_prompt}\n\n{today_line(self.today())}"
+    def system(self, target: str = "local") -> str:
+        """The system prompt with today's date and, if the person allows it, their facts."""
+        base = f"{self.system_prompt}\n\n{today_line(self.today())}"
+        return memory_store.attach_to_system(base, self.memory, target)
 
     def messages(self, target: str = "local") -> list[Message]:
         # One turn is a user message and the assistant's answer.
         history = self.history[self.cloud_from :] if target == "cloud" else self.history
         tail = history[-2 * self.max_turns :]
-        return [{"role": "system", "content": self.system()}, *tail]
+        return [{"role": "system", "content": self.system(target)}, *tail]
 
     def hold_history_from_cloud(self) -> int:
         """Keep what was said so far on this computer; returns how many messages."""
@@ -379,6 +412,13 @@ class Conversation:
     def _ask(self, text: str, route: Route) -> Iterator[str]:
         self.last_route = route
         self.user_turn += 1
+        if self.memory is not None:
+            # "Remember that…", "forget…", "what do you remember?": answered here, never by the
+            # model, and kept out of the history, which may go to the cloud later.
+            outcome = self.memory.handle(text)
+            if outcome is not None:
+                yield outcome.message
+                return
         pending: Message = {"role": "user", "content": text}
         added = ""
         if route.target == "local":
@@ -390,7 +430,7 @@ class Conversation:
             # (measured 5.12, dialog step 2: 45 -> 73 failures). It goes again
             # when the person changes language: a Spanish question after a
             # Ukrainian one was answered in English (VM check 2026-12-10).
-            guessed = helpdocs.guess_language(text) if text else None
+            guessed = helpdocs.guess_language(lang_hint.prose(text)) if text else None
             switched = guessed is not None and guessed != self._last_language
             if guessed is not None:
                 self._last_language = guessed
@@ -450,13 +490,15 @@ class Conversation:
             names = net_live.definition_names(offered_now or [])
             hidden_names = net_live.definition_names(hidden_now)
             if wanted and not live_data.covered(wanted, names):
-                # No function can answer: fixed words, not a model's guess.
+                # No function can answer: fixed words, not a model's guess, in the
+                # language of the question (the interface may be another one).
+                said = lang_hint.choose(helpdocs.guess_language(text), self.ui_lang)
                 if net_live.should_say_disabled(
                     self.network_live_data, wanted, names, hidden_names
                 ):
-                    told = net_live.disabled_says()
+                    told = net_live.disabled_says(said)
                 else:
-                    told = live_data.says(wanted)
+                    told = live_data.says(wanted, said)
                 self.history.append(pending)
                 self.history.append({"role": "assistant", "content": told})
                 yield told
@@ -510,6 +552,37 @@ class Conversation:
         if tools and self.why_flow and why_flow.wants(tools, text):
             for piece in why_flow.WhyFlow(
                 tools, user_turn=self.user_turn, on_tool=self.on_tool, ui_lang=self.ui_lang
+            ).run(text):
+                parts.append(piece)
+                yield piece
+            self.history.append(pending)
+            self.history.append({"role": "assistant", "content": "".join(parts)})
+            return
+        if self.recipes:
+            self.secretary_state.next_turn()
+        if tools and self.recipes and recipes.wants(tools, text):
+            # Rollback, copy and install as fixed steps: the model only reads and writes.
+            for piece in recipes.RecipeEngine(
+                tools,
+                self.router.complete_local,
+                today=self.today(),
+                user_turn=self.user_turn,
+                on_tool=self.on_tool,
+            ).run(text):
+                parts.append(piece)
+                yield piece
+            self.history.append(pending)
+            self.history.append({"role": "assistant", "content": "".join(parts)})
+            return
+        if tools and self.recipes and secretary.wants(tools, text, self.secretary_state):
+            for piece in secretary.Secretary(
+                tools,
+                self.router.complete_local,
+                today=self.today(),
+                user_turn=self.user_turn,
+                state=self.secretary_state,
+                on_tool=self.on_tool,
+                ui_lang=self.ui_lang,
             ).run(text):
                 parts.append(piece)
                 yield piece

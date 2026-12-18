@@ -6,6 +6,12 @@ on:
     branches: [main]
   pull_request:
 
+# A new push to a pull request cancels that pull request's older run; runs on
+# main (and tags, and manual runs) are never cancelled, each has its own group.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 
@@ -59,6 +65,7 @@ jobs:
           python3 tools/test_indexnow.py
           python3 tools/test_watch.py
           python3 tools/test_egress_watch.py
+          python3 tools/test_quiet_gate.py
       - name: «Рекомендовано Vilna» follows ADR 0011 and 0012
         run: |
           python3 obs/packages/vilna-software-picks/build_picks.py --defaults image/packages.yaml check
@@ -67,10 +74,57 @@ jobs:
         run: |
           python3 obs/packages/vilna-store-content/build_store.py check
           python3 tools/test_store_content.py
+          python3 tools/check_store_picks.py
+          python3 tools/test_check_store_picks.py
+      - name: The hostile corpus for the agent bridge (ADR 0038, issue #517)
+        run: |
+          python3 tools/agent_hostile_corpus.py --check
+          python3 tools/test_agent_hostile_corpus.py
+          python3 tools/test_agent_hostile_replay.py
+          python3 tools/test_agent_client_config.py
+      - name: Agent profiles (ADR 0038) keep writes and forbidden actions away from agents
+        run: |
+          python3 tools/check_agent_profiles.py
+          python3 tools/test_check_agent_profiles.py
+      - name: Alpha go/no-go criteria, feedback triage and hardware reports (issues #502, #505, #506)
+        run: |
+          python3 tools/test_alpha_gonogo.py
+          python3 tools/test_feedback_triage.py
+          python3 tools/test_hw_report_aggregate.py
+      - name: Agent action log reader, Secure Boot report and Tinta format table (D178, D180, D182)
+        run: |
+          python3 tools/test_agent_action_log.py
+          python3 tools/test_tinta_compat_table.py
+          python3 tools/test_secureboot_report.py
+      - name: Translation review ledger and the MCP client matrix (D181, D183)
+        run: |
+          python3 tools/test_translation_review.py
+          python3 tools/test_mcp_matrix.py
+      - name: Store privacy labels, CRA reporting clock and secretary scenarios (D184, D185, D186)
+        run: |
+          python3 tools/test_privacy_labels.py
+          python3 tools/test_cra_clock.py
+          python3 tools/test_secretary_cases.py
+      - name: Organisation policy files, their schema, validator and merge (D174)
+        run: |
+          python3 tools/vilna_policy.py check tools/vilna_policy_example.toml
+          python3 tools/test_vilna_policy.py
+      - name: The local compliance report of a workstation reads only files and sends nothing (D175)
+        run: python3 tools/test_vilna_compliance.py
+      - name: The public Flatpak repo checker (offline self-check and tests)
+        run: |
+          python3 tools/check_flatpak_repo.py
+          python3 tools/test_check_flatpak_repo.py
+      - name: The games guide says the same in uk, en and es
+        run: |
+          python3 tools/test_games_guide.py
+          python3 tools/test_image_uinput.py
       - name: The terminal stays readable with its see-through background
         run: python3 tools/check_terminal.py
       - name: The memory check tool (image/docs/low-memory-check.md)
         run: python3 image/tools/test_memcheck.py
+      - name: The update gate's verdict and the channel promotion check (image/docs/update-gate.md)
+        run: python3 image/tools/test_update_gate.py
       - name: Tinta Office bundles are pinned and in the image (ADR 0011)
         run: |
           python3 tools/tinta_bundles.py check
@@ -198,6 +252,38 @@ jobs:
         run: |
           python3 tools/check_selinux.py
           python3 tools/test_check_selinux.py
+      - name: Hardware report privacy check, tests (D179)
+        run: |
+          python3 tools/hw_report_privacy.py --help
+          python3 tools/test_hw_report_privacy.py
+      - name: RPM scriptlet linter and its tests (D187)
+        run: |
+          python3 tools/check_rpm_scriptlets.py
+          python3 tools/test_check_rpm_scriptlets.py
+      - name: Wave 12 tools and their tests (D188 to D197)
+        run: |
+          python3 tools/test_nightly_update_verdict.py
+          python3 tools/test_model_licences.py
+          python3 tools/test_sbom_diff.py
+          python3 tools/test_grants_calendar.py
+          python3 tools/test_windows_disk_inventory.py
+          python3 tools/test_snapshot_policy.py
+          python3 tools/test_accessibility_statement.py
+          python3 tools/test_hostile_text_corpus.py
+          python3 tools/test_release_notes.py
+          python3 tools/test_honest_claims.py
+      - name: Honest claims in texts, only new findings (D197)
+        run: |
+          VILNA_HONEST_CLAIMS=1 python3 tools/honest_claims.py --baseline tools/honest_claims_baseline.json --check-baseline
+      - name: sssd.conf and krb5.conf linter and its tests (D176)
+        run: |
+          python3 tools/check_sssd_krb5.py
+          python3 tools/test_check_sssd_krb5.py
+      - name: The enrolment bundle tool (D177)
+        run: |
+          python3 tools/vilna_enroll_bundle.py --help
+          python3 tools/test_vilna_ed25519.py
+          python3 tools/test_vilna_enroll_bundle.py
       - name: Site pages are consistent
         run: |
           python3 tools/check_site_pages.py
@@ -789,6 +875,20 @@ jobs:
       - run: uv run --no-sync pytest -v tests/test_proxy.py tests/test_atspi_live.py
         env:
           VILNA_MCP_DESKTOP_LIVE: "1"
+
+  # ADR 0038: the stdio bridge for third-party AI agents (Rust, Apache-2.0, own workspace).
+  mcp-agent-bridge:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mcp/agent-bridge
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets --locked -- -D warnings
+      - run: cargo test --locked
 
   shell-extension:
     runs-on: ubuntu-24.04

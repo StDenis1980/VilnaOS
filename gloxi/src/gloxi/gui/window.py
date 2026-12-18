@@ -20,8 +20,11 @@ from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango  # noqa: E402
 from gloxi import (  # noqa: E402
     ai_notice,
     crash,
+    endpoint,
     lang_hint,
+    where,
 )
+from gloxi import memory as memory_store  # noqa: E402
 from gloxi.backup_intro import BackupIntro, backup_intro  # noqa: E402
 from gloxi.chat import Conversation  # noqa: E402
 from gloxi.config import ConfigError, check_addresses, load_settings  # noqa: E402
@@ -147,6 +150,7 @@ class ChatWindow(Adw.ApplicationWindow):
         else:
             self.controller = ChatController(conversation, self, intro=intro, vpn=vpn)
         self._answer_label: Gtk.Label | None = None
+        self._caption_label: Gtk.Label | None = None
         # The side panel (stage A): its size and look, and the Shell that
         # keeps it at the right edge, when the Vilna extension runs.
         self.shell = shell
@@ -157,6 +161,7 @@ class ChatWindow(Adw.ApplicationWindow):
         header = self.header = Adw.HeaderBar()
         self.title = Adw.WindowTitle(title="Gloxi", subtitle=self.controller.cloud_status())
         header.set_title_widget(self.title)
+        self.title.set_tooltip_text(self.controller.cloud_status())  # the whole line (#410)
         header.pack_start(self._make_owl())
         new_button = Gtk.Button(icon_name="list-add-symbolic", tooltip_text=_("New conversation"))
         new_button.connect("clicked", self._on_new)
@@ -195,6 +200,13 @@ class ChatWindow(Adw.ApplicationWindow):
         )
         report_button.connect("clicked", lambda *_a: self.controller.report_problem())
         header.pack_end(report_button)
+        bad_button = Gtk.Button(
+            icon_name="dialog-warning-symbolic",
+            tooltip_text=_("Keep my last answer as a bad answer (nothing is sent)"),
+        )
+        bad_button.update_property([Gtk.AccessibleProperty.LABEL], [_("Bad answer")])
+        bad_button.connect("clicked", lambda *_a: self.controller.report_bad_answer())
+        header.pack_end(bad_button)
 
         self.messages = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         self.messages.add_css_class("messages")
@@ -730,6 +742,7 @@ class ChatWindow(Adw.ApplicationWindow):
         self.model_switch.set_tooltip_text(chosen.detail)
         self.model_switch.set_popover(self._make_model_popover(current))
         self.title.set_subtitle(self.controller.cloud_status())
+        self.title.set_tooltip_text(self.controller.cloud_status())
 
     def _make_model_popover(self, current: str) -> Gtk.Popover:
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
@@ -1164,9 +1177,18 @@ class ChatWindow(Adw.ApplicationWindow):
     def hide_model_progress(self) -> None:
         self.model_banner.set_revealed(False)
 
+    @_idle
+    def show_warming(self, on: bool) -> None:
+        """The long first reading of the prompt: the owl says why the answer waits (#410)."""
+        if on:
+            self.model_banner.set_title(_("The owl is waking up… about half a minute more"))
+            self.model_banner.set_button_label(None)
+        self.model_banner.set_revealed(on)
+
     # -- ChatView -----------------------------------------------------------
 
     def _bubble(self, text: str, kind: str, caption: str | None = None) -> Gtk.Label:
+        self._caption_label = None
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
         box.set_halign(Gtk.Align.END if kind == "user" else Gtk.Align.START)
         if caption:
@@ -1174,6 +1196,7 @@ class ChatWindow(Adw.ApplicationWindow):
             small.add_css_class("caption")
             small.add_css_class("dim-label")
             box.append(small)
+            self._caption_label = small
         label = Gtk.Label(label=text, wrap=True, xalign=0, selectable=True, max_width_chars=48)
         label.add_css_class("bubble")
         label.add_css_class(kind)
@@ -1216,6 +1239,11 @@ class ChatWindow(Adw.ApplicationWindow):
     def start_answer(self, label: str) -> None:
         self._answer_label = self._bubble("…", "assistant", caption=label)
         self._answer_text = ""
+
+    def mark_place(self, place: str) -> None:
+        """Colour the caption of the answer just started by where it is thought."""
+        if self._caption_label is not None and place in where.PLACES:
+            self._caption_label.add_css_class(f"where-{place}")
 
     def mark_answer(self, mark: dict) -> None:
         """The answer just started is the model's: say so to AT-SPI (ADR 0033).
@@ -1526,6 +1554,8 @@ class GloxiApp(Adw.Application):
             morning_digest=settings.tools_morning_digest,
             two_stage_pick=settings.tools_two_stage_pick,
             why_flow=settings.tools_why_flow,
+            memory=memory_store.from_settings(settings),
+            recipes=settings.tools_recipes,
             action_log=settings.tools_action_log,
             say_denial=True,
             live_data=settings.chat_live_data,
@@ -1555,6 +1585,8 @@ class GloxiApp(Adw.Application):
         self._model_setup.on_started = window.controller.warm
         self._model_setup.model_busy = lambda: window.controller.conversation.busy
         self._model_setup.begin()
+        # Gloxi for other programs (ADR 0016), if the person turned it on in [apps].
+        self._endpoint = endpoint.start_from_settings(settings)
         GLib.idle_add(lambda: window.controller.offer_intro() and False)
         return window
 
@@ -1572,6 +1604,8 @@ class GloxiApp(Adw.Application):
             self._intro.close()
         if getattr(self, "_vpn", None):
             self._vpn.close()
+        if getattr(self, "_endpoint", None):
+            self._endpoint.stop()
         if getattr(self, "_model_setup", None):
             self._model_setup.stop()
         if getattr(self, "_voice", None):

@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: Apache-2.0
+# Not part of the sandro/rs workspace: an Apache-2.0 component of mcp/ that
+# anybody may build or embed. It speaks the public Sandro protocol only.
+[package]
+name = "vilna-agent-bridge"
+description = "The MCP server an outside AI agent starts to reach Vilna through Sandro (ADR 0038)"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "Apache-2.0"
+repository = "https://github.com/StDenis1980/VilnaOS"
+
+[dependencies]
+serde_json = "1"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+dbg_macro = "deny"
+unwrap_used = "deny"
+
+[profile.release]
+panic = "abort"
+lto = true
+
+[workspace]

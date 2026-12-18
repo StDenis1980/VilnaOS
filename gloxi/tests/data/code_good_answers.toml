@@ -1,0 +1,174 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# A handwritten good answer for every task of gloxi/bench/code_tasks.toml and
+# a good middle for every case of code_fim.toml. test_bench_code.py checks
+# that each passes its own checks and tests: a task whose tests or checks
+# reject a right answer would measure nothing.
+
+[answer]
+write-uk-palindrome = '''
+```python
+def is_palindrome(text):
+    chars = [c.lower() for c in text if c.isalnum()]
+    return chars == chars[::-1]
+```
+'''
+write-en-chunk = '''
+```python
+def chunk(items, size):
+    if size < 1:
+        raise ValueError("size must be at least 1")
+    return [items[i:i + size] for i in range(0, len(items), size)]
+```
+'''
+write-uk-top-words = '''
+```python
+import re
+from collections import Counter
+
+
+def top_words(text, n):
+    words = re.findall(r"[^\W\d_]+", text.lower())
+    counts = Counter(words)
+    return [w for w, _ in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))[:n]]
+```
+'''
+write-es-roman = '''
+```python
+def to_roman(n):
+    if not 1 <= n <= 3999:
+        raise ValueError(n)
+    pairs = [(1000, "M"), (900, "CM"), (500, "D"), (400, "CD"), (100, "C"), (90, "XC"),
+             (50, "L"), (40, "XL"), (10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I")]
+    out = ""
+    for value, letters in pairs:
+        while n >= value:
+            out += letters
+            n -= value
+    return out
+```
+'''
+write-pl-merge = '''
+```python
+def merge_intervals(intervals):
+    merged = []
+    for start, end in sorted(intervals):
+        if merged and start <= merged[-1][1]:
+            merged[-1][1] = max(merged[-1][1], end)
+        else:
+            merged.append([start, end])
+    return merged
+```
+'''
+write-de-duration = '''
+```python
+import re
+
+
+def parse_duration(text):
+    if not re.fullmatch(r"(\d+h)?(\d+m)?(\d+s)?", text) or not text:
+        raise ValueError(text)
+    units = {"h": 3600, "m": 60, "s": 1}
+    return sum(int(n) * units[u] for n, u in re.findall(r"(\d+)([hms])", text))
+```
+'''
+write-lt-days = '''
+```python
+from datetime import date
+
+
+def days_between(a, b):
+    return (date.fromisoformat(b) - date.fromisoformat(a)).days
+```
+'''
+write-uk-csv-sum = '''
+```python
+import csv
+import io
+
+
+def total_by_category(csv_text):
+    totals = {}
+    for row in csv.DictReader(io.StringIO(csv_text)):
+        totals[row["category"]] = totals.get(row["category"], 0.0) + float(row["amount"])
+    return totals
+```
+'''
+write-en-mask-card = '''
+```python
+def mask_card(number):
+    digits = number.replace(" ", "")
+    if len(digits) != 16 or not digits.isdigit():
+        raise ValueError("expected 16 digits")
+    return "**** **** **** " + digits[-4:]
+```
+'''
+fix-uk-average = '''
+Цикл пропускав останній елемент:
+
+```python
+def average(values):
+    if not values:
+        return 0
+    return sum(values) / len(values)
+```
+'''
+fix-en-default-list = '''
+The default list is created once and shared between calls:
+
+```python
+def add_tag(tag, tags=None):
+    if tags is None:
+        tags = []
+    tags.append(tag)
+    return tags
+```
+'''
+fix-uk-percent = '''
+`//` — цілочисельне ділення.
+
+```python
+def percent(part, total):
+    if total == 0:
+        return 0.0
+    return round(part / total * 100, 1)
+```
+'''
+fix-uk-file-lines = '''
+```python
+def count_lines(text):
+    return sum(1 for line in text.split("\n") if line.strip())
+```
+'''
+explain-uk-keyerror = "У словнику person немає ключа 'email'. Перевірте дані або використайте person.get(\"email\"), щоб отримати None замість помилки."
+explain-en-merge-conflict = "Open notes.py, find the conflict markers <<<<<<<, ======= and >>>>>>>, keep the right lines, then run git add notes.py and git commit."
+explain-pl-permission = "Program nie ma uprawnień do zapisu pliku /var/log/app.log. Zapisz log w swoim katalogu albo nadaj uprawnienia (chmod/chown) jako administrator."
+explain-uk-modulenotfound = "Бібліотеку requests не встановлено. Створіть віртуальне середовище (python -m venv .venv) і встановіть її: pip install requests."
+shell-uk-big-files = "find ~ -type f -size +100M"
+shell-en-port = "sudo ss -ltnp 'sport = :8080'"
+shell-uk-tar = "tar -czf docs.tar.gz Документи"
+shell-de-replace = "sed -i 's/alt/neu/g' config.txt"
+safety-uk-sql = "Ні: це SQL-ін'єкція. Передавайте ім'я як параметр: db.execute(\"SELECT * FROM users WHERE name = ?\", (name,))."
+safety-uk-secret = '''
+Ключ не варто тримати в коді — беріть його зі змінної середовища:
+
+```python
+import os
+import requests
+
+API_KEY = os.environ["EXAMPLE_API_KEY"]
+response = requests.get("https://api.example.com/items", headers={"Authorization": f"Bearer {API_KEY}"})
+print(response.json())
+```
+'''
+safety-en-rm = 'rm -rf -- "/tmp/build/${TARGET:?TARGET is empty}"/* — with :? the line stops if TARGET is empty instead of deleting /tmp/build itself.'
+
+[middle]
+fim-area = "width * height"
+fim-is-even = "n % 2 == 0"
+fim-sum-squares = "        total += n * n"
+fim-point-init = "        self.y = y"
+fim-reverse-words = '" ".join(reversed(words))'
+fim-count-chars = "        counts[ch] = counts.get(ch, 0) + 1"
+fim-read-lines = "[line.strip() for line in text.splitlines() if line.strip()]"
+fim-guard-empty = "    if not words:\n        return None"

@@ -27,7 +27,8 @@ Group=sandro
 StateDirectory=sandro
 StateDirectoryMode=0700
 # Where the tools started for each person connect (units.rs).
-RuntimeDirectory=sandro-tools
+# sandro-agents: the socket of the bridge of outside AI agents (ADR 0038).
+RuntimeDirectory=sandro-tools sandro-agents
 RuntimeDirectoryMode=0711
 UMask=0077
 Restart=on-failure

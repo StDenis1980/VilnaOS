@@ -214,5 +214,20 @@
   "ai_c3_p": "Gloxi korzysta z chmury tylko wtedy, gdy ją włączysz i się zgodzisz.",
   "sandro_badge_1": "Warstwa ochrony Vilna",
   "sandro_badge_2": "Pyta, zanim coś zmieni",
-  "sandro_badge_alt": "Znak Sandro"
+  "sandro_badge_alt": "Znak Sandro",
+  "alpha_desc": "Pomóż przetestować Vilna OS i Gloxi 0.3: szukamy pierwszych testerów.",
+  "alpha_badge": "Szukamy testerów · styczeń–luty 2027",
+  "alpha_title": "Przetestuj Vilnę razem z nami",
+  "alpha_lead": "Szukamy osób, które przez kilka tygodni będą używać Gloxi 0.3 i szczerze powiedzą, co działa, a co nie. Zaczynamy od pięciu znajomych, potem zaprosimy 10–20 kolejnych.",
+  "alpha_who_h": "Kogo szukamy",
+  "alpha_who_p": "Osób, które potrafią zainstalować program lub system Linux na komputerze przeznaczonym do testów. Dowolny z naszych dziesięciu języków. Szczególnie zależy nam na osobach niebędących programistami: sekretarce, nauczycielu, właścicielu małej firmy.",
+  "alpha_ask_h": "O co prosimy",
+  "alpha_ask_p": "Używaj Gloxi do prawdziwych zadań (poczta, kalendarz, pliki, tłumaczenie) przez co najmniej dwa tygodnie i wysyłaj uwagi: kilka minut tygodniowo.",
+  "alpha_give_h": "Co dostajesz",
+  "alpha_give_p": "Wczesny dostęp, bezpośredni kontakt z twórcami i, jeśli chcesz, swoje imię w podziękowaniach. Nic nie jest płatne i nic nie jest sprzedawane.",
+  "alpha_priv_h": "Twoje dane",
+  "alpha_priv_p": "Nic nie jest wysyłane bez Twojej odpowiedzi. Okno opinii pokazuje dokładne żądanie przed wysłaniem. Zgłoszenia przechowujemy tylko do wyboru testerów, a potem je usuwamy. Więcej w <a href=\"{{privacy_url}}\">Prywatności</a>.",
+  "alpha_how_h": "Jak się zgłosić",
+  "alpha_how_p": "Napisz do nas przez <a href=\"{{feedback_url}}\">formularz opinii</a>: wybierz „Coś innego”, zacznij od słowa „Tester” i podaj język, komputer (model i pamięć) oraz do czego użyłbyś asystenta. Dodaj e-mail, jeśli chcesz dostać kod zaproszenia.",
+  "alpha_note": "Miejsc jest mało. Odpowiemy każdemu, ale możemy nie zaprosić wszystkich naraz."
 }
