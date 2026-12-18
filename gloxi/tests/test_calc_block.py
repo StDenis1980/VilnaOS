@@ -50,7 +50,7 @@ def test_conversation_adds_the_block_after_a_model_that_gets_the_number_wrong():
     )
     conv = make_conversation(server)
     conv.tools = tools(own=True)
-    text = ask(conv, "What is 48371 times 927?")
+    text = ask(conv, "What is the product of 48371 and 927?")
     assert "The product is 44839971." in text
     assert "Computed by the program: 48371 * 927 = 44839917" in text
     assert "trust the computed one" in text
