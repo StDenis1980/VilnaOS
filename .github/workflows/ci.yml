@@ -891,6 +891,26 @@ jobs:
       - run: cargo clippy --all-targets --locked -- -D warnings
       - run: cargo test --locked
 
+  # The bridge seen by a strict third-party MCP client (ADR 0038, #604): the official
+  # Python SDK, pinned, against a stand-in for agents.sock. agent-compat.yml runs the same
+  # tests every night with the newest SDK.
+  mcp-agent-compat:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mcp/agent-bridge
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: cargo build --locked
+      - run: python3 -m venv /tmp/compat && /tmp/compat/bin/pip install -r compat/requirements.txt
+      - name: Test the bridge as a strict MCP client
+        env:
+          BRIDGE: ${{ github.workspace }}/mcp/agent-bridge/target/debug/vilna-agent-bridge
+          PATH: /tmp/compat/bin:/usr/local/bin:/usr/bin:/bin
+        run: python -m pytest compat -q
+
   shell-extension:
     runs-on: ubuntu-24.04
     defaults:
