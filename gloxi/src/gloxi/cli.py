@@ -719,6 +719,7 @@ def main(argv: list[str] | None = None) -> int:
             remember_refusals=settings.chat_remember_refusals,
             morning_digest=settings.tools_morning_digest,
             why_flow=settings.tools_why_flow,
+            documents=settings.tools_documents,
             memory=memory_store.from_settings(settings),
             recipes=settings.tools_recipes,
             action_log=settings.tools_action_log,

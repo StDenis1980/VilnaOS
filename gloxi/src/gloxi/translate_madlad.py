@@ -339,15 +339,16 @@ class Worker:
         return value
 
 
-def chain(
-    primary: Callable[[str, str], str], fallback: Callable[[str, str], str]
-) -> Callable[[str, str], str]:
-    """``primary``, and ``fallback`` when it fails for any reason."""
+def chain(primary: Callable[[str, str], str], fallback: Callable[..., str]) -> Callable[..., str]:
+    """``primary``, and ``fallback`` when it fails for any reason.
 
-    def run(text: str, language: str) -> str:
+    A ``subject`` (what the text is) goes only to the fallback, the chat model.
+    """
+
+    def run(text: str, language: str, **kwargs: str) -> str:
         try:
             return primary(text, language)
         except Exception:  # noqa: BLE001 - a translation must not fail because of the extra model
-            return fallback(text, language)
+            return fallback(text, language, **kwargs)
 
     return run
