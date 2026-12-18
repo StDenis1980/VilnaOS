@@ -62,6 +62,7 @@ jobs:
         run: |
           python3 tools/site_dns.py check
           python3 tools/test_site_dns.py
+          python3 tools/test_site_guard.py
           python3 tools/test_indexnow.py
           python3 tools/test_watch.py
           python3 tools/test_egress_watch.py
