@@ -325,7 +325,7 @@ msgstr "Bine, nu s-a salvat și nu s-a trimis nimic."
 msgid "Anything to add, for example what the right answer is? (Enter to skip)"
 msgstr "Doriți să adăugați ceva, de exemplu care este răspunsul corect? (Enter pentru a sări)"
 
-#: src/gloxi/bad_answer.py src/gloxi/feedback.py src/gloxi/gui/window.py
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py src/gloxi/gui/memory_dialog.py src/gloxi/gui/window.py
 msgid "Cancel"
 msgstr "Anulare"
 
@@ -1245,6 +1245,34 @@ msgstr "{model} la {host}, date private mascate"
 #, python-brace-format
 msgid "{model}, on this computer"
 msgstr "{model}, pe acest calculator"
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Erase everything"
+msgstr "Șterge tot"
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Erase everything Gloxi remembers?"
+msgstr "Ștergi tot ce își amintește Gloxi?"
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Forget this"
+msgstr "Uită asta"
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Gloxi remembers nothing about you yet."
+msgstr "Gloxi nu își amintește încă nimic despre dumneavoastră."
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Only what you asked Gloxi to remember. It is sealed on this computer, and you can forget any of it."
+msgstr "Doar ce ați cerut lui Gloxi să rețină. Este criptat pe acest computer și puteți uita oricare parte."
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "This cannot be undone."
+msgstr "Această acțiune nu poate fi anulată."
+
+#: src/gloxi/gui/memory_dialog.py src/gloxi/gui/window.py
+msgid "What Gloxi remembers about you"
+msgstr "Ce își amintește Gloxi despre dumneavoastră"
 
 #: src/gloxi/gui/panel.py
 msgid "Gloxi is answering"

@@ -198,6 +198,18 @@ TARBALLS: dict[str, Tarball] = {
     "vilna-mcp-settings": Tarball(
         "mcp/settings", pyproject_version("mcp/settings"), extra=(("mcp/LICENSE", "LICENSE"),)
     ),
+    "vilna-mcp-weather": Tarball(
+        "mcp/weather", pyproject_version("mcp/weather"), extra=(("mcp/LICENSE", "LICENSE"),)
+    ),
+    "vilna-mcp-news": Tarball(
+        "mcp/news", pyproject_version("mcp/news"), extra=(("mcp/LICENSE", "LICENSE"),)
+    ),
+    "vilna-mcp-reminders": Tarball(
+        "mcp/reminders", pyproject_version("mcp/reminders"), extra=(("mcp/LICENSE", "LICENSE"),)
+    ),
+    "vilna-mcp-speedtest": Tarball(
+        "mcp/speedtest", pyproject_version("mcp/speedtest"), extra=(("mcp/LICENSE", "LICENSE"),)
+    ),
     "vilna-mcp-hardware": Tarball(
         "mcp/hardware", pyproject_version("mcp/hardware"), extra=(("mcp/LICENSE", "LICENSE"),)
     ),

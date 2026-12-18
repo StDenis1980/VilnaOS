@@ -326,7 +326,7 @@ msgstr "D’acord, no s’ha guardat ni enviat res."
 msgid "Anything to add, for example what the right answer is? (Enter to skip)"
 msgstr "Voleu afegir alguna cosa, per exemple quina és la resposta correcta? (Retorn per ometre)"
 
-#: src/gloxi/bad_answer.py src/gloxi/feedback.py src/gloxi/gui/window.py
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py src/gloxi/gui/memory_dialog.py src/gloxi/gui/window.py
 msgid "Cancel"
 msgstr "Cancel·la"
 
@@ -1246,6 +1246,34 @@ msgstr "{model} en {host}, dades privades emmascarades"
 #, python-brace-format
 msgid "{model}, on this computer"
 msgstr "{model}, en este ordinador"
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Erase everything"
+msgstr "Esborra-ho tot"
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Erase everything Gloxi remembers?"
+msgstr "Voleu esborrar tot el que recorda Gloxi?"
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Forget this"
+msgstr "Oblida això"
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Gloxi remembers nothing about you yet."
+msgstr "Gloxi encara no recorda res sobre vosaltres."
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Only what you asked Gloxi to remember. It is sealed on this computer, and you can forget any of it."
+msgstr "Només el que heu demanat a Gloxi que recorde. Està xifrat en este ordinador i en podeu oblidar qualsevol part."
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "This cannot be undone."
+msgstr "Esta acció no es pot desfer."
+
+#: src/gloxi/gui/memory_dialog.py src/gloxi/gui/window.py
+msgid "What Gloxi remembers about you"
+msgstr "Què recorda Gloxi sobre vosaltres"
 
 #: src/gloxi/gui/panel.py
 msgid "Gloxi is answering"
