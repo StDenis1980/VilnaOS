@@ -24,6 +24,7 @@ from gloxi import (  # noqa: E402
     lang_hint,
     where,
 )
+from gloxi import memory as memory_store  # noqa: E402
 from gloxi.backup_intro import BackupIntro, backup_intro  # noqa: E402
 from gloxi.chat import Conversation  # noqa: E402
 from gloxi.config import ConfigError, check_addresses, load_settings  # noqa: E402
@@ -199,6 +200,13 @@ class ChatWindow(Adw.ApplicationWindow):
         )
         report_button.connect("clicked", lambda *_a: self.controller.report_problem())
         header.pack_end(report_button)
+        bad_button = Gtk.Button(
+            icon_name="dialog-warning-symbolic",
+            tooltip_text=_("Keep my last answer as a bad answer (nothing is sent)"),
+        )
+        bad_button.update_property([Gtk.AccessibleProperty.LABEL], [_("Bad answer")])
+        bad_button.connect("clicked", lambda *_a: self.controller.report_bad_answer())
+        header.pack_end(bad_button)
 
         self.messages = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         self.messages.add_css_class("messages")
@@ -1545,6 +1553,8 @@ class GloxiApp(Adw.Application):
             remember_refusals=settings.chat_remember_refusals,
             morning_digest=settings.tools_morning_digest,
             why_flow=settings.tools_why_flow,
+            memory=memory_store.from_settings(settings),
+            recipes=settings.tools_recipes,
             action_log=settings.tools_action_log,
             say_denial=True,
             live_data=settings.chat_live_data,

@@ -26,7 +26,7 @@ def _locked(package: str = "gloxi") -> dict[str, dict]:
 
 
 # Extras the Flatpak always carries (gloxi[voice]: ADR 0015).
-EXTRAS = {"gloxi": ("voice",)}
+EXTRAS = {"gloxi": ("voice", "memory")}
 
 
 def _runtime_dependencies(package: str = "gloxi") -> set[str]:
