@@ -572,3 +572,19 @@ def test_flag_off_adds_no_hint_and_does_not_run_own_functions():
         )
         assert expected not in t.prompt()
     assert "calculate" not in _names(t, "15%")
+
+
+def test_the_description_with_functions_is_off_unless_asked(monkeypatch):
+    from gloxi.own import CALCULATE_DESCRIPTION_FUNCTIONS, FUNCTIONS_ENV, definitions
+
+    monkeypatch.delenv(FUNCTIONS_ENV, raising=False)
+    plain = definitions()[0]["function"]["description"]
+    monkeypatch.setenv(FUNCTIONS_ENV, "1")
+    named = definitions()[0]["function"]["description"]
+    assert named == CALCULATE_DESCRIPTION_FUNCTIONS and named != plain
+    assert named.isascii() and len(named) < 100 and "pmt" in named
+    # The module-level list is untouched (the switch works on the copy).
+    from gloxi.own import DEFINITIONS
+
+    assert DEFINITIONS[0]["function"]["description"] == plain
+    assert token_estimate(json.dumps(definitions())) <= 300

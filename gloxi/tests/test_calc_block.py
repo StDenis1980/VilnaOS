@@ -99,3 +99,11 @@ def test_conversation_answers_a_pure_sum_without_calling_the_model():
     # Without the own functions the message goes to the model as before.
     conv2 = make_conversation(ScriptedLlamaServer("ok"))
     assert ask(conv2, "48371 * 927") == "ok"
+
+
+def test_a_rounded_number_shows_the_computed_one_and_a_wrong_one_does_not():
+    comp = Computation("pmt(3.5%/12, 300, 200000)", "1001.24714051899", "1001.24714051899")
+    for fine in ("Payment 1001.25", "1 001,25 per month", "about 1001", "1001.2471"):
+        assert shows(fine, comp), fine
+    for wrong in ("Payment 1002.25", "1001.30", "1000"):
+        assert not shows(wrong, comp), wrong

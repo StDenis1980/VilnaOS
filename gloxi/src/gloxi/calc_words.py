@@ -181,8 +181,32 @@ def _between(text: str, words: tuple[str, ...]) -> bool:
     return any(re.search(rf"(?<!\w){re.escape(w)}", middle) for w in words)
 
 
+# "square root of 144" is not "144 squared": the model (with sqrt) answers these.
+ROOT = (
+    "root",
+    "racine",
+    "wurzel",
+    "radice",
+    "radacin",
+    "pierwiast",
+    "korin",
+    "корін",
+    "корен",
+    "odmocnin",
+    "sakn",
+    "šakn",
+    "arrel",
+    "raiz",
+    "erro",
+    "arrel",
+    "radic",
+)
+
+
 def _single_number(text: str, base: str) -> str | None:
     """One number and a power in words: "7 to the ninth power", "7 squared"."""
+    if any(k in text for k in ROOT):
+        return None
     for phrase, exponent in CZECH_NA.items():
         if re.search(rf"(?<!\w){phrase}(?!\w)", text):
             return f"{base} ^ {exponent}"

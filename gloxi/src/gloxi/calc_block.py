@@ -15,9 +15,11 @@ that differs only in where the decimal mark is; the block is shown either way.
 
 from __future__ import annotations
 
+import contextlib
 import json
 import re
 from dataclasses import dataclass
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
 MAX_EXPRESSION_SHOWN = 120
 
@@ -87,12 +89,43 @@ def digits(text: str) -> str:
     return re.sub(r"\D", "", text)
 
 
+def _readings(token: str) -> list[Decimal]:
+    """The numbers a written number can mean: "1,234" is 1234 or 1.234."""
+    plain = re.sub(r"[\s\u00a0\u202f]", "", token)
+    found = []
+    for text in (
+        re.sub(r"[.,]", "", plain),
+        re.sub(r"[.,](?=.*[.,])", "", plain).replace(",", "."),
+    ):
+        with contextlib.suppress(InvalidOperation):
+            found.append(Decimal(text))
+    return found
+
+
 def shows(answer: str, computation: Computation) -> bool:
-    """True when the answer has the computed number (digits compared, separators ignored)."""
+    """True when the answer has the computed number, as written or rounded.
+
+    Separators are ignored, and so is rounding: 1001.25 shows 1001.2471405 (the
+    answer is the number rounded to the places it writes), 1002.25 does not.
+    """
     want = digits(computation.result)
     if not want:
         return True
-    return any(digits(m.group()) == want for m in _NUMBER.finditer(answer))
+    try:
+        exact = Decimal(computation.result)
+    except InvalidOperation:
+        exact = None
+    for match in _NUMBER.finditer(answer):
+        token = match.group().strip()
+        if digits(token) == want:
+            return True
+        if exact is None:
+            continue
+        for value in _readings(token):
+            places = max(-value.as_tuple().exponent, 0)
+            if exact.quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP) == value:
+                return True
+    return False
 
 
 def block(answer: str, computations: list[Computation], lang: str = "en") -> str:

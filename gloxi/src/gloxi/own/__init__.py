@@ -8,6 +8,7 @@ to ``files_*``; ``chat.py`` runs them even when that layer is not running.
 from __future__ import annotations
 
 import json
+import os
 from typing import Any
 
 from gloxi.own.calc import CalcError, calculate, calculate_report
@@ -86,9 +87,24 @@ def is_own(name: str) -> bool:
     return name in OWN_NAMES
 
 
+# A description that names the functions of ``gloxi.own.calc``. Off by default: a hint
+# in the prompt once made the 4B model worse (PR #689), so it is measured on the
+# laptop first (``GLOXI_CALC_FUNCTIONS`` = 1, on one run against one without).
+CALCULATE_DESCRIPTION_FUNCTIONS = (
+    "Arithmetic, sqrt/round/min/max/avg, compound(p,rate,n), pmt(rate,n,loan), units. No currency."
+)
+FUNCTIONS_ENV = "GLOXI_CALC_FUNCTIONS"
+
+
 def definitions() -> list[dict[str, Any]]:
     """The two function definitions, copied so a caller can extend the list."""
-    return [dict(item) for item in DEFINITIONS]
+    out = [dict(item) for item in DEFINITIONS]
+    if os.environ.get(FUNCTIONS_ENV, "").strip().lower() in {"1", "true", "yes", "on"}:
+        for item in out:
+            fn = item.get("function", {})
+            if fn.get("name") == "calculate":
+                item["function"] = {**fn, "description": CALCULATE_DESCRIPTION_FUNCTIONS}
+    return out
 
 
 def definitions_json() -> str:

@@ -25,19 +25,19 @@ def _generator():
     return module
 
 
-def test_committed_set_is_what_the_generator_writes():
-    out = subprocess.run(
-        [sys.executable, str(GENERATOR)], capture_output=True, text=True, check=True
-    ).stdout
-    assert out == TOML.read_text(encoding="utf-8")
+def test_committed_sets_are_what_the_generator_writes():
+    for which, toml in (("calc", TOML), ("fn", TOML.with_name("calc_fn_cases.toml"))):
+        out = subprocess.run(
+            [sys.executable, str(GENERATOR), which], capture_output=True, text=True, check=True
+        ).stdout
+        assert out == toml.read_text(encoding="utf-8"), which
 
 
 def test_calculate_gives_the_exact_number_for_every_case():
     gen = _generator()
-    for _kind, expr, _texts in gen.CASES:
-        assert Decimal(gen.exact(expr).numerator) / Decimal(
-            gen.exact(expr).denominator
-        ) == calculate(expr)
+    for _kind, expr, _texts in [*gen.CASES, *gen.FN_CASES]:
+        exact = gen.exact(expr)
+        assert Decimal(exact.numerator) / Decimal(exact.denominator) == calculate(expr), expr
 
 
 def test_check_accepts_separators_and_refuses_wrong_digits():

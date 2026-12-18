@@ -142,3 +142,13 @@ def test_squared_and_cubed_and_the_whole_bench_power_set():
 )
 def test_power_words_that_are_not_one_clear_exponent_go_to_the_model(text):
     assert expression(text) is None
+
+
+def test_root_questions_are_left_to_the_model():
+    # "druha odmocnina" (square root) must not be read as "second power".
+    for text in (
+        "Kolik je druhá odmocnina ze 144?",
+        "Kiek yra kvadratinė šaknis iš 144?",
+        "What is the square root of 144?",
+    ):
+        assert quick_answer(text) is None

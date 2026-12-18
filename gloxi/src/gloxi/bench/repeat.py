@@ -76,8 +76,9 @@ KNOWN_SETS = (
     "default",
     "uk-quality",
     "calc",
+    "calc-fn",
 )
-TOML_SETS = frozenset({"honesty", "vilna-help", "default", "uk-quality", "calc"})
+TOML_SETS = frozenset({"honesty", "vilna-help", "default", "uk-quality", "calc", "calc-fn"})
 SCENARIO_SETS = frozenset({"agent", "dialog", "mail"})
 
 AGENT_CHECKS = (
