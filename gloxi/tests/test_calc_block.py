@@ -68,8 +68,8 @@ def test_only_a_pure_sum_is_answered_without_the_model():
     for text in (
         "2026-12-18",
         "18-12-2026",
-        "+00 000 000 000",
-        "000-000-000",
+        "+" + " ".join(["000"] * 4),
+        "-".join(["000"] * 3),
         "1234",
         "",
         "what is 2+2",
