@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import re
 import urllib.error
 import urllib.request
@@ -27,6 +28,10 @@ from typing import Any, Protocol
 from urllib.parse import parse_qsl, urlencode, urlsplit
 
 ALLOWED_HOST = "api.open-meteo.com"
+# Own Open-Meteo server (docs/open-meteo-self-host): the one extra host that may be
+# named, by the person's settings only, in this environment variable.
+HOST_ENV = "VILNA_WEATHER_HOST"
+_HOSTNAME = re.compile(r"^(?=.{4,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$")
 FORECAST_PATH = "/v1/forecast"
 SCHEME = "https"
 MAX_BYTES = 256 * 1024
@@ -125,8 +130,16 @@ def check_days(days: Any) -> int:
     return days
 
 
+def configured_host() -> str:
+    """The forecast host: ``api.open-meteo.com`` or a valid name from ``VILNA_WEATHER_HOST``."""
+    raw = os.environ.get(HOST_ENV, "").strip().casefold()
+    if raw and _HOSTNAME.fullmatch(raw) and not raw.endswith(".local"):
+        return raw
+    return ALLOWED_HOST
+
+
 def check_url(url: str) -> str:
-    """Accept only ``https://api.open-meteo.com/…`` with no userinfo and no odd port."""
+    """Accept only ``https://<forecast host>/v1/forecast`` with no userinfo and no odd port."""
     if not isinstance(url, str) or not url or len(url) > 2048:
         raise TransportError("forbidden_host", "not a URL")
     parts = urlsplit(url, allow_fragments=False)
@@ -135,7 +148,7 @@ def check_url(url: str) -> str:
     if parts.username is not None or parts.password is not None:
         raise TransportError("forbidden_host", "userinfo is not allowed")
     host = (parts.hostname or "").casefold()
-    if host != ALLOWED_HOST:
+    if host not in (ALLOWED_HOST, configured_host()):
         raise TransportError("forbidden_host", f"host {host!r} is not allowed")
     if parts.port not in (None, 443):
         raise TransportError("forbidden_host", "only the default https port is allowed")
@@ -158,7 +171,7 @@ def forecast_url(coords: Coords, *, kind: str, days: int) -> str:
         query.append(("daily", ",".join(DAILY_FIELDS)))
     else:
         raise WeatherError(f"unknown request kind {kind}")
-    url = f"{SCHEME}://{ALLOWED_HOST}{FORECAST_PATH}?{urlencode(query)}"
+    url = f"{SCHEME}://{configured_host()}{FORECAST_PATH}?{urlencode(query)}"
     return check_url(url)
 
 
@@ -414,7 +427,7 @@ class Client:
             cache,
             permission=permission,
             network_ok=network_ok,
-            host=ALLOWED_HOST,
+            host=configured_host(),
             enabled=True,
         )
 
