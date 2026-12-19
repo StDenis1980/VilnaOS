@@ -456,7 +456,14 @@ def test_own_server_is_used_only_when_the_setting_names_it(monkeypatch):
 
 @pytest.mark.parametrize(
     "bad",
-    ["127.0.0.1", "localhost", "a b.example.org", "host.local", "x/y.example.org", "-a.example.org"],
+    [
+        "127.0.0.1",
+        "localhost",
+        "a b.example.org",
+        "host.local",
+        "x/y.example.org",
+        "-a.example.org",
+    ],
 )
 def test_odd_host_setting_falls_back_to_the_public_host(monkeypatch, bad):
     monkeypatch.setenv("VILNA_WEATHER_HOST", bad)
