@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import re
 import sys
 import time
@@ -867,6 +868,9 @@ def run_dialog(
         today=lambda: TODAY,
         ui_lang=lang,
         remember_refusals=refusals.bench_enabled(),
+        # GLOXI_QUICK_SETTINGS=1 measures the settings shortcut (gloxi.quick_settings).
+        quick_settings=os.environ.get("GLOXI_QUICK_SETTINGS", "").strip().lower()
+        in ("1", "true", "yes", "on"),
         recipes=recipes_enabled(),
         **chat_options(),
     )
