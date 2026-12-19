@@ -589,10 +589,13 @@ def local_translator(local, engine: str = "model") -> Callable[[str, str], str]:
     With ``[translate] engine = "madlad"`` and the translation model downloaded,
     that model translates and the chat model only steps in when it fails.
     """
+    from gloxi.numbers import protected
     from gloxi.translate import translate, translator_client
 
     client = translator_client(local)
 
+    # The numbers, dates and formulas of the text never reach the model (gloxi.numbers).
+    @protected
     def by_chat_model(text: str, language: str) -> str:
         return translate(client, text, language)
 
@@ -602,7 +605,7 @@ def local_translator(local, engine: str = "model") -> Callable[[str, str], str]:
 
         if translate_madlad.available(models_dir()):
             model = translate_madlad.Worker(models_dir())
-            return translate_madlad.chain(model.translate, by_chat_model)
+            return translate_madlad.chain(protected(model.translate), by_chat_model)
     return by_chat_model
 
 
