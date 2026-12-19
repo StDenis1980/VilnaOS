@@ -15,6 +15,7 @@
 - [`agents/connect.uk.md`](agents/connect.uk.md) — під'єднати стороннього ШІ-агента (Claude Desktop, Cursor, Goose, Codex) через «Вільна для агентів»: конфігурація, спарювання, вікно дозволу ([English](agents/connect.md), [Español](agents/connect.es.md)).
 - [`agents-compat-matrix.md`](agents-compat-matrix.md) — які агенти перевірено з «Вільна для агентів» і чим: автоматично (щоночі, офіційний клієнт MCP) і вручну (справжні агенти).
 - [`games.uk.md`](games.uk.md) — ігри у Вільній: Steam, Heroic і Lutris із Flatpak, Proton, драйвери Vulkan, контролери, що не працює і як позначено невільні програми ([English](games.md), [Español](games.es.md)).
+- [`threat-model.md`](threat-model.md) — публічна модель загроз Sandro, Gloxi і моста агентів: від чого захищаємо, від чого ні, де гарантії слабші.
 - [`adr/`](adr/) — архітектурні рішення; повний перелік зі станами — у [`adr/README.md`](adr/README.md).
 
 ## Дизайн
