@@ -1,0 +1,64 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Every night: boots the newest Vilna-Live ISO from OBS in QEMU and checks
+# that it reaches a desktop. See image/docs/nightly-qemu.md.
+name: Nightly QEMU boot
+
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+    inputs:
+      iso_url:
+        description: "Direct URL of a Vilna-Live ISO (default: the newest one in the OBS images repository)"
+        required: false
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  boot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      IMAGES_URL: https://download.opensuse.org/repositories/home:/StDenis1980:/vilna/images/
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install QEMU and UEFI firmware
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 ovmf
+      - name: Allow KVM when the runner has it
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm || true
+          ls -l /dev/kvm || echo "no /dev/kvm: the check runs without KVM and takes longer"
+      - name: Find and download the newest ISO
+        env:
+          ISO_URL: ${{ inputs.iso_url }}
+        run: |
+          if [ -z "$ISO_URL" ]; then
+            name=$(curl -fsSL "$IMAGES_URL" | grep -o 'Vilna-Live\.x86_64-[0-9.]*-Build[0-9.]*\.iso' | sort -uV | tail -n 1)
+            [ -n "$name" ] || { echo "no Vilna-Live ISO listed at $IMAGES_URL"; exit 1; }
+            ISO_URL="$IMAGES_URL$name"
+          fi
+          echo "ISO: $ISO_URL"
+          curl -fL --retry 3 -o vilna-live.iso "$ISO_URL"
+          ls -l vilna-live.iso
+      - name: Boot it
+        run: >
+          python3 image/tools/qemu_smoke.py vilna-live.iso --out smoke-out
+          --timeout 900 --settle 120
+      - name: Keep the screenshot and the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qemu-smoke
+          path: smoke-out/
+          retention-days: 14
