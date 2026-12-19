@@ -144,11 +144,42 @@ def test_power_words_that_are_not_one_clear_exponent_go_to_the_model(text):
     assert expression(text) is None
 
 
-def test_root_questions_are_left_to_the_model():
+def test_root_questions_are_not_read_as_powers():
     # "druha odmocnina" (square root) must not be read as "second power".
     for text in (
         "Kolik je druhá odmocnina ze 144?",
         "Kiek yra kvadratinė šaknis iš 144?",
         "What is the square root of 144?",
     ):
-        assert quick_answer(text) is None
+        assert "^" not in (quick_answer(text) or "")
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("Чому дорівнює квадратний корінь із 144?", "sqrt(144)"),
+        ("Wie viel ist die Quadratwurzel aus 144?", "sqrt(144)"),
+        ("Cât este rădăcina pătrată a lui 144?", "sqrt(144)"),
+        ("Kolik je druhá odmocnina ze 144?", "sqrt(144)"),
+        ("Kiek yra kvadratinė šaknis iš 144?", "sqrt(144)"),
+        ("Round 3.14159 to two decimal places.", "round(3.14159; 2)"),
+        ("Округли 3,14159 до двох знаків після коми.", "round(3.14159; 2)"),
+        ("Suapvalink 3,14159 iki dviejų skaitmenų po kablelio.", "round(3.14159; 2)"),
+        ("Round 3.14159 to 3 decimals.", "round(3.14159; 3)"),
+    ],
+)
+def test_square_root_and_rounding_in_words(text, expected):
+    assert expression(text) == expected
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "What is the cube root of 27?",
+        "Wie ist die dritte Wurzel aus 27?",
+        "Round 3.14159 to the nearest hundredth.",
+        "Round 3.14159 to 2 decimals and add 5.",
+    ],
+)
+def test_other_roots_and_rounding_stay_with_the_model(text):
+    assert expression(text) is None

@@ -27,7 +27,12 @@ _NUMBER = re.compile(r"\d+(?:[.,]\d+)?\s?%?")
 def _fold(text: str) -> str:
     text = unicodedata.normalize("NFKC", text).lower().replace("’", "'").replace("ʼ", "'")
     text = unicodedata.normalize("NFD", text)
-    text = "".join(c for c in text if not unicodedata.combining(c) or c == "\u0306")
+    # Only the breve of Cyrillic й stays; the Romanian ă and the like lose theirs.
+    kept: list[str] = []
+    for c in text:
+        if not unicodedata.combining(c) or (c == "\u0306" and kept[-1:] in (["и"], ["у"])):
+            kept.append(c)
+    text = "".join(kept)
     return unicodedata.normalize("NFC", text)
 
 
@@ -64,7 +69,7 @@ EXPONENT_WORDS: dict[int, tuple[str, ...]] = {
     2: (  # second, two
         "друг", "два", "дві", "second", "two", "segund", "dos", "drug", "dwa", "dwu", "zweit",
         "zwei", "deux", "deuxi", "second", "due", "doua", "doi", "druh", "dve", "dva", "antr",
-        "du",
+        "du", "dwoch", "dwoj", "dviej", "двох",
     ),
     3: (
         "трет", "три", "third", "three", "tercer", "tres", "trzec", "trzy", "dritt", "drei",
@@ -134,6 +139,21 @@ ASK = _stems(
     "calcola", "qual", "cât", "calculează", "care", "kolik", "spočítej", "jaká", "jaký",
     "kiek", "apskaičiuok", "kokia",
 )  # fmt: skip
+# "Round 3.14159 to two decimal places": the order and the word for decimal places.
+ROUND = _stems(
+    "округл", "round", "redonde", "zaokr", "runde", "arrondi", "arrotonda", "rotunj",
+    "zaokrouhl", "apvalin", "suapvalin",
+)  # fmt: skip
+PLACES = _stems(
+    "знак", "decimal", "place", "miejsc", "nachkomma", "zecimal", "desetin", "skaitmen",
+    "kablel", "cifr",
+)  # fmt: skip
+ASK = ASK + ROUND
+# A cube or higher root is not a square root; the model answers those.
+SQUARE_WORD = _stems(
+    "square", "квадрат", "cuadrad", "kwadrat", "quadrat", "carre", "patrat", "pătrat", "kvadrat",
+)  # fmt: skip
+NOT_SQUARE_ROOT = _stems("cub", "kub", "куб", "cubique", "cubica", "dritte")
 # "X% of Y": the word between the two numbers, in the same ten languages.
 PERCENT_OF = ("від", "of", "de", "z", "von", "di", "din", "nuo")
 
@@ -184,6 +204,7 @@ def _between(text: str, words: tuple[str, ...]) -> bool:
 # "square root of 144" is not "144 squared": the model (with sqrt) answers these.
 ROOT = (
     "root",
+    "radacin",
     "racine",
     "wurzel",
     "radice",
@@ -203,10 +224,27 @@ ROOT = (
 )
 
 
+def _places(text: str) -> int | None:
+    """The number of decimal places written as a word ("two decimal places")."""
+    words = [w for w in _TOKEN.findall(text) if not any(w.startswith(k) for k in PLACES + ROUND)]
+    return _exponent_word(" ".join(words))
+
+
+def _is_square_root(text: str) -> bool:
+    if any(k in text for k in NOT_SQUARE_ROOT):
+        return False
+    if any(k in text for k in SQUARE_WORD):
+        return True  # "rădăcina pătrată": "patra" in it is not the number four
+    return _exponent_word(text) in (None, 2)
+
+
 def _single_number(text: str, base: str) -> str | None:
     """One number and a power in words: "7 to the ninth power", "7 squared"."""
     if any(k in text for k in ROOT):
-        return None
+        return f"sqrt({base})" if _is_square_root(text) else None
+    if any(k in text for k in ROUND) and any(k in text for k in PLACES):
+        places = _places(text)
+        return None if places is None else f"round({base}; {places})"
     for phrase, exponent in CZECH_NA.items():
         if re.search(rf"(?<!\w){phrase}(?!\w)", text):
             return f"{base} ^ {exponent}"
@@ -242,6 +280,10 @@ def expression(message: str) -> str | None:
     if len(nums) == 1:
         return None if nums[0][1] else _single_number(text, nums[0][0])
     (a, a_pct), (b, b_pct) = nums
+    if any(k in text for k in ROUND) and any(k in text for k in PLACES):
+        if a_pct or b_pct or "." not in a or not b.isdigit():
+            return None
+        return f"round({a}; {b})"
     if any(k in text for k in DISCOUNT):
         # "price 849, discount 35%": the price has no %, the discount has.
         if a_pct == b_pct:
