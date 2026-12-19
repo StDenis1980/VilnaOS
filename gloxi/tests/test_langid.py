@@ -690,3 +690,12 @@ def test_answer_check_takes_the_language_from_langid_when_the_flag_is_on(monkeyp
     monkeypatch.setenv("LANGUAGE", "uk")
     assert answer_check._language("ok") == "uk"
     assert answer_check._language("Nie wiem, czy ten plik jest już zapisany.") == "pl"
+
+
+@pytest.mark.parametrize(
+    "text", ["Tidy up Downloads", "Clean up Downloads", "Tidy up my Downloads"]
+)
+def test_a_short_english_order_is_english_not_the_interface_language(text):
+    # VM 10.12 (Downloads): "Tidy up Downloads" had no known word and fell to the
+    # German interface, so the notice came in German.
+    assert langid.detect(text, ui_lang="de")[0] == "en"
