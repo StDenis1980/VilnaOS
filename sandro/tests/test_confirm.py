@@ -178,3 +178,17 @@ def test_a_question_an_agent_raises_does_not_say_gloxi_asks():
     assert "Gloxi" not in text
     assert "org.gnome.Calculator" in text
     assert "Check the folder" in text
+
+
+def test_an_agent_is_shown_by_its_program_name_not_its_app_id(monkeypatch):
+    from sandro import confirm
+
+    monkeypatch.setattr(
+        confirm, "_desktop_name", lambda i: "Newelle" if i == "io.github.qwersyk.Newelle" else ""
+    )
+    shown = confirm.agent_text("Agent «io.github.qwersyk.Newelle»: List a folder")
+    assert "Newelle" in shown and "qwersyk" not in shown
+    assert confirm.source_label("agent:io.github.qwersyk.Newelle") == "Newelle"
+    # No desktop file: the app-id still says who it is. Other sources stay as they are.
+    assert confirm.source_label("agent:unknown.App") == "unknown.App"
+    assert confirm.source_label("web:example.org") == "web:example.org"
