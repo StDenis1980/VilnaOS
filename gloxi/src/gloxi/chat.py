@@ -27,6 +27,7 @@ from gloxi import (
     refusals,
     secretary,
     tidy_flow,
+    twostage,
     why_flow,
 )
 from gloxi import (
@@ -249,6 +250,7 @@ class Conversation:
         ui_lang: str | None = None,
         remember_refusals: bool = False,
         morning_digest: bool = False,
+        two_stage_pick: bool = False,
         why_flow: bool = False,
         recipes: bool = False,
         action_log: bool = False,
@@ -274,6 +276,8 @@ class Conversation:
         self.remember_refusals = remember_refusals
         # [tools] morning_digest: "what is on today" without the model (off until measured).
         self.morning_digest = morning_digest
+        # [tools] two_stage_pick: a short list, then the model names one (off until measured).
+        self.two_stage_pick = two_stage_pick
         # [tools] why_flow: "why does it not work" from fixed steps (off until measured).
         self.why_flow = why_flow
         # [tools] recipes: the secretary's frequent requests as fixed steps (gloxi.secretary).
@@ -612,11 +616,27 @@ class Conversation:
             self.history.append(pending)
             self.history.append({"role": "assistant", "content": "".join(parts)})
             return
+        # Two-stage choice: the program functions offered this message (the others are held back;
+        # the files tool and the like stay).
+        only: set[str] | None = None
+        if tools and self.two_stage_pick and self.router.mode != "cloud":
+            earlier = [m["content"] for m in self.history if m.get("role") == "user"]
+            ops = twostage.offer(
+                tools,
+                self.router.complete_local,
+                text,
+                [e for e in earlier if isinstance(e, str)],
+            )
+            if ops:
+                only = {op.function for op in ops}
         refused: set[tuple[str, str]] = set()  # the person said no, this message
         owed: refusals.Refusal | None = None  # a call an earlier "no" stopped (D116)
         for round_ in range(MAX_TOOL_ROUNDS + 1):
             # The last round offers no tools, so the model has to answer in words.
             offered = self._visible_tools(text) if tools and round_ < MAX_TOOL_ROUNDS else None
+            if only and offered:
+                held = tools.program_function_names() - only
+                offered = [d for d in offered if d.get("function", {}).get("name") not in held]
             calls: list[ToolCall] = []
             said: list[str] = []
             for event in self.router.stream_events(request, route, offered):

@@ -38,6 +38,7 @@ from gloxi.bench import (
     machine_info,
     recipes_enabled,
     tools_picker,
+    two_stage_pick,
 )
 from gloxi.bench import results as bench_results
 from gloxi.bench.standin import (
@@ -867,6 +868,7 @@ def run_dialog(
         today=lambda: TODAY,
         ui_lang=lang,
         remember_refusals=refusals.bench_enabled(),
+        two_stage_pick=two_stage_pick(),
         recipes=recipes_enabled(),
         **chat_options(),
     )

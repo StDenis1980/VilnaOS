@@ -48,6 +48,7 @@ from gloxi.bench import (
     machine_info,
     recipes_enabled,
     tools_picker,
+    two_stage_pick,
 )
 from gloxi.bench import results as bench_results
 
@@ -914,6 +915,7 @@ def run_one(
         tools=tools,
         today=lambda: TODAY,
         ui_lang=lang,
+        two_stage_pick=two_stage_pick(),
         recipes=recipes_enabled(),
         **chat_options(),
     )
