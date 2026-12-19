@@ -36,6 +36,7 @@ from gloxi.voice.language import detect, interface_language
 from gloxi.voice.models import Pack, packs_for
 from gloxi.voice.stt import IDLE_UNLOAD, Dictation, RecognitionError, Recognizer, SpeechDetector
 from gloxi.voice.tts import SpeechError, Synthesizer
+from gloxi.voice.wake import WakeWatcher, match
 
 Runner = Callable[[Callable[[], None]], None]
 
@@ -81,6 +82,7 @@ def consent_text(packs: tuple[Pack, ...], folder: Path) -> str:
 class VoicePrefs:
     read_aloud: bool = False
     auto_send: bool = False  # decision 3: off; the person presses Send
+    wake_word: bool = False  # "Hey Gloxi": off until the person turns it on
 
 
 def prefs_path(env: dict[str, str] | None = None) -> Path:
@@ -97,7 +99,7 @@ def load_prefs(path: Path | None = None) -> VoicePrefs:
     if not isinstance(data, dict):
         return VoicePrefs()
     prefs = VoicePrefs()
-    for key in ("read_aloud", "auto_send"):
+    for key in ("read_aloud", "auto_send", "wake_word"):
         if isinstance(data.get(key), bool):
             prefs = replace(prefs, **{key: data[key]})
     return prefs
@@ -125,6 +127,7 @@ class VoiceView(Protocol):
     def show_voice_progress(self, text: str, fraction: float | None) -> None: ...
     def hide_voice_progress(self) -> None: ...
     def set_listening(self, listening: bool) -> None: ...
+    def set_wake_listening(self, listening: bool) -> None: ...
     def set_speaking(self, speaking: bool) -> None: ...
     def put_dictation(self, text: str, send: bool) -> None: ...
     def show_error(self, text: str) -> None: ...
@@ -170,6 +173,8 @@ class VoiceController:
         self._downloading = False
         self._cancel = threading.Event()
         self._after_download: Callable[[], None] | None = None
+        self._wake_mic: audio.Microphone | None = None
+        self._wake: WakeWatcher | None = None
 
     # -- downloads ---------------------------------------------------------------
 
@@ -253,14 +258,18 @@ class VoiceController:
             self.runner(self._finish)
             return
         self.stop_speaking()  # half duplex
+        self._stop_wake()  # one microphone at a time
         if self._ensure(self.press_microphone):
             self._listen()
+        else:
+            self.resume_wake()
 
     def _listen(self) -> None:
         try:
             dictation = Dictation(self.detector(self.base))
         except (RecognitionError, ImportError, RuntimeError) as exc:
             self.view.show_error(_("Voice could not be started: {why}").format(why=exc))
+            self.resume_wake()
             return
         mic = self.microphone(self._on_samples, on_error=self._on_mic_error)
         with self._lock:
@@ -272,6 +281,7 @@ class VoiceController:
                 self._dictation, self._mic = None, None
             dictation.wipe()
             self.view.show_error(_("The microphone could not be opened: {why}").format(why=exc))
+            self.resume_wake()
             return
         self.view.set_listening(True)
         # Load the model while the person speaks, so the text comes sooner.
@@ -298,6 +308,7 @@ class VoiceController:
         if mic is not None:
             mic.stop()
             self.view.set_listening(False)
+        self.resume_wake()
         return dictation
 
     def _finish(self) -> None:
@@ -329,8 +340,88 @@ class VoiceController:
 
     def unload_if_idle(self) -> None:
         """Called every minute: the speech model goes after five idle minutes."""
-        if not self.listening and self.recognizer.idle_for() > IDLE_UNLOAD:
+        if not self.listening and not self.waiting and self.recognizer.idle_for() > IDLE_UNLOAD:
             self.recognizer.unload()
+
+    # -- the wake phrase "Hey Gloxi" (wake.py) --------------------------------------
+
+    @property
+    def waiting(self) -> bool:
+        """The wake microphone is open: Gloxi is waiting to hear its name."""
+        return self._wake_mic is not None
+
+    def set_wake_word(self, on: bool) -> None:
+        self.prefs = replace(self.prefs, wake_word=on)
+        self._save(self.prefs)
+        if on:
+            self._ensure(self.resume_wake)
+            self.resume_wake()
+        else:
+            self._stop_wake()
+
+    def resume_wake(self) -> None:
+        """Start waiting for the name, if the person wants that and nothing else uses the sound."""
+        if (
+            not self.prefs.wake_word
+            or self.waiting
+            or self.listening
+            or self.speaking
+            or self._downloading
+            or self.missing()
+        ):
+            return
+        try:
+            watcher = WakeWatcher(self.detector(self.base), self._judge_wake)
+        except (RecognitionError, ImportError, RuntimeError) as exc:
+            self.view.show_error(_("Voice could not be started: {why}").format(why=exc))
+            return
+        mic = self.microphone(watcher.feed, on_error=self._on_wake_error)
+        try:
+            mic.start()
+        except audio.AudioError as exc:
+            self.view.show_error(_("The microphone could not be opened: {why}").format(why=exc))
+            return
+        with self._lock:
+            self._wake, self._wake_mic = watcher, mic
+        self.view.set_wake_listening(True)
+        self.runner(self._preload)
+
+    def _stop_wake(self) -> None:
+        with self._lock:
+            mic, watcher = self._wake_mic, self._wake
+            self._wake_mic = self._wake = None
+        if mic is not None:
+            mic.stop()
+            self.view.set_wake_listening(False)
+        if watcher is not None:
+            watcher.wipe()
+
+    def _on_wake_error(self, why: str) -> None:
+        self._stop_wake()
+        self.view.show_error(_("The microphone stopped: {why}").format(why=why))
+
+    def _judge_wake(self, sound) -> None:
+        """One short phrase was heard: is it "Hey Gloxi"? (the sound is wiped after this)"""
+        try:
+            text = self.recognizer.transcribe(sound, 16_000)
+        except (RecognitionError, RuntimeError):
+            return  # not worth interrupting anyone; the next phrase is tried again
+        rest = match(text)
+        if rest is None:
+            return
+        # The microphone callback runs on the sound system's thread, which must
+        # not close its own microphone: hand over to a worker.
+        self.runner(lambda: self._woken(rest))
+
+    def _woken(self, rest: str) -> None:
+        if not self.waiting:
+            return
+        self._stop_wake()
+        if rest:  # "Hey Gloxi, what is the weather": said in one breath
+            self.view.put_dictation(rest, self.prefs.auto_send)
+            self.resume_wake()
+        else:
+            self.press_microphone()
 
     # -- reading aloud ------------------------------------------------------------
 
@@ -363,6 +454,7 @@ class VoiceController:
             text = f"{notice}\n\n{text}"
         self._told = True
         self.stop_speaking()
+        self._stop_wake()  # Gloxi must not hear itself
         with self._lock:
             self._speech_id += 1
             ident = self._speech_id
@@ -402,6 +494,7 @@ class VoiceController:
                 return
             self._speaking = None
         self.view.set_speaking(False)
+        self.resume_wake()
 
     def stop_speaking(self) -> None:
         with self._lock:
@@ -410,10 +503,12 @@ class VoiceController:
         if player is not None:
             player.stop()
             self.view.set_speaking(False)
+            self.resume_wake()
 
     def stop(self) -> None:
         """Gloxi is closing."""
         self._cancel.set()
+        self._stop_wake()
         self.cancel_listening()
         self.stop_speaking()
         self.recognizer.unload()
