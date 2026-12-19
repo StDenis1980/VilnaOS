@@ -1310,6 +1310,10 @@ msgid "Keep my last answer as a bad answer (nothing is sent)"
 msgstr "Gorde nire azken erantzuna erantzun txar gisa (ez da ezer bidaltzen)"
 
 #: src/gloxi/gui/window.py
+msgid "Listening for “Hey Gloxi”"
+msgstr "«Hey Gloxi» entzuten"
+
+#: src/gloxi/gui/window.py
 msgid "Listening… press again to finish (Esc to cancel)"
 msgstr "Entzuten… sakatu berriro amaitzeko (Esc uzteko)"
 
@@ -1477,12 +1481,20 @@ msgid "The last lines of the chat and the input"
 msgstr "Txataren azken lerroak eta testu-eremua"
 
 #: src/gloxi/gui/window.py
+msgid "The microphone stays open and Gloxi listens for its name on this computer only; nothing is saved or sent. Off until you turn it on"
+msgstr "Mikrofonoa irekita geratzen da eta Gloxik bere izenaren zain egongo da ordenagailu honetan soilik; ez da ezer gordetzen edo bidaltzen. Desaktibatuta, aktibatu arte"
+
+#: src/gloxi/gui/window.py
 msgid "The owl is waking up… about half a minute more"
 msgstr "Hontza esnatzen ari da… oraindik minutu erdi 🦉"
 
 #: src/gloxi/gui/window.py
 msgid "Translucent"
 msgstr "Zeharrargia"
+
+#: src/gloxi/gui/window.py
+msgid "Wake with “Hey Gloxi”"
+msgstr "Esnatu «Hey Gloxi» esanda"
 
 #: src/gloxi/gui/window.py
 msgid "You:"
