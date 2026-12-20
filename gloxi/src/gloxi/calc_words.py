@@ -126,9 +126,10 @@ CUBE = _stems(
 
 # "por" (es) and "per" (it) also mean "for" and "per" ("10 euros por 2 kilos"): they are a
 # product only in a question that opens like one.
-TIMES_AMBIGUOUS = _stems("por", "per")
+TIMES_AMBIGUOUS = _stems("por", "per", "ori")
 QUESTION_OPENING = re.compile(
-    r"^[¿¡\s]*(?:cuanto (?:es|son|seria|da)|calcula|quanto (?:fa|e|sono)|calcola)\b"
+    r"^[¿¡\s]*(?:cuanto (?:es|son|seria|da)|calcula|quanto (?:fa|e|sono)|calcola"
+    r"|cat (?:este|face|fac))\b"
 )
 # A question or an order opens the message (or it ends with "?"): "I bought 3 times 5
 # items" is a statement, not a sum to answer.
@@ -202,6 +203,50 @@ def _numbers(text: str) -> list[tuple[str, bool]] | None:
     return [
         (n.replace(" ", "").rstrip("%").replace(",", "."), n.rstrip().endswith("%")) for n in found
     ]
+
+
+def _word_numbers() -> dict[str, int]:
+    from gloxi.calc_numwords import _RAW
+
+    found: dict[str, int] = {}
+    for value, word in _RAW:
+        key = _fold(word)
+        if found.setdefault(key, value) != value:
+            raise ValueError(f"{word!r} names two numbers")
+    return found
+
+
+WORD_NUMBERS = _word_numbers()
+
+
+def _digits_for_words(text: str) -> str | None:
+    """``text`` with one-word numbers as digits, or None for a number of several words."""
+    out: list[str] = []
+    pos = 0
+    previous_end = -1
+    for token in _TOKEN.finditer(text):
+        value = WORD_NUMBERS.get(token.group())
+        if value is None:
+            continue
+        if previous_end >= 0 and re.fullmatch(r"[\s-]*", text[previous_end : token.start()]):
+            return None  # "twenty five": two numbers side by side are one number
+        out.append(text[pos : token.start()])
+        out.append(str(value))
+        pos = previous_end = token.end()
+    out.append(text[pos:])
+    return "".join(out)
+
+
+def _percent_word_after_first(text: str) -> bool:
+    """ "10 percent of 200": the word for percent right after the first number."""
+    first = _NUMBER.search(text)
+    return bool(first) and text[first.end() :].lstrip().startswith(SHARE)
+
+
+def _share_cue_before_first(text: str) -> bool:
+    """ "What percent is 45 of 180?": the cue stands before the first number."""
+    first = _NUMBER.search(text)
+    return bool(first) and any(k in text[: first.start()] for k in SHARE)
 
 
 def _before_is_of(text: str) -> bool:
@@ -331,6 +376,9 @@ def expression(message: str) -> str | None:
     if not message or len(message) > MAX_CHARS:
         return None
     text = _fold(message)
+    text = _digits_for_words(text)
+    if text is None:
+        return None
     loan = _loan_expression(text)
     if loan is not None:
         return loan
@@ -366,10 +414,12 @@ def expression(message: str) -> str | None:
         return f"{a} * (1 + {b}%)"
     if not a_pct and b_pct and opening.startswith(DECREASE):
         return f"{a} * (1 - {b}%)"
+    if not a_pct and not b_pct and _percent_word_after_first(text):
+        return f"{a}% of {b}" if _between(text, tuple(f"{w} " for w in SHARE_OF)) else None
     if (
         not a_pct
         and not b_pct
-        and any(k in text for k in SHARE)
+        and _share_cue_before_first(text)
         and _between(text, tuple(f"{w} " for w in SHARE_OF))
         and not _before_is_of(text)
     ):
