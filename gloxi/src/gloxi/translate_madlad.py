@@ -102,7 +102,9 @@ TAGS = {
     "eu": "eu", "pt": "pt",
 }  # fmt: skip
 
-_AFTER_STOP = re.compile(r"(?<=[.!?])\s+")
+# A stop is followed by white space, or by a capital letter with none ("Alicante.Alerta"):
+# the model sometimes glues its repeated sentence on like that.
+_AFTER_STOP = re.compile(r"(?<=[.!?])(?:\s+|(?=\w))")
 _DIGITS = re.compile(r"\d+")
 _WORD = re.compile(r"\w+")
 _OPENERS = "\"'(\u00ab\u201c\u00bf\u00a1"
@@ -125,6 +127,13 @@ def sentences(text: str) -> list[str]:
     parts: list[str] = []
     start = 0
     for match in _AFTER_STOP.finditer(text):
+        # With no space the stop must follow a lower-case letter ("Alicante.Alerta"),
+        # so "U.S.A" and "3.5" stay whole.
+        if (
+            match.end() == match.start()
+            and not text[match.start() - 2 : match.start() - 1].islower()
+        ):
+            continue
         if _ends_sentence(text[start : match.start()], text[match.end() :]):
             parts.append(text[start : match.start()])
             start = match.end()
