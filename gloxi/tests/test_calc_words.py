@@ -205,3 +205,69 @@ def test_loan_payment_question_in_ten_languages(lang):
 )
 def test_loan_rule_needs_all_its_parts(text):
     assert expression(text) is None
+
+
+@pytest.mark.parametrize("lang", ["uk", "en", "es", "pl", "de", "fr", "it", "ro", "cs", "lt"])
+@pytest.mark.parametrize("kind", ["up", "down", "share"])
+def test_percent_questions_in_ten_languages(lang, kind):
+    cases = tomllib.loads(
+        (Path(__file__).parent.parent / "src/gloxi/bench/calc_pct_cases.toml").read_text("utf-8")
+    )["task"]
+    prompt = next(t["prompt"] for t in cases if t["id"] == f"calcpct-{lang}-{kind}")
+    expected = {"up": "295", "down": "205", "share": "25"}[kind]
+    answer = quick_answer(prompt)
+    assert answer is not None
+    assert answer.rstrip().endswith(expected)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "I increased 250 by 18% yesterday.",
+        "What percent of 180 is 45?",
+        "Increase 250 by 18% and then 5%.",
+        "Increase the 250 by 18 apples.",
+    ],
+)
+def test_percent_rules_leave_other_wording_to_the_model(text):
+    assert expression(text) is None
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("What is seven times eight?", "7 * 8"),
+        ("Скільки буде сім помножити на вісім?", "7 * 8"),
+        ("Wie viel ist zwölf geteilt durch drei?", "12 / 3"),
+        ("Quanto fa sette per otto?", "7 * 8"),
+        ("Kolik je osm krát šest?", "8 * 6"),
+        ("Ile to jest dziesięć razy dwa?", "10 * 2"),
+        ("Cuánto es siete por ocho?", "7 * 8"),
+        ("Cât este șapte ori opt?", "7 * 8"),
+        ("What is the square root of sixteen?", "sqrt(16)"),
+        ("What is seven to the power of nine?", "7 ^ 9"),
+        ("What is ten percent of 200?", "10% of 200"),
+        ("Wie viel sind 10 Prozent von 200?", "10% of 200"),
+    ],
+)
+def test_numbers_written_as_words(text, expected):
+    assert expression(text) == expected
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "What is twenty five times 4?",
+        "What is twenty-five times four?",
+        "I want ten of them, how much?",
+        "What percent of 180 is 45?",
+    ],
+)
+def test_numbers_in_several_words_go_to_the_model(text):
+    assert expression(text) is None
+
+
+def test_every_number_word_names_one_number():
+    from gloxi.calc_words import WORD_NUMBERS
+
+    assert len(WORD_NUMBERS) > 200
