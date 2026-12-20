@@ -30,6 +30,7 @@ def test_committed_sets_are_what_the_generator_writes():
         ("calc", TOML),
         ("fn", TOML.with_name("calc_fn_cases.toml")),
         ("pct", TOML.with_name("calc_pct_cases.toml")),
+        ("words", TOML.with_name("calc_words_cases.toml")),
     ):
         out = subprocess.run(
             [sys.executable, str(GENERATOR), which], capture_output=True, text=True, check=True
@@ -39,7 +40,7 @@ def test_committed_sets_are_what_the_generator_writes():
 
 def test_calculate_gives_the_exact_number_for_every_case():
     gen = _generator()
-    for _kind, expr, _texts in [*gen.CASES, *gen.FN_CASES, *gen.PCT_CASES]:
+    for _kind, expr, _texts in [*gen.CASES, *gen.FN_CASES, *gen.PCT_CASES, *gen.WORDS_CASES]:
         exact = gen.exact(expr)
         assert Decimal(exact.numerator) / Decimal(exact.denominator) == calculate(expr), expr
 
