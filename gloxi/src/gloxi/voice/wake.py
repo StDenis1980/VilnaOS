@@ -83,6 +83,8 @@ NAMES = (
     "глоксы",
     "глуксі",
     "глуксе",
+    "глукси",
+    "глоксе",
 )
 NAME_SIMILAR = 0.86  # "glock" (0.83 to "glocksi") must not wake it (KLX test, 20.12)
 

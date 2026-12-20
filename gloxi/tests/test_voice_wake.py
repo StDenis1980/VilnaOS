@@ -20,6 +20,8 @@ from gloxi.voice.wake import WakeWatcher, match
         "hey, Glocksy",
         "Геї, глокси!",
         "Гей, глуксе",
+        "Гей, глукси.",
+        "Гей, глоксе!",
         "Гей, Глокси!",
         "Hej Gloxi",
         "ey gloxi",
