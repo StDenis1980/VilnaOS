@@ -12,7 +12,6 @@ Sandro (гомерівська огорожа двору; внутрішня н�
 Документи:
 
 - Модель дозволів: [`docs/permissions.md`](docs/permissions.md) (чернетка v0.1).
-- Від чого Sandro захищає і від чого ні (для людей): [`docs/threat-model.md`](docs/threat-model.md).
 - Пристрої людини: підключення, перелік і блокування: [`docs/devices.md`](docs/devices.md) (чернетка v0.1).
 - Протокол Gloxi ↔ Sandro, журнал і формат маніфестів: [`docs/protocol.md`](docs/protocol.md) (v0.1).
 
