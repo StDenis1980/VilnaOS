@@ -68,6 +68,11 @@ def main() -> int:
                 failed = 1
                 continue
             digest = (asset.get("digest") or "").removeprefix("sha256:")
+            if not digest and asset["size"] == pack.file.size:
+                # Older release assets (the Whisper archive) carry no digest; the size
+                # still matches and the pinned sha256 is checked on every download.
+                print(f"{name}: {where} publishes no digest; size matches ({asset['size']} bytes)")
+                continue
             if (digest, asset["size"]) != (pack.file.sha256, pack.file.size):
                 pinned = f"sha256={pack.file.sha256} size={pack.file.size}"
                 print(f"{name}: pinned {pinned}", file=sys.stderr)
