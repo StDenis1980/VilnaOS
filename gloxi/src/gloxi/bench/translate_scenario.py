@@ -375,8 +375,8 @@ def run(
     return items
 
 
-def report(items: list[Item]) -> str:
-    lines = ["# Translation quality (gloxi.translate)", ""]
+def report(items: list[Item], engine: str = "model") -> str:
+    lines = [f"# Translation quality (gloxi.translate, engine: {engine})", ""]
     lines += ["| language | with glossary | without glossary |", "|---|---|---|"]
     for lang in dict.fromkeys(i.language for i in items):
         cells = []
@@ -408,16 +408,28 @@ def report(items: list[Item]) -> str:
 
 
 def main(
-    client: Any, out_dir: Any, model: str, only: str | None, results_json: bool = False
+    client: Any,
+    out_dir: Any,
+    model: str,
+    only: str | None,
+    results_json: bool = False,
+    *,
+    translator: Any = None,
+    engine: str = "model",
 ) -> int:
     langs = [lang for lang in TARGETS if not only or lang in only.split(",")]
-    items = run(client, langs)
+    items = run(client, langs, translator=translator)
     out_dir.mkdir(parents=True, exist_ok=True)
     stamp = time.strftime("%Y-%m-%d_%H%M")
     path = out_dir / f"{model}-translate-{stamp}.md"
-    path.write_text(report(items), encoding="utf-8")
+    path.write_text(report(items, engine), encoding="utf-8")
     if results_json:
-        data = {"model": model, "machine": machine_info(), "items": [asdict(i) for i in items]}
+        data = {
+            "model": model,
+            "engine": engine,
+            "machine": machine_info(),
+            "items": [asdict(i) for i in items],
+        }
         path.with_suffix(".json").write_text(
             json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8"
         )
