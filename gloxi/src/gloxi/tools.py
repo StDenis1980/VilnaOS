@@ -574,7 +574,8 @@ class FileTools:
                     },
                 }
             )
-        if self.own and _own_needed(query if query is not None else self._heard_text):
+        mode = _own_prefix_mode()
+        if mode == "main" and self.own and _own_needed(query if query is not None else self._heard_text):
             from gloxi.own import definitions as own_definitions
 
             out.extend(own_definitions())
@@ -591,6 +592,14 @@ class FileTools:
                     },
                 }
             )
+        if mode == "tail" and self.own and _own_needed(query if query is not None else self._heard_text):
+            from gloxi.own import definitions as own_definitions
+
+            out.extend(own_definitions())
+        if mode == "stable" and self.own:
+            from gloxi.own import definitions as own_definitions
+
+            out.extend(own_definitions())
         return out
 
     def programs(self, query: str | None = None) -> list[ProgramOperation]:
@@ -712,16 +721,16 @@ class FileTools:
 
     def _own_prompt(self) -> str:
         """The calculate/date_math line and a recipe hint, only for this message."""
-        if not self.own or not self._heard_text:
+        if not self.own:
             return ""
         out = ""
-        if _own_needed(self._heard_text):
+        if _own_prefix_mode() != "main" or _own_needed(self._heard_text):
             from gloxi.own.when import PROMPT_LINE
 
             out += f"\n\n{PROMPT_LINE}"
         from gloxi.recipe_hints import hint
 
-        return out + hint(self, self._heard_text)
+        return out + hint(self, self._heard_text)  # empty when nothing was heard
 
     def _mail_prompt(self) -> str:
         """How to answer an email (milestone В3: read it, add the event, prepare
@@ -1539,6 +1548,10 @@ def plain_line(text: str) -> str:
     """One line as written: no line breaks, control or direction marks (the Sandro window)."""
     text = _INVISIBLE.sub("", text)
     return " ".join("".join(c if c.isprintable() else " " for c in text).split())
+
+
+def _own_prefix_mode() -> str:
+    return os.environ.get("GLOXI_OWN_PREFIX", "main")
 
 
 def _own_needed(text: str | None) -> bool:
