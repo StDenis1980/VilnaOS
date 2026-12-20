@@ -63,8 +63,19 @@ GREETINGS = frozenset(
         "привіт",
     ]
 )
-NAMES = ("gloxi", "gloksi", "glocksi", "glocsi", "gloxy", "glocsy", "gloksy", "глокси", "глоксі")
-NAME_SIMILAR = 0.75
+NAMES = (
+    "gloxi",
+    "gloksi",
+    "glocksi",
+    "glocsi",
+    "gloxy",
+    "glocsy",
+    "gloksy",
+    "glocksy",
+    "глокси",
+    "глоксі",
+)
+NAME_SIMILAR = 0.86  # "glock" (0.83 to "glocksi") must not wake it (KLX test, 20.12)
 
 
 def _plain(text: str) -> list[str]:
