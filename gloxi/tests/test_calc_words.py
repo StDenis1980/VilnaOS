@@ -183,3 +183,25 @@ def test_square_root_and_rounding_in_words(text, expected):
 )
 def test_other_roots_and_rounding_stay_with_the_model(text):
     assert expression(text) is None
+
+
+@pytest.mark.parametrize("lang", ["uk", "en", "es", "pl", "de", "fr", "it", "ro", "cs", "lt"])
+def test_loan_payment_question_in_ten_languages(lang):
+    cases = tomllib.loads(
+        (Path(__file__).parent.parent / "src/gloxi/bench/calc_fn_cases.toml").read_text("utf-8")
+    )["task"]
+    prompt = next(t["prompt"] for t in cases if t["id"] == f"calcfn-{lang}-loan")
+    answer = quick_answer(prompt)
+    assert answer is not None
+    assert "1001.25" in answer or "1 001,25" in answer or "1001,25" in answer
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "I took a loan of 1000 at 5% for 2 years; my monthly extras are 3?",
+        "Loan 1000 at 5% for 2 years, how much is the interest?",
+    ],
+)
+def test_loan_rule_needs_all_its_parts(text):
+    assert expression(text) is None

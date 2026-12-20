@@ -258,11 +258,57 @@ def _single_number(text: str, base: str) -> str | None:
     return None if exponent is None else f"{base} ^ {exponent}"
 
 
+LOAN = _stems(
+    "кредит", "позик", "іпотек", "loan", "mortgage", "préstamo", "hipoteca", "kredyt",
+    "kredit", "prêt", "prestito", "mutuo", "credit", "úvěr", "paskol",
+)  # fmt: skip
+MONTHLY = _stems(
+    "щомісяч", "місячн", "monthly", "mensual", "miesi", "monatsrate", "monatlich",
+    "mensualit", "mensile", "lunar", "měsíčn", "mėnesin",
+)  # fmt: skip
+YEARS = _stems(
+    "рік", "рок", "year", "año", "ano", "lat", "jahr", "ans", "an", "anni", "ani", "let",
+    "roky", "metų", "metu", "metai",
+)  # fmt: skip
+LOAN_WORDS_MAX = 26
+
+
+def _loan_expression(text: str) -> str | None:
+    """A loan payment question: amount, years, yearly rate and "monthly", ten languages."""
+    if len(text.split()) > LOAN_WORDS_MAX or "\n" in text:
+        return None
+    if not (any(k in text for k in LOAN) and any(k in text for k in MONTHLY)):
+        return None
+    nums = _numbers(text)
+    if nums is None or len(nums) != 3 or sum(pct for _, pct in nums) != 1:
+        return None
+    if "?" not in text and not text.lstrip("¿¡ ").startswith(ASK):
+        return None
+    rate = next(n for n, pct in nums if pct)
+    others = [n for n, pct in nums if not pct]
+    years = [
+        n
+        for n in others
+        if re.search(rf"(?<![\d.,]){re.escape(n)}\s+(?:de\s+)?(?:{'|'.join(YEARS)})\w*\b", text)
+        or re.search(
+            rf"(?<![\d.,]){re.escape(n.replace('.', ','))}\s+(?:de\s+)?(?:{'|'.join(YEARS)})\w*\b",
+            text,
+        )
+    ]
+    if len(years) != 1:
+        return None
+    amount = next(n for n in others if n != years[0]) if others[0] != others[1] else others[0]
+    return f"round(pmt({rate}% / 12; {years[0]} * 12; {amount}); 2)"
+
+
 def expression(message: str) -> str | None:
     """The ``calculate`` expression for a short arithmetic question in words, or None."""
     if not message or len(message) > MAX_CHARS:
         return None
     text = _fold(message)
+    loan = _loan_expression(text)
+    if loan is not None:
+        return loan
     if len(text.split()) > MAX_WORDS or "\n" in text:
         return None
     nums = _numbers(text)
