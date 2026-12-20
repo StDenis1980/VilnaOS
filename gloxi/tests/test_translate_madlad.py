@@ -206,3 +206,13 @@ def test_model_of_the_package_is_found_when_the_person_has_none(tmp_path):
     (own / m.FOLDER).mkdir(parents=True)
     (own / m.FOLDER / "model.bin").write_bytes(b"y")
     assert m.model_folder(own, system) == own / m.FOLDER
+
+
+def test_a_repeat_glued_on_without_a_space_is_a_separate_sentence():
+    from gloxi import translate_madlad as m
+
+    glued = "Viento en la costa de Alicante.Alerta de fuertes vientos en la costa."
+    assert len(m.sentences(glued)) == 2
+    assert m.sentences(glued)[0].endswith("Alicante.")
+    # Initials and decimals stay whole.
+    assert len(m.sentences("Ve a U.S.A y 3.5 grados.")) == 1
