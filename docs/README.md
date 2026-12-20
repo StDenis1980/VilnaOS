@@ -26,6 +26,7 @@
 
 ## Документація компонентів
 
+- Sandro, що він захищає і що ні: [`sandro-threat-model.uk.md`](sandro-threat-model.uk.md), [`sandro-threat-model.md`](sandro-threat-model.md) (English).
 - Sandro: [`permissions.md`](../sandro/docs/permissions.md) (модель дозволів), [`protocol.md`](../sandro/docs/protocol.md), [`devices.md`](../sandro/docs/devices.md), [`keros-bench.md`](../sandro/docs/keros-bench.md).
 - Gloxi: [`service-protocol.md`](../gloxi/docs/service-protocol.md).
 - Образ і установник: [`composition.md`](../image/docs/composition.md), [`installer.md`](../image/docs/installer.md).
