@@ -328,6 +328,8 @@ SYMBOLS = {"+": "+", "-": "-", "−": "-", "*": "*", "×": "*", "x": "*", "/": "
 def _operator(middle: str, text: str) -> str | None:
     """The operator named by the words between two numbers, or None."""
     words = middle.strip(" ,;")
+    if words in ("-", "−") and not (middle[:1].isspace() and middle[-1:].isspace()):
+        return None  # "2026-12-18" is a date, not a difference
     if words in SYMBOLS:
         return SYMBOLS[words]
     if words in PLUS:
@@ -547,8 +549,8 @@ def expression(message: str) -> str | None:
         return None
     text = _fold(message)
     text = _digits_for_words(text)
-    if text is None:
-        return None
+    if text is None or re.search(r"\d{4}-\d{2}-\d{2}", text):
+        return None  # a date is not a sum
     for special in (_loan_expression, _compound_expression, _average_expression):
         found_special = special(text)
         if found_special is not None:
@@ -616,7 +618,9 @@ def quick_answer(message: str, lang: str = "en") -> str | None:
     """The fixed answer for such a question, or None (the model then answers)."""
     expr = expression(message)
     if expr is None:
-        return None
+        from gloxi.calc_dates import answer
+
+        return answer(message, lang)
     from gloxi.calc_block import Computation, block
     from gloxi.own.calc import calculate_report
 
