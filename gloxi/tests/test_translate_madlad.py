@@ -246,3 +246,16 @@ def test_a_wrong_word_is_forbidden_only_for_the_source_word_and_language():
     engine = Recording()
     madlad(engine).translate("A weak signal.", "cs")
     assert [bans for _, bans in engine.calls] == [None]
+
+
+def test_a_sentence_said_twice_with_nothing_between_is_kept_once():
+    from gloxi import translate_madlad as m
+
+    assert m.without_repeat("Litoral nord de València Litoral nord de València") == (
+        "Litoral nord de València"
+    )
+    # A sentence that merely has a repeated word, or two different halves, stays.
+    assert m.without_repeat("Ha ha") == "Ha ha"
+    assert m.without_repeat("Vent fort sur la côte Vent faible sur la mer") == (
+        "Vent fort sur la côte Vent faible sur la mer"
+    )

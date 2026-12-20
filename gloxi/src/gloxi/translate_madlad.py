@@ -142,6 +142,15 @@ def sentences(text: str) -> list[str]:
     return [p for p in parts if p]
 
 
+def without_repeat(sentence: str) -> str:
+    """One copy of a sentence the model said twice in a row with nothing between."""
+    words = sentence.split()
+    half, odd = divmod(len(words), 2)
+    if odd or half < 2 or words[:half] != words[half:]:
+        return sentence
+    return " ".join(words[:half])
+
+
 # Where the optional package vilna-model-translate puts the model (OBS).
 SYSTEM_MODELS = Path("/usr/share/vilna/models")
 
@@ -273,7 +282,7 @@ class Madlad:
                 first = sentences(self._sp.decode(result.hypotheses[0]))
                 if not first:
                     raise ValueError("the translation model gave no sentence")
-                done.append(first[0])
+                done.append(without_repeat(first[0]))
         answer = " ".join(done)
         if not numbers_kept(text, answer):
             raise ValueError("the translation changed a number")
