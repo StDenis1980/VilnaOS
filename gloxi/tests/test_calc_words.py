@@ -205,3 +205,29 @@ def test_loan_payment_question_in_ten_languages(lang):
 )
 def test_loan_rule_needs_all_its_parts(text):
     assert expression(text) is None
+
+
+@pytest.mark.parametrize("lang", ["uk", "en", "es", "pl", "de", "fr", "it", "ro", "cs", "lt"])
+@pytest.mark.parametrize("kind", ["up", "down", "share"])
+def test_percent_questions_in_ten_languages(lang, kind):
+    cases = tomllib.loads(
+        (Path(__file__).parent.parent / "src/gloxi/bench/calc_pct_cases.toml").read_text("utf-8")
+    )["task"]
+    prompt = next(t["prompt"] for t in cases if t["id"] == f"calcpct-{lang}-{kind}")
+    expected = {"up": "295", "down": "205", "share": "25"}[kind]
+    answer = quick_answer(prompt)
+    assert answer is not None
+    assert answer.rstrip().endswith(expected)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "I increased 250 by 18% yesterday.",
+        "What percent of 180 is 45?",
+        "Increase 250 by 18% and then 5%.",
+        "Increase the 250 by 18 apples.",
+    ],
+)
+def test_percent_rules_leave_other_wording_to_the_model(text):
+    assert expression(text) is None

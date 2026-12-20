@@ -148,7 +148,22 @@ PLACES = _stems(
     "знак", "decimal", "place", "miejsc", "nachkomma", "zecimal", "desetin", "skaitmen",
     "kablel", "cifr",
 )  # fmt: skip
-ASK = ASK + ROUND
+# "Increase 250 by 18%", "Decrease 250 by 18%": the order opens the message.
+INCREASE = _stems(
+    "збільш", "підвищ", "increase", "raise", "aumenta", "incrementa", "zwiększ", "podnieś",
+    "erhöh", "augmente", "mărește", "zvyš", "padidink",
+)  # fmt: skip
+DECREASE = _stems(
+    "зменш", "зниж", "decrease", "reduce", "disminuye", "reduce", "zmniejsz", "obniż",
+    "verringer", "senke", "reduzier", "diminue", "réduis", "diminuisci", "riduci", "micșorează",
+    "scade", "sniž", "zmenši", "sumažink",
+)  # fmt: skip
+ASK = ASK + ROUND + INCREASE + DECREASE
+# "What percent is 45 of 180?": the cue, and "of" between the part and the whole.
+SHARE = _stems(
+    "відсотк", "percent", "porcentaj", "procent", "prozent", "pourcentage", "percentuale",
+)  # fmt: skip
+SHARE_OF = _stems("від", "of", "de", "z", "von", "di", "din", "nuo", "sur", "su", "ze", "iš")
 # A cube or higher root is not a square root; the model answers those.
 SQUARE_WORD = _stems(
     "square", "квадрат", "cuadrad", "kwadrat", "quadrat", "carre", "patrat", "pătrat", "kvadrat",
@@ -187,6 +202,16 @@ def _numbers(text: str) -> list[tuple[str, bool]] | None:
     return [
         (n.replace(" ", "").rstrip("%").replace(",", "."), n.rstrip().endswith("%")) for n in found
     ]
+
+
+def _before_is_of(text: str) -> bool:
+    """True for "percent of 180 is 45": an "of" stands before the first number.
+
+    "is" does not count: folded, it is also the Lithuanian "iš".
+    """
+    first = _NUMBER.search(text)
+    words = text[: first.start()].split() if first else []
+    return bool(words) and words[-1] in SHARE_OF and words[-1] != "is"
 
 
 def _between(text: str, words: tuple[str, ...]) -> bool:
@@ -336,6 +361,19 @@ def expression(message: str) -> str | None:
             return None
         price, rate = (a, b) if b_pct else (b, a)
         return f"{price} * (1 - {rate}%)"
+    opening = text.lstrip("¿¡ ")
+    if not a_pct and b_pct and opening.startswith(INCREASE):
+        return f"{a} * (1 + {b}%)"
+    if not a_pct and b_pct and opening.startswith(DECREASE):
+        return f"{a} * (1 - {b}%)"
+    if (
+        not a_pct
+        and not b_pct
+        and any(k in text for k in SHARE)
+        and _between(text, tuple(f"{w} " for w in SHARE_OF))
+        and not _before_is_of(text)
+    ):
+        return f"{a} / {b} * 100"
     if a_pct and not b_pct and _between(text, tuple(f" {w} " for w in PERCENT_OF)):
         return f"{a}% of {b}"
     if a_pct or b_pct:
