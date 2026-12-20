@@ -125,7 +125,7 @@ AFTER_NUMBER: dict[str, int] = {"set": 100}
 # read, because "twenty thousand times three" would read as 20 * 3.
 SCALE_STEMS: tuple[str, ...] = (
     "thousand", "million", "billion", "dozen", "half", "couple", "mil", "miles", "docena",
-    "media", "mitad", "tysi", "milion", "miliard", "tuzin", "połow", "tausend", "million",
+    "mitad", "tysi", "milion", "miliard", "tuzin", "połow", "tausend", "million",
     "dutzend", "halb", "halbe", "mille", "douzaine", "moitié", "migliaio", "dozzina", "metà", "mie",
     "mii", "milioane", "duzin", "jumătate", "tisíc", "tisic", "tucet", "půl", "pul",
     "tūkstant", "tukstant", "tuzin", "pusė", "pusė", "тисяч", "мільйон", "міліард",

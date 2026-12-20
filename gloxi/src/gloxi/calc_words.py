@@ -453,12 +453,8 @@ YEARS = _stems(
 LOAN_WORDS_MAX = 26
 
 
-def _loan_expression(text: str) -> str | None:
-    """A loan payment question: amount, years, yearly rate and "monthly", ten languages."""
-    if len(text.split()) > LOAN_WORDS_MAX or "\n" in text:
-        return None
-    if not (any(k in text for k in LOAN) and any(k in text for k in MONTHLY)):
-        return None
+def _amount_rate_years(text: str) -> tuple[str, str, str] | None:
+    """(amount, yearly rate, years) of a message with exactly these three numbers."""
     nums = _numbers(text)
     if nums is None or len(nums) != 3 or sum(pct for _, pct in nums) != 1:
         return None
@@ -466,19 +462,83 @@ def _loan_expression(text: str) -> str | None:
         return None
     rate = next(n for n, pct in nums if pct)
     others = [n for n, pct in nums if not pct]
+    years_re = "|".join(YEARS)
     years = [
         n
         for n in others
-        if re.search(rf"(?<![\d.,]){re.escape(n)}\s+(?:de\s+)?(?:{'|'.join(YEARS)})\w*\b", text)
+        if re.search(rf"(?<![\d.,]){re.escape(n)}\s+(?:de\s+)?(?:{years_re})\w*\b", text)
         or re.search(
-            rf"(?<![\d.,]){re.escape(n.replace('.', ','))}\s+(?:de\s+)?(?:{'|'.join(YEARS)})\w*\b",
+            rf"(?<![\d.,]){re.escape(n.replace('.', ','))}\s+(?:de\s+)?(?:{years_re})\w*\b",
             text,
         )
     ]
     if len(years) != 1:
         return None
     amount = next(n for n in others if n != years[0]) if others[0] != others[1] else others[0]
-    return f"round(pmt({rate}% / 12; {years[0]} * 12; {amount}); 2)"
+    return amount, rate, years[0]
+
+
+def _loan_expression(text: str) -> str | None:
+    """A loan payment question: amount, years, yearly rate and "monthly", ten languages."""
+    if len(text.split()) > LOAN_WORDS_MAX or "\n" in text:
+        return None
+    if not (any(k in text for k in LOAN) and any(k in text for k in MONTHLY)):
+        return None
+    found = _amount_rate_years(text)
+    if found is None:
+        return None
+    amount, rate, years = found
+    return f"round(pmt({rate}% / 12; {years} * 12; {amount}); 2)"
+
+
+COMPOUND = _stems(
+    "складн", "compound", "compuesto", "kapitalizacj", "zinseszins", "composé", "composto",
+    "compusă", "složen", "sudėtin",
+)  # fmt: skip
+AVERAGE = _stems(
+    "середн", "average", "mean", "promedio", "media", "średni", "durchschnitt", "mittelwert",
+    "moyenne", "průměr", "vidurk",
+)  # fmt: skip
+
+
+def _compound_expression(text: str) -> str | None:
+    """Compound interest: amount, yearly rate, years, a word for compound; paid yearly."""
+    if len(text.split()) > LOAN_WORDS_MAX or "\n" in text:
+        return None
+    if not any(k in text for k in COMPOUND) or any(k in text for k in MONTHLY):
+        return None
+    found = _amount_rate_years(text)
+    if found is None:
+        return None
+    amount, rate, years = found
+    return f"round(compound({amount}; {rate}%; {years}); 2)"
+
+
+_LIST_JOINER = re.compile(r"\s*(?:[,;]\s*)?(?:(?:and|і|y|e|und|et|și|si|a|ir|i)\s+)?")
+
+
+def _average_expression(text: str) -> str | None:
+    """ "What is the average of 4, 8 and 15?": a list of plain numbers after the word."""
+    if not any(k in text for k in AVERAGE) or len(text.split()) > MAX_WORDS:
+        return None
+    nums = _numbers(text)
+    if nums is None or len(nums) < 2 or any(pct for _, pct in nums):
+        return None
+    found = list(_NUMBER.finditer(text))
+    tail = text[found[-1].end() :]
+    if not any(k in text[: found[0].start()] or k in tail for k in AVERAGE):
+        return None
+    if "?" not in text and not text.lstrip("¿¡ ").startswith(ASK):
+        return None
+    rest = tail
+    for k in AVERAGE:
+        rest = re.sub(rf"(?<!\w){re.escape(k)}\w*", "", rest)
+    if rest.strip(" ?!.¿"):
+        return None
+    for left, right in zip(found, found[1:], strict=False):
+        if not _LIST_JOINER.fullmatch(text[left.end() : right.start()]):
+            return None
+    return "avg(" + "; ".join(n for n, _ in nums) + ")"
 
 
 def expression(message: str) -> str | None:
@@ -489,9 +549,10 @@ def expression(message: str) -> str | None:
     text = _digits_for_words(text)
     if text is None:
         return None
-    loan = _loan_expression(text)
-    if loan is not None:
-        return loan
+    for special in (_loan_expression, _compound_expression, _average_expression):
+        found_special = special(text)
+        if found_special is not None:
+            return found_special
     if len(text.split()) > MAX_WORDS or "\n" in text:
         return None
     nums = _numbers(text)

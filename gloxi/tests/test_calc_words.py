@@ -337,3 +337,26 @@ def test_every_rule_answer_on_the_bench_sets_is_the_right_number(name):
         read += 1
         assert not run_checks(answer, task.checks), (task.id, answer)
     assert read >= 29
+
+
+@pytest.mark.parametrize("lang", ["uk", "en", "es", "pl", "de", "fr", "it", "ro", "cs", "lt"])
+@pytest.mark.parametrize("kind", ["avg", "compound"])
+def test_average_and_compound_interest_in_ten_languages(lang, kind):
+    cases = tomllib.loads(
+        (Path(__file__).parent.parent / "src/gloxi/bench/calc_fn_cases.toml").read_text("utf-8")
+    )["task"]
+    prompt = next(t["prompt"] for t in cases if t["id"] == f"calcfn-{lang}-{kind}")
+    assert quick_answer(prompt) is not None
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "What is the average of 3 and 5 apples?",
+        "What is the average of 10 and 20 and 100%?",
+        "What is the average of 7?",
+        "A deposit of 1000 at 5% a year with monthly compound interest for 10 years. How much?",
+    ],
+)
+def test_average_and_compound_rules_need_all_their_parts(text):
+    assert expression(text) is None
