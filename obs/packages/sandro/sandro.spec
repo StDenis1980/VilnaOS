@@ -216,6 +216,10 @@ for manifest in catalogue/*.toml; do
   rs/target/release/sandrod ext-unit "$manifest" > %{buildroot}%{_unitdir}/"$program"@.service
 done
 %pyproject_install
+# The session agent runs isolated: python -I ignores PYTHON* and the user site (sandrod refuses
+# a command line without -I, system.rs cmdline_is_agent). The shebang, not the
+# unit, so the file itself is the entry point of Sandro's SELinux domain.
+sed -i '1s|^#!.*|#!%{_bindir}/python3 -I|' %{buildroot}%{_bindir}/sandro-agent
 %python_expand %fdupes %{buildroot}%{$python_sitelib}
 
 %check
@@ -240,6 +244,12 @@ cargo test --manifest-path rs/Cargo.toml --release --offline --locked
 # (OBS sandro build 66.1); `semodule -l | grep sandro` shows whether it loaded.
 %{_sbindir}/semodule -X 200 -i %{_datadir}/selinux/packages/sandro/sandro.cil || \
   echo "sandro-selinux: semodule could not load the module sandro" >&2
+
+# The module labels /usr/bin/sandro-agent (sandro_agent_exec_t); a file that is
+# already there gets its label now. Not fatal: on an image build there may be none.
+if [ -x %{_sbindir}/restorecon ]; then
+  %{_sbindir}/restorecon %{_bindir}/sandro-agent 2>/dev/null || :
+fi
 
 %postun selinux
 if [ $1 -eq 0 ]; then

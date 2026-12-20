@@ -570,13 +570,57 @@ fn agent(stream: UnixStream, person: &Person, system: &System) {
     );
 }
 
-/// Is this process in the person's `sandro-agent.service` user unit, and
-/// running Sandro's own program? The control group is systemd's record, which
-/// the process cannot rewrite; the command line must also be the packaged
-/// program (ADR 0038).
+/// Is this process in the person's `sandro-agent.service` user unit, running
+/// Sandro's own program in isolated mode, and (where SELinux knows Sandro's
+/// agent domain) labelled as the agent? The control group is systemd's record
+/// and the command line is the program's own word; both are names, so the
+/// label is the stronger part: only running the packaged file gives it
+/// (selinux/sandro.cil, ADR 0038).
 fn in_agent_unit(pid: i32) -> bool {
     std::fs::read_to_string(format!("/proc/{pid}/cgroup")).is_ok_and(|t| cgroup_is_agent_unit(&t))
         && std::fs::read(format!("/proc/{pid}/cmdline")).is_ok_and(|c| cmdline_is_agent(&c))
+        && label_is_agent(
+            label_required(),
+            std::fs::read_to_string(format!("/proc/{pid}/attr/current"))
+                .ok()
+                .as_deref(),
+        )
+}
+
+/// The SELinux type of the session agent's process (selinux/sandro.cil).
+const AGENT_TYPE: &str = "sandro_agent_t";
+
+/// Does the running policy know the agent type? SELinux must be on, and the
+/// kernel must accept a context with that type (`/sys/fs/selinux/context`
+/// answers the way `security_check_context` does). Without the `sandro-selinux`
+/// module, or without SELinux, the control group and command line decide alone.
+fn label_required() -> bool {
+    use std::io::{Read, Write};
+    if !Path::new("/sys/fs/selinux/enforce").exists() {
+        return false;
+    }
+    let Ok(mut f) = std::fs::OpenOptions::new()
+        .read(true)
+        .write(true)
+        .open("/sys/fs/selinux/context")
+    else {
+        return false;
+    };
+    let ask = format!("system_u:system_r:{AGENT_TYPE}:s0");
+    let mut answer = String::new();
+    f.write_all(ask.as_bytes()).is_ok()
+        && f.read_to_string(&mut answer).is_ok()
+        && !answer.is_empty()
+}
+
+/// `user:role:type:level` of `/proc/<pid>/attr/current`: the type.
+fn context_type(context: &str) -> Option<&str> {
+    context.trim_end_matches(['\0', '\n']).split(':').nth(2)
+}
+
+/// The label rule: not asked for, or exactly the agent type.
+fn label_is_agent(required: bool, attr_current: Option<&str>) -> bool {
+    !required || attr_current.and_then(context_type) == Some(AGENT_TYPE)
 }
 
 /// The packaged session agent (`%{_bindir}/sandro-agent`).
@@ -598,7 +642,10 @@ fn cmdline_is_agent(raw: &[u8]) -> bool {
         return true;
     };
     let name = interpreter.rsplit('/').next().unwrap_or("");
+    // `-I` (isolated) is required: the agent must not read PYTHON* variables
+    // or the person's own site directory.
     name.starts_with("python")
+        && flags.contains(&"-I")
         && flags
             .iter()
             .all(|f| matches!(*f, "-I" | "-s" | "-E" | "-S" | "-u" | "-B" | "-P"))
@@ -950,8 +997,11 @@ mod tests {
     fn the_unit_must_run_the_packaged_agent() {
         let ok = |s: &str| cmdline_is_agent(s.replace(' ', "\0").as_bytes());
         assert!(ok("/usr/bin/sandro-agent"));
-        assert!(ok("/usr/bin/python3.13 /usr/bin/sandro-agent"));
-        assert!(ok("/usr/bin/python3 -I /usr/bin/sandro-agent"));
+        assert!(ok("/usr/bin/python3.13 -I /usr/bin/sandro-agent"));
+        assert!(ok("/usr/bin/python3 -I -u /usr/bin/sandro-agent"));
+        // Not isolated.
+        assert!(!ok("/usr/bin/python3 /usr/bin/sandro-agent"));
+        assert!(!ok("/usr/bin/python3 -u /usr/bin/sandro-agent"));
         // Other programs.
         assert!(!ok("/home/x/evil"));
         assert!(!ok("/usr/bin/python3 /home/x/evil.py"));
@@ -960,6 +1010,23 @@ mod tests {
         assert!(!ok("/bin/sh -c /usr/bin/sandro-agent"));
         assert!(!ok("/usr/bin/sandro-agent --extra"));
         assert!(!cmdline_is_agent(b""));
+    }
+
+    #[test]
+    fn the_label_decides_where_the_policy_knows_the_agent_type() {
+        let ctx = |t: &str| format!("unconfined_u:unconfined_r:{t}:s0\n");
+        // Policy asks for the label: only the agent type passes.
+        assert!(label_is_agent(true, Some(&ctx("sandro_agent_t"))));
+        assert!(label_is_agent(true, Some("u:r:sandro_agent_t:s0\0")));
+        assert!(!label_is_agent(true, Some(&ctx("unconfined_t"))));
+        assert!(!label_is_agent(true, Some(&ctx("sandro_agent_t_evil"))));
+        assert!(!label_is_agent(true, Some("sandro_agent_t")));
+        assert!(!label_is_agent(true, Some("")));
+        // A label that cannot be read is not the agent.
+        assert!(!label_is_agent(true, None));
+        // No SELinux or no module: the other two checks decide alone.
+        assert!(label_is_agent(false, None));
+        assert!(label_is_agent(false, Some(&ctx("unconfined_t"))));
     }
 
     #[test]
