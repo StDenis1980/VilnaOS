@@ -37,7 +37,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {
-    CARD_KEYS, REFRESH_MINUTES, RETRY_MINUTES, askArgv, backupWhen, cardOrder, forecastUrl, gloxiMessage,
+    CARD_KEYS, REFRESH_MINUTES, RETRY_MINUTES, askArgv, backupWhen, cardOrder, forecastBase, forecastUrl, gloxiMessage,
     homeCountry, lastBackup, parseForecast, todayEvents, weatherPlace, weatherScene, widgetText,
 } from './lib/widgets.js';
 import {isGloxiSource} from './lib/gloxiPanel.js';
@@ -761,7 +761,7 @@ export class Widgets {
         let forecast = null;
         let why = '';
         try {
-            forecast = parseForecast(await this._fetch(forecastUrl(place)));
+            forecast = parseForecast(await this._fetch(forecastUrl(place, forecastBase(this._settings.get_string('weather-host')))));
             if (!forecast)
                 why = 'bad answer';
         } catch (e) {

@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-    CARDS, CARD_KEYS, CAPITALS, LANGUAGES, NOTICE_HOURS, askArgv, cardOrder, dayPart, gloxiMessage, placeCard, backupWhen, checkTables, countryOfLocale, countryOfZone, forecastUrl,
+    CARDS, CARD_KEYS, CAPITALS, LANGUAGES, NOTICE_HOURS, askArgv, cardOrder, dayPart, gloxiMessage, placeCard, backupWhen, checkTables, countryOfLocale, countryOfZone, forecastBase, forecastUrl,
     geocodeUrl, homeCountry, lastBackup, parseForecast, parseGeocode, roundForPrivacy, todayEvents,
     HOT, WINDY_GUSTS, WINDY_WIND, weatherKind, weatherPlace, weatherScene, widgetText,
 } from '../vilna@stdenis1980.github.io/lib/widgets.js';
@@ -31,6 +31,15 @@ test('by default the weather is for the capital; a chosen place wins', () => {
         assert.match(code, /^[A-Z]{2}$/);
         assert.ok(name && Math.abs(lat) <= 90 && Math.abs(lon) <= 180, code);
     }
+});
+
+test('the forecast goes to the own server only when the setting names a valid host', () => {
+    assert.equal(forecastBase(''), 'https://api.open-meteo.com/v1/forecast');
+    assert.equal(forecastBase('Weather.Example.org '), 'https://weather.example.org/v1/forecast');
+    for (const bad of ['127.0.0.1', 'localhost', 'a/b.example.org', 'x.local', 'a b.example.org', null])
+        assert.equal(forecastBase(bad), 'https://api.open-meteo.com/v1/forecast', String(bad));
+    assert.match(forecastUrl({lat: 40.42, lon: -3.7}, forecastBase('weather.example.org')),
+        /^https:\/\/weather\.example\.org\/v1\/forecast\?latitude=40\.42/);
 });
 
 test('the forecast request carries only the place, and the answer is read safely', () => {

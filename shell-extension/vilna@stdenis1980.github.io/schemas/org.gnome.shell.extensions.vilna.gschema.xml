@@ -332,6 +332,11 @@
       <summary>Weather widget</summary>
       <description>The forecast comes from Open-Meteo for the place below.</description>
     </key>
+    <key name="weather-host" type="s">
+      <default>''</default>
+      <summary>Own Open-Meteo server for the weather</summary>
+      <description>Host name of the person's own Open-Meteo server. Empty or invalid: the public api.open-meteo.com.</description>
+    </key>
     <key name="weather-location" type="(sdd)">
       <default>('', 0.0, 0.0)</default>
       <summary>Place for the weather</summary>
