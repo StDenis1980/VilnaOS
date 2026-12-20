@@ -84,6 +84,34 @@ _RAW: tuple[tuple[int, str], ...] = (
     (90, "дев'яносто"), (100, "сто"),
 )  # fmt: skip
 
+# Other cases of the numbers in the Slavic languages and Lithuanian, which the words
+# after "divided by", "from" and "of" take: Czech instrumental and genitive, Polish genitive
+# and instrumental, Ukrainian genitive and instrumental, Lithuanian genitive.
+_CASES: tuple[tuple[int, str], ...] = (
+    (2, "dvěma"), (2, "dvěmi"), (2, "dvou"), (3, "třemi"), (3, "tří"), (4, "čtyřmi"),
+    (4, "čtyř"), (5, "pěti"), (6, "šesti"), (7, "sedmi"), (8, "osmi"), (9, "devíti"),
+    (10, "deseti"), (20, "dvaceti"), (30, "třiceti"), (40, "čtyřiceti"), (50, "padesáti"),
+    (60, "šedesáti"), (70, "sedmdesáti"), (80, "osmdesáti"), (90, "devadesáti"),
+    (2, "dwóch"), (2, "dwu"), (2, "dwoma"), (3, "trzech"), (3, "trzema"), (4, "czterech"),
+    (4, "czterema"), (5, "pięciu"), (5, "pięcioma"), (6, "sześciu"), (6, "sześcioma"),
+    (7, "siedmiu"), (7, "siedmioma"), (8, "ośmiu"), (8, "ośmioma"), (9, "dziewięciu"),
+    (9, "dziewięcioma"), (10, "dziesięciu"), (10, "dziesięcioma"), (20, "dwudziestu"),
+    (30, "trzydziestu"), (40, "czterdziestu"), (50, "pięćdziesięciu"),
+    (60, "sześćdziesięciu"), (70, "siedemdziesięciu"), (80, "osiemdziesięciu"),
+    (90, "dziewięćdziesięciu"), (100, "stu"),
+    (2, "двох"), (2, "двома"), (3, "трьох"), (3, "трьома"), (4, "чотирьох"), (4, "чотирма"),
+    (5, "п'яти"), (5, "п'ятьма"), (6, "шести"), (6, "шістьма"), (7, "семи"), (7, "сімома"),
+    (8, "восьми"), (8, "вісьмома"), (9, "дев'яти"), (9, "дев'ятьма"), (10, "десяти"),
+    (10, "десятьма"), (20, "двадцяти"), (30, "тридцяти"), (40, "сорока"),
+    (50, "п'ятдесяти"), (60, "шістдесяти"), (70, "сімдесяти"), (80, "вісімдесяти"),
+    (90, "дев'яноста"), (100, "ста"),
+    (2, "dviejų"), (3, "trijų"), (4, "keturių"), (5, "penkių"), (6, "šešių"),
+    (7, "septynių"), (8, "aštuonių"), (9, "devynių"), (10, "dešimties"),
+    (20, "dvidešimties"), (30, "trisdešimties"), (40, "keturiasdešimties"),
+    (50, "penkiasdešimties"), (60, "šešiasdešimties"), (70, "septyniasdešimties"),
+    (80, "aštuoniasdešimties"), (90, "devyniasdešimties"), (100, "šimto"),
+)  # fmt: skip
+
 # "one" and its likes: a number only after a tens or hundreds word ("twenty one",
 # "vingt et un"); alone they are an article or a pronoun and stay words.
 ONE_WORDS: tuple[str, ...] = (
@@ -153,4 +181,4 @@ def _compounds() -> list[tuple[int, str]]:
     return out
 
 
-_RAW = _RAW + tuple(_HUNDREDS) + tuple(_compounds())  # type: ignore[assignment]
+_RAW = _RAW + tuple(_HUNDREDS) + tuple(_compounds()) + _CASES  # type: ignore[assignment]
