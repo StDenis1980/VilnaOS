@@ -32,10 +32,12 @@
 ; as soon as the loaded policy knows the type. Without this module, or without
 ; SELinux, the two older checks decide alone.
 ;
-; The domain is PERMISSIVE for now: it names the agent, it does not confine it
-; (the agent shows windows, talks to D-Bus and the display, and sandrod).
-; Confinement waits for the AVC messages of a real session (sandro/docs/
-; live-checks.md, "SELinux"); only then is typepermissive removed.
+; For now the domain only NAMES the agent: it is an unconfined domain
+; (unconfined_domain_type), as the person's own session is, because the agent
+; shows windows, talks to D-Bus, the display and sandrod and its real needs are
+; not known yet. Confinement waits for the AVC messages of a real session
+; (sandro/docs/live-checks.md, "SELinux"); then the attribute goes and rules
+; take its place.
 ;
 ; optional, like the rule above: a policy store that lacks unconfined_r or
 ; unconfined_t (an image build root) must not fail the whole module and take
@@ -54,7 +56,8 @@
     (allow sandro_agent_t sandro_agent_exec_t
         (file (entrypoint getattr open read execute map)))
     (typetransition unconfined_t sandro_agent_exec_t process sandro_agent_t)
-    (typepermissive sandro_agent_t))
+    (typeattributeset domain (sandro_agent_t))
+    (typeattributeset unconfined_domain_type (sandro_agent_t)))
 
 ; The socket of the bridge of outside AI agents (ADR 0038) and its directory:
 ; their own label, so a later rule can name them (confined agents, a flatpak

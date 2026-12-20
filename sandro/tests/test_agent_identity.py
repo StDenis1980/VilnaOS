@@ -34,6 +34,7 @@ BASE = """
 (userrole system_u unconfined_r)
 (userlevel system_u l0)(userrange system_u lr0)
 (type unconfined_t)(type unconfined_service_t)(type init_t)
+(typeattribute domain)(typeattribute unconfined_domain_type)
 (roletype unconfined_r unconfined_t)(roletype system_r init_t)
 (roletype system_r unconfined_service_t)
 (sidcontext kernel (system_u system_r unconfined_t ((s0) (s0))))
