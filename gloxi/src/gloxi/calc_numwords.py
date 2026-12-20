@@ -83,3 +83,74 @@ _RAW: tuple[tuple[int, str], ...] = (
     (50, "п'ятдесят"), (60, "шістдесят"), (70, "сімдесят"), (80, "вісімдесят"),
     (90, "дев'яносто"), (100, "сто"),
 )  # fmt: skip
+
+# "one" and its likes: a number only after a tens or hundreds word ("twenty one",
+# "vingt et un"); alone they are an article or a pronoun and stay words.
+ONE_WORDS: tuple[str, ...] = (
+    "one", "uno", "un", "una", "jeden", "jedna", "jedno", "ein", "eine", "einen", "une",
+    "unu", "viena", "vienas", "один", "одна", "одне",
+)  # fmt: skip
+
+# Hundreds written as one word, and the word for 100 that follows a unit
+# ("two hundred", "deux cents", "dvě stě", "două sute", "du šimtai").
+_HUNDREDS: tuple[tuple[int, str], ...] = (
+    (200, "doscientos"), (300, "trescientos"), (400, "cuatrocientos"), (500, "quinientos"),
+    (600, "seiscientos"), (700, "setecientos"), (800, "ochocientos"), (900, "novecientos"),
+    (200, "dwieście"), (300, "trzysta"), (400, "czterysta"), (500, "pięćset"),
+    (600, "sześćset"), (700, "siedemset"), (800, "osiemset"), (900, "dziewięćset"),
+    (200, "duecento"), (300, "trecento"), (400, "quattrocento"), (500, "cinquecento"),
+    (600, "seicento"), (700, "settecento"), (800, "ottocento"), (900, "novecento"),
+    (200, "двісті"), (300, "триста"), (400, "чотириста"), (500, "п'ятсот"),
+    (600, "шістсот"), (700, "сімсот"), (800, "вісімсот"), (900, "дев'ятсот"),
+    (100, "cents"), (20, "vingts"), (100, "stě"), (100, "sta"),
+    (100, "sute"), (100, "sută"), (100, "šimtai"), (100, "šimtų"), (100, "hundreds"),
+)  # fmt: skip
+
+# Compounds written as one word, built from the units and the tens.
+_DE_UNITS = {1: "ein", 2: "zwei", 3: "drei", 4: "vier", 5: "fünf", 6: "sechs", 7: "sieben",
+             8: "acht", 9: "neun"}  # fmt: skip
+_DE_TENS = {20: "zwanzig", 30: "dreißig", 40: "vierzig", 50: "fünfzig", 60: "sechzig",
+            70: "siebzig", 80: "achtzig", 90: "neunzig"}  # fmt: skip
+_IT_UNITS = {1: "uno", 2: "due", 3: "tre", 4: "quattro", 5: "cinque", 6: "sei", 7: "sette",
+             8: "otto", 9: "nove"}  # fmt: skip
+_IT_TENS = {20: "venti", 30: "trenta", 40: "quaranta", 50: "cinquanta", 60: "sessanta",
+            70: "settanta", 80: "ottanta", 90: "novanta"}  # fmt: skip
+_ES_UNITS = {1: "uno", 2: "dós", 3: "trés", 4: "cuatro", 5: "cinco", 6: "séis", 7: "siete",
+             8: "ocho", 9: "nueve"}  # fmt: skip
+
+# "set" is the Czech 100 ("pět set") after a number, and the English word otherwise.
+AFTER_NUMBER: dict[str, int] = {"set": 100}
+
+# Words for thousands, millions, dozens, halves: a message with one of them is never
+# read, because "twenty thousand times three" would read as 20 * 3.
+SCALE_STEMS: tuple[str, ...] = (
+    "thousand", "million", "billion", "dozen", "half", "couple", "mil", "miles", "docena",
+    "media", "mitad", "tysi", "milion", "miliard", "tuzin", "połow", "tausend", "million",
+    "dutzend", "halb", "halbe", "mille", "douzaine", "moitié", "migliaio", "dozzina", "metà", "mie",
+    "mii", "milioane", "duzin", "jumătate", "tisíc", "tisic", "tucet", "půl", "pul",
+    "tūkstant", "tukstant", "tuzin", "pusė", "pusė", "тисяч", "мільйон", "міліард",
+    "дюжин", "половин",
+)  # fmt: skip
+
+
+def _compounds() -> list[tuple[int, str]]:
+    out: list[tuple[int, str]] = []
+    for tens, de_tens in _DE_TENS.items():
+        for unit, de_unit in _DE_UNITS.items():
+            out.append((tens + unit, f"{de_unit}und{de_tens}"))
+    for unit, de_unit in _DE_UNITS.items():
+        if unit > 1:
+            out.append((unit * 100, f"{de_unit}hundert"))
+    for tens, it_tens in _IT_TENS.items():
+        for unit, it_unit in _IT_UNITS.items():
+            stem = it_tens[:-1] if unit in (1, 8) else it_tens
+            out.append((tens + unit, f"{stem}{it_unit}"))
+            if unit == 3:
+                out.append((tens + 3, f"{it_tens}tré"))
+    for unit, es_unit in _ES_UNITS.items():
+        out.append((20 + unit, f"veinti{es_unit}"))
+    out.append((21, "veintiún"))
+    return out
+
+
+_RAW = _RAW + tuple(_HUNDREDS) + tuple(_compounds())  # type: ignore[assignment]

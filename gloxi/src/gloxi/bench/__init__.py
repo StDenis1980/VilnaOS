@@ -80,6 +80,7 @@ BUILTIN_SETS = {
     "calc": "calc_cases.toml",
     "calc-fn": "calc_fn_cases.toml",
     "calc-pct": "calc_pct_cases.toml",
+    "calc-words": "calc_words_cases.toml",
 }
 
 
