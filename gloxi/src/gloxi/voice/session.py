@@ -158,7 +158,7 @@ class VoiceController:
         self.lang = lang or interface_language()
         self.runner = runner
         self.fetch = fetch
-        self.recognizer = recognizer or Recognizer(self.base)
+        self.recognizer = recognizer or Recognizer(self.base, lang=self.lang)
         self.synthesizer = synthesizer or Synthesizer(self.base)
         self.detector = detector
         self.microphone = microphone

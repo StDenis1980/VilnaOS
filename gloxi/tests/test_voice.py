@@ -72,6 +72,47 @@ def test_packs_for_a_language():
     assert models.voice_for("xx") is models.VOICES["en"]
 
 
+@pytest.mark.parametrize("lang", ["ca", "ca@valencia", "gl", "eu"])
+def test_languages_parakeet_does_not_hear_use_whisper(lang):
+    assert models.packs_for(lang)[0] is models.WHISPER_BASE
+    assert models.WHISPER_BASE.file.licence == "MIT"
+
+
+def test_whisper_hears_long_dictation_in_windows(tmp_path, monkeypatch):
+    from gloxi.voice import stt
+
+    class Engine:
+        def __init__(self):
+            self.lengths = []
+
+        def create_stream(self):
+            engine = self
+
+            class Stream:
+                class result:  # noqa: N801
+                    text = " piece "
+
+                def accept_waveform(self, rate, samples):
+                    engine.lengths.append(len(samples))
+
+            return Stream()
+
+        def decode_stream(self, stream):
+            pass
+
+    engine = Engine()
+    rec = stt.Recognizer(tmp_path, lang="eu")
+    monkeypatch.setattr(rec, "load", lambda: engine)
+    text = rec.transcribe([0.0] * (stt.RATE * 70))
+    assert len(engine.lengths) == 3 and max(engine.lengths) <= stt.RATE * 30
+    assert text == "piece piece piece"
+    other = stt.Recognizer(tmp_path, lang="pl")
+    monkeypatch.setattr(other, "load", lambda: engine)
+    engine.lengths.clear()
+    other.transcribe([0.0] * (stt.RATE * 70))
+    assert len(engine.lengths) == 1  # Parakeet takes it whole
+
+
 def test_no_lessac_or_ryan_or_non_commercial_voices():
     # ADR 0015 2.1: voices fine-tuned from these cannot be shipped.
     for pack in models.PACKS:

@@ -148,6 +148,7 @@ mask_cloud = true            # шлюз приватності: маскуват
 | Що | Модель | Розмір | Ліцензія | Автор |
 | --- | --- | --- | --- | --- |
 | Розпізнавання, 25 мов | NVIDIA Parakeet TDT 0.6B v3, int8 | 487 МБ | CC-BY-4.0 | NVIDIA; ONNX — sherpa-onnx |
+| Розпізнавання ca, ca@valencia, gl, eu (Parakeet їх не знає) | OpenAI Whisper base, int8 | 208 МБ | MIT | OpenAI; ONNX — sherpa-onnx; завантажується лише за згодою замість Parakeet |
 | Кінець мовлення | Silero VAD | 1 МБ | MIT | Silero Team |
 | Голос uk | Piper uk_UA ukrainian_tts medium (голос «Микита») | 80 МБ | CC0-1.0 | Rhasspy Piper, NabuCasa voice-datasets |
 | Наголоси uk | словник ukrainian-word-stress 2.1.0 (з PyPI береться лише `stress.trie` і `LICENSE`) | 7 МБ | MIT | lang-uk; наголоси зі «Словників України» УМІФ |

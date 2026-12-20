@@ -18,7 +18,7 @@ from array import array
 from collections.abc import Callable, Sequence
 from pathlib import Path
 
-from gloxi.voice.models import PARAKEET, SILERO_VAD
+from gloxi.voice.models import SILERO_VAD, WHISPER_LANGS, stt_pack_for
 from gloxi.voice.store import installed
 from gloxi.voice.tts import threads
 
@@ -29,6 +29,8 @@ SILENCE_AFTER_SPEECH = 1.2
 NOTHING_SAID = 8.0
 # Unload the model after this much time without dictation.
 IDLE_UNLOAD = 300.0
+# Whisper reads a window of 30 s; longer sound is cut into pieces of this length.
+WHISPER_WINDOW = 28.0
 
 
 class RecognitionError(Exception):
@@ -36,17 +38,23 @@ class RecognitionError(Exception):
 
 
 class Recognizer:
-    """Parakeet TDT 0.6B v3 through sherpa-onnx, loaded on first use."""
+    """Parakeet TDT 0.6B v3 through sherpa-onnx, loaded on first use.
 
-    def __init__(self, base: Path, *, num_threads: int | None = None) -> None:
+    For Catalan, Galician and Basque (``WHISPER_LANGS``), which Parakeet does
+    not hear, it is Whisper base told which language to expect.
+    """
+
+    def __init__(self, base: Path, *, num_threads: int | None = None, lang: str | None = None):
         self.base = base
+        self.lang = lang
+        self.pack = stt_pack_for(lang)
         self.num_threads = num_threads
         self._lock = threading.Lock()
         self._engine = None
         self.last_used = 0.0
 
     def ready(self) -> bool:
-        return installed(PARAKEET, self.base) is not None
+        return installed(self.pack, self.base) is not None
 
     def load(self):
         with self._lock:
@@ -56,7 +64,7 @@ class Recognizer:
             return self._engine
 
     def _make(self):
-        folder = installed(PARAKEET, self.base)
+        folder = installed(self.pack, self.base)
         if folder is None:
             raise RecognitionError("the speech model is not installed")
         try:
@@ -64,6 +72,15 @@ class Recognizer:
         except ImportError as exc:
             raise RecognitionError("sherpa-onnx is not installed") from exc
         try:
+            if self.lang in WHISPER_LANGS:
+                return so.OfflineRecognizer.from_whisper(
+                    encoder=str(folder / "base-encoder.int8.onnx"),
+                    decoder=str(folder / "base-decoder.int8.onnx"),
+                    tokens=str(folder / "base-tokens.txt"),
+                    language=WHISPER_LANGS[self.lang],
+                    task="transcribe",
+                    num_threads=self.num_threads or threads(),
+                )
             return so.OfflineRecognizer.from_transducer(
                 encoder=str(folder / "encoder.int8.onnx"),
                 decoder=str(folder / "decoder.int8.onnx"),
@@ -79,11 +96,15 @@ class Recognizer:
         if not samples:
             return ""
         engine = self.load()
-        stream = engine.create_stream()
-        stream.accept_waveform(rate, samples)
-        engine.decode_stream(stream)
+        step = int(WHISPER_WINDOW * rate) if self.lang in WHISPER_LANGS else len(samples)
+        parts = []
+        for start in range(0, len(samples), step):
+            stream = engine.create_stream()
+            stream.accept_waveform(rate, samples[start : start + step])
+            engine.decode_stream(stream)
+            parts.append(stream.result.text.strip())
         self.last_used = time.monotonic()
-        return stream.result.text.strip()
+        return " ".join(part for part in parts if part)
 
     def set_threads(self, num_threads: int | None) -> None:
         """Another thread count takes effect when the model is next loaded.
