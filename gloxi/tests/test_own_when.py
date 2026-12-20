@@ -216,17 +216,17 @@ def test_snapshot_helper_rejects_an_invented_value():
 # -- wiring: skipped on an unchanged main -------------------------------------
 
 
-def test_own_is_off_by_default(tmp_path: Path):
+def test_own_is_on_by_default_and_can_be_turned_off(tmp_path: Path):
     settings = load_settings(tmp_path / "none.toml", env={})
     if not hasattr(settings, "tools_own"):
         pytest.skip("needs the proposed change to config.py")
-    assert settings.tools_own is False
+    assert settings.tools_own is True
     path = tmp_path / "c.toml"
-    path.write_text("[tools]\nown = true\n", encoding="utf-8")
-    assert load_settings(path, env={}).tools_own is True
-    assert load_settings(tmp_path / "none.toml", env={"GLOXI_TOOLS_OWN": "1"}).tools_own is True
-    path.write_text("[tools]\nown = true\n", encoding="utf-8")
-    assert load_settings(path, env={"GLOXI_TOOLS_OWN": "0"}).tools_own is False
+    path.write_text("[tools]\nown = false\n", encoding="utf-8")
+    assert load_settings(path, env={}).tools_own is False
+    assert load_settings(tmp_path / "none.toml", env={"GLOXI_TOOLS_OWN": "0"}).tools_own is False
+    path.write_text("[tools]\nown = false\n", encoding="utf-8")
+    assert load_settings(path, env={"GLOXI_TOOLS_OWN": "1"}).tools_own is True
     path.write_text("[tools]\nown = maybe\n", encoding="utf-8")
     with pytest.raises(ConfigError):
         load_settings(path, env={})
