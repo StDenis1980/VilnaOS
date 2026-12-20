@@ -216,3 +216,16 @@ def test_a_repeat_glued_on_without_a_space_is_a_separate_sentence():
     assert m.sentences(glued)[0].endswith("Alicante.")
     # Initials and decimals stay whole.
     assert len(m.sentences("Ve a U.S.A y 3.5 grados.")) == 1
+
+
+def test_a_sentence_said_twice_with_nothing_between_is_kept_once():
+    from gloxi import translate_madlad as m
+
+    assert m.without_repeat("Litoral nord de València Litoral nord de València") == (
+        "Litoral nord de València"
+    )
+    # A sentence that merely has a repeated word, or two different halves, stays.
+    assert m.without_repeat("Ha ha") == "Ha ha"
+    assert m.without_repeat("Vent fort sur la côte Vent faible sur la mer") == (
+        "Vent fort sur la côte Vent faible sur la mer"
+    )
