@@ -36,7 +36,7 @@ from gloxi.voice.language import detect, interface_language
 from gloxi.voice.models import Pack, packs_for
 from gloxi.voice.stt import IDLE_UNLOAD, Dictation, RecognitionError, Recognizer, SpeechDetector
 from gloxi.voice.tts import SpeechError, Synthesizer
-from gloxi.voice.wake import WakeWatcher, match
+from gloxi.voice.wake import WAKE_THREADS, WakeWatcher, match
 
 Runner = Callable[[Callable[[], None]], None]
 
@@ -175,6 +175,7 @@ class VoiceController:
         self._after_download: Callable[[], None] | None = None
         self._wake_mic: audio.Microphone | None = None
         self._wake: WakeWatcher | None = None
+        self._tune_threads()  # a person who left the wake word on starts with one thread
 
     # -- downloads ---------------------------------------------------------------
 
@@ -353,11 +354,18 @@ class VoiceController:
     def set_wake_word(self, on: bool) -> None:
         self.prefs = replace(self.prefs, wake_word=on)
         self._save(self.prefs)
+        self._tune_threads()
         if on:
             self._ensure(self.resume_wake)
             self.resume_wake()
         else:
             self._stop_wake()
+
+    def _tune_threads(self) -> None:
+        """One recognition thread while waiting for the name: much less CPU (wake.py)."""
+        setter = getattr(self.recognizer, "set_threads", None)
+        if setter is not None:
+            setter(WAKE_THREADS if self.prefs.wake_word else None)
 
     def resume_wake(self) -> None:
         """Start waiting for the name, if the person wants that and nothing else uses the sound."""

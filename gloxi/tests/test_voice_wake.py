@@ -15,7 +15,16 @@ from gloxi.voice.wake import WakeWatcher, match
 
 @pytest.mark.parametrize(
     "text",
-    ["Hey Gloxi.", "hey, Glocksy", "Гей, Глокси!", "Hej Gloxi", "ey gloxi", "Gloxi"],
+    [
+        "Hey Gloxi.",
+        "hey, Glocksy",
+        "Геї, глокси!",
+        "Гей, глуксе",
+        "Гей, Глокси!",
+        "Hej Gloxi",
+        "ey gloxi",
+        "Gloxi",
+    ],
 )
 def test_the_name_is_heard(text):
     assert match(text) == ""
@@ -80,7 +89,7 @@ def test_silence_is_never_judged_and_the_sound_is_wiped():
         seen.append(sound)
 
     w2 = WakeWatcher(loud, judge, rate=RATE, pause_after=0.5)
-    w2.feed([0.5] * 300)
+    w2.feed([0.5] * 500)
     w2.feed([0.0] * 600)
     assert seen and len(seen[0]) == 0  # overwritten and emptied after the judgement
 
@@ -88,7 +97,7 @@ def test_silence_is_never_judged_and_the_sound_is_wiped():
 def test_switching_off_wipes_what_is_held():
     heard = []
     w = _watcher(heard)
-    w.feed([0.5] * 300)
+    w.feed([0.5] * 500)
     phrase = w._phrase
     w.wipe()
     assert len(phrase) == 0 and w._phrase is None
@@ -196,6 +205,36 @@ def test_the_sound_is_a_float_array():
     # judged phrases are arrays the recogniser can read, not a copy kept elsewhere
     got = []
     w = WakeWatcher(loud, lambda sound: got.append(type(sound)), rate=RATE, pause_after=0.5)
-    w.feed([0.5] * 300)
+    w.feed([0.5] * 500)
     w.feed([0.0] * 600)
     assert got == [array]
+
+
+def test_a_click_is_not_judged_and_a_long_speech_is_not_either():
+    heard = []
+    w = _watcher(heard, pause_after=0.5, max_phrase=2, min_phrase=0.4)
+    w.feed([0.5] * 100)  # a click
+    w.feed([0.0] * 600)
+    assert not heard
+    w.feed([0.5] * 600)
+    w.feed([0.0] * 600)
+    assert len(heard) == 1
+
+
+def test_waiting_for_the_name_uses_one_recognition_thread(tmp_path):
+    class Threads(FakeRecognizer):
+        def __init__(self):
+            super().__init__()
+            self.num_threads = None
+
+        def set_threads(self, n):
+            self.num_threads = n
+
+    view = View(answer=True)
+    rec = Threads()
+    ctl = make_controller(tmp_path, view, recognizer=rec)
+    assert rec.num_threads is None
+    ctl.set_wake_word(True)
+    assert rec.num_threads == 1
+    ctl.set_wake_word(False)
+    assert rec.num_threads is None  # dictation gets all of its threads back

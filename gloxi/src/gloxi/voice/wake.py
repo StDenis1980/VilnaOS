@@ -33,7 +33,11 @@ from difflib import SequenceMatcher
 from gloxi.voice.stt import RATE
 
 # A phrase longer than this is conversation, not a call: it is dropped unheard.
-MAX_PHRASE = 6.0
+MAX_PHRASE = (
+    3.5  # KLX 20.12: longer phrases are not calls, and skipping them costs a third less CPU
+)
+WAKE_THREADS = 1  # see Recognizer.set_threads
+MIN_PHRASE = 0.4  # a click or a cough
 PAUSE_AFTER = 0.6  # silence that ends a phrase
 PRE_ROLL = 0.3  # sound kept from before the VAD said "speech"
 
@@ -56,6 +60,8 @@ GREETINGS = frozenset(
         "labas",
         "sveiki",
         "гей",
+        "геї",
+        "геі",  # the same without the diaeresis, as _plain writes it
         "хей",
         "ей",
         "эй",
@@ -74,6 +80,9 @@ NAMES = (
     "glocksy",
     "глокси",
     "глоксі",
+    "глоксы",
+    "глуксі",
+    "глуксе",
 )
 NAME_SIMILAR = 0.86  # "glock" (0.83 to "glocksi") must not wake it (KLX test, 20.12)
 
@@ -124,6 +133,7 @@ class WakeWatcher:
         *,
         rate: int = RATE,
         max_phrase: float = MAX_PHRASE,
+        min_phrase: float = MIN_PHRASE,
         pause_after: float = PAUSE_AFTER,
         pre_roll: float = PRE_ROLL,
     ) -> None:
@@ -131,6 +141,7 @@ class WakeWatcher:
         self.judge = judge
         self.rate = rate
         self.max_phrase = int(max_phrase * rate)
+        self.min_phrase = int(min_phrase * rate)
         self.pause_after = int(pause_after * rate)
         self._ring: deque[array] = deque()
         self._ring_len = 0
@@ -178,7 +189,7 @@ class WakeWatcher:
                 phrase = self._phrase = array("f")
         if self._quiet >= self.pause_after:
             self._phrase = None
-            if not self._dropped and len(phrase):
+            if not self._dropped and len(phrase) - self._quiet >= self.min_phrase:
                 try:
                     self.judge(phrase)
                 finally:
