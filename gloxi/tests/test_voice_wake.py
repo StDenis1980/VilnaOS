@@ -32,6 +32,7 @@ def test_what_follows_the_name_is_returned():
         "What is the weather today",
         "I think you should tell Gloxi about it",  # the name is not at the start
         "Hey Google",
+        "Glock is a brand of pistol, isn't it?",  # a real false wake-up on KLX
         "Hey there everyone, Gloxi is nice",
     ],
 )
