@@ -81,6 +81,7 @@ BUILTIN_SETS = {
     "calc-fn": "calc_fn_cases.toml",
     "calc-pct": "calc_pct_cases.toml",
     "calc-words": "calc_words_cases.toml",
+    "calc-date": "calc_date_cases.toml",
 }
 
 

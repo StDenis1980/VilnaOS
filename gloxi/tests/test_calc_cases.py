@@ -31,6 +31,7 @@ def test_committed_sets_are_what_the_generator_writes():
         ("fn", TOML.with_name("calc_fn_cases.toml")),
         ("pct", TOML.with_name("calc_pct_cases.toml")),
         ("words", TOML.with_name("calc_words_cases.toml")),
+        ("date", TOML.with_name("calc_date_cases.toml")),
     ):
         out = subprocess.run(
             [sys.executable, str(GENERATOR), which], capture_output=True, text=True, check=True
@@ -52,3 +53,11 @@ def test_check_accepts_separators_and_refuses_wrong_digits():
     for wrong in ("44839971", "144839917", "448399170"):
         assert run_checks(wrong, task.checks)
     assert len(re.findall(r"\[\[task\]\]", TOML.read_text(encoding="utf-8"))) == 60
+
+
+def test_date_set_answers_are_what_date_math_says():
+    from gloxi.own.dates import date_math
+
+    assert date_math("2026-12-18", "add", days=45)["date"] == "2027-02-01"
+    assert date_math("2026-12-18", "diff", other="2027-03-01")["days"] == 73
+    assert date_math("2027-03-14", "weekday")["weekday"] == "Sunday"
