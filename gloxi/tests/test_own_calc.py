@@ -225,3 +225,8 @@ def test_rounded_to_phrase_and_compound_growth_expression():
     assert Decimal("1628.89") < calculate("1000*(1+0.05)^10") < Decimal("1628.90")
     with pytest.raises(CalcError):
         calculate("10^20")
+
+
+def test_average_and_mean_are_avg():
+    assert calculate("average(4, 8, 15, 16, 23, 42)") == Decimal(18)
+    assert calculate("mean(1; 2)") == Decimal("1.5")

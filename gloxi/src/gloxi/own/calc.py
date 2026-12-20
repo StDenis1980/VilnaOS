@@ -36,7 +36,9 @@ _PI = Decimal("3.14159265358979323846264338327950")
 FUNCTION_NAMES = (
     "sqrt", "abs", "round", "floor", "ceil", "min", "max", "sum", "avg", "compound", "pmt",
 )  # fmt: skip
-_ALLOWED_NAMES = re.compile(rf"\b(?:{'|'.join(FUNCTION_NAMES)})(?=\s*\()|\bpi\b")
+# Names the model writes for avg(): "average(4; 8)", "mean(4; 8)".
+_ALIASES = {"average": "avg", "mean": "avg"}
+_ALLOWED_NAMES = re.compile(rf"\b(?:{'|'.join(FUNCTION_NAMES + tuple(_ALIASES))})(?=\s*\()|\bpi\b")
 # Precision high enough for the exact unit factors, low enough to bound work.
 _PREC = 28
 
@@ -371,13 +373,13 @@ def _eval(node: ast.AST, depth: int) -> Decimal:
     if (
         isinstance(node, ast.Call)
         and isinstance(node.func, ast.Name)
-        and node.func.id in FUNCTION_NAMES
+        and (node.func.id in FUNCTION_NAMES or node.func.id in _ALIASES)
         and not node.keywords
     ):
         if len(node.args) > MAX_ARGUMENTS:
             raise CalcError(f"at most {MAX_ARGUMENTS} arguments")
         args = [_eval(a, depth + 1) for a in node.args]
-        return _bounded(_call(node.func.id, args))
+        return _bounded(_call(_ALIASES.get(node.func.id, node.func.id), args))
     # Other names, attributes, calls, subscripts, lambdas, strings, waits: refused.
     raise CalcError(
         "only numbers, + - * / ** (or ^), parentheses, % and the functions "
