@@ -1,4 +1,5 @@
 # Sandro threat model
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 
 State: **public draft, December 2026.** This page tells you what Sandro, the security layer of Vilna, protects you from and what it does not. It is written for testers, reviewers and anyone deciding whether to trust it. It describes code that is in the repository today; where something is planned or untested we say so. A Ukrainian version is in [`sandro-threat-model.uk.md`](sandro-threat-model.uk.md).
 
