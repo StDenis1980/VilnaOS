@@ -216,3 +216,33 @@ def test_a_repeat_glued_on_without_a_space_is_a_separate_sentence():
     assert m.sentences(glued)[0].endswith("Alicante.")
     # Initials and decimals stay whole.
     assert len(m.sentences("Ve a U.S.A y 3.5 grados.")) == 1
+
+
+class Recording(FakeEngine):
+    def __init__(self):
+        super().__init__(extra="")
+        self.calls = []
+
+    def translate_batch(self, batch, **options):
+        self.calls.append((batch, options.get("suppress_sequences")))
+        return super().translate_batch(batch, **options)
+
+
+def test_a_wrong_word_is_forbidden_only_for_the_source_word_and_language():
+    engine = Recording()
+    out = madlad(engine).translate("Moderate rain warning. Interior of Castellón.", "ro")
+    assert out.startswith("Moderate rain warning.")  # the fake model translates nothing
+    # the first sentence has "moderate": the Romanian words for light and weak are out;
+    # the second has no such word and runs with nothing forbidden
+    (first, bans_first), (second, bans_second) = engine.calls
+    assert first == [["<2ro> Moderate rain warning."]]
+    assert ["slabă"] in bans_first and ["Slabă"] in bans_first
+    assert bans_second is None
+    # no list for Spanish: nothing is forbidden anywhere
+    engine = Recording()
+    madlad(engine).translate("Moderate rain warning. Interior of Castellón.", "es")
+    assert [bans for _, bans in engine.calls] == [None]
+    # a sentence without the source word does not lose the word "weak"
+    engine = Recording()
+    madlad(engine).translate("A weak signal.", "cs")
+    assert [bans for _, bans in engine.calls] == [None]

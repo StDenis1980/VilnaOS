@@ -63,6 +63,36 @@ CASES: dict[str, tuple[str, tuple[str, ...], tuple[str, ...]]] = {
     ),
 }
 
+# Texts that no wrong-word list (gloxi.translate_avoid) was written from, to see whether it
+# helps beyond the texts of CASES: same terms, other sentences. Not part of the bench run.
+HELDOUT: dict[str, tuple[str, tuple[str, ...], tuple[str, ...]]] = {
+    "h-wind": (
+        "Moderate wind warning. Interior of Alicante.",
+        ("moderate", "wind", "interior", "alicante"),
+        (),
+    ),
+    "h-heat": (
+        "Orange heat warning. Coast of Murcia, from 12:00 to 20:00.",
+        ("orange", "heat", "coast", "murcia"),
+        ("12:00", "20:00"),
+    ),
+    "h-storm": (
+        "Moderate thunderstorm warning. Interior of Valencia.",
+        ("moderate", "thunder", "interior", "valencia"),
+        (),
+    ),
+    "h-rain": (
+        "Moderate rain and wind warning. Coast of Alicante.",
+        ("moderate", "rain", "wind", "coast", "alicante"),
+        (),
+    ),
+    "h-inland": (
+        "Strong wind warning. Interior of Castellón, from 09:00 to 18:00.",
+        ("wind", "interior", "castello"),
+        ("09:00", "18:00"),
+    ),
+}
+
 # term -> language -> stems (lower case, any one is enough)
 TERMS: dict[str, dict[str, tuple[str, ...]]] = {
     "moderate": {
@@ -324,7 +354,7 @@ def _short_lang_ok(answer: str, language: str) -> bool:
 
 def check(case: str, language: str, answer: str) -> tuple[list[str], list[str]]:
     """The names of the failed checks and the terms that were not found."""
-    _, terms, numbers = CASES[case]
+    _, terms, numbers = (CASES | HELDOUT)[case]
     low = answer.lower()
     failed: list[str] = []
     if not _short_lang_ok(answer, language):

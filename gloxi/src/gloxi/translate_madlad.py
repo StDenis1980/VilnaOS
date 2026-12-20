@@ -33,6 +33,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from gloxi import translate_avoid as avoid
 from gloxi.engine import ModelFile, download
 
 # A fixed revision of the repository, so the files cannot change under the
@@ -233,6 +234,31 @@ class Madlad:
             str(self.folder), device="cpu", intra_threads=self.threads
         )
 
+    def _run(self, parts: list[str], language: str, tag: str) -> list[Any]:
+        """The results of the sentences, in order; a sentence with a source word
+        that the model mistranslates (translate_avoid) has its wrong words forbidden."""
+        groups: dict[tuple[tuple[str, ...], ...], list[int]] = {}
+        wrong = [
+            tuple(
+                tuple(p)
+                for p in avoid.sequences(s, language, lambda w: self._sp.encode(w, out_type=str))
+            )
+            for s in parts
+        ]
+        for i, bans in enumerate(wrong):
+            groups.setdefault(bans, []).append(i)
+        results: list[Any] = [None] * len(parts)
+        for bans, indexes in groups.items():
+            batch = [self._sp.encode(f"<2{tag}> {parts[i]}", out_type=str) for i in indexes]
+            options: dict[str, Any] = {"beam_size": 4, "max_decoding_length": 256}
+            if bans:
+                options["suppress_sequences"] = [list(b) for b in bans]
+            for i, result in zip(
+                indexes, self._engine.translate_batch(batch, **options), strict=True
+            ):
+                results[i] = result
+        return results
+
     def translate(self, text: str, language: str) -> str:
         tag = TAGS.get(language)
         parts = sentences(text)
@@ -241,8 +267,7 @@ class Madlad:
         with self._lock:
             if self._engine is None:
                 self._load()
-            batch = [self._sp.encode(f"<2{tag}> {s}", out_type=str) for s in parts]
-            out = self._engine.translate_batch(batch, beam_size=4, max_decoding_length=256)
+            out = self._run(parts, language, tag)
             done = []
             for result in out:
                 first = sentences(self._sp.decode(result.hypotheses[0]))
