@@ -73,7 +73,7 @@ TERMS: dict[str, dict[str, tuple[str, ...]]] = {
         "fr": ("modér",),
         "it": ("moderat",),
         "ro": ("moderat",),
-        "cs": ("mírn",),
+        "cs": ("mírn", "střední"),
         "lt": ("vidutin",),
         "ca": ("moderad",),
         "ca@valencia": ("moderad",),
@@ -89,11 +89,11 @@ TERMS: dict[str, dict[str, tuple[str, ...]]] = {
         "fr": ("pluie",),
         "it": ("pioggia", "piogge"),
         "ro": ("ploaie", "ploi"),
-        "cs": ("dešť", "deště", "deště", "srážk"),
+        "cs": ("déšť", "dešť", "deště", "déšt", "srážk"),
         "lt": ("lietus", "lietaus"),
         "ca": ("pluja",),
         "ca@valencia": ("pluja",),
-        "gl": ("chuvia",),
+        "gl": ("chuvia", "choiv"),
         "eu": ("euri",),
         "pt": ("chuva",),
     },
@@ -120,7 +120,7 @@ TERMS: dict[str, dict[str, tuple[str, ...]]] = {
         "de": ("valencia",),
         "fr": ("valence",),
         "it": ("valencia",),
-        "ro": ("valencia",),
+        "ro": ("valenci",),
         "cs": ("valenci",),
         "lt": ("valensij",),
         "ca": ("valència",),
@@ -130,7 +130,7 @@ TERMS: dict[str, dict[str, tuple[str, ...]]] = {
         "pt": ("valência", "valencia"),
     },
     "orange": {
-        "uk": ("помаранч",),
+        "uk": ("помаранч", "оранж"),
         "es": ("naranja",),
         "pl": ("pomarańcz",),
         "de": ("orange",),
@@ -159,18 +159,18 @@ TERMS: dict[str, dict[str, tuple[str, ...]]] = {
         "ca@valencia": ("tempesta", "tronada"),
         "gl": ("treboada", "tormenta"),
         "eu": ("ekaitz", "trumoi"),
-        "pt": ("trovoada",),
+        "pt": ("trovoada", "tempestade"),
     },
     "interior": {
         "uk": ("внутр",),
         "es": ("interior",),
-        "pl": ("wnętrz", "śródl", "głąb"),
-        "de": ("inland", "binnen"),
+        "pl": ("wnętrz", "śródl", "głąb", "głębi"),
+        "de": ("inland", "binnen", "landesinner"),
         "fr": ("intérieur",),
         "it": ("entroterra", "intern"),
-        "ro": ("interior",),
+        "ro": ("interior", "interioar"),
         "cs": ("vnitrozemí",),
-        "lt": ("vidaus", "žemyn"),
+        "lt": ("vidaus", "žemyn", "vidin"),
         "ca": ("interior",),
         "ca@valencia": ("interior",),
         "gl": ("interior",),
@@ -202,7 +202,7 @@ TERMS: dict[str, dict[str, tuple[str, ...]]] = {
         "it": ("caldo", "calore", "ondata"),
         "ro": ("căldur", "caniculă"),
         "cs": ("horko", "vedro", "veder"),
-        "lt": ("karšč",),
+        "lt": ("karšč", "karšt"),
         "ca": ("calor",),
         "ca@valencia": ("calor",),
         "gl": ("calor",),
@@ -228,7 +228,7 @@ TERMS: dict[str, dict[str, tuple[str, ...]]] = {
     "wind": {
         "uk": ("віт", "вітр"),
         "es": ("viento",),
-        "pl": ("wiatr",),
+        "pl": ("wiatr", "wietrz"),
         "de": ("wind", "sturm"),
         "fr": ("vent",),
         "it": ("vento",),
@@ -332,7 +332,9 @@ def check(case: str, language: str, answer: str) -> tuple[list[str], list[str]]:
     missing = [t for t in terms if not any(s in low for s in TERMS[t][language])]
     if missing:
         failed.append("terms")
-    if not all(re.search(rf"(?<!\d){re.escape(n)}(?!\d)", answer) for n in numbers):
+    # French writes a time "14h00": the same time, not a lost number.
+    timed = re.sub(r"(?<=\d)h(?=\d\d)", ":", answer)
+    if not all(re.search(rf"(?<!\d){re.escape(n)}(?!\d)", timed) for n in numbers):
         failed.append("numbers")
     if any(w in low for w in FORBIDDEN.get(language, ())):
         failed.append("forbid")
