@@ -1834,6 +1834,10 @@ msgid "NVIDIA via sherpa-onnx on GitHub"
 msgstr "NVIDIA mediante sherpa-onnx en GitHub"
 
 #: src/gloxi/voice/models.py
+msgid "OpenAI via sherpa-onnx on GitHub"
+msgstr "OpenAI mediante sherpa-onnx en GitHub"
+
+#: src/gloxi/voice/models.py
 msgid "Piper via sherpa-onnx on GitHub"
 msgstr "Piper mediante sherpa-onnx en GitHub"
 
