@@ -320,7 +320,7 @@ msgstr ""
 msgid "Anything to add, for example what the right answer is? (Enter to skip)"
 msgstr ""
 
-#: src/gloxi/bad_answer.py src/gloxi/feedback.py src/gloxi/gui/window.py
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py src/gloxi/gui/memory_dialog.py src/gloxi/gui/window.py
 msgid "Cancel"
 msgstr ""
 
@@ -1107,6 +1107,34 @@ msgstr ""
 msgid "{model}, on this computer"
 msgstr ""
 
+#: src/gloxi/gui/memory_dialog.py
+msgid "Erase everything"
+msgstr ""
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Erase everything Gloxi remembers?"
+msgstr ""
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Forget this"
+msgstr ""
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Gloxi remembers nothing about you yet."
+msgstr ""
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Only what you asked Gloxi to remember. It is sealed on this computer, and you can forget any of it."
+msgstr ""
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "This cannot be undone."
+msgstr ""
+
+#: src/gloxi/gui/memory_dialog.py src/gloxi/gui/window.py
+msgid "What Gloxi remembers about you"
+msgstr ""
+
 #: src/gloxi/gui/panel.py
 msgid "Gloxi is answering"
 msgstr ""
@@ -1270,6 +1298,10 @@ msgstr ""
 
 #: src/gloxi/gui/window.py
 msgid "Keep my last answer as a bad answer (nothing is sent)"
+msgstr ""
+
+#: src/gloxi/gui/window.py
+msgid "Listening for “Hey Gloxi”"
 msgstr ""
 
 #: src/gloxi/gui/window.py
@@ -1440,11 +1472,19 @@ msgid "The last lines of the chat and the input"
 msgstr ""
 
 #: src/gloxi/gui/window.py
+msgid "The microphone stays open and Gloxi listens for its name on this computer only; nothing is saved or sent. Off until you turn it on"
+msgstr ""
+
+#: src/gloxi/gui/window.py
 msgid "The owl is waking up… about half a minute more"
 msgstr ""
 
 #: src/gloxi/gui/window.py
 msgid "Translucent"
+msgstr ""
+
+#: src/gloxi/gui/window.py
+msgid "Wake with “Hey Gloxi”"
 msgstr ""
 
 #: src/gloxi/gui/window.py

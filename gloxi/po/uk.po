@@ -325,7 +325,7 @@ msgstr "Гаразд, нічого не збережено й не надісл�
 msgid "Anything to add, for example what the right answer is? (Enter to skip)"
 msgstr "Хочете щось додати, наприклад яка відповідь правильна? (Enter — пропустити)"
 
-#: src/gloxi/bad_answer.py src/gloxi/feedback.py src/gloxi/gui/window.py
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py src/gloxi/gui/memory_dialog.py src/gloxi/gui/window.py
 msgid "Cancel"
 msgstr "Скасувати"
 
@@ -1115,6 +1115,34 @@ msgstr "{model} на {host}, особисті дані маскуються"
 msgid "{model}, on this computer"
 msgstr "{model}, на цьому комп'ютері"
 
+#: src/gloxi/gui/memory_dialog.py
+msgid "Erase everything"
+msgstr "Стерти все"
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Erase everything Gloxi remembers?"
+msgstr "Стерти все, що пам'ятає Gloxi?"
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Forget this"
+msgstr "Забути це"
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Gloxi remembers nothing about you yet."
+msgstr "Gloxi поки нічого про вас не пам'ятає."
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Only what you asked Gloxi to remember. It is sealed on this computer, and you can forget any of it."
+msgstr "Лише те, що ви попросили Gloxi запам'ятати. Воно зашифроване на цьому комп'ютері, і ви можете забути будь-що з цього."
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "This cannot be undone."
+msgstr "Цю дію не можна скасувати."
+
+#: src/gloxi/gui/memory_dialog.py src/gloxi/gui/window.py
+msgid "What Gloxi remembers about you"
+msgstr "Що Gloxi пам'ятає про вас"
+
 #: src/gloxi/gui/panel.py
 msgid "Gloxi is answering"
 msgstr "Gloxi відповідає"
@@ -1279,6 +1307,10 @@ msgstr "Програма запуститься, коли Sandro запусти�
 #: src/gloxi/gui/window.py
 msgid "Keep my last answer as a bad answer (nothing is sent)"
 msgstr "Зберегти мою останню відповідь як погану (нічого не надсилається)"
+
+#: src/gloxi/gui/window.py
+msgid "Listening for “Hey Gloxi”"
+msgstr "Слухаю «Hey Gloxi»"
 
 #: src/gloxi/gui/window.py
 msgid "Listening… press again to finish (Esc to cancel)"
@@ -1448,12 +1480,20 @@ msgid "The last lines of the chat and the input"
 msgstr "Останні рядки чату й поле введення"
 
 #: src/gloxi/gui/window.py
+msgid "The microphone stays open and Gloxi listens for its name on this computer only; nothing is saved or sent. Off until you turn it on"
+msgstr "Мікрофон лишається відкритим, і Gloxi чекає на своє ім'я лише на цьому комп'ютері; нічого не зберігається й не надсилається. Вимкнено, доки ви не ввімкнете"
+
+#: src/gloxi/gui/window.py
 msgid "The owl is waking up… about half a minute more"
 msgstr "Сова прокидається… ще пів хвилинки 🦉"
 
 #: src/gloxi/gui/window.py
 msgid "Translucent"
 msgstr "Напівпрозора"
+
+#: src/gloxi/gui/window.py
+msgid "Wake with “Hey Gloxi”"
+msgstr "Прокидатися від «Hey Gloxi»"
 
 #: src/gloxi/gui/window.py
 msgid "You:"

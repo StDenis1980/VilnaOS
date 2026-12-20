@@ -326,7 +326,7 @@ msgstr "Ados, ez da ezer gorde edo bidali."
 msgid "Anything to add, for example what the right answer is? (Enter to skip)"
 msgstr "Ezer gehitu nahi duzu, adibidez erantzun zuzena zein den? (Sartu saltatzeko)"
 
-#: src/gloxi/bad_answer.py src/gloxi/feedback.py src/gloxi/gui/window.py
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py src/gloxi/gui/memory_dialog.py src/gloxi/gui/window.py
 msgid "Cancel"
 msgstr "Utzi"
 
@@ -1116,6 +1116,34 @@ msgstr "{model} {host}(e)n, datu pribatuak maskaratuta"
 msgid "{model}, on this computer"
 msgstr "{model}, ordenagailu honetan"
 
+#: src/gloxi/gui/memory_dialog.py
+msgid "Erase everything"
+msgstr "Ezabatu dena"
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Erase everything Gloxi remembers?"
+msgstr "Gloxik gogoratzen duen guztia ezabatu?"
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Forget this"
+msgstr "Ahaztu hau"
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Gloxi remembers nothing about you yet."
+msgstr "Gloxik oraindik ez du zuri buruz ezer gogoratzen."
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Only what you asked Gloxi to remember. It is sealed on this computer, and you can forget any of it."
+msgstr "Gloxiri gogoratzeko eskatu diozuna soilik. Ordenagailu honetan zifratuta dago eta edozein zati ahaz dezakezu."
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "This cannot be undone."
+msgstr "Ekintza hau ezin da desegin."
+
+#: src/gloxi/gui/memory_dialog.py src/gloxi/gui/window.py
+msgid "What Gloxi remembers about you"
+msgstr "Gloxik zuri buruz gogoratzen duena"
+
 #: src/gloxi/gui/panel.py
 msgid "Gloxi is answering"
 msgstr "Gloxi erantzuten ari da"
@@ -1280,6 +1308,10 @@ msgstr "Sandro abiarazten den hurrengo aldian abiaraziko da."
 #: src/gloxi/gui/window.py
 msgid "Keep my last answer as a bad answer (nothing is sent)"
 msgstr "Gorde nire azken erantzuna erantzun txar gisa (ez da ezer bidaltzen)"
+
+#: src/gloxi/gui/window.py
+msgid "Listening for “Hey Gloxi”"
+msgstr "«Hey Gloxi» entzuten"
 
 #: src/gloxi/gui/window.py
 msgid "Listening… press again to finish (Esc to cancel)"
@@ -1449,12 +1481,20 @@ msgid "The last lines of the chat and the input"
 msgstr "Txataren azken lerroak eta testu-eremua"
 
 #: src/gloxi/gui/window.py
+msgid "The microphone stays open and Gloxi listens for its name on this computer only; nothing is saved or sent. Off until you turn it on"
+msgstr "Mikrofonoa irekita geratzen da eta Gloxik bere izenaren zain egongo da ordenagailu honetan soilik; ez da ezer gordetzen edo bidaltzen. Desaktibatuta, aktibatu arte"
+
+#: src/gloxi/gui/window.py
 msgid "The owl is waking up… about half a minute more"
 msgstr "Hontza esnatzen ari da… oraindik minutu erdi 🦉"
 
 #: src/gloxi/gui/window.py
 msgid "Translucent"
 msgstr "Zeharrargia"
+
+#: src/gloxi/gui/window.py
+msgid "Wake with “Hey Gloxi”"
+msgstr "Esnatu «Hey Gloxi» esanda"
 
 #: src/gloxi/gui/window.py
 msgid "You:"

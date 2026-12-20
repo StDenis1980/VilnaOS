@@ -206,3 +206,56 @@ def test_model_of_the_package_is_found_when_the_person_has_none(tmp_path):
     (own / m.FOLDER).mkdir(parents=True)
     (own / m.FOLDER / "model.bin").write_bytes(b"y")
     assert m.model_folder(own, system) == own / m.FOLDER
+
+
+def test_a_repeat_glued_on_without_a_space_is_a_separate_sentence():
+    from gloxi import translate_madlad as m
+
+    glued = "Viento en la costa de Alicante.Alerta de fuertes vientos en la costa."
+    assert len(m.sentences(glued)) == 2
+    assert m.sentences(glued)[0].endswith("Alicante.")
+    # Initials and decimals stay whole.
+    assert len(m.sentences("Ve a U.S.A y 3.5 grados.")) == 1
+
+
+class Recording(FakeEngine):
+    def __init__(self):
+        super().__init__(extra="")
+        self.calls = []
+
+    def translate_batch(self, batch, **options):
+        self.calls.append((batch, options.get("suppress_sequences")))
+        return super().translate_batch(batch, **options)
+
+
+def test_a_wrong_word_is_forbidden_only_for_the_source_word_and_language():
+    engine = Recording()
+    out = madlad(engine).translate("Moderate rain warning. Interior of Castellón.", "ro")
+    assert out.startswith("Moderate rain warning.")  # the fake model translates nothing
+    # the first sentence has "moderate": the Romanian words for light and weak are out;
+    # the second has no such word and runs with nothing forbidden
+    (first, bans_first), (second, bans_second) = engine.calls
+    assert first == [["<2ro> Moderate rain warning."]]
+    assert ["slabă"] in bans_first and ["Slabă"] in bans_first
+    assert bans_second is None
+    # no list for Spanish: nothing is forbidden anywhere
+    engine = Recording()
+    madlad(engine).translate("Moderate rain warning. Interior of Castellón.", "es")
+    assert [bans for _, bans in engine.calls] == [None]
+    # a sentence without the source word does not lose the word "weak"
+    engine = Recording()
+    madlad(engine).translate("A weak signal.", "cs")
+    assert [bans for _, bans in engine.calls] == [None]
+
+
+def test_a_sentence_said_twice_with_nothing_between_is_kept_once():
+    from gloxi import translate_madlad as m
+
+    assert m.without_repeat("Litoral nord de València Litoral nord de València") == (
+        "Litoral nord de València"
+    )
+    # A sentence that merely has a repeated word, or two different halves, stays.
+    assert m.without_repeat("Ha ha") == "Ha ha"
+    assert m.without_repeat("Vent fort sur la côte Vent faible sur la mer") == (
+        "Vent fort sur la côte Vent faible sur la mer"
+    )

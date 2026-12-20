@@ -355,6 +355,7 @@ for _language in _WORDS:
 MAX_TEXT = 4000
 
 _THINK = re.compile(r"<think>.*?</think>", re.S)
+_MARKER = re.compile(r"\{\d+\}")
 
 
 def translator_client(client: ChatClient) -> ChatClient:
@@ -378,8 +379,13 @@ def translate(client: ChatClient, text: str, language: str) -> str:
             "content": (
                 f"Translate the user's text into {name}. It is an official weather "
                 "warning. Reply with the translation only: no notes, no quotes, no "
-                "explanations. Keep numbers, units, times and dates. Give a place its "
-                f"usual name in {name}. {GLOSSARY.get(language, '')}"
+                "explanations. Keep numbers, units, times and dates. "
+                + (
+                    "Values written {1}, {2} and so on are fixed: copy each one unchanged, once. "
+                    if _MARKER.search(text)
+                    else ""
+                )
+                + f"Give a place its usual name in {name}. {GLOSSARY.get(language, '')}"
             ).strip(),
         },
         {"role": "user", "content": text},

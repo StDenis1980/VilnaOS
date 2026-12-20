@@ -187,6 +187,15 @@ class ChatWindow(Adw.ApplicationWindow):
         )
         self.folders_button.connect("clicked", self._on_folders)
         header.pack_end(self.folders_button)
+        # What Gloxi was asked to remember: see it, forget one, erase all (ADR 0040).
+        memory_button = Gtk.Button(
+            icon_name="avatar-default-symbolic", tooltip_text=_("What Gloxi remembers about you")
+        )
+        memory_button.update_property(
+            [Gtk.AccessibleProperty.LABEL], [_("What Gloxi remembers about you")]
+        )
+        memory_button.connect("clicked", self._on_memory)
+        header.pack_end(memory_button)
         # Programs from the catalogue, once Sandro says there are any (ADR 0017, step 6).
         self.programs: Programs | None = None
         self.programs_button = Gtk.Button(
@@ -291,6 +300,11 @@ class ChatWindow(Adw.ApplicationWindow):
         )
         self.add_controller(shortcuts)
         controls.append(self.stop_button)
+        # Shown only while Gloxi waits to hear "Hey Gloxi": the microphone is open.
+        self.wake_label = Gtk.Label(
+            label=_("Listening for “Hey Gloxi”"), visible=False, css_classes=["caption"]
+        )
+        controls.append(self.wake_label)
         controls.append(self.mic_button)
         controls.append(self.send_button)
         focus = Gtk.EventControllerFocus()
@@ -514,6 +528,15 @@ class ChatWindow(Adw.ApplicationWindow):
         )
         self.auto_send_row.connect("notify::active", self._on_auto_send)
         self.voice_rows.append(self.auto_send_row)
+        self.wake_row = Adw.SwitchRow(
+            title=_("Wake with “Hey Gloxi”"),
+            subtitle=_(
+                "The microphone stays open and Gloxi listens for its name on this "
+                "computer only; nothing is saved or sent. Off until you turn it on"
+            ),
+        )
+        self.wake_row.connect("notify::active", self._on_wake_word)
+        self.voice_rows.append(self.wake_row)
         box.append(self.voice_rows)
         self._sync_size_buttons()
         box.set_size_request(320, -1)
@@ -615,7 +638,10 @@ class ChatWindow(Adw.ApplicationWindow):
         self._syncing_voice = True
         self.read_aloud_row.set_active(voice.prefs.read_aloud)
         self.auto_send_row.set_active(voice.prefs.auto_send)
+        self.wake_row.set_active(voice.prefs.wake_word)
         self._syncing_voice = False
+        if voice.prefs.wake_word:
+            voice.resume_wake()
         # The speech model leaves memory after five idle minutes.
         GLib.timeout_add_seconds(60, lambda: bool(voice.unload_if_idle() or True))
 
@@ -638,6 +664,10 @@ class ChatWindow(Adw.ApplicationWindow):
     def _on_read_aloud(self, row, _pspec) -> None:
         if self.voice is not None and not getattr(self, "_syncing_voice", False):
             self.voice.set_read_aloud(row.get_active())
+
+    def _on_wake_word(self, row, _pspec) -> None:
+        if self.voice is not None and not getattr(self, "_syncing_voice", False):
+            self.voice.set_wake_word(row.get_active())
 
     def _on_auto_send(self, row, _pspec) -> None:
         if self.voice is not None and not getattr(self, "_syncing_voice", False):
@@ -687,6 +717,10 @@ class ChatWindow(Adw.ApplicationWindow):
             self.mic_button.add_css_class("destructive-action")
         else:
             self.mic_button.remove_css_class("destructive-action")
+
+    @_idle
+    def set_wake_listening(self, listening: bool) -> None:
+        self.wake_label.set_visible(listening)
 
     @_idle
     def set_speaking(self, speaking: bool) -> None:
@@ -899,6 +933,11 @@ class ChatWindow(Adw.ApplicationWindow):
         if not answered.wait(timeout=600):
             return None
         return box[0] if box else None
+
+    def _on_memory(self, *_args) -> None:
+        from gloxi.gui.memory_dialog import MemoryDialog
+
+        MemoryDialog(self).present()
 
     def _on_folders(self, *_args) -> None:
         dialog = Adw.PreferencesDialog(title=_("Folders Gloxi may use"))

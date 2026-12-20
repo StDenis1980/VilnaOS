@@ -326,7 +326,7 @@ msgstr "Certo, nada foi guardado nem enviado."
 msgid "Anything to add, for example what the right answer is? (Enter to skip)"
 msgstr "Quer acrescentar algo, por exemplo qual é a resposta certa? (Enter para saltar)"
 
-#: src/gloxi/bad_answer.py src/gloxi/feedback.py src/gloxi/gui/window.py
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py src/gloxi/gui/memory_dialog.py src/gloxi/gui/window.py
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -1116,6 +1116,34 @@ msgstr "{model} em {host}, dados privados ocultados"
 msgid "{model}, on this computer"
 msgstr "{model}, neste computador"
 
+#: src/gloxi/gui/memory_dialog.py
+msgid "Erase everything"
+msgstr "Apagar tudo"
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Erase everything Gloxi remembers?"
+msgstr "Apagar tudo o que o Gloxi recorda?"
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Forget this"
+msgstr "Esquecer isto"
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Gloxi remembers nothing about you yet."
+msgstr "O Gloxi ainda não se lembra de nada sobre si."
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Only what you asked Gloxi to remember. It is sealed on this computer, and you can forget any of it."
+msgstr "Apenas o que pediu ao Gloxi que memorizasse. Está cifrado neste computador e pode esquecer qualquer parte."
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "This cannot be undone."
+msgstr "Esta ação não pode ser anulada."
+
+#: src/gloxi/gui/memory_dialog.py src/gloxi/gui/window.py
+msgid "What Gloxi remembers about you"
+msgstr "O que o Gloxi recorda sobre si"
+
 #: src/gloxi/gui/panel.py
 msgid "Gloxi is answering"
 msgstr "O Gloxi está a responder"
@@ -1280,6 +1308,10 @@ msgstr "Inicia da próxima vez que o Sandro iniciar."
 #: src/gloxi/gui/window.py
 msgid "Keep my last answer as a bad answer (nothing is sent)"
 msgstr "Guardar a minha última resposta como má resposta (nada é enviado)"
+
+#: src/gloxi/gui/window.py
+msgid "Listening for “Hey Gloxi”"
+msgstr "A ouvir «Hey Gloxi»"
 
 #: src/gloxi/gui/window.py
 msgid "Listening… press again to finish (Esc to cancel)"
@@ -1449,12 +1481,20 @@ msgid "The last lines of the chat and the input"
 msgstr "As últimas linhas do chat e o campo de texto"
 
 #: src/gloxi/gui/window.py
+msgid "The microphone stays open and Gloxi listens for its name on this computer only; nothing is saved or sent. Off until you turn it on"
+msgstr "O microfone fica aberto e o Gloxi espera pelo seu nome apenas neste computador; nada é guardado nem enviado. Desativado até o ativar"
+
+#: src/gloxi/gui/window.py
 msgid "The owl is waking up… about half a minute more"
 msgstr "A coruja está a acordar… mais meio minuto 🦉"
 
 #: src/gloxi/gui/window.py
 msgid "Translucent"
 msgstr "Translúcido"
+
+#: src/gloxi/gui/window.py
+msgid "Wake with “Hey Gloxi”"
+msgstr "Acordar com «Hey Gloxi»"
 
 #: src/gloxi/gui/window.py
 msgid "You:"

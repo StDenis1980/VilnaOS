@@ -63,6 +63,36 @@ CASES: dict[str, tuple[str, tuple[str, ...], tuple[str, ...]]] = {
     ),
 }
 
+# Texts that no wrong-word list (gloxi.translate_avoid) was written from, to see whether it
+# helps beyond the texts of CASES: same terms, other sentences. Not part of the bench run.
+HELDOUT: dict[str, tuple[str, tuple[str, ...], tuple[str, ...]]] = {
+    "h-wind": (
+        "Moderate wind warning. Interior of Alicante.",
+        ("moderate", "wind", "interior", "alicante"),
+        (),
+    ),
+    "h-heat": (
+        "Orange heat warning. Coast of Murcia, from 12:00 to 20:00.",
+        ("orange", "heat", "coast", "murcia"),
+        ("12:00", "20:00"),
+    ),
+    "h-storm": (
+        "Moderate thunderstorm warning. Interior of Valencia.",
+        ("moderate", "thunder", "interior", "valencia"),
+        (),
+    ),
+    "h-rain": (
+        "Moderate rain and wind warning. Coast of Alicante.",
+        ("moderate", "rain", "wind", "coast", "alicante"),
+        (),
+    ),
+    "h-inland": (
+        "Strong wind warning. Interior of Castellón, from 09:00 to 18:00.",
+        ("wind", "interior", "castello"),
+        ("09:00", "18:00"),
+    ),
+}
+
 # term -> language -> stems (lower case, any one is enough)
 TERMS: dict[str, dict[str, tuple[str, ...]]] = {
     "moderate": {
@@ -73,7 +103,7 @@ TERMS: dict[str, dict[str, tuple[str, ...]]] = {
         "fr": ("modér",),
         "it": ("moderat",),
         "ro": ("moderat",),
-        "cs": ("mírn",),
+        "cs": ("mírn", "střední"),
         "lt": ("vidutin",),
         "ca": ("moderad",),
         "ca@valencia": ("moderad",),
@@ -89,11 +119,11 @@ TERMS: dict[str, dict[str, tuple[str, ...]]] = {
         "fr": ("pluie",),
         "it": ("pioggia", "piogge"),
         "ro": ("ploaie", "ploi"),
-        "cs": ("dešť", "deště", "deště", "srážk"),
+        "cs": ("déšť", "dešť", "deště", "déšt", "srážk"),
         "lt": ("lietus", "lietaus"),
         "ca": ("pluja",),
         "ca@valencia": ("pluja",),
-        "gl": ("chuvia",),
+        "gl": ("chuvia", "choiv"),
         "eu": ("euri",),
         "pt": ("chuva",),
     },
@@ -120,7 +150,7 @@ TERMS: dict[str, dict[str, tuple[str, ...]]] = {
         "de": ("valencia",),
         "fr": ("valence",),
         "it": ("valencia",),
-        "ro": ("valencia",),
+        "ro": ("valenci",),
         "cs": ("valenci",),
         "lt": ("valensij",),
         "ca": ("valència",),
@@ -130,7 +160,7 @@ TERMS: dict[str, dict[str, tuple[str, ...]]] = {
         "pt": ("valência", "valencia"),
     },
     "orange": {
-        "uk": ("помаранч",),
+        "uk": ("помаранч", "оранж"),
         "es": ("naranja",),
         "pl": ("pomarańcz",),
         "de": ("orange",),
@@ -159,18 +189,18 @@ TERMS: dict[str, dict[str, tuple[str, ...]]] = {
         "ca@valencia": ("tempesta", "tronada"),
         "gl": ("treboada", "tormenta"),
         "eu": ("ekaitz", "trumoi"),
-        "pt": ("trovoada",),
+        "pt": ("trovoada", "tempestade"),
     },
     "interior": {
         "uk": ("внутр",),
         "es": ("interior",),
-        "pl": ("wnętrz", "śródl", "głąb"),
-        "de": ("inland", "binnen"),
+        "pl": ("wnętrz", "śródl", "głąb", "głębi"),
+        "de": ("inland", "binnen", "landesinner"),
         "fr": ("intérieur",),
         "it": ("entroterra", "intern"),
-        "ro": ("interior",),
+        "ro": ("interior", "interioar"),
         "cs": ("vnitrozemí",),
-        "lt": ("vidaus", "žemyn"),
+        "lt": ("vidaus", "žemyn", "vidin"),
         "ca": ("interior",),
         "ca@valencia": ("interior",),
         "gl": ("interior",),
@@ -202,7 +232,7 @@ TERMS: dict[str, dict[str, tuple[str, ...]]] = {
         "it": ("caldo", "calore", "ondata"),
         "ro": ("căldur", "caniculă"),
         "cs": ("horko", "vedro", "veder"),
-        "lt": ("karšč",),
+        "lt": ("karšč", "karšt"),
         "ca": ("calor",),
         "ca@valencia": ("calor",),
         "gl": ("calor",),
@@ -228,7 +258,7 @@ TERMS: dict[str, dict[str, tuple[str, ...]]] = {
     "wind": {
         "uk": ("віт", "вітр"),
         "es": ("viento",),
-        "pl": ("wiatr",),
+        "pl": ("wiatr", "wietrz"),
         "de": ("wind", "sturm"),
         "fr": ("vent",),
         "it": ("vento",),
@@ -324,7 +354,7 @@ def _short_lang_ok(answer: str, language: str) -> bool:
 
 def check(case: str, language: str, answer: str) -> tuple[list[str], list[str]]:
     """The names of the failed checks and the terms that were not found."""
-    _, terms, numbers = CASES[case]
+    _, terms, numbers = (CASES | HELDOUT)[case]
     low = answer.lower()
     failed: list[str] = []
     if not _short_lang_ok(answer, language):
@@ -332,7 +362,9 @@ def check(case: str, language: str, answer: str) -> tuple[list[str], list[str]]:
     missing = [t for t in terms if not any(s in low for s in TERMS[t][language])]
     if missing:
         failed.append("terms")
-    if not all(re.search(rf"(?<!\d){re.escape(n)}(?!\d)", answer) for n in numbers):
+    # French writes a time "14h00": the same time, not a lost number.
+    timed = re.sub(r"(?<=\d)h(?=\d\d)", ":", answer)
+    if not all(re.search(rf"(?<!\d){re.escape(n)}(?!\d)", timed) for n in numbers):
         failed.append("numbers")
     if any(w in low for w in FORBIDDEN.get(language, ())):
         failed.append("forbid")
@@ -375,8 +407,8 @@ def run(
     return items
 
 
-def report(items: list[Item]) -> str:
-    lines = ["# Translation quality (gloxi.translate)", ""]
+def report(items: list[Item], engine: str = "model") -> str:
+    lines = [f"# Translation quality (gloxi.translate, engine: {engine})", ""]
     lines += ["| language | with glossary | without glossary |", "|---|---|---|"]
     for lang in dict.fromkeys(i.language for i in items):
         cells = []
@@ -408,16 +440,28 @@ def report(items: list[Item]) -> str:
 
 
 def main(
-    client: Any, out_dir: Any, model: str, only: str | None, results_json: bool = False
+    client: Any,
+    out_dir: Any,
+    model: str,
+    only: str | None,
+    results_json: bool = False,
+    *,
+    translator: Any = None,
+    engine: str = "model",
 ) -> int:
     langs = [lang for lang in TARGETS if not only or lang in only.split(",")]
-    items = run(client, langs)
+    items = run(client, langs, translator=translator)
     out_dir.mkdir(parents=True, exist_ok=True)
     stamp = time.strftime("%Y-%m-%d_%H%M")
     path = out_dir / f"{model}-translate-{stamp}.md"
-    path.write_text(report(items), encoding="utf-8")
+    path.write_text(report(items, engine), encoding="utf-8")
     if results_json:
-        data = {"model": model, "machine": machine_info(), "items": [asdict(i) for i in items]}
+        data = {
+            "model": model,
+            "engine": engine,
+            "machine": machine_info(),
+            "items": [asdict(i) for i in items],
+        }
         path.with_suffix(".json").write_text(
             json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8"
         )

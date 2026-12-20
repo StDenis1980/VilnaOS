@@ -325,7 +325,7 @@ msgstr "Gerai, nieko neišsaugota ir neišsiųsta."
 msgid "Anything to add, for example what the right answer is? (Enter to skip)"
 msgstr "Ar norite kažką pridėti, pavyzdžiui, koks teisingas atsakymas? (Enter – praleisti)"
 
-#: src/gloxi/bad_answer.py src/gloxi/feedback.py src/gloxi/gui/window.py
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py src/gloxi/gui/memory_dialog.py src/gloxi/gui/window.py
 msgid "Cancel"
 msgstr "Atšaukti"
 
@@ -1115,6 +1115,34 @@ msgstr "{model} serveryje {host}, privatūs duomenys maskuoti"
 msgid "{model}, on this computer"
 msgstr "{model}, šiame kompiuteryje"
 
+#: src/gloxi/gui/memory_dialog.py
+msgid "Erase everything"
+msgstr "Ištrinti viską"
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Erase everything Gloxi remembers?"
+msgstr "Ištrinti viską, ką prisimena Gloxi?"
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Forget this"
+msgstr "Pamiršti tai"
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Gloxi remembers nothing about you yet."
+msgstr "Gloxi dar nieko apie jus neprisimena."
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Only what you asked Gloxi to remember. It is sealed on this computer, and you can forget any of it."
+msgstr "Tik tai, ką paprašėte Gloxi įsiminti. Tai užšifruota šiame kompiuteryje, ir galite pamiršti bet kurią dalį."
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "This cannot be undone."
+msgstr "Šio veiksmo atšaukti negalima."
+
+#: src/gloxi/gui/memory_dialog.py src/gloxi/gui/window.py
+msgid "What Gloxi remembers about you"
+msgstr "Ką Gloxi prisimena apie jus"
+
 #: src/gloxi/gui/panel.py
 msgid "Gloxi is answering"
 msgstr "Gloxi atsako"
@@ -1279,6 +1307,10 @@ msgstr "Ji pasileis, kai kitą kartą pasileis Sandro."
 #: src/gloxi/gui/window.py
 msgid "Keep my last answer as a bad answer (nothing is sent)"
 msgstr "Išsaugoti mano paskutinį atsakymą kaip blogą (nieko nesiunčiama)"
+
+#: src/gloxi/gui/window.py
+msgid "Listening for “Hey Gloxi”"
+msgstr "Laukiu „Hey Gloxi“"
 
 #: src/gloxi/gui/window.py
 msgid "Listening… press again to finish (Esc to cancel)"
@@ -1448,12 +1480,20 @@ msgid "The last lines of the chat and the input"
 msgstr "Paskutinės pokalbio eilutės ir įvesties laukas"
 
 #: src/gloxi/gui/window.py
+msgid "The microphone stays open and Gloxi listens for its name on this computer only; nothing is saved or sent. Off until you turn it on"
+msgstr "Mikrofonas lieka atviras, o Gloxi savo vardo laukia tik šiame kompiuteryje; niekas nesaugoma ir nesiunčiama. Išjungta, kol neįjungsite"
+
+#: src/gloxi/gui/window.py
 msgid "The owl is waking up… about half a minute more"
 msgstr "Pelėda bunda… dar pusė minutės 🦉"
 
 #: src/gloxi/gui/window.py
 msgid "Translucent"
 msgstr "Permatomas"
+
+#: src/gloxi/gui/window.py
+msgid "Wake with “Hey Gloxi”"
+msgstr "Pažadinti „Hey Gloxi“"
 
 #: src/gloxi/gui/window.py
 msgid "You:"

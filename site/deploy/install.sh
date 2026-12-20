@@ -35,6 +35,20 @@ systemctl daemon-reload
 /usr/local/lib/vilna-site/update.sh
 systemctl enable --now vilna-site-update.timer vilna-site-cert.timer
 
+# The automatic move between the two hosts (tools/site_guard.py). It needs the DNS
+# tokens in /etc/vilna-site/guard.conf (mode 0600, written by hand, never in git); the
+# timer starts only when they are there. See site/deploy/README.md, "Автоперемикання".
+for unit in vilna-site-guard.service vilna-site-guard.timer; do
+	install -m 0644 "$here/$unit" "/etc/systemd/system/$unit"
+done
+systemctl daemon-reload
+[ -e /etc/vilna-site/guard.conf ] || install -m 0600 /dev/null /etc/vilna-site/guard.conf
+if grep -q '^DESEC_TOKEN=.' /etc/vilna-site/guard.conf && grep -q '^BUNNY_API_KEY=.' /etc/vilna-site/guard.conf; then
+	systemctl enable --now vilna-site-guard.timer
+else
+	echo "site-guard: put DESEC_TOKEN and BUNNY_API_KEY in /etc/vilna-site/guard.conf, then: systemctl enable --now vilna-site-guard.timer" >&2
+fi
+
 # Let's Encrypt needs the A record acme.vilnaos.com (site/dns/vilnaos.com.toml)
 # and the _redirects rule live on statichost; see site/deploy/README.md.
 if systemctl start vilna-site-cert.service; then

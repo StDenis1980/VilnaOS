@@ -325,7 +325,7 @@ msgstr "Dobře, nic se neuložilo ani neodeslalo."
 msgid "Anything to add, for example what the right answer is? (Enter to skip)"
 msgstr "Chcete něco doplnit, například jaká je správná odpověď? (Enter přeskočí)"
 
-#: src/gloxi/bad_answer.py src/gloxi/feedback.py src/gloxi/gui/window.py
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py src/gloxi/gui/memory_dialog.py src/gloxi/gui/window.py
 msgid "Cancel"
 msgstr "Zrušit"
 
@@ -1115,6 +1115,34 @@ msgstr "{model} na {host}, soukromé údaje maskované"
 msgid "{model}, on this computer"
 msgstr "{model}, na tomto počítači"
 
+#: src/gloxi/gui/memory_dialog.py
+msgid "Erase everything"
+msgstr "Smazat vše"
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Erase everything Gloxi remembers?"
+msgstr "Smazat vše, co si Gloxi pamatuje?"
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Forget this"
+msgstr "Zapomenout"
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Gloxi remembers nothing about you yet."
+msgstr "Gloxi si o vás zatím nic nepamatuje."
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Only what you asked Gloxi to remember. It is sealed on this computer, and you can forget any of it."
+msgstr "Jen to, oč jste Gloxi požádali, aby si zapamatoval. Je to na tomto počítači zašifrované a kteroukoli část můžete zapomenout."
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "This cannot be undone."
+msgstr "Tuto akci nelze vrátit zpět."
+
+#: src/gloxi/gui/memory_dialog.py src/gloxi/gui/window.py
+msgid "What Gloxi remembers about you"
+msgstr "Co si Gloxi o vás pamatuje"
+
 #: src/gloxi/gui/panel.py
 msgid "Gloxi is answering"
 msgstr "Gloxi odpovídá"
@@ -1279,6 +1307,10 @@ msgstr "Spustí se při příštím spuštění služby Sandro."
 #: src/gloxi/gui/window.py
 msgid "Keep my last answer as a bad answer (nothing is sent)"
 msgstr "Uchovat moji poslední odpověď jako špatnou (nic se neodesílá)"
+
+#: src/gloxi/gui/window.py
+msgid "Listening for “Hey Gloxi”"
+msgstr "Čekám na „Hey Gloxi“"
 
 #: src/gloxi/gui/window.py
 msgid "Listening… press again to finish (Esc to cancel)"
@@ -1448,12 +1480,20 @@ msgid "The last lines of the chat and the input"
 msgstr "Poslední řádky konverzace a pole pro psaní"
 
 #: src/gloxi/gui/window.py
+msgid "The microphone stays open and Gloxi listens for its name on this computer only; nothing is saved or sent. Off until you turn it on"
+msgstr "Mikrofon zůstane otevřený a Gloxi čeká na své jméno jen v tomto počítači; nic se neukládá ani neodesílá. Vypnuto, dokud to nezapnete"
+
+#: src/gloxi/gui/window.py
 msgid "The owl is waking up… about half a minute more"
 msgstr "Sova se probouzí… ještě půl minuty 🦉"
 
 #: src/gloxi/gui/window.py
 msgid "Translucent"
 msgstr "Průsvitný"
+
+#: src/gloxi/gui/window.py
+msgid "Wake with “Hey Gloxi”"
+msgstr "Probudit slovem „Hey Gloxi“"
 
 #: src/gloxi/gui/window.py
 msgid "You:"
