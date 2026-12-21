@@ -94,7 +94,15 @@ fn run() -> Result<(), String> {
             eprintln!("vilna-reportd: {e}");
             Vec::new()
         });
+        let killed = journal::new_oom_kills(&state);
         if let Ok(c) = c.lock() {
+            for entry in &killed {
+                match c.found_oom(entry, now()) {
+                    Ok(Some(id)) => eprintln!("vilna-reportd: kept out-of-memory kill {id}"),
+                    Ok(None) => {}
+                    Err(why) => eprintln!("vilna-reportd: a kill gave no report: {why}"),
+                }
+            }
             for entry in &failed {
                 match c.found_unit(entry, now()) {
                     Ok(Some(id)) => eprintln!("vilna-reportd: kept service failure {id}"),
