@@ -307,6 +307,7 @@ export class WallpaperFace {
         this._root = this._labels = this._playerBox = this._bars = this._barActors = null;
         this._names = this._contour = this._glassRule = this._playerTile = null;
         this._scale = 0;
+        this._weekdayId = 0;
         this._style = 'off';
     }
 
@@ -365,9 +366,19 @@ export class WallpaperFace {
             const wd = L.weekday;
             wd.set_pivot_point(0.5, 0.5);
             wd.rotation_angle_z = -90;
-            const shift = Math.round((wd.width - wd.height) / 2);
-            wd.translation_x = this._style === 'glass' ? shift : -shift;
+            this._turnWeekday();
+            // The text arrives after the first size: shift again when the box changes.
+            if (!this._weekdayId)
+                this._weekdayId = wd.connect('notify::width', () => this._turnWeekday());
         }
+    }
+
+    _turnWeekday() {
+        const wd = this._labels?.weekday;
+        if (!wd)
+            return;
+        const shift = Math.round((wd.width - wd.height) / 2);
+        wd.translation_x = this._style === 'glass' ? shift : -shift;
     }
 
     // The outlined day number (contour): the area is as big as two digits
