@@ -16,6 +16,7 @@
 //! | `feedback` | `feedback`: `kind`, `text`, `text_en`, `system`, `crash_ids`, `contact`, `may_publish`, `channel` | `id` |
 //! | `preview` | `feedback`, as above | `feedback`: exactly what `feedback` would send, nothing sent |
 //! | `exception` | `report`: `program` (`name`, `version`), `exception` (the type only), `frames` (`file`, `line`, `function`) | `id`, or `null` when the same crash waits already |
+//! | `kernel` | `log`: the end of a saved kernel log; root only (`vilna-reportd pstore`) | `id`, or `null` when there is no failure in it or it waits already |
 //! | `forget` | | `deleted`: how many the server deleted |
 //! | `system` | | `system`: the block about this computer feedback may carry |
 //!
@@ -133,13 +134,21 @@ pub fn handle(c: &Collector, uid: u32, request: &Value, now: u64) -> Value {
             },
             None => error("exception: give the report"),
         },
+        "kernel" if uid != 0 => error("kernel: only the system may hand over kernel logs"),
+        "kernel" => match request.get("log").and_then(Value::as_str) {
+            Some(log) => match c.kernel(log, now) {
+                Ok(id) => json!({ "id": id }),
+                Err(e) => error(e),
+            },
+            None => error("kernel: give the log"),
+        },
         "forget" => match c.forget(uid) {
             Ok(n) => json!({ "deleted": n }),
             Err(e) => error(e),
         },
         "system" => json!({ "system": c.system_text() }),
         _ => error(
-            "op must be status, list, show, send, discard, feedback, preview, exception, forget or system",
+            "op must be status, list, show, send, discard, feedback, preview, exception, kernel, forget or system",
         ),
     }
 }
@@ -274,6 +283,8 @@ mod tests {
             json!({"op": "send", "id": 5}),
             json!({"op": "feedback"}),
             json!({"op": "feedback", "feedback": "text"}),
+            json!({"op": "kernel"}),
+            json!({"op": "kernel", "log": 5}),
             json!({"op": "exception"}),
             json!({"op": "exception", "report": "text"}),
             json!({"op": "exception", "report": {"program": 5, "frames": "x"}}),
@@ -300,5 +311,16 @@ mod tests {
         });
         let answer = ask(&path, &json!({"op": "status"})).unwrap();
         assert_eq!(answer["consent"], json!("never"));
+    }
+
+    #[test]
+    fn only_root_hands_over_kernel_logs() {
+        let (c, _) = collector("kernel-op", Some(Consent::Ask));
+        let log = "Kernel panic - not syncing: x\nCall Trace:\n foo_bar+0x1/0x2\n";
+        let req = json!({"op": "kernel", "log": log});
+        assert!(handle(&c, 1000, &req, 5)["error"].is_string());
+        assert!(handle(&c, 0, &req, 5)["id"].is_string());
+        // The same failure from the next boot waits once.
+        assert!(handle(&c, 0, &req, 6)["id"].is_null());
     }
 }

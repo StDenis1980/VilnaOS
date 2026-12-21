@@ -39,8 +39,8 @@
 | `program.name` | так | назва RPM або id Flatpak: літери, цифри, `. _ + -`, до 128 |
 | `program.version` | ні | до 64 символів |
 | `program.packaging` | ні | `rpm`, `flatpak`; інше — `other` |
-| `kind` | так | `signal` (`systemd-coredump`), `exception` (Python: Gloxi, Sandro-lite), `panic` (Rust: `sandrod`), `service` (службу systemd з пакета завершено помилкою; `program` — назва юніта без `.service` і екземпляра), `oom` (програму вбито через нестачу пам'яті: ядро або `systemd-oomd`; `program` — ім'я процесу, пакетної служби чи застосунку) |
-| `reason` | для `service`, `oom` | для `service` слово результату systemd: `exit-code`, `timeout`, `watchdog`, `signal`, `resources`, `start-limit-hit`… (малі літери й `-`); для `oom` — `oom-kill` (ядро) або `oomd-kill` (`systemd-oomd`) |
+| `kind` | так | `signal` (`systemd-coredump`), `exception` (Python: Gloxi, Sandro-lite), `panic` (Rust: `sandrod`), `service` (службу systemd з пакета завершено помилкою; `program` — назва юніта без `.service` і екземпляра), `oom` (програму вбито через нестачу пам'яті: ядро або `systemd-oomd`; `program` — ім'я процесу, пакетної служби чи застосунку), `kernel` (паніка, oops, `BUG:` або завислий таск ядра, знайдені після перезавантаження в архіві `systemd-pstore`; `program` — `linux`, `version` — випуск ядра, кадри — назви функцій і модуль) |
+| `reason` | для `service`, `oom`, `kernel` | для `service` слово результату systemd: `exit-code`, `timeout`, `watchdog`, `signal`, `resources`, `start-limit-hit`… (малі літери й `-`); для `oom` — `oom-kill` (ядро) або `oomd-kill` (`systemd-oomd`); для `kernel` — `panic`, `oops`, `bug` або `hung-task` |
 | `signal` | для `signal` | `SIGSEGV`, `SIGABRT`… |
 | `exception` | для `exception` | лише назва типу: `KeyError`. **Ніколи** текст повідомлення |
 | `location` | для `panic` | `crates/sandrod/src/gate.rs:12:5` |
