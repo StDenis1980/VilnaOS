@@ -360,3 +360,24 @@ def test_average_and_compound_interest_in_ten_languages(lang, kind):
 )
 def test_average_and_compound_rules_need_all_their_parts(text):
     assert expression(text) is None
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("Kolik je dvě stě děleno čtyřmi?", "200 / 4"),
+        ("Kolik je sto děleno pěti?", "100 / 5"),
+        ("Kiek yra du šimtai padalinta iš keturių?", "200 / 4"),
+        ("Ile to jest dwieście podzielone przez pięciu?", "200 / 5"),
+        ("Скільки буде сто поділити на п'ять?", "100 / 5"),
+    ],
+)
+def test_numbers_in_other_cases(text, expected):
+    assert expression(text) == expected
+
+
+def test_every_bench_prompt_with_words_is_read():
+    from gloxi.bench import load_tasks
+
+    unread = [t.id for t in load_tasks("calc-words") if expression(t.prompt) is None]
+    assert unread == []
