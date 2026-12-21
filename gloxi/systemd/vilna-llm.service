@@ -25,11 +25,14 @@ ExecStartPre=/bin/sh -c 'test -s "$STATE_DIRECTORY/key" || (umask 0027; head -c 
 # --no-cache-idle-slots keeps them; measured on Build15.2, it does not use more
 # memory. The pool is still shared: if both slots together pass 4096 tokens,
 # llama-server purges one of them.
-# --cache-ram 256: llama-server keeps the prompts of finished requests in memory
-# for reuse, up to 8192 MiB by default. Gloxi talks in one slot and reuses it, so
-# that cache is only extra weight: on a laptop limited to 2 cores and 5 GB
-# (KLX, 20.12.2026) the server grew from 4.9 to 6.4 GiB in a long conversation and
-# the kernel killed it at 5 and 6 GiB.
+# --cache-ram 0: llama-server keeps the prompts of finished requests in memory
+# for reuse, up to 8192 MiB by default. Gloxi and Keros each keep their own slot
+# (and --no-cache-idle-slots keeps those), so that cache is only extra weight.
+# Measured on a laptop limited to 2 cores, 5 GB and no swap (KLX, 20.12.2026):
+# without the flag the server grew past 6.4 GiB and the kernel killed it in the
+# 10th dialog; with 0 the peak was 2.7 GiB of anonymous memory (cgroup 2.85 GB)
+# and the answers took the same time. 256 MiB is smaller than one saved
+# conversation (255-300 MiB), so it caches nothing.
 # The model runs on the graphics chip through Vulkan (libggml-vulkan): reading
 # the prompt is what makes Gloxi slow on the processor. Measured on a laptop
 # with an i5-1340P and Iris Xe (llama.cpp b12048, Qwen3 4B Q4_K_M, 24.11.2026):
@@ -42,7 +45,7 @@ ExecStartPre=/bin/sh -c 'test -s "$STATE_DIRECTORY/key" || (umask 0027; head -c 
 # tokens a second on the processor, i5-1340P, 2.12.2026).
 ExecStart=/usr/libexec/vilna-llm/vilna-llm-start --model /usr/share/vilna/models/default.gguf \
   --host 127.0.0.1 --port 8080 --api-key-file ${STATE_DIRECTORY}/key \
-  --ctx-size 4096 --no-cache-idle-slots --cache-ram 256 --n-gpu-layers 99 \
+  --ctx-size 4096 --no-cache-idle-slots --cache-ram 0 --n-gpu-layers 99 \
   --jinja --chat-template-kwargs '{"enable_thinking":false}'
 # The graphics chip: /dev/dri/renderD* belongs to the group render.
 SupplementaryGroups=render
