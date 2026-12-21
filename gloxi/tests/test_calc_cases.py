@@ -31,6 +31,7 @@ def test_committed_sets_are_what_the_generator_writes():
         ("fn", TOML.with_name("calc_fn_cases.toml")),
         ("pct", TOML.with_name("calc_pct_cases.toml")),
         ("words", TOML.with_name("calc_words_cases.toml")),
+        ("story", TOML.with_name("calc_story_cases.toml")),
         ("date", TOML.with_name("calc_date_cases.toml")),
     ):
         out = subprocess.run(

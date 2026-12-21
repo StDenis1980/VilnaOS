@@ -543,6 +543,82 @@ def _average_expression(text: str) -> str | None:
     return "avg(" + "; ".join(n for n, _ in nums) + ")"
 
 
+# A short story with one price and one percent, and a question about the new price or the
+# saving: "A jacket cost 1200 and was marked down by 23%. How much does it cost now?"
+# (KLX, 2026-12-21: the model built a wrong expression from the past-tense verb.)
+# Written from the grammar of each language and to be checked by native speakers.
+STORY_DOWN = DISCOUNT + _stems(
+    "уцін", "знизил", "знижен", "здешевш", "подешевш", "зменшил", "marked down", "reduced",
+    "cut by", "dropped", "lowered", "decreased", "went down", "fell", "off", "rebaj", "redujer",
+    "redujo", "abarat", "disminu", "descont", "bajaron", "przecen", "obniz", "potania",
+    "zmniejszon", "spadł", "reduziert", "gesenkt", "gesunken", "billiger", "verringert",
+    "baiss", "reduit", "diminu", "solde", "ribass", "scontat", "calat", "diminuit", "ridott",
+    "abbass", "redus", "ieftinit", "scazut", "micsorat", "zlevn", "snizen", "snizil", "klesl",
+    "atpigo", "atpigin", "sumazin", "nukainuot", "sumazej", "krito",
+)  # fmt: skip
+STORY_UP = _stems(
+    "подорожч", "підвищ", "збільш", "зріс", "виріс", "зросл", "піднял", "чайов", "increased",
+    "rose", "raised", "went up", "marked up", "risen", "grew", "tip", "subi", "aument",
+    "increment", "encarec", "propina", "recarg", "wzrosł", "wzros", "podrozal", "zwiekszon",
+    "podniesion", "napiwek", "gestiegen", "erhoht", "stieg", "teurer", "trinkgeld", "aufschlag",
+    "augment", "hausse", "pourboire", "majore", "salit", "rincar", "mancia", "maggior",
+    "scumpit", "crescut", "majorat", "bacsis", "urcat", "zdrazil", "vzrost", "zvysil", "zvysen",
+    "spropitn", "stoupl", "narost", "pabrang", "padidej", "padidin", "pakilo", "arbatpinig",
+    "kilo",
+)  # fmt: skip
+STORY_NOW = _stems(
+    "тепер", "зараз", "всього", "разом", "now", "new", "after", "total", "ahora", "nuevo",
+    "teraz", "nowa", "nowy", "razem", "łącznie", "jetzt", "neu", "insgesamt", "gesamt",
+    "maintenant", "nouveau", "nouvelle", "adesso", "ora", "nuovo", "totale", "acum", "nou",
+    "noua", "ted", "nova", "novy", "nove", "celkem", "dabar", "nauj", "viso",
+)  # fmt: skip
+STORY_SAVE = _stems(
+    "зекономл", "заощадж", "save", "saving", "ahorr", "oszczędz", "zaoszczędz", "spare",
+    "sparen", "economis", "risparmi", "usetr", "sutaup",
+)  # fmt: skip
+STORY_BEFORE = _stems(
+    "раніше", "була", "було", "був", "до знижки", "was", "original", "before", "initial",
+    "antes", "era", "fue", "przed", "dawniej", "początk", "była", "było", "vorher", "ursprung",
+    "avant", "prima", "înainte", "inainte", "puvodn", "predtim", "driv", "buvo", "anksc",
+    "pradin",
+)  # fmt: skip
+STORY_MAX_WORDS = 30
+
+
+def _has(text: str, words: tuple[str, ...]) -> bool:
+    """True when a word of ``words`` stands in ``text``: a short one whole, a long one as a stem."""
+    return any(
+        re.search(rf"(?<!\w){re.escape(w)}" + (r"(?!\w)" if len(w) < 4 else ""), text)
+        for w in words
+    )
+
+
+def _story_percent(text: str) -> str | None:
+    """A price, a rise or a cut by a percent, and a question about the result."""
+    stripped = text.rstrip()
+    if not stripped.endswith("?") or len(text.split()) > STORY_MAX_WORDS:
+        return None
+    sentences = [x.strip() for x in re.split(r"[.!?]+", stripped) if x.strip()]
+    nums = _numbers(text)
+    if len(sentences) < 2 or nums is None or len(nums) != 2:
+        return None
+    (a, a_pct), (b, b_pct) = nums
+    if a_pct == b_pct:
+        return None
+    price, rate = (b, a) if a_pct else (a, b)
+    question = sentences[-1]
+    if _has(question, SHARE) or _has(question, STORY_BEFORE):
+        return None
+    down = _has(text, STORY_DOWN)
+    if down == _has(text, STORY_UP):
+        return None  # no direction, or both
+    if _has(question, STORY_SAVE):
+        return f"{rate}% of {price}" if down else None
+    if not _has(question, STORY_NOW):
+        return None
+    return f"{price} * (1 {'-' if down else '+'} {rate}%)"
+
+
 def expression(message: str) -> str | None:
     """The ``calculate`` expression for a short arithmetic question in words, or None."""
     if not message or len(message) > MAX_CHARS:
@@ -551,7 +627,7 @@ def expression(message: str) -> str | None:
     text = _digits_for_words(text)
     if text is None or re.search(r"\d{4}-\d{2}-\d{2}", text):
         return None  # a date is not a sum
-    for special in (_loan_expression, _compound_expression, _average_expression):
+    for special in (_story_percent, _loan_expression, _compound_expression, _average_expression):
         found_special = special(text)
         if found_special is not None:
             return found_special
@@ -583,6 +659,8 @@ def expression(message: str) -> str | None:
         if a_pct == b_pct:
             return None
         price, rate = (a, b) if b_pct else (b, a)
+        if _has(text, STORY_SAVE):
+            return f"{rate}% of {price}"  # "how much do I save", not the new price
         return f"{price} * (1 - {rate}%)"
     opening = text.lstrip("¿¡ ")
     if not a_pct and b_pct and opening.startswith(INCREASE):
