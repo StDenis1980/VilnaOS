@@ -687,7 +687,7 @@ msgstr "nie można odczytać klucza modelu lokalnego {name}: to nie jest plik"
 msgid "cannot read the local model key {name}: {reason}"
 msgstr "nie można odczytać klucza modelu lokalnego {name}: {reason}"
 
-#: src/gloxi/config.py
+#: src/gloxi/config.py src/gloxi/config_edit.py
 #, python-brace-format
 msgid "cannot read {path}: {reason}"
 msgstr "nie można odczytać {path}: {reason}"
@@ -770,6 +770,16 @@ msgstr "adres {name}: {problem}"
 #, python-brace-format
 msgid "{path}: [{name}] must be a table"
 msgstr "{path}: [{name}] musi być tabelą"
+
+#: src/gloxi/config_edit.py
+#, python-brace-format
+msgid "cannot change {path}: {reason}"
+msgstr "nie można zmienić {path}: {reason}"
+
+#: src/gloxi/config_edit.py
+#, python-brace-format
+msgid "cannot write {path}: {reason}"
+msgstr "nie można zapisać {path}: {reason}"
 
 #: src/gloxi/dropping.py
 #, python-brace-format
@@ -1130,6 +1140,14 @@ msgstr "Zapomnij to"
 #: src/gloxi/gui/memory_dialog.py
 msgid "Gloxi remembers nothing about you yet."
 msgstr "Gloxi jeszcze nic o Tobie nie pamięta."
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Let Gloxi remember what I ask it to"
+msgstr "Niech Gloxi pamięta to, o co proszę"
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Off by default. It takes effect the next time Gloxi starts."
+msgstr "Domyślnie wyłączone. Działa od następnego uruchomienia Gloxi."
 
 #: src/gloxi/gui/memory_dialog.py
 msgid "Only what you asked Gloxi to remember. It is sealed on this computer, and you can forget any of it."
