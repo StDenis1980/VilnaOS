@@ -885,6 +885,8 @@ function fakeLoginDialog(users, {disabled = false} = {}) {
         _authPrompt: {hide: nothing},
         _loginOptionsButton: {clearItems: nothing, updateSensitivity: nothing},
         _sessionMenuButton: {updateSensitivity: nothing},
+        // GNOME 51 added a button for the authentication method.
+        _authMenuButton: new Proxy({}, {get: () => nothing}),
         _notListedButton: {show: nothing},
         _ensureUserListLoaded: nothing,
         _hideBannerView: nothing,
