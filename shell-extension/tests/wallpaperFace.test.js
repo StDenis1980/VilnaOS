@@ -86,3 +86,11 @@ test('the line about tomorrow', () => {
     assert.equal(tomorrowLine({temp: 9}, 'Завтра'), null);
     assert.equal(tomorrowLine(w, ''), null);
 });
+
+test('every style of the mock-ups is known, and each has sizes', () => {
+    for (const name of ['off', 'date', 'glass', 'contour', 'thin', 'tiles', 'time', 'sentence']) {
+        assert.ok(FACES.includes(name), name);
+        assert.equal(faceName(name), name);
+    }
+    assert.equal(FACES.length, 8);
+});

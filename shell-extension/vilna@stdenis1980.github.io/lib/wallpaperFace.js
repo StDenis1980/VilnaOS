@@ -18,7 +18,7 @@
 // The idea is common to desktop widget styles; no skin or wallpaper of
 // anyone else is used.
 
-export const FACES = ['off', 'date', 'time', 'sentence'];
+export const FACES = ['off', 'date', 'glass', 'contour', 'thin', 'tiles', 'time', 'sentence'];
 export const FACE_DEFAULT = 'off';
 
 export function faceName(stored) {
@@ -46,7 +46,19 @@ export function facePlacement(style, monitor, height) {
 
 // The sizes of the big date are drawn for a 1080 px high screen and grow or
 // shrink with the monitor, as the wallpaper does.
-export const DATE_SIZES = {number: 500, month: 72, weekday: 22, time: 52, icon: 56, temp: 56, kind: 22, range: 20, track: 16};
+// Sizes in px for a 1080 px high screen, per style; the keys are the names
+// of the labels (wallpaperFace.js). 'digit' is the height of the font of the
+// outlined day number (contour).
+export const FACE_SIZES = {
+    date: {number: 500, month: 72, weekday: 22, time: 52, icon: 56, temp: 56, kind: 22, range: 20, track: 16},
+    glass: {number: 330, month: 38, weekday: 18, time: 46, icon: 38, temp: 40, kind: 17, range: 15, track: 14},
+    contour: {digit: 360, month: 40, weekday: 20, time: 84, icon: 40, temp: 40, kind: 16, range: 15, track: 14},
+    thin: {time: 180, dateline: 22, month: 22, icon: 44, temp: 46, kind: 18, range: 16, track: 15},
+    tiles: {number: 64, month: 15, weekday: 15, time: 58, icon: 46, temp: 46, kind: 17, range: 15, track: 14},
+};
+export const DATE_SIZES = FACE_SIZES.date;
+// The styles whose weekday stands upright, and the styles with the weather in a row.
+export const UPRIGHT_WEEKDAY = ['date', 'glass'];
 export const SCALE_BASE = 1080;
 
 export function faceScale(monitorHeight) {

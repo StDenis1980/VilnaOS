@@ -664,6 +664,26 @@
 .vilna-face-button { padding: 2px 6px; border-radius: 99px; color: inherit; opacity: 0.8; }
 .vilna-face-button:hover, .vilna-face-button:focus { opacity: 1; background-color: rgba(128, 128, 128, 0.25); }
 
+/* The other four styles of the mock-ups (B glass, C outline, D thin, E tiles). */
+.vilna-face-glasscard, .vilna-face-tile {
+  padding: 22px 28px;
+  border-radius: 24px;
+  spacing: 6px;
+}
+.vilna-light .vilna-face-glasscard, .vilna-light .vilna-face-tile { background-color: rgba(255, 252, 246, 0.6); border: 1px solid rgba(255, 255, 255, 0.55); }
+.vilna-dark .vilna-face-glasscard, .vilna-dark .vilna-face-tile { background-color: rgba(14, 26, 46, 0.55); border: 1px solid rgba(255, 255, 255, 0.12); }
+.vilna-face-contourrow { spacing: 24px; }
+.vilna-face-contour { min-width: 120px; min-height: 120px; }
+.vilna-face-thintime { font-size: 180px; font-weight: 200; line-height: 1; }
+.vilna-face-thinline { spacing: 18px; padding: 8px 0; }
+.vilna-face-accent { width: 4px; height: 44px; border-radius: 2px; background-color: #8fb4ff; }
+.vilna-light .vilna-face-accent { background-color: #2f5fd0; }
+.vilna-face-tilerow { spacing: 14px; }
+.vilna-face-tile { spacing: 4px; }
+.vilna-face-tilelabel { font-size: 13px; font-weight: 700; letter-spacing: 3px; opacity: 0.8; }
+.vilna-face-tilenumber { font-size: 96px; font-weight: 800; line-height: 1; }
+.vilna-face-tiletime { font-size: 54px; font-weight: 300; }
+
 /* The Computer card (hwCard.js): a row for each indicator, a line for the
    last minute, and a strip when something is wrong. A problem is a mark and
    words as well as the amber, so colour is never the only signal. */
