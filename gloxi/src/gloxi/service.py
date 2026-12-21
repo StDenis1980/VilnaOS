@@ -138,6 +138,10 @@ class EventView:
             if self._active is conn:
                 self._active = next(iter(self._conns.values()), None)
 
+    def has_clients(self) -> bool:
+        with self._lock:
+            return bool(self._conns)
+
     def touch(self, conn: socket.socket) -> None:
         """The person used ``conn``: it gets the ONE_CLIENT events now."""
         with self._lock:
@@ -566,6 +570,7 @@ def build_controller(view: EventView, owner_uid: int | None = None):
         help_mode=settings.chat_help,
         language_hint=settings.chat_language_hint,
         morning_digest=settings.tools_morning_digest,
+        schedule=settings.tools_schedule,
         why_flow=settings.tools_why_flow,
         memory=memory_store.from_settings(settings),
         recipes=settings.tools_recipes,
@@ -655,6 +660,51 @@ RECHECK_DELAY = 120.0
 RECHECK_EVERY = 6 * 3600.0
 
 
+SCHEDULE_EVERY = 30.0
+
+
+def deliver_schedule(service: Service, store=None, now=None) -> bool:
+    """Tell the daily digest if the person asked for one and it is its time.
+
+    Only to a window that is open (a digest nobody sees is not "told", it
+    waits for the grace hours), and never in the middle of a conversation turn.
+    The digest is the fixed steps of ``gloxi.morning_digest``, no model.
+    """
+    from datetime import datetime
+
+    from gloxi import morning_digest, schedule
+
+    store = store or schedule.Store()
+    now = now or datetime.now()
+    kept = store.load()
+    if kept is None or not schedule.due(kept["at"], kept["last"], now):
+        return False
+    conversation = getattr(service.controller, "conversation", None)
+    tools = getattr(conversation, "tools", None)
+    if tools is None or not service.view.has_clients():
+        return False
+    with service._submit_lock:
+        if service.controller.busy:
+            return False
+        ui_lang = getattr(conversation, "ui_lang", None)
+        digest = morning_digest.MorningDigest(
+            tools, user_turn=getattr(conversation, "user_turn", 0), ui_lang=ui_lang
+        )
+        body = "".join(digest.run(""))
+    # Marked first: a digest that fails to show is not told again every half minute.
+    store.save(kept["at"], now.date())
+    service.view.show_note(f"{schedule.head(kept['at'], ui_lang)}\n{body}")
+    return True
+
+
+def run_schedule(stop: threading.Event, service: Service, *, every: float = SCHEDULE_EVERY) -> None:
+    while not stop.wait(every):
+        try:
+            deliver_schedule(service)
+        except Exception as exc:  # noqa: BLE001 - never take the service down
+            print(f"gloxid: daily digest failed: {exc}", file=sys.stderr, flush=True)
+
+
 def check_models_weekly(
     stop: threading.Event,
     *,
@@ -704,6 +754,8 @@ def main(argv: list[str] | None = None) -> int:
     controller.warm()
     stop = threading.Event()
     threading.Thread(target=check_models_weekly, args=(stop,), daemon=True).start()
+    if getattr(controller.conversation, "schedule", False):
+        threading.Thread(target=run_schedule, args=(stop, service), daemon=True).start()
     signal.signal(signal.SIGTERM, lambda *_a: stop.set())
     signal.signal(signal.SIGINT, lambda *_a: stop.set())
     print(f"gloxid {__version__}: serving uid {args.owner_uid}", file=sys.stderr, flush=True)

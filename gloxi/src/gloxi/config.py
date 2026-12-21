@@ -36,6 +36,7 @@ environment variables. The config file lives at
     reminders = false            # offer mcp/reminders (remind me at a time); off until measured
     action_log = false           # "what did you do" and "undo that" from Gloxi's own list; off
     morning_digest = false       # "what is on today": events, backups, health; off until measured
+    schedule = false             # "every morning at 8 the digest", told daily; off
     why_flow = false             # "why does it not work": services, health, backups; off
     recipes = true               # fixed steps: calendar, mail, reminders, volume, ...; off = false
     speedtest = false            # offer mcp/speedtest (speed of the internet, with consent); off
@@ -225,6 +226,8 @@ class Settings:
     tools_speedtest: bool = False
     # A morning digest from calendar, backup and health (gloxi.morning_digest). Off until measured.
     tools_morning_digest: bool = False
+    # A daily morning digest at a time the person asked for (gloxi.schedule). Off until measured.
+    tools_schedule: bool = False
     # "Why does it not work" from failed services, health, backups (gloxi.why_flow). Off by default.
     tools_why_flow: bool = False
     # [memory] (ADR 0040): remember what the person asks to; off by default.
@@ -392,6 +395,7 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
         tools_morning_digest=_flag(
             _get(env, "GLOXI_MORNING_DIGEST", tools, "morning_digest", False)
         ),
+        tools_schedule=_flag(_get(env, "GLOXI_SCHEDULE", tools, "schedule", False)),
         tools_why_flow=_flag(_get(env, "GLOXI_WHY_FLOW", tools, "why_flow", False)),
         memory_enabled=_flag(_get(env, "GLOXI_MEMORY", memory, "enabled", False)),
         memory_share_with_cloud=_flag(
