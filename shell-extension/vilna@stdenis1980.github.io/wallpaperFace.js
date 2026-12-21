@@ -221,7 +221,7 @@ export class WallpaperFace {
             const card = verticalBox({style_class: 'vilna-face-glasscard'});
             const head = new St.Widget({layout_manager: new Clutter.BinLayout()});
             head.add_child(make('number', 'vilna-face-number', {x_align: START}));
-            head.add_child(make('weekday', 'vilna-face-weekday', {x_align: Clutter.ActorAlign.END, y_align: CENTER}));
+            head.add_child(make('weekday', 'vilna-face-weekday', {x_align: Clutter.ActorAlign.END, y_align: Clutter.ActorAlign.END}));
             card.add_child(head);
             this._glassHead = head;
             L.number.connect('notify::height', () => this._shrinkGlassHead());
@@ -438,6 +438,9 @@ export class WallpaperFace {
         // weekday moves right by that, to stand next to the digits.
         const gap = this._style === 'glass' ? Math.round(this._labels.number.width * 0.14) : 0;
         wd.translation_x = this._style === 'glass' ? shift + gap : -shift;
+        // The word starts at the lower edge of the digits and grows upwards, so a
+        // short or a long weekday keeps its start in the same place.
+        wd.translation_y = this._style === 'glass' ? -shift : 0;
     }
 
     // The outlined day number (contour): the area is as big as two digits
