@@ -131,3 +131,29 @@ def test_bad_json_line_does_not_stop_the_server():
 def test_check_arguments_rejects_a_bool_as_a_number():
     with pytest.raises(WeatherError):
         check_arguments("weather_now", {"latitude": True, "longitude": 2.1})
+
+
+def test_the_server_turns_a_place_name_into_coordinates_only_when_geocoding_is_on(monkeypatch):
+    from vilna_mcp_weather import server as server_module
+    from vilna_mcp_weather.geocode import Geocoder
+
+    built = {}
+
+    class Stop(Exception):
+        pass
+
+    class Spy:
+        def __init__(self, client):
+            built["client"] = client
+
+        def serve(self, *_):
+            raise Stop
+
+    monkeypatch.setattr(server_module, "Server", Spy)
+    for flag in ("", "on"):
+        monkeypatch.setenv("GLOXI_WEATHER_GEOCODE", flag)
+        with pytest.raises(Stop):
+            server_module.main([])
+        resolver = built["client"].resolver
+        assert isinstance(resolver, Geocoder)
+        assert resolver.enabled == bool(flag)

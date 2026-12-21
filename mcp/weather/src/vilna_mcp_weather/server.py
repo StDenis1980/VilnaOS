@@ -25,14 +25,16 @@ from vilna_mcp_weather.client import (
     Transport,
     WeatherError,
 )
+from vilna_mcp_weather.geocode import Geocoder
 
 PROTOCOL_VERSIONS = ("2025-06-18", "2025-03-26", "2024-11-05")
 
 _PLACE = {
     "type": "string",
     "maxLength": MAX_PLACE,
-    "description": "Place name. It is not sent to the forecast API; without "
-    "coordinates the place cannot be resolved yet.",
+    "description": "Place name. It is not sent to the forecast API; it is turned into "
+    "coordinates first, when the geocoding is switched on, and otherwise the place cannot "
+    "be resolved.",
 }
 _LAT = {
     "type": "number",
@@ -237,7 +239,10 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = p.parse_args(argv)
     try:
-        client = Client(timeout=args.timeout) if args.timeout is not None else Client()
+        # A place name is turned into coordinates by the geocoder, which stays off until
+        # GLOXI_WEATHER_GEOCODE is on (the name is sent to geocoding-api.open-meteo.com).
+        options = {"timeout": args.timeout} if args.timeout is not None else {}
+        client = Client(resolver=Geocoder(**options), **options)
     except WeatherError as e:
         print(f"vilna-mcp-weather: {e}", file=sys.stderr)
         return 2
