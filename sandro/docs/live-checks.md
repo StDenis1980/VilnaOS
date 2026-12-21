@@ -18,12 +18,12 @@ sh sandro/tests/live-check.sh
 
 ## SELinux: мітка агента й сокета (#598)
 
-Модуль `sandro-selinux` дає домен `sandro_agent_t` (файл `/usr/bin/sandro-agent` має мітку `sandro_agent_exec_t`) і мітку `sandro_agents_run_t` для `/run/sandro-agents`. Домен поки лише **називає** агента (він «unconfined», як сеанс людини), а не обмежує його. Після оновлення пакета на KLX:
+Модуль `sandro-selinux` дає домен `sandro_agent_t` (файл `/usr/bin/sandro-agent` має мітку `sandro_agent_exec_t`) (мітки для `/run/sandro-agents` поки нема: перша версія не давала systemd створити теку, див. коментар у `sandro.cil`). Домен поки лише **називає** агента (він «unconfined», як сеанс людини), а не обмежує його. Після оновлення пакета на KLX:
 
 1. `ls -Z /usr/bin/sandro-agent` — тип `sandro_agent_exec_t` (інакше `sudo restorecon -v /usr/bin/sandro-agent`).
 2. Перезапустити агента: `systemctl --user restart sandro-agent`; `ps -eZ | grep sandro-agent` — домен `sandro_agent_t`.
 3. Відкрити «Дозволи» й спровокувати питання: вікно має з'явитися (агент зареєструвався). Якщо питання лишаються без вікна, а `journalctl -u sandrod` каже «only the sandro-agent service of this session may register» — мітки нема: перехід домену не спрацював з вашого сеансу (`sudo ausearch -m avc -ts recent`).
-4. `ls -dZ /run/sandro-agents` — `sandro_agents_run_t` після перезапуску sandrod.
+4. `systemctl status sandrod` — активний.
 5. Зібрані AVC скласти в issue: за ними пишемо правила й лише тоді знімаємо атрибут `unconfined_domain_type`.
 
 Запасний вихід, якщо перехід не спрацював і агент не реєструється: `sudo semodule -X 200 -r sandro` (разом зникає й правило для інструментів — їх вертає наступне оновлення пакета; краще скласти AVC).

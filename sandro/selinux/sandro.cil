@@ -59,15 +59,9 @@
     (typeattributeset domain (sandro_agent_t))
     (typeattributeset unconfined_domain_type (sandro_agent_t)))
 
-; The socket of the bridge of outside AI agents (ADR 0038) and its directory:
-; their own label, so a later rule can name them (confined agents, a flatpak
-; one, must be let in or kept out on purpose). sandrod creates them through
-; systemd's RuntimeDirectory=, so the label comes from the file context.
-; Mode 0666 stays: the socket answers only the uid of the person in system.toml.
-(optional sandro_agents_label
-    (type sandro_agents_run_t)
-    (roletype object_r sandro_agents_run_t)
-    (filecon "/run/sandro-agents" dir
-        (system_u object_r sandro_agents_run_t ((s0) (s0))))
-    (filecon "/run/sandro-agents/.*" any
-        (system_u object_r sandro_agents_run_t ((s0) (s0)))))
+; /run/sandro-agents gets no label of its own yet. A first version labelled it
+; sandro_agents_run_t; systemd (init_t) then could not create the directory
+; that sandrod.service asks for with RuntimeDirectory= ("Failed to set up
+; special execution directory in /run: Permission denied", KLX, 21.12.2026),
+; because no rule let init_t manage the new type. The label comes back together
+; with the rules, written from AVC messages of a real session.

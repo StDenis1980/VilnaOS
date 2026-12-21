@@ -61,7 +61,7 @@ def test_the_package_makes_the_agent_isolated():
 
 
 @pytest.mark.skipif(shutil.which("secilc") is None, reason="secilc is not installed")
-def test_the_module_compiles_and_labels_the_agent_and_its_socket(tmp_path):
+def test_the_module_compiles_and_labels_the_agent_only(tmp_path):
     base = tmp_path / "base.cil"
     base.write_text(BASE)
     contexts = tmp_path / "file_contexts"
@@ -73,4 +73,6 @@ def test_the_module_compiles_and_labels_the_agent_and_its_socket(tmp_path):
     assert run.returncode == 0, run.stderr
     labels = contexts.read_text()
     assert "/usr/bin/sandro-agent\t--\tsystem_u:object_r:sandro_agent_exec_t" in labels
-    assert "/run/sandro-agents\t-d\tsystem_u:object_r:sandro_agents_run_t" in labels
+    # Not the socket directory: systemd creates it (RuntimeDirectory=) and would
+    # be refused by a type no rule lets it manage.
+    assert "/run/sandro-agents" not in labels
