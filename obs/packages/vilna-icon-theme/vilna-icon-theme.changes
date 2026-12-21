@@ -5,7 +5,7 @@ Mon Dec 21 12:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github
   contrast themes: org.gnome.Shell.Extensions (a blue puzzle piece with
   a gold spark; the window of the Vilna extension's preferences used to
   show GNOME's green puzzle in the dock) and a fallback for programs with
-  no icon of their own, a window with a question mark, under the names
+  no icon of their own, an empty window with the title buttons on the right, as in GNOME, under the names
   application-x-executable and application-default-icon.
 
 -------------------------------------------------------------------

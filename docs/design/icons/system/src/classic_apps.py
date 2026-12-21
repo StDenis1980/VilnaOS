@@ -168,24 +168,31 @@ MAGNIFIER = ('<g filter="url(#sh)">'
 # Деталь пазла для «Extensions» (org.gnome.Shell.Extensions): сюди відкривається
 # вікно налаштувань розширення Vilna, тож у доці стояв чужий зелений пазл GNOME.
 # Синя деталь із золотою іскрою, як торбинка «Крамниці».
-PUZZLE_PATH = "M64 80 H106 A22 22 0 1 1 150 80 H192 V122 A22 22 0 1 1 192 166 V208 H64Z"
+PUZZLE_PATH = ("M80 72 H112 C112 60 104 58 104 46 C104 34 114 28 128 28 C142 28 152 34 152 46 C152 58 144 60 144 72 H176 Q184 72 184 80 "
+               "V108 C196 108 198 100 208 100 C220 100 226 110 226 124 C226 138 220 148 208 148 C198 148 196 140 184 140 V176 Q184 184 176 184 "
+               "H146 C146 174 152 172 152 162 C152 152 142 148 128 148 C114 148 104 152 104 162 C104 172 110 174 110 184 H80 Q72 184 72 176 "
+               "V146 C86 146 92 140 92 128 C92 116 86 110 72 110 V80 Q72 72 80 72Z")
 PUZZLE = (G +
-  f'<path d="{PUZZLE_PATH}" transform="translate(0 6)" fill="#162A4F"/>'
+  f'<path d="{PUZZLE_PATH}" transform="translate(0 8)" fill="#162A4F"/>'
   f'<path d="{PUZZLE_PATH}" fill="url(#blue)"/>'
-  '<path d="M64 80 H106 A22 22 0 1 1 150 80 H192 V118 Q128 106 64 118Z" fill="url(#gloss)" opacity=".5"/>'
-  f'<path d="{sparkle(120, 156, 30)}" fill="url(#gold)"/>'
+  f'<path d="{PUZZLE_PATH}" fill="url(#gloss)" opacity=".35"/>'
+  f'<path d="{sparkle(134, 126, 30)}" fill="url(#gold)"/>'
   '</g>')
 
-# Запасний значок для програми без свого: вікно з жовтим знаком питання.
-# Тема Vilna Classic дає його під назвами, до яких GNOME вдається, коли значка
-# програми немає (`application-x-executable`, `application-default-icon`).
+# Запасний значок для програми без свого: порожнє вікно. Кнопки заголовка
+# справа й кружечками, як у GNOME (згорнути, розгорнути, закрити), а не зліва,
+# як у macOS. Тема Vilna Classic дає його під назвами, до яких GNOME вдається,
+# коли значка програми немає (`application-x-executable`, `application-default-icon`).
 UNKNOWN = (G +
   '<rect x="36" y="50" width="184" height="164" rx="16" fill="#14243F"/>'
   '<rect x="36" y="44" width="184" height="164" rx="16" fill="url(#tile)" stroke="#CDBF9F" stroke-width="2"/>'
   '<path d="M36 60 Q36 44 52 44 H204 Q220 44 220 60 V82 H36Z" fill="url(#night)"/>'
-  '<circle cx="56" cy="63" r="6" fill="#F0963A"/><circle cx="74" cy="63" r="6" fill="#F5C24A"/>'
-  '<path d="M100 130 Q100 104 128 104 Q156 104 156 128 Q156 146 128 154 V166" fill="none" stroke="url(#gold)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>'
-  '<circle cx="128" cy="189" r="9" fill="url(#gold)"/>'
+  '<rect x="54" y="60" width="52" height="7" rx="3.5" fill="#fff" opacity=".45"/>'
+  '<circle cx="150" cy="63" r="10" fill="#fff" opacity=".16"/><circle cx="174" cy="63" r="10" fill="#fff" opacity=".16"/>'
+  '<circle cx="198" cy="63" r="10" fill="#fff" opacity=".16"/>'
+  '<path d="M145 67 H155" stroke="#fff" stroke-width="3" stroke-linecap="round"/>'
+  '<rect x="169.5" y="58.5" width="9" height="9" rx="1.5" fill="none" stroke="#fff" stroke-width="3"/>'
+  '<path d="M193 58 L203 68 M203 58 L193 68" stroke="#fff" stroke-width="3" stroke-linecap="round"/>'
   '</g>')
 
 

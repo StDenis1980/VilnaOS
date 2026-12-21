@@ -85,8 +85,7 @@ def apps(c):
     cloud = "M118 228 Q92 228 92 204 Q92 182 116 180 Q122 152 152 152 Q176 152 186 172 Q192 168 200 168 Q228 168 232 196 Q246 202 244 216 Q242 228 226 228Z"
     small_hdd = f'<g transform="translate(16 8) scale(.72)">{hdd(c)}</g>'
     unknown = (line("M36 54 H220 V208 H36Z", c) + line("M36 86 H220", c, 10)
-               + line("M102 132 Q102 108 128 108 Q154 108 154 130 Q154 146 128 154 V164", c, 14)
-               + solid("M128 180 A9 9 0 1 0 128.01 180Z", c))
+               + ''.join(solid(f"M{x} 70 A9 9 0 1 0 {x}.01 70Z", c) for x in (150, 176, 202)))
     return {
         "org.gnome.Nautilus": folder_plain,
         "org.gnome.Settings": gear_body(c),
@@ -113,7 +112,7 @@ def apps(c):
                                     + line("M128 184 V208 M84 214 H172", c)),
         "org.gnome.DiskUtility": cut("du", small_hdd, '<path d="M170 172 A40 40 0 1 0 170.01 172Z"/>')
                                  + line("M170 172 A40 40 0 1 0 170.01 172Z", c, 12) + line("M200 212 L228 238", c, 18),
-        "org.gnome.Shell.Extensions": line(classic_apps.PUZZLE_PATH, c) + solid(classic_apps.sparkle(120, 150, 26), c),
+        "org.gnome.Shell.Extensions": line(classic_apps.PUZZLE_PATH, c) + solid(classic_apps.sparkle(134, 126, 26), c),
         "application-x-executable": unknown,
         "application-default-icon": unknown,
         "vilna-backup": (cut("bk", ''.join(line(f"M60 {y} H178 Q194 {y} 194 {y+16} Q194 {y+32} 178 {y+32} H60 Q44 {y+32} 44 {y+16} Q44 {y} 60 {y}Z", c, 12)
