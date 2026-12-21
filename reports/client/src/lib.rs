@@ -22,3 +22,4 @@ pub mod device;
 pub mod journal;
 pub mod send;
 pub mod spool;
+pub mod unitfail;
