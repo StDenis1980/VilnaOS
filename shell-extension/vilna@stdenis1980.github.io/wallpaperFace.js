@@ -214,6 +214,8 @@ export class WallpaperFace {
             names.connect('notify::y', () => this._liftNames());
             this._root.add_child(head);
             this._root.add_child(this._weatherBlock(L, false));
+            L.weather.connect('notify::x', () => this._liftNames());
+            names.connect('notify::x', () => this._liftNames());
         } else if (style === 'glass') {
             // Mock-up B: one matt card; the weekday upright at the right of the number.
             const card = verticalBox({style_class: 'vilna-face-glasscard'});
@@ -396,6 +398,13 @@ export class WallpaperFace {
         // names.y is where the layout put it (the turn below does not change it).
         const top = this._head.height - slack - this._names.height;
         this._names.translation_y = Math.round(top - this._names.y);
+        // The left edges: the digits start a little inside their box, so the
+        // month, the weekday, the time and the weather line up with the digits.
+        const scale = this._scale;
+        const left = Math.round(FACE_SIZES.date.number * scale * 0.032);
+        this._names.translation_x = Math.round(left - this._names.x - FACE_SIZES.date.month * scale * 0.07);
+        if (this._labels?.weather)
+            this._labels.weather.translation_x = Math.round(left - this._labels.weather.x);
     }
 
     _turnWeekday() {
