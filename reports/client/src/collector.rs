@@ -80,6 +80,27 @@ impl Collector {
         }
     }
 
+    /// Keep the out-of-memory kill of one journal entry.
+    /// `Ok(None)`: nothing to keep.
+    pub fn found_oom(
+        &self,
+        entry: &serde_json::Map<String, Value>,
+        now: u64,
+    ) -> Result<Option<String>, Refusal> {
+        let id = crate::device::new_id().ok_or("the system has no randomness for an id")?;
+        let found = match crate::oom::report(entry, &self.device, &id, &self.root) {
+            Ok(found) => found,
+            Err(Skip::NotACrash | Skip::OwnReporter(_)) => return Ok(None),
+            Err(Skip::Invalid(why)) => return Err(why.to_string()),
+        };
+        let found_at = found.when_us.map(|us| us / 1_000_000).unwrap_or(now);
+        let report = Report::new(found.crash, found.uid, found_at.min(now));
+        match self.spool.add(&report, now).map_err(|e| e.to_string())? {
+            Added::Added => Ok(Some(id)),
+            Added::Duplicate => Ok(None),
+        }
+    }
+
     /// An unhandled exception of one of our Python programs (Gloxi), handed
     /// over by the program itself through the control socket. The program
     /// gives its name and version, the exception *type* and frames of its own

@@ -412,6 +412,9 @@ pub enum CrashKind {
     /// A packaged systemd service ended in failure (`reason`: exit-code,
     /// timeout, watchdog, ...), found in the journal.
     Service,
+    /// A program was killed because the computer ran out of memory (the
+    /// kernel's OOM killer or `systemd-oomd`); `reason` says which.
+    Oom,
 }
 
 impl CrashKind {
@@ -421,6 +424,7 @@ impl CrashKind {
             CrashKind::Exception => "exception",
             CrashKind::Panic => "panic",
             CrashKind::Service => "service",
+            CrashKind::Oom => "oom",
         }
     }
 }
@@ -581,18 +585,20 @@ impl Crash {
             "exception" => CrashKind::Exception,
             "panic" => CrashKind::Panic,
             "service" => CrashKind::Service,
+            "oom" => CrashKind::Oom,
             _ => {
                 return Err(invalid(
                     "kind",
-                    "must be signal, exception, panic or service",
+                    "must be signal, exception, panic, service or oom",
                 ));
             }
         };
-        let reason = shaped(w.reason, &REASON).filter(|_| kind == CrashKind::Service);
-        if kind == CrashKind::Service && reason.is_none() {
+        let with_reason = matches!(kind, CrashKind::Service | CrashKind::Oom);
+        let reason = shaped(w.reason, &REASON).filter(|_| with_reason);
+        if with_reason && reason.is_none() {
             return Err(invalid(
                 "reason",
-                "a service report needs systemd's result word (lowercase letters and -)",
+                "a service or oom report needs a reason word (lowercase letters and -)",
             ));
         }
         let packaging = match w.program.packaging.as_deref() {
@@ -681,8 +687,17 @@ impl Crash {
 
     /// A one-line title for the issue: `gloxi: KeyError in gloxi/chat.py!run`.
     pub fn title(&self) -> String {
-        if let (CrashKind::Service, Some(reason)) = (self.kind, &self.reason) {
-            return truncate(&format!("{}: service failed ({reason})", self.program), 120);
+        match (self.kind, &self.reason) {
+            (CrashKind::Service, Some(reason)) => {
+                return truncate(&format!("{}: service failed ({reason})", self.program), 120);
+            }
+            (CrashKind::Oom, Some(reason)) => {
+                return truncate(
+                    &format!("{}: killed, out of memory ({reason})", self.program),
+                    120,
+                );
+            }
+            _ => {}
         }
         let what = self
             .signal
