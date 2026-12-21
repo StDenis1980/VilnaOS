@@ -165,6 +165,29 @@ MAGNIFIER = ('<g filter="url(#sh)">'
   '<path d="M156 166 A24 24 0 0 1 180 152" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/>'
   '</g>')
 
+# Деталь пазла для «Extensions» (org.gnome.Shell.Extensions): сюди відкривається
+# вікно налаштувань розширення Vilna, тож у доці стояв чужий зелений пазл GNOME.
+# Синя деталь із золотою іскрою, як торбинка «Крамниці».
+PUZZLE_PATH = "M64 80 H106 A22 22 0 1 1 150 80 H192 V122 A22 22 0 1 1 192 166 V208 H64Z"
+PUZZLE = (G +
+  f'<path d="{PUZZLE_PATH}" transform="translate(0 6)" fill="#162A4F"/>'
+  f'<path d="{PUZZLE_PATH}" fill="url(#blue)"/>'
+  '<path d="M64 80 H106 A22 22 0 1 1 150 80 H192 V118 Q128 106 64 118Z" fill="url(#gloss)" opacity=".5"/>'
+  f'<path d="{sparkle(120, 156, 30)}" fill="url(#gold)"/>'
+  '</g>')
+
+# Запасний значок для програми без свого: вікно з жовтим знаком питання.
+# Тема Vilna Classic дає його під назвами, до яких GNOME вдається, коли значка
+# програми немає (`application-x-executable`, `application-default-icon`).
+UNKNOWN = (G +
+  '<rect x="36" y="50" width="184" height="164" rx="16" fill="#14243F"/>'
+  '<rect x="36" y="44" width="184" height="164" rx="16" fill="url(#tile)" stroke="#CDBF9F" stroke-width="2"/>'
+  '<path d="M36 60 Q36 44 52 44 H204 Q220 44 220 60 V82 H36Z" fill="url(#night)"/>'
+  '<circle cx="56" cy="63" r="6" fill="#F0963A"/><circle cx="74" cy="63" r="6" fill="#F5C24A"/>'
+  '<path d="M100 130 Q100 104 128 104 Q156 104 156 128 Q156 146 128 154 V166" fill="none" stroke="url(#gold)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>'
+  '<circle cx="128" cy="189" r="9" fill="url(#gold)"/>'
+  '</g>')
+
 
 def apps(folder, hdd):
     """Icon name -> (Ukrainian name for the preview, SVG body). folder and hdd
@@ -181,6 +204,9 @@ def apps(folder, hdd):
         "org.gnome.Weather": ("Погода", WEATHER),
         "org.gnome.SystemMonitor": ("Системний монітор", MONITOR),
         "org.gnome.DiskUtility": ("Диски", f'<g transform="translate(16 8) scale(.8)">{hdd}</g>' + MAGNIFIER),
+        "org.gnome.Shell.Extensions": ("Розширення", PUZZLE),
+        "application-x-executable": ("Невідома програма", UNKNOWN),
+        "application-default-icon": ("Невідома програма", UNKNOWN),
         "vilna-backup": ("Копії", BACKUP),
         "vilna-installer": ("Встановлення", INSTALLER),
         "vilna-permissions": ("Дозволи", PERMISSIONS),
