@@ -74,7 +74,7 @@ Requires:       transactional-update
 Requires:       /usr/bin/chattr
 Requires:       jq
 # The login-screen fingerprint overlay (vilna-gdm-fingerprint-overlay).
-Requires:       /usr/bin/gresource
+Requires:       glib2-tools
 Requires:       /usr/bin/python3
 
 %description -n gnome-branding-Vilna
