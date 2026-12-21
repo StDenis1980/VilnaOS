@@ -49,7 +49,7 @@ export function facePlacement(style, monitor, height) {
 // of the labels (wallpaperFace.js). 'digit' is the height of the font of the
 // outlined day number (contour).
 export const FACE_SIZES = {
-    date: {number: 500, month: 84, weekday: 20, time: 72, icon: 40, temp: 44, kind: 17, range: 16, track: 16},
+    date: {number: 620, month: 84, weekday: 20, time: 72, icon: 40, temp: 44, kind: 17, range: 16, track: 16},
     glass: {number: 330, month: 38, weekday: 18, time: 46, icon: 38, temp: 40, kind: 17, range: 15, track: 14},
     contour: {digit: 360, month: 40, weekday: 20, time: 84, icon: 40, temp: 40, kind: 16, range: 15, track: 14},
     thin: {time: 180, dateline: 22, month: 22, icon: 44, temp: 46, kind: 18, range: 16, track: 15},
