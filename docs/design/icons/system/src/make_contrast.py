@@ -112,7 +112,10 @@ def apps(c):
                                     + line("M128 184 V208 M84 214 H172", c)),
         "org.gnome.DiskUtility": cut("du", small_hdd, '<path d="M170 172 A40 40 0 1 0 170.01 172Z"/>')
                                  + line("M170 172 A40 40 0 1 0 170.01 172Z", c, 12) + line("M200 212 L228 238", c, 18),
-        "org.gnome.Shell.Extensions": f'<g transform="{classic_apps.PUZZLE_SHIFT}">' + line(classic_apps.PUZZLE_PATH, c) + solid(classic_apps.sparkle(128, 128, 24), c) + '</g>',
+        "org.gnome.Shell.Extensions": (''.join(line(f"M{x+18} {y} H{x+54} Q{x+72} {y} {x+72} {y+18} V{y+54} Q{x+72} {y+72} {x+54} {y+72} H{x+18} Q{x} {y+72} {x} {y+54} V{y+18} Q{x} {y}  {x+18} {y}Z", c)
+                                           for x, y in ((38, 38), (38, 146), (146, 38)))
+                                       + '<g transform="rotate(8 182 182)">' + line("M164 146 H200 Q218 146 218 164 V200 Q218 218 200 218 H164 Q146 218 146 200 V164 Q146 146 164 146Z", c)
+                                       + line("M182 168 V196 M168 182 H196", c, 12) + '</g>'),
         "application-x-executable": unknown,
         "application-default-icon": unknown,
         "vilna-backup": (cut("bk", ''.join(line(f"M60 {y} H178 Q194 {y} 194 {y+16} Q194 {y+32} 178 {y+32} H60 Q44 {y+32} 44 {y+16} Q44 {y} 60 {y}Z", c, 12)

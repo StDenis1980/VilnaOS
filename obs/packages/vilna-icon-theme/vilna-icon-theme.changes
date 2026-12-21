@@ -2,8 +2,8 @@
 Mon Dec 21 12:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.7: two program icons in Vilna-Classic, Vilna-Classic-Dark and the
-  contrast themes: org.gnome.Shell.Extensions (a blue puzzle piece with
-  a gold spark; the window of the Vilna extension's preferences used to
+  contrast themes: org.gnome.Shell.Extensions (three blue tiles and a gold one with a plus;
+  the window of the Vilna extension's preferences used to
   show GNOME's green puzzle in the dock) and a fallback for programs with
   no icon of their own, an empty window with the title buttons on the right, as in GNOME, under the names
   application-x-executable and application-default-icon.

@@ -165,21 +165,18 @@ MAGNIFIER = ('<g filter="url(#sh)">'
   '<path d="M156 166 A24 24 0 0 1 180 152" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/>'
   '</g>')
 
-# Деталь пазла для «Extensions» (org.gnome.Shell.Extensions): сюди відкривається
-# вікно налаштувань розширення Vilna, тож у доці стояв чужий зелений пазл GNOME.
-# Синя деталь із золотою іскрою, як торбинка «Крамниці».
-PUZZLE_PATH = ("M80 72 H112 C112 60 104 58 104 46 C104 34 114 28 128 28 C142 28 152 34 152 46 C152 58 144 60 144 72 H176 Q184 72 184 80 "
-               "V108 C196 108 198 100 208 100 C220 100 226 110 226 124 C226 138 220 148 208 148 C198 148 196 140 184 140 "
-               "V176 Q184 184 176 184 H80 Q72 184 72 176 V80 Q72 72 80 72Z")
-# The piece (x 72..226, y 28..184) is moved so that it sits in the middle of
-# the 256 square; the spark is in the middle of its square body.
-PUZZLE_SHIFT = 'translate(-21 22)'
-PUZZLE = (G + f'<g transform="{PUZZLE_SHIFT}">'
-  f'<path d="{PUZZLE_PATH}" transform="translate(0 8)" fill="#162A4F"/>'
-  f'<path d="{PUZZLE_PATH}" fill="url(#blue)"/>'
-  f'<path d="{PUZZLE_PATH}" fill="url(#gloss)" opacity=".35"/>'
-  f'<path d="{sparkle(128, 128, 28)}" fill="url(#gold)"/>'
-  '</g></g>')
+# «Extensions» (org.gnome.Shell.Extensions): сюди відкривається вікно
+# налаштувань розширення Vilna, тож у доці стояв чужий зелений пазл GNOME.
+# Три сині плитки (мова закладки віджетів) і золота плитка з плюсом, що додається.
+EXTENSIONS = (G +
+  ''.join(f'<rect x="{x}" y="{y+7}" width="88" height="88" rx="20" fill="#162A4F"/>'
+          f'<rect x="{x}" y="{y}" width="88" height="88" rx="20" fill="url(#blue)"/>'
+          f'<rect x="{x}" y="{y}" width="88" height="40" rx="20" fill="url(#gloss)" opacity=".5"/>'
+          for x, y in ((36, 36), (132, 36), (36, 132))) +
+  '<g transform="rotate(8 176 176)"><rect x="132" y="139" width="88" height="88" rx="20" fill="#B37A18"/>'
+  '<rect x="132" y="132" width="88" height="88" rx="20" fill="url(#gold)"/>'
+  '<path d="M176 156 V196 M156 176 H196" stroke="#1F345D" stroke-width="12" stroke-linecap="round"/></g>'
+  '</g>')
 
 # Запасний значок для програми без свого: порожнє вікно. Кнопки заголовка
 # справа й кружечками, як у GNOME (згорнути, розгорнути, закрити), а не зліва,
@@ -213,7 +210,7 @@ def apps(folder, hdd):
         "org.gnome.Weather": ("Погода", WEATHER),
         "org.gnome.SystemMonitor": ("Системний монітор", MONITOR),
         "org.gnome.DiskUtility": ("Диски", f'<g transform="translate(16 8) scale(.8)">{hdd}</g>' + MAGNIFIER),
-        "org.gnome.Shell.Extensions": ("Розширення", PUZZLE),
+        "org.gnome.Shell.Extensions": ("Розширення", EXTENSIONS),
         "application-x-executable": ("Невідома програма", UNKNOWN),
         "application-default-icon": ("Невідома програма", UNKNOWN),
         "vilna-backup": ("Копії", BACKUP),
