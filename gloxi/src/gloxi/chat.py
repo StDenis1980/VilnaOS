@@ -32,6 +32,9 @@ from gloxi import (
 from gloxi import (
     memory as memory_store,
 )
+from gloxi import (
+    schedule as schedule_mod,
+)
 from gloxi.actionlog import ActionLog
 from gloxi.llm import Message, ModelError, ToolCall
 from gloxi.router import Route, Router, Target
@@ -249,6 +252,7 @@ class Conversation:
         ui_lang: str | None = None,
         remember_refusals: bool = False,
         morning_digest: bool = False,
+        schedule: bool = False,
         why_flow: bool = False,
         recipes: bool = False,
         action_log: bool = False,
@@ -274,6 +278,9 @@ class Conversation:
         self.remember_refusals = remember_refusals
         # [tools] morning_digest: "what is on today" without the model (off until measured).
         self.morning_digest = morning_digest
+        # [tools] schedule: "every morning at 8 the digest", kept and told by gloxid.
+        self.schedule = schedule
+        self.schedule_store: schedule_mod.Store | None = None
         # [tools] why_flow: "why does it not work" from fixed steps (off until measured).
         self.why_flow = why_flow
         # [tools] recipes: the secretary's frequent requests as fixed steps (gloxi.secretary).
@@ -547,6 +554,16 @@ class Conversation:
                     yield piece
                 self.history.append(pending)
                 self.history.append({"role": "assistant", "content": "".join(parts)})
+                return
+        if self.schedule and schedule_mod.wants(text):
+            told = schedule_mod.handle(
+                self.schedule_store or schedule_mod.Store(), text, ui_lang=self.ui_lang
+            )
+            if told:
+                parts.append(told)
+                yield told
+                self.history.append(pending)
+                self.history.append({"role": "assistant", "content": told})
                 return
         if tools and self.morning_digest and morning_digest.wants(tools, text):
             for piece in morning_digest.MorningDigest(
