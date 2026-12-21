@@ -55,6 +55,9 @@ install -m 0644 %{uuid}/icons/*.svg %{uuid}/icons/README.md "$dest/icons/"
 install -D -m 0644 %{uuid}/schemas/org.gnome.shell.extensions.vilna.gschema.xml \
     %{buildroot}%{_datadir}/glib-2.0/schemas/org.gnome.shell.extensions.vilna.gschema.xml
 
+install -D -m 0644 io.github.stdenis1980.VilnaSettings.desktop \
+    %{buildroot}%{_datadir}/applications/io.github.stdenis1980.VilnaSettings.desktop
+
 %check
 glib-compile-schemas --strict --dry-run %{uuid}/schemas
 
@@ -67,5 +70,6 @@ glib-compile-schemas --strict --dry-run %{uuid}/schemas
 %dir %{_datadir}/gnome-shell/extensions
 %{_datadir}/gnome-shell/extensions/%{uuid}/
 %{_datadir}/glib-2.0/schemas/org.gnome.shell.extensions.vilna.gschema.xml
+%{_datadir}/applications/io.github.stdenis1980.VilnaSettings.desktop
 
 %changelog

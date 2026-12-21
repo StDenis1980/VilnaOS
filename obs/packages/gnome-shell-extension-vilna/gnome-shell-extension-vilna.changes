@@ -1,4 +1,11 @@
 -------------------------------------------------------------------
+Mon Dec 21 14:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.45: the application grid and the search get "Vilna settings", which
+  opens the extension's settings window (widgets, wallpaper style, dock,
+  sounds). GNOME Settings cannot take a panel from a package, so this is
+  its own launcher.
+-------------------------------------------------------------------
 Wed Dec 16 19:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.44: the journal lines of 0.43 (extension enabled, login screen pick)
