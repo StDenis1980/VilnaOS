@@ -1,4 +1,12 @@
 -------------------------------------------------------------------
+Mon Dec 21 17:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.7: an update of the theme rebuilds the initrd through the
+  regenerate_initrd macros, so sdbootutil rebuilds it and updates the TPM
+  predictions in the same transaction and the disk password is not asked
+  after the update
+
+-------------------------------------------------------------------
 Thu Dec 10 23:45:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.6: the Blavet layer of wave 4 by Dmytro Sizmin (CC-BY-SA-4.0): his
