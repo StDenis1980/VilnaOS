@@ -39,7 +39,8 @@
 | `program.name` | так | назва RPM або id Flatpak: літери, цифри, `. _ + -`, до 128 |
 | `program.version` | ні | до 64 символів |
 | `program.packaging` | ні | `rpm`, `flatpak`; інше — `other` |
-| `kind` | так | `signal` (`systemd-coredump`), `exception` (Python: Gloxi, Sandro-lite), `panic` (Rust: `sandrod`) |
+| `kind` | так | `signal` (`systemd-coredump`), `exception` (Python: Gloxi, Sandro-lite), `panic` (Rust: `sandrod`), `service` (службу systemd з пакета завершено помилкою; `program` — назва юніта без `.service` і екземпляра) |
+| `reason` | для `service` | слово результату systemd: `exit-code`, `timeout`, `watchdog`, `signal`, `resources`, `start-limit-hit`… (малі літери й `-`) |
 | `signal` | для `signal` | `SIGSEGV`, `SIGABRT`… |
 | `exception` | для `exception` | лише назва типу: `KeyError`. **Ніколи** текст повідомлення |
 | `location` | для `panic` | `crates/sandrod/src/gate.rs:12:5` |

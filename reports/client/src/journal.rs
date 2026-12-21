@@ -61,6 +61,32 @@ pub fn new_crashes(cursor_file: &Path) -> Result<Vec<Map<String, Value>>, String
     Ok(found)
 }
 
+/// The "unit failed with a result" entries written since the last call
+/// (`cursor_file` of its own). Written by the service manager, so only
+/// entries of `_COMM=systemd` count.
+pub fn new_unit_failures(cursor_file: &Path) -> Result<Vec<Map<String, Value>>, String> {
+    let mut cmd = Command::new("journalctl");
+    cmd.args(["--output=json", "--no-pager", "--quiet"])
+        .arg(format!("--cursor-file={}", cursor_file.display()))
+        .arg(format!(
+            "MESSAGE_ID={}",
+            crate::unitfail::UNIT_FAILURE_RESULT_ID
+        ))
+        .arg("_COMM=systemd");
+    if !cursor_file.exists() {
+        cmd.arg("--since=-1d");
+    }
+    let mut child = cmd
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .map_err(|e| format!("journalctl did not start: {e}"))?;
+    let found = child.stdout.take().map(entries).unwrap_or_default();
+    let _ = child.wait();
+    Ok(found)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

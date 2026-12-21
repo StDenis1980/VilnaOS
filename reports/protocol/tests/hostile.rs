@@ -1044,8 +1044,13 @@ fn hostile_answers_parse_or_fail_without_panicking() {
 #[test]
 fn refusals_read_as_field_and_reason() {
     let err = crash(serde_json::json!({"kind": "telemetry"})).unwrap_err();
-    assert_eq!(err, "kind: must be signal, exception or panic");
-    for kind in [CrashKind::Signal, CrashKind::Exception, CrashKind::Panic] {
+    assert_eq!(err, "kind: must be signal, exception, panic or service");
+    for kind in [
+        CrashKind::Signal,
+        CrashKind::Exception,
+        CrashKind::Panic,
+        CrashKind::Service,
+    ] {
         let json = serde_json::to_string(&kind).unwrap();
         assert_eq!(json, format!("\"{}\"", kind.as_str()));
     }
@@ -1239,4 +1244,20 @@ fn titles_and_places_stay_on_one_line() {
             "{extra}: {title:?}"
         );
     }
+}
+
+#[test]
+fn a_service_report_needs_systemds_result_word_and_nothing_free_form() {
+    let ok = crash(serde_json::json!({"kind": "service", "reason": "exit-code"})).unwrap();
+    assert_eq!(ok, ok.clone());
+    for bad in [
+        "",
+        "Exit Code",
+        "exit-code\nanna@example.org",
+        &"x".repeat(200),
+    ] {
+        let r = crash(serde_json::json!({"kind": "service", "reason": bad}));
+        assert!(r.is_err(), "{bad:?}");
+    }
+    assert!(crash(serde_json::json!({"kind": "service"})).is_err());
 }

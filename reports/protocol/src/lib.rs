@@ -68,6 +68,7 @@ static IMAGE: LazyLock<Option<Regex>> =
     LazyLock::new(|| re(r"^[A-Za-z0-9][A-Za-z0-9 ._+-]{0,63}$"));
 static SIGNAL: LazyLock<Option<Regex>> = LazyLock::new(|| re(r"^SIG[A-Z0-9]{2,10}$"));
 static EXCEPTION: LazyLock<Option<Regex>> = LazyLock::new(|| re(r"^[A-Za-z_][A-Za-z0-9_.]{0,99}$"));
+static REASON: LazyLock<Option<Regex>> = LazyLock::new(|| re(r"^[a-z][a-z0-9-]{0,39}$"));
 static ARCH: LazyLock<Option<Regex>> = LazyLock::new(|| re(r"^[a-z0-9_]{1,16}$"));
 static LOCALE: LazyLock<Option<Regex>> = LazyLock::new(|| re(r"^[a-z]{2,3}([_-][A-Za-z]{2,4})?$"));
 static MODULE: LazyLock<Option<Regex>> =
@@ -408,6 +409,9 @@ pub enum CrashKind {
     Exception,
     /// A Rust panic (`sandrod`).
     Panic,
+    /// A packaged systemd service ended in failure (`reason`: exit-code,
+    /// timeout, watchdog, ...), found in the journal.
+    Service,
 }
 
 impl CrashKind {
@@ -416,6 +420,7 @@ impl CrashKind {
             CrashKind::Signal => "signal",
             CrashKind::Exception => "exception",
             CrashKind::Panic => "panic",
+            CrashKind::Service => "service",
         }
     }
 }
@@ -456,6 +461,8 @@ pub struct CrashWire {
     pub signal: Option<String>,
     pub exception: Option<String>,
     pub location: Option<String>,
+    /// Why a service failed (`kind` `service`): systemd's result word.
+    pub reason: Option<String>,
     #[serde(default)]
     pub frames: Vec<FrameWire>,
     pub locale: Option<String>,
@@ -542,6 +549,8 @@ pub struct Crash {
     pub exception: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none", default)]
     pub location: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none", default)]
+    pub reason: Option<String>,
     pub frames: Vec<Frame>,
     #[serde(skip_serializing_if = "Option::is_none", default)]
     pub locale: Option<String>,
@@ -571,8 +580,21 @@ impl Crash {
             "signal" => CrashKind::Signal,
             "exception" => CrashKind::Exception,
             "panic" => CrashKind::Panic,
-            _ => return Err(invalid("kind", "must be signal, exception or panic")),
+            "service" => CrashKind::Service,
+            _ => {
+                return Err(invalid(
+                    "kind",
+                    "must be signal, exception, panic or service",
+                ));
+            }
         };
+        let reason = shaped(w.reason, &REASON).filter(|_| kind == CrashKind::Service);
+        if kind == CrashKind::Service && reason.is_none() {
+            return Err(invalid(
+                "reason",
+                "a service report needs systemd's result word (lowercase letters and -)",
+            ));
+        }
         let packaging = match w.program.packaging.as_deref() {
             Some("rpm") => Packaging::Rpm,
             Some("flatpak") => Packaging::Flatpak,
@@ -600,6 +622,7 @@ impl Crash {
                 .location
                 .map(|l| scrub(one_line(&l).trim(), 300))
                 .filter(|l| !l.is_empty() && kind == CrashKind::Panic),
+            reason,
             frames,
             locale: shaped(w.locale, &LOCALE),
             arch: shaped(w.arch, &ARCH),
@@ -627,6 +650,7 @@ impl Crash {
             self.signal
                 .as_deref()
                 .or(self.exception.as_deref())
+                .or(self.reason.as_deref())
                 .unwrap_or(""),
             place.as_deref().unwrap_or(""),
             &top.join("|"),
@@ -657,6 +681,9 @@ impl Crash {
 
     /// A one-line title for the issue: `gloxi: KeyError in gloxi/chat.py!run`.
     pub fn title(&self) -> String {
+        if let (CrashKind::Service, Some(reason)) = (self.kind, &self.reason) {
+            return truncate(&format!("{}: service failed ({reason})", self.program), 120);
+        }
         let what = self
             .signal
             .as_deref()
