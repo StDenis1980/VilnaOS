@@ -38,7 +38,7 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {
     CARD_KEYS, REFRESH_MINUTES, RETRY_MINUTES, askArgv, backupWhen, cardOrder, forecastUrl, gloxiMessage,
-    homeCountry, lastBackup, parseForecast, todayEvents, weatherPlace, weatherScene, widgetText,
+    homeCountry, lastBackup, parseForecast, todayEvents, weatherKind, weatherPlace, weatherScene, widgetText,
 } from './lib/widgets.js';
 import {isGloxiSource} from './lib/gloxiPanel.js';
 import {skyOpacity, widgetWidth} from './lib/widgetLook.js';
@@ -797,7 +797,9 @@ export class Widgets {
     _showWeather(place, forecast, why = '') {
         const t = this._text;
         const scene = place ? weatherScene(forecast) : null;
-        this._weatherNow = scene ? {temp: forecast.temp, kind: t.kinds[scene.index], high: forecast.high, low: forecast.low, icon: scene.icon} : null;
+        this._weatherNow = scene ? {temp: forecast.temp, kind: t.kinds[scene.index], high: forecast.high, low: forecast.low, icon: scene.icon,
+            tomorrow: forecast.tomorrow ? {high: forecast.tomorrow.high, low: forecast.tomorrow.low,
+                kind: t.kinds[weatherKind(forecast.tomorrow.code, true).index]} : null} : null;
         this._face?.setWeather(this._weatherNow);
         this._syncMessage();
         this._syncStrip();

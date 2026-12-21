@@ -79,6 +79,15 @@ export function weatherLine(weather, {range = false} = {}) {
     return parts.join(' · ');
 }
 
+// «Tomorrow 14° · rain» for the line under the weather, or null when the
+// forecast has no second day. word: «Tomorrow» in the person's language.
+export function tomorrowLine(weather, word) {
+    const t = weather?.tomorrow;
+    if (!t || !word || !Number.isFinite(t.high))
+        return null;
+    return [`${word} ${t.high}°`, t.kind ? String(t.kind).toLocaleLowerCase() : ''].filter(Boolean).join(' · ');
+}
+
 // The player to show: one that plays, else one that is paused, else none.
 // players: [{name, status, title, artists}].
 export function pickPlayer(players) {

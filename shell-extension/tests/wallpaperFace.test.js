@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-    FACES, barHeights, dayNumber, faceName, facePlacement, pickPlayer, trackLine, trackOf, weatherLine, LOGO_CLEARANCE, faceScale, rangeLine,
+    FACES, barHeights, dayNumber, faceName, facePlacement, pickPlayer, trackLine, trackOf, weatherLine, LOGO_CLEARANCE, faceScale, rangeLine, tomorrowLine,
 } from '../vilna@stdenis1980.github.io/lib/wallpaperFace.js';
 
 test('an unknown style is off', () => {
@@ -77,4 +77,12 @@ test('the range line of the weather', () => {
     assert.equal(rangeLine({high: 3, low: -2}), '↑3° ↓-2°');
     assert.equal(rangeLine({temp: 9}), null);
     assert.equal(rangeLine(null), null);
+});
+
+test('the line about tomorrow', () => {
+    const w = {temp: 9, tomorrow: {high: 14, low: 8, kind: 'Дощ'}};
+    assert.equal(tomorrowLine(w, 'Завтра'), 'Завтра 14° · дощ');
+    assert.equal(tomorrowLine({tomorrow: {high: 0}}, 'Tomorrow'), 'Tomorrow 0°');
+    assert.equal(tomorrowLine({temp: 9}, 'Завтра'), null);
+    assert.equal(tomorrowLine(w, ''), null);
 });

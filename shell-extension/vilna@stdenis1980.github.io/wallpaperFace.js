@@ -21,7 +21,7 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {
-    DATE_SIZES, barHeights, dayNumber, faceName, facePlacement, faceScale, pickPlayer, rangeLine, trackLine, trackOf, weatherLine,
+    DATE_SIZES, barHeights, dayNumber, faceName, facePlacement, faceScale, pickPlayer, rangeLine, tomorrowLine, trackLine, trackOf, weatherLine,
 } from './lib/wallpaperFace.js';
 import {verticalBox} from './vbox.js';
 
@@ -294,7 +294,7 @@ export class WallpaperFace {
             const w = this._weather;
             L.temp.text = w && Number.isFinite(w.temp) ? `${w.temp}°` : '';
             L.kind.text = w?.kind ?? '';
-            L.range.text = rangeLine(w) ?? '';
+            L.range.text = tomorrowLine(w, this._t.tomorrow) ?? rangeLine(w) ?? '';
             if (w?.icon)
                 L.icon.icon_name = w.icon;
             L.weather.visible = Boolean(w) && this._settings.get_boolean('desktop-face-weather');

@@ -101,13 +101,14 @@ export function forecastUrl(place, base = FORECAST_URL) {
     const q = [
         `latitude=${place.lat.toFixed(2)}`, `longitude=${place.lon.toFixed(2)}`,
         'current=temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m,wind_gusts_10m',
-        'daily=temperature_2m_max,temperature_2m_min',
-        'timezone=auto', 'forecast_days=1',
+        'daily=temperature_2m_max,temperature_2m_min,weather_code',
+        'timezone=auto', 'forecast_days=2',
     ];
     return `${base}?${q.join('&')}`;
 }
 
-// The Open-Meteo answer -> {temp, high, low, code, day, feels, wind, gusts}
+// The Open-Meteo answer -> {temp, high, low, code, day, feels, wind, gusts, tomorrow}
+// (tomorrow: {high, low, code} or null)
 // (wind in km/h; feels, wind and gusts null when missing), or null.
 export function parseForecast(text) {
     let data;
@@ -124,9 +125,13 @@ export function parseForecast(text) {
         return null;
     const first = a => Array.isArray(a) && finite(a[0]) ? Math.round(a[0]) : null;
     const value = v => finite(v) ? Math.round(v) : null;
+    const next = a => Array.isArray(a) && finite(a[1]) ? Math.round(a[1]) : null;
+    const tomorrowCode = Array.isArray(daily.weather_code) && Number.isInteger(daily.weather_code[1]) ? daily.weather_code[1] : null;
+    const tomorrow = next(daily.temperature_2m_max) !== null && tomorrowCode !== null
+        ? {high: next(daily.temperature_2m_max), low: next(daily.temperature_2m_min), code: tomorrowCode} : null;
     return {temp: Math.round(temp), high: first(daily.temperature_2m_max), low: first(daily.temperature_2m_min),
         code, day: current.is_day !== 0, feels: value(current.apparent_temperature),
-        wind: value(current.wind_speed_10m), gusts: value(current.wind_gusts_10m)};
+        wind: value(current.wind_speed_10m), gusts: value(current.wind_gusts_10m), tomorrow};
 }
 
 export function geocodeUrl(query, language, base = GEOCODE_URL) {
@@ -262,7 +267,7 @@ export function askArgv(argv, question) {
 const KEYS = ['gloxi', 'help', 'askPlaceholder', 'today', 'nothing', 'allDay', 'weather', 'noWeather',
     'chooseCity', 'kinds', 'backupOk', 'backupFailed', 'backupNone', 'last', 'prefsTitle', 'showWidgets',
     'showWeather', 'place', 'capital', 'search', 'searchHint', 'useMine', 'consentTitle', 'consentBody', 'send',
-    'cancel', 'backToCapital', 'notFound', 'locFailed', 'myPlace', 'dataBy', 'servicesOff', 'searchFailed'];
+    'cancel', 'backToCapital', 'notFound', 'locFailed', 'myPlace', 'dataBy', 'servicesOff', 'searchFailed', 'tomorrow'];
 
 // The table's key for a GLib language name: "uk_UA.UTF-8" → "uk", and
 // Valencian, "ca_ES.UTF-8@valencia" → "ca@valencia" (ADR 0009).
@@ -284,7 +289,7 @@ const TEXT = {
         'Send', 'Cancel', 'Back to the capital', 'Nothing found', 'Could not find your location. Type a town instead.',
         'My location', 'Weather data: Open-Meteo.com (CC BY 4.0)',
         'Location services are off in the system settings. Send turns them on; other apps will still have to ask you first.',
-        'Could not reach Open-Meteo. Check the connection and try again.'],
+        'Could not reach Open-Meteo. Check the connection and try again.', 'Tomorrow'],
     uk: ['Gloxi', 'Чим допомогти?', 'Запитайте Gloxi…',
         'Сьогодні · календар', 'Нічого не заплановано', 'Увесь день', 'Погода', 'Прогнозу ще немає', 'Оберіть місто',
         ['Ясно', 'Мінлива хмарність', 'Хмарно', 'Туман', 'Мряка', 'Дощ', 'Сніг', 'Гроза', 'Вітряно', 'Спека', 'Град', 'Ожеледь'],
@@ -296,7 +301,7 @@ const TEXT = {
         'Передати', 'Скасувати', 'Повернути столицю', 'Нічого не знайдено', 'Не вдалося визначити розташування. Введіть місто.',
         'Моє розташування', 'Дані погоди: Open-Meteo.com (CC BY 4.0)',
         'Служби розташування в налаштуваннях системи вимкнено. «Передати» їх увімкне; інші програми однаково мусять спершу спитати вас.',
-        'Не вдалося зв’язатися з Open-Meteo. Перевірте з’єднання і спробуйте ще раз.'],
+        'Не вдалося зв’язатися з Open-Meteo. Перевірте з’єднання і спробуйте ще раз.', 'Завтра'],
     es: ['Gloxi', '¿En qué te ayudo?', 'Pregunta a Gloxi…',
         'Hoy · Calendario', 'Nada previsto', 'Todo el día', 'Tiempo', 'Aún no hay previsión', 'Elige una ciudad',
         ['Despejado', 'Parcialmente nublado', 'Nublado', 'Niebla', 'Llovizna', 'Lluvia', 'Nieve', 'Tormenta', 'Viento', 'Calor', 'Granizo', 'Lluvia helada'],
@@ -308,7 +313,7 @@ const TEXT = {
         'Enviar', 'Cancelar', 'Volver a la capital', 'No se encontró nada', 'No se pudo encontrar tu ubicación. Escribe una ciudad.',
         'Mi ubicación', 'Datos del tiempo: Open-Meteo.com (CC BY 4.0)',
         'Los servicios de ubicación están desactivados en la configuración del sistema. «Enviar» los activa; las demás aplicaciones tendrán que preguntarte antes.',
-        'No se pudo conectar con Open-Meteo. Revisa la conexión e inténtalo de nuevo.'],
+        'No se pudo conectar con Open-Meteo. Revisa la conexión e inténtalo de nuevo.', 'Mañana'],
     pl: ['Gloxi', 'W czym pomóc?', 'Zapytaj Gloxi…',
         'Dziś · kalendarz', 'Nic nie zaplanowano', 'Cały dzień', 'Pogoda', 'Brak prognozy', 'Wybierz miasto',
         ['Bezchmurnie', 'Częściowe zachmurzenie', 'Pochmurno', 'Mgła', 'Mżawka', 'Deszcz', 'Śnieg', 'Burza', 'Wietrznie', 'Upał', 'Grad', 'Marznący deszcz'],
@@ -320,7 +325,7 @@ const TEXT = {
         'Wyślij', 'Anuluj', 'Wróć do stolicy', 'Nic nie znaleziono', 'Nie udało się ustalić lokalizacji. Wpisz miasto.',
         'Moja lokalizacja', 'Dane pogodowe: Open-Meteo.com (CC BY 4.0)',
         'Usługi lokalizacji są wyłączone w ustawieniach systemu. „Wyślij” je włączy; inne programy nadal muszą najpierw zapytać.',
-        'Nie udało się połączyć z Open-Meteo. Sprawdź połączenie i spróbuj ponownie.'],
+        'Nie udało się połączyć z Open-Meteo. Sprawdź połączenie i spróbuj ponownie.', 'Jutro'],
     de: ['Gloxi', 'Wobei kann ich helfen?', 'Gloxi fragen …',
         'Heute · Kalender', 'Nichts geplant', 'Ganztägig', 'Wetter', 'Noch keine Vorhersage', 'Ort wählen',
         ['Klar', 'Teils bewölkt', 'Bedeckt', 'Nebel', 'Nieselregen', 'Regen', 'Schnee', 'Gewitter', 'Windig', 'Hitze', 'Hagel', 'Eisregen'],
@@ -332,7 +337,7 @@ const TEXT = {
         'Senden', 'Abbrechen', 'Zurück zur Hauptstadt', 'Nichts gefunden', 'Standort nicht gefunden. Bitte einen Ort eingeben.',
         'Mein Standort', 'Wetterdaten: Open-Meteo.com (CC BY 4.0)',
         'Die Ortungsdienste sind in den Systemeinstellungen aus. „Senden“ schaltet sie ein; andere Programme müssen Sie trotzdem zuerst fragen.',
-        'Open-Meteo ist nicht erreichbar. Prüfen Sie die Verbindung und versuchen Sie es erneut.'],
+        'Open-Meteo ist nicht erreichbar. Prüfen Sie die Verbindung und versuchen Sie es erneut.', 'Morgen'],
     fr: ['Gloxi', 'Comment puis-je aider ?', 'Demander à Gloxi…',
         'Aujourd’hui · Agenda', 'Rien de prévu', 'Toute la journée', 'Météo', 'Pas encore de prévisions', 'Choisir une ville',
         ['Dégagé', 'Partiellement nuageux', 'Couvert', 'Brouillard', 'Bruine', 'Pluie', 'Neige', 'Orage', 'Venteux', 'Chaleur', 'Grêle', 'Pluie verglaçante'],
@@ -344,7 +349,7 @@ const TEXT = {
         'Envoyer', 'Annuler', 'Revenir à la capitale', 'Aucun résultat', 'Position introuvable. Saisissez une ville.',
         'Ma position', 'Données météo : Open-Meteo.com (CC BY 4.0)',
         'Les services de localisation sont désactivés dans les paramètres du système. « Envoyer » les active ; les autres applications devront toujours vous demander d’abord.',
-        'Impossible de joindre Open-Meteo. Vérifiez la connexion et réessayez.'],
+        'Impossible de joindre Open-Meteo. Vérifiez la connexion et réessayez.', 'Demain'],
     it: ['Gloxi', 'Come posso aiutarti?', 'Chiedi a Gloxi…',
         'Oggi · Calendario', 'Niente in programma', 'Tutto il giorno', 'Meteo', 'Nessuna previsione', 'Scegli una città',
         ['Sereno', 'Parzialmente nuvoloso', 'Coperto', 'Nebbia', 'Pioviggine', 'Pioggia', 'Neve', 'Temporale', 'Ventoso', 'Caldo', 'Grandine', 'Pioggia gelata'],
@@ -356,7 +361,7 @@ const TEXT = {
         'Invia', 'Annulla', 'Torna alla capitale', 'Nessun risultato', 'Posizione non trovata. Scrivi una città.',
         'La mia posizione', 'Dati meteo: Open-Meteo.com (CC BY 4.0)',
         'I servizi di localizzazione sono disattivati nelle impostazioni di sistema. «Invia» li attiva; le altre app dovranno comunque chiederti prima.',
-        'Impossibile raggiungere Open-Meteo. Controlla la connessione e riprova.'],
+        'Impossibile raggiungere Open-Meteo. Controlla la connessione e riprova.', 'Domani'],
     ro: ['Gloxi', 'Cu ce te pot ajuta?', 'Întreabă-l pe Gloxi…',
         'Azi · Calendar', 'Nimic planificat', 'Toată ziua', 'Vremea', 'Încă nu există prognoză', 'Alege un oraș',
         ['Senin', 'Parțial noros', 'Înnorat', 'Ceață', 'Burniță', 'Ploaie', 'Ninsoare', 'Furtună', 'Vânt', 'Caniculă', 'Grindină', 'Ploaie înghețată'],
@@ -368,7 +373,7 @@ const TEXT = {
         'Trimite', 'Anulează', 'Înapoi la capitală', 'Nu s-a găsit nimic', 'Locația nu a putut fi găsită. Scrie un oraș.',
         'Locația mea', 'Date meteo: Open-Meteo.com (CC BY 4.0)',
         'Serviciile de localizare sunt oprite în setările sistemului. „Trimite” le pornește; celelalte aplicații vor trebui totuși să te întrebe mai întâi.',
-        'Open-Meteo nu a putut fi contactat. Verifică conexiunea și încearcă din nou.'],
+        'Open-Meteo nu a putut fi contactat. Verifică conexiunea și încearcă din nou.', 'Mâine'],
     cs: ['Gloxi', 'S čím pomoci?', 'Zeptejte se Gloxi…',
         'Dnes · kalendář', 'Nic naplánováno', 'Celý den', 'Počasí', 'Zatím bez předpovědi', 'Vyberte město',
         ['Jasno', 'Polojasno', 'Zataženo', 'Mlha', 'Mrholení', 'Déšť', 'Sníh', 'Bouřka', 'Větrno', 'Vedro', 'Kroupy', 'Mrznoucí déšť'],
@@ -380,7 +385,7 @@ const TEXT = {
         'Odeslat', 'Zrušit', 'Zpět na hlavní město', 'Nic nenalezeno', 'Polohu se nepodařilo zjistit. Napište město.',
         'Moje poloha', 'Data o počasí: Open-Meteo.com (CC BY 4.0)',
         'Služby určování polohy jsou v nastavení systému vypnuté. „Odeslat“ je zapne; ostatní aplikace se vás i tak musí nejdřív zeptat.',
-        'Open-Meteo se nepodařilo kontaktovat. Zkontrolujte připojení a zkuste to znovu.'],
+        'Open-Meteo se nepodařilo kontaktovat. Zkontrolujte připojení a zkuste to znovu.', 'Zítra'],
     lt: ['Gloxi', 'Kuo galiu padėti?', 'Klauskite Gloxi…',
         'Šiandien · kalendorius', 'Nieko nesuplanuota', 'Visą dieną', 'Orai', 'Prognozės dar nėra', 'Pasirinkite miestą',
         ['Giedra', 'Nepastovus debesuotumas', 'Debesuota', 'Rūkas', 'Dulksna', 'Lietus', 'Sniegas', 'Perkūnija', 'Vėjuota', 'Karšta', 'Kruša', 'Lijundra'],
@@ -392,7 +397,7 @@ const TEXT = {
         'Siųsti', 'Atšaukti', 'Grįžti į sostinę', 'Nieko nerasta', 'Nepavyko nustatyti vietos. Įveskite miestą.',
         'Mano vieta', 'Orų duomenys: Open-Meteo.com (CC BY 4.0)',
         'Vietos nustatymo paslaugos sistemos nustatymuose išjungtos. „Siųsti“ jas įjungs; kitos programos vis tiek turės pirmiausia jūsų paklausti.',
-        'Nepavyko susisiekti su Open-Meteo. Patikrinkite ryšį ir bandykite dar kartą.'],
+        'Nepavyko susisiekti su Open-Meteo. Patikrinkite ryšį ir bandykite dar kartą.', 'Rytoj'],
     ca: ['Gloxi', 'En què et puc ajudar?', 'Pregunta a Gloxi…',
         'Avui · Calendari', 'Res previst', 'Tot el dia',
         'Temps', 'Encara no hi ha previsió', 'Tria una ciutat',
@@ -407,7 +412,7 @@ const TEXT = {
         'No s’ha pogut trobar la teva ubicació. Escriu una ciutat.', 'La meva ubicació',
         'Dades del temps: Open-Meteo.com (CC BY 4.0)',
         'Els serveis d’ubicació estan desactivats a la configuració del sistema. «Envia» els activarà; les altres aplicacions t’hauran de preguntar igualment primer.',
-        'No s’ha pogut connectar amb Open-Meteo. Comprova la connexió i torna-ho a provar.'],
+        'No s’ha pogut connectar amb Open-Meteo. Comprova la connexió i torna-ho a provar.', 'Demà'],
     'ca@valencia': ['Gloxi', 'En què et puc ajudar?', 'Pregunta a Gloxi…',
         'Hui · Calendari', 'Res previst', 'Tot el dia',
         'Temps', 'Encara no hi ha previsió', 'Tria una ciutat',
@@ -422,7 +427,7 @@ const TEXT = {
         'No s’ha pogut trobar la teua ubicació. Escriu una ciutat.', 'La meua ubicació',
         'Dades del temps: Open-Meteo.com (CC BY 4.0)',
         'Els servicis d’ubicació estan desactivats en la configuració del sistema. «Envia» els activarà; les altres aplicacions t’hauran de preguntar igualment primer.',
-        'No s’ha pogut connectar amb Open-Meteo. Comprova la connexió i torna-ho a provar.'],
+        'No s’ha pogut connectar amb Open-Meteo. Comprova la connexió i torna-ho a provar.', 'Demà'],
     gl: ['Gloxi', 'En que che axudo?', 'Pregúntalle a Gloxi…',
         'Hoxe · Calendario', 'Nada previsto',
         'Todo o día', 'Tempo', 'Aínda non hai previsión', 'Escolle unha cidade',
@@ -437,7 +442,7 @@ const TEXT = {
         'Non se puido atopar a túa localización. Escribe unha cidade.', 'A miña localización',
         'Datos do tempo: Open-Meteo.com (CC BY 4.0)',
         'Os servizos de localización están desactivados na configuración do sistema. «Enviar» activaraos; as outras aplicacións aínda terán que preguntarche primeiro.',
-        'Non se puido conectar con Open-Meteo. Comproba a conexión e téntao de novo.'],
+        'Non se puido conectar con Open-Meteo. Comproba a conexión e téntao de novo.', 'Mañá'],
     eu: ['Gloxi', 'Zertan lagun zaitzaket?', 'Galdetu Gloxiri…',
         'Gaur · Egutegia', 'Ezer ez aurreikusita',
         'Egun osoa', 'Eguraldia', 'Oraindik ez dago iragarpenik', 'Aukeratu herri bat',
@@ -452,7 +457,7 @@ const TEXT = {
         'Ezin izan da zure kokapena aurkitu. Idatzi herri bat.', 'Nire kokapena',
         'Eguraldiaren datuak: Open-Meteo.com (CC BY 4.0)',
         'Kokapen-zerbitzuak desaktibatuta daude sistemaren ezarpenetan. «Bidali» sakatzean aktibatuko dira; beste aplikazioek lehenik zuri galdetu beharko dizute hala ere.',
-        'Ezin izan da Open-Meteorekin konektatu. Egiaztatu konexioa eta saiatu berriro.'],
+        'Ezin izan da Open-Meteorekin konektatu. Egiaztatu konexioa eta saiatu berriro.', 'Bihar'],
     pt: ['Gloxi', 'Em que posso ajudar?', 'Pergunte ao Gloxi…',
         'Hoje · Calendário', 'Nada previsto',
         'Todo o dia', 'Tempo', 'Ainda sem previsão', 'Escolha uma localidade',
@@ -468,7 +473,7 @@ const TEXT = {
         'Não foi possível encontrar a sua localização. Escreva uma localidade.', 'A minha localização',
         'Dados meteorológicos: Open-Meteo.com (CC BY 4.0)',
         'Os serviços de localização estão desligados nas definições do sistema. «Enviar» liga-os; as outras aplicações continuam a ter de lhe perguntar primeiro.',
-        'Não foi possível contactar o Open-Meteo. Verifique a ligação e tente novamente.'],
+        'Não foi possível contactar o Open-Meteo. Verifique a ligação e tente novamente.', 'Amanhã'],
 };
 
 export const LANGUAGES = Object.keys(TEXT);
