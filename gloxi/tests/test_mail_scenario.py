@@ -58,10 +58,12 @@ CASES = [(lang, text) for lang, texts in REQUESTS.items() for text in texts]
     ("lang", "text"), CASES, ids=[f"{c[0]}-{i % 2}" for i, c in enumerate(CASES)]
 )
 def test_the_mail_and_calendar_functions_are_offered_in_every_language(lang, text):
-    # Every program of Vilna: 46 functions, eight offered. Before the stems of
+    # Every program of Vilna: 46 functions, a few offered. Before the stems of
     # program_words.toml, none of the twenty requests got all of these.
+    from gloxi.tools import MAX_PROGRAM_FUNCTIONS
+
     names = offered(vilna_programs(), text)
-    assert len(names) == 8
+    assert len(names) == MAX_PROGRAM_FUNCTIONS
     assert names >= NEEDED and names & FIND, f"{lang}: {sorted(names)}"
 
 
