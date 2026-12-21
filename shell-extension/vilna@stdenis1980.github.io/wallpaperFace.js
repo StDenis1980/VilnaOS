@@ -368,9 +368,11 @@ export class WallpaperFace {
             if (this._style === 'date') {
                 // The number's box has empty room under its digits: lift the names into
                 // the digits and the weather up under them.
-                const slack = Math.round(px('number') * 0.28);
                 this._liftNames();
-                L.weather.translation_y = -slack;
+                L.weather.translation_y = -Math.round(px('number') * 0.25);
+                // The digits as high as before, a fifth narrower, squeezed towards the left edge.
+                L.number.set_pivot_point(0, 0.5);
+                L.number.scale_x = 0.8;
             }
             if (this._contour)
                 this._sizeContour(px('digit'));
