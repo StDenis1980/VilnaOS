@@ -1459,6 +1459,12 @@ async function run() {
         Main.overview.hide();
     await waitFor(() => !Main.overview.visible && !Main.overview.animationInProgress);
     await sleep(500);
+    // The virtual pointer starts in the top-left corner, which is the hot
+    // corner: on GNOME 51 it opens the overview, where the widget panel is
+    // hidden by design, and the tests that move the pointer then act on the
+    // overview. Hot corners are off for the whole run (this session's own
+    // settings, not the person's).
+    new Gio.Settings({schema_id: 'org.gnome.desktop.interface'}).set_boolean('enable-hot-corners', false);
     if (mode !== 'gdm') {
         const inputSources = new Gio.Settings({schema_id: 'org.gnome.desktop.input-sources'});
         inputSources.set_value('sources', new GLib.Variant('a(ss)', [['xkb', 'ua'], ['xkb', 'us'], ['xkb', 'pl']]));
