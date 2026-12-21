@@ -64,6 +64,8 @@ class ChatView(Protocol):
     def show_note(self, text: str) -> None: ...
     # Optional: tell the person the model is still reading its prompt (a long warm-up).
     # def show_warming(self, on: bool) -> None: ...
+    # Optional: a short line while the model prepares a function call (None clears it).
+    # def show_status(self, text: str | None) -> None: ...
     # Optional: a view without cards (the terminal) gets a note instead.
     # def show_action(self, card: dict) -> None: ...
     # Optional: the machine-readable mark of the answer just started (ADR 0033).
@@ -86,6 +88,13 @@ def mark_answer(view: object, mark: dict) -> None:
     draw = getattr(view, "mark_answer", None)
     if callable(draw):
         draw(mark)
+
+
+def show_status(view: object, text: str | None) -> None:
+    """Tell a view that supports it what the model is doing (not part of the answer)."""
+    show = getattr(view, "show_status", None)
+    if callable(show):
+        show(text)
 
 
 def show_outcome(view: object, outcome: ToolOutcome) -> None:
@@ -183,6 +192,7 @@ class ChatController:
         # Gloxi's first message in a conversation says it is an AI (ADR 0033).
         self.disclosed = False
         conversation.on_tool = lambda outcome: show_outcome(view, outcome)
+        conversation.on_status = lambda text: show_status(view, text)
 
     def _first_words(self, text: str | None = None) -> None:
         """Start Gloxi's first message of the conversation with the AI notice.

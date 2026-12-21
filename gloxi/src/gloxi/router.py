@@ -29,7 +29,7 @@ from urllib.parse import urlsplit
 
 from gloxi.config import ROUTER_MODES, RouterPolicy
 from gloxi.i18n import N_
-from gloxi.llm import ChatClient, Message, ToolCall
+from gloxi.llm import ChatClient, Message, ToolCall, ToolStarted
 from gloxi.localkey import is_local_url
 
 Target = Literal["local", "cloud"]
@@ -180,7 +180,7 @@ class Router:
 
     def stream_events(
         self, messages: Sequence[Message], route: Route, tools: Sequence[dict] | None = None
-    ) -> Iterator[str | ToolCall]:
+    ) -> Iterator[str | ToolStarted | ToolCall]:
         """``stream`` with tools. Tools are offered to the local model only.
 
         File contents and paths from tools stay on this computer: the cloud

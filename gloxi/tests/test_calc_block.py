@@ -135,3 +135,28 @@ def test_a_rounded_number_shows_the_computed_one_and_a_wrong_one_does_not():
         assert shows(fine, comp), fine
     for wrong in ("Payment 1002.25", "1001.30", "1000"):
         assert not shows(wrong, comp), wrong
+
+
+def test_the_status_line_is_shown_while_the_call_is_prepared_and_never_enters_the_answer():
+    pytest.importorskip("sandro")
+    from test_tools import tools
+
+    server = ScriptedLlamaServer([("calculate", json.dumps({"expression": "2 + 2"}))], "x")
+    conv = make_conversation(server)
+    conv.tools = tools(own=True)
+    seen: list[str | None] = []
+    conv.on_status = seen.append
+    text = ask(conv, "What is two plus two, in a sentence?")
+    assert seen[0] and "…" in seen[0]  # said first, before the function ran
+    assert seen[-1] is None  # and always cleared
+    assert seen[0] not in text and seen[0] not in conv.history[-1]["content"]
+
+
+def test_a_plain_answer_shows_no_status_line_but_still_clears_it():
+    from helpers import make_conversation as make
+
+    conv = make(ScriptedLlamaServer("hello"))
+    seen: list[str | None] = []
+    conv.on_status = seen.append
+    assert ask(conv, "hi") == "hello"
+    assert [s for s in seen if s is not None] == []
