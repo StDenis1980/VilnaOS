@@ -22,7 +22,7 @@ def _bm25_picker(monkeypatch):
 @needs_checkout
 def test_asking_again_about_the_same_message_keeps_the_set():
     listed = pick.listed_programs()
-    cases = pick.load_cases()[::7]  # every seventh: enough messages, a fast test
+    cases = pick.load_cases()[:120]  # enough messages for a fast test
     moved = []
     for case in cases:
         tools = pick.file_tools(listed)
