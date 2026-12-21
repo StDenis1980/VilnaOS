@@ -69,7 +69,11 @@ MODEL_OPERATIONS: dict[str, frozenset[str]] = {
 }
 # Functions of other programs offered at once (ADR 0017, step 5). Small local
 # models choose worse among many functions; measure on gloxi-bench before raising.
-MAX_PROGRAM_FUNCTIONS = 8
+# 5, not 8: each function is ~107 tokens that a processor without a GPU reads at
+# ~21 tokens a second, and the set changes with the message (KLX, 21.12.2026,
+# Qwen3 4B: request 1896 -> 1601 tokens, re-read 401 -> 349 per request, bench
+# score within noise; pick hit rate 835 -> 828 of 840).
+MAX_PROGRAM_FUNCTIONS = 5
 # What the program says about an operation, as much as goes to the model.
 MAX_PROGRAM_SAID = 400
 # Function names: what llama-server and OpenAI-style APIs accept.
@@ -121,7 +125,7 @@ ERROR_NOTE = (
 # reads all of them before each answer (about 16 tokens a second on a slow
 # processor): keep them short. The prompt says the rest once (``prompt()``).
 _PATH = {"type": "string", "description": "Absolute path"}
-_REASON = {"type": "string", "description": "Why, in one short sentence in the user's language"}
+_REASON = {"type": "string", "description": "Why, short, in the user's language"}
 
 
 @dataclass(frozen=True)
