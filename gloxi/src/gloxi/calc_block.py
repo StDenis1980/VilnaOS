@@ -139,6 +139,17 @@ def block(answer: str, computations: list[Computation], lang: str = "en") -> str
     return "\n\n" + "\n".join(lines)
 
 
+def direct_answer(computations: list[Computation], lang: str = "en") -> str:
+    """The whole answer after one ``calculate`` call, in fixed words, with no second model round.
+
+    The model has said nothing before the call, so there is no text to check against: the
+    line is the program's expression and number, as in ``quick_answer``.
+    """
+    if len(computations) != 1:
+        return ""
+    return block("", computations, lang).lstrip("\n").split("\n")[0]
+
+
 # A message that is only arithmetic: digits, operators, brackets, a trailing "=" or "?".
 # A minus counts only with spaces around it, so dates (18-12-2026) and phone numbers
 # are never taken for a sum.

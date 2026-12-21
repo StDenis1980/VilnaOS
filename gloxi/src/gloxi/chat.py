@@ -682,6 +682,24 @@ class Conversation:
                 request.append(
                     {"role": "tool", "tool_call_id": call.id, "content": outcome.for_model}
                 )
+            if (
+                round_ == 0
+                and not said
+                and not parts
+                and len(calls) == 1
+                and calls[0].name == "calculate"
+                and len(computed) == 1
+                and not (refused or said_no or owed)
+            ):
+                # A lone calculate: the model's second round only repeats the number, and
+                # costs as long as the first (≈4 s on the laptop, 2026-12-20). The answer is
+                # the program's line.
+                told = calc_block.direct_answer(computed, mail_flow.language(text))
+                if told:
+                    computed.clear()
+                    parts.append(told)
+                    yield told
+                    break
             if not_sent is not None:
                 # After a send Sandro did not run, the models passed Gloxi's
                 # note on to the person, offered to try again, or answered in
