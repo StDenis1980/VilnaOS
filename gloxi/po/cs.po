@@ -408,6 +408,22 @@ msgstr "Vaše poznámka:"
 msgid "Your question:"
 msgstr "Vaše otázka:"
 
+#: src/gloxi/chat.py
+msgid "Calculating…"
+msgstr "Počítám…"
+
+#: src/gloxi/chat.py
+msgid "Counting the dates…"
+msgstr "Počítám data…"
+
+#: src/gloxi/chat.py
+msgid "Looking at your files…"
+msgstr "Dívám se na tvoje soubory…"
+
+#: src/gloxi/chat.py
+msgid "Working on it…"
+msgstr "Pracuji na tom…"
+
 #: src/gloxi/check.py
 msgid "Could not read the memory size; the local model may still work."
 msgstr "Velikost paměti se nepodařilo zjistit; místní model možná přesto poběží."

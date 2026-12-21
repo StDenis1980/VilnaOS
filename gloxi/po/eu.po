@@ -409,6 +409,22 @@ msgstr "Zure oharra:"
 msgid "Your question:"
 msgstr "Zure galdera:"
 
+#: src/gloxi/chat.py
+msgid "Calculating…"
+msgstr "Kalkulatzen…"
+
+#: src/gloxi/chat.py
+msgid "Counting the dates…"
+msgstr "Datak kalkulatzen…"
+
+#: src/gloxi/chat.py
+msgid "Looking at your files…"
+msgstr "Zure fitxategiak begiratzen…"
+
+#: src/gloxi/chat.py
+msgid "Working on it…"
+msgstr "Horretan ari naiz…"
+
 #: src/gloxi/check.py
 msgid "Could not read the memory size; the local model may still work."
 msgstr "Ezin izan da memoriaren tamaina irakurri; baliteke tokiko ereduak hala ere funtzionatzea."

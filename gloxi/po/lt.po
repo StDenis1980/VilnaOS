@@ -408,6 +408,22 @@ msgstr "Jūsų pastaba:"
 msgid "Your question:"
 msgstr "Jūsų klausimas:"
 
+#: src/gloxi/chat.py
+msgid "Calculating…"
+msgstr "Skaičiuoju…"
+
+#: src/gloxi/chat.py
+msgid "Counting the dates…"
+msgstr "Skaičiuoju datas…"
+
+#: src/gloxi/chat.py
+msgid "Looking at your files…"
+msgstr "Žiūriu į tavo failus…"
+
+#: src/gloxi/chat.py
+msgid "Working on it…"
+msgstr "Dirbu prie to…"
+
 #: src/gloxi/check.py
 msgid "Could not read the memory size; the local model may still work."
 msgstr "Nepavyko nuskaityti atminties dydžio; vietinis modelis vis tiek gali veikti."

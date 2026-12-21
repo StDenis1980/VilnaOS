@@ -403,6 +403,22 @@ msgstr ""
 msgid "Your question:"
 msgstr ""
 
+#: src/gloxi/chat.py
+msgid "Calculating…"
+msgstr ""
+
+#: src/gloxi/chat.py
+msgid "Counting the dates…"
+msgstr ""
+
+#: src/gloxi/chat.py
+msgid "Looking at your files…"
+msgstr ""
+
+#: src/gloxi/chat.py
+msgid "Working on it…"
+msgstr ""
+
 #: src/gloxi/check.py
 msgid "Could not read the memory size; the local model may still work."
 msgstr ""
