@@ -15,20 +15,26 @@ use vilna_reports_protocol::{Crash, CrashWire, Invalid, MAX_FRAMES};
 
 use crate::coredump::Device;
 
-/// What this log says: `panic`, `oops`, `bug` or `hung-task`, if any.
-fn failure(text: &str) -> Option<&'static str> {
-    let has = |needle: &str| text.lines().any(|l| l.contains(needle));
-    if has("Kernel panic - not syncing") {
-        Some("panic")
-    } else if has("Oops:") || has("Oops ") && has("SMP") {
-        Some("oops")
-    } else if has("BUG:") {
-        Some("bug")
-    } else if has("blocked for more than") {
-        Some("hung-task")
-    } else {
-        None
+/// What this log says: `panic`, `oops`, `bug` or `hung-task`, if any, and the
+/// line where the (first) failure is, so the call trace after it is the one
+/// read, not that of an earlier harmless warning.
+fn failure(text: &str) -> Option<(&'static str, usize)> {
+    let first = |pred: &dyn Fn(&str) -> bool| text.lines().position(pred);
+    if let Some(i) = first(&|l| l.contains("Kernel panic - not syncing")) {
+        // The oops or BUG that led to the panic stands before it and has the trace.
+        let before = text
+            .lines()
+            .take(i)
+            .position(|l| l.contains("Oops:") || l.contains("BUG:"));
+        return Some(("panic", before.unwrap_or(i)));
     }
+    if let Some(i) = first(&|l| l.contains("Oops:")) {
+        return Some(("oops", i));
+    }
+    if let Some(i) = first(&|l| l.contains("BUG:")) {
+        return Some(("bug", i));
+    }
+    first(&|l| l.contains("blocked for more than")).map(|i| ("hung-task", i))
 }
 
 /// `6.12.0-1-default` from `... Not tainted 6.12.0-1-default #1 ...` or
@@ -52,10 +58,17 @@ fn version(text: &str) -> Option<String> {
 
 /// Frames of the first call trace: ` func+0x1a/0x90 [module]`. A line with
 /// ` ? ` is a guess of the unwinder and is skipped.
-fn frames(text: &str) -> Vec<Value> {
+fn frames(text: &str, from_line: usize) -> Vec<Value> {
     let mut out = Vec::new();
     let mut in_trace = false;
-    for line in text.lines() {
+    // The trace after the failure; a log whose trace came before the marker
+    // line (some kernels print it first) is read from its start.
+    let after = text
+        .lines()
+        .skip(from_line)
+        .any(|l| l.contains("Call Trace:") || l.contains("Call trace:"));
+    let skip = if after { from_line } else { 0 };
+    for line in text.lines().skip(skip) {
         if line.contains("Call Trace:") || line.contains("Call trace:") {
             if !out.is_empty() {
                 break;
@@ -114,7 +127,7 @@ fn frames(text: &str) -> Vec<Value> {
 /// rules as on the server. `Ok(None)`: the log holds no failure of the kinds
 /// above.
 pub fn report(text: &str, device: &Device, id: &str) -> Result<Option<Crash>, Invalid> {
-    let Some(reason) = failure(text) else {
+    let Some((reason, at)) = failure(text) else {
         return Ok(None);
     };
     let wire = json!({
@@ -124,7 +137,7 @@ pub fn report(text: &str, device: &Device, id: &str) -> Result<Option<Crash>, In
         "image": device.image,
         "kind": "kernel",
         "reason": reason,
-        "frames": frames(text),
+        "frames": frames(text, at),
         "locale": device.locale,
         "arch": device.arch,
         "memory_gb": device.memory_gb,
@@ -172,6 +185,26 @@ Oops#1 Part1
             assert!(!wire.contains(secret), "{secret}");
         }
         assert!(c.title().starts_with("linux: kernel panic"));
+    }
+
+    #[test]
+    fn the_trace_of_the_failure_is_read_not_that_of_an_earlier_warning() {
+        let log = "\
+<4>[ 10.0][ T5] WARNING: CPU: 1 PID: 5 at foo.c:12 foo+0x1/0x2
+<4>[ 10.0][ T5] Call Trace:
+<4>[ 10.0][ T5]  harmless_warn_fn+0x1/0x2
+<4>[ 10.0][ T5] </TASK>
+<0>[ 64.8][ T2136] Kernel panic - not syncing: sysrq triggered crash
+<4>[ 64.9][ T2136] CPU: 2 UID: 0 PID: 2136 Comm: bash Not tainted 7.3.4-1-default #1
+<4>[ 65.0][ T2136] Call Trace:
+<4>[ 65.0][ T2136]  <TASK>
+<4>[ 65.0][ T2136]  dump_stack_lvl+0x5b/0x80
+<4>[ 65.0][ T2136]  vpanic+0x127/0x330
+";
+        let c = report(log, &Device::default(), ID).unwrap().unwrap();
+        let names: Vec<_> = c.frames.iter().filter_map(|f| f.function.clone()).collect();
+        assert_eq!(names, ["dump_stack_lvl", "vpanic"]);
+        assert_eq!(c.version.as_deref(), Some("7.3.4-1-default"));
     }
 
     #[test]

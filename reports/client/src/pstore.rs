@@ -39,54 +39,100 @@ fn read_seen(path: &Path) -> BTreeSet<String> {
         .unwrap_or_default()
 }
 
-/// A saved-log folder name is a boot time or id: letters, digits, `-`, `_`.
+/// A folder or file name of the archive: letters, digits, `-`, `_`, `.`.
 fn plain_name(name: &str) -> bool {
     !name.is_empty()
         && name.len() <= 64
+        && !name.starts_with('.')
         && name
             .bytes()
-            .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.'))
 }
 
-/// Send each new `<dir>/<name>/dmesg.txt` with `send`, newest folders first
-/// (at most `MAX_LOGS`), and remember the names in `seen_file`. A log that
-/// `send` refuses is not remembered, so the next boot tries again. Returns
-/// how many were sent.
+/// The saved kernel logs under `dir`, as (name for the list, path). The
+/// archive of `systemd-pstore` has more than one shape: `<id>/dmesg.txt`,
+/// `<id>/<number>/dmesg.txt` (EFI) and flat `dmesg-ramoops-0` (ramoops).
+fn logs(dir: &Path) -> std::io::Result<Vec<(String, std::path::PathBuf)>> {
+    let mut out = Vec::new();
+    for entry in fs::read_dir(dir)?.flatten() {
+        let Ok(name) = entry.file_name().into_string() else {
+            continue;
+        };
+        if !plain_name(&name) {
+            continue;
+        }
+        let Ok(kind) = entry.file_type() else {
+            continue;
+        };
+        if kind.is_file() && name.starts_with("dmesg") {
+            out.push((name, entry.path()));
+        } else if kind.is_dir() {
+            let direct = entry.path().join("dmesg.txt");
+            if direct.is_file() {
+                out.push((format!("{name}/dmesg.txt"), direct));
+            }
+            let Ok(inner) = fs::read_dir(entry.path()) else {
+                continue;
+            };
+            for sub in inner.flatten() {
+                let Ok(sub_name) = sub.file_name().into_string() else {
+                    continue;
+                };
+                let file = sub.path().join("dmesg.txt");
+                if plain_name(&sub_name)
+                    && sub.file_type().is_ok_and(|t| t.is_dir())
+                    && file.is_file()
+                {
+                    out.push((format!("{name}/{sub_name}/dmesg.txt"), file));
+                }
+            }
+        }
+    }
+    Ok(out)
+}
+
+/// FNV-1a: the same on every run and every Rust version, unlike `DefaultHasher`.
+fn fnv(text: &str) -> u64 {
+    text.bytes().fold(0xcbf2_9ce4_8422_2325, |h, b| {
+        (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3)
+    })
+}
+
+/// Send each new saved log with `send` (at most `MAX_LOGS`, newest names
+/// first) and remember it in `seen_file`. The key is the name plus the hash of
+/// what was sent: `dmesg-ramoops-0` is overwritten by the next panic, and the
+/// new content is a new log. A log that `send` refuses is not remembered, so
+/// the next boot tries again. Returns how many were sent.
 pub fn scan(
     dir: &Path,
     seen_file: &Path,
     mut send: impl FnMut(&str) -> Result<(), String>,
 ) -> Result<usize, String> {
-    let entries = match fs::read_dir(dir) {
-        Ok(e) => e,
+    let mut found = match logs(dir) {
+        Ok(f) => f,
         // No folder: nothing was ever saved.
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(0),
         Err(e) => return Err(format!("{}: {e}", dir.display())),
     };
-    let mut names: Vec<String> = entries
-        .flatten()
-        .filter(|e| e.file_type().is_ok_and(|t| t.is_dir()))
-        .filter_map(|e| e.file_name().into_string().ok())
-        .filter(|n| plain_name(n))
-        .collect();
-    names.sort();
-    names.reverse();
-    names.truncate(MAX_LOGS);
+    found.sort();
+    found.reverse();
+    found.truncate(MAX_LOGS);
     let mut seen = read_seen(seen_file);
     let mut sent = 0;
-    for name in names {
-        if seen.contains(&name) {
+    for (name, path) in found {
+        let Ok(text) = tail(&path) else {
+            continue;
+        };
+        let key = format!("{name}|{:016x}", fnv(&text));
+        if seen.contains(&key) {
             continue;
         }
-        let Ok(text) = tail(&dir.join(&name).join("dmesg.txt")) else {
-            continue; // no dmesg in this folder (another kind of record)
-        };
         send(&text)?;
-        seen.insert(name);
+        seen.insert(key);
         sent += 1;
     }
     if sent > 0 {
-        // Names of the last runs only: the folder is bounded, so is this.
+        // The last runs only: the archive is bounded, so is this.
         let keep: Vec<&String> = seen.iter().rev().take(MAX_LOGS * 5).collect();
         let text = keep
             .iter()
@@ -146,7 +192,9 @@ mod tests {
         let root = dir();
         let big = format!("{}END", "x".repeat(300_000));
         log(&root, "2", &big);
-        log(&root, "../evil name", "nope");
+        let evil = root.join("evil name");
+        fs::create_dir_all(&evil).unwrap();
+        fs::write(evil.join("dmesg.txt"), "nope").unwrap();
         let mut lens = Vec::new();
         scan(&root, &root.join("seen"), |t| {
             lens.push((t.len(), t.ends_with("END")));
@@ -154,6 +202,37 @@ mod tests {
         })
         .unwrap();
         assert_eq!(lens, [(TAIL_BYTES as usize, true)]);
+    }
+
+    #[test]
+    fn every_archive_shape_is_found_and_an_overwritten_file_counts_as_new() {
+        let root = dir();
+        log(&root, "boot1", "Kernel panic - not syncing: a"); // <id>/dmesg.txt
+        let efi = root.join("boot2/168");
+        fs::create_dir_all(&efi).unwrap();
+        fs::write(efi.join("dmesg.txt"), "Kernel panic - not syncing: b").unwrap();
+        fs::write(
+            root.join("dmesg-ramoops-0"),
+            "Kernel panic - not syncing: c",
+        )
+        .unwrap();
+        fs::write(root.join("console-ramoops-0"), "not a dmesg").unwrap();
+        let seen = root.join("seen");
+        let mut got = Vec::new();
+        let n = scan(&root, &seen, |t| {
+            got.push(t.to_owned());
+            Ok(())
+        })
+        .unwrap();
+        assert_eq!(n, 3, "{got:?}");
+        assert_eq!(scan(&root, &seen, |_| Ok(())).unwrap(), 0);
+        // The next panic overwrites the same file name.
+        fs::write(
+            root.join("dmesg-ramoops-0"),
+            "Kernel panic - not syncing: d",
+        )
+        .unwrap();
+        assert_eq!(scan(&root, &seen, |_| Ok(())).unwrap(), 1);
     }
 
     #[test]
