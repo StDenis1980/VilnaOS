@@ -5,8 +5,11 @@
 // GNOME imports, so that node can test it). Mockups
 // design/desktop/2026-12-07-data-pohoda-pleier/ (Denys, 7.12.2026):
 // - date:     «Big date»: the day of the month huge and see-through at the
-//             top left, the month over it, the weekday under the month
-//             (horizontal), then the time, the weather and the player;
+//             at the left, a little above the middle, the month over it,
+//             the weekday along the left edge
+//             (written upright, along the left edge, as in the mock-up),
+//             then the time, the weather (icon, big temperature, words,
+//             the day's range) and the player, all sized to the screen;
 // - time:     «Time at the bottom»: the time huge and see-through at the
 //             bottom left, the weekday and date and the weather under it,
 //             then the player;
@@ -33,7 +36,29 @@ export function facePlacement(style, monitor, height) {
     const x = monitor.x + MARGIN;
     if (faceName(style) === 'time')
         return {x, y: monitor.y + monitor.height - LOGO_CLEARANCE - height};
+    // The big date stands at the left, a little above the middle (mock-up A).
+    if (faceName(style) === 'date') {
+        const y = Math.round((monitor.height - height) / 2 - monitor.height * 0.03);
+        return {x, y: monitor.y + Math.max(MARGIN, y)};
+    }
     return {x, y: monitor.y + MARGIN};
+}
+
+// The sizes of the big date are drawn for a 1080 px high screen and grow or
+// shrink with the monitor, as the wallpaper does.
+export const DATE_SIZES = {number: 500, month: 72, weekday: 22, time: 52, icon: 56, temp: 56, kind: 22, range: 20, track: 16};
+export const SCALE_BASE = 1080;
+
+export function faceScale(monitorHeight) {
+    const s = Number(monitorHeight) / SCALE_BASE;
+    return Number.isFinite(s) ? Math.round(Math.min(2.5, Math.max(0.6, s)) * 1000) / 1000 : 1;
+}
+
+// «↑17° ↓10°» for a second line of the weather, or null when unknown.
+export function rangeLine(weather) {
+    if (!weather || !Number.isFinite(weather.high) || !Number.isFinite(weather.low))
+        return null;
+    return `↑${weather.high}° ↓${weather.low}°`;
 }
 
 // 7 -> '07'.

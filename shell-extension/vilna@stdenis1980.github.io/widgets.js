@@ -797,7 +797,7 @@ export class Widgets {
     _showWeather(place, forecast, why = '') {
         const t = this._text;
         const scene = place ? weatherScene(forecast) : null;
-        this._weatherNow = scene ? {temp: forecast.temp, kind: t.kinds[scene.index], high: forecast.high, low: forecast.low} : null;
+        this._weatherNow = scene ? {temp: forecast.temp, kind: t.kinds[scene.index], high: forecast.high, low: forecast.low, icon: scene.icon} : null;
         this._face?.setWeather(this._weatherNow);
         this._syncMessage();
         this._syncStrip();

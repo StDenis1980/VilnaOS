@@ -21,7 +21,7 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {
-    barHeights, dayNumber, faceName, facePlacement, pickPlayer, trackLine, trackOf, weatherLine,
+    DATE_SIZES, barHeights, dayNumber, faceName, facePlacement, faceScale, pickPlayer, rangeLine, trackLine, trackOf, weatherLine,
 } from './lib/wallpaperFace.js';
 import {verticalBox} from './vbox.js';
 
@@ -136,11 +136,25 @@ export class WallpaperFace {
         if (style === 'date') {
             const head = new St.Widget({layout_manager: new Clutter.BinLayout()});
             head.add_child(make('number', 'vilna-face-number', {x_align: Clutter.ActorAlign.START}));
+            // The weekday stands upright along the left edge (mock-up A).
+            head.add_child(make('weekday', 'vilna-face-weekday', {x_align: Clutter.ActorAlign.START,
+                y_align: Clutter.ActorAlign.CENTER}));
             const names = verticalBox({x_align: Clutter.ActorAlign.START, y_align: Clutter.ActorAlign.CENTER,
                 style_class: 'vilna-face-names'});
+            this._names = names;
             names.add_child(make('month', 'vilna-face-month'));
-            names.add_child(make('weekday', 'vilna-face-weekday'));
             names.add_child(make('time', 'vilna-face-time'));
+            // The weather: the icon and the big temperature, then words and the range.
+            const weather = verticalBox({style_class: 'vilna-face-weatherbox'});
+            const row = new St.BoxLayout({style_class: 'vilna-face-weatherrow'});
+            L.icon = new St.Icon({icon_name: 'weather-overcast-symbolic', style_class: 'vilna-face-weathericon'});
+            row.add_child(L.icon);
+            row.add_child(make('temp', 'vilna-face-temp'));
+            weather.add_child(row);
+            weather.add_child(make('kind', 'vilna-face-kind'));
+            weather.add_child(make('range', 'vilna-face-range'));
+            L.weather = weather;
+            names.add_child(weather);
             head.add_child(names);
             this._root.add_child(head);
         } else if (style === 'time') {
@@ -155,8 +169,6 @@ export class WallpaperFace {
             this._root.add_child(new St.Widget({style_class: 'vilna-face-rule'}));
             this._root.add_child(make('weather', 'vilna-face-weather vilna-face-weather-words'));
         }
-        if (style === 'date')
-            this._root.add_child(make('weather', 'vilna-face-weather'));
         // The player: the title, the bars, the buttons.
         this._playerBox = verticalBox({style_class: 'vilna-face-player'});
         this._playerBox.add_child(make('track', 'vilna-face-track'));
@@ -205,7 +217,7 @@ export class WallpaperFace {
             return;
         this._root.visible = !Main.overview.visible;
         this._playerBox.visible = this._settings.get_boolean('desktop-face-player') && Boolean(this._player);
-        if (this._labels.weather)
+        if (this._labels.weather && !this._labels.temp)
             this._labels.weather.visible = this._settings.get_boolean('desktop-face-weather');
         this._place();
     }
@@ -214,10 +226,39 @@ export class WallpaperFace {
         const monitor = Main.layoutManager.primaryMonitor;
         if (!monitor || !this._root)
             return;
+        this._applyScale(monitor);
         const {x, y} = facePlacement(this._style, monitor, this._root.height);
         this._root.set_position(Math.round(x), Math.round(y));
         // New monitors bring new wallpapers; stay above them.
         this._root.get_parent()?.set_child_above_sibling(this._root, null);
+    }
+
+    // The big date is sized to the screen (DATE_SIZES are for 1080 px).
+    _applyScale(monitor) {
+        const L = this._labels;
+        if (this._style !== 'date' || !L?.number)
+            return;
+        const scale = faceScale(monitor.height);
+        if (scale !== this._scale) {
+            this._scale = scale;
+            const px = key => Math.round(DATE_SIZES[key] * scale);
+            L.number.set_style(`font-size: ${px('number')}px; letter-spacing: ${-Math.round(8 * scale)}px;`);
+            L.month.set_style(`font-size: ${px('month')}px;`);
+            L.weekday.set_style(`font-size: ${px('weekday')}px; letter-spacing: ${Math.round(6 * scale)}px;`);
+            L.time.set_style(`font-size: ${px('time')}px;`);
+            L.temp.set_style(`font-size: ${px('temp')}px;`);
+            L.kind.set_style(`font-size: ${px('kind')}px;`);
+            L.range.set_style(`font-size: ${px('range')}px;`);
+            L.icon.set_icon_size(px('icon'));
+            L.track.set_style(`font-size: ${px('track')}px;`);
+            this._names.set_style(`padding: 0 0 0 ${Math.round(DATE_SIZES.weekday * scale * 2.4)}px;`);
+        }
+        // The upright weekday: turned a quarter, and moved so that its
+        // turned box starts at the left edge.
+        const wd = L.weekday;
+        wd.set_pivot_point(0.5, 0.5);
+        wd.rotation_angle_z = -90;
+        wd.translation_x = -Math.round((wd.width - wd.height) / 2);
     }
 
     // "%B" is the form the locale uses after a day number (the genitive in
@@ -249,8 +290,17 @@ export class WallpaperFace {
             const day = weekday.charAt(0).toLocaleUpperCase() + weekday.slice(1);
             L.sentence.text = `${day},\n${now.get_day_of_month()} ${this._month(now, true)}`;
         }
-        if (L.weather)
+        if (L.temp) {
+            const w = this._weather;
+            L.temp.text = w && Number.isFinite(w.temp) ? `${w.temp}°` : '';
+            L.kind.text = w?.kind ?? '';
+            L.range.text = rangeLine(w) ?? '';
+            if (w?.icon)
+                L.icon.icon_name = w.icon;
+            L.weather.visible = Boolean(w) && this._settings.get_boolean('desktop-face-weather');
+        } else if (L.weather) {
             L.weather.text = weatherLine(this._weather, {range: this._style === 'sentence'}) ?? '';
+        }
         if (L.track)
             L.track.text = trackLine(this._player) ?? '';
         if (L.toggle) {
