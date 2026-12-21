@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from collections.abc import Callable
 from typing import Any, TextIO
@@ -25,7 +26,7 @@ from vilna_mcp_weather.client import (
     Transport,
     WeatherError,
 )
-from vilna_mcp_weather.geocode import Geocoder
+from vilna_mcp_weather.geocode import FLAG_ENV, Geocoder, geocode_enabled
 
 PROTOCOL_VERSIONS = ("2025-06-18", "2025-03-26", "2024-11-05")
 
@@ -239,10 +240,12 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = p.parse_args(argv)
     try:
-        # A place name is turned into coordinates by the geocoder, which stays off until
-        # GLOXI_WEATHER_GEOCODE is on (the name is sent to geocoding-api.open-meteo.com).
+        # A place name is turned into coordinates by the geocoder (the name is sent to
+        # geocoding-api.open-meteo.com). On unless GLOXI_WEATHER_GEOCODE is set to off.
         options = {"timeout": args.timeout} if args.timeout is not None else {}
-        client = Client(resolver=Geocoder(**options), **options)
+        raw = os.environ.get(FLAG_ENV)
+        on = True if raw is None or not raw.strip() else geocode_enabled()
+        client = Client(resolver=Geocoder(enabled=on, **options), **options)
     except WeatherError as e:
         print(f"vilna-mcp-weather: {e}", file=sys.stderr)
         return 2
