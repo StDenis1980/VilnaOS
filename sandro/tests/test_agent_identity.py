@@ -59,6 +59,8 @@ def test_the_package_makes_the_agent_isolated():
     assert "#!%{_bindir}/python3 -I" in spec
     assert "%posttrans selinux" in spec
     assert "restorecon %{_bindir}/sandro-agent" in spec
+    # restorecon does nothing inside a transactional-update snapshot.
+    assert "sandro_agent_exec_t" in spec.split("%posttrans selinux")[1]
 
 
 @pytest.mark.skipif(shutil.which("secilc") is None, reason="secilc is not installed")

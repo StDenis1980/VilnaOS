@@ -248,10 +248,26 @@ cargo test --manifest-path rs/Cargo.toml --release --offline --locked
 %posttrans selinux
 # The module labels /usr/bin/sandro-agent (sandro_agent_exec_t). After the whole
 # transaction, so the file is there whatever the order of sandro-agent and this
-# package (KLX 21.12.2026: the file stayed bin_t). Not fatal.
+# package. In a transactional-update snapshot SELinux is not active and
+# restorecon does nothing (KLX 21.12.2026: the file stayed bin_t, the agent was
+# refused), so the label is also written to the file directly when restorecon
+# did not set it; that is what the file context in the module says. Not fatal.
 if [ -x %{_sbindir}/restorecon ]; then
   %{_sbindir}/restorecon %{_bindir}/sandro-agent 2>/dev/null || :
 fi
+python3 - <<'PY' || :
+import os
+path, label = "/usr/bin/sandro-agent", b"system_u:object_r:sandro_agent_exec_t:s0\0"
+try:
+    try:
+        now = os.getxattr(path, "security.selinux").split(b":")[2:3]
+    except OSError:
+        now = []
+    if now != [b"sandro_agent_exec_t"]:
+        os.setxattr(path, "security.selinux", label)
+except OSError:
+    pass
+PY
 
 %postun selinux
 if [ $1 -eq 0 ]; then
