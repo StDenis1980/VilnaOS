@@ -566,6 +566,7 @@ def build_controller(view: EventView, owner_uid: int | None = None):
         help_mode=settings.chat_help,
         language_hint=settings.chat_language_hint,
         morning_digest=settings.tools_morning_digest,
+        two_stage_pick=settings.tools_two_stage_pick,
         why_flow=settings.tools_why_flow,
         memory=memory_store.from_settings(settings),
         recipes=settings.tools_recipes,

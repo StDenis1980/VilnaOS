@@ -1591,6 +1591,7 @@ class GloxiApp(Adw.Application):
             language_hint=settings.chat_language_hint,
             remember_refusals=settings.chat_remember_refusals,
             morning_digest=settings.tools_morning_digest,
+            two_stage_pick=settings.tools_two_stage_pick,
             why_flow=settings.tools_why_flow,
             memory=memory_store.from_settings(settings),
             recipes=settings.tools_recipes,

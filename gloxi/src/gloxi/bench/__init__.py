@@ -114,6 +114,12 @@ def chat_options(env: dict[str, str] | None = None) -> dict[str, str]:
     }
 
 
+def two_stage_pick(env: dict[str, str] | None = None) -> bool:
+    """[tools] two_stage_pick for a run: GLOXI_TWO_STAGE_PICK (1, true, yes, on)."""
+    env = os.environ if env is None else env
+    return env.get("GLOXI_TWO_STAGE_PICK", "").strip().lower() in ("1", "true", "yes", "on")
+
+
 def recipes_enabled(env: dict[str, str] | None = None) -> bool:
     """``GLOXI_RECIPES`` for a run, as ``[tools] recipes`` for a person (off unless set)."""
     env = os.environ if env is None else env

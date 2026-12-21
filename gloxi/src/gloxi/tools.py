@@ -575,18 +575,7 @@ class FileTools:
                 }
             )
         for p in self.programs(query):
-            out.append(
-                {
-                    "type": "function",
-                    "function": {
-                        "name": p.function,
-                        # [tools] compact: shorter text for the model; the picker
-                        # still ranks with p.description (gloxi.compact, D115).
-                        "description": compact.describe(p.tool, p.name, p.description),
-                        "parameters": p.parameters,
-                    },
-                }
-            )
+            out.append(self.program_definition(p))
         if self.own:
             # Always offered, and last: the local model caches the start of the request, and
             # functions that came and went with the message made it read the system prompt
@@ -596,6 +585,50 @@ class FileTools:
 
             out.extend(own_definitions())
         return out
+
+    @staticmethod
+    def program_definition(p: ProgramOperation) -> dict:
+        """One program function as the model sees it."""
+        return {
+            "type": "function",
+            "function": {
+                "name": p.function,
+                # [tools] compact: shorter text for the model; the picker
+                # still ranks with p.description (gloxi.compact, D115).
+                "description": compact.describe(p.tool, p.name, p.description),
+                "parameters": p.parameters,
+            },
+        }
+
+    def program_function_names(self) -> set[str]:
+        """The names of the program functions (other programs' operations), offered or not."""
+        self.offered()
+        return set(self._programs)
+
+    def siblings(self, op: ProgramOperation, limit: int = 2) -> list[ProgramOperation]:
+        """Other offered operations of the same program, in the program's own order."""
+        self.offered()
+        same = [o for o in self._programs.values() if o.tool == op.tool and o != op]
+        return same[: max(0, limit)]
+
+    def shortlist(self, query: str, limit: int = 4) -> list[ProgramOperation]:
+        """The program operations that fit ``query`` best, best first (gloxi.twostage).
+
+        Only operations the message gives a reason for (a word stem or an
+        example phrase), ranked like the picker ranks them; it does not touch
+        the set ``programs`` keeps for the model's cache.
+        """
+        from gloxi import toolpick
+
+        self.offered()
+        ops = self._programs
+        if not query or not ops:
+            return []
+        ranked = toolpick.scores(ops, query)
+        support = toolpick.support_hits(ops, query)
+        names = [n for n, score in ranked.items() if score > 0 and support.get(n)]
+        names.sort(key=lambda n: (-ranked[n], list(ops).index(n)))
+        return [ops[n] for n in names[: max(1, limit)]]
 
     def programs(self, query: str | None = None) -> list[ProgramOperation]:
         """Other programs' operations to offer now, at most ``MAX_PROGRAM_FUNCTIONS``.
