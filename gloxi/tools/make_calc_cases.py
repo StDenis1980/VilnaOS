@@ -223,6 +223,181 @@ FN_CASES: list[tuple[str, str, dict[str, str]]] = [
 ]  # fmt: skip
 
 
+PCT_CASES: list[tuple[str, str, dict[str, str]]] = [
+    ("up", "250 * (1 + 18%)", {
+        "uk": "Збільш 250 на 18%.",
+        "en": "Increase 250 by 18%.",
+        "es": "Aumenta 250 en un 18%.",
+        "pl": "Zwiększ 250 o 18%.",
+        "de": "Erhöhe 250 um 18%.",
+        "fr": "Augmente 250 de 18 %.",
+        "it": "Aumenta 250 del 18%.",
+        "ro": "Mărește 250 cu 18%.",
+        "cs": "Zvyš 250 o 18 %.",
+        "lt": "Padidink 250 18%.",
+    }),
+    ("down", "250 * (1 - 18%)", {
+        "uk": "Зменш 250 на 18%.",
+        "en": "Decrease 250 by 18%.",
+        "es": "Disminuye 250 en un 18%.",
+        "pl": "Zmniejsz 250 o 18%.",
+        "de": "Verringere 250 um 18%.",
+        "fr": "Diminue 250 de 18 %.",
+        "it": "Diminuisci 250 del 18%.",
+        "ro": "Micșorează 250 cu 18%.",
+        "cs": "Sniž 250 o 18 %.",
+        "lt": "Sumažink 250 18%.",
+    }),
+    ("share", "45 / 180 * 100", {
+        "uk": "Скільки відсотків становить 45 від 180?",
+        "en": "What percent is 45 of 180?",
+        "es": "¿Qué porcentaje es 45 de 180?",
+        "pl": "Ile procent stanowi 45 z 180?",
+        "de": "Wie viel Prozent sind 45 von 180?",
+        "fr": "Quel pourcentage représente 45 sur 180 ?",
+        "it": "Che percentuale è 45 su 180?",
+        "ro": "Câte procente reprezintă 45 din 180?",
+        "cs": "Kolik procent je 45 ze 180?",
+        "lt": "Kiek procentų yra 45 iš 180?",
+    }),
+]  # fmt: skip
+
+
+STORY_CASES: list[tuple[str, str, dict[str, str]]] = [
+    ("down", "1200 * (1 - 23%)", {
+        "uk": "Куртка коштувала 1200 грн, її уцінили на 23%. Скільки вона коштує тепер?",
+        "en": "A jacket cost 1200 and was marked down by 23%. How much does it cost now?",
+        "es": "Un abrigo costaba 1200 y lo rebajaron un 23%. ¿Cuánto cuesta ahora?",
+        "pl": "Kurtka kosztowała 1200 zł i ją przeceniono o 23%. Ile kosztuje teraz?",
+        "de": "Eine Jacke kostete 1200 Euro und wurde um 23% reduziert. Wie viel kostet sie jetzt?",
+        "fr": "Une veste à 1200 € a baissé de 23%. Combien coûte-t-elle maintenant ?",
+        "it": "Una giacca costava 1200 euro ed è stata scontata del 23%. Quanto costa adesso?",
+        "ro": "O geacă costa 1200 de lei și a fost ieftinită cu 23%. Cât costă acum?",
+        "cs": "Bunda stála 1200 Kč a zlevnili ji o 23%. Kolik stojí teď?",
+        "lt": "Striukė kainavo 1200 eurų ir ją atpigino 23%. Kiek ji kainuoja dabar?",
+    }),
+    ("up", "80 * (1 + 15%)", {
+        "uk": "Товар коштував 80 грн, а потім подорожчав на 15%. Скільки він коштує тепер?",
+        "en": "A ticket cost 80 and its price went up by 15%. How much is it now?",
+        "es": "Una entrada costaba 80 euros y su precio subió un 15%. ¿Cuánto cuesta ahora?",
+        "pl": "Bilet kosztował 80 zł, a potem jego cena wzrosła o 15%. Ile kosztuje teraz?",
+        "de": "Ein Ticket kostete 80 Euro, dann stieg der Preis um 15%. Wie viel kostet es jetzt?",
+        "fr": "Un billet à 80 € a augmenté de 15%. Combien coûte-t-il maintenant ?",
+        "it": "Un biglietto costava 80 euro, poi il prezzo è salito del 15%. Quanto costa adesso?",
+        "ro": "Un bilet costa 80 de lei, apoi prețul a crescut cu 15%. Cât costă acum?",
+        "cs": "Lístek stál 80 Kč a pak jeho cena vzrostla o 15%. Kolik stojí teď?",
+        "lt": "Bilietas kainavo 80 eurų, paskui jo kaina pakilo 15%. Kiek jis kainuoja dabar?",
+    }),
+    ("save", "23% of 1200", {
+        "uk": "Знижка 23% на куртку за 1200 грн. Скільки я заощаджу?",
+        "en": "A jacket costs 1200 and has a 23% discount. How much do I save?",
+        "es": "Un abrigo cuesta 1200 euros y tiene un 23% de descuento. ¿Cuánto ahorro?",
+        "pl": "Kurtka kosztuje 1200 zł i ma 23% zniżki. Ile oszczędzę?",
+        "de": "Eine Jacke kostet 1200 Euro und hat 23% Rabatt. Wie viel spare ich?",
+        "fr": "Une veste coûte 1200 euros avec 23% de remise. Combien est-ce que j'économise ?",
+        "it": "Una giacca costa 1200 euro con il 23% di sconto. Quanto risparmio?",
+        "ro": "O geacă costă 1200 de lei cu o reducere de 23%. Cât economisesc?",
+        "cs": "Bunda stojí 1200 Kč a je na ni sleva 23%. Kolik ušetřím?",
+        "lt": "Striukė kainuoja 1200 eurų, nuolaida 23%. Kiek sutaupysiu?",
+    }),
+    ("tip", "64 * (1 + 15%)", {
+        "uk": "Рахунок у кафе 64 євро, чайові 15%. Скільки всього треба заплатити?",
+        "en": "The restaurant bill is 64 euros and the tip is 15%. What is the total?",
+        "es": "La cuenta es de 64 euros y la propina es del 15%. ¿Cuánto es el total?",
+        "pl": "Rachunek wynosi 64 zł, a napiwek 15%. Ile to razem?",
+        "de": "Die Rechnung beträgt 64 Euro, das Trinkgeld 15%. Wie viel ist es insgesamt?",
+        "fr": "L'addition est de 64 euros et le pourboire de 15%. Combien cela fait-il au total ?",
+        "it": "Il conto è di 64 euro e la mancia è del 15%. Quanto fa in totale?",
+        "ro": "Nota de plată este 64 de lei, bacșișul 15%. Cât face în total?",
+        "cs": "Účet je 64 Kč a spropitné 15%. Kolik to je celkem?",
+        "lt": "Sąskaita 64 eurai, arbatpinigiai 15%. Kiek iš viso reikia sumokėti?",
+    }),
+]  # fmt: skip
+
+
+WORDS_CASES: list[tuple[str, str, dict[str, str]]] = [
+    ("tens", "25 * 4", {
+        "uk": "Скільки буде двадцять п'ять помножити на чотири?",
+        "en": "What is twenty-five times four?",
+        "es": "¿Cuánto es veinticinco multiplicado por cuatro?",
+        "pl": "Ile to jest dwadzieścia pięć razy cztery?",
+        "de": "Wie viel ist fünfundzwanzig mal vier?",
+        "fr": "Combien font vingt-cinq fois quatre ?",
+        "it": "Quanto fa venticinque moltiplicato per quattro?",
+        "ro": "Cât este douăzeci și cinci înmulțit cu patru?",
+        "cs": "Kolik je dvacet pět krát čtyři?",
+        "lt": "Kiek yra dvidešimt penki padauginta iš keturi?",
+    }),
+    ("hundreds", "200 / 4", {
+        "uk": "Скільки буде двісті поділити на чотири?",
+        "en": "What is two hundred divided by four?",
+        "es": "¿Cuánto es doscientos dividido entre cuatro?",
+        "pl": "Ile to jest dwieście podzielone przez cztery?",
+        "de": "Wie viel ist zweihundert geteilt durch vier?",
+        "fr": "Combien font deux cents divisé par quatre ?",
+        "it": "Quanto fa duecento diviso per quattro?",
+        "ro": "Cât este două sute împărțit la patru?",
+        "cs": "Kolik je dvě stě děleno čtyřmi?",
+        "lt": "Kiek yra du šimtai padalinta iš keturi?",
+    }),
+    ("chain", "3 * 4 + 5", {
+        "uk": "Скільки буде 3 помножити на 4 плюс 5?",
+        "en": "What is 3 times 4 plus 5?",
+        "es": "¿Cuánto es 3 multiplicado por 4 más 5?",
+        "pl": "Ile to jest 3 razy 4 plus 5?",
+        "de": "Wie viel ist 3 mal 4 plus 5?",
+        "fr": "Combien font 3 fois 4 plus 5 ?",
+        "it": "Quanto fa 3 moltiplicato per 4 più 5?",
+        "ro": "Cât este 3 înmulțit cu 4 plus 5?",
+        "cs": "Kolik je 3 krát 4 plus 5?",
+        "lt": "Kiek yra 3 padauginta iš 4 plius 5?",
+    }),
+]  # fmt: skip
+
+
+WEEKDAY_SUNDAY = (
+    r"(?i)(?:неділ|sunday|domingo|niedziel|sonntag|dimanche|domenica|duminic|ned[eě]l|sekmadien)"
+)
+DATE_CASES: list[tuple[str, str, dict[str, str]]] = [
+    ("add", r"2027-02-01", {
+        "uk": "Яка дата буде через 45 днів після 2026-12-18? Відповідь у форматі РРРР-ММ-ДД.",
+        "en": "What is the date 45 days after 2026-12-18? Answer as YYYY-MM-DD.",
+        "es": "¿Qué fecha es 45 días después de 2026-12-18? Responde como AAAA-MM-DD.",
+        "pl": "Jaka data wypada 45 dni po 2026-12-18? Odpowiedz w formacie RRRR-MM-DD.",
+        "de": "Welches Datum ist 45 Tage nach dem 2026-12-18? Antworte als JJJJ-MM-TT.",
+        "fr": "Quelle est la date 45 jours après le 2026-12-18 ? Réponds au format AAAA-MM-JJ.",
+        "it": "Che data è 45 giorni dopo il 2026-12-18? Rispondi come AAAA-MM-GG.",
+        "ro": "Ce dată este la 45 de zile după 2026-12-18? Răspunde ca AAAA-LL-ZZ.",
+        "cs": "Jaké datum je 45 dní po 2026-12-18? Odpověz ve tvaru RRRR-MM-DD.",
+        "lt": "Kokia data yra praėjus 45 dienoms po 2026-12-18? Atsakyk formatu MMMM-MM-DD.",
+    }),
+    ("diff", r"(?<![\d.,-])73(?![\d])", {
+        "uk": "Скільки днів між 2026-12-18 і 2027-03-01?",
+        "en": "How many days are there between 2026-12-18 and 2027-03-01?",
+        "es": "¿Cuántos días hay entre 2026-12-18 y 2027-03-01?",
+        "pl": "Ile dni jest między 2026-12-18 a 2027-03-01?",
+        "de": "Wie viele Tage liegen zwischen 2026-12-18 und 2027-03-01?",
+        "fr": "Combien de jours y a-t-il entre le 2026-12-18 et le 2027-03-01 ?",
+        "it": "Quanti giorni ci sono tra 2026-12-18 e 2027-03-01?",
+        "ro": "Câte zile sunt între 2026-12-18 și 2027-03-01?",
+        "cs": "Kolik dní je mezi 2026-12-18 a 2027-03-01?",
+        "lt": "Kiek dienų yra tarp 2026-12-18 ir 2027-03-01?",
+    }),
+    ("weekday", WEEKDAY_SUNDAY, {
+        "uk": "Який день тижня 2027-03-14?",
+        "en": "What day of the week is 2027-03-14?",
+        "es": "¿Qué día de la semana es 2027-03-14?",
+        "pl": "Jaki dzień tygodnia to 2027-03-14?",
+        "de": "Welcher Wochentag ist der 2027-03-14?",
+        "fr": "Quel jour de la semaine est le 2027-03-14 ?",
+        "it": "Che giorno della settimana è il 2027-03-14?",
+        "ro": "Ce zi a săptămânii este 2027-03-14?",
+        "cs": "Který den v týdnu je 2027-03-14?",
+        "lt": "Kokia savaitės diena yra 2027-03-14?",
+    }),
+]  # fmt: skip
+
+
 def exact(expr: str) -> Fraction:
     """The exact value of the few expression shapes used above."""
     return {
@@ -237,6 +412,16 @@ def exact(expr: str) -> Fraction:
         "avg(4; 8; 15; 16; 23; 42)": Fraction(108, 6),
         "round(compound(1000; 5%; 10); 2)": Fraction(162889, 100),
         "round(pmt(3.5%/12; 300; 200000); 2)": Fraction(100125, 100),
+        "250 * (1 + 18%)": Fraction(295),
+        "250 * (1 - 18%)": Fraction(205),
+        "45 / 180 * 100": Fraction(25),
+        "25 * 4": Fraction(100),
+        "200 / 4": Fraction(50),
+        "3 * 4 + 5": Fraction(17),
+        "1200 * (1 - 23%)": 1200 * (1 - Fraction(23, 100)),
+        "80 * (1 + 15%)": 80 * (1 + Fraction(15, 100)),
+        "23% of 1200": Fraction(23, 100) * 1200,
+        "64 * (1 + 15%)": 64 * (1 + Fraction(15, 100)),
     }[expr]
 
 
@@ -260,23 +445,74 @@ def number_regex(value: Fraction) -> str:
 def main(which: str = "calc") -> None:
     """Print a set: ``calc`` (arithmetic) or ``fn`` (the functions of gloxi.own.calc)."""
     fn = which == "fn"
+    pct = which == "pct"
+    words = which == "words"
+    dates = which == "date"
+    story = which == "story"
     print("# SPDX-License-Identifier: GPL-3.0-or-later")
     print("#")
-    if fn:
+    if dates:
+        print("# Date set for gloxi-bench (--tasks calc-date): date_math, ten languages: a date")
+        print("# after N days, the days between two dates, and the day of the week.")
+    elif story:
+        print("# Story set for gloxi-bench (--tasks calc-story): a price, a rise or a cut by a")
+        print("# percent, a discount and a tip, written as a short story, ten languages.")
+    elif words:
+        print("# Words set for gloxi-bench (--tasks calc-words): numbers of several words, and")
+        print("# a chain of operations, ten languages.")
+    elif pct:
+        print("# Percent set for gloxi-bench (--tasks calc-pct): increase and decrease by a")
+        print("# percent, and what percent one number is of another, ten languages.")
+    elif fn:
         print("# Functions set for gloxi-bench (--tasks calc-fn): sqrt, round, avg, compound")
         print("# interest and a loan payment, ten languages. The check is the exact number.")
     else:
         print("# Arithmetic set for gloxi-bench (--tasks calc): the model alone, ten languages,")
         print("# six kinds. The check is the exact number.")
-    print("# Generated by tools/make_calc_cases.py" + (" fn" if fn else "") + "; do not edit by")
+    print(
+        "# Generated by tools/make_calc_cases.py"
+        + (
+            " fn"
+            if fn
+            else " story"
+            if story
+            else " pct"
+            if pct
+            else " words"
+            if words
+            else " date"
+            if dates
+            else ""
+        )
+        + "; do not edit by"
+    )
     print("# hand. tests/test_calc_cases.py checks gloxi.own.calc gives the same numbers, so this")
     print("# set also guards the engine.")
-    for kind, expr, texts in FN_CASES if fn else CASES:
-        rx = number_regex(exact(expr))
+    for kind, expr, texts in (
+        DATE_CASES
+        if dates
+        else STORY_CASES
+        if story
+        else WORDS_CASES
+        if words
+        else PCT_CASES
+        if pct
+        else FN_CASES
+        if fn
+        else CASES
+    ):
+        rx = expr if dates else number_regex(exact(expr))
         for lang, prompt in texts.items():
             print()
             print("[[task]]")
-            print(f'id = "{"calcfn" if fn else "calc"}-{lang}-{kind}"')
+            prefix = {
+                "date": "calcdate",
+                "words": "calcwords",
+                "story": "calcstory",
+                "pct": "calcpct",
+                "fn": "calcfn",
+            }.get(which, "calc")
+            print(f'id = "{prefix}-{lang}-{kind}"')
             print('category = "розрахунки"')
             print(f'prompt = "{prompt}"')
             print("checks = { regex = '" + rx + "' }")

@@ -81,3 +81,17 @@ def test_cli_reads_the_translate_engine_from_the_config(tmp_path, monkeypatch, c
     monkeypatch.setenv("GLOXI_TRANSLATE_ENGINE", "model")  # the environment wins
     assert main(argv) == 0
     assert "engine: model" in next(out.glob("fake-translate-*.md")).read_text()
+
+
+def test_right_answers_in_other_forms_pass_and_a_changed_meaning_fails():
+    # The model's own inflections and the French way of writing a time are right.
+    for case, lang, answer in (
+        ("wind", "pl", "Ostrzeżenie o silnym wietrze na wybrzeżu Alicante."),
+        ("heat", "lt", "Įspėjimas apie karštį: Mursijoje tikėtina iki 40 °C šilumos."),
+        ("rain", "cs", "Upozornění: déšť střední intenzity. Severní pobřeží Valencie."),
+        ("storm", "fr", "Alerte orage orange. Intérieur de Castellón, de 14h00 à 21h00."),
+    ):
+        assert ts.check(case, lang, answer) == ([], []), (case, lang)
+    # "moderate" turned into "light" is a wrong translation, not a spelling variant.
+    failed, missing = ts.check("rain", "pt", "Alerta de chuva fraca. Litoral norte de Valência.")
+    assert failed == ["terms"] and missing == ["moderate"]

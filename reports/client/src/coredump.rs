@@ -20,7 +20,7 @@ pub const COREDUMP_MESSAGE_ID: &str = "fc2e22bc6ee647b6b90729ab34a250b1";
 /// Programs that report their own crashes: Tinta Office sends to
 /// report.tintaoffice.com with the same answer (ADR 0018 section 3), and
 /// this collector must not report itself crashing on its own report.
-const OWN_REPORTERS: &[&str] = &[
+pub const OWN_REPORTERS: &[&str] = &[
     "io.github.stdenis1980.tintapdf",
     "io.github.stdenis1980.tintatexto",
     "io.github.stdenis1980.tintacalculo",

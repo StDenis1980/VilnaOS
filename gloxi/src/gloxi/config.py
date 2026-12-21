@@ -31,7 +31,7 @@ environment variables. The config file lives at
     news = false                 # offer mcp/news (D132); off until measured
     open_meteo_credit = false    # show Open-Meteo (CC BY 4.0) on weather cards (D129); off
     compact = false              # shorter descriptions of program functions (gloxi.compact, D115)
-    own = false                  # calculate, date_math and recipe hints; off until measured
+    own = true                   # calculate, date_math and recipe hints (measured 18-20.12.2026)
     hardware = false             # offer mcp/hardware (hardware and network); off until measured
     reminders = false            # offer mcp/reminders (remind me at a time); off until measured
     action_log = false           # "what did you do" and "undo that" from Gloxi's own list; off
@@ -182,7 +182,7 @@ class Settings:
     # (PR #278); stems: the earlier built-in score, kept as a fallback.
     tools_picker: str = "bm25"
     # calculate, date_math and recipe hints (D121); off until measured.
-    tools_own: bool = False
+    tools_own: bool = True
     # Both on, measured with the model (5.12 and 7.12): see gloxi.chat.extras.
     chat_help: str = "inline"
     chat_language_hint: str = "inline"
@@ -368,7 +368,7 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
                 False,
             )
         ),
-        tools_own=_flag(_get(env, "GLOXI_TOOLS_OWN", tools, "own", False)),
+        tools_own=_flag(_get(env, "GLOXI_TOOLS_OWN", tools, "own", True)),
         chat_help=chat_help,
         chat_language_hint=chat_hint,
         chat_remember_refusals=_flag(

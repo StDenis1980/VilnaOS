@@ -52,7 +52,8 @@ POWER = _stems(
 DIVIDED = _stems(
     "поділити на", "поділене на", "розділити на", "divided by", "dividido entre",
     "dividido por", "dividido", "podzielone przez", "podzielić przez", "geteilt durch",
-    "divisé par", "divise par", "diviso", "împărțit la", "impartit la", "děleno", "deleno",
+    "divisé par", "divise par", "diviso per", "diviso", "împărțit la", "impartit la",
+    "děleno", "deleno",
     "padalinta iš", "padalinta is",
 )  # fmt: skip
 TIMES = _stems(
@@ -126,9 +127,10 @@ CUBE = _stems(
 
 # "por" (es) and "per" (it) also mean "for" and "per" ("10 euros por 2 kilos"): they are a
 # product only in a question that opens like one.
-TIMES_AMBIGUOUS = _stems("por", "per")
+TIMES_AMBIGUOUS = _stems("por", "per", "ori")
 QUESTION_OPENING = re.compile(
-    r"^[¿¡\s]*(?:cuanto (?:es|son|seria|da)|calcula|quanto (?:fa|e|sono)|calcola)\b"
+    r"^[¿¡\s]*(?:cuanto (?:es|son|seria|da)|calcula|quanto (?:fa|e|sono)|calcola"
+    r"|cat (?:este|face|fac))\b"
 )
 # A question or an order opens the message (or it ends with "?"): "I bought 3 times 5
 # items" is a statement, not a sum to answer.
@@ -148,7 +150,22 @@ PLACES = _stems(
     "знак", "decimal", "place", "miejsc", "nachkomma", "zecimal", "desetin", "skaitmen",
     "kablel", "cifr",
 )  # fmt: skip
-ASK = ASK + ROUND
+# "Increase 250 by 18%", "Decrease 250 by 18%": the order opens the message.
+INCREASE = _stems(
+    "збільш", "підвищ", "increase", "raise", "aumenta", "incrementa", "zwiększ", "podnieś",
+    "erhöh", "augmente", "mărește", "zvyš", "padidink",
+)  # fmt: skip
+DECREASE = _stems(
+    "зменш", "зниж", "decrease", "reduce", "disminuye", "reduce", "zmniejsz", "obniż",
+    "verringer", "senke", "reduzier", "diminue", "réduis", "diminuisci", "riduci", "micșorează",
+    "scade", "sniž", "zmenši", "sumažink",
+)  # fmt: skip
+ASK = ASK + ROUND + INCREASE + DECREASE
+# "What percent is 45 of 180?": the cue, and "of" between the part and the whole.
+SHARE = _stems(
+    "відсотк", "percent", "porcentaj", "procent", "prozent", "pourcentage", "percentuale",
+)  # fmt: skip
+SHARE_OF = _stems("від", "of", "de", "z", "von", "di", "din", "nuo", "sur", "su", "ze", "iš")
 # A cube or higher root is not a square root; the model answers those.
 SQUARE_WORD = _stems(
     "square", "квадрат", "cuadrad", "kwadrat", "quadrat", "carre", "patrat", "pătrat", "kvadrat",
@@ -187,6 +204,171 @@ def _numbers(text: str) -> list[tuple[str, bool]] | None:
     return [
         (n.replace(" ", "").rstrip("%").replace(",", "."), n.rstrip().endswith("%")) for n in found
     ]
+
+
+def _word_numbers() -> dict[str, int]:
+    from gloxi.calc_numwords import _RAW
+
+    found: dict[str, int] = {}
+    for value, word in _RAW:
+        key = _fold(word)
+        if found.setdefault(key, value) != value:
+            raise ValueError(f"{word!r} names two numbers")
+    return found
+
+
+WORD_NUMBERS = _word_numbers()
+
+
+def _fold_all(words: tuple[str, ...]) -> frozenset[str]:
+    return frozenset(_fold(w) for w in words)
+
+
+def _scale_word(token: str) -> bool:
+    from gloxi.calc_numwords import SCALE_STEMS
+
+    return any(
+        token == _fold(k) or (len(k) >= 5 and token.startswith(_fold(k))) for k in SCALE_STEMS
+    )
+
+
+def _place(value: int) -> int:
+    """The largest power of ten that divides ``value``: 140 -> 10, 100 -> 100, 25 -> 1."""
+    place = 1
+    while value % (place * 10) == 0:
+        place *= 10
+    return place
+
+
+def _merge(current: int, nxt: int) -> int | None:
+    """ "twenty" + "five" = 25, "one hundred" + "forty" = 140, "two" + "hundred" = 200."""
+    if 2 <= current <= 9 and nxt == 100:
+        return current * 100
+    if current >= 20 and 1 <= nxt < _place(current):
+        return current + nxt
+    return None
+
+
+_JOINER = re.compile(r"[\s-]*")
+CONNECTORS = frozenset({"and", "y", "si", "et", "i"})
+
+
+def _digits_for_words(text: str) -> str | None:
+    """``text`` with numbers in words as digits, or None when it cannot be read safely.
+
+    A number of several words ("twenty-five", "сто сорок") is put together. Two number
+    words that do not make one number, and a word for thousands, a dozen or a half (which
+    the rules would skip over), give None, so that the model answers.
+    """
+    from gloxi.calc_numwords import AFTER_NUMBER, ONE_WORDS
+
+    ones = _fold_all(ONE_WORDS)
+    after = {_fold(k): v for k, v in AFTER_NUMBER.items()}
+    # (value, start, end) of the number words, each group a run of adjacent words.
+    groups: list[list[tuple[int, int, int]]] = []
+    last_end = -1
+    pending: tuple[int, int] | None = None  # a connector waiting for a number word
+    for token in _TOKEN.finditer(text):
+        word = token.group()
+        if _scale_word(word):
+            return None
+        gap_from = pending[1] if pending is not None else last_end
+        adjacent = (
+            bool(groups) and last_end >= 0 and _JOINER.fullmatch(text[gap_from : token.start()])
+        )
+        value = WORD_NUMBERS.get(word)
+        if value is None and adjacent:
+            value = 1 if word in ones else after.get(word)
+        if value is None and adjacent and word in CONNECTORS and pending is None:
+            pending = (token.start(), token.end())
+            continue
+        if value is None:
+            pending = None
+            last_end = -1
+            continue
+        pending = None
+        if adjacent:
+            groups[-1].append((value, token.start(), token.end()))
+        else:
+            groups.append([(value, token.start(), token.end())])
+        last_end = token.end()
+    out: list[str] = []
+    pos = 0
+    for group in groups:
+        value: int | None = group[0][0]
+        for nxt, _, _ in group[1:]:
+            value = None if value is None else _merge(value, nxt)
+        if value is None:
+            return None
+        out.append(text[pos : group[0][1]])
+        out.append(str(value))
+        pos = group[-1][2]
+    out.append(text[pos:])
+    return "".join(out)
+
+
+def _percent_word_after_first(text: str) -> bool:
+    """ "10 percent of 200": the word for percent right after the first number."""
+    first = _NUMBER.search(text)
+    return bool(first) and text[first.end() :].lstrip().startswith(SHARE)
+
+
+def _share_cue_before_first(text: str) -> bool:
+    """ "What percent is 45 of 180?": the cue stands before the first number."""
+    first = _NUMBER.search(text)
+    return bool(first) and any(k in text[: first.start()] for k in SHARE)
+
+
+MAX_CHAIN = 5
+PLUS = _stems("плюс", "plus", "más", "plius", "più")
+MINUS = _stems("мінус", "minus", "menos", "moins", "meno")
+SYMBOLS = {"+": "+", "-": "-", "−": "-", "*": "*", "×": "*", "x": "*", "/": "/", "÷": "/", ":": "/"}
+
+
+def _operator(middle: str, text: str) -> str | None:
+    """The operator named by the words between two numbers, or None."""
+    words = middle.strip(" ,;")
+    if words in ("-", "−") and not (middle[:1].isspace() and middle[-1:].isspace()):
+        return None  # "2026-12-18" is a date, not a difference
+    if words in SYMBOLS:
+        return SYMBOLS[words]
+    if words in PLUS:
+        return "+"
+    if words in MINUS:
+        return "-"
+    if words in DIVIDED or words in tuple(w.strip() for w in DIVIDED):
+        return "/"
+    if words in TIMES:
+        return "*"
+    if words in TIMES_AMBIGUOUS and QUESTION_OPENING.match(text):
+        return "*"
+    return None
+
+
+def _chain(text: str) -> str | None:
+    """ "3 times 4 plus 5": numbers joined by operator words, and nothing else between."""
+    found = list(_NUMBER.finditer(text))
+    if len(found) < 2 or any(m.group().rstrip().endswith("%") for m in found):
+        return None
+    if text[found[-1].end() :].strip(" ?!.¿"):
+        return None
+    parts = [found[0].group().strip().replace(",", ".")]
+    for left, right in zip(found, found[1:], strict=False):
+        op = _operator(text[left.end() : right.start()], text)
+        if op is None:
+            return None
+        parts += [op, right.group().strip().replace(",", ".")]
+    return " ".join(parts)
+
+
+def _before_is_of(text: str) -> bool:
+    """True for "percent of 180 is 45": an "of" stands before the first number.
+
+    "is" does not count: folded, it is also the Lithuanian "iš".
+    """
+    first = _NUMBER.search(text)
+    words = text[: first.start()].split() if first else []
+    return bool(words) and words[-1] in SHARE_OF and words[-1] != "is"
 
 
 def _between(text: str, words: tuple[str, ...]) -> bool:
@@ -273,12 +455,8 @@ YEARS = _stems(
 LOAN_WORDS_MAX = 26
 
 
-def _loan_expression(text: str) -> str | None:
-    """A loan payment question: amount, years, yearly rate and "monthly", ten languages."""
-    if len(text.split()) > LOAN_WORDS_MAX or "\n" in text:
-        return None
-    if not (any(k in text for k in LOAN) and any(k in text for k in MONTHLY)):
-        return None
+def _amount_rate_years(text: str) -> tuple[str, str, str] | None:
+    """(amount, yearly rate, years) of a message with exactly these three numbers."""
     nums = _numbers(text)
     if nums is None or len(nums) != 3 or sum(pct for _, pct in nums) != 1:
         return None
@@ -286,19 +464,159 @@ def _loan_expression(text: str) -> str | None:
         return None
     rate = next(n for n, pct in nums if pct)
     others = [n for n, pct in nums if not pct]
+    years_re = "|".join(YEARS)
     years = [
         n
         for n in others
-        if re.search(rf"(?<![\d.,]){re.escape(n)}\s+(?:de\s+)?(?:{'|'.join(YEARS)})\w*\b", text)
+        if re.search(rf"(?<![\d.,]){re.escape(n)}\s+(?:de\s+)?(?:{years_re})\w*\b", text)
         or re.search(
-            rf"(?<![\d.,]){re.escape(n.replace('.', ','))}\s+(?:de\s+)?(?:{'|'.join(YEARS)})\w*\b",
+            rf"(?<![\d.,]){re.escape(n.replace('.', ','))}\s+(?:de\s+)?(?:{years_re})\w*\b",
             text,
         )
     ]
     if len(years) != 1:
         return None
     amount = next(n for n in others if n != years[0]) if others[0] != others[1] else others[0]
-    return f"round(pmt({rate}% / 12; {years[0]} * 12; {amount}); 2)"
+    return amount, rate, years[0]
+
+
+def _loan_expression(text: str) -> str | None:
+    """A loan payment question: amount, years, yearly rate and "monthly", ten languages."""
+    if len(text.split()) > LOAN_WORDS_MAX or "\n" in text:
+        return None
+    if not (any(k in text for k in LOAN) and any(k in text for k in MONTHLY)):
+        return None
+    found = _amount_rate_years(text)
+    if found is None:
+        return None
+    amount, rate, years = found
+    return f"round(pmt({rate}% / 12; {years} * 12; {amount}); 2)"
+
+
+COMPOUND = _stems(
+    "складн", "compound", "compuesto", "kapitalizacj", "zinseszins", "composé", "composto",
+    "compusă", "složen", "sudėtin",
+)  # fmt: skip
+AVERAGE = _stems(
+    "середн", "average", "mean", "promedio", "media", "średni", "durchschnitt", "mittelwert",
+    "moyenne", "průměr", "vidurk",
+)  # fmt: skip
+
+
+def _compound_expression(text: str) -> str | None:
+    """Compound interest: amount, yearly rate, years, a word for compound; paid yearly."""
+    if len(text.split()) > LOAN_WORDS_MAX or "\n" in text:
+        return None
+    if not any(k in text for k in COMPOUND) or any(k in text for k in MONTHLY):
+        return None
+    found = _amount_rate_years(text)
+    if found is None:
+        return None
+    amount, rate, years = found
+    return f"round(compound({amount}; {rate}%; {years}); 2)"
+
+
+_LIST_JOINER = re.compile(r"\s*(?:[,;]\s*)?(?:(?:and|і|y|e|und|et|și|si|a|ir|i)\s+)?")
+
+
+def _average_expression(text: str) -> str | None:
+    """ "What is the average of 4, 8 and 15?": a list of plain numbers after the word."""
+    if not any(k in text for k in AVERAGE) or len(text.split()) > MAX_WORDS:
+        return None
+    nums = _numbers(text)
+    if nums is None or len(nums) < 2 or any(pct for _, pct in nums):
+        return None
+    found = list(_NUMBER.finditer(text))
+    tail = text[found[-1].end() :]
+    if not any(k in text[: found[0].start()] or k in tail for k in AVERAGE):
+        return None
+    if "?" not in text and not text.lstrip("¿¡ ").startswith(ASK):
+        return None
+    rest = tail
+    for k in AVERAGE:
+        rest = re.sub(rf"(?<!\w){re.escape(k)}\w*", "", rest)
+    if rest.strip(" ?!.¿"):
+        return None
+    for left, right in zip(found, found[1:], strict=False):
+        if not _LIST_JOINER.fullmatch(text[left.end() : right.start()]):
+            return None
+    return "avg(" + "; ".join(n for n, _ in nums) + ")"
+
+
+# A short story with one price and one percent, and a question about the new price or the
+# saving: "A jacket cost 1200 and was marked down by 23%. How much does it cost now?"
+# (KLX, 2026-12-21: the model built a wrong expression from the past-tense verb.)
+# Written from the grammar of each language and to be checked by native speakers.
+STORY_DOWN = DISCOUNT + _stems(
+    "уцін", "знизил", "знижен", "здешевш", "подешевш", "зменшил", "marked down", "reduced",
+    "cut by", "dropped", "lowered", "decreased", "went down", "fell", "off", "rebaj", "redujer",
+    "redujo", "abarat", "disminu", "descont", "bajaron", "przecen", "obniz", "potania",
+    "zmniejszon", "spadł", "reduziert", "gesenkt", "gesunken", "billiger", "verringert",
+    "baiss", "reduit", "diminu", "solde", "ribass", "scontat", "calat", "diminuit", "ridott",
+    "abbass", "redus", "ieftinit", "scazut", "micsorat", "zlevn", "snizen", "snizil", "klesl",
+    "atpigo", "atpigin", "sumazin", "nukainuot", "sumazej", "krito",
+)  # fmt: skip
+STORY_UP = _stems(
+    "подорожч", "підвищ", "збільш", "зріс", "виріс", "зросл", "піднял", "чайов", "increased",
+    "rose", "raised", "went up", "marked up", "risen", "grew", "tip", "subi", "aument",
+    "increment", "encarec", "propina", "recarg", "wzrosł", "wzros", "podrozal", "zwiekszon",
+    "podniesion", "napiwek", "gestiegen", "erhoht", "stieg", "teurer", "trinkgeld", "aufschlag",
+    "augment", "hausse", "pourboire", "majore", "salit", "rincar", "mancia", "maggior",
+    "scumpit", "crescut", "majorat", "bacsis", "urcat", "zdrazil", "vzrost", "zvysil", "zvysen",
+    "spropitn", "stoupl", "narost", "pabrang", "padidej", "padidin", "pakilo", "arbatpinig",
+    "kilo",
+)  # fmt: skip
+STORY_NOW = _stems(
+    "тепер", "зараз", "всього", "разом", "now", "new", "after", "total", "ahora", "nuevo",
+    "teraz", "nowa", "nowy", "razem", "łącznie", "jetzt", "neu", "insgesamt", "gesamt",
+    "maintenant", "nouveau", "nouvelle", "adesso", "ora", "nuovo", "totale", "acum", "nou",
+    "noua", "ted", "nova", "novy", "nove", "celkem", "dabar", "nauj", "viso",
+)  # fmt: skip
+STORY_SAVE = _stems(
+    "зекономл", "заощадж", "save", "saving", "ahorr", "oszczędz", "zaoszczędz", "spare",
+    "sparen", "economis", "risparmi", "usetr", "sutaup",
+)  # fmt: skip
+STORY_BEFORE = _stems(
+    "раніше", "була", "було", "був", "до знижки", "was", "original", "before", "initial",
+    "antes", "era", "fue", "przed", "dawniej", "początk", "była", "było", "vorher", "ursprung",
+    "avant", "prima", "înainte", "inainte", "puvodn", "predtim", "driv", "buvo", "anksc",
+    "pradin",
+)  # fmt: skip
+STORY_MAX_WORDS = 30
+
+
+def _has(text: str, words: tuple[str, ...]) -> bool:
+    """True when a word of ``words`` stands in ``text``: a short one whole, a long one as a stem."""
+    return any(
+        re.search(rf"(?<!\w){re.escape(w)}" + (r"(?!\w)" if len(w) < 4 else ""), text)
+        for w in words
+    )
+
+
+def _story_percent(text: str) -> str | None:
+    """A price, a rise or a cut by a percent, and a question about the result."""
+    stripped = text.rstrip()
+    if not stripped.endswith("?") or len(text.split()) > STORY_MAX_WORDS:
+        return None
+    sentences = [x.strip() for x in re.split(r"[.!?]+", stripped) if x.strip()]
+    nums = _numbers(text)
+    if len(sentences) < 2 or nums is None or len(nums) != 2:
+        return None
+    (a, a_pct), (b, b_pct) = nums
+    if a_pct == b_pct:
+        return None
+    price, rate = (b, a) if a_pct else (a, b)
+    question = sentences[-1]
+    if _has(question, SHARE) or _has(question, STORY_BEFORE):
+        return None
+    down = _has(text, STORY_DOWN)
+    if down == _has(text, STORY_UP):
+        return None  # no direction, or both
+    if _has(question, STORY_SAVE):
+        return f"{rate}% of {price}" if down else None
+    if not _has(question, STORY_NOW):
+        return None
+    return f"{price} * (1 {'-' if down else '+'} {rate}%)"
 
 
 def expression(message: str) -> str | None:
@@ -306,15 +624,19 @@ def expression(message: str) -> str | None:
     if not message or len(message) > MAX_CHARS:
         return None
     text = _fold(message)
-    loan = _loan_expression(text)
-    if loan is not None:
-        return loan
+    text = _digits_for_words(text)
+    if text is None or re.search(r"\d{4}-\d{2}-\d{2}", text):
+        return None  # a date is not a sum
+    for special in (_story_percent, _loan_expression, _compound_expression, _average_expression):
+        found_special = special(text)
+        if found_special is not None:
+            return found_special
     if len(text.split()) > MAX_WORDS or "\n" in text:
         return None
     nums = _numbers(text)
     if nums is None:
         return None
-    if len(nums) not in (1, 2):
+    if not 1 <= len(nums) <= MAX_CHAIN:
         return None
     if "?" in text:
         # Nothing after the question: "... Write only the number." is an instruction the
@@ -325,6 +647,8 @@ def expression(message: str) -> str | None:
         return None
     if len(nums) == 1:
         return None if nums[0][1] else _single_number(text, nums[0][0])
+    if len(nums) > 2:
+        return _chain(text)
     (a, a_pct), (b, b_pct) = nums
     if any(k in text for k in ROUND) and any(k in text for k in PLACES):
         if a_pct or b_pct or "." not in a or not b.isdigit():
@@ -335,7 +659,24 @@ def expression(message: str) -> str | None:
         if a_pct == b_pct:
             return None
         price, rate = (a, b) if b_pct else (b, a)
+        if _has(text, STORY_SAVE):
+            return f"{rate}% of {price}"  # "how much do I save", not the new price
         return f"{price} * (1 - {rate}%)"
+    opening = text.lstrip("¿¡ ")
+    if not a_pct and b_pct and opening.startswith(INCREASE):
+        return f"{a} * (1 + {b}%)"
+    if not a_pct and b_pct and opening.startswith(DECREASE):
+        return f"{a} * (1 - {b}%)"
+    if not a_pct and not b_pct and _percent_word_after_first(text):
+        return f"{a}% of {b}" if _between(text, tuple(f"{w} " for w in SHARE_OF)) else None
+    if (
+        not a_pct
+        and not b_pct
+        and _share_cue_before_first(text)
+        and _between(text, tuple(f"{w} " for w in SHARE_OF))
+        and not _before_is_of(text)
+    ):
+        return f"{a} / {b} * 100"
     if a_pct and not b_pct and _between(text, tuple(f" {w} " for w in PERCENT_OF)):
         return f"{a}% of {b}"
     if a_pct or b_pct:
@@ -348,14 +689,16 @@ def expression(message: str) -> str | None:
         return f"{a} * {b}"
     if any(k in text for k in POWER):
         return f"{a} ^ {b}"
-    return None
+    return _chain(text)
 
 
 def quick_answer(message: str, lang: str = "en") -> str | None:
     """The fixed answer for such a question, or None (the model then answers)."""
     expr = expression(message)
     if expr is None:
-        return None
+        from gloxi.calc_dates import answer
+
+        return answer(message, lang)
     from gloxi.calc_block import Computation, block
     from gloxi.own.calc import calculate_report
 

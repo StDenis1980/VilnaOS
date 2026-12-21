@@ -84,6 +84,8 @@ def apps(c):
     folder_plain = folder(c)
     cloud = "M118 228 Q92 228 92 204 Q92 182 116 180 Q122 152 152 152 Q176 152 186 172 Q192 168 200 168 Q228 168 232 196 Q246 202 244 216 Q242 228 226 228Z"
     small_hdd = f'<g transform="translate(16 8) scale(.72)">{hdd(c)}</g>'
+    unknown = (line("M36 54 H220 V208 H36Z", c) + line("M36 86 H220", c, 10)
+               + ''.join(solid(f"M{x} 64 A7 7 0 1 0 {x}.01 64Z", c) for x in (150, 176, 202)))
     return {
         "org.gnome.Nautilus": folder_plain,
         "org.gnome.Settings": gear_body(c),
@@ -110,6 +112,12 @@ def apps(c):
                                     + line("M128 184 V208 M84 214 H172", c)),
         "org.gnome.DiskUtility": cut("du", small_hdd, '<path d="M170 172 A40 40 0 1 0 170.01 172Z"/>')
                                  + line("M170 172 A40 40 0 1 0 170.01 172Z", c, 12) + line("M200 212 L228 238", c, 18),
+        "org.gnome.Shell.Extensions": (''.join(line(f"M{x+18} {y} H{x+54} Q{x+72} {y} {x+72} {y+18} V{y+54} Q{x+72} {y+72} {x+54} {y+72} H{x+18} Q{x} {y+72} {x} {y+54} V{y+18} Q{x} {y}  {x+18} {y}Z", c)
+                                           for x, y in ((38, 38), (38, 146), (146, 38)))
+                                       + '<g transform="rotate(8 182 182)">' + line("M164 146 H200 Q218 146 218 164 V200 Q218 218 200 218 H164 Q146 218 146 200 V164 Q146 146 164 146Z", c)
+                                       + line("M182 168 V196 M168 182 H196", c, 12) + '</g>'),
+        "application-x-executable": unknown,
+        "application-default-icon": unknown,
         "vilna-backup": (cut("bk", ''.join(line(f"M60 {y} H178 Q194 {y} 194 {y+16} Q194 {y+32} 178 {y+32} H60 Q44 {y+32} 44 {y+16} Q44 {y} 60 {y}Z", c, 12)
                                            for y in (36, 84, 132)), '<path d="M182 128 A50 50 0 1 0 182.01 128Z"/>')
                          + line("M182 136 A42 42 0 1 1 146 156", c, 12) + solid("M134 138 L162 148 L140 168Z", c)

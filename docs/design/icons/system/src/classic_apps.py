@@ -165,6 +165,35 @@ MAGNIFIER = ('<g filter="url(#sh)">'
   '<path d="M156 166 A24 24 0 0 1 180 152" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/>'
   '</g>')
 
+# «Extensions» (org.gnome.Shell.Extensions): сюди відкривається вікно
+# налаштувань розширення Vilna, тож у доці стояв чужий зелений пазл GNOME.
+# Три сині плитки (мова закладки віджетів) і золота плитка з плюсом, що додається.
+EXTENSIONS = (G +
+  ''.join(f'<rect x="{x}" y="{y+7}" width="88" height="88" rx="20" fill="#162A4F"/>'
+          f'<rect x="{x}" y="{y}" width="88" height="88" rx="20" fill="url(#blue)"/>'
+          f'<rect x="{x}" y="{y}" width="88" height="40" rx="20" fill="url(#gloss)" opacity=".5"/>'
+          for x, y in ((36, 36), (132, 36), (36, 132))) +
+  '<g transform="rotate(8 176 176)"><rect x="132" y="139" width="88" height="88" rx="20" fill="#B37A18"/>'
+  '<rect x="132" y="132" width="88" height="88" rx="20" fill="url(#gold)"/>'
+  '<path d="M176 156 V196 M156 176 H196" stroke="#1F345D" stroke-width="12" stroke-linecap="round"/></g>'
+  '</g>')
+
+# Запасний значок для програми без свого: порожнє вікно. Кнопки заголовка
+# справа й кружечками, як у GNOME (згорнути, розгорнути, закрити), а не зліва,
+# як у macOS. Тема Vilna Classic дає його під назвами, до яких GNOME вдається,
+# коли значка програми немає (`application-x-executable`, `application-default-icon`).
+UNKNOWN = (G +
+  '<rect x="36" y="50" width="184" height="164" rx="16" fill="#14243F"/>'
+  '<rect x="36" y="44" width="184" height="164" rx="16" fill="url(#tile)" stroke="#CDBF9F" stroke-width="2"/>'
+  '<path d="M36 60 Q36 44 52 44 H204 Q220 44 220 60 V82 H36Z" fill="url(#night)"/>'
+  '<rect x="54" y="60" width="52" height="7" rx="3.5" fill="#fff" opacity=".45"/>'
+  '<circle cx="150" cy="63" r="10" fill="#fff" opacity=".16"/><circle cx="174" cy="63" r="10" fill="#fff" opacity=".16"/>'
+  '<circle cx="198" cy="63" r="10" fill="#fff" opacity=".16"/>'
+  '<path d="M145 67 H155" stroke="#fff" stroke-width="3" stroke-linecap="round"/>'
+  '<rect x="169.5" y="58.5" width="9" height="9" rx="1.5" fill="none" stroke="#fff" stroke-width="3"/>'
+  '<path d="M193 58 L203 68 M203 58 L193 68" stroke="#fff" stroke-width="3" stroke-linecap="round"/>'
+  '</g>')
+
 
 def apps(folder, hdd):
     """Icon name -> (Ukrainian name for the preview, SVG body). folder and hdd
@@ -181,6 +210,9 @@ def apps(folder, hdd):
         "org.gnome.Weather": ("Погода", WEATHER),
         "org.gnome.SystemMonitor": ("Системний монітор", MONITOR),
         "org.gnome.DiskUtility": ("Диски", f'<g transform="translate(16 8) scale(.8)">{hdd}</g>' + MAGNIFIER),
+        "org.gnome.Shell.Extensions": ("Розширення", EXTENSIONS),
+        "application-x-executable": ("Невідома програма", UNKNOWN),
+        "application-default-icon": ("Невідома програма", UNKNOWN),
         "vilna-backup": ("Копії", BACKUP),
         "vilna-installer": ("Встановлення", INSTALLER),
         "vilna-permissions": ("Дозволи", PERMISSIONS),

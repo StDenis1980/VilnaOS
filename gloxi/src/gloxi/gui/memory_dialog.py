@@ -17,6 +17,7 @@ gi.require_version("Adw", "1")
 gi.require_version("Gtk", "4.0")
 from gi.repository import Adw, Gtk  # noqa: E402
 
+from gloxi import config, config_edit  # noqa: E402
 from gloxi import memory as memory_store  # noqa: E402
 
 
@@ -26,6 +27,15 @@ class MemoryDialog:
         self.store = store if store is not None else memory_store.Memory.for_user()
         self.dialog = Adw.PreferencesDialog(title=_("What Gloxi remembers about you"))
         page = Adw.PreferencesPage()
+        switch_group = Adw.PreferencesGroup()
+        self.switch = Adw.SwitchRow(
+            title=_("Let Gloxi remember what I ask it to"),
+            subtitle=_("Off by default. It takes effect the next time Gloxi starts."),
+        )
+        self.switch.set_active(self._enabled())
+        self._switch_handler = self.switch.connect("notify::active", self._on_switch)
+        switch_group.add(self.switch)
+        page.add(switch_group)
         self.group = Adw.PreferencesGroup(
             description=_(
                 "Only what you asked Gloxi to remember. It is sealed on this computer, "
@@ -40,6 +50,23 @@ class MemoryDialog:
         self.dialog.add(page)
         self._rows: list = []
         self.refresh()
+
+    @staticmethod
+    def _enabled() -> bool:
+        try:
+            return config.load_settings().memory_enabled
+        except config.ConfigError:
+            return False
+
+    def _on_switch(self, *_args) -> None:
+        try:
+            config_edit.set_flag("memory", "enabled", self.switch.get_active())
+        except config.ConfigError as exc:
+            # Put the switch back and say why, rather than show a state that is not saved.
+            self.switch.handler_block(self._switch_handler)
+            self.switch.set_active(not self.switch.get_active())
+            self.switch.handler_unblock(self._switch_handler)
+            self.dialog.add_toast(Adw.Toast(title=str(exc)))
 
     def present(self) -> None:
         self.dialog.present(self.parent)

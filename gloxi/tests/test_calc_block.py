@@ -44,18 +44,46 @@ def test_conversation_adds_the_block_after_a_model_that_gets_the_number_wrong():
     pytest.importorskip("sandro")
     from test_tools import tools
 
+    # Two calls in one answer: the model still words the answer, and is checked.
     server = ScriptedLlamaServer(
-        [("calculate", json.dumps({"expression": "48371 * 927"}))],
+        [
+            ("calculate", json.dumps({"expression": "48371 * 927"})),
+            ("calculate", json.dumps({"expression": "2 + 2"})),
+        ],
         "The product is 44839971.",
     )
     conv = make_conversation(server)
     conv.tools = tools(own=True)
-    text = ask(conv, "What is the product of 48371 and 927?")
+    text = ask(conv, "What is the product of 48371 and 927, and 2 and 2?")
     assert "The product is 44839971." in text
     assert "Computed by the program: 48371 * 927 = 44839917" in text
     assert "trust the computed one" in text
     # The stored answer is the same text, so the next turn sees the block too.
     assert conv.history[-1]["content"] == text
+
+
+def test_a_lone_calculate_is_answered_by_the_program_without_a_second_model_round():
+    pytest.importorskip("sandro")
+    from test_tools import tools
+
+    server = ScriptedLlamaServer(
+        [("calculate", json.dumps({"expression": "48371 * 927"}))],
+        "must not be asked again",
+    )
+    conv = make_conversation(server)
+    conv.tools = tools(own=True)
+    text = ask(conv, "What is the product of 48371 and 927?")
+    assert text == "Computed by the program: 48371 * 927 = 44839917"
+    assert len(server.requests) == 1  # only the round that chose the function
+    assert conv.history[-1]["content"] == text
+
+
+def test_direct_answer_is_one_line_and_only_for_one_computation():
+    from gloxi.calc_block import direct_answer
+
+    one = Computation("2 + 2", "4", "4")
+    assert direct_answer([one], "en") == "Computed by the program: 2 + 2 = 4"
+    assert direct_answer([one, one], "en") == "" and direct_answer([], "en") == ""
 
 
 def test_only_a_pure_sum_is_answered_without_the_model():

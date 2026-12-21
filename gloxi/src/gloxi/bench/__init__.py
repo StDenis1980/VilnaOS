@@ -79,6 +79,10 @@ BUILTIN_SETS = {
     "news": "news.toml",
     "calc": "calc_cases.toml",
     "calc-fn": "calc_fn_cases.toml",
+    "calc-pct": "calc_pct_cases.toml",
+    "calc-words": "calc_words_cases.toml",
+    "calc-story": "calc_story_cases.toml",
+    "calc-date": "calc_date_cases.toml",
 }
 
 

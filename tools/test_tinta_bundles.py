@@ -63,8 +63,14 @@ class RealPins(unittest.TestCase):
         # Host programs Vilna ships itself (vilna-deb, ADR 0034) are not
         # Flatpaks: their .desktop file must be in the repository instead.
         host = {p.stem for p in (ROOT / "debapps" / "data").glob("*.desktop")}
+        # Flathub defaults (flatpaks.list), such as Image Viewer for pictures.
+        flathub = {
+            line.strip()
+            for line in (DEFAULTS / "flatpaks.list").read_text(encoding="utf-8").splitlines()
+            if line.strip() and not line.startswith("#")
+        }
         self.assertTrue(apps)
-        self.assertLessEqual(apps, ids | host)
+        self.assertLessEqual(apps, ids | host | flathub)
 
     def test_repository_file_is_the_published_one(self) -> None:
         # Copied unchanged from https://flatpak.vilnaos.com/vilna.flatpakrepo;
