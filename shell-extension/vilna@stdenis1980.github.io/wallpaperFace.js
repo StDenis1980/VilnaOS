@@ -356,6 +356,13 @@ export class WallpaperFace {
                 L.number.set_style(`font-size: ${px('number')}px; letter-spacing: ${-Math.round(8 * scale)}px;`);
             if (UPRIGHT_WEEKDAY.includes(this._style))
                 L.weekday.set_style(`font-size: ${px('weekday')}px; letter-spacing: ${Math.round(6 * scale)}px;`);
+            if (this._style === 'date') {
+                // The number's box has empty room under its digits: lift the names into
+                // the digits and the weather up under them.
+                const slack = Math.round(px('number') * 0.28);
+                this._names.set_style(`padding: 0 0 ${slack}px 0;`);
+                L.weather.translation_y = -slack;
+            }
             if (this._contour)
                 this._sizeContour(px('digit'));
         }
