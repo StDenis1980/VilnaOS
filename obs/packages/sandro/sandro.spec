@@ -245,8 +245,10 @@ cargo test --manifest-path rs/Cargo.toml --release --offline --locked
 %{_sbindir}/semodule -X 200 -i %{_datadir}/selinux/packages/sandro/sandro.cil || \
   echo "sandro-selinux: semodule could not load the module sandro" >&2
 
-# The module labels /usr/bin/sandro-agent (sandro_agent_exec_t); a file that is
-# already there gets its label now. Not fatal: on an image build there may be none.
+%posttrans selinux
+# The module labels /usr/bin/sandro-agent (sandro_agent_exec_t). After the whole
+# transaction, so the file is there whatever the order of sandro-agent and this
+# package (KLX 21.12.2026: the file stayed bin_t). Not fatal.
 if [ -x %{_sbindir}/restorecon ]; then
   %{_sbindir}/restorecon %{_bindir}/sandro-agent 2>/dev/null || :
 fi

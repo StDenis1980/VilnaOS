@@ -57,6 +57,7 @@ def test_the_unit_starts_the_labelled_file_itself():
 def test_the_package_makes_the_agent_isolated():
     spec = SPEC.read_text()
     assert "#!%{_bindir}/python3 -I" in spec
+    assert "%posttrans selinux" in spec
     assert "restorecon %{_bindir}/sandro-agent" in spec
 
 
