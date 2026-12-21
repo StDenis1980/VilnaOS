@@ -65,14 +65,24 @@ export function panelEvent({mode, above = false, open = false, byHover = false, 
 }
 
 // The compact strip: short lines, top to bottom; missing parts are left out.
-export function stripLines({time, temp = null, nextEvent = null, backupOk = null}) {
+// hw: {cpu, mem, disk} in percent (any of them may be missing or null).
+export function stripLines({time, date = null, temp = null, nextEvent = null, backupOk = null, hw = null}) {
     const lines = [{kind: 'time', text: time}];
+    if (date)
+        lines.push({kind: 'date', text: date});
     if (temp !== null && temp !== undefined)
         lines.push({kind: 'weather', text: `${temp}°`});
     if (nextEvent)
         lines.push({kind: 'event', text: nextEvent});
     if (backupOk !== null)
         lines.push({kind: 'backup', text: backupOk ? '✓' : '!'});
+    // The names are the ones every computer screen uses, so they need no
+    // translation in the 15 languages.
+    for (const [key, name] of [['cpu', 'CPU'], ['mem', 'RAM'], ['disk', 'DISK']]) {
+        const v = hw?.[key];
+        if (v !== null && v !== undefined)
+            lines.push({kind: 'hw', text: `${name} ${Math.round(v)}%`});
+    }
     return lines;
 }
 

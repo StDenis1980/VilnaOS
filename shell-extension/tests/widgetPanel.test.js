@@ -86,3 +86,10 @@ test('the tab has the panel\'s own background, clear with a clear panel', () => 
     }
     assert.match(background(widgetStylesheet({}), '.vilna-dark .vilna-widgets-tab'), /, 0\)$/);
 });
+
+test('the strip shows the date and the load of the computer, left out when unknown', () => {
+    const lines = stripLines({time: '12:40', date: '21 дек', hw: {cpu: 4.2, mem: 67.4, disk: null}});
+    assert.deepEqual(lines.map(l => l.text), ['12:40', '21 дек', 'CPU 4%', 'RAM 67%']);
+    assert.deepEqual(stripLines({time: '12:40', hw: {}}).map(l => l.text), ['12:40']);
+    assert.ok(stripLines({time: '1', hw: {cpu: 0}}).some(l => l.text === 'CPU 0%'), 'zero load is a number');
+});
