@@ -29,6 +29,10 @@ export const LIMITS = {
     batteryHealthPercent: 70,
     batteryLowPercent: 15,
     temperatureC: 85,
+    // Once "too hot" is shown it stays until the reading drops below this, so a
+    // processor that hovers around 85 does not make the warning (and the card)
+    // blink every few seconds.
+    temperatureClearC: 80,
 };
 
 // The full monitors the title of the card can open, the first one installed
@@ -346,7 +350,7 @@ export class HwSampler {
 // What is wrong, in the order it is worth showing. Each item is {id, kind,
 // level: 'warn'}; the card turns it into words (15 languages) and a mark, so
 // that colour is never the only signal. Only the indicators that are on count.
-export function attention(sample, limits = LIMITS) {
+export function attention(sample, limits = LIMITS, wasHot = false) {
     const out = [];
     const {disk, mem, battery, temp} = sample;
     if (disk?.total && disk.free !== null) {
@@ -367,7 +371,7 @@ export function attention(sample, limits = LIMITS) {
         if (battery.percent !== null && battery.percent < limits.batteryLowPercent && battery.status === 'discharging')
             out.push({id: 'battery', kind: 'battery_low', level: 'warn'});
     }
-    if (temp?.celsius != null && temp.celsius >= limits.temperatureC)
+    if (temp?.celsius != null && (temp.celsius >= limits.temperatureC || (wasHot && temp.celsius > limits.temperatureClearC)))
         out.push({id: 'temp', kind: 'too_hot', level: 'warn'});
     return out;
 }
