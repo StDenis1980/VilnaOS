@@ -223,6 +223,8 @@ export class WallpaperFace {
             head.add_child(make('number', 'vilna-face-number', {x_align: START}));
             head.add_child(make('weekday', 'vilna-face-weekday', {x_align: Clutter.ActorAlign.END, y_align: CENTER}));
             card.add_child(head);
+            this._glassHead = head;
+            L.number.connect('notify::height', () => this._shrinkGlassHead());
             card.add_child(make('month', 'vilna-face-month'));
             card.add_child(make('time', 'vilna-face-time'));
             card.add_child(rule());
@@ -314,7 +316,7 @@ export class WallpaperFace {
             this._root.destroy();
         }
         this._root = this._labels = this._playerBox = this._bars = this._barActors = null;
-        this._head = null;
+        this._head = this._glassHead = null;
         this._names = this._contour = this._glassRule = this._playerTile = null;
         this._scale = 0;
         this._weekdayId = 0;
@@ -365,6 +367,15 @@ export class WallpaperFace {
                 L.number.set_style(`font-size: ${px('number')}px; letter-spacing: ${-Math.round(8 * scale)}px;`);
             if (UPRIGHT_WEEKDAY.includes(this._style))
                 L.weekday.set_style(`font-size: ${px('weekday')}px; letter-spacing: ${Math.round(6 * scale)}px;`);
+            if (this._style === 'glass') {
+                // The same room under the digits as in the big date: cut it off,
+                // make the digits a fifth narrower so that the upright weekday has
+                // its own place at the right, and start them at the text's edge.
+                L.number.set_pivot_point(0, 0.5);
+                L.number.scale_x = 0.8;
+                L.number.translation_x = -Math.round(px('number') * 0.032);
+                this._shrinkGlassHead();
+            }
             if (this._style === 'date') {
                 // The number's box has empty room under its digits: lift the names into
                 // the digits and the weather up under them.
@@ -407,6 +418,14 @@ export class WallpaperFace {
         this._names.translation_x = Math.round(left - this._names.x - FACE_SIZES.date.month * scale * 0.07);
         if (this._labels?.weather)
             this._labels.weather.translation_x = Math.round(left - this._labels.weather.x);
+    }
+
+    _shrinkGlassHead() {
+        if (!this._glassHead || !this._labels?.number || !this._scale)
+            return;
+        const [, natural] = this._labels.number.get_preferred_height(-1);
+        const slack = Math.round(FACE_SIZES.glass.number * this._scale * 0.26);
+        this._glassHead.set_height(Math.max(1, natural - slack));
     }
 
     _turnWeekday() {
