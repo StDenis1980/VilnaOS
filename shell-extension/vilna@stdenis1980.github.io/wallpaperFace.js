@@ -225,6 +225,7 @@ export class WallpaperFace {
             card.add_child(head);
             this._glassHead = head;
             L.number.connect('notify::height', () => this._shrinkGlassHead());
+            L.number.connect('notify::width', () => this._turnWeekday());
             card.add_child(make('month', 'vilna-face-month'));
             card.add_child(make('time', 'vilna-face-time'));
             card.add_child(rule());
@@ -433,7 +434,10 @@ export class WallpaperFace {
         if (!wd)
             return;
         const shift = Math.round((wd.width - wd.height) / 2);
-        wd.translation_x = this._style === 'glass' ? shift : -shift;
+        // In the glass card the digits are a fifth narrower than their box, so the
+        // weekday moves right by that, to stand next to the digits.
+        const gap = this._style === 'glass' ? Math.round(this._labels.number.width * 0.14) : 0;
+        wd.translation_x = this._style === 'glass' ? shift + gap : -shift;
     }
 
     // The outlined day number (contour): the area is as big as two digits
