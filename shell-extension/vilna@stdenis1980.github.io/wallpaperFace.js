@@ -211,6 +211,7 @@ export class WallpaperFace {
             this._head = head;
             head.connect('notify::height', () => this._liftNames());
             names.connect('notify::height', () => this._liftNames());
+            names.connect('notify::y', () => this._liftNames());
             this._root.add_child(head);
             this._root.add_child(this._weatherBlock(L, false));
         } else if (style === 'glass') {
@@ -392,7 +393,9 @@ export class WallpaperFace {
         if (!this._names || !this._head || !this._scale)
             return;
         const slack = Math.round(FACE_SIZES.date.number * this._scale * 0.28);
-        this._names.translation_y = Math.max(0, this._head.height - slack - this._names.height);
+        // names.y is where the layout put it (the turn below does not change it).
+        const top = this._head.height - slack - this._names.height;
+        this._names.translation_y = Math.round(top - this._names.y);
     }
 
     _turnWeekday() {
