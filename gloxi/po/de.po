@@ -774,12 +774,12 @@ msgstr "{path}: [{name}] muss eine Tabelle sein"
 #: src/gloxi/config_edit.py
 #, python-brace-format
 msgid "cannot change {path}: {reason}"
-msgstr ""
+msgstr "{path} kann nicht geändert werden: {reason}"
 
 #: src/gloxi/config_edit.py
 #, python-brace-format
 msgid "cannot write {path}: {reason}"
-msgstr ""
+msgstr "{path} kann nicht geschrieben werden: {reason}"
 
 #: src/gloxi/dropping.py
 #, python-brace-format
@@ -1143,11 +1143,11 @@ msgstr "Gloxi merkt sich noch nichts über Sie."
 
 #: src/gloxi/gui/memory_dialog.py
 msgid "Let Gloxi remember what I ask it to"
-msgstr ""
+msgstr "Gloxi soll sich merken, worum ich es bitte"
 
 #: src/gloxi/gui/memory_dialog.py
 msgid "Off by default. It takes effect the next time Gloxi starts."
-msgstr ""
+msgstr "Standardmäßig aus. Gilt ab dem nächsten Start von Gloxi."
 
 #: src/gloxi/gui/memory_dialog.py
 msgid "Only what you asked Gloxi to remember. It is sealed on this computer, and you can forget any of it."
