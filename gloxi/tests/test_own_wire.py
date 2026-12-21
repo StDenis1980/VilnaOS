@@ -144,7 +144,7 @@ def _ask_with_own(server: ScriptedLlamaServer, prompt: str) -> str:
             for event in stream_events(messages, tools):
                 if isinstance(event, ToolCall):
                     calls.append(event)
-                else:
+                elif isinstance(event, str):
                     said.append(event)
         else:
             said.append("".join(client.stream(messages, tools=tools)))

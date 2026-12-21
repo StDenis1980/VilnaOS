@@ -32,6 +32,17 @@ class Message(TypedDict):
 
 
 @dataclass(frozen=True)
+class ToolStarted:
+    """The model began a function call: ``name`` is known, the arguments are still coming.
+
+    The whole call (``ToolCall``) follows at the end of the stream, seconds later on a slow
+    computer; this lets the window say what is happening meanwhile.
+    """
+
+    name: str
+
+
+@dataclass(frozen=True)
 class ToolCall:
     """A function call the model asked for; ``arguments`` is raw JSON text."""
 
@@ -190,7 +201,7 @@ class ChatClient:
 
     def stream_events(
         self, messages: Sequence[Message], tools: Sequence[dict] | None = None
-    ) -> Iterator[str | ToolCall]:
+    ) -> Iterator[str | ToolStarted | ToolCall]:
         """Like ``stream``, offering ``tools``: text pieces first, then any tool calls.
 
         For a local model, llama-server needs a chat template that knows tools
@@ -262,7 +273,7 @@ def _list(value: object) -> list:
     return value if isinstance(value, list) else []
 
 
-def _parse_sse(lines: Iterator[str]) -> Iterator[str | ToolCall]:
+def _parse_sse(lines: Iterator[str]) -> Iterator[str | ToolStarted | ToolCall]:
     # Tool calls arrive in fragments keyed by index; hand them out whole at the end.
     calls: dict[int, dict[str, str]] = {}
     for line in lines:
@@ -301,6 +312,10 @@ def _parse_sse(lines: Iterator[str]) -> Iterator[str | ToolCall]:
                     slot["name"] += fn["name"]
                 if isinstance(fn.get("arguments"), str):
                     slot["args"] += fn["arguments"]
+                    # The name is whole by the time the arguments start.
+                    if fn["arguments"].strip() and not slot.get("told") and slot["name"].strip():
+                        slot["told"] = "1"
+                        yield ToolStarted(slot["name"][:MAX_CALL_ID])
     for index in sorted(calls):
         slot = calls[index]
         yield ToolCall(slot["id"] or f"call_{index}", slot["name"], slot["args"] or "{}")
