@@ -205,7 +205,12 @@ export class WallpaperFace {
             names.add_child(make('month', 'vilna-face-month'));
             names.add_child(make('weekday', 'vilna-face-weekday'));
             names.add_child(make('time', 'vilna-face-time'));
+            names.y_align = START;
+            names.y_expand = false;
             head.add_child(names);
+            this._head = head;
+            head.connect('notify::height', () => this._liftNames());
+            names.connect('notify::height', () => this._liftNames());
             this._root.add_child(head);
             this._root.add_child(this._weatherBlock(L, false));
         } else if (style === 'glass') {
@@ -306,6 +311,7 @@ export class WallpaperFace {
             this._root.destroy();
         }
         this._root = this._labels = this._playerBox = this._bars = this._barActors = null;
+        this._head = null;
         this._names = this._contour = this._glassRule = this._playerTile = null;
         this._scale = 0;
         this._weekdayId = 0;
@@ -360,7 +366,7 @@ export class WallpaperFace {
                 // The number's box has empty room under its digits: lift the names into
                 // the digits and the weather up under them.
                 const slack = Math.round(px('number') * 0.28);
-                this._names.set_style(`padding: 0 0 ${slack}px 0;`);
+                this._liftNames();
                 L.weather.translation_y = -slack;
             }
             if (this._contour)
@@ -377,6 +383,16 @@ export class WallpaperFace {
             if (!this._weekdayId)
                 this._weekdayId = wd.connect('notify::width', () => this._turnWeekday());
         }
+    }
+
+    // Big date: the names stand on the lower part of the number's digits. The
+    // number's box has empty room under the digits (about 28 % of its size),
+    // so the names are moved down from the top of the box by hand.
+    _liftNames() {
+        if (!this._names || !this._head || !this._scale)
+            return;
+        const slack = Math.round(FACE_SIZES.date.number * this._scale * 0.28);
+        this._names.translation_y = Math.max(0, this._head.height - slack - this._names.height);
     }
 
     _turnWeekday() {
