@@ -197,16 +197,17 @@ export class WallpaperFace {
         const CENTER = Clutter.ActorAlign.CENTER;
         const rule = () => new St.Widget({style_class: 'vilna-face-rule'});
         if (style === 'date') {
+            // Mock-up A (v3): the number huge behind; month, weekday (flat) and
+            // time stand on its lower half; the weather is a row under it.
             const head = new St.Widget({layout_manager: new Clutter.BinLayout()});
             head.add_child(make('number', 'vilna-face-number', {x_align: START}));
-            // The weekday stands upright along the left edge (mock-up A).
-            head.add_child(make('weekday', 'vilna-face-weekday', {x_align: START, y_align: CENTER}));
-            const names = this._names = verticalBox({x_align: START, y_align: CENTER, style_class: 'vilna-face-names'});
+            const names = this._names = verticalBox({x_align: START, y_align: Clutter.ActorAlign.END, style_class: 'vilna-face-names'});
             names.add_child(make('month', 'vilna-face-month'));
+            names.add_child(make('weekday', 'vilna-face-weekday'));
             names.add_child(make('time', 'vilna-face-time'));
-            names.add_child(this._weatherBlock(L, true));
             head.add_child(names);
             this._root.add_child(head);
+            this._root.add_child(this._weatherBlock(L, false));
         } else if (style === 'glass') {
             // Mock-up B: one matt card; the weekday upright at the right of the number.
             const card = verticalBox({style_class: 'vilna-face-glasscard'});
@@ -355,8 +356,6 @@ export class WallpaperFace {
                 L.number.set_style(`font-size: ${px('number')}px; letter-spacing: ${-Math.round(8 * scale)}px;`);
             if (UPRIGHT_WEEKDAY.includes(this._style))
                 L.weekday.set_style(`font-size: ${px('weekday')}px; letter-spacing: ${Math.round(6 * scale)}px;`);
-            if (this._style === 'date')
-                this._names.set_style(`padding: 0 0 0 ${Math.round(sizes.weekday * scale * 2.4)}px;`);
             if (this._contour)
                 this._sizeContour(px('digit'));
         }

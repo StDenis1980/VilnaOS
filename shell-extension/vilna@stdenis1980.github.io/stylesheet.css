@@ -628,11 +628,11 @@
 }
 .vilna-dark .vilna-face-number { color: rgba(255, 255, 255, 0.26); text-shadow: none; }
 .vilna-light .vilna-face-number { color: rgba(19, 33, 58, 0.13); }
-.vilna-face-names { padding: 0 0 0 54px; spacing: 0; }
+.vilna-face-names { padding: 0; spacing: 0; }
 .vilna-face-month { font-size: 30px; font-weight: 800; letter-spacing: 1px; }
-.vilna-face-weekday { font-size: 14px; font-weight: 600; letter-spacing: 4px; opacity: 0.8; }
+.vilna-face-weekday { font-size: 14px; font-weight: 600; letter-spacing: 6px; opacity: 0.8; }
 .vilna-face-time { font-size: 26px; font-weight: 300; padding-top: 6px; }
-.vilna-face-weatherbox { padding-top: 18px; spacing: 2px; }
+.vilna-face-weatherbox { padding-top: 14px; spacing: 2px; }
 .vilna-face-weatherrow { spacing: 14px; }
 .vilna-face-weathericon { icon-size: 56px; }
 .vilna-face-temp { font-size: 56px; font-weight: 700; }

@@ -6,8 +6,7 @@
 // design/desktop/2026-12-07-data-pohoda-pleier/ (Denys, 7.12.2026):
 // - date:     «Big date»: the day of the month huge and see-through at the
 //             at the left, a little above the middle, the month over it,
-//             the weekday along the left edge
-//             (written upright, along the left edge, as in the mock-up),
+//             the weekday flat under the month (mock-up v3),
 //             then the time, the weather (icon, big temperature, words,
 //             the day's range) and the player, all sized to the screen;
 // - time:     «Time at the bottom»: the time huge and see-through at the
@@ -50,7 +49,7 @@ export function facePlacement(style, monitor, height) {
 // of the labels (wallpaperFace.js). 'digit' is the height of the font of the
 // outlined day number (contour).
 export const FACE_SIZES = {
-    date: {number: 500, month: 72, weekday: 22, time: 52, icon: 56, temp: 56, kind: 22, range: 20, track: 16},
+    date: {number: 560, month: 84, weekday: 20, time: 72, icon: 40, temp: 44, kind: 17, range: 16, track: 16},
     glass: {number: 330, month: 38, weekday: 18, time: 46, icon: 38, temp: 40, kind: 17, range: 15, track: 14},
     contour: {digit: 360, month: 40, weekday: 20, time: 84, icon: 40, temp: 40, kind: 16, range: 15, track: 14},
     thin: {time: 180, dateline: 22, month: 22, icon: 44, temp: 46, kind: 18, range: 16, track: 15},
@@ -58,7 +57,7 @@ export const FACE_SIZES = {
 };
 export const DATE_SIZES = FACE_SIZES.date;
 // The styles whose weekday stands upright, and the styles with the weather in a row.
-export const UPRIGHT_WEEKDAY = ['date', 'glass'];
+export const UPRIGHT_WEEKDAY = ['glass'];
 export const SCALE_BASE = 1080;
 
 export function faceScale(monitorHeight) {
