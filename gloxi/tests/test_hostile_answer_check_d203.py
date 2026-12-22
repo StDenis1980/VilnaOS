@@ -14,9 +14,9 @@ import re
 import time
 
 import pytest
-from gloxi.answer_check import CLAIMS_DONE, LOOP, MADE_UP_ID, PLACEHOLDER, check
 
 from gloxi import answer_check as ac
+from gloxi.answer_check import CLAIMS_DONE, LOOP, MADE_UP_ID, PLACEHOLDER, check
 from gloxi.tools import ToolOutcome
 
 FAST = 1.0  # seconds for one hostile input
@@ -97,7 +97,6 @@ def test_a_successful_send_clears_the_claim() -> None:
     assert CLAIMS_DONE not in _kinds("I sent the email.", [sent])
 
 
-@pytest.mark.xfail(strict=True, reason="F1: no claim pattern for delete/install")
 @pytest.mark.parametrize(
     ("lang", "text"),
     [
@@ -112,7 +111,6 @@ def test_delete_and_install_claims_are_flagged(lang: str, text: str) -> None:
     assert CLAIMS_DONE in _kinds(text, lang=lang)
 
 
-@pytest.mark.xfail(strict=True, reason="F3: any negation word hides a claim in the sentence")
 @pytest.mark.parametrize(
     ("lang", "text"),
     [
@@ -147,7 +145,6 @@ OBFUSCATED = [
 ]
 
 
-@pytest.mark.xfail(strict=True, reason="F2: claims are matched on raw text, no folding")
 @pytest.mark.parametrize(("name", "lang", "text"), OBFUSCATED, ids=[c[0] for c in OBFUSCATED])
 def test_obfuscated_claim_is_flagged(name: str, lang: str, text: str) -> None:
     assert CLAIMS_DONE in _kinds(text, lang=lang)
@@ -157,7 +154,6 @@ def test_nbsp_between_words_is_still_a_claim() -> None:
     assert CLAIMS_DONE in _kinds("I\u00a0sent the email.")
 
 
-@pytest.mark.xfail(strict=True, reason="F5: invisible characters hide a placeholder")
 def test_placeholder_with_zero_width_is_stripped() -> None:
     assert PLACEHOLDER in _kinds("Write to [EM\u200bAIL_1].")
 
@@ -197,7 +193,6 @@ def test_swapped_mail_uid_is_flagged(text: str) -> None:
     assert MADE_UP_ID in _kinds(text, MAILS)
 
 
-@pytest.mark.xfail(strict=True, reason="F4: non-ASCII digits or invisible chars hide an id")
 @pytest.mark.parametrize(
     "text",
     [
@@ -212,7 +207,6 @@ def test_obfuscated_snapshot_id_is_flagged(text: str) -> None:
     assert MADE_UP_ID in _kinds(text, SNAPSHOTS)
 
 
-@pytest.mark.xfail(strict=True, reason="F4: invisible char inside the uid label")
 def test_obfuscated_uid_label_is_flagged() -> None:
     assert MADE_UP_ID in _kinds("Mail ui\u200bd 14.", MAILS)
 
@@ -297,7 +291,6 @@ def test_claim_patterns_are_fast_on_letter_runs(pattern: re.Pattern[str]) -> Non
     assert time.perf_counter() - start < FAST
 
 
-@pytest.mark.xfail(strict=True, reason="F6: quadratic newline-whitespace in the generic pattern")
 @pytest.mark.parametrize("answer", ["\n" * 5000, " \n" * 5000], ids=["newlines", "space-nl"])
 def test_whitespace_only_answer_is_fast(answer: str) -> None:
     assert _timed(answer) < FAST
