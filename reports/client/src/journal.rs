@@ -30,6 +30,14 @@ pub fn entries(output: impl Read) -> Vec<Map<String, Value>> {
             Ok(0) | Err(_) => break,
             Ok(_) => {}
         }
+        // A line over the limit is dropped whole: its tail is not a line of
+        // its own and must not be read as an entry.
+        if line.len() as u64 == MAX_LINE && !line.ends_with(b"\n") {
+            if reader.skip_until(b'\n').is_err() {
+                break;
+            }
+            continue;
+        }
         if let Ok(Value::Object(entry)) = serde_json::from_str(&String::from_utf8_lossy(&line)) {
             out.push(entry);
         }
