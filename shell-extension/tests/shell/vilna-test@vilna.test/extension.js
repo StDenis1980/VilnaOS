@@ -1003,6 +1003,27 @@ async function widgets() {
     check('widgets: weather for the capital by default (Madrid)',
         await waitFor(() => weatherText()[2]?.startsWith('Madrid · '), 5000) ? weatherText().slice(1, 3) : weatherText(),
         ['18°', 'Madrid · Clear · ↑21° ↓11°']);
+    // The card turns to the week ahead and back.
+    const turnCard = () => widget('vilnaWeatherTurn').emit('clicked', 1);
+    const days = () => widget('vilnaWeatherForecast');
+    check('widgets: humidity and wind on the front of the card',
+        ['61%', '12 km/h'].every(v => weatherText().includes(v)), true);
+    const buttonAt = () => widget('vilnaWeatherTurn').get_transformed_position()[1];
+    await sleep(300);
+    const frontAt = buttonAt();
+    turnCard();
+    check('widgets: the back shows seven days', await waitFor(() => days().visible, 3000)
+        ? days().get_child().get_first_child().get_n_children() : weatherText(), 7);
+    await sleep(400);
+    check('widgets: the button stays where it was', Math.abs(buttonAt() - frontAt) < 2, true);
+    if (GLib.getenv('VILNA_TEST_SHOTS'))
+        await shot('weather-card-back');
+    turnCard();
+    check('widgets: and turns back', await waitFor(() => !days().visible, 3000), true);
+    await sleep(400);
+    check('widgets: and it is still there after turning back', Math.abs(buttonAt() - frontAt) < 2, true);
+    if (GLib.getenv('VILNA_TEST_SHOTS'))
+        await shot('weather-card-front');
     const sky = theSky();
     check('sky: a clear day behind the weather, with dark text',
         [sky?.kind, sky?.actor.visible, widget('vilnaWeatherWidget')?.get_last_child().has_style_class_name('vilna-sky-ink-dark')],

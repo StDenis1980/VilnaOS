@@ -737,3 +737,60 @@
 .vilna-dark .vilna-hw-open {
   color: #8db4ff;
 }
+
+/* The two sides of the weather card (weatherCard.js): the values under
+   the temperature and the days on the back, each on a veil over the sky. */
+.vilna-weather-panel {
+  border-radius: 14px;
+  padding: 10px 12px;
+  background-color: rgba(128, 128, 128, 0.16);
+}
+
+.vilna-sky-ink-dark .vilna-weather-panel {
+  background-color: rgba(255, 255, 255, 0.66);
+  color: #13213a;
+}
+
+.vilna-sky-ink-light .vilna-weather-panel {
+  background-color: rgba(14, 26, 46, 0.58);
+  color: #f2e8d5;
+}
+
+.vilna-weather-values { spacing: 8px; margin-top: 4px; }
+.vilna-weather-value-row { spacing: 8px; }
+.vilna-weather-value-name { font-size: 11px; }
+.vilna-weather-value { font-size: 14px; font-weight: bold; }
+
+.vilna-weather-back { spacing: 6px; }
+.vilna-weather-days { padding: 6px 4px; spacing: 2px; }
+.vilna-weather-day { padding: 6px 0; border-radius: 12px; spacing: 3px; font-size: 12px; }
+.vilna-weather-day-selected { background-color: rgba(45, 107, 255, 0.22); }
+.vilna-sky-ink-dark .vilna-weather-day-selected { background-color: #ffffff; }
+.vilna-sky-ink-light .vilna-weather-day-selected { background-color: #f2e8d5; color: #13213a; }
+.vilna-weather-weekday { font-weight: bold; }
+.vilna-weather-day-icon { icon-size: 22px; }
+.vilna-weather-high { font-weight: bold; }
+.vilna-weather-bar {
+  width: 8px;
+  border-radius: 4px;
+  background-gradient-direction: vertical;
+  background-gradient-start: #f5a623;
+  background-gradient-end: #2d6bff; /* blue */
+}
+.vilna-weather-rain { font-weight: bold; }
+.vilna-weather-note { font-size: 11px; }
+
+.vilna-weather-turn {
+  min-width: 74px; /* one width on both sides: the line beside it wraps alike */
+  min-height: 30px;
+  padding: 2px 14px;
+  border-radius: 99px;
+  border: 1px solid rgba(128, 128, 128, 0.5);
+  background-color: rgba(128, 128, 128, 0.18);
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.vilna-weather-turn:hover, .vilna-weather-turn:focus { background-color: rgba(128, 128, 128, 0.36); }
+.vilna-sky-ink-dark .vilna-weather-turn { background-color: rgba(255, 255, 255, 0.72); color: #13213a; }
+.vilna-sky-ink-light .vilna-weather-turn { background-color: rgba(14, 26, 46, 0.55); color: #f2e8d5; }

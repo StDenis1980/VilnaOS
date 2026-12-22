@@ -11,6 +11,8 @@
 // does something else go out: the text they type into the search, or,
 // after they agree, their approximate position rounded to about 10 km.
 
+import {BACK_DAYS, parseDays} from './weatherCard.js';
+
 export const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
 export const GEOCODE_URL = 'https://geocoding-api.open-meteo.com/v1/search';
 // Coordinates sent for "my location" keep one decimal: about 11 km.
@@ -100,15 +102,17 @@ export function roundForPrivacy(value) {
 export function forecastUrl(place, base = FORECAST_URL) {
     const q = [
         `latitude=${place.lat.toFixed(2)}`, `longitude=${place.lon.toFixed(2)}`,
-        'current=temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m,wind_gusts_10m',
-        'daily=temperature_2m_max,temperature_2m_min',
-        'timezone=auto', 'forecast_days=1',
+        'current=temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m,wind_gusts_10m,'
+            + 'relative_humidity_2m,wind_direction_10m',
+        'daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max,precipitation_sum',
+        'timezone=auto', `forecast_days=${BACK_DAYS}`,
     ];
     return `${base}?${q.join('&')}`;
 }
 
-// The Open-Meteo answer -> {temp, high, low, code, day, feels, wind, gusts}
-// (wind in km/h; feels, wind and gusts null when missing), or null.
+// The Open-Meteo answer -> {temp, high, low, code, day, feels, wind, gusts,
+// humidity, windDirection, precip, days} (wind in km/h; what is missing is
+// null, days may be empty), or null.
 export function parseForecast(text) {
     let data;
     try {
@@ -124,9 +128,12 @@ export function parseForecast(text) {
         return null;
     const first = a => Array.isArray(a) && finite(a[0]) ? Math.round(a[0]) : null;
     const value = v => finite(v) ? Math.round(v) : null;
+    const days = parseDays(daily);
     return {temp: Math.round(temp), high: first(daily.temperature_2m_max), low: first(daily.temperature_2m_min),
         code, day: current.is_day !== 0, feels: value(current.apparent_temperature),
-        wind: value(current.wind_speed_10m), gusts: value(current.wind_gusts_10m)};
+        wind: value(current.wind_speed_10m), gusts: value(current.wind_gusts_10m),
+        humidity: value(current.relative_humidity_2m), windDirection: value(current.wind_direction_10m),
+        precip: days[0]?.precip ?? null, days};
 }
 
 export function geocodeUrl(query, language, base = GEOCODE_URL) {

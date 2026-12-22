@@ -37,6 +37,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {
+    languageOf,
     CARD_KEYS, REFRESH_MINUTES, RETRY_MINUTES, askArgv, backupWhen, cardOrder, forecastUrl, gloxiMessage,
     homeCountry, lastBackup, parseForecast, todayEvents, weatherPlace, weatherScene, widgetText,
 } from './lib/widgets.js';
@@ -45,6 +46,8 @@ import {skyOpacity, widgetWidth} from './lib/widgetLook.js';
 import {panelEvent, panelMode, panelState, stripLines, tabIconSize} from './lib/widgetPanel.js';
 import {clockText} from './lib/clockInfo.js';
 import {skyColours} from './lib/weatherSky.js';
+import {backDays, cardText} from './lib/weatherCard.js';
+import {conditions, forecast as forecastBack, turn, turnButton} from './weatherCard.js';
 import {ClockCard} from './clockCard.js';
 import {HwCard} from './hwCard.js';
 import {WallpaperFace} from './wallpaperFace.js';
@@ -75,6 +78,11 @@ function card(name, title) {
     if (title)
         box.add_child(label(title.toUpperCase(), 'vilna-widget-title'));
     return box;
+}
+
+function ensureStyles(actor) {
+    actor.ensure_style?.();
+    actor.get_children().forEach(ensureStyles);
 }
 
 function readText(path) {
@@ -202,12 +210,38 @@ export class Widgets {
         row.add_child(this._weatherIcon);
         const weatherButton = new St.Button({child: row, x_expand: true, style_class: 'vilna-widget-plain'});
         weatherButton.connect('clicked', () => this._openPreferences?.());
-        this._weatherContent.add_child(weatherButton);
+        this._weatherFront = verticalBox({x_expand: true, y_expand: true, style_class: 'vilna-weather-back'});
+        this._weatherFront.add_child(weatherButton);
+        this._weatherValues = new St.Bin({x_expand: true, y_expand: true});
+        this._weatherFront.add_child(this._weatherValues);
+        // Both sides stand in one place of one height, so the button
+        // under them does not move when the card turns.
+        this._weatherFaces = verticalBox({x_expand: true});
+        this._weatherFaces.add_child(this._weatherFront);
+        this._weatherContent.add_child(this._weatherFaces);
+        this._weatherDays = new St.Bin({x_expand: true, visible: false});
+        this._weatherDays.name = 'vilnaWeatherForecast';
+        this._weatherFaces.add_child(this._weatherDays);
+        this._weatherTurned = false;
         // Open-Meteo's licence asks for a link next to the data shown.
         this._credit = new St.Button({child: label(t.dataBy, 'vilna-widget-line vilna-widget-credit'), x_expand: true,
             x_align: Clutter.ActorAlign.START, style_class: 'vilna-widget-plain', visible: false});
         this._credit.connect('clicked', () => Gio.AppInfo.launch_default_for_uri('https://open-meteo.com/', null));
-        this._weatherContent.add_child(this._credit);
+        // Turns the card to the days ahead and back.
+        this._turnButton = turnButton('', () => turn(this._weatherCard, () => {
+            this._weatherTurned = !this._weatherTurned;
+            this._syncSide();
+        }));
+        this._turnButton.name = 'vilnaWeatherTurn';
+        this._turnButton.visible = false;
+        // The licence line is long: it wraps rather than being cut.
+        const credit = this._credit.get_child().clutter_text;
+        credit.line_wrap = true;
+        credit.ellipsize = Pango.EllipsizeMode.NONE;
+        const footer = new St.BoxLayout({x_expand: true, style_class: 'vilna-weather-value-row'});
+        footer.add_child(this._credit);
+        footer.add_child(this._turnButton);
+        this._weatherContent.add_child(footer);
         // Warnings below the forecast (weatherAlerts.js).
         this._alerts = new WeatherAlerts(this._settings, this._dir, () => this.currentPlace(), () => this._country());
         this._weatherContent.add_child(this._alerts.actor);
@@ -803,6 +837,7 @@ export class Widgets {
         this._syncStrip();
         this._setSky(scene);
         this._credit.visible = Boolean(scene);
+        this._fillCard(scene ? forecast : null);
         if (!place) {
             this._temp.text = '—';
             this._weatherLine.text = t.chooseCity;
@@ -822,6 +857,41 @@ export class Widgets {
 
     // The sky behind the card, and text that reads on it; without a
     // forecast the card is plain glass like the others.
+    // The values on the front and the days on the back.
+    _fillCard(forecast) {
+        const card = cardText(languageOf(GLib.get_language_names()));
+        const days = forecast ? backDays(forecast.days) : [];
+        this._weatherValues.get_child()?.destroy();
+        this._weatherDays.get_child()?.destroy();
+        if (forecast)
+            this._weatherValues.set_child(conditions(forecast, card));
+        if (days.length > 1)
+            this._weatherDays.set_child(forecastBack(days, card, this._text.kinds));
+        else
+            this._weatherTurned = false;
+        this._turnButton.visible = days.length > 1;
+        this._syncSide();
+    }
+
+    _syncSide() {
+        const card = cardText(languageOf(GLib.get_language_names()));
+        const back = this._weatherTurned;
+        const sides = this._weatherDays.get_child() ? [this._weatherFront, this._weatherDays] : [];
+        const width = this._weatherFaces.get_stage() && this._weatherFaces.width > 0 ? this._weatherFaces.width : -1;
+        // set_height(-1) first: the side's own size, not the one set before.
+        this._weatherFaces.set_height(-1);
+        if (sides.length && this._weatherFaces.get_stage()) {
+            // A side not shown yet has no style: measured without it, it
+            // comes out lower than it will be.
+            sides.forEach(ensureStyles);
+            this._weatherFaces.set_height(Math.max(...sides.map(side => side.get_preferred_height(width)[1])));
+        }
+        this._weatherFront.visible = !back;
+        this._weatherDays.visible = back;
+        this._turnButton.label = back ? `‹ ${card.back}` : `${card.forecast} ›`;
+        this._weatherContent.get_first_child().text = (back ? card.nextDays : this._text.weather).toUpperCase();
+    }
+
     _setSky(scene) {
         const content = this._weatherContent;
         for (const name of ['vilna-widget-on-sky', 'vilna-sky-ink-dark', 'vilna-sky-ink-light'])
