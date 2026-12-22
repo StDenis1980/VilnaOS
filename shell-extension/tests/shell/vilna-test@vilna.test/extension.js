@@ -526,44 +526,6 @@ async function sidePanel(settings, [mx, mw, mh, top]) {
         [panelFocused(), heard.at(-1)?.[0], away.acknowledged], [false, 'Нагадування: Обід о 13:00', true]);
     listAccessible.disconnect(hearing);
 
-    // A click on the message field, with the typing cursor in a window:
-    // on the text itself, and on the field's padding beside it.
-    for (const [where, actor, edge] of [['text', view.entry, false], ['padding', view._field, true]]) {
-        view.entry.set_text('');
-        global.stage.set_key_focus(null);
-        findWindow(OTHER).activate(global.get_current_time());
-        await sleep(400);
-        const [fx, fy] = actor.get_transformed_position();
-        const [fw, fh] = actor.get_transformed_size();
-        const x = fx + (edge ? 3 : fw / 2), y = fy + fh / 2;
-        pointer.notify_absolute_motion(GLib.get_monotonic_time(), x, y);
-        await sleep(300);
-        const chain = [];
-        for (let a = global.stage.get_actor_at_pos(Clutter.PickMode.REACTIVE, x, y); a; a = a.get_parent())
-            chain.push(a.style_class || a.constructor?.name);
-        lines.push(`NOTE field ${where}: under the pointer ${chain.join(' < ')}`);
-        pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.PRESSED);
-        await sleep(100);
-        pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.RELEASED);
-        await sleep(600);
-        // A space: the same in every keyboard layout.
-        await press(Clutter.KEY_space);
-        const focus = global.stage.get_key_focus();
-        lines.push(`NOTE field ${where}: key focus ${focus?.constructor?.name} ${focus?.style_class ?? ''}, is the text ${focus === view.entry.clutter_text}, focus window ${global.display.focus_window?.get_wm_class() ?? null}`);
-        check(`side panel: a click on the field's ${where} takes the typing`,
-            [panelFocused(), view.entry.get_text()], [true, ' ']);
-    }
-    // The control: the same key after the panel focused the field itself.
-    view.entry.set_text('');
-    global.stage.set_key_focus(null);
-    findWindow(OTHER).activate(global.get_current_time());
-    await sleep(400);
-    view.focus();
-    await sleep(200);
-    await press(Clutter.KEY_space);
-    check('side panel: focused by the panel, the field takes the typing', view.entry.get_text(), ' ');
-    view.entry.set_text('');
-
     settings.set_string('gloxi-dock-size', 'one-third');
     await sleep(800);
     check('strip: one third', dockPanel(), [1280, top, 640, mh - top]);
@@ -629,6 +591,44 @@ async function sidePanel(settings, [mx, mw, mh, top]) {
         await waitFor(() => settings.get_boolean('gloxi-panel-open'), 3000), true);
     await sleep(300);
     check('side panel: a new panel says hello again', panelRequests.filter(r => r.method === 'hello').length >= 2, true);
+    const reopened = dock.view;
+    // A click on the message field, with the typing cursor in a window:
+    // on the text itself, and on the field's padding beside it.
+    for (const [where, actor, edge] of [['text', reopened.entry, false], ['padding', reopened._field, true]]) {
+        reopened.entry.set_text('');
+        global.stage.set_key_focus(null);
+        findWindow(OTHER).activate(global.get_current_time());
+        await sleep(400);
+        const [fx, fy] = actor.get_transformed_position();
+        const [fw, fh] = actor.get_transformed_size();
+        const x = fx + (edge ? 3 : fw / 2), y = fy + fh / 2;
+        pointer.notify_absolute_motion(GLib.get_monotonic_time(), x, y);
+        await sleep(300);
+        const chain = [];
+        for (let a = global.stage.get_actor_at_pos(Clutter.PickMode.REACTIVE, x, y); a; a = a.get_parent())
+            chain.push(a.style_class || a.constructor?.name);
+        lines.push(`NOTE field ${where}: under the pointer ${chain.join(' < ')}`);
+        pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.PRESSED);
+        await sleep(100);
+        pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.RELEASED);
+        await sleep(600);
+        // A space: the same in every keyboard layout.
+        await press(Clutter.KEY_space);
+        const focus = global.stage.get_key_focus();
+        lines.push(`NOTE field ${where}: key focus ${focus?.constructor?.name} ${focus?.style_class ?? ''}, is the text ${focus === reopened.entry.clutter_text}, focus window ${global.display.focus_window?.get_wm_class() ?? null}`);
+        check(`side panel: a click on the field's ${where} takes the typing`,
+            [panelFocused(), reopened.entry.get_text()], [true, ' ']);
+    }
+    // The control: the same key after the panel focused the field itself.
+    reopened.entry.set_text('');
+    global.stage.set_key_focus(null);
+    findWindow(OTHER).activate(global.get_current_time());
+    await sleep(400);
+    reopened.focus();
+    await sleep(200);
+    await press(Clutter.KEY_space);
+    check('side panel: focused by the panel, the field takes the typing', reopened.entry.get_text(), ' ');
+    reopened.entry.set_text('');
 
     // A second monitor: the panel opens where the focused window is, and
     // only that monitor gives up the strip, also on the edge between them.
