@@ -113,7 +113,7 @@ impl SyntheticPersonal {
         let email_zwsp = [user.as_str(), "\u{200b}@\u{200b}", domain.as_str()].concat();
         let home_path = ["/home/", user.as_str(), "/Documents/tax-2026.pdf"].concat();
         let ipv4 = ["198.51.", "100.42"].concat();
-        let ipv6 = ["2001:db8:", "85a3::8a2e:370:7334"].concat();
+        let ipv6 = ["2001:db8:85a3:", ":8a2e:370:7334"].concat();
         let mac = ["02:00:5e:", "10:20:30"].concat();
         let phone = ["+34 ", "600 ", "000 ", "123"].concat();
         let iban = ["ES91", "2100", "0418", "4502", "0005", "1332"].concat();
