@@ -41,6 +41,7 @@ from gloxi.gui.cards import card_view
 from gloxi.llm import ModelError, ModelUnavailable
 from gloxi.router import CloudNotAllowed, NetworkRefused, Route, Router
 from gloxi.tools import ToolOutcome
+from gloxi.usage_share import UsageShare
 from gloxi.vpn_intro import VpnIntro
 
 # Runs a callable on a worker; replaced by a synchronous runner in tests.
@@ -186,6 +187,11 @@ class ChatController:
         self.runner = runner
         self.intro = intro
         self.vpn = vpn
+        # Test builds: the question about sending the usage log (gloxi.usage_share).
+        self.usage: UsageShare | None = None
+        if conversation.usage_log is not None:
+            self.usage = UsageShare(conversation.usage_log)
+            conversation.after_usage = self.usage.send_if_due
         self.busy = False
         # Set by the window: True once the person said no to the model download.
         self.model_declined: Callable[[], bool] = lambda: False
@@ -210,6 +216,13 @@ class ChatController:
         text = raw.strip()
         if not text or self.busy:
             return False
+        if self.usage is not None and self.usage.active:
+            self.view.show_user_message(text)
+            if text == "/cancel":
+                return self._talk_step(self.usage, self.usage.cancel, self._usage_label())
+            return self._talk_step(self.usage, lambda: self.usage.answer(text), self._usage_label())
+        if text == "/stats" and self.usage is not None:
+            return self._talk_step(self.usage, self.usage.start, self._usage_label())
         if text == "/backup":
             return self.offer_intro(always=True)
         if text == "/vpn":
@@ -292,6 +305,8 @@ class ChatController:
         """
         if self.busy:
             return False
+        if not always and self.usage is not None and self.usage.offer():
+            return self._talk_step(self.usage, self.usage.start, self._usage_label())
         if not always and self.vpn is not None and self.vpn.chosen():
             return self.offer_vpn()
         if self.intro is None:
@@ -343,7 +358,15 @@ class ChatController:
         """The window's "Bad answer" button: same as /badanswer."""
         return self.submit("/badanswer")
 
-    def _talk_step(self, talk: BadAnswerTalk, step: Callable[[], Turn]) -> bool:
+    def _usage_label(self) -> str:
+        return _("Gloxi, test build")
+
+    def _talk_step(
+        self,
+        talk: BadAnswerTalk | UsageShare,
+        step: Callable[[], Turn],
+        label: str | None = None,
+    ) -> bool:
         # The record is masked and written off the UI thread, like /feedback.
         self.busy = True
         self.view.set_busy(True)
@@ -351,7 +374,7 @@ class ChatController:
         def job() -> None:
             try:
                 turn = step()
-                self.view.start_answer(_("Gloxi, bad answer"))
+                self.view.start_answer(label or _("Gloxi, bad answer"))
                 self._first_words()
                 self.view.append_answer(turn.render())
                 self.view.finish_answer()

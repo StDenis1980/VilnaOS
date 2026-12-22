@@ -1123,6 +1123,10 @@ msgstr "Gloxi, roïna resposta"
 msgid "Gloxi, feedback"
 msgstr "Gloxi, opinió"
 
+#: src/gloxi/gui/controller.py
+msgid "Gloxi, test build"
+msgstr "Gloxi, versió de prova"
+
 #: src/gloxi/gui/controller.py src/gloxi/gui/remote.py
 msgid "Local"
 msgstr "Local"
@@ -1867,6 +1871,38 @@ msgstr "{what} (fet; atenció: el contingut {warnings})"
 #, python-brace-format
 msgid "{what} (error: {message})"
 msgstr "{what} (error: {message})"
+
+#: src/gloxi/usage_share.py
+msgid "All right. Nothing is sent. /stats changes this."
+msgstr "D'acord. No s'envia res. Pots canviar-ho amb /stats."
+
+#: src/gloxi/usage_share.py
+msgid "I could not save your answer, so nothing is sent."
+msgstr "No he pogut guardar la resposta, així que no s'envia res."
+
+#: src/gloxi/usage_share.py
+msgid "No, keep it on this computer"
+msgstr "No, deixa-ho en este ordinador"
+
+#: src/gloxi/usage_share.py
+msgid "Please answer with 1 or 2."
+msgstr "Respon amb 1 o 2."
+
+#: src/gloxi/usage_share.py
+msgid "Thank you. I will send it once a day. /stats turns it off."
+msgstr "Gràcies. Ho enviaré una vegada al dia. /stats ho desactiva."
+
+#: src/gloxi/usage_share.py
+msgid "The latest lines look like this:"
+msgstr "Les últimes línies són així:"
+
+#: src/gloxi/usage_share.py
+msgid "This is a test build of Gloxi. To find what is slow or broken, it can send the Vilna team once a day one line for each message: the time, the language, how many seconds the answer took, which functions ran and any error. Never what you wrote or what I answered, and no name. You can change this with /stats."
+msgstr "Esta és una versió de prova de Gloxi. Per a trobar què va lent o falla, pot enviar a l'equip de Vilna una vegada al dia una línia per cada missatge: l'hora, la llengua, quants segons ha tardat la resposta, quines funcions s'han executat i si hi ha hagut algun error. Mai el que has escrit ni el que he respost, i sense el teu nom. Pots canviar-ho amb /stats."
+
+#: src/gloxi/usage_share.py
+msgid "Yes, send once a day"
+msgstr "Sí, envia-ho una vegada al dia"
 
 #: src/gloxi/voice/cli.py
 msgid "Listening… speak now."

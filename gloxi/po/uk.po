@@ -1122,6 +1122,10 @@ msgstr "Gloxi, погана відповідь"
 msgid "Gloxi, feedback"
 msgstr "Gloxi, відгук"
 
+#: src/gloxi/gui/controller.py
+msgid "Gloxi, test build"
+msgstr "Gloxi, тестова збірка"
+
 #: src/gloxi/gui/controller.py src/gloxi/gui/remote.py
 msgid "Local"
 msgstr "Локальна"
@@ -1866,6 +1870,38 @@ msgstr "{what} (виконано; увага: вміст {warnings})"
 #, python-brace-format
 msgid "{what} (error: {message})"
 msgstr "{what} (помилка: {message})"
+
+#: src/gloxi/usage_share.py
+msgid "All right. Nothing is sent. /stats changes this."
+msgstr "Гаразд. Нічого не надсилається. Змінити це можна командою /stats."
+
+#: src/gloxi/usage_share.py
+msgid "I could not save your answer, so nothing is sent."
+msgstr "Не вдалося зберегти вашу відповідь, тому нічого не надсилається."
+
+#: src/gloxi/usage_share.py
+msgid "No, keep it on this computer"
+msgstr "Ні, лишити на цьому комп'ютері"
+
+#: src/gloxi/usage_share.py
+msgid "Please answer with 1 or 2."
+msgstr "Будь ласка, відповідайте 1 або 2."
+
+#: src/gloxi/usage_share.py
+msgid "Thank you. I will send it once a day. /stats turns it off."
+msgstr "Дякую. Надсилатиму раз на день. /stats вимикає це."
+
+#: src/gloxi/usage_share.py
+msgid "The latest lines look like this:"
+msgstr "Останні рядки виглядають так:"
+
+#: src/gloxi/usage_share.py
+msgid "This is a test build of Gloxi. To find what is slow or broken, it can send the Vilna team once a day one line for each message: the time, the language, how many seconds the answer took, which functions ran and any error. Never what you wrote or what I answered, and no name. You can change this with /stats."
+msgstr "Це тестова збірка Gloxi. Щоб знаходити, що працює повільно чи ламається, вона може раз на день надсилати команді Vilna по одному рядку про кожне повідомлення: час, мову, скільки секунд тривала відповідь, які функції виконувалися і чи була помилка. Ніколи не надсилається те, що ви написали чи що я відповів, і немає вашого імені. Змінити це можна командою /stats."
+
+#: src/gloxi/usage_share.py
+msgid "Yes, send once a day"
+msgstr "Так, надсилати раз на день"
 
 #: src/gloxi/voice/cli.py
 msgid "Listening… speak now."

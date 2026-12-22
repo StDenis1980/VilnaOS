@@ -69,7 +69,7 @@
   "privacy_gloxi_1": "By default Gloxi uses a model on your computer, and your conversations do not leave it.",
   "privacy_gloxi_2": "The model is downloaded only after you agree; only the request for the file is sent.",
   "privacy_gloxi_3": "You turn the cloud on yourself, with your own key for a service you choose. Personal data is masked on the device before it is sent. What that service does with the masked text is up to its own policy.",
-  "privacy_gloxi_4": "Gloxi sends no usage statistics. Feedback and crash reports leave your computer only with your consent, as described above.",
+  "privacy_gloxi_4": "Gloxi sends no usage statistics, with one exception: test builds (before version 1.0) ask whether to send us, once a day, one line per message with the time, language, response time, functions used and errors, never the text of your conversations. Nothing is sent unless you say yes, and /stats changes the answer. Feedback and crash reports leave your computer only with your consent, as described above.",
   "privacy_contact_h": "Contact",
   "privacy_contact_p": "Privacy questions: {{contact}}. Vulnerabilities: privately, see <a href=\"{{security_url}}\">Security</a>.",
   "nf_title": "Page not found",

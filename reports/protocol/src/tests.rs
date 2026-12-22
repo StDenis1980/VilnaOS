@@ -336,3 +336,18 @@ fn the_installer_conversation_keeps_its_end_and_is_scrubbed() {
     let stored = serde_json::to_value(&old).unwrap();
     assert!(stored.get("conversation").is_none());
 }
+
+#[test]
+fn the_usage_lines_of_a_test_build_pass_the_scrub_unchanged() {
+    let text = "Gloxi 0.2.0 usage, one line per message\n\
+        2026-12-22T09:31 way=model to=local lang=uk first=1.23 total=12.5 empty=no error=- \
+        calls=calendar.list_events:done,files.read_file:denied:denied_user";
+    let f = feedback(serde_json::json!({
+        "kind": "usage", "text": text, "contact": "taras@example.com", "may_publish": true
+    }))
+    .unwrap();
+    assert_eq!(f.kind, FeedbackKind::Usage);
+    assert_eq!(f.text, text);
+    assert_eq!(f.contact, None);
+    assert!(!f.may_publish);
+}

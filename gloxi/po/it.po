@@ -1122,6 +1122,10 @@ msgstr "Gloxi, risposta sbagliata"
 msgid "Gloxi, feedback"
 msgstr "Gloxi, feedback"
 
+#: src/gloxi/gui/controller.py
+msgid "Gloxi, test build"
+msgstr "Gloxi, versione di prova"
+
 #: src/gloxi/gui/controller.py src/gloxi/gui/remote.py
 msgid "Local"
 msgstr "Locale"
@@ -1866,6 +1870,38 @@ msgstr "{what} (fatto; attenzione: il contenuto {warnings})"
 #, python-brace-format
 msgid "{what} (error: {message})"
 msgstr "{what} (errore: {message})"
+
+#: src/gloxi/usage_share.py
+msgid "All right. Nothing is sent. /stats changes this."
+msgstr "Va bene. Non viene inviato nulla. Puoi cambiarlo con /stats."
+
+#: src/gloxi/usage_share.py
+msgid "I could not save your answer, so nothing is sent."
+msgstr "Non sono riuscito a salvare la risposta, quindi non viene inviato nulla."
+
+#: src/gloxi/usage_share.py
+msgid "No, keep it on this computer"
+msgstr "No, tienilo su questo computer"
+
+#: src/gloxi/usage_share.py
+msgid "Please answer with 1 or 2."
+msgstr "Rispondi con 1 o 2."
+
+#: src/gloxi/usage_share.py
+msgid "Thank you. I will send it once a day. /stats turns it off."
+msgstr "Grazie. Lo invierò una volta al giorno. /stats lo disattiva."
+
+#: src/gloxi/usage_share.py
+msgid "The latest lines look like this:"
+msgstr "Le ultime righe sono così:"
+
+#: src/gloxi/usage_share.py
+msgid "This is a test build of Gloxi. To find what is slow or broken, it can send the Vilna team once a day one line for each message: the time, the language, how many seconds the answer took, which functions ran and any error. Never what you wrote or what I answered, and no name. You can change this with /stats."
+msgstr "Questa è una versione di prova di Gloxi. Per trovare ciò che è lento o non funziona, può inviare al team Vilna una volta al giorno una riga per ogni messaggio: l'ora, la lingua, quanti secondi ha richiesto la risposta, quali funzioni sono state eseguite e l'eventuale errore. Mai ciò che hai scritto o ciò che ho risposto, e senza il tuo nome. Puoi cambiarlo con /stats."
+
+#: src/gloxi/usage_share.py
+msgid "Yes, send once a day"
+msgstr "Sì, invia una volta al giorno"
 
 #: src/gloxi/voice/cli.py
 msgid "Listening… speak now."

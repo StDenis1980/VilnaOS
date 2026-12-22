@@ -1122,6 +1122,10 @@ msgstr "Gloxi, špatná odpověď"
 msgid "Gloxi, feedback"
 msgstr "Gloxi, zpětná vazba"
 
+#: src/gloxi/gui/controller.py
+msgid "Gloxi, test build"
+msgstr "Gloxi, testovací sestavení"
+
 #: src/gloxi/gui/controller.py src/gloxi/gui/remote.py
 msgid "Local"
 msgstr "Místní"
@@ -1866,6 +1870,38 @@ msgstr "{what} (hotovo; pozor: obsah {warnings})"
 #, python-brace-format
 msgid "{what} (error: {message})"
 msgstr "{what} (chyba: {message})"
+
+#: src/gloxi/usage_share.py
+msgid "All right. Nothing is sent. /stats changes this."
+msgstr "Dobře. Nic se neodesílá. Změníte to příkazem /stats."
+
+#: src/gloxi/usage_share.py
+msgid "I could not save your answer, so nothing is sent."
+msgstr "Odpověď se nepodařilo uložit, takže se nic neodesílá."
+
+#: src/gloxi/usage_share.py
+msgid "No, keep it on this computer"
+msgstr "Ne, ponechat v tomto počítači"
+
+#: src/gloxi/usage_share.py
+msgid "Please answer with 1 or 2."
+msgstr "Odpovězte prosím 1 nebo 2."
+
+#: src/gloxi/usage_share.py
+msgid "Thank you. I will send it once a day. /stats turns it off."
+msgstr "Děkuji. Budu odesílat jednou denně. /stats to vypne."
+
+#: src/gloxi/usage_share.py
+msgid "The latest lines look like this:"
+msgstr "Poslední řádky vypadají takto:"
+
+#: src/gloxi/usage_share.py
+msgid "This is a test build of Gloxi. To find what is slow or broken, it can send the Vilna team once a day one line for each message: the time, the language, how many seconds the answer took, which functions ran and any error. Never what you wrote or what I answered, and no name. You can change this with /stats."
+msgstr "Toto je testovací sestavení Gloxi. Abychom zjistili, co je pomalé nebo nefunguje, může jednou denně posílat týmu Vilna jeden řádek o každé zprávě: čas, jazyk, kolik sekund trvala odpověď, které funkce běžely a zda došlo k chybě. Nikdy to, co jste napsali nebo co jsem odpověděl, a bez jména. Změníte to příkazem /stats."
+
+#: src/gloxi/usage_share.py
+msgid "Yes, send once a day"
+msgstr "Ano, odesílat jednou denně"
 
 #: src/gloxi/voice/cli.py
 msgid "Listening… speak now."
