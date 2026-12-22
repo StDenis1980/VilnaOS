@@ -36,7 +36,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from typing import Any
 
-from gloxi import mail_flow, morning_digest, secretary_quick, secretary_settings
+from gloxi import mail_flow, morning_digest, saved_place, secretary_quick, secretary_settings
 from gloxi.llm import Message, ModelError, ModelUnavailable
 from gloxi.mail_flow import MailFlow
 from gloxi.recipes import function_for
@@ -1565,7 +1565,13 @@ class Secretary:
         if ahead:
             days = ahead + 1
         self.state.remember("weather", {"place": place, "days": days, "ahead": ahead})
-        where = {"place": place} if place else {}
+        stored = None if place else saved_place.read()
+        if place:
+            where: dict[str, Any] = {"place": place}
+        elif stored:
+            where = {"latitude": stored[1], "longitude": stored[2]}
+        else:
+            where = {}
         if days == 0:
             outcome = self._call(WEATHER_TOOL, "weather_now", where)
         else:
@@ -1580,7 +1586,8 @@ class Secretary:
             return
         if not place:
             # Say which town it is: without a stored place it is the capital of the zone.
-            name = plain_line(str(result.get("place_name") or ""))[:MAX_PLACE]
+            name = stored[0] if stored else str(result.get("place_name") or "")
+            name = plain_line(name)[:MAX_PLACE]
             place = f"{WEATHER_HERE[self.lang]} ({name})" if name else WEATHER_HERE[self.lang]
         credit = "Weather data by Open-Meteo.com (https://open-meteo.com/, CC BY 4.0)"
         if days == 0:

@@ -788,3 +788,16 @@ def test_a_place_the_person_did_not_write_means_where_they_are():
     told, _ = run(tools, "яка погода?", {"place": "Київ", "days": 0})  # KLX, 22.12.2026
     assert tools.calls == [("weather_weather_now", {})]
     assert "(Madrid)" in told and "Київ" not in told
+
+
+def test_the_weather_here_uses_the_place_picked_for_the_widget(monkeypatch):
+    monkeypatch.setattr(secretary.saved_place, "read", lambda: ("Sagunt", 39.68, -0.27))
+    tools = Tools({"weather_now": NOW_RESULT})
+    told, _ = run(tools, "яка погода тут?", {"place": "", "days": 0})
+    assert tools.calls == [("weather_weather_now", {"latitude": 39.68, "longitude": -0.27})]
+    assert "(Sagunt)" in told
+
+
+@pytest.mark.parametrize("packed", [("", 0.0, 0.0), ("X", 99.0, 0.0), None])
+def test_the_widgets_default_is_not_a_picked_place(packed):
+    assert secretary.saved_place.picked(packed) is None
