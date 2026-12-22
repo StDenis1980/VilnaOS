@@ -11,6 +11,9 @@ Lithuanian were wrong. The plain forms are read here, in the ten main languages:
 * the days from today until New Year, Christmas, the end of the year or a day of a month
   ("скільки днів до нового року"): the 4B model answered "1 день" on 22 December (KLX,
   22.12.2026).
+* N days or weeks from today or ago ("Яка дата буде через 45 днів?"): the model took the
+  right date from ``date_math`` and named the wrong weekday (KLX, 22.12.2026). Every word
+  of such a message must be a known one, so a reminder "in 45 days" still goes to the model.
 
 The rules are strict like those of ``calc_words``: the message is short, has the ISO
 date or dates and at most one other number, a question cue and one of the words below.
@@ -270,3 +273,79 @@ def answer(message: str, lang: str = "en") -> str | None:
             sign = "+" if after else "-"
             return f"{label}: {dates[0]} {sign} {count} {days_word} = {result}"
     return None
+
+
+def _words(*texts: str) -> frozenset[str]:
+    return frozenset(_TOKEN.findall(_fold(" ".join(texts))))
+
+
+# "In N days" and "N days ago": the words that give the direction from today.
+LATER = _words("через in from dentro en za dans tra fra peste po")
+EARLIER = _words("тому назад ago hace temu vor fa před prieš")
+# Two words that are "ago" only as a phrase: "il y a 10 jours", "acum 10 zile".
+_EARLIER_PHRASE = re.compile(r"(?<!\w)(?:il y a|acum(?= \d))(?!\w)")
+# The unit right after the number.
+IN_DAYS = _words(
+    "день дні днів дня day days día días dzień dni tag tage tagen jour jours giorno giorni"
+    " zi zile den dny dní dnů diena dienas dienų dienos"
+)
+IN_WEEKS = _words(
+    "тиждень тижні тижнів week weeks semana semanas tydzień tygodnie tygodni woche wochen"
+    " semaine semaines settimana settimane săptămână săptămâni týden týdny týdnů"
+    " savaitė savaitės savaičių savaitę savaites"
+)
+# Besides the unit, one of these must be there: the question is about a date or a day.
+ABOUT = _words(
+    "дата дату число день date day fecha día data dzień datum tag wochentag jour giorno zi"
+    " den diena dieną"
+)
+# Every other word of the message must be one of these.
+FILLER_TODAY = (
+    LATER
+    | EARLIER
+    | ABOUT
+    | _words(
+        "яка який яке буде була було тижня від сьогодні скажи мені будь ласка а",
+        "what which will it be was is of the week now today on me tell please and",
+        "qué que cuál será fue es el la semana a partir de hoy dime por favor y",
+        "jaka jaki który będzie była jest to tygodnia od dzisiaj dziś powiedz mi proszę",
+        "welches welcher welche ist war wird es sein ein haben wir heute ab sag mir bitte und",
+        "quelle quel sera était est ce on serons nous aujourd hui dis moi s'il te plaît dans et",
+        "che quale sarà era è il settimana da oggi dimmi per favore e",
+        "ce care va fi este fost săptămânii azi spune mi te rog și",
+        "jaké jaký bude bylo byl týdne ode dneška dnes řekni mi prosím",
+        "kokia kuri bus buvo yra savaitės nuo šiandien pasakyk man prašau ir",
+    )
+)
+
+
+def from_today(message: str, today: date, lang: str = "en") -> str | None:
+    """The answer for "what date is it in N days" counted from ``today``, or None."""
+    from gloxi.calc_block import LABEL
+
+    if not message or len(message) > 200 or "\n" in message.strip():
+        return None
+    text = _digits_for_words(_fold(message.strip()))
+    if text is None or len(text.split()) > MAX_WORDS:
+        return None
+    text, phrased = _EARLIER_PHRASE.subn(" ", text)
+    found = re.findall(r"(?<![\w.,:/-])(\d{1,4})\s+(?:de\s+)?([^\W\d_]+)", text)
+    if len(found) != 1 or len(re.findall(r"\d", text)) != len(found[0][0]):
+        return None
+    number, unit = found[0]
+    if unit not in IN_DAYS | IN_WEEKS:
+        return None
+    rest = _TOKEN.findall(text)
+    rest.remove(unit)
+    said = set(rest)
+    later, earlier = bool(said & LATER), bool(said & EARLIER) or bool(phrased)
+    if later == earlier or said - FILLER_TODAY or not said & ABOUT:
+        return None
+    count = int(number) * (7 if unit in IN_WEEKS else 1)
+    result = date_math(today.isoformat(), "subtract" if earlier else "add", days=count)
+    names = WEEKDAYS.get(lang, WEEKDAYS["en"]).split()
+    weekday = names[_ENGLISH_DAYS.index(result["weekday"])]
+    label = LABEL.get(lang, LABEL["en"])
+    days_word = DAYS_WORD.get(lang, DAYS_WORD["en"])
+    sign = "-" if earlier else "+"
+    return f"{label}: {today.isoformat()} {sign} {count} {days_word} = {result['date']} ({weekday})"
