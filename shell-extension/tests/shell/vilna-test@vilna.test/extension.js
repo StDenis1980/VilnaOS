@@ -546,10 +546,22 @@ async function sidePanel(settings, [mx, mw, mh, top]) {
         await sleep(100);
         pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.RELEASED);
         await sleep(600);
-        await press(Clutter.KEY_a);
+        // A space: the same in every keyboard layout.
+        await press(Clutter.KEY_space);
+        const focus = global.stage.get_key_focus();
+        lines.push(`NOTE field ${where}: key focus ${focus?.constructor?.name} ${focus?.style_class ?? ''}, is the text ${focus === view.entry.clutter_text}, focus window ${global.display.focus_window?.get_wm_class() ?? null}`);
         check(`side panel: a click on the field's ${where} takes the typing`,
-            [panelFocused(), view.entry.get_text()], [true, 'a']);
+            [panelFocused(), view.entry.get_text()], [true, ' ']);
     }
+    // The control: the same key after the panel focused the field itself.
+    view.entry.set_text('');
+    global.stage.set_key_focus(null);
+    findWindow(OTHER).activate(global.get_current_time());
+    await sleep(400);
+    view.focus();
+    await sleep(200);
+    await press(Clutter.KEY_space);
+    check('side panel: focused by the panel, the field takes the typing', view.entry.get_text(), ' ');
     view.entry.set_text('');
 
     settings.set_string('gloxi-dock-size', 'one-third');
