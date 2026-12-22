@@ -295,6 +295,9 @@ class Conversation:
         self.permission = net_consent.person_permission() if session_permission else None
         # The question waiting for a yes or a no: (scope, the message that needed it).
         self._asking: tuple[str, str] | None = None
+        # The sources of the last search, and for how many more messages (gloxi.sources).
+        self._recent_sources: list[sources.Source] = []
+        self._follow_ups = 0
         # The kind of live data the last message asked for (live_data.py).
         self._live_kind: str | None = None
         self.help_mode = help_mode
@@ -358,6 +361,7 @@ class Conversation:
         self.cloud_from = 0
         self.sent_to_cloud = False
         self._asking = None  # a grant already given lasts until the service ends
+        self._recent_sources, self._follow_ups = [], 0
         self.refusals.reset()
         self.router.new_conversation()
         if self.tools:
@@ -614,6 +618,10 @@ class Conversation:
         parts: list[str] = []
         search_results: object | None = None
         listed_sources: list[sources.Source] = []  # what news and search returned, numbered
+        # "Give me the link" comes as a later message, with no new search (#774).
+        earlier_sources = self._recent_sources if self._follow_ups > 0 else []
+        self._follow_ups -= 1
+        dropped: list[str] = []  # addresses taken out of the model's words
         computed: list[calc_block.Computation] = []
         if tools and self.remember_refusals:
             # Earlier "no"s lapse or, when the person asks again, are lifted.
@@ -781,8 +789,13 @@ class Conversation:
             offered = self._visible_tools(text) if tools and round_ < MAX_TOOL_ROUNDS else None
             calls: list[ToolCall] = []
             said: list[str] = []
-            # After a search the model's words lose any address it writes (#774).
-            cleaner = sources.Cleaner(listed_sources) if listed_sources else None
+            # After a search the model's words lose any address it writes (#774). An
+            # address it was given (the help, the question) is not its own invention.
+            numbered = listed_sources or earlier_sources
+            cleaner = None
+            if numbered:
+                given = " ".join(str(m.get("content") or "") for m in request)
+                cleaner = sources.Cleaner(numbered, sources.addresses(given))
             for event in self.router.stream_events(request, route, offered):
                 if isinstance(event, ToolStarted):
                     if self.on_status is not None:
@@ -796,9 +809,11 @@ class Conversation:
                     if shown:
                         parts.append(shown)
                         yield shown
-            if cleaner and (shown := cleaner.flush()):
-                parts.append(shown)
-                yield shown
+            if cleaner:
+                if shown := cleaner.flush():
+                    parts.append(shown)
+                    yield shown
+                dropped.extend(cleaner.dropped)
             if self.on_status is not None:
                 self.on_status(None)  # the call is whole: the function runs now
             if not calls or tools is None or not offered:
@@ -939,6 +954,10 @@ class Conversation:
                 if extra:
                     yield extra
         answer = "".join(parts)
+        if listed_sources:
+            self._recent_sources, self._follow_ups = listed_sources, sources.FOLLOW_UPS
+        elif earlier_sources and (dropped or sources.numbers_in(answer, len(earlier_sources))):
+            listed_sources = earlier_sources  # a follow-up about the last search
         if listed_sources:
             # The list is the program's: title and address as the source sent them.
             lang = lang_hint.choose(helpdocs.guess_language(text), self.ui_lang)
