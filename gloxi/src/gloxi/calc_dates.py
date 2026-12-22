@@ -147,7 +147,7 @@ FILLER = (
         "порахуй порахуйте обчисли скажи мені будь ласка залишилось залишилося залишається лишилось"
         " лишилося лишається ще зараз сьогодні а"
         " please calculate count tell me can could you many left remaining are is there the"
-    " from now"
+        " from now"
         " today s d and"
         " calcula dime faltan quedan falta queda por favor el la de del hoy y"
         " oblicz policz zostało pozostało mi jeszcze proszę"
