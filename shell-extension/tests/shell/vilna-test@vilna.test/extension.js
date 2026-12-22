@@ -526,6 +526,32 @@ async function sidePanel(settings, [mx, mw, mh, top]) {
         [panelFocused(), heard.at(-1)?.[0], away.acknowledged], [false, 'Нагадування: Обід о 13:00', true]);
     listAccessible.disconnect(hearing);
 
+    // A click on the message field, with the typing cursor in a window:
+    // on the text itself, and on the field's padding beside it.
+    for (const [where, actor, edge] of [['text', view.entry, false], ['padding', view._field, true]]) {
+        view.entry.set_text('');
+        global.stage.set_key_focus(null);
+        findWindow(OTHER).activate(global.get_current_time());
+        await sleep(400);
+        const [fx, fy] = actor.get_transformed_position();
+        const [fw, fh] = actor.get_transformed_size();
+        const x = fx + (edge ? 3 : fw / 2), y = fy + fh / 2;
+        pointer.notify_absolute_motion(GLib.get_monotonic_time(), x, y);
+        await sleep(300);
+        const chain = [];
+        for (let a = global.stage.get_actor_at_pos(Clutter.PickMode.REACTIVE, x, y); a; a = a.get_parent())
+            chain.push(a.style_class || a.constructor?.name);
+        lines.push(`NOTE field ${where}: under the pointer ${chain.join(' < ')}`);
+        pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.PRESSED);
+        await sleep(100);
+        pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.RELEASED);
+        await sleep(600);
+        await press(Clutter.KEY_a);
+        check(`side panel: a click on the field's ${where} takes the typing`,
+            [panelFocused(), view.entry.get_text()], [true, 'a']);
+    }
+    view.entry.set_text('');
+
     settings.set_string('gloxi-dock-size', 'one-third');
     await sleep(800);
     check('strip: one third', dockPanel(), [1280, top, 640, mh - top]);
