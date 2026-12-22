@@ -47,7 +47,7 @@ Proton — інструмент сумісності від Valve, яким Stea
 | NVIDIA, закритий драйвер | NVIDIA | ні | **не перевірено на Вільній** |
 
 - RADV — драйвер Vulkan для карт AMD GCN і RDNA, і він же драйвер Vulkan у Steam Deck ([Mesa: RADV](https://docs.mesa3d.org/drivers/radv.html)).
-- NVK підтримує карти NVIDIA від Kepler (GeForce 600 і 700) до Ada (RTX 4000) і споживчих Blackwell (RTX 5000), є сертифікованою реалізацією Vulkan 1.4 і потребує Linux 6.6 або новішого ([Mesa: NVK](https://docs.mesa3d.org/drivers/nvk.html)).
+- NVK підтримує карти NVIDIA від Kepler (GeForce 600 і 700) до Ada (RTX 4000) і споживчих Blackwell (RTX 5000), за даними Mesa, пройшла тести відповідності Khronos (CTS) для Vulkan 1.4 і потребує Linux 6.6 або новішого ([Mesa: NVK](https://docs.mesa3d.org/drivers/nvk.html)).
 - Закритого драйвера NVIDIA в образі немає, і перевірка образу не пропускає пакетів закритих драйверів ([check_thirdparty_repos.py](../tools/check_thirdparty_repos.py)). openSUSE описує, як поставити його на Aeon, на якому зібрано Вільну ([openSUSE: NVIDIA drivers](https://en.opensuse.org/SDB:NVIDIA_drivers)); у Вільній: **не перевірено на Вільній**. Програмам Flatpak тоді потрібне відповідне розширення `org.freedesktop.Platform.GL.nvidia`, яке Flathub збирає з драйверів NVIDIA ([репозиторій](https://github.com/flathub/org.freedesktop.Platform.GL.nvidia)).
 
 Які графічні розширення вже поставив Flatpak:

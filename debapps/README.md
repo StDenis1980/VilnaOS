@@ -43,4 +43,4 @@ uv run ruff check . && uv run ruff format --check .
 VILNA_DEB_LIVE=1 uv run pytest tests/test_live.py   # зі справжнім distrobox і мережею
 ```
 
-`VILNA_DEB_IMAGE` задає інший образ (для перевірок). Тексти вікна — gettext `.po` у [`src/vilna_deb/locale/`](src/vilna_deb/locale/), 15 мов Vilna. Ліцензія GPL-3.0-or-later.
+`VILNA_DEB_IMAGE` задає інший образ (для перевірок). Тексти вікна — gettext `.po` у [`src/vilna_deb/locale/`](src/vilna_deb/locale/), усі мови Vilna. Ліцензія GPL-3.0-or-later.
