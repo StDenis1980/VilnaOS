@@ -17,6 +17,7 @@ from gloxi import (
     calc_dates,
     calc_words,
     chat_budget,
+    general_question,
     help_inject,
     helpdocs,
     lang_hint,
@@ -24,6 +25,7 @@ from gloxi import (
     mail_digest,
     mail_flow,
     morning_digest,
+    net_consent,
     net_live,
     recipes,
     refusals,
@@ -43,6 +45,7 @@ from gloxi import (
 )
 from gloxi.actionlog import ActionLog
 from gloxi.llm import Message, ModelError, ToolCall, ToolStarted
+from gloxi.net_permission import NetPermission
 from gloxi.router import Route, Router, Target
 from gloxi.tools import FileTools, ToolOutcome
 
@@ -281,12 +284,17 @@ class Conversation:
         ctx_size: int | None = None,
         answer_reserve: int | None = None,
         memory: memory_store.Memory | None = None,
+        session_permission: bool = False,
     ) -> None:
         self.router = router
         # What the person asked Gloxi to remember (ADR 0040); None when it is off.
         self.memory = memory
         self.live_data = live_data
         self.network_live_data = network_live_data
+        # [network] session_permission: in the "ask" mode, ask once before live data goes out.
+        self.permission = net_consent.person_permission() if session_permission else None
+        # The question waiting for a yes or a no: (scope, the message that needed it).
+        self._asking: tuple[str, str] | None = None
         # The kind of live data the last message asked for (live_data.py).
         self._live_kind: str | None = None
         self.help_mode = help_mode
@@ -349,6 +357,7 @@ class Conversation:
         self._last_language = None
         self.cloud_from = 0
         self.sent_to_cloud = False
+        self._asking = None  # a grant already given lasts until the service ends
         self.refusals.reset()
         self.router.new_conversation()
         if self.tools:
@@ -441,7 +450,7 @@ class Conversation:
             cancel()
         with self._model_lock:
             try:
-                answer = self._ask(text, route)
+                answer = self._consented(text, route)
                 if self.usage_log is not None:
                     self._turn = self.usage_log.turn()
                     self._turn.target = route.target
@@ -454,6 +463,49 @@ class Conversation:
                     self.after_usage()
                 if self.on_status is not None:
                     self.on_status(None)
+
+    def _gate(self) -> NetPermission | None:
+        """The grant to check calls against, or None when nothing has to be asked."""
+        return self.permission if self.network_live_data == "ask" else None
+
+    def _question(self, scope: str, text: str) -> str:
+        """Ask for ``scope`` in the language of ``text``, and remember what waits for it."""
+        self._asking = (scope, text)
+        return net_consent.question(scope, self._language(text))
+
+    def _language(self, text: str) -> str | None:
+        return lang_hint.choose(helpdocs.guess_language(text), self.ui_lang)
+
+    def _consented(self, text: str, route: Route) -> Iterator[str]:
+        """``_ask``, with the yes or no to an internet question read first."""
+        asking, self._asking = self._asking, None
+        if self.tools is not None:
+            self.tools.permission = self._gate()
+            self.tools.permission_wanted = None
+        if asking is not None and self.permission is not None:
+            scope, first = asking
+            answer = net_consent.reply(text)
+            if answer is True:
+                self.permission.grant(scope)
+                text = first  # now answer what was asked
+                route = self.route(text, force=route.target)
+            elif answer is False:
+                told = net_consent.refused(self._language(first))
+                self.history.append({"role": "user", "content": text})
+                self.history.append({"role": "assistant", "content": told})
+                yield told
+                return
+        said: list[str] = []
+        for piece in self._ask(text, route):
+            said.append(piece)
+            yield piece
+        # The model, or a fixed flow, called a live-data function on words not foreseen.
+        wanted = self.tools.permission_wanted if self.tools is not None else None
+        if wanted and self._asking is None:
+            told = "\n\n" + self._question(wanted, text)
+            if self.history and self.history[-1]["role"] == "assistant":
+                self.history[-1]["content"] += told
+            yield told
 
     def _way(self, path: str) -> None:
         if self._turn is not None:
@@ -479,7 +531,9 @@ class Conversation:
         if self.tools is not None and getattr(self.tools, "own", False):
             # A message that is only a sum: the program answers, the model is not asked.
             lang = mail_flow.language(text)
-            quick = calc_block.quick_answer(text, lang) or calc_words.quick_answer(text, lang)
+            quick = calc_block.quick_answer(text, lang) or calc_words.quick_answer(
+                text, lang, self.today()
+            )
             quick = quick or calc_dates.from_today(text, self.today(), lang)
             if quick is not None:
                 self._way("quick_sum")
@@ -510,13 +564,21 @@ class Conversation:
                 language_hint=self.language_hint if (not self.history or switched) else "off",
                 ui_lang=self.ui_lang,
             )
+        # A comparison of things in the world goes to the model with its own short system
+        # prompt and no functions. A comparison of weather or news still needs them.
+        general = bool(
+            route.target == "local"
+            and self.tools
+            and general_question.is_comparison(text)
+            and not live_data.kind(text)
+        )
         pending_sent: Message = {"role": "user", "content": text + added} if added else pending
         if route.target == "cloud":
             self.sent_to_cloud = True
             request = [*self.messages(route.target), pending]
             tools = None
         else:
-            tools = self.tools if self.tools and not material else None
+            tools = self.tools if self.tools and not (material or general) else None
             if tools and not tools.available():
                 tools = None
             if tools:
@@ -525,7 +587,7 @@ class Conversation:
                 tools.heard(text)
             if self.context_budget:
                 result = chat_budget.fit_request(
-                    system=self.system(),
+                    system=general_question.SYSTEM if general else self.system(),
                     tools_prompt=tools.prompt() if tools else "",
                     tools_definitions=tools.definitions(text) if tools else None,
                     history=self.history,
@@ -543,6 +605,8 @@ class Conversation:
                 request = list(result.messages)
             else:
                 request = [*self.messages(route.target), pending_sent]
+                if general:
+                    request[0] = {"role": "system", "content": general_question.SYSTEM}
                 if tools:
                     request[0] = {
                         "role": "system",
@@ -574,6 +638,20 @@ class Conversation:
                 self.history.append(pending)
                 self.history.append({"role": "assistant", "content": told})
                 self._way("no_live_data")
+                yield told
+                return
+        gate = self._gate() if tools else None
+        if gate is not None:
+            wanted = live_data.kind(text)
+            scope = wanted if wanted in (live_data.WEATHER, live_data.NEWS) else None
+            if (
+                scope
+                and live_data.covered(scope, net_live.definition_names(self._visible_tools(text)))
+                and not gate.allowed(scope)
+            ):
+                told = self._question(scope, text)
+                self.history.append(pending)
+                self.history.append({"role": "assistant", "content": told})
                 yield told
                 return
         if tools and tidy_flow.wants(tools, text):
@@ -698,6 +776,7 @@ class Conversation:
             return
         refused: set[tuple[str, str]] = set()  # the person said no, this message
         owed: refusals.Refusal | None = None  # a call an earlier "no" stopped (D116)
+        ran_any = False  # a call went to Sandro while answering this message
         for round_ in range(MAX_TOOL_ROUNDS + 1):
             # The last round offers no tools, so the model has to answer in words.
             offered = self._visible_tools(text) if tools and round_ < MAX_TOOL_ROUNDS else None
@@ -749,7 +828,7 @@ class Conversation:
                 elif read is not None and not tools.reads_outside(call.name):
                     outcome = tools.not_yet(call.name, read)
                 else:
-                    ran = True
+                    ran = ran_any = True
                     outcome = tools.call(call.name, call.arguments, user_turn=self.user_turn)
                     if outcome.status == "done" and call.name == "web_search":
                         search_results = outcome.result
@@ -821,6 +900,10 @@ class Conversation:
         if computed:
             # The number is the program's, shown as fixed words after the model's text.
             told = calc_block.block("".join(parts), computed, mail_flow.language(text))
+            parts.append(told)
+            yield told
+        if general and not ran_any and "".join(parts).strip():
+            told = f"\n\n{general_question.says(mail_flow.language(text))}"
             parts.append(told)
             yield told
         # Tool messages are not kept: file contents stay out of the history,

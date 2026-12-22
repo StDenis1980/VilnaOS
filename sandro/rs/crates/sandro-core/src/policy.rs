@@ -26,6 +26,10 @@ pub struct SessionState {
     pub keros: Keros,
 }
 
+pub const WEATHER_TOOL: &str = "org.vilna.mcp.weather";
+const MAX_PLACE_NAME: usize = 60;
+const MAX_PLACE_WORDS: usize = 5;
+
 impl SessionState {
     pub fn taint(&mut self, source: &str) {
         self.tainted = true;
@@ -135,6 +139,61 @@ pub fn level_from_annotations(annotations: &Map<String, Value>) -> Level {
     } else {
         Level::R2
     }
+}
+
+/// A short name of a town or area: letters, spaces and the marks names have.
+pub fn plain_place(value: &str) -> bool {
+    value.chars().next().is_some_and(char::is_alphabetic)
+        && value.chars().count() <= MAX_PLACE_NAME
+        && value.split_whitespace().count() <= MAX_PLACE_WORDS
+        && value
+            .chars()
+            .all(|c| c.is_alphabetic() || " '’ʼ.,-".contains(c))
+}
+
+/// The one exception to "openWorldHint raises to R3" (permissions.md 4.1.2).
+///
+/// Returns the annotations to assess with, and whether this is a named place,
+/// which Sandro does not ask about. The weather where the person is (no place
+/// given) keeps the manifest's R1. Anything else that is not a plain name, and
+/// any call of another program's agent, stays R3 (decision of 22.12.2026).
+pub fn weather_exception(
+    tool: &str,
+    arguments: &Map<String, Value>,
+    annotations: Option<Map<String, Value>>,
+    session: &SessionState,
+    builtin: bool,
+) -> (Option<Map<String, Value>>, bool) {
+    let Some(mut a) = annotations else {
+        return (None, false);
+    };
+    let is = |a: &Map<String, Value>, key: &str| a.get(key) == Some(&Value::Bool(true));
+    if !builtin
+        || tool != WEATHER_TOOL
+        || !is(&a, "readOnlyHint")
+        || !is(&a, "openWorldHint")
+        || is(&a, "destructiveHint")
+        || session
+            .taint_sources
+            .iter()
+            .any(|s| s.starts_with("agent:"))
+    {
+        return (Some(a), false);
+    }
+    let named = match arguments.get("place") {
+        None => false,
+        Some(Value::String(s)) if s.is_empty() => false,
+        Some(Value::String(s))
+            if plain_place(s)
+                && !arguments.contains_key("latitude")
+                && !arguments.contains_key("longitude") =>
+        {
+            true
+        }
+        Some(_) => return (Some(a), false),
+    };
+    a.remove("openWorldHint");
+    (Some(a), named)
 }
 
 /// The program's commands this call runs, or `None` if Sandro cannot read them.

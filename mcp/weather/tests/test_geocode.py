@@ -1038,6 +1038,20 @@ def test_every_language_has_my_place_phrases():
         assert all(len(p) >= 2 for p in MY_PLACE_PHRASES[language])
 
 
+def test_a_cyrillic_name_is_asked_for_in_ukrainian_when_no_language_is_given():
+    asked = []
+
+    class Spy:
+        def get(self, url, *, timeout, max_bytes):
+            asked.append(url_query_lang(url))
+            raise TransportError("no_network", "test")
+
+    search = Geocoder(Spy(), enabled=True)
+    search.lookup("Валенсія")
+    search.lookup("Valencia")
+    assert asked[0] == "uk" and asked[-1] == "en"
+
+
 def test_the_system_clock_and_locale_say_where_home_is(tmp_path):
     zones = tmp_path / "zoneinfo"
     (zones / "Europe").mkdir(parents=True)
