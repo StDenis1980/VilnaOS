@@ -560,6 +560,9 @@ class View:
     def set_listening(self, on):
         self.events.append(("listening", on))
 
+    def set_wake_listening(self, on):
+        self.events.append(("wake", on))
+
     def set_speaking(self, on):
         self.events.append(("speaking", on))
 

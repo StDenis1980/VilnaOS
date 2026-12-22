@@ -20,5 +20,7 @@ pub mod control;
 pub mod coredump;
 pub mod device;
 pub mod journal;
+pub mod oom;
 pub mod send;
 pub mod spool;
+pub mod unitfail;

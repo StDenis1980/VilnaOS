@@ -52,6 +52,12 @@ Requires:       vilna-mcp-backup
 Requires:       vilna-cloudfolders
 Requires:       vilna-mcp-cloudfolders
 Requires:       vilna-mcp-settings
+# What the computer is and what is wrong with it, for Gloxi and the Observer agents (ADR 0038).
+Requires:       vilna-mcp-hardware
+Requires:       vilna-mcp-speedtest
+Requires:       vilna-mcp-reminders
+Requires:       vilna-mcp-news
+Requires:       vilna-mcp-weather
 Requires:       vilna-mcp-calendar
 # Mail through Gloxi: reading, drafts, sending only after a yes (ADR 0030).
 Requires:       vilna-mcp-mail

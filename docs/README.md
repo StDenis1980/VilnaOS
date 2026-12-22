@@ -13,6 +13,7 @@
 - [`gloxi-editors.md`](gloxi-editors.md) — Gloxi у редакторах коду (VS Code, Zed, JetBrains, Neovim): увімкнення, ключі програм, налаштування.
 - [`hardware.md`](hardware.md) — сумісність заліза: що перевірено на справжніх машинах і у VM, що ще ні, і прогалини образу.
 - [`agents/connect.uk.md`](agents/connect.uk.md) — під'єднати стороннього ШІ-агента (Claude Desktop, Cursor, Goose, Codex) через «Вільна для агентів»: конфігурація, спарювання, вікно дозволу ([English](agents/connect.md), [Español](agents/connect.es.md)).
+- [`agents-compat-matrix.md`](agents-compat-matrix.md) — які агенти перевірено з «Вільна для агентів» і чим: автоматично (щоночі, офіційний клієнт MCP) і вручну (справжні агенти).
 - [`games.uk.md`](games.uk.md) — ігри у Вільній: Steam, Heroic і Lutris із Flatpak, Proton, драйвери Vulkan, контролери, що не працює і як позначено невільні програми ([English](games.md), [Español](games.es.md)).
 - [`adr/`](adr/) — архітектурні рішення; повний перелік зі станами — у [`adr/README.md`](adr/README.md).
 
@@ -25,8 +26,10 @@
 
 ## Документація компонентів
 
+- Sandro, що він захищає і що ні: [`sandro-threat-model.uk.md`](sandro-threat-model.uk.md), [`sandro-threat-model.md`](sandro-threat-model.md) (English).
 - Sandro: [`permissions.md`](../sandro/docs/permissions.md) (модель дозволів), [`protocol.md`](../sandro/docs/protocol.md), [`devices.md`](../sandro/docs/devices.md), [`keros-bench.md`](../sandro/docs/keros-bench.md).
 - Gloxi: [`service-protocol.md`](../gloxi/docs/service-protocol.md).
 - Образ і установник: [`composition.md`](../image/docs/composition.md), [`installer.md`](../image/docs/installer.md).
 - Копії: [`design.md`](../backup/docs/design.md).
 - Сервер звітів: [`protocol.md`](../reports/docs/protocol.md), [`deploy.md`](../reports/docs/deploy.md), [`operations.md`](../reports/docs/operations.md).
+- Тестери альфи: [`alpha-tester-guide.md`](alpha-tester-guide.md) (посібник, #503), набір: [`alpha-testers.md`](alpha-testers.md) (#625).

@@ -216,17 +216,17 @@ def test_snapshot_helper_rejects_an_invented_value():
 # -- wiring: skipped on an unchanged main -------------------------------------
 
 
-def test_own_is_off_by_default(tmp_path: Path):
+def test_own_is_on_by_default_and_can_be_turned_off(tmp_path: Path):
     settings = load_settings(tmp_path / "none.toml", env={})
     if not hasattr(settings, "tools_own"):
         pytest.skip("needs the proposed change to config.py")
-    assert settings.tools_own is False
+    assert settings.tools_own is True
     path = tmp_path / "c.toml"
-    path.write_text("[tools]\nown = true\n", encoding="utf-8")
-    assert load_settings(path, env={}).tools_own is True
-    assert load_settings(tmp_path / "none.toml", env={"GLOXI_TOOLS_OWN": "1"}).tools_own is True
-    path.write_text("[tools]\nown = true\n", encoding="utf-8")
-    assert load_settings(path, env={"GLOXI_TOOLS_OWN": "0"}).tools_own is False
+    path.write_text("[tools]\nown = false\n", encoding="utf-8")
+    assert load_settings(path, env={}).tools_own is False
+    assert load_settings(tmp_path / "none.toml", env={"GLOXI_TOOLS_OWN": "0"}).tools_own is False
+    path.write_text("[tools]\nown = false\n", encoding="utf-8")
+    assert load_settings(path, env={"GLOXI_TOOLS_OWN": "1"}).tools_own is True
     path.write_text("[tools]\nown = maybe\n", encoding="utf-8")
     with pytest.raises(ConfigError):
         load_settings(path, env={})
@@ -248,28 +248,31 @@ def _names(file_tools: FileTools, query: str | None = None) -> list[str]:
     return [d["function"]["name"] for d in file_tools.definitions(query)]
 
 
-def test_hello_does_not_put_the_functions_in_the_request():
+def test_the_request_start_does_not_change_with_the_message():
+    # The local model caches the start of the request: the functions and the system prompt
+    # must be the same for a greeting and for a sum, or it reads them all again.
     t = _tools(own=True)
-    names = _names(t, "привіт")
-    assert "calculate" not in names and "date_math" not in names
-    assert PROMPT_LINE not in t.prompt()
-    # And with the flag off, a number does not offer them either.
+    assert _names(t, "привіт") == _names(t, TASKS["math-uk-percent"].prompt)
+    assert "calculate" in _names(t, "привіт")
+    before = t.prompt()
+    t.heard(TASKS["math-uk-percent"].prompt)
+    assert t.prompt() == before and PROMPT_LINE in before
+    # With the flag off, a number does not offer them.
     off = _tools(own=False)
     assert "calculate" not in _names(off, "Скільки буде 15% від 240?")
+    assert PROMPT_LINE not in off.prompt()
 
 
-def test_a_math_message_offers_both_functions_and_adds_the_prompt_line():
+def test_a_math_message_offers_both_functions_and_the_prompt_line():
     t = _tools(own=True)
     query = TASKS["math-uk-percent"].prompt
     names = _names(t, query)
     assert "calculate" in names and "date_math" in names
-    # After files_*, before other programs, when the message has a number.
+    # After the other programs, so that they do not move the cached start.
     i = names.index("calculate")
     assert names[i : i + 2] == ["calculate", "date_math"]
     t.heard(query)
     assert PROMPT_LINE in t.prompt()
-    # A greeting later takes them out again.
-    assert "calculate" not in _names(t, "привіт")
 
 
 def test_call_runs_without_the_security_layer():
@@ -330,7 +333,7 @@ def test_fake_model_answers_the_math_and_date_bench_tasks():
     assert conn.made[0].calls == []
 
 
-def test_hello_conversation_does_not_send_the_functions():
+def test_hello_conversation_sends_the_same_functions_as_a_sum():
     pytest.importorskip("sandro")
     from test_tools import conversation
     from test_tools import tools as make
@@ -341,8 +344,8 @@ def test_hello_conversation_does_not_send_the_functions():
     assert "Привіт" in answer
     sent = server.requests[0].get("tools") or []
     names = [d["function"]["name"] for d in sent]
-    assert "calculate" not in names and "date_math" not in names
-    assert PROMPT_LINE not in server.requests[0]["messages"][0]["content"]
+    assert "calculate" in names and "date_math" in names
+    assert PROMPT_LINE in server.requests[0]["messages"][0]["content"]
 
 
 def test_own_functions_work_when_sandro_is_down(tmp_path: Path, monkeypatch):
@@ -572,3 +575,19 @@ def test_flag_off_adds_no_hint_and_does_not_run_own_functions():
         )
         assert expected not in t.prompt()
     assert "calculate" not in _names(t, "15%")
+
+
+def test_the_description_with_functions_is_off_unless_asked(monkeypatch):
+    from gloxi.own import CALCULATE_DESCRIPTION_FUNCTIONS, FUNCTIONS_ENV, definitions
+
+    monkeypatch.delenv(FUNCTIONS_ENV, raising=False)
+    plain = definitions()[0]["function"]["description"]
+    monkeypatch.setenv(FUNCTIONS_ENV, "1")
+    named = definitions()[0]["function"]["description"]
+    assert named == CALCULATE_DESCRIPTION_FUNCTIONS and named != plain
+    assert named.isascii() and len(named) < 100 and "pmt" in named
+    # The module-level list is untouched (the switch works on the copy).
+    from gloxi.own import DEFINITIONS
+
+    assert DEFINITIONS[0]["function"]["description"] == plain
+    assert token_estimate(json.dumps(definitions())) <= 300

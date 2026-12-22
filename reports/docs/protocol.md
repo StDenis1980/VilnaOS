@@ -39,7 +39,8 @@
 | `program.name` | так | назва RPM або id Flatpak: літери, цифри, `. _ + -`, до 128 |
 | `program.version` | ні | до 64 символів |
 | `program.packaging` | ні | `rpm`, `flatpak`; інше — `other` |
-| `kind` | так | `signal` (`systemd-coredump`), `exception` (Python: Gloxi, Sandro-lite), `panic` (Rust: `sandrod`) |
+| `kind` | так | `signal` (`systemd-coredump`), `exception` (Python: Gloxi, Sandro-lite), `panic` (Rust: `sandrod`), `service` (службу systemd з пакета завершено помилкою; `program` — назва юніта без `.service` і екземпляра), `oom` (програму вбито через нестачу пам'яті: ядро або `systemd-oomd`; `program` — ім'я процесу, пакетної служби чи застосунку) |
+| `reason` | для `service`, `oom` | для `service` слово результату systemd: `exit-code`, `timeout`, `watchdog`, `signal`, `resources`, `start-limit-hit`… (малі літери й `-`); для `oom` — `oom-kill` (ядро) або `oomd-kill` (`systemd-oomd`) |
 | `signal` | для `signal` | `SIGSEGV`, `SIGABRT`… |
 | `exception` | для `exception` | лише назва типу: `KeyError`. **Ніколи** текст повідомлення |
 | `location` | для `panic` | `crates/sandrod/src/gate.rs:12:5` |
@@ -81,7 +82,7 @@
 | Поле | Обов'язкове | Що |
 | --- | --- | --- |
 | `id` | так (JSON) | UUID v4; пристрій зберігає його, щоб можна було видалити |
-| `kind` | ні | `bug`, `idea`, `other` (за замовчуванням) |
+| `kind` | ні | `bug`, `idea`, `other` (за замовчуванням), `bad-answer` — «погана відповідь» Gloxi як знеособлений випадок для бенча (`/badanswer`): сервер не зберігає `contact`, `may_publish` завжди `false`, у публічний issue не потрапляє |
 | `channel` | ні | `gloxi` (образ, R4 через Sandro), `window` («Відгук про Vilna»), `site` (за замовчуванням; і Flatpak Gloxi, що відкриває форму сайту) |
 | `text` | так | до 8000 символів, той текст, який людина бачила й погодила |
 | `text_en` | ні | машинний переклад локальною моделлю (ADR 0018 розд. 5, крок 4) |

@@ -31,7 +31,11 @@ from gloxi import (
     netspeed,
     upgrade,
 )
+from gloxi import (
+    memory as memory_store,
+)
 from gloxi.backup_intro import BackupIntro, Turn, backup_intro
+from gloxi.bad_answer import BadAnswerTalk, last_exchange
 from gloxi.chat import Conversation
 from gloxi.config import (
     ROUTER_MODES,
@@ -293,6 +297,11 @@ def build_parser() -> argparse.ArgumentParser:
     apps.add_argument(
         "--yes", action="store_true", help="code-model: do not ask before downloading"
     )
+    memory = sub.add_parser(
+        "memory", help="what Gloxi remembers about you: list, forget, clear, status"
+    )
+    memory.add_argument("action", choices=("list", "forget", "clear", "status"))
+    memory.add_argument("target", nargs="?", help="for forget: the fact number")
     return parser
 
 
@@ -422,8 +431,13 @@ def repl(
     feedback: FeedbackTalk | None = None,
     open_url: Callable[[str], object] = webbrowser.open,
     vpn: VpnIntro | None = None,
+    bad_answer: BadAnswerTalk | None = None,
 ) -> int:
     feedback = feedback or FeedbackTalk()
+    bad_answer = bad_answer or BadAnswerTalk(
+        last=lambda: last_exchange(conversation.history),
+        where=lambda: conversation.last_route.target if conversation.last_route else "local",
+    )
     print(f"Gloxi {__version__}. {_(HELP)}", file=out)
     # Gloxi's first words in a conversation: it is an AI (ADR 0033).
     print(ai_notice.notice(), file=out)
@@ -479,6 +493,9 @@ def repl(
             first = text.removeprefix("/feedback") if text.startswith("/feedback") else ""
             run_feedback(feedback, feedback.start(first), read, out, open_url)
             continue
+        if text in ("/badanswer", "/bad"):
+            run_bad_answer(bad_answer, bad_answer.start(), read, out)
+            continue
         force, text = split_command(text)
         if not text:
             print(_(HELP), file=out)
@@ -487,6 +504,22 @@ def repl(
             _answer(conversation, text, out, force=force)
         except KeyboardInterrupt:
             print("\n" + _("(interrupted)"), file=out)
+
+
+def run_bad_answer(
+    talk: BadAnswerTalk, turn: Turn, read: Callable[[str], str], out: TextIO
+) -> None:
+    """``/badanswer`` in the terminal; Ctrl+D or /cancel leaves it."""
+    while True:
+        print(f"\nGloxi: {turn.render()}", file=out)
+        if turn.done:
+            break
+        try:
+            text = read("> ").strip()
+        except (EOFError, KeyboardInterrupt):
+            text = "/cancel"
+        turn = talk.cancel() if text == "/cancel" else talk.answer(text)
+    print(file=out)
 
 
 def run_feedback(
@@ -637,6 +670,8 @@ def main(argv: list[str] | None = None) -> int:
         from gloxi.voice import cli as voice_cli
 
         return voice_cli.main(args.action, args.text, args.lang)
+    if args.command == "memory":
+        return memory_store.cli_main(args.action, args.target)
     if args.command == "apps":
         return _apps(args.action, " ".join(args.name), args.yes)
     try:
@@ -684,6 +719,8 @@ def main(argv: list[str] | None = None) -> int:
             remember_refusals=settings.chat_remember_refusals,
             morning_digest=settings.tools_morning_digest,
             why_flow=settings.tools_why_flow,
+            memory=memory_store.from_settings(settings),
+            recipes=settings.tools_recipes,
             action_log=settings.tools_action_log,
             say_denial=True,
             live_data=settings.chat_live_data,

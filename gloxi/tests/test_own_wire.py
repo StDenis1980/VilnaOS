@@ -144,7 +144,7 @@ def _ask_with_own(server: ScriptedLlamaServer, prompt: str) -> str:
             for event in stream_events(messages, tools):
                 if isinstance(event, ToolCall):
                     calls.append(event)
-                else:
+                elif isinstance(event, str):
                     said.append(event)
         else:
             said.append("".join(client.stream(messages, tools=tools)))
@@ -191,13 +191,13 @@ def test_file_tools_offers_and_runs_them_without_the_security_layer():
         "files_create",
         "files_write",
     ]
-    assert names[5:7] == ["calculate", "date_math"]
+    assert names[-2:] == ["calculate", "date_math"]
     out = t.call("calculate", json.dumps({"expression": "15% of 240"}), user_turn=1)
     assert out.status == "done" and "36" in out.for_model
     # The fake security layer must not have been asked.
     assert t._client is None or getattr(t._client, "calls", []) == []
-    # A greeting does not offer them.
-    assert "calculate" not in [d["function"]["name"] for d in t.definitions("привіт")]
+    # A greeting gets the same list: the cached start of the request must not move.
+    assert [d["function"]["name"] for d in t.definitions("привіт")] == names
 
 
 def test_conversation_answers_the_bench_tasks_through_the_own_functions():

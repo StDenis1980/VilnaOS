@@ -222,6 +222,50 @@ def own_text(text: str) -> str:
     return _(text)
 
 
+# How Sandro words a question an outside agent raises: the name comes from Sandro's own
+# record, the rest is the tool's summary, translated like any other.
+AGENT_SUMMARY = "Program «{name}»: {what}"
+_AGENT_ASKS = re.compile(r"Agent «(.*?)»: (.*)", re.S)
+
+
+def asked_by_agent(summary: str, taint_sources=()) -> bool:
+    """A question raised by an outside agent (not Gloxi): Sandro put its name in front."""
+    return bool(_AGENT_ASKS.fullmatch(summary)) and any(
+        str(s).startswith("agent:") for s in taint_sources
+    )
+
+
+def _desktop_name(app_id: str) -> str:
+    """The program's name from its .desktop file (Flatpak exports included); "" if none."""
+    try:
+        from gi.repository import Gio
+
+        info = Gio.DesktopAppInfo.new(f"{app_id}.desktop")
+        return (info.get_display_name() or "").strip() if info else ""
+    except Exception:  # no GLib here, or no such program: the id is the fallback
+        return ""
+
+
+def program_name(app_id: str) -> str:
+    """What the person calls the program: its name, else the app-id as Sandro has it."""
+    return _desktop_name(app_id) or app_id
+
+
+def source_label(source: str) -> str:
+    """A taint source for a person: ``agent:io.github.qwersyk.Newelle`` → ``Newelle``."""
+    if source.startswith("agent:") and len(source) > len("agent:"):
+        return program_name(source[len("agent:") :])
+    return source
+
+
+def agent_text(summary: str) -> str:
+    """The agent's question in the person's language; the name is the program's own."""
+    found = _AGENT_ASKS.fullmatch(summary)
+    if not found:
+        return _(summary)
+    return _(AGENT_SUMMARY).format(name=program_name(found.group(1)), what=_(found.group(2)))
+
+
 def own_question(tool: str) -> bool:
     """A question Sandro itself asks (turning the door for other agents on), not
     one a program or Gloxi asks on a person's behalf: its heading must not say Gloxi."""
@@ -230,16 +274,25 @@ def own_question(tool: str) -> bool:
 
 def render(question: Question) -> str:
     own = own_question(question.tool)
-    summary = own_text(question.summary) if own else question.summary
+    agent = not own and asked_by_agent(question.summary, question.taint_sources)
+    summary = (
+        own_text(question.summary)
+        if own
+        else agent_text(question.summary)
+        if agent
+        else question.summary
+    )
     heading = (
-        _("Sandro asks for your permission") if own else _("Sandro: Gloxi asks for permission")
+        _("Sandro asks for your permission")
+        if own or agent
+        else _("Sandro: Gloxi asks for permission")
     )
     lines = [
         "",
         f"─── {heading} ───",
         f"  {shown(summary)}  ({question.level.name})",
         "  "
-        + (_("Reason: ") if own_question(question.tool) else _("Gloxi's reason: "))
+        + (_("Reason: ") if own or agent else _("Gloxi's reason: "))
         + shown(own_text(question.reason) if own_question(question.tool) else question.reason),
     ]
     lines += [f"    • {shown(readable_resource(r))}" for r in question.resources[:10]]

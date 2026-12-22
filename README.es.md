@@ -53,7 +53,7 @@ La guía completa explica cómo instalar llama.cpp y uv, la ventana GTK, el trab
 | Enero a febrero de 2027 | Gloxi 0.3: personas que lo prueban en varios idiomas, mediciones abiertas de modelos en 10 idiomas |
 | Hasta mayo de 2027 | Primera imagen de Vilna sobre openSUSE Aeon, Gloxi como servicio del sistema, Sandro del sistema en Rust |
 | Junio a septiembre de 2027 | Gloxi 1.0 para cualquier Linux con GNOME, voz |
-| Octubre a diciembre de 2027 | Pruebas abiertas de modelos locales en 15 idiomas europeos, revisadas por hablantes nativos |
+| Octubre a diciembre de 2027 | Pruebas abiertas de modelos locales en idiomas europeos (10 idiomas hoy y 15 pronto), revisadas por hablantes nativos |
 | Hasta enero de 2028 | Versión alfa de Vilna |
 | Enero a mayo de 2028 | Pasarela de privacidad como biblioteca independiente; Gloxi que funciona sin ningún servidor nuestro |
 | 2028 | Beta pública |

@@ -1,0 +1,204 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# D189: register of the models Gloxi uses, with their licences.
+#
+# Every value comes from the repository itself (gloxi/src/gloxi/engine.py,
+# gloxi/src/gloxi/voice/models.py, gloxi/src/gloxi/translate_madlad.py,
+# docs/adr/0008, 0015 and 0016). Nothing was looked up outside the repository.
+# What the repository does not state is written "unknown" (or an empty list
+# for languages), never guessed.
+#
+# checked_on is the date the licence is recorded in the repository: the date
+# ADR 0015 names for the voice models (2026-11-04), otherwise the date of the
+# commit that first pinned the model with its licence.
+#
+# redistribution and commercial_use: "yes" only for licences that
+# tools/check_licence_mix.py lists as permissive (Apache-2.0, MIT, CC0-1.0,
+# CC-BY-4.0); any other licence is "unknown" until a person decides.
+
+schema = 1
+
+[[model]]
+id = "qwen3-4b-q4_k_m"
+name = "Qwen3 4B (Q4_K_M)"
+family = "Qwen3"
+params_b = 4.0
+licence_spdx_or_name = "Apache-2.0"
+licence_url = "unknown"
+redistribution = "yes"
+commercial_use = "yes"
+attribution_text = "Qwen (Alibaba Cloud) on Hugging Face"
+languages = []
+sha256_of_gguf = "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5"
+source_url = "https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/main/Qwen3-4B-Q4_K_M.gguf"
+checked_on = 2026-11-02
+repo_pin = "gloxi.engine:DEFAULT_MODEL"
+
+[[model]]
+id = "qwen3-4b-q8_0-image"
+name = "Qwen3 4B (Q8_0, quantised to Q4_0 for the image)"
+family = "Qwen3"
+params_b = 4.0
+licence_spdx_or_name = "Apache-2.0"
+licence_url = "unknown"
+redistribution = "yes"
+commercial_use = "yes"
+attribution_text = "Qwen (Alibaba Cloud) on Hugging Face"
+languages = []
+sha256_of_gguf = "8c2f07f26af9747e41988551106f149b03eb9b5cb6df636027b6bf6278473300"
+source_url = "https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/main/Qwen3-4B-Q8_0.gguf"
+checked_on = 2026-12-04
+repo_pin = "gloxi.engine:IMAGE_MODEL"
+
+[[model]]
+id = "ministral-3-8b-instruct-2512-q4_k_m"
+name = "Ministral 3 8B (Q4_K_M)"
+family = "Ministral 3"
+params_b = 8.0
+licence_spdx_or_name = "Apache-2.0"
+licence_url = "unknown"
+redistribution = "yes"
+commercial_use = "yes"
+attribution_text = "Mistral AI on Hugging Face"
+languages = []
+sha256_of_gguf = "33e7a72cf5e6e2cfc2f2847075acc013d68bba023e35310cef86b5cf8fdca761"
+source_url = "https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512-GGUF/resolve/main/Ministral-3-8B-Instruct-2512-Q4_K_M.gguf"
+checked_on = 2026-11-04
+repo_pin = "gloxi.engine:LARGE_MODEL"
+
+[[model]]
+id = "ministral-3-14b-instruct-2512-q4_k_m"
+name = "Ministral 3 14B (Q4_K_M)"
+family = "Ministral 3"
+params_b = 14.0
+licence_spdx_or_name = "Apache-2.0"
+licence_url = "unknown"
+redistribution = "yes"
+commercial_use = "yes"
+attribution_text = "Mistral AI on Hugging Face"
+languages = []
+sha256_of_gguf = "824e0f3373e69b84f2cae46fdcb9bd1ebc6ab3bfc7acc125d818b7b8178cc613"
+source_url = "https://huggingface.co/mistralai/Ministral-3-14B-Instruct-2512-GGUF/resolve/main/Ministral-3-14B-Instruct-2512-Q4_K_M.gguf"
+checked_on = 2026-11-14
+repo_pin = "gloxi.engine:GPU_MODEL"
+
+[[model]]
+id = "gemma-4-26b-a4b-qat-q4_0"
+name = "Gemma 4 26B-A4B (QAT Q4_0)"
+family = "Gemma 4"
+params_b = 26.0
+licence_spdx_or_name = "Apache-2.0"
+licence_url = "unknown"
+redistribution = "yes"
+commercial_use = "yes"
+attribution_text = "Google on Hugging Face"
+languages = []
+sha256_of_gguf = "3eca3b8f6d7baf218a7dd6bba5fb59a56ee25fe2d567b6f5f589b4f697eca51d"
+source_url = "https://huggingface.co/google/gemma-4-26B-A4B-it-qat-q4_0-gguf/resolve/main/gemma-4-26B_q4_0-it.gguf"
+checked_on = 2026-11-14
+repo_pin = "gloxi.engine:BEST_MODEL"
+
+[[model]]
+id = "qwen2.5-coder-1.5b-q8_0"
+name = "Qwen2.5-Coder 1.5B (Q8_0)"
+family = "Qwen2.5-Coder"
+params_b = 1.5
+licence_spdx_or_name = "Apache-2.0"
+licence_url = "unknown"
+redistribution = "yes"
+commercial_use = "yes"
+attribution_text = "ggml-org (llama.cpp) on Hugging Face"
+languages = []
+sha256_of_gguf = "29871c94d15727a6e243f79a37113d4ae625a6215b5e800bf41a23af2da32832"
+source_url = "https://huggingface.co/ggml-org/Qwen2.5-Coder-1.5B-Q8_0-GGUF/resolve/main/qwen2.5-coder-1.5b-q8_0.gguf"
+checked_on = 2026-12-16
+repo_pin = "gloxi.engine:CODE_MODEL"
+
+[[model]]
+id = "madlad400-3b-mt-ct2-int8"
+name = "MADLAD-400 3B translation model (int8)"
+family = "MADLAD-400"
+params_b = 3.0
+licence_spdx_or_name = "Apache-2.0"
+licence_url = "unknown"
+redistribution = "yes"
+commercial_use = "yes"
+attribution_text = "Hugging Face, StDenys1980/madlad400-3b-mt-ct2-int8 (Google's MADLAD-400 3B, converted)"
+languages = []
+source_url = "https://huggingface.co/StDenys1980/madlad400-3b-mt-ct2-int8/resolve/10eb4cda8b1cb95b11689f67a9cb8d3100c09d21/model.bin"
+checked_on = 2026-12-07
+repo_pin = "gloxi.translate_madlad:FILES"
+
+[[model]]
+id = "parakeet-tdt-0.6b-v3"
+name = "NVIDIA Parakeet TDT 0.6B v3 (int8)"
+family = "Parakeet"
+params_b = 0.6
+licence_spdx_or_name = "CC-BY-4.0"
+licence_url = "unknown"
+redistribution = "yes"
+commercial_use = "yes"
+attribution_text = "NVIDIA (nvidia/parakeet-tdt-0.6b-v3)"
+languages = []
+source_url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2"
+checked_on = 2026-11-04
+repo_pin = "gloxi.voice.models:PARAKEET"
+
+[[model]]
+id = "silero-vad"
+name = "Silero VAD"
+family = "Silero"
+params_b = "unknown"
+licence_spdx_or_name = "MIT"
+licence_url = "unknown"
+redistribution = "yes"
+commercial_use = "yes"
+attribution_text = "Silero Team (snakers4/silero-vad)"
+languages = []
+source_url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx"
+checked_on = 2026-11-04
+repo_pin = "gloxi.voice.models:SILERO_VAD"
+
+[[model]]
+id = "piper-uk-ukrainian_tts-medium"
+name = "Piper uk_UA ukrainian_tts (medium)"
+family = "Piper"
+params_b = "unknown"
+licence_spdx_or_name = "CC0-1.0"
+licence_url = "unknown"
+redistribution = "yes"
+commercial_use = "yes"
+attribution_text = "Rhasspy Piper, NabuCasa voice-datasets (ukrainian_tts)"
+languages = ["uk"]
+source_url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-uk_UA-ukrainian_tts-medium.tar.bz2"
+checked_on = 2026-11-04
+repo_pin = "gloxi.voice.models:PIPER_UK"
+
+[[model]]
+id = "kokoro-82m-v1.0-int8"
+name = "Kokoro-82M v1.0 (int8)"
+family = "Kokoro"
+params_b = 0.082
+licence_spdx_or_name = "Apache-2.0"
+licence_url = "unknown"
+redistribution = "yes"
+commercial_use = "yes"
+attribution_text = "hexgrad (Kokoro-82M), StyleTTS 2; SIWIS (CC-BY-4.0) for French"
+languages = ["en", "es", "it", "fr"]
+source_url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-int8-multi-lang-v1_0.tar.bz2"
+checked_on = 2026-11-04
+repo_pin = "gloxi.voice.models:KOKORO"
+
+[[model]]
+id = "ukrainian-word-stress-2.1.0"
+name = "ukrainian-word-stress 2.1.0 (stress dictionary, not a neural model)"
+family = "ukrainian-word-stress"
+params_b = "unknown"
+licence_spdx_or_name = "MIT"
+licence_url = "unknown"
+redistribution = "yes"
+commercial_use = "yes"
+attribution_text = "lang-uk (ukrainian-word-stress); stresses from ULIF"
+languages = ["uk"]
+source_url = "https://files.pythonhosted.org/packages/ad/b6/3b0d27ddcc452d1c98f74ac8b86fbbb2a4d0e3c591c6a210308602c4cd3f/ukrainian_word_stress-2.1.0-py3-none-any.whl"
+checked_on = 2026-11-11
+repo_pin = "gloxi.voice.models:STRESS_UK"

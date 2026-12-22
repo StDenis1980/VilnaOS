@@ -9,9 +9,12 @@ import re
 import threading
 from collections.abc import Callable, Iterator
 from datetime import date
+from gettext import gettext as _
 
 from gloxi import (
     actions_flow,
+    calc_block,
+    calc_words,
     chat_budget,
     help_inject,
     helpdocs,
@@ -21,12 +24,20 @@ from gloxi import (
     mail_flow,
     morning_digest,
     net_live,
+    recipes,
     refusals,
+    secretary,
     tidy_flow,
     why_flow,
 )
+from gloxi import (
+    memory as memory_store,
+)
+from gloxi import (
+    schedule as schedule_mod,
+)
 from gloxi.actionlog import ActionLog
-from gloxi.llm import Message, ModelError, ToolCall
+from gloxi.llm import Message, ModelError, ToolCall, ToolStarted
 from gloxi.router import Route, Router, Target
 from gloxi.tools import FileTools, ToolOutcome
 
@@ -37,6 +48,19 @@ DEFAULT_MAX_TURNS = 20
 # add, save the draft), so four left no room for a model that first looks at
 # the accounts or the folders. Each round is one more request to the model.
 MAX_TOOL_ROUNDS = 6
+
+
+def status_line(name: str) -> str:
+    """What to show while the model prepares the call of function ``name``."""
+    if name == "calculate":
+        return _("Calculating…")
+    if name == "date_math":
+        return _("Counting the dates…")
+    if name.startswith("files_"):
+        return _("Looking at your files…")
+    return _("Working on it…")
+
+
 # Calls run from one answer of the model; a looping model may send hundreds,
 # and each could open a window for the person.
 MAX_CALLS_PER_ANSWER = 8
@@ -242,14 +266,19 @@ class Conversation:
         ui_lang: str | None = None,
         remember_refusals: bool = False,
         morning_digest: bool = False,
+        schedule: bool = False,
         why_flow: bool = False,
+        recipes: bool = False,
         action_log: bool = False,
         say_denial: bool = False,
         context_budget: bool | None = None,
         ctx_size: int | None = None,
         answer_reserve: int | None = None,
+        memory: memory_store.Memory | None = None,
     ) -> None:
         self.router = router
+        # What the person asked Gloxi to remember (ADR 0040); None when it is off.
+        self.memory = memory
         self.live_data = live_data
         self.network_live_data = network_live_data
         # The kind of live data the last message asked for (live_data.py).
@@ -263,8 +292,14 @@ class Conversation:
         self.remember_refusals = remember_refusals
         # [tools] morning_digest: "what is on today" without the model (off until measured).
         self.morning_digest = morning_digest
+        # [tools] schedule: "every morning at 8 the digest", kept and told by gloxid.
+        self.schedule = schedule
+        self.schedule_store: schedule_mod.Store | None = None
         # [tools] why_flow: "why does it not work" from fixed steps (off until measured).
         self.why_flow = why_flow
+        # [tools] recipes: the secretary's frequent requests as fixed steps (gloxi.secretary).
+        self.recipes = recipes
+        self.secretary_state = secretary.State()
         # [tools] action_log: "what did you do" and "undo that" (off until measured).
         self.action_log = action_log
         # After a "no" in the Sandro window Gloxi says it in fixed words (the apps turn it on). The
@@ -284,6 +319,9 @@ class Conversation:
         self.last_fit = None
         # Called after each tool call, from the thread that runs ask().
         self.on_tool: Callable[[ToolOutcome], None] | None = None
+        # Called with a short line (or None to clear it) while the model prepares a function
+        # call: it says nothing until the call is whole, seconds later on a slow computer.
+        self.on_status: Callable[[str | None], None] | None = None
         self.history: list[Message] = []
         self.last_route: Route | None = None
         self.user_turn = 0
@@ -311,15 +349,16 @@ class Conversation:
             return None
         return self.refusals.blocked(call.name, call.arguments, self.user_turn)
 
-    def system(self) -> str:
-        """The system prompt with today's date."""
-        return f"{self.system_prompt}\n\n{today_line(self.today())}"
+    def system(self, target: str = "local") -> str:
+        """The system prompt with today's date and, if the person allows it, their facts."""
+        base = f"{self.system_prompt}\n\n{today_line(self.today())}"
+        return memory_store.attach_to_system(base, self.memory, target, self.ctx_size)
 
     def messages(self, target: str = "local") -> list[Message]:
         # One turn is a user message and the assistant's answer.
         history = self.history[self.cloud_from :] if target == "cloud" else self.history
         tail = history[-2 * self.max_turns :]
-        return [{"role": "system", "content": self.system()}, *tail]
+        return [{"role": "system", "content": self.system(target)}, *tail]
 
     def hold_history_from_cloud(self) -> int:
         """Keep what was said so far on this computer; returns how many messages."""
@@ -390,11 +429,31 @@ class Conversation:
         if callable(cancel):
             cancel()
         with self._model_lock:
-            yield from self._ask(text, route)
+            try:
+                yield from self._ask(text, route)
+            finally:
+                if self.on_status is not None:
+                    self.on_status(None)
 
     def _ask(self, text: str, route: Route) -> Iterator[str]:
         self.last_route = route
         self.user_turn += 1
+        if self.memory is not None:
+            # "Remember that…", "forget…", "what do you remember?": answered here, never by the
+            # model, and kept out of the history, which may go to the cloud later.
+            outcome = self.memory.handle(text)
+            if outcome is not None:
+                yield outcome.message
+                return
+        if self.tools is not None and getattr(self.tools, "own", False):
+            # A message that is only a sum: the program answers, the model is not asked.
+            lang = mail_flow.language(text)
+            quick = calc_block.quick_answer(text, lang) or calc_words.quick_answer(text, lang)
+            if quick is not None:
+                self.history.append({"role": "user", "content": text})
+                self.history.append({"role": "assistant", "content": quick})
+                yield quick
+                return
         pending: Message = {"role": "user", "content": text}
         added = ""
         if route.target == "local":
@@ -456,6 +515,7 @@ class Conversation:
 
         parts: list[str] = []
         search_results: object | None = None
+        computed: list[calc_block.Computation] = []
         if tools and self.remember_refusals:
             # Earlier "no"s lapse or, when the person asks again, are lifted.
             self.refusals.begin(text, self.user_turn, ui_lang=self.ui_lang)
@@ -516,6 +576,16 @@ class Conversation:
                 self.history.append(pending)
                 self.history.append({"role": "assistant", "content": "".join(parts)})
                 return
+        if self.schedule and schedule_mod.wants(text):
+            told = schedule_mod.handle(
+                self.schedule_store or schedule_mod.Store(), text, ui_lang=self.ui_lang
+            )
+            if told:
+                parts.append(told)
+                yield told
+                self.history.append(pending)
+                self.history.append({"role": "assistant", "content": told})
+                return
         if tools and self.morning_digest and morning_digest.wants(tools, text):
             for piece in morning_digest.MorningDigest(
                 tools, user_turn=self.user_turn, on_tool=self.on_tool, ui_lang=self.ui_lang
@@ -528,6 +598,37 @@ class Conversation:
         if tools and self.why_flow and why_flow.wants(tools, text):
             for piece in why_flow.WhyFlow(
                 tools, user_turn=self.user_turn, on_tool=self.on_tool, ui_lang=self.ui_lang
+            ).run(text):
+                parts.append(piece)
+                yield piece
+            self.history.append(pending)
+            self.history.append({"role": "assistant", "content": "".join(parts)})
+            return
+        if self.recipes:
+            self.secretary_state.next_turn()
+        if tools and self.recipes and recipes.wants(tools, text):
+            # Rollback, copy and install as fixed steps: the model only reads and writes.
+            for piece in recipes.RecipeEngine(
+                tools,
+                self.router.complete_local,
+                today=self.today(),
+                user_turn=self.user_turn,
+                on_tool=self.on_tool,
+            ).run(text):
+                parts.append(piece)
+                yield piece
+            self.history.append(pending)
+            self.history.append({"role": "assistant", "content": "".join(parts)})
+            return
+        if tools and self.recipes and secretary.wants(tools, text, self.secretary_state):
+            for piece in secretary.Secretary(
+                tools,
+                self.router.complete_local,
+                today=self.today(),
+                user_turn=self.user_turn,
+                state=self.secretary_state,
+                on_tool=self.on_tool,
+                ui_lang=self.ui_lang,
             ).run(text):
                 parts.append(piece)
                 yield piece
@@ -557,12 +658,18 @@ class Conversation:
             calls: list[ToolCall] = []
             said: list[str] = []
             for event in self.router.stream_events(request, route, offered):
+                if isinstance(event, ToolStarted):
+                    if self.on_status is not None:
+                        self.on_status(status_line(event.name))
+                    continue
                 if isinstance(event, ToolCall):
                     calls.append(event)
                 else:
                     said.append(event)
                     parts.append(event)
                     yield event
+            if self.on_status is not None:
+                self.on_status(None)  # the call is whole: the function runs now
             if not calls or tools is None or not offered:
                 break  # in the last round no function was offered: none runs
             names = {d["function"]["name"] for d in offered}
@@ -600,12 +707,18 @@ class Conversation:
                     outcome = tools.call(call.name, call.arguments, user_turn=self.user_turn)
                     if outcome.status == "done" and call.name == "web_search":
                         search_results = outcome.result
+                    if outcome.status == "done" and call.name == "calculate":
+                        found = calc_block.record(call.arguments, outcome.message)
+                        if found is not None:
+                            computed.append(found)
                     if outcome.status == "denied":
                         refused.add(key)
                         if self.remember_refusals and outcome.code == "denied_user":
                             self.refusals.remember(call.name, call.arguments, self.user_turn, text)
                     if outcome.status == "done" and tools.reads_outside(call.name):
                         read = call.name
+                    if self.recipes:
+                        secretary.note_outcome(self.secretary_state, outcome)
                     if self.on_tool:
                         self.on_tool(outcome)
                     if tools.sends_mail(call.name) and outcome.status != "done":
@@ -615,6 +728,24 @@ class Conversation:
                 request.append(
                     {"role": "tool", "tool_call_id": call.id, "content": outcome.for_model}
                 )
+            if (
+                round_ == 0
+                and not said
+                and not parts
+                and len(calls) == 1
+                and calls[0].name == "calculate"
+                and len(computed) == 1
+                and not (refused or said_no or owed)
+            ):
+                # A lone calculate: the model's second round only repeats the number, and
+                # costs as long as the first (≈4 s on the laptop, 2026-12-20). The answer is
+                # the program's line.
+                told = calc_block.direct_answer(computed, mail_flow.language(text))
+                if told:
+                    computed.clear()
+                    parts.append(told)
+                    yield told
+                    break
             if not_sent is not None:
                 # After a send Sandro did not run, the models passed Gloxi's
                 # note on to the person, offered to try again, or answered in
@@ -640,6 +771,11 @@ class Conversation:
             # only if it went on): fixed words, as for a send Sandro did not run.
             told = self.refusals.say()
             told = f"\n\n{told}" if parts else told
+            parts.append(told)
+            yield told
+        if computed:
+            # The number is the program's, shown as fixed words after the model's text.
+            told = calc_block.block("".join(parts), computed, mail_flow.language(text))
             parts.append(told)
             yield told
         # Tool messages are not kept: file contents stay out of the history,

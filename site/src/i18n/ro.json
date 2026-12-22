@@ -214,5 +214,20 @@
   "ai_c3_p": "Gloxi apelează la cloud doar dacă îl activezi și ești de acord.",
   "sandro_badge_1": "Stratul de securitate Vilna",
   "sandro_badge_2": "Întreabă înainte să schimbe",
-  "sandro_badge_alt": "Semnul Sandro"
+  "sandro_badge_alt": "Semnul Sandro",
+  "alpha_desc": "Ajută la testarea Vilna OS și Gloxi 0.3: căutăm primii testeri.",
+  "alpha_badge": "Căutăm testeri · ianuarie–februarie 2027",
+  "alpha_title": "Testează Vilna împreună cu noi",
+  "alpha_lead": "Căutăm oameni care vor folosi Gloxi 0.3 câteva săptămâni și ne vor spune sincer ce merge și ce nu. Începem cu cinci cunoscuți, apoi invităm încă 10–20.",
+  "alpha_who_h": "Pe cine căutăm",
+  "alpha_who_p": "Oameni care pot instala un program sau un sistem Linux pe un calculator pe care îl pot dedica testului. Oricare dintre cele zece limbi ale noastre. Ne interesează mai ales cei care nu sunt programatori: o secretară, un profesor, un mic antreprenor.",
+  "alpha_ask_h": "Ce vă cerem",
+  "alpha_ask_p": "Folosiți Gloxi pentru sarcini reale (poștă, calendar, fișiere, traducere) cel puțin două săptămâni și trimiteți păreri: câteva minute pe săptămână.",
+  "alpha_give_h": "Ce primiți",
+  "alpha_give_p": "Acces timpuriu, legătură directă cu dezvoltatorii și, dacă doriți, numele dvs. în mulțumiri. Nimic nu se plătește și nimic nu se vinde.",
+  "alpha_priv_h": "Datele dvs.",
+  "alpha_priv_p": "Nu se trimite nimic fără răspunsul dvs. Fereastra de păreri arată cererea exactă înainte de trimitere. Păstrăm cererile doar pentru a alege testerii, apoi le ștergem. Mai multe la <a href=\"{{privacy_url}}\">Confidențialitate</a>.",
+  "alpha_how_h": "Cum vă înscrieți",
+  "alpha_how_p": "Scrieți-ne prin <a href=\"{{feedback_url}}\">formularul de păreri</a>: alegeți „Altceva”, începeți cu cuvântul „Tester” și spuneți-ne limba, calculatorul (model și memorie) și pentru ce ați folosi un asistent. Adăugați un e-mail dacă doriți un cod de invitație.",
+  "alpha_note": "Locurile sunt limitate. Răspundem tuturor, dar s-ar putea să nu invităm pe toți deodată."
 }

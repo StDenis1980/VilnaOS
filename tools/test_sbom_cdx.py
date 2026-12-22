@@ -411,5 +411,11 @@ class RealRepoTests(unittest.TestCase):
         self.assertEqual(scope["Qwen3-4B-Q4_K_M.gguf"], "optional")
 
 
+class UrlFilename(unittest.TestCase):
+    def test_addresses_urlsplit_refuses_give_no_name(self):
+        for url in ("https://[::1", "https://" + "[" * 100):
+            self.assertIsNone(cdx.url_filename(url))
+
+
 if __name__ == "__main__":
     unittest.main()

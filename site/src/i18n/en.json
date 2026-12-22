@@ -214,5 +214,20 @@
   "ai_c3_p": "Gloxi turns to the cloud only if you switch it on and agree.",
   "sandro_badge_1": "Vilna security layer",
   "sandro_badge_2": "Asks before it changes anything",
-  "sandro_badge_alt": "Sandro mark"
+  "sandro_badge_alt": "Sandro mark",
+  "alpha_desc": "Help test Vilna OS and Gloxi 0.3: we are looking for the first testers.",
+  "alpha_badge": "Testers wanted · January–February 2027",
+  "alpha_title": "Test Vilna with us",
+  "alpha_lead": "We are looking for people who will use Gloxi 0.3 for a few weeks and tell us honestly what works and what does not. We start with five people we know, then invite 10 to 20 more.",
+  "alpha_who_h": "Who we need",
+  "alpha_who_p": "People who can install a program or a Linux system on a computer they can spare for a test. Any of our ten languages. We especially want people who are not developers: a secretary, a teacher, a small-business owner.",
+  "alpha_ask_h": "What we ask",
+  "alpha_ask_p": "Use Gloxi for real tasks (mail, calendar, files, translation) for at least two weeks, and send feedback: a few minutes a week.",
+  "alpha_give_h": "What you get",
+  "alpha_give_p": "Early access, a direct line to the developers and, if you wish, your name in the credits. Nothing is paid and nothing is sold.",
+  "alpha_priv_h": "Your data",
+  "alpha_priv_p": "Nothing is sent without your answer. The feedback window shows the exact request before it is sent. We keep applications only to choose testers and delete them afterwards. More in <a href=\"{{privacy_url}}\">Privacy</a>.",
+  "alpha_how_h": "How to apply",
+  "alpha_how_p": "Write to us through the <a href=\"{{feedback_url}}\">feedback form</a>: choose “Something else”, begin with the word “Tester” and tell us your language, your computer (model and memory) and what you would use an assistant for. Add an email if you want an invitation code.",
+  "alpha_note": "Places are limited. We reply to everyone, but we may not invite everyone at once."
 }

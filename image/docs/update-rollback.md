@@ -80,3 +80,7 @@
 
 - v0.2 (17 листопада 2026): результати першого прогону у VM і виправлення (відкат, ключ установника в слоті 0, програми Flatpak після мережі).
 - v0.1 (17 листопада 2026): план перевірки, скрипт `image/tests/update-rollback.sh`.
+
+## Правило: зміна, що чіпає перевірку TPM (Denys 21.12.2026)
+
+Будь-яка зміна cmdline (`/etc/kernel/cmdline`), initrd (тема Plymouth, `dracut.conf.d`, модулі), ядра чи завантажувача змінює вимірювання PCR, і диск просить пароль. Тому така зміна в пакеті чи образі мусить у тій самій транзакції перебудувати initrd і оновити прогнози (`sdbootutil update-predictions`): пакет, що кладе файли в initrd, викликає `%{?regenerate_initrd_post}` і `%{?regenerate_initrd_posttrans}` (`sdbootutil-rpm-scriptlets` з `patterns-vilna-base` перехоплює їх), а скрипт, що міняє cmdline, після зміни викликає `sdbootutil update-all-entries` і `sdbootutil update-predictions`. Не перевірено у VM з TPM: пройти `transactional-update pkg update plymouth-branding-Vilna` → перезапуск без запиту пароля.

@@ -38,8 +38,9 @@ class RecognitionError(Exception):
 class Recognizer:
     """Parakeet TDT 0.6B v3 through sherpa-onnx, loaded on first use."""
 
-    def __init__(self, base: Path) -> None:
+    def __init__(self, base: Path, *, num_threads: int | None = None) -> None:
         self.base = base
+        self.num_threads = num_threads
         self._lock = threading.Lock()
         self._engine = None
         self.last_used = 0.0
@@ -69,7 +70,7 @@ class Recognizer:
                 joiner=str(folder / "joiner.int8.onnx"),
                 tokens=str(folder / "tokens.txt"),
                 model_type="nemo_transducer",
-                num_threads=threads(),
+                num_threads=self.num_threads or threads(),
             )
         except (RuntimeError, ValueError) as exc:
             raise RecognitionError(f"the speech model could not be loaded: {exc}") from exc
@@ -83,6 +84,18 @@ class Recognizer:
         engine.decode_stream(stream)
         self.last_used = time.monotonic()
         return stream.result.text.strip()
+
+    def set_threads(self, num_threads: int | None) -> None:
+        """Another thread count takes effect when the model is next loaded.
+
+        Waiting for "Hey Gloxi" uses one thread: on KLX (20.12) four threads
+        spin between phrases and cost 88 % of a core on a conversation, one
+        thread 10 %, and a phrase is still understood in under a second.
+        """
+        with self._lock:
+            if num_threads != self.num_threads:
+                self.num_threads = num_threads
+                self._engine = None
 
     def idle_for(self) -> float:
         return time.monotonic() - self.last_used if self._engine is not None else 0.0

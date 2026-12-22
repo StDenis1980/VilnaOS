@@ -61,7 +61,7 @@ const MAX_FIXED: usize = 16;
 const MAX_ROOT_FLAGS: usize = 4;
 
 /// The manifests shipped with Sandro: the same files Sandro-lite reads.
-const BUILTIN: [(&str, &str); 14] = [
+const BUILTIN: [(&str, &str); 19] = [
     (
         "org.vilna.gloxi.network.toml",
         include_str!("../../../../src/sandro/manifests/org.vilna.gloxi.network.toml"),
@@ -95,6 +95,10 @@ const BUILTIN: [(&str, &str); 14] = [
         include_str!("../../../../src/sandro/manifests/org.vilna.mcp.files.toml"),
     ),
     (
+        "org.vilna.mcp.hardware.toml",
+        include_str!("../../../../src/sandro/manifests/org.vilna.mcp.hardware.toml"),
+    ),
+    (
         "org.vilna.mcp.launcher.toml",
         include_str!("../../../../src/sandro/manifests/org.vilna.mcp.launcher.toml"),
     ),
@@ -103,12 +107,24 @@ const BUILTIN: [(&str, &str); 14] = [
         include_str!("../../../../src/sandro/manifests/org.vilna.mcp.mail.toml"),
     ),
     (
+        "org.vilna.mcp.news.toml",
+        include_str!("../../../../src/sandro/manifests/org.vilna.mcp.news.toml"),
+    ),
+    (
         "org.vilna.mcp.portals.toml",
         include_str!("../../../../src/sandro/manifests/org.vilna.mcp.portals.toml"),
     ),
     (
+        "org.vilna.mcp.reminders.toml",
+        include_str!("../../../../src/sandro/manifests/org.vilna.mcp.reminders.toml"),
+    ),
+    (
         "org.vilna.mcp.settings.toml",
         include_str!("../../../../src/sandro/manifests/org.vilna.mcp.settings.toml"),
+    ),
+    (
+        "org.vilna.mcp.speedtest.toml",
+        include_str!("../../../../src/sandro/manifests/org.vilna.mcp.speedtest.toml"),
     ),
     (
         "org.vilna.mcp.system.toml",
@@ -117,6 +133,10 @@ const BUILTIN: [(&str, &str); 14] = [
     (
         "org.vilna.mcp.vpn.toml",
         include_str!("../../../../src/sandro/manifests/org.vilna.mcp.vpn.toml"),
+    ),
+    (
+        "org.vilna.mcp.weather.toml",
+        include_str!("../../../../src/sandro/manifests/org.vilna.mcp.weather.toml"),
     ),
 ];
 
@@ -892,6 +912,26 @@ impl Registry {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn every_manifest_file_in_the_source_folder_is_built_in() {
+        // A manifest that exists but is not in BUILTIN makes its tool unknown to
+        // sandrod (denied_unknown), however well it is packaged.
+        let dir =
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../src/sandro/manifests");
+        let mut missing = Vec::new();
+        for entry in std::fs::read_dir(&dir).expect("manifests folder") {
+            let name = entry
+                .expect("entry")
+                .file_name()
+                .to_string_lossy()
+                .into_owned();
+            if name.ends_with(".toml") && !BUILTIN.iter().any(|(n, _)| *n == name) {
+                missing.push(name);
+            }
+        }
+        assert!(missing.is_empty(), "not in BUILTIN: {missing:?}");
+    }
 
     #[test]
     fn a_manifest_cannot_take_a_flatpak_name_or_redraw_the_question() {

@@ -312,6 +312,142 @@ msgstr ""
 msgid "{size} does not fit. Choose a larger amount."
 msgstr ""
 
+#: src/gloxi/bad_answer.py
+msgid "All right, nothing was saved or sent."
+msgstr ""
+
+#: src/gloxi/bad_answer.py
+msgid "Anything to add, for example what the right answer is? (Enter to skip)"
+msgstr ""
+
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py src/gloxi/gui/memory_dialog.py src/gloxi/gui/window.py
+msgid "Cancel"
+msgstr ""
+
+#: src/gloxi/bad_answer.py
+msgid "Gloxi's answer:"
+msgstr ""
+
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py
+#, python-brace-format
+msgid "Hidden before showing it here: {what}."
+msgstr ""
+
+#: src/gloxi/bad_answer.py
+msgid "I could not save the file, so nothing was kept."
+msgstr ""
+
+#: src/gloxi/bad_answer.py
+#, python-brace-format
+msgid "I could not send it: {why}. Nothing was sent. You can try again or save it."
+msgstr ""
+
+#: src/gloxi/bad_answer.py
+msgid "It answered in the wrong language"
+msgstr ""
+
+#: src/gloxi/bad_answer.py
+msgid "It did not do what I asked"
+msgstr ""
+
+#: src/gloxi/bad_answer.py
+msgid "It made something up"
+msgstr ""
+
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py
+msgid "Never mind"
+msgstr ""
+
+#: src/gloxi/bad_answer.py
+msgid "Nothing has been sent and nothing is saved yet. If you save it, it stays in a file on this computer that you can read and delete; you decide whether to hand it to us. Please check that no personal data is left in it."
+msgstr ""
+
+#: src/gloxi/bad_answer.py
+msgid "Nothing has been sent and nothing is saved yet. If you send it, it goes without your name or any way to reach you, and you can ask to have it deleted later. If you only save it, it stays in a file on this computer that you can read and delete. Please check that no personal data is left in it."
+msgstr ""
+
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py
+msgid "Please answer 1 or 2."
+msgstr ""
+
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py
+msgid "Please answer 1, 2 or 3."
+msgstr ""
+
+#: src/gloxi/bad_answer.py
+#, python-brace-format
+msgid "Please answer with a number from 1 to {n}."
+msgstr ""
+
+#: src/gloxi/bad_answer.py
+msgid "Save it on this computer"
+msgstr ""
+
+#: src/gloxi/bad_answer.py
+#, python-brace-format
+msgid "Saved on this computer only: {path}. Nothing was sent. Thank you! If you want to share it, attach the file to an e-mail to {address}. It is your choice."
+msgstr ""
+
+#: src/gloxi/bad_answer.py
+msgid "Send it to the Vilna team"
+msgstr ""
+
+#: src/gloxi/bad_answer.py
+msgid "Sent to the Vilna team, exactly as shown above, without your name or contact. Thank you!"
+msgstr ""
+
+#: src/gloxi/bad_answer.py
+msgid "Something else"
+msgstr ""
+
+#: src/gloxi/bad_answer.py
+msgid "Sorry about that. What was wrong with my last answer?"
+msgstr ""
+
+#: src/gloxi/bad_answer.py
+msgid "The answer was wrong"
+msgstr ""
+
+#: src/gloxi/bad_answer.py
+msgid "There is no answer of mine to report yet."
+msgstr ""
+
+#: src/gloxi/bad_answer.py
+msgid "This exact text goes to the Vilna team if you send it:"
+msgstr ""
+
+#: src/gloxi/bad_answer.py
+msgid "What was wrong:"
+msgstr ""
+
+#: src/gloxi/bad_answer.py
+msgid "Your note:"
+msgstr ""
+
+#: src/gloxi/bad_answer.py
+msgid "Your question:"
+msgstr ""
+
+#: src/gloxi/bad_answer.py
+msgid "the service that sends reports does not answer"
+msgstr ""
+
+#: src/gloxi/chat.py
+msgid "Calculating…"
+msgstr ""
+
+#: src/gloxi/chat.py
+msgid "Counting the dates…"
+msgstr ""
+
+#: src/gloxi/chat.py
+msgid "Looking at your files…"
+msgstr ""
+
+#: src/gloxi/chat.py
+msgid "Working on it…"
+msgstr ""
+
 #: src/gloxi/check.py
 msgid "Could not read the memory size; the local model may still work."
 msgstr ""
@@ -588,7 +724,7 @@ msgstr ""
 msgid "cannot read the local model key {name}: {reason}"
 msgstr ""
 
-#: src/gloxi/config.py
+#: src/gloxi/config.py src/gloxi/config_edit.py
 #, python-brace-format
 msgid "cannot read {path}: {reason}"
 msgstr ""
@@ -672,6 +808,16 @@ msgstr ""
 msgid "{path}: [{name}] must be a table"
 msgstr ""
 
+#: src/gloxi/config_edit.py
+#, python-brace-format
+msgid "cannot change {path}: {reason}"
+msgstr ""
+
+#: src/gloxi/config_edit.py
+#, python-brace-format
+msgid "cannot write {path}: {reason}"
+msgstr ""
+
 #: src/gloxi/dropping.py
 #, python-brace-format
 msgid "Gloxi takes up to {n} files at a time, and no folders. Not taken: {names}."
@@ -733,10 +879,6 @@ msgstr ""
 msgid "All right, nothing was sent."
 msgstr ""
 
-#: src/gloxi/feedback.py src/gloxi/gui/window.py
-msgid "Cancel"
-msgstr ""
-
 #: src/gloxi/feedback.py
 msgid "Crash report:"
 msgstr ""
@@ -750,16 +892,7 @@ msgid "Gloxi stopped with an error recently. Add that crash report?"
 msgstr ""
 
 #: src/gloxi/feedback.py
-#, python-brace-format
-msgid "Hidden before showing it here: {what}."
-msgstr ""
-
-#: src/gloxi/feedback.py
 msgid "May I add what this computer is (system, processor, memory, graphics, models), as gloxi check shows it? Nothing personal."
-msgstr ""
-
-#: src/gloxi/feedback.py
-msgid "Never mind"
 msgstr ""
 
 #: src/gloxi/feedback.py
@@ -769,14 +902,6 @@ msgstr ""
 #: src/gloxi/feedback.py
 #, python-brace-format
 msgid "Opening the form in your browser. Thank you! If it does not open: {url}"
-msgstr ""
-
-#: src/gloxi/feedback.py
-msgid "Please answer 1 or 2."
-msgstr ""
-
-#: src/gloxi/feedback.py
-msgid "Please answer 1, 2 or 3."
 msgstr ""
 
 #: src/gloxi/feedback.py
@@ -982,6 +1107,10 @@ msgid "Gloxi, backups"
 msgstr ""
 
 #: src/gloxi/gui/controller.py
+msgid "Gloxi, bad answer"
+msgstr ""
+
+#: src/gloxi/gui/controller.py
 msgid "Gloxi, feedback"
 msgstr ""
 
@@ -1027,6 +1156,42 @@ msgstr ""
 #: src/gloxi/gui/controller.py
 #, python-brace-format
 msgid "{model}, on this computer"
+msgstr ""
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Erase everything"
+msgstr ""
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Erase everything Gloxi remembers?"
+msgstr ""
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Forget this"
+msgstr ""
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Gloxi remembers nothing about you yet."
+msgstr ""
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Let Gloxi remember what I ask it to"
+msgstr ""
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Off by default. It takes effect the next time Gloxi starts."
+msgstr ""
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Only what you asked Gloxi to remember. It is sealed on this computer, and you can forget any of it."
+msgstr ""
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "This cannot be undone."
+msgstr ""
+
+#: src/gloxi/gui/memory_dialog.py src/gloxi/gui/window.py
+msgid "What Gloxi remembers about you"
 msgstr ""
 
 #: src/gloxi/gui/panel.py
@@ -1131,6 +1296,10 @@ msgid "Background opacity"
 msgstr ""
 
 #: src/gloxi/gui/window.py
+msgid "Bad answer"
+msgstr ""
+
+#: src/gloxi/gui/window.py
 msgid "Choose a folder for Gloxi"
 msgstr ""
 
@@ -1184,6 +1353,14 @@ msgstr ""
 
 #: src/gloxi/gui/window.py
 msgid "It starts the next time Sandro starts."
+msgstr ""
+
+#: src/gloxi/gui/window.py
+msgid "Keep my last answer as a bad answer (nothing is sent)"
+msgstr ""
+
+#: src/gloxi/gui/window.py
+msgid "Listening for “Hey Gloxi”"
 msgstr ""
 
 #: src/gloxi/gui/window.py
@@ -1354,11 +1531,19 @@ msgid "The last lines of the chat and the input"
 msgstr ""
 
 #: src/gloxi/gui/window.py
+msgid "The microphone stays open and Gloxi listens for its name on this computer only; nothing is saved or sent. Off until you turn it on"
+msgstr ""
+
+#: src/gloxi/gui/window.py
 msgid "The owl is waking up… about half a minute more"
 msgstr ""
 
 #: src/gloxi/gui/window.py
 msgid "Translucent"
+msgstr ""
+
+#: src/gloxi/gui/window.py
+msgid "Wake with “Hey Gloxi”"
 msgstr ""
 
 #: src/gloxi/gui/window.py

@@ -317,6 +317,142 @@ msgstr ""
 msgid "{size} does not fit. Choose a larger amount."
 msgstr "{size} se nevejde. Vyberte větší velikost."
 
+#: src/gloxi/bad_answer.py
+msgid "All right, nothing was saved or sent."
+msgstr "Dobře, nic se neuložilo ani neodeslalo."
+
+#: src/gloxi/bad_answer.py
+msgid "Anything to add, for example what the right answer is? (Enter to skip)"
+msgstr "Chcete něco doplnit, například jaká je správná odpověď? (Enter přeskočí)"
+
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py src/gloxi/gui/memory_dialog.py src/gloxi/gui/window.py
+msgid "Cancel"
+msgstr "Zrušit"
+
+#: src/gloxi/bad_answer.py
+msgid "Gloxi's answer:"
+msgstr "Odpověď Gloxi:"
+
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py
+#, python-brace-format
+msgid "Hidden before showing it here: {what}."
+msgstr "Před zobrazením zde skryto: {what}."
+
+#: src/gloxi/bad_answer.py
+msgid "I could not save the file, so nothing was kept."
+msgstr "Soubor se nepodařilo uložit, takže se nic nezachovalo."
+
+#: src/gloxi/bad_answer.py
+#, python-brace-format
+msgid "I could not send it: {why}. Nothing was sent. You can try again or save it."
+msgstr "Nepodařilo se to odeslat: {why}. Nic nebylo odesláno. Můžete to zkusit znovu nebo uložit."
+
+#: src/gloxi/bad_answer.py
+msgid "It answered in the wrong language"
+msgstr "Odpověděl v nesprávném jazyce"
+
+#: src/gloxi/bad_answer.py
+msgid "It did not do what I asked"
+msgstr "Neudělal, co jsem žádal"
+
+#: src/gloxi/bad_answer.py
+msgid "It made something up"
+msgstr "Něco si vymyslel"
+
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py
+msgid "Never mind"
+msgstr "Nevadí"
+
+#: src/gloxi/bad_answer.py
+msgid "Nothing has been sent and nothing is saved yet. If you save it, it stays in a file on this computer that you can read and delete; you decide whether to hand it to us. Please check that no personal data is left in it."
+msgstr "Nic nebylo odesláno a zatím se nic neuložilo. Pokud záznam uložíte, zůstane v souboru v tomto počítači, který můžete přečíst a smazat; zda nám ho předáte, rozhodujete vy. Zkontrolujte, že v něm nezůstaly osobní údaje."
+
+#: src/gloxi/bad_answer.py
+msgid "Nothing has been sent and nothing is saved yet. If you send it, it goes without your name or any way to reach you, and you can ask to have it deleted later. If you only save it, it stays in a file on this computer that you can read and delete. Please check that no personal data is left in it."
+msgstr "Zatím nebylo nic odesláno ani uloženo. Pokud to odešlete, půjde to bez vašeho jména a bez jakékoli možnosti vás kontaktovat a později můžete požádat o smazání. Pokud to jen uložíte, zůstane to v souboru na tomto počítači, který si můžete přečíst a smazat. Zkontrolujte, že v něm nezůstaly osobní údaje."
+
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py
+msgid "Please answer 1 or 2."
+msgstr "Odpovězte prosím 1 nebo 2."
+
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py
+msgid "Please answer 1, 2 or 3."
+msgstr "Odpovězte prosím 1, 2 nebo 3."
+
+#: src/gloxi/bad_answer.py
+#, python-brace-format
+msgid "Please answer with a number from 1 to {n}."
+msgstr "Odpovězte číslem od 1 do {n}."
+
+#: src/gloxi/bad_answer.py
+msgid "Save it on this computer"
+msgstr "Uložit v tomto počítači"
+
+#: src/gloxi/bad_answer.py
+#, python-brace-format
+msgid "Saved on this computer only: {path}. Nothing was sent. Thank you! If you want to share it, attach the file to an e-mail to {address}. It is your choice."
+msgstr "Uloženo jen v tomto počítači: {path}. Nic nebylo odesláno. Děkujeme! Chcete-li ho sdílet, připojte soubor k e-mailu na {address}. Je to vaše rozhodnutí."
+
+#: src/gloxi/bad_answer.py
+msgid "Send it to the Vilna team"
+msgstr "Odeslat týmu Vilna"
+
+#: src/gloxi/bad_answer.py
+msgid "Sent to the Vilna team, exactly as shown above, without your name or contact. Thank you!"
+msgstr "Odesláno týmu Vilna přesně tak, jak je vidět výše, bez vašeho jména a kontaktu. Děkujeme!"
+
+#: src/gloxi/bad_answer.py
+msgid "Something else"
+msgstr "Něco jiného"
+
+#: src/gloxi/bad_answer.py
+msgid "Sorry about that. What was wrong with my last answer?"
+msgstr "Omlouvám se. Co bylo špatně na mé poslední odpovědi?"
+
+#: src/gloxi/bad_answer.py
+msgid "The answer was wrong"
+msgstr "Odpověď byla chybná"
+
+#: src/gloxi/bad_answer.py
+msgid "There is no answer of mine to report yet."
+msgstr "Zatím není moje odpověď, kterou by šlo nahlásit."
+
+#: src/gloxi/bad_answer.py
+msgid "This exact text goes to the Vilna team if you send it:"
+msgstr "Přesně tento text půjde týmu Vilna, pokud jej odešlete:"
+
+#: src/gloxi/bad_answer.py
+msgid "What was wrong:"
+msgstr "Co bylo špatně:"
+
+#: src/gloxi/bad_answer.py
+msgid "Your note:"
+msgstr "Vaše poznámka:"
+
+#: src/gloxi/bad_answer.py
+msgid "Your question:"
+msgstr "Vaše otázka:"
+
+#: src/gloxi/bad_answer.py
+msgid "the service that sends reports does not answer"
+msgstr "služba, která odesílá hlášení, neodpovídá"
+
+#: src/gloxi/chat.py
+msgid "Calculating…"
+msgstr "Počítám…"
+
+#: src/gloxi/chat.py
+msgid "Counting the dates…"
+msgstr "Počítám data…"
+
+#: src/gloxi/chat.py
+msgid "Looking at your files…"
+msgstr "Dívám se na tvoje soubory…"
+
+#: src/gloxi/chat.py
+msgid "Working on it…"
+msgstr "Pracuji na tom…"
+
 #: src/gloxi/check.py
 msgid "Could not read the memory size; the local model may still work."
 msgstr "Velikost paměti se nepodařilo zjistit; místní model možná přesto poběží."
@@ -596,7 +732,7 @@ msgstr "klíč místního modelu {name} nelze přečíst: není to soubor"
 msgid "cannot read the local model key {name}: {reason}"
 msgstr "klíč místního modelu {name} nelze přečíst: {reason}"
 
-#: src/gloxi/config.py
+#: src/gloxi/config.py src/gloxi/config_edit.py
 #, python-brace-format
 msgid "cannot read {path}: {reason}"
 msgstr "{path} nelze přečíst: {reason}"
@@ -680,6 +816,16 @@ msgstr "adresa {name}: {problem}"
 msgid "{path}: [{name}] must be a table"
 msgstr "{path}: [{name}] musí být tabulka"
 
+#: src/gloxi/config_edit.py
+#, python-brace-format
+msgid "cannot change {path}: {reason}"
+msgstr "nelze změnit {path}: {reason}"
+
+#: src/gloxi/config_edit.py
+#, python-brace-format
+msgid "cannot write {path}: {reason}"
+msgstr "nelze zapsat {path}: {reason}"
+
 #: src/gloxi/dropping.py
 #, python-brace-format
 msgid "Gloxi takes up to {n} files at a time, and no folders. Not taken: {names}."
@@ -741,10 +887,6 @@ msgstr "O tomto počítači:"
 msgid "All right, nothing was sent."
 msgstr "Dobře, nic se neodeslalo."
 
-#: src/gloxi/feedback.py src/gloxi/gui/window.py
-msgid "Cancel"
-msgstr "Zrušit"
-
 #: src/gloxi/feedback.py
 msgid "Crash report:"
 msgstr "Hlášení o pádu:"
@@ -758,17 +900,8 @@ msgid "Gloxi stopped with an error recently. Add that crash report?"
 msgstr "Gloxi se nedávno zastavil s chybou. Přidat to hlášení o pádu?"
 
 #: src/gloxi/feedback.py
-#, python-brace-format
-msgid "Hidden before showing it here: {what}."
-msgstr "Před zobrazením zde skryto: {what}."
-
-#: src/gloxi/feedback.py
 msgid "May I add what this computer is (system, processor, memory, graphics, models), as gloxi check shows it? Nothing personal."
 msgstr "Mohu přidat, o jaký počítač jde (systém, procesor, paměť, grafika, modely), tak jak to ukazuje gloxi check? Nic osobního."
-
-#: src/gloxi/feedback.py
-msgid "Never mind"
-msgstr "Nevadí"
 
 #: src/gloxi/feedback.py
 msgid "Open the form"
@@ -778,14 +911,6 @@ msgstr "Otevřít formulář"
 #, python-brace-format
 msgid "Opening the form in your browser. Thank you! If it does not open: {url}"
 msgstr "Otevírám formulář v prohlížeči. Děkujeme! Pokud se neotevře: {url}"
-
-#: src/gloxi/feedback.py
-msgid "Please answer 1 or 2."
-msgstr "Odpovězte prosím 1 nebo 2."
-
-#: src/gloxi/feedback.py
-msgid "Please answer 1, 2 or 3."
-msgstr "Odpovězte prosím 1, 2 nebo 3."
 
 #: src/gloxi/feedback.py
 msgid "Please write a few words, or /cancel to stop."
@@ -990,6 +1115,10 @@ msgid "Gloxi, backups"
 msgstr "Gloxi, zálohy"
 
 #: src/gloxi/gui/controller.py
+msgid "Gloxi, bad answer"
+msgstr "Gloxi, špatná odpověď"
+
+#: src/gloxi/gui/controller.py
 msgid "Gloxi, feedback"
 msgstr "Gloxi, zpětná vazba"
 
@@ -1036,6 +1165,42 @@ msgstr "{model} na {host}, soukromé údaje maskované"
 #, python-brace-format
 msgid "{model}, on this computer"
 msgstr "{model}, na tomto počítači"
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Erase everything"
+msgstr "Smazat vše"
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Erase everything Gloxi remembers?"
+msgstr "Smazat vše, co si Gloxi pamatuje?"
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Forget this"
+msgstr "Zapomenout"
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Gloxi remembers nothing about you yet."
+msgstr "Gloxi si o vás zatím nic nepamatuje."
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Let Gloxi remember what I ask it to"
+msgstr "Ať si Gloxi pamatuje, oč ho požádám"
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Off by default. It takes effect the next time Gloxi starts."
+msgstr "Ve výchozím stavu vypnuto. Projeví se při příštím spuštění Gloxi."
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Only what you asked Gloxi to remember. It is sealed on this computer, and you can forget any of it."
+msgstr "Jen to, oč jste Gloxi požádali, aby si zapamatoval. Je to na tomto počítači zašifrované a kteroukoli část můžete zapomenout."
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "This cannot be undone."
+msgstr "Tuto akci nelze vrátit zpět."
+
+#: src/gloxi/gui/memory_dialog.py src/gloxi/gui/window.py
+msgid "What Gloxi remembers about you"
+msgstr "Co si Gloxi o vás pamatuje"
 
 #: src/gloxi/gui/panel.py
 msgid "Gloxi is answering"
@@ -1139,6 +1304,10 @@ msgid "Background opacity"
 msgstr "Neprůhlednost pozadí"
 
 #: src/gloxi/gui/window.py
+msgid "Bad answer"
+msgstr "Špatná odpověď"
+
+#: src/gloxi/gui/window.py
 msgid "Choose a folder for Gloxi"
 msgstr "Vyberte složku pro Gloxi"
 
@@ -1193,6 +1362,14 @@ msgstr "S čím pomoci?"
 #: src/gloxi/gui/window.py
 msgid "It starts the next time Sandro starts."
 msgstr "Spustí se při příštím spuštění služby Sandro."
+
+#: src/gloxi/gui/window.py
+msgid "Keep my last answer as a bad answer (nothing is sent)"
+msgstr "Uchovat moji poslední odpověď jako špatnou (nic se neodesílá)"
+
+#: src/gloxi/gui/window.py
+msgid "Listening for “Hey Gloxi”"
+msgstr "Čekám na „Hey Gloxi“"
 
 #: src/gloxi/gui/window.py
 msgid "Listening… press again to finish (Esc to cancel)"
@@ -1362,12 +1539,20 @@ msgid "The last lines of the chat and the input"
 msgstr "Poslední řádky konverzace a pole pro psaní"
 
 #: src/gloxi/gui/window.py
+msgid "The microphone stays open and Gloxi listens for its name on this computer only; nothing is saved or sent. Off until you turn it on"
+msgstr "Mikrofon zůstane otevřený a Gloxi čeká na své jméno jen v tomto počítači; nic se neukládá ani neodesílá. Vypnuto, dokud to nezapnete"
+
+#: src/gloxi/gui/window.py
 msgid "The owl is waking up… about half a minute more"
 msgstr "Sova se probouzí… ještě půl minuty 🦉"
 
 #: src/gloxi/gui/window.py
 msgid "Translucent"
 msgstr "Průsvitný"
+
+#: src/gloxi/gui/window.py
+msgid "Wake with “Hey Gloxi”"
+msgstr "Probudit slovem „Hey Gloxi“"
 
 #: src/gloxi/gui/window.py
 msgid "You:"

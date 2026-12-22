@@ -65,6 +65,7 @@ COUNTED_SCHEMES = ("http", "https", "mailto")
 WINDOWS_DRIVE = re.compile(r"[A-Za-z]:[\\/]")
 LINE_ANCHOR = re.compile(r"L\d+(C\d+)?(-L\d+(C\d+)?)?")
 FENCE = re.compile(r"^[ \t]*(`{3,}|~{3,})(.*)$")
+MAX_HEADING_LINE = 2048
 ATX_HEADING = re.compile(r"^ {0,3}(#{1,6})[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$|^ {0,3}(#{1,6})[ \t]*$")
 SETEXT_UNDERLINE = re.compile(r"^ {0,3}(=+|-{2,})[ \t]*$")
 DEFINITION = re.compile(
@@ -297,7 +298,8 @@ def slugify(text: str) -> str:
 def heading_slugs(text: str) -> list[str]:
     """The anchors GitHub gives to the headings of the text, in document order."""
     lines = strip_fences(text.replace("\r\n", "\n").replace("\r", "\n"))
-    lines = blank_comments(lines).split("\n")
+    # A heading longer than this is cut: the matching below must stay fast on any line.
+    lines = [line[:MAX_HEADING_LINE] for line in blank_comments(lines).split("\n")]
     raws: list[str] = []
     for i, line in enumerate(lines):
         atx = ATX_HEADING.match(line)

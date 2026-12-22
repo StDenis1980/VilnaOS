@@ -892,9 +892,34 @@ mod tests {
             names.iter().all(|n| OBSERVER_TOOLS.contains(n)),
             "{names:?}"
         );
-        // Nothing above R1, whatever the manifests have.
+        // The diagnostics are among them, as read-only operations.
+        assert!(names.contains(&"org.vilna.mcp.hardware"), "{names:?}");
         let ops = r["result"]["tools"].to_string();
+        for op in ["hardware_now", "hardware_services", "hardware_doctor"] {
+            assert!(ops.contains(op), "{op} missing: {ops}");
+        }
+        // Nothing above R1, whatever the manifests have.
         assert!(!ops.contains("\"R2\"") && !ops.contains("\"R3\""), "{ops}");
+    }
+
+    #[test]
+    fn the_diagnostics_are_observer_tools_and_only_read() {
+        // The hardware tool comes from the installed manifests, not the built-in
+        // list, so read its file here.
+        let text = include_str!("../../../../src/sandro/manifests/org.vilna.mcp.hardware.toml");
+        let m = sandro_core::manifest::parse_manifest_str(text, "hardware").expect("manifest");
+        assert!(OBSERVER_TOOLS.contains(&m.tool.as_str()));
+        for op in [
+            "hardware_now",
+            "hardware_services",
+            "hardware_health",
+            "hardware_doctor",
+        ] {
+            let o = m.operation(op).unwrap_or_else(|| panic!("{op} missing"));
+            let level = o.level.expect("level");
+            assert!(level <= OBSERVER_MAX_LEVEL, "{op} is above the observer");
+            assert!(!o.changes_state(), "{op} changes state");
+        }
     }
 
     #[test]

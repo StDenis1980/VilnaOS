@@ -83,6 +83,10 @@ NOT_A_CHECK: dict[str, str] = {
         "a service of the IONOS server, not a check: a timer runs it there (infra/monitoring) and it "
         "needs the connection table of that machine; tools/test_egress_watch.py tests it in ci.yml"
     ),
+    "tools/site_guard.py": (
+        "a service of the IONOS server, not a check: a timer runs it there every minute (site/deploy) "
+        "and it needs the DNS tokens and both site hosts; tools/test_site_guard.py tests it in ci.yml"
+    ),
     "tools/quiet_gate.py": (
         "a service of the IONOS server, not a check: it runs there between Uptime Kuma and ntfy "
         "(infra/monitoring) and holds alerts in the shabbat quiet time; tools/test_quiet_gate.py tests it in ci.yml"
@@ -119,6 +123,57 @@ NOT_A_CHECK: dict[str, str] = {
     "tools/vilna_ed25519.py": (
         "it is a library (Ed25519 signing and verifying), not a check; "
         "tools/test_vilna_ed25519.py tests it against the RFC 8032 vectors in ci.yml"
+    ),
+    "tools/agent_action_log.py": (
+        "it reads one agent action log file a person gives it and prints a summary; tools/test_agent_action_log.py tests it in ci.yml"
+    ),
+    "tools/cra_clock.py": (
+        "it prints the CRA reporting deadlines for a date a person gives it; tools/test_cra_clock.py tests it in ci.yml"
+    ),
+    "tools/mcp_matrix.py": (
+        "it builds the MCP client compatibility table from result files a person collected on real clients; tools/test_mcp_matrix.py tests it in ci.yml"
+    ),
+    "tools/privacy_labels.py": (
+        "it prints the privacy labels of a Flatpak manifest a person gives it; tools/test_privacy_labels.py tests it in ci.yml"
+    ),
+    "tools/secretary_cases.py": (
+        "it checks the secretary scenario file against the server schemas on request; CI tests it; tools/test_secretary_cases.py tests it in ci.yml"
+    ),
+    "tools/secureboot_report.py": (
+        "it reads recorded output of mokutil, bootctl and efivars that a person gives it, which a CI runner does not have; tools/test_secureboot_report.py tests it in ci.yml"
+    ),
+    "tools/tinta_compat_table.py": (
+        "it builds the Tinta format table from JSON results a person collected; tools/test_tinta_compat_table.py tests it in ci.yml"
+    ),
+    "tools/translation_review.py": (
+        "it keeps the ledger of native-speaker review and is off unless VILNA_TRANSLATION_REVIEW=1; tools/test_translation_review.py tests it in ci.yml"
+    ),
+    "tools/accessibility_statement.py": (
+        "it builds a draft accessibility statement from a JSON list of known issues a person supplies; tools/test_accessibility_statement.py tests it in ci.yml"
+    ),
+    "tools/grants_calendar.py": (
+        "it turns grants_calendar.toml into an ICS file for a person and is off unless VILNA_GRANTS_CALENDAR=1; tools/test_grants_calendar.py tests it in ci.yml"
+    ),
+    "tools/hostile_text_corpus.py": (
+        "it throws hostile text at the tools of this repository on demand and is slow; tools/test_hostile_text_corpus.py tests it in ci.yml"
+    ),
+    "tools/model_licences.py": (
+        "it checks the model licence register model_licences.toml on demand; tools/test_model_licences.py tests it in ci.yml"
+    ),
+    "tools/nightly_update_verdict.py": (
+        "it reads the log and summary of a nightly update run, which exist only on the runner that made them; tools/test_nightly_update_verdict.py tests it in ci.yml"
+    ),
+    "tools/release_notes.py": (
+        "it writes release notes from a list of pull request titles a person supplies; tools/test_release_notes.py tests it in ci.yml"
+    ),
+    "tools/sbom_diff.py": (
+        "it compares two SBOM files a person supplies; tools/test_sbom_diff.py tests it in ci.yml"
+    ),
+    "tools/windows_disk_inventory.py": (
+        "it reads a mounted Windows disk, which a CI runner does not have; tools/test_windows_disk_inventory.py tests it in ci.yml"
+    ),
+    "tools/snapshot_policy.py": (
+        "it checks snapper config files and a listing a person supplies; tools/test_snapshot_policy.py tests it in ci.yml"
     ),
     "tools/vilna_compliance.py": (
         "it reports the state of the computer it runs on (disk, boot, firewall, ports), which "

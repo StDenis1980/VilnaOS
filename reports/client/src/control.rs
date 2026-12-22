@@ -15,6 +15,7 @@
 //! | `discard` | `id` | `discarded` |
 //! | `feedback` | `feedback`: `kind`, `text`, `text_en`, `system`, `crash_ids`, `contact`, `may_publish`, `channel` | `id` |
 //! | `preview` | `feedback`, as above | `feedback`: exactly what `feedback` would send, nothing sent |
+//! | `exception` | `report`: `program` (`name`, `version`), `exception` (the type only), `frames` (`file`, `line`, `function`) | `id`, or `null` when the same crash waits already |
 //! | `forget` | | `deleted`: how many the server deleted |
 //! | `system` | | `system`: the block about this computer feedback may carry |
 //!
@@ -125,13 +126,20 @@ pub fn handle(c: &Collector, uid: u32, request: &Value, now: u64) -> Value {
             },
             None => error("feedback: give the feedback to preview"),
         },
+        "exception" => match request.get("report") {
+            Some(body) => match c.exception(uid, body, now) {
+                Ok(id) => json!({ "id": id }),
+                Err(e) => error(e),
+            },
+            None => error("exception: give the report"),
+        },
         "forget" => match c.forget(uid) {
             Ok(n) => json!({ "deleted": n }),
             Err(e) => error(e),
         },
         "system" => json!({ "system": c.system_text() }),
         _ => error(
-            "op must be status, list, show, send, discard, feedback, preview, forget or system",
+            "op must be status, list, show, send, discard, feedback, preview, exception, forget or system",
         ),
     }
 }
@@ -266,6 +274,9 @@ mod tests {
             json!({"op": "send", "id": 5}),
             json!({"op": "feedback"}),
             json!({"op": "feedback", "feedback": "text"}),
+            json!({"op": "exception"}),
+            json!({"op": "exception", "report": "text"}),
+            json!({"op": "exception", "report": {"program": 5, "frames": "x"}}),
             json!([1, 2]),
         ] {
             assert!(

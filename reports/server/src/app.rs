@@ -568,7 +568,12 @@ fn issue_body(g: &Group, latest: Option<&Crash>) -> String {
     ];
     if let Some(c) = latest {
         lines.push(format!("- Kind: {}", c.kind.as_str()));
-        if let Some(s) = c.signal.as_deref().or(c.exception.as_deref()) {
+        if let Some(s) = c
+            .signal
+            .as_deref()
+            .or(c.exception.as_deref())
+            .or(c.reason.as_deref())
+        {
             lines.push(format!("- Signal or exception: `{s}`"));
         }
         if let Some(l) = &c.location {

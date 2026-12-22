@@ -39,6 +39,7 @@ def build_parser() -> argparse.ArgumentParser:
         "(help with programming; see --run-code), scripts (small jobs on files: a PDF, a summary, "
         "a calculation; see --run-code), code-fim (completion in the line "
         "through llama-server's /infill), "
+        "calc (arithmetic in ten languages: is the number in the answer exact; the model alone), "
         "translate (gloxi.translate in every language, with and without its glossary), or "
         "pick (offline: whether the needed function is offered; no model)",
     )
@@ -135,8 +136,31 @@ def main(argv: list[str] | None = None) -> int:
             if not client.is_available():
                 print(f"gloxi-bench: no model answers at {endpoint.url}", file=sys.stderr)
                 return 1
+            # The engine of ``[translate] engine`` (or GLOXI_TRANSLATE_ENGINE), as in the service.
+            from gloxi.config import load_settings
+            from gloxi.service import local_translator
+
+            engine = load_settings().translate_engine
+            if engine == "madlad":
+                from gloxi import translate_madlad
+                from gloxi.engine import models_dir
+
+                if not translate_madlad.available(models_dir()):
+                    print(
+                        "gloxi-bench: [translate] engine is madlad, but the translation "
+                        "model is not downloaded (gloxi translate-model)",
+                        file=sys.stderr,
+                    )
+                    return 1
+            translate_text = local_translator(client, engine)
             return translate_scenario.main(
-                client, args.out, args.model, args.only, args.results_json
+                client,
+                args.out,
+                args.model,
+                args.only,
+                args.results_json,
+                translator=lambda _client, text, language: translate_text(text, language),
+                engine=engine,
             )
     if args.tasks in ("agent", "dialog"):
         # Through Gloxi's own conversation loop and a stand-in for the security
