@@ -94,7 +94,14 @@ def test_a_forecast_with_nothing_usable_makes_no_card():
 
 @pytest.mark.parametrize(
     ("text", "asked"),
-    [("а 27 грудня?", "2026-12-27"), ("а 24-го?", "2026-12-24"), ("а в суботу?", "2026-12-19")],
+    [
+        ("а 27 грудня?", "2026-12-27"),
+        ("а 24-го?", "2026-12-24"),
+        ("а в суботу?", "2026-12-19"),
+        ("а на вихідних?", "2026-12-19"),
+        ("а через тиждень?", "2026-12-23"),
+        ("27 грудня?", "2026-12-27"),
+    ],
 )
 def test_a_date_alone_follows_the_weather(text, asked):
     tools = Tools({"weather_forecast": {"available": True, "days": DAYS, "current": CURRENT}})
@@ -128,3 +135,13 @@ def test_a_day_past_the_forecast_is_not_answered_with_another_day():
     )
     told = "".join(secretary.run("Weather in Madrid on February 15?"))
     assert "2026-12-31" in told and not cards and not tools.calls
+
+
+def test_next_week_after_the_weather_is_a_forecast_not_a_guess():
+    tools = Tools({"weather_forecast": {"available": True, "days": DAYS, "current": CURRENT}})
+    state = State()
+    state.remember("weather", {"place": "Мадрид", "days": 0, "ahead": 0})
+    said = "а на наступному тижні?"
+    assert detect(tools, said, state) == "weather"
+    secretary = Secretary(tools, Model({}), state=state, today=TODAY, user_turn=2, now=lambda: NOW)
+    assert "".join(secretary.run(said)).count("2026-12-") == 7

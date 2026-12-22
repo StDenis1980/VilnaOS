@@ -30,6 +30,16 @@ _DAY_MONTH = re.compile(
 )
 _MONTH_DAY = re.compile(r"\b([^\W\d_]+)\s+(\d{1,2})(?![\d.:-])")
 _ORDINAL = re.compile(r"(?<![\d.:-])(\d{1,2})(?:-?го\b|(?:st|nd|rd|th)\b)")
+# "На вихідних" is the coming Saturday, "через тиждень" the day a week from now.
+_WEEKEND = re.compile(r"\b(?:вихідн\w*|weekend)\b")
+_IN_A_WEEK = re.compile(r"\b(?:через тиждень|in a week|in one week)\b")
+_WEEK = re.compile(r"\b(?:тиждень|тижні|тижня|week)\b")
+
+
+def week_named(message: str) -> bool:
+    """A whole week, not one day of it: "а на наступному тижні?"."""
+    low = message.lower()
+    return bool(_WEEK.search(low)) and not _IN_A_WEEK.search(low)
 
 
 def _date(year: int, month: int, day: int) -> date | None:
@@ -65,6 +75,12 @@ def _named(text: str, today: date) -> date | None:
 
 def named_day(message: str, today: date) -> date | None:
     """The date or weekday the message names, whether or not the forecast reaches it."""
+    low = message.lower()
+    if _IN_A_WEEK.search(low):
+        return today + timedelta(days=7)
+    if _WEEKEND.search(low):
+        saturday = today + timedelta(days=(5 - today.weekday()) % 7)
+        return today if today.weekday() == 6 else saturday
     return _named(_fold(message), today)
 
 

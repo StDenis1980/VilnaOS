@@ -512,15 +512,19 @@ def _weather_follow(text: str, state: State | None, today: date | None = None) -
     if state is None or not state.recent("weather"):
         return False
     low = text.lower()
-    if len(low.split()) > 6 or not _AND.search(low):
-        return False
-    return (
-        _place_named(text)
-        or bool(_days_ahead(text))
+    words = len(low.split())
+    # Whether a day is named does not hang on which day it is.
+    when = (
+        bool(_days_ahead(text))
         or _said(_folded_words(text), _TODAY)
-        # Whether a day is named does not hang on which day it is.
         or weather_card.named_day(text, today or date.today()) is not None
+        or weather_card.week_named(text)
     )
+    if words <= 3 and when:  # "27 грудня?" needs no "and"
+        return True
+    if words > 6 or not _AND.search(low):
+        return False
+    return when or _place_named(text)
 
 
 def _offered_files(tools: FileTools) -> tuple[str, ...]:
@@ -1660,7 +1664,9 @@ class Secretary:
                 place = ""  # "яка погода?": the model made up "Kyiv" (KLX, 22.12.2026)
         # "Tomorrow" is read here: the model asked for one day, which is today (KLX 22.12.2026).
         ahead = weather_card.days_until(text, self.today) or (_days_ahead(text) if days <= 2 else 0)
-        if previous and not ahead and not today_said:
+        if previous and not ahead and weather_card.week_named(text):
+            days = 7
+        elif previous and not ahead and not today_said:
             ahead, days = previous["ahead"], previous["days"]  # "and in Valencia?": same day
         elif previous and not ahead:
             days = 0
