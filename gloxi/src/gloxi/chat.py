@@ -16,6 +16,7 @@ from gloxi import (
     calc_block,
     calc_words,
     chat_budget,
+    general_question,
     help_inject,
     helpdocs,
     lang_hint,
@@ -448,7 +449,9 @@ class Conversation:
         if self.tools is not None and getattr(self.tools, "own", False):
             # A message that is only a sum: the program answers, the model is not asked.
             lang = mail_flow.language(text)
-            quick = calc_block.quick_answer(text, lang) or calc_words.quick_answer(text, lang)
+            quick = calc_block.quick_answer(text, lang) or calc_words.quick_answer(
+                text, lang, self.today()
+            )
             if quick is not None:
                 self.history.append({"role": "user", "content": text})
                 self.history.append({"role": "assistant", "content": quick})
@@ -475,6 +478,11 @@ class Conversation:
                 language_hint=self.language_hint if (not self.history or switched) else "off",
                 ui_lang=self.ui_lang,
             )
+        general = route.target == "local" and general_question.is_comparison(text)
+        if general and self.tools:
+            added += f"\n\n{general_question.NOTE}"
+        else:
+            general = False
         pending_sent: Message = {"role": "user", "content": text + added} if added else pending
         if route.target == "cloud":
             self.sent_to_cloud = True
@@ -652,6 +660,7 @@ class Conversation:
             return
         refused: set[tuple[str, str]] = set()  # the person said no, this message
         owed: refusals.Refusal | None = None  # a call an earlier "no" stopped (D116)
+        ran_any = False  # a call went to Sandro while answering this message
         for round_ in range(MAX_TOOL_ROUNDS + 1):
             # The last round offers no tools, so the model has to answer in words.
             offered = self._visible_tools(text) if tools and round_ < MAX_TOOL_ROUNDS else None
@@ -703,7 +712,7 @@ class Conversation:
                 elif read is not None and not tools.reads_outside(call.name):
                     outcome = tools.not_yet(call.name, read)
                 else:
-                    ran = True
+                    ran = ran_any = True
                     outcome = tools.call(call.name, call.arguments, user_turn=self.user_turn)
                     if outcome.status == "done" and call.name == "web_search":
                         search_results = outcome.result
@@ -774,6 +783,10 @@ class Conversation:
         if computed:
             # The number is the program's, shown as fixed words after the model's text.
             told = calc_block.block("".join(parts), computed, mail_flow.language(text))
+            parts.append(told)
+            yield told
+        if general and not ran_any and "".join(parts).strip():
+            told = f"\n\n{general_question.says(mail_flow.language(text))}"
             parts.append(told)
             yield told
         # Tool messages are not kept: file contents stay out of the history,
