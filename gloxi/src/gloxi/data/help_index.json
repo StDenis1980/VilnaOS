@@ -154,7 +154,7 @@
       "heading": "Guía de inicio: instalar o compilar Gloxi 0.2 preview",
       "lang": "es",
       "path": "docs/getting-started.es.md",
-      "text": "[English](getting-started.md) · [Українська](getting-started.uk.md) · **Español**\n\nGloxi 0.2 preview es un Flatpak: la forma más rápida de probarlo es la instalación de abajo. El resto de esta guía (desde la sección 1) ejecuta Gloxi desde el código fuente y es para personas que prueban el proyecto y para desarrolladores. El Flatpak funciona en un entorno aislado y no incluye el tiempo, las noticias, la búsqueda web ni el modelo de traducción; si preguntas por ellos, Gloxi dice que no tiene datos."
+      "text": "[English](getting-started.md) · [Українська](getting-started.uk.md) · **Español**\n\nGloxi 0.2 preview es un Flatpak: la forma más sencilla de probarlo es la instalación de abajo. El resto de esta guía (desde la sección 1) ejecuta Gloxi desde el código fuente y es para personas que prueban el proyecto y para desarrolladores. El Flatpak funciona en un entorno aislado y no incluye el tiempo, las noticias, la búsqueda web ni el modelo de traducción; si preguntas por ellos, Gloxi dice que no tiene datos."
     },
     {
       "heading": "Instalar el preview (Flatpak)",
@@ -352,7 +352,7 @@
       "heading": "Перший запуск: встановити чи зібрати Gloxi 0.2 preview",
       "lang": "uk",
       "path": "docs/getting-started.uk.md",
-      "text": "[English](getting-started.md) · **Українська** · [Español](getting-started.es.md)\n\nGloxi 0.2 preview — це Flatpak: найшвидше спробувати його за встановленням нижче. Решта інструкції (від розділу 1) запускає Gloxi з коду й призначена тестувальникам і розробникам. Flatpak працює в пісочниці й не має погоди, новин, веб-пошуку та моделі перекладу; коли питаєте про них, Gloxi каже, що даних немає."
+      "text": "[English](getting-started.md) · **Українська** · [Español](getting-started.es.md)\n\nGloxi 0.2 preview — це Flatpak: найпростіше спробувати його за встановленням нижче. Решта інструкції (від розділу 1) запускає Gloxi з коду й призначена тестувальникам і розробникам. Flatpak працює в пісочниці й не має погоди, новин, веб-пошуку та моделі перекладу; коли питаєте про них, Gloxi каже, що даних немає."
     },
     {
       "heading": "",
@@ -742,7 +742,7 @@
       "heading": "Голос (кроки 1–2 ADR 0015)",
       "lang": "uk",
       "path": "gloxi/README.md",
-      "text": "`~/.var/app/io.github.stdenis1980.Gloxi/data/gloxi/models/voice`). Архіви перевіряються за SHA-256 з `src/gloxi/voice/models.py` і розпаковуються без посилань і шляхів назовні.\n\n| Що | Модель | Розмір | Ліцензія | Автор |\n| --- | --- | --- | --- | --- |\n| Розпізнавання, 25 мов | NVIDIA Parakeet TDT 0.6B v3, int8 | 487 МБ | CC-BY-4.0 | NVIDIA; ONNX — sherpa-onnx |\n| Кінець мовлення | Silero VAD | 1 МБ | MIT | Silero Team |\n| Голос uk | Piper uk_UA ukrainian_tts medium (голос «Микита») | 80 МБ | CC0-1.0 | Rhasspy Piper, NabuCasa voice-datasets |\n| Наголоси uk | словник ukrainian-word-stress 2.1.0 (з PyPI береться лише `stress.trie` і `LICENSE`) | 7 МБ | MIT | lang-uk; наголоси зі «Словників України» УМІФ |\n| Голоси en, es, it, fr | Kokoro-82M v1.0, int8 | 132 МБ | Apache-2.0 | hexgrad; французький голос — SIWIS (CC-BY-4.0) |\n| Решта мов і фонеми для Kokoro | eSpeak NG 1.52 (у пакеті) | — | GPL-3.0-or-later | eSpeak NG |"
+      "text": "`~/.var/app/io.github.stdenis1980.Gloxi/data/gloxi/models/voice`). Архіви перевіряються за SHA-256 з `src/gloxi/voice/models.py` і розпаковуються без посилань і шляхів назовні.\n\n| Що | Модель | Розмір | Ліцензія | Автор |\n| --- | --- | --- | --- | --- |\n| Розпізнавання, європейські мови моделі | NVIDIA Parakeet TDT 0.6B v3, int8 | 487 МБ | CC-BY-4.0 | NVIDIA; ONNX — sherpa-onnx |\n| Кінець мовлення | Silero VAD | 1 МБ | MIT | Silero Team |\n| Голос uk | Piper uk_UA ukrainian_tts medium (голос «Микита») | 80 МБ | CC0-1.0 | Rhasspy Piper, NabuCasa voice-datasets |\n| Наголоси uk | словник ukrainian-word-stress 2.1.0 (з PyPI береться лише `stress.trie` і `LICENSE`) | 7 МБ | MIT | lang-uk; наголоси зі «Словників України» УМІФ |\n| Голоси en, es, it, fr | Kokoro-82M v1.0, int8 | 132 МБ | Apache-2.0 | hexgrad; французький голос — SIWIS (CC-BY-4.0) |\n| Решта мов і фонеми для Kokoro | eSpeak NG 1.52 (у пакеті) | — | GPL-3.0-or-later | eSpeak NG |"
     },
     {
       "heading": "Голос (кроки 1–2 ADR 0015)",
@@ -790,13 +790,13 @@
       "heading": "Погана відповідь → випадок для бенча (за згодою)",
       "lang": "uk",
       "path": "gloxi/README.md",
-      "text": "Issue #595. `/badanswer` (або `/bad`) чи кнопка з трикутником у заголовку вікна беруть останнє питання й відповідь і питають, що було не так (помилка, вигадка, не та мова, не виконано прохання, інше) та за бажанням коментар. Це фіксований сценарій, а не модель (`src/gloxi/bad_answer.py`). Шлюз приватності суворо ховає пошту, телефони, ключі, домашні теки тощо; людина бачить увесь запис і те, що приховано. Лише після «Зберегти» Gloxi пише один файл `bad-<випадкові символи>.toml` (права 0600) у `~/.local/share/gloxi/bad-answers/`; до того нічого не записується. **Нічого не надсилається**: ні автоматично, ні з цього сценарію; після збереження вікно відкриває теку, а людина сама вирішує, чи прикріпити файл до листа на gloxi@vilnaos.com (рішення Denys 16.12: на 0.3 передача вручну листом; кнопка «Надіслати» через сервер звітів, ADR 0018, — пізніше). У записі немає ні постійного ідентифікатора, ні дати точніше за місяць. Файл — звичайний набір `gloxi-bench` (`gloxi-bench --tasks <файл>`): питання — це `prompt`, відповідь і нотатка — коментарі; перевірки (`checks`) ми додаємо, коли беремо випадок у набір."
+      "text": "Issue #595. `/badanswer` (або `/bad`) чи кнопка з трикутником у заголовку вікна беруть останнє питання й відповідь і питають, що було не так (помилка, вигадка, не та мова, не виконано прохання, інше) та за бажанням коментар. Це фіксований сценарій, а не модель (`src/gloxi/bad_answer.py`). Шлюз приватності суворо ховає пошту, телефони, ключі, домашні теки тощо; людина бачить увесь запис і те, що приховано. Лише після «Зберегти» Gloxi пише один файл `bad-<випадкові символи>.toml` (права 0600) у `~/.local/share/gloxi/bad-answers/`; до того нічого не записується. **Нічого не надсилається без вибору людини**: після показу точного тексту, що піде, є три варіанти: «Надіслати команді Вільна», «Зберегти на цьому комп’ютері», «Скасувати». «Надіслати» з’являється лише коли працює `vilna-reportd` (у Flatpak його немає): Gloxi просить службу надіслати відгук виду `bad-answer` (канал `gloxi`) на reports.vilnaos.com, без імені й контакту, сервер ховає особисті дані вдруге й не публікує такий запис; людина може видалити його з сервера командою `vilna-reportd forget`. Надіслане окремо не зберігається. Після «Зберегти» вікно відкриває теку, а людина сама вирішує, чи прикріпити файл до листа на"
     },
     {
       "heading": "Погана відповідь → випадок для бенча (за згодою)",
       "lang": "uk",
       "path": "gloxi/README.md",
-      "text": "Якщо Gloxi падає з необробленою помилкою (у будь-якому потоці), він пише короткий звіт у `~/.local/state/gloxi/crashes/` (у Flatpak — у `~/.var/app/io.github.stdenis1980.Gloxi/.local/state/`): версія, тип помилки і рядки traceback лише з `gloxi`, `sandro`, `privacy_gateway`, без тексту помилки й повних шляхів (`src/gloxi/crash.py`). Звіт нікуди не йде; `/feedback` протягом тижня пропонує його додати. Зберігаються останні 10."
+      "text": "gloxi@vilnaos.com. У записі немає ні постійного ідентифікатора, ні дати точніше за місяць. Файл — звичайний набір `gloxi-bench` (`gloxi-bench --tasks <файл>`): питання — це `prompt`, відповідь і нотатка — коментарі; перевірки (`checks`) ми додаємо, коли беремо випадок у набір.\n\nЯкщо Gloxi падає з необробленою помилкою (у будь-якому потоці), він пише короткий звіт у `~/.local/state/gloxi/crashes/` (у Flatpak — у `~/.var/app/io.github.stdenis1980.Gloxi/.local/state/`): версія, тип помилки і рядки traceback лише з `gloxi`, `sandro`, `privacy_gateway`, без тексту помилки й повних шляхів (`src/gloxi/crash.py`). Звіт нікуди не йде; `/feedback` протягом тижня пропонує його додати. Зберігаються останні 10."
     },
     {
       "heading": "Стан",
@@ -808,7 +808,7 @@
       "heading": "Структура",
       "lang": "uk",
       "path": "gloxi/README.md",
-      "text": "`gloxi/gui/shell.py` | D-Bus до розширення GNOME Shell Vilna: «поверх інших вікон», розмір панелі |\n| `gloxi/feedback.py` | `/feedback`: сценарій відгуку, маскування, адреса заповненої форми |\n| `gloxi/bad_answer.py` | `/badanswer`: погана відповідь як випадок для бенча, лише за згодою, локально |\n| `gloxi/crash.py` | Локальні звіти про збої без вмісту (нікуди не надсилаються) |\n| `gloxi/cli.py` | Чат у терміналі (інструмент розробника; вікно GTK використовуватиме ту саму `Conversation`) |"
+      "text": "`gloxi/gui/shell.py` | D-Bus до розширення GNOME Shell Vilna: «поверх інших вікон», розмір панелі |\n| `gloxi/feedback.py` | `/feedback`: сценарій відгуку, маскування, адреса заповненої форми |\n| `gloxi/bad_answer.py` | `/badanswer`: погана відповідь як випадок для бенча; зберегти локально або (за згодою, через vilna-reportd) надіслати |\n| `gloxi/crash.py` | Локальні звіти про збої без вмісту (нікуди не надсилаються) |\n| `gloxi/cli.py` | Чат у терміналі (інструмент розробника; вікно GTK використовуватиме ту саму `Conversation`) |"
     },
     {
       "heading": "Структура",
