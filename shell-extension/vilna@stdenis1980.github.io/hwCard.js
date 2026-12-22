@@ -208,7 +208,7 @@ export class HwCard {
 
     _show(sample) {
         const on = this._enabled();
-        this._problems = attention(sample);
+        this._problems = attention(sample, undefined, this._problems.some(a => a.kind === 'too_hot'));
         const rows = rowsFor(sample, this._t, on, this._problems);
         const words = attentionText(this._problems, this._t);
         this._strip.visible = words !== '';

@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Mon Dec 21 14:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Update to 0.10: pictures (JPEG, PNG, GIF, WebP, TIFF, BMP, SVG, AVIF,
+  HEIF) open in Image Viewer (org.gnome.Loupe), not in Firefox
+
+-------------------------------------------------------------------
 Thu Dec 10 21:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Update to 0.9: GNOME Maps (org.gnome.Maps) is installed with the other

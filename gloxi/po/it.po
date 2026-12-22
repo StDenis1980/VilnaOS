@@ -408,6 +408,22 @@ msgstr "La tua nota:"
 msgid "Your question:"
 msgstr "La tua domanda:"
 
+#: src/gloxi/chat.py
+msgid "Calculating…"
+msgstr "Sto calcolando…"
+
+#: src/gloxi/chat.py
+msgid "Counting the dates…"
+msgstr "Sto calcolando le date…"
+
+#: src/gloxi/chat.py
+msgid "Looking at your files…"
+msgstr "Sto guardando i tuoi file…"
+
+#: src/gloxi/chat.py
+msgid "Working on it…"
+msgstr "Ci sto lavorando…"
+
 #: src/gloxi/check.py
 msgid "Could not read the memory size; the local model may still work."
 msgstr "Impossibile leggere la dimensione della memoria; il modello locale potrebbe funzionare comunque."
@@ -687,7 +703,7 @@ msgstr "impossibile leggere la chiave del modello locale {name}: non è un file"
 msgid "cannot read the local model key {name}: {reason}"
 msgstr "impossibile leggere la chiave del modello locale {name}: {reason}"
 
-#: src/gloxi/config.py
+#: src/gloxi/config.py src/gloxi/config_edit.py
 #, python-brace-format
 msgid "cannot read {path}: {reason}"
 msgstr "impossibile leggere {path}: {reason}"
@@ -770,6 +786,16 @@ msgstr "indirizzo di {name}: {problem}"
 #, python-brace-format
 msgid "{path}: [{name}] must be a table"
 msgstr "{path}: [{name}] deve essere una tabella"
+
+#: src/gloxi/config_edit.py
+#, python-brace-format
+msgid "cannot change {path}: {reason}"
+msgstr "impossibile modificare {path}: {reason}"
+
+#: src/gloxi/config_edit.py
+#, python-brace-format
+msgid "cannot write {path}: {reason}"
+msgstr "impossibile scrivere {path}: {reason}"
 
 #: src/gloxi/dropping.py
 #, python-brace-format
@@ -1130,6 +1156,14 @@ msgstr "Dimentica questo"
 #: src/gloxi/gui/memory_dialog.py
 msgid "Gloxi remembers nothing about you yet."
 msgstr "Gloxi non ricorda ancora nulla di te."
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Let Gloxi remember what I ask it to"
+msgstr "Fai ricordare a Gloxi ciò che gli chiedo"
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Off by default. It takes effect the next time Gloxi starts."
+msgstr "Disattivato per impostazione predefinita. Ha effetto al prossimo avvio di Gloxi."
 
 #: src/gloxi/gui/memory_dialog.py
 msgid "Only what you asked Gloxi to remember. It is sealed on this computer, and you can forget any of it."

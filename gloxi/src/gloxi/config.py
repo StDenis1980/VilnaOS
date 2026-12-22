@@ -31,11 +31,12 @@ environment variables. The config file lives at
     news = false                 # offer mcp/news (D132); off until measured
     open_meteo_credit = false    # show Open-Meteo (CC BY 4.0) on weather cards (D129); off
     compact = false              # shorter descriptions of program functions (gloxi.compact, D115)
-    own = false                  # calculate, date_math and recipe hints; off until measured
+    own = true                   # calculate, date_math and recipe hints (measured 18-20.12.2026)
     hardware = false             # offer mcp/hardware (hardware and network); off until measured
     reminders = false            # offer mcp/reminders (remind me at a time); off until measured
     action_log = false           # "what did you do" and "undo that" from Gloxi's own list; off
     morning_digest = false       # "what is on today": events, backups, health; off until measured
+    schedule = false             # "every morning at 8 the digest", told daily; off
     why_flow = false             # "why does it not work": services, health, backups; off
     recipes = true               # fixed steps: calendar, mail, reminders, volume, ...; off = false
     speedtest = false            # offer mcp/speedtest (speed of the internet, with consent); off
@@ -182,7 +183,7 @@ class Settings:
     # (PR #278); stems: the earlier built-in score, kept as a fallback.
     tools_picker: str = "bm25"
     # calculate, date_math and recipe hints (D121); off until measured.
-    tools_own: bool = False
+    tools_own: bool = True
     # Both on, measured with the model (5.12 and 7.12): see gloxi.chat.extras.
     chat_help: str = "inline"
     chat_language_hint: str = "inline"
@@ -225,6 +226,8 @@ class Settings:
     tools_speedtest: bool = False
     # A morning digest from calendar, backup and health (gloxi.morning_digest). Off until measured.
     tools_morning_digest: bool = False
+    # A daily morning digest at a time the person asked for (gloxi.schedule). Off until measured.
+    tools_schedule: bool = False
     # "Why does it not work" from failed services, health, backups (gloxi.why_flow). Off by default.
     tools_why_flow: bool = False
     # [memory] (ADR 0040): remember what the person asks to; off by default.
@@ -368,7 +371,7 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
                 False,
             )
         ),
-        tools_own=_flag(_get(env, "GLOXI_TOOLS_OWN", tools, "own", False)),
+        tools_own=_flag(_get(env, "GLOXI_TOOLS_OWN", tools, "own", True)),
         chat_help=chat_help,
         chat_language_hint=chat_hint,
         chat_remember_refusals=_flag(
@@ -392,6 +395,7 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
         tools_morning_digest=_flag(
             _get(env, "GLOXI_MORNING_DIGEST", tools, "morning_digest", False)
         ),
+        tools_schedule=_flag(_get(env, "GLOXI_SCHEDULE", tools, "schedule", False)),
         tools_why_flow=_flag(_get(env, "GLOXI_WHY_FLOW", tools, "why_flow", False)),
         memory_enabled=_flag(_get(env, "GLOXI_MEMORY", memory, "enabled", False)),
         memory_share_with_cloud=_flag(

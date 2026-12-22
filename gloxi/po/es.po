@@ -408,6 +408,22 @@ msgstr "Su nota:"
 msgid "Your question:"
 msgstr "Su pregunta:"
 
+#: src/gloxi/chat.py
+msgid "Calculating…"
+msgstr "Calculando…"
+
+#: src/gloxi/chat.py
+msgid "Counting the dates…"
+msgstr "Contando las fechas…"
+
+#: src/gloxi/chat.py
+msgid "Looking at your files…"
+msgstr "Mirando tus archivos…"
+
+#: src/gloxi/chat.py
+msgid "Working on it…"
+msgstr "Trabajando en ello…"
+
 #: src/gloxi/check.py
 msgid "Could not read the memory size; the local model may still work."
 msgstr "No se pudo leer el tamaño de la memoria; puede que el modelo local funcione igualmente."
@@ -687,7 +703,7 @@ msgstr "no se puede leer la clave del modelo local {name}: no es un archivo"
 msgid "cannot read the local model key {name}: {reason}"
 msgstr "no se puede leer la clave del modelo local {name}: {reason}"
 
-#: src/gloxi/config.py
+#: src/gloxi/config.py src/gloxi/config_edit.py
 #, python-brace-format
 msgid "cannot read {path}: {reason}"
 msgstr "no se puede leer {path}: {reason}"
@@ -770,6 +786,16 @@ msgstr "dirección de {name}: {problem}"
 #, python-brace-format
 msgid "{path}: [{name}] must be a table"
 msgstr "{path}: [{name}] debe ser una tabla"
+
+#: src/gloxi/config_edit.py
+#, python-brace-format
+msgid "cannot change {path}: {reason}"
+msgstr "no se puede cambiar {path}: {reason}"
+
+#: src/gloxi/config_edit.py
+#, python-brace-format
+msgid "cannot write {path}: {reason}"
+msgstr "no se puede escribir {path}: {reason}"
 
 #: src/gloxi/dropping.py
 #, python-brace-format
@@ -1130,6 +1156,14 @@ msgstr "Olvidar esto"
 #: src/gloxi/gui/memory_dialog.py
 msgid "Gloxi remembers nothing about you yet."
 msgstr "Gloxi aún no recuerda nada sobre usted."
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Let Gloxi remember what I ask it to"
+msgstr "Que Gloxi recuerde lo que le pida"
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Off by default. It takes effect the next time Gloxi starts."
+msgstr "Desactivado por defecto. Surte efecto la próxima vez que se inicie Gloxi."
 
 #: src/gloxi/gui/memory_dialog.py
 msgid "Only what you asked Gloxi to remember. It is sealed on this computer, and you can forget any of it."

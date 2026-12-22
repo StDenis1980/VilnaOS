@@ -38,7 +38,7 @@ from gloxi.bench.mail_scenario import REQUESTS, vilna_programs
 from gloxi.chat import UKRAINIAN_HINT, Conversation, is_ukrainian
 from gloxi.cli import split_command
 from gloxi.config import ROUTER_MODES, RouterPolicy
-from gloxi.llm import ChatClient, ModelError, ToolCall
+from gloxi.llm import ChatClient, ModelError, ToolCall, ToolStarted
 from gloxi.programs import Programs, _program
 from gloxi.router import CloudNotAllowed, NetworkRefused, Router
 from gloxi.tools import (
@@ -1452,7 +1452,8 @@ def test_a_name_split_over_chunks_is_put_together_before_the_check():
             )
         ).stream_events([{"role": "user", "content": "x"}], [{"x": 1}])
     )
-    assert events == [ToolCall("a", "files_read", "{}")]
+    assert [e for e in events if isinstance(e, ToolCall)] == [ToolCall("a", "files_read", "{}")]
+    assert [e.name for e in events if isinstance(e, ToolStarted)] == ["files_read"]
 
 
 def test_several_calls_in_one_answer_come_out_in_the_order_of_their_index():
@@ -1468,7 +1469,7 @@ def test_several_calls_in_one_answer_come_out_in_the_order_of_their_index():
             )
         ).stream_events([{"role": "user", "content": "x"}], [{"x": 1}])
     )
-    assert [e.id for e in events] == ["a", "b", "c"]
+    assert [e.id for e in events if isinstance(e, ToolCall)] == ["a", "b", "c"]
 
 
 @pytest.mark.parametrize(

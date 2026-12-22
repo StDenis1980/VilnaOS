@@ -5,7 +5,7 @@ from helpers import ask, make_conversation, make_router
 
 from gloxi.chat import Conversation
 from gloxi.config import RouterPolicy
-from gloxi.llm import ModelError
+from gloxi.llm import ModelError, ToolCall
 from gloxi.router import CloudNotAllowed
 
 ON = RouterPolicy(cloud_allowed=True, long_message_chars=50)
@@ -234,7 +234,7 @@ def test_password_hidden_in_a_tool_conversation():
     msgs = [{"role": "user", "content": f"запиши мій пароль {PASSWORD} у файл"}]
     events = list(router.stream_events(msgs, route, tools=[{"type": "function"}]))
     assert PASSWORD not in str(local.requests)
-    calls = [e for e in events if not isinstance(e, str)]
+    calls = [e for e in events if isinstance(e, ToolCall)]
     assert calls and PASSWORD not in calls[0].arguments
     events = list(router.stream_events(msgs, route, tools=[{"type": "function"}]))
     assert "".join(e for e in events if isinstance(e, str)) == "Пароль •••••• записано"

@@ -408,6 +408,22 @@ msgstr "Jūsų pastaba:"
 msgid "Your question:"
 msgstr "Jūsų klausimas:"
 
+#: src/gloxi/chat.py
+msgid "Calculating…"
+msgstr "Skaičiuoju…"
+
+#: src/gloxi/chat.py
+msgid "Counting the dates…"
+msgstr "Skaičiuoju datas…"
+
+#: src/gloxi/chat.py
+msgid "Looking at your files…"
+msgstr "Žiūriu į tavo failus…"
+
+#: src/gloxi/chat.py
+msgid "Working on it…"
+msgstr "Dirbu prie to…"
+
 #: src/gloxi/check.py
 msgid "Could not read the memory size; the local model may still work."
 msgstr "Nepavyko nuskaityti atminties dydžio; vietinis modelis vis tiek gali veikti."
@@ -687,7 +703,7 @@ msgstr "nepavyksta perskaityti vietinio modelio rakto {name}: tai ne failas"
 msgid "cannot read the local model key {name}: {reason}"
 msgstr "nepavyksta perskaityti vietinio modelio rakto {name}: {reason}"
 
-#: src/gloxi/config.py
+#: src/gloxi/config.py src/gloxi/config_edit.py
 #, python-brace-format
 msgid "cannot read {path}: {reason}"
 msgstr "nepavyksta perskaityti {path}: {reason}"
@@ -770,6 +786,16 @@ msgstr "{name} adresas: {problem}"
 #, python-brace-format
 msgid "{path}: [{name}] must be a table"
 msgstr "{path}: [{name}] turi būti lentelė"
+
+#: src/gloxi/config_edit.py
+#, python-brace-format
+msgid "cannot change {path}: {reason}"
+msgstr "nepavyko pakeisti {path}: {reason}"
+
+#: src/gloxi/config_edit.py
+#, python-brace-format
+msgid "cannot write {path}: {reason}"
+msgstr "nepavyko įrašyti {path}: {reason}"
 
 #: src/gloxi/dropping.py
 #, python-brace-format
@@ -1130,6 +1156,14 @@ msgstr "Pamiršti tai"
 #: src/gloxi/gui/memory_dialog.py
 msgid "Gloxi remembers nothing about you yet."
 msgstr "Gloxi dar nieko apie jus neprisimena."
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Let Gloxi remember what I ask it to"
+msgstr "Tegul Gloxi prisimena tai, ko prašau"
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Off by default. It takes effect the next time Gloxi starts."
+msgstr "Pagal numatytuosius nustatymus išjungta. Įsigalioja kitą kartą paleidus Gloxi."
 
 #: src/gloxi/gui/memory_dialog.py
 msgid "Only what you asked Gloxi to remember. It is sealed on this computer, and you can forget any of it."

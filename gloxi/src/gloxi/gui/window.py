@@ -1224,6 +1224,19 @@ class ChatWindow(Adw.ApplicationWindow):
             self.model_banner.set_button_label(None)
         self.model_banner.set_revealed(on)
 
+    @_idle
+    def show_status(self, text: str | None) -> None:
+        """What the model is doing before its answer starts, in the banner, never in the answer."""
+        if text is not None:
+            self.model_banner.set_title(text)
+            self.model_banner.set_button_label(None)
+            self.model_banner.set_revealed(True)
+            self._status_shown = True
+        elif getattr(self, "_status_shown", False):
+            # Only the line this method put up: a model download keeps its banner.
+            self._status_shown = False
+            self.model_banner.set_revealed(False)
+
     # -- ChatView -----------------------------------------------------------
 
     def _bubble(self, text: str, kind: str, caption: str | None = None) -> Gtk.Label:

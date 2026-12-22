@@ -27,6 +27,7 @@ from fractions import Fraction
 from importlib import resources
 from pathlib import Path
 from statistics import median
+from typing import Any
 
 from gloxi import langid
 from gloxi.config import DEFAULT_SYSTEM_PROMPT, TOOLS_PICKERS
@@ -81,6 +82,8 @@ BUILTIN_SETS = {
     "calc-fn": "calc_fn_cases.toml",
     "calc-pct": "calc_pct_cases.toml",
     "calc-words": "calc_words_cases.toml",
+    "calc-story": "calc_story_cases.toml",
+    "calc-date": "calc_date_cases.toml",
 }
 
 
@@ -95,7 +98,7 @@ def tools_picker(env: dict[str, str] | None = None) -> str:
     return picker if picker in TOOLS_PICKERS else "bm25"
 
 
-def chat_options(env: dict[str, str] | None = None) -> dict[str, str]:
+def chat_options(env: dict[str, str] | None = None) -> dict[str, Any]:
     """[chat] help and language_hint for a run: GLOXI_CHAT_HELP, GLOXI_CHAT_LANGUAGE_HINT.
 
     The same variables and defaults gloxi.config uses, so a run measures what
@@ -107,10 +110,17 @@ def chat_options(env: dict[str, str] | None = None) -> dict[str, str]:
     env = os.environ if env is None else env
     help_mode = env.get("GLOXI_CHAT_HELP", "inline")
     hint = env.get("GLOXI_CHAT_LANGUAGE_HINT", "inline")
-    return {
+    options = {
         "help_mode": help_mode if help_mode in CHAT_HELP_MODES else "off",
         "language_hint": hint if hint in CHAT_LANGUAGE_HINTS else "off",
     }
+    kind = env.get("GLOXI_BENCH_MEMORY", "").strip().lower()
+    if kind:
+        # Made-up facts, kept in a temporary folder with a throw-away key (memory_fixture.py).
+        from gloxi.bench import memory_fixture
+
+        options["memory"] = memory_fixture.build(kind)
+    return options
 
 
 def recipes_enabled(env: dict[str, str] | None = None) -> bool:

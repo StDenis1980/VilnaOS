@@ -281,6 +281,13 @@ export class PanelView {
                 this._submit();
                 return Clutter.EVENT_STOP;
             }
+            if (key === Clutter.KEY_Return || key === Clutter.KEY_KP_Enter) {
+                // Shift+Enter: the new line is put in here. GNOME 51's
+                // Clutter.Text no longer inserts it for a field that is
+                // not activatable, so the key did nothing.
+                text.insert_unichar('\n');
+                return Clutter.EVENT_STOP;
+            }
             return Clutter.EVENT_PROPAGATE;
         });
         this._field = new St.ScrollView({

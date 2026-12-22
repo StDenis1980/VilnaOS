@@ -259,3 +259,23 @@ def test_a_sentence_said_twice_with_nothing_between_is_kept_once():
     assert m.without_repeat("Vent fort sur la côte Vent faible sur la mer") == (
         "Vent fort sur la côte Vent faible sur la mer"
     )
+
+
+def test_a_refused_text_is_retried_a_sentence_at_a_time():
+    def primary(text, language):
+        if "bad" in text:
+            raise ValueError("the translation repeats or adds text")
+        return text.upper()
+
+    calls = []
+
+    def fallback(text, language):
+        calls.append(text)
+        return f"<{text}>"
+
+    run = tm.chain(primary, fallback)
+    # the whole text is refused; only the sentence the model cannot do goes to the fallback
+    assert run("Good one. A bad one. Good two.", "es") == "GOOD ONE. <A bad one.> GOOD TWO."
+    assert calls == ["A bad one."]
+    # a single sentence has nothing to split: it goes to the fallback whole
+    assert run("A bad one.", "es") == "<A bad one.>"

@@ -409,6 +409,22 @@ msgstr "Zure oharra:"
 msgid "Your question:"
 msgstr "Zure galdera:"
 
+#: src/gloxi/chat.py
+msgid "Calculating…"
+msgstr "Kalkulatzen…"
+
+#: src/gloxi/chat.py
+msgid "Counting the dates…"
+msgstr "Datak kalkulatzen…"
+
+#: src/gloxi/chat.py
+msgid "Looking at your files…"
+msgstr "Zure fitxategiak begiratzen…"
+
+#: src/gloxi/chat.py
+msgid "Working on it…"
+msgstr "Horretan ari naiz…"
+
 #: src/gloxi/check.py
 msgid "Could not read the memory size; the local model may still work."
 msgstr "Ezin izan da memoriaren tamaina irakurri; baliteke tokiko ereduak hala ere funtzionatzea."
@@ -688,7 +704,7 @@ msgstr "ezin da {name} tokiko ereduaren gakoa irakurri: ez da fitxategi bat"
 msgid "cannot read the local model key {name}: {reason}"
 msgstr "ezin da {name} tokiko ereduaren gakoa irakurri: {reason}"
 
-#: src/gloxi/config.py
+#: src/gloxi/config.py src/gloxi/config_edit.py
 #, python-brace-format
 msgid "cannot read {path}: {reason}"
 msgstr "ezin da {path} irakurri: {reason}"
@@ -771,6 +787,16 @@ msgstr "{name} helbidea: {problem}"
 #, python-brace-format
 msgid "{path}: [{name}] must be a table"
 msgstr "{path}: [{name}] taula bat izan behar da"
+
+#: src/gloxi/config_edit.py
+#, python-brace-format
+msgid "cannot change {path}: {reason}"
+msgstr "ezin da aldatu {path}: {reason}"
+
+#: src/gloxi/config_edit.py
+#, python-brace-format
+msgid "cannot write {path}: {reason}"
+msgstr "ezin da idatzi {path}: {reason}"
 
 #: src/gloxi/dropping.py
 #, python-brace-format
@@ -1131,6 +1157,14 @@ msgstr "Ahaztu hau"
 #: src/gloxi/gui/memory_dialog.py
 msgid "Gloxi remembers nothing about you yet."
 msgstr "Gloxik oraindik ez du zuri buruz ezer gogoratzen."
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Let Gloxi remember what I ask it to"
+msgstr "Gloxik gogoratu dezala eskatzen diodana"
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Off by default. It takes effect the next time Gloxi starts."
+msgstr "Lehenespenez desaktibatuta. Gloxi hurrengoan abiaraztean izango du eragina."
 
 #: src/gloxi/gui/memory_dialog.py
 msgid "Only what you asked Gloxi to remember. It is sealed on this computer, and you can forget any of it."

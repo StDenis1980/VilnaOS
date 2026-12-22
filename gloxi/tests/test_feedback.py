@@ -192,3 +192,47 @@ def test_crash_save_never_raises(tmp_path):
     blocker = tmp_path / "file"
     blocker.write_text("x")
     assert crash.save("x", blocker / "sub") is None
+
+
+def _fail():
+    try:
+        raise ValueError("secret text anna@example.org")
+    except ValueError:
+        return sys.exc_info()
+
+
+def test_the_error_handed_to_the_reporter_has_no_message(tmp_path):
+    import json
+    import socket
+
+    exc_type, _, tb = _fail()
+    request = crash.reportd_request(exc_type, tb)
+    assert request["op"] == "exception"
+    assert "example.org" not in json.dumps(request)
+    assert request["report"]["exception"] == "ValueError"
+
+    path = str(tmp_path / "control")
+    server = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    server.bind(path)
+    server.listen(1)
+    import threading
+
+    got = []
+
+    def serve():
+        conn, _ = server.accept()
+        got.append(conn.makefile("rb").readline())
+        conn.sendall(b'{"id": "x"}\n')
+        conn.close()
+
+    thread = threading.Thread(target=serve)
+    thread.start()
+    assert crash.hand_over(exc_type, tb, path) is True
+    thread.join()
+    server.close()
+    assert json.loads(got[0])["op"] == "exception"
+
+
+def test_without_the_reporter_handing_over_fails_quietly(tmp_path):
+    exc_type, _, tb = _fail()
+    assert crash.hand_over(exc_type, tb, str(tmp_path / "none")) is False

@@ -21,6 +21,8 @@ BuildRequires:  %{python_module pip}
 BuildRequires:  %{python_module pytest >= 8}
 BuildRequires:  %{python_module wheel}
 BuildRequires:  fdupes
+# the tests use zoneinfo (Europe/Kyiv); the OBS build root has no tz data
+BuildRequires:  timezone
 BuildRequires:  python-rpm-macros
 Requires:       python3 >= 3.11
 # The calendars of GNOME through Evolution Data Server, with PyGObject.
