@@ -220,10 +220,12 @@ SAY["ca@valencia"] = SAY["ca"]
 
 # See ``secretary_settings.HINT_WORDS``.
 HINT_WORDS = {
-    "uk": "не турбувати нічне світло текст більше тепер вимкни",
+    "uk": "не турбувати нічне світло текст більше тепер вимкни відкоти останнього",
     "en": "do not disturb night light text larger even now",
-    "es": "no molestar luz nocturna texto más grande aún desactívalo apágala",
-    "pl": "nie przeszkadzać światło nocne powiększ tekst jeszcze większy teraz wyłącz",
+    "es": "activa la no molestar luz nocturna texto más grande aún desactívalo "
+    "apágala vuelve última",
+    "pl": "nie przeszkadzać światło nocne powiększ tekst jeszcze większy teraz wyłącz "
+    "wróć ostatniego",
     "de": "nicht stören nachtlicht text größer noch jetzt",
     "fr": "ne pas déranger éclairage nocturne texte plus grand encore maintenant",
     "it": "non disturbare luce notturna testo più grande ancora adesso",

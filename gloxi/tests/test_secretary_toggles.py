@@ -7,6 +7,7 @@ import pytest
 from test_secretary import PROGRAMS, Tools, run
 
 from gloxi.secretary import SETTINGS_TOOL, State, detect, note_outcome
+from gloxi.secretary_quick import hinted_language
 from gloxi.tools import SYSTEM_TOOL, ToolOutcome
 
 PROGS = {
@@ -118,3 +119,13 @@ def test_other_requests_stay_with_the_model(text):
 
 def test_no_saved_states_were_shown_so_the_model_decides():
     assert detect(tools(), LAST["en"], State()) is None
+
+
+@pytest.mark.parametrize(
+    "cases",
+    [DND, NIGHT, {lang: (text,) for lang, text in LAST.items()}],
+    ids=["dnd", "night", "last"],
+)
+def test_the_answer_is_in_the_language_of_the_request(cases):
+    for lang, texts in cases.items():
+        assert hinted_language(texts[0]) == lang, texts[0]
