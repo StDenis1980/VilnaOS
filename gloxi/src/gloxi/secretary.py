@@ -484,7 +484,37 @@ def detect(tools: FileTools, text: str, state: State | None = None) -> str | Non
         )
         if not asks_when:
             return "agenda"
+    if not (calendar or _mail_words(folded) or _backup_words(folded)) and _weather_follow(
+        text, state
+    ):
+        return "weather"  # "and in Valencia?", right after the weather
     return None
+
+
+# "а в Валенсії?", "and tomorrow?": the start of a follow-up, and what may stand in it.
+_AND = re.compile(r"^\W*(?:а|і|та|and|what about|how about|y|e|i|a|und|et|și|si|dar|o|ir)\b")
+_IN_PLACE = re.compile(r"\b(?:в|у|во|in|en|w|we|à|au|a|em|în|v|ve)\s+(\w{3,})")
+_NOT_PLACES = _folded((
+    "понеділ", "вівтор", "середу", "четвер", "п'ятниц", "субот", "неділ", "вихідн", "тижн",
+    "ранку", "вечор", "ночі", "обід", "monday", "tuesday", "wednesday", "thursday", "friday",
+    "saturday", "sunday", "weekend", "week", "morning", "evening",
+))  # fmt: skip
+
+
+def _place_named(text: str) -> bool:
+    return any(
+        not _said(_folded_words(word), _NOT_PLACES) for word in _IN_PLACE.findall(text.lower())
+    )
+
+
+def _weather_follow(text: str, state: State | None) -> bool:
+    """A short "and in X?" or "and tomorrow?" while the weather is what was last talked about."""
+    if state is None or not state.recent("weather"):
+        return False
+    low = text.lower()
+    if len(low.split()) > 6 or not _AND.search(low):
+        return False
+    return _place_named(text) or bool(_days_ahead(text)) or _said(_folded_words(text), _TODAY)
 
 
 def _offered_files(tools: FileTools) -> tuple[str, ...]:
@@ -1571,29 +1601,72 @@ class Secretary:
     # -- 8. the weather ---------------------------------------------------------------
 
     def _weather(self, text: str, say: dict[str, str]) -> Iterator[str]:
-        answer = self._json(
-            [{"role": "system", "content": WEATHER_PROMPT}, {"role": "user", "content": text}],
-            WEATHER_SCHEMA,
-        )
-        place = plain_line(str(answer.get("place") or ""))[:MAX_PLACE] if answer else ""
-        if not place:
-            yield say["need_place"]
-            return
-        days = answer.get("days") if answer else 0
-        days = days if isinstance(days, int) and not isinstance(days, bool) else 0
-        days = max(0, min(days, 7))
-        if days == 0:
-            outcome = self._call(WEATHER_TOOL, "weather_now", {"place": place})
+        follow = _weather_follow(text, self.state)
+        previous = self.state.recent("weather") if follow else None
+        here = bool(_HERE.search(text.lower()))
+        if here and not _place_named(_HERE.sub(" ", text)):
+            place, days = "", 0
+            if previous:
+                days = previous["days"]
+            else:
+                answer = self._json(
+                    [
+                        {"role": "system", "content": WEATHER_PROMPT},
+                        {"role": "user", "content": text},
+                    ],
+                    WEATHER_SCHEMA,
+                )
+                days = answer.get("days") if answer else 0
+                days = days if isinstance(days, int) and not isinstance(days, bool) else 0
+                days = max(0, min(days, 7))
+        elif previous and not _place_named(text):
+            place, days = previous["place"], 0  # "and tomorrow?": the model has nothing to add
         else:
-            outcome = self._call(WEATHER_TOOL, "weather_forecast", {"place": place, "days": days})
-        result = outcome.result if isinstance(outcome.result, dict) else {}
-        if outcome.status != "done" or not result.get("available"):
-            yield (
-                self._not_done(say, outcome, "weather_none")
-                if outcome.status != "done"
-                else (say["weather_none"])
+            answer = self._json(
+                [{"role": "system", "content": WEATHER_PROMPT}, {"role": "user", "content": text}],
+                WEATHER_SCHEMA,
             )
+            place = plain_line(str(answer.get("place") or ""))[:MAX_PLACE] if answer else ""
+            if answer is None:
+                yield say["need_place"]
+                return
+            days = answer.get("days") if answer else 0
+            days = days if isinstance(days, int) and not isinstance(days, bool) else 0
+            days = max(0, min(days, 7))
+            # No place named: the weather where the person is, which Sandro asks about.
+            place = _nominative(_as_written(place, text))
+            wrote = getattr(self.tools, "wrote", None)
+            if place and wrote and not wrote(place):
+                if _place_named(text):  # they named a town the model rewrote: not "here"
+                    yield say["need_place"]
+                    return
+                place = ""  # "яка погода?": the model made up "Kyiv" (KLX, 22.12.2026)
+        # "Tomorrow" is read here: the model asked for one day, which is today (KLX 22.12.2026).
+        ahead = _days_ahead(text) if days <= 2 else 0
+        if previous and not ahead and not _said(_folded_words(text), _TODAY):
+            ahead, days = previous["ahead"], previous["days"]  # "and in Valencia?": same day
+        elif previous and not ahead:
+            days = 0
+        if ahead:
+            days = ahead + 1
+        self.state.remember("weather", {"place": place, "days": days, "ahead": ahead})
+        where = {"place": place} if place else {}
+        if days == 0:
+            outcome = self._call(WEATHER_TOOL, "weather_now", where)
+        else:
+            outcome = self._call(WEATHER_TOOL, "weather_forecast", {**where, "days": days})
+        result = outcome.result if isinstance(outcome.result, dict) else {}
+        if outcome.status == "denied":
+            why = MailFlow._why_not(mail_flow.SAY[self.lang], outcome)
+            yield " ".join(filter(None, (WEATHER_DENIED[self.lang], why)))
             return
+        if outcome.status != "done" or not result.get("available"):
+            yield say["weather_none"]
+            return
+        if not place:
+            # Say which town it is: without a stored place it is the capital of the zone.
+            name = plain_line(str(result.get("place_name") or ""))[:MAX_PLACE]
+            place = f"{WEATHER_HERE[self.lang]} ({name})" if name else WEATHER_HERE[self.lang]
         credit = "Weather data by Open-Meteo.com (https://open-meteo.com/, CC BY 4.0)"
         if days == 0:
             yield (
@@ -1609,7 +1682,13 @@ class Secretary:
             )
             return
         rows = []
-        for day in [d for d in result.get("days") or [] if isinstance(d, dict)][:7]:
+        listed = [d for d in result.get("days") or [] if isinstance(d, dict)][:7]
+        if ahead:
+            listed = listed[ahead : ahead + 1]
+            if not listed:
+                yield say["weather_none"]
+                return
+        for day in listed:
             rows.append(
                 say["weather_day"].format(
                     date=plain_line(str(day.get("date") or ""))[:10],
@@ -2012,6 +2091,91 @@ def _human_size(n: int) -> str:
                 else f"{size:.0f} {unit}"
             )
     return ""  # pragma: no cover
+
+
+_PLACE_WORD = re.compile(r"[^\W\d_]+(?:-[^\W\d_]+)*")
+_AFTER_TOMORROW = re.compile(r"\b(?:післязавтра|day after tomorrow|pasado mañana|pojutrze)\b")
+# "This morning", not "tomorrow".
+_MORNING = re.compile(r"\b(?:(?:por|de) la mañana|esta mañana|heute morgen|guten morgen)\b")
+
+
+def _days_ahead(text: str) -> int:
+    """1 for "tomorrow", 2 for the day after, 0 when the message names neither."""
+    low = _MORNING.sub(" ", text.lower())
+    if _AFTER_TOMORROW.search(low):
+        return 2
+    return 1 if _said(_folded_words(low), _TOMORROW) else 0
+
+
+def _as_written(place: str, text: str) -> str:
+    """The person's own word when the model dropped a letter or two inside the name.
+
+    KLX, 22.12.2026: "Сагуно" for "сагунто", 4 times of 9. The first letters and the last
+    one must agree, so a nominative the model made ("Валенсії" to "Валенсія") stays.
+    """
+    name = place.casefold()
+    words = _PLACE_WORD.findall(text)
+    if len(name) < 4 or name in (w.casefold() for w in words):
+        return place
+    for word in words:
+        low = word.casefold()
+        if not 0 < len(low) - len(name) <= 2 or low[:3] != name[:3] or low[-1] != name[-1]:
+            continue
+        rest = iter(low)
+        if all(letter in rest for letter in name):
+            return word[0].upper() + word[1:]
+    return place
+
+
+def _nominative(place: str) -> str:
+    """Turn "Валенсії" into "Валенсія": the model keeps the case of the message (KLX, 22.12.2026).
+
+    Only this ending: no Ukrainian place name is called "…ії", while "…і" may be its own.
+    """
+    return place[:-2] + "ія" if place.endswith("ії") else place
+
+
+_HERE = re.compile(
+    r"\b(?:тут|у мене|в мене|моєму міст\w*|моєму місц\w*|here|near me|where i am|my (?:city|town"
+    r"|location|place)|aquí|aqui|tutaj|hier|ici|qui|aici|tady|zde|čia|hemen)\b"
+)
+WEATHER_HERE = {
+    "uk": "Там, де ви",
+    "en": "Where you are",
+    "es": "Donde estás",
+    "pl": "U ciebie",
+    "de": "Bei dir",
+    "fr": "Chez vous",
+    "it": "Dove sei",
+    "ro": "Unde sunteți",
+    "cs": "U vás",
+    "lt": "Pas jus",
+    "ca": "On ets",
+    "ca@valencia": "On eres",
+    "gl": "Onde estás",
+    "eu": "Zauden lekuan",
+    "pt": "Onde está",
+}
+
+
+# Sandro refused the call: not "the place is unknown" (KLX, 22.12.2026).
+WEATHER_DENIED = {
+    "uk": "Sandro не дозволив запит про погоду, тож нічого не надіслано.",
+    "en": "Sandro did not allow the weather request, so nothing was sent.",
+    "es": "Sandro no ha permitido la consulta del tiempo, así que no se ha enviado nada.",
+    "pl": "Sandro nie zezwolił na zapytanie o pogodę, więc nic nie zostało wysłane.",
+    "de": "Sandro hat die Wetterabfrage nicht erlaubt, es wurde also nichts gesendet.",
+    "fr": "Sandro n'a pas autorisé la demande météo : rien n'a été envoyé.",
+    "it": "Sandro non ha consentito la richiesta del meteo, quindi non è stato inviato nulla.",
+    "ro": "Sandro nu a permis cererea despre vreme, deci nu s-a trimis nimic.",
+    "cs": "Sandro dotaz na počasí nepovolil, takže se nic neodeslalo.",
+    "lt": "Sandro neleido orų užklausos, todėl niekas neišsiųsta.",
+    "ca": "Sandro no ha permès la consulta del temps, així que no s'ha enviat res.",
+    "ca@valencia": "Sandro no ha permés la consulta del temps, així que no s'ha enviat res.",
+    "gl": "Sandro non permitiu a consulta do tempo, así que non se enviou nada.",
+    "eu": "Sandrok ez du eguraldiaren eskaera onartu, beraz ez da ezer bidali.",
+    "pt": "O Sandro não permitiu o pedido do tempo, por isso nada foi enviado.",
+}
 
 
 def _deg(value: Any) -> str:

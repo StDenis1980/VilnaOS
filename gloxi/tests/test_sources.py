@@ -86,3 +86,14 @@ def test_nothing_found_is_said_and_the_model_does_not_guess(result, told):
     server = Searching()
     out = ask(conversation(server, Empty(headlines=[item("x")])), "Any headlines today?")
     assert out == told and server.turns == 1
+
+
+def test_a_search_held_back_for_consent_is_not_called_a_failed_search():
+    class Held(FakeNewsTools):
+        def call(self, name, arguments, *, user_turn):
+            outcome = super().call(name, arguments, user_turn=user_turn)
+            self.permission_wanted = "news"
+            return type(outcome)(name, None, "error", "error", "", "{}", label="news")
+
+    out = ask(conversation(Searching(), Held(headlines=[item("x")])), "Any headlines today?")
+    assert sources.SEARCH_FAILED not in out

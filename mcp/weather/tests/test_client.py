@@ -488,12 +488,9 @@ def test_transport_error_is_honest_no_data(reason):
     assert out == unavailable(reason)
 
 
-def test_no_arguments_is_an_error_not_invented_weather():
-    from vilna_mcp_weather.client import WeatherError
-
+def test_no_arguments_without_a_stored_place_is_no_weather_not_invented_weather():
     client, transport = now_client()
-    with pytest.raises(WeatherError):
-        client.weather_now()
+    assert client.weather_now()["available"] is False  # no resolver knows where they are
     assert transport.calls == []
 
 
@@ -619,3 +616,13 @@ def test_redirects_are_not_followed():
             None, None, 302, "Found", {}, "https://evil.test/v1/forecast"
         )
     assert exc.value.reason == "forbidden_host"
+
+
+def test_where_the_person_is_says_which_town_was_taken():
+    class Mine:
+        def resolve_mine(self):
+            return 39.5, -0.4, "Madrid"
+
+    client, _transport = now_client()
+    client.resolver = Mine()
+    assert client.weather_now()["place_name"] == "Madrid"
