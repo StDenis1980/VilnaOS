@@ -1123,6 +1123,10 @@ msgstr "Gloxi, má resposta"
 msgid "Gloxi, feedback"
 msgstr "Gloxi, opinião"
 
+#: src/gloxi/gui/controller.py
+msgid "Gloxi, test build"
+msgstr "Gloxi, versão de teste"
+
 #: src/gloxi/gui/controller.py src/gloxi/gui/remote.py
 msgid "Local"
 msgstr "Local"
@@ -1142,6 +1146,10 @@ msgstr "As mensagens curtas ficam neste computador, as longas vão para a nuvem"
 #: src/gloxi/gui/controller.py src/gloxi/gui/window.py
 msgid "The cloud is turned off in the settings."
 msgstr "A nuvem está desligada nas definições."
+
+#: src/gloxi/gui/controller.py src/gloxi/voice/cli.py src/gloxi/voice/session.py
+msgid "The download was cancelled."
+msgstr "A transferência foi cancelada."
 
 #: src/gloxi/gui/controller.py
 msgid "The local model is not running. Start llama-server and try again."
@@ -1868,6 +1876,38 @@ msgstr "{what} (feito; atenção: o conteúdo {warnings})"
 msgid "{what} (error: {message})"
 msgstr "{what} (erro: {message})"
 
+#: src/gloxi/usage_share.py
+msgid "All right. Nothing is sent. /stats changes this."
+msgstr "Está bem. Nada é enviado. Pode mudar isto com /stats."
+
+#: src/gloxi/usage_share.py
+msgid "I could not save your answer, so nothing is sent."
+msgstr "Não consegui guardar a sua resposta, por isso nada é enviado."
+
+#: src/gloxi/usage_share.py
+msgid "No, keep it on this computer"
+msgstr "Não, manter neste computador"
+
+#: src/gloxi/usage_share.py
+msgid "Please answer with 1 or 2."
+msgstr "Responda com 1 ou 2."
+
+#: src/gloxi/usage_share.py
+msgid "Thank you. I will send it once a day. /stats turns it off."
+msgstr "Obrigado. Vou enviar uma vez por dia. /stats desativa."
+
+#: src/gloxi/usage_share.py
+msgid "The latest lines look like this:"
+msgstr "As últimas linhas são assim:"
+
+#: src/gloxi/usage_share.py
+msgid "This is a test build of Gloxi. To find what is slow or broken, it can send the Vilna team once a day one line for each message: the time, the language, how many seconds the answer took, which functions ran and any error. Never what you wrote or what I answered, and no name. You can change this with /stats."
+msgstr "Esta é uma versão de teste do Gloxi. Para descobrir o que está lento ou falha, pode enviar à equipa Vilna, uma vez por dia, uma linha por cada mensagem: a hora, o idioma, quantos segundos demorou a resposta, que funções foram executadas e se houve algum erro. Nunca o que escreveu nem o que eu respondi, e sem o seu nome. Pode mudar isto com /stats."
+
+#: src/gloxi/usage_share.py
+msgid "Yes, send once a day"
+msgstr "Sim, enviar uma vez por dia"
+
 #: src/gloxi/voice/cli.py
 msgid "Listening… speak now."
 msgstr "A ouvir… fale agora."
@@ -1875,10 +1915,6 @@ msgstr "A ouvir… fale agora."
 #: src/gloxi/voice/cli.py src/gloxi/voice/session.py
 msgid "Not downloaded. Gloxi will ask when you use voice again."
 msgstr "Não foi transferido. O Gloxi pergunta quando voltar a usar a voz."
-
-#: src/gloxi/voice/cli.py src/gloxi/voice/session.py
-msgid "The download was cancelled."
-msgstr "A transferência foi cancelada."
 
 #: src/gloxi/voice/cli.py src/gloxi/voice/session.py
 #, python-brace-format

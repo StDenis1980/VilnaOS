@@ -69,7 +69,7 @@
   "privacy_gloxi_1": "Ve výchozím stavu Gloxi používá model na vašem počítači a vaše konverzace ho neopouštějí.",
   "privacy_gloxi_2": "Model se stáhne až po vašem souhlasu; odesílá se pouze požadavek na soubor.",
   "privacy_gloxi_3": "Cloud zapínáte sami, vlastním klíčem ke službě, kterou si vyberete. Osobní údaje se před odesláním zamaskují na zařízení. Co služba se zamaskovaným textem udělá, určují její vlastní zásady.",
-  "privacy_gloxi_4": "Gloxi neposílá statistiky používání. Zpětná vazba a hlášení o pádech opouštějí váš počítač jen s vaším souhlasem, jak je popsáno výše.",
+  "privacy_gloxi_4": "Gloxi neodesílá statistiky používání, kromě testovacích sestavení (před 1.0), pokud souhlasíte: časy, funkce a chyby, nikdy rozhovory (/stats). I zpětná vazba a hlášení o pádech odcházejí jen s vaším souhlasem.",
   "privacy_contact_h": "Kontakt",
   "privacy_contact_p": "Dotazy k soukromí: {{contact}}. Zranitelnosti: soukromě, viz <a href=\"{{security_url}}\">Bezpečnost</a>.",
   "nf_title": "Stránka nenalezena",

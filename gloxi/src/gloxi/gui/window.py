@@ -62,6 +62,7 @@ from gloxi.sandro_local import (  # noqa: E402
 from gloxi.service import service_socket  # noqa: E402
 from gloxi.tidy_flow import KEPT_ACCESS_NOTE  # noqa: E402
 from gloxi.tools import file_tools, unexport_command  # noqa: E402
+from gloxi.usage_log import UsageLog  # noqa: E402
 from gloxi.voice import session as voice_session  # noqa: E402
 from gloxi.vpn_intro import DESKTOP_IDS, LAUNCHABLE, VpnIntro, vpn_intro  # noqa: E402
 
@@ -1608,6 +1609,7 @@ class GloxiApp(Adw.Application):
             memory=memory_store.from_settings(settings),
             recipes=settings.tools_recipes,
             action_log=settings.tools_action_log,
+            usage_log=UsageLog() if settings.tools_usage_log else None,
             say_denial=True,
             live_data=settings.chat_live_data,
             network_live_data=settings.network_live_data,

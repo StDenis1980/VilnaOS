@@ -538,6 +538,7 @@ def build_controller(view: EventView, owner_uid: int | None = None):
     from gloxi.privacy import guard_factory
     from gloxi.router import Router
     from gloxi.tools import file_tools
+    from gloxi.usage_log import UsageLog
     from gloxi.vpn_intro import vpn_intro
 
     settings = check_addresses(load_settings())
@@ -575,6 +576,7 @@ def build_controller(view: EventView, owner_uid: int | None = None):
         memory=memory_store.from_settings(settings),
         recipes=settings.tools_recipes,
         action_log=settings.tools_action_log,
+        usage_log=UsageLog() if settings.tools_usage_log else None,
         live_data=settings.chat_live_data,
         network_live_data=settings.network_live_data,
         session_permission=settings.network_session_permission,
