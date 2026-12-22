@@ -1536,8 +1536,9 @@ class Secretary:
             return
         raw = listed.result.get("sources")
         rows = raw if isinstance(raw, list) else []
-        ids = [r["id"] for r in rows if isinstance(r, dict) and isinstance(r.get("id"), str)]
-        ids = ids[:MAX_SOURCES]
+        sources = [r for r in rows if isinstance(r, dict) and isinstance(r.get("id"), str)]
+        named = _named_sources(sources, text)
+        ids = [r["id"] for r in (named or sources)][:MAX_SOURCES]
         if not ids:
             yield say["news_none"]
             return
@@ -1814,6 +1815,18 @@ class Secretary:
         except (ValueError, RecursionError):
             return None
         return value if isinstance(value, dict) else None
+
+
+def _named_sources(sources: list[dict[str, Any]], text: str) -> list[dict[str, Any]]:
+    """The sources the message names ("news from BBC"), in the order of the list; none when it
+    names none. A name counts when all its words (of three letters or more) are in the message."""
+    said = _folded_words(text)
+    found = []
+    for source in sources:
+        words = [w for w in _folded_words(str(source.get("name") or "")) if len(w) >= 3]
+        if words and all(w in said for w in words):
+            found.append(source)
+    return found
 
 
 def _human_size(n: int) -> str:
