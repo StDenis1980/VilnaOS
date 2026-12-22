@@ -19,7 +19,7 @@
 
 ## Зроблено в PR #653
 
-Шифрування, `gloxi memory`, підключення до розмови за `[memory] enabled` (або `GLOXI_MEMORY=1`), ключ через libsecret у Flatpak (`--talk-name=org.freedesktop.secrets`) і `secret-tool` поза ним, модуль `python3-cryptography` у маніфесті Flatpak.
+Шифрування, `gloxi memory`, підключення до розмови за `[memory] enabled` (або `GLOXI_MEMORY=1`), ключ через libsecret у Flatpak (Secret-портал, без доступу до ключниці хоста) і `secret-tool` поза ним, модуль `python3-cryptography` у маніфесті Flatpak.
 
 ## Зроблено далі
 

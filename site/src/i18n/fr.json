@@ -69,7 +69,7 @@
   "privacy_gloxi_1": "Par défaut, Gloxi utilise un modèle sur votre ordinateur, et vos conversations n'en sortent pas.",
   "privacy_gloxi_2": "Le modèle n'est téléchargé qu'après votre accord ; seule la demande du fichier est envoyée.",
   "privacy_gloxi_3": "C'est vous qui activez le cloud, avec votre propre clé pour le service de votre choix. Les données personnelles sont masquées sur l'appareil avant l'envoi. Ce que ce service fait du texte masqué relève de sa propre politique.",
-  "privacy_gloxi_4": "Gloxi n'envoie aucune statistique d'utilisation. Les avis et les rapports de plantage ne quittent votre ordinateur qu'avec votre consentement, comme décrit ci-dessus.",
+  "privacy_gloxi_4": "Gloxi n'envoie aucune statistique d'utilisation, sauf les versions de test (avant la 1.0) si vous acceptez : durées, fonctions et erreurs, jamais vos conversations (/stats). Les retours et rapports de plantage ne partent aussi qu'avec votre accord.",
   "privacy_contact_h": "Contact",
   "privacy_contact_p": "Questions sur la confidentialité : {{contact}}. Vulnérabilités : en privé, voir <a href=\"{{security_url}}\">Sécurité</a>.",
   "nf_title": "Page introuvable",

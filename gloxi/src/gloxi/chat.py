@@ -36,6 +36,9 @@ from gloxi import (
 from gloxi import (
     schedule as schedule_mod,
 )
+from gloxi import (
+    usage_log as usage,
+)
 from gloxi.actionlog import ActionLog
 from gloxi.llm import Message, ModelError, ToolCall, ToolStarted
 from gloxi.router import Route, Router, Target
@@ -270,6 +273,7 @@ class Conversation:
         why_flow: bool = False,
         recipes: bool = False,
         action_log: bool = False,
+        usage_log: usage.UsageLog | None = None,
         say_denial: bool = False,
         context_budget: bool | None = None,
         ctx_size: int | None = None,
@@ -302,6 +306,11 @@ class Conversation:
         self.secretary_state = secretary.State()
         # [tools] action_log: "what did you do" and "undo that" (off until measured).
         self.action_log = action_log
+        # How each message went, without any text (gloxi.usage_log); None: not recorded.
+        self.usage_log = usage_log
+        self._turn: usage.Turn | None = None
+        # Called after a line of the usage log is written (the apps send it when due).
+        self.after_usage: Callable[[], None] | None = None
         # After a "no" in the Sandro window Gloxi says it in fixed words (the apps turn it on). The
         # benchmark turns it off to measure what the model itself does.
         self.say_denial = say_denial
@@ -430,10 +439,29 @@ class Conversation:
             cancel()
         with self._model_lock:
             try:
-                yield from self._ask(text, route)
+                answer = self._ask(text, route)
+                if self.usage_log is not None:
+                    self._turn = self.usage_log.turn()
+                    self._turn.target = route.target
+                    self._turn.lang = helpdocs.guess_language(lang_hint.prose(text))
+                    answer = self.usage_log.follow(self._turn, answer)
+                yield from answer
             finally:
+                self._turn = None
+                if self.usage_log is not None and self.after_usage is not None:
+                    self.after_usage()
                 if self.on_status is not None:
                     self.on_status(None)
+
+    def _way(self, path: str) -> None:
+        if self._turn is not None:
+            self._turn.path = path
+
+    def _tool_done(self, outcome: ToolOutcome) -> None:
+        if self._turn is not None:
+            self._turn.called(outcome.label, outcome.operation, outcome.status, outcome.code)
+        if self.on_tool:
+            self.on_tool(outcome)
 
     def _ask(self, text: str, route: Route) -> Iterator[str]:
         self.last_route = route
@@ -443,6 +471,7 @@ class Conversation:
             # model, and kept out of the history, which may go to the cloud later.
             outcome = self.memory.handle(text)
             if outcome is not None:
+                self._way("memory")
                 yield outcome.message
                 return
         if self.tools is not None and getattr(self.tools, "own", False):
@@ -450,6 +479,7 @@ class Conversation:
             lang = mail_flow.language(text)
             quick = calc_block.quick_answer(text, lang) or calc_words.quick_answer(text, lang)
             if quick is not None:
+                self._way("quick_sum")
                 self.history.append({"role": "user", "content": text})
                 self.history.append({"role": "assistant", "content": quick})
                 yield quick
@@ -502,6 +532,7 @@ class Conversation:
                 self.last_fit = result
                 if result.too_long:
                     self.user_turn -= 1
+                    self._way("too_long")
                     yield result.notice
                     return
                 request = list(result.messages)
@@ -537,10 +568,12 @@ class Conversation:
                     told = live_data.says(wanted, said)
                 self.history.append(pending)
                 self.history.append({"role": "assistant", "content": told})
+                self._way("no_live_data")
                 yield told
                 return
         if tools and tidy_flow.wants(tools, text):
             # "Tidy up Downloads" as fixed steps: plan, tell, move after Sandro asks.
+            self._way("tidy")
             flow = tidy_flow.TidyFlow(tools, user_turn=self.user_turn, on_tool=self.on_tool)
             for piece in flow.run(text):
                 parts.append(piece)
@@ -550,11 +583,12 @@ class Conversation:
             return
         if tools and mail_digest.wants(tools, text):
             # "What's new in my mail?" as fixed steps; the model only guesses what needs an answer.
+            self._way("mail_digest")
             digest = mail_digest.MailDigest(
                 tools,
                 self.router.complete_local,
                 user_turn=self.user_turn,
-                on_tool=self.on_tool,
+                on_tool=self._tool_done,
             )
             for piece in digest.run(text):
                 parts.append(piece)
@@ -568,6 +602,7 @@ class Conversation:
             if tools.actions is None:
                 tools.actions = ActionLog()
             if actions_flow.wants(tools, text):
+                self._way("actions")
                 for piece in actions_flow.ActionsFlow(
                     tools, tools.actions, ui_lang=self.ui_lang
                 ).run(text):
@@ -581,14 +616,16 @@ class Conversation:
                 self.schedule_store or schedule_mod.Store(), text, ui_lang=self.ui_lang
             )
             if told:
+                self._way("schedule")
                 parts.append(told)
                 yield told
                 self.history.append(pending)
                 self.history.append({"role": "assistant", "content": told})
                 return
         if tools and self.morning_digest and morning_digest.wants(tools, text):
+            self._way("morning_digest")
             for piece in morning_digest.MorningDigest(
-                tools, user_turn=self.user_turn, on_tool=self.on_tool, ui_lang=self.ui_lang
+                tools, user_turn=self.user_turn, on_tool=self._tool_done, ui_lang=self.ui_lang
             ).run(text):
                 parts.append(piece)
                 yield piece
@@ -596,8 +633,9 @@ class Conversation:
             self.history.append({"role": "assistant", "content": "".join(parts)})
             return
         if tools and self.why_flow and why_flow.wants(tools, text):
+            self._way("why")
             for piece in why_flow.WhyFlow(
-                tools, user_turn=self.user_turn, on_tool=self.on_tool, ui_lang=self.ui_lang
+                tools, user_turn=self.user_turn, on_tool=self._tool_done, ui_lang=self.ui_lang
             ).run(text):
                 parts.append(piece)
                 yield piece
@@ -608,12 +646,13 @@ class Conversation:
             self.secretary_state.next_turn()
         if tools and self.recipes and recipes.wants(tools, text):
             # Rollback, copy and install as fixed steps: the model only reads and writes.
+            self._way("recipe")
             for piece in recipes.RecipeEngine(
                 tools,
                 self.router.complete_local,
                 today=self.today(),
                 user_turn=self.user_turn,
-                on_tool=self.on_tool,
+                on_tool=self._tool_done,
             ).run(text):
                 parts.append(piece)
                 yield piece
@@ -621,13 +660,14 @@ class Conversation:
             self.history.append({"role": "assistant", "content": "".join(parts)})
             return
         if tools and self.recipes and secretary.wants(tools, text, self.secretary_state):
+            self._way("secretary")
             for piece in secretary.Secretary(
                 tools,
                 self.router.complete_local,
                 today=self.today(),
                 user_turn=self.user_turn,
                 state=self.secretary_state,
-                on_tool=self.on_tool,
+                on_tool=self._tool_done,
                 ui_lang=self.ui_lang,
             ).run(text):
                 parts.append(piece)
@@ -637,12 +677,13 @@ class Conversation:
             return
         if tools and mail_flow.wants(tools, text):
             # Milestone В3 as fixed steps: the model only reads and writes.
+            self._way("mail")
             flow = mail_flow.MailFlow(
                 tools,
                 self.router.complete_local,
                 today=self.today(),
                 user_turn=self.user_turn,
-                on_tool=self.on_tool,
+                on_tool=self._tool_done,
             )
             for piece in flow.run(text):
                 parts.append(piece)
@@ -719,8 +760,7 @@ class Conversation:
                         read = call.name
                     if self.recipes:
                         secretary.note_outcome(self.secretary_state, outcome)
-                    if self.on_tool:
-                        self.on_tool(outcome)
+                    self._tool_done(outcome)
                     if tools.sends_mail(call.name) and outcome.status != "done":
                         not_sent = not_sent or outcome
                     elif outcome.code == "denied_user":
