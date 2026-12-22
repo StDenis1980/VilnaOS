@@ -1159,12 +1159,12 @@ msgid "Gloxi remembers nothing about you yet."
 msgstr "Gloxi encara no recorda res sobre vosaltres."
 
 #: src/gloxi/gui/memory_dialog.py
-msgid "Let Gloxi remember what I ask it to"
-msgstr "Que Gloxi recorde el que li demane"
+msgid "It takes effect the next time Gloxi starts."
+msgstr "Té efecte la pròxima vegada que s'inicie Gloxi."
 
 #: src/gloxi/gui/memory_dialog.py
-msgid "Off by default. It takes effect the next time Gloxi starts."
-msgstr "Desactivat per defecte. Té efecte la pròxima vegada que s'inicie Gloxi."
+msgid "Let Gloxi remember what I ask it to"
+msgstr "Que Gloxi recorde el que li demane"
 
 #: src/gloxi/gui/memory_dialog.py
 msgid "Only what you asked Gloxi to remember. It is sealed on this computer, and you can forget any of it."
