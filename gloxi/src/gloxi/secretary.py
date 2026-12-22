@@ -36,7 +36,14 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from typing import Any
 
-from gloxi import mail_flow, morning_digest, secretary_quick, secretary_settings
+from gloxi import (
+    mail_flow,
+    morning_digest,
+    recipes,
+    secretary_quick,
+    secretary_settings,
+    secretary_toggles,
+)
 from gloxi.llm import Message, ModelError, ModelUnavailable
 from gloxi.mail_flow import MailFlow
 from gloxi.recipes import function_for
@@ -47,6 +54,7 @@ from gloxi.tools import (
     MAIL_TOOL,
     NEWS_TOOL,
     REMINDERS_TOOL,
+    SYSTEM_TOOL,
     WEATHER_TOOL,
     FileTools,
     ToolOutcome,
@@ -133,7 +141,14 @@ APPS_TOOL = "org.vilna.mcp.apps"
 LAUNCHER_TOOL = "org.vilna.mcp.launcher"
 ATSPI_TOOL = "org.vilna.mcp.atspi"
 VOLUME_STEP = 10
-FOLLOW_UPS = frozenset({"theme", "settings_undo", "denied_again", "backup_size", "backup_copy"})
+FOLLOW_UPS = frozenset({
+    "theme", "settings_undo", "denied_again", "backup_size", "backup_copy",
+    "dnd", "night", "text_scale", "rollback_last",
+})  # fmt: skip
+# "Go back to the last one", after the list of saved states.
+_ROLL_BACK = tuple(_fold(w) for w in (*recipes._RETURN, "wroc$", "wracaj"))
+TEXT_STEP = 0.25
+TEXT_RANGE = (0.5, 3.0)  # as mcp/settings allows
 QUICK = frozenset(
     {"volume", "apps_list", "apps_open", "windows_list", "windows_read", "windows_press"}
 )
@@ -200,6 +215,12 @@ class State:
         """What was shown under ``key`` in the last few messages, or None."""
         turn, value = self.shown.get(key, (-99, None))
         return value if self.turn - turn <= FRESH_TURNS else None
+
+    def newer(self, key: str, than: str) -> bool:
+        """``key`` was shown lately, and not before ``than``."""
+        if self.recent(key) is None:
+            return False
+        return self.recent(than) is None or self.shown[key][0] >= self.shown[than][0]
 
     def remember_events(self, events: list[dict[str, Any]]) -> None:
         self.events, self.events_at = events, self.turn
@@ -332,6 +353,34 @@ def _settings_follow(tools: FileTools, folded: set[str], state: State | None) ->
     return None
 
 
+def _toggles(tools: FileTools, text: str, folded: set[str], state: State | None) -> str | None:
+    """Do Not Disturb, night light, the text size, and "roll back to the last one"."""
+    t = secretary_toggles
+    if len(folded) > 10:
+        return None
+    if (
+        state is not None
+        and state.recent("snapshots")
+        and _index(folded) == -1
+        and _said(folded, _ROLL_BACK)
+        and _available(tools, SYSTEM_TOOL, "rollback")
+    ):
+        return "rollback_last"
+    switch = t.named_switch(text, folded)
+    if switch is None and state is not None and t.switch_follow_up(folded):
+        switch = state.recent("switch")
+    if switch == "dnd" and _available(tools, SETTINGS_TOOL, "set_do_not_disturb"):
+        return "dnd"
+    if switch == "night" and _available(tools, SETTINGS_TOOL, "set_night_light"):
+        return "night"
+    sized = t.names_text_size(text, folded) or (
+        state is not None and state.newer("text_size", "volume") and t.size_follow_up(folded)
+    )
+    if sized and _available(tools, SETTINGS_TOOL, "get", "set_text_scale"):
+        return "text_scale"
+    return None
+
+
 def _app_named(folded: set[str], apps: list[dict[str, Any]]) -> dict[str, Any] | None:
     for app in apps:
         name = _fold(str(app.get("name") or ""))
@@ -394,12 +443,14 @@ def detect(tools: FileTools, text: str, state: State | None = None) -> str | Non
     ):
         return "news"
     asked = request_part(text)
-    follow = _settings_follow(tools, folded, state)
-    # A change needs a request: "don't switch to dark" is not one.
-    if follow in ("theme", "backup_copy", "settings_undo") and (
-        _settings_follow(tools, _folded_words(asked), state) != follow
-    ):
-        follow = None
+    follow = _toggles(tools, text, folded, state)
+    if not follow:
+        follow = _settings_follow(tools, folded, state)
+        # A change needs a request: "don't switch to dark" is not one.
+        if follow in ("theme", "backup_copy", "settings_undo") and (
+            _settings_follow(tools, _folded_words(asked), state) != follow
+        ):
+            follow = None
     if follow:
         return follow
     if _backup_words(folded) and _available(tools, BACKUP_TOOL, "status"):
@@ -460,6 +511,17 @@ def note_outcome(state: State, outcome: ToolOutcome) -> None:
         before = outcome.result.get("before")
         if isinstance(before, dict) and before:
             state.remember("settings_undo", dict(before))
+        changed = outcome.result.get("changed")
+        if isinstance(changed, dict):
+            for key, switch in (("show_banners", "dnd"), ("night_light_enabled", "night")):
+                if key in changed:
+                    state.remember("switch", switch)
+            if "text_scale" in changed:
+                state.remember("text_size", True)
+    elif outcome.label == "system" and outcome.operation == "list_snapshots":
+        listed = recipes.snapshots_from(outcome.result)
+        if listed:
+            state.remember("snapshots", listed)
 
 
 def wants(tools: FileTools, text: str, state: State | None = None) -> bool:
@@ -1120,6 +1182,26 @@ WHY["backup_copy"] = {
     "en": "Make the backup you asked for",
     "es": "Hacer la copia que has pedido",
 }
+WHY["dnd"] = {
+    "uk": "Увімкнути чи вимкнути «Не турбувати», як ти просиш",
+    "en": "Turn Do Not Disturb on or off as you asked",
+    "es": "Activar o desactivar No molestar como has pedido",
+}
+WHY["night"] = {
+    "uk": "Увімкнути чи вимкнути нічне світло, як ти просиш",
+    "en": "Turn night light on or off as you asked",
+    "es": "Activar o desactivar la luz nocturna como has pedido",
+}
+WHY["text_scale"] = {
+    "uk": "Змінити розмір тексту, як ти просиш",
+    "en": "Change the text size as you asked",
+    "es": "Cambiar el tamaño del texto como has pedido",
+}
+WHY["rollback_last"] = {
+    "uk": "Повернути систему до останнього збереженого стану, як ти просиш",
+    "en": "Return the system to the latest saved state as you asked",
+    "es": "Devolver el sistema al último estado guardado como has pedido",
+}
 WHY["apps_list"] = {
     "uk": "Показати встановлені програми",
     "en": "Show the installed programs",
@@ -1185,6 +1267,7 @@ class Secretary:
             **SAY[self.lang],
             **secretary_quick.SAY[self.lang],
             **secretary_settings.SAY[self.lang],
+            **secretary_toggles.SAY[self.lang],
         }
         yield from getattr(self, f"_{recipe}")(text, say)
 
@@ -1652,6 +1735,70 @@ class Secretary:
             return
         self.state.shown.pop("settings_undo", None)
         yield say["settings_restored"]
+
+    def _switch(self, text: str, say: dict[str, str], switch: str) -> Iterator[str]:
+        on = secretary_toggles.switch_on(_folded_words(text))
+        operation = {"dnd": "set_do_not_disturb", "night": "set_night_light"}[switch]
+        outcome = self._call(SETTINGS_TOOL, operation, {"enabled": bool(on)})
+        if outcome.status == "denied":
+            self.state.remember("denied", (SETTINGS_TOOL, operation))
+        if outcome.status != "done":
+            yield self._not_done(say, outcome, "not_changed")
+            return
+        self.state.shown.pop("denied", None)
+        self.state.remember("switch", switch)
+        self._remember_undo(outcome)
+        yield say[f"{switch}_{'on' if on else 'off'}"]
+
+    def _dnd(self, text: str, say: dict[str, str]) -> Iterator[str]:
+        yield from self._switch(text, say, "dnd")
+
+    def _night(self, text: str, say: dict[str, str]) -> Iterator[str]:
+        yield from self._switch(text, say, "night")
+
+    def _text_scale(self, text: str, say: dict[str, str]) -> Iterator[str]:
+        read = self._call(SETTINGS_TOOL, "get", {})
+        values = read.result.get("values") if isinstance(read.result, dict) else None
+        if read.status != "done" or not isinstance(values, dict):
+            yield self._not_done(say, read, "not_changed")
+            return
+        current = values.get("text_scale")
+        current = float(current) if isinstance(current, (int, float)) else 1.0
+        step = TEXT_STEP if secretary_toggles.larger(_folded_words(text)) else -TEXT_STEP
+        low, high = TEXT_RANGE
+        scale = round(min(high, max(low, current + step)), 2)
+        if (scale - current) * step <= 0:
+            yield say["text_limit"].format(percent=round(current * 100))
+            return
+        outcome = self._call(SETTINGS_TOOL, "set_text_scale", {"scale": scale})
+        if outcome.status == "denied":
+            self.state.remember("denied", (SETTINGS_TOOL, "set_text_scale"))
+        if outcome.status != "done":
+            yield self._not_done(say, outcome, "not_changed")
+            return
+        self.state.shown.pop("denied", None)
+        self.state.remember("text_size", True)
+        self._remember_undo(outcome)
+        yield say["text_size"].format(percent=round(scale * 100))
+
+    def _rollback_last(self, text: str, say: dict[str, str]) -> Iterator[str]:
+        """The newest saved state that is neither the running one nor already chosen for
+        the next start. Sandro asks the person before anything happens."""
+        said = recipes.SAY[self.lang]
+        listed = self.state.recent("snapshots") or []
+        kept = [s for s in listed if not (s.get("current") or s.get("next"))]
+        if not kept:
+            yield said["no_snapshot"]
+            return
+        chosen = max(reversed(kept), key=lambda s: str(s.get("date") or ""))
+        outcome = self._call(SYSTEM_TOOL, "rollback", {"snapshot": chosen["snapshot"]})
+        if outcome.status == "denied":
+            self.state.remember("denied", (SYSTEM_TOOL, "rollback"))
+        if outcome.status != "done":
+            yield self._not_done(said, outcome, "rollback_failed")
+            return
+        self.state.shown.pop("snapshots", None)
+        yield said["rolled_back"].format(snapshot=chosen["snapshot"], date=chosen.get("date") or "")
 
     def _denied_again(self, text: str, say: dict[str, str]) -> Iterator[str]:
         yield say["denied_again"]
