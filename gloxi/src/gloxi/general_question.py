@@ -3,11 +3,12 @@
 
 KLX, 22.12.2026 (Qwen3 4B): "можеш порівняти dell 5290 та thinkpad x280?" was answered
 "Unknown. I have no access to information about your devices." The system prompt of a chat
-with functions is mostly about this computer. For such a message one note goes into that
-request (the cached start of the prompt stays), and Gloxi adds in fixed words that the answer
-is from the model's memory and not from a search.
+with functions is mostly about this computer, and a note added to the message did not help
+(refused 3 times of 3 in the next run). So such a message goes with its own short system
+prompt and no functions, and Gloxi adds in fixed words that the answer is from the model's
+memory and not from a search.
 
-The match is a guess by words and errs towards no note: a message about the person's own
+The match is a guess by words and errs towards the usual prompt: a message about the person's own
 things, files, mail, copies or a path is left as it was.
 """
 
@@ -15,9 +16,10 @@ from __future__ import annotations
 
 import re
 
-NOTE = (
-    "(This is a general question, not about the user's computer, devices or files. "
-    "No function is needed: answer it from your own knowledge.)"
+SYSTEM = (
+    "You are Gloxi, a helpful assistant. Answer the question from your general knowledge, "
+    "briefly, in the language of the question. Compare the things the person names. If you "
+    "are not sure of a detail, say so instead of inventing it."
 )
 
 # Word beginnings of "compare" and "difference between", in the ten main languages.
@@ -27,7 +29,7 @@ _COMPARE = re.compile(
     r"|diferencia entre|różnic[aę] między|unterschied zwischen|différence entre"
     r"|differenza tra|diferența dintre|rozdíl mezi|kuo skiriasi)"
 )
-# The person's own things, and things Gloxi has functions for: then no note.
+# The person's own things, and things Gloxi has functions for: then the usual prompt.
 _OURS = re.compile(
     r"[/~\\]|\.\w{2,4}\b"
     r"|\b(?:мій|моя|моє|мої|моїх|моїми|мого|моєї|ці|цих|my|mine|these|mis?|moje|mojej|meine\w*"

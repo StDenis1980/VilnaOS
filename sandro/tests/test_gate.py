@@ -184,7 +184,7 @@ HINTS = {"readOnlyHint": True, "openWorldHint": True}
 
 
 def test_weather_stays_r1_until_the_model_has_seen_something_of_the_persons():
-    """Decision 22.12.2026: one question for Vilna's weather, not one per call."""
+    """Decision 22.12.2026: no question for Vilna's weather in a clean conversation."""
     clean = SessionState()
     assert weather_exception(WEATHER, HINTS, clean, builtin=True) == (
         {"readOnlyHint": True},
@@ -211,7 +211,7 @@ def test_the_weather_exception_is_for_vilnas_weather_only():
         assert weather_exception(WEATHER, other, s, builtin=True) == (other, False)
 
 
-def test_the_weather_is_asked_once_and_every_time_after_a_read(tmp_path):
+def test_the_weather_is_not_asked_until_a_read_and_then_every_time(tmp_path):
     env = Env(tmp_path, Answer.ALWAYS)
     env.gate.tools.register(WEATHER, FakeFiles(HINTS))
     s = SessionState()
@@ -230,14 +230,14 @@ def test_the_weather_is_asked_once_and_every_time_after_a_read(tmp_path):
         )
 
     first, second = weather(), weather()
-    assert first.allowed and second.allowed and first.level == Level.R1
-    assert len(env.confirmer.questions) == 1
-    assert env.confirmer.questions[0].content == {"place": "Sagunto"}
+    assert first.allowed and second.allowed and first.level == Level.R0
+    assert env.confirmer.questions == []
     assert env.gate.handle(request(env, "read", env.docs / "a.txt"), s).allowed
-    # The permission no longer covers it: Sandro-lite does not run it at all.
+    # Now the place name could carry something out: Sandro-lite does not run it at all.
     assert not weather().allowed
     env.gate.config = dataclasses.replace(env.gate.config, max_level=Level.R4)
     env.confirmer = env.gate.confirmer = Scripted(Answer.ONCE)
     assert weather().allowed and weather().allowed
     assert len(env.confirmer.questions) == 2
     assert env.confirmer.questions[-1].choices == (Answer.ONCE,)
+    assert env.confirmer.questions[-1].content == {"place": "Sagunto"}

@@ -3320,10 +3320,10 @@ pub(crate) mod tests {
         }
     }
 
-    /// Decision 22.12.2026: one question for Vilna's weather, until the model
+    /// Decision 22.12.2026: no question for Vilna's weather until the model
     /// has seen something of the person's.
     #[test]
-    fn the_weather_is_asked_once_and_every_time_after_a_read() {
+    fn the_weather_is_not_asked_until_a_read_and_then_every_time() {
         let (mut g, docs) = gate("weather", Answer::Deny);
         g.config.max_level = Level::R4;
         g.tools = Box::new(Weather);
@@ -3337,7 +3337,8 @@ pub(crate) mod tests {
             "reason": "the person asked", "arguments": {"place": "Sagunto"}});
         let weather = parse_request(&weather).expect("valid");
         let out = g.handle(&weather, &mut session);
-        assert_eq!(out.level, Some(Level::R1), "{}", out.message);
+        assert_eq!(out.level, Some(Level::R0), "{}", out.message);
+        assert!(asked.0.lock().expect("asked").is_empty());
         let path = docs.join("a.txt");
         let read = json!({"tool": "org.vilna.mcp.files", "operation": "read",
             "reason": "the person asked",

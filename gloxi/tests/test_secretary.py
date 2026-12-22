@@ -748,3 +748,27 @@ def test_a_place_left_in_the_genitive_is_put_back(place, expected):
 
 def test_every_language_says_a_refusal_of_sandro():
     assert set(secretary.WEATHER_DENIED) == set(secretary.SAY)
+
+
+def test_a_short_follow_up_asks_about_the_new_place_and_keeps_the_day():
+    tools = Tools(
+        {"weather_forecast": {"available": True, "days": [DAY, {**DAY, "date": "2026-12-18"}]}}
+    )
+    state = State()
+    state.remember("weather", {"place": "Madrid", "days": 2, "ahead": 1})
+    assert detect(tools, "а в Валенсії?", state) == "weather"
+    told, _ = run(tools, "а в Валенсії?", {"place": "Валенсія", "days": 0}, state=state)
+    assert tools.calls == [("weather_weather_forecast", {"place": "Валенсія", "days": 2})]
+    assert "2026-12-18" in told and "2026-12-17" not in told
+
+
+@pytest.mark.parametrize("text", ["а в суботу?", "а що ти вмієш?", "and thanks"])
+def test_not_every_and_is_about_the_weather(text):
+    tools = Tools({"weather_now": NOW_RESULT})
+    state = State()
+    state.remember("weather", {"place": "Madrid", "days": 0, "ahead": 0})
+    assert detect(tools, text, state) is None
+
+
+def test_without_the_weather_before_it_is_no_follow_up():
+    assert detect(Tools({"weather_now": NOW_RESULT}), "а в Валенсії?", State()) is None

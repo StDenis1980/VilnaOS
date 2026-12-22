@@ -529,18 +529,21 @@ class Conversation:
                 language_hint=self.language_hint if (not self.history or switched) else "off",
                 ui_lang=self.ui_lang,
             )
-        general = route.target == "local" and general_question.is_comparison(text)
-        if general and self.tools:
-            added += f"\n\n{general_question.NOTE}"
-        else:
-            general = False
+        # A comparison of things in the world goes to the model with its own short system
+        # prompt and no functions. A comparison of weather or news still needs them.
+        general = bool(
+            route.target == "local"
+            and self.tools
+            and general_question.is_comparison(text)
+            and not live_data.kind(text)
+        )
         pending_sent: Message = {"role": "user", "content": text + added} if added else pending
         if route.target == "cloud":
             self.sent_to_cloud = True
             request = [*self.messages(route.target), pending]
             tools = None
         else:
-            tools = self.tools if self.tools else None
+            tools = self.tools if self.tools and not general else None
             if tools and not tools.available():
                 tools = None
             if tools:
@@ -549,7 +552,7 @@ class Conversation:
                 tools.heard(text)
             if self.context_budget:
                 result = chat_budget.fit_request(
-                    system=self.system(),
+                    system=general_question.SYSTEM if general else self.system(),
                     tools_prompt=tools.prompt() if tools else "",
                     tools_definitions=tools.definitions(text) if tools else None,
                     history=self.history,
@@ -566,6 +569,8 @@ class Conversation:
                 request = list(result.messages)
             else:
                 request = [*self.messages(route.target), pending_sent]
+                if general:
+                    request[0] = {"role": "system", "content": general_question.SYSTEM}
                 if tools:
                     request[0] = {
                         "role": "system",

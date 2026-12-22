@@ -434,7 +434,37 @@ def detect(tools: FileTools, text: str, state: State | None = None) -> str | Non
         )
         if not asks_when:
             return "agenda"
+    if not (calendar or _mail_words(folded) or _backup_words(folded)) and _weather_follow(
+        text, state
+    ):
+        return "weather"  # "and in Valencia?", right after the weather
     return None
+
+
+# "а в Валенсії?", "and tomorrow?": the start of a follow-up, and what may stand in it.
+_AND = re.compile(r"^\W*(?:а|і|та|and|what about|how about|y|e|i|a|und|et|și|si|dar|o|ir)\b")
+_IN_PLACE = re.compile(r"\b(?:в|у|во|in|en|w|we|à|au|a|em|în|v|ve)\s+(\w{3,})")
+_NOT_PLACES = _folded((
+    "понеділ", "вівтор", "середу", "четвер", "п'ятниц", "субот", "неділ", "вихідн", "тижн",
+    "ранку", "вечор", "ночі", "обід", "monday", "tuesday", "wednesday", "thursday", "friday",
+    "saturday", "sunday", "weekend", "week", "morning", "evening",
+))  # fmt: skip
+
+
+def _place_named(text: str) -> bool:
+    return any(
+        not _said(_folded_words(word), _NOT_PLACES) for word in _IN_PLACE.findall(text.lower())
+    )
+
+
+def _weather_follow(text: str, state: State | None) -> bool:
+    """A short "and in X?" or "and tomorrow?" while the weather is what was last talked about."""
+    if state is None or not state.recent("weather"):
+        return False
+    low = text.lower()
+    if len(low.split()) > 6 or not _AND.search(low):
+        return False
+    return _place_named(text) or bool(_days_ahead(text)) or _said(_folded_words(text), _TODAY)
 
 
 def _offered_files(tools: FileTools) -> tuple[str, ...]:
@@ -1489,22 +1519,32 @@ class Secretary:
     # -- 8. the weather ---------------------------------------------------------------
 
     def _weather(self, text: str, say: dict[str, str]) -> Iterator[str]:
-        answer = self._json(
-            [{"role": "system", "content": WEATHER_PROMPT}, {"role": "user", "content": text}],
-            WEATHER_SCHEMA,
-        )
-        place = plain_line(str(answer.get("place") or ""))[:MAX_PLACE] if answer else ""
-        if not place:
-            yield say["need_place"]
-            return
-        days = answer.get("days") if answer else 0
-        days = days if isinstance(days, int) and not isinstance(days, bool) else 0
-        days = max(0, min(days, 7))
-        place = _nominative(_as_written(place, text))
+        follow = _weather_follow(text, self.state)
+        previous = self.state.recent("weather") if follow else None
+        if previous and not _place_named(text):
+            place, days = previous["place"], 0  # "and tomorrow?": the model has nothing to add
+        else:
+            answer = self._json(
+                [{"role": "system", "content": WEATHER_PROMPT}, {"role": "user", "content": text}],
+                WEATHER_SCHEMA,
+            )
+            place = plain_line(str(answer.get("place") or ""))[:MAX_PLACE] if answer else ""
+            if not place:
+                yield say["need_place"]
+                return
+            days = answer.get("days") if answer else 0
+            days = days if isinstance(days, int) and not isinstance(days, bool) else 0
+            days = max(0, min(days, 7))
+            place = _nominative(_as_written(place, text))
         # "Tomorrow" is read here: the model asked for one day, which is today (KLX 22.12.2026).
         ahead = _days_ahead(text) if days <= 2 else 0
+        if previous and not ahead and not _said(_folded_words(text), _TODAY):
+            ahead, days = previous["ahead"], previous["days"]  # "and in Valencia?": same day
+        elif previous and not ahead:
+            days = 0
         if ahead:
             days = ahead + 1
+        self.state.remember("weather", {"place": place, "days": days, "ahead": ahead})
         if days == 0:
             outcome = self._call(WEATHER_TOOL, "weather_now", {"place": place})
         else:

@@ -114,7 +114,7 @@ def weather_exception(
     Returns the annotations to assess with, and whether to ask "once" only.
     Vilna's own weather sends a place name and reads a public forecast, so
     while the model has seen nothing of the person's it keeps the manifest's
-    level: Sandro asks once and the person may allow it for good. After
+    level (R0): Sandro does not ask. After
     anything else, the place name could carry it out, so every call is asked
     (decision of 22.12.2026).
     """
