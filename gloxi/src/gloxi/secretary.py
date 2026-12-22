@@ -132,7 +132,7 @@ APPS_TOOL = "org.vilna.mcp.apps"
 LAUNCHER_TOOL = "org.vilna.mcp.launcher"
 ATSPI_TOOL = "org.vilna.mcp.atspi"
 VOLUME_STEP = 10
-FOLLOW_UPS = frozenset({"theme", "settings_undo", "denied_again", "backup_size"})
+FOLLOW_UPS = frozenset({"theme", "settings_undo", "denied_again", "backup_size", "backup_copy"})
 QUICK = frozenset(
     {"volume", "apps_list", "apps_open", "windows_list", "windows_read", "windows_press"}
 )
@@ -313,6 +313,14 @@ def _settings_follow(tools: FileTools, folded: set[str], state: State | None) ->
         and _available(tools, SETTINGS_TOOL, "set_color_scheme")
     ):
         return "theme"
+    if (
+        _said(folded, w.COPY)
+        and _said(folded, w.MAKE)
+        and _said(folded, w.FOLDER)
+        and not _said(folded, w.ELSEWHERE)
+        and _available(tools, BACKUP_TOOL, "run_now")
+    ):
+        return "backup_copy"
     recent_backup = state is not None and state.recent("backup") is not None
     if (
         (recent_backup or _backup_words(folded))
@@ -1100,6 +1108,11 @@ WHY["backup_size"] = {
     "es": "Saber cuánto espacio ocupa la copia",
 }
 WHY["denied_again"] = WHY["backup_size"]
+WHY["backup_copy"] = {
+    "uk": "Зробити копію, як ти просиш",
+    "en": "Make the backup you asked for",
+    "es": "Hacer la copia que has pedido",
+}
 WHY["apps_list"] = {
     "uk": "Показати встановлені програми",
     "en": "Show the installed programs",
@@ -1634,6 +1647,16 @@ class Secretary:
 
     def _denied_again(self, text: str, say: dict[str, str]) -> Iterator[str]:
         yield say["denied_again"]
+
+    def _backup_copy(self, text: str, say: dict[str, str]) -> Iterator[str]:
+        outcome = self._call(BACKUP_TOOL, "run_now", {})
+        if outcome.status == "denied":
+            self.state.remember("denied", (BACKUP_TOOL, "run_now"))
+        if outcome.status != "done":
+            yield self._not_done(say, outcome, "backup_start_failed")
+            return
+        self.state.remember("backup", True)
+        yield say["copy_started"]
 
     def _backup_size(self, text: str, say: dict[str, str]) -> Iterator[str]:
         outcome = self._call(BACKUP_TOOL, "status", {})
