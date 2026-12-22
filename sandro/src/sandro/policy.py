@@ -42,6 +42,10 @@ class Assessment:
         return all(r is not None for r in self.roots)
 
 
+WEATHER_TOOL = "org.vilna.mcp.weather"
+PUBLIC_TOOLS = (WEATHER_TOOL, "org.vilna.mcp.news")
+
+
 @dataclass
 class SessionState:
     """What Sandro knows about one Gloxi connection."""
@@ -49,6 +53,17 @@ class SessionState:
     tainted: bool = False
     taint_sources: list[str] = field(default_factory=list)
     keros: Keros = field(default_factory=Keros)
+    # A tool other than the public ones ran: the model may hold the person's data.
+    private: bool = False
+
+    def saw_only_public(self) -> bool:
+        """Nothing but weather and news has reached the model through Sandro."""
+        public = tuple(f"{tool}." for tool in PUBLIC_TOOLS)
+        return (
+            not self.private
+            and not self.keros.suspicious
+            and all(source.startswith(public) for source in self.taint_sources)
+        )
 
     def taint(self, source: str) -> None:
         self.tainted = True
@@ -85,6 +100,36 @@ def level_from_annotations(annotations: Mapping[str, object]) -> Level:
     if annotations.get("readOnlyHint") is True:
         return Level.R0
     return Level.R2
+
+
+def weather_exception(
+    tool: str,
+    annotations: Mapping[str, object] | None,
+    session: SessionState,
+    *,
+    builtin: bool,
+) -> tuple[Mapping[str, object] | None, bool]:
+    """The one exception to "openWorldHint raises to R3" (permissions.md 4.1.2).
+
+    Returns the annotations to assess with, and whether to ask "once" only.
+    Vilna's own weather sends a place name and reads a public forecast, so
+    while the model has seen nothing of the person's it keeps the manifest's
+    level: Sandro asks once and the person may allow it for good. After
+    anything else, the place name could carry it out, so every call is asked
+    (decision of 22.12.2026).
+    """
+    if not (
+        builtin
+        and tool == WEATHER_TOOL
+        and annotations
+        and annotations.get("readOnlyHint") is True
+        and annotations.get("openWorldHint") is True
+        and annotations.get("destructiveHint") is not True
+    ):
+        return annotations, False
+    if session.saw_only_public():
+        return {k: v for k, v in annotations.items() if k != "openWorldHint"}, False
+    return annotations, True
 
 
 def called_commands(op: Operation, arguments: Mapping[str, object]) -> list[str] | None:

@@ -36,7 +36,14 @@ from sandro.keros_model import ModelCheck
 from sandro.manifest import ManifestRegistry, Operation
 from sandro.mitos import Journal, JournalError, digest, read_records, verify
 from sandro.pins import PinStore
-from sandro.policy import Assessment, SessionState, assess, resolve_path
+from sandro.policy import (
+    PUBLIC_TOOLS,
+    Assessment,
+    SessionState,
+    assess,
+    resolve_path,
+    weather_exception,
+)
 from sandro.programs import ProgramStore
 from sandro.request import ActionRequest, RequestError, parse_request
 from sandro.risk import Level
@@ -408,6 +415,12 @@ class Gate:
         manifest = self.manifests.get(request.tool)
         executor = self.tools.get(request.tool)
         annotations = executor.annotations(request.operation) if executor else None
+        annotations, once = weather_exception(
+            request.tool,
+            annotations,
+            session,
+            builtin=self.manifests.is_builtin(request.tool),
+        )
         a = assess(
             request,
             manifest,
@@ -479,7 +492,7 @@ class Gate:
             return Outcome(action_id, True, a.level, "allowed", "R0: no permission needed")
 
         # A changed operation: once, shown in full, no permission covers it.
-        exact = exact or fingerprint is not None
+        exact = exact or once or fingerprint is not None
         grant = (
             None if exact else self.grants.find(request.tool, request.operation, a.roots, a.level)
         )
@@ -597,6 +610,8 @@ class Gate:
         assert executor is not None and manifest is not None
         op = manifest.operation(request.operation)
         assert op is not None
+        if request.tool not in PUBLIC_TOOLS:
+            session.private = True  # even a failure's text may hold the person's data
         try:
             result = executor.execute(request)
             ok, code, message = True, "allowed", outcome.message

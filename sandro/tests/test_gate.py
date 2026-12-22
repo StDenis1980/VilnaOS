@@ -1,11 +1,12 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+import dataclasses
 import json
 
-from conftest import Env
+from conftest import Env, FakeFiles
 
-from sandro.confirm import Answer
+from sandro.confirm import Answer, Scripted
 from sandro.mitos import verify
-from sandro.policy import SessionState
+from sandro.policy import SessionState, weather_exception
 from sandro.request import parse_request
 from sandro.risk import Level
 
@@ -176,3 +177,67 @@ def test_tool_annotations_raise_level(tmp_path):
     env.files._annotations = {"destructiveHint": True}
     out = env.gate.handle(request(env, "read", env.docs / "a"), SessionState())
     assert out.code == "denied_level"
+
+
+WEATHER = "org.vilna.mcp.weather"
+HINTS = {"readOnlyHint": True, "openWorldHint": True}
+
+
+def test_weather_stays_r1_until_the_model_has_seen_something_of_the_persons():
+    """Decision 22.12.2026: one question for Vilna's weather, not one per call."""
+    clean = SessionState()
+    assert weather_exception(WEATHER, HINTS, clean, builtin=True) == (
+        {"readOnlyHint": True},
+        False,
+    )
+    clean.taint(f"{WEATHER}.weather_now")
+    clean.taint("org.vilna.mcp.news.news_headlines")
+    assert weather_exception(WEATHER, HINTS, clean, builtin=True)[1] is False
+
+    after_mail = SessionState()
+    after_mail.taint("org.vilna.mcp.mail.read_message")
+    after_tool = SessionState(private=True)
+    agent = SessionState()
+    agent.taint("agent:claude")
+    for seen in (after_mail, after_tool, agent):
+        assert weather_exception(WEATHER, HINTS, seen, builtin=True) == (HINTS, True)
+
+
+def test_the_weather_exception_is_for_vilnas_weather_only():
+    s = SessionState()
+    assert weather_exception("org.vilna.mcp.news", HINTS, s, builtin=True) == (HINTS, False)
+    assert weather_exception(WEATHER, HINTS, s, builtin=False) == (HINTS, False)
+    for other in ({"openWorldHint": True}, {**HINTS, "destructiveHint": True}):
+        assert weather_exception(WEATHER, other, s, builtin=True) == (other, False)
+
+
+def test_the_weather_is_asked_once_and_every_time_after_a_read(tmp_path):
+    env = Env(tmp_path, Answer.ALWAYS)
+    env.gate.tools.register(WEATHER, FakeFiles(HINTS))
+    s = SessionState()
+
+    def weather():
+        return env.gate.handle(
+            parse_request(
+                {
+                    "tool": WEATHER,
+                    "operation": "weather_now",
+                    "reason": "the user asked",
+                    "arguments": {"place": "Sagunto"},
+                }
+            ),
+            s,
+        )
+
+    first, second = weather(), weather()
+    assert first.allowed and second.allowed and first.level == Level.R1
+    assert len(env.confirmer.questions) == 1
+    assert env.confirmer.questions[0].content == {"place": "Sagunto"}
+    assert env.gate.handle(request(env, "read", env.docs / "a.txt"), s).allowed
+    # The permission no longer covers it: Sandro-lite does not run it at all.
+    assert not weather().allowed
+    env.gate.config = dataclasses.replace(env.gate.config, max_level=Level.R4)
+    env.confirmer = env.gate.confirmer = Scripted(Answer.ONCE)
+    assert weather().allowed and weather().allowed
+    assert len(env.confirmer.questions) == 2
+    assert env.confirmer.questions[-1].choices == (Answer.ONCE,)

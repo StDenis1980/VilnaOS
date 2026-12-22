@@ -24,9 +24,27 @@ pub struct SessionState {
     pub tainted: bool,
     pub taint_sources: Vec<String>,
     pub keros: Keros,
+    /// A tool other than the public ones ran: the model may hold the person's data.
+    pub private: bool,
 }
 
+pub const WEATHER_TOOL: &str = "org.vilna.mcp.weather";
+pub const PUBLIC_TOOLS: [&str; 2] = [WEATHER_TOOL, "org.vilna.mcp.news"];
+
 impl SessionState {
+    /// Nothing but weather and news has reached the model through Sandro.
+    pub fn saw_only_public(&self) -> bool {
+        !self.private
+            && !self.keros.suspicious()
+            && self.taint_sources.iter().all(|source| {
+                PUBLIC_TOOLS.iter().any(|tool| {
+                    source
+                        .strip_prefix(tool)
+                        .is_some_and(|rest| rest.starts_with('.'))
+                })
+            })
+    }
+
     pub fn taint(&mut self, source: &str) {
         self.tainted = true;
         if !self.taint_sources.iter().any(|s| s == source) {
@@ -135,6 +153,39 @@ pub fn level_from_annotations(annotations: &Map<String, Value>) -> Level {
     } else {
         Level::R2
     }
+}
+
+/// The one exception to "openWorldHint raises to R3" (permissions.md 4.1.2).
+///
+/// Returns the annotations to assess with, and whether to ask "once" only.
+/// Vilna's own weather sends a place name and reads a public forecast, so
+/// while the model has seen nothing of the person's it keeps the manifest's
+/// level: Sandro asks once and the person may allow it for good. After
+/// anything else, the place name could carry it out, so every call is asked
+/// (decision of 22.12.2026).
+pub fn weather_exception(
+    tool: &str,
+    annotations: Option<Map<String, Value>>,
+    session: &SessionState,
+    builtin: bool,
+) -> (Option<Map<String, Value>>, bool) {
+    let Some(mut a) = annotations else {
+        return (None, false);
+    };
+    let is = |a: &Map<String, Value>, key: &str| a.get(key) == Some(&Value::Bool(true));
+    if !builtin
+        || tool != WEATHER_TOOL
+        || !is(&a, "readOnlyHint")
+        || !is(&a, "openWorldHint")
+        || is(&a, "destructiveHint")
+    {
+        return (Some(a), false);
+    }
+    if session.saw_only_public() {
+        a.remove("openWorldHint");
+        return (Some(a), false);
+    }
+    (Some(a), true)
 }
 
 /// The program's commands this call runs, or `None` if Sandro cannot read them.

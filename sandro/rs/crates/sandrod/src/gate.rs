@@ -23,7 +23,9 @@ use std::time::Instant;
 
 use sandro_core::keros::{Finding, Report, model_text};
 use sandro_core::manifest::{Operation, Registry};
-use sandro_core::policy::{Assessment, Limits, Raise, SessionState, assess};
+use sandro_core::policy::{
+    Assessment, Limits, PUBLIC_TOOLS, Raise, SessionState, assess, weather_exception,
+};
 use sandro_core::request::{ActionRequest, normpath, parse_request};
 use sandro_core::risk::Level;
 use serde_json::{Map, Value, json};
@@ -960,6 +962,12 @@ impl Gate {
         } else {
             None
         };
+        let (annotations, once) = weather_exception(
+            &request.tool,
+            annotations,
+            session,
+            self.manifests.is_builtin(&request.tool),
+        );
         let roots = self.config.all_roots();
         let limits = Limits {
             allowed_roots: &roots,
@@ -1058,7 +1066,8 @@ impl Gate {
         }
         // R4 is asked every time: no permission covers it (permissions.md 5.1),
         // and neither does one a changed operation (once, shown in full).
-        let found = if level >= Level::R4 || changed.is_some() {
+        let once = once || changed.is_some(); // shown in full, never covered
+        let found = if level >= Level::R4 || once {
             None
         } else {
             self.grants
@@ -1070,7 +1079,7 @@ impl Gate {
             let msg = format!("permission {} ({})", g.id, g.duration.name());
             Outcome::new(id, true, a.level, "allowed", msg).with_snapshot(snapshot)
         } else {
-            self.ask(id, request, session, &a, &op, level, changed.is_some())?
+            self.ask(id, request, session, &a, &op, level, once)?
                 .with_snapshot(snapshot)
         };
         // What changes the whole computer: polkit decides too (permissions.md 9.2).
@@ -1312,6 +1321,9 @@ impl Gate {
                 ..outcome
             };
         };
+        if !PUBLIC_TOOLS.contains(&request.tool.as_str()) {
+            session.private = true; // even a failure's text may hold the person's data
+        }
         let pre = match (outcome.snapshot, &self.snapshots) {
             (true, Some(s)) => match s.before(&outcome.action_id) {
                 Ok(n) => Some(n),
@@ -3287,5 +3299,59 @@ pub(crate) mod tests {
             choices_for(Level::R2, false),
             vec![Answer::Once, Answer::Session]
         );
+    }
+
+    struct Weather;
+
+    impl Tools for Weather {
+        fn running(&self, tool: &str) -> bool {
+            tool == "org.vilna.mcp.weather" || tool == "org.vilna.mcp.files"
+        }
+        fn annotations(&self, tool: &str, _o: &str) -> Option<Map<String, Value>> {
+            (tool == "org.vilna.mcp.weather").then(|| {
+                let mut hints = Map::new();
+                hints.insert("readOnlyHint".into(), json!(true));
+                hints.insert("openWorldHint".into(), json!(true));
+                hints
+            })
+        }
+        fn execute(&self, _r: &ActionRequest) -> Result<Value, String> {
+            Ok(json!({"available": true, "text": "hello"}))
+        }
+    }
+
+    /// Decision 22.12.2026: one question for Vilna's weather, until the model
+    /// has seen something of the person's.
+    #[test]
+    fn the_weather_is_asked_once_and_every_time_after_a_read() {
+        let (mut g, docs) = gate("weather", Answer::Deny);
+        g.config.max_level = Level::R4;
+        g.tools = Box::new(Weather);
+        let asked = std::sync::Arc::new(Asked(Mutex::new(Vec::new()), Answer::Once));
+        g.confirmer = Box::new(std::sync::Arc::clone(&asked));
+        let mut session = Session {
+            state: SessionState::default(),
+            pending: Vec::new(),
+        };
+        let weather = json!({"tool": "org.vilna.mcp.weather", "operation": "weather_now",
+            "reason": "the person asked", "arguments": {"place": "Sagunto"}});
+        let weather = parse_request(&weather).expect("valid");
+        let out = g.handle(&weather, &mut session);
+        assert_eq!(out.level, Some(Level::R1), "{}", out.message);
+        let path = docs.join("a.txt");
+        let read = json!({"tool": "org.vilna.mcp.files", "operation": "read",
+            "reason": "the person asked",
+            "resources": [format!("file://{}", path.display())],
+            "arguments": {"path": path.display().to_string()}});
+        assert!(
+            g.handle(&parse_request(&read).expect("valid"), &mut session)
+                .allowed
+        );
+        let out = g.handle(&weather, &mut session);
+        assert_eq!(out.level, Some(Level::R4), "{}", out.message);
+        let questions = asked.0.lock().expect("asked");
+        let last = questions.last().expect("a question");
+        assert_eq!(last.choices, vec![Answer::Once]);
+        assert_eq!(last.content, Some(json!({"place": "Sagunto"})));
     }
 }
