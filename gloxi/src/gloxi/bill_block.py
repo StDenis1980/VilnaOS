@@ -147,8 +147,11 @@ def find(result: object) -> Bill | None:
     if not isinstance(result, dict) or result.get("format") not in DOCUMENT_FORMATS:
         return None
     text = result.get("text")
-    if not isinstance(text, str):
-        return None
+    return from_text(text) if isinstance(text, str) else None
+
+
+def from_text(text: str) -> Bill | None:
+    """The bill in a text, or None."""
     lines = [line.strip() for line in text.splitlines() if line.strip()]
     bill = Bill(_value(lines, _TOTAL, _MONEY), _value(lines, _DUE, _DATE))
     return bill if bill.total or bill.due else None

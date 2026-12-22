@@ -556,6 +556,9 @@ class Conversation:
         added = ""
         # Someone's letter or bill pasted under a start: the model only reads it.
         material = starters.carries_material(text)
+        # A pasted bill on the local model: the program picks the sum and the date (#786).
+        pasted = starters.pasted_bill(text) if route.target == "local" else None
+        bill = bill_block.from_text(pasted) if pasted else None
         if route.target == "local":
             # Reminders and help go only into this request: at the end, so the
             # cached start stays, and not into the history (which may go to
@@ -577,6 +580,10 @@ class Conversation:
                 # Every time: the quote pulls a later message into Spanish too.
                 quote_hint=self.language_hint == "inline",
             )
+            if pasted:
+                whole = bill is not None and bill.total and bill.due
+                added += "\n\n" + (starters.BILL_SHORT if whole else starters.BILL_AS_WRITTEN)
+                bill = bill if whole else None
         # A comparison of things in the world goes to the model with its own short system
         # prompt and no functions. A comparison of weather or news still needs them.
         general = bool(
@@ -630,7 +637,7 @@ class Conversation:
         search_results: object | None = None
         listed_sources: list[sources.Source] = []  # what news and search returned, numbered
         computed: list[calc_block.Computation] = []
-        bills: list[bill_block.Bill] = []
+        bills: list[bill_block.Bill] = [bill] if bill else []
         if tools and self.remember_refusals:
             # Earlier "no"s lapse or, when the person asks again, are lifted.
             self.refusals.begin(text, self.user_turn, ui_lang=self.ui_lang)
@@ -965,7 +972,9 @@ class Conversation:
             parts.append(told)
             yield told
         if bills:
-            told = bill_block.block(bills, mail_flow.language(text))
+            # The request above a pasted bill is in the interface language; the bill may not be.
+            said = (self.ui_lang if material else None) or mail_flow.language(text)
+            told = bill_block.block(bills, said)
             parts.append(told)
             yield told
         if general and not ran_any and "".join(parts).strip():

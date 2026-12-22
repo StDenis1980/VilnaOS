@@ -9,11 +9,13 @@ window shows; the window only draws it (styles: docs/design/style/vilna.css,
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 from gettext import gettext as _
 
+from gloxi import lang_hint
 from gloxi.i18n import N_
-from gloxi.starters import MATERIAL_STARTERS
+from gloxi.starters import offered
 
 # What Keros found, by rule id (sandro.keros and sandro-core keros.rs use the
 # same ids), as the person reads it. An unknown rule shows its English text.
@@ -131,5 +133,6 @@ STARTERS = (
 
 def starter_prompts() -> list[tuple[str, str | None]]:
     """(button, what goes to the input field); None: the button's words are sent."""
-    household = [(_(label), _(request)) for label, request in MATERIAL_STARTERS]
+    shown = offered(lang_hint.ui_language(os.environ))
+    household = [(_(label), _(request)) for label, request in shown]
     return household + [(_(s), None) for s in STARTERS]

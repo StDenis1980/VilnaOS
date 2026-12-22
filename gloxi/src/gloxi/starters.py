@@ -28,6 +28,39 @@ MATERIAL_STARTERS = (
 )
 
 
+_TRANSLATE, _BILL = MATERIAL_STARTERS[1], MATERIAL_STARTERS[2]
+
+# Interface languages in which the local model's translation is not fit to offer
+# (KLX, 22.12.2026, Qwen3 4B, into Ukrainian: "Dear sender", a lost meaning).
+NO_TRANSLATE_START = ("uk",)
+
+# For the model, under a pasted bill. KLX, 22.12.2026: left alone it multiplied
+# wrongly, blamed the bill for the difference and invented a late fee as charged.
+BILL_SHORT = (
+    "Gloxi itself shows the person the amount to pay and the due date under your answer. "
+    "So give no amounts, dates or calculations: say in at most three short sentences "
+    "only what this bill is for. Do not say that a late fee has already been charged."
+)
+BILL_AS_WRITTEN = (
+    "Copy every amount and date exactly as the bill writes it. Do not add, multiply or "
+    "check them, and do not say that a late fee has already been charged."
+)
+
+
+def offered(language: str | None) -> list[tuple[str, str]]:
+    """The household starts shown in this interface language."""
+    if language in NO_TRANSLATE_START:
+        return [s for s in MATERIAL_STARTERS if s != _TRANSLATE]
+    return list(MATERIAL_STARTERS)
+
+
+def pasted_bill(text: str) -> str | None:
+    """What is pasted under the bill request, or None for any other message."""
+    request = _(_BILL[1])
+    text = text.lstrip()
+    return text.removeprefix(request).strip() if text.startswith(request) else None
+
+
 def material_requests() -> list[str]:
     return [_(request) for _label, request in MATERIAL_STARTERS]
 
