@@ -114,9 +114,19 @@ SECRET_RES = (
     re.compile(r"\bAIza[0-9A-Za-z_-]{35}\b"),  # Google API key
     # In any case, after any run of spaces: the key alone is hidden.
     re.compile(r"(?<![\w-])(?i:bearer)[ \t]++(?P<value>[A-Za-z0-9._~+/-]{20,}=*)"),
+    re.compile(r"(?<![\w-])glpat-[A-Za-z0-9_-]{20,}"),  # GitLab personal token
+    # A JSON web token on its own: three parts, the first two of them JSON objects.
+    re.compile(r"(?<![\w-])eyJ[A-Za-z0-9_-]{8,}+\.eyJ[A-Za-z0-9_-]{4,}+\.[A-Za-z0-9_-]{8,}"),
+    # The password written inside an address, before the host name.
+    re.compile(r"(?<![A-Za-z0-9+.-])[A-Za-z][A-Za-z0-9+.-]*+://[^\s/:@]*+:(?P<value>[^\s/]+)@"),
 )
-PEM_BEGIN_RE = re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----")
-PEM_END_RE = re.compile(r"-----END [A-Z ]*PRIVATE KEY-----")
+# NAME=value in a shell or a .env file; the name says whether the value is secret.
+ENV_RE = re.compile(
+    r"(?<![A-Za-z0-9_])(?P<name>[A-Z][A-Z0-9_]*+)=[\"']?(?P<value>[^\s\"'$<][^\s\"']{5,})"
+)
+_ENV_SECRET_RE = re.compile(r"API_?KEY|SECRET|TOKEN|PASSWORD|PASSWD")
+PEM_BEGIN_RE = re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----")
+PEM_END_RE = re.compile(r"-----END [A-Z ]*PRIVATE KEY(?: BLOCK)?-----")
 
 # --- labelled fields: ``Label: value`` on one line ------------------------------
 
@@ -149,7 +159,7 @@ SECRET_LABEL_RE = _labelled(r"пароль|password|passwd|pin|PIN-код|api[ _
 # сусіда") are left alone, so the model can still talk about passwords.
 
 PASSWORD_WORD_RE = re.compile(
-    r"(?<!\w)(?:парол\w*|пін(?:-код\w*)?|pin(?:-код\w*|-code)?|password\w*|passwd|passphrase"
+    r"(?<!\w)(?:парол\w*|пін(?:-?код\w*)?|pin(?:-?код\w*|-code)?|password\w*|passwd|passphrase"
     r"|passcode|pwd|contraseñ\w*|clave|hasł\w*|hasl\w*|passwort\w*|kennwort\w*|mot de passe"
     r"|mots de passe|parol\w*|hesl\w*|slaptažod\w*|contrasenya\w*|contrasinal\w*|pasahitz\w*"
     r"|palavras?-passe|senha\w*)(?!\w)",
@@ -525,6 +535,9 @@ def _secrets(text: str) -> Iterator[Span]:
     for pattern in SECRET_RES:
         for m in pattern.finditer(text):
             yield m.span("value") if "value" in pattern.groupindex else m.span()
+    for m in ENV_RE.finditer(text):
+        if _ENV_SECRET_RE.search(m["name"]):
+            yield m.span("value")
     yield from _private_keys(text)
 
 

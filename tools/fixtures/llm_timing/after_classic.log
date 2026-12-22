@@ -1,0 +1,18 @@
+2026-12-22T09:10:01Z srv  params_from_args: starting synthetic llama-server fixture (after tuning)
+2026-12-22T09:10:02Z slot update_slots: id  0 | task 1 | n_past = 0, n_prompt_tokens = 800, n_prompt_tokens_processed = 800
+2026-12-22T09:10:04Z llama_perf_context_print:        load time =     820.00 ms
+2026-12-22T09:10:04Z llama_perf_context_print: prompt eval time =    1200.00 ms /   800 tokens (    1.50 ms per token,   666.67 tokens per second)
+2026-12-22T09:10:04Z llama_perf_context_print:        eval time =    2500.00 ms /    80 runs   (   31.25 ms per token,    32.00 tokens per second)
+2026-12-22T09:10:04Z llama_perf_context_print:       total time =    3700.00 ms /   880 tokens
+2026-12-22T09:10:11Z slot update_slots: id  0 | task 2 | n_past = 880, n_prompt_tokens = 1000, n_prompt_tokens_processed = 160
+2026-12-22T09:10:13Z llama_perf_context_print: prompt eval time =     240.00 ms /   160 tokens (    1.50 ms per token,   666.67 tokens per second)
+2026-12-22T09:10:13Z llama_perf_context_print:        eval time =    1875.00 ms /    60 runs   (   31.25 ms per token,    32.00 tokens per second)
+2026-12-22T09:10:13Z llama_perf_context_print:       total time =    2115.00 ms /   220 tokens
+2026-12-22T09:10:20Z slot update_slots: id  0 | task 3 | n_past = 1060, n_prompt_tokens = 1200, n_prompt_tokens_processed = 180
+2026-12-22T09:10:23Z llama_perf_context_print: prompt eval time =     270.00 ms /   180 tokens (    1.50 ms per token,   666.67 tokens per second)
+2026-12-22T09:10:23Z llama_perf_context_print:        eval time =    3125.00 ms /   100 runs   (   31.25 ms per token,    32.00 tokens per second)
+2026-12-22T09:10:23Z llama_perf_context_print:       total time =    3395.00 ms /   280 tokens
+2026-12-22T09:10:32Z slot update_slots: id  0 | task 4 | n_past = 1300, n_prompt_tokens = 1400, n_prompt_tokens_processed = 200
+2026-12-22T09:10:35Z llama_perf_context_print: prompt eval time =     300.00 ms /   200 tokens (    1.50 ms per token,   666.67 tokens per second)
+2026-12-22T09:10:35Z llama_perf_context_print:        eval time =    2250.00 ms /    72 runs   (   31.25 ms per token,    32.00 tokens per second)
+2026-12-22T09:10:35Z llama_perf_context_print:       total time =    2550.00 ms /   272 tokens

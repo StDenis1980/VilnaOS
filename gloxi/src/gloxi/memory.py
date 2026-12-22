@@ -127,6 +127,34 @@ _PREFIX_STEMS = (
     "plaît$",
 )
 
+# Those of the openers above that turn what follows into a request.
+_REQUEST_STEMS = (
+    "can$",
+    "could$",
+    "would$",
+    "можеш$",
+    "можете$",
+    "puedes$",
+    "puede$",
+    "mozesz$",
+    "możesz$",
+    "kannst$",
+    "kann$",
+    "peux$",
+    "pouvez$",
+    "puoi$",
+    "potete$",
+    "poti$",
+    "poteti$",
+    "muzes$",
+    "můžeš$",
+    "gali$",
+    "pots$",
+    "podes$",
+    "ahal$",
+)
+_OPENING_QUOTES = ('"', "«", "“", "„", "‘", "'")
+
 _SECRET_KINDS = None  # filled on first use, so tests can run without a delay
 
 
@@ -296,9 +324,14 @@ def parse_intent(text: str) -> Intent:
         return Intent("none")
     # Only the start is needed to tell a command from a long message.
     head = text[:MAX_INPUT_CHARS]
+    # A quotation reports what somebody said; it does not ask anything.
+    if head.lstrip().startswith(_OPENING_QUOTES):
+        return Intent("none")
     words = _words(head)
     prefixes = _PREFIX_STEMS
+    asked = False  # «could you …»: a request written as a question
     while words and any(_has(words[0], stem) for stem in prefixes):
+        asked = asked or any(_has(words[0], stem) for stem in _REQUEST_STEMS)
         words = words[1:]
     if not words:
         return Intent("none")
@@ -308,9 +341,13 @@ def parse_intent(text: str) -> Intent:
     remember_stems = _stems("remember", "stems")
     remember_phrases = tuple(_plain(p) for p in _stems("remember", "phrases"))
     if _starts_with_phrase(plain, remember_phrases) or _starts_with_stem(words, remember_stems):
-        fact = _payload_after(
-            plain, remember_phrases, remember_stems, _stems("remember", "connectors")
-        )
+        connectors = _stems("remember", "connectors")
+        if text.rstrip().endswith("?") and not (
+            asked and len(words) > 1 and any(_has(words[1], c) for c in connectors)
+        ):
+            # «Remember when we …?» is talk, not a request to store something.
+            return Intent("none")
+        fact = _payload_after(plain, remember_phrases, remember_stems, connectors)
         if len(text) > MAX_FACT_CHARS and len(fact) >= MAX_FACT_CHARS:
             # Keep a marker so remember() can refuse without holding the tail.
             return Intent("remember", fact[: MAX_FACT_CHARS + 1])
@@ -344,7 +381,9 @@ def _is_list_request(plain: str, words: list[str], original: str) -> bool:
     if has_memory and len(words) <= 6 and not _about_other_topic(plain, words):
         # "que" in "Recorda que …" is "that", not a question: the question word
         # has to be first, or the person has to have written a question mark.
-        return "?" in original or _starts_with_stem(words, ask)
+        # A lone «Пам'ятаєш?» or «Remember me?» asks nothing about the person.
+        talk = len(words) == 1 or _starts_with_stem(words, _stems("remember", "stems"))
+        return ("?" in original and not talk) or _starts_with_stem(words, ask)
     return False
 
 
@@ -420,13 +459,31 @@ def _fact_from_original(text: str, folded_payload: str) -> str:
     return _clean_fact(folded_payload)
 
 
+# The gateway hides a password that looks like one. A memory must also refuse a
+# password or seed phrase made of plain words, when the sentence says it is one:
+# «my password …», «мій пароль …», «the password is …».
+_SECRET_WORD = (
+    r"(?:парол\w*|пін(?:-?код\w*)?|password|passcode|passphrase|contraseña|hasło|hasla|passwort"
+    r"|kennwort|mot de passe|parola|heslo|slaptažodis|contrasenya|contrasinal|pasahitza|senha"
+    r"|palavra-passe|(?:seed|recovery|mnemonic)[ -]phrase|(?:сід|seed)[ -]?фраз\w*)"
+    r"(?!\w)(?![ -](?:manager|менеджер))"
+)
+_STATED_SECRET_RE = re.compile(
+    r"(?<!\w)(?:(?:my|our|мій|моя|наш[аі]?|mi|mon|ma|mein|meine|mój|moje|mio|mia|la mia|il mio"
+    r"|meu|mea|minha|můj|moje|mano|meva|nire)[ ]+(?:[\w-]+[ ]+)?" + _SECRET_WORD + r"[^?]*?[ ]+\S"
+    r"|" + _SECRET_WORD + r"(?:[ ]+[\w-]+){0,3}?[ ]*(?::|=|—|(?<!\w)(?:is|це|es|ist|est|è|je|este"
+    r"|yra|és|é|jest|to)(?!\w))[ ]*\S)",
+    re.IGNORECASE,
+)
+
+
 def secret_kind(text: str) -> str | None:
     """``'secret'``, ``'card'`` or ``'iban'`` if ``text`` must not be stored."""
     from privacy_gateway import Kind, detect
 
     found = detect(text, _kinds())
     if not found:
-        return None
+        return "secret" if _STATED_SECRET_RE.search(text) else None
     mapping = {Kind.SECRET: "secret", Kind.CARD: "card", Kind.IBAN: "iban"}
     for item in found:
         code = mapping.get(item.kind)
@@ -729,10 +786,10 @@ class Memory:
             "version": FORMAT_VERSION,
             "facts": [{"text": fact} for fact in facts],
         }
+        body = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+        blob = self._seal(body.encode("utf-8"))
         fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         try:
-            body = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
-            blob = self._seal(body.encode("utf-8"))
             with os.fdopen(fd, "wb") as handle:
                 handle.write(blob)
                 handle.flush()
