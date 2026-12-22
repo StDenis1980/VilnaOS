@@ -150,3 +150,30 @@ def test_a_call_that_was_refused_leaves_nothing_to_follow_up():
     state = State()
     secretary.note_outcome(state, _outcome("backup", "run_now", {}, status="denied"))
     assert detect(tools(), SIZE["en"], state) is None
+
+
+COPY = {
+    "uk": "Зроби копію Документів",
+    "en": "Make a copy of Documents",
+    "es": "Haz una copia de Documentos",
+    "pl": "Zrób kopię Dokumentów",
+    "lt": "Padaryk Dokumentų kopiją",
+}
+
+
+@pytest.mark.parametrize("lang", list(COPY))
+def test_a_copy_of_a_folder_starts_a_backup_and_the_size_question_follows(lang):
+    t = tools(run_now={}, status={"last_backup": {"ok": True, "bytes": 52_400_000}})
+    state = State()
+    run(t, COPY[lang], state=state)
+    assert ("backup_run_now", {}) in t.calls
+    state.next_turn()
+    answer, _ = run(t, SIZE[lang], state=state)
+    assert "52" in answer
+
+
+@pytest.mark.parametrize(
+    "text", ["Make a copy of Documents to the USB drive", "Copy the file report.txt", "Make a copy"]
+)
+def test_a_copy_to_somewhere_else_or_of_no_folder_is_not_a_backup(text):
+    assert detect(tools(run_now={}), text, State()) != "backup_copy"
