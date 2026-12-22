@@ -24,6 +24,7 @@ from gloxi import (
     mail_digest,
     mail_flow,
     morning_digest,
+    net_consent,
     net_live,
     recipes,
     refusals,
@@ -39,6 +40,7 @@ from gloxi import (
 )
 from gloxi.actionlog import ActionLog
 from gloxi.llm import Message, ModelError, ToolCall, ToolStarted
+from gloxi.net_permission import NetPermission
 from gloxi.router import Route, Router, Target
 from gloxi.tools import FileTools, ToolOutcome
 
@@ -276,12 +278,17 @@ class Conversation:
         ctx_size: int | None = None,
         answer_reserve: int | None = None,
         memory: memory_store.Memory | None = None,
+        session_permission: bool = False,
     ) -> None:
         self.router = router
         # What the person asked Gloxi to remember (ADR 0040); None when it is off.
         self.memory = memory
         self.live_data = live_data
         self.network_live_data = network_live_data
+        # [network] session_permission: in the "ask" mode, ask once before live data goes out.
+        self.permission = net_consent.person_permission() if session_permission else None
+        # The question waiting for a yes or a no: (scope, the message that needed it).
+        self._asking: tuple[str, str] | None = None
         # The kind of live data the last message asked for (live_data.py).
         self._live_kind: str | None = None
         self.help_mode = help_mode
@@ -339,6 +346,7 @@ class Conversation:
         self._last_language = None
         self.cloud_from = 0
         self.sent_to_cloud = False
+        self._asking = None  # a grant already given lasts until the service ends
         self.refusals.reset()
         self.router.new_conversation()
         if self.tools:
@@ -431,10 +439,53 @@ class Conversation:
             cancel()
         with self._model_lock:
             try:
-                yield from self._ask(text, route)
+                yield from self._consented(text, route)
             finally:
                 if self.on_status is not None:
                     self.on_status(None)
+
+    def _gate(self) -> NetPermission | None:
+        """The grant to check calls against, or None when nothing has to be asked."""
+        return self.permission if self.network_live_data == "ask" else None
+
+    def _question(self, scope: str, text: str) -> str:
+        """Ask for ``scope`` in the language of ``text``, and remember what waits for it."""
+        self._asking = (scope, text)
+        return net_consent.question(scope, self._language(text))
+
+    def _language(self, text: str) -> str | None:
+        return lang_hint.choose(helpdocs.guess_language(text), self.ui_lang)
+
+    def _consented(self, text: str, route: Route) -> Iterator[str]:
+        """``_ask``, with the yes or no to an internet question read first."""
+        asking, self._asking = self._asking, None
+        if self.tools is not None:
+            self.tools.permission = self._gate()
+            self.tools.permission_wanted = None
+        if asking is not None and self.permission is not None:
+            scope, first = asking
+            answer = net_consent.reply(text)
+            if answer is True:
+                self.permission.grant(scope)
+                text = first  # now answer what was asked
+                route = self.route(text, force=route.target)
+            elif answer is False:
+                told = net_consent.refused(self._language(first))
+                self.history.append({"role": "user", "content": text})
+                self.history.append({"role": "assistant", "content": told})
+                yield told
+                return
+        said: list[str] = []
+        for piece in self._ask(text, route):
+            said.append(piece)
+            yield piece
+        # The model, or a fixed flow, called a live-data function on words not foreseen.
+        wanted = self.tools.permission_wanted if self.tools is not None else None
+        if wanted and self._asking is None:
+            told = "\n\n" + self._question(wanted, text)
+            if self.history and self.history[-1]["role"] == "assistant":
+                self.history[-1]["content"] += told
+            yield told
 
     def _ask(self, text: str, route: Route) -> Iterator[str]:
         self.last_route = route
@@ -543,6 +594,20 @@ class Conversation:
                     told = net_live.disabled_says(said)
                 else:
                     told = live_data.says(wanted, said)
+                self.history.append(pending)
+                self.history.append({"role": "assistant", "content": told})
+                yield told
+                return
+        gate = self._gate() if tools else None
+        if gate is not None:
+            wanted = live_data.kind(text)
+            scope = wanted if wanted in (live_data.WEATHER, live_data.NEWS) else None
+            if (
+                scope
+                and live_data.covered(scope, net_live.definition_names(self._visible_tools(text)))
+                and not gate.allowed(scope)
+            ):
+                told = self._question(scope, text)
                 self.history.append(pending)
                 self.history.append({"role": "assistant", "content": told})
                 yield told

@@ -577,6 +577,7 @@ def build_controller(view: EventView, owner_uid: int | None = None):
         action_log=settings.tools_action_log,
         live_data=settings.chat_live_data,
         network_live_data=settings.network_live_data,
+        session_permission=settings.network_session_permission,
         ui_lang=lang_hint.ui_language(os.environ),
     )
     controller = ChatController(

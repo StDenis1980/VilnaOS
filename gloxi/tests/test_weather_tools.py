@@ -130,16 +130,15 @@ def _offered(text: str) -> set[str]:
 
 
 @needs_wiring
-def test_the_flag_is_off_by_default():
+def test_the_flag_is_on_by_default():
     from gloxi.config import Settings, load_settings
     from gloxi.tools import weather_enabled
 
     isolated = {"XDG_CONFIG_HOME": "/no/such-d124-gloxi-config"}
-    assert weather_enabled(isolated) is False
+    assert weather_enabled(isolated) is True
     empty = load_settings(Path("/no/such/gloxi-config.toml"), env=isolated)
-    assert empty.tools_weather is False
-    # The dataclass default, if someone builds Settings by hand, stays off.
-    assert Settings.__dataclass_fields__["tools_weather"].default is False
+    assert empty.tools_weather is True
+    assert Settings.__dataclass_fields__["tools_weather"].default is True
 
 
 @needs_wiring
@@ -148,7 +147,8 @@ def test_environment_turns_the_flag_on_and_off(monkeypatch, tmp_path):
     from gloxi.tools import weather_enabled
 
     monkeypatch.delenv("GLOXI_WEATHER", raising=False)
-    assert weather_enabled() is False
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "no-config"))
+    assert weather_enabled() is True
     monkeypatch.setenv("GLOXI_WEATHER", "1")
     assert weather_enabled() is True
     monkeypatch.setenv("GLOXI_WEATHER", "off")
@@ -162,7 +162,7 @@ def test_environment_turns_the_flag_on_and_off(monkeypatch, tmp_path):
 
 @needs_wiring
 def test_with_the_flag_off_weather_is_not_offered(monkeypatch):
-    monkeypatch.delenv("GLOXI_WEATHER", raising=False)
+    monkeypatch.setenv("GLOXI_WEATHER", "off")
     names = _offered(NOW["en"])
     assert "weather_now" not in names
     assert "weather_forecast" not in names

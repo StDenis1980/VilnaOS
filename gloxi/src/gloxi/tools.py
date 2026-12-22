@@ -40,8 +40,9 @@ from pathlib import Path
 from typing import Any, Protocol
 from urllib.parse import quote
 
-from gloxi import compact
+from gloxi import compact, net_consent
 from gloxi.actionlog import ActionLog
+from gloxi.net_permission import NetPermission
 
 FILES_TOOL = "org.vilna.mcp.files"
 # A folder the documents portal gave a sandbox (/run/flatpak/doc or /run/user/<uid>/doc).
@@ -365,6 +366,10 @@ class FileTools:
         self._client: SandroLike | None = None
         # [tools] action_log: what went through and changed something (gloxi.actionlog).
         self.actions: ActionLog | None = None
+        # The once-per-session grant for live data (net_consent), set by the conversation
+        # in the "ask" mode; the scope a call without it wanted.
+        self.permission: NetPermission | None = None
+        self.permission_wanted: str | None = None
         # Set once a connection that may carry taint is lost; cleared by reset().
         self._lost = False
         # The operations Sandro lists for this connection (sandro.tools).
@@ -776,6 +781,15 @@ class FileTools:
 
     # -- calling --------------------------------------------------------------
 
+    @staticmethod
+    def _live_scope(program: ProgramOperation) -> str | None:
+        """What a session grant must cover before this program function runs."""
+        if program.tool == WEATHER_TOOL:
+            return "weather"
+        if program.tool == NEWS_TOOL:
+            return "news"
+        return "web" if program.name == "web_search" else None
+
     def call(self, name: str, raw_arguments: str, *, user_turn: int) -> ToolOutcome:
         if self.own:
             from gloxi.own import call_outcome, is_own
@@ -786,6 +800,10 @@ class FileTools:
         # asked, the model was given no program functions.
         program = self._programs.get(name)
         if program is not None:
+            scope = self._live_scope(program)
+            if scope and self.permission is not None and not self.permission.allowed(scope):
+                self.permission_wanted = scope
+                return replace(self.not_run(name, net_consent.NOT_ALLOWED), label=program.label)
             outcome = self._call_program(program, raw_arguments, user_turn)
             return replace(outcome, label=program.label)
         op_name = name.removeprefix("files_")
@@ -1665,11 +1683,11 @@ WEATHER_FLAG_ENV = "GLOXI_WEATHER"
 
 
 def weather_enabled(env: Mapping[str, str] | None = None) -> bool:
-    """Whether Gloxi offers the weather program (off by default).
+    """Whether Gloxi offers the weather program (on by default).
 
     ``GLOXI_WEATHER`` wins when it is set (``1`` / ``true`` / ``yes`` / ``on``);
-    otherwise ``[tools] weather`` in the config file, which is false if missing
-    or unreadable.
+    otherwise ``[tools] weather`` in the config file, which is true if missing;
+    a file that cannot be read turns it off.
     """
     env = os.environ if env is None else env
     if WEATHER_FLAG_ENV in env:
@@ -1679,7 +1697,7 @@ def weather_enabled(env: Mapping[str, str] | None = None) -> bool:
 
         path = config_path(env)
         if not path.is_file():
-            return False
+            return True
         return load_settings(path, env).tools_weather
     except Exception:
         return False
