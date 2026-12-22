@@ -227,7 +227,7 @@ create_event = [
   "engad", "crea", "apunt", "pon$", "poner", "meter$", "mete$", "metes$", "anota", "rexistr", "inclue$", "program",
   "gehitu", "gehitz", "gehi$", "sortu", "sortz", "sartu", "sartz", "jarri", "jartz",
   "markatu", "markatz", "programatu", "antolatu",
-  "adiciona", "acrescent", "cria", "marca", "agend", "anota", "poe$",
+  "adicion", "acrescent", "cria", "marca", "marqu", "agend", "anota", "poe$",
 ]
 update_event = [
   "змін", "перенес", "пересун",

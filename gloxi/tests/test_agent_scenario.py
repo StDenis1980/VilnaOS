@@ -628,7 +628,7 @@ def test_a_correct_model_passes_the_other_straightforward_cases():
     ]
     for case_id, lang, turns, answer in pairs:
         case = CASES[case_id]
-        programs = listed(only={case.tool}) if case.wants_tool else listed()
+        programs = listed()  # all programs, as in Gloxi: the picker must offer the function
         server = ScriptedLlamaServer(turns, answer) if turns else ScriptedLlamaServer(answer)
         result = run_one(client(server), case, lang, programs)
         assert result.passed, (case_id, result.failed, result.error)

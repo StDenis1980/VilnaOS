@@ -1,0 +1,7 @@
+               Local time: Tue 2026-12-22 14:30:00 CET
+           Universal time: Tue 2026-12-22 13:30:00 UTC
+                 RTC time: Tue 2026-12-22 13:30:00
+                Time zone: Europe/Madrid (CET, +0100)
+System clock synchronized: yes
+              NTP service: active
+          RTC in local TZ: no

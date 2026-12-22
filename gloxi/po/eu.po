@@ -1721,6 +1721,30 @@ msgstr "Programa hau Gloxiren ezarpenetan aktibatu duzu"
 msgid "Note: the cloud model changed some masked values, so they could not be put back. Check the answer before you use it."
 msgstr "Kontuz: hodeiko ereduak maskaratutako balio batzuk aldatu ditu, beraz ezin izan dira berrezarri. Berrikusi erantzuna erabili aurretik."
 
+#: src/gloxi/sources.py
+msgid "I am not allowed to use the internet for this, so I did not search."
+msgstr "Ez dut baimenik horretarako internet erabiltzeko, beraz ez dut bilatu."
+
+#: src/gloxi/sources.py
+msgid "I could not search: the source did not answer."
+msgstr "Ezin izan dut bilatu: iturriak ez du erantzun."
+
+#: src/gloxi/sources.py
+msgid "I searched and found nothing about this."
+msgstr "Bilatu dut eta ez dut ezer aurkitu honi buruz."
+
+#: src/gloxi/sources.py
+msgid "Sources:"
+msgstr "Iturriak:"
+
+#: src/gloxi/sources.py
+msgid "There is no network connection, so I could not search."
+msgstr "Ez dago sareko konexiorik, beraz ezin izan dut bilatu."
+
+#: src/gloxi/sources.py
+msgid "date unknown"
+msgstr "data ezezaguna"
+
 #: src/gloxi/tidy_flow.py
 #, python-brace-format
 msgid "Done: {n} files are in folders by kind. Nothing was deleted or overwritten, and you can undo this from the list of actions."

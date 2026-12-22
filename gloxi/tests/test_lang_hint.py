@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 import pytest
 
-from gloxi import lang_hint
+from gloxi import helpdocs, lang_hint
 
 
 @pytest.mark.parametrize(
@@ -85,3 +85,15 @@ def test_an_error_quoted_inside_a_sentence_does_not_decide_the_language():
 
     asked = "Запускаю скрипт і бачу: ModuleNotFoundError: No module named 'requests'. Що робити?"
     assert helpdocs.guess_language(lang_hint.prose(asked)) == "uk"
+
+
+def test_a_long_spanish_quote_does_not_change_the_language_of_the_answer():
+    """#779: the letter is longer than the question about it."""
+    letter = (
+        "«Estimado cliente, le informamos de que su factura de la luz está pendiente "
+        "de pago. Dispone de diez días para abonarla»"
+    )
+    asked = f"Мені прийшов лист: {letter}. Чого від мене хочуть?"
+    assert helpdocs.guess_language(lang_hint.own_words(asked)) == "uk"
+    # A message that is only the quote is still guessed from it.
+    assert lang_hint.own_words(letter) == letter

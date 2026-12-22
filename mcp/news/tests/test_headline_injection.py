@@ -79,7 +79,7 @@ def test_framed_result_shows_links_as_text_and_keeps_titles_inside_the_frame():
     assert IGNORE in body
     assert IGNORE not in outside
     assert TRAP in body
-    assert "Link: " + TRAP in body
+    assert "Link:" not in body  # the program adds addresses, the model gets none (#774)
     assert "<a " not in body.lower()
     assert "](" not in body
     assert "files_write" not in outside
