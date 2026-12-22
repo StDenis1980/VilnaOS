@@ -1404,7 +1404,12 @@ class Geocoder:
         hint = country_code(country) if country else None
         hint = hint or query_country
         search_name = name if hint and name else query
-        return self._search(search_name, language=language or self.lang, country=hint)
+        wanted = language or self.lang
+        # Open-Meteo matches a name in the asked language only: "Мадрид" and "Валенсія"
+        # are not found in "en" (KLX, 22.12.2026).
+        if not wanted and re.search("[а-яіїєґ]", search_name, re.IGNORECASE):
+            wanted = "uk"
+        return self._search(search_name, language=wanted, country=hint)
 
     def _from_settings(self) -> GeocodeResult:
         stored = None

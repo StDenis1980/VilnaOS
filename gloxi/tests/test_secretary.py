@@ -737,3 +737,14 @@ def test_the_place_the_model_dropped_a_letter_of_is_taken_from_the_message(place
 )
 def test_tomorrow_is_read_by_the_program(text, ahead):
     assert secretary._days_ahead(text) == ahead
+
+
+@pytest.mark.parametrize(
+    ("place", "expected"), [("Валенсії", "Валенсія"), ("Чернівці", "Чернівці")]
+)
+def test_a_place_left_in_the_genitive_is_put_back(place, expected):
+    assert secretary._nominative(place) == expected
+
+
+def test_every_language_says_a_refusal_of_sandro():
+    assert set(secretary.WEATHER_DENIED) == set(secretary.SAY)

@@ -1012,3 +1012,17 @@ def test_every_language_has_my_place_phrases():
     for language in LANGUAGES:
         assert MY_PLACE_PHRASES[language], language
         assert all(len(p) >= 2 for p in MY_PLACE_PHRASES[language])
+
+
+def test_a_cyrillic_name_is_asked_for_in_ukrainian_when_no_language_is_given():
+    asked = []
+
+    class Spy:
+        def get(self, url, *, timeout, max_bytes):
+            asked.append(url_query_lang(url))
+            raise TransportError("no_network", "test")
+
+    search = Geocoder(Spy(), enabled=True)
+    search.lookup("Валенсія")
+    search.lookup("Valencia")
+    assert asked[0] == "uk" and asked[-1] == "en"

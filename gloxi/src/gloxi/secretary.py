@@ -1487,7 +1487,7 @@ class Secretary:
         days = answer.get("days") if answer else 0
         days = days if isinstance(days, int) and not isinstance(days, bool) else 0
         days = max(0, min(days, 7))
-        place = _as_written(place, text)
+        place = _nominative(_as_written(place, text))
         # "Tomorrow" is read here: the model asked for one day, which is today (KLX 22.12.2026).
         ahead = _days_ahead(text) if days <= 2 else 0
         if ahead:
@@ -1497,6 +1497,10 @@ class Secretary:
         else:
             outcome = self._call(WEATHER_TOOL, "weather_forecast", {"place": place, "days": days})
         result = outcome.result if isinstance(outcome.result, dict) else {}
+        if outcome.status == "denied":
+            why = MailFlow._why_not(mail_flow.SAY[self.lang], outcome)
+            yield " ".join(filter(None, (WEATHER_DENIED[self.lang], why)))
+            return
         if outcome.status != "done" or not result.get("available"):
             yield (
                 self._not_done(say, outcome, "weather_none")
@@ -1887,6 +1891,34 @@ def _as_written(place: str, text: str) -> str:
         if all(letter in rest for letter in name):
             return word[0].upper() + word[1:]
     return place
+
+
+def _nominative(place: str) -> str:
+    """Turn "Валенсії" into "Валенсія": the model keeps the case of the message (KLX, 22.12.2026).
+
+    Only this ending: no Ukrainian place name is called "…ії", while "…і" may be its own.
+    """
+    return place[:-2] + "ія" if place.endswith("ії") else place
+
+
+# Sandro refused the call: not "the place is unknown" (KLX, 22.12.2026).
+WEATHER_DENIED = {
+    "uk": "Sandro не дозволив запит про погоду, тож нічого не надіслано.",
+    "en": "Sandro did not allow the weather request, so nothing was sent.",
+    "es": "Sandro no ha permitido la consulta del tiempo, así que no se ha enviado nada.",
+    "pl": "Sandro nie zezwolił na zapytanie o pogodę, więc nic nie zostało wysłane.",
+    "de": "Sandro hat die Wetterabfrage nicht erlaubt, es wurde also nichts gesendet.",
+    "fr": "Sandro n'a pas autorisé la demande météo : rien n'a été envoyé.",
+    "it": "Sandro non ha consentito la richiesta del meteo, quindi non è stato inviato nulla.",
+    "ro": "Sandro nu a permis cererea despre vreme, deci nu s-a trimis nimic.",
+    "cs": "Sandro dotaz na počasí nepovolil, takže se nic neodeslalo.",
+    "lt": "Sandro neleido orų užklausos, todėl niekas neišsiųsta.",
+    "ca": "Sandro no ha permès la consulta del temps, així que no s'ha enviat res.",
+    "ca@valencia": "Sandro no ha permés la consulta del temps, així que no s'ha enviat res.",
+    "gl": "Sandro non permitiu a consulta do tempo, así que non se enviou nada.",
+    "eu": "Sandrok ez du eguraldiaren eskaera onartu, beraz ez da ezer bidali.",
+    "pt": "O Sandro não permitiu o pedido do tempo, por isso nada foi enviado.",
+}
 
 
 def _deg(value: Any) -> str:
