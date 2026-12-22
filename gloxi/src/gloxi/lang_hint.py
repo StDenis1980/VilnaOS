@@ -10,13 +10,14 @@ and the history stays as the person wrote it.
 
 On by default (measured 7.12): ``[chat] language_hint = "off"`` turns it off. It
 goes into the first message of a conversation only (``chat.Conversation``), and
-never for the languages of ``NOT_REMINDED``.
+never for the languages of ``NOT_REMINDED``. Those get their own reminder,
+``quote_hint``, only next to a Spanish quote.
 """
 
 from __future__ import annotations
 
 import re
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 
 # Gloxi's 15 languages (ADR 0009) by the English name the model knows best.
 LANGUAGE_NAMES: dict[str, str] = {
@@ -152,6 +153,26 @@ def choose(guessed: str | None, ui_lang: str | None) -> str | None:
         if guessed in group and ui_base in group:
             return ui_lang
     return guessed
+
+
+# Next to a Spanish quote Qwen3 4B answered a Catalan question in Spanish (#779:
+# 4 of 6 right, Valencian 2 of 6). Written in Catalan, unlike ``hint``.
+_QUOTE_HINTS = {
+    "ca": "(Respon en català, no en castellà.)",
+    "ca@valencia": "(Respon en valencià, no en castellà.)",
+}
+
+
+def quote_hint(text: str, lang: str | None, guess: Callable[[str], str | None]) -> str | None:
+    """The reminder for a Catalan or Valencian message that quotes Spanish.
+
+    ``lang`` is the language to answer in; ``guess`` names a quoted passage's.
+    """
+    reminder = _QUOTE_HINTS.get(lang or "")
+    if reminder is None:
+        return None
+    quoted = (found.group(0) for found in QUOTED.finditer(prose(text)))
+    return reminder if any(guess(part) == "es" for part in quoted) else None
 
 
 def hint(lang: str | None) -> str | None:
