@@ -14,6 +14,7 @@ from gettext import gettext as _
 from gloxi import (
     actions_flow,
     calc_block,
+    calc_dates,
     calc_words,
     chat_budget,
     help_inject,
@@ -449,6 +450,7 @@ class Conversation:
             # A message that is only a sum: the program answers, the model is not asked.
             lang = mail_flow.language(text)
             quick = calc_block.quick_answer(text, lang) or calc_words.quick_answer(text, lang)
+            quick = quick or calc_dates.from_today(text, self.today(), lang)
             if quick is not None:
                 self.history.append({"role": "user", "content": text})
                 self.history.append({"role": "assistant", "content": quick})

@@ -40,6 +40,7 @@ from gloxi.gui.cards import card_view, starter_prompts  # noqa: E402
 from gloxi.gui.chime import Chime  # noqa: E402
 from gloxi.gui.controller import ChatController, ModelSetup  # noqa: E402
 from gloxi.gui.input import MessageInput  # noqa: E402
+from gloxi.gui.model_banner import ModelBanner  # noqa: E402
 from gloxi.gui.panel import OwlState, OwlStates, PanelPrefs  # noqa: E402
 from gloxi.gui.quiet import person_is_busy  # noqa: E402
 from gloxi.gui.remote import RemoteController, ServiceError  # noqa: E402
@@ -316,6 +317,7 @@ class ChatWindow(Adw.ApplicationWindow):
         # The bundled model: download progress and start-up (ModelSetup).
         self.model_banner = Adw.Banner(revealed=False)
         self.model_banner.connect("button-clicked", self._on_cancel_download)
+        self.banner_line = ModelBanner(self.model_banner)
         self.model_setup: ModelSetup | None = None
         self.voice_banner = Adw.Banner(revealed=False)
         self.voice_banner.connect(
@@ -1207,35 +1209,23 @@ class ChatWindow(Adw.ApplicationWindow):
 
     @_idle
     def show_model_progress(self, text: str, fraction: float | None) -> None:
-        self.model_banner.set_title(text)
         # Only a download can be cancelled; starting takes seconds.
-        self.model_banner.set_button_label(_("Cancel") if fraction is not None else None)
-        self.model_banner.set_revealed(True)
+        self.banner_line.progress(text, _("Cancel") if fraction is not None else None)
 
     @_idle
     def hide_model_progress(self) -> None:
-        self.model_banner.set_revealed(False)
+        self.banner_line.hide_progress()
 
     @_idle
     def show_warming(self, on: bool) -> None:
         """The long first reading of the prompt: the owl says why the answer waits (#410)."""
-        if on:
-            self.model_banner.set_title(_("The owl is waking up… about half a minute more"))
-            self.model_banner.set_button_label(None)
-        self.model_banner.set_revealed(on)
+        text = _("The owl is waking up… about half a minute more") if on else None
+        self.banner_line.warming(text)
 
     @_idle
     def show_status(self, text: str | None) -> None:
         """What the model is doing before its answer starts, in the banner, never in the answer."""
-        if text is not None:
-            self.model_banner.set_title(text)
-            self.model_banner.set_button_label(None)
-            self.model_banner.set_revealed(True)
-            self._status_shown = True
-        elif getattr(self, "_status_shown", False):
-            # Only the line this method put up: a model download keeps its banner.
-            self._status_shown = False
-            self.model_banner.set_revealed(False)
+        self.banner_line.status(text)
 
     # -- ChatView -----------------------------------------------------------
 
