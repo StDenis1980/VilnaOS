@@ -389,6 +389,13 @@ jobs:
       - name: The packaged Vilna help index matches the documents
         run: uv run python ../tools/build_help_index.py --check
       - run: uv run pytest
+      # The window needs PyGObject, which uv's Python has not: the system one runs it.
+      - name: What the chat window tells a screen reader (#775)
+        if: matrix.python == '3.13'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends \
+            dbus-daemon xvfb at-spi2-core python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 python3-httpx python3-pytest
+          PYTHONPATH=src:../privacy-gateway/src /usr/bin/python3 -m pytest -v -rs tests/test_a11y_window.py
 
   sandro:
     runs-on: ubuntu-latest
