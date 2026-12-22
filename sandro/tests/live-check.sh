@@ -30,7 +30,7 @@ if [ -n "${pid:-}" ] && [ "$pid" != 0 ]; then
 	label=$(cat /proc/"$pid"/attr/current 2>/dev/null | tr -d "\0" || true)
 	note "SELinux label of the agent: ${label:-none}"
 	if semodule -l 2>/dev/null | grep -q '^sandro\b'; then
-		case "$label" in *:sandro_agent_t:*) ok "the agent runs in the domain sandro_agent_t" ;; *) bad "sandro-selinux is loaded but the agent is not in sandro_agent_t (ls -Z /usr/bin/sandro-agent; restorecon -v it; sandrod now refuses its registration)" ;; esac
+		case "$label" in *:sandro_agent_t:*) ok "the agent runs in the domain sandro_agent_t" ;; *) note "sandro-selinux is loaded but the agent is not in sandro_agent_t (ls -Z /usr/bin/sandro-agent; restorecon -v it; sandrod does not require it yet)" ;; esac
 	else
 		note "module sandro not listed by semodule (as the person; try sudo semodule -l): the label check is off"
 	fi

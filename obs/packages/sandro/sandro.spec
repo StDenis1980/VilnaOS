@@ -220,6 +220,8 @@ done
 # a command line without -I, system.rs cmdline_is_agent). The shebang, not the
 # unit, so the file itself is the entry point of Sandro's SELinux domain.
 sed -i '1s|^#!.*|#!%{_bindir}/python3 -I|' %{buildroot}%{_bindir}/sandro-agent
+# The build fails, not the person's session, if the line did not take.
+head -n 1 %{buildroot}%{_bindir}/sandro-agent | grep -qx '#!%{_bindir}/python3 -I'
 %python_expand %fdupes %{buildroot}%{$python_sitelib}
 
 %check
@@ -255,6 +257,9 @@ cargo test --manifest-path rs/Cargo.toml --release --offline --locked
 if [ -x %{_sbindir}/restorecon ]; then
   %{_sbindir}/restorecon %{_bindir}/sandro-agent 2>/dev/null || :
 fi
+# Only when the module is loaded: otherwise the label would name a type that
+# the policy does not know.
+if %{_sbindir}/semodule -l 2>/dev/null | grep -qx sandro; then
 python3 - <<'PY' || :
 import os
 path, label = "/usr/bin/sandro-agent", b"system_u:object_r:sandro_agent_exec_t:s0\0"
@@ -268,6 +273,7 @@ try:
 except OSError:
     pass
 PY
+fi
 
 %postun selinux
 if [ $1 -eq 0 ]; then

@@ -3,8 +3,8 @@ Sun Dec 20 22:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github
 
 - The session agent is a separate identity: sandro-agent starts with
   python -I, and where the sandro-selinux module is loaded it runs in its
-  own domain sandro_agent_t, which sandrod requires before it lets the
-  agent register (VilnaOS #598).
+  own domain sandro_agent_t; sandrod will require it once that is seen to
+  work on a real system (VilnaOS #598).
 
 -------------------------------------------------------------------
 Wed Dec 16 13:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>

@@ -571,8 +571,8 @@ fn agent(stream: UnixStream, person: &Person, system: &System) {
 }
 
 /// Is this process in the person's `sandro-agent.service` user unit, running
-/// Sandro's own program in isolated mode, and (where SELinux knows Sandro's
-/// agent domain) labelled as the agent? The control group is systemd's record
+/// Sandro's own program in isolated mode, and (once REQUIRE_AGENT_LABEL is on,
+/// where SELinux knows Sandro's agent domain) labelled as the agent? The control group is systemd's record
 /// and the command line is the program's own word; both are names, so the
 /// label is the stronger part: only running the packaged file gives it
 /// (selinux/sandro.cil, ADR 0038).
@@ -590,11 +590,21 @@ fn in_agent_unit(pid: i32) -> bool {
 /// The SELinux type of the session agent's process (selinux/sandro.cil).
 const AGENT_TYPE: &str = "sandro_agent_t";
 
+/// Whether the label is part of the rule yet. Off until the domain transition
+/// has been seen to work on a real system with the package from OBS (#598): a
+/// label that does not arrive would leave the person with no Sandro windows.
+const REQUIRE_AGENT_LABEL: bool = false;
+
+/// Is the label asked for and does the running policy know the agent type?
+fn label_required() -> bool {
+    REQUIRE_AGENT_LABEL && policy_knows_agent_type()
+}
+
 /// Does the running policy know the agent type? SELinux must be on, and the
 /// kernel must accept a context with that type (`/sys/fs/selinux/context`
 /// answers the way `security_check_context` does). Without the `sandro-selinux`
 /// module, or without SELinux, the control group and command line decide alone.
-fn label_required() -> bool {
+fn policy_knows_agent_type() -> bool {
     use std::io::{Read, Write};
     if !Path::new("/sys/fs/selinux/enforce").exists() {
         return false;
