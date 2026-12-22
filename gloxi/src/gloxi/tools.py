@@ -385,6 +385,10 @@ class FileTools:
         self._previous = ""
         # The message the bm25 set was last settled for (``programs``).
         self._settled_for: str | None = None
+        # Program functions the model called since the last message settled, and
+        # those of the last message that called any (kept in the set, ``programs``).
+        self._called: list[str] = []
+        self._recent: list[str] = []
         # stems: built-in _scores; bm25: gloxi.toolpick. Default is stems.
         self.picker = picker
         # calculate and date_math, and recipe hints: off until turned on
@@ -461,6 +465,8 @@ class FileTools:
         self._chosen, self._asked = [], {}
         self._previous = ""
         self._settled_for = None
+        self._called = []
+        self._recent = []
         self._mail = _MailSeen()
         return self._offer
 
@@ -635,6 +641,10 @@ class FileTools:
             # 835 of 840, as before), and later steps for the same text leave it.
             if query and query == self._settled_for:
                 return [ops[name] for name in self._chosen]
+            if query and self._called:
+                self._recent, self._called = self._called, []
+            # At most half of the places: the rest stays open to what the message asks.
+            keep = tuple(self._recent[-max(1, MAX_PROGRAM_FUNCTIONS // 2) :]) if query else ()
             for _ in range(2 if query else 1):
                 chosen, asked, queries, previous = apply(
                     ops,
@@ -643,6 +653,7 @@ class FileTools:
                     asked=self._asked,
                     queries=self._queries,
                     previous=self._previous,
+                    keep=keep,
                 )
                 self._chosen = chosen
                 self._asked = asked
@@ -790,6 +801,9 @@ class FileTools:
         # asked, the model was given no program functions.
         program = self._programs.get(name)
         if program is not None:
+            if name in self._called:
+                self._called.remove(name)
+            self._called.append(name)
             outcome = self._call_program(program, raw_arguments, user_turn)
             return replace(outcome, label=program.label)
         op_name = name.removeprefix("files_")
@@ -1037,6 +1051,8 @@ class FileTools:
         self._chosen, self._asked = [], {}
         self._previous = ""
         self._settled_for = None
+        self._called = []
+        self._recent = []
         self._heard_text = ""
 
     def close(self) -> None:
