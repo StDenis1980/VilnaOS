@@ -1712,6 +1712,30 @@ msgstr ""
 msgid "Note: the cloud model changed some masked values, so they could not be put back. Check the answer before you use it."
 msgstr ""
 
+#: src/gloxi/sources.py
+msgid "I am not allowed to use the internet for this, so I did not search."
+msgstr ""
+
+#: src/gloxi/sources.py
+msgid "I could not search: the source did not answer."
+msgstr ""
+
+#: src/gloxi/sources.py
+msgid "I searched and found nothing about this."
+msgstr ""
+
+#: src/gloxi/sources.py
+msgid "Sources:"
+msgstr ""
+
+#: src/gloxi/sources.py
+msgid "There is no network connection, so I could not search."
+msgstr ""
+
+#: src/gloxi/sources.py
+msgid "date unknown"
+msgstr ""
+
 #: src/gloxi/starters.py
 msgid "Explain this bill"
 msgstr ""

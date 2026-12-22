@@ -40,13 +40,16 @@ from gloxi import (
     mail_flow,
     morning_digest,
     recipes,
+    saved_place,
     secretary_quick,
     secretary_settings,
     secretary_toggles,
 )
+from gloxi import sources as source_list
 from gloxi.llm import Message, ModelError, ModelUnavailable
 from gloxi.mail_flow import MailFlow
 from gloxi.recipes import function_for
+from gloxi.request_guard import request_part
 from gloxi.tools import (
     CALENDAR_TOOL,
     FILES_TOOL,
@@ -441,7 +444,15 @@ def detect(tools: FileTools, text: str, state: State | None = None) -> str | Non
         tools, NEWS_TOOL, "news_sources", "news_headlines"
     ):
         return "news"
-    follow = _toggles(tools, text, folded, state) or _settings_follow(tools, folded, state)
+    asked = request_part(text)
+    follow = _toggles(tools, text, folded, state)
+    if not follow:
+        follow = _settings_follow(tools, folded, state)
+        # A change needs a request: "don't switch to dark" is not one.
+        if follow in ("theme", "backup_copy", "settings_undo") and (
+            _settings_follow(tools, _folded_words(asked), state) != follow
+        ):
+            follow = None
     if follow:
         return follow
     if _backup_words(folded) and _available(tools, BACKUP_TOOL, "status"):
@@ -454,7 +465,7 @@ def detect(tools: FileTools, text: str, state: State | None = None) -> str | Non
         and "search" in _offered_files(tools)
     ):
         return "files"
-    quick = _quick(tools, text, folded, state)
+    quick = _quick(tools, asked, _folded_words(asked), state) if asked else None
     if quick:
         return quick
     create = _said(folded, _stems(CALENDAR_TOOL, "create_event"))
@@ -1649,7 +1660,13 @@ class Secretary:
         if ahead:
             days = ahead + 1
         self.state.remember("weather", {"place": place, "days": days, "ahead": ahead})
-        where = {"place": place} if place else {}
+        stored = None if place else saved_place.read()
+        if place:
+            where: dict[str, Any] = {"place": place}
+        elif stored:
+            where = {"latitude": stored[1], "longitude": stored[2]}
+        else:
+            where = {}
         if days == 0:
             outcome = self._call(WEATHER_TOOL, "weather_now", where)
         else:
@@ -1664,7 +1681,8 @@ class Secretary:
             return
         if not place:
             # Say which town it is: without a stored place it is the capital of the zone.
-            name = plain_line(str(result.get("place_name") or ""))[:MAX_PLACE]
+            name = stored[0] if stored else str(result.get("place_name") or "")
+            name = plain_line(name)[:MAX_PLACE]
             place = f"{WEATHER_HERE[self.lang]} ({name})" if name else WEATHER_HERE[self.lang]
         credit = "Weather data by Open-Meteo.com (https://open-meteo.com/, CC BY 4.0)"
         if days == 0:
@@ -1726,9 +1744,10 @@ class Secretary:
         rows = []
         for item in [i for i in items if isinstance(i, dict)][:MAX_HEADLINES]:
             title = plain_line(str(item.get("title") or ""))[:MAX_LINE]
-            source = plain_line(str(item.get("source") or ""))[:40]
-            if title:
-                rows.append(f"• {title}" + (f" ({source})" if source else ""))
+            if not title:
+                continue
+            found = source_list.from_result("news_headlines", {"headlines": [item]})[0]
+            rows.append(f"• {title} ({source_list.about(found, self.lang)})")
         yield say["news_head"] + "\n" + "\n".join(rows) if rows else say["news_none"]
 
     # -- 10. the backups --------------------------------------------------------------------

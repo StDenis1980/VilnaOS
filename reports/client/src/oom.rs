@@ -15,15 +15,19 @@ use std::path::Path;
 use serde_json::{Map, Value, json};
 use vilna_reports_protocol::{Crash, CrashWire, Invalid};
 
-use crate::coredump::{Device, Found, OWN_REPORTERS, Skip, field};
+use crate::coredump::{Device, Found, OWN_REPORTERS, Skip, absent_or, field};
 
 /// `SD_MESSAGE_UNIT_OOMD_KILL`: written by `systemd-oomd`, field `UNIT`.
 pub const OOMD_KILL_ID: &str = "d989611b15e44c9dbf31e3c81256e4ed";
 
 /// The name in `Out of memory: Killed process 4242 (firefox) total-vm:…`.
 fn kernel_victim(message: &str) -> Option<String> {
-    let rest = message.split_once("Killed process ")?.1;
-    let rest = rest.split_once(" (")?.1;
+    // Only the kernel's own wording, from the start of the line.
+    let rest = message.strip_prefix("Out of memory: Killed process ")?;
+    let (pid, rest) = rest.split_once(" (")?;
+    if pid.is_empty() || !pid.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
     let name = rest.split_once(") ")?.0;
     Some(name.to_owned())
 }
@@ -54,10 +58,14 @@ fn ships_with_system(root: &Path, unit: &str) -> bool {
 /// Who was killed and how, from one journal entry.
 fn victim(entry: &Map<String, Value>, root: &Path) -> Option<(String, &'static str)> {
     if field(entry, "MESSAGE_ID").as_deref() == Some(OOMD_KILL_ID) {
-        if field(entry, "_COMM").is_some_and(|c| c != "systemd-oomd") {
+        if !absent_or(entry, "_COMM", "systemd-oomd") {
             return None;
         }
         let unit = field(entry, "UNIT").or_else(|| field(entry, "USER_UNIT"))?;
+        // A unit name is never a path.
+        if unit.contains('/') {
+            return None;
+        }
         let name = if unit.ends_with(".scope") {
             app_of_scope(&unit)?
         } else if unit.ends_with(".service") && ships_with_system(root, &unit) {
@@ -70,9 +78,7 @@ fn victim(entry: &Map<String, Value>, root: &Path) -> Option<(String, &'static s
     // The kernel's own line: the journal sets the transport, not the writer.
     if field(entry, "_TRANSPORT").as_deref() == Some("kernel") {
         let message = field(entry, "MESSAGE")?;
-        if message.contains("Out of memory") {
-            return Some((kernel_victim(&message)?, "oom-kill"));
-        }
+        return Some((kernel_victim(&message)?, "oom-kill"));
     }
     None
 }

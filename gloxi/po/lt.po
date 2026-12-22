@@ -1720,6 +1720,30 @@ msgstr "Šią programą įjungėte Gloxi nustatymuose"
 msgid "Note: the cloud model changed some masked values, so they could not be put back. Check the answer before you use it."
 msgstr "Pastaba: debesies modelis pakeitė kai kurias maskuotas reikšmes, todėl jų nepavyko grąžinti. Prieš naudodami atsakymą, jį patikrinkite."
 
+#: src/gloxi/sources.py
+msgid "I am not allowed to use the internet for this, so I did not search."
+msgstr "Man neleidžiama tam naudoti interneto, todėl neieškojau."
+
+#: src/gloxi/sources.py
+msgid "I could not search: the source did not answer."
+msgstr "Negalėjau ieškoti: šaltinis neatsakė."
+
+#: src/gloxi/sources.py
+msgid "I searched and found nothing about this."
+msgstr "Ieškojau ir nieko apie tai neradau."
+
+#: src/gloxi/sources.py
+msgid "Sources:"
+msgstr "Šaltiniai:"
+
+#: src/gloxi/sources.py
+msgid "There is no network connection, so I could not search."
+msgstr "Nėra tinklo ryšio, todėl negalėjau ieškoti."
+
+#: src/gloxi/sources.py
+msgid "date unknown"
+msgstr "data nežinoma"
+
 #: src/gloxi/starters.py
 msgid "Explain this bill"
 msgstr "Paaiškink šią sąskaitą"

@@ -420,6 +420,8 @@ class FileTools:
         # calculate and date_math, and recipe hints: off until turned on
         # ([tools] own / GLOXI_TOOLS_OWN). They do not go through Sandro.
         self.own = own
+        # The number of the first source of the next news or search result (chat.py).
+        self.first_source = 1
         # The last message heard, so prompt() can add the own-functions line
         # and a recipe hint for this request only.
         self._heard_text = ""
@@ -1025,7 +1027,8 @@ class FileTools:
             self._mail.note(op.name, answer.get("result"), arguments)
         if tool == SPEEDTEST_TOOL and isinstance(answer, dict) and answer.get("code") == "allowed":
             self._remember_speed(answer.get("result"))
-        return replace(_from_answer(op, where, answer, tool), arguments=arguments)
+        outcome = _from_answer(op, where, answer, tool, self.first_source)
+        return replace(outcome, arguments=arguments)
 
     def undo(self, action_id: str) -> bool:
         """Ask Sandro to take one action back (it asks the person first). True if it did."""
@@ -1215,7 +1218,11 @@ class _NeverRaised(Exception):
 
 
 def _from_answer(
-    op: Operation | ProgramOperation, path: str | None, answer: Any, tool: str = FILES_TOOL
+    op: Operation | ProgramOperation,
+    path: str | None,
+    answer: Any,
+    tool: str = FILES_TOOL,
+    first_source: int = 1,
 ) -> ToolOutcome:
     if not isinstance(answer, dict):
         return _error(op.name, path, "Sandro sent an answer Gloxi does not understand")
@@ -1227,7 +1234,9 @@ def _from_answer(
             payload = {"status": "done", "result": result}
             done = ToolOutcome(op.name, path, "done", code, message, _json(payload))
             return replace(done, result=answer.get("result"))
-        outcome = _external(op, path, code, message, result, answer.get("keros"), tool)
+        outcome = _external(
+            op, path, code, message, result, answer.get("keros"), tool, first_source
+        )
         return replace(outcome, result=answer.get("result"))
     if code == "tool_error":
         return _error(op.name, path, message or "the tool failed")
@@ -1253,6 +1262,7 @@ def _external(
     result: Any,
     keros: Any,
     tool: str = FILES_TOOL,
+    first_source: int = 1,
 ) -> ToolOutcome:
     """External content goes to the model only inside Keros boundaries it cannot close."""
     from sandro.keros import wrap
@@ -1269,14 +1279,14 @@ def _external(
     if op.name == "news_headlines":
         from gloxi.news_frame import for_model_from_result
 
-        text = for_model_from_result(result, source=source, warnings=warnings)
+        text = for_model_from_result(result, source=source, warnings=warnings, start=first_source)
         return ToolOutcome(
             op.name, path, "done", code, message, text, warnings, warning_rules=rules
         )
     if op.name == "web_search":
         from gloxi.web_answer import for_model_from_result
 
-        text = for_model_from_result(result, source=source, warnings=warnings)
+        text = for_model_from_result(result, source=source, warnings=warnings, start=first_source)
         return ToolOutcome(
             op.name,
             path,

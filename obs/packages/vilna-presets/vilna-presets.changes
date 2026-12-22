@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Tue Dec 22 18:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Update to 0.12: enable avahi-daemon, so that network printers and
+  scanners are found without drivers (issue #776)
+
+-------------------------------------------------------------------
 Thu Dec 10 22:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Update to 0.11: enable vilna-reportd.service (the crash report

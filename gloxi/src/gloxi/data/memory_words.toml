@@ -15,7 +15,7 @@
 stems = [
   "запамят", "затям",
   "remember$", "memorise$", "memorize$",
-  "recuerd", "recordar$",
+  "recuerda$", "recuerde$", "recuerden$", "recuerdame$", "recuerdalo$", "recordar$",
   "zapamietaj", "zapamiętaj",
   "merke$", "merkt$", "merk$", "erinnere$", "erinnre$",
   "souviens$", "retiens$", "retenir$", "memorise$", "memorisez$",

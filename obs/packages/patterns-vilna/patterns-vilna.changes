@@ -1,4 +1,12 @@
 -------------------------------------------------------------------
+Tue Dec 22 18:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.27: fonts with the metrics of the Microsoft ones
+  (google-caladea-fonts, liberation-fonts); driverless scanning and
+  IPP over USB (sane-airscan, ipp-usb) and simple-scan; nss-mdns, so
+  that .local printer names resolve
+
+-------------------------------------------------------------------
 Tue Dec 15 15:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.26: steam-devices leaves vilna_base and goes into the new pattern

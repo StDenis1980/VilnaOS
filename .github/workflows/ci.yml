@@ -351,6 +351,15 @@ jobs:
         run: |
           python3 tools/check_flatpak_defaults.py
           python3 tools/test_check_flatpak_defaults.py
+      - name: Tools written by Grok (wave 13)
+        run: |
+          python3 tools/test_help_parity.py
+          python3 tools/test_i18n_coverage.py
+          python3 tools/test_llm_timing_report.py
+          python3 tools/test_known_limitations.py
+          python3 tools/known_limitations.py --enable check --out-dir docs
+          python3 tools/test_tester_selfcheck.py
+          python3 tools/test_dualboot_report.py
       - name: The checks survive hostile input
         run: |
           python3 tools/test_hostile_checks.py
@@ -389,6 +398,10 @@ jobs:
       - name: The packaged Vilna help index matches the documents
         run: uv run python ../tools/build_help_index.py --check
       - run: uv run pytest
+      - name: Bench tools in tools/ (they import gloxi and pytest)
+        run: |
+          uv run python ../tools/test_everyday_coverage.py
+          uv run pytest ../tools/test_bench_compare.py
 
   sandro:
     runs-on: ubuntu-latest

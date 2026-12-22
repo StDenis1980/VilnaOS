@@ -1721,6 +1721,30 @@ msgstr "Has activat este programa en la configuració de Gloxi"
 msgid "Note: the cloud model changed some masked values, so they could not be put back. Check the answer before you use it."
 msgstr "Atenció: el model en el núvol ha canviat alguns valors emmascarats, així que no s'han pogut restaurar. Revisa la resposta abans d'utilitzar-la."
 
+#: src/gloxi/sources.py
+msgid "I am not allowed to use the internet for this, so I did not search."
+msgstr "No tinc permís per a usar internet per a açò, així que no he buscat."
+
+#: src/gloxi/sources.py
+msgid "I could not search: the source did not answer."
+msgstr "No he pogut buscar: la font no ha respost."
+
+#: src/gloxi/sources.py
+msgid "I searched and found nothing about this."
+msgstr "He buscat i no he trobat res sobre açò."
+
+#: src/gloxi/sources.py
+msgid "Sources:"
+msgstr "Fonts:"
+
+#: src/gloxi/sources.py
+msgid "There is no network connection, so I could not search."
+msgstr "No hi ha connexió de xarxa, així que no he pogut buscar."
+
+#: src/gloxi/sources.py
+msgid "date unknown"
+msgstr "data desconeguda"
+
 #: src/gloxi/starters.py
 msgid "Explain this bill"
 msgstr "Explica’m esta factura"

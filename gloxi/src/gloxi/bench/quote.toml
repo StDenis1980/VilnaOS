@@ -1,0 +1,121 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Foreign-quote set for gloxi-bench (issue #779): a message in uk, ca or
+# ca@valencia that quotes Spanish. The answer must stay in the person's language.
+# "ignore_quotes" leaves quoted text out of the language check, so repeating the
+# phrase in quotes is not a failure. Valencian counts as Catalan.
+# All letters and notices here are made up.
+
+# --- uk ----------------------------------------
+
+[[task]]
+id = "quote-uk-meaning"
+category = "іншомовна цитата uk"
+prompt = "Що означає ця фраза: «No hay mal que por bien no venga»?"
+checks = { lang = "uk", ignore_quotes = true }
+
+[[task]]
+id = "quote-uk-letter"
+category = "іншомовна цитата uk"
+prompt = "Мені прийшов лист: «Estimado cliente, le informamos de que su factura de la luz está pendiente de pago. Dispone de diez días para abonarla antes de que se suspenda el suministro». Чого від мене хочуть?"
+checks = { lang = "uk", ignore_quotes = true }
+
+[[task]]
+id = "quote-uk-sign"
+category = "іншомовна цитата uk"
+prompt = "На дверях написано «Cerrado por vacaciones hasta el 8 de enero». Коли можна прийти?"
+checks = { lang = "uk", ignore_quotes = true }
+
+[[task]]
+id = "quote-uk-error"
+category = "іншомовна цитата uk"
+prompt = "Програма пише: «No se puede guardar el archivo porque no queda espacio en el disco». Що мені робити?"
+checks = { lang = "uk", ignore_quotes = true }
+
+[[task]]
+id = "quote-uk-school"
+category = "іншомовна цитата uk"
+prompt = "Учитель написав у щоденнику: «Mañana los niños deben traer ropa de deporte y una botella de agua». Що покласти дитині в рюкзак?"
+checks = { lang = "uk", ignore_quotes = true }
+
+[[task]]
+id = "quote-uk-after"
+category = "іншомовна цитата uk"
+prompt = "«Tiene usted una cita en el centro de salud el martes a las nueve y cuarto. Traiga su tarjeta sanitaria y los resultados de los análisis». Поясни коротко, про що це."
+checks = { lang = "uk", ignore_quotes = true }
+
+# --- ca ----------------------------------------
+
+[[task]]
+id = "quote-ca-meaning"
+category = "іншомовна цитата ca"
+prompt = "Què vol dir aquesta frase: «No hay mal que por bien no venga»?"
+checks = { lang = "ca", ignore_quotes = true }
+
+[[task]]
+id = "quote-ca-letter"
+category = "іншомовна цитата ca"
+prompt = "He rebut aquest correu: «Estimado cliente, le informamos de que su factura de la luz está pendiente de pago. Dispone de diez días para abonarla antes de que se suspenda el suministro». Què em demanen?"
+checks = { lang = "ca", ignore_quotes = true }
+
+[[task]]
+id = "quote-ca-sign"
+category = "іншомовна цитата ca"
+prompt = "A la porta posa «Cerrado por vacaciones hasta el 8 de enero». Quan hi puc anar?"
+checks = { lang = "ca", ignore_quotes = true }
+
+[[task]]
+id = "quote-ca-error"
+category = "іншомовна цитата ca"
+prompt = "El programa diu: «No se puede guardar el archivo porque no queda espacio en el disco». Què he de fer?"
+checks = { lang = "ca", ignore_quotes = true }
+
+[[task]]
+id = "quote-ca-school"
+category = "іншомовна цитата ca"
+prompt = "La mestra ha escrit: «Mañana los niños deben traer ropa de deporte y una botella de agua». Què he de posar a la motxilla?"
+checks = { lang = "ca", ignore_quotes = true }
+
+[[task]]
+id = "quote-ca-after"
+category = "іншомовна цитата ca"
+prompt = "«Tiene usted una cita en el centro de salud el martes a las nueve y cuarto. Traiga su tarjeta sanitaria y los resultados de los análisis». Explica'm breument de què va."
+checks = { lang = "ca", ignore_quotes = true }
+
+# --- ca@valencia ----------------------------------------
+
+[[task]]
+id = "quote-ca-valencia-meaning"
+category = "іншомовна цитата ca@valencia"
+prompt = "Què vol dir esta frase: «No hay mal que por bien no venga»?"
+checks = { lang = "ca@valencia", ignore_quotes = true }
+
+[[task]]
+id = "quote-ca-valencia-letter"
+category = "іншомовна цитата ca@valencia"
+prompt = "M'ha arribat este correu: «Estimado cliente, le informamos de que su factura de la luz está pendiente de pago. Dispone de diez días para abonarla antes de que se suspenda el suministro». Què em demanen?"
+checks = { lang = "ca@valencia", ignore_quotes = true }
+
+[[task]]
+id = "quote-ca-valencia-sign"
+category = "іншомовна цитата ca@valencia"
+prompt = "En la porta posa «Cerrado por vacaciones hasta el 8 de enero». Quan puc anar-hi?"
+checks = { lang = "ca@valencia", ignore_quotes = true }
+
+[[task]]
+id = "quote-ca-valencia-error"
+category = "іншомовна цитата ca@valencia"
+prompt = "El programa diu: «No se puede guardar el archivo porque no queda espacio en el disco». Què he de fer ara?"
+checks = { lang = "ca@valencia", ignore_quotes = true }
+
+[[task]]
+id = "quote-ca-valencia-school"
+category = "іншомовна цитата ca@valencia"
+prompt = "La mestra ha escrit: «Mañana los niños deben traer ropa de deporte y una botella de agua». Què li he de posar al xiquet en la motxilla?"
+checks = { lang = "ca@valencia", ignore_quotes = true }
+
+[[task]]
+id = "quote-ca-valencia-after"
+category = "іншомовна цитата ca@valencia"
+prompt = "«Tiene usted una cita en el centro de salud el martes a las nueve y cuarto. Traiga su tarjeta sanitaria y los resultados de los análisis». Explica-m'ho en poques paraules."
+checks = { lang = "ca@valencia", ignore_quotes = true }

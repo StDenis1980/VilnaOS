@@ -1720,6 +1720,30 @@ msgstr "Vous avez activé ce programme dans les paramètres de Gloxi"
 msgid "Note: the cloud model changed some masked values, so they could not be put back. Check the answer before you use it."
 msgstr "Remarque : le modèle dans le cloud a modifié certaines valeurs masquées, elles n’ont donc pas pu être rétablies. Vérifiez la réponse avant de l’utiliser."
 
+#: src/gloxi/sources.py
+msgid "I am not allowed to use the internet for this, so I did not search."
+msgstr "Je ne suis pas autorisé à utiliser Internet pour cela, je n'ai donc pas cherché."
+
+#: src/gloxi/sources.py
+msgid "I could not search: the source did not answer."
+msgstr "Je n'ai pas pu chercher : la source n'a pas répondu."
+
+#: src/gloxi/sources.py
+msgid "I searched and found nothing about this."
+msgstr "J'ai cherché et je n'ai rien trouvé à ce sujet."
+
+#: src/gloxi/sources.py
+msgid "Sources:"
+msgstr "Sources :"
+
+#: src/gloxi/sources.py
+msgid "There is no network connection, so I could not search."
+msgstr "Il n'y a pas de connexion réseau, je n'ai donc pas pu chercher."
+
+#: src/gloxi/sources.py
+msgid "date unknown"
+msgstr "date inconnue"
+
 #: src/gloxi/starters.py
 msgid "Explain this bill"
 msgstr "Expliquer cette facture"
