@@ -69,7 +69,7 @@
   "privacy_gloxi_1": "Numatytai Gloxi naudoja modelį jūsų kompiuteryje, ir jūsų pokalbiai iš jo neišeina.",
   "privacy_gloxi_2": "Modelis atsisiunčiamas tik jums sutikus; siunčiama tik failo užklausa.",
   "privacy_gloxi_3": "Debesį įjungiate patys, savo raktu jūsų pasirinktai paslaugai. Asmens duomenys prieš siunčiant užmaskuojami įrenginyje. Ką ta paslauga daro su užmaskuotu tekstu, nustato jos pačios politika.",
-  "privacy_gloxi_4": "Gloxi nesiunčia naudojimo statistikos, su viena išimtimi: bandomosios versijos (iki 1.0) klausia, ar kartą per dieną siųsti mums po vieną eilutę apie kiekvieną žinutę: laiką, kalbą, atsakymo trukmę, naudotas funkcijas ir klaidas, niekada pokalbių tekstą. Be jūsų sutikimo niekas nesiunčiama, o /stats pakeičia atsakymą. Atsiliepimai ir strigčių ataskaitos iš kompiuterio išsiunčiami tik jums sutikus, kaip aprašyta aukščiau.",
+  "privacy_gloxi_4": "Gloxi nesiunčia naudojimo statistikos, išskyrus bandomąsias versijas (iki 1.0), jei sutinkate: trukmės, funkcijos ir klaidos, niekada pokalbiai (/stats). Atsiliepimai ir strigčių ataskaitos taip pat tik jums sutikus.",
   "privacy_contact_h": "Kontaktai",
   "privacy_contact_p": "Klausimai apie privatumą: {{contact}}. Pažeidžiamumai: privačiai, žr. <a href=\"{{security_url}}\">Saugumas</a>.",
   "nf_title": "Puslapis nerastas",

@@ -758,6 +758,8 @@ class Conversation:
                             self.refusals.remember(call.name, call.arguments, self.user_turn, text)
                     if outcome.status == "done" and tools.reads_outside(call.name):
                         read = call.name
+                    if self.recipes:
+                        secretary.note_outcome(self.secretary_state, outcome)
                     self._tool_done(outcome)
                     if tools.sends_mail(call.name) and outcome.status != "done":
                         not_sent = not_sent or outcome

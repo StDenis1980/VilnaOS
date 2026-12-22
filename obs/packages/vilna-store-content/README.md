@@ -6,7 +6,7 @@
 
 | Файл у системі | Звідки | Що робить |
 | --- | --- | --- |
-| `/usr/share/vilna-store/showcase.json` | `build_store.py build` з `sections.toml`, `showcase.toml` і `texts.toml` | Тексти про програми; розділи бічної панелі (назви 15 мовами ADR 0009, кольори, категорії AppStream) і місця в банерах із датами показу |
+| `/usr/share/vilna-store/showcase.json` | `build_store.py build` з `sections.toml`, `showcase.toml` і `texts.toml` | Тексти про програми; розділи бічної панелі (назви мовами Vilna за ADR 0009, кольори, категорії AppStream) і місця в банерах із датами показу |
 | `/usr/share/swcatalog/xml/vilna-store-hidden.xml` | `build_store.py build` з `hidden.toml` | Програми, яких магазин не показує (ADR 0037 п. 11): компоненти AppStream з `merge="remove-component"` |
 | `/usr/share/vilna-store/covers/<id>-light.svg`, `<id>-dark.svg` | файли пакета (22 SVG) | Обкладинки 11 розділів, 1200×400: чистові, намалював Дмитро Сізьмін (хвиля 4, прийнято 10.12.2026), CC-BY-SA-4.0. Ліва третина рівна під текст банера (заголовок `#13213A` на світлій, `#FFFFFF` на темній, контраст від 13:1), мотив у середині, спільна гілочка з ягодами праворуч. Вихідні файли з zip Дмитра без змін, лише названі за id розділу. «Ігри» бузкові, «Навчання» небесне: кольори Дмитра, рішення Denys 10.12 |
 

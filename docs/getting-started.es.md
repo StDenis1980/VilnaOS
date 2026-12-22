@@ -2,7 +2,7 @@
 
 [English](getting-started.md) · [Українська](getting-started.uk.md) · **Español**
 
-Gloxi 0.2 preview es un Flatpak: la forma más rápida de probarlo es la instalación de abajo. El resto de esta guía (desde la sección 1) ejecuta Gloxi desde el código fuente y es para personas que prueban el proyecto y para desarrolladores. El Flatpak funciona en un entorno aislado y no incluye el tiempo, las noticias, la búsqueda web ni el modelo de traducción; si preguntas por ellos, Gloxi dice que no tiene datos.
+Gloxi 0.2 preview es un Flatpak: la forma más sencilla de probarlo es la instalación de abajo. El resto de esta guía (desde la sección 1) ejecuta Gloxi desde el código fuente y es para personas que prueban el proyecto y para desarrolladores. El Flatpak funciona en un entorno aislado y no incluye el tiempo, las noticias, la búsqueda web ni el modelo de traducción; si preguntas por ellos, Gloxi dice que no tiene datos.
 
 ## Instalar el preview (Flatpak)
 
