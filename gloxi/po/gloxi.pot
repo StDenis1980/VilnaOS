@@ -1134,6 +1134,10 @@ msgstr ""
 msgid "The cloud is turned off in the settings."
 msgstr ""
 
+#: src/gloxi/gui/controller.py src/gloxi/voice/cli.py src/gloxi/voice/session.py
+msgid "The download was cancelled."
+msgstr ""
+
 #: src/gloxi/gui/controller.py
 msgid "The local model is not running. Start llama-server and try again."
 msgstr ""
@@ -1865,10 +1869,6 @@ msgstr ""
 
 #: src/gloxi/voice/cli.py src/gloxi/voice/session.py
 msgid "Not downloaded. Gloxi will ask when you use voice again."
-msgstr ""
-
-#: src/gloxi/voice/cli.py src/gloxi/voice/session.py
-msgid "The download was cancelled."
 msgstr ""
 
 #: src/gloxi/voice/cli.py src/gloxi/voice/session.py

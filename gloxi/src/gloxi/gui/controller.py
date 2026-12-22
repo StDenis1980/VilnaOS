@@ -28,6 +28,7 @@ from gloxi.config import Settings, config_path
 from gloxi.engine import (
     LARGE_MODEL,
     LARGE_MODEL_MIN_RAM,
+    DownloadCancelled,
     Engine,
     EngineError,
     Plan,
@@ -585,6 +586,10 @@ class ModelSetup:
 
         try:
             path = self.fetch(p.model, p.folder, progress=progress, cancelled=self._cancel.is_set)
+        except DownloadCancelled:
+            self.view.hide_model_progress()
+            self.view.show_note(_("The download was cancelled."))
+            return
         except EngineError as exc:
             self.view.hide_model_progress()
             self.view.show_error(_("The model was not downloaded: {why}").format(why=exc))
@@ -660,6 +665,10 @@ class ModelSetup:
         try:
             model = self._offer.model if self._offer else LARGE_MODEL
             self.fetch(model, folder, progress=progress, cancelled=self._cancel.is_set)
+        except DownloadCancelled:
+            upgrade.record_answer_reset(folder)
+            self.view.show_note(_("The download was cancelled."))
+            return
         except EngineError as exc:
             upgrade.record_answer_reset(folder)
             self.view.show_error(_("The model was not downloaded: {why}").format(why=exc))

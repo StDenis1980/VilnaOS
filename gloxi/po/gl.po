@@ -1143,6 +1143,10 @@ msgstr "As mensaxes curtas quedan neste ordenador, as longas van á nube"
 msgid "The cloud is turned off in the settings."
 msgstr "A nube está desactivada na configuración."
 
+#: src/gloxi/gui/controller.py src/gloxi/voice/cli.py src/gloxi/voice/session.py
+msgid "The download was cancelled."
+msgstr "Cancelouse a descarga."
+
 #: src/gloxi/gui/controller.py
 msgid "The local model is not running. Start llama-server and try again."
 msgstr "O modelo local non está en marcha. Inicia llama-server e téntao de novo."
@@ -1875,10 +1879,6 @@ msgstr "Escoitando… fala agora."
 #: src/gloxi/voice/cli.py src/gloxi/voice/session.py
 msgid "Not downloaded. Gloxi will ask when you use voice again."
 msgstr "Non se descargou. Gloxi preguntarache cando volvas usar a voz."
-
-#: src/gloxi/voice/cli.py src/gloxi/voice/session.py
-msgid "The download was cancelled."
-msgstr "Cancelouse a descarga."
 
 #: src/gloxi/voice/cli.py src/gloxi/voice/session.py
 #, python-brace-format

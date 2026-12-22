@@ -1142,6 +1142,10 @@ msgstr "Krátké zprávy zůstávají na tomto počítači, dlouhé jdou do clou
 msgid "The cloud is turned off in the settings."
 msgstr "Cloud je v nastavení vypnutý."
 
+#: src/gloxi/gui/controller.py src/gloxi/voice/cli.py src/gloxi/voice/session.py
+msgid "The download was cancelled."
+msgstr "Stahování bylo zrušeno."
+
 #: src/gloxi/gui/controller.py
 msgid "The local model is not running. Start llama-server and try again."
 msgstr "Místní model neběží. Spusťte llama-server a zkuste to znovu."
@@ -1874,10 +1878,6 @@ msgstr "Poslouchám… mluvte teď."
 #: src/gloxi/voice/cli.py src/gloxi/voice/session.py
 msgid "Not downloaded. Gloxi will ask when you use voice again."
 msgstr "Nestaženo. Gloxi se zeptá, až znovu použijete hlas."
-
-#: src/gloxi/voice/cli.py src/gloxi/voice/session.py
-msgid "The download was cancelled."
-msgstr "Stahování bylo zrušeno."
 
 #: src/gloxi/voice/cli.py src/gloxi/voice/session.py
 #, python-brace-format

@@ -1142,6 +1142,10 @@ msgstr "Короткі повідомлення лишаються на цьом
 msgid "The cloud is turned off in the settings."
 msgstr "Хмару вимкнено в налаштуваннях."
 
+#: src/gloxi/gui/controller.py src/gloxi/voice/cli.py src/gloxi/voice/session.py
+msgid "The download was cancelled."
+msgstr "Завантаження скасовано."
+
 #: src/gloxi/gui/controller.py
 msgid "The local model is not running. Start llama-server and try again."
 msgstr "Локальна модель не запущена. Запустіть llama-server і спробуйте ще раз."
@@ -1874,10 +1878,6 @@ msgstr "Слухаю… говоріть."
 #: src/gloxi/voice/cli.py src/gloxi/voice/session.py
 msgid "Not downloaded. Gloxi will ask when you use voice again."
 msgstr "Не завантажено. Gloxi запитає, коли ви знову скористаєтеся голосом."
-
-#: src/gloxi/voice/cli.py src/gloxi/voice/session.py
-msgid "The download was cancelled."
-msgstr "Завантаження скасовано."
 
 #: src/gloxi/voice/cli.py src/gloxi/voice/session.py
 #, python-brace-format
