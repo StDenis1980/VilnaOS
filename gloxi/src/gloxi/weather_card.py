@@ -63,9 +63,14 @@ def _named(text: str, today: date) -> date | None:
     return None
 
 
+def named_day(message: str, today: date) -> date | None:
+    """The date or weekday the message names, whether or not the forecast reaches it."""
+    return _named(_fold(message), today)
+
+
 def days_until(message: str, today: date) -> int:
     """Days from today to the date or weekday the message names, within the forecast; or 0."""
-    found = _named(_fold(message), today)
+    found = named_day(message, today)
     if found is None:
         return 0
     ahead = (found - today).days
@@ -118,7 +123,7 @@ def card(result: dict[str, Any], place: str, ahead: int) -> dict[str, Any] | Non
             "code": source.get("weather_code"),
             "feels": source.get("feels_like_c"),
             "wind": source.get("wind_kmh"),
-            "precip": asked.get("precipitation_mm"),
+            "precip": source.get("precipitation_mm"),
         }
     now.update(
         humidity=source.get("humidity_percent"),

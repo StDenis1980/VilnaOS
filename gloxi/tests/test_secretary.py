@@ -762,7 +762,7 @@ def test_a_short_follow_up_asks_about_the_new_place_and_keeps_the_day():
     assert "2026-12-18" in told and "2026-12-17" not in told
 
 
-@pytest.mark.parametrize("text", ["а в суботу?", "а що ти вмієш?", "and thanks"])
+@pytest.mark.parametrize("text", ["а взагалі?", "а що ти вмієш?", "and thanks"])
 def test_not_every_and_is_about_the_weather(text):
     tools = Tools({"weather_now": NOW_RESULT})
     state = State()

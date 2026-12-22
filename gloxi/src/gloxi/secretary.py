@@ -507,14 +507,20 @@ def _place_named(text: str) -> bool:
     )
 
 
-def _weather_follow(text: str, state: State | None) -> bool:
-    """A short "and in X?" or "and tomorrow?" while the weather is what was last talked about."""
+def _weather_follow(text: str, state: State | None, today: date | None = None) -> bool:
+    """A short "and in X?", "and tomorrow?" or "and on the 27th?" right after the weather."""
     if state is None or not state.recent("weather"):
         return False
     low = text.lower()
     if len(low.split()) > 6 or not _AND.search(low):
         return False
-    return _place_named(text) or bool(_days_ahead(text)) or _said(_folded_words(text), _TODAY)
+    return (
+        _place_named(text)
+        or bool(_days_ahead(text))
+        or _said(_folded_words(text), _TODAY)
+        # Whether a day is named does not hang on which day it is.
+        or weather_card.named_day(text, today or date.today()) is not None
+    )
 
 
 def _offered_files(tools: FileTools) -> tuple[str, ...]:
@@ -1603,8 +1609,17 @@ class Secretary:
     # -- 8. the weather ---------------------------------------------------------------
 
     def _weather(self, text: str, say: dict[str, str]) -> Iterator[str]:
-        follow = _weather_follow(text, self.state)
+        follow = _weather_follow(text, self.state, self.today)
         previous = self.state.recent("weather") if follow else None
+        named = weather_card.named_day(text, self.today)
+        if named and not 0 <= (named - self.today).days < weather_card.DAYS:
+            # Another day's weather must not pass for it, and the model must not make one up.
+            if previous:
+                self.state.remember("weather", previous)
+            until = self.today + timedelta(days=weather_card.DAYS - 1)
+            yield WEATHER_FAR[self.lang].format(first=self.today, last=until)
+            return
+        today_said = named == self.today or _said(_folded_words(text), _TODAY)
         here = bool(_HERE.search(text.lower()))
         if here and not _place_named(_HERE.sub(" ", text)):
             place, days = "", 0
@@ -1645,7 +1660,7 @@ class Secretary:
                 place = ""  # "яка погода?": the model made up "Kyiv" (KLX, 22.12.2026)
         # "Tomorrow" is read here: the model asked for one day, which is today (KLX 22.12.2026).
         ahead = weather_card.days_until(text, self.today) or (_days_ahead(text) if days <= 2 else 0)
-        if previous and not ahead and not _said(_folded_words(text), _TODAY):
+        if previous and not ahead and not today_said:
             ahead, days = previous["ahead"], previous["days"]  # "and in Valencia?": same day
         elif previous and not ahead:
             days = 0
@@ -2172,6 +2187,25 @@ WEATHER_HERE = {
     "gl": "Onde estás",
     "eu": "Zauden lekuan",
     "pt": "Onde está",
+}
+
+
+WEATHER_FAR = {
+    "uk": "Прогноз є лише з {first} до {last}.",
+    "en": "The forecast covers only {first} to {last}.",
+    "es": "La previsión solo cubre del {first} al {last}.",
+    "pl": "Prognoza obejmuje tylko okres od {first} do {last}.",
+    "de": "Die Vorhersage reicht nur von {first} bis {last}.",
+    "fr": "Les prévisions couvrent seulement la période du {first} au {last}.",
+    "it": "Le previsioni coprono solo dal {first} al {last}.",
+    "ro": "Prognoza acoperă doar perioada {first} – {last}.",
+    "cs": "Předpověď je jen od {first} do {last}.",
+    "lt": "Prognozė yra tik nuo {first} iki {last}.",
+    "ca": "La previsió només cobreix del {first} al {last}.",
+    "ca@valencia": "La previsió només cobrix del {first} al {last}.",
+    "gl": "A previsión só abrangue do {first} ao {last}.",
+    "eu": "Iragarpena {first} eta {last} artean baino ez dago.",
+    "pt": "A previsão só abrange de {first} a {last}.",
 }
 
 

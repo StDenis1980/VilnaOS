@@ -103,7 +103,7 @@ export function forecastUrl(place, base = FORECAST_URL) {
     const q = [
         `latitude=${place.lat.toFixed(2)}`, `longitude=${place.lon.toFixed(2)}`,
         'current=temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m,wind_gusts_10m,'
-            + 'relative_humidity_2m,wind_direction_10m',
+            + 'relative_humidity_2m,wind_direction_10m,precipitation',
         'daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max,precipitation_sum',
         'timezone=auto', `forecast_days=${BACK_DAYS}`,
     ];
@@ -133,7 +133,7 @@ export function parseForecast(text) {
         code, day: current.is_day !== 0, feels: value(current.apparent_temperature),
         wind: value(current.wind_speed_10m), gusts: value(current.wind_gusts_10m),
         humidity: value(current.relative_humidity_2m), windDirection: value(current.wind_direction_10m),
-        precip: days[0]?.precip ?? null, days};
+        precip: finite(current.precipitation) ? Math.round(current.precipitation * 10) / 10 : null, days};
 }
 
 export function geocodeUrl(query, language, base = GEOCODE_URL) {
