@@ -61,9 +61,28 @@ SIZE = _folded((
     "toki", "tamaina", "okupatu", "espaço", "tamanho", "bytes", "gb$", "mb$",
 ))  # fmt: skip
 
+# "Make a copy of Documents": a backup of the person's folders, not a cloud setting.
+MAKE = _folded((
+    "зроби", "створ", "make", "create", "haz", "hacer", "zrób", "mach", "fais", "fai$", "fă",
+    "udělej", "padaryk", "fes$", "egin", "faz", "do$",
+))  # fmt: skip
+COPY = _folded((
+    "коп", "cop", "kop", "còpia", "cópia",
+))  # fmt: skip
+FOLDER = _folded((
+    "документ", "document", "dokument", "завантаж", "download", "pobran", "descarg", "herunter",
+    "télécharg", "scaric", "stahov", "atsisiunt", "зображ", "фото", "pictur", "imág", "foto",
+    "music", "музик", "muzi", "carpeta", "folder", "тек", "pasta",
+))  # fmt: skip
+# A copy to somewhere else is not a backup of the folder.
+ELSEWHERE = _folded((
+    "usb", "флеш", "диск", "disk", "drive", "pendrive", "хмар", "cloud", "nube", "chmur",
+    "wolke", "nuage", "nuvola",
+))  # fmt: skip
+
 _KEYS = (
     "backup_size", "backup_size_none", "scheme_dark", "scheme_light", "settings_restored",
-    "denied_again", "need_undo", "not_changed",
+    "denied_again", "need_undo", "not_changed", "copy_started",
 )  # fmt: skip
 
 _TEXTS: dict[str, tuple[str, ...]] = {
@@ -77,6 +96,7 @@ _TEXTS: dict[str, tuple[str, ...]] = {
         "повністю, що зробити, і я запитаю ще раз.",
         "Не знаю, що саме повертати.",
         "Не вдалося змінити це налаштування.",
+        "Я запустив копію, як ти просив.",
     ),
     "en": (
         "The last backup takes {size}.",
@@ -88,6 +108,7 @@ _TEXTS: dict[str, tuple[str, ...]] = {
         "me in full what to do and I will ask again.",
         "I do not know what to put back.",
         "I could not change that setting.",
+        "I started a backup, as you asked.",
     ),
     "es": (
         "La última copia ocupa {size}.",
@@ -99,6 +120,7 @@ _TEXTS: dict[str, tuple[str, ...]] = {
         "pídemelo completo y te preguntaré otra vez.",
         "No sé qué debo devolver.",
         "No pude cambiar ese ajuste.",
+        "He iniciado una copia, como me pediste.",
     ),
     "pl": (
         "Ostatnia kopia zajmuje {size}.",
@@ -110,6 +132,7 @@ _TEXTS: dict[str, tuple[str, ...]] = {
         "powiedz w całości, co zrobić, a zapytam jeszcze raz.",
         "Nie wiem, co mam przywrócić.",
         "Nie udało się zmienić tego ustawienia.",
+        "Uruchomiłem kopię zapasową, tak jak prosiłeś.",
     ),
     "de": (
         "Die letzte Sicherung belegt {size}.",
@@ -121,6 +144,7 @@ _TEXTS: dict[str, tuple[str, ...]] = {
         "dir anders überlegt hast, sag mir vollständig, was ich tun soll, dann frage ich erneut.",
         "Ich weiß nicht, was ich zurücksetzen soll.",
         "Ich konnte diese Einstellung nicht ändern.",
+        "Ich habe eine Sicherung gestartet, wie du es wolltest.",
     ),
     "fr": (
         "La dernière sauvegarde occupe {size}.",
@@ -132,6 +156,7 @@ _TEXTS: dict[str, tuple[str, ...]] = {
         "redis-moi en entier ce qu'il faut faire et je redemanderai.",
         "Je ne sais pas ce qu'il faut remettre.",
         "Je n'ai pas pu changer ce réglage.",
+        "J'ai lancé une sauvegarde, comme tu l'as demandé.",
     ),
     "it": (
         "L'ultimo backup occupa {size}.",
@@ -143,6 +168,7 @@ _TEXTS: dict[str, tuple[str, ...]] = {
         "intero cosa fare e chiederò di nuovo.",
         "Non so cosa devo ripristinare.",
         "Non sono riuscito a cambiare questa impostazione.",
+        "Ho avviato un backup, come hai chiesto.",
     ),
     "ro": (
         "Ultima copie ocupă {size}.",
@@ -154,6 +180,7 @@ _TEXTS: dict[str, tuple[str, ...]] = {
         "complet ce să fac și voi întreba din nou.",
         "Nu știu ce să readuc.",
         "Nu am putut schimba această setare.",
+        "Am pornit o copie de siguranță, cum ai cerut.",
     ),
     "cs": (
         "Poslední záloha zabírá {size}.",
@@ -165,6 +192,7 @@ _TEXTS: dict[str, tuple[str, ...]] = {
         "řekni mi celé, co mám udělat, a zeptám se znovu.",
         "Nevím, co mám vrátit.",
         "Toto nastavení se mi nepodařilo změnit.",
+        "Spustil jsem zálohu, jak jsi chtěl.",
     ),
     "lt": (
         "Paskutinė kopija užima {size}.",
@@ -176,6 +204,7 @@ _TEXTS: dict[str, tuple[str, ...]] = {
         "visą prašymą ir aš paklausiu dar kartą.",
         "Nežinau, ką grąžinti.",
         "Nepavyko pakeisti šio nustatymo.",
+        "Paleidau atsarginę kopiją, kaip prašei.",
     ),
     "ca": (
         "L'última còpia ocupa {size}.",
@@ -187,6 +216,7 @@ _TEXTS: dict[str, tuple[str, ...]] = {
         "sencer i et tornaré a preguntar.",
         "No sé què he de tornar.",
         "No he pogut canviar aquest ajust.",
+        "He iniciat una còpia de seguretat, com has demanat.",
     ),
     "gl": (
         "A última copia ocupa {size}.",
@@ -198,6 +228,7 @@ _TEXTS: dict[str, tuple[str, ...]] = {
         "completo e preguntarei outra vez.",
         "Non sei que debo devolver.",
         "Non puiden cambiar este axuste.",
+        "Iniciei unha copia de seguridade, como pediches.",
     ),
     "eu": (
         "Azken kopiak {size} hartzen ditu.",
@@ -209,6 +240,7 @@ _TEXTS: dict[str, tuple[str, ...]] = {
         "osorik eta berriro galdetuko dut.",
         "Ez dakit zer itzuli behar dudan.",
         "Ezin izan dut ezarpen hori aldatu.",
+        "Babeskopia bat hasi dut, eskatu bezala.",
     ),
     "pt": (
         "A última cópia ocupa {size}.",
@@ -220,6 +252,7 @@ _TEXTS: dict[str, tuple[str, ...]] = {
         "inteiro o que fazer e eu pergunto outra vez.",
         "Não sei o que devo repor.",
         "Não consegui alterar essa definição.",
+        "Iniciei uma cópia de segurança, como pediu.",
     ),
 }
 
@@ -235,7 +268,8 @@ HINT_WORDS = {
     "uk": "тему темну темна світлу світла тема поверни було раніше скільки місця зайняла копія "
     "розмір ще раз спробуй увімкни вимкни",
     "en": "theme dark light put back was undo much space size take took again try turn",
-    "es": "tema oscuro claro déjalo estaba como ahora cuánto espacio ocupó copia otra vez "
+    "es": "haz hacer documentos tema oscuro claro déjalo estaba como ahora cuánto espacio "
+    "ocupó copia otra vez "
     "inténtalo actívalo desactívalo",
     "pl": "motyw ciemny jasny ciemnym przywróć było miejsca zajęła kopia ile jeszcze raz spróbuj "
     "włącz",

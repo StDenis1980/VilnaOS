@@ -53,7 +53,7 @@ environment variables. The config file lives at
     web_answer = false           # check a web-search answer (D142); off until measured
 
     [memory]
-    enabled = false              # remember what the person asks to; sealed, see "gloxi memory"
+    enabled = true               # remember what the person asks to; sealed, see "gloxi memory"
     share_with_cloud = false     # also give the facts to a cloud model (through the gateway)
 
     [translate]
@@ -234,8 +234,8 @@ class Settings:
     tools_schedule: bool = False
     # "Why does it not work" from failed services, health, backups (gloxi.why_flow). Off by default.
     tools_why_flow: bool = False
-    # [memory] (ADR 0040): remember what the person asks to; off by default.
-    memory_enabled: bool = False
+    # [memory] (ADR 0040): remember what the person asks to; on by default.
+    memory_enabled: bool = True
     memory_share_with_cloud: bool = False
     # Frequent requests as fixed steps (gloxi.recipes, gloxi.secretary). On since 0.3.
     tools_recipes: bool = True
@@ -403,7 +403,7 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
         ),
         tools_schedule=_flag(_get(env, "GLOXI_SCHEDULE", tools, "schedule", False)),
         tools_why_flow=_flag(_get(env, "GLOXI_WHY_FLOW", tools, "why_flow", False)),
-        memory_enabled=_flag(_get(env, "GLOXI_MEMORY", memory, "enabled", False)),
+        memory_enabled=_flag(_get(env, "GLOXI_MEMORY", memory, "enabled", True)),
         memory_share_with_cloud=_flag(
             _get(env, "GLOXI_MEMORY_CLOUD", memory, "share_with_cloud", False)
         ),

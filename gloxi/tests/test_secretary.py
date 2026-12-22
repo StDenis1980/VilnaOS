@@ -676,3 +676,26 @@ def test_a_file_search_needs_a_folder_the_person_allowed():
         roots = ()
 
     assert detect(NoRoots(), "Find the file about the budget") is None
+
+
+def test_the_news_come_from_the_sources_the_message_names():
+    sources = {
+        "available": True,
+        "sources": [{"id": f"s{i}", "name": name} for i, name in enumerate(
+            ["Daily Orange", "Evening Paper", "Lantern Gazette", "Weekly Plum"]
+        )],
+    }  # fmt: skip
+    tools = Tools({"news_sources": sources, "news_headlines": HEADLINES})
+    run(tools, "Show me the news from Lantern Gazette and Weekly Plum")
+    assert tools.calls[1][1]["source_ids"] == ["s2", "s3"]
+
+
+def test_a_source_needs_all_its_words_to_be_named():
+    tools = Tools({"news_sources": SOURCES, "news_headlines": HEADLINES})
+    sources = {
+        "available": True,
+        "sources": [{"id": "x", "name": "Morning Lantern"}] + SOURCES["sources"],
+    }
+    tools = Tools({"news_sources": sources, "news_headlines": HEADLINES})
+    run(tools, "news from the morning")
+    assert tools.calls[1][1]["source_ids"] == ["x", "s0", "s1"]
