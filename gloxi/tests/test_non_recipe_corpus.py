@@ -19,6 +19,8 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+
+from gloxi import recipes, secretary_quick
 from gloxi.recipes import APPS_TOOL, language, wants, which
 from gloxi.secretary import (
     APPS_TOOL as SEC_APPS_TOOL,
@@ -30,8 +32,6 @@ from gloxi.secretary import (
     State,
     detect,
 )
-
-from gloxi import recipes, secretary_quick
 from gloxi.tools import FILES_TOOL, SYSTEM_TOOL
 
 CORPUS_FILE = Path(__file__).parent / "data" / "non_recipe_cases.toml"
