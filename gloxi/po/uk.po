@@ -343,6 +343,11 @@ msgid "I could not save the file, so nothing was kept."
 msgstr "Не вдалося зберегти файл, тож нічого не залишилося."
 
 #: src/gloxi/bad_answer.py
+#, python-brace-format
+msgid "I could not send it: {why}. Nothing was sent. You can try again or save it."
+msgstr "Не вдалося надіслати: {why}. Нічого не надіслано. Можна спробувати ще раз або зберегти."
+
+#: src/gloxi/bad_answer.py
 msgid "It answered in the wrong language"
 msgstr "Відповів не тією мовою"
 
@@ -362,9 +367,17 @@ msgstr "Нічого, скасувати"
 msgid "Nothing has been sent and nothing is saved yet. If you save it, it stays in a file on this computer that you can read and delete; you decide whether to hand it to us. Please check that no personal data is left in it."
 msgstr "Нічого не надіслано й поки нічого не збережено. Якщо ви збережете запис, він лишиться у файлі на цьому комп’ютері: його можна прочитати й видалити, а передати його нам чи ні — вирішуєте ви. Перевірте, що в ньому не лишилося особистих даних."
 
+#: src/gloxi/bad_answer.py
+msgid "Nothing has been sent and nothing is saved yet. If you send it, it goes without your name or any way to reach you, and you can ask to have it deleted later. If you only save it, it stays in a file on this computer that you can read and delete. Please check that no personal data is left in it."
+msgstr "Ще нічого не надіслано й не збережено. Якщо надішлете, воно піде без вашого імені й без будь-якого способу зв’язатися з вами, а згодом можна попросити його видалити. Якщо лише збережете, воно лишиться у файлі на цьому комп’ютері, який можна прочитати й видалити. Перевірте, що в ньому не залишилось особистих даних."
+
 #: src/gloxi/bad_answer.py src/gloxi/feedback.py
 msgid "Please answer 1 or 2."
 msgstr "Відповідайте, будь ласка, 1 або 2."
+
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py
+msgid "Please answer 1, 2 or 3."
+msgstr "Відповідайте, будь ласка, 1, 2 або 3."
 
 #: src/gloxi/bad_answer.py
 #, python-brace-format
@@ -379,6 +392,14 @@ msgstr "Зберегти на цьому комп’ютері"
 #, python-brace-format
 msgid "Saved on this computer only: {path}. Nothing was sent. Thank you! If you want to share it, attach the file to an e-mail to {address}. It is your choice."
 msgstr "Збережено лише на цьому комп’ютері: {path}. Нічого не надіслано. Дякуємо! Якщо хочете поділитися, прикріпіть файл до листа на {address}. Це ваш вибір."
+
+#: src/gloxi/bad_answer.py
+msgid "Send it to the Vilna team"
+msgstr "Надіслати команді Вільна"
+
+#: src/gloxi/bad_answer.py
+msgid "Sent to the Vilna team, exactly as shown above, without your name or contact. Thank you!"
+msgstr "Надіслано команді Вільна саме так, як показано вище, без вашого імені й контактів. Дякуємо!"
 
 #: src/gloxi/bad_answer.py
 msgid "Something else"
@@ -397,6 +418,10 @@ msgid "There is no answer of mine to report yet."
 msgstr "Моєї відповіді, про яку можна повідомити, ще немає."
 
 #: src/gloxi/bad_answer.py
+msgid "This exact text goes to the Vilna team if you send it:"
+msgstr "Саме цей текст піде команді Вільна, якщо ви його надішлете:"
+
+#: src/gloxi/bad_answer.py
 msgid "What was wrong:"
 msgstr "Що було не так:"
 
@@ -407,6 +432,10 @@ msgstr "Ваша примітка:"
 #: src/gloxi/bad_answer.py
 msgid "Your question:"
 msgstr "Ваше питання:"
+
+#: src/gloxi/bad_answer.py
+msgid "the service that sends reports does not answer"
+msgstr "служба, що надсилає звіти, не відповідає"
 
 #: src/gloxi/chat.py
 msgid "Calculating…"
@@ -882,10 +911,6 @@ msgstr "Відкрити форму"
 #, python-brace-format
 msgid "Opening the form in your browser. Thank you! If it does not open: {url}"
 msgstr "Відкриваю форму в браузері. Дякуємо! Якщо вона не відкрилася: {url}"
-
-#: src/gloxi/feedback.py
-msgid "Please answer 1, 2 or 3."
-msgstr "Відповідайте, будь ласка, 1, 2 або 3."
 
 #: src/gloxi/feedback.py
 msgid "Please write a few words, or /cancel to stop."
