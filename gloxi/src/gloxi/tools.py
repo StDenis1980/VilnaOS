@@ -816,17 +816,19 @@ class FileTools:
     def _made_up_place(self, raw: str) -> bool:
         """The weather of a place the person never wrote. Sandro does not ask about a named
         place (permissions.md 4.1.2), so only the person's own words may go out as one."""
-        if self._said_words is None:
-            return False
         try:
             args = json.loads(raw or "{}")
         except (ValueError, RecursionError):
             return False  # _call_program says what is wrong
         place = args.get("place") if isinstance(args, dict) else None
-        if not isinstance(place, str):
-            return False
+        return isinstance(place, str) and not self.wrote(place)
+
+    def wrote(self, place: str) -> bool:
+        """Whether the person typed the words of ``place``; true before they typed anything."""
+        if self._said_words is None:
+            return True
         said = [_latin(word) for word in self._said_words]
-        return not all(
+        return all(
             any(_same_word(_latin(word), other) for other in said)
             for word in _NAME_WORD.findall(place.casefold())
         )

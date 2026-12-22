@@ -1385,12 +1385,12 @@ class Geocoder:
             return found.latitude, found.longitude
         return None
 
-    def resolve_mine(self) -> tuple[float, float] | None:
+    def resolve_mine(self) -> tuple[float, float, str] | None:
         """Where the person is: the stored place, else the capital of their time zone."""
         result = self._from_settings()
         if result.available and len(result.places) == 1:
             found = result.places[0]
-            return found.latitude, found.longitude
+            return found.latitude, found.longitude, found.name
         return None
 
     def lookup(

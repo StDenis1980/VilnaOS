@@ -1553,6 +1553,9 @@ class Secretary:
             days = max(0, min(days, 7))
             # No place named: the weather where the person is, which Sandro asks about.
             place = _nominative(_as_written(place, text))
+            wrote = getattr(self.tools, "wrote", None)
+            if place and wrote and not wrote(place):
+                place = ""  # "яка погода?": the model made up "Kyiv" (KLX, 22.12.2026)
         # "Tomorrow" is read here: the model asked for one day, which is today (KLX 22.12.2026).
         ahead = _days_ahead(text) if days <= 2 else 0
         if previous and not ahead and not _said(_folded_words(text), _TODAY):
@@ -1575,7 +1578,10 @@ class Secretary:
         if outcome.status != "done" or not result.get("available"):
             yield say["weather_none"]
             return
-        place = place or WEATHER_HERE[self.lang]
+        if not place:
+            # Say which town it is: without a stored place it is the capital of the zone.
+            name = plain_line(str(result.get("place_name") or ""))[:MAX_PLACE]
+            place = f"{WEATHER_HERE[self.lang]} ({name})" if name else WEATHER_HERE[self.lang]
         credit = "Weather data by Open-Meteo.com (https://open-meteo.com/, CC BY 4.0)"
         if days == 0:
             yield (

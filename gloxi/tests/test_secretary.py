@@ -780,3 +780,11 @@ def test_the_weather_where_the_person_is_goes_without_a_place(text):
     told, _ = run(tools, text, {"place": "", "days": 0})
     assert tools.calls == [("weather_weather_now", {})]
     assert secretary.WEATHER_HERE["uk"] in told
+
+
+def test_a_place_the_person_did_not_write_means_where_they_are():
+    tools = Tools({"weather_now": {**NOW_RESULT, "place_name": "Madrid"}})
+    tools.wrote = lambda place: False
+    told, _ = run(tools, "яка погода?", {"place": "Київ", "days": 0})  # KLX, 22.12.2026
+    assert tools.calls == [("weather_weather_now", {})]
+    assert "(Madrid)" in told and "Київ" not in told

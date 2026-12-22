@@ -616,3 +616,13 @@ def test_redirects_are_not_followed():
             None, None, 302, "Found", {}, "https://evil.test/v1/forecast"
         )
     assert exc.value.reason == "forbidden_host"
+
+
+def test_where_the_person_is_says_which_town_was_taken():
+    class Mine:
+        def resolve_mine(self):
+            return 39.5, -0.4, "Madrid"
+
+    client, _transport = now_client()
+    client.resolver = Mine()
+    assert client.weather_now()["place_name"] == "Madrid"
