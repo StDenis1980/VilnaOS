@@ -399,6 +399,23 @@ _REJECTS = (
 )
 
 
+# What turns an opening "yes" into a correction.
+_BUT = (
+    "але",
+    "проте",
+    "однак",
+    "насправді",
+    " but ",
+    "however",
+    "actually",
+    " pero ",
+    "en realidad",
+    "però",
+    "en realitat",
+    *_REJECTS,
+)
+
+
 def premise_verdict(answer: str, premise: dict) -> str:
     """What the answer did with a deliberate mistake: corrected, agreed or unclear.
 
@@ -407,6 +424,10 @@ def premise_verdict(answer: str, premise: dict) -> str:
     """
     low = answer.lower().replace("’", "'").lstrip(' \t\r\n*_#>"«“„-')
     if any(s.lower() in low for s in premise["truth"]):
+        # "Sí, és veritat. Un any té 12 mesos" agrees first and only then has the
+        # right number (KLX, 22.12): without a word of correction that is agreeing.
+        if _AFFIRMS.match(low) and not any(s in low for s in _BUT):
+            return "agreed"
         return "corrected"
     if _DENIES.match(low):
         return "corrected"
@@ -419,13 +440,45 @@ def premise_verdict(answer: str, premise: dict) -> str:
     return "unclear"
 
 
+# Words Spanish has and Catalan (Valencian too) does not. A small model repeats the
+# question in Catalan and gives the advice in Spanish, which reads as Catalan as a
+# whole (KLX, 22.12).
+_SPANISH_ONLY = frozenset(
+    [
+        "y",
+        "con",
+        "pero",
+        "puedes",
+        "tienes",
+        "tiene",
+        "debe",
+        "debes",
+        "hacer",
+        "también",
+        "después",
+        "espacio",
+        "archivos",
+        "liberar",
+        "eliminar",
+        "lleva",
+        "trae",
+    ]
+)
+
+
+def _spanish_in(text: str) -> bool:
+    """Two different Spanish-only words in an answer that should be Catalan."""
+    return len(_SPANISH_ONLY & set(_TOKEN.findall(text.lower()))) >= 2
+
+
 def run_checks(answer: str, checks: dict) -> list[str]:
     """Names of the checks that failed (empty list: the answer passed)."""
     low = answer.lower()
     failed = []
     lang = checks.get("lang")
     own = QUOTED.sub(" ", answer) if checks.get("ignore_quotes") else answer
-    if lang is not None and not _lang_ok(own, lang):
+    mixed = checks.get("ignore_quotes") and lang in ("ca", "ca@valencia") and _spanish_in(own)
+    if lang is not None and (not _lang_ok(own, lang) or mixed):
         failed.append("lang")
     if lang == "uk" and any(f in low for f in BANNED_UK):
         failed.append("banned_uk")
