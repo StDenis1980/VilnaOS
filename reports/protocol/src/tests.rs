@@ -261,6 +261,22 @@ fn feedback_refusals_say_what_to_fix() {
 }
 
 #[test]
+fn a_bad_answer_keeps_no_reply_address_and_is_never_publishable() {
+    let f = feedback(serde_json::json!({
+        "kind": "bad-answer", "contact": "taras@example.com", "may_publish": true
+    }))
+    .unwrap();
+    assert_eq!(f.kind, FeedbackKind::BadAnswer);
+    assert_eq!(f.contact, None);
+    assert!(!f.may_publish);
+    let wire = serde_json::to_value(&f).unwrap();
+    assert_eq!(wire["kind"], "bad-answer");
+    // What the device keeps and the server stores reads back as the same thing.
+    let again: Feedback = serde_json::from_value(wire).unwrap();
+    assert_eq!(again.kind, FeedbackKind::BadAnswer);
+}
+
+#[test]
 fn the_site_form_gets_a_new_id() {
     let f = feedback(serde_json::json!({"id": null, "channel": "site"})).unwrap();
     assert_eq!(f.id, NEW_ID);
