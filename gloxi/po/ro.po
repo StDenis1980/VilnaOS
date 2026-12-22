@@ -343,6 +343,11 @@ msgid "I could not save the file, so nothing was kept."
 msgstr "Nu am putut salva fișierul, deci nu s-a păstrat nimic."
 
 #: src/gloxi/bad_answer.py
+#, python-brace-format
+msgid "I could not send it: {why}. Nothing was sent. You can try again or save it."
+msgstr "Nu am putut trimite: {why}. Nu s-a trimis nimic. Puteți încerca din nou sau îl puteți salva."
+
+#: src/gloxi/bad_answer.py
 msgid "It answered in the wrong language"
 msgstr "A răspuns în limba greșită"
 
@@ -362,9 +367,17 @@ msgstr "Nu contează"
 msgid "Nothing has been sent and nothing is saved yet. If you save it, it stays in a file on this computer that you can read and delete; you decide whether to hand it to us. Please check that no personal data is left in it."
 msgstr "Nu s-a trimis nimic și încă nu s-a salvat nimic. Dacă salvați, înregistrarea rămâne într-un fișier pe acest calculator, pe care îl puteți citi și șterge; dumneavoastră decideți dacă ni-l dați. Verificați că nu au rămas date personale în el."
 
+#: src/gloxi/bad_answer.py
+msgid "Nothing has been sent and nothing is saved yet. If you send it, it goes without your name or any way to reach you, and you can ask to have it deleted later. If you only save it, it stays in a file on this computer that you can read and delete. Please check that no personal data is left in it."
+msgstr "Încă nu s-a trimis și nu s-a salvat nimic. Dacă îl trimiteți, pleacă fără numele dvs. și fără nicio cale de a vă contacta, iar mai târziu puteți cere ștergerea lui. Dacă doar îl salvați, rămâne într-un fișier pe acest calculator, pe care îl puteți citi și șterge. Verificați să nu fi rămas date personale."
+
 #: src/gloxi/bad_answer.py src/gloxi/feedback.py
 msgid "Please answer 1 or 2."
 msgstr "Răspundeți cu 1 sau 2."
+
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py
+msgid "Please answer 1, 2 or 3."
+msgstr "Răspundeți cu 1, 2 sau 3."
 
 #: src/gloxi/bad_answer.py
 #, python-brace-format
@@ -379,6 +392,14 @@ msgstr "Salvează pe acest calculator"
 #, python-brace-format
 msgid "Saved on this computer only: {path}. Nothing was sent. Thank you! If you want to share it, attach the file to an e-mail to {address}. It is your choice."
 msgstr "Salvat doar pe acest calculator: {path}. Nu s-a trimis nimic. Mulțumim! Dacă doriți să-l împărtășiți, atașați fișierul la un e-mail către {address}. Este alegerea dumneavoastră."
+
+#: src/gloxi/bad_answer.py
+msgid "Send it to the Vilna team"
+msgstr "Trimite echipei Vilna"
+
+#: src/gloxi/bad_answer.py
+msgid "Sent to the Vilna team, exactly as shown above, without your name or contact. Thank you!"
+msgstr "Trimis echipei Vilna exact ca mai sus, fără numele sau contactul dvs. Mulțumim!"
 
 #: src/gloxi/bad_answer.py
 msgid "Something else"
@@ -397,6 +418,10 @@ msgid "There is no answer of mine to report yet."
 msgstr "Nu există încă un răspuns de-al meu de raportat."
 
 #: src/gloxi/bad_answer.py
+msgid "This exact text goes to the Vilna team if you send it:"
+msgstr "Exact acest text ajunge la echipa Vilna dacă îl trimiteți:"
+
+#: src/gloxi/bad_answer.py
 msgid "What was wrong:"
 msgstr "Ce a fost greșit:"
 
@@ -407,6 +432,10 @@ msgstr "Nota dumneavoastră:"
 #: src/gloxi/bad_answer.py
 msgid "Your question:"
 msgstr "Întrebarea dumneavoastră:"
+
+#: src/gloxi/bad_answer.py
+msgid "the service that sends reports does not answer"
+msgstr "serviciul care trimite rapoartele nu răspunde"
 
 #: src/gloxi/chat.py
 msgid "Calculating…"
@@ -882,10 +911,6 @@ msgstr "Deschide formularul"
 #, python-brace-format
 msgid "Opening the form in your browser. Thank you! If it does not open: {url}"
 msgstr "Deschid formularul în browser. Mulțumim! Dacă nu se deschide: {url}"
-
-#: src/gloxi/feedback.py
-msgid "Please answer 1, 2 or 3."
-msgstr "Răspundeți cu 1, 2 sau 3."
 
 #: src/gloxi/feedback.py
 msgid "Please write a few words, or /cancel to stop."
