@@ -355,13 +355,15 @@ def test_read_document_reads_docx_and_refuses_pdf(tmp_path):
     root.mkdir()
     xml = (
         '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
-        "<w:body><w:p><w:r><w:t>Payment within 30 days</w:t></w:r></w:p></w:body></w:document>"
+        "<w:body><w:p><w:r><w:t>Pay</w:t></w:r><w:r><w:t>ment within 30 days</w:t></w:r></w:p>"
+        "<w:p><w:r><w:t>Ends in May</w:t></w:r></w:p></w:body></w:document>"
     )
     with zipfile.ZipFile(root / "deal.docx", "w") as z:
         z.writestr("word/document.xml", xml)
     (root / "deal.pdf").write_bytes(b"%PDF-1.7")
     files = Files([root], tmp_path / "backups")
-    assert "Payment within 30 days" in files.read_document(str(root / "deal.docx"))["text"]
+    text = files.read_document(str(root / "deal.docx"))["text"]
+    assert text.splitlines() == ["Payment within 30 days", "Ends in May"]
     with pytest.raises(FilesError):
         files.read_document(str(root / "deal.pdf"))
     with pytest.raises(FilesError):
