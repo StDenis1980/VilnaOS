@@ -1,5 +1,7 @@
 # 0042. Захист родини: шахрайство, дитячі профілі, допомога родича
 
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
 - Стан: Прийнято
 - Дата: 2026-12-22
 - Пов'язано: issue #782, [ADR 0022](0022-call-recording-and-dictation.md) (попередження під час дзвінка), [ADR 0025](0025-gloxi-system-service.md), [ADR 0033](0033-gloxi-ai-act-transparency.md)
