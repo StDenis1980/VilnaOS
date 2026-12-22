@@ -788,3 +788,10 @@ def test_a_place_the_person_did_not_write_means_where_they_are():
     told, _ = run(tools, "яка погода?", {"place": "Київ", "days": 0})  # KLX, 22.12.2026
     assert tools.calls == [("weather_weather_now", {})]
     assert "(Madrid)" in told and "Київ" not in told
+
+
+def test_a_named_town_the_model_rewrote_is_not_taken_for_where_they_are():
+    tools = Tools({"weather_now": NOW_RESULT})
+    tools.wrote = lambda place: False
+    told, _ = run(tools, "яка погода в Нью-Йорку?", {"place": "New York", "days": 0})
+    assert not tools.calls and told == SAY["uk"]["need_place"]

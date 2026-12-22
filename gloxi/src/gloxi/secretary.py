@@ -1555,6 +1555,9 @@ class Secretary:
             place = _nominative(_as_written(place, text))
             wrote = getattr(self.tools, "wrote", None)
             if place and wrote and not wrote(place):
+                if _place_named(text):  # they named a town the model rewrote: not "here"
+                    yield say["need_place"]
+                    return
                 place = ""  # "яка погода?": the model made up "Kyiv" (KLX, 22.12.2026)
         # "Tomorrow" is read here: the model asked for one day, which is today (KLX 22.12.2026).
         ahead = _days_ahead(text) if days <= 2 else 0
