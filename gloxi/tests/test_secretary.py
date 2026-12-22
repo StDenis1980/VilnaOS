@@ -532,11 +532,23 @@ def test_a_forecast_for_some_days():
         {"weather_forecast": {"available": True, "days": [DAY, {**DAY, "date": "2026-12-18"}]}}
     )
     told, _ = run(
-        tools, "What's the weather in Valencia tomorrow?", {"place": "Valencia", "days": 2}
+        tools, "What's the weather in Valencia for two days?", {"place": "Valencia", "days": 2}
     )
     assert tools.calls == [("weather_weather_forecast", {"place": "Valencia", "days": 2})]
     assert "2026-12-17: 8…15.5 °C, cloudy" in told
     assert told.count("2026-12-1") == 2
+
+
+def test_tomorrow_shows_the_day_after_today_not_today():
+    tools = Tools(
+        {"weather_forecast": {"available": True, "days": [DAY, {**DAY, "date": "2026-12-18"}]}}
+    )
+    # The model answers days=1, which alone would show today (KLX, 22.12.2026).
+    told, _ = run(
+        tools, "What's the weather in Valencia tomorrow?", {"place": "Valencia", "days": 1}
+    )
+    assert tools.calls == [("weather_weather_forecast", {"place": "Valencia", "days": 2})]
+    assert "2026-12-18" in told and "2026-12-17" not in told
 
 
 def test_no_weather_data_is_said_and_no_number_is_made_up():
@@ -699,3 +711,29 @@ def test_a_source_needs_all_its_words_to_be_named():
     tools = Tools({"news_sources": sources, "news_headlines": HEADLINES})
     run(tools, "news from the morning")
     assert tools.calls[1][1]["source_ids"] == ["x", "s0", "s1"]
+
+
+@pytest.mark.parametrize(
+    ("place", "text", "expected"),
+    [
+        ("Сагуно", "яка погода в сагунто?ґ", "Сагунто"),  # KLX, 22.12.2026
+        ("Валенсія", "яка погода у Валенсії?", "Валенсія"),
+        ("Kraków", "pogoda w Krakowie", "Kraków"),
+        ("Madrid", "weather in Madrid", "Madrid"),
+    ],
+)
+def test_the_place_the_model_dropped_a_letter_of_is_taken_from_the_message(place, text, expected):
+    assert secretary._as_written(place, text) == expected
+
+
+@pytest.mark.parametrize(
+    ("text", "ahead"),
+    [
+        ("яка погода завтра в Сагунто?", 1),
+        ("weather the day after tomorrow", 2),
+        ("¿qué tiempo hace por la mañana?", 0),
+        ("яка погода в Сагунто?", 0),
+    ],
+)
+def test_tomorrow_is_read_by_the_program(text, ahead):
+    assert secretary._days_ahead(text) == ahead

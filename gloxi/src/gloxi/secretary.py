@@ -1487,6 +1487,11 @@ class Secretary:
         days = answer.get("days") if answer else 0
         days = days if isinstance(days, int) and not isinstance(days, bool) else 0
         days = max(0, min(days, 7))
+        place = _as_written(place, text)
+        # "Tomorrow" is read here: the model asked for one day, which is today (KLX 22.12.2026).
+        ahead = _days_ahead(text) if days <= 2 else 0
+        if ahead:
+            days = ahead + 1
         if days == 0:
             outcome = self._call(WEATHER_TOOL, "weather_now", {"place": place})
         else:
@@ -1514,7 +1519,13 @@ class Secretary:
             )
             return
         rows = []
-        for day in [d for d in result.get("days") or [] if isinstance(d, dict)][:7]:
+        listed = [d for d in result.get("days") or [] if isinstance(d, dict)][:7]
+        if ahead:
+            listed = listed[ahead : ahead + 1]
+            if not listed:
+                yield say["weather_none"]
+                return
+        for day in listed:
             rows.append(
                 say["weather_day"].format(
                     date=plain_line(str(day.get("date") or ""))[:10],
@@ -1842,6 +1853,40 @@ def _human_size(n: int) -> str:
                 else f"{size:.0f} {unit}"
             )
     return ""  # pragma: no cover
+
+
+_PLACE_WORD = re.compile(r"[^\W\d_]+(?:-[^\W\d_]+)*")
+_AFTER_TOMORROW = re.compile(r"\b(?:післязавтра|day after tomorrow|pasado mañana|pojutrze)\b")
+# "This morning", not "tomorrow".
+_MORNING = re.compile(r"\b(?:(?:por|de) la mañana|esta mañana|heute morgen|guten morgen)\b")
+
+
+def _days_ahead(text: str) -> int:
+    """1 for "tomorrow", 2 for the day after, 0 when the message names neither."""
+    low = _MORNING.sub(" ", text.lower())
+    if _AFTER_TOMORROW.search(low):
+        return 2
+    return 1 if _said(_folded_words(low), _TOMORROW) else 0
+
+
+def _as_written(place: str, text: str) -> str:
+    """The person's own word when the model dropped a letter or two inside the name.
+
+    KLX, 22.12.2026: "Сагуно" for "сагунто", 4 times of 9. The first letters and the last
+    one must agree, so a nominative the model made ("Валенсії" to "Валенсія") stays.
+    """
+    name = place.casefold()
+    words = _PLACE_WORD.findall(text)
+    if len(name) < 4 or name in (w.casefold() for w in words):
+        return place
+    for word in words:
+        low = word.casefold()
+        if not 0 < len(low) - len(name) <= 2 or low[:3] != name[:3] or low[-1] != name[-1]:
+            continue
+        rest = iter(low)
+        if all(letter in rest for letter in name):
+            return word[0].upper() + word[1:]
+    return place
 
 
 def _deg(value: Any) -> str:
