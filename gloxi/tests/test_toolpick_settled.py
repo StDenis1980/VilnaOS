@@ -41,3 +41,26 @@ def test_a_new_message_can_still_change_the_set():
     cases = pick.load_cases()
     changed = any(pick.offered_names(tools, case.text) != warm for case in cases[:40])
     assert changed
+
+
+@needs_checkout
+def test_a_function_the_model_just_called_stays_through_a_vague_reply(monkeypatch):
+    from gloxi.tools import MAX_PROGRAM_FUNCTIONS, FileTools, ToolOutcome
+
+    monkeypatch.setattr(
+        FileTools,
+        "_call_program",
+        lambda self, program, raw, turn: ToolOutcome("op", None, "done", "ok", "", ""),
+    )
+
+    listed = pick.listed_programs()
+    tools = pick.file_tools(listed)
+    tools.definitions()
+    tools.definitions("Turn on the dark theme")
+    called = "settings_set_color_scheme"
+    assert called in pick.offered_names(tools, "Turn on the dark theme")
+    tools.call(called, "{}", user_turn=1)
+    # A reply that names many other things (their words, none of them the theme).
+    noise = "ok do it: backup, text size, accent colour, cloud folders, app update, sound"
+    assert called in pick.offered_names(tools, noise)
+    assert len(pick.offered_names(tools, noise)) > MAX_PROGRAM_FUNCTIONS  # files_* too

@@ -70,7 +70,11 @@ MODEL_OPERATIONS: dict[str, frozenset[str]] = {
 }
 # Functions of other programs offered at once (ADR 0017, step 5). Small local
 # models choose worse among many functions; measure on gloxi-bench before raising.
-MAX_PROGRAM_FUNCTIONS = 8
+# 5, not 8: each function is ~107 tokens that a processor without a GPU reads at
+# ~21 tokens a second, and the set changes with the message (KLX, 21.12.2026,
+# Qwen3 4B: request 1896 -> 1601 tokens, re-read 401 -> 349 per request, bench
+# score within noise; pick hit rate 835 -> 828 of 840).
+MAX_PROGRAM_FUNCTIONS = 5
 # What the program says about an operation, as much as goes to the model.
 MAX_PROGRAM_SAID = 400
 # Function names: what llama-server and OpenAI-style APIs accept.
@@ -122,7 +126,7 @@ ERROR_NOTE = (
 # reads all of them before each answer (about 16 tokens a second on a slow
 # processor): keep them short. The prompt says the rest once (``prompt()``).
 _PATH = {"type": "string", "description": "Absolute path"}
-_REASON = {"type": "string", "description": "Why, in one short sentence in the user's language"}
+_REASON = {"type": "string", "description": "Why, short, in the user's language"}
 
 
 @dataclass(frozen=True)
@@ -407,6 +411,10 @@ class FileTools:
         self._previous = ""
         # The message the bm25 set was last settled for (``programs``).
         self._settled_for: str | None = None
+        # Program functions the model called since the last message settled, and
+        # those of the last message that called any (kept in the set, ``programs``).
+        self._called: list[str] = []
+        self._recent: list[str] = []
         # stems: built-in _scores; bm25: gloxi.toolpick. Default is stems.
         self.picker = picker
         # calculate and date_math, and recipe hints: off until turned on
@@ -485,6 +493,8 @@ class FileTools:
         self._chosen, self._asked = [], {}
         self._previous = ""
         self._settled_for = None
+        self._called = []
+        self._recent = []
         self._mail = _MailSeen()
         return self._offer
 
@@ -659,6 +669,10 @@ class FileTools:
             # 835 of 840, as before), and later steps for the same text leave it.
             if query and query == self._settled_for:
                 return [ops[name] for name in self._chosen]
+            if query and self._called:
+                self._recent, self._called = self._called, []
+            # At most half of the places: the rest stays open to what the message asks.
+            keep = tuple(self._recent[-max(1, MAX_PROGRAM_FUNCTIONS // 2) :]) if query else ()
             for _ in range(2 if query else 1):
                 chosen, asked, queries, previous = apply(
                     ops,
@@ -667,6 +681,7 @@ class FileTools:
                     asked=self._asked,
                     queries=self._queries,
                     previous=self._previous,
+                    keep=keep,
                 )
                 self._chosen = chosen
                 self._asked = asked
@@ -850,6 +865,9 @@ class FileTools:
             if program.tool == WEATHER_TOOL and self._made_up_place(raw_arguments):
                 why = "write the place exactly as the person wrote it"
                 return replace(self.not_run(name, why), label=program.label)
+            if name in self._called:
+                self._called.remove(name)
+            self._called.append(name)
             outcome = self._call_program(program, raw_arguments, user_turn)
             return replace(outcome, label=program.label)
         op_name = name.removeprefix("files_")
@@ -1099,6 +1117,8 @@ class FileTools:
         self._chosen, self._asked = [], {}
         self._previous = ""
         self._settled_for = None
+        self._called = []
+        self._recent = []
         self._heard_text = ""
         self._said_words = None
 
