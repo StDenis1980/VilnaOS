@@ -83,4 +83,22 @@
 
 ## Правило: зміна, що чіпає перевірку TPM (Denys 21.12.2026)
 
-Будь-яка зміна cmdline (`/etc/kernel/cmdline`), initrd (тема Plymouth, `dracut.conf.d`, модулі), ядра чи завантажувача змінює вимірювання PCR, і диск просить пароль. Тому така зміна в пакеті чи образі мусить у тій самій транзакції перебудувати initrd і оновити прогнози (`sdbootutil update-predictions`): пакет, що кладе файли в initrd, викликає `%{?regenerate_initrd_post}` і `%{?regenerate_initrd_posttrans}` (`sdbootutil-rpm-scriptlets` з `patterns-vilna-base` перехоплює їх), а скрипт, що міняє cmdline, після зміни викликає `sdbootutil update-all-entries` і `sdbootutil update-predictions`. Не перевірено у VM з TPM: пройти `transactional-update pkg update plymouth-branding-Vilna` → перезапуск без запиту пароля.
+Будь-яка зміна cmdline (`/etc/kernel/cmdline`), initrd (тема Plymouth, `dracut.conf.d`, модулі), ядра чи завантажувача змінює вимірювання PCR, і диск просить пароль. Тому така зміна в пакеті чи образі мусить у тій самій транзакції перебудувати initrd і оновити прогнози (`sdbootutil update-predictions`): пакет, що кладе файли в initrd, викликає `%{?regenerate_initrd_post}` і `%{?regenerate_initrd_posttrans}` (їх перехоплює `sdbootutil-rpm-scriptlets`: з `patterns-vilna-base` це не окремий пакет, а назва, яку надає `suse-module-tools-scriptlets`, тож перевіряти `rpm -q --whatprovides sdbootutil-rpm-scriptlets`), а скрипт, що міняє cmdline, після зміни викликає `sdbootutil update-all-entries` і `sdbootutil update-predictions`. Не перевірено у VM з TPM: пройти `transactional-update pkg update plymouth-branding-Vilna` → перезапуск без запиту пароля.
+
+### Відомі повідомлення sdbootutil і SELinux ([#770](https://github.com/StDenis1980/VilnaOS/issues/770))
+
+Помічені у VM без Secure Boot (Build20.19 і встановлення з Live Build16.43, 22.12.2026):
+
+- **`PCRs 7 dropped from the policy (component mapping)`** під час перебудови прогнозів. `sdbootutil` пише це, коли `systemd-pcrlock` не може пояснити всі записи PCR 7 у журналі вимірювань; тоді диск прив'язується без PCR 7 (PCR 4, 5, 9 лишаються). Причину для цієї VM не з'ясовано: її диски видалено, а збережені журнали не мають виводу `systemd-pcrlock log`. Під час наступної перевірки з шифруванням зняти:
+
+  ```sh
+  mokutil --sb-state
+  sudo /usr/lib/systemd/systemd-pcrlock log --pcr=7      # записи без компонента
+  ls /var/lib/pcrlock.d /usr/local/lib/pcrlock.d
+  jq '[.pcrValues[].pcr] | unique' /var/lib/systemd/pcrlock.json
+  journalctl -b | grep 'dropped from the policy'
+  ```
+
+- **AVC `sdbootutil_t` з `permissive=1`**: домен `sdbootutil_t` у політиці openSUSE дозвільний і нічого не блокує. Якщо openSUSE зробить його примусовим, спершу перевірити, що прогнози TPM досі оновлюються.
+- **6 AVC `useradd_t` на новій домашній теці** (`unlabeled_t`): `useradd` створює домашню теку підтомом btrfs, а корінь нового підтому ще не має мітки. Мітки, власника й вміст зі `/etc/skel` одразу виправляє `vilna-home-setup` (ADR 0026). Дозволяти `useradd_t` писати в `unlabeled_t` ми не стали: це ширший доступ заради тиші в журналі.
+
