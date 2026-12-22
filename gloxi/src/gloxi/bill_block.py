@@ -88,7 +88,8 @@ WORDS = {
 ASK_SHORT = (
     "Gloxi itself shows the person the amount to pay and the due date from this document "
     "under your answer. Unless they ask for something else, say in at most three short "
-    "sentences what the document is for, and give no amounts, dates or calculations."
+    "sentences what the document is for, and give no amounts, dates or calculations. "
+    "Answer in the language of the person's message, not the language of these notes."
 )
 
 
