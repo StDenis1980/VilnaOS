@@ -1596,6 +1596,7 @@ class GloxiApp(Adw.Application):
             remember_refusals=settings.chat_remember_refusals,
             morning_digest=settings.tools_morning_digest,
             why_flow=settings.tools_why_flow,
+            scam_check=settings.tools_scam_check,
             memory=memory_store.from_settings(settings),
             recipes=settings.tools_recipes,
             action_log=settings.tools_action_log,

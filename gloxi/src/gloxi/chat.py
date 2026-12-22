@@ -29,6 +29,7 @@ from gloxi import (
     net_live,
     recipes,
     refusals,
+    scam_check,
     secretary,
     sources,
     tidy_flow,
@@ -276,6 +277,7 @@ class Conversation:
         morning_digest: bool = False,
         schedule: bool = False,
         why_flow: bool = False,
+        scam_check: bool = False,
         recipes: bool = False,
         action_log: bool = False,
         usage_log: usage.UsageLog | None = None,
@@ -311,6 +313,8 @@ class Conversation:
         self.schedule_store: schedule_mod.Store | None = None
         # [tools] why_flow: "why does it not work" from fixed steps (off until measured).
         self.why_flow = why_flow
+        # [tools] scam_check: "is this a scam?" about a pasted message, by fixed rules.
+        self.scam_check = scam_check
         # [tools] recipes: the secretary's frequent requests as fixed steps (gloxi.secretary).
         self.recipes = recipes
         self.secretary_state = secretary.State()
@@ -434,6 +438,8 @@ class Conversation:
 
     def route(self, text: str, *, force: Target | None = None) -> Route:
         """Decide where ``text`` would go, without sending it."""
+        if self.scam_check and scam_check.wants(text):
+            force = "local"  # the rules answer; the pasted text goes nowhere
         return self.router.decide(text, force=force)
 
     def ask(self, text: str, route: Route) -> Iterator[str]:
@@ -528,6 +534,14 @@ class Conversation:
                 self._way("memory")
                 yield outcome.message
                 return
+        if self.scam_check and scam_check.wants(text):
+            # Fixed rules answer; no model reads the pasted text and it is not kept.
+            told = scam_check.answer(text, self.ui_lang)
+            self._way("scam_check")
+            self.history.append({"role": "user", "content": scam_check.KEPT})
+            self.history.append({"role": "assistant", "content": told})
+            yield told
+            return
         if self.tools is not None and getattr(self.tools, "own", False):
             # A message that is only a sum: the program answers, the model is not asked.
             lang = mail_flow.language(text)

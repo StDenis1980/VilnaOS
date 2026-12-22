@@ -40,6 +40,7 @@ environment variables. The config file lives at
     morning_digest = false       # "what is on today": events, backups, health; off until measured
     schedule = false             # "every morning at 8 the digest", told daily; off
     why_flow = false             # "why does it not work": services, health, backups; off
+    scam_check = false           # "is this a scam?" about a pasted message; off
     recipes = true               # fixed steps: calendar, mail, reminders, volume, ...; off = false
     speedtest = false            # offer mcp/speedtest (speed of the internet, with consent); off
     weather = true               # offer mcp/weather (D124); off = false
@@ -234,6 +235,8 @@ class Settings:
     tools_schedule: bool = False
     # "Why does it not work" from failed services, health, backups (gloxi.why_flow). Off by default.
     tools_why_flow: bool = False
+    # "Is this a scam?" about a pasted message, by fixed rules (gloxi.scam_check). Off by default.
+    tools_scam_check: bool = False
     # [memory] (ADR 0040): remember what the person asks to; on by default.
     memory_enabled: bool = True
     memory_share_with_cloud: bool = False
@@ -403,6 +406,7 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
         ),
         tools_schedule=_flag(_get(env, "GLOXI_SCHEDULE", tools, "schedule", False)),
         tools_why_flow=_flag(_get(env, "GLOXI_WHY_FLOW", tools, "why_flow", False)),
+        tools_scam_check=_flag(_get(env, "GLOXI_SCAM_CHECK", tools, "scam_check", False)),
         memory_enabled=_flag(_get(env, "GLOXI_MEMORY", memory, "enabled", True)),
         memory_share_with_cloud=_flag(
             _get(env, "GLOXI_MEMORY_CLOUD", memory, "share_with_cloud", False)
