@@ -89,6 +89,23 @@ def prose(text: str) -> str:
     return rest if any(ch.isalpha() for ch in rest) else text
 
 
+# A letter or notice quoted in Spanish is longer than the Ukrainian question around
+# it, and Gloxi asked the model to answer in Spanish (#779). Quoted passages and
+# "> " lines say nothing about the person's own language.
+QUOTED = re.compile(r'«[^»]*»|“[^”]*”|„[^“”]*[“”]|"[^"\n]*"|^[ \t]*>.*$', re.MULTILINE)
+
+
+def own_words(text: str) -> str:
+    """``prose`` without quoted passages: what the language is guessed from.
+
+    The quotes stay when nothing else is left, so a message that is only a quote
+    is still guessed as before.
+    """
+    said = prose(text)
+    rest = QUOTED.sub(" ", said)
+    return rest if any(ch.isalpha() for ch in rest) else said
+
+
 def normalise(lang: str | None) -> str | None:
     """One of LANGUAGE_NAMES from a locale name such as ``ca_ES.UTF-8@valencia``."""
     if not lang or not isinstance(lang, str):
