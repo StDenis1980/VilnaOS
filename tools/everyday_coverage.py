@@ -368,6 +368,10 @@ class PureRouter:
     """Thin wrapper around Gloxi's pure routing functions for offline evaluation."""
 
     def __init__(self, repo_root: Path) -> None:
+        # With gloxi installed, the imports and the manifests are found even
+        # from a wrong root, so the checkout is looked for first.
+        if not (repo_root / "gloxi" / "src" / "gloxi").is_dir():
+            raise OSError(f"not a repository checkout: {repo_root}")
         _ensure_gloxi_importable(repo_root)
         from gloxi.bench import pick
         from gloxi.own import calc, when
@@ -381,10 +385,6 @@ class PureRouter:
         self._toolpick = toolpick
 
         listed = pick.listed_programs(root=repo_root)
-        if not listed:
-            # With gloxi installed the import works from anywhere: an empty
-            # list is what shows that this is not a checkout.
-            raise ValueError(f"no program manifests under {repo_root}")
         self._tools = pick.file_tools(listed)
         self._tools.offered()
         self._ops = self._tools._programs
