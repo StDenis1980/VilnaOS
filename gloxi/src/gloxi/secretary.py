@@ -47,6 +47,7 @@ from gloxi import (
 from gloxi.llm import Message, ModelError, ModelUnavailable
 from gloxi.mail_flow import MailFlow
 from gloxi.recipes import function_for
+from gloxi.request_guard import request_part
 from gloxi.tools import (
     CALENDAR_TOOL,
     FILES_TOOL,
@@ -441,7 +442,15 @@ def detect(tools: FileTools, text: str, state: State | None = None) -> str | Non
         tools, NEWS_TOOL, "news_sources", "news_headlines"
     ):
         return "news"
-    follow = _toggles(tools, text, folded, state) or _settings_follow(tools, folded, state)
+    asked = request_part(text)
+    follow = _toggles(tools, text, folded, state)
+    if not follow:
+        follow = _settings_follow(tools, folded, state)
+        # A change needs a request: "don't switch to dark" is not one.
+        if follow in ("theme", "backup_copy", "settings_undo") and (
+            _settings_follow(tools, _folded_words(asked), state) != follow
+        ):
+            follow = None
     if follow:
         return follow
     if _backup_words(folded) and _available(tools, BACKUP_TOOL, "status"):
@@ -454,7 +463,7 @@ def detect(tools: FileTools, text: str, state: State | None = None) -> str | Non
         and "search" in _offered_files(tools)
     ):
         return "files"
-    quick = _quick(tools, text, folded, state)
+    quick = _quick(tools, asked, _folded_words(asked), state) if asked else None
     if quick:
         return quick
     create = _said(folded, _stems(CALENDAR_TOOL, "create_event"))

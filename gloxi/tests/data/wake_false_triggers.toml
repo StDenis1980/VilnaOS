@@ -1,0 +1,1223 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# False-trigger text corpus for the "Hey Gloxi" wake phrase (D207).
+#
+# Covers the 10 core European languages of Vilna OS (ADR 0009):
+# uk, en, es, pl, de, fr, it, ro, cs, lt.
+# Every name, place and phrase here is invented; no personal data or secrets.
+#
+# kind:
+#   "similar_word"     — similar-sounding or near-miss words (standalone or in a phrase)
+#   "greeting_other"   — a recognised greeting followed by another word, name or assistant
+#   "everyday"         — ordinary short conversational utterances that VAD segments
+#   "mid_sentence"     — mentions of Gloxi mid-sentence or after non-greeting words
+#   "punctuation_case" — uppercase, quotes, hyphens, apostrophes or diacritics on non-calls
+
+# --- uk (Ukrainian) ---------------------------------------------------------
+[[case]]
+lang = "uk"
+kind = "similar_word"
+text = "Глобус стоїть на полиці біля вікна."
+
+[[case]]
+lang = "uk"
+kind = "similar_word"
+text = "Глухі звуки долинали з коридору."
+
+[[case]]
+lang = "uk"
+kind = "similar_word"
+text = "Голоси за дверима поступово стихли."
+
+[[case]]
+lang = "uk"
+kind = "similar_word"
+text = "Глюки в програмі зникли після оновлення."
+
+[[case]]
+lang = "uk"
+kind = "similar_word"
+text = "Глоксинія зацвіла на підвіконні."
+
+[[case]]
+lang = "uk"
+kind = "similar_word"
+text = "Глоки зберігаються у тирі під замком."
+
+[[case]]
+lang = "uk"
+kind = "similar_word"
+text = "Глоси на полях старого рукопису."
+
+[[case]]
+lang = "uk"
+kind = "similar_word"
+text = "Глосі бракує точного пояснення."
+
+[[case]]
+lang = "uk"
+kind = "greeting_other"
+text = "Гей, хлопці, ходімо на обід!"
+
+[[case]]
+lang = "uk"
+kind = "greeting_other"
+text = "Привіт, Галино, як твої справи?"
+
+[[case]]
+lang = "uk"
+kind = "greeting_other"
+text = "Хей, голосисті сусіди, тихіше!"
+
+[[case]]
+lang = "uk"
+kind = "greeting_other"
+text = "Ей, блоки живлення вже привезли?"
+
+[[case]]
+lang = "uk"
+kind = "greeting_other"
+text = "Привіт, глобус знайшовся у шафі."
+
+[[case]]
+lang = "uk"
+kind = "everyday"
+text = "Доброго ранку."
+
+[[case]]
+lang = "uk"
+kind = "everyday"
+text = "Зачини, будь ласка, вікно."
+
+[[case]]
+lang = "uk"
+kind = "everyday"
+text = "Скільки зараз часу?"
+
+[[case]]
+lang = "uk"
+kind = "everyday"
+text = "Добре, домовились на завтра."
+
+[[case]]
+lang = "uk"
+kind = "everyday"
+text = "Постав чайник на плиту."
+
+[[case]]
+lang = "uk"
+kind = "mid_sentence"
+text = "Мені подобається, як Глокси працює офлайн."
+
+[[case]]
+lang = "uk"
+kind = "mid_sentence"
+text = "Новий Глокси не надсилає аудіо в мережу."
+
+[[case]]
+lang = "uk"
+kind = "mid_sentence"
+text = "Ми вчора обговорювали Глокси на зустрічі."
+
+[[case]]
+lang = "uk"
+kind = "punctuation_case"
+text = "ГЛОБУС!"
+
+[[case]]
+lang = "uk"
+kind = "punctuation_case"
+text = "«Глухий» — це прикметник."
+
+[[case]]
+lang = "uk"
+kind = "punctuation_case"
+text = "Гей... ні, здалося."
+
+# --- en (English) -----------------------------------------------------------
+[[case]]
+lang = "en"
+kind = "similar_word"
+text = "Glossy paper jams in the old printer."
+
+[[case]]
+lang = "en"
+kind = "similar_word"
+text = "Galaxy photos look sharper at night."
+
+[[case]]
+lang = "en"
+kind = "similar_word"
+text = "Gloxinia needs indirect morning light."
+
+[[case]]
+lang = "en"
+kind = "similar_word"
+text = "Glock is mentioned in the museum guide."
+
+[[case]]
+lang = "en"
+kind = "similar_word"
+text = "Glocks are listed in the historical catalogue."
+
+[[case]]
+lang = "en"
+kind = "similar_word"
+text = "Epoxy resin dries in twenty minutes."
+
+[[case]]
+lang = "en"
+kind = "similar_word"
+text = "Proxy settings are in the network panel."
+
+[[case]]
+lang = "en"
+kind = "similar_word"
+text = "Flocks of starlings crossed the valley."
+
+[[case]]
+lang = "en"
+kind = "greeting_other"
+text = "Hey Google, skip this track."
+
+[[case]]
+lang = "en"
+kind = "greeting_other"
+text = "Hey Alexa, turn off the lamp."
+
+[[case]]
+lang = "en"
+kind = "greeting_other"
+text = "Hey, Glocks are not allowed in the park."
+
+[[case]]
+lang = "en"
+kind = "greeting_other"
+text = "Hey glossy magazine, nice cover."
+
+[[case]]
+lang = "en"
+kind = "greeting_other"
+text = "Hey Roxy, bring the keys please."
+
+[[case]]
+lang = "en"
+kind = "everyday"
+text = "Good morning everyone."
+
+[[case]]
+lang = "en"
+kind = "everyday"
+text = "Pass the salt, please."
+
+[[case]]
+lang = "en"
+kind = "everyday"
+text = "See you after lunch."
+
+[[case]]
+lang = "en"
+kind = "everyday"
+text = "Wait a second."
+
+[[case]]
+lang = "en"
+kind = "everyday"
+text = "Let's check the timetable."
+
+[[case]]
+lang = "en"
+kind = "mid_sentence"
+text = "I told my colleague about Gloxi yesterday."
+
+[[case]]
+lang = "en"
+kind = "mid_sentence"
+text = "Using Gloxi offline keeps voice local."
+
+[[case]]
+lang = "en"
+kind = "mid_sentence"
+text = "Have you tried Gloxi on Linux yet?"
+
+[[case]]
+lang = "en"
+kind = "punctuation_case"
+text = "GLOSSY!"
+
+[[case]]
+lang = "en"
+kind = "punctuation_case"
+text = "Glock-19 is a model name."
+
+[[case]]
+lang = "en"
+kind = "punctuation_case"
+text = "Hey — wait, never mind."
+
+# --- es (Spanish) -----------------------------------------------------------
+[[case]]
+lang = "es"
+kind = "similar_word"
+text = "Glosa al margen del capítulo tercero."
+
+[[case]]
+lang = "es"
+kind = "similar_word"
+text = "Glosario de términos técnicos al final."
+
+[[case]]
+lang = "es"
+kind = "similar_word"
+text = "Globos de colores para la fiesta."
+
+[[case]]
+lang = "es"
+kind = "similar_word"
+text = "Glucosa alta después del desayuno."
+
+[[case]]
+lang = "es"
+kind = "similar_word"
+text = "Gloria llegó temprano a la estación."
+
+[[case]]
+lang = "es"
+kind = "similar_word"
+text = "Glotis inflamada por el frío."
+
+[[case]]
+lang = "es"
+kind = "similar_word"
+text = "Glaciar en retroceso durante el verano."
+
+[[case]]
+lang = "es"
+kind = "similar_word"
+text = "Bloques de madera sobre la mesa."
+
+[[case]]
+lang = "es"
+kind = "greeting_other"
+text = "Hola Gloria, ¿cómo estás hoy?"
+
+[[case]]
+lang = "es"
+kind = "greeting_other"
+text = "Ey, globos en el techo de la sala."
+
+[[case]]
+lang = "es"
+kind = "greeting_other"
+text = "Hola, glosa el texto con calma."
+
+[[case]]
+lang = "es"
+kind = "greeting_other"
+text = "Eh, bloques de hielo en el cubo."
+
+[[case]]
+lang = "es"
+kind = "greeting_other"
+text = "Hola Google, pon música tranquila."
+
+[[case]]
+lang = "es"
+kind = "everyday"
+text = "Buenos días."
+
+[[case]]
+lang = "es"
+kind = "everyday"
+text = "¿Qué hora es?"
+
+[[case]]
+lang = "es"
+kind = "everyday"
+text = "Hasta luego."
+
+[[case]]
+lang = "es"
+kind = "everyday"
+text = "Cierra la puerta, por favor."
+
+[[case]]
+lang = "es"
+kind = "everyday"
+text = "Vamos al mercado por la tarde."
+
+[[case]]
+lang = "es"
+kind = "mid_sentence"
+text = "Ayer instalamos Gloxi en el portátil."
+
+[[case]]
+lang = "es"
+kind = "mid_sentence"
+text = "Nuestro Gloxi funciona sin conexión."
+
+[[case]]
+lang = "es"
+kind = "mid_sentence"
+text = "Lee la guía de Gloxi antes de empezar."
+
+[[case]]
+lang = "es"
+kind = "punctuation_case"
+text = "¡GLORIA!"
+
+[[case]]
+lang = "es"
+kind = "punctuation_case"
+text = "¿Glosario o índice?"
+
+[[case]]
+lang = "es"
+kind = "punctuation_case"
+text = "Hola... no, me equivoqué."
+
+# --- pl (Polish) ------------------------------------------------------------
+[[case]]
+lang = "pl"
+kind = "similar_word"
+text = "Głosy na korytarzu były coraz głośniejsze."
+
+[[case]]
+lang = "pl"
+kind = "similar_word"
+text = "Głoski dźwięczne i bezdźwięczne w polskim."
+
+[[case]]
+lang = "pl"
+kind = "similar_word"
+text = "Glosy na marginesie starej księgi."
+
+[[case]]
+lang = "pl"
+kind = "similar_word"
+text = "Klocki leżą rozsypane na dywanie."
+
+[[case]]
+lang = "pl"
+kind = "similar_word"
+text = "Globus stoi obok lampki biurkowej."
+
+[[case]]
+lang = "pl"
+kind = "similar_word"
+text = "Głusi na argumenty nie słuchali dalej."
+
+[[case]]
+lang = "pl"
+kind = "similar_word"
+text = "Glukoza rozpuszcza się szybko w wodzie."
+
+[[case]]
+lang = "pl"
+kind = "similar_word"
+text = "Kroksy zostały przy drzwiach wejściowych."
+
+[[case]]
+lang = "pl"
+kind = "greeting_other"
+text = "Hej, klocki trzeba posprzątać."
+
+[[case]]
+lang = "pl"
+kind = "greeting_other"
+text = "Hej głosy, trochę ciszej proszę."
+
+[[case]]
+lang = "pl"
+kind = "greeting_other"
+text = "Ej, boksy na rowery są już wolne."
+
+[[case]]
+lang = "pl"
+kind = "greeting_other"
+text = "Hej Google, ustaw budzik na siódmą."
+
+[[case]]
+lang = "pl"
+kind = "greeting_other"
+text = "Hej, kroksy są mokre po deszczu."
+
+[[case]]
+lang = "pl"
+kind = "everyday"
+text = "Dzień dobry."
+
+[[case]]
+lang = "pl"
+kind = "everyday"
+text = "Która jest godzina?"
+
+[[case]]
+lang = "pl"
+kind = "everyday"
+text = "Do zobaczenia jutro."
+
+[[case]]
+lang = "pl"
+kind = "everyday"
+text = "Zamknij proszę okno."
+
+[[case]]
+lang = "pl"
+kind = "everyday"
+text = "Zróbmy sobie krótką przerwę."
+
+[[case]]
+lang = "pl"
+kind = "mid_sentence"
+text = "Wczoraj testowaliśmy Gloxi po polsku."
+
+[[case]]
+lang = "pl"
+kind = "mid_sentence"
+text = "Nowy Gloxi działa lokalnie na dysku."
+
+[[case]]
+lang = "pl"
+kind = "mid_sentence"
+text = "Czy znasz już asystenta Gloxi?"
+
+[[case]]
+lang = "pl"
+kind = "punctuation_case"
+text = "GŁOSY!"
+
+[[case]]
+lang = "pl"
+kind = "punctuation_case"
+text = "„Klocki” to pierwsza zabawka."
+
+[[case]]
+lang = "pl"
+kind = "punctuation_case"
+text = "Hej — zaraz, zapomniałem."
+
+# --- de (German) ------------------------------------------------------------
+[[case]]
+lang = "de"
+kind = "similar_word"
+text = "Glocken läuten jeden Sonntag um neun."
+
+[[case]]
+lang = "de"
+kind = "similar_word"
+text = "Glosse in der heutigen Tageszeitung."
+
+[[case]]
+lang = "de"
+kind = "similar_word"
+text = "Glückwunsch zur bestandenen Prüfung."
+
+[[case]]
+lang = "de"
+kind = "similar_word"
+text = "Glucksen aus dem Kinderzimmer."
+
+[[case]]
+lang = "de"
+kind = "similar_word"
+text = "Glukose liefert schnelle Energie."
+
+[[case]]
+lang = "de"
+kind = "similar_word"
+text = "Globus mit politischer Weltkarte."
+
+[[case]]
+lang = "de"
+kind = "similar_word"
+text = "Glöckchen klingen im Winterwind."
+
+[[case]]
+lang = "de"
+kind = "similar_word"
+text = "Flocken fallen leise auf das Dach."
+
+[[case]]
+lang = "de"
+kind = "greeting_other"
+text = "Hallo Glocke, klingst du noch?"
+
+[[case]]
+lang = "de"
+kind = "greeting_other"
+text = "Hey Glückspilz, komm mal her."
+
+[[case]]
+lang = "de"
+kind = "greeting_other"
+text = "Hallo Google, wie wird das Wetter?"
+
+[[case]]
+lang = "de"
+kind = "greeting_other"
+text = "Hey, Boxen stehen im Flur."
+
+[[case]]
+lang = "de"
+kind = "greeting_other"
+text = "Hallo Roxy, bist du schon fertig?"
+
+[[case]]
+lang = "de"
+kind = "everyday"
+text = "Guten Morgen."
+
+[[case]]
+lang = "de"
+kind = "everyday"
+text = "Wie spät ist es?"
+
+[[case]]
+lang = "de"
+kind = "everyday"
+text = "Bis später."
+
+[[case]]
+lang = "de"
+kind = "everyday"
+text = "Mach bitte das Licht aus."
+
+[[case]]
+lang = "de"
+kind = "everyday"
+text = "Wir fahren um acht Uhr los."
+
+[[case]]
+lang = "de"
+kind = "mid_sentence"
+text = "Ich habe Gloxi gestern ausprobiert."
+
+[[case]]
+lang = "de"
+kind = "mid_sentence"
+text = "Unser Gloxi speichert keine Aufnahmen."
+
+[[case]]
+lang = "de"
+kind = "mid_sentence"
+text = "Hast du die Doku zu Gloxi gelesen?"
+
+[[case]]
+lang = "de"
+kind = "punctuation_case"
+text = "GLOCKE!"
+
+[[case]]
+lang = "de"
+kind = "punctuation_case"
+text = "„Glosse“ bedeutet Randbemerkung."
+
+[[case]]
+lang = "de"
+kind = "punctuation_case"
+text = "Hallo... ach, egal."
+
+# --- fr (French) ------------------------------------------------------------
+[[case]]
+lang = "fr"
+kind = "similar_word"
+text = "Glose ajoutée en bas de page."
+
+[[case]]
+lang = "fr"
+kind = "similar_word"
+text = "Glossaire complet en fin de volume."
+
+[[case]]
+lang = "fr"
+kind = "similar_word"
+text = "Gloire et modestie dans ce roman."
+
+[[case]]
+lang = "fr"
+kind = "similar_word"
+text = "Globes lumineux dans le jardin."
+
+[[case]]
+lang = "fr"
+kind = "similar_word"
+text = "Glucose mesuré avant le repas."
+
+[[case]]
+lang = "fr"
+kind = "similar_word"
+text = "Gloussement discret au fond de la salle."
+
+[[case]]
+lang = "fr"
+kind = "similar_word"
+text = "Glacier alpin photographié au lever du jour."
+
+[[case]]
+lang = "fr"
+kind = "similar_word"
+text = "Cloches entendues depuis la place."
+
+[[case]]
+lang = "fr"
+kind = "greeting_other"
+text = "Salut Gloire, tu viens dîner ?"
+
+[[case]]
+lang = "fr"
+kind = "greeting_other"
+text = "Hey, blocs de notes sur le bureau."
+
+[[case]]
+lang = "fr"
+kind = "greeting_other"
+text = "Salut Google, lance la radio."
+
+[[case]]
+lang = "fr"
+kind = "greeting_other"
+text = "Eh, glace à la vanille pour moi."
+
+[[case]]
+lang = "fr"
+kind = "greeting_other"
+text = "Salut Roxy, prends ton manteau."
+
+[[case]]
+lang = "fr"
+kind = "everyday"
+text = "Bonjour tout le monde."
+
+[[case]]
+lang = "fr"
+kind = "everyday"
+text = "Quelle heure est-il ?"
+
+[[case]]
+lang = "fr"
+kind = "everyday"
+text = "À demain matin."
+
+[[case]]
+lang = "fr"
+kind = "everyday"
+text = "Ferme la fenêtre, s'il te plaît."
+
+[[case]]
+lang = "fr"
+kind = "everyday"
+text = "On se retrouve devant la gare."
+
+[[case]]
+lang = "fr"
+kind = "mid_sentence"
+text = "J'ai configuré Gloxi sur mon portable."
+
+[[case]]
+lang = "fr"
+kind = "mid_sentence"
+text = "Le module Gloxi reste en mémoire locale."
+
+[[case]]
+lang = "fr"
+kind = "mid_sentence"
+text = "As-tu testé Gloxi en français ?"
+
+[[case]]
+lang = "fr"
+kind = "punctuation_case"
+text = "GLOSE !"
+
+[[case]]
+lang = "fr"
+kind = "punctuation_case"
+text = "« Glossaire » est le bon mot."
+
+[[case]]
+lang = "fr"
+kind = "punctuation_case"
+text = "Salut… non, laisse tomber."
+
+# --- it (Italian) -----------------------------------------------------------
+[[case]]
+lang = "it"
+kind = "similar_word"
+text = "Glossa scritta a margine del codice."
+
+[[case]]
+lang = "it"
+kind = "similar_word"
+text = "Glossario dei termini informatici."
+
+[[case]]
+lang = "it"
+kind = "similar_word"
+text = "Gloria ha portato il pane fresco."
+
+[[case]]
+lang = "it"
+kind = "similar_word"
+text = "Globi di vetro sopra il tavolo."
+
+[[case]]
+lang = "it"
+kind = "similar_word"
+text = "Glucosio sciolto in acqua tiepida."
+
+[[case]]
+lang = "it"
+kind = "similar_word"
+text = "Glicine in fiore lungo il muro."
+
+[[case]]
+lang = "it"
+kind = "similar_word"
+text = "Flussi di dati nel laboratorio."
+
+[[case]]
+lang = "it"
+kind = "similar_word"
+text = "Grossi pacchi arrivati stamattina."
+
+[[case]]
+lang = "it"
+kind = "greeting_other"
+text = "Ciao Gloria, come va oggi?"
+
+[[case]]
+lang = "it"
+kind = "greeting_other"
+text = "Ehi, blocchi di carta nello scaffale."
+
+[[case]]
+lang = "it"
+kind = "greeting_other"
+text = "Ciao Google, metti un timer."
+
+[[case]]
+lang = "it"
+kind = "greeting_other"
+text = "Ciao Rossi, ci vediamo lunedì."
+
+[[case]]
+lang = "it"
+kind = "greeting_other"
+text = "Hey, grossi nuvoloni all'orizzonte."
+
+[[case]]
+lang = "it"
+kind = "everyday"
+text = "Buongiorno."
+
+[[case]]
+lang = "it"
+kind = "everyday"
+text = "Che ore sono?"
+
+[[case]]
+lang = "it"
+kind = "everyday"
+text = "A presto."
+
+[[case]]
+lang = "it"
+kind = "everyday"
+text = "Chiudi la finestra, per favore."
+
+[[case]]
+lang = "it"
+kind = "everyday"
+text = "Prendiamo un caffè dopo pranzo."
+
+[[case]]
+lang = "it"
+kind = "mid_sentence"
+text = "Ieri ho provato Gloxi sul computer."
+
+[[case]]
+lang = "it"
+kind = "mid_sentence"
+text = "Il nostro Gloxi ascolta solo in locale."
+
+[[case]]
+lang = "it"
+kind = "mid_sentence"
+text = "Hai già letto la guida di Gloxi?"
+
+[[case]]
+lang = "it"
+kind = "punctuation_case"
+text = "GLOSSA!"
+
+[[case]]
+lang = "it"
+kind = "punctuation_case"
+text = "«Globo» è una parola breve."
+
+[[case]]
+lang = "it"
+kind = "punctuation_case"
+text = "Ciao... niente, scusa."
+
+# --- ro (Romanian) ----------------------------------------------------------
+[[case]]
+lang = "ro"
+kind = "similar_word"
+text = "Glosă scurtă la sfârșitul paginii."
+
+[[case]]
+lang = "ro"
+kind = "similar_word"
+text = "Glosar de cuvinte vechi românești."
+
+[[case]]
+lang = "ro"
+kind = "similar_word"
+text = "Globuri colorate în bradul de iarnă."
+
+[[case]]
+lang = "ro"
+kind = "similar_word"
+text = "Glucoză măsurată dimineața pe nemâncate."
+
+[[case]]
+lang = "ro"
+kind = "similar_word"
+text = "Glonț găsit într-o colecție de muzeu."
+
+[[case]]
+lang = "ro"
+kind = "similar_word"
+text = "Glume bune la masa de prânz."
+
+[[case]]
+lang = "ro"
+kind = "similar_word"
+text = "Gloată mare în piața centrală."
+
+[[case]]
+lang = "ro"
+kind = "similar_word"
+text = "Blocuri noi construite lângă parc."
+
+[[case]]
+lang = "ro"
+kind = "greeting_other"
+text = "Salut Gloria, ai ajuns acasă?"
+
+[[case]]
+lang = "ro"
+kind = "greeting_other"
+text = "Hei, globuri de sticlă pe raft."
+
+[[case]]
+lang = "ro"
+kind = "greeting_other"
+text = "Salut Google, oprește alarma."
+
+[[case]]
+lang = "ro"
+kind = "greeting_other"
+text = "Hei, glumele tale sunt reușite."
+
+[[case]]
+lang = "ro"
+kind = "greeting_other"
+text = "Salut, blocuri de gheață în râu."
+
+[[case]]
+lang = "ro"
+kind = "everyday"
+text = "Bună dimineața."
+
+[[case]]
+lang = "ro"
+kind = "everyday"
+text = "Cât este ceasul?"
+
+[[case]]
+lang = "ro"
+kind = "everyday"
+text = "Pe mâine."
+
+[[case]]
+lang = "ro"
+kind = "everyday"
+text = "Închide fereastra, te rog."
+
+[[case]]
+lang = "ro"
+kind = "everyday"
+text = "Mergem la librărie după-amiază."
+
+[[case]]
+lang = "ro"
+kind = "mid_sentence"
+text = "Am încercat ieri Gloxi pe laptop."
+
+[[case]]
+lang = "ro"
+kind = "mid_sentence"
+text = "Asistentul Gloxi rulează local."
+
+[[case]]
+lang = "ro"
+kind = "mid_sentence"
+text = "Ai văzut setările pentru Gloxi?"
+
+[[case]]
+lang = "ro"
+kind = "punctuation_case"
+text = "GLOSAR!"
+
+[[case]]
+lang = "ro"
+kind = "punctuation_case"
+text = "„Glosă” înseamnă notă explicativă."
+
+[[case]]
+lang = "ro"
+kind = "punctuation_case"
+text = "Salut... nu, am greșit."
+
+# --- cs (Czech) -------------------------------------------------------------
+[[case]]
+lang = "cs"
+kind = "similar_word"
+text = "Glosy k novému zákonu vyšly v tisku."
+
+[[case]]
+lang = "cs"
+kind = "similar_word"
+text = "Glosář pojmů na konci učebnice."
+
+[[case]]
+lang = "cs"
+kind = "similar_word"
+text = "Globus stojí na skříni v pracovně."
+
+[[case]]
+lang = "cs"
+kind = "similar_word"
+text = "Glukóza je jednoduchý cukr."
+
+[[case]]
+lang = "cs"
+kind = "similar_word"
+text = "Klokot vody z rychlovarné konvice."
+
+[[case]]
+lang = "cs"
+kind = "similar_word"
+text = "Bloky papíru leží vedle tiskárny."
+
+[[case]]
+lang = "cs"
+kind = "similar_word"
+text = "Hlasy z ulice byly slyšet nahoru."
+
+[[case]]
+lang = "cs"
+kind = "similar_word"
+text = "Kroksy zůstaly na chodbě u dveří."
+
+[[case]]
+lang = "cs"
+kind = "greeting_other"
+text = "Ahoj, glosář je na stole."
+
+[[case]]
+lang = "cs"
+kind = "greeting_other"
+text = "Hej, bloky máme v zásuvce."
+
+[[case]]
+lang = "cs"
+kind = "greeting_other"
+text = "Ahoj Google, nastav budík."
+
+[[case]]
+lang = "cs"
+kind = "greeting_other"
+text = "Ahoj Kláro, jak se dnes máš?"
+
+[[case]]
+lang = "cs"
+kind = "greeting_other"
+text = "Hej, kroksy jsou ještě vlhké."
+
+[[case]]
+lang = "cs"
+kind = "everyday"
+text = "Dobré ráno."
+
+[[case]]
+lang = "cs"
+kind = "everyday"
+text = "Kolik je hodin?"
+
+[[case]]
+lang = "cs"
+kind = "everyday"
+text = "Uvidíme se zítra."
+
+[[case]]
+lang = "cs"
+kind = "everyday"
+text = "Zavři prosím okno."
+
+[[case]]
+lang = "cs"
+kind = "everyday"
+text = "Dáme si kávu po obědě."
+
+[[case]]
+lang = "cs"
+kind = "mid_sentence"
+text = "Včera jsem vyzkoušel Gloxi v češtině."
+
+[[case]]
+lang = "cs"
+kind = "mid_sentence"
+text = "Lokální Gloxi neposílá zvuk ven."
+
+[[case]]
+lang = "cs"
+kind = "mid_sentence"
+text = "Znáš už příkazy pro Gloxi?"
+
+[[case]]
+lang = "cs"
+kind = "punctuation_case"
+text = "GLOBUS!"
+
+[[case]]
+lang = "cs"
+kind = "punctuation_case"
+text = "„Glosa“ znamená krátká poznámka."
+
+[[case]]
+lang = "cs"
+kind = "punctuation_case"
+text = "Ahoj... vlastně nic."
+
+# --- lt (Lithuanian) --------------------------------------------------------
+[[case]]
+lang = "lt"
+kind = "similar_word"
+text = "Glosa paraštėje paaiškina seną žodį."
+
+[[case]]
+lang = "lt"
+kind = "similar_word"
+text = "Glosarijus pridėtas knygos pabaigoje."
+
+[[case]]
+lang = "lt"
+kind = "similar_word"
+text = "Gliukozė matuojama ryte prieš pusryčius."
+
+[[case]]
+lang = "lt"
+kind = "similar_word"
+text = "Globa suteikta visai bendruomenei."
+
+[[case]]
+lang = "lt"
+kind = "similar_word"
+text = "Glostyti katiną labai ramina."
+
+[[case]]
+lang = "lt"
+kind = "similar_word"
+text = "Lokys pasirodė senoje pasakoje."
+
+[[case]]
+lang = "lt"
+kind = "similar_word"
+text = "Blokai sudėti prie statybos aikštelės."
+
+[[case]]
+lang = "lt"
+kind = "similar_word"
+text = "Globėjas atvyko į susitikimą laiku."
+
+[[case]]
+lang = "lt"
+kind = "greeting_other"
+text = "Labas, globa čia labai gera."
+
+[[case]]
+lang = "lt"
+kind = "greeting_other"
+text = "Sveiki, blokai jau atvežti."
+
+[[case]]
+lang = "lt"
+kind = "greeting_other"
+text = "Labas Google, įjunk laikmatį."
+
+[[case]]
+lang = "lt"
+kind = "greeting_other"
+text = "Labas Laimi, kaip sekasi šiandien?"
+
+[[case]]
+lang = "lt"
+kind = "greeting_other"
+text = "Sveiki, lokys miega visą žiemą."
+
+[[case]]
+lang = "lt"
+kind = "everyday"
+text = "Labas rytas."
+
+[[case]]
+lang = "lt"
+kind = "everyday"
+text = "Kiek dabar valandų?"
+
+[[case]]
+lang = "lt"
+kind = "everyday"
+text = "Iki pasimatymo rytoj."
+
+[[case]]
+lang = "lt"
+kind = "everyday"
+text = "Uždaryk langą, prašau."
+
+[[case]]
+lang = "lt"
+kind = "everyday"
+text = "Susitiksime po pietų prie parko."
+
+[[case]]
+lang = "lt"
+kind = "mid_sentence"
+text = "Vakar išbandžiau Gloxi savo kompiuteryje."
+
+[[case]]
+lang = "lt"
+kind = "mid_sentence"
+text = "Mūsų Gloxi veikia be interneto."
+
+[[case]]
+lang = "lt"
+kind = "mid_sentence"
+text = "Ar jau matei Gloxi nustatymus?"
+
+[[case]]
+lang = "lt"
+kind = "punctuation_case"
+text = "GLOBA!"
+
+[[case]]
+lang = "lt"
+kind = "punctuation_case"
+text = "„Glosa“ yra trumpas paaiškinimas."
+
+[[case]]
+lang = "lt"
+kind = "punctuation_case"
+text = "Labas... ne, pamiršk."

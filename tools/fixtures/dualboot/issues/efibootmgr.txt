@@ -1,0 +1,6 @@
+BootCurrent: 0002
+Timeout: 2 seconds
+BootOrder: 0002,0003
+Boot0001* Windows Boot Manager	HD(1,GPT,aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee,0x800,0x32000)/File(\EFI\Microsoft\Boot\bootmgfw.efi)
+Boot0002* Vilna OS (systemd-boot)	HD(4,GPT,99999999-8888-7777-6666-555555555555,0x200000,0x100000)/File(\EFI\systemd\systemd-bootx64.efi)
+Boot0003* UEFI OS	HD(4,GPT,99999999-8888-7777-6666-555555555555,0x200000,0x100000)/File(\EFI\BOOT\BOOTX64.EFI)
