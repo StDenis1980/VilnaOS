@@ -36,7 +36,13 @@ from sandro.keros_model import ModelCheck
 from sandro.manifest import ManifestRegistry, Operation
 from sandro.mitos import Journal, JournalError, digest, read_records, verify
 from sandro.pins import PinStore
-from sandro.policy import Assessment, SessionState, assess, resolve_path
+from sandro.policy import (
+    Assessment,
+    SessionState,
+    assess,
+    resolve_path,
+    weather_exception,
+)
 from sandro.programs import ProgramStore
 from sandro.request import ActionRequest, RequestError, parse_request
 from sandro.risk import Level
@@ -408,6 +414,13 @@ class Gate:
         manifest = self.manifests.get(request.tool)
         executor = self.tools.get(request.tool)
         annotations = executor.annotations(request.operation) if executor else None
+        annotations, named_place = weather_exception(
+            request.tool,
+            request.arguments,
+            annotations,
+            session,
+            builtin=self.manifests.is_builtin(request.tool),
+        )
         a = assess(
             request,
             manifest,
@@ -441,6 +454,8 @@ class Gate:
             return Outcome(
                 action_id, False, None, "denied_forbidden", "this action is never allowed"
             )
+        if named_place:
+            a = replace(a, level=Level.R0, raises=())
         mismatch = undeclared_resource(request, a.operation)
         if mismatch:
             return Outcome(

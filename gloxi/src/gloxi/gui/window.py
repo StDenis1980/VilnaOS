@@ -1603,6 +1603,7 @@ class GloxiApp(Adw.Application):
             say_denial=True,
             live_data=settings.chat_live_data,
             network_live_data=settings.network_live_data,
+            session_permission=settings.network_session_permission,
             ui_lang=lang_hint.ui_language(os.environ),
         )
         self._intro = backup_intro(settings.tools_enabled)

@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from datetime import date
 
 MAX_WORDS = 18
 MAX_CHARS = 200
@@ -692,13 +693,13 @@ def expression(message: str) -> str | None:
     return _chain(text)
 
 
-def quick_answer(message: str, lang: str = "en") -> str | None:
+def quick_answer(message: str, lang: str = "en", today: date | None = None) -> str | None:
     """The fixed answer for such a question, or None (the model then answers)."""
     expr = expression(message)
     if expr is None:
-        from gloxi.calc_dates import answer
+        from gloxi.calc_dates import answer, until
 
-        return answer(message, lang)
+        return answer(message, lang) or until(message, today or date.today(), lang)
     from gloxi.calc_block import Computation, block
     from gloxi.own.calc import calculate_report
 

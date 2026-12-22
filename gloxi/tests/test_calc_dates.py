@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import tomllib
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -45,3 +46,41 @@ def test_three_forms_in_english():
 )
 def test_other_messages_go_to_the_model(text):
     assert answer(text, "en") is None
+
+
+TODAY = date(2026, 12, 22)
+
+
+def test_days_until_new_year_are_counted_from_today():
+    # KLX, 22.12.2026: the model said "1 день".
+    got = quick_answer("порахуй мені скільки днів залишилось до нового року", "uk", TODAY)
+    assert "2027-01-01 = 10 " in got
+
+
+@pytest.mark.parametrize(
+    ("text", "lang", "target"),
+    [
+        ("how many days are left until Christmas?ґ", "en", "2026-12-25"),
+        ("скільки днів до 8 березня", "uk", "2027-03-08"),
+        ("how many days until 2027-03-01?", "en", "2027-03-01"),
+        ("ile dni zostało do nowego roku", "pl", "2027-01-01"),
+        ("combien de jours reste-t-il jusqu'au nouvel an ?", "fr", "2027-01-01"),
+        ("how many days until December 22", "en", "2026-12-22"),
+    ],
+)
+def test_days_until_a_named_day(text, lang, target):
+    assert target in quick_answer(text, lang, TODAY)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "скільки робочих днів до нового року",  # something else is counted
+        "скільки днів після нового року",
+        "how many days until the new year sale ends",
+        "how many days until 31 April",
+        "how many days until 2025-01-01?",  # past
+    ],
+)
+def test_other_counts_go_to_the_model(text):
+    assert quick_answer(text, "en", TODAY) is None

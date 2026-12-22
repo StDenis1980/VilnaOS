@@ -48,7 +48,7 @@ JARGON = (
 ENGLISH = {
     "request.weather": (
         "Gloxi wants to open the internet for weather until the end of the "
-        "session. What will go out: only the city's coordinates."
+        "session. What will go out: the name of the place and its coordinates."
     ),
     "request.news": (
         "Gloxi wants to open the internet for news until the end of the "
@@ -64,7 +64,7 @@ ENGLISH = {
         "request: the city's coordinates, the news source addresses, or "
         "the search text."
     ),
-    "sent.weather": "Only the city's coordinates.",
+    "sent.weather": "The name of the place and its coordinates.",
     "sent.news": "Only the addresses of the news sources.",
     "sent.search": "The text of the search.",
     "sent.all": (

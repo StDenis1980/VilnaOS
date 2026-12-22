@@ -122,3 +122,11 @@ description = "Show the desktop settings and whether Gloxi may use the internet 
 
 ['org.vilna.mcp.settings'.operations.set_network_live_data]
 description = "Set whether Gloxi may use the internet for weather, news or search (never or ask)."
+
+['org.vilna.mcp.weather']
+
+['org.vilna.mcp.weather'.operations.weather_now]
+description = "Current weather at a place name, or at latitude and longitude."
+
+['org.vilna.mcp.weather'.operations.weather_forecast]
+description = "Daily forecast, 1 to 7 days, for a place name, or for latitude and longitude."
