@@ -1,0 +1,1223 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Short phrases for gloxi.langid and gloxi.lang_hint (D208):
+# six languages (uk, ru, es, ca, gl, pt), 40 phrases each (240 total).
+# Every name, file, and phrase is invented; no personal data or real addresses.
+#
+# Categories (8 phrases per language each):
+#   greeting_reply — short greetings, confirmations, thanks, refusals (1-3 words)
+#   command        — short desktop/assistant actions (1-3 words)
+#   question       — short questions (2-4 words)
+#   neighbour_trap — natural phrases without exclusive letters or with shared cognates
+#   mixed_code     — short phrases with an app name, file name, or inline error
+
+# --- uk (Ukrainian) ---------------------------------------------------------
+
+[[phrase]]
+lang = "uk"
+category = "greeting_reply"
+text = "вітаю"
+
+[[phrase]]
+lang = "uk"
+category = "greeting_reply"
+text = "бувай"
+
+[[phrase]]
+lang = "uk"
+category = "greeting_reply"
+text = "гаразд"
+
+[[phrase]]
+lang = "uk"
+category = "greeting_reply"
+text = "будь ласка"
+
+[[phrase]]
+lang = "uk"
+category = "greeting_reply"
+text = "щиро дякую"
+
+[[phrase]]
+lang = "uk"
+category = "greeting_reply"
+text = "доброго ранку"
+
+[[phrase]]
+lang = "uk"
+category = "greeting_reply"
+text = "вибачте, помилився"
+
+[[phrase]]
+lang = "uk"
+category = "greeting_reply"
+text = "звісно, продовжуй"
+
+[[phrase]]
+lang = "uk"
+category = "command"
+text = "відкрий пошту"
+
+[[phrase]]
+lang = "uk"
+category = "command"
+text = "збережи файл"
+
+[[phrase]]
+lang = "uk"
+category = "command"
+text = "вимкни звук"
+
+[[phrase]]
+lang = "uk"
+category = "command"
+text = "перевір календар"
+
+[[phrase]]
+lang = "uk"
+category = "command"
+text = "створи нотатку"
+
+[[phrase]]
+lang = "uk"
+category = "command"
+text = "переклади речення"
+
+[[phrase]]
+lang = "uk"
+category = "command"
+text = "знайди рахунок"
+
+[[phrase]]
+lang = "uk"
+category = "command"
+text = "постав таймер"
+
+[[phrase]]
+lang = "uk"
+category = "question"
+text = "котра година?"
+
+[[phrase]]
+lang = "uk"
+category = "question"
+text = "де мої файли?"
+
+[[phrase]]
+lang = "uk"
+category = "question"
+text = "яка сьогодні погода?"
+
+[[phrase]]
+lang = "uk"
+category = "question"
+text = "чому немає звуку?"
+
+[[phrase]]
+lang = "uk"
+category = "question"
+text = "скільки вільного місця?"
+
+[[phrase]]
+lang = "uk"
+category = "question"
+text = "коли наступна нарада?"
+
+[[phrase]]
+lang = "uk"
+category = "question"
+text = "чи є оновлення?"
+
+[[phrase]]
+lang = "uk"
+category = "question"
+text = "що це означає?"
+
+[[phrase]]
+lang = "uk"
+category = "neighbour_trap"
+text = "покажи екран"
+
+[[phrase]]
+lang = "uk"
+category = "neighbour_trap"
+text = "закрий програму"
+
+[[phrase]]
+lang = "uk"
+category = "neighbour_trap"
+text = "додай контакт"
+
+[[phrase]]
+lang = "uk"
+category = "neighbour_trap"
+text = "запусти тест"
+
+[[phrase]]
+lang = "uk"
+category = "neighbour_trap"
+text = "напиши лист"
+
+[[phrase]]
+lang = "uk"
+category = "neighbour_trap"
+text = "повтори ще раз"
+
+[[phrase]]
+lang = "uk"
+category = "neighbour_trap"
+text = "почекай хвилину"
+
+[[phrase]]
+lang = "uk"
+category = "neighbour_trap"
+text = "скасуй останню команду"
+
+[[phrase]]
+lang = "uk"
+category = "mixed_code"
+text = "відкрий Firefox"
+
+[[phrase]]
+lang = "uk"
+category = "mixed_code"
+text = "збережи budget_2031.ods"
+
+[[phrase]]
+lang = "uk"
+category = "mixed_code"
+text = "перевір config.toml"
+
+[[phrase]]
+lang = "uk"
+category = "mixed_code"
+text = "чому падає Writer?"
+
+[[phrase]]
+lang = "uk"
+category = "mixed_code"
+text = "запусти Calc зараз"
+
+[[phrase]]
+lang = "uk"
+category = "mixed_code"
+text = "що таке KeyError: 'port'?"
+
+[[phrase]]
+lang = "uk"
+category = "mixed_code"
+text = "помилка TimeoutError: read"
+
+[[phrase]]
+lang = "uk"
+category = "mixed_code"
+text = "глянь `git status`"
+
+# --- ru (Russian) -----------------------------------------------------------
+
+[[phrase]]
+lang = "ru"
+category = "greeting_reply"
+text = "привет"
+
+[[phrase]]
+lang = "ru"
+category = "greeting_reply"
+text = "спасибо"
+
+[[phrase]]
+lang = "ru"
+category = "greeting_reply"
+text = "пожалуйста"
+
+[[phrase]]
+lang = "ru"
+category = "greeting_reply"
+text = "хорошо"
+
+[[phrase]]
+lang = "ru"
+category = "greeting_reply"
+text = "да, конечно"
+
+[[phrase]]
+lang = "ru"
+category = "greeting_reply"
+text = "нет, спасибо"
+
+[[phrase]]
+lang = "ru"
+category = "greeting_reply"
+text = "доброе утро"
+
+[[phrase]]
+lang = "ru"
+category = "greeting_reply"
+text = "извини, ошибся"
+
+[[phrase]]
+lang = "ru"
+category = "command"
+text = "открой почту"
+
+[[phrase]]
+lang = "ru"
+category = "command"
+text = "найди документ"
+
+[[phrase]]
+lang = "ru"
+category = "command"
+text = "сделай копию"
+
+[[phrase]]
+lang = "ru"
+category = "command"
+text = "выключи звук"
+
+[[phrase]]
+lang = "ru"
+category = "command"
+text = "покажи файлы"
+
+[[phrase]]
+lang = "ru"
+category = "command"
+text = "открой календарь"
+
+[[phrase]]
+lang = "ru"
+category = "command"
+text = "сделай тише"
+
+[[phrase]]
+lang = "ru"
+category = "command"
+text = "найди письмо"
+
+[[phrase]]
+lang = "ru"
+category = "question"
+text = "сколько времени?"
+
+[[phrase]]
+lang = "ru"
+category = "question"
+text = "почему нет звука?"
+
+[[phrase]]
+lang = "ru"
+category = "question"
+text = "что это значит?"
+
+[[phrase]]
+lang = "ru"
+category = "question"
+text = "когда встреча?"
+
+[[phrase]]
+lang = "ru"
+category = "question"
+text = "где мои файлы?"
+
+[[phrase]]
+lang = "ru"
+category = "question"
+text = "можно сохранить?"
+
+[[phrase]]
+lang = "ru"
+category = "question"
+text = "нужно перезагрузить?"
+
+[[phrase]]
+lang = "ru"
+category = "question"
+text = "какая погода сегодня?"
+
+[[phrase]]
+lang = "ru"
+category = "neighbour_trap"
+text = "сохрани файл"
+
+[[phrase]]
+lang = "ru"
+category = "neighbour_trap"
+text = "удали письмо"
+
+[[phrase]]
+lang = "ru"
+category = "neighbour_trap"
+text = "проверь почту"
+
+[[phrase]]
+lang = "ru"
+category = "neighbour_trap"
+text = "переведи текст"
+
+[[phrase]]
+lang = "ru"
+category = "neighbour_trap"
+text = "закрой окно"
+
+[[phrase]]
+lang = "ru"
+category = "neighbour_trap"
+text = "включи экран"
+
+[[phrase]]
+lang = "ru"
+category = "neighbour_trap"
+text = "подожди минуту"
+
+[[phrase]]
+lang = "ru"
+category = "neighbour_trap"
+text = "отмени действие"
+
+[[phrase]]
+lang = "ru"
+category = "mixed_code"
+text = "открой Firefox"
+
+[[phrase]]
+lang = "ru"
+category = "mixed_code"
+text = "сохрани draft_2031.ods"
+
+[[phrase]]
+lang = "ru"
+category = "mixed_code"
+text = "проверь settings.toml"
+
+[[phrase]]
+lang = "ru"
+category = "mixed_code"
+text = "почему завис Writer?"
+
+[[phrase]]
+lang = "ru"
+category = "mixed_code"
+text = "запусти Calc сейчас"
+
+[[phrase]]
+lang = "ru"
+category = "mixed_code"
+text = "что за KeyError: 'port'?"
+
+[[phrase]]
+lang = "ru"
+category = "mixed_code"
+text = "ошибка TimeoutError: read"
+
+[[phrase]]
+lang = "ru"
+category = "mixed_code"
+text = "покажи `git status`"
+
+# --- es (Spanish) -----------------------------------------------------------
+
+[[phrase]]
+lang = "es"
+category = "greeting_reply"
+text = "hola"
+
+[[phrase]]
+lang = "es"
+category = "greeting_reply"
+text = "muchas gracias"
+
+[[phrase]]
+lang = "es"
+category = "greeting_reply"
+text = "buenos días"
+
+[[phrase]]
+lang = "es"
+category = "greeting_reply"
+text = "por favor"
+
+[[phrase]]
+lang = "es"
+category = "greeting_reply"
+text = "hasta luego"
+
+[[phrase]]
+lang = "es"
+category = "greeting_reply"
+text = "de acuerdo"
+
+[[phrase]]
+lang = "es"
+category = "greeting_reply"
+text = "¡estupendo!"
+
+[[phrase]]
+lang = "es"
+category = "greeting_reply"
+text = "perdón, me equivoqué"
+
+[[phrase]]
+lang = "es"
+category = "command"
+text = "abre el correo"
+
+[[phrase]]
+lang = "es"
+category = "command"
+text = "guarda el archivo"
+
+[[phrase]]
+lang = "es"
+category = "command"
+text = "baja el volumen"
+
+[[phrase]]
+lang = "es"
+category = "command"
+text = "revisa el calendario"
+
+[[phrase]]
+lang = "es"
+category = "command"
+text = "crea una nota"
+
+[[phrase]]
+lang = "es"
+category = "command"
+text = "traduce esta frase"
+
+[[phrase]]
+lang = "es"
+category = "command"
+text = "busca la factura"
+
+[[phrase]]
+lang = "es"
+category = "command"
+text = "pon un temporizador"
+
+[[phrase]]
+lang = "es"
+category = "question"
+text = "¿qué hora es?"
+
+[[phrase]]
+lang = "es"
+category = "question"
+text = "¿dónde están mis archivos?"
+
+[[phrase]]
+lang = "es"
+category = "question"
+text = "¿qué tiempo hace hoy?"
+
+[[phrase]]
+lang = "es"
+category = "question"
+text = "¿por qué no hay sonido?"
+
+[[phrase]]
+lang = "es"
+category = "question"
+text = "¿cuánto espacio queda?"
+
+[[phrase]]
+lang = "es"
+category = "question"
+text = "¿cuándo es la reunión?"
+
+[[phrase]]
+lang = "es"
+category = "question"
+text = "¿hay actualizaciones pendientes?"
+
+[[phrase]]
+lang = "es"
+category = "question"
+text = "¿cómo funciona esto?"
+
+[[phrase]]
+lang = "es"
+category = "neighbour_trap"
+text = "abre correo"
+
+[[phrase]]
+lang = "es"
+category = "neighbour_trap"
+text = "cierra ventana"
+
+[[phrase]]
+lang = "es"
+category = "neighbour_trap"
+text = "borra nota"
+
+[[phrase]]
+lang = "es"
+category = "neighbour_trap"
+text = "espera un momento"
+
+[[phrase]]
+lang = "es"
+category = "neighbour_trap"
+text = "todo listo"
+
+[[phrase]]
+lang = "es"
+category = "neighbour_trap"
+text = "sin problema"
+
+[[phrase]]
+lang = "es"
+category = "neighbour_trap"
+text = "repite eso"
+
+[[phrase]]
+lang = "es"
+category = "neighbour_trap"
+text = "cancela cambio"
+
+[[phrase]]
+lang = "es"
+category = "mixed_code"
+text = "abre Firefox ahora"
+
+[[phrase]]
+lang = "es"
+category = "mixed_code"
+text = "guarda notas_2031.ods"
+
+[[phrase]]
+lang = "es"
+category = "mixed_code"
+text = "revisa config.toml"
+
+[[phrase]]
+lang = "es"
+category = "mixed_code"
+text = "¿por qué falla Writer?"
+
+[[phrase]]
+lang = "es"
+category = "mixed_code"
+text = "ejecuta Calc ya"
+
+[[phrase]]
+lang = "es"
+category = "mixed_code"
+text = "¿qué es KeyError: 'port'?"
+
+[[phrase]]
+lang = "es"
+category = "mixed_code"
+text = "sale TimeoutError: read"
+
+[[phrase]]
+lang = "es"
+category = "mixed_code"
+text = "mira `git status`"
+
+# --- ca (Catalan) -----------------------------------------------------------
+
+[[phrase]]
+lang = "ca"
+category = "greeting_reply"
+text = "bon dia"
+
+[[phrase]]
+lang = "ca"
+category = "greeting_reply"
+text = "moltes gràcies"
+
+[[phrase]]
+lang = "ca"
+category = "greeting_reply"
+text = "fins aviat"
+
+[[phrase]]
+lang = "ca"
+category = "greeting_reply"
+text = "cap problema"
+
+[[phrase]]
+lang = "ca"
+category = "greeting_reply"
+text = "sí, perfecte"
+
+[[phrase]]
+lang = "ca"
+category = "greeting_reply"
+text = "no, gràcies"
+
+[[phrase]]
+lang = "ca"
+category = "greeting_reply"
+text = "disculpa, m'he equivocat"
+
+[[phrase]]
+lang = "ca"
+category = "greeting_reply"
+text = "ben fet"
+
+[[phrase]]
+lang = "ca"
+category = "command"
+text = "obre el correu"
+
+[[phrase]]
+lang = "ca"
+category = "command"
+text = "desa el fitxer"
+
+[[phrase]]
+lang = "ca"
+category = "command"
+text = "baixa el volum"
+
+[[phrase]]
+lang = "ca"
+category = "command"
+text = "revisa el calendari"
+
+[[phrase]]
+lang = "ca"
+category = "command"
+text = "crea una nota"
+
+[[phrase]]
+lang = "ca"
+category = "command"
+text = "tradueix aquesta frase"
+
+[[phrase]]
+lang = "ca"
+category = "command"
+text = "cerca la factura"
+
+[[phrase]]
+lang = "ca"
+category = "command"
+text = "posa un temporitzador"
+
+[[phrase]]
+lang = "ca"
+category = "question"
+text = "quina hora és?"
+
+[[phrase]]
+lang = "ca"
+category = "question"
+text = "on són els fitxers?"
+
+[[phrase]]
+lang = "ca"
+category = "question"
+text = "quin temps fa avui?"
+
+[[phrase]]
+lang = "ca"
+category = "question"
+text = "per què no se sent?"
+
+[[phrase]]
+lang = "ca"
+category = "question"
+text = "quant espai queda?"
+
+[[phrase]]
+lang = "ca"
+category = "question"
+text = "quan és la reunió?"
+
+[[phrase]]
+lang = "ca"
+category = "question"
+text = "hi ha actualitzacions?"
+
+[[phrase]]
+lang = "ca"
+category = "question"
+text = "com funciona això?"
+
+[[phrase]]
+lang = "ca"
+category = "neighbour_trap"
+text = "tot llest"
+
+[[phrase]]
+lang = "ca"
+category = "neighbour_trap"
+text = "espera un moment"
+
+[[phrase]]
+lang = "ca"
+category = "neighbour_trap"
+text = "tanca finestra"
+
+[[phrase]]
+lang = "ca"
+category = "neighbour_trap"
+text = "esborra nota"
+
+[[phrase]]
+lang = "ca"
+category = "neighbour_trap"
+text = "repeteix ara"
+
+[[phrase]]
+lang = "ca"
+category = "neighbour_trap"
+text = "obre finestra"
+
+[[phrase]]
+lang = "ca"
+category = "neighbour_trap"
+text = "sense problema"
+
+[[phrase]]
+lang = "ca"
+category = "neighbour_trap"
+text = "bona tarda"
+
+[[phrase]]
+lang = "ca"
+category = "mixed_code"
+text = "obre Firefox ara"
+
+[[phrase]]
+lang = "ca"
+category = "mixed_code"
+text = "desa notes_2031.ods"
+
+[[phrase]]
+lang = "ca"
+category = "mixed_code"
+text = "comprova config.toml"
+
+[[phrase]]
+lang = "ca"
+category = "mixed_code"
+text = "per què falla Writer?"
+
+[[phrase]]
+lang = "ca"
+category = "mixed_code"
+text = "executa Calc ara"
+
+[[phrase]]
+lang = "ca"
+category = "mixed_code"
+text = "què és KeyError: 'port'?"
+
+[[phrase]]
+lang = "ca"
+category = "mixed_code"
+text = "surt TimeoutError: read"
+
+[[phrase]]
+lang = "ca"
+category = "mixed_code"
+text = "mira `git status`"
+
+# --- gl (Galician) ----------------------------------------------------------
+
+[[phrase]]
+lang = "gl"
+category = "greeting_reply"
+text = "ola"
+
+[[phrase]]
+lang = "gl"
+category = "greeting_reply"
+text = "moitas grazas"
+
+[[phrase]]
+lang = "gl"
+category = "greeting_reply"
+text = "bos días"
+
+[[phrase]]
+lang = "gl"
+category = "greeting_reply"
+text = "ata logo"
+
+[[phrase]]
+lang = "gl"
+category = "greeting_reply"
+text = "de acordo"
+
+[[phrase]]
+lang = "gl"
+category = "greeting_reply"
+text = "non, grazas"
+
+[[phrase]]
+lang = "gl"
+category = "greeting_reply"
+text = "desculpa, equivoqueime"
+
+[[phrase]]
+lang = "gl"
+category = "greeting_reply"
+text = "ben feito"
+
+[[phrase]]
+lang = "gl"
+category = "command"
+text = "abre o correo"
+
+[[phrase]]
+lang = "gl"
+category = "command"
+text = "garda o ficheiro"
+
+[[phrase]]
+lang = "gl"
+category = "command"
+text = "baixa o volume"
+
+[[phrase]]
+lang = "gl"
+category = "command"
+text = "revisa o calendario"
+
+[[phrase]]
+lang = "gl"
+category = "command"
+text = "crea unha nota"
+
+[[phrase]]
+lang = "gl"
+category = "command"
+text = "traduce esta frase"
+
+[[phrase]]
+lang = "gl"
+category = "command"
+text = "busca a factura"
+
+[[phrase]]
+lang = "gl"
+category = "command"
+text = "pon un temporizador"
+
+[[phrase]]
+lang = "gl"
+category = "question"
+text = "que hora é?"
+
+[[phrase]]
+lang = "gl"
+category = "question"
+text = "onde están os ficheiros?"
+
+[[phrase]]
+lang = "gl"
+category = "question"
+text = "que tempo fai hoxe?"
+
+[[phrase]]
+lang = "gl"
+category = "question"
+text = "por que non hai son?"
+
+[[phrase]]
+lang = "gl"
+category = "question"
+text = "canto espazo queda?"
+
+[[phrase]]
+lang = "gl"
+category = "question"
+text = "cando é a reunión?"
+
+[[phrase]]
+lang = "gl"
+category = "question"
+text = "hai actualizacións pendentes?"
+
+[[phrase]]
+lang = "gl"
+category = "question"
+text = "como funciona isto?"
+
+[[phrase]]
+lang = "gl"
+category = "neighbour_trap"
+text = "todo listo"
+
+[[phrase]]
+lang = "gl"
+category = "neighbour_trap"
+text = "agarda un momento"
+
+[[phrase]]
+lang = "gl"
+category = "neighbour_trap"
+text = "pecha xanela"
+
+[[phrase]]
+lang = "gl"
+category = "neighbour_trap"
+text = "borra a nota"
+
+[[phrase]]
+lang = "gl"
+category = "neighbour_trap"
+text = "sen problema"
+
+[[phrase]]
+lang = "gl"
+category = "neighbour_trap"
+text = "boas tardes"
+
+[[phrase]]
+lang = "gl"
+category = "neighbour_trap"
+text = "repite iso"
+
+[[phrase]]
+lang = "gl"
+category = "neighbour_trap"
+text = "cancela o cambio"
+
+[[phrase]]
+lang = "gl"
+category = "mixed_code"
+text = "abre Firefox agora"
+
+[[phrase]]
+lang = "gl"
+category = "mixed_code"
+text = "garda notas_2031.ods"
+
+[[phrase]]
+lang = "gl"
+category = "mixed_code"
+text = "comproba config.toml"
+
+[[phrase]]
+lang = "gl"
+category = "mixed_code"
+text = "por que falla Writer?"
+
+[[phrase]]
+lang = "gl"
+category = "mixed_code"
+text = "executa Calc xa"
+
+[[phrase]]
+lang = "gl"
+category = "mixed_code"
+text = "que é KeyError: 'port'?"
+
+[[phrase]]
+lang = "gl"
+category = "mixed_code"
+text = "sae TimeoutError: read"
+
+[[phrase]]
+lang = "gl"
+category = "mixed_code"
+text = "olla `git status`"
+
+# --- pt (Portuguese) --------------------------------------------------------
+
+[[phrase]]
+lang = "pt"
+category = "greeting_reply"
+text = "olá"
+
+[[phrase]]
+lang = "pt"
+category = "greeting_reply"
+text = "muito obrigado"
+
+[[phrase]]
+lang = "pt"
+category = "greeting_reply"
+text = "bom dia"
+
+[[phrase]]
+lang = "pt"
+category = "greeting_reply"
+text = "até logo"
+
+[[phrase]]
+lang = "pt"
+category = "greeting_reply"
+text = "tudo bem"
+
+[[phrase]]
+lang = "pt"
+category = "greeting_reply"
+text = "não, obrigado"
+
+[[phrase]]
+lang = "pt"
+category = "greeting_reply"
+text = "desculpa, enganei-me"
+
+[[phrase]]
+lang = "pt"
+category = "greeting_reply"
+text = "bem feito"
+
+[[phrase]]
+lang = "pt"
+category = "command"
+text = "abre o correio"
+
+[[phrase]]
+lang = "pt"
+category = "command"
+text = "guarda o ficheiro"
+
+[[phrase]]
+lang = "pt"
+category = "command"
+text = "baixa o volume"
+
+[[phrase]]
+lang = "pt"
+category = "command"
+text = "verifica o calendário"
+
+[[phrase]]
+lang = "pt"
+category = "command"
+text = "cria uma nota"
+
+[[phrase]]
+lang = "pt"
+category = "command"
+text = "traduz esta frase"
+
+[[phrase]]
+lang = "pt"
+category = "command"
+text = "procura a fatura"
+
+[[phrase]]
+lang = "pt"
+category = "command"
+text = "põe um temporizador"
+
+[[phrase]]
+lang = "pt"
+category = "question"
+text = "que horas são?"
+
+[[phrase]]
+lang = "pt"
+category = "question"
+text = "onde estão os ficheiros?"
+
+[[phrase]]
+lang = "pt"
+category = "question"
+text = "como está o tempo?"
+
+[[phrase]]
+lang = "pt"
+category = "question"
+text = "por que não há som?"
+
+[[phrase]]
+lang = "pt"
+category = "question"
+text = "quanto espaço resta?"
+
+[[phrase]]
+lang = "pt"
+category = "question"
+text = "quando é a reunião?"
+
+[[phrase]]
+lang = "pt"
+category = "question"
+text = "há atualizações pendentes?"
+
+[[phrase]]
+lang = "pt"
+category = "question"
+text = "como funciona isto?"
+
+[[phrase]]
+lang = "pt"
+category = "neighbour_trap"
+text = "tudo pronto"
+
+[[phrase]]
+lang = "pt"
+category = "neighbour_trap"
+text = "espera um momento"
+
+[[phrase]]
+lang = "pt"
+category = "neighbour_trap"
+text = "fecha a janela"
+
+[[phrase]]
+lang = "pt"
+category = "neighbour_trap"
+text = "apaga a nota"
+
+[[phrase]]
+lang = "pt"
+category = "neighbour_trap"
+text = "sem problema"
+
+[[phrase]]
+lang = "pt"
+category = "neighbour_trap"
+text = "boa tarde"
+
+[[phrase]]
+lang = "pt"
+category = "neighbour_trap"
+text = "repete isso"
+
+[[phrase]]
+lang = "pt"
+category = "neighbour_trap"
+text = "cancela a ação"
+
+[[phrase]]
+lang = "pt"
+category = "mixed_code"
+text = "abre o Firefox agora"
+
+[[phrase]]
+lang = "pt"
+category = "mixed_code"
+text = "guarda notas_2031.ods"
+
+[[phrase]]
+lang = "pt"
+category = "mixed_code"
+text = "verifica config.toml"
+
+[[phrase]]
+lang = "pt"
+category = "mixed_code"
+text = "por que falha o Writer?"
+
+[[phrase]]
+lang = "pt"
+category = "mixed_code"
+text = "executa o Calc agora"
+
+[[phrase]]
+lang = "pt"
+category = "mixed_code"
+text = "o que é KeyError: 'port'?"
+
+[[phrase]]
+lang = "pt"
+category = "mixed_code"
+text = "deu TimeoutError: read"
+
+[[phrase]]
+lang = "pt"
+category = "mixed_code"
+text = "vê `git status`"

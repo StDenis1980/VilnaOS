@@ -8,11 +8,13 @@ about deleting them separately (the ``delete`` operation, with its own consent).
 
 from __future__ import annotations
 
+import os
 from pathlib import PurePath
 
 # Folder names are fixed English words: they are the same for every language, so a
 # later "undo" and a second tidy-up find them again.
 DUPLICATES = "Duplicates"
+NAME_MAX = 255  # bytes, the limit of the usual Linux file systems
 
 _BY_CATEGORY = {
     "Documents": "pdf doc docx odt rtf txt md epub xls xlsx ods csv ppt pptx odp tex",
@@ -48,6 +50,14 @@ def unique_name(name: str, taken: set[str]) -> str:
     p = PurePath(name)
     stem, suffix = p.stem, p.suffix
     n = 2
-    while f"{stem} ({n}){suffix}" in taken:
+    while (candidate := _fit(stem, f" ({n}){suffix}")) in taken:
         n += 1
-    return f"{stem} ({n}){suffix}"
+    return candidate
+
+
+def _fit(stem: str, tail: str) -> str:
+    """``stem + tail`` within the name limit, cutting whole characters off the stem."""
+    room = max(NAME_MAX - len(os.fsencode(tail)), 0)
+    while len(os.fsencode(stem)) > room:
+        stem = stem[:-1]
+    return stem + tail

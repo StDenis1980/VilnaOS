@@ -156,8 +156,12 @@ class MemoryStore:
         ]
 
     def put_back(self, calendar_id: str, uid: str, snapshot: str) -> None:
+        try:
+            event = _event_from_json(json.loads(snapshot))
+        except (ValueError, KeyError, TypeError) as e:
+            raise CalendarError("the saved change is damaged; nothing was undone") from e
         self.remove(calendar_id, uid)
-        self._events.append(_event_from_json(json.loads(snapshot)))
+        self._events.append(event)
 
 
 def _from_draft(calendar_id: str, uid: str, d: Draft) -> Event:
@@ -199,6 +203,8 @@ UNDO_KEEP = 1000
 UNDO_DAYS = 90
 MAX_SNAPSHOT = 256 * 1024
 _TOKEN = re.compile(r"[0-9a-f]{32}")
+_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
+_DATE_TIME = re.compile(r"\d{4}-\d{2}-\d{2}[T ]\d{2}")
 
 
 class UndoStore(Protocol):
@@ -270,7 +276,7 @@ class DirUndo:
 
     def load(self, token: str) -> dict | None:
         path = self._file(token)
-        if path is None or not path.is_file():
+        if path is None or path.is_symlink() or not path.is_file():
             return None
         try:
             record = json.loads(path.read_text(encoding="utf-8"))
@@ -306,23 +312,11 @@ def resolve_period(
     if word is not None:
         if start is not None or end is not None:
             raise CalendarError("give either 'period' or 'start' and 'end', not both")
-        if word == "today":
-            first, days = today, 1
-        elif word == "tomorrow":
-            first, days = today + timedelta(days=1), 1
-        elif word in ("this_week", "next_week"):
-            monday = today - timedelta(days=today.weekday())
-            first = monday if word == "this_week" else monday + timedelta(days=7)
-            days = 7
-        elif word in ("this_month", "next_month"):
-            first = today.replace(day=1)
-            if word == "next_month":
-                first = _next_month(first)
-            days = (_next_month(first) - first).days
-        else:
-            raise CalendarError(f"'period' must be one of {list(PERIODS)}")
-        lo = _at_midnight(first, tz)
-        return lo, _at_midnight(first + timedelta(days=days), tz)
+        try:
+            first, days = _period_days(word, today)
+            return _at_midnight(first, tz), _at_midnight(first + timedelta(days=days), tz)
+        except (OverflowError, ValueError):  # past the last date there is
+            raise CalendarError(f"dates must be between {FIRST_YEAR} and {LAST_YEAR}") from None
     if start is None:
         raise CalendarError("give 'period', or 'start' (and maybe 'end') as ISO 8601 dates")
     lo = _parse(start, tz, end_of_day=False)
@@ -335,6 +329,23 @@ def resolve_period(
     if hi - lo > timedelta(days=MAX_DAYS):
         raise CalendarError(f"at most {MAX_DAYS} days at a time")
     return lo, hi
+
+
+def _period_days(word: str, today: date) -> tuple[date, int]:
+    """The first day of a period and how many days it has."""
+    if word == "today":
+        return today, 1
+    if word == "tomorrow":
+        return today + timedelta(days=1), 1
+    if word in ("this_week", "next_week"):
+        monday = today - timedelta(days=today.weekday())
+        return (monday if word == "this_week" else monday + timedelta(days=7)), 7
+    if word in ("this_month", "next_month"):
+        first = today.replace(day=1)
+        if word == "next_month":
+            first = _next_month(first)
+        return first, (_next_month(first) - first).days
+    raise CalendarError(f"'period' must be one of {list(PERIODS)}")
 
 
 def _next_month(first: date) -> date:
@@ -418,8 +429,9 @@ class Calendars:
         end: str | None = None,
         calendars: list[str] | None = None,
     ) -> dict:
-        query = query.strip()
-        if not query or len(query) > MAX_QUERY:
+        too_long = len(query) > MAX_QUERY  # before any work on it
+        query = "" if too_long else query.strip()
+        if not query:
             raise CalendarError(f"'query' must be 1 to {MAX_QUERY} characters")
         now = self._now()
         if start is None and end is None:
@@ -552,7 +564,7 @@ class Calendars:
         if calendar is not None:
             found = next((c for c in cals if c.id == calendar), None)
             if found is None:
-                raise CalendarError(f"unknown calendar {calendar!r}; see list_calendars")
+                raise CalendarError(f"unknown calendar {_cut(calendar, 80)!r}; see list_calendars")
         else:
             writable = [c for c in cals if c.writable]
             found = next((c for c in writable if c.default), None) or next(
@@ -570,7 +582,7 @@ class Calendars:
             raise CalendarError("'id' must be an event id from list_events or search_events")
         cals = {c.id: c for c in self.store.calendars()}
         if calendar is not None and calendar not in cals:
-            raise CalendarError(f"unknown calendar {calendar!r}; see list_calendars")
+            raise CalendarError(f"unknown calendar {_cut(calendar, 80)!r}; see list_calendars")
         hits = []
         for cid in [calendar] if calendar is not None else list(cals):
             try:
@@ -617,7 +629,8 @@ class Calendars:
                 raise CalendarError("'calendars' must be a list of ids from list_calendars")
             unknown = [i for i in wanted if i not in known]
             if unknown:
-                raise CalendarError(f"unknown calendars {unknown}; see list_calendars")
+                named = [_cut(i, 80) for i in unknown[:5]]
+                raise CalendarError(f"unknown calendars {named}; see list_calendars")
             ids = list(dict.fromkeys(wanted))
         found = self.store.events(ids, lo, hi)
         if query is not None:
@@ -676,16 +689,24 @@ def _moment(text: object, tz: tzinfo | None, name: str) -> tuple[datetime, bool]
     if not isinstance(text, str) or len(text) > 40:
         raise CalendarError(f"'{name}' must be ISO 8601, such as 2027-03-05 or 2027-03-05T14:00")
     try:
-        if len(text) == 10:
+        # Only the two written forms: fromisoformat() also reads «20270329»
+        # as a time and «2027-W13-1» as a week.
+        if _DATE.fullmatch(text):
             value, date_only = _at_midnight(date.fromisoformat(text), tz), True
-        else:
+        elif _DATE_TIME.match(text):
             value, date_only = datetime.fromisoformat(text), False
+        else:
+            raise ValueError
     except (ValueError, OverflowError):
         raise CalendarError(
             f"'{name}' is not an ISO 8601 date: {text!r} (such as 2027-03-05 or 2027-03-05T14:00)"
         ) from None
     if value.tzinfo is None:
         value = value.replace(tzinfo=tz)
+        if not date_only and value.astimezone(UTC).astimezone(tz).replace(tzinfo=None) != (
+            value.replace(tzinfo=None)
+        ):
+            raise CalendarError(f"'{name}' does not exist: the clocks skip that hour")
     if not FIRST_YEAR <= value.year <= LAST_YEAR:
         raise CalendarError(f"'{name}' must be between {FIRST_YEAR} and {LAST_YEAR}")
     return value, date_only
@@ -777,6 +798,8 @@ def _draft(
             raise CalendarError("'end' must be after 'start'")
         if hi.astimezone(UTC) - lo.astimezone(UTC) > timedelta(days=MAX_DAYS):
             raise CalendarError(f"an event may last at most {MAX_DAYS} days")
+    if (hi - timedelta(microseconds=1)).year > LAST_YEAR:
+        raise CalendarError(f"'end' must be between {FIRST_YEAR} and {LAST_YEAR}")
     texts = {
         "title": _text(title, "title", MAX_TITLE, required=True) if title is not None else None,
         "location": _text(location, "location", MAX_LOCATION) if location is not None else None,

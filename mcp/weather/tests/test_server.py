@@ -95,7 +95,8 @@ def test_unknown_tool_and_bad_arguments_are_tool_errors():
     server = server_with(FakeTransport(current_payload()))
     assert call(server, "weather_alerts")["result"]["isError"] is True
     missing = call(server, "weather_now")["result"]
-    assert missing["isError"] is True  # neither place nor coordinates
+    # Neither place nor coordinates: where the person is, which this server cannot know.
+    assert missing["structuredContent"]["available"] is False
     bad_days = call(server, "weather_forecast", {"latitude": LAT, "longitude": LON, "days": 10})
     assert bad_days["result"]["isError"] is True
     unknown = call(server, "weather_now", {"latitude": LAT, "longitude": LON, "unit": "K"})
