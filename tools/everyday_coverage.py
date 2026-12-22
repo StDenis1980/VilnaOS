@@ -381,6 +381,10 @@ class PureRouter:
         self._toolpick = toolpick
 
         listed = pick.listed_programs(root=repo_root)
+        if not listed:
+            # With gloxi installed the import works from anywhere: an empty
+            # list is what shows that this is not a checkout.
+            raise ValueError(f"no program manifests under {repo_root}")
         self._tools = pick.file_tools(listed)
         self._tools.offered()
         self._ops = self._tools._programs
