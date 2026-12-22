@@ -119,10 +119,18 @@ def _on_main_loop(job) -> None:
 
 
 def _idle(func):
-    """Run a view callback on the GTK main loop, whatever thread calls it."""
+    """Run a view callback on the GTK main loop, whatever thread calls it.
+
+    At once when it is called there already: ``start_answer`` is not deferred,
+    so a deferred piece would land in a later answer's bubble (the kept
+    conversation shown again was a column of «…»).
+    """
 
     def wrapper(self, *args):
-        GLib.idle_add(lambda: func(self, *args) and False)
+        if threading.current_thread() is threading.main_thread():
+            func(self, *args)
+        else:
+            GLib.idle_add(lambda: func(self, *args) and False)
 
     return wrapper
 
@@ -153,6 +161,8 @@ class ChatWindow(Adw.ApplicationWindow):
             self.controller = ChatController(conversation, self, intro=intro, vpn=vpn)
         self._answer_label: Gtk.Label | None = None
         self._caption_label: Gtk.Label | None = None
+        self._asked = False  # a message was sent from this window, answer to come
+        self.replaying = False  # the kept conversation is being shown again
         # The side panel (stage A): its size and look, and the Shell that
         # keeps it at the right edge, when the Vilna extension runs.
         self.shell = shell
@@ -752,6 +762,7 @@ class ChatWindow(Adw.ApplicationWindow):
     # -- user actions -------------------------------------------------------
 
     def _on_send(self, *_args) -> None:
+        self._asked = True
         if self.controller.submit(self.entry.get_text()):
             self.entry.set_text("")
 
@@ -1317,7 +1328,24 @@ class ChatWindow(Adw.ApplicationWindow):
             self.voice.speak(self._answer_text)
         if self._answer_label is not None and self._answer_text:
             self.chime.answered(self.is_active())
+            self._announce_answer(self._answer_text)
         self._answer_label = None
+
+    def _announce_answer(self, text: str) -> None:
+        """Say the finished answer to the screen reader, once and whole.
+
+        A GTK label that grows says nothing to Orca. As in the side panel:
+        only an answer the person is waiting for (the window has the focus or
+        sent the message). Not while Gloxi reads it aloud: two voices at once.
+        The window says it, not the bubble: GTK (4.14 and 4.24 alike) drops
+        the announcement of a widget no screen reader has looked at yet.
+        """
+        wanted = self._asked or self.is_active()
+        self._asked = False
+        if self.replaying or not wanted or (self.voice is not None and self.voice.speaking):
+            return
+        if hasattr(self, "announce"):  # GTK 4.14+
+            self.announce(f"Gloxi: {text}", Gtk.AccessibleAnnouncementPriority.MEDIUM)
 
     @_idle
     def show_error(self, text: str) -> None:
