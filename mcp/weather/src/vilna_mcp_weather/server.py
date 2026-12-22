@@ -26,7 +26,7 @@ from vilna_mcp_weather.client import (
     Transport,
     WeatherError,
 )
-from vilna_mcp_weather.geocode import FLAG_ENV, Geocoder, geocode_enabled
+from vilna_mcp_weather.geocode import FLAG_ENV, Geocoder, geocode_enabled, system_location
 
 PROTOCOL_VERSIONS = ("2025-06-18", "2025-03-26", "2024-11-05")
 
@@ -247,7 +247,8 @@ def main(argv: list[str] | None = None) -> int:
         options = {"timeout": args.timeout} if args.timeout is not None else {}
         raw = os.environ.get(FLAG_ENV)
         on = True if raw is None or not raw.strip() else geocode_enabled()
-        client = Client(resolver=Geocoder(enabled=on, **options), **options)
+        geocoder = Geocoder(enabled=on, **system_location(), **options)
+        client = Client(resolver=geocoder, **options)
     except WeatherError as e:
         print(f"vilna-mcp-weather: {e}", file=sys.stderr)
         return 2
