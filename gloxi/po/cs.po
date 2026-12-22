@@ -1720,6 +1720,30 @@ msgstr "Tento program jste zapnuli v nastavení Gloxi"
 msgid "Note: the cloud model changed some masked values, so they could not be put back. Check the answer before you use it."
 msgstr "Pozor: cloudový model změnil některé maskované hodnoty, takže je nešlo vrátit. Než odpověď použijete, zkontrolujte ji."
 
+#: src/gloxi/sources.py
+msgid "I am not allowed to use the internet for this, so I did not search."
+msgstr "K tomuto nesmím použít internet, takže jsem nehledal."
+
+#: src/gloxi/sources.py
+msgid "I could not search: the source did not answer."
+msgstr "Nemohl jsem hledat: zdroj neodpověděl."
+
+#: src/gloxi/sources.py
+msgid "I searched and found nothing about this."
+msgstr "Hledal jsem a nic jsem o tom nenašel."
+
+#: src/gloxi/sources.py
+msgid "Sources:"
+msgstr "Zdroje:"
+
+#: src/gloxi/sources.py
+msgid "There is no network connection, so I could not search."
+msgstr "Není připojení k síti, takže jsem nemohl hledat."
+
+#: src/gloxi/sources.py
+msgid "date unknown"
+msgstr "datum neznámé"
+
 #: src/gloxi/tidy_flow.py
 #, python-brace-format
 msgid "Done: {n} files are in folders by kind. Nothing was deleted or overwritten, and you can undo this from the list of actions."

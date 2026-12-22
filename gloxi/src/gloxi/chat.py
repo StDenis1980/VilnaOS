@@ -30,6 +30,7 @@ from gloxi import (
     recipes,
     refusals,
     secretary,
+    sources,
     tidy_flow,
     why_flow,
 )
@@ -612,6 +613,7 @@ class Conversation:
 
         parts: list[str] = []
         search_results: object | None = None
+        listed_sources: list[sources.Source] = []  # what news and search returned, numbered
         computed: list[calc_block.Computation] = []
         if tools and self.remember_refusals:
             # Earlier "no"s lapse or, when the person asks again, are lifted.
@@ -779,6 +781,8 @@ class Conversation:
             offered = self._visible_tools(text) if tools and round_ < MAX_TOOL_ROUNDS else None
             calls: list[ToolCall] = []
             said: list[str] = []
+            # After a search the model's words lose any address it writes (#774).
+            cleaner = sources.Cleaner(listed_sources) if listed_sources else None
             for event in self.router.stream_events(request, route, offered):
                 if isinstance(event, ToolStarted):
                     if self.on_status is not None:
@@ -788,8 +792,13 @@ class Conversation:
                     calls.append(event)
                 else:
                     said.append(event)
-                    parts.append(event)
-                    yield event
+                    shown = cleaner.feed(event) if cleaner else event
+                    if shown:
+                        parts.append(shown)
+                        yield shown
+            if cleaner and (shown := cleaner.flush()):
+                parts.append(shown)
+                yield shown
             if self.on_status is not None:
                 self.on_status(None)  # the call is whole: the function runs now
             if not calls or tools is None or not offered:
@@ -809,6 +818,7 @@ class Conversation:
             not_sent: ToolOutcome | None = None
             said_no = False  # the person refused a call in the Sandro window
             ran = False  # a call went to Sandro in this round
+            empty: ToolOutcome | None = None  # a search that gave no source
             for i, call in enumerate(calls):
                 key = refusal_key(call.name, call.arguments)
                 if i >= MAX_CALLS_PER_ANSWER:
@@ -826,7 +836,15 @@ class Conversation:
                     outcome = tools.not_yet(call.name, read)
                 else:
                     ran = ran_any = True
+                    tools.first_source = len(listed_sources) + 1
                     outcome = tools.call(call.name, call.arguments, user_turn=self.user_turn)
+                    # A call held back for consent did not search: the question follows.
+                    asked = getattr(tools, "permission_wanted", None)
+                    if call.name in sources.FUNCTIONS and outcome.status != "denied" and not asked:
+                        new = sources.from_result(call.name, outcome.result)
+                        listed_sources.extend(new)
+                        if not new:
+                            empty = outcome
                     if outcome.status == "done" and call.name == "web_search":
                         search_results = outcome.result
                     if outcome.status == "done" and call.name == "calculate":
@@ -849,6 +867,14 @@ class Conversation:
                 request.append(
                     {"role": "tool", "tool_call_id": call.id, "content": outcome.for_model}
                 )
+            if empty and not listed_sources and all(c.name in sources.FUNCTIONS for c in calls):
+                # Nothing to cite: fixed words, the model is not asked to fill the gap.
+                lang = lang_hint.choose(helpdocs.guess_language(text), self.ui_lang)
+                told = sources.why_nothing(empty.status, empty.result, lang)
+                told = f"\n\n{told}" if parts else told
+                parts.append(told)
+                yield told
+                break
             if (
                 round_ == 0
                 and not said
@@ -912,5 +938,13 @@ class Conversation:
                 extra = web_answer.apply(parts, search_results, lang=self.ui_lang or "en")
                 if extra:
                     yield extra
+        answer = "".join(parts)
+        if listed_sources:
+            # The list is the program's: title and address as the source sent them.
+            lang = lang_hint.choose(helpdocs.guess_language(text), self.ui_lang)
+            listed = sources.block(answer, listed_sources, lang)
+            yield f"\n\n{listed}" if answer else listed
+            kept = sources.block(answer, listed_sources, lang, history=True)
+            answer = f"{answer}\n\n{kept}"
         self.history.append(pending)
-        self.history.append({"role": "assistant", "content": "".join(parts)})
+        self.history.append({"role": "assistant", "content": answer})
