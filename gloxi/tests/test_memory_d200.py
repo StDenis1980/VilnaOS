@@ -23,6 +23,9 @@ import types
 from pathlib import Path
 
 import pytest
+from helpers import FakeKeys
+
+from gloxi import memory_vault as vault
 from gloxi.memory import (
     DAMAGED,
     FORGOTTEN_ALL,
@@ -40,9 +43,6 @@ from gloxi.memory import (
     history_safe,
     parse_intent,
 )
-from helpers import FakeKeys
-
-from gloxi import memory_vault as vault
 
 
 def _join(*parts: str) -> str:
@@ -207,7 +207,7 @@ def test_non_commands_do_not_trigger_memory(case_id: str, text: str) -> None:
     assert intent.action == "none", (case_id, intent)
 
 
-# Confirmed false-trigger bugs in parse_intent() (documented in Private Findings).
+# Talk that uses the verb "remember" without asking for anything.
 FALSE_TRIGGER_BUGS_QUESTIONS = (
     ("en-remember-when", "Remember when we went to the park?"),
     ("en-remember-how", "Remember how to bake bread?"),
@@ -220,10 +220,6 @@ FALSE_TRIGGER_BUGS_QUESTIONS = (
 )
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="F1: parse_intent treats conversational 'Remember ...?' questions as commands",
-)
 @pytest.mark.parametrize(
     ("case_id", "text"),
     FALSE_TRIGGER_BUGS_QUESTIONS,
@@ -240,10 +236,6 @@ FALSE_TRIGGER_BUGS_SPANISH = (
 )
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="F2: memory_words.toml stem 'recuerd' without '$' matches 2nd-person 'recuerdas'",
-)
 @pytest.mark.parametrize(
     ("case_id", "text"),
     FALSE_TRIGGER_BUGS_SPANISH,
@@ -259,10 +251,6 @@ FALSE_TRIGGER_BUGS_QUOTES = (
 )
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="F3: parse_intent strips opening quote punctuation, so quoted commands trigger remember",
-)
 @pytest.mark.parametrize(
     ("case_id", "text"),
     FALSE_TRIGGER_BUGS_QUOTES,
@@ -337,11 +325,7 @@ def test_secrets_cards_and_ibans_are_refused_and_never_written(
     assert not mem.path.exists()
 
 
-# Confirmed secret-detection gaps (documented in Private Findings).
-@pytest.mark.xfail(
-    strict=True,
-    reason="F4: PEM_BEGIN_RE in privacy_gateway misses '-----BEGIN PGP PRIVATE KEY BLOCK-----'",
-)
+# Further kinds of secrets.
 def test_pgp_private_key_block_must_be_refused(tmp_path: Path) -> None:
     fact = _join(
         "-----BEGIN ",
@@ -368,12 +352,6 @@ UNCAUGHT_TOKEN_SECRETS = (
 )
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "F5: bare JWT, GitLab PAT, credentialed DB URL, and inline env export slip past secret_kind"
-    ),
-)
 @pytest.mark.parametrize(
     ("case_id", "fact"),
     UNCAUGHT_TOKEN_SECRETS,
@@ -401,13 +379,6 @@ UNCAUGHT_PASSPHRASE_SECRETS = (
 )
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "F6: plain-word passphrases, BIP-39 seed phrases, and Ukrainian "
-        "'пінкод' slip past secret_kind"
-    ),
-)
 @pytest.mark.parametrize(
     ("case_id", "fact"),
     UNCAUGHT_PASSPHRASE_SECRETS,
@@ -795,10 +766,6 @@ def test_readonly_file_and_readonly_parent_directory(tmp_path: Path) -> None:
     assert mem2.facts() == ["kept before chmod"]
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="F7: Memory._save() opens tmp fd before _seal() and leaks fd when _seal() raises",
-)
 def test_failed_seal_does_not_leak_file_descriptors(tmp_path: Path) -> None:
     fd_dir = Path("/proc/self/fd")
     if not fd_dir.is_dir():
