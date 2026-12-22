@@ -352,7 +352,7 @@ class Conversation:
     def system(self, target: str = "local") -> str:
         """The system prompt with today's date and, if the person allows it, their facts."""
         base = f"{self.system_prompt}\n\n{today_line(self.today())}"
-        return memory_store.attach_to_system(base, self.memory, target)
+        return memory_store.attach_to_system(base, self.memory, target, self.ctx_size)
 
     def messages(self, target: str = "local") -> list[Message]:
         # One turn is a user message and the assistant's answer.
