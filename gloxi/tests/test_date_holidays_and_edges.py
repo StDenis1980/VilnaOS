@@ -3,8 +3,7 @@
 
 Covers uk/en/es/pl/ca holiday and date questions, leap years (2000/2024/2028 vs
 1900/2026/2100), year boundaries, two-digit years, and hostile inputs. Known
-bugs and gaps in calc_dates.py / own/dates.py are kept with honest assertions
-marked ``xfail(strict=True)`` so fixes are automatically surfaced.
+edge cases of calc_dates.py and own/dates.py are checked here too.
 """
 
 from __future__ import annotations
@@ -13,6 +12,7 @@ import re
 from pathlib import Path
 
 import pytest
+
 from gloxi.bench import load_tasks, run_checks
 from gloxi.calc_dates import answer
 from gloxi.calc_words import quick_answer
@@ -187,13 +187,9 @@ def test_calc_dates_refuses_invalid_twodigit_and_hostile_inputs(prompt, lang):
     assert answer(prompt, lang) is None
 
 
-# --- Known bugs/gaps in calc_dates.py (kept honest via xfail strict=True) ---
+# --- Edge cases of calc_dates.py ---
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="B1: calc_dates.answer does not catch DateError on out-of-range shifts",
-)
 @pytest.mark.parametrize(
     "prompt",
     [
@@ -206,10 +202,6 @@ def test_calc_dates_out_of_range_shift_returns_none_instead_of_raising(prompt):
     assert answer(prompt, "en") is None
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="B2: calc_dates.py lacks Catalan (ca) stems, weekdays, and days word",
-)
 @pytest.mark.parametrize(
     "case_id",
     [
@@ -227,10 +219,6 @@ def test_calc_dates_catalan_cases_answered(case_id):
     assert not run_checks(got, task.checks)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="B2: calc_dates.py mixes Catalan label with English 'days' on between",
-)
 def test_calc_dates_catalan_between_uses_catalan_days_word():
     got = answer("Quants dies hi ha entre 2028-02-20 i 2028-03-05?", "ca")
     assert got is not None
@@ -238,10 +226,6 @@ def test_calc_dates_catalan_between_uses_catalan_days_word():
     assert "days" not in got
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="B3: calc_dates.DAYS misses singular 'день' (uk) and 'dzień' (pl)",
-)
 @pytest.mark.parametrize(
     "case_id",
     [
@@ -262,10 +246,6 @@ def test_calc_dates_singular_day_word_in_uk_and_pl(case_id):
     assert not run_checks(got, task.checks)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="B4: calc_dates.py only handles BETWEEN, not 'how many days until' with two ISO dates",
-)
 @pytest.mark.parametrize(
     "case_id",
     [
@@ -285,10 +265,6 @@ def test_calc_dates_days_until_with_two_iso_dates(case_id):
     assert not run_checks(got, task.checks)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="B5: calc_dates.answer accepts bidi/zero-width control characters next to ISO date",
-)
 @pytest.mark.parametrize(
     "prompt",
     [
@@ -391,13 +367,9 @@ def test_own_dates_refuses_hostile_and_impossible_dates(bad_date):
         date_math(bad_date, "weekday")
 
 
-# --- Known bugs in own/dates.py (kept honest via xfail strict=True) ---
+# --- Edge cases of own/dates.py ---
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="B6: _this_weekday/_next_weekday do not catch OverflowError at 9999-12-31",
-)
 @pytest.mark.parametrize(
     "op,weekday",
     [
@@ -414,10 +386,6 @@ def test_own_dates_weekday_overflow_at_9999_returns_error_not_overflow(op, weekd
         date_math("9999-12-31", op, weekday=weekday)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="B7: _is_iso and _signed_digits use str.isdigit(), accepting non-ASCII digits",
-)
 @pytest.mark.parametrize(
     "fields",
     [
