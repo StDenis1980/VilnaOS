@@ -1720,6 +1720,30 @@ msgstr "Sie haben dieses Programm in den Einstellungen von Gloxi eingeschaltet"
 msgid "Note: the cloud model changed some masked values, so they could not be put back. Check the answer before you use it."
 msgstr "Hinweis: Das Cloud-Modell hat einige maskierte Werte verändert, daher konnten sie nicht zurückgesetzt werden. Prüfen Sie die Antwort, bevor Sie sie verwenden."
 
+#: src/gloxi/starters.py
+msgid "Explain this bill"
+msgstr "Rechnung erklären"
+
+#: src/gloxi/starters.py
+msgid "Explain this bill in simple words: what it is for, how much to pay and by when. Here is its text:"
+msgstr "Erkläre mir diese Rechnung in einfachen Worten: wofür sie ist, wie viel bis wann zu zahlen ist. Hier ist ihr Text:"
+
+#: src/gloxi/starters.py
+msgid "Fix my letter"
+msgstr "Meinen Brief korrigieren"
+
+#: src/gloxi/starters.py
+msgid "Fix the mistakes in my letter. Here is its text:"
+msgstr "Korrigiere die Fehler in meinem Brief. Hier ist sein Text:"
+
+#: src/gloxi/starters.py
+msgid "Translate a document"
+msgstr "Dokument übersetzen"
+
+#: src/gloxi/starters.py
+msgid "Translate this document into English. Here is its text:"
+msgstr "Übersetze dieses Dokument ins Deutsche. Hier ist sein Text:"
+
 #: src/gloxi/tidy_flow.py
 #, python-brace-format
 msgid "Done: {n} files are in folders by kind. Nothing was deleted or overwritten, and you can undo this from the list of actions."

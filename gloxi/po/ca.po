@@ -1721,6 +1721,30 @@ msgstr "Has activat aquest programa a la configuració de Gloxi"
 msgid "Note: the cloud model changed some masked values, so they could not be put back. Check the answer before you use it."
 msgstr "Atenció: el model al núvol ha canviat alguns valors emmascarats, així que no s'han pogut restaurar. Revisa la resposta abans de fer-la servir."
 
+#: src/gloxi/starters.py
+msgid "Explain this bill"
+msgstr "Explica’m aquesta factura"
+
+#: src/gloxi/starters.py
+msgid "Explain this bill in simple words: what it is for, how much to pay and by when. Here is its text:"
+msgstr "Explica’m aquesta factura amb paraules senzilles: de què és, quant cal pagar i fins quan. Aquest és el text:"
+
+#: src/gloxi/starters.py
+msgid "Fix my letter"
+msgstr "Corregeix la meva carta"
+
+#: src/gloxi/starters.py
+msgid "Fix the mistakes in my letter. Here is its text:"
+msgstr "Corregeix les faltes de la meva carta. Aquest és el text:"
+
+#: src/gloxi/starters.py
+msgid "Translate a document"
+msgstr "Tradueix un document"
+
+#: src/gloxi/starters.py
+msgid "Translate this document into English. Here is its text:"
+msgstr "Tradueix aquest document al català. Aquest és el text:"
+
 #: src/gloxi/tidy_flow.py
 #, python-brace-format
 msgid "Done: {n} files are in folders by kind. Nothing was deleted or overwritten, and you can undo this from the list of actions."

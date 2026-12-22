@@ -41,6 +41,7 @@ from gloxi.feedback import FeedbackTalk, wants_feedback
 from gloxi.gui.cards import card_view
 from gloxi.llm import ModelError, ModelUnavailable
 from gloxi.router import CloudNotAllowed, NetworkRefused, Route, Router
+from gloxi.starters import carries_material
 from gloxi.tools import ToolOutcome
 from gloxi.usage_share import UsageShare
 from gloxi.vpn_intro import VpnIntro
@@ -242,7 +243,8 @@ class ChatController:
             if text == "/cancel":
                 return self._feedback_step(self.feedback.cancel)
             return self._feedback_step(lambda: self.feedback.answer(text))
-        if text == "/feedback" or text.startswith("/feedback ") or wants_feedback(text):
+        asks_to_report = wants_feedback(text) and not carries_material(text)
+        if text == "/feedback" or text.startswith("/feedback ") or asks_to_report:
             first = text.removeprefix("/feedback") if text.startswith("/feedback") else ""
             if not text.startswith("/"):
                 self.view.show_user_message(text)
