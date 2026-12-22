@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 import tempfile
 import time
@@ -132,6 +133,9 @@ def main() -> int:
             said = "".join(flow.run(text))
             took = time.monotonic() - started
             missing = [w for w in wanted if w not in said]
+            # A letter asked for in Spanish or Polish came out in Ukrainian and passed.
+            if flow.recipe == "letter" and freelance.request_language(text) != "uk":
+                missing += ["not Cyrillic"] if re.search("[\u0400-\u04ff]", said) else []
             passed += not missing
             print(f"\n## {flow.recipe or 'no recipe'} ({took:.1f} s): {text}\n\n{said}\n")
             print("check: ok" if not missing else f"check: missing {missing}")

@@ -197,3 +197,15 @@ def test_archive_shows_the_best_excerpts_without_giving_them_to_the_model():
     assert said.index("b.odt") < said.index("a.odt")
     assert "(3)" in said
     assert asked == ["Which rate did we agree in the Acme contract?"]
+
+
+def test_a_spanish_request_is_answered_in_spanish_whatever_the_interface():
+    words = "Escribe un recordatorio de pago a Acme: factura 17, 450 EUR"
+    assert freelance.request_language(words, "uk") == "es"
+
+
+def test_a_letter_that_lost_the_amount_is_asked_again_and_said_so():
+    lost = {"subject": "Invoice 17", "body": "Please pay [amount] for invoice 17."}
+    said, asked = run(Tools(), "Draft a payment reminder: invoice 17, 450 EUR", lost, lost)
+    assert "must contain: 450" in asked[1]
+    assert "missing in the letter: 450" in said
