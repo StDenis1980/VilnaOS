@@ -1,0 +1,19 @@
+System:
+      Firmware: UEFI 2.70 (Synthetic Firmware 1.00)
+  Secure Boot: enabled (user)
+  TPM2 Support: yes
+
+Current Boot Loader:
+      Product: systemd-boot 257.4
+  Mount Point: /boot/efi
+
+Default Boot Loader Entry:
+         type: Boot Loader Specification Type #1 (.conf)
+        title: Vilna OS Blavet
+           id: vilna-blavet.conf
+
+Boot Loader Entries:
+         type: Boot Loader Specification Type #1 (.conf)
+        title: Vilna OS Blavet
+           id: vilna-blavet.conf
+        linux: /opensuse-tumbleweed/vmlinuz
