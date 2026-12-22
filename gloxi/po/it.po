@@ -343,6 +343,11 @@ msgid "I could not save the file, so nothing was kept."
 msgstr "Non sono riuscito a salvare il file, quindi non è stato conservato nulla."
 
 #: src/gloxi/bad_answer.py
+#, python-brace-format
+msgid "I could not send it: {why}. Nothing was sent. You can try again or save it."
+msgstr "Non sono riuscito a inviarlo: {why}. Non è stato inviato nulla. Puoi riprovare o salvarlo."
+
+#: src/gloxi/bad_answer.py
 msgid "It answered in the wrong language"
 msgstr "Ha risposto nella lingua sbagliata"
 
@@ -362,9 +367,17 @@ msgstr "Lascia perdere"
 msgid "Nothing has been sent and nothing is saved yet. If you save it, it stays in a file on this computer that you can read and delete; you decide whether to hand it to us. Please check that no personal data is left in it."
 msgstr "Non è stato inviato nulla e per ora non è salvato nulla. Se salvi, resta in un file su questo computer che puoi leggere ed eliminare; sei tu a decidere se consegnarcelo. Controlla che non vi restino dati personali."
 
+#: src/gloxi/bad_answer.py
+msgid "Nothing has been sent and nothing is saved yet. If you send it, it goes without your name or any way to reach you, and you can ask to have it deleted later. If you only save it, it stays in a file on this computer that you can read and delete. Please check that no personal data is left in it."
+msgstr "Non è ancora stato inviato né salvato nulla. Se lo invii, partirà senza il tuo nome e senza alcun modo di contattarti, e più tardi potrai chiederne la cancellazione. Se lo salvi soltanto, resterà in un file su questo computer che puoi leggere ed eliminare. Controlla che non restino dati personali."
+
 #: src/gloxi/bad_answer.py src/gloxi/feedback.py
 msgid "Please answer 1 or 2."
 msgstr "Rispondi 1 o 2."
+
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py
+msgid "Please answer 1, 2 or 3."
+msgstr "Rispondi 1, 2 o 3."
 
 #: src/gloxi/bad_answer.py
 #, python-brace-format
@@ -379,6 +392,14 @@ msgstr "Salva su questo computer"
 #, python-brace-format
 msgid "Saved on this computer only: {path}. Nothing was sent. Thank you! If you want to share it, attach the file to an e-mail to {address}. It is your choice."
 msgstr "Salvato solo su questo computer: {path}. Non è stato inviato nulla. Grazie! Se vuoi condividerlo, allega il file a un’e-mail a {address}. Decidi tu."
+
+#: src/gloxi/bad_answer.py
+msgid "Send it to the Vilna team"
+msgstr "Invialo al team di Vilna"
+
+#: src/gloxi/bad_answer.py
+msgid "Sent to the Vilna team, exactly as shown above, without your name or contact. Thank you!"
+msgstr "Inviato al team di Vilna esattamente come mostrato sopra, senza il tuo nome né contatti. Grazie!"
 
 #: src/gloxi/bad_answer.py
 msgid "Something else"
@@ -397,6 +418,10 @@ msgid "There is no answer of mine to report yet."
 msgstr "Non c’è ancora una mia risposta da segnalare."
 
 #: src/gloxi/bad_answer.py
+msgid "This exact text goes to the Vilna team if you send it:"
+msgstr "Questo testo esatto andrà al team di Vilna se lo invii:"
+
+#: src/gloxi/bad_answer.py
 msgid "What was wrong:"
 msgstr "Cosa non andava:"
 
@@ -407,6 +432,10 @@ msgstr "La tua nota:"
 #: src/gloxi/bad_answer.py
 msgid "Your question:"
 msgstr "La tua domanda:"
+
+#: src/gloxi/bad_answer.py
+msgid "the service that sends reports does not answer"
+msgstr "il servizio che invia i rapporti non risponde"
 
 #: src/gloxi/chat.py
 msgid "Calculating…"
@@ -882,10 +911,6 @@ msgstr "Apri il modulo"
 #, python-brace-format
 msgid "Opening the form in your browser. Thank you! If it does not open: {url}"
 msgstr "Apro il modulo nel browser. Grazie! Se non si apre: {url}"
-
-#: src/gloxi/feedback.py
-msgid "Please answer 1, 2 or 3."
-msgstr "Rispondi 1, 2 o 3."
 
 #: src/gloxi/feedback.py
 msgid "Please write a few words, or /cancel to stop."

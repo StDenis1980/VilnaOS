@@ -343,6 +343,11 @@ msgid "I could not save the file, so nothing was kept."
 msgstr "Soubor se nepodařilo uložit, takže se nic nezachovalo."
 
 #: src/gloxi/bad_answer.py
+#, python-brace-format
+msgid "I could not send it: {why}. Nothing was sent. You can try again or save it."
+msgstr "Nepodařilo se to odeslat: {why}. Nic nebylo odesláno. Můžete to zkusit znovu nebo uložit."
+
+#: src/gloxi/bad_answer.py
 msgid "It answered in the wrong language"
 msgstr "Odpověděl v nesprávném jazyce"
 
@@ -362,9 +367,17 @@ msgstr "Nevadí"
 msgid "Nothing has been sent and nothing is saved yet. If you save it, it stays in a file on this computer that you can read and delete; you decide whether to hand it to us. Please check that no personal data is left in it."
 msgstr "Nic nebylo odesláno a zatím se nic neuložilo. Pokud záznam uložíte, zůstane v souboru v tomto počítači, který můžete přečíst a smazat; zda nám ho předáte, rozhodujete vy. Zkontrolujte, že v něm nezůstaly osobní údaje."
 
+#: src/gloxi/bad_answer.py
+msgid "Nothing has been sent and nothing is saved yet. If you send it, it goes without your name or any way to reach you, and you can ask to have it deleted later. If you only save it, it stays in a file on this computer that you can read and delete. Please check that no personal data is left in it."
+msgstr "Zatím nebylo nic odesláno ani uloženo. Pokud to odešlete, půjde to bez vašeho jména a bez jakékoli možnosti vás kontaktovat a později můžete požádat o smazání. Pokud to jen uložíte, zůstane to v souboru na tomto počítači, který si můžete přečíst a smazat. Zkontrolujte, že v něm nezůstaly osobní údaje."
+
 #: src/gloxi/bad_answer.py src/gloxi/feedback.py
 msgid "Please answer 1 or 2."
 msgstr "Odpovězte prosím 1 nebo 2."
+
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py
+msgid "Please answer 1, 2 or 3."
+msgstr "Odpovězte prosím 1, 2 nebo 3."
 
 #: src/gloxi/bad_answer.py
 #, python-brace-format
@@ -379,6 +392,14 @@ msgstr "Uložit v tomto počítači"
 #, python-brace-format
 msgid "Saved on this computer only: {path}. Nothing was sent. Thank you! If you want to share it, attach the file to an e-mail to {address}. It is your choice."
 msgstr "Uloženo jen v tomto počítači: {path}. Nic nebylo odesláno. Děkujeme! Chcete-li ho sdílet, připojte soubor k e-mailu na {address}. Je to vaše rozhodnutí."
+
+#: src/gloxi/bad_answer.py
+msgid "Send it to the Vilna team"
+msgstr "Odeslat týmu Vilna"
+
+#: src/gloxi/bad_answer.py
+msgid "Sent to the Vilna team, exactly as shown above, without your name or contact. Thank you!"
+msgstr "Odesláno týmu Vilna přesně tak, jak je vidět výše, bez vašeho jména a kontaktu. Děkujeme!"
 
 #: src/gloxi/bad_answer.py
 msgid "Something else"
@@ -397,6 +418,10 @@ msgid "There is no answer of mine to report yet."
 msgstr "Zatím není moje odpověď, kterou by šlo nahlásit."
 
 #: src/gloxi/bad_answer.py
+msgid "This exact text goes to the Vilna team if you send it:"
+msgstr "Přesně tento text půjde týmu Vilna, pokud jej odešlete:"
+
+#: src/gloxi/bad_answer.py
 msgid "What was wrong:"
 msgstr "Co bylo špatně:"
 
@@ -407,6 +432,10 @@ msgstr "Vaše poznámka:"
 #: src/gloxi/bad_answer.py
 msgid "Your question:"
 msgstr "Vaše otázka:"
+
+#: src/gloxi/bad_answer.py
+msgid "the service that sends reports does not answer"
+msgstr "služba, která odesílá hlášení, neodpovídá"
 
 #: src/gloxi/chat.py
 msgid "Calculating…"
@@ -882,10 +911,6 @@ msgstr "Otevřít formulář"
 #, python-brace-format
 msgid "Opening the form in your browser. Thank you! If it does not open: {url}"
 msgstr "Otevírám formulář v prohlížeči. Děkujeme! Pokud se neotevře: {url}"
-
-#: src/gloxi/feedback.py
-msgid "Please answer 1, 2 or 3."
-msgstr "Odpovězte prosím 1, 2 nebo 3."
 
 #: src/gloxi/feedback.py
 msgid "Please write a few words, or /cancel to stop."
