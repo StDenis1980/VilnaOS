@@ -15,6 +15,7 @@ import threading
 from pathlib import Path
 
 import pytest
+
 from gloxi.net_permission import (
     GRANT_NAME,
     LOG_NAME,

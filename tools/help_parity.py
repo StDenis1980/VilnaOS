@@ -16,14 +16,14 @@ Verifies two things without touching the network or running repo code:
    ``obs/packages/vilna-flatpak-defaults/flatpaks*.list``,
    ``obs/packages/vilna-store-content/*.toml``, and ``pyproject.toml``).
 
-New blocking behaviour is off by default: without ``VILNA_CHECK_HELP_PARITY=1``
+New blocking behaviour is off by default: without ``VILNA_HELP_PARITY=1``
 (or ``--enforce``), findings are reported in advisory mode with exit code 0.
-With ``VILNA_CHECK_HELP_PARITY=1`` (or ``--enforce``), any error exits 1.
+With ``VILNA_HELP_PARITY=1`` (or ``--enforce``), any error exits 1.
 Bad CLI calls or an unusable ``--root`` always exit 2.
 
 Run:
-    VILNA_CHECK_HELP_PARITY=1 python3 tools/check_help_parity.py
-    python3 tools/check_help_parity.py --enforce --root /path/to/VilnaOS
+    VILNA_HELP_PARITY=1 python3 tools/help_parity.py
+    python3 tools/help_parity.py --enforce --root /path/to/VilnaOS
 """
 
 from __future__ import annotations
@@ -45,7 +45,7 @@ from pathlib import Path
 _ = gettext.gettext
 
 ROOT = Path(__file__).resolve().parent.parent
-ENV_FLAG = "VILNA_CHECK_HELP_PARITY"
+ENV_FLAG = "VILNA_HELP_PARITY"
 
 HELP_DOCS: tuple[tuple[str, str], ...] = (
     ("en", "docs/help-vilna.md"),
@@ -254,7 +254,7 @@ class RepoInventory:
 
 
 def enabled(environ: Mapping[str, str] | None = None) -> bool:
-    """Return True when VILNA_CHECK_HELP_PARITY is set to a truthy value."""
+    """Return True when VILNA_HELP_PARITY is set to a truthy value."""
     env = os.environ if environ is None else environ
     return env.get(ENV_FLAG, "").strip().lower() in ("1", "true", "yes", "on")
 
@@ -1167,7 +1167,7 @@ def check_repo(root: Path) -> list[Finding]:
 
 def _build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
-        prog="check_help_parity.py",
+        prog="help_parity.py",
         description=_(
             "Check structural parity and repo/image-spec references "
             "in docs/help-vilna{,.uk,.es}.md."
@@ -1182,7 +1182,7 @@ def _build_parser() -> argparse.ArgumentParser:
     p.add_argument(
         "--enforce",
         action="store_true",
-        help=_("exit 1 when findings exist (also enabled by VILNA_CHECK_HELP_PARITY=1)"),
+        help=_("exit 1 when findings exist (also enabled by VILNA_HELP_PARITY=1)"),
     )
     p.add_argument(
         "--json",
@@ -1237,12 +1237,12 @@ def main(argv: list[str] | None = None) -> int:
         if findings and not enforced:
             print(
                 _(
-                    "check_help_parity: {count} finding(s) reported in advisory mode "
+                    "help_parity: {count} finding(s) reported in advisory mode "
                     "(set {flag}=1 or pass --enforce to fail with exit code 1)"
                 ).format(count=len(findings), flag=ENV_FLAG)
             )
         elif not findings:
-            print(_("check_help_parity: ok (all help docs aligned and references verified)"))
+            print(_("help_parity: ok (all help docs aligned and references verified)"))
 
     if findings and enforced:
         return 1

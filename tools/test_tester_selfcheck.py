@@ -101,7 +101,7 @@ class TestAnonymization(unittest.TestCase):
         email_zwsp = "maria" + "\u200b@" + "\u200bexample.invalid"
         email_local = "petro" + "@" + "laptop"
         ipv4 = ".".join(["192", "0", "2", "55"])
-        ipv6 = "2001:" + "db8::55"
+        ipv6 = "2001:db8::55"
         ipv6_link = "fe80:" + ":1%eth0"
         mac = ":".join(["02", "00", "5e", "10", "00", "01"])
         mac_bare = "02005e" + "100001"

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Unit and hostile tests for ``tools/check_help_parity.py``."""
+"""Unit and hostile tests for ``tools/help_parity.py``."""
 
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ TOOLS_DIR = Path(__file__).resolve().parent
 if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
 
-import check_help_parity as chp  # noqa: E402
+import help_parity as chp  # noqa: E402
 
 SPDX = "<!-- SPDX-License-Identifier: GPL-3.0-or-later -->\n"
 

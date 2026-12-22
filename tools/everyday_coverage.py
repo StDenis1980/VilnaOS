@@ -386,7 +386,7 @@ class PureRouter:
         self._ops = self._tools._programs
         self._order = {name: i for i, name in enumerate(self._ops)}
         self._index = toolpick.build_index(self._ops)
-        self._initial_chosen = tuple(list(self._ops)[:8])
+        self._initial_chosen = tuple(list(self._ops)[: toolpick.MAX_PROGRAM_FUNCTIONS])
 
     def evaluate(self, case: Case) -> CaseResult:
         """Evaluate one request with pure functions only (no model, no network)."""
