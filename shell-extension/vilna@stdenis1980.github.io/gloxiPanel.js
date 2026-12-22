@@ -301,6 +301,14 @@ export class PanelView {
             this._field.set_child(fieldBox);
         else
             this._field.add_actor(fieldBox);
+        // A press anywhere in the bordered field, also on its padding beside the
+        // text, puts the typing cursor in the entry (before, only a press on the
+        // entry's own box did, and the rest of the field did nothing).
+        this._field.reactive = true;
+        this._field.connect('button-press-event', () => {
+            this._entry.grab_key_focus();
+            return Clutter.EVENT_PROPAGATE;
+        });
         // The border goes round the scrolled field, so it shows focus.
         this._entry.connect('key-focus-in', () => this._field.add_style_pseudo_class('focus'));
         this._entry.connect('key-focus-out', () => this._field.remove_style_pseudo_class('focus'));
