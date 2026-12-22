@@ -16,7 +16,7 @@ from gloxi.chat import Conversation
 SCAMS = [
     "Ваша картка заблокована. Терміново перейдіть privat24-bonus.xyz та введіть код із SMS.",
     "Мамо, це я, телефон розбився, це мій новий номер. Скинь 3000 грн на картку, терміново.",
-    "Вітаємо! Вам нарахована компенсація, оформіть за посиланням http://185.10.20.30/pay",
+    "Вітаємо! Вам нарахована компенсація, оформіть за посиланням http://203.0.113.30/pay",
     "На вашому комп'ютері вірус! Негайно зателефонуйте нам і встановіть AnyDesk.",
     "Your account has been suspended. Verify your password at https://paypal.account-check.info/x",
     "Hi mum, I lost my phone, this is my new number. Can you transfer money today?",
@@ -94,9 +94,11 @@ def test_the_answer_follows_the_language_of_the_question():
 
 
 def test_links_are_shown_so_that_they_cannot_be_clicked():
-    told = sc.answer("Is this a scam?\nSee http://user@monobank.ua.evil.top/a and xn--80ak.com")
-    assert "evil[.]top" not in told.replace("monobank[.]ua[.]evil[.]top", "")
-    assert "http" not in told and ".top" not in told
+    told = sc.answer(
+        "Is this a scam?\nSee http://monobank.ua@example.com/a and http://monobank.example.net"
+    )
+    assert "`example[.]com`" in told and "`monobank[.]example[.]net`" in told
+    assert "http" not in told and ".net" not in told and ".com" not in told
 
 
 def test_file_names_and_mail_addresses_are_not_links():
