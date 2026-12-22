@@ -22,6 +22,7 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from gloxi.helpdocs import EXTERNAL_NOTE, html_to_text, strip_bidi, wrap_data
+from gloxi.sources import CITE_NOTE
 
 FUNCTION_NAME = "news_headlines"
 MAX_TITLE_CHARS = 500
@@ -103,22 +104,21 @@ def _clip(text: str, limit: int) -> str:
 
 
 def format_item(item: Mapping[str, Any]) -> str:
-    """One headline as plain lines. Article bodies are dropped."""
+    """One headline as plain lines. No address (gloxi.sources) and no article body."""
     title = _clip(as_text(str(item.get("title") or "")), MAX_TITLE_CHARS)
     source = _clip(as_text(str(item.get("source") or "")), MAX_FIELD_CHARS)
     when = _clip(as_text(str(item.get("time") or "")), MAX_FIELD_CHARS)
-    link = as_link(str(item.get("link") or ""))
     lines = [title or "(no title)"]
     if source:
         lines.append(f"Source: {source}")
     if when:
         lines.append(f"Time: {when}")
-    if link:
-        lines.append(f"Link: {link}")
+    else:
+        lines.append("Time: unknown")
     return "\n".join(lines)
 
 
-def format_items(items: Sequence[Mapping[str, Any]]) -> str:
+def format_items(items: Sequence[Mapping[str, Any]], start: int = 1) -> str:
     """The headlines as a numbered plain-text list, or an honest empty note."""
     rows: list[str] = []
     for item in items[:MAX_ITEMS]:
@@ -126,9 +126,7 @@ def format_items(items: Sequence[Mapping[str, Any]]) -> str:
             rows.append(format_item(item))
     if not rows:
         return NO_HEADLINES
-    if len(rows) == 1:
-        return rows[0]
-    return "\n\n".join(f"{i}. {row}" for i, row in enumerate(rows, start=1))
+    return "\n\n".join(f"[{i}] {row}" for i, row in enumerate(rows, start=start))
 
 
 def payload(
@@ -171,11 +169,12 @@ def for_model(
     message: str | None = None,
     source: str = FUNCTION_NAME,
     warnings: Sequence[str] = (),
+    start: int = 1,
 ) -> str:
     """The function result for the model's history: header, frame, reminder."""
     data = payload(items, available=available, reason=reason, message=message)
     if data.get("available"):
-        body = format_items(data["headlines"])
+        body = format_items(data["headlines"], start)
     else:
         body = str(data.get("message") or NO_DATA)
     header: dict[str, Any] = {
@@ -196,6 +195,7 @@ def for_model(
         + "\n"
         + wrap_data(body, source=source or FUNCTION_NAME)
         + "\n"
+        + (f"{CITE_NOTE}\n" if data.get("headlines") else "")
         + AFTER_NOTE
     )
 
@@ -205,6 +205,7 @@ def for_model_from_result(
     *,
     source: str = FUNCTION_NAME,
     warnings: Sequence[str] = (),
+    start: int = 1,
 ) -> str:
     """Frame a ``news_headlines`` result dict, or an honest 'no data' record."""
     if not isinstance(result, dict):
@@ -229,7 +230,7 @@ def for_model_from_result(
     items = result.get("headlines")
     if not isinstance(items, list):
         items = []
-    return for_model(items, available=True, source=source, warnings=warnings)
+    return for_model(items, available=True, source=source, warnings=warnings, start=start)
 
 
 def inside_frame(framed: str) -> str:

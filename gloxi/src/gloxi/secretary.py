@@ -37,6 +37,7 @@ from datetime import date, datetime, timedelta
 from typing import Any
 
 from gloxi import mail_flow, morning_digest, secretary_quick, secretary_settings
+from gloxi import sources as source_list
 from gloxi.llm import Message, ModelError, ModelUnavailable
 from gloxi.mail_flow import MailFlow
 from gloxi.recipes import function_for
@@ -1566,9 +1567,10 @@ class Secretary:
         rows = []
         for item in [i for i in items if isinstance(i, dict)][:MAX_HEADLINES]:
             title = plain_line(str(item.get("title") or ""))[:MAX_LINE]
-            source = plain_line(str(item.get("source") or ""))[:40]
-            if title:
-                rows.append(f"• {title}" + (f" ({source})" if source else ""))
+            if not title:
+                continue
+            found = source_list.from_result("news_headlines", {"headlines": [item]})[0]
+            rows.append(f"• {title} ({source_list.about(found, self.lang)})")
         yield say["news_head"] + "\n" + "\n".join(rows) if rows else say["news_none"]
 
     # -- 10. the backups --------------------------------------------------------------------

@@ -1720,6 +1720,30 @@ msgstr "Ten program został włączony w ustawieniach Gloxi"
 msgid "Note: the cloud model changed some masked values, so they could not be put back. Check the answer before you use it."
 msgstr "Uwaga: model w chmurze zmienił niektóre zamaskowane wartości, więc nie udało się ich przywrócić. Sprawdź odpowiedź, zanim jej użyjesz."
 
+#: src/gloxi/sources.py
+msgid "I am not allowed to use the internet for this, so I did not search."
+msgstr "Nie mam pozwolenia na użycie internetu w tym celu, więc nie szukałem."
+
+#: src/gloxi/sources.py
+msgid "I could not search: the source did not answer."
+msgstr "Nie udało mi się wyszukać: źródło nie odpowiedziało."
+
+#: src/gloxi/sources.py
+msgid "I searched and found nothing about this."
+msgstr "Wyszukałem i nic na ten temat nie znalazłem."
+
+#: src/gloxi/sources.py
+msgid "Sources:"
+msgstr "Źródła:"
+
+#: src/gloxi/sources.py
+msgid "There is no network connection, so I could not search."
+msgstr "Nie ma połączenia z siecią, więc nie udało mi się wyszukać."
+
+#: src/gloxi/sources.py
+msgid "date unknown"
+msgstr "data nieznana"
+
 #: src/gloxi/tidy_flow.py
 #, python-brace-format
 msgid "Done: {n} files are in folders by kind. Nothing was deleted or overwritten, and you can undo this from the list of actions."
