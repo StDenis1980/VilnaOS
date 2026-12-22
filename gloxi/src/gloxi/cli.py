@@ -34,6 +34,9 @@ from gloxi import (
 from gloxi import (
     memory as memory_store,
 )
+from gloxi import (
+    usage_log as usage,
+)
 from gloxi.backup_intro import BackupIntro, Turn, backup_intro
 from gloxi.bad_answer import BadAnswerTalk, last_exchange
 from gloxi.chat import Conversation
@@ -67,6 +70,8 @@ from gloxi.router import CloudNotAllowed, Route, Router, Target
 from gloxi.sandro_local import start_if_needed
 from gloxi.tools import ToolOutcome, file_tools
 from gloxi.upgrade import SpeedResult, measure_speed
+from gloxi.usage_log import UsageLog
+from gloxi.usage_share import UsageShare
 from gloxi.vpn_intro import VpnIntro, vpn_intro
 
 HELP = N_(
@@ -302,6 +307,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
     memory.add_argument("action", choices=("list", "forget", "clear", "status"))
     memory.add_argument("target", nargs="?", help="for forget: the fact number")
+    used = sub.add_parser("usage", help="how Gloxi worked: times, functions and errors, no text")
+    used.add_argument("--clear", action="store_true", help="delete the record")
+    used.add_argument("--forget", action="store_true", help="stop sending and delete what was sent")
     return parser
 
 
@@ -434,6 +442,9 @@ def repl(
     bad_answer: BadAnswerTalk | None = None,
 ) -> int:
     feedback = feedback or FeedbackTalk()
+    share = UsageShare(conversation.usage_log) if conversation.usage_log is not None else None
+    if share is not None:
+        conversation.after_usage = share.send_if_due
     bad_answer = bad_answer or BadAnswerTalk(
         last=lambda: last_exchange(conversation.history),
         where=lambda: conversation.last_route.target if conversation.last_route else "local",
@@ -450,7 +461,10 @@ def repl(
         print(_("Cloud: off. Everything stays on this computer."), file=out)
     # One first-run talk per start: backups first, the VPN the next time;
     # a VPN chosen in the installer wizard first (gui/controller.py).
-    if vpn and vpn.chosen():
+    # Not in a script that pipes its messages in: the question would eat one.
+    if share is not None and share.offer() and sys.stdin.isatty():
+        run_usage_talk(share, share.start(), read, out)
+    elif vpn and vpn.chosen():
         run_intro(vpn, read, out, open_url)
     elif intro and intro.due():
         run_intro(intro, read, out)
@@ -470,6 +484,9 @@ def repl(
             conversation.reset()
             print(_("Conversation cleared."), file=out)
             print(ai_notice.notice(), file=out)
+            continue
+        if text == "/stats" and share is not None:
+            run_usage_talk(share, share.start(), read, out)
             continue
         if text == "/vpn":
             if vpn:
@@ -504,6 +521,20 @@ def repl(
             _answer(conversation, text, out, force=force)
         except KeyboardInterrupt:
             print("\n" + _("(interrupted)"), file=out)
+
+
+def run_usage_talk(talk: UsageShare, turn: Turn, read: Callable[[str], str], out: TextIO) -> None:
+    """``/stats`` in the terminal; Ctrl+D or /cancel leaves it."""
+    while True:
+        print(f"\nGloxi: {turn.render()}", file=out)
+        if turn.done:
+            break
+        try:
+            text = read("> ").strip()
+        except (EOFError, KeyboardInterrupt):
+            text = "/cancel"
+        turn = talk.cancel() if text == "/cancel" else talk.answer(text)
+    print(file=out)
 
 
 def run_bad_answer(
@@ -653,6 +684,25 @@ def _translate_model(assume_yes: bool) -> int:
     return 0
 
 
+def _usage(clear: bool, forget: bool) -> int:
+    """``gloxi usage``: the record of test builds (gloxi.usage_log)."""
+    log = UsageLog()
+    if forget:
+        why = UsageShare(log).forget()
+        if why is not None:
+            print(f"Not deleted on the server ({why}). Nothing more is sent. Try again later.")
+            return 1
+        print("Deleted on the server. Nothing more is sent.")
+        return 0
+    if clear:
+        log.clear()
+        print("Deleted.")
+        return 0
+    print(usage.summary(log.read()))
+    print(f"\nFile: {log.path}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     setup()
     crash.install()
@@ -672,6 +722,8 @@ def main(argv: list[str] | None = None) -> int:
         return voice_cli.main(args.action, args.text, args.lang)
     if args.command == "memory":
         return memory_store.cli_main(args.action, args.target)
+    if args.command == "usage":
+        return _usage(args.clear, args.forget)
     if args.command == "apps":
         return _apps(args.action, " ".join(args.name), args.yes)
     try:
@@ -722,6 +774,7 @@ def main(argv: list[str] | None = None) -> int:
             memory=memory_store.from_settings(settings),
             recipes=settings.tools_recipes,
             action_log=settings.tools_action_log,
+            usage_log=UsageLog() if settings.tools_usage_log else None,
             say_denial=True,
             live_data=settings.chat_live_data,
             network_live_data=settings.network_live_data,

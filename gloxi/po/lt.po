@@ -1122,6 +1122,10 @@ msgstr "Gloxi, blogas atsakymas"
 msgid "Gloxi, feedback"
 msgstr "Gloxi, atsiliepimas"
 
+#: src/gloxi/gui/controller.py
+msgid "Gloxi, test build"
+msgstr "Gloxi, bandomoji versija"
+
 #: src/gloxi/gui/controller.py src/gloxi/gui/remote.py
 msgid "Local"
 msgstr "Vietinis"
@@ -1141,6 +1145,10 @@ msgstr "Trumpos žinutės lieka šiame kompiuteryje, ilgos keliauja į debesį"
 #: src/gloxi/gui/controller.py src/gloxi/gui/window.py
 msgid "The cloud is turned off in the settings."
 msgstr "Debesis išjungtas nustatymuose."
+
+#: src/gloxi/gui/controller.py src/gloxi/voice/cli.py src/gloxi/voice/session.py
+msgid "The download was cancelled."
+msgstr "Atsisiuntimas atšauktas."
 
 #: src/gloxi/gui/controller.py
 msgid "The local model is not running. Start llama-server and try again."
@@ -1867,6 +1875,38 @@ msgstr "{what} (atlikta; dėmesio: turinys {warnings})"
 msgid "{what} (error: {message})"
 msgstr "{what} (klaida: {message})"
 
+#: src/gloxi/usage_share.py
+msgid "All right. Nothing is sent. /stats changes this."
+msgstr "Gerai. Niekas nesiunčiama. Tai pakeisti galima komanda /stats."
+
+#: src/gloxi/usage_share.py
+msgid "I could not save your answer, so nothing is sent."
+msgstr "Nepavyko išsaugoti atsakymo, todėl niekas nesiunčiama."
+
+#: src/gloxi/usage_share.py
+msgid "No, keep it on this computer"
+msgstr "Ne, palikti šiame kompiuteryje"
+
+#: src/gloxi/usage_share.py
+msgid "Please answer with 1 or 2."
+msgstr "Atsakykite 1 arba 2."
+
+#: src/gloxi/usage_share.py
+msgid "Thank you. I will send it once a day. /stats turns it off."
+msgstr "Ačiū. Siųsiu kartą per dieną. /stats tai išjungia."
+
+#: src/gloxi/usage_share.py
+msgid "The latest lines look like this:"
+msgstr "Paskutinės eilutės atrodo taip:"
+
+#: src/gloxi/usage_share.py
+msgid "This is a test build of Gloxi. To find what is slow or broken, it can send the Vilna team once a day one line for each message: the time, the language, how many seconds the answer took, which functions ran and any error. Never what you wrote or what I answered, and no name. You can change this with /stats."
+msgstr "Tai bandomoji Gloxi versija. Kad rastume, kas veikia lėtai ar genda, ji gali kartą per dieną siųsti Vilna komandai po vieną eilutę apie kiekvieną žinutę: laiką, kalbą, kiek sekundžių truko atsakymas, kokios funkcijos veikė ir ar buvo klaida. Niekada nesiunčiama, ką parašėte ar ką atsakiau, ir nėra vardo. Tai pakeisti galima komanda /stats."
+
+#: src/gloxi/usage_share.py
+msgid "Yes, send once a day"
+msgstr "Taip, siųsti kartą per dieną"
+
 #: src/gloxi/voice/cli.py
 msgid "Listening… speak now."
 msgstr "Klausausi… kalbėkite."
@@ -1874,10 +1914,6 @@ msgstr "Klausausi… kalbėkite."
 #: src/gloxi/voice/cli.py src/gloxi/voice/session.py
 msgid "Not downloaded. Gloxi will ask when you use voice again."
 msgstr "Neatsisiųsta. Gloxi paklaus, kai vėl naudosite balsą."
-
-#: src/gloxi/voice/cli.py src/gloxi/voice/session.py
-msgid "The download was cancelled."
-msgstr "Atsisiuntimas atšauktas."
 
 #: src/gloxi/voice/cli.py src/gloxi/voice/session.py
 #, python-brace-format

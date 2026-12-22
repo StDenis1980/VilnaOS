@@ -34,6 +34,8 @@ environment variables. The config file lives at
     own = true                   # calculate, date_math and recipe hints (measured 18-20.12.2026)
     hardware = false             # offer mcp/hardware (hardware and network); off until measured
     reminders = false            # offer mcp/reminders (remind me at a time); off until measured
+    usage_log = true             # times and functions per message, no text (gloxi usage);
+                                 # on in test builds (before 1.0), local only
     action_log = false           # "what did you do" and "undo that" from Gloxi's own list; off
     morning_digest = false       # "what is on today": events, backups, health; off until measured
     schedule = false             # "every morning at 8 the digest", told daily; off
@@ -87,6 +89,8 @@ from dataclasses import dataclass, field
 from gettext import gettext as _
 from pathlib import Path
 from urllib.parse import urlsplit
+
+from gloxi import usage_log
 
 DEFAULT_LOCAL_URL = "http://127.0.0.1:8080/v1"
 # Gloxi for other programs (gloxi.endpoint). Not llama-server's 8080, Ollama's
@@ -237,6 +241,8 @@ class Settings:
     tools_recipes: bool = True
     # Gloxi's own list of changes: "what did you do", "undo" (gloxi.actionlog). Off until measured.
     tools_action_log: bool = False
+    # How each message went, no text (gloxi.usage_log): on in test builds, off from 1.0.
+    tools_usage_log: bool = usage_log.TEST_BUILD
     # Gloxi for other programs (gloxi.endpoint, ADR 0016): off until the person turns it on.
     apps_enabled: bool = False
     apps_port: int = DEFAULT_APPS_PORT
@@ -403,6 +409,9 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
         ),
         tools_recipes=_flag(_get(env, "GLOXI_RECIPES", tools, "recipes", True)),
         tools_action_log=_flag(_get(env, "GLOXI_ACTION_LOG", tools, "action_log", False)),
+        tools_usage_log=_flag(
+            _get(env, "GLOXI_USAGE_LOG", tools, "usage_log", usage_log.TEST_BUILD)
+        ),
         tools_speedtest=_flag(_get(env, "GLOXI_SPEEDTEST", tools, "speedtest", False)),
         apps_enabled=_flag(_get(env, "GLOXI_APPS", apps, "enabled", False)),
         apps_port=_port(_get(env, "GLOXI_APPS_PORT", apps, "port", DEFAULT_APPS_PORT)),

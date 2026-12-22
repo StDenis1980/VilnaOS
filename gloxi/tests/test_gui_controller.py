@@ -330,6 +330,20 @@ def test_model_setup_downloads_after_yes_and_starts(tmp_path):
     assert setup.engine is None
 
 
+def test_a_cancelled_download_is_a_note_and_not_an_error(tmp_path):
+    from gloxi.engine import DownloadCancelled
+
+    setup, view = _setup(tmp_path, True, [])
+
+    def cancelled(*args, **kw):
+        raise DownloadCancelled("the download was cancelled")
+
+    setup.fetch = cancelled
+    setup.begin()
+    assert view.events[-1] == ("note", "The download was cancelled.")
+    assert not [e for e in view.events if e[0] == "error"]
+
+
 def test_model_is_warmed_as_soon_as_it_runs_and_not_when_declined(tmp_path):
     warmed = []
     setup, _view = _setup(tmp_path, True, [])
