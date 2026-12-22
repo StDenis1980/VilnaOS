@@ -30,8 +30,10 @@ BuildRequires:  sysuser-tools
 BuildRequires:  systemd-rpm-macros
 %sysusers_requires
 Requires:       python3-httpx >= 0.27
-# Seals what the person asked Gloxi to remember (ADR 0040); without it the memory stays off.
-Recommends:     python3-cryptography >= 42
+# Seals what the person asked Gloxi to remember (ADR 0040), on by default: without
+# them nothing can be saved. secret-tool keeps the key in GNOME Keyring.
+Requires:       python3-cryptography >= 42
+Requires:       secret-tool
 # Masks personal data before it goes to the cloud (on by default).
 Requires:       python3-vilna-privacy-gateway
 # Everything Gloxi does goes through the system Sandro (sandrod); the

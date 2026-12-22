@@ -26,6 +26,14 @@ if [ -n "${pid:-}" ] && [ "$pid" != 0 ]; then
 	cmd=$(tr "\0" " " </proc/"$pid"/cmdline || true)
 	note "cmdline: $cmd"
 	case "$cmd" in *"/usr/bin/sandro-agent "*) ok "command line is the packaged sandro-agent" ;; *) bad "command line is not /usr/bin/sandro-agent" ;; esac
+	case "$cmd" in *" -I /usr/bin/sandro-agent "*) ok "the agent runs isolated (python -I)" ;; *) bad "the agent does not run with python -I (shebang of /usr/bin/sandro-agent)" ;; esac
+	label=$(cat /proc/"$pid"/attr/current 2>/dev/null | tr -d "\0" || true)
+	note "SELinux label of the agent: ${label:-none}"
+	if semodule -l 2>/dev/null | grep -q '^sandro\b'; then
+		case "$label" in *:sandro_agent_t:*) ok "the agent runs in the domain sandro_agent_t" ;; *) note "sandro-selinux is loaded but the agent is not in sandro_agent_t (ls -Z /usr/bin/sandro-agent; restorecon -v it; sandrod does not require it yet)" ;; esac
+	else
+		note "module sandro not listed by semodule (as the person; try sudo semodule -l): the label check is off"
+	fi
 fi
 python3 - <<'PY' && ok "sandrod answers on its socket" || bad "sandrod does not answer (journalctl -u sandrod)"
 import json, socket, os

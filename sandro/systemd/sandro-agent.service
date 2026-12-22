@@ -14,6 +14,9 @@ ConditionUser=!gnome-initial-setup
 
 [Service]
 Type=simple
+# The file itself (its shebang is "python3 -I"), not "python3 -I file": the
+# file's SELinux label is what puts the process in the domain sandro_agent_t,
+# which sandrod requires (system.rs, selinux/sandro.cil).
 ExecStart=/usr/bin/sandro-agent
 # sandrod restarted (an update): connect again.
 Restart=always
@@ -22,6 +25,17 @@ RestartSec=3
 RestartPreventExitStatus=77
 # ...and that is not a failure of the session.
 SuccessExitStatus=77
+
+# The agent shows windows and talks to D-Bus and the display; it needs no
+# network, no new privileges and no kernel settings.
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_UNIX AF_NETLINK
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+LockPersonality=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
 
 [Install]
 WantedBy=graphical-session.target
