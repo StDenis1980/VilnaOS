@@ -343,6 +343,11 @@ msgid "I could not save the file, so nothing was kept."
 msgstr "Nepavyko išsaugoti failo, todėl nieko neišsaugota."
 
 #: src/gloxi/bad_answer.py
+#, python-brace-format
+msgid "I could not send it: {why}. Nothing was sent. You can try again or save it."
+msgstr "Nepavyko išsiųsti: {why}. Nieko neišsiųsta. Galite bandyti dar kartą arba išsaugoti."
+
+#: src/gloxi/bad_answer.py
 msgid "It answered in the wrong language"
 msgstr "Atsakė netinkama kalba"
 
@@ -362,9 +367,17 @@ msgstr "Nesvarbu"
 msgid "Nothing has been sent and nothing is saved yet. If you save it, it stays in a file on this computer that you can read and delete; you decide whether to hand it to us. Please check that no personal data is left in it."
 msgstr "Nieko neišsiųsta ir kol kas nieko neišsaugota. Jei išsaugosite, įrašas liks faile šiame kompiuteryje, kurį galite perskaityti ir ištrinti; ar mums jį perduoti, nusprendžiate jūs. Patikrinkite, ar jame neliko asmens duomenų."
 
+#: src/gloxi/bad_answer.py
+msgid "Nothing has been sent and nothing is saved yet. If you send it, it goes without your name or any way to reach you, and you can ask to have it deleted later. If you only save it, it stays in a file on this computer that you can read and delete. Please check that no personal data is left in it."
+msgstr "Kol kas nieko neišsiųsta ir neišsaugota. Jei išsiųsite, jis iškeliaus be jūsų vardo ir be jokio būdo su jumis susisiekti, o vėliau galėsite paprašyti jį ištrinti. Jei tik išsaugosite, jis liks faile šiame kompiuteryje, kurį galite perskaityti ir ištrinti. Patikrinkite, kad neliktų asmens duomenų."
+
 #: src/gloxi/bad_answer.py src/gloxi/feedback.py
 msgid "Please answer 1 or 2."
 msgstr "Atsakykite 1 arba 2."
+
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py
+msgid "Please answer 1, 2 or 3."
+msgstr "Atsakykite 1, 2 arba 3."
 
 #: src/gloxi/bad_answer.py
 #, python-brace-format
@@ -379,6 +392,14 @@ msgstr "Išsaugoti šiame kompiuteryje"
 #, python-brace-format
 msgid "Saved on this computer only: {path}. Nothing was sent. Thank you! If you want to share it, attach the file to an e-mail to {address}. It is your choice."
 msgstr "Išsaugota tik šiame kompiuteryje: {path}. Nieko neišsiųsta. Ačiū! Jei norite pasidalyti, pridėkite failą prie el. laiško adresu {address}. Tai jūsų sprendimas."
+
+#: src/gloxi/bad_answer.py
+msgid "Send it to the Vilna team"
+msgstr "Siųsti „Vilna“ komandai"
+
+#: src/gloxi/bad_answer.py
+msgid "Sent to the Vilna team, exactly as shown above, without your name or contact. Thank you!"
+msgstr "Išsiųsta „Vilna“ komandai tiksliai taip, kaip parodyta aukščiau, be jūsų vardo ir kontaktų. Ačiū!"
 
 #: src/gloxi/bad_answer.py
 msgid "Something else"
@@ -397,6 +418,10 @@ msgid "There is no answer of mine to report yet."
 msgstr "Mano atsakymo, apie kurį būtų galima pranešti, dar nėra."
 
 #: src/gloxi/bad_answer.py
+msgid "This exact text goes to the Vilna team if you send it:"
+msgstr "Būtent šis tekstas bus išsiųstas „Vilna“ komandai, jei jį siųsite:"
+
+#: src/gloxi/bad_answer.py
 msgid "What was wrong:"
 msgstr "Kas buvo ne taip:"
 
@@ -407,6 +432,10 @@ msgstr "Jūsų pastaba:"
 #: src/gloxi/bad_answer.py
 msgid "Your question:"
 msgstr "Jūsų klausimas:"
+
+#: src/gloxi/bad_answer.py
+msgid "the service that sends reports does not answer"
+msgstr "paslauga, siunčianti ataskaitas, neatsako"
 
 #: src/gloxi/chat.py
 msgid "Calculating…"
@@ -882,10 +911,6 @@ msgstr "Atverti formą"
 #, python-brace-format
 msgid "Opening the form in your browser. Thank you! If it does not open: {url}"
 msgstr "Forma atveriama naršyklėje. Ačiū! Jei ji neatsidaro: {url}"
-
-#: src/gloxi/feedback.py
-msgid "Please answer 1, 2 or 3."
-msgstr "Atsakykite 1, 2 arba 3."
 
 #: src/gloxi/feedback.py
 msgid "Please write a few words, or /cancel to stop."

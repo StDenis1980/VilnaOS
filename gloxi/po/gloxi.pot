@@ -338,6 +338,11 @@ msgid "I could not save the file, so nothing was kept."
 msgstr ""
 
 #: src/gloxi/bad_answer.py
+#, python-brace-format
+msgid "I could not send it: {why}. Nothing was sent. You can try again or save it."
+msgstr ""
+
+#: src/gloxi/bad_answer.py
 msgid "It answered in the wrong language"
 msgstr ""
 
@@ -357,8 +362,16 @@ msgstr ""
 msgid "Nothing has been sent and nothing is saved yet. If you save it, it stays in a file on this computer that you can read and delete; you decide whether to hand it to us. Please check that no personal data is left in it."
 msgstr ""
 
+#: src/gloxi/bad_answer.py
+msgid "Nothing has been sent and nothing is saved yet. If you send it, it goes without your name or any way to reach you, and you can ask to have it deleted later. If you only save it, it stays in a file on this computer that you can read and delete. Please check that no personal data is left in it."
+msgstr ""
+
 #: src/gloxi/bad_answer.py src/gloxi/feedback.py
 msgid "Please answer 1 or 2."
+msgstr ""
+
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py
+msgid "Please answer 1, 2 or 3."
 msgstr ""
 
 #: src/gloxi/bad_answer.py
@@ -373,6 +386,14 @@ msgstr ""
 #: src/gloxi/bad_answer.py
 #, python-brace-format
 msgid "Saved on this computer only: {path}. Nothing was sent. Thank you! If you want to share it, attach the file to an e-mail to {address}. It is your choice."
+msgstr ""
+
+#: src/gloxi/bad_answer.py
+msgid "Send it to the Vilna team"
+msgstr ""
+
+#: src/gloxi/bad_answer.py
+msgid "Sent to the Vilna team, exactly as shown above, without your name or contact. Thank you!"
 msgstr ""
 
 #: src/gloxi/bad_answer.py
@@ -392,6 +413,10 @@ msgid "There is no answer of mine to report yet."
 msgstr ""
 
 #: src/gloxi/bad_answer.py
+msgid "This exact text goes to the Vilna team if you send it:"
+msgstr ""
+
+#: src/gloxi/bad_answer.py
 msgid "What was wrong:"
 msgstr ""
 
@@ -401,6 +426,10 @@ msgstr ""
 
 #: src/gloxi/bad_answer.py
 msgid "Your question:"
+msgstr ""
+
+#: src/gloxi/bad_answer.py
+msgid "the service that sends reports does not answer"
 msgstr ""
 
 #: src/gloxi/chat.py
@@ -873,10 +902,6 @@ msgstr ""
 #: src/gloxi/feedback.py
 #, python-brace-format
 msgid "Opening the form in your browser. Thank you! If it does not open: {url}"
-msgstr ""
-
-#: src/gloxi/feedback.py
-msgid "Please answer 1, 2 or 3."
 msgstr ""
 
 #: src/gloxi/feedback.py
