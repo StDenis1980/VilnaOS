@@ -1,4 +1,12 @@
 -------------------------------------------------------------------
+Tue Dec 22 18:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 0.33
+- Alt+Shift switches the keyboard layout, next to Super+Space
+- Shutdown and logout wait 15 s for a program that does not stop,
+  instead of 90 s (issue #776)
+
+-------------------------------------------------------------------
 Mon Dec 14 22:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Version 0.32

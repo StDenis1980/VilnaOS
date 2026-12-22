@@ -36,7 +36,7 @@ base:
     systemd-icon-branding-openSUSE: null  # прибрано: нікому не потрібен
   # Пакети залишаються, служби не вмикаються (рішення 2026-11-02)
   packaged_branding: [Vilna-release, distribution-logos-Vilna, vilna-branding, vilna-presets]  # obs/packages/
-  disable_by_default: [avahi-daemon.service, smb.service, nmb.service, sshd.service]
+  disable_by_default: [smb.service, nmb.service, sshd.service]
 
 vilna:
   pattern: vilna_base
@@ -83,6 +83,12 @@ vilna:
     - {name: netbird,                      license: BSD-3-Clause,     status: upstream}  # з Tumbleweed (0.83.2); WireGuard-мережа з ЄС, свій сервер можна в ЄС; служба вимкнена (доповнення ADR 0027, 27.11.2026)
     - {name: netbird-ui,                   license: BSD-3-Clause,     status: upstream}  # вікно NetBird; значок у панелі потребує StatusNotifierWatcher, якого у Vilna немає — перевірити у VM
     # Сторонні AppImage, які людина ставить сама (Grok Bot, Cursor)
+    # Друк і сканування без драйверів, шрифти документів Windows (issue #776)
+    - {name: sane-airscan,                 license: GPL-2.0-or-later, status: upstream}
+    - {name: ipp-usb,                      license: BSD-2-Clause,     status: upstream}
+    - {name: simple-scan,                  license: GPL-3.0-or-later, status: upstream}
+    - {name: google-caladea-fonts,         license: Apache-2.0,       status: upstream}
+    - {name: liberation-fonts,             license: OFL-1.1,          status: upstream}
     - {name: fuse,                         license: GPL-2.0-only,     status: upstream}  # /usr/bin/fusermount для FUSE2-runtime AppImage; без нього посилання входу в Grok Bot падало «Cannot mount AppImage» (ноутбук, 1.12.2026). libfuse2 і fusermount3 уже є в Aeon
     # Локальна модель
     - {name: llama.cpp,                    license: MIT,              status: upstream}

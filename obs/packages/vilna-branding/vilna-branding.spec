@@ -6,7 +6,7 @@
 #
 
 Name:           vilna-branding
-Version:        0.32
+Version:        0.33
 Release:        0
 Summary:        Vilna branding packages
 License:        GPL-3.0-or-later
@@ -38,6 +38,7 @@ Source23:       50-vilna-coredump.conf
 Source24:       vilna-gdm-fingerprint-overlay
 Source25:       50-vilna-fingerprint.conf
 Source26:       vilna-link-dns-fallback
+Source27:       50-vilna-stop-timeout.conf
 BuildRequires:  systemd-rpm-macros
 # They own /usr/etc/sudoers.d (0750) and /usr/share/polkit-1/rules.d (0555).
 # The files below go there, but the directories stay theirs: a %%dir of our
@@ -81,7 +82,8 @@ Requires:       /usr/bin/python3
 GNOME defaults for Vilna: light style, the Сонце wallpaper, the Vilna
 GNOME Shell extension (also on the login screen), the Vilna logo on the
 login screen, Gloxi in the dash, administrator rights for wheel (sudo and
-polkit), reboot notifications from transactional-update, logind
+polkit), Alt+Shift for the keyboard layout, a short wait for programs
+at shutdown, reboot notifications from transactional-update, logind
 settings, GNOME Initial Setup pages (and a quick stop of its session
 on poweroff) and a daily distrobox upgrade.
 The first-boot Flatpak install is vilna-flatpak-defaults.
@@ -154,7 +156,14 @@ install -D -m 0644 %{SOURCE23} %{buildroot}%{_prefix}/lib/systemd/coredump.conf.
 install -D -m 0755 %{SOURCE24} %{buildroot}%{_libexecdir}/vilna/gdm-fingerprint-overlay
 install -D -m 0644 %{SOURCE25} %{buildroot}%{_userunitdir}/org.gnome.Shell@gdm.service.d/50-vilna-fingerprint.conf
 
+install -D -m 0644 %{SOURCE27} %{buildroot}%{_prefix}/lib/systemd/system.conf.d/50-vilna-stop-timeout.conf
+install -D -m 0644 %{SOURCE27} %{buildroot}%{_prefix}/lib/systemd/user.conf.d/50-vilna-stop-timeout.conf
+
 %files -n gnome-branding-Vilna
+%dir %{_prefix}/lib/systemd/system.conf.d
+%{_prefix}/lib/systemd/system.conf.d/50-vilna-stop-timeout.conf
+%dir %{_prefix}/lib/systemd/user.conf.d
+%{_prefix}/lib/systemd/user.conf.d/50-vilna-stop-timeout.conf
 %dir %{_datadir}/glib-2.0
 %dir %{_datadir}/glib-2.0/schemas
 %{_datadir}/glib-2.0/schemas/30_Vilna.gschema.override

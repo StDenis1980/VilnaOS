@@ -6,7 +6,7 @@
 #
 
 Name:           patterns-vilna
-Version:        0.26
+Version:        0.27
 Release:        0
 Summary:        Patterns for Vilna OS
 License:        GPL-3.0-or-later
@@ -99,6 +99,19 @@ Requires:       gtk3-lang
 Requires:       libadwaita-lang
 Requires:       glib2-lang
 Requires:       vilna-software-picks
+# Office documents from Windows keep their page layout (issue #776):
+# Caladea and Liberation have the metrics of Cambria, Arial, Times New
+# Roman and Courier New; Carlito (Calibri) comes with the Aeon list below.
+# Flatpak apps see the system's fonts under /run/host/fonts.
+Requires:       google-caladea-fonts
+Requires:       liberation-fonts
+# Network and USB printers and scanners without their maker's driver
+# (issue #776): eSCL and WSD scanning (sane-airscan), IPP over USB
+# (ipp-usb) and a program to scan with. Printing itself is CUPS, below.
+Requires:       sane-airscan
+Requires:       ipp-usb
+Requires:       simple-scan
+Requires:       simple-scan-lang
 # VPN (ADR 0027): Proton VPN, offered first (openSUSE's package), and
 # Mullvad (Mullvad's RPM with our scriptlets, obs/packages/mullvad-vpn).
 # Their services stay off until the person chooses one.
