@@ -521,7 +521,8 @@ class TableAndHelpers(unittest.TestCase):
         table = cp.presets_table(ROOT, tracked)
         self.assertIn("| Preset | Line | Unit | From | Final |", table)
         self.assertIn("`vilna-netguard.service`", table)
-        self.assertIn("package avahi | disable", table)
+        self.assertIn("package avahi | enable", table)
+        self.assertIn("package samba | disable", table)
 
     def test_table_marks_a_line_that_an_earlier_one_overrides(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

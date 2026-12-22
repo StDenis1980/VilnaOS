@@ -9,7 +9,7 @@ test -f /.profile && . /.profile
 echo "Configure image: [${kiwi_iname:-Vilna}]"
 
 # Services: the presets decide (vilna-presets, 50-vilna.preset, wins over
-# the openSUSE and Aeon presets): avahi, samba and openssh stay off,
+# the openSUSE and Aeon presets): samba and openssh stay off; avahi,
 # sandro, gloxi and the first-boot Flatpak install are on.
 systemctl preset-all
 systemctl set-default graphical.target
