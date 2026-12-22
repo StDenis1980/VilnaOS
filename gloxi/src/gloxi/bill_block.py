@@ -99,6 +99,31 @@ class Bill:
     due: str = ""
 
 
+# The words of "explain this bill" in Ukrainian, and of the request Gloxi puts in
+# the field for a dropped file. A message with any other word asks something of
+# its own, which the model answers.
+_EXPLAIN_WORDS = (
+    "а будь ласка мені нам це цей ця той він вона про що за чи тут і та й з зі із до коли "
+    "прочитай поясни розкажи скажи коротко глянь подивись файл файли файлу файла документ "
+    "документа документу фото скан знімок рахунок рахунку рахунка квитанція квитанцію квитанції "
+    "платіжка платіжку скільки треба потрібно платити сплатити заплатити сплати"
+)
+_EXPLAIN_UK = frozenset(_EXPLAIN_WORDS.split())
+_QUOTED = re.compile(r"«[^»]*»|“[^”]*”|\"[^\"]*\"|(?<!\S)[~/]\S+|\S+\.(?:pdf|png|jpe?g|docx|odt)\b")
+
+
+def plain_request(text: str, bill: Bill) -> bool:
+    """Whether the block alone answers ``text`` (Ukrainian, #780).
+
+    KLX, 23.12.2026: Qwen3 4B explains a bill in broken Ukrainian with made-up
+    words, so for "explain this bill" the person gets only the program's lines.
+    """
+    if not (bill.total and bill.due):
+        return False
+    words = re.findall(r"[^\W\d_]+", _QUOTED.sub(" ", text.lower()))
+    return bool(words) and all(word in _EXPLAIN_UK for word in words)
+
+
 def _value(lines: list[str], cues: tuple[str, ...], pattern: re.Pattern[str]) -> str:
     """The one value the lines with ``cues`` give; "" for none, or for two that differ."""
     found: dict[str, str] = {}

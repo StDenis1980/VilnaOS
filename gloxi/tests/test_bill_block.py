@@ -63,7 +63,26 @@ def test_the_block_is_in_the_persons_language_and_asks_to_check() -> None:
     assert bill_block.block([], "uk") == ""
 
 
-def test_conversation_shows_the_programs_figures_after_a_short_answer() -> None:
+@pytest.mark.parametrize(
+    "text, alone",
+    [
+        ("Прочитай файл «/home/u/Documents/bill.jpg» і коротко скажи, про що він.", True),
+        ("Поясни цей рахунок з файлу bill.pdf: за що, скільки платити і до коли.", True),
+        ("Поясни цей рахунок bill.jpg, чи є тут пеня?", False),
+        ("Прочитай bill.jpg і перепиши суму прописом", False),
+    ],
+)
+def test_only_a_plain_request_to_explain_is_answered_by_the_block_alone(
+    text: str, alone: bool
+) -> None:
+    assert bill_block.plain_request(text, bill_block.Bill("1,00 грн", "15.01.2027")) is alone
+
+
+@pytest.mark.parametrize(
+    "question, only_block",
+    [("Поясни цей рахунок bill.jpg", True), ("Чи є в bill.jpg пеня?", False)],
+)
+def test_conversation_shows_the_programs_figures(question: str, only_block: bool) -> None:
     pytest.importorskip("sandro")
     from fake_server import ScriptedLlamaServer
     from helpers import ask
@@ -89,10 +108,14 @@ def test_conversation_shows_the_programs_figures_after_a_short_answer() -> None:
         "Це рахунок за воду.",
     )
     conv = conversation(server, tools(Connector(sandro)))
-    said = ask(conv, "Поясни цей рахунок bill.jpg")
-    assert said.startswith("Це рахунок за воду.\n\n")
+    said = ask(conv, question)
     assert "460,80 грн" in said and "15.01.2027" in said
-    # The model is asked for a short explanation, outside the document's text.
-    sent = server.requests[1]["messages"][-1]["content"]
-    assert sent.endswith(bill_block.ASK_SHORT)
     assert conv.history[-1]["content"] == said
+    if only_block:
+        # In Ukrainian "explain this bill" gets the program's lines and no model text.
+        assert said.startswith("Програма знайшла") and len(server.requests) == 1
+    else:
+        assert said.startswith("Це рахунок за воду.\n\n")
+        # The model is asked for a short explanation, outside the document's text.
+        sent = server.requests[1]["messages"][-1]["content"]
+        assert sent.endswith(bill_block.ASK_SHORT)

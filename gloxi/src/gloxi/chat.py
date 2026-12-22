@@ -901,6 +901,23 @@ class Conversation:
                     parts.append(told)
                     yield told
                     break
+            if (
+                round_ == 0
+                and not said
+                and not parts
+                and len(calls) == 1
+                and len(bills) == 1
+                and mail_flow.language(text) == "uk"
+                and bill_block.plain_request(text, bills[0])
+                and not (refused or said_no or owed)
+            ):
+                # "Explain this bill" in Ukrainian: the program's lines only, no
+                # second model round (#780). A later question goes to the model.
+                told = bill_block.block(bills, "uk").lstrip("\n")
+                bills.clear()
+                parts.append(told)
+                yield told
+                break
             if not_sent is not None:
                 # After a send Sandro did not run, the models passed Gloxi's
                 # note on to the person, offered to try again, or answered in
