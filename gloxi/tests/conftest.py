@@ -13,6 +13,8 @@ def _environment(monkeypatch):
     monkeypatch.setenv("LANGUAGE", "en")
     # Never start a real llama-server from the tests, even if one is installed.
     monkeypatch.setenv("GLOXI_START_SERVER", "0")
+    # The tests are a "test build" too: nothing goes into the developer's own record.
+    monkeypatch.setenv("GLOXI_USAGE_LOG", "0")
 
 
 @pytest.fixture(autouse=True)

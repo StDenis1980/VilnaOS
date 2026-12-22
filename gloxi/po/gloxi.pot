@@ -1114,6 +1114,10 @@ msgstr ""
 msgid "Gloxi, feedback"
 msgstr ""
 
+#: src/gloxi/gui/controller.py
+msgid "Gloxi, test build"
+msgstr ""
+
 #: src/gloxi/gui/controller.py src/gloxi/gui/remote.py
 msgid "Local"
 msgstr ""
@@ -1861,6 +1865,38 @@ msgstr ""
 #: src/gloxi/tools.py
 #, python-brace-format
 msgid "{what} (error: {message})"
+msgstr ""
+
+#: src/gloxi/usage_share.py
+msgid "All right. Nothing is sent. /stats changes this."
+msgstr ""
+
+#: src/gloxi/usage_share.py
+msgid "I could not save your answer, so nothing is sent."
+msgstr ""
+
+#: src/gloxi/usage_share.py
+msgid "No, keep it on this computer"
+msgstr ""
+
+#: src/gloxi/usage_share.py
+msgid "Please answer with 1 or 2."
+msgstr ""
+
+#: src/gloxi/usage_share.py
+msgid "Thank you. I will send it once a day. /stats turns it off."
+msgstr ""
+
+#: src/gloxi/usage_share.py
+msgid "The latest lines look like this:"
+msgstr ""
+
+#: src/gloxi/usage_share.py
+msgid "This is a test build of Gloxi. To find what is slow or broken, it can send the Vilna team once a day one line for each message: the time, the language, how many seconds the answer took, which functions ran and any error. Never what you wrote or what I answered, and no name. You can change this with /stats."
+msgstr ""
+
+#: src/gloxi/usage_share.py
+msgid "Yes, send once a day"
 msgstr ""
 
 #: src/gloxi/voice/cli.py
