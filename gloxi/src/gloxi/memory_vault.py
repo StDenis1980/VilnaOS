@@ -130,8 +130,10 @@ def unseal(blob: bytes, key: bytes) -> bytes:
 class LibsecretKeys:
     """The key through libsecret (the Secret Service), as inside the Flatpak.
 
-    Needs PyGObject and the Secret typelib, which the GNOME runtime has, and
-    ``--talk-name=org.freedesktop.secrets`` in the sandbox.
+    Needs PyGObject and the Secret typelib, which the GNOME runtime has. In the
+    sandbox libsecret keeps the key in a file of the app's own data, sealed with
+    the secret the Secret portal gives, so no ``--talk-name`` is needed
+    (checked on KLX, 22.12.2026).
     """
 
     def __init__(self) -> None:
