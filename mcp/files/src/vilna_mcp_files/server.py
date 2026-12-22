@@ -72,7 +72,13 @@ TOOLS = [
         ["path", "query"],
         readOnlyHint=True,
     ),
-    _tool("read", "Read a text file", {"path": _PATH}, ["path"], readOnlyHint=True),
+    _tool(
+        "read",
+        "Read a text file, PDF, DOCX or photo",
+        {"path": _PATH},
+        ["path"],
+        readOnlyHint=True,
+    ),
     _tool(
         "create",
         "Create a new text file",
