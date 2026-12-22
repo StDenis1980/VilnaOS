@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 import pytest
 
@@ -123,3 +124,16 @@ def test_an_unknown_repeat_is_refused_and_the_repeat_survives_cancel_and_undo(re
     gone = reminders.cancel(made["id"])
     reminders.restore(gone["undo_arguments"]["values"])
     assert reminders.list()["reminders"][0]["repeat"] == "weekdays"
+
+
+def test_the_folder_the_notifier_needs_writable_exists_from_boot():
+    """systemd does not start a unit whose ReadWritePaths is missing (VM, Build20.19)."""
+    data = Path(__file__).resolve().parents[1] / "data"
+    unit = (data / "vilna-reminders.service").read_text()
+    made = [
+        line.split()[1]
+        for line in (data / "vilna-reminders.tmpfiles").read_text().splitlines()
+        if line.startswith("d ")
+    ]
+    needed = [x.split("=", 1)[1] for x in unit.splitlines() if x.startswith("ReadWritePaths=")]
+    assert needed and set(needed) <= set(made)
