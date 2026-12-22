@@ -154,7 +154,7 @@
       "heading": "Guía de inicio: instalar o compilar Gloxi 0.2 preview",
       "lang": "es",
       "path": "docs/getting-started.es.md",
-      "text": "[English](getting-started.md) · [Українська](getting-started.uk.md) · **Español**\n\nGloxi 0.2 preview es un Flatpak: la forma más rápida de probarlo es la instalación de abajo. El resto de esta guía (desde la sección 1) ejecuta Gloxi desde el código fuente y es para personas que prueban el proyecto y para desarrolladores. El Flatpak funciona en un entorno aislado y no incluye el tiempo, las noticias, la búsqueda web ni el modelo de traducción; si preguntas por ellos, Gloxi dice que no tiene datos."
+      "text": "[English](getting-started.md) · [Українська](getting-started.uk.md) · **Español**\n\nGloxi 0.2 preview es un Flatpak: la forma más sencilla de probarlo es la instalación de abajo. El resto de esta guía (desde la sección 1) ejecuta Gloxi desde el código fuente y es para personas que prueban el proyecto y para desarrolladores. El Flatpak funciona en un entorno aislado y no incluye el tiempo, las noticias, la búsqueda web ni el modelo de traducción; si preguntas por ellos, Gloxi dice que no tiene datos."
     },
     {
       "heading": "Instalar el preview (Flatpak)",
@@ -352,7 +352,7 @@
       "heading": "Перший запуск: встановити чи зібрати Gloxi 0.2 preview",
       "lang": "uk",
       "path": "docs/getting-started.uk.md",
-      "text": "[English](getting-started.md) · **Українська** · [Español](getting-started.es.md)\n\nGloxi 0.2 preview — це Flatpak: найшвидше спробувати його за встановленням нижче. Решта інструкції (від розділу 1) запускає Gloxi з коду й призначена тестувальникам і розробникам. Flatpak працює в пісочниці й не має погоди, новин, веб-пошуку та моделі перекладу; коли питаєте про них, Gloxi каже, що даних немає."
+      "text": "[English](getting-started.md) · **Українська** · [Español](getting-started.es.md)\n\nGloxi 0.2 preview — це Flatpak: найпростіше спробувати його за встановленням нижче. Решта інструкції (від розділу 1) запускає Gloxi з коду й призначена тестувальникам і розробникам. Flatpak працює в пісочниці й не має погоди, новин, веб-пошуку та моделі перекладу; коли питаєте про них, Gloxi каже, що даних немає."
     },
     {
       "heading": "",
@@ -742,7 +742,7 @@
       "heading": "Голос (кроки 1–2 ADR 0015)",
       "lang": "uk",
       "path": "gloxi/README.md",
-      "text": "`~/.var/app/io.github.stdenis1980.Gloxi/data/gloxi/models/voice`). Архіви перевіряються за SHA-256 з `src/gloxi/voice/models.py` і розпаковуються без посилань і шляхів назовні.\n\n| Що | Модель | Розмір | Ліцензія | Автор |\n| --- | --- | --- | --- | --- |\n| Розпізнавання, 25 мов | NVIDIA Parakeet TDT 0.6B v3, int8 | 487 МБ | CC-BY-4.0 | NVIDIA; ONNX — sherpa-onnx |\n| Кінець мовлення | Silero VAD | 1 МБ | MIT | Silero Team |\n| Голос uk | Piper uk_UA ukrainian_tts medium (голос «Микита») | 80 МБ | CC0-1.0 | Rhasspy Piper, NabuCasa voice-datasets |\n| Наголоси uk | словник ukrainian-word-stress 2.1.0 (з PyPI береться лише `stress.trie` і `LICENSE`) | 7 МБ | MIT | lang-uk; наголоси зі «Словників України» УМІФ |\n| Голоси en, es, it, fr | Kokoro-82M v1.0, int8 | 132 МБ | Apache-2.0 | hexgrad; французький голос — SIWIS (CC-BY-4.0) |\n| Решта мов і фонеми для Kokoro | eSpeak NG 1.52 (у пакеті) | — | GPL-3.0-or-later | eSpeak NG |"
+      "text": "`~/.var/app/io.github.stdenis1980.Gloxi/data/gloxi/models/voice`). Архіви перевіряються за SHA-256 з `src/gloxi/voice/models.py` і розпаковуються без посилань і шляхів назовні.\n\n| Що | Модель | Розмір | Ліцензія | Автор |\n| --- | --- | --- | --- | --- |\n| Розпізнавання, європейські мови моделі | NVIDIA Parakeet TDT 0.6B v3, int8 | 487 МБ | CC-BY-4.0 | NVIDIA; ONNX — sherpa-onnx |\n| Кінець мовлення | Silero VAD | 1 МБ | MIT | Silero Team |\n| Голос uk | Piper uk_UA ukrainian_tts medium (голос «Микита») | 80 МБ | CC0-1.0 | Rhasspy Piper, NabuCasa voice-datasets |\n| Наголоси uk | словник ukrainian-word-stress 2.1.0 (з PyPI береться лише `stress.trie` і `LICENSE`) | 7 МБ | MIT | lang-uk; наголоси зі «Словників України» УМІФ |\n| Голоси en, es, it, fr | Kokoro-82M v1.0, int8 | 132 МБ | Apache-2.0 | hexgrad; французький голос — SIWIS (CC-BY-4.0) |\n| Решта мов і фонеми для Kokoro | eSpeak NG 1.52 (у пакеті) | — | GPL-3.0-or-later | eSpeak NG |"
     },
     {
       "heading": "Голос (кроки 1–2 ADR 0015)",
