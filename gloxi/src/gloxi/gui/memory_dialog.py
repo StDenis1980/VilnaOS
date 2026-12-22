@@ -30,7 +30,7 @@ class MemoryDialog:
         switch_group = Adw.PreferencesGroup()
         self.switch = Adw.SwitchRow(
             title=_("Let Gloxi remember what I ask it to"),
-            subtitle=_("Off by default. It takes effect the next time Gloxi starts."),
+            subtitle=_("It takes effect the next time Gloxi starts."),
         )
         self.switch.set_active(self._enabled())
         self._switch_handler = self.switch.connect("notify::active", self._on_switch)
