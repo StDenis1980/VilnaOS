@@ -1375,7 +1375,19 @@ class Geocoder:
         Ambiguous names return ``None`` — the caller must not guess. Use
         ``lookup`` when the variants should be shown to the person.
         """
+        if is_my_place(place, self.lang):
+            # Only a call without a place means "where I am": Sandro asks about that one
+            # and not about a named place (permissions.md 4.1.2).
+            return None
         result = self.lookup(place)
+        if result.available and len(result.places) == 1:
+            found = result.places[0]
+            return found.latitude, found.longitude
+        return None
+
+    def resolve_mine(self) -> tuple[float, float] | None:
+        """Where the person is: the stored place, else the capital of their time zone."""
+        result = self._from_settings()
         if result.available and len(result.places) == 1:
             found = result.places[0]
             return found.latitude, found.longitude

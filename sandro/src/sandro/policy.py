@@ -43,7 +43,7 @@ class Assessment:
 
 
 WEATHER_TOOL = "org.vilna.mcp.weather"
-PUBLIC_TOOLS = (WEATHER_TOOL, "org.vilna.mcp.news")
+MAX_PLACE_NAME, MAX_PLACE_WORDS = 60, 5
 
 
 @dataclass
@@ -53,17 +53,6 @@ class SessionState:
     tainted: bool = False
     taint_sources: list[str] = field(default_factory=list)
     keros: Keros = field(default_factory=Keros)
-    # A tool other than the public ones ran: the model may hold the person's data.
-    private: bool = False
-
-    def saw_only_public(self) -> bool:
-        """Nothing but weather and news has reached the model through Sandro."""
-        public = tuple(f"{tool}." for tool in PUBLIC_TOOLS)
-        return (
-            not self.private
-            and not self.keros.suspicious
-            and all(source.startswith(public) for source in self.taint_sources)
-        )
 
     def taint(self, source: str) -> None:
         self.tainted = True
@@ -102,8 +91,20 @@ def level_from_annotations(annotations: Mapping[str, object]) -> Level:
     return Level.R2
 
 
+def plain_place(value: object) -> bool:
+    """A short name of a town or area: letters, spaces and the marks names have."""
+    if not isinstance(value, str) or not 0 < len(value) <= MAX_PLACE_NAME:
+        return False
+    return (
+        value[0].isalpha()
+        and len(value.split()) <= MAX_PLACE_WORDS
+        and all(c.isalpha() or c in " '’ʼ.,-" for c in value)
+    )
+
+
 def weather_exception(
     tool: str,
+    arguments: Mapping[str, object],
     annotations: Mapping[str, object] | None,
     session: SessionState,
     *,
@@ -111,12 +112,10 @@ def weather_exception(
 ) -> tuple[Mapping[str, object] | None, bool]:
     """The one exception to "openWorldHint raises to R3" (permissions.md 4.1.2).
 
-    Returns the annotations to assess with, and whether to ask "once" only.
-    Vilna's own weather sends a place name and reads a public forecast, so
-    while the model has seen nothing of the person's it keeps the manifest's
-    level (R0): Sandro does not ask. After
-    anything else, the place name could carry it out, so every call is asked
-    (decision of 22.12.2026).
+    Returns the annotations to assess with, and whether this is a named place,
+    which Sandro does not ask about. The weather where the person is (no place
+    given) keeps the manifest's R1. Anything else that is not a plain name, and
+    any call of another program's agent, stays R3 (decision of 22.12.2026).
     """
     if not (
         builtin
@@ -125,11 +124,16 @@ def weather_exception(
         and annotations.get("readOnlyHint") is True
         and annotations.get("openWorldHint") is True
         and annotations.get("destructiveHint") is not True
+        and not any(source.startswith("agent:") for source in session.taint_sources)
     ):
         return annotations, False
-    if session.saw_only_public():
-        return {k: v for k, v in annotations.items() if k != "openWorldHint"}, False
-    return annotations, True
+    stripped = {k: v for k, v in annotations.items() if k != "openWorldHint"}
+    place = arguments.get("place")
+    if place is None or place == "":
+        return stripped, False
+    if plain_place(place) and "latitude" not in arguments and "longitude" not in arguments:
+        return stripped, True
+    return annotations, False
 
 
 def called_commands(op: Operation, arguments: Mapping[str, object]) -> list[str] | None:

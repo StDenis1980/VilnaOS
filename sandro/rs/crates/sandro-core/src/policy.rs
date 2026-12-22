@@ -24,27 +24,13 @@ pub struct SessionState {
     pub tainted: bool,
     pub taint_sources: Vec<String>,
     pub keros: Keros,
-    /// A tool other than the public ones ran: the model may hold the person's data.
-    pub private: bool,
 }
 
 pub const WEATHER_TOOL: &str = "org.vilna.mcp.weather";
-pub const PUBLIC_TOOLS: [&str; 2] = [WEATHER_TOOL, "org.vilna.mcp.news"];
+const MAX_PLACE_NAME: usize = 60;
+const MAX_PLACE_WORDS: usize = 5;
 
 impl SessionState {
-    /// Nothing but weather and news has reached the model through Sandro.
-    pub fn saw_only_public(&self) -> bool {
-        !self.private
-            && !self.keros.suspicious()
-            && self.taint_sources.iter().all(|source| {
-                PUBLIC_TOOLS.iter().any(|tool| {
-                    source
-                        .strip_prefix(tool)
-                        .is_some_and(|rest| rest.starts_with('.'))
-                })
-            })
-    }
-
     pub fn taint(&mut self, source: &str) {
         self.tainted = true;
         if !self.taint_sources.iter().any(|s| s == source) {
@@ -155,16 +141,25 @@ pub fn level_from_annotations(annotations: &Map<String, Value>) -> Level {
     }
 }
 
+/// A short name of a town or area: letters, spaces and the marks names have.
+pub fn plain_place(value: &str) -> bool {
+    value.chars().next().is_some_and(char::is_alphabetic)
+        && value.chars().count() <= MAX_PLACE_NAME
+        && value.split_whitespace().count() <= MAX_PLACE_WORDS
+        && value
+            .chars()
+            .all(|c| c.is_alphabetic() || " '’ʼ.,-".contains(c))
+}
+
 /// The one exception to "openWorldHint raises to R3" (permissions.md 4.1.2).
 ///
-/// Returns the annotations to assess with, and whether to ask "once" only.
-/// Vilna's own weather sends a place name and reads a public forecast, so
-/// while the model has seen nothing of the person's it keeps the manifest's
-/// level (R0): Sandro does not ask. After
-/// anything else, the place name could carry it out, so every call is asked
-/// (decision of 22.12.2026).
+/// Returns the annotations to assess with, and whether this is a named place,
+/// which Sandro does not ask about. The weather where the person is (no place
+/// given) keeps the manifest's R1. Anything else that is not a plain name, and
+/// any call of another program's agent, stays R3 (decision of 22.12.2026).
 pub fn weather_exception(
     tool: &str,
+    arguments: &Map<String, Value>,
     annotations: Option<Map<String, Value>>,
     session: &SessionState,
     builtin: bool,
@@ -178,14 +173,27 @@ pub fn weather_exception(
         || !is(&a, "readOnlyHint")
         || !is(&a, "openWorldHint")
         || is(&a, "destructiveHint")
+        || session
+            .taint_sources
+            .iter()
+            .any(|s| s.starts_with("agent:"))
     {
         return (Some(a), false);
     }
-    if session.saw_only_public() {
-        a.remove("openWorldHint");
-        return (Some(a), false);
-    }
-    (Some(a), true)
+    let named = match arguments.get("place") {
+        None => false,
+        Some(Value::String(s)) if s.is_empty() => false,
+        Some(Value::String(s))
+            if plain_place(s)
+                && !arguments.contains_key("latitude")
+                && !arguments.contains_key("longitude") =>
+        {
+            true
+        }
+        Some(_) => return (Some(a), false),
+    };
+    a.remove("openWorldHint");
+    (Some(a), named)
 }
 
 /// The program's commands this call runs, or `None` if Sandro cannot read them.

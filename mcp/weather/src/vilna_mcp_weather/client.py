@@ -428,7 +428,11 @@ class Client:
                 raise WeatherError("latitude and longitude must be given together")
             return check_coords(latitude, longitude)
         if place is None:
-            raise WeatherError("give a place, or latitude and longitude")
+            mine = getattr(self.resolver, "resolve_mine", None)
+            found = mine() if mine else None
+            if found is None:
+                return unavailable("place_unresolved", PLACE_UNRESOLVED)
+            return check_coords(found[0], found[1])
         if not isinstance(place, str) or not place.strip() or len(place) > MAX_PLACE:
             raise WeatherError("place must be a short text")
         found = self.resolver.resolve(place.strip())

@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-import dataclasses
 import json
 
+import pytest
 from conftest import Env, FakeFiles
 
-from sandro.confirm import Answer, Scripted
+from sandro.confirm import Answer
 from sandro.mitos import verify
 from sandro.policy import SessionState, weather_exception
 from sandro.request import parse_request
@@ -183,61 +183,48 @@ WEATHER = "org.vilna.mcp.weather"
 HINTS = {"readOnlyHint": True, "openWorldHint": True}
 
 
-def test_weather_stays_r1_until_the_model_has_seen_something_of_the_persons():
-    """Decision 22.12.2026: no question for Vilna's weather in a clean conversation."""
-    clean = SessionState()
-    assert weather_exception(WEATHER, HINTS, clean, builtin=True) == (
-        {"readOnlyHint": True},
-        False,
-    )
-    clean.taint(f"{WEATHER}.weather_now")
-    clean.taint("org.vilna.mcp.news.news_headlines")
-    assert weather_exception(WEATHER, HINTS, clean, builtin=True)[1] is False
+@pytest.mark.parametrize(
+    ("arguments", "expected"),
+    [
+        ({"place": "Sagunto"}, ({"readOnlyHint": True}, True)),
+        ({"place": "Сан-Себастьян"}, ({"readOnlyHint": True}, True)),
+        ({}, ({"readOnlyHint": True}, False)),  # where the person is: R1
+        ({"place": "IBAN ES91 2100"}, (HINTS, False)),
+        ({"place": "Sagunto", "latitude": 1}, (HINTS, False)),
+    ],
+)
+def test_which_weather_calls_sandro_does_not_ask_about(arguments, expected):
+    assert weather_exception(WEATHER, arguments, HINTS, SessionState(), builtin=True) == expected
 
-    after_mail = SessionState()
-    after_mail.taint("org.vilna.mcp.mail.read_message")
-    after_tool = SessionState(private=True)
+
+def test_the_weather_exception_is_for_vilnas_weather_and_not_for_agents():
+    args, s = {"place": "Sagunto"}, SessionState()
+    assert weather_exception("org.vilna.mcp.news", args, HINTS, s, builtin=True) == (HINTS, False)
+    assert weather_exception(WEATHER, args, HINTS, s, builtin=False) == (HINTS, False)
     agent = SessionState()
     agent.taint("agent:claude")
-    for seen in (after_mail, after_tool, agent):
-        assert weather_exception(WEATHER, HINTS, seen, builtin=True) == (HINTS, True)
+    assert weather_exception(WEATHER, args, HINTS, agent, builtin=True) == (HINTS, False)
 
 
-def test_the_weather_exception_is_for_vilnas_weather_only():
-    s = SessionState()
-    assert weather_exception("org.vilna.mcp.news", HINTS, s, builtin=True) == (HINTS, False)
-    assert weather_exception(WEATHER, HINTS, s, builtin=False) == (HINTS, False)
-    for other in ({"openWorldHint": True}, {**HINTS, "destructiveHint": True}):
-        assert weather_exception(WEATHER, other, s, builtin=True) == (other, False)
-
-
-def test_the_weather_is_not_asked_until_a_read_and_then_every_time(tmp_path):
+def test_a_named_place_is_not_asked_about_and_where_the_person_is_is(tmp_path):
     env = Env(tmp_path, Answer.ALWAYS)
     env.gate.tools.register(WEATHER, FakeFiles(HINTS))
     s = SessionState()
 
-    def weather():
-        return env.gate.handle(
-            parse_request(
-                {
-                    "tool": WEATHER,
-                    "operation": "weather_now",
-                    "reason": "the user asked",
-                    "arguments": {"place": "Sagunto"},
-                }
-            ),
-            s,
-        )
+    def weather(arguments):
+        request_ = {
+            "tool": WEATHER,
+            "operation": "weather_now",
+            "reason": "the user asked",
+            "arguments": arguments,
+        }
+        return env.gate.handle(parse_request(request_), s)
 
-    first, second = weather(), weather()
-    assert first.allowed and second.allowed and first.level == Level.R0
-    assert env.confirmer.questions == []
     assert env.gate.handle(request(env, "read", env.docs / "a.txt"), s).allowed
-    # Now the place name could carry something out: Sandro-lite does not run it at all.
-    assert not weather().allowed
-    env.gate.config = dataclasses.replace(env.gate.config, max_level=Level.R4)
-    env.confirmer = env.gate.confirmer = Scripted(Answer.ONCE)
-    assert weather().allowed and weather().allowed
-    assert len(env.confirmer.questions) == 2
-    assert env.confirmer.questions[-1].choices == (Answer.ONCE,)
-    assert env.confirmer.questions[-1].content == {"place": "Sagunto"}
+    asked = len(env.confirmer.questions)
+    named = weather({"place": "Sagunto"})
+    assert named.allowed and named.level == Level.R0
+    assert len(env.confirmer.questions) == asked
+    here = weather({})
+    assert here.allowed and here.level == Level.R1
+    assert len(env.confirmer.questions) == asked + 1

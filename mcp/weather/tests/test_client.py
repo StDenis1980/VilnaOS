@@ -488,12 +488,9 @@ def test_transport_error_is_honest_no_data(reason):
     assert out == unavailable(reason)
 
 
-def test_no_arguments_is_an_error_not_invented_weather():
-    from vilna_mcp_weather.client import WeatherError
-
+def test_no_arguments_without_a_stored_place_is_no_weather_not_invented_weather():
     client, transport = now_client()
-    with pytest.raises(WeatherError):
-        client.weather_now()
+    assert client.weather_now()["available"] is False  # no resolver knows where they are
     assert transport.calls == []
 
 

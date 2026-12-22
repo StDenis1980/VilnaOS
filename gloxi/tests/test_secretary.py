@@ -562,7 +562,7 @@ def test_no_weather_data_is_said_and_no_number_is_made_up():
 
 def test_the_weather_needs_a_place():
     tools = Tools()
-    told, _ = run(tools, "What's the weather like?", {"place": "", "days": 0})
+    told, _ = run(tools, "What's the weather like?", [])  # an answer nobody can read
     assert told == SAY["en"]["need_place"]
     assert not tools.calls
 
@@ -772,3 +772,11 @@ def test_not_every_and_is_about_the_weather(text):
 
 def test_without_the_weather_before_it_is_no_follow_up():
     assert detect(Tools({"weather_now": NOW_RESULT}), "а в Валенсії?", State()) is None
+
+
+@pytest.mark.parametrize("text", ["яка погода?", "яка погода тут?"])
+def test_the_weather_where_the_person_is_goes_without_a_place(text):
+    tools = Tools({"weather_now": NOW_RESULT})
+    told, _ = run(tools, text, {"place": "", "days": 0})
+    assert tools.calls == [("weather_weather_now", {})]
+    assert secretary.WEATHER_HERE["uk"] in told

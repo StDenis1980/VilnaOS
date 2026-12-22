@@ -337,6 +337,27 @@ class ProgramOperation:
         return hits
 
 
+_NAME_WORD = re.compile(r"[^\W\d_]+")
+
+
+# Enough to see that "Sagunto" is the "сагунто" the person wrote; not a transliteration.
+_LATIN = str.maketrans(
+    dict(zip("абвгґдезийіклмнопрстуфхцыэ", "abvggdeziiiklmnoprstufhcye", strict=True))
+    | {"є": "ie", "ж": "zh", "ї": "i", "ч": "ch", "ш": "sh", "щ": "sch", "ю": "iu", "я": "ia"}
+)
+
+
+def _latin(word: str) -> str:
+    return word.translate(_LATIN)
+
+
+def _same_word(word: str, said: str) -> bool:
+    """The same name in another ending or script: "мадрид" and "мадриді", "київ" and
+    "києві", "Valencia" and "валенсії"."""
+    start = min(max(2, len(word) - 2), 4)
+    return said[:start] == word[:start] and len(said) <= len(word) + 3
+
+
 class FileTools:
     """Tools through Sandro: files as ``files_<operation>``, other programs from their schemas.
 
@@ -394,6 +415,8 @@ class FileTools:
         # The last message heard, so prompt() can add the own-functions line
         # and a recipe hint for this request only.
         self._heard_text = ""
+        # Every word the person typed here; None until they typed anything.
+        self._said_words: set[str] | None = None
         # What the mail program said in this conversation (``_MailSeen``).
         self._mail = _MailSeen()
         # Asking for a folder (``ask_folder``). Where Gloxi is sandboxed it cannot see
@@ -790,6 +813,24 @@ class FileTools:
             return "news"
         return "web" if program.name == "web_search" else None
 
+    def _made_up_place(self, raw: str) -> bool:
+        """The weather of a place the person never wrote. Sandro does not ask about a named
+        place (permissions.md 4.1.2), so only the person's own words may go out as one."""
+        if self._said_words is None:
+            return False
+        try:
+            args = json.loads(raw or "{}")
+        except (ValueError, RecursionError):
+            return False  # _call_program says what is wrong
+        place = args.get("place") if isinstance(args, dict) else None
+        if not isinstance(place, str):
+            return False
+        said = [_latin(word) for word in self._said_words]
+        return not all(
+            any(_same_word(_latin(word), other) for other in said)
+            for word in _NAME_WORD.findall(place.casefold())
+        )
+
     def call(self, name: str, raw_arguments: str, *, user_turn: int) -> ToolOutcome:
         if self.own:
             from gloxi.own import call_outcome, is_own
@@ -804,6 +845,9 @@ class FileTools:
             if scope and self.permission is not None and not self.permission.allowed(scope):
                 self.permission_wanted = scope
                 return replace(self.not_run(name, net_consent.NOT_ALLOWED), label=program.label)
+            if program.tool == WEATHER_TOOL and self._made_up_place(raw_arguments):
+                why = "write the place exactly as the person wrote it"
+                return replace(self.not_run(name, why), label=program.label)
             outcome = self._call_program(program, raw_arguments, user_turn)
             return replace(outcome, label=program.label)
         op_name = name.removeprefix("files_")
@@ -987,6 +1031,8 @@ class FileTools:
     def heard(self, text: str) -> None:
         """The person's own message: the addresses they wrote are theirs to choose."""
         self._heard_text = text if isinstance(text, str) else ""
+        said = self._said_words or set()
+        self._said_words = said | set(_NAME_WORD.findall(self._heard_text.casefold()))
         self._mail.heard(text)
 
     def sends_mail(self, name: str) -> bool:
@@ -1052,6 +1098,7 @@ class FileTools:
         self._previous = ""
         self._settled_for = None
         self._heard_text = ""
+        self._said_words = None
 
     def close(self) -> None:
         self._drop()

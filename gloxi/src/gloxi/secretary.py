@@ -1521,7 +1521,23 @@ class Secretary:
     def _weather(self, text: str, say: dict[str, str]) -> Iterator[str]:
         follow = _weather_follow(text, self.state)
         previous = self.state.recent("weather") if follow else None
-        if previous and not _place_named(text):
+        here = bool(_HERE.search(text.lower()))
+        if here and not _place_named(_HERE.sub(" ", text)):
+            place, days = "", 0
+            if previous:
+                days = previous["days"]
+            else:
+                answer = self._json(
+                    [
+                        {"role": "system", "content": WEATHER_PROMPT},
+                        {"role": "user", "content": text},
+                    ],
+                    WEATHER_SCHEMA,
+                )
+                days = answer.get("days") if answer else 0
+                days = days if isinstance(days, int) and not isinstance(days, bool) else 0
+                days = max(0, min(days, 7))
+        elif previous and not _place_named(text):
             place, days = previous["place"], 0  # "and tomorrow?": the model has nothing to add
         else:
             answer = self._json(
@@ -1529,12 +1545,13 @@ class Secretary:
                 WEATHER_SCHEMA,
             )
             place = plain_line(str(answer.get("place") or ""))[:MAX_PLACE] if answer else ""
-            if not place:
+            if answer is None:
                 yield say["need_place"]
                 return
             days = answer.get("days") if answer else 0
             days = days if isinstance(days, int) and not isinstance(days, bool) else 0
             days = max(0, min(days, 7))
+            # No place named: the weather where the person is, which Sandro asks about.
             place = _nominative(_as_written(place, text))
         # "Tomorrow" is read here: the model asked for one day, which is today (KLX 22.12.2026).
         ahead = _days_ahead(text) if days <= 2 else 0
@@ -1545,22 +1562,20 @@ class Secretary:
         if ahead:
             days = ahead + 1
         self.state.remember("weather", {"place": place, "days": days, "ahead": ahead})
+        where = {"place": place} if place else {}
         if days == 0:
-            outcome = self._call(WEATHER_TOOL, "weather_now", {"place": place})
+            outcome = self._call(WEATHER_TOOL, "weather_now", where)
         else:
-            outcome = self._call(WEATHER_TOOL, "weather_forecast", {"place": place, "days": days})
+            outcome = self._call(WEATHER_TOOL, "weather_forecast", {**where, "days": days})
         result = outcome.result if isinstance(outcome.result, dict) else {}
         if outcome.status == "denied":
             why = MailFlow._why_not(mail_flow.SAY[self.lang], outcome)
             yield " ".join(filter(None, (WEATHER_DENIED[self.lang], why)))
             return
         if outcome.status != "done" or not result.get("available"):
-            yield (
-                self._not_done(say, outcome, "weather_none")
-                if outcome.status != "done"
-                else (say["weather_none"])
-            )
+            yield say["weather_none"]
             return
+        place = place or WEATHER_HERE[self.lang]
         credit = "Weather data by Open-Meteo.com (https://open-meteo.com/, CC BY 4.0)"
         if days == 0:
             yield (
@@ -1962,6 +1977,29 @@ def _nominative(place: str) -> str:
     Only this ending: no Ukrainian place name is called "…ії", while "…і" may be its own.
     """
     return place[:-2] + "ія" if place.endswith("ії") else place
+
+
+_HERE = re.compile(
+    r"\b(?:тут|у мене|в мене|моєму міст\w*|моєму місц\w*|here|near me|where i am|my (?:city|town"
+    r"|location|place)|aquí|aqui|tutaj|hier|ici|qui|aici|tady|zde|čia|hemen)\b"
+)
+WEATHER_HERE = {
+    "uk": "Там, де ви",
+    "en": "Where you are",
+    "es": "Donde estás",
+    "pl": "U ciebie",
+    "de": "Bei dir",
+    "fr": "Chez vous",
+    "it": "Dove sei",
+    "ro": "Unde sunteți",
+    "cs": "U vás",
+    "lt": "Pas jus",
+    "ca": "On ets",
+    "ca@valencia": "On eres",
+    "gl": "Onde estás",
+    "eu": "Zauden lekuan",
+    "pt": "Onde está",
+}
 
 
 # Sandro refused the call: not "the place is unknown" (KLX, 22.12.2026).

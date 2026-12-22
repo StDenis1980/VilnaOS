@@ -23,9 +23,7 @@ use std::time::Instant;
 
 use sandro_core::keros::{Finding, Report, model_text};
 use sandro_core::manifest::{Operation, Registry};
-use sandro_core::policy::{
-    Assessment, Limits, PUBLIC_TOOLS, Raise, SessionState, assess, weather_exception,
-};
+use sandro_core::policy::{Assessment, Limits, Raise, SessionState, assess, weather_exception};
 use sandro_core::request::{ActionRequest, normpath, parse_request};
 use sandro_core::risk::Level;
 use serde_json::{Map, Value, json};
@@ -962,8 +960,9 @@ impl Gate {
         } else {
             None
         };
-        let (annotations, once) = weather_exception(
+        let (annotations, named_place) = weather_exception(
             &request.tool,
+            &request.arguments,
             annotations,
             session,
             self.manifests.is_builtin(&request.tool),
@@ -992,6 +991,10 @@ impl Gate {
                 );
                 snapshot = true;
             }
+        }
+        if named_place && a.level.is_some() {
+            a.level = Some(Level::R0);
+            a.raises.clear();
         }
         let deny = |level, code, message: String| Ok(Outcome::new(id, false, level, code, message));
         if manifest.is_none() {
@@ -1066,8 +1069,7 @@ impl Gate {
         }
         // R4 is asked every time: no permission covers it (permissions.md 5.1),
         // and neither does one a changed operation (once, shown in full).
-        let once = once || changed.is_some(); // shown in full, never covered
-        let found = if level >= Level::R4 || once {
+        let found = if level >= Level::R4 || changed.is_some() {
             None
         } else {
             self.grants
@@ -1079,7 +1081,7 @@ impl Gate {
             let msg = format!("permission {} ({})", g.id, g.duration.name());
             Outcome::new(id, true, a.level, "allowed", msg).with_snapshot(snapshot)
         } else {
-            self.ask(id, request, session, &a, &op, level, once)?
+            self.ask(id, request, session, &a, &op, level, changed.is_some())?
                 .with_snapshot(snapshot)
         };
         // What changes the whole computer: polkit decides too (permissions.md 9.2).
@@ -1321,9 +1323,6 @@ impl Gate {
                 ..outcome
             };
         };
-        if !PUBLIC_TOOLS.contains(&request.tool.as_str()) {
-            session.private = true; // even a failure's text may hold the person's data
-        }
         let pre = match (outcome.snapshot, &self.snapshots) {
             (true, Some(s)) => match s.before(&outcome.action_id) {
                 Ok(n) => Some(n),
@@ -3320,12 +3319,10 @@ pub(crate) mod tests {
         }
     }
 
-    /// Decision 22.12.2026: no question for Vilna's weather until the model
-    /// has seen something of the person's.
+    /// Decision 22.12.2026: a named place is not asked about, where the person is, is.
     #[test]
-    fn the_weather_is_not_asked_until_a_read_and_then_every_time() {
-        let (mut g, docs) = gate("weather", Answer::Deny);
-        g.config.max_level = Level::R4;
+    fn only_the_weather_where_the_person_is_is_asked_about() {
+        let (mut g, _docs) = gate("weather", Answer::Deny);
         g.tools = Box::new(Weather);
         let asked = std::sync::Arc::new(Asked(Mutex::new(Vec::new()), Answer::Once));
         g.confirmer = Box::new(std::sync::Arc::clone(&asked));
@@ -3333,26 +3330,22 @@ pub(crate) mod tests {
             state: SessionState::default(),
             pending: Vec::new(),
         };
-        let weather = json!({"tool": "org.vilna.mcp.weather", "operation": "weather_now",
-            "reason": "the person asked", "arguments": {"place": "Sagunto"}});
-        let weather = parse_request(&weather).expect("valid");
-        let out = g.handle(&weather, &mut session);
-        assert_eq!(out.level, Some(Level::R0), "{}", out.message);
+        let mut weather = |arguments: Value| {
+            let request = json!({"tool": "org.vilna.mcp.weather", "operation": "weather_now",
+                "reason": "the person asked", "arguments": arguments});
+            g.handle(&parse_request(&request).expect("valid"), &mut session)
+        };
+        let named = weather(json!({"place": "Sagunto"}));
+        assert_eq!(named.level, Some(Level::R0), "{}", named.message);
         assert!(asked.0.lock().expect("asked").is_empty());
-        let path = docs.join("a.txt");
-        let read = json!({"tool": "org.vilna.mcp.files", "operation": "read",
-            "reason": "the person asked",
-            "resources": [format!("file://{}", path.display())],
-            "arguments": {"path": path.display().to_string()}});
+        let here = weather(json!({}));
+        assert_eq!(here.level, Some(Level::R1), "{}", here.message);
+        assert_eq!(asked.0.lock().expect("asked").len(), 1);
+        let odd = weather(json!({"place": "IBAN ES91 2100 0418"}));
         assert!(
-            g.handle(&parse_request(&read).expect("valid"), &mut session)
-                .allowed
+            !odd.allowed && odd.level >= Some(Level::R3),
+            "{}",
+            odd.message
         );
-        let out = g.handle(&weather, &mut session);
-        assert_eq!(out.level, Some(Level::R4), "{}", out.message);
-        let questions = asked.0.lock().expect("asked");
-        let last = questions.last().expect("a question");
-        assert_eq!(last.choices, vec![Answer::Once]);
-        assert_eq!(last.content, Some(json!({"place": "Sagunto"})));
     }
 }

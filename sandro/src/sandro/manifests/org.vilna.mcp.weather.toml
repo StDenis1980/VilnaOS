@@ -1,8 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Manifest for the "weather" MCP server (mcp/weather, Gloxi 0.2, D124).
-# R0: Sandro does not ask while the model has seen nothing of the person's (Gloxi
-# already asked in the chat). After that, openWorldHint makes it R3, asked every
-# time and showing the place (permissions.md 4.1.2, decision of 22.12.2026).
+# Sandro does not ask about a named place (R0) and asks about where the person
+# is (R1), permissions.md 4.1.2, decision of 22.12.2026.
 # The forecast is public data, but the request goes out on the internet and
 # the result is someone else's words, so every read taints the conversation
 # (permissions.md 6). The session-level network switch is a later task.
@@ -17,13 +16,13 @@ module = "vilna_mcp_weather"
 args = []
 
 [operations.weather_now]
-level = "R0"
+level = "R1"
 summary = "Current weather"
 show_arguments = true
 returns_external = true
 
 [operations.weather_forecast]
-level = "R0"
+level = "R1"
 summary = "Weather forecast"
 show_arguments = true
 returns_external = true

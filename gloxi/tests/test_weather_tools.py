@@ -218,3 +218,15 @@ def _connector(listed):
     from test_tools import Connector, FakeSandro
 
     return Connector(FakeSandro(listed=FakeSandro.LISTED + listed))
+
+
+def test_only_a_place_the_person_wrote_goes_out_as_a_named_one():
+    """Sandro does not ask about a named place, so the model may not make one up."""
+    from test_tools import tools
+
+    made = tools(own=False)
+    made.heard("яка погода в Сагунто і в Мадриді?")
+    for place in ("Сагунто", "Sagunto", "Мадрид"):
+        assert not made._made_up_place(f'{{"place": "{place}"}}')
+    assert made._made_up_place('{"place": "password hunter"}')
+    assert not made._made_up_place("{}")  # where the person is: Sandro asks
