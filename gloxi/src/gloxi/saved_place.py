@@ -24,7 +24,9 @@ def read() -> tuple[str, float, float] | None:
         from gi.repository import Gio
 
         source = Gio.SettingsSchemaSource.get_default()
-        if source is None or source.lookup(SCHEMA_ID, True) is None:
+        schema = source.lookup(SCHEMA_ID, True) if source is not None else None
+        # An older widget has the schema without the key, and reading it would end Gloxi.
+        if schema is None or not schema.has_key(LOCATION_KEY):
             return None
         packed = Gio.Settings.new(SCHEMA_ID).get_value(LOCATION_KEY).unpack()
     except (ImportError, ValueError, RuntimeError, AttributeError, TypeError, OSError):
