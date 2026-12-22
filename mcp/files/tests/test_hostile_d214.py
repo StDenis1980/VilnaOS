@@ -31,12 +31,13 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
+
 from vilna_mcp_files import content_search as content_search_module
 from vilna_mcp_files.files import Files, FilesError
 from vilna_mcp_files.server import Server
 
-SECRET = "HOSTILE-D214-OUTSIDE-SECRET"
-BACKUP_SECRET = "HOSTILE-D214-BACKUP-SECRET"
+SECRET = "FAKE-D214-OUTSIDE-SECRET"
+BACKUP_SECRET = "FAKE-D214-BACKUP-SECRET"
 
 
 # -- helpers -----------------------------------------------------------------
