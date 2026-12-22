@@ -790,6 +790,13 @@ def test_a_place_the_person_did_not_write_means_where_they_are():
     assert "(Madrid)" in told and "Київ" not in told
 
 
+def test_a_named_town_the_model_rewrote_is_not_taken_for_where_they_are():
+    tools = Tools({"weather_now": NOW_RESULT})
+    tools.wrote = lambda place: False
+    told, _ = run(tools, "яка погода в Нью-Йорку?", {"place": "New York", "days": 0})
+    assert not tools.calls and told == SAY["uk"]["need_place"]
+
+
 def test_the_weather_here_uses_the_place_picked_for_the_widget(monkeypatch):
     monkeypatch.setattr(secretary.saved_place, "read", lambda: ("Sagunt", 39.68, -0.27))
     tools = Tools({"weather_now": NOW_RESULT})
