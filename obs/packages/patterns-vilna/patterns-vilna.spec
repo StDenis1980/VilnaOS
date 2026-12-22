@@ -110,6 +110,9 @@ Requires:       liberation-fonts
 # (ipp-usb) and a program to scan with. Printing itself is CUPS, below.
 Requires:       sane-airscan
 Requires:       ipp-usb
+# A printer found on the network is printed to by its .local name: Avahi
+# resolves it for every program through nss-mdns.
+Requires:       nss-mdns
 Requires:       simple-scan
 Requires:       simple-scan-lang
 # VPN (ADR 0027): Proton VPN, offered first (openSUSE's package), and

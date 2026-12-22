@@ -86,6 +86,7 @@ vilna:
     # Друк і сканування без драйверів, шрифти документів Windows (issue #776)
     - {name: sane-airscan,                 license: GPL-2.0-or-later, status: upstream}
     - {name: ipp-usb,                      license: BSD-2-Clause,     status: upstream}
+    - {name: nss-mdns,                     license: LGPL-2.1-or-later, status: upstream}
     - {name: simple-scan,                  license: GPL-3.0-or-later, status: upstream}
     - {name: google-caladea-fonts,         license: Apache-2.0,       status: upstream}
     - {name: liberation-fonts,             license: OFL-1.1,          status: upstream}

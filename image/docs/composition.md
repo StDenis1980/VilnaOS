@@ -171,7 +171,7 @@
 | Знімки snapper | Домашня тека кожної людини — окремий підтом (`BTRFS_SUBVOLUME_HOME=yes` у `/etc/default/useradd`) зі своєю конфігурацією snapper `mitos-<uid>`, яку робить `sandrod mitos-setup`; знімки 30 днів ([ADR 0026](../../docs/adr/0026-mitos-btrfs-snapshots.md)) | Відкат змін Gloxi у файлах людини (у Aeon знімки лише для кореня), без доступу до файлів інших людей |
 | Автоматичні оновлення | Залишаємо як в Aeon; Mitos записує кожне оновлення в журнал | Користувач бачить, що змінилося |
 | samba, openssh | **Вимкнені за замовчуванням** (рішення 2.11.2026): пакети залишаються, служби не вмикаються через `vilna-presets`. Користувач вмикає в налаштуваннях; через Gloxi — як дія R3 | Принцип найменшої поверхні атаки. Пакети не видаляємо, щоб не розходитися з Aeon |
-| Avahi | **Увімкнений** (`vilna-presets`, [#776](https://github.com/StDenis1980/VilnaOS/issues/776)) | Без mDNS мережеві принтери й сканери не знаходяться самі. Ціна: відкритий UDP 5353, і комп'ютер відповідає в мережі на ім'я `vilna-xxxx.local` |
+| Avahi | **Увімкнений** (`vilna-presets`, [#776](https://github.com/StDenis1980/VilnaOS/issues/776)) | Без mDNS мережеві принтери й сканери не знаходяться самі. Ціна: відкритий UDP 5353, і комп'ютер відповідає в мережі на ім'я `vilna-xxxx.local`. Імена `.local` розв'язує `nss-mdns`, а в `systemd-resolved` mDNS вимкнено, щоб не було двох відповідачів |
 | Шрифти документів | До Carlito з Aeon додано Caladea і Liberation (метрики Cambria, Arial, Times New Roman, Courier New) | Документи з Windows не «їдуть». Flatpak-програма бачить системні шрифти в `/run/host/fonts`, але мусить там їх шукати |
 | Друк і сканування | `sane-airscan` (eSCL, WSD), `ipp-usb`, «Сканер документів» (`simple-scan`); друк — CUPS з Aeon | Принтери й МФП з IPP Everywhere/AirPrint працюють без драйверів виробника |
 | Розкладка | `Alt+Shift` перемикає мову поряд із `Super+Пробіл`. `Ctrl+Shift` замість нього: `gsettings set org.gnome.desktop.input-sources xkb-options "['grp:ctrl_shift_toggle']"` | Звичка з Windows. Обидва водночас GNOME не вміє, а `Ctrl+Shift` заважав би скороченням на кшталт `Ctrl+Shift+T` |
@@ -186,6 +186,7 @@ fc-match Cambria; fc-match Calibri; fc-match Arial        # Caladea, Carlito, Li
 systemctl is-active avahi-daemon cups                     # active
 systemctl show -p DefaultTimeoutStopUSec                  # 15s; те саме з --user
 gsettings get org.gnome.desktop.input-sources xkb-options # ['grp:alt_shift_toggle']
+getent hosts "$(hostname).local"                          # знаходиться (nss-mdns)
 scanimage -L; lpstat -e                                   # пристрої з мережі
 ```
 
