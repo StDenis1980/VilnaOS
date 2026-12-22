@@ -429,6 +429,16 @@ def test_the_network_the_live_session_is_on_is_chosen_and_needs_no_password(plan
     assert (net["mode"], net["wifi"], net["secret"]) == ("wifi", "Home", plans.ENTERED)
 
 
+def test_a_cable_that_is_in_is_chosen_at_the_network_step(plan_path, monkeypatch):
+    from vilna_mcp_installer.machine import DemoMachine
+
+    monkeypatch.setattr(DemoMachine, "wired", lambda self: True)
+    win = window(plan_path)
+    win.go("network", strict=False)
+    win.step(+1)
+    assert plans.load(plan_path)["network"] == {"mode": "wired"}
+
+
 def test_the_network_step_starts_on_the_chosen_way_not_on_the_refresh_button(plan_path):
     """VM test Build15.30: the focus ended on the Wi-Fi list's refresh button."""
     win = window(plan_path)
