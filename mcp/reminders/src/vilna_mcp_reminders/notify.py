@@ -37,7 +37,7 @@ def send(summary: str, body: str) -> bool:
     ]  # fmt: skip
     try:
         return subprocess.run(cmd, capture_output=True, timeout=10, check=False).returncode == 0
-    except (OSError, subprocess.SubprocessError):
+    except (OSError, ValueError, subprocess.SubprocessError):
         return False
 
 
@@ -51,7 +51,7 @@ def check(
     shown = 0
     for item in store.take_due(now):
         due = datetime.fromisoformat(item["due"])
-        body = item["due"][11:16]
+        body = due.strftime("%H:%M")
         if now - due > LATE:
             body = f"{body} ({late_label})"
         if show(item["text"], body):

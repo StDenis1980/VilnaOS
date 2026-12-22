@@ -17,6 +17,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import pytest
+
 from vilna_mcp_reminders import notify
 from vilna_mcp_reminders.server import MAX_MINUTES, Reminders, Server, check_arguments, dump
 from vilna_mcp_reminders.store import (
@@ -82,10 +83,6 @@ def test_trap_dates_refused_in_set(tmp_path: Path, bad_at: str) -> None:
     assert store.items() == []
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="R9: datetime.fromisoformat() accepts NUL byte and +00:99 offset in at=",
-)
 @pytest.mark.parametrize(
     "sneaky_at",
     [
@@ -150,10 +147,6 @@ def test_naive_datetimes_rejected_by_store(tmp_path: Path) -> None:
         store.add("Naive now", aware + timedelta(hours=1), naive)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="R2: Store.items() sorts lexicographically by due string instead of instant",
-)
 def test_mixed_utc_offsets_sorted_by_instant(tmp_path: Path) -> None:
     store = Store(tmp_path / "reminders.json")
     now = datetime(2026, 12, 9, 10, 0, tzinfo=UTC)
@@ -165,10 +158,6 @@ def test_mixed_utc_offsets_sorted_by_instant(tmp_path: Path) -> None:
     assert [i["text"] for i in store.items()] == ["earlier-utc", "later-utc"]
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="R2: DST fall-back repeated hour (+02:00 vs +01:00) sorted wrong lexicographically",
-)
 def test_dst_fallback_ambiguous_hour_sorted_by_instant(tmp_path: Path) -> None:
     store = Store(tmp_path / "reminders.json")
     now = datetime(2026, 10, 24, 12, 0, tzinfo=MADRID)
@@ -215,10 +204,6 @@ def test_whitespace_only_and_unicode_whitespace_refused(tmp_path: Path) -> None:
         assert srv.call("set", {"text": blank, "in_minutes": 5})["isError"] is True
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="R1: clean_text() allows NUL byte and notify.send() crashes with ValueError",
-)
 def test_nul_byte_in_text_does_not_crash_notifier(tmp_path: Path) -> None:
     _, _, srv = _make_server(tmp_path)
     res = srv.call("set", {"text": "buy\x00milk", "in_minutes": 5})
@@ -229,10 +214,6 @@ def test_nul_byte_in_text_does_not_crash_notifier(tmp_path: Path) -> None:
         assert res["isError"] is True
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="R4: lone surrogate in set(text=...) crashes Store._write() with UnicodeEncodeError",
-)
 def test_lone_surrogate_in_text_does_not_crash_server_call(tmp_path: Path) -> None:
     _, _, srv = _make_server(tmp_path)
     res = srv.call("set", {"text": "bad\ud800surrogate", "in_minutes": 10})
@@ -307,10 +288,6 @@ def test_next_ring_jumps_forward_when_missed_by_many_days(
     assert nxt == datetime(2026, 12, 10, 7, 0, tzinfo=UTC)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="R7: next_ring() raises unhandled OverflowError on 9999-12-31 instead of ReminderError",
-)
 def test_next_ring_at_date_max_raises_reminder_error(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("TZ", "UTC")
     if hasattr(time, "tzset"):
@@ -400,10 +377,6 @@ def test_deeply_nested_json_and_malformed_rpc_keep_server_alive(tmp_path: Path) 
     assert responses[-1] == {"jsonrpc": "2.0", "id": 4, "result": {}}
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="R8: Server.handle() turns falsy non-dict params (e.g. []) into {} instead of -32602",
-)
 def test_params_empty_list_rejected_as_invalid_params(tmp_path: Path) -> None:
     _, _, srv = _make_server(tmp_path)
     resp = srv.handle({"jsonrpc": "2.0", "id": 1, "method": "ping", "params": []})
@@ -411,10 +384,6 @@ def test_params_empty_list_rejected_as_invalid_params(tmp_path: Path) -> None:
     assert "error" in resp and resp["error"]["code"] == -32602
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="R3: restore/put_back accepts blank text, year 9999, and creates duplicate IDs",
-)
 def test_restore_cannot_inject_blank_text_or_duplicate_ids(tmp_path: Path) -> None:
     store, rem, _ = _make_server(tmp_path)
     with pytest.raises(ReminderError):
@@ -426,20 +395,12 @@ def test_restore_cannot_inject_blank_text_or_duplicate_ids(tmp_path: Path) -> No
     assert len(ids) == len(set(ids))
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="R3: _valid() accepts non-ASCII Unicode digits like superscript '²' in reminder id",
-)
 def test_unicode_superscript_digit_id_rejected(tmp_path: Path) -> None:
     store = Store(tmp_path / "reminders.json")
     with pytest.raises(ReminderError):
         store.put_back({"id": "r²", "text": "ok", "due": "2026-12-10T10:00+00:00"})
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="R6: notify.check() slices item['due'][11:16], producing garbage on compact ISO strings",
-)
 def test_notify_formats_compact_iso_time_cleanly(tmp_path: Path) -> None:
     store = Store(tmp_path / "reminders.json")
     store.put_back({"id": "r1", "text": "Standup", "due": "20261209T0900+0100"})
@@ -476,10 +437,6 @@ def test_corrupted_storage_files_degrade_safely(tmp_path: Path, raw_bytes: bytes
     assert stat.S_IMODE(path.stat().st_mode) == 0o600
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="R5: Store._read() follows symlinks instead of refusing symlinked storage files",
-)
 def test_store_refuses_symlink_on_read(tmp_path: Path) -> None:
     outside = tmp_path / "outside.json"
     outside.write_text(

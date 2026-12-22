@@ -28,6 +28,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import pytest
+
 from vilna_mcp_calendar.calendar import (
     MAX_DAYS,
     MAX_DESCRIPTION,
@@ -72,10 +73,6 @@ def _setup(
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="C1: resolve_period() raises unhandled OverflowError on 9999-12-31 for period words",
-)
 @pytest.mark.parametrize(
     "word",
     ["today", "tomorrow", "this_week", "next_week", "this_month", "next_month"],
@@ -86,40 +83,24 @@ def test_resolve_period_words_at_max_date_raise_calendar_error(word: str) -> Non
         resolve_period(word, None, None, end_of_time)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="C3: compact 8-char ISO date '20270329' bypasses len==10 date_only check",
-)
 def test_compact_iso_date_not_silently_turned_into_timed_event(tmp_path: Path) -> None:
     _, _, _, srv = _setup(tmp_path)
     res = srv.call("create_event", {"title": "Compact", "start": "20270329"})
     assert res["isError"] is True or res["structuredContent"]["created"]["all_day"] is True
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="C3: ISO week date '2027-W13-1' has len==10 and is accepted by date.fromisoformat()",
-)
 def test_iso_week_date_rejected_in_create_event(tmp_path: Path) -> None:
     _, _, _, srv = _setup(tmp_path)
     res = srv.call("create_event", {"title": "WeekDate", "start": "2027-W13-1"})
     assert res["isError"] is True
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="C3: create_event(start='2200-12-31', days=366) creates event ending in 2202",
-)
 def test_all_day_end_cannot_exceed_last_year(tmp_path: Path) -> None:
     _, _, _, srv = _setup(tmp_path)
     res = srv.call("create_event", {"title": "Past2200", "start": "2200-12-31", "days": MAX_DAYS})
     assert res["isError"] is True
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="C4: DST spring-forward nonexistent local time (02:30 Europe/Madrid) is accepted",
-)
 def test_dst_spring_forward_nonexistent_local_time_rejected(tmp_path: Path) -> None:
     _, _, _, srv = _setup(tmp_path, now=NOW)
     res = srv.call("create_event", {"title": "GhostHour", "start": "2027-03-28T02:30"})
@@ -160,10 +141,6 @@ def test_update_event_across_dst_preserves_real_duration(tmp_path: Path) -> None
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="C2: huge unknown calendar id is echoed verbatim (100 KB+) in error response",
-)
 def test_huge_calendar_id_not_echoed_in_error(tmp_path: Path) -> None:
     _, _, _, srv = _setup(tmp_path)
     res = srv.call("list_events", {"period": "today", "calendars": ["X" * 100_000]})
@@ -171,10 +148,6 @@ def test_huge_calendar_id_not_echoed_in_error(tmp_path: Path) -> None:
     assert len(res["content"][0]["text"]) < 2000
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="C2: search_events checks MAX_QUERY only after .strip(), accepting 500 KB of spaces",
-)
 def test_huge_whitespace_padded_query_rejected(tmp_path: Path) -> None:
     _, _, _, srv = _setup(tmp_path)
     res = srv.call("search_events", {"query": " " * 500_000 + "a"})
@@ -393,10 +366,6 @@ def test_restore_rejects_traversal_and_malformed_tokens(tmp_path: Path, bad_toke
     assert res["isError"] is True
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="C5: DirUndo.load() follows symlinks outside the undo directory",
-)
 def test_dir_undo_refuses_symlink_token_file(tmp_path: Path) -> None:
     _, undo, _, srv = _setup(tmp_path)
     outside = tmp_path / "outside.json"
@@ -446,10 +415,6 @@ def test_dir_undo_permissions_and_pruning_old_files(tmp_path: Path) -> None:
     assert not f1.exists()
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="C5: MemoryStore.put_back() raises raw JSONDecodeError/KeyError on corrupt snapshot",
-)
 def test_restore_with_corrupt_snapshot_string_raises_calendar_error(tmp_path: Path) -> None:
     _, undo, cals, _ = _setup(tmp_path)
     tok = undo.save({"calendar": "home", "uid": "e1", "snapshot": "{not-valid-event-json"})
