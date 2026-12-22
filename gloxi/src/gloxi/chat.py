@@ -17,6 +17,7 @@ from gloxi import (
     calc_dates,
     calc_words,
     chat_budget,
+    freelance,
     general_question,
     help_inject,
     helpdocs,
@@ -277,6 +278,7 @@ class Conversation:
         schedule: bool = False,
         why_flow: bool = False,
         recipes: bool = False,
+        freelance_recipes: bool = False,
         action_log: bool = False,
         usage_log: usage.UsageLog | None = None,
         say_denial: bool = False,
@@ -313,6 +315,8 @@ class Conversation:
         self.why_flow = why_flow
         # [tools] recipes: the secretary's frequent requests as fixed steps (gloxi.secretary).
         self.recipes = recipes
+        # [tools] freelance: letters, translations, receipts, contracts, archive (gloxi.freelance).
+        self.freelance_recipes = freelance_recipes
         self.secretary_state = secretary.State()
         # [tools] action_log: "what did you do" and "undo that" (off until measured).
         self.action_log = action_log
@@ -653,6 +657,22 @@ class Conversation:
                 self.history.append({"role": "assistant", "content": told})
                 yield told
                 return
+        if tools and self.freelance_recipes and freelance.wants(tools, text):
+            # Before the tidy flow: "collect the receipts in Downloads for the accountant".
+            self._way("freelance")
+            for piece in freelance.Freelance(
+                tools,
+                self.router.complete_local,
+                today=self.today(),
+                user_turn=self.user_turn,
+                on_tool=self._tool_done,
+                ui_lang=self.ui_lang,
+            ).run(text):
+                parts.append(piece)
+                yield piece
+            self.history.append(pending)
+            self.history.append({"role": "assistant", "content": "".join(parts)})
+            return
         if tools and tidy_flow.wants(tools, text):
             # "Tidy up Downloads" as fixed steps: plan, tell, move after Sandro asks.
             self._way("tidy")

@@ -575,6 +575,7 @@ def build_controller(view: EventView, owner_uid: int | None = None):
         why_flow=settings.tools_why_flow,
         memory=memory_store.from_settings(settings),
         recipes=settings.tools_recipes,
+        freelance_recipes=settings.tools_freelance,
         action_log=settings.tools_action_log,
         usage_log=UsageLog() if settings.tools_usage_log else None,
         live_data=settings.chat_live_data,

@@ -226,6 +226,14 @@ def query_stems(query: str) -> list[str]:
     return _unique(stems)
 
 
+def document_text(data: bytes, suffix: str) -> str | None:
+    """The text of one document, or None when it cannot be read."""
+    try:
+        return extract_text(data, suffix)[0]
+    except _Skip:
+        return None
+
+
 def extract_text(data: bytes, suffix: str) -> tuple[str, str]:
     """Plain text and a short format label, or :class:`_Skip` if it cannot be read."""
     kind = suffix.casefold()

@@ -41,6 +41,7 @@ environment variables. The config file lives at
     schedule = false             # "every morning at 8 the digest", told daily; off
     why_flow = false             # "why does it not work": services, health, backups; off
     recipes = true               # fixed steps: calendar, mail, reminders, volume, ...; off = false
+    freelance = false            # recipes for freelancers: letters, receipts, contracts, archive
     speedtest = false            # offer mcp/speedtest (speed of the internet, with consent); off
     weather = true               # offer mcp/weather (D124); off = false
 
@@ -239,6 +240,8 @@ class Settings:
     memory_share_with_cloud: bool = False
     # Frequent requests as fixed steps (gloxi.recipes, gloxi.secretary). On since 0.3.
     tools_recipes: bool = True
+    # Recipes for freelancers (gloxi.freelance, issue #783). Off until measured.
+    tools_freelance: bool = False
     # Gloxi's own list of changes: "what did you do", "undo" (gloxi.actionlog). Off until measured.
     tools_action_log: bool = False
     # How each message went, no text (gloxi.usage_log): on in test builds, off from 1.0.
@@ -408,6 +411,7 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
             _get(env, "GLOXI_MEMORY_CLOUD", memory, "share_with_cloud", False)
         ),
         tools_recipes=_flag(_get(env, "GLOXI_RECIPES", tools, "recipes", True)),
+        tools_freelance=_flag(_get(env, "GLOXI_FREELANCE", tools, "freelance", False)),
         tools_action_log=_flag(_get(env, "GLOXI_ACTION_LOG", tools, "action_log", False)),
         tools_usage_log=_flag(
             _get(env, "GLOXI_USAGE_LOG", tools, "usage_log", usage_log.TEST_BUILD)

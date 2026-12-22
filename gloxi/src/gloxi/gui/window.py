@@ -1598,6 +1598,7 @@ class GloxiApp(Adw.Application):
             why_flow=settings.tools_why_flow,
             memory=memory_store.from_settings(settings),
             recipes=settings.tools_recipes,
+            freelance_recipes=settings.tools_freelance,
             action_log=settings.tools_action_log,
             usage_log=UsageLog() if settings.tools_usage_log else None,
             say_denial=True,
