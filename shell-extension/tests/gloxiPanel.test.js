@@ -161,3 +161,17 @@ test('the place an answer is thought is kept on its line, and only a known one',
         {event: 'append_answer', piece: 'b'}, {event: 'finish_answer'});
     assert.equal(chat.lines[2].place, undefined);
 });
+
+test('a weather card becomes a line of its own, a broken one is ignored', () => {
+    const chat = new PanelChat();
+    assert.equal(chat.apply({event: 'weather_card', card: {now: {temp: 'hot'}}}), false);
+    assert.equal(chat.apply({event: 'weather_card', card: {
+        place: 'Valencia', date: '2026-12-23', now: {temp: 16.4, code: 0},
+        days: [{date: '2026-12-22', code: 0, high: 18, low: 9}, {date: '2026-12-23', code: 61, high: 17, low: 10},
+            {date: 'soon'}],
+    }}), true);
+    const [line] = chat.lines;
+    assert.equal(line.kind, 'weather');
+    assert.deepEqual([line.card.now.temp, line.card.date, line.card.days.length], [16, '2026-12-23', 2]);
+    assert.deepEqual(chat.takeNews(true), [], 'the answer\u2019s words are read, not the card');
+});

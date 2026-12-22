@@ -96,17 +96,21 @@ export class Sky {
         this.actor.connect('repaint', area => this._repaint(area));
         for (const property of ['notify::width', 'notify::height'])
             this.actor.connect(property, () => this._resize());
-        this.actor.connect('destroy', () => this._stopAll());
+        this.actor.connect('destroy', () => this._release());
         this._settings = St.Settings.get();
         this._animId = this._settings.connect('notify::enable-animations', () => this._update());
         this._lockId = Main.sessionMode.connect('updated', () => this._update());
     }
 
     destroy() {
+        this.actor.destroy();
+    }
+
+    // Also when the actor goes with its parent (a card in Gloxi's panel).
+    _release() {
         this._stopAll();
         this._settings.disconnect(this._animId);
         Main.sessionMode.disconnect(this._lockId);
-        this.actor.destroy();
     }
 
     // For the headless test.

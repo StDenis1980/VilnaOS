@@ -8,8 +8,10 @@
 import Clutter from 'gi://Clutter';
 import St from 'gi://St';
 
-import {BAR_FIELD, barLayout, dayName, frontCells} from './lib/weatherCard.js';
-import {weatherKind} from './lib/widgets.js';
+import {BAR_FIELD, backDays, barLayout, cardText, dayName, frontCells, longDate} from './lib/weatherCard.js';
+import {skyColours} from './lib/weatherSky.js';
+import {weatherKind, weatherScene} from './lib/widgets.js';
+import {Sky} from './sky.js';
 import {verticalBox} from './vbox.js';
 
 const TURN_MS = 160;
@@ -77,6 +79,69 @@ export function turnButton(label, onClick) {
     const button = new St.Button({label, style_class: 'vilna-weather-turn', can_focus: true, y_align: Clutter.ActorAlign.CENTER});
     button.connect('clicked', onClick);
     return button;
+}
+
+// The card of a weather answer in Gloxi's side panel. model: answerModel();
+// code: the language; words: widgetText() (its weather and kinds).
+export function answerCard(model, code, words) {
+    const t = cardText(code);
+    const {now} = model;
+    const scene = weatherScene(now);
+    // As tall as its words: the sky under them would else take the rest of the panel.
+    const card = new St.Widget({layout_manager: new Clutter.BinLayout(), x_expand: true, y_expand: false});
+    card.name = 'vilnaGloxiWeather';
+    const sky = new Sky();
+    card.add_child(sky.actor);
+    sky.show(scene.kind, scene.day, scene.strength);
+    const content = verticalBox({x_expand: true, style_class:
+        `vilna-gloxi-weather vilna-widget-on-sky vilna-sky-ink-${skyColours(scene.kind, scene.day).ink}`});
+    card.add_child(content);
+
+    const date = model.date ? longDate(model.date, t.code) : null;
+    const title = new St.Label({style_class: 'vilna-gloxi-weather-title'});
+    content.add_child(title);
+    // Both sides in one place of one height, as on the desktop card.
+    const front = verticalBox({x_expand: true, style_class: 'vilna-weather-back'});
+    front.add_child(new St.Label({text: `${now.temp}°`, style_class: 'vilna-gloxi-weather-temp'}));
+    const range = now.high !== null && now.low !== null ? ` · ↑${now.high}° ↓${now.low}°` : '';
+    const line = new St.Label({text: `${model.place} · ${words.kinds[scene.index]}${range}`,
+        style_class: 'vilna-gloxi-weather-line'});
+    line.clutter_text.line_wrap = true;
+    front.add_child(line);
+    front.add_child(conditions(now, t));
+    const days = backDays(model.days, model.date);
+    const back = days.length > 1 ? forecast(days, t, words.kinds) : null;
+    const faces = new St.Widget({layout_manager: new Clutter.BinLayout(), x_expand: true});
+    faces.add_child(front);
+    if (back)
+        faces.add_child(back);
+    content.add_child(faces);
+
+    let turned = false;
+    // The hidden side stays laid out, so the card keeps one height: it is
+    // only not painted.
+    const sync = () => {
+        front.opacity = turned ? 0 : 255;
+        if (back)
+            back.opacity = turned ? 255 : 0;
+        const head = turned ? (date ? t.around.replace('%s', date) : t.nextDays) : (date ?? words.weather);
+        title.text = head.toUpperCase();
+        button.label = turned ? `‹ ${t.back}` : `${t.forecast} ›`;
+    };
+    const button = turnButton('', () => turn(card, () => {
+        turned = !turned;
+        sync();
+    }));
+    button.name = 'vilnaGloxiWeatherTurn';
+    button.visible = Boolean(back);
+    const credit = new St.Label({text: 'open-meteo.com (CC BY 4.0)', style_class: 'vilna-gloxi-weather-credit',
+        x_expand: true, y_align: Clutter.ActorAlign.CENTER});
+    const footer = new St.BoxLayout({x_expand: true, style_class: 'vilna-weather-value-row'});
+    footer.add_child(credit);
+    footer.add_child(button);
+    content.add_child(footer);
+    sync();
+    return card;
 }
 
 // Turns the card: half way round, swap() changes what is on it, and it

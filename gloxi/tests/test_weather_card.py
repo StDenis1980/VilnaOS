@@ -1,0 +1,92 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""The data of the weather card, and the day a question asks about."""
+
+import json
+from datetime import date
+
+import pytest
+from test_secretary import NOW, TODAY, Model, Tools
+
+from gloxi import weather_card
+from gloxi.secretary import Secretary
+
+DAYS = [
+    {
+        "date": f"2026-12-{16 + i}",
+        "temperature_min_c": 5 + i % 3,
+        "temperature_max_c": 12 + i,
+        "feels_like_max_c": 10 + i,
+        "wind_kmh": 20,
+        "precipitation_mm": 1.5,
+        "weather_code": 61,
+        "rain_chance_percent": 40,
+    }
+    for i in range(16)
+]
+CURRENT = {
+    "temperature_c": 9.4,
+    "feels_like_c": 7.6,
+    "wind_kmh": 18,
+    "precipitation_mm": 0,
+    "weather_code": 0,
+    "humidity_percent": 68,
+    "wind_direction": 315,
+}
+
+
+def ask(text, place="Valencia", days=0):
+    tools = Tools({"weather_forecast": {"available": True, "days": DAYS, "current": CURRENT}})
+    cards = []
+    secretary = Secretary(
+        tools,
+        Model({"place": place, "days": days}),
+        today=TODAY,
+        user_turn=1,
+        now=lambda: NOW,
+        show_card=cards.append,
+    )
+    told = "".join(secretary.run(text))
+    assert tools.calls == [("weather_weather_forecast", {"place": "Valencia", "days": 16})]
+    return told, cards
+
+
+def test_the_weather_now_comes_with_a_card_from_one_request():
+    told, [card] = ask("What's the weather in Valencia?")
+    assert "9" in told and "Valencia" in told
+    assert card["date"] is None and card["now"]["temp"] == 9 and card["now"]["humidity"] == 68
+    assert len(card["days"]) == 16 and card["days"][0]["date"] == "2026-12-16"
+    assert json.dumps(card)
+
+
+def test_a_date_puts_that_day_on_the_card_and_in_the_words():
+    told, [card] = ask("What's the weather in Valencia on December 27?")
+    assert "2026-12-27" in told and "2026-12-16" not in told
+    assert card["date"] == "2026-12-27" and card["now"]["temp"] == card["days"][11]["high"]
+
+
+def test_a_week_is_still_told_as_seven_days_at_most():
+    told, [card] = ask("Weather in Valencia this week?", days=7)
+    assert told.count("2026-12-") == 7 and card["date"] is None
+
+
+@pytest.mark.parametrize(
+    ("text", "ahead"),
+    [
+        ("яка погода в неділю?", 4),  # 16 December 2026 is a Wednesday
+        ("погода 27 грудня", 11),
+        ("погода 27-го у Валенсії", 11),
+        ("weather on Friday", 2),
+        ("tiempo el 20 de diciembre", 4),
+        ("weather on December 2", 0),  # past the forecast
+        ("weather in Valencia", 0),
+        ("weather on 31 February", 0),
+    ],
+)
+def test_the_asked_day_is_read_from_the_message(text, ahead):
+    assert weather_card.days_until(text, date(2026, 12, 16)) == ahead
+
+
+def test_a_forecast_with_nothing_usable_makes_no_card():
+    assert weather_card.card({"days": []}, "x", 0) is None
+    assert weather_card.card({"days": [{"date": "2026-12-16"}]}, "x", 0) is None
+    assert weather_card.card({"days": DAYS}, "x", 0) is None  # no conditions now

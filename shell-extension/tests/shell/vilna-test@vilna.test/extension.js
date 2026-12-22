@@ -476,6 +476,25 @@ async function sidePanel(settings, [mx, mw, mh, top]) {
     view.entry.set_text('');
     await sleep(300);
     check('side panel: empty, the field is one line again', view.fieldHeight, oneLine);
+    // A weather answer: the card under it, turned by its button.
+    const week = [22, 23, 24, 25, 26, 27, 28].map(d => ({date: `2026-12-${d}`, code: 61, high: 14, low: 8, rain: 60}));
+    view._onLine({event: 'weather_card', card: {place: 'Valencia', date: null, days: week,
+        now: {temp: 16, code: 0, feels: 14, humidity: 68, wind: 18, gusts: 34, precip: 0, windDirection: 315, high: 18, low: 9}}});
+    const inside = (a, name) => a.name === name ? a : a.get_children().map(c => inside(c, name)).find(Boolean) ?? null;
+    const turnAt = () => inside(view.actor, 'vilnaGloxiWeatherTurn');
+    check('side panel: the weather card is shown', await waitFor(() => turnAt()?.mapped, 3000), true);
+    await sleep(500);
+    const where = () => turnAt().get_transformed_position()[1];
+    const before = where();
+    if (GLib.getenv('VILNA_TEST_SHOTS'))
+        await shot('gloxi-weather-front');
+    turnAt().emit('clicked', 1);
+    await sleep(600);
+    check('side panel: the card turns, its button stays', [turnAt().label.startsWith('‹'), Math.abs(where() - before) < 2], [true, true]);
+    if (GLib.getenv('VILNA_TEST_SHOTS'))
+        await shot('gloxi-weather-back');
+    view.chat.lines.pop();
+    view._render();
     // The card as soon as the action is done, the answer once it is finished.
     check('side panel: a screen reader hears the card, then the whole answer once',
         heard.map(([w]) => w), ['Settings: dark theme · Done', 'Gloxi: Готово: темну тему ввімкнено.']);

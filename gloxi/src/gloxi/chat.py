@@ -340,6 +340,8 @@ class Conversation:
         # Called with a short line (or None to clear it) while the model prepares a function
         # call: it says nothing until the call is whole, seconds later on a slow computer.
         self.on_status: Callable[[str | None], None] | None = None
+        # Called with the data of a weather card (weather_card.py) by a view that draws one.
+        self.on_weather: Callable[[dict], None] | None = None
         self.history: list[Message] = []
         self.last_route: Route | None = None
         self.user_turn = 0
@@ -749,6 +751,7 @@ class Conversation:
                 state=self.secretary_state,
                 on_tool=self._tool_done,
                 ui_lang=self.ui_lang,
+                show_card=self.on_weather,
             ).run(text):
                 parts.append(piece)
                 yield piece

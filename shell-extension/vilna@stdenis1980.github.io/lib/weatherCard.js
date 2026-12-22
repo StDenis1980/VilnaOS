@@ -137,6 +137,28 @@ export function cardText(code) {
     return {code: CARD_TEXT[code] ? code : 'en', ...Object.fromEntries(CARD_KEYS.map((k, i) => [k, words[i]]))};
 }
 
+// The card gloxid sends (gloxi/weather_card.py), checked: null when it
+// cannot be drawn.
+export function answerModel(card) {
+    const now = card?.now;
+    if (!now || !finite(now.temp) || !Number.isInteger(now.code) || !Array.isArray(card.days))
+        return null;
+    const days = card.days.slice(0, 16).filter(d => DATE.test(String(d?.date)) &&
+        finite(d.high) && finite(d.low) && Number.isInteger(d.code))
+        .map(d => ({date: d.date, code: d.code, high: Math.round(d.high), low: Math.round(d.low), rain: whole(d.rain)}));
+    const value = v => finite(v) ? v : null;
+    const date = days.some(d => d.date === card.date) ? card.date : null;
+    return {
+        place: String(card.place ?? '').slice(0, 80), date,
+        now: {
+            temp: Math.round(now.temp), code: now.code, day: now.day !== false,
+            feels: whole(now.feels), humidity: whole(now.humidity), wind: whole(now.wind), gusts: whole(now.gusts),
+            precip: value(now.precip), windDirection: value(now.windDirection), high: whole(now.high), low: whole(now.low),
+        },
+        days,
+    };
+}
+
 // The six values under the temperature: [[label, value]].
 export function frontCells(now, t) {
     const show = (v, unit) => finite(v) ? `${v}${unit}` : '—';

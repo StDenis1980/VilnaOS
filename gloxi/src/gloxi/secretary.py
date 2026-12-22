@@ -43,6 +43,7 @@ from gloxi import (
     secretary_quick,
     secretary_settings,
     secretary_toggles,
+    weather_card,
 )
 from gloxi.llm import Message, ModelError, ModelUnavailable
 from gloxi.mail_flow import MailFlow
@@ -1264,7 +1265,9 @@ class Secretary:
         on_tool: Callable[[ToolOutcome], None] | None = None,
         ui_lang: str | None = None,
         now: Callable[[], datetime] | None = None,
+        show_card: Callable[[dict[str, Any]], None] | None = None,
     ) -> None:
+        self.show_card = show_card
         self.tools = tools
         self.complete = complete
         self.today = today
@@ -1641,7 +1644,7 @@ class Secretary:
                     return
                 place = ""  # "яка погода?": the model made up "Kyiv" (KLX, 22.12.2026)
         # "Tomorrow" is read here: the model asked for one day, which is today (KLX 22.12.2026).
-        ahead = _days_ahead(text) if days <= 2 else 0
+        ahead = weather_card.days_until(text, self.today) or (_days_ahead(text) if days <= 2 else 0)
         if previous and not ahead and not _said(_folded_words(text), _TODAY):
             ahead, days = previous["ahead"], previous["days"]  # "and in Valencia?": same day
         elif previous and not ahead:
@@ -1650,7 +1653,11 @@ class Secretary:
             days = ahead + 1
         self.state.remember("weather", {"place": place, "days": days, "ahead": ahead})
         where = {"place": place} if place else {}
-        if days == 0:
+        if self.show_card:  # one request: the conditions now and the days for the card
+            outcome = self._call(
+                WEATHER_TOOL, "weather_forecast", {**where, "days": weather_card.DAYS}
+            )
+        elif days == 0:
             outcome = self._call(WEATHER_TOOL, "weather_now", where)
         else:
             outcome = self._call(WEATHER_TOOL, "weather_forecast", {**where, "days": days})
@@ -1662,11 +1669,21 @@ class Secretary:
         if outcome.status != "done" or not result.get("available"):
             yield say["weather_none"]
             return
+        full = result
+        if self.show_card and days == 0:
+            current = full.get("current")
+            if not isinstance(current, dict):
+                yield say["weather_none"]
+                return
+            result = {**current, "place_name": full.get("place_name")}
         if not place:
             # Say which town it is: without a stored place it is the capital of the zone.
             name = plain_line(str(result.get("place_name") or ""))[:MAX_PLACE]
             place = f"{WEATHER_HERE[self.lang]} ({name})" if name else WEATHER_HERE[self.lang]
         credit = "Weather data by Open-Meteo.com (https://open-meteo.com/, CC BY 4.0)"
+        card = weather_card.card(full, place, ahead) if self.show_card else None
+        if card:
+            self.show_card(card)
         if days == 0:
             yield (
                 say["weather_now"].format(
@@ -1681,12 +1698,14 @@ class Secretary:
             )
             return
         rows = []
-        listed = [d for d in result.get("days") or [] if isinstance(d, dict)][:7]
+        listed = [d for d in result.get("days") or [] if isinstance(d, dict)]
         if ahead:
             listed = listed[ahead : ahead + 1]
             if not listed:
                 yield say["weather_none"]
                 return
+        else:
+            listed = listed[: min(days, 7)]
         for day in listed:
             rows.append(
                 say["weather_day"].format(
