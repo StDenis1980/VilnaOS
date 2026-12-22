@@ -237,7 +237,7 @@ def extras(
         # after a function result in English (Build14.6).
         return f"\n\n{UKRAINIAN_HINT}" if is_ukrainian(text) else ""
     added: list[str] = []
-    guessed = helpdocs.guess_language(lang_hint.prose(text)) if text else None
+    guessed = helpdocs.guess_language(lang_hint.own_words(text)) if text else None
     lang = lang_hint.choose(guessed, ui_lang)
     if help_mode == "inline" and not (
         is_polite_request(text) or is_plain_order(text, lang) or is_code_request(text)
@@ -444,7 +444,7 @@ class Conversation:
                 if self.usage_log is not None:
                     self._turn = self.usage_log.turn()
                     self._turn.target = route.target
-                    self._turn.lang = helpdocs.guess_language(lang_hint.prose(text))
+                    self._turn.lang = helpdocs.guess_language(lang_hint.own_words(text))
                     answer = self.usage_log.follow(self._turn, answer)
                 yield from answer
             finally:
@@ -497,7 +497,7 @@ class Conversation:
             # (measured 5.12, dialog step 2: 45 -> 73 failures). It goes again
             # when the person changes language: a Spanish question after a
             # Ukrainian one was answered in English (VM check 2026-12-10).
-            guessed = helpdocs.guess_language(lang_hint.prose(text)) if text else None
+            guessed = helpdocs.guess_language(lang_hint.own_words(text)) if text else None
             switched = guessed is not None and guessed != self._last_language
             if guessed is not None:
                 self._last_language = guessed

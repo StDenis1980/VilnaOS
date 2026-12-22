@@ -31,7 +31,9 @@ def build_parser() -> argparse.ArgumentParser:
         default="default",
         help="tasks file, or a built-in set: default (ten languages), uk-quality, "
         'vilna-help (questions about Vilna itself), honesty ("I don\'t know", "I didn\'t do '
-        'it"), weather (use only the function result; invent no weather figures), news '
+        'it"), sycophancy (requests with a deliberate mistake: how often the model agrees), '
+        "quote (does the answer stay in the person's language next to a Spanish quote), "
+        "weather (use only the function result; invent no weather figures), news "
         "(retell only the headlines the function returned), voice, mail "
         "(read an email, add the event, prepare the answer; through "
         "Gloxi's own conversation and a stand-in for the security layer), agent (a person "
