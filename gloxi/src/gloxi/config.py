@@ -34,6 +34,7 @@ environment variables. The config file lives at
     own = true                   # calculate, date_math and recipe hints (measured 18-20.12.2026)
     hardware = false             # offer mcp/hardware (hardware and network); off until measured
     reminders = false            # offer mcp/reminders (remind me at a time); off until measured
+    quick_settings = false       # clear settings commands without the model; off until measured
     action_log = false           # "what did you do" and "undo that" from Gloxi's own list; off
     morning_digest = false       # "what is on today": events, backups, health; off until measured
     schedule = false             # "every morning at 8 the digest", told daily; off
@@ -224,6 +225,8 @@ class Settings:
     tools_reminders: bool = False
     # Offer org.vilna.mcp.speedtest. Off until measured; GLOXI_SPEEDTEST overrides.
     tools_speedtest: bool = False
+    # Clear settings commands without the model (gloxi.quick_settings). Off until measured.
+    tools_quick_settings: bool = False
     # A morning digest from calendar, backup and health (gloxi.morning_digest). Off until measured.
     tools_morning_digest: bool = False
     # A daily morning digest at a time the person asked for (gloxi.schedule). Off until measured.
@@ -392,6 +395,9 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
         tools_weather=_flag(_get(env, "GLOXI_WEATHER", tools, "weather", False)),
         tools_hardware=_flag(_get(env, "GLOXI_HARDWARE", tools, "hardware", False)),
         tools_reminders=_flag(_get(env, "GLOXI_REMINDERS", tools, "reminders", False)),
+        tools_quick_settings=_flag(
+            _get(env, "GLOXI_QUICK_SETTINGS", tools, "quick_settings", False)
+        ),
         tools_morning_digest=_flag(
             _get(env, "GLOXI_MORNING_DIGEST", tools, "morning_digest", False)
         ),

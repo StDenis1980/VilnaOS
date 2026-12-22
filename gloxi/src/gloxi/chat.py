@@ -24,6 +24,7 @@ from gloxi import (
     mail_flow,
     morning_digest,
     net_live,
+    quick_settings,
     recipes,
     refusals,
     secretary,
@@ -265,6 +266,7 @@ class Conversation:
         network_live_data: str = "never",
         ui_lang: str | None = None,
         remember_refusals: bool = False,
+        quick_settings: bool = False,
         morning_digest: bool = False,
         schedule: bool = False,
         why_flow: bool = False,
@@ -290,6 +292,8 @@ class Conversation:
         self.ui_lang = ui_lang
         # [chat] remember_refusals: a "no" holds for a few more messages (D116).
         self.remember_refusals = remember_refusals
+        # [tools] quick_settings: clear settings commands without the model (off until measured).
+        self.quick_settings = quick_settings
         # [tools] morning_digest: "what is on today" without the model (off until measured).
         self.morning_digest = morning_digest
         # [tools] schedule: "every morning at 8 the digest", kept and told by gloxid.
@@ -543,6 +547,32 @@ class Conversation:
             # "Tidy up Downloads" as fixed steps: plan, tell, move after Sandro asks.
             flow = tidy_flow.TidyFlow(tools, user_turn=self.user_turn, on_tool=self.on_tool)
             for piece in flow.run(text):
+                parts.append(piece)
+                yield piece
+            self.history.append(pending)
+            self.history.append({"role": "assistant", "content": "".join(parts)})
+            return
+        if tools and self.action_log and tools.actions is None:
+            tools.actions = ActionLog()
+        if tools and self.quick_settings and quick_settings.wants(tools, text):
+
+            def _blocked(name: str, raw: str) -> str | None:
+                if self.remember_refusals and self.refusals.blocked(name, raw, self.user_turn):
+                    return self.refusals.say()
+                return None
+
+            def _remember(name: str, raw: str) -> None:
+                if self.remember_refusals:
+                    self.refusals.remember(name, raw, self.user_turn, text)
+
+            for piece in quick_settings.QuickSettings(
+                tools,
+                user_turn=self.user_turn,
+                on_tool=self.on_tool,
+                ui_lang=self.ui_lang,
+                blocked=_blocked,
+                remember_no=_remember,
+            ).run(text):
                 parts.append(piece)
                 yield piece
             self.history.append(pending)
