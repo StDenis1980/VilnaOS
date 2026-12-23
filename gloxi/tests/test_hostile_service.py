@@ -695,6 +695,9 @@ def test_llm_unit_listens_on_a_group_socket_and_keeps_the_key_in_the_group():
     start = fields["ExecStart"][0]
     assert "--host /run/vilna-llm/llm.sock " in start
     assert "--port" not in start
+    pre = fields["ExecStartPre"][0]
+    assert "umask 0027" in pre
+    assert "${STATE_DIRECTORY}/key" in start or "$STATE_DIRECTORY/key" in start
     client = (SYSTEMD / "gloxi@.service").read_text()
     assert "GLOXI_LOCAL_URL=unix:/run/vilna-llm/llm.sock" in client
 
