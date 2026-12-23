@@ -111,6 +111,35 @@ def test_a_sum_in_words_is_not_read_and_kopecks_are_kept() -> None:
     assert got and got.total == "27 000 грн. 50 коп."
 
 
+@pytest.mark.parametrize(
+    "text, bill",
+    [
+        # A Spanish electricity bill, invented: "IMPORTE TOTAL" is the sum before tax.
+        (
+            "DATOS DE LA FACTURA DE ELECTRICIDAD\nIMPORTE FACTURA: 48,40 €\n"
+            "Fecha de cargo: 3 de marzo de 2027\nRemite: LUZ INVENTADA S.A.U. Apartado Correos 1\n"
+            "Entidad: BANCO INVENTADO, S.A.\nIMPORTE TOTAL 40,00",
+            bill_block.Bill(
+                "48,40 €", "3 de marzo de 2027", "LUZ INVENTADA S.A.U.", "FACTURA DE ELECTRICIDAD"
+            ),
+        ),
+        # A telephone bill, invented: the items are in a table, the bank is not the sender.
+        (
+            "Fecha de vencimiento 03/03/2027 Total a pagar 30,00 €\n"
+            "Nº Producto o servicio Cantidad Importe IVA (21%) Total\n"
+            "1  Fibra de ejemplo 100Mb  1  24,79  5,21  30,00\nTotal factura: 30,00 €\n"
+            "Banco: BANCO INVENTADO, S.A.\n"
+            "RED INVENTADA, S.A.U. Domicilio Social en Calle Mayor, 1",
+            bill_block.Bill(
+                "30,00 €", "03/03/2027", "RED INVENTADA, S.A.U.", "Fibra de ejemplo 100Mb"
+            ),
+        ),
+    ],
+)  # fmt: skip
+def test_reads_spanish_bills(text: str, bill: bill_block.Bill) -> None:
+    assert _find(text, "pdf") == bill
+
+
 def test_two_different_totals_are_not_chosen_between() -> None:
     got = _find("Total due: 10.00 EUR\nTotal due: 12.00 EUR\nPay by 2027-01-20")
     assert got == bill_block.Bill("", "2027-01-20")

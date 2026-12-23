@@ -22,7 +22,7 @@ DOCUMENT_FORMATS = frozenset({"pdf", "image", "docx", "odt"})
 
 # Words of "to pay" and of "pay by", folded to lower case, in the 15 languages.
 _TOTAL = (
-    "до сплати", "сума до оплати", "до оплати", "total a pagar", "importe total",
+    "до сплати", "сума до оплати", "до оплати", "total a pagar", "importe factura",
     "total factura", "total due", "amount due", "total to pay", "balance due", "do zapłaty",
     "zu zahlen", "zahlbetrag", "gesamtbetrag", "rechnungsbetrag", "net à payer",
     "total à payer", "montant à payer", "totale da pagare", "importo da pagare",
@@ -33,10 +33,13 @@ _TOTAL = (
     # invoice, which has no "to pay" words.
     "найменувань",
 )  # fmt: skip
+# Read only when no line above is there: a Spanish electricity bill also prints
+# "IMPORTE TOTAL" under the sum before tax.
+_TOTAL_LOOSE = ("importe total",)
 _DUE = (
     "сплатити до", "оплатити до", "термін сплати", "строк сплати", "термін оплати",
     "строк оплати", "pay by", "due date", "payment due", "due by", "fecha límite",
-    "fecha de vencimiento", "vencimiento", "pagar antes", "termin płatności",
+    "fecha de vencimiento", "vencimiento", "fecha de cargo", "pagar antes", "termin płatności",
     "płatne do", "zapłacić do", "zahlbar bis", "fällig", "fälligkeit", "date limite",
     "échéance", "à payer avant", "scadenza", "entro il", "scadență", "scadenţă",
     "termen de plată", "splatnost", "apmokėti iki", "sumokėti iki", "mokėjimo terminas",
@@ -48,7 +51,7 @@ _DUE = (
 # group is read only when no line of the first one is there.
 _SENDER = (
     ("постачальник", "виконавець", "надавач послуг", "продавець", "supplier", "seller",
-     "issued by", "emisor", "proveedor", "sprzedawca", "wystawca", "rechnungssteller",
+     "issued by", "emisor", "remite", "proveedor", "sprzedawca", "wystawca", "rechnungssteller",
      "lieferant", "émetteur", "fournisseur", "vendeur", "fornitore", "emittente", "furnizor",
      "dodavatel", "tiekėjas", "pardavėjas", "emissor", "proveïdor", "provedor", "hornitzailea",
      "fornecedor", "emitente"),
@@ -65,7 +68,7 @@ _SUBJECT = (
 # Without a label: a title such as "Рахунок за воду", else a fee line.
 _TITLES = (
     r"(?:рахунок|квитанція|платіжка)(?:-фактура)?(?: на оплату)?(?: ?№ ?\S+)? за ",
-    r"(?:factura|recibo) de (?!fecha )", r"(?:invoice|bill) for ", r"faktura za ",
+    r"(?:datos de la )?(?:factura|recibo) de (?!fecha )", r"(?:invoice|bill) for ", r"faktura za ",
     r"rechnung für ", r"facture (?:de |d’|d'|pour )", r"(?:fattura|bolletta) (?:di |per )",
 )  # fmt: skip
 _FEES = (r"(?:плата|оплата) за ", r"opłata za ")
@@ -80,9 +83,11 @@ _CUSTOMER = (
     "customer", "bill to", "nabywca", "odbiorca", "kunde", "acheteur", "odběratel",
     "mokėtojas", "pirkėjas",
 )  # fmt: skip
+_BANK = re.compile(r"\b(?:banco|bank|банк)\b", re.IGNORECASE)
 # Registry numbers and accounts after a name on the same line.
 _AFTER_NAME = re.compile(
-    r"[,;]?\s*(?:\b(?:код|єдрпоу|іпн|iban|р/р|nif|cif|nip|vat|regon)\b|\|).*", re.IGNORECASE
+    r"[,;]?\s*(?:\b(?:код|єдрпоу|іпн|iban|р/р|nif|cif|nip|vat|regon|domicilio|apartado)\b|\|).*",
+    re.IGNORECASE,
 )
 # "№4471" and what OCR makes of the sign; the words after the number stay.
 _NUMBER_OF_BILL = re.compile(r"\s*(?:№|#|\bN[oe]\b\.?)(?:\s*[\w/-]*\d[\w/-]*|\s*$)")
@@ -93,7 +98,8 @@ MAX_ITEM = 80
 _FORMS = "ТОВ|ТОВАРИСТВО|ФОП|ФО-П|ПП|АТ|ПрАТ|КП|АКЦІОНЕРНЕ|ФІЗИЧНА"
 # The table of goods and services of an invoice, and where its first row ends.
 _TABLE_HEAD = re.compile(
-    r"(?:товари \(роботи, послуги\)|найменування).*(?:ціна|сума)", re.IGNORECASE
+    r"(?:товари \(роботи, послуги\)|найменування|producto o servicio).*(?:ціна|сума|importe)",
+    re.IGNORECASE,
 )
 _FIRST_ROW = re.compile(r"1(?!\d)\.?\s*(?:\|\s*)?(?=[^\W\d_])(.+)")
 # A quantity ends the name only with a unit and the price after it: "за 12 місяців" stays.
@@ -101,7 +107,7 @@ _ROW_END = re.compile(
     r"\s{2,}|\s*\||\s+\d+\s*(?:\||(?=(?:послуга|шт|грн|од|міс)\b\.?\s*[|\d]))",
     re.IGNORECASE,
 )
-_AFTER_ROWS = re.compile(r"\d+\.?\s|разом|всього|усього|сума", re.IGNORECASE)
+_AFTER_ROWS = re.compile(r"\d+\.?\s|разом|всього|усього|сума|total", re.IGNORECASE)
 _COUNT = re.compile(r"найменувань\s+(\d+)", re.IGNORECASE)
 
 _CURRENCY = r"(?:€|\$|£|₴|грн\.?|uah\b|eur\b|usd\b|gbp\b|zł|pln\b|kč|czk\b|lei\b|ron\b)"
@@ -262,7 +268,8 @@ def _sender(lines: list[str]) -> str:
     for line in lines:
         low = line.lower()
         customer = any(cue in low for cue in _CUSTOMER)
-        if _COMPANY.search(line) and not (customer or customer_above):
+        # The payer's bank is a company too.
+        if _COMPANY.search(line) and not (customer or customer_above or _BANK.search(line)):
             companies.append(_name(line))
         # "Client:" alone names the one on the next line.
         customer_above = customer and line.endswith(":")
@@ -296,7 +303,7 @@ def _subject(lines: list[str]) -> str:
         title = re.compile(rf"(?:{'|'.join(patterns)})(?=[^\W\d_])", re.IGNORECASE)
         # Without the number of the bill, and without the sum of a fee line.
         values = [
-            _name(_NUMBER_OF_BILL.sub("", line.split(":")[0]))
+            _name(_NUMBER_OF_BILL.sub("", re.sub(r"(?i)^datos de la ", "", line.split(":")[0])))
             for line in lines
             if title.match(line)
         ]
@@ -316,7 +323,8 @@ def find(result: object) -> Bill | None:
 def from_text(text: str) -> Bill | None:
     """The bill in a text, or None."""
     lines = [line.strip() for line in text.splitlines() if line.strip()]
-    total, due = _value(lines, _TOTAL, _MONEY), _value(lines, _DUE, _DATE)
+    total = _value(lines, _TOTAL, _MONEY) or _value(lines, _TOTAL_LOOSE, _MONEY)
+    due = _value(lines, _DUE, _DATE)
     if not (total or due):
         return None
     return Bill(total, due, _sender(lines), _subject(lines))
