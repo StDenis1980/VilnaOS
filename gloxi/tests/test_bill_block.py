@@ -52,6 +52,10 @@ def test_reads_the_lines_that_say_so(text: str, total: str, due: str) -> None:
         ),
         ("Zmyślone Ciepło S.A.\nOpłata za ogrzewanie: 312,45 zł",
          "Zmyślone Ciepło S.A.", "Opłata za ogrzewanie"),
+        # The number goes, what follows it stays (#799, KLX).
+        ("Рахунок №4471 за електроенергію, листопад 2026", "",
+         "Рахунок за електроенергію, листопад 2026"),
+        ("Invoice for hosting No. 55/2026, December", "", "Invoice for hosting, December"),
         # Two companies and no label: not chosen between.
         ("Alpha Ltd\nBeta Ltd", "", ""),
         # A link from a stranger's document does not reach the answer.

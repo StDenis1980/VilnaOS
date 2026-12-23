@@ -81,6 +81,8 @@ _CUSTOMER = (
 _AFTER_NAME = re.compile(
     r"[,;]?\s*(?:\b(?:код|єдрпоу|іпн|iban|р/р|nif|cif|nip|vat|regon)\b|\|).*", re.IGNORECASE
 )
+# "№4471" and what OCR makes of the sign; the words after the number stay.
+_NUMBER_OF_BILL = re.compile(r"\s*(?:№|#|\bN[oe]\b\.?)(?:\s*[\w/-]*\d[\w/-]*|\s*$)")
 MAX_NAME = 80
 
 _CURRENCY = r"(?:€|\$|£|₴|грн\.?|uah\b|eur\b|usd\b|gbp\b|zł|pln\b|kč|czk\b|lei\b|ron\b)"
@@ -246,7 +248,7 @@ def _subject(lines: list[str]) -> str:
         title = re.compile(rf"(?:{'|'.join(patterns)})(?=[^\W\d_])", re.IGNORECASE)
         # Without the number of the bill, and without the sum of a fee line.
         values = [
-            _name(re.sub(r"\s*(?:№|#|\bN[oe]\b|:).*", "", line))
+            _name(_NUMBER_OF_BILL.sub("", line.split(":")[0]))
             for line in lines
             if title.match(line)
         ]
