@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The total and the due date of a bill come from the program, not from the model.
+"""What a bill says (sender, subject, total, due date) comes from the program.
 
 KLX, 22.12.2026 (#780): Qwen3 4B named the total and the date of a scanned bill
 right, but its explanation invented facts around them and took up to 103 s. When
-``files_read`` returns a document, Gloxi reads the amount to pay and the due date
-from the lines that say so, shows them after the answer as written in the
-document, and asks the model only for a short explanation.
+``files_read`` returns a document, Gloxi reads who issued it, what it is for, the
+amount to pay and the due date from the lines that say so, shows them as written
+in the document, and asks the model only for a short explanation.
 
 Nothing is guessed: a value is shown only when a line with such words has it,
 and when two such lines disagree it is not shown. Nothing here talks to a model
@@ -41,6 +41,48 @@ _DUE = (
     "vencimento", "pagar até",
 )  # fmt: skip
 
+# A labelled line ("Supplier: ...") that names who issued the bill; the second
+# group is read only when no line of the first one is there.
+_SENDER = (
+    ("постачальник", "виконавець", "надавач послуг", "продавець", "supplier", "seller",
+     "issued by", "emisor", "proveedor", "sprzedawca", "wystawca", "rechnungssteller",
+     "lieferant", "émetteur", "fournisseur", "vendeur", "fornitore", "emittente", "furnizor",
+     "dodavatel", "tiekėjas", "pardavėjas", "emissor", "proveïdor", "provedor", "hornitzailea",
+     "fornecedor", "emitente"),
+    ("отримувач платежу", "одержувач платежу", "отримувач коштів", "payee", "beneficiario",
+     "odbiorca płatności", "zahlungsempfänger", "bénéficiaire", "beneficiar"),
+)  # fmt: skip
+_SUBJECT = (
+    ("призначення платежу", "найменування послуги", "назва послуги", "послуга", "предмет",
+     "concepto", "description", "subject", "service", "tytułem", "usługa", "przedmiot",
+     "leistung", "betreff", "objet", "oggetto", "causale", "serviciu", "descriere", "předmět",
+     "služba", "paslauga", "concepte", "assumpte", "servizo", "kontzeptua", "zerbitzua",
+     "descrição", "serviço"),
+)  # fmt: skip
+# Without a label: a title such as "Рахунок за воду", else a fee line.
+_TITLES = (
+    r"(?:рахунок|квитанція|платіжка)(?:-фактура)?(?: на оплату)?(?: ?№ ?\S+)? за ",
+    r"(?:factura|recibo) de (?!fecha )", r"(?:invoice|bill) for ", r"faktura za ",
+    r"rechnung für ", r"facture (?:de |d’|d'|pour )", r"(?:fattura|bolletta) (?:di |per )",
+)  # fmt: skip
+_FEES = (r"(?:плата|оплата) за ", r"opłata za ")
+# A company's legal form, for a bill that only prints the name.
+_COMPANY = re.compile(
+    r"(?<![\w.])(?:ТОВ|ПрАТ|ПАТ|АТ|КП|ДП|ФОП|ОСББ|Ltd|LLC|Inc|GmbH|AG|S\.L\.U?|S\.A|SARL|SAS"
+    r"|S\.r\.l|S\.p\.A|[Ss]p\. z o\.o|s\.r\.o|a\.s|UAB|SRL|S\.R\.L|Lda)(?!\w)"
+)
+# Lines about the one who pays are never the sender.
+_CUSTOMER = (
+    "платник", "споживач", "покупець", "замовник", "одержувач", "абонент", "client",
+    "customer", "bill to", "nabywca", "odbiorca", "kunde", "acheteur", "odběratel",
+    "mokėtojas", "pirkėjas",
+)  # fmt: skip
+# Registry numbers and accounts after a name on the same line.
+_AFTER_NAME = re.compile(
+    r"[,;]?\s*(?:\b(?:код|єдрпоу|іпн|iban|р/р|nif|cif|nip|vat|regon)\b|\|).*", re.IGNORECASE
+)
+MAX_NAME = 80
+
 _CURRENCY = r"(?:€|\$|£|₴|грн\.?|uah\b|eur\b|usd\b|gbp\b|zł|pln\b|kč|czk\b|lei\b|ron\b)"
 _NUMBER = r"\d{1,3}(?:[ \u00a0\u202f.,]\d{3})+(?:[.,]\d{2})?|\d+(?:[.,]\d{2})?"
 # A sum has a currency or two decimals, so "20 %" or an invoice number is none.
@@ -55,33 +97,37 @@ _DATE = re.compile(
 )
 
 WORDS = {
-    # (heading, total, due date, check)
-    "uk": ("Програма знайшла в документі", "до сплати", "строк оплати", "Звірте з оригіналом."),
-    "en": ("The program found in the document", "to pay", "due date", "Check the original."),
-    "es": ("El programa encontró en el documento", "a pagar", "fecha límite",
-           "Compruébalo con el original."),
-    "pl": ("Program znalazł w dokumencie", "do zapłaty", "termin płatności",
-           "Sprawdź z oryginałem."),
-    "de": ("Das Programm fand im Dokument", "zu zahlen", "fällig bis",
-           "Mit dem Original vergleichen."),
-    "fr": ("Le programme a trouvé dans le document", "à payer", "date limite",
-           "Vérifiez avec l’original."),
-    "it": ("Il programma ha trovato nel documento", "da pagare", "scadenza",
-           "Controlla con l’originale."),
-    "ro": ("Programul a găsit în document", "de plată", "scadență",
-           "Verificați cu originalul."),
-    "cs": ("Program našel v dokumentu", "k úhradě", "splatnost", "Ověřte s originálem."),
-    "lt": ("Programa rado dokumente", "mokėti", "apmokėti iki", "Palyginkite su originalu."),
-    "ca": ("El programa ha trobat al document", "a pagar", "data límit",
-           "Comproveu-ho amb l’original."),
-    "ca@valencia": ("El programa ha trobat en el document", "a pagar", "data límit",
-                    "Comproveu-ho amb l’original."),
-    "gl": ("O programa atopou no documento", "a pagar", "data límite",
-           "Compróbao co orixinal."),
-    "eu": ("Programak dokumentuan aurkitu du", "ordaintzeko", "epemuga",
-           "Egiaztatu jatorrizkoarekin."),
-    "pt": ("O programa encontrou no documento", "a pagar", "vencimento",
-           "Confirme no original."),
+    # (heading, sender, subject, not found, total, due date, check)
+    "uk": ("Програма знайшла в документі", "від кого", "за що", "не визначено",
+           "до сплати", "строк оплати", "Звірте з оригіналом."),
+    "en": ("The program found in the document", "from", "for", "not found",
+           "to pay", "due date", "Check the original."),
+    "es": ("El programa encontró en el documento", "emisor", "concepto", "no encontrado",
+           "a pagar", "fecha límite", "Compruébalo con el original."),
+    "pl": ("Program znalazł w dokumencie", "od kogo", "za co", "nie znaleziono",
+           "do zapłaty", "termin płatności", "Sprawdź z oryginałem."),
+    "de": ("Das Programm fand im Dokument", "von", "wofür", "nicht gefunden",
+           "zu zahlen", "fällig bis", "Mit dem Original vergleichen."),
+    "fr": ("Le programme a trouvé dans le document", "émetteur", "objet", "non trouvé",
+           "à payer", "date limite", "Vérifiez avec l’original."),
+    "it": ("Il programma ha trovato nel documento", "mittente", "causale", "non trovato",
+           "da pagare", "scadenza", "Controlla con l’originale."),
+    "ro": ("Programul a găsit în document", "de la", "pentru", "negăsit",
+           "de plată", "scadență", "Verificați cu originalul."),
+    "cs": ("Program našel v dokumentu", "od koho", "za co", "nenalezeno",
+           "k úhradě", "splatnost", "Ověřte s originálem."),
+    "lt": ("Programa rado dokumente", "nuo ko", "už ką", "nerasta",
+           "mokėti", "apmokėti iki", "Palyginkite su originalu."),
+    "ca": ("El programa ha trobat al document", "emissor", "concepte", "no trobat",
+           "a pagar", "data límit", "Comproveu-ho amb l’original."),
+    "ca@valencia": ("El programa ha trobat en el document", "emissor", "concepte", "no trobat",
+                    "a pagar", "data límit", "Comproveu-ho amb l’original."),
+    "gl": ("O programa atopou no documento", "emisor", "concepto", "non atopado",
+           "a pagar", "data límite", "Compróbao co orixinal."),
+    "eu": ("Programak dokumentuan aurkitu du", "igorlea", "kontzeptua", "ez da aurkitu",
+           "ordaintzeko", "epemuga", "Egiaztatu jatorrizkoarekin."),
+    "pt": ("O programa encontrou no documento", "emitente", "referente a", "não encontrado",
+           "a pagar", "vencimento", "Confirme no original."),
 }  # fmt: skip
 
 # For the model, after the document: English, as the rest of the tool text.
@@ -97,6 +143,8 @@ ASK_SHORT = (
 class Bill:
     total: str = ""
     due: str = ""
+    sender: str = ""
+    subject: str = ""
 
 
 # The words of "explain this bill" in Ukrainian, and of the request Gloxi puts in
@@ -106,7 +154,8 @@ _EXPLAIN_WORDS = (
     "а будь ласка мені нам це цей ця той він вона про що за чи тут і та й з зі із до коли "
     "прочитай поясни розкажи скажи коротко глянь подивись файл файли файлу файла документ "
     "документа документу фото скан знімок рахунок рахунку рахунка квитанція квитанцію квитанції "
-    "платіжка платіжку скільки треба потрібно платити сплатити заплатити сплати"
+    "платіжка платіжку скільки треба потрібно платити сплатити заплатити сплати "
+    "від кого кому хто виставив прислав надіслав"
 )
 _EXPLAIN_UK = frozenset(_EXPLAIN_WORDS.split())
 _QUOTED = re.compile(r"«[^»]*»|“[^”]*”|\"[^\"]*\"|(?<!\S)[~/]\S+|\S+\.(?:pdf|png|jpe?g|docx|odt)\b")
@@ -142,6 +191,70 @@ def _value(lines: list[str], cues: tuple[str, ...], pattern: re.Pattern[str]) ->
     return next(iter(found.values())) if len(found) == 1 else ""
 
 
+def _name(value: str) -> str:
+    """``value`` as a short plain name; "" when it is not one.
+
+    It is text of a document someone else wrote, shown in Gloxi's own answer: no
+    links, addresses or markup.
+    """
+    value = _AFTER_NAME.sub("", " ".join(value.split()))
+    if "://" in value or "www." in value.lower() or "@" in value:
+        return ""
+    value = re.sub(r"[\[\]<>*_`#\\]", "", value).strip(" ,;:—-")
+    ok = 2 <= len(value) <= MAX_NAME and any(c.isalpha() for c in value)
+    return value if ok and not _MONEY.search(value) else ""
+
+
+def _only(values: list[str]) -> str:
+    """The one name among ``values``; "" for none, or for two that differ."""
+    found = {v.lower(): v for v in values if v}
+    return next(iter(found.values())) if len(found) == 1 else ""
+
+
+def _labelled(lines: list[str], groups: tuple[tuple[str, ...], ...]) -> str:
+    for cues in groups:
+        label = re.compile(rf"(?:{'|'.join(map(re.escape, cues))})\s*(?:[:|]|$)", re.IGNORECASE)
+        values = []
+        for at, line in enumerate(lines):
+            if hit := label.match(line):
+                rest = line[hit.end() :].strip() or "".join(lines[at + 1 : at + 2])
+                values.append(_name(rest))
+        if any(values):
+            return _only(values)
+    return ""
+
+
+def _sender(lines: list[str]) -> str:
+    if named := _labelled(lines, _SENDER):
+        return named
+    companies = []
+    customer_above = False
+    for line in lines:
+        low = line.lower()
+        customer = any(cue in low for cue in _CUSTOMER)
+        if _COMPANY.search(line) and not (customer or customer_above):
+            companies.append(_name(line))
+        # "Client:" alone names the one on the next line.
+        customer_above = customer and line.endswith(":")
+    return _only(companies)
+
+
+def _subject(lines: list[str]) -> str:
+    if named := _labelled(lines, _SUBJECT):
+        return named
+    for patterns in (_TITLES, _FEES):
+        title = re.compile(rf"(?:{'|'.join(patterns)})(?=[^\W\d_])", re.IGNORECASE)
+        # Without the number of the bill, and without the sum of a fee line.
+        values = [
+            _name(re.sub(r"\s*(?:№|#|\bN[oe]\b|:).*", "", line))
+            for line in lines
+            if title.match(line)
+        ]
+        if any(values):
+            return _only(values)
+    return ""
+
+
 def find(result: object) -> Bill | None:
     """The bill in what ``files_read`` returned, or None."""
     if not isinstance(result, dict) or result.get("format") not in DOCUMENT_FORMATS:
@@ -153,20 +266,26 @@ def find(result: object) -> Bill | None:
 def from_text(text: str) -> Bill | None:
     """The bill in a text, or None."""
     lines = [line.strip() for line in text.splitlines() if line.strip()]
-    bill = Bill(_value(lines, _TOTAL, _MONEY), _value(lines, _DUE, _DATE))
-    return bill if bill.total or bill.due else None
+    total, due = _value(lines, _TOTAL, _MONEY), _value(lines, _DUE, _DATE)
+    if not (total or due):
+        return None
+    return Bill(total, due, _sender(lines), _subject(lines))
 
 
 def block(bills: list[Bill], lang: str = "en") -> str:
     """The fixed lines to add after the answer; empty when there is no bill."""
     if not bills:
         return ""
-    heading, total, due, check = WORDS.get(lang, WORDS["en"])
+    heading, sender, subject, unknown, total, due, check = WORDS.get(lang, WORDS["en"])
     lines = []
     for bill in bills:
-        parts = [
-            f"{total} {bill.total}" if bill.total else "",
-            f"{due} {bill.due}" if bill.due else "",
+        lines += [
+            f"{heading}:",
+            f"{sender}: {bill.sender or unknown}",
+            f"{subject}: {bill.subject or unknown}",
         ]
-        lines.append(f"{heading}: {'; '.join(p for p in parts if p)}.")
+        if bill.total:
+            lines.append(f"{total}: {bill.total}")
+        if bill.due:
+            lines.append(f"{due}: {bill.due}")
     return "\n\n" + "\n".join([*lines, check])

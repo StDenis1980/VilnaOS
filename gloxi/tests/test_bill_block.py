@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The total and due date of a bill are read by the program (#780)."""
+"""The sender, subject, total and due date of a bill are read by the program (#780)."""
 
 from __future__ import annotations
 
@@ -35,7 +35,32 @@ def _find(text: str, fmt: str = "image") -> bill_block.Bill | None:
     ],
 )  # fmt: skip
 def test_reads_the_lines_that_say_so(text: str, total: str, due: str) -> None:
-    assert _find(text) == bill_block.Bill(total, due)
+    got = _find(text)
+    assert got and (got.total, got.due) == (total, due)
+
+
+@pytest.mark.parametrize(
+    "text, sender, subject",
+    [
+        ("ТОВ «Вигадана вода»\nРахунок за воду № 118", "ТОВ «Вигадана вода»", "Рахунок за воду"),
+        # The one who pays is not the sender, and a label beats a title.
+        (
+            "Постачальник: КП «Світло», код 123\nПлатник:\nТОВ «Клієнт»\n"
+            "Призначення платежу: електроенергія за грудень",
+            "КП «Світло»",
+            "електроенергія за грудень",
+        ),
+        ("Zmyślone Ciepło S.A.\nOpłata za ogrzewanie: 312,45 zł",
+         "Zmyślone Ciepło S.A.", "Opłata za ogrzewanie"),
+        # Two companies and no label: not chosen between.
+        ("Alpha Ltd\nBeta Ltd", "", ""),
+        # A link from a stranger's document does not reach the answer.
+        ("Supplier: see www.example.test\nConcepto: a@example.test", "", ""),
+    ],
+)  # fmt: skip
+def test_who_and_what_for(text: str, sender: str, subject: str) -> None:
+    got = _find(f"{text}\nTotal due: 10.00 EUR")
+    assert got and (got.sender, got.subject) == (sender, subject)
 
 
 def test_two_different_totals_are_not_chosen_between() -> None:
@@ -60,6 +85,7 @@ def test_nothing_is_guessed(result: object) -> None:
 def test_the_block_is_in_the_persons_language_and_asks_to_check() -> None:
     said = bill_block.block([bill_block.Bill("460,80 грн", "")], "uk")
     assert "460,80 грн" in said and "Звірте" in said and "строк оплати" not in said
+    assert "від кого: не визначено" in said
     assert bill_block.block([], "uk") == ""
 
 
