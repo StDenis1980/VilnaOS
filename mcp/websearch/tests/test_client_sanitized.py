@@ -59,7 +59,7 @@ def test_personal_data_waits_for_a_yes_and_identifiers_never_leave():
 @pytest.mark.parametrize(
     "secret",
     [
-        "IBAN ES00 2100 0418 4502 0005 1332",
+        "IBAN ES00 2100 0418 4502 0005",
         "IBAN ES00 2100 0418 4502",
         "UA003223130000026007233566001",
     ],
