@@ -212,6 +212,9 @@ class EventView:
     def show_action(self, card: dict) -> None:
         self._event("action", card=card)
 
+    def show_weather(self, card: dict) -> None:
+        self._event("weather_card", card=card)
+
     def open_uri(self, url: str) -> None:
         self._event("open_uri", url=url)
 

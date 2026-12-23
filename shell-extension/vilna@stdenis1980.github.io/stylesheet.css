@@ -763,3 +763,72 @@
 .vilna-dark .vilna-hw-open {
   color: #8db4ff;
 }
+
+/* The two sides of the weather card (weatherCard.js): the values under
+   the temperature and the days on the back, each on a veil over the sky. */
+.vilna-weather-panel {
+  border-radius: 14px;
+  padding: 10px 12px;
+  background-color: rgba(128, 128, 128, 0.16);
+}
+
+.vilna-sky-ink-dark .vilna-weather-panel {
+  background-color: rgba(255, 255, 255, 0.66);
+  color: #13213a;
+}
+
+.vilna-sky-ink-light .vilna-weather-panel {
+  background-color: rgba(14, 26, 46, 0.72); /* cream stays readable over the moon */
+  color: #f2e8d5;
+}
+
+.vilna-weather-values { spacing: 8px; margin-top: 4px; }
+.vilna-weather-value-row { spacing: 8px; }
+.vilna-weather-value-name { font-size: 11px; }
+.vilna-weather-value { font-size: 14px; font-weight: bold; }
+
+.vilna-weather-back { spacing: 6px; }
+.vilna-weather-days { padding: 6px 4px; spacing: 2px; }
+.vilna-weather-day { padding: 6px 0; border-radius: 12px; spacing: 3px; font-size: 12px; }
+.vilna-weather-day-selected { background-color: rgba(45, 107, 255, 0.22); }
+.vilna-sky-ink-dark .vilna-weather-day-selected { background-color: #ffffff; }
+.vilna-sky-ink-light .vilna-weather-day-selected { background-color: #f2e8d5; color: #13213a; }
+.vilna-weather-weekday { font-weight: bold; }
+.vilna-weather-day-icon { icon-size: 22px; }
+.vilna-weather-high { font-weight: bold; }
+.vilna-weather-bar {
+  width: 8px;
+  border-radius: 4px;
+  background-gradient-direction: vertical;
+  background-gradient-start: #f5a623;
+  background-gradient-end: #2d6bff; /* blue */
+}
+.vilna-weather-rain { font-weight: bold; }
+.vilna-weather-note { font-size: 11px; }
+
+.vilna-weather-turn {
+  min-width: 74px; /* one width on both sides: the line beside it wraps alike */
+  min-height: 30px;
+  padding: 2px 14px;
+  border-radius: 99px;
+  border: 2px solid transparent; /* shows the keyboard focus only */
+  background-color: rgba(128, 128, 128, 0.18);
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.vilna-weather-turn:hover, .vilna-weather-turn:focus { background-color: rgba(128, 128, 128, 0.36); }
+.vilna-sky-ink-dark .vilna-weather-turn { background-color: rgba(255, 255, 255, 0.72); color: #13213a; }
+.vilna-sky-ink-light .vilna-weather-turn { background-color: rgba(14, 26, 46, 0.55); color: #f2e8d5; }
+.vilna-weather-turn:focus { border-color: #3584e4; }
+/* «Expand» beside the licence line: smaller. */
+.vilna-weather-turn.vilna-weather-expand { min-width: 0; min-height: 26px; padding: 0 10px; font-size: 11px; }
+
+/* The weather card in Gloxi's side panel: the same sides over the same sky. */
+.vilna-gloxi-weather { padding: 12px 14px; border-radius: 20px; spacing: 6px; }
+.vilna-gloxi-weather-title { font-size: 11px; font-weight: bold; letter-spacing: 1px; }
+.vilna-gloxi-weather-temp { font-size: 40px; font-weight: bold; }
+.vilna-gloxi-weather-line { font-size: 13px; }
+.vilna-gloxi-weather-credit { font-size: 10px; }
+.vilna-sky-ink-dark.vilna-gloxi-weather { color: #13213a; }
+.vilna-sky-ink-light.vilna-gloxi-weather { color: #f2e8d5; }

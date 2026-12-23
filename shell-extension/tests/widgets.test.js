@@ -39,9 +39,9 @@ test('the forecast request carries only the place, and the answer is read safely
     const answer = JSON.stringify({current: {temperature_2m: 17.6, weather_code: 2, is_day: 0},
         daily: {temperature_2m_max: [21.2], temperature_2m_min: [10.6]}});
     assert.deepEqual(parseForecast(answer), {temp: 18, high: 21, low: 11, code: 2, day: false,
-        feels: null, wind: null, gusts: null, tomorrow: null});
+        feels: null, wind: null, gusts: null, humidity: null, windDirection: null, precip: null, days: [], tomorrow: null});
     assert.match(url, /apparent_temperature/);
-    assert.match(url, /forecast_days=2/);
+    assert.match(url, /forecast_days=7/);
     assert.match(url, /daily=temperature_2m_max,temperature_2m_min,weather_code/);
     const two = JSON.stringify({current: {temperature_2m: 9.4, weather_code: 2, is_day: 1},
         daily: {temperature_2m_max: [12.2, 14.4], temperature_2m_min: [5.1, 7.6], weather_code: [2, 61]}});
@@ -52,11 +52,13 @@ test('the forecast request carries only the place, and the answer is read safely
     const windy = JSON.stringify({current: {temperature_2m: 20, apparent_temperature: 18.4, weather_code: 1,
         is_day: 1, wind_speed_10m: 24.6, wind_gusts_10m: 61.2}});
     assert.deepEqual(parseForecast(windy),
-        {temp: 20, high: null, low: null, code: 1, day: true, feels: 18, wind: 25, gusts: 61, tomorrow: null});
+        {temp: 20, high: null, low: null, code: 1, day: true, feels: 18, wind: 25, gusts: 61,
+            humidity: null, windDirection: null, precip: null, days: [], tomorrow: null});
     assert.equal(parseForecast('not json'), null);
     assert.equal(parseForecast('{"current":{"temperature_2m":"hot"}}'), null);
     assert.deepEqual(parseForecast('{"current":{"temperature_2m":3,"weather_code":71,"wind_speed_10m":"x"}}'),
-        {temp: 3, high: null, low: null, code: 71, day: true, feels: null, wind: null, gusts: null, tomorrow: null});
+        {temp: 3, high: null, low: null, code: 71, day: true, feels: null, wind: null, gusts: null,
+            humidity: null, windDirection: null, precip: null, days: [], tomorrow: null});
 });
 
 test('weather codes map to ten kinds with night icons', () => {
