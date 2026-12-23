@@ -90,6 +90,7 @@ _INVOICE = """Отримувач  ТОВАРИСТВО З ОБМЕЖЕНОЮ В�
          "Налаштування сервера…"),
         (":", "1  Абонентська плата  1 Послуга  9 000,00  9 000,00\n2  Підтримка  1 1 000,00", 2,
          "Абонентська плата (+1)"),
+        (":", "1  Послуги за 12 місяців 1 шт 10 000,00 10 000,00", 1, "Послуги за 12 місяців"),
     ],
 )  # fmt: skip
 def test_reads_a_ukrainian_invoice(colon: str, row: str, count: int, subject: str) -> None:
@@ -102,6 +103,12 @@ def test_reads_a_ukrainian_invoice(colon: str, row: str, count: int, subject: st
     )
     # No due date on such an invoice: a plain request still gets the block alone.
     assert bill_block.plain_request("Поясни цей рахунок", got)
+
+
+def test_a_sum_in_words_is_not_read_and_kopecks_are_kept() -> None:
+    assert _find("Всього найменувань 1, на суму дванадцять тисяч грн. 00 коп.") is None
+    got = _find("Разом до сплати: 27 000 грн. 50 коп.")
+    assert got and got.total == "27 000 грн. 50 коп."
 
 
 def test_two_different_totals_are_not_chosen_between() -> None:

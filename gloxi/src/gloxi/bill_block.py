@@ -95,8 +95,12 @@ _FORMS = "ТОВ|ТОВАРИСТВО|ФОП|ФО-П|ПП|АТ|ПрАТ|КП|А�
 _TABLE_HEAD = re.compile(
     r"(?:товари \(роботи, послуги\)|найменування).*(?:ціна|сума)", re.IGNORECASE
 )
-_FIRST_ROW = re.compile(r"1(?!\d)\.?\s*\|?\s*(?=[^\W\d_])(.+)")
-_ROW_END = re.compile(r"\s{2,}|\s*\||\s+\d+\s*(?:\||(?=послуг|шт\b|грн\b|од\b|міс))", re.IGNORECASE)
+_FIRST_ROW = re.compile(r"1(?!\d)\.?\s*(?:\|\s*)?(?=[^\W\d_])(.+)")
+# A quantity ends the name only with a unit and the price after it: "за 12 місяців" stays.
+_ROW_END = re.compile(
+    r"\s{2,}|\s*\||\s+\d+\s*(?:\||(?=(?:послуга|шт|грн|од|міс)\b\.?\s*[|\d]))",
+    re.IGNORECASE,
+)
 _AFTER_ROWS = re.compile(r"\d+\.?\s|разом|всього|усього|сума", re.IGNORECASE)
 _COUNT = re.compile(r"найменувань\s+(\d+)", re.IGNORECASE)
 
@@ -104,7 +108,10 @@ _CURRENCY = r"(?:€|\$|£|₴|грн\.?|uah\b|eur\b|usd\b|gbp\b|zł|pln\b|kč|c
 _NUMBER = r"\d{1,3}(?:[ \u00a0\u202f.,]\d{3})+(?:[.,]\d{2})?|\d+(?:[.,]\d{2})?"
 # A sum has a currency or two decimals, so "20 %" or an invoice number is none.
 _MONEY = re.compile(
-    rf"(?<![\w.,])(?:{_CURRENCY}\s?(?:{_NUMBER})|(?:{_NUMBER})\s?{_CURRENCY}"
+    # "грн. 00 коп." after a sum in words is not a sum, and the kopecks written
+    # after "грн." belong to the sum before them.
+    rf"(?<![\w.,])(?:{_CURRENCY}\s?(?:{_NUMBER})(?!\s*коп)"
+    rf"|(?:{_NUMBER})\s?{_CURRENCY}(?:\s?\d{{2}}\s?коп\.?)?"
     rf"|(?:\d{{1,3}}(?:[ \u00a0\u202f.,]\d{{3}})+|\d+)[.,]\d{{2}})(?![\w%]|[.,]\d)",
     re.IGNORECASE,
 )
