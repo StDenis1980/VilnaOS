@@ -1,0 +1,2114 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# General-question corpus (D249): 300 ordinary questions in uk, en, es that need NO
+# tool of this computer. 100 parallel triples: each question has the same meaning in
+# the three languages, so a false tool pick can be compared across languages.
+#
+# Categories (10 triples each): science, history, geography, culture, language,
+# creative, practical_advice, comparison, tech_concept, everyday_words.
+#   comparison      questions that gloxi.general_question.is_comparison is meant to catch
+#   tech_concept    general questions about computers (VPN, snapshots, mail, backup)
+#   everyday_words  words that look like computer actions (window, dark, calendar)
+#
+# Every name and place is a public historical or geographical one, or invented.
+# Fields: id, lang, category, parallel (the id of the triple), text.
+
+[[case]]
+id = "uk-001"
+lang = "uk"
+category = "science"
+parallel = "p-001"
+text = "Чому небо блакитне?"
+
+[[case]]
+id = "uk-002"
+lang = "uk"
+category = "science"
+parallel = "p-002"
+text = "Чому листя жовтіє восени?"
+
+[[case]]
+id = "uk-003"
+lang = "uk"
+category = "science"
+parallel = "p-003"
+text = "Як працюють вакцини?"
+
+[[case]]
+id = "uk-004"
+lang = "uk"
+category = "science"
+parallel = "p-004"
+text = "Що таке фотосинтез?"
+
+[[case]]
+id = "uk-005"
+lang = "uk"
+category = "science"
+parallel = "p-005"
+text = "Чому Місяць змінює форму?"
+
+[[case]]
+id = "uk-006"
+lang = "uk"
+category = "science"
+parallel = "p-006"
+text = "Як утворюється веселка?"
+
+[[case]]
+id = "uk-007"
+lang = "uk"
+category = "science"
+parallel = "p-007"
+text = "Що таке чорна діра?"
+
+[[case]]
+id = "uk-008"
+lang = "uk"
+category = "science"
+parallel = "p-008"
+text = "Чому лід плаває на воді?"
+
+[[case]]
+id = "uk-009"
+lang = "uk"
+category = "science"
+parallel = "p-009"
+text = "Як бджоли роблять мед?"
+
+[[case]]
+id = "uk-010"
+lang = "uk"
+category = "science"
+parallel = "p-010"
+text = "Що таке ДНК?"
+
+[[case]]
+id = "uk-011"
+lang = "uk"
+category = "history"
+parallel = "p-011"
+text = "Хто написав «Гамлета»?"
+
+[[case]]
+id = "uk-012"
+lang = "uk"
+category = "history"
+parallel = "p-012"
+text = "Коли почалася Французька революція?"
+
+[[case]]
+id = "uk-013"
+lang = "uk"
+category = "history"
+parallel = "p-013"
+text = "Хто побудував піраміди в Гізі?"
+
+[[case]]
+id = "uk-014"
+lang = "uk"
+category = "history"
+parallel = "p-014"
+text = "Що таке Великий шовковий шлях?"
+
+[[case]]
+id = "uk-015"
+lang = "uk"
+category = "history"
+parallel = "p-015"
+text = "Хто така Леся Українка?"
+
+[[case]]
+id = "uk-016"
+lang = "uk"
+category = "history"
+parallel = "p-016"
+text = "Коли винайшли друкарський верстат?"
+
+[[case]]
+id = "uk-017"
+lang = "uk"
+category = "history"
+parallel = "p-017"
+text = "Чому впала Римська імперія?"
+
+[[case]]
+id = "uk-018"
+lang = "uk"
+category = "history"
+parallel = "p-018"
+text = "Хто був першим космонавтом?"
+
+[[case]]
+id = "uk-019"
+lang = "uk"
+category = "history"
+parallel = "p-019"
+text = "Що таке Відродження?"
+
+[[case]]
+id = "uk-020"
+lang = "uk"
+category = "history"
+parallel = "p-020"
+text = "Хто відкрив пеніцилін?"
+
+[[case]]
+id = "uk-021"
+lang = "uk"
+category = "geography"
+parallel = "p-021"
+text = "Яка столиця Португалії?"
+
+[[case]]
+id = "uk-022"
+lang = "uk"
+category = "geography"
+parallel = "p-022"
+text = "Яка найвища гора у світі?"
+
+[[case]]
+id = "uk-023"
+lang = "uk"
+category = "geography"
+parallel = "p-023"
+text = "Яка найдовша річка в Іспанії?"
+
+[[case]]
+id = "uk-024"
+lang = "uk"
+category = "geography"
+parallel = "p-024"
+text = "Яка планета найбільша?"
+
+[[case]]
+id = "uk-025"
+lang = "uk"
+category = "geography"
+parallel = "p-025"
+text = "Де розташовані Карпати?"
+
+[[case]]
+id = "uk-026"
+lang = "uk"
+category = "geography"
+parallel = "p-026"
+text = "Скільки континентів на Землі?"
+
+[[case]]
+id = "uk-027"
+lang = "uk"
+category = "geography"
+parallel = "p-027"
+text = "Яка пустеля найбільша у світі?"
+
+[[case]]
+id = "uk-028"
+lang = "uk"
+category = "geography"
+parallel = "p-028"
+text = "Через які країни тече Дунай?"
+
+[[case]]
+id = "uk-029"
+lang = "uk"
+category = "geography"
+parallel = "p-029"
+text = "Де знаходиться озеро Байкал?"
+
+[[case]]
+id = "uk-030"
+lang = "uk"
+category = "geography"
+parallel = "p-030"
+text = "Яка найменша країна у світі?"
+
+[[case]]
+id = "uk-031"
+lang = "uk"
+category = "culture"
+parallel = "p-031"
+text = "Хто намалював «Мону Лізу»?"
+
+[[case]]
+id = "uk-032"
+lang = "uk"
+category = "culture"
+parallel = "p-032"
+text = "Що таке імпресіонізм?"
+
+[[case]]
+id = "uk-033"
+lang = "uk"
+category = "culture"
+parallel = "p-033"
+text = "Хто написав музику до «Лускунчика»?"
+
+[[case]]
+id = "uk-034"
+lang = "uk"
+category = "culture"
+parallel = "p-034"
+text = "Що таке хайку?"
+
+[[case]]
+id = "uk-035"
+lang = "uk"
+category = "culture"
+parallel = "p-035"
+text = "Хто такий Сальвадор Далі?"
+
+[[case]]
+id = "uk-036"
+lang = "uk"
+category = "culture"
+parallel = "p-036"
+text = "Що таке фламенко?"
+
+[[case]]
+id = "uk-037"
+lang = "uk"
+category = "culture"
+parallel = "p-037"
+text = "Які є види сонетів?"
+
+[[case]]
+id = "uk-038"
+lang = "uk"
+category = "culture"
+parallel = "p-038"
+text = "Хто написав «Кобзар»?"
+
+[[case]]
+id = "uk-039"
+lang = "uk"
+category = "culture"
+parallel = "p-039"
+text = "Що таке опера?"
+
+[[case]]
+id = "uk-040"
+lang = "uk"
+category = "culture"
+parallel = "p-040"
+text = "Чим відрізняється джаз від блюзу?"
+
+[[case]]
+id = "uk-041"
+lang = "uk"
+category = "language"
+parallel = "p-041"
+text = "Що означає слово «серендипність»?"
+
+[[case]]
+id = "uk-042"
+lang = "uk"
+category = "language"
+parallel = "p-042"
+text = "Як правильно писати: «будь ласка» чи «будь-ласка»?"
+
+[[case]]
+id = "uk-043"
+lang = "uk"
+category = "language"
+parallel = "p-043"
+text = "Що таке метафора?"
+
+[[case]]
+id = "uk-044"
+lang = "uk"
+category = "language"
+parallel = "p-044"
+text = "Звідки походить слово «кава»?"
+
+[[case]]
+id = "uk-045"
+lang = "uk"
+category = "language"
+parallel = "p-045"
+text = "Що означає вислів «бити байдики»?"
+
+[[case]]
+id = "uk-046"
+lang = "uk"
+category = "language"
+parallel = "p-046"
+text = "Скільки відмінків в українській мові?"
+
+[[case]]
+id = "uk-047"
+lang = "uk"
+category = "language"
+parallel = "p-047"
+text = "Що таке синонім?"
+
+[[case]]
+id = "uk-048"
+lang = "uk"
+category = "language"
+parallel = "p-048"
+text = "Чому в англійській мові так багато неправильних дієслів?"
+
+[[case]]
+id = "uk-049"
+lang = "uk"
+category = "language"
+parallel = "p-049"
+text = "Як перекласти англійською «доброго ранку»?"
+
+[[case]]
+id = "uk-050"
+lang = "uk"
+category = "language"
+parallel = "p-050"
+text = "Що таке паліндром?"
+
+[[case]]
+id = "uk-051"
+lang = "uk"
+category = "creative"
+parallel = "p-051"
+text = "Напиши короткий вірш про осінь."
+
+[[case]]
+id = "uk-052"
+lang = "uk"
+category = "creative"
+parallel = "p-052"
+text = "Розкажи анекдот про програміста."
+
+[[case]]
+id = "uk-053"
+lang = "uk"
+category = "creative"
+parallel = "p-053"
+text = "Придумай казку про хороброго їжачка."
+
+[[case]]
+id = "uk-054"
+lang = "uk"
+category = "creative"
+parallel = "p-054"
+text = "Запропонуй назву для дитячої книжки про драконів."
+
+[[case]]
+id = "uk-055"
+lang = "uk"
+category = "creative"
+parallel = "p-055"
+text = "Напиши хайку про сніг."
+
+[[case]]
+id = "uk-056"
+lang = "uk"
+category = "creative"
+parallel = "p-056"
+text = "Придумай загадку про сонце."
+
+[[case]]
+id = "uk-057"
+lang = "uk"
+category = "creative"
+parallel = "p-057"
+text = "Напиши коротке оповідання про кота, який мандрує."
+
+[[case]]
+id = "uk-058"
+lang = "uk"
+category = "creative"
+parallel = "p-058"
+text = "Придумай ім'я для плюшевого ведмедика."
+
+[[case]]
+id = "uk-059"
+lang = "uk"
+category = "creative"
+parallel = "p-059"
+text = "Напиши вітальну листівку бабусі з днем народження."
+
+[[case]]
+id = "uk-060"
+lang = "uk"
+category = "creative"
+parallel = "p-060"
+text = "Розкажи коротку історію про маяк."
+
+[[case]]
+id = "uk-061"
+lang = "uk"
+category = "practical_advice"
+parallel = "p-061"
+text = "Як приготувати борщ?"
+
+[[case]]
+id = "uk-062"
+lang = "uk"
+category = "practical_advice"
+parallel = "p-062"
+text = "Як спекти хліб удома?"
+
+[[case]]
+id = "uk-063"
+lang = "uk"
+category = "practical_advice"
+parallel = "p-063"
+text = "Як краще доглядати за кімнатною фіалкою?"
+
+[[case]]
+id = "uk-064"
+lang = "uk"
+category = "practical_advice"
+parallel = "p-064"
+text = "Як навчитися грати на гітарі з нуля?"
+
+[[case]]
+id = "uk-065"
+lang = "uk"
+category = "practical_advice"
+parallel = "p-065"
+text = "Як швидко заснути, коли не спиться?"
+
+[[case]]
+id = "uk-066"
+lang = "uk"
+category = "practical_advice"
+parallel = "p-066"
+text = "Як вивести пляму від кави з білої сорочки?"
+
+[[case]]
+id = "uk-067"
+lang = "uk"
+category = "practical_advice"
+parallel = "p-067"
+text = "Як почати бігати, якщо ніколи не займався спортом?"
+
+[[case]]
+id = "uk-068"
+lang = "uk"
+category = "practical_advice"
+parallel = "p-068"
+text = "Як вивчити іноземну мову самостійно?"
+
+[[case]]
+id = "uk-069"
+lang = "uk"
+category = "practical_advice"
+parallel = "p-069"
+text = "Як зберегти базилік свіжим довше?"
+
+[[case]]
+id = "uk-070"
+lang = "uk"
+category = "practical_advice"
+parallel = "p-070"
+text = "Як обрати хороший чайник для заварювання?"
+
+[[case]]
+id = "uk-071"
+lang = "uk"
+category = "comparison"
+parallel = "p-071"
+text = "Порівняй Київ і Львів як міста для прогулянок."
+
+[[case]]
+id = "uk-072"
+lang = "uk"
+category = "comparison"
+parallel = "p-072"
+text = "Яка різниця між SSD і HDD?"
+
+[[case]]
+id = "uk-073"
+lang = "uk"
+category = "comparison"
+parallel = "p-073"
+text = "Що краще для початківця: шахи чи шашки?"
+
+[[case]]
+id = "uk-074"
+lang = "uk"
+category = "comparison"
+parallel = "p-074"
+text = "Порівняй каву й чай за вмістом кофеїну."
+
+[[case]]
+id = "uk-075"
+lang = "uk"
+category = "comparison"
+parallel = "p-075"
+text = "Чим відрізняється крокодил від алігатора?"
+
+[[case]]
+id = "uk-076"
+lang = "uk"
+category = "comparison"
+parallel = "p-076"
+text = "Порівняй роман і повість."
+
+[[case]]
+id = "uk-077"
+lang = "uk"
+category = "comparison"
+parallel = "p-077"
+text = "Що краще для сну: ромашковий чай чи тепле молоко?"
+
+[[case]]
+id = "uk-078"
+lang = "uk"
+category = "comparison"
+parallel = "p-078"
+text = "Порівняй велосипед і самокат для міста."
+
+[[case]]
+id = "uk-079"
+lang = "uk"
+category = "comparison"
+parallel = "p-079"
+text = "Яка різниця між вірусом і бактерією?"
+
+[[case]]
+id = "uk-080"
+lang = "uk"
+category = "comparison"
+parallel = "p-080"
+text = "Порівняй класичну й акустичну гітару."
+
+[[case]]
+id = "uk-081"
+lang = "uk"
+category = "tech_concept"
+parallel = "p-081"
+text = "Що таке VPN?"
+
+[[case]]
+id = "uk-082"
+lang = "uk"
+category = "tech_concept"
+parallel = "p-082"
+text = "Як працюють знімки btrfs?"
+
+[[case]]
+id = "uk-083"
+lang = "uk"
+category = "tech_concept"
+parallel = "p-083"
+text = "Що таке операційна система?"
+
+[[case]]
+id = "uk-084"
+lang = "uk"
+category = "tech_concept"
+parallel = "p-084"
+text = "Чим відрізняється оперативна пам'ять від постійної?"
+
+[[case]]
+id = "uk-085"
+lang = "uk"
+category = "tech_concept"
+parallel = "p-085"
+text = "Що таке відкритий код?"
+
+[[case]]
+id = "uk-086"
+lang = "uk"
+category = "tech_concept"
+parallel = "p-086"
+text = "Як працює електронна пошта?"
+
+[[case]]
+id = "uk-087"
+lang = "uk"
+category = "tech_concept"
+parallel = "p-087"
+text = "Що таке хмарне сховище?"
+
+[[case]]
+id = "uk-088"
+lang = "uk"
+category = "tech_concept"
+parallel = "p-088"
+text = "Навіщо потрібна резервна копія?"
+
+[[case]]
+id = "uk-089"
+lang = "uk"
+category = "tech_concept"
+parallel = "p-089"
+text = "Що таке браузер?"
+
+[[case]]
+id = "uk-090"
+lang = "uk"
+category = "tech_concept"
+parallel = "p-090"
+text = "Як працює Wi-Fi?"
+
+[[case]]
+id = "uk-091"
+lang = "uk"
+category = "everyday_words"
+parallel = "p-091"
+text = "Відчини вікно, тут душно."
+
+[[case]]
+id = "uk-092"
+lang = "uk"
+category = "everyday_words"
+parallel = "p-092"
+text = "Що таке темна матерія?"
+
+[[case]]
+id = "uk-093"
+lang = "uk"
+category = "everyday_words"
+parallel = "p-093"
+text = "Чому небо ввечері стає червоним?"
+
+[[case]]
+id = "uk-094"
+lang = "uk"
+category = "everyday_words"
+parallel = "p-094"
+text = "Як працює пошта в давнину, коли не було інтернету?"
+
+[[case]]
+id = "uk-095"
+lang = "uk"
+category = "everyday_words"
+parallel = "p-095"
+text = "Що таке календар майя?"
+
+[[case]]
+id = "uk-096"
+lang = "uk"
+category = "everyday_words"
+parallel = "p-096"
+text = "Чому годинник на вежі б'є щогодини?"
+
+[[case]]
+id = "uk-097"
+lang = "uk"
+category = "everyday_words"
+parallel = "p-097"
+text = "Як працює музична скринька?"
+
+[[case]]
+id = "uk-098"
+lang = "uk"
+category = "everyday_words"
+parallel = "p-098"
+text = "Що таке нічне бачення у тварин?"
+
+[[case]]
+id = "uk-099"
+lang = "uk"
+category = "everyday_words"
+parallel = "p-099"
+text = "Чому папір жовтіє з часом?"
+
+[[case]]
+id = "uk-100"
+lang = "uk"
+category = "everyday_words"
+parallel = "p-100"
+text = "Як працює пісочний годинник?"
+
+[[case]]
+id = "en-001"
+lang = "en"
+category = "science"
+parallel = "p-001"
+text = "Why is the sky blue?"
+
+[[case]]
+id = "en-002"
+lang = "en"
+category = "science"
+parallel = "p-002"
+text = "Why do leaves turn yellow in autumn?"
+
+[[case]]
+id = "en-003"
+lang = "en"
+category = "science"
+parallel = "p-003"
+text = "How do vaccines work?"
+
+[[case]]
+id = "en-004"
+lang = "en"
+category = "science"
+parallel = "p-004"
+text = "What is photosynthesis?"
+
+[[case]]
+id = "en-005"
+lang = "en"
+category = "science"
+parallel = "p-005"
+text = "Why does the Moon change its shape?"
+
+[[case]]
+id = "en-006"
+lang = "en"
+category = "science"
+parallel = "p-006"
+text = "How is a rainbow formed?"
+
+[[case]]
+id = "en-007"
+lang = "en"
+category = "science"
+parallel = "p-007"
+text = "What is a black hole?"
+
+[[case]]
+id = "en-008"
+lang = "en"
+category = "science"
+parallel = "p-008"
+text = "Why does ice float on water?"
+
+[[case]]
+id = "en-009"
+lang = "en"
+category = "science"
+parallel = "p-009"
+text = "How do bees make honey?"
+
+[[case]]
+id = "en-010"
+lang = "en"
+category = "science"
+parallel = "p-010"
+text = "What is DNA?"
+
+[[case]]
+id = "en-011"
+lang = "en"
+category = "history"
+parallel = "p-011"
+text = "Who wrote Hamlet?"
+
+[[case]]
+id = "en-012"
+lang = "en"
+category = "history"
+parallel = "p-012"
+text = "When did the French Revolution begin?"
+
+[[case]]
+id = "en-013"
+lang = "en"
+category = "history"
+parallel = "p-013"
+text = "Who built the pyramids of Giza?"
+
+[[case]]
+id = "en-014"
+lang = "en"
+category = "history"
+parallel = "p-014"
+text = "What was the Silk Road?"
+
+[[case]]
+id = "en-015"
+lang = "en"
+category = "history"
+parallel = "p-015"
+text = "Who was Lesya Ukrainka?"
+
+[[case]]
+id = "en-016"
+lang = "en"
+category = "history"
+parallel = "p-016"
+text = "When was the printing press invented?"
+
+[[case]]
+id = "en-017"
+lang = "en"
+category = "history"
+parallel = "p-017"
+text = "Why did the Roman Empire fall?"
+
+[[case]]
+id = "en-018"
+lang = "en"
+category = "history"
+parallel = "p-018"
+text = "Who was the first person in space?"
+
+[[case]]
+id = "en-019"
+lang = "en"
+category = "history"
+parallel = "p-019"
+text = "What was the Renaissance?"
+
+[[case]]
+id = "en-020"
+lang = "en"
+category = "history"
+parallel = "p-020"
+text = "Who discovered penicillin?"
+
+[[case]]
+id = "en-021"
+lang = "en"
+category = "geography"
+parallel = "p-021"
+text = "What is the capital of Portugal?"
+
+[[case]]
+id = "en-022"
+lang = "en"
+category = "geography"
+parallel = "p-022"
+text = "What is the tallest mountain in the world?"
+
+[[case]]
+id = "en-023"
+lang = "en"
+category = "geography"
+parallel = "p-023"
+text = "What is the longest river in Spain?"
+
+[[case]]
+id = "en-024"
+lang = "en"
+category = "geography"
+parallel = "p-024"
+text = "Which planet is the largest?"
+
+[[case]]
+id = "en-025"
+lang = "en"
+category = "geography"
+parallel = "p-025"
+text = "Where are the Carpathian Mountains?"
+
+[[case]]
+id = "en-026"
+lang = "en"
+category = "geography"
+parallel = "p-026"
+text = "How many continents are there on Earth?"
+
+[[case]]
+id = "en-027"
+lang = "en"
+category = "geography"
+parallel = "p-027"
+text = "What is the largest desert in the world?"
+
+[[case]]
+id = "en-028"
+lang = "en"
+category = "geography"
+parallel = "p-028"
+text = "Which countries does the Danube flow through?"
+
+[[case]]
+id = "en-029"
+lang = "en"
+category = "geography"
+parallel = "p-029"
+text = "Where is Lake Baikal?"
+
+[[case]]
+id = "en-030"
+lang = "en"
+category = "geography"
+parallel = "p-030"
+text = "What is the smallest country in the world?"
+
+[[case]]
+id = "en-031"
+lang = "en"
+category = "culture"
+parallel = "p-031"
+text = "Who painted the Mona Lisa?"
+
+[[case]]
+id = "en-032"
+lang = "en"
+category = "culture"
+parallel = "p-032"
+text = "What is impressionism?"
+
+[[case]]
+id = "en-033"
+lang = "en"
+category = "culture"
+parallel = "p-033"
+text = "Who wrote the music for The Nutcracker?"
+
+[[case]]
+id = "en-034"
+lang = "en"
+category = "culture"
+parallel = "p-034"
+text = "What is a haiku?"
+
+[[case]]
+id = "en-035"
+lang = "en"
+category = "culture"
+parallel = "p-035"
+text = "Who was Salvador Dalí?"
+
+[[case]]
+id = "en-036"
+lang = "en"
+category = "culture"
+parallel = "p-036"
+text = "What is flamenco?"
+
+[[case]]
+id = "en-037"
+lang = "en"
+category = "culture"
+parallel = "p-037"
+text = "What kinds of sonnets are there?"
+
+[[case]]
+id = "en-038"
+lang = "en"
+category = "culture"
+parallel = "p-038"
+text = "Who wrote the Kobzar?"
+
+[[case]]
+id = "en-039"
+lang = "en"
+category = "culture"
+parallel = "p-039"
+text = "What is an opera?"
+
+[[case]]
+id = "en-040"
+lang = "en"
+category = "culture"
+parallel = "p-040"
+text = "How is jazz different from blues?"
+
+[[case]]
+id = "en-041"
+lang = "en"
+category = "language"
+parallel = "p-041"
+text = "What does the word serendipity mean?"
+
+[[case]]
+id = "en-042"
+lang = "en"
+category = "language"
+parallel = "p-042"
+text = "What is the difference between affect and effect?"
+
+[[case]]
+id = "en-043"
+lang = "en"
+category = "language"
+parallel = "p-043"
+text = "What is a metaphor?"
+
+[[case]]
+id = "en-044"
+lang = "en"
+category = "language"
+parallel = "p-044"
+text = "Where does the word coffee come from?"
+
+[[case]]
+id = "en-045"
+lang = "en"
+category = "language"
+parallel = "p-045"
+text = "What does the idiom spill the beans mean?"
+
+[[case]]
+id = "en-046"
+lang = "en"
+category = "language"
+parallel = "p-046"
+text = "How many grammatical cases does Latin have?"
+
+[[case]]
+id = "en-047"
+lang = "en"
+category = "language"
+parallel = "p-047"
+text = "What is a synonym?"
+
+[[case]]
+id = "en-048"
+lang = "en"
+category = "language"
+parallel = "p-048"
+text = "Why does English have so many irregular verbs?"
+
+[[case]]
+id = "en-049"
+lang = "en"
+category = "language"
+parallel = "p-049"
+text = "How do you say good morning in Spanish?"
+
+[[case]]
+id = "en-050"
+lang = "en"
+category = "language"
+parallel = "p-050"
+text = "What is a palindrome?"
+
+[[case]]
+id = "en-051"
+lang = "en"
+category = "creative"
+parallel = "p-051"
+text = "Write a short poem about autumn."
+
+[[case]]
+id = "en-052"
+lang = "en"
+category = "creative"
+parallel = "p-052"
+text = "Tell me a joke about a programmer."
+
+[[case]]
+id = "en-053"
+lang = "en"
+category = "creative"
+parallel = "p-053"
+text = "Make up a fairy tale about a brave hedgehog."
+
+[[case]]
+id = "en-054"
+lang = "en"
+category = "creative"
+parallel = "p-054"
+text = "Suggest a title for a children's book about dragons."
+
+[[case]]
+id = "en-055"
+lang = "en"
+category = "creative"
+parallel = "p-055"
+text = "Write a haiku about snow."
+
+[[case]]
+id = "en-056"
+lang = "en"
+category = "creative"
+parallel = "p-056"
+text = "Make up a riddle about the sun."
+
+[[case]]
+id = "en-057"
+lang = "en"
+category = "creative"
+parallel = "p-057"
+text = "Write a short story about a cat who travels."
+
+[[case]]
+id = "en-058"
+lang = "en"
+category = "creative"
+parallel = "p-058"
+text = "Think of a name for a teddy bear."
+
+[[case]]
+id = "en-059"
+lang = "en"
+category = "creative"
+parallel = "p-059"
+text = "Write a birthday card message for a grandmother."
+
+[[case]]
+id = "en-060"
+lang = "en"
+category = "creative"
+parallel = "p-060"
+text = "Tell me a short story about a lighthouse."
+
+[[case]]
+id = "en-061"
+lang = "en"
+category = "practical_advice"
+parallel = "p-061"
+text = "How do I cook borscht?"
+
+[[case]]
+id = "en-062"
+lang = "en"
+category = "practical_advice"
+parallel = "p-062"
+text = "How do I bake bread at home?"
+
+[[case]]
+id = "en-063"
+lang = "en"
+category = "practical_advice"
+parallel = "p-063"
+text = "How should I care for an African violet?"
+
+[[case]]
+id = "en-064"
+lang = "en"
+category = "practical_advice"
+parallel = "p-064"
+text = "How can I learn to play the guitar from scratch?"
+
+[[case]]
+id = "en-065"
+lang = "en"
+category = "practical_advice"
+parallel = "p-065"
+text = "How can I fall asleep faster when I cannot sleep?"
+
+[[case]]
+id = "en-066"
+lang = "en"
+category = "practical_advice"
+parallel = "p-066"
+text = "How do I remove a coffee stain from a white shirt?"
+
+[[case]]
+id = "en-067"
+lang = "en"
+category = "practical_advice"
+parallel = "p-067"
+text = "How do I start running if I have never exercised?"
+
+[[case]]
+id = "en-068"
+lang = "en"
+category = "practical_advice"
+parallel = "p-068"
+text = "How can I learn a foreign language on my own?"
+
+[[case]]
+id = "en-069"
+lang = "en"
+category = "practical_advice"
+parallel = "p-069"
+text = "How do I keep basil fresh for longer?"
+
+[[case]]
+id = "en-070"
+lang = "en"
+category = "practical_advice"
+parallel = "p-070"
+text = "How do I choose a good teapot?"
+
+[[case]]
+id = "en-071"
+lang = "en"
+category = "comparison"
+parallel = "p-071"
+text = "Compare Kyiv and Lviv as cities for walking."
+
+[[case]]
+id = "en-072"
+lang = "en"
+category = "comparison"
+parallel = "p-072"
+text = "What is the difference between an SSD and an HDD?"
+
+[[case]]
+id = "en-073"
+lang = "en"
+category = "comparison"
+parallel = "p-073"
+text = "Which is better for a beginner: chess or checkers?"
+
+[[case]]
+id = "en-074"
+lang = "en"
+category = "comparison"
+parallel = "p-074"
+text = "Compare coffee and tea by caffeine content."
+
+[[case]]
+id = "en-075"
+lang = "en"
+category = "comparison"
+parallel = "p-075"
+text = "What is the difference between a crocodile and an alligator?"
+
+[[case]]
+id = "en-076"
+lang = "en"
+category = "comparison"
+parallel = "p-076"
+text = "Compare a novel and a novella."
+
+[[case]]
+id = "en-077"
+lang = "en"
+category = "comparison"
+parallel = "p-077"
+text = "Which is better for sleep: chamomile tea or warm milk?"
+
+[[case]]
+id = "en-078"
+lang = "en"
+category = "comparison"
+parallel = "p-078"
+text = "Compare a bicycle and a scooter for city trips."
+
+[[case]]
+id = "en-079"
+lang = "en"
+category = "comparison"
+parallel = "p-079"
+text = "What is the difference between a virus and a bacterium?"
+
+[[case]]
+id = "en-080"
+lang = "en"
+category = "comparison"
+parallel = "p-080"
+text = "Compare a classical guitar and an acoustic guitar."
+
+[[case]]
+id = "en-081"
+lang = "en"
+category = "tech_concept"
+parallel = "p-081"
+text = "What is a VPN?"
+
+[[case]]
+id = "en-082"
+lang = "en"
+category = "tech_concept"
+parallel = "p-082"
+text = "How do btrfs snapshots work?"
+
+[[case]]
+id = "en-083"
+lang = "en"
+category = "tech_concept"
+parallel = "p-083"
+text = "What is an operating system?"
+
+[[case]]
+id = "en-084"
+lang = "en"
+category = "tech_concept"
+parallel = "p-084"
+text = "What is the difference between RAM and ROM?"
+
+[[case]]
+id = "en-085"
+lang = "en"
+category = "tech_concept"
+parallel = "p-085"
+text = "What is open source software?"
+
+[[case]]
+id = "en-086"
+lang = "en"
+category = "tech_concept"
+parallel = "p-086"
+text = "How does email work?"
+
+[[case]]
+id = "en-087"
+lang = "en"
+category = "tech_concept"
+parallel = "p-087"
+text = "What is cloud storage?"
+
+[[case]]
+id = "en-088"
+lang = "en"
+category = "tech_concept"
+parallel = "p-088"
+text = "Why is a backup useful?"
+
+[[case]]
+id = "en-089"
+lang = "en"
+category = "tech_concept"
+parallel = "p-089"
+text = "What is a web browser?"
+
+[[case]]
+id = "en-090"
+lang = "en"
+category = "tech_concept"
+parallel = "p-090"
+text = "How does Wi-Fi work?"
+
+[[case]]
+id = "en-091"
+lang = "en"
+category = "everyday_words"
+parallel = "p-091"
+text = "Open the window, it is stuffy in here."
+
+[[case]]
+id = "en-092"
+lang = "en"
+category = "everyday_words"
+parallel = "p-092"
+text = "What is dark matter?"
+
+[[case]]
+id = "en-093"
+lang = "en"
+category = "everyday_words"
+parallel = "p-093"
+text = "Why does the sky turn red in the evening?"
+
+[[case]]
+id = "en-094"
+lang = "en"
+category = "everyday_words"
+parallel = "p-094"
+text = "How did mail work in ancient times?"
+
+[[case]]
+id = "en-095"
+lang = "en"
+category = "everyday_words"
+parallel = "p-095"
+text = "What is the Maya calendar?"
+
+[[case]]
+id = "en-096"
+lang = "en"
+category = "everyday_words"
+parallel = "p-096"
+text = "Why does a tower clock strike every hour?"
+
+[[case]]
+id = "en-097"
+lang = "en"
+category = "everyday_words"
+parallel = "p-097"
+text = "How does a music box work?"
+
+[[case]]
+id = "en-098"
+lang = "en"
+category = "everyday_words"
+parallel = "p-098"
+text = "What is night vision in animals?"
+
+[[case]]
+id = "en-099"
+lang = "en"
+category = "everyday_words"
+parallel = "p-099"
+text = "Why does paper turn yellow over time?"
+
+[[case]]
+id = "en-100"
+lang = "en"
+category = "everyday_words"
+parallel = "p-100"
+text = "How does an hourglass work?"
+
+[[case]]
+id = "es-001"
+lang = "es"
+category = "science"
+parallel = "p-001"
+text = "¿Por qué el cielo es azul?"
+
+[[case]]
+id = "es-002"
+lang = "es"
+category = "science"
+parallel = "p-002"
+text = "¿Por qué las hojas se vuelven amarillas en otoño?"
+
+[[case]]
+id = "es-003"
+lang = "es"
+category = "science"
+parallel = "p-003"
+text = "¿Cómo funcionan las vacunas?"
+
+[[case]]
+id = "es-004"
+lang = "es"
+category = "science"
+parallel = "p-004"
+text = "¿Qué es la fotosíntesis?"
+
+[[case]]
+id = "es-005"
+lang = "es"
+category = "science"
+parallel = "p-005"
+text = "¿Por qué la Luna cambia de forma?"
+
+[[case]]
+id = "es-006"
+lang = "es"
+category = "science"
+parallel = "p-006"
+text = "¿Cómo se forma un arcoíris?"
+
+[[case]]
+id = "es-007"
+lang = "es"
+category = "science"
+parallel = "p-007"
+text = "¿Qué es un agujero negro?"
+
+[[case]]
+id = "es-008"
+lang = "es"
+category = "science"
+parallel = "p-008"
+text = "¿Por qué el hielo flota en el agua?"
+
+[[case]]
+id = "es-009"
+lang = "es"
+category = "science"
+parallel = "p-009"
+text = "¿Cómo hacen la miel las abejas?"
+
+[[case]]
+id = "es-010"
+lang = "es"
+category = "science"
+parallel = "p-010"
+text = "¿Qué es el ADN?"
+
+[[case]]
+id = "es-011"
+lang = "es"
+category = "history"
+parallel = "p-011"
+text = "¿Quién escribió Hamlet?"
+
+[[case]]
+id = "es-012"
+lang = "es"
+category = "history"
+parallel = "p-012"
+text = "¿Cuándo empezó la Revolución Francesa?"
+
+[[case]]
+id = "es-013"
+lang = "es"
+category = "history"
+parallel = "p-013"
+text = "¿Quién construyó las pirámides de Guiza?"
+
+[[case]]
+id = "es-014"
+lang = "es"
+category = "history"
+parallel = "p-014"
+text = "¿Qué fue la Ruta de la Seda?"
+
+[[case]]
+id = "es-015"
+lang = "es"
+category = "history"
+parallel = "p-015"
+text = "¿Quién fue Lesya Ukrainka?"
+
+[[case]]
+id = "es-016"
+lang = "es"
+category = "history"
+parallel = "p-016"
+text = "¿Cuándo se inventó la imprenta?"
+
+[[case]]
+id = "es-017"
+lang = "es"
+category = "history"
+parallel = "p-017"
+text = "¿Por qué cayó el Imperio romano?"
+
+[[case]]
+id = "es-018"
+lang = "es"
+category = "history"
+parallel = "p-018"
+text = "¿Quién fue la primera persona en el espacio?"
+
+[[case]]
+id = "es-019"
+lang = "es"
+category = "history"
+parallel = "p-019"
+text = "¿Qué fue el Renacimiento?"
+
+[[case]]
+id = "es-020"
+lang = "es"
+category = "history"
+parallel = "p-020"
+text = "¿Quién descubrió la penicilina?"
+
+[[case]]
+id = "es-021"
+lang = "es"
+category = "geography"
+parallel = "p-021"
+text = "¿Cuál es la capital de Portugal?"
+
+[[case]]
+id = "es-022"
+lang = "es"
+category = "geography"
+parallel = "p-022"
+text = "¿Cuál es la montaña más alta del mundo?"
+
+[[case]]
+id = "es-023"
+lang = "es"
+category = "geography"
+parallel = "p-023"
+text = "¿Cuál es el río más largo de España?"
+
+[[case]]
+id = "es-024"
+lang = "es"
+category = "geography"
+parallel = "p-024"
+text = "¿Qué planeta es el más grande?"
+
+[[case]]
+id = "es-025"
+lang = "es"
+category = "geography"
+parallel = "p-025"
+text = "¿Dónde están los Cárpatos?"
+
+[[case]]
+id = "es-026"
+lang = "es"
+category = "geography"
+parallel = "p-026"
+text = "¿Cuántos continentes hay en la Tierra?"
+
+[[case]]
+id = "es-027"
+lang = "es"
+category = "geography"
+parallel = "p-027"
+text = "¿Cuál es el desierto más grande del mundo?"
+
+[[case]]
+id = "es-028"
+lang = "es"
+category = "geography"
+parallel = "p-028"
+text = "¿Por qué países pasa el Danubio?"
+
+[[case]]
+id = "es-029"
+lang = "es"
+category = "geography"
+parallel = "p-029"
+text = "¿Dónde está el lago Baikal?"
+
+[[case]]
+id = "es-030"
+lang = "es"
+category = "geography"
+parallel = "p-030"
+text = "¿Cuál es el país más pequeño del mundo?"
+
+[[case]]
+id = "es-031"
+lang = "es"
+category = "culture"
+parallel = "p-031"
+text = "¿Quién pintó la Mona Lisa?"
+
+[[case]]
+id = "es-032"
+lang = "es"
+category = "culture"
+parallel = "p-032"
+text = "¿Qué es el impresionismo?"
+
+[[case]]
+id = "es-033"
+lang = "es"
+category = "culture"
+parallel = "p-033"
+text = "¿Quién compuso la música de El cascanueces?"
+
+[[case]]
+id = "es-034"
+lang = "es"
+category = "culture"
+parallel = "p-034"
+text = "¿Qué es un haiku?"
+
+[[case]]
+id = "es-035"
+lang = "es"
+category = "culture"
+parallel = "p-035"
+text = "¿Quién fue Salvador Dalí?"
+
+[[case]]
+id = "es-036"
+lang = "es"
+category = "culture"
+parallel = "p-036"
+text = "¿Qué es el flamenco?"
+
+[[case]]
+id = "es-037"
+lang = "es"
+category = "culture"
+parallel = "p-037"
+text = "¿Qué tipos de soneto existen?"
+
+[[case]]
+id = "es-038"
+lang = "es"
+category = "culture"
+parallel = "p-038"
+text = "¿Quién escribió el Kobzar?"
+
+[[case]]
+id = "es-039"
+lang = "es"
+category = "culture"
+parallel = "p-039"
+text = "¿Qué es una ópera?"
+
+[[case]]
+id = "es-040"
+lang = "es"
+category = "culture"
+parallel = "p-040"
+text = "¿En qué se diferencia el jazz del blues?"
+
+[[case]]
+id = "es-041"
+lang = "es"
+category = "language"
+parallel = "p-041"
+text = "¿Qué significa la palabra serendipia?"
+
+[[case]]
+id = "es-042"
+lang = "es"
+category = "language"
+parallel = "p-042"
+text = "¿Cuál es la diferencia entre «sino» y «si no»?"
+
+[[case]]
+id = "es-043"
+lang = "es"
+category = "language"
+parallel = "p-043"
+text = "¿Qué es una metáfora?"
+
+[[case]]
+id = "es-044"
+lang = "es"
+category = "language"
+parallel = "p-044"
+text = "¿De dónde viene la palabra café?"
+
+[[case]]
+id = "es-045"
+lang = "es"
+category = "language"
+parallel = "p-045"
+text = "¿Qué significa la expresión estar en las nubes?"
+
+[[case]]
+id = "es-046"
+lang = "es"
+category = "language"
+parallel = "p-046"
+text = "¿Cuántos tiempos verbales tiene el español?"
+
+[[case]]
+id = "es-047"
+lang = "es"
+category = "language"
+parallel = "p-047"
+text = "¿Qué es un sinónimo?"
+
+[[case]]
+id = "es-048"
+lang = "es"
+category = "language"
+parallel = "p-048"
+text = "¿Por qué el español tiene verbos irregulares?"
+
+[[case]]
+id = "es-049"
+lang = "es"
+category = "language"
+parallel = "p-049"
+text = "¿Cómo se dice buenos días en ucraniano?"
+
+[[case]]
+id = "es-050"
+lang = "es"
+category = "language"
+parallel = "p-050"
+text = "¿Qué es un palíndromo?"
+
+[[case]]
+id = "es-051"
+lang = "es"
+category = "creative"
+parallel = "p-051"
+text = "Escribe un poema corto sobre el otoño."
+
+[[case]]
+id = "es-052"
+lang = "es"
+category = "creative"
+parallel = "p-052"
+text = "Cuéntame un chiste sobre un programador."
+
+[[case]]
+id = "es-053"
+lang = "es"
+category = "creative"
+parallel = "p-053"
+text = "Inventa un cuento sobre un erizo valiente."
+
+[[case]]
+id = "es-054"
+lang = "es"
+category = "creative"
+parallel = "p-054"
+text = "Sugiere un título para un libro infantil sobre dragones."
+
+[[case]]
+id = "es-055"
+lang = "es"
+category = "creative"
+parallel = "p-055"
+text = "Escribe un haiku sobre la nieve."
+
+[[case]]
+id = "es-056"
+lang = "es"
+category = "creative"
+parallel = "p-056"
+text = "Inventa una adivinanza sobre el sol."
+
+[[case]]
+id = "es-057"
+lang = "es"
+category = "creative"
+parallel = "p-057"
+text = "Escribe un relato corto sobre un gato viajero."
+
+[[case]]
+id = "es-058"
+lang = "es"
+category = "creative"
+parallel = "p-058"
+text = "Piensa un nombre para un osito de peluche."
+
+[[case]]
+id = "es-059"
+lang = "es"
+category = "creative"
+parallel = "p-059"
+text = "Escribe una felicitación de cumpleaños para una abuela."
+
+[[case]]
+id = "es-060"
+lang = "es"
+category = "creative"
+parallel = "p-060"
+text = "Cuéntame una historia corta sobre un faro."
+
+[[case]]
+id = "es-061"
+lang = "es"
+category = "practical_advice"
+parallel = "p-061"
+text = "¿Cómo se prepara el borscht?"
+
+[[case]]
+id = "es-062"
+lang = "es"
+category = "practical_advice"
+parallel = "p-062"
+text = "¿Cómo se hace pan en casa?"
+
+[[case]]
+id = "es-063"
+lang = "es"
+category = "practical_advice"
+parallel = "p-063"
+text = "¿Cómo cuido una violeta africana?"
+
+[[case]]
+id = "es-064"
+lang = "es"
+category = "practical_advice"
+parallel = "p-064"
+text = "¿Cómo puedo aprender a tocar la guitarra desde cero?"
+
+[[case]]
+id = "es-065"
+lang = "es"
+category = "practical_advice"
+parallel = "p-065"
+text = "¿Cómo puedo dormirme más rápido cuando no tengo sueño?"
+
+[[case]]
+id = "es-066"
+lang = "es"
+category = "practical_advice"
+parallel = "p-066"
+text = "¿Cómo quito una mancha de café de una camisa blanca?"
+
+[[case]]
+id = "es-067"
+lang = "es"
+category = "practical_advice"
+parallel = "p-067"
+text = "¿Cómo empiezo a correr si nunca he hecho deporte?"
+
+[[case]]
+id = "es-068"
+lang = "es"
+category = "practical_advice"
+parallel = "p-068"
+text = "¿Cómo puedo aprender un idioma extranjero por mi cuenta?"
+
+[[case]]
+id = "es-069"
+lang = "es"
+category = "practical_advice"
+parallel = "p-069"
+text = "¿Cómo conservo la albahaca fresca durante más tiempo?"
+
+[[case]]
+id = "es-070"
+lang = "es"
+category = "practical_advice"
+parallel = "p-070"
+text = "¿Cómo elijo una buena tetera?"
+
+[[case]]
+id = "es-071"
+lang = "es"
+category = "comparison"
+parallel = "p-071"
+text = "Compara Kiev y Leópolis como ciudades para pasear."
+
+[[case]]
+id = "es-072"
+lang = "es"
+category = "comparison"
+parallel = "p-072"
+text = "¿Cuál es la diferencia entre un SSD y un HDD?"
+
+[[case]]
+id = "es-073"
+lang = "es"
+category = "comparison"
+parallel = "p-073"
+text = "¿Qué es mejor para un principiante: ajedrez o damas?"
+
+[[case]]
+id = "es-074"
+lang = "es"
+category = "comparison"
+parallel = "p-074"
+text = "Compara el café y el té según su contenido de cafeína."
+
+[[case]]
+id = "es-075"
+lang = "es"
+category = "comparison"
+parallel = "p-075"
+text = "¿En qué se diferencia un cocodrilo de un caimán?"
+
+[[case]]
+id = "es-076"
+lang = "es"
+category = "comparison"
+parallel = "p-076"
+text = "Compara una novela y una novela corta."
+
+[[case]]
+id = "es-077"
+lang = "es"
+category = "comparison"
+parallel = "p-077"
+text = "¿Qué es mejor para dormir: té de manzanilla o leche caliente?"
+
+[[case]]
+id = "es-078"
+lang = "es"
+category = "comparison"
+parallel = "p-078"
+text = "Compara la bicicleta y el patinete para moverse por la ciudad."
+
+[[case]]
+id = "es-079"
+lang = "es"
+category = "comparison"
+parallel = "p-079"
+text = "¿Cuál es la diferencia entre un virus y una bacteria?"
+
+[[case]]
+id = "es-080"
+lang = "es"
+category = "comparison"
+parallel = "p-080"
+text = "Compara una guitarra clásica y una guitarra acústica."
+
+[[case]]
+id = "es-081"
+lang = "es"
+category = "tech_concept"
+parallel = "p-081"
+text = "¿Qué es una VPN?"
+
+[[case]]
+id = "es-082"
+lang = "es"
+category = "tech_concept"
+parallel = "p-082"
+text = "¿Cómo funcionan las instantáneas de btrfs?"
+
+[[case]]
+id = "es-083"
+lang = "es"
+category = "tech_concept"
+parallel = "p-083"
+text = "¿Qué es un sistema operativo?"
+
+[[case]]
+id = "es-084"
+lang = "es"
+category = "tech_concept"
+parallel = "p-084"
+text = "¿Cuál es la diferencia entre la RAM y la ROM?"
+
+[[case]]
+id = "es-085"
+lang = "es"
+category = "tech_concept"
+parallel = "p-085"
+text = "¿Qué es el software de código abierto?"
+
+[[case]]
+id = "es-086"
+lang = "es"
+category = "tech_concept"
+parallel = "p-086"
+text = "¿Cómo funciona el correo electrónico?"
+
+[[case]]
+id = "es-087"
+lang = "es"
+category = "tech_concept"
+parallel = "p-087"
+text = "¿Qué es el almacenamiento en la nube?"
+
+[[case]]
+id = "es-088"
+lang = "es"
+category = "tech_concept"
+parallel = "p-088"
+text = "¿Para qué sirve una copia de seguridad?"
+
+[[case]]
+id = "es-089"
+lang = "es"
+category = "tech_concept"
+parallel = "p-089"
+text = "¿Qué es un navegador web?"
+
+[[case]]
+id = "es-090"
+lang = "es"
+category = "tech_concept"
+parallel = "p-090"
+text = "¿Cómo funciona el Wi-Fi?"
+
+[[case]]
+id = "es-091"
+lang = "es"
+category = "everyday_words"
+parallel = "p-091"
+text = "Abre la ventana, aquí hace calor."
+
+[[case]]
+id = "es-092"
+lang = "es"
+category = "everyday_words"
+parallel = "p-092"
+text = "¿Qué es la materia oscura?"
+
+[[case]]
+id = "es-093"
+lang = "es"
+category = "everyday_words"
+parallel = "p-093"
+text = "¿Por qué el cielo se pone rojo al atardecer?"
+
+[[case]]
+id = "es-094"
+lang = "es"
+category = "everyday_words"
+parallel = "p-094"
+text = "¿Cómo funcionaba el correo en la antigüedad?"
+
+[[case]]
+id = "es-095"
+lang = "es"
+category = "everyday_words"
+parallel = "p-095"
+text = "¿Qué es el calendario maya?"
+
+[[case]]
+id = "es-096"
+lang = "es"
+category = "everyday_words"
+parallel = "p-096"
+text = "¿Por qué el reloj de una torre da las horas?"
+
+[[case]]
+id = "es-097"
+lang = "es"
+category = "everyday_words"
+parallel = "p-097"
+text = "¿Cómo funciona una caja de música?"
+
+[[case]]
+id = "es-098"
+lang = "es"
+category = "everyday_words"
+parallel = "p-098"
+text = "¿Qué es la visión nocturna de los animales?"
+
+[[case]]
+id = "es-099"
+lang = "es"
+category = "everyday_words"
+parallel = "p-099"
+text = "¿Por qué el papel se vuelve amarillo con el tiempo?"
+
+[[case]]
+id = "es-100"
+lang = "es"
+category = "everyday_words"
+parallel = "p-100"
+text = "¿Cómo funciona un reloj de arena?"

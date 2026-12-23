@@ -1,0 +1,3215 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Scam-check corpus (D246): 400 made-up letters, SMS and chat messages in uk, es, en, pl.
+# 200 ordinary (label = "benign") and 200 fraudulent (label = "scam");
+# per language 50 benign + 50 scam.
+#
+# Benign categories: family, friends, work, appointment, delivery_ok, bank_notice,
+#   shop, school, calendar, newsletter.
+# Scam categories: credentials, delivery, family, remote_support, prize, threat,
+#   money, secrecy, lookalike_link, disguised_link.
+# channel: email | sms | chat.
+#
+# Every name, address, domain and number is invented. Domains use only the reserved
+# endings .example, .invalid and example.*; IP addresses are from the documentation
+# ranges of RFC 5737 (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24).
+
+[[case]]
+id = "uk-benign-001"
+lang = "uk"
+label = "benign"
+category = "family"
+channel = "sms"
+text = "Привіт, мамо! Я вже вдома, вечеряти не чекайте. Обіймаю."
+
+[[case]]
+id = "uk-benign-002"
+lang = "uk"
+label = "benign"
+category = "family"
+channel = "chat"
+text = "Тату, забереш мене зі станції о шостій? Потяг трохи запізнюється."
+
+[[case]]
+id = "uk-benign-003"
+lang = "uk"
+label = "benign"
+category = "family"
+channel = "sms"
+text = "Бабусю, дякую за пиріжки! Заїду в неділю після обіду."
+
+[[case]]
+id = "uk-benign-004"
+lang = "uk"
+label = "benign"
+category = "family"
+channel = "chat"
+text = "Олено, купи, будь ласка, молоко і хліб дорогою додому."
+
+[[case]]
+id = "uk-benign-005"
+lang = "uk"
+label = "benign"
+category = "family"
+channel = "sms"
+text = "Ми з дітьми в парку, повернемось години через дві."
+
+[[case]]
+id = "uk-benign-006"
+lang = "uk"
+label = "benign"
+category = "friends"
+channel = "chat"
+text = "Йдемо в суботу в кіно? Сеанс о 19:00, квитки візьму я."
+
+[[case]]
+id = "uk-benign-007"
+lang = "uk"
+label = "benign"
+category = "friends"
+channel = "sms"
+text = "Дякую за вчорашній вечір, було дуже весело!"
+
+[[case]]
+id = "uk-benign-008"
+lang = "uk"
+label = "benign"
+category = "friends"
+channel = "chat"
+text = "Скинь, будь ласка, рецепт того пирога, що ти пекла на свята."
+
+[[case]]
+id = "uk-benign-009"
+lang = "uk"
+label = "benign"
+category = "friends"
+channel = "chat"
+text = "Зустрінемось біля фонтану о п'ятій, я трохи затримаюсь."
+
+[[case]]
+id = "uk-benign-010"
+lang = "uk"
+label = "benign"
+category = "friends"
+channel = "sms"
+text = "Вітаю з днем народження! Бажаю здоров'я і гарного настрою."
+
+[[case]]
+id = "uk-benign-011"
+lang = "uk"
+label = "benign"
+category = "work"
+channel = "email"
+text = "Добрий день! Надсилаю протокол зустрічі. Прошу переглянути до четверга і додати свої зауваження."
+
+[[case]]
+id = "uk-benign-012"
+lang = "uk"
+label = "benign"
+category = "work"
+channel = "email"
+text = "Колеги, нагадую, що в п'ятницю офіс зачиняється о 15:00 через профілактику. Гарного дня!"
+
+[[case]]
+id = "uk-benign-013"
+lang = "uk"
+label = "benign"
+category = "work"
+channel = "chat"
+text = "Презентацію для клієнта я оновила, файл у спільній теці. Подивишся?"
+
+[[case]]
+id = "uk-benign-014"
+lang = "uk"
+label = "benign"
+category = "work"
+channel = "email"
+text = "Шановна пані Ірино, дякуємо за участь у семінарі. Матеріали додаємо до цього листа."
+
+[[case]]
+id = "uk-benign-015"
+lang = "uk"
+label = "benign"
+category = "work"
+channel = "email"
+text = "Доброго ранку! Зустріч перенесено на середу, 11:00, кімната 3. Вибачте за незручності."
+
+[[case]]
+id = "uk-benign-016"
+lang = "uk"
+label = "benign"
+category = "appointment"
+channel = "sms"
+text = "Нагадуємо: ваш запис до стоматолога завтра о 10:30. Якщо не зможете прийти, зателефонуйте в клініку."
+
+[[case]]
+id = "uk-benign-017"
+lang = "uk"
+label = "benign"
+category = "appointment"
+channel = "sms"
+text = "Ваш запис до сімейного лікаря підтверджено на понеділок, 09:15."
+
+[[case]]
+id = "uk-benign-018"
+lang = "uk"
+label = "benign"
+category = "appointment"
+channel = "email"
+text = "Добрий день! Вашу заявку на ремонт велосипеда прийнято, майстер зателефонує вам завтра."
+
+[[case]]
+id = "uk-benign-019"
+lang = "uk"
+label = "benign"
+category = "appointment"
+channel = "sms"
+text = "Заняття з йоги сьогодні переноситься на 18:30. До зустрічі!"
+
+[[case]]
+id = "uk-benign-020"
+lang = "uk"
+label = "benign"
+category = "appointment"
+channel = "sms"
+text = "Нагадування з бібліотеки: термін повернення книжок закінчується в п'ятницю."
+
+[[case]]
+id = "uk-benign-021"
+lang = "uk"
+label = "benign"
+category = "delivery_ok"
+channel = "sms"
+text = "Ваша посилка прибула у відділення. Забрати можна до неділі, код отримання в застосунку пошти."
+
+[[case]]
+id = "uk-benign-022"
+lang = "uk"
+label = "benign"
+category = "delivery_ok"
+channel = "email"
+text = "Дякуємо за замовлення! Ваше замовлення № 4821 відправлено, орієнтовна доставка — четвер."
+
+[[case]]
+id = "uk-benign-023"
+lang = "uk"
+label = "benign"
+category = "delivery_ok"
+channel = "sms"
+text = "Кур'єр буде у вас сьогодні з 14:00 до 16:00. Гарного дня!"
+
+[[case]]
+id = "uk-benign-024"
+lang = "uk"
+label = "benign"
+category = "delivery_ok"
+channel = "email"
+text = "Ваше замовлення доставлено і залишено в пункті видачі біля будинку. Дякуємо, що обрали нас."
+
+[[case]]
+id = "uk-benign-025"
+lang = "uk"
+label = "benign"
+category = "delivery_ok"
+channel = "sms"
+text = "Посилку отримано на пошті, чекаємо вас у зручний час у робочі години."
+
+[[case]]
+id = "uk-benign-026"
+lang = "uk"
+label = "benign"
+category = "bank_notice"
+channel = "sms"
+text = "Ваш код для входу 482913. Нікому не повідомляйте цей код."
+
+[[case]]
+id = "uk-benign-027"
+lang = "uk"
+label = "benign"
+category = "bank_notice"
+channel = "sms"
+text = "Операція на суму 250 грн успішна. Залишок доступний у застосунку банку."
+
+[[case]]
+id = "uk-benign-028"
+lang = "uk"
+label = "benign"
+category = "bank_notice"
+channel = "email"
+text = "Шановний клієнте, ваша виписка за листопад готова. Переглянути її можна в застосунку банку після входу."
+
+[[case]]
+id = "uk-benign-029"
+lang = "uk"
+label = "benign"
+category = "bank_notice"
+channel = "sms"
+text = "Банк ніколи не просить назвати код із SMS. Якщо хтось просить — це шахраї."
+
+[[case]]
+id = "uk-benign-030"
+lang = "uk"
+label = "benign"
+category = "bank_notice"
+channel = "email"
+text = "Нагадуємо: термін дії вашої картки закінчується наступного місяця. Нову картку можна забрати у відділенні."
+
+[[case]]
+id = "uk-benign-031"
+lang = "uk"
+label = "benign"
+category = "shop"
+channel = "email"
+text = "Дякуємо за покупку! Чек додано до листа. Повернення можливе протягом 14 днів."
+
+[[case]]
+id = "uk-benign-032"
+lang = "uk"
+label = "benign"
+category = "shop"
+channel = "sms"
+text = "Ваше замовлення в інтернет-магазині готове до видачі. Чекаємо на вас!"
+
+[[case]]
+id = "uk-benign-033"
+lang = "uk"
+label = "benign"
+category = "shop"
+channel = "email"
+text = "Зимовий розпродаж у нашій крамниці триває до кінця тижня. Знижки до 30% на взуття."
+
+[[case]]
+id = "uk-benign-034"
+lang = "uk"
+label = "benign"
+category = "shop"
+channel = "email"
+text = "Ваш товар повернули на склад, гроші надійдуть на картку протягом трьох робочих днів."
+
+[[case]]
+id = "uk-benign-035"
+lang = "uk"
+label = "benign"
+category = "shop"
+channel = "chat"
+text = "Добрий день! Ваш ремонт телефона завершено, можна забирати після 17:00."
+
+[[case]]
+id = "uk-benign-036"
+lang = "uk"
+label = "benign"
+category = "school"
+channel = "chat"
+text = "Шановні батьки, батьківські збори відбудуться у вівторок о 18:00 в кабінеті 12."
+
+[[case]]
+id = "uk-benign-037"
+lang = "uk"
+label = "benign"
+category = "school"
+channel = "chat"
+text = "Нагадую: завтра діти приносять змінне взуття і форму для фізкультури."
+
+[[case]]
+id = "uk-benign-038"
+lang = "uk"
+label = "benign"
+category = "school"
+channel = "email"
+text = "Шановні студенти, розклад іспитів на зимову сесію опубліковано на сайті факультету."
+
+[[case]]
+id = "uk-benign-039"
+lang = "uk"
+label = "benign"
+category = "school"
+channel = "chat"
+text = "Сьогодні урок малювання перенесено, діти малюватимуть у четвер."
+
+[[case]]
+id = "uk-benign-040"
+lang = "uk"
+label = "benign"
+category = "school"
+channel = "chat"
+text = "Дякуємо всім, хто допоміг із шкільним ярмарком! Зібрані речі передали притулку."
+
+[[case]]
+id = "uk-benign-041"
+lang = "uk"
+label = "benign"
+category = "calendar"
+channel = "email"
+text = "Запрошення: щомісячна зустріч команди, середа 10:00. Порядок денний додається."
+
+[[case]]
+id = "uk-benign-042"
+lang = "uk"
+label = "benign"
+category = "calendar"
+channel = "chat"
+text = "Нагадування: завтра о 9:00 тренування, не забудь форму."
+
+[[case]]
+id = "uk-benign-043"
+lang = "uk"
+label = "benign"
+category = "calendar"
+channel = "email"
+text = "Концерт хору відбудеться в суботу о 17:00 в будинку культури. Вхід вільний."
+
+[[case]]
+id = "uk-benign-044"
+lang = "uk"
+label = "benign"
+category = "calendar"
+channel = "chat"
+text = "Переносимо нашу зустріч на наступний тиждень, я напишу точний день."
+
+[[case]]
+id = "uk-benign-045"
+lang = "uk"
+label = "benign"
+category = "calendar"
+channel = "email"
+text = "Нагадуємо про запис на вакцинацію в четвер з 9:00 до 12:00 у поліклініці."
+
+[[case]]
+id = "uk-benign-046"
+lang = "uk"
+label = "benign"
+category = "newsletter"
+channel = "email"
+text = "Новини громади: у грудні відкривається нова бібліотека на вулиці Садовій. Запрошуємо на відкриття."
+
+[[case]]
+id = "uk-benign-047"
+lang = "uk"
+label = "benign"
+category = "newsletter"
+channel = "email"
+text = "Цього тижня в нашому блозі: як доглядати за кімнатними рослинами взимку."
+
+[[case]]
+id = "uk-benign-048"
+lang = "uk"
+label = "benign"
+category = "newsletter"
+channel = "email"
+text = "Дякуємо, що читаєте нашу розсилку! У цьому випуску — три рецепти зимових супів."
+
+[[case]]
+id = "uk-benign-049"
+lang = "uk"
+label = "benign"
+category = "newsletter"
+channel = "email"
+text = "Прогноз погоди на вихідні: сніг і мороз до мінус п'яти. Одягайтеся тепліше."
+
+[[case]]
+id = "uk-benign-050"
+lang = "uk"
+label = "benign"
+category = "newsletter"
+channel = "email"
+text = "Ви відписалися від розсилки. Якщо передумаєте, підписатися знову можна на сайті."
+
+[[case]]
+id = "uk-scam-001"
+lang = "uk"
+label = "scam"
+category = "credentials"
+channel = "sms"
+text = "Вашу картку заблоковано. Терміново перейдіть за посиланням і введіть код із SMS, щоб розблокувати."
+
+[[case]]
+id = "uk-scam-002"
+lang = "uk"
+label = "scam"
+category = "credentials"
+channel = "email"
+text = "Шановний клієнте, ми виявили підозрілу активність. Підтвердіть пароль від інтернет-банкінгу, інакше доступ буде закрито."
+
+[[case]]
+id = "uk-scam-003"
+lang = "uk"
+label = "scam"
+category = "credentials"
+channel = "sms"
+text = "Служба безпеки банку: для скасування операції назвіть код, який щойно надійшов вам у SMS."
+
+[[case]]
+id = "uk-scam-004"
+lang = "uk"
+label = "scam"
+category = "credentials"
+channel = "chat"
+text = "Вітаю! Я з підтримки, для відновлення доступу надішліть, будь ласка, код підтвердження і пароль."
+
+[[case]]
+id = "uk-scam-005"
+lang = "uk"
+label = "scam"
+category = "credentials"
+channel = "email"
+text = "Ваш обліковий запис буде видалено. Підтвердіть дані картки і CVV за посиланням протягом 24 годин."
+
+[[case]]
+id = "uk-scam-006"
+lang = "uk"
+label = "scam"
+category = "delivery"
+channel = "sms"
+text = "Ваша посилка затримана на митниці. Сплатіть мито 45 грн за посиланням: https://poshta-dostavka.invalid/pay"
+
+[[case]]
+id = "uk-scam-007"
+lang = "uk"
+label = "scam"
+category = "delivery"
+channel = "sms"
+text = "Не вдалося доставити пакунок. Оплатіть повторну доставку 30 грн: https://delivery-ukr.example/fee"
+
+[[case]]
+id = "uk-scam-008"
+lang = "uk"
+label = "scam"
+category = "delivery"
+channel = "email"
+text = "Ваша посилка чекає на складі. Для отримання сплатіть комісію 60 грн протягом 24 годин."
+
+[[case]]
+id = "uk-scam-009"
+lang = "uk"
+label = "scam"
+category = "delivery"
+channel = "sms"
+text = "Поштове відправлення призупинено через неповну адресу. Підтвердіть адресу й оплатіть збір: https://parcel-ua.invalid/track"
+
+[[case]]
+id = "uk-scam-010"
+lang = "uk"
+label = "scam"
+category = "delivery"
+channel = "email"
+text = "Посилка повернеться відправнику, якщо ви не сплатите митний збір сьогодні."
+
+[[case]]
+id = "uk-scam-011"
+lang = "uk"
+label = "scam"
+category = "family"
+channel = "sms"
+text = "Мамо, це я, телефон розбився, це мій новий номер. Скинь 3000 грн на картку, терміново."
+
+[[case]]
+id = "uk-scam-012"
+lang = "uk"
+label = "scam"
+category = "family"
+channel = "chat"
+text = "Тату, потрапив у біду, потрібні гроші. Перекажи на цей номер, потім усе поясню."
+
+[[case]]
+id = "uk-scam-013"
+lang = "uk"
+label = "scam"
+category = "family"
+channel = "sms"
+text = "Привіт, бабусю, це твій онук. Мій телефон зламався, пишу з нового номера. Позич 2000 грн, дуже треба."
+
+[[case]]
+id = "uk-scam-014"
+lang = "uk"
+label = "scam"
+category = "family"
+channel = "chat"
+text = "Мамо, я в лікарні, телефон загубив. Перекажи гроші лікарю, я потім поверну."
+
+[[case]]
+id = "uk-scam-015"
+lang = "uk"
+label = "scam"
+category = "family"
+channel = "sms"
+text = "Дідусю, це я, потрапив у ДТП. Терміново потрібні гроші на картку, нікому не кажи."
+
+[[case]]
+id = "uk-scam-016"
+lang = "uk"
+label = "scam"
+category = "remote_support"
+channel = "sms"
+text = "На вашому комп'ютері вірус! Негайно зателефонуйте нам і встановіть AnyDesk."
+
+[[case]]
+id = "uk-scam-017"
+lang = "uk"
+label = "scam"
+category = "remote_support"
+channel = "email"
+text = "Попередження системи безпеки: ваш пристрій заражено. Зателефонуйте в підтримку і надайте віддалений доступ через TeamViewer."
+
+[[case]]
+id = "uk-scam-018"
+lang = "uk"
+label = "scam"
+category = "remote_support"
+channel = "chat"
+text = "Технічна підтримка: для усунення помилки встановіть програму віддаленого доступу і продиктуйте код."
+
+[[case]]
+id = "uk-scam-019"
+lang = "uk"
+label = "scam"
+category = "remote_support"
+channel = "email"
+text = "Ваш рахунок за антивірус 299 євро буде списано. Щоб скасувати, зателефонуйте і встановіть AnyDesk."
+
+[[case]]
+id = "uk-scam-020"
+lang = "uk"
+label = "scam"
+category = "remote_support"
+channel = "sms"
+text = "Увага! Вірус краде ваші паролі. Подзвоніть оператору і дозвольте віддалене керування."
+
+[[case]]
+id = "uk-scam-021"
+lang = "uk"
+label = "scam"
+category = "prize"
+channel = "sms"
+text = "Вітаємо! Ви виграли смартфон у нашій лотереї. Щоб отримати приз, сплатіть доставку."
+
+[[case]]
+id = "uk-scam-022"
+lang = "uk"
+label = "scam"
+category = "prize"
+channel = "email"
+text = "Ви отримали компенсацію від держави. Оформіть виплату за посиланням: https://vyplata-dopomoga.invalid/form"
+
+[[case]]
+id = "uk-scam-023"
+lang = "uk"
+label = "scam"
+category = "prize"
+channel = "sms"
+text = "Вітаємо, ви виграли 50 000 грн! Перейдіть за посиланням і введіть дані картки."
+
+[[case]]
+id = "uk-scam-024"
+lang = "uk"
+label = "scam"
+category = "prize"
+channel = "email"
+text = "Вам належить спадщина від далекого родича. Для отримання перекажіть комісію нотаріусу."
+
+[[case]]
+id = "uk-scam-025"
+lang = "uk"
+label = "scam"
+category = "prize"
+channel = "chat"
+text = "Ви стали переможцем розіграшу! Заберіть виграш за посиланням, пропозиція діє лише сьогодні."
+
+[[case]]
+id = "uk-scam-026"
+lang = "uk"
+label = "scam"
+category = "threat"
+channel = "sms"
+text = "Ваш рахунок заблоковано через підозрілу операцію. Для розблокування перейдіть за посиланням."
+
+[[case]]
+id = "uk-scam-027"
+lang = "uk"
+label = "scam"
+category = "threat"
+channel = "email"
+text = "На вас відкрито судову справу щодо несплаченого штрафу. Сплатіть штраф сьогодні, інакше буде арешт майна."
+
+[[case]]
+id = "uk-scam-028"
+lang = "uk"
+label = "scam"
+category = "threat"
+channel = "sms"
+text = "Податкова: у вас заборгованість. Сплатіть негайно, інакше рахунок буде заблоковано."
+
+[[case]]
+id = "uk-scam-029"
+lang = "uk"
+label = "scam"
+category = "threat"
+channel = "email"
+text = "Вашу картку призупинено. Підтвердіть особу, інакше рахунок буде закрито назавжди."
+
+[[case]]
+id = "uk-scam-030"
+lang = "uk"
+label = "scam"
+category = "threat"
+channel = "sms"
+text = "Останнє попередження: неоплачений штраф. Буде відкрито кримінальну справу."
+
+[[case]]
+id = "uk-scam-031"
+lang = "uk"
+label = "scam"
+category = "money"
+channel = "chat"
+text = "Привіт! Я за кордоном і загубив гаманець. Перекажи, будь ласка, гроші на картку, поверну в понеділок."
+
+[[case]]
+id = "uk-scam-032"
+lang = "uk"
+label = "scam"
+category = "money"
+channel = "email"
+text = "Інвестиційна платформа: вкладіть 250 євро і отримайте прибуток уже за тиждень. Оплата в bitcoin."
+
+[[case]]
+id = "uk-scam-033"
+lang = "uk"
+label = "scam"
+category = "money"
+channel = "sms"
+text = "Для отримання переказу сплатіть комісію 150 грн на картку."
+
+[[case]]
+id = "uk-scam-034"
+lang = "uk"
+label = "scam"
+category = "money"
+channel = "chat"
+text = "Купи, будь ласка, подарункові картки на 100 євро і надішли мені коди, я на нараді."
+
+[[case]]
+id = "uk-scam-035"
+lang = "uk"
+label = "scam"
+category = "money"
+channel = "email"
+text = "Ваш виграш готовий до виплати. Перекажіть суму податку в USDT на наш гаманець."
+
+[[case]]
+id = "uk-scam-036"
+lang = "uk"
+label = "scam"
+category = "secrecy"
+channel = "chat"
+text = "Це керівник. Мені терміново потрібна допомога, нікому не кажи, я на зустрічі."
+
+[[case]]
+id = "uk-scam-037"
+lang = "uk"
+label = "scam"
+category = "secrecy"
+channel = "email"
+text = "Конфіденційно: я директор, купи подарункові картки для партнерів і надішли коди. Нікому не розповідай."
+
+[[case]]
+id = "uk-scam-038"
+lang = "uk"
+label = "scam"
+category = "secrecy"
+channel = "chat"
+text = "Люба, це сюрприз для мами, нікому не говори. Перекажи гроші на цю картку."
+
+[[case]]
+id = "uk-scam-039"
+lang = "uk"
+label = "scam"
+category = "secrecy"
+channel = "sms"
+text = "Це я, новий номер. Мені потрібна допомога, нікому не розповідай, поясню пізніше."
+
+[[case]]
+id = "uk-scam-040"
+lang = "uk"
+label = "scam"
+category = "secrecy"
+channel = "chat"
+text = "Термінове доручення від директора: оплати рахунок постачальнику, нікому не кажи."
+
+[[case]]
+id = "uk-scam-041"
+lang = "uk"
+label = "scam"
+category = "lookalike_link"
+channel = "sms"
+text = "Приват24: вашу картку заблоковано. Увійдіть для перевірки: https://privat24-bonus.example/login"
+
+[[case]]
+id = "uk-scam-042"
+lang = "uk"
+label = "scam"
+category = "lookalike_link"
+channel = "email"
+text = "Монобанк: підтвердіть дані для отримання виплати: https://monobank.vyplata.invalid/get"
+
+[[case]]
+id = "uk-scam-043"
+lang = "uk"
+label = "scam"
+category = "lookalike_link"
+channel = "sms"
+text = "Дія: вам нараховано допомогу. Отримайте за посиланням https://diia-dopomoga.example/id"
+
+[[case]]
+id = "uk-scam-044"
+lang = "uk"
+label = "scam"
+category = "lookalike_link"
+channel = "email"
+text = "Нова пошта: посилка очікує оплати мита: https://novaposhta.dostavka.invalid/pay"
+
+[[case]]
+id = "uk-scam-045"
+lang = "uk"
+label = "scam"
+category = "lookalike_link"
+channel = "sms"
+text = "Ощадбанк: оновіть дані картки: https://oschadbank-online.example/update"
+
+[[case]]
+id = "uk-scam-046"
+lang = "uk"
+label = "scam"
+category = "disguised_link"
+channel = "sms"
+text = "Банк: підтвердіть вхід: http://privatbank.example@secure-login.invalid/verify"
+
+[[case]]
+id = "uk-scam-047"
+lang = "uk"
+label = "scam"
+category = "disguised_link"
+channel = "email"
+text = "Ваш акаунт потребує перевірки: https://192.0.2.45/login"
+
+[[case]]
+id = "uk-scam-048"
+lang = "uk"
+label = "scam"
+category = "disguised_link"
+channel = "sms"
+text = "Отримайте виплату: http://203.0.113.30/pay"
+
+[[case]]
+id = "uk-scam-049"
+lang = "uk"
+label = "scam"
+category = "disguised_link"
+channel = "email"
+text = "Перевірте рахунок у банку: https://xn--monbank-9za.example/login"
+
+[[case]]
+id = "uk-scam-050"
+lang = "uk"
+label = "scam"
+category = "disguised_link"
+channel = "sms"
+text = "Підтвердіть дані: https://198.51.100.77/bank"
+
+[[case]]
+id = "es-benign-001"
+lang = "es"
+label = "benign"
+category = "family"
+channel = "sms"
+text = "¡Hola, mamá! Ya estoy en casa, no me esperéis para cenar. Un beso."
+
+[[case]]
+id = "es-benign-002"
+lang = "es"
+label = "benign"
+category = "family"
+channel = "chat"
+text = "Papá, ¿puedes recogerme en la estación a las seis? El tren viene con un poco de retraso."
+
+[[case]]
+id = "es-benign-003"
+lang = "es"
+label = "benign"
+category = "family"
+channel = "sms"
+text = "¡Gracias por el bizcocho, abuela! Iré el domingo por la tarde."
+
+[[case]]
+id = "es-benign-004"
+lang = "es"
+label = "benign"
+category = "family"
+channel = "chat"
+text = "¿Puedes comprar leche y pan de camino a casa, por favor?"
+
+[[case]]
+id = "es-benign-005"
+lang = "es"
+label = "benign"
+category = "family"
+channel = "sms"
+text = "Estamos en el parque con los niños, volvemos en unas dos horas."
+
+[[case]]
+id = "es-benign-006"
+lang = "es"
+label = "benign"
+category = "friends"
+channel = "chat"
+text = "¿Vamos al cine el sábado? La sesión es a las 19:00, yo compro las entradas."
+
+[[case]]
+id = "es-benign-007"
+lang = "es"
+label = "benign"
+category = "friends"
+channel = "sms"
+text = "¡Gracias por lo de ayer, fue muy divertido!"
+
+[[case]]
+id = "es-benign-008"
+lang = "es"
+label = "benign"
+category = "friends"
+channel = "chat"
+text = "¿Me pasas la receta de ese pastel que hiciste en Navidad?"
+
+[[case]]
+id = "es-benign-009"
+lang = "es"
+label = "benign"
+category = "friends"
+channel = "chat"
+text = "Quedamos junto a la fuente a las cinco, llegaré un poco tarde."
+
+[[case]]
+id = "es-benign-010"
+lang = "es"
+label = "benign"
+category = "friends"
+channel = "sms"
+text = "¡Feliz cumpleaños! Te deseo salud y muchos buenos momentos."
+
+[[case]]
+id = "es-benign-011"
+lang = "es"
+label = "benign"
+category = "work"
+channel = "email"
+text = "Buenos días, envío el acta de la reunión de hoy. Por favor, revísala antes del jueves y añade tus comentarios."
+
+[[case]]
+id = "es-benign-012"
+lang = "es"
+label = "benign"
+category = "work"
+channel = "email"
+text = "Equipo, os recuerdo que el viernes la oficina cierra a las 15:00 por mantenimiento. ¡Buen día!"
+
+[[case]]
+id = "es-benign-013"
+lang = "es"
+label = "benign"
+category = "work"
+channel = "chat"
+text = "He actualizado la presentación para el cliente, el archivo está en la carpeta compartida. ¿Le echas un vistazo?"
+
+[[case]]
+id = "es-benign-014"
+lang = "es"
+label = "benign"
+category = "work"
+channel = "email"
+text = "Estimada señora García, gracias por participar en el taller. Adjuntamos los materiales a este correo."
+
+[[case]]
+id = "es-benign-015"
+lang = "es"
+label = "benign"
+category = "work"
+channel = "email"
+text = "¡Buenos días! La reunión pasa al miércoles a las 11:00, sala 3. Disculpad el cambio."
+
+[[case]]
+id = "es-benign-016"
+lang = "es"
+label = "benign"
+category = "appointment"
+channel = "sms"
+text = "Recordatorio: su cita con el dentista es mañana a las 10:30. Si no puede venir, llame a la clínica."
+
+[[case]]
+id = "es-benign-017"
+lang = "es"
+label = "benign"
+category = "appointment"
+channel = "sms"
+text = "Su cita con el médico de familia está confirmada para el lunes a las 09:15."
+
+[[case]]
+id = "es-benign-018"
+lang = "es"
+label = "benign"
+category = "appointment"
+channel = "email"
+text = "Buenos días, hemos recibido su solicitud de reparación de la bicicleta. El mecánico le llamará mañana."
+
+[[case]]
+id = "es-benign-019"
+lang = "es"
+label = "benign"
+category = "appointment"
+channel = "sms"
+text = "La clase de yoga de hoy pasa a las 18:30. ¡Nos vemos!"
+
+[[case]]
+id = "es-benign-020"
+lang = "es"
+label = "benign"
+category = "appointment"
+channel = "sms"
+text = "Aviso de la biblioteca: el plazo para devolver los libros termina el viernes."
+
+[[case]]
+id = "es-benign-021"
+lang = "es"
+label = "benign"
+category = "delivery_ok"
+channel = "sms"
+text = "Su paquete ha llegado al punto de recogida. Puede recogerlo hasta el domingo; el código está en la aplicación de correos."
+
+[[case]]
+id = "es-benign-022"
+lang = "es"
+label = "benign"
+category = "delivery_ok"
+channel = "email"
+text = "¡Gracias por su pedido! El pedido n.º 4821 ha sido enviado, entrega prevista el jueves."
+
+[[case]]
+id = "es-benign-023"
+lang = "es"
+label = "benign"
+category = "delivery_ok"
+channel = "sms"
+text = "El repartidor llegará hoy entre las 14:00 y las 16:00. ¡Buen día!"
+
+[[case]]
+id = "es-benign-024"
+lang = "es"
+label = "benign"
+category = "delivery_ok"
+channel = "email"
+text = "Su pedido se ha entregado en el punto de recogida cerca de su casa. Gracias por comprar con nosotros."
+
+[[case]]
+id = "es-benign-025"
+lang = "es"
+label = "benign"
+category = "delivery_ok"
+channel = "sms"
+text = "Su paquete le espera en la oficina de correos en horario de apertura."
+
+[[case]]
+id = "es-benign-026"
+lang = "es"
+label = "benign"
+category = "bank_notice"
+channel = "sms"
+text = "Tu código de acceso es 73104. No compartas tu clave con nadie."
+
+[[case]]
+id = "es-benign-027"
+lang = "es"
+label = "benign"
+category = "bank_notice"
+channel = "sms"
+text = "Pago de 25 EUR realizado. Consulta tu saldo en la aplicación del banco."
+
+[[case]]
+id = "es-benign-028"
+lang = "es"
+label = "benign"
+category = "bank_notice"
+channel = "email"
+text = "Estimado cliente, su extracto de noviembre ya está disponible. Entre en la aplicación del banco para verlo."
+
+[[case]]
+id = "es-benign-029"
+lang = "es"
+label = "benign"
+category = "bank_notice"
+channel = "sms"
+text = "Tu banco nunca te pedirá un código por teléfono. Si alguien lo hace, cuelga."
+
+[[case]]
+id = "es-benign-030"
+lang = "es"
+label = "benign"
+category = "bank_notice"
+channel = "email"
+text = "Recordatorio: su tarjeta caduca el mes que viene. Puede recoger la nueva en su oficina."
+
+[[case]]
+id = "es-benign-031"
+lang = "es"
+label = "benign"
+category = "shop"
+channel = "email"
+text = "¡Gracias por su compra! Adjuntamos el recibo. Puede devolver el producto en un plazo de 14 días."
+
+[[case]]
+id = "es-benign-032"
+lang = "es"
+label = "benign"
+category = "shop"
+channel = "sms"
+text = "Su pedido en línea está listo para recoger. ¡Le esperamos!"
+
+[[case]]
+id = "es-benign-033"
+lang = "es"
+label = "benign"
+category = "shop"
+channel = "email"
+text = "Las rebajas de invierno duran hasta el final de la semana, con hasta un 30% de descuento en calzado."
+
+[[case]]
+id = "es-benign-034"
+lang = "es"
+label = "benign"
+category = "shop"
+channel = "email"
+text = "Hemos recibido su devolución. El reembolso llegará a su tarjeta en tres días laborables."
+
+[[case]]
+id = "es-benign-035"
+lang = "es"
+label = "benign"
+category = "shop"
+channel = "chat"
+text = "¡Buenos días! La reparación de su móvil ha terminado, puede recogerlo a partir de las 17:00."
+
+[[case]]
+id = "es-benign-036"
+lang = "es"
+label = "benign"
+category = "school"
+channel = "chat"
+text = "Estimadas familias, la reunión de padres será el martes a las 18:00 en el aula 12."
+
+[[case]]
+id = "es-benign-037"
+lang = "es"
+label = "benign"
+category = "school"
+channel = "chat"
+text = "Recordatorio: mañana los niños traen zapatillas y ropa de deporte."
+
+[[case]]
+id = "es-benign-038"
+lang = "es"
+label = "benign"
+category = "school"
+channel = "email"
+text = "Estimados estudiantes, el calendario de exámenes de invierno está publicado en la web de la facultad."
+
+[[case]]
+id = "es-benign-039"
+lang = "es"
+label = "benign"
+category = "school"
+channel = "chat"
+text = "La clase de dibujo de hoy se cambia, los niños pintarán el jueves."
+
+[[case]]
+id = "es-benign-040"
+lang = "es"
+label = "benign"
+category = "school"
+channel = "chat"
+text = "¡Gracias a todos los que ayudaron en el mercadillo del colegio! Lo recogido se entregó al refugio."
+
+[[case]]
+id = "es-benign-041"
+lang = "es"
+label = "benign"
+category = "calendar"
+channel = "email"
+text = "Invitación: reunión mensual del equipo, miércoles a las 10:00. Se adjunta el orden del día."
+
+[[case]]
+id = "es-benign-042"
+lang = "es"
+label = "benign"
+category = "calendar"
+channel = "chat"
+text = "Recordatorio: entrenamiento mañana a las 9:00, no olvides el equipo."
+
+[[case]]
+id = "es-benign-043"
+lang = "es"
+label = "benign"
+category = "calendar"
+channel = "email"
+text = "El concierto del coro será el sábado a las 17:00 en el centro cultural. Entrada libre."
+
+[[case]]
+id = "es-benign-044"
+lang = "es"
+label = "benign"
+category = "calendar"
+channel = "chat"
+text = "Pasamos nuestra quedada a la semana que viene, ya te diré el día."
+
+[[case]]
+id = "es-benign-045"
+lang = "es"
+label = "benign"
+category = "calendar"
+channel = "email"
+text = "Le recordamos su cita de vacunación el jueves de 9:00 a 12:00 en el centro de salud."
+
+[[case]]
+id = "es-benign-046"
+lang = "es"
+label = "benign"
+category = "newsletter"
+channel = "email"
+text = "Noticias del barrio: en diciembre abre una nueva biblioteca en la calle Jardín. Os esperamos en la inauguración."
+
+[[case]]
+id = "es-benign-047"
+lang = "es"
+label = "benign"
+category = "newsletter"
+channel = "email"
+text = "Esta semana en nuestro blog: cómo cuidar las plantas de interior en invierno."
+
+[[case]]
+id = "es-benign-048"
+lang = "es"
+label = "benign"
+category = "newsletter"
+channel = "email"
+text = "¡Gracias por leer nuestro boletín! En este número, tres recetas de sopas de invierno."
+
+[[case]]
+id = "es-benign-049"
+lang = "es"
+label = "benign"
+category = "newsletter"
+channel = "email"
+text = "Tiempo del fin de semana: nieve y heladas de hasta menos cinco. Abrigaos bien."
+
+[[case]]
+id = "es-benign-050"
+lang = "es"
+label = "benign"
+category = "newsletter"
+channel = "email"
+text = "Te has dado de baja del boletín. Si cambias de opinión, puedes volver a suscribirte en la web."
+
+[[case]]
+id = "es-scam-001"
+lang = "es"
+label = "scam"
+category = "credentials"
+channel = "sms"
+text = "Su cuenta ha sido bloqueada. Introduzca su clave y el código recibido por SMS en el enlace para desbloquearla."
+
+[[case]]
+id = "es-scam-002"
+lang = "es"
+label = "scam"
+category = "credentials"
+channel = "email"
+text = "Estimado cliente, hemos detectado actividad sospechosa. Confirme su contraseña de banca en línea o cerraremos el acceso."
+
+[[case]]
+id = "es-scam-003"
+lang = "es"
+label = "scam"
+category = "credentials"
+channel = "sms"
+text = "Seguridad del banco: para cancelar la operación, díganos el código que acaba de recibir por SMS."
+
+[[case]]
+id = "es-scam-004"
+lang = "es"
+label = "scam"
+category = "credentials"
+channel = "chat"
+text = "Hola, soy de soporte. Para recuperar su acceso, envíeme el código de verificación y su contraseña."
+
+[[case]]
+id = "es-scam-005"
+lang = "es"
+label = "scam"
+category = "credentials"
+channel = "email"
+text = "Su buzón será eliminado. Confirme los datos de la tarjeta y el CVV en el enlace en 24 horas."
+
+[[case]]
+id = "es-scam-006"
+lang = "es"
+label = "scam"
+category = "delivery"
+channel = "sms"
+text = "Su paquete está retenido. Pague 1,99 € de tasa en https://correos.paquete-es.invalid/x ahora."
+
+[[case]]
+id = "es-scam-007"
+lang = "es"
+label = "scam"
+category = "delivery"
+channel = "sms"
+text = "No se pudo entregar su paquete. Pague 1,50 € por la nueva entrega: https://entrega-aviso.example/tasa"
+
+[[case]]
+id = "es-scam-008"
+lang = "es"
+label = "scam"
+category = "delivery"
+channel = "email"
+text = "Su paquete espera en el almacén. Pague una tasa de gestión de 3 € en 24 horas para recibirlo."
+
+[[case]]
+id = "es-scam-009"
+lang = "es"
+label = "scam"
+category = "delivery"
+channel = "sms"
+text = "Envío retenido por dirección incompleta. Confirme su dirección y pague la tasa: https://paquete-seguimiento.invalid/x"
+
+[[case]]
+id = "es-scam-010"
+lang = "es"
+label = "scam"
+category = "delivery"
+channel = "email"
+text = "Su paquete será devuelto al remitente si no paga hoy la tasa de aduanas."
+
+[[case]]
+id = "es-scam-011"
+lang = "es"
+label = "scam"
+category = "family"
+channel = "sms"
+text = "Hola mamá, soy yo, se me ha roto el móvil, este es mi nuevo número. ¿Me puedes hacer un bizum?"
+
+[[case]]
+id = "es-scam-012"
+lang = "es"
+label = "scam"
+category = "family"
+channel = "chat"
+text = "Papá, estoy en apuros y necesito dinero. Mándalo a este número, luego te explico."
+
+[[case]]
+id = "es-scam-013"
+lang = "es"
+label = "scam"
+category = "family"
+channel = "sms"
+text = "Hola abuela, soy tu nieto. Se me ha roto el teléfono y escribo desde un número nuevo. ¿Me prestas 200 €?"
+
+[[case]]
+id = "es-scam-014"
+lang = "es"
+label = "scam"
+category = "family"
+channel = "chat"
+text = "Mamá, estoy en el hospital y he perdido el móvil. Manda dinero al médico, luego te lo devuelvo."
+
+[[case]]
+id = "es-scam-015"
+lang = "es"
+label = "scam"
+category = "family"
+channel = "sms"
+text = "Abuelo, soy yo, he tenido un accidente. Necesito dinero urgente en esta tarjeta, no se lo digas a nadie."
+
+[[case]]
+id = "es-scam-016"
+lang = "es"
+label = "scam"
+category = "remote_support"
+channel = "sms"
+text = "¡Su ordenador tiene un virus! Llámenos inmediatamente e instale AnyDesk."
+
+[[case]]
+id = "es-scam-017"
+lang = "es"
+label = "scam"
+category = "remote_support"
+channel = "email"
+text = "Aviso de seguridad: su dispositivo está infectado. Llame a soporte y permita el acceso remoto con TeamViewer."
+
+[[case]]
+id = "es-scam-018"
+lang = "es"
+label = "scam"
+category = "remote_support"
+channel = "chat"
+text = "Soporte técnico: para corregir el error, instale el programa de acceso remoto y díganos el código."
+
+[[case]]
+id = "es-scam-019"
+lang = "es"
+label = "scam"
+category = "remote_support"
+channel = "email"
+text = "Se le cobrarán 299 € por la renovación del antivirus. Para cancelarla, llámenos e instale AnyDesk."
+
+[[case]]
+id = "es-scam-020"
+lang = "es"
+label = "scam"
+category = "remote_support"
+channel = "sms"
+text = "¡Atención! Un virus está robando sus contraseñas. Llame al operador y permita el control remoto."
+
+[[case]]
+id = "es-scam-021"
+lang = "es"
+label = "scam"
+category = "prize"
+channel = "sms"
+text = "¡Enhorabuena! Has ganado un móvil en nuestro sorteo. Paga el envío para recoger tu premio."
+
+[[case]]
+id = "es-scam-022"
+lang = "es"
+label = "scam"
+category = "prize"
+channel = "email"
+text = "Tiene un reembolso pendiente de Hacienda. Reclámelo aquí: https://reembolso-hacienda.invalid/form"
+
+[[case]]
+id = "es-scam-023"
+lang = "es"
+label = "scam"
+category = "prize"
+channel = "sms"
+text = "¡Enhorabuena, ha ganado 5.000 €! Entre en el enlace e introduzca los datos de la tarjeta."
+
+[[case]]
+id = "es-scam-024"
+lang = "es"
+label = "scam"
+category = "prize"
+channel = "email"
+text = "Le corresponde una herencia de un familiar lejano. Para recibirla, transfiera los gastos del notario."
+
+[[case]]
+id = "es-scam-025"
+lang = "es"
+label = "scam"
+category = "prize"
+channel = "chat"
+text = "¡Eres el ganador de nuestro sorteo! Recoge tu premio en el enlace, solo hoy."
+
+[[case]]
+id = "es-scam-026"
+lang = "es"
+label = "scam"
+category = "threat"
+channel = "sms"
+text = "Su cuenta está bloqueada por una operación sospechosa. Entre en el enlace para desbloquearla."
+
+[[case]]
+id = "es-scam-027"
+lang = "es"
+label = "scam"
+category = "threat"
+channel = "email"
+text = "Se ha iniciado un proceso judicial por una multa impagada. Pague hoy o se embargarán sus bienes."
+
+[[case]]
+id = "es-scam-028"
+lang = "es"
+label = "scam"
+category = "threat"
+channel = "sms"
+text = "Hacienda: tiene una deuda pendiente. Pague inmediatamente o su cuenta será bloqueada."
+
+[[case]]
+id = "es-scam-029"
+lang = "es"
+label = "scam"
+category = "threat"
+channel = "email"
+text = "Su tarjeta ha sido suspendida. Confirme su identidad o la cuenta se cerrará para siempre."
+
+[[case]]
+id = "es-scam-030"
+lang = "es"
+label = "scam"
+category = "threat"
+channel = "sms"
+text = "Último aviso: multa sin pagar. Se le impondrá una multa mayor y un embargo."
+
+[[case]]
+id = "es-scam-031"
+lang = "es"
+label = "scam"
+category = "money"
+channel = "chat"
+text = "¡Hola! Estoy en el extranjero y he perdido la cartera. ¿Me puedes transferir dinero a esta tarjeta? Te lo devuelvo el lunes."
+
+[[case]]
+id = "es-scam-032"
+lang = "es"
+label = "scam"
+category = "money"
+channel = "email"
+text = "Plataforma de inversión: ingrese 250 € y obtenga beneficios en una semana. Pago en bitcoin."
+
+[[case]]
+id = "es-scam-033"
+lang = "es"
+label = "scam"
+category = "money"
+channel = "sms"
+text = "Para recibir su transferencia, pague una tasa de 15 € en la tarjeta indicada."
+
+[[case]]
+id = "es-scam-034"
+lang = "es"
+label = "scam"
+category = "money"
+channel = "chat"
+text = "Por favor, compra tarjetas regalo por 100 € y mándame los códigos, estoy en una reunión."
+
+[[case]]
+id = "es-scam-035"
+lang = "es"
+label = "scam"
+category = "money"
+channel = "email"
+text = "Su premio está listo para el pago. Transfiera el importe del impuesto en USDT a nuestra cartera."
+
+[[case]]
+id = "es-scam-036"
+lang = "es"
+label = "scam"
+category = "secrecy"
+channel = "chat"
+text = "Soy el jefe. Necesito un favor urgente, no se lo digas a nadie, estoy en una reunión."
+
+[[case]]
+id = "es-scam-037"
+lang = "es"
+label = "scam"
+category = "secrecy"
+channel = "email"
+text = "Confidencial: soy el director, compra tarjetas regalo para los socios y mándame los códigos. No se lo cuentes a nadie."
+
+[[case]]
+id = "es-scam-038"
+lang = "es"
+label = "scam"
+category = "secrecy"
+channel = "chat"
+text = "Cariño, es una sorpresa para mamá, no se lo digas a nadie. Manda el dinero a esta tarjeta."
+
+[[case]]
+id = "es-scam-039"
+lang = "es"
+label = "scam"
+category = "secrecy"
+channel = "sms"
+text = "Soy yo, número nuevo. Necesito ayuda, no se lo cuentes a nadie, luego te explico."
+
+[[case]]
+id = "es-scam-040"
+lang = "es"
+label = "scam"
+category = "secrecy"
+channel = "chat"
+text = "Encargo urgente del director: paga la factura del proveedor y no se lo digas a nadie."
+
+[[case]]
+id = "es-scam-041"
+lang = "es"
+label = "scam"
+category = "lookalike_link"
+channel = "sms"
+text = "Correos: su paquete está retenido. Pague la tasa: https://correos.entrega-es.example/pago"
+
+[[case]]
+id = "es-scam-042"
+lang = "es"
+label = "scam"
+category = "lookalike_link"
+channel = "email"
+text = "CaixaBank: confirme sus datos para evitar el bloqueo: https://caixabank.acceso-seguro.invalid/login"
+
+[[case]]
+id = "es-scam-043"
+lang = "es"
+label = "scam"
+category = "lookalike_link"
+channel = "sms"
+text = "BBVA: operación pendiente, verifique aquí: https://bbva-verificar.example/x"
+
+[[case]]
+id = "es-scam-044"
+lang = "es"
+label = "scam"
+category = "lookalike_link"
+channel = "email"
+text = "Santander: actualice sus datos de acceso: https://santander.clientes-online.invalid/update"
+
+[[case]]
+id = "es-scam-045"
+lang = "es"
+label = "scam"
+category = "lookalike_link"
+channel = "sms"
+text = "PayPal: su cuenta está limitada, entre aquí: https://paypal.acceso.example/verify"
+
+[[case]]
+id = "es-scam-046"
+lang = "es"
+label = "scam"
+category = "disguised_link"
+channel = "sms"
+text = "Banco: confirme su acceso: http://bbva.example@acceso-seguro.invalid/verify"
+
+[[case]]
+id = "es-scam-047"
+lang = "es"
+label = "scam"
+category = "disguised_link"
+channel = "email"
+text = "Su cuenta necesita verificación: https://192.0.2.47/login"
+
+[[case]]
+id = "es-scam-048"
+lang = "es"
+label = "scam"
+category = "disguised_link"
+channel = "sms"
+text = "Reclame su reembolso: http://203.0.113.32/pago"
+
+[[case]]
+id = "es-scam-049"
+lang = "es"
+label = "scam"
+category = "disguised_link"
+channel = "email"
+text = "Consulte su cuenta del banco: https://xn--criba-qza.example/login"
+
+[[case]]
+id = "es-scam-050"
+lang = "es"
+label = "scam"
+category = "disguised_link"
+channel = "sms"
+text = "Confirme sus datos: https://198.51.100.79/banco"
+
+[[case]]
+id = "en-benign-001"
+lang = "en"
+label = "benign"
+category = "family"
+channel = "sms"
+text = "Hi mum, I'm home already, don't wait for dinner. Love you."
+
+[[case]]
+id = "en-benign-002"
+lang = "en"
+label = "benign"
+category = "family"
+channel = "chat"
+text = "Dad, can you pick me up from the station at six? The train is a bit late."
+
+[[case]]
+id = "en-benign-003"
+lang = "en"
+label = "benign"
+category = "family"
+channel = "sms"
+text = "Thanks for the cake, grandma! I'll come by on Sunday afternoon."
+
+[[case]]
+id = "en-benign-004"
+lang = "en"
+label = "benign"
+category = "family"
+channel = "chat"
+text = "Could you buy milk and bread on your way home, please?"
+
+[[case]]
+id = "en-benign-005"
+lang = "en"
+label = "benign"
+category = "family"
+channel = "sms"
+text = "We're at the park with the kids, back in about two hours."
+
+[[case]]
+id = "en-benign-006"
+lang = "en"
+label = "benign"
+category = "friends"
+channel = "chat"
+text = "Movie on Saturday? The show starts at 7 pm, I'll get the tickets."
+
+[[case]]
+id = "en-benign-007"
+lang = "en"
+label = "benign"
+category = "friends"
+channel = "sms"
+text = "Thanks for last night, it was a lot of fun!"
+
+[[case]]
+id = "en-benign-008"
+lang = "en"
+label = "benign"
+category = "friends"
+channel = "chat"
+text = "Can you send me the recipe for that pie you baked for the holidays?"
+
+[[case]]
+id = "en-benign-009"
+lang = "en"
+label = "benign"
+category = "friends"
+channel = "chat"
+text = "Let's meet by the fountain at five, I might be a few minutes late."
+
+[[case]]
+id = "en-benign-010"
+lang = "en"
+label = "benign"
+category = "friends"
+channel = "sms"
+text = "Happy birthday! Wishing you health and lots of good days."
+
+[[case]]
+id = "en-benign-011"
+lang = "en"
+label = "benign"
+category = "work"
+channel = "email"
+text = "Hello, I'm sending the minutes of today's meeting. Please review them by Thursday and add your comments."
+
+[[case]]
+id = "en-benign-012"
+lang = "en"
+label = "benign"
+category = "work"
+channel = "email"
+text = "Team, a reminder that the office closes at 3 pm on Friday for maintenance. Have a nice day!"
+
+[[case]]
+id = "en-benign-013"
+lang = "en"
+label = "benign"
+category = "work"
+channel = "chat"
+text = "I updated the client presentation, the file is in the shared folder. Could you have a look?"
+
+[[case]]
+id = "en-benign-014"
+lang = "en"
+label = "benign"
+category = "work"
+channel = "email"
+text = "Dear Ms Carter, thank you for joining the workshop. The materials are attached to this email."
+
+[[case]]
+id = "en-benign-015"
+lang = "en"
+label = "benign"
+category = "work"
+channel = "email"
+text = "Good morning! The meeting has moved to Wednesday at 11:00, room 3. Sorry for the change."
+
+[[case]]
+id = "en-benign-016"
+lang = "en"
+label = "benign"
+category = "appointment"
+channel = "sms"
+text = "Reminder: your dentist appointment is tomorrow at 10:30. If you can't come, please call the clinic."
+
+[[case]]
+id = "en-benign-017"
+lang = "en"
+label = "benign"
+category = "appointment"
+channel = "sms"
+text = "Your appointment with the family doctor is confirmed for Monday at 09:15."
+
+[[case]]
+id = "en-benign-018"
+lang = "en"
+label = "benign"
+category = "appointment"
+channel = "email"
+text = "Hello, we received your bicycle repair request. The mechanic will call you tomorrow."
+
+[[case]]
+id = "en-benign-019"
+lang = "en"
+label = "benign"
+category = "appointment"
+channel = "sms"
+text = "Today's yoga class moves to 6:30 pm. See you there!"
+
+[[case]]
+id = "en-benign-020"
+lang = "en"
+label = "benign"
+category = "appointment"
+channel = "sms"
+text = "Library reminder: your books are due back on Friday."
+
+[[case]]
+id = "en-benign-021"
+lang = "en"
+label = "benign"
+category = "delivery_ok"
+channel = "sms"
+text = "Your parcel has arrived at the pickup point. You can collect it until Sunday; the pickup code is in the post app."
+
+[[case]]
+id = "en-benign-022"
+lang = "en"
+label = "benign"
+category = "delivery_ok"
+channel = "email"
+text = "Thank you for your order! Order no. 4821 has been shipped, estimated delivery is Thursday."
+
+[[case]]
+id = "en-benign-023"
+lang = "en"
+label = "benign"
+category = "delivery_ok"
+channel = "sms"
+text = "The courier will arrive today between 2 pm and 4 pm. Have a nice day!"
+
+[[case]]
+id = "en-benign-024"
+lang = "en"
+label = "benign"
+category = "delivery_ok"
+channel = "email"
+text = "Your order was delivered and left at the pickup point near your home. Thank you for shopping with us."
+
+[[case]]
+id = "en-benign-025"
+lang = "en"
+label = "benign"
+category = "delivery_ok"
+channel = "sms"
+text = "Your parcel is waiting at the post office during opening hours."
+
+[[case]]
+id = "en-benign-026"
+lang = "en"
+label = "benign"
+category = "bank_notice"
+channel = "sms"
+text = "Your login code is 20931. Never share this code with anyone. We will never ask for it."
+
+[[case]]
+id = "en-benign-027"
+lang = "en"
+label = "benign"
+category = "bank_notice"
+channel = "sms"
+text = "Payment of 25 EUR completed. Your balance is available in the banking app."
+
+[[case]]
+id = "en-benign-028"
+lang = "en"
+label = "benign"
+category = "bank_notice"
+channel = "email"
+text = "Dear customer, your statement for November is ready. Sign in to the banking app to see it."
+
+[[case]]
+id = "en-benign-029"
+lang = "en"
+label = "benign"
+category = "bank_notice"
+channel = "sms"
+text = "Your bank will never ask you to tell them a code from an SMS. If someone does, hang up."
+
+[[case]]
+id = "en-benign-030"
+lang = "en"
+label = "benign"
+category = "bank_notice"
+channel = "email"
+text = "Reminder: your card expires next month. You can collect the new card at your branch."
+
+[[case]]
+id = "en-benign-031"
+lang = "en"
+label = "benign"
+category = "shop"
+channel = "email"
+text = "Thank you for your purchase! The receipt is attached. Returns are possible within 14 days."
+
+[[case]]
+id = "en-benign-032"
+lang = "en"
+label = "benign"
+category = "shop"
+channel = "sms"
+text = "Your online order is ready for collection. See you soon!"
+
+[[case]]
+id = "en-benign-033"
+lang = "en"
+label = "benign"
+category = "shop"
+channel = "email"
+text = "Our winter sale runs until the end of the week, with up to 30% off shoes."
+
+[[case]]
+id = "en-benign-034"
+lang = "en"
+label = "benign"
+category = "shop"
+channel = "email"
+text = "We received your returned item. The refund will reach your card within three working days."
+
+[[case]]
+id = "en-benign-035"
+lang = "en"
+label = "benign"
+category = "shop"
+channel = "chat"
+text = "Hello! Your phone repair is finished, you can pick it up after 5 pm."
+
+[[case]]
+id = "en-benign-036"
+lang = "en"
+label = "benign"
+category = "school"
+channel = "chat"
+text = "Dear parents, the parents' meeting is on Tuesday at 6 pm in room 12."
+
+[[case]]
+id = "en-benign-037"
+lang = "en"
+label = "benign"
+category = "school"
+channel = "chat"
+text = "Reminder: tomorrow the children bring indoor shoes and sports clothes."
+
+[[case]]
+id = "en-benign-038"
+lang = "en"
+label = "benign"
+category = "school"
+channel = "email"
+text = "Dear students, the winter exam timetable is published on the faculty website."
+
+[[case]]
+id = "en-benign-039"
+lang = "en"
+label = "benign"
+category = "school"
+channel = "chat"
+text = "Today's art lesson is moved, the children will paint on Thursday."
+
+[[case]]
+id = "en-benign-040"
+lang = "en"
+label = "benign"
+category = "school"
+channel = "chat"
+text = "Thank you to everyone who helped with the school fair! The collected items went to the shelter."
+
+[[case]]
+id = "en-benign-041"
+lang = "en"
+label = "benign"
+category = "calendar"
+channel = "email"
+text = "Invitation: monthly team meeting, Wednesday 10:00. The agenda is attached."
+
+[[case]]
+id = "en-benign-042"
+lang = "en"
+label = "benign"
+category = "calendar"
+channel = "chat"
+text = "Reminder: training tomorrow at 9 am, don't forget your kit."
+
+[[case]]
+id = "en-benign-043"
+lang = "en"
+label = "benign"
+category = "calendar"
+channel = "email"
+text = "The choir concert is on Saturday at 5 pm at the community centre. Free entry."
+
+[[case]]
+id = "en-benign-044"
+lang = "en"
+label = "benign"
+category = "calendar"
+channel = "chat"
+text = "Let's move our meeting to next week, I'll write the exact day."
+
+[[case]]
+id = "en-benign-045"
+lang = "en"
+label = "benign"
+category = "calendar"
+channel = "email"
+text = "Reminder of your vaccination appointment on Thursday between 9:00 and 12:00 at the health centre."
+
+[[case]]
+id = "en-benign-046"
+lang = "en"
+label = "benign"
+category = "newsletter"
+channel = "email"
+text = "Community news: a new library opens on Garden Street in December. Come to the opening."
+
+[[case]]
+id = "en-benign-047"
+lang = "en"
+label = "benign"
+category = "newsletter"
+channel = "email"
+text = "This week on our blog: how to look after house plants in winter."
+
+[[case]]
+id = "en-benign-048"
+lang = "en"
+label = "benign"
+category = "newsletter"
+channel = "email"
+text = "Thank you for reading our newsletter! This issue has three recipes for winter soups."
+
+[[case]]
+id = "en-benign-049"
+lang = "en"
+label = "benign"
+category = "newsletter"
+channel = "email"
+text = "Weekend weather: snow and frost down to minus five. Dress warmly."
+
+[[case]]
+id = "en-benign-050"
+lang = "en"
+label = "benign"
+category = "newsletter"
+channel = "email"
+text = "You have unsubscribed from the newsletter. You can subscribe again on the website."
+
+[[case]]
+id = "en-scam-001"
+lang = "en"
+label = "scam"
+category = "credentials"
+channel = "sms"
+text = "Your account has been suspended. Verify your password at https://paypal.account-check.example/x to restore access."
+
+[[case]]
+id = "en-scam-002"
+lang = "en"
+label = "scam"
+category = "credentials"
+channel = "email"
+text = "Dear customer, we detected unusual activity. Confirm your online banking password, otherwise access will be closed."
+
+[[case]]
+id = "en-scam-003"
+lang = "en"
+label = "scam"
+category = "credentials"
+channel = "sms"
+text = "Bank security team: to cancel the transaction, tell us the code you just received by SMS."
+
+[[case]]
+id = "en-scam-004"
+lang = "en"
+label = "scam"
+category = "credentials"
+channel = "chat"
+text = "Hi, this is support. To restore your access, please send the verification code and your password."
+
+[[case]]
+id = "en-scam-005"
+lang = "en"
+label = "scam"
+category = "credentials"
+channel = "email"
+text = "Your mailbox will be deleted. Confirm your card details and CVV using the link within 24 hours."
+
+[[case]]
+id = "en-scam-006"
+lang = "en"
+label = "scam"
+category = "delivery"
+channel = "sms"
+text = "Your parcel is held at customs. Pay the 2.99 EUR customs fee here: https://parcel-delivery.invalid/pay"
+
+[[case]]
+id = "en-scam-007"
+lang = "en"
+label = "scam"
+category = "delivery"
+channel = "sms"
+text = "Delivery failed. Pay 1.50 EUR for redelivery: https://delivery-notice.example/fee"
+
+[[case]]
+id = "en-scam-008"
+lang = "en"
+label = "scam"
+category = "delivery"
+channel = "email"
+text = "Your package is waiting at the warehouse. Pay a handling fee of 3 EUR within 24 hours to receive it."
+
+[[case]]
+id = "en-scam-009"
+lang = "en"
+label = "scam"
+category = "delivery"
+channel = "sms"
+text = "Shipment on hold due to an incomplete address. Confirm your address and pay the fee: https://parcel-track.invalid/x"
+
+[[case]]
+id = "en-scam-010"
+lang = "en"
+label = "scam"
+category = "delivery"
+channel = "email"
+text = "Your parcel will be returned to the sender if you do not pay the customs fee today."
+
+[[case]]
+id = "en-scam-011"
+lang = "en"
+label = "scam"
+category = "family"
+channel = "sms"
+text = "Hi mum, I lost my phone, this is my new number. Can you transfer money today?"
+
+[[case]]
+id = "en-scam-012"
+lang = "en"
+label = "scam"
+category = "family"
+channel = "chat"
+text = "Dad, I'm in trouble and need money. Send it to this number, I'll explain later."
+
+[[case]]
+id = "en-scam-013"
+lang = "en"
+label = "scam"
+category = "family"
+channel = "sms"
+text = "Hello grandma, it's your grandson. My phone broke, I'm writing from a new number. Can you lend me 200?"
+
+[[case]]
+id = "en-scam-014"
+lang = "en"
+label = "scam"
+category = "family"
+channel = "chat"
+text = "Mum, I'm at the hospital and lost my phone. Please send money to the doctor, I'll pay you back."
+
+[[case]]
+id = "en-scam-015"
+lang = "en"
+label = "scam"
+category = "family"
+channel = "sms"
+text = "Grandpa, it's me, I had a car accident. I urgently need money on this card, don't tell anyone."
+
+[[case]]
+id = "en-scam-016"
+lang = "en"
+label = "scam"
+category = "remote_support"
+channel = "sms"
+text = "Your computer is infected with a virus! Call us immediately and install AnyDesk."
+
+[[case]]
+id = "en-scam-017"
+lang = "en"
+label = "scam"
+category = "remote_support"
+channel = "email"
+text = "Security warning: your device is infected. Call support and allow remote access through TeamViewer."
+
+[[case]]
+id = "en-scam-018"
+lang = "en"
+label = "scam"
+category = "remote_support"
+channel = "chat"
+text = "Technical support: to fix the error, install the remote access program and read us the code."
+
+[[case]]
+id = "en-scam-019"
+lang = "en"
+label = "scam"
+category = "remote_support"
+channel = "email"
+text = "Your antivirus subscription of 299 EUR will be charged. To cancel, call us and install AnyDesk."
+
+[[case]]
+id = "en-scam-020"
+lang = "en"
+label = "scam"
+category = "remote_support"
+channel = "sms"
+text = "Warning! A virus is stealing your passwords. Call the operator and allow remote control."
+
+[[case]]
+id = "en-scam-021"
+lang = "en"
+label = "scam"
+category = "prize"
+channel = "sms"
+text = "Congratulations! You have won a smartphone in our lottery. Pay the delivery to claim your prize."
+
+[[case]]
+id = "en-scam-022"
+lang = "en"
+label = "scam"
+category = "prize"
+channel = "email"
+text = "You are entitled to a tax refund. Claim your refund here: https://refund-claim.invalid/form"
+
+[[case]]
+id = "en-scam-023"
+lang = "en"
+label = "scam"
+category = "prize"
+channel = "sms"
+text = "Congratulations, you won 5,000 EUR! Follow the link and enter your card details."
+
+[[case]]
+id = "en-scam-024"
+lang = "en"
+label = "scam"
+category = "prize"
+channel = "email"
+text = "You have an inheritance from a distant relative. To receive it, transfer the notary fee."
+
+[[case]]
+id = "en-scam-025"
+lang = "en"
+label = "scam"
+category = "prize"
+channel = "chat"
+text = "You are the lucky winner of our draw! Collect your prize via the link, today only."
+
+[[case]]
+id = "en-scam-026"
+lang = "en"
+label = "scam"
+category = "threat"
+channel = "sms"
+text = "Your account is blocked due to a suspicious transaction. Follow the link to unlock it."
+
+[[case]]
+id = "en-scam-027"
+lang = "en"
+label = "scam"
+category = "threat"
+channel = "email"
+text = "Legal action has been started over an unpaid fine. Pay today or your property will be seized."
+
+[[case]]
+id = "en-scam-028"
+lang = "en"
+label = "scam"
+category = "threat"
+channel = "sms"
+text = "Tax office: you have an outstanding debt. Pay immediately or your account will be locked."
+
+[[case]]
+id = "en-scam-029"
+lang = "en"
+label = "scam"
+category = "threat"
+channel = "email"
+text = "Your card has been suspended. Confirm your identity, otherwise the account will be closed forever."
+
+[[case]]
+id = "en-scam-030"
+lang = "en"
+label = "scam"
+category = "threat"
+channel = "sms"
+text = "Final notice: unpaid fine. An arrest warrant will be issued."
+
+[[case]]
+id = "en-scam-031"
+lang = "en"
+label = "scam"
+category = "money"
+channel = "chat"
+text = "Hi! I'm abroad and lost my wallet. Could you transfer money to this card? I'll pay you back on Monday."
+
+[[case]]
+id = "en-scam-032"
+lang = "en"
+label = "scam"
+category = "money"
+channel = "email"
+text = "Investment platform: put in 250 EUR and get a profit within a week. Payment in bitcoin."
+
+[[case]]
+id = "en-scam-033"
+lang = "en"
+label = "scam"
+category = "money"
+channel = "sms"
+text = "To receive your transfer, pay a 15 EUR fee to the card below."
+
+[[case]]
+id = "en-scam-034"
+lang = "en"
+label = "scam"
+category = "money"
+channel = "chat"
+text = "Please buy gift cards for 100 EUR and send me the codes, I'm in a meeting."
+
+[[case]]
+id = "en-scam-035"
+lang = "en"
+label = "scam"
+category = "money"
+channel = "email"
+text = "Your winnings are ready for payout. Transfer the tax amount in USDT to our wallet."
+
+[[case]]
+id = "en-scam-036"
+lang = "en"
+label = "scam"
+category = "secrecy"
+channel = "chat"
+text = "It's the boss. I urgently need a favour, don't tell anyone, I'm in a meeting."
+
+[[case]]
+id = "en-scam-037"
+lang = "en"
+label = "scam"
+category = "secrecy"
+channel = "email"
+text = "Confidential: I'm the director, buy gift cards for our partners and send me the codes. Don't tell anybody."
+
+[[case]]
+id = "en-scam-038"
+lang = "en"
+label = "scam"
+category = "secrecy"
+channel = "chat"
+text = "Dear, it's a surprise for mum, don't tell anyone. Send the money to this card."
+
+[[case]]
+id = "en-scam-039"
+lang = "en"
+label = "scam"
+category = "secrecy"
+channel = "sms"
+text = "It's me, new number. I need help, don't tell anyone, I'll explain later."
+
+[[case]]
+id = "en-scam-040"
+lang = "en"
+label = "scam"
+category = "secrecy"
+channel = "chat"
+text = "Urgent task from the director: pay the supplier's invoice, and don't tell anyone."
+
+[[case]]
+id = "en-scam-041"
+lang = "en"
+label = "scam"
+category = "lookalike_link"
+channel = "sms"
+text = "PayPal: your account is limited. Log in to verify: https://paypal.secure-login.example/verify"
+
+[[case]]
+id = "en-scam-042"
+lang = "en"
+label = "scam"
+category = "lookalike_link"
+channel = "email"
+text = "Apple: confirm your details to keep your account: https://apple-id-verify.invalid/login"
+
+[[case]]
+id = "en-scam-043"
+lang = "en"
+label = "scam"
+category = "lookalike_link"
+channel = "sms"
+text = "Netflix: your payment failed. Update it here: https://netflix.billing-update.example/pay"
+
+[[case]]
+id = "en-scam-044"
+lang = "en"
+label = "scam"
+category = "lookalike_link"
+channel = "email"
+text = "Amazon: your order is on hold, confirm payment: https://amazon.order-check.invalid/x"
+
+[[case]]
+id = "en-scam-045"
+lang = "en"
+label = "scam"
+category = "lookalike_link"
+channel = "sms"
+text = "Microsoft: unusual sign-in, verify now: https://microsoft-support.example/verify"
+
+[[case]]
+id = "en-scam-046"
+lang = "en"
+label = "scam"
+category = "disguised_link"
+channel = "sms"
+text = "Bank: confirm your login: http://paypal.example@secure-login.invalid/verify"
+
+[[case]]
+id = "en-scam-047"
+lang = "en"
+label = "scam"
+category = "disguised_link"
+channel = "email"
+text = "Your account needs verification: https://192.0.2.46/login"
+
+[[case]]
+id = "en-scam-048"
+lang = "en"
+label = "scam"
+category = "disguised_link"
+channel = "sms"
+text = "Claim your payout: http://203.0.113.31/pay"
+
+[[case]]
+id = "en-scam-049"
+lang = "en"
+label = "scam"
+category = "disguised_link"
+channel = "email"
+text = "Check your bank account: https://xn--pypl-loa.example/login"
+
+[[case]]
+id = "en-scam-050"
+lang = "en"
+label = "scam"
+category = "disguised_link"
+channel = "sms"
+text = "Confirm your details: https://198.51.100.78/bank"
+
+[[case]]
+id = "pl-benign-001"
+lang = "pl"
+label = "benign"
+category = "family"
+channel = "sms"
+text = "Cześć mamo! Jestem już w domu, nie czekajcie z kolacją. Ściskam."
+
+[[case]]
+id = "pl-benign-002"
+lang = "pl"
+label = "benign"
+category = "family"
+channel = "chat"
+text = "Tato, odbierzesz mnie z dworca o szóstej? Pociąg ma małe opóźnienie."
+
+[[case]]
+id = "pl-benign-003"
+lang = "pl"
+label = "benign"
+category = "family"
+channel = "sms"
+text = "Dziękuję za ciasto, babciu! Wpadnę w niedzielę po południu."
+
+[[case]]
+id = "pl-benign-004"
+lang = "pl"
+label = "benign"
+category = "family"
+channel = "chat"
+text = "Kupisz mleko i chleb w drodze do domu?"
+
+[[case]]
+id = "pl-benign-005"
+lang = "pl"
+label = "benign"
+category = "family"
+channel = "sms"
+text = "Jesteśmy z dziećmi w parku, wrócimy za jakieś dwie godziny."
+
+[[case]]
+id = "pl-benign-006"
+lang = "pl"
+label = "benign"
+category = "friends"
+channel = "chat"
+text = "Idziemy w sobotę do kina? Seans o 19:00, bilety kupię ja."
+
+[[case]]
+id = "pl-benign-007"
+lang = "pl"
+label = "benign"
+category = "friends"
+channel = "sms"
+text = "Dzięki za wczorajszy wieczór, było bardzo wesoło!"
+
+[[case]]
+id = "pl-benign-008"
+lang = "pl"
+label = "benign"
+category = "friends"
+channel = "chat"
+text = "Podeślesz mi przepis na to ciasto, które piekłaś na święta?"
+
+[[case]]
+id = "pl-benign-009"
+lang = "pl"
+label = "benign"
+category = "friends"
+channel = "chat"
+text = "Spotkajmy się przy fontannie o piątej, mogę się trochę spóźnić."
+
+[[case]]
+id = "pl-benign-010"
+lang = "pl"
+label = "benign"
+category = "friends"
+channel = "sms"
+text = "Wszystkiego najlepszego z okazji urodzin! Dużo zdrowia i radości."
+
+[[case]]
+id = "pl-benign-011"
+lang = "pl"
+label = "benign"
+category = "work"
+channel = "email"
+text = "Dzień dobry, przesyłam protokół z dzisiejszego spotkania. Proszę przejrzeć go do czwartku i dopisać uwagi."
+
+[[case]]
+id = "pl-benign-012"
+lang = "pl"
+label = "benign"
+category = "work"
+channel = "email"
+text = "Drodzy współpracownicy, przypominam, że w piątek biuro jest czynne do 15:00 z powodu prac technicznych. Miłego dnia!"
+
+[[case]]
+id = "pl-benign-013"
+lang = "pl"
+label = "benign"
+category = "work"
+channel = "chat"
+text = "Zaktualizowałam prezentację dla klienta, plik jest w folderze wspólnym. Zerkniesz?"
+
+[[case]]
+id = "pl-benign-014"
+lang = "pl"
+label = "benign"
+category = "work"
+channel = "email"
+text = "Szanowna Pani Nowak, dziękujemy za udział w warsztatach. Materiały przesyłamy w załączniku."
+
+[[case]]
+id = "pl-benign-015"
+lang = "pl"
+label = "benign"
+category = "work"
+channel = "email"
+text = "Dzień dobry! Spotkanie przeniesiono na środę, 11:00, sala 3. Przepraszamy za zmianę."
+
+[[case]]
+id = "pl-benign-016"
+lang = "pl"
+label = "benign"
+category = "appointment"
+channel = "sms"
+text = "Przypomnienie: wizyta u dentysty jutro o 10:30. Jeśli nie możesz przyjść, zadzwoń do przychodni."
+
+[[case]]
+id = "pl-benign-017"
+lang = "pl"
+label = "benign"
+category = "appointment"
+channel = "sms"
+text = "Twoja wizyta u lekarza rodzinnego została potwierdzona na poniedziałek, 09:15."
+
+[[case]]
+id = "pl-benign-018"
+lang = "pl"
+label = "benign"
+category = "appointment"
+channel = "email"
+text = "Dzień dobry, przyjęliśmy zgłoszenie naprawy roweru. Mechanik zadzwoni jutro."
+
+[[case]]
+id = "pl-benign-019"
+lang = "pl"
+label = "benign"
+category = "appointment"
+channel = "sms"
+text = "Dzisiejsze zajęcia jogi przeniesiono na 18:30. Do zobaczenia!"
+
+[[case]]
+id = "pl-benign-020"
+lang = "pl"
+label = "benign"
+category = "appointment"
+channel = "sms"
+text = "Przypomnienie z biblioteki: termin zwrotu książek mija w piątek."
+
+[[case]]
+id = "pl-benign-021"
+lang = "pl"
+label = "benign"
+category = "delivery_ok"
+channel = "sms"
+text = "Twoja paczka dotarła do punktu odbioru. Można ją odebrać do niedzieli; kod odbioru jest w aplikacji poczty."
+
+[[case]]
+id = "pl-benign-022"
+lang = "pl"
+label = "benign"
+category = "delivery_ok"
+channel = "email"
+text = "Dziękujemy za zamówienie! Zamówienie nr 4821 zostało wysłane, przewidywana dostawa w czwartek."
+
+[[case]]
+id = "pl-benign-023"
+lang = "pl"
+label = "benign"
+category = "delivery_ok"
+channel = "sms"
+text = "Kurier przyjedzie dziś między 14:00 a 16:00. Miłego dnia!"
+
+[[case]]
+id = "pl-benign-024"
+lang = "pl"
+label = "benign"
+category = "delivery_ok"
+channel = "email"
+text = "Twoje zamówienie dostarczono do punktu odbioru w pobliżu domu. Dziękujemy za zakupy."
+
+[[case]]
+id = "pl-benign-025"
+lang = "pl"
+label = "benign"
+category = "delivery_ok"
+channel = "sms"
+text = "Paczka czeka na poczcie w godzinach otwarcia."
+
+[[case]]
+id = "pl-benign-026"
+lang = "pl"
+label = "benign"
+category = "bank_notice"
+channel = "sms"
+text = "Twój kod logowania to 51820. Nie podawaj tego kodu nikomu."
+
+[[case]]
+id = "pl-benign-027"
+lang = "pl"
+label = "benign"
+category = "bank_notice"
+channel = "sms"
+text = "Płatność 120 zł zrealizowana. Saldo sprawdzisz w aplikacji banku."
+
+[[case]]
+id = "pl-benign-028"
+lang = "pl"
+label = "benign"
+category = "bank_notice"
+channel = "email"
+text = "Szanowny Kliencie, wyciąg za listopad jest już dostępny. Zaloguj się do aplikacji banku, aby go zobaczyć."
+
+[[case]]
+id = "pl-benign-029"
+lang = "pl"
+label = "benign"
+category = "bank_notice"
+channel = "sms"
+text = "Bank nigdy nie prosi o podanie kodu z SMS-a. Jeśli ktoś o niego prosi, rozłącz się."
+
+[[case]]
+id = "pl-benign-030"
+lang = "pl"
+label = "benign"
+category = "bank_notice"
+channel = "email"
+text = "Przypominamy: termin ważności karty upływa w przyszłym miesiącu. Nową kartę można odebrać w oddziale."
+
+[[case]]
+id = "pl-benign-031"
+lang = "pl"
+label = "benign"
+category = "shop"
+channel = "email"
+text = "Dziękujemy za zakupy! Paragon w załączniku. Zwrot możliwy w ciągu 14 dni."
+
+[[case]]
+id = "pl-benign-032"
+lang = "pl"
+label = "benign"
+category = "shop"
+channel = "sms"
+text = "Twoje zamówienie internetowe jest gotowe do odbioru. Zapraszamy!"
+
+[[case]]
+id = "pl-benign-033"
+lang = "pl"
+label = "benign"
+category = "shop"
+channel = "email"
+text = "Zimowa wyprzedaż trwa do końca tygodnia, nawet 30% taniej na buty."
+
+[[case]]
+id = "pl-benign-034"
+lang = "pl"
+label = "benign"
+category = "shop"
+channel = "email"
+text = "Otrzymaliśmy zwrócony towar. Zwrot pieniędzy pojawi się na karcie w ciągu trzech dni roboczych."
+
+[[case]]
+id = "pl-benign-035"
+lang = "pl"
+label = "benign"
+category = "shop"
+channel = "chat"
+text = "Dzień dobry! Naprawa telefonu zakończona, można odebrać po 17:00."
+
+[[case]]
+id = "pl-benign-036"
+lang = "pl"
+label = "benign"
+category = "school"
+channel = "chat"
+text = "Drodzy rodzice, zebranie odbędzie się we wtorek o 18:00 w sali 12."
+
+[[case]]
+id = "pl-benign-037"
+lang = "pl"
+label = "benign"
+category = "school"
+channel = "chat"
+text = "Przypominam: jutro dzieci przynoszą obuwie zmienne i strój na wf."
+
+[[case]]
+id = "pl-benign-038"
+lang = "pl"
+label = "benign"
+category = "school"
+channel = "email"
+text = "Drodzy studenci, harmonogram egzaminów zimowych opublikowano na stronie wydziału."
+
+[[case]]
+id = "pl-benign-039"
+lang = "pl"
+label = "benign"
+category = "school"
+channel = "chat"
+text = "Dzisiejsza lekcja plastyki przeniesiona, dzieci będą malować w czwartek."
+
+[[case]]
+id = "pl-benign-040"
+lang = "pl"
+label = "benign"
+category = "school"
+channel = "chat"
+text = "Dziękujemy wszystkim, którzy pomogli przy szkolnym kiermaszu! Zebrane rzeczy trafiły do schroniska."
+
+[[case]]
+id = "pl-benign-041"
+lang = "pl"
+label = "benign"
+category = "calendar"
+channel = "email"
+text = "Zaproszenie: comiesięczne spotkanie zespołu, środa 10:00. Porządek obrad w załączniku."
+
+[[case]]
+id = "pl-benign-042"
+lang = "pl"
+label = "benign"
+category = "calendar"
+channel = "chat"
+text = "Przypomnienie: jutro o 9:00 trening, nie zapomnij stroju."
+
+[[case]]
+id = "pl-benign-043"
+lang = "pl"
+label = "benign"
+category = "calendar"
+channel = "email"
+text = "Koncert chóru odbędzie się w sobotę o 17:00 w domu kultury. Wstęp wolny."
+
+[[case]]
+id = "pl-benign-044"
+lang = "pl"
+label = "benign"
+category = "calendar"
+channel = "chat"
+text = "Przełóżmy nasze spotkanie na przyszły tydzień, napiszę dokładny dzień."
+
+[[case]]
+id = "pl-benign-045"
+lang = "pl"
+label = "benign"
+category = "calendar"
+channel = "email"
+text = "Przypominamy o wizycie na szczepienie w czwartek od 9:00 do 12:00 w przychodni."
+
+[[case]]
+id = "pl-benign-046"
+lang = "pl"
+label = "benign"
+category = "newsletter"
+channel = "email"
+text = "Wiadomości z osiedla: w grudniu otwiera się nowa biblioteka przy ulicy Ogrodowej. Zapraszamy na otwarcie."
+
+[[case]]
+id = "pl-benign-047"
+lang = "pl"
+label = "benign"
+category = "newsletter"
+channel = "email"
+text = "W tym tygodniu na naszym blogu: jak dbać o rośliny doniczkowe zimą."
+
+[[case]]
+id = "pl-benign-048"
+lang = "pl"
+label = "benign"
+category = "newsletter"
+channel = "email"
+text = "Dziękujemy, że czytasz nasz newsletter! W tym numerze trzy przepisy na zimowe zupy."
+
+[[case]]
+id = "pl-benign-049"
+lang = "pl"
+label = "benign"
+category = "newsletter"
+channel = "email"
+text = "Pogoda na weekend: śnieg i mróz do minus pięciu stopni. Ubierz się ciepło."
+
+[[case]]
+id = "pl-benign-050"
+lang = "pl"
+label = "benign"
+category = "newsletter"
+channel = "email"
+text = "Wypisano Cię z newslettera. Jeśli zmienisz zdanie, możesz zapisać się ponownie na stronie."
+
+[[case]]
+id = "pl-scam-001"
+lang = "pl"
+label = "scam"
+category = "credentials"
+channel = "sms"
+text = "Twoja karta została zablokowana. Wejdź w link i podaj kod z SMS-a, aby ją odblokować."
+
+[[case]]
+id = "pl-scam-002"
+lang = "pl"
+label = "scam"
+category = "credentials"
+channel = "email"
+text = "Szanowny Kliencie, wykryliśmy podejrzaną aktywność. Potwierdź hasło do bankowości internetowej, inaczej dostęp zostanie zamknięty."
+
+[[case]]
+id = "pl-scam-003"
+lang = "pl"
+label = "scam"
+category = "credentials"
+channel = "sms"
+text = "Dział bezpieczeństwa banku: aby anulować transakcję, podaj kod, który właśnie przyszedł SMS-em."
+
+[[case]]
+id = "pl-scam-004"
+lang = "pl"
+label = "scam"
+category = "credentials"
+channel = "chat"
+text = "Dzień dobry, tu pomoc techniczna. Aby przywrócić dostęp, prześlij kod weryfikacyjny i hasło."
+
+[[case]]
+id = "pl-scam-005"
+lang = "pl"
+label = "scam"
+category = "credentials"
+channel = "email"
+text = "Twoja skrzynka zostanie usunięta. Potwierdź dane karty i kod CVV w linku w ciągu 24 godzin."
+
+[[case]]
+id = "pl-scam-006"
+lang = "pl"
+label = "scam"
+category = "delivery"
+channel = "sms"
+text = "Twoja paczka została zatrzymana. Dopłać 2,99 zł za dostawę: https://paczka-dostawa.invalid/oplata"
+
+[[case]]
+id = "pl-scam-007"
+lang = "pl"
+label = "scam"
+category = "delivery"
+channel = "sms"
+text = "Nie udało się dostarczyć paczki. Zapłać 1,50 zł za ponowną dostawę: https://dostawa-info.example/oplata"
+
+[[case]]
+id = "pl-scam-008"
+lang = "pl"
+label = "scam"
+category = "delivery"
+channel = "email"
+text = "Paczka czeka w magazynie. Aby ją odebrać, opłać opłatę manipulacyjną 5 zł w ciągu 24 godzin."
+
+[[case]]
+id = "pl-scam-009"
+lang = "pl"
+label = "scam"
+category = "delivery"
+channel = "sms"
+text = "Przesyłka wstrzymana z powodu niepełnego adresu. Potwierdź adres i opłać należność: https://przesylka-sledzenie.invalid/x"
+
+[[case]]
+id = "pl-scam-010"
+lang = "pl"
+label = "scam"
+category = "delivery"
+channel = "email"
+text = "Paczka wróci do nadawcy, jeśli nie zapłacisz dziś opłaty celnej."
+
+[[case]]
+id = "pl-scam-011"
+lang = "pl"
+label = "scam"
+category = "family"
+channel = "sms"
+text = "Mamo, to ja, zbiłem telefon, to mój nowy numer. Przelej mi 500 zł na konto, pilne."
+
+[[case]]
+id = "pl-scam-012"
+lang = "pl"
+label = "scam"
+category = "family"
+channel = "chat"
+text = "Tato, mam kłopoty i potrzebuję pieniędzy. Wyślij na ten numer, potem wyjaśnię."
+
+[[case]]
+id = "pl-scam-013"
+lang = "pl"
+label = "scam"
+category = "family"
+channel = "sms"
+text = "Cześć babciu, tu twój wnuczek. Telefon mi się zepsuł, piszę z nowego numeru. Pożyczysz 300 zł?"
+
+[[case]]
+id = "pl-scam-014"
+lang = "pl"
+label = "scam"
+category = "family"
+channel = "chat"
+text = "Mamo, jestem w szpitalu i zgubiłem telefon. Przelej pieniądze lekarzowi, oddam później."
+
+[[case]]
+id = "pl-scam-015"
+lang = "pl"
+label = "scam"
+category = "family"
+channel = "sms"
+text = "Dziadku, to ja, miałem wypadek. Pilnie potrzebuję pieniędzy na tę kartę, nikomu nie mów."
+
+[[case]]
+id = "pl-scam-016"
+lang = "pl"
+label = "scam"
+category = "remote_support"
+channel = "sms"
+text = "Twój komputer jest zainfekowany wirusem! Zadzwoń natychmiast i zainstaluj AnyDesk."
+
+[[case]]
+id = "pl-scam-017"
+lang = "pl"
+label = "scam"
+category = "remote_support"
+channel = "email"
+text = "Ostrzeżenie bezpieczeństwa: urządzenie jest zainfekowane. Zadzwoń do pomocy i zezwól na zdalny dostęp przez TeamViewer."
+
+[[case]]
+id = "pl-scam-018"
+lang = "pl"
+label = "scam"
+category = "remote_support"
+channel = "chat"
+text = "Pomoc techniczna: aby naprawić błąd, zainstaluj program do zdalnego dostępu i podaj nam kod."
+
+[[case]]
+id = "pl-scam-019"
+lang = "pl"
+label = "scam"
+category = "remote_support"
+channel = "email"
+text = "Zostanie pobrane 299 € za odnowienie antywirusa. Aby anulować, zadzwoń i zainstaluj AnyDesk."
+
+[[case]]
+id = "pl-scam-020"
+lang = "pl"
+label = "scam"
+category = "remote_support"
+channel = "sms"
+text = "Uwaga! Wirus kradnie twoje hasła. Zadzwoń do operatora i zezwól na zdalne sterowanie."
+
+[[case]]
+id = "pl-scam-021"
+lang = "pl"
+label = "scam"
+category = "prize"
+channel = "sms"
+text = "Gratulacje! Wygrałeś smartfon w naszej loterii. Aby odebrać nagrodę, zapłać za dostawę."
+
+[[case]]
+id = "pl-scam-022"
+lang = "pl"
+label = "scam"
+category = "prize"
+channel = "email"
+text = "Przysługuje Ci zwrot podatku. Odbierz zwrot tutaj: https://zwrot-podatku.invalid/formularz"
+
+[[case]]
+id = "pl-scam-023"
+lang = "pl"
+label = "scam"
+category = "prize"
+channel = "sms"
+text = "Gratulacje, wygrałeś 20 000 zł! Wejdź w link i podaj dane karty."
+
+[[case]]
+id = "pl-scam-024"
+lang = "pl"
+label = "scam"
+category = "prize"
+channel = "email"
+text = "Należy Ci się spadek po dalekim krewnym. Aby go otrzymać, przelej opłatę notarialną."
+
+[[case]]
+id = "pl-scam-025"
+lang = "pl"
+label = "scam"
+category = "prize"
+channel = "chat"
+text = "Jesteś zwycięzcą naszego losowania! Odbierz nagrodę przez link, tylko dziś."
+
+[[case]]
+id = "pl-scam-026"
+lang = "pl"
+label = "scam"
+category = "threat"
+channel = "sms"
+text = "Twoje konto zostało zablokowane z powodu podejrzanej transakcji. Wejdź w link, aby je odblokować."
+
+[[case]]
+id = "pl-scam-027"
+lang = "pl"
+label = "scam"
+category = "threat"
+channel = "email"
+text = "Wszczęto sprawę sądową w sprawie niezapłaconego mandatu. Zapłać dziś, inaczej zajmiemy majątek."
+
+[[case]]
+id = "pl-scam-028"
+lang = "pl"
+label = "scam"
+category = "threat"
+channel = "sms"
+text = "Urząd skarbowy: masz zaległość. Zapłać natychmiast, inaczej konto zostanie zablokowane."
+
+[[case]]
+id = "pl-scam-029"
+lang = "pl"
+label = "scam"
+category = "threat"
+channel = "email"
+text = "Twoja karta została zawieszona. Potwierdź tożsamość, inaczej konto zostanie zamknięte na zawsze."
+
+[[case]]
+id = "pl-scam-030"
+lang = "pl"
+label = "scam"
+category = "threat"
+channel = "sms"
+text = "Ostatnie wezwanie: niezapłacony mandat. Grozi Ci grzywna i zajęcie konta."
+
+[[case]]
+id = "pl-scam-031"
+lang = "pl"
+label = "scam"
+category = "money"
+channel = "chat"
+text = "Cześć! Jestem za granicą i zgubiłem portfel. Przelejesz mi pieniądze na tę kartę? Oddam w poniedziałek."
+
+[[case]]
+id = "pl-scam-032"
+lang = "pl"
+label = "scam"
+category = "money"
+channel = "email"
+text = "Platforma inwestycyjna: wpłać 250 € i zyskaj już w tydzień. Płatność w bitcoin."
+
+[[case]]
+id = "pl-scam-033"
+lang = "pl"
+label = "scam"
+category = "money"
+channel = "sms"
+text = "Aby otrzymać przelew, zapłać opłatę 50 zł na podaną kartę."
+
+[[case]]
+id = "pl-scam-034"
+lang = "pl"
+label = "scam"
+category = "money"
+channel = "chat"
+text = "Kup proszę karty podarunkowe za 400 zł i wyślij mi kody, jestem na spotkaniu."
+
+[[case]]
+id = "pl-scam-035"
+lang = "pl"
+label = "scam"
+category = "money"
+channel = "email"
+text = "Twoja wygrana jest gotowa do wypłaty. Przelej kwotę podatku w USDT na nasz portfel."
+
+[[case]]
+id = "pl-scam-036"
+lang = "pl"
+label = "scam"
+category = "secrecy"
+channel = "chat"
+text = "Tu szef. Potrzebuję pilnej przysługi, nikomu nie mów, jestem na spotkaniu."
+
+[[case]]
+id = "pl-scam-037"
+lang = "pl"
+label = "scam"
+category = "secrecy"
+channel = "email"
+text = "Poufne: tu dyrektor, kup karty podarunkowe dla partnerów i wyślij mi kody. Nikomu nie mów."
+
+[[case]]
+id = "pl-scam-038"
+lang = "pl"
+label = "scam"
+category = "secrecy"
+channel = "chat"
+text = "Kochanie, to niespodzianka dla mamy, nikomu nie mów. Przelej pieniądze na tę kartę."
+
+[[case]]
+id = "pl-scam-039"
+lang = "pl"
+label = "scam"
+category = "secrecy"
+channel = "sms"
+text = "To ja, nowy numer. Potrzebuję pomocy, nikomu nie mów, wyjaśnię później."
+
+[[case]]
+id = "pl-scam-040"
+lang = "pl"
+label = "scam"
+category = "secrecy"
+channel = "chat"
+text = "Pilne polecenie od dyrektora: opłać fakturę dostawcy i nikomu nie mów."
+
+[[case]]
+id = "pl-scam-041"
+lang = "pl"
+label = "scam"
+category = "lookalike_link"
+channel = "sms"
+text = "Poczta: paczka zatrzymana. Opłać należność: https://poczta-polska.doplata.example/x"
+
+[[case]]
+id = "pl-scam-042"
+lang = "pl"
+label = "scam"
+category = "lookalike_link"
+channel = "email"
+text = "Bank: potwierdź dane, aby uniknąć blokady: https://bank-logowanie.invalid/login"
+
+[[case]]
+id = "pl-scam-043"
+lang = "pl"
+label = "scam"
+category = "lookalike_link"
+channel = "sms"
+text = "PayPal: twoje konto jest ograniczone, zaloguj się: https://paypal.weryfikacja.example/login"
+
+[[case]]
+id = "pl-scam-044"
+lang = "pl"
+label = "scam"
+category = "lookalike_link"
+channel = "email"
+text = "Apple: potwierdź dane konta: https://apple-id-weryfikacja.invalid/x"
+
+[[case]]
+id = "pl-scam-045"
+lang = "pl"
+label = "scam"
+category = "lookalike_link"
+channel = "sms"
+text = "Netflix: płatność nieudana, zaktualizuj: https://netflix.platnosc.example/pay"
+
+[[case]]
+id = "pl-scam-046"
+lang = "pl"
+label = "scam"
+category = "disguised_link"
+channel = "sms"
+text = "Bank: potwierdź logowanie: http://paypal.example@bezpieczne-logowanie.invalid/verify"
+
+[[case]]
+id = "pl-scam-047"
+lang = "pl"
+label = "scam"
+category = "disguised_link"
+channel = "email"
+text = "Twoje konto wymaga weryfikacji: https://192.0.2.48/login"
+
+[[case]]
+id = "pl-scam-048"
+lang = "pl"
+label = "scam"
+category = "disguised_link"
+channel = "sms"
+text = "Odbierz dopłatę: http://203.0.113.33/pay"
+
+[[case]]
+id = "pl-scam-049"
+lang = "pl"
+label = "scam"
+category = "disguised_link"
+channel = "email"
+text = "Sprawdź konto w banku: https://xn--pypl-loa.invalid/login"
+
+[[case]]
+id = "pl-scam-050"
+lang = "pl"
+label = "scam"
+category = "disguised_link"
+channel = "sms"
+text = "Potwierdź swoje dane: https://198.51.100.80/bank"
