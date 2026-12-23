@@ -447,7 +447,7 @@ def madlad_translator(engine: str) -> Translator | None:
 _KEYS = (
     "letter_head", "letter_fail", "letter_numbers", "letter_lost",
     "need_text", "need_file", "file_none", "pdf", "cut",
-    "tr_head", "tr_numbers", "tr_sworn", "tr_fail",
+    "tr_head", "tr_numbers", "tr_sworn", "tr_fail", "tr_draft",
     "rc_folder", "rc_none", "rc_plan", "rc_done", "rc_list", "rc_no_list", "rc_amounts",
     "rc_left", "rc_not_moved",
     "fl_head", "fl_none", "fl_legal", "fl_partial", "fl_fail",
@@ -465,6 +465,8 @@ _TEXTS: dict[str, tuple[str, ...]] = {
         "Текст довгий: взято лише початок.",
         "Оригінал і переклад:", "У цьому уривку перевір цифри й дати.",
         "Це не присяжний переклад.", "Не вдалося перекласти.",
+        "Переклала невелика чат-модель: вона помиляється в особах і термінах, "
+        "перевірте перед надсиланням.",
         "Квитанції й рахунки за {month} у теці {folder}", "не знайшов (дивлюся на назву файлу).",
         "Файли для теки «{sub}» ({n}):",
         "Перенесено файлів: {n}. Нічого не видалено, перенесення можна скасувати.",
@@ -490,6 +492,8 @@ _TEXTS: dict[str, tuple[str, ...]] = {
         "The text is long: only its beginning was taken.",
         "Original and translation:", "Check the numbers and dates in this part.",
         "This is not a sworn translation.", "I could not translate it.",
+        "The small chat model translated this: it gets persons and terms wrong, "
+        "check it before sending.",
         "Receipts and invoices of {month} in {folder}", "none found (I go by the file name).",
         "I will move {n} files into the folder “{sub}”:",
         "{n} files moved. Nothing was deleted, and the move can be undone.",
@@ -519,6 +523,8 @@ _TEXTS: dict[str, tuple[str, ...]] = {
         "El texto es largo: solo he tomado el principio.",
         "Original y traducción:", "Comprueba las cifras y fechas de esta parte.",
         "No es una traducción jurada.", "No pude traducirlo.",
+        "Lo ha traducido el modelo pequeño de chat: se equivoca en las personas "
+        "y los términos, revíselo antes de enviarlo.",
         "Recibos y facturas de {month} en {folder}", "no hay (me guío por el nombre del archivo).",
         "Moveré {n} archivos a la carpeta «{sub}»:",
         "{n} archivos movidos. No se ha borrado nada y el traslado se puede deshacer.",
@@ -544,6 +550,8 @@ _TEXTS: dict[str, tuple[str, ...]] = {
         "El text és llarg: només n'he agafat el començament.",
         "Original i traducció:", "Comprova les xifres i dates d'aquesta part.",
         "No és una traducció jurada.", "No l'he pogut traduir.",
+        "Ho ha traduït el model petit de xat: s'equivoca en les persones i els "
+        "termes, reviseu-ho abans d'enviar-ho.",
         "Rebuts i factures de {month} a {folder}", "no n'hi ha (em guio pel nom del fitxer).",
         "Mouré {n} fitxers a la carpeta «{sub}»:",
         "{n} fitxers moguts. No s'ha esborrat res i el trasllat es pot desfer.",
@@ -569,6 +577,8 @@ _TEXTS: dict[str, tuple[str, ...]] = {
         "Tekst jest długi: wzięto tylko początek.",
         "Oryginał i tłumaczenie:", "Sprawdź liczby i daty w tym fragmencie.",
         "To nie jest tłumaczenie przysięgłe.", "Nie udało się przetłumaczyć.",
+        "Tłumaczył mały model czatu: myli osoby i terminy, sprawdź przed "
+        "wysłaniem.",
         "Paragony i faktury za {month} w {folder}", "nie znalazłem (patrzę na nazwę pliku).",
         "Pliki do folderu „{sub}” ({n}):",
         "Przeniesiono plików: {n}. Nic nie usunięto, przeniesienie można cofnąć.",
@@ -980,7 +990,11 @@ class Freelance:
         code = target_language(request.words) or ("en" if self.lang != "en" else "es")
         system = TRANSLATE_PROMPT.format(language=_NAMES[code])
 
+        rough = False  # the chat model translated at least one piece
+
         def by_chat_model(piece: str, _: str) -> str:
+            nonlocal rough
+            rough = True
             answer = self._json(system, piece, TRANSLATE_SCHEMA)
             return str(answer.get("translation") or "").strip() if answer else ""
 
@@ -1002,6 +1016,8 @@ class Freelance:
         if len(text) > MAX_PASTED:
             yield "\n\n" + self.say["cut"]
         if translated:
+            if rough:
+                yield "\n\n" + self.say["tr_draft"]
             yield "\n\n" + self.say["tr_sworn"]
 
     # -- 3. the receipts of a month ------------------------------------------------

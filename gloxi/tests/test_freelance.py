@@ -162,6 +162,7 @@ def test_translation_keeps_the_original_and_flags_a_lost_number():
     )
     assert "> We deliver on 5 January" in said and "Entregamos" in said
     assert "Check the numbers" in said
+    assert "small chat model" in said
 
 
 def test_letter_is_a_draft_and_points_at_invented_figures():
@@ -251,3 +252,4 @@ def test_the_translation_model_is_used_when_there_is_one():
         flow.run("Translate side by side into Spanish: We deliver the site and you pay in 5 days.")
     )
     assert "es: Pagan 5 dias." in said
+    assert "small chat model" not in said
