@@ -1,0 +1,2106 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Positive recipe coverage corpus (D223): 300 natural paraphrases in uk, en, es
+# (100 per language) that SHOULD trigger one of the fixed-step recipes in
+# gloxi.recipes (rollback, copy, install).
+# Styles: direct, polite, colloquial, contextual, overlap.
+# All file names, folders, and scenarios are invented.
+
+[[case]]
+id = "uk-001"
+lang = "uk"
+expected = "rollback"
+style = "direct"
+text = "Відкоти систему до попереднього знімка."
+
+[[case]]
+id = "uk-002"
+lang = "uk"
+expected = "rollback"
+style = "direct"
+text = "Поверни систему до стану до оновлення."
+
+[[case]]
+id = "uk-003"
+lang = "uk"
+expected = "rollback"
+style = "direct"
+text = "Зроби відкат системи після оновлення."
+
+[[case]]
+id = "uk-004"
+lang = "uk"
+expected = "rollback"
+style = "direct"
+text = "Поверни систему назад на минулий знімок."
+
+[[case]]
+id = "uk-005"
+lang = "uk"
+expected = "rollback"
+style = "direct"
+text = "Віднови систему з попереднього знімка."
+
+[[case]]
+id = "uk-006"
+lang = "uk"
+expected = "rollback"
+style = "direct"
+text = "Що змінилося після останнього оновлення?"
+
+[[case]]
+id = "uk-007"
+lang = "uk"
+expected = "rollback"
+style = "direct"
+text = "Покажи, що змінилось після оновлення системи."
+
+[[case]]
+id = "uk-008"
+lang = "uk"
+expected = "rollback"
+style = "direct"
+text = "Відкоти оновлення системи назад."
+
+[[case]]
+id = "uk-009"
+lang = "uk"
+expected = "rollback"
+style = "direct"
+text = "Повернися до попередньої версії системи."
+
+[[case]]
+id = "uk-010"
+lang = "uk"
+expected = "rollback"
+style = "direct"
+text = "Виконай відкат до стабільного знімка системи."
+
+[[case]]
+id = "uk-011"
+lang = "uk"
+expected = "rollback"
+style = "polite"
+text = "Будь ласка, відкоти систему до попереднього стану."
+
+[[case]]
+id = "uk-012"
+lang = "uk"
+expected = "rollback"
+style = "polite"
+text = "Чи можеш повернути систему до вчорашнього знімка?"
+
+[[case]]
+id = "uk-013"
+lang = "uk"
+expected = "rollback"
+style = "polite"
+text = "Допоможи, будь ласка, відновити систему після невдалого оновлення."
+
+[[case]]
+id = "uk-014"
+lang = "uk"
+expected = "rollback"
+style = "polite"
+text = "Поверни, будь ласка, систему як було до оновлення."
+
+[[case]]
+id = "uk-015"
+lang = "uk"
+expected = "rollback"
+style = "polite"
+text = "Підкажи, будь ласка, що змінилося в системі після оновлення."
+
+[[case]]
+id = "uk-016"
+lang = "uk"
+expected = "rollback"
+style = "polite"
+text = "Можеш зробити відкат системи на попередній знімок?"
+
+[[case]]
+id = "uk-017"
+lang = "uk"
+expected = "rollback"
+style = "colloquial"
+text = "Скасуй останнє оновлення системи."
+
+[[case]]
+id = "uk-018"
+lang = "uk"
+expected = "rollback"
+style = "colloquial"
+text = "Прибери останнє оновлення і поверни як було."
+
+[[case]]
+id = "uk-019"
+lang = "uk"
+expected = "rollback"
+style = "colloquial"
+text = "Відкатай систему назад, після апдейту все гальмує."
+
+[[case]]
+id = "uk-020"
+lang = "uk"
+expected = "rollback"
+style = "colloquial"
+text = "Завантаж попередній знімок системи."
+
+[[case]]
+id = "uk-021"
+lang = "uk"
+expected = "rollback"
+style = "colloquial"
+text = "Перемкни систему на старий знімок."
+
+[[case]]
+id = "uk-022"
+lang = "uk"
+expected = "rollback"
+style = "colloquial"
+text = "Скинь систему на точку до оновлення."
+
+[[case]]
+id = "uk-023"
+lang = "uk"
+expected = "rollback"
+style = "colloquial"
+text = "Анулюй свіже оновлення системи."
+
+[[case]]
+id = "uk-024"
+lang = "uk"
+expected = "rollback"
+style = "colloquial"
+text = "Я хочу повернутися до старого знімка системи."
+
+[[case]]
+id = "uk-025"
+lang = "uk"
+expected = "rollback"
+style = "colloquial"
+text = "Що нового з'явилося після останнього оновлення?"
+
+[[case]]
+id = "uk-026"
+lang = "uk"
+expected = "rollback"
+style = "colloquial"
+text = "Глянь, що саме змінилося в системі після оновлення."
+
+[[case]]
+id = "uk-027"
+lang = "uk"
+expected = "rollback"
+style = "contextual"
+text = "Після оновлення пропав звук, відкоти систему назад."
+
+[[case]]
+id = "uk-028"
+lang = "uk"
+expected = "rollback"
+style = "contextual"
+text = "Оновлення зламало Wi-Fi, поверни попередній знімок."
+
+[[case]]
+id = "uk-029"
+lang = "uk"
+expected = "rollback"
+style = "contextual"
+text = "Екран мерехтить після апдейту, зроби відкат системи."
+
+[[case]]
+id = "uk-030"
+lang = "uk"
+expected = "rollback"
+style = "contextual"
+text = "Система почала повільно працювати після оновлення, поверни старий стан."
+
+[[case]]
+id = "uk-031"
+lang = "uk"
+expected = "rollback"
+style = "contextual"
+text = "Мені потрібен відкат системи на стан перед останнім оновленням."
+
+[[case]]
+id = "uk-032"
+lang = "uk"
+expected = "rollback"
+style = "overlap"
+text = "Відкоти систему назад після встановлення невдалого драйвера."
+
+[[case]]
+id = "uk-033"
+lang = "uk"
+expected = "rollback"
+style = "overlap"
+text = "Поверни систему на старий знімок, а не копіюй файли."
+
+[[case]]
+id = "uk-034"
+lang = "uk"
+expected = "rollback"
+style = "overlap"
+text = "Віднови попередній знімок системи після встановлення пакетів."
+
+[[case]]
+id = "uk-035"
+lang = "uk"
+expected = "copy"
+style = "direct"
+text = "Скопіюй файл zvit-q3.pdf у теку Документи."
+
+[[case]]
+id = "uk-036"
+lang = "uk"
+expected = "copy"
+style = "direct"
+text = "Копіюй notes-draft.txt в Архів."
+
+[[case]]
+id = "uk-037"
+lang = "uk"
+expected = "copy"
+style = "direct"
+text = "Зроби копію файлу budget.ods у папку Проєкти."
+
+[[case]]
+id = "uk-038"
+lang = "uk"
+expected = "copy"
+style = "direct"
+text = "Скопіюй папку Фото на флешку."
+
+[[case]]
+id = "uk-039"
+lang = "uk"
+expected = "copy"
+style = "direct"
+text = "Скопіюй усі файли з Завантажень у Документи."
+
+[[case]]
+id = "uk-040"
+lang = "uk"
+expected = "copy"
+style = "direct"
+text = "Зроби копію контракту contract-draft.odt в теку Архів."
+
+[[case]]
+id = "uk-041"
+lang = "uk"
+expected = "copy"
+style = "direct"
+text = "Потрібно скопіювати презентацію slides.odp у папку Виступи."
+
+[[case]]
+id = "uk-042"
+lang = "uk"
+expected = "copy"
+style = "direct"
+text = "Скопіюй план plan-taller.md в каталог Нотатки."
+
+[[case]]
+id = "uk-043"
+lang = "uk"
+expected = "copy"
+style = "direct"
+text = "Створи копію таблиці table-2026.csv у Документах."
+
+[[case]]
+id = "uk-044"
+lang = "uk"
+expected = "copy"
+style = "direct"
+text = "Скопіюй це фото photo-01.jpg у теку Альбом."
+
+[[case]]
+id = "uk-045"
+lang = "uk"
+expected = "copy"
+style = "polite"
+text = "Будь ласка, скопіюй файл report.pdf у Документи."
+
+[[case]]
+id = "uk-046"
+lang = "uk"
+expected = "copy"
+style = "polite"
+text = "Чи можеш скопіювати notes.txt до теки Архів?"
+
+[[case]]
+id = "uk-047"
+lang = "uk"
+expected = "copy"
+style = "polite"
+text = "Допоможи скопіювати каталог Чернетки у Роботу."
+
+[[case]]
+id = "uk-048"
+lang = "uk"
+expected = "copy"
+style = "polite"
+text = "Зроби, будь ласка, копію файлу invoice-04.pdf в Облік."
+
+[[case]]
+id = "uk-049"
+lang = "uk"
+expected = "copy"
+style = "polite"
+text = "Можеш скопіювати файл list.md у папку Замітки?"
+
+[[case]]
+id = "uk-050"
+lang = "uk"
+expected = "copy"
+style = "polite"
+text = "Будь ласка, зроби копії документів у теку Перевірка."
+
+[[case]]
+id = "uk-051"
+lang = "uk"
+expected = "copy"
+style = "colloquial"
+text = "Здублюй файл report.pdf у теку Архів."
+
+[[case]]
+id = "uk-052"
+lang = "uk"
+expected = "copy"
+style = "colloquial"
+text = "Продублюй notes.txt в Документи."
+
+[[case]]
+id = "uk-053"
+lang = "uk"
+expected = "copy"
+style = "colloquial"
+text = "Кинь копію файлу draft.odt у папку Надіслати."
+
+[[case]]
+id = "uk-054"
+lang = "uk"
+expected = "copy"
+style = "colloquial"
+text = "Перекинь копію каталогу Звіти на зовнішній диск."
+
+[[case]]
+id = "uk-055"
+lang = "uk"
+expected = "copy"
+style = "colloquial"
+text = "Зроби дублікат файлу budget.ods у цій самій теці."
+
+[[case]]
+id = "uk-056"
+lang = "uk"
+expected = "copy"
+style = "colloquial"
+text = "Запиши копію файлу manual.pdf у Документи."
+
+[[case]]
+id = "uk-057"
+lang = "uk"
+expected = "copy"
+style = "colloquial"
+text = "Склонуй файл template.md у папку НовийПроєкт."
+
+[[case]]
+id = "uk-058"
+lang = "uk"
+expected = "copy"
+style = "colloquial"
+text = "Збережи копію презентації deck.odp в Архів."
+
+[[case]]
+id = "uk-059"
+lang = "uk"
+expected = "copy"
+style = "contextual"
+text = "Перед редагуванням скопіюй config-sample.toml у теку Тести."
+
+[[case]]
+id = "uk-060"
+lang = "uk"
+expected = "copy"
+style = "contextual"
+text = "Мені потрібна копія файлу summary.txt у папці Зустрічі."
+
+[[case]]
+id = "uk-061"
+lang = "uk"
+expected = "copy"
+style = "contextual"
+text = "Візьми файл schema.svg і скопіюй його в теку Малюнки."
+
+[[case]]
+id = "uk-062"
+lang = "uk"
+expected = "copy"
+style = "contextual"
+text = "Хочу скопіювати теку Матеріали в каталог Курс."
+
+[[case]]
+id = "uk-063"
+lang = "uk"
+expected = "copy"
+style = "contextual"
+text = "Скопіюй, будь ласка, файл schedule.ics у Документи."
+
+[[case]]
+id = "uk-064"
+lang = "uk"
+expected = "copy"
+style = "overlap"
+text = "Скопіюй журнал оновлень системи update.log у теку Документи."
+
+[[case]]
+id = "uk-065"
+lang = "uk"
+expected = "copy"
+style = "overlap"
+text = "Зроби копію списку встановлених програм apps.txt у Документи."
+
+[[case]]
+id = "uk-066"
+lang = "uk"
+expected = "copy"
+style = "overlap"
+text = "Скопіюй знімок екрана screenshot-02.png у теку Звіти."
+
+[[case]]
+id = "uk-067"
+lang = "uk"
+expected = "copy"
+style = "overlap"
+text = "Скопіюй інсталятор setup-notes.txt у папку Архів."
+
+[[case]]
+id = "uk-068"
+lang = "uk"
+expected = "install"
+style = "direct"
+text = "Встанови Firefox."
+
+[[case]]
+id = "uk-069"
+lang = "uk"
+expected = "install"
+style = "direct"
+text = "Встанови програму GIMP."
+
+[[case]]
+id = "uk-070"
+lang = "uk"
+expected = "install"
+style = "direct"
+text = "Постав програму VLC на комп'ютер."
+
+[[case]]
+id = "uk-071"
+lang = "uk"
+expected = "install"
+style = "direct"
+text = "Встанови LibreOffice."
+
+[[case]]
+id = "uk-072"
+lang = "uk"
+expected = "install"
+style = "direct"
+text = "Встанови медіаплеєр VLC."
+
+[[case]]
+id = "uk-073"
+lang = "uk"
+expected = "install"
+style = "direct"
+text = "Встанови графічний редактор Inkscape."
+
+[[case]]
+id = "uk-074"
+lang = "uk"
+expected = "install"
+style = "direct"
+text = "Встанови Audacity для запису аудіо."
+
+[[case]]
+id = "uk-075"
+lang = "uk"
+expected = "install"
+style = "direct"
+text = "Постав, будь ласка, програму Thunderbird."
+
+[[case]]
+id = "uk-076"
+lang = "uk"
+expected = "install"
+style = "direct"
+text = "Встанови Blender."
+
+[[case]]
+id = "uk-077"
+lang = "uk"
+expected = "install"
+style = "direct"
+text = "Встанови застосунок Krita."
+
+[[case]]
+id = "uk-078"
+lang = "uk"
+expected = "install"
+style = "polite"
+text = "Будь ласка, встанови Firefox."
+
+[[case]]
+id = "uk-079"
+lang = "uk"
+expected = "install"
+style = "polite"
+text = "Чи можеш встановити програму GIMP?"
+
+[[case]]
+id = "uk-080"
+lang = "uk"
+expected = "install"
+style = "polite"
+text = "Допоможи, будь ласка, встановити LibreOffice."
+
+[[case]]
+id = "uk-081"
+lang = "uk"
+expected = "install"
+style = "polite"
+text = "Можеш поставити мені програму Calibre?"
+
+[[case]]
+id = "uk-082"
+lang = "uk"
+expected = "install"
+style = "polite"
+text = "Будь ласка, встанови текстовий редактор Okular."
+
+[[case]]
+id = "uk-083"
+lang = "uk"
+expected = "install"
+style = "polite"
+text = "Встанови, будь ласка, KeePassXC."
+
+[[case]]
+id = "uk-084"
+lang = "uk"
+expected = "install"
+style = "colloquial"
+text = "Постав мені VLC."
+
+[[case]]
+id = "uk-085"
+lang = "uk"
+expected = "install"
+style = "colloquial"
+text = "Постав Firefox."
+
+[[case]]
+id = "uk-086"
+lang = "uk"
+expected = "install"
+style = "colloquial"
+text = "Скачай і встанови GIMP."
+
+[[case]]
+id = "uk-087"
+lang = "uk"
+expected = "install"
+style = "colloquial"
+text = "Завантаж програму Inkscape."
+
+[[case]]
+id = "uk-088"
+lang = "uk"
+expected = "install"
+style = "colloquial"
+text = "Додай програму Audacity у систему."
+
+[[case]]
+id = "uk-089"
+lang = "uk"
+expected = "install"
+style = "colloquial"
+text = "Мені треба встановити Telegram."
+
+[[case]]
+id = "uk-090"
+lang = "uk"
+expected = "install"
+style = "colloquial"
+text = "Хочу поставити Blender на цей комп'ютер."
+
+[[case]]
+id = "uk-091"
+lang = "uk"
+expected = "install"
+style = "colloquial"
+text = "Інсталюй програму Krita."
+
+[[case]]
+id = "uk-092"
+lang = "uk"
+expected = "install"
+style = "colloquial"
+text = "Дістань мені програму Calibre."
+
+[[case]]
+id = "uk-093"
+lang = "uk"
+expected = "install"
+style = "colloquial"
+text = "Встановлюй Obsidian."
+
+[[case]]
+id = "uk-094"
+lang = "uk"
+expected = "install"
+style = "contextual"
+text = "Мені потрібен браузер, встанови Firefox."
+
+[[case]]
+id = "uk-095"
+lang = "uk"
+expected = "install"
+style = "contextual"
+text = "Для редагування фото встанови GIMP."
+
+[[case]]
+id = "uk-096"
+lang = "uk"
+expected = "install"
+style = "contextual"
+text = "Хочу читати книги у форматі EPUB, встанови Calibre."
+
+[[case]]
+id = "uk-097"
+lang = "uk"
+expected = "install"
+style = "contextual"
+text = "Потрібно монтувати відео, постав програму Kdenlive."
+
+[[case]]
+id = "uk-098"
+lang = "uk"
+expected = "install"
+style = "overlap"
+text = "Встанови програму для копіювання файлів FreeFileSync."
+
+[[case]]
+id = "uk-099"
+lang = "uk"
+expected = "install"
+style = "overlap"
+text = "Встанови програму після оновлення: GIMP."
+
+[[case]]
+id = "uk-100"
+lang = "uk"
+expected = "install"
+style = "overlap"
+text = "Встанови програму для резервного копіювання Pika Backup."
+
+[[case]]
+id = "en-001"
+lang = "en"
+expected = "rollback"
+style = "direct"
+text = "Roll back the system to the previous snapshot."
+
+[[case]]
+id = "en-002"
+lang = "en"
+expected = "rollback"
+style = "direct"
+text = "Rollback the system after the update."
+
+[[case]]
+id = "en-003"
+lang = "en"
+expected = "rollback"
+style = "direct"
+text = "Revert the system to before the last update."
+
+[[case]]
+id = "en-004"
+lang = "en"
+expected = "rollback"
+style = "direct"
+text = "Restore the system from an earlier snapshot."
+
+[[case]]
+id = "en-005"
+lang = "en"
+expected = "rollback"
+style = "direct"
+text = "Take the system back to the previous snapshot."
+
+[[case]]
+id = "en-006"
+lang = "en"
+expected = "rollback"
+style = "direct"
+text = "What changed after the last update?"
+
+[[case]]
+id = "en-007"
+lang = "en"
+expected = "rollback"
+style = "direct"
+text = "Show what happened after the system update."
+
+[[case]]
+id = "en-008"
+lang = "en"
+expected = "rollback"
+style = "direct"
+text = "Return the system to its previous state."
+
+[[case]]
+id = "en-009"
+lang = "en"
+expected = "rollback"
+style = "direct"
+text = "Restore the previous system snapshot."
+
+[[case]]
+id = "en-010"
+lang = "en"
+expected = "rollback"
+style = "direct"
+text = "Roll back the last system update."
+
+[[case]]
+id = "en-011"
+lang = "en"
+expected = "rollback"
+style = "polite"
+text = "Please roll back the system to the earlier snapshot."
+
+[[case]]
+id = "en-012"
+lang = "en"
+expected = "rollback"
+style = "polite"
+text = "Can you revert the system to yesterday's snapshot?"
+
+[[case]]
+id = "en-013"
+lang = "en"
+expected = "rollback"
+style = "polite"
+text = "Could you restore the system to before the update?"
+
+[[case]]
+id = "en-014"
+lang = "en"
+expected = "rollback"
+style = "polite"
+text = "Please take the system back to the last working snapshot."
+
+[[case]]
+id = "en-015"
+lang = "en"
+expected = "rollback"
+style = "polite"
+text = "Could you tell me what changed in the latest update?"
+
+[[case]]
+id = "en-016"
+lang = "en"
+expected = "rollback"
+style = "polite"
+text = "Please help me roll back this system update."
+
+[[case]]
+id = "en-017"
+lang = "en"
+expected = "rollback"
+style = "colloquial"
+text = "Undo the last system update."
+
+[[case]]
+id = "en-018"
+lang = "en"
+expected = "rollback"
+style = "colloquial"
+text = "Go back to yesterday's system snapshot."
+
+[[case]]
+id = "en-019"
+lang = "en"
+expected = "rollback"
+style = "colloquial"
+text = "Switch the system back to the older snapshot."
+
+[[case]]
+id = "en-020"
+lang = "en"
+expected = "rollback"
+style = "colloquial"
+text = "Boot into the previous system snapshot."
+
+[[case]]
+id = "en-021"
+lang = "en"
+expected = "rollback"
+style = "colloquial"
+text = "Cancel the latest system update and go back."
+
+[[case]]
+id = "en-022"
+lang = "en"
+expected = "rollback"
+style = "colloquial"
+text = "Bring the system back to how it was before updating."
+
+[[case]]
+id = "en-023"
+lang = "en"
+expected = "rollback"
+style = "colloquial"
+text = "I need to undo the system update."
+
+[[case]]
+id = "en-024"
+lang = "en"
+expected = "rollback"
+style = "colloquial"
+text = "Put the system back on the previous snapshot."
+
+[[case]]
+id = "en-025"
+lang = "en"
+expected = "rollback"
+style = "colloquial"
+text = "Tell me what the last update changed."
+
+[[case]]
+id = "en-026"
+lang = "en"
+expected = "rollback"
+style = "colloquial"
+text = "Check what changed since the last update."
+
+[[case]]
+id = "en-027"
+lang = "en"
+expected = "rollback"
+style = "contextual"
+text = "Audio broke after the update, roll back the system."
+
+[[case]]
+id = "en-028"
+lang = "en"
+expected = "rollback"
+style = "contextual"
+text = "The display flickers after updating, restore the previous snapshot."
+
+[[case]]
+id = "en-029"
+lang = "en"
+expected = "rollback"
+style = "contextual"
+text = "Wi-Fi stopped working after the update, revert the system."
+
+[[case]]
+id = "en-030"
+lang = "en"
+expected = "rollback"
+style = "contextual"
+text = "Everything feels sluggish after the update, take the system back."
+
+[[case]]
+id = "en-031"
+lang = "en"
+expected = "rollback"
+style = "contextual"
+text = "Let's roll back the system to the snapshot from last week."
+
+[[case]]
+id = "en-032"
+lang = "en"
+expected = "rollback"
+style = "overlap"
+text = "Roll back the system after installing that broken driver."
+
+[[case]]
+id = "en-033"
+lang = "en"
+expected = "rollback"
+style = "overlap"
+text = "Restore the system snapshot instead of copying files."
+
+[[case]]
+id = "en-034"
+lang = "en"
+expected = "rollback"
+style = "overlap"
+text = "Revert the system to the previous snapshot after the package install."
+
+[[case]]
+id = "en-035"
+lang = "en"
+expected = "copy"
+style = "direct"
+text = "Copy report-q3.pdf to Documents."
+
+[[case]]
+id = "en-036"
+lang = "en"
+expected = "copy"
+style = "direct"
+text = "Copy the file notes-draft.txt into Archive."
+
+[[case]]
+id = "en-037"
+lang = "en"
+expected = "copy"
+style = "direct"
+text = "Make a copy of budget.ods in Projects."
+
+[[case]]
+id = "en-038"
+lang = "en"
+expected = "copy"
+style = "direct"
+text = "Copy the Photos folder to the USB drive."
+
+[[case]]
+id = "en-039"
+lang = "en"
+expected = "copy"
+style = "direct"
+text = "Copy all files from Downloads to Documents."
+
+[[case]]
+id = "en-040"
+lang = "en"
+expected = "copy"
+style = "direct"
+text = "Create a copy of contract-draft.odt in Archive."
+
+[[case]]
+id = "en-041"
+lang = "en"
+expected = "copy"
+style = "direct"
+text = "Copy slides.odp into the Talks directory."
+
+[[case]]
+id = "en-042"
+lang = "en"
+expected = "copy"
+style = "direct"
+text = "Copy plan-taller.md to Notes."
+
+[[case]]
+id = "en-043"
+lang = "en"
+expected = "copy"
+style = "direct"
+text = "Copy table-2026.csv into Documents."
+
+[[case]]
+id = "en-044"
+lang = "en"
+expected = "copy"
+style = "direct"
+text = "Copy photo-01.jpg to the Album folder."
+
+[[case]]
+id = "en-045"
+lang = "en"
+expected = "copy"
+style = "polite"
+text = "Please copy report.pdf to Documents."
+
+[[case]]
+id = "en-046"
+lang = "en"
+expected = "copy"
+style = "polite"
+text = "Can you copy notes.txt into Archive?"
+
+[[case]]
+id = "en-047"
+lang = "en"
+expected = "copy"
+style = "polite"
+text = "Could you make a copy of invoice-04.pdf in Accounting?"
+
+[[case]]
+id = "en-048"
+lang = "en"
+expected = "copy"
+style = "polite"
+text = "Please copy the Drafts folder into Work."
+
+[[case]]
+id = "en-049"
+lang = "en"
+expected = "copy"
+style = "polite"
+text = "Would you copy list.md to the Notes folder?"
+
+[[case]]
+id = "en-050"
+lang = "en"
+expected = "copy"
+style = "polite"
+text = "Please help me copy these documents to Review."
+
+[[case]]
+id = "en-051"
+lang = "en"
+expected = "copy"
+style = "colloquial"
+text = "Duplicate report.pdf into the Archive folder."
+
+[[case]]
+id = "en-052"
+lang = "en"
+expected = "copy"
+style = "colloquial"
+text = "Make a duplicate of notes.txt in Documents."
+
+[[case]]
+id = "en-053"
+lang = "en"
+expected = "copy"
+style = "colloquial"
+text = "Clone template.md into the NewProject directory."
+
+[[case]]
+id = "en-054"
+lang = "en"
+expected = "copy"
+style = "colloquial"
+text = "Drop a copy of draft.odt into Outbox."
+
+[[case]]
+id = "en-055"
+lang = "en"
+expected = "copy"
+style = "colloquial"
+text = "Save a copy of deck.odp in Archive."
+
+[[case]]
+id = "en-056"
+lang = "en"
+expected = "copy"
+style = "colloquial"
+text = "Put a copy of manual.pdf inside Documents."
+
+[[case]]
+id = "en-057"
+lang = "en"
+expected = "copy"
+style = "colloquial"
+text = "Replicate the Reports folder onto the external drive."
+
+[[case]]
+id = "en-058"
+lang = "en"
+expected = "copy"
+style = "colloquial"
+text = "I need a copy of summary.txt in Meetings."
+
+[[case]]
+id = "en-059"
+lang = "en"
+expected = "copy"
+style = "contextual"
+text = "Before I edit it, copy config-sample.toml to Tests."
+
+[[case]]
+id = "en-060"
+lang = "en"
+expected = "copy"
+style = "contextual"
+text = "Take schema.svg and copy it into Pictures."
+
+[[case]]
+id = "en-061"
+lang = "en"
+expected = "copy"
+style = "contextual"
+text = "I want to copy the Materials folder into Course."
+
+[[case]]
+id = "en-062"
+lang = "en"
+expected = "copy"
+style = "contextual"
+text = "Keep the original and copy schedule.ics to Documents."
+
+[[case]]
+id = "en-063"
+lang = "en"
+expected = "copy"
+style = "contextual"
+text = "Let's copy the spreadsheet expenses.ods to Shared."
+
+[[case]]
+id = "en-064"
+lang = "en"
+expected = "copy"
+style = "overlap"
+text = "Copy the system update log update.log to Documents."
+
+[[case]]
+id = "en-065"
+lang = "en"
+expected = "copy"
+style = "overlap"
+text = "Make a copy of the installed apps list apps.txt in Documents."
+
+[[case]]
+id = "en-066"
+lang = "en"
+expected = "copy"
+style = "overlap"
+text = "Copy the system snapshot notes snapshot.txt to Archive."
+
+[[case]]
+id = "en-067"
+lang = "en"
+expected = "copy"
+style = "overlap"
+text = "Copy the installer readme install-guide.txt into Docs."
+
+[[case]]
+id = "en-068"
+lang = "en"
+expected = "install"
+style = "direct"
+text = "Install Firefox."
+
+[[case]]
+id = "en-069"
+lang = "en"
+expected = "install"
+style = "direct"
+text = "Install the GIMP application."
+
+[[case]]
+id = "en-070"
+lang = "en"
+expected = "install"
+style = "direct"
+text = "Install VLC media player."
+
+[[case]]
+id = "en-071"
+lang = "en"
+expected = "install"
+style = "direct"
+text = "Install LibreOffice."
+
+[[case]]
+id = "en-072"
+lang = "en"
+expected = "install"
+style = "direct"
+text = "Install Inkscape."
+
+[[case]]
+id = "en-073"
+lang = "en"
+expected = "install"
+style = "direct"
+text = "Install Audacity for audio recording."
+
+[[case]]
+id = "en-074"
+lang = "en"
+expected = "install"
+style = "direct"
+text = "Install Thunderbird."
+
+[[case]]
+id = "en-075"
+lang = "en"
+expected = "install"
+style = "direct"
+text = "Install Blender."
+
+[[case]]
+id = "en-076"
+lang = "en"
+expected = "install"
+style = "direct"
+text = "Install the Krita app."
+
+[[case]]
+id = "en-077"
+lang = "en"
+expected = "install"
+style = "direct"
+text = "Install KeePassXC."
+
+[[case]]
+id = "en-078"
+lang = "en"
+expected = "install"
+style = "polite"
+text = "Please install Firefox."
+
+[[case]]
+id = "en-079"
+lang = "en"
+expected = "install"
+style = "polite"
+text = "Can you install GIMP for me?"
+
+[[case]]
+id = "en-080"
+lang = "en"
+expected = "install"
+style = "polite"
+text = "Could you install LibreOffice?"
+
+[[case]]
+id = "en-081"
+lang = "en"
+expected = "install"
+style = "polite"
+text = "Please install Calibre on this computer."
+
+[[case]]
+id = "en-082"
+lang = "en"
+expected = "install"
+style = "polite"
+text = "Would you install Okular?"
+
+[[case]]
+id = "en-083"
+lang = "en"
+expected = "install"
+style = "polite"
+text = "Please help me install Signal."
+
+[[case]]
+id = "en-084"
+lang = "en"
+expected = "install"
+style = "colloquial"
+text = "Get me VLC."
+
+[[case]]
+id = "en-085"
+lang = "en"
+expected = "install"
+style = "colloquial"
+text = "Download and install GIMP."
+
+[[case]]
+id = "en-086"
+lang = "en"
+expected = "install"
+style = "colloquial"
+text = "Add Inkscape to my apps."
+
+[[case]]
+id = "en-087"
+lang = "en"
+expected = "install"
+style = "colloquial"
+text = "Set up Thunderbird on my computer."
+
+[[case]]
+id = "en-088"
+lang = "en"
+expected = "install"
+style = "colloquial"
+text = "Put Firefox on this laptop."
+
+[[case]]
+id = "en-089"
+lang = "en"
+expected = "install"
+style = "colloquial"
+text = "I need to install Obsidian."
+
+[[case]]
+id = "en-090"
+lang = "en"
+expected = "install"
+style = "colloquial"
+text = "Let's install Blender."
+
+[[case]]
+id = "en-091"
+lang = "en"
+expected = "install"
+style = "colloquial"
+text = "Grab the Calibre app for me."
+
+[[case]]
+id = "en-092"
+lang = "en"
+expected = "install"
+style = "colloquial"
+text = "I want Krita installed on here."
+
+[[case]]
+id = "en-093"
+lang = "en"
+expected = "install"
+style = "colloquial"
+text = "Start installing Audacity."
+
+[[case]]
+id = "en-094"
+lang = "en"
+expected = "install"
+style = "contextual"
+text = "I need a web browser, install Firefox."
+
+[[case]]
+id = "en-095"
+lang = "en"
+expected = "install"
+style = "contextual"
+text = "For editing photos, install GIMP."
+
+[[case]]
+id = "en-096"
+lang = "en"
+expected = "install"
+style = "contextual"
+text = "I want to read EPUB books, install Calibre."
+
+[[case]]
+id = "en-097"
+lang = "en"
+expected = "install"
+style = "contextual"
+text = "I need to edit a video, install Kdenlive."
+
+[[case]]
+id = "en-098"
+lang = "en"
+expected = "install"
+style = "overlap"
+text = "Install an app for copying files like FreeFileSync."
+
+[[case]]
+id = "en-099"
+lang = "en"
+expected = "install"
+style = "overlap"
+text = "After the update, install GIMP."
+
+[[case]]
+id = "en-100"
+lang = "en"
+expected = "install"
+style = "overlap"
+text = "Install a backup program called Pika Backup."
+
+[[case]]
+id = "es-001"
+lang = "es"
+expected = "rollback"
+style = "direct"
+text = "Restaura el sistema a la instantánea anterior."
+
+[[case]]
+id = "es-002"
+lang = "es"
+expected = "rollback"
+style = "direct"
+text = "Vuelve el sistema al estado anterior a la actualización."
+
+[[case]]
+id = "es-003"
+lang = "es"
+expected = "rollback"
+style = "direct"
+text = "Deshaz la última actualización del sistema."
+
+[[case]]
+id = "es-004"
+lang = "es"
+expected = "rollback"
+style = "direct"
+text = "Volver el sistema a la instantánea previa."
+
+[[case]]
+id = "es-005"
+lang = "es"
+expected = "rollback"
+style = "direct"
+text = "Restaurar el sistema desde una instantánea anterior."
+
+[[case]]
+id = "es-006"
+lang = "es"
+expected = "rollback"
+style = "direct"
+text = "¿Qué cambió después de la última actualización?"
+
+[[case]]
+id = "es-007"
+lang = "es"
+expected = "rollback"
+style = "direct"
+text = "Muestra qué pasó tras la actualización del sistema."
+
+[[case]]
+id = "es-008"
+lang = "es"
+expected = "rollback"
+style = "direct"
+text = "Devuelve el sistema al punto anterior a la actualización."
+
+[[case]]
+id = "es-009"
+lang = "es"
+expected = "rollback"
+style = "direct"
+text = "Anula la última actualización del sistema."
+
+[[case]]
+id = "es-010"
+lang = "es"
+expected = "rollback"
+style = "direct"
+text = "Haz rollback del sistema a la instantánea anterior."
+
+[[case]]
+id = "es-011"
+lang = "es"
+expected = "rollback"
+style = "polite"
+text = "Por favor, restaura el sistema a la instantánea anterior."
+
+[[case]]
+id = "es-012"
+lang = "es"
+expected = "rollback"
+style = "polite"
+text = "¿Puedes volver el sistema a la instantánea de ayer?"
+
+[[case]]
+id = "es-013"
+lang = "es"
+expected = "rollback"
+style = "polite"
+text = "¿Podrías restaurar el sistema antes de la actualización?"
+
+[[case]]
+id = "es-014"
+lang = "es"
+expected = "rollback"
+style = "polite"
+text = "Por favor, devuelve el sistema como estaba antes de actualizar."
+
+[[case]]
+id = "es-015"
+lang = "es"
+expected = "rollback"
+style = "polite"
+text = "Dime por favor qué cambió con la última actualización."
+
+[[case]]
+id = "es-016"
+lang = "es"
+expected = "rollback"
+style = "polite"
+text = "Ayúdame a restaurar el sistema tras la actualización."
+
+[[case]]
+id = "es-017"
+lang = "es"
+expected = "rollback"
+style = "colloquial"
+text = "Revierte la última actualización del sistema."
+
+[[case]]
+id = "es-018"
+lang = "es"
+expected = "rollback"
+style = "colloquial"
+text = "Echa atrás la actualización del sistema."
+
+[[case]]
+id = "es-019"
+lang = "es"
+expected = "rollback"
+style = "colloquial"
+text = "Retrocede el sistema a la versión anterior."
+
+[[case]]
+id = "es-020"
+lang = "es"
+expected = "rollback"
+style = "colloquial"
+text = "Arranca la instantánea anterior del sistema."
+
+[[case]]
+id = "es-021"
+lang = "es"
+expected = "rollback"
+style = "colloquial"
+text = "Quita la última actualización y deja el sistema como antes."
+
+[[case]]
+id = "es-022"
+lang = "es"
+expected = "rollback"
+style = "colloquial"
+text = "Regresa el sistema al estado previo a la actualización."
+
+[[case]]
+id = "es-023"
+lang = "es"
+expected = "rollback"
+style = "colloquial"
+text = "Quiero volver a la instantánea estable del sistema."
+
+[[case]]
+id = "es-024"
+lang = "es"
+expected = "rollback"
+style = "colloquial"
+text = "Pon el sistema en la instantánea anterior."
+
+[[case]]
+id = "es-025"
+lang = "es"
+expected = "rollback"
+style = "colloquial"
+text = "Revisa qué ha cambiado después de la actualización."
+
+[[case]]
+id = "es-026"
+lang = "es"
+expected = "rollback"
+style = "colloquial"
+text = "Mira qué cambió en el sistema tras actualizar."
+
+[[case]]
+id = "es-027"
+lang = "es"
+expected = "rollback"
+style = "contextual"
+text = "Se fue el sonido tras la actualización, restaura el sistema."
+
+[[case]]
+id = "es-028"
+lang = "es"
+expected = "rollback"
+style = "contextual"
+text = "La pantalla parpadea después de actualizar, vuelve a la instantánea anterior."
+
+[[case]]
+id = "es-029"
+lang = "es"
+expected = "rollback"
+style = "contextual"
+text = "El Wi-Fi falló con la actualización, deshaz el cambio del sistema."
+
+[[case]]
+id = "es-030"
+lang = "es"
+expected = "rollback"
+style = "contextual"
+text = "Todo va lento tras la actualización, devuelve el sistema al estado anterior."
+
+[[case]]
+id = "es-031"
+lang = "es"
+expected = "rollback"
+style = "contextual"
+text = "Necesito restaurar el sistema a la instantánea de la semana pasada."
+
+[[case]]
+id = "es-032"
+lang = "es"
+expected = "rollback"
+style = "overlap"
+text = "Restaura el sistema tras instalar el controlador defectuoso."
+
+[[case]]
+id = "es-033"
+lang = "es"
+expected = "rollback"
+style = "overlap"
+text = "Vuelve el sistema a la instantánea anterior en vez de copiar archivos."
+
+[[case]]
+id = "es-034"
+lang = "es"
+expected = "rollback"
+style = "overlap"
+text = "Deshaz la actualización del sistema después de instalar paquetes."
+
+[[case]]
+id = "es-035"
+lang = "es"
+expected = "copy"
+style = "direct"
+text = "Copia el archivo informe-q3.pdf en Documentos."
+
+[[case]]
+id = "es-036"
+lang = "es"
+expected = "copy"
+style = "direct"
+text = "Copiar notas-borrador.txt en Archivo."
+
+[[case]]
+id = "es-037"
+lang = "es"
+expected = "copy"
+style = "direct"
+text = "Haz una copia de presupuesto.ods en Proyectos."
+
+[[case]]
+id = "es-038"
+lang = "es"
+expected = "copy"
+style = "direct"
+text = "Copia la carpeta Fotos en la memoria USB."
+
+[[case]]
+id = "es-039"
+lang = "es"
+expected = "copy"
+style = "direct"
+text = "Copia todos los archivos de Descargas a Documentos."
+
+[[case]]
+id = "es-040"
+lang = "es"
+expected = "copy"
+style = "direct"
+text = "Crea una copia de contrato-borrador.odt en Archivo."
+
+[[case]]
+id = "es-041"
+lang = "es"
+expected = "copy"
+style = "direct"
+text = "Copia presentacion.odp en la carpeta Charlas."
+
+[[case]]
+id = "es-042"
+lang = "es"
+expected = "copy"
+style = "direct"
+text = "Copia plan-taller.md a Notas."
+
+[[case]]
+id = "es-043"
+lang = "es"
+expected = "copy"
+style = "direct"
+text = "Copia tabla-2026.csv dentro de Documentos."
+
+[[case]]
+id = "es-044"
+lang = "es"
+expected = "copy"
+style = "direct"
+text = "Copia foto-01.jpg en la carpeta Álbum."
+
+[[case]]
+id = "es-045"
+lang = "es"
+expected = "copy"
+style = "polite"
+text = "Por favor, copia informe.pdf en Documentos."
+
+[[case]]
+id = "es-046"
+lang = "es"
+expected = "copy"
+style = "polite"
+text = "¿Puedes copiar notas.txt a la carpeta Archivo?"
+
+[[case]]
+id = "es-047"
+lang = "es"
+expected = "copy"
+style = "polite"
+text = "¿Podrías hacer una copia de factura-04.pdf en Contabilidad?"
+
+[[case]]
+id = "es-048"
+lang = "es"
+expected = "copy"
+style = "polite"
+text = "Por favor, copia la carpeta Borradores en Trabajo."
+
+[[case]]
+id = "es-049"
+lang = "es"
+expected = "copy"
+style = "polite"
+text = "Ayúdame a copiar lista.md en la carpeta Notas."
+
+[[case]]
+id = "es-050"
+lang = "es"
+expected = "copy"
+style = "polite"
+text = "Hazme por favor una copia de estos documentos en Revisión."
+
+[[case]]
+id = "es-051"
+lang = "es"
+expected = "copy"
+style = "colloquial"
+text = "Duplica informe.pdf en la carpeta Archivo."
+
+[[case]]
+id = "es-052"
+lang = "es"
+expected = "copy"
+style = "colloquial"
+text = "Haz un duplicado de notas.txt en Documentos."
+
+[[case]]
+id = "es-053"
+lang = "es"
+expected = "copy"
+style = "colloquial"
+text = "Clona plantilla.md en el directorio NuevoProyecto."
+
+[[case]]
+id = "es-054"
+lang = "es"
+expected = "copy"
+style = "colloquial"
+text = "Saca una copia de borrador.odt en Salida."
+
+[[case]]
+id = "es-055"
+lang = "es"
+expected = "copy"
+style = "colloquial"
+text = "Guarda una copia de diapositivas.odp en Archivo."
+
+[[case]]
+id = "es-056"
+lang = "es"
+expected = "copy"
+style = "colloquial"
+text = "Pon una copia de manual.pdf en Documentos."
+
+[[case]]
+id = "es-057"
+lang = "es"
+expected = "copy"
+style = "colloquial"
+text = "Replica la carpeta Informes en el disco externo."
+
+[[case]]
+id = "es-058"
+lang = "es"
+expected = "copy"
+style = "colloquial"
+text = "Necesito una copia de resumen.txt en Reuniones."
+
+[[case]]
+id = "es-059"
+lang = "es"
+expected = "copy"
+style = "contextual"
+text = "Antes de editarlo, copia config-ejemplo.toml en Pruebas."
+
+[[case]]
+id = "es-060"
+lang = "es"
+expected = "copy"
+style = "contextual"
+text = "Toma esquema.svg y cópialo en Imágenes."
+
+[[case]]
+id = "es-061"
+lang = "es"
+expected = "copy"
+style = "contextual"
+text = "Quiero copiar la carpeta Materiales dentro de Curso."
+
+[[case]]
+id = "es-062"
+lang = "es"
+expected = "copy"
+style = "contextual"
+text = "Conserva el original y copia horario.ics a Documentos."
+
+[[case]]
+id = "es-063"
+lang = "es"
+expected = "copy"
+style = "contextual"
+text = "Vamos a copiar la hoja gastos.ods en Compartido."
+
+[[case]]
+id = "es-064"
+lang = "es"
+expected = "copy"
+style = "overlap"
+text = "Copia el registro de la actualización update.log en Documentos."
+
+[[case]]
+id = "es-065"
+lang = "es"
+expected = "copy"
+style = "overlap"
+text = "Haz una copia de la lista de programas instalados apps.txt en Documentos."
+
+[[case]]
+id = "es-066"
+lang = "es"
+expected = "copy"
+style = "overlap"
+text = "Copia las notas de la instantánea del sistema snapshot.txt en Archivo."
+
+[[case]]
+id = "es-067"
+lang = "es"
+expected = "copy"
+style = "overlap"
+text = "Copia la guía de instalación install-guide.txt en Documentos."
+
+[[case]]
+id = "es-068"
+lang = "es"
+expected = "install"
+style = "direct"
+text = "Instala Firefox."
+
+[[case]]
+id = "es-069"
+lang = "es"
+expected = "install"
+style = "direct"
+text = "Instala la aplicación GIMP."
+
+[[case]]
+id = "es-070"
+lang = "es"
+expected = "install"
+style = "direct"
+text = "Instalar el reproductor VLC."
+
+[[case]]
+id = "es-071"
+lang = "es"
+expected = "install"
+style = "direct"
+text = "Instala LibreOffice."
+
+[[case]]
+id = "es-072"
+lang = "es"
+expected = "install"
+style = "direct"
+text = "Instala Inkscape."
+
+[[case]]
+id = "es-073"
+lang = "es"
+expected = "install"
+style = "direct"
+text = "Instala Audacity para grabar audio."
+
+[[case]]
+id = "es-074"
+lang = "es"
+expected = "install"
+style = "direct"
+text = "Instala Thunderbird."
+
+[[case]]
+id = "es-075"
+lang = "es"
+expected = "install"
+style = "direct"
+text = "Instala Blender."
+
+[[case]]
+id = "es-076"
+lang = "es"
+expected = "install"
+style = "direct"
+text = "Instala el programa Krita."
+
+[[case]]
+id = "es-077"
+lang = "es"
+expected = "install"
+style = "direct"
+text = "Instala KeePassXC."
+
+[[case]]
+id = "es-078"
+lang = "es"
+expected = "install"
+style = "polite"
+text = "Por favor, instala Firefox."
+
+[[case]]
+id = "es-079"
+lang = "es"
+expected = "install"
+style = "polite"
+text = "¿Puedes instalar GIMP?"
+
+[[case]]
+id = "es-080"
+lang = "es"
+expected = "install"
+style = "polite"
+text = "¿Podrías instalar LibreOffice en este equipo?"
+
+[[case]]
+id = "es-081"
+lang = "es"
+expected = "install"
+style = "polite"
+text = "Por favor, instala Calibre."
+
+[[case]]
+id = "es-082"
+lang = "es"
+expected = "install"
+style = "polite"
+text = "Ayúdame a instalar Okular."
+
+[[case]]
+id = "es-083"
+lang = "es"
+expected = "install"
+style = "polite"
+text = "Por favor, instálame Signal."
+
+[[case]]
+id = "es-084"
+lang = "es"
+expected = "install"
+style = "colloquial"
+text = "Instálame VLC."
+
+[[case]]
+id = "es-085"
+lang = "es"
+expected = "install"
+style = "colloquial"
+text = "Descarga e instala GIMP."
+
+[[case]]
+id = "es-086"
+lang = "es"
+expected = "install"
+style = "colloquial"
+text = "Ponme Firefox en el ordenador."
+
+[[case]]
+id = "es-087"
+lang = "es"
+expected = "install"
+style = "colloquial"
+text = "Añade Inkscape a mis aplicaciones."
+
+[[case]]
+id = "es-088"
+lang = "es"
+expected = "install"
+style = "colloquial"
+text = "Bájame el programa Audacity."
+
+[[case]]
+id = "es-089"
+lang = "es"
+expected = "install"
+style = "colloquial"
+text = "Necesito instalar Obsidian."
+
+[[case]]
+id = "es-090"
+lang = "es"
+expected = "install"
+style = "colloquial"
+text = "Vamos a instalar Blender."
+
+[[case]]
+id = "es-091"
+lang = "es"
+expected = "install"
+style = "colloquial"
+text = "Quiero instalar Krita en este equipo."
+
+[[case]]
+id = "es-092"
+lang = "es"
+expected = "install"
+style = "colloquial"
+text = "Mete la aplicación Calibre en el sistema."
+
+[[case]]
+id = "es-093"
+lang = "es"
+expected = "install"
+style = "colloquial"
+text = "Consígueme el programa Thunderbird."
+
+[[case]]
+id = "es-094"
+lang = "es"
+expected = "install"
+style = "contextual"
+text = "Necesito un navegador web, instala Firefox."
+
+[[case]]
+id = "es-095"
+lang = "es"
+expected = "install"
+style = "contextual"
+text = "Para editar fotos, instala GIMP."
+
+[[case]]
+id = "es-096"
+lang = "es"
+expected = "install"
+style = "contextual"
+text = "Quiero leer libros EPUB, instala Calibre."
+
+[[case]]
+id = "es-097"
+lang = "es"
+expected = "install"
+style = "contextual"
+text = "Tengo que editar un vídeo, instala Kdenlive."
+
+[[case]]
+id = "es-098"
+lang = "es"
+expected = "install"
+style = "overlap"
+text = "Instala una aplicación para copiar archivos como FreeFileSync."
+
+[[case]]
+id = "es-099"
+lang = "es"
+expected = "install"
+style = "overlap"
+text = "Después de la actualización, instala GIMP."
+
+[[case]]
+id = "es-100"
+lang = "es"
+expected = "install"
+style = "overlap"
+text = "Instala un programa de copia de seguridad llamado Pika Backup."
