@@ -29,7 +29,7 @@ Environment=XDG_STATE_HOME=/var/lib/gloxi/%i/state
 Environment=XDG_DATA_HOME=/var/lib/gloxi/%i/data
 Environment=XDG_CACHE_HOME=/var/lib/gloxi/%i/cache
 Environment=GLOXI_START_SERVER=0
-Environment=GLOXI_LOCAL_URL=http://127.0.0.1:8080/v1
+Environment=GLOXI_LOCAL_URL=unix:/run/vilna-llm/llm.sock
 Environment=GLOXI_LOCAL_KEY_FILE=/var/lib/vilna-llm/key
 Environment=SANDRO_SOCKET=/run/sandro/sandro.sock
 Restart=on-failure
@@ -77,7 +77,8 @@ LockPersonality=yes
 RemoveIPC=yes
 CapabilityBoundingSet=
 AmbientCapabilities=
-# Unix sockets for the window and Sandro; TCP for the model on localhost.
+# Unix sockets for the window, Sandro and the model; TCP for Gloxi's server
+# for other programs on localhost.
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
 # No internet until the person turns the cloud on and Sandro allows it
 # (ADR 0025, point 3: vilna-gloxi-network@%i adds a drop-in).

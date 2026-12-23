@@ -188,8 +188,11 @@ def measure_speed(
     run fast for the first seconds and then lower their clock.
     """
     own = client is None
+    base_url, socket = localkey.connection(url)
     client = client or httpx.Client(
-        timeout=httpx.Timeout(120.0, connect=5.0), headers=localkey.headers_for(url)
+        timeout=httpx.Timeout(120.0, connect=5.0),
+        headers=localkey.headers_for(url),
+        transport=httpx.HTTPTransport(uds=socket) if socket else None,
     )
     body = {
         "messages": [{"role": "user", "content": TEST_PROMPT}],
@@ -203,7 +206,7 @@ def measure_speed(
     try:
         while clock() - start < seconds:
             began = clock()
-            response = client.post(url.rstrip("/") + "/chat/completions", json=body)
+            response = client.post(base_url.rstrip("/") + "/chat/completions", json=body)
             response.raise_for_status()
             took = clock() - began
             count = _completion_tokens(response.json())

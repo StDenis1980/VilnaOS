@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # The local model of this computer, shared by every person's Gloxi
 # (ADR 0025, point 4): one llama-server, so 8 GB of RAM hold one model.
-# It listens only on 127.0.0.1 and wants a key, which only the group gloxi
-# can read.
+# It listens only on the socket /run/vilna-llm/llm.sock, which only the group
+# gloxi can open, and wants a key, which only that group can read. The service
+# has no network at all.
 [Unit]
 Description=Local model for Gloxi (llama-server)
 Documentation=https://github.com/StDenis1980/VilnaOS/blob/main/docs/adr/0025-gloxi-system-service.md
@@ -15,7 +16,12 @@ User=vilna-llm
 Group=gloxi
 StateDirectory=vilna-llm
 StateDirectoryMode=0750
-UMask=0027
+# The socket of the model: llama-server makes it with this umask, and a program
+# needs to write to a socket to connect, so the group keeps the w. systemd
+# removes the folder when the service stops.
+RuntimeDirectory=vilna-llm
+RuntimeDirectoryMode=0750
+UMask=0007
 # One key for as long as the computer lives: every Gloxi reads it when it starts.
 ExecStartPre=/bin/sh -c 'test -s "$STATE_DIRECTORY/key" || (umask 0027; head -c 32 /dev/urandom | od -An -tx1 | tr -d " \\n" > "$STATE_DIRECTORY/key")'
 # Gloxi talks in slot 0 and Keros checks in the last slot (PR #152). The slots
@@ -44,7 +50,7 @@ ExecStartPre=/bin/sh -c 'test -s "$STATE_DIRECTORY/key" || (umask 0027; head -c 
 # P-cores only when the processor has P- and E-cores (12.0 instead of 11.0
 # tokens a second on the processor, i5-1340P, 2.12.2026).
 ExecStart=/usr/libexec/vilna-llm/vilna-llm-start --model /usr/share/vilna/models/default.gguf \
-  --host 127.0.0.1 --port 8080 --api-key-file ${STATE_DIRECTORY}/key \
+  --host /run/vilna-llm/llm.sock --api-key-file ${STATE_DIRECTORY}/key \
   --ctx-size 4096 --no-cache-idle-slots --cache-ram 0 --n-gpu-layers 99 \
   --jinja --chat-template-kwargs '{"enable_thinking":false}'
 # The graphics chip: /dev/dri/renderD* belongs to the group render.
@@ -85,9 +91,9 @@ RestrictRealtime=yes
 RestrictSUIDSGID=yes
 LockPersonality=yes
 CapabilityBoundingSet=
-RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
 IPAddressDeny=any
-IPAddressAllow=localhost
 SystemCallArchitectures=native
 
 [Install]

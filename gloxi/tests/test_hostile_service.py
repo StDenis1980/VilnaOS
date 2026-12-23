@@ -679,16 +679,32 @@ def test_gloxi_service_unit_hardens_the_process_and_names_the_owner():
     assert fields["RestrictSUIDSGID"] == ["yes"]
 
 
-def test_llm_unit_listens_on_localhost_and_keeps_the_key_in_the_group():
+def test_llm_unit_listens_on_a_group_socket_and_keeps_the_key_in_the_group():
     fields = unit_fields(SYSTEMD / "vilna-llm.service")
     assert fields["User"] == ["vilna-llm"]
     assert fields["Group"] == ["gloxi"]
     assert fields["StateDirectoryMode"] == ["0750"]
-    assert fields["UMask"] == ["0027"]
+    # A program needs w on a socket to connect: the group keeps it, others get nothing.
+    assert fields["UMask"] == ["0007"]
+    assert fields["RuntimeDirectory"] == ["vilna-llm"]
+    assert fields["RuntimeDirectoryMode"] == ["0750"]
+    assert fields["PrivateNetwork"] == ["yes"]
+    assert fields["RestrictAddressFamilies"] == ["AF_UNIX"]
     assert fields["IPAddressDeny"] == ["any"]
-    assert fields["IPAddressAllow"] == ["localhost"]
+    assert "IPAddressAllow" not in fields
     start = fields["ExecStart"][0]
-    assert "--host 127.0.0.1" in start
+    assert "--host /run/vilna-llm/llm.sock " in start
+    assert "--port" not in start
+    # Every client is told the same socket.
+    units = {
+        "gloxi": (SYSTEMD / "gloxi@.service").read_text(),
+        "sandro": (SYSTEMD.parents[1] / "sandro" / "systemd" / "sandrod.service").read_text(),
+        "installer": (
+            SYSTEMD.parents[1] / "installer" / "src" / "vilna_installer" / "conversation.py"
+        ).read_text(),
+    }
+    for who, text in units.items():
+        assert "unix:/run/vilna-llm/llm.sock" in text, who
     pre = fields["ExecStartPre"][0]
     assert "umask 0027" in pre
     assert "${STATE_DIRECTORY}/key" in start or "$STATE_DIRECTORY/key" in start
