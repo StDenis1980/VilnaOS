@@ -170,9 +170,38 @@
 | SELinux | Додаємо модуль `sandro-selinux`, режим enforcing не змінюємо | Ізоляція Gloxi на рівні ядра на додачу до systemd |
 | Знімки snapper | Домашня тека кожної людини — окремий підтом (`BTRFS_SUBVOLUME_HOME=yes` у `/etc/default/useradd`) зі своєю конфігурацією snapper `mitos-<uid>`, яку робить `sandrod mitos-setup`; знімки 30 днів ([ADR 0026](../../docs/adr/0026-mitos-btrfs-snapshots.md)) | Відкат змін Gloxi у файлах людини (у Aeon знімки лише для кореня), без доступу до файлів інших людей |
 | Автоматичні оновлення | Залишаємо як в Aeon; Mitos записує кожне оновлення в журнал | Користувач бачить, що змінилося |
-| Avahi, samba, openssh | **Вимкнені за замовчуванням** (рішення 2.11.2026): пакети залишаються, служби не вмикаються через `systemd-presets-branding-Vilna`. Користувач вмикає в налаштуваннях; через Gloxi — як дія R3 | Принцип найменшої поверхні атаки. Пакети не видаляємо, щоб не розходитися з Aeon |
+| samba, openssh | **Вимкнені за замовчуванням** (рішення 2.11.2026): пакети залишаються, служби не вмикаються через `vilna-presets`. Користувач вмикає в налаштуваннях; через Gloxi — як дія R3 | Принцип найменшої поверхні атаки. Пакети не видаляємо, щоб не розходитися з Aeon |
+| Avahi | **Увімкнений** (`vilna-presets`, [#776](https://github.com/StDenis1980/VilnaOS/issues/776)) | Без mDNS мережеві принтери й сканери не знаходяться самі. Ціна: відкритий UDP 5353, і комп'ютер відповідає в мережі на ім'я `vilna-xxxx.local`. Імена `.local` розв'язує `nss-mdns`, а в `systemd-resolved` mDNS вимкнено, щоб не було двох відповідачів |
+| Фаєрвол | **`firewalld` увімкнений**, типова зона `public` пропускає лише `ssh` (служба `sshd` вимкнена), `dhcpv6-client` і `mdns` ([#769](https://github.com/StDenis1980/VilnaOS/issues/769)); LLMNR у `systemd-resolved` вимкнено | Пресет openSUSE вмикав `firewalld`, а пакета в образі не було. `mdns` потрібен Avahi. Пошук сканерів лише за WSD (UDP 3702) фаєрвол не пропускає; eSCL і mDNS працюють. LLMNR дає змогу будь-кому в мережі відповісти чужою адресою |
+| Шрифти документів | До Carlito з Aeon додано Caladea і Liberation (метрики Cambria, Arial, Times New Roman, Courier New) | Документи з Windows не «їдуть». Flatpak-програма бачить системні шрифти в `/run/host/fonts`, але мусить там їх шукати |
+| Друк і сканування | `sane-airscan` (eSCL, WSD), `ipp-usb`, «Сканер документів» (`simple-scan`); друк — CUPS з Aeon | Принтери й МФП з IPP Everywhere/AirPrint працюють без драйверів виробника |
+| Розкладка | `Alt+Shift` перемикає мову поряд із `Super+Пробіл`. `Ctrl+Shift` замість нього: `gsettings set org.gnome.desktop.input-sources xkb-options "['grp:ctrl_shift_toggle']"` | Звичка з Windows. Обидва водночас GNOME не вміє, а `Ctrl+Shift` заважав би скороченням на кшталт `Ctrl+Shift+T` |
+| Вимкнення | `DefaultTimeoutStopSec=15s` замість 90 с (система й сеанс) | Одна програма, що не відповідає, не тримає вимкнення півтори хвилини |
 | kdump | Залишаємо | Видалення не дає переваг і створює розбіжність з Aeon |
 | `steam-devices` | Не ставимо за замовчуванням (15.12.2026) | Його правила udev змінюють доступ до `/dev/uinput`, а образ тримає цей вузол лише для root. Контролери Steam працюють в тих, хто ставить окремий набір «Ігри» (`patterns-vilna-games`, патерн `vilna_games`): `transactional-update pkg install patterns-vilna-games`. Перевірка: `tools/test_image_uinput.py` і команда з розділу «Перевірка у VM» нижче |
+
+Перевірка пунктів [#776](https://github.com/StDenis1980/VilnaOS/issues/776) на зібраному образі:
+
+```sh
+fc-match Cambria; fc-match Calibri; fc-match Arial        # Caladea, Carlito, Liberation Sans
+systemctl is-active avahi-daemon cups                     # active
+systemctl show -p DefaultTimeoutStopUSec                  # 15s; те саме з --user
+gsettings get org.gnome.desktop.input-sources xkb-options # ['grp:alt_shift_toggle']
+getent hosts "$(hostname).local"                          # знаходиться (nss-mdns)
+scanimage -L; lpstat -e                                   # пристрої з мережі
+```
+
+Фаєрвол і порти ([#769](https://github.com/StDenis1980/VilnaOS/issues/769)):
+
+```sh
+systemctl is-active firewalld                             # active
+firewall-cmd --get-default-zone                           # public
+sudo firewall-cmd --list-services                         # dhcpv6-client mdns ssh
+resolvectl status | grep Protocols                        # -LLMNR -mDNS
+sudo ss -tulpn | grep -vE '127\.0\.0\.|\[::1\]'        # назовні: лише Avahi (5353) і клієнти DHCP
+```
+
+Руками: `Alt+Shift` перемикає мову в сеансі й на екрані входу, значок у панелі змінюється; `Alt+Shift+Tab` не ламає перемикання вікон; мережевий принтер з'являється в діалозі друку без драйвера.
 
 ## 6. Програми за замовчуванням (Flatpak)
 

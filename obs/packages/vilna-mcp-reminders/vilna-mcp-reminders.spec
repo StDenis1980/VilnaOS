@@ -22,6 +22,9 @@ BuildRequires:  %{python_module pytest >= 8}
 BuildRequires:  %{python_module wheel}
 BuildRequires:  fdupes
 BuildRequires:  python-rpm-macros
+BuildRequires:  systemd-rpm-macros
+# the tests use zoneinfo (Europe/Madrid); the OBS build root has no tz data
+BuildRequires:  timezone
 Requires:       python3 >= 3.11
 Requires:       glib2-tools
 BuildArch:      noarch
@@ -42,10 +45,14 @@ one once, in the person's own session. Only Sandro starts the server
 %install
 %pyproject_install
 %python_expand %fdupes %{buildroot}%{$python_sitelib}
+install -Dm0644 data/vilna-reminders.tmpfiles %{buildroot}%{_tmpfilesdir}/vilna-mcp-reminders.conf
 # The notifier runs in the person's session (ADR for reminders: mcp/reminders/README.md).
 install -Dm0644 data/vilna-reminders.service %{buildroot}%{_userunitdir}/vilna-reminders.service
 install -d %{buildroot}%{_userunitdir}/graphical-session.target.wants
 ln -s ../vilna-reminders.service %{buildroot}%{_userunitdir}/graphical-session.target.wants/vilna-reminders.service
+
+%post
+%tmpfiles_create %{_tmpfilesdir}/vilna-mcp-reminders.conf
 
 %check
 %pytest
@@ -56,6 +63,8 @@ ln -s ../vilna-reminders.service %{buildroot}%{_userunitdir}/graphical-session.t
 %{_bindir}/vilna-mcp-reminders
 %{_bindir}/vilna-reminders-notify
 %{_userunitdir}/vilna-reminders.service
+%{_tmpfilesdir}/vilna-mcp-reminders.conf
+%dir %{_userunitdir}/graphical-session.target.wants
 %{_userunitdir}/graphical-session.target.wants/vilna-reminders.service
 %{python_sitelib}/vilna_mcp_reminders
 %{python_sitelib}/vilna_mcp_reminders-*.dist-info

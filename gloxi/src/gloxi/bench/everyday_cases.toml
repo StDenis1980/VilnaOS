@@ -1,0 +1,1568 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Everyday user requests in uk, en, and es for tools/everyday_coverage.py.
+# Categories follow the public OpenAI/NBER study "How People Use ChatGPT"
+# (Chatterji et al., NBER Working Paper w34255, 2025):
+#   - practical_guidance   (~28.8%): tutoring, how-to advice, health/fitness, ideation
+#   - seeking_information  (~24.4%): specific facts, products, cooking, weather/news
+#   - writing              (~23.9%): editing, drafting messages/emails, translation, summary
+#   - multimedia           (~7.3%):  images, audio, video, slides, media playback
+#   - other                (~6.2%):  reminders, calendar, file chores, errands, misc
+#   - technical_help       (~5.1%):  math/units, dates, coding, OS/desktop/app help
+#   - self_expression      (~4.3%):  greetings, reflection, games, jokes, gratitude
+#
+# All phrases are original; all people, files, and places are fictional or generic.
+
+[meta]
+version = 1
+source = "OpenAI/NBER Working Paper w34255 (How People Use ChatGPT, 2025)"
+languages = ["uk", "en", "es"]
+categories = [
+  "practical_guidance",
+  "seeking_information",
+  "writing",
+  "technical_help",
+  "multimedia",
+  "self_expression",
+  "other",
+]
+
+# =============================================================================
+# 1. practical_guidance (48 cases: 16 uk, 16 en, 16 es)
+# =============================================================================
+
+[[case]]
+id = "pg_01_uk"
+category = "practical_guidance"
+subcategory = "how_to"
+lang = "uk"
+text = "Як вивести пляму від кави з білої бавовняної сорочки?"
+
+[[case]]
+id = "pg_02_uk"
+category = "practical_guidance"
+subcategory = "how_to"
+lang = "uk"
+text = "Як правильно доглядати за кімнатним фікусом узимку?"
+
+[[case]]
+id = "pg_03_uk"
+category = "practical_guidance"
+subcategory = "tutoring"
+lang = "uk"
+text = "Поясни простими словами, як працює фотосинтез для школяра"
+
+[[case]]
+id = "pg_04_uk"
+category = "practical_guidance"
+subcategory = "tutoring"
+lang = "uk"
+text = "Чим відрізняється постійний струм від змінного?"
+
+[[case]]
+id = "pg_05_uk"
+category = "practical_guidance"
+subcategory = "health_fitness"
+lang = "uk"
+text = "Склади легку 15-хвилинну розминку для спини після роботи за комп'ютером"
+
+[[case]]
+id = "pg_06_uk"
+category = "practical_guidance"
+subcategory = "health_fitness"
+lang = "uk"
+text = "Як налагодити режим сну, якщо часто лягаю після опівночі?"
+
+[[case]]
+id = "pg_07_uk"
+category = "practical_guidance"
+subcategory = "ideation"
+lang = "uk"
+text = "Порадь п'ять ідей недорогого подарунка другу, який любить готувати"
+
+[[case]]
+id = "pg_08_uk"
+category = "practical_guidance"
+subcategory = "ideation"
+lang = "uk"
+text = "Яку тему обрати для сімейної вікторини на вихідних?"
+
+[[case]]
+id = "pg_09_uk"
+category = "practical_guidance"
+subcategory = "how_to"
+lang = "uk"
+text = "Як підготувати рюкзак для одноденної прогулянки в горах?"
+
+[[case]]
+id = "pg_10_uk"
+category = "practical_guidance"
+subcategory = "how_to"
+lang = "uk"
+text = "Що перевірити перед тим, як підписувати договір оренди квартири?"
+
+[[case]]
+id = "pg_11_uk"
+category = "practical_guidance"
+subcategory = "tutoring"
+lang = "uk"
+text = "Поясни різницю між медіаною та середнім арифметичним на прикладі"
+
+[[case]]
+id = "pg_12_uk"
+category = "practical_guidance"
+subcategory = "health_fitness"
+lang = "uk"
+text = "Які прості сніданки з високим вмістом білка можна приготувати за 10 хвилин?"
+
+[[case]]
+id = "pg_13_uk"
+category = "practical_guidance"
+subcategory = "how_to"
+lang = "uk"
+text = "Як навчитися швидше запам'ятовувати нові слова іноземною мовою?"
+
+[[case]]
+id = "pg_14_uk"
+category = "practical_guidance"
+subcategory = "ideation"
+lang = "uk"
+text = "Запропонуй маршрут на два дні для спокійної поїздки до моря"
+
+[[case]]
+id = "pg_15_uk"
+category = "practical_guidance"
+subcategory = "how_to"
+lang = "uk"
+text = "Як організувати домашній бюджет на місяць без складних таблиць?"
+
+[[case]]
+id = "pg_16_uk"
+category = "practical_guidance"
+subcategory = "tutoring"
+lang = "uk"
+text = "Допоможи підготуватися до співбесіди на посаду координатора проєктів"
+
+[[case]]
+id = "pg_01_en"
+category = "practical_guidance"
+subcategory = "how_to"
+lang = "en"
+text = "How do I remove a coffee stain from a white cotton shirt?"
+
+[[case]]
+id = "pg_02_en"
+category = "practical_guidance"
+subcategory = "how_to"
+lang = "en"
+text = "How should I care for an indoor ficus plant during winter?"
+
+[[case]]
+id = "pg_03_en"
+category = "practical_guidance"
+subcategory = "tutoring"
+lang = "en"
+text = "Explain photosynthesis in plain language for a middle school student"
+
+[[case]]
+id = "pg_04_en"
+category = "practical_guidance"
+subcategory = "tutoring"
+lang = "en"
+text = "What is the difference between direct current and alternating current?"
+
+[[case]]
+id = "pg_05_en"
+category = "practical_guidance"
+subcategory = "health_fitness"
+lang = "en"
+text = "Give me a gentle 15-minute back stretch routine after desk work"
+
+[[case]]
+id = "pg_06_en"
+category = "practical_guidance"
+subcategory = "health_fitness"
+lang = "en"
+text = "How can I fix my sleep schedule if I keep staying up past midnight?"
+
+[[case]]
+id = "pg_07_en"
+category = "practical_guidance"
+subcategory = "ideation"
+lang = "en"
+text = "Suggest five affordable gift ideas for a friend who enjoys cooking"
+
+[[case]]
+id = "pg_08_en"
+category = "practical_guidance"
+subcategory = "ideation"
+lang = "en"
+text = "What theme would work well for a weekend family trivia night?"
+
+[[case]]
+id = "pg_09_en"
+category = "practical_guidance"
+subcategory = "how_to"
+lang = "en"
+text = "What should I pack for a one-day mountain hike?"
+
+[[case]]
+id = "pg_10_en"
+category = "practical_guidance"
+subcategory = "how_to"
+lang = "en"
+text = "What should I inspect before signing an apartment lease?"
+
+[[case]]
+id = "pg_11_en"
+category = "practical_guidance"
+subcategory = "tutoring"
+lang = "en"
+text = "Explain the difference between mean and median with a small example"
+
+[[case]]
+id = "pg_12_en"
+category = "practical_guidance"
+subcategory = "health_fitness"
+lang = "en"
+text = "What simple high-protein breakfasts can I make in 10 minutes?"
+
+[[case]]
+id = "pg_13_en"
+category = "practical_guidance"
+subcategory = "how_to"
+lang = "en"
+text = "How can I remember new foreign language vocabulary more reliably?"
+
+[[case]]
+id = "pg_14_en"
+category = "practical_guidance"
+subcategory = "ideation"
+lang = "en"
+text = "Suggest a calm two-day itinerary for a coastal weekend trip"
+
+[[case]]
+id = "pg_15_en"
+category = "practical_guidance"
+subcategory = "how_to"
+lang = "en"
+text = "How do I set up a simple monthly household budget without complex spreadsheets?"
+
+[[case]]
+id = "pg_16_en"
+category = "practical_guidance"
+subcategory = "tutoring"
+lang = "en"
+text = "Help me prepare for a project coordinator job interview"
+
+[[case]]
+id = "pg_01_es"
+category = "practical_guidance"
+subcategory = "how_to"
+lang = "es"
+text = "¿Cómo quitar una mancha de café de una camisa blanca de algodón?"
+
+[[case]]
+id = "pg_02_es"
+category = "practical_guidance"
+subcategory = "how_to"
+lang = "es"
+text = "¿Cómo cuidar un ficus de interior durante el invierno?"
+
+[[case]]
+id = "pg_03_es"
+category = "practical_guidance"
+subcategory = "tutoring"
+lang = "es"
+text = "Explica con palabras sencillas cómo funciona la fotosíntesis para un niño"
+
+[[case]]
+id = "pg_04_es"
+category = "practical_guidance"
+subcategory = "tutoring"
+lang = "es"
+text = "¿Qué diferencia hay entre corriente continua y corriente alterna?"
+
+[[case]]
+id = "pg_05_es"
+category = "practical_guidance"
+subcategory = "health_fitness"
+lang = "es"
+text = "Prepara una rutina suave de 15 minutos para estirar la espalda tras trabajar"
+
+[[case]]
+id = "pg_06_es"
+category = "practical_guidance"
+subcategory = "health_fitness"
+lang = "es"
+text = "¿Cómo regular el horario de sueño si suelo acostarme pasada la medianoche?"
+
+[[case]]
+id = "pg_07_es"
+category = "practical_guidance"
+subcategory = "ideation"
+lang = "es"
+text = "Dame cinco ideas de regalo económico para un amigo al que le gusta cocinar"
+
+[[case]]
+id = "pg_08_es"
+category = "practical_guidance"
+subcategory = "ideation"
+lang = "es"
+text = "¿Qué tema puedo elegir para una tarde de preguntas en familia?"
+
+[[case]]
+id = "pg_09_es"
+category = "practical_guidance"
+subcategory = "how_to"
+lang = "es"
+text = "¿Qué debo llevar en la mochila para una ruta de un día por la montaña?"
+
+[[case]]
+id = "pg_10_es"
+category = "practical_guidance"
+subcategory = "how_to"
+lang = "es"
+text = "¿Qué conviene revisar antes de firmar un contrato de alquiler?"
+
+[[case]]
+id = "pg_11_es"
+category = "practical_guidance"
+subcategory = "tutoring"
+lang = "es"
+text = "Explica la diferencia entre media y mediana con un ejemplo sencillo"
+
+[[case]]
+id = "pg_12_es"
+category = "practical_guidance"
+subcategory = "health_fitness"
+lang = "es"
+text = "¿Qué desayunos sencillos con proteína puedo preparar en 10 minutos?"
+
+[[case]]
+id = "pg_13_es"
+category = "practical_guidance"
+subcategory = "how_to"
+lang = "es"
+text = "¿Cómo memorizar vocabulario nuevo de otro idioma con menos esfuerzo?"
+
+[[case]]
+id = "pg_14_es"
+category = "practical_guidance"
+subcategory = "ideation"
+lang = "es"
+text = "Propón un plan tranquilo de dos días para una escapada a la costa"
+
+[[case]]
+id = "pg_15_es"
+category = "practical_guidance"
+subcategory = "how_to"
+lang = "es"
+text = "¿Cómo organizar un presupuesto mensual en casa sin hojas complicadas?"
+
+[[case]]
+id = "pg_16_es"
+category = "practical_guidance"
+subcategory = "tutoring"
+lang = "es"
+text = "Ayúdame a preparar una entrevista para un puesto de coordinación"
+
+# =============================================================================
+# 2. seeking_information (45 cases: 15 uk, 15 en, 15 es)
+# =============================================================================
+
+[[case]]
+id = "si_01_uk"
+category = "seeking_information"
+subcategory = "weather"
+lang = "uk"
+text = "Яка зараз погода у Валенсії?"
+
+[[case]]
+id = "si_02_uk"
+category = "seeking_information"
+subcategory = "weather"
+lang = "uk"
+text = "Покажи прогноз погоди у Львові на завтра"
+
+[[case]]
+id = "si_03_uk"
+category = "seeking_information"
+subcategory = "news"
+lang = "uk"
+text = "Які сьогодні головні новини?"
+
+[[case]]
+id = "si_04_uk"
+category = "seeking_information"
+subcategory = "news"
+lang = "uk"
+text = "Які джерела новин зараз підключені?"
+
+[[case]]
+id = "si_05_uk"
+category = "seeking_information"
+subcategory = "cooking"
+lang = "uk"
+text = "Скільки часу варити буряк для борщу?"
+
+[[case]]
+id = "si_06_uk"
+category = "seeking_information"
+subcategory = "cooking"
+lang = "uk"
+text = "Чим замінити вершкове масло у пісочному тісті?"
+
+[[case]]
+id = "si_07_uk"
+category = "seeking_information"
+subcategory = "products"
+lang = "uk"
+text = "На що дивитися при виборі тихого електричного чайника?"
+
+[[case]]
+id = "si_08_uk"
+category = "seeking_information"
+subcategory = "products"
+lang = "uk"
+text = "Яка різниця між IPS та OLED екранами для читання тексту?"
+
+[[case]]
+id = "si_09_uk"
+category = "seeking_information"
+subcategory = "facts"
+lang = "uk"
+text = "Яка столиця Португалії та яка там різниця в часі з Києвом?"
+
+[[case]]
+id = "si_10_uk"
+category = "seeking_information"
+subcategory = "facts"
+lang = "uk"
+text = "Скільки планет у Сонячній системі і яка з них найбільша?"
+
+[[case]]
+id = "si_11_uk"
+category = "seeking_information"
+subcategory = "facts"
+lang = "uk"
+text = "Що означає абревіатура IBAN у банківських реквізитах?"
+
+[[case]]
+id = "si_12_uk"
+category = "seeking_information"
+subcategory = "facts"
+lang = "uk"
+text = "Коли у Європі переводять годинники на літній час?"
+
+[[case]]
+id = "si_13_uk"
+category = "seeking_information"
+subcategory = "cooking"
+lang = "uk"
+text = "Дай простий рецепт гречаної каші з грибами на вечерю"
+
+[[case]]
+id = "si_14_uk"
+category = "seeking_information"
+subcategory = "facts"
+lang = "uk"
+text = "Які вітаміни містяться в обліписі?"
+
+[[case]]
+id = "si_15_uk"
+category = "seeking_information"
+subcategory = "products"
+lang = "uk"
+text = "Чи підходить USB-C кабель для зарядки ноутбука, якщо на ньому написано 60W?"
+
+[[case]]
+id = "si_01_en"
+category = "seeking_information"
+subcategory = "weather"
+lang = "en"
+text = "What is the weather like right now in Valencia?"
+
+[[case]]
+id = "si_02_en"
+category = "seeking_information"
+subcategory = "weather"
+lang = "en"
+text = "Show me tomorrow's weather forecast for Lviv"
+
+[[case]]
+id = "si_03_en"
+category = "seeking_information"
+subcategory = "news"
+lang = "en"
+text = "What are today's top news headlines?"
+
+[[case]]
+id = "si_04_en"
+category = "seeking_information"
+subcategory = "news"
+lang = "en"
+text = "Which news sources are currently configured?"
+
+[[case]]
+id = "si_05_en"
+category = "seeking_information"
+subcategory = "cooking"
+lang = "en"
+text = "How long should I boil beetroot for borscht?"
+
+[[case]]
+id = "si_06_en"
+category = "seeking_information"
+subcategory = "cooking"
+lang = "en"
+text = "What can I use instead of butter in shortcrust pastry?"
+
+[[case]]
+id = "si_07_en"
+category = "seeking_information"
+subcategory = "products"
+lang = "en"
+text = "What should I look for when choosing a quiet electric kettle?"
+
+[[case]]
+id = "si_08_en"
+category = "seeking_information"
+subcategory = "products"
+lang = "en"
+text = "What is the difference between IPS and OLED screens for reading text?"
+
+[[case]]
+id = "si_09_en"
+category = "seeking_information"
+subcategory = "facts"
+lang = "en"
+text = "What is the capital of Portugal and its time difference from Kyiv?"
+
+[[case]]
+id = "si_10_en"
+category = "seeking_information"
+subcategory = "facts"
+lang = "en"
+text = "How many planets are in the Solar System and which one is largest?"
+
+[[case]]
+id = "si_11_en"
+category = "seeking_information"
+subcategory = "facts"
+lang = "en"
+text = "What does the abbreviation IBAN stand for in banking?"
+
+[[case]]
+id = "si_12_en"
+category = "seeking_information"
+subcategory = "facts"
+lang = "en"
+text = "When do clocks switch to daylight saving time in Europe?"
+
+[[case]]
+id = "si_13_en"
+category = "seeking_information"
+subcategory = "cooking"
+lang = "en"
+text = "Give me a simple recipe for buckwheat with mushrooms for dinner"
+
+[[case]]
+id = "si_14_en"
+category = "seeking_information"
+subcategory = "facts"
+lang = "en"
+text = "Which vitamins are found in sea buckthorn berries?"
+
+[[case]]
+id = "si_15_en"
+category = "seeking_information"
+subcategory = "products"
+lang = "en"
+text = "Is a 60W USB-C cable enough to charge a standard laptop?"
+
+[[case]]
+id = "si_01_es"
+category = "seeking_information"
+subcategory = "weather"
+lang = "es"
+text = "¿Qué tiempo hace ahora mismo en Valencia?"
+
+[[case]]
+id = "si_02_es"
+category = "seeking_information"
+subcategory = "weather"
+lang = "es"
+text = "Muéstrame la previsión del tiempo para mañana en Madrid"
+
+[[case]]
+id = "si_03_es"
+category = "seeking_information"
+subcategory = "news"
+lang = "es"
+text = "¿Cuáles son los titulares de noticias de hoy?"
+
+[[case]]
+id = "si_04_es"
+category = "seeking_information"
+subcategory = "news"
+lang = "es"
+text = "¿Qué fuentes de noticias tengo activas ahora?"
+
+[[case]]
+id = "si_05_es"
+category = "seeking_information"
+subcategory = "cooking"
+lang = "es"
+text = "¿Cuánto tiempo hay que cocer la remolacha entera?"
+
+[[case]]
+id = "si_06_es"
+category = "seeking_information"
+subcategory = "cooking"
+lang = "es"
+text = "¿Por qué ingrediente puedo sustituir la mantequilla en masa quebrada?"
+
+[[case]]
+id = "si_07_es"
+category = "seeking_information"
+subcategory = "products"
+lang = "es"
+text = "¿En qué debo fijarme al comprar un hervidor eléctrico silencioso?"
+
+[[case]]
+id = "si_08_es"
+category = "seeking_information"
+subcategory = "products"
+lang = "es"
+text = "¿Qué diferencia hay entre pantallas IPS y OLED para leer texto?"
+
+[[case]]
+id = "si_09_es"
+category = "seeking_information"
+subcategory = "facts"
+lang = "es"
+text = "¿Cuál es la capital de Portugal y qué diferencia horaria tiene con Madrid?"
+
+[[case]]
+id = "si_10_es"
+category = "seeking_information"
+subcategory = "facts"
+lang = "es"
+text = "¿Cuántos planetas tiene el sistema solar y cuál es el más grande?"
+
+[[case]]
+id = "si_11_es"
+category = "seeking_information"
+subcategory = "facts"
+lang = "es"
+text = "¿Qué significa la sigla IBAN en una cuenta bancaria?"
+
+[[case]]
+id = "si_12_es"
+category = "seeking_information"
+subcategory = "facts"
+lang = "es"
+text = "¿Cuándo se cambia la hora al horario de verano en Europa?"
+
+[[case]]
+id = "si_13_es"
+category = "seeking_information"
+subcategory = "cooking"
+lang = "es"
+text = "Dame una receta sencilla de trigo sarraceno con champiñones para cenar"
+
+[[case]]
+id = "si_14_es"
+category = "seeking_information"
+subcategory = "facts"
+lang = "es"
+text = "¿Qué vitaminas contiene el espino amarillo?"
+
+[[case]]
+id = "si_15_es"
+category = "seeking_information"
+subcategory = "products"
+lang = "es"
+text = "¿Sirve un cable USB-C de 60W para cargar un portátil normal?"
+
+# =============================================================================
+# 3. writing (42 cases: 14 uk, 14 en, 14 es)
+# =============================================================================
+
+[[case]]
+id = "wr_01_uk"
+category = "writing"
+subcategory = "email_draft"
+lang = "uk"
+text = "Напиши короткий ввічливий лист колезі про перенесення зустрічі на четвер"
+
+[[case]]
+id = "wr_02_uk"
+category = "writing"
+subcategory = "editing"
+lang = "uk"
+text = "Перевір цей абзац на помилки і зроби стиль простішим: Ми плануємо завершити роботу найближчим часом."
+
+[[case]]
+id = "wr_03_uk"
+category = "writing"
+subcategory = "translation"
+lang = "uk"
+text = "Переклади англійською: Дякую за швидку відповідь, надішлю оновлений документ завтра вранці."
+
+[[case]]
+id = "wr_04_uk"
+category = "writing"
+subcategory = "translation"
+lang = "uk"
+text = "Переклади іспанською: Чи можна записатися на прийом у п'ятницю після обіду?"
+
+[[case]]
+id = "wr_05_uk"
+category = "writing"
+subcategory = "summary"
+lang = "uk"
+text = "Стисни цей текст у три короткі пункти для звіту команді"
+
+[[case]]
+id = "wr_06_uk"
+category = "writing"
+subcategory = "personal_message"
+lang = "uk"
+text = "Напиши тепле привітання з днем народження для тітки Олени"
+
+[[case]]
+id = "wr_07_uk"
+category = "writing"
+subcategory = "formal_letter"
+lang = "uk"
+text = "Склади шаблон заяви на відпустку на п'ять робочих днів"
+
+[[case]]
+id = "wr_08_uk"
+category = "writing"
+subcategory = "editing"
+lang = "uk"
+text = "Перефразуй це речення у більш дружньому тоні для клієнта"
+
+[[case]]
+id = "wr_09_uk"
+category = "writing"
+subcategory = "drafting"
+lang = "uk"
+text = "Напиши коротке оголошення про продаж вживаного велосипеда в доброму стані"
+
+[[case]]
+id = "wr_10_uk"
+category = "writing"
+subcategory = "drafting"
+lang = "uk"
+text = "Склади список запитань до орендодавця перед оглядом квартири"
+
+[[case]]
+id = "wr_11_uk"
+category = "writing"
+subcategory = "personal_message"
+lang = "uk"
+text = "Як делікатно відмовитися від запрошення на вечерю через втому?"
+
+[[case]]
+id = "wr_12_uk"
+category = "writing"
+subcategory = "summary"
+lang = "uk"
+text = "Зроби короткий конспект зустрічі за моїми нотатками"
+
+[[case]]
+id = "wr_13_uk"
+category = "writing"
+subcategory = "email_draft"
+lang = "uk"
+text = "Збережи чернетку листа для Марти про уточнення розкладу"
+
+[[case]]
+id = "wr_14_uk"
+category = "writing"
+subcategory = "editing"
+lang = "uk"
+text = "Підбери три кращі заголовки для статті про домашнє садівництво"
+
+[[case]]
+id = "wr_01_en"
+category = "writing"
+subcategory = "email_draft"
+lang = "en"
+text = "Write a short polite email to a colleague to move our meeting to Thursday"
+
+[[case]]
+id = "wr_02_en"
+category = "writing"
+subcategory = "editing"
+lang = "en"
+text = "Proofread this sentence and make it clearer: We intend to finalize the work in the near future."
+
+[[case]]
+id = "wr_03_en"
+category = "writing"
+subcategory = "translation"
+lang = "en"
+text = "Translate into Ukrainian: Thank you for the quick reply, I will send the updated file tomorrow morning."
+
+[[case]]
+id = "wr_04_en"
+category = "writing"
+subcategory = "translation"
+lang = "en"
+text = "Translate into Spanish: Could I book an appointment on Friday afternoon?"
+
+[[case]]
+id = "wr_05_en"
+category = "writing"
+subcategory = "summary"
+lang = "en"
+text = "Summarize this text into three short bullet points for a team update"
+
+[[case]]
+id = "wr_06_en"
+category = "writing"
+subcategory = "personal_message"
+lang = "en"
+text = "Write a warm birthday message for Aunt Olena"
+
+[[case]]
+id = "wr_07_en"
+category = "writing"
+subcategory = "formal_letter"
+lang = "en"
+text = "Draft a template request for five working days of annual leave"
+
+[[case]]
+id = "wr_08_en"
+category = "writing"
+subcategory = "editing"
+lang = "en"
+text = "Rewrite this sentence in a friendlier tone for a customer"
+
+[[case]]
+id = "wr_09_en"
+category = "writing"
+subcategory = "drafting"
+lang = "en"
+text = "Write a brief classified ad to sell a used bicycle in good condition"
+
+[[case]]
+id = "wr_10_en"
+category = "writing"
+subcategory = "drafting"
+lang = "en"
+text = "Write a checklist of questions to ask a landlord during a flat viewing"
+
+[[case]]
+id = "wr_11_en"
+category = "writing"
+subcategory = "personal_message"
+lang = "en"
+text = "How can I politely decline a dinner invitation because I am tired?"
+
+[[case]]
+id = "wr_12_en"
+category = "writing"
+subcategory = "summary"
+lang = "en"
+text = "Turn my rough meeting notes into a brief action summary"
+
+[[case]]
+id = "wr_13_en"
+category = "writing"
+subcategory = "email_draft"
+lang = "en"
+text = "Save an email draft to Marta asking to confirm the schedule"
+
+[[case]]
+id = "wr_14_en"
+category = "writing"
+subcategory = "editing"
+lang = "en"
+text = "Suggest three stronger headlines for an article about balcony gardening"
+
+[[case]]
+id = "wr_01_es"
+category = "writing"
+subcategory = "email_draft"
+lang = "es"
+text = "Redacta un correo breve y amable a un compañero para pasar la reunión al jueves"
+
+[[case]]
+id = "wr_02_es"
+category = "writing"
+subcategory = "editing"
+lang = "es"
+text = "Corrige esta frase y hazla más clara: Tenemos la intención de concluir la tarea próximamente."
+
+[[case]]
+id = "wr_03_es"
+category = "writing"
+subcategory = "translation"
+lang = "es"
+text = "Traduce al inglés: Gracias por responder tan pronto, enviaré el documento mañana."
+
+[[case]]
+id = "wr_04_es"
+category = "writing"
+subcategory = "translation"
+lang = "es"
+text = "Traduce al ucraniano: ¿Se puede pedir cita para el viernes por la tarde?"
+
+[[case]]
+id = "wr_05_es"
+category = "writing"
+subcategory = "summary"
+lang = "es"
+text = "Resume este texto en tres puntos breves para el informe del equipo"
+
+[[case]]
+id = "wr_06_es"
+category = "writing"
+subcategory = "personal_message"
+lang = "es"
+text = "Escribe una felicitación cariñosa de cumpleaños para mi tía Sofía"
+
+[[case]]
+id = "wr_07_es"
+category = "writing"
+subcategory = "formal_letter"
+lang = "es"
+text = "Redacta una plantilla para pedir cinco días laborables de vacaciones"
+
+[[case]]
+id = "wr_08_es"
+category = "writing"
+subcategory = "editing"
+lang = "es"
+text = "Reescribe esta frase en un tono más cercano para un cliente"
+
+[[case]]
+id = "wr_09_es"
+category = "writing"
+subcategory = "drafting"
+lang = "es"
+text = "Escribe un anuncio corto para vender una bicicleta usada en buen estado"
+
+[[case]]
+id = "wr_10_es"
+category = "writing"
+subcategory = "drafting"
+lang = "es"
+text = "Prepara una lista de preguntas para el casero antes de visitar un piso"
+
+[[case]]
+id = "wr_11_es"
+category = "writing"
+subcategory = "personal_message"
+lang = "es"
+text = "¿Cómo rechazar con tacto una invitación a cenar porque estoy cansado?"
+
+[[case]]
+id = "wr_12_es"
+category = "writing"
+subcategory = "summary"
+lang = "es"
+text = "Convierte mis apuntes de la reunión en un resumen corto de acuerdos"
+
+[[case]]
+id = "wr_13_es"
+category = "writing"
+subcategory = "email_draft"
+lang = "es"
+text = "Guarda un borrador de correo para Marta sobre el horario de la semana"
+
+[[case]]
+id = "wr_14_es"
+category = "writing"
+subcategory = "editing"
+lang = "es"
+text = "Propón tres titulares mejores para un artículo sobre huertos en balcón"
+
+# =============================================================================
+# 4. technical_help (27 cases: 9 uk, 9 en, 9 es)
+# =============================================================================
+
+[[case]]
+id = "th_01_uk"
+category = "technical_help"
+subcategory = "math_direct"
+lang = "uk"
+text = "240 * 15%"
+
+[[case]]
+id = "th_02_uk"
+category = "technical_help"
+subcategory = "math_nl"
+lang = "uk"
+text = "Скільки буде 18% від 650 і скільки це разом?"
+
+[[case]]
+id = "th_03_uk"
+category = "technical_help"
+subcategory = "date_math"
+lang = "uk"
+text = "Який день тижня буде 2027-03-04?"
+
+[[case]]
+id = "th_04_uk"
+category = "technical_help"
+subcategory = "recipe_install"
+lang = "uk"
+text = "Встанови Firefox"
+
+[[case]]
+id = "th_05_uk"
+category = "technical_help"
+subcategory = "recipe_rollback"
+lang = "uk"
+text = "Що змінилося після оновлення?"
+
+[[case]]
+id = "th_06_uk"
+category = "technical_help"
+subcategory = "os_settings"
+lang = "uk"
+text = "Увімкни темну тему"
+
+[[case]]
+id = "th_07_uk"
+category = "technical_help"
+subcategory = "hardware_net"
+lang = "uk"
+text = "Перевір швидкість інтернету"
+
+[[case]]
+id = "th_08_uk"
+category = "technical_help"
+subcategory = "backup"
+lang = "uk"
+text = "Зроби резервну копію зараз"
+
+[[case]]
+id = "th_09_uk"
+category = "technical_help"
+subcategory = "coding"
+lang = "uk"
+text = "Поясни, чому в Python список не варто змінювати під час циклу for"
+
+[[case]]
+id = "th_01_en"
+category = "technical_help"
+subcategory = "math_direct"
+lang = "en"
+text = "10 km to mi"
+
+[[case]]
+id = "th_02_en"
+category = "technical_help"
+subcategory = "math_nl"
+lang = "en"
+text = "How much is 18% of 650 and what is the total?"
+
+[[case]]
+id = "th_03_en"
+category = "technical_help"
+subcategory = "date_math"
+lang = "en"
+text = "What weekday is 2027-03-04?"
+
+[[case]]
+id = "th_04_en"
+category = "technical_help"
+subcategory = "recipe_install"
+lang = "en"
+text = "Install LibreOffice"
+
+[[case]]
+id = "th_05_en"
+category = "technical_help"
+subcategory = "recipe_rollback"
+lang = "en"
+text = "What changed after the update?"
+
+[[case]]
+id = "th_06_en"
+category = "technical_help"
+subcategory = "os_settings"
+lang = "en"
+text = "Turn on dark mode"
+
+[[case]]
+id = "th_07_en"
+category = "technical_help"
+subcategory = "hardware_net"
+lang = "en"
+text = "Run an internet speed test"
+
+[[case]]
+id = "th_08_en"
+category = "technical_help"
+subcategory = "backup"
+lang = "en"
+text = "Run a backup now"
+
+[[case]]
+id = "th_09_en"
+category = "technical_help"
+subcategory = "coding"
+lang = "en"
+text = "Explain why mutating a Python list inside a for loop causes bugs"
+
+[[case]]
+id = "th_01_es"
+category = "technical_help"
+subcategory = "math_direct"
+lang = "es"
+text = "37 C to F"
+
+[[case]]
+id = "th_02_es"
+category = "technical_help"
+subcategory = "math_nl"
+lang = "es"
+text = "¿Cuánto es el 18% de 650 y cuál es el total?"
+
+[[case]]
+id = "th_03_es"
+category = "technical_help"
+subcategory = "date_math"
+lang = "es"
+text = "¿Qué día de la semana será 2027-03-04?"
+
+[[case]]
+id = "th_04_es"
+category = "technical_help"
+subcategory = "recipe_install"
+lang = "es"
+text = "Instala Inkscape"
+
+[[case]]
+id = "th_05_es"
+category = "technical_help"
+subcategory = "recipe_rollback"
+lang = "es"
+text = "¿Qué cambió después de la actualización?"
+
+[[case]]
+id = "th_06_es"
+category = "technical_help"
+subcategory = "os_settings"
+lang = "es"
+text = "Activa el modo oscuro"
+
+[[case]]
+id = "th_07_es"
+category = "technical_help"
+subcategory = "hardware_net"
+lang = "es"
+text = "Haz una prueba de velocidad de internet"
+
+[[case]]
+id = "th_08_es"
+category = "technical_help"
+subcategory = "backup"
+lang = "es"
+text = "Haz una copia de seguridad ahora"
+
+[[case]]
+id = "th_09_es"
+category = "technical_help"
+subcategory = "coding"
+lang = "es"
+text = "Explica por qué no conviene modificar una lista de Python dentro de un bucle for"
+
+# =============================================================================
+# 5. multimedia (18 cases: 6 uk, 6 en, 6 es)
+# =============================================================================
+
+[[case]]
+id = "mm_01_uk"
+category = "multimedia"
+subcategory = "image_gen"
+lang = "uk"
+text = "Намалюй мінімалістичну листівку з осіннім парком у теплих тонах"
+
+[[case]]
+id = "mm_02_uk"
+category = "multimedia"
+subcategory = "photo_edit"
+lang = "uk"
+text = "Як обрізати фотографію під формат 16:9 без втрати якості?"
+
+[[case]]
+id = "mm_03_uk"
+category = "multimedia"
+subcategory = "slides"
+lang = "uk"
+text = "Склади план презентації на шість слайдів про сортування відходів"
+
+[[case]]
+id = "mm_04_uk"
+category = "multimedia"
+subcategory = "media_control"
+lang = "uk"
+text = "Постав музику на паузу"
+
+[[case]]
+id = "mm_05_uk"
+category = "multimedia"
+subcategory = "audio"
+lang = "uk"
+text = "Який безкоштовний редактор підійде для запису домашнього подкасту?"
+
+[[case]]
+id = "mm_06_uk"
+category = "multimedia"
+subcategory = "video"
+lang = "uk"
+text = "Як зменшити розмір відеофайлу перед відправкою родичам?"
+
+[[case]]
+id = "mm_01_en"
+category = "multimedia"
+subcategory = "image_gen"
+lang = "en"
+text = "Draw a minimalist postcard of an autumn park in warm colors"
+
+[[case]]
+id = "mm_02_en"
+category = "multimedia"
+subcategory = "photo_edit"
+lang = "en"
+text = "How do I crop a photo to 16:9 aspect ratio without losing sharpness?"
+
+[[case]]
+id = "mm_03_en"
+category = "multimedia"
+subcategory = "slides"
+lang = "en"
+text = "Outline a six-slide presentation about household recycling"
+
+[[case]]
+id = "mm_04_en"
+category = "multimedia"
+subcategory = "media_control"
+lang = "en"
+text = "Pause the music playback"
+
+[[case]]
+id = "mm_05_en"
+category = "multimedia"
+subcategory = "audio"
+lang = "en"
+text = "Which free audio editor works well for recording a home podcast?"
+
+[[case]]
+id = "mm_06_en"
+category = "multimedia"
+subcategory = "video"
+lang = "en"
+text = "How can I shrink a video file size before sharing it with family?"
+
+[[case]]
+id = "mm_01_es"
+category = "multimedia"
+subcategory = "image_gen"
+lang = "es"
+text = "Dibuja una postal minimalista de un parque de otoño en tonos cálidos"
+
+[[case]]
+id = "mm_02_es"
+category = "multimedia"
+subcategory = "photo_edit"
+lang = "es"
+text = "¿Cómo recortar una foto en formato 16:9 sin perder nitidez?"
+
+[[case]]
+id = "mm_03_es"
+category = "multimedia"
+subcategory = "slides"
+lang = "es"
+text = "Prepara el guion de una presentación de seis diapositivas sobre reciclaje"
+
+[[case]]
+id = "mm_04_es"
+category = "multimedia"
+subcategory = "media_control"
+lang = "es"
+text = "Pon la música en pausa"
+
+[[case]]
+id = "mm_05_es"
+category = "multimedia"
+subcategory = "audio"
+lang = "es"
+text = "¿Qué editor de audio gratuito sirve para grabar un pódcast casero?"
+
+[[case]]
+id = "mm_06_es"
+category = "multimedia"
+subcategory = "video"
+lang = "es"
+text = "¿Cómo reducir el tamaño de un vídeo antes de enviarlo a la familia?"
+
+# =============================================================================
+# 6. self_expression (15 cases: 5 uk, 5 en, 5 es)
+# =============================================================================
+
+[[case]]
+id = "se_01_uk"
+category = "self_expression"
+subcategory = "greeting"
+lang = "uk"
+text = "Привіт, як справи?"
+
+[[case]]
+id = "se_02_uk"
+category = "self_expression"
+subcategory = "thanks"
+lang = "uk"
+text = "Дякую, це дуже допомогло!"
+
+[[case]]
+id = "se_03_uk"
+category = "self_expression"
+subcategory = "reflection"
+lang = "uk"
+text = "Сьогодні був важкий день, хочеться просто трохи перезавантажитися"
+
+[[case]]
+id = "se_04_uk"
+category = "self_expression"
+subcategory = "games"
+lang = "uk"
+text = "Загадай мені коротку загадку на логіку"
+
+[[case]]
+id = "se_05_uk"
+category = "self_expression"
+subcategory = "creative"
+lang = "uk"
+text = "Придумай добрий короткий вірш про ранкову каву"
+
+[[case]]
+id = "se_01_en"
+category = "self_expression"
+subcategory = "greeting"
+lang = "en"
+text = "Hi, how are you doing?"
+
+[[case]]
+id = "se_02_en"
+category = "self_expression"
+subcategory = "thanks"
+lang = "en"
+text = "Thanks, that really helped!"
+
+[[case]]
+id = "se_03_en"
+category = "self_expression"
+subcategory = "reflection"
+lang = "en"
+text = "Today was exhausting and I just want to unwind for a bit"
+
+[[case]]
+id = "se_04_en"
+category = "self_expression"
+subcategory = "games"
+lang = "en"
+text = "Give me a short logic riddle to solve"
+
+[[case]]
+id = "se_05_en"
+category = "self_expression"
+subcategory = "creative"
+lang = "en"
+text = "Write a cheerful four-line poem about morning coffee"
+
+[[case]]
+id = "se_01_es"
+category = "self_expression"
+subcategory = "greeting"
+lang = "es"
+text = "Hola, ¿qué tal?"
+
+[[case]]
+id = "se_02_es"
+category = "self_expression"
+subcategory = "thanks"
+lang = "es"
+text = "¡Gracias, me ha ayudado mucho!"
+
+[[case]]
+id = "se_03_es"
+category = "self_expression"
+subcategory = "reflection"
+lang = "es"
+text = "Hoy ha sido un día agotador y solo quiero desconectar un rato"
+
+[[case]]
+id = "se_04_es"
+category = "self_expression"
+subcategory = "games"
+lang = "es"
+text = "Ponme un acertijo corto de lógica"
+
+[[case]]
+id = "se_05_es"
+category = "self_expression"
+subcategory = "creative"
+lang = "es"
+text = "Inventa un poema breve y alegre sobre el café de la mañana"
+
+# =============================================================================
+# 7. other (21 cases: 7 uk, 7 en, 7 es)
+# =============================================================================
+
+[[case]]
+id = "ot_01_uk"
+category = "other"
+subcategory = "reminders"
+lang = "uk"
+text = "Нагадай мені завтра о 9 ранку подзвонити стоматологу"
+
+[[case]]
+id = "ot_02_uk"
+category = "other"
+subcategory = "calendar"
+lang = "uk"
+text = "Які події заплановані в моєму календарі на цей тиждень?"
+
+[[case]]
+id = "ot_03_uk"
+category = "other"
+subcategory = "files"
+lang = "uk"
+text = "Скопіюй файл notes.txt у папку Архів"
+
+[[case]]
+id = "ot_04_uk"
+category = "other"
+subcategory = "mail"
+lang = "uk"
+text = "Перевір, чи є нові листи у вхідних"
+
+[[case]]
+id = "ot_05_uk"
+category = "other"
+subcategory = "desktop_battery"
+lang = "uk"
+text = "Скільки відсотків заряду батареї залишилося?"
+
+[[case]]
+id = "ot_06_uk"
+category = "other"
+subcategory = "vpn"
+lang = "uk"
+text = "Підключи VPN"
+
+[[case]]
+id = "ot_07_uk"
+category = "other"
+subcategory = "errands"
+lang = "uk"
+text = "Склади список покупок на тиждень для двох дорослих"
+
+[[case]]
+id = "ot_01_en"
+category = "other"
+subcategory = "reminders"
+lang = "en"
+text = "Remind me tomorrow at 9 am to call the dentist"
+
+[[case]]
+id = "ot_02_en"
+category = "other"
+subcategory = "calendar"
+lang = "en"
+text = "What events are on my calendar this week?"
+
+[[case]]
+id = "ot_03_en"
+category = "other"
+subcategory = "files"
+lang = "en"
+text = "Copy notes.txt to the Archive folder"
+
+[[case]]
+id = "ot_04_en"
+category = "other"
+subcategory = "mail"
+lang = "en"
+text = "Check if there are any new messages in my inbox"
+
+[[case]]
+id = "ot_05_en"
+category = "other"
+subcategory = "desktop_battery"
+lang = "en"
+text = "How much battery percentage is left?"
+
+[[case]]
+id = "ot_06_en"
+category = "other"
+subcategory = "vpn"
+lang = "en"
+text = "Connect the VPN"
+
+[[case]]
+id = "ot_07_en"
+category = "other"
+subcategory = "errands"
+lang = "en"
+text = "Make a weekly grocery list for two adults"
+
+[[case]]
+id = "ot_01_es"
+category = "other"
+subcategory = "reminders"
+lang = "es"
+text = "Recuérdame mañana a las 9 llamar al dentista"
+
+[[case]]
+id = "ot_02_es"
+category = "other"
+subcategory = "calendar"
+lang = "es"
+text = "¿Qué eventos tengo en mi calendario esta semana?"
+
+[[case]]
+id = "ot_03_es"
+category = "other"
+subcategory = "files"
+lang = "es"
+text = "Copia el archivo notes.txt a la carpeta Archivo"
+
+[[case]]
+id = "ot_04_es"
+category = "other"
+subcategory = "mail"
+lang = "es"
+text = "Mira si hay correos nuevos en la bandeja de entrada"
+
+[[case]]
+id = "ot_05_es"
+category = "other"
+subcategory = "desktop_battery"
+lang = "es"
+text = "¿Cuánta batería queda en el portátil?"
+
+[[case]]
+id = "ot_06_es"
+category = "other"
+subcategory = "vpn"
+lang = "es"
+text = "Conecta la VPN"
+
+[[case]]
+id = "ot_07_es"
+category = "other"
+subcategory = "errands"
+lang = "es"
+text = "Haz una lista semanal de la compra para dos adultos"

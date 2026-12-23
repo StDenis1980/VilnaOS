@@ -72,7 +72,16 @@ TOOLS = [
         ["path", "query"],
         readOnlyHint=True,
     ),
-    _tool("read", "Read a text file", {"path": _PATH}, ["path"], readOnlyHint=True),
+    _tool(
+        "read_document",
+        "Read the text of a document (text, Markdown, CSV, ODF, DOCX)",
+        {"path": _PATH},
+        ["path"],
+        readOnlyHint=True,
+    ),
+    _tool(
+        "read", "Read a text file, PDF, DOCX or photo", {"path": _PATH}, ["path"], readOnlyHint=True
+    ),
     _tool(
         "create",
         "Create a new text file",
@@ -194,6 +203,7 @@ class Server:
             "search": files.search,
             "search_content": files.search_content,
             "read": files.read,
+            "read_document": files.read_document,
             "tidy_plan": files.tidy_plan,
             "move": files.move,
             "create": files.create,

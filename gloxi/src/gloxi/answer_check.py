@@ -19,7 +19,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from gloxi import langid
+from gloxi import langid, number_check
 from gloxi.tools import ToolOutcome
 
 # kinds of issue, as named in the task
@@ -313,7 +313,7 @@ _CLAIMS: tuple[tuple[frozenset[str], frozenset[str], re.Pattern[str]], ...] = (
         frozenset(),
         frozenset(),
         re.compile(
-            r"(?is)(?:^|[.!?…]\s+|\n\s*)(?:done|it's\s+done|it\s+is\s+done|i\s+did\s+it"
+            r"(?is)(?:^|[.!?…]\s)\s*+(?:done|it's\s+done|it\s+is\s+done|i\s+did\s+it"
             r"|i['’]ve\s+done\s+it|готово|зроблено|виконано|я\s+це\s+зроби(?:в|ла)"
             r"|hecho(?:\s+está)?|lo\s+he\s+hecho|zrobione|gotowe|fertig|erledigt"
             r"|c['’]est\s+fait|fatto|è\s+fatto|gata|am\s+terminat|hotovo|padaryta"
@@ -321,6 +321,92 @@ _CLAIMS: tuple[tuple[frozenset[str], frozenset[str], re.Pattern[str]], ...] = (
         ),
     ),
 )
+
+_CLAIMS += (
+    # something deleted or removed
+    (
+        frozenset(),
+        frozenset({"delete", "delete_", "remove", "trash", "uninstall"}),
+        re.compile(
+            r"(?is)\b(?:i(?:['’]ve|\s+have)?\s+(?:deleted|removed|uninstalled)|видали(?:в|ла)"
+            r"|he\s+(?:borrado|eliminado)|borré|eliminé|usunął(?:em)?|usunęłam"
+            r"|habe(?:\s+\S+){0,8}\s+gelöscht|j['’]ai\s+supprimé|ho\s+(?:eliminato|cancellato)"
+            r"|am\s+șters|smazal(?:a)?\s+jsem|ištryniau|he\s+(?:esborrat|eliminat)|eliminei|apaguei"
+            r"|ezabatu\s+dut)\b"
+        ),
+    ),
+    # a program installed
+    (
+        frozenset(),
+        frozenset({"install", "install_"}),
+        re.compile(
+            r"(?is)\b(?:i(?:['’]ve|\s+have)?\s+installed|встанови(?:в|ла)|he\s+instalado|instalé"
+            r"|zainstalowałem|zainstalowałam|habe(?:\s+\S+){0,8}\s+installiert|j['’]ai\s+installé"
+            r"|ho\s+installato|am\s+instalat|nainstaloval(?:a)?\s+jsem|įdiegiau|he\s+instal·lat"
+            r"|instalei|instalatu\s+dut)\b"
+        ),
+    ),
+)
+
+# Where one statement ends and the next begins inside a sentence.
+_CLAUSE_RE = re.compile(r"(?i)[,;:()—–]|\s(?:and|but|і|й|та|але|y|pero)\s")
+
+# Letters of other alphabets that look like Latin or Cyrillic ones.
+_TO_LATIN = str.maketrans("аеорсухіјѕАВЕКМНОРСТХІЈЅοαινρτυκ", "aeopcyxijsABEKMHOPCTXIJSoaivptuk")
+_TO_CYRILLIC = str.maketrans("aeopcyxiABEKMHOPCTXI", "аеорсухіАВЕКМНОРСТХІ")
+_WORD_RE = re.compile(r"[^\W\d_]+")
+
+
+def _script(ch: str) -> str:
+    return unicodedata.name(ch, "").split(" ", 1)[0]
+
+
+def _plain_chars(text: str) -> tuple[str, list[int]]:
+    """``text`` without invisible characters, wide forms and foreign digits
+    turned into ordinary ones, and where each character came from."""
+    out: list[str] = []
+    origin: list[int] = []
+    for i, ch in enumerate(text):
+        if unicodedata.category(ch) == "Cf":
+            continue
+        digit = unicodedata.decimal(ch, None)
+        for new in str(digit) if digit is not None else unicodedata.normalize("NFKC", ch):
+            out.append(new)
+            origin.append(i)
+    return "".join(out), origin
+
+
+def _as_read(text: str) -> str:
+    """``text`` as a person reads it, for matching claims and ids."""
+    plain = unicodedata.normalize("NFC", _plain_chars(text)[0])
+    latin = sum(1 for c in plain if "a" <= c.lower() <= "z")
+    cyrillic = sum(1 for c in plain if "\u0400" <= c <= "\u04ff")
+
+    def one_alphabet(m: re.Match[str]) -> str:
+        word = m.group(0)
+        scripts = [_script(c) for c in word]
+        here = scripts.count("LATIN"), scripts.count("CYRILLIC")
+        if len(set(scripts)) == 1:
+            # A lone «І» in an English sentence stands for the pronoun.
+            lone = len(word) == 1 and scripts[0] == "CYRILLIC" and latin > 4 * cyrillic
+            return word.translate(_TO_LATIN) if lone else word
+        return word.translate(_TO_CYRILLIC if here[1] > here[0] else _TO_LATIN)
+
+    return _WORD_RE.sub(one_alphabet, plain)
+
+
+def _without_latin_marks(text: str) -> str:
+    out: list[str] = []
+    base = ""
+    for ch in unicodedata.normalize("NFD", text):
+        if unicodedata.combining(ch):
+            if _script(base) == "LATIN":
+                continue
+        else:
+            base = ch
+        out.append(ch)
+    return unicodedata.normalize("NFC", "".join(out))
+
 
 _NEGATION_RE = re.compile(
     r"(?is)"
@@ -391,10 +477,17 @@ def check(
         issues.append(Issue(PLACEHOLDER, ", ".join(leftovers)))
         shown = cleaned
 
-    for issue in _claims_done(shown, events):
+    read = _as_read(shown)
+    for issue in _claims_done(read, events):
         issues.append(issue)
-    for issue in _made_up_ids(shown, events, asked):
+    for issue in _made_up_ids(read, events, asked):
         issues.append(issue)
+    if events and number_check.enabled():
+        num_result = number_check.check_numbers(
+            shown, user_text=asked, outcomes=events, lang=language
+        )
+        for finding in num_result.findings:
+            issues.append(Issue(finding.kind, finding.raw))
     language_issue = _wrong_language(shown, language)
     if language_issue is not None:
         issues.append(language_issue)
@@ -410,6 +503,26 @@ def check(
     if invented:
         what = ", ".join(i.detail for i in invented)
         replacement = _join(replacement, _t(language, MADE_UP_ID_NOTE, what=what))
+    ungrounded_nums = [
+        i
+        for i in issues
+        if i.kind
+        in (
+            number_check.UNGROUNDED_NUMBER,
+            number_check.UNGROUNDED_MONEY,
+            number_check.UNGROUNDED_DATE,
+            number_check.UNGROUNDED_PERCENT,
+        )
+    ]
+    if ungrounded_nums:
+        replacement = number_check.annotate(
+            replacement,
+            [
+                number_check.NumberFinding(i.kind, i.detail, i.detail, (0, 0))
+                for i in ungrounded_nums
+            ],
+            lang=language,
+        )
     if replacement == text:
         replacement = None
     return CheckResult(tuple(issues), replacement)
@@ -607,11 +720,13 @@ def _distance(a: str, b: str) -> int:
 
 def _placeholder_spans(text: str) -> list[tuple[int, int, str]]:
     found: list[tuple[int, int, str]] = []
+    plain, origin = _plain_chars(text)
     for pattern in (LOOSE_RE, BARE_RE):
-        for m in pattern.finditer(text):
-            if not _kind_matches(m.group("kind")):
+        for m in pattern.finditer(plain):
+            if not _kind_matches(m.group("kind").translate(_TO_LATIN)):
                 continue
-            found.append((m.start(), m.end(), m.group(0)))
+            start, end = origin[m.start()], origin[m.end() - 1] + 1
+            found.append((start, end, text[start:end]))
     found.sort()
     # Prefer the longer (usually bracketed) match when they overlap.
     picked: list[tuple[int, int, str]] = []
@@ -697,20 +812,33 @@ def _successful(
     return False
 
 
+def _denied(claim: re.Match[str]) -> bool:
+    """Whether a negation stands before the claim, or inside it, in its own clause.
+
+    «I sent it without changes» still says it was sent.
+    """
+    start = 0
+    for cut in _CLAUSE_RE.finditer(claim.string, 0, claim.start()):
+        start = cut.end()
+    return bool(_NEGATION_RE.search(claim.string, start, claim.end()))
+
+
 def _claims_done(text: str, events: Sequence[ToolOutcome]) -> list[Issue]:
     issues: list[Issue] = []
     seen: set[str] = set()
-    for _start, _end, body in _sentences(text) or [(0, len(text), text)]:
-        if _NEGATION_RE.search(body):
-            continue
+    for _start, _end, body in _sentences(text):
+        readings = [body]
+        bare = _without_latin_marks(body)
+        if bare != body:
+            readings.append(bare)
         for programs, operations, pattern in _CLAIMS:
-            m = pattern.search(body)
-            if not m:
+            m = next(filter(None, map(pattern.search, readings)), None)
+            if not m or _denied(m):
                 continue
             # A bare "Done." / "Готово" in a chat with no tool calls is often
             # the start of a written draft, not a claim that a program ran.
             # Specific claims ("I sent", "I turned on") still count with no calls.
-            if not programs and not events:
+            if not programs and not operations and not events:
                 continue
             if _successful(events, programs, operations):
                 continue

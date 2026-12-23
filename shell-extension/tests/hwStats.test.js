@@ -166,6 +166,15 @@ test('attention names only what is wrong, with the same limits as Gloxi', () => 
     assert.deepEqual(attention({}), []);
 });
 
+test('too hot stays shown until the reading is clearly lower (no blinking at 85)', () => {
+    const kinds = (c, was) => attention({temp: {celsius: c}}, undefined, was).map(a => a.kind);
+    assert.deepEqual(kinds(84, false), []);
+    assert.deepEqual(kinds(85, false), ['too_hot']);
+    assert.deepEqual(kinds(82, true), ['too_hot']);
+    assert.deepEqual(kinds(80, true), []);
+    assert.deepEqual(kinds(82, false), []);
+});
+
 test('history keeps the last 60 readings', () => {
     const h = new History(3);
     [1, 2, 3, 4].forEach(v => h.push(v));

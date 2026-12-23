@@ -1,0 +1,70 @@
+{
+  "blockdevices": [
+    {
+      "name": "nvme0n1",
+      "type": "disk",
+      "size": "512G",
+      "fstype": null,
+      "parttype": null,
+      "label": null,
+      "partlabel": null,
+      "mountpoints": [
+        null
+      ],
+      "children": [
+        {
+          "name": "nvme0n1p1",
+          "type": "part",
+          "size": "512M",
+          "fstype": "vfat",
+          "parttype": "c12a7328-f81f-11d2-ba4b-00a0c93ec93b",
+          "parttypename": "EFI System",
+          "label": "ESP",
+          "partlabel": "EFI system partition",
+          "mountpoints": [
+            "/boot/efi"
+          ]
+        },
+        {
+          "name": "nvme0n1p2",
+          "type": "part",
+          "size": "16M",
+          "fstype": null,
+          "parttype": "e3c9e316-0b5c-4db8-817d-f92df00215ae",
+          "parttypename": "Microsoft reserved",
+          "label": null,
+          "partlabel": "Microsoft reserved partition",
+          "mountpoints": [
+            null
+          ]
+        },
+        {
+          "name": "nvme0n1p3",
+          "type": "part",
+          "size": "240G",
+          "fstype": "ntfs",
+          "parttype": "ebd0a0a2-b9e5-4433-87c0-68b6b72699c7",
+          "parttypename": "Microsoft basic data",
+          "label": "Windows",
+          "partlabel": "Basic data partition",
+          "mountpoints": [
+            null
+          ]
+        },
+        {
+          "name": "nvme0n1p4",
+          "type": "part",
+          "size": "271G",
+          "fstype": "btrfs",
+          "parttype": "0fc63daf-8483-4772-8e79-3d69d8477de4",
+          "parttypename": "Linux filesystem",
+          "label": "VILNA_ROOT",
+          "partlabel": "Vilna OS",
+          "mountpoints": [
+            "/"
+          ]
+        }
+      ]
+    }
+  ]
+}

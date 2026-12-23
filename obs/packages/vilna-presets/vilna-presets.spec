@@ -6,7 +6,7 @@
 #
 
 Name:           vilna-presets
-Version:        0.11
+Version:        0.12
 Release:        0
 Summary:        Vilna defaults for which systemd services are enabled
 License:        GPL-3.0-or-later
@@ -22,8 +22,9 @@ BuildArch:      noarch
 # once the Aeon preset file is copied here, see obs/README.md.
 
 %description
-Service presets for Vilna: avahi, samba and openssh stay installed but
-are not enabled by default; the security layer's socket and its
+Service presets for Vilna: samba and openssh stay installed but are
+not enabled by default; Avahi is on, so that printers and scanners on the
+network are found; the security layer's socket and its
 confirmation agent, Gloxi for every person, the shared local model and the first-boot install of default Flatpak apps and the finishing of
 new homes (vilna-home-setup) are enabled, and so is
 NetworkManager. For each person, the weekly update of programs from .deb

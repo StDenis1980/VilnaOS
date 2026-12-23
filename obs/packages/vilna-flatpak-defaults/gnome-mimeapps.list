@@ -29,3 +29,17 @@ text/x-vcard=io.github.stdenis1980.ibercorreo.desktop
 # A .deb file installs its program in a hidden Debian container (ADR 0034).
 application/vnd.debian.binary-package=io.github.stdenis1980.DebApps.desktop
 application/x-deb=io.github.stdenis1980.DebApps.desktop
+# Photos and pictures open in Image Viewer (Loupe), not in Firefox, which
+# otherwise claims every image type (the person's own choice still wins).
+image/jpeg=org.gnome.Loupe.desktop
+image/png=org.gnome.Loupe.desktop
+image/gif=org.gnome.Loupe.desktop
+image/webp=org.gnome.Loupe.desktop
+image/tiff=org.gnome.Loupe.desktop
+image/bmp=org.gnome.Loupe.desktop
+image/svg+xml=org.gnome.Loupe.desktop
+image/avif=org.gnome.Loupe.desktop
+image/heif=org.gnome.Loupe.desktop
+image/heic=org.gnome.Loupe.desktop
+image/x-icon=org.gnome.Loupe.desktop
+image/x-tga=org.gnome.Loupe.desktop

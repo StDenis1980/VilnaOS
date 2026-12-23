@@ -18,10 +18,10 @@ pytestmark = pytest.mark.skipif(
 )
 
 
-def test_session_permission_is_off_by_default(tmp_path, monkeypatch):
+def test_session_permission_is_on_by_default(tmp_path, monkeypatch):
     monkeypatch.delenv("GLOXI_NETWORK_SESSION_PERMISSION", raising=False)
     settings = load_settings(tmp_path / "missing.toml", env={"GLOXI_START_SERVER": "0"})
-    assert settings.network_session_permission is False
+    assert settings.network_session_permission is True
 
 
 def test_session_permission_from_config_file(tmp_path, monkeypatch):

@@ -441,7 +441,11 @@ class Client:
                 raise WeatherError("latitude and longitude must be given together")
             return check_coords(latitude, longitude)
         if place is None:
-            raise WeatherError("give a place, or latitude and longitude")
+            mine = getattr(self.resolver, "resolve_mine", None)
+            found = mine() if mine else None
+            if found is None:
+                return unavailable("place_unresolved", PLACE_UNRESOLVED)
+            return check_coords(found[0], found[1])
         if not isinstance(place, str) or not place.strip() or len(place) > MAX_PLACE:
             raise WeatherError("place must be a short text")
         found = self.resolver.resolve(place.strip())
@@ -460,7 +464,8 @@ class Client:
         coords = self.resolve(place, latitude, longitude)
         if isinstance(coords, dict):
             return coords
-        return self._get(forecast_url(coords, kind="now", days=1), "now", coords, days=1)
+        out = self._get(forecast_url(coords, kind="now", days=1), "now", coords, days=1)
+        return self._named(out, place, latitude)
 
     def weather_forecast(
         self,
@@ -473,9 +478,18 @@ class Client:
         coords = self.resolve(place, latitude, longitude)
         if isinstance(coords, dict):
             return coords
-        return self._get(
-            forecast_url(coords, kind="forecast", days=wanted), "forecast", coords, days=wanted
-        )
+        url = forecast_url(coords, kind="forecast", days=wanted)
+        out = self._get(url, "forecast", coords, days=wanted)
+        return self._named(out, place, latitude)
+
+    def _named(self, out: dict[str, Any], place: Any, latitude: Any) -> dict[str, Any]:
+        """For "where the person is", the town that was taken for it."""
+        if place is None and latitude is None and out.get("available"):
+            mine = getattr(self.resolver, "resolve_mine", None)
+            found = mine() if mine else None
+            if found:
+                return {**out, "place_name": found[2]}
+        return out
 
     def _get(self, url: str, kind: str, coords: Coords, *, days: int) -> dict[str, Any]:
         # A second check so a future change cannot send a name or another host.

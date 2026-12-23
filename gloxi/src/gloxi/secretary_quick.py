@@ -9,6 +9,7 @@ the model is not asked at all. Stems are folded when the module is imported.
 
 from __future__ import annotations
 
+from gloxi import secretary_settings, secretary_toggles
 from gloxi.tools import _fold
 
 
@@ -333,7 +334,15 @@ _HINT_WORDS = {
     "pt": "qual volume mais alto baixo ainda quais programas instalados janelas abertas abre "
     "primeira primeiro última lê pressiona botão",
 }
-HINTS = {lang: frozenset(_fold(w) for w in words.split()) for lang, words in _HINT_WORDS.items()}
+HINTS = {
+    lang: frozenset(
+        _fold(w)
+        for w in " ".join(
+            (words, secretary_settings.HINT_WORDS[lang], secretary_toggles.HINT_WORDS[lang])
+        ).split()
+    )
+    for lang, words in _HINT_WORDS.items()
+}
 
 
 def hinted_language(text: str) -> str | None:

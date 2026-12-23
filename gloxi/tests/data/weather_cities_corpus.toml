@@ -1,0 +1,778 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Homonym cities, endonym/exonym aliases, and inflected weather queries (D221).
+#
+# All entries use public geographic city data and invented query phrases.
+# No personal data, no network endpoints, no secrets.
+#
+# Sections:
+#   [[homonym]]    — cities sharing a name across distinct countries/regions
+#   [[alias]]      — endonym/exonym and spelling variants for a single city
+#   [[inflection]] — inflected grammatical cases across uk, es, ca, pl
+
+# --- Homonym city groups (16 groups, 39 candidates) -------------------------
+
+[[homonym]]
+id = "valencia"
+query = "Valencia"
+dominant = false
+candidates = [
+  { name = "Valencia", latitude = 39.4699, longitude = -0.3763, country = "Spain", country_code = "ES", region = "Valencian Community", population = 794288, timezone = "Europe/Madrid" },
+  { name = "Valencia", latitude = 10.1620, longitude = -68.0077, country = "Venezuela", country_code = "VE", region = "Carabobo", population = 1385083, timezone = "America/Caracas" },
+  { name = "Valencia", latitude = 7.9064, longitude = 125.0942, country = "Philippines", country_code = "PH", region = "Northern Mindanao", population = 216546, timezone = "Asia/Manila" },
+]
+
+[[homonym]]
+id = "cordoba"
+query = "Córdoba"
+dominant = false
+candidates = [
+  { name = "Córdoba", latitude = 37.8882, longitude = -4.7794, country = "Spain", country_code = "ES", region = "Andalusia", population = 325701, timezone = "Europe/Madrid" },
+  { name = "Córdoba", latitude = -31.4201, longitude = -64.1888, country = "Argentina", country_code = "AR", region = "Córdoba", population = 1329604, timezone = "America/Argentina/Cordoba" },
+  { name = "Córdoba", latitude = 18.8842, longitude = -96.9256, country = "Mexico", country_code = "MX", region = "Veracruz", population = 204721, timezone = "America/Mexico_City" },
+]
+
+[[homonym]]
+id = "brest"
+query = "Brest"
+dominant = false
+candidates = [
+  { name = "Brest", latitude = 52.0976, longitude = 23.7341, country = "Belarus", country_code = "BY", region = "Brest Region", population = 343985, timezone = "Europe/Minsk" },
+  { name = "Brest", latitude = 48.3904, longitude = -4.4861, country = "France", country_code = "FR", region = "Brittany", population = 139342, timezone = "Europe/Paris" },
+]
+
+[[homonym]]
+id = "paris"
+query = "Paris"
+dominant = true
+dominant_country = "FR"
+candidates = [
+  { name = "Paris", latitude = 48.8566, longitude = 2.3522, country = "France", country_code = "FR", region = "Île-de-France", population = 2145906, timezone = "Europe/Paris" },
+  { name = "Paris", latitude = 33.6609, longitude = -95.5555, country = "United States", country_code = "US", region = "Texas", population = 24476, timezone = "America/Chicago" },
+  { name = "Paris", latitude = 43.2001, longitude = -80.3830, country = "Canada", country_code = "CA", region = "Ontario", population = 14956, timezone = "America/Toronto" },
+]
+
+[[homonym]]
+id = "odessa"
+query = "Odessa"
+dominant = false
+candidates = [
+  { name = "Odesa", latitude = 46.4825, longitude = 30.7233, country = "Ukraine", country_code = "UA", region = "Odesa Oblast", population = 1010537, timezone = "Europe/Kyiv" },
+  { name = "Odessa", latitude = 31.8457, longitude = -102.3676, country = "United States", country_code = "US", region = "Texas", population = 114428, timezone = "America/Chicago" },
+]
+
+[[homonym]]
+id = "toledo"
+query = "Toledo"
+dominant = false
+candidates = [
+  { name = "Toledo", latitude = 39.8628, longitude = -4.0273, country = "Spain", country_code = "ES", region = "Castilla-La Mancha", population = 85449, timezone = "Europe/Madrid" },
+  { name = "Toledo", latitude = 41.6528, longitude = -83.5379, country = "United States", country_code = "US", region = "Ohio", population = 270871, timezone = "America/New_York" },
+]
+
+[[homonym]]
+id = "santiago"
+query = "Santiago"
+dominant = true
+dominant_country = "CL"
+candidates = [
+  { name = "Santiago", latitude = -33.4489, longitude = -70.6693, country = "Chile", country_code = "CL", region = "Santiago Metropolitan", population = 6257516, timezone = "America/Santiago" },
+  { name = "Santiago", latitude = 19.4517, longitude = -70.6970, country = "Dominican Republic", country_code = "DO", region = "Santiago", population = 550753, timezone = "America/Santo_Domingo" },
+  { name = "Santiago de Compostela", latitude = 42.8782, longitude = -8.5448, country = "Spain", country_code = "ES", region = "Galicia", population = 97848, timezone = "Europe/Madrid" },
+]
+
+[[homonym]]
+id = "london"
+query = "London"
+dominant = true
+dominant_country = "GB"
+candidates = [
+  { name = "London", latitude = 51.5074, longitude = -0.1278, country = "United Kingdom", country_code = "GB", region = "Greater London", population = 8982000, timezone = "Europe/London" },
+  { name = "London", latitude = 42.9849, longitude = -81.2453, country = "Canada", country_code = "CA", region = "Ontario", population = 422324, timezone = "America/Toronto" },
+]
+
+[[homonym]]
+id = "naples"
+query = "Naples"
+dominant = true
+dominant_country = "IT"
+candidates = [
+  { name = "Naples", latitude = 40.8518, longitude = 14.2681, country = "Italy", country_code = "IT", region = "Campania", population = 913462, timezone = "Europe/Rome" },
+  { name = "Naples", latitude = 26.1420, longitude = -81.7948, country = "United States", country_code = "US", region = "Florida", population = 19115, timezone = "America/New_York" },
+]
+
+[[homonym]]
+id = "syracuse"
+query = "Syracuse"
+dominant = false
+candidates = [
+  { name = "Syracuse", latitude = 37.0755, longitude = 15.2866, country = "Italy", country_code = "IT", region = "Sicily", population = 116244, timezone = "Europe/Rome" },
+  { name = "Syracuse", latitude = 43.0481, longitude = -76.1474, country = "United States", country_code = "US", region = "New York", population = 148620, timezone = "America/New_York" },
+]
+
+[[homonym]]
+id = "salamanca"
+query = "Salamanca"
+dominant = false
+candidates = [
+  { name = "Salamanca", latitude = 40.9701, longitude = -5.6635, country = "Spain", country_code = "ES", region = "Castile and León", population = 143269, timezone = "Europe/Madrid" },
+  { name = "Salamanca", latitude = 20.5739, longitude = -101.1957, country = "Mexico", country_code = "MX", region = "Guanajuato", population = 160682, timezone = "America/Mexico_City" },
+]
+
+[[homonym]]
+id = "cartagena"
+query = "Cartagena"
+dominant = false
+candidates = [
+  { name = "Cartagena", latitude = 37.6257, longitude = -0.9966, country = "Spain", country_code = "ES", region = "Murcia", population = 216108, timezone = "Europe/Madrid" },
+  { name = "Cartagena", latitude = 10.3910, longitude = -75.4794, country = "Colombia", country_code = "CO", region = "Bolívar", population = 914552, timezone = "America/Bogota" },
+]
+
+[[homonym]]
+id = "leon"
+query = "León"
+dominant = false
+candidates = [
+  { name = "León", latitude = 42.5987, longitude = -5.5671, country = "Spain", country_code = "ES", region = "Castile and León", population = 120951, timezone = "Europe/Madrid" },
+  { name = "León", latitude = 21.1221, longitude = -101.6820, country = "Mexico", country_code = "MX", region = "Guanajuato", population = 1579803, timezone = "America/Mexico_City" },
+  { name = "León", latitude = 12.4379, longitude = -86.8780, country = "Nicaragua", country_code = "NI", region = "León", population = 174051, timezone = "America/Managua" },
+]
+
+[[homonym]]
+id = "merida"
+query = "Mérida"
+dominant = false
+candidates = [
+  { name = "Mérida", latitude = 38.9161, longitude = -6.3437, country = "Spain", country_code = "ES", region = "Extremadura", population = 59324, timezone = "Europe/Madrid" },
+  { name = "Mérida", latitude = 20.9674, longitude = -89.5926, country = "Mexico", country_code = "MX", region = "Yucatán", population = 921771, timezone = "America/Merida" },
+  { name = "Mérida", latitude = 8.5897, longitude = -71.1561, country = "Venezuela", country_code = "VE", region = "Mérida", population = 217543, timezone = "America/Caracas" },
+]
+
+[[homonym]]
+id = "guadalajara"
+query = "Guadalajara"
+dominant = true
+dominant_country = "MX"
+candidates = [
+  { name = "Guadalajara", latitude = 20.6597, longitude = -103.3496, country = "Mexico", country_code = "MX", region = "Jalisco", population = 1385629, timezone = "America/Mexico_City" },
+  { name = "Guadalajara", latitude = 40.6325, longitude = -3.1601, country = "Spain", country_code = "ES", region = "Castilla-La Mancha", population = 87452, timezone = "Europe/Madrid" },
+]
+
+[[homonym]]
+id = "victoria"
+query = "Victoria"
+dominant = false
+candidates = [
+  { name = "Victoria", latitude = 48.4284, longitude = -123.3656, country = "Canada", country_code = "CA", region = "British Columbia", population = 91867, timezone = "America/Vancouver" },
+  { name = "Victoria", latitude = -4.6191, longitude = 55.4513, country = "Seychelles", country_code = "SC", region = "Mahé", population = 26450, timezone = "Indian/Mahe" },
+  { name = "Victoria", latitude = 36.0444, longitude = 14.2397, country = "Malta", country_code = "MT", region = "Gozo", population = 6901, timezone = "Europe/Malta" },
+]
+
+# --- Endonym / exonym aliases (10 cities) -----------------------------------
+
+[[alias]]
+id = "kyiv"
+canonical = "Kyiv"
+latitude = 50.4501
+longitude = 30.5234
+country = "Ukraine"
+country_code = "UA"
+region = "Kyiv City"
+population = 2952301
+timezone = "Europe/Kyiv"
+variants = ["Kyiv", "Kiev", "Київ", "Kijów", "Kíiv", "Kíev"]
+
+[[alias]]
+id = "lviv"
+canonical = "Lviv"
+latitude = 49.8397
+longitude = 24.0297
+country = "Ukraine"
+country_code = "UA"
+region = "Lviv Oblast"
+population = 717273
+timezone = "Europe/Kyiv"
+variants = ["Lviv", "Lwów", "Львів", "Leópolis"]
+
+[[alias]]
+id = "krakow"
+canonical = "Kraków"
+latitude = 50.0647
+longitude = 19.9450
+country = "Poland"
+country_code = "PL"
+region = "Lesser Poland"
+population = 800653
+timezone = "Europe/Warsaw"
+variants = ["Kraków", "Krakow", "Cracovia", "Cracòvia", "Краків"]
+
+[[alias]]
+id = "odesa_alias"
+canonical = "Odesa"
+latitude = 46.4825
+longitude = 30.7233
+country = "Ukraine"
+country_code = "UA"
+region = "Odesa Oblast"
+population = 1010537
+timezone = "Europe/Kyiv"
+variants = ["Odesa", "Одеса"]
+
+[[alias]]
+id = "gdansk"
+canonical = "Gdańsk"
+latitude = 54.3520
+longitude = 18.6466
+country = "Poland"
+country_code = "PL"
+region = "Pomerania"
+population = 486022
+timezone = "Europe/Warsaw"
+variants = ["Gdańsk", "Gdansk", "Danzig", "Гданськ"]
+
+[[alias]]
+id = "wroclaw"
+canonical = "Wrocław"
+latitude = 51.1079
+longitude = 17.0385
+country = "Poland"
+country_code = "PL"
+region = "Lower Silesia"
+population = 672929
+timezone = "Europe/Warsaw"
+variants = ["Wrocław", "Wroclaw", "Breslau", "Вроцлав"]
+
+[[alias]]
+id = "warsaw"
+canonical = "Warsaw"
+latitude = 52.2297
+longitude = 21.0122
+country = "Poland"
+country_code = "PL"
+region = "Masovia"
+population = 1860281
+timezone = "Europe/Warsaw"
+variants = ["Warsaw", "Warszawa", "Varsovia", "Varsòvia", "Варшава"]
+
+[[alias]]
+id = "sagunto"
+canonical = "Sagunto"
+latitude = 39.6800
+longitude = -0.2733
+country = "Spain"
+country_code = "ES"
+region = "Valencian Community"
+population = 67043
+timezone = "Europe/Madrid"
+variants = ["Sagunto", "Sagunt", "Сагунто"]
+
+[[alias]]
+id = "barcelona"
+canonical = "Barcelona"
+latitude = 41.3874
+longitude = 2.1686
+country = "Spain"
+country_code = "ES"
+region = "Catalonia"
+population = 1620343
+timezone = "Europe/Madrid"
+variants = ["Barcelona", "Барселона"]
+
+[[alias]]
+id = "madrid"
+canonical = "Madrid"
+latitude = 40.4168
+longitude = -3.7038
+country = "Spain"
+country_code = "ES"
+region = "Community of Madrid"
+population = 3223334
+timezone = "Europe/Madrid"
+variants = ["Madrid", "Madryt", "Мадрид"]
+
+# --- Inflected grammatical cases: uk (16), es (10), ca (10), pl (12) --------
+
+# Ukrainian (uk) — locative & genitive forms
+[[inflection]]
+id = "uk_kyiv_loc"
+lang = "uk"
+phrase = "яка погода у Києві?"
+inflected = "Києві"
+nominative = "Київ"
+canonical = "Kyiv"
+country_code = "UA"
+nominative_supported = false
+
+[[inflection]]
+id = "uk_odesa_loc"
+lang = "uk"
+phrase = "яка погода в Одесі?"
+inflected = "Одесі"
+nominative = "Одеса"
+canonical = "Odesa"
+country_code = "UA"
+nominative_supported = false
+
+[[inflection]]
+id = "uk_lviv_loc"
+lang = "uk"
+phrase = "яка погода у Львові?"
+inflected = "Львові"
+nominative = "Львів"
+canonical = "Lviv"
+country_code = "UA"
+nominative_supported = false
+
+[[inflection]]
+id = "uk_valencia_loc"
+lang = "uk"
+phrase = "яка погода у Валенсії?"
+inflected = "Валенсії"
+nominative = "Валенсія"
+canonical = "Valencia"
+country_code = "ES"
+nominative_supported = true
+
+[[inflection]]
+id = "uk_kharkiv_loc"
+lang = "uk"
+phrase = "погода у Харкові завтра"
+inflected = "Харкові"
+nominative = "Харків"
+canonical = "Kharkiv"
+country_code = "UA"
+nominative_supported = false
+
+[[inflection]]
+id = "uk_dnipro_loc"
+lang = "uk"
+phrase = "погода у Дніпрі сьогодні"
+inflected = "Дніпрі"
+nominative = "Дніпро"
+canonical = "Dnipro"
+country_code = "UA"
+nominative_supported = false
+
+[[inflection]]
+id = "uk_madrid_loc"
+lang = "uk"
+phrase = "яка погода в Мадриді?"
+inflected = "Мадриді"
+nominative = "Мадрид"
+canonical = "Madrid"
+country_code = "ES"
+nominative_supported = false
+
+[[inflection]]
+id = "uk_barcelona_loc"
+lang = "uk"
+phrase = "яка погода у Барселоні?"
+inflected = "Барселоні"
+nominative = "Барселона"
+canonical = "Barcelona"
+country_code = "ES"
+nominative_supported = false
+
+[[inflection]]
+id = "uk_krakow_loc"
+lang = "uk"
+phrase = "погода у Кракові на завтра"
+inflected = "Кракові"
+nominative = "Краків"
+canonical = "Kraków"
+country_code = "PL"
+nominative_supported = false
+
+[[inflection]]
+id = "uk_warsaw_loc"
+lang = "uk"
+phrase = "погода у Варшаві сьогодні"
+inflected = "Варшаві"
+nominative = "Варшава"
+canonical = "Warsaw"
+country_code = "PL"
+nominative_supported = false
+
+[[inflection]]
+id = "uk_prague_loc"
+lang = "uk"
+phrase = "яка погода у Празі?"
+inflected = "Празі"
+nominative = "Прага"
+canonical = "Prague"
+country_code = "CZ"
+nominative_supported = false
+
+[[inflection]]
+id = "uk_paris_loc"
+lang = "uk"
+phrase = "яка погода у Парижі?"
+inflected = "Парижі"
+nominative = "Париж"
+canonical = "Paris"
+country_code = "FR"
+nominative_supported = false
+
+[[inflection]]
+id = "uk_rome_loc"
+lang = "uk"
+phrase = "яка погода в Римі?"
+inflected = "Римі"
+nominative = "Рим"
+canonical = "Rome"
+country_code = "IT"
+nominative_supported = false
+
+[[inflection]]
+id = "uk_sagunto_loc"
+lang = "uk"
+phrase = "яка погода у Сагунто?"
+inflected = "Сагунто"
+nominative = "Сагунто"
+canonical = "Sagunto"
+country_code = "ES"
+nominative_supported = true
+
+[[inflection]]
+id = "uk_krakow_gen"
+lang = "uk"
+phrase = "прогноз до Кракова на вихідні"
+inflected = "Кракова"
+nominative = "Краків"
+canonical = "Kraków"
+country_code = "PL"
+nominative_supported = false
+place_named_gap = true
+
+[[inflection]]
+id = "uk_lviv_gen"
+lang = "uk"
+phrase = "яка погода до Львова?"
+inflected = "Львова"
+nominative = "Львів"
+canonical = "Lviv"
+country_code = "UA"
+nominative_supported = false
+place_named_gap = true
+
+# Spanish (es)
+[[inflection]]
+id = "es_valencia"
+lang = "es"
+phrase = "¿qué tiempo hace en Valencia?"
+inflected = "Valencia"
+nominative = "Valencia"
+canonical = "Valencia"
+country_code = "ES"
+nominative_supported = true
+
+[[inflection]]
+id = "es_cordoba"
+lang = "es"
+phrase = "¿qué tiempo hace en Córdoba?"
+inflected = "Córdoba"
+nominative = "Córdoba"
+canonical = "Córdoba"
+country_code = "ES"
+nominative_supported = true
+
+[[inflection]]
+id = "es_madrid"
+lang = "es"
+phrase = "el tiempo en Madrid mañana"
+inflected = "Madrid"
+nominative = "Madrid"
+canonical = "Madrid"
+country_code = "ES"
+nominative_supported = true
+
+[[inflection]]
+id = "es_sevilla"
+lang = "es"
+phrase = "qué tiempo hace en Sevilla"
+inflected = "Sevilla"
+nominative = "Sevilla"
+canonical = "Seville"
+country_code = "ES"
+nominative_supported = true
+
+[[inflection]]
+id = "es_malaga"
+lang = "es"
+phrase = "pronóstico en Málaga hoy"
+inflected = "Málaga"
+nominative = "Málaga"
+canonical = "Málaga"
+country_code = "ES"
+nominative_supported = true
+
+[[inflection]]
+id = "es_zaragoza"
+lang = "es"
+phrase = "tiempo en Zaragoza para mañana"
+inflected = "Zaragoza"
+nominative = "Zaragoza"
+canonical = "Zaragoza"
+country_code = "ES"
+nominative_supported = true
+
+[[inflection]]
+id = "es_paris"
+lang = "es"
+phrase = "¿qué tiempo hace en París?"
+inflected = "París"
+nominative = "París"
+canonical = "Paris"
+country_code = "FR"
+nominative_supported = true
+
+[[inflection]]
+id = "es_cracovia"
+lang = "es"
+phrase = "qué tiempo hace en Cracovia"
+inflected = "Cracovia"
+nominative = "Cracovia"
+canonical = "Kraków"
+country_code = "PL"
+nominative_supported = true
+
+[[inflection]]
+id = "es_odesa"
+lang = "es"
+phrase = "qué tiempo hace en Odesa"
+inflected = "Odesa"
+nominative = "Odesa"
+canonical = "Odesa"
+country_code = "UA"
+nominative_supported = true
+
+[[inflection]]
+id = "es_brest"
+lang = "es"
+phrase = "qué tiempo hace en Brest"
+inflected = "Brest"
+nominative = "Brest"
+canonical = "Brest"
+country_code = "FR"
+nominative_supported = true
+
+# Catalan / Valencian (ca)
+[[inflection]]
+id = "ca_valencia"
+lang = "ca"
+phrase = "quin temps fa a València?"
+inflected = "València"
+nominative = "València"
+canonical = "Valencia"
+country_code = "ES"
+nominative_supported = true
+
+[[inflection]]
+id = "ca_barcelona"
+lang = "ca"
+phrase = "quin temps fa a Barcelona?"
+inflected = "Barcelona"
+nominative = "Barcelona"
+canonical = "Barcelona"
+country_code = "ES"
+nominative_supported = true
+
+[[inflection]]
+id = "ca_alacant"
+lang = "ca"
+phrase = "el temps a Alacant demà"
+inflected = "Alacant"
+nominative = "Alacant"
+canonical = "Alicante"
+country_code = "ES"
+nominative_supported = true
+
+[[inflection]]
+id = "ca_castello"
+lang = "ca"
+phrase = "quin temps fa a Castelló?"
+inflected = "Castelló"
+nominative = "Castelló"
+canonical = "Castellón"
+country_code = "ES"
+nominative_supported = true
+
+[[inflection]]
+id = "ca_girona"
+lang = "ca"
+phrase = "previsió a Girona avui"
+inflected = "Girona"
+nominative = "Girona"
+canonical = "Girona"
+country_code = "ES"
+nominative_supported = true
+
+[[inflection]]
+id = "ca_lleida"
+lang = "ca"
+phrase = "quin temps fa a Lleida?"
+inflected = "Lleida"
+nominative = "Lleida"
+canonical = "Lleida"
+country_code = "ES"
+nominative_supported = true
+
+[[inflection]]
+id = "ca_palma"
+lang = "ca"
+phrase = "el temps a Palma demà"
+inflected = "Palma"
+nominative = "Palma"
+canonical = "Palma"
+country_code = "ES"
+nominative_supported = true
+
+[[inflection]]
+id = "ca_cordova"
+lang = "ca"
+phrase = "quin temps fa a Còrdova?"
+inflected = "Còrdova"
+nominative = "Còrdova"
+canonical = "Córdoba"
+country_code = "ES"
+nominative_supported = true
+
+[[inflection]]
+id = "ca_cracovia"
+lang = "ca"
+phrase = "quin temps fa a Cracòvia?"
+inflected = "Cracòvia"
+nominative = "Cracòvia"
+canonical = "Kraków"
+country_code = "PL"
+nominative_supported = true
+
+[[inflection]]
+id = "ca_kiiv"
+lang = "ca"
+phrase = "quin temps fa a Kíiv?"
+inflected = "Kíiv"
+nominative = "Kíiv"
+canonical = "Kyiv"
+country_code = "UA"
+nominative_supported = true
+
+# Polish (pl) — locative forms
+[[inflection]]
+id = "pl_krakow"
+lang = "pl"
+phrase = "jaka jest pogoda w Krakowie?"
+inflected = "Krakowie"
+nominative = "Kraków"
+canonical = "Kraków"
+country_code = "PL"
+nominative_supported = false
+
+[[inflection]]
+id = "pl_warsaw"
+lang = "pl"
+phrase = "jaka pogoda w Warszawie?"
+inflected = "Warszawie"
+nominative = "Warszawa"
+canonical = "Warsaw"
+country_code = "PL"
+nominative_supported = false
+
+[[inflection]]
+id = "pl_wroclaw"
+lang = "pl"
+phrase = "pogoda we Wrocławiu jutro"
+inflected = "Wrocławiu"
+nominative = "Wrocław"
+canonical = "Wrocław"
+country_code = "PL"
+nominative_supported = false
+
+[[inflection]]
+id = "pl_gdansk"
+lang = "pl"
+phrase = "jaka jest pogoda w Gdańsku?"
+inflected = "Gdańsku"
+nominative = "Gdańsk"
+canonical = "Gdańsk"
+country_code = "PL"
+nominative_supported = false
+
+[[inflection]]
+id = "pl_poznan"
+lang = "pl"
+phrase = "pogoda w Poznaniu dzisiaj"
+inflected = "Poznaniu"
+nominative = "Poznań"
+canonical = "Poznań"
+country_code = "PL"
+nominative_supported = false
+
+[[inflection]]
+id = "pl_lodz"
+lang = "pl"
+phrase = "jaka pogoda w Łodzi?"
+inflected = "Łodzi"
+nominative = "Łódź"
+canonical = "Łódź"
+country_code = "PL"
+nominative_supported = false
+
+[[inflection]]
+id = "pl_lublin"
+lang = "pl"
+phrase = "prognoza w Lublinie na jutro"
+inflected = "Lublinie"
+nominative = "Lublin"
+canonical = "Lublin"
+country_code = "PL"
+nominative_supported = false
+
+[[inflection]]
+id = "pl_kyiv"
+lang = "pl"
+phrase = "jaka jest pogoda w Kijowie?"
+inflected = "Kijowie"
+nominative = "Kijów"
+canonical = "Kyiv"
+country_code = "UA"
+nominative_supported = false
+
+[[inflection]]
+id = "pl_lviv"
+lang = "pl"
+phrase = "jaka jest pogoda we Lwowie?"
+inflected = "Lwowie"
+nominative = "Lwów"
+canonical = "Lviv"
+country_code = "UA"
+nominative_supported = false
+
+[[inflection]]
+id = "pl_valencia"
+lang = "pl"
+phrase = "jaka pogoda w Walencji?"
+inflected = "Walencji"
+nominative = "Walencja"
+canonical = "Valencia"
+country_code = "ES"
+nominative_supported = false
+
+[[inflection]]
+id = "pl_madrid"
+lang = "pl"
+phrase = "pogoda w Madrycie dzisiaj"
+inflected = "Madrycie"
+nominative = "Madryt"
+canonical = "Madrid"
+country_code = "ES"
+nominative_supported = false
+
+[[inflection]]
+id = "pl_paris"
+lang = "pl"
+phrase = "jaka pogoda w Paryżu?"
+inflected = "Paryżu"
+nominative = "Paryż"
+canonical = "Paris"
+country_code = "FR"
+nominative_supported = false

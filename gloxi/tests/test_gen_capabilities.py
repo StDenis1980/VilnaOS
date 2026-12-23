@@ -163,12 +163,11 @@ def statuses(caps) -> dict[str, str]:
 def test_image_groups(image):
     assert image.group_ids(gc.AVAILABLE) == [
         "files", "settings", "calendar", "mail", "apps", "backups", "cloud_folders", "desktop",
-        "system", "vpn",
+        "weather", "system", "vpn",
     ]  # fmt: skip
     assert image.group_ids(gc.FLAG) == [
         "hardware",
         "internet_speed",
-        "weather",
         "news",
         "reminders",
     ]
@@ -203,7 +202,7 @@ def test_operations_the_model_sees(image, flatpak):
     files = ops(image, "org.vilna.mcp.files")
     assert files["delete"].offered and files["delete"].level == "R3"
     assert files["tidy_plan"].why == gc.WHY_FLOW
-    assert files["search_content"].why == gc.WHY_NOT_FUNCTION
+    assert files["search_content"].why == gc.WHY_FLOW  # gloxi.freelance
     lite = ops(flatpak, "org.vilna.mcp.files")
     assert {n for n, op in lite.items() if op.offered} == {
         "list",
@@ -227,7 +226,7 @@ def test_flags_come_from_gloxi_tools_and_config():
         "reminders": "GLOXI_REMINDERS",
         "speedtest": "GLOXI_SPEEDTEST",
     }
-    assert not any(g.default for g in gates.values())
+    assert [g.key for g in gates.values() if g.default] == ["weather"]
     assert gates["org.vilna.mcp.weather"].tool == "org.vilna.mcp.weather"
 
 
@@ -256,7 +255,8 @@ def test_a_gate_written_another_way_is_not_guessed(tmp_path):
 def test_text_is_short_english_and_honest(image, flatpak):
     text = gc.text_report(image)
     assert text.startswith("What Gloxi can do in the Vilna image:\n- Files: ")
-    assert "- Weather ([tools] weather): " in text
+    assert "- News ([tools] news): " in text
+    assert "- Weather" in text and "([tools] weather)" not in text
     assert "- System rollback: see the saved states of the system" in text
     assert "Not available yet" not in text
     assert "Programs you turn on yourself" in text and "Tinta Texto" in text
@@ -274,9 +274,9 @@ def test_json_is_complete_and_the_same_every_time(image):
     assert first == gc.json_report(gc.build(REPO, "image"))
     data = json.loads(first)
     assert data["format"] == 1 and data["context"] == "image"
-    assert data["available"][0] == "files" and "weather" in data["behind_flag"]
-    weather = next(g for g in data["groups"] if g["id"] == "weather")["tools"][0]
-    assert weather["flag"] == {"key": "[tools] weather", "env": "GLOXI_WEATHER", "default": False}
+    assert data["available"][0] == "files" and "weather" in data["available"]
+    news = next(g for g in data["groups"] if g["id"] == "news")["tools"][0]
+    assert news["flag"] == {"key": "[tools] news", "env": "GLOXI_NEWS", "default": False}
     assert "gloxi/flatpak/io.github.stdenis1980.Gloxi.yml" in data["sources"]
 
 
@@ -463,8 +463,8 @@ def run(*argv: str) -> tuple[int, str, str]:
 def test_made_up_checkout(tmp_path):
     root = make_checkout(tmp_path)
     caps = gc.build(root, "image")
-    assert caps.group_ids(gc.AVAILABLE) == ["files", "settings"]
-    assert caps.group_ids(gc.FLAG) == ["weather"]
+    assert caps.group_ids(gc.AVAILABLE) == ["files", "settings", "weather"]
+    assert caps.group_ids(gc.FLAG) == []
     files = next(t for t in caps.tools if t.tool == "org.vilna.mcp.files")
     assert {op.name: op.why for op in files.operations}["ghost"] == gc.WHY_NOT_IN_PROGRAM
     lite = gc.build(root, "flatpak")

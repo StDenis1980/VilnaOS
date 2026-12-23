@@ -131,7 +131,7 @@ def _is_iso(text: str) -> bool:
     """True when ``text`` is the form YYYY-MM-DD, including a year with zeros."""
     if len(text) != 10 or text[4] != "-" or text[7] != "-":
         return False
-    return text[:4].isdigit() and text[5:7].isdigit() and text[8:10].isdigit()
+    return text.isascii() and text[:4].isdigit() and text[5:7].isdigit() and text[8:10].isdigit()
 
 
 def _op(raw: object) -> str:
@@ -180,7 +180,7 @@ def _int(raw: object, field: str) -> int:
 def _signed_digits(text: str) -> bool:
     if text[0] == "-":
         text = text[1:]
-    return bool(text) and text.isdigit()
+    return bool(text) and text.isascii() and text.isdigit()
 
 
 def _unused(**fields: object) -> None:
@@ -216,7 +216,10 @@ def _add_months(start: date, months: int) -> date:
 
 def _this_weekday(start: date, wanted: int) -> date:
     """The given weekday in the same ISO week as ``start`` (Monday..Sunday)."""
-    return start + timedelta(days=wanted - start.isoweekday())
+    try:
+        return start + timedelta(days=wanted - start.isoweekday())
+    except OverflowError:
+        raise DateError("the date is outside the years 1 to 9999") from None
 
 
 def _next_weekday(start: date, wanted: int) -> date:
@@ -224,7 +227,10 @@ def _next_weekday(start: date, wanted: int) -> date:
     ahead = wanted - start.isoweekday()
     if ahead <= 0:
         ahead += 7
-    return start + timedelta(days=ahead)
+    try:
+        return start + timedelta(days=ahead)
+    except OverflowError:
+        raise DateError("the date is outside the years 1 to 9999") from None
 
 
 def _day(value: date) -> dict[str, Any]:

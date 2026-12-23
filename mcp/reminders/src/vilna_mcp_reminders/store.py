@@ -11,7 +11,9 @@ from __future__ import annotations
 import contextlib
 import json
 import os
+import re
 import tempfile
+import unicodedata
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -45,13 +47,16 @@ def next_ring(due: datetime, repeat: str, now: datetime) -> datetime:
     when the clocks change.
     """
     days = REPEATS[repeat]
-    local = due.astimezone()
-    day: date = max(local.date(), now.astimezone().date())
-    for _ in range(9):
-        moment = datetime.combine(day, local.time().replace(tzinfo=None)).astimezone()
-        if moment > now and day.weekday() in days:
-            return moment.replace(second=0, microsecond=0)
-        day += timedelta(days=1)
+    try:
+        local = due.astimezone()
+        day: date = max(local.date(), now.astimezone().date())
+        for _ in range(9):
+            moment = datetime.combine(day, local.time().replace(tzinfo=None)).astimezone()
+            if moment > now and day.weekday() in days:
+                return moment.replace(second=0, microsecond=0)
+            day += timedelta(days=1)
+    except (OverflowError, ValueError):  # past the last date there is
+        pass
     raise ReminderError("no such day")
 
 
@@ -63,7 +68,18 @@ def clean_text(text: Any) -> str:
         raise ReminderError("text must not be empty")
     if len(text) > MAX_TEXT:
         raise ReminderError(f"text is longer than {MAX_TEXT} characters")
+    if _has_control(text):
+        raise ReminderError("text must not contain control characters")
     return text
+
+
+def _has_control(text: str) -> bool:
+    """A control character or half of a pair: it cannot be stored or shown."""
+    return any(unicodedata.category(c) in ("Cc", "Cs") for c in text)
+
+
+def _when(item: dict) -> tuple[datetime, str]:
+    return datetime.fromisoformat(item["due"]), item["id"]
 
 
 class Store:
@@ -71,6 +87,8 @@ class Store:
         self.path = Path(path)
 
     def _read(self) -> dict:
+        if self.path.is_symlink():  # never read through a link
+            return {"next_id": 1, "items": []}
         try:
             data = json.loads(self.path.read_text(encoding="utf-8"))
         except (OSError, ValueError, RecursionError):
@@ -97,7 +115,7 @@ class Store:
             raise
 
     def items(self) -> list[dict]:
-        return sorted(self._read()["items"], key=lambda i: (i["due"], i["id"]))
+        return sorted(self._read()["items"], key=_when)
 
     def add(self, text: str, due: datetime, now: datetime, repeat: str | None = None) -> dict:
         if due.tzinfo is None or now.tzinfo is None:
@@ -140,6 +158,7 @@ class Store:
         if len(data["items"]) >= MAX_REMINDERS:
             raise ReminderError(f"there are already {MAX_REMINDERS} reminders")
         data["items"].append(clean)
+        data["next_id"] = max(data["next_id"], int(clean["id"][1:]) + 1)
         self._write(data)
 
     def remove(self, id_: Any) -> dict:
@@ -161,30 +180,28 @@ class Store:
                 if i not in due:
                     kept.append(i)
                 elif "repeat" in i:
-                    kept.append(
-                        {
-                            **i,
-                            "due": next_ring(
-                                datetime.fromisoformat(i["due"]), i["repeat"], now
-                            ).isoformat(timespec="minutes"),
-                        }
-                    )
+                    with contextlib.suppress(ReminderError):  # no next day: it ends
+                        ring = next_ring(datetime.fromisoformat(i["due"]), i["repeat"], now)
+                        kept.append({**i, "due": ring.isoformat(timespec="minutes")})
             data["items"] = kept
             self._write(data)
-        return sorted(due, key=lambda i: (i["due"], i["id"]))
+        return sorted(due, key=_when)
 
 
 def _valid(item: Any) -> bool:
     if not isinstance(item, dict):
         return False
     id_, text, due = item.get("id"), item.get("text"), item.get("due")
-    if not (isinstance(id_, str) and id_.startswith("r") and id_[1:].isdigit()):
+    if not (isinstance(id_, str) and len(id_) <= 20 and re.fullmatch(r"r[0-9]+", id_)):
         return False
-    if not isinstance(text, str) or not text or len(text) > MAX_TEXT:
+    if not isinstance(text, str) or not text.strip() or len(text) > MAX_TEXT or _has_control(text):
         return False
     if item.get("repeat", "daily") not in REPEATS:
         return False
     try:
-        return isinstance(due, str) and datetime.fromisoformat(due).tzinfo is not None
+        if not isinstance(due, str) or "\0" in due:
+            return False
+        moment = datetime.fromisoformat(due)
+        return moment.tzinfo is not None and 1 < moment.year < 9999
     except ValueError:
         return False

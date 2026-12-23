@@ -84,12 +84,32 @@ fn run() -> Result<(), String> {
     std::thread::spawn(move || control::serve(&served, &listener));
     let state = env_path("STATE_DIRECTORY", "/var/lib/vilna-reports");
     let cursor = state.join("journal.cursor");
+    let unit_cursor = state.join("units.cursor");
     loop {
         let found = journal::new_crashes(&cursor).unwrap_or_else(|e| {
             eprintln!("vilna-reportd: {e}");
             Vec::new()
         });
+        let failed = journal::new_unit_failures(&unit_cursor).unwrap_or_else(|e| {
+            eprintln!("vilna-reportd: {e}");
+            Vec::new()
+        });
+        let killed = journal::new_oom_kills(&state);
         if let Ok(c) = c.lock() {
+            for entry in &killed {
+                match c.found_oom(entry, now()) {
+                    Ok(Some(id)) => eprintln!("vilna-reportd: kept out-of-memory kill {id}"),
+                    Ok(None) => {}
+                    Err(why) => eprintln!("vilna-reportd: a kill gave no report: {why}"),
+                }
+            }
+            for entry in &failed {
+                match c.found_unit(entry, now()) {
+                    Ok(Some(id)) => eprintln!("vilna-reportd: kept service failure {id}"),
+                    Ok(None) => {}
+                    Err(why) => eprintln!("vilna-reportd: a service failure gave no report: {why}"),
+                }
+            }
             for entry in &found {
                 match c.found(entry, now()) {
                     Ok(Some(id)) => eprintln!("vilna-reportd: kept crash report {id}"),

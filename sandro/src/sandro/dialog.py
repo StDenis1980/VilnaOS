@@ -32,6 +32,7 @@ from sandro.confirm import (
     own_question,
     own_text,
     readable_resource,
+    source_label,
 )
 from sandro.i18n import _
 
@@ -391,7 +392,7 @@ def main() -> int:
             warning.append(icon)
             words = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
             words.append(text(_("Suspicious content"), "title"))
-            sources = ", ".join(str(s) for s in question["taint_sources"])
+            sources = ", ".join(source_label(str(s)) for s in question["taint_sources"])
             words.append(narrow(text(_("Untrusted content came from: {src}").format(src=sources))))
             words.append(text(_("Allow only if you asked for exactly this yourself.")))
             warning.append(words)

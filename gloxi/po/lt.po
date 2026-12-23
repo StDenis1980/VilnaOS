@@ -343,6 +343,11 @@ msgid "I could not save the file, so nothing was kept."
 msgstr "Nepavyko išsaugoti failo, todėl nieko neišsaugota."
 
 #: src/gloxi/bad_answer.py
+#, python-brace-format
+msgid "I could not send it: {why}. Nothing was sent. You can try again or save it."
+msgstr "Nepavyko išsiųsti: {why}. Nieko neišsiųsta. Galite bandyti dar kartą arba išsaugoti."
+
+#: src/gloxi/bad_answer.py
 msgid "It answered in the wrong language"
 msgstr "Atsakė netinkama kalba"
 
@@ -362,9 +367,17 @@ msgstr "Nesvarbu"
 msgid "Nothing has been sent and nothing is saved yet. If you save it, it stays in a file on this computer that you can read and delete; you decide whether to hand it to us. Please check that no personal data is left in it."
 msgstr "Nieko neišsiųsta ir kol kas nieko neišsaugota. Jei išsaugosite, įrašas liks faile šiame kompiuteryje, kurį galite perskaityti ir ištrinti; ar mums jį perduoti, nusprendžiate jūs. Patikrinkite, ar jame neliko asmens duomenų."
 
+#: src/gloxi/bad_answer.py
+msgid "Nothing has been sent and nothing is saved yet. If you send it, it goes without your name or any way to reach you, and you can ask to have it deleted later. If you only save it, it stays in a file on this computer that you can read and delete. Please check that no personal data is left in it."
+msgstr "Kol kas nieko neišsiųsta ir neišsaugota. Jei išsiųsite, jis iškeliaus be jūsų vardo ir be jokio būdo su jumis susisiekti, o vėliau galėsite paprašyti jį ištrinti. Jei tik išsaugosite, jis liks faile šiame kompiuteryje, kurį galite perskaityti ir ištrinti. Patikrinkite, kad neliktų asmens duomenų."
+
 #: src/gloxi/bad_answer.py src/gloxi/feedback.py
 msgid "Please answer 1 or 2."
 msgstr "Atsakykite 1 arba 2."
+
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py
+msgid "Please answer 1, 2 or 3."
+msgstr "Atsakykite 1, 2 arba 3."
 
 #: src/gloxi/bad_answer.py
 #, python-brace-format
@@ -379,6 +392,14 @@ msgstr "Išsaugoti šiame kompiuteryje"
 #, python-brace-format
 msgid "Saved on this computer only: {path}. Nothing was sent. Thank you! If you want to share it, attach the file to an e-mail to {address}. It is your choice."
 msgstr "Išsaugota tik šiame kompiuteryje: {path}. Nieko neišsiųsta. Ačiū! Jei norite pasidalyti, pridėkite failą prie el. laiško adresu {address}. Tai jūsų sprendimas."
+
+#: src/gloxi/bad_answer.py
+msgid "Send it to the Vilna team"
+msgstr "Siųsti „Vilna“ komandai"
+
+#: src/gloxi/bad_answer.py
+msgid "Sent to the Vilna team, exactly as shown above, without your name or contact. Thank you!"
+msgstr "Išsiųsta „Vilna“ komandai tiksliai taip, kaip parodyta aukščiau, be jūsų vardo ir kontaktų. Ačiū!"
 
 #: src/gloxi/bad_answer.py
 msgid "Something else"
@@ -397,6 +418,10 @@ msgid "There is no answer of mine to report yet."
 msgstr "Mano atsakymo, apie kurį būtų galima pranešti, dar nėra."
 
 #: src/gloxi/bad_answer.py
+msgid "This exact text goes to the Vilna team if you send it:"
+msgstr "Būtent šis tekstas bus išsiųstas „Vilna“ komandai, jei jį siųsite:"
+
+#: src/gloxi/bad_answer.py
 msgid "What was wrong:"
 msgstr "Kas buvo ne taip:"
 
@@ -407,6 +432,26 @@ msgstr "Jūsų pastaba:"
 #: src/gloxi/bad_answer.py
 msgid "Your question:"
 msgstr "Jūsų klausimas:"
+
+#: src/gloxi/bad_answer.py
+msgid "the service that sends reports does not answer"
+msgstr "paslauga, siunčianti ataskaitas, neatsako"
+
+#: src/gloxi/chat.py
+msgid "Calculating…"
+msgstr "Skaičiuoju…"
+
+#: src/gloxi/chat.py
+msgid "Counting the dates…"
+msgstr "Skaičiuoju datas…"
+
+#: src/gloxi/chat.py
+msgid "Looking at your files…"
+msgstr "Žiūriu į tavo failus…"
+
+#: src/gloxi/chat.py
+msgid "Working on it…"
+msgstr "Dirbu prie to…"
 
 #: src/gloxi/check.py
 msgid "Could not read the memory size; the local model may still work."
@@ -670,6 +715,11 @@ msgstr "[apps] fim_url turi būti serveris šiame kompiuteryje"
 
 #: src/gloxi/config.py
 #, python-brace-format
+msgid "[apps] fim_url {problem}"
+msgstr "[apps] fim_url {problem}"
+
+#: src/gloxi/config.py
+#, python-brace-format
 msgid "[apps] port must be a number from 1024 to 65535, got {value}"
 msgstr "[apps] port turi būti skaičius nuo 1024 iki 65535, o ne {value}"
 
@@ -687,7 +737,7 @@ msgstr "nepavyksta perskaityti vietinio modelio rakto {name}: tai ne failas"
 msgid "cannot read the local model key {name}: {reason}"
 msgstr "nepavyksta perskaityti vietinio modelio rakto {name}: {reason}"
 
-#: src/gloxi/config.py
+#: src/gloxi/config.py src/gloxi/config_edit.py
 #, python-brace-format
 msgid "cannot read {path}: {reason}"
 msgstr "nepavyksta perskaityti {path}: {reason}"
@@ -696,7 +746,7 @@ msgstr "nepavyksta perskaityti {path}: {reason}"
 msgid "cloud_allowed is on, but no [cloud] url is configured"
 msgstr "cloud_allowed įjungtas, bet [cloud] nenurodytas url"
 
-#: src/gloxi/config.py
+#: src/gloxi/config.py src/gloxi/config_edit.py
 #, python-brace-format
 msgid "expected true or false, got {value}"
 msgstr "tikėtasi true arba false, gauta {value}"
@@ -770,6 +820,31 @@ msgstr "{name} adresas: {problem}"
 #, python-brace-format
 msgid "{path}: [{name}] must be a table"
 msgstr "{path}: [{name}] turi būti lentelė"
+
+#: src/gloxi/config_edit.py
+#, python-brace-format
+msgid "cannot change {path}: not a regular file"
+msgstr "negalima pakeisti {path}: tai nėra paprastas failas"
+
+#: src/gloxi/config_edit.py
+#, python-brace-format
+msgid "cannot change {path}: {reason}"
+msgstr "nepavyko pakeisti {path}: {reason}"
+
+#: src/gloxi/config_edit.py
+#, python-brace-format
+msgid "cannot write {path}: {reason}"
+msgstr "nepavyko įrašyti {path}: {reason}"
+
+#: src/gloxi/config_edit.py
+#, python-brace-format
+msgid "invalid config key name: {key}"
+msgstr "netinkamas konfigūracijos rakto pavadinimas: {key}"
+
+#: src/gloxi/config_edit.py
+#, python-brace-format
+msgid "invalid config table name: {table}"
+msgstr "netinkamas konfigūracijos lentelės pavadinimas: {table}"
 
 #: src/gloxi/dropping.py
 #, python-brace-format
@@ -856,10 +931,6 @@ msgstr "Atverti formą"
 #, python-brace-format
 msgid "Opening the form in your browser. Thank you! If it does not open: {url}"
 msgstr "Forma atveriama naršyklėje. Ačiū! Jei ji neatsidaro: {url}"
-
-#: src/gloxi/feedback.py
-msgid "Please answer 1, 2 or 3."
-msgstr "Atsakykite 1, 2 arba 3."
 
 #: src/gloxi/feedback.py
 msgid "Please write a few words, or /cancel to stop."
@@ -1071,6 +1142,10 @@ msgstr "Gloxi, blogas atsakymas"
 msgid "Gloxi, feedback"
 msgstr "Gloxi, atsiliepimas"
 
+#: src/gloxi/gui/controller.py
+msgid "Gloxi, test build"
+msgstr "Gloxi, bandomoji versija"
+
 #: src/gloxi/gui/controller.py src/gloxi/gui/remote.py
 msgid "Local"
 msgstr "Vietinis"
@@ -1090,6 +1165,10 @@ msgstr "Trumpos žinutės lieka šiame kompiuteryje, ilgos keliauja į debesį"
 #: src/gloxi/gui/controller.py src/gloxi/gui/window.py
 msgid "The cloud is turned off in the settings."
 msgstr "Debesis išjungtas nustatymuose."
+
+#: src/gloxi/gui/controller.py src/gloxi/voice/cli.py src/gloxi/voice/session.py
+msgid "The download was cancelled."
+msgstr "Atsisiuntimas atšauktas."
 
 #: src/gloxi/gui/controller.py
 msgid "The local model is not running. Start llama-server and try again."
@@ -1130,6 +1209,14 @@ msgstr "Pamiršti tai"
 #: src/gloxi/gui/memory_dialog.py
 msgid "Gloxi remembers nothing about you yet."
 msgstr "Gloxi dar nieko apie jus neprisimena."
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "It takes effect the next time Gloxi starts."
+msgstr "Įsigalioja kitą kartą paleidus Gloxi."
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Let Gloxi remember what I ask it to"
+msgstr "Tegul Gloxi prisimena tai, ko prašau"
 
 #: src/gloxi/gui/memory_dialog.py
 msgid "Only what you asked Gloxi to remember. It is sealed on this computer, and you can forget any of it."
@@ -1309,6 +1396,10 @@ msgid "Keep my last answer as a bad answer (nothing is sent)"
 msgstr "Išsaugoti mano paskutinį atsakymą kaip blogą (nieko nesiunčiama)"
 
 #: src/gloxi/gui/window.py
+msgid "Listening for “Hey Gloxi”"
+msgstr "Laukiu „Hey Gloxi“"
+
+#: src/gloxi/gui/window.py
 msgid "Listening… press again to finish (Esc to cancel)"
 msgstr "Klausausi… paspauskite dar kartą, kad baigtumėte (Esc – atšaukti)"
 
@@ -1476,12 +1567,20 @@ msgid "The last lines of the chat and the input"
 msgstr "Paskutinės pokalbio eilutės ir įvesties laukas"
 
 #: src/gloxi/gui/window.py
+msgid "The microphone stays open and Gloxi listens for its name on this computer only; nothing is saved or sent. Off until you turn it on"
+msgstr "Mikrofonas lieka atviras, o Gloxi savo vardo laukia tik šiame kompiuteryje; niekas nesaugoma ir nesiunčiama. Išjungta, kol neįjungsite"
+
+#: src/gloxi/gui/window.py
 msgid "The owl is waking up… about half a minute more"
 msgstr "Pelėda bunda… dar pusė minutės 🦉"
 
 #: src/gloxi/gui/window.py
 msgid "Translucent"
 msgstr "Permatomas"
+
+#: src/gloxi/gui/window.py
+msgid "Wake with “Hey Gloxi”"
+msgstr "Pažadinti „Hey Gloxi“"
 
 #: src/gloxi/gui/window.py
 msgid "You:"
@@ -1641,6 +1740,54 @@ msgstr "Šią programą įjungėte Gloxi nustatymuose"
 msgid "Note: the cloud model changed some masked values, so they could not be put back. Check the answer before you use it."
 msgstr "Pastaba: debesies modelis pakeitė kai kurias maskuotas reikšmes, todėl jų nepavyko grąžinti. Prieš naudodami atsakymą, jį patikrinkite."
 
+#: src/gloxi/sources.py
+msgid "I am not allowed to use the internet for this, so I did not search."
+msgstr "Man neleidžiama tam naudoti interneto, todėl neieškojau."
+
+#: src/gloxi/sources.py
+msgid "I could not search: the source did not answer."
+msgstr "Negalėjau ieškoti: šaltinis neatsakė."
+
+#: src/gloxi/sources.py
+msgid "I searched and found nothing about this."
+msgstr "Ieškojau ir nieko apie tai neradau."
+
+#: src/gloxi/sources.py
+msgid "Sources:"
+msgstr "Šaltiniai:"
+
+#: src/gloxi/sources.py
+msgid "There is no network connection, so I could not search."
+msgstr "Nėra tinklo ryšio, todėl negalėjau ieškoti."
+
+#: src/gloxi/sources.py
+msgid "date unknown"
+msgstr "data nežinoma"
+
+#: src/gloxi/starters.py
+msgid "Explain this bill"
+msgstr "Paaiškink šią sąskaitą"
+
+#: src/gloxi/starters.py
+msgid "Explain this bill in simple words: what it is for, how much to pay and by when. Here is its text:"
+msgstr "Paaiškink paprastais žodžiais šią sąskaitą: už ką ji, kiek ir iki kada mokėti. Štai jos tekstas:"
+
+#: src/gloxi/starters.py
+msgid "Fix my letter"
+msgstr "Pataisyk mano laišką"
+
+#: src/gloxi/starters.py
+msgid "Fix the mistakes in my letter. Here is its text:"
+msgstr "Ištaisyk klaidas mano laiške. Štai jo tekstas:"
+
+#: src/gloxi/starters.py
+msgid "Translate a document"
+msgstr "Išversk dokumentą"
+
+#: src/gloxi/starters.py
+msgid "Translate this document into English. Here is its text:"
+msgstr "Išversk šį dokumentą į lietuvių kalbą. Štai jo tekstas:"
+
 #: src/gloxi/tidy_flow.py
 #, python-brace-format
 msgid "Done: {n} files are in folders by kind. Nothing was deleted or overwritten, and you can undo this from the list of actions."
@@ -1796,6 +1943,38 @@ msgstr "{what} (atlikta; dėmesio: turinys {warnings})"
 msgid "{what} (error: {message})"
 msgstr "{what} (klaida: {message})"
 
+#: src/gloxi/usage_share.py
+msgid "All right. Nothing is sent. /stats changes this."
+msgstr "Gerai. Niekas nesiunčiama. Tai pakeisti galima komanda /stats."
+
+#: src/gloxi/usage_share.py
+msgid "I could not save your answer, so nothing is sent."
+msgstr "Nepavyko išsaugoti atsakymo, todėl niekas nesiunčiama."
+
+#: src/gloxi/usage_share.py
+msgid "No, keep it on this computer"
+msgstr "Ne, palikti šiame kompiuteryje"
+
+#: src/gloxi/usage_share.py
+msgid "Please answer with 1 or 2."
+msgstr "Atsakykite 1 arba 2."
+
+#: src/gloxi/usage_share.py
+msgid "Thank you. I will send it once a day. /stats turns it off."
+msgstr "Ačiū. Siųsiu kartą per dieną. /stats tai išjungia."
+
+#: src/gloxi/usage_share.py
+msgid "The latest lines look like this:"
+msgstr "Paskutinės eilutės atrodo taip:"
+
+#: src/gloxi/usage_share.py
+msgid "This is a test build of Gloxi. To find what is slow or broken, it can send the Vilna team once a day one line for each message: the time, the language, how many seconds the answer took, which functions ran and any error. Never what you wrote or what I answered, and no name. You can change this with /stats."
+msgstr "Tai bandomoji Gloxi versija. Kad rastume, kas veikia lėtai ar genda, ji gali kartą per dieną siųsti Vilna komandai po vieną eilutę apie kiekvieną žinutę: laiką, kalbą, kiek sekundžių truko atsakymas, kokios funkcijos veikė ir ar buvo klaida. Niekada nesiunčiama, ką parašėte ar ką atsakiau, ir nėra vardo. Tai pakeisti galima komanda /stats."
+
+#: src/gloxi/usage_share.py
+msgid "Yes, send once a day"
+msgstr "Taip, siųsti kartą per dieną"
+
 #: src/gloxi/voice/cli.py
 msgid "Listening… speak now."
 msgstr "Klausausi… kalbėkite."
@@ -1803,10 +1982,6 @@ msgstr "Klausausi… kalbėkite."
 #: src/gloxi/voice/cli.py src/gloxi/voice/session.py
 msgid "Not downloaded. Gloxi will ask when you use voice again."
 msgstr "Neatsisiųsta. Gloxi paklaus, kai vėl naudosite balsą."
-
-#: src/gloxi/voice/cli.py src/gloxi/voice/session.py
-msgid "The download was cancelled."
-msgstr "Atsisiuntimas atšauktas."
 
 #: src/gloxi/voice/cli.py src/gloxi/voice/session.py
 #, python-brace-format

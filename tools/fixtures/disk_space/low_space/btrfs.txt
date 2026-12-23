@@ -1,0 +1,15 @@
+Overall:
+    Device size:		  238.42GiB
+    Device allocated:		  237.42GiB
+    Device unallocated:		    1.00GiB
+    Used:			  221.70GiB
+    Free (estimated):		    4.00GiB	(min: 3.50GiB)
+Data, single: total=231.00GiB, used=217.50GiB
+Metadata, DUP: total=3.00GiB, used=2.82GiB
+System, DUP: total=32.00MiB, used=48.00KiB
+ID 301 gen 400 top level 256 path @/.snapshots/10/snapshot
+ID 302 gen 420 top level 256 path @/.snapshots/11/snapshot
+ID 303 gen 440 top level 256 path @/.snapshots/12/snapshot
+0/301	24.00GiB	11.50GiB	@/.snapshots/10/snapshot
+0/302	25.00GiB	12.20GiB	@/.snapshots/11/snapshot
+0/303	26.00GiB	10.30GiB	@/.snapshots/12/snapshot

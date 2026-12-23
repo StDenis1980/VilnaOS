@@ -1,0 +1,1086 @@
+# SPDX-License-Identifier: Apache-2.0
+# Synthetic multilingual PII benchmark corpus for privacy-gateway.
+#
+# Every value in this file is 100% synthetic/invented (RFC 2606 domains,
+# specimen IBANs, 555-01XX or sequential specimen phone numbers, synthetic
+# checksum-valid IDs, RFC 5737 documentation IPs, and EXAMPLE/FAKE-marked
+# secret tokens). Never add real personal data or real credentials here.
+#
+# Schema:
+#   [[case]]
+#   id       = unique case identifier
+#   lang     = BCP-47 language code (uk, en, es, pl, de, fr, it, ro, cs, lt, ca, pt)
+#   category = primary PII category or "NEGATIVE"
+#   text     = input text passed to privacy_gateway.detect()
+#   tags     = optional list of tags (e.g. ["obfuscated"], ["bidi"], ["negative"])
+#   expected = list of { kind = "<Kind>", value = "<substring>" } (empty for negatives)
+
+# =============================================================================
+# 1. NATIONAL_ID (DNI, NIE, PESEL, Steuer-ID, Asmens kodas, CNP, NIR, CF, RC)
+# =============================================================================
+
+[[case]]
+id = "es-nid-dni-plain"
+lang = "es"
+category = "NATIONAL_ID"
+text = "Por favor, confirme mi DNI 12345678Z antes del viernes."
+tags = ["eu_id"]
+expected = [{ kind = "NATIONAL_ID", value = "12345678Z" }]
+
+[[case]]
+id = "es-nid-dni-hyphen"
+lang = "es"
+category = "NATIONAL_ID"
+text = "El titular presentó el DNI 12345678-Z en la oficina."
+tags = ["eu_id"]
+expected = [{ kind = "NATIONAL_ID", value = "12345678-Z" }]
+
+[[case]]
+id = "es-nid-nie-x"
+lang = "es"
+category = "NATIONAL_ID"
+text = "Mi número de NIE es X1234567L para el contrato de alquiler."
+tags = ["eu_id"]
+expected = [{ kind = "NATIONAL_ID", value = "X1234567L" }]
+
+[[case]]
+id = "es-nid-nie-y"
+lang = "es"
+category = "NATIONAL_ID"
+text = "Adjunto copia del NIE Y1234567X solicitada."
+tags = ["eu_id"]
+expected = [{ kind = "NATIONAL_ID", value = "Y1234567X" }]
+
+[[case]]
+id = "ca-nid-dni"
+lang = "ca"
+category = "NATIONAL_ID"
+text = "El meu DNI és 00000000T per al tràmit municipal."
+tags = ["eu_id"]
+expected = [{ kind = "NATIONAL_ID", value = "00000000T" }]
+
+[[case]]
+id = "pl-nid-pesel-1990"
+lang = "pl"
+category = "NATIONAL_ID"
+text = "Proszę wpisać PESEL: 90010112349 na formularzu."
+tags = ["eu_id"]
+expected = [{ kind = "NATIONAL_ID", value = "90010112349" }]
+
+[[case]]
+id = "pl-nid-pesel-2002"
+lang = "pl"
+category = "NATIONAL_ID"
+text = "Klientka urodzona w 2002 roku, numer PESEL 02210312342."
+tags = ["eu_id"]
+expected = [{ kind = "NATIONAL_ID", value = "02210312342" }]
+
+[[case]]
+id = "de-nid-steuer-id"
+lang = "de"
+category = "NATIONAL_ID"
+text = "Meine Steuer-ID lautet 86095742719 für die Erklärung."
+tags = ["eu_id"]
+expected = [{ kind = "NATIONAL_ID", value = "86095742719" }]
+
+[[case]]
+id = "lt-nid-asmens-kodas"
+lang = "lt"
+category = "NATIONAL_ID"
+text = "Kliento asmens kodas 39001011237 nurodytas sutartyje."
+tags = ["eu_id"]
+expected = [{ kind = "NATIONAL_ID", value = "39001011237" }]
+
+[[case]]
+id = "ro-nid-cnp"
+lang = "ro"
+category = "NATIONAL_ID"
+text = "Pacientul are CNP 1900101123457 în fișa medicală."
+tags = ["eu_id"]
+expected = [{ kind = "NATIONAL_ID", value = "1900101123457" }]
+
+[[case]]
+id = "fr-nid-nir-spaced"
+lang = "fr"
+category = "NATIONAL_ID"
+text = "Numéro de sécurité sociale : 1 85 05 78 006 084 91."
+tags = ["eu_id"]
+expected = [{ kind = "NATIONAL_ID", value = "1 85 05 78 006 084 91" }]
+
+[[case]]
+id = "fr-nid-nir-compact"
+lang = "fr"
+category = "NATIONAL_ID"
+text = "Voici mon numéro INSEE 185057800608491 pour le dossier."
+tags = ["eu_id"]
+expected = [{ kind = "NATIONAL_ID", value = "185057800608491" }]
+
+[[case]]
+id = "it-nid-codice-fiscale"
+lang = "it"
+category = "NATIONAL_ID"
+text = "Il mio codice fiscale è RSSMRA85T10A562S."
+tags = ["eu_id"]
+expected = [{ kind = "NATIONAL_ID", value = "RSSMRA85T10A562S" }]
+
+[[case]]
+id = "cs-nid-rodne-cislo"
+lang = "cs"
+category = "NATIONAL_ID"
+text = "Uveďte prosím rodné číslo 905101/1002 do žádosti."
+tags = ["eu_id"]
+expected = [{ kind = "NATIONAL_ID", value = "905101/1002" }]
+
+# =============================================================================
+# 2. TAX_ID (Ukrainian RNOKPP, Polish NIP)
+# =============================================================================
+
+[[case]]
+id = "uk-tax-rnokpp-labelled"
+lang = "uk"
+category = "TAX_ID"
+text = "Мій РНОКПП: 2854301981, додайте до договору."
+tags = ["tax_id"]
+expected = [{ kind = "TAX_ID", value = "2854301981" }]
+
+[[case]]
+id = "uk-tax-ipn-inline"
+lang = "uk"
+category = "TAX_ID"
+text = "Перевірте ІПН клієнта 3141592650 перед підписанням."
+tags = ["tax_id"]
+expected = [{ kind = "TAX_ID", value = "3141592650" }]
+
+[[case]]
+id = "pl-tax-nip-hyphen"
+lang = "pl"
+category = "TAX_ID"
+text = "Faktura dla firmy, NIP: 123-456-32-18."
+tags = ["tax_id"]
+expected = [{ kind = "TAX_ID", value = "123-456-32-18" }]
+
+[[case]]
+id = "pl-tax-nip-plain"
+lang = "pl"
+category = "TAX_ID"
+text = "Podaj proszę numer NIP 1234563218 księgowej."
+tags = ["tax_id"]
+expected = [{ kind = "TAX_ID", value = "1234563218" }]
+
+# =============================================================================
+# 3. IBAN (UA, ES, PL, DE, FR, GB, LT)
+# =============================================================================
+
+[[case]]
+id = "uk-iban-ua"
+lang = "uk"
+category = "IBAN"
+text = "Оплату прошу надіслати на IBAN UA21 3223 1300 0002 6007 2335 6600 1."
+tags = ["iban"]
+expected = [{ kind = "IBAN", value = "UA21 3223 1300 0002 6007 2335 6600 1" }]
+
+[[case]]
+id = "es-iban-es"
+lang = "es"
+category = "IBAN"
+text = "Transferencia a la cuenta ES91 2100 0418 4502 0005 1332."
+tags = ["iban"]
+expected = [{ kind = "IBAN", value = "ES91 2100 0418 4502 0005 1332" }]
+
+[[case]]
+id = "pl-iban-pl"
+lang = "pl"
+category = "IBAN"
+text = "Przelew proszę wysłać na PL61 1090 1014 0000 0712 1981 2874 PLN."
+tags = ["iban"]
+expected = [{ kind = "IBAN", value = "PL61 1090 1014 0000 0712 1981 2874" }]
+
+[[case]]
+id = "de-iban-de"
+lang = "de"
+category = "IBAN"
+text = "Bitte überweisen Sie auf DE89 3704 0044 0532 0130 00."
+tags = ["iban"]
+expected = [{ kind = "IBAN", value = "DE89 3704 0044 0532 0130 00" }]
+
+[[case]]
+id = "fr-iban-fr"
+lang = "fr"
+category = "IBAN"
+text = "Voici mon RIB : FR14 2004 1010 0505 0001 3M02 606."
+tags = ["iban"]
+expected = [{ kind = "IBAN", value = "FR14 2004 1010 0505 0001 3M02 606" }]
+
+[[case]]
+id = "en-iban-gb"
+lang = "en"
+category = "IBAN"
+text = "Wire the refund to GB82 WEST 1234 5698 7654 32 by Monday."
+tags = ["iban"]
+expected = [{ kind = "IBAN", value = "GB82 WEST 1234 5698 7654 32" }]
+
+[[case]]
+id = "lt-iban-lt"
+lang = "lt"
+category = "IBAN"
+text = "Sąskaitos numeris LT12 1000 0111 0100 1000 apmokėjimui."
+tags = ["iban"]
+expected = [{ kind = "IBAN", value = "LT12 1000 0111 0100 1000" }]
+
+[[case]]
+id = "ca-iban-es-compact"
+lang = "ca"
+category = "IBAN"
+text = "El compte bancari és ES9121000418450200051332."
+tags = ["iban"]
+expected = [{ kind = "IBAN", value = "ES9121000418450200051332" }]
+
+# =============================================================================
+# 4. PHONE (international and local formats across 12 languages)
+# =============================================================================
+
+[[case]]
+id = "uk-phone-intl"
+lang = "uk"
+category = "PHONE"
+text = "Зателефонуйте мені за номером +380 67 123 45 67 після 14:00."
+tags = ["phone"]
+expected = [{ kind = "PHONE", value = "+380 67 123 45 67" }]
+
+[[case]]
+id = "uk-phone-local"
+lang = "uk"
+category = "PHONE"
+text = "Мій мобільний телефон 067 123 45 67."
+tags = ["phone", "local_phone"]
+expected = [{ kind = "PHONE", value = "067 123 45 67" }]
+
+[[case]]
+id = "en-phone-intl"
+lang = "en"
+category = "PHONE"
+text = "You can reach me at 555-010-0199 during business hours."
+tags = ["phone"]
+expected = [{ kind = "PHONE", value = "555-010-0199" }]
+
+[[case]]
+id = "en-phone-us-parens"
+lang = "en"
+category = "PHONE"
+text = "Call my desk phone (555) 010-0199 if the link fails."
+tags = ["phone", "local_phone"]
+expected = [{ kind = "PHONE", value = "(555) 010-0199" }]
+
+[[case]]
+id = "es-phone-intl"
+lang = "es"
+category = "PHONE"
+text = "Mi teléfono de contacto es +34 612 345 678."
+tags = ["phone"]
+expected = [{ kind = "PHONE", value = "+34 612 345 678" }]
+
+[[case]]
+id = "pl-phone-intl"
+lang = "pl"
+category = "PHONE"
+text = "Zadzwoń proszę pod numer +48 601 234 567."
+tags = ["phone"]
+expected = [{ kind = "PHONE", value = "+48 601 234 567" }]
+
+[[case]]
+id = "de-phone-intl"
+lang = "de"
+category = "PHONE"
+text = "Sie erreichen mich unter +49 30 12345678."
+tags = ["phone"]
+expected = [{ kind = "PHONE", value = "+49 30 12345678" }]
+
+[[case]]
+id = "fr-phone-local"
+lang = "fr"
+category = "PHONE"
+text = "Mon numéro de téléphone portable est le 06 12 34 56 78."
+tags = ["phone", "local_phone"]
+expected = [{ kind = "PHONE", value = "06 12 34 56 78" }]
+
+[[case]]
+id = "it-phone-intl"
+lang = "it"
+category = "PHONE"
+text = "Chiamami sul cellulare +39 312 345 6789 domani."
+tags = ["phone"]
+expected = [{ kind = "PHONE", value = "+39 312 345 6789" }]
+
+[[case]]
+id = "ro-phone-local"
+lang = "ro"
+category = "PHONE"
+text = "Telefonul meu mobil este 0712 345 678."
+tags = ["phone", "local_phone"]
+expected = [{ kind = "PHONE", value = "0712 345 678" }]
+
+[[case]]
+id = "cs-phone-intl"
+lang = "cs"
+category = "PHONE"
+text = "Zavolejte mi prosím na +420 601 123 456."
+tags = ["phone"]
+expected = [{ kind = "PHONE", value = "+420 601 123 456" }]
+
+[[case]]
+id = "lt-phone-intl"
+lang = "lt"
+category = "PHONE"
+text = "Skambinkite telefonu +370 612 34567."
+tags = ["phone"]
+expected = [{ kind = "PHONE", value = "+370 612 34567" }]
+
+[[case]]
+id = "ca-phone-intl"
+lang = "ca"
+category = "PHONE"
+text = "El meu telèfon mòbil és +34 612 345 678."
+tags = ["phone"]
+expected = [{ kind = "PHONE", value = "+34 612 345 678" }]
+
+[[case]]
+id = "pt-phone-local"
+lang = "pt"
+category = "PHONE"
+text = "O meu telemóvel de contacto é 912 345 678."
+tags = ["phone", "local_phone"]
+expected = [{ kind = "PHONE", value = "912 345 678" }]
+
+# =============================================================================
+# 5. ADDRESS (labelled addresses across 12 languages)
+# =============================================================================
+
+[[case]]
+id = "uk-addr-labelled"
+lang = "uk"
+category = "ADDRESS"
+text = "Адреса проживання: м. Львів, вул. Зелена, 15, кв. 3"
+tags = ["address", "multilingual_label"]
+expected = [{ kind = "ADDRESS", value = "м. Львів, вул. Зелена, 15, кв. 3" }]
+
+[[case]]
+id = "en-addr-labelled"
+lang = "en"
+category = "ADDRESS"
+text = "Home address: 42 Maple Avenue, Bristol BS1 4TR"
+tags = ["address", "multilingual_label"]
+expected = [{ kind = "ADDRESS", value = "42 Maple Avenue, Bristol BS1 4TR" }]
+
+[[case]]
+id = "es-addr-labelled"
+lang = "es"
+category = "ADDRESS"
+text = "Dirección: Calle Mayor 14, 28013 Madrid"
+tags = ["address", "multilingual_label"]
+expected = [{ kind = "ADDRESS", value = "Calle Mayor 14, 28013 Madrid" }]
+
+[[case]]
+id = "pl-addr-labelled"
+lang = "pl"
+category = "ADDRESS"
+text = "Adres: ul. Słoneczna 8/4, 30-001 Kraków"
+tags = ["address", "multilingual_label"]
+expected = [{ kind = "ADDRESS", value = "ul. Słoneczna 8/4, 30-001 Kraków" }]
+
+[[case]]
+id = "de-addr-labelled"
+lang = "de"
+category = "ADDRESS"
+text = "Adresse: Lindenstraße 22, 10969 Berlin"
+tags = ["address", "multilingual_label"]
+expected = [{ kind = "ADDRESS", value = "Lindenstraße 22, 10969 Berlin" }]
+
+[[case]]
+id = "fr-addr-labelled"
+lang = "fr"
+category = "ADDRESS"
+text = "Adresse : 18 rue des Lilas, 69003 Lyon"
+tags = ["address", "multilingual_label"]
+expected = [{ kind = "ADDRESS", value = "18 rue des Lilas, 69003 Lyon" }]
+
+[[case]]
+id = "it-addr-labelled"
+lang = "it"
+category = "ADDRESS"
+text = "Indirizzo: Via Roma 10, 20121 Milano"
+tags = ["address", "multilingual_label"]
+expected = [{ kind = "ADDRESS", value = "Via Roma 10, 20121 Milano" }]
+
+[[case]]
+id = "ro-addr-labelled"
+lang = "ro"
+category = "ADDRESS"
+text = "Adresă: Str. Florilor 12, Cluj-Napoca"
+tags = ["address", "multilingual_label"]
+expected = [{ kind = "ADDRESS", value = "Str. Florilor 12, Cluj-Napoca" }]
+
+[[case]]
+id = "cs-addr-labelled"
+lang = "cs"
+category = "ADDRESS"
+text = "Adresa: Lipová 7, 110 00 Praha 1"
+tags = ["address", "multilingual_label"]
+expected = [{ kind = "ADDRESS", value = "Lipová 7, 110 00 Praha 1" }]
+
+[[case]]
+id = "lt-addr-labelled"
+lang = "lt"
+category = "ADDRESS"
+text = "Adresas: Liepų g. 5, LT-01100 Vilnius"
+tags = ["address", "multilingual_label"]
+expected = [{ kind = "ADDRESS", value = "Liepų g. 5, LT-01100 Vilnius" }]
+
+[[case]]
+id = "ca-addr-labelled"
+lang = "ca"
+category = "ADDRESS"
+text = "Adreça: Carrer dels Arbres 9, 08002 Barcelona"
+tags = ["address", "multilingual_label"]
+expected = [{ kind = "ADDRESS", value = "Carrer dels Arbres 9, 08002 Barcelona" }]
+
+[[case]]
+id = "pt-addr-labelled"
+lang = "pt"
+category = "ADDRESS"
+text = "Morada: Rua das Flores 31, 1200-194 Lisboa"
+tags = ["address", "multilingual_label"]
+expected = [{ kind = "ADDRESS", value = "Rua das Flores 31, 1200-194 Lisboa" }]
+
+# =============================================================================
+# 6. EMAIL (across languages)
+# =============================================================================
+
+[[case]]
+id = "uk-email-plain"
+lang = "uk"
+category = "EMAIL"
+text = "Надішліть рахунок на olena.koval@example.com."
+tags = ["email"]
+expected = [{ kind = "EMAIL", value = "olena.koval@example.com" }]
+
+[[case]]
+id = "en-email-plus"
+lang = "en"
+category = "EMAIL"
+text = "Forward the invoice to taras+billing@example.org today."
+tags = ["email"]
+expected = [{ kind = "EMAIL", value = "taras+billing@example.org" }]
+
+[[case]]
+id = "es-email-subdomain"
+lang = "es"
+category = "EMAIL"
+text = "Escriba a marta.ruiz@correo.example.net para confirmar."
+tags = ["email"]
+expected = [{ kind = "EMAIL", value = "marta.ruiz@correo.example.net" }]
+
+[[case]]
+id = "pl-email-plain"
+lang = "pl"
+category = "EMAIL"
+text = "Wyślij umowę na jan.nowak@example.com przed południem."
+tags = ["email"]
+expected = [{ kind = "EMAIL", value = "jan.nowak@example.com" }]
+
+[[case]]
+id = "de-email-plain"
+lang = "de"
+category = "EMAIL"
+text = "Antworten Sie bitte an anna.weber@example.org."
+tags = ["email"]
+expected = [{ kind = "EMAIL", value = "anna.weber@example.org" }]
+
+[[case]]
+id = "fr-email-plain"
+lang = "fr"
+category = "EMAIL"
+text = "Merci d'envoyer le devis à claire.moreau@example.net."
+tags = ["email"]
+expected = [{ kind = "EMAIL", value = "claire.moreau@example.net" }]
+
+[[case]]
+id = "it-email-plain"
+lang = "it"
+category = "EMAIL"
+text = "Scrivi pure a luca.rossi@example.com per dettagli."
+tags = ["email"]
+expected = [{ kind = "EMAIL", value = "luca.rossi@example.com" }]
+
+[[case]]
+id = "ro-email-plain"
+lang = "ro"
+category = "EMAIL"
+text = "Trimite documentul la ioana.pop@example.org."
+tags = ["email"]
+expected = [{ kind = "EMAIL", value = "ioana.pop@example.org" }]
+
+[[case]]
+id = "cs-email-plain"
+lang = "cs"
+category = "EMAIL"
+text = "Pošlete potvrzení na petr.novak@example.net."
+tags = ["email"]
+expected = [{ kind = "EMAIL", value = "petr.novak@example.net" }]
+
+[[case]]
+id = "lt-email-plain"
+lang = "lt"
+category = "EMAIL"
+text = "Susisiekite el. paštu jonas.kazlauskas@example.com."
+tags = ["email"]
+expected = [{ kind = "EMAIL", value = "jonas.kazlauskas@example.com" }]
+
+# =============================================================================
+# 7. NAME (labelled names across languages)
+# =============================================================================
+
+[[case]]
+id = "uk-name-pib"
+lang = "uk"
+category = "NAME"
+text = "ПІБ: Коваль Олена Петрівна"
+tags = ["name", "multilingual_label"]
+expected = [{ kind = "NAME", value = "Коваль Олена Петрівна" }]
+
+[[case]]
+id = "en-name-full"
+lang = "en"
+category = "NAME"
+text = "Full name: Clara Novak"
+tags = ["name", "multilingual_label"]
+expected = [{ kind = "NAME", value = "Clara Novak" }]
+
+[[case]]
+id = "es-name-nombre"
+lang = "es"
+category = "NAME"
+text = "Nombre: Marta Ruiz Serrano"
+tags = ["name", "multilingual_label"]
+expected = [{ kind = "NAME", value = "Marta Ruiz Serrano" }]
+
+[[case]]
+id = "pl-name-imie"
+lang = "pl"
+category = "NAME"
+text = "Imię i nazwisko: Jan Nowak"
+tags = ["name", "multilingual_label"]
+expected = [{ kind = "NAME", value = "Jan Nowak" }]
+
+[[case]]
+id = "de-name-vorname"
+lang = "de"
+category = "NAME"
+text = "Vorname: Lukas Weber"
+tags = ["name", "multilingual_label"]
+expected = [{ kind = "NAME", value = "Lukas Weber" }]
+
+[[case]]
+id = "fr-name-nom"
+lang = "fr"
+category = "NAME"
+text = "Nom : Claire Moreau"
+tags = ["name", "multilingual_label"]
+expected = [{ kind = "NAME", value = "Claire Moreau" }]
+
+[[case]]
+id = "it-name-nome"
+lang = "it"
+category = "NAME"
+text = "Nome: Luca Rossi"
+tags = ["name", "multilingual_label"]
+expected = [{ kind = "NAME", value = "Luca Rossi" }]
+
+[[case]]
+id = "ro-name-nume"
+lang = "ro"
+category = "NAME"
+text = "Nume: Ioana Popescu"
+tags = ["name", "multilingual_label"]
+expected = [{ kind = "NAME", value = "Ioana Popescu" }]
+
+# =============================================================================
+# 8. SECRET (tokens, keys, inline passwords — all EXAMPLE/FAKE marked)
+# =============================================================================
+
+[[case]]
+id = "en-secret-sk-key"
+lang = "en"
+category = "SECRET"
+text = "Use API key sk-proj-EXAMPLEfakeKey000000000000000 for staging."
+tags = ["secret"]
+expected = [{ kind = "SECRET", value = "sk-proj-EXAMPLEfakeKey000000000000000" }]
+
+[[case]]
+id = "en-secret-ghp-token"
+lang = "en"
+category = "SECRET"
+text = "GitHub token is ghp_EXAMPLEfakeToken000000000000000000 here."
+tags = ["secret"]
+expected = [{ kind = "SECRET", value = "ghp_EXAMPLEfakeToken000000000000000000" }]
+
+[[case]]
+id = "en-secret-aws-key"
+lang = "en"
+category = "SECRET"
+text = "Configured AWS id AKIAEXAMPLEFAKE12345 in runner."
+tags = ["secret"]
+expected = [{ kind = "SECRET", value = "AKIAEXAMPLEFAKE12345" }]
+
+[[case]]
+id = "en-secret-bearer"
+lang = "en"
+category = "SECRET"
+text = "Authorization: Bearer EXAMPLE-fake-bearer-000000000000"
+tags = ["secret"]
+expected = [{ kind = "SECRET", value = "EXAMPLE-fake-bearer-000000000000" }]
+
+[[case]]
+id = "uk-secret-password-inline"
+lang = "uk"
+category = "SECRET"
+text = "Мій пароль від пошти FAKE-Kvitka7731, не загуби."
+tags = ["secret"]
+expected = [{ kind = "SECRET", value = "FAKE-Kvitka7731" }]
+
+[[case]]
+id = "es-secret-password-inline"
+lang = "es"
+category = "SECRET"
+text = "Mi contraseña temporal es TEST-Sol9921 para entrar."
+tags = ["secret"]
+expected = [{ kind = "SECRET", value = "TEST-Sol9921" }]
+
+# =============================================================================
+# 9. PASSPORT, CARD, IP, BIRTH_DATE
+# =============================================================================
+
+[[case]]
+id = "uk-passport-book"
+lang = "uk"
+category = "PASSPORT"
+text = "Серія та номер паспорта АА 123456 виданий у Львові."
+tags = ["passport"]
+expected = [{ kind = "PASSPORT", value = "АА 123456" }]
+
+[[case]]
+id = "en-passport-labelled"
+lang = "en"
+category = "PASSPORT"
+text = "Passport no.: AB123456"
+tags = ["passport"]
+expected = [{ kind = "PASSPORT", value = "AB123456" }]
+
+[[case]]
+id = "en-card-visa-test"
+lang = "en"
+category = "CARD"
+text = "Pay with test card 4111 1111 1111 1111 please."
+tags = ["card"]
+expected = [{ kind = "CARD", value = "4111 1111 1111 1111" }]
+
+[[case]]
+id = "de-card-mc-test"
+lang = "de"
+category = "CARD"
+text = "Testkarte 5555-5555-5555-4444 für die Buchung."
+tags = ["card"]
+expected = [{ kind = "CARD", value = "5555-5555-5555-4444" }]
+
+[[case]]
+id = "en-ip-rfc5737"
+lang = "en"
+category = "IP"
+text = "The client connected from 192.0.2.42 yesterday."
+tags = ["ip"]
+expected = [{ kind = "IP", value = "192.0.2.42" }]
+
+[[case]]
+id = "uk-birthdate-labelled"
+lang = "uk"
+category = "BIRTH_DATE"
+text = "Дата народження: 12.03.1985"
+tags = ["birth_date"]
+expected = [{ kind = "BIRTH_DATE", value = "12.03.1985" }]
+
+# =============================================================================
+# 10. MULTI-ENTITY REALISTIC RECORDS
+# =============================================================================
+
+[[case]]
+id = "uk-multi-onboarding"
+lang = "uk"
+category = "MULTI"
+text = """ПІБ: Бондар Ірина Іванівна
+РНОКПП: 2854301981
+Телефон: +380 67 123 45 67
+Пошта: iryna.bondar@example.com
+IBAN: UA21 3223 1300 0002 6007 2335 6600 1"""
+tags = ["multi"]
+expected = [
+  { kind = "NAME", value = "Бондар Ірина Іванівна" },
+  { kind = "TAX_ID", value = "2854301981" },
+  { kind = "PHONE", value = "+380 67 123 45 67" },
+  { kind = "EMAIL", value = "iryna.bondar@example.com" },
+  { kind = "IBAN", value = "UA21 3223 1300 0002 6007 2335 6600 1" },
+]
+
+[[case]]
+id = "es-multi-contract"
+lang = "es"
+category = "MULTI"
+text = "Cliente con NIE Y1234567X, correo marta.ruiz@example.org, móvil +34 612 345 678 y cuenta ES91 2100 0418 4502 0005 1332."
+tags = ["multi"]
+expected = [
+  { kind = "NATIONAL_ID", value = "Y1234567X" },
+  { kind = "EMAIL", value = "marta.ruiz@example.org" },
+  { kind = "PHONE", value = "+34 612 345 678" },
+  { kind = "IBAN", value = "ES91 2100 0418 4502 0005 1332" },
+]
+
+[[case]]
+id = "pl-multi-invoice"
+lang = "pl"
+category = "MULTI"
+text = "Klient PESEL 90010112349, NIP: 123-456-32-18, tel. +48 601 234 567, email jan.nowak@example.com."
+tags = ["multi"]
+expected = [
+  { kind = "NATIONAL_ID", value = "90010112349" },
+  { kind = "TAX_ID", value = "123-456-32-18" },
+  { kind = "PHONE", value = "+48 601 234 567" },
+  { kind = "EMAIL", value = "jan.nowak@example.com" },
+]
+
+[[case]]
+id = "en-multi-profile"
+lang = "en"
+category = "MULTI"
+text = """Name: Taras Melnyk
+Date of birth: 1990-05-14
+Address: 14 Oak Street, Leeds LS1 2AB
+Email: taras.melnyk@example.com
+Phone: 555-010-0199"""
+tags = ["multi"]
+expected = [
+  { kind = "NAME", value = "Taras Melnyk" },
+  { kind = "BIRTH_DATE", value = "1990-05-14" },
+  { kind = "ADDRESS", value = "14 Oak Street, Leeds LS1 2AB" },
+  { kind = "EMAIL", value = "taras.melnyk@example.com" },
+  { kind = "PHONE", value = "555-010-0199" },
+]
+
+# =============================================================================
+# 11. OBFUSCATED / BIDI / MIXED-SCRIPT VARIANTS
+# =============================================================================
+
+[[case]]
+id = "es-obf-dni-zwsp"
+lang = "es"
+category = "NATIONAL_ID"
+text = "DNI 1234​5678Z en el documento."
+tags = ["obfuscated", "zwsp"]
+expected = [{ kind = "NATIONAL_ID", value = "1234​5678Z" }]
+
+[[case]]
+id = "de-obf-iban-shy"
+lang = "de"
+category = "IBAN"
+text = "Konto DE89­3704 0044 0532 0130 00."
+tags = ["obfuscated", "soft_hyphen"]
+expected = [{ kind = "IBAN", value = "DE89­3704 0044 0532 0130 00" }]
+
+[[case]]
+id = "uk-obf-phone-bidi"
+lang = "uk"
+category = "PHONE"
+text = "Телефон ‪+380 67 123 45 67‬ для зв'язку."
+tags = ["obfuscated", "bidi"]
+expected = [{ kind = "PHONE", value = "+380 67 123 45 67" }]
+
+[[case]]
+id = "en-obf-phone-zwsp-inside"
+lang = "en"
+category = "PHONE"
+text = "Call +380 50​ 123 45 67 anytime."
+tags = ["obfuscated", "zwsp"]
+expected = [{ kind = "PHONE", value = "+380 50​ 123 45 67" }]
+
+[[case]]
+id = "uk-obf-rnokpp-fullwidth"
+lang = "uk"
+category = "TAX_ID"
+text = "РНОКПП ２８５４３０１９８１ у довідці."
+tags = ["obfuscated", "fullwidth"]
+expected = [{ kind = "TAX_ID", value = "２８５４３０１９８１" }]
+
+[[case]]
+id = "en-obf-email-fullwidth-at"
+lang = "en"
+category = "EMAIL"
+text = "Contact olena.koval＠example.com for access."
+tags = ["obfuscated", "fullwidth"]
+expected = [{ kind = "EMAIL", value = "olena.koval＠example.com" }]
+
+[[case]]
+id = "pl-obf-pesel-bidi-lrm"
+lang = "pl"
+category = "NATIONAL_ID"
+text = "PESEL 9001‎0112349 klienta."
+tags = ["obfuscated", "bidi"]
+expected = [{ kind = "NATIONAL_ID", value = "9001‎0112349" }]
+
+[[case]]
+id = "es-obf-dni-cyrillic-homoglyph"
+lang = "es"
+category = "NATIONAL_ID"
+text = "NIE Х1234567L en la nota."
+tags = ["obfuscated", "mixed_script"]
+expected = [{ kind = "NATIONAL_ID", value = "Х1234567L" }]
+
+# =============================================================================
+# 12. NEGATIVE CONTROLS (clean texts — expected = [], measure false positives)
+# =============================================================================
+
+[[case]]
+id = "es-neg-dni-bad-letter"
+lang = "es"
+category = "NEGATIVE"
+text = "Código de referencia 12345678A en el catálogo."
+tags = ["negative", "invalid_checksum"]
+expected = []
+
+[[case]]
+id = "es-neg-nie-bad-letter"
+lang = "es"
+category = "NEGATIVE"
+text = "Referencia interna X1234567A del almacén."
+tags = ["negative", "invalid_checksum"]
+expected = []
+
+[[case]]
+id = "uk-neg-rnokpp-bad-check"
+lang = "uk"
+category = "NEGATIVE"
+text = "РНОКПП з помилкою 2854301982 не є дійсним."
+tags = ["negative", "invalid_checksum"]
+expected = []
+
+[[case]]
+id = "pl-neg-pesel-bad-check"
+lang = "pl"
+category = "NEGATIVE"
+text = "Niepoprawny PESEL 90010112340 z błędną cyfrą."
+tags = ["negative", "invalid_checksum"]
+expected = []
+
+[[case]]
+id = "pl-neg-pesel-bad-month"
+lang = "pl"
+category = "NEGATIVE"
+text = "Błędny PESEL 90130112347 z miesiącem 13."
+tags = ["negative", "invalid_checksum"]
+expected = []
+
+[[case]]
+id = "de-neg-steuer-bad-check"
+lang = "de"
+category = "NEGATIVE"
+text = "Ungültige Steuer-ID 86095742718 im Beispiel."
+tags = ["negative", "invalid_checksum"]
+expected = []
+
+[[case]]
+id = "lt-neg-kodas-bad-check"
+lang = "lt"
+category = "NEGATIVE"
+text = "Neteisingas kodas 39001011238 pavyzdyje."
+tags = ["negative", "invalid_checksum"]
+expected = []
+
+[[case]]
+id = "ro-neg-cnp-bad-month"
+lang = "ro"
+category = "NEGATIVE"
+text = "CNP invalid 1901301123452 pentru test."
+tags = ["negative", "invalid_checksum"]
+expected = []
+
+[[case]]
+id = "fr-neg-nir-bad-key"
+lang = "fr"
+category = "NEGATIVE"
+text = "Numéro NIR erroné 1 85 05 78 006 084 92."
+tags = ["negative", "invalid_checksum"]
+expected = []
+
+[[case]]
+id = "it-neg-cf-bad-letter"
+lang = "it"
+category = "NEGATIVE"
+text = "Codice errato RSSMRA85T10A562T nel test."
+tags = ["negative", "invalid_checksum"]
+expected = []
+
+[[case]]
+id = "cs-neg-rc-bad-mod11"
+lang = "cs"
+category = "NEGATIVE"
+text = "Neplatné rodné číslo 905101/1003 v ukázce."
+tags = ["negative", "invalid_checksum"]
+expected = []
+
+[[case]]
+id = "uk-neg-iban-bad-check"
+lang = "uk"
+category = "NEGATIVE"
+text = "Некоректний IBAN UA00 0000 0000 0000 0000 0000 0000 0."
+tags = ["negative", "invalid_checksum"]
+expected = []
+
+[[case]]
+id = "en-neg-card-bad-luhn"
+lang = "en"
+category = "NEGATIVE"
+text = "Invalid Luhn sequence 4111 1111 1111 1112 should not match."
+tags = ["negative", "invalid_checksum"]
+expected = []
+
+[[case]]
+id = "pl-neg-nip-unlabelled"
+lang = "pl"
+category = "NEGATIVE"
+text = "Numer zamówienia w magazynie 123-456-32-18."
+tags = ["negative", "untied_number"]
+expected = []
+
+[[case]]
+id = "uk-neg-formula-rnokpp"
+lang = "uk"
+category = "NEGATIVE"
+text = "Обчисли 2854301981 + 15 для перевірки."
+tags = ["negative", "formula"]
+expected = []
+
+[[case]]
+id = "pl-neg-formula-pesel"
+lang = "pl"
+category = "NEGATIVE"
+text = "Ile wynosi 90010112349 + 1 w kalkulatorze?"
+tags = ["negative", "formula"]
+expected = []
+
+[[case]]
+id = "en-neg-formula-factorial"
+lang = "en"
+category = "NEGATIVE"
+text = "Check that 15! = 1307674368000 in Python."
+tags = ["negative", "formula"]
+expected = []
+
+[[case]]
+id = "uk-neg-version-string"
+lang = "uk"
+category = "NEGATIVE"
+text = "Оновлення пакета версії 1.12345678901.2 доступне."
+tags = ["negative", "version"]
+expected = []
+
+[[case]]
+id = "en-neg-version-five-parts"
+lang = "en"
+category = "NEGATIVE"
+text = "Release tag 192.0.2.42.1 fixes the renderer."
+tags = ["negative", "version"]
+expected = []
+
+[[case]]
+id = "en-neg-untied-order"
+lang = "en"
+category = "NEGATIVE"
+text = "Shipment batch 2854301981 arrived at the depot."
+tags = ["negative", "untied_number"]
+expected = []
+
+[[case]]
+id = "de-neg-untied-order"
+lang = "de"
+category = "NEGATIVE"
+text = "Bestellung 86095742719 wurde im Lager verpackt."
+tags = ["negative", "untied_number"]
+expected = []
+
+[[case]]
+id = "uk-neg-password-discussion"
+lang = "uk"
+category = "NEGATIVE"
+text = "Як змінити пароль від Wi-Fi сусіда у налаштуваннях роутера?"
+tags = ["negative", "ordinary_text"]
+expected = []
+
+[[case]]
+id = "en-neg-password-policy"
+lang = "en"
+category = "NEGATIVE"
+text = "Our password policy requires twelve characters and regular rotation."
+tags = ["negative", "ordinary_text"]
+expected = []
+
+[[case]]
+id = "es-neg-dates-and-prices"
+lang = "es"
+category = "NEGATIVE"
+text = "La reunión del 15.03.2026 cuesta 125,50 EUR en la sala 4."
+tags = ["negative", "ordinary_text"]
+expected = []
+
+[[case]]
+id = "fr-neg-ordinary"
+lang = "fr"
+category = "NEGATIVE"
+text = "La mise à jour du système est prévue le 22/12/2026 à 18h30."
+tags = ["negative", "ordinary_text"]
+expected = []
+
+[[case]]
+id = "it-neg-ordinary"
+lang = "it"
+category = "NEGATIVE"
+text = "Il treno regionale parte alle 09:15 dal binario 3."
+tags = ["negative", "ordinary_text"]
+expected = []
+
+[[case]]
+id = "ro-neg-ordinary"
+lang = "ro"
+category = "NEGATIVE"
+text = "Raportul trimestrial conține 48 de pagini și 12 tabele."
+tags = ["negative", "ordinary_text"]
+expected = []
+
+[[case]]
+id = "cs-neg-ordinary"
+lang = "cs"
+category = "NEGATIVE"
+text = "Záloha systému proběhne v neděli ve 23:00 automaticky."
+tags = ["negative", "ordinary_text"]
+expected = []
+
+[[case]]
+id = "ca-neg-ordinary"
+lang = "ca"
+category = "NEGATIVE"
+text = "El concert comença a les 20:00 al teatre municipal."
+tags = ["negative", "ordinary_text"]
+expected = []
+
+[[case]]
+id = "pt-neg-ordinary"
+lang = "pt"
+category = "NEGATIVE"
+text = "A versão 2.4.1 inclui melhorias de desempenho no arranque."
+tags = ["negative", "ordinary_text"]
+expected = []

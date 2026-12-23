@@ -46,7 +46,7 @@
       "heading": "6. Бічна панель Gloxi",
       "lang": "uk",
       "path": "docs/accessibility-orca.md",
-      "text": "Увімкнути: `gsettings set org.gnome.shell.extensions.vilna gloxi-dock true`, потім Super+G.\n\n| Дія | Що має сказати Orca |\n|---|---|\n| Super+G | фокус у полі «Напишіть Gloxi»; Orca читає назву поля |\n| написати питання, Enter | коли відповідь готова, Orca читає її цілою: «Gloxi: …», а для дії ще й картку («Settings: dark theme · Готово») |\n| Tab з панелі в інше вікно, поки Gloxi відповідає | відповідь однаково звучить (питали з панелі) |\n| питання з вікна Gloxi, панель відкрита, фокус у вікні | відповідь читає вікно, а панель мовчить: не двічі |\n| сповіщення Gloxi (нагадування), поки панель відкрита, фокус у полі панелі | Orca читає «Нагадування: …» один раз, банера немає |\n| те саме, фокус в іншому вікні | так само: Orca читає «Нагадування: …», банера немає |\n| Escape | панель закривається, фокус у попереднє вікно |"
+      "text": "Увімкнути: `gsettings set org.gnome.shell.extensions.vilna gloxi-dock true`, потім Super+G.\n\n| Дія | Що має сказати Orca |\n|---|---|\n| Super+G | фокус у полі «Напишіть Gloxi»; Orca читає назву поля |\n| написати питання, Enter | коли відповідь готова, Orca читає її цілою: «Gloxi: …», а для дії ще й картку («Settings: dark theme · Готово») |\n| те саме у вікні Gloxi (не в боковій панелі) | під час друку відповіді тиша; коли готова — вся цілою один раз: «Gloxi: …». З увімкненим «Читати відповіді вголос» говорить лише голос Gloxi |\n| Tab з панелі в інше вікно, поки Gloxi відповідає | відповідь однаково звучить (питали з панелі) |\n| питання з вікна Gloxi, панель відкрита, фокус у вікні | відповідь читає вікно, а панель мовчить: не двічі |\n| сповіщення Gloxi (нагадування), поки панель відкрита, фокус у полі панелі | Orca читає «Нагадування: …» один раз, банера немає |\n| те саме, фокус в іншому вікні | так само: Orca читає «Нагадування: …», банера немає |\n| Escape | панель закривається, фокус у попереднє вікно |"
     },
     {
       "heading": "Підготовка",
@@ -154,7 +154,7 @@
       "heading": "Guía de inicio: instalar o compilar Gloxi 0.2 preview",
       "lang": "es",
       "path": "docs/getting-started.es.md",
-      "text": "[English](getting-started.md) · [Українська](getting-started.uk.md) · **Español**\n\nGloxi 0.2 preview es un Flatpak: la forma más rápida de probarlo es la instalación de abajo. El resto de esta guía (desde la sección 1) ejecuta Gloxi desde el código fuente y es para personas que prueban el proyecto y para desarrolladores. El Flatpak funciona en un entorno aislado y no incluye el tiempo, las noticias, la búsqueda web ni el modelo de traducción; si preguntas por ellos, Gloxi dice que no tiene datos."
+      "text": "[English](getting-started.md) · [Українська](getting-started.uk.md) · **Español**\n\nGloxi 0.2 preview es un Flatpak: la forma más sencilla de probarlo es la instalación de abajo. El resto de esta guía (desde la sección 1) ejecuta Gloxi desde el código fuente y es para personas que prueban el proyecto y para desarrolladores. El Flatpak funciona en un entorno aislado y no incluye el tiempo, las noticias, la búsqueda web ni el modelo de traducción; si preguntas por ellos, Gloxi dice que no tiene datos."
     },
     {
       "heading": "Instalar el preview (Flatpak)",
@@ -352,7 +352,7 @@
       "heading": "Перший запуск: встановити чи зібрати Gloxi 0.2 preview",
       "lang": "uk",
       "path": "docs/getting-started.uk.md",
-      "text": "[English](getting-started.md) · **Українська** · [Español](getting-started.es.md)\n\nGloxi 0.2 preview — це Flatpak: найшвидше спробувати його за встановленням нижче. Решта інструкції (від розділу 1) запускає Gloxi з коду й призначена тестувальникам і розробникам. Flatpak працює в пісочниці й не має погоди, новин, веб-пошуку та моделі перекладу; коли питаєте про них, Gloxi каже, що даних немає."
+      "text": "[English](getting-started.md) · **Українська** · [Español](getting-started.es.md)\n\nGloxi 0.2 preview — це Flatpak: найпростіше спробувати його за встановленням нижче. Решта інструкції (від розділу 1) запускає Gloxi з коду й призначена тестувальникам і розробникам. Flatpak працює в пісочниці й не має погоди, новин, веб-пошуку та моделі перекладу; коли питаєте про них, Gloxi каже, що даних немає."
     },
     {
       "heading": "",
@@ -742,7 +742,7 @@
       "heading": "Голос (кроки 1–2 ADR 0015)",
       "lang": "uk",
       "path": "gloxi/README.md",
-      "text": "`~/.var/app/io.github.stdenis1980.Gloxi/data/gloxi/models/voice`). Архіви перевіряються за SHA-256 з `src/gloxi/voice/models.py` і розпаковуються без посилань і шляхів назовні.\n\n| Що | Модель | Розмір | Ліцензія | Автор |\n| --- | --- | --- | --- | --- |\n| Розпізнавання, 25 мов | NVIDIA Parakeet TDT 0.6B v3, int8 | 487 МБ | CC-BY-4.0 | NVIDIA; ONNX — sherpa-onnx |\n| Кінець мовлення | Silero VAD | 1 МБ | MIT | Silero Team |\n| Голос uk | Piper uk_UA ukrainian_tts medium (голос «Микита») | 80 МБ | CC0-1.0 | Rhasspy Piper, NabuCasa voice-datasets |\n| Наголоси uk | словник ukrainian-word-stress 2.1.0 (з PyPI береться лише `stress.trie` і `LICENSE`) | 7 МБ | MIT | lang-uk; наголоси зі «Словників України» УМІФ |\n| Голоси en, es, it, fr | Kokoro-82M v1.0, int8 | 132 МБ | Apache-2.0 | hexgrad; французький голос — SIWIS (CC-BY-4.0) |\n| Решта мов і фонеми для Kokoro | eSpeak NG 1.52 (у пакеті) | — | GPL-3.0-or-later | eSpeak NG |"
+      "text": "`~/.var/app/io.github.stdenis1980.Gloxi/data/gloxi/models/voice`). Архіви перевіряються за SHA-256 з `src/gloxi/voice/models.py` і розпаковуються без посилань і шляхів назовні.\n\n| Що | Модель | Розмір | Ліцензія | Автор |\n| --- | --- | --- | --- | --- |\n| Розпізнавання, європейські мови моделі | NVIDIA Parakeet TDT 0.6B v3, int8 | 487 МБ | CC-BY-4.0 | NVIDIA; ONNX — sherpa-onnx |\n| Кінець мовлення | Silero VAD | 1 МБ | MIT | Silero Team |\n| Голос uk | Piper uk_UA ukrainian_tts medium (голос «Микита») | 80 МБ | CC0-1.0 | Rhasspy Piper, NabuCasa voice-datasets |\n| Наголоси uk | словник ukrainian-word-stress 2.1.0 (з PyPI береться лише `stress.trie` і `LICENSE`) | 7 МБ | MIT | lang-uk; наголоси зі «Словників України» УМІФ |\n| Голоси en, es, it, fr | Kokoro-82M v1.0, int8 | 132 МБ | Apache-2.0 | hexgrad; французький голос — SIWIS (CC-BY-4.0) |\n| Решта мов і фонеми для Kokoro | eSpeak NG 1.52 (у пакеті) | — | GPL-3.0-or-later | eSpeak NG |"
     },
     {
       "heading": "Голос (кроки 1–2 ADR 0015)",
@@ -790,13 +790,13 @@
       "heading": "Погана відповідь → випадок для бенча (за згодою)",
       "lang": "uk",
       "path": "gloxi/README.md",
-      "text": "Issue #595. `/badanswer` (або `/bad`) чи кнопка з трикутником у заголовку вікна беруть останнє питання й відповідь і питають, що було не так (помилка, вигадка, не та мова, не виконано прохання, інше) та за бажанням коментар. Це фіксований сценарій, а не модель (`src/gloxi/bad_answer.py`). Шлюз приватності суворо ховає пошту, телефони, ключі, домашні теки тощо; людина бачить увесь запис і те, що приховано. Лише після «Зберегти» Gloxi пише один файл `bad-<випадкові символи>.toml` (права 0600) у `~/.local/share/gloxi/bad-answers/`; до того нічого не записується. **Нічого не надсилається**: ні автоматично, ні з цього сценарію; після збереження вікно відкриває теку, а людина сама вирішує, чи прикріпити файл до листа на gloxi@vilnaos.com (рішення Denys 16.12: на 0.3 передача вручну листом; кнопка «Надіслати» через сервер звітів, ADR 0018, — пізніше). У записі немає ні постійного ідентифікатора, ні дати точніше за місяць. Файл — звичайний набір `gloxi-bench` (`gloxi-bench --tasks <файл>`): питання — це `prompt`, відповідь і нотатка — коментарі; перевірки (`checks`) ми додаємо, коли беремо випадок у набір."
+      "text": "Issue #595. `/badanswer` (або `/bad`) чи кнопка з трикутником у заголовку вікна беруть останнє питання й відповідь і питають, що було не так (помилка, вигадка, не та мова, не виконано прохання, інше) та за бажанням коментар. Це фіксований сценарій, а не модель (`src/gloxi/bad_answer.py`). Шлюз приватності суворо ховає пошту, телефони, ключі, домашні теки тощо; людина бачить увесь запис і те, що приховано. Лише після «Зберегти» Gloxi пише один файл `bad-<випадкові символи>.toml` (права 0600) у `~/.local/share/gloxi/bad-answers/`; до того нічого не записується. **Нічого не надсилається без вибору людини**: після показу точного тексту, що піде, є три варіанти: «Надіслати команді Вільна», «Зберегти на цьому комп’ютері», «Скасувати». «Надіслати» з’являється лише коли працює `vilna-reportd` (у Flatpak його немає): Gloxi просить службу надіслати відгук виду `bad-answer` (канал `gloxi`) на reports.vilnaos.com, без імені й контакту, сервер ховає особисті дані вдруге й не публікує такий запис; людина може видалити його з сервера командою `vilna-reportd forget`. Надіслане окремо не зберігається. Після «Зберегти» вікно відкриває теку, а людина сама вирішує, чи прикріпити файл до листа на"
     },
     {
       "heading": "Погана відповідь → випадок для бенча (за згодою)",
       "lang": "uk",
       "path": "gloxi/README.md",
-      "text": "Якщо Gloxi падає з необробленою помилкою (у будь-якому потоці), він пише короткий звіт у `~/.local/state/gloxi/crashes/` (у Flatpak — у `~/.var/app/io.github.stdenis1980.Gloxi/.local/state/`): версія, тип помилки і рядки traceback лише з `gloxi`, `sandro`, `privacy_gateway`, без тексту помилки й повних шляхів (`src/gloxi/crash.py`). Звіт нікуди не йде; `/feedback` протягом тижня пропонує його додати. Зберігаються останні 10."
+      "text": "gloxi@vilnaos.com. У записі немає ні постійного ідентифікатора, ні дати точніше за місяць. Файл — звичайний набір `gloxi-bench` (`gloxi-bench --tasks <файл>`): питання — це `prompt`, відповідь і нотатка — коментарі; перевірки (`checks`) ми додаємо, коли беремо випадок у набір.\n\nЯкщо Gloxi падає з необробленою помилкою (у будь-якому потоці), він пише короткий звіт у `~/.local/state/gloxi/crashes/` (у Flatpak — у `~/.var/app/io.github.stdenis1980.Gloxi/.local/state/`): версія, тип помилки і рядки traceback лише з `gloxi`, `sandro`, `privacy_gateway`, без тексту помилки й повних шляхів (`src/gloxi/crash.py`). Звіт нікуди не йде; `/feedback` протягом тижня пропонує його додати. Зберігаються останні 10."
     },
     {
       "heading": "Стан",
@@ -808,7 +808,7 @@
       "heading": "Структура",
       "lang": "uk",
       "path": "gloxi/README.md",
-      "text": "`gloxi/gui/shell.py` | D-Bus до розширення GNOME Shell Vilna: «поверх інших вікон», розмір панелі |\n| `gloxi/feedback.py` | `/feedback`: сценарій відгуку, маскування, адреса заповненої форми |\n| `gloxi/bad_answer.py` | `/badanswer`: погана відповідь як випадок для бенча, лише за згодою, локально |\n| `gloxi/crash.py` | Локальні звіти про збої без вмісту (нікуди не надсилаються) |\n| `gloxi/cli.py` | Чат у терміналі (інструмент розробника; вікно GTK використовуватиме ту саму `Conversation`) |"
+      "text": "`gloxi/gui/shell.py` | D-Bus до розширення GNOME Shell Vilna: «поверх інших вікон», розмір панелі |\n| `gloxi/feedback.py` | `/feedback`: сценарій відгуку, маскування, адреса заповненої форми |\n| `gloxi/bad_answer.py` | `/badanswer`: погана відповідь як випадок для бенча; зберегти локально або (за згодою, через vilna-reportd) надіслати |\n| `gloxi/crash.py` | Локальні звіти про збої без вмісту (нікуди не надсилаються) |\n| `gloxi/cli.py` | Чат у терміналі (інструмент розробника; вікно GTK використовуватиме ту саму `Conversation`) |"
     },
     {
       "heading": "Структура",
@@ -940,7 +940,7 @@
       "heading": "Gloxi a Vilna OS",
       "lang": "cs",
       "path": "site/src/i18n/cs.json",
-      "text": "Ve výchozím stavu Gloxi používá model na vašem počítači a vaše konverzace ho neopouštějí.\n\n Model se stáhne až po vašem souhlasu; odesílá se pouze požadavek na soubor.\n\n Cloud zapínáte sami, vlastním klíčem ke službě, kterou si vyberete. Osobní údaje se před odesláním zamaskují na zařízení. Co služba se zamaskovaným textem udělá, určují její vlastní zásady.\n\n Gloxi neposílá statistiky používání. Zpětná vazba a hlášení o pádech opouštějí váš počítač jen s vaším souhlasem, jak je popsáno výše.\n\n Vilna OS stahuje aktualizace ze serverů openSUSE a jejich zrcadel a aplikace z obchodů, které používáte, například Flathub; platí jejich vlastní zásady ochrany soukromí."
+      "text": "Ve výchozím stavu Gloxi používá model na vašem počítači a vaše konverzace ho neopouštějí.\n\n Model se stáhne až po vašem souhlasu; odesílá se pouze požadavek na soubor.\n\n Cloud zapínáte sami, vlastním klíčem ke službě, kterou si vyberete. Osobní údaje se před odesláním zamaskují na zařízení. Co služba se zamaskovaným textem udělá, určují její vlastní zásady.\n\n Gloxi neodesílá statistiky používání, kromě testovacích sestavení (před 1.0), pokud souhlasíte: časy, funkce a chyby, nikdy rozhovory (/stats). I zpětná vazba a hlášení o pádech odcházejí jen s vaším souhlasem.\n\n Vilna OS stahuje aktualizace ze serverů openSUSE a jejich zrcadel a aplikace z obchodů, které používáte, například Flathub; platí jejich vlastní zásady ochrany soukromí."
     },
     {
       "heading": "Hlášení o pádech",
@@ -1288,7 +1288,7 @@
       "heading": "Gloxi und Vilna OS",
       "lang": "de",
       "path": "site/src/i18n/de.json",
-      "text": "Standardmäßig nutzt Gloxi ein Modell auf deinem Computer, und deine Gespräche verlassen ihn nicht.\n\n Das Modell wird erst nach deiner Zustimmung heruntergeladen; gesendet wird nur die Anfrage nach der Datei.\n\n Die Cloud schaltest du selbst ein, mit deinem eigenen Schlüssel für einen Dienst deiner Wahl. Persönliche Daten werden vor dem Senden auf dem Gerät maskiert. Was dieser Dienst mit dem maskierten Text macht, regelt seine eigene Richtlinie.\n\n Gloxi sendet keine Nutzungsstatistiken. Feedback und Absturzberichte verlassen Ihren Computer nur mit Ihrer Einwilligung, wie oben beschrieben.\n\n Vilna OS lädt Updates von den Servern von openSUSE und deren Spiegeln, Apps aus den Stores, die Sie nutzen, etwa Flathub; dort gelten deren eigene Datenschutzerklärungen."
+      "text": "Standardmäßig nutzt Gloxi ein Modell auf deinem Computer, und deine Gespräche verlassen ihn nicht.\n\n Das Modell wird erst nach deiner Zustimmung heruntergeladen; gesendet wird nur die Anfrage nach der Datei.\n\n Die Cloud schaltest du selbst ein, mit deinem eigenen Schlüssel für einen Dienst deiner Wahl. Persönliche Daten werden vor dem Senden auf dem Gerät maskiert. Was dieser Dienst mit dem maskierten Text macht, regelt seine eigene Richtlinie.\n\n Gloxi sendet keine Nutzungsstatistiken, außer in Testversionen (vor 1.0), wenn du zustimmst: Zeiten, Funktionen und Fehler, nie deine Gespräche (/stats). Auch Rückmeldungen und Absturzberichte gehen nur mit deiner Zustimmung hinaus.\n\n Vilna OS lädt Updates von den Servern von openSUSE und deren Spiegeln, Apps aus den Stores, die Sie nutzen, etwa Flathub; dort gelten deren eigene Datenschutzerklärungen."
     },
     {
       "heading": "Hosting",
@@ -1546,7 +1546,7 @@
       "heading": "Gloxi and Vilna OS",
       "lang": "en",
       "path": "site/src/i18n/en.json",
-      "text": "By default Gloxi uses a model on your computer, and your conversations do not leave it.\n\n The model is downloaded only after you agree; only the request for the file is sent.\n\n You turn the cloud on yourself, with your own key for a service you choose. Personal data is masked on the device before it is sent. What that service does with the masked text is up to its own policy.\n\n Gloxi sends no usage statistics. Feedback and crash reports leave your computer only with your consent, as described above.\n\n Vilna OS downloads updates from openSUSE servers and their mirrors, and apps from the stores you use, such as Flathub; their own privacy policies apply."
+      "text": "By default Gloxi uses a model on your computer, and your conversations do not leave it.\n\n The model is downloaded only after you agree; only the request for the file is sent.\n\n You turn the cloud on yourself, with your own key for a service you choose. Personal data is masked on the device before it is sent. What that service does with the masked text is up to its own policy.\n\n Gloxi sends no usage statistics, except test builds (before 1.0) if you say yes: times, functions and errors, never your conversations (/stats). Feedback and crash reports also leave your computer only with your consent.\n\n Vilna OS downloads updates from openSUSE servers and their mirrors, and apps from the stores you use, such as Flathub; their own privacy policies apply."
     },
     {
       "heading": "Hosting",
@@ -1852,7 +1852,7 @@
       "heading": "Gloxi y Vilna OS",
       "lang": "es",
       "path": "site/src/i18n/es.json",
-      "text": "Por defecto Gloxi usa un modelo en tu ordenador y tus conversaciones no salen de él.\n\n El modelo solo se descarga si das tu consentimiento; únicamente se envía la petición del archivo.\n\n La nube la activas tú, con tu propia clave para el servicio que elijas. Los datos personales se enmascaran en el dispositivo antes de enviarse. Lo que ese servicio haga con el texto enmascarado depende de su propia política.\n\n Gloxi no envía estadísticas de uso. Las opiniones y los informes de errores solo salen de tu ordenador con tu consentimiento, como se describe arriba.\n\n Vilna OS descarga las actualizaciones de los servidores de openSUSE y sus réplicas, y las aplicaciones de las tiendas que uses, como Flathub; se aplican sus propias políticas de privacidad."
+      "text": "Por defecto Gloxi usa un modelo en tu ordenador y tus conversaciones no salen de él.\n\n El modelo solo se descarga si das tu consentimiento; únicamente se envía la petición del archivo.\n\n La nube la activas tú, con tu propia clave para el servicio que elijas. Los datos personales se enmascaran en el dispositivo antes de enviarse. Lo que ese servicio haga con el texto enmascarado depende de su propia política.\n\n Gloxi no envía estadísticas de uso, salvo las versiones de prueba (antes de la 1.0) si dices que sí: tiempos, funciones y errores, nunca tus conversaciones (/stats). Los comentarios y los informes de fallos también salen solo con tu consentimiento.\n\n Vilna OS descarga las actualizaciones de los servidores de openSUSE y sus réplicas, y las aplicaciones de las tiendas que uses, como Flathub; se aplican sus propias políticas de privacidad."
     },
     {
       "heading": "Informes de errores",
@@ -2146,7 +2146,7 @@
       "heading": "Gloxi et Vilna OS",
       "lang": "fr",
       "path": "site/src/i18n/fr.json",
-      "text": "Par défaut, Gloxi utilise un modèle sur votre ordinateur, et vos conversations n'en sortent pas.\n\n Le modèle n'est téléchargé qu'après votre accord ; seule la demande du fichier est envoyée.\n\n C'est vous qui activez le cloud, avec votre propre clé pour le service de votre choix. Les données personnelles sont masquées sur l'appareil avant l'envoi. Ce que ce service fait du texte masqué relève de sa propre politique.\n\n Gloxi n'envoie aucune statistique d'utilisation. Les avis et les rapports de plantage ne quittent votre ordinateur qu'avec votre consentement, comme décrit ci-dessus.\n\n Vilna OS télécharge les mises à jour depuis les serveurs d'openSUSE et leurs miroirs, et les applications depuis les boutiques que vous utilisez, comme Flathub ; leurs propres politiques de confidentialité s'appliquent."
+      "text": "Par défaut, Gloxi utilise un modèle sur votre ordinateur, et vos conversations n'en sortent pas.\n\n Le modèle n'est téléchargé qu'après votre accord ; seule la demande du fichier est envoyée.\n\n C'est vous qui activez le cloud, avec votre propre clé pour le service de votre choix. Les données personnelles sont masquées sur l'appareil avant l'envoi. Ce que ce service fait du texte masqué relève de sa propre politique.\n\n Gloxi n'envoie aucune statistique d'utilisation, sauf les versions de test (avant la 1.0) si vous acceptez : durées, fonctions et erreurs, jamais vos conversations (/stats). Les retours et rapports de plantage ne partent aussi qu'avec votre accord.\n\n Vilna OS télécharge les mises à jour depuis les serveurs d'openSUSE et leurs miroirs, et les applications depuis les boutiques que vous utilisez, comme Flathub ; leurs propres politiques de confidentialité s'appliquent."
     },
     {
       "heading": "Hébergement",
@@ -2458,7 +2458,7 @@
       "heading": "Gloxi e Vilna OS",
       "lang": "it",
       "path": "site/src/i18n/it.json",
-      "text": "Per impostazione predefinita Gloxi usa un modello sul tuo computer, e le tue conversazioni non ne escono.\n\n Il modello viene scaricato solo dopo il tuo consenso; viene inviata solo la richiesta del file.\n\n Il cloud lo attivi tu, con la tua chiave per il servizio che scegli. I dati personali vengono mascherati sul dispositivo prima dell'invio. Cosa fa quel servizio con il testo mascherato dipende dalla sua politica.\n\n Gloxi non invia statistiche d'uso. Opinioni e segnalazioni di arresti anomali lasciano il tuo computer solo con il tuo consenso, come descritto sopra.\n\n Vilna OS scarica gli aggiornamenti dai server di openSUSE e dai loro mirror, e le app dai negozi che usi, come Flathub; valgono le loro informative sulla privacy."
+      "text": "Per impostazione predefinita Gloxi usa un modello sul tuo computer, e le tue conversazioni non ne escono.\n\n Il modello viene scaricato solo dopo il tuo consenso; viene inviata solo la richiesta del file.\n\n Il cloud lo attivi tu, con la tua chiave per il servizio che scegli. I dati personali vengono mascherati sul dispositivo prima dell'invio. Cosa fa quel servizio con il testo mascherato dipende dalla sua politica.\n\n Gloxi non invia statistiche d'uso, tranne le versioni di prova (prima della 1.0) se dici di sì: tempi, funzioni ed errori, mai le conversazioni (/stats). Anche commenti e segnalazioni di arresto partono solo con il tuo consenso.\n\n Vilna OS scarica gli aggiornamenti dai server di openSUSE e dai loro mirror, e le app dai negozi che usi, come Flathub; valgono le loro informative sulla privacy."
     },
     {
       "heading": "Hosting",
@@ -2728,7 +2728,7 @@
       "heading": "Gloxi ir Vilna OS",
       "lang": "lt",
       "path": "site/src/i18n/lt.json",
-      "text": "Numatytai Gloxi naudoja modelį jūsų kompiuteryje, ir jūsų pokalbiai iš jo neišeina.\n\n Modelis atsisiunčiamas tik jums sutikus; siunčiama tik failo užklausa.\n\n Debesį įjungiate patys, savo raktu jūsų pasirinktai paslaugai. Asmens duomenys prieš siunčiant užmaskuojami įrenginyje. Ką ta paslauga daro su užmaskuotu tekstu, nustato jos pačios politika.\n\n Gloxi nesiunčia naudojimo statistikos. Atsiliepimai ir strigčių ataskaitos palieka jūsų kompiuterį tik jums sutikus, kaip aprašyta aukščiau.\n\n Vilna OS atsisiunčia atnaujinimus iš openSUSE serverių ir jų veidrodžių, o programas iš jūsų naudojamų parduotuvių, pavyzdžiui, Flathub; ten galioja jų pačių privatumo politikos."
+      "text": "Numatytai Gloxi naudoja modelį jūsų kompiuteryje, ir jūsų pokalbiai iš jo neišeina.\n\n Modelis atsisiunčiamas tik jums sutikus; siunčiama tik failo užklausa.\n\n Debesį įjungiate patys, savo raktu jūsų pasirinktai paslaugai. Asmens duomenys prieš siunčiant užmaskuojami įrenginyje. Ką ta paslauga daro su užmaskuotu tekstu, nustato jos pačios politika.\n\n Gloxi nesiunčia naudojimo statistikos, išskyrus bandomąsias versijas (iki 1.0), jei sutinkate: trukmės, funkcijos ir klaidos, niekada pokalbiai (/stats). Atsiliepimai ir strigčių ataskaitos taip pat tik jums sutikus.\n\n Vilna OS atsisiunčia atnaujinimus iš openSUSE serverių ir jų veidrodžių, o programas iš jūsų naudojamų parduotuvių, pavyzdžiui, Flathub; ten galioja jų pačių privatumo politikos."
     },
     {
       "heading": "Jūsų kompiuteris. Jūsų asistentas.",
@@ -3034,7 +3034,7 @@
       "heading": "Gloxi i Vilna OS",
       "lang": "pl",
       "path": "site/src/i18n/pl.json",
-      "text": "Domyślnie Gloxi korzysta z modelu na Twoim komputerze, a rozmowy go nie opuszczają.\n\n Model jest pobierany dopiero po Twojej zgodzie; wysyłane jest tylko żądanie pliku.\n\n Chmurę włączasz sam, własnym kluczem do wybranej usługi. Dane osobowe są maskowane na urządzeniu przed wysłaniem. Co usługa robi z zamaskowanym tekstem, określa jej własna polityka.\n\n Gloxi nie wysyła statystyk użycia. Opinie i raporty o awariach opuszczają twój komputer tylko za twoją zgodą, jak opisano wyżej.\n\n Vilna OS pobiera aktualizacje z serwerów openSUSE i ich serwerów lustrzanych, a aplikacje ze sklepów, z których korzystasz, na przykład Flathub; obowiązują tam ich własne polityki prywatności."
+      "text": "Domyślnie Gloxi korzysta z modelu na Twoim komputerze, a rozmowy go nie opuszczają.\n\n Model jest pobierany dopiero po Twojej zgodzie; wysyłane jest tylko żądanie pliku.\n\n Chmurę włączasz sam, własnym kluczem do wybranej usługi. Dane osobowe są maskowane na urządzeniu przed wysłaniem. Co usługa robi z zamaskowanym tekstem, określa jej własna polityka.\n\n Gloxi nie wysyła statystyk użycia, poza wersjami testowymi (przed 1.0), jeśli się zgodzisz: czasy, funkcje i błędy, nigdy rozmowy (/stats). Opinie i raporty o awariach też tylko za twoją zgodą.\n\n Vilna OS pobiera aktualizacje z serwerów openSUSE i ich serwerów lustrzanych, a aplikacje ze sklepów, z których korzystasz, na przykład Flathub; obowiązują tam ich własne polityki prywatności."
     },
     {
       "heading": "Hosting",
@@ -3376,7 +3376,7 @@
       "heading": "Gloxi și Vilna OS",
       "lang": "ro",
       "path": "site/src/i18n/ro.json",
-      "text": "În mod implicit, Gloxi folosește un model de pe calculatorul tău, iar conversațiile nu ies de acolo.\n\n Modelul se descarcă doar după acordul tău; se trimite doar cererea pentru fișier.\n\n Cloudul îl activezi tu, cu propria cheie pentru serviciul ales. Datele personale sunt mascate pe dispozitiv înainte de trimitere. Ce face acel serviciu cu textul mascat ține de propria sa politică.\n\n Gloxi nu trimite statistici de utilizare. Părerile și rapoartele de erori părăsesc calculatorul dumneavoastră doar cu acordul dumneavoastră, așa cum este descris mai sus.\n\n Vilna OS descarcă actualizările de pe serverele openSUSE și oglinzile lor, iar aplicațiile din magazinele pe care le folosiți, cum ar fi Flathub; se aplică propriile lor politici de confidențialitate."
+      "text": "În mod implicit, Gloxi folosește un model de pe calculatorul tău, iar conversațiile nu ies de acolo.\n\n Modelul se descarcă doar după acordul tău; se trimite doar cererea pentru fișier.\n\n Cloudul îl activezi tu, cu propria cheie pentru serviciul ales. Datele personale sunt mascate pe dispozitiv înainte de trimitere. Ce face acel serviciu cu textul mascat ține de propria sa politică.\n\n Gloxi nu trimite statistici de utilizare, cu excepția versiunilor de test (înainte de 1.0), dacă ești de acord: timpi, funcții și erori, niciodată conversațiile (/stats). Părerile și rapoartele de erori pleacă tot numai cu acordul tău.\n\n Vilna OS descarcă actualizările de pe serverele openSUSE și oglinzile lor, iar aplicațiile din magazinele pe care le folosiți, cum ar fi Flathub; se aplică propriile lor politici de confidențialitate."
     },
     {
       "heading": "Gândește pe calculatorul tău",
@@ -3562,7 +3562,7 @@
       "heading": "Gloxi і Vilna OS",
       "lang": "uk",
       "path": "site/src/i18n/uk.json",
-      "text": "За замовчуванням Gloxi працює з моделлю на вашому комп'ютері, і розмови його не покидають.\n\n Модель завантажується лише після вашої згоди; при цьому передається тільки запит на файл.\n\n Хмару ви вмикаєте самі, власним ключем до обраного вами сервісу. Перед відправкою особисті дані маскуються на пристрої. Що сервіс робить із замаскованим текстом, визначає його власна політика.\n\n Gloxi не надсилає статистики використання. Відгуки й звіти про збої покидають ваш комп'ютер лише з вашої згоди, як описано вище.\n\n Vilna OS завантажує оновлення з серверів openSUSE та їхніх дзеркал, а програми — з крамниць, якими ви користуєтеся, наприклад Flathub; на них діють їхні власні політики приватності."
+      "text": "За замовчуванням Gloxi працює з моделлю на вашому комп'ютері, і розмови його не покидають.\n\n Модель завантажується лише після вашої згоди; при цьому передається тільки запит на файл.\n\n Хмару ви вмикаєте самі, власним ключем до обраного вами сервісу. Перед відправкою особисті дані маскуються на пристрої. Що сервіс робить із замаскованим текстом, визначає його власна політика.\n\n Gloxi не надсилає статистики користування, крім тестових збірок (до 1.0) за вашою згодою: час, функції й помилки, ніколи не розмови (/stats). Відгуки та звіти про збої теж лише з вашої згоди.\n\n Vilna OS завантажує оновлення з серверів openSUSE та їхніх дзеркал, а програми — з крамниць, якими ви користуєтеся, наприклад Flathub; на них діють їхні власні політики приватності."
     },
     {
       "heading": "Sandro",

@@ -19,3 +19,27 @@
 ; left out, instead of failing the whole transaction.
 (optional sandro_tools_connect
     (allow init_t unconfined_service_t (unix_stream_socket (connectto))))
+
+; ---------------------------------------------------------------------------
+; The session agent has no domain of its own (ADR 0038, #598, #818).
+;
+; A first version moved /usr/bin/sandro-agent into sandro_agent_t and gave
+; the type the attribute unconfined_domain_type, taking that for "as free as
+; the person's session". In openSUSE policy the attribute grants almost
+; nothing: the rights of unconfined_t come from other attributes. The domain
+; could not even execute python3, so the agent crashed every 3 seconds, no
+; confirmation window appeared and every action of level R1 and above was
+; refused (Build21.5). Until then the agent runs in the person's session
+; domain, as any program of theirs does, and sandrod tells it by control group
+; and command line (REQUIRE_AGENT_LABEL is off in system.rs).
+;
+; The domain comes back only together with the rules it needs, written from
+; the AVC messages of a real session and checked on a booted image
+; (image/tests/gate-guest.sh starts the agent as a session does).
+
+; /run/sandro-agents gets no label of its own yet. A first version labelled it
+; sandro_agents_run_t; systemd (init_t) then could not create the directory
+; that sandrod.service asks for with RuntimeDirectory= ("Failed to set up
+; special execution directory in /run: Permission denied", KLX, 21.12.2026),
+; because no rule let init_t manage the new type. The label comes back together
+; with the rules, written from AVC messages of a real session.

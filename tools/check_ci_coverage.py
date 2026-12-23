@@ -70,6 +70,74 @@ UNKNOWN = "?"  # a working directory we cannot work out (a variable, a matrix va
 # is not a check when its name does not start with check_ or test_; if it is
 # really a check, rename it and call it from ci.yml instead of listing it here.
 NOT_A_CHECK: dict[str, str] = {
+    "tools/bidi_sources.py": (
+        "a report on invisible and direction characters; "
+        "its tests run in ci.yml"
+    ),
+    "tools/disk_space_report.py": (
+        "a report on disk space, run by hand; "
+        "its tests run in ci.yml"
+    ),
+    "tools/flatpak_permission_diff.py": (
+        "compares the permissions of two Flatpak builds, run by hand; "
+        "its tests run in ci.yml"
+    ),
+    "tools/glossary_check.py": (
+        "a report on terms in translations; "
+        "its tests run in ci.yml"
+    ),
+    "tools/net_diagnose.py": (
+        "a network diagnosis, run by hand; "
+        "its tests run in ci.yml"
+    ),
+    "tools/po_ui_length.py": (
+        "a report on long interface strings; "
+        "its tests run in ci.yml"
+    ),
+    "tools/recipe_coverage.py": (
+        "a report on the phrases the recipes match; "
+        "its tests run in ci.yml"
+    ),
+    "tools/unit_hardening.py": (
+        "a report on systemd unit hardening; "
+        "its tests run in ci.yml"
+    ),
+    "tools/writing_check.py": (
+        "a bench of writing answers, off without its flag; "
+        "its tests run in ci.yml"
+    ),
+    "tools/freelance_smoke.py": (
+        "run by hand with a local model (llama-server); "
+        "the recipes are tested in gloxi/tests/test_freelance.py"
+    ),
+    "tools/everyday_coverage.py": (
+        "a report over everyday requests, run by hand; "
+        "its tests run in ci.yml"
+    ),
+    "tools/help_parity.py": (
+        "a report on the Vilna help documents, off without its flag; "
+        "its tests run in ci.yml"
+    ),
+    "tools/i18n_coverage.py": (
+        "a translation coverage report, run by hand; "
+        "its tests run in ci.yml"
+    ),
+    "tools/llm_timing_report.py": (
+        "a report over llama-server logs, run by hand; "
+        "its tests run in ci.yml"
+    ),
+    "tools/bench_compare.py": (
+        "compares two bench result files, run by hand; "
+        "its tests run in ci.yml"
+    ),
+    "tools/tester_selfcheck.py": (
+        "an interactive checklist for alpha testers; "
+        "its tests run in ci.yml"
+    ),
+    "tools/dualboot_report.py": (
+        "a report over one computer's boot tools output; "
+        "its tests run in ci.yml"
+    ),
     "gloxi/tools/check_calibration.py": (
         "a bench tool, not a check: it counts false failures and false passes of the bench "
         "checks on made-up good and bad answers, run by hand after a change of the bench "
@@ -171,9 +239,6 @@ NOT_A_CHECK: dict[str, str] = {
     ),
     "tools/windows_disk_inventory.py": (
         "it reads a mounted Windows disk, which a CI runner does not have; tools/test_windows_disk_inventory.py tests it in ci.yml"
-    ),
-    "tools/honest_claims.py": (
-        "it reads the texts of the repository against claim rules and is off unless VILNA_HONEST_CLAIMS=1; ci.yml runs it with --check-baseline against tools/honest_claims_baseline.json, so only new findings fail; tools/test_honest_claims.py tests it in ci.yml"
     ),
     "tools/snapshot_policy.py": (
         "it checks snapper config files and a listing a person supplies; tools/test_snapshot_policy.py tests it in ci.yml"

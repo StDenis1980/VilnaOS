@@ -216,6 +216,12 @@ for manifest in catalogue/*.toml; do
   rs/target/release/sandrod ext-unit "$manifest" > %{buildroot}%{_unitdir}/"$program"@.service
 done
 %pyproject_install
+# The session agent runs isolated: python -I ignores PYTHON* and the user site (sandrod refuses
+# a command line without -I, system.rs cmdline_is_agent). The shebang, not the
+# unit, so the file itself is the entry point of Sandro's SELinux domain.
+sed -i '1s|^#!.*|#!%{_bindir}/python3 -I|' %{buildroot}%{_bindir}/sandro-agent
+# The build fails, not the person's session, if the line did not take.
+head -n 1 %{buildroot}%{_bindir}/sandro-agent | grep -qx '#!%{_bindir}/python3 -I'
 %python_expand %fdupes %{buildroot}%{$python_sitelib}
 
 %check
@@ -240,6 +246,26 @@ cargo test --manifest-path rs/Cargo.toml --release --offline --locked
 # (OBS sandro build 66.1); `semodule -l | grep sandro` shows whether it loaded.
 %{_sbindir}/semodule -X 200 -i %{_datadir}/selinux/packages/sandro/sandro.cil || \
   echo "sandro-selinux: semodule could not load the module sandro" >&2
+
+%posttrans selinux
+# An earlier module labelled /usr/bin/sandro-agent sandro_agent_exec_t, the way
+# into a domain that could not run python3 (VilnaOS #818). Give the file its
+# normal label back. After the whole transaction, so the file is there whatever
+# the order of sandro-agent and this package. In a transactional-update
+# snapshot SELinux is not active and restorecon does nothing (KLX 21.12.2026),
+# so the old label is also replaced on the file directly. Not fatal.
+if [ -x %{_sbindir}/restorecon ]; then
+  %{_sbindir}/restorecon -F %{_bindir}/sandro-agent 2>/dev/null || :
+fi
+python3 - <<'PY' || :
+import os
+path = "/usr/bin/sandro-agent"
+try:
+    old = b":sandro_agent_exec_t:" in os.getxattr(path, "security.selinux")
+    old and os.setxattr(path, "security.selinux", b"system_u:object_r:bin_t:s0\0")
+except OSError:
+    pass
+PY
 
 %postun selinux
 if [ $1 -eq 0 ]; then

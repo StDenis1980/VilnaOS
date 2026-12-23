@@ -31,15 +31,20 @@ environment variables. The config file lives at
     news = false                 # offer mcp/news (D132); off until measured
     open_meteo_credit = false    # show Open-Meteo (CC BY 4.0) on weather cards (D129); off
     compact = false              # shorter descriptions of program functions (gloxi.compact, D115)
-    own = false                  # calculate, date_math and recipe hints; off until measured
+    own = true                   # calculate, date_math and recipe hints (measured 18-20.12.2026)
     hardware = false             # offer mcp/hardware (hardware and network); off until measured
     reminders = false            # offer mcp/reminders (remind me at a time); off until measured
+    usage_log = true             # times and functions per message, no text (gloxi usage);
+                                 # on in test builds (before 1.0), local only
     action_log = false           # "what did you do" and "undo that" from Gloxi's own list; off
     morning_digest = false       # "what is on today": events, backups, health; off until measured
+    schedule = false             # "every morning at 8 the digest", told daily; off
     why_flow = false             # "why does it not work": services, health, backups; off
+    scam_check = false           # "is this a scam?" about a pasted message; off
     recipes = true               # fixed steps: calendar, mail, reminders, volume, ...; off = false
+    freelance = false            # recipes for freelancers: letters, receipts, contracts, archive
     speedtest = false            # offer mcp/speedtest (speed of the internet, with consent); off
-    weather = false              # offer mcp/weather (D124); off until measured
+    weather = true               # offer mcp/weather (D124); off = false
 
     [chat]
     help = "inline"              # inline | off: Vilna help with questions about Vilna
@@ -50,22 +55,22 @@ environment variables. The config file lives at
     web_answer = false           # check a web-search answer (D142); off until measured
 
     [memory]
-    enabled = false              # remember what the person asks to; sealed, see "gloxi memory"
+    enabled = true               # remember what the person asks to; sealed, see "gloxi memory"
     share_with_cloud = false     # also give the facts to a cloud model (through the gateway)
 
     [translate]
     engine = "model"             # model | madlad: the translation model, if it was downloaded
 
     [network]
-    live_data = "never"          # never | ask: live data from the internet (D145)
-                                 # never (default): do not offer live-data tools; ask is off
-                                 # until set. env: GLOXI_NETWORK_LIVE
+    live_data = "ask"            # never | ask: live data from the internet (D145)
+                                 # ask (default): offer them, ask before the first use;
+                                 # never: do not offer them. env: GLOXI_NETWORK_LIVE
 
     [language]
     langid = true                # gloxi.langid tells the person's language (D110); false: old guess
 
     [network]
-    session_permission = false   # once-per-session grant for live data (D144); off: unused
+    session_permission = true    # in "ask": ask once per session before it goes out (D144)
     [apps]                       # Gloxi for other programs: code editors (ADR 0016)
     enabled = false              # serve the local model to programs with their own key
     port = 8866                  # on 127.0.0.1 only; not 8080 (llama-server), 11434, 1234
@@ -86,6 +91,8 @@ from dataclasses import dataclass, field
 from gettext import gettext as _
 from pathlib import Path
 from urllib.parse import urlsplit
+
+from gloxi import usage_log
 
 DEFAULT_LOCAL_URL = "http://127.0.0.1:8080/v1"
 # Gloxi for other programs (gloxi.endpoint). Not llama-server's 8080, Ollama's
@@ -120,8 +127,12 @@ def _slot(value: object) -> int | None:
 
 def _penalty(value: object) -> float | None:
     """A llama-server repeat penalty: 1 or less sends none (the server's default, off)."""
+    if isinstance(value, bool):
+        raise ConfigError(
+            _("repeat_penalty must be between 1 and 2, got {value}").format(value=repr(value))
+        )
     penalty = _number(value, "repeat_penalty")
-    if penalty != penalty or penalty > 2:  # NaN, or so high that answers stop making sense
+    if not math.isfinite(penalty) or penalty > 2:  # NaN, +/-inf, or too high
         raise ConfigError(
             _("repeat_penalty must be between 1 and 2, got {value}").format(value=repr(value))
         )
@@ -182,15 +193,15 @@ class Settings:
     # (PR #278); stems: the earlier built-in score, kept as a fallback.
     tools_picker: str = "bm25"
     # calculate, date_math and recipe hints (D121); off until measured.
-    tools_own: bool = False
+    tools_own: bool = True
     # Both on, measured with the model (5.12 and 7.12): see gloxi.chat.extras.
     chat_help: str = "inline"
     chat_language_hint: str = "inline"
     # A "no" in Sandro's window holds for a few messages (gloxi.refusals, D116); off until measured.
     chat_remember_refusals: bool = False
     chat_live_data: str = "honest"
-    # never (default): the new ask-once path stays off; ask: once per session.
-    network_live_data: str = "never"
+    # ask (default): once per session, before the first use; never: not offered.
+    network_live_data: str = "ask"
     # Check a web-search answer (gloxi.web_answer). Off until measured;
     # GLOXI_CHAT_WEB_ANSWER overrides.
     chat_web_answer: bool = False
@@ -208,7 +219,7 @@ class Settings:
     # Start the bundled llama-server (engine.py) when nothing answers at local.url.
     start_server: bool = True
     # Once-per-session grant for weather, news and web search (D144); off: unused.
-    network_session_permission: bool = False
+    network_session_permission: bool = True
     # gloxi.langid instead of the three older guesses (D110); on since 7.12.
     langid: bool = True
     # Shorter descriptions of program functions for the model (D115); off until measured.
@@ -216,7 +227,7 @@ class Settings:
     # Which engine text.translate uses (gloxi.translate_madlad); the chat model by default.
     translate_engine: str = "model"
     # Offer org.vilna.mcp.weather (D124). Off until measured; GLOXI_WEATHER overrides.
-    tools_weather: bool = False
+    tools_weather: bool = True
     # Offer org.vilna.mcp.hardware. Off until measured; GLOXI_HARDWARE overrides.
     tools_hardware: bool = False
     # Offer org.vilna.mcp.reminders. Off until measured; GLOXI_REMINDERS overrides.
@@ -225,15 +236,23 @@ class Settings:
     tools_speedtest: bool = False
     # A morning digest from calendar, backup and health (gloxi.morning_digest). Off until measured.
     tools_morning_digest: bool = False
+    # A daily morning digest at a time the person asked for (gloxi.schedule). Off until measured.
+    tools_schedule: bool = False
     # "Why does it not work" from failed services, health, backups (gloxi.why_flow). Off by default.
     tools_why_flow: bool = False
-    # [memory] (ADR 0040): remember what the person asks to; off by default.
-    memory_enabled: bool = False
+    # "Is this a scam?" about a pasted message, by fixed rules (gloxi.scam_check). Off by default.
+    tools_scam_check: bool = False
+    # [memory] (ADR 0040): remember what the person asks to; on by default.
+    memory_enabled: bool = True
     memory_share_with_cloud: bool = False
     # Frequent requests as fixed steps (gloxi.recipes, gloxi.secretary). On since 0.3.
     tools_recipes: bool = True
+    # Recipes for freelancers (gloxi.freelance, issue #783). Off until measured.
+    tools_freelance: bool = False
     # Gloxi's own list of changes: "what did you do", "undo" (gloxi.actionlog). Off until measured.
     tools_action_log: bool = False
+    # How each message went, no text (gloxi.usage_log): on in test builds, off from 1.0.
+    tools_usage_log: bool = usage_log.TEST_BUILD
     # Gloxi for other programs (gloxi.endpoint, ADR 0016): off until the person turns it on.
     apps_enabled: bool = False
     apps_port: int = DEFAULT_APPS_PORT
@@ -271,7 +290,6 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
     chat = _table(data, "chat", path)
     network = _table(data, "network", path)
     language = _table(data, "language", path)
-    network = _table(data, "network", path)
     translate = _table(data, "translate", path)
     memory = _table(data, "memory", path)
     weather = _table(data, "weather", path)
@@ -338,12 +356,17 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
         _get(env, "GLOXI_CHAT_CONTEXT_BUDGET", chat, "context_budget", False)
     )
     network_live_data = _choice(
-        _get(env, "GLOXI_NETWORK_LIVE", network, "live_data", "never"),
+        _get(env, "GLOXI_NETWORK_LIVE", network, "live_data", "ask"),
         NETWORK_LIVE_DATA_MODES,
         "live_data",
         section="network",
     )
-    system_prompt = _text(data.get("system_prompt") or DEFAULT_SYSTEM_PROMPT, "system_prompt")
+    raw_prompt = data.get("system_prompt")
+    system_prompt = (
+        DEFAULT_SYSTEM_PROMPT
+        if raw_prompt is None or raw_prompt == ""
+        else _text(raw_prompt, "system_prompt")
+    )
     return Settings(
         tools_news=_flag(_get(env, "GLOXI_NEWS", tools, "news", False)),
         open_meteo_credit=_flag(
@@ -365,10 +388,10 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
                 "GLOXI_NETWORK_SESSION_PERMISSION",
                 network,
                 "session_permission",
-                False,
+                True,
             )
         ),
-        tools_own=_flag(_get(env, "GLOXI_TOOLS_OWN", tools, "own", False)),
+        tools_own=_flag(_get(env, "GLOXI_TOOLS_OWN", tools, "own", True)),
         chat_help=chat_help,
         chat_language_hint=chat_hint,
         chat_remember_refusals=_flag(
@@ -386,19 +409,25 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
             TRANSLATE_ENGINES,
             "engine",
         ),
-        tools_weather=_flag(_get(env, "GLOXI_WEATHER", tools, "weather", False)),
+        tools_weather=_flag(_get(env, "GLOXI_WEATHER", tools, "weather", True)),
         tools_hardware=_flag(_get(env, "GLOXI_HARDWARE", tools, "hardware", False)),
         tools_reminders=_flag(_get(env, "GLOXI_REMINDERS", tools, "reminders", False)),
         tools_morning_digest=_flag(
             _get(env, "GLOXI_MORNING_DIGEST", tools, "morning_digest", False)
         ),
+        tools_schedule=_flag(_get(env, "GLOXI_SCHEDULE", tools, "schedule", False)),
         tools_why_flow=_flag(_get(env, "GLOXI_WHY_FLOW", tools, "why_flow", False)),
-        memory_enabled=_flag(_get(env, "GLOXI_MEMORY", memory, "enabled", False)),
+        tools_scam_check=_flag(_get(env, "GLOXI_SCAM_CHECK", tools, "scam_check", False)),
+        memory_enabled=_flag(_get(env, "GLOXI_MEMORY", memory, "enabled", True)),
         memory_share_with_cloud=_flag(
             _get(env, "GLOXI_MEMORY_CLOUD", memory, "share_with_cloud", False)
         ),
         tools_recipes=_flag(_get(env, "GLOXI_RECIPES", tools, "recipes", True)),
+        tools_freelance=_flag(_get(env, "GLOXI_FREELANCE", tools, "freelance", False)),
         tools_action_log=_flag(_get(env, "GLOXI_ACTION_LOG", tools, "action_log", False)),
+        tools_usage_log=_flag(
+            _get(env, "GLOXI_USAGE_LOG", tools, "usage_log", usage_log.TEST_BUILD)
+        ),
         tools_speedtest=_flag(_get(env, "GLOXI_SPEEDTEST", tools, "speedtest", False)),
         apps_enabled=_flag(_get(env, "GLOXI_APPS", apps, "enabled", False)),
         apps_port=_port(_get(env, "GLOXI_APPS_PORT", apps, "port", DEFAULT_APPS_PORT)),
@@ -407,11 +436,16 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
 
 
 def _port(raw) -> int:
-    try:
-        port = int(raw)
-    except (TypeError, ValueError):
+    if isinstance(raw, bool) or (
+        isinstance(raw, float) and (not math.isfinite(raw) or raw != int(raw))
+    ):
         port = 0
-    if isinstance(raw, bool) or not 1024 <= port <= 65535:
+    else:
+        try:
+            port = int(raw)
+        except (TypeError, ValueError, OverflowError):
+            port = 0
+    if not 1024 <= port <= 65535:
         raise ConfigError(
             _("[apps] port must be a number from 1024 to 65535, got {value}").format(
                 value=repr(raw)
@@ -425,6 +459,9 @@ def _fim_url(raw) -> str:
     if raw in ("", None):
         return ""
     url = _url(raw, "[apps] fim_url")
+    problem = address_problem(url, cloud=False)
+    if problem:
+        raise ConfigError(_("[apps] fim_url {problem}").format(problem=problem))
     if urlsplit(url).hostname not in ("127.0.0.1", "localhost", "::1"):
         raise ConfigError(_("[apps] fim_url must be a server on this computer"))
     return url.rstrip("/")
@@ -524,7 +561,7 @@ def _seconds(raw) -> float:
 
 def _characters(raw) -> int:
     value = _number(raw, "long_message_chars") if not isinstance(raw, bool) else math.nan
-    if not 1 <= value <= MAX_CHARS:  # -1 or 0 would send every message to the cloud
+    if not 1 <= value <= MAX_CHARS or value != int(value):  # must be a whole number >= 1
         raise ConfigError(
             _("long_message_chars must be between 1 and {max}, got {value}").format(
                 max=MAX_CHARS, value=repr(raw)

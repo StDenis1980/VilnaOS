@@ -30,6 +30,14 @@ pub fn entries(output: impl Read) -> Vec<Map<String, Value>> {
             Ok(0) | Err(_) => break,
             Ok(_) => {}
         }
+        // A line over the limit is dropped whole: its tail is not a line of
+        // its own and must not be read as an entry.
+        if line.len() as u64 == MAX_LINE && !line.ends_with(b"\n") {
+            if reader.skip_until(b'\n').is_err() {
+                break;
+            }
+            continue;
+        }
         if let Ok(Value::Object(entry)) = serde_json::from_str(&String::from_utf8_lossy(&line)) {
             out.push(entry);
         }
@@ -59,6 +67,73 @@ pub fn new_crashes(cursor_file: &Path) -> Result<Vec<Map<String, Value>>, String
     let found = child.stdout.take().map(entries).unwrap_or_default();
     let _ = child.wait();
     Ok(found)
+}
+
+/// The "unit failed with a result" entries written since the last call
+/// (`cursor_file` of its own). Written by the service manager, so only
+/// entries of `_COMM=systemd` count.
+pub fn new_unit_failures(cursor_file: &Path) -> Result<Vec<Map<String, Value>>, String> {
+    let mut cmd = Command::new("journalctl");
+    cmd.args(["--output=json", "--no-pager", "--quiet"])
+        .arg(format!("--cursor-file={}", cursor_file.display()))
+        .arg(format!(
+            "MESSAGE_ID={}",
+            crate::unitfail::UNIT_FAILURE_RESULT_ID
+        ))
+        .arg("_COMM=systemd");
+    if !cursor_file.exists() {
+        cmd.arg("--since=-1d");
+    }
+    let mut child = cmd
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .map_err(|e| format!("journalctl did not start: {e}"))?;
+    let found = child.stdout.take().map(entries).unwrap_or_default();
+    let _ = child.wait();
+    Ok(found)
+}
+
+/// Run `journalctl` with `matches` since the cursor in `cursor_file`.
+fn read_since(cursor_file: &Path, matches: &[&str]) -> Result<Vec<Map<String, Value>>, String> {
+    let mut cmd = Command::new("journalctl");
+    cmd.args(["--output=json", "--no-pager", "--quiet"])
+        .arg(format!("--cursor-file={}", cursor_file.display()))
+        .args(matches);
+    if !cursor_file.exists() {
+        cmd.arg("--since=-1d");
+    }
+    let mut child = cmd
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .map_err(|e| format!("journalctl did not start: {e}"))?;
+    let found = child.stdout.take().map(entries).unwrap_or_default();
+    let _ = child.wait();
+    Ok(found)
+}
+
+/// Out-of-memory kills since the last call: the kernel's OOM killer lines
+/// (`kernel.cursor`) and `systemd-oomd` entries (`oomd.cursor`) in `state`.
+pub fn new_oom_kills(state: &Path) -> Vec<Map<String, Value>> {
+    let mut out = Vec::new();
+    let oomd = format!("MESSAGE_ID={}", crate::oom::OOMD_KILL_ID);
+    let sources: [(&str, Vec<&str>); 2] = [
+        ("oomd.cursor", vec![oomd.as_str(), "_COMM=systemd-oomd"]),
+        (
+            "kernel.cursor",
+            vec!["_TRANSPORT=kernel", "--grep=Out of memory: Killed process"],
+        ),
+    ];
+    for (cursor, matches) in sources {
+        match read_since(&state.join(cursor), &matches) {
+            Ok(mut found) => out.append(&mut found),
+            Err(e) => eprintln!("vilna-reportd: {e}"),
+        }
+    }
+    out
 }
 
 #[cfg(test)]

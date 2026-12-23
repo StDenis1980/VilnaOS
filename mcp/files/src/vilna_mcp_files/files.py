@@ -25,11 +25,13 @@ import shutil
 import stat
 import time
 from collections.abc import Iterable
+from datetime import date
 from pathlib import Path
 
 from vilna_mcp_files import tidy
 
 MAX_READ_BYTES = 1024 * 1024
+MAX_DOCUMENT_CHARS = 60_000
 MAX_WRITE_BYTES = 10 * 1024 * 1024
 MAX_LIST = 1000
 MAX_SEARCH_RESULTS = 200
@@ -116,16 +118,19 @@ class Files:
             raise FilesError(f"{path} is inside a snapshot folder")
         # The undo copies are this server's own: a changed meta.json would
         # make restore write anywhere.
-        backups = Path(os.path.realpath(self.backup_dir))
-        if real == backups or real.is_relative_to(backups):
+        if self._in_backups(real):
             raise FilesError(f"{path} is inside the undo copies of this tool")
         return real
 
     def _inside_roots(self, real: Path) -> bool:
         return any(real == r or real.is_relative_to(r) for r in self.roots)
 
+    def _in_backups(self, real: Path) -> bool:
+        backups = Path(os.path.realpath(self.backup_dir))
+        return real == backups or real.is_relative_to(backups)
+
     def _open_dir(self, folder: Path) -> int:
-        """A descriptor for ``folder``, checked to be inside the roots *after* opening.
+        """A descriptor for ``folder``, checked to be allowed *after* opening.
 
         Names are looked up again on every use; between the check in
         :meth:`resolve` and the use, another program could swap a folder
@@ -136,9 +141,32 @@ class Files:
             fd = os.open(folder, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
         except OSError as e:
             raise FilesError(f"cannot open the folder {folder}: {e.strerror}") from None
-        if not self._inside_roots(_fd_path(fd)):
+        real = _fd_path(fd)
+        if not self._inside_roots(real) or SNAPSHOTS in real.parts or self._in_backups(real):
             os.close(fd)
             raise FilesError(f"{folder} moved outside the allowed folders")
+        return fd
+
+    def _ensure_dir(self, folder: Path) -> int:
+        """Like :meth:`_open_dir`, making the folders that are missing on the way."""
+        missing: list[str] = []
+        current = folder
+        while not os.path.lexists(current):
+            missing.append(current.name)
+            current = current.parent
+        fd = self._open_dir(current)
+        try:
+            for name in reversed(missing):
+                with contextlib.suppress(FileExistsError):
+                    os.mkdir(name, dir_fd=fd)
+                child = os.open(
+                    name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=fd
+                )
+                os.close(fd)
+                fd = child
+        except OSError as e:
+            os.close(fd)
+            raise FilesError(f"cannot make the folder {folder}: {e.strerror}") from None
         return fd
 
     def _open_file(self, f: Path) -> int:
@@ -177,24 +205,45 @@ class Files:
         if not folder.is_dir():
             raise FilesError(f"{path} is not a folder")
         entries = []
-        for i, entry in enumerate(sorted(folder.iterdir(), key=lambda p: p.name)):
-            if i >= MAX_LIST:
-                break
-            try:
-                st = entry.lstat()
-            except OSError:
-                continue
-            kind = "folder" if entry.is_dir() and not entry.is_symlink() else "file"
-            entries.append({"name": entry.name, "type": kind, "size": st.st_size})
+        dir_fd = self._open_dir(folder)
+        try:
+            with os.scandir(dir_fd) as it:
+                found = sorted(it, key=lambda e: e.name)
+            for entry in found[:MAX_LIST]:
+                try:
+                    st = entry.stat(follow_symlinks=False)
+                except OSError:
+                    continue
+                kind = "folder" if stat.S_ISDIR(st.st_mode) else "file"
+                entries.append(
+                    {
+                        "name": entry.name,
+                        "type": kind,
+                        "size": st.st_size,
+                        "modified": _day_of(st.st_mtime),
+                    }
+                )
+        finally:
+            os.close(dir_fd)
         return {"path": str(folder), "entries": entries, "truncated": len(entries) >= MAX_LIST}
 
     def read(self, path: str) -> dict:
+        from vilna_mcp_files import extract  # imports this module's error
+
         f = self.resolve(path, read_file=True)
         if not f.is_file():
             raise FilesError(f"{path} is not a file")
         opened = self._open_read_file(f) if f in self.read_files else self._open_file(f)
         with os.fdopen(opened, "rb") as handle:
-            data = handle.read(MAX_READ_BYTES + 1)  # never the whole of a huge file
+            head = handle.read(16)
+            what = extract.kind(head, f.name)
+            limit = MAX_READ_BYTES if what is None else extract.MAX_DOCUMENT_BYTES
+            data = head + handle.read(limit + 1 - len(head))  # never the whole of a huge file
+        if what is not None:
+            try:
+                return {"path": str(f), **extract.extract(data, what)}
+            except extract.ExtractError as exc:
+                raise FilesError(f"{path}: {exc}") from None
         truncated = len(data) > MAX_READ_BYTES
         try:
             # A cut can fall inside a letter: the decoder keeps such a tail back.
@@ -204,6 +253,37 @@ class Files:
         except UnicodeDecodeError:
             raise FilesError(f"{path} is not a UTF-8 text file") from None
         return {"path": str(f), "text": text, "truncated": truncated}
+
+    def read_document(self, path: str) -> dict:
+        """The plain text of a document: .txt, .md, .csv, OpenDocument or .docx."""
+        from vilna_mcp_files import content_search, extract
+
+        f = self.resolve(path, read_file=True)
+        if not f.is_file():
+            raise FilesError(f"{path} is not a file")
+        suffix = f.suffix.casefold()
+        if suffix not in content_search.SUPPORTED_SUFFIXES:
+            raise FilesError(f"{path}: only text, ODF and DOCX documents can be read")
+        opened = self._open_read_file(f) if f in self.read_files else self._open_file(f)
+        with os.fdopen(opened, "rb") as handle:
+            data = handle.read(content_search.MAX_FILE_BYTES + 1)
+        if len(data) > content_search.MAX_FILE_BYTES:
+            raise FilesError(f"{path} is too large")
+        if suffix in (".docx", ".odt"):
+            # The same reader as ``read``: a paragraph or a table row per line.
+            try:
+                found = extract.extract(data, suffix[1:], max_chars=MAX_DOCUMENT_CHARS)
+            except extract.ExtractError as exc:
+                raise FilesError(f"{path}: {exc}") from None
+            return {"path": str(f), "text": found["text"], "truncated": found["truncated"]}
+        text = content_search.document_text(data, suffix)
+        if text is None:
+            raise FilesError(f"{path} could not be read as a document")
+        return {
+            "path": str(f),
+            "text": text[:MAX_DOCUMENT_CHARS],
+            "truncated": len(text) > MAX_DOCUMENT_CHARS,
+        }
 
     def search_content(self, path: str, query: str) -> dict:
         """Ranked search of the text of documents under ``path`` (BM25, excerpts)."""
@@ -218,34 +298,30 @@ class Files:
         if not isinstance(query, str) or not query.strip():
             raise FilesError("query must be a non-empty string")
         needle = query.casefold()
-        matches = []
+        matches: list[dict] = []
         unreadable: list[OSError] = []
-        for dirpath, dirnames, filenames in os.walk(
-            folder, followlinks=False, onerror=unreadable.append
-        ):
-            dirnames[:] = sorted(d for d in dirnames if not d.startswith("."))
-            for name in sorted(filenames):
-                p = Path(dirpath) / name
-                hit = "name" if needle in name.casefold() else None
-                if hit is None:
-                    try:
-                        st = p.lstat()
-                        # Only regular files: a FIFO would block the server for ever.
-                        if stat.S_ISREG(st.st_mode) and st.st_size <= MAX_SEARCH_FILE_BYTES:
-                            with os.fdopen(self._open_file(p), "rb") as handle:
-                                text = handle.read(MAX_SEARCH_FILE_BYTES).decode(
-                                    "utf-8", errors="ignore"
-                                )
-                            if needle in text.casefold():
-                                hit = "text"
-                    except (OSError, FilesError):
-                        continue
-                elif p.is_symlink():
+        root_fd = self._open_dir(folder)
+        try:
+            # Walked through descriptors: a folder swapped for a link is not followed.
+            for dirpath, dirnames, filenames, dir_fd in os.fwalk(
+                ".", dir_fd=root_fd, onerror=unreadable.append
+            ):
+                here = _fd_path(dir_fd)
+                if not self._inside_roots(here) or self._in_backups(here):
+                    dirnames.clear()
                     continue
-                if hit:
-                    matches.append({"path": str(p), "match": hit})
-                    if len(matches) >= MAX_SEARCH_RESULTS:
-                        return {"matches": matches, "truncated": True}
+                dirnames[:] = sorted(
+                    d for d in dirnames if not d.startswith(".") and not self._in_backups(here / d)
+                )
+                for name in sorted(filenames):
+                    hit = _match(dir_fd, name, needle)
+                    if hit:
+                        path_found = folder / os.path.normpath(os.path.join(dirpath, name))
+                        matches.append({"path": str(path_found), "match": hit})
+                        if len(matches) >= MAX_SEARCH_RESULTS:
+                            return {"matches": matches, "truncated": True}
+        finally:
+            os.close(root_fd)
         out: dict = {"matches": matches, "truncated": False}
         if unreadable:
             # "Nothing found" must not hide "not allowed to look".
@@ -262,12 +338,17 @@ class Files:
         if not f.parent.is_dir():
             raise FilesError(f"folder {f.parent} does not exist")
         backup = self._backup(f)
-        self._write(f, data)
+        try:
+            self._write(f, data, new=True)
+        except FilesError:
+            # Nothing was created, so there is nothing to undo.
+            shutil.rmtree(self.backup_dir / backup, ignore_errors=True)
+            raise
         return {"path": str(f), "backup_id": backup}
 
     def write(self, path: str, text: str) -> dict:
         f = self.resolve(path)
-        self._own(path, f)
+        self._own(path)
         data = _encode(text)
         if not f.is_file():
             raise FilesError(f"{path} is not an existing file (use create)")
@@ -279,7 +360,7 @@ class Files:
 
     def delete(self, path: str) -> dict:
         f = self.resolve(path)
-        self._own(path, f)
+        self._own(path)
         if not f.is_file():
             raise FilesError(f"{path} is not a file (folders are not deleted)")
         if not os.access(f, os.W_OK):
@@ -481,8 +562,8 @@ class Files:
         pairs, seen = [], set()
         for s, d in zip(sources, destinations, strict=True):
             src, dst = self.resolve(s), self.resolve(d)
-            self._own(s, src)
-            self._own(d, dst)
+            self._own(s)
+            self._own(d)
             if src.parent != root:
                 raise FilesError(f"{s} is not directly in {folder}")
             if dst.parent.parent != root and dst.parent != root:
@@ -591,17 +672,27 @@ class Files:
             raise FilesError(f"backup {backup_id} belongs to another folder")
         try:
             done = [(self.resolve(a), self.resolve(b)) for a, b in meta["moves"]]
-            made = [m for m in meta["made"] if isinstance(m, str) and "/" not in m]
+            made = list(meta["made"])
+            if not all(
+                isinstance(m, str) and "/" not in m and m not in ("", ".", "..") for m in made
+            ):
+                raise ValueError("not names of folders")
         except (TypeError, ValueError, KeyError):
             raise FilesError(f"backup {backup_id} is damaged") from None
         restored, skipped = self._undo_moves(root, done, made)
         return {"path": str(root), "restored": restored, "skipped": skipped, "undone": backup_id}
 
-    @staticmethod
-    def _own(path: str, real: Path) -> None:
-        """A link is not changed through: the change would land on another file."""
-        if Path(os.path.normpath(path)) != real and Path(path).is_symlink():
-            raise FilesError(f"{path} is a link; change the file it points to by its own name")
+    def _own(self, path: str) -> None:
+        """A link is not changed through: the change would land on another file.
+
+        Every part of ``path`` that lies inside an allowed folder is looked at,
+        so a linked folder on the way counts too. Links above the allowed
+        folders (``/home`` on some systems) are not the person's files.
+        """
+        named = Path(path)
+        for part in (named, *named.parents):
+            if part.is_symlink() and self._inside_roots(Path(os.path.realpath(part.parent))):
+                raise FilesError(f"{path} is a link; change the file it points to by its own name")
 
     def restore(self, path: str, backup_id: str) -> dict:
         """Put ``path`` back the way it was before the change ``backup_id``.
@@ -626,7 +717,7 @@ class Files:
         ):
             raise FilesError(f"backup {backup_id} is damaged")
         target = self.resolve(meta["path"])
-        self._own(path, self.resolve(path))
+        self._own(path)
         if target != self.resolve(path):
             raise FilesError(f"backup {backup_id} belongs to another file")
         if target != Path(meta["path"]):
@@ -637,15 +728,22 @@ class Files:
         if meta["existed"]:
             if not target.parent.is_dir():
                 raise FilesError(f"folder {target.parent} no longer exists")
-            tmp = target.with_name(_temp_name())
+            dir_fd = self._open_dir(target.parent)
             try:
-                shutil.copy2(folder / "content", tmp)
-                os.replace(tmp, target)
+                _copy_into(folder / "content", dir_fd, target.name)
             except OSError as e:
-                tmp.unlink(missing_ok=True)
                 raise FilesError(f"cannot put {target} back: {e.strerror}") from None
-        elif target.exists():
-            target.unlink()
+            finally:
+                os.close(dir_fd)
+        elif target.parent.is_dir():
+            dir_fd = self._open_dir(target.parent)
+            try:
+                with contextlib.suppress(FileNotFoundError):
+                    os.unlink(target.name, dir_fd=dir_fd)
+            except OSError as e:
+                raise FilesError(f"cannot take {target} away: {e.strerror}") from None
+            finally:
+                os.close(dir_fd)
         return {"path": str(target), "restored": backup_id, "backup_id": undo}
 
     def restore_snapshot(self, pre: int, paths: list[str], post: int | None = None) -> dict:
@@ -698,34 +796,41 @@ class Files:
                 if t.exists() or t.is_symlink():
                     skip(t, "something else is there now")
                     continue
-                t.mkdir(parents=True)
-                shutil.copystat(src, t)
+                dir_fd = self._ensure_dir(t.parent)
+                try:
+                    os.mkdir(t.name, dir_fd=dir_fd)
+                    shutil.copystat(src, _pinned(dir_fd, t.name), follow_symlinks=False)
+                finally:
+                    os.close(dir_fd)
                 restored.append(str(t))
             elif src.is_file():
                 if t.is_dir() and not t.is_symlink():
                     skip(t, "a folder is there now")
                     continue
-                t.parent.mkdir(parents=True, exist_ok=True)
-                tmp = t.with_name(_temp_name())
+                dir_fd = self._ensure_dir(t.parent)
                 try:
-                    shutil.copy2(src, tmp)
-                    os.replace(tmp, t)
-                except BaseException:
-                    tmp.unlink(missing_ok=True)
-                    raise
+                    _copy_into(src, dir_fd, t.name)
+                finally:
+                    os.close(dir_fd)
                 restored.append(str(t))
         for t, src in reversed(todo):
             if src.exists() or src.is_symlink():
                 continue
-            if t.is_symlink() or t.is_file():
-                t.unlink()
-                restored.append(str(t))
-            elif t.is_dir():
-                try:
-                    t.rmdir()
+            if not (t.is_symlink() or t.exists()):
+                continue
+            dir_fd = self._open_dir(t.parent)
+            try:
+                if t.is_symlink() or t.is_file():
+                    os.unlink(t.name, dir_fd=dir_fd)
                     restored.append(str(t))
-                except OSError:
-                    skip(t, "the folder is not empty")
+                elif t.is_dir():
+                    try:
+                        os.rmdir(t.name, dir_fd=dir_fd)
+                        restored.append(str(t))
+                    except OSError:
+                        skip(t, "the folder is not empty")
+            finally:
+                os.close(dir_fd)
         return {"snapshot": pre, "restored": sorted(restored), "skipped": skipped}
 
     def _snapshot(self, number: int) -> Path:
@@ -754,7 +859,7 @@ class Files:
         (folder / "meta.json").write_text(json.dumps(meta), encoding="utf-8")
         return backup_id
 
-    def _write(self, f: Path, data: bytes) -> None:
+    def _write(self, f: Path, data: bytes, *, new: bool = False) -> None:
         dir_fd = self._open_dir(f.parent)
         # A short name of our own: ".<name>.<random>" is too long for a 250-byte name.
         tmp = _temp_name()
@@ -775,11 +880,16 @@ class Files:
                     os.chmod(tmp, stat.S_IMODE(mode), dir_fd=dir_fd)
                 except FileNotFoundError:
                     pass  # a new file stays private (0600), like the person's other notes
-                os.replace(tmp, f.name, src_dir_fd=dir_fd, dst_dir_fd=dir_fd)
+                if new:
+                    _place_new(tmp, f.name, data, dir_fd)
+                else:
+                    os.replace(tmp, f.name, src_dir_fd=dir_fd, dst_dir_fd=dir_fd)
             except BaseException:
                 with contextlib.suppress(OSError):
                     os.unlink(tmp, dir_fd=dir_fd)
                 raise
+        except FileExistsError:
+            raise FilesError(f"{f} already exists") from None
         except OSError as e:
             raise FilesError(f"cannot write {f}: {e.strerror}") from None
         finally:
@@ -800,6 +910,63 @@ def _encode(text: str) -> bytes:
 
 def _temp_name() -> str:
     return f".vilna-{secrets.token_hex(6)}.tmp"
+
+
+def _pinned(dir_fd: int, name: str) -> str:
+    """``name`` in the very folder that is open, whatever its path points to now."""
+    return f"/proc/self/fd/{dir_fd}/{name}"
+
+
+def _copy_into(source: Path, dir_fd: int, name: str) -> None:
+    """Put a copy of ``source`` at ``name`` in the open folder, all at once."""
+    tmp = _temp_name()
+    try:
+        shutil.copy2(source, _pinned(dir_fd, tmp))
+        os.replace(tmp, name, src_dir_fd=dir_fd, dst_dir_fd=dir_fd)
+    except BaseException:
+        with contextlib.suppress(OSError):
+            os.unlink(tmp, dir_fd=dir_fd)
+        raise
+
+
+def _place_new(tmp: str, name: str, data: bytes, dir_fd: int) -> None:
+    """Give ``tmp`` the name ``name`` unless something has it: never replaces."""
+    try:
+        os.link(tmp, name, src_dir_fd=dir_fd, dst_dir_fd=dir_fd, follow_symlinks=False)
+    except FileExistsError:
+        raise
+    except OSError:
+        # No hard links on this disk: create the file itself, exclusively.
+        fd = os.open(
+            name,
+            os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
+            0o600,
+            dir_fd=dir_fd,
+        )
+        with os.fdopen(fd, "wb") as out:
+            out.write(data)
+    os.unlink(tmp, dir_fd=dir_fd)
+
+
+def _match(dir_fd: int, name: str, needle: str) -> str | None:
+    """How the file ``name`` of an open folder matches: by name, by text or not."""
+    try:
+        st = os.lstat(name, dir_fd=dir_fd)
+        if needle in name.casefold():
+            return None if stat.S_ISLNK(st.st_mode) else "name"
+        # Only regular files: a FIFO would block the server for ever.
+        if not stat.S_ISREG(st.st_mode) or st.st_size > MAX_SEARCH_FILE_BYTES:
+            return None
+        fd = os.open(
+            name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC, dir_fd=dir_fd
+        )
+        with os.fdopen(fd, "rb") as handle:
+            if not stat.S_ISREG(os.fstat(handle.fileno()).st_mode):
+                return None
+            text = handle.read(MAX_SEARCH_FILE_BYTES).decode("utf-8", errors="ignore")
+    except OSError:
+        return None
+    return "text" if needle in text.casefold() else None
 
 
 _DELETED = " (deleted)"
@@ -834,3 +1001,11 @@ def _same(a: Path, b: Path) -> bool:
     if a.is_dir() or b.is_dir():
         return a.is_dir() and b.is_dir()
     return filecmp.cmp(a, b, shallow=False)
+
+
+def _day_of(seconds: float) -> str:
+    """The day a file was changed, or "" for a time no calendar holds."""
+    try:
+        return date.fromtimestamp(seconds).isoformat()
+    except (OverflowError, OSError, ValueError):
+        return ""

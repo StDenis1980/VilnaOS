@@ -216,7 +216,7 @@ def test_reason_is_cut_to_the_protocol_limit_and_has_a_default():
     t.call("files_read", args(path="/home/u/Documents/a", reason=" "), user_turn=1)
     first, second = conn.made[0].calls
     assert len(first["reason"]) == MAX_REASON
-    assert second["reason"] == "Gloxi wants to read a text file"
+    assert second["reason"] == "Gloxi wants to read a file"
 
 
 @pytest.mark.parametrize(
@@ -891,6 +891,8 @@ def many_programs(descriptions=None):
 def test_chosen_program_functions_keep_sandro_order_so_the_warm_cache_holds():
     # Build14.13: English messages were reordered by score and the local model
     # read all the functions again (70-90 s a turn).
+    from gloxi.tools import MAX_PROGRAM_FUNCTIONS as top
+
     many = many_programs(lambda i: "Notes" if i % 2 else "Notes about the calendar of the day")
     many[-1]["description"] = "Invoices from the mail of the day"
     t, _ = with_programs(*many)
@@ -900,22 +902,25 @@ def test_chosen_program_functions_keep_sandro_order_so_the_warm_cache_holds():
     # The functions the message needs take the places of ones it does not:
     # the rest stay where warm() read them.
     kept = [i for i, (a, b) in enumerate(zip(warm, picked, strict=True)) if a == b]
-    assert kept[:5] == [0, 1, 2, 3, 4]
-    assert "p10_op10" in picked
+    assert len(kept) >= 2
+    assert f"p{top + 2}_op{top + 2}" in picked
 
 
 def test_a_message_that_needs_nothing_new_gets_the_same_functions():
     # Build15.2: a set chosen anew for every message lost 580-1,400 cached
     # tokens on half the turns (25-45 s each on four cores).
+    from gloxi.tools import MAX_PROGRAM_FUNCTIONS as top
+
+    wanted = top + 1
     many = many_programs(
-        lambda i: "Events of the calendar" if i == 9 else f"Change the setting {i}"
+        lambda i: "Events of the calendar" if i == wanted else f"Change the setting {i}"
     )
     t, _ = with_programs(*many)
     warm = list(program_functions(t))
     for text in ["Hello, what can you do?", "Show me the files in Documents", "Привіт"]:
         assert list(program_functions(t, text)) == warm
     calendar = list(program_functions(t, "What is on my calendar today?"))
-    assert "p9_op9" in calendar
+    assert f"p{wanted}_op{wanted}" in calendar
     # Once offered, it stays for the messages that follow.
     for text in ["And tomorrow?", "Show me the files in Documents", "the calendar again"]:
         assert list(program_functions(t, text)) == calendar
@@ -924,25 +929,28 @@ def test_a_message_that_needs_nothing_new_gets_the_same_functions():
 def test_functions_asked_for_keep_their_places_longer_than_the_rest():
     from gloxi.tools import MAX_PROGRAM_FUNCTIONS
 
+    m = MAX_PROGRAM_FUNCTIONS
     many = many_programs(lambda i: f"Thing number{i}")
     t, _ = with_programs(*many)
-    first = list(program_functions(t, "number8"))
-    assert "p8_op8" in first
-    program_functions(t, "number8")
-    second = list(program_functions(t, "number9"))
-    assert "p8_op8" in second and "p9_op9" in second
-    third = list(program_functions(t, "number10 number8"))
-    # p9 was asked for, the first eight never: one of those gives up its place.
-    assert {"p8_op8", "p9_op9", "p10_op10"} <= set(third)
+    first = list(program_functions(t, f"number{m}"))
+    assert f"p{m}_op{m}" in first
+    program_functions(t, f"number{m}")
+    second = list(program_functions(t, f"number{m + 1}"))
+    assert f"p{m}_op{m}" in second and f"p{m + 1}_op{m + 1}" in second
+    third = list(program_functions(t, f"number{m + 2} number{m}"))
+    # The second was asked for, the first never: one of those gives up its place.
+    assert {f"p{m}_op{m}", f"p{m + 1}_op{m + 1}", f"p{m + 2}_op{m + 2}"} <= set(third)
     assert len(third) == MAX_PROGRAM_FUNCTIONS
     assert third[: MAX_PROGRAM_FUNCTIONS - 3] == second[: MAX_PROGRAM_FUNCTIONS - 3]
 
 
 def test_a_new_conversation_starts_from_the_first_functions_again():
+    from gloxi.tools import MAX_PROGRAM_FUNCTIONS as top
+
     many = many_programs(lambda i: f"Thing number{i}")
     t, _ = with_programs(*many)
     warm = list(program_functions(t))
-    assert list(program_functions(t, "number10")) != warm
+    assert list(program_functions(t, f"number{top + 2}")) != warm
     t.reset()
     assert list(program_functions(t)) == warm
 

@@ -69,7 +69,7 @@
   "privacy_gloxi_1": "În mod implicit, Gloxi folosește un model de pe calculatorul tău, iar conversațiile nu ies de acolo.",
   "privacy_gloxi_2": "Modelul se descarcă doar după acordul tău; se trimite doar cererea pentru fișier.",
   "privacy_gloxi_3": "Cloudul îl activezi tu, cu propria cheie pentru serviciul ales. Datele personale sunt mascate pe dispozitiv înainte de trimitere. Ce face acel serviciu cu textul mascat ține de propria sa politică.",
-  "privacy_gloxi_4": "Gloxi nu trimite statistici de utilizare. Părerile și rapoartele de erori părăsesc calculatorul dumneavoastră doar cu acordul dumneavoastră, așa cum este descris mai sus.",
+  "privacy_gloxi_4": "Gloxi nu trimite statistici de utilizare, cu excepția versiunilor de test (înainte de 1.0), dacă ești de acord: timpi, funcții și erori, niciodată conversațiile (/stats). Părerile și rapoartele de erori pleacă tot numai cu acordul tău.",
   "privacy_contact_h": "Contact",
   "privacy_contact_p": "Întrebări despre confidențialitate: {{contact}}. Vulnerabilități: în privat, vedeți <a href=\"{{security_url}}\">Securitate</a>.",
   "nf_title": "Pagina nu a fost găsită",

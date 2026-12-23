@@ -1,4 +1,36 @@
 -------------------------------------------------------------------
+Wed Dec 23 12:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 0.36
+- gdm-fingerprint-overlay: the login screen showed an empty name prompt
+  instead of the list of people, and a finger on the sensor logged nobody
+  in. With the fingerprint manager running on the login screen, the
+  reader being found sent a "soft" reset, which makes the dialog ask for a
+  name (REUSE_USERNAME) instead of showing the list; the extension then
+  waited for a list that was never loaded. The reset is now soft only on
+  the lock screen. If that reset is not found in the expected shape, the
+  whole file is left as GNOME made it (KLX, since 0.32, found 21.12)
+- The overlay file is written to a temporary file and renamed, so a start
+  that is cut short cannot leave half a script for the login screen
+
+-------------------------------------------------------------------
+Tue Dec 22 22:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 0.34
+- systemd-resolved does not use LLMNR (issue #769)
+- The default firewall zone lets mDNS in, so that Avahi still finds
+  printers and scanners now that firewalld is installed
+
+-------------------------------------------------------------------
+Tue Dec 22 18:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 0.33
+- Alt+Shift switches the keyboard layout, next to Super+Space
+- Shutdown and logout wait 15 s for a program that does not stop,
+  instead of 90 s (issue #776)
+- systemd-resolved leaves mDNS to Avahi (MulticastDNS=no)
+
+-------------------------------------------------------------------
 Mon Dec 14 22:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Version 0.32

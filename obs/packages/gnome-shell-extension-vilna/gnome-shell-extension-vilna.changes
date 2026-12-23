@@ -1,4 +1,27 @@
 -------------------------------------------------------------------
+Wed Dec 23 13:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.48: the wallpaper styles drawn after the mock-ups: the new «Big date»,
+  tomorrow's weather, and the glass, contour, thin clock and tiles styles.
+-------------------------------------------------------------------
+Wed Dec 23 12:40:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.47: the layout indicator stood at the left edge of the login screen
+  instead of under the password field. It was bound to the field with a
+  Clutter.BindConstraint, which took the field's place inside its own
+  container (0,0) there. The place of the field on the screen is now read
+  (transformed extents) and the indicator put under it, again 10 times a
+  second while it is bound, as the dialog moves. The extension also writes
+  to the journal, on the login screen, where the field and the indicator
+  are (KLX, 21.12).
+-------------------------------------------------------------------
+Thu Dec 17 09:40:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.45: a click anywhere in the bordered message field of the Gloxi side
+  panel, also on its padding beside the text, puts the typing cursor in the
+  field. Before, only a click on the entry's own box did, and the rest of
+  the field did nothing (no frame, nothing could be typed).
+-------------------------------------------------------------------
 Wed Dec 16 19:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.44: the journal lines of 0.43 (extension enabled, login screen pick)
@@ -31,6 +54,7 @@ Mon Dec 14 22:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github
   the line under the name wraps and the name column takes what is left.
   The button for the full monitor also finds GNOME System Monitor under its
   older name gnome-system-monitor.desktop.
+
 -------------------------------------------------------------------
 Sun Dec 13 21:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 

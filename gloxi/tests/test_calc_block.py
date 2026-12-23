@@ -44,18 +44,46 @@ def test_conversation_adds_the_block_after_a_model_that_gets_the_number_wrong():
     pytest.importorskip("sandro")
     from test_tools import tools
 
+    # Two calls in one answer: the model still words the answer, and is checked.
     server = ScriptedLlamaServer(
-        [("calculate", json.dumps({"expression": "48371 * 927"}))],
+        [
+            ("calculate", json.dumps({"expression": "48371 * 927"})),
+            ("calculate", json.dumps({"expression": "2 + 2"})),
+        ],
         "The product is 44839971.",
     )
     conv = make_conversation(server)
     conv.tools = tools(own=True)
-    text = ask(conv, "What is the product of 48371 and 927?")
+    text = ask(conv, "What is the product of 48371 and 927, and 2 and 2?")
     assert "The product is 44839971." in text
     assert "Computed by the program: 48371 * 927 = 44839917" in text
     assert "trust the computed one" in text
     # The stored answer is the same text, so the next turn sees the block too.
     assert conv.history[-1]["content"] == text
+
+
+def test_a_lone_calculate_is_answered_by_the_program_without_a_second_model_round():
+    pytest.importorskip("sandro")
+    from test_tools import tools
+
+    server = ScriptedLlamaServer(
+        [("calculate", json.dumps({"expression": "48371 * 927"}))],
+        "must not be asked again",
+    )
+    conv = make_conversation(server)
+    conv.tools = tools(own=True)
+    text = ask(conv, "What is the product of 48371 and 927?")
+    assert text == "Computed by the program: 48371 * 927 = 44839917"
+    assert len(server.requests) == 1  # only the round that chose the function
+    assert conv.history[-1]["content"] == text
+
+
+def test_direct_answer_is_one_line_and_only_for_one_computation():
+    from gloxi.calc_block import direct_answer
+
+    one = Computation("2 + 2", "4", "4")
+    assert direct_answer([one], "en") == "Computed by the program: 2 + 2 = 4"
+    assert direct_answer([one, one], "en") == "" and direct_answer([], "en") == ""
 
 
 def test_only_a_pure_sum_is_answered_without_the_model():
@@ -99,3 +127,36 @@ def test_conversation_answers_a_pure_sum_without_calling_the_model():
     # Without the own functions the message goes to the model as before.
     conv2 = make_conversation(ScriptedLlamaServer("ok"))
     assert ask(conv2, "48371 * 927") == "ok"
+
+
+def test_a_rounded_number_shows_the_computed_one_and_a_wrong_one_does_not():
+    comp = Computation("pmt(3.5%/12, 300, 200000)", "1001.24714051899", "1001.24714051899")
+    for fine in ("Payment 1001.25", "1 001,25 per month", "about 1001", "1001.2471"):
+        assert shows(fine, comp), fine
+    for wrong in ("Payment 1002.25", "1001.30", "1000"):
+        assert not shows(wrong, comp), wrong
+
+
+def test_the_status_line_is_shown_while_the_call_is_prepared_and_never_enters_the_answer():
+    pytest.importorskip("sandro")
+    from test_tools import tools
+
+    server = ScriptedLlamaServer([("calculate", json.dumps({"expression": "2 + 2"}))], "x")
+    conv = make_conversation(server)
+    conv.tools = tools(own=True)
+    seen: list[str | None] = []
+    conv.on_status = seen.append
+    text = ask(conv, "What is two plus two, in a sentence?")
+    assert seen[0] and "…" in seen[0]  # said first, before the function ran
+    assert seen[-1] is None  # and always cleared
+    assert seen[0] not in text and seen[0] not in conv.history[-1]["content"]
+
+
+def test_a_plain_answer_shows_no_status_line_but_still_clears_it():
+    from helpers import make_conversation as make
+
+    conv = make(ScriptedLlamaServer("hello"))
+    seen: list[str | None] = []
+    conv.on_status = seen.append
+    assert ask(conv, "hi") == "hello"
+    assert [s for s in seen if s is not None] == []

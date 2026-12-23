@@ -21,6 +21,7 @@ from gloxi import (  # noqa: E402
     ai_notice,
     crash,
     endpoint,
+    freelance,
     lang_hint,
     where,
 )
@@ -40,6 +41,7 @@ from gloxi.gui.cards import card_view, starter_prompts  # noqa: E402
 from gloxi.gui.chime import Chime  # noqa: E402
 from gloxi.gui.controller import ChatController, ModelSetup  # noqa: E402
 from gloxi.gui.input import MessageInput  # noqa: E402
+from gloxi.gui.model_banner import ModelBanner  # noqa: E402
 from gloxi.gui.panel import OwlState, OwlStates, PanelPrefs  # noqa: E402
 from gloxi.gui.quiet import person_is_busy  # noqa: E402
 from gloxi.gui.remote import RemoteController, ServiceError  # noqa: E402
@@ -60,8 +62,10 @@ from gloxi.sandro_local import (  # noqa: E402
     start_if_needed,
 )
 from gloxi.service import service_socket  # noqa: E402
+from gloxi.starters import with_material  # noqa: E402
 from gloxi.tidy_flow import KEPT_ACCESS_NOTE  # noqa: E402
 from gloxi.tools import file_tools, unexport_command  # noqa: E402
+from gloxi.usage_log import UsageLog  # noqa: E402
 from gloxi.voice import session as voice_session  # noqa: E402
 from gloxi.vpn_intro import DESKTOP_IDS, LAUNCHABLE, VpnIntro, vpn_intro  # noqa: E402
 
@@ -117,10 +121,18 @@ def _on_main_loop(job) -> None:
 
 
 def _idle(func):
-    """Run a view callback on the GTK main loop, whatever thread calls it."""
+    """Run a view callback on the GTK main loop, whatever thread calls it.
+
+    At once when it is called there already: ``start_answer`` is not deferred,
+    so a deferred piece would land in a later answer's bubble (the kept
+    conversation shown again was a column of «…»).
+    """
 
     def wrapper(self, *args):
-        GLib.idle_add(lambda: func(self, *args) and False)
+        if threading.current_thread() is threading.main_thread():
+            func(self, *args)
+        else:
+            GLib.idle_add(lambda: func(self, *args) and False)
 
     return wrapper
 
@@ -151,6 +163,8 @@ class ChatWindow(Adw.ApplicationWindow):
             self.controller = ChatController(conversation, self, intro=intro, vpn=vpn)
         self._answer_label: Gtk.Label | None = None
         self._caption_label: Gtk.Label | None = None
+        self._asked = False  # a message was sent from this window, answer to come
+        self.replaying = False  # the kept conversation is being shown again
         # The side panel (stage A): its size and look, and the Shell that
         # keeps it at the right edge, when the Vilna extension runs.
         self.shell = shell
@@ -300,6 +314,11 @@ class ChatWindow(Adw.ApplicationWindow):
         )
         self.add_controller(shortcuts)
         controls.append(self.stop_button)
+        # Shown only while Gloxi waits to hear "Hey Gloxi": the microphone is open.
+        self.wake_label = Gtk.Label(
+            label=_("Listening for “Hey Gloxi”"), visible=False, css_classes=["caption"]
+        )
+        controls.append(self.wake_label)
         controls.append(self.mic_button)
         controls.append(self.send_button)
         focus = Gtk.EventControllerFocus()
@@ -311,6 +330,7 @@ class ChatWindow(Adw.ApplicationWindow):
         # The bundled model: download progress and start-up (ModelSetup).
         self.model_banner = Adw.Banner(revealed=False)
         self.model_banner.connect("button-clicked", self._on_cancel_download)
+        self.banner_line = ModelBanner(self.model_banner)
         self.model_setup: ModelSetup | None = None
         self.voice_banner = Adw.Banner(revealed=False)
         self.voice_banner.connect(
@@ -383,16 +403,20 @@ class ChatWindow(Adw.ApplicationWindow):
         box.append(notice)
         starts = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, max_children_per_line=3)
         starts.set_halign(Gtk.Align.CENTER)
-        for text in starter_prompts():
-            chip = Gtk.Button(label=text)
+        for label, request in starter_prompts():
+            chip = Gtk.Button(label=label)
             chip.add_css_class("pill")
             chip.add_css_class("vilna-starter")
-            chip.connect("clicked", lambda _b, t=text: self._start_with(t))
+            chip.connect("clicked", lambda _b, t=label, r=request: self._start_with(t, r))
             starts.append(chip)
         box.append(starts)
         return box
 
-    def _start_with(self, text: str) -> None:
+    def _start_with(self, text: str, request: str | None = None) -> None:
+        if request is not None:
+            # The person pastes their text under the request and sends it.
+            self._suggest(with_material(request, self.entry.get_text()))
+            return
         self.entry.set_text(text)
         self._on_send()
 
@@ -523,6 +547,15 @@ class ChatWindow(Adw.ApplicationWindow):
         )
         self.auto_send_row.connect("notify::active", self._on_auto_send)
         self.voice_rows.append(self.auto_send_row)
+        self.wake_row = Adw.SwitchRow(
+            title=_("Wake with “Hey Gloxi”"),
+            subtitle=_(
+                "The microphone stays open and Gloxi listens for its name on this "
+                "computer only; nothing is saved or sent. Off until you turn it on"
+            ),
+        )
+        self.wake_row.connect("notify::active", self._on_wake_word)
+        self.voice_rows.append(self.wake_row)
         box.append(self.voice_rows)
         self._sync_size_buttons()
         box.set_size_request(320, -1)
@@ -624,7 +657,10 @@ class ChatWindow(Adw.ApplicationWindow):
         self._syncing_voice = True
         self.read_aloud_row.set_active(voice.prefs.read_aloud)
         self.auto_send_row.set_active(voice.prefs.auto_send)
+        self.wake_row.set_active(voice.prefs.wake_word)
         self._syncing_voice = False
+        if voice.prefs.wake_word:
+            voice.resume_wake()
         # The speech model leaves memory after five idle minutes.
         GLib.timeout_add_seconds(60, lambda: bool(voice.unload_if_idle() or True))
 
@@ -647,6 +683,10 @@ class ChatWindow(Adw.ApplicationWindow):
     def _on_read_aloud(self, row, _pspec) -> None:
         if self.voice is not None and not getattr(self, "_syncing_voice", False):
             self.voice.set_read_aloud(row.get_active())
+
+    def _on_wake_word(self, row, _pspec) -> None:
+        if self.voice is not None and not getattr(self, "_syncing_voice", False):
+            self.voice.set_wake_word(row.get_active())
 
     def _on_auto_send(self, row, _pspec) -> None:
         if self.voice is not None and not getattr(self, "_syncing_voice", False):
@@ -698,6 +738,10 @@ class ChatWindow(Adw.ApplicationWindow):
             self.mic_button.remove_css_class("destructive-action")
 
     @_idle
+    def set_wake_listening(self, listening: bool) -> None:
+        self.wake_label.set_visible(listening)
+
+    @_idle
     def set_speaking(self, speaking: bool) -> None:
         self._owl(lambda s: s.set_speaking(speaking))
         self.stop_button.set_visible(speaking)
@@ -724,6 +768,7 @@ class ChatWindow(Adw.ApplicationWindow):
     # -- user actions -------------------------------------------------------
 
     def _on_send(self, *_args) -> None:
+        self._asked = True
         if self.controller.submit(self.entry.get_text()):
             self.entry.set_text("")
 
@@ -1182,22 +1227,23 @@ class ChatWindow(Adw.ApplicationWindow):
 
     @_idle
     def show_model_progress(self, text: str, fraction: float | None) -> None:
-        self.model_banner.set_title(text)
         # Only a download can be cancelled; starting takes seconds.
-        self.model_banner.set_button_label(_("Cancel") if fraction is not None else None)
-        self.model_banner.set_revealed(True)
+        self.banner_line.progress(text, _("Cancel") if fraction is not None else None)
 
     @_idle
     def hide_model_progress(self) -> None:
-        self.model_banner.set_revealed(False)
+        self.banner_line.hide_progress()
 
     @_idle
     def show_warming(self, on: bool) -> None:
         """The long first reading of the prompt: the owl says why the answer waits (#410)."""
-        if on:
-            self.model_banner.set_title(_("The owl is waking up… about half a minute more"))
-            self.model_banner.set_button_label(None)
-        self.model_banner.set_revealed(on)
+        text = _("The owl is waking up… about half a minute more") if on else None
+        self.banner_line.warming(text)
+
+    @_idle
+    def show_status(self, text: str | None) -> None:
+        """What the model is doing before its answer starts, in the banner, never in the answer."""
+        self.banner_line.status(text)
 
     # -- ChatView -----------------------------------------------------------
 
@@ -1288,7 +1334,24 @@ class ChatWindow(Adw.ApplicationWindow):
             self.voice.speak(self._answer_text)
         if self._answer_label is not None and self._answer_text:
             self.chime.answered(self.is_active())
+            self._announce_answer(self._answer_text)
         self._answer_label = None
+
+    def _announce_answer(self, text: str) -> None:
+        """Say the finished answer to the screen reader, once and whole.
+
+        A GTK label that grows says nothing to Orca. As in the side panel:
+        only an answer the person is waiting for (the window has the focus or
+        sent the message). Not while Gloxi reads it aloud: two voices at once.
+        The window says it, not the bubble: GTK (4.14 and 4.24 alike) drops
+        the announcement of a widget no screen reader has looked at yet.
+        """
+        wanted = self._asked or self.is_active()
+        self._asked = False
+        if self.replaying or not wanted or (self.voice is not None and self.voice.speaking):
+            return
+        if hasattr(self, "announce"):  # GTK 4.14+
+            self.announce(f"Gloxi: {text}", Gtk.AccessibleAnnouncementPriority.MEDIUM)
 
     @_idle
     def show_error(self, text: str) -> None:
@@ -1567,12 +1630,19 @@ class GloxiApp(Adw.Application):
             remember_refusals=settings.chat_remember_refusals,
             morning_digest=settings.tools_morning_digest,
             why_flow=settings.tools_why_flow,
+            scam_check=settings.tools_scam_check,
             memory=memory_store.from_settings(settings),
             recipes=settings.tools_recipes,
+            freelance_recipes=settings.tools_freelance,
+            translator=freelance.madlad_translator(settings.translate_engine)
+            if settings.tools_freelance
+            else None,
             action_log=settings.tools_action_log,
+            usage_log=UsageLog() if settings.tools_usage_log else None,
             say_denial=True,
             live_data=settings.chat_live_data,
             network_live_data=settings.network_live_data,
+            session_permission=settings.network_session_permission,
             ui_lang=lang_hint.ui_language(os.environ),
         )
         self._intro = backup_intro(settings.tools_enabled)

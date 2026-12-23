@@ -1,4 +1,20 @@
 -------------------------------------------------------------------
+Wed Dec 23 13:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- sandro-selinux no longer moves the session agent into sandro_agent_t:
+  the domain could not execute python3, so the agent crashed every few
+  seconds, no confirmation window appeared and actions were refused
+  (VilnaOS #818). /usr/bin/sandro-agent is labelled bin_t again.
+
+-------------------------------------------------------------------
+Sun Dec 20 22:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- The session agent is a separate identity: sandro-agent starts with
+  python -I, and where the sandro-selinux module is loaded it runs in its
+  own domain sandro_agent_t; sandrod will require it once that is seen to
+  work on a real system (VilnaOS #598).
+
+-------------------------------------------------------------------
 Wed Dec 16 13:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - sandrod checks that the session agent is the packaged sandro-agent

@@ -261,6 +261,22 @@ fn feedback_refusals_say_what_to_fix() {
 }
 
 #[test]
+fn a_bad_answer_keeps_no_reply_address_and_is_never_publishable() {
+    let f = feedback(serde_json::json!({
+        "kind": "bad-answer", "contact": "taras@example.com", "may_publish": true
+    }))
+    .unwrap();
+    assert_eq!(f.kind, FeedbackKind::BadAnswer);
+    assert_eq!(f.contact, None);
+    assert!(!f.may_publish);
+    let wire = serde_json::to_value(&f).unwrap();
+    assert_eq!(wire["kind"], "bad-answer");
+    // What the device keeps and the server stores reads back as the same thing.
+    let again: Feedback = serde_json::from_value(wire).unwrap();
+    assert_eq!(again.kind, FeedbackKind::BadAnswer);
+}
+
+#[test]
 fn the_site_form_gets_a_new_id() {
     let f = feedback(serde_json::json!({"id": null, "channel": "site"})).unwrap();
     assert_eq!(f.id, NEW_ID);
@@ -319,4 +335,19 @@ fn the_installer_conversation_keeps_its_end_and_is_scrubbed() {
     assert_eq!(old.conversation, None);
     let stored = serde_json::to_value(&old).unwrap();
     assert!(stored.get("conversation").is_none());
+}
+
+#[test]
+fn the_usage_lines_of_a_test_build_pass_the_scrub_unchanged() {
+    let text = "Gloxi 0.2.0 usage, one line per message\n\
+        2026-12-22T09:31 way=model to=local lang=uk first=1.23 total=12.5 empty=no error=- \
+        calls=calendar.list_events:done,files.read_file:denied:denied_user";
+    let f = feedback(serde_json::json!({
+        "kind": "usage", "text": text, "contact": "taras@example.com", "may_publish": true
+    }))
+    .unwrap();
+    assert_eq!(f.kind, FeedbackKind::Usage);
+    assert_eq!(f.text, text);
+    assert_eq!(f.contact, None);
+    assert!(!f.may_publish);
 }

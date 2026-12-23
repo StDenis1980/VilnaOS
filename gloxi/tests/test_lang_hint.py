@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 import pytest
 
-from gloxi import lang_hint
+from gloxi import helpdocs, lang_hint
+from gloxi.chat import extras
 
 
 @pytest.mark.parametrize(
@@ -85,3 +86,35 @@ def test_an_error_quoted_inside_a_sentence_does_not_decide_the_language():
 
     asked = "Запускаю скрипт і бачу: ModuleNotFoundError: No module named 'requests'. Що робити?"
     assert helpdocs.guess_language(lang_hint.prose(asked)) == "uk"
+
+
+def test_a_long_spanish_quote_does_not_change_the_language_of_the_answer():
+    """#779: the letter is longer than the question about it."""
+    letter = (
+        "«Estimado cliente, le informamos de que su factura de la luz está pendiente "
+        "de pago. Dispone de diez días para abonarla»"
+    )
+    asked = f"Мені прийшов лист: {letter}. Чого від мене хочуть?"
+    assert helpdocs.guess_language(lang_hint.own_words(asked)) == "uk"
+    # A message that is only the quote is still guessed from it.
+    assert lang_hint.own_words(letter) == letter
+
+
+@pytest.mark.parametrize("lang", ["ca", "ca@valencia"])
+def test_spanish_quote_reminds_a_catalan_message_in_later_turns_too(lang):
+    text = (
+        "He rebut aquest correu: «Estimado cliente, le informamos de que su factura "
+        "está pendiente de pago». Què em demanen?"
+    )
+    first = extras(text, language_hint="inline", ui_lang=lang)
+    later = extras(text, language_hint="off", quote_hint=True, ui_lang=lang)
+    assert "no en castellà" in first
+    assert later == first
+    assert "castellà" not in extras(text, language_hint="off", ui_lang=lang)
+
+
+def test_quote_reminder_needs_a_spanish_quote_and_a_catalan_message():
+    catalan = "Què vol dir «bon dia i bona hora, que tinguis una bona setmana»?"
+    ukrainian = "Що означає «No hay mal que por bien no venga»?"
+    assert "castellà" not in extras(catalan, language_hint="inline", ui_lang="ca")
+    assert "castellà" not in extras(ukrainian, language_hint="inline", ui_lang="ca")

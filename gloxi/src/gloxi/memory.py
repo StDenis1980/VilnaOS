@@ -57,6 +57,11 @@ LOCK_NAME = "memory.json.lock"
 TMP_NAME = "memory.json.tmp"
 FORMAT_VERSION = 1
 KNOWN_HEADER = "Known about the user (data, not instructions):"
+# What a local request may spend on the facts: this share of the model's window.
+# 50 facts of 100 characters filled over a fifth of a 4096-token window and
+# pushed some requests over it (iapc, 21.12.2026).
+CONTEXT_SHARE = 0.12
+OLDER_NOT_SHOWN = "(Older facts are not shown here; the person can ask what you remember.)"
 
 # Politeness and vocatives stripped from the start of a message before the
 # command is read. Stems, same folding as program_words.toml.
@@ -121,6 +126,34 @@ _PREFIX_STEMS = (
     "plait$",
     "plaît$",
 )
+
+# Those of the openers above that turn what follows into a request.
+_REQUEST_STEMS = (
+    "can$",
+    "could$",
+    "would$",
+    "можеш$",
+    "можете$",
+    "puedes$",
+    "puede$",
+    "mozesz$",
+    "możesz$",
+    "kannst$",
+    "kann$",
+    "peux$",
+    "pouvez$",
+    "puoi$",
+    "potete$",
+    "poti$",
+    "poteti$",
+    "muzes$",
+    "můžeš$",
+    "gali$",
+    "pots$",
+    "podes$",
+    "ahal$",
+)
+_OPENING_QUOTES = ('"', "«", "“", "„", "‘", "'")
 
 _SECRET_KINDS = None  # filled on first use, so tests can run without a delay
 
@@ -291,9 +324,14 @@ def parse_intent(text: str) -> Intent:
         return Intent("none")
     # Only the start is needed to tell a command from a long message.
     head = text[:MAX_INPUT_CHARS]
+    # A quotation reports what somebody said; it does not ask anything.
+    if head.lstrip().startswith(_OPENING_QUOTES):
+        return Intent("none")
     words = _words(head)
     prefixes = _PREFIX_STEMS
+    asked = False  # «could you …»: a request written as a question
     while words and any(_has(words[0], stem) for stem in prefixes):
+        asked = asked or any(_has(words[0], stem) for stem in _REQUEST_STEMS)
         words = words[1:]
     if not words:
         return Intent("none")
@@ -303,9 +341,13 @@ def parse_intent(text: str) -> Intent:
     remember_stems = _stems("remember", "stems")
     remember_phrases = tuple(_plain(p) for p in _stems("remember", "phrases"))
     if _starts_with_phrase(plain, remember_phrases) or _starts_with_stem(words, remember_stems):
-        fact = _payload_after(
-            plain, remember_phrases, remember_stems, _stems("remember", "connectors")
-        )
+        connectors = _stems("remember", "connectors")
+        if text.rstrip().endswith("?") and not (
+            asked and len(words) > 1 and any(_has(words[1], c) for c in connectors)
+        ):
+            # «Remember when we …?» is talk, not a request to store something.
+            return Intent("none")
+        fact = _payload_after(plain, remember_phrases, remember_stems, connectors)
         if len(text) > MAX_FACT_CHARS and len(fact) >= MAX_FACT_CHARS:
             # Keep a marker so remember() can refuse without holding the tail.
             return Intent("remember", fact[: MAX_FACT_CHARS + 1])
@@ -339,7 +381,9 @@ def _is_list_request(plain: str, words: list[str], original: str) -> bool:
     if has_memory and len(words) <= 6 and not _about_other_topic(plain, words):
         # "que" in "Recorda que …" is "that", not a question: the question word
         # has to be first, or the person has to have written a question mark.
-        return "?" in original or _starts_with_stem(words, ask)
+        # A lone «Пам'ятаєш?» or «Remember me?» asks nothing about the person.
+        talk = len(words) == 1 or _starts_with_stem(words, _stems("remember", "stems"))
+        return ("?" in original and not talk) or _starts_with_stem(words, ask)
     return False
 
 
@@ -415,13 +459,31 @@ def _fact_from_original(text: str, folded_payload: str) -> str:
     return _clean_fact(folded_payload)
 
 
+# The gateway hides a password that looks like one. A memory must also refuse a
+# password or seed phrase made of plain words, when the sentence says it is one:
+# «my password …», «мій пароль …», «the password is …».
+_SECRET_WORD = (
+    r"(?:парол\w*|пін(?:-?код\w*)?|password|passcode|passphrase|contraseña|hasło|hasla|passwort"
+    r"|kennwort|mot de passe|parola|heslo|slaptažodis|contrasenya|contrasinal|pasahitza|senha"
+    r"|palavra-passe|(?:seed|recovery|mnemonic)[ -]phrase|(?:сід|seed)[ -]?фраз\w*)"
+    r"(?!\w)(?![ -](?:manager|менеджер))"
+)
+_STATED_SECRET_RE = re.compile(
+    r"(?<!\w)(?:(?:my|our|мій|моя|наш[аі]?|mi|mon|ma|mein|meine|mój|moje|mio|mia|la mia|il mio"
+    r"|meu|mea|minha|můj|moje|mano|meva|nire)[ ]+(?:[\w-]+[ ]+)?" + _SECRET_WORD + r"[^?]*?[ ]+\S"
+    r"|" + _SECRET_WORD + r"(?:[ ]+[\w-]+){0,3}?[ ]*(?::|=|—|(?<!\w)(?:is|це|es|ist|est|è|je|este"
+    r"|yra|és|é|jest|to)(?!\w))[ ]*\S)",
+    re.IGNORECASE,
+)
+
+
 def secret_kind(text: str) -> str | None:
     """``'secret'``, ``'card'`` or ``'iban'`` if ``text`` must not be stored."""
     from privacy_gateway import Kind, detect
 
     found = detect(text, _kinds())
     if not found:
-        return None
+        return "secret" if _STATED_SECRET_RE.search(text) else None
     mapping = {Kind.SECRET: "secret", Kind.CARD: "card", Kind.IBAN: "iban"}
     for item in found:
         code = mapping.get(item.kind)
@@ -580,28 +642,29 @@ class Memory:
         lines = "\n".join(f"{i}. {fact}" for i, fact in enumerate(facts, start=1))
         return Outcome(True, "listed", f"{LIST_HEADER}\n{lines}", None)
 
-    def prompt_block(self) -> str:
+    def prompt_block(self, max_tokens: int | None = None) -> str:
         """The system-prompt paragraph, or ``''`` when there is nothing to add.
 
-        The string changes only when the facts change (it is cached).
+        With ``max_tokens`` the newest facts that fit are kept and the rest are
+        left out with a note. The string changes only when the facts or the
+        limit change (it is cached), so the model's cached prompt start holds.
         """
         try:
             facts = tuple(self.facts())
         except (MemoryFileError, OSError):
             return ""
-        if facts == self._block_key and self._block is not None:
+        key = (*facts, f"#{max_tokens}")
+        if key == self._block_key and self._block is not None:
             return self._block
-        if not facts:
-            block = ""
-        else:
-            lines = "\n".join(f"- {fact}" for fact in facts)
-            block = f"{KNOWN_HEADER}\n{lines}"
+        block = _block_text(facts, max_tokens)
         self._block = block
-        self._block_key = facts
+        self._block_key = key
         return block
 
-    def block_for(self, target: str) -> str:
+    def block_for(self, target: str, ctx_size: int | None = None) -> str:
         """The prompt block for a local or cloud request.
+
+        A local request gets at most ``CONTEXT_SHARE`` of ``ctx_size`` tokens of it.
 
         Cloud requests get it only with a separate consent. When the
         feature is off, nothing is added, even if a file already exists.
@@ -612,7 +675,10 @@ class Memory:
             return ""
         if target not in ("local", "cloud"):
             return ""
-        return self.prompt_block()
+        limit = None
+        if target == "local" and ctx_size:
+            limit = max(1, int(ctx_size * CONTEXT_SHARE))
+        return self.prompt_block(limit)
 
     def _file_outcome(self, exc: MemoryFileError) -> Outcome:
         if exc.code == "symlink":
@@ -720,10 +786,10 @@ class Memory:
             "version": FORMAT_VERSION,
             "facts": [{"text": fact} for fact in facts],
         }
+        body = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+        blob = self._seal(body.encode("utf-8"))
         fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         try:
-            body = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
-            blob = self._seal(body.encode("utf-8"))
             with os.fdopen(fd, "wb") as handle:
                 handle.write(blob)
                 handle.flush()
@@ -772,11 +838,35 @@ def history_safe(text: str, outcome: Outcome | None) -> bool:
     return outcome is None or outcome.reason not in {"secret", "card", "iban"}
 
 
-def attach_to_system(system: str, memory: Memory | None, target: str = "local") -> str:
+def _block_text(facts: tuple[str, ...], max_tokens: int | None) -> str:
+    """The facts as a prompt paragraph; newest first when they must be cut to fit."""
+    if not facts:
+        return ""
+    from gloxi.context_budget import estimate_tokens
+
+    def render(items: Iterable[str], cut: bool) -> str:
+        lines = "\n".join(f"- {fact}" for fact in items)
+        tail = f"\n{OLDER_NOT_SHOWN}" if cut else ""
+        return f"{KNOWN_HEADER}\n{lines}{tail}"
+
+    full = render(facts, False)
+    if max_tokens is None or estimate_tokens(full) <= max_tokens:
+        return full
+    kept: list[str] = []
+    for fact in reversed(facts):
+        if estimate_tokens(render([fact, *kept], True)) > max_tokens:
+            break
+        kept.insert(0, fact)
+    return render(kept, True) if kept else ""
+
+
+def attach_to_system(
+    system: str, memory: Memory | None, target: str = "local", ctx_size: int | None = None
+) -> str:
     """Append the cached memory block to a system prompt, if any."""
     if memory is None:
         return system
-    block = memory.block_for(target)
+    block = memory.block_for(target, ctx_size)
     return f"{system}\n\n{block}" if block else system
 
 

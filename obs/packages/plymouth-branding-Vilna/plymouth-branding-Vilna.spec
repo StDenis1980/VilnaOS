@@ -51,6 +51,18 @@ install -m 0644 vilna.plymouth vilna.script build/*.png "$dest/"
 # plymouth-populate-initrd. The plymouth-branding package owns them.
 install -D -m 0644 plymouthd.defaults %{buildroot}%{_datadir}/plymouth/plymouthd.defaults
 
+# The theme and plymouthd.defaults are copied into the initrd. A new
+# initrd changes what the TPM policy covers, so the update must rebuild it
+# through the suse-module-tools macros: with sdbootutil-rpm-scriptlets
+# (patterns-vilna-base) they run `sdbootutil mkinitrd` and update the TPM
+# predictions in the same transaction, so the next boot does not ask for
+# the disk password. Guarded: expands to nothing where the macros are absent.
+%post
+%{?regenerate_initrd_post}
+
+%posttrans
+%{?regenerate_initrd_posttrans}
+
 %files
 %license LICENSE LICENSE.CC-BY-SA-4.0
 %doc README.md

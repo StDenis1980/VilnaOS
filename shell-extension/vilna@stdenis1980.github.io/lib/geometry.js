@@ -49,6 +49,21 @@ export function underFieldOffset(fieldHeight, gap = 6) {
 }
 
 /**
+ * Where the indicator goes for a field whose place on the screen is known
+ * (its transformed extents: x, y, width, height on the stage): left edges
+ * line up, the indicator starts the gap below the bottom edge. A
+ * Clutter.BindConstraint was used before, but on the login screen it took the
+ * field's place inside its own container (0,0) instead of its place on the
+ * screen, and the indicator stood at the left edge of the screen (KLX, 21.12).
+ */
+export function underFieldPosition(rect, gap = 6) {
+    return {
+        x: Math.round(finite(rect?.x)),
+        y: Math.round(finite(rect?.y) + Math.max(0, finite(rect?.height)) + Math.max(0, finite(gap))),
+    };
+}
+
+/**
  * Which monitor the Gloxi strip opens on: the first of the candidates that
  * is a monitor now (the focused window's, then the pointer's), else the
  * primary one.

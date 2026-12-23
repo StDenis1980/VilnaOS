@@ -338,6 +338,11 @@ msgid "I could not save the file, so nothing was kept."
 msgstr ""
 
 #: src/gloxi/bad_answer.py
+#, python-brace-format
+msgid "I could not send it: {why}. Nothing was sent. You can try again or save it."
+msgstr ""
+
+#: src/gloxi/bad_answer.py
 msgid "It answered in the wrong language"
 msgstr ""
 
@@ -357,8 +362,16 @@ msgstr ""
 msgid "Nothing has been sent and nothing is saved yet. If you save it, it stays in a file on this computer that you can read and delete; you decide whether to hand it to us. Please check that no personal data is left in it."
 msgstr ""
 
+#: src/gloxi/bad_answer.py
+msgid "Nothing has been sent and nothing is saved yet. If you send it, it goes without your name or any way to reach you, and you can ask to have it deleted later. If you only save it, it stays in a file on this computer that you can read and delete. Please check that no personal data is left in it."
+msgstr ""
+
 #: src/gloxi/bad_answer.py src/gloxi/feedback.py
 msgid "Please answer 1 or 2."
+msgstr ""
+
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py
+msgid "Please answer 1, 2 or 3."
 msgstr ""
 
 #: src/gloxi/bad_answer.py
@@ -373,6 +386,14 @@ msgstr ""
 #: src/gloxi/bad_answer.py
 #, python-brace-format
 msgid "Saved on this computer only: {path}. Nothing was sent. Thank you! If you want to share it, attach the file to an e-mail to {address}. It is your choice."
+msgstr ""
+
+#: src/gloxi/bad_answer.py
+msgid "Send it to the Vilna team"
+msgstr ""
+
+#: src/gloxi/bad_answer.py
+msgid "Sent to the Vilna team, exactly as shown above, without your name or contact. Thank you!"
 msgstr ""
 
 #: src/gloxi/bad_answer.py
@@ -392,6 +413,10 @@ msgid "There is no answer of mine to report yet."
 msgstr ""
 
 #: src/gloxi/bad_answer.py
+msgid "This exact text goes to the Vilna team if you send it:"
+msgstr ""
+
+#: src/gloxi/bad_answer.py
 msgid "What was wrong:"
 msgstr ""
 
@@ -401,6 +426,26 @@ msgstr ""
 
 #: src/gloxi/bad_answer.py
 msgid "Your question:"
+msgstr ""
+
+#: src/gloxi/bad_answer.py
+msgid "the service that sends reports does not answer"
+msgstr ""
+
+#: src/gloxi/chat.py
+msgid "Calculating…"
+msgstr ""
+
+#: src/gloxi/chat.py
+msgid "Counting the dates…"
+msgstr ""
+
+#: src/gloxi/chat.py
+msgid "Looking at your files…"
+msgstr ""
+
+#: src/gloxi/chat.py
+msgid "Working on it…"
 msgstr ""
 
 #: src/gloxi/check.py
@@ -662,6 +707,11 @@ msgstr ""
 
 #: src/gloxi/config.py
 #, python-brace-format
+msgid "[apps] fim_url {problem}"
+msgstr ""
+
+#: src/gloxi/config.py
+#, python-brace-format
 msgid "[apps] port must be a number from 1024 to 65535, got {value}"
 msgstr ""
 
@@ -679,7 +729,7 @@ msgstr ""
 msgid "cannot read the local model key {name}: {reason}"
 msgstr ""
 
-#: src/gloxi/config.py
+#: src/gloxi/config.py src/gloxi/config_edit.py
 #, python-brace-format
 msgid "cannot read {path}: {reason}"
 msgstr ""
@@ -688,7 +738,7 @@ msgstr ""
 msgid "cloud_allowed is on, but no [cloud] url is configured"
 msgstr ""
 
-#: src/gloxi/config.py
+#: src/gloxi/config.py src/gloxi/config_edit.py
 #, python-brace-format
 msgid "expected true or false, got {value}"
 msgstr ""
@@ -761,6 +811,31 @@ msgstr ""
 #: src/gloxi/config.py
 #, python-brace-format
 msgid "{path}: [{name}] must be a table"
+msgstr ""
+
+#: src/gloxi/config_edit.py
+#, python-brace-format
+msgid "cannot change {path}: not a regular file"
+msgstr ""
+
+#: src/gloxi/config_edit.py
+#, python-brace-format
+msgid "cannot change {path}: {reason}"
+msgstr ""
+
+#: src/gloxi/config_edit.py
+#, python-brace-format
+msgid "cannot write {path}: {reason}"
+msgstr ""
+
+#: src/gloxi/config_edit.py
+#, python-brace-format
+msgid "invalid config key name: {key}"
+msgstr ""
+
+#: src/gloxi/config_edit.py
+#, python-brace-format
+msgid "invalid config table name: {table}"
 msgstr ""
 
 #: src/gloxi/dropping.py
@@ -847,10 +922,6 @@ msgstr ""
 #: src/gloxi/feedback.py
 #, python-brace-format
 msgid "Opening the form in your browser. Thank you! If it does not open: {url}"
-msgstr ""
-
-#: src/gloxi/feedback.py
-msgid "Please answer 1, 2 or 3."
 msgstr ""
 
 #: src/gloxi/feedback.py
@@ -1063,6 +1134,10 @@ msgstr ""
 msgid "Gloxi, feedback"
 msgstr ""
 
+#: src/gloxi/gui/controller.py
+msgid "Gloxi, test build"
+msgstr ""
+
 #: src/gloxi/gui/controller.py src/gloxi/gui/remote.py
 msgid "Local"
 msgstr ""
@@ -1081,6 +1156,10 @@ msgstr ""
 
 #: src/gloxi/gui/controller.py src/gloxi/gui/window.py
 msgid "The cloud is turned off in the settings."
+msgstr ""
+
+#: src/gloxi/gui/controller.py src/gloxi/voice/cli.py src/gloxi/voice/session.py
+msgid "The download was cancelled."
 msgstr ""
 
 #: src/gloxi/gui/controller.py
@@ -1121,6 +1200,14 @@ msgstr ""
 
 #: src/gloxi/gui/memory_dialog.py
 msgid "Gloxi remembers nothing about you yet."
+msgstr ""
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "It takes effect the next time Gloxi starts."
+msgstr ""
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Let Gloxi remember what I ask it to"
 msgstr ""
 
 #: src/gloxi/gui/memory_dialog.py
@@ -1301,6 +1388,10 @@ msgid "Keep my last answer as a bad answer (nothing is sent)"
 msgstr ""
 
 #: src/gloxi/gui/window.py
+msgid "Listening for “Hey Gloxi”"
+msgstr ""
+
+#: src/gloxi/gui/window.py
 msgid "Listening… press again to finish (Esc to cancel)"
 msgstr ""
 
@@ -1468,11 +1559,19 @@ msgid "The last lines of the chat and the input"
 msgstr ""
 
 #: src/gloxi/gui/window.py
+msgid "The microphone stays open and Gloxi listens for its name on this computer only; nothing is saved or sent. Off until you turn it on"
+msgstr ""
+
+#: src/gloxi/gui/window.py
 msgid "The owl is waking up… about half a minute more"
 msgstr ""
 
 #: src/gloxi/gui/window.py
 msgid "Translucent"
+msgstr ""
+
+#: src/gloxi/gui/window.py
+msgid "Wake with “Hey Gloxi”"
 msgstr ""
 
 #: src/gloxi/gui/window.py
@@ -1633,6 +1732,54 @@ msgstr ""
 msgid "Note: the cloud model changed some masked values, so they could not be put back. Check the answer before you use it."
 msgstr ""
 
+#: src/gloxi/sources.py
+msgid "I am not allowed to use the internet for this, so I did not search."
+msgstr ""
+
+#: src/gloxi/sources.py
+msgid "I could not search: the source did not answer."
+msgstr ""
+
+#: src/gloxi/sources.py
+msgid "I searched and found nothing about this."
+msgstr ""
+
+#: src/gloxi/sources.py
+msgid "Sources:"
+msgstr ""
+
+#: src/gloxi/sources.py
+msgid "There is no network connection, so I could not search."
+msgstr ""
+
+#: src/gloxi/sources.py
+msgid "date unknown"
+msgstr ""
+
+#: src/gloxi/starters.py
+msgid "Explain this bill"
+msgstr ""
+
+#: src/gloxi/starters.py
+msgid "Explain this bill in simple words: what it is for, how much to pay and by when. Here is its text:"
+msgstr ""
+
+#: src/gloxi/starters.py
+msgid "Fix my letter"
+msgstr ""
+
+#: src/gloxi/starters.py
+msgid "Fix the mistakes in my letter. Here is its text:"
+msgstr ""
+
+#: src/gloxi/starters.py
+msgid "Translate a document"
+msgstr ""
+
+#: src/gloxi/starters.py
+msgid "Translate this document into English. Here is its text:"
+msgstr ""
+
 #: src/gloxi/tidy_flow.py
 #, python-brace-format
 msgid "Done: {n} files are in folders by kind. Nothing was deleted or overwritten, and you can undo this from the list of actions."
@@ -1788,16 +1935,44 @@ msgstr ""
 msgid "{what} (error: {message})"
 msgstr ""
 
+#: src/gloxi/usage_share.py
+msgid "All right. Nothing is sent. /stats changes this."
+msgstr ""
+
+#: src/gloxi/usage_share.py
+msgid "I could not save your answer, so nothing is sent."
+msgstr ""
+
+#: src/gloxi/usage_share.py
+msgid "No, keep it on this computer"
+msgstr ""
+
+#: src/gloxi/usage_share.py
+msgid "Please answer with 1 or 2."
+msgstr ""
+
+#: src/gloxi/usage_share.py
+msgid "Thank you. I will send it once a day. /stats turns it off."
+msgstr ""
+
+#: src/gloxi/usage_share.py
+msgid "The latest lines look like this:"
+msgstr ""
+
+#: src/gloxi/usage_share.py
+msgid "This is a test build of Gloxi. To find what is slow or broken, it can send the Vilna team once a day one line for each message: the time, the language, how many seconds the answer took, which functions ran and any error. Never what you wrote or what I answered, and no name. You can change this with /stats."
+msgstr ""
+
+#: src/gloxi/usage_share.py
+msgid "Yes, send once a day"
+msgstr ""
+
 #: src/gloxi/voice/cli.py
 msgid "Listening… speak now."
 msgstr ""
 
 #: src/gloxi/voice/cli.py src/gloxi/voice/session.py
 msgid "Not downloaded. Gloxi will ask when you use voice again."
-msgstr ""
-
-#: src/gloxi/voice/cli.py src/gloxi/voice/session.py
-msgid "The download was cancelled."
 msgstr ""
 
 #: src/gloxi/voice/cli.py src/gloxi/voice/session.py

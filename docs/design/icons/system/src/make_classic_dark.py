@@ -46,6 +46,8 @@ SWAP = [
     # кремові знаки на жовтому губляться -> чорнило
     ('fill="#F2E8D5"', 'fill="#1F345C"'),
     ('stroke="#F2E8D5"', 'stroke="#1F345C"'),
+    # плюс «Extensions»: на золотій плитці чорнило, на синій (темна тема) світлий
+    ('stroke="#1F345D"', 'stroke="#FFF6D2"'),
 ]
 
 LIGHT_SHADOW = ('<filter id="sh" x="-20%" y="-20%" width="140%" height="150%"><feGaussianBlur in="SourceAlpha" stdDeviation="5"/>'

@@ -24,7 +24,7 @@ from helpers import LOCAL, TODAY
 from gloxi.bench import agent_scenario, dialog_scenario, guess_language, mail_scenario, results
 from gloxi.chat import Conversation
 from gloxi.config import RouterPolicy
-from gloxi.llm import ChatClient, ModelError, ModelUnavailable
+from gloxi.llm import ChatClient, ModelError, ModelUnavailable, ToolCall
 from gloxi.router import Router
 
 # --- helpers -------------------------------------------------------------------------
@@ -208,7 +208,7 @@ def test_the_calls_the_model_asked_for_are_kept_whole_with_their_arguments():
     server = UsageServer([("settings_set_color_scheme", args), ("settings_get", "{}")], "Done")
     client, meter = client_for(server)
     events = list(client.stream_events(messages(), [tool_def("settings_get")]))
-    assert [e.name for e in events if not isinstance(e, str)] == [
+    assert [e.name for e in events if isinstance(e, ToolCall)] == [
         "settings_set_color_scheme",
         "settings_get",
     ]

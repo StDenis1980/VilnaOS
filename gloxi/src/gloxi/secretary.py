@@ -36,16 +36,27 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from typing import Any
 
-from gloxi import mail_flow, morning_digest, secretary_quick
+from gloxi import (
+    mail_flow,
+    morning_digest,
+    recipes,
+    saved_place,
+    secretary_quick,
+    secretary_settings,
+    secretary_toggles,
+)
+from gloxi import sources as source_list
 from gloxi.llm import Message, ModelError, ModelUnavailable
 from gloxi.mail_flow import MailFlow
 from gloxi.recipes import function_for
+from gloxi.request_guard import request_part
 from gloxi.tools import (
     CALENDAR_TOOL,
     FILES_TOOL,
     MAIL_TOOL,
     NEWS_TOOL,
     REMINDERS_TOOL,
+    SYSTEM_TOOL,
     WEATHER_TOOL,
     FileTools,
     ToolOutcome,
@@ -132,6 +143,14 @@ APPS_TOOL = "org.vilna.mcp.apps"
 LAUNCHER_TOOL = "org.vilna.mcp.launcher"
 ATSPI_TOOL = "org.vilna.mcp.atspi"
 VOLUME_STEP = 10
+FOLLOW_UPS = frozenset({
+    "theme", "settings_undo", "denied_again", "backup_size", "backup_copy",
+    "dnd", "night", "text_scale", "rollback_last",
+})  # fmt: skip
+# "Go back to the last one", after the list of saved states.
+_ROLL_BACK = tuple(_fold(w) for w in (*recipes._RETURN, "wroc$", "wracaj"))
+TEXT_STEP = 0.25
+TEXT_RANGE = (0.5, 3.0)  # as mcp/settings allows
 QUICK = frozenset(
     {"volume", "apps_list", "apps_open", "windows_list", "windows_read", "windows_press"}
 )
@@ -198,6 +217,12 @@ class State:
         """What was shown under ``key`` in the last few messages, or None."""
         turn, value = self.shown.get(key, (-99, None))
         return value if self.turn - turn <= FRESH_TURNS else None
+
+    def newer(self, key: str, than: str) -> bool:
+        """``key`` was shown lately, and not before ``than``."""
+        if self.recent(key) is None:
+            return False
+        return self.recent(than) is None or self.shown[key][0] >= self.shown[than][0]
 
     def remember_events(self, events: list[dict[str, Any]]) -> None:
         self.events, self.events_at = events, self.turn
@@ -289,6 +314,75 @@ def _quick(tools: FileTools, text: str, folded: set[str], state: State | None) -
     return None
 
 
+def _settings_follow(tools: FileTools, folded: set[str], state: State | None) -> str | None:
+    """The theme, "put it back", "try again" after a no, and the size of the backup."""
+    w = secretary_settings
+    if len(folded) > 10:
+        return None
+    if state is not None and state.recent("denied") and _said(folded, w.RETRY):
+        return "denied_again"  # a refused action is not tried again unasked
+    if (
+        state is not None
+        and state.recent("settings_undo")
+        and _said(folded, w.UNDO)
+        and not _backup_words(folded)
+        and _available(tools, SETTINGS_TOOL, "restore")
+    ):
+        return "settings_undo"
+    dark, light = _said(folded, w.DARK), _said(folded, w.LIGHT)
+    if (
+        dark != light
+        and _said(folded, w.THEME)
+        and not _said(folded, w.NIGHT)
+        and _available(tools, SETTINGS_TOOL, "set_color_scheme")
+    ):
+        return "theme"
+    if (
+        _said(folded, w.COPY)
+        and _said(folded, w.MAKE)
+        and _said(folded, w.FOLDER)
+        and not _said(folded, w.ELSEWHERE)
+        and _available(tools, BACKUP_TOOL, "run_now")
+    ):
+        return "backup_copy"
+    recent_backup = state is not None and state.recent("backup") is not None
+    if (
+        (recent_backup or _backup_words(folded))
+        and _said(folded, w.SIZE)
+        and _available(tools, BACKUP_TOOL, "status")
+    ):
+        return "backup_size"
+    return None
+
+
+def _toggles(tools: FileTools, text: str, folded: set[str], state: State | None) -> str | None:
+    """Do Not Disturb, night light, the text size, and "roll back to the last one"."""
+    t = secretary_toggles
+    if len(folded) > 10:
+        return None
+    if (
+        state is not None
+        and state.recent("snapshots")
+        and _index(folded) == -1
+        and _said(folded, _ROLL_BACK)
+        and _available(tools, SYSTEM_TOOL, "rollback")
+    ):
+        return "rollback_last"
+    switch = t.named_switch(text, folded)
+    if switch is None and state is not None and t.switch_follow_up(folded):
+        switch = state.recent("switch")
+    if switch == "dnd" and _available(tools, SETTINGS_TOOL, "set_do_not_disturb"):
+        return "dnd"
+    if switch == "night" and _available(tools, SETTINGS_TOOL, "set_night_light"):
+        return "night"
+    sized = t.names_text_size(text, folded) or (
+        state is not None and state.newer("text_size", "volume") and t.size_follow_up(folded)
+    )
+    if sized and _available(tools, SETTINGS_TOOL, "get", "set_text_scale"):
+        return "text_scale"
+    return None
+
+
 def _app_named(folded: set[str], apps: list[dict[str, Any]]) -> dict[str, Any] | None:
     for app in apps:
         name = _fold(str(app.get("name") or ""))
@@ -350,6 +444,17 @@ def detect(tools: FileTools, text: str, state: State | None = None) -> str | Non
         tools, NEWS_TOOL, "news_sources", "news_headlines"
     ):
         return "news"
+    asked = request_part(text)
+    follow = _toggles(tools, text, folded, state)
+    if not follow:
+        follow = _settings_follow(tools, folded, state)
+        # A change needs a request: "don't switch to dark" is not one.
+        if follow in ("theme", "backup_copy", "settings_undo") and (
+            _settings_follow(tools, _folded_words(asked), state) != follow
+        ):
+            follow = None
+    if follow:
+        return follow
     if _backup_words(folded) and _available(tools, BACKUP_TOOL, "status"):
         return "backup"
     if (
@@ -360,7 +465,7 @@ def detect(tools: FileTools, text: str, state: State | None = None) -> str | Non
         and "search" in _offered_files(tools)
     ):
         return "files"
-    quick = _quick(tools, text, folded, state)
+    quick = _quick(tools, asked, _folded_words(asked), state) if asked else None
     if quick:
         return quick
     create = _said(folded, _stems(CALENDAR_TOOL, "create_event"))
@@ -389,12 +494,66 @@ def detect(tools: FileTools, text: str, state: State | None = None) -> str | Non
         )
         if not asks_when:
             return "agenda"
+    if not (calendar or _mail_words(folded) or _backup_words(folded)) and _weather_follow(
+        text, state
+    ):
+        return "weather"  # "and in Valencia?", right after the weather
     return None
+
+
+# "а в Валенсії?", "and tomorrow?": the start of a follow-up, and what may stand in it.
+_AND = re.compile(r"^\W*(?:а|і|та|and|what about|how about|y|e|i|a|und|et|și|si|dar|o|ir)\b")
+_IN_PLACE = re.compile(r"\b(?:в|у|во|до|in|en|w|we|à|au|a|em|în|v|ve)\s+(\w{3,})")
+_NOT_PLACES = _folded((
+    "понеділ", "вівтор", "середу", "четвер", "п'ятниц", "субот", "неділ", "вихідн", "тижн",
+    "ранку", "вечор", "ночі", "обід", "monday", "tuesday", "wednesday", "thursday", "friday",
+    "saturday", "sunday", "weekend", "week", "morning", "evening",
+))  # fmt: skip
+
+
+def _place_named(text: str) -> bool:
+    return any(
+        not _said(_folded_words(word), _NOT_PLACES) for word in _IN_PLACE.findall(text.lower())
+    )
+
+
+def _weather_follow(text: str, state: State | None) -> bool:
+    """A short "and in X?" or "and tomorrow?" while the weather is what was last talked about."""
+    if state is None or not state.recent("weather"):
+        return False
+    low = text.lower()
+    if len(low.split()) > 6 or not _AND.search(low):
+        return False
+    return _place_named(text) or bool(_days_ahead(text)) or _said(_folded_words(text), _TODAY)
 
 
 def _offered_files(tools: FileTools) -> tuple[str, ...]:
     offered = tools.offered() if hasattr(tools, "offered") else ()
     return tuple(offered)
+
+
+def note_outcome(state: State, outcome: ToolOutcome) -> None:
+    """What a call the model made leaves for the next message: "how much space did it take"
+    after a backup, "put it back as it was" after a change of the settings."""
+    if outcome.status != "done":
+        return
+    if outcome.label == "backup":
+        state.remember("backup", True)
+    elif outcome.label == "settings" and isinstance(outcome.result, dict):
+        before = outcome.result.get("before")
+        if isinstance(before, dict) and before:
+            state.remember("settings_undo", dict(before))
+        changed = outcome.result.get("changed")
+        if isinstance(changed, dict):
+            for key, switch in (("show_banners", "dnd"), ("night_light_enabled", "night")):
+                if key in changed:
+                    state.remember("switch", switch)
+            if "text_scale" in changed:
+                state.remember("text_size", True)
+    elif outcome.label == "system" and outcome.operation == "list_snapshots":
+        listed = recipes.snapshots_from(outcome.result)
+        if listed:
+            state.remember("snapshots", listed)
 
 
 def wants(tools: FileTools, text: str, state: State | None = None) -> bool:
@@ -1034,6 +1193,47 @@ WHY["volume"] = {
     "en": "Change the volume as you asked",
     "es": "Cambiar el volumen como has pedido",
 }
+WHY["theme"] = {
+    "uk": "Змінити тему, як ти просиш",
+    "en": "Change the theme as you asked",
+    "es": "Cambiar el tema como has pedido",
+}
+WHY["settings_undo"] = {
+    "uk": "Повернути налаштування, як було",
+    "en": "Put the settings back as they were",
+    "es": "Devolver los ajustes a como estaban",
+}
+WHY["backup_size"] = {
+    "uk": "Дізнатися, скільки місця займає копія",
+    "en": "Find out how much space the backup takes",
+    "es": "Saber cuánto espacio ocupa la copia",
+}
+WHY["denied_again"] = WHY["backup_size"]
+WHY["backup_copy"] = {
+    "uk": "Зробити копію, як ти просиш",
+    "en": "Make the backup you asked for",
+    "es": "Hacer la copia que has pedido",
+}
+WHY["dnd"] = {
+    "uk": "Увімкнути чи вимкнути «Не турбувати», як ти просиш",
+    "en": "Turn Do Not Disturb on or off as you asked",
+    "es": "Activar o desactivar No molestar como has pedido",
+}
+WHY["night"] = {
+    "uk": "Увімкнути чи вимкнути нічне світло, як ти просиш",
+    "en": "Turn night light on or off as you asked",
+    "es": "Activar o desactivar la luz nocturna como has pedido",
+}
+WHY["text_scale"] = {
+    "uk": "Змінити розмір тексту, як ти просиш",
+    "en": "Change the text size as you asked",
+    "es": "Cambiar el tamaño del texto como has pedido",
+}
+WHY["rollback_last"] = {
+    "uk": "Повернути систему до останнього збереженого стану, як ти просиш",
+    "en": "Return the system to the latest saved state as you asked",
+    "es": "Devolver el sistema al último estado guardado como has pedido",
+}
 WHY["apps_list"] = {
     "uk": "Показати встановлені програми",
     "en": "Show the installed programs",
@@ -1092,10 +1292,15 @@ class Secretary:
         if recipe is None:
             return
         self.recipe = recipe
-        hinted = secretary_quick.hinted_language(text) if recipe in QUICK else None
+        hinted = secretary_quick.hinted_language(text) if recipe in QUICK | FOLLOW_UPS else None
         self.lang = hinted or language(text, self.ui_lang, self.state.recent("lang"))
         self.state.remember("lang", self.lang)
-        say = {**SAY[self.lang], **secretary_quick.SAY[self.lang]}
+        say = {
+            **SAY[self.lang],
+            **secretary_quick.SAY[self.lang],
+            **secretary_settings.SAY[self.lang],
+            **secretary_toggles.SAY[self.lang],
+        }
         yield from getattr(self, f"_{recipe}")(text, say)
 
     # -- 1. the agenda -----------------------------------------------------------
@@ -1406,29 +1611,79 @@ class Secretary:
     # -- 8. the weather ---------------------------------------------------------------
 
     def _weather(self, text: str, say: dict[str, str]) -> Iterator[str]:
-        answer = self._json(
-            [{"role": "system", "content": WEATHER_PROMPT}, {"role": "user", "content": text}],
-            WEATHER_SCHEMA,
-        )
-        place = plain_line(str(answer.get("place") or ""))[:MAX_PLACE] if answer else ""
-        if not place:
-            yield say["need_place"]
-            return
-        days = answer.get("days") if answer else 0
-        days = days if isinstance(days, int) and not isinstance(days, bool) else 0
-        days = max(0, min(days, 7))
-        if days == 0:
-            outcome = self._call(WEATHER_TOOL, "weather_now", {"place": place})
+        follow = _weather_follow(text, self.state)
+        previous = self.state.recent("weather") if follow else None
+        here = bool(_HERE.search(text.lower()))
+        if here and not _place_named(_HERE.sub(" ", text)):
+            place, days = "", 0
+            if previous:
+                days = previous["days"]
+            else:
+                answer = self._json(
+                    [
+                        {"role": "system", "content": WEATHER_PROMPT},
+                        {"role": "user", "content": text},
+                    ],
+                    WEATHER_SCHEMA,
+                )
+                days = answer.get("days") if answer else 0
+                days = days if isinstance(days, int) and not isinstance(days, bool) else 0
+                days = max(0, min(days, 7))
+        elif previous and not _place_named(text):
+            place, days = previous["place"], 0  # "and tomorrow?": the model has nothing to add
         else:
-            outcome = self._call(WEATHER_TOOL, "weather_forecast", {"place": place, "days": days})
-        result = outcome.result if isinstance(outcome.result, dict) else {}
-        if outcome.status != "done" or not result.get("available"):
-            yield (
-                self._not_done(say, outcome, "weather_none")
-                if outcome.status != "done"
-                else (say["weather_none"])
+            answer = self._json(
+                [{"role": "system", "content": WEATHER_PROMPT}, {"role": "user", "content": text}],
+                WEATHER_SCHEMA,
             )
+            place = plain_line(str(answer.get("place") or ""))[:MAX_PLACE] if answer else ""
+            if answer is None:
+                yield say["need_place"]
+                return
+            days = answer.get("days") if answer else 0
+            days = days if isinstance(days, int) and not isinstance(days, bool) else 0
+            days = max(0, min(days, 7))
+            # No place named: the weather where the person is, which Sandro asks about.
+            place = _nominative(_as_written(place, text))
+            wrote = getattr(self.tools, "wrote", None)
+            if place and wrote and not wrote(place):
+                if _place_named(text):  # they named a town the model rewrote: not "here"
+                    yield say["need_place"]
+                    return
+                place = ""  # "яка погода?": the model made up "Kyiv" (KLX, 22.12.2026)
+        # "Tomorrow" is read here: the model asked for one day, which is today (KLX 22.12.2026).
+        ahead = _days_ahead(text) if days <= 2 else 0
+        if previous and not ahead and not _said(_folded_words(text), _TODAY):
+            ahead, days = previous["ahead"], previous["days"]  # "and in Valencia?": same day
+        elif previous and not ahead:
+            days = 0
+        if ahead:
+            days = ahead + 1
+        self.state.remember("weather", {"place": place, "days": days, "ahead": ahead})
+        stored = None if place else saved_place.read()
+        if place:
+            where: dict[str, Any] = {"place": place}
+        elif stored:
+            where = {"latitude": stored[1], "longitude": stored[2]}
+        else:
+            where = {}
+        if days == 0:
+            outcome = self._call(WEATHER_TOOL, "weather_now", where)
+        else:
+            outcome = self._call(WEATHER_TOOL, "weather_forecast", {**where, "days": days})
+        result = outcome.result if isinstance(outcome.result, dict) else {}
+        if outcome.status == "denied":
+            why = MailFlow._why_not(mail_flow.SAY[self.lang], outcome)
+            yield " ".join(filter(None, (WEATHER_DENIED[self.lang], why)))
             return
+        if outcome.status != "done" or not result.get("available"):
+            yield say["weather_none"]
+            return
+        if not place:
+            # Say which town it is: without a stored place it is the capital of the zone.
+            name = stored[0] if stored else str(result.get("place_name") or "")
+            name = plain_line(name)[:MAX_PLACE]
+            place = f"{WEATHER_HERE[self.lang]} ({name})" if name else WEATHER_HERE[self.lang]
         credit = "Weather data by Open-Meteo.com (https://open-meteo.com/, CC BY 4.0)"
         if days == 0:
             yield (
@@ -1444,7 +1699,13 @@ class Secretary:
             )
             return
         rows = []
-        for day in [d for d in result.get("days") or [] if isinstance(d, dict)][:7]:
+        listed = [d for d in result.get("days") or [] if isinstance(d, dict)][:7]
+        if ahead:
+            listed = listed[ahead : ahead + 1]
+            if not listed:
+                yield say["weather_none"]
+                return
+        for day in listed:
             rows.append(
                 say["weather_day"].format(
                     date=plain_line(str(day.get("date") or ""))[:10],
@@ -1466,8 +1727,9 @@ class Secretary:
             return
         raw = listed.result.get("sources")
         rows = raw if isinstance(raw, list) else []
-        ids = [r["id"] for r in rows if isinstance(r, dict) and isinstance(r.get("id"), str)]
-        ids = ids[:MAX_SOURCES]
+        sources = [r for r in rows if isinstance(r, dict) and isinstance(r.get("id"), str)]
+        named = _named_sources(sources, text)
+        ids = [r["id"] for r in (named or sources)][:MAX_SOURCES]
         if not ids:
             yield say["news_none"]
             return
@@ -1482,9 +1744,10 @@ class Secretary:
         rows = []
         for item in [i for i in items if isinstance(i, dict)][:MAX_HEADLINES]:
             title = plain_line(str(item.get("title") or ""))[:MAX_LINE]
-            source = plain_line(str(item.get("source") or ""))[:40]
-            if title:
-                rows.append(f"• {title}" + (f" ({source})" if source else ""))
+            if not title:
+                continue
+            found = source_list.from_result("news_headlines", {"headlines": [item]})[0]
+            rows.append(f"• {title} ({source_list.about(found, self.lang)})")
         yield say["news_head"] + "\n" + "\n".join(rows) if rows else say["news_none"]
 
     # -- 10. the backups --------------------------------------------------------------------
@@ -1497,12 +1760,14 @@ class Secretary:
             and self.tools.function_for(BACKUP_TOOL, "run_now")
         ):
             outcome = self._call(BACKUP_TOOL, "run_now", {})
+            self.state.remember("backup", True)
             if outcome.status == "done":
                 yield say["backup_started"]
             else:
                 yield self._not_done(say, outcome, "backup_start_failed")
             return
         outcome = self._call(BACKUP_TOOL, "status", {})
+        self.state.remember("backup", True)
         status = outcome.result if isinstance(outcome.result, dict) else None
         if outcome.status != "done" or status is None:
             mail = mail_flow.SAY[self.lang]
@@ -1524,6 +1789,143 @@ class Secretary:
         )
         line = say["backup_ok"].format(when=shown) if shown else ""
         yield digest["backup_failed"] if not last.get("ok") else line or digest["backup_none"]
+
+    # -- 12. the theme, "put it back", "try again" after a no, the size of a backup ---------
+
+    def _remember_undo(self, outcome: ToolOutcome) -> None:
+        result = outcome.result if isinstance(outcome.result, dict) else {}
+        before = result.get("before")
+        if isinstance(before, dict) and before:
+            self.state.remember("settings_undo", dict(before))
+
+    def _theme(self, text: str, say: dict[str, str]) -> Iterator[str]:
+        w = secretary_settings
+        scheme = "dark" if _said(_folded_words(text), w.DARK) else "light"
+        outcome = self._call(SETTINGS_TOOL, "set_color_scheme", {"scheme": scheme})
+        if outcome.status == "denied":
+            self.state.remember("denied", (SETTINGS_TOOL, "set_color_scheme"))
+        if outcome.status != "done":
+            yield self._not_done(say, outcome, "not_changed")
+            return
+        self.state.shown.pop("denied", None)
+        self._remember_undo(outcome)
+        yield say[f"scheme_{scheme}"]
+
+    def _settings_undo(self, text: str, say: dict[str, str]) -> Iterator[str]:
+        before = self.state.recent("settings_undo")
+        if not isinstance(before, dict) or not before:
+            yield say["need_undo"]
+            return
+        outcome = self._call(SETTINGS_TOOL, "restore", {"values": before})
+        if outcome.status == "denied":
+            self.state.remember("denied", (SETTINGS_TOOL, "restore"))
+        if outcome.status != "done":
+            yield self._not_done(say, outcome, "not_changed")
+            return
+        self.state.shown.pop("settings_undo", None)
+        yield say["settings_restored"]
+
+    def _switch(self, text: str, say: dict[str, str], switch: str) -> Iterator[str]:
+        on = secretary_toggles.switch_on(_folded_words(text))
+        operation = {"dnd": "set_do_not_disturb", "night": "set_night_light"}[switch]
+        outcome = self._call(SETTINGS_TOOL, operation, {"enabled": bool(on)})
+        if outcome.status == "denied":
+            self.state.remember("denied", (SETTINGS_TOOL, operation))
+        if outcome.status != "done":
+            yield self._not_done(say, outcome, "not_changed")
+            return
+        self.state.shown.pop("denied", None)
+        self.state.remember("switch", switch)
+        self._remember_undo(outcome)
+        yield say[f"{switch}_{'on' if on else 'off'}"]
+
+    def _dnd(self, text: str, say: dict[str, str]) -> Iterator[str]:
+        yield from self._switch(text, say, "dnd")
+
+    def _night(self, text: str, say: dict[str, str]) -> Iterator[str]:
+        yield from self._switch(text, say, "night")
+
+    def _text_scale(self, text: str, say: dict[str, str]) -> Iterator[str]:
+        read = self._call(SETTINGS_TOOL, "get", {})
+        values = read.result.get("values") if isinstance(read.result, dict) else None
+        if read.status != "done" or not isinstance(values, dict):
+            yield self._not_done(say, read, "not_changed")
+            return
+        current = values.get("text_scale")
+        current = float(current) if isinstance(current, (int, float)) else 1.0
+        step = TEXT_STEP if secretary_toggles.larger(_folded_words(text)) else -TEXT_STEP
+        low, high = TEXT_RANGE
+        scale = round(min(high, max(low, current + step)), 2)
+        if (scale - current) * step <= 0:
+            yield say["text_limit"].format(percent=round(current * 100))
+            return
+        outcome = self._call(SETTINGS_TOOL, "set_text_scale", {"scale": scale})
+        if outcome.status == "denied":
+            self.state.remember("denied", (SETTINGS_TOOL, "set_text_scale"))
+        if outcome.status != "done":
+            yield self._not_done(say, outcome, "not_changed")
+            return
+        self.state.shown.pop("denied", None)
+        self.state.remember("text_size", True)
+        self._remember_undo(outcome)
+        yield say["text_size"].format(percent=round(scale * 100))
+
+    def _rollback_last(self, text: str, say: dict[str, str]) -> Iterator[str]:
+        """The newest saved state that is neither the running one nor already chosen for
+        the next start. Sandro asks the person before anything happens."""
+        said = recipes.SAY[self.lang]
+        listed = self.state.recent("snapshots") or []
+        kept = [s for s in listed if not (s.get("current") or s.get("next"))]
+        if not kept:
+            yield said["no_snapshot"]
+            return
+        chosen = max(reversed(kept), key=lambda s: str(s.get("date") or ""))
+        outcome = self._call(SYSTEM_TOOL, "rollback", {"snapshot": chosen["snapshot"]})
+        if outcome.status == "denied":
+            self.state.remember("denied", (SYSTEM_TOOL, "rollback"))
+        if outcome.status != "done":
+            yield self._not_done(said, outcome, "rollback_failed")
+            return
+        self.state.shown.pop("snapshots", None)
+        yield said["rolled_back"].format(snapshot=chosen["snapshot"], date=chosen.get("date") or "")
+
+    def _denied_again(self, text: str, say: dict[str, str]) -> Iterator[str]:
+        yield say["denied_again"]
+
+    def _backup_copy(self, text: str, say: dict[str, str]) -> Iterator[str]:
+        outcome = self._call(BACKUP_TOOL, "run_now", {})
+        if outcome.status == "denied":
+            self.state.remember("denied", (BACKUP_TOOL, "run_now"))
+        if outcome.status != "done":
+            yield self._not_done(say, outcome, "backup_start_failed")
+            return
+        self.state.remember("backup", True)
+        yield say["copy_started"]
+
+    def _backup_size(self, text: str, say: dict[str, str]) -> Iterator[str]:
+        outcome = self._call(BACKUP_TOOL, "status", {})
+        status = outcome.result if isinstance(outcome.result, dict) else None
+        if outcome.status != "done" or status is None:
+            yield self._not_done(say, outcome, "quick_failed")
+            return
+        last = status.get("last_backup") or status.get("last")
+        size = None
+        if isinstance(last, dict):
+            for key in ("bytes", "size_bytes"):
+                value = last.get(key)
+                if isinstance(value, int | float) and not isinstance(value, bool) and value > 0:
+                    size = int(value)
+                    break
+        if size is None and self.tools.function_for(BACKUP_TOOL, "overview"):
+            more = self._call(BACKUP_TOOL, "overview", {})
+            result = more.result if isinstance(more.result, dict) else {}
+            value = result.get("total_bytes")
+            if isinstance(value, int | float) and not isinstance(value, bool) and value > 0:
+                size = int(value)
+        if size is None:
+            yield say["backup_size_none"]
+            return
+        yield say["backup_size"].format(size=_human_size(size))
 
     # -- 11. the volume, the programs and the windows ----------------------------------
 
@@ -1553,6 +1955,7 @@ class Secretary:
             yield self._not_done(say, outcome, "quick_failed")
             return
         self.state.remember("volume", target)
+        self._remember_undo(outcome)
         yield say["volume_set"].format(percent=target)
 
     def _apps_list(self, text: str, say: dict[str, str]) -> Iterator[str]:
@@ -1678,6 +2081,118 @@ class Secretary:
         except (ValueError, RecursionError):
             return None
         return value if isinstance(value, dict) else None
+
+
+def _named_sources(sources: list[dict[str, Any]], text: str) -> list[dict[str, Any]]:
+    """The sources the message names ("news from BBC"), in the order of the list; none when it
+    names none. A name counts when all its words (of three letters or more) are in the message."""
+    said = _folded_words(text)
+    found = []
+    for source in sources:
+        words = [w for w in _folded_words(str(source.get("name") or "")) if len(w) >= 3]
+        if words and all(w in said for w in words):
+            found.append(source)
+    return found
+
+
+def _human_size(n: int) -> str:
+    size = float(max(n, 0))
+    if size < 1000:
+        return f"{int(size)} B"
+    for unit in ("kB", "MB", "GB", "TB"):
+        size /= 1000
+        if size < 1000 or unit == "TB":
+            return (
+                f"{size:.1f}".rstrip("0").rstrip(".") + f" {unit}"
+                if size < 10
+                else f"{size:.0f} {unit}"
+            )
+    return ""  # pragma: no cover
+
+
+_PLACE_WORD = re.compile(r"[^\W\d_]+(?:-[^\W\d_]+)*")
+_AFTER_TOMORROW = re.compile(r"\b(?:післязавтра|day after tomorrow|pasado mañana|pojutrze)\b")
+# "This morning", not "tomorrow".
+_MORNING = re.compile(r"\b(?:(?:por|de) la mañana|esta mañana|heute morgen|guten morgen)\b")
+
+
+def _days_ahead(text: str) -> int:
+    """1 for "tomorrow", 2 for the day after, 0 when the message names neither."""
+    low = _MORNING.sub(" ", text.lower())
+    if _AFTER_TOMORROW.search(low):
+        return 2
+    return 1 if _said(_folded_words(low), _TOMORROW) else 0
+
+
+def _as_written(place: str, text: str) -> str:
+    """The person's own word when the model dropped a letter or two inside the name.
+
+    KLX, 22.12.2026: "Сагуно" for "сагунто", 4 times of 9. The first letters and the last
+    one must agree, so a nominative the model made ("Валенсії" to "Валенсія") stays.
+    """
+    name = place.casefold()
+    words = _PLACE_WORD.findall(text)
+    if len(name) < 4 or name in (w.casefold() for w in words):
+        return place
+    for word in words:
+        low = word.casefold()
+        if not 0 < len(low) - len(name) <= 2 or low[:3] != name[:3] or low[-1] != name[-1]:
+            continue
+        rest = iter(low)
+        if all(letter in rest for letter in name):
+            return word[0].upper() + word[1:]
+    return place
+
+
+def _nominative(place: str) -> str:
+    """Turn "Валенсії" into "Валенсія": the model keeps the case of the message (KLX, 22.12.2026).
+
+    Only this ending: no Ukrainian place name is called "…ії", while "…і" may be its own.
+    """
+    return place[:-2] + "ія" if place.endswith("ії") else place
+
+
+_HERE = re.compile(
+    r"\b(?:тут|у мене|в мене|моєму міст\w*|моєму місц\w*|here|near me|where i am|my (?:city|town"
+    r"|location|place)|aquí|aqui|tutaj|hier|ici|qui|aici|tady|zde|čia|hemen)\b"
+)
+WEATHER_HERE = {
+    "uk": "Там, де ви",
+    "en": "Where you are",
+    "es": "Donde estás",
+    "pl": "U ciebie",
+    "de": "Bei dir",
+    "fr": "Chez vous",
+    "it": "Dove sei",
+    "ro": "Unde sunteți",
+    "cs": "U vás",
+    "lt": "Pas jus",
+    "ca": "On ets",
+    "ca@valencia": "On eres",
+    "gl": "Onde estás",
+    "eu": "Zauden lekuan",
+    "pt": "Onde está",
+}
+
+
+# Sandro refused the call: not "the place is unknown" (KLX, 22.12.2026).
+WEATHER_DENIED = {
+    "uk": "Sandro не дозволив запит про погоду, тож нічого не надіслано.",
+    "en": "Sandro did not allow the weather request, so nothing was sent.",
+    "es": "Sandro no ha permitido la consulta del tiempo, así que no se ha enviado nada.",
+    "pl": "Sandro nie zezwolił na zapytanie o pogodę, więc nic nie zostało wysłane.",
+    "de": "Sandro hat die Wetterabfrage nicht erlaubt, es wurde also nichts gesendet.",
+    "fr": "Sandro n'a pas autorisé la demande météo : rien n'a été envoyé.",
+    "it": "Sandro non ha consentito la richiesta del meteo, quindi non è stato inviato nulla.",
+    "ro": "Sandro nu a permis cererea despre vreme, deci nu s-a trimis nimic.",
+    "cs": "Sandro dotaz na počasí nepovolil, takže se nic neodeslalo.",
+    "lt": "Sandro neleido orų užklausos, todėl niekas neišsiųsta.",
+    "ca": "Sandro no ha permès la consulta del temps, així que no s'ha enviat res.",
+    "ca@valencia": "Sandro no ha permés la consulta del temps, així que no s'ha enviat res.",
+    "gl": "Sandro non permitiu a consulta do tempo, así que non se enviou nada.",
+    "eu": "Sandrok ez du eguraldiaren eskaera onartu, beraz ez da ezer bidali.",
+    "pt": "O Sandro não permitiu o pedido do tempo, por isso nada foi enviado.",
+}
 
 
 def _deg(value: Any) -> str:
