@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Tue Dec 22 22:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.28: require firewalld, which the preset already enables but the
+  image did not have (issue #769)
+
+-------------------------------------------------------------------
 Tue Dec 22 18:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.27: fonts with the metrics of the Microsoft ones

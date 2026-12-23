@@ -6,7 +6,7 @@
 #
 
 Name:           patterns-vilna
-Version:        0.27
+Version:        0.28
 Release:        0
 Summary:        Patterns for Vilna OS
 License:        GPL-3.0-or-later
@@ -113,6 +113,9 @@ Requires:       ipp-usb
 # A printer found on the network is printed to by its .local name: Avahi
 # resolves it for every program through nss-mdns.
 Requires:       nss-mdns
+# The firewall the preset enables (issue #769); zypp-no-recommends means it
+# comes only if named here.
+Requires:       firewalld
 Requires:       simple-scan
 Requires:       simple-scan-lang
 # VPN (ADR 0027): Proton VPN, offered first (openSUSE's package), and

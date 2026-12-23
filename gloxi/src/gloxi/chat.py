@@ -31,6 +31,7 @@ from gloxi import (
     refusals,
     secretary,
     sources,
+    starters,
     tidy_flow,
     why_flow,
 )
@@ -226,6 +227,7 @@ def extras(
     help_mode: str = "off",
     language_hint: str = "off",
     ui_lang: str | None = None,
+    quote_hint: bool | None = None,
 ) -> str:
     """What goes after the person's message in one request to the local model.
 
@@ -234,9 +236,13 @@ def extras(
     (``help_inject``); ``language_hint="inline"`` reminds the model of the
     person's language in any of the 15 (``lang_hint``). The settings turn
     both on by default (measured 5.12 and 7.12); Catalan and Valencian get no
-    language reminder (``lang_hint.NOT_REMINDED``).
+    language reminder (``lang_hint.NOT_REMINDED``), except next to a Spanish
+    quote (``lang_hint.quote_hint``). ``quote_hint`` keeps that one on for a
+    later message of a conversation; by default it follows ``language_hint``.
     """
-    if help_mode != "inline" and language_hint != "inline":
+    if quote_hint is None:
+        quote_hint = language_hint == "inline"
+    if help_mode != "inline" and language_hint != "inline" and not quote_hint:
         # Small local models drift from Ukrainian into Russian, above all
         # after a function result in English (Build14.6).
         return f"\n\n{UKRAINIAN_HINT}" if is_ukrainian(text) else ""
@@ -255,6 +261,10 @@ def extras(
             added.append(reminder)
     elif is_ukrainian(text):
         added.append(UKRAINIAN_HINT)
+    if quote_hint:
+        quoting = lang_hint.quote_hint(text, lang, helpdocs.guess_language)
+        if quoting:
+            added.append(quoting)
     return "".join(f"\n\n{part}" for part in added)
 
 
@@ -543,6 +553,8 @@ class Conversation:
                 return
         pending: Message = {"role": "user", "content": text}
         added = ""
+        # Someone's letter or bill pasted under a start: the model only reads it.
+        material = starters.carries_material(text)
         if route.target == "local":
             # Reminders and help go only into this request: at the end, so the
             # cached start stays, and not into the history (which may go to
@@ -561,6 +573,8 @@ class Conversation:
                 help_mode=self.help_mode,
                 language_hint=self.language_hint if (not self.history or switched) else "off",
                 ui_lang=self.ui_lang,
+                # Every time: the quote pulls a later message into Spanish too.
+                quote_hint=self.language_hint == "inline",
             )
         # A comparison of things in the world goes to the model with its own short system
         # prompt and no functions. A comparison of weather or news still needs them.
@@ -576,7 +590,7 @@ class Conversation:
             request = [*self.messages(route.target), pending]
             tools = None
         else:
-            tools = self.tools if self.tools and not general else None
+            tools = self.tools if self.tools and not (material or general) else None
             if tools and not tools.available():
                 tools = None
             if tools:
@@ -618,7 +632,7 @@ class Conversation:
         if tools and self.remember_refusals:
             # Earlier "no"s lapse or, when the person asks again, are lifted.
             self.refusals.begin(text, self.user_turn, ui_lang=self.ui_lang)
-        if self.live_data == "honest":
+        if self.live_data == "honest" and not material:
             wanted = live_data.kind(text, self._live_kind)
             self._live_kind = wanted
             offered_now, hidden_now = self._visible_tools(text), self._hidden_tools(text)
