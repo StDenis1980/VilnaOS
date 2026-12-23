@@ -272,6 +272,7 @@ export class WallpaperFace {
             this._root.add_child(row);
             const weatherTile = new St.BoxLayout({style_class: 'vilna-face-tile', x_expand: true});
             weatherTile.add_child(this._weatherBlock(L, false));
+            this._weatherTile = weatherTile;
             this._root.add_child(weatherTile);
         } else if (style === 'time') {
             this._root.add_child(make('time', 'vilna-face-bigtime'));
@@ -318,7 +319,7 @@ export class WallpaperFace {
         }
         this._root = this._labels = this._playerBox = this._bars = this._barActors = null;
         this._head = this._glassHead = null;
-        this._names = this._contour = this._glassRule = this._playerTile = null;
+        this._names = this._contour = this._glassRule = this._playerTile = this._weatherTile = null;
         this._scale = 0;
         this._weekdayId = 0;
         this._style = 'off';
@@ -532,6 +533,9 @@ export class WallpaperFace {
             if (w?.icon)
                 L.icon.icon_name = w.icon;
             L.weather.visible = Boolean(w) && this._settings.get_boolean('desktop-face-weather');
+            // «Tiles»: without the weather its tile goes too.
+            if (this._weatherTile)
+                this._weatherTile.visible = L.weather.visible;
         } else if (L.weather) {
             L.weather.text = weatherLine(this._weather, {range: this._style === 'sentence'}) ?? '';
         }
