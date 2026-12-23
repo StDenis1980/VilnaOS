@@ -17,6 +17,7 @@ from gloxi import (
     calc_dates,
     calc_words,
     chat_budget,
+    freelance,
     general_question,
     help_inject,
     helpdocs,
@@ -29,6 +30,7 @@ from gloxi import (
     net_live,
     recipes,
     refusals,
+    scam_check,
     secretary,
     sources,
     starters,
@@ -286,7 +288,10 @@ class Conversation:
         morning_digest: bool = False,
         schedule: bool = False,
         why_flow: bool = False,
+        scam_check: bool = False,
         recipes: bool = False,
+        freelance_recipes: bool = False,
+        translator: freelance.Translator | None = None,
         action_log: bool = False,
         usage_log: usage.UsageLog | None = None,
         say_denial: bool = False,
@@ -305,6 +310,9 @@ class Conversation:
         self.permission = net_consent.person_permission() if session_permission else None
         # The question waiting for a yes or a no: (scope, the message that needed it).
         self._asking: tuple[str, str] | None = None
+        # The sources of the last search, and for how many more messages (gloxi.sources).
+        self._recent_sources: list[sources.Source] = []
+        self._follow_ups = 0
         # The kind of live data the last message asked for (live_data.py).
         self._live_kind: str | None = None
         self.help_mode = help_mode
@@ -321,8 +329,13 @@ class Conversation:
         self.schedule_store: schedule_mod.Store | None = None
         # [tools] why_flow: "why does it not work" from fixed steps (off until measured).
         self.why_flow = why_flow
+        # [tools] scam_check: "is this a scam?" about a pasted message, by fixed rules.
+        self.scam_check = scam_check
         # [tools] recipes: the secretary's frequent requests as fixed steps (gloxi.secretary).
         self.recipes = recipes
+        # [tools] freelance: letters, translations, receipts, contracts, archive (gloxi.freelance).
+        self.freelance_recipes = freelance_recipes
+        self.translator = translator
         self.secretary_state = secretary.State()
         # [tools] action_log: "what did you do" and "undo that" (off until measured).
         self.action_log = action_log
@@ -368,6 +381,7 @@ class Conversation:
         self.cloud_from = 0
         self.sent_to_cloud = False
         self._asking = None  # a grant already given lasts until the service ends
+        self._recent_sources, self._follow_ups = [], 0
         self.refusals.reset()
         self.router.new_conversation()
         if self.tools:
@@ -444,6 +458,8 @@ class Conversation:
 
     def route(self, text: str, *, force: Target | None = None) -> Route:
         """Decide where ``text`` would go, without sending it."""
+        if self.scam_check and scam_check.wants(text):
+            force = "local"  # the rules answer; the pasted text goes nowhere
         return self.router.decide(text, force=force)
 
     def ask(self, text: str, route: Route) -> Iterator[str]:
@@ -538,6 +554,14 @@ class Conversation:
                 self._way("memory")
                 yield outcome.message
                 return
+        if self.scam_check and scam_check.wants(text):
+            # Fixed rules answer; no model reads the pasted text and it is not kept.
+            told = scam_check.answer(text, self.ui_lang)
+            self._way("scam_check")
+            self.history.append({"role": "user", "content": scam_check.KEPT})
+            self.history.append({"role": "assistant", "content": told})
+            yield told
+            return
         if self.tools is not None and getattr(self.tools, "own", False):
             # A message that is only a sum: the program answers, the model is not asked.
             lang = mail_flow.language(text)
@@ -628,6 +652,10 @@ class Conversation:
         parts: list[str] = []
         search_results: object | None = None
         listed_sources: list[sources.Source] = []  # what news and search returned, numbered
+        # "Give me the link" comes as a later message, with no new search (#774).
+        earlier_sources = self._recent_sources if self._follow_ups > 0 else []
+        self._follow_ups -= 1
+        dropped: list[str] = []  # addresses taken out of the model's words
         computed: list[calc_block.Computation] = []
         if tools and self.remember_refusals:
             # Earlier "no"s lapse or, when the person asks again, are lifted.
@@ -667,6 +695,23 @@ class Conversation:
                 self.history.append({"role": "assistant", "content": told})
                 yield told
                 return
+        if tools and self.freelance_recipes and freelance.wants(tools, text):
+            # Before the tidy flow: "collect the receipts in Downloads for the accountant".
+            self._way("freelance")
+            for piece in freelance.Freelance(
+                tools,
+                self.router.complete_local,
+                translator=self.translator,
+                today=self.today(),
+                user_turn=self.user_turn,
+                on_tool=self._tool_done,
+                ui_lang=self.ui_lang,
+            ).run(text):
+                parts.append(piece)
+                yield piece
+            self.history.append(pending)
+            self.history.append({"role": "assistant", "content": "".join(parts)})
+            return
         if tools and tidy_flow.wants(tools, text):
             # "Tidy up Downloads" as fixed steps: plan, tell, move after Sandro asks.
             self._way("tidy")
@@ -795,8 +840,26 @@ class Conversation:
             offered = self._visible_tools(text) if tools and round_ < MAX_TOOL_ROUNDS else None
             calls: list[ToolCall] = []
             said: list[str] = []
-            # After a search the model's words lose any address it writes (#774).
-            cleaner = sources.Cleaner(listed_sources) if listed_sources else None
+            # After a search the model's words lose any address it writes (#774). An
+            # address it was given (the help, the question) is not its own invention.
+            numbered = listed_sources or earlier_sources
+            cleaner = None
+            if numbered:
+                # What a search or another outside read returned is not "given": a
+                # headline can carry an address of its own.
+                outside = {
+                    c.get("id")
+                    for m in request
+                    for c in m.get("tool_calls") or []
+                    if (name := c.get("function", {}).get("name")) in sources.FUNCTIONS
+                    or (tools is not None and tools.reads_outside(name))
+                }
+                given = " ".join(
+                    str(m.get("content") or "")
+                    for m in request
+                    if m.get("role") != "tool" or m.get("tool_call_id") not in outside
+                )
+                cleaner = sources.Cleaner(numbered, sources.addresses(given))
             for event in self.router.stream_events(request, route, offered):
                 if isinstance(event, ToolStarted):
                     if self.on_status is not None:
@@ -810,9 +873,11 @@ class Conversation:
                     if shown:
                         parts.append(shown)
                         yield shown
-            if cleaner and (shown := cleaner.flush()):
-                parts.append(shown)
-                yield shown
+            if cleaner:
+                if shown := cleaner.flush():
+                    parts.append(shown)
+                    yield shown
+                dropped.extend(cleaner.dropped)
             if self.on_status is not None:
                 self.on_status(None)  # the call is whole: the function runs now
             if not calls or tools is None or not offered:
@@ -953,6 +1018,10 @@ class Conversation:
                 if extra:
                     yield extra
         answer = "".join(parts)
+        if listed_sources:
+            self._recent_sources, self._follow_ups = listed_sources, sources.FOLLOW_UPS
+        elif earlier_sources and (dropped or sources.numbers_in(answer, len(earlier_sources))):
+            listed_sources = earlier_sources  # a follow-up about the last search
         if listed_sources:
             # The list is the program's: title and address as the source sent them.
             lang = lang_hint.choose(helpdocs.guess_language(text), self.ui_lang)

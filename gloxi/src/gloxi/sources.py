@@ -12,9 +12,11 @@ the network.
 from __future__ import annotations
 
 import re
+import unicodedata
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
+from urllib.parse import urlsplit
 
 from gloxi.i18n import N_
 from gloxi.live_data import translate
@@ -22,6 +24,8 @@ from gloxi.live_data import translate
 FUNCTIONS = ("news_headlines", "web_search")
 # Sources listed when the model cites no number.
 MAX_UNCITED = 4
+# Later messages that may still ask about the last search ("give me the link").
+FOLLOW_UPS = 2
 MAX_TITLE = 200
 
 HEADING = N_("Sources:")
@@ -69,12 +73,47 @@ def _title(value: object) -> str:
     return " ".join(clean(_line(value), ()).split())
 
 
+def _has_mixed_scripts(host: str) -> bool:
+    """True when any host label mixes Latin with Cyrillic or Greek (IDN homoglyph)."""
+    for label in host.rstrip(".").split("."):
+        if label.lower().startswith("xn--"):
+            try:
+                label = label.encode("ascii").decode("idna")
+            except UnicodeError:
+                return True
+        scripts: set[str] = set()
+        for ch in label:
+            if not ch.isalpha():
+                continue
+            name = unicodedata.name(ch, "")
+            for script in ("LATIN", "CYRILLIC", "GREEK"):
+                if script in name:
+                    scripts.add(script)
+                    break
+        if len(scripts) > 1:
+            return True
+    return False
+
+
 def _address(value: object) -> str:
-    """An http(s) address in one piece, or nothing."""
+    """An http(s) address in one piece, with a valid non-spoofed host, or nothing."""
     text = value.strip() if isinstance(value, str) else ""
-    if not text.lower().startswith(("https://", "http://")) or len(text) > 2000:
+    if not text or len(text) > 2000 or not text.isprintable():
         return ""
-    return text if text.isprintable() and " " not in text else ""
+    if any(ch.isspace() or ch == "\u2800" for ch in text):
+        return ""
+    try:
+        parsed = urlsplit(text)
+    except ValueError:
+        return ""
+    if parsed.scheme.lower() not in ("http", "https"):
+        return ""
+    if parsed.username is not None or parsed.password is not None or "@" in parsed.netloc:
+        return ""
+    host = parsed.hostname
+    if not host or _has_mixed_scripts(host):
+        return ""
+    return text
 
 
 def from_result(function: str, result: object) -> list[Source]:
@@ -85,7 +124,7 @@ def from_result(function: str, result: object) -> list[Source]:
         from gloxi.web_answer import parse_items
 
         return [
-            Source(_title(i.title), _line(i.domain), _address(i.url), show_date(i.date))
+            Source(_title(i.title), _title(i.domain), _address(i.url), show_date(i.date))
             for i in parse_items(result)
         ]
     if function == "news_headlines":
@@ -94,16 +133,19 @@ def from_result(function: str, result: object) -> list[Source]:
         rows = result.get("headlines")
         if not isinstance(rows, list):
             return []
-        return [
-            Source(
+        out: list[Source] = []
+        for r in rows[:MAX_ITEMS]:
+            if not isinstance(r, Mapping):
+                continue
+            item = Source(
                 _title(r.get("title")),
-                _line(r.get("source")),
+                _title(r.get("source")),
                 _address(r.get("link")),
                 show_date(r.get("time")),
             )
-            for r in rows[:MAX_ITEMS]
-            if isinstance(r, Mapping)
-        ]
+            if any((item.title, item.name, item.url, item.date)):
+                out.append(item)
+        return out
     return []
 
 
@@ -124,41 +166,71 @@ def why_nothing(status: str, result: object, lang: str | None) -> str:
 # -- the model's words ---------------------------------------------------------------------
 
 _BODY = r"[^\s<>()\[\]\"'«»]"
+_ZW = re.compile(r"[\u200b\u200c\u200d\ufeff]")
 _URL = (
-    rf"(?:(?:https?|ftp)://|www\.){_BODY}+"
-    rf"|(?<![\w@./-])(?:[\w-]+\.)+[a-z]{{2,24}}/{_BODY}*"
+    rf"(?:(?:https?|ftp)://|//)(?:\[[0-9a-fA-F:]+\]|{_BODY})+"
+    rf"|(?:javascript|data|file|vbscript):{_BODY}+"
+    rf"|www\.{_BODY}+"
+    rf"|(?<![\w@./-])(?:[\w-]+\.)+(?:xn--[a-z0-9]{{2,59}}|[^\W\d_]{{2,24}})(?::\d{{1,5}})?/{_BODY}*"
 )
-_MD_LINK = re.compile(rf"!?\[([^\]\n]*)\]\(\s*<?({_URL})[^)\n]*\)", re.IGNORECASE)
+_MD_TARGET = rf"(?:{_URL}|(?:[\w-]+\.)+(?:xn--[a-z0-9]{{2,59}}|[a-z]{{2,24}}))"
+_MD_LINK = re.compile(rf"!?\[([^\[\]\n]*)\]\(\s*<?({_MD_TARGET})[^)\n]*\)", re.IGNORECASE)
 _WRAPPED = re.compile(rf"[ \t]*[(<]\s*({_URL})\s*[)>]", re.IGNORECASE)
 _BARE = re.compile(_URL, re.IGNORECASE)
-_MARKS = re.compile(r"\[\s*(\d{1,3}(?:\s*,\s*\d{1,3})*)\s*\]")
-_WHOLE_BRACKET = re.compile(r"\[[^\]\n]*\](?:\([^)\n]*\)|[^(\]])")
+_MARKS = re.compile(r"\[\s*(\d+(?:\s*,\s*\d+)*)\s*\]")
+_WHOLE_BRACKET = re.compile(r"\[[^\[\]\n]*\](?:\([^)\n]*\)|[^(\]])")
 _MAX_HOLD = 400
 
 
-def clean(text: str, sources: Sequence[Source]) -> str:
-    """``text`` without addresses; a known one becomes its number, a wrong number goes."""
+def addresses(text: str) -> set[str]:
+    """The addresses written in ``text``, in the form :func:`clean` compares."""
+    return {_bare_form(m.group(0)) for m in _BARE.finditer(text)}
+
+
+def _bare_form(url: str) -> str:
+    return url.rstrip(".,;:!?").rstrip("/")
+
+
+def clean(
+    text: str,
+    sources: Sequence[Source],
+    keep: frozenset[str] | set[str] = frozenset(),
+    dropped: list[str] | None = None,
+) -> str:
+    """``text`` without addresses; a known one becomes its number, a wrong number goes.
+
+    An address in ``keep`` stays as written. Each one taken out is added to ``dropped``.
+    """
     numbers = {s.url.rstrip("/"): n for n, s in enumerate(sources, start=1) if s.url}
 
     def mark(url: str) -> str:
-        n = numbers.get(url.rstrip(".,;:!?").rstrip("/"))
+        if dropped is not None:
+            dropped.append(url)
+        n = numbers.get(_bare_form(url))
         return f"[{n}]" if n else ""
 
     def link(match: re.Match[str]) -> str:
+        if _bare_form(match.group(2)) in keep:
+            return match.group(0)
         return " ".join(part for part in (match.group(1), mark(match.group(2))) if part)
 
     def wrapped(match: re.Match[str]) -> str:
+        if _bare_form(match.group(1)) in keep:
+            return match.group(0)
         found = mark(match.group(1))
         return f" {found}" if found else ""
 
     def bare(match: re.Match[str]) -> str:
         url = match.group(0)
+        if _bare_form(url) in keep:
+            return url
         return mark(url) + url[len(url.rstrip(".,;:!?")) :]
 
     def marks(match: re.Match[str]) -> str:
         kept = [n for n in re.findall(r"\d+", match.group(1)) if 1 <= int(n) <= len(sources)]
         return "".join(f"[{n}]" for n in kept)
 
+    text = _ZW.sub("", text)
     text = _MD_LINK.sub(link, text)
     text = _WRAPPED.sub(wrapped, text)
     text = _BARE.sub(bare, text)
@@ -168,8 +240,12 @@ def clean(text: str, sources: Sequence[Source]) -> str:
 class Cleaner:
     """:func:`clean` over a stream: a word or a link is held until it is whole."""
 
-    def __init__(self, sources: Sequence[Source]) -> None:
+    def __init__(
+        self, sources: Sequence[Source], keep: frozenset[str] | set[str] = frozenset()
+    ) -> None:
         self.sources = sources
+        self.keep = keep
+        self.dropped: list[str] = []  # addresses taken out so far
         self.held = ""
 
     def feed(self, piece: str) -> str:
@@ -180,20 +256,25 @@ class Cleaner:
         if unfinished and not _WHOLE_BRACKET.match(self.held, opened, cut):
             cut = opened
         ready, self.held = self.held[:cut], self.held[cut:]
-        return clean(ready, self.sources)
+        return clean(ready, self.sources, self.keep, self.dropped)
 
     def flush(self) -> str:
         ready, self.held = self.held, ""
-        return clean(ready, self.sources)
+        return clean(ready, self.sources, self.keep, self.dropped)
 
 
 # -- the program's list --------------------------------------------------------------------
 
 
+def numbers_in(answer: str, count: int) -> list[int]:
+    """The source numbers ``answer`` cites, of ``count`` sources."""
+    found = {int(n) for m in _MARKS.finditer(answer) for n in re.findall(r"\d+", m.group(1))}
+    return sorted(n for n in found if 1 <= n <= count)
+
+
 def cited(answer: str, count: int) -> list[int]:
     """The numbers the answer cites; the first few when it cites none."""
-    found = {int(n) for m in _MARKS.finditer(answer) for n in re.findall(r"\d+", m.group(1))}
-    kept = sorted(n for n in found if 1 <= n <= count)
+    kept = numbers_in(answer, count)
     return kept or list(range(1, min(count, MAX_UNCITED) + 1))
 
 
@@ -215,7 +296,8 @@ def block(
     for n in cited(answer, len(sources)):
         source = sources[n - 1]
         title = f"{source.title} — " if source.title and not history else ""
-        rows.append(f"[{n}] {title}{about(source, lang)}")
+        meta = source.date or translate(DATE_UNKNOWN, lang) if history else about(source, lang)
+        rows.append(f"[{n}] {title}{meta}")
         if source.url and not history:
             rows.append(source.url)
     if not rows:

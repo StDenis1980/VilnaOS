@@ -21,7 +21,7 @@ measurements (roadmap 2.4).
 from __future__ import annotations
 
 import re
-from collections.abc import Callable, Iterable, Iterator, Sequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, replace
 from gettext import gettext as _
 from typing import Literal, Protocol
@@ -59,6 +59,10 @@ class NetworkRefused(CloudNotAllowed):
 
     ``str(exc)`` is already in the person's language.
     """
+
+
+class MaskingError(CloudNotAllowed, RuntimeError):
+    """Cloud masking is enabled but unavailable or returned an unusable result."""
 
 
 # Opens the way to the internet before the first message to the cloud, or
@@ -119,6 +123,7 @@ class Router:
     def new_conversation(self) -> None:
         """Forget the masked values of the previous conversation."""
         self.secrets = _secret_hider()
+        self.guard = None
         if self._guard_factory:
             self.guard = self._guard_factory()
 
@@ -150,14 +155,23 @@ class Router:
         if route.target == "local":
             yield from self.local.stream(messages)
             return
+        if route.target != "cloud":
+            raise ValueError(f"unknown route target {route.target!r}")
         if not self.cloud_enabled:
             raise CloudNotAllowed("the cloud is turned off")
+        cloud_messages = _strip_tool_context(messages)
+        if self.guard is None:
+            # With no factory wired in, the answer says it was not masked. A
+            # factory that gave nothing is a broken gateway: send nothing.
+            if self.policy.mask_cloud and self._guard_factory:
+                raise MaskingError("cloud masking is enabled but no privacy guard is configured")
+            if self.network is not None:
+                self.network()
+            yield from self.cloud.stream(cloud_messages)
+            return
+        masked = _mask_for_cloud(self.guard, cloud_messages)
         if self.network is not None:
             self.network()
-        if self.guard is None:
-            yield from self.cloud.stream(messages)
-            return
-        masked = self.guard.mask_messages(messages)
         answer = []
         for piece in self.guard.unmask_stream(self.cloud.stream(masked)):
             answer.append(piece)
@@ -165,7 +179,7 @@ class Router:
         # The model may have changed a placeholder beyond recognition, so a
         # real value is missing from the answer: say so rather than hide it.
         unresolved = getattr(self.guard, "unresolved", None)
-        if unresolved and unresolved("".join(answer)):
+        if unresolved and unresolved(self.secrets.conceal("".join(answer))):
             yield "\n\n" + _(MISSING_VALUES_NOTE)
 
     def complete_local(self, messages: Sequence[Message], schema: dict) -> str:
@@ -186,9 +200,11 @@ class Router:
         File contents and paths from tools stay on this computer: the cloud
         model gets no tools, and the conversation keeps no tool messages.
         """
-        if route.target != "local":
+        if route.target == "cloud":
             yield from self.stream(messages, route)
             return
+        if route.target != "local":
+            raise ValueError(f"unknown route target {route.target!r}")
         held = ""
         for event in self.local.stream_events(
             self.secrets.mask_messages(messages, hint=False), tools
@@ -234,3 +250,59 @@ def _secret_hider():
 
 def _host(url: str) -> str:
     return urlsplit(url).hostname or url
+
+
+def _strip_tool_context(messages: Sequence[Message]) -> list[Message]:
+    """Drop tool-role messages and tool_calls payloads before any cloud request."""
+    cleaned: list[Message] = []
+    for msg in messages:
+        if msg.get("role") == "tool":
+            continue
+        copy = {k: v for k, v in msg.items() if k != "tool_calls"}
+        cleaned.append(copy)  # type: ignore[arg-type]
+    return cleaned
+
+
+def _mask_for_cloud(guard: CloudGuard, messages: Sequence[Message]) -> list[Message]:
+    """Mask messages (including structured text parts) and validate output fail-closed."""
+    prepared: list[Message] = []
+    for msg in messages:
+        content = msg.get("content")
+        if isinstance(content, list):
+            parts = []
+            for part in content:
+                if (
+                    isinstance(part, Mapping)
+                    and part.get("type") == "text"
+                    and isinstance(part.get("text"), str)
+                ):
+                    masked_part = _validated_mask(
+                        guard, [{"role": "user", "content": part["text"]}]
+                    )
+                    parts.append({**part, "text": masked_part[-1]["content"]})
+                else:
+                    raise MaskingError("unsupported structured content part for cloud masking")
+            prepared.append({**msg, "content": parts})  # type: ignore[arg-type]
+        elif content is None or isinstance(content, str):
+            prepared.append(msg)
+        else:
+            raise MaskingError(f"unsupported message content type: {type(content).__name__}")
+    return _validated_mask(guard, prepared)
+
+
+def _validated_mask(guard: CloudGuard, messages: Sequence[Message]) -> list[Message]:
+    raw = guard.mask_messages(messages)
+    if raw is None or isinstance(raw, (str, bytes, Mapping)):
+        raise MaskingError("mask_messages returned invalid output")
+    try:
+        masked = list(raw)
+    except TypeError as exc:
+        raise MaskingError("mask_messages output is not iterable") from exc
+    if messages and len(masked) < len(messages):
+        raise MaskingError("mask_messages returned truncated output")
+    for item in masked:
+        if not isinstance(item, Mapping) or not isinstance(item.get("role"), str):
+            raise MaskingError("mask_messages returned malformed message")
+        if "content" not in item:
+            raise MaskingError("mask_messages dropped message content")
+    return masked  # type: ignore[return-value]

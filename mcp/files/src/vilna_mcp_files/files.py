@@ -25,11 +25,13 @@ import shutil
 import stat
 import time
 from collections.abc import Iterable
+from datetime import date
 from pathlib import Path
 
 from vilna_mcp_files import tidy
 
 MAX_READ_BYTES = 1024 * 1024
+MAX_DOCUMENT_CHARS = 60_000
 MAX_WRITE_BYTES = 10 * 1024 * 1024
 MAX_LIST = 1000
 MAX_SEARCH_RESULTS = 200
@@ -213,7 +215,14 @@ class Files:
                 except OSError:
                     continue
                 kind = "folder" if stat.S_ISDIR(st.st_mode) else "file"
-                entries.append({"name": entry.name, "type": kind, "size": st.st_size})
+                entries.append(
+                    {
+                        "name": entry.name,
+                        "type": kind,
+                        "size": st.st_size,
+                        "modified": _day_of(st.st_mtime),
+                    }
+                )
         finally:
             os.close(dir_fd)
         return {"path": str(folder), "entries": entries, "truncated": len(entries) >= MAX_LIST}
@@ -234,6 +243,30 @@ class Files:
         except UnicodeDecodeError:
             raise FilesError(f"{path} is not a UTF-8 text file") from None
         return {"path": str(f), "text": text, "truncated": truncated}
+
+    def read_document(self, path: str) -> dict:
+        """The plain text of a document: .txt, .md, .csv, OpenDocument or .docx."""
+        from vilna_mcp_files import content_search
+
+        f = self.resolve(path, read_file=True)
+        if not f.is_file():
+            raise FilesError(f"{path} is not a file")
+        suffix = f.suffix.casefold()
+        if suffix not in content_search.SUPPORTED_SUFFIXES:
+            raise FilesError(f"{path}: only text, ODF and DOCX documents can be read")
+        opened = self._open_read_file(f) if f in self.read_files else self._open_file(f)
+        with os.fdopen(opened, "rb") as handle:
+            data = handle.read(content_search.MAX_FILE_BYTES + 1)
+        if len(data) > content_search.MAX_FILE_BYTES:
+            raise FilesError(f"{path} is too large")
+        text = content_search.document_text(data, suffix)
+        if text is None:
+            raise FilesError(f"{path} could not be read as a document")
+        return {
+            "path": str(f),
+            "text": text[:MAX_DOCUMENT_CHARS],
+            "truncated": len(text) > MAX_DOCUMENT_CHARS,
+        }
 
     def search_content(self, path: str, query: str) -> dict:
         """Ranked search of the text of documents under ``path`` (BM25, excerpts)."""
@@ -951,3 +984,11 @@ def _same(a: Path, b: Path) -> bool:
     if a.is_dir() or b.is_dir():
         return a.is_dir() and b.is_dir()
     return filecmp.cmp(a, b, shallow=False)
+
+
+def _day_of(seconds: float) -> str:
+    """The day a file was changed, or "" for a time no calendar holds."""
+    try:
+        return date.fromtimestamp(seconds).isoformat()
+    except (OverflowError, OSError, ValueError):
+        return ""

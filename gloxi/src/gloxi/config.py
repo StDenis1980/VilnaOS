@@ -40,7 +40,9 @@ environment variables. The config file lives at
     morning_digest = false       # "what is on today": events, backups, health; off until measured
     schedule = false             # "every morning at 8 the digest", told daily; off
     why_flow = false             # "why does it not work": services, health, backups; off
+    scam_check = false           # "is this a scam?" about a pasted message; off
     recipes = true               # fixed steps: calendar, mail, reminders, volume, ...; off = false
+    freelance = false            # recipes for freelancers: letters, receipts, contracts, archive
     speedtest = false            # offer mcp/speedtest (speed of the internet, with consent); off
     weather = true               # offer mcp/weather (D124); off = false
 
@@ -125,8 +127,12 @@ def _slot(value: object) -> int | None:
 
 def _penalty(value: object) -> float | None:
     """A llama-server repeat penalty: 1 or less sends none (the server's default, off)."""
+    if isinstance(value, bool):
+        raise ConfigError(
+            _("repeat_penalty must be between 1 and 2, got {value}").format(value=repr(value))
+        )
     penalty = _number(value, "repeat_penalty")
-    if penalty != penalty or penalty > 2:  # NaN, or so high that answers stop making sense
+    if not math.isfinite(penalty) or penalty > 2:  # NaN, +/-inf, or too high
         raise ConfigError(
             _("repeat_penalty must be between 1 and 2, got {value}").format(value=repr(value))
         )
@@ -234,11 +240,15 @@ class Settings:
     tools_schedule: bool = False
     # "Why does it not work" from failed services, health, backups (gloxi.why_flow). Off by default.
     tools_why_flow: bool = False
+    # "Is this a scam?" about a pasted message, by fixed rules (gloxi.scam_check). Off by default.
+    tools_scam_check: bool = False
     # [memory] (ADR 0040): remember what the person asks to; on by default.
     memory_enabled: bool = True
     memory_share_with_cloud: bool = False
     # Frequent requests as fixed steps (gloxi.recipes, gloxi.secretary). On since 0.3.
     tools_recipes: bool = True
+    # Recipes for freelancers (gloxi.freelance, issue #783). Off until measured.
+    tools_freelance: bool = False
     # Gloxi's own list of changes: "what did you do", "undo" (gloxi.actionlog). Off until measured.
     tools_action_log: bool = False
     # How each message went, no text (gloxi.usage_log): on in test builds, off from 1.0.
@@ -280,7 +290,6 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
     chat = _table(data, "chat", path)
     network = _table(data, "network", path)
     language = _table(data, "language", path)
-    network = _table(data, "network", path)
     translate = _table(data, "translate", path)
     memory = _table(data, "memory", path)
     weather = _table(data, "weather", path)
@@ -352,7 +361,12 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
         "live_data",
         section="network",
     )
-    system_prompt = _text(data.get("system_prompt") or DEFAULT_SYSTEM_PROMPT, "system_prompt")
+    raw_prompt = data.get("system_prompt")
+    system_prompt = (
+        DEFAULT_SYSTEM_PROMPT
+        if raw_prompt is None or raw_prompt == ""
+        else _text(raw_prompt, "system_prompt")
+    )
     return Settings(
         tools_news=_flag(_get(env, "GLOXI_NEWS", tools, "news", False)),
         open_meteo_credit=_flag(
@@ -403,11 +417,13 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
         ),
         tools_schedule=_flag(_get(env, "GLOXI_SCHEDULE", tools, "schedule", False)),
         tools_why_flow=_flag(_get(env, "GLOXI_WHY_FLOW", tools, "why_flow", False)),
+        tools_scam_check=_flag(_get(env, "GLOXI_SCAM_CHECK", tools, "scam_check", False)),
         memory_enabled=_flag(_get(env, "GLOXI_MEMORY", memory, "enabled", True)),
         memory_share_with_cloud=_flag(
             _get(env, "GLOXI_MEMORY_CLOUD", memory, "share_with_cloud", False)
         ),
         tools_recipes=_flag(_get(env, "GLOXI_RECIPES", tools, "recipes", True)),
+        tools_freelance=_flag(_get(env, "GLOXI_FREELANCE", tools, "freelance", False)),
         tools_action_log=_flag(_get(env, "GLOXI_ACTION_LOG", tools, "action_log", False)),
         tools_usage_log=_flag(
             _get(env, "GLOXI_USAGE_LOG", tools, "usage_log", usage_log.TEST_BUILD)
@@ -420,11 +436,16 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
 
 
 def _port(raw) -> int:
-    try:
-        port = int(raw)
-    except (TypeError, ValueError):
+    if isinstance(raw, bool) or (
+        isinstance(raw, float) and (not math.isfinite(raw) or raw != int(raw))
+    ):
         port = 0
-    if isinstance(raw, bool) or not 1024 <= port <= 65535:
+    else:
+        try:
+            port = int(raw)
+        except (TypeError, ValueError, OverflowError):
+            port = 0
+    if not 1024 <= port <= 65535:
         raise ConfigError(
             _("[apps] port must be a number from 1024 to 65535, got {value}").format(
                 value=repr(raw)
@@ -438,6 +459,9 @@ def _fim_url(raw) -> str:
     if raw in ("", None):
         return ""
     url = _url(raw, "[apps] fim_url")
+    problem = address_problem(url, cloud=False)
+    if problem:
+        raise ConfigError(_("[apps] fim_url {problem}").format(problem=problem))
     if urlsplit(url).hostname not in ("127.0.0.1", "localhost", "::1"):
         raise ConfigError(_("[apps] fim_url must be a server on this computer"))
     return url.rstrip("/")
@@ -537,7 +561,7 @@ def _seconds(raw) -> float:
 
 def _characters(raw) -> int:
     value = _number(raw, "long_message_chars") if not isinstance(raw, bool) else math.nan
-    if not 1 <= value <= MAX_CHARS:  # -1 or 0 would send every message to the cloud
+    if not 1 <= value <= MAX_CHARS or value != int(value):  # must be a whole number >= 1
         raise ConfigError(
             _("long_message_chars must be between 1 and {max}, got {value}").format(
                 max=MAX_CHARS, value=repr(raw)
