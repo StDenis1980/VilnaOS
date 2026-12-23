@@ -140,17 +140,10 @@ def test_contract_points_show_the_paragraph_and_drop_what_was_made_up():
             "read_document": {"text": contract},
         }
     )
-    point = {"paragraph": 0, "note": ""}
-    answer = {
-        "subject": {"paragraph": 1, "note": "Five pages."},
-        "payment": {"paragraph": 2, "note": "Pay 9000 in 30 days."},
-        "penalties": {"paragraph": 99, "note": "Huge fine."},
-        "termination": point,
-        "rights": point,
-    }
+    answer = {"subject": 1, "payment": 2, "penalties": 99, "termination": 0, "rights": 0}
     said, _ = run(tools, "Check the contract deal.docx for risks", answer)
     assert "«The client pays 1200 EUR within 30 days" in said
-    assert "9000" not in said and "Huge fine" not in said
+    assert "[99]" not in said
     assert "not legal advice" in said
 
 
@@ -174,7 +167,7 @@ def test_translation_keeps_the_original_and_flags_a_lost_number():
 def test_letter_is_a_draft_and_points_at_invented_figures():
     said, _ = run(
         Tools(),
-        "Draft a payment reminder for Acme, invoice 12",
+        "Draft a letter to Acme about invoice 12",
         {"subject": "Invoice 12", "body": "Please pay 300 EUR for invoice 12."},
     )
     assert "nothing was sent" in said
@@ -206,6 +199,54 @@ def test_a_spanish_request_is_answered_in_spanish_whatever_the_interface():
 
 def test_a_letter_that_lost_the_amount_is_asked_again_and_said_so():
     lost = {"subject": "Invoice 17", "body": "Please pay [amount] for invoice 17."}
-    said, asked = run(Tools(), "Draft a payment reminder: invoice 17, 450 EUR", lost, lost)
+    said, asked = run(Tools(), "Draft a letter about invoice 17, 450 EUR", lost, lost)
     assert "must contain: 450" in asked[1]
     assert "missing in the letter: 450" in said
+
+
+def test_a_payment_reminder_is_written_by_gloxi_from_the_facts_in_the_request():
+    facts = {"client": "Acme", "invoice": "17", "amount": "450 EUR", "due": "1 March"}
+    said, asked = run(Tools(), "Напиши нагадування про оплату: Acme, рахунок 17, 450 EUR", facts)
+    assert len(asked) == 1
+    assert "неоплачений рахунок № 17 на суму 450 EUR." in said
+    assert "March" not in said  # the person did not write it
+
+
+def test_common_traps_are_found_without_the_model():
+    contract = [
+        "The advance of 300 EUR is non-refundable.",
+        "All rights pass to the client upon signature of this agreement.",
+        "A penalty of 2% is charged for each day of delay.",
+        "A penalty of 2% per day applies, up to a maximum of 10%.",
+        "The client may terminate this agreement at any time.",
+        "Payment is due within 90 days.",
+        "The client pays within 30 days.",
+    ]
+    assert freelance.red_flags(contract) == [
+        ("advance", 1),
+        ("rights", 2),
+        ("penalty", 3),
+        ("any_time", 5),
+        ("late_pay", 6),
+    ]
+    assert freelance.red_flags(["Аванс не повертається.", "Пеня 1% за кожен день."]) == [
+        ("advance", 1),
+        ("penalty", 2),
+    ]
+
+
+def test_the_translation_model_is_used_when_there_is_one():
+    def complete(messages, schema):
+        raise AssertionError("the chat model was asked")
+
+    flow = freelance.Freelance(
+        Tools(),
+        complete,
+        today=TODAY,
+        user_turn=1,
+        translator=lambda text, code: f"{code}: Pagan 5 dias.",
+    )
+    said = "".join(
+        flow.run("Translate side by side into Spanish: We deliver the site and you pay in 5 days.")
+    )
+    assert "es: Pagan 5 dias." in said

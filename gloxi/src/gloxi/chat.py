@@ -291,6 +291,7 @@ class Conversation:
         scam_check: bool = False,
         recipes: bool = False,
         freelance_recipes: bool = False,
+        translator: freelance.Translator | None = None,
         action_log: bool = False,
         usage_log: usage.UsageLog | None = None,
         say_denial: bool = False,
@@ -334,6 +335,7 @@ class Conversation:
         self.recipes = recipes
         # [tools] freelance: letters, translations, receipts, contracts, archive (gloxi.freelance).
         self.freelance_recipes = freelance_recipes
+        self.translator = translator
         self.secretary_state = secretary.State()
         # [tools] action_log: "what did you do" and "undo that" (off until measured).
         self.action_log = action_log
@@ -699,6 +701,7 @@ class Conversation:
             for piece in freelance.Freelance(
                 tools,
                 self.router.complete_local,
+                translator=self.translator,
                 today=self.today(),
                 user_turn=self.user_turn,
                 on_tool=self._tool_done,

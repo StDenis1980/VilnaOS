@@ -114,7 +114,10 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--url", default="http://127.0.0.1:8091/v1")
     parser.add_argument("--model", default=load_settings().local.model)
+    parser.add_argument("--translate-engine", default=load_settings().translate_engine)
     args = parser.parse_args()
+    translator = freelance.madlad_translator(args.translate_engine)
+    print(f"translation: {'MADLAD' if translator else 'chat model'}")
     passed = 0
     with (
         tempfile.TemporaryDirectory() as temp,
@@ -129,7 +132,9 @@ def main() -> int:
         tools = Tools(Files([docs], Path(temp) / "backups"))
         for text, wanted in CASES:
             started = time.monotonic()
-            flow = freelance.Freelance(tools, client.complete, today=date.today(), user_turn=1)
+            flow = freelance.Freelance(
+                tools, client.complete, today=date.today(), user_turn=1, translator=translator
+            )
             said = "".join(flow.run(text))
             took = time.monotonic() - started
             missing = [w for w in wanted if w not in said]
