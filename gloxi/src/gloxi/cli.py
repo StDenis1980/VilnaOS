@@ -26,6 +26,7 @@ from gloxi import (
     ai_notice,
     check,
     crash,
+    freelance,
     lang_hint,
     net_live,
     netspeed,
@@ -774,6 +775,10 @@ def main(argv: list[str] | None = None) -> int:
             scam_check=settings.tools_scam_check,
             memory=memory_store.from_settings(settings),
             recipes=settings.tools_recipes,
+            freelance_recipes=settings.tools_freelance,
+            translator=freelance.madlad_translator(settings.translate_engine)
+            if settings.tools_freelance
+            else None,
             action_log=settings.tools_action_log,
             usage_log=UsageLog() if settings.tools_usage_log else None,
             say_denial=True,
