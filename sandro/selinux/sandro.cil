@@ -21,43 +21,21 @@
     (allow init_t unconfined_service_t (unix_stream_socket (connectto))))
 
 ; ---------------------------------------------------------------------------
-; The session agent's own identity (ADR 0038, #598).
+; The session agent has no domain of its own (ADR 0038, #598, #818).
 ;
-; sandrod lets only the person's session agent answer Sandro's questions. It
-; used to tell the agent by control group and command line, which are names a
-; user unit can also carry. An SELinux label is not a name a program of the
-; person can give itself: exec of /usr/bin/sandro-agent (the packaged file,
-; sandro_agent_exec_t, shebang "python3 -I") is the only way into the domain
-; sandro_agent_t, and sandrod (system.rs label_is_agent) requires that domain
-; as soon as the loaded policy knows the type. Without this module, or without
-; SELinux, the two older checks decide alone.
+; A first version moved /usr/bin/sandro-agent into sandro_agent_t and gave
+; the type the attribute unconfined_domain_type, taking that for "as free as
+; the person's session". In openSUSE policy the attribute grants almost
+; nothing: the rights of unconfined_t come from other attributes. The domain
+; could not even execute python3, so the agent crashed every 3 seconds, no
+; confirmation window appeared and every action of level R1 and above was
+; refused (Build21.5). Until then the agent runs in the person's session
+; domain, as any program of theirs does, and sandrod tells it by control group
+; and command line (REQUIRE_AGENT_LABEL is off in system.rs).
 ;
-; For now the domain only NAMES the agent: it is an unconfined domain
-; (unconfined_domain_type), as the person's own session is, because the agent
-; shows windows, talks to D-Bus, the display and sandrod and its real needs are
-; not known yet. Confinement waits for the AVC messages of a real session
-; (sandro/docs/live-checks.md, "SELinux"); then the attribute goes and rules
-; take its place.
-;
-; optional, like the rule above: a policy store that lacks unconfined_r or
-; unconfined_t (an image build root) must not fail the whole module and take
-; the tool rule with it. Then sandrod finds no label type and the two older
-; checks decide; the live check (live-check.sh) says whether the domain exists.
-(optional sandro_agent_domain
-    (type sandro_agent_t)
-    (type sandro_agent_exec_t)
-    (roletype object_r sandro_agent_exec_t)
-    (roletype unconfined_r sandro_agent_t)
-    (roletype system_r sandro_agent_t)
-    (filecon "/usr/bin/sandro-agent" file
-        (system_u object_r sandro_agent_exec_t ((s0) (s0))))
-    (allow unconfined_t sandro_agent_t (process (transition)))
-    (allow unconfined_t sandro_agent_exec_t (file (getattr open read execute map)))
-    (allow sandro_agent_t sandro_agent_exec_t
-        (file (entrypoint getattr open read execute map)))
-    (typetransition unconfined_t sandro_agent_exec_t process sandro_agent_t)
-    (typeattributeset domain (sandro_agent_t))
-    (typeattributeset unconfined_domain_type (sandro_agent_t)))
+; The domain comes back only together with the rules it needs, written from
+; the AVC messages of a real session and checked on a booted image
+; (image/tests/gate-guest.sh starts the agent as a session does).
 
 ; /run/sandro-agents gets no label of its own yet. A first version labelled it
 ; sandro_agents_run_t; systemd (init_t) then could not create the directory

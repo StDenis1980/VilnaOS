@@ -1,5 +1,5 @@
 -------------------------------------------------------------------
-Wed Dec 23 13:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+Wed Dec 23 17:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.49: the weather card of the desktop widgets turns over to the forecast,
   seven days or three days around the asked date; the Gloxi side panel shows
@@ -7,6 +7,11 @@ Wed Dec 23 13:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github
 - 0.49: the cards are never drawn over windows: they stay on the desktop,
   and Super+W (the tab, the strip) shows the desktop, the windows stepping
   aside and coming back. The weather card starts small, with «Expand».
+-------------------------------------------------------------------
+Wed Dec 23 13:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.48: the wallpaper styles drawn after the mock-ups: the new «Big date»,
+  tomorrow's weather, and the glass, contour, thin clock and tiles styles.
 -------------------------------------------------------------------
 Wed Dec 23 12:40:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 

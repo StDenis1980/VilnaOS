@@ -1494,7 +1494,14 @@ async function widgets() {
         check(`face ${style}: the cards are away`, widgetsRoot()?.visible, false);
         const texts = faceTexts();
         check(`face ${style}: the time`, /^\d{1,2}:\d{2}$/.test(texts.time ?? ''), true);
-        check(`face ${style}: the weather`, await waitFor(() => /^\d+° · /.test(faceTexts().weather ?? ''), 5000), true);
+        // «Big date» draws the weather as a block: the temperature and the
+        // words apart; the other two write one line.
+        check(`face ${style}: the weather`, await waitFor(() => {
+            const {temp, kind} = theWidgets()._face.labels;
+            if (style === 'date')
+                return /^-?\d+°$/.test(temp?.text ?? '') && Boolean(kind?.text);
+            return /^\d+° · /.test(faceTexts().weather ?? '');
+        }, 5000), true);
         check(`face ${style}: the player`, await waitFor(() => faceTexts().track === 'Vital Signs · Azxal', 8000), true);
         check(`face ${style}: the player is shown`, theWidgets()._face._playerBox.visible, true);
         await shot(`face-${style}-light`);

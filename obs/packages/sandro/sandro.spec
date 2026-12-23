@@ -248,32 +248,24 @@ cargo test --manifest-path rs/Cargo.toml --release --offline --locked
   echo "sandro-selinux: semodule could not load the module sandro" >&2
 
 %posttrans selinux
-# The module labels /usr/bin/sandro-agent (sandro_agent_exec_t). After the whole
-# transaction, so the file is there whatever the order of sandro-agent and this
-# package. In a transactional-update snapshot SELinux is not active and
-# restorecon does nothing (KLX 21.12.2026: the file stayed bin_t, the agent was
-# refused), so the label is also written to the file directly when restorecon
-# did not set it; that is what the file context in the module says. Not fatal.
+# An earlier module labelled /usr/bin/sandro-agent sandro_agent_exec_t, the way
+# into a domain that could not run python3 (VilnaOS #818). Give the file its
+# normal label back. After the whole transaction, so the file is there whatever
+# the order of sandro-agent and this package. In a transactional-update
+# snapshot SELinux is not active and restorecon does nothing (KLX 21.12.2026),
+# so the old label is also replaced on the file directly. Not fatal.
 if [ -x %{_sbindir}/restorecon ]; then
-  %{_sbindir}/restorecon %{_bindir}/sandro-agent 2>/dev/null || :
+  %{_sbindir}/restorecon -F %{_bindir}/sandro-agent 2>/dev/null || :
 fi
-# Only when the module is loaded: otherwise the label would name a type that
-# the policy does not know.
-if %{_sbindir}/semodule -l 2>/dev/null | grep -qx sandro; then
 python3 - <<'PY' || :
 import os
-path, label = "/usr/bin/sandro-agent", b"system_u:object_r:sandro_agent_exec_t:s0\0"
+path = "/usr/bin/sandro-agent"
 try:
-    try:
-        now = os.getxattr(path, "security.selinux").split(b":")[2:3]
-    except OSError:
-        now = []
-    if now != [b"sandro_agent_exec_t"]:
-        os.setxattr(path, "security.selinux", label)
+    old = b":sandro_agent_exec_t:" in os.getxattr(path, "security.selinux")
+    old and os.setxattr(path, "security.selinux", b"system_u:object_r:bin_t:s0\0")
 except OSError:
     pass
 PY
-fi
 
 %postun selinux
 if [ $1 -eq 0 ]; then

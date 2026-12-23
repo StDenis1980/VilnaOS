@@ -574,7 +574,7 @@ fn agent(stream: UnixStream, person: &Person, system: &System) {
 /// Sandro's own program in isolated mode, and (once REQUIRE_AGENT_LABEL is on,
 /// where SELinux knows Sandro's agent domain) labelled as the agent? The control group is systemd's record
 /// and the command line is the program's own word; both are names, so the
-/// label is the stronger part: only running the packaged file gives it
+/// label is the stronger part: it is the policy's to give, not the program's
 /// (selinux/sandro.cil, ADR 0038).
 fn in_agent_unit(pid: i32) -> bool {
     std::fs::read_to_string(format!("/proc/{pid}/cgroup")).is_ok_and(|t| cgroup_is_agent_unit(&t))
@@ -587,7 +587,8 @@ fn in_agent_unit(pid: i32) -> bool {
         )
 }
 
-/// The SELinux type of the session agent's process (selinux/sandro.cil).
+/// The SELinux type the session agent's process gets once it has a domain. The
+/// module defines none today: the first one could not run python3 (#818).
 const AGENT_TYPE: &str = "sandro_agent_t";
 
 /// Whether the label is part of the rule yet. Off until the domain transition
