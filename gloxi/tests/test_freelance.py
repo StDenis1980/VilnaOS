@@ -229,6 +229,7 @@ def test_common_traps_are_found_without_the_model():
         ("any_time", 5),
         ("late_pay", 6),
     ]
+    assert freelance.red_flags(["За прострочення оплати пеня 1% за кожен день."]) == []
     assert freelance.red_flags(["Аванс не повертається.", "Пеня 1% за кожен день."]) == [
         ("advance", 1),
         ("penalty", 2),
