@@ -36,6 +36,8 @@ Restart=on-failure
 # ADR 0025): without it llama-server refuses every check (Build14.9).
 # sandro reads it as a member of the group gloxi (sandro.sysusers).
 Environment=SANDRO_KEROS_KEY_FILE=/var/lib/vilna-llm/key
+# Its socket, instead of the loopback port of a llama-server started by hand.
+Environment=SANDRO_KEROS_MODEL=unix:/run/vilna-llm/llm.sock
 
 # Hardening: sandrod reads the settings and passwd, writes only its own
 # state. It cannot become anybody: tools that act as a person are template
@@ -59,7 +61,8 @@ MemoryDenyWriteExecute=yes
 RemoveIPC=yes
 CapabilityBoundingSet=
 AmbientCapabilities=
-# Unix sockets for Gloxi and the agents; loopback TCP for the Keros model.
+# Unix sockets for Gloxi, the agents and the Keros model; loopback TCP for
+# a keros_model somebody set in the settings.
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
 IPAddressDeny=any
 IPAddressAllow=localhost

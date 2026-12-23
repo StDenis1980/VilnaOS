@@ -16,6 +16,15 @@ permissions:
   contents: read
 
 jobs:
+  searxng:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install pytest
+      - run: python3 -m pytest infra/searxng/tests -q
+
   licences:
     runs-on: ubuntu-latest
     steps:
@@ -146,6 +155,13 @@ jobs:
         run: |
           python3 tools/check_deps.py
           python3 tools/test_check_deps.py
+      - name: Report tools work
+        run: |
+          python3 tools/test_flatpak_permission_diff.py
+          python3 tools/test_po_ui_length.py
+          python3 tools/test_disk_space_report.py
+          python3 tools/test_net_diagnose.py
+          python3 tools/test_bidi_sources.py
       - name: Translations keep placeholders, markup and plural forms
         run: |
           python3 tools/check_po_format.py
@@ -264,6 +280,7 @@ jobs:
       - name: Wave 12 tools and their tests (D188 to D197)
         run: |
           python3 tools/test_nightly_update_verdict.py
+          python3 tools/test_update_notice.py
           python3 tools/test_model_licences.py
           python3 tools/test_sbom_diff.py
           python3 tools/test_grants_calendar.py
@@ -401,6 +418,10 @@ jobs:
       - name: Bench tools in tools/ (they import gloxi and pytest)
         run: |
           uv run python ../tools/test_everyday_coverage.py
+          uv run pytest ../tools/test_recipe_coverage.py
+          uv run pytest ../tools/test_writing_check.py
+          uv run pytest ../tools/test_unit_hardening.py
+          uv run pytest ../tools/test_glossary_check.py
           uv run pytest ../tools/test_bench_compare.py
       # The window needs PyGObject, which uv's Python has not: the system one runs it.
       - name: What the chat window tells a screen reader (#775)
@@ -747,6 +768,26 @@ jobs:
     defaults:
       run:
         working-directory: mcp/news
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest
+
+  mcp-websearch:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.13"]
+    defaults:
+      run:
+        working-directory: mcp/websearch
     steps:
       - uses: actions/checkout@v4
         with:

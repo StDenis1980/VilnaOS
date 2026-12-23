@@ -4,7 +4,7 @@ import {test} from 'node:test';
 
 import {
     PANEL_COMPACT_HEIGHT, PANEL_MIN_HEIGHT, clearOfStrip, dockMonitor, dockStrip, dockWidth, drawsOwnLayoutHint,
-    indicatorAnchor, indicatorPosition, isUnreportedCursor, monitorAt, panelRect, underFieldOffset,
+    indicatorAnchor, indicatorPosition, isUnreportedCursor, monitorAt, panelRect, underFieldOffset, underFieldPosition,
 } from '../vilna@stdenis1980.github.io/lib/geometry.js';
 
 const fhd = {x: 0, y: 0, width: 1920, height: 1080};
@@ -158,4 +158,14 @@ test('the indicator sits under a password field by the field\'s own height', () 
     for (const bad of [undefined, null, NaN, -5, Infinity])
         assert.ok(Number.isFinite(underFieldOffset(bad, bad)));
     assert.equal(underFieldOffset(-5, -3), 0);
+});
+
+test('the indicator goes under the field by its place on the screen', () => {
+    // The login screen's field: 608,447, 320x45 (KLX, 21.12).
+    assert.deepEqual(underFieldPosition({x: 608, y: 447, width: 320, height: 45}), {x: 608, y: 498});
+    assert.deepEqual(underFieldPosition({x: 10.4, y: 20.4, width: 5, height: 40}, 8), {x: 10, y: 68});
+    for (const bad of [null, undefined, {}, {x: NaN, y: Infinity, height: NaN}]) {
+        const {x, y} = underFieldPosition(bad);
+        assert.ok(Number.isFinite(x) && Number.isFinite(y));
+    }
 });

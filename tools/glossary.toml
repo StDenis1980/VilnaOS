@@ -1,0 +1,768 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Vilna OS 15-language terminology glossary (wave 14, D233).
+# Covers all 15 languages of ADR 0009:
+#   uk, en, es, pl, de, fr, it, ro, cs, lt, ca, ca@valencia, gl, eu, pt
+#
+# Checked offline with:
+#   VILNA_GLOSSARY_CHECK=1 python3 tools/glossary_check.py
+#
+# Schema:
+#   version = 1
+#   languages = [...]           exact 15 ADR-0009 language codes
+#   [[terms]]
+#     id                        unique ASCII slug
+#     kind                      "do_not_translate" | "ui_term"
+#     source                    list of English source triggers in msgid/msgid_plural
+#     always_check_forbidden    optional bool; if true, forbidden variants are checked
+#                               even when source does not appear in msgid
+#     notes                     brief English guidance for translators
+#     [terms.preferred]         all 15 languages -> non-empty list of accepted stems/forms
+#     [terms.forbidden]         optional lang (or "*") -> case-insensitive banned variants
+#     [terms.forbidden_exact]   optional lang (or "*") -> case-sensitive banned variants
+
+version = 1
+languages = [
+  "uk",
+  "en",
+  "es",
+  "pl",
+  "de",
+  "fr",
+  "it",
+  "ro",
+  "cs",
+  "lt",
+  "ca",
+  "ca@valencia",
+  "gl",
+  "eu",
+  "pt",
+]
+
+# ============================================================================
+# 1. Product and project names (do_not_translate)
+# ============================================================================
+
+[[terms]]
+id = "vilna_os"
+kind = "do_not_translate"
+source = ["Vilna OS"]
+always_check_forbidden = true
+notes = "Product name; keep Vilna (Ukrainian may use Вільна ОС)."
+
+[terms.preferred]
+uk = ["Vilna", "Вільна"]
+en = ["Vilna OS"]
+es = ["Vilna OS"]
+pl = ["Vilna OS"]
+de = ["Vilna OS"]
+fr = ["Vilna OS"]
+it = ["Vilna OS"]
+ro = ["Vilna OS"]
+cs = ["Vilna OS"]
+lt = ["Vilna OS"]
+ca = ["Vilna OS"]
+"ca@valencia" = ["Vilna OS"]
+gl = ["Vilna OS"]
+eu = ["Vilna OS"]
+pt = ["Vilna OS"]
+
+[terms.forbidden]
+"*" = ["VilnaOS"]
+
+[[terms]]
+id = "vilna_cloud"
+kind = "do_not_translate"
+source = ["Vilna cloud"]
+always_check_forbidden = true
+notes = "Cloud service name: 'Vilna cloud' (lowercase c in English), 'Vilna хмара' in Ukrainian."
+
+[terms.preferred]
+uk = ["Vilna хмар"]
+en = ["Vilna cloud"]
+es = ["Nube Vilna", "Vilna cloud"]
+pl = ["Chmura Vilna", "Chmurze Vilna", "Chmury Vilna", "Vilna cloud"]
+de = ["Vilna cloud", "Vilna-Cloud"]
+fr = ["Cloud Vilna", "Vilna cloud"]
+it = ["Cloud Vilna", "Vilna cloud"]
+ro = ["Cloud Vilna", "Cloudul Vilna", "Vilna cloud"]
+cs = ["Vilna cloud"]
+lt = ["Vilna debes", "Vilna cloud"]
+ca = ["Núvol Vilna", "Vilna cloud"]
+"ca@valencia" = ["Núvol Vilna", "Vilna cloud"]
+gl = ["Nube Vilna", "Vilna cloud"]
+eu = ["Vilna hodei", "Vilna cloud"]
+pt = ["Nuvem Vilna", "Vilna cloud"]
+
+[terms.forbidden]
+"*" = ["VilnaCloud"]
+uk = ["Вільна хмара", "Вільної хмари", "Вільній хмарі", "Вільну хмару", "хмара Vilna"]
+
+[terms.forbidden_exact]
+"*" = ["Vilna Cloud"]
+
+[[terms]]
+id = "gloxi"
+kind = "do_not_translate"
+source = ["Gloxi"]
+always_check_forbidden = true
+notes = "Built-in AI assistant proper name; never transliterate or translate."
+
+[terms.preferred]
+uk = ["Gloxi"]
+en = ["Gloxi"]
+es = ["Gloxi"]
+pl = ["Gloxi"]
+de = ["Gloxi"]
+fr = ["Gloxi"]
+it = ["Gloxi"]
+ro = ["Gloxi"]
+cs = ["Gloxi"]
+lt = ["Gloxi"]
+ca = ["Gloxi"]
+"ca@valencia" = ["Gloxi"]
+gl = ["Gloxi"]
+eu = ["Gloxi"]
+pt = ["Gloxi"]
+
+[terms.forbidden]
+uk = ["Глоксі", "Ґлоксі"]
+
+[[terms]]
+id = "sandro"
+kind = "do_not_translate"
+source = ["Sandro"]
+always_check_forbidden = true
+notes = "Security layer proper name; never transliterate or translate (declined stems allowed)."
+
+[terms.preferred]
+uk = ["Sandro"]
+en = ["Sandro"]
+es = ["Sandro"]
+pl = ["Sandro"]
+de = ["Sandro"]
+fr = ["Sandro"]
+it = ["Sandro"]
+ro = ["Sandro"]
+cs = ["Sandro", "Sandr"]
+lt = ["Sandro"]
+ca = ["Sandro"]
+"ca@valencia" = ["Sandro"]
+gl = ["Sandro"]
+eu = ["Sandro"]
+pt = ["Sandro"]
+
+[terms.forbidden]
+uk = ["Сандро"]
+
+[[terms]]
+id = "blavet"
+kind = "do_not_translate"
+source = ["Blavet"]
+always_check_forbidden = true
+notes = "First release codename; keep unchanged."
+
+[terms.preferred]
+uk = ["Blavet"]
+en = ["Blavet"]
+es = ["Blavet"]
+pl = ["Blavet"]
+de = ["Blavet"]
+fr = ["Blavet"]
+it = ["Blavet"]
+ro = ["Blavet"]
+cs = ["Blavet"]
+lt = ["Blavet"]
+ca = ["Blavet"]
+"ca@valencia" = ["Blavet"]
+gl = ["Blavet"]
+eu = ["Blavet"]
+pt = ["Blavet"]
+
+[terms.forbidden]
+uk = ["Блавет"]
+
+[[terms]]
+id = "tinta"
+kind = "do_not_translate"
+source = ["Tinta"]
+always_check_forbidden = true
+notes = "Office/Drive brand name; keep unchanged."
+
+[terms.preferred]
+uk = ["Tinta"]
+en = ["Tinta"]
+es = ["Tinta"]
+pl = ["Tinta"]
+de = ["Tinta"]
+fr = ["Tinta"]
+it = ["Tinta"]
+ro = ["Tinta"]
+cs = ["Tinta"]
+lt = ["Tinta"]
+ca = ["Tinta"]
+"ca@valencia" = ["Tinta"]
+gl = ["Tinta"]
+eu = ["Tinta"]
+pt = ["Tinta"]
+
+[terms.forbidden]
+uk = ["Тінта"]
+
+[[terms]]
+id = "flatpak"
+kind = "do_not_translate"
+source = ["Flatpak"]
+always_check_forbidden = false
+notes = "Linux application packaging format; keep unchanged."
+
+[terms.preferred]
+uk = ["Flatpak"]
+en = ["Flatpak"]
+es = ["Flatpak"]
+pl = ["Flatpak"]
+de = ["Flatpak"]
+fr = ["Flatpak"]
+it = ["Flatpak"]
+ro = ["Flatpak"]
+cs = ["Flatpak"]
+lt = ["Flatpak"]
+ca = ["Flatpak"]
+"ca@valencia" = ["Flatpak"]
+gl = ["Flatpak"]
+eu = ["Flatpak"]
+pt = ["Flatpak"]
+
+[terms.forbidden]
+uk = ["Флатпак"]
+
+[[terms]]
+id = "vpn"
+kind = "do_not_translate"
+source = ["VPN"]
+always_check_forbidden = false
+notes = "Keep acronym VPN uppercase (Basque allows inflected VPNa/VPNak)."
+
+[terms.preferred]
+uk = ["VPN"]
+en = ["VPN"]
+es = ["VPN"]
+pl = ["VPN"]
+de = ["VPN"]
+fr = ["VPN"]
+it = ["VPN"]
+ro = ["VPN"]
+cs = ["VPN"]
+lt = ["VPN"]
+ca = ["VPN"]
+"ca@valencia" = ["VPN"]
+gl = ["VPN"]
+eu = ["VPN"]
+pt = ["VPN"]
+
+[terms.forbidden]
+uk = ["ВПН"]
+
+# ============================================================================
+# 2. Core UI and system terminology (ui_term)
+# ============================================================================
+
+[[terms]]
+id = "settings"
+kind = "ui_term"
+source = ["Settings"]
+notes = "Primary preferences / settings screen label."
+
+[terms.preferred]
+uk = ["Налаштування", "налаштуван"]
+en = ["Settings", "settings"]
+es = ["Configuración", "configuración"]
+pl = ["Ustawienia", "ustawien"]
+de = ["Einstellungen", "Einstellung"]
+fr = ["Paramètres", "paramètre"]
+it = ["Impostazioni", "impostazion"]
+ro = ["Setări", "setăr"]
+cs = ["Nastavení", "nastavení"]
+lt = ["Nustatymai", "nustatym"]
+ca = ["Configuració", "configuració"]
+"ca@valencia" = ["Configuració", "configuració"]
+gl = ["Configuración", "configuración"]
+eu = ["Ezarpenak", "ezarpen"]
+pt = ["Definições", "definiç"]
+
+[terms.forbidden]
+uk = ["настройки", "настройок"]
+pt = ["Configurações"]
+
+[[terms]]
+id = "backup"
+kind = "ui_term"
+source = ["Backups", "backup", "backups"]
+notes = "Backup terminology; avoid raw anglicisms where native words are standard."
+
+[terms.preferred]
+uk = ["копі", "Копі"]
+en = ["backup", "Backup"]
+es = ["copia", "Copia"]
+pl = ["kopi", "Kopi"]
+de = ["Sicherung", "sicher"]
+fr = ["sauvegarde", "Sauvegarde"]
+it = ["backup", "Backup"]
+ro = ["copi", "Copi"]
+cs = ["záloh", "Záloh"]
+lt = ["atsargin", "Atsargin", "kopij"]
+ca = ["còpi", "Còpi"]
+"ca@valencia" = ["còpi", "Còpi"]
+gl = ["copia", "Copia"]
+eu = ["babeskopi", "Babeskopi"]
+pt = ["cópi", "Cópi"]
+
+[terms.forbidden]
+uk = ["бекап", "бекапи", "бекапів", "бекапу"]
+es = ["respaldo", "respaldos"]
+de = ["Backup", "Backups"]
+fr = ["backup", "backups"]
+pl = ["backup", "backupy", "backupów"]
+
+[[terms]]
+id = "folder"
+kind = "ui_term"
+source = ["Folder", "folder", "Folders", "folders"]
+notes = "Use standard locale word for directory/folder (Ukrainian: тека, not папка)."
+
+[terms.preferred]
+uk = ["тек", "Тек"]
+en = ["folder", "Folder"]
+es = ["carpeta", "Carpeta"]
+pl = ["folder", "Folder", "katalog", "Katalog"]
+de = ["Ordner"]
+fr = ["dossier", "Dossier"]
+it = ["cartell", "Cartell"]
+ro = ["dosar", "Dosar"]
+cs = ["složk", "Složk"]
+lt = ["aplank", "Aplank"]
+ca = ["carpet", "Carpet"]
+"ca@valencia" = ["carpet", "Carpet"]
+gl = ["cartafol", "Cartafol"]
+eu = ["karpet", "Karpet"]
+pt = ["past", "Past"]
+
+[terms.forbidden]
+uk = ["папка", "папки", "папку", "папці", "папок", "папках", "папкою"]
+
+[[terms]]
+id = "file"
+kind = "ui_term"
+source = ["File", "file", "Files", "files"]
+notes = "File noun across all 15 languages."
+
+[terms.preferred]
+uk = ["файл", "Файл"]
+en = ["file", "File"]
+es = ["archivo", "Archivo"]
+pl = ["plik", "Plik"]
+de = ["Datei"]
+fr = ["fichier", "Fichier"]
+it = ["file", "File"]
+ro = ["fișier", "Fișier"]
+cs = ["soubor", "Soubor"]
+lt = ["fail", "Fail"]
+ca = ["fitxer", "Fitxer"]
+"ca@valencia" = ["fitxer", "Fitxer"]
+gl = ["ficheiro", "Ficheiro"]
+eu = ["fitxategi", "Fitxategi"]
+pt = ["ficheiro", "Ficheiro"]
+
+[terms.forbidden]
+pt = ["arquivo", "arquivos"]
+
+[[terms]]
+id = "cloud"
+kind = "ui_term"
+source = ["Cloud"]
+notes = "Cloud storage/compute label."
+
+[terms.preferred]
+uk = ["хмар", "Хмар"]
+en = ["cloud", "Cloud"]
+es = ["nube", "Nube"]
+pl = ["chmur", "Chmur"]
+de = ["Cloud"]
+fr = ["cloud", "Cloud", "nuage"]
+it = ["cloud", "Cloud"]
+ro = ["cloud", "Cloud"]
+cs = ["cloud", "Cloud"]
+lt = ["debes", "Debes"]
+ca = ["núvol", "Núvol"]
+"ca@valencia" = ["núvol", "Núvol"]
+gl = ["nube", "Nube"]
+eu = ["hodei", "Hodei"]
+pt = ["nuvem", "Nuvem"]
+
+[[terms]]
+id = "account"
+kind = "ui_term"
+source = ["Account"]
+notes = "User account label."
+
+[terms.preferred]
+uk = ["обліков", "Обліков"]
+en = ["account", "Account"]
+es = ["cuenta", "Cuenta"]
+pl = ["kont", "Kont"]
+de = ["Konto", "Benutzerkonto"]
+fr = ["compte", "Compte"]
+it = ["account", "Account"]
+ro = ["cont", "Cont"]
+cs = ["účet", "Účet", "účt"]
+lt = ["paskyr", "Paskyr"]
+ca = ["compte", "Compte"]
+"ca@valencia" = ["compte", "Compte"]
+gl = ["conta", "Conta"]
+eu = ["kontu", "Kontu"]
+pt = ["conta", "Conta"]
+
+[terms.forbidden]
+uk = ["акаунт", "аккаунт"]
+
+[[terms]]
+id = "password"
+kind = "ui_term"
+source = ["Password"]
+notes = "Password label (European Portuguese: palavra-passe, not senha)."
+
+[terms.preferred]
+uk = ["парол", "Парол"]
+en = ["password", "Password"]
+es = ["contraseña", "Contraseña"]
+pl = ["hasł", "Hasł"]
+de = ["Passwort"]
+fr = ["mot de passe", "Mot de passe"]
+it = ["password", "Password"]
+ro = ["parol", "Parol"]
+cs = ["hesl", "Hesl"]
+lt = ["slaptažod", "Slaptažod"]
+ca = ["contraseny", "Contraseny"]
+"ca@valencia" = ["contraseny", "Contraseny"]
+gl = ["contrasinal", "Contrasinal"]
+eu = ["pasahitz", "Pasahitz"]
+pt = ["palavra-passe", "Palavra-passe"]
+
+[terms.forbidden]
+pt = ["senha", "senhas"]
+
+[[terms]]
+id = "computer"
+kind = "ui_term"
+source = ["Computer", "computer"]
+notes = "European Spanish uses ordenador (not computadora); European Portuguese uses computador."
+
+[terms.preferred]
+uk = ["комп'ютер", "Комп'ютер", "комп’ютер", "Комп’ютер"]
+en = ["computer", "Computer"]
+es = ["ordenador", "Ordenador"]
+pl = ["komputer", "Komputer"]
+de = ["Computer", "Rechner"]
+fr = ["ordinateur", "Ordinateur"]
+it = ["computer", "Computer"]
+ro = ["calculator", "Calculator"]
+cs = ["počítač", "Počítač"]
+lt = ["kompiuter", "Kompiuter"]
+ca = ["ordinador", "Ordinador"]
+"ca@valencia" = ["ordinador", "Ordinador"]
+gl = ["ordenador", "Ordenador"]
+eu = ["ordenagailu", "Ordenagailu"]
+pt = ["computador", "Computador"]
+
+[terms.forbidden]
+es = ["computadora", "computadoras", "computador"]
+
+[[terms]]
+id = "disk"
+kind = "ui_term"
+source = ["Disk"]
+notes = "Storage disk label."
+
+[terms.preferred]
+uk = ["диск", "Диск"]
+en = ["disk", "Disk"]
+es = ["disco", "Disco"]
+pl = ["dysk", "Dysk"]
+de = ["Festplatte", "Datenträger", "Laufwerk"]
+fr = ["disque", "Disque"]
+it = ["disco", "Disco"]
+ro = ["disc", "Disc"]
+cs = ["disk", "Disk"]
+lt = ["disk", "Disk"]
+ca = ["disc", "Disc"]
+"ca@valencia" = ["disc", "Disc"]
+gl = ["disco", "Disco"]
+eu = ["disko", "Disko"]
+pt = ["disco", "Disco"]
+
+[[terms]]
+id = "permissions"
+kind = "ui_term"
+source = ["Permissions"]
+notes = "Access permissions label."
+
+[terms.preferred]
+uk = ["дозв", "Дозв"]
+en = ["permission", "Permission"]
+es = ["permiso", "Permiso"]
+pl = ["uprawnien", "Uprawnien"]
+de = ["Berechtigung"]
+fr = ["autorisation", "Autorisation"]
+it = ["permess", "Permess"]
+ro = ["permisiun", "Permisiun"]
+cs = ["oprávněn", "Oprávněn"]
+lt = ["leidim", "Leidim"]
+ca = ["permis", "Permis"]
+"ca@valencia" = ["permis", "Permis"]
+gl = ["permiso", "Permiso"]
+eu = ["baimen", "Baimen"]
+pt = ["permiss", "Permiss"]
+
+[[terms]]
+id = "app"
+kind = "ui_term"
+source = ["App"]
+notes = "Consistent word for application/program (Ukrainian prefers програма over застосунок)."
+
+[terms.preferred]
+uk = ["програм", "Програм"]
+en = ["app", "App", "application", "Application"]
+es = ["aplicaci", "Aplicaci"]
+pl = ["aplikacj", "Aplikacj"]
+de = ["App", "Anwendung"]
+fr = ["application", "Application"]
+it = ["app", "App", "applicazion"]
+ro = ["aplicați", "Aplicați"]
+cs = ["aplikac", "Aplikac"]
+lt = ["program", "Program"]
+ca = ["aplicaci", "Aplicaci"]
+"ca@valencia" = ["aplicaci", "Aplicaci"]
+gl = ["aplicaci", "Aplicaci"]
+eu = ["aplikazio", "Aplikazio"]
+pt = ["aplicaç", "Aplicaç"]
+
+[terms.forbidden]
+uk = ["застосунок", "застосунку", "застосунки", "застосунків", "застосунком", "додаток", "додатку", "додатки"]
+pt = ["aplicativo", "aplicativos"]
+
+[[terms]]
+id = "snapshot"
+kind = "ui_term"
+source = ["Snapshot", "snapshot", "Snapshots", "snapshots"]
+notes = "Btrfs system snapshot terminology."
+
+[terms.preferred]
+uk = ["знім", "Знім"]
+en = ["snapshot", "Snapshot"]
+es = ["instantánea", "Instantánea"]
+pl = ["migawk", "Migawk"]
+de = ["Snapshot", "Schnappschuss"]
+fr = ["instantané", "Instantané"]
+it = ["snapshot", "Snapshot", "istantane"]
+ro = ["instantaneu", "Instantaneu"]
+cs = ["snímk", "Snímk", "snímek"]
+lt = ["momentin", "Momentin"]
+ca = ["instantàni", "Instantàni"]
+"ca@valencia" = ["instantàni", "Instantàni"]
+gl = ["instantánea", "Instantánea"]
+eu = ["argazki", "Argazki", "instantaneo"]
+pt = ["instantâneo", "Instantâneo"]
+
+[terms.forbidden]
+uk = ["снапшот", "снапшоти", "снапшотів"]
+
+[[terms]]
+id = "cancel"
+kind = "ui_term"
+source = ["Cancel"]
+notes = "Standard dialog cancel button."
+
+[terms.preferred]
+uk = ["Скасувати", "скасувати"]
+en = ["Cancel", "cancel"]
+es = ["Cancelar", "cancelar"]
+pl = ["Anuluj", "anuluj"]
+de = ["Abbrechen", "abbrechen"]
+fr = ["Annuler", "annuler"]
+it = ["Annulla", "annulla"]
+ro = ["Anulare", "Anulează", "Anulați"]
+cs = ["Zrušit", "zrušit"]
+lt = ["Atšaukti", "atšaukti"]
+ca = ["Cancel·la", "cancel·la"]
+"ca@valencia" = ["Cancel·la", "cancel·la"]
+gl = ["Cancelar", "cancelar"]
+eu = ["Utzi", "utzi"]
+pt = ["Cancelar", "cancelar"]
+
+[terms.forbidden]
+uk = ["відмінити", "Відмінити"]
+
+[[terms]]
+id = "save"
+kind = "ui_term"
+source = ["Save"]
+notes = "Standard save button."
+
+[terms.preferred]
+uk = ["Зберегти", "зберег"]
+en = ["Save", "save"]
+es = ["Guardar", "guardar"]
+pl = ["Zapisz", "zapis"]
+de = ["Speichern", "speichern"]
+fr = ["Enregistrer", "enregistrer"]
+it = ["Salva", "salva"]
+ro = ["Salvați", "Salvează", "Salvare"]
+cs = ["Uložit", "uložit"]
+lt = ["Įrašyti", "įrašyti", "Išsaugoti"]
+ca = ["Guarda", "guarda"]
+"ca@valencia" = ["Guarda", "guarda"]
+gl = ["Gardar", "gardar"]
+eu = ["Gorde", "gorde"]
+pt = ["Guardar", "guardar"]
+
+[terms.forbidden]
+pt = ["Salvar"]
+
+[[terms]]
+id = "close"
+kind = "ui_term"
+source = ["Close"]
+notes = "Standard close button."
+
+[terms.preferred]
+uk = ["Закрити", "закрити"]
+en = ["Close", "close"]
+es = ["Cerrar", "cerrar"]
+pl = ["Zamknij", "zamknij"]
+de = ["Schließen", "schließen"]
+fr = ["Fermer", "fermer"]
+it = ["Chiudi", "chiudi"]
+ro = ["Închide", "Închideți"]
+cs = ["Zavřít", "zavřít"]
+lt = ["Užverti", "Uždaryti"]
+ca = ["Tanca", "tanca"]
+"ca@valencia" = ["Tanca", "tanca"]
+gl = ["Pechar", "pechar"]
+eu = ["Itxi", "itxi"]
+pt = ["Fechar", "fechar"]
+
+[[terms]]
+id = "restart"
+kind = "ui_term"
+source = ["Restart"]
+notes = "System or service restart action."
+
+[terms.preferred]
+uk = ["Перезапустити", "перезапуст", "Перезавантажити"]
+en = ["Restart", "restart"]
+es = ["Reiniciar", "reiniciar"]
+pl = ["Uruchom ponownie", "uruchom ponownie", "ponownie"]
+de = ["Neu starten", "neu starten"]
+fr = ["Redémarrer", "redémarrer"]
+it = ["Riavvia", "riavvia"]
+ro = ["Reporniți", "Repornește", "Repornire"]
+cs = ["Restartovat", "restartovat"]
+lt = ["Paleisti iš naujo", "paleisti iš naujo"]
+ca = ["Reinicia", "reinicia"]
+"ca@valencia" = ["Reinicia", "reinicia"]
+gl = ["Reiniciar", "reiniciar"]
+eu = ["Berrabiarazi", "berrabiarazi"]
+pt = ["Reiniciar", "reiniciar"]
+
+[[terms]]
+id = "restore"
+kind = "ui_term"
+source = ["Restore"]
+notes = "Restore from backup action."
+
+[terms.preferred]
+uk = ["Відновити", "віднов"]
+en = ["Restore", "restore"]
+es = ["Restaurar", "restaurar"]
+pl = ["Przywróć", "przywr"]
+de = ["Wiederherstellen", "wiederherstell"]
+fr = ["Restaurer", "restaurer"]
+it = ["Ripristina", "ripristina"]
+ro = ["Restaurare", "Restaurați", "Restaurează"]
+cs = ["Obnovit", "obnov"]
+lt = ["Atkurti", "atkur"]
+ca = ["Restaura", "restaura"]
+"ca@valencia" = ["Restaura", "restaura"]
+gl = ["Restaurar", "restaurar"]
+eu = ["Leheneratu", "leheneratu"]
+pt = ["Restaurar", "restaurar"]
+
+[[terms]]
+id = "model"
+kind = "ui_term"
+source = ["Model"]
+notes = "AI language model label."
+
+[terms.preferred]
+uk = ["модел", "Модел"]
+en = ["model", "Model"]
+es = ["modelo", "Modelo"]
+pl = ["model", "Model"]
+de = ["Modell"]
+fr = ["modèle", "Modèle"]
+it = ["modello", "Modello"]
+ro = ["model", "Model"]
+cs = ["model", "Model"]
+lt = ["model", "Model"]
+ca = ["model", "Model"]
+"ca@valencia" = ["model", "Model"]
+gl = ["modelo", "Modelo"]
+eu = ["eredu", "Eredu"]
+pt = ["modelo", "Modelo"]
+
+[[terms]]
+id = "assistant"
+kind = "ui_term"
+source = ["Assistant", "assistant"]
+notes = "AI assistant role term."
+
+[terms.preferred]
+uk = ["асистент", "Асистент"]
+en = ["assistant", "Assistant"]
+es = ["asistente", "Asistente"]
+pl = ["asystent", "Asystent"]
+de = ["Assistent"]
+fr = ["assistant", "Assistant"]
+it = ["assistente", "Assistente"]
+ro = ["asistent", "Asistent"]
+cs = ["asistent", "Asistent"]
+lt = ["asistent", "Asistent"]
+ca = ["assistent", "Assistent"]
+"ca@valencia" = ["assistent", "Assistent"]
+gl = ["asistente", "Asistente"]
+eu = ["laguntzaile", "Laguntzaile"]
+pt = ["assistente", "Assistente"]
+
+[[terms]]
+id = "recovery_key"
+kind = "ui_term"
+source = ["Recovery key"]
+notes = "Backup or disk encryption recovery key."
+
+[terms.preferred]
+uk = ["ключ відновлення", "Ключ відновлення"]
+en = ["recovery key", "Recovery key"]
+es = ["clave de recuperación", "Clave de recuperación"]
+pl = ["klucz odzyskiwania", "Klucz odzyskiwania"]
+de = ["Wiederherstellungsschlüssel"]
+fr = ["clé de récupération", "Clé de récupération"]
+it = ["chiave di recupero", "Chiave di recupero"]
+ro = ["cheie de recuperare", "Cheie de recuperare", "cheia de recuperare"]
+cs = ["klíč pro obnovení", "Klíč pro obnovení"]
+lt = ["atkūrimo rakt", "Atkūrimo rakt"]
+ca = ["clau de recuperació", "Clau de recuperació"]
+"ca@valencia" = ["clau de recuperació", "Clau de recuperació"]
+gl = ["clave de recuperación", "Clave de recuperación"]
+eu = ["berreskuratze-gako", "Berreskuratze-gako"]
+pt = ["chave de recuperação", "Chave de recuperação"]

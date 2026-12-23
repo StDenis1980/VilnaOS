@@ -1,4 +1,26 @@
 -------------------------------------------------------------------
+Wed Dec 23 14:10:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 0.37
+- The notice after a background update is in plain words, in 15
+  languages, with a button that asks GNOME to restart
+
+-------------------------------------------------------------------
+Wed Dec 23 12:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 0.36
+- gdm-fingerprint-overlay: the login screen showed an empty name prompt
+  instead of the list of people, and a finger on the sensor logged nobody
+  in. With the fingerprint manager running on the login screen, the
+  reader being found sent a "soft" reset, which makes the dialog ask for a
+  name (REUSE_USERNAME) instead of showing the list; the extension then
+  waited for a list that was never loaded. The reset is now soft only on
+  the lock screen. If that reset is not found in the expected shape, the
+  whole file is left as GNOME made it (KLX, since 0.32, found 21.12)
+- The overlay file is written to a temporary file and renamed, so a start
+  that is cut short cannot leave half a script for the login screen
+
+-------------------------------------------------------------------
 Tue Dec 22 22:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Version 0.34

@@ -715,6 +715,11 @@ msgstr "[apps] fim_url trebuie să fie un server de pe acest computer"
 
 #: src/gloxi/config.py
 #, python-brace-format
+msgid "[apps] fim_url {problem}"
+msgstr "[apps] fim_url {problem}"
+
+#: src/gloxi/config.py
+#, python-brace-format
 msgid "[apps] port must be a number from 1024 to 65535, got {value}"
 msgstr "[apps] port trebuie să fie un număr de la 1024 la 65535, nu {value}"
 
@@ -741,7 +746,7 @@ msgstr "nu se poate citi {path}: {reason}"
 msgid "cloud_allowed is on, but no [cloud] url is configured"
 msgstr "cloud_allowed este activat, dar în [cloud] nu este niciun url"
 
-#: src/gloxi/config.py
+#: src/gloxi/config.py src/gloxi/config_edit.py
 #, python-brace-format
 msgid "expected true or false, got {value}"
 msgstr "se aștepta true sau false, s-a primit {value}"
@@ -818,6 +823,11 @@ msgstr "{path}: [{name}] trebuie să fie un tabel"
 
 #: src/gloxi/config_edit.py
 #, python-brace-format
+msgid "cannot change {path}: not a regular file"
+msgstr "nu se poate modifica {path}: nu este un fișier obișnuit"
+
+#: src/gloxi/config_edit.py
+#, python-brace-format
 msgid "cannot change {path}: {reason}"
 msgstr "nu se poate modifica {path}: {reason}"
 
@@ -825,6 +835,16 @@ msgstr "nu se poate modifica {path}: {reason}"
 #, python-brace-format
 msgid "cannot write {path}: {reason}"
 msgstr "nu se poate scrie {path}: {reason}"
+
+#: src/gloxi/config_edit.py
+#, python-brace-format
+msgid "invalid config key name: {key}"
+msgstr "nume de cheie de configurare nevalid: {key}"
+
+#: src/gloxi/config_edit.py
+#, python-brace-format
+msgid "invalid config table name: {table}"
+msgstr "nume de tabel de configurare nevalid: {table}"
 
 #: src/gloxi/dropping.py
 #, python-brace-format
@@ -1569,6 +1589,18 @@ msgstr "Dumneavoastră:"
 #: src/gloxi/gui/window.py
 msgid "Your own size. Drag an edge of the panel to change it."
 msgstr "Dimensiunea dumneavoastră. Trageți de o margine a panoului pentru a o schimba."
+
+#: src/gloxi/letter_changes.py
+msgid "Changed words:"
+msgstr "Cuvinte schimbate:"
+
+#: src/gloxi/letter_changes.py
+msgid "Much of the text is different: compare it with yours."
+msgstr "O mare parte din text este diferită: comparați-l cu al dvs."
+
+#: src/gloxi/letter_changes.py
+msgid "No words were changed."
+msgstr "Niciun cuvânt nu a fost schimbat."
 
 #: src/gloxi/live_data.py
 msgid "I cannot read the news from the chat, so anything I said would be a guess. Look at a news site you trust."

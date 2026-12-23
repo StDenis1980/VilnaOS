@@ -19,7 +19,10 @@ question.
 from __future__ import annotations
 
 import json
+import math
 import os
+import secrets
+import stat
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -53,6 +56,7 @@ WARMUP_SECONDS = 30.0
 
 TEST_PROMPT = "Describe in five sentences how a computer stores files on a disk."
 STATE_FILE = "speed-test.json"
+MAX_STATE_BYTES = 64 * 1024
 
 GIB = 1024**3
 # What the system and llama.cpp need beside a model file while it downloads.
@@ -132,13 +136,23 @@ def choose(
     return None
 
 
+def _valid_speed(value: object) -> float | None:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    speed = float(value)
+    if not math.isfinite(speed) or speed < 0.0:
+        return None
+    return speed
+
+
 def passes(tier: Tier, tokens_per_second: float | None, machine: Machine) -> bool:
     """The memory holds the model and the estimated speed is high enough."""
-    if machine.ram is None or machine.ram < tier.min_ram or tokens_per_second is None:
+    speed = _valid_speed(tokens_per_second)
+    if machine.ram is None or machine.ram < tier.min_ram or speed is None:
         return False
     if tier.min_gpu_memory and (machine.gpu_memory or 0) < tier.min_gpu_memory:
         return False
-    return tokens_per_second * tier.speed_factor >= LARGE_MIN_SPEED
+    return speed * tier.speed_factor >= LARGE_MIN_SPEED
 
 
 def tier_of(model: ModelFile) -> Tier | None:
@@ -188,8 +202,11 @@ def measure_speed(
     run fast for the first seconds and then lower their clock.
     """
     own = client is None
+    base_url, socket = localkey.connection(url)
     client = client or httpx.Client(
-        timeout=httpx.Timeout(120.0, connect=5.0), headers=localkey.headers_for(url)
+        timeout=httpx.Timeout(120.0, connect=5.0),
+        headers=localkey.headers_for(url),
+        transport=httpx.HTTPTransport(uds=socket) if socket else None,
     )
     body = {
         "messages": [{"role": "user", "content": TEST_PROMPT}],
@@ -203,13 +220,14 @@ def measure_speed(
     try:
         while clock() - start < seconds:
             began = clock()
-            response = client.post(url.rstrip("/") + "/chat/completions", json=body)
+            response = client.post(base_url.rstrip("/") + "/chat/completions", json=body)
             response.raise_for_status()
             took = clock() - began
             count = _completion_tokens(response.json())
-            all_tokens, all_spent = all_tokens + count, all_spent + took
-            if began - start >= warmup:
-                tokens, spent = tokens + count, spent + took
+            if took > 0:
+                all_tokens, all_spent = all_tokens + count, all_spent + took
+                if began - start >= warmup:
+                    tokens, spent = tokens + count, spent + took
     finally:
         if own:
             client.close()
@@ -218,11 +236,28 @@ def measure_speed(
     return SpeedResult(tokens / spent if spent > 0 else 0.0)
 
 
-def _completion_tokens(data: dict) -> int:
-    usage = data.get("usage") or {}
-    if usage.get("completion_tokens"):
-        return int(usage["completion_tokens"])
-    return int((data.get("timings") or {}).get("predicted_n") or 0)
+def _completion_tokens(data: object) -> int:
+    if not isinstance(data, dict):
+        raise ValueError("completion response must be a JSON object")
+    usage = data.get("usage")
+    if usage is not None and not isinstance(usage, dict):
+        raise ValueError("usage must be a JSON object")
+    timings = data.get("timings")
+    if timings is not None and not isinstance(timings, dict):
+        raise ValueError("timings must be a JSON object")
+    raw = (usage or {}).get("completion_tokens")
+    if raw is None:
+        raw = (timings or {}).get("predicted_n")
+    if raw is None:
+        return 0
+    if isinstance(raw, bool) or not isinstance(raw, (int, float)):
+        raise ValueError("token count must be a finite non-negative number")
+    if isinstance(raw, float) and not math.isfinite(raw):
+        raise ValueError("token count must be finite")
+    count = int(raw)
+    if count < 0:
+        raise ValueError("token count must be non-negative")
+    return count
 
 
 # -- what was measured and answered, kept next to the models ------------------------
@@ -237,25 +272,50 @@ def _finite(value: str) -> float:
 
 
 def load_state(models_folder: Path) -> dict:
+    path = state_path(models_folder)
+    flags = os.O_RDONLY | os.O_CLOEXEC | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
     try:
+        fd = os.open(path, flags)
+    except OSError:
+        return {}
+    try:
+        st = os.fstat(fd)
+        if not stat.S_ISREG(st.st_mode) or st.st_size > MAX_STATE_BYTES:
+            return {}
+        with os.fdopen(fd, "rb") as fh:
+            fd = -1
+            raw = fh.read(MAX_STATE_BYTES + 1)
+        if len(raw) > MAX_STATE_BYTES:
+            return {}
         # Infinity or NaN would make any computer "fast enough" for a bigger model.
-        state = json.loads(
-            state_path(models_folder).read_text(encoding="utf-8"), parse_constant=_finite
-        )
+        state = json.loads(raw.decode("utf-8"), parse_constant=_finite)
     except (OSError, ValueError, RecursionError):
         return {}
+    finally:
+        if fd >= 0:
+            os.close(fd)
     return state if isinstance(state, dict) else {}
 
 
 def save_state(models_folder: Path, state: dict) -> None:
+    payload = json.dumps(state, indent=2, allow_nan=False)
     models_folder.mkdir(parents=True, exist_ok=True)
     path = state_path(models_folder)
-    tmp = path.with_suffix(".tmp")
-    tmp.unlink(missing_ok=True)
-    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_CLOEXEC, 0o600)
-    with os.fdopen(fd, "w", encoding="utf-8") as fh:
-        fh.write(json.dumps(state, indent=2))
-    tmp.replace(path)
+    tmp = models_folder / f".{STATE_FILE}.{os.getpid()}.{secrets.token_hex(6)}.tmp"
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_CLOEXEC | getattr(os, "O_NOFOLLOW", 0)
+    fd = os.open(tmp, flags, 0o600)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fd = -1
+            fh.write(payload)
+            fh.flush()
+            os.fsync(fh.fileno())
+        tmp.replace(path)
+    except BaseException:
+        if fd >= 0:
+            os.close(fd)
+        tmp.unlink(missing_ok=True)
+        raise
 
 
 def needs_test(p: Plan, ram: int | None) -> bool:
@@ -266,14 +326,20 @@ def needs_test(p: Plan, ram: int | None) -> bool:
         return False
     if any(verified(m, p.folder) is not None for m in UPGRADE_MODELS):
         return False
-    return "tokens_per_second" not in load_state(p.folder)
+    state = load_state(p.folder)
+    if state.get("answer") is not None:
+        return False
+    return _valid_speed(state.get("tokens_per_second")) is None
 
 
 def record_result(models_folder: Path, result: SpeedResult) -> dict:
+    speed = _valid_speed(result.tokens_per_second)
+    if speed is None:
+        raise ValueError("tokens_per_second must be a finite non-negative number")
     state = load_state(models_folder)
     state.update(
         model=DEFAULT_MODEL.filename,
-        tokens_per_second=round(result.tokens_per_second, 2),
+        tokens_per_second=round(speed, 2),
     )
     save_state(models_folder, state)
     return state
@@ -283,10 +349,10 @@ def should_offer(models_folder: Path, machine: Machine) -> Offer | None:
     """What to offer: the test has run, the person has not answered yet and a
     larger model fits this computer."""
     state = load_state(models_folder)
-    speed = state.get("tokens_per_second")
-    if "answer" in state or not isinstance(speed, (int, float)):
+    speed = _valid_speed(state.get("tokens_per_second"))
+    if state.get("answer") is not None or speed is None:
         return None
-    return best_offer(float(speed), machine, models_folder)
+    return best_offer(speed, machine, models_folder)
 
 
 def record_answer(models_folder: Path, yes: bool, model: ModelFile | None = None) -> None:

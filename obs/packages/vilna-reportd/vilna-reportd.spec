@@ -54,6 +54,7 @@ cargo build --release --offline --locked -p vilna-reportd
 %install
 install -Dm0755 target/release/vilna-reportd %{buildroot}%{_bindir}/vilna-reportd
 install -Dm0644 client/data/vilna-reportd.service %{buildroot}%{_unitdir}/vilna-reportd.service
+install -Dm0644 client/data/vilna-reportd-pstore.service %{buildroot}%{_unitdir}/vilna-reportd-pstore.service
 install -Dm0644 client/data/vilna-reportd.sysusers %{buildroot}%{_sysusersdir}/vilna-reportd.conf
 
 %check
@@ -61,22 +62,23 @@ cargo test --release --offline --locked -p vilna-reportd -p vilna-reports-protoc
 %{buildroot}%{_bindir}/vilna-reportd --help >/dev/null 2>&1 || :
 
 %pre -f vilna-reportd.pre
-%service_add_pre vilna-reportd.service
+%service_add_pre vilna-reportd.service vilna-reportd-pstore.service
 
 %post
-%service_add_post vilna-reportd.service
+%service_add_post vilna-reportd.service vilna-reportd-pstore.service
 
 %preun
-%service_del_preun vilna-reportd.service
+%service_del_preun vilna-reportd.service vilna-reportd-pstore.service
 
 %postun
-%service_del_postun vilna-reportd.service
+%service_del_postun vilna-reportd.service vilna-reportd-pstore.service
 
 %files
 %license LICENSE
 %doc client/README.md
 %{_bindir}/vilna-reportd
 %{_unitdir}/vilna-reportd.service
+%{_unitdir}/vilna-reportd-pstore.service
 %{_sysusersdir}/vilna-reportd.conf
 
 %changelog

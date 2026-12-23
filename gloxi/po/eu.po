@@ -716,6 +716,11 @@ msgstr "[apps] fim_url ordenagailu honetako zerbitzari bat izan behar da"
 
 #: src/gloxi/config.py
 #, python-brace-format
+msgid "[apps] fim_url {problem}"
+msgstr "[apps] fim_url {problem}"
+
+#: src/gloxi/config.py
+#, python-brace-format
 msgid "[apps] port must be a number from 1024 to 65535, got {value}"
 msgstr "[apps] port 1024 eta 65535 arteko zenbaki bat izan behar da, ez {value}"
 
@@ -742,7 +747,7 @@ msgstr "ezin da {path} irakurri: {reason}"
 msgid "cloud_allowed is on, but no [cloud] url is configured"
 msgstr "cloud_allowed aktibatuta dago, baina [cloud] atalean ez dago url-rik"
 
-#: src/gloxi/config.py
+#: src/gloxi/config.py src/gloxi/config_edit.py
 #, python-brace-format
 msgid "expected true or false, got {value}"
 msgstr "true edo false espero zen, {value} jaso da"
@@ -819,6 +824,11 @@ msgstr "{path}: [{name}] taula bat izan behar da"
 
 #: src/gloxi/config_edit.py
 #, python-brace-format
+msgid "cannot change {path}: not a regular file"
+msgstr "ezin da {path} aldatu: ez da fitxategi arrunta"
+
+#: src/gloxi/config_edit.py
+#, python-brace-format
 msgid "cannot change {path}: {reason}"
 msgstr "ezin da aldatu {path}: {reason}"
 
@@ -826,6 +836,16 @@ msgstr "ezin da aldatu {path}: {reason}"
 #, python-brace-format
 msgid "cannot write {path}: {reason}"
 msgstr "ezin da idatzi {path}: {reason}"
+
+#: src/gloxi/config_edit.py
+#, python-brace-format
+msgid "invalid config key name: {key}"
+msgstr "konfigurazio-gakoaren izen baliogabea: {key}"
+
+#: src/gloxi/config_edit.py
+#, python-brace-format
+msgid "invalid config table name: {table}"
+msgstr "konfigurazio-taularen izen baliogabea: {table}"
 
 #: src/gloxi/dropping.py
 #, python-brace-format
@@ -1570,6 +1590,18 @@ msgstr "Zu:"
 #: src/gloxi/gui/window.py
 msgid "Your own size. Drag an edge of the panel to change it."
 msgstr "Zure tamaina. Arrastatu panelaren ertz bat aldatzeko."
+
+#: src/gloxi/letter_changes.py
+msgid "Changed words:"
+msgstr "Aldatutako hitzak:"
+
+#: src/gloxi/letter_changes.py
+msgid "Much of the text is different: compare it with yours."
+msgstr "Testuaren zati handi bat desberdina da: konparatu zurearekin."
+
+#: src/gloxi/letter_changes.py
+msgid "No words were changed."
+msgstr "Ez da hitzik aldatu."
 
 #: src/gloxi/live_data.py
 msgid "I cannot read the news from the chat, so anything I said would be a guess. Look at a news site you trust."

@@ -1,0 +1,285 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""What the person reads after a background update, in plain words.
+
+Runs as transactional-update-notifier.service (drop-in 50-vilna.conf), in
+place of the openSUSE daemon, whose notice is English only, speaks of an
+"upgraded system" and has no button. The signal is the same one:
+"transactional-update-notifier client" emits it on the system bus, because
+of REBOOT_METHOD=notify (50-vilna-desktop.conf).
+
+"Restart" asks GNOME to restart, so GNOME shows its own confirmation and
+warns about programs with unsaved work. Nothing restarts by itself.
+"""
+
+from __future__ import annotations
+
+import os
+import sys
+
+SOURCE = "org.opensuse.tukit.Updated"
+SOURCE_PATH = "/org/opensuse/tukit/Updated"
+NOTIFICATIONS = "org.freedesktop.Notifications"
+NOTIFICATIONS_PATH = "/org/freedesktop/Notifications"
+
+# title, body of a ready update; its two buttons; title, body of a failed one.
+TEXT = {
+    "en": (
+        "An update is ready",
+        "It takes effect after a restart. Restart when it suits you. Your files stay as they are.",
+        "Restart",
+        "Later",
+        "The update was not installed",
+        "Your computer works as before. Vilna will try again later.",
+    ),
+    "uk": (
+        "Оновлення готове",
+        "Воно запрацює після перезапуску. Перезапустіть, коли вам зручно. Ваші файли не зміняться.",
+        "Перезапустити",
+        "Пізніше",
+        "Оновлення не встановилося",
+        "Комп’ютер працює, як і раніше. Вільна спробує ще раз пізніше.",
+    ),
+    "es": (
+        "Hay una actualización lista",
+        "Se aplicará al reiniciar. Reinicia cuando te venga bien. Tus archivos no cambiarán.",
+        "Reiniciar",
+        "Más tarde",
+        "La actualización no se ha instalado",
+        "El equipo funciona como antes. Vilna lo volverá a intentar más tarde.",
+    ),
+    "pl": (
+        "Aktualizacja jest gotowa",
+        "Zacznie działać po ponownym uruchomieniu. Uruchom ponownie, kiedy ci wygodnie. "
+        "Twoje pliki się nie zmienią.",
+        "Uruchom ponownie",
+        "Później",
+        "Nie udało się zainstalować aktualizacji",
+        "Komputer działa tak jak wcześniej. Vilna spróbuje ponownie później.",
+    ),
+    "de": (
+        "Ein Update ist bereit",
+        "Es wird nach einem Neustart wirksam. Starten Sie neu, wenn es Ihnen passt. "
+        "Ihre Dateien bleiben unverändert.",
+        "Neu starten",
+        "Später",
+        "Das Update wurde nicht installiert",
+        "Ihr Computer funktioniert wie bisher. Vilna versucht es später noch einmal.",
+    ),
+    "fr": (
+        "Une mise à jour est prête",
+        "Elle prendra effet après un redémarrage. Redémarrez quand cela vous convient. "
+        "Vos fichiers ne changeront pas.",
+        "Redémarrer",
+        "Plus tard",
+        "La mise à jour n’a pas été installée",
+        "Votre ordinateur fonctionne comme avant. Vilna réessaiera plus tard.",
+    ),
+    "it": (
+        "È pronto un aggiornamento",
+        "Avrà effetto dopo il riavvio. Riavvia quando ti è comodo. I tuoi file non cambieranno.",
+        "Riavvia",
+        "Più tardi",
+        "L’aggiornamento non è stato installato",
+        "Il computer funziona come prima. Vilna riproverà più tardi.",
+    ),
+    "ro": (
+        "O actualizare este pregătită",
+        "Va fi aplicată după repornire. Reporniți când vă convine. Fișierele nu se vor schimba.",
+        "Repornește",
+        "Mai târziu",
+        "Actualizarea nu a fost instalată",
+        "Calculatorul funcționează ca înainte. Vilna va încerca din nou mai târziu.",
+    ),
+    "cs": (
+        "Aktualizace je připravena",
+        "Projeví se po restartu. Restartujte, až se vám to bude hodit. Vaše soubory se nezmění.",
+        "Restartovat",
+        "Později",
+        "Aktualizaci se nepodařilo nainstalovat",
+        "Počítač funguje jako dřív. Vilna to zkusí znovu později.",
+    ),
+    "lt": (
+        "Atnaujinimas paruoštas",
+        "Jis įsigalios paleidus kompiuterį iš naujo. Paleiskite, kai jums patogu. "
+        "Jūsų failai nepasikeis.",
+        "Paleisti iš naujo",
+        "Vėliau",
+        "Atnaujinimas neįdiegtas",
+        "Kompiuteris veikia kaip anksčiau. Vilna vėliau pabandys dar kartą.",
+    ),
+    "ca": (
+        "Hi ha una actualització a punt",
+        "S’aplicarà en reiniciar. Reinicia quan et vagi bé. Els teus fitxers no canviaran.",
+        "Reinicia",
+        "Més tard",
+        "L’actualització no s’ha instal·lat",
+        "L’ordinador funciona com abans. Vilna ho tornarà a provar més tard.",
+    ),
+    "ca@valencia": (
+        "Hi ha una actualització a punt",
+        "S’aplicarà en reiniciar. Reinicia quan et vinga bé. Els teus fitxers no canviaran.",
+        "Reinicia",
+        "Més tard",
+        "L’actualització no s’ha instal·lat",
+        "L’ordinador funciona com abans. Vilna ho tornarà a provar més tard.",
+    ),
+    "gl": (
+        "Hai unha actualización lista",
+        "Aplicarase ao reiniciar. Reinicia cando che veña ben. Os teus ficheiros non cambiarán.",
+        "Reiniciar",
+        "Máis tarde",
+        "A actualización non se instalou",
+        "O computador funciona coma antes. Vilna volverá tentalo máis tarde.",
+    ),
+    "eu": (
+        "Eguneratze bat prest dago",
+        "Berrabiarazi ondoren aplikatuko da. Berrabiarazi ondo datorkizunean. "
+        "Zure fitxategiak ez dira aldatuko.",
+        "Berrabiarazi",
+        "Geroago",
+        "Eguneratzea ez da instalatu",
+        "Ordenagailuak lehen bezala funtzionatzen du. Vilna geroago saiatuko da berriro.",
+    ),
+    "pt": (
+        "Há uma atualização pronta",
+        "Será aplicada depois de reiniciar. Reinicie quando lhe der jeito. "
+        "Os seus ficheiros não mudam.",
+        "Reiniciar",
+        "Mais tarde",
+        "A atualização não foi instalada",
+        "O computador funciona como antes. O Vilna volta a tentar mais tarde.",
+    ),
+}
+
+
+def language(environment: dict[str, str]) -> str:
+    """The key of TEXT for the message language of this environment."""
+    locale = next(
+        (environment[k] for k in ("LC_ALL", "LC_MESSAGES", "LANG") if environment.get(k)), ""
+    )
+    # As gettext: LANGUAGE is a list of preferences, ignored in the C locale.
+    names = [locale]
+    if locale.split(".")[0] not in ("", "C", "POSIX"):
+        names = environment.get("LANGUAGE", "").split(":") + names
+    for name in names:
+        code = name.split(".")[0].split("_")[0].split("@")[0].lower()
+        if code == "ca" and "valencia" in name.lower():
+            return "ca@valencia"
+        if code in TEXT:
+            return code
+    return "en"
+
+
+def notification(result: str, lang: str) -> tuple[str, str, list[str]]:
+    """Title, body and buttons for the signal's "success" or "failure"."""
+    title, body, restart, later, failed_title, failed_body = TEXT[lang]
+    # As the openSUSE daemon: anything but "failure" is a ready update.
+    if result == "failure":
+        return failed_title, failed_body, []
+    return title, body, ["restart", restart, "later", later]
+
+
+def session_environment(bus, Gio, GLib) -> dict[str, str]:
+    """The environment of the systemd user manager, asked at the time of the
+    notice: this service starts before GNOME tells it the person's language."""
+    environment = dict(os.environ)
+    try:
+        reply = bus.call_sync(
+            "org.freedesktop.systemd1",
+            "/org/freedesktop/systemd1",
+            "org.freedesktop.DBus.Properties",
+            "Get",
+            GLib.Variant("(ss)", ("org.freedesktop.systemd1.Manager", "Environment")),
+            GLib.VariantType("(v)"),
+            Gio.DBusCallFlags.NONE,
+            5000,
+            None,
+        )
+        environment.update(item.split("=", 1) for item in reply.unpack()[0] if "=" in item)
+    except GLib.Error as error:
+        print(f"vilna-update-notice: {error.message}", file=sys.stderr)
+    return environment
+
+
+def main() -> int:
+    from gi.repository import Gio, GLib
+
+    system = Gio.bus_get_sync(Gio.BusType.SYSTEM, None)
+    session = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+    # The id of the notice on screen: a newer one replaces it.
+    shown = 0
+
+    def show(_bus, _sender, _path, _iface, _signal, params, *_data) -> None:
+        nonlocal shown
+        values = params.unpack()
+        result = values[0] if values else ""
+        title, body, actions = notification(
+            result, language(session_environment(session, Gio, GLib))
+        )
+        icon = (
+            "dialog-warning-symbolic"
+            if result == "failure"
+            else "software-update-available-symbolic"
+        )
+        try:
+            reply = session.call_sync(
+                NOTIFICATIONS,
+                NOTIFICATIONS_PATH,
+                NOTIFICATIONS,
+                "Notify",
+                GLib.Variant(
+                    "(susssasa{sv}i)", ("Vilna", shown, icon, title, body, actions, {}, -1)
+                ),
+                GLib.VariantType("(u)"),
+                Gio.DBusCallFlags.NONE,
+                -1,
+                None,
+            )
+            shown = reply.unpack()[0]
+        except GLib.Error as error:
+            print(f"vilna-update-notice: {error.message}", file=sys.stderr)
+
+    def clicked(_bus, _sender, _path, _iface, _signal, params, *_data) -> None:
+        number, action = params.unpack()
+        if number != shown or action != "restart":
+            return
+        try:
+            session.call_sync(
+                "org.gnome.SessionManager",
+                "/org/gnome/SessionManager",
+                "org.gnome.SessionManager",
+                "Reboot",
+                None,
+                None,
+                Gio.DBusCallFlags.NONE,
+                -1,
+                None,
+            )
+        except GLib.Error as error:
+            print(f"vilna-update-notice: {error.message}", file=sys.stderr)
+
+    def closed(_bus, _sender, _path, _iface, _signal, params, *_data) -> None:
+        nonlocal shown
+        if params.unpack()[0] == shown:
+            shown = 0
+
+    system.signal_subscribe(
+        SOURCE, SOURCE, "Notify", SOURCE_PATH, None, Gio.DBusSignalFlags.NONE, show
+    )
+    for name, handler in (("ActionInvoked", clicked), ("NotificationClosed", closed)):
+        session.signal_subscribe(
+            NOTIFICATIONS,
+            NOTIFICATIONS,
+            name,
+            NOTIFICATIONS_PATH,
+            None,
+            Gio.DBusSignalFlags.NONE,
+            handler,
+        )
+    GLib.MainLoop().run()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

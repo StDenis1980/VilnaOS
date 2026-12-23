@@ -48,6 +48,8 @@ We protect your files, mail, calendar, settings, installed programs, network set
 | Personal data goes to a cloud model | Names, addresses, phone numbers, e-mail, IBAN, card numbers and similar are replaced on the device with placeholders before sending, and put back locally in the answer. Special categories under GDPR article 9 are held back until you agree. You can forbid the cloud entirely | This is pseudonymisation, **not anonymisation**. A clever reader may still work out who is meant from context. We do not call it "anonymous" |
 | Someone hides what was done | The journal is append-only and hash-chained, readable by you, writable only by Sandro. `sandro journal verify` checks the chain | Anyone with root on your computer can still replace the whole chain |
 | The assistant changes Sandro itself | Switching off Sandro, editing its journal, reading stored passwords and turning off snapshots are forbidden outright, even with confirmation | |
+| A device is lost or stolen | This is not Sandro itself. The installer offers disk encryption (LUKS2 with the key in the TPM), so a disk cannot be read without the key. From another of your devices you can block it from your backups (`vilna-backup devices block`, after a theft `vilna-backup protect`) | Without a PIN the TPM unlocks the disk at power-on, and then only your login password protects the data. An unencrypted disk can be read. Blocking does not erase files on the device; remote wipe ([ADR 0014](adr/0014-remote-wipe.md)) is planned, not built |
+| A tampered package, model or update (supply chain) | Vilna packages are built from this repository in OBS. CI checks the list of components (SBOM), and a Gloxi release publishes it with its files ([`sbom.md`](sbom.md)). A downloaded language model is checked against a pinned size and SHA-256 | We trust openSUSE, OBS and the model authors. An SBOM shows what is inside, not that it is safe. Planned, not ready: an SBOM with image releases, signed downloads (#615), a nightly update-and-rollback check in front of the stable update channel (#611) |
 
 ## 4. Third-party agents
 
@@ -89,6 +91,8 @@ We say this plainly, because "protects against everything" is never true.
 We promise: every Gloxi action goes through Sandro; unknown means refused; what Sandro cannot undo it asks you about every time; the journal is yours to read; and we describe weaknesses in public documents like this one.
 
 We do not promise: that your data is "safe" or "anonymous", that Sandro stops every attack, or that a cloud AI you allow will behave.
+
+A rule for us: a new feature that opens a channel out (network, a third-party agent, a new tool with access to data) updates this threat model in the same PR, in both languages.
 
 ## 8. Found a weakness?
 

@@ -12,15 +12,19 @@ Rules:
   model, the size, where it comes from and where it will be kept.
 - The file is checked against the SHA-256 pinned here before it is used;
   a file that does not match is deleted.
-- The server listens only on 127.0.0.1.
+- The server listens only on this computer: on a private Unix socket in the
+  Flatpak (gloxi.localkey), else on 127.0.0.1.
 """
 
 from __future__ import annotations
 
+import errno
 import hashlib
 import json
 import os
+import re
 import shutil
+import stat
 import subprocess
 import threading
 import time
@@ -225,6 +229,25 @@ DECIMAL_POINT = N_(".")
 Progress = Callable[[int, int], None]  # done, total
 
 
+_SAFE_FILENAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]*$")
+
+
+def _safe_filename(name: str) -> bool:
+    return isinstance(name, str) and bool(_SAFE_FILENAME.match(name)) and ".." not in name
+
+
+def _open_regular_nofollow(path: Path, flags: int, mode: str):
+    """Open a regular file without following symlinks or blocking on a FIFO."""
+    fd = os.open(path, flags | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600)
+    try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            raise EngineError(f"refusing non-regular download file: {path.name}")
+    except BaseException:
+        os.close(fd)
+        raise
+    return os.fdopen(fd, mode)
+
+
 def download(
     model: ModelFile,
     dest_dir: Path,
@@ -234,43 +257,94 @@ def download(
     client: httpx.Client | None = None,
 ) -> Path:
     """Fetch ``model`` into ``dest_dir``, resuming a partial file, and verify it."""
-    dest_dir.mkdir(parents=True, exist_ok=True)
+    if not _safe_filename(model.filename):
+        raise EngineError(f"the model has an invalid filename: {model.filename!r}")
+    try:
+        dest_dir.mkdir(parents=True, exist_ok=True)
+    except OSError as exc:
+        raise EngineError(f"the download folder could not be created: {exc}") from exc
     target = dest_dir / model.filename
     part = target.with_name(target.name + ".part")
     digest = hashlib.sha256()
     done = 0
-    if part.exists():
-        with part.open("rb") as f:
-            while block := f.read(CHUNK):
-                digest.update(block)
-                done += len(block)
-        if done > model.size:
-            part.unlink()
-            digest, done = hashlib.sha256(), 0
+    try:
+        st = os.lstat(part)
+    except FileNotFoundError:
+        st = None
+    except OSError as exc:
+        raise EngineError(f"the partial download could not be inspected: {exc}") from exc
+    if st is not None:
+        if not stat.S_ISREG(st.st_mode):
+            raise EngineError(f"refusing non-regular partial download file: {part.name}")
+        try:
+            with _open_regular_nofollow(part, os.O_RDONLY, "rb") as f:
+                while block := f.read(CHUNK):
+                    digest.update(block)
+                    done += len(block)
+            if done == model.size and digest.hexdigest() == model.sha256:
+                part.replace(target)
+                _stamp(target, model)
+                return target
+            if done >= model.size:
+                part.unlink(missing_ok=True)
+                digest, done = hashlib.sha256(), 0
+        except OSError as exc:
+            raise EngineError(f"the partial download could not be read: {exc}") from exc
 
+    initial_scheme = urlsplit(model.url).scheme.lower()
     own = client is None
     client = client or httpx.Client(follow_redirects=True, timeout=httpx.Timeout(30.0))
     try:
         headers = {"Range": f"bytes={done}-"} if done else {}
         with client.stream("GET", model.url, headers=headers) as response:
+            if initial_scheme == "https" and any(
+                r.url.scheme.lower() != "https" for r in (*response.history, response)
+            ):
+                raise EngineError("the download refused an insecure redirect from https")
             if done and response.status_code == 200:
                 # The server ignored the range: start again.
                 digest, done = hashlib.sha256(), 0
                 mode = "wb"
-            elif response.status_code in (200, 206):
-                mode = "ab" if done else "wb"
+            elif response.status_code == 206:
+                if not done:
+                    raise EngineError("the download failed: unexpected HTTP 206")
+                cr = response.headers.get("content-range")
+                if cr is not None and not cr.startswith(f"bytes {done}-"):
+                    raise EngineError(f"the download failed: mismatched Content-Range {cr!r}")
+                mode = "ab"
+            elif response.status_code == 200:
+                mode = "wb"
             else:
                 raise EngineError(f"the download failed: HTTP {response.status_code}")
-            with part.open(mode) as f:
+
+            cl = response.headers.get("content-length")
+            if cl is not None:
+                try:
+                    claimed = int(cl)
+                except ValueError:
+                    claimed = -1
+                expected_remaining = model.size if mode == "wb" else model.size - done
+                if claimed > expected_remaining:
+                    raise EngineError("the downloaded file is larger than expected")
+
+            flags = os.O_WRONLY | os.O_CREAT | (os.O_APPEND if mode == "ab" else os.O_TRUNC)
+            with _open_regular_nofollow(part, flags, mode) as f:
                 for block in response.iter_bytes(CHUNK):
                     if cancelled():
                         raise DownloadCancelled("the download was cancelled")
+                    if done + len(block) > model.size:
+                        part.unlink(missing_ok=True)
+                        raise EngineError("the downloaded file is larger than expected")
                     f.write(block)
                     digest.update(block)
                     done += len(block)
                     progress(done, model.size)
     except httpx.HTTPError as exc:
         raise EngineError(f"the download failed: {exc}") from exc
+    except OSError as exc:
+        if exc.errno == errno.ENOSPC:
+            part.unlink(missing_ok=True)
+        raise EngineError(f"the download could not be saved: {exc}") from exc
     finally:
         if own:
             client.close()
@@ -278,7 +352,10 @@ def download(
     if done != model.size or digest.hexdigest() != model.sha256:
         part.unlink(missing_ok=True)
         raise EngineError("the downloaded file is damaged or not the expected one")
-    part.replace(target)
+    try:
+        part.replace(target)
+    except OSError as exc:
+        raise EngineError(f"the download could not be finalized: {exc}") from exc
     _stamp(target, model)
     return target
 
@@ -401,34 +478,34 @@ def is_local_url(url: str) -> bool:
 
 def listening(url: str, client: httpx.Client | None = None, timeout: float = 2.0) -> bool:
     """True if an OpenAI-compatible server answers at ``url`` (…/v1)."""
+    url, socket = localkey.connection(url)
     base = url.rstrip("/").removesuffix("/v1")
     try:
         if client is not None:
             return client.get(f"{base}/health", timeout=timeout).status_code == 200
+        if socket is not None:
+            with httpx.Client(transport=httpx.HTTPTransport(uds=socket)) as own:
+                return own.get(f"{base}/health", timeout=timeout).status_code == 200
         return httpx.get(f"{base}/health", timeout=timeout).status_code == 200
-    except httpx.HTTPError:
+    except (httpx.HTTPError, OSError):
         return False
 
 
 class Engine:
-    """A ``llama-server`` child process on 127.0.0.1, stopped with Gloxi."""
+    """A ``llama-server`` child process on this computer, stopped with Gloxi."""
 
     def __init__(
         self, binary: str, model_path: Path, url: str, *, args: tuple[str, ...] = SERVER_ARGS
     ) -> None:
-        host, port = _host_port(url)
-        if host not in ("127.0.0.1", "localhost"):
-            raise EngineError("Gloxi starts the model only on 127.0.0.1")
-        self.argv = [
-            binary,
-            "--model",
-            str(model_path),
-            "--host",
-            "127.0.0.1",
-            "--port",
-            str(port),
-            *args,
-        ]
+        self.socket = localkey.socket_path(url)
+        if self.socket is not None:
+            listen = ["--host", self.socket]
+        else:
+            host, port = _host_port(url)
+            if host not in ("127.0.0.1", "localhost"):
+                raise EngineError("Gloxi starts the model only on 127.0.0.1")
+            listen = ["--host", "127.0.0.1", "--port", str(port)]
+        self.argv = [binary, "--model", str(model_path), *listen, *args]
         self.url = url
         self._proc: subprocess.Popen | None = None
         self._lock = threading.Lock()
@@ -447,6 +524,7 @@ class Engine:
             # from the working directory, which must not be the person's.
             # GLOXI_ENGINE_LOG=<file>: keep the server's messages there, to find
             # out why a first question waits (a VM check). Off by default.
+            self._remove_socket()  # left by a server that was killed
             log_path = os.environ.get("GLOXI_ENGINE_LOG")
             log = open(log_path, "ab") if log_path else subprocess.DEVNULL  # noqa: SIM115
             try:
@@ -457,6 +535,8 @@ class Engine:
                     stdout=log,
                     stderr=log,
                     start_new_session=True,
+                    # The socket the server makes is for this person only.
+                    umask=0o077,
                 )
             finally:
                 if log_path:
@@ -475,14 +555,26 @@ class Engine:
     def stop(self) -> None:
         with self._lock:
             proc, self._proc = self._proc, None
-        if proc is None or proc.poll() is not None:
+        if proc is None:
             return
-        proc.terminate()
+        if proc.poll() is None:
+            proc.terminate()
+            try:
+                proc.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait()
+        self._remove_socket()
+
+    def _remove_socket(self) -> None:
+        """llama-server cannot listen where a socket file already is."""
+        if self.socket is None:
+            return
         try:
-            proc.wait(timeout=10)
-        except subprocess.TimeoutExpired:
-            proc.kill()
-            proc.wait()
+            if stat.S_ISSOCK(os.lstat(self.socket).st_mode):
+                os.unlink(self.socket)
+        except OSError:
+            pass  # no such file, or the server will say it cannot listen
 
 
 # -- what to do at start-up ---------------------------------------------------------

@@ -1241,3 +1241,7 @@ def test_the_reason_to_keep_the_recovery_key_fits_the_way_the_disk_opens():
     assert said("passphrase") == conv.KEEP_KEY_PASSPHRASE
     assert "forget the passphrase" in said("passphrase")
     assert said("tpm2") == conv.KEEP_KEY and said("tpm2-pin") == conv.KEEP_KEY
+
+
+def test_the_model_is_asked_on_the_socket_of_the_system_service():
+    assert conv.MODEL_URL == "unix:/run/vilna-llm/llm.sock"

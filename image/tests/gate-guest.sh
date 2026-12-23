@@ -66,13 +66,33 @@ settle() {  # wait until boot jobs are over, so --failed is meaningful
     done
 }
 
-check_clean() {  # check_clean STAGE: no failed units, SELinux enforcing
+# The domain a person's programs run in.
+SESSION_CONTEXT=unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023
+
+# Sandro's session agent must start under the image's policy (#818). The gate
+# has no graphical session, and a user unit that restarts for ever never shows
+# as failed, so start it the way a session does: from a shell in the person's
+# domain, where the policy's own transition for the file applies. systemd
+# starts that shell, so it does not matter which domain the gate itself runs
+# in. --help loads python and the agent's modules and connects to nothing.
+agent_starts() {  # agent_starts STAGE
+    local stage=$1 out
+    [ -e /usr/bin/sandro-agent ] || return 0
+    if ! out=$(systemd-run --wait --pipe --quiet --collect -p SELinuxContext="$SESSION_CONTEXT" \
+        /bin/sh -c '/usr/bin/sandro-agent --help' 2>&1); then
+        say "$stage" FAIL "sandro-agent does not start: $(printf '%s' "$out" | tail -n 3 | tr '\n' '|' | cut -c1-300) $(ls -Z /usr/bin/sandro-agent 2>/dev/null)"
+        return 1
+    fi
+}
+
+check_clean() {  # check_clean STAGE: no failed units, SELinux enforcing, the agent starts
     local stage=$1 bad
     bad=$(failed_units | tr '\n' ' ')
     if [ -n "$bad" ]; then say "$stage" FAIL "failed units: $bad"; return 1; fi
     if [ "$(getenforce 2>/dev/null)" != Enforcing ]; then
         say "$stage" FAIL "SELinux is $(getenforce 2>/dev/null)"; return 1
     fi
+    agent_starts "$stage" || return 1
     say "$stage" INFO "snapshot $(snapshot_now), no failed units, SELinux Enforcing"
 }
 

@@ -715,6 +715,11 @@ msgstr "[apps] fim_url deve essere un server su questo computer"
 
 #: src/gloxi/config.py
 #, python-brace-format
+msgid "[apps] fim_url {problem}"
+msgstr "[apps] fim_url {problem}"
+
+#: src/gloxi/config.py
+#, python-brace-format
 msgid "[apps] port must be a number from 1024 to 65535, got {value}"
 msgstr "[apps] port deve essere un numero da 1024 a 65535, non {value}"
 
@@ -741,7 +746,7 @@ msgstr "impossibile leggere {path}: {reason}"
 msgid "cloud_allowed is on, but no [cloud] url is configured"
 msgstr "cloud_allowed è attivo, ma in [cloud] non c'è nessun url"
 
-#: src/gloxi/config.py
+#: src/gloxi/config.py src/gloxi/config_edit.py
 #, python-brace-format
 msgid "expected true or false, got {value}"
 msgstr "atteso true o false, ricevuto {value}"
@@ -818,6 +823,11 @@ msgstr "{path}: [{name}] deve essere una tabella"
 
 #: src/gloxi/config_edit.py
 #, python-brace-format
+msgid "cannot change {path}: not a regular file"
+msgstr "impossibile modificare {path}: non è un file normale"
+
+#: src/gloxi/config_edit.py
+#, python-brace-format
 msgid "cannot change {path}: {reason}"
 msgstr "impossibile modificare {path}: {reason}"
 
@@ -825,6 +835,16 @@ msgstr "impossibile modificare {path}: {reason}"
 #, python-brace-format
 msgid "cannot write {path}: {reason}"
 msgstr "impossibile scrivere {path}: {reason}"
+
+#: src/gloxi/config_edit.py
+#, python-brace-format
+msgid "invalid config key name: {key}"
+msgstr "nome di chiave di configurazione non valido: {key}"
+
+#: src/gloxi/config_edit.py
+#, python-brace-format
+msgid "invalid config table name: {table}"
+msgstr "nome di tabella di configurazione non valido: {table}"
 
 #: src/gloxi/dropping.py
 #, python-brace-format
@@ -1569,6 +1589,18 @@ msgstr "Tu:"
 #: src/gloxi/gui/window.py
 msgid "Your own size. Drag an edge of the panel to change it."
 msgstr "Le tue dimensioni. Trascina un bordo del pannello per cambiarle."
+
+#: src/gloxi/letter_changes.py
+msgid "Changed words:"
+msgstr "Parole cambiate:"
+
+#: src/gloxi/letter_changes.py
+msgid "Much of the text is different: compare it with yours."
+msgstr "Gran parte del testo è diversa: confrontalo con il tuo."
+
+#: src/gloxi/letter_changes.py
+msgid "No words were changed."
+msgstr "Nessuna parola è stata cambiata."
 
 #: src/gloxi/live_data.py
 msgid "I cannot read the news from the chat, so anything I said would be a guess. Look at a news site you trust."

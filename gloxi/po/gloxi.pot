@@ -707,6 +707,11 @@ msgstr ""
 
 #: src/gloxi/config.py
 #, python-brace-format
+msgid "[apps] fim_url {problem}"
+msgstr ""
+
+#: src/gloxi/config.py
+#, python-brace-format
 msgid "[apps] port must be a number from 1024 to 65535, got {value}"
 msgstr ""
 
@@ -733,7 +738,7 @@ msgstr ""
 msgid "cloud_allowed is on, but no [cloud] url is configured"
 msgstr ""
 
-#: src/gloxi/config.py
+#: src/gloxi/config.py src/gloxi/config_edit.py
 #, python-brace-format
 msgid "expected true or false, got {value}"
 msgstr ""
@@ -810,12 +815,27 @@ msgstr ""
 
 #: src/gloxi/config_edit.py
 #, python-brace-format
+msgid "cannot change {path}: not a regular file"
+msgstr ""
+
+#: src/gloxi/config_edit.py
+#, python-brace-format
 msgid "cannot change {path}: {reason}"
 msgstr ""
 
 #: src/gloxi/config_edit.py
 #, python-brace-format
 msgid "cannot write {path}: {reason}"
+msgstr ""
+
+#: src/gloxi/config_edit.py
+#, python-brace-format
+msgid "invalid config key name: {key}"
+msgstr ""
+
+#: src/gloxi/config_edit.py
+#, python-brace-format
+msgid "invalid config table name: {table}"
 msgstr ""
 
 #: src/gloxi/dropping.py
@@ -1560,6 +1580,18 @@ msgstr ""
 
 #: src/gloxi/gui/window.py
 msgid "Your own size. Drag an edge of the panel to change it."
+msgstr ""
+
+#: src/gloxi/letter_changes.py
+msgid "Changed words:"
+msgstr ""
+
+#: src/gloxi/letter_changes.py
+msgid "Much of the text is different: compare it with yours."
+msgstr ""
+
+#: src/gloxi/letter_changes.py
+msgid "No words were changed."
 msgstr ""
 
 #: src/gloxi/live_data.py

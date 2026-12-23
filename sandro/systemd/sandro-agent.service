@@ -14,9 +14,8 @@ ConditionUser=!gnome-initial-setup
 
 [Service]
 Type=simple
-# The file itself (its shebang is "python3 -I"), not "python3 -I file": the
-# file's SELinux label is what puts the process in the domain sandro_agent_t,
-# which sandrod requires (system.rs, selinux/sandro.cil).
+# The file itself (its shebang is "python3 -I"), not "python3 -I file": an
+# SELinux domain of the agent hangs on the label of this file (#598).
 ExecStart=/usr/bin/sandro-agent
 # sandrod restarted (an update): connect again.
 Restart=always

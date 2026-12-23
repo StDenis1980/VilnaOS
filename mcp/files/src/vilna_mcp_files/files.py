@@ -228,12 +228,22 @@ class Files:
         return {"path": str(folder), "entries": entries, "truncated": len(entries) >= MAX_LIST}
 
     def read(self, path: str) -> dict:
+        from vilna_mcp_files import extract  # imports this module's error
+
         f = self.resolve(path, read_file=True)
         if not f.is_file():
             raise FilesError(f"{path} is not a file")
         opened = self._open_read_file(f) if f in self.read_files else self._open_file(f)
         with os.fdopen(opened, "rb") as handle:
-            data = handle.read(MAX_READ_BYTES + 1)  # never the whole of a huge file
+            head = handle.read(16)
+            what = extract.kind(head, f.name)
+            limit = MAX_READ_BYTES if what is None else extract.MAX_DOCUMENT_BYTES
+            data = head + handle.read(limit + 1 - len(head))  # never the whole of a huge file
+        if what is not None:
+            try:
+                return {"path": str(f), **extract.extract(data, what)}
+            except extract.ExtractError as exc:
+                raise FilesError(f"{path}: {exc}") from None
         truncated = len(data) > MAX_READ_BYTES
         try:
             # A cut can fall inside a letter: the decoder keeps such a tail back.
@@ -246,7 +256,7 @@ class Files:
 
     def read_document(self, path: str) -> dict:
         """The plain text of a document: .txt, .md, .csv, OpenDocument or .docx."""
-        from vilna_mcp_files import content_search
+        from vilna_mcp_files import content_search, extract
 
         f = self.resolve(path, read_file=True)
         if not f.is_file():
@@ -259,6 +269,13 @@ class Files:
             data = handle.read(content_search.MAX_FILE_BYTES + 1)
         if len(data) > content_search.MAX_FILE_BYTES:
             raise FilesError(f"{path} is too large")
+        if suffix in (".docx", ".odt"):
+            # The same reader as ``read``: a paragraph or a table row per line.
+            try:
+                found = extract.extract(data, suffix[1:], max_chars=MAX_DOCUMENT_CHARS)
+            except extract.ExtractError as exc:
+                raise FilesError(f"{path}: {exc}") from None
+            return {"path": str(f), "text": found["text"], "truncated": found["truncated"]}
         text = content_search.document_text(data, suffix)
         if text is None:
             raise FilesError(f"{path} could not be read as a document")

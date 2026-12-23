@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Once per boot: hand the kernel logs that systemd-pstore saved after a panic
+# to vilna-reportd (ADR 0018, alpha stage). Root only because the saved logs
+# are; it reads, forwards over the control socket and remembers what it sent.
+# Parsing, scrubbing and sending are done by the unprivileged vilna-reportd.
+[Unit]
+Description=Vilna: hand saved kernel logs to the crash reporter
+Documentation=https://github.com/StDenis1980/VilnaOS/tree/main/reports/client
+After=vilna-reportd.service systemd-pstore.service
+Wants=vilna-reportd.service
+ConditionPathExists=/var/lib/systemd/pstore
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/vilna-reportd pstore
+StateDirectory=vilna-reportd-pstore
+StateDirectoryMode=0700
+UMask=0077
+
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadOnlyPaths=/var/lib/systemd/pstore
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateNetwork=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RestrictAddressFamilies=AF_UNIX
+CapabilityBoundingSet=CAP_DAC_READ_SEARCH
+AmbientCapabilities=
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+MemoryMax=64M
+TasksMax=8
+
+[Install]
+WantedBy=multi-user.target
