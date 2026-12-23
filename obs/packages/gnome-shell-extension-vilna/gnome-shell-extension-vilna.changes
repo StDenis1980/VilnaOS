@@ -1,7 +1,7 @@
 -------------------------------------------------------------------
 Wed Dec 23 12:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
-- 0.46: the weather card of the desktop widgets turns over to the forecast,
+- 0.49: the weather card of the desktop widgets turns over to the forecast,
   seven days or three days around the asked date; the Gloxi side panel shows
   the same card under a weather answer.
 -------------------------------------------------------------------
