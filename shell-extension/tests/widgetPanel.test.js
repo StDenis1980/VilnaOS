@@ -11,34 +11,23 @@ test('an unknown mode falls back to the always visible panel', () => {
         assert.equal(panelMode(mode), mode);
 });
 
-test('always visible: under the windows until the key brings it over them', () => {
-    assert.equal(panelState({mode: 'always'}).layer, 'desktop');
-    const out = panelState({mode: 'always', open: true});
-    assert.equal(out.layer, 'top');
-    assert.ok(out.visible && out.raised);
-});
-
-test('always visible over the windows: the key puts it away and back', () => {
-    const state = {mode: 'always', above: true};
-    assert.equal(panelState(state).layer, 'top');
-    assert.ok(panelState(state).visible);
-    const away = panelEvent(state, 'toggle');
-    assert.ok(!panelState({...state, ...away}).visible);
-    // A click elsewhere or Escape does not bring it back, nor hide it.
-    assert.equal(panelEvent({...state, open: true}, 'outside').open, true);
-    assert.equal(panelEvent(state, 'escape').open, false);
-    assert.equal(panelEvent({...state, ...away}, 'toggle').open, false);
+// Denys, 23.12.2026: the cards are never over the windows; «open» shows
+// the desktop.
+test('always visible: the panel stays, the key only shows the desktop', () => {
+    assert.ok(panelState({mode: 'always'}).visible);
+    const open = panelEvent({mode: 'always'}, 'toggle');
+    assert.ok(open.open && panelState({mode: 'always', ...open}).visible);
+    assert.equal(panelEvent({mode: 'always', ...open}, 'toggle').open, false);
 });
 
 test('hidden: only the tab until opened; the tab stays to close it', () => {
     const closed = panelState({mode: 'hidden'});
     assert.ok(closed.tab && !closed.visible && !closed.strip);
     const open = panelState({mode: 'hidden', open: true});
-    assert.ok(open.tab && open.visible && open.raised);
-    assert.equal(open.layer, 'top');
+    assert.ok(open.tab && open.visible);
 });
 
-test('compact: the strip, and the whole panel over the windows when opened', () => {
+test('compact: the strip, and the whole panel when opened', () => {
     const closed = panelState({mode: 'compact'});
     assert.ok(closed.strip && !closed.visible && !closed.tab);
     assert.ok(panelState({mode: 'compact', open: true}).visible);

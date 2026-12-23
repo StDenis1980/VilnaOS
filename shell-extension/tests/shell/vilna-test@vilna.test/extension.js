@@ -427,7 +427,21 @@ async function sidePanel(settings, [mx, mw, mh, top]) {
     const button = Main.panel.statusArea['vilna-gloxi-panel'];
     check('side panel: a button in the top bar with a name', Boolean(button?.accessible_name), true);
 
+    // Super+W with windows open: they step aside for the cards and come
+    // back (the cards are never over windows).
     findWindow(OTHER).activate(global.get_current_time());
+    await sleep(300);
+    const cards = theWidgets();
+    cards.toggle();
+    check('widgets: the windows step aside', await waitFor(() => findWindow(OTHER).minimized, 3000), true);
+    cards.toggle();
+    check('widgets: and come back with the focus',
+        await waitFor(() => !findWindow(OTHER).minimized && global.display.focus_window !== null, 3000), true);
+    cards.toggle();
+    await waitFor(() => findWindow(OTHER).minimized, 3000);
+    findWindow(OTHER).activate(global.get_current_time());
+    check('widgets: a window that takes the focus ends it',
+        await waitFor(() => !cards.panel.open && !findWindow(OTHER).minimized, 3000), true);
     await sleep(300);
     await press(Clutter.KEY_Super_L, Clutter.KEY_g);
     await sleep(600);
@@ -1020,13 +1034,26 @@ async function widgets() {
     check('widgets: the clock shows the time', /^\d{1,2}:\d{2}$/.test(time ?? ''), true);
     const weatherText = () => texts(widget('vilnaWeatherWidget'));
     check('widgets: weather for the capital by default (Madrid)',
-        await waitFor(() => weatherText()[2]?.startsWith('Madrid · '), 5000) ? weatherText().slice(1, 3) : weatherText(),
-        ['18°', 'Madrid · Clear · ↑21° ↓11°']);
+        await waitFor(() => weatherText().includes('Madrid · Clear · ↑21° ↓11°'), 5000) && weatherText().includes('18°') || weatherText(),
+        true);
+    // Small by default: no values, no forecast until «Expand».
+    const expand = () => widget('vilnaWeatherExpand');
+    check('widgets: the weather card starts small', await waitFor(() => expand()?.visible, 2000) &&
+        [expand().label, widget('vilnaWeatherTurn').visible], ['Expand', false]);
+    const height = () => widget('vilnaWeatherWidget').height;
+    await sleep(300);
+    const small = height();
+    if (GLib.getenv('VILNA_TEST_SHOTS'))
+        await shot('weather-card-small');
+    expand().emit('clicked', 1);
+    check('widgets: «Expand» shows the values and the button to the forecast',
+        await waitFor(() => widget('vilnaWeatherTurn').visible && height() > small, 2000) &&
+        [expand().label, settings.get_boolean('widgets-weather-expanded')], ['Collapse', true]);
     // The card turns to the week ahead and back.
     const turnCard = () => widget('vilnaWeatherTurn').emit('clicked', 1);
     const days = () => widget('vilnaWeatherForecast');
     check('widgets: humidity and wind on the front of the card',
-        ['61%', '12 km/h'].every(v => weatherText().includes(v)), true);
+        await waitFor(() => ['61%', '12 km/h'].every(v => weatherText().includes(v)), 2000) || weatherText(), true);
     const buttonAt = () => widget('vilnaWeatherTurn').get_transformed_position()[1];
     await sleep(300);
     const frontAt = buttonAt();
@@ -1043,6 +1070,13 @@ async function widgets() {
     check('widgets: and it is still there after turning back', Math.abs(buttonAt() - frontAt) < 2, true);
     if (GLib.getenv('VILNA_TEST_SHOTS'))
         await shot('weather-card-front');
+    turnCard();
+    await waitFor(() => days().visible, 3000);
+    await sleep(400);
+    expand().emit('clicked', 1);
+    check('widgets: «Collapse» makes it small again, from the back too',
+        await waitFor(() => !days().visible && !widget('vilnaWeatherTurn').visible && Math.abs(height() - small) < 2, 2000) ||
+        [height(), small], true);
     const sky = theSky();
     check('sky: a clear day behind the weather, with dark text',
         [sky?.kind, sky?.actor.visible, widget('vilnaWeatherWidget')?.get_last_child().has_style_class_name('vilna-sky-ink-dark')],
@@ -1294,23 +1328,39 @@ async function widgets() {
         // away from where the pointer holds it.
         const [startX, startY] = global.get_pointer();
         const panel = () => part.panel;
-        const raised = () => widgetsRoot()?.has_style_class_name('vilna-widgets-raised');
         await away();
         check('panel: always visible, under the windows, no tab or strip',
-            [panel().layer, widgetsRoot().visible, panel().tab.visible, panel().strip.visible], ['desktop', true, false, false]);
+            [widgetsRoot().get_parent() === Main.layoutManager._backgroundGroup, widgetsRoot().visible,
+                panel().tab.visible, panel().strip.visible], [true, true, false, false]);
         // Any change of fullscreen used to show the tab and the strip again
         // (the layout manager's trackFullscreen), next to the whole panel.
         global.display.emit('in-fullscreen-changed');
         await sleep(100);
         check('panel: a change of fullscreen does not bring back the tab and the strip',
             [panel().tab.visible, panel().strip.visible, widgetsRoot().visible], [false, false, true]);
+        // The windows step aside for the cards and come back (never cards
+        // over windows, Denys 23.12.2026).
+        const shown = () => global.get_window_actors().map(a => a.meta_window)
+            .filter(w => !w.skip_taskbar && !w.minimized);
+        const before = shown().length;
         part.toggle();
-        check('panel: the key brings it over the windows',
-            await waitFor(() => panel().layer === 'top' && raised(), 2000) || [panel().layer, raised()], true);
+        check('panel: the key shows the desktop',
+            await waitFor(() => shown().length === 0, 3000) || shown().map(w => w.title), true);
         check('panel: and gives it the keyboard', [panel().grab, Boolean(global.stage.key_focus && widgetsRoot().contains(global.stage.key_focus))], [true, true]);
+        const named = a => a.name === 'vilnaWeatherExpand' ? a : a.get_children().map(named).find(Boolean) ?? null;
+        const turnButton = named(widgetsRoot());
+        check('panel: the weather card has its button', Boolean(turnButton?.visible), true);
+        if (turnButton?.visible) {
+            await sleep(400);
+            await clickAt(...centre(turnButton), turnButton);
+            check('panel: a button on a card takes a click',
+                await waitFor(() => settings.get_boolean('widgets-weather-expanded'), 3000), true);
+            settings.reset('widgets-weather-expanded');
+            await sleep(400);
+        }
         await escape();
-        check('panel: Escape puts it back under the windows',
-            await waitFor(() => panel().layer === 'desktop' && !raised(), 2000) || [panel().layer, panel().open], true);
+        check('panel: Escape brings the windows back',
+            await waitFor(() => !panel().open && shown().length === before, 3000) || [shown().length, before], true);
 
         settings.set_string('widgets-mode', 'hidden');
         check('panel: hidden shows only the tab',
@@ -1321,7 +1371,7 @@ async function widgets() {
         await sleep(300);
         await clickAt(...centre(panel().tab), panel().tab);
         check('panel: a click on the tab slides it out',
-            await waitFor(() => panel().open && widgetsRoot().visible && panel().layer === 'top', 2000) || panel().open, true);
+            await waitFor(() => panel().open && widgetsRoot().visible, 2000) || panel().open, true);
         check('panel: the tab moves to the panel\'s edge', panel().tab.x >= widgetsRoot().x + widgetsRoot().width - 1, true);
         await shot('widgets-panel-hidden-open');
         await clickAt(primary.x + primary.width - 60, primary.y + primary.height / 2);
@@ -1349,19 +1399,17 @@ async function widgets() {
         check('panel: Escape closes it', await waitFor(() => !panel().open, 2000), true);
 
         settings.set_string('widgets-mode', 'always');
+        // The old «over the windows» setting changes nothing now.
         settings.set_boolean('widgets-above-windows', true);
-        check('panel: over the windows', await waitFor(() => panel().layer === 'top' && widgetsRoot().visible && !raised(), 2000), true);
-        part.toggle();
-        check('panel: the key puts it away', await waitFor(() => !widgetsRoot().visible, 2000), true);
-        part.toggle();
-        check('panel: and brings it back', await waitFor(() => widgetsRoot().visible, 2000), true);
+        check('panel: the old over-windows setting keeps it on the desktop',
+            await waitFor(() => widgetsRoot().visible && widgetsRoot().get_parent() === Main.layoutManager._backgroundGroup, 2000), true);
         settings.set_int('widgets-text-scale', 130);
         settings.set_string('widgets-mode', 'hidden');
         await waitFor(() => panel().tab.visible, 2000);
         await shot('widgets-panel-tab-24');
         for (const key of ['widgets-mode', 'widgets-above-windows', 'widgets-text-scale'])
             settings.reset(key);
-        check('panel: back under the windows', await waitFor(() => panel().layer === 'desktop' && widgetsRoot().visible, 2000), true);
+        check('panel: back to the always visible panel', await waitFor(() => widgetsRoot().visible, 2000), true);
         await moveTo(startX, startY);
     }
 

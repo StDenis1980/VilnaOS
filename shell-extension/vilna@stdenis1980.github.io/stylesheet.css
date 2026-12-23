@@ -788,7 +788,7 @@
   min-height: 30px;
   padding: 2px 14px;
   border-radius: 99px;
-  border: 1px solid rgba(128, 128, 128, 0.5);
+  border: 2px solid transparent; /* shows the keyboard focus only */
   background-color: rgba(128, 128, 128, 0.18);
   font-size: 12px;
   font-weight: bold;
@@ -797,6 +797,9 @@
 .vilna-weather-turn:hover, .vilna-weather-turn:focus { background-color: rgba(128, 128, 128, 0.36); }
 .vilna-sky-ink-dark .vilna-weather-turn { background-color: rgba(255, 255, 255, 0.72); color: #13213a; }
 .vilna-sky-ink-light .vilna-weather-turn { background-color: rgba(14, 26, 46, 0.55); color: #f2e8d5; }
+.vilna-weather-turn:focus { border-color: #3584e4; }
+/* «Expand» and «Collapse» in the title row: smaller. */
+.vilna-weather-turn.vilna-weather-expand { min-width: 0; min-height: 22px; padding: 0 10px; font-size: 11px; }
 
 /* The weather card in Gloxi's side panel: the same sides over the same sky. */
 .vilna-gloxi-weather { padding: 12px 14px; border-radius: 20px; spacing: 6px; }

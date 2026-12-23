@@ -11,7 +11,7 @@
 // column, or the Menu key on a card, offers the preferences.
 //
 // The panel has three modes (widgets-mode, lib/widgetPanel.js): always on
-// the desktop under the windows (or over them, widgets-above-windows);
+// the desktop under the windows, never over them;
 // hidden behind a tab on the left edge; compact, a narrow strip. Super+W
 // (widgets-key), the tab or the strip slide it out over the windows; a
 // click outside or Escape puts it back.
@@ -121,8 +121,9 @@ export class Widgets {
         this._face = new WallpaperFace(this._settings, this._text);
         this._face.enable();
         this._settingsIds.push(this._settings.connect('changed::desktop-face', () => this._syncMode()));
+        this._settingsIds.push(this._settings.connect('changed::widgets-weather-expanded', () => this._syncSide()));
         // A new mode starts with the panel put back.
-        for (const key of ['widgets-mode', 'widgets-above-windows']) {
+        for (const key of ['widgets-mode']) {
             this._settingsIds.push(this._settings.connect(`changed::${key}`, () => {
                 this._setOpen(false, false);
                 this._syncMode();
@@ -196,8 +197,23 @@ export class Widgets {
         this._sky = new Sky();
         this._sky.actor.visible = false;
         this._weatherCard.add_child(this._sky.actor);
-        this._weatherContent = card(null, t.weather);
+        this._weatherContent = card(null, null);
         this._weatherCard.add_child(this._weatherContent);
+        // The title, and the button that opens and closes the card.
+        const header = new St.BoxLayout({x_expand: true, style_class: 'vilna-weather-value-row'});
+        this._weatherTitle = label(t.weather.toUpperCase(), 'vilna-widget-title');
+        this._weatherTitle.x_expand = true;
+        this._weatherTitle.y_align = Clutter.ActorAlign.CENTER;
+        this._expandButton = turnButton('', () => {
+            this._weatherTurned = false;
+            this._settings.set_boolean('widgets-weather-expanded', !this._settings.get_boolean('widgets-weather-expanded'));
+        });
+        this._expandButton.name = 'vilnaWeatherExpand';
+        this._expandButton.add_style_class_name('vilna-weather-expand');
+        this._expandButton.visible = false;
+        header.add_child(this._weatherTitle);
+        header.add_child(this._expandButton);
+        this._weatherContent.add_child(header);
         const row = new St.BoxLayout({x_expand: true});
         const temps = verticalBox({x_expand: true});
         this._temp = label('—', 'vilna-widget-temp');
@@ -305,8 +321,9 @@ export class Widgets {
         for (const source of Main.messageTray.getSources?.() ?? [])
             this._watchSource(source);
 
-        // Where the panel goes depends on the mode (_setLayer).
-        this._layer = null;
+        // Above the wallpapers, in their own group at the bottom of the
+        // window group, so that every window covers the panel.
+        Main.layoutManager._backgroundGroup.add_child(this._root);
         this._root.track_hover = true;
         this._root.connect('notify::hover', () => this._pointerMoved());
         // While the panel is out and holds the keyboard: Escape or a click
@@ -390,9 +407,7 @@ export class Widgets {
         this._tab.destroy();
         this._strip.destroy();
         this._tab = this._strip = this._stripBox = this._tabIcon = null;
-        if (this._layer === 'top')
-            Main.layoutManager.removeChrome(this._root);
-        this._layer = null;
+        this._root.get_parent()?.remove_child(this._root);
         this._cancellable?.cancel();
         this._cancellable = null;
         if (this._weatherTimer)
@@ -480,8 +495,7 @@ export class Widgets {
         if (!monitor || !this._root)
             return;
         // New monitors bring new wallpapers; stay above them.
-        if (this._layer === 'desktop')
-            this._root.get_parent()?.set_child_above_sibling(this._root, null);
+        this._root.get_parent()?.set_child_above_sibling(this._root, null);
         const left = monitor.x + this._leftDock(monitor);
         const top = monitor.y + Main.panel.height + MARGIN;
         this._root.set_position(left + MARGIN, top);
@@ -503,7 +517,7 @@ export class Widgets {
     // For the headless test.
     get panel() {
         return this._root ? {
-            open: this._open, byHover: this._byHover, layer: this._layer, tab: this._tab, strip: this._strip,
+            open: this._open, byHover: this._byHover, cleared: this._cleared?.length ?? 0, tab: this._tab, strip: this._strip,
             grab: Boolean(this._grab),
         } : null;
     }
@@ -514,6 +528,10 @@ export class Widgets {
         const was = this._open;
         const next = panelEvent({...this._modeInput(), byHover: this._byHover,
             hoverReveals: this._settings.get_boolean('widgets-reveal-on-hover')}, event);
+        // Nothing changes: leave it (a closing grab gives the strip its
+        // hover back, in the middle of the close).
+        if (next.open === was && next.byHover === this._byHover)
+            return;
         this._setOpen(next.open, next.byHover);
         this._syncMode();
         if (next.open && !was)
@@ -528,7 +546,6 @@ export class Widgets {
     _modeInput() {
         return {
             mode: panelMode(this._settings.get_string('widgets-mode')),
-            above: this._settings.get_boolean('widgets-above-windows'),
             open: this._open,
         };
     }
@@ -539,31 +556,83 @@ export class Widgets {
     _setOpen(open, byHover) {
         this._open = open;
         this._byHover = open && byHover;
-        const {mode, above} = this._modeInput();
-        const takesKeyboard = open && !byHover && !(mode === 'always' && above);
+        if (open && this._root)
+            this._showDesktop();
+        else
+            this._restoreWindows();
+        const takesKeyboard = open && !byHover;
         if (takesKeyboard && !this._grab && this._root) {
             this._grab = Main.pushModal(this._root, {actionMode: Shell.ActionMode.POPUP});
         } else if (!takesKeyboard && this._grab) {
-            Main.popModal(this._grab);
+            // Forgotten first: popModal emits signals that come back here.
+            const grab = this._grab;
             this._grab = null;
+            Main.popModal(grab);
         }
+    }
+
+    // The windows step aside, so that the cards are seen and used where
+    // they live. A window that opens or takes the focus ends it.
+    _showDesktop() {
+        if (this._cleared)
+            return;
+        const workspace = global.workspace_manager.get_active_workspace();
+        this._cleared = global.display.sort_windows_by_stacking(workspace.list_windows())
+            .filter(w => !w.minimized && !w.skip_taskbar && w.can_minimize());
+        this._cleared.forEach(w => w.minimize());
+        this._windowIds = [
+            [global.display, global.display.connect('window-created', (_d, w) => {
+                if (!w.skip_taskbar)
+                    this._panelEvent('outside');
+            })],
+            [global.display, global.display.connect('notify::focus-window', () => {
+                const window = global.display.focus_window;
+                if (window && !window.minimized && !window.skip_taskbar) {
+                    this._panelEvent('outside');
+                    window.activate(global.get_current_time());
+                }
+            })],
+            [global.workspace_manager, global.workspace_manager.connect('active-workspace-changed',
+                () => this._panelEvent('outside'))],
+        ];
+        // One of them brought back (the dock, Alt+Tab): the desktop is no
+        // longer shown. The grab may hold the focus, so this says it.
+        for (const window of this._cleared) {
+            this._windowIds.push([window, window.connect('notify::minimized', () => {
+                if (window.minimized)
+                    return;
+                this._panelEvent('outside');
+                window.activate(global.get_current_time());
+            })]);
+        }
+    }
+
+    // Bottom to top, so they stand as they stood; those closed meanwhile
+    // or already brought back are left alone.
+    _restoreWindows() {
+        if (!this._cleared)
+            return;
+        for (const [source, id] of this._windowIds)
+            source.disconnect(id);
+        this._windowIds = null;
+        const windows = this._cleared.filter(w => w.get_compositor_private() && w.minimized);
+        this._cleared = null;
+        windows.forEach(w => w.unminimize());
+        if (windows.length && !global.display.focus_window && !Main.overview.visible)
+            windows.at(-1).activate(global.get_current_time());
     }
 
     _syncMode() {
         if (!this._root)
             return;
-        const state = panelState(this._modeInput());
-        this._setLayer(state.layer);
         const overview = Main.overview.visible;
         const hidden = overview || Boolean(Main.layoutManager.primaryMonitor?.inFullscreen);
         // A wallpaper style replaces the cards.
         const face = Boolean(this._face?.active);
+        if (this._open && (hidden || face))
+            this._setOpen(false, false);
+        const state = panelState(this._modeInput());
         this._root.visible = state.visible && !hidden && !face;
-        if (state.raised)
-            this._root.add_style_class_name('vilna-widgets-raised');
-        else
-            this._root.remove_style_class_name('vilna-widgets-raised');
-        this._syncSkyOpacity();
         this._tab.visible = state.tab && !hidden && !face;
         this._tab.accessible_name = this._open ? this._text.tabHide : this._text.tabShow;
         this._tab.checked = this._open;
@@ -574,26 +643,9 @@ export class Widgets {
         this._place();
     }
 
-    // 'desktop': above the wallpapers, in their own group at the bottom of
-    // the window group, so that every window covers the panel; 'top': the
-    // Shell's chrome, over the windows.
-    _setLayer(layer) {
-        if (this._layer === layer)
-            return;
-        if (this._layer === 'top')
-            Main.layoutManager.removeChrome(this._root);
-        else
-            this._root.get_parent()?.remove_child(this._root);
-        if (layer === 'top')
-            Main.layoutManager.addChrome(this._root);
-        else
-            Main.layoutManager._backgroundGroup.add_child(this._root);
-        this._layer = layer;
-        this._syncLook();
-    }
-
     _slideIn() {
-        if (!this._root.visible || this._layer !== 'top')
+        // The panel that was not there slides in.
+        if (!this._root.visible || panelMode(this._settings.get_string('widgets-mode')) === 'always')
             return;
         this._root.remove_all_transitions();
         this._root.translation_x = -(this._root.width + MARGIN);
@@ -870,15 +922,23 @@ export class Widgets {
             this._weatherDays.set_child(forecastBack(days, card, this._text.kinds));
         else
             this._weatherTurned = false;
-        this._turnButton.visible = days.length > 1;
+        this._expandButton.visible = Boolean(forecast);
         this._syncSide();
     }
 
+    // Collapsed: the temperature and its line, as the card was. Expanded:
+    // the values too, and the turn to the days.
     _syncSide() {
+        if (!this._root)
+            return;
         const card = cardText(languageOf(GLib.get_language_names()));
-        const back = this._weatherTurned;
-        const sides = this._weatherDays.get_child() ? [this._weatherFront, this._weatherDays] : [];
+        const open = this._expandButton.visible && this._settings.get_boolean('widgets-weather-expanded');
+        const days = open && Boolean(this._weatherDays.get_child());
+        const back = days && this._weatherTurned;
+        const sides = days ? [this._weatherFront, this._weatherDays] : [];
         const width = this._weatherFaces.get_stage() && this._weatherFaces.width > 0 ? this._weatherFaces.width : -1;
+        this._weatherValues.visible = open;
+        this._turnButton.visible = days;
         // set_height(-1) first: the side's own size, not the one set before.
         this._weatherFaces.set_height(-1);
         if (sides.length && this._weatherFaces.get_stage()) {
@@ -889,8 +949,9 @@ export class Widgets {
         }
         this._weatherFront.visible = !back;
         this._weatherDays.visible = back;
+        this._expandButton.label = open ? card.collapse : card.expand;
         this._turnButton.label = back ? `‹ ${card.back}` : `${card.forecast} ›`;
-        this._weatherContent.get_first_child().text = (back ? card.nextDays : this._text.weather).toUpperCase();
+        this._weatherTitle.text = (back ? card.nextDays : this._text.weather).toUpperCase();
     }
 
     _setSky(scene) {
@@ -930,18 +991,9 @@ export class Widgets {
         // The panel's padding is in the stylesheet: the cards keep the width.
         this._root.width = widgetWidth(this._settings.get_string('widgets-width')) +
             this._root.get_theme_node().get_horizontal_padding();
-        this._syncSkyOpacity();
+        this._sky.actor.opacity = Math.round(255 * skyOpacity(this._settings.get_int('widgets-card-transparency')));
         this._syncTabIcon();
         this._place();
-    }
-
-    // Over the windows the sky is solid: their text would show through the
-    // forecast. On the desktop it follows the cards' transparency.
-    _syncSkyOpacity() {
-        const raised = this._root?.has_style_class_name('vilna-widgets-raised');
-        const own = skyOpacity(this._settings.get_int('widgets-card-transparency'));
-        if (this._sky)
-            this._sky.actor.opacity = Math.round(255 * (raised ? 1 : own));
     }
 
     // Each card in widgets-order, shown when its key is on.
