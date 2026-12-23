@@ -275,34 +275,34 @@ class TestParsersAndEdgeCases(unittest.TestCase):
 
     def test_du_categories_dedup_top_and_bad_lines(self) -> None:
         sample = (
-            "5.0G\t/home/alex/.local/share/gloxi/models\n"
-            "3.0G\t/home/alex/.local/share/gloxi/models/qwen.gguf\n"
+            "5.0G\t/home/user/.local/share/gloxi/models\n"
+            "3.0G\t/home/user/.local/share/gloxi/models/qwen.gguf\n"
             "2.0G\t/var/lib/flatpak\n"
             "1.5G\t/.snapshots\n"
-            "800M\t/home/alex/.cache\n"
+            "800M\t/home/user/.cache\n"
             "600M\t/var/log/journal\n"
-            "4.0G\t/home/alex/Downloads\n"
+            "4.0G\t/home/user/Downloads\n"
             "6.0G\t/usr\n"
             "100M\t/srv/custom\n"
             "20.0G\ttotal\n"
-            "-5G\t/home/alex/neg\n"
-            "NaN\t/home/alex/nan\n"
+            "-5G\t/home/user/neg\n"
+            "NaN\t/home/user/nan\n"
             "onlyonecol\n"
         )
         entries, warnings = dsr.parse_du(sample)
         self.assertEqual(len(warnings), 3)
         by_path = {e.path: e.category for e in entries}
-        self.assertEqual(by_path["/home/alex/.local/share/gloxi/models"], "models")
+        self.assertEqual(by_path["/home/user/.local/share/gloxi/models"], "models")
         self.assertEqual(by_path["/var/lib/flatpak"], "flatpak")
         self.assertEqual(by_path["/.snapshots"], "snapshots")
-        self.assertEqual(by_path["/home/alex/.cache"], "caches")
+        self.assertEqual(by_path["/home/user/.cache"], "caches")
         self.assertEqual(by_path["/var/log/journal"], "logs")
-        self.assertEqual(by_path["/home/alex/Downloads"], "user_files")
+        self.assertEqual(by_path["/home/user/Downloads"], "user_files")
         self.assertEqual(by_path["/usr"], "system")
         self.assertEqual(by_path["/srv/custom"], "other")
 
         dedup = dsr.deduplicate_du_for_totals(entries)
-        self.assertNotIn("/home/alex/.local/share/gloxi/models/qwen.gguf", [e.path for e in dedup])
+        self.assertNotIn("/home/user/.local/share/gloxi/models/qwen.gguf", [e.path for e in dedup])
 
         report = dsr.build_report(du_text=sample, top_n=3)
         self.assertEqual(len(report.top_consumers), 3)
@@ -420,7 +420,7 @@ class TestHostileInputs(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             du_path = Path(tmp) / "du.txt"
             du_path.write_text(
-                "2G\t/home/alex/\u202eevil|`[click](https://bad.example)<script>\x1b[31m\n",
+                "2G\t/home/user/\u202eevil|`[click](https://bad.example)<script>\x1b[31m\n",
                 encoding="utf-8",
             )
             code, out, err = _run_cli(["--enable", "--du", str(du_path)])

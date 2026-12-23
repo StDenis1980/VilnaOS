@@ -822,7 +822,20 @@ class Conversation:
             numbered = listed_sources or earlier_sources
             cleaner = None
             if numbered:
-                given = " ".join(str(m.get("content") or "") for m in request)
+                # What a search or another outside read returned is not "given": a
+                # headline can carry an address of its own.
+                outside = {
+                    c.get("id")
+                    for m in request
+                    for c in m.get("tool_calls") or []
+                    if (name := c.get("function", {}).get("name")) in sources.FUNCTIONS
+                    or (tools is not None and tools.reads_outside(name))
+                }
+                given = " ".join(
+                    str(m.get("content") or "")
+                    for m in request
+                    if m.get("role") != "tool" or m.get("tool_call_id") not in outside
+                )
                 cleaner = sources.Cleaner(numbered, sources.addresses(given))
             for event in self.router.stream_events(request, route, offered):
                 if isinstance(event, ToolStarted):

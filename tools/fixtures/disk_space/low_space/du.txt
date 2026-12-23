@@ -1,10 +1,10 @@
-42.5G	/home/marta/Videos
-26.0G	/home/marta/Downloads
-18.4G	/home/marta/.local/share/gloxi/models
+42.5G	/home/user/Videos
+26.0G	/home/user/Downloads
+18.4G	/home/user/.local/share/gloxi/models
 14.2G	/var/lib/flatpak
-9.8G	/home/marta/.cache
-1.9G	/home/marta/.cache/thumbnails
-4.6G	/home/marta/.local/share/Trash
+9.8G	/home/user/.cache
+1.9G	/home/user/.cache/thumbnails
+4.6G	/home/user/.local/share/Trash
 2.8G	/var/log/journal
 34.0G	/.snapshots
 11.2G	/usr

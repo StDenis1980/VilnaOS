@@ -24,6 +24,8 @@ from pathlib import Path
 
 import httpx
 import pytest
+
+from gloxi import upgrade
 from gloxi.cli import prepare_engine
 from gloxi.config import load_settings
 from gloxi.engine import (
@@ -38,8 +40,6 @@ from gloxi.engine import (
 )
 from gloxi.gui.controller import DownloadCancelled, ModelSetup
 from gloxi.upgrade import Machine, SpeedResult, Tier, measure_speed
-
-from gloxi import upgrade
 
 GIB = 1024**3
 FAST_32G = Machine(31 * GIB, 12 * GIB, 100 * GIB)
@@ -176,10 +176,6 @@ def test_non_object_json_roots_are_treated_as_empty(tmp_path, raw):
     assert upgrade.should_offer(tmp_path, FAST_32G) is None
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="U10: should_offer checks 'answer' in state, so answer=null blocks offers",
-)
 def test_null_answer_from_newer_serializer_does_not_block_offer(tmp_path):
     """A newer/external writer emitting {'answer': null} has not answered yet."""
     upgrade.save_state(tmp_path, {"tokens_per_second": 89.0, "answer": None})
@@ -325,20 +321,12 @@ def test_leftover_partial_tmp_file_does_not_corrupt_or_block_save(tmp_path):
     assert upgrade.load_state(tmp_path)["answer"] == "no"
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="U4a: save_state uses fixed speed-test.tmp and crashes with IsADirectoryError",
-)
 def test_leftover_tmp_directory_does_not_block_save_state(tmp_path):
     (tmp_path / "speed-test.tmp").mkdir()
     upgrade.save_state(tmp_path, {"tokens_per_second": 14.0})
     assert upgrade.load_state(tmp_path) == {"tokens_per_second": 14.0}
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="U4b: save_state leaks an empty speed-test.tmp when json.dumps fails",
-)
 def test_failed_save_state_leaves_no_orphan_tmp_and_preserves_old_state(tmp_path):
     upgrade.save_state(tmp_path, {"tokens_per_second": 14.0})
     with pytest.raises(TypeError):
@@ -421,20 +409,12 @@ def test_needs_test_skips_when_folder_none_or_non_default_or_upgrade_present(tmp
     assert not upgrade.needs_test(_plan(tmp_path), 16 * GIB)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="U7a: needs_test only checks key presence, so corrupt speed wedges forever",
-)
 @pytest.mark.parametrize("bad_speed", [None, "fast", -5.0, True, []])
 def test_needs_test_retries_when_saved_speed_is_corrupt_or_invalid(tmp_path, bad_speed):
     upgrade.save_state(tmp_path, {"tokens_per_second": bad_speed})
     assert upgrade.needs_test(_plan(tmp_path), 16 * GIB)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="U7b: needs_test ignores existing answer when tokens_per_second is absent",
-)
 def test_needs_test_respects_existing_answer_without_speed(tmp_path):
     """Docstring: 'Run the test once, on 16 GB computers ... and have no answer yet.'"""
     upgrade.save_state(tmp_path, {"answer": "no"})
@@ -444,29 +424,17 @@ def test_needs_test_respects_existing_answer_without_speed(tmp_path):
 # -- 5. Non-finite floats, 1e309 overflow bypass, and bool type confusion ----------
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="U5a: 1e309 overflows to float('inf') bypassing json.loads(parse_constant=_finite)",
-)
 def test_json_float_overflow_1e309_cannot_bypass_finite_check(tmp_path):
     upgrade.state_path(tmp_path).write_text('{"tokens_per_second": 1e309}', encoding="utf-8")
     assert upgrade.should_offer(tmp_path, FAST_32G) is None
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="U5b: passes() and best_offer() accept float('inf') as a valid speed",
-)
 def test_passes_and_best_offer_reject_non_finite_speeds(tmp_path):
     for bad in (float("inf"), float("-inf"), float("nan")):
         assert not upgrade.passes(upgrade.TIERS[0], bad, FAST_32G)
         assert upgrade.best_offer(bad, FAST_32G, tmp_path) is None
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="U5c: bool is an int subclass; passes() accepts True as 1.0 tokens/s",
-)
 def test_passes_rejects_boolean_speed():
     synthetic_tier = Tier(
         LARGE_MODEL, min_ram=LARGE_MODEL_MIN_RAM, min_gpu_memory=0, speed_factor=10.0
@@ -474,10 +442,6 @@ def test_passes_rejects_boolean_speed():
     assert not upgrade.passes(synthetic_tier, True, FAST_32G)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="U2a: save_state uses json.dumps(allow_nan=True) and writes invalid Infinity/NaN",
-)
 @pytest.mark.parametrize("bad", [float("nan"), float("inf"), float("-inf")])
 def test_save_state_rejects_non_finite_floats(tmp_path, bad):
     upgrade.save_state(tmp_path, {"tokens_per_second": 14.0})
@@ -486,10 +450,6 @@ def test_save_state_rejects_non_finite_floats(tmp_path, bad):
     assert upgrade.load_state(tmp_path) == {"tokens_per_second": 14.0}
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="U2b: record_result accepts non-finite and negative speeds without validation",
-)
 @pytest.mark.parametrize("bad", [float("nan"), float("inf"), float("-inf"), -1.0])
 def test_record_result_rejects_non_finite_or_negative_speed(tmp_path, bad):
     with pytest.raises(ValueError):
@@ -536,10 +496,6 @@ def test_save_state_replaces_symlink_without_modifying_target(tmp_path):
     assert not upgrade.state_path(models).is_symlink()
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="U1a: load_state uses Path.read_text() and follows symlinks (no O_NOFOLLOW)",
-)
 def test_load_state_refuses_symlink(tmp_path):
     secret = tmp_path / "outside.json"
     secret.write_text('{"tokens_per_second": 89.0}', encoding="utf-8")
@@ -549,10 +505,6 @@ def test_load_state_refuses_symlink(tmp_path):
     assert upgrade.load_state(models) == {}
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="U1b: load_state blocks on a FIFO instead of O_NONBLOCK + S_ISREG rejection",
-)
 def test_load_state_refuses_fifo_without_blocking(tmp_path):
     fifo = upgrade.state_path(tmp_path)
     os.mkfifo(fifo)
@@ -576,10 +528,6 @@ def test_load_state_refuses_fifo_without_blocking(tmp_path):
         thread.join(timeout=1.0)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="U1c: load_state has no file size cap and reads arbitrarily large JSON files",
-)
 def test_load_state_rejects_oversized_state_file(tmp_path):
     huge = json.dumps({"tokens_per_second": 89.0, "pad": "A" * (128 * 1024)})
     upgrade.state_path(tmp_path).write_text(huge, encoding="utf-8")
@@ -589,10 +537,6 @@ def test_load_state_rejects_oversized_state_file(tmp_path):
 # -- 7. Concurrent upgrade races ---------------------------------------------------
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="U3: save_state shares one fixed speed-test.tmp and races under concurrency",
-)
 def test_concurrent_save_state_calls_never_fail_or_corrupt(tmp_path):
     errors: list[BaseException] = []
     barrier = threading.Barrier(8)
@@ -657,10 +601,6 @@ def test_measure_speed_ignores_bidi_and_control_chars_in_response_text():
     assert math.isclose(result.tokens_per_second, 16.0)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="U8a: _completion_tokens raises AttributeError on malformed JSON structures",
-)
 @pytest.mark.parametrize(
     "raw_body",
     [
@@ -690,10 +630,6 @@ def test_measure_speed_rejects_malformed_json_structure_with_value_error(raw_bod
         )
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="U8b: _completion_tokens accepts negative/bool counts or crashes on 1e309",
-)
 @pytest.mark.parametrize(
     "raw_body",
     [
@@ -720,10 +656,6 @@ def test_measure_speed_rejects_hostile_token_counts_with_value_error(raw_body):
         )
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="U9: measure_speed does not guard against backwards/negative step duration",
-)
 def test_measure_speed_handles_non_monotonic_clock_without_inflated_speed():
     # Call 1: took=2.0s (64 tok -> 32 tok/s). Call 2: clock jumps back (took=-1.9s),
     # which on origin/main shrinks spent to 0.1s and inflates speed to 1280 tok/s!

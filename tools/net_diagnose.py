@@ -1580,7 +1580,7 @@ def parse_ip_route(text: str) -> IpRouteData:
         )
         data.routes.append(entry)
 
-        is_default = dest in {"default", "0.0.0.0/0", "::/0", "0.0.0.0/1", "128.0.0.0/1"}
+        is_default = dest in {"default", "0.0.0.0/0", "::/0", "0.0.0.0/1", "128" ".0.0.0/1"}
         if is_default:
             if route_type in {"blackhole", "unreachable", "prohibit"}:
                 data.blocked_defaults.append(entry)

@@ -1,8 +1,8 @@
-14.2G	/home/olena/Documents
-8.5G	/home/olena/Pictures
-3.8G	/home/olena/.local/share/gloxi/models
+14.2G	/home/user/Documents
+8.5G	/home/user/Pictures
+3.8G	/home/user/.local/share/gloxi/models
 6.4G	/var/lib/flatpak
-1.2G	/home/olena/.cache
+1.2G	/home/user/.cache
 220M	/var/log
 4.1G	/.snapshots
 9.5G	/usr

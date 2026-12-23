@@ -34,6 +34,8 @@ from typing import Any
 
 import pytest
 from fake_server import FakeLlamaServer, ScriptedLlamaServer
+from helpers import CLOUD, LOCAL, TODAY, ask, make_conversation, make_router
+
 from gloxi.chat import Conversation
 from gloxi.config import ModelEndpoint, RouterPolicy
 from gloxi.llm import Message, ModelError, ModelUnavailable, ToolCall, ToolStarted
@@ -46,7 +48,6 @@ from gloxi.router import (
     Route,
     Router,
 )
-from helpers import CLOUD, LOCAL, TODAY, ask, make_conversation, make_router
 
 pytest.importorskip("privacy_gateway")
 
@@ -301,10 +302,6 @@ def test_memory_and_large_attachment_stay_local_without_consent(tmp_path):
 
 
 @pytest.mark.parametrize("bad_target", ["other", "", "CLOUD", "remote"])
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug R3: Router._stream and stream_events fall through any non-'local' target to cloud",
-)
 def test_forged_unknown_route_target_must_fail_closed(bad_target):
     """A Route with an unknown target must raise ValueError and never call cloud."""
     router, local, cloud = _cloud_router()
@@ -449,10 +446,6 @@ def test_channel2_tool_output_and_local_summary_pii_masked_on_cloud_turn():
     assert "tool_calls" not in sent
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug R6a: router.stream forwards role='tool' and unmasked tool_calls arguments to cloud",
-)
 def test_channel2_direct_tool_role_and_tool_calls_must_not_leak_to_cloud():
     """Direct role='tool' messages and tool_calls arguments must not leak PII to cloud."""
     pii = _pii()
@@ -595,10 +588,6 @@ def test_channel4_attached_document_in_user_message_masks_all_pii_and_secrets():
     assert "[SECRET_1]" in sent
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug R9: Spanish label 'Nombre:' is not recognized by privacy_gateway name detector",
-)
 def test_channel4_spanish_labelled_name_in_attached_document_masked():
     """Spanish labelled name ('Nombre: ...') in an attached document should be masked."""
     pii = _pii()
@@ -610,10 +599,6 @@ def test_channel4_spanish_labelled_name_in_attached_document_masked():
     assert pii["name_es"] not in sent
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug R6b: Masker.mask_messages skips non-str structured list content parts",
-)
 def test_channel4_structured_content_parts_must_be_masked():
     """Channel 4b: OpenAI-style multimodal list content parts must not bypass masking."""
     pii = _pii()
@@ -638,10 +623,6 @@ def test_channel4_structured_content_parts_must_be_masked():
     assert pii["sk_key"] not in sent
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug R7: privacy_gateway has no detector for local home file paths with usernames",
-)
 def test_channel4_local_file_paths_in_attached_document_masked():
     """Channel 4c: Local home directory paths containing usernames should not leak."""
     pii = _pii()
@@ -686,10 +667,6 @@ def test_masker_exceptions_always_abort_before_cloud_call(exc):
     assert cloud.calls == []
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug R4: router._stream calls network() gate before guard.mask_messages()",
-)
 def test_masker_failure_must_not_open_network_gate():
     """If masking fails, the network gate must not have been opened."""
     net_opened: list[int] = []
@@ -738,12 +715,6 @@ def _failing_gen(_messages):
         "failing-generator",
     ],
 )
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "Bug R2: router._stream does not validate mask_messages output before calling cloud.stream"
-    ),
-)
 def test_masker_returning_empty_or_corrupt_output_aborts_before_cloud(bad_return):
     """Empty, None, corrupt, truncated, or failing-generator output must never enter cloud."""
     pii = _pii()
@@ -769,15 +740,8 @@ def test_masker_returning_empty_or_corrupt_output_aborts_before_cloud(bad_return
 
 @pytest.mark.parametrize(
     "gf",
-    [None, lambda: None],
-    ids=["guard_factory-is-None", "guard_factory-returns-None"],
-)
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "Bug R1: router._stream silently sends unmasked messages "
-        "when mask_cloud=True and guard is None"
-    ),
+    [lambda: None],
+    ids=["guard_factory-returns-None"],
 )
 def test_mask_cloud_enabled_with_missing_or_null_guard_must_fail_closed(gf):
     """If policy.mask_cloud=True but guard is None, router must refuse, not send raw PII."""
@@ -794,10 +758,6 @@ def test_mask_cloud_enabled_with_missing_or_null_guard_must_fail_closed(gf):
     assert cloud.calls == []
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug R5: new_conversation retains stale guard with old PII if guard_factory raises",
-)
 def test_new_conversation_guard_factory_failure_must_not_retain_stale_guard():
     """If guard_factory raises on new_conversation(), the old guard must be cleared."""
     from privacy_gateway import Masker
@@ -902,12 +862,6 @@ def test_obfuscated_unicode_zwsp_and_bidi_email_and_iban_masked():
     assert "[IBAN_1]" in sent
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "Bug R8: phone number with zero-width/BiDi chars bypasses privacy_gateway phone detector"
-    ),
-)
 def test_obfuscated_bidi_phone_must_not_leak_to_cloud():
     """Phone number with zero-width/BiDi formatting characters must still be masked."""
     obfuscated_phone = "+380\u200b 67 555\u202c 01 99"

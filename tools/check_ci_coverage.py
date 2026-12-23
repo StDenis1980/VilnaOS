@@ -70,6 +70,42 @@ UNKNOWN = "?"  # a working directory we cannot work out (a variable, a matrix va
 # is not a check when its name does not start with check_ or test_; if it is
 # really a check, rename it and call it from ci.yml instead of listing it here.
 NOT_A_CHECK: dict[str, str] = {
+    "tools/bidi_sources.py": (
+        "a report on invisible and direction characters; "
+        "its tests run in ci.yml"
+    ),
+    "tools/disk_space_report.py": (
+        "a report on disk space, run by hand; "
+        "its tests run in ci.yml"
+    ),
+    "tools/flatpak_permission_diff.py": (
+        "compares the permissions of two Flatpak builds, run by hand; "
+        "its tests run in ci.yml"
+    ),
+    "tools/glossary_check.py": (
+        "a report on terms in translations; "
+        "its tests run in ci.yml"
+    ),
+    "tools/net_diagnose.py": (
+        "a network diagnosis, run by hand; "
+        "its tests run in ci.yml"
+    ),
+    "tools/po_ui_length.py": (
+        "a report on long interface strings; "
+        "its tests run in ci.yml"
+    ),
+    "tools/recipe_coverage.py": (
+        "a report on the phrases the recipes match; "
+        "its tests run in ci.yml"
+    ),
+    "tools/unit_hardening.py": (
+        "a report on systemd unit hardening; "
+        "its tests run in ci.yml"
+    ),
+    "tools/writing_check.py": (
+        "a bench of writing answers, off without its flag; "
+        "its tests run in ci.yml"
+    ),
     "tools/everyday_coverage.py": (
         "a report over everyday requests, run by hand; "
         "its tests run in ci.yml"

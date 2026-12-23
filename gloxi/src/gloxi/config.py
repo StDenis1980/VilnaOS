@@ -126,8 +126,12 @@ def _slot(value: object) -> int | None:
 
 def _penalty(value: object) -> float | None:
     """A llama-server repeat penalty: 1 or less sends none (the server's default, off)."""
+    if isinstance(value, bool):
+        raise ConfigError(
+            _("repeat_penalty must be between 1 and 2, got {value}").format(value=repr(value))
+        )
     penalty = _number(value, "repeat_penalty")
-    if penalty != penalty or penalty > 2:  # NaN, or so high that answers stop making sense
+    if not math.isfinite(penalty) or penalty > 2:  # NaN, +/-inf, or too high
         raise ConfigError(
             _("repeat_penalty must be between 1 and 2, got {value}").format(value=repr(value))
         )
@@ -283,7 +287,6 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
     chat = _table(data, "chat", path)
     network = _table(data, "network", path)
     language = _table(data, "language", path)
-    network = _table(data, "network", path)
     translate = _table(data, "translate", path)
     memory = _table(data, "memory", path)
     weather = _table(data, "weather", path)
@@ -355,7 +358,12 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
         "live_data",
         section="network",
     )
-    system_prompt = _text(data.get("system_prompt") or DEFAULT_SYSTEM_PROMPT, "system_prompt")
+    raw_prompt = data.get("system_prompt")
+    system_prompt = (
+        DEFAULT_SYSTEM_PROMPT
+        if raw_prompt is None or raw_prompt == ""
+        else _text(raw_prompt, "system_prompt")
+    )
     return Settings(
         tools_news=_flag(_get(env, "GLOXI_NEWS", tools, "news", False)),
         open_meteo_credit=_flag(
@@ -424,11 +432,16 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
 
 
 def _port(raw) -> int:
-    try:
-        port = int(raw)
-    except (TypeError, ValueError):
+    if isinstance(raw, bool) or (
+        isinstance(raw, float) and (not math.isfinite(raw) or raw != int(raw))
+    ):
         port = 0
-    if isinstance(raw, bool) or not 1024 <= port <= 65535:
+    else:
+        try:
+            port = int(raw)
+        except (TypeError, ValueError, OverflowError):
+            port = 0
+    if not 1024 <= port <= 65535:
         raise ConfigError(
             _("[apps] port must be a number from 1024 to 65535, got {value}").format(
                 value=repr(raw)
@@ -442,6 +455,9 @@ def _fim_url(raw) -> str:
     if raw in ("", None):
         return ""
     url = _url(raw, "[apps] fim_url")
+    problem = address_problem(url, cloud=False)
+    if problem:
+        raise ConfigError(_("[apps] fim_url {problem}").format(problem=problem))
     if urlsplit(url).hostname not in ("127.0.0.1", "localhost", "::1"):
         raise ConfigError(_("[apps] fim_url must be a server on this computer"))
     return url.rstrip("/")
@@ -541,7 +557,7 @@ def _seconds(raw) -> float:
 
 def _characters(raw) -> int:
     value = _number(raw, "long_message_chars") if not isinstance(raw, bool) else math.nan
-    if not 1 <= value <= MAX_CHARS:  # -1 or 0 would send every message to the cloud
+    if not 1 <= value <= MAX_CHARS or value != int(value):  # must be a whole number >= 1
         raise ConfigError(
             _("long_message_chars must be between 1 and {max}, got {value}").format(
                 max=MAX_CHARS, value=repr(raw)

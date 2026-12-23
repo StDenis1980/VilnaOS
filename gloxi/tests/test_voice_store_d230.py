@@ -28,11 +28,11 @@ from typing import Any
 
 import httpx
 import pytest
+
+from gloxi import engine
 from gloxi.engine import EngineError, ModelFile, download, recheck, verified
 from gloxi.voice import store
 from gloxi.voice.models import Pack
-
-from gloxi import engine
 
 # -- Localhost fake HTTP server ---------------------------------------------------
 
@@ -446,10 +446,6 @@ def test_download_oversized_existing_part_is_discarded_and_restarted(tmp_path: P
         assert srv.requests[0][1].get("range") is None
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="V2: full-size .part sends Range: bytes=<size>- and triggers HTTP 416",
-)
 def test_download_exact_size_valid_part_finalizes_without_416(tmp_path: Path) -> None:
     payload = b"COMPLETE-PART-" * 100
     with fake_server() as srv:
@@ -463,10 +459,6 @@ def test_download_exact_size_valid_part_finalizes_without_416(tmp_path: Path) ->
         assert not (tmp_path / "full.onnx.part").exists()
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="V2: corrupt full-size .part sends Range: bytes=<size>- and fails with 416",
-)
 def test_download_exact_size_corrupt_part_restarts_without_416(tmp_path: Path) -> None:
     payload = b"GOOD-CONTENT-" * 100
     corrupt = b"X" * len(payload)
@@ -480,10 +472,6 @@ def test_download_exact_size_corrupt_part_restarts_without_416(tmp_path: Path) -
         assert srv.requests[0][1].get("range") is None
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="V1: download() ignores mismatched Content-Range on 206 Partial Content",
-)
 def test_download_rejects_mismatched_content_range_on_206(tmp_path: Path) -> None:
     payload = b"0123456789" * 40
     with fake_server() as srv:
@@ -498,10 +486,6 @@ def test_download_rejects_mismatched_content_range_on_206(tmp_path: Path) -> Non
             download(model, tmp_path)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="V1: download() accepts unsolicited 206 when no Range header was sent",
-)
 def test_download_rejects_unsolicited_206_when_starting_from_zero(tmp_path: Path) -> None:
     payload = b"UNSOLICITED-206-" * 40
     with fake_server() as srv:
@@ -713,10 +697,6 @@ def test_download_rejects_redirect_loop_and_file_scheme(tmp_path: Path) -> None:
             download(_make_model(payload, file_redir, filename="file.onnx"), tmp_path)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="V7: download() follows HTTPS -> HTTP downgrade redirects silently",
-)
 def test_download_rejects_https_to_http_downgrade_redirect(tmp_path: Path) -> None:
     payload = b"DOWNGRADE-PAYLOAD-" * 40
     with fake_server() as srv:
@@ -735,10 +715,6 @@ def test_download_rejects_https_to_http_downgrade_redirect(tmp_path: Path) -> No
             download(model, tmp_path, client=client)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="V3: download() does not check Content-Length before streaming to disk",
-)
 def test_download_aborts_on_oversized_content_length(tmp_path: Path) -> None:
     expected = b"TINY-MODEL"
     oversized = b"Z" * 100_000
@@ -754,10 +730,6 @@ def test_download_aborts_on_oversized_content_length(tmp_path: Path) -> None:
         assert not progress_seen or max(progress_seen) <= len(expected)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="V3: download() has no streaming cap and writes chunks past model.size",
-)
 def test_download_aborts_streaming_bomb_past_model_size(tmp_path: Path) -> None:
     expected = b"BOUNDED-MODEL-" * 20
     with fake_server() as srv:
@@ -783,10 +755,6 @@ def test_download_aborts_streaming_bomb_past_model_size(tmp_path: Path) -> None:
 # -- Section D: Disk full (ENOSPC) & read-only cache dir --------------------------
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="V4: download() leaks raw OSError(ENOSPC) instead of EngineError",
-)
 def test_download_enospc_raises_engine_error_and_cleans_part(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -834,10 +802,6 @@ def test_download_enospc_raises_engine_error_and_cleans_part(
         assert not (tmp_path / "enospc.onnx.part").exists()
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="V4: download() leaks raw PermissionError on read-only dest_dir",
-)
 def test_download_readonly_dest_dir_raises_engine_error(tmp_path: Path) -> None:
     if os.geteuid() == 0:
         pytest.skip("root bypasses POSIX mode 0o555")
@@ -903,10 +867,6 @@ def test_store_install_enospc_during_single_file_copy_cleans_tmp(
 # -- Section E: File substitution, symlinks, FIFOs & path traversal ---------------
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="V5: download() does not validate model.filename against path traversal",
-)
 @pytest.mark.parametrize("bad_name", ["../escape.onnx", "/tmp/escape.onnx", "sub/escape.onnx"])
 def test_download_rejects_filename_path_traversal(tmp_path: Path, bad_name: str) -> None:
     payload = b"TRAVERSAL-BYTES"
@@ -920,10 +880,6 @@ def test_download_rejects_filename_path_traversal(tmp_path: Path, bad_name: str)
     assert not (tmp_path / "escape.onnx").exists()
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="V5: download() follows existing symlink at .part and overwrites target",
-)
 def test_download_refuses_existing_symlink_part_file(tmp_path: Path) -> None:
     victim = tmp_path / "victim.txt"
     victim.write_text("ORIGINAL-SECRET", encoding="utf-8")
@@ -941,10 +897,6 @@ def test_download_refuses_existing_symlink_part_file(tmp_path: Path) -> None:
     assert victim.read_text(encoding="utf-8") == "ORIGINAL-SECRET"
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="V5: download() follows dangling symlink at .part and creates target",
-)
 def test_download_refuses_dangling_symlink_part_file(tmp_path: Path) -> None:
     victim = tmp_path / "created_via_symlink.txt"
     cache = tmp_path / "cache"
@@ -961,10 +913,6 @@ def test_download_refuses_dangling_symlink_part_file(tmp_path: Path) -> None:
     assert not victim.exists()
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="V5: download() opens FIFO at .part without O_NOFOLLOW/regular check",
-)
 def test_download_refuses_fifo_part_file(tmp_path: Path) -> None:
     cache = tmp_path / "cache"
     cache.mkdir()
@@ -996,10 +944,6 @@ def test_store_rejects_bad_folder_names(tmp_path: Path, bad_folder: str) -> None
     store.remove(pack, base)  # must be a safe no-op
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="V6c: single-file store.install() does not validate pack.file.filename",
-)
 def test_store_install_single_file_rejects_filename_traversal(tmp_path: Path) -> None:
     payload = b"SINGLE-FILE-TRAVERSAL"
     src = tmp_path / "src.onnx"
@@ -1018,10 +962,6 @@ def test_store_install_single_file_rejects_filename_traversal(tmp_path: Path) ->
     assert not (base / "escaped.onnx").exists()
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="V6a: store.installed() follows a symlink on .gloxi-pack marker",
-)
 def test_store_installed_rejects_symlink_marker(tmp_path: Path) -> None:
     payload = b"MARKER-SYMLINK-TEST"
     pack = _make_pack(payload, "http://127.0.0.1:1/unused", filename="m.onnx", folder="demo")
@@ -1035,10 +975,6 @@ def test_store_installed_rejects_symlink_marker(tmp_path: Path) -> None:
     assert store.installed(pack, base) is None
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="V6b: store.pinned() follows symlinks and blocks on FIFOs",
-)
 def test_store_pinned_rejects_symlink_and_fifo(tmp_path: Path) -> None:
     payload = b"PINNED-REGULAR-ONLY"
     model = _make_model(payload, "http://127.0.0.1:1/unused", filename="m.onnx")
@@ -1055,10 +991,6 @@ def test_store_pinned_rejects_symlink_and_fifo(tmp_path: Path) -> None:
     assert val is False
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="V6d: store.install() fails when .<folder>.unpacking is a symlink",
-)
 def test_store_install_recovers_from_planted_symlink_unpacking_tmp(tmp_path: Path) -> None:
     payload = b"RECOVER-TMP-SYMLINK"
     with fake_server() as srv:
@@ -1076,10 +1008,6 @@ def test_store_install_recovers_from_planted_symlink_unpacking_tmp(tmp_path: Pat
         assert (victim_dir / "precious.txt").read_text(encoding="utf-8") == "do not delete"
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="V6e: store.install() fails when target folder is a regular file",
-)
 def test_store_install_replaces_planted_regular_file_at_folder(tmp_path: Path) -> None:
     payload = b"REPLACE-REGULAR-FILE"
     with fake_server() as srv:

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Tests for tools/check_bidi_sources.py (Trojan Source, invisible chars, homoglyphs).
+"""Tests for tools/bidi_sources.py (Trojan Source, invisible chars, homoglyphs).
 
 All BiDi, invisible, and homoglyph payloads are constructed dynamically via
 codepoint escapes or ``chr()`` so this test file contains zero raw deceptive
@@ -23,7 +23,7 @@ TOOLS_DIR = Path(__file__).resolve().parent
 if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
 
-import check_bidi_sources as cbs  # noqa: E402
+import bidi_sources as cbs  # noqa: E402
 
 FORBIDDEN_NETWORK_MODULES = frozenset(
     {
@@ -94,7 +94,7 @@ class TestFeatureFlagAndExitCodes(unittest.TestCase):
 
             rc_help, out_help, _ = _run_cli(["--help"])
             self.assertEqual(rc_help, cbs.EXIT_OK)
-            self.assertIn("check_bidi_sources.py", out_help)
+            self.assertIn("bidi_sources.py", out_help)
 
 
 class TestBidiAndInvisibleDetection(unittest.TestCase):
@@ -340,7 +340,7 @@ class TestHostileFilesystemAndLimits(unittest.TestCase):
 
 class TestOfflineAndSelfHygiene(unittest.TestCase):
     def test_ast_offline_stdlib_only(self) -> None:
-        src_path = TOOLS_DIR / "check_bidi_sources.py"
+        src_path = TOOLS_DIR / "bidi_sources.py"
         tree = ast.parse(src_path.read_text(encoding="utf-8"))
         imported: set[str] = set()
         for node in ast.walk(tree):
@@ -355,7 +355,7 @@ class TestOfflineAndSelfHygiene(unittest.TestCase):
 
     def test_self_hygiene_zero_findings(self) -> None:
         targets = [
-            TOOLS_DIR / "check_bidi_sources.py",
+            TOOLS_DIR / "bidi_sources.py",
             Path(__file__).resolve(),
         ]
         report = cbs.scan_paths(targets, root=TOOLS_DIR, rules=())

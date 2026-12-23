@@ -303,10 +303,6 @@ def test_homonym_disambiguates_by_home_country_from_zone(query, zone, expected_c
     assert coords == (expected["latitude"], expected["longitude"])
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug G1: Geocoder._attempts tries bare name without countryCode before countryCode",
-)
 @pytest.mark.parametrize(
     "query, expected_cc",
     [
@@ -328,10 +324,6 @@ def test_explicit_country_qualifier_disambiguates_homonym_in_lookup(query, expec
     assert result.places[0].country_code == expected_cc
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug G1: resolve('Valencia, Venezuela') with home=ES returns Spain instead of Venezuela",
-)
 def test_resolve_with_explicit_country_must_not_pick_home_country_homonym():
     transport = FakeGeocoderTransport()
     coords = _geocoder(transport, zone="Europe/Madrid", zone_tab=ZONE_TAB).resolve(
@@ -347,10 +339,6 @@ def test_resolve_with_explicit_country_must_not_pick_home_country_homonym():
     assert coords == (ve["latitude"], ve["longitude"])
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug G2: Belarus (BY) is missing from geocode._COUNTRY_RAW",
-)
 @pytest.mark.parametrize(
     "query",
     ["Brest, Belarus", "Brest, BY", "Брест, Білорусь"],
@@ -466,10 +454,6 @@ def test_secretary_place_named_detects_prepositional_city_phrases(entry):
     assert secretary._place_named(entry["phrase"]) is True
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug W1: secretary._IN_PLACE omits Ukrainian directional preposition 'до'",
-)
 @pytest.mark.parametrize(
     "entry",
     [e for e in INFLECTIONS if e.get("place_named_gap")],
@@ -545,10 +529,6 @@ def test_saved_place_picked_accepts_valid_boundaries_and_strips_spaces():
     assert saved_place.picked(("South Pole", -90.0, -180.0)) == ("South Pole", -90.0, -180.0)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug S1: saved_place.picked accepts bool as lat/lon because bool is subclass of int",
-)
 @pytest.mark.parametrize(
     "packed",
     [
@@ -561,10 +541,6 @@ def test_saved_place_picked_rejects_bool_coordinates(packed):
     assert saved_place.picked(packed) is None
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug S2: saved_place.picked does not cap very long city names (10 KB - 100 KB)",
-)
 @pytest.mark.parametrize("size", [10_000, 100_000])
 def test_saved_place_picked_caps_very_long_names(size):
     result = saved_place.picked(("A" * size, 50.45, 30.52))
@@ -572,10 +548,6 @@ def test_saved_place_picked_caps_very_long_names(size):
     assert len(result[0]) <= 120
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug S3: saved_place.picked does not strip control/bidi/NUL/newline characters",
-)
 @pytest.mark.parametrize(
     "raw_name, expected",
     [
@@ -593,10 +565,6 @@ def test_saved_place_picked_strips_control_and_bidi_or_rejects_invisible(raw_nam
         assert result[0] == expected
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug S4: geocode.chosen_place checks name.strip() before clean_text()",
-)
 def test_geocode_chosen_place_rejects_invisible_only_name():
     assert geocode.chosen_place(("\x00\u202e\u200b", 50.45, 30.52)) is None
 
@@ -713,10 +681,6 @@ def test_saved_place_read_rejects_corrupted_unpacked_values(monkeypatch, corrupt
     assert saved_place.read() is None
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug S5: geocode.GSettingsLocation.weather_location omits schema.has_key(LOCATION_KEY)",
-)
 def test_gsettings_location_checks_schema_has_key_before_opening_settings(monkeypatch):
     opened = False
 

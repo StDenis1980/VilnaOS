@@ -293,10 +293,6 @@ def test_load_settings_on_fifo_returns_defaults_without_blocking(tmp_path: Path)
     assert settings == load_settings(tmp_path / "missing.toml", env={})
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug E1: set_flag follows symlinks via is_file()/read_text() and replaces the symlink",
-)
 def test_set_flag_refuses_symlink_to_regular_file(tmp_path: Path):
     victim = _write_text(tmp_path / "victim.toml", '[cloud]\napi_key = "invented-secret-value"\n')
     link = tmp_path / "config.toml"
@@ -309,10 +305,6 @@ def test_set_flag_refuses_symlink_to_regular_file(tmp_path: Path):
     assert victim.read_text(encoding="utf-8") == '[cloud]\napi_key = "invented-secret-value"\n'
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug E1: set_flag treats a dangling symlink as absent and overwrites it",
-)
 def test_set_flag_refuses_dangling_symlink(tmp_path: Path):
     target = tmp_path / "never-created.toml"
     link = tmp_path / "config.toml"
@@ -325,10 +317,6 @@ def test_set_flag_refuses_dangling_symlink(tmp_path: Path):
     assert not target.exists()
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug E1: set_flag replaces a symlink pointing to a directory instead of refusing it",
-)
 def test_set_flag_refuses_symlink_to_directory(tmp_path: Path):
     real_dir = tmp_path / "real_dir"
     real_dir.mkdir()
@@ -341,10 +329,6 @@ def test_set_flag_refuses_symlink_to_directory(tmp_path: Path):
     assert link.is_symlink()
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug E2: set_flag treats a FIFO as absent and silently replaces it with a regular file",
-)
 def test_set_flag_refuses_fifo_without_replacing_it(tmp_path: Path):
     fifo = tmp_path / "config.toml"
     os.mkfifo(fifo)
@@ -384,10 +368,6 @@ def test_set_flag_rejects_syntactically_invalid_table_and_key_names(
     assert path.read_bytes() == before
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug E3: set_flag does not validate table names (valid-TOML/BiDi injection)",
-)
 @pytest.mark.parametrize(
     "bad_table",
     [
@@ -404,10 +384,6 @@ def test_set_flag_rejects_toml_injecting_table_names(tmp_path: Path, bad_table: 
     assert path.read_bytes() == before
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug E4: set_flag does not validate key names and allows valid-TOML key/BiDi injection",
-)
 @pytest.mark.parametrize(
     "bad_key",
     [
@@ -425,10 +401,6 @@ def test_set_flag_rejects_toml_injecting_key_names(tmp_path: Path, bad_key: str)
     assert path.read_bytes() == before
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug E5: set_flag coerces non-bool values via truthiness ('false' writes true)",
-)
 @pytest.mark.parametrize("bad_value", ["false", "true", 0, 1, None])
 def test_set_flag_rejects_non_bool_value(tmp_path: Path, bad_value: object):
     path = _write_text(tmp_path / "config.toml", "[memory]\nenabled = false\n")
@@ -438,10 +410,6 @@ def test_set_flag_rejects_non_bool_value(tmp_path: Path, bad_value: object):
     assert path.read_bytes() == before
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug E6: _edit matches fake [table] headers inside multiline triple-quoted strings",
-)
 def test_set_flag_does_not_corrupt_multiline_string_containing_fake_header(tmp_path: Path):
     original = 'system_prompt = """\n[memory]\nenabled = false\n"""\n'
     path = _write_text(tmp_path / "config.toml", original)
@@ -452,10 +420,6 @@ def test_set_flag_does_not_corrupt_multiline_string_containing_fake_header(tmp_p
     assert parsed["memory"]["enabled"] is True
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug E7: _HEADER ignores [[array_of_tables]], so edits bleed into [[items]]",
-)
 def test_set_flag_does_not_bleed_into_array_of_tables(tmp_path: Path):
     original = "[memory]\nshare_with_cloud = false\n\n[[items]]\nenabled = false\n"
     path = _write_text(tmp_path / "config.toml", original)
@@ -466,10 +430,6 @@ def test_set_flag_does_not_bleed_into_array_of_tables(tmp_path: Path):
     assert parsed["items"] == [{"enabled": False}]
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug E8: key_line regex [^#\\s]+ breaks on quoted values with spaces",
-)
 def test_set_flag_replaces_quoted_value_with_spaces_preserving_comment(tmp_path: Path):
     original = '[memory]\nenabled = "yes please"  # keep this comment\n'
     path = _write_text(tmp_path / "config.toml", original)
@@ -512,10 +472,6 @@ def test_concurrent_writes_to_same_key_never_corrupt_or_leave_temp_files(tmp_pat
     assert isinstance(load_settings(path, env={}).memory_enabled, bool)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug E9: set_flag lacks file locking around read-modify-write, causing lost updates",
-)
 def test_concurrent_writes_to_distinct_keys_do_not_lose_updates(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ):
@@ -617,10 +573,6 @@ def test_apps_port_rejects_invalid_values(tmp_path: Path, raw: str):
         load_settings(path, env={})
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug C1: _port raises uncaught OverflowError on inf/-inf instead of ConfigError",
-)
 @pytest.mark.parametrize("raw", ["inf", "-inf"])
 def test_apps_port_rejects_infinity_as_config_error(tmp_path: Path, raw: str):
     path = _write_text(tmp_path / "config.toml", f"[apps]\nport = {raw}\n")
@@ -628,10 +580,6 @@ def test_apps_port_rejects_infinity_as_config_error(tmp_path: Path, raw: str):
         load_settings(path, env={})
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug C2: _port silently truncates non-integer float 8866.9 to 8866",
-)
 def test_apps_port_rejects_non_integer_float(tmp_path: Path):
     path = _write_text(tmp_path / "config.toml", "[apps]\nport = 8866.9\n")
     with pytest.raises(ConfigError, match="port"):
@@ -675,20 +623,12 @@ def test_apps_fim_url_rejects_remote_hosts(tmp_path: Path, raw: str):
         load_settings(path, env={})
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug C3: _fim_url crashes with uncaught ValueError on malformed IPv6 URL",
-)
 def test_apps_fim_url_rejects_malformed_ipv6_as_config_error(tmp_path: Path):
     path = _write_text(tmp_path / "config.toml", '[apps]\nfim_url = "http://[::1"\n')
     with pytest.raises(ConfigError, match="fim_url"):
         load_settings(path, env={})
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug C4: _fim_url accepts non-http(s) schemes like file:// or ftp:// on localhost",
-)
 @pytest.mark.parametrize("raw", ["file://localhost/etc/passwd", "ftp://127.0.0.1:8080/v1"])
 def test_apps_fim_url_rejects_non_http_schemes_on_loopback(tmp_path: Path, raw: str):
     path = _write_text(tmp_path / "config.toml", f'[apps]\nfim_url = "{raw}"\n')
@@ -696,10 +636,6 @@ def test_apps_fim_url_rejects_non_http_schemes_on_loopback(tmp_path: Path, raw: 
         load_settings(path, env={})
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug C5: _penalty accepts booleans and -inf as None instead of raising ConfigError",
-)
 @pytest.mark.parametrize("raw", ["true", "false", "-inf"])
 def test_repeat_penalty_rejects_booleans_and_negative_infinity(tmp_path: Path, raw: str):
     path = _write_text(tmp_path / "config.toml", f"[local]\nrepeat_penalty = {raw}\n")
@@ -707,20 +643,12 @@ def test_repeat_penalty_rejects_booleans_and_negative_infinity(tmp_path: Path, r
         load_settings(path, env={})
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug C6: _characters silently truncates non-integer float 1500.7 to 1500",
-)
 def test_long_message_chars_rejects_non_integer_float(tmp_path: Path):
     path = _write_text(tmp_path / "config.toml", "[router]\nlong_message_chars = 1500.7\n")
     with pytest.raises(ConfigError, match="long_message_chars"):
         load_settings(path, env={})
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug C7: falsy non-string system_prompt silently falls back to default",
-)
 @pytest.mark.parametrize("raw", ["false", "0", "[]", "{}"])
 def test_system_prompt_rejects_falsy_non_string_values(tmp_path: Path, raw: str):
     path = _write_text(tmp_path / "config.toml", f"system_prompt = {raw}\n")

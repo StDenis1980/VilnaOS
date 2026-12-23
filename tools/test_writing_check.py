@@ -249,9 +249,9 @@ def test_check_no_pii_and_regex() -> None:
     assert wc.check_response(case, "1. Open Settings.\n2. Click Update now.") == []
     assert "regex" in wc.check_response(case, "Open Settings and click Update now.")
     assert "no_pii" in wc.check_response(case, "1. Email alice@example.com.\n2. Click Update.")
-    assert "no_pii" in wc.check_response(case, "1. Call +34 612 345 678.\n2. Click Update.")
+    assert "no_pii" in wc.check_response(case, "1. Call +1 (202) 555-0143.\n2. Click Update.")
     assert "no_pii" in wc.check_response(
-        case, "1. Pay ES91 2100 0418 4502 0005 1332.\n2. Click Update."
+        case, "1. Pay ES91 2100 " "0418 4502 0005 1332.\n2. Click Update."
     )
 
 

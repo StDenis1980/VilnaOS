@@ -20,6 +20,8 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+
+from gloxi import chat_budget, compact, context_budget
 from gloxi.context_budget import (
     CYRILLIC_CHARS_PER_TOKEN,
     LATIN_CHARS_PER_TOKEN,
@@ -34,8 +36,6 @@ from gloxi.context_budget import (
     tools_tokens,
 )
 from gloxi.llm import Message
-
-from gloxi import chat_budget, compact, context_budget
 
 _FORBIDDEN_NETWORK_IMPORTS = frozenset(
     {
@@ -351,10 +351,6 @@ def test_custom_count_tokens_zero_and_huge_values() -> None:
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug B1: _pending_list drops tool_calls/tool_call_id on a single Mapping pending",
-)
 def test_pending_single_mapping_preserves_tool_calls_and_counts_tokens() -> None:
     """Passing a single Mapping as ``pending`` must preserve ``tool_calls`` and count them."""
     pending_msg: Message = {
@@ -374,10 +370,6 @@ def test_pending_single_mapping_preserves_tool_calls_and_counts_tokens() -> None
     assert res_single.tokens == res_list.tokens
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug B2: _exchanges splits assistant(tool_calls) from following tool result(s)",
-)
 def test_tool_call_and_tool_result_pair_never_split_on_trim() -> None:
     """Trimming must never leave an orphaned ``role='tool'`` without its ``tool_calls``."""
     history: list[Message] = [
@@ -411,20 +403,12 @@ def test_tool_call_and_tool_result_pair_never_split_on_trim() -> None:
             assert msg.get("tool_call_id") in seen_call_ids
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug B3a: first_paragraph does not recognize CRLF blank lines (\\r\\n\\r\\n)",
-)
 def test_first_paragraph_handles_crlf_blank_line() -> None:
     """CRLF paragraph breaks keep all lines of the first paragraph."""
     text = "Line 1\r\nLine 2\r\n\r\nSecond paragraph."
     assert first_paragraph(text) == "Line 1\r\nLine 2"
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug B3b: shorten_reply returns '\\n[shortened]' when reply starts with a blank line",
-)
 def test_shorten_reply_does_not_produce_empty_body_on_leading_blank_line() -> None:
     """Leading blank lines must not turn a shortened reply into an empty body + mark."""
     text = "   \n\nReal first paragraph.\n\n" + ("second paragraph " * 30)
@@ -434,10 +418,6 @@ def test_shorten_reply_does_not_produce_empty_body_on_leading_blank_line() -> No
     assert body != ""
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug B3c: _reduce crashes with TypeError on non-string assistant content",
-)
 def test_fit_handles_non_string_assistant_content_without_type_error() -> None:
     """Malformed non-string assistant ``content`` must not crash ``fit`` during reduction."""
     history: list[Any] = [
@@ -548,10 +528,6 @@ def test_fit_request_empty_and_structured_messages() -> None:
         assert res.messages[0] == {"role": "system", "content": "System"}
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug B4: first_token_seconds accepts NaN/inf speed and negative/bool tokens",
-)
 @pytest.mark.parametrize(
     ("tokens", "speed"),
     [
@@ -567,10 +543,6 @@ def test_first_token_seconds_rejects_nan_inf_and_invalid_tokens(tokens: Any, spe
         chat_budget.first_token_seconds(tokens, speed)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug B5: remaining_budget does not validate ctx_size like fit_request does",
-)
 @pytest.mark.parametrize("bad_ctx", [-1, True, float("nan")])
 def test_remaining_budget_rejects_invalid_ctx_size(bad_ctx: Any) -> None:
     """``remaining_budget`` must reject negative, boolean, or non-int ``ctx_size``."""
@@ -578,10 +550,6 @@ def test_remaining_budget_rejects_invalid_ctx_size(bad_ctx: Any) -> None:
         chat_budget.remaining_budget(bad_ctx, "sys", None, 512)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug B6: context_size() returns non-positive --ctx-size instead of fallback",
-)
 @pytest.mark.parametrize("bad_arg", ["-1", "0"])
 def test_context_size_ignores_non_positive_server_args(
     monkeypatch: pytest.MonkeyPatch, bad_arg: str
@@ -682,10 +650,6 @@ def test_compact_describe_handles_unknown_empty_and_hostile_original() -> None:
     assert compact.describe("no_such_tool", "no_such_op", hostile, on=True) == hostile
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug B7: compact.enabled(env={}) leaks os.environ via _config_flag()",
-)
 def test_compact_enabled_explicit_env_does_not_leak_os_environ(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
@@ -699,10 +663,6 @@ def test_compact_enabled_explicit_env_does_not_leak_os_environ(
         compact.clear_cache()
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug B8a: GUARDED 'confirm' regex lacks leading \\b, matching 'unconfirmed'",
-)
 def test_compact_lost_words_not_fooled_by_unconfirmed_prefix() -> None:
     """``unconfirmed`` must not satisfy the ``confirm`` safety guard."""
     orig = "Ask the person to confirm before deleting the file."
@@ -710,10 +670,6 @@ def test_compact_lost_words_not_fooled_by_unconfirmed_prefix() -> None:
     assert "confirm" in compact.lost_words(orig, short)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug B8b: GUARDED 'yes or no' regex misses line breaks / multiple spaces",
-)
 def test_compact_lost_words_detects_yes_or_no_across_whitespace() -> None:
     """``yes\\nor no`` in original must still be detected as the ``yes or no`` guard."""
     orig = "Ask the person to answer yes\nor no before proceeding."
@@ -721,10 +677,6 @@ def test_compact_lost_words_detects_yes_or_no_across_whitespace() -> None:
     assert "yes or no" in compact.lost_words(orig, short)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug B9: compact.parse allows U+2028/U+2029 (Unicode Zl/Zp line separators)",
-)
 @pytest.mark.parametrize("sep", ["\u2028", "\u2029"])
 def test_compact_parse_rejects_unicode_line_and_paragraph_separators(sep: str) -> None:
     """Unicode line/paragraph separators (Zl/Zp) must be rejected like newlines."""

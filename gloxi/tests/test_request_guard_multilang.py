@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+
 from gloxi.request_guard import request_part
 
 CORPUS_FILE = Path(__file__).parent / "data" / "request_guard_multilang.toml"
@@ -311,7 +312,6 @@ def _param(case: dict[str, Any]) -> Any:
         return pytest.param(
             case,
             id=label,
-            marks=pytest.mark.xfail(strict=True, reason=reason),
         )
     return pytest.param(case, id=label)
 

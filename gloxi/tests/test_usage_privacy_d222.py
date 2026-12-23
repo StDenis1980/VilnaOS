@@ -27,11 +27,11 @@ from typing import Any
 import httpx
 import pytest
 from fake_server import FakeLlamaServer
-from gloxi.usage_log import KEEP, MAX_BYTES, UsageLog, default_path, summary
-from gloxi.usage_share import CHUNKS, MAX_CHARS, UsageShare
 from helpers import ask, make_conversation
 
 from gloxi import usage_share
+from gloxi.usage_log import KEEP, MAX_BYTES, UsageLog, default_path, summary
+from gloxi.usage_share import CHUNKS, MAX_CHARS, UsageShare
 
 # ---------------------------------------------------------------------------
 # Synthetic PII & secret builders (assembled from pieces; all fictional)
@@ -505,10 +505,6 @@ def test_default_path_env_precedence_and_relative_xdg_ignored() -> None:
 # ===========================================================================
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug 1: answer('2') leaves 'after' in usage-share.json and pending() ignores consent()",
-)
 def test_revoke_via_answer_no_clears_pending_queue(tmp_path: Path) -> None:
     log, share, clock, posted, _deleted = _make_pair(tmp_path)
     share.answer("1")
@@ -525,10 +521,6 @@ def test_revoke_via_answer_no_clears_pending_queue(tmp_path: Path) -> None:
     assert posted == []
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug 1: forget() leaves 'after' in usage-share.json and pending() still returns queue",
-)
 def test_forget_clears_pending_queue_on_success(tmp_path: Path) -> None:
     log, share, clock, posted, deleted = _make_pair(tmp_path)
     share.answer("1")
@@ -548,10 +540,6 @@ def test_forget_clears_pending_queue_on_success(tmp_path: Path) -> None:
     assert state.get("after") is None
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug 1: forget() when server delete fails still leaves pending queue intact",
-)
 def test_forget_clears_pending_queue_even_when_server_delete_fails(tmp_path: Path) -> None:
     log, share, clock, _posted, deleted = _make_pair(tmp_path, delete_result="HTTP 503")
     share.answer("1")
@@ -569,10 +557,6 @@ def test_forget_clears_pending_queue_even_when_server_delete_fails(tmp_path: Pat
     assert state.get("after") is None
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug 2: Turn.called() _NAME regex preserves IBANs, phones, emails, and path components",
-)
 def test_turn_called_strips_pii_paths_iban_phones(tmp_path: Path) -> None:
     log = UsageLog(tmp_path / "usage.jsonl")
     turn = log.turn()
@@ -595,10 +579,6 @@ def test_turn_called_strips_pii_paths_iban_phones(tmp_path: Path) -> None:
         assert forbidden not in raw, f"Turn.called() leaked {forbidden!r}"
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug 2: UsageLog.write() writes path/target/lang/error without sanitization",
-)
 def test_usage_log_write_sanitizes_turn_fields_and_error(tmp_path: Path) -> None:
     log = UsageLog(tmp_path / "usage.jsonl")
     turn = log.turn()
@@ -614,10 +594,6 @@ def test_usage_log_write_sanitizes_turn_fields_and_error(tmp_path: Path) -> None
     assert len(raw.splitlines()) == 1
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug 3: usage_share.line_of() transmits raw unsanitized PII/paths/IBAN/phones",
-)
 def test_line_of_redacts_pii_paths_iban_phones_from_polluted_record(tmp_path: Path) -> None:
     polluted = {
         "t": 1_800_000_001,
@@ -645,10 +621,6 @@ def test_line_of_redacts_pii_paths_iban_phones_from_polluted_record(tmp_path: Pa
         assert needle not in posted[0], f"send() leaked {needle!r}"
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug 3: usage_share.line_of() allows newline injection breaking one-line framing",
-)
 def test_line_of_prevents_newline_injection() -> None:
     record = {
         "t": 1_800_000_001,
@@ -665,20 +637,12 @@ def test_line_of_prevents_newline_injection() -> None:
     assert "\n" not in rendered and "\r" not in rendered
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug 3: line_of() crashes on out-of-range timestamps and treats bool as int",
-)
 def test_line_of_handles_extreme_and_bool_timestamps() -> None:
     for bad_t in (10**20, -(10**20), True, False):
         rendered = usage_share.line_of({"t": bad_t, "path": "model"})
         assert rendered.startswith("? "), f"Expected '?' timestamp for {bad_t!r}, got {rendered!r}"
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug 4: UsageLog.write() lacks O_NOFOLLOW and follows symlinks",
-)
 def test_usage_log_write_refuses_symlink(tmp_path: Path) -> None:
     victim = tmp_path / "victim.txt"
     victim.write_text("ORIGINAL\n", encoding="utf-8")
@@ -692,10 +656,6 @@ def test_usage_log_write_refuses_symlink(tmp_path: Path) -> None:
     assert victim.read_text(encoding="utf-8") == "ORIGINAL\n"
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug 4: UsageLog._trim() opens usage.tmp without O_NOFOLLOW",
-)
 def test_usage_log_trim_refuses_tmp_symlink(tmp_path: Path) -> None:
     victim = tmp_path / "victim.txt"
     victim.write_text("DO_NOT_OVERWRITE\n", encoding="utf-8")
@@ -709,10 +669,6 @@ def test_usage_log_trim_refuses_tmp_symlink(tmp_path: Path) -> None:
     assert victim.read_text(encoding="utf-8") == "DO_NOT_OVERWRITE\n"
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug 4: UsageShare._keep() writes usage-share.tmp with default umask and no O_NOFOLLOW",
-)
 def test_usage_share_state_file_is_0600_and_refuses_tmp_symlink(tmp_path: Path) -> None:
     _log, share, _clock, _posted, _deleted = _make_pair(tmp_path)
     share.answer("1")
@@ -727,10 +683,6 @@ def test_usage_share_state_file_is_0600_and_refuses_tmp_symlink(tmp_path: Path) 
     assert victim.read_text(encoding="utf-8") == "KEEP\n"
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug 4: UsageLog.read() and UsageShare._state() follow symlinks and block on FIFOs",
-)
 def test_usage_log_and_share_read_refuse_symlink_and_fifo(tmp_path: Path) -> None:
     secret_file = tmp_path / "outside.json"
     secret_file.write_text('{"send": true, "after": 0, "t": 1}\n', encoding="utf-8")
@@ -754,10 +706,6 @@ def test_usage_log_and_share_read_refuse_symlink_and_fifo(tmp_path: Path) -> Non
     assert result == [[]]
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug 5: UsageShare.send() posts an empty header-only report if a line exceeds MAX_CHARS",
-)
 def test_send_does_not_post_empty_header_only_report_on_oversize_line(tmp_path: Path) -> None:
     log, share, clock, posted, _deleted = _make_pair(tmp_path)
     share.answer("1")
@@ -770,10 +718,6 @@ def test_send_does_not_post_empty_header_only_report_on_oversize_line(tmp_path: 
         assert len(chunk.splitlines()) >= 2, "Posted a header-only report with 0 data lines"
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug 5: send() does not re-check consent between chunks and resurrects after",
-)
 def test_send_stops_if_consent_revoked_mid_upload(tmp_path: Path) -> None:
     clock = _Clock()
     log = UsageLog(tmp_path / "usage.jsonl", clock=clock)
@@ -798,10 +742,6 @@ def test_send_stops_if_consent_revoked_mid_upload(tmp_path: Path) -> None:
     assert state.get("after") is None
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug 5: pending() accepts bool and non-finite float timestamps",
-)
 def test_pending_ignores_bool_and_nonfinite_timestamps(tmp_path: Path) -> None:
     log, share, _clock, _posted, _deleted = _make_pair(tmp_path)
     share._keep(send=True, after=0)

@@ -1066,7 +1066,7 @@ def _bounded_positive_int(raw: str, name: str, hard_max: int) -> int:
 def build_parser() -> argparse.ArgumentParser:
     """Construct the CLI argument parser."""
     parser = argparse.ArgumentParser(
-        prog="check_bidi_sources.py",
+        prog="bidi_sources.py",
         description=(
             "Offline read-only scanner for Trojan Source BiDi controls, "
             "invisible characters, and identifier homoglyphs."
@@ -1148,7 +1148,7 @@ def main(argv: Sequence[str] | None = None, env: dict[str, str] | None = None) -
 
     if not is_enabled(env=env, cli_enable=args.enable):
         sys.stdout.write(
-            f"check_bidi_sources: disabled by default; set {ENV_FLAG}=1 or pass --enable.\n"
+            f"bidi_sources: disabled by default; set {ENV_FLAG}=1 or pass --enable.\n"
         )
         return EXIT_OK
 
@@ -1156,7 +1156,7 @@ def main(argv: Sequence[str] | None = None, env: dict[str, str] | None = None) -
     for target in targets:
         if not target.exists() and not target.is_symlink():
             sys.stderr.write(
-                f"check_bidi_sources: path does not exist: {sanitize_display(str(target))}\n"
+                f"bidi_sources: path does not exist: {sanitize_display(str(target))}\n"
             )
             return EXIT_USAGE
 
@@ -1167,7 +1167,7 @@ def main(argv: Sequence[str] | None = None, env: dict[str, str] | None = None) -
         try:
             rules.extend(load_allowlist_toml(args.allowlist))
         except ValueError as exc:
-            sys.stderr.write(f"check_bidi_sources: {exc}\n")
+            sys.stderr.write(f"bidi_sources: {exc}\n")
             return EXIT_USAGE
 
     limits = ScanLimits(

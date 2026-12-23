@@ -14,6 +14,8 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+
+from gloxi import number_check as nc
 from gloxi.number_check import (
     FLAG_ENV,
     MAX_ANSWER_CHARS,
@@ -33,8 +35,6 @@ from gloxi.number_check import (
     mark_inline,
     sanitize_text,
 )
-
-from gloxi import number_check as nc
 
 
 @dataclass(frozen=True)
