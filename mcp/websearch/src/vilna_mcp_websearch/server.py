@@ -5,7 +5,8 @@
 
 Started by Sandro, never by Gloxi directly. It serves ``web_search`` from
 Brave Search with the person's own key, or from a configured SearXNG JSON
-API. Tests inject a fake transport so nothing goes on the network. No key and no URL ship with it (not configured).
+API. Tests inject a fake transport so nothing goes on the network. No key
+and no URL ship with it (not configured).
 """
 
 from __future__ import annotations
