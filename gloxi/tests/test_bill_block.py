@@ -67,6 +67,43 @@ def test_who_and_what_for(text: str, sender: str, subject: str) -> None:
     assert got and (got.sender, got.subject) == (sender, subject)
 
 
+# The layout of the common Ukrainian invoice, typed and scanned; invented names.
+_INVOICE = """Отримувач  ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ "ВИГАДАНА ФІРМА"
+Банк отримувача  КРЕДИТ рах. №
+АТ КБ "ВИГАДАНИЙ БАНК"  UA000000000000000000000000000
+Рахунок на оплату № 5 від 15 січня 2027 р.
+Постачальник{colon} ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ "ВИГАДАНА ФІРМА"
+Покупець:  АКЦІОНЕРНЕ ТОВАРИСТВО «ІНШИЙ ПОКУПЕЦЬ»
+№  Товари (роботи, послуги)  Кількість  Ціна  Сума
+{row}
+Разом:  10 000,00
+Всього із ПДВ: 12 000,00
+Всього найменувань {count}, на суму 12 000,00 грн."""
+
+
+@pytest.mark.parametrize(
+    "colon, row, count, subject",
+    [
+        (":", "1  Супровід програми за грудень  1 послуга  10 000,00  10 000,00", 1,
+         "Супровід програми за грудень"),
+        ("", "1. |Налаштування сервера 1 послуга | 10 000,00 10 000,00\nта резервних копій", 1,
+         "Налаштування сервера…"),
+        (":", "1  Абонентська плата  1 Послуга  9 000,00  9 000,00\n2  Підтримка  1 1 000,00", 2,
+         "Абонентська плата (+1)"),
+    ],
+)  # fmt: skip
+def test_reads_a_ukrainian_invoice(colon: str, row: str, count: int, subject: str) -> None:
+    got = _find(_INVOICE.format(colon=colon, row=row, count=count), "pdf")
+    assert got == bill_block.Bill(
+        "12 000,00 грн.",
+        "",
+        'ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ "ВИГАДАНА ФІРМА"',
+        subject,
+    )
+    # No due date on such an invoice: a plain request still gets the block alone.
+    assert bill_block.plain_request("Поясни цей рахунок", got)
+
+
 def test_two_different_totals_are_not_chosen_between() -> None:
     got = _find("Total due: 10.00 EUR\nTotal due: 12.00 EUR\nPay by 2027-01-20")
     assert got == bill_block.Bill("", "2027-01-20")
@@ -88,7 +125,7 @@ def test_nothing_is_guessed(result: object) -> None:
 
 def test_the_block_is_in_the_persons_language_and_asks_to_check() -> None:
     said = bill_block.block([bill_block.Bill("460,80 грн", "")], "uk")
-    assert "460,80 грн" in said and "Звірте" in said and "строк оплати" not in said
+    assert "460,80 грн" in said and "Звірте" in said and "строк оплати: не визначено" in said
     assert "від кого: не визначено" in said
     assert bill_block.block([], "uk") == ""
 

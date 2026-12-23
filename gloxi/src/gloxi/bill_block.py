@@ -29,6 +29,9 @@ _TOTAL = (
     "total de plată", "de plată", "k úhradě", "celkem k platbě", "mokėti", "mokėtina suma",
     "import total", "total a ingressar", "ordaindu beharreko", "guztira ordaintzeko",
     "valor a pagar",
+    # "Всього найменувань 1, на суму ...": the last line of the common Ukrainian
+    # invoice, which has no "to pay" words.
+    "найменувань",
 )  # fmt: skip
 _DUE = (
     "сплатити до", "оплатити до", "термін сплати", "строк сплати", "термін оплати",
@@ -68,7 +71,7 @@ _TITLES = (
 _FEES = (r"(?:плата|оплата) за ", r"opłata za ")
 # A company's legal form, for a bill that only prints the name.
 _COMPANY = re.compile(
-    r"(?<![\w.])(?:ТОВ|ПрАТ|ПАТ|АТ|КП|ДП|ФОП|ОСББ|Ltd|LLC|Inc|GmbH|AG|S\.L\.U?|S\.A|SARL|SAS"
+    r"(?<![\w.])(?:ТОВ|ПрАТ|ПАТ|АТ|КП|ДП|ПП|ФОП|ФО-П|ОСББ|Ltd|LLC|Inc|GmbH|AG|S\.L\.U?|S\.A|SARL|SAS"
     r"|S\.r\.l|S\.p\.A|[Ss]p\. z o\.o|s\.r\.o|a\.s|UAB|SRL|S\.R\.L|Lda)(?!\w)"
 )
 # Lines about the one who pays are never the sender.
@@ -83,7 +86,19 @@ _AFTER_NAME = re.compile(
 )
 # "№4471" and what OCR makes of the sign; the words after the number stay.
 _NUMBER_OF_BILL = re.compile(r"\s*(?:№|#|\bN[oe]\b\.?)(?:\s*[\w/-]*\d[\w/-]*|\s*$)")
-MAX_NAME = 80
+# Long enough for "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ «…»".
+MAX_NAME = 120
+MAX_ITEM = 80
+# A label without a colon, as scans print it: "Постачальник ТОВАРИСТВО ...".
+_FORMS = "ТОВ|ТОВАРИСТВО|ФОП|ФО-П|ПП|АТ|ПрАТ|КП|АКЦІОНЕРНЕ|ФІЗИЧНА"
+# The table of goods and services of an invoice, and where its first row ends.
+_TABLE_HEAD = re.compile(
+    r"(?:товари \(роботи, послуги\)|найменування).*(?:ціна|сума)", re.IGNORECASE
+)
+_FIRST_ROW = re.compile(r"1(?!\d)\.?\s*\|?\s*(?=[^\W\d_])(.+)")
+_ROW_END = re.compile(r"\s{2,}|\s*\||\s+\d+\s*(?:\||(?=послуг|шт\b|грн\b|од\b|міс))", re.IGNORECASE)
+_AFTER_ROWS = re.compile(r"\d+\.?\s|разом|всього|усього|сума", re.IGNORECASE)
+_COUNT = re.compile(r"найменувань\s+(\d+)", re.IGNORECASE)
 
 _CURRENCY = r"(?:€|\$|£|₴|грн\.?|uah\b|eur\b|usd\b|gbp\b|zł|pln\b|kč|czk\b|lei\b|ron\b)"
 _NUMBER = r"\d{1,3}(?:[ \u00a0\u202f.,]\d{3})+(?:[.,]\d{2})?|\d+(?:[.,]\d{2})?"
@@ -169,7 +184,8 @@ def plain_request(text: str, bill: Bill) -> bool:
     KLX, 23.12.2026: Qwen3 4B explains a bill in broken Ukrainian with made-up
     words, so for "explain this bill" the person gets only the program's lines.
     """
-    if not (bill.total and bill.due):
+    # Many invoices name no due date; the block then says so.
+    if not bill.total:
         return False
     words = re.findall(r"[^\W\d_]+", _QUOTED.sub(" ", text.lower()))
     return bool(words) and all(word in _EXPLAIN_UK for word in words)
@@ -193,16 +209,20 @@ def _value(lines: list[str], cues: tuple[str, ...], pattern: re.Pattern[str]) ->
     return next(iter(found.values())) if len(found) == 1 else ""
 
 
-def _name(value: str) -> str:
-    """``value`` as a short plain name; "" when it is not one.
+def _plain(value: str) -> str:
+    """``value`` without links, addresses or markup; "" when it has one of the first two.
 
-    It is text of a document someone else wrote, shown in Gloxi's own answer: no
-    links, addresses or markup.
+    It is text of a document someone else wrote, shown in Gloxi's own answer.
     """
-    value = _AFTER_NAME.sub("", " ".join(value.split()))
+    value = " ".join(value.split())
     if "://" in value or "www." in value.lower() or "@" in value:
         return ""
-    value = re.sub(r"[\[\]<>*_`#\\]", "", value).strip(" ,;:—-")
+    return re.sub(r"[\[\]<>*_`#\\]", "", value).strip(" ,;:—-")
+
+
+def _name(value: str) -> str:
+    """``value`` as a short plain name; "" when it is not one."""
+    value = _plain(_AFTER_NAME.sub("", " ".join(value.split())))
     ok = 2 <= len(value) <= MAX_NAME and any(c.isalpha() for c in value)
     return value if ok and not _MONEY.search(value) else ""
 
@@ -215,7 +235,8 @@ def _only(values: list[str]) -> str:
 
 def _labelled(lines: list[str], groups: tuple[tuple[str, ...], ...]) -> str:
     for cues in groups:
-        label = re.compile(rf"(?:{'|'.join(map(re.escape, cues))})\s*(?:[:|]|$)", re.IGNORECASE)
+        words = "|".join(map(re.escape, cues))
+        label = re.compile(rf"(?:{words})(?:\s*(?:[:|]|$)|\s+(?=(?:{_FORMS})\b))", re.IGNORECASE)
         values = []
         for at, line in enumerate(lines):
             if hit := label.match(line):
@@ -241,8 +262,28 @@ def _sender(lines: list[str]) -> str:
     return _only(companies)
 
 
+def _item(lines: list[str]) -> str:
+    """The first row of the invoice's table, with how many more rows there are."""
+    for at, line in enumerate(lines[:-1]):
+        if not _TABLE_HEAD.search(line):
+            continue
+        row = _FIRST_ROW.match(lines[at + 1])
+        if not row:
+            continue
+        item = _plain(_ROW_END.split(row.group(1))[0])
+        if len(item) < 2 or _MONEY.search(item):
+            return ""
+        wrapped = at + 2 < len(lines) and not _AFTER_ROWS.match(lines[at + 2])
+        if len(item) > MAX_ITEM:
+            item, wrapped = item[:MAX_ITEM].rsplit(" ", 1)[0].rstrip(" ,;:"), True
+        count = next((int(m.group(1)) for x in lines if (m := _COUNT.search(x))), 1)
+        more = f" (+{count - 1})" if count > 1 else ""
+        return f"{item}{'…' if wrapped else ''}{more}"
+    return ""
+
+
 def _subject(lines: list[str]) -> str:
-    if named := _labelled(lines, _SUBJECT):
+    if named := _labelled(lines, _SUBJECT) or _item(lines):
         return named
     for patterns in (_TITLES, _FEES):
         title = re.compile(rf"(?:{'|'.join(patterns)})(?=[^\W\d_])", re.IGNORECASE)
@@ -285,9 +326,7 @@ def block(bills: list[Bill], lang: str = "en") -> str:
             f"{heading}:",
             f"{sender}: {bill.sender or unknown}",
             f"{subject}: {bill.subject or unknown}",
+            f"{total}: {bill.total or unknown}",
+            f"{due}: {bill.due or unknown}",
         ]
-        if bill.total:
-            lines.append(f"{total}: {bill.total}")
-        if bill.due:
-            lines.append(f"{due}: {bill.due}")
     return "\n\n" + "\n".join([*lines, check])
