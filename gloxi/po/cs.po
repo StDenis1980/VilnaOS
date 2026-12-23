@@ -1744,6 +1744,30 @@ msgstr "Není připojení k síti, takže jsem nemohl hledat."
 msgid "date unknown"
 msgstr "datum neznámé"
 
+#: src/gloxi/starters.py
+msgid "Explain this bill"
+msgstr "Vysvětli tuto fakturu"
+
+#: src/gloxi/starters.py
+msgid "Explain this bill in simple words: what it is for, how much to pay and by when. Here is its text:"
+msgstr "Vysvětli mi jednoduše tuto fakturu: za co je, kolik a do kdy zaplatit. Tady je její text:"
+
+#: src/gloxi/starters.py
+msgid "Fix my letter"
+msgstr "Oprav můj dopis"
+
+#: src/gloxi/starters.py
+msgid "Fix the mistakes in my letter. Here is its text:"
+msgstr "Oprav chyby v mém dopise. Tady je jeho text:"
+
+#: src/gloxi/starters.py
+msgid "Translate a document"
+msgstr "Přelož dokument"
+
+#: src/gloxi/starters.py
+msgid "Translate this document into English. Here is its text:"
+msgstr "Přelož tento dokument do češtiny. Tady je jeho text:"
+
 #: src/gloxi/tidy_flow.py
 #, python-brace-format
 msgid "Done: {n} files are in folders by kind. Nothing was deleted or overwritten, and you can undo this from the list of actions."
