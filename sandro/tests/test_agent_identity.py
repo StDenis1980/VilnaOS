@@ -1,10 +1,12 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The session agent's identity (#598, ADR 0038).
 
-sandrod accepts the session agent by control group, command line and, where
-the policy knows it, SELinux label. These checks keep the three parts that
-live in different files in step: the type sandrod asks for, the module that
-defines it, the unit and the package that start the file the module labels.
+sandrod accepts the session agent by control group, command line and, once it
+is switched on, SELinux label. These checks keep the parts that live in
+different files in step: the label sandrod asks for, the module, the unit and
+the package. The module must not move the agent into a domain that cannot run
+it (#818); that the agent starts under a real policy is checked on the image
+(image/tests/gate-guest.sh).
 """
 
 import re
@@ -41,30 +43,41 @@ BASE = """
 """
 
 
-def test_the_module_defines_the_type_sandrod_asks_for():
-    wanted = re.search(r'const AGENT_TYPE: &str = "(\w+)";', SYSTEM_RS.read_text())
+def cil_rules() -> str:
+    return "\n".join(line.split(";")[0] for line in CIL.read_text().splitlines())
+
+
+def test_sandrod_requires_no_type_the_module_lacks():
+    rust = SYSTEM_RS.read_text()
+    wanted = re.search(r'const AGENT_TYPE: &str = "(\w+)";', rust)
     assert wanted
-    assert f"(type {wanted.group(1)})" in CIL.read_text()
+    if "const REQUIRE_AGENT_LABEL: bool = true;" in rust:
+        assert f"(type {wanted.group(1)})" in cil_rules()
 
 
-def test_the_unit_starts_the_labelled_file_itself():
-    # The label belongs to the file: "python3 -I file" would exec python3.
+def test_the_module_moves_no_program_to_another_domain():
+    # A new domain holds only what its rules grant, so the agent's python3 was
+    # refused (#818). A transition comes back with those rules and an image check.
+    assert "typetransition" not in cil_rules()
+
+
+def test_the_unit_starts_the_agent_file_itself():
+    # A label belongs to the file: "python3 -I file" would exec python3.
     starts = re.findall(r"^ExecStart=(.*)$", UNIT.read_text(), re.M)
     assert starts == ["/usr/bin/sandro-agent"]
-    assert '(filecon "/usr/bin/sandro-agent" file' in CIL.read_text()
 
 
-def test_the_package_makes_the_agent_isolated():
+def test_the_package_starts_the_agent_isolated_and_restores_its_label():
     spec = SPEC.read_text()
     assert "#!%{_bindir}/python3 -I" in spec
-    assert "%posttrans selinux" in spec
-    assert "restorecon %{_bindir}/sandro-agent" in spec
+    after = spec.split("%posttrans selinux")[1].split("%postun selinux")[0]
+    assert "restorecon -F %{_bindir}/sandro-agent" in after
     # restorecon does nothing inside a transactional-update snapshot.
-    assert "sandro_agent_exec_t" in spec.split("%posttrans selinux")[1]
+    assert "system_u:object_r:bin_t:s0" in after
 
 
 @pytest.mark.skipif(shutil.which("secilc") is None, reason="secilc is not installed")
-def test_the_module_compiles_and_labels_the_agent_only(tmp_path):
+def test_the_module_compiles_and_labels_nothing(tmp_path):
     base = tmp_path / "base.cil"
     base.write_text(BASE)
     contexts = tmp_path / "file_contexts"
@@ -74,8 +87,8 @@ def test_the_module_compiles_and_labels_the_agent_only(tmp_path):
         text=True,
     )
     assert run.returncode == 0, run.stderr
+    # Not the agent's file (#818), and not the socket directory: systemd creates
+    # it (RuntimeDirectory=) and would be refused by a type no rule lets it manage.
     labels = contexts.read_text()
-    assert "/usr/bin/sandro-agent\t--\tsystem_u:object_r:sandro_agent_exec_t" in labels
-    # Not the socket directory: systemd creates it (RuntimeDirectory=) and would
-    # be refused by a type no rule lets it manage.
+    assert "/usr/bin/sandro-agent" not in labels
     assert "/run/sandro-agents" not in labels
