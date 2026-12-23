@@ -235,3 +235,45 @@ def test_a_sum_in_mid_sentence_is_found(text):
 
 def test_a_bank_warning_about_its_code_is_no_sign():
     assert sc.check("Ваш код 4821. Нікому не повідомляйте про цей код.").signs == ()
+
+
+def test_a_suspect_letters_demands_are_not_repeated():
+    server = FakeLlamaServer(reply="model")
+    chat = Conversation(make_router(server), "system", official_letters=True)
+    first = (
+        "Explain this letter:\nYour bank account is closed. Pay 50 EUR immediately at "
+        "http://bank-secure-pay.top/x or it is lost."
+    )
+    "".join(chat.ask(first, chat.route(first)))
+    question = "What should I do?"
+    told = "".join(chat.ask(question, chat.route(question)))
+    assert ol.SAY["en"]["signs"] in told
+    assert "50 EUR" not in told and "bank-secure" not in told
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "When is my next meeting?",
+        "Коли в мене зустріч з Миколою?",
+        "Як відкрити термінал?",
+        "¿Cuándo nació Cervantes?",
+        "What should I do to install a printer?",
+    ],
+)
+def test_other_questions_are_not_about_the_letter(text):
+    assert not ol.asks_about(text)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Скільки мені треба сплатити?",
+        "Що мені тепер робити?",
+        "¿Cuánto tengo que pagar?",
+        "Do kiedy mam zapłacić?",
+        "When do I have to pay?",
+    ],
+)
+def test_questions_about_the_letter(text):
+    assert ol.asks_about(text)

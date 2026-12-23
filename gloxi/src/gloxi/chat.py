@@ -347,6 +347,7 @@ class Conversation:
         # Lines of the last explained letter and for how many messages questions use them.
         self._letter_facts: tuple[str, ...] = ()
         self._letter_turns = 0
+        self._letter_suspect = False
         # [tools] recipes: the secretary's frequent requests as fixed steps (gloxi.secretary).
         self.recipes = recipes
         # [tools] freelance: letters, translations, receipts, contracts, archive (gloxi.freelance).
@@ -625,8 +626,10 @@ class Conversation:
         letter = self._letter(text)
         self._letter_asked = None
         if letter is None and self._about_letter(text):
-            told = official_letter.follow_up(text, self._letter_facts, self.ui_lang)
-            self._letter_turns = 3
+            told = official_letter.follow_up(
+                text, self._letter_facts, self.ui_lang, suspect=self._letter_suspect
+            )
+            self._letter_turns -= 1
             self._way("official_letter")
             self.history.append({"role": "user", "content": text})
             self.history.append({"role": "assistant", "content": told})
@@ -640,7 +643,9 @@ class Conversation:
             if told in (say["paste"] for say in official_letter.SAY.values()):
                 self._letter_asked = text.strip()
             else:
-                self._letter_facts = official_letter.facts(official_letter.letter_of(letter))
+                body = official_letter.letter_of(letter)
+                self._letter_facts = official_letter.facts(body)
+                self._letter_suspect = official_letter.is_suspect(body)
                 self._letter_turns = 3
             self._way("official_letter")
             self.history.append({"role": "user", "content": official_letter.KEPT})

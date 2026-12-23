@@ -212,12 +212,31 @@ _DEADLINE = _rx(
 )
 # "Do not pay yet" has no sum in it, yet it is what matters most about one.
 _PAY = _rx(r"сплат|сплач|плати|оплат|\bpag(ar|o|ue|a)\b|ingres|płac|zapłat|wpłat|\bpay(ment)?\b")
-# A question about the letter just explained.
-_ABOUT = _rx(
-    r"скільки|коли|до якого|строк|термін|плати|сплат|оплат|\bсума|що (мені )?(тепер )?робити",
-    r"cuanto|cuando|plazo|pagar|importe|que (tengo que |debo )?hacer",
-    r"\bile\b|kiedy|termin|płac|zapłac|kwot|co (mam )?(teraz )?zrobić",
-    r"how much|\bwhen\b|deadline|\bpay\b|amount|what (should|do) i (have to )?do",
+# A question about the letter just explained: paying, its deadline or what to do
+# with it. A bare "when" or "what" is a question about something else.
+_ABOUT = re.compile(
+    "|".join(
+        _fold(p)
+        for p in (
+            r"\bскільки\b.{0,30}\b(с|за|о)?плат",
+            r"\bдо (якого|коли)\b.{0,30}\b((с|за|о)?плат|відпов)",
+            r"\b(який|коли) .{0,12}(строк|термін)\b|\bяка .{0,12}сума\b",
+            r"\bщо (мені )?(тепер |зараз )?(з цим )?робити(?: тепер| з цим| з листом)?[?.!]*$",
+            r"\bcuanto\b.{0,30}\bpag",
+            r"\bcuando\b.{0,30}\b(pagar|contestar|responder|recurrir)\b",
+            r"\b(que|cual es el) (plazo|importe)\b",
+            r"\bque (tengo que |debo )?hacer(?: ahora| con esto| con la carta)?[?.!]*$",
+            r"\bile\b.{0,30}płac",
+            r"\b(do )?kiedy\b.{0,30}\b((za)?płac|odpowied)",
+            r"\b(jaki|jaka) .{0,12}(termin|kwota)\b",
+            r"\bco (mam )?(teraz )?(z tym )?(z)?robić(?: teraz| z tym| z pismem)?[?.!]*$",
+            r"\bhow much\b.{0,30}\bpay\b",
+            r"\bwhen\b.{0,30}\b(pay|reply|answer|appeal)\b",
+            r"\bwhat('s| is) the (deadline|amount)\b",
+            r"\bwhat (should|do) i (have to |need to )?do"
+            r"(?: now| with (it|this|the letter))?[?.!]*$",
+        )
+    )
 )
 MAX_FACTS = 8
 _MONEY = re.compile(
@@ -408,6 +427,18 @@ def facts(letter: str) -> tuple[str, ...]:
     )[:MAX_FACTS]
 
 
+def is_suspect(letter: str) -> bool:
+    """Signs of a scam, as in the answer about the letter."""
+    checked = scam_check.check(letter)
+    foreign = unofficial(checked.links)
+    return bool(
+        lookalikes(checked.links)
+        or checked.bad_links
+        or set(checked.signs) - scam_check._WEAK - {"money"}
+        or (checked.signs and foreign)
+    )
+
+
 def letter_of(text: str) -> str:
     split = _split(text)
     return split[1] if split else ""
@@ -418,9 +449,15 @@ def asks_about(text: str) -> bool:
     return len(text) < MAX_REQUEST and "\n" not in text.strip() and bool(_ABOUT.search(_fold(text)))
 
 
-def follow_up(text: str, lines: tuple[str, ...], ui_lang: str | None = None) -> str:
+def follow_up(
+    text: str, lines: tuple[str, ...], ui_lang: str | None = None, *, suspect: bool = False
+) -> str:
     """The letter's own lines: a model retelling them gets sums and dates wrong (KLX, #807)."""
-    say = SAY[language(text, ui_lang)]
+    lang = language(text, ui_lang)
+    say = SAY[lang]
+    if suspect:
+        # The demands of a possible scam are not repeated back as the answer.
+        return "\n".join([say["signs"], scam_check.SAY[lang]["advice"], "", say["check_other"]])
     found = [f"- {line}" for line in lines] or [say["nothing"]]
     return "\n".join([say["again"], *found, "", say["count"], say["advice"]])
 
@@ -678,12 +715,7 @@ def answer(
     signs = scam_check.SAY[lang]
     fake = lookalikes(checked.links)
     foreign = [x for x in unofficial(checked.links) if x.host not in fake]
-    strong = (
-        fake
-        or checked.bad_links
-        or set(checked.signs) - scam_check._WEAK - {"money"}
-        or (checked.signs and foreign)
-    )
+    strong = is_suspect(letter)
     scam = [say["signs"] if strong else say["weigh"] if checked.signs else say["none"]]
     scam += [f"- {signs[s]}" for s in checked.signs]
     scam += [f"- {say['lookalike'].format(host=scam_check._shown(h))}" for h in fake]
