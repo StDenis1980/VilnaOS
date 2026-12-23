@@ -584,6 +584,8 @@ class Conversation:
                 whole = bill is not None and bill.total and bill.due
                 added += "\n\n" + (starters.BILL_SHORT if whole else starters.BILL_AS_WRITTEN)
                 bill = bill if whole else None
+            elif material:
+                added += "\n\n" + starters.note_for(text)
         # A comparison of things in the world goes to the model with its own short system
         # prompt and no functions. A comparison of weather or news still needs them.
         general = bool(
@@ -633,11 +635,29 @@ class Conversation:
                         "content": request[0]["content"] + tools.prompt(),
                     }
 
+        if bill is not None:
+            # A pasted bill with a clear sum and date: the program's lines, and at most
+            # the model's words without figures. In Ukrainian the model is not asked:
+            # its explanation came out broken (#780, KLX 23.12.2026).
+            self._way("bill")
+            said = self.ui_lang or mail_flow.language(text)
+            words = ""
+            if said != "uk":
+                words = starters.without_figures("".join(self.router.stream(request, route)))
+            lines, check = bill_block.block([bill], said).strip().rsplit("\n", 1)
+            quoted = [f"«{line}»" for line in starters.late_fee(pasted)]
+            fixed = "\n".join([lines, *quoted, check])
+            told = f"{words}\n\n{fixed}" if words else fixed
+            yield told
+            self.history.append(pending)
+            self.history.append({"role": "assistant", "content": told})
+            return
+
         parts: list[str] = []
         search_results: object | None = None
         listed_sources: list[sources.Source] = []  # what news and search returned, numbered
         computed: list[calc_block.Computation] = []
-        bills: list[bill_block.Bill] = [bill] if bill else []
+        bills: list[bill_block.Bill] = []
         if tools and self.remember_refusals:
             # Earlier "no"s lapse or, when the person asks again, are lifted.
             self.refusals.begin(text, self.user_turn, ui_lang=self.ui_lang)
@@ -972,9 +992,7 @@ class Conversation:
             parts.append(told)
             yield told
         if bills:
-            # The request above a pasted bill is in the interface language; the bill may not be.
-            said = (self.ui_lang if material else None) or mail_flow.language(text)
-            told = bill_block.block(bills, said)
+            told = bill_block.block(bills, mail_flow.language(text))
             parts.append(told)
             yield told
         if general and not ran_any and "".join(parts).strip():

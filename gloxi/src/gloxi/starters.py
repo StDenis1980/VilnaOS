@@ -10,6 +10,7 @@ Gloxi's own (a reminder, an event, a mail search).
 
 from __future__ import annotations
 
+import re
 from gettext import gettext as _
 
 from gloxi.i18n import N_
@@ -41,6 +42,22 @@ BILL_SHORT = (
     "So give no amounts, dates or calculations: say in at most three short sentences "
     "only what this bill is for. Do not say that a late fee has already been charged."
 )
+# KLX, 22.12.2026: words dropped or swapped in a letter, a line before a translation.
+_NOTES = (
+    "Correct only spelling, grammar and punctuation: keep every word that is not a mistake. "
+    "Reply with the corrected letter only.",
+    "Reply with the translation only, with no line before or after it.",
+)
+
+# A sentence of a bill about paying late, in the languages of bill_block.
+_LATE = re.compile(
+    r"\bпен[яюіе]\b|штраф|late (?:payment )?fee|late payment|penalt|recargo|demora|odsetki"
+    r"|mahngebühr|verzug|pénalit|majoration|penalit|delspinig|recàrrec|recárrego|recargu"
+    r"|berandutza|juros|multa|úrok|penále",
+    re.IGNORECASE,
+)
+_SENTENCE_END = re.compile(r"(?<=[.!?…])\s+(?=[^\d\s])|\n+")
+_YEAR = re.compile(r"\b20\d\d\b")
 BILL_AS_WRITTEN = (
     "Copy every amount and date exactly as the bill writes it. Do not add, multiply or "
     "check them, and do not say that a late fee has already been charged."
@@ -59,6 +76,33 @@ def pasted_bill(text: str) -> str | None:
     request = _(_BILL[1])
     text = text.lstrip()
     return text.removeprefix(request).strip() if text.startswith(request) else None
+
+
+def note_for(text: str) -> str:
+    """What the model is also told under a pasted letter or document."""
+    text = text.lstrip()
+    for (_label, request), note in zip(MATERIAL_STARTERS, _NOTES, strict=False):
+        if text.startswith(_(request)):
+            return note
+    return ""
+
+
+def late_fee(bill: str) -> list[str]:
+    """The sentences of the bill about paying late, as written."""
+    return [s.strip() for s in _SENTENCE_END.split(bill) if _LATE.search(s)]
+
+
+def without_figures(answer: str) -> str:
+    """The model's words about a bill, less every sentence with a figure or on a late fee.
+
+    Sums and dates are the program's to show. A year alone stays ("for November 2026").
+    """
+    kept = [
+        s.strip()
+        for s in _SENTENCE_END.split(answer)
+        if not re.search(r"\d", _YEAR.sub("", s)) and not _LATE.search(s)
+    ]
+    return " ".join(s for s in kept if s)
 
 
 def material_requests() -> list[str]:

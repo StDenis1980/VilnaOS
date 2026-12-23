@@ -9,6 +9,7 @@ from gloxi.starters import (
     BILL_SHORT,
     carries_material,
     material_requests,
+    note_for,
     offered,
     with_material,
 )
@@ -55,10 +56,12 @@ def test_the_request_goes_above_what_is_typed_and_replaces_another_one():
 
 def test_the_sum_of_a_pasted_bill_comes_from_the_program():
     bill = "212 kWh at 4.32. Total due: 1095.84 EUR. Pay by 20.12.2026."
-    server = FakeLlamaServer("electricity")
+    server = FakeLlamaServer("For electricity in November 2026. You owe 1095.84 EUR.")
     conv = Conversation(make_router(server), "SYS", today=TODAY, ui_lang="en")
-    answer = ask(conv, f"{material_requests()[2]}\n{bill}")
-    assert answer.startswith("electricity")
+    answer = ask(conv, f"{material_requests()[2]}\n{bill} A late fee of 5 EUR applies.")
+    assert answer.startswith("For electricity in November 2026.\n")
+    assert "You owe" not in answer
+    assert "«A late fee of 5 EUR applies.»" in answer
     assert "1095.84 EUR" in answer and "20.12.2026" in answer
     sent = server.requests[0]["messages"][-1]["content"]
     assert BILL_SHORT in sent
@@ -73,3 +76,19 @@ def test_a_bill_without_a_clear_sum_is_quoted_not_calculated():
 
 def test_translation_is_not_offered_where_the_model_translates_badly():
     assert len(offered("uk")) < len(offered("en"))
+
+
+def test_a_ukrainian_bill_is_answered_by_the_program_alone(monkeypatch):
+    monkeypatch.setenv("LANGUAGE", "en")  # the request's words; the answer follows ui_lang
+    server = FakeLlamaServer("Надо виплатити")
+    conv = Conversation(make_router(server), "SYS", today=TODAY, ui_lang="uk")
+    bill = "Разом до сплати: 1095,84 грн. Сплатити до 20.12.2026. Далі нараховується пеня."
+    answer = ask(conv, f"{material_requests()[2]}\n{bill}")
+    assert server.requests == []
+    assert "1095,84" in answer and "20.12.2026" in answer and "пеня" in answer
+
+
+def test_a_letter_and_a_document_tell_the_model_to_add_nothing():
+    fix, translate, _bill = material_requests()
+    assert note_for(f"{fix}\nx") != note_for(f"{translate}\nx")
+    assert note_for("Remind me to call.") == ""
