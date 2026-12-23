@@ -46,7 +46,9 @@ RESULT_KEYS = ("title", "url", "snippet", "engine")
 NO_DATA = _("No search data.")
 NOT_CONFIGURED = _("Web search is not configured.")
 
-_LANG = re.compile(r"^[A-Za-z]{1,8}([@_-][A-Za-z0-9]{1,16}){0,3}$")
+# A language and at most a region, script or Valencian: the tag goes into the URL
+# unchecked by the query guard, so it must not be able to carry other text.
+_LANG = re.compile(r"^[a-z]{2,3}(?:[_-](?:[A-Z]{2}|[A-Z][a-z]{3}|valencia)|@valencia)?$")
 
 
 class WebSearchError(Exception):

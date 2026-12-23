@@ -12,9 +12,9 @@ and never leave this computer in the clear. Names and addresses stay in
 the outgoing text only after the person has been shown exactly what will
 be sent and has answered yes.
 
-The privacy gateway is used when it is available (labelled fields, IDs,
-checksums). Free-text names and street addresses, which the gateway does
-not look for, are found here.
+The privacy gateway finds labelled fields, IDs, cards, secrets and
+checksummed numbers; without it nothing is sent. Free-text names and street
+addresses, which the gateway does not look for, are found here.
 
 This module does not talk to the network. Callers decide whether to send.
 People-facing strings are English gettext keys; catalogues are not updated
@@ -39,6 +39,7 @@ EMPTY = "empty"
 REFUSED = "refused"
 
 # English gettext keys (shown to the person). The source string is the key.
+NO_GATEWAY_TEXT = "The search was not sent: the check for personal data is not available."
 TOO_LONG_TEXT = "The search query is too long. Use at most 200 characters."
 EMPTY_TEXT = "The search query is empty."
 REFUSED_TEXT = "The search was not sent."
@@ -153,6 +154,12 @@ _EMAIL_RE = re.compile(
 _LONG_NUMBER_RE = re.compile(r"(?<![\d+.])\d{6,18}(?!\d)")
 # International or grouped phone. Groups are 1-4 digits so a following
 # account number (6+ digits in one group) is not swallowed.
+# An IBAN, also one cut short or with a wrong check digit: the gateway takes only
+# valid ones.
+_IBAN_RE = re.compile(
+    r"(?<![A-Za-z0-9])[A-Za-z]{2}\d{2}(?:(?: ?\d{4}){2,7}(?: ?\d{1,3})?|[A-Za-z0-9]{11,30})"
+    r"(?![A-Za-z0-9])"
+)
 _PHONE_RE = re.compile(
     r"(?<![\w\d])(?:\+|00)[ \t-]*(?:\(?\d{1,4}\)?[ \t.-]*){2,5}\d{2,4}(?!\d)"
     r"|(?<![\w\d])\(\d{3}\)[ \t-]?\d{3}[ \t-]?\d{4}(?!\d)"
@@ -786,7 +793,10 @@ def inspect(query: str, *, confirmed: bool = False) -> Decision:
         return Decision(EMPTY, "", "", (), EMPTY_TEXT, ())
     if len(text) > MAX_QUERY:
         return Decision(TOO_LONG, "", text, (), TOO_LONG_TEXT, ())
-    findings = tuple(_merge(_find(text)))
+    try:
+        findings = tuple(_merge(_find(text)))
+    except GatewayUnavailable:
+        return Decision(REFUSED, "", text, (), NO_GATEWAY_TEXT, ())
     outgoing = _mask(text, findings)
     if len(outgoing) > MAX_QUERY:
         return Decision(TOO_LONG, "", text, findings, TOO_LONG_TEXT, _kinds_of(findings))
@@ -861,17 +871,41 @@ def _clean(text: str) -> str:
     return re.sub(r" {2,}", " ", "".join(out)).strip()
 
 
+class GatewayUnavailable(Exception):
+    """The privacy gateway cannot be imported or did not answer."""
+
+
 def _find(text: str) -> list[Span]:
-    found: list[Span] = []
-    found.extend(_addresses(text))
+    # Identifiers first: a looser rule must not take a part of one and leave
+    # the rest in the clear.
+    # The gateway's labelled names and addresses are shown, not masked: they come last.
+    gateway = _gateway_spans(text, [])
+    # Whole valid IBANs, then anything shaped like one (before "phone" takes its
+    # digits), then the other identifiers.
+    found = [s for s in gateway if s.kind == "iban"]
+    found.extend(_ibans(text, [(s.start, s.end) for s in found]))
+    for span in gateway:
+        if span.mask and not _overlaps(span.start, span.end, [(s.start, s.end) for s in found]):
+            found.append(span)
+    taken = [(s.start, s.end) for s in found]
+    found.extend(s for s in _addresses(text) if not _overlaps(s.start, s.end, taken))
     taken = [(s.start, s.end) for s in found]
     found.extend(_names(text, taken))
     taken = [(s.start, s.end) for s in found]
     found.extend(_emails(text, taken))
     found.extend(_phones(text, taken))
     found.extend(_long_numbers(text, taken))
-    found.extend(_gateway_spans(text, taken))
+    taken = [(s.start, s.end) for s in found]
+    found.extend(s for s in gateway if not s.mask and not _overlaps(s.start, s.end, taken))
     return found
+
+
+def _ibans(text: str, taken: list[tuple[int, int]]) -> list[Span]:
+    return [
+        Span("iban", m.start(), m.end(), m.group(0), mask=True)
+        for m in _IBAN_RE.finditer(text)
+        if not _overlaps(m.start(), m.end(), taken)
+    ]
 
 
 def _overlaps(start: int, end: int, taken: list[tuple[int, int]]) -> bool:
@@ -1060,12 +1094,12 @@ def _long_numbers(text: str, taken: list[tuple[int, int]]) -> list[Span]:
 def _gateway_spans(text: str, taken: list[tuple[int, int]]) -> list[Span]:
     detect = _gateway_detect()
     if detect is None:
-        return []
+        raise GatewayUnavailable
     out: list[Span] = []
     try:
         findings = detect(text)
-    except Exception:
-        return []
+    except Exception as exc:
+        raise GatewayUnavailable from exc
     for item in findings:
         kind = _GATEWAY_KIND.get(getattr(item, "kind", None) and str(item.kind), "")
         if not kind:

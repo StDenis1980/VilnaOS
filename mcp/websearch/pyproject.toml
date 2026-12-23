@@ -6,7 +6,9 @@ description = "MCP server for web search (SearXNG JSON API) for Vilna OS"
 readme = "README.md"
 license = "Apache-2.0"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = [
+    "vilna-privacy-gateway",
+]
 
 [project.scripts]
 vilna-mcp-websearch = "vilna_mcp_websearch.server:main"
@@ -16,6 +18,9 @@ dev = [
     "pytest>=8",
     "ruff>=0.6",
 ]
+
+[tool.uv.sources]
+vilna-privacy-gateway = { path = "../../privacy-gateway", editable = true }
 
 [build-system]
 requires = ["hatchling>=1.26"]

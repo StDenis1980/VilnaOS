@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.11"
 
 [[package]]
@@ -92,12 +92,29 @@ wheels = [
 name = "vilna-mcp-websearch"
 version = "0.1.0.dev0"
 source = { editable = "." }
+dependencies = [
+    { name = "vilna-privacy-gateway" },
+]
 
 [package.dev-dependencies]
 dev = [
     { name = "pytest" },
     { name = "ruff" },
 ]
+
+[package.metadata]
+requires-dist = [{ name = "vilna-privacy-gateway", editable = "../../privacy-gateway" }]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "pytest", specifier = ">=8" },
+    { name = "ruff", specifier = ">=0.6" },
+]
+
+[[package]]
+name = "vilna-privacy-gateway"
+version = "0.1.0.dev0"
+source = { editable = "../../privacy-gateway" }
 
 [package.metadata]
 
