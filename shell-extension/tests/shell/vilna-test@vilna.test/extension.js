@@ -1045,6 +1045,8 @@ async function widgets() {
     const small = height();
     if (GLib.getenv('VILNA_TEST_SHOTS'))
         await shot('weather-card-small');
+    check('widgets: «Expand» is at the bottom of the small card, clear of the sun',
+        expand().get_transformed_position()[1] > widget('vilnaWeatherWidget').get_transformed_position()[1] + 80, true);
     expand().emit('clicked', 1);
     check('widgets: «Expand» shows the values and the button to the forecast',
         await waitFor(() => widget('vilnaWeatherTurn').visible && height() > small, 2000) &&

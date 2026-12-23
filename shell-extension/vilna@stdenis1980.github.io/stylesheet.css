@@ -798,8 +798,8 @@
 .vilna-sky-ink-dark .vilna-weather-turn { background-color: rgba(255, 255, 255, 0.72); color: #13213a; }
 .vilna-sky-ink-light .vilna-weather-turn { background-color: rgba(14, 26, 46, 0.55); color: #f2e8d5; }
 .vilna-weather-turn:focus { border-color: #3584e4; }
-/* «Expand» and «Collapse» in the title row: smaller. */
-.vilna-weather-turn.vilna-weather-expand { min-width: 0; min-height: 22px; padding: 0 10px; font-size: 11px; }
+/* «Expand» and «Collapse», beside the licence line: smaller. */
+.vilna-weather-turn.vilna-weather-expand { min-width: 0; min-height: 26px; padding: 0 10px; font-size: 11px; }
 
 /* The weather card in Gloxi's side panel: the same sides over the same sky. */
 .vilna-gloxi-weather { padding: 12px 14px; border-radius: 20px; spacing: 6px; }

@@ -199,26 +199,15 @@ export class Widgets {
         this._weatherCard.add_child(this._sky.actor);
         this._weatherContent = card(null, null);
         this._weatherCard.add_child(this._weatherContent);
-        // The title, and the button that opens and closes the card.
-        const header = new St.BoxLayout({x_expand: true, style_class: 'vilna-weather-value-row'});
         this._weatherTitle = label(t.weather.toUpperCase(), 'vilna-widget-title');
-        this._weatherTitle.x_expand = true;
-        this._weatherTitle.y_align = Clutter.ActorAlign.CENTER;
-        this._expandButton = turnButton('', () => {
-            this._weatherTurned = false;
-            this._settings.set_boolean('widgets-weather-expanded', !this._settings.get_boolean('widgets-weather-expanded'));
-        });
-        this._expandButton.name = 'vilnaWeatherExpand';
-        this._expandButton.add_style_class_name('vilna-weather-expand');
-        this._expandButton.visible = false;
-        header.add_child(this._weatherTitle);
-        header.add_child(this._expandButton);
-        this._weatherContent.add_child(header);
+        this._weatherContent.add_child(this._weatherTitle);
         const row = new St.BoxLayout({x_expand: true});
         const temps = verticalBox({x_expand: true});
         this._temp = label('—', 'vilna-widget-temp');
         this._weatherLine = label(t.noWeather, 'vilna-widget-line');
         temps.add_child(this._temp);
+        this._weatherLine.clutter_text.line_wrap = true;
+        this._weatherLine.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
         temps.add_child(this._weatherLine);
         this._weatherIcon = new St.Icon({icon_name: 'weather-overcast-symbolic', style_class: 'vilna-widget-weather-icon',
             y_align: Clutter.ActorAlign.CENTER});
@@ -250,12 +239,22 @@ export class Widgets {
         }));
         this._turnButton.name = 'vilnaWeatherTurn';
         this._turnButton.visible = false;
+        // Opens and closes the card; at the bottom, clear of the sun.
+        this._expandButton = turnButton('', () => {
+            this._weatherTurned = false;
+            this._settings.set_boolean('widgets-weather-expanded', !this._settings.get_boolean('widgets-weather-expanded'));
+        });
+        this._expandButton.name = 'vilnaWeatherExpand';
+        this._expandButton.add_style_class_name('vilna-weather-expand');
+        this._expandButton.visible = false;
         // The licence line is long: it wraps rather than being cut.
         const credit = this._credit.get_child().clutter_text;
         credit.line_wrap = true;
         credit.ellipsize = Pango.EllipsizeMode.NONE;
         const footer = new St.BoxLayout({x_expand: true, style_class: 'vilna-weather-value-row'});
+        this._weatherFooter = footer;
         footer.add_child(this._credit);
+        footer.add_child(this._expandButton);
         footer.add_child(this._turnButton);
         this._weatherContent.add_child(footer);
         // Warnings below the forecast (weatherAlerts.js).
@@ -949,6 +948,18 @@ export class Widgets {
         }
         this._weatherFront.visible = !back;
         this._weatherDays.visible = back;
+        // Two buttons leave the licence line too narrow: it takes its own row.
+        const creditRow = open ? this._weatherContent : this._weatherFooter;
+        if (this._credit.get_parent() !== creditRow) {
+            this._credit.get_parent().remove_child(this._credit);
+            if (open)
+                creditRow.insert_child_below(this._credit, this._weatherFooter);
+            else
+                creditRow.insert_child_at_index(this._credit, 0);
+        }
+        // With the line gone from their row, the buttons stay at the right.
+        this._expandButton.x_expand = open;
+        this._expandButton.x_align = open ? Clutter.ActorAlign.END : Clutter.ActorAlign.FILL;
         this._expandButton.label = open ? card.collapse : card.expand;
         this._turnButton.label = back ? `‹ ${card.back}` : `${card.forecast} ›`;
         this._weatherTitle.text = (back ? card.nextDays : this._text.weather).toUpperCase();
