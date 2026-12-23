@@ -273,6 +273,8 @@ def test_other_questions_are_not_about_the_letter(text):
         "¿Cuánto tengo que pagar?",
         "Do kiedy mam zapłacić?",
         "When do I have to pay?",
+        "When is the deadline?",
+        "До якого числа?",
     ],
 )
 def test_questions_about_the_letter(text):

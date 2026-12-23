@@ -232,7 +232,9 @@ _ABOUT = re.compile(
             r"\bco (mam )?(teraz )?(z tym )?(z)?robić(?: teraz| z tym| z pismem)?[?.!]*$",
             r"\bhow much\b.{0,30}\bpay\b",
             r"\bwhen\b.{0,30}\b(pay|reply|answer|appeal)\b",
-            r"\bwhat('s| is) the (deadline|amount)\b",
+            r"\b(what|when)('s| is) the (deadline|amount)\b",
+            r"^\W*до (якого|коли)( числа| дня)?[?.!]*$",
+            r"^\W*(hasta cuando|do kiedy|by when)[?.!]*$",
             r"\bwhat (should|do) i (have to |need to )?do"
             r"(?: now| with (it|this|the letter))?[?.!]*$",
         )
