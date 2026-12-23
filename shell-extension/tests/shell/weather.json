@@ -1,2 +1,21 @@
-{"current": {"temperature_2m": 17.6, "weather_code": 0, "is_day": 1},
- "daily": {"temperature_2m_max": [21.2], "temperature_2m_min": [10.6]}}
+{
+ "current": {
+  "temperature_2m": 17.6,
+  "weather_code": 0,
+  "is_day": 1
+ },
+ "daily": {
+  "temperature_2m_max": [
+   21.2,
+   18.7
+  ],
+  "temperature_2m_min": [
+   10.6,
+   9.1
+  ],
+  "weather_code": [
+   0,
+   61
+  ]
+ }
+}
