@@ -21,6 +21,7 @@ from gloxi import (  # noqa: E402
     ai_notice,
     crash,
     endpoint,
+    freelance,
     lang_hint,
     where,
 )
@@ -61,6 +62,7 @@ from gloxi.sandro_local import (  # noqa: E402
     start_if_needed,
 )
 from gloxi.service import service_socket  # noqa: E402
+from gloxi.starters import with_material  # noqa: E402
 from gloxi.tidy_flow import KEPT_ACCESS_NOTE  # noqa: E402
 from gloxi.tools import file_tools, unexport_command  # noqa: E402
 from gloxi.usage_log import UsageLog  # noqa: E402
@@ -119,10 +121,18 @@ def _on_main_loop(job) -> None:
 
 
 def _idle(func):
-    """Run a view callback on the GTK main loop, whatever thread calls it."""
+    """Run a view callback on the GTK main loop, whatever thread calls it.
+
+    At once when it is called there already: ``start_answer`` is not deferred,
+    so a deferred piece would land in a later answer's bubble (the kept
+    conversation shown again was a column of «…»).
+    """
 
     def wrapper(self, *args):
-        GLib.idle_add(lambda: func(self, *args) and False)
+        if threading.current_thread() is threading.main_thread():
+            func(self, *args)
+        else:
+            GLib.idle_add(lambda: func(self, *args) and False)
 
     return wrapper
 
@@ -153,6 +163,8 @@ class ChatWindow(Adw.ApplicationWindow):
             self.controller = ChatController(conversation, self, intro=intro, vpn=vpn)
         self._answer_label: Gtk.Label | None = None
         self._caption_label: Gtk.Label | None = None
+        self._asked = False  # a message was sent from this window, answer to come
+        self.replaying = False  # the kept conversation is being shown again
         # The side panel (stage A): its size and look, and the Shell that
         # keeps it at the right edge, when the Vilna extension runs.
         self.shell = shell
@@ -391,16 +403,20 @@ class ChatWindow(Adw.ApplicationWindow):
         box.append(notice)
         starts = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, max_children_per_line=3)
         starts.set_halign(Gtk.Align.CENTER)
-        for text in starter_prompts():
-            chip = Gtk.Button(label=text)
+        for label, request in starter_prompts():
+            chip = Gtk.Button(label=label)
             chip.add_css_class("pill")
             chip.add_css_class("vilna-starter")
-            chip.connect("clicked", lambda _b, t=text: self._start_with(t))
+            chip.connect("clicked", lambda _b, t=label, r=request: self._start_with(t, r))
             starts.append(chip)
         box.append(starts)
         return box
 
-    def _start_with(self, text: str) -> None:
+    def _start_with(self, text: str, request: str | None = None) -> None:
+        if request is not None:
+            # The person pastes their text under the request and sends it.
+            self._suggest(with_material(request, self.entry.get_text()))
+            return
         self.entry.set_text(text)
         self._on_send()
 
@@ -752,6 +768,7 @@ class ChatWindow(Adw.ApplicationWindow):
     # -- user actions -------------------------------------------------------
 
     def _on_send(self, *_args) -> None:
+        self._asked = True
         if self.controller.submit(self.entry.get_text()):
             self.entry.set_text("")
 
@@ -1317,7 +1334,24 @@ class ChatWindow(Adw.ApplicationWindow):
             self.voice.speak(self._answer_text)
         if self._answer_label is not None and self._answer_text:
             self.chime.answered(self.is_active())
+            self._announce_answer(self._answer_text)
         self._answer_label = None
+
+    def _announce_answer(self, text: str) -> None:
+        """Say the finished answer to the screen reader, once and whole.
+
+        A GTK label that grows says nothing to Orca. As in the side panel:
+        only an answer the person is waiting for (the window has the focus or
+        sent the message). Not while Gloxi reads it aloud: two voices at once.
+        The window says it, not the bubble: GTK (4.14 and 4.24 alike) drops
+        the announcement of a widget no screen reader has looked at yet.
+        """
+        wanted = self._asked or self.is_active()
+        self._asked = False
+        if self.replaying or not wanted or (self.voice is not None and self.voice.speaking):
+            return
+        if hasattr(self, "announce"):  # GTK 4.14+
+            self.announce(f"Gloxi: {text}", Gtk.AccessibleAnnouncementPriority.MEDIUM)
 
     @_idle
     def show_error(self, text: str) -> None:
@@ -1596,8 +1630,13 @@ class GloxiApp(Adw.Application):
             remember_refusals=settings.chat_remember_refusals,
             morning_digest=settings.tools_morning_digest,
             why_flow=settings.tools_why_flow,
+            scam_check=settings.tools_scam_check,
             memory=memory_store.from_settings(settings),
             recipes=settings.tools_recipes,
+            freelance_recipes=settings.tools_freelance,
+            translator=freelance.madlad_translator(settings.translate_engine)
+            if settings.tools_freelance
+            else None,
             action_log=settings.tools_action_log,
             usage_log=UsageLog() if settings.tools_usage_log else None,
             say_denial=True,

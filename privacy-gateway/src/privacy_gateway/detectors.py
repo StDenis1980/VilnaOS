@@ -141,12 +141,17 @@ def _labelled(labels: str) -> re.Pattern[str]:
 NAME_LABEL_RE = _labelled(
     r"ПІБ|П\.І\.Б\.|ім.?я(?:[ \t]+(?:та|і)[ \t]+прізвище)?|прізвище|по[ \t]+батькові"
     r"|full[ \t]*name|first[ \t]*name|last[ \t]*name|surname|name"
+    r"|nombre(?:[ \t]+completo)?|apellidos?|imię(?:[ \t]+i[ \t]+nazwisko)?|nazwisko"
+    r"|vorname|nachname|nom(?:[ \t]+et[ \t]+prénom)?|prénom|nome|cognome|nume|prenume"
+    r"|jméno(?:[ \t]+a[ \t]+příjmení)?|příjmení|vardas(?:[ \t]+ir[ \t]+pavardė)?|pavardė"
 )
 BIRTH_LABEL_RE = _labelled(
     r"дата[ \t]+народження|народи(?:вся|лася)|date[ \t]+of[ \t]+birth|d\.?o\.?b\.?|birthday|born"
 )
 ADDRESS_LABEL_RE = _labelled(
     r"адреса(?:[ \t]+проживання|[ \t]+реєстрації)?|address|home[ \t]+address|місце[ \t]+проживання"
+    r"|direcci[oó]n|domicilio|adres(?:[ \t]+zamieszkania)?|adresse|anschrift"
+    r"|indirizzo|adres[ăa]|adresa|adresas|adre[çc]a|morada"
 )
 PASSPORT_LABEL_RE = _labelled(r"паспорт|passport(?:[ \t]+(?:no\.?|number))?|ID[ \t]+card|ID-картка")
 SECRET_LABEL_RE = _labelled(r"пароль|password|passwd|pin|PIN-код|api[ _-]?key|token|secret")
@@ -193,6 +198,13 @@ def looks_like_password(token: str, *, pin: bool = False) -> bool:
     if not 6 <= len(token) <= 64 or not any(c.isalpha() for c in token):
         return False
     return any(c.isdigit() or c in _PASSWORD_SYMBOLS for c in token)
+
+
+# The account name in a home folder path: /home/<name>, /Users/<name>, C:\Users\<name>.
+HOME_PATH_RE = re.compile(
+    r"(?:(?<![\w.])/(?:home|Users)/|(?<!\w)[A-Za-z]:\\{1,2}Users\\{1,2})"
+    r"(?!(?:Public|Shared|Default|user|username)\b)(?P<value>[^\s/\\<>\"'|:*?$%{}]{1,64})"
+)
 
 
 def _passwords_in_text(text: str) -> Iterator[Span]:
@@ -572,7 +584,7 @@ def _ibans(text: str) -> Iterator[Span]:
             continue
         # A short word after the IBAN ("... 2874 PLN", "... OK", "...001def") is
         # taken as its last group; try without its last characters.
-        for cut in range(len(raw) - 1, max(14, len(raw) - 5), -1):
+        for cut in range(len(raw) - 1, max(14, len(raw) - 10), -1):
             if raw[cut - 1] not in " -" and iban_ok(raw[:cut]):
                 yield m.start(), m.start() + cut
                 break
@@ -603,6 +615,7 @@ RULES: tuple[Rule, ...] = (
     Rule(Kind.PASSPORT, _value_spans(PASSPORT_LABEL_RE)),
     Rule(Kind.EMAIL, _spans(EMAIL_RE)),
     Rule(Kind.PROFILE, _spans(PROFILE_RE)),
+    Rule(Kind.PROFILE, _value_spans(HOME_PATH_RE)),
     Rule(Kind.IBAN, _ibans),
     Rule(Kind.CARD, _cards),
     Rule(Kind.TAX_ID, _tax_ids),
@@ -740,7 +753,10 @@ def _tied(text: str, found: list[Finding], known: frozenset[str]) -> list[Findin
 
 # Characters that show nothing, often left by copying from a page or put in to
 # split a value: they are read as absent.
-_INVISIBLE = frozenset("\u200b\u200c\u200d\u2060\u2061\u2062\u2063\u2064\ufeff\u00ad\u180e")
+_INVISIBLE = frozenset(
+    "\u200b\u200c\u200d\u2060\u2061\u2062\u2063\u2064\ufeff\u00ad\u180e"
+    "\u061c\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069"
+)
 # Spaces that are not U+0020 (from PDFs and sites) are read as one.
 _SPACES = frozenset("\u00a0\u2007\u202f")
 

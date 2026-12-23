@@ -24,6 +24,7 @@ the message must be a known one, so that "working days until ..." still goes to 
 from __future__ import annotations
 
 import re
+import unicodedata
 from datetime import date
 
 from gloxi.calc_words import ASK, MAX_WORDS, _digits_for_words, _fold, _numbers, _stems
@@ -36,13 +37,30 @@ _TOKEN = re.compile(r"[^\W\d_]+")
 
 WEEK = _stems(
     "тижня", "week", "semana", "tygodnia", "woche", "semaine", "settimana", "săptămânii",
-    "týdnu", "savaitės",
+    "týdnu", "savaitės", "setmana",
 )  # fmt: skip
 BETWEEN = frozenset(
     _stems("між", "between", "entre", "między", "zwischen", "tra", "între", "mezi", "tarp")
 )
-DAYS = _stems("дн", "day", "día", "dni", "tage", "jour", "giorni", "zile", "dní", "dien")
-AFTER = frozenset(_stems("після", "after", "después", "po", "nach", "après", "dopo", "după"))
+DAYS = _stems(
+    "дн",
+    "день",
+    "day",
+    "día",
+    "dni",
+    "dzień",
+    "tage",
+    "jour",
+    "giorni",
+    "zile",
+    "dní",
+    "dien",
+    "dies",
+    "dia",
+)
+AFTER = frozenset(
+    _stems("після", "after", "después", "després", "po", "nach", "après", "dopo", "după")
+)
 BEFORE = frozenset(
     _stems(
         "до",
@@ -56,12 +74,13 @@ BEFORE = frozenset(
         "înainte",
         "před",
         "prieš",
+        "abans",
     )
 )
 
 DAYS_WORD = {
     "uk": "дн.", "en": "days", "es": "días", "pl": "dni", "de": "Tage", "fr": "jours",
-    "it": "giorni", "ro": "zile", "cs": "dní", "lt": "d.",
+    "it": "giorni", "ro": "zile", "cs": "dní", "lt": "d.", "ca": "dies",
 }  # fmt: skip
 WEEKDAYS = {
     "en": "Monday Tuesday Wednesday Thursday Friday Saturday Sunday",
@@ -77,6 +96,7 @@ WEEKDAYS = {
         "pirmadienis antradienis trečiadienis ketvirtadienis penktadienis šeštadienis"
         " sekmadienis"
     ),
+    "ca": "dilluns dimarts dimecres dijous divendres dissabte diumenge",
 }  # fmt: skip
 _ENGLISH_DAYS = WEEKDAYS["en"].split()
 
@@ -110,7 +130,8 @@ MONTHS = {_fold(w): i for names in _MONTH_NAMES for i, w in enumerate(names.spli
 _HOLIDAYS = {
     (1, 1): (
         "нового року", "new year", "new year's", "new years", "new year's day", "año nuevo",
-        "nowego roku", "neujahr", "nouvel an", "nouvel année", "nouvelle année", "capodanno",
+        "nowego roku", "cap d'any", "any nou", "neujahr", "nouvel an", "nouvel année",
+        "nouvelle année", "capodanno",
         "anno nuovo", "anul nou", "nového roku", "naujųjų metų", "naujų metų",
     ),
     (12, 25): (
@@ -137,10 +158,14 @@ def _words(text: str) -> frozenset[str]:
 
 # Each of the three must be in a "days until" question ...
 HOW_MANY = _words(
-    "скільки how cuántos cuanto cuánto ile wie combien quanti quanto câte cât kolik kiek"
+    "скільки quants how cuántos cuanto cuánto ile wie combien quanti quanto câte cât kolik kiek"
 )
-DAY_WORDS = _words("дні днів дня день day days día días dni tage tag jours giorni zile dní dienų")
-UNTIL = _words("до until till to para hasta do bis jusqu jusqu'au avant al alla a până iki ligi")
+DAY_WORDS = _words(
+    "дні днів дня день day days día días dies dni tage tag jours giorni zile dní dienų"
+)
+UNTIL = _words(
+    "до until till to fins para hasta do bis jusqu jusqu'au avant al alla a până iki ligi"
+)
 # ... and every other word must be one of these.
 FILLER = (
     UNTIL
@@ -155,6 +180,7 @@ FILLER = (
         " calcula dime faltan quedan falta queda por favor el la de del hoy y"
         " oblicz policz zostało pozostało mi jeszcze proszę"
         " viele sind es noch berechne mir bitte zum zur heute und"
+        " falten falta des del fins a al el"
         " reste t il de l au le jusque calcule moi s'il vous plaît encore aujourd hui"
         " mancano manca calcola dimmi per favore fino all oggi il"
         " mai sunt rămas au rămase calculează te rog până la azi"
@@ -162,6 +188,8 @@ FILLER = (
         " liko apskaičiuok man prašau dar šiandien d"
     )
 )
+# "From" before the first of two dates.
+FROM_WORDS = _words("від з from desde od von de des depuis da dal nuo")
 # One letter typed after the question mark ("?ґ", KLX 22.12.2026).
 _SLIP = re.compile(r"(?<=[?.!])\s*[^\W\d_]\s*$")
 
@@ -225,11 +253,29 @@ def _next(today: date, month: int, day: int) -> date | None:
     return None
 
 
+def _asks_until(rest: str, dates: list[str]) -> bool:
+    """True for "how many days from <date> until <later date>?" and nothing more.
+
+    Every word must be a known one, so that "working days until" still goes to the model.
+    """
+    if dates[0] > dates[1]:
+        return False
+    for pattern, _ in HOLIDAYS:  # "until New Year (2027-01-01)"
+        rest = pattern.sub(" ", rest)
+    said = set(_TOKEN.findall(rest))
+    if not (said & HOW_MANY and said & DAY_WORDS and said & UNTIL):
+        return False
+    return not said - FILLER - FROM_WORDS
+
+
 def answer(message: str, lang: str = "en") -> str | None:
     """The fixed answer for a plain date question, or None (the model then answers)."""
     from gloxi.calc_block import LABEL
 
     if not message or len(message) > 200:
+        return None
+    # Invisible and direction-control characters can make a date read as another one.
+    if any(unicodedata.category(c) == "Cf" for c in message):
         return None
     text = _digits_for_words(_fold(message))
     if text is None or "\n" in text or len(text.split()) > MAX_WORDS + 6:
@@ -260,7 +306,7 @@ def answer(message: str, lang: str = "en") -> str | None:
         names = WEEKDAYS.get(lang, WEEKDAYS["en"]).split()
         shown = names[_ENGLISH_DAYS.index(weekday)]
         return f"{label}: {dates[0]} = {shown}"
-    if len(dates) == 2 and not nums and BETWEEN & set(tokens):
+    if len(dates) == 2 and not nums and (BETWEEN & set(tokens) or _asks_until(rest, dates)):
         first, second = sorted(dates)
         days = date_math(first, "diff", other=second)["days"]
         return f"{label}: {first} → {second} = {days} {days_word}"
@@ -269,7 +315,10 @@ def answer(message: str, lang: str = "en") -> str | None:
         if any(t.startswith(DAYS) for t in tokens) and bool(after) != bool(before):
             count = int(nums[0][0])
             op = "add" if after else "subtract"
-            result = date_math(dates[0], op, days=count)["date"]
+            try:
+                result = date_math(dates[0], op, days=count)["date"]
+            except DateError:
+                return None
             sign = "+" if after else "-"
             return f"{label}: {dates[0]} {sign} {count} {days_word} = {result}"
     return None

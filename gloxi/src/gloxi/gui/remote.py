@@ -140,6 +140,8 @@ class RemoteController:
         if not isinstance(history, list):
             return
         view = self.view
+        # Old answers are not news for a screen reader.
+        self.dispatch(lambda: setattr(view, "replaying", True))
         if any(isinstance(item, dict) for item in history):
             # The conversation began before this window: it starts again with
             # Gloxi saying it is an AI, as every conversation does (ADR 0033).
@@ -166,6 +168,7 @@ class RemoteController:
                     view.finish_answer()
 
                 self.dispatch(answer)
+        self.dispatch(lambda: setattr(view, "replaying", False))
 
     def close(self) -> None:
         self._closed = True

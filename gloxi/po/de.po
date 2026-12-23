@@ -715,6 +715,11 @@ msgstr "[apps] fim_url muss ein Server auf diesem Computer sein"
 
 #: src/gloxi/config.py
 #, python-brace-format
+msgid "[apps] fim_url {problem}"
+msgstr "[apps] fim_url {problem}"
+
+#: src/gloxi/config.py
+#, python-brace-format
 msgid "[apps] port must be a number from 1024 to 65535, got {value}"
 msgstr "[apps] port muss eine Zahl von 1024 bis 65535 sein, nicht {value}"
 
@@ -741,7 +746,7 @@ msgstr "{path} kann nicht gelesen werden: {reason}"
 msgid "cloud_allowed is on, but no [cloud] url is configured"
 msgstr "cloud_allowed ist eingeschaltet, aber in [cloud] ist keine url eingetragen"
 
-#: src/gloxi/config.py
+#: src/gloxi/config.py src/gloxi/config_edit.py
 #, python-brace-format
 msgid "expected true or false, got {value}"
 msgstr "true oder false erwartet, erhalten: {value}"
@@ -818,6 +823,11 @@ msgstr "{path}: [{name}] muss eine Tabelle sein"
 
 #: src/gloxi/config_edit.py
 #, python-brace-format
+msgid "cannot change {path}: not a regular file"
+msgstr "{path} kann nicht geändert werden: keine reguläre Datei"
+
+#: src/gloxi/config_edit.py
+#, python-brace-format
 msgid "cannot change {path}: {reason}"
 msgstr "{path} kann nicht geändert werden: {reason}"
 
@@ -825,6 +835,16 @@ msgstr "{path} kann nicht geändert werden: {reason}"
 #, python-brace-format
 msgid "cannot write {path}: {reason}"
 msgstr "{path} kann nicht geschrieben werden: {reason}"
+
+#: src/gloxi/config_edit.py
+#, python-brace-format
+msgid "invalid config key name: {key}"
+msgstr "ungültiger Name eines Konfigurationsschlüssels: {key}"
+
+#: src/gloxi/config_edit.py
+#, python-brace-format
+msgid "invalid config table name: {table}"
+msgstr "ungültiger Name einer Konfigurationstabelle: {table}"
 
 #: src/gloxi/dropping.py
 #, python-brace-format
@@ -1719,6 +1739,54 @@ msgstr "Sie haben dieses Programm in den Einstellungen von Gloxi eingeschaltet"
 #: src/gloxi/router.py
 msgid "Note: the cloud model changed some masked values, so they could not be put back. Check the answer before you use it."
 msgstr "Hinweis: Das Cloud-Modell hat einige maskierte Werte verändert, daher konnten sie nicht zurückgesetzt werden. Prüfen Sie die Antwort, bevor Sie sie verwenden."
+
+#: src/gloxi/sources.py
+msgid "I am not allowed to use the internet for this, so I did not search."
+msgstr "Ich darf dafür das Internet nicht nutzen, daher habe ich nicht gesucht."
+
+#: src/gloxi/sources.py
+msgid "I could not search: the source did not answer."
+msgstr "Ich konnte nicht suchen: Die Quelle hat nicht geantwortet."
+
+#: src/gloxi/sources.py
+msgid "I searched and found nothing about this."
+msgstr "Ich habe gesucht und nichts dazu gefunden."
+
+#: src/gloxi/sources.py
+msgid "Sources:"
+msgstr "Quellen:"
+
+#: src/gloxi/sources.py
+msgid "There is no network connection, so I could not search."
+msgstr "Es gibt keine Netzwerkverbindung, daher konnte ich nicht suchen."
+
+#: src/gloxi/sources.py
+msgid "date unknown"
+msgstr "Datum unbekannt"
+
+#: src/gloxi/starters.py
+msgid "Explain this bill"
+msgstr "Rechnung erklären"
+
+#: src/gloxi/starters.py
+msgid "Explain this bill in simple words: what it is for, how much to pay and by when. Here is its text:"
+msgstr "Erkläre mir diese Rechnung in einfachen Worten: wofür sie ist, wie viel bis wann zu zahlen ist. Hier ist ihr Text:"
+
+#: src/gloxi/starters.py
+msgid "Fix my letter"
+msgstr "Meinen Brief korrigieren"
+
+#: src/gloxi/starters.py
+msgid "Fix the mistakes in my letter. Here is its text:"
+msgstr "Korrigiere die Fehler in meinem Brief. Hier ist sein Text:"
+
+#: src/gloxi/starters.py
+msgid "Translate a document"
+msgstr "Dokument übersetzen"
+
+#: src/gloxi/starters.py
+msgid "Translate this document into English. Here is its text:"
+msgstr "Übersetze dieses Dokument ins Deutsche. Hier ist sein Text:"
 
 #: src/gloxi/tidy_flow.py
 #, python-brace-format

@@ -715,6 +715,11 @@ msgstr "[apps] fim_url turi būti serveris šiame kompiuteryje"
 
 #: src/gloxi/config.py
 #, python-brace-format
+msgid "[apps] fim_url {problem}"
+msgstr "[apps] fim_url {problem}"
+
+#: src/gloxi/config.py
+#, python-brace-format
 msgid "[apps] port must be a number from 1024 to 65535, got {value}"
 msgstr "[apps] port turi būti skaičius nuo 1024 iki 65535, o ne {value}"
 
@@ -741,7 +746,7 @@ msgstr "nepavyksta perskaityti {path}: {reason}"
 msgid "cloud_allowed is on, but no [cloud] url is configured"
 msgstr "cloud_allowed įjungtas, bet [cloud] nenurodytas url"
 
-#: src/gloxi/config.py
+#: src/gloxi/config.py src/gloxi/config_edit.py
 #, python-brace-format
 msgid "expected true or false, got {value}"
 msgstr "tikėtasi true arba false, gauta {value}"
@@ -818,6 +823,11 @@ msgstr "{path}: [{name}] turi būti lentelė"
 
 #: src/gloxi/config_edit.py
 #, python-brace-format
+msgid "cannot change {path}: not a regular file"
+msgstr "negalima pakeisti {path}: tai nėra paprastas failas"
+
+#: src/gloxi/config_edit.py
+#, python-brace-format
 msgid "cannot change {path}: {reason}"
 msgstr "nepavyko pakeisti {path}: {reason}"
 
@@ -825,6 +835,16 @@ msgstr "nepavyko pakeisti {path}: {reason}"
 #, python-brace-format
 msgid "cannot write {path}: {reason}"
 msgstr "nepavyko įrašyti {path}: {reason}"
+
+#: src/gloxi/config_edit.py
+#, python-brace-format
+msgid "invalid config key name: {key}"
+msgstr "netinkamas konfigūracijos rakto pavadinimas: {key}"
+
+#: src/gloxi/config_edit.py
+#, python-brace-format
+msgid "invalid config table name: {table}"
+msgstr "netinkamas konfigūracijos lentelės pavadinimas: {table}"
 
 #: src/gloxi/dropping.py
 #, python-brace-format
@@ -1719,6 +1739,54 @@ msgstr "Šią programą įjungėte Gloxi nustatymuose"
 #: src/gloxi/router.py
 msgid "Note: the cloud model changed some masked values, so they could not be put back. Check the answer before you use it."
 msgstr "Pastaba: debesies modelis pakeitė kai kurias maskuotas reikšmes, todėl jų nepavyko grąžinti. Prieš naudodami atsakymą, jį patikrinkite."
+
+#: src/gloxi/sources.py
+msgid "I am not allowed to use the internet for this, so I did not search."
+msgstr "Man neleidžiama tam naudoti interneto, todėl neieškojau."
+
+#: src/gloxi/sources.py
+msgid "I could not search: the source did not answer."
+msgstr "Negalėjau ieškoti: šaltinis neatsakė."
+
+#: src/gloxi/sources.py
+msgid "I searched and found nothing about this."
+msgstr "Ieškojau ir nieko apie tai neradau."
+
+#: src/gloxi/sources.py
+msgid "Sources:"
+msgstr "Šaltiniai:"
+
+#: src/gloxi/sources.py
+msgid "There is no network connection, so I could not search."
+msgstr "Nėra tinklo ryšio, todėl negalėjau ieškoti."
+
+#: src/gloxi/sources.py
+msgid "date unknown"
+msgstr "data nežinoma"
+
+#: src/gloxi/starters.py
+msgid "Explain this bill"
+msgstr "Paaiškink šią sąskaitą"
+
+#: src/gloxi/starters.py
+msgid "Explain this bill in simple words: what it is for, how much to pay and by when. Here is its text:"
+msgstr "Paaiškink paprastais žodžiais šią sąskaitą: už ką ji, kiek ir iki kada mokėti. Štai jos tekstas:"
+
+#: src/gloxi/starters.py
+msgid "Fix my letter"
+msgstr "Pataisyk mano laišką"
+
+#: src/gloxi/starters.py
+msgid "Fix the mistakes in my letter. Here is its text:"
+msgstr "Ištaisyk klaidas mano laiške. Štai jo tekstas:"
+
+#: src/gloxi/starters.py
+msgid "Translate a document"
+msgstr "Išversk dokumentą"
+
+#: src/gloxi/starters.py
+msgid "Translate this document into English. Here is its text:"
+msgstr "Išversk šį dokumentą į lietuvių kalbą. Štai jo tekstas:"
 
 #: src/gloxi/tidy_flow.py
 #, python-brace-format

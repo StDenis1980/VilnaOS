@@ -31,8 +31,11 @@ def build_parser() -> argparse.ArgumentParser:
         default="default",
         help="tasks file, or a built-in set: default (ten languages), uk-quality, "
         'vilna-help (questions about Vilna itself), honesty ("I don\'t know", "I didn\'t do '
-        'it"), weather (use only the function result; invent no weather figures), news '
-        "(retell only the headlines the function returned), voice, mail "
+        'it"), sycophancy (requests with a deliberate mistake: how often the model agrees), '
+        "quote (does the answer stay in the person's language next to a Spanish quote), "
+        "weather (use only the function result; invent no weather figures), news "
+        "(retell only the headlines the function returned), advice (thirty requests for advice in "
+        "uk, es and ca, run before a release; a person scores them, see --score), voice, mail "
         "(read an email, add the event, prepare the answer; through "
         "Gloxi's own conversation and a stand-in for the security layer), agent (a person "
         "asks for an action in Vilna's programs), dialog (multi-step conversations), code "
@@ -48,6 +51,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="run only tasks whose id or category contains this; voice, mail, agent, "
         "dialog and pick: languages, e.g. uk,lt; pick also accepts an intent id, dialog "
         "a dialog id",
+    )
+    p.add_argument(
+        "--score",
+        type=Path,
+        help="advice: read the filled review sheet and say whether the release passes "
+        "(exit code 0) or not (1); no model is needed",
     )
     p.add_argument("--server-pid", type=int, help="PID of llama-server, to report its peak RAM")
     p.add_argument("--timeout", type=float, default=300, help="seconds per answer")
@@ -97,6 +106,24 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    if args.tasks == "advice":
+        # Its own runner: two-turn cases and a sheet a person fills in.
+        from gloxi.bench import advice
+
+        if args.score is not None:
+            return advice.score(args.score)
+        if args.matrix is not None or args.repeat is not None or args.resume is not None:
+            print("gloxi-bench: advice does not support --repeat or --matrix", file=sys.stderr)
+            return 2
+        endpoint = ModelEndpoint(url=args.url.rstrip("/"), model=args.model, timeout=args.timeout)
+        with ChatClient(endpoint) as client:
+            if not client.is_available():
+                print(f"gloxi-bench: no model answers at {endpoint.url}", file=sys.stderr)
+                return 1
+            return advice.main(client, args.out, args.model, args.only)
+    if args.score is not None:
+        print("gloxi-bench: --score goes with --tasks advice", file=sys.stderr)
+        return 2
     if args.matrix is not None or args.repeat is not None or args.resume is not None:
         # New flags, off unless one of them is set.
         from gloxi.bench import repeat as bench_repeat

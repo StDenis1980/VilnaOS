@@ -13,10 +13,12 @@ from gettext import gettext as _
 
 from gloxi import (
     actions_flow,
+    bill_block,
     calc_block,
     calc_dates,
     calc_words,
     chat_budget,
+    freelance,
     general_question,
     help_inject,
     helpdocs,
@@ -29,7 +31,10 @@ from gloxi import (
     net_live,
     recipes,
     refusals,
+    scam_check,
     secretary,
+    sources,
+    starters,
     tidy_flow,
     why_flow,
 )
@@ -225,6 +230,7 @@ def extras(
     help_mode: str = "off",
     language_hint: str = "off",
     ui_lang: str | None = None,
+    quote_hint: bool | None = None,
 ) -> str:
     """What goes after the person's message in one request to the local model.
 
@@ -233,14 +239,18 @@ def extras(
     (``help_inject``); ``language_hint="inline"`` reminds the model of the
     person's language in any of the 15 (``lang_hint``). The settings turn
     both on by default (measured 5.12 and 7.12); Catalan and Valencian get no
-    language reminder (``lang_hint.NOT_REMINDED``).
+    language reminder (``lang_hint.NOT_REMINDED``), except next to a Spanish
+    quote (``lang_hint.quote_hint``). ``quote_hint`` keeps that one on for a
+    later message of a conversation; by default it follows ``language_hint``.
     """
-    if help_mode != "inline" and language_hint != "inline":
+    if quote_hint is None:
+        quote_hint = language_hint == "inline"
+    if help_mode != "inline" and language_hint != "inline" and not quote_hint:
         # Small local models drift from Ukrainian into Russian, above all
         # after a function result in English (Build14.6).
         return f"\n\n{UKRAINIAN_HINT}" if is_ukrainian(text) else ""
     added: list[str] = []
-    guessed = helpdocs.guess_language(lang_hint.prose(text)) if text else None
+    guessed = helpdocs.guess_language(lang_hint.own_words(text)) if text else None
     lang = lang_hint.choose(guessed, ui_lang)
     if help_mode == "inline" and not (
         is_polite_request(text) or is_plain_order(text, lang) or is_code_request(text)
@@ -254,6 +264,10 @@ def extras(
             added.append(reminder)
     elif is_ukrainian(text):
         added.append(UKRAINIAN_HINT)
+    if quote_hint:
+        quoting = lang_hint.quote_hint(text, lang, helpdocs.guess_language)
+        if quoting:
+            added.append(quoting)
     return "".join(f"\n\n{part}" for part in added)
 
 
@@ -275,7 +289,10 @@ class Conversation:
         morning_digest: bool = False,
         schedule: bool = False,
         why_flow: bool = False,
+        scam_check: bool = False,
         recipes: bool = False,
+        freelance_recipes: bool = False,
+        translator: freelance.Translator | None = None,
         action_log: bool = False,
         usage_log: usage.UsageLog | None = None,
         say_denial: bool = False,
@@ -294,6 +311,9 @@ class Conversation:
         self.permission = net_consent.person_permission() if session_permission else None
         # The question waiting for a yes or a no: (scope, the message that needed it).
         self._asking: tuple[str, str] | None = None
+        # The sources of the last search, and for how many more messages (gloxi.sources).
+        self._recent_sources: list[sources.Source] = []
+        self._follow_ups = 0
         # The kind of live data the last message asked for (live_data.py).
         self._live_kind: str | None = None
         self.help_mode = help_mode
@@ -310,8 +330,13 @@ class Conversation:
         self.schedule_store: schedule_mod.Store | None = None
         # [tools] why_flow: "why does it not work" from fixed steps (off until measured).
         self.why_flow = why_flow
+        # [tools] scam_check: "is this a scam?" about a pasted message, by fixed rules.
+        self.scam_check = scam_check
         # [tools] recipes: the secretary's frequent requests as fixed steps (gloxi.secretary).
         self.recipes = recipes
+        # [tools] freelance: letters, translations, receipts, contracts, archive (gloxi.freelance).
+        self.freelance_recipes = freelance_recipes
+        self.translator = translator
         self.secretary_state = secretary.State()
         # [tools] action_log: "what did you do" and "undo that" (off until measured).
         self.action_log = action_log
@@ -359,6 +384,7 @@ class Conversation:
         self.cloud_from = 0
         self.sent_to_cloud = False
         self._asking = None  # a grant already given lasts until the service ends
+        self._recent_sources, self._follow_ups = [], 0
         self.refusals.reset()
         self.router.new_conversation()
         if self.tools:
@@ -435,6 +461,8 @@ class Conversation:
 
     def route(self, text: str, *, force: Target | None = None) -> Route:
         """Decide where ``text`` would go, without sending it."""
+        if self.scam_check and scam_check.wants(text):
+            force = "local"  # the rules answer; the pasted text goes nowhere
         return self.router.decide(text, force=force)
 
     def ask(self, text: str, route: Route) -> Iterator[str]:
@@ -455,7 +483,7 @@ class Conversation:
                 if self.usage_log is not None:
                     self._turn = self.usage_log.turn()
                     self._turn.target = route.target
-                    self._turn.lang = helpdocs.guess_language(lang_hint.prose(text))
+                    self._turn.lang = helpdocs.guess_language(lang_hint.own_words(text))
                     answer = self.usage_log.follow(self._turn, answer)
                 yield from answer
             finally:
@@ -529,6 +557,14 @@ class Conversation:
                 self._way("memory")
                 yield outcome.message
                 return
+        if self.scam_check and scam_check.wants(text):
+            # Fixed rules answer; no model reads the pasted text and it is not kept.
+            told = scam_check.answer(text, self.ui_lang)
+            self._way("scam_check")
+            self.history.append({"role": "user", "content": scam_check.KEPT})
+            self.history.append({"role": "assistant", "content": told})
+            yield told
+            return
         if self.tools is not None and getattr(self.tools, "own", False):
             # A message that is only a sum: the program answers, the model is not asked.
             lang = mail_flow.language(text)
@@ -544,6 +580,8 @@ class Conversation:
                 return
         pending: Message = {"role": "user", "content": text}
         added = ""
+        # Someone's letter or bill pasted under a start: the model only reads it.
+        material = starters.carries_material(text)
         if route.target == "local":
             # Reminders and help go only into this request: at the end, so the
             # cached start stays, and not into the history (which may go to
@@ -553,7 +591,7 @@ class Conversation:
             # (measured 5.12, dialog step 2: 45 -> 73 failures). It goes again
             # when the person changes language: a Spanish question after a
             # Ukrainian one was answered in English (VM check 2026-12-10).
-            guessed = helpdocs.guess_language(lang_hint.prose(text)) if text else None
+            guessed = helpdocs.guess_language(lang_hint.own_words(text)) if text else None
             switched = guessed is not None and guessed != self._last_language
             if guessed is not None:
                 self._last_language = guessed
@@ -562,6 +600,8 @@ class Conversation:
                 help_mode=self.help_mode,
                 language_hint=self.language_hint if (not self.history or switched) else "off",
                 ui_lang=self.ui_lang,
+                # Every time: the quote pulls a later message into Spanish too.
+                quote_hint=self.language_hint == "inline",
             )
         # A comparison of things in the world goes to the model with its own short system
         # prompt and no functions. A comparison of weather or news still needs them.
@@ -577,7 +617,7 @@ class Conversation:
             request = [*self.messages(route.target), pending]
             tools = None
         else:
-            tools = self.tools if self.tools and not general else None
+            tools = self.tools if self.tools and not (material or general) else None
             if tools and not tools.available():
                 tools = None
             if tools:
@@ -614,11 +654,17 @@ class Conversation:
 
         parts: list[str] = []
         search_results: object | None = None
+        listed_sources: list[sources.Source] = []  # what news and search returned, numbered
+        # "Give me the link" comes as a later message, with no new search (#774).
+        earlier_sources = self._recent_sources if self._follow_ups > 0 else []
+        self._follow_ups -= 1
+        dropped: list[str] = []  # addresses taken out of the model's words
         computed: list[calc_block.Computation] = []
+        bills: list[bill_block.Bill] = []
         if tools and self.remember_refusals:
             # Earlier "no"s lapse or, when the person asks again, are lifted.
             self.refusals.begin(text, self.user_turn, ui_lang=self.ui_lang)
-        if self.live_data == "honest":
+        if self.live_data == "honest" and not material:
             wanted = live_data.kind(text, self._live_kind)
             self._live_kind = wanted
             offered_now, hidden_now = self._visible_tools(text), self._hidden_tools(text)
@@ -653,6 +699,23 @@ class Conversation:
                 self.history.append({"role": "assistant", "content": told})
                 yield told
                 return
+        if tools and self.freelance_recipes and freelance.wants(tools, text):
+            # Before the tidy flow: "collect the receipts in Downloads for the accountant".
+            self._way("freelance")
+            for piece in freelance.Freelance(
+                tools,
+                self.router.complete_local,
+                translator=self.translator,
+                today=self.today(),
+                user_turn=self.user_turn,
+                on_tool=self._tool_done,
+                ui_lang=self.ui_lang,
+            ).run(text):
+                parts.append(piece)
+                yield piece
+            self.history.append(pending)
+            self.history.append({"role": "assistant", "content": "".join(parts)})
+            return
         if tools and tidy_flow.wants(tools, text):
             # "Tidy up Downloads" as fixed steps: plan, tell, move after Sandro asks.
             self._way("tidy")
@@ -782,6 +845,26 @@ class Conversation:
             offered = self._visible_tools(text) if tools and round_ < MAX_TOOL_ROUNDS else None
             calls: list[ToolCall] = []
             said: list[str] = []
+            # After a search the model's words lose any address it writes (#774). An
+            # address it was given (the help, the question) is not its own invention.
+            numbered = listed_sources or earlier_sources
+            cleaner = None
+            if numbered:
+                # What a search or another outside read returned is not "given": a
+                # headline can carry an address of its own.
+                outside = {
+                    c.get("id")
+                    for m in request
+                    for c in m.get("tool_calls") or []
+                    if (name := c.get("function", {}).get("name")) in sources.FUNCTIONS
+                    or (tools is not None and tools.reads_outside(name))
+                }
+                given = " ".join(
+                    str(m.get("content") or "")
+                    for m in request
+                    if m.get("role") != "tool" or m.get("tool_call_id") not in outside
+                )
+                cleaner = sources.Cleaner(numbered, sources.addresses(given))
             for event in self.router.stream_events(request, route, offered):
                 if isinstance(event, ToolStarted):
                     if self.on_status is not None:
@@ -791,8 +874,15 @@ class Conversation:
                     calls.append(event)
                 else:
                     said.append(event)
-                    parts.append(event)
-                    yield event
+                    shown = cleaner.feed(event) if cleaner else event
+                    if shown:
+                        parts.append(shown)
+                        yield shown
+            if cleaner:
+                if shown := cleaner.flush():
+                    parts.append(shown)
+                    yield shown
+                dropped.extend(cleaner.dropped)
             if self.on_status is not None:
                 self.on_status(None)  # the call is whole: the function runs now
             if not calls or tools is None or not offered:
@@ -812,6 +902,7 @@ class Conversation:
             not_sent: ToolOutcome | None = None
             said_no = False  # the person refused a call in the Sandro window
             ran = False  # a call went to Sandro in this round
+            empty: ToolOutcome | None = None  # a search that gave no source
             for i, call in enumerate(calls):
                 key = refusal_key(call.name, call.arguments)
                 if i >= MAX_CALLS_PER_ANSWER:
@@ -829,7 +920,15 @@ class Conversation:
                     outcome = tools.not_yet(call.name, read)
                 else:
                     ran = ran_any = True
+                    tools.first_source = len(listed_sources) + 1
                     outcome = tools.call(call.name, call.arguments, user_turn=self.user_turn)
+                    # A call held back for consent did not search: the question follows.
+                    asked = getattr(tools, "permission_wanted", None)
+                    if call.name in sources.FUNCTIONS and outcome.status != "denied" and not asked:
+                        new = sources.from_result(call.name, outcome.result)
+                        listed_sources.extend(new)
+                        if not new:
+                            empty = outcome
                     if outcome.status == "done" and call.name == "web_search":
                         search_results = outcome.result
                     if outcome.status == "done" and call.name == "calculate":
@@ -849,9 +948,23 @@ class Conversation:
                         not_sent = not_sent or outcome
                     elif outcome.code == "denied_user":
                         said_no = True
-                request.append(
-                    {"role": "tool", "tool_call_id": call.id, "content": outcome.for_model}
-                )
+                content = outcome.for_model
+                if outcome.status == "done" and call.name == "files_read":
+                    bill = bill_block.find(outcome.result)
+                    if bill is not None:
+                        # The program shows the sum and the date (#780).
+                        content = f"{content}\n{bill_block.ASK_SHORT}"
+                        if bill not in bills:
+                            bills.append(bill)
+                request.append({"role": "tool", "tool_call_id": call.id, "content": content})
+            if empty and not listed_sources and all(c.name in sources.FUNCTIONS for c in calls):
+                # Nothing to cite: fixed words, the model is not asked to fill the gap.
+                lang = lang_hint.choose(helpdocs.guess_language(text), self.ui_lang)
+                told = sources.why_nothing(empty.status, empty.result, lang)
+                told = f"\n\n{told}" if parts else told
+                parts.append(told)
+                yield told
+                break
             if (
                 round_ == 0
                 and not said
@@ -870,6 +983,23 @@ class Conversation:
                     parts.append(told)
                     yield told
                     break
+            if (
+                round_ == 0
+                and not said
+                and not parts
+                and len(calls) == 1
+                and len(bills) == 1
+                and mail_flow.language(text) == "uk"
+                and bill_block.plain_request(text, bills[0])
+                and not (refused or said_no or owed)
+            ):
+                # "Explain this bill" in Ukrainian: the program's lines only, no
+                # second model round (#780). A later question goes to the model.
+                told = bill_block.block(bills, "uk").lstrip("\n")
+                bills.clear()
+                parts.append(told)
+                yield told
+                break
             if not_sent is not None:
                 # After a send Sandro did not run, the models passed Gloxi's
                 # note on to the person, offered to try again, or answered in
@@ -902,6 +1032,10 @@ class Conversation:
             told = calc_block.block("".join(parts), computed, mail_flow.language(text))
             parts.append(told)
             yield told
+        if bills:
+            told = bill_block.block(bills, mail_flow.language(text))
+            parts.append(told)
+            yield told
         if general and not ran_any and "".join(parts).strip():
             told = f"\n\n{general_question.says(mail_flow.language(text))}"
             parts.append(told)
@@ -915,5 +1049,17 @@ class Conversation:
                 extra = web_answer.apply(parts, search_results, lang=self.ui_lang or "en")
                 if extra:
                     yield extra
+        answer = "".join(parts)
+        if listed_sources:
+            self._recent_sources, self._follow_ups = listed_sources, sources.FOLLOW_UPS
+        elif earlier_sources and (dropped or sources.numbers_in(answer, len(earlier_sources))):
+            listed_sources = earlier_sources  # a follow-up about the last search
+        if listed_sources:
+            # The list is the program's: title and address as the source sent them.
+            lang = lang_hint.choose(helpdocs.guess_language(text), self.ui_lang)
+            listed = sources.block(answer, listed_sources, lang)
+            yield f"\n\n{listed}" if answer else listed
+            kept = sources.block(answer, listed_sources, lang, history=True)
+            answer = f"{answer}\n\n{kept}"
         self.history.append(pending)
-        self.history.append({"role": "assistant", "content": "".join(parts)})
+        self.history.append({"role": "assistant", "content": answer})

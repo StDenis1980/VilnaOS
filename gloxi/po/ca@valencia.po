@@ -716,6 +716,11 @@ msgstr "[apps] fim_url ha de ser un servidor d'aquest ordinador"
 
 #: src/gloxi/config.py
 #, python-brace-format
+msgid "[apps] fim_url {problem}"
+msgstr "[apps] fim_url {problem}"
+
+#: src/gloxi/config.py
+#, python-brace-format
 msgid "[apps] port must be a number from 1024 to 65535, got {value}"
 msgstr "[apps] port ha de ser un número de 1024 a 65535, no {value}"
 
@@ -742,7 +747,7 @@ msgstr "no es pot llegir {path}: {reason}"
 msgid "cloud_allowed is on, but no [cloud] url is configured"
 msgstr "cloud_allowed està activat, però no hi ha cap url a [cloud]"
 
-#: src/gloxi/config.py
+#: src/gloxi/config.py src/gloxi/config_edit.py
 #, python-brace-format
 msgid "expected true or false, got {value}"
 msgstr "s'esperava true o false, s'ha rebut {value}"
@@ -819,6 +824,11 @@ msgstr "{path}: [{name}] ha de ser una taula"
 
 #: src/gloxi/config_edit.py
 #, python-brace-format
+msgid "cannot change {path}: not a regular file"
+msgstr "no es pot canviar {path}: no és un fitxer normal"
+
+#: src/gloxi/config_edit.py
+#, python-brace-format
 msgid "cannot change {path}: {reason}"
 msgstr "no es pot canviar {path}: {reason}"
 
@@ -826,6 +836,16 @@ msgstr "no es pot canviar {path}: {reason}"
 #, python-brace-format
 msgid "cannot write {path}: {reason}"
 msgstr "no es pot escriure {path}: {reason}"
+
+#: src/gloxi/config_edit.py
+#, python-brace-format
+msgid "invalid config key name: {key}"
+msgstr "nom de clau de configuració no vàlid: {key}"
+
+#: src/gloxi/config_edit.py
+#, python-brace-format
+msgid "invalid config table name: {table}"
+msgstr "nom de taula de configuració no vàlid: {table}"
 
 #: src/gloxi/dropping.py
 #, python-brace-format
@@ -1720,6 +1740,54 @@ msgstr "Has activat este programa en la configuració de Gloxi"
 #: src/gloxi/router.py
 msgid "Note: the cloud model changed some masked values, so they could not be put back. Check the answer before you use it."
 msgstr "Atenció: el model en el núvol ha canviat alguns valors emmascarats, així que no s'han pogut restaurar. Revisa la resposta abans d'utilitzar-la."
+
+#: src/gloxi/sources.py
+msgid "I am not allowed to use the internet for this, so I did not search."
+msgstr "No tinc permís per a usar internet per a açò, així que no he buscat."
+
+#: src/gloxi/sources.py
+msgid "I could not search: the source did not answer."
+msgstr "No he pogut buscar: la font no ha respost."
+
+#: src/gloxi/sources.py
+msgid "I searched and found nothing about this."
+msgstr "He buscat i no he trobat res sobre açò."
+
+#: src/gloxi/sources.py
+msgid "Sources:"
+msgstr "Fonts:"
+
+#: src/gloxi/sources.py
+msgid "There is no network connection, so I could not search."
+msgstr "No hi ha connexió de xarxa, així que no he pogut buscar."
+
+#: src/gloxi/sources.py
+msgid "date unknown"
+msgstr "data desconeguda"
+
+#: src/gloxi/starters.py
+msgid "Explain this bill"
+msgstr "Explica’m esta factura"
+
+#: src/gloxi/starters.py
+msgid "Explain this bill in simple words: what it is for, how much to pay and by when. Here is its text:"
+msgstr "Explica’m esta factura amb paraules senzilles: de què és, quant cal pagar i fins quan. Este és el text:"
+
+#: src/gloxi/starters.py
+msgid "Fix my letter"
+msgstr "Corregix la meua carta"
+
+#: src/gloxi/starters.py
+msgid "Fix the mistakes in my letter. Here is its text:"
+msgstr "Corregix les faltes de la meua carta. Este és el text:"
+
+#: src/gloxi/starters.py
+msgid "Translate a document"
+msgstr "Traduïx un document"
+
+#: src/gloxi/starters.py
+msgid "Translate this document into English. Here is its text:"
+msgstr "Traduïx este document al valencià. Este és el text:"
 
 #: src/gloxi/tidy_flow.py
 #, python-brace-format

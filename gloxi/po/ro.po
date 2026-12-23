@@ -715,6 +715,11 @@ msgstr "[apps] fim_url trebuie să fie un server de pe acest computer"
 
 #: src/gloxi/config.py
 #, python-brace-format
+msgid "[apps] fim_url {problem}"
+msgstr "[apps] fim_url {problem}"
+
+#: src/gloxi/config.py
+#, python-brace-format
 msgid "[apps] port must be a number from 1024 to 65535, got {value}"
 msgstr "[apps] port trebuie să fie un număr de la 1024 la 65535, nu {value}"
 
@@ -741,7 +746,7 @@ msgstr "nu se poate citi {path}: {reason}"
 msgid "cloud_allowed is on, but no [cloud] url is configured"
 msgstr "cloud_allowed este activat, dar în [cloud] nu este niciun url"
 
-#: src/gloxi/config.py
+#: src/gloxi/config.py src/gloxi/config_edit.py
 #, python-brace-format
 msgid "expected true or false, got {value}"
 msgstr "se aștepta true sau false, s-a primit {value}"
@@ -818,6 +823,11 @@ msgstr "{path}: [{name}] trebuie să fie un tabel"
 
 #: src/gloxi/config_edit.py
 #, python-brace-format
+msgid "cannot change {path}: not a regular file"
+msgstr "nu se poate modifica {path}: nu este un fișier obișnuit"
+
+#: src/gloxi/config_edit.py
+#, python-brace-format
 msgid "cannot change {path}: {reason}"
 msgstr "nu se poate modifica {path}: {reason}"
 
@@ -825,6 +835,16 @@ msgstr "nu se poate modifica {path}: {reason}"
 #, python-brace-format
 msgid "cannot write {path}: {reason}"
 msgstr "nu se poate scrie {path}: {reason}"
+
+#: src/gloxi/config_edit.py
+#, python-brace-format
+msgid "invalid config key name: {key}"
+msgstr "nume de cheie de configurare nevalid: {key}"
+
+#: src/gloxi/config_edit.py
+#, python-brace-format
+msgid "invalid config table name: {table}"
+msgstr "nume de tabel de configurare nevalid: {table}"
 
 #: src/gloxi/dropping.py
 #, python-brace-format
@@ -1719,6 +1739,54 @@ msgstr "Ați activat acest program în setările Gloxi"
 #: src/gloxi/router.py
 msgid "Note: the cloud model changed some masked values, so they could not be put back. Check the answer before you use it."
 msgstr "Notă: modelul din cloud a schimbat unele valori mascate, așa că nu au putut fi restabilite. Verificați răspunsul înainte de a-l folosi."
+
+#: src/gloxi/sources.py
+msgid "I am not allowed to use the internet for this, so I did not search."
+msgstr "Nu am voie să folosesc internetul pentru asta, așa că nu am căutat."
+
+#: src/gloxi/sources.py
+msgid "I could not search: the source did not answer."
+msgstr "Nu am putut căuta: sursa nu a răspuns."
+
+#: src/gloxi/sources.py
+msgid "I searched and found nothing about this."
+msgstr "Am căutat și nu am găsit nimic despre asta."
+
+#: src/gloxi/sources.py
+msgid "Sources:"
+msgstr "Surse:"
+
+#: src/gloxi/sources.py
+msgid "There is no network connection, so I could not search."
+msgstr "Nu există conexiune la rețea, așa că nu am putut căuta."
+
+#: src/gloxi/sources.py
+msgid "date unknown"
+msgstr "dată necunoscută"
+
+#: src/gloxi/starters.py
+msgid "Explain this bill"
+msgstr "Explică această factură"
+
+#: src/gloxi/starters.py
+msgid "Explain this bill in simple words: what it is for, how much to pay and by when. Here is its text:"
+msgstr "Explică-mi această factură în cuvinte simple: pentru ce este, cât trebuie plătit și până când. Iată textul ei:"
+
+#: src/gloxi/starters.py
+msgid "Fix my letter"
+msgstr "Corectează-mi scrisoarea"
+
+#: src/gloxi/starters.py
+msgid "Fix the mistakes in my letter. Here is its text:"
+msgstr "Corectează greșelile din scrisoarea mea. Iată textul ei:"
+
+#: src/gloxi/starters.py
+msgid "Translate a document"
+msgstr "Tradu un document"
+
+#: src/gloxi/starters.py
+msgid "Translate this document into English. Here is its text:"
+msgstr "Tradu acest document în română. Iată textul lui:"
 
 #: src/gloxi/tidy_flow.py
 #, python-brace-format

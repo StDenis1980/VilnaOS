@@ -46,6 +46,7 @@ from gloxi import (
     secretary_toggles,
     weather_card,
 )
+from gloxi import sources as source_list
 from gloxi.llm import Message, ModelError, ModelUnavailable
 from gloxi.mail_flow import MailFlow
 from gloxi.recipes import function_for
@@ -503,7 +504,7 @@ def detect(tools: FileTools, text: str, state: State | None = None) -> str | Non
 
 # "а в Валенсії?", "and tomorrow?": the start of a follow-up, and what may stand in it.
 _AND = re.compile(r"^\W*(?:а|і|та|and|what about|how about|y|e|i|a|und|et|și|si|dar|o|ir)\b")
-_IN_PLACE = re.compile(r"\b(?:в|у|во|in|en|w|we|à|au|a|em|în|v|ve)\s+(\w{3,})")
+_IN_PLACE = re.compile(r"\b(?:в|у|во|до|in|en|w|we|à|au|a|em|în|v|ve)\s+(\w{3,})")
 _NOT_PLACES = _folded((
     "понеділ", "вівтор", "середу", "четвер", "п'ятниц", "субот", "неділ", "вихідн", "тижн",
     "ранку", "вечор", "ночі", "обід", "monday", "tuesday", "wednesday", "thursday", "friday",
@@ -1783,9 +1784,10 @@ class Secretary:
         rows = []
         for item in [i for i in items if isinstance(i, dict)][:MAX_HEADLINES]:
             title = plain_line(str(item.get("title") or ""))[:MAX_LINE]
-            source = plain_line(str(item.get("source") or ""))[:40]
-            if title:
-                rows.append(f"• {title}" + (f" ({source})" if source else ""))
+            if not title:
+                continue
+            found = source_list.from_result("news_headlines", {"headlines": [item]})[0]
+            rows.append(f"• {title} ({source_list.about(found, self.lang)})")
         yield say["news_head"] + "\n" + "\n".join(rows) if rows else say["news_none"]
 
     # -- 10. the backups --------------------------------------------------------------------

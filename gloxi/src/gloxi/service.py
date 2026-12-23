@@ -33,7 +33,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from gloxi import __version__, ai_notice, lang_hint
+from gloxi import __version__, ai_notice, freelance, lang_hint
 from gloxi import memory as memory_store
 from gloxi.vpn_intro import CHOSEN
 
@@ -576,8 +576,13 @@ def build_controller(view: EventView, owner_uid: int | None = None):
         morning_digest=settings.tools_morning_digest,
         schedule=settings.tools_schedule,
         why_flow=settings.tools_why_flow,
+        scam_check=settings.tools_scam_check,
         memory=memory_store.from_settings(settings),
         recipes=settings.tools_recipes,
+        freelance_recipes=settings.tools_freelance,
+        translator=freelance.madlad_translator(settings.translate_engine)
+        if settings.tools_freelance
+        else None,
         action_log=settings.tools_action_log,
         usage_log=UsageLog() if settings.tools_usage_log else None,
         live_data=settings.chat_live_data,

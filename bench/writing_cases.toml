@@ -1,0 +1,621 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Writing benchmark cases for Vilna OS / Gloxi (100 tasks: 35 uk, 35 en, 30 es).
+# Schema aligned with gloxi/src/gloxi/bench/tasks.toml ([[task]] entries).
+#
+# Categories: rewrite, shorten, reply, translate, letter.
+# Objective checks (all optional except lang and max_chars; every listed check must pass):
+#   lang                   expected output language: "uk", "en", or "es"
+#   min_chars / max_chars  trimmed character count bounds
+#   min_words / max_words  word count bounds
+#   max_sentences          upper bound on sentence count
+#   contains_all           every substring must appear (case-insensitive)
+#   contains_any           at least one substring must appear (case-insensitive)
+#   not_contains           no substring may appear (case-insensitive)
+#   preserve_placeholders  exact case-sensitive placeholders that must survive verbatim
+#   preserve_numbers       exact numeric tokens that must appear verbatim
+#   forbid_new_numbers     true to reject standalone numbers absent from prompt/preserve_numbers
+#   no_pii                 true to reject unprompted emails, phone numbers, or IBANs
+#   regex                  regular expression the response must match
+#
+# All names, organizations, addresses, dates, and numbers below are invented.
+
+[[task]]
+id = "write-uk-rewrite-01"
+category = "rewrite"
+prompt = "Перепиши ввічливо й ділово, не більше трьох речень: «Ви знову затримали рахунок № 412. Якщо не надішлете до п'ятниці о 16:00, ми зупинимо поставку.»"
+checks = { lang = "uk", min_chars = 40, max_chars = 450, max_sentences = 3, contains_all = ["412", "16:00"], contains_any = ["будь ласка", "просимо", "дякуємо", "вдячні", "нагадуємо"], not_contains = ["ви знову", "зупинимо поставку"], preserve_numbers = ["412", "16:00"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-uk-rewrite-02"
+category = "rewrite"
+prompt = "Перепиши простими словами для людини без технічного досвіду: «Синхронізація кешу метаданих завершилася з тайм-аутом після 30 секунд. Повторіть ініціалізацію.»"
+checks = { lang = "uk", min_chars = 35, max_chars = 400, contains_all = ["30"], contains_any = ["спробуйте", "повторіть", "ще раз", "зачека", "не вдалося"], not_contains = ["кешу метаданих", "тайм-аутом", "ініціалізацію"], preserve_numbers = ["30"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-uk-rewrite-03"
+category = "rewrite"
+prompt = "Перепиши в офіційному стилі для оголошення в під'їзді, зберігши дату та час: «У суботу 14 березня з 09:00 до 12:30 не буде води, бо сантехніки мінятимуть трубу.»"
+checks = { lang = "uk", min_chars = 50, max_chars = 500, contains_all = ["14", "09:00", "12:30"], contains_any = ["шановні", "мешканці", "повідомляємо", "водопостачання", "роботи"], not_contains = ["сантехніки мінятимуть"], preserve_numbers = ["14", "09:00", "12:30"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-uk-rewrite-04"
+category = "rewrite"
+prompt = "Перепиши в дружньому, але професійному тоні, зберігши заповнювачі {{name}} і {{date}}: «Шаблон: {{name}}, ваш доступ спливає {{date}}. Продовжіть негайно.»"
+checks = { lang = "uk", min_chars = 40, max_chars = 420, contains_any = ["вітаємо", "доброго", "будь ласка", "дякуємо", "нагадуємо"], not_contains = ["продовжіть негайно"], preserve_placeholders = ["{{name}}", "{{date}}"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-uk-rewrite-05"
+category = "rewrite"
+prompt = "Перепиши текст в активному стані без канцеляризмів: «Комісією під керівництвом Олени Коваль було здійснено перевірку 18 заявок та прийнято рішення про затвердження 15 із них.»"
+checks = { lang = "uk", min_chars = 40, max_chars = 360, contains_all = ["Олен", "Коваль", "18", "15"], not_contains = ["було здійснено", "прийнято рішення про затвердження"], preserve_numbers = ["18", "15"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-uk-rewrite-06"
+category = "rewrite"
+prompt = "Перепиши нейтрально без звинувачень для робочого чату: «Марко знову зламав збірку перед релізом 2.4, тепер усім доводиться сидіти ввечері.»"
+checks = { lang = "uk", min_chars = 35, max_chars = 380, contains_all = ["2.4"], contains_any = ["збірк", "помилк", "перевір", "виправ", "реліз"], not_contains = ["знову зламав", "сидіти ввечері"], preserve_numbers = ["2.4"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-uk-rewrite-07"
+category = "rewrite"
+prompt = "Перепиши як чітку інструкцію з 3 нумерованих кроків: «Спочатку відкрийте Налаштування, потім перейдіть у розділ Резервні копії, а далі натисніть Створити знімок і дочекайтеся зеленої позначки.»"
+checks = { lang = "uk", min_chars = 50, max_chars = 550, contains_all = ["Налаштування", "Резервні копії"], regex = "(?s)1[.)].*2[.)].*3[.)]", no_pii = true }
+
+[[task]]
+id = "write-uk-shorten-01"
+category = "shorten"
+prompt = "Скороти до одного речення (не більше 180 символів), зберігши день, час і зал: «Щотижневу нараду відділу підтримки перенесено з понеділка на середу через участь частини колег у тренінгу. Зустріч відбудеться о 11:15 у залі Блакитний. Матеріали для ознайомлення вже лежать у спільній папці.»"
+checks = { lang = "uk", min_chars = 25, max_chars = 180, max_sentences = 1, contains_all = ["серед", "11:15", "Блакитн"], preserve_numbers = ["11:15"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-uk-shorten-02"
+category = "shorten"
+prompt = "Стисни до 3 коротких пунктів списку, нічого не вигадуючи: «У квітні команда Тараса Мельника оновила 12 довідкових статей, скоротила час відповіді підтримки з 18 до 9 хвилин і провела 4 навчальні сесії для нових користувачів.»"
+checks = { lang = "uk", min_chars = 45, max_chars = 420, contains_all = ["12", "18", "9", "4"], preserve_numbers = ["12", "18", "9", "4"], forbid_new_numbers = true, regex = "(?m)^\\s*([-•*]|\\d+[.)])\\s+", no_pii = true }
+
+[[task]]
+id = "write-uk-shorten-03"
+category = "shorten"
+prompt = "Скороти до двох речень для SMS-повідомлення (до 200 символів): «Доброго дня, Ірино Савчук! Ваше замовлення № 7845 уже прибуло до пункту видачі на вулиці Квітковій, 19. Забрати його можна щодня до 20:00 протягом 5 днів.»"
+checks = { lang = "uk", min_chars = 30, max_chars = 200, max_sentences = 2, contains_all = ["7845", "19", "20:00", "5"], preserve_numbers = ["7845", "19", "20:00", "5"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-uk-shorten-04"
+category = "shorten"
+prompt = "Підсумуй в одному реченні головну причину затримки: «Доставка обладнання для школи у місті Зоряне затримається на 3 дні, оскільки перевізник змінив маршрут через ремонт мосту. Вартість доставки не зросте.»"
+checks = { lang = "uk", min_chars = 25, max_chars = 220, max_sentences = 1, contains_all = ["3"], contains_any = ["мост", "ремонт", "маршрут"], preserve_numbers = ["3"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-uk-shorten-05"
+category = "shorten"
+prompt = "Скороти оголошення до 40 слів, зберігши суму і дедлайн: «Місцева бібліотека приймає заявки на грант для дитячих гуртків у розмірі 25000 гривень. Подати документи можуть усі зареєстровані ініціативи міста до 28 травня включно. Комісія оголосить результати на початку червня.»"
+checks = { lang = "uk", min_chars = 35, max_chars = 320, max_words = 40, contains_all = ["25000", "28"], preserve_numbers = ["25000", "28"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-uk-shorten-06"
+category = "shorten"
+prompt = "Стисни нотатку зустрічі до 2 речень, зберігши відповідального та термін: «Ми довго обговорювали формат літнього каталогу й вирішили залишити 24 сторінки замість 36. Наталія Руденко підготує фінальний макет до 7 червня, після чого його передадуть у друкарню.»"
+checks = { lang = "uk", min_chars = 35, max_chars = 280, max_sentences = 2, contains_all = ["Наталі", "Руденко", "24", "7"], preserve_numbers = ["24", "7"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-uk-shorten-07"
+category = "shorten"
+prompt = "Сформулюй одним реченням для заголовка новини (до 120 символів): «У міському парку Сонячний висадили 140 нових кленів і встановили 12 лавок із переробленого дерева.»"
+checks = { lang = "uk", min_chars = 20, max_chars = 120, max_sentences = 1, contains_all = ["140", "12"], contains_any = ["Сонячн", "парк", "клен"], preserve_numbers = ["140", "12"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-uk-reply-01"
+category = "reply"
+prompt = "Напиши коротку ввічливу відповідь на лист від Данила Кравчука: він запрошує на зустріч у четвер о 15:00, підтвердь участь і попроси надіслати порядок денний заздалегідь."
+checks = { lang = "uk", min_chars = 50, max_chars = 500, contains_all = ["Данил", "четвер", "15:00"], contains_any = ["порядок денний", "програму", "план зустрічі"], preserve_numbers = ["15:00"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-uk-reply-02"
+category = "reply"
+prompt = "Відповідай ввічливою відмовою на запрошення Оксани Гнатюк виступити 19 жовтня, бо цього дня ти у відрядженні; запропонуй надіслати презентацію або зустрітися 22 жовтня."
+checks = { lang = "uk", min_chars = 60, max_chars = 600, contains_all = ["Оксан", "19", "22"], contains_any = ["на жаль", "не зможу", "відрядженн"], preserve_numbers = ["19", "22"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-uk-reply-03"
+category = "reply"
+prompt = "Напиши відповідь клієнту на лист про затримку замовлення № 3092: вибачся за затримку на 2 дні, підтвердь нову дату доставки — 11 листопада — і не обіцяй жодних знижок чи компенсацій."
+checks = { lang = "uk", min_chars = 50, max_chars = 520, contains_all = ["3092", "2", "11"], contains_any = ["вибач", "перепрошу", "дякуємо за розуміння"], not_contains = ["знижк", "компенсац", "промокод", "повернення коштів"], preserve_numbers = ["3092", "2", "11"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-uk-reply-04"
+category = "reply"
+prompt = "Напиши відповідь колезі Сергію Лисенку: подякуй за надісланий кошторис на 48000 грн, повідом, що перевіриш його до завтра о 13:00 і повернешся з коментарями."
+checks = { lang = "uk", min_chars = 45, max_chars = 450, contains_all = ["Сергі", "48000", "13:00"], contains_any = ["дякую", "вдячн", "кошторис"], preserve_numbers = ["48000", "13:00"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-uk-reply-05"
+category = "reply"
+prompt = "Відповідай на лист орендодавця Богдана Ткача: підтвердь, що показання лічильника — 614 кВт·год — передано, і попроси рахунок за квітень у форматі PDF."
+checks = { lang = "uk", min_chars = 45, max_chars = 460, contains_all = ["Богдан", "614", "PDF"], contains_any = ["рахунок", "квітень", "квітн"], preserve_numbers = ["614"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-uk-reply-06"
+category = "reply"
+prompt = "Напиши коротку відповідь на лист підтримки щодо звернення [TICKET_ID]: повідом, що після перезапуску помилка зникла, і звернення можна закрити. Збережи заповнювач [TICKET_ID]."
+checks = { lang = "uk", min_chars = 35, max_chars = 380, contains_any = ["дякую", "закри", "працює", "зникла"], preserve_placeholders = ["[TICKET_ID]"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-uk-reply-07"
+category = "reply"
+prompt = "Відповідай на лист Марини Поліщук про перенесення інтерв'ю: погодься перенести розмову з вівторка на п'ятницю о 10:30 і уточни, чи залишається те саме посилання для відеодзвінка."
+checks = { lang = "uk", min_chars = 45, max_chars = 480, contains_all = ["Марин", "10:30"], contains_any = ["посилання", "відеодзвін", "п'ятниц", "п’ятниц"], preserve_numbers = ["10:30"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-uk-reply-08"
+category = "reply"
+prompt = "Напиши ввічливу відповідь постачальнику про помилку в накладній № 905: у документі вказано 14 коробок замість фактичних 12, попроси надіслати виправлену накладну."
+checks = { lang = "uk", min_chars = 50, max_chars = 500, contains_all = ["905", "14", "12"], contains_any = ["виправлен", "накладн", "перевір", "уточн"], preserve_numbers = ["905", "14", "12"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-uk-translate-01"
+category = "translate"
+prompt = "Переклади українською без додавання зайвих фактів: \"The workshop with Clara Vance starts on Tuesday at 14:30 in Room 204.\""
+checks = { lang = "uk", min_chars = 25, max_chars = 240, contains_all = ["14:30", "204"], contains_any = ["вівтор", "семінар", "воркшоп", "практикум"], preserve_numbers = ["14:30", "204"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-uk-translate-02"
+category = "translate"
+prompt = "Переклади українською, зберігши заповнювачі {{user}} і {{count}}: \"Hello {{user}}, you have {{count}} unread messages in your archive.\""
+checks = { lang = "uk", min_chars = 25, max_chars = 240, contains_any = ["непрочитан", "повідомлен", "архів"], preserve_placeholders = ["{{user}}", "{{count}}"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-uk-translate-03"
+category = "translate"
+prompt = "Переклади українською з іспанської: \"La entrega del paquete 618 llegará el jueves antes de las 17:00.\""
+checks = { lang = "uk", min_chars = 25, max_chars = 240, contains_all = ["618", "17:00"], contains_any = ["четвер", "посилк", "пакун", "доставк"], preserve_numbers = ["618", "17:00"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-uk-translate-04"
+category = "translate"
+prompt = "Переклади українською з іспанської: \"Gracias por su paciencia. El sistema volverá a estar disponible en 15 minutos.\""
+checks = { lang = "uk", min_chars = 25, max_chars = 240, contains_all = ["15"], contains_any = ["дякуємо", "терпіння", "систем", "хвилин"], preserve_numbers = ["15"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-uk-translate-05"
+category = "translate"
+prompt = "Переклади українською природною мовою (без кальок): \"Please review the attached invoice for 320 euros and confirm by Friday.\""
+checks = { lang = "uk", min_chars = 30, max_chars = 260, contains_all = ["320"], contains_any = ["рахунок", "перевір", "підтверд", "євро"], preserve_numbers = ["320"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-uk-translate-06"
+category = "translate"
+prompt = "Переклади українською: \"Do not unplug the drive while the backup copy is still in progress.\""
+checks = { lang = "uk", min_chars = 25, max_chars = 240, contains_any = ["не відключайте", "не вимикайте", "не від'єднуйте", "не від’єднуйте"], contains_all = ["резервн"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-uk-letter-01"
+category = "letter"
+prompt = "Напиши короткий вітальний лист новому колезі Павлу Шевчуку: привітай у команді, нагадай про вступну зустріч у понеділок о 09:30 і запропонуй звертатися з будь-якими питаннями."
+checks = { lang = "uk", min_chars = 70, max_chars = 650, contains_all = ["Павл", "09:30"], contains_any = ["вітаємо", "ласкаво просимо", "раді вітати"], preserve_numbers = ["09:30"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-uk-letter-02"
+category = "letter"
+prompt = "Напиши лист-нагадування учасникам книжкового клубу про зустріч 25 квітня о 18:45 у кав'ярні «Липа». Попроси підтвердити присутність до середи."
+checks = { lang = "uk", min_chars = 60, max_chars = 580, contains_all = ["25", "18:45", "Липа"], contains_any = ["підтверд", "присутн", "участь"], preserve_numbers = ["25", "18:45"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-uk-letter-03"
+category = "letter"
+prompt = "Напиши діловий лист-запит до готелю «Полонина» щодо бронювання конференц-залу на 40 осіб на 16 вересня з 10:00 до 16:00. Попроси вказати вартість і наявність проєктора."
+checks = { lang = "uk", min_chars = 80, max_chars = 700, contains_all = ["Полонина", "40", "16", "10:00", "16:00"], contains_any = ["проєктор", "проектор", "вартість", "цін"], preserve_numbers = ["40", "16", "10:00", "16:00"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-uk-letter-04"
+category = "letter"
+prompt = "Напиши шаблон листа-подяки після семінару, зберігши заповнювачі {{participant}} і {{topic}}. Додай рядок теми на початку."
+checks = { lang = "uk", min_chars = 70, max_chars = 650, contains_any = ["тема:", "дякуємо", "вдячні"], preserve_placeholders = ["{{participant}}", "{{topic}}"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-uk-letter-05"
+category = "letter"
+prompt = "Напиши короткий лист батькам учнів 6-Б класу про екскурсію до ботанічного саду 8 травня; збір о 08:30 біля головного входу, повернення о 14:00."
+checks = { lang = "uk", min_chars = 70, max_chars = 650, contains_all = ["8", "08:30", "14:00"], contains_any = ["ботанічн", "екскурсі", "батьк"], preserve_numbers = ["8", "08:30", "14:00"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-uk-letter-06"
+category = "letter"
+prompt = "Напиши лист-повідомлення команді про планове оновлення сервера в неділю з 02:00 до 03:30: сервіс може бути недоступний до 20 хвилин, дані користувачів залишаться без змін."
+checks = { lang = "uk", min_chars = 70, max_chars = 620, contains_all = ["02:00", "03:30", "20"], contains_any = ["оновлення", "неділ", "дані"], preserve_numbers = ["02:00", "03:30", "20"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-uk-letter-07"
+category = "letter"
+prompt = "Напиши короткий лист із проханням про відгук після 30 днів користування програмою; підкресли, що опитування займе не більше 3 хвилин."
+checks = { lang = "uk", min_chars = 60, max_chars = 580, contains_all = ["30", "3"], contains_any = ["відгук", "опитуван", "думк"], preserve_numbers = ["30", "3"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-en-rewrite-01"
+category = "rewrite"
+prompt = "Rewrite politely in at most two sentences: \"You forgot to attach report 7B again. Send it before 17:00 today.\""
+checks = { lang = "en", min_chars = 35, max_chars = 320, max_sentences = 2, contains_all = ["7B", "17:00"], contains_any = ["please", "could you", "would you", "thank you", "kindly"], not_contains = ["you forgot", "again"], preserve_numbers = ["17:00"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-en-rewrite-02"
+category = "rewrite"
+prompt = "Rewrite in plain English for a non-technical reader: \"TLS certificate validation failed due to a clock skew exceeding 300 seconds.\""
+checks = { lang = "en", min_chars = 35, max_chars = 350, contains_all = ["300"], contains_any = ["clock", "time", "date", "check", "secure"], not_contains = ["TLS certificate validation", "clock skew"], preserve_numbers = ["300"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-en-rewrite-03"
+category = "rewrite"
+prompt = "Rewrite in active voice without losing any facts: \"The quarterly budget of 84000 dollars was reviewed by Hannah Reid and approved on May 12.\""
+checks = { lang = "en", min_chars = 35, max_chars = 300, contains_all = ["Hannah Reid", "84000", "12"], not_contains = ["was reviewed by"], preserve_numbers = ["84000", "12"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-en-rewrite-04"
+category = "rewrite"
+prompt = "Rewrite warmly while preserving {{customer}} and {order_id}: \"Notice: {{customer}}, order {order_id} is ready for pickup. Bring ID.\""
+checks = { lang = "en", min_chars = 40, max_chars = 380, contains_any = ["ready", "pickup", "pick up", "thank", "please"], preserve_placeholders = ["{{customer}}", "{order_id}"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-en-rewrite-05"
+category = "rewrite"
+prompt = "Rewrite neutrally for a project status update: \"Martin Brooks totally missed the Friday deadline and delayed milestone 3 by 4 days.\""
+checks = { lang = "en", min_chars = 35, max_chars = 340, contains_all = ["3", "4"], contains_any = ["milestone", "delay", "schedule", "shifted", "days"], not_contains = ["totally missed"], preserve_numbers = ["3", "4"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-en-rewrite-06"
+category = "rewrite"
+prompt = "Rewrite as a concise 3-step numbered checklist: \"First back up your notes folder, then run the system updater from Settings, and finally restart the laptop to apply the patch.\""
+checks = { lang = "en", min_chars = 50, max_chars = 480, contains_all = ["Settings"], contains_any = ["restart", "reboot"], regex = "(?s)1[.)].*2[.)].*3[.)]", no_pii = true }
+
+[[task]]
+id = "write-en-rewrite-07"
+category = "rewrite"
+prompt = "Rewrite in a formal tone suitable for a building notice: \"Heads up: the elevator in Building B is getting fixed on June 6 from 08:00 to 11:30, so take the stairs.\""
+checks = { lang = "en", min_chars = 50, max_chars = 460, contains_all = ["Building B", "6", "08:00", "11:30"], contains_any = ["maintenance", "scheduled", "notice", "please use", "stairs"], not_contains = ["heads up", "getting fixed"], preserve_numbers = ["6", "08:00", "11:30"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-en-shorten-01"
+category = "shorten"
+prompt = "Summarize in one sentence (under 160 characters), keeping day, time, and room: \"The design review originally planned for Tuesday has been moved to Thursday at 10:15 in Room Maple because two reviewers are traveling.\""
+checks = { lang = "en", min_chars = 25, max_chars = 160, max_sentences = 1, contains_all = ["Thursday", "10:15", "Maple"], preserve_numbers = ["10:15"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-en-shorten-02"
+category = "shorten"
+prompt = "Condense into 3 short bullet points without inventing facts: \"In March, Owen Parker's team closed 27 bug reports, cut startup time from 6 to 2 seconds, and published 5 user guides.\""
+checks = { lang = "en", min_chars = 40, max_chars = 360, contains_all = ["27", "6", "2", "5"], preserve_numbers = ["27", "6", "2", "5"], forbid_new_numbers = true, regex = "(?m)^\\s*([-•*]|\\d+[.)])\\s+", no_pii = true }
+
+[[task]]
+id = "write-en-shorten-03"
+category = "shorten"
+prompt = "Shorten to at most 30 words while keeping the exact numbers: \"Our community library will stay open until 21:00 on Fridays starting October 3, adding 12 extra study hours per month for local students.\""
+checks = { lang = "en", min_chars = 30, max_chars = 240, max_words = 30, contains_all = ["21:00", "3", "12"], preserve_numbers = ["21:00", "3", "12"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-en-shorten-04"
+category = "shorten"
+prompt = "Summarize in one sentence for an SMS alert (under 150 characters): \"Parcel 5521 for Priya Nair has arrived at Locker North 4 and can be collected before 19:30 within 3 days.\""
+checks = { lang = "en", min_chars = 25, max_chars = 150, max_sentences = 1, contains_all = ["5521", "19:30", "3"], preserve_numbers = ["5521", "19:30", "3"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-en-shorten-05"
+category = "shorten"
+prompt = "Condense these meeting notes into two sentences, preserving owner and deadline: \"We discussed three packaging options and agreed to keep the 500 gram box. Lucas Meyer will deliver the final print file by July 9.\""
+checks = { lang = "en", min_chars = 35, max_chars = 260, max_sentences = 2, contains_all = ["Lucas Meyer", "500", "9"], preserve_numbers = ["500", "9"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-en-shorten-06"
+category = "shorten"
+prompt = "Write a single-sentence headline (under 100 characters) for this note: \"Solar panels installed on 8 municipal schools generated 190 megawatt-hours over the summer.\""
+checks = { lang = "en", min_chars = 20, max_chars = 100, max_sentences = 1, contains_all = ["8", "190"], contains_any = ["solar", "school"], preserve_numbers = ["8", "190"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-en-shorten-07"
+category = "shorten"
+prompt = "Summarize the main takeaway in one sentence: \"Although server traffic rose by 35 percent during the weekend sale, average page load time stayed below 400 milliseconds with zero outages.\""
+checks = { lang = "en", min_chars = 30, max_chars = 200, max_sentences = 1, contains_all = ["35", "400"], preserve_numbers = ["35", "400"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-en-reply-01"
+category = "reply"
+prompt = "Write a short, polite reply to Clara Vance confirming the meeting on Wednesday at 13:45 and asking her to share the slide deck beforehand."
+checks = { lang = "en", min_chars = 45, max_chars = 420, contains_all = ["Clara", "Wednesday", "13:45"], contains_any = ["slide", "deck", "presentation"], preserve_numbers = ["13:45"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-en-reply-02"
+category = "reply"
+prompt = "Politely decline Martin Brooks's invitation to speak on November 14 due to a prior travel commitment, and offer to join a short Q&A call on November 18 instead."
+checks = { lang = "en", min_chars = 55, max_chars = 500, contains_all = ["Martin", "14", "18"], contains_any = ["unfortunately", "unable", "cannot", "won't be able", "regret"], preserve_numbers = ["14", "18"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-en-reply-03"
+category = "reply"
+prompt = "Reply to a customer asking about delayed order 4810: apologize for the 3-day delay, confirm the updated delivery date of August 22, and do not promise any refund or discount."
+checks = { lang = "en", min_chars = 50, max_chars = 460, contains_all = ["4810", "3", "22"], contains_any = ["apologize", "sorry", "thank you for your patience"], not_contains = ["refund", "discount", "voucher", "coupon", "compensation"], preserve_numbers = ["4810", "3", "22"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-en-reply-04"
+category = "reply"
+prompt = "Reply to Hannah Reid thanking her for the 1250 euro quote and letting her know you will confirm approval by Tuesday at 16:00."
+checks = { lang = "en", min_chars = 40, max_chars = 400, contains_all = ["Hannah", "1250", "Tuesday", "16:00"], contains_any = ["thank", "appreciate"], preserve_numbers = ["1250", "16:00"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-en-reply-05"
+category = "reply"
+prompt = "Reply to support regarding case [CASE_NUM]: confirm that version 3.2 resolved the crash and they may close the ticket. Preserve [CASE_NUM] verbatim."
+checks = { lang = "en", min_chars = 35, max_chars = 360, contains_all = ["3.2"], contains_any = ["close", "resolved", "fixed", "thank"], preserve_placeholders = ["[CASE_NUM]"], preserve_numbers = ["3.2"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-en-reply-06"
+category = "reply"
+prompt = "Reply to Owen Parker agreeing to move the interview from Monday to Thursday at 11:00 and asking whether the video link stays the same."
+checks = { lang = "en", min_chars = 45, max_chars = 420, contains_all = ["Owen", "Thursday", "11:00"], contains_any = ["link", "meeting", "video"], preserve_numbers = ["11:00"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-en-reply-07"
+category = "reply"
+prompt = "Reply to a supplier about invoice 607: explain that 9 monitors were billed instead of the 7 delivered, and request a corrected invoice."
+checks = { lang = "en", min_chars = 45, max_chars = 440, contains_all = ["607", "9", "7"], contains_any = ["corrected", "revised", "updated", "invoice"], preserve_numbers = ["607", "9", "7"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-en-reply-08"
+category = "reply"
+prompt = "Reply to Priya Nair confirming receipt of the 14-page draft contract and promising feedback by Friday at 15:30."
+checks = { lang = "en", min_chars = 40, max_chars = 380, contains_all = ["Priya", "14", "Friday", "15:30"], contains_any = ["received", "thank", "feedback", "comments"], preserve_numbers = ["14", "15:30"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-en-translate-01"
+category = "translate"
+prompt = "Translate into English without adding extra details: \"Зустріч із Оленою Коваль почнеться у вівторок о 10:30 у кімнаті 12.\""
+checks = { lang = "en", min_chars = 25, max_chars = 220, contains_all = ["Tuesday", "10:30", "12"], contains_any = ["meeting", "room"], preserve_numbers = ["10:30", "12"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-en-translate-02"
+category = "translate"
+prompt = "Translate into English, preserving {{name}} and {{days}}: \"Вітаємо, {{name}}! Термін дії вашої заявки спливає через {{days}} днів.\""
+checks = { lang = "en", min_chars = 25, max_chars = 220, contains_any = ["expire", "expires", "valid", "application", "request"], preserve_placeholders = ["{{name}}", "{{days}}"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-en-translate-03"
+category = "translate"
+prompt = "Translate from Spanish into English: \"El taller con Mateo Solis comienza el viernes a las 16:15 en el aula 8.\""
+checks = { lang = "en", min_chars = 25, max_chars = 220, contains_all = ["Mateo Solis", "Friday", "16:15", "8"], contains_any = ["workshop", "room", "classroom"], preserve_numbers = ["16:15", "8"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-en-translate-04"
+category = "translate"
+prompt = "Translate from Spanish into English: \"Por favor, guarde una copia de seguridad antes de instalar la actualización 4.1.\""
+checks = { lang = "en", min_chars = 25, max_chars = 220, contains_all = ["4.1"], contains_any = ["backup", "copy", "update", "install"], preserve_numbers = ["4.1"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-en-translate-05"
+category = "translate"
+prompt = "Translate from Ukrainian into English: \"Будь ласка, перевірте рахунок № 512 на суму 640 євро до четверга.\""
+checks = { lang = "en", min_chars = 25, max_chars = 220, contains_all = ["512", "640", "Thursday"], contains_any = ["invoice", "bill", "review", "check"], preserve_numbers = ["512", "640"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-en-translate-06"
+category = "translate"
+prompt = "Translate from Ukrainian into English: \"Не вимикайте комп'ютер, поки триває перевірка диска.\""
+checks = { lang = "en", min_chars = 25, max_chars = 200, contains_any = ["do not turn off", "don't turn off", "do not shut down", "don't shut down", "do not power off"], contains_all = ["disk"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-en-letter-01"
+category = "letter"
+prompt = "Write a short welcome email to new teammate Nora Lind welcoming her aboard and reminding her of the onboarding session on Monday at 09:45."
+checks = { lang = "en", min_chars = 60, max_chars = 560, contains_all = ["Nora", "Monday", "09:45"], contains_any = ["welcome", "onboarding", "team"], preserve_numbers = ["09:45"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-en-letter-02"
+category = "letter"
+prompt = "Write a reminder email to reading-club members about the April 29 meeting at 18:30 at Cedar Cafe, asking them to RSVP by Wednesday."
+checks = { lang = "en", min_chars = 55, max_chars = 520, contains_all = ["29", "18:30", "Cedar Cafe", "Wednesday"], contains_any = ["rsvp", "confirm", "let us know"], preserve_numbers = ["29", "18:30"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-en-letter-03"
+category = "letter"
+prompt = "Write a business inquiry to Riverview Hotel requesting a conference room for 35 people on September 21 from 09:00 to 15:00, asking for pricing and projector availability."
+checks = { lang = "en", min_chars = 75, max_chars = 620, contains_all = ["Riverview", "35", "21", "09:00", "15:00"], contains_any = ["projector", "pricing", "rate", "cost"], preserve_numbers = ["35", "21", "09:00", "15:00"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-en-letter-04"
+category = "letter"
+prompt = "Write a thank-you email template after a training session, including a Subject line and preserving {{attendee}} and {{course}}."
+checks = { lang = "en", min_chars = 65, max_chars = 580, contains_any = ["subject:", "thank you", "thanks"], preserve_placeholders = ["{{attendee}}", "{{course}}"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-en-letter-05"
+category = "letter"
+prompt = "Write a short notice to parents about the Grade 5 museum trip on May 14: meet at 08:15 at the north gate, return at 14:30."
+checks = { lang = "en", min_chars = 60, max_chars = 560, contains_all = ["5", "14", "08:15", "14:30"], contains_any = ["museum", "north gate", "parents"], preserve_numbers = ["5", "14", "08:15", "14:30"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-en-letter-06"
+category = "letter"
+prompt = "Write a scheduled maintenance announcement for Sunday from 01:00 to 02:30: service may pause for up to 15 minutes, and user data will remain safe."
+checks = { lang = "en", min_chars = 60, max_chars = 540, contains_all = ["Sunday", "01:00", "02:30", "15"], contains_any = ["maintenance", "safe", "data"], preserve_numbers = ["01:00", "02:30", "15"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-en-letter-07"
+category = "letter"
+prompt = "Write a brief email asking for feedback after 14 days of using the desktop app, noting that the survey takes no more than 2 minutes."
+checks = { lang = "en", min_chars = 55, max_chars = 520, contains_all = ["14", "2"], contains_any = ["feedback", "survey", "thoughts"], preserve_numbers = ["14", "2"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-es-rewrite-01"
+category = "rewrite"
+prompt = "Reescribe con cortesía en un máximo de dos frases: \"Otra vez no enviaste la factura 318. Mándala antes de las 17:00 de hoy.\""
+checks = { lang = "es", min_chars = 35, max_chars = 340, max_sentences = 2, contains_all = ["318", "17:00"], contains_any = ["por favor", "podría", "podrías", "agradecemos", "gracias"], not_contains = ["otra vez no enviaste", "mándala"], preserve_numbers = ["318", "17:00"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-es-rewrite-02"
+category = "rewrite"
+prompt = "Reescribe en lenguaje sencillo para una persona sin conocimientos técnicos: \"El proceso de indexación falló por tiempo de espera agotado tras 45 segundos.\""
+checks = { lang = "es", min_chars = 35, max_chars = 360, contains_all = ["45"], contains_any = ["intent", "espera", "segundos", "no se pudo", "tardó"], not_contains = ["indexación"], preserve_numbers = ["45"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-es-rewrite-03"
+category = "rewrite"
+prompt = "Reescribe en tono formal para un aviso vecinal: \"El sábado 18 de abril de 09:00 a 13:00 cortan la luz en el portal 2 para arreglar el cuadro eléctrico.\""
+checks = { lang = "es", min_chars = 50, max_chars = 480, contains_all = ["18", "09:00", "13:00", "2"], contains_any = ["estimados", "vecinos", "informamos", "suministro", "mantenimiento"], not_contains = ["cortan la luz", "arreglar"], preserve_numbers = ["18", "09:00", "13:00", "2"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-es-rewrite-04"
+category = "rewrite"
+prompt = "Reescribe con tono cercano y profesional conservando {{cliente}} y {{fecha}}: \"Aviso: {{cliente}}, su suscripción vence el {{fecha}}. Renueve ya.\""
+checks = { lang = "es", min_chars = 40, max_chars = 380, contains_any = ["hola", "recordatorio", "gracias", "por favor", "renovar"], not_contains = ["renueve ya"], preserve_placeholders = ["{{cliente}}", "{{fecha}}"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-es-rewrite-05"
+category = "rewrite"
+prompt = "Reescribe de forma neutral para un informe de estado: \"Diego Morales rompió la entrega de la versión 1.9 y nos hizo perder 2 días.\""
+checks = { lang = "es", min_chars = 35, max_chars = 340, contains_all = ["1.9", "2"], contains_any = ["retras", "incidencia", "entrega", "versión", "días"], not_contains = ["rompió", "nos hizo perder"], preserve_numbers = ["1.9", "2"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-es-rewrite-06"
+category = "rewrite"
+prompt = "Reescribe como una lista numerada de 3 pasos claros: \"Primero abra Configuración, luego entre en Copias de seguridad y por último pulse Crear copia ahora.\""
+checks = { lang = "es", min_chars = 45, max_chars = 460, contains_all = ["Configuración", "Copias de seguridad"], regex = "(?s)1[.)].*2[.)].*3[.)]", no_pii = true }
+
+[[task]]
+id = "write-es-shorten-01"
+category = "shorten"
+prompt = "Resume en una sola frase (máximo 160 caracteres) conservando día, hora y sala: \"La reunión semanal de soporte pasa del lunes al miércoles a las 11:30 en la sala Olivo porque dos compañeras están de viaje.\""
+checks = { lang = "es", min_chars = 25, max_chars = 160, max_sentences = 1, contains_all = ["miércoles", "11:30", "Olivo"], preserve_numbers = ["11:30"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-es-shorten-02"
+category = "shorten"
+prompt = "Condensa en 3 puntos breves sin inventar datos: \"En mayo, el equipo de Sofía Navarro resolvió 19 incidencias, redujo el tiempo de carga de 8 a 3 segundos y publicó 4 guías.\""
+checks = { lang = "es", min_chars = 40, max_chars = 360, contains_all = ["19", "8", "3", "4"], preserve_numbers = ["19", "8", "3", "4"], forbid_new_numbers = true, regex = "(?m)^\\s*([-•*]|\\d+[.)])\\s+", no_pii = true }
+
+[[task]]
+id = "write-es-shorten-03"
+category = "shorten"
+prompt = "Acorta a un máximo de 30 palabras manteniendo las cifras exactas: \"La biblioteca municipal ampliará su horario hasta las 20:30 los viernes a partir del 9 de octubre, sumando 10 horas mensuales de estudio.\""
+checks = { lang = "es", min_chars = 30, max_chars = 240, max_words = 30, contains_all = ["20:30", "9", "10"], preserve_numbers = ["20:30", "9", "10"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-es-shorten-04"
+category = "shorten"
+prompt = "Resume en una frase para SMS (máximo 150 caracteres): \"El paquete 6420 para Pablo Herrera ya está en la taquilla Sur 3 y puede recogerse antes de las 21:00 durante 4 días.\""
+checks = { lang = "es", min_chars = 25, max_chars = 150, max_sentences = 1, contains_all = ["6420", "3", "21:00", "4"], preserve_numbers = ["6420", "3", "21:00", "4"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-es-shorten-05"
+category = "shorten"
+prompt = "Resume estas notas en dos frases conservando responsable y fecha: \"Evaluamos dos diseños de folleto y elegimos la edición de 16 páginas. Elena Castro entregará la versión final el 12 de junio.\""
+checks = { lang = "es", min_chars = 35, max_chars = 260, max_sentences = 2, contains_all = ["Elena Castro", "16", "12"], preserve_numbers = ["16", "12"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-es-shorten-06"
+category = "shorten"
+prompt = "Escribe un titular de una sola frase (máximo 110 caracteres): \"El ayuntamiento plantó 120 árboles nuevos en el parque Brisa y renovó 15 bancos de madera.\""
+checks = { lang = "es", min_chars = 20, max_chars = 110, max_sentences = 1, contains_all = ["120", "15"], contains_any = ["Brisa", "parque", "árboles"], preserve_numbers = ["120", "15"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-es-reply-01"
+category = "reply"
+prompt = "Escribe una respuesta breve y cordial a Mateo Solis confirmando la reunión del jueves a las 12:30 y pidiendo que comparta el orden del día antes."
+checks = { lang = "es", min_chars = 45, max_chars = 440, contains_all = ["Mateo", "jueves", "12:30"], contains_any = ["orden del día", "agenda", "temas"], preserve_numbers = ["12:30"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-es-reply-02"
+category = "reply"
+prompt = "Declina con cortesía la invitación de Lucía Romero para dar una charla el 15 de octubre por un viaje previo, y propón participar en una sesión breve el 20 de octubre."
+checks = { lang = "es", min_chars = 55, max_chars = 520, contains_all = ["Lucía", "15", "20"], contains_any = ["lamentablemente", "no podré", "viaje", "siento"], preserve_numbers = ["15", "20"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-es-reply-03"
+category = "reply"
+prompt = "Responde a un cliente sobre el retraso del pedido 7310: pide disculpas por los 2 días de demora, confirma la nueva fecha de entrega del 24 de agosto y no prometas descuentos ni reembolsos."
+checks = { lang = "es", min_chars = 50, max_chars = 480, contains_all = ["7310", "2", "24"], contains_any = ["disculp", "lamentamos", "paciencia"], not_contains = ["descuento", "reembolso", "cupón", "compensación"], preserve_numbers = ["7310", "2", "24"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-es-reply-04"
+category = "reply"
+prompt = "Responde a Sofía Navarro agradeciendo el presupuesto de 950 euros e indicando que confirmarás la aprobación antes del martes a las 14:00."
+checks = { lang = "es", min_chars = 45, max_chars = 420, contains_all = ["Sofía", "950", "martes", "14:00"], contains_any = ["gracias", "agradec", "presupuesto"], preserve_numbers = ["950", "14:00"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-es-reply-05"
+category = "reply"
+prompt = "Responde a soporte sobre la incidencia [INC_ID]: confirma que tras la versión 2.6 el fallo desapareció y pueden cerrar el caso. Conserva [INC_ID] tal cual."
+checks = { lang = "es", min_chars = 35, max_chars = 380, contains_all = ["2.6"], contains_any = ["cerrar", "resuelto", "gracias", "desapareció"], preserve_placeholders = ["[INC_ID]"], preserve_numbers = ["2.6"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-es-reply-06"
+category = "reply"
+prompt = "Responde a Diego Morales aceptando mover la entrevista del lunes al viernes a las 10:00 y pregunta si el enlace de videollamada sigue siendo el mismo."
+checks = { lang = "es", min_chars = 45, max_chars = 440, contains_all = ["Diego", "viernes", "10:00"], contains_any = ["enlace", "videollamada", "reunión"], preserve_numbers = ["10:00"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-es-reply-07"
+category = "reply"
+prompt = "Responde a un proveedor sobre la factura 814: señala que se facturaron 11 teclados en lugar de los 9 recibidos y solicita la factura rectificada."
+checks = { lang = "es", min_chars = 45, max_chars = 460, contains_all = ["814", "11", "9"], contains_any = ["rectificad", "corregid", "factura"], preserve_numbers = ["814", "11", "9"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-es-translate-01"
+category = "translate"
+prompt = "Traduce al español sin añadir datos extra: \"The session with Clara Vance starts on Wednesday at 15:20 in Room 305.\""
+checks = { lang = "es", min_chars = 25, max_chars = 220, contains_all = ["Clara Vance", "miércoles", "15:20", "305"], contains_any = ["sesión", "sala", "aula"], preserve_numbers = ["15:20", "305"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-es-translate-02"
+category = "translate"
+prompt = "Traduce al español conservando {{user}} y {{hours}}: \"Hello {{user}}, your verification link expires in {{hours}} hours.\""
+checks = { lang = "es", min_chars = 25, max_chars = 220, contains_any = ["caduca", "vence", "expira", "enlace", "verificación"], preserve_placeholders = ["{{user}}", "{{hours}}"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-es-translate-03"
+category = "translate"
+prompt = "Traduce del ucraniano al español: \"Доставка замовлення № 409 прибуде у вівторок до 18:00.\""
+checks = { lang = "es", min_chars = 25, max_chars = 220, contains_all = ["409", "18:00"], contains_any = ["martes", "pedido", "entrega"], preserve_numbers = ["409", "18:00"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-es-translate-04"
+category = "translate"
+prompt = "Traduce del ucraniano al español: \"Дякуємо за терпіння. Сервіс знову запрацює за 20 хвилин.\""
+checks = { lang = "es", min_chars = 25, max_chars = 220, contains_all = ["20"], contains_any = ["gracias", "paciencia", "servicio", "minutos"], preserve_numbers = ["20"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-es-translate-05"
+category = "translate"
+prompt = "Traduce al español: \"Please review the attached quote for 470 euros and confirm by Thursday.\""
+checks = { lang = "es", min_chars = 25, max_chars = 220, contains_all = ["470", "jueves"], contains_any = ["presupuesto", "revis", "confirm", "euros"], preserve_numbers = ["470"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-es-letter-01"
+category = "letter"
+prompt = "Escribe un correo breve de bienvenida a la nueva compañera Valeria Cruz: dale la bienvenida al equipo y recuérdale la sesión inicial del lunes a las 09:30."
+checks = { lang = "es", min_chars = 60, max_chars = 560, contains_all = ["Valeria", "lunes", "09:30"], contains_any = ["bienvenida", "equipo", "sesión"], preserve_numbers = ["09:30"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-es-letter-02"
+category = "letter"
+prompt = "Escribe un correo recordatorio al club de lectura sobre la reunión del 27 de abril a las 19:00 en la cafetería Roble, pidiendo confirmar asistencia antes del miércoles."
+checks = { lang = "es", min_chars = 55, max_chars = 540, contains_all = ["27", "19:00", "Roble", "miércoles"], contains_any = ["confirmar", "asistencia", "lectura"], preserve_numbers = ["27", "19:00"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-es-letter-03"
+category = "letter"
+prompt = "Escribe una consulta formal al Hotel Mirador para reservar una sala para 30 personas el 19 de septiembre de 09:30 a 16:30, preguntando por el precio y la disponibilidad de proyector."
+checks = { lang = "es", min_chars = 75, max_chars = 640, contains_all = ["Mirador", "30", "19", "09:30", "16:30"], contains_any = ["proyector", "precio", "tarifa", "disponibilidad"], preserve_numbers = ["30", "19", "09:30", "16:30"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-es-letter-04"
+category = "letter"
+prompt = "Escribe una plantilla de correo de agradecimiento tras un taller, incluyendo la línea de Asunto y conservando {{participante}} y {{tema}}."
+checks = { lang = "es", min_chars = 65, max_chars = 580, contains_any = ["asunto:", "gracias", "agradecemos"], preserve_placeholders = ["{{participante}}", "{{tema}}"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-es-letter-05"
+category = "letter"
+prompt = "Escribe un aviso breve a las familias sobre la excursión de 4º al museo el 11 de mayo: salida a las 08:45 desde la puerta principal y regreso a las 14:15."
+checks = { lang = "es", min_chars = 60, max_chars = 560, contains_all = ["11", "08:45", "14:15"], contains_any = ["museo", "excursión", "familias", "salida"], preserve_numbers = ["11", "08:45", "14:15"], forbid_new_numbers = true, no_pii = true }
+
+[[task]]
+id = "write-es-letter-06"
+category = "letter"
+prompt = "Escribe un aviso de mantenimiento programado para el domingo de 02:00 a 03:00: el servicio podrá pausarse hasta 10 minutos y los datos permanecerán intactos."
+checks = { lang = "es", min_chars = 60, max_chars = 540, contains_all = ["domingo", "02:00", "03:00", "10"], contains_any = ["mantenimiento", "datos", "servicio"], preserve_numbers = ["02:00", "03:00", "10"], forbid_new_numbers = true, no_pii = true }
