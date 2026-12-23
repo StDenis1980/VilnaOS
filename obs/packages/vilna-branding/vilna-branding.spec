@@ -6,7 +6,7 @@
 #
 
 Name:           vilna-branding
-Version:        0.34
+Version:        0.35
 Release:        0
 Summary:        Vilna branding packages
 License:        GPL-3.0-or-later
@@ -40,6 +40,8 @@ Source25:       50-vilna-fingerprint.conf
 Source26:       vilna-link-dns-fallback
 Source27:       50-vilna-stop-timeout.conf
 Source28:       firewalld-public.xml
+Source29:       vilna-update-notice
+Source30:       50-vilna-update-notice.conf
 BuildRequires:  systemd-rpm-macros
 # They own /usr/etc/sudoers.d (0750) and /usr/share/polkit-1/rules.d (0555).
 # The files below go there, but the directories stay theirs: a %%dir of our
@@ -78,13 +80,15 @@ Requires:       jq
 # The login-screen fingerprint overlay (vilna-gdm-fingerprint-overlay).
 Requires:       glib2-tools
 Requires:       /usr/bin/python3
+# The update notice (vilna-update-notice).
+Requires:       python3-gobject
 
 %description -n gnome-branding-Vilna
 GNOME defaults for Vilna: light style, the Сонце wallpaper, the Vilna
 GNOME Shell extension (also on the login screen), the Vilna logo on the
 login screen, Gloxi in the dash, administrator rights for wheel (sudo and
 polkit), Alt+Shift for the keyboard layout, a short wait for programs
-at shutdown, reboot notifications from transactional-update, logind
+at shutdown, a plain-language notice when an update is ready, logind
 settings, GNOME Initial Setup pages (and a quick stop of its session
 on poweroff) and a daily distrobox upgrade.
 The first-boot Flatpak install is vilna-flatpak-defaults.
@@ -163,6 +167,9 @@ install -D -m 0644 %{SOURCE25} %{buildroot}%{_userunitdir}/org.gnome.Shell@gdm.s
 install -D -m 0644 %{SOURCE27} %{buildroot}%{_prefix}/lib/systemd/system.conf.d/50-vilna-stop-timeout.conf
 install -D -m 0644 %{SOURCE27} %{buildroot}%{_prefix}/lib/systemd/user.conf.d/50-vilna-stop-timeout.conf
 
+install -D -m 0755 %{SOURCE29} %{buildroot}%{_libexecdir}/vilna/update-notice
+install -D -m 0644 %{SOURCE30} %{buildroot}%{_userunitdir}/transactional-update-notifier.service.d/50-vilna.conf
+
 %files -n gnome-branding-Vilna
 %dir %{_prefix}/lib/systemd/system.conf.d
 %{_prefix}/lib/systemd/system.conf.d/50-vilna-stop-timeout.conf
@@ -181,6 +188,9 @@ install -D -m 0644 %{SOURCE27} %{buildroot}%{_prefix}/lib/systemd/user.conf.d/50
 %dir %{_libexecdir}/vilna
 %{_libexecdir}/vilna/health-last-working
 %{_libexecdir}/vilna/gdm-fingerprint-overlay
+%{_libexecdir}/vilna/update-notice
+%dir %{_userunitdir}/transactional-update-notifier.service.d
+%{_userunitdir}/transactional-update-notifier.service.d/50-vilna.conf
 %dir %{_userunitdir}/org.gnome.Shell@gdm.service.d
 %{_userunitdir}/org.gnome.Shell@gdm.service.d/50-vilna-fingerprint.conf
 %dir %{_unitdir}/health-checker.service.d
