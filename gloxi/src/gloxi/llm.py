@@ -79,8 +79,11 @@ class ChatClient:
         self.endpoint = endpoint
         self._prefilling: httpx.Response | None = None
         self._stop_prefill = False
+        base_url, socket = localkey.connection(endpoint.url)
+        if transport is None and socket is not None:
+            transport = httpx.HTTPTransport(uds=socket)
         self._http = httpx.Client(
-            base_url=endpoint.url,
+            base_url=base_url,
             headers=headers,
             timeout=httpx.Timeout(endpoint.timeout, connect=5.0),
             transport=transport,

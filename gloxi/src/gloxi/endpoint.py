@@ -64,23 +64,40 @@ class Upstreams:
         transport: httpx.BaseTransport | None = None,
         timeout: float = 300.0,
     ) -> None:
-        self.chat_url = chat_url.rstrip("/")
+        self.transport = transport
+        self.timeout = httpx.Timeout(timeout, connect=5.0)
+        self.http = httpx.Client(timeout=self.timeout, transport=transport)
+        self._sockets: dict[str, httpx.Client] = {}
+        url = chat_url.rstrip("/")
+        self.chat_headers = localkey.headers_for(url, chat_key)
+        self.chat_url, self.chat_http = self._reach(url)
         self.chat_model = chat_model
-        self.chat_headers = localkey.headers_for(self.chat_url, chat_key)
         self.fim_url = ""
+        self.fim_http = self.http
         self.fim_headers: dict[str, str] = {}
         # Why there is no code model yet: shown to the program instead of a suggestion.
         self.fim_problem = FIM_MISSING
         if fim_url:
             self.use_fim(fim_url)
-        self.http = httpx.Client(timeout=httpx.Timeout(timeout, connect=5.0), transport=transport)
+
+    def _reach(self, url: str) -> tuple[str, httpx.Client]:
+        """The address to ask at ``url`` and the client that gets there."""
+        base, socket = localkey.connection(url)
+        if socket is None or self.transport is not None:
+            return base, self.http
+        if socket not in self._sockets:
+            self._sockets[socket] = httpx.Client(
+                timeout=self.timeout, transport=httpx.HTTPTransport(uds=socket)
+            )
+        return base, self._sockets[socket]
 
     def use_fim(self, url: str) -> None:
         self.fim_headers = localkey.headers_for(url.rstrip("/"))
-        self.fim_url = url.rstrip("/")
+        self.fim_url, self.fim_http = self._reach(url.rstrip("/"))
 
     def close(self) -> None:
-        self.http.close()
+        for client in (self.http, *self._sockets.values()):
+            client.close()
 
     def models(self) -> list[str]:
         return [CHAT_MODEL_ID, *([FIM_MODEL_ID] if self.fim_url else [])]
@@ -192,6 +209,7 @@ def make_handler(store: KeyStore, upstreams: Upstreams) -> type[BaseHTTPRequestH
                 data["model"] = upstreams.chat_model
                 self._forward(
                     app,
+                    upstreams.chat_http,
                     f"{upstreams.chat_url}/chat/completions",
                     upstreams.chat_headers,
                     data,
@@ -211,16 +229,18 @@ def make_handler(store: KeyStore, upstreams: Upstreams) -> type[BaseHTTPRequestH
                     if path in ("/infill", "/completion")
                     else f"{upstreams.fim_url}/completions"
                 )
-                self._forward(app, target, upstreams.fim_headers, data)
+                self._forward(app, upstreams.fim_http, target, upstreams.fim_headers, data)
             else:
                 self._refuse(404, "Not found.", app)
 
-        def _forward(self, app: str, url: str, headers: dict[str, str], data: dict) -> None:
-            request = upstreams.http.build_request(
+        def _forward(
+            self, app: str, http: httpx.Client, url: str, headers: dict[str, str], data: dict
+        ) -> None:
+            request = http.build_request(
                 "POST", url, json=data, headers={**headers, "Accept": "*/*"}
             )
             try:
-                response = upstreams.http.send(request, stream=True)
+                response = http.send(request, stream=True)
             except httpx.HTTPError as exc:
                 self._refuse(502, f"Gloxi's model does not answer: {type(exc).__name__}", app)
                 return
@@ -323,7 +343,8 @@ def code_engine(env: dict[str, str] | None = None) -> Any:
     path = verified(CODE_MODEL, models_dir(env))
     if binary is None or path is None:
         return None
-    return Engine(binary, path, CODE_URL, args=CODE_SERVER_ARGS)
+    url = localkey.private_url("gloxi-code", env) or CODE_URL
+    return Engine(binary, path, url, args=CODE_SERVER_ARGS)
 
 
 def start_from_settings(

@@ -99,6 +99,18 @@ impl Owner {
     }
 }
 
+/// sandrod.service names the socket of Vilna's model here (vilna-llm.service).
+const KEROS_MODEL_ENV: &str = "SANDRO_KEROS_MODEL";
+
+/// Without a `keros_model` in the settings: the model of the service's
+/// environment, else a llama-server started by hand on this computer. A value
+/// that is not on this computer is not used.
+fn default_keros_model(from_env: Option<String>) -> String {
+    from_env
+        .and_then(|url| crate::keros_model::require_loopback(&url).ok())
+        .unwrap_or_else(|| "http://127.0.0.1:8080/v1".to_owned())
+}
+
 fn defaults(owner: &Owner) -> Config {
     Config {
         allowed_roots: vec![expand_user("~/Documents", &owner.home)],
@@ -106,7 +118,7 @@ fn defaults(owner: &Owner) -> Config {
         bulk_threshold: 20,
         confirm_timeout: 120.0,
         max_level: MAX_LEVEL,
-        keros_model: Some("http://127.0.0.1:8080/v1".to_owned()),
+        keros_model: Some(default_keros_model(std::env::var(KEROS_MODEL_ENV).ok())),
         keros_budget: 60.0,
         state_dir: owner.state_dir.clone(),
     }

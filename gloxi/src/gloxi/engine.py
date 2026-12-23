@@ -12,7 +12,8 @@ Rules:
   model, the size, where it comes from and where it will be kept.
 - The file is checked against the SHA-256 pinned here before it is used;
   a file that does not match is deleted.
-- The server listens only on 127.0.0.1.
+- The server listens only on this computer: on a private Unix socket in the
+  Flatpak (gloxi.localkey), else on 127.0.0.1.
 """
 
 from __future__ import annotations
@@ -477,34 +478,34 @@ def is_local_url(url: str) -> bool:
 
 def listening(url: str, client: httpx.Client | None = None, timeout: float = 2.0) -> bool:
     """True if an OpenAI-compatible server answers at ``url`` (…/v1)."""
+    url, socket = localkey.connection(url)
     base = url.rstrip("/").removesuffix("/v1")
     try:
         if client is not None:
             return client.get(f"{base}/health", timeout=timeout).status_code == 200
+        if socket is not None:
+            with httpx.Client(transport=httpx.HTTPTransport(uds=socket)) as own:
+                return own.get(f"{base}/health", timeout=timeout).status_code == 200
         return httpx.get(f"{base}/health", timeout=timeout).status_code == 200
-    except httpx.HTTPError:
+    except (httpx.HTTPError, OSError):
         return False
 
 
 class Engine:
-    """A ``llama-server`` child process on 127.0.0.1, stopped with Gloxi."""
+    """A ``llama-server`` child process on this computer, stopped with Gloxi."""
 
     def __init__(
         self, binary: str, model_path: Path, url: str, *, args: tuple[str, ...] = SERVER_ARGS
     ) -> None:
-        host, port = _host_port(url)
-        if host not in ("127.0.0.1", "localhost"):
-            raise EngineError("Gloxi starts the model only on 127.0.0.1")
-        self.argv = [
-            binary,
-            "--model",
-            str(model_path),
-            "--host",
-            "127.0.0.1",
-            "--port",
-            str(port),
-            *args,
-        ]
+        self.socket = localkey.socket_path(url)
+        if self.socket is not None:
+            listen = ["--host", self.socket]
+        else:
+            host, port = _host_port(url)
+            if host not in ("127.0.0.1", "localhost"):
+                raise EngineError("Gloxi starts the model only on 127.0.0.1")
+            listen = ["--host", "127.0.0.1", "--port", str(port)]
+        self.argv = [binary, "--model", str(model_path), *listen, *args]
         self.url = url
         self._proc: subprocess.Popen | None = None
         self._lock = threading.Lock()
@@ -523,6 +524,7 @@ class Engine:
             # from the working directory, which must not be the person's.
             # GLOXI_ENGINE_LOG=<file>: keep the server's messages there, to find
             # out why a first question waits (a VM check). Off by default.
+            self._remove_socket()  # left by a server that was killed
             log_path = os.environ.get("GLOXI_ENGINE_LOG")
             log = open(log_path, "ab") if log_path else subprocess.DEVNULL  # noqa: SIM115
             try:
@@ -533,6 +535,8 @@ class Engine:
                     stdout=log,
                     stderr=log,
                     start_new_session=True,
+                    # The socket the server makes is for this person only.
+                    umask=0o077,
                 )
             finally:
                 if log_path:
@@ -551,14 +555,26 @@ class Engine:
     def stop(self) -> None:
         with self._lock:
             proc, self._proc = self._proc, None
-        if proc is None or proc.poll() is not None:
+        if proc is None:
             return
-        proc.terminate()
+        if proc.poll() is None:
+            proc.terminate()
+            try:
+                proc.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait()
+        self._remove_socket()
+
+    def _remove_socket(self) -> None:
+        """llama-server cannot listen where a socket file already is."""
+        if self.socket is None:
+            return
         try:
-            proc.wait(timeout=10)
-        except subprocess.TimeoutExpired:
-            proc.kill()
-            proc.wait()
+            if stat.S_ISSOCK(os.lstat(self.socket).st_mode):
+                os.unlink(self.socket)
+        except OSError:
+            pass  # no such file, or the server will say it cannot listen
 
 
 # -- what to do at start-up ---------------------------------------------------------
