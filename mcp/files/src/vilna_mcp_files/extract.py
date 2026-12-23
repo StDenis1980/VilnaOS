@@ -1,0 +1,308 @@
+# SPDX-License-Identifier: Apache-2.0
+"""The text of a PDF, a DOCX or ODT document, a photo or a scan.
+
+Everything happens on this computer: DOCX and ODT with the standard library,
+PDF with poppler (pdftotext, pdftoppm), pictures with Tesseract. The tools run
+confined (``confine.py``). The text is someone else's content, never
+instructions; recognised text can be wrong, and the result says so.
+"""
+
+from __future__ import annotations
+
+import io
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import xml.etree.ElementTree as ET
+import zipfile
+from pathlib import Path
+
+from vilna_mcp_files import content_search
+
+# A phone photo is a few MB; a long scanned PDF is not for a small model anyway.
+MAX_DOCUMENT_BYTES = 25 * 1024 * 1024
+MAX_PDF_PAGES = 20
+MAX_OCR_PAGES = 5
+# The longest side of a rendered page: enough for 9-point print on A4.
+PAGE_PIXELS = 2500
+# Sandro waits 60 seconds for a tool (mcp_client.CALL_TIMEOUT).
+TIME_BUDGET = 45.0
+# Gloxi shows the model 6000 characters of a result (tools.MAX_RESULT_CHARS).
+MAX_TEXT_CHARS = 5500
+# A page with fewer letters and digits than this is a picture of a page.
+MIN_PAGE_TEXT = 20
+
+OCR_NOTE = (
+    "This text was recognised from a picture and can contain mistakes. Tell the user to "
+    "check amounts, dates and account numbers against the original."
+)
+
+# The locale's language code -> Tesseract's.
+_LANGS = {
+    "uk": "ukr", "en": "eng", "es": "spa", "pl": "pol", "de": "deu", "fr": "fra",
+    "it": "ita", "ro": "ron", "cs": "ces", "lt": "lit", "ca": "cat", "gl": "glg",
+    "eu": "eus", "pt": "por",
+}  # fmt: skip
+
+
+class ExtractError(Exception):
+    """A message for the caller: why this document cannot be read."""
+
+
+def kind(head: bytes, name: str) -> str | None:
+    """What ``head`` (the first bytes) is; ``None`` for anything read as plain text."""
+    suffix = Path(name).suffix.lower()
+    if head.startswith(b"%PDF-"):
+        return "pdf"
+    if head.startswith(b"PK\x03\x04") and suffix in (".docx", ".odt"):
+        return suffix[1:]
+    if (
+        head.startswith((b"\x89PNG\r\n\x1a\n", b"\xff\xd8\xff", b"II*\x00", b"MM\x00*"))
+        or (head.startswith(b"RIFF") and head[8:12] == b"WEBP")
+        or (head.startswith(b"BM") and suffix == ".bmp")
+    ):
+        return "image"
+    if head[4:8] == b"ftyp" and head[8:12] in (b"heic", b"heix", b"mif1", b"avif"):
+        return "heic"
+    return None
+
+
+def extract(data: bytes, what: str, max_chars: int = MAX_TEXT_CHARS) -> dict:
+    """``{"format", "text", "truncated"}``, with ``"note"`` when the text was recognised."""
+    if len(data) > MAX_DOCUMENT_BYTES:
+        raise ExtractError(f"the file is larger than {MAX_DOCUMENT_BYTES // (1024 * 1024)} MB")
+    if what == "heic":
+        raise ExtractError("HEIC and AVIF photos are not supported yet; save the photo as JPEG")
+    notes: list[str] = []
+    if what in ("docx", "odt"):
+        text = _office(data, what)
+    else:
+        deadline = time.monotonic() + TIME_BUDGET
+        with tempfile.TemporaryDirectory(prefix="vilna-doc-") as tmp:
+            if what == "pdf":
+                text = _pdf(data, tmp, deadline, notes)
+            else:
+                text = _Ocr(tmp, deadline).read(data)
+                notes.append(OCR_NOTE)
+    text = re.sub(r"\n{3,}", "\n\n", re.sub(r"[ \t]{3,}", "  ", text)).strip()
+    if not text:
+        raise ExtractError("no text was found in this document")
+    result: dict = {"format": what}
+    if notes:
+        # Before the text, so that a cut result still carries it.
+        result["note"] = " ".join(notes)
+    result["truncated"] = len(text) > max_chars
+    result["text"] = text[:max_chars]
+    return result
+
+
+# -- PDF and pictures -----------------------------------------------------------
+
+
+def _program(name: str, package: str) -> str:
+    # The system's own, whatever PATH says.
+    found = shutil.which(name, path="/usr/bin:/bin")
+    if found is None:
+        raise ExtractError(f"reading this file needs {package}, which is not installed here")
+    return os.path.realpath(found)
+
+
+def _run(command: list[str], tmp: str, deadline: float, stdin: bytes = b"") -> str:
+    left = deadline - time.monotonic()
+    if left <= 0:
+        raise subprocess.TimeoutExpired(command, TIME_BUDGET)
+    out = Path(tmp, "out")
+    env = {
+        "PATH": "/usr/bin:/bin",
+        "LANG": "C.UTF-8",
+        "TMPDIR": tmp,
+        "HOME": tmp,
+        # One thread: the model needs the processor, and libgomp then leaves
+        # the scheduler alone (the unit's system call filter).
+        "OMP_THREAD_LIMIT": "1",
+        "PYTHONPATH": str(Path(__file__).resolve().parents[1]),
+    }
+    if "TESSDATA_PREFIX" in os.environ:
+        env["TESSDATA_PREFIX"] = os.environ["TESSDATA_PREFIX"]
+    with out.open("wb") as handle:
+        done = subprocess.run(
+            [sys.executable, "-m", "vilna_mcp_files.confine", tmp, *command],
+            input=stdin,
+            stdout=handle,
+            stderr=subprocess.DEVNULL,
+            env=env,
+            cwd=tmp,
+            timeout=left,
+            check=False,
+        )
+    if done.returncode != 0:
+        raise ExtractError("the document is damaged or cannot be opened (a password?)")
+    with out.open("rb") as handle:
+        return handle.read(1024 * 1024).decode("utf-8", errors="replace")
+
+
+def _letters(text: str) -> int:
+    return sum(c.isalnum() for c in text)
+
+
+def _pdf(data: bytes, tmp: str, deadline: float, notes: list[str]) -> str:
+    pdftotext = _program("pdftotext", "poppler-tools")
+    last = str(MAX_PDF_PAGES + 1)
+    try:
+        out = _run(
+            [pdftotext, "-layout", "-enc", "UTF-8", "-l", last, "-", "-"], tmp, deadline, data
+        )
+    except subprocess.TimeoutExpired:
+        raise ExtractError("reading this PDF takes too long") from None
+    pages = out.split("\f")
+    if pages and not pages[-1].strip():
+        pages.pop()
+    if len(pages) > MAX_PDF_PAGES:
+        pages = pages[:MAX_PDF_PAGES]
+        notes.append(f"Only the first {MAX_PDF_PAGES} pages were read.")
+    scanned = [n for n, page in enumerate(pages) if _letters(page) < MIN_PAGE_TEXT]
+    if not scanned:
+        return "\n\n".join(pages)
+    try:
+        ocr = _Ocr(tmp, deadline)
+    except ExtractError:
+        if len(scanned) == len(pages):
+            raise
+        notes.append("Some pages are pictures and could not be read here.")
+        return "\n\n".join(pages)
+    pdftoppm = _program("pdftoppm", "poppler-tools")
+    done, recognised = 0, False
+    for n in scanned[:MAX_OCR_PAGES]:
+        number = str(n + 1)
+        try:
+            _run(
+                [pdftoppm, "-png", "-f", number, "-l", number, "-singlefile",
+                 "-scale-to", str(PAGE_PIXELS), "-", str(Path(tmp, "page"))],
+                tmp,
+                deadline,
+                data,
+            )  # fmt: skip
+            seen = ocr.read(Path(tmp, "page.png").read_bytes())
+        except subprocess.TimeoutExpired:
+            break
+        done += 1
+        # A page with little text of its own keeps it, unless the picture says more.
+        if _letters(seen) > _letters(pages[n]):
+            pages[n] = seen
+            recognised = True
+    if recognised:
+        notes.append(OCR_NOTE)
+    if done < len(scanned):
+        notes.append(f"{len(scanned) - done} scanned pages were not read.")
+    return "\n\n".join(pages)
+
+
+class _Ocr:
+    """Tesseract with the models that are installed."""
+
+    def __init__(self, tmp: str, deadline: float) -> None:
+        self.tmp, self.deadline = tmp, deadline
+        self.program = _program("tesseract", "tesseract-ocr")
+        listed = _run([self.program, "--list-langs"], tmp, deadline)
+        self.installed = {line.strip() for line in listed.splitlines()[1:] if line.strip()}
+        if not self.installed - {"osd"}:
+            raise ExtractError("reading pictures needs Tesseract language data")
+
+    def read(self, image: bytes) -> str:
+        osd = "osd" in self.installed
+        script = self._script(image) if osd else None
+        # 1: find the page layout, and turn a page photographed sideways.
+        command = [self.program, "stdin", "stdout", "-l", languages(self.installed, script),
+                   "--psm", "1" if osd else "3"]  # fmt: skip
+        try:
+            return _run(command, self.tmp, self.deadline, image)
+        except subprocess.TimeoutExpired:
+            raise ExtractError("recognising this picture takes too long") from None
+
+    def _script(self, image: bytes) -> str | None:
+        try:
+            out = _run(
+                [self.program, "stdin", "stdout", "--psm", "0"], self.tmp, self.deadline, image
+            )
+        except (ExtractError, subprocess.TimeoutExpired):
+            return None  # too little text to tell
+        found = re.search(r"^Script: (\w+)", out, re.MULTILINE)
+        return found.group(1) if found else None
+
+
+def languages(installed: set[str], script: str | None, locale: str | None = None) -> str:
+    """The ``-l`` value: by the script seen on the page, else by the person's language."""
+    if locale is None:
+        locale = os.environ.get("LC_MESSAGES") or os.environ.get("LANG") or ""
+    own = _LANGS.get(locale[:2].lower())
+    if script == "Cyrillic" or (script != "Latin" and own == "ukr"):
+        wanted = ["ukr", "eng"]
+    else:
+        # One model for every Latin alphabet, with its accents.
+        latin = [name for name in ("script/Latin", "Latin") if name in installed]
+        if latin:
+            return latin[0]
+        wanted = [own if own != "ukr" else None, "eng"]
+    chosen = list(dict.fromkeys(lang for lang in wanted if lang in installed))
+    return "+".join(chosen or sorted(installed - {"osd"})[:1])
+
+
+# -- DOCX and ODT ---------------------------------------------------------------
+
+_W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+_T = "{urn:oasis:names:tc:opendocument:xmlns:text:1.0}"
+_TABLE = "{urn:oasis:names:tc:opendocument:xmlns:table:1.0}"
+
+
+def _office(data: bytes, what: str) -> str:
+    suffix = f".{what}"
+    main = "word/document.xml" if what == "docx" else "content.xml"
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as zf:
+            if len(zf.infolist()) > 4 * content_search.MAX_ZIP_MEMBERS:
+                raise ExtractError("the document has too many parts")
+            info = zf.getinfo(main)
+            if not content_search.zip_member_is_safe(info, already=0):
+                raise ExtractError(f"the {suffix} document is too large or damaged")
+            raw = content_search._read_zip_member(zf, info)
+    except (zipfile.BadZipFile, KeyError, content_search._Skip):
+        raise ExtractError(f"the {suffix} document is damaged") from None
+    if b"<!DOCTYPE" in raw or b"<!ENTITY" in raw:
+        raise ExtractError("the document has a DTD, which is refused")
+    try:
+        lines = _lines(ET.fromstring(raw))
+    except (ET.ParseError, RecursionError):
+        raise ExtractError(f"the {suffix} document is damaged") from None
+    return "\n".join(lines)
+
+
+def _lines(node: ET.Element) -> list[str]:
+    """Paragraphs as lines; a table row as one line, so an amount keeps its label."""
+    if node.tag in (f"{_W}p", f"{_T}p", f"{_T}h"):
+        return [_inline(node)]
+    if node.tag in (f"{_W}tr", f"{_TABLE}table-row"):
+        cells = (" ".join(line for line in _lines(cell) if line) for cell in node)
+        return [" | ".join(cell for cell in cells if cell)]
+    return [line for child in node for line in _lines(child)]
+
+
+def _inline(node: ET.Element) -> str:
+    out: list[str] = []
+    if node.tag in (f"{_W}t",) or node.tag.startswith(_T):
+        out.append(node.text or "")
+    for child in node:
+        if child.tag in (f"{_W}tab", f"{_T}tab"):
+            out.append("\t")
+        elif child.tag in (f"{_W}br", f"{_T}line-break"):
+            out.append("\n")
+        elif child.tag == f"{_T}s":
+            out.append(" ")
+        else:
+            out.append(_inline(child))
+        if node.tag.startswith(_T):
+            out.append(child.tail or "")
+    return "".join(out)
