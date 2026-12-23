@@ -42,6 +42,24 @@ def week_named(message: str) -> bool:
     return bool(_WEEK.search(low)) and not _IN_A_WEEK.search(low)
 
 
+# What may stand beside the day in a follow-up with no "and": "в суботу?", "on the 27th?".
+_BESIDE_WORDS = (
+    "на в у через о on the of next this in one a наступному наступний наступного цьому цей "
+    "тиждень тижні тижня week вихідні вихідних вихідними weekend завтра післязавтра сьогодні "
+    "today tomorrow day after"
+)
+_BESIDE = frozenset(_fold(w) for w in _BESIDE_WORDS.split())
+_TOKEN = re.compile(r"\d+(?:-?(?:го|е|st|nd|rd|th))?|[^\W\d_]+(?:['’ʼ-][^\W\d_]+)*")
+
+
+def only_a_day(message: str) -> bool:
+    """Whether the message is a day and nothing else: "Купити молоко завтра" is not."""
+    words = [_fold(w) for w in _TOKEN.findall(message.lower())]
+    return bool(words) and all(
+        w[0].isdigit() or w in _BESIDE or w in MONTHS or w in _WEEKDAY for w in words
+    )
+
+
 def _date(year: int, month: int, day: int) -> date | None:
     try:
         return date(year, month, day)

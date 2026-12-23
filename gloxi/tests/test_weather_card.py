@@ -145,3 +145,29 @@ def test_next_week_after_the_weather_is_a_forecast_not_a_guess():
     assert detect(tools, said, state) == "weather"
     secretary = Secretary(tools, Model({}), state=state, today=TODAY, user_turn=2, now=lambda: NOW)
     assert "".join(secretary.run(said)).count("2026-12-") == 7
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Гарних вихідних!",
+        "Happy weekend!",
+        "See you Saturday",
+        "Купити молоко завтра",
+        "Що на завтра?",
+        "Яке сьогодні число?",
+    ],
+)
+def test_a_day_inside_other_words_is_not_about_the_weather(text):
+    tools = Tools({"weather_forecast": {"available": True, "days": DAYS, "current": CURRENT}})
+    state = State()
+    state.remember("weather", {"place": "Мадрид", "days": 0, "ahead": 0})
+    assert detect(tools, text, state) != "weather"
+
+
+@pytest.mark.parametrize("text", ["27 грудня?", "в суботу?", "Завтра?", "на вихідних?"])
+def test_a_day_alone_follows_the_weather(text):
+    tools = Tools({"weather_forecast": {"available": True, "days": DAYS, "current": CURRENT}})
+    state = State()
+    state.remember("weather", {"place": "Мадрид", "days": 0, "ahead": 0})
+    assert detect(tools, text, state) == "weather"

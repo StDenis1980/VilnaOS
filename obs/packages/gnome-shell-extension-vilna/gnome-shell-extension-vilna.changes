@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Wed Dec 23 12:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- 0.46: the weather card of the desktop widgets turns over to the forecast,
+  seven days or three days around the asked date; the Gloxi side panel shows
+  the same card under a weather answer.
+-------------------------------------------------------------------
 Thu Dec 17 09:40:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - 0.45: a click anywhere in the bordered message field of the Gloxi side

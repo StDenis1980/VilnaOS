@@ -530,7 +530,7 @@ def _weather_follow(text: str, state: State | None, today: date | None = None) -
         or weather_card.named_day(text, today or date.today()) is not None
         or weather_card.week_named(text)
     )
-    if words <= 3 and when:  # "27 грудня?" needs no "and"
+    if when and weather_card.only_a_day(text):  # "27 грудня?" needs no "and"
         return True
     if words > 6 or not _AND.search(low):
         return False
