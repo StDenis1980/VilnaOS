@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+import json
+
 import pytest
 from fake_server import FakeLlamaServer
 from helpers import ask
@@ -97,3 +99,37 @@ def test_a_search_held_back_for_consent_is_not_called_a_failed_search():
 
     out = ask(conversation(Searching(), Held(headlines=[item("x")])), "Any headlines today?")
     assert sources.SEARCH_FAILED not in out
+
+
+class FollowUp(FakeLlamaServer):
+    """Searches, answers, and then answers a follow-up without searching."""
+
+    def __init__(self, follow_up: str) -> None:
+        super().__init__()
+        self.answers = ["Opened [1].", follow_up]
+
+    def _handle(self, request):
+        import httpx
+
+        if request.url.path.endswith("/models"):
+            return httpx.Response(200, json={"data": [{"id": "local"}]})
+        self.turns = getattr(self, "turns", 0) + 1
+        if self.turns == 1:
+            head = {"index": 0, "id": "c0", "type": "function"}
+            head["function"] = {"name": "news_headlines", "arguments": "{}"}
+            delta = {"tool_calls": [head]}
+        else:
+            delta = {"content": self.answers.pop(0)}
+        body = f"data: {json.dumps({'choices': [{'delta': delta}]})}\n\ndata: [DONE]\n\n"
+        return httpx.Response(
+            200, content=body.encode(), headers={"content-type": "text/event-stream"}
+        )
+
+
+@pytest.mark.parametrize("follow_up", [f"Here: [the story]({MADE_UP}).", "[1] Gazette"])
+def test_a_link_asked_for_in_the_next_message_is_the_programs(follow_up):
+    tools = FakeNewsTools(headlines=[item("Hall opens", link=REAL)])
+    conv = conversation(FollowUp(follow_up), tools)
+    ask(conv, "Any headlines today?")
+    out = ask(conv, "Give me the link.")
+    assert REAL in out and "invented" not in out

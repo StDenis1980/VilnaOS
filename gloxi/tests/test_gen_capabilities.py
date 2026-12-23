@@ -202,7 +202,7 @@ def test_operations_the_model_sees(image, flatpak):
     files = ops(image, "org.vilna.mcp.files")
     assert files["delete"].offered and files["delete"].level == "R3"
     assert files["tidy_plan"].why == gc.WHY_FLOW
-    assert files["search_content"].why == gc.WHY_NOT_FUNCTION
+    assert files["search_content"].why == gc.WHY_FLOW  # gloxi.freelance
     lite = ops(flatpak, "org.vilna.mcp.files")
     assert {n for n, op in lite.items() if op.offered} == {
         "list",

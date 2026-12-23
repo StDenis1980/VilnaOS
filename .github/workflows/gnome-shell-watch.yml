@@ -38,9 +38,25 @@ jobs:
     runs-on: ubuntu-latest
     container: opensuse/tumbleweed
     steps:
+      - name: Retry helper for the package mirrors
+        # The Tumbleweed mirrors are published in pieces: zypper fails for some
+        # minutes ("Repository is invalid", 404, timeouts) and then works.
+        run: |
+          cat > /usr/local/bin/again <<'EOF'
+          #!/bin/sh
+          for attempt in 1 2 3 4 5; do
+            "$@" && exit 0
+            code=$?
+            [ "$attempt" = 5 ] && exit "$code"
+            echo "::warning::$1 failed with code $code (attempt $attempt of 5)"
+            sleep $((attempt * 60))
+            zypper -n clean --metadata || true
+          done
+          EOF
+          chmod +x /usr/local/bin/again
       - name: Install GNOME Shell
         run: >
-          zypper -n --gpg-auto-import-keys install --no-recommends
+          again zypper -n --gpg-auto-import-keys install --no-recommends
           git tar gzip python3 glib2-tools gnome-shell
       - uses: actions/checkout@v4
         with:
@@ -71,7 +87,7 @@ jobs:
           esac
       - name: Install what a headless Shell needs
         run: >
-          zypper -n install --no-recommends
+          again zypper -n install --no-recommends
           gjs typelib-1_0-Gtk-4_0 dbus-1 dbus-1-daemon ibus dejavu-fonts
           adwaita-icon-theme gsettings-desktop-schemas
       - name: The extension in a headless Shell, user session
@@ -89,10 +105,26 @@ jobs:
     env:
       NEXT_MAJOR: "52"
     steps:
+      - name: Retry helper for the package mirrors
+        # The Tumbleweed mirrors are published in pieces: zypper fails for some
+        # minutes ("Repository is invalid", 404, timeouts) and then works.
+        run: |
+          cat > /usr/local/bin/again <<'EOF'
+          #!/bin/sh
+          for attempt in 1 2 3 4 5; do
+            "$@" && exit 0
+            code=$?
+            [ "$attempt" = 5 ] && exit "$code"
+            echo "::warning::$1 failed with code $code (attempt $attempt of 5)"
+            sleep $((attempt * 60))
+            zypper -n clean --metadata || true
+          done
+          EOF
+          chmod +x /usr/local/bin/again
       - name: Install the coming GNOME Shell
         id: install
         run: |
-          zypper -n --gpg-auto-import-keys install --no-recommends git tar gzip python3 glib2-tools
+          again zypper -n --gpg-auto-import-keys install --no-recommends git tar gzip python3 glib2-tools
           if zypper -n --gpg-auto-import-keys ar -f -p 70 \
               https://download.opensuse.org/repositories/GNOME:/Next/openSUSE_Tumbleweed/ gnome-next \
              && zypper -n --gpg-auto-import-keys refresh gnome-next \
@@ -132,7 +164,7 @@ jobs:
       - name: Install what a headless Shell needs
         if: steps.install.outputs.have == 'yes'
         run: >
-          zypper -n install --no-recommends
+          again zypper -n install --no-recommends
           gjs typelib-1_0-Gtk-4_0 dbus-1 dbus-1-daemon ibus dejavu-fonts
           adwaita-icon-theme gsettings-desktop-schemas
       - name: The extension in a headless Shell (the extension may not list this version yet)

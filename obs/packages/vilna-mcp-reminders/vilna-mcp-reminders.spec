@@ -23,6 +23,8 @@ BuildRequires:  %{python_module wheel}
 BuildRequires:  fdupes
 BuildRequires:  python-rpm-macros
 BuildRequires:  systemd-rpm-macros
+# the tests use zoneinfo (Europe/Madrid); the OBS build root has no tz data
+BuildRequires:  timezone
 Requires:       python3 >= 3.11
 Requires:       glib2-tools
 BuildArch:      noarch
