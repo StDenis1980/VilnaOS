@@ -414,19 +414,24 @@ def _snapped_drop(
 
 def first_paragraph(text: str) -> str:
     """The first paragraph of ``text``: up to the first blank line, else the first line."""
-    if "\n\n" in text:
-        return text.split("\n\n", 1)[0].rstrip()
-    if "\n" in text:
-        return text.split("\n", 1)[0].rstrip()
-    return text
+    trimmed = text.lstrip(" \t\r\n")
+    if not trimmed:
+        return ""
+    if "\r\n\r\n" in trimmed:
+        return trimmed.split("\r\n\r\n", 1)[0].rstrip()
+    if "\n\n" in trimmed:
+        return trimmed.split("\n\n", 1)[0].rstrip()
+    if "\n" in trimmed:
+        return trimmed.split("\n", 1)[0].rstrip()
+    return trimmed
 
 
 def shorten_reply(content: str) -> str | None:
     """First paragraph plus the shortened mark, or ``None`` when that is not shorter."""
-    if not content:
+    if not isinstance(content, str) or not content:
         return None
     paragraph = first_paragraph(content)
-    if paragraph == content:
+    if not paragraph or paragraph == content:
         return None
     shortened = f"{paragraph}\n{SHORTENED_MARK}"
     if len(shortened) >= len(content):
@@ -460,7 +465,10 @@ def _reduce(
             if message.get("role") != "assistant":
                 new_exchange.append(message)
                 continue
-            content = message.get("content") or ""
+            content = message.get("content")
+            if not isinstance(content, str) or not content:
+                new_exchange.append(message)
+                continue
             shorter = shorten_reply(content)
             if shorter is None:
                 new_exchange.append(message)
@@ -496,24 +504,38 @@ def _pending_list(
     if isinstance(pending, str):
         return [{"role": "user", "content": pending}] if pending else []
     if isinstance(pending, Mapping):
-        return [{"role": pending["role"], "content": pending.get("content")}]
+        return [{k: pending[k] for k in pending}]
     return [{k: m[k] for k in m} for m in pending]  # type: ignore[misc]
 
 
 def _exchanges(history: Sequence[Message]) -> list[list[Message]]:
-    """Group ``history`` into user–assistant pairs; leftovers stay their own group."""
+    """Group ``history`` into atomic user–assistant (and tool-call/result) turns."""
     pairs: list[list[Message]] = []
     i = 0
     n = len(history)
     while i < n:
         current = history[i]
-        if (
-            i + 1 < n
-            and current.get("role") == "user"
-            and history[i + 1].get("role") == "assistant"
-        ):
-            pairs.append([current, history[i + 1]])
+        role = current.get("role")
+        if role == "user" and i + 1 < n and history[i + 1].get("role") == "assistant":
+            group: list[Message] = [current, history[i + 1]]
             i += 2
+            while group[-1].get("role") == "assistant" and group[-1].get("tool_calls") and i < n:
+                while i < n and history[i].get("role") == "tool":
+                    group.append(history[i])
+                    i += 1
+                if i < n and history[i].get("role") == "assistant":
+                    group.append(history[i])
+                    i += 1
+                else:
+                    break
+            pairs.append(group)
+        elif role == "assistant" and current.get("tool_calls"):
+            group = [current]
+            i += 1
+            while i < n and history[i].get("role") == "tool":
+                group.append(history[i])
+                i += 1
+            pairs.append(group)
         else:
             pairs.append([current])
             i += 1

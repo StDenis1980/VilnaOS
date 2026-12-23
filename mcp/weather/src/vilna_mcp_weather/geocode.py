@@ -198,6 +198,18 @@ _COUNTRY_RAW: dict[str, tuple[str, ...]] = {
     "AR": ("Argentina", "Argentine", "Argentinien", "Argentyna", "Аргентина"),
     "AT": ("Austria", "Autriche", "Österreich", "Austria", "Австрія"),
     "AU": ("Australia", "Australie", "Australien", "Austrália", "Австралія"),
+    "BY": (
+        "Belarus",
+        "Biélorussie",
+        "Bielorrusia",
+        "Białoruś",
+        "Weißrussland",
+        "Bielorussia",
+        "Bělorusko",
+        "Baltarusija",
+        "Bielorússia",
+        "Білорусь",
+    ),
     "BE": ("Belgium", "Belgique", "Belgien", "Bélgica", "Belgia", "Belgio", "Belgija", "Бельгія"),
     "BR": ("Brazil", "Brasil", "Brésil", "Brasilien", "Brazylia", "Бразилія"),
     "CA": ("Canada", "Kanada", "Canadá", "Канада"),
@@ -983,14 +995,17 @@ def chosen_place(stored: tuple[str, float, float] | None) -> Place | None:
     if stored is None or len(stored) != 3:
         return None
     name, lat, lon = stored
-    if not isinstance(name, str) or not name.strip():
+    if not isinstance(name, str):
+        return None
+    cleaned = clean_text(name)
+    if not cleaned:
         return None
     if not _finite(lat) or not _finite(lon):
         return None
     if abs(lat) > 90 or abs(lon) > 180:
         return None
     return Place(
-        name=clean_text(name),
+        name=cleaned,
         latitude=float(lat),
         longitude=float(lon),
         country="",
@@ -1345,7 +1360,8 @@ class GSettingsLocation:
             return None
         try:
             source = Gio.SettingsSchemaSource.get_default()
-            if source is None or source.lookup(SCHEMA_ID, True) is None:
+            schema = source.lookup(SCHEMA_ID, True) if source is not None else None
+            if schema is None or not schema.has_key(LOCATION_KEY):
                 return None
             settings = Gio.Settings.new(SCHEMA_ID)
             packed = settings.get_value(LOCATION_KEY).unpack()
@@ -1555,6 +1571,13 @@ def _attempts(name: str, country: str | None) -> list[tuple[str, str, str | None
         seen.add(key)
         steps.append((kind, text, code))
 
+    if country:
+        add("country", name, country)
+        if has_cyrillic(name):
+            for variant in transliterate_variants(name):
+                add("country", variant, country)
+        if has_diacritics(name):
+            add("country", fold_marks(name), country)
     add("as_written", name, None)
     if has_cyrillic(name):
         for variant in transliterate_variants(name):
@@ -1565,11 +1588,4 @@ def _attempts(name: str, country: str | None) -> list[tuple[str, str, str | None
         for variant in transliterate_variants(name):
             if has_diacritics(variant):
                 add("no_diacritics", fold_marks(variant), None)
-    if country:
-        add("country", name, country)
-        if has_cyrillic(name):
-            for variant in transliterate_variants(name):
-                add("country", variant, country)
-        if has_diacritics(name):
-            add("country", fold_marks(name), country)
     return steps

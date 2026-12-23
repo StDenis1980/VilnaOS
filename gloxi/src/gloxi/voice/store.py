@@ -23,6 +23,7 @@ import hashlib
 import os
 import re
 import shutil
+import stat
 import tarfile
 import zipfile
 from collections.abc import Callable
@@ -51,13 +52,23 @@ def _folder(pack: Pack, base: Path) -> Path | None:
     return base / name
 
 
+def _safe_name(name: str) -> bool:
+    return isinstance(name, str) and bool(_FOLDER.match(name)) and ".." not in name
+
+
 def pinned(path: Path, model) -> bool:
-    """True when ``path`` is byte for byte the pinned file (size and SHA-256)."""
+    """True when ``path`` is a regular file matching the pinned size and SHA-256."""
     try:
-        if path.stat().st_size != model.size:
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    except OSError:
+        return False
+    try:
+        st = os.fstat(fd)
+        if not stat.S_ISREG(st.st_mode) or st.st_size != model.size:
+            os.close(fd)
             return False
         digest = hashlib.sha256()
-        with path.open("rb") as fh:
+        with os.fdopen(fd, "rb") as fh:
             while block := fh.read(1 << 20):
                 digest.update(block)
     except OSError:
@@ -71,9 +82,18 @@ def installed(pack: Pack, base: Path) -> Path | None:
     if folder is None or folder.is_symlink():
         return None
     try:
-        if (folder / MARKER).read_text(encoding="utf-8").strip() == pack.file.sha256:
-            return folder
+        fd = os.open(folder / MARKER, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
     except OSError:
+        return None
+    try:
+        st = os.fstat(fd)
+        if not stat.S_ISREG(st.st_mode) or st.st_size > 256:
+            os.close(fd)
+            return None
+        with os.fdopen(fd, "r", encoding="utf-8") as fh:
+            if fh.read(256).strip() == pack.file.sha256:
+                return folder
+    except (OSError, UnicodeDecodeError):
         return None
     return None
 
@@ -107,24 +127,33 @@ def install(
         path.unlink(missing_ok=True)
         raise EngineError("the voice model is not the expected file")
     tmp = base / f".{pack.folder}.unpacking"
-    shutil.rmtree(tmp, ignore_errors=True)
+    if tmp.is_symlink() or tmp.is_file():
+        tmp.unlink(missing_ok=True)
+    else:
+        shutil.rmtree(tmp, ignore_errors=True)
     try:
         if pack.archive:
             unpack(path, tmp, pack.folder, limit=pack.size * MAX_UNPACKED_RATIO)
         elif pack.wheel:
             take(path, tmp, pack.members, limit=pack.size * MAX_UNPACKED_RATIO)
         else:
+            if not _safe_name(pack.file.filename):
+                raise EngineError(f"the voice model has a bad filename: {pack.file.filename!r}")
             tmp.mkdir(parents=True)
             shutil.copyfile(path, tmp / pack.file.filename)
         (tmp / MARKER).write_text(pack.file.sha256 + "\n", encoding="utf-8")
-        if folder.is_symlink():
-            folder.unlink()
-        shutil.rmtree(folder, ignore_errors=True)
+        if folder.is_symlink() or folder.is_file():
+            folder.unlink(missing_ok=True)
+        else:
+            shutil.rmtree(folder, ignore_errors=True)
         os.replace(tmp, folder)
     except OSError as exc:
         raise EngineError(f"the voice model could not be unpacked: {exc}") from exc
     finally:
-        shutil.rmtree(tmp, ignore_errors=True)
+        if tmp.is_symlink() or tmp.is_file():
+            tmp.unlink(missing_ok=True)
+        else:
+            shutil.rmtree(tmp, ignore_errors=True)
     path.unlink(missing_ok=True)
     return folder
 

@@ -503,7 +503,7 @@ def detect(tools: FileTools, text: str, state: State | None = None) -> str | Non
 
 # "а в Валенсії?", "and tomorrow?": the start of a follow-up, and what may stand in it.
 _AND = re.compile(r"^\W*(?:а|і|та|and|what about|how about|y|e|i|a|und|et|și|si|dar|o|ir)\b")
-_IN_PLACE = re.compile(r"\b(?:в|у|во|in|en|w|we|à|au|a|em|în|v|ve)\s+(\w{3,})")
+_IN_PLACE = re.compile(r"\b(?:в|у|во|до|in|en|w|we|à|au|a|em|în|v|ve)\s+(\w{3,})")
 _NOT_PLACES = _folded((
     "понеділ", "вівтор", "середу", "четвер", "п'ятниц", "субот", "неділ", "вихідн", "тижн",
     "ранку", "вечор", "ночі", "обід", "monday", "tuesday", "wednesday", "thursday", "friday",

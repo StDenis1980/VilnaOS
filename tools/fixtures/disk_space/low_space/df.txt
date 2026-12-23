@@ -1,0 +1,5 @@
+Filesystem     Type     1B-blocks          Used   Available Use% Mounted on
+/dev/nvme0n1p3 btrfs  256000000000  238080000000  4294967296  93% /
+/dev/nvme0n1p3 btrfs  256000000000  238080000000  4294967296  93% /home
+/dev/nvme0n1p1 vfat      536870912     461373440    75497472  86% /boot/efi
+tmpfs          tmpfs    8589934592      8388608   8581545984   1% /tmp
