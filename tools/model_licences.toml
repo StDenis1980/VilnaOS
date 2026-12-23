@@ -144,21 +144,6 @@ checked_on = 2026-11-04
 repo_pin = "gloxi.voice.models:PARAKEET"
 
 [[model]]
-id = "whisper-base"
-name = "OpenAI Whisper base (int8)"
-family = "Whisper"
-params_b = 0.074
-licence_spdx_or_name = "MIT"
-licence_url = "https://github.com/openai/whisper/blob/main/LICENSE"
-redistribution = "yes"
-commercial_use = "yes"
-attribution_text = "OpenAI (openai/whisper)"
-languages = ["ca", "gl", "eu"]
-source_url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-whisper-base.tar.bz2"
-checked_on = 2026-12-20
-repo_pin = "gloxi.voice.models:WHISPER_BASE"
-
-[[model]]
 id = "silero-vad"
 name = "Silero VAD"
 family = "Silero"

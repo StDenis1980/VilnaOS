@@ -67,14 +67,6 @@ GREETINGS = frozenset(
         "эй",
         "гей-гей",
         "привіт",
-        # Catalan, Galician and Basque, as Whisper writes them
-        "ep",
-        "epa",
-        "kaixo",
-        "kaisho",
-        "kaiso",
-        "aizu",
-        "aizue",
     ]
 )
 NAMES = (

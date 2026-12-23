@@ -23,7 +23,7 @@ import model_licences as ml  # noqa: E402
 
 TOOL = HERE / "model_licences.py"
 REGISTER = HERE / "model_licences.toml"
-TODAY = dt.date(2026, 12, 20)
+TODAY = dt.date(2026, 12, 17)
 
 BASE = {
     "id": "made-up-1b",
@@ -117,7 +117,7 @@ class RealRegister(unittest.TestCase):
     def test_shipped_register_is_valid_and_all_allowed(self) -> None:
         entries, findings = ml.validate(ml.read_register(REGISTER), TODAY)
         self.assertEqual(errors(findings), [])
-        self.assertEqual(len(entries), 13)
+        self.assertEqual(len(entries), 12)
         self.assertTrue(all(e.status == "image" for e in entries))
         self.assertEqual(ml.exit_code(entries, findings), 0)
 
@@ -386,7 +386,7 @@ class Validation(TmpCase):
 class Hostile(TmpCase):
     def exit_of(self, data: str | bytes, *args: str) -> subprocess.CompletedProcess:
         p = self.write(data)
-        return self.run_tool("check", str(p), "--today", "2026-12-20", *args)
+        return self.run_tool("check", str(p), "--today", "2026-12-17", *args)
 
     def test_nul_byte(self) -> None:
         r = self.exit_of(register(model()).encode() + b"\x00")
@@ -517,7 +517,7 @@ class Hostile(TmpCase):
         p = self.write(register(model()))
         link = self.tmp / "link.toml"
         link.symlink_to(p)
-        r = self.run_tool("check", str(link), "--today", "2026-12-20")
+        r = self.run_tool("check", str(link), "--today", "2026-12-17")
         self.assertEqual(r.returncode, 0)
 
     def test_many_languages(self) -> None:
@@ -556,7 +556,7 @@ class CommandLine(TmpCase):
         self.assertEqual(r.returncode, 2)
 
     def test_default_register(self) -> None:
-        r = self.run_tool("check", "--today", "2026-12-20")
+        r = self.run_tool("check", "--today", "2026-12-17")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         r = self.run_tool("notice")
         self.assertEqual(r.returncode, 0)
@@ -568,14 +568,14 @@ class CommandLine(TmpCase):
                 model(), model(id="nc", licence_spdx_or_name="CC-BY-NC-4.0", commercial_use="no")
             )
         )
-        r = self.run_tool("check", "--register", str(p), "--today", "2026-12-20", "--json")
+        r = self.run_tool("check", "--register", str(p), "--today", "2026-12-17", "--json")
         self.assertEqual(r.returncode, 1)
         data = json.loads(r.stdout)
         self.assertEqual([m["status"] for m in data["models"]], ["image", "no"])
 
     def test_positional_register(self) -> None:
         p = self.write(register(model()))
-        r = self.run_tool("check", str(p), "--today", "2026-12-20")
+        r = self.run_tool("check", str(p), "--today", "2026-12-17")
         self.assertEqual(r.returncode, 0)
 
     def test_notice_groups_and_conditions(self) -> None:
@@ -591,7 +591,7 @@ class CommandLine(TmpCase):
                 model(id="nc", licence_spdx_or_name="CC-BY-NC-4.0", commercial_use="no"),
             )
         )
-        r = self.run_tool("notice", str(p), "--today", "2026-12-20")
+        r = self.run_tool("notice", str(p), "--today", "2026-12-17")
         self.assertEqual(r.returncode, 1)
         self.assertIn("(offered with consent)", r.stdout)
         self.assertIn("Condition: no fraud", r.stdout)
@@ -600,7 +600,7 @@ class CommandLine(TmpCase):
 
     def test_notice_refuses_invalid_register(self) -> None:
         p = self.write(register(model(family=None)))
-        r = self.run_tool("notice", str(p), "--today", "2026-12-20")
+        r = self.run_tool("notice", str(p), "--today", "2026-12-17")
         self.assertEqual(r.returncode, 1)
         self.assertEqual(r.stdout, "")
         self.assertIn("missing field family", r.stderr)

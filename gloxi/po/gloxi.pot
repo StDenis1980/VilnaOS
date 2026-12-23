@@ -1989,10 +1989,6 @@ msgid "NVIDIA via sherpa-onnx on GitHub"
 msgstr ""
 
 #: src/gloxi/voice/models.py
-msgid "OpenAI via sherpa-onnx on GitHub"
-msgstr ""
-
-#: src/gloxi/voice/models.py
 msgid "Piper via sherpa-onnx on GitHub"
 msgstr ""
 

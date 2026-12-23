@@ -26,9 +26,6 @@ from gloxi.voice.wake import WakeWatcher, match
         "Hej Gloxi",
         "ey gloxi",
         "Gloxi",
-        "Ei, Glóxi!",  # Whisper in Catalan or Galician
-        "Kaixo, Gloxi",  # Basque
-        "Epa loxi",
     ],
 )
 def test_the_name_is_heard(text):
@@ -48,9 +45,6 @@ def test_what_follows_the_name_is_returned():
         "Hey Google",
         "Glock is a brand of pistol, isn't it?",  # a real false wake-up on KLX
         "Hey there everyone, Gloxi is nice",
-        "Kaixo, zer moduz zaude gaur?",
-        "Ei, quin temps farà demà?",
-        "Ola, que tempo fai hoxe",
     ],
 )
 def test_other_speech_is_not_the_name(text):

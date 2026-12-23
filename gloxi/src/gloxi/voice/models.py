@@ -69,26 +69,6 @@ PARAKEET = Pack(
     author="NVIDIA (nvidia/parakeet-tdt-0.6b-v3)",
 )
 
-# Section 1.1: Parakeet does not know Catalan, Galician or Basque, so for those
-# three the speech recognizer is OpenAI Whisper base (MIT; it lists all three
-# among its 99 languages), int8, which also hears "Hey Gloxi" in them. The
-# archive is the one sherpa-onnx publishes; only the int8 files are read.
-WHISPER_BASE = Pack(
-    key="whisper-base",
-    kind="stt",
-    file=ModelFile(
-        name="OpenAI Whisper base (int8)",
-        filename="sherpa-onnx-whisper-base.tar.bz2",
-        url=f"{RELEASES}/asr-models/sherpa-onnx-whisper-base.tar.bz2",
-        sha256="911b2083efd7c0dca2ac3b358b75222660dc09fb716d64fbfc417ba6c99ff3de",
-        size=207_557_382,
-        source=N_("OpenAI via sherpa-onnx on GitHub"),
-        licence="MIT",
-    ),
-    folder="sherpa-onnx-whisper-base",
-    author="OpenAI (openai/whisper)",
-)
-
 # When the person has stopped speaking.
 SILERO_VAD = Pack(
     key="silero-vad",
@@ -169,7 +149,7 @@ STRESS_UK = Pack(
     ),
 )
 
-PACKS = (PARAKEET, WHISPER_BASE, SILERO_VAD, PIPER_UK, KOKORO, STRESS_UK)
+PACKS = (PARAKEET, SILERO_VAD, PIPER_UK, KOKORO, STRESS_UK)
 
 
 @dataclass(frozen=True)
@@ -192,8 +172,8 @@ class Voice:
 # Catalan, Valencian, Basque and European Portuguese are read by eSpeak NG
 # too (Kokoro's Portuguese is Brazilian); eSpeak NG has no Galician voice,
 # so Galician is read with the Spanish one until a free Galician voice is
-# found. Parakeet hears Portuguese, but not Catalan, Galician or Basque: those
-# three are heard by Whisper base (``WHISPER_BASE``, 2026-12-20).
+# found. Parakeet hears Portuguese, but not Catalan, Galician or Basque:
+# dictation in those three is not checked (ADR 0009, 2026-11-25).
 VOICES: dict[str, Voice] = {
     "uk": Voice("uk", PIPER_UK, speaker=1, name="Mykyta"),
     "en": Voice("en", KOKORO, speaker=3, espeak="en-us", name="Heart"),
@@ -215,15 +195,6 @@ VOICES: dict[str, Voice] = {
 LANGUAGES = tuple(VOICES)
 
 
-# The languages Parakeet does not hear; Whisper's code for each (Valencian is Catalan).
-WHISPER_LANGS = {"ca": "ca", "ca@valencia": "ca", "gl": "gl", "eu": "eu"}
-
-
-def stt_pack_for(lang: str | None) -> Pack:
-    """The speech recognizer pack that hears ``lang``."""
-    return WHISPER_BASE if lang in WHISPER_LANGS else PARAKEET
-
-
 def voice_for(lang: str) -> Voice:
     """The voice of ``lang``; a language Gloxi has no voice for is read in English."""
     return VOICES.get(lang, VOICES["en"])
@@ -232,7 +203,7 @@ def voice_for(lang: str) -> Voice:
 def packs_for(lang: str) -> tuple[Pack, ...]:
     """What dictation and reading aloud in ``lang`` need, in download order."""
     voice = voice_for(lang)
-    packs = [stt_pack_for(lang), SILERO_VAD]
+    packs = [PARAKEET, SILERO_VAD]
     if voice.pack is not None:
         packs.append(voice.pack)
     if voice.pack is PIPER_UK:

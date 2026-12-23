@@ -96,7 +96,7 @@ def say(text: str, lang: str | None, base=None) -> int:
 
 def listen(out: TextIO, base=None) -> int:
     base = store.voice_dir() if base is None else base
-    recognizer = Recognizer(base, lang=interface_language())
+    recognizer = Recognizer(base)
     if not recognizer.ready():
         print("gloxi: no voice models; run: gloxi voice download", file=sys.stderr)
         return 1
