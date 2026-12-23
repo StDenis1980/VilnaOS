@@ -245,7 +245,6 @@ export class Widgets {
             this._settings.set_boolean('widgets-weather-expanded', !this._settings.get_boolean('widgets-weather-expanded'));
         });
         this._expandButton.name = 'vilnaWeatherExpand';
-        this._expandButton.add_style_class_name('vilna-weather-expand');
         this._expandButton.visible = false;
         // The licence line is long: it wraps rather than being cut.
         const credit = this._credit.get_child().clutter_text;
@@ -989,6 +988,11 @@ export class Widgets {
         // With the line gone from their row, the buttons stay at the right.
         this._expandButton.x_expand = open;
         this._expandButton.x_align = open ? Clutter.ActorAlign.END : Clutter.ActorAlign.FILL;
+        // Small beside the licence line; beside «Forecast», like it.
+        if (open)
+            this._expandButton.remove_style_class_name('vilna-weather-expand');
+        else
+            this._expandButton.add_style_class_name('vilna-weather-expand');
         this._expandButton.label = open ? card.collapse : card.expand;
         this._turnButton.label = back ? `‹ ${card.back}` : `${card.forecast} ›`;
         this._weatherTitle.text = (back ? card.nextDays : this._text.weather).toUpperCase();

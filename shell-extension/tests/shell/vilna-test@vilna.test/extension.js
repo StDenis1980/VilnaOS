@@ -1070,6 +1070,8 @@ async function widgets() {
     await sleep(300);
     const frontAt = buttonAt();
     turnCard();
+    check('widgets: «Collapse» and «Forecast» are one height',
+        Math.abs(expand().height - widget('vilnaWeatherTurn').height) < 1 || [expand().height, widget('vilnaWeatherTurn').height], true);
     check('widgets: the back shows seven days', await waitFor(() => days().visible, 3000)
         ? days().get_child().get_first_child().get_n_children() : weatherText(), 7);
     await sleep(400);

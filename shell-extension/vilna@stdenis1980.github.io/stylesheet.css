@@ -752,7 +752,7 @@
 }
 
 .vilna-sky-ink-light .vilna-weather-panel {
-  background-color: rgba(14, 26, 46, 0.58);
+  background-color: rgba(14, 26, 46, 0.72); /* cream stays readable over the moon */
   color: #f2e8d5;
 }
 
@@ -763,9 +763,6 @@
 
 .vilna-weather-back { spacing: 6px; }
 .vilna-weather-days { padding: 6px 4px; spacing: 2px; }
-/* The days are nearly solid: the sun and the clouds stay behind them. */
-.vilna-sky-ink-dark .vilna-weather-days { background-color: rgba(228, 239, 252, 0.95); }
-.vilna-sky-ink-light .vilna-weather-days { background-color: rgba(14, 26, 46, 0.9); }
 .vilna-weather-day { padding: 6px 0; border-radius: 12px; spacing: 3px; font-size: 12px; }
 .vilna-weather-day-selected { background-color: rgba(45, 107, 255, 0.22); }
 .vilna-sky-ink-dark .vilna-weather-day-selected { background-color: #ffffff; }
@@ -798,7 +795,7 @@
 .vilna-sky-ink-dark .vilna-weather-turn { background-color: rgba(255, 255, 255, 0.72); color: #13213a; }
 .vilna-sky-ink-light .vilna-weather-turn { background-color: rgba(14, 26, 46, 0.55); color: #f2e8d5; }
 .vilna-weather-turn:focus { border-color: #3584e4; }
-/* «Expand» and «Collapse», beside the licence line: smaller. */
+/* «Expand» beside the licence line: smaller. */
 .vilna-weather-turn.vilna-weather-expand { min-width: 0; min-height: 26px; padding: 0 10px; font-size: 11px; }
 
 /* The weather card in Gloxi's side panel: the same sides over the same sky. */

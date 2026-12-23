@@ -288,12 +288,11 @@ export function skyShapes(sky) {
     // Each cloud is one shape, so overlapping puffs do not show through
     // each other; light enough that the text over it still reads.
     const cloudColour = light ? [0.82, 0.86, 0.92, 0.22] : [1, 1, 1, sky.kind === 'overcast' ? 0.38 : 0.5];
-    for (const c of sky.clouds) {
-        const s = c.scale;
-        const circles = [[-26, 6, 18], [0, -4, 26], [28, 6, 18], [8, 10, 20]]
-            .map(([dx, dy, r]) => [c.x + dx * s, c.y + dy * s, r * s]);
+    // Neither do two clouds where they meet: all are filled as one shape.
+    const circles = sky.clouds.flatMap(c => [[-26, 6, 18], [0, -4, 26], [28, 6, 18], [8, 10, 20]]
+        .map(([dx, dy, r]) => [c.x + dx * c.scale, c.y + dy * c.scale, r * c.scale]));
+    if (circles.length)
         shapes.push({op: 'cloud', circles, colour: cloudColour});
-    }
     for (const b of sky.fog)
         shapes.push({op: 'line', points: [[b.x - b.width / 2, b.y], [b.x + b.width / 2, b.y]], width: 14,
             colour: [1, 1, 1, 0.3]});
