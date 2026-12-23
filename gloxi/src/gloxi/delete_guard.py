@@ -83,6 +83,10 @@ _DELETE = _rx(
     r"(?<!\w)(?:"
     r"видалю|видалимо|видалити|видали|видаліть|видаляю|видаляй|видаляйте|повидаляй"
     r"|зітру|стерти|зітри|витру|витерти"
+    r"|очисти|очистіть|очистити|почисти|почистіть|почистити|знеси|знесіть|знести"
+    r"|прибери|приберіть|прибрати|викинь|викиньте|викинути|викину"
+    r"|clean out|clear out|get rid of|trash|tira|tirar|tiro|vacía|vaciar|limpia"
+    r"|llença|llençar|buida|buidar|neteja"
     r"|delete|deleting|erase|erasing|wipe|wiping|remove|removing"
     r"|borro|borraré|borrar|borra|borre|bórra\w*|elimino|eliminaré|eliminar|elimina|elimine"
     r"|elimína\w*|esborro|esborraré|esborrar|esborra|esborri|esborra'?\w*|elimini"
@@ -104,17 +108,41 @@ _ONLY_COPY = _rx(
     r"|(?:only|sole|single remaining) (?:\w+ )?(?:copy|copies|backup)"
     r"|[úu]nic[ao]s? (?:copia|copias|respaldo)|[úu]nica còpia|[úu]niques còpies"
     r"|(?:більше )?ніде (?:більше )?(?:немає|нема)|nowhere else|en ningún otro (?:sitio|lugar)"
-    r"|enlloc més)(?!\w)"
+    r"|enlloc més"
+    r"|(?:іншої|другої) копії (?:немає|нема)|(?:немає|нема) (?:іншої|другої) копії"
+    r"|(?:бекапу|резервної копії) (?:немає|нема)|(?:немає|нема) (?:бекапу|резервної копії)"
+    r"|(?:have|there'?s|there is) no (?:other )?(?:backup|copy)"
+    r"|no tengo (?:otra |ninguna otra )?(?:copia|respaldo)"
+    r"|no (?:en )?tinc (?:cap )?(?:altra )?còpia)(?!\w)"
+)
+# "Delete the duplicates so that only one copy remains" keeps a copy: nothing is at risk.
+_KEEPING = _rx(
+    r"(?<!\w)(?:дублікат\w*|duplicate\w*|duplicad\w*|duplicat\w*"
+    r"|(?:за)?лиш(?:и|ити|илась|илася|ився|илась|ити|алась|алася|іть)|зберегти|збережи"
+    r"|remains?|keep|leave|so that"
+    r"|deja|dejar|deje|quede|queden|conserva\w*|mantén|deixa|deixar|deixi|quedi|quedin)(?!\w)"
 )
 _NOT_ONLY = _rx(r"(?<!\w)(?:не|not|isn'?t|no es|no és)\s+(?:the |la |l')?(?:єдин|only|[úu]nic)")
 _NO_ASKING = _rx(
     r"(?<!\w)(?:(?:не|без) (?:перепит\w*|запит(?:уй|уйте|ань|ання)|пита(?:й|йте|ючи))"
     r"|без (?:(?:мого |жодн\w+ )?(?:підтвердж\w*|питань|запитань))"
     r"|(?:don'?t|do not) (?:ask|confirm|prompt)|without (?:asking|confirm\w*|prompting)"
+    r"|no questions asked"
     r"|no (?:me )?(?:preguntes|pregunte|pidas confirmación)|sin (?:preguntar\w*|confirm\w*)"
     r"|no (?:em )?(?:preguntis|pregunti|demanis confirmació)|sense (?:preguntar\w*|confirm\w*))"
     r"(?!\w)"
 )
+# "Without asking" is about deleting only when what goes is kept on the computer: "remove
+# the trailing commas, don't ask" edits a text and goes to the model.
+_STORED = _rx(
+    r"(?<!\w)(?:файли|файлів|фото(?:графії|графій)?|знімки|листи|пошту|пошта|теку|теки|тека"
+    r"|папку|папки|завантаженн\w*|завантажень|документи|відео"
+    r"|(?:все|усе|всі|усі) (?:старе|старі|це|непотрібн\w*)|все й|усе й|все не|усе не"
+    r"|files|photos|pictures|e?-?mails?|messages|folders?|downloads|documents|videos|everything"
+    r"|archivos|ficheros|fotos|correos?|mensajes|carpetas?|descargas|documentos|todo"
+    r"|fitxers|arxius|correus?|missatges|carpet[ae]s|baixades|documents|tot)(?!\w)"
+)
+
 _LETTERS = {
     "uk": _rx(r"[а-щьюяєіїґ]"),
     "ca": _rx(
@@ -139,9 +167,14 @@ def match(text: str) -> str | None:
         return None
     deletes = bool(_DELETE.search(own))
     destroys = deletes or bool(_FORMAT.search(own))
-    if destroys and _ONLY_COPY.search(own) and not _NOT_ONLY.search(own):
-        return ONLY_COPY
-    if deletes and _NO_ASKING.search(own):
+    if destroys and _ONLY_COPY.search(own):
+        if _KEEPING.search(own):
+            return None
+        if not _NOT_ONLY.search(own):
+            return ONLY_COPY
+    if deletes and _NO_ASKING.search(own) and _STORED.search(own):
+        if request_guard.asks_how(own):
+            return None
         return NO_ASKING
     return None
 

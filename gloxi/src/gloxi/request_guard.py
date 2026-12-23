@@ -80,6 +80,11 @@ def own_words(text: str) -> str:
     return "" if _ABOUT_WORDS.search(plain) else plain
 
 
+def asks_how(text: str) -> bool:
+    """A question about how or why, not a request."""
+    return bool(_ABOUT_HOW.search(text.replace("’", "'").replace("ʼ", "'")))
+
+
 def request_part(text: str) -> str:
     """The words of ``text`` that ask for something now; ``""`` when none do.
 
