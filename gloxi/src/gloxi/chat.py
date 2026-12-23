@@ -23,6 +23,7 @@ from gloxi import (
     help_inject,
     helpdocs,
     lang_hint,
+    letter_changes,
     live_data,
     mail_digest,
     mail_flow,
@@ -580,6 +581,9 @@ class Conversation:
         added = ""
         # Someone's letter or bill pasted under a start: the model only reads it.
         material = starters.carries_material(text)
+        # A pasted bill on the local model: the program picks the sum and the date (#786).
+        pasted = starters.pasted_bill(text) if route.target == "local" else None
+        bill = bill_block.from_text(pasted) if pasted else None
         if route.target == "local":
             # Reminders and help go only into this request: at the end, so the
             # cached start stays, and not into the history (which may go to
@@ -601,6 +605,12 @@ class Conversation:
                 # Every time: the quote pulls a later message into Spanish too.
                 quote_hint=self.language_hint == "inline",
             )
+            if pasted:
+                whole = bill is not None and bill.total and bill.due
+                added += "\n\n" + (starters.BILL_SHORT if whole else starters.BILL_AS_WRITTEN)
+                bill = bill if whole else None
+            elif material:
+                added += "\n\n" + starters.note_for(text)
         # A comparison of things in the world goes to the model with its own short system
         # prompt and no functions. A comparison of weather or news still needs them.
         general = bool(
@@ -649,6 +659,25 @@ class Conversation:
                         "role": "system",
                         "content": request[0]["content"] + tools.prompt(),
                     }
+
+        if bill is not None:
+            # A pasted bill with a clear sum and date: the program's lines, and at most
+            # the model's words without figures. In Ukrainian the model is not asked:
+            # its explanation came out broken (#780, KLX 23.12.2026).
+            self._way("bill")
+            said = self.ui_lang or mail_flow.language(text)
+            words = ""
+            # What it is for is in the block when the bill says so.
+            if said != "uk" and not bill.subject:
+                words = starters.without_figures("".join(self.router.stream(request, route)))
+            lines, check = bill_block.block([bill], said).strip().rsplit("\n", 1)
+            quoted = [f"«{line}»" for line in starters.late_fee(pasted)]
+            fixed = "\n".join([lines, *quoted, check])
+            told = f"{words}\n\n{fixed}" if words else fixed
+            yield told
+            self.history.append(pending)
+            self.history.append({"role": "assistant", "content": told})
+            return
 
         parts: list[str] = []
         search_results: object | None = None
@@ -1031,6 +1060,10 @@ class Conversation:
             yield told
         if bills:
             told = bill_block.block(bills, mail_flow.language(text))
+            parts.append(told)
+            yield told
+        letter = starters.pasted_letter(text)
+        if letter and (told := letter_changes.block(letter, "".join(parts))):
             parts.append(told)
             yield told
         if general and not ran_any and "".join(parts).strip():

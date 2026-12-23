@@ -1591,6 +1591,18 @@ msgstr "Tu:"
 msgid "Your own size. Drag an edge of the panel to change it."
 msgstr "La teva mida. Arrossega una vora del tauler per canviar-la."
 
+#: src/gloxi/letter_changes.py
+msgid "Changed words:"
+msgstr "Paraules canviades:"
+
+#: src/gloxi/letter_changes.py
+msgid "Much of the text is different: compare it with yours."
+msgstr "Bona part del text és diferent: compareu-lo amb el vostre."
+
+#: src/gloxi/letter_changes.py
+msgid "No words were changed."
+msgstr "No s’ha canviat cap paraula."
+
 #: src/gloxi/live_data.py
 msgid "I cannot read the news from the chat, so anything I said would be a guess. Look at a news site you trust."
 msgstr "No puc llegir les notícies des del xat, així que qualsevol cosa que digués seria una suposició. Consulta un lloc de notícies de confiança."
