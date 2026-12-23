@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Manifest for the "websearch" MCP server (mcp/websearch, Gloxi 0.2, D138).
+# Search snippets are someone else's words fetched from the internet, so every
+# read taints the conversation (permissions.md 6). The session-level
+# network switch is a later task. Gloxi offers this operation only when
+# [tools] websearch is on (off by default). The instance URL is empty by
+# default: the tool answers that it is not configured.
+tool = "org.vilna.mcp.websearch"
+description = "Web search"
+
+[launch]
+program = "vilna-mcp-websearch"
+module = "vilna_mcp_websearch"
+args = []
+
+[operations.web_search]
+level = "R1"
+summary = "Search the web"
+returns_external = true

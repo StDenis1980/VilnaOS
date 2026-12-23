@@ -755,6 +755,43 @@ clear_cache = [
   "cache", "limpar",
 ]
 
+["org.vilna.mcp.websearch"]
+words = [
+  "вебпошук", "вебі$",
+  "websearch", "web$",
+  "web$",
+  "web$",
+  "web$",
+  "web$",
+  "web$",
+  "web$",
+  "web$",
+  "web$",
+  "web$",
+  "web$",
+  "webean", "web$",
+  "web$",
+]
+
+["org.vilna.mcp.websearch".operations]
+web_search = [
+  "інтернет", "internet", "internecie", "internetu", "internete",
+  "пошукай", "знайд",
+  "search", "lookup",
+  "busca", "busqu",
+  "wyszukaj", "szukaj",
+  "suche",
+  "recherch", "cherch",
+  "cerca", "ricerc",
+  "cauta", "caut$",
+  "vyhled", "hled",
+  "ieskok", "iesk",
+  "cercar", "cerque",
+  "busca", "procura",
+  "bilatu", "bilaket",
+  "pesquis", "procur",
+]
+
 
 # News (mcp/news, D132). Offered only when [tools] news / GLOXI_NEWS is on.
 # German "nachricht", Polish "wiadomosc" and Czech "zprav" are mail already
