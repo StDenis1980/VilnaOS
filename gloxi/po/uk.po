@@ -1744,6 +1744,30 @@ msgstr "Немає з’єднання з мережею, тож пошук не
 msgid "date unknown"
 msgstr "дата невідома"
 
+#: src/gloxi/starters.py
+msgid "Explain this bill"
+msgstr "Поясни цей рахунок"
+
+#: src/gloxi/starters.py
+msgid "Explain this bill in simple words: what it is for, how much to pay and by when. Here is its text:"
+msgstr "Поясни цей рахунок простими словами: за що він, скільки й до якої дати платити. Ось його текст:"
+
+#: src/gloxi/starters.py
+msgid "Fix my letter"
+msgstr "Виправ мого листа"
+
+#: src/gloxi/starters.py
+msgid "Fix the mistakes in my letter. Here is its text:"
+msgstr "Виправ помилки в моєму листі. Ось його текст:"
+
+#: src/gloxi/starters.py
+msgid "Translate a document"
+msgstr "Переклади документ"
+
+#: src/gloxi/starters.py
+msgid "Translate this document into English. Here is its text:"
+msgstr "Переклади цей документ українською. Ось його текст:"
+
 #: src/gloxi/tidy_flow.py
 #, python-brace-format
 msgid "Done: {n} files are in folders by kind. Nothing was deleted or overwritten, and you can undo this from the list of actions."

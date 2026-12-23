@@ -1745,6 +1745,30 @@ msgstr "Non hai conexión de rede, así que non puiden buscar."
 msgid "date unknown"
 msgstr "data descoñecida"
 
+#: src/gloxi/starters.py
+msgid "Explain this bill"
+msgstr "Explícame esta factura"
+
+#: src/gloxi/starters.py
+msgid "Explain this bill in simple words: what it is for, how much to pay and by when. Here is its text:"
+msgstr "Explícame esta factura con palabras sinxelas: de que é, canto hai que pagar e ata cando. Este é o seu texto:"
+
+#: src/gloxi/starters.py
+msgid "Fix my letter"
+msgstr "Corrixe a miña carta"
+
+#: src/gloxi/starters.py
+msgid "Fix the mistakes in my letter. Here is its text:"
+msgstr "Corrixe os erros da miña carta. Este é o seu texto:"
+
+#: src/gloxi/starters.py
+msgid "Translate a document"
+msgstr "Traducir un documento"
+
+#: src/gloxi/starters.py
+msgid "Translate this document into English. Here is its text:"
+msgstr "Traduce este documento ao galego. Este é o seu texto:"
+
 #: src/gloxi/tidy_flow.py
 #, python-brace-format
 msgid "Done: {n} files are in folders by kind. Nothing was deleted or overwritten, and you can undo this from the list of actions."

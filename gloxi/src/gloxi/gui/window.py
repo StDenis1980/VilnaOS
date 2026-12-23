@@ -61,6 +61,7 @@ from gloxi.sandro_local import (  # noqa: E402
     start_if_needed,
 )
 from gloxi.service import service_socket  # noqa: E402
+from gloxi.starters import with_material  # noqa: E402
 from gloxi.tidy_flow import KEPT_ACCESS_NOTE  # noqa: E402
 from gloxi.tools import file_tools, unexport_command  # noqa: E402
 from gloxi.usage_log import UsageLog  # noqa: E402
@@ -401,16 +402,20 @@ class ChatWindow(Adw.ApplicationWindow):
         box.append(notice)
         starts = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, max_children_per_line=3)
         starts.set_halign(Gtk.Align.CENTER)
-        for text in starter_prompts():
-            chip = Gtk.Button(label=text)
+        for label, request in starter_prompts():
+            chip = Gtk.Button(label=label)
             chip.add_css_class("pill")
             chip.add_css_class("vilna-starter")
-            chip.connect("clicked", lambda _b, t=text: self._start_with(t))
+            chip.connect("clicked", lambda _b, t=label, r=request: self._start_with(t, r))
             starts.append(chip)
         box.append(starts)
         return box
 
-    def _start_with(self, text: str) -> None:
+    def _start_with(self, text: str, request: str | None = None) -> None:
+        if request is not None:
+            # The person pastes their text under the request and sends it.
+            self._suggest(with_material(request, self.entry.get_text()))
+            return
         self.entry.set_text(text)
         self._on_send()
 

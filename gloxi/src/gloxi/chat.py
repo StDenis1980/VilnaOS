@@ -31,6 +31,7 @@ from gloxi import (
     refusals,
     secretary,
     sources,
+    starters,
     tidy_flow,
     why_flow,
 )
@@ -552,6 +553,8 @@ class Conversation:
                 return
         pending: Message = {"role": "user", "content": text}
         added = ""
+        # Someone's letter or bill pasted under a start: the model only reads it.
+        material = starters.carries_material(text)
         if route.target == "local":
             # Reminders and help go only into this request: at the end, so the
             # cached start stays, and not into the history (which may go to
@@ -587,7 +590,7 @@ class Conversation:
             request = [*self.messages(route.target), pending]
             tools = None
         else:
-            tools = self.tools if self.tools and not general else None
+            tools = self.tools if self.tools and not (material or general) else None
             if tools and not tools.available():
                 tools = None
             if tools:
@@ -629,7 +632,7 @@ class Conversation:
         if tools and self.remember_refusals:
             # Earlier "no"s lapse or, when the person asks again, are lifted.
             self.refusals.begin(text, self.user_turn, ui_lang=self.ui_lang)
-        if self.live_data == "honest":
+        if self.live_data == "honest" and not material:
             wanted = live_data.kind(text, self._live_kind)
             self._live_kind = wanted
             offered_now, hidden_now = self._visible_tools(text), self._hidden_tools(text)
