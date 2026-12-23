@@ -7,6 +7,7 @@ The description needs a line that starts with "Задача:", "Task:", "Closes"
 least one N named there has to be an issue (not a pull request).
 
 Reads PR_BODY, GITHUB_REPOSITORY and GITHUB_TOKEN. Exit code: 0 good, 1 not.
+Not named check_*.py: those read the files of the tree (test_hostile_checks).
 """
 
 from __future__ import annotations

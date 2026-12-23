@@ -19,9 +19,9 @@ jobs:
         with:
           persist-credentials: false
       - name: Tests of the check
-        run: python3 tools/test_check_pr_task.py
+        run: python3 tools/test_pr_task.py
       - name: The description names an issue
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
           GITHUB_TOKEN: ${{ github.token }}
-        run: python3 tools/check_pr_task.py
+        run: python3 tools/pr_task.py
