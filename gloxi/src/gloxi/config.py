@@ -42,6 +42,7 @@ environment variables. The config file lives at
     schedule = false             # "every morning at 8 the digest", told daily; off
     why_flow = false             # "why does it not work": services, health, backups; off
     scam_check = false           # "is this a scam?" about a pasted message; off
+    official_letter = false      # "explain this letter": kind, IBAN, deadline, scam signs; off
     recipes = true               # fixed steps: calendar, mail, reminders, volume, ...; off = false
     freelance = false            # recipes for freelancers: letters, receipts, contracts, archive
     speedtest = false            # offer mcp/speedtest (speed of the internet, with consent); off
@@ -245,6 +246,8 @@ class Settings:
     tools_why_flow: bool = False
     # "Is this a scam?" about a pasted message, by fixed rules (gloxi.scam_check). Off by default.
     tools_scam_check: bool = False
+    # "Explain this letter": an official letter read by the program (gloxi.official_letter).
+    tools_official_letter: bool = False
     # [memory] (ADR 0040): remember what the person asks to; on by default.
     memory_enabled: bool = True
     memory_share_with_cloud: bool = False
@@ -423,6 +426,9 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
         tools_schedule=_flag(_get(env, "GLOXI_SCHEDULE", tools, "schedule", False)),
         tools_why_flow=_flag(_get(env, "GLOXI_WHY_FLOW", tools, "why_flow", False)),
         tools_scam_check=_flag(_get(env, "GLOXI_SCAM_CHECK", tools, "scam_check", False)),
+        tools_official_letter=_flag(
+            _get(env, "GLOXI_OFFICIAL_LETTER", tools, "official_letter", False)
+        ),
         memory_enabled=_flag(_get(env, "GLOXI_MEMORY", memory, "enabled", True)),
         memory_share_with_cloud=_flag(
             _get(env, "GLOXI_MEMORY_CLOUD", memory, "share_with_cloud", False)

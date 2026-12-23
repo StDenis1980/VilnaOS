@@ -30,6 +30,7 @@ from gloxi import (
     morning_digest,
     net_consent,
     net_live,
+    official_letter,
     recipes,
     refusals,
     scam_check,
@@ -292,6 +293,7 @@ class Conversation:
         schedule: bool = False,
         why_flow: bool = False,
         scam_check: bool = False,
+        official_letters: bool = False,
         recipes: bool = False,
         freelance_recipes: bool = False,
         translator: freelance.Translator | None = None,
@@ -337,6 +339,10 @@ class Conversation:
         self.why_flow = why_flow
         # [tools] scam_check: "is this a scam?" about a pasted message, by fixed rules.
         self.scam_check = scam_check
+        # [tools] official_letter: "explain this letter", read by the program.
+        self.official_letters = official_letters
+        # The request that was answered with "paste it here": the next message may be the letter.
+        self._letter_asked: str | None = None
         # [tools] recipes: the secretary's frequent requests as fixed steps (gloxi.secretary).
         self.recipes = recipes
         # [tools] freelance: letters, translations, receipts, contracts, archive (gloxi.freelance).
@@ -386,6 +392,7 @@ class Conversation:
         self._last_language = None
         self.cloud_from = 0
         self.sent_to_cloud = False
+        self._letter_asked = None
         self._asking = None  # a grant already given lasts until the service ends
         self._confirming = self._approved = None
         self._recent_sources, self._follow_ups = [], 0
@@ -463,10 +470,22 @@ class Conversation:
     def _hidden_tools(self, query: str | None = None) -> list[dict]:
         return self._offered_split(query)[1]
 
+    def _letter(self, text: str) -> str | None:
+        """The request and the letter to explain, or None when this is not one."""
+        if not self.official_letters:
+            return None
+        if official_letter.wants(text):
+            return text
+        if self._letter_asked and official_letter.follows(text):
+            return f"{self._letter_asked.rstrip(':')}:\n{text}"
+        return None
+
     def route(self, text: str, *, force: Target | None = None) -> Route:
         """Decide where ``text`` would go, without sending it."""
         if self.scam_check and scam_check.wants(text):
             force = "local"  # the rules answer; the pasted text goes nowhere
+        if self._letter(text) is not None:
+            force = "local"  # a letter from an office or a bank stays here
         return self.router.decide(text, force=force)
 
     def ask(self, text: str, route: Route) -> Iterator[str]:
@@ -584,6 +603,20 @@ class Conversation:
             self._way("scam_check")
             self.history.append({"role": "user", "content": scam_check.KEPT})
             self.history.append({"role": "assistant", "content": told})
+            yield told
+            return
+        letter = self._letter(text)
+        self._letter_asked = None
+        if letter is not None:
+            # The program reads the letter; the local model only says it in plain words.
+            told = official_letter.answer(letter, self.ui_lang, self.router.complete_local)
+            if told in (say["paste"] for say in official_letter.SAY.values()):
+                self._letter_asked = text.strip()
+            self._way("official_letter")
+            self.history.append({"role": "user", "content": official_letter.KEPT})
+            self.history.append({"role": "assistant", "content": told})
+            # The answer quotes the letter: it does not go to a cloud model later.
+            self.cloud_from = len(self.history)
             yield told
             return
         if self.tools is not None and getattr(self.tools, "own", False):

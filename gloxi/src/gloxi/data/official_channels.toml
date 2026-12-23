@@ -1,0 +1,66 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Where a person checks an official letter (gloxi.official_letter). Written by
+# hand, never by a model. No phone numbers: they are looked up on the site.
+#
+# names    how the body signs its letters (matched without case and accents,
+#          as whole words)
+# site     the address shown to the person
+# domains  what counts as its own address in a link; subdomains count too
+# marks    words that, in another host, make it a look-alike
+
+[aeat]
+country = "es"
+names = ["Agencia Tributaria", "Agencia Estatal de Administración Tributaria", "AEAT"]
+site = "sede.agenciatributaria.gob.es"
+domains = ["agenciatributaria.gob.es", "agenciatributaria.es"]
+marks = ["agenciatributaria", "aeat"]
+
+[seg_social]
+country = "es"
+names = ["Seguridad Social", "Tesorería General de la Seguridad Social", "TGSS", "INSS"]
+site = "sede.seg-social.gob.es"
+domains = ["seg-social.gob.es", "seg-social.es"]
+marks = ["seg-social", "segsocial", "seguridadsocial"]
+
+[sepe]
+country = "es"
+names = ["SEPE", "Servicio Público de Empleo Estatal"]
+site = "sede.sepe.gob.es"
+domains = ["sepe.gob.es", "sepe.es"]
+marks = ["sepe"]
+
+[dps]
+country = "ua"
+names = ["Державна податкова служба", "Державної податкової служби", "ДПС", "податкова інспекція", "податкової інспекції"]
+site = "tax.gov.ua"
+domains = ["tax.gov.ua"]
+marks = ["tax-gov", "taxgov"]
+
+[pfu]
+country = "ua"
+names = ["Пенсійний фонд", "Пенсійного фонду", "ПФУ"]
+site = "pfu.gov.ua"
+domains = ["pfu.gov.ua"]
+marks = ["pfu"]
+
+[kas]
+country = "pl"
+names = ["Urząd Skarbowy", "Urzędu Skarbowego", "Krajowa Administracja Skarbowa", "Krajowej Administracji Skarbowej", "KAS"]
+site = "podatki.gov.pl"
+domains = ["podatki.gov.pl", "gov.pl"]
+marks = ["podatki", "skarbowy"]
+
+[zus]
+country = "pl"
+names = ["ZUS", "Zakład Ubezpieczeń Społecznych", "Zakładu Ubezpieczeń Społecznych"]
+site = "zus.pl"
+domains = ["zus.pl"]
+marks = ["zus"]
+
+[uokik]
+country = "pl"
+names = ["UOKiK", "Urząd Ochrony Konkurencji i Konsumentów"]
+site = "uokik.gov.pl"
+domains = ["uokik.gov.pl"]
+marks = ["uokik"]

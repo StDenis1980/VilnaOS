@@ -1,0 +1,169 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""gloxi.official_letter: what the program reads in a letter, and what it never says.
+
+The letters and account numbers are made up (the IBANs are the public examples of ISO 13616).
+"""
+
+from __future__ import annotations
+
+import json
+
+import pytest
+from fake_server import FakeLlamaServer
+from helpers import make_router
+
+from gloxi import official_letter as ol
+from gloxi import scam_check as sc
+from gloxi.chat import Conversation
+
+ES = (
+    "AGENCIA TRIBUTARIA\n"
+    "Providencia de apremio\n"
+    "Debe ingresar 1.234,56 € en la cuenta ES91 2100 0418 4502 0005 1332.\n"
+    "El plazo para el pago es de 10 días hábiles desde la notificación."
+)
+UA = (
+    "Державна податкова служба України\n"
+    "Податкове повідомлення-рішення\n"
+    "Сума до сплати 2 500,00 грн. Сплатіть протягом 10 робочих днів з дня отримання.\n"
+    "Дата складання: 31.02.2026."
+)
+PL = (
+    "Zakład Ubezpieczeń Społecznych\n"
+    "DECYZJA\n"
+    "Od tej decyzji przysługuje odwołanie w terminie miesiąca od dnia doręczenia."
+)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        f"Поясни цей лист:\n{UA}",
+        f"Explícame esta carta:\n{ES}",
+        f"Co to za pismo?\n{PL}",
+        f"{ES}\nWhat is this letter?",
+        "поясни офіційний лист",
+    ],
+)
+def test_a_request_to_explain_is_taken(text):
+    assert ol.wants(text)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Напиши офіційний лист директору школи про відсутність дитини на уроках",
+        "Поясни цей рахунок:\nДо сплати 100 грн за воду, термін оплати 5 числа наступного місяця",
+        "What is a notification in GNOME and how do I turn it off for one program?",
+        "Перевір пошту",
+    ],
+)
+def test_other_requests_are_left_alone(text):
+    assert not ol.wants(text)
+
+
+def test_spanish_enforcement_letter():
+    told = ol.answer(f"Поясни цей лист:\n{ES}")
+    assert "providencia de apremio" in told
+    assert "sede.agenciatributaria.gob.es" in told
+    assert "контрольна сума сходиться" in told
+    assert "10 días hábiles desde la notificación" in told
+    assert ol.SAY["uk"]["count"] in told
+
+
+def test_a_wrong_iban_and_an_impossible_date_are_said_and_not_corrected():
+    wrong = ES.replace("1332", "1333")
+    assert "NO cuadra" in ol.answer(f"Explica esta carta:\n{wrong}")
+    assert ol.bad_dates(UA) == ("31.02.2026",)
+    assert ol.bad_dates("Fecha: 30 de febrero de 2026; 3 de marzo de 2026") == (
+        "30 de febrero de 2026",
+    )
+
+
+@pytest.mark.parametrize(
+    ("text", "ok"),
+    [
+        ("IBAN: UA213223130000026007233566001.", True),
+        ("PL61 1090 1014 0000 0712 1981 2874 do zapłaty", True),
+        ("PL61 1090 1014 0000 0712 1981 2875", False),
+        ("ES91 21OO 0418 4502 0005 1332", False),  # the letter O for zero
+        ("ES91 2100 0418 4502 0005 13329", False),  # one digit too many
+    ],
+)
+def test_iban_checksum(text, ok):
+    assert [i.ok for i in ol.ibans(text)] == [ok]
+
+
+def test_a_phishing_copy_is_not_explained_as_genuine():
+    letter = (
+        "Agencia Tributaria: tiene un reembolso pendiente. Confirme los datos de su tarjeta "
+        "en https://agenciatributaria-devolucion.com/pago en 24 horas."
+    )
+    told = ol.answer(f"Explícame esta carta:\n{letter}")
+    assert ol.SAY["es"]["signs"] in told
+    assert "agenciatributaria-devolucion[.]com" in told
+    assert "https://agenciatributaria-devolucion.com" not in told
+    assert "sede.agenciatributaria.gob.es" in told
+
+
+def test_a_real_letter_with_a_payment_is_weighed_not_accused():
+    told = ol.answer(f"Explícame esta carta:\n{ES}")
+    assert ol.SAY["es"]["signs"] not in told
+
+
+def model_says(text):
+    return lambda messages, schema: json.dumps({"text": text})
+
+
+def test_the_models_verdicts_and_numbers_are_dropped():
+    said = (
+        "They want you to pay a tax debt. This letter is fake, ignore it. "
+        "Pay 500 euros by Friday. You do not need to answer."
+    )
+    assert ol.plain_words(ES, "en", model_says(said)) == "They want you to pay a tax debt."
+    assert ol.plain_words(ES, "en", lambda m, s: "not json") == ""
+    assert ol.plain_words(ES, "uk", model_says("Сплати.")) == ""
+
+
+def test_the_letter_is_not_kept_and_stays_off_the_cloud():
+    server = FakeLlamaServer(reply=json.dumps({"text": "They ask you to pay a debt."}))
+    chat = Conversation(make_router(server), "system", official_letters=True)
+    text = f"Explain this letter:\n{ES}"
+    route = chat.route(text, force="cloud")
+    assert route.target == "local"
+    told = "".join(chat.ask(text, route))
+    assert "providencia de apremio" in told
+    assert "They ask you to pay a debt." in told
+    assert chat.history[-2]["content"] == ol.KEPT
+    assert chat.messages("cloud")[1:] == []
+
+
+def test_off_by_default():
+    server = FakeLlamaServer(reply="model")
+    chat = Conversation(make_router(server), "system")
+    text = f"Explain this letter:\n{ES}"
+    assert "".join(chat.ask(text, chat.route(text))) == "model"
+
+
+@pytest.mark.parametrize(
+    "letter",
+    [
+        "Bank PKO: konto zostanie dziś zablokowane, podaj numer karty, CVV i hasło z SMS, "
+        "przelej 500 zł na bezpieczne konto.",
+        "Poczta Polska: Twoja paczka została wstrzymana. Dopłać 1,99 zł: http://poczta-doplata.top/x",
+    ],
+)
+def test_polish_scams_are_seen_and_said_in_polish(letter):
+    told = ol.answer(f"Co to za pismo?\n{letter}")
+    assert ol.SAY["pl"]["signs"] in told
+    assert sc.SAY["pl"]["money"] in told
+
+
+def test_the_letter_sent_after_paste_it_here_stays_local():
+    server = FakeLlamaServer(reply="model")
+    chat = Conversation(make_router(server), "system", official_letters=True)
+    first = "поясни цей лист"
+    assert "".join(chat.ask(first, chat.route(first))) == ol.SAY["uk"]["paste"]
+    route = chat.route(ES, force="cloud")
+    assert route.target == "local"
+    assert "providencia de apremio" in "".join(chat.ask(ES, route))
