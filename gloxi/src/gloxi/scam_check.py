@@ -65,7 +65,8 @@ _ASK = _rx(
 # A sentence that warns against telling a code is what a real bank writes.
 _WARNS = _rx(
     r"(нікому|ніколи|никому|никогда)[^.!?\n]{0,30}(не )?(кажіть|повідомляйте|називайте|"
-    r"передавайте|надсилайте|говорите|сообщайте|называйте)[^.!?\n]*",
+    r"передавайте|надсилайте|говорите|сообщайте|называйте)(?![^.!?\n]{0,10}про (це|цей|цю))"
+    r"[^.!?\n]*",
     r"не (кажіть|повідомляйте|називайте|передавайте|сообщайте|называйте)[^.!?\n]{0,20}нікому"
     r"[^.!?\n]*",
     r"\b(never|do not|don't) (share|tell|give|send|disclose)\b[^.!?\n]*",
@@ -162,6 +163,9 @@ _SIGNS: tuple[tuple[str, re.Pattern[str]], ...] = (
             r"никому не (говори|рассказывай)(?![^.!?\n]{0,30}(код|парол|пин))",
             r"(don't|do not) tell (anyone|anybody|mum|mom|dad)"
             r"(?![^.!?\n]{0,30}(code|password|pin))",
+            r"нікому не повідомляйте[^.!?\n]{0,10}про (це|цей|цю)",
+            r"(don't|do not) (discuss|mention) this (message|letter|call)",
+            r"no (comente|hable de) (este|esta) (mensaje|carta|llamada)",
             r"no (se lo )?(digas|cuentes) a nadie(?![^.!?\n]{0,30}(codigo|clave|contrasena))",
         ),
     ),

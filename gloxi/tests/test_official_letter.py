@@ -123,6 +123,9 @@ def test_the_models_verdicts_and_numbers_are_dropped():
     assert ol.plain_words(ES, "en", model_says(said)) == "They want you to pay a tax debt."
     assert ol.plain_words(ES, "en", lambda m, s: "not json") == ""
     assert ol.plain_words(ES, "uk", model_says("Сплати.")) == ""
+    assert ol.plain_words(ES, "pl", model_says("Zapłać.")) == ""
+    demands = "Confirme los datos de su tarjeta. Le piden pagar una deuda."
+    assert ol.plain_words(ES, "es", model_says(demands)) == "Le piden pagar una deuda."
 
 
 def test_the_letter_is_not_kept_and_stays_off_the_cloud():
@@ -167,3 +170,38 @@ def test_the_letter_sent_after_paste_it_here_stays_local():
     route = chat.route(ES, force="cloud")
     assert route.target == "local"
     assert "providencia de apremio" in "".join(chat.ask(ES, route))
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        f"Що мені пишуть?\n{UA}",
+        f"¿Qué dice esta carta?\n{ES}",
+        f"O co chodzi w tym piśmie?\n{PL}",
+        f"What does this letter mean?\n{ES}",
+    ],
+)
+def test_other_wordings_of_the_request(text):
+    assert ol.wants(text)
+
+
+@pytest.mark.parametrize(
+    "letter",
+    [
+        "Your bank: confirm your card number now to get the refund, or the account is closed.",
+        "Energia: prąd zostanie odłączony natychmiast. Ureguluj na http://energia-oplata.top/p",
+        "Служба безпеки банку. Нікому не повідомляйте про цей лист і чекайте на дзвінок.",
+    ],
+)
+def test_the_model_is_not_asked_about_a_suspect_letter(letter):
+    def complete(messages, schema):
+        raise AssertionError("asked")
+
+    told = ol.answer(f"Explain this letter:\n{letter}", complete=complete)
+    assert ol.SAY["en"]["signs"] in told
+
+
+def test_a_numbered_list_is_no_sum_and_a_pension_stop_is_named():
+    text = "ZUS. Wymagane kroki: 1. złożenie wniosku, 3. złożenie zaświadczenia."
+    assert not ol._MONEY.search(text)
+    assert ol.kind("Виплату пенсії буде припинено з 1 січня.") == "ua_pension"

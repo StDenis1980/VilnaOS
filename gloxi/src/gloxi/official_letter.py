@@ -15,7 +15,8 @@ phishing letter (research g100). So the program, not a model:
 
 Only "in plain words" comes from the local model, in up to three sentences;
 sentences with digits, links or a verdict (genuine, fake, ignore) are dropped.
-The model is not asked in Ukrainian (Qwen3 4B writes it badly, #780). The
+The model is not asked in Ukrainian or Polish (Qwen3 4B writes them badly or
+makes things up), nor about a letter with scam signs or a foreign address. The
 letter stays on this computer and is not kept in the conversation.
 
 Ukrainian, English, Spanish and Polish. Off until measured: ``[tools]
@@ -71,8 +72,13 @@ _ASK = _rx(
     r"\b(wyjaśnij|wytłumacz|co to za|nie rozumiem)\b[^.\n]{0,40}\b(pismo|pisma|list|"
     r"wezwanie|decyzj\w+|upomnienie)\b",
     r"\bpismo urzędowe\b",
+    r"\bщо (мені |тут )?(пишуть|написано)\b",
+    r"\bщо (від мене )?хочуть\b[^.\n]{0,30}(лист|повідомленн)",
+    r"\bque (dice|pone)\b[^.\n]{0,20}\b(carta|notificacion)\b",
+    r"\bo co chodzi\b[^.\n]{0,30}\b(piśmie|liście|wezwaniu|decyzji)\b",
+    r"\bwhat does\b[^.\n]{0,20}\b(letter|notice)\b[^.\n]{0,10}\b(mean|say)\b",
 )
-_THIS = _rx(r"\b(цей|це|ця|цю|this|esta|este|to)\b|офіційн|official|oficial|urzędow")
+_THIS = _rx(r"\b(цей|це|ця|цю|this|esta|este|to|tym)\b|офіційн|official|oficial|urzędow")
 # "Write an official letter" is another job.
 _WRITE = _rx(r"\b(напиши|склади|підготуй|write|draft|escribe|redacta|napisz|przygotuj)\b")
 
@@ -89,7 +95,13 @@ _KINDS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("ua_vymoha", _rx(r"податков\w+ вимог")),
     ("ua_ppr", _rx(r"податков\w+ повідомленн\w+[- ]рішенн")),
     ("ua_akt", _rx(r"акт\w* (документальної |камеральної |фактичної )?перевірки")),
-    ("ua_pension", _rx(r"(припинен|перерахун)\w*[^.\n]{0,40}(виплат|пенсі|допомог)\w*")),
+    (
+        "ua_pension",
+        _rx(
+            r"(припинен|перерахун)\w*[^.\n]{0,40}(виплат|пенсі|допомог)\w*",
+            r"(виплат|пенсі|допомог)\w*[^.\n]{0,40}(припинен|припинят|перераху)\w*",
+        ),
+    ),
     ("pl_tytul", _rx(r"tytuł\w* wykonawcz")),
     ("pl_upomnienie", _rx(r"\bupomnieni[ea]\b")),
     ("pl_zaplata", _rx(r"wezwani[ea] do zapłaty")),
@@ -200,7 +212,7 @@ _DEADLINE = _rx(
 )
 _MONEY = re.compile(
     r"(?i)(?:(?:€|£|\$)\s?\d[\d .,]{0,20}"
-    r"|\d[\d \u00a0.,]{0,20}\s?(?:€|£|грн|гривень|zł|PLN|EUR|UAH|USD))"
+    r"|\d[\d \u00a0.,]{0,20}\s?(?:€|£|(?:грн|гривень|zł|PLN|EUR|UAH|USD)(?![^\\W\\d_])))"
 )
 _MONTHS = {
     name: number
@@ -332,6 +344,12 @@ def lookalikes(links: tuple[scam_check.Link, ...]) -> tuple[str, ...]:
                 found.append(link.host)
                 break
     return tuple(found)
+
+
+def unofficial(links: tuple[scam_check.Link, ...]) -> tuple[scam_check.Link, ...]:
+    """Addresses that are not of any body in the directory."""
+    own = [d for body in channels().values() for d in body["domains"]]
+    return tuple(x for x in links if not any(x.host == d or x.host.endswith("." + d) for d in own))
 
 
 def kind(text: str) -> str | None:
@@ -537,9 +555,18 @@ _VERDICT = _rx(
 )
 
 
+# Nor retell a demand for data, a click, haste or silence.
+_DEMAND = _rx(
+    r"card (number|details)|password|\bpin\b|\bcode\b|click|\blink\b|personal (information|data|"
+    r"details)|immediately|right away|urgent|do not (discuss|tell|mention)",
+    r"tarjeta|contrasena|\bclave\b|codigo|enlace|\bclic|datos personales|inmediat|urgente|"
+    r"no (hable|comente|diga|cuente)",
+)
+
+
 def plain_words(letter: str, lang: str, complete: Callable[[list[Message], dict], str]) -> str:
     """Up to three sentences of the model on what the sender asks; "" when none may stand."""
-    if lang == "uk":
+    if lang in ("uk", "pl"):
         return ""
     system = (
         f"In {_ENGLISH_NAMES[lang]}, say in at most three short sentences what the sender of "
@@ -569,6 +596,7 @@ def plain_words(letter: str, lang: str, complete: Callable[[list[Message], dict]
         for s in _sentences(said)
         if not re.search(r"\d|://|www\.", s)
         and not _VERDICT.search(_fold(s))
+        and not _DEMAND.search(_fold(s))
         and not scam_check.links(s)
     ]
     return " ".join(kept[:MAX_SENTENCES])
@@ -607,23 +635,28 @@ def answer(
     checked = scam_check.check(letter)
     signs = scam_check.SAY[lang]
     fake = lookalikes(checked.links)
-    strong = (fake or checked.bad_links or set(checked.signs) - scam_check._WEAK - {"money"}) or (
-        "money" in checked.signs and checked.links
+    foreign = [x for x in unofficial(checked.links) if x.host not in fake]
+    strong = (
+        fake
+        or checked.bad_links
+        or set(checked.signs) - scam_check._WEAK - {"money"}
+        or (checked.signs and foreign)
     )
     scam = [say["signs"] if strong else say["weigh"] if checked.signs else say["none"]]
     scam += [f"- {signs[s]}" for s in checked.signs]
     scam += [f"- {say['lookalike'].format(host=scam_check._shown(h))}" for h in fake]
     scam += [
         f"- {signs[x.why].format(host=scam_check._shown(x.host))}"
-        for x in checked.bad_links[: scam_check.MAX_HOSTS]
-        if x.host not in fake
+        for x in foreign[: scam_check.MAX_HOSTS]
     ]
     scam += [say["check"].format(site=b["site"]) for b in bodies] or [say["check_other"]]
 
     parts = [(say["what"], what), (say["scam"], scam)]
 
-    # 3. In plain words, from the model.
-    if complete is not None and (said := plain_words(letter, lang, complete)):
+    # 3. In plain words, from the model. Never for a letter that may be a scam or
+    # carries an address: the model retells what the sender demands (KLX, #807).
+    suspect = strong or unofficial(checked.links)
+    if complete is not None and not suspect and (said := plain_words(letter, lang, complete)):
         parts.append((say["plain"], [said]))
 
     # 4. Data.
