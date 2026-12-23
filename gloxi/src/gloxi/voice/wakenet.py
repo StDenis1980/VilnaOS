@@ -94,10 +94,11 @@ class WakeNet:
         noise = np.random.default_rng(0).standard_normal(WINDOW + len(sound) + 8_000) * 1e-4
         noise = noise.astype(np.float32)
         noise[WINDOW - 8_000 : WINDOW - 8_000 + len(sound)] += np.asarray(sound, np.float32)
-        windows = sliding_window_view(noise, WINDOW)[::HOP]
-        best = 0.0
-        for start in range(0, len(windows), 8):  # in pieces: little memory
-            best = max(best, float(self.scores(windows[start : start + 8]).max()))
-            if best >= threshold:
-                return True
-        return False
+        try:
+            windows = sliding_window_view(noise, WINDOW)[::HOP]
+            for start in range(0, len(windows), 8):  # in pieces: little memory
+                if float(self.scores(windows[start : start + 8]).max()) >= threshold:
+                    return True
+            return False
+        finally:
+            noise[:] = 0  # the sound does not stay in memory (ADR 0015)
