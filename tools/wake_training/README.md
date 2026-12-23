@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # The "Hey Gloxi" detector for ca, gl and eu
 
 `gloxi/src/gloxi/voice/wakenet.py` runs it; these scripts make its weights
