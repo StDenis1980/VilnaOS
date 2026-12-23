@@ -140,6 +140,14 @@ def test_reads_spanish_bills(text: str, bill: bill_block.Bill) -> None:
     assert _find(text, "pdf") == bill
 
 
+def test_the_loose_words_do_not_settle_a_disagreement() -> None:
+    got = _find(
+        "Total a pagar: 30,00 €\nTotal factura: 48,40 €\nIMPORTE TOTAL 40,00\n"
+        "Vencimiento 03/03/2027"
+    )
+    assert got and got.total == ""
+
+
 def test_two_different_totals_are_not_chosen_between() -> None:
     got = _find("Total due: 10.00 EUR\nTotal due: 12.00 EUR\nPay by 2027-01-20")
     assert got == bill_block.Bill("", "2027-01-20")

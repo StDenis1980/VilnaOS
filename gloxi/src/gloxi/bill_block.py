@@ -206,6 +206,12 @@ def plain_request(text: str, bill: Bill) -> bool:
 
 def _value(lines: list[str], cues: tuple[str, ...], pattern: re.Pattern[str]) -> str:
     """The one value the lines with ``cues`` give; "" for none, or for two that differ."""
+    found = _values(lines, cues, pattern)
+    return found[0] if len(found) == 1 else ""
+
+
+def _values(lines: list[str], cues: tuple[str, ...], pattern: re.Pattern[str]) -> list[str]:
+    """The different values the lines with ``cues`` give."""
     found: dict[str, str] = {}
     for at, line in enumerate(lines):
         low = line.lower()
@@ -219,7 +225,7 @@ def _value(lines: list[str], cues: tuple[str, ...], pattern: re.Pattern[str]) ->
         if hits:
             value = " ".join(hits[0].split())
             found[re.sub(r"\D", "", value)] = value
-    return next(iter(found.values())) if len(found) == 1 else ""
+    return list(found.values())
 
 
 def _plain(value: str) -> str:
@@ -323,7 +329,9 @@ def find(result: object) -> Bill | None:
 def from_text(text: str) -> Bill | None:
     """The bill in a text, or None."""
     lines = [line.strip() for line in text.splitlines() if line.strip()]
-    total = _value(lines, _TOTAL, _MONEY) or _value(lines, _TOTAL_LOOSE, _MONEY)
+    # Sums that disagree leave the total out; the loose words do not settle them.
+    totals = _values(lines, _TOTAL, _MONEY) or _values(lines, _TOTAL_LOOSE, _MONEY)
+    total = totals[0] if len(totals) == 1 else ""
     due = _value(lines, _DUE, _DATE)
     if not (total or due):
         return None
