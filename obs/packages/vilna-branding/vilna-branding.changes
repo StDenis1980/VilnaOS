@@ -1,4 +1,12 @@
 -------------------------------------------------------------------
+Tue Dec 22 22:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 0.34
+- systemd-resolved does not use LLMNR (issue #769)
+- The default firewall zone lets mDNS in, so that Avahi still finds
+  printers and scanners now that firewalld is installed
+
+-------------------------------------------------------------------
 Tue Dec 22 18:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Version 0.33
