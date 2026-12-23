@@ -395,7 +395,7 @@ class Client:
             if not key:
                 return unavailable("not_configured")
         elif not self.base_url or not self.host:
-            return unavailable("not_configured")
+            return unavailable("no_instance", NOT_CONFIGURED)
         decision = query_guard.inspect(text, confirmed=confirmed is True)
         if decision.status == query_guard.NEEDS_CONFIRM:
             out = unavailable("needs_confirm", decision.prompt)

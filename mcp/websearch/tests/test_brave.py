@@ -76,3 +76,8 @@ def test_a_configured_searxng_keeps_the_brave_key_at_home():
     Client(transport, env=env).web_search("stone circle")
     url, headers = transport.calls[0]
     assert url.startswith("https://search.neriva.invalid/") and not headers
+
+
+def test_searxng_without_an_address_does_not_ask_for_a_brave_key():
+    client = Client(_Transport(ANSWER), env={"VILNA_SEARCH_PROVIDER": "searxng"})
+    assert client.web_search("stone circle")["reason"] != "not_configured"

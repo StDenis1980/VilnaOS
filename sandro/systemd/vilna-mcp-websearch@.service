@@ -24,7 +24,10 @@ Restart=no
 # only https. With an empty URL the process never opens a connection.
 NoNewPrivileges=yes
 ProtectSystem=strict
-ProtectHome=yes
+# Home is empty; of /run/user only the session bus, where secret-tool
+# finds the person's own key in GNOME Keyring.
+ProtectHome=tmpfs
+BindReadOnlyPaths=-/run/user/%i/bus
 PrivateTmp=yes
 PrivateDevices=yes
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
