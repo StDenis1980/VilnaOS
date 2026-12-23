@@ -93,6 +93,7 @@ BUILTIN_SETS = {
     "calc-words": "calc_words_cases.toml",
     "calc-story": "calc_story_cases.toml",
     "calc-date": "calc_date_cases.toml",
+    "calc-date-holidays": "calc_date_holiday_cases.toml",
 }
 
 
