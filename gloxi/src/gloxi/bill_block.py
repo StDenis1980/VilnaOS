@@ -22,18 +22,24 @@ DOCUMENT_FORMATS = frozenset({"pdf", "image", "docx", "odt"})
 
 # Words of "to pay" and of "pay by", folded to lower case, in the 15 languages.
 _TOTAL = (
-    "до сплати", "сума до оплати", "до оплати", "total a pagar", "importe total",
+    "до сплати", "сума до оплати", "до оплати", "total a pagar", "importe factura",
     "total factura", "total due", "amount due", "total to pay", "balance due", "do zapłaty",
     "zu zahlen", "zahlbetrag", "gesamtbetrag", "rechnungsbetrag", "net à payer",
     "total à payer", "montant à payer", "totale da pagare", "importo da pagare",
     "total de plată", "de plată", "k úhradě", "celkem k platbě", "mokėti", "mokėtina suma",
     "import total", "total a ingressar", "ordaindu beharreko", "guztira ordaintzeko",
     "valor a pagar",
+    # "Всього найменувань 1, на суму ...": the last line of the common Ukrainian
+    # invoice, which has no "to pay" words.
+    "найменувань",
 )  # fmt: skip
+# Read only when no line above is there: a Spanish electricity bill also prints
+# "IMPORTE TOTAL" under the sum before tax.
+_TOTAL_LOOSE = ("importe total",)
 _DUE = (
     "сплатити до", "оплатити до", "термін сплати", "строк сплати", "термін оплати",
     "строк оплати", "pay by", "due date", "payment due", "due by", "fecha límite",
-    "fecha de vencimiento", "vencimiento", "pagar antes", "termin płatności",
+    "fecha de vencimiento", "vencimiento", "fecha de cargo", "pagar antes", "termin płatności",
     "płatne do", "zapłacić do", "zahlbar bis", "fällig", "fälligkeit", "date limite",
     "échéance", "à payer avant", "scadenza", "entro il", "scadență", "scadenţă",
     "termen de plată", "splatnost", "apmokėti iki", "sumokėti iki", "mokėjimo terminas",
@@ -45,7 +51,7 @@ _DUE = (
 # group is read only when no line of the first one is there.
 _SENDER = (
     ("постачальник", "виконавець", "надавач послуг", "продавець", "supplier", "seller",
-     "issued by", "emisor", "proveedor", "sprzedawca", "wystawca", "rechnungssteller",
+     "issued by", "emisor", "remite", "proveedor", "sprzedawca", "wystawca", "rechnungssteller",
      "lieferant", "émetteur", "fournisseur", "vendeur", "fornitore", "emittente", "furnizor",
      "dodavatel", "tiekėjas", "pardavėjas", "emissor", "proveïdor", "provedor", "hornitzailea",
      "fornecedor", "emitente"),
@@ -62,13 +68,13 @@ _SUBJECT = (
 # Without a label: a title such as "Рахунок за воду", else a fee line.
 _TITLES = (
     r"(?:рахунок|квитанція|платіжка)(?:-фактура)?(?: на оплату)?(?: ?№ ?\S+)? за ",
-    r"(?:factura|recibo) de (?!fecha )", r"(?:invoice|bill) for ", r"faktura za ",
+    r"(?:datos de la )?(?:factura|recibo) de (?!fecha )", r"(?:invoice|bill) for ", r"faktura za ",
     r"rechnung für ", r"facture (?:de |d’|d'|pour )", r"(?:fattura|bolletta) (?:di |per )",
 )  # fmt: skip
 _FEES = (r"(?:плата|оплата) за ", r"opłata za ")
 # A company's legal form, for a bill that only prints the name.
 _COMPANY = re.compile(
-    r"(?<![\w.])(?:ТОВ|ПрАТ|ПАТ|АТ|КП|ДП|ФОП|ОСББ|Ltd|LLC|Inc|GmbH|AG|S\.L\.U?|S\.A|SARL|SAS"
+    r"(?<![\w.])(?:ТОВ|ПрАТ|ПАТ|АТ|КП|ДП|ПП|ФОП|ФО-П|ОСББ|Ltd|LLC|Inc|GmbH|AG|S\.L\.U?|S\.A|SARL|SAS"
     r"|S\.r\.l|S\.p\.A|[Ss]p\. z o\.o|s\.r\.o|a\.s|UAB|SRL|S\.R\.L|Lda)(?!\w)"
 )
 # Lines about the one who pays are never the sender.
@@ -77,19 +83,41 @@ _CUSTOMER = (
     "customer", "bill to", "nabywca", "odbiorca", "kunde", "acheteur", "odběratel",
     "mokėtojas", "pirkėjas",
 )  # fmt: skip
+_BANK = re.compile(r"\b(?:banco|bank|банк)\b", re.IGNORECASE)
 # Registry numbers and accounts after a name on the same line.
 _AFTER_NAME = re.compile(
-    r"[,;]?\s*(?:\b(?:код|єдрпоу|іпн|iban|р/р|nif|cif|nip|vat|regon)\b|\|).*", re.IGNORECASE
+    r"[,;]?\s*(?:\b(?:код|єдрпоу|іпн|iban|р/р|nif|cif|nip|vat|regon|domicilio|apartado)\b|\|).*",
+    re.IGNORECASE,
 )
 # "№4471" and what OCR makes of the sign; the words after the number stay.
 _NUMBER_OF_BILL = re.compile(r"\s*(?:№|#|\bN[oe]\b\.?)(?:\s*[\w/-]*\d[\w/-]*|\s*$)")
-MAX_NAME = 80
+# Long enough for "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ «…»".
+MAX_NAME = 120
+MAX_ITEM = 80
+# A label without a colon, as scans print it: "Постачальник ТОВАРИСТВО ...".
+_FORMS = "ТОВ|ТОВАРИСТВО|ФОП|ФО-П|ПП|АТ|ПрАТ|КП|АКЦІОНЕРНЕ|ФІЗИЧНА"
+# The table of goods and services of an invoice, and where its first row ends.
+_TABLE_HEAD = re.compile(
+    r"(?:товари \(роботи, послуги\)|найменування|producto o servicio).*(?:ціна|сума|importe)",
+    re.IGNORECASE,
+)
+_FIRST_ROW = re.compile(r"1(?!\d)\.?\s*(?:\|\s*)?(?=[^\W\d_])(.+)")
+# A quantity ends the name only with a unit and the price after it: "за 12 місяців" stays.
+_ROW_END = re.compile(
+    r"\s{2,}|\s*\||\s+\d+\s*(?:\||(?=(?:послуга|шт|грн|од|міс)\b\.?\s*[|\d]))",
+    re.IGNORECASE,
+)
+_AFTER_ROWS = re.compile(r"\d+\.?\s|разом|всього|усього|сума|total", re.IGNORECASE)
+_COUNT = re.compile(r"найменувань\s+(\d+)", re.IGNORECASE)
 
 _CURRENCY = r"(?:€|\$|£|₴|грн\.?|uah\b|eur\b|usd\b|gbp\b|zł|pln\b|kč|czk\b|lei\b|ron\b)"
 _NUMBER = r"\d{1,3}(?:[ \u00a0\u202f.,]\d{3})+(?:[.,]\d{2})?|\d+(?:[.,]\d{2})?"
 # A sum has a currency or two decimals, so "20 %" or an invoice number is none.
 _MONEY = re.compile(
-    rf"(?<![\w.,])(?:{_CURRENCY}\s?(?:{_NUMBER})|(?:{_NUMBER})\s?{_CURRENCY}"
+    # "грн. 00 коп." after a sum in words is not a sum, and the kopecks written
+    # after "грн." belong to the sum before them.
+    rf"(?<![\w.,])(?:{_CURRENCY}\s?(?:{_NUMBER})(?!\s*коп)"
+    rf"|(?:{_NUMBER})\s?{_CURRENCY}(?:\s?\d{{2}}\s?коп\.?)?"
     rf"|(?:\d{{1,3}}(?:[ \u00a0\u202f.,]\d{{3}})+|\d+)[.,]\d{{2}})(?![\w%]|[.,]\d)",
     re.IGNORECASE,
 )
@@ -169,7 +197,8 @@ def plain_request(text: str, bill: Bill) -> bool:
     KLX, 23.12.2026: Qwen3 4B explains a bill in broken Ukrainian with made-up
     words, so for "explain this bill" the person gets only the program's lines.
     """
-    if not (bill.total and bill.due):
+    # Many invoices name no due date; the block then says so.
+    if not bill.total:
         return False
     words = re.findall(r"[^\W\d_]+", _QUOTED.sub(" ", text.lower()))
     return bool(words) and all(word in _EXPLAIN_UK for word in words)
@@ -177,6 +206,12 @@ def plain_request(text: str, bill: Bill) -> bool:
 
 def _value(lines: list[str], cues: tuple[str, ...], pattern: re.Pattern[str]) -> str:
     """The one value the lines with ``cues`` give; "" for none, or for two that differ."""
+    found = _values(lines, cues, pattern)
+    return found[0] if len(found) == 1 else ""
+
+
+def _values(lines: list[str], cues: tuple[str, ...], pattern: re.Pattern[str]) -> list[str]:
+    """The different values the lines with ``cues`` give."""
     found: dict[str, str] = {}
     for at, line in enumerate(lines):
         low = line.lower()
@@ -190,19 +225,23 @@ def _value(lines: list[str], cues: tuple[str, ...], pattern: re.Pattern[str]) ->
         if hits:
             value = " ".join(hits[0].split())
             found[re.sub(r"\D", "", value)] = value
-    return next(iter(found.values())) if len(found) == 1 else ""
+    return list(found.values())
+
+
+def _plain(value: str) -> str:
+    """``value`` without links, addresses or markup; "" when it has one of the first two.
+
+    It is text of a document someone else wrote, shown in Gloxi's own answer.
+    """
+    value = " ".join(value.split())
+    if "://" in value or "www." in value.lower() or "@" in value:
+        return ""
+    return re.sub(r"[\[\]<>*_`#\\]", "", value).strip(" ,;:—-")
 
 
 def _name(value: str) -> str:
-    """``value`` as a short plain name; "" when it is not one.
-
-    It is text of a document someone else wrote, shown in Gloxi's own answer: no
-    links, addresses or markup.
-    """
-    value = _AFTER_NAME.sub("", " ".join(value.split()))
-    if "://" in value or "www." in value.lower() or "@" in value:
-        return ""
-    value = re.sub(r"[\[\]<>*_`#\\]", "", value).strip(" ,;:—-")
+    """``value`` as a short plain name; "" when it is not one."""
+    value = _plain(_AFTER_NAME.sub("", " ".join(value.split())))
     ok = 2 <= len(value) <= MAX_NAME and any(c.isalpha() for c in value)
     return value if ok and not _MONEY.search(value) else ""
 
@@ -215,7 +254,8 @@ def _only(values: list[str]) -> str:
 
 def _labelled(lines: list[str], groups: tuple[tuple[str, ...], ...]) -> str:
     for cues in groups:
-        label = re.compile(rf"(?:{'|'.join(map(re.escape, cues))})\s*(?:[:|]|$)", re.IGNORECASE)
+        words = "|".join(map(re.escape, cues))
+        label = re.compile(rf"(?:{words})(?:\s*(?:[:|]|$)|\s+(?=(?:{_FORMS})\b))", re.IGNORECASE)
         values = []
         for at, line in enumerate(lines):
             if hit := label.match(line):
@@ -234,21 +274,42 @@ def _sender(lines: list[str]) -> str:
     for line in lines:
         low = line.lower()
         customer = any(cue in low for cue in _CUSTOMER)
-        if _COMPANY.search(line) and not (customer or customer_above):
+        # The payer's bank is a company too.
+        if _COMPANY.search(line) and not (customer or customer_above or _BANK.search(line)):
             companies.append(_name(line))
         # "Client:" alone names the one on the next line.
         customer_above = customer and line.endswith(":")
     return _only(companies)
 
 
+def _item(lines: list[str]) -> str:
+    """The first row of the invoice's table, with how many more rows there are."""
+    for at, line in enumerate(lines[:-1]):
+        if not _TABLE_HEAD.search(line):
+            continue
+        row = _FIRST_ROW.match(lines[at + 1])
+        if not row:
+            continue
+        item = _plain(_ROW_END.split(row.group(1))[0])
+        if len(item) < 2 or _MONEY.search(item):
+            return ""
+        wrapped = at + 2 < len(lines) and not _AFTER_ROWS.match(lines[at + 2])
+        if len(item) > MAX_ITEM:
+            item, wrapped = item[:MAX_ITEM].rsplit(" ", 1)[0].rstrip(" ,;:"), True
+        count = next((int(m.group(1)) for x in lines if (m := _COUNT.search(x))), 1)
+        more = f" (+{count - 1})" if count > 1 else ""
+        return f"{item}{'…' if wrapped else ''}{more}"
+    return ""
+
+
 def _subject(lines: list[str]) -> str:
-    if named := _labelled(lines, _SUBJECT):
+    if named := _labelled(lines, _SUBJECT) or _item(lines):
         return named
     for patterns in (_TITLES, _FEES):
         title = re.compile(rf"(?:{'|'.join(patterns)})(?=[^\W\d_])", re.IGNORECASE)
         # Without the number of the bill, and without the sum of a fee line.
         values = [
-            _name(_NUMBER_OF_BILL.sub("", line.split(":")[0]))
+            _name(_NUMBER_OF_BILL.sub("", re.sub(r"(?i)^datos de la ", "", line.split(":")[0])))
             for line in lines
             if title.match(line)
         ]
@@ -268,7 +329,10 @@ def find(result: object) -> Bill | None:
 def from_text(text: str) -> Bill | None:
     """The bill in a text, or None."""
     lines = [line.strip() for line in text.splitlines() if line.strip()]
-    total, due = _value(lines, _TOTAL, _MONEY), _value(lines, _DUE, _DATE)
+    # Sums that disagree leave the total out; the loose words do not settle them.
+    totals = _values(lines, _TOTAL, _MONEY) or _values(lines, _TOTAL_LOOSE, _MONEY)
+    total = totals[0] if len(totals) == 1 else ""
+    due = _value(lines, _DUE, _DATE)
     if not (total or due):
         return None
     return Bill(total, due, _sender(lines), _subject(lines))
@@ -285,9 +349,7 @@ def block(bills: list[Bill], lang: str = "en") -> str:
             f"{heading}:",
             f"{sender}: {bill.sender or unknown}",
             f"{subject}: {bill.subject or unknown}",
+            f"{total}: {bill.total or unknown}",
+            f"{due}: {bill.due or unknown}",
         ]
-        if bill.total:
-            lines.append(f"{total}: {bill.total}")
-        if bill.due:
-            lines.append(f"{due}: {bill.due}")
     return "\n\n" + "\n".join([*lines, check])
