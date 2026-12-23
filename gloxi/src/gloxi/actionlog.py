@@ -173,35 +173,40 @@ class ActionLog:
     def _append(self, record: dict) -> bool:
         try:
             self.path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-            flags = os.O_WRONLY | os.O_APPEND | os.O_CREAT
-            flags |= getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
-            fd = os.open(self.path, flags, 0o600)
+            # One writer at a time, also across processes, so that rotation never
+            # replaces the file under another writer's append. The folder is locked:
+            # a writer that waited on the log itself would hold the old, replaced one.
+            lock = os.open(self.path.parent, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
             try:
-                if not stat.S_ISREG(os.fstat(fd).st_mode):
+                fcntl.flock(lock, fcntl.LOCK_EX)
+                flags = os.O_WRONLY | os.O_APPEND | os.O_CREAT
+                flags |= getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+                fd = os.open(self.path, flags, 0o600)
+                try:
+                    if not stat.S_ISREG(os.fstat(fd).st_mode):
+                        os.close(fd)
+                        return False
+                    f = os.fdopen(fd, "ab")
+                except BaseException:
                     os.close(fd)
-                    return False
-                f = os.fdopen(fd, "ab")
-            except BaseException:
-                os.close(fd)
-                raise
-            with f:
-                # One writer at a time, also across processes, so that rotation
-                # never replaces the file under another writer's append.
-                fcntl.flock(f.fileno(), fcntl.LOCK_EX)
-                # After a crash or a full disk the last line may lack its newline:
-                # start a new line, so the new record is not glued to the broken one.
-                size = os.fstat(f.fileno()).st_size
-                lead = b""
-                if size:
-                    with open(self.path, "rb") as r:
-                        r.seek(size - 1)
-                        lead = b"" if r.read(1) == b"\n" else b"\n"
-                data = lead + (json.dumps(record, ensure_ascii=False) + "\n").encode("utf-8")
-                view = memoryview(data)
-                while view:
-                    view = view[f.write(view) :]
-                f.flush()
-                self._trim()
+                    raise
+                with f:
+                    # After a crash or a full disk the last line may lack its newline:
+                    # start a new line, so the new record is not glued to the broken one.
+                    size = os.fstat(f.fileno()).st_size
+                    lead = b""
+                    if size:
+                        with open(self.path, "rb") as r:
+                            r.seek(size - 1)
+                            lead = b"" if r.read(1) == b"\n" else b"\n"
+                    data = lead + (json.dumps(record, ensure_ascii=False) + "\n").encode("utf-8")
+                    view = memoryview(data)
+                    while view:
+                        view = view[f.write(view) :]
+                    f.flush()
+                    self._trim()
+            finally:
+                os.close(lock)
         except OSError:
             return False
         return True

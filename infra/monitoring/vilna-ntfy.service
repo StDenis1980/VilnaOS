@@ -17,25 +17,5 @@ ExecStop=/usr/bin/podman stop -t 10 vilna-ntfy
 Restart=always
 RestartSec=10
 
-# D240 hardening proposal: rootful podman makes namespaces and mounts, uses
-# devices and cgroups, so no RestrictNamespaces=, PrivateDevices=,
-# ProtectControlGroups= or SystemCallFilter=. ProtectSystem=yes keeps /var and
-# /run writable for the container storage. Runs as root on purpose.
-NoNewPrivileges=yes
-ProtectSystem=yes
-ProtectHome=yes
-PrivateTmp=yes
-ProtectKernelTunables=yes
-ProtectKernelModules=yes
-ProtectKernelLogs=yes
-ProtectClock=yes
-ProtectHostname=yes
-RestrictSUIDSGID=yes
-RestrictRealtime=yes
-LockPersonality=yes
-SystemCallArchitectures=native
-MemoryDenyWriteExecute=yes
-RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
-
 [Install]
 WantedBy=multi-user.target

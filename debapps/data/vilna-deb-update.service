@@ -14,23 +14,3 @@ Type=oneshot
 ExecStart=/usr/bin/vilna-deb update
 Nice=10
 IOSchedulingClass=idle
-
-# D240 hardening proposal (user unit: it already runs as the person,
-# so User=/DynamicUser= are not set).
-# Still no NoNewPrivileges= (rootless podman needs newuidmap with file
-# capabilities, see above), no RestrictNamespaces= (podman makes namespaces),
-# no PrivateDevices= and no ProtectControlGroups= (podman devices and cgroups),
-# no ProtectHome= (the container lives in the home).
-UMask=0077
-ProtectSystem=yes
-PrivateTmp=yes
-ProtectKernelTunables=yes
-ProtectKernelModules=yes
-ProtectKernelLogs=yes
-ProtectClock=yes
-ProtectHostname=yes
-RestrictSUIDSGID=yes
-RestrictRealtime=yes
-LockPersonality=yes
-SystemCallArchitectures=native
-RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK

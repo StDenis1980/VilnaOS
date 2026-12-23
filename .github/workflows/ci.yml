@@ -428,7 +428,6 @@ jobs:
           uv run pytest ../tools/test_bench_compare.py
           uv run pytest ../tools/test_general_question_bench.py
           uv run pytest ../tools/test_glossary_fixes_d242.py
-          uv run pytest ../tools/test_unit_hardening_d240.py
           uv run python ../tools/test_test_time_report.py
       # The window needs PyGObject, which uv's Python has not: the system one runs it.
       - name: What the chat window tells a screen reader (#775)

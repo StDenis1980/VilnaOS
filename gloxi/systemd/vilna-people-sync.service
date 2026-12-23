@@ -11,30 +11,5 @@ After=systemd-sysusers.service local-fs.target
 Type=oneshot
 ExecStart=/usr/bin/vilna-people-sync
 
-# D240 hardening proposal: runs as root on purpose (useradd/userdel, writes
-# /etc/passwd and /etc/sandro, talks to systemd over AF_UNIX). ProtectSystem=yes
-# leaves /etc writable; no CapabilityBoundingSet= (useradd changes owners).
-NoNewPrivileges=yes
-UMask=0027
-ProtectSystem=yes
-ProtectHome=yes
-PrivateTmp=yes
-PrivateDevices=yes
-ProtectKernelTunables=yes
-ProtectKernelModules=yes
-ProtectKernelLogs=yes
-ProtectClock=yes
-ProtectHostname=yes
-ProtectControlGroups=yes
-RestrictNamespaces=yes
-RestrictSUIDSGID=yes
-RestrictRealtime=yes
-LockPersonality=yes
-SystemCallArchitectures=native
-MemoryDenyWriteExecute=yes
-SystemCallFilter=@system-service
-RestrictAddressFamilies=AF_UNIX AF_NETLINK
-PrivateNetwork=yes
-
 [Install]
 WantedBy=multi-user.target

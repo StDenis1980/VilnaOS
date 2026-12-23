@@ -17,27 +17,5 @@ RestartSec=30
 Nice=10
 IOSchedulingClass=idle
 
-# D240 hardening proposal (user unit: it already runs as the person,
-# so User=/DynamicUser= are not set).
-# onedrive writes the folders kept on the device and its own confdir/cache in the
-# home, so no ProtectHome=. It talks to the session bus (gio emblems): AF_UNIX.
-NoNewPrivileges=yes
-UMask=0077
-ProtectSystem=yes
-PrivateTmp=yes
-PrivateDevices=yes
-ProtectKernelTunables=yes
-ProtectKernelModules=yes
-ProtectKernelLogs=yes
-ProtectClock=yes
-ProtectHostname=yes
-ProtectControlGroups=yes
-RestrictNamespaces=yes
-RestrictSUIDSGID=yes
-RestrictRealtime=yes
-LockPersonality=yes
-SystemCallArchitectures=native
-RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
-
 [Install]
 WantedBy=default.target

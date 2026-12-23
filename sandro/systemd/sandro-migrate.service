@@ -12,27 +12,3 @@ ConditionPathIsDirectory=/var/lib/herkos
 [Service]
 Type=oneshot
 ExecStart=/usr/libexec/sandro/sandro-migrate
-
-# D240 hardening proposal: runs as root on purpose (moves and chowns the state,
-# restorecon). ProtectSystem=yes leaves /var/lib and /etc writable; no
-# CapabilityBoundingSet= (chown, SELinux relabel).
-NoNewPrivileges=yes
-UMask=0077
-ProtectSystem=yes
-ProtectHome=yes
-PrivateTmp=yes
-PrivateDevices=yes
-ProtectKernelTunables=yes
-ProtectKernelModules=yes
-ProtectKernelLogs=yes
-ProtectClock=yes
-ProtectHostname=yes
-ProtectControlGroups=yes
-RestrictNamespaces=yes
-RestrictSUIDSGID=yes
-RestrictRealtime=yes
-LockPersonality=yes
-SystemCallArchitectures=native
-MemoryDenyWriteExecute=yes
-RestrictAddressFamilies=AF_UNIX AF_NETLINK
-PrivateNetwork=yes

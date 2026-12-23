@@ -26,25 +26,5 @@ RestartMaxDelaySec=15min
 Nice=10
 IOSchedulingClass=idle
 
-# D240 hardening proposal: runs as root on purpose (flatpak --system writes
-# /var/lib/flatpak). flatpak may use bwrap namespaces, devices and seccomp, so no
-# RestrictNamespaces=, PrivateDevices= or SystemCallFilter=; ProtectSystem=yes
-# leaves /var writable; downloads need the network.
-NoNewPrivileges=yes
-ProtectSystem=yes
-ProtectHome=yes
-PrivateTmp=yes
-ProtectKernelTunables=yes
-ProtectKernelModules=yes
-ProtectKernelLogs=yes
-ProtectClock=yes
-ProtectHostname=yes
-ProtectControlGroups=yes
-RestrictSUIDSGID=yes
-RestrictRealtime=yes
-LockPersonality=yes
-SystemCallArchitectures=native
-RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
-
 [Install]
 WantedBy=multi-user.target
