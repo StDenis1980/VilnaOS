@@ -344,6 +344,9 @@ class Conversation:
         self.official_letters = official_letters
         # The request that was answered with "paste it here": the next message may be the letter.
         self._letter_asked: str | None = None
+        # Lines of the last explained letter and for how many messages questions use them.
+        self._letter_facts: tuple[str, ...] = ()
+        self._letter_turns = 0
         # [tools] recipes: the secretary's frequent requests as fixed steps (gloxi.secretary).
         self.recipes = recipes
         # [tools] freelance: letters, translations, receipts, contracts, archive (gloxi.freelance).
@@ -396,6 +399,7 @@ class Conversation:
         self.cloud_from = 0
         self.sent_to_cloud = False
         self._letter_asked = None
+        self._letter_facts, self._letter_turns = (), 0
         self._asking = None  # a grant already given lasts until the service ends
         self._confirming = self._approved = None
         self._recent_sources, self._follow_ups = [], 0
@@ -483,11 +487,14 @@ class Conversation:
             return f"{self._letter_asked.rstrip(':')}:\n{text}"
         return None
 
+    def _about_letter(self, text: str) -> bool:
+        return self._letter_turns > 0 and official_letter.asks_about(text)
+
     def route(self, text: str, *, force: Target | None = None) -> Route:
         """Decide where ``text`` would go, without sending it."""
         if (self.scam_check and scam_check.wants(text)) or delete_guard.match(text):
             force = "local"  # fixed rules answer; the text goes nowhere
-        if self._letter(text) is not None:
+        if self._letter(text) is not None or self._about_letter(text):
             force = "local"  # a letter from an office or a bank stays here
         return self.router.decide(text, force=force)
 
@@ -617,11 +624,24 @@ class Conversation:
             return
         letter = self._letter(text)
         self._letter_asked = None
+        if letter is None and self._about_letter(text):
+            told = official_letter.follow_up(text, self._letter_facts, self.ui_lang)
+            self._letter_turns = 3
+            self._way("official_letter")
+            self.history.append({"role": "user", "content": text})
+            self.history.append({"role": "assistant", "content": told})
+            self.cloud_from = len(self.history)
+            yield told
+            return
+        self._letter_turns -= 1
         if letter is not None:
             # The program reads the letter; the local model only says it in plain words.
             told = official_letter.answer(letter, self.ui_lang, self.router.complete_local)
             if told in (say["paste"] for say in official_letter.SAY.values()):
                 self._letter_asked = text.strip()
+            else:
+                self._letter_facts = official_letter.facts(official_letter.letter_of(letter))
+                self._letter_turns = 3
             self._way("official_letter")
             self.history.append({"role": "user", "content": official_letter.KEPT})
             self.history.append({"role": "assistant", "content": told})

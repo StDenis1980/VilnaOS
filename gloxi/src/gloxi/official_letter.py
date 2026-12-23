@@ -210,9 +210,19 @@ _DEADLINE = _rx(
     r"\bw terminie\b|\bdo dnia\b|\bdni od\b|termin płatności",
     r"\bwithin \d+|\bdeadline\b|\bdue (date|by)\b|\bno later than\b|\bpay by\b",
 )
+# "Do not pay yet" has no sum in it, yet it is what matters most about one.
+_PAY = _rx(r"сплат|сплач|плати|оплат|\bpag(ar|o|ue|a)\b|ingres|płac|zapłat|wpłat|\bpay(ment)?\b")
+# A question about the letter just explained.
+_ABOUT = _rx(
+    r"скільки|коли|до якого|строк|термін|плати|сплат|оплат|\bсума|що (мені )?(тепер )?робити",
+    r"cuanto|cuando|plazo|pagar|importe|que (tengo que |debo )?hacer",
+    r"\bile\b|kiedy|termin|płac|zapłac|kwot|co (mam )?(teraz )?zrobić",
+    r"how much|\bwhen\b|deadline|\bpay\b|amount|what (should|do) i (have to )?do",
+)
+MAX_FACTS = 8
 _MONEY = re.compile(
     r"(?i)(?:(?:€|£|\$)\s?\d[\d .,]{0,20}"
-    r"|\d[\d \u00a0.,]{0,20}\s?(?:€|£|(?:грн|гривень|zł|PLN|EUR|UAH|USD)(?![^\\W\\d_])))"
+    r"|\d[\d \u00a0.,]{0,20}\s?(?:€|£|(?:грн|гривень|zł|PLN|EUR|UAH|USD)(?![^\W\d_])))"
 )
 _MONTHS = {
     name: number
@@ -389,6 +399,32 @@ def follows(text: str) -> bool:
     )
 
 
+def facts(letter: str) -> tuple[str, ...]:
+    """The lines about money, paying and deadlines, quoted, for later questions."""
+    return tuple(
+        _quote(s)
+        for s in _sentences(letter[:MAX_TEXT])
+        if _MONEY.search(s) or _PAY.search(_fold(s)) or _DEADLINE.search(_fold(s))
+    )[:MAX_FACTS]
+
+
+def letter_of(text: str) -> str:
+    split = _split(text)
+    return split[1] if split else ""
+
+
+def asks_about(text: str) -> bool:
+    """A short question about money, a deadline or what to do, after a letter."""
+    return len(text) < MAX_REQUEST and "\n" not in text.strip() and bool(_ABOUT.search(_fold(text)))
+
+
+def follow_up(text: str, lines: tuple[str, ...], ui_lang: str | None = None) -> str:
+    """The letter's own lines: a model retelling them gets sums and dates wrong (KLX, #807)."""
+    say = SAY[language(text, ui_lang)]
+    found = [f"- {line}" for line in lines] or [say["nothing"]]
+    return "\n".join([say["again"], *found, "", say["count"], say["advice"]])
+
+
 def language(text: str, fallback: str | None) -> str:
     """The language of the person's question, not of the letter."""
     split = _split(text)
@@ -397,9 +433,11 @@ def language(text: str, fallback: str | None) -> str:
         return "uk"
     if re.search(_fold(r"\b(wyjaśnij|wytłumacz|co to za|nie rozumiem|pismo)\b"), question):
         return "pl"
-    if re.search(r"\b(explica|explicame|carta|que|entiendo)\b", question):
+    if re.search(r"\b(explica|explicame|carta|que|entiendo|cuanto|cuando|plazo|pagar)\b", question):
         return "es"
-    if re.search(r"\b(explain|what|letter|notice|understand)\b", question):
+    if re.search(r"\b(ile|kiedy|termin|zapłacic|płacic)\b", question):
+        return "pl"
+    if re.search(r"\b(explain|what|letter|notice|understand|how|when|pay|deadline)\b", question):
         return "en"
     return fallback if fallback in LANGS else "en"
 
@@ -407,6 +445,7 @@ def language(text: str, fallback: str | None) -> str:
 SAY: dict[str, dict[str, str]] = {
     "uk": {
         "paste": "Встав сюди текст листа разом із запитанням — я розберу його.",
+        "again": "Переказувати не буду, щоб не помилитися. Ось що сказано в самому листі:",
         "what": "Що це за лист",
         "sender": "Відправник, названий у листі",
         "unknown_sender": "Відправника серед відомих мені установ я не впізнала.",
@@ -442,6 +481,7 @@ SAY: dict[str, dict[str, str]] = {
     },
     "en": {
         "paste": "Paste the text of the letter here with your question and I will go through it.",
+        "again": "I will not retell it, to avoid mistakes. This is what the letter itself says:",
         "what": "What this letter is",
         "sender": "Sender named in the letter",
         "unknown_sender": "I did not recognise the sender among the bodies I know.",
@@ -476,6 +516,7 @@ SAY: dict[str, dict[str, str]] = {
     },
     "es": {
         "paste": "Pega aquí el texto de la carta junto con tu pregunta y la reviso.",
+        "again": "No lo resumo para no equivocarme. Esto es lo que dice la propia carta:",
         "what": "Qué es esta carta",
         "sender": "Remitente que figura en la carta",
         "unknown_sender": "No reconozco al remitente entre los organismos que conozco.",
@@ -511,6 +552,7 @@ SAY: dict[str, dict[str, str]] = {
     },
     "pl": {
         "paste": "Wklej tu treść pisma razem z pytaniem, a je przejrzę.",
+        "again": "Nie streszczam, by się nie pomylić. Oto co mówi samo pismo:",
         "what": "Co to za pismo",
         "sender": "Nadawca wskazany w piśmie",
         "unknown_sender": "Nie rozpoznaję nadawcy wśród znanych mi urzędów.",

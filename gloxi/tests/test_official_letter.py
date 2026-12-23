@@ -205,3 +205,33 @@ def test_a_numbered_list_is_no_sum_and_a_pension_stop_is_named():
     text = "ZUS. Wymagane kroki: 1. złożenie wniosku, 3. złożenie zaświadczenia."
     assert not ol._MONEY.search(text)
     assert ol.kind("Виплату пенсії буде припинено з 1 січня.") == "ua_pension"
+
+
+def test_a_question_after_the_letter_is_answered_with_its_own_lines():
+    server = FakeLlamaServer(reply="model")
+    chat = Conversation(make_router(server), "system", official_letters=True)
+    letter = ES + "\nNo pague todavía: recibirá la carta de pago."
+    first = f"Explica esta carta:\n{letter}"
+    "".join(chat.ask(first, chat.route(first)))
+    asked = len(server.requests)
+    question = "¿Cuánto tengo que pagar?"
+    route = chat.route(question, force="cloud")
+    assert route.target == "local"
+    told = "".join(chat.ask(question, route))
+    assert "No pague todavía" in told and "1.234,56 €" in told
+    assert ol.SAY["es"]["again"] in told
+    assert len(server.requests) == asked
+    other = "Cuéntame un chiste"
+    assert "".join(chat.ask(other, chat.route(other))) == "model"
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["До сплати 100 грн. Дякуємо.", "Debe 300 EUR antes del lunes", "500 zł, a potem"],
+)
+def test_a_sum_in_mid_sentence_is_found(text):
+    assert ol._MONEY.search(text)
+
+
+def test_a_bank_warning_about_its_code_is_no_sign():
+    assert sc.check("Ваш код 4821. Нікому не повідомляйте про цей код.").signs == ()
