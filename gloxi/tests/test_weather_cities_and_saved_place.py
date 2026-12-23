@@ -28,8 +28,9 @@ for _src in (GLOXI_SRC, MCP_WEATHER_SRC):
     if _src.is_dir() and str(_src) not in sys.path:
         sys.path.insert(0, str(_src))
 
-from vilna_mcp_weather import client as weather_client  # noqa: E402
-from vilna_mcp_weather import geocode  # noqa: E402
+# The package build of Gloxi alone has no MCP servers: this module is then skipped.
+weather_client = pytest.importorskip("vilna_mcp_weather.client")
+geocode = pytest.importorskip("vilna_mcp_weather.geocode")
 
 from gloxi import saved_place, secretary  # noqa: E402
 
