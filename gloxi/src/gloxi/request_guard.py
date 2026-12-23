@@ -133,6 +133,20 @@ _NEGATED = _rx(
 )
 
 
+def own_words(text: str) -> str:
+    """``text`` without quoted words; ``""`` when it is about words or reports them."""
+    plain = text.replace("’", "'").replace("ʼ", "'")
+    if _REPORTED.search(plain):
+        return ""
+    plain = _QUOTED.sub(" ", plain).strip()
+    return "" if _ABOUT_WORDS.search(plain) else plain
+
+
+def asks_how(text: str) -> bool:
+    """A question about how or why, not a request."""
+    return bool(_ABOUT_HOW.search(text.replace("’", "'").replace("ʼ", "'")))
+
+
 def request_part(text: str) -> str:
     """The words of ``text`` that ask for something now; ``""`` when none do.
 

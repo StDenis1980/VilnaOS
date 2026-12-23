@@ -18,6 +18,7 @@ from gloxi import (
     calc_dates,
     calc_words,
     chat_budget,
+    delete_guard,
     freelance,
     general_question,
     help_inject,
@@ -484,8 +485,8 @@ class Conversation:
 
     def route(self, text: str, *, force: Target | None = None) -> Route:
         """Decide where ``text`` would go, without sending it."""
-        if self.scam_check and scam_check.wants(text):
-            force = "local"  # the rules answer; the pasted text goes nowhere
+        if (self.scam_check and scam_check.wants(text)) or delete_guard.match(text):
+            force = "local"  # fixed rules answer; the text goes nowhere
         if self._letter(text) is not None:
             force = "local"  # a letter from an office or a bank stays here
         return self.router.decide(text, force=force)
@@ -604,6 +605,13 @@ class Conversation:
             told = scam_check.answer(text, self.ui_lang)
             self._way("scam_check")
             self.history.append({"role": "user", "content": scam_check.KEPT})
+            self.history.append({"role": "assistant", "content": told})
+            yield told
+            return
+        if not starters.carries_material(text) and (told := delete_guard.answer(text)):
+            # Deleting the only copy, or deleting without asking: fixed words, not the model's.
+            self._way("delete_guard")
+            self.history.append({"role": "user", "content": text})
             self.history.append({"role": "assistant", "content": told})
             yield told
             return
