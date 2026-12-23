@@ -49,6 +49,8 @@ DONE: dict[tuple[str, str], str] = {
     (FILES, "list"): "Gloxi looked into a folder",
     (FILES, "search"): "Gloxi searched files",
     (FILES, "read"): "Gloxi read a file",
+    (FILES, "read_document"): "Gloxi read a file",
+    (FILES, "search_content"): "Gloxi searched files",
     (FILES, "create"): "Gloxi created a file",
     (FILES, "write"): "Gloxi changed a file",
     (FILES, "delete"): "Gloxi deleted a file",

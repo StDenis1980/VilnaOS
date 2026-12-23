@@ -172,6 +172,7 @@
 | Автоматичні оновлення | Залишаємо як в Aeon; Mitos записує кожне оновлення в журнал | Користувач бачить, що змінилося |
 | samba, openssh | **Вимкнені за замовчуванням** (рішення 2.11.2026): пакети залишаються, служби не вмикаються через `vilna-presets`. Користувач вмикає в налаштуваннях; через Gloxi — як дія R3 | Принцип найменшої поверхні атаки. Пакети не видаляємо, щоб не розходитися з Aeon |
 | Avahi | **Увімкнений** (`vilna-presets`, [#776](https://github.com/StDenis1980/VilnaOS/issues/776)) | Без mDNS мережеві принтери й сканери не знаходяться самі. Ціна: відкритий UDP 5353, і комп'ютер відповідає в мережі на ім'я `vilna-xxxx.local`. Імена `.local` розв'язує `nss-mdns`, а в `systemd-resolved` mDNS вимкнено, щоб не було двох відповідачів |
+| Фаєрвол | **`firewalld` увімкнений**, типова зона `public` пропускає лише `ssh` (служба `sshd` вимкнена), `dhcpv6-client` і `mdns` ([#769](https://github.com/StDenis1980/VilnaOS/issues/769)); LLMNR у `systemd-resolved` вимкнено | Пресет openSUSE вмикав `firewalld`, а пакета в образі не було. `mdns` потрібен Avahi. Пошук сканерів лише за WSD (UDP 3702) фаєрвол не пропускає; eSCL і mDNS працюють. LLMNR дає змогу будь-кому в мережі відповісти чужою адресою |
 | Шрифти документів | До Carlito з Aeon додано Caladea і Liberation (метрики Cambria, Arial, Times New Roman, Courier New) | Документи з Windows не «їдуть». Flatpak-програма бачить системні шрифти в `/run/host/fonts`, але мусить там їх шукати |
 | Друк і сканування | `sane-airscan` (eSCL, WSD), `ipp-usb`, «Сканер документів» (`simple-scan`); друк — CUPS з Aeon | Принтери й МФП з IPP Everywhere/AirPrint працюють без драйверів виробника |
 | Розкладка | `Alt+Shift` перемикає мову поряд із `Super+Пробіл`. `Ctrl+Shift` замість нього: `gsettings set org.gnome.desktop.input-sources xkb-options "['grp:ctrl_shift_toggle']"` | Звичка з Windows. Обидва водночас GNOME не вміє, а `Ctrl+Shift` заважав би скороченням на кшталт `Ctrl+Shift+T` |
@@ -188,6 +189,16 @@ systemctl show -p DefaultTimeoutStopUSec                  # 15s; те саме �
 gsettings get org.gnome.desktop.input-sources xkb-options # ['grp:alt_shift_toggle']
 getent hosts "$(hostname).local"                          # знаходиться (nss-mdns)
 scanimage -L; lpstat -e                                   # пристрої з мережі
+```
+
+Фаєрвол і порти ([#769](https://github.com/StDenis1980/VilnaOS/issues/769)):
+
+```sh
+systemctl is-active firewalld                             # active
+firewall-cmd --get-default-zone                           # public
+sudo firewall-cmd --list-services                         # dhcpv6-client mdns ssh
+resolvectl status | grep Protocols                        # -LLMNR -mDNS
+sudo ss -tulpn | grep -vE '127\.0\.0\.|\[::1\]'        # назовні: лише Avahi (5353) і клієнти DHCP
 ```
 
 Руками: `Alt+Shift` перемикає мову в сеансі й на екрані входу, значок у панелі змінюється; `Alt+Shift+Tab` не ламає перемикання вікон; мережевий принтер з'являється в діалозі друку без драйвера.

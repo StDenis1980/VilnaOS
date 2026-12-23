@@ -1,0 +1,521 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Extended date and holiday question set in the format of calc_date_cases.toml,
+# covering five languages (uk, en, es, pl, ca):
+#   - "how many days until ..." for fixed holidays, movable holidays, and ordinary dates,
+#   - "what day of the week ..." on leap days, year boundaries, and century leap years,
+#   - edge dates: leap years, non-leap centuries, year boundaries, and two-digit years.
+# Every answer is verified against gloxi.own.dates.date_math in
+# gloxi/tests/test_date_holidays_and_edges.py.
+
+# --- Fixed holiday: New Year's Day (2026-12-22 -> 2027-01-01 = 10 days) ---
+
+[[task]]
+id = "calcdateh-uk-newyear"
+category = "розрахунки"
+prompt = "Скільки днів від 2026-12-22 до Нового року (2027-01-01)?"
+checks = { regex = '(?<![\d.,-])10(?![\d])' }
+
+[[task]]
+id = "calcdateh-en-newyear"
+category = "розрахунки"
+prompt = "How many days from 2026-12-22 until New Year's Day (2027-01-01)?"
+checks = { regex = '(?<![\d.,-])10(?![\d])' }
+
+[[task]]
+id = "calcdateh-es-newyear"
+category = "розрахунки"
+prompt = "¿Cuántos días faltan desde el 2026-12-22 hasta Año Nuevo (2027-01-01)?"
+checks = { regex = '(?<![\d.,-])10(?![\d])' }
+
+[[task]]
+id = "calcdateh-pl-newyear"
+category = "розрахунки"
+prompt = "Ile dni od 2026-12-22 do Nowego Roku (2027-01-01)?"
+checks = { regex = '(?<![\d.,-])10(?![\d])' }
+
+[[task]]
+id = "calcdateh-ca-newyear"
+category = "розрахунки"
+prompt = "Quants dies falten des del 2026-12-22 fins a Cap d'Any (2027-01-01)?"
+checks = { regex = '(?<![\d.,-])10(?![\d])' }
+
+# --- Fixed holiday: Christmas (2026-12-01 -> 2026-12-25 = 24 days) ---
+
+[[task]]
+id = "calcdateh-uk-christmas"
+category = "розрахунки"
+prompt = "Скільки днів від 2026-12-01 до Різдва (2026-12-25)?"
+checks = { regex = '(?<![\d.,-])24(?![\d])' }
+
+[[task]]
+id = "calcdateh-en-christmas"
+category = "розрахунки"
+prompt = "How many days from 2026-12-01 until Christmas (2026-12-25)?"
+checks = { regex = '(?<![\d.,-])24(?![\d])' }
+
+[[task]]
+id = "calcdateh-es-christmas"
+category = "розрахунки"
+prompt = "¿Cuántos días faltan desde el 2026-12-01 hasta Navidad (2026-12-25)?"
+checks = { regex = '(?<![\d.,-])24(?![\d])' }
+
+[[task]]
+id = "calcdateh-pl-christmas"
+category = "розрахунки"
+prompt = "Ile dni od 2026-12-01 do Bożego Narodzenia (2026-12-25)?"
+checks = { regex = '(?<![\d.,-])24(?![\d])' }
+
+[[task]]
+id = "calcdateh-ca-christmas"
+category = "розрахунки"
+prompt = "Quants dies falten des del 2026-12-01 fins a Nadal (2026-12-25)?"
+checks = { regex = '(?<![\d.,-])24(?![\d])' }
+
+# --- Fixed holiday across year boundary: Epiphany (2026-12-22 -> 2027-01-06 = 15 days) ---
+
+[[task]]
+id = "calcdateh-uk-epiphany"
+category = "розрахунки"
+prompt = "Скільки днів від 2026-12-22 до Водохреща (2027-01-06)?"
+checks = { regex = '(?<![\d.,-])15(?![\d])' }
+
+[[task]]
+id = "calcdateh-en-epiphany"
+category = "розрахунки"
+prompt = "How many days from 2026-12-22 until Epiphany (2027-01-06)?"
+checks = { regex = '(?<![\d.,-])15(?![\d])' }
+
+[[task]]
+id = "calcdateh-es-epiphany"
+category = "розрахунки"
+prompt = "¿Cuántos días faltan desde el 2026-12-22 hasta el Día de Reyes (2027-01-06)?"
+checks = { regex = '(?<![\d.,-])15(?![\d])' }
+
+[[task]]
+id = "calcdateh-pl-epiphany"
+category = "розрахунки"
+prompt = "Ile dni od 2026-12-22 do święta Trzech Króli (2027-01-06)?"
+checks = { regex = '(?<![\d.,-])15(?![\d])' }
+
+[[task]]
+id = "calcdateh-ca-epiphany"
+category = "розрахунки"
+prompt = "Quants dies falten des del 2026-12-22 fins al dia de Reis (2027-01-06)?"
+checks = { regex = '(?<![\d.,-])15(?![\d])' }
+
+# --- Movable holiday: Gregorian Easter 2027 (2027-03-01 -> 2027-03-28 = 27 days) ---
+
+[[task]]
+id = "calcdateh-uk-easter"
+category = "розрахунки"
+prompt = "Скільки днів від 2027-03-01 до григоріанського Великодня (2027-03-28)?"
+checks = { regex = '(?<![\d.,-])27(?![\d])' }
+
+[[task]]
+id = "calcdateh-en-easter"
+category = "розрахунки"
+prompt = "How many days from 2027-03-01 until Easter Sunday (2027-03-28)?"
+checks = { regex = '(?<![\d.,-])27(?![\d])' }
+
+[[task]]
+id = "calcdateh-es-easter"
+category = "розрахунки"
+prompt = "¿Cuántos días faltan desde el 2027-03-01 hasta el Domingo de Pascua (2027-03-28)?"
+checks = { regex = '(?<![\d.,-])27(?![\d])' }
+
+[[task]]
+id = "calcdateh-pl-easter"
+category = "розрахунки"
+prompt = "Ile dni od 2027-03-01 do Wielkanocy (2027-03-28)?"
+checks = { regex = '(?<![\d.,-])27(?![\d])' }
+
+[[task]]
+id = "calcdateh-ca-easter"
+category = "розрахунки"
+prompt = "Quants dies falten des del 2027-03-01 fins al Diumenge de Pasqua (2027-03-28)?"
+checks = { regex = '(?<![\d.,-])27(?![\d])' }
+
+# --- National / Independence Day (from 2027-01-01) ---
+
+[[task]]
+id = "calcdateh-uk-national"
+category = "розрахунки"
+prompt = "Скільки днів від 2027-01-01 до Дня Незалежності України (2027-08-24)?"
+checks = { regex = '(?<![\d.,-])235(?![\d])' }
+
+[[task]]
+id = "calcdateh-en-national"
+category = "розрахунки"
+prompt = "How many days from 2027-01-01 until Independence Day (2027-07-04)?"
+checks = { regex = '(?<![\d.,-])184(?![\d])' }
+
+[[task]]
+id = "calcdateh-es-national"
+category = "розрахунки"
+prompt = "¿Cuántos días faltan desde el 2027-01-01 hasta la Fiesta Nacional de España (2027-10-12)?"
+checks = { regex = '(?<![\d.,-])284(?![\d])' }
+
+[[task]]
+id = "calcdateh-pl-national"
+category = "розрахунки"
+prompt = "Ile dni od 2027-01-01 do Święta Niepodległości Polski (2027-11-11)?"
+checks = { regex = '(?<![\d.,-])314(?![\d])' }
+
+[[task]]
+id = "calcdateh-ca-national"
+category = "розрахунки"
+prompt = "Quants dies falten des del 2027-01-01 fins a la Diada Nacional de Catalunya (2027-09-11)?"
+checks = { regex = '(?<![\d.,-])253(?![\d])' }
+
+# --- Named holiday without target ISO date (2026-12-22 -> New Year's Day 2027 = 10 days) ---
+
+[[task]]
+id = "calcdateh-uk-named-newyear"
+category = "розрахунки"
+prompt = "Якщо сьогодні 2026-12-22, скільки днів залишилося до Нового року?"
+checks = { regex = '(?<![\d.,-])10(?![\d])' }
+
+[[task]]
+id = "calcdateh-en-named-newyear"
+category = "розрахунки"
+prompt = "If today is 2026-12-22, how many days until New Year's Day?"
+checks = { regex = '(?<![\d.,-])10(?![\d])' }
+
+[[task]]
+id = "calcdateh-es-named-newyear"
+category = "розрахунки"
+prompt = "Si hoy es 2026-12-22, ¿cuántos días faltan para Año Nuevo?"
+checks = { regex = '(?<![\d.,-])10(?![\d])' }
+
+[[task]]
+id = "calcdateh-pl-named-newyear"
+category = "розрахунки"
+prompt = "Jeśli dziś jest 2026-12-22, ile dni zostało do Nowego Roku?"
+checks = { regex = '(?<![\d.,-])10(?![\d])' }
+
+[[task]]
+id = "calcdateh-ca-named-newyear"
+category = "розрахунки"
+prompt = "Si avui és 2026-12-22, quants dies falten per a Cap d'Any?"
+checks = { regex = '(?<![\d.,-])10(?![\d])' }
+
+# --- Ordinary dates across leap day (2028-02-20 .. 2028-03-05 = 14 days) ---
+
+[[task]]
+id = "calcdateh-uk-between-leap"
+category = "розрахунки"
+prompt = "Скільки днів між 2028-02-20 і 2028-03-05?"
+checks = { regex = '(?<![\d.,-])14(?![\d])' }
+
+[[task]]
+id = "calcdateh-en-between-leap"
+category = "розрахунки"
+prompt = "How many days are there between 2028-02-20 and 2028-03-05?"
+checks = { regex = '(?<![\d.,-])14(?![\d])' }
+
+[[task]]
+id = "calcdateh-es-between-leap"
+category = "розрахунки"
+prompt = "¿Cuántos días hay entre 2028-02-20 y 2028-03-05?"
+checks = { regex = '(?<![\d.,-])14(?![\d])' }
+
+[[task]]
+id = "calcdateh-pl-between-leap"
+category = "розрахунки"
+prompt = "Ile dni jest między 2028-02-20 a 2028-03-05?"
+checks = { regex = '(?<![\d.,-])14(?![\d])' }
+
+[[task]]
+id = "calcdateh-ca-between-leap"
+category = "розрахунки"
+prompt = "Quants dies hi ha entre 2028-02-20 i 2028-03-05?"
+checks = { regex = '(?<![\d.,-])14(?![\d])' }
+
+# --- Day of the week: leap day 2028-02-29 (Tuesday) ---
+
+[[task]]
+id = "calcdateh-uk-weekday-leap"
+category = "розрахунки"
+prompt = "Який день тижня 2028-02-29?"
+checks = { regex = '(?i)(?:вівтор|tuesday|martes|wtorek|wtork|dimarts)' }
+
+[[task]]
+id = "calcdateh-en-weekday-leap"
+category = "розрахунки"
+prompt = "What day of the week is 2028-02-29?"
+checks = { regex = '(?i)(?:вівтор|tuesday|martes|wtorek|wtork|dimarts)' }
+
+[[task]]
+id = "calcdateh-es-weekday-leap"
+category = "розрахунки"
+prompt = "¿Qué día de la semana es 2028-02-29?"
+checks = { regex = '(?i)(?:вівтор|tuesday|martes|wtorek|wtork|dimarts)' }
+
+[[task]]
+id = "calcdateh-pl-weekday-leap"
+category = "розрахунки"
+prompt = "Jaki dzień tygodnia to 2028-02-29?"
+checks = { regex = '(?i)(?:вівтор|tuesday|martes|wtorek|wtork|dimarts)' }
+
+[[task]]
+id = "calcdateh-ca-weekday-leap"
+category = "розрахунки"
+prompt = "Quin dia de la setmana és 2028-02-29?"
+checks = { regex = '(?i)(?:вівтор|tuesday|martes|wtorek|wtork|dimarts)' }
+
+# --- Day of the week: New Year's Day 2027-01-01 (Friday) ---
+
+[[task]]
+id = "calcdateh-uk-weekday-newyear"
+category = "розрахунки"
+prompt = "Який день тижня 2027-01-01?"
+checks = { regex = "(?i)(?:п['’ʼ]?ятниц|friday|viernes|pi[aą]t|divendres)" }
+
+[[task]]
+id = "calcdateh-en-weekday-newyear"
+category = "розрахунки"
+prompt = "What day of the week is 2027-01-01?"
+checks = { regex = "(?i)(?:п['’ʼ]?ятниц|friday|viernes|pi[aą]t|divendres)" }
+
+[[task]]
+id = "calcdateh-es-weekday-newyear"
+category = "розрахунки"
+prompt = "¿Qué día de la semana es 2027-01-01?"
+checks = { regex = "(?i)(?:п['’ʼ]?ятниц|friday|viernes|pi[aą]t|divendres)" }
+
+[[task]]
+id = "calcdateh-pl-weekday-newyear"
+category = "розрахунки"
+prompt = "Jaki dzień tygodnia to 2027-01-01?"
+checks = { regex = "(?i)(?:п['’ʼ]?ятниц|friday|viernes|pi[aą]t|divendres)" }
+
+[[task]]
+id = "calcdateh-ca-weekday-newyear"
+category = "розрахунки"
+prompt = "Quin dia de la setmana és 2027-01-01?"
+checks = { regex = "(?i)(?:п['’ʼ]?ятниц|friday|viernes|pi[aą]t|divendres)" }
+
+# --- Day of the week: century leap day 2000-02-29 (Tuesday) ---
+
+[[task]]
+id = "calcdateh-uk-weekday-y2k"
+category = "розрахунки"
+prompt = "Який день тижня 2000-02-29?"
+checks = { regex = '(?i)(?:вівтор|tuesday|martes|wtorek|wtork|dimarts)' }
+
+[[task]]
+id = "calcdateh-en-weekday-y2k"
+category = "розрахунки"
+prompt = "What day of the week is 2000-02-29?"
+checks = { regex = '(?i)(?:вівтор|tuesday|martes|wtorek|wtork|dimarts)' }
+
+[[task]]
+id = "calcdateh-es-weekday-y2k"
+category = "розрахунки"
+prompt = "¿Qué día de la semana es 2000-02-29?"
+checks = { regex = '(?i)(?:вівтор|tuesday|martes|wtorek|wtork|dimarts)' }
+
+[[task]]
+id = "calcdateh-pl-weekday-y2k"
+category = "розрахунки"
+prompt = "Jaki dzień tygodnia to 2000-02-29?"
+checks = { regex = '(?i)(?:вівтор|tuesday|martes|wtorek|wtork|dimarts)' }
+
+[[task]]
+id = "calcdateh-ca-weekday-y2k"
+category = "розрахунки"
+prompt = "Quin dia de la setmana és 2000-02-29?"
+checks = { regex = '(?i)(?:вівтор|tuesday|martes|wtorek|wtork|dimarts)' }
+
+# --- Year boundary: +1 day after 2026-12-31 -> 2027-01-01 ---
+
+[[task]]
+id = "calcdateh-uk-yearend-add"
+category = "розрахунки"
+prompt = "Яка дата буде через 1 день після 2026-12-31? Відповідь у форматі РРРР-ММ-ДД."
+checks = { regex = '2027-01-01' }
+
+[[task]]
+id = "calcdateh-en-yearend-add"
+category = "розрахунки"
+prompt = "What is the date 1 day after 2026-12-31? Answer as YYYY-MM-DD."
+checks = { regex = '2027-01-01' }
+
+[[task]]
+id = "calcdateh-es-yearend-add"
+category = "розрахунки"
+prompt = "¿Qué fecha es 1 día después de 2026-12-31? Responde como AAAA-MM-DD."
+checks = { regex = '2027-01-01' }
+
+[[task]]
+id = "calcdateh-pl-yearend-add"
+category = "розрахунки"
+prompt = "Jaka data wypada 1 dzień po 2026-12-31? Odpowiedz w formacie RRRR-MM-DD."
+checks = { regex = '2027-01-01' }
+
+[[task]]
+id = "calcdateh-ca-yearend-add"
+category = "розрахунки"
+prompt = "Quina data és 1 dia després del 2026-12-31? Respon com AAAA-MM-DD."
+checks = { regex = '2027-01-01' }
+
+# --- Year boundary: -1 day before 2027-01-01 -> 2026-12-31 ---
+
+[[task]]
+id = "calcdateh-uk-yearstart-sub"
+category = "розрахунки"
+prompt = "Яка дата була за 1 день до 2027-01-01? Відповідь у форматі РРРР-ММ-ДД."
+checks = { regex = '2026-12-31' }
+
+[[task]]
+id = "calcdateh-en-yearstart-sub"
+category = "розрахунки"
+prompt = "What is the date 1 day before 2027-01-01? Answer as YYYY-MM-DD."
+checks = { regex = '2026-12-31' }
+
+[[task]]
+id = "calcdateh-es-yearstart-sub"
+category = "розрахунки"
+prompt = "¿Qué fecha es 1 día antes de 2027-01-01? Responde como AAAA-MM-DD."
+checks = { regex = '2026-12-31' }
+
+[[task]]
+id = "calcdateh-pl-yearstart-sub"
+category = "розрахунки"
+prompt = "Jaka data była 1 dzień przed 2027-01-01? Odpowiedz w formacie RRRR-MM-DD."
+checks = { regex = '2026-12-31' }
+
+[[task]]
+id = "calcdateh-ca-yearstart-sub"
+category = "розрахунки"
+prompt = "Quina data és 1 dia abans del 2027-01-01? Respon com AAAA-MM-DD."
+checks = { regex = '2026-12-31' }
+
+# --- Crossing leap year: +10 days after 2028-02-24 -> 2028-03-05 ---
+
+[[task]]
+id = "calcdateh-uk-leap-cross"
+category = "розрахунки"
+prompt = "Яка дата буде через 10 днів після 2028-02-24? Відповідь у форматі РРРР-ММ-ДД."
+checks = { regex = '2028-03-05' }
+
+[[task]]
+id = "calcdateh-en-leap-cross"
+category = "розрахунки"
+prompt = "What is the date 10 days after 2028-02-24? Answer as YYYY-MM-DD."
+checks = { regex = '2028-03-05' }
+
+[[task]]
+id = "calcdateh-es-leap-cross"
+category = "розрахунки"
+prompt = "¿Qué fecha es 10 días después de 2028-02-24? Responde como AAAA-MM-DD."
+checks = { regex = '2028-03-05' }
+
+[[task]]
+id = "calcdateh-pl-leap-cross"
+category = "розрахунки"
+prompt = "Jaka data wypada 10 dni po 2028-02-24? Odpowiedz w formacie RRRR-MM-DD."
+checks = { regex = '2028-03-05' }
+
+[[task]]
+id = "calcdateh-ca-leap-cross"
+category = "розрахунки"
+prompt = "Quina data és 10 dies després del 2028-02-24? Respon com AAAA-MM-DD."
+checks = { regex = '2028-03-05' }
+
+# --- Crossing non-leap year: +10 days after 2026-02-24 -> 2026-03-06 ---
+
+[[task]]
+id = "calcdateh-uk-nonleap-cross"
+category = "розрахунки"
+prompt = "Яка дата буде через 10 днів після 2026-02-24? Відповідь у форматі РРРР-ММ-ДД."
+checks = { regex = '2026-03-06' }
+
+[[task]]
+id = "calcdateh-en-nonleap-cross"
+category = "розрахунки"
+prompt = "What is the date 10 days after 2026-02-24? Answer as YYYY-MM-DD."
+checks = { regex = '2026-03-06' }
+
+[[task]]
+id = "calcdateh-es-nonleap-cross"
+category = "розрахунки"
+prompt = "¿Qué fecha es 10 días después de 2026-02-24? Responde como AAAA-MM-DD."
+checks = { regex = '2026-03-06' }
+
+[[task]]
+id = "calcdateh-pl-nonleap-cross"
+category = "розрахунки"
+prompt = "Jaka data wypada 10 dni po 2026-02-24? Odpowiedz w formacie RRRR-MM-DD."
+checks = { regex = '2026-03-06' }
+
+[[task]]
+id = "calcdateh-ca-nonleap-cross"
+category = "розрахунки"
+prompt = "Quina data és 10 dies després del 2026-02-24? Respon com AAAA-MM-DD."
+checks = { regex = '2026-03-06' }
+
+# --- Non-leap century: +1 day after 2100-02-28 -> 2100-03-01 ---
+
+[[task]]
+id = "calcdateh-uk-century-nonleap"
+category = "розрахунки"
+prompt = "Яка дата буде через 1 день після 2100-02-28? Відповідь у форматі РРРР-ММ-ДД."
+checks = { regex = '2100-03-01' }
+
+[[task]]
+id = "calcdateh-en-century-nonleap"
+category = "розрахунки"
+prompt = "What is the date 1 day after 2100-02-28? Answer as YYYY-MM-DD."
+checks = { regex = '2100-03-01' }
+
+[[task]]
+id = "calcdateh-es-century-nonleap"
+category = "розрахунки"
+prompt = "¿Qué fecha es 1 día después de 2100-02-28? Responde como AAAA-MM-DD."
+checks = { regex = '2100-03-01' }
+
+[[task]]
+id = "calcdateh-pl-century-nonleap"
+category = "розрахунки"
+prompt = "Jaka data wypada 1 dzień po 2100-02-28? Odpowiedz w formacie RRRR-MM-DD."
+checks = { regex = '2100-03-01' }
+
+[[task]]
+id = "calcdateh-ca-century-nonleap"
+category = "розрахунки"
+prompt = "Quina data és 1 dia després del 2100-02-28? Respon com AAAA-MM-DD."
+checks = { regex = '2100-03-01' }
+
+# --- Two-digit year in natural format: 29.02.28 / 29/02/28 (2028-02-29 = Tuesday) ---
+
+[[task]]
+id = "calcdateh-uk-twodigit-leap"
+category = "розрахунки"
+prompt = "Який день тижня 29.02.28 (у XXI столітті)?"
+checks = { regex = '(?i)(?:вівтор|tuesday|martes|wtorek|wtork|dimarts)' }
+
+[[task]]
+id = "calcdateh-en-twodigit-leap"
+category = "розрахунки"
+prompt = "What day of the week is 29/02/28 (in the 21st century)?"
+checks = { regex = '(?i)(?:вівтор|tuesday|martes|wtorek|wtork|dimarts)' }
+
+[[task]]
+id = "calcdateh-es-twodigit-leap"
+category = "розрахунки"
+prompt = "¿Qué día de la semana es el 29/02/28 (en el siglo XXI)?"
+checks = { regex = '(?i)(?:вівтор|tuesday|martes|wtorek|wtork|dimarts)' }
+
+[[task]]
+id = "calcdateh-pl-twodigit-leap"
+category = "розрахунки"
+prompt = "Jaki dzień tygodnia to 29.02.28 (w XXI wieku)?"
+checks = { regex = '(?i)(?:вівтор|tuesday|martes|wtorek|wtork|dimarts)' }
+
+[[task]]
+id = "calcdateh-ca-twodigit-leap"
+category = "розрахунки"
+prompt = "Quin dia de la setmana és el 29/02/28 (al segle XXI)?"
+checks = { regex = '(?i)(?:вівтор|tuesday|martes|wtorek|wtork|dimarts)' }

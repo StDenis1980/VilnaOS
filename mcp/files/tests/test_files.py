@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 import io
 import json
+import zipfile
 
 import pytest
 
@@ -347,3 +348,23 @@ def test_search_content_is_a_server_tool_that_ranks_by_what_a_document_says(file
 def test_search_content_stays_inside_the_allowed_folders(files, tmp_path):
     reply = Server(files).call("search_content", {"path": str(tmp_path), "query": "x"})
     assert reply["isError"] is True
+
+
+def test_read_document_reads_docx_and_refuses_pdf(tmp_path):
+    root = tmp_path / "docs"
+    root.mkdir()
+    xml = (
+        '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+        "<w:body><w:p><w:r><w:t>Pay</w:t></w:r><w:r><w:t>ment within 30 days</w:t></w:r></w:p>"
+        "<w:p><w:r><w:t>Ends in May</w:t></w:r></w:p></w:body></w:document>"
+    )
+    with zipfile.ZipFile(root / "deal.docx", "w") as z:
+        z.writestr("word/document.xml", xml)
+    (root / "deal.pdf").write_bytes(b"%PDF-1.7")
+    files = Files([root], tmp_path / "backups")
+    text = files.read_document(str(root / "deal.docx"))["text"]
+    assert text.splitlines() == ["Payment within 30 days", "Ends in May"]
+    with pytest.raises(FilesError):
+        files.read_document(str(root / "deal.pdf"))
+    with pytest.raises(FilesError):
+        files.read_document(str(tmp_path / "outside.docx"))
