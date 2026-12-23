@@ -147,7 +147,7 @@ def check_days(days: Any) -> int:
 
 def configured_host() -> str:
     """The forecast host: ``api.open-meteo.com`` or a valid name from ``VILNA_WEATHER_HOST``."""
-    raw = os.environ.get(HOST_ENV, "").strip().casefold()
+    raw = os.environ.get(HOST_ENV, "").strip().lower()
     if raw and _HOSTNAME.fullmatch(raw) and not raw.endswith(".local"):
         return raw
     return ALLOWED_HOST
