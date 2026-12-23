@@ -31,6 +31,7 @@ export const MAX_PARTICLES = 120;
 // Frames per second while the sky moves.
 export const FPS = 24;
 const RADIUS = 20;
+const SUN_RAYS = 8;
 
 const mix = (a, b, f) => a.map((v, i) => Math.round(v + (b[i] - v) * f));
 const rgba = (rgb, a) => [rgb[0] / 255, rgb[1] / 255, rgb[2] / 255, a];
@@ -240,8 +241,17 @@ export function skyShapes(sky) {
     if (sunny) {
         const x = w - 52, y = 40;
         const big = sky.kind === 'heat' ? 1.35 : 1;
-        shapes.push({op: 'glow', x, y, r: 70 * big, colour: [1, 0.86, 0.45, sky.kind === 'heat' ? 0.75 : 0.55]});
-        const pulse = 1 + 0.06 * Math.sin(t * 1.6);
+        const breath = Math.sin(t * 1.6);
+        shapes.push({op: 'glow', x, y, r: (70 + 8 * breath) * big,
+            colour: [1, 0.86, 0.45, sky.kind === 'heat' ? 0.75 : 0.55]});
+        // Rays that turn slowly: without them a clear day looks still.
+        for (let i = 0; i < SUN_RAYS; i++) {
+            const a = t * 0.35 + i * 2 * Math.PI / SUN_RAYS;
+            const reach = 32 + 3 * Math.sin(t * 2 + i * 2.4);
+            shapes.push({op: 'line', width: 2.4, colour: [0.96, 0.76, 0.29, 0.8],
+                points: [26, reach].map(d => [x + Math.cos(a) * d * big, y + Math.sin(a) * d * big])});
+        }
+        const pulse = 1 + 0.06 * breath;
         shapes.push({op: 'circle', x, y, r: 20 * big * pulse, colour: [0.96, 0.76, 0.29, 1]}); // gold #F5C24A
     } else if (hasStars(sky)) {
         // Stars twinkle each at its own pace, from almost out to full;

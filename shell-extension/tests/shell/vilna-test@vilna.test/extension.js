@@ -1047,7 +1047,17 @@ async function widgets() {
         await shot('weather-card-small');
     check('widgets: «Expand» is at the bottom of the small card, clear of the sun',
         expand().get_transformed_position()[1] > widget('vilnaWeatherWidget').get_transformed_position()[1] + 80, true);
+    const softwareOnly = !St.Settings.get().enable_animations;
+    if (softwareOnly)
+        St.Settings.get().uninhibit_animations();
     expand().emit('clicked', 1);
+    await sleep(60);
+    const midway = height();
+    await sleep(600);
+    check('widgets: «Expand» grows the card, not in one step',
+        midway > small && midway < height() || [small, midway, height()], true);
+    if (softwareOnly)
+        St.Settings.get().inhibit_animations();
     check('widgets: «Expand» shows the values and the button to the forecast',
         await waitFor(() => widget('vilnaWeatherTurn').visible && height() > small, 2000) &&
         [expand().label, settings.get_boolean('widgets-weather-expanded')], ['Collapse', true]);

@@ -14,7 +14,10 @@ import {weatherKind, weatherScene} from './lib/widgets.js';
 import {Sky} from './sky.js';
 import {verticalBox} from './vbox.js';
 
-const TURN_MS = 160;
+// Half of a turn; the whole is «panel» of docs/design/motion/tokens.json,
+// as is the opening of the card.
+const TURN_MS = 140;
+export const OPEN_MS = 280;
 
 function text(value, style) {
     return new St.Label({text: value, style_class: style, x_align: Clutter.ActorAlign.CENTER});

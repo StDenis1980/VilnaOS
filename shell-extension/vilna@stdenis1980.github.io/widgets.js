@@ -47,7 +47,7 @@ import {panelEvent, panelMode, panelState, stripLines, tabIconSize} from './lib/
 import {clockText} from './lib/clockInfo.js';
 import {skyColours} from './lib/weatherSky.js';
 import {backDays, cardText} from './lib/weatherCard.js';
-import {conditions, forecast as forecastBack, turn, turnButton} from './weatherCard.js';
+import {conditions, forecast as forecastBack, OPEN_MS, turn, turnButton} from './weatherCard.js';
 import {ClockCard} from './clockCard.js';
 import {HwCard} from './hwCard.js';
 import {WallpaperFace} from './wallpaperFace.js';
@@ -121,7 +121,7 @@ export class Widgets {
         this._face = new WallpaperFace(this._settings, this._text);
         this._face.enable();
         this._settingsIds.push(this._settings.connect('changed::desktop-face', () => this._syncMode()));
-        this._settingsIds.push(this._settings.connect('changed::widgets-weather-expanded', () => this._syncSide()));
+        this._settingsIds.push(this._settings.connect('changed::widgets-weather-expanded', () => this._openCard()));
         // A new mode starts with the panel put back.
         for (const key of ['widgets-mode']) {
             this._settingsIds.push(this._settings.connect(`changed::${key}`, () => {
@@ -923,6 +923,35 @@ export class Widgets {
             this._weatherTurned = false;
         this._expandButton.visible = Boolean(forecast);
         this._syncSide();
+    }
+
+    // The card grows or shrinks to its other size; with animations off
+    // ease() jumps there.
+    _openCard() {
+        const card = this._weatherCard;
+        if (!this._root || !card.mapped) {
+            this._syncSide();
+            return;
+        }
+        const from = card.height;
+        card.remove_all_transitions();
+        card.set_height(-1);
+        this._syncSide();
+        ensureStyles(card);
+        const [, to] = card.get_preferred_height(card.width);
+        this._sky.hold(true);
+        card.clip_to_allocation = true;
+        card.set_height(from);
+        card.ease({
+            height: to,
+            duration: OPEN_MS,
+            mode: Clutter.AnimationMode.EASE_OUT_QUINT,
+            onStopped: () => {
+                card.set_height(-1);
+                card.clip_to_allocation = false;
+                this._sky?.hold(false);
+            },
+        });
     }
 
     // Collapsed: the temperature and its line, as the card was. Expanded:
