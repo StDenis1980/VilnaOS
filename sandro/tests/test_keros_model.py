@@ -351,3 +351,10 @@ def test_judge_asks_a_model_on_a_unix_socket(tmp_path):
     for bad in ("unix:llm.sock", "unix:/run/llm"):
         with pytest.raises(ValueError):
             require_loopback(bad)
+
+
+def test_the_system_service_asks_the_model_on_its_socket():
+    # The port is gone (vilna-llm.service, package gloxi): without this line
+    # every check would be "unavailable".
+    unit = (Path(__file__).resolve().parents[1] / "systemd" / "sandrod.service").read_text()
+    assert "\nEnvironment=SANDRO_KEROS_MODEL=unix:/run/vilna-llm/llm.sock\n" in unit

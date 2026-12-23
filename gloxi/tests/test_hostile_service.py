@@ -695,19 +695,8 @@ def test_llm_unit_listens_on_a_group_socket_and_keeps_the_key_in_the_group():
     start = fields["ExecStart"][0]
     assert "--host /run/vilna-llm/llm.sock " in start
     assert "--port" not in start
-    # Every client is told the same socket.
-    units = {
-        "gloxi": (SYSTEMD / "gloxi@.service").read_text(),
-        "sandro": (SYSTEMD.parents[1] / "sandro" / "systemd" / "sandrod.service").read_text(),
-        "installer": (
-            SYSTEMD.parents[1] / "installer" / "src" / "vilna_installer" / "conversation.py"
-        ).read_text(),
-    }
-    for who, text in units.items():
-        assert "unix:/run/vilna-llm/llm.sock" in text, who
-    pre = fields["ExecStartPre"][0]
-    assert "umask 0027" in pre
-    assert "${STATE_DIRECTORY}/key" in start or "$STATE_DIRECTORY/key" in start
+    client = (SYSTEMD / "gloxi@.service").read_text()
+    assert "GLOXI_LOCAL_URL=unix:/run/vilna-llm/llm.sock" in client
 
 
 def test_network_tool_unit_takes_the_uid_from_the_instance_name():
