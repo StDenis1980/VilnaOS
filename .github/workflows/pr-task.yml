@@ -16,6 +16,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Tests of the check
         run: python3 tools/test_check_pr_task.py
       - name: The description names an issue
