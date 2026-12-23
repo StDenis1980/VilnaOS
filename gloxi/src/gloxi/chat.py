@@ -642,7 +642,8 @@ class Conversation:
             self._way("bill")
             said = self.ui_lang or mail_flow.language(text)
             words = ""
-            if said != "uk":
+            # What it is for is in the block when the bill says so.
+            if said != "uk" and not bill.subject:
                 words = starters.without_figures("".join(self.router.stream(request, route)))
             lines, check = bill_block.block([bill], said).strip().rsplit("\n", 1)
             quoted = [f"«{line}»" for line in starters.late_fee(pasted)]

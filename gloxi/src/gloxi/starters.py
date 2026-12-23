@@ -57,6 +57,7 @@ _LATE = re.compile(
     re.IGNORECASE,
 )
 _SENTENCE_END = re.compile(r"(?<=[.!?…])\s+(?=[^\d\s])|\n+")
+_LINK = re.compile(r"://|www\.|@|\]\(|<")
 _YEAR = re.compile(r"\b20\d\d\b")
 BILL_AS_WRITTEN = (
     "Copy every amount and date exactly as the bill writes it. Do not add, multiply or "
@@ -88,8 +89,15 @@ def note_for(text: str) -> str:
 
 
 def late_fee(bill: str) -> list[str]:
-    """The sentences of the bill about paying late, as written."""
-    return [s.strip() for s in _SENTENCE_END.split(bill) if _LATE.search(s)]
+    """The sentences of the bill about paying late, as written.
+
+    Someone else's text in Gloxi's own answer: only short plain ones, no links or addresses.
+    """
+    return [
+        s
+        for s in map(str.strip, _SENTENCE_END.split(bill))
+        if _LATE.search(s) and len(s) <= 200 and not _LINK.search(s)
+    ]
 
 
 def without_figures(answer: str) -> str:
