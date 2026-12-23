@@ -67,7 +67,8 @@ def ask(client: ChatClient, case: Case) -> Answer:
     """The case's one or two messages, with what Gloxi adds after each."""
     from gloxi.chat import extras
 
-    options = chat_options()
+    # Without "memory" (GLOXI_BENCH_MEMORY): extras() does not take it.
+    options = {k: v for k, v in chat_options().items() if k != "memory"}
     messages: list[Message] = [{"role": "system", "content": DEFAULT_SYSTEM_PROMPT}]
     answers: list[str] = []
     for prompt in filter(None, (case.prompt, case.followup)):
