@@ -763,6 +763,9 @@
 
 .vilna-weather-back { spacing: 6px; }
 .vilna-weather-days { padding: 6px 4px; spacing: 2px; }
+/* The days are nearly solid: the sun and the clouds stay behind them. */
+.vilna-sky-ink-dark .vilna-weather-days { background-color: rgba(228, 239, 252, 0.95); }
+.vilna-sky-ink-light .vilna-weather-days { background-color: rgba(14, 26, 46, 0.9); }
 .vilna-weather-day { padding: 6px 0; border-radius: 12px; spacing: 3px; font-size: 12px; }
 .vilna-weather-day-selected { background-color: rgba(45, 107, 255, 0.22); }
 .vilna-sky-ink-dark .vilna-weather-day-selected { background-color: #ffffff; }

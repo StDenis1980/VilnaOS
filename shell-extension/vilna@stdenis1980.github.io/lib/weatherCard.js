@@ -7,7 +7,7 @@
 // Days on the back of the card.
 export const BACK_DAYS = 7;
 // Height in pixels of the temperature bars' field.
-export const BAR_FIELD = 80;
+export const BAR_FIELD = 64;
 
 const finite = v => typeof v === 'number' && Number.isFinite(v);
 const whole = v => finite(v) ? Math.round(v) : null;

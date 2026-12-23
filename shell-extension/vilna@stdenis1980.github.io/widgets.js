@@ -563,6 +563,7 @@ export class Widgets {
             this._root.add_style_class_name('vilna-widgets-raised');
         else
             this._root.remove_style_class_name('vilna-widgets-raised');
+        this._syncSkyOpacity();
         this._tab.visible = state.tab && !hidden && !face;
         this._tab.accessible_name = this._open ? this._text.tabHide : this._text.tabShow;
         this._tab.checked = this._open;
@@ -929,9 +930,18 @@ export class Widgets {
         // The panel's padding is in the stylesheet: the cards keep the width.
         this._root.width = widgetWidth(this._settings.get_string('widgets-width')) +
             this._root.get_theme_node().get_horizontal_padding();
-        this._sky.actor.opacity = Math.round(255 * skyOpacity(this._settings.get_int('widgets-card-transparency')));
+        this._syncSkyOpacity();
         this._syncTabIcon();
         this._place();
+    }
+
+    // Over the windows the sky is solid: their text would show through the
+    // forecast. On the desktop it follows the cards' transparency.
+    _syncSkyOpacity() {
+        const raised = this._root?.has_style_class_name('vilna-widgets-raised');
+        const own = skyOpacity(this._settings.get_int('widgets-card-transparency'));
+        if (this._sky)
+            this._sky.actor.opacity = Math.round(255 * (raised ? 1 : own));
     }
 
     // Each card in widgets-order, shown when its key is on.
