@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Moves vilnaos.com to the spare host when the main one is down (ADR 0032, tools/site_guard.py).
+[Unit]
+Description=Move vilnaos.com between statichost and this server when one is down
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/VilnaOS/tools/site_guard.py run
+# Two probes of up to 40 seconds each, then possibly the DNS API calls.
+TimeoutStartSec=170
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/var/lib/vilna-site

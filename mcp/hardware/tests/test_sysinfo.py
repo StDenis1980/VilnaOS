@@ -1,4 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
+import json
+import re
 from pathlib import Path
 
 import pytest
@@ -149,3 +151,119 @@ def test_a_disk_that_cannot_be_read_is_left_out_not_an_error(tmp_path: Path):
         raise OSError("no")
 
     assert sysinfo.health(root, broken)["disks"] == []
+
+
+# -- services that failed -------------------------------------------------------
+
+SYSTEM_FAILED = """\
+\u25cf cups.service           loaded failed failed CUPS Scheduler
+\u25cf backup.timer           loaded failed failed Backup
+  not a unit line here
+\u25cf evil;rm -rf.service    loaded failed failed bad name
+"""
+
+
+def test_failed_services_are_names_only_and_odd_lines_are_dropped():
+    def run(scope):
+        return SYSTEM_FAILED if scope == "system" else ""
+
+    out = sysinfo.services(run)
+    assert [(f["unit"], f["scope"]) for f in out["failed"]] == [
+        ("cups.service", "system"),
+        ("backup.timer", "system"),
+    ]
+    assert "CUPS" not in json.dumps(out) and out["count"] == 2
+
+
+def test_a_scope_that_cannot_be_asked_is_said_not_hidden():
+    def run(scope):
+        if scope == "user":
+            raise OSError("no user session")
+        return ""
+
+    out = sysinfo.services(run)
+    assert out["failed"] == [] and out["not_checked"] == ["user"]
+
+
+def test_a_long_list_is_cut_and_says_so():
+    many = "\n".join(f"u{n}.service loaded failed failed x" for n in range(50))
+    out = sysinfo.services(lambda scope: many if scope == "system" else "")
+    assert len(out["failed"]) < out["count"] and out["truncated"] is True
+
+
+def test_the_user_scope_gets_the_runtime_dir_and_the_system_scope_does_not(monkeypatch):
+    seen = {}
+
+    def fake_run(argv, **kw):
+        seen["--user" in argv] = kw["env"]
+        return type("Done", (), {"returncode": 0, "stdout": ""})()
+
+    monkeypatch.setattr(sysinfo.subprocess, "run", fake_run)
+    sysinfo._systemctl_failed("system")
+    sysinfo._systemctl_failed("user")
+    assert "XDG_RUNTIME_DIR" in seen[True] and "XDG_RUNTIME_DIR" not in seen[False]
+
+
+def _proc(root: Path, pid: int, comm: str, ticks: int, pages: int) -> None:
+    # fields after "(comm)": state, 10 more, then utime and stime (14th and 15th overall)
+    put(root, f"proc/{pid}/stat", f"{pid} ({comm}) S 1 1 1 0 -1 0 0 0 0 0 {ticks} 0 0 0\n")
+    put(root, f"proc/{pid}/statm", f"100 {pages} 10 1 0 0 0\n")
+
+
+def _now_root(tmp_path: Path) -> Path:
+    put(tmp_path, "proc/stat", "cpu  100 0 100 800 0 0 0 0\n")
+    put(tmp_path, "proc/meminfo", "MemTotal: 16777216 kB\nMemAvailable: 8388608 kB\n")
+    _proc(tmp_path, 11, "firefox", 0, 262144)  # 1 GiB at 4 KiB pages
+    _proc(tmp_path, 12, "my secret name!", 0, 1000)
+    _proc(tmp_path, 13, "kworker", 0, 0)  # a kernel thread: no memory
+    return tmp_path
+
+
+def test_now_names_the_programs_that_load_the_computer(tmp_path: Path):
+    root = _now_root(tmp_path)
+
+    def later(_seconds: float) -> None:
+        put(root, "proc/stat", "cpu  150 0 150 900 0 0 0 0\n")  # 50% busy
+        _proc(root, 11, "firefox", 100, 262144)  # 100 ticks in 0.5 s = 2 cores at 100 Hz
+        _proc(root, 12, "my secret name!", 1, 1000)
+        _proc(root, 13, "kworker", 500, 0)
+
+    out = sysinfo.now(root, sleep=later, clock_ticks=100, seconds=0.5)
+    assert out["cpu_percent"] == 50
+    assert out["top_by_cpu"][0]["program"] == "firefox"
+    cpu = [r["cpu_percent_of_one_core"] for r in out["top_by_cpu"]]
+    assert cpu == sorted(cpu, reverse=True) and cpu[0] > 100
+    assert out["top_by_memory"][0] == {"program": "firefox", "memory_gib": 1.0}
+    names = {r["program"] for r in out["top_by_cpu"] + out["top_by_memory"]}
+    assert "kworker" not in names
+    assert all(re.fullmatch(r"[\w.+@:?-]+", n) for n in names)  # odd characters are replaced
+    assert out["attention"] == []
+
+
+def test_now_says_cpu_busy_and_reuses_the_health_attention(tmp_path: Path):
+    root = _now_root(tmp_path)
+    put(root, "proc/meminfo", "MemTotal: 16777216 kB\nMemAvailable: 100000 kB\n")
+
+    def later(_seconds: float) -> None:
+        put(root, "proc/stat", "cpu  1000 0 100 810 0 0 0 0\n")
+
+    kinds = {a["kind"] for a in sysinfo.now(root, sleep=later, clock_ticks=100)["attention"]}
+    assert {"cpu_busy", "memory_low"} <= kinds
+
+
+def test_now_leaves_out_what_it_cannot_read_instead_of_showing_zero(tmp_path: Path):
+    out = sysinfo.now(tmp_path, sleep=lambda _s: None)
+    assert "cpu_percent" not in out
+    assert out["top_by_cpu"] == [] and out["top_by_memory"] == []
+
+
+def test_doctor_passes_the_report_and_says_when_it_cannot():
+    ok = sysinfo.doctor(lambda: '{"failed_units": []}')
+    assert ok == {"available": True, "report": {"failed_units": []}}
+
+    def missing() -> str:
+        raise FileNotFoundError("vilna-doctor")
+
+    for run in (missing, lambda: "not json", lambda: "[1]", lambda: "x" * (1 << 20)):
+        out = sysinfo.doctor(run)
+        assert out["available"] is False and "report" not in out

@@ -26,7 +26,7 @@ import math
 import re
 import tomllib
 from collections import Counter
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 from functools import cache
 from pathlib import Path
@@ -659,8 +659,15 @@ def apply(
     previous_weight: float = PREVIOUS_WEIGHT,
     examples: Mapping[tuple[str, str], Sequence[str]] | None = None,
     index: _Index | None = None,
+    keep: Collection[str] = (),
 ) -> tuple[list[str], dict[str, int], int, str]:
-    """One ``programs()`` step. Returns chosen, asked, queries, previous."""
+    """One ``programs()`` step. Returns chosen, asked, queries, previous.
+
+    ``keep`` are functions the model called for the previous message: no
+    newcomer takes their place in this step. A confirmation ("yes, do it") says
+    nothing about what to do, and with few places a stray word in it moved the
+    function just used out of the set.
+    """
     order = list(ops)
     limit = max(1, int(max_functions))
     if len(order) <= limit:
@@ -690,8 +697,11 @@ def apply(
         )
         entered: list[int] = []
         for name in wanted:
+            free = [k for k in range(len(picked)) if picked[k] not in keep]
+            if not free:
+                break
             slot = min(
-                range(len(picked)),
+                free,
                 key=lambda k: (ranked[picked[k]], next_asked.get(picked[k], 0), -k),
             )
             if not clearly_better(ranked[name], ranked[picked[slot]]):

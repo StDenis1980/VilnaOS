@@ -1,0 +1,4 @@
+{"timestamp":1766394000,"level":"INFO","function":"main","msg":"synthetic llama-server jsonl fixture listening on 127.0.0.1:8080"}
+{"timestamp":1766394005,"level":"INFO","function":"print_timing","id_slot":0,"id_task":10,"cache_n":0,"prompt_n":600,"prompt_ms":750.0,"predicted_n":90,"predicted_ms":2250.0}
+{"timestamp":1766394015,"level":"INFO","function":"print_timing","id_slot":0,"id_task":11,"cache_n":690,"prompt_n":110,"prompt_ms":137.5,"predicted_n":75,"predicted_ms":1875.0}
+{"timestamp":1766394025,"level":"INFO","function":"log_server_r","id_slot":1,"id_task":12,"timings":{"cache_n":800,"prompt_n":100,"prompt_ms":125.0,"predicted_n":64,"predicted_ms":1600.0,"ttft_ms":145.0}}

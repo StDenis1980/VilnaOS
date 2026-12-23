@@ -29,13 +29,21 @@ Usage: gdm-fingerprint-overlay OUTPUT [GRESOURCE]
 
 from __future__ import annotations
 
+import glob
 import re
 import subprocess
 import sys
 from pathlib import Path
 
 RESOURCE_PATH = "/org/gnome/shell/gdm/authServicesLegacy.js"
-GRESOURCES = ("/usr/share/gnome-shell/gnome-shell-js.gresource",)
+# Where the Shell keeps its JavaScript: a .gresource file up to GNOME 49, the
+# libshell-N.so library from GNOME 50 on (openSUSE ships 51 that way). The
+# first file that really holds RESOURCE_PATH is used.
+GRESOURCE_PATTERNS = (
+    "/usr/lib64/gnome-shell/libshell-*.so",
+    "/usr/lib/gnome-shell/libshell-*.so",
+    "/usr/share/gnome-shell/*.gresource",
+)
 
 # The early return of _connectFingerprintManager(), and nothing else.
 EARLY_RETURN = re.compile(
@@ -61,6 +69,24 @@ def patch(source: str) -> str:
     return result
 
 
+def find_resources() -> list[str]:
+    """The files that may hold the Shell's JavaScript, newest library first."""
+    found: list[str] = []
+    for pattern in GRESOURCE_PATTERNS:
+        found.extend(sorted(glob.glob(pattern), reverse=True))
+    return found
+
+
+def holds_script(resource_file: str) -> bool:
+    try:
+        done = subprocess.run(
+            ["gresource", "list", resource_file], check=True, capture_output=True, text=True
+        )
+    except (OSError, subprocess.CalledProcessError):
+        return False
+    return RESOURCE_PATH in done.stdout.split()
+
+
 def extract(resource_file: str) -> str:
     done = subprocess.run(
         ["gresource", "extract", resource_file, RESOURCE_PATH],
@@ -77,14 +103,14 @@ def main(argv: list[str]) -> int:
         return 2
     check = argv[0] == "--check"
     out = None if check else Path(argv[0])
-    candidates = argv[1:] or list(GRESOURCES)
+    candidates = argv[1:] or find_resources()
     source = None
     for resource_file in candidates:
-        if Path(resource_file).is_file():
+        if Path(resource_file).is_file() and holds_script(resource_file):
             source = extract(resource_file)
             break
     if source is None:
-        print(f"vilna: no GNOME Shell resource file in {candidates}", file=sys.stderr)
+        print(f"vilna: no GNOME Shell JavaScript found in {candidates or GRESOURCE_PATTERNS}", file=sys.stderr)
         return 1
     result = patch(source)
     if out is not None:

@@ -203,6 +203,11 @@ export class Widgets {
         const weatherButton = new St.Button({child: row, x_expand: true, style_class: 'vilna-widget-plain'});
         weatherButton.connect('clicked', () => this._openPreferences?.());
         this._weatherContent.add_child(weatherButton);
+        // Open-Meteo's licence asks for a link next to the data shown.
+        this._credit = new St.Button({child: label(t.dataBy, 'vilna-widget-line vilna-widget-credit'), x_expand: true,
+            x_align: Clutter.ActorAlign.START, style_class: 'vilna-widget-plain', visible: false});
+        this._credit.connect('clicked', () => Gio.AppInfo.launch_default_for_uri('https://open-meteo.com/', null));
+        this._weatherContent.add_child(this._credit);
         // Warnings below the forecast (weatherAlerts.js).
         this._alerts = new WeatherAlerts(this._settings, this._dir, () => this.currentPlace(), () => this._country());
         this._weatherContent.add_child(this._alerts.actor);
@@ -222,7 +227,7 @@ export class Widgets {
 
         // Computer: how busy the hardware is (hwCard.js); a click on its
         // "Attention" strip asks Gloxi.
-        this._hardware = new HwCard(this._settings, text => this._askText(text), this._dir);
+        this._hardware = new HwCard(this._settings, text => this._askText(text), this._dir, id => this._launch(id));
         this._root.add_child(this._hardware.actor);
 
         this._cards = {
@@ -797,6 +802,7 @@ export class Widgets {
         this._syncMessage();
         this._syncStrip();
         this._setSky(scene);
+        this._credit.visible = Boolean(scene);
         if (!place) {
             this._temp.text = '—';
             this._weatherLine.text = t.chooseCity;

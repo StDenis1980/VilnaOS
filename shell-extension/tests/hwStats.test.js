@@ -166,10 +166,42 @@ test('attention names only what is wrong, with the same limits as Gloxi', () => 
     assert.deepEqual(attention({}), []);
 });
 
+test('too hot stays shown until the reading is clearly lower (no blinking at 85)', () => {
+    const kinds = (c, was) => attention({temp: {celsius: c}}, undefined, was).map(a => a.kind);
+    assert.deepEqual(kinds(84, false), []);
+    assert.deepEqual(kinds(85, false), ['too_hot']);
+    assert.deepEqual(kinds(82, true), ['too_hot']);
+    assert.deepEqual(kinds(80, true), []);
+    assert.deepEqual(kinds(82, false), []);
+});
+
 test('history keeps the last 60 readings', () => {
     const h = new History(3);
     [1, 2, 3, 4].forEach(v => h.push(v));
     assert.deepEqual(h.values, [2, 3, 4]);
     h.clear();
     assert.deepEqual(h.values, []);
+});
+
+test('the full monitor is the first installed one, none when none is', async () => {
+    const {MONITOR_APPS, pickMonitor} = await import('../vilna@stdenis1980.github.io/lib/hwStats.js');
+    assert.equal(pickMonitor(() => false), null);
+    assert.equal(pickMonitor(id => id === MONITOR_APPS[1] || id === MONITOR_APPS[2]), MONITOR_APPS[1]);
+    assert.equal(pickMonitor(() => true), MONITOR_APPS[0]);
+});
+
+// The card and Gloxi (mcp/hardware, health()) must call the same things wrong.
+test('the limits of the card are those of hardware_health', async () => {
+    const {readFileSync} = await import('node:fs');
+    const {LIMITS} = await import('../vilna@stdenis1980.github.io/lib/hwStats.js');
+    const py = readFileSync(new URL('../../mcp/hardware/src/vilna_mcp_hardware/sysinfo.py', import.meta.url), 'utf8');
+    const num = name => Number(py.match(new RegExp(`^${name} = ([0-9.]+)`, 'm'))?.[1]);
+    assert.equal(LIMITS.diskFreeFraction, num('LOW_DISK_FRACTION'));
+    assert.equal(LIMITS.diskFreeBytes, num('LOW_DISK_GIB') * 1024 ** 3);
+    assert.equal(LIMITS.memoryAvailableFraction, num('LOW_MEMORY_FRACTION'));
+    assert.equal(LIMITS.batteryHealthPercent, num('WORN_BATTERY_PERCENT'));
+    assert.match(py, /waiting_for_memory_percent", 0\) >= 10/);
+    assert.equal(LIMITS.memoryWaitingPercent, 10);
+    assert.match(py, /swap_used_gib"\] > mem\["swap_total_gib"\] \/ 2/);
+    assert.equal(LIMITS.swapUsedFraction, 0.5);
 });

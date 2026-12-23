@@ -19,14 +19,16 @@ from urllib.parse import urlsplit
 
 import httpx
 
-from gloxi import ai_notice, net_live, upgrade
+from gloxi import ai_notice, net_live, upgrade, where
 from gloxi.backup_intro import BackupIntro, Turn
+from gloxi.bad_answer import BadAnswerTalk, last_exchange
 from gloxi.chat import Conversation
 from gloxi.cli import model_consent_text, split_command, upgrade_consent_text
 from gloxi.config import Settings, config_path
 from gloxi.engine import (
     LARGE_MODEL,
     LARGE_MODEL_MIN_RAM,
+    DownloadCancelled,
     Engine,
     EngineError,
     Plan,
@@ -39,7 +41,9 @@ from gloxi.feedback import FeedbackTalk, wants_feedback
 from gloxi.gui.cards import card_view
 from gloxi.llm import ModelError, ModelUnavailable
 from gloxi.router import CloudNotAllowed, NetworkRefused, Route, Router
+from gloxi.starters import carries_material
 from gloxi.tools import ToolOutcome
+from gloxi.usage_share import UsageShare
 from gloxi.vpn_intro import VpnIntro
 
 # Runs a callable on a worker; replaced by a synchronous runner in tests.
@@ -61,6 +65,10 @@ class ChatView(Protocol):
     def show_error(self, text: str) -> None: ...
     def set_busy(self, busy: bool) -> None: ...
     def show_note(self, text: str) -> None: ...
+    # Optional: tell the person the model is still reading its prompt (a long warm-up).
+    # def show_warming(self, on: bool) -> None: ...
+    # Optional: a short line while the model prepares a function call (None clears it).
+    # def show_status(self, text: str | None) -> None: ...
     # Optional: a view without cards (the terminal) gets a note instead.
     # def show_action(self, card: dict) -> None: ...
     # Optional: the machine-readable mark of the answer just started (ADR 0033).
@@ -85,6 +93,13 @@ def mark_answer(view: object, mark: dict) -> None:
         draw(mark)
 
 
+def show_status(view: object, text: str | None) -> None:
+    """Tell a view that supports it what the model is doing (not part of the answer)."""
+    show = getattr(view, "show_status", None)
+    if callable(show):
+        show(text)
+
+
 def show_outcome(view: object, outcome: ToolOutcome) -> None:
     draw = getattr(view, "show_action", None)
     if callable(draw):
@@ -94,11 +109,14 @@ def show_outcome(view: object, outcome: ToolOutcome) -> None:
 
 
 def route_label(route: Route, masks_cloud: bool) -> str:
-    if route.target == "local":
-        return _("On this computer")
-    if masks_cloud:
-        return _("Cloud: {host}, masked").format(host=route.destination)
-    return _("Cloud: {host}, not masked").format(host=route.destination)
+    return where.label(route, masks_cloud)
+
+
+def mark_place(view: object, place: str) -> None:
+    """Tell a view that draws it where the answer just started is being thought."""
+    draw = getattr(view, "mark_place", None)
+    if callable(draw):
+        draw(place)
 
 
 def cloud_status(conversation: Conversation) -> str:
@@ -159,19 +177,30 @@ class ChatController:
         intro: BackupIntro | None = None,
         feedback: FeedbackTalk | None = None,
         vpn: VpnIntro | None = None,
+        bad_answer: BadAnswerTalk | None = None,
     ) -> None:
         self.conversation = conversation
         self.feedback = feedback or FeedbackTalk()
+        self.bad_answer = bad_answer or BadAnswerTalk(
+            last=lambda: last_exchange(conversation.history),
+            where=lambda: conversation.last_route.target if conversation.last_route else "local",
+        )
         self.view = view
         self.runner = runner
         self.intro = intro
         self.vpn = vpn
+        # Test builds: the question about sending the usage log (gloxi.usage_share).
+        self.usage: UsageShare | None = None
+        if conversation.usage_log is not None:
+            self.usage = UsageShare(conversation.usage_log)
+            conversation.after_usage = self.usage.send_if_due
         self.busy = False
         # Set by the window: True once the person said no to the model download.
         self.model_declined: Callable[[], bool] = lambda: False
         # Gloxi's first message in a conversation says it is an AI (ADR 0033).
         self.disclosed = False
         conversation.on_tool = lambda outcome: show_outcome(view, outcome)
+        conversation.on_status = lambda text: show_status(view, text)
 
     def _first_words(self, text: str | None = None) -> None:
         """Start Gloxi's first message of the conversation with the AI notice.
@@ -189,18 +218,33 @@ class ChatController:
         text = raw.strip()
         if not text or self.busy:
             return False
+        if self.usage is not None and self.usage.active:
+            self.view.show_user_message(text)
+            if text == "/cancel":
+                return self._talk_step(self.usage, self.usage.cancel, self._usage_label())
+            return self._talk_step(self.usage, lambda: self.usage.answer(text), self._usage_label())
+        if text == "/stats" and self.usage is not None:
+            return self._talk_step(self.usage, self.usage.start, self._usage_label())
         if text == "/backup":
             return self.offer_intro(always=True)
         if text == "/vpn":
             return self.offer_vpn(always=True)
         if text == "/settings" or text.startswith("/settings "):
             return self._settings_command(text)
+        if self.bad_answer.active:
+            self.view.show_user_message(text)
+            if text == "/cancel":
+                return self._talk_step(self.bad_answer, self.bad_answer.cancel)
+            return self._talk_step(self.bad_answer, lambda: self.bad_answer.answer(text))
+        if text in ("/badanswer", "/bad"):
+            return self._talk_step(self.bad_answer, self.bad_answer.start)
         if self.feedback.active:
             self.view.show_user_message(text)
             if text == "/cancel":
                 return self._feedback_step(self.feedback.cancel)
             return self._feedback_step(lambda: self.feedback.answer(text))
-        if text == "/feedback" or text.startswith("/feedback ") or wants_feedback(text):
+        asks_to_report = wants_feedback(text) and not carries_material(text)
+        if text == "/feedback" or text.startswith("/feedback ") or asks_to_report:
             first = text.removeprefix("/feedback") if text.startswith("/feedback") else ""
             if not text.startswith("/"):
                 self.view.show_user_message(text)
@@ -225,6 +269,7 @@ class ChatController:
         self.view.show_user_message(text)
         self.view.start_answer(route_label(route, self.conversation.router.masks_cloud))
         mark_answer(self.view, ai_notice.mark(route.target))
+        mark_place(self.view, where.place(route, self.conversation.router.masks_cloud))
         self._first_words(text)
         self.runner(lambda: self._stream(text, route))
         return True
@@ -263,6 +308,8 @@ class ChatController:
         """
         if self.busy:
             return False
+        if not always and self.usage is not None and self.usage.offer():
+            return self._talk_step(self.usage, self.usage.start, self._usage_label())
         if not always and self.vpn is not None and self.vpn.chosen():
             return self.offer_vpn()
         if self.intro is None:
@@ -310,6 +357,39 @@ class ChatController:
         self.runner(job)
         return True
 
+    def report_bad_answer(self) -> bool:
+        """The window's "Bad answer" button: same as /badanswer."""
+        return self.submit("/badanswer")
+
+    def _usage_label(self) -> str:
+        return _("Gloxi, test build")
+
+    def _talk_step(
+        self,
+        talk: BadAnswerTalk | UsageShare,
+        step: Callable[[], Turn],
+        label: str | None = None,
+    ) -> bool:
+        # The record is masked and written off the UI thread, like /feedback.
+        self.busy = True
+        self.view.set_busy(True)
+
+        def job() -> None:
+            try:
+                turn = step()
+                self.view.start_answer(label or _("Gloxi, bad answer"))
+                self._first_words()
+                self.view.append_answer(turn.render())
+                self.view.finish_answer()
+                if turn.open_uri:
+                    self.view.open_uri(turn.open_uri)
+            finally:
+                self.busy = False
+                self.view.set_busy(False)
+
+        self.runner(job)
+        return True
+
     def report_problem(self) -> bool:
         """The window's "Report a problem" menu item: same as /feedback."""
         return self.submit("/feedback")
@@ -342,9 +422,38 @@ class ChatController:
             # empty window still shows it (9.12: it was repeated before every question).
             self.warm()
 
+    # A warm-up quicker than this shows nothing (a new conversation is cached already).
+    WARMING_NOTICE_AFTER = 2.0
+
     def warm(self) -> None:
         """Let the local model read the prompt and the functions before the next message."""
-        self.runner(self.conversation.warm)
+        self.runner(self._warm_with_notice)
+
+    def _warm_with_notice(self) -> None:
+        """Warm up; when it takes long, tell the person why the first answer waits (#410).
+
+        On a computer without a GPU the first reading takes about half a minute
+        (iapc VM, 8 GB, 2026-12-16: 18 s to the first word when asked at 12 s).
+        """
+        show = getattr(self.view, "show_warming", None)
+        shown = threading.Event()
+
+        def notice() -> None:
+            shown.set()
+            show(True)
+
+        timer = None
+        if callable(show):
+            timer = threading.Timer(self.WARMING_NOTICE_AFTER, notice)
+            timer.daemon = True
+            timer.start()
+        try:
+            self.conversation.warm()
+        finally:
+            if timer is not None:
+                timer.cancel()
+                if shown.is_set():
+                    show(False)
 
     # -- the model switcher and the header (the same calls as RemoteController) ---
 
@@ -502,6 +611,10 @@ class ModelSetup:
 
         try:
             path = self.fetch(p.model, p.folder, progress=progress, cancelled=self._cancel.is_set)
+        except DownloadCancelled:
+            self.view.hide_model_progress()
+            self.view.show_note(_("The download was cancelled."))
+            return
         except EngineError as exc:
             self.view.hide_model_progress()
             self.view.show_error(_("The model was not downloaded: {why}").format(why=exc))
@@ -577,6 +690,10 @@ class ModelSetup:
         try:
             model = self._offer.model if self._offer else LARGE_MODEL
             self.fetch(model, folder, progress=progress, cancelled=self._cancel.is_set)
+        except DownloadCancelled:
+            upgrade.record_answer_reset(folder)
+            self.view.show_note(_("The download was cancelled."))
+            return
         except EngineError as exc:
             upgrade.record_answer_reset(folder)
             self.view.show_error(_("The model was not downloaded: {why}").format(why=exc))

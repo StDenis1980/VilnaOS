@@ -318,6 +318,142 @@ msgstr ""
 msgid "{size} does not fit. Choose a larger amount."
 msgstr "{size} no hi cap. Tria una quantitat més gran."
 
+#: src/gloxi/bad_answer.py
+msgid "All right, nothing was saved or sent."
+msgstr "D’acord, no s’ha guardat ni enviat res."
+
+#: src/gloxi/bad_answer.py
+msgid "Anything to add, for example what the right answer is? (Enter to skip)"
+msgstr "Voleu afegir alguna cosa, per exemple quina és la resposta correcta? (Retorn per ometre)"
+
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py src/gloxi/gui/memory_dialog.py src/gloxi/gui/window.py
+msgid "Cancel"
+msgstr "Cancel·la"
+
+#: src/gloxi/bad_answer.py
+msgid "Gloxi's answer:"
+msgstr "Resposta de Gloxi:"
+
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py
+#, python-brace-format
+msgid "Hidden before showing it here: {what}."
+msgstr "S'ha amagat abans de mostrar-ho ací: {what}."
+
+#: src/gloxi/bad_answer.py
+msgid "I could not save the file, so nothing was kept."
+msgstr "No he pogut guardar el fitxer, així que no s’ha conservat res."
+
+#: src/gloxi/bad_answer.py
+#, python-brace-format
+msgid "I could not send it: {why}. Nothing was sent. You can try again or save it."
+msgstr "No he pogut enviar-ho: {why}. No s’ha enviat res. Podeu tornar-ho a provar o guardar-ho."
+
+#: src/gloxi/bad_answer.py
+msgid "It answered in the wrong language"
+msgstr "Ha respost en un idioma equivocat"
+
+#: src/gloxi/bad_answer.py
+msgid "It did not do what I asked"
+msgstr "No ha fet el que he demanat"
+
+#: src/gloxi/bad_answer.py
+msgid "It made something up"
+msgstr "S’ha inventat alguna cosa"
+
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py
+msgid "Never mind"
+msgstr "Deixa-ho"
+
+#: src/gloxi/bad_answer.py
+msgid "Nothing has been sent and nothing is saved yet. If you save it, it stays in a file on this computer that you can read and delete; you decide whether to hand it to us. Please check that no personal data is left in it."
+msgstr "No s’ha enviat res i encara no s’ha guardat res. Si ho guardeu, es queda en un fitxer d’este ordinador que podeu llegir i esborrar; vós decidiu si ens el feu arribar. Comproveu que no hi queden dades personals."
+
+#: src/gloxi/bad_answer.py
+msgid "Nothing has been sent and nothing is saved yet. If you send it, it goes without your name or any way to reach you, and you can ask to have it deleted later. If you only save it, it stays in a file on this computer that you can read and delete. Please check that no personal data is left in it."
+msgstr "Encara no s’ha enviat ni guardat res. Si ho envieu, anirà sense el vostre nom i sense cap manera de contactar amb vosaltres, i més endavant podreu demanar que se suprimisca. Si només ho guardeu, es quedarà en un fitxer d’aquest ordinador que podeu llegir i suprimir. Comproveu que no hi queden dades personals."
+
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py
+msgid "Please answer 1 or 2."
+msgstr "Respon 1 o 2."
+
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py
+msgid "Please answer 1, 2 or 3."
+msgstr "Respon 1, 2 o 3."
+
+#: src/gloxi/bad_answer.py
+#, python-brace-format
+msgid "Please answer with a number from 1 to {n}."
+msgstr "Responeu amb un número de l’1 al {n}."
+
+#: src/gloxi/bad_answer.py
+msgid "Save it on this computer"
+msgstr "Guarda en este ordinador"
+
+#: src/gloxi/bad_answer.py
+#, python-brace-format
+msgid "Saved on this computer only: {path}. Nothing was sent. Thank you! If you want to share it, attach the file to an e-mail to {address}. It is your choice."
+msgstr "Guardat només en este ordinador: {path}. No s’ha enviat res. Gràcies! Si el voleu compartir, adjunteu el fitxer a un correu a {address}. És decisió vostra."
+
+#: src/gloxi/bad_answer.py
+msgid "Send it to the Vilna team"
+msgstr "Envia-ho a l’equip de Vilna"
+
+#: src/gloxi/bad_answer.py
+msgid "Sent to the Vilna team, exactly as shown above, without your name or contact. Thank you!"
+msgstr "Enviat a l’equip de Vilna tal com es mostra més amunt, sense el vostre nom ni contacte. Gràcies!"
+
+#: src/gloxi/bad_answer.py
+msgid "Something else"
+msgstr "Una altra cosa"
+
+#: src/gloxi/bad_answer.py
+msgid "Sorry about that. What was wrong with my last answer?"
+msgstr "Ho sent. Què anava malament en la meua última resposta?"
+
+#: src/gloxi/bad_answer.py
+msgid "The answer was wrong"
+msgstr "La resposta era incorrecta"
+
+#: src/gloxi/bad_answer.py
+msgid "There is no answer of mine to report yet."
+msgstr "Encara no hi ha cap resposta meua per comunicar."
+
+#: src/gloxi/bad_answer.py
+msgid "This exact text goes to the Vilna team if you send it:"
+msgstr "Aquest text exacte anirà a l’equip de Vilna si l’envieu:"
+
+#: src/gloxi/bad_answer.py
+msgid "What was wrong:"
+msgstr "Què anava malament:"
+
+#: src/gloxi/bad_answer.py
+msgid "Your note:"
+msgstr "La vostra nota:"
+
+#: src/gloxi/bad_answer.py
+msgid "Your question:"
+msgstr "La vostra pregunta:"
+
+#: src/gloxi/bad_answer.py
+msgid "the service that sends reports does not answer"
+msgstr "el servei que envia els informes no respon"
+
+#: src/gloxi/chat.py
+msgid "Calculating…"
+msgstr "Estic calculant…"
+
+#: src/gloxi/chat.py
+msgid "Counting the dates…"
+msgstr "Estic calculant les dates…"
+
+#: src/gloxi/chat.py
+msgid "Looking at your files…"
+msgstr "Estic mirant els teus fitxers…"
+
+#: src/gloxi/chat.py
+msgid "Working on it…"
+msgstr "Hi estic treballant…"
+
 #: src/gloxi/check.py
 msgid "Could not read the memory size; the local model may still work."
 msgstr "No s'ha pogut llegir la grandària de la memòria; potser el model local funciona igualment."
@@ -427,8 +563,17 @@ msgstr ""
 
 #: src/gloxi/cli.py
 #, python-brace-format
+msgid "Key for {name} (shown only now; Gloxi keeps only its hash):"
+msgstr "Clau per a {name} (només es mostra ara; Gloxi en guarda només el resum):"
+
+#: src/gloxi/cli.py
+#, python-brace-format
 msgid "No language model answers at {url}, and Gloxi cannot start one here: it will not be able to answer."
 msgstr "Cap model de llenguatge no respon a {url} i Gloxi no en pot iniciar cap ací: no podrà respondre."
+
+#: src/gloxi/cli.py
+msgid "No program has a key yet. Make one: gloxi apps add \"VS Code\""
+msgstr "Cap programa no té clau encara. Creeu-ne una: gloxi apps add \"VS Code\""
 
 #: src/gloxi/cli.py
 msgid "Not downloaded. Gloxi will ask again next time."
@@ -511,8 +656,17 @@ msgid "for say: what to read aloud"
 msgstr "per a say: què cal llegir en veu alta"
 
 #: src/gloxi/cli.py
+#, python-brace-format
+msgid "gloxi apps {action}: name the program"
+msgstr "gloxi apps {action}: indiqueu el programa"
+
+#: src/gloxi/cli.py
 msgid "interactive chat (default)"
 msgstr "conversa (per defecte)"
+
+#: src/gloxi/cli.py
+msgid "keys of programs, such as code editors, that may use Gloxi"
+msgstr "claus dels programes, com ara editors de codi, que poden utilitzar Gloxi"
 
 #: src/gloxi/cli.py
 msgid "language code (uk, en, es, pl, de, fr, it, ro, cs, lt)"
@@ -535,12 +689,35 @@ msgid "start gloxid at login so it is ready (Vilna)"
 msgstr "inicia gloxid en entrar perquè estiga a punt (Vilna)"
 
 #: src/gloxi/cli.py
+msgid "the program, for example VS Code"
+msgstr "el programa, per exemple VS Code"
+
+#: src/gloxi/cli.py
 msgid "where messages go (default: auto)"
 msgstr "on van els missatges (per defecte: auto)"
 
 #: src/gloxi/cli.py
 msgid "will this computer run the local model well?"
 msgstr "este ordinador farà anar bé el model local?"
+
+#: src/gloxi/cli.py
+#, python-brace-format
+msgid "{name} can no longer use Gloxi."
+msgstr "{name} ja no pot utilitzar Gloxi."
+
+#: src/gloxi/cli.py
+#, python-brace-format
+msgid "{name} has no key."
+msgstr "{name} no té clau."
+
+#: src/gloxi/config.py
+msgid "[apps] fim_url must be a server on this computer"
+msgstr "[apps] fim_url ha de ser un servidor d'aquest ordinador"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "[apps] port must be a number from 1024 to 65535, got {value}"
+msgstr "[apps] port ha de ser un número de 1024 a 65535, no {value}"
 
 #: src/gloxi/config.py
 msgid "[cloud] needs a model name"
@@ -556,7 +733,7 @@ msgstr "no es pot llegir la clau del model local {name}: no és un fitxer"
 msgid "cannot read the local model key {name}: {reason}"
 msgstr "no es pot llegir la clau del model local {name}: {reason}"
 
-#: src/gloxi/config.py
+#: src/gloxi/config.py src/gloxi/config_edit.py
 #, python-brace-format
 msgid "cannot read {path}: {reason}"
 msgstr "no es pot llegir {path}: {reason}"
@@ -640,6 +817,16 @@ msgstr "adreça de {name}: {problem}"
 msgid "{path}: [{name}] must be a table"
 msgstr "{path}: [{name}] ha de ser una taula"
 
+#: src/gloxi/config_edit.py
+#, python-brace-format
+msgid "cannot change {path}: {reason}"
+msgstr "no es pot canviar {path}: {reason}"
+
+#: src/gloxi/config_edit.py
+#, python-brace-format
+msgid "cannot write {path}: {reason}"
+msgstr "no es pot escriure {path}: {reason}"
+
 #: src/gloxi/dropping.py
 #, python-brace-format
 msgid "Gloxi takes up to {n} files at a time, and no folders. Not taken: {names}."
@@ -672,6 +859,10 @@ msgid "Qwen (Alibaba Cloud) on Hugging Face"
 msgstr "Qwen (Alibaba Cloud) en Hugging Face"
 
 #: src/gloxi/engine.py
+msgid "ggml-org (llama.cpp) on Hugging Face"
+msgstr "ggml-org (llama.cpp) en Hugging Face"
+
+#: src/gloxi/engine.py
 msgid "the model"
 msgstr "el model"
 
@@ -697,10 +888,6 @@ msgstr "Sobre este ordinador:"
 msgid "All right, nothing was sent."
 msgstr "D'acord, no s'ha enviat res."
 
-#: src/gloxi/feedback.py src/gloxi/gui/window.py
-msgid "Cancel"
-msgstr "Cancel·la"
-
 #: src/gloxi/feedback.py
 msgid "Crash report:"
 msgstr "Informe de fallada:"
@@ -714,17 +901,8 @@ msgid "Gloxi stopped with an error recently. Add that crash report?"
 msgstr "Fa poc Gloxi s'ha aturat amb un error. Hi afig aquell informe de fallada?"
 
 #: src/gloxi/feedback.py
-#, python-brace-format
-msgid "Hidden before showing it here: {what}."
-msgstr "S'ha amagat abans de mostrar-ho ací: {what}."
-
-#: src/gloxi/feedback.py
 msgid "May I add what this computer is (system, processor, memory, graphics, models), as gloxi check shows it? Nothing personal."
 msgstr "Puc afegir quin ordinador és este (sistema, processador, memòria, gràfics, models), tal com ho mostra gloxi check? Res personal."
-
-#: src/gloxi/feedback.py
-msgid "Never mind"
-msgstr "Deixa-ho"
 
 #: src/gloxi/feedback.py
 msgid "Open the form"
@@ -734,14 +912,6 @@ msgstr "Obri el formulari"
 #, python-brace-format
 msgid "Opening the form in your browser. Thank you! If it does not open: {url}"
 msgstr "S'està obrint el formulari al navegador. Gràcies! Si no s'obre: {url}"
-
-#: src/gloxi/feedback.py
-msgid "Please answer 1 or 2."
-msgstr "Respon 1 o 2."
-
-#: src/gloxi/feedback.py
-msgid "Please answer 1, 2 or 3."
-msgstr "Respon 1, 2 o 3."
 
 #: src/gloxi/feedback.py
 msgid "Please write a few words, or /cancel to stop."
@@ -929,16 +1099,6 @@ msgstr "Núvol activat, emmascarament desactivat: els missatges NO s'emmascaren"
 msgid "Cloud on, private data is masked"
 msgstr "Núvol activat, les dades privades s'emmascaren"
 
-#: src/gloxi/gui/controller.py
-#, python-brace-format
-msgid "Cloud: {host}, masked"
-msgstr "Núvol: {host}, emmascarat"
-
-#: src/gloxi/gui/controller.py
-#, python-brace-format
-msgid "Cloud: {host}, not masked"
-msgstr "Núvol: {host}, sense emmascarar"
-
 #: src/gloxi/gui/controller.py src/gloxi/gui/remote.py
 msgid "Gloxi"
 msgstr "Gloxi"
@@ -956,8 +1116,16 @@ msgid "Gloxi, backups"
 msgstr "Gloxi, còpies de seguretat"
 
 #: src/gloxi/gui/controller.py
+msgid "Gloxi, bad answer"
+msgstr "Gloxi, roïna resposta"
+
+#: src/gloxi/gui/controller.py
 msgid "Gloxi, feedback"
 msgstr "Gloxi, opinió"
+
+#: src/gloxi/gui/controller.py
+msgid "Gloxi, test build"
+msgstr "Gloxi, versió de prova"
 
 #: src/gloxi/gui/controller.py src/gloxi/gui/remote.py
 msgid "Local"
@@ -967,7 +1135,7 @@ msgstr "Local"
 msgid "Not downloaded. Without the language model Gloxi cannot answer. It will ask again next time."
 msgstr "No descarregat. Sense el model de llenguatge, Gloxi no pot respondre. Tornarà a preguntar la pròxima vegada."
 
-#: src/gloxi/gui/controller.py src/gloxi/gui/remote.py src/gloxi/gui/switcher.py
+#: src/gloxi/gui/controller.py src/gloxi/gui/remote.py src/gloxi/gui/switcher.py src/gloxi/where.py
 msgid "On this computer"
 msgstr "En este ordinador"
 
@@ -978,6 +1146,10 @@ msgstr "Els missatges curts es queden en este ordinador, els llargs van al núvo
 #: src/gloxi/gui/controller.py src/gloxi/gui/window.py
 msgid "The cloud is turned off in the settings."
 msgstr "El núvol està desactivat en la configuració."
+
+#: src/gloxi/gui/controller.py src/gloxi/voice/cli.py src/gloxi/voice/session.py
+msgid "The download was cancelled."
+msgstr "S'ha cancel·lat la descàrrega."
 
 #: src/gloxi/gui/controller.py
 msgid "The local model is not running. Start llama-server and try again."
@@ -1002,6 +1174,42 @@ msgstr "{model} en {host}, dades privades emmascarades"
 #, python-brace-format
 msgid "{model}, on this computer"
 msgstr "{model}, en este ordinador"
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Erase everything"
+msgstr "Esborra-ho tot"
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Erase everything Gloxi remembers?"
+msgstr "Voleu esborrar tot el que recorda Gloxi?"
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Forget this"
+msgstr "Oblida això"
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Gloxi remembers nothing about you yet."
+msgstr "Gloxi encara no recorda res sobre vosaltres."
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "It takes effect the next time Gloxi starts."
+msgstr "Té efecte la pròxima vegada que s'inicie Gloxi."
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Let Gloxi remember what I ask it to"
+msgstr "Que Gloxi recorde el que li demane"
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Only what you asked Gloxi to remember. It is sealed on this computer, and you can forget any of it."
+msgstr "Només el que heu demanat a Gloxi que recorde. Està xifrat en este ordinador i en podeu oblidar qualsevol part."
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "This cannot be undone."
+msgstr "Esta acció no es pot desfer."
+
+#: src/gloxi/gui/memory_dialog.py src/gloxi/gui/window.py
+msgid "What Gloxi remembers about you"
+msgstr "Què recorda Gloxi sobre vosaltres"
 
 #: src/gloxi/gui/panel.py
 msgid "Gloxi is answering"
@@ -1105,6 +1313,10 @@ msgid "Background opacity"
 msgstr "Opacitat del fons"
 
 #: src/gloxi/gui/window.py
+msgid "Bad answer"
+msgstr "Roïna resposta"
+
+#: src/gloxi/gui/window.py
 msgid "Choose a folder for Gloxi"
 msgstr "Tria una carpeta per a Gloxi"
 
@@ -1118,7 +1330,7 @@ msgstr "Ctrl + / obri esta llista"
 
 #: src/gloxi/gui/window.py
 msgid "Download"
-msgstr "Descàrrega"
+msgstr "Descarrega"
 
 #: src/gloxi/gui/window.py
 msgid "Download Gloxi's voice?"
@@ -1159,6 +1371,14 @@ msgstr "En què et puc ajudar?"
 #: src/gloxi/gui/window.py
 msgid "It starts the next time Sandro starts."
 msgstr "S'inicia la pròxima vegada que s'inicie Sandro."
+
+#: src/gloxi/gui/window.py
+msgid "Keep my last answer as a bad answer (nothing is sent)"
+msgstr "Conserva la meua última resposta com a roïna resposta (no s’envia res)"
+
+#: src/gloxi/gui/window.py
+msgid "Listening for “Hey Gloxi”"
+msgstr "Escoltant «Hey Gloxi»"
 
 #: src/gloxi/gui/window.py
 msgid "Listening… press again to finish (Esc to cancel)"
@@ -1328,8 +1548,20 @@ msgid "The last lines of the chat and the input"
 msgstr "Les últimes línies del xat i el camp de text"
 
 #: src/gloxi/gui/window.py
+msgid "The microphone stays open and Gloxi listens for its name on this computer only; nothing is saved or sent. Off until you turn it on"
+msgstr "El micròfon queda obert i Gloxi espera el seu nom només en este ordinador; no es guarda ni s'envia res. Desactivat fins que l'activeu"
+
+#: src/gloxi/gui/window.py
+msgid "The owl is waking up… about half a minute more"
+msgstr "El mussol es desperta… encara mig minut 🦉"
+
+#: src/gloxi/gui/window.py
 msgid "Translucent"
 msgstr "Translúcid"
+
+#: src/gloxi/gui/window.py
+msgid "Wake with “Hey Gloxi”"
+msgstr "Desperta amb «Hey Gloxi»"
 
 #: src/gloxi/gui/window.py
 msgid "You:"
@@ -1489,6 +1721,54 @@ msgstr "Has activat este programa en la configuració de Gloxi"
 msgid "Note: the cloud model changed some masked values, so they could not be put back. Check the answer before you use it."
 msgstr "Atenció: el model en el núvol ha canviat alguns valors emmascarats, així que no s'han pogut restaurar. Revisa la resposta abans d'utilitzar-la."
 
+#: src/gloxi/sources.py
+msgid "I am not allowed to use the internet for this, so I did not search."
+msgstr "No tinc permís per a usar internet per a açò, així que no he buscat."
+
+#: src/gloxi/sources.py
+msgid "I could not search: the source did not answer."
+msgstr "No he pogut buscar: la font no ha respost."
+
+#: src/gloxi/sources.py
+msgid "I searched and found nothing about this."
+msgstr "He buscat i no he trobat res sobre açò."
+
+#: src/gloxi/sources.py
+msgid "Sources:"
+msgstr "Fonts:"
+
+#: src/gloxi/sources.py
+msgid "There is no network connection, so I could not search."
+msgstr "No hi ha connexió de xarxa, així que no he pogut buscar."
+
+#: src/gloxi/sources.py
+msgid "date unknown"
+msgstr "data desconeguda"
+
+#: src/gloxi/starters.py
+msgid "Explain this bill"
+msgstr "Explica’m esta factura"
+
+#: src/gloxi/starters.py
+msgid "Explain this bill in simple words: what it is for, how much to pay and by when. Here is its text:"
+msgstr "Explica’m esta factura amb paraules senzilles: de què és, quant cal pagar i fins quan. Este és el text:"
+
+#: src/gloxi/starters.py
+msgid "Fix my letter"
+msgstr "Corregix la meua carta"
+
+#: src/gloxi/starters.py
+msgid "Fix the mistakes in my letter. Here is its text:"
+msgstr "Corregix les faltes de la meua carta. Este és el text:"
+
+#: src/gloxi/starters.py
+msgid "Translate a document"
+msgstr "Traduïx un document"
+
+#: src/gloxi/starters.py
+msgid "Translate this document into English. Here is its text:"
+msgstr "Traduïx este document al valencià. Este és el text:"
+
 #: src/gloxi/tidy_flow.py
 #, python-brace-format
 msgid "Done: {n} files are in folders by kind. Nothing was deleted or overwritten, and you can undo this from the list of actions."
@@ -1644,6 +1924,38 @@ msgstr "{what} (fet; atenció: el contingut {warnings})"
 msgid "{what} (error: {message})"
 msgstr "{what} (error: {message})"
 
+#: src/gloxi/usage_share.py
+msgid "All right. Nothing is sent. /stats changes this."
+msgstr "D'acord. No s'envia res. Pots canviar-ho amb /stats."
+
+#: src/gloxi/usage_share.py
+msgid "I could not save your answer, so nothing is sent."
+msgstr "No he pogut guardar la resposta, així que no s'envia res."
+
+#: src/gloxi/usage_share.py
+msgid "No, keep it on this computer"
+msgstr "No, deixa-ho en este ordinador"
+
+#: src/gloxi/usage_share.py
+msgid "Please answer with 1 or 2."
+msgstr "Respon amb 1 o 2."
+
+#: src/gloxi/usage_share.py
+msgid "Thank you. I will send it once a day. /stats turns it off."
+msgstr "Gràcies. Ho enviaré una vegada al dia. /stats ho desactiva."
+
+#: src/gloxi/usage_share.py
+msgid "The latest lines look like this:"
+msgstr "Les últimes línies són així:"
+
+#: src/gloxi/usage_share.py
+msgid "This is a test build of Gloxi. To find what is slow or broken, it can send the Vilna team once a day one line for each message: the time, the language, how many seconds the answer took, which functions ran and any error. Never what you wrote or what I answered, and no name. You can change this with /stats."
+msgstr "Esta és una versió de prova de Gloxi. Per a trobar què va lent o falla, pot enviar a l'equip de Vilna una vegada al dia una línia per cada missatge: l'hora, la llengua, quants segons ha tardat la resposta, quines funcions s'han executat i si hi ha hagut algun error. Mai el que has escrit ni el que he respost, i sense el teu nom. Pots canviar-ho amb /stats."
+
+#: src/gloxi/usage_share.py
+msgid "Yes, send once a day"
+msgstr "Sí, envia-ho una vegada al dia"
+
 #: src/gloxi/voice/cli.py
 msgid "Listening… speak now."
 msgstr "Escoltant… parla ara."
@@ -1651,10 +1963,6 @@ msgstr "Escoltant… parla ara."
 #: src/gloxi/voice/cli.py src/gloxi/voice/session.py
 msgid "Not downloaded. Gloxi will ask when you use voice again."
 msgstr "No s'ha descarregat. Gloxi t'ho preguntarà quan tornes a utilitzar la veu."
-
-#: src/gloxi/voice/cli.py src/gloxi/voice/session.py
-msgid "The download was cancelled."
-msgstr "S'ha cancel·lat la descàrrega."
 
 #: src/gloxi/voice/cli.py src/gloxi/voice/session.py
 #, python-brace-format
@@ -1962,3 +2270,18 @@ msgstr "{name}: connectada"
 #, python-brace-format
 msgid "{name}: not connected"
 msgstr "{name}: no connectada"
+
+#: src/gloxi/where.py
+#, python-brace-format
+msgid "Cloud: {host}, masked"
+msgstr "Núvol: {host}, emmascarat"
+
+#: src/gloxi/where.py
+#, python-brace-format
+msgid "Cloud: {host}, not masked"
+msgstr "Núvol: {host}, sense emmascarar"
+
+#: src/gloxi/where.py
+#, python-brace-format
+msgid "Local model on {host}"
+msgstr "Model local a {host}"

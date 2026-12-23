@@ -614,7 +614,8 @@ class WizardWindow(Adw.ApplicationWindow):
         # network could be reached from the keyboard.
         wifi_leader = radio_group()
         state: dict[str, Any] = {"rows": [], "checks": [], "chosen": None}
-        if plan_net.get("mode") == "wired" and wired is not None:
+        if wired is not None and plan_net.get("mode") in (None, "wired"):
+            # A cable that is in already is the way, as in the talk with Gloxi.
             wired.set_active(True)
         elif plan_net.get("mode") != "wifi":
             offline.set_active(True)

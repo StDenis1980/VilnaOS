@@ -82,6 +82,16 @@ def extension_version(folder: str) -> Callable[[], str]:
     return read
 
 
+def cargo_package_version(manifest: str) -> Callable[[], str]:
+    """The [package] version of a Cargo.toml."""
+
+    def read() -> str:
+        data = tomllib.loads((ROOT / manifest).read_text(encoding="utf-8"))
+        return str(data["package"]["version"])
+
+    return read
+
+
 def cargo_workspace_version(manifest: str) -> Callable[[], str]:
     """The [workspace.package] version of a Cargo.toml."""
 
@@ -121,6 +131,12 @@ TARBALLS: dict[str, Tarball] = {
         cargo_workspace_version("reports/Cargo.toml"),
         extra=(("LICENSE", "LICENSE"),),
         cargo="reports/Cargo.toml",
+    ),
+    "vilna-agent-bridge": Tarball(
+        "mcp/agent-bridge",
+        cargo_package_version("mcp/agent-bridge/Cargo.toml"),
+        extra=(("mcp/LICENSE", "LICENSE"),),
+        cargo="mcp/agent-bridge/Cargo.toml",
     ),
     "vilna-feedback": Tarball(
         "reports/feedback",
@@ -182,6 +198,21 @@ TARBALLS: dict[str, Tarball] = {
     "vilna-mcp-settings": Tarball(
         "mcp/settings", pyproject_version("mcp/settings"), extra=(("mcp/LICENSE", "LICENSE"),)
     ),
+    "vilna-mcp-weather": Tarball(
+        "mcp/weather", pyproject_version("mcp/weather"), extra=(("mcp/LICENSE", "LICENSE"),)
+    ),
+    "vilna-mcp-news": Tarball(
+        "mcp/news", pyproject_version("mcp/news"), extra=(("mcp/LICENSE", "LICENSE"),)
+    ),
+    "vilna-mcp-reminders": Tarball(
+        "mcp/reminders", pyproject_version("mcp/reminders"), extra=(("mcp/LICENSE", "LICENSE"),)
+    ),
+    "vilna-mcp-speedtest": Tarball(
+        "mcp/speedtest", pyproject_version("mcp/speedtest"), extra=(("mcp/LICENSE", "LICENSE"),)
+    ),
+    "vilna-mcp-hardware": Tarball(
+        "mcp/hardware", pyproject_version("mcp/hardware"), extra=(("mcp/LICENSE", "LICENSE"),)
+    ),
     "vilna-mcp-calendar": Tarball(
         "mcp/calendar", pyproject_version("mcp/calendar"), extra=(("mcp/LICENSE", "LICENSE"),)
     ),
@@ -220,9 +251,11 @@ TARBALLS: dict[str, Tarball] = {
             ("docs/design/logo/Vilna_logo_dark-bg.svg", "Vilna_logo_dark-bg.svg"),
             # Dmytro Sizmin's graphics (CC-BY-SA-4.0, LICENSING.md)
             ("LICENSES/CC-BY-SA-4.0.txt", "LICENSE.CC-BY-SA-4.0"),
-            ("docs/design/blavet/svg/blavet-mark-dark-bg.svg", "release/mark.svg"),
         ),
-        extra_folders=(("docs/design/plymouth/logo@2x", "frames"),),
+        extra_folders=(
+            ("docs/design/plymouth/logo@2x", "frames"),
+            ("docs/design/plymouth/blavet", "blavet"),
+        ),
     ),
 }
 

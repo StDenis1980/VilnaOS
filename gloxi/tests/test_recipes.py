@@ -391,6 +391,8 @@ def test_a_copy_request_starts_the_copy_recipe_when_copy_is_listed():
         "Install the update",
         "Підготуй відповідь Марті",
         "Add a meeting with Ivan on Monday",
+        "а тепер поверни як було",
+        "now put it back as it was",
     ],
 )
 def test_other_everyday_requests_are_left_to_the_model(text):

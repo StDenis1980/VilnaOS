@@ -6,7 +6,7 @@
 #
 
 Name:           vilna-branding
-Version:        0.30
+Version:        0.34
 Release:        0
 Summary:        Vilna branding packages
 License:        GPL-3.0-or-later
@@ -38,6 +38,8 @@ Source23:       50-vilna-coredump.conf
 Source24:       vilna-gdm-fingerprint-overlay
 Source25:       50-vilna-fingerprint.conf
 Source26:       vilna-link-dns-fallback
+Source27:       50-vilna-stop-timeout.conf
+Source28:       firewalld-public.xml
 BuildRequires:  systemd-rpm-macros
 # They own /usr/etc/sudoers.d (0750) and /usr/share/polkit-1/rules.d (0555).
 # The files below go there, but the directories stay theirs: a %%dir of our
@@ -74,14 +76,15 @@ Requires:       transactional-update
 Requires:       /usr/bin/chattr
 Requires:       jq
 # The login-screen fingerprint overlay (vilna-gdm-fingerprint-overlay).
-Requires:       /usr/bin/gresource
+Requires:       glib2-tools
 Requires:       /usr/bin/python3
 
 %description -n gnome-branding-Vilna
 GNOME defaults for Vilna: light style, the Сонце wallpaper, the Vilna
 GNOME Shell extension (also on the login screen), the Vilna logo on the
 login screen, Gloxi in the dash, administrator rights for wheel (sudo and
-polkit), reboot notifications from transactional-update, logind
+polkit), Alt+Shift for the keyboard layout, a short wait for programs
+at shutdown, reboot notifications from transactional-update, logind
 settings, GNOME Initial Setup pages (and a quick stop of its session
 on poweroff) and a daily distrobox upgrade.
 The first-boot Flatpak install is vilna-flatpak-defaults.
@@ -119,7 +122,8 @@ NetworkManager defaults for Vilna: a connectivity check, so that GNOME
 notices captive portals and opens their login page, and DNS through
 systemd-resolved, encrypted (DNS-over-TLS) to Quad9. A dispatcher script puts
 those resolvers on Wi-Fi and cable links too, so that a router with dead DNS
-does not leave a question mark on the network icon.
+does not leave a question mark on the network icon. The firewall's default
+zone lets mDNS in, for printers and scanners found by Avahi.
 
 %prep
 
@@ -144,6 +148,8 @@ install -D -m 0644 %{SOURCE14} %{buildroot}%{_prefix}/lib/systemd/resolved.conf.
 install -D -m 0644 %{SOURCE15} %{buildroot}%{_prefix}/lib/NetworkManager/conf.d/dns-vilna.conf
 install -D -m 0755 %{SOURCE26} %{buildroot}%{_prefix}/lib/NetworkManager/dispatcher.d/50-vilna-link-dns-fallback
 install -D -m 0644 %{SOURCE16} %{buildroot}%{_tmpfilesdir}/vilna-dns.conf
+# An admin zone replaces the zone of the same name in /usr/lib/firewalld.
+install -D -m 0644 %{SOURCE28} %{buildroot}%{_sysconfdir}/firewalld/zones/public.xml
 install -D -m 0755 %{SOURCE17} %{buildroot}%{_prefix}/lib/snapper/plugins/20-vilna-loader-preferred.snapper
 install -D -m 0755 %{SOURCE18} %{buildroot}%{_libexecdir}/vilna/health-last-working
 install -D -m 0644 %{SOURCE19} %{buildroot}%{_unitdir}/health-checker.service.d/50-vilna-last-working.conf
@@ -154,7 +160,14 @@ install -D -m 0644 %{SOURCE23} %{buildroot}%{_prefix}/lib/systemd/coredump.conf.
 install -D -m 0755 %{SOURCE24} %{buildroot}%{_libexecdir}/vilna/gdm-fingerprint-overlay
 install -D -m 0644 %{SOURCE25} %{buildroot}%{_userunitdir}/org.gnome.Shell@gdm.service.d/50-vilna-fingerprint.conf
 
+install -D -m 0644 %{SOURCE27} %{buildroot}%{_prefix}/lib/systemd/system.conf.d/50-vilna-stop-timeout.conf
+install -D -m 0644 %{SOURCE27} %{buildroot}%{_prefix}/lib/systemd/user.conf.d/50-vilna-stop-timeout.conf
+
 %files -n gnome-branding-Vilna
+%dir %{_prefix}/lib/systemd/system.conf.d
+%{_prefix}/lib/systemd/system.conf.d/50-vilna-stop-timeout.conf
+%dir %{_prefix}/lib/systemd/user.conf.d
+%{_prefix}/lib/systemd/user.conf.d/50-vilna-stop-timeout.conf
 %dir %{_datadir}/glib-2.0
 %dir %{_datadir}/glib-2.0/schemas
 %{_datadir}/glib-2.0/schemas/30_Vilna.gschema.override
@@ -207,6 +220,9 @@ install -D -m 0644 %{SOURCE25} %{buildroot}%{_userunitdir}/org.gnome.Shell@gdm.s
 %dir %{_prefix}/lib/systemd/resolved.conf.d
 %{_prefix}/lib/systemd/resolved.conf.d/50-vilna-dns.conf
 %{_tmpfilesdir}/vilna-dns.conf
+%attr(0750,root,root) %dir %{_sysconfdir}/firewalld
+%attr(0750,root,root) %dir %{_sysconfdir}/firewalld/zones
+%config(noreplace) %{_sysconfdir}/firewalld/zones/public.xml
 
 %post -n NetworkManager-branding-Vilna
 %tmpfiles_create %{_tmpfilesdir}/vilna-dns.conf

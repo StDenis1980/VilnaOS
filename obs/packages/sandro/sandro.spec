@@ -47,11 +47,18 @@ Recommends:     vilna-mcp-files
 Recommends:     vilna-mcp-backup
 Recommends:     vilna-mcp-cloudfolders
 Recommends:     vilna-mcp-settings
+Recommends:     vilna-mcp-hardware
+Recommends:     vilna-mcp-speedtest
+Recommends:     vilna-mcp-reminders
+Recommends:     vilna-mcp-news
+Recommends:     vilna-mcp-weather
 Recommends:     vilna-mcp-calendar
 Recommends:     vilna-mcp-mail
 # Desktop, app permissions of the portals and other apps' windows (ADR 0031).
 Recommends:     vilna-mcp-desktop
 Recommends:     vilna-mcp-apps
+# The door for outside AI agents (ADR 0038); off until the person turns it on.
+Recommends:     vilna-agent-bridge
 # Mitos snapshots of people's homes and the system's saved states (ADR 0026).
 Recommends:     snapper
 Recommends:     transactional-update
@@ -158,6 +165,11 @@ install -Dm0644 systemd/vilna-mcp-files@.service %{buildroot}%{_unitdir}/vilna-m
 install -Dm0644 systemd/vilna-mcp-backup@.service %{buildroot}%{_unitdir}/vilna-mcp-backup@.service
 install -Dm0644 systemd/vilna-mcp-cloudfolders@.service %{buildroot}%{_unitdir}/vilna-mcp-cloudfolders@.service
 install -Dm0644 systemd/vilna-mcp-settings@.service %{buildroot}%{_unitdir}/vilna-mcp-settings@.service
+install -Dm0644 systemd/vilna-mcp-hardware@.service %{buildroot}%{_unitdir}/vilna-mcp-hardware@.service
+install -Dm0644 systemd/vilna-mcp-speedtest@.service %{buildroot}%{_unitdir}/vilna-mcp-speedtest@.service
+install -Dm0644 systemd/vilna-mcp-reminders@.service %{buildroot}%{_unitdir}/vilna-mcp-reminders@.service
+install -Dm0644 systemd/vilna-mcp-news@.service %{buildroot}%{_unitdir}/vilna-mcp-news@.service
+install -Dm0644 systemd/vilna-mcp-weather@.service %{buildroot}%{_unitdir}/vilna-mcp-weather@.service
 install -Dm0644 systemd/vilna-mcp-calendar@.service %{buildroot}%{_unitdir}/vilna-mcp-calendar@.service
 install -Dm0644 systemd/vilna-mcp-mail@.service %{buildroot}%{_unitdir}/vilna-mcp-mail@.service
 # Tools behind a D-Bus filter (ADR 0031): each with its vilna-dbus-proxy-<name>@.
@@ -187,6 +199,10 @@ install -Dm0644 systemd/sandro.sysusers %{buildroot}%{_sysusersdir}/sandro.conf
 install -Dm0644 selinux/sandro.cil %{buildroot}%{_datadir}/selinux/packages/sandro/sandro.cil
 install -Dm0644 systemd/system.toml %{buildroot}%{_sysconfdir}/sandro/system.toml
 install -Dm0644 systemd/sandro-agent.service %{buildroot}%{_userunitdir}/sandro-agent.service
+# On in every graphical session, whatever the order in which packages and presets
+# were installed (a unit that was "disabled; preset: enabled" gave no windows).
+mkdir -p %{buildroot}%{_userunitdir}/graphical-session.target.wants
+ln -s ../sandro-agent.service %{buildroot}%{_userunitdir}/graphical-session.target.wants/sandro-agent.service
 # The «Дозволи» window (sandro-permissions) in the app grid.
 install -Dm0644 data/io.github.stdenis1980.VilnaPermissions.desktop %{buildroot}%{_datadir}/applications/io.github.stdenis1980.VilnaPermissions.desktop
 install -Dm0644 data/vilna-permissions.svg %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/vilna-permissions.svg
@@ -200,6 +216,12 @@ for manifest in catalogue/*.toml; do
   rs/target/release/sandrod ext-unit "$manifest" > %{buildroot}%{_unitdir}/"$program"@.service
 done
 %pyproject_install
+# The session agent runs isolated: python -I ignores PYTHON* and the user site (sandrod refuses
+# a command line without -I, system.rs cmdline_is_agent). The shebang, not the
+# unit, so the file itself is the entry point of Sandro's SELinux domain.
+sed -i '1s|^#!.*|#!%{_bindir}/python3 -I|' %{buildroot}%{_bindir}/sandro-agent
+# The build fails, not the person's session, if the line did not take.
+head -n 1 %{buildroot}%{_bindir}/sandro-agent | grep -qx '#!%{_bindir}/python3 -I'
 %python_expand %fdupes %{buildroot}%{$python_sitelib}
 
 %check
@@ -224,6 +246,34 @@ cargo test --manifest-path rs/Cargo.toml --release --offline --locked
 # (OBS sandro build 66.1); `semodule -l | grep sandro` shows whether it loaded.
 %{_sbindir}/semodule -X 200 -i %{_datadir}/selinux/packages/sandro/sandro.cil || \
   echo "sandro-selinux: semodule could not load the module sandro" >&2
+
+%posttrans selinux
+# The module labels /usr/bin/sandro-agent (sandro_agent_exec_t). After the whole
+# transaction, so the file is there whatever the order of sandro-agent and this
+# package. In a transactional-update snapshot SELinux is not active and
+# restorecon does nothing (KLX 21.12.2026: the file stayed bin_t, the agent was
+# refused), so the label is also written to the file directly when restorecon
+# did not set it; that is what the file context in the module says. Not fatal.
+if [ -x %{_sbindir}/restorecon ]; then
+  %{_sbindir}/restorecon %{_bindir}/sandro-agent 2>/dev/null || :
+fi
+# Only when the module is loaded: otherwise the label would name a type that
+# the policy does not know.
+if %{_sbindir}/semodule -l 2>/dev/null | grep -qx sandro; then
+python3 - <<'PY' || :
+import os
+path, label = "/usr/bin/sandro-agent", b"system_u:object_r:sandro_agent_exec_t:s0\0"
+try:
+    try:
+        now = os.getxattr(path, "security.selinux").split(b":")[2:3]
+    except OSError:
+        now = []
+    if now != [b"sandro_agent_exec_t"]:
+        os.setxattr(path, "security.selinux", label)
+except OSError:
+    pass
+PY
+fi
 
 %postun selinux
 if [ $1 -eq 0 ]; then
@@ -252,6 +302,11 @@ fi
 %{_unitdir}/vilna-mcp-backup@.service
 %{_unitdir}/vilna-mcp-cloudfolders@.service
 %{_unitdir}/vilna-mcp-settings@.service
+%{_unitdir}/vilna-mcp-hardware@.service
+%{_unitdir}/vilna-mcp-speedtest@.service
+%{_unitdir}/vilna-mcp-reminders@.service
+%{_unitdir}/vilna-mcp-news@.service
+%{_unitdir}/vilna-mcp-weather@.service
 %{_unitdir}/vilna-mcp-calendar@.service
 %{_unitdir}/vilna-mcp-mail@.service
 %{_unitdir}/vilna-mcp-desktop@.service
@@ -294,6 +349,8 @@ fi
 %{_bindir}/sandro-dialog
 %{_bindir}/sandro-permissions
 %{_userunitdir}/sandro-agent.service
+%dir %{_userunitdir}/graphical-session.target.wants
+%{_userunitdir}/graphical-session.target.wants/sandro-agent.service
 %{_datadir}/applications/io.github.stdenis1980.VilnaPermissions.desktop
 %{_datadir}/icons/hicolor/scalable/apps/vilna-permissions.svg
 %{_datadir}/icons/hicolor/symbolic/apps/vilna-permissions-symbolic.svg

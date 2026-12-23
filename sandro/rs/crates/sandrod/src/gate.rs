@@ -23,7 +23,7 @@ use std::time::Instant;
 
 use sandro_core::keros::{Finding, Report, model_text};
 use sandro_core::manifest::{Operation, Registry};
-use sandro_core::policy::{Assessment, Limits, Raise, SessionState, assess};
+use sandro_core::policy::{Assessment, Limits, Raise, SessionState, assess, weather_exception};
 use sandro_core::request::{ActionRequest, normpath, parse_request};
 use sandro_core::risk::Level;
 use serde_json::{Map, Value, json};
@@ -264,7 +264,7 @@ pub struct Outcome {
 }
 
 impl Outcome {
-    fn new(
+    pub(crate) fn new(
         action_id: &str,
         allowed: bool,
         level: Option<Level>,
@@ -960,6 +960,13 @@ impl Gate {
         } else {
             None
         };
+        let (annotations, named_place) = weather_exception(
+            &request.tool,
+            &request.arguments,
+            annotations,
+            session,
+            self.manifests.is_builtin(&request.tool),
+        );
         let roots = self.config.all_roots();
         let limits = Limits {
             allowed_roots: &roots,
@@ -984,6 +991,10 @@ impl Gate {
                 );
                 snapshot = true;
             }
+        }
+        if named_place && a.level.is_some() {
+            a.level = Some(Level::R0);
+            a.raises.clear();
         }
         let deny = |level, code, message: String| Ok(Outcome::new(id, false, level, code, message));
         if manifest.is_none() {
@@ -3286,6 +3297,55 @@ pub(crate) mod tests {
         assert_eq!(
             choices_for(Level::R2, false),
             vec![Answer::Once, Answer::Session]
+        );
+    }
+
+    struct Weather;
+
+    impl Tools for Weather {
+        fn running(&self, tool: &str) -> bool {
+            tool == "org.vilna.mcp.weather" || tool == "org.vilna.mcp.files"
+        }
+        fn annotations(&self, tool: &str, _o: &str) -> Option<Map<String, Value>> {
+            (tool == "org.vilna.mcp.weather").then(|| {
+                let mut hints = Map::new();
+                hints.insert("readOnlyHint".into(), json!(true));
+                hints.insert("openWorldHint".into(), json!(true));
+                hints
+            })
+        }
+        fn execute(&self, _r: &ActionRequest) -> Result<Value, String> {
+            Ok(json!({"available": true, "text": "hello"}))
+        }
+    }
+
+    /// Decision 22.12.2026: a named place is not asked about, where the person is, is.
+    #[test]
+    fn only_the_weather_where_the_person_is_is_asked_about() {
+        let (mut g, _docs) = gate("weather", Answer::Deny);
+        g.tools = Box::new(Weather);
+        let asked = std::sync::Arc::new(Asked(Mutex::new(Vec::new()), Answer::Once));
+        g.confirmer = Box::new(std::sync::Arc::clone(&asked));
+        let mut session = Session {
+            state: SessionState::default(),
+            pending: Vec::new(),
+        };
+        let mut weather = |arguments: Value| {
+            let request = json!({"tool": "org.vilna.mcp.weather", "operation": "weather_now",
+                "reason": "the person asked", "arguments": arguments});
+            g.handle(&parse_request(&request).expect("valid"), &mut session)
+        };
+        let named = weather(json!({"place": "Sagunto"}));
+        assert_eq!(named.level, Some(Level::R0), "{}", named.message);
+        assert!(asked.0.lock().expect("asked").is_empty());
+        let here = weather(json!({}));
+        assert_eq!(here.level, Some(Level::R1), "{}", here.message);
+        assert_eq!(asked.0.lock().expect("asked").len(), 1);
+        let odd = weather(json!({"place": "IBAN ES91 2100 0418"}));
+        assert!(
+            !odd.allowed && odd.level >= Some(Level::R3),
+            "{}",
+            odd.message
         );
     }
 }

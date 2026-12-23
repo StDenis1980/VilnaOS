@@ -13,7 +13,7 @@
 | Хмарні теки: порожні сторінки вікна (сітка 64) | `vilna-cloud-folders-empty`, `vilna-cloud-folders-first-sync` | `symbolic/status` |
 | «Крамниця»: торбинка й знаки 11 розділів (4.12.2026, ADR 0037 етап 4б) | `org.gnome.Software`; `vilna-store-work`, `-ai`, `-development`, `-internet`, `-creativity`, `-music`, `-games`, `-learning`, `-privacy`, `-system`, `-other` — портфель, іскри, дужки, хмаринка розмови, олівець, нота, пульт, книжка, замок, шестерня, три крапки | `symbolic/apps`, `symbolic/categories` |
 
-Стиль тек: задня стінка нічна синя `#1F345C`, аркуш кремовий `#F2E8D5`, передня стінка — градієнт синього `#5B8CFF → #2D6BFF`, по верхньому краю золота смуга `#F5C24A → #F0963A`, емблема кремова. Symbolic-значки мають 16×16 і один колір, як в Adwaita: GNOME сам перефарбовує їх під світлу й темну тему. Рівні ризику: R0 — порожній щит, R1–R3 — одна, дві, три крапки, R4 — повний щит. Емблеми хмарних тек (4.12.2026) відрізняються формою, не кольором: повна хмара з галочкою, контур зі стрілкою вниз, порожній контур, стрілки вгору й униз, знак оклику. «Хмарні теки» ставлять їх на теки через `gio set … metadata::emblems vilna-cloud-…`, а `vilna-windisk` — на теку диска Windows, де є файли лише в хмарі.
+Стиль тек: задня стінка нічна синя `#1F345C`, аркуш кремовий `#F2E8D5`, передня стінка — градієнт синього `#5B8CFF → #2D6BFF`, по верхньому краю золота смуга `#F5C24A → #F0963A`, емблема кремова. Symbolic-значки мають 16×16 і один колір, як в Adwaita: GNOME сам перефарбовує їх під світлу й темну тему. Рівні ризику (13.12.2026): чотири ромби знака Sandro, рівно стільки з них суцільні, скільки номер рівня (R0 — усі контурні, R4 — усі суцільні). Емблеми хмарних тек (4.12.2026) відрізняються формою, не кольором: повна хмара з галочкою, контур зі стрілкою вниз, порожній контур, стрілки вгору й униз, знак оклику. «Хмарні теки» ставлять їх на теки через `gio set … metadata::emblems vilna-cloud-…`, а `vilna-windisk` — на теку диска Windows, де є файли лише в хмарі.
 
 ## Vilna Classic
 
@@ -29,7 +29,7 @@ Vilna Classic малює й значки програм у тому самому
 
 | Програми | Значки |
 |---|---|
-| GNOME | `org.gnome.Nautilus`, `org.gnome.Settings`, `org.gnome.Software`, `org.gnome.Ptyxis`, `org.gnome.TextEditor`, `org.gnome.Loupe`, `org.gnome.Calculator`, `org.gnome.clocks`, `org.gnome.Weather`, `org.gnome.SystemMonitor`, `org.gnome.DiskUtility` |
+| GNOME | `org.gnome.Nautilus`, `org.gnome.Settings`, `org.gnome.Software`, `org.gnome.Ptyxis`, `org.gnome.TextEditor`, `org.gnome.Loupe`, `org.gnome.Calculator`, `org.gnome.clocks`, `org.gnome.Weather`, `org.gnome.SystemMonitor`, `org.gnome.DiskUtility`, `org.gnome.Shell.Extensions` (три сині плитки й золота з плюсом), `application-x-executable` і `application-default-icon` (запасний значок: порожнє вікно з кнопками заголовка справа, коли в програми немає свого) |
 | Vilna | `vilna-backup` (Копії), `vilna-installer` (Встановлення), `vilna-permissions` (Дозволи), `vilna-cloud-folders` (Хмарні теки) |
 
 Сову Gloxi не перемальовуємо: вона вже предмет і знак Gloxi. Логотипів інших компаній (Firefox, KeePassXC, Proton VPN, Mullvad, NetBird, програми з магазину) не малюємо: це торгові марки, тож вони лишаються як є. Tinta Office (рішення Denys 1.12.2026, `src/classic_tinta.py`): програми — велика глянцева крапля чорнила кольору програми зі знаком усередині (`io.github.stdenis1980.tintatexto`, `tintacalculo`, `tintapresenta`, `tintapdf`, `ibercorreo`), а файли — кремовий аркуш зі знаком і чорнильною плямою (`x-office-document`, `x-office-spreadsheet`, `x-office-presentation`, `application-pdf`, `message-rfc822`, тека `scalable/mimetypes`). Код Tinta не змінюємо, тож поза Вільною вона має свої плитки. Плоска тема Vilna значків програм не має, вони там з Adwaita.
@@ -47,7 +47,7 @@ Vilna Classic малює й значки програм у тому самому
 
 Контрастні значки — ті самі предмети, що в Classic (теки з тими самими емблемами, кошик, диски, програми GNOME і Vilna, краплі й аркуші Tinta), але одного кольору, без градієнтів і тіней, лініями 14 px на сітці 256 px, тож їх видно й на 16–24 px. Де одна фігура лежить на іншій, передня вирізає задню (маска), бо одним кольором накладання не намалюєш. Коли в «Доступності» ввімкнено «Високий контраст», розширення само бере контрастну пару.
 
-**Grok Bot.** Логотип xAI ми не перемальовуємо і не кладемо в тему. На комп'ютері людини, коли Flatpak встановлює Grok Bot, [`thirdparty/grok-bot/theme_icons.py`](../../../../thirdparty/grok-bot/theme_icons.py) бере значок з пакета xAI, прибирає чорний квадрат і робить привида чорним для світлих тем і білим для темних (рішення Denys 2.12.2026). Копії лягають у `scalable/apps` цих тем серед файлів, які експортує Flatpak. Інші чужі значки лишаються як є.
+**Grok Bot.** Логотип xAI ми не перемальовуємо і не кладемо в тему. На комп'ютері людини, коли Flatpak встановлює Grok Bot, [`thirdparty/grok-bot/theme_icons.py`](../../../../thirdparty/grok-bot/theme_icons.py) бере значок з пакета xAI, зменшує привида й ставить його на закруглену плитку з відступами, як у значків Claude і Cursor: чорну з білим привидом у світлих темах, майже чорну з обідком у Classic-Dark, білу з чорним привидом у Contrast-Dark (рішення Denys 14.12.2026). Копії лягають у `scalable/apps` цих тем серед файлів, які експортує Flatpak. Інші чужі значки лишаються як є.
 
 ## Як змінити
 

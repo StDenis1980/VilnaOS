@@ -25,6 +25,20 @@ const SANDRO = 'io.github.stdenis1980.Gloxi.SandroDialog';
 const OTHER = 'org.example.Other';
 
 const lines = [];
+// GNOME 51 removed Clutter.get_default_backend(); the backend now comes from the stage's context.
+const defaultSeat = () => (Clutter.get_default_backend
+    ? Clutter.get_default_backend()
+    : global.stage.context.get_backend()).get_default_seat();
+
+// GNOME 51 gave grab-op-begin/end a third argument (the sprite); older Shells have two.
+function emitGrab(name, window, op) {
+    try {
+        global.display.emit(name, window, op);
+    } catch (_e) {
+        global.display.emit(name, window, op, null);
+    }
+}
+
 const sleep = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
     resolve();
     return GLib.SOURCE_REMOVE;
@@ -33,6 +47,8 @@ const sleep = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAUL
 function check(name, got, want) {
     const ok = JSON.stringify(got) === JSON.stringify(want);
     lines.push(`${ok ? 'PASS' : 'FAIL'} ${name}: got ${JSON.stringify(got)}${ok ? '' : `, want ${JSON.stringify(want)}`}`);
+    // Also to the Shell's log, so that a run that hangs shows how far it got.
+    console.log(`vilna-test: ${lines.at(-1)}`);
 }
 
 function flush() {
@@ -265,11 +281,11 @@ async function windows() {
 
     // The other window: a drag lift, then each motion style.
     const otherActor = findWindow(OTHER).get_compositor_private();
-    global.display.emit('grab-op-begin', findWindow(OTHER), Meta.GrabOp.MOVING);
+    emitGrab('grab-op-begin', findWindow(OTHER), Meta.GrabOp.MOVING);
     check('motion: drag lifts the window', lastEase(OTHER), [150, Mode.EASE_OUT_QUAD]);
     await sleep(400);
     check('motion: lifted by 1%', otherActor.scale_x, 1.01);
-    global.display.emit('grab-op-end', findWindow(OTHER), Meta.GrabOp.MOVING);
+    emitGrab('grab-op-end', findWindow(OTHER), Meta.GrabOp.MOVING);
     await sleep(400);
     check('motion: set down after the drag', [otherActor.scale_x, otherActor.pivot_point.x], [1, 0]);
     // Rubber window: the far side lags while the window is dragged and
@@ -280,7 +296,7 @@ async function windows() {
         St.Settings.get().uninhibit_animations();
     const wobble = () => otherActor.get_effect('vilna-wobble');
     const other0 = findWindow(OTHER).get_frame_rect();
-    global.display.emit('grab-op-begin', findWindow(OTHER), Meta.GrabOp.MOVING);
+    emitGrab('grab-op-begin', findWindow(OTHER), Meta.GrabOp.MOVING);
     check('rubber: effect on while dragged', Boolean(wobble()), true);
     findWindow(OTHER).move_frame(true, other0.x + 160, other0.y + 40);
     await sleep(30);
@@ -292,19 +308,19 @@ async function windows() {
     check('rubber: repaint covers the bend',
         paintBox.get_width() >= otherActor.width * otherActor.scale_x + 2 * Math.abs(bend[0]) &&
         paintBox.get_height() >= otherActor.height * otherActor.scale_y + 2 * Math.abs(bend[1]), true);
-    global.display.emit('grab-op-end', findWindow(OTHER), Meta.GrabOp.MOVING);
+    emitGrab('grab-op-end', findWindow(OTHER), Meta.GrabOp.MOVING);
     check('rubber: effect gone once settled', await waitFor(() => !wobble(), 3000), true);
     findWindow(OTHER).move_frame(true, other0.x, other0.y);
     settings.set_boolean('window-wobble', false);
-    global.display.emit('grab-op-begin', findWindow(OTHER), Meta.GrabOp.MOVING);
+    emitGrab('grab-op-begin', findWindow(OTHER), Meta.GrabOp.MOVING);
     check('rubber: off by the setting', Boolean(wobble()), false);
-    global.display.emit('grab-op-end', findWindow(OTHER), Meta.GrabOp.MOVING);
+    emitGrab('grab-op-end', findWindow(OTHER), Meta.GrabOp.MOVING);
     settings.set_boolean('window-wobble', true);
     if (softwareOnly) {
         St.Settings.get().inhibit_animations();
-        global.display.emit('grab-op-begin', findWindow(OTHER), Meta.GrabOp.MOVING);
+        emitGrab('grab-op-begin', findWindow(OTHER), Meta.GrabOp.MOVING);
         check('rubber: none with animations off', Boolean(wobble()), false);
-        global.display.emit('grab-op-end', findWindow(OTHER), Meta.GrabOp.MOVING);
+        emitGrab('grab-op-end', findWindow(OTHER), Meta.GrabOp.MOVING);
     }
     await sleep(400);
 
@@ -372,7 +388,7 @@ async function shot(name) {
 
 // Stage B: the side panel the Shell draws in the strip, talking to gloxid.
 async function sidePanel(settings, [mx, mw, mh, top]) {
-    const seat = Clutter.get_default_backend().get_default_seat();
+    const seat = defaultSeat();
     const keyboard = seat.create_virtual_device(Clutter.InputDeviceType.KEYBOARD_DEVICE);
     const pointer = seat.create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
     const press = async (...keys) => {
@@ -552,8 +568,8 @@ async function sidePanel(settings, [mx, mw, mh, top]) {
         await waitFor(() => loose.get_frame_rect().x === 1300, 2000), true);
     settings.set_boolean('gloxi-panel-open', true);
     await sleep(800);
-    global.display.emit('grab-op-begin', loose, Meta.GrabOp.MOVING);
-    global.display.emit('grab-op-end', loose, Meta.GrabOp.MOVING);
+    emitGrab('grab-op-begin', loose, Meta.GrabOp.MOVING);
+    emitGrab('grab-op-end', loose, Meta.GrabOp.MOVING);
     const kept = loose.get_frame_rect().x;
     settings.set_boolean('gloxi-panel-open', false);
     await sleep(800);
@@ -575,6 +591,44 @@ async function sidePanel(settings, [mx, mw, mh, top]) {
         await waitFor(() => settings.get_boolean('gloxi-panel-open'), 3000), true);
     await sleep(300);
     check('side panel: a new panel says hello again', panelRequests.filter(r => r.method === 'hello').length >= 2, true);
+    const reopened = dock.view;
+    // A click on the message field, with the typing cursor in a window:
+    // on the text itself, and on the field's padding beside it.
+    for (const [where, actor, edge] of [['text', reopened.entry, false], ['padding', reopened._field, true]]) {
+        reopened.entry.set_text('');
+        global.stage.set_key_focus(null);
+        findWindow(OTHER).activate(global.get_current_time());
+        await sleep(400);
+        const [fx, fy] = actor.get_transformed_position();
+        const [fw, fh] = actor.get_transformed_size();
+        const x = fx + (edge ? 3 : fw / 2), y = fy + fh / 2;
+        pointer.notify_absolute_motion(GLib.get_monotonic_time(), x, y);
+        await sleep(300);
+        const chain = [];
+        for (let a = global.stage.get_actor_at_pos(Clutter.PickMode.REACTIVE, x, y); a; a = a.get_parent())
+            chain.push(a.style_class || a.constructor?.name);
+        lines.push(`NOTE field ${where}: under the pointer ${chain.join(' < ')}`);
+        pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.PRESSED);
+        await sleep(100);
+        pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.RELEASED);
+        await sleep(600);
+        // A space: the same in every keyboard layout.
+        await press(Clutter.KEY_space);
+        const focus = global.stage.get_key_focus();
+        lines.push(`NOTE field ${where}: key focus ${focus?.constructor?.name} ${focus?.style_class ?? ''}, is the text ${focus === reopened.entry.clutter_text}, focus window ${global.display.focus_window?.get_wm_class() ?? null}`);
+        check(`side panel: a click on the field's ${where} takes the typing`,
+            [panelFocused(), reopened.entry.get_text()], [true, ' ']);
+    }
+    // The control: the same key after the panel focused the field itself.
+    reopened.entry.set_text('');
+    global.stage.set_key_focus(null);
+    findWindow(OTHER).activate(global.get_current_time());
+    await sleep(400);
+    reopened.focus();
+    await sleep(200);
+    await press(Clutter.KEY_space);
+    check('side panel: focused by the panel, the field takes the typing', reopened.entry.get_text(), ' ');
+    reopened.entry.set_text('');
 
     // A second monitor: the panel opens where the focused window is, and
     // only that monitor gives up the strip, also on the edge between them.
@@ -869,6 +923,8 @@ function fakeLoginDialog(users, {disabled = false} = {}) {
         _authPrompt: {hide: nothing},
         _loginOptionsButton: {clearItems: nothing, updateSensitivity: nothing},
         _sessionMenuButton: {updateSensitivity: nothing},
+        // GNOME 51 added a button for the authentication method.
+        _authMenuButton: new Proxy({}, {get: () => nothing}),
         _notListedButton: {show: nothing},
         _ensureUserListLoaded: nothing,
         _hideBannerView: nothing,
@@ -1163,7 +1219,7 @@ async function widgets() {
 
     // Panel modes (stage 3, lib/widgetPanel.js).
     {
-        const seat = Clutter.get_default_backend().get_default_seat();
+        const seat = defaultSeat();
         const keyboard = seat.create_virtual_device(Clutter.InputDeviceType.KEYBOARD_DEVICE);
         const pointer = seat.create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
         const moveTo = async (x, y) => {
@@ -1443,6 +1499,12 @@ async function run() {
         Main.overview.hide();
     await waitFor(() => !Main.overview.visible && !Main.overview.animationInProgress);
     await sleep(500);
+    // The virtual pointer starts in the top-left corner, which is the hot
+    // corner: on GNOME 51 it opens the overview, where the widget panel is
+    // hidden by design, and the tests that move the pointer then act on the
+    // overview. Hot corners are off for the whole run (this session's own
+    // settings, not the person's).
+    new Gio.Settings({schema_id: 'org.gnome.desktop.interface'}).set_boolean('enable-hot-corners', false);
     if (mode !== 'gdm') {
         const inputSources = new Gio.Settings({schema_id: 'org.gnome.desktop.input-sources'});
         inputSources.set_value('sources', new GLib.Variant('a(ss)', [['xkb', 'ua'], ['xkb', 'us'], ['xkb', 'pl']]));

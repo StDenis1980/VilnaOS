@@ -49,6 +49,8 @@ DONE: dict[tuple[str, str], str] = {
     (FILES, "list"): "Gloxi looked into a folder",
     (FILES, "search"): "Gloxi searched files",
     (FILES, "read"): "Gloxi read a file",
+    (FILES, "read_document"): "Gloxi read a file",
+    (FILES, "search_content"): "Gloxi searched files",
     (FILES, "create"): "Gloxi created a file",
     (FILES, "write"): "Gloxi changed a file",
     (FILES, "delete"): "Gloxi deleted a file",
@@ -81,7 +83,7 @@ DONE: dict[tuple[str, str], str] = {
 # The same as asked, not done: for a denied action.
 ASKED = "Gloxi asked to {what}"
 
-CATEGORIES = ("all", "files", "backup", "programs")
+CATEGORIES = ("all", "files", "backup", "programs", "agents")
 MONTHS = (
     "January",
     "February",
@@ -104,6 +106,7 @@ def category_title(category: str) -> str:
         "files": _("Files"),
         "backup": _("Backups"),
         "programs": _("Programs"),
+        "agents": _("Other agents"),
     }[category]
 
 
@@ -134,14 +137,18 @@ class Action:
     has_undo: bool = False
     undo_of: str | None = None  # this action undid that one
     undone_by: str | None = None  # a later action undid this one
+    agent: str = ""  # the name of an outside agent (ADR 0038); empty: Gloxi
 
     @property
     def category(self) -> str:
         return category_of(self.tool)
 
     def can_undo(self, now: datetime) -> bool:
+        # An outside agent only looks (R1); its journal has nothing to take back,
+        # and the person's undo would run in the wrong gate.
         return (
-            self.ok is True
+            not self.agent
+            and self.ok is True
             and self.has_undo
             and self.undone_by is None
             and now - self.when <= timedelta(days=UNDO_DAYS)
@@ -165,8 +172,10 @@ def short_path(path: str, home: Path | None = None) -> str:
     return "~/" + path[len(prefix) :] if path.startswith(prefix) else path
 
 
-def actions(records: Iterable[Mapping[str, Any] | None]) -> list[Action]:
+def actions(records: Iterable[Mapping[str, Any] | None], agent: str = "") -> list[Action]:
     """Requests with their decisions and results, newest first.
+
+    ``agent`` names the outside agent whose journal this is; empty for Gloxi's.
 
     Records Sandro did not write the expected way are skipped, not trusted:
     the window shows what it can read and never fails on a strange line.
@@ -195,6 +204,7 @@ def actions(records: Iterable[Mapping[str, Any] | None]) -> list[Action]:
                 resources=[short_path(readable_resource(u)) for u in uris],
                 resource_count=count if isinstance(count, int) else len(uris),
                 reason=reason,
+                agent=agent,
             )
             if op in UNDO_OPERATIONS and reason.startswith(UNDO_PREFIX):
                 a.undo_of = reason[len(UNDO_PREFIX) :].strip() or None
@@ -241,6 +251,16 @@ def _summary(registry: ManifestRegistry | None, tool: str, operation: str) -> st
 
 def title(action: Action, registry: ManifestRegistry | None = None) -> str:
     """«Gloxi змінив файл zvit.odt»: what happened, in plain language."""
+    if action.agent:
+        what = _summary(registry, action.tool, action.operation)
+        if action.decision == "denied":
+            text = _("{agent} asked to {what}").format(
+                agent=action.agent, what=what[:1].lower() + what[1:]
+            )
+        else:
+            text = _("{agent}: {what}").format(agent=action.agent, what=what)
+        name = object_name(action)
+        return f"{text}: {name}" if name else text
     done = DONE.get((action.tool, action.operation))
     if action.decision == "denied" or action.ok is False or done is None:
         what = _summary(registry, action.tool, action.operation)
@@ -293,10 +313,10 @@ def day_title(day: date, today: date) -> str:
 
 
 def by_day(items: Iterable[Action], category: str = "all") -> list[tuple[date, list[Action]]]:
-    """Newest day first; actions of one category, or all."""
+    """Newest day first; actions of one category, or all. «agents»: outside agents only."""
     out: dict[date, list[Action]] = {}
     for a in items:
-        if category == "all" or a.category == category:
+        if category == "all" or (a.agent != "" if category == "agents" else a.category == category):
             out.setdefault(a.when.astimezone().date(), []).append(a)
     return sorted(out.items(), reverse=True)
 
@@ -355,6 +375,62 @@ def permission_subtitle(p: Permission) -> str:
 
 
 # -- talking to Sandro ----------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Agent:
+    """One AI agent other than Gloxi that Sandro let in (ADR 0038)."""
+
+    id: str
+    name: str
+    kind: str  # "flatpak" or "native"
+    cloud: bool  # it sends what it reads to a cloud model
+
+
+@dataclass(frozen=True)
+class Agents:
+    available: bool = False  # only the system service has the door
+    enabled: bool = False
+    items: tuple[Agent, ...] = field(default_factory=tuple)
+
+
+def agents_from(answer: Any) -> Agents:
+    if not isinstance(answer, Mapping):
+        return Agents(available=True)
+    items = []
+    for a in answer.get("agents") or []:
+        if isinstance(a, Mapping) and isinstance(a.get("id"), str):
+            items.append(
+                Agent(
+                    id=a["id"],
+                    name=str(a.get("name") or a["id"]),
+                    kind=str(a.get("kind") or "native"),
+                    cloud=a.get("cloud") is not False,
+                )
+            )
+    return Agents(available=True, enabled=answer.get("enabled") is True, items=tuple(items))
+
+
+def agent_subtitle(a: Agent) -> str:
+    where = (
+        _("Sends what it reads to a cloud model")
+        if a.cloud
+        else _("Works with a model on this computer")
+    )
+    how = _("App from a store") if a.kind == "flatpak" else _("Program on this computer")
+    return f"{where} · {how} · " + _("can only look, never change")
+
+
+def agents_switch_message(code: Any) -> str:
+    if code == "done":
+        return _("Done.")
+    if code == "denied_user":
+        return _("Not changed: you said no.")
+    if code == "denied_error":
+        return _("Not changed: Sandro could not show you its window.")
+    if code == "denied_timeout":
+        return _("Not changed: there was no answer in time.")
+    return _("Not changed: {why}").format(why=code)
 
 
 class SandroUnreachable(Exception):
@@ -427,8 +503,27 @@ class SystemSandro:
         answer = self._call("sandro.revoke", {"grant_id": grant_id})
         return isinstance(answer, Mapping) and answer.get("revoked") is True
 
+    def agents(self) -> Agents:
+        return agents_from(self._call("sandro.agents"))
+
+    def set_agents_enabled(self, enabled: bool) -> str:
+        answer = self._call("sandro.agents.enable", {"enabled": enabled})
+        return str(answer.get("code")) if isinstance(answer, Mapping) else "error"
+
+    def revoke_agent(self, agent_id: str) -> bool:
+        answer = self._call("sandro.agents.revoke", {"id": agent_id})
+        return isinstance(answer, Mapping) and answer.get("revoked") is True
+
+    def set_agent_cloud(self, agent_id: str, cloud: bool) -> None:
+        self._call("sandro.agents.set", {"id": agent_id, "cloud": cloud})
+
     def records(self) -> list[Any]:
         answer = self._call("sandro.journal", {"limit": JOURNAL_LIMIT})
+        recs = answer.get("records") if isinstance(answer, Mapping) else None
+        return recs if isinstance(recs, list) else []
+
+    def agent_records(self, agent_id: str) -> list[Any]:
+        answer = self._call("sandro.agents.journal", {"id": agent_id, "limit": JOURNAL_LIMIT})
         recs = answer.get("records") if isinstance(answer, Mapping) else None
         return recs if isinstance(recs, list) else []
 
@@ -446,6 +541,9 @@ class LiteSandro:
         self.state_dir = state_dir or load_config().state_dir
         self.socket = socket
         self._socket_path = socket_path
+
+    def agents(self) -> Agents:
+        return Agents(available=False)
 
     def permissions(self) -> list[Permission]:
         from sandro.grants import GrantStore
@@ -490,6 +588,20 @@ def find_sandro(system_socket: Path = SYSTEM_SOCKET) -> SystemSandro | LiteSandr
             if role == "agent":
                 return SystemSandro(system_socket)
     return LiteSandro()
+
+
+def all_actions(sandro: Any, agents: Agents) -> list[Action]:
+    """Gloxi's actions and those of every paired outside agent, newest first.
+
+    One agent whose journal cannot be read leaves the rest on screen.
+    """
+    items = actions(sandro.records())
+    for agent in agents.items:
+        try:
+            items += actions(sandro.agent_records(agent.id), agent=agent.name)
+        except (SandroUnreachable, AttributeError):
+            continue
+    return sorted(items, key=lambda a: a.when, reverse=True)
 
 
 def undo_message(answer: Mapping[str, Any]) -> str:

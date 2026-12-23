@@ -891,3 +891,98 @@ msgstr "Gloxi atjungė VPN"
 
 msgid "Undo action {action_id}"
 msgstr "Atšaukti veiksmą {action_id}"
+
+# Other AI agents (ADR 0038)
+msgid "Agent revoked."
+msgstr "Agentas atšauktas."
+
+msgid "Agents"
+msgstr "Agentai"
+
+msgid "Agents you let in"
+msgstr "Agentai, kuriuos įleidote"
+
+msgid "An agent appears here after you let it in."
+msgstr "Agentas čia atsiras, kai jį įleisite."
+
+msgid "App from a store"
+msgstr "Programėlė iš parduotuvės"
+
+msgid "Done."
+msgstr "Atlikta."
+
+msgid "Let other AI agents ask Sandro"
+msgstr "Leisti kitiems DI agentams prašyti Sandro prieigos"
+
+msgid "No agents yet"
+msgstr "Agentų dar nėra"
+
+msgid "Not changed: you said no."
+msgstr "Nepakeista: atsisakėte."
+
+msgid "Not changed: {why}"
+msgstr "Nepakeista: {why}"
+
+msgid "Program on this computer"
+msgstr "Programa šiame kompiuteryje"
+
+msgid "Revoke this agent?"
+msgstr "Atšaukti šį agentą?"
+
+msgid "Sends what it reads to a cloud model"
+msgstr "Siunčia perskaitytą turinį debesies modeliui"
+
+msgid "Switch to a cloud model"
+msgstr "Perjungti į debesies modelį"
+
+msgid "Switch to a local model"
+msgstr "Perjungti į vietinį modelį"
+
+msgid "Works with a model on this computer"
+msgstr "Dirba su modeliu šiame kompiuteryje"
+
+msgid "can only look, never change"
+msgstr "gali tik žiūrėti, niekada keisti"
+
+msgid "{name} will have to ask you again before it can look at anything."
+msgstr "{name} turės vėl jūsų paklausti, prieš ką nors peržiūrėdamas."
+
+msgid "AI agents such as Claude Desktop or Cursor can ask Sandro to look at your files, settings and hardware. They can only look, never change, and Sandro asks you about each one the first time."
+msgstr "DI agentai, pavyzdžiui, Claude Desktop ar Cursor, gali prašyti Sandro pažiūrėti jūsų failus, nustatymus ir aparatinę įrangą. Jie gali tik žiūrėti, niekada keisti, o Sandro apie kiekvieną paklausia pirmą kartą."
+
+# Sandro's own questions
+msgid "Each program is asked about separately the first time and can only read."
+msgstr "Apie kiekvieną programą klausiame atskirai pirmą kartą, ir ji gali tik skaityti."
+
+msgid "Let AI agents other than Gloxi ask Sandro for access?"
+msgstr "Leisti kitiems DI agentams, išskyrus Gloxi, prašyti Sandro prieigos?"
+
+msgid "Not changed: Sandro could not show you its window."
+msgstr "Nepakeista: Sandro negalėjo parodyti savo lango."
+
+msgid "Not changed: there was no answer in time."
+msgstr "Nepakeista: atsakymo laiku nebuvo."
+
+msgid "Reason: "
+msgstr "Priežastis: "
+
+msgid "Sandro asks for your permission"
+msgstr "Sandro prašo jūsų leidimo"
+
+msgid "Let the program «{name}» read the state of this computer (agent access, observer)?"
+msgstr "Leisti programai «{name}» skaityti šio kompiuterio būseną (agento prieiga, stebėtojas)?"
+
+msgid "A program that is not Gloxi asks to use Sandro as an AI agent. It could only read, within the folders you allowed, and every call is written to its own journal."
+msgstr "Programa, kuri nėra Gloxi, prašo naudoti Sandro kaip DI agentą. Ji galėtų tik skaityti jūsų leistuose aplankuose, o kiekvienas jos kreipinys įrašomas į jos atskirą žurnalą."
+
+msgid "Program «{name}»: {what}"
+msgstr "Programa «{name}»: {what}"
+
+msgid "Other agents"
+msgstr "Kiti agentai"
+
+msgid "{agent} asked to {what}"
+msgstr "{agent} prašė {what}"
+
+msgid "{agent}: {what}"
+msgstr "{agent}: {what}"

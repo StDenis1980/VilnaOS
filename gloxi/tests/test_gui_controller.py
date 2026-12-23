@@ -330,6 +330,20 @@ def test_model_setup_downloads_after_yes_and_starts(tmp_path):
     assert setup.engine is None
 
 
+def test_a_cancelled_download_is_a_note_and_not_an_error(tmp_path):
+    from gloxi.engine import DownloadCancelled
+
+    setup, view = _setup(tmp_path, True, [])
+
+    def cancelled(*args, **kw):
+        raise DownloadCancelled("the download was cancelled")
+
+    setup.fetch = cancelled
+    setup.begin()
+    assert view.events[-1] == ("note", "The download was cancelled.")
+    assert not [e for e in view.events if e[0] == "error"]
+
+
 def test_model_is_warmed_as_soon_as_it_runs_and_not_when_declined(tmp_path):
     warmed = []
     setup, _view = _setup(tmp_path, True, [])
@@ -474,3 +488,78 @@ def test_the_speed_test_waits_until_the_model_is_idle(tmp_path, monkeypatch):
     monkeypatch.setattr(setup, "measure", lambda url: (_ for _ in ()).throw(ValueError("x")))
     setup.begin()
     assert busy == []  # it asked until the model was free, then ran the test
+
+
+class WarmingView(RecordingView):
+    def show_warming(self, on):
+        self.events.append(("warming", on))
+
+
+def _controller_with_warmup(seconds, monkeypatch):
+    import time
+
+    view = WarmingView()
+    conv = make_conversation(FakeLlamaServer("ok"))
+    monkeypatch.setattr(conv, "warm", lambda: time.sleep(seconds))
+    controller = ChatController(conv, view, runner=sync)
+    monkeypatch.setattr(ChatController, "WARMING_NOTICE_AFTER", 0.05)
+    return controller, view
+
+
+def test_a_long_warm_up_is_announced_and_the_notice_goes_away(monkeypatch):
+    controller, view = _controller_with_warmup(0.3, monkeypatch)
+    controller.warm()
+    assert [e for e in view.events if e[0] == "warming"] == [("warming", True), ("warming", False)]
+
+
+def test_a_quick_warm_up_shows_nothing(monkeypatch):
+    controller, view = _controller_with_warmup(0, monkeypatch)
+    controller.warm()
+    assert "warming" not in view.kinds()
+
+
+class PlaceView(RecordingView):
+    def mark_place(self, place):
+        self.events.append(("place", place))
+
+
+def test_each_answer_says_where_it_is_thought():
+    from gloxi import where
+
+    local, cloud = FakeLlamaServer(), FakeLlamaServer("хмара")
+    view = PlaceView()
+    conv = make_conversation(local, cloud=cloud, policy=RouterPolicy(cloud_allowed=True))
+    ChatController(conv, view, runner=lambda f: f()).submit("привіт")
+    assert ("place", "local") in view.events
+    view = PlaceView()
+    conv = make_conversation(local, cloud=cloud, policy=RouterPolicy(cloud_allowed=True))
+    ChatController(conv, view, runner=lambda f: f()).submit("/cloud поясни")
+    kind = "masked" if conv.router.masks_cloud else "cloud"
+    assert ("place", kind) in view.events
+    assert kind in where.PLACES
+    # the place comes right after the caption, before any word of the answer
+    names = [e[0] for e in view.events]
+    assert names.index("start") < names.index("place") < names.index("piece")
+
+
+def test_the_models_status_line_goes_to_a_view_that_shows_it_and_not_into_the_answer():
+    class StatusView(RecordingView):
+        def show_status(self, text):
+            self.events.append(("status", text))
+
+    view = StatusView()
+    conv = make_conversation(FakeLlamaServer())
+    ChatController(conv, view, runner=sync)
+    conv.on_status("Calculating…")
+    conv.on_status(None)
+    assert [e for e in view.events if e[0] == "status"] == [
+        ("status", "Calculating…"),
+        ("status", None),
+    ]
+    assert view.answer() == ""
+    # A view without the method is left alone.
+    plain = RecordingView()
+    other = make_conversation(FakeLlamaServer())
+    ChatController(other, plain, runner=sync)
+    other.on_status("Calculating…")
+    assert plain.events == []

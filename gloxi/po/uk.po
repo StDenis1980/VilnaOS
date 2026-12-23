@@ -317,6 +317,142 @@ msgstr ""
 msgid "{size} does not fit. Choose a larger amount."
 msgstr "{size} не вміщується. Виберіть більший обсяг."
 
+#: src/gloxi/bad_answer.py
+msgid "All right, nothing was saved or sent."
+msgstr "Гаразд, нічого не збережено й не надіслано."
+
+#: src/gloxi/bad_answer.py
+msgid "Anything to add, for example what the right answer is? (Enter to skip)"
+msgstr "Хочете щось додати, наприклад яка відповідь правильна? (Enter — пропустити)"
+
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py src/gloxi/gui/memory_dialog.py src/gloxi/gui/window.py
+msgid "Cancel"
+msgstr "Скасувати"
+
+#: src/gloxi/bad_answer.py
+msgid "Gloxi's answer:"
+msgstr "Відповідь Gloxi:"
+
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py
+#, python-brace-format
+msgid "Hidden before showing it here: {what}."
+msgstr "Перш ніж показати, приховано: {what}."
+
+#: src/gloxi/bad_answer.py
+msgid "I could not save the file, so nothing was kept."
+msgstr "Не вдалося зберегти файл, тож нічого не залишилося."
+
+#: src/gloxi/bad_answer.py
+#, python-brace-format
+msgid "I could not send it: {why}. Nothing was sent. You can try again or save it."
+msgstr "Не вдалося надіслати: {why}. Нічого не надіслано. Можна спробувати ще раз або зберегти."
+
+#: src/gloxi/bad_answer.py
+msgid "It answered in the wrong language"
+msgstr "Відповів не тією мовою"
+
+#: src/gloxi/bad_answer.py
+msgid "It did not do what I asked"
+msgstr "Не зробив того, що я просив"
+
+#: src/gloxi/bad_answer.py
+msgid "It made something up"
+msgstr "Вигадав те, чого немає"
+
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py
+msgid "Never mind"
+msgstr "Нічого, скасувати"
+
+#: src/gloxi/bad_answer.py
+msgid "Nothing has been sent and nothing is saved yet. If you save it, it stays in a file on this computer that you can read and delete; you decide whether to hand it to us. Please check that no personal data is left in it."
+msgstr "Нічого не надіслано й поки нічого не збережено. Якщо ви збережете запис, він лишиться у файлі на цьому комп’ютері: його можна прочитати й видалити, а передати його нам чи ні — вирішуєте ви. Перевірте, що в ньому не лишилося особистих даних."
+
+#: src/gloxi/bad_answer.py
+msgid "Nothing has been sent and nothing is saved yet. If you send it, it goes without your name or any way to reach you, and you can ask to have it deleted later. If you only save it, it stays in a file on this computer that you can read and delete. Please check that no personal data is left in it."
+msgstr "Ще нічого не надіслано й не збережено. Якщо надішлете, воно піде без вашого імені й без будь-якого способу зв’язатися з вами, а згодом можна попросити його видалити. Якщо лише збережете, воно лишиться у файлі на цьому комп’ютері, який можна прочитати й видалити. Перевірте, що в ньому не залишилось особистих даних."
+
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py
+msgid "Please answer 1 or 2."
+msgstr "Відповідайте, будь ласка, 1 або 2."
+
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py
+msgid "Please answer 1, 2 or 3."
+msgstr "Відповідайте, будь ласка, 1, 2 або 3."
+
+#: src/gloxi/bad_answer.py
+#, python-brace-format
+msgid "Please answer with a number from 1 to {n}."
+msgstr "Відповідайте числом від 1 до {n}."
+
+#: src/gloxi/bad_answer.py
+msgid "Save it on this computer"
+msgstr "Зберегти на цьому комп’ютері"
+
+#: src/gloxi/bad_answer.py
+#, python-brace-format
+msgid "Saved on this computer only: {path}. Nothing was sent. Thank you! If you want to share it, attach the file to an e-mail to {address}. It is your choice."
+msgstr "Збережено лише на цьому комп’ютері: {path}. Нічого не надіслано. Дякуємо! Якщо хочете поділитися, прикріпіть файл до листа на {address}. Це ваш вибір."
+
+#: src/gloxi/bad_answer.py
+msgid "Send it to the Vilna team"
+msgstr "Надіслати команді Вільна"
+
+#: src/gloxi/bad_answer.py
+msgid "Sent to the Vilna team, exactly as shown above, without your name or contact. Thank you!"
+msgstr "Надіслано команді Вільна саме так, як показано вище, без вашого імені й контактів. Дякуємо!"
+
+#: src/gloxi/bad_answer.py
+msgid "Something else"
+msgstr "Інше"
+
+#: src/gloxi/bad_answer.py
+msgid "Sorry about that. What was wrong with my last answer?"
+msgstr "Перепрошую. Що було не так з моєю останньою відповіддю?"
+
+#: src/gloxi/bad_answer.py
+msgid "The answer was wrong"
+msgstr "Відповідь була хибною"
+
+#: src/gloxi/bad_answer.py
+msgid "There is no answer of mine to report yet."
+msgstr "Моєї відповіді, про яку можна повідомити, ще немає."
+
+#: src/gloxi/bad_answer.py
+msgid "This exact text goes to the Vilna team if you send it:"
+msgstr "Саме цей текст піде команді Вільна, якщо ви його надішлете:"
+
+#: src/gloxi/bad_answer.py
+msgid "What was wrong:"
+msgstr "Що було не так:"
+
+#: src/gloxi/bad_answer.py
+msgid "Your note:"
+msgstr "Ваша примітка:"
+
+#: src/gloxi/bad_answer.py
+msgid "Your question:"
+msgstr "Ваше питання:"
+
+#: src/gloxi/bad_answer.py
+msgid "the service that sends reports does not answer"
+msgstr "служба, що надсилає звіти, не відповідає"
+
+#: src/gloxi/chat.py
+msgid "Calculating…"
+msgstr "Рахую…"
+
+#: src/gloxi/chat.py
+msgid "Counting the dates…"
+msgstr "Рахую дати…"
+
+#: src/gloxi/chat.py
+msgid "Looking at your files…"
+msgstr "Дивлюся ваші файли…"
+
+#: src/gloxi/chat.py
+msgid "Working on it…"
+msgstr "Працюю над цим…"
+
 #: src/gloxi/check.py
 msgid "Could not read the memory size; the local model may still work."
 msgstr "Не вдалося прочитати обсяг пам'яті; локальна модель усе одно може працювати."
@@ -426,8 +562,17 @@ msgstr ""
 
 #: src/gloxi/cli.py
 #, python-brace-format
+msgid "Key for {name} (shown only now; Gloxi keeps only its hash):"
+msgstr "Ключ для {name} (показую лише зараз; Gloxi зберігає тільки його хеш):"
+
+#: src/gloxi/cli.py
+#, python-brace-format
 msgid "No language model answers at {url}, and Gloxi cannot start one here: it will not be able to answer."
 msgstr "За адресою {url} жодна мовна модель не відповідає, а запустити її тут Gloxi не може: відповідати він не зможе."
+
+#: src/gloxi/cli.py
+msgid "No program has a key yet. Make one: gloxi apps add \"VS Code\""
+msgstr "Ще жодна програма не має ключа. Створіть його: gloxi apps add \"VS Code\""
 
 #: src/gloxi/cli.py
 msgid "Not downloaded. Gloxi will ask again next time."
@@ -510,8 +655,17 @@ msgid "for say: what to read aloud"
 msgstr "для say: що прочитати вголос"
 
 #: src/gloxi/cli.py
+#, python-brace-format
+msgid "gloxi apps {action}: name the program"
+msgstr "gloxi apps {action}: назвіть програму"
+
+#: src/gloxi/cli.py
 msgid "interactive chat (default)"
 msgstr "розмова (типово)"
+
+#: src/gloxi/cli.py
+msgid "keys of programs, such as code editors, that may use Gloxi"
+msgstr "ключі програм (наприклад, редакторів коду), яким дозволено користуватися Gloxi"
 
 #: src/gloxi/cli.py
 msgid "language code (uk, en, es, pl, de, fr, it, ro, cs, lt)"
@@ -534,12 +688,35 @@ msgid "start gloxid at login so it is ready (Vilna)"
 msgstr "запускати gloxid під час входу, щоб він був готовий (Vilna)"
 
 #: src/gloxi/cli.py
+msgid "the program, for example VS Code"
+msgstr "програма, наприклад VS Code"
+
+#: src/gloxi/cli.py
 msgid "where messages go (default: auto)"
 msgstr "куди йдуть повідомлення (типово: auto)"
 
 #: src/gloxi/cli.py
 msgid "will this computer run the local model well?"
 msgstr "чи добре цей комп'ютер запустить локальну модель?"
+
+#: src/gloxi/cli.py
+#, python-brace-format
+msgid "{name} can no longer use Gloxi."
+msgstr "{name} більше не може користуватися Gloxi."
+
+#: src/gloxi/cli.py
+#, python-brace-format
+msgid "{name} has no key."
+msgstr "{name} не має ключа."
+
+#: src/gloxi/config.py
+msgid "[apps] fim_url must be a server on this computer"
+msgstr "[apps] fim_url має бути сервером на цьому комп'ютері"
+
+#: src/gloxi/config.py
+#, python-brace-format
+msgid "[apps] port must be a number from 1024 to 65535, got {value}"
+msgstr "[apps] port має бути числом від 1024 до 65535, а не {value}"
 
 #: src/gloxi/config.py
 msgid "[cloud] needs a model name"
@@ -555,7 +732,7 @@ msgstr "не вдалося прочитати ключ локальної мо�
 msgid "cannot read the local model key {name}: {reason}"
 msgstr "не вдалося прочитати ключ локальної моделі {name}: {reason}"
 
-#: src/gloxi/config.py
+#: src/gloxi/config.py src/gloxi/config_edit.py
 #, python-brace-format
 msgid "cannot read {path}: {reason}"
 msgstr "не вдалося прочитати {path}: {reason}"
@@ -639,6 +816,16 @@ msgstr "адреса {name}: {problem}"
 msgid "{path}: [{name}] must be a table"
 msgstr "{path}: [{name}] має бути таблицею"
 
+#: src/gloxi/config_edit.py
+#, python-brace-format
+msgid "cannot change {path}: {reason}"
+msgstr "не вдалося змінити {path}: {reason}"
+
+#: src/gloxi/config_edit.py
+#, python-brace-format
+msgid "cannot write {path}: {reason}"
+msgstr "не вдалося записати {path}: {reason}"
+
 #: src/gloxi/dropping.py
 #, python-brace-format
 msgid "Gloxi takes up to {n} files at a time, and no folders. Not taken: {names}."
@@ -671,6 +858,10 @@ msgid "Qwen (Alibaba Cloud) on Hugging Face"
 msgstr "Qwen (Alibaba Cloud) на Hugging Face"
 
 #: src/gloxi/engine.py
+msgid "ggml-org (llama.cpp) on Hugging Face"
+msgstr "ggml-org (llama.cpp) на Hugging Face"
+
+#: src/gloxi/engine.py
 msgid "the model"
 msgstr "моделі"
 
@@ -696,10 +887,6 @@ msgstr "Про цей комп'ютер:"
 msgid "All right, nothing was sent."
 msgstr "Добре, нічого не надіслано."
 
-#: src/gloxi/feedback.py src/gloxi/gui/window.py
-msgid "Cancel"
-msgstr "Скасувати"
-
 #: src/gloxi/feedback.py
 msgid "Crash report:"
 msgstr "Звіт про збій:"
@@ -713,17 +900,8 @@ msgid "Gloxi stopped with an error recently. Add that crash report?"
 msgstr "Нещодавно Gloxi зупинився з помилкою. Додати звіт про цей збій?"
 
 #: src/gloxi/feedback.py
-#, python-brace-format
-msgid "Hidden before showing it here: {what}."
-msgstr "Перш ніж показати, приховано: {what}."
-
-#: src/gloxi/feedback.py
 msgid "May I add what this computer is (system, processor, memory, graphics, models), as gloxi check shows it? Nothing personal."
 msgstr "Додати, що це за комп'ютер (система, процесор, пам'ять, відеокарта, моделі), як показує gloxi check? Нічого особистого."
-
-#: src/gloxi/feedback.py
-msgid "Never mind"
-msgstr "Нічого, скасувати"
 
 #: src/gloxi/feedback.py
 msgid "Open the form"
@@ -733,14 +911,6 @@ msgstr "Відкрити форму"
 #, python-brace-format
 msgid "Opening the form in your browser. Thank you! If it does not open: {url}"
 msgstr "Відкриваю форму в браузері. Дякуємо! Якщо вона не відкрилася: {url}"
-
-#: src/gloxi/feedback.py
-msgid "Please answer 1 or 2."
-msgstr "Відповідайте, будь ласка, 1 або 2."
-
-#: src/gloxi/feedback.py
-msgid "Please answer 1, 2 or 3."
-msgstr "Відповідайте, будь ласка, 1, 2 або 3."
 
 #: src/gloxi/feedback.py
 msgid "Please write a few words, or /cancel to stop."
@@ -928,16 +1098,6 @@ msgstr "Хмару ввімкнено, маскування вимкнено: п
 msgid "Cloud on, private data is masked"
 msgstr "Хмару ввімкнено, приватні дані маскуються"
 
-#: src/gloxi/gui/controller.py
-#, python-brace-format
-msgid "Cloud: {host}, masked"
-msgstr "Хмара: {host}, з маскуванням"
-
-#: src/gloxi/gui/controller.py
-#, python-brace-format
-msgid "Cloud: {host}, not masked"
-msgstr "Хмара: {host}, без маскування"
-
 #: src/gloxi/gui/controller.py src/gloxi/gui/remote.py
 msgid "Gloxi"
 msgstr "Gloxi"
@@ -955,8 +1115,16 @@ msgid "Gloxi, backups"
 msgstr "Gloxi, резервні копії"
 
 #: src/gloxi/gui/controller.py
+msgid "Gloxi, bad answer"
+msgstr "Gloxi, погана відповідь"
+
+#: src/gloxi/gui/controller.py
 msgid "Gloxi, feedback"
 msgstr "Gloxi, відгук"
+
+#: src/gloxi/gui/controller.py
+msgid "Gloxi, test build"
+msgstr "Gloxi, тестова збірка"
 
 #: src/gloxi/gui/controller.py src/gloxi/gui/remote.py
 msgid "Local"
@@ -966,7 +1134,7 @@ msgstr "Локальна"
 msgid "Not downloaded. Without the language model Gloxi cannot answer. It will ask again next time."
 msgstr "Не завантажено. Без мовної моделі Gloxi не може відповідати. Наступного разу він запитає знову."
 
-#: src/gloxi/gui/controller.py src/gloxi/gui/remote.py src/gloxi/gui/switcher.py
+#: src/gloxi/gui/controller.py src/gloxi/gui/remote.py src/gloxi/gui/switcher.py src/gloxi/where.py
 msgid "On this computer"
 msgstr "На цьому комп'ютері"
 
@@ -977,6 +1145,10 @@ msgstr "Короткі повідомлення лишаються на цьом
 #: src/gloxi/gui/controller.py src/gloxi/gui/window.py
 msgid "The cloud is turned off in the settings."
 msgstr "Хмару вимкнено в налаштуваннях."
+
+#: src/gloxi/gui/controller.py src/gloxi/voice/cli.py src/gloxi/voice/session.py
+msgid "The download was cancelled."
+msgstr "Завантаження скасовано."
 
 #: src/gloxi/gui/controller.py
 msgid "The local model is not running. Start llama-server and try again."
@@ -1001,6 +1173,42 @@ msgstr "{model} на {host}, особисті дані маскуються"
 #, python-brace-format
 msgid "{model}, on this computer"
 msgstr "{model}, на цьому комп'ютері"
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Erase everything"
+msgstr "Стерти все"
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Erase everything Gloxi remembers?"
+msgstr "Стерти все, що пам'ятає Gloxi?"
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Forget this"
+msgstr "Забути це"
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Gloxi remembers nothing about you yet."
+msgstr "Gloxi поки нічого про вас не пам'ятає."
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "It takes effect the next time Gloxi starts."
+msgstr "Діє від наступного запуску Gloxi."
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Let Gloxi remember what I ask it to"
+msgstr "Нехай Gloxi пам'ятає те, про що я прошу"
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Only what you asked Gloxi to remember. It is sealed on this computer, and you can forget any of it."
+msgstr "Лише те, що ви попросили Gloxi запам'ятати. Воно зашифроване на цьому комп'ютері, і ви можете забути будь-що з цього."
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "This cannot be undone."
+msgstr "Цю дію не можна скасувати."
+
+#: src/gloxi/gui/memory_dialog.py src/gloxi/gui/window.py
+msgid "What Gloxi remembers about you"
+msgstr "Що Gloxi пам'ятає про вас"
 
 #: src/gloxi/gui/panel.py
 msgid "Gloxi is answering"
@@ -1104,6 +1312,10 @@ msgid "Background opacity"
 msgstr "Непрозорість тла"
 
 #: src/gloxi/gui/window.py
+msgid "Bad answer"
+msgstr "Погана відповідь"
+
+#: src/gloxi/gui/window.py
 msgid "Choose a folder for Gloxi"
 msgstr "Оберіть теку для Gloxi"
 
@@ -1158,6 +1370,14 @@ msgstr "Чим допомогти?"
 #: src/gloxi/gui/window.py
 msgid "It starts the next time Sandro starts."
 msgstr "Програма запуститься, коли Sandro запуститься наступного разу."
+
+#: src/gloxi/gui/window.py
+msgid "Keep my last answer as a bad answer (nothing is sent)"
+msgstr "Зберегти мою останню відповідь як погану (нічого не надсилається)"
+
+#: src/gloxi/gui/window.py
+msgid "Listening for “Hey Gloxi”"
+msgstr "Слухаю «Hey Gloxi»"
 
 #: src/gloxi/gui/window.py
 msgid "Listening… press again to finish (Esc to cancel)"
@@ -1327,8 +1547,20 @@ msgid "The last lines of the chat and the input"
 msgstr "Останні рядки чату й поле введення"
 
 #: src/gloxi/gui/window.py
+msgid "The microphone stays open and Gloxi listens for its name on this computer only; nothing is saved or sent. Off until you turn it on"
+msgstr "Мікрофон лишається відкритим, і Gloxi чекає на своє ім'я лише на цьому комп'ютері; нічого не зберігається й не надсилається. Вимкнено, доки ви не ввімкнете"
+
+#: src/gloxi/gui/window.py
+msgid "The owl is waking up… about half a minute more"
+msgstr "Сова прокидається… ще пів хвилинки 🦉"
+
+#: src/gloxi/gui/window.py
 msgid "Translucent"
 msgstr "Напівпрозора"
+
+#: src/gloxi/gui/window.py
+msgid "Wake with “Hey Gloxi”"
+msgstr "Прокидатися від «Hey Gloxi»"
 
 #: src/gloxi/gui/window.py
 msgid "You:"
@@ -1488,6 +1720,54 @@ msgstr "Ви ввімкнули цю програму в налаштуванн�
 msgid "Note: the cloud model changed some masked values, so they could not be put back. Check the answer before you use it."
 msgstr "Увага: хмарна модель змінила частину прихованих даних, тож їх не вдалося повернути. Перевірте відповідь, перш ніж нею користуватися."
 
+#: src/gloxi/sources.py
+msgid "I am not allowed to use the internet for this, so I did not search."
+msgstr "Мені не дозволено користуватися для цього інтернетом, тож пошуку не було."
+
+#: src/gloxi/sources.py
+msgid "I could not search: the source did not answer."
+msgstr "Пошук не вдався: джерело не відповіло."
+
+#: src/gloxi/sources.py
+msgid "I searched and found nothing about this."
+msgstr "Я пошукав і нічого про це не знайшов."
+
+#: src/gloxi/sources.py
+msgid "Sources:"
+msgstr "Джерела:"
+
+#: src/gloxi/sources.py
+msgid "There is no network connection, so I could not search."
+msgstr "Немає з’єднання з мережею, тож пошук не вдався."
+
+#: src/gloxi/sources.py
+msgid "date unknown"
+msgstr "дата невідома"
+
+#: src/gloxi/starters.py
+msgid "Explain this bill"
+msgstr "Поясни цей рахунок"
+
+#: src/gloxi/starters.py
+msgid "Explain this bill in simple words: what it is for, how much to pay and by when. Here is its text:"
+msgstr "Поясни цей рахунок простими словами: за що він, скільки й до якої дати платити. Ось його текст:"
+
+#: src/gloxi/starters.py
+msgid "Fix my letter"
+msgstr "Виправ мого листа"
+
+#: src/gloxi/starters.py
+msgid "Fix the mistakes in my letter. Here is its text:"
+msgstr "Виправ помилки в моєму листі. Ось його текст:"
+
+#: src/gloxi/starters.py
+msgid "Translate a document"
+msgstr "Переклади документ"
+
+#: src/gloxi/starters.py
+msgid "Translate this document into English. Here is its text:"
+msgstr "Переклади цей документ українською. Ось його текст:"
+
 #: src/gloxi/tidy_flow.py
 #, python-brace-format
 msgid "Done: {n} files are in folders by kind. Nothing was deleted or overwritten, and you can undo this from the list of actions."
@@ -1643,6 +1923,38 @@ msgstr "{what} (виконано; увага: вміст {warnings})"
 msgid "{what} (error: {message})"
 msgstr "{what} (помилка: {message})"
 
+#: src/gloxi/usage_share.py
+msgid "All right. Nothing is sent. /stats changes this."
+msgstr "Гаразд. Нічого не надсилається. Змінити це можна командою /stats."
+
+#: src/gloxi/usage_share.py
+msgid "I could not save your answer, so nothing is sent."
+msgstr "Не вдалося зберегти вашу відповідь, тому нічого не надсилається."
+
+#: src/gloxi/usage_share.py
+msgid "No, keep it on this computer"
+msgstr "Ні, лишити на цьому комп'ютері"
+
+#: src/gloxi/usage_share.py
+msgid "Please answer with 1 or 2."
+msgstr "Будь ласка, відповідайте 1 або 2."
+
+#: src/gloxi/usage_share.py
+msgid "Thank you. I will send it once a day. /stats turns it off."
+msgstr "Дякую. Надсилатиму раз на день. /stats вимикає це."
+
+#: src/gloxi/usage_share.py
+msgid "The latest lines look like this:"
+msgstr "Останні рядки виглядають так:"
+
+#: src/gloxi/usage_share.py
+msgid "This is a test build of Gloxi. To find what is slow or broken, it can send the Vilna team once a day one line for each message: the time, the language, how many seconds the answer took, which functions ran and any error. Never what you wrote or what I answered, and no name. You can change this with /stats."
+msgstr "Це тестова збірка Gloxi. Щоб знаходити, що працює повільно чи ламається, вона може раз на день надсилати команді Vilna по одному рядку про кожне повідомлення: час, мову, скільки секунд тривала відповідь, які функції виконувалися і чи була помилка. Ніколи не надсилається те, що ви написали чи що я відповів, і немає вашого імені. Змінити це можна командою /stats."
+
+#: src/gloxi/usage_share.py
+msgid "Yes, send once a day"
+msgstr "Так, надсилати раз на день"
+
 #: src/gloxi/voice/cli.py
 msgid "Listening… speak now."
 msgstr "Слухаю… говоріть."
@@ -1650,10 +1962,6 @@ msgstr "Слухаю… говоріть."
 #: src/gloxi/voice/cli.py src/gloxi/voice/session.py
 msgid "Not downloaded. Gloxi will ask when you use voice again."
 msgstr "Не завантажено. Gloxi запитає, коли ви знову скористаєтеся голосом."
-
-#: src/gloxi/voice/cli.py src/gloxi/voice/session.py
-msgid "The download was cancelled."
-msgstr "Завантаження скасовано."
 
 #: src/gloxi/voice/cli.py src/gloxi/voice/session.py
 #, python-brace-format
@@ -1961,3 +2269,18 @@ msgstr "{name}: підключено"
 #, python-brace-format
 msgid "{name}: not connected"
 msgstr "{name}: не підключено"
+
+#: src/gloxi/where.py
+#, python-brace-format
+msgid "Cloud: {host}, masked"
+msgstr "Хмара: {host}, з маскуванням"
+
+#: src/gloxi/where.py
+#, python-brace-format
+msgid "Cloud: {host}, not masked"
+msgstr "Хмара: {host}, без маскування"
+
+#: src/gloxi/where.py
+#, python-brace-format
+msgid "Local model on {host}"
+msgstr "Локальна модель на {host}"

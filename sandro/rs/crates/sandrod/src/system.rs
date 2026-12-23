@@ -38,6 +38,8 @@ use crate::rpc;
 use crate::snapshots::{Snapper, Snapshots};
 
 pub const SYSTEM_CONFIG: &str = "/etc/sandro/system.toml";
+/// Where the bridge of an outside agent connects (ADR 0038).
+pub const AGENTS_SOCKET: &str = "/run/sandro-agents/agents.sock";
 pub const CONFIG: &str = "/etc/sandro/config.toml";
 pub const STATE: &str = "/var/lib/sandro";
 pub const SNAPPER_CONFIGS: &str = "/etc/snapper/configs";
@@ -342,6 +344,11 @@ pub struct System {
     pub agents: Arc<Agents>,
     pub tools: Box<ToolsFor>,
     gates: Mutex<HashMap<u32, Arc<Gate>>>,
+    /// The tools of each person's gate, shared with their agents' gates.
+    shared_tools: Mutex<HashMap<u32, Arc<dyn Tools>>>,
+    /// One gate per paired outside agent (ADR 0038): its own permissions
+    /// and journal.
+    agent_gates: Mutex<HashMap<(u32, String), Arc<Gate>>>,
     /// Where snapper keeps its configs: a person with `mitos-<uid>` there
     /// gets Mitos snapshots of their home (ADR 0026).
     pub snapper_configs: PathBuf,
@@ -366,10 +373,72 @@ impl System {
             agents: Arc::new(Agents::default()),
             tools,
             gates: Mutex::new(HashMap::new()),
+            shared_tools: Mutex::new(HashMap::new()),
+            agent_gates: Mutex::new(HashMap::new()),
             snapper_configs: PathBuf::from(SNAPPER_CONFIGS),
             pkcheck: PathBuf::from("pkcheck"),
             require_agent_unit: true,
         }
+    }
+
+    /// The gate of one paired outside agent (ADR 0038): the person's tools
+    /// and folders, but its own permissions and journal, at most R1, and
+    /// questions that name the agent.
+    pub fn agent_gate(
+        &self,
+        person: &Person,
+        agent: &crate::agents::Record,
+    ) -> Result<Arc<Gate>, String> {
+        let uid = person.account.uid;
+        let key = (uid, agent.id.clone());
+        if let Some(g) = self
+            .agent_gates
+            .lock()
+            .map_err(|_| "gates poisoned".to_owned())?
+            .get(&key)
+        {
+            return Ok(Arc::clone(g));
+        }
+        let person_gate = self.gate(person)?;
+        let tools = self
+            .shared_tools
+            .lock()
+            .map_err(|_| "tools poisoned".to_owned())?
+            .get(&uid)
+            .cloned()
+            .ok_or("no tools for this person")?;
+        let mut config = person_gate.config.clone();
+        // Only the folders the person allowed when the agent connected.
+        config.allowed_roots = config.all_roots();
+        config.max_level = crate::agents::OBSERVER_MAX_LEVEL;
+        config.state_dir =
+            crate::agents::agent_state(&self.state_root.join(uid.to_string()), &agent.id);
+        let confirmer = crate::agents::NamedConfirmer {
+            inner: AgentConfirmer {
+                uid,
+                agents: Arc::clone(&self.agents),
+            },
+            name: agent.name.clone(),
+        };
+        let gate = Arc::new(crate::build_gate_from(
+            config,
+            Box::new(crate::agents::SharedTools(tools)),
+            Box::new(confirmer),
+        )?);
+        let start = json!({
+            "server": concat!("sandrod/", env!("CARGO_PKG_VERSION")),
+            "mode": "agent",
+            "agent": {"id": agent.id, "name": agent.name, "kind": agent.kind},
+            "person": person.account.name,
+        });
+        gate.journal()
+            .append("start", start, None)
+            .map_err(|e| e.0)?;
+        self.agent_gates
+            .lock()
+            .map_err(|_| "gates poisoned".to_owned())?
+            .insert(key, Arc::clone(&gate));
+        Ok(gate)
     }
 
     pub fn owner(&self, person: &Person) -> Owner {
@@ -390,7 +459,11 @@ impl System {
         // The system Sandro isolates Gloxi from the person: it carries out
         // R3-R4 too, asking every time (ADR 0013, step 7).
         config.max_level = sandro_core::risk::Level::R4;
-        let tools = (self.tools)(&config, person);
+        let tools: Arc<dyn Tools> = Arc::from((self.tools)(&config, person));
+        if let Ok(mut shared) = self.shared_tools.lock() {
+            shared.insert(uid, Arc::clone(&tools));
+        }
+        let tools = Box::new(crate::agents::SharedTools(tools));
         let confirmer = AgentConfirmer {
             uid,
             agents: Arc::clone(&self.agents),
@@ -437,6 +510,28 @@ pub fn serve(listener: &UnixListener, system: Arc<System>) {
     }
 }
 
+/// The socket the bridge of an outside agent connects to (ADR 0038). Only a
+/// person from `system.toml` is answered; their Gloxi and everybody else
+/// are not.
+pub fn serve_agents(listener: &UnixListener, system: Arc<System>) {
+    for stream in listener.incoming() {
+        match stream {
+            Ok(s) => {
+                let system = Arc::clone(&system);
+                thread::spawn(move || {
+                    let Ok(cred) = rustix::net::sockopt::socket_peercred(&s) else {
+                        return;
+                    };
+                    if let Some(Role::Agent(person)) = system.config.role(cred.uid.as_raw()) {
+                        crate::agents::serve(s, person, &system);
+                    }
+                });
+            }
+            Err(e) => eprintln!("sandrod: accept (agents): {e}"),
+        }
+    }
+}
+
 fn connection(stream: UnixStream, system: &System) {
     let Ok(cred) = rustix::net::sockopt::socket_peercred(&stream) else {
         return;
@@ -463,17 +558,107 @@ fn agent(stream: UnixStream, person: &Person, system: &System) {
         person.account.uid,
         &system.agents,
         system.require_agent_unit,
-        &|id: &Value, method: &str, params: &Value| match system.gate(person) {
-            Ok(gate) => person_method(&gate, id, method, params),
-            Err(e) => rpc::error(id, rpc::INTERNAL_ERROR, &e),
+        &|id: &Value, method: &str, params: &Value| {
+            if method.starts_with("sandro.agents") {
+                return crate::agents::person_method(system, person, id, method, params);
+            }
+            match system.gate(person) {
+                Ok(gate) => person_method(&gate, id, method, params),
+                Err(e) => rpc::error(id, rpc::INTERNAL_ERROR, &e),
+            }
         },
     );
 }
 
-/// Is this process in the person's `sandro-agent.service` user unit? The
-/// control group is systemd's record, which the process cannot rewrite.
+/// Is this process in the person's `sandro-agent.service` user unit, running
+/// Sandro's own program in isolated mode, and (once REQUIRE_AGENT_LABEL is on,
+/// where SELinux knows Sandro's agent domain) labelled as the agent? The control group is systemd's record
+/// and the command line is the program's own word; both are names, so the
+/// label is the stronger part: only running the packaged file gives it
+/// (selinux/sandro.cil, ADR 0038).
 fn in_agent_unit(pid: i32) -> bool {
     std::fs::read_to_string(format!("/proc/{pid}/cgroup")).is_ok_and(|t| cgroup_is_agent_unit(&t))
+        && std::fs::read(format!("/proc/{pid}/cmdline")).is_ok_and(|c| cmdline_is_agent(&c))
+        && label_is_agent(
+            label_required(),
+            std::fs::read_to_string(format!("/proc/{pid}/attr/current"))
+                .ok()
+                .as_deref(),
+        )
+}
+
+/// The SELinux type of the session agent's process (selinux/sandro.cil).
+const AGENT_TYPE: &str = "sandro_agent_t";
+
+/// Whether the label is part of the rule yet. Off until the domain transition
+/// has been seen to work on a real system with the package from OBS (#598): a
+/// label that does not arrive would leave the person with no Sandro windows.
+const REQUIRE_AGENT_LABEL: bool = false;
+
+/// Is the label asked for and does the running policy know the agent type?
+fn label_required() -> bool {
+    REQUIRE_AGENT_LABEL && policy_knows_agent_type()
+}
+
+/// Does the running policy know the agent type? SELinux must be on, and the
+/// kernel must accept a context with that type (`/sys/fs/selinux/context`
+/// answers the way `security_check_context` does). Without the `sandro-selinux`
+/// module, or without SELinux, the control group and command line decide alone.
+fn policy_knows_agent_type() -> bool {
+    use std::io::{Read, Write};
+    if !Path::new("/sys/fs/selinux/enforce").exists() {
+        return false;
+    }
+    let Ok(mut f) = std::fs::OpenOptions::new()
+        .read(true)
+        .write(true)
+        .open("/sys/fs/selinux/context")
+    else {
+        return false;
+    };
+    let ask = format!("system_u:system_r:{AGENT_TYPE}:s0");
+    let mut answer = String::new();
+    f.write_all(ask.as_bytes()).is_ok()
+        && f.read_to_string(&mut answer).is_ok()
+        && !answer.is_empty()
+}
+
+/// `user:role:type:level` of `/proc/<pid>/attr/current`: the type.
+fn context_type(context: &str) -> Option<&str> {
+    context.trim_end_matches(['\0', '\n']).split(':').nth(2)
+}
+
+/// The label rule: not asked for, or exactly the agent type.
+fn label_is_agent(required: bool, attr_current: Option<&str>) -> bool {
+    !required || attr_current.and_then(context_type) == Some(AGENT_TYPE)
+}
+
+/// The packaged session agent (`%{_bindir}/sandro-agent`).
+const AGENT_PROGRAM: &str = "/usr/bin/sandro-agent";
+
+/// `/proc/<pid>/cmdline` (arguments separated by NUL): the packaged script run
+/// directly, or by a Python interpreter with only harmless flags. Anything
+/// that could run other code (`-c`, `-m`, a different script) is refused.
+fn cmdline_is_agent(raw: &[u8]) -> bool {
+    let text = String::from_utf8_lossy(raw);
+    let args: Vec<&str> = text.trim_end_matches('\0').split('\0').collect();
+    let Some((last, head)) = args.split_last() else {
+        return false;
+    };
+    if *last != AGENT_PROGRAM {
+        return false;
+    }
+    let Some((interpreter, flags)) = head.split_first() else {
+        return true;
+    };
+    let name = interpreter.rsplit('/').next().unwrap_or("");
+    // `-I` (isolated) is required: the agent must not read PYTHON* variables
+    // or the person's own site directory.
+    name.starts_with("python")
+        && flags.contains(&"-I")
+        && flags
+            .iter()
+            .all(|f| matches!(*f, "-I" | "-s" | "-E" | "-S" | "-u" | "-B" | "-P"))
 }
 
 /// `/proc/<pid>/cgroup` text: the last path component of a cgroup line must be
@@ -592,7 +777,15 @@ fn agent_loop(
                 }
                 rpc::result(&id, json!({"registered": true}))
             }
-            "sandro.permissions" | "sandro.revoke" | "sandro.journal" | "sandro.undo" => {
+            "sandro.permissions"
+            | "sandro.revoke"
+            | "sandro.journal"
+            | "sandro.undo"
+            | "sandro.agents"
+            | "sandro.agents.enable"
+            | "sandro.agents.revoke"
+            | "sandro.agents.journal"
+            | "sandro.agents.set" => {
                 let params = msg.get("params").cloned().unwrap_or(Value::Null);
                 person(&id, method, &params)
             }
@@ -808,6 +1001,42 @@ mod tests {
             "0::/system.slice/sandro-agent.service\n"
         ));
         assert!(!cgroup_is_agent_unit(""));
+    }
+
+    #[test]
+    fn the_unit_must_run_the_packaged_agent() {
+        let ok = |s: &str| cmdline_is_agent(s.replace(' ', "\0").as_bytes());
+        assert!(ok("/usr/bin/sandro-agent"));
+        assert!(ok("/usr/bin/python3.13 -I /usr/bin/sandro-agent"));
+        assert!(ok("/usr/bin/python3 -I -u /usr/bin/sandro-agent"));
+        // Not isolated.
+        assert!(!ok("/usr/bin/python3 /usr/bin/sandro-agent"));
+        assert!(!ok("/usr/bin/python3 -u /usr/bin/sandro-agent"));
+        // Other programs.
+        assert!(!ok("/home/x/evil"));
+        assert!(!ok("/usr/bin/python3 /home/x/evil.py"));
+        assert!(!ok("/usr/bin/python3 -c print(1) /usr/bin/sandro-agent"));
+        assert!(!ok("/usr/bin/python3 -m http.server /usr/bin/sandro-agent"));
+        assert!(!ok("/bin/sh -c /usr/bin/sandro-agent"));
+        assert!(!ok("/usr/bin/sandro-agent --extra"));
+        assert!(!cmdline_is_agent(b""));
+    }
+
+    #[test]
+    fn the_label_decides_where_the_policy_knows_the_agent_type() {
+        let ctx = |t: &str| format!("unconfined_u:unconfined_r:{t}:s0\n");
+        // Policy asks for the label: only the agent type passes.
+        assert!(label_is_agent(true, Some(&ctx("sandro_agent_t"))));
+        assert!(label_is_agent(true, Some("u:r:sandro_agent_t:s0\0")));
+        assert!(!label_is_agent(true, Some(&ctx("unconfined_t"))));
+        assert!(!label_is_agent(true, Some(&ctx("sandro_agent_t_evil"))));
+        assert!(!label_is_agent(true, Some("sandro_agent_t")));
+        assert!(!label_is_agent(true, Some("")));
+        // A label that cannot be read is not the agent.
+        assert!(!label_is_agent(true, None));
+        // No SELinux or no module: the other two checks decide alone.
+        assert!(label_is_agent(false, None));
+        assert!(label_is_agent(false, Some(&ctx("unconfined_t"))));
     }
 
     #[test]

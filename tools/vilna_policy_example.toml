@@ -1,0 +1,52 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# An example organisation policy file for Vilna (D174). The names and values are made up.
+# Check it:  python3 tools/vilna_policy.py check tools/vilna_policy_example.toml
+# The schema, the limits and the merge rule ("the stricter wins") are described in
+# tools/vilna_policy.py. Nothing here is applied to any computer.
+
+version = 1
+org_id = "example-org"
+
+[policy.removable-media]
+kind = "removable_media"
+value = "read_only"
+enforce = true
+reason = "Files may be read from a stick but not copied to it."
+
+[policy.screen-lock]
+kind = "screen_lock"
+value = 5            # minutes of idle time
+enforce = true
+reason = "Office rule."
+
+[policy.disk-encryption]
+kind = "disk_encryption"
+value = "required"
+enforce = true
+
+[policy.allowed-apps]
+kind = "allowed_flatpaks"
+value = ["org.example.Notes", "org.example.Mail", "org.example.Sheets"]
+enforce = false
+reason = "The apps the office supports; advice only for now."
+
+[policy.blocked-apps]
+kind = "blocked_flatpaks"
+value = ["org.example.Games"]
+enforce = true
+
+[policy.vpn]
+kind = "vpn_required"
+value = true
+enforce = false
+
+[policy.browser]
+kind = "browser_policy"
+value = "managed_extensions"
+enforce = true
+
+[policy.updates]
+kind = "update_window"
+value = { start = "02:00", end = "05:00" }   # local time of the computer
+enforce = true

@@ -6,7 +6,7 @@
 #
 
 Name:           patterns-vilna
-Version:        0.25
+Version:        0.28
 Release:        0
 Summary:        Patterns for Vilna OS
 License:        GPL-3.0-or-later
@@ -52,6 +52,12 @@ Requires:       vilna-mcp-backup
 Requires:       vilna-cloudfolders
 Requires:       vilna-mcp-cloudfolders
 Requires:       vilna-mcp-settings
+# What the computer is and what is wrong with it, for Gloxi and the Observer agents (ADR 0038).
+Requires:       vilna-mcp-hardware
+Requires:       vilna-mcp-speedtest
+Requires:       vilna-mcp-reminders
+Requires:       vilna-mcp-news
+Requires:       vilna-mcp-weather
 Requires:       vilna-mcp-calendar
 # Mail through Gloxi: reading, drafts, sending only after a yes (ADR 0030).
 Requires:       vilna-mcp-mail
@@ -93,6 +99,25 @@ Requires:       gtk3-lang
 Requires:       libadwaita-lang
 Requires:       glib2-lang
 Requires:       vilna-software-picks
+# Office documents from Windows keep their page layout (issue #776):
+# Caladea and Liberation have the metrics of Cambria, Arial, Times New
+# Roman and Courier New; Carlito (Calibri) comes with the Aeon list below.
+# Flatpak apps see the system's fonts under /run/host/fonts.
+Requires:       google-caladea-fonts
+Requires:       liberation-fonts
+# Network and USB printers and scanners without their maker's driver
+# (issue #776): eSCL and WSD scanning (sane-airscan), IPP over USB
+# (ipp-usb) and a program to scan with. Printing itself is CUPS, below.
+Requires:       sane-airscan
+Requires:       ipp-usb
+# A printer found on the network is printed to by its .local name: Avahi
+# resolves it for every program through nss-mdns.
+Requires:       nss-mdns
+# The firewall the preset enables (issue #769); zypp-no-recommends means it
+# comes only if named here.
+Requires:       firewalld
+Requires:       simple-scan
+Requires:       simple-scan-lang
 # VPN (ADR 0027): Proton VPN, offered first (openSUSE's package), and
 # Mullvad (Mullvad's RPM with our scriptlets, obs/packages/mullvad-vpn).
 # Their services stay off until the person chooses one.
@@ -332,7 +357,6 @@ Requires:       sdbootutil-snapper
 # new system's measurements (installer/src/vilna_installer/encryption.py).
 Requires:       sdbootutil-enroll
 Requires:       spice-vdagent
-Requires:       steam-devices
 Requires:       system-group-wheel
 Requires:       systemd-zram-service
 Requires:       transactional-update-notifier
@@ -386,6 +410,23 @@ Requires:       jxl-thumbnailer
 Requires:       sdbootutil-rpm-scriptlets
 Requires:       x86_64_v3-branding-Vilna
 
+%package games
+Summary:        Vilna OS games set
+Group:          Metapackages
+Provides:       pattern() = vilna_games
+Provides:       pattern-icon() = pattern-generic
+Provides:       pattern-order() = 1100
+Provides:       pattern-visible()
+# The controller rules of Steam. Not in vilna_base: their udev rules change who
+# may use /dev/uinput, which the image keeps for root (ADR 0029). Whoever
+# chooses games, and installs this set, gets the controllers working.
+Requires:       steam-devices
+
+%description games
+The Vilna OS games set: the udev rules for Steam controllers and other game
+controllers. Install it with transactional-update pkg install patterns-vilna-games
+if you play with a controller. See docs/games.md.
+
 %description base
 The Vilna OS base system: openSUSE Aeon (GNOME, transactional-update,
 snapper, SELinux, Flatpak) with Vilna branding, the Gloxi assistant,
@@ -401,8 +442,15 @@ mkdir -p %{buildroot}%{_docdir}/patterns-vilna
 echo 'This file marks the pattern vilna_base to be installed.' \
     > %{buildroot}%{_docdir}/patterns-vilna/vilna_base.txt
 
+echo 'This file marks the pattern vilna_games to be installed.' \
+    > %{buildroot}%{_docdir}/patterns-vilna/vilna_games.txt
+
 %files base
 %dir %{_docdir}/patterns-vilna
 %{_docdir}/patterns-vilna/vilna_base.txt
+
+%files games
+%dir %{_docdir}/patterns-vilna
+%{_docdir}/patterns-vilna/vilna_games.txt
 
 %changelog

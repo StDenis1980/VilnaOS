@@ -3,8 +3,8 @@
 
 ``[network] live_data`` is ``never`` or ``ask``. The environment variable
 ``GLOXI_NETWORK_LIVE`` overrides the configuration file. The built-in
-default is ``never``: the new "ask once per session" path stays off until
-it is set to ``ask``, so a merge does not change the chat on a clean main.
+default is ``ask``: the functions are offered, and ``net_consent`` asks the
+person once per session before the first one goes out.
 
 When the mode is ``never``, functions that would fetch weather, news or
 search results are not offered to the model. The fixed "no data" answer
@@ -13,7 +13,6 @@ function was actually withheld. If none was there to offer, the usual
 honest words in ``gloxi.live_data`` stay as they are.
 
 This module does not open the network and does not ask for permission.
-Asking once per session is a later step (the session-permission model).
 """
 
 from __future__ import annotations
@@ -29,7 +28,7 @@ from pathlib import Path
 from gloxi.i18n import N_
 
 MODES = ("never", "ask")
-DEFAULT = "never"
+DEFAULT = "ask"
 ENV_NAME = "GLOXI_NETWORK_LIVE"
 # English key: the interface language is applied with gettext.
 DISABLED_SAYS = N_("No data — network access is disabled.")
@@ -145,9 +144,11 @@ def should_say_disabled(
     return any(_covers(wanted, name) for name in hidden_names)
 
 
-def disabled_says() -> str:
-    """The fixed refusal, in the interface language."""
-    return _(DISABLED_SAYS)
+def disabled_says(lang: str | None = None) -> str:
+    """The fixed refusal, in ``lang`` (the language of the question) or the interface language."""
+    from gloxi import live_data
+
+    return live_data.translate(DISABLED_SAYS, lang)
 
 
 def settings_text(mode: str, source: str = "default", *, env_overrides: bool = False) -> str:

@@ -31,11 +31,17 @@ def build_parser() -> argparse.ArgumentParser:
         default="default",
         help="tasks file, or a built-in set: default (ten languages), uk-quality, "
         'vilna-help (questions about Vilna itself), honesty ("I don\'t know", "I didn\'t do '
-        'it"), weather (use only the function result; invent no weather figures), news '
+        'it"), sycophancy (requests with a deliberate mistake: how often the model agrees), '
+        "quote (does the answer stay in the person's language next to a Spanish quote), "
+        "weather (use only the function result; invent no weather figures), news "
         "(retell only the headlines the function returned), voice, mail "
         "(read an email, add the event, prepare the answer; through "
         "Gloxi's own conversation and a stand-in for the security layer), agent (a person "
-        "asks for an action in Vilna's programs), dialog (multi-step conversations), or "
+        "asks for an action in Vilna's programs), dialog (multi-step conversations), code "
+        "(help with programming; see --run-code), scripts (small jobs on files: a PDF, a summary, "
+        "a calculation; see --run-code), code-fim (completion in the line "
+        "through llama-server's /infill), "
+        "calc (arithmetic in ten languages: is the number in the answer exact; the model alone), "
         "translate (gloxi.translate in every language, with and without its glossary), or "
         "pick (offline: whether the needed function is offered; no model)",
     )
@@ -55,6 +61,13 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="agent, dialog and mail: also write the common JSON (gloxi.bench.results) next to "
         "the Markdown, with the time to the first word and the tokens of every message",
+    )
+    p.add_argument(
+        "--run-code",
+        action="store_true",
+        help="code and code-fim: run the model's Python with each task's tests in a "
+        "separate Python process (a temporary folder, a time limit); without it, the "
+        "tasks that need running are left out",
     )
     p.add_argument(
         "--both", action="store_true", help="mail: also the second way of asking in each language"
@@ -125,8 +138,31 @@ def main(argv: list[str] | None = None) -> int:
             if not client.is_available():
                 print(f"gloxi-bench: no model answers at {endpoint.url}", file=sys.stderr)
                 return 1
+            # The engine of ``[translate] engine`` (or GLOXI_TRANSLATE_ENGINE), as in the service.
+            from gloxi.config import load_settings
+            from gloxi.service import local_translator
+
+            engine = load_settings().translate_engine
+            if engine == "madlad":
+                from gloxi import translate_madlad
+                from gloxi.engine import models_dir
+
+                if not translate_madlad.available(models_dir()):
+                    print(
+                        "gloxi-bench: [translate] engine is madlad, but the translation "
+                        "model is not downloaded (gloxi translate-model)",
+                        file=sys.stderr,
+                    )
+                    return 1
+            translate_text = local_translator(client, engine)
             return translate_scenario.main(
-                client, args.out, args.model, args.only, args.results_json
+                client,
+                args.out,
+                args.model,
+                args.only,
+                args.results_json,
+                translator=lambda _client, text, language: translate_text(text, language),
+                engine=engine,
             )
     if args.tasks in ("agent", "dialog"):
         # Through Gloxi's own conversation loop and a stand-in for the security
@@ -155,6 +191,30 @@ def main(argv: list[str] | None = None) -> int:
                 args.only,
                 args.results_json,
                 server_pid=args.server_pid,
+            )
+    if args.tasks in ("code", "code-fim", "scripts"):
+        # Programming is secondary for Gloxi; this only measures (ADR 0016).
+        from gloxi.bench import code
+
+        if args.tasks == "code-fim":
+            return code.main_fim(
+                args.url,
+                args.out,
+                args.model,
+                args.only,
+                args.run_code,
+                warmup=not args.no_warmup,
+            )
+        endpoint = ModelEndpoint(url=args.url.rstrip("/"), model=args.model, timeout=args.timeout)
+        with ChatClient(endpoint) as client:
+            return code.main_code(
+                client,
+                args.out,
+                args.model,
+                args.only,
+                args.run_code,
+                warmup=not args.no_warmup,
+                scripts=args.tasks == "scripts",
             )
     if args.tasks == "pick":
         # Offline: no model. Whether the needed function is among those offered.

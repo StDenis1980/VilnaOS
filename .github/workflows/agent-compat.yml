@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Nightly: the Vilna agent bridge against the NEWEST official MCP Python SDK (ci.yml pins
+# one). A new protocol version or a stricter client shows up here before an agent product
+# ships it. Results go to the run as a JSON artifact (client, client_version, server_version,
+# scenario, result, reason, date), the input of the compatibility matrix
+# (docs/agents-compat-matrix.md, tools/mcp_matrix.py).
+#
+# No run on Saturday (project rule: nothing that notifies from a quarter of an hour before
+# Friday's sunset in Valencia to a quarter of an hour after Saturday's). 03:30 UTC on Friday is
+# the morning, well before it.
+name: Agent compatibility
+
+on:
+  schedule:
+    - cron: "30 3 * * 0-5"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agent-compat
+  cancel-in-progress: false
+
+jobs:
+  compat:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mcp/agent-bridge
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: cargo build --locked
+      - name: Newest MCP SDK
+        run: python3 -m venv /tmp/compat && /tmp/compat/bin/pip install --upgrade mcp pytest
+      - name: Test the bridge as a strict MCP client
+        env:
+          COMPAT_RESULTS_DIR: ${{ runner.temp }}/compat-results
+        run: BRIDGE="$PWD/target/debug/vilna-agent-bridge" /tmp/compat/bin/python -m pytest compat -q
+      - name: Keep the results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-compat-results
+          path: ${{ runner.temp }}/compat-results
+          if-no-files-found: ignore
+          retention-days: 30

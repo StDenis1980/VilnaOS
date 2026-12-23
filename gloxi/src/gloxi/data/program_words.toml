@@ -163,7 +163,7 @@ send = [
 
 ["org.vilna.mcp.calendar"]
 words = [
-  "календар", "поді", "зустріч", "нарад",
+  "календар", "подія$", "події$", "подію$", "подій$", "подією$", "подіям", "подіях", "зустріч", "нарад",
   "calendar", "event", "meeting", "appointment",
   "calendari", "agenda", "evento", "reunion", "cita$",
   "kalendarz", "wydarzeni", "spotkani", "termin",
@@ -227,7 +227,7 @@ create_event = [
   "engad", "crea", "apunt", "pon$", "poner", "meter$", "mete$", "metes$", "anota", "rexistr", "inclue$", "program",
   "gehitu", "gehitz", "gehi$", "sortu", "sortz", "sartu", "sartz", "jarri", "jartz",
   "markatu", "markatz", "programatu", "antolatu",
-  "adiciona", "acrescent", "cria", "marca", "agend", "anota", "poe$",
+  "adicion", "acrescent", "cria", "marca", "marqu", "agend", "anota", "poe$",
 ]
 update_event = [
   "змін", "перенес", "пересун",
@@ -936,6 +936,54 @@ hardware_health = [
   "lent", "espaco", "disco", "bateria", "memoria",
 
 ]
+hardware_services = [
+  "служб", "зламал", "впал", "несправн", "помилк", "збій",
+  "service", "broken", "failed", "failing",
+  "servicio", "roto", "fallo", "falla", "averiad",
+  "usług", "zepsut", "awari", "blad", "dziala",
+  "dienst", "kaputt", "fehler", "ausgefallen", "funktioniert",
+  "service", "casse", "panne", "echec", "defaillan",
+  "servizio", "rotto", "guasto", "errore", "fallit",
+  "serviciu", "stricat", "eroare", "defect", "esuat",
+  "sluzb", "rozbit", "chyba", "porucha", "nefunguje", "selhal",
+  "paslaug", "sugedo", "klaid", "neveikia", "gedim",
+  "servei", "trencat", "avaria", "error", "fallat",
+  "servizo", "roto", "avaria", "erro", "fallou",
+  "zerbitzu", "hautsi", "akats", "huts", "dabil",
+  "servico", "avariado", "falha", "erro", "falhou",
+]
+hardware_doctor = [
+  "діагностик", "діагноз", "звіт",
+  "diagnos", "report", "diagnostic",
+  "informe", "diagnostico",
+  "diagnoz", "raport", "sprawozd",
+  "bericht", "diagnose",
+  "rapport", "diagnostic",
+  "rapporto", "diagnosi",
+  "raport", "diagnostic",
+  "zprav", "diagnostik",
+  "ataskait", "diagnostika",
+  "informe", "diagnostic",
+  "informe", "diagnostico",
+  "txosten", "diagnostiko",
+  "relatorio", "diagnostico",
+]
+hardware_now = [
+  "навантаж", "гальмує", "процесор", "їсть", "найбільше",
+  "cpu$", "workload", "hogging", "slowing", "processor",
+  "carga", "consume", "ralentiza", "ocupa", "procesador",
+  "obciaz", "zuzywa", "spowalnia", "zajmuje", "zjada",
+  "auslastung", "belastet", "bremst", "frisst", "verbraucht",
+  "charge$", "consomme", "ralentit", "occupe", "processeur",
+  "carico", "consuma", "rallenta", "occupa", "processore",
+  "incarcarea", "consuma", "incetineste", "ocupa", "procesor",
+  "zatez", "zere", "zpomaluje", "vytezuje", "procesor",
+  "apkrov", "naudoja", "letina", "uzima", "procesor",
+  "carrega", "consumeix", "alenteix", "ocupa", "processador",
+  "carga", "consome", "ralentiza", "ocupa", "procesador",
+  "karga", "kontsumitzen", "moteltzen", "okupatzen", "prozesadore",
+  "carga", "consome", "abranda", "ocupa", "processador",
+]
 
 # VPN (ADR 0027): connect and disconnect a VPN that is set up already
 # (alpha item 44). The kill switch and DNS operations are chosen by the program
@@ -1015,6 +1063,7 @@ words = [
   "нагад",
   "remind",
   "record",
+  "recuerd",
   "przypomn",
   "erinner",
   "rappel",
@@ -1060,6 +1109,8 @@ set = [
   "codzien", "robocz", "taglich", "jeden", "werkt", "chaque", "tous", "quotidien",
   "ogni", "giorn", "feriali", "zilnic", "fiecare", "lucrat", "kazdy", "denne",
   "pracovn", "kasdien", "darbo", "egunero", "uteis",
+  "будильн", "alarm", "budzik", "wecker", "reveil", "sveglia", "desteptator", "budik",
+  "zadintuv", "despert", "espertador", "esnatzaile",
 ]
 list = [
   "які", "список", "покаж", "чекають",

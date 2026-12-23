@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# The parent of every person's reminders folder. It must exist before anyone's
+# vilna-mcp-reminders@<uid> ran: vilna-reminders.service binds it writable, and
+# systemd refuses to start a unit whose ReadWritePaths is missing.
+d /var/lib/vilna-mcp-reminders 0755 root root -

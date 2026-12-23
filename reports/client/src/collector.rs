@@ -6,7 +6,7 @@ use std::path::PathBuf;
 
 use serde_json::{Value, json};
 use vilna_reports_protocol::{
-    CrashReceipt, Feedback, FeedbackWire, MAX_SYSTEM_CHARS, report_id, truncate,
+    Crash, CrashReceipt, CrashWire, Feedback, FeedbackWire, MAX_SYSTEM_CHARS, report_id, truncate,
 };
 
 use crate::consent::{self, Consent};
@@ -53,6 +53,87 @@ impl Collector {
             crash.frames.pop();
         }
         let report = Report::new(crash, found.uid, found_at.min(now));
+        match self.spool.add(&report, now).map_err(|e| e.to_string())? {
+            Added::Added => Ok(Some(id)),
+            Added::Duplicate => Ok(None),
+        }
+    }
+
+    /// Keep the failure of one packaged service from a journal entry.
+    /// `Ok(None)`: nothing to keep.
+    pub fn found_unit(
+        &self,
+        entry: &serde_json::Map<String, Value>,
+        now: u64,
+    ) -> Result<Option<String>, Refusal> {
+        let id = crate::device::new_id().ok_or("the system has no randomness for an id")?;
+        let found = match crate::unitfail::report(entry, &self.device, &id, &self.root) {
+            Ok(found) => found,
+            Err(Skip::NotACrash | Skip::OwnReporter(_)) => return Ok(None),
+            Err(Skip::Invalid(why)) => return Err(why.to_string()),
+        };
+        let found_at = found.when_us.map(|us| us / 1_000_000).unwrap_or(now);
+        let report = Report::new(found.crash, found.uid, found_at.min(now));
+        match self.spool.add(&report, now).map_err(|e| e.to_string())? {
+            Added::Added => Ok(Some(id)),
+            Added::Duplicate => Ok(None),
+        }
+    }
+
+    /// Keep the out-of-memory kill of one journal entry.
+    /// `Ok(None)`: nothing to keep.
+    pub fn found_oom(
+        &self,
+        entry: &serde_json::Map<String, Value>,
+        now: u64,
+    ) -> Result<Option<String>, Refusal> {
+        let id = crate::device::new_id().ok_or("the system has no randomness for an id")?;
+        let found = match crate::oom::report(entry, &self.device, &id, &self.root) {
+            Ok(found) => found,
+            Err(Skip::NotACrash | Skip::OwnReporter(_)) => return Ok(None),
+            Err(Skip::Invalid(why)) => return Err(why.to_string()),
+        };
+        let found_at = found.when_us.map(|us| us / 1_000_000).unwrap_or(now);
+        let report = Report::new(found.crash, found.uid, found_at.min(now));
+        match self.spool.add(&report, now).map_err(|e| e.to_string())? {
+            Added::Added => Ok(Some(id)),
+            Added::Duplicate => Ok(None),
+        }
+    }
+
+    /// An unhandled exception of one of our Python programs (Gloxi), handed
+    /// over by the program itself through the control socket. The program
+    /// gives its name and version, the exception *type* and frames of its own
+    /// code; the id, schema, kind and the facts about this computer are made
+    /// here, and the same checks as for a crash from the journal apply.
+    /// `Ok(None)`: nothing to keep (the same crash waits already).
+    pub fn exception(&self, uid: u32, body: &Value, now: u64) -> Result<Option<String>, Refusal> {
+        let id = crate::device::new_id().ok_or("the system has no randomness for an id")?;
+        let mut wire: CrashWire =
+            serde_json::from_value(body.clone()).map_err(|e| format!("exception: {e}"))?;
+        if coredump::OWN_REPORTERS.contains(&wire.program.name.as_str()) {
+            return Ok(None);
+        }
+        wire.schema = vilna_reports_protocol::SCHEMA;
+        wire.id = id.clone();
+        wire.kind = "exception".into();
+        wire.signal = None;
+        wire.location = None;
+        wire.image = self.device.image.clone();
+        wire.locale = self.device.locale.clone();
+        wire.arch = self.device.arch.clone();
+        wire.memory_gb = self.device.memory_gb;
+        let mut crash = Crash::from_wire(wire).map_err(|e| e.to_string())?;
+        if crash.exception.is_none() {
+            return Err("exception: give the type of the exception, without its message".into());
+        }
+        while !crash.frames.is_empty()
+            && serde_json::to_vec(&crash.to_wire()).map_or(0, |b| b.len())
+                > vilna_reports_protocol::MAX_BODY_BYTES
+        {
+            crash.frames.pop();
+        }
+        let report = Report::new(crash, Some(uid), now);
         match self.spool.add(&report, now).map_err(|e| e.to_string())? {
             Added::Added => Ok(Some(id)),
             Added::Duplicate => Ok(None),
@@ -385,6 +466,29 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn a_bad_answer_goes_as_a_case_without_contact_and_with_a_second_scrub() {
+        let (c, fake) = collector("badanswer", None);
+        let id = c
+            .feedback(
+                1000,
+                &json!({"kind": "bad-answer", "channel": "gloxi", "program": "gloxi",
+                        "text": "prompt = \"Write to anna@example.org\"",
+                        "contact": "anna@example.org", "may_publish": true}),
+                5,
+            )
+            .unwrap();
+        let posted = fake.posted.lock().unwrap().clone();
+        let body = &posted[0].1;
+        assert_eq!(body["kind"], json!("bad-answer"));
+        assert_eq!(body["channel"], json!("gloxi"));
+        assert!(body.get("contact").is_none());
+        assert_eq!(body["may_publish"], json!(false));
+        assert!(!body.to_string().contains("anna"));
+        // The person can still have it deleted from the server.
+        assert_eq!(c.spool.ids_of(1000), vec![id]);
+    }
+
+    #[test]
     fn the_installer_conversation_goes_only_when_given_and_scrubbed() {
         let (c, fake) = collector("conversation", None);
         let (_, preview) = c
@@ -444,5 +548,35 @@ pub(crate) mod tests {
         assert!(c.get_for(1000, &id).is_ok());
         assert!(c.get_for(1001, &id).is_err());
         assert!(c.visible(1001).is_empty());
+    }
+
+    #[test]
+    fn a_python_exception_is_kept_once_and_carries_no_message_text() {
+        let (c, _) = collector("exc", Some(Consent::Ask));
+        let body = json!({
+            "program": {"name": "gloxi", "version": "0.3"},
+            "exception": "KeyError",
+            "frames": [{"file": "gloxi/chat.py", "line": 12, "function": "run"}],
+            "kind": "signal", "signal": "SIGSEGV", "id": "chosen-by-caller",
+            "text": "anna@example.org wrote this"
+        });
+        let id = c.exception(1000, &body, 50).unwrap().expect("kept");
+        let r = c.spool.get(&id).unwrap();
+        assert_eq!(r.crash.kind.as_str(), "exception");
+        assert_ne!(r.crash.id, "chosen-by-caller");
+        assert!(r.crash.signal.is_none());
+        assert_eq!(r.uid, Some(1000));
+        assert!(!r.crash.to_wire().to_string().contains("example.org"));
+        // The same exception from the same place waits only once.
+        assert_eq!(c.exception(1000, &body, 60).unwrap(), None);
+    }
+
+    #[test]
+    fn an_exception_without_a_type_or_from_a_self_reporting_program_is_not_kept() {
+        let (c, _) = collector("exc2", Some(Consent::Ask));
+        let no_type = json!({"program": {"name": "gloxi"}});
+        assert!(c.exception(1000, &no_type, 1).is_err());
+        let tinta = json!({"program": {"name": "tintatexto"}, "exception": "KeyError"});
+        assert_eq!(c.exception(1000, &tinta, 1).unwrap(), None);
     }
 }

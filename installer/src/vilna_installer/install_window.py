@@ -21,14 +21,43 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402
+gi.require_version("Gdk", "4.0")
+from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 
 from vilna_installer import a11y, confirm, release, style  # noqa: E402
 from vilna_installer import engine as eng  # noqa: E402
+from vilna_installer import start as start_screen  # noqa: E402
 from vilna_installer.branch import Branch  # noqa: E402
 from vilna_installer.vault import Vault  # noqa: E402
 
 POLL_MS = 500
+
+CSS = """
+.vilna-done-veil { background-image: radial-gradient(ellipse 55% 62% at 50% 52%,
+    alpha(@window_bg_color, 0.94), alpha(@window_bg_color, 0.86) 60%,
+    alpha(@window_bg_color, 0.30)); }
+.vilna-done-title { font-size: 30pt; font-weight: 800; letter-spacing: -0.5px; }
+.vilna-done-chip { padding: 4px 14px 4px 10px; border-radius: 999px; font-weight: 700;
+    background-color: alpha(@view_fg_color, 0.08); }
+.vilna-done-chip.ok { background-color: alpha(@success_bg_color, 0.18);
+    color: @success_color; }
+.vilna-done-lead { font-size: 12.5pt; }
+.vilna-done-button { min-width: 160px; padding: 10px 24px; font-weight: 700; }
+"""
+_css_loaded = False
+
+
+def _load_css() -> None:
+    global _css_loaded
+    display = Gdk.Display.get_default()
+    if _css_loaded or display is None:
+        return
+    provider = Gtk.CssProvider()
+    provider.load_from_string(CSS)
+    Gtk.StyleContext.add_provider_for_display(
+        display, provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
+    )
+    _css_loaded = True
 
 
 class InstallWindow(Adw.ApplicationWindow):
@@ -46,6 +75,7 @@ class InstallWindow(Adw.ApplicationWindow):
         self.on_end = on_end
         self.ended = False
         self.said: str | None = None  # the step last said to the screen reader
+        _load_css()
         self.set_title(_(eng.TITLE))
         self.set_default_size(720, 560)
         self.connect("close-request", lambda *_a: not self.ended)
@@ -62,9 +92,6 @@ class InstallWindow(Adw.ApplicationWindow):
         # release sign sits on it (branch.py, release.py).
         self.branch = Branch()
         page.append(self.branch)
-        self.release = Gtk.Label(label=f"Vilna {release.NAME}", visible=False)
-        self.release.add_css_class("dim-label")
-        page.append(self.release)
         self.bar = Gtk.ProgressBar(show_text=True)
         self.bar.update_property([Gtk.AccessibleProperty.LABEL], [_(eng.TITLE)])
         page.append(self.bar)
@@ -84,14 +111,24 @@ class InstallWindow(Adw.ApplicationWindow):
         buttons = Gtk.Box(spacing=12, halign=Gtk.Align.END, valign=Gtk.Align.END, vexpand=True)
         self.close_button = Gtk.Button(label=_(eng.CLOSE), visible=False)
         self.close_button.connect("clicked", lambda *_a: self._end(False))
-        self.restart = Gtk.Button(label=_(eng.RESTART), visible=False)
-        self.restart.add_css_class("suggested-action")
-        self.restart.connect("clicked", self._on_restart)
         buttons.append(self.close_button)
-        buttons.append(self.restart)
         page.append(buttons)
+        # «Done» (the designer's screen, wave 4): the Blavet wallpaper under a
+        # veil, the whole branch with the kingfisher, two chips, the title and
+        # the two buttons, all in the middle. Built now, shown at the end.
+        self.backdrop = Gtk.Picture(hexpand=True, vexpand=True, visible=False)
+        self.backdrop.set_content_fit(Gtk.ContentFit.COVER)
+        self.backdrop.set_accessible_role(Gtk.AccessibleRole.PRESENTATION)
+        self.veil = Gtk.Box(hexpand=True, vexpand=True, visible=False)
+        self.veil.add_css_class("vilna-done-veil")
+        self.page = page
+        self.done_box = self._build_done()
+        self.restart = self.done_restart  # shown only on the «Done» screen
         # The theme button stays in the corner while the installation runs.
-        overlay = Gtk.Overlay(child=page)
+        overlay = Gtk.Overlay(child=self.backdrop)
+        overlay.add_overlay(self.veil)
+        overlay.add_overlay(page)
+        overlay.add_overlay(self.done_box)
         theme = style.theme_button(_)
         theme.set_halign(Gtk.Align.END)
         theme.set_valign(Gtk.Align.START)
@@ -100,7 +137,68 @@ class InstallWindow(Adw.ApplicationWindow):
         theme.add_css_class("flat")
         overlay.add_overlay(theme)
         self.set_content(overlay)
+        manager = Adw.StyleManager.get_default()
+        handler = manager.connect("notify::dark", lambda *_a: self._show_theme())
+        self.connect("destroy", lambda *_a: manager.disconnect(handler))
         self.show_state(None)
+
+    def _build_done(self) -> Gtk.Box:
+        _ = self._
+        box = Gtk.Box(
+            orientation=Gtk.Orientation.VERTICAL,
+            spacing=14,
+            halign=Gtk.Align.CENTER,
+            valign=Gtk.Align.CENTER,
+            visible=False,
+        )
+        self.done_slot = Gtk.Box(halign=Gtk.Align.CENTER)  # the branch moves in here
+        box.append(self.done_slot)
+        chips = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER, margin_top=8)
+        ok = Gtk.Box(spacing=6)
+        ok.add_css_class("vilna-done-chip")
+        ok.add_css_class("ok")
+        ok.append(Gtk.Image(icon_name="emblem-ok-symbolic", pixel_size=16))
+        ok.append(Gtk.Label(label=_(eng.DONE_CHIP)))
+        chips.append(ok)
+        sign = Gtk.Box(spacing=8)
+        sign.add_css_class("vilna-done-chip")
+        self.small_mark = Gtk.Image(pixel_size=22)
+        sign.append(self.small_mark)
+        sign.append(Gtk.Label(label=_(start_screen.RELEASE_CHIP)))
+        chips.append(sign)
+        box.append(chips)
+        self.done_title = Gtk.Label(label=_(eng.DONE), justify=Gtk.Justification.CENTER, wrap=True)
+        self.done_title.add_css_class("vilna-done-title")
+        box.append(self.done_title)
+        self.done_lead = Gtk.Label(
+            label=_(eng.DONE_LEAD), wrap=True, max_width_chars=52, justify=Gtk.Justification.CENTER
+        )
+        self.done_lead.add_css_class("vilna-done-lead")
+        box.append(self.done_lead)
+        buttons = Gtk.Box(spacing=16, halign=Gtk.Align.CENTER, margin_top=14)
+        self.done_close = Gtk.Button(label=_(eng.CLOSE))
+        self.done_close.add_css_class("pill")
+        self.done_close.add_css_class("vilna-done-button")
+        self.done_close.connect("clicked", lambda *_a: self._end(False))
+        self.done_restart = Gtk.Button(label=_(eng.RESTART))
+        self.done_restart.add_css_class("pill")
+        self.done_restart.add_css_class("vilna-go")
+        self.done_restart.add_css_class("vilna-done-button")
+        self.done_restart.connect("clicked", self._on_restart)
+        buttons.append(self.done_close)
+        buttons.append(self.done_restart)
+        box.append(buttons)
+        return box
+
+    def _show_theme(self) -> None:
+        """The wallpaper and the release sign of «Done» follow the theme."""
+        from vilna_installer import welcome  # late: welcome loads the next screens
+
+        variant = "dark" if Adw.StyleManager.get_default().get_dark() else "light"
+        self.backdrop.set_paintable(
+            welcome._wallpaper(welcome.BACKGROUNDS / f"vilna-blavet-{variant}.jpg")
+        )
+        self.small_mark.set_from_file(str(release.mark(variant == "dark")))
 
     # what the engine wrote
 
@@ -145,18 +243,28 @@ class InstallWindow(Adw.ApplicationWindow):
         self.ended = True
         self.title.set_label(title)
         self.lead.set_label(lead)
-        self.restart.set_visible(ok)
-        self.close_button.set_visible(True)
+        self.close_button.set_visible(not ok)
         if ok:
-            # «Done»: the whole branch with the release sign, no bar and no list.
-            self.branch.finish()
-            self.branch.set_vexpand(True)
-            self.release.set_visible(True)
-            self.bar.set_visible(False)
-            self.steps.set_visible(False)
-        (self.restart if ok else self.close_button).grab_focus()
-        if hasattr(self.lead, "announce"):  # GTK 4.14+
-            self.lead.announce(f"{title}. {lead}", Gtk.AccessibleAnnouncementPriority.HIGH)
+            self._show_done()
+        (self.done_restart if ok else self.close_button).grab_focus()
+        spoken = self.done_lead if ok else self.lead  # the one that is on the screen
+        if hasattr(spoken, "announce"):  # GTK 4.14+
+            spoken.announce(f"{title}. {lead}", Gtk.AccessibleAnnouncementPriority.HIGH)
+
+    def _show_done(self) -> None:
+        """The designer's «Done» screen in place of the progress page."""
+        self.branch.finish()
+        self.page.remove(self.branch)
+        # Big where there is room (the live image runs fullscreen), else as wide as the window.
+        width = max(640, min(880, (self.get_width() or 720) - 64))
+        self.branch.set_content_width(width)
+        self.branch.set_content_height(round(width * 3 / 8))
+        self.done_slot.append(self.branch)
+        self.page.set_visible(False)
+        self.backdrop.set_visible(True)
+        self.veil.set_visible(True)
+        self.done_box.set_visible(True)
+        self._show_theme()
 
     def poll(self) -> bool:
         state = self.show_state(eng.read_progress(self.progress_path))

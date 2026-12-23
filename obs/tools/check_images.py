@@ -92,6 +92,7 @@ def resolve(image: str, capabilities: list[str]) -> list[str]:
             [
                 "zypper",
                 "--non-interactive",
+                "--gpg-auto-import-keys",
                 "--installroot",
                 root,
                 "install",
@@ -111,7 +112,19 @@ def resolve(image: str, capabilities: list[str]) -> list[str]:
     if result.returncode == 0 and summary:
         print(f"{image}: zypper resolves all packages: {summary[-1].strip()}")
         return []
-    return [f"{image}: zypper cannot resolve the packages:\n{detail}"]
+    # A capability nobody provides is usually a package that was renamed:
+    # list what the repositories have under a similar name.
+    hints = ""
+    for name in sorted(set(re.findall(r"nothing provides '([^' ]+)'", detail))):
+        stem = re.sub(r"[-_0-9.]+$", "", name)
+        found = subprocess.run(
+            ["zypper", "--non-interactive", "search", "--provides", f"{stem}*"],
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        hints += f"\nSimilar to {name}:\n{(found.stdout + found.stderr).strip()}"
+    return [f"{image}: zypper cannot resolve the packages:\n{detail}{hints}"]
 
 
 # Images OBS wraps into RPMs of their own name in the images repository

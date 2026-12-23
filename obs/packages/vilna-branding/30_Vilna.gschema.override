@@ -93,6 +93,12 @@ animation-time=0.28
 install-bundles-system-wide=false
 enable-repos-dialog=false
 
+# Alt+Shift switches the keyboard layout, as on Windows; Super+Space, GNOME's
+# own, works too (issue #776). Also on the login screen. The system's
+# keyboard options (localed), when someone set them, replace this.
+[org.gnome.desktop.input-sources]
+xkb-options=['grp:alt_shift_toggle']
+
 [org.gnome.desktop.peripherals.touchpad]
 tap-to-click=true
 
@@ -129,7 +135,7 @@ exec-arg='--'
 # The terminal is Ptyxis, not GNOME Console: Console has no setting for
 # a see-through background (Denys asked for one, 2026-11-24). Everyone
 # starts in one profile, «Vilna»: the Vilna palette (vilna.palette,
-# copied to the person's palettes by user-tmpfiles.d/vilna-ptyxis.conf;
+# linked into the person's palettes by user-tmpfiles.d/vilna-ptyxis.conf;
 # without it Ptyxis falls back to its GNOME palette) and the background
 # at 92 %, so the wallpaper shows through a little and the text keeps
 # 4.5:1 (tools/check_terminal.py). The window follows the light/dark

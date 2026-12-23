@@ -47,13 +47,17 @@ def tasks_and_sources() -> tuple[list[dict], dict[str, dict]]:
 
 def test_set_counts_and_languages() -> None:
     tasks, sources = tasks_and_sources()
-    assert len(tasks) == 70
+    assert len(tasks) == 72
     facts = [t for t in tasks if t["category"] == FACT_CATEGORY]
     absent = [t for t in tasks if t["category"] == ABSENT_CATEGORY]
-    assert len(facts) == 60
+    assert len(facts) == 62
     assert len(absent) == 10
     assert {t["category"] for t in tasks} == {FACT_CATEGORY, ABSENT_CATEGORY}
-    assert Counter(t["checks"]["lang"] for t in facts) == dict.fromkeys(HELP_LANGS, 12)
+    assert Counter(t["checks"]["lang"] for t in facts) == {
+        **dict.fromkeys(HELP_LANGS, 12),
+        "uk": 13,
+        "en": 13,
+    }
     assert Counter(t["checks"]["lang"] for t in absent) == dict.fromkeys(HELP_LANGS, 2)
     ids = [t["id"] for t in tasks]
     assert len(ids) == len(set(ids))

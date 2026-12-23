@@ -206,9 +206,9 @@ def test_examples_file_has_three_phrases_in_each_of_fifteen_languages():
                 rows = block[lang]
                 assert len(rows) == 3, f"{tool_id} {name}/{lang}"
                 assert all(isinstance(s, str) and s.strip() for s in rows)
-    assert ops == 86
+    assert ops == 88
     loaded = load_examples()
-    assert len(loaded) == 86
+    assert len(loaded) == 88
     for phrases in loaded.values():
         assert len(phrases) >= 15
 
@@ -567,3 +567,14 @@ def test_the_best_newcomer_comes_first_among_the_places_that_changed():
     assert len(entered) >= 2
     ranked = scores(ops, query)
     assert entered == sorted(entered, key=lambda name: -ranked[name])
+
+
+def test_dividing_does_not_ask_for_the_calendar_but_events_still_do():
+    # "поділити" starts with the letters of "поді(я)": it moved seven calendar functions
+    # into the set and made the model read the whole list again (iapc, 2026-12-20).
+    ops = ops_of()
+    hits = support_hits(ops, "Скільки буде 7 поділити на 16?")
+    assert not [f for f, h in hits.items() if h and f.startswith("calendar_")]
+    for query in ("Які події в мене завтра?", "Додай подію на п'ятницю"):
+        hits = support_hits(ops, query)
+        assert any(h for f, h in hits.items() if f.startswith("calendar_")), query

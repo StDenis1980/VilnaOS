@@ -40,6 +40,7 @@ from vilna_mcp_weather.geocode import (
     parse_body,
     read_limited,
     split_country,
+    system_location,
     transliterate_variants,
     uk_latin,
     url_query_country,
@@ -685,9 +686,32 @@ def test_valencia_is_not_guessed():
     assert "Valencia" in regions and "Carabobo" in regions
 
 
-def test_resolve_does_not_pick_an_ambiguous_name():
+NOWHERE = {"zone": "Etc/UTC", "region": "C", "lang": "C"}  # no home country
+
+
+def test_resolve_does_not_pick_between_cities_of_like_size():
     transport = FakeTransport().put("Valencia", [VALENCIA_ES, VALENCIA_VE])
-    assert geocoder(transport).resolve("Valencia") is None
+    assert geocoder(transport, **NOWHERE).resolve("Valencia") is None
+
+
+def test_resolve_takes_the_city_in_the_home_country():
+    transport = FakeTransport().put("Valencia", [VALENCIA_ES, VALENCIA_VE])
+    found = geocoder(transport, zone="Europe/Madrid", zone_tab=ZONE_TAB).resolve("Valencia")
+    assert found == (VALENCIA_ES["latitude"], VALENCIA_ES["longitude"])
+
+
+def test_resolve_takes_a_city_far_larger_than_its_namesakes_wherever_home_is():
+    town = dict(VALENCIA_ES, population=66_000)
+    village = dict(VALENCIA_VE, population=2_000)
+    transport = FakeTransport().put("Valencia", [village, town])
+    found = geocoder(transport, **NOWHERE).resolve("Valencia")
+    assert found == (town["latitude"], town["longitude"])
+
+
+def test_an_unknown_population_does_not_make_the_other_city_obvious():
+    unknown = dict(VALENCIA_VE, population=0)
+    transport = FakeTransport().put("Valencia", [VALENCIA_ES, unknown])
+    assert geocoder(transport, **NOWHERE).resolve("Valencia") is None
 
 
 def test_valencia_in_spain_is_unique():
@@ -1012,3 +1036,35 @@ def test_every_language_has_my_place_phrases():
     for language in LANGUAGES:
         assert MY_PLACE_PHRASES[language], language
         assert all(len(p) >= 2 for p in MY_PLACE_PHRASES[language])
+
+
+def test_a_cyrillic_name_is_asked_for_in_ukrainian_when_no_language_is_given():
+    asked = []
+
+    class Spy:
+        def get(self, url, *, timeout, max_bytes):
+            asked.append(url_query_lang(url))
+            raise TransportError("no_network", "test")
+
+    search = Geocoder(Spy(), enabled=True)
+    search.lookup("Валенсія")
+    search.lookup("Valencia")
+    assert asked[0] == "uk" and asked[-1] == "en"
+
+
+def test_the_system_clock_and_locale_say_where_home_is(tmp_path):
+    zones = tmp_path / "zoneinfo"
+    (zones / "Europe").mkdir(parents=True)
+    (zones / "Europe" / "Madrid").write_bytes(b"")
+    (zones / "zone.tab").write_text(ZONE_TAB, encoding="utf-8")
+    localtime = tmp_path / "localtime"
+    localtime.symlink_to(zones / "Europe" / "Madrid")
+    found = system_location(
+        {"LANG": "uk_UA.UTF-8"}, localtime=localtime, zone_tab=zones / "zone.tab"
+    )
+    assert home_country(**found) == "ES"
+    # Without a readable clock the locale is what is left.
+    found = system_location(
+        {"LANG": "uk_UA.UTF-8"}, localtime=tmp_path / "none", zone_tab=tmp_path / "none"
+    )
+    assert home_country(**found) == "UA"

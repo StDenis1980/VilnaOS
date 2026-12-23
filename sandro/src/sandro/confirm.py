@@ -13,6 +13,7 @@ import contextlib
 import importlib.util
 import json
 import os
+import re
 import select
 import subprocess
 import sys
@@ -99,8 +100,18 @@ _LABELS = {
 def readable_resource(uri: str) -> str:
     """``file:///home/ola/%D0%97%D0%B2%D1%96%D1%82`` → ``/home/ola/Звіт``."""
     if uri.startswith("file://"):
-        return unquote(urlsplit(uri).path)
-    return uri
+        uri = unquote(urlsplit(uri).path)
+    return _without_portal_prefix(uri)
+
+
+# A folder or file the person gave a sandboxed Gloxi is seen at
+# /run/flatpak/doc/<id>/<name> (sandbox) or /run/user/<uid>/doc/<id>/<name>
+# (host). The prefix is plumbing; the person knows only <name>.
+_PORTAL_PREFIX = re.compile(r"^/run/(?:flatpak|user/\d+)/doc/[0-9A-Za-z_-]+/(?=[^/])")
+
+
+def _without_portal_prefix(path: str) -> str:
+    return _PORTAL_PREFIX.sub("", path, count=1)
 
 
 # The lines a tool's preview gives (`facts` of vilna-mcp-apps' describe,
@@ -188,12 +199,101 @@ def shown(text: str) -> str:
     return "".join(c if c.isprintable() else f"\\u{ord(c):04x}" for c in text)
 
 
+# What the system service words in English when it asks for itself; translated here.
+OWN_QUESTIONS = (
+    "Let AI agents other than Gloxi ask Sandro for access?",
+    "Each program is asked about separately the first time and can only read.",
+    "Let the program «{name}» read the state of this computer (agent access, observer)?",
+    "A program that is not Gloxi asks to use Sandro as an AI agent. It could only read, "
+    "within the folders you allowed, and every call is written to its own journal.",
+)
+
+
+def own_text(text: str) -> str:
+    """The translation of what Sandro words in English for itself. The program's name in
+    the pairing question is not part of the message, so it is cut out and put back."""
+    found = re.fullmatch(
+        r"Let the program «(.*)» read the state of this computer \(agent access, observer\)\?",
+        text,
+        re.S,
+    )
+    if found:
+        return _(OWN_QUESTIONS[2]).format(name=found.group(1))
+    return _(text)
+
+
+# How Sandro words a question an outside agent raises: the name comes from Sandro's own
+# record, the rest is the tool's summary, translated like any other.
+AGENT_SUMMARY = "Program «{name}»: {what}"
+_AGENT_ASKS = re.compile(r"Agent «(.*?)»: (.*)", re.S)
+
+
+def asked_by_agent(summary: str, taint_sources=()) -> bool:
+    """A question raised by an outside agent (not Gloxi): Sandro put its name in front."""
+    return bool(_AGENT_ASKS.fullmatch(summary)) and any(
+        str(s).startswith("agent:") for s in taint_sources
+    )
+
+
+def _desktop_name(app_id: str) -> str:
+    """The program's name from its .desktop file (Flatpak exports included); "" if none."""
+    try:
+        from gi.repository import Gio
+
+        info = Gio.DesktopAppInfo.new(f"{app_id}.desktop")
+        return (info.get_display_name() or "").strip() if info else ""
+    except Exception:  # no GLib here, or no such program: the id is the fallback
+        return ""
+
+
+def program_name(app_id: str) -> str:
+    """What the person calls the program: its name, else the app-id as Sandro has it."""
+    return _desktop_name(app_id) or app_id
+
+
+def source_label(source: str) -> str:
+    """A taint source for a person: ``agent:io.github.qwersyk.Newelle`` → ``Newelle``."""
+    if source.startswith("agent:") and len(source) > len("agent:"):
+        return program_name(source[len("agent:") :])
+    return source
+
+
+def agent_text(summary: str) -> str:
+    """The agent's question in the person's language; the name is the program's own."""
+    found = _AGENT_ASKS.fullmatch(summary)
+    if not found:
+        return _(summary)
+    return _(AGENT_SUMMARY).format(name=program_name(found.group(1)), what=_(found.group(2)))
+
+
+def own_question(tool: str) -> bool:
+    """A question Sandro itself asks (turning the door for other agents on), not
+    one a program or Gloxi asks on a person's behalf: its heading must not say Gloxi."""
+    return tool.startswith("org.vilna.sandro.")
+
+
 def render(question: Question) -> str:
+    own = own_question(question.tool)
+    agent = not own and asked_by_agent(question.summary, question.taint_sources)
+    summary = (
+        own_text(question.summary)
+        if own
+        else agent_text(question.summary)
+        if agent
+        else question.summary
+    )
+    heading = (
+        _("Sandro asks for your permission")
+        if own or agent
+        else _("Sandro: Gloxi asks for permission")
+    )
     lines = [
         "",
-        f"─── {_('Sandro: Gloxi asks for permission')} ───",
-        f"  {shown(question.summary)}  ({question.level.name})",
-        "  " + _("Gloxi's reason: ") + shown(question.reason),
+        f"─── {heading} ───",
+        f"  {shown(summary)}  ({question.level.name})",
+        "  "
+        + (_("Reason: ") if own or agent else _("Gloxi's reason: "))
+        + shown(own_text(question.reason) if own_question(question.tool) else question.reason),
     ]
     lines += [f"    • {shown(readable_resource(r))}" for r in question.resources[:10]]
     if len(question.resources) > 10:

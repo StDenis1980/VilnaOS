@@ -1,0 +1,11 @@
+-------------------------------------------------------------------
+Tue Dec 22 13:45:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Create /var/lib/vilna-mcp-reminders from boot (tmpfiles.d): without it
+  vilna-reminders.service failed and restarted every 10 seconds
+
+-------------------------------------------------------------------
+Thu Dec 17 22:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Initial package: MCP server "reminders" 0.1, started by Sandro as the person
+  (vilna-mcp-reminders@.service); until now it was not built in OBS

@@ -167,17 +167,42 @@ def folder(name: str) -> str:
     return svg128(name, body)
 
 
+def _risk(level: int) -> str:
+    """Risk level 0-4: the Sandro mark's four rhombi, ``level`` of them solid.
+
+    The rhombi (top, right, bottom, left) fill clockwise, so the count alone
+    says the level, with no colour and no dots too small to see at 16 px.
+    The rest stay as outlines, so even R0 is a whole figure, not nothing.
+    """
+    parts = []
+    for i, (cx, cy) in enumerate(((8, 3.9), (12.1, 8), (8, 12.1), (3.9, 8))):
+        r = 2.9
+        def pt(x: float, y: float) -> str:
+            return f"{x:g} {y:g}"
+
+        outer = (f"M{pt(cx, cy - r)} L{pt(cx + r, cy)} L{pt(cx, cy + r)} "
+                 f"L{pt(cx - r, cy)}Z")
+        if i < level:
+            parts.append(outer)
+        else:
+            k = 1.2
+            parts.append(f"{outer} M{pt(cx, cy - k)} L{pt(cx - k, cy)} "
+                         f"L{pt(cx, cy + k)} L{pt(cx + k, cy)}Z")
+    return f'<path d="{" ".join(parts)}" fill-rule="evenodd"/>'
+
+
+
 # symbolic 16×16: один колір, сітка Adwaita (2-px лінії, 1-px відступ від краю).
 SYMBOLIC = {
     "status": {
         "vilna-masked": '<path d="M2 4 Q8 1 14 4 V8 Q14 13 8 15 Q2 13 2 8Z M5 7 a1.5 1.2 0 1 0 0.01 0Z M11 7 a1.5 1.2 0 1 0 0.01 0Z" fill-rule="evenodd"/>',
         "vilna-local": '<path d="M2 3 H14 V11 H2Z M3.5 4.5 V9.5 H12.5 V4.5Z" fill-rule="evenodd"/><rect x="5" y="12" width="6" height="2" rx="1"/>',
         "vilna-cloud": '<path d="M4.5 13 A3.5 3.5 0 0 1 4 6.05 A4.5 4.5 0 0 1 12.6 6.6 A3.2 3.2 0 0 1 12 13Z"/>',
-        "vilna-risk-0": '<path d="M8 1 L14 3.5 V8 Q14 13 8 15 Q2 13 2 8 V3.5Z M8 3 L4 4.8 V8 Q4 11.6 8 13 Q12 11.6 12 8 V4.8Z" fill-rule="evenodd"/>',
-        "vilna-risk-1": '<path d="M8 1 L14 3.5 V8 Q14 13 8 15 Q2 13 2 8 V3.5Z M8 3 L4 4.8 V8 Q4 11.6 8 13 Q12 11.6 12 8 V4.8Z" fill-rule="evenodd"/><rect x="7" y="7" width="2" height="2" rx="1"/>',
-        "vilna-risk-2": '<path d="M8 1 L14 3.5 V8 Q14 13 8 15 Q2 13 2 8 V3.5Z M8 3 L4 4.8 V8 Q4 11.6 8 13 Q12 11.6 12 8 V4.8Z" fill-rule="evenodd"/><rect x="5.5" y="7" width="2" height="2" rx="1"/><rect x="8.5" y="7" width="2" height="2" rx="1"/>',
-        "vilna-risk-3": '<path d="M8 1 L14 3.5 V8 Q14 13 8 15 Q2 13 2 8 V3.5Z M8 3 L4 4.8 V8 Q4 11.6 8 13 Q12 11.6 12 8 V4.8Z" fill-rule="evenodd"/><rect x="7" y="5" width="2" height="2" rx="1"/><rect x="5.5" y="8" width="2" height="2" rx="1"/><rect x="8.5" y="8" width="2" height="2" rx="1"/>',
-        "vilna-risk-4": '<path d="M8 1 L14 3.5 V8 Q14 13 8 15 Q2 13 2 8 V3.5Z"/>',
+        "vilna-risk-0": _risk(0),
+        "vilna-risk-1": _risk(1),
+        "vilna-risk-2": _risk(2),
+        "vilna-risk-3": _risk(3),
+        "vilna-risk-4": _risk(4),
     },
     "actions": {
         "vilna-consent": '<path d="M2 8.5 L6 12.5 L14 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',

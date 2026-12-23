@@ -1,10 +1,18 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Manifest for the "hardware" MCP server (mcp/hardware, Gloxi 0.2).
-# It only reads /sys and /proc (and the free space of the disks): the model of the computer, its processor,
+# It reads /sys and /proc (and the free space of the disks): the model of the computer, its processor,
 # memory, graphics and network adapters with their kernel drivers, and the
-# state of the network adapters (Wi-Fi or cable, link speed, signal). It runs
-# no program and uses no network, and it never reads serial numbers, MAC or IP
+# state of the network adapters (Wi-Fi or cable, link speed, signal). The one
+# program it runs is `systemctl --failed` (fixed arguments, no shell) for
+# hardware_services, which gives the names of failed units, never journal
+# messages. It uses no network, and it never reads serial numbers, MAC or IP
 # addresses, names of networks or the name of the computer.
+# hardware_now reads /proc/stat, /proc/meminfo and, per process, only the short
+# program name (comm) with its processor time and memory, over half a second:
+# never the command line, its arguments, the owner or the window titles. The
+# names go only to the local model (nothing leaves the computer).
+# hardware_doctor runs `vilna-doctor --json` (fixed arguments, no shell): failed services, error
+# counts per service (names and numbers, never messages), space, memory. A missing program is said.
 # Gloxi offers these operations only when [tools] hardware is on (off by default).
 tool = "org.vilna.mcp.hardware"
 description = "Hardware and network adapters of this computer"
@@ -25,3 +33,15 @@ summary = "See the network adapters of this computer"
 [operations.hardware_health]
 level = "R0"
 summary = "See how the computer is doing: disk space, memory, battery"
+
+[operations.hardware_now]
+level = "R0"
+summary = "See what loads this computer right now: processor, memory and the programs that use them"
+
+[operations.hardware_services]
+level = "R0"
+summary = "See which services of this computer have failed"
+
+[operations.hardware_doctor]
+level = "R0"
+summary = "See one report of what is wrong with this computer"

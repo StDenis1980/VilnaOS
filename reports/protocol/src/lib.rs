@@ -68,6 +68,7 @@ static IMAGE: LazyLock<Option<Regex>> =
     LazyLock::new(|| re(r"^[A-Za-z0-9][A-Za-z0-9 ._+-]{0,63}$"));
 static SIGNAL: LazyLock<Option<Regex>> = LazyLock::new(|| re(r"^SIG[A-Z0-9]{2,10}$"));
 static EXCEPTION: LazyLock<Option<Regex>> = LazyLock::new(|| re(r"^[A-Za-z_][A-Za-z0-9_.]{0,99}$"));
+static REASON: LazyLock<Option<Regex>> = LazyLock::new(|| re(r"^[a-z][a-z0-9-]{0,39}$"));
 static ARCH: LazyLock<Option<Regex>> = LazyLock::new(|| re(r"^[a-z0-9_]{1,16}$"));
 static LOCALE: LazyLock<Option<Regex>> = LazyLock::new(|| re(r"^[a-z]{2,3}([_-][A-Za-z]{2,4})?$"));
 static MODULE: LazyLock<Option<Regex>> =
@@ -408,6 +409,12 @@ pub enum CrashKind {
     Exception,
     /// A Rust panic (`sandrod`).
     Panic,
+    /// A packaged systemd service ended in failure (`reason`: exit-code,
+    /// timeout, watchdog, ...), found in the journal.
+    Service,
+    /// A program was killed because the computer ran out of memory (the
+    /// kernel's OOM killer or `systemd-oomd`); `reason` says which.
+    Oom,
 }
 
 impl CrashKind {
@@ -416,6 +423,8 @@ impl CrashKind {
             CrashKind::Signal => "signal",
             CrashKind::Exception => "exception",
             CrashKind::Panic => "panic",
+            CrashKind::Service => "service",
+            CrashKind::Oom => "oom",
         }
     }
 }
@@ -456,6 +465,8 @@ pub struct CrashWire {
     pub signal: Option<String>,
     pub exception: Option<String>,
     pub location: Option<String>,
+    /// Why a service failed (`kind` `service`): systemd's result word.
+    pub reason: Option<String>,
     #[serde(default)]
     pub frames: Vec<FrameWire>,
     pub locale: Option<String>,
@@ -542,6 +553,8 @@ pub struct Crash {
     pub exception: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none", default)]
     pub location: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none", default)]
+    pub reason: Option<String>,
     pub frames: Vec<Frame>,
     #[serde(skip_serializing_if = "Option::is_none", default)]
     pub locale: Option<String>,
@@ -571,8 +584,23 @@ impl Crash {
             "signal" => CrashKind::Signal,
             "exception" => CrashKind::Exception,
             "panic" => CrashKind::Panic,
-            _ => return Err(invalid("kind", "must be signal, exception or panic")),
+            "service" => CrashKind::Service,
+            "oom" => CrashKind::Oom,
+            _ => {
+                return Err(invalid(
+                    "kind",
+                    "must be signal, exception, panic, service or oom",
+                ));
+            }
         };
+        let with_reason = matches!(kind, CrashKind::Service | CrashKind::Oom);
+        let reason = shaped(w.reason, &REASON).filter(|_| with_reason);
+        if with_reason && reason.is_none() {
+            return Err(invalid(
+                "reason",
+                "a service or oom report needs a reason word (lowercase letters and -)",
+            ));
+        }
         let packaging = match w.program.packaging.as_deref() {
             Some("rpm") => Packaging::Rpm,
             Some("flatpak") => Packaging::Flatpak,
@@ -600,6 +628,7 @@ impl Crash {
                 .location
                 .map(|l| scrub(one_line(&l).trim(), 300))
                 .filter(|l| !l.is_empty() && kind == CrashKind::Panic),
+            reason,
             frames,
             locale: shaped(w.locale, &LOCALE),
             arch: shaped(w.arch, &ARCH),
@@ -627,6 +656,7 @@ impl Crash {
             self.signal
                 .as_deref()
                 .or(self.exception.as_deref())
+                .or(self.reason.as_deref())
                 .unwrap_or(""),
             place.as_deref().unwrap_or(""),
             &top.join("|"),
@@ -657,6 +687,18 @@ impl Crash {
 
     /// A one-line title for the issue: `gloxi: KeyError in gloxi/chat.py!run`.
     pub fn title(&self) -> String {
+        match (self.kind, &self.reason) {
+            (CrashKind::Service, Some(reason)) => {
+                return truncate(&format!("{}: service failed ({reason})", self.program), 120);
+            }
+            (CrashKind::Oom, Some(reason)) => {
+                return truncate(
+                    &format!("{}: killed, out of memory ({reason})", self.program),
+                    120,
+                );
+            }
+            _ => {}
+        }
         let what = self
             .signal
             .as_deref()
@@ -688,6 +730,14 @@ pub enum FeedbackKind {
     Bug,
     Idea,
     Other,
+    /// A Gloxi answer a tester marked as bad, as an anonymised bench case
+    /// (`/badanswer`). Never carries a reply address and is never published.
+    #[serde(rename = "bad-answer")]
+    BadAnswer,
+    /// What a test build of Gloxi did, one line per message, without any text of
+    /// the talk; sent only after the tester said yes. Never carries a reply
+    /// address and is never published.
+    Usage,
 }
 
 /// Where the feedback was written (ADR 0018 section 5).
@@ -780,7 +830,14 @@ impl Feedback {
             "bug" => FeedbackKind::Bug,
             "idea" => FeedbackKind::Idea,
             "other" | "" => FeedbackKind::Other,
-            _ => return Err(invalid("kind", "must be bug, idea or other")),
+            "bad-answer" => FeedbackKind::BadAnswer,
+            "usage" => FeedbackKind::Usage,
+            _ => {
+                return Err(invalid(
+                    "kind",
+                    "must be bug, idea, other, bad-answer or usage",
+                ));
+            }
         };
         let channel = match w.channel.as_str() {
             "gloxi" => Channel::Gloxi,
@@ -797,7 +854,12 @@ impl Feedback {
         if w.text.chars().count() > MAX_TEXT_CHARS {
             return Err(invalid("text", "is longer than 8000 characters"));
         }
+        // A bad answer is a test case, not a conversation: no reply address is
+        // kept and nothing of it is ever put in a public issue.
+        // The usage lines of a test build are the same.
+        let nameless = matches!(kind, FeedbackKind::BadAnswer | FeedbackKind::Usage);
         let contact = match w.contact.as_deref().map(str::trim) {
+            _ if nameless => None,
             None | Some("") => None,
             Some(c) if c.len() <= 254 && matches(&EMAIL, c) => Some(c.to_owned()),
             Some(_) => {
@@ -837,7 +899,7 @@ impl Feedback {
             locale: shaped(w.locale, &LOCALE),
             program: checked(w.program, &PROGRAM),
             version: checked(w.version, &VERSION),
-            may_publish: w.may_publish,
+            may_publish: w.may_publish && !nameless,
             contact,
         })
     }

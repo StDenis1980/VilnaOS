@@ -67,7 +67,37 @@ TOOLS = [
         "battery wear and charge, hours since the last start, and `attention`, the "
         "list of what is wrong (empty if nothing). Use it for 'why is it slow', "
         "'am I running out of space', 'is my battery ok'. It does not look at "
-        "failed services or waiting updates.",
+        "failed services (hardware_services) or waiting updates.",
+        {},
+        [],
+        **_READ,
+    ),
+    _tool(
+        "hardware_now",
+        "How loaded the computer is right now: processor load measured over half a "
+        "second, memory, which programs (by their short name) use the most processor "
+        "and memory, and `attention`, what is wrong (empty if nothing). Use it for "
+        "'what is slowing it down', 'what is using the processor or memory'. It "
+        "does not see the graphics card or NPU load; it takes about half a second.",
+        {},
+        [],
+        **_READ,
+    ),
+    _tool(
+        "hardware_services",
+        "Which services of the system and of the person's session have failed: "
+        "their names only, never their messages. Use it for 'why does something "
+        "not work', 'what is broken', 'is any service down'.",
+        {},
+        [],
+        **_READ,
+    ),
+    _tool(
+        "hardware_doctor",
+        "One report of what is wrong with this computer, from vilna-doctor: failed "
+        "services, how many errors each service wrote to the journal since the start "
+        "(names and counts, never the messages), free space, memory and swap, uptime. "
+        "Use it when asked to diagnose the computer or to prepare a bug report.",
         {},
         [],
         **_READ,
@@ -93,6 +123,9 @@ class Server:
             "hardware_report": lambda: sysinfo.hardware(self.root),
             "hardware_network": lambda: sysinfo.network(self.root),
             "hardware_health": lambda: sysinfo.health(self.root),
+            "hardware_now": lambda: sysinfo.now(self.root),
+            "hardware_services": sysinfo.services,
+            "hardware_doctor": sysinfo.doctor,
         }
 
     def handle(self, msg: Any) -> dict | None:

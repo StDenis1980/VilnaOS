@@ -281,6 +281,13 @@ export class PanelView {
                 this._submit();
                 return Clutter.EVENT_STOP;
             }
+            if (key === Clutter.KEY_Return || key === Clutter.KEY_KP_Enter) {
+                // Shift+Enter: the new line is put in here. GNOME 51's
+                // Clutter.Text no longer inserts it for a field that is
+                // not activatable, so the key did nothing.
+                text.insert_unichar('\n');
+                return Clutter.EVENT_STOP;
+            }
             return Clutter.EVENT_PROPAGATE;
         });
         this._field = new St.ScrollView({
@@ -294,6 +301,14 @@ export class PanelView {
             this._field.set_child(fieldBox);
         else
             this._field.add_actor(fieldBox);
+        // A press anywhere in the bordered field, also on its padding beside the
+        // text, puts the typing cursor in the entry (before, only a press on the
+        // entry's own box did, and the rest of the field did nothing).
+        this._field.reactive = true;
+        this._field.connect('button-press-event', () => {
+            this._entry.grab_key_focus();
+            return Clutter.EVENT_PROPAGATE;
+        });
         // The border goes round the scrolled field, so it shows focus.
         this._entry.connect('key-focus-in', () => this._field.add_style_pseudo_class('focus'));
         this._entry.connect('key-focus-out', () => this._field.remove_style_pseudo_class('focus'));
@@ -447,7 +462,10 @@ export class PanelView {
         const t = this._t;
         const box = verticalBox({style_class: `vilna-gloxi-line ${line.kind}`, x_expand: true});
         if (line.caption)
-            box.add_child(new St.Label({text: line.caption, style_class: 'vilna-gloxi-caption'}));
+            box.add_child(new St.Label({
+                text: line.caption,
+                style_class: `vilna-gloxi-caption${line.place ? ` where-${line.place}` : ''}`,
+            }));
         const label = new St.Label({style_class: 'vilna-gloxi-text', x_expand: true});
         label.clutter_text.line_wrap = true;
         label.clutter_text.line_wrap_mode = Pango.WrapMode.WORD_CHAR;

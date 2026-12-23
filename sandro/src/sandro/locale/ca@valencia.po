@@ -892,3 +892,98 @@ msgstr "Gloxi ha desconnectat una VPN"
 
 msgid "Undo action {action_id}"
 msgstr "Desfà l'acció {action_id}"
+
+# Other AI agents (ADR 0038)
+msgid "Agent revoked."
+msgstr "Agent revocat."
+
+msgid "Agents"
+msgstr "Agents"
+
+msgid "Agents you let in"
+msgstr "Agents que has deixat entrar"
+
+msgid "An agent appears here after you let it in."
+msgstr "Un agent apareix ací quan el deixes entrar."
+
+msgid "App from a store"
+msgstr "Aplicació d’una botiga"
+
+msgid "Done."
+msgstr "Fet."
+
+msgid "Let other AI agents ask Sandro"
+msgstr "Permet que altres agents d’IA demanen accés a Sandro"
+
+msgid "No agents yet"
+msgstr "Encara no hi ha agents"
+
+msgid "Not changed: you said no."
+msgstr "Sense canvis: has dit que no."
+
+msgid "Not changed: {why}"
+msgstr "Sense canvis: {why}"
+
+msgid "Program on this computer"
+msgstr "Programa d’aquest ordinador"
+
+msgid "Revoke this agent?"
+msgstr "Vols revocar este agent?"
+
+msgid "Sends what it reads to a cloud model"
+msgstr "Envia el que llig a un model al núvol"
+
+msgid "Switch to a cloud model"
+msgstr "Canvia a un model al núvol"
+
+msgid "Switch to a local model"
+msgstr "Canvia a un model local"
+
+msgid "Works with a model on this computer"
+msgstr "Treballa amb un model d’este ordinador"
+
+msgid "can only look, never change"
+msgstr "només pot mirar, mai canviar"
+
+msgid "{name} will have to ask you again before it can look at anything."
+msgstr "{name} t’haurà de tornar a preguntar abans de poder mirar res."
+
+msgid "AI agents such as Claude Desktop or Cursor can ask Sandro to look at your files, settings and hardware. They can only look, never change, and Sandro asks you about each one the first time."
+msgstr "Els agents d’IA com Claude Desktop o Cursor poden demanar a Sandro que mire els teus fitxers, configuració i maquinari. Només poden mirar, mai canviar, i Sandro et pregunta per cadascun la primera vegada."
+
+# Sandro's own questions
+msgid "Each program is asked about separately the first time and can only read."
+msgstr "Es pregunta per cada programa per separat la primera vegada i només pot llegir."
+
+msgid "Let AI agents other than Gloxi ask Sandro for access?"
+msgstr "Vols permetre que altres agents d’IA, a part de Gloxi, demanen accés a Sandro?"
+
+msgid "Not changed: Sandro could not show you its window."
+msgstr "Sense canvis: Sandro no t’ha pogut mostrar la seua finestra."
+
+msgid "Not changed: there was no answer in time."
+msgstr "Sense canvis: no hi ha hagut resposta a temps."
+
+msgid "Reason: "
+msgstr "Motiu: "
+
+msgid "Sandro asks for your permission"
+msgstr "Sandro demana el teu permís"
+
+msgid "Let the program «{name}» read the state of this computer (agent access, observer)?"
+msgstr "Vols permetre que el programa «{name}» lligga l’estat d’este ordinador (accés d’agent, observador)?"
+
+msgid "A program that is not Gloxi asks to use Sandro as an AI agent. It could only read, within the folders you allowed, and every call is written to its own journal."
+msgstr "Un programa que no és Gloxi demana usar Sandro com a agent d’IA. Només podria llegir, dins de les carpetes que has permés, i cada crida s’escriu en el seu propi diari."
+
+msgid "Program «{name}»: {what}"
+msgstr "Programa «{name}»: {what}"
+
+msgid "Other agents"
+msgstr "Altres agents"
+
+msgid "{agent} asked to {what}"
+msgstr "{agent} ha demanat {what}"
+
+msgid "{agent}: {what}"
+msgstr "{agent}: {what}"

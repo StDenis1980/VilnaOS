@@ -19,6 +19,12 @@ on:
     paths: ["gloxi/**", "privacy-gateway/**", "sandro/**", "mcp/files/**", "mcp/settings/**", "mcp/calendar/**", "image/tinta-bundles.toml", "tools/tinta_bundles.py", "thirdparty/antigravity/**", "thirdparty/kiro/**", "thirdparty/warp/**", "thirdparty/electron-deb/**", "thirdparty/lumo/**", "thirdparty/mistral-vibe/**", ".github/workflows/flatpak.yml"]
   workflow_dispatch:
 
+# A new push to a pull request cancels that pull request's older run; runs on
+# main (and tags, and manual runs) are never cancelled, each has its own group.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 
@@ -355,4 +361,10 @@ jobs:
           BUNNY_STORAGE_PASSWORD: ${{ secrets.BUNNY_STORAGE_PASSWORD }}
           ZONE: ${{ vars.BUNNY_STORAGE_ZONE }}
           ENDPOINT: ${{ vars.BUNNY_STORAGE_ENDPOINT || 'storage.bunnycdn.com' }}
-        run: python3 gloxi/tools/upload_bunny.py vilna-flatpak --zone "$ZONE" --endpoint "$ENDPOINT"
+          REPO_URL: ${{ vars.VILNA_FLATPAK_URL }}
+        # An object is named by its content: one already on the public address
+        # with the same size is not sent again (the repository is rebuilt from
+        # the bundles on every release, so most objects are unchanged).
+        run: |
+          python3 gloxi/tools/upload_bunny.py vilna-flatpak --zone "$ZONE" --endpoint "$ENDPOINT" \
+            --skip-at "${REPO_URL%repo/}"

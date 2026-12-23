@@ -13,6 +13,7 @@ import pytest
 from fake_server import FakeLlamaServer
 from helpers import TODAY, ask, make_router
 
+from gloxi import helpdocs, lang_hint
 from gloxi.chat import Conversation
 from gloxi.config import ConfigError, load_settings
 from gloxi.net_live import (
@@ -65,11 +66,11 @@ def _fn(name: str) -> dict:
 # -- parse and sources -----------------------------------------------------------------
 
 
-def test_default_is_never_and_the_known_modes_are_never_and_ask():
-    assert DEFAULT == "never"
+def test_default_is_ask_and_the_known_modes_are_never_and_ask():
+    assert DEFAULT == "ask"
     assert MODES == ("never", "ask")
-    assert parse_mode(None, default=DEFAULT) == "never"
-    assert parse_mode("", default=DEFAULT) == "never"
+    assert parse_mode(None, default=DEFAULT) == "ask"
+    assert parse_mode("", default=DEFAULT) == "ask"
     assert parse_mode("never") == "never"
     assert parse_mode("ask") == "ask"
 
@@ -117,7 +118,7 @@ def test_environment_overrides_the_file_table():
     mode, source = mode_from(env={}, table={"live_data": "ask"})
     assert (mode, source) == ("ask", "file")
     mode, source = mode_from(env={ENV_NAME: ""}, table={})
-    assert (mode, source) == ("never", "default")
+    assert (mode, source) == ("ask", "default")
 
 
 def test_unknown_environment_value_is_rejected():
@@ -137,7 +138,7 @@ def test_effective_mode_reads_env_then_file(tmp_path, monkeypatch):
     monkeypatch.delenv(ENV_NAME, raising=False)
     assert effective_mode(path, env={}) == ("ask", "file")
     assert effective_mode(path, env={ENV_NAME: "never"}) == ("never", "env")
-    assert effective_mode(tmp_path / "missing.toml", env={}) == ("never", "default")
+    assert effective_mode(tmp_path / "missing.toml", env={}) == ("ask", "default")
 
 
 # -- hiding live-data tools ----------------------------------------------------------------
@@ -372,7 +373,7 @@ def test_write_rejects_a_broken_or_huge_or_non_file(tmp_path):
 
 
 def test_read_missing_file_is_the_default(tmp_path):
-    assert read_file_mode(tmp_path / "nope.toml") == ("never", "default")
+    assert read_file_mode(tmp_path / "nope.toml") == ("ask", "default")
 
 
 def test_read_rejects_an_unknown_file_value(tmp_path):
@@ -409,9 +410,9 @@ needs_config_diff = pytest.mark.skipif(
 
 
 @needs_config_diff
-def test_load_settings_default_is_never(tmp_path):
+def test_load_settings_default_is_ask(tmp_path):
     settings = load_settings(tmp_path / "missing.toml", env={})
-    assert settings.network_live_data == "never"
+    assert settings.network_live_data == "ask"
 
 
 @needs_config_diff
@@ -482,10 +483,12 @@ def test_when_never_hides_weather_the_answer_is_network_disabled(lang, text):
     tools = _FakeTools(["weather_now", "files_read"])
     conv = _talk("never", tools)
     answer = ask(conv, text)
-    assert answer == disabled_says()
+    # In the language of the question (#561), which the chat guesses from the words.
+    said = disabled_says(lang_hint.choose(helpdocs.guess_language(text), None))
+    assert answer == said
     assert "16 degrees" not in answer
     # The model was not offered the weather function (and did not answer).
-    assert conv.history[-1]["content"] == disabled_says()
+    assert conv.history[-1]["content"] == said
 
 
 @needs_chat_diff

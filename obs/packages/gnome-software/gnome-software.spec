@@ -27,7 +27,7 @@
 %global upstream_version 51.1
 
 Name:           gnome-software
-Version:        %{upstream_version}+vilna11
+Version:        %{upstream_version}+vilna14
 Release:        0
 Summary:        GNOME Software Store
 License:        GPL-2.0-or-later
@@ -47,6 +47,10 @@ Source6:        vilna-store-sections.toml
 # The banners of the store from its showcase (vilna-store-content).
 Source7:        vilna-showcase.c
 Source8:        vilna-showcase.h
+# Privacy marks in plain words from Flatpak permissions (ADR 0037 point 12).
+Source9:        vilna-privacy.c
+Source10:       vilna-privacy.h
+Source11:       vilna-privacy-test.c
 Patch0:         vilna-layout-search.patch
 
 BuildRequires:  c_compiler
@@ -124,7 +128,7 @@ the GNOME software store.
 
 %prep
 %autosetup -p1 -n %{name}-%{upstream_version}
-cp %{SOURCE1} %{SOURCE2} %{SOURCE7} %{SOURCE8} src/
+cp %{SOURCE1} %{SOURCE2} %{SOURCE7} %{SOURCE8} %{SOURCE9} %{SOURCE10} src/
 python3 %{SOURCE5} %{SOURCE6}
 
 %build
@@ -159,6 +163,10 @@ FOE
 gcc %{optflags} -Isrc -o vilna-layout-search-test %{SOURCE3} src/vilna-layout-search.c \
 	$(pkg-config --cflags --libs gio-2.0 xkbcommon)
 ./vilna-layout-search-test
+# The privacy marks of the app page, and that the page asks for them.
+gcc %{optflags} -Ilib -Isrc -o vilna-privacy-test %{SOURCE11} src/vilna-privacy.c \
+	$(pkg-config --cflags --libs gio-2.0 gobject-2.0)
+./vilna-privacy-test
 grep -q 'vilna_layout_search_alternatives (self->value)' src/gs-search-page.c
 # The sections of the store are in the table and named; the app is the Store.
 grep -q '"ai", map_vilna_ai,' lib/gs-desktop-data.c
@@ -172,6 +180,8 @@ grep -q 'vilna_showcase_pick (found, "home"' src/gs-overview-page.c
 grep -q 'id="vilna_sidebar_list"' src/gs-shell.ui
 # The app page shows the texts of the store.
 grep -q 'vilna_showcase_about (self->app)' src/gs-details-page.c
+grep -q 'vilna_showcase_privacy (self->app)' src/gs-details-page.c
+grep -q "'vilna-privacy.c'," src/meson.build
 grep -q '^Name=Store$' %{buildroot}%{_datadir}/applications/org.gnome.Software.desktop
 grep -q '^Name\[uk\]=Крамниця$' %{buildroot}%{_datadir}/applications/org.gnome.Software.desktop
 test -f %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/vilna-software-category-ai.svg

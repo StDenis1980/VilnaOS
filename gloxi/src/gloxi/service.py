@@ -33,7 +33,8 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from gloxi import __version__, ai_notice, lang_hint
+from gloxi import __version__, ai_notice, freelance, lang_hint
+from gloxi import memory as memory_store
 from gloxi.vpn_intro import CHOSEN
 
 # 2: hello takes "client": "panel" (the Shell's side panel beside the window).
@@ -137,6 +138,10 @@ class EventView:
             if self._active is conn:
                 self._active = next(iter(self._conns.values()), None)
 
+    def has_clients(self) -> bool:
+        with self._lock:
+            return bool(self._conns)
+
     def touch(self, conn: socket.socket) -> None:
         """The person used ``conn``: it gets the ONE_CLIENT events now."""
         with self._lock:
@@ -185,6 +190,9 @@ class EventView:
 
     def mark_answer(self, mark: dict) -> None:
         self._event("answer_mark", mark=mark)
+
+    def mark_place(self, place: str) -> None:
+        self._event("answer_place", place=place)
 
     def append_answer(self, piece: str) -> None:
         self._event("append_answer", piece=piece)
@@ -530,6 +538,7 @@ def build_controller(view: EventView, owner_uid: int | None = None):
     from gloxi.privacy import guard_factory
     from gloxi.router import Router
     from gloxi.tools import file_tools
+    from gloxi.usage_log import UsageLog
     from gloxi.vpn_intro import vpn_intro
 
     settings = check_addresses(load_settings())
@@ -562,8 +571,20 @@ def build_controller(view: EventView, owner_uid: int | None = None):
         help_mode=settings.chat_help,
         language_hint=settings.chat_language_hint,
         morning_digest=settings.tools_morning_digest,
+        schedule=settings.tools_schedule,
+        why_flow=settings.tools_why_flow,
+        scam_check=settings.tools_scam_check,
+        memory=memory_store.from_settings(settings),
+        recipes=settings.tools_recipes,
+        freelance_recipes=settings.tools_freelance,
+        translator=freelance.madlad_translator(settings.translate_engine)
+        if settings.tools_freelance
+        else None,
+        action_log=settings.tools_action_log,
+        usage_log=UsageLog() if settings.tools_usage_log else None,
         live_data=settings.chat_live_data,
         network_live_data=settings.network_live_data,
+        session_permission=settings.network_session_permission,
         ui_lang=lang_hint.ui_language(os.environ),
     )
     controller = ChatController(
@@ -581,10 +602,13 @@ def local_translator(local, engine: str = "model") -> Callable[[str, str], str]:
     With ``[translate] engine = "madlad"`` and the translation model downloaded,
     that model translates and the chat model only steps in when it fails.
     """
+    from gloxi.numbers import protected
     from gloxi.translate import translate, translator_client
 
     client = translator_client(local)
 
+    # The numbers, dates and formulas of the text never reach the model (gloxi.numbers).
+    @protected
     def by_chat_model(text: str, language: str) -> str:
         return translate(client, text, language)
 
@@ -594,7 +618,7 @@ def local_translator(local, engine: str = "model") -> Callable[[str, str], str]:
 
         if translate_madlad.available(models_dir()):
             model = translate_madlad.Worker(models_dir())
-            return translate_madlad.chain(model.translate, by_chat_model)
+            return translate_madlad.chain(protected(model.translate), by_chat_model)
     return by_chat_model
 
 
@@ -642,6 +666,51 @@ def bind(path: Path) -> socket.socket:
 # start, when the window has warmed the model, and then every few hours.
 RECHECK_DELAY = 120.0
 RECHECK_EVERY = 6 * 3600.0
+
+
+SCHEDULE_EVERY = 30.0
+
+
+def deliver_schedule(service: Service, store=None, now=None) -> bool:
+    """Tell the daily digest if the person asked for one and it is its time.
+
+    Only to a window that is open (a digest nobody sees is not "told", it
+    waits for the grace hours), and never in the middle of a conversation turn.
+    The digest is the fixed steps of ``gloxi.morning_digest``, no model.
+    """
+    from datetime import datetime
+
+    from gloxi import morning_digest, schedule
+
+    store = store or schedule.Store()
+    now = now or datetime.now()
+    kept = store.load()
+    if kept is None or not schedule.due(kept["at"], kept["last"], now):
+        return False
+    conversation = getattr(service.controller, "conversation", None)
+    tools = getattr(conversation, "tools", None)
+    if tools is None or not service.view.has_clients():
+        return False
+    with service._submit_lock:
+        if service.controller.busy:
+            return False
+        ui_lang = getattr(conversation, "ui_lang", None)
+        digest = morning_digest.MorningDigest(
+            tools, user_turn=getattr(conversation, "user_turn", 0), ui_lang=ui_lang
+        )
+        body = "".join(digest.run(""))
+    # Marked first: a digest that fails to show is not told again every half minute.
+    store.save(kept["at"], now.date())
+    service.view.show_note(f"{schedule.head(kept['at'], ui_lang)}\n{body}")
+    return True
+
+
+def run_schedule(stop: threading.Event, service: Service, *, every: float = SCHEDULE_EVERY) -> None:
+    while not stop.wait(every):
+        try:
+            deliver_schedule(service)
+        except Exception as exc:  # noqa: BLE001 - never take the service down
+            print(f"gloxid: daily digest failed: {exc}", file=sys.stderr, flush=True)
 
 
 def check_models_weekly(
@@ -693,6 +762,8 @@ def main(argv: list[str] | None = None) -> int:
     controller.warm()
     stop = threading.Event()
     threading.Thread(target=check_models_weekly, args=(stop,), daemon=True).start()
+    if getattr(controller.conversation, "schedule", False):
+        threading.Thread(target=run_schedule, args=(stop, service), daemon=True).start()
     signal.signal(signal.SIGTERM, lambda *_a: stop.set())
     signal.signal(signal.SIGINT, lambda *_a: stop.set())
     print(f"gloxid {__version__}: serving uid {args.owner_uid}", file=sys.stderr, flush=True)

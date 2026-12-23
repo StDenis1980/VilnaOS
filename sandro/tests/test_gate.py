@@ -1,11 +1,12 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 import json
 
-from conftest import Env
+import pytest
+from conftest import Env, FakeFiles
 
 from sandro.confirm import Answer
 from sandro.mitos import verify
-from sandro.policy import SessionState
+from sandro.policy import SessionState, weather_exception
 from sandro.request import parse_request
 from sandro.risk import Level
 
@@ -176,3 +177,54 @@ def test_tool_annotations_raise_level(tmp_path):
     env.files._annotations = {"destructiveHint": True}
     out = env.gate.handle(request(env, "read", env.docs / "a"), SessionState())
     assert out.code == "denied_level"
+
+
+WEATHER = "org.vilna.mcp.weather"
+HINTS = {"readOnlyHint": True, "openWorldHint": True}
+
+
+@pytest.mark.parametrize(
+    ("arguments", "expected"),
+    [
+        ({"place": "Sagunto"}, ({"readOnlyHint": True}, True)),
+        ({"place": "Сан-Себастьян"}, ({"readOnlyHint": True}, True)),
+        ({}, ({"readOnlyHint": True}, False)),  # where the person is: R1
+        ({"place": "IBAN ES91 2100"}, (HINTS, False)),
+        ({"place": "Sagunto", "latitude": 1}, (HINTS, False)),
+    ],
+)
+def test_which_weather_calls_sandro_does_not_ask_about(arguments, expected):
+    assert weather_exception(WEATHER, arguments, HINTS, SessionState(), builtin=True) == expected
+
+
+def test_the_weather_exception_is_for_vilnas_weather_and_not_for_agents():
+    args, s = {"place": "Sagunto"}, SessionState()
+    assert weather_exception("org.vilna.mcp.news", args, HINTS, s, builtin=True) == (HINTS, False)
+    assert weather_exception(WEATHER, args, HINTS, s, builtin=False) == (HINTS, False)
+    agent = SessionState()
+    agent.taint("agent:claude")
+    assert weather_exception(WEATHER, args, HINTS, agent, builtin=True) == (HINTS, False)
+
+
+def test_a_named_place_is_not_asked_about_and_where_the_person_is_is(tmp_path):
+    env = Env(tmp_path, Answer.ALWAYS)
+    env.gate.tools.register(WEATHER, FakeFiles(HINTS))
+    s = SessionState()
+
+    def weather(arguments):
+        request_ = {
+            "tool": WEATHER,
+            "operation": "weather_now",
+            "reason": "the user asked",
+            "arguments": arguments,
+        }
+        return env.gate.handle(parse_request(request_), s)
+
+    assert env.gate.handle(request(env, "read", env.docs / "a.txt"), s).allowed
+    asked = len(env.confirmer.questions)
+    named = weather({"place": "Sagunto"})
+    assert named.allowed and named.level == Level.R0
+    assert len(env.confirmer.questions) == asked
+    here = weather({})
+    assert here.allowed and here.level == Level.R1
+    assert len(env.confirmer.questions) == asked + 1

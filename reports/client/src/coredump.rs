@@ -20,7 +20,7 @@ pub const COREDUMP_MESSAGE_ID: &str = "fc2e22bc6ee647b6b90729ab34a250b1";
 /// Programs that report their own crashes: Tinta Office sends to
 /// report.tintaoffice.com with the same answer (ADR 0018 section 3), and
 /// this collector must not report itself crashing on its own report.
-const OWN_REPORTERS: &[&str] = &[
+pub const OWN_REPORTERS: &[&str] = &[
     "io.github.stdenis1980.tintapdf",
     "io.github.stdenis1980.tintatexto",
     "io.github.stdenis1980.tintacalculo",
@@ -70,7 +70,7 @@ pub enum Skip {
 pub fn field(entry: &Map<String, Value>, name: &str) -> Option<String> {
     match entry.get(name)? {
         Value::String(s) => Some(s.clone()),
-        Value::Array(items) if items.iter().all(Value::is_u64) => {
+        Value::Array(items) if !items.is_empty() && items.iter().all(Value::is_u64) => {
             let bytes: Vec<u8> = items
                 .iter()
                 .filter_map(Value::as_u64)
@@ -86,13 +86,20 @@ pub fn field(entry: &Map<String, Value>, name: &str) -> Option<String> {
     }
 }
 
+/// Whether a field the journal sets is absent or says `want`. A value of any
+/// other shape is not the journal's and does not count.
+pub fn absent_or(entry: &Map<String, Value>, name: &str, want: &str) -> bool {
+    !entry.contains_key(name) || field(entry, name).as_deref() == Some(want)
+}
+
 /// The Flatpak id from a cgroup such as
 /// `…/app.slice/app-flatpak-org.gnome.Nautilus-12345.scope`.
 pub fn flatpak_id(cgroup: &str) -> Option<String> {
     let scope = cgroup.rsplit('/').next()?;
     let rest = scope.strip_prefix("app-flatpak-")?.strip_suffix(".scope")?;
     let (id, pid) = rest.rsplit_once('-')?;
-    (!id.is_empty() && pid.chars().all(|c| c.is_ascii_digit())).then(|| id.to_owned())
+    let number = !pid.is_empty() && pid.bytes().all(|b| b.is_ascii_digit());
+    (!id.is_empty() && number).then(|| id.to_owned())
 }
 
 /// The last part of a path: modules are named by file only, never by folder.
@@ -213,8 +220,7 @@ pub fn report(entry: &Map<String, Value>, device: &Device, id: &str) -> Result<F
     }
     // The journal itself sets `_UID` and `_COMM`: a program that writes the
     // same MESSAGE_ID is not systemd-coredump and its entry is no crash.
-    let from = |name: &str, want: &str| field(entry, name).is_none_or(|v| v == want);
-    if !from("_UID", "0") || !from("_COMM", "systemd-coredum") {
+    if !absent_or(entry, "_UID", "0") || !absent_or(entry, "_COMM", "systemd-coredum") {
         return Err(Skip::NotACrash);
     }
     let flatpak = field(entry, "COREDUMP_CGROUP")

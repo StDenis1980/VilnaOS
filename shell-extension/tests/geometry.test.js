@@ -4,7 +4,7 @@ import {test} from 'node:test';
 
 import {
     PANEL_COMPACT_HEIGHT, PANEL_MIN_HEIGHT, clearOfStrip, dockMonitor, dockStrip, dockWidth, drawsOwnLayoutHint,
-    indicatorAnchor, indicatorPosition, monitorAt, panelRect, underFieldOffset,
+    indicatorAnchor, indicatorPosition, isUnreportedCursor, monitorAt, panelRect, underFieldOffset,
 } from '../vilna@stdenis1980.github.io/lib/geometry.js';
 
 const fhd = {x: 0, y: 0, width: 1920, height: 1080};
@@ -108,6 +108,15 @@ test('the next field moves the anchor there', () => {
     assert.deepEqual(indicatorAnchor(first, next), next);
     assert.deepEqual(indicatorAnchor(first, null), first);
     assert.equal(indicatorAnchor(null, null), null);
+});
+
+test('an empty cursor rectangle is no place: the indicator is not sent to the corner', () => {
+    const empty = {x: 0, y: 0, width: 0, height: 0};
+    assert.ok(isUnreportedCursor(empty));
+    assert.ok(!isUnreportedCursor({x: 0, y: 0, width: 1, height: 18}));
+    assert.equal(indicatorAnchor(null, empty), null);
+    const start = {x: 300, y: 200, width: 1, height: 18};
+    assert.deepEqual(indicatorAnchor(start, empty), start);
 });
 
 test('the installer draws its own layout hint', () => {

@@ -13,6 +13,7 @@ export const MAX_INPUT = 4000;
 // One answer shown at most this long; the window has the rest.
 const MAX_TEXT = 20000;
 const MAX_FIELD = 300;
+const PLACES = ['local', 'masked', 'cloud'];
 
 // The owl's states as Dmytro Sizmin drew them (docs/design/owl-states/):
 // the panel's state → the picture.
@@ -172,6 +173,11 @@ export class PanelChat {
             return true;
         case 'start_answer':
             this._answer = this._push({kind: 'gloxi', text: '', caption: text(message.label)});
+            return true;
+        case 'answer_place':
+            // Where the answer is thought: local, masked or cloud (colour class only).
+            if (this._answer && PLACES.includes(message.place))
+                this._answer.place = message.place;
             return true;
         case 'append_answer':
             if (!this._answer)

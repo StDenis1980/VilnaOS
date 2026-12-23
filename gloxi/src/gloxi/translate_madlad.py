@@ -33,6 +33,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from gloxi import translate_avoid as avoid
 from gloxi.engine import ModelFile, download
 
 # A fixed revision of the repository, so the files cannot change under the
@@ -102,7 +103,9 @@ TAGS = {
     "eu": "eu", "pt": "pt",
 }  # fmt: skip
 
-_AFTER_STOP = re.compile(r"(?<=[.!?])\s+")
+# A stop is followed by white space, or by a capital letter with none ("Alicante.Alerta"):
+# the model sometimes glues its repeated sentence on like that.
+_AFTER_STOP = re.compile(r"(?<=[.!?])(?:\s+|(?=\w))")
 _DIGITS = re.compile(r"\d+")
 _WORD = re.compile(r"\w+")
 _OPENERS = "\"'(\u00ab\u201c\u00bf\u00a1"
@@ -115,7 +118,9 @@ def _ends_sentence(before: str, after: str) -> bool:
         return False
     last = before.split()[-1] if before.split() else ""
     word = last.rstrip(".!?")
-    return not (last.endswith(".") and (word.isdigit() or len(word) == 1))
+    # "{1}" stands for a number the caller took out of the text (gloxi.numbers).
+    number = word.isdigit() or re.fullmatch(r"\{\d+\}", word) is not None
+    return not (last.endswith(".") and (number or len(word) == 1))
 
 
 def sentences(text: str) -> list[str]:
@@ -123,11 +128,27 @@ def sentences(text: str) -> list[str]:
     parts: list[str] = []
     start = 0
     for match in _AFTER_STOP.finditer(text):
+        # With no space the stop must follow a lower-case letter ("Alicante.Alerta"),
+        # so "U.S.A" and "3.5" stay whole.
+        if (
+            match.end() == match.start()
+            and not text[match.start() - 2 : match.start() - 1].islower()
+        ):
+            continue
         if _ends_sentence(text[start : match.start()], text[match.end() :]):
             parts.append(text[start : match.start()])
             start = match.end()
     parts.append(text[start:])
     return [p for p in parts if p]
+
+
+def without_repeat(sentence: str) -> str:
+    """One copy of a sentence the model said twice in a row with nothing between."""
+    words = sentence.split()
+    half, odd = divmod(len(words), 2)
+    if odd or half < 2 or words[:half] != words[half:]:
+        return sentence
+    return " ".join(words[:half])
 
 
 # Where the optional package vilna-model-translate puts the model (OBS).
@@ -222,6 +243,31 @@ class Madlad:
             str(self.folder), device="cpu", intra_threads=self.threads
         )
 
+    def _run(self, parts: list[str], language: str, tag: str) -> list[Any]:
+        """The results of the sentences, in order; a sentence with a source word
+        that the model mistranslates (translate_avoid) has its wrong words forbidden."""
+        groups: dict[tuple[tuple[str, ...], ...], list[int]] = {}
+        wrong = [
+            tuple(
+                tuple(p)
+                for p in avoid.sequences(s, language, lambda w: self._sp.encode(w, out_type=str))
+            )
+            for s in parts
+        ]
+        for i, bans in enumerate(wrong):
+            groups.setdefault(bans, []).append(i)
+        results: list[Any] = [None] * len(parts)
+        for bans, indexes in groups.items():
+            batch = [self._sp.encode(f"<2{tag}> {parts[i]}", out_type=str) for i in indexes]
+            options: dict[str, Any] = {"beam_size": 4, "max_decoding_length": 256}
+            if bans:
+                options["suppress_sequences"] = [list(b) for b in bans]
+            for i, result in zip(
+                indexes, self._engine.translate_batch(batch, **options), strict=True
+            ):
+                results[i] = result
+        return results
+
     def translate(self, text: str, language: str) -> str:
         tag = TAGS.get(language)
         parts = sentences(text)
@@ -230,14 +276,13 @@ class Madlad:
         with self._lock:
             if self._engine is None:
                 self._load()
-            batch = [self._sp.encode(f"<2{tag}> {s}", out_type=str) for s in parts]
-            out = self._engine.translate_batch(batch, beam_size=4, max_decoding_length=256)
+            out = self._run(parts, language, tag)
             done = []
             for result in out:
                 first = sentences(self._sp.decode(result.hypotheses[0]))
                 if not first:
                     raise ValueError("the translation model gave no sentence")
-                done.append(first[0])
+                done.append(without_repeat(first[0]))
         answer = " ".join(done)
         if not numbers_kept(text, answer):
             raise ValueError("the translation changed a number")
@@ -342,12 +387,29 @@ class Worker:
 def chain(
     primary: Callable[[str, str], str], fallback: Callable[[str, str], str]
 ) -> Callable[[str, str], str]:
-    """``primary``, and ``fallback`` when it fails for any reason."""
+    """``primary``, and ``fallback`` when it fails for any reason.
+
+    A text of several sentences that the model refuses as a whole (one sentence
+    repeated, one number lost) is tried again a sentence at a time, and only the
+    sentences it still refuses go to ``fallback``: measured on ten longer texts
+    (20.12.2026), 19 of 50 were refused whole although most of their sentences
+    were fine.
+    """
 
     def run(text: str, language: str) -> str:
         try:
             return primary(text, language)
         except Exception:  # noqa: BLE001 - a translation must not fail because of the extra model
+            pass
+        parts = sentences(text)
+        if len(parts) < 2:
             return fallback(text, language)
+        done = []
+        for part in parts:
+            try:
+                done.append(primary(part, language))
+            except Exception:  # noqa: BLE001 - this sentence goes to the other model
+                done.append(fallback(part, language))
+        return " ".join(done)
 
     return run

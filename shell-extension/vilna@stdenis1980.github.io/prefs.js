@@ -139,6 +139,9 @@ export default class VilnaPreferences extends ExtensionPreferences {
         settings.bind('weather', where, 'sensitive', Gio.SettingsBindFlags.GET);
         const current = new Adw.ActionRow({title: '', subtitle: t.dataBy});
         current.add_css_class('property');
+        // The licence asks for a link next to the data.
+        const creditLink = new Gtk.LinkButton({uri: 'https://open-meteo.com/', label: 'open-meteo.com', valign: Gtk.Align.CENTER});
+        current.add_suffix(creditLink);
         where.add(current);
 
         const capitalButton = new Gtk.Button({label: t.backToCapital, valign: Gtk.Align.CENTER});
@@ -782,6 +785,15 @@ export default class VilnaPreferences extends ExtensionPreferences {
         ids.push([settings, settings.connect('changed::dock-icon-motion',
             () => (motion.active = settings.get_string('dock-icon-motion') === 'spring'))]);
         look.add(motion);
+        const contrast = new Adw.SwitchRow({title: d.autoContrast, subtitle: d.autoContrastHint});
+        contrast.active = settings.get_boolean('dock-auto-contrast');
+        contrast.connect('notify::active', () => {
+            if (settings.get_boolean('dock-auto-contrast') !== contrast.active)
+                settings.set_boolean('dock-auto-contrast', contrast.active);
+        });
+        ids.push([settings, settings.connect('changed::dock-auto-contrast',
+            () => (contrast.active = settings.get_boolean('dock-auto-contrast')))]);
+        look.add(contrast);
         page.add(look);
 
         const place = new Adw.PreferencesGroup({title: d.groupPlace, description: dock ? '' : d.missing});

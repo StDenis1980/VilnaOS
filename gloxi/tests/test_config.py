@@ -157,3 +157,14 @@ def test_unknown_chat_values_are_rejected(tmp_path, line):
     path.write_text(f"[chat]\n{line}\n")
     with pytest.raises(ConfigError, match=r"\[chat\]"):
         load_settings(path, env={})
+
+
+def test_the_fixed_steps_are_on_by_default_and_can_be_turned_off(tmp_path):
+    assert load_settings(tmp_path / "missing.toml", env={}).tools_recipes is True
+    assert (
+        load_settings(tmp_path / "missing.toml", env={"GLOXI_RECIPES": "off"}).tools_recipes
+        is False
+    )
+    path = tmp_path / "config.toml"
+    path.write_text("[tools]\nrecipes = false\n", encoding="utf-8")
+    assert load_settings(path, env={}).tools_recipes is False
