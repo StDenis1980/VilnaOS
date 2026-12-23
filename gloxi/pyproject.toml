@@ -19,7 +19,8 @@ memory = ["cryptography>=42"]
 # Voice on this computer (ADR 0015): speech recognition and synthesis. In the
 # Flatpak it is always there; without it Gloxi has no microphone button.
 # marisa-trie reads the Ukrainian stress dictionary, downloaded after a yes.
-voice = ["sherpa-onnx>=2.0.1", "marisa-trie>=1.4.1"]
+# NumPy runs our own "Hey Gloxi" detector for ca, gl and eu (voice/wakenet.py).
+voice = ["sherpa-onnx>=2.0.1", "marisa-trie>=1.4.1", "numpy>=1.26"]
 
 [project.scripts]
 gloxi = "gloxi.cli:main"

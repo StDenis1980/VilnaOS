@@ -190,6 +190,22 @@ modules:
   # Voice on this computer (ADR 0015): sherpa-onnx (Apache-2.0) runs speech
   # recognition and the voices; its wheel carries onnxruntime (MIT). The models
   # are not in the package: Gloxi downloads them after the person agrees.
+  # NumPy (BSD-3-Clause) runs our own "Hey Gloxi" detector (voice/wakenet.py).
+  - name: python3-numpy
+    buildsystem: simple
+    build-commands:
+      - >
+        pip3 install --verbose --no-index --find-links="file://${PWD}"
+        --prefix="${FLATPAK_DEST}" --no-build-isolation --no-deps numpy
+    sources:
+      - type: file
+        only-arches: [x86_64]
+        url: https://files.pythonhosted.org/packages/f5/10/ca162f45a102738958dcec8023062dad0cbc17d1ab99d68c4e4a6c45fb2b/numpy-2.3.5-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+        sha256: 11e06aa0af8c0f05104d56450d6093ee639e15f24ecf62d417329d06e522e017
+      - type: file
+        only-arches: [aarch64]
+        url: https://files.pythonhosted.org/packages/95/03/dc0723a013c7d7c19de5ef29e932c3081df1c14ba582b8b86b5de9db7f0f/numpy-2.3.5-cp313-cp313-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl
+        sha256: 9c75442b2209b8470d6d5d8b1c25714270686f14c749028d2199c54e29f20b4d
   - name: python3-sherpa-onnx
     buildsystem: simple
     build-commands:
