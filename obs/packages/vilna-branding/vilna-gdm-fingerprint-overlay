@@ -17,11 +17,22 @@ The change is made only when the file has exactly the shape expected
 (one early return in that method). Otherwise the file is written as it
 is, which leaves the shell as GNOME made it.
 
+The login screen needs a second change. Once the fingerprint manager runs
+there, _onFingerprintChanged() sends a "soft" reset when the reader is
+found. The lock screen always knows the person, so a soft reset only
+retries with that name. The login screen does not: a soft reset there makes
+the dialog ask for a name (REUSE_USERNAME) instead of showing the list of
+people, and a finger on the sensor logs nobody in (KLX, 21.12). The program
+therefore makes that reset soft only on the lock screen
+(softReset: !!this._reauthOnly).
+
 Guards against a changed shell (every new gnome-shell is checked, none
 is trusted): the early return must occur exactly once, only the early
 return may be removed (at most MAX_REMOVED characters), and the braces
-of the file must stay balanced. Anything else leaves the file as GNOME
-made it and says so in the journal.
+of the file must stay balanced. Both changes are needed together: if the soft
+reset is not found exactly once in the expected shape, the file is left as
+GNOME made it, because the first change alone breaks the login screen.
+Anything else leaves the file as GNOME made it and says so in the journal.
 
 Usage: gdm-fingerprint-overlay OUTPUT [GRESOURCE]
        gdm-fingerprint-overlay --check [GRESOURCE]   (prints the verdict only)
@@ -52,6 +63,13 @@ EARLY_RETURN = re.compile(
 )
 
 
+# The soft reset of _onFingerprintChanged(): only the lock screen may keep it.
+SOFT_RESET = re.compile(
+    r"(_onFingerprintChanged\s*\([^)]*\)\s*\{[^{}]*?this\.emit\(\s*'reset'\s*,\s*\{\s*softReset\s*:\s*)"
+    r"true(\s*,\s*reuseEntryText\s*:\s*true\s*\}\s*\))",
+)
+SOFT_RESET_NEW = "!!this._reauthOnly"
+
 MAX_REMOVED = 120
 
 
@@ -59,14 +77,19 @@ def patch(source: str) -> str:
     """The source without the early return, or unchanged if it is not safe to remove."""
     if len(EARLY_RETURN.findall(source)) != 1:
         return source
+    if len(SOFT_RESET.findall(source)) != 1:
+        return source
     result = EARLY_RETURN.sub(r"\1", source, count=1)
     if not 0 < len(source) - len(result) <= MAX_REMOVED:
         return source
     if EARLY_RETURN.search(result):  # a second guard behind the first: not ours to guess at
         return source
-    if result.count("{") - result.count("}") != source.count("{") - source.count("}"):
+    fixed = SOFT_RESET.sub(lambda m: m.group(1) + SOFT_RESET_NEW + m.group(2), result, count=1)
+    if SOFT_RESET.search(fixed) or "softReset: " + SOFT_RESET_NEW not in fixed:
         return source
-    return result
+    if fixed.count("{") - fixed.count("}") != source.count("{") - source.count("}"):
+        return source
+    return fixed
 
 
 def find_resources() -> list[str]:
