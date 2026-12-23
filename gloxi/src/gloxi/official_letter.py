@@ -218,32 +218,35 @@ _ABOUT = re.compile(
     "|".join(
         _fold(p)
         for p in (
-            r"\bскільки\b.{0,30}\b(с|за|о)?плат",
+            r"\bскільки\b.{0,30}\b(с|за|о)?плати(ти)?\b",
             r"\bдо (якого|коли)\b.{0,30}\b((с|за|о)?плат|відпов)",
             r"\b(який|коли) .{0,12}(строк|термін)\b|\bяка .{0,12}сума\b",
             r"\bщо (мені )?(тепер |зараз )?(з цим )?робити(?: тепер| з цим| з листом)?[?.!]*$",
-            r"\bcuanto\b.{0,30}\bpag",
+            r"\bcuanto\b.{0,30}\bpagar\b",
             r"\bcuando\b.{0,30}\b(pagar|contestar|responder|recurrir)\b",
             r"\b(que|cual es el) (plazo|importe)\b",
             r"\bque (tengo que |debo )?hacer(?: ahora| con esto| con la carta)?[?.!]*$",
-            r"\bile\b.{0,30}płac",
+            r"\bile\b.{0,30}\b(za)?płacic\b",
             r"\b(do )?kiedy\b.{0,30}\b((za)?płac|odpowied)",
             r"\b(jaki|jaka) .{0,12}(termin|kwota)\b",
             r"\bco (mam )?(teraz )?(z tym )?(z)?robić(?: teraz| z tym| z pismem)?[?.!]*$",
-            r"\bhow much\b.{0,30}\bpay\b",
-            r"\bwhen\b.{0,30}\b(pay|reply|answer|appeal)\b",
+            r"\bhow much (do|must|should) i\b.{0,20}\bpay\b",
+            r"\bwhen (do|must|should) i\b.{0,20}\b(pay|reply|answer|appeal)\b",
             r"\b(what|when)('s| is) the (deadline|amount)\b",
-            r"^\W*до (якого|коли)( числа| дня)?[?.!]*$",
-            r"^\W*(hasta cuando|do kiedy|by when)[?.!]*$",
-            # Any short question about paying or what to do: the model made up
-            # "yes, pay" about a phishing letter (KLX, #807).
-            r"\b(за|с|о)?плати(ти|ть)\b|\bсплачувати\b",
-            r"\b(tengo|hay) que pagar\b|\bdebo pagar\b|\bpago\?",
-            r"\bque hago\b(?: ahora| con esto| con la carta)?[?.!]*$",
-            r"\b(do|must|should) i (have to |need to )?pay\b",
-            r"\b(musze|trzeba|mam)\b.{0,20}\b(za)?płacic\b|\bczy .{0,20}płacic\b",
             r"\bwhat (should|do) i (have to |need to )?do"
             r"(?: now| with (it|this|the letter))?[?.!]*$",
+            r"^[^\w]*до (якого|коли)( числа| дня)?[?.!]*$",
+            r"^[^\w]*(hasta cuando|do kiedy|by when)[?.!]*$",
+            # Paying or acting, asked with no other topic: the whole message is the
+            # question. The model made up "yes, pay" about a phishing letter (KLX, #807).
+            r"^[^\w]*((а|то|і|чи|мені|це|треба|потрібно|маю|я) )*(за|с|о)?плати(ти|ть)"
+            r"( (треба|потрібно|це|щось|зараз))*[^\w]*$",
+            r"^[^\w]*((entonces|y) )?(tengo que|hay que|debo) pagar( algo| esto| ahora)?[^\w]*$",
+            r"^[^\w]*¿?(y )?(que )?pago[^\w]*$",
+            r"^[^\w]*¿?(y )?que hago(?: ahora| con esto| con la carta)?[^\w]*$",
+            r"^[^\w]*((so|and) )?(do|must|should) i (have to |need to )?pay"
+            r"( it| this| anything| now)?[^\w]*$",
+            r"^[^\w]*((a|to) )?(czy )?(mam|trzeba|musze)( to)?( za)? ?płacic( teraz| coś)?[^\w]*$",
         )
     )
 )
@@ -425,8 +428,10 @@ def follows(text: str) -> bool:
     if len(text) < MIN_LETTER:
         return False
     marked = kind(text) or senders(text) or ibans(text) or _MONEY.search(text)
-    # A letter need not have any of those; a long statement is taken for it too.
-    return bool(marked or scam_check.links(text)) or not text.endswith("?")
+    # A letter need not have any of those: several lines or a salutation will do.
+    # One long line with neither is most likely an order about something else.
+    greeted = re.match(_fold(r"\W*(шановн|estimad|dear\b|szanown)"), _fold(text))
+    return bool(marked or scam_check.links(text) or greeted) or text.count("\n") >= 2
 
 
 def facts(letter: str) -> tuple[str, ...]:
@@ -457,7 +462,10 @@ def letter_of(text: str) -> str:
 
 def asks_about(text: str) -> bool:
     """A short question about money, a deadline or what to do, after a letter."""
-    return len(text) < MAX_REQUEST and "\n" not in text.strip() and bool(_ABOUT.search(_fold(text)))
+    folded = _fold(text.strip())
+    if len(text) >= MAX_REQUEST or "\n" in folded or _WRITE.search(folded):
+        return False
+    return bool(_ABOUT.search(folded))
 
 
 def follow_up(

@@ -302,3 +302,22 @@ def test_a_wrong_iban_is_still_warned_about_later():
     lines = ol.facts("Zapłać na konto PL61 1090 1014 0000 0712 1981 2875 do dnia 5 maja.")
     assert "NIE zgadza" in ol.follow_up("Ile mam zapłacić?", lines)
     assert ol.language("O co chodzi w tym piśmie?", "uk") == "pl"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Напиши відповідь, що я не буду платити",
+        "Як платити податки в Іспанії?",
+        "Скільки платить вчитель у Польщі?",
+        "Do I have to pay taxes on crypto?",
+        "Czy trzeba płacić za autostradę w Czechach?",
+        "¿Cuánto paga un profesor en España?",
+    ],
+)
+def test_other_talk_about_paying_is_not_about_the_letter(text):
+    assert not ol.asks_about(text)
+
+
+def test_an_order_after_paste_it_here_is_not_the_letter():
+    assert not ol.follows("Відкрий, будь ласка, термінал і покажи вільне місце на диску.")
