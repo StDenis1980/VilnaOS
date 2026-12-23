@@ -25,7 +25,7 @@ from gettext import gettext as _
 from typing import Any, Protocol
 from urllib.parse import quote, urlencode, urljoin, urlsplit, urlunsplit
 
-from vilna_mcp_websearch import brave, query_guard
+from vilna_mcp_websearch import brave, query_guard, searxng_login
 from vilna_mcp_websearch.sanitize import sanitize_results
 
 SCHEME = "https"
@@ -410,6 +410,9 @@ class Client:
             options["headers"] = {brave.KEY_HEADER: key}
         else:
             url = search_url(self.base_url, self.host, decision.outgoing, language, wanted)
+            login = searxng_login.headers(self.env)
+            if login:
+                options["headers"] = login
         try:
             raw = self.transport.get(url, **options)
         except TransportError as exc:

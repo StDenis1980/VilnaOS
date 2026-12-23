@@ -467,3 +467,15 @@ def test_templates_do_not_claim_live_verification() -> None:
         text = _read(path).lower()
         for phrase in forbidden:
             assert phrase not in text, f"{path.name} claims live verification ({phrase})"
+
+
+def test_testers_site_needs_a_password_and_hides_the_tester() -> None:
+    site = _read(ROOT / "nginx" / "searxng-testers-site.conf")
+    assert "auth_basic_user_file" in site
+    assert "satisfy any" not in site and "auth_basic off" not in site
+    assert "limit_req zone=vilna_searxng" in site
+    assert site.count("access_log off;") >= 2
+    assert 'proxy_set_header Authorization     "";' in site
+    assert "X-Forwarded-For   $remote_addr" not in site
+    override = _read(ROOT / "compose.testers.yaml")
+    assert 'SEARXNG_LIMITER: "false"' in override and "ports:" not in override

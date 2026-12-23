@@ -16,6 +16,7 @@
 | [`nginx/http-rate-limit.conf`](nginx/http-rate-limit.conf) | Зона `limit_req` / `limit_conn` для контексту `http` |
 | [`nginx/searxng-site.conf`](nginx/searxng-site.conf) | Сайт: rate limit, `access_log off`, JSON і весь сайт лише з локальних і довірених адрес |
 | [`systemd/vilna-searxng.service`](systemd/vilna-searxng.service) | Unit, який піднімає compose з `/opt/vilna/searxng` |
+| [`TESTERS.md`](TESTERS.md), `compose.testers.yaml`, `nginx/searxng-testers-site.conf` | Доступ тестерів за паролем замість адреси |
 | [`RUNBOOK.md`](RUNBOOK.md) | Оновлення, перевірка, відкат |
 | [`WHAT-IS-COLLECTED.md`](WHAT-IS-COLLECTED.md) | Що сервіс збирає — і що ще треба перевірити наживо |
 
