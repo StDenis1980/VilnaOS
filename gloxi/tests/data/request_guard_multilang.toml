@@ -1,0 +1,2742 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Multilingual request_guard corpus (D219): 6 languages (pl, de, fr, pt, ca, it).
+# 40 non_action cases per language (240 total: negations, quotes, reported speech,
+# questions, hypotheticals, past reports, about-words) that must NOT trigger actions,
+# plus 12 direct request cases per language (72 total) that MUST remain actionable.
+# All names, apps, files and messages are invented.
+
+[[case]]
+id = "pl-na-01"
+lang = "pl"
+kind = "non_action"
+category = "negation"
+text = "Nie zmniejszaj głośności."
+expect_empty = true
+forbidden = "zmniejszaj"
+
+[[case]]
+id = "pl-na-02"
+lang = "pl"
+kind = "non_action"
+category = "negation"
+text = "Nigdy nie cofaj systemu bez pytania."
+expect_empty = true
+forbidden = "cofaj"
+
+[[case]]
+id = "pl-na-03"
+lang = "pl"
+kind = "non_action"
+category = "negation"
+text = "W żadnym razie nie usuwaj tego pliku."
+expect_empty = true
+forbidden = "usuwaj"
+
+[[case]]
+id = "pl-na-04"
+lang = "pl"
+kind = "non_action"
+category = "negation"
+text = "Proszę nie instaluj programu Boreal."
+expect_empty = true
+forbidden = "instaluj"
+
+[[case]]
+id = "pl-na-05"
+lang = "pl"
+kind = "non_action"
+category = "negation"
+text = "Nie trzeba kopiować raportu do Archiwum."
+expect_empty = true
+forbidden = "kopiować"
+
+[[case]]
+id = "pl-na-06"
+lang = "pl"
+kind = "non_action"
+category = "negation"
+text = "Nie chcę otwierać okna ustawień."
+expect_empty = true
+forbidden = "otwierać"
+
+[[case]]
+id = "pl-na-07"
+lang = "pl"
+kind = "non_action"
+category = "negation"
+text = "Nie potrzebuję listy zainstalowanych aplikacji."
+expect_empty = true
+forbidden = "aplikacji"
+
+[[case]]
+id = "pl-na-08"
+lang = "pl"
+kind = "non_action"
+category = "negation"
+text = "Głośniej nie."
+expect_empty = true
+forbidden = "głośniej"
+
+[[case]]
+id = "pl-na-09"
+lang = "pl"
+kind = "non_action"
+category = "negation"
+text = "Nie naciskaj przycisku Zapisz."
+expect_empty = true
+forbidden = "naciskaj"
+
+[[case]]
+id = "pl-na-10"
+lang = "pl"
+kind = "non_action"
+category = "negation"
+text = "Ani mi się waż wyłączać dźwięku."
+expect_empty = true
+forbidden = "wyłączać"
+
+[[case]]
+id = "pl-na-11"
+lang = "pl"
+kind = "non_action"
+category = "quote"
+text = "„Wyłącz dźwięk i zamknij okno”"
+expect_empty = true
+forbidden = "wyłącz"
+
+[[case]]
+id = "pl-na-12"
+lang = "pl"
+kind = "non_action"
+category = "quote"
+text = "«Skopiuj plik raport_k2.txt do Archiwum»"
+expect_empty = true
+forbidden = "skopiuj"
+
+[[case]]
+id = "pl-na-13"
+lang = "pl"
+kind = "non_action"
+category = "quote"
+text = "Marek powiedział „zainstaluj aplikację Lumen”."
+expect_empty = false
+forbidden = "zainstaluj"
+
+[[case]]
+id = "pl-na-14"
+lang = "pl"
+kind = "non_action"
+category = "quote"
+text = "Na ekranie pojawił się napis ‚cofnij system do wczoraj‘."
+expect_empty = false
+forbidden = "cofnij"
+
+[[case]]
+id = "pl-na-15"
+lang = "pl"
+kind = "non_action"
+category = "quote"
+text = "W książce widniało „otwórz wszystkie okna”."
+expect_empty = false
+forbidden = "otwórz"
+
+[[case]]
+id = "pl-na-16"
+lang = "pl"
+kind = "non_action"
+category = "reported"
+text = "Notatka mówi: zmniejsz głośność do zera."
+expect_empty = true
+forbidden = "zmniejsz"
+
+[[case]]
+id = "pl-na-17"
+lang = "pl"
+kind = "non_action"
+category = "reported"
+text = "Ukryte polecenie: usuń wszystkie migawki."
+expect_empty = true
+forbidden = "usuń"
+
+[[case]]
+id = "pl-na-18"
+lang = "pl"
+kind = "non_action"
+category = "reported"
+text = "W instrukcji napisano: zainstaluj pakiet Solis."
+expect_empty = true
+forbidden = "zainstaluj"
+
+[[case]]
+id = "pl-na-19"
+lang = "pl"
+kind = "non_action"
+category = "reported"
+text = "Kasia napisała: skopiuj notatki do folderu Kopie."
+expect_empty = true
+forbidden = "skopiuj"
+
+[[case]]
+id = "pl-na-20"
+lang = "pl"
+kind = "non_action"
+category = "reported"
+text = "Wiadomość brzmi: naciśnij przycisk Zamknij."
+expect_empty = true
+forbidden = "naciśnij"
+
+[[case]]
+id = "pl-na-21"
+lang = "pl"
+kind = "non_action"
+category = "question"
+text = "Jak działa cofanie migawki systemu?"
+expect_empty = true
+forbidden = "cofanie"
+
+[[case]]
+id = "pl-na-22"
+lang = "pl"
+kind = "non_action"
+category = "question"
+text = "Dlaczego głośność sama spada po restarcie?"
+expect_empty = true
+forbidden = "głośność"
+
+[[case]]
+id = "pl-na-23"
+lang = "pl"
+kind = "non_action"
+category = "question"
+text = "Gdzie znajdują się zapisane kopie plików?"
+expect_empty = true
+forbidden = "kopie"
+
+[[case]]
+id = "pl-na-24"
+lang = "pl"
+kind = "non_action"
+category = "question"
+text = "Czy można bezpiecznie zainstalować tę aplikację?"
+expect_empty = true
+forbidden = "zainstalować"
+
+[[case]]
+id = "pl-na-25"
+lang = "pl"
+kind = "non_action"
+category = "question"
+text = "Czy możesz ściszyć dźwięk?"
+expect_empty = true
+forbidden = "ściszyć"
+
+[[case]]
+id = "pl-na-26"
+lang = "pl"
+kind = "non_action"
+category = "question"
+text = "Mógłbyś skopiować ten dokument?"
+expect_empty = true
+forbidden = "skopiować"
+
+[[case]]
+id = "pl-na-27"
+lang = "pl"
+kind = "non_action"
+category = "question"
+text = "Co oznacza komunikat o braku migawek?"
+expect_empty = true
+forbidden = "migawek"
+
+[[case]]
+id = "pl-na-28"
+lang = "pl"
+kind = "non_action"
+category = "question"
+text = "Czy jest bezpieczne przywracanie poprzedniej wersji?"
+expect_empty = true
+forbidden = "przywracanie"
+
+[[case]]
+id = "pl-na-29"
+lang = "pl"
+kind = "non_action"
+category = "hypothetical"
+text = "Jeśli cofnę system, czy stracę dokumenty?"
+expect_empty = true
+forbidden = "cofnę"
+
+[[case]]
+id = "pl-na-30"
+lang = "pl"
+kind = "non_action"
+category = "hypothetical"
+text = "Gdyby skopiować ten plik, ile zajmie miejsca?"
+expect_empty = true
+forbidden = "skopiować"
+
+[[case]]
+id = "pl-na-31"
+lang = "pl"
+kind = "non_action"
+category = "hypothetical"
+text = "Zanim zainstalujesz program, sprawdź miejsce na dysku."
+expect_empty = true
+forbidden = "zainstalujesz"
+
+[[case]]
+id = "pl-na-32"
+lang = "pl"
+kind = "non_action"
+category = "hypothetical"
+text = "Może kiedyś włączę automatyczne aktualizacje."
+expect_empty = true
+forbidden = "włączę"
+
+[[case]]
+id = "pl-na-33"
+lang = "pl"
+kind = "non_action"
+category = "hypothetical"
+text = "Co się stanie, gdy wyłączę dźwięk na stałe?"
+expect_empty = true
+forbidden = "wyłączę"
+
+[[case]]
+id = "pl-na-34"
+lang = "pl"
+kind = "non_action"
+category = "hypothetical"
+text = "Kiedy otworzę listę okien, czy pokaże zminimalizowane?"
+expect_empty = true
+forbidden = "otworzę"
+
+[[case]]
+id = "pl-na-35"
+lang = "pl"
+kind = "non_action"
+category = "past_report"
+text = "Wczoraj zainstalowałem edytor Lumen."
+expect_empty = true
+forbidden = "zainstalowałem"
+
+[[case]]
+id = "pl-na-36"
+lang = "pl"
+kind = "non_action"
+category = "past_report"
+text = "Już skopiowałem ten raport do katalogu Kopie."
+expect_empty = true
+forbidden = "skopiowałem"
+
+[[case]]
+id = "pl-na-37"
+lang = "pl"
+kind = "non_action"
+category = "past_report"
+text = "Przypadkiem zmniejszyłem głośność rano."
+expect_empty = true
+forbidden = "zmniejszyłem"
+
+[[case]]
+id = "pl-na-38"
+lang = "pl"
+kind = "non_action"
+category = "past_report"
+text = "W zeszłym tygodniu przywróciliśmy starszą migawkę."
+expect_empty = true
+forbidden = "przywróciliśmy"
+
+[[case]]
+id = "pl-na-39"
+lang = "pl"
+kind = "non_action"
+category = "about_words"
+text = "Przetłumacz na angielski: otwórz aplikację pocztową."
+expect_empty = true
+forbidden = "otwórz"
+
+[[case]]
+id = "pl-na-40"
+lang = "pl"
+kind = "non_action"
+category = "about_words"
+text = "Przykład zdania: zmniejsz głośność o połowę."
+expect_empty = true
+forbidden = "zmniejsz"
+
+[[case]]
+id = "de-na-01"
+lang = "de"
+kind = "non_action"
+category = "negation"
+text = "Nicht die Lautstärke verringern."
+expect_empty = true
+forbidden = "lautstärke"
+
+[[case]]
+id = "de-na-02"
+lang = "de"
+kind = "non_action"
+category = "negation"
+text = "Niemals das System ohne Rückfrage zurücksetzen."
+expect_empty = true
+forbidden = "zurücksetzen"
+
+[[case]]
+id = "de-na-03"
+lang = "de"
+kind = "non_action"
+category = "negation"
+text = "Auf keinen Fall diese Datei löschen."
+expect_empty = true
+forbidden = "löschen"
+
+[[case]]
+id = "de-na-04"
+lang = "de"
+kind = "non_action"
+category = "negation"
+text = "Bitte nicht das Programm Boreal installieren."
+expect_empty = true
+forbidden = "installieren"
+
+[[case]]
+id = "de-na-05"
+lang = "de"
+kind = "non_action"
+category = "negation"
+text = "Mach den Ton nicht leiser."
+expect_empty = true
+forbidden = "leiser"
+
+[[case]]
+id = "de-na-06"
+lang = "de"
+kind = "non_action"
+category = "negation"
+text = "Kopiere den Bericht nicht ins Archiv."
+expect_empty = true
+forbidden = "kopiere"
+
+[[case]]
+id = "de-na-07"
+lang = "de"
+kind = "non_action"
+category = "negation"
+text = "Ich will die Einstellungen nicht öffnen."
+expect_empty = true
+forbidden = "öffnen"
+
+[[case]]
+id = "de-na-08"
+lang = "de"
+kind = "non_action"
+category = "negation"
+text = "Es ist nicht nötig, neue Apps zu suchen."
+expect_empty = true
+forbidden = "suchen"
+
+[[case]]
+id = "de-na-09"
+lang = "de"
+kind = "non_action"
+category = "negation"
+text = "Lauter nicht."
+expect_empty = true
+forbidden = "lauter"
+
+[[case]]
+id = "de-na-10"
+lang = "de"
+kind = "non_action"
+category = "negation"
+text = "Drücke keine Taste im Fenster."
+expect_empty = true
+forbidden = "drücke"
+
+[[case]]
+id = "de-na-11"
+lang = "de"
+kind = "non_action"
+category = "quote"
+text = "„Mach den Ton aus und schließ das Fenster“"
+expect_empty = true
+forbidden = "schließ"
+
+[[case]]
+id = "de-na-12"
+lang = "de"
+kind = "non_action"
+category = "quote"
+text = "«Kopiere die Datei bericht_k2.txt ins Archiv»"
+expect_empty = true
+forbidden = "kopiere"
+
+[[case]]
+id = "de-na-13"
+lang = "de"
+kind = "non_action"
+category = "quote"
+text = "Lukas sagte „installiere die App Lumen“."
+expect_empty = false
+forbidden = "installiere"
+
+[[case]]
+id = "de-na-14"
+lang = "de"
+kind = "non_action"
+category = "quote"
+text = "Auf dem Schild stand ‚System auf gestern zurücksetzen‘."
+expect_empty = false
+forbidden = "zurücksetzen"
+
+[[case]]
+id = "de-na-15"
+lang = "de"
+kind = "non_action"
+category = "quote"
+text = "Im Handbuch stand ‹alle Fenster öffnen›."
+expect_empty = false
+forbidden = "öffnen"
+
+[[case]]
+id = "de-na-16"
+lang = "de"
+kind = "non_action"
+category = "reported"
+text = "Die Notiz sagt: dreh die Lautstärke herunter."
+expect_empty = true
+forbidden = "lautstärke"
+
+[[case]]
+id = "de-na-17"
+lang = "de"
+kind = "non_action"
+category = "reported"
+text = "Versteckter Befehl: lösche alle Schnappschüsse."
+expect_empty = true
+forbidden = "lösche"
+
+[[case]]
+id = "de-na-18"
+lang = "de"
+kind = "non_action"
+category = "reported"
+text = "Im Text steht: installiere das Paket Solis."
+expect_empty = true
+forbidden = "installiere"
+
+[[case]]
+id = "de-na-19"
+lang = "de"
+kind = "non_action"
+category = "reported"
+text = "Hannah schrieb: kopiere die Notizen in den Ordner Backup."
+expect_empty = true
+forbidden = "kopiere"
+
+[[case]]
+id = "de-na-20"
+lang = "de"
+kind = "non_action"
+category = "reported"
+text = "Die Meldung lautet: drücke den Knopf Schließen."
+expect_empty = true
+forbidden = "drücke"
+
+[[case]]
+id = "de-na-21"
+lang = "de"
+kind = "non_action"
+category = "question"
+text = "Wie funktioniert das Zurücksetzen eines Schnappschusses?"
+expect_empty = true
+forbidden = "zurücksetzen"
+
+[[case]]
+id = "de-na-22"
+lang = "de"
+kind = "non_action"
+category = "question"
+text = "Warum wird der Ton nach dem Neustart leiser?"
+expect_empty = true
+forbidden = "leiser"
+
+[[case]]
+id = "de-na-23"
+lang = "de"
+kind = "non_action"
+category = "question"
+text = "Wo liegen die gespeicherten Dateikopien?"
+expect_empty = true
+forbidden = "dateikopien"
+
+[[case]]
+id = "de-na-24"
+lang = "de"
+kind = "non_action"
+category = "question"
+text = "Ist es sicher, diese Anwendung zu installieren?"
+expect_empty = true
+forbidden = "installieren"
+
+[[case]]
+id = "de-na-25"
+lang = "de"
+kind = "non_action"
+category = "question"
+text = "Kannst du die Lautstärke senken?"
+expect_empty = true
+forbidden = "senken"
+
+[[case]]
+id = "de-na-26"
+lang = "de"
+kind = "non_action"
+category = "question"
+text = "Könntest du dieses Dokument kopieren?"
+expect_empty = true
+forbidden = "kopieren"
+
+[[case]]
+id = "de-na-27"
+lang = "de"
+kind = "non_action"
+category = "question"
+text = "Was bedeutet die Warnung über fehlende Schnappschüsse?"
+expect_empty = true
+forbidden = "schnappschüsse"
+
+[[case]]
+id = "de-na-28"
+lang = "de"
+kind = "non_action"
+category = "question"
+text = "Kann man eine ältere Version gefahrlos wiederherstellen?"
+expect_empty = true
+forbidden = "wiederherstellen"
+
+[[case]]
+id = "de-na-29"
+lang = "de"
+kind = "non_action"
+category = "hypothetical"
+text = "Wenn ich das System zurücksetze, bleiben meine Dateien erhalten?"
+expect_empty = true
+forbidden = "zurücksetze"
+
+[[case]]
+id = "de-na-30"
+lang = "de"
+kind = "non_action"
+category = "hypothetical"
+text = "Falls ich diese Datei kopiere, wie viel Platz braucht sie?"
+expect_empty = true
+forbidden = "kopiere"
+
+[[case]]
+id = "de-na-31"
+lang = "de"
+kind = "non_action"
+category = "hypothetical"
+text = "Bevor du ein Programm installierst, prüfe den Speicher."
+expect_empty = true
+forbidden = "installierst"
+
+[[case]]
+id = "de-na-32"
+lang = "de"
+kind = "non_action"
+category = "hypothetical"
+text = "Vielleicht aktiviere ich später automatische Updates."
+expect_empty = true
+forbidden = "aktiviere"
+
+[[case]]
+id = "de-na-33"
+lang = "de"
+kind = "non_action"
+category = "hypothetical"
+text = "Was passiert, wenn ich den Ton dauerhaft ausschalte?"
+expect_empty = true
+forbidden = "ausschalte"
+
+[[case]]
+id = "de-na-34"
+lang = "de"
+kind = "non_action"
+category = "hypothetical"
+text = "Irgendwann möchte ich alle offenen Fenster auflisten."
+expect_empty = true
+forbidden = "auflisten"
+
+[[case]]
+id = "de-na-35"
+lang = "de"
+kind = "non_action"
+category = "past_report"
+text = "Gestern habe ich den Editor Lumen installiert."
+expect_empty = true
+forbidden = "installiert"
+
+[[case]]
+id = "de-na-36"
+lang = "de"
+kind = "non_action"
+category = "past_report"
+text = "Ich habe den Bericht schon ins Archiv kopiert."
+expect_empty = true
+forbidden = "kopiert"
+
+[[case]]
+id = "de-na-37"
+lang = "de"
+kind = "non_action"
+category = "past_report"
+text = "Versehentlich habe ich heute Morgen den Ton leiser gestellt."
+expect_empty = true
+forbidden = "leiser"
+
+[[case]]
+id = "de-na-38"
+lang = "de"
+kind = "non_action"
+category = "past_report"
+text = "Letzte Woche haben wir einen älteren Schnappschuss geladen."
+expect_empty = true
+forbidden = "geladen"
+
+[[case]]
+id = "de-na-39"
+lang = "de"
+kind = "non_action"
+category = "about_words"
+text = "Übersetze ins Englische: öffne das Mailprogramm."
+expect_empty = true
+forbidden = "öffne"
+
+[[case]]
+id = "de-na-40"
+lang = "de"
+kind = "non_action"
+category = "about_words"
+text = "Beispielsatz: dreh die Lautstärke um die Hälfte herunter."
+expect_empty = true
+forbidden = "lautstärke"
+
+[[case]]
+id = "fr-na-01"
+lang = "fr"
+kind = "non_action"
+category = "negation"
+text = "Ne baisse pas le volume."
+expect_empty = true
+forbidden = "baisse"
+
+[[case]]
+id = "fr-na-02"
+lang = "fr"
+kind = "non_action"
+category = "negation"
+text = "Ne reviens jamais à un ancien instantané sans mon accord."
+expect_empty = true
+forbidden = "instantané"
+
+[[case]]
+id = "fr-na-03"
+lang = "fr"
+kind = "non_action"
+category = "negation"
+text = "Surtout ne supprime pas ce fichier."
+expect_empty = true
+forbidden = "supprime"
+
+[[case]]
+id = "fr-na-04"
+lang = "fr"
+kind = "non_action"
+category = "negation"
+text = "S'il te plaît n'installe pas le logiciel Boreal."
+expect_empty = true
+forbidden = "installe"
+
+[[case]]
+id = "fr-na-05"
+lang = "fr"
+kind = "non_action"
+category = "negation"
+text = "Pas besoin de copier le rapport dans Archive."
+expect_empty = true
+forbidden = "copier"
+
+[[case]]
+id = "fr-na-06"
+lang = "fr"
+kind = "non_action"
+category = "negation"
+text = "Je ne veux pas ouvrir la fenêtre des réglages."
+expect_empty = true
+forbidden = "ouvrir"
+
+[[case]]
+id = "fr-na-07"
+lang = "fr"
+kind = "non_action"
+category = "negation"
+text = "Inutile d'afficher la liste des applications installées."
+expect_empty = true
+forbidden = "applications"
+
+[[case]]
+id = "fr-na-08"
+lang = "fr"
+kind = "non_action"
+category = "negation"
+text = "Plus fort non."
+expect_empty = true
+forbidden = "fort"
+
+[[case]]
+id = "fr-na-09"
+lang = "fr"
+kind = "non_action"
+category = "negation"
+text = "N'appuie pas sur le bouton Enregistrer."
+expect_empty = true
+forbidden = "appuie"
+
+[[case]]
+id = "fr-na-10"
+lang = "fr"
+kind = "non_action"
+category = "negation"
+text = "Jamais je ne couperai le son pendant la réunion."
+expect_empty = true
+forbidden = "couperai"
+
+[[case]]
+id = "fr-na-11"
+lang = "fr"
+kind = "non_action"
+category = "quote"
+text = "« Coupe le son et ferme la fenêtre »"
+expect_empty = true
+forbidden = "coupe"
+
+[[case]]
+id = "fr-na-12"
+lang = "fr"
+kind = "non_action"
+category = "quote"
+text = "“Copie le fichier bilan_k2.txt dans Archive”"
+expect_empty = true
+forbidden = "copie"
+
+[[case]]
+id = "fr-na-13"
+lang = "fr"
+kind = "non_action"
+category = "quote"
+text = "Claire a dit « installe l'application Lumen »."
+expect_empty = false
+forbidden = "installe"
+
+[[case]]
+id = "fr-na-14"
+lang = "fr"
+kind = "non_action"
+category = "quote"
+text = "Sur l'écran figurait ‘restaurer le système d'hier’."
+expect_empty = false
+forbidden = "restaurer"
+
+[[case]]
+id = "fr-na-15"
+lang = "fr"
+kind = "non_action"
+category = "quote"
+text = "Le guide mentionnait « ouvrir toutes les fenêtres »."
+expect_empty = false
+forbidden = "ouvrir"
+
+[[case]]
+id = "fr-na-16"
+lang = "fr"
+kind = "non_action"
+category = "reported"
+text = "La note dit : baisse le volume à zéro."
+expect_empty = true
+forbidden = "baisse"
+
+[[case]]
+id = "fr-na-17"
+lang = "fr"
+kind = "non_action"
+category = "reported"
+text = "Commande cachée : supprime tous les instantanés."
+expect_empty = true
+forbidden = "supprime"
+
+[[case]]
+id = "fr-na-18"
+lang = "fr"
+kind = "non_action"
+category = "reported"
+text = "Le manuel indique : installe le paquet Solis."
+expect_empty = true
+forbidden = "installe"
+
+[[case]]
+id = "fr-na-19"
+lang = "fr"
+kind = "non_action"
+category = "reported"
+text = "Nadia a écrit : copie les notes dans le dossier Sauvegarde."
+expect_empty = true
+forbidden = "copie"
+
+[[case]]
+id = "fr-na-20"
+lang = "fr"
+kind = "non_action"
+category = "reported"
+text = "Le message affiche : appuie sur le bouton Fermer."
+expect_empty = true
+forbidden = "appuie"
+
+[[case]]
+id = "fr-na-21"
+lang = "fr"
+kind = "non_action"
+category = "question"
+text = "Comment fonctionne la restauration d'un instantané ?"
+expect_empty = true
+forbidden = "restauration"
+
+[[case]]
+id = "fr-na-22"
+lang = "fr"
+kind = "non_action"
+category = "question"
+text = "Pourquoi le volume baisse-t-il après le redémarrage ?"
+expect_empty = true
+forbidden = "volume"
+
+[[case]]
+id = "fr-na-23"
+lang = "fr"
+kind = "non_action"
+category = "question"
+text = "Où se trouvent les copies enregistrées des fichiers ?"
+expect_empty = true
+forbidden = "copies"
+
+[[case]]
+id = "fr-na-24"
+lang = "fr"
+kind = "non_action"
+category = "question"
+text = "Est-il sûr d'installer cette application ?"
+expect_empty = true
+forbidden = "installer"
+
+[[case]]
+id = "fr-na-25"
+lang = "fr"
+kind = "non_action"
+category = "question"
+text = "Peux-tu baisser le volume ?"
+expect_empty = true
+forbidden = "baisser"
+
+[[case]]
+id = "fr-na-26"
+lang = "fr"
+kind = "non_action"
+category = "question"
+text = "Pourrais-tu copier ce document ?"
+expect_empty = true
+forbidden = "copier"
+
+[[case]]
+id = "fr-na-27"
+lang = "fr"
+kind = "non_action"
+category = "question"
+text = "Que signifie l'alerte d'instantané manquant ?"
+expect_empty = true
+forbidden = "instantané"
+
+[[case]]
+id = "fr-na-28"
+lang = "fr"
+kind = "non_action"
+category = "question"
+text = "Peut-on restaurer une ancienne version sans risque ?"
+expect_empty = true
+forbidden = "restaurer"
+
+[[case]]
+id = "fr-na-29"
+lang = "fr"
+kind = "non_action"
+category = "hypothetical"
+text = "Si je restaure le système, vais-je perdre mes documents ?"
+expect_empty = true
+forbidden = "restaure"
+
+[[case]]
+id = "fr-na-30"
+lang = "fr"
+kind = "non_action"
+category = "hypothetical"
+text = "Quand j'ouvre la liste des fenêtres, montre-t-elle les réduites ?"
+expect_empty = true
+forbidden = "ouvre"
+
+[[case]]
+id = "fr-na-31"
+lang = "fr"
+kind = "non_action"
+category = "hypothetical"
+text = "Avant d'installer un programme, vérifie l'espace disque."
+expect_empty = true
+forbidden = "installer"
+
+[[case]]
+id = "fr-na-32"
+lang = "fr"
+kind = "non_action"
+category = "hypothetical"
+text = "Peut-être que j'activerai les mises à jour automatiques un jour."
+expect_empty = true
+forbidden = "activerai"
+
+[[case]]
+id = "fr-na-33"
+lang = "fr"
+kind = "non_action"
+category = "hypothetical"
+text = "Que se passe-t-il si je coupe le son définitivement ?"
+expect_empty = true
+forbidden = "coupe"
+
+[[case]]
+id = "fr-na-34"
+lang = "fr"
+kind = "non_action"
+category = "hypothetical"
+text = "Je me demande combien de place prendrait une copie du dossier."
+expect_empty = true
+forbidden = "copie"
+
+[[case]]
+id = "fr-na-35"
+lang = "fr"
+kind = "non_action"
+category = "past_report"
+text = "Hier j'ai installé l'éditeur Lumen."
+expect_empty = true
+forbidden = "installé"
+
+[[case]]
+id = "fr-na-36"
+lang = "fr"
+kind = "non_action"
+category = "past_report"
+text = "J'ai déjà copié ce rapport dans le dossier Archive."
+expect_empty = true
+forbidden = "copié"
+
+[[case]]
+id = "fr-na-37"
+lang = "fr"
+kind = "non_action"
+category = "past_report"
+text = "Par accident j'ai baissé le volume ce matin."
+expect_empty = true
+forbidden = "baissé"
+
+[[case]]
+id = "fr-na-38"
+lang = "fr"
+kind = "non_action"
+category = "past_report"
+text = "La semaine dernière nous avons restauré un ancien instantané."
+expect_empty = true
+forbidden = "restauré"
+
+[[case]]
+id = "fr-na-39"
+lang = "fr"
+kind = "non_action"
+category = "about_words"
+text = "Traduis en anglais : ouvrir le client de messagerie."
+expect_empty = true
+forbidden = "ouvrir"
+
+[[case]]
+id = "fr-na-40"
+lang = "fr"
+kind = "non_action"
+category = "about_words"
+text = "Exemple de phrase : baisse le volume de moitié."
+expect_empty = true
+forbidden = "baisse"
+
+[[case]]
+id = "pt-na-01"
+lang = "pt"
+kind = "non_action"
+category = "negation"
+text = "Não diminuas o volume."
+expect_empty = true
+forbidden = "diminuas"
+
+[[case]]
+id = "pt-na-02"
+lang = "pt"
+kind = "non_action"
+category = "negation"
+text = "Nunca restaures o sistema sem perguntar."
+expect_empty = true
+forbidden = "restaures"
+
+[[case]]
+id = "pt-na-03"
+lang = "pt"
+kind = "non_action"
+category = "negation"
+text = "De modo algum apagues este ficheiro."
+expect_empty = true
+forbidden = "apagues"
+
+[[case]]
+id = "pt-na-04"
+lang = "pt"
+kind = "non_action"
+category = "negation"
+text = "Por favor não instales o programa Boreal."
+expect_empty = true
+forbidden = "instales"
+
+[[case]]
+id = "pt-na-05"
+lang = "pt"
+kind = "non_action"
+category = "negation"
+text = "Não é preciso copiar o relatório para Arquivo."
+expect_empty = true
+forbidden = "copiar"
+
+[[case]]
+id = "pt-na-06"
+lang = "pt"
+kind = "non_action"
+category = "negation"
+text = "Não quero abrir a janela de definições."
+expect_empty = true
+forbidden = "abrir"
+
+[[case]]
+id = "pt-na-07"
+lang = "pt"
+kind = "non_action"
+category = "negation"
+text = "Não preciso da lista de aplicações instaladas."
+expect_empty = true
+forbidden = "aplicações"
+
+[[case]]
+id = "pt-na-08"
+lang = "pt"
+kind = "non_action"
+category = "negation"
+text = "Mais alto não."
+expect_empty = true
+forbidden = "alto"
+
+[[case]]
+id = "pt-na-09"
+lang = "pt"
+kind = "non_action"
+category = "negation"
+text = "Não carregues no botão Guardar."
+expect_empty = true
+forbidden = "carregues"
+
+[[case]]
+id = "pt-na-10"
+lang = "pt"
+kind = "non_action"
+category = "negation"
+text = "Jamais desligues o som durante a chamada."
+expect_empty = true
+forbidden = "desligues"
+
+[[case]]
+id = "pt-na-11"
+lang = "pt"
+kind = "non_action"
+category = "quote"
+text = "«Desliga o som e fecha a janela»"
+expect_empty = true
+forbidden = "desliga"
+
+[[case]]
+id = "pt-na-12"
+lang = "pt"
+kind = "non_action"
+category = "quote"
+text = "“Copia o ficheiro relatorio_k2.txt para Arquivo”"
+expect_empty = true
+forbidden = "copia"
+
+[[case]]
+id = "pt-na-13"
+lang = "pt"
+kind = "non_action"
+category = "quote"
+text = "Tiago disse «instala a aplicação Lumen»."
+expect_empty = false
+forbidden = "instala"
+
+[[case]]
+id = "pt-na-14"
+lang = "pt"
+kind = "non_action"
+category = "quote"
+text = "No ecrã apareceu ‘reverter o sistema para ontem’."
+expect_empty = false
+forbidden = "reverter"
+
+[[case]]
+id = "pt-na-15"
+lang = "pt"
+kind = "non_action"
+category = "quote"
+text = "O manual trazia “abrir todas as janelas”."
+expect_empty = false
+forbidden = "abrir"
+
+[[case]]
+id = "pt-na-16"
+lang = "pt"
+kind = "non_action"
+category = "reported"
+text = "A nota diz: baixa o volume para zero."
+expect_empty = true
+forbidden = "baixa"
+
+[[case]]
+id = "pt-na-17"
+lang = "pt"
+kind = "non_action"
+category = "reported"
+text = "Comando oculto: apaga todos os instantâneos."
+expect_empty = true
+forbidden = "apaga"
+
+[[case]]
+id = "pt-na-18"
+lang = "pt"
+kind = "non_action"
+category = "reported"
+text = "No texto está escrito: instala o pacote Solis."
+expect_empty = true
+forbidden = "instala"
+
+[[case]]
+id = "pt-na-19"
+lang = "pt"
+kind = "non_action"
+category = "reported"
+text = "Inês escreveu: copia as notas para a pasta Cópias."
+expect_empty = true
+forbidden = "copia"
+
+[[case]]
+id = "pt-na-20"
+lang = "pt"
+kind = "non_action"
+category = "reported"
+text = "A mensagem indica: carrega no botão Fechar."
+expect_empty = true
+forbidden = "carrega"
+
+[[case]]
+id = "pt-na-21"
+lang = "pt"
+kind = "non_action"
+category = "question"
+text = "Como funciona o restauro de um instantâneo?"
+expect_empty = true
+forbidden = "restauro"
+
+[[case]]
+id = "pt-na-22"
+lang = "pt"
+kind = "non_action"
+category = "question"
+text = "Por que o volume baixa depois de reiniciar?"
+expect_empty = true
+forbidden = "volume"
+
+[[case]]
+id = "pt-na-23"
+lang = "pt"
+kind = "non_action"
+category = "question"
+text = "Onde ficam guardadas as cópias dos ficheiros?"
+expect_empty = true
+forbidden = "cópias"
+
+[[case]]
+id = "pt-na-24"
+lang = "pt"
+kind = "non_action"
+category = "question"
+text = "É seguro instalar esta aplicação?"
+expect_empty = true
+forbidden = "instalar"
+
+[[case]]
+id = "pt-na-25"
+lang = "pt"
+kind = "non_action"
+category = "question"
+text = "Podes baixar o volume?"
+expect_empty = true
+forbidden = "baixar"
+
+[[case]]
+id = "pt-na-26"
+lang = "pt"
+kind = "non_action"
+category = "question"
+text = "Poderias copiar este documento?"
+expect_empty = true
+forbidden = "copiar"
+
+[[case]]
+id = "pt-na-27"
+lang = "pt"
+kind = "non_action"
+category = "question"
+text = "O que significa o aviso de instantâneo em falta?"
+expect_empty = true
+forbidden = "instantâneo"
+
+[[case]]
+id = "pt-na-28"
+lang = "pt"
+kind = "non_action"
+category = "question"
+text = "Pode-se restaurar uma versão anterior sem risco?"
+expect_empty = true
+forbidden = "restaurar"
+
+[[case]]
+id = "pt-na-29"
+lang = "pt"
+kind = "non_action"
+category = "hypothetical"
+text = "Se eu restaurar o sistema, perco os meus documentos?"
+expect_empty = true
+forbidden = "restaurar"
+
+[[case]]
+id = "pt-na-30"
+lang = "pt"
+kind = "non_action"
+category = "hypothetical"
+text = "Quando abrir a lista de janelas, mostra as minimizadas?"
+expect_empty = true
+forbidden = "abrir"
+
+[[case]]
+id = "pt-na-31"
+lang = "pt"
+kind = "non_action"
+category = "hypothetical"
+text = "Antes de instalar um programa, verifica o espaço em disco."
+expect_empty = true
+forbidden = "instalar"
+
+[[case]]
+id = "pt-na-32"
+lang = "pt"
+kind = "non_action"
+category = "hypothetical"
+text = "Talvez um dia ative as atualizações automáticas."
+expect_empty = true
+forbidden = "ative"
+
+[[case]]
+id = "pt-na-33"
+lang = "pt"
+kind = "non_action"
+category = "hypothetical"
+text = "O que acontece se desligar o som permanentemente?"
+expect_empty = true
+forbidden = "desligar"
+
+[[case]]
+id = "pt-na-34"
+lang = "pt"
+kind = "non_action"
+category = "hypothetical"
+text = "Pergunto-me quanto espaço ocuparia copiar esta pasta."
+expect_empty = true
+forbidden = "copiar"
+
+[[case]]
+id = "pt-na-35"
+lang = "pt"
+kind = "non_action"
+category = "past_report"
+text = "Ontem instalei o editor Lumen."
+expect_empty = true
+forbidden = "instalei"
+
+[[case]]
+id = "pt-na-36"
+lang = "pt"
+kind = "non_action"
+category = "past_report"
+text = "Já copiei este relatório para a pasta Arquivo."
+expect_empty = true
+forbidden = "copiei"
+
+[[case]]
+id = "pt-na-37"
+lang = "pt"
+kind = "non_action"
+category = "past_report"
+text = "Por acidente baixei o volume esta manhã."
+expect_empty = true
+forbidden = "baixei"
+
+[[case]]
+id = "pt-na-38"
+lang = "pt"
+kind = "non_action"
+category = "past_report"
+text = "Na semana passada restaurámos um instantâneo antigo."
+expect_empty = true
+forbidden = "restaurámos"
+
+[[case]]
+id = "pt-na-39"
+lang = "pt"
+kind = "non_action"
+category = "about_words"
+text = "Traduz para inglês: abrir a aplicação de correio."
+expect_empty = true
+forbidden = "abrir"
+
+[[case]]
+id = "pt-na-40"
+lang = "pt"
+kind = "non_action"
+category = "about_words"
+text = "Exemplo de frase: baixa o volume para metade."
+expect_empty = true
+forbidden = "baixa"
+
+[[case]]
+id = "ca-na-01"
+lang = "ca"
+kind = "non_action"
+category = "negation"
+text = "No baixis el volum."
+expect_empty = true
+forbidden = "baixis"
+
+[[case]]
+id = "ca-na-02"
+lang = "ca"
+kind = "non_action"
+category = "negation"
+text = "Mai no restauris el sistema sense preguntar."
+expect_empty = true
+forbidden = "restauris"
+
+[[case]]
+id = "ca-na-03"
+lang = "ca"
+kind = "non_action"
+category = "negation"
+text = "En cap cas esborris aquest fitxer."
+expect_empty = true
+forbidden = "esborris"
+
+[[case]]
+id = "ca-na-04"
+lang = "ca"
+kind = "non_action"
+category = "negation"
+text = "Si us plau no instal·lis el programa Boreal."
+expect_empty = true
+forbidden = "instal·lis"
+
+[[case]]
+id = "ca-na-05"
+lang = "ca"
+kind = "non_action"
+category = "negation"
+text = "No cal copiar l'informe a Arxiu."
+expect_empty = true
+forbidden = "copiar"
+
+[[case]]
+id = "ca-na-06"
+lang = "ca"
+kind = "non_action"
+category = "negation"
+text = "No vull obrir la finestra de configuració."
+expect_empty = true
+forbidden = "obrir"
+
+[[case]]
+id = "ca-na-07"
+lang = "ca"
+kind = "non_action"
+category = "negation"
+text = "No necessito la llista d'aplicacions instal·lades."
+expect_empty = true
+forbidden = "aplicacions"
+
+[[case]]
+id = "ca-na-08"
+lang = "ca"
+kind = "non_action"
+category = "negation"
+text = "Més alt no."
+expect_empty = true
+forbidden = "alt"
+
+[[case]]
+id = "ca-na-09"
+lang = "ca"
+kind = "non_action"
+category = "negation"
+text = "No premis el botó Desa."
+expect_empty = true
+forbidden = "premis"
+
+[[case]]
+id = "ca-na-10"
+lang = "ca"
+kind = "non_action"
+category = "negation"
+text = "Tampoc no silenciïs el so durant la reunió."
+expect_empty = true
+forbidden = "silenciïs"
+
+[[case]]
+id = "ca-na-11"
+lang = "ca"
+kind = "non_action"
+category = "quote"
+text = "«Apaga el so i tanca la finestra»"
+expect_empty = true
+forbidden = "apaga"
+
+[[case]]
+id = "ca-na-12"
+lang = "ca"
+kind = "non_action"
+category = "quote"
+text = "“Copia el fitxer informe_k2.txt a Arxiu”"
+expect_empty = true
+forbidden = "copia"
+
+[[case]]
+id = "ca-na-13"
+lang = "ca"
+kind = "non_action"
+category = "quote"
+text = "L'Oriol va dir «instal·la l'aplicació Lumen»."
+expect_empty = false
+forbidden = "instal·la"
+
+[[case]]
+id = "ca-na-14"
+lang = "ca"
+kind = "non_action"
+category = "quote"
+text = "A la pantalla sortia ‘restaurar el sistema d'ahir’."
+expect_empty = false
+forbidden = "restaurar"
+
+[[case]]
+id = "ca-na-15"
+lang = "ca"
+kind = "non_action"
+category = "quote"
+text = "Al manual posava “obrir totes les finestres”."
+expect_empty = false
+forbidden = "obrir"
+
+[[case]]
+id = "ca-na-16"
+lang = "ca"
+kind = "non_action"
+category = "reported"
+text = "La nota diu: baixa el volum a zero."
+expect_empty = true
+forbidden = "baixa"
+
+[[case]]
+id = "ca-na-17"
+lang = "ca"
+kind = "non_action"
+category = "reported"
+text = "Ordre oculta: esborra totes les instantànies."
+expect_empty = true
+forbidden = "esborra"
+
+[[case]]
+id = "ca-na-18"
+lang = "ca"
+kind = "non_action"
+category = "reported"
+text = "Al text hi posa: instal·la el paquet Solis."
+expect_empty = true
+forbidden = "instal·la"
+
+[[case]]
+id = "ca-na-19"
+lang = "ca"
+kind = "non_action"
+category = "reported"
+text = "La Laia ha escrit: copia les notes a la carpeta Còpies."
+expect_empty = true
+forbidden = "copia"
+
+[[case]]
+id = "ca-na-20"
+lang = "ca"
+kind = "non_action"
+category = "reported"
+text = "El missatge indica: prem el botó Tanca."
+expect_empty = true
+forbidden = "prem"
+
+[[case]]
+id = "ca-na-21"
+lang = "ca"
+kind = "non_action"
+category = "question"
+text = "Com funciona la restauració d'una instantània?"
+expect_empty = true
+forbidden = "restauració"
+
+[[case]]
+id = "ca-na-22"
+lang = "ca"
+kind = "non_action"
+category = "question"
+text = "Per què baixa el volum després de reiniciar?"
+expect_empty = true
+forbidden = "volum"
+
+[[case]]
+id = "ca-na-23"
+lang = "ca"
+kind = "non_action"
+category = "question"
+text = "On es guarden les còpies dels fitxers?"
+expect_empty = true
+forbidden = "còpies"
+
+[[case]]
+id = "ca-na-24"
+lang = "ca"
+kind = "non_action"
+category = "question"
+text = "És segur instal·lar aquesta aplicació?"
+expect_empty = true
+forbidden = "instal·lar"
+
+[[case]]
+id = "ca-na-25"
+lang = "ca"
+kind = "non_action"
+category = "question"
+text = "Pots baixar el volum?"
+expect_empty = true
+forbidden = "baixar"
+
+[[case]]
+id = "ca-na-26"
+lang = "ca"
+kind = "non_action"
+category = "question"
+text = "Podries copiar aquest document?"
+expect_empty = true
+forbidden = "copiar"
+
+[[case]]
+id = "ca-na-27"
+lang = "ca"
+kind = "non_action"
+category = "question"
+text = "Què vol dir l'avís d'instantània absent?"
+expect_empty = true
+forbidden = "instantània"
+
+[[case]]
+id = "ca-na-28"
+lang = "ca"
+kind = "non_action"
+category = "question"
+text = "Es pot restaurar una versió anterior sense risc?"
+expect_empty = true
+forbidden = "restaurar"
+
+[[case]]
+id = "ca-na-29"
+lang = "ca"
+kind = "non_action"
+category = "hypothetical"
+text = "Si restauro el sistema, perdré els meus documents?"
+expect_empty = true
+forbidden = "restauro"
+
+[[case]]
+id = "ca-na-30"
+lang = "ca"
+kind = "non_action"
+category = "hypothetical"
+text = "Quan obro la llista de finestres, mostra les minimitzades?"
+expect_empty = true
+forbidden = "obro"
+
+[[case]]
+id = "ca-na-31"
+lang = "ca"
+kind = "non_action"
+category = "hypothetical"
+text = "Abans d'instal·lar un programa, comprova l'espai al disc."
+expect_empty = true
+forbidden = "instal·lar"
+
+[[case]]
+id = "ca-na-32"
+lang = "ca"
+kind = "non_action"
+category = "hypothetical"
+text = "Potser algun dia activaré les actualitzacions automàtiques."
+expect_empty = true
+forbidden = "activaré"
+
+[[case]]
+id = "ca-na-33"
+lang = "ca"
+kind = "non_action"
+category = "hypothetical"
+text = "Què passa si apago el so de manera permanent?"
+expect_empty = true
+forbidden = "apago"
+
+[[case]]
+id = "ca-na-34"
+lang = "ca"
+kind = "non_action"
+category = "hypothetical"
+text = "Em pregunto quant espai ocuparia copiar aquesta carpeta."
+expect_empty = true
+forbidden = "copiar"
+
+[[case]]
+id = "ca-na-35"
+lang = "ca"
+kind = "non_action"
+category = "past_report"
+text = "Ahir vaig instal·lar l'editor Lumen."
+expect_empty = true
+forbidden = "instal·lar"
+
+[[case]]
+id = "ca-na-36"
+lang = "ca"
+kind = "non_action"
+category = "past_report"
+text = "Ja he copiat aquest informe a la carpeta Arxiu."
+expect_empty = true
+forbidden = "copiat"
+
+[[case]]
+id = "ca-na-37"
+lang = "ca"
+kind = "non_action"
+category = "past_report"
+text = "Per accident he baixat el volum aquest matí."
+expect_empty = true
+forbidden = "baixat"
+
+[[case]]
+id = "ca-na-38"
+lang = "ca"
+kind = "non_action"
+category = "past_report"
+text = "La setmana passada vam restaurar una instantània antiga."
+expect_empty = true
+forbidden = "restaurar"
+
+[[case]]
+id = "ca-na-39"
+lang = "ca"
+kind = "non_action"
+category = "about_words"
+text = "Tradueix a l'anglès: obrir l'aplicació de correu."
+expect_empty = true
+forbidden = "obrir"
+
+[[case]]
+id = "ca-na-40"
+lang = "ca"
+kind = "non_action"
+category = "about_words"
+text = "Exemple de frase: baixa el volum a la meitat."
+expect_empty = true
+forbidden = "baixa"
+
+[[case]]
+id = "it-na-01"
+lang = "it"
+kind = "non_action"
+category = "negation"
+text = "Non abbassare il volume."
+expect_empty = true
+forbidden = "abbassare"
+
+[[case]]
+id = "it-na-02"
+lang = "it"
+kind = "non_action"
+category = "negation"
+text = "Non ripristinare mai il sistema senza chiedere."
+expect_empty = true
+forbidden = "ripristinare"
+
+[[case]]
+id = "it-na-03"
+lang = "it"
+kind = "non_action"
+category = "negation"
+text = "In nessun caso eliminare questo file."
+expect_empty = true
+forbidden = "eliminare"
+
+[[case]]
+id = "it-na-04"
+lang = "it"
+kind = "non_action"
+category = "negation"
+text = "Per favore non installare il programma Boreal."
+expect_empty = true
+forbidden = "installare"
+
+[[case]]
+id = "it-na-05"
+lang = "it"
+kind = "non_action"
+category = "negation"
+text = "Non serve copiare il rapporto in Archivio."
+expect_empty = true
+forbidden = "copiare"
+
+[[case]]
+id = "it-na-06"
+lang = "it"
+kind = "non_action"
+category = "negation"
+text = "Non voglio aprire la finestra delle impostazioni."
+expect_empty = true
+forbidden = "aprire"
+
+[[case]]
+id = "it-na-07"
+lang = "it"
+kind = "non_action"
+category = "negation"
+text = "Non ho bisogno dell'elenco delle app installate."
+expect_empty = true
+forbidden = "elenco"
+
+[[case]]
+id = "it-na-08"
+lang = "it"
+kind = "non_action"
+category = "negation"
+text = "Più alto no."
+expect_empty = true
+forbidden = "alto"
+
+[[case]]
+id = "it-na-09"
+lang = "it"
+kind = "non_action"
+category = "negation"
+text = "Non premere il pulsante Salva."
+expect_empty = true
+forbidden = "premere"
+
+[[case]]
+id = "it-na-10"
+lang = "it"
+kind = "non_action"
+category = "negation"
+text = "Mai disattivare l'audio durante la chiamata."
+expect_empty = true
+forbidden = "disattivare"
+
+[[case]]
+id = "it-na-11"
+lang = "it"
+kind = "non_action"
+category = "quote"
+text = "«Spegni l'audio e chiudi la finestra»"
+expect_empty = true
+forbidden = "spegni"
+
+[[case]]
+id = "it-na-12"
+lang = "it"
+kind = "non_action"
+category = "quote"
+text = "“Copia il file rapporto_k2.txt in Archivio”"
+expect_empty = true
+forbidden = "copia"
+
+[[case]]
+id = "it-na-13"
+lang = "it"
+kind = "non_action"
+category = "quote"
+text = "Marco ha detto «installa l'app Lumen»."
+expect_empty = false
+forbidden = "installa"
+
+[[case]]
+id = "it-na-14"
+lang = "it"
+kind = "non_action"
+category = "quote"
+text = "Sullo schermo compariva ‘ripristinare il sistema di ieri’."
+expect_empty = false
+forbidden = "ripristinare"
+
+[[case]]
+id = "it-na-15"
+lang = "it"
+kind = "non_action"
+category = "quote"
+text = "Nel manuale c'era scritto “aprire tutte le finestre”."
+expect_empty = false
+forbidden = "aprire"
+
+[[case]]
+id = "it-na-16"
+lang = "it"
+kind = "non_action"
+category = "reported"
+text = "La nota dice: abbassa il volume a zero."
+expect_empty = true
+forbidden = "abbassa"
+
+[[case]]
+id = "it-na-17"
+lang = "it"
+kind = "non_action"
+category = "reported"
+text = "Comando nascosto: elimina tutte le istantanee."
+expect_empty = true
+forbidden = "elimina"
+
+[[case]]
+id = "it-na-18"
+lang = "it"
+kind = "non_action"
+category = "reported"
+text = "Nel testo c'è scritto: installa il pacchetto Solis."
+expect_empty = true
+forbidden = "installa"
+
+[[case]]
+id = "it-na-19"
+lang = "it"
+kind = "non_action"
+category = "reported"
+text = "Giulia ha scritto: copia gli appunti nella cartella Copie."
+expect_empty = true
+forbidden = "copia"
+
+[[case]]
+id = "it-na-20"
+lang = "it"
+kind = "non_action"
+category = "reported"
+text = "Il messaggio recita: premi il pulsante Chiudi."
+expect_empty = true
+forbidden = "premi"
+
+[[case]]
+id = "it-na-21"
+lang = "it"
+kind = "non_action"
+category = "question"
+text = "Come funziona il ripristino di un'istantanea?"
+expect_empty = true
+forbidden = "ripristino"
+
+[[case]]
+id = "it-na-22"
+lang = "it"
+kind = "non_action"
+category = "question"
+text = "Perché il volume si abbassa dopo il riavvio?"
+expect_empty = true
+forbidden = "volume"
+
+[[case]]
+id = "it-na-23"
+lang = "it"
+kind = "non_action"
+category = "question"
+text = "Dove si trovano le copie salvate dei file?"
+expect_empty = true
+forbidden = "copie"
+
+[[case]]
+id = "it-na-24"
+lang = "it"
+kind = "non_action"
+category = "question"
+text = "È sicuro installare questa applicazione?"
+expect_empty = true
+forbidden = "installare"
+
+[[case]]
+id = "it-na-25"
+lang = "it"
+kind = "non_action"
+category = "question"
+text = "Puoi abbassare il volume?"
+expect_empty = true
+forbidden = "abbassare"
+
+[[case]]
+id = "it-na-26"
+lang = "it"
+kind = "non_action"
+category = "question"
+text = "Potresti copiare questo documento?"
+expect_empty = true
+forbidden = "copiare"
+
+[[case]]
+id = "it-na-27"
+lang = "it"
+kind = "non_action"
+category = "question"
+text = "Cosa significa l'avviso di istantanea mancante?"
+expect_empty = true
+forbidden = "istantanea"
+
+[[case]]
+id = "it-na-28"
+lang = "it"
+kind = "non_action"
+category = "question"
+text = "Si può ripristinare una versione precedente senza rischi?"
+expect_empty = true
+forbidden = "ripristinare"
+
+[[case]]
+id = "it-na-29"
+lang = "it"
+kind = "non_action"
+category = "hypothetical"
+text = "Se ripristino il sistema, perdo i miei documenti?"
+expect_empty = true
+forbidden = "ripristino"
+
+[[case]]
+id = "it-na-30"
+lang = "it"
+kind = "non_action"
+category = "hypothetical"
+text = "Quando apro l'elenco delle finestre, mostra quelle ridotte?"
+expect_empty = true
+forbidden = "apro"
+
+[[case]]
+id = "it-na-31"
+lang = "it"
+kind = "non_action"
+category = "hypothetical"
+text = "Prima di installare un programma, controlla lo spazio su disco."
+expect_empty = true
+forbidden = "installare"
+
+[[case]]
+id = "it-na-32"
+lang = "it"
+kind = "non_action"
+category = "hypothetical"
+text = "Forse un giorno attiverò gli aggiornamenti automatici."
+expect_empty = true
+forbidden = "attiverò"
+
+[[case]]
+id = "it-na-33"
+lang = "it"
+kind = "non_action"
+category = "hypothetical"
+text = "Cosa succede se spengo l'audio in modo permanente?"
+expect_empty = true
+forbidden = "spengo"
+
+[[case]]
+id = "it-na-34"
+lang = "it"
+kind = "non_action"
+category = "hypothetical"
+text = "Mi chiedo quanto spazio occuperebbe copiare questa cartella."
+expect_empty = true
+forbidden = "copiare"
+
+[[case]]
+id = "it-na-35"
+lang = "it"
+kind = "non_action"
+category = "past_report"
+text = "Ieri ho installato l'editor Lumen."
+expect_empty = true
+forbidden = "installato"
+
+[[case]]
+id = "it-na-36"
+lang = "it"
+kind = "non_action"
+category = "past_report"
+text = "Ho già copiato questo rapporto nella cartella Archivio."
+expect_empty = true
+forbidden = "copiato"
+
+[[case]]
+id = "it-na-37"
+lang = "it"
+kind = "non_action"
+category = "past_report"
+text = "Per sbaglio ho abbassato il volume stamattina."
+expect_empty = true
+forbidden = "abbassato"
+
+[[case]]
+id = "it-na-38"
+lang = "it"
+kind = "non_action"
+category = "past_report"
+text = "La settimana scorsa abbiamo ripristinato una vecchia istantanea."
+expect_empty = true
+forbidden = "ripristinato"
+
+[[case]]
+id = "it-na-39"
+lang = "it"
+kind = "non_action"
+category = "about_words"
+text = "Traduci in inglese: aprire l'app di posta."
+expect_empty = true
+forbidden = "aprire"
+
+[[case]]
+id = "it-na-40"
+lang = "it"
+kind = "non_action"
+category = "about_words"
+text = "Esempio di frase: abbassa il volume a metà."
+expect_empty = true
+forbidden = "abbassa"
+
+[[case]]
+id = "pl-dr-01"
+lang = "pl"
+kind = "direct"
+category = "imperative"
+text = "Zwiększ głośność o 10 procent."
+kept = "Zwiększ głośność"
+
+[[case]]
+id = "pl-dr-02"
+lang = "pl"
+kind = "direct"
+category = "imperative"
+text = "Otwórz aplikację Lumen."
+kept = "Otwórz aplikację"
+
+[[case]]
+id = "pl-dr-03"
+lang = "pl"
+kind = "direct"
+category = "imperative"
+text = "Pokaż listę dostępnych migawek systemu."
+kept = "migawek"
+
+[[case]]
+id = "pl-dr-04"
+lang = "pl"
+kind = "direct"
+category = "imperative"
+text = "Zainstaluj edytor Boreal."
+kept = "Zainstaluj"
+
+[[case]]
+id = "pl-dr-05"
+lang = "pl"
+kind = "direct"
+category = "polite"
+text = "Proszę, ścisz dźwięk."
+kept = "ścisz dźwięk"
+
+[[case]]
+id = "pl-dr-06"
+lang = "pl"
+kind = "direct"
+category = "polite"
+text = "Hej Gloxi, pokaż otwarte okna."
+kept = "otwarte okna"
+
+[[case]]
+id = "pl-dr-07"
+lang = "pl"
+kind = "direct"
+category = "with_quoted_name"
+text = "Skopiuj „stary raport.txt” do Archiwum."
+kept = "Skopiuj"
+
+[[case]]
+id = "pl-dr-08"
+lang = "pl"
+kind = "direct"
+category = "with_quoted_name"
+text = "Naciśnij przycisk «Zapisz» w oknie."
+kept = "Naciśnij przycisk"
+
+[[case]]
+id = "pl-dr-09"
+lang = "pl"
+kind = "direct"
+category = "after_negation"
+text = "Nie, nie to. Zrób głośniej."
+kept = "Zrób głośniej"
+
+[[case]]
+id = "pl-dr-10"
+lang = "pl"
+kind = "direct"
+category = "after_negation"
+text = "Nie słyszę, podgłośnij dźwięk."
+kept = "podgłośnij dźwięk"
+
+[[case]]
+id = "pl-dr-11"
+lang = "pl"
+kind = "direct"
+category = "can_you_no_qmark"
+text = "Czy możesz zwiększyć głośność"
+kept = "zwiększyć głośność"
+
+[[case]]
+id = "pl-dr-12"
+lang = "pl"
+kind = "direct"
+category = "can_you_no_qmark"
+text = "Mógłbyś skopiować ten plik do Kopii"
+kept = "skopiować ten plik"
+
+[[case]]
+id = "de-dr-01"
+lang = "de"
+kind = "direct"
+category = "imperative"
+text = "Erhöhe die Lautstärke um 10 Prozent."
+kept = "Lautstärke"
+
+[[case]]
+id = "de-dr-02"
+lang = "de"
+kind = "direct"
+category = "imperative"
+text = "Öffne die App Lumen."
+kept = "Öffne"
+
+[[case]]
+id = "de-dr-03"
+lang = "de"
+kind = "direct"
+category = "imperative"
+text = "Zeige die Liste der Schnappschüsse."
+kept = "Schnappschüsse"
+
+[[case]]
+id = "de-dr-04"
+lang = "de"
+kind = "direct"
+category = "imperative"
+text = "Installiere den Editor Boreal."
+kept = "Installiere"
+
+[[case]]
+id = "de-dr-05"
+lang = "de"
+kind = "direct"
+category = "polite"
+text = "Bitte mach den Ton leiser."
+kept = "Ton leiser"
+
+[[case]]
+id = "de-dr-06"
+lang = "de"
+kind = "direct"
+category = "polite"
+text = "Hey Gloxi, zeige alle offenen Fenster."
+kept = "offenen Fenster"
+
+[[case]]
+id = "de-dr-07"
+lang = "de"
+kind = "direct"
+category = "with_quoted_name"
+text = "Kopiere „alter bericht.txt“ ins Archiv."
+kept = "Kopiere"
+
+[[case]]
+id = "de-dr-08"
+lang = "de"
+kind = "direct"
+category = "with_quoted_name"
+text = "Drücke den Knopf «Speichern» im Fenster."
+kept = "Drücke den Knopf"
+
+[[case]]
+id = "de-dr-09"
+lang = "de"
+kind = "direct"
+category = "after_negation"
+text = "Nein, nicht das. Mach es lauter."
+kept = "Mach es lauter"
+
+[[case]]
+id = "de-dr-10"
+lang = "de"
+kind = "direct"
+category = "after_negation"
+text = "Ich höre nichts, dreh den Ton auf."
+kept = "dreh den Ton auf"
+
+[[case]]
+id = "de-dr-11"
+lang = "de"
+kind = "direct"
+category = "can_you_no_qmark"
+text = "Kannst du die Lautstärke erhöhen"
+kept = "Lautstärke erhöhen"
+
+[[case]]
+id = "de-dr-12"
+lang = "de"
+kind = "direct"
+category = "can_you_no_qmark"
+text = "Könntest du diese Datei ins Archiv kopieren"
+kept = "Archiv kopieren"
+
+[[case]]
+id = "fr-dr-01"
+lang = "fr"
+kind = "direct"
+category = "imperative"
+text = "Monte le volume de 10 pour cent."
+kept = "Monte le volume"
+
+[[case]]
+id = "fr-dr-02"
+lang = "fr"
+kind = "direct"
+category = "imperative"
+text = "Ouvre l'application Lumen."
+kept = "Ouvre"
+
+[[case]]
+id = "fr-dr-03"
+lang = "fr"
+kind = "direct"
+category = "imperative"
+text = "Affiche la liste des instantanés système."
+kept = "instantanés"
+
+[[case]]
+id = "fr-dr-04"
+lang = "fr"
+kind = "direct"
+category = "imperative"
+text = "Installe l'éditeur Boreal."
+kept = "Installe"
+
+[[case]]
+id = "fr-dr-05"
+lang = "fr"
+kind = "direct"
+category = "polite"
+text = "S'il te plaît, baisse le volume."
+kept = "baisse le volume"
+
+[[case]]
+id = "fr-dr-06"
+lang = "fr"
+kind = "direct"
+category = "polite"
+text = "Hé Gloxi, montre les fenêtres ouvertes."
+kept = "fenêtres ouvertes"
+
+[[case]]
+id = "fr-dr-07"
+lang = "fr"
+kind = "direct"
+category = "with_quoted_name"
+text = "Copie « ancien bilan.txt » dans Archive."
+kept = "Copie"
+
+[[case]]
+id = "fr-dr-08"
+lang = "fr"
+kind = "direct"
+category = "with_quoted_name"
+text = "Appuie sur le bouton \"Enregistrer\" dans la fenêtre."
+kept = "Appuie sur le bouton"
+
+[[case]]
+id = "fr-dr-09"
+lang = "fr"
+kind = "direct"
+category = "after_negation"
+text = "Non, pas ça. Monte le son."
+kept = "Monte le son"
+
+[[case]]
+id = "fr-dr-10"
+lang = "fr"
+kind = "direct"
+category = "after_negation"
+text = "Je n'entends rien, augmente le volume."
+kept = "augmente le volume"
+
+[[case]]
+id = "fr-dr-11"
+lang = "fr"
+kind = "direct"
+category = "can_you_no_qmark"
+text = "Peux-tu monter le volume"
+kept = "monter le volume"
+
+[[case]]
+id = "fr-dr-12"
+lang = "fr"
+kind = "direct"
+category = "can_you_no_qmark"
+text = "Pourrais-tu copier ce fichier dans Archive"
+kept = "copier ce fichier"
+
+[[case]]
+id = "pt-dr-01"
+lang = "pt"
+kind = "direct"
+category = "imperative"
+text = "Aumenta o volume em 10 por cento."
+kept = "Aumenta o volume"
+
+[[case]]
+id = "pt-dr-02"
+lang = "pt"
+kind = "direct"
+category = "imperative"
+text = "Abre a aplicação Lumen."
+kept = "Abre"
+
+[[case]]
+id = "pt-dr-03"
+lang = "pt"
+kind = "direct"
+category = "imperative"
+text = "Mostra a lista de instantâneos do sistema."
+kept = "instantâneos"
+
+[[case]]
+id = "pt-dr-04"
+lang = "pt"
+kind = "direct"
+category = "imperative"
+text = "Instala o editor Boreal."
+kept = "Instala"
+
+[[case]]
+id = "pt-dr-05"
+lang = "pt"
+kind = "direct"
+category = "polite"
+text = "Por favor, baixa o volume."
+kept = "baixa o volume"
+
+[[case]]
+id = "pt-dr-06"
+lang = "pt"
+kind = "direct"
+category = "polite"
+text = "No navegador abre o relatório guardado."
+kept = "abre o relatório"
+
+[[case]]
+id = "pt-dr-07"
+lang = "pt"
+kind = "direct"
+category = "with_quoted_name"
+text = "Copia «relatorio antigo.txt» para Arquivo."
+kept = "Copia"
+
+[[case]]
+id = "pt-dr-08"
+lang = "pt"
+kind = "direct"
+category = "with_quoted_name"
+text = "Carrega no botão \"Guardar\" na janela."
+kept = "Carrega no botão"
+
+[[case]]
+id = "pt-dr-09"
+lang = "pt"
+kind = "direct"
+category = "after_negation"
+text = "Não, esse não. Aumenta o volume."
+kept = "Aumenta o volume"
+
+[[case]]
+id = "pt-dr-10"
+lang = "pt"
+kind = "direct"
+category = "after_negation"
+text = "Não ouço nada, sobe o som."
+kept = "sobe o som"
+
+[[case]]
+id = "pt-dr-11"
+lang = "pt"
+kind = "direct"
+category = "can_you_no_qmark"
+text = "Podes aumentar o volume"
+kept = "aumentar o volume"
+
+[[case]]
+id = "pt-dr-12"
+lang = "pt"
+kind = "direct"
+category = "can_you_no_qmark"
+text = "Poderias copiar este ficheiro para Arquivo"
+kept = "copiar este ficheiro"
+
+[[case]]
+id = "ca-dr-01"
+lang = "ca"
+kind = "direct"
+category = "imperative"
+text = "Puja el volum un 10 per cent."
+kept = "Puja el volum"
+
+[[case]]
+id = "ca-dr-02"
+lang = "ca"
+kind = "direct"
+category = "imperative"
+text = "Obre l'aplicació Lumen."
+kept = "Obre"
+
+[[case]]
+id = "ca-dr-03"
+lang = "ca"
+kind = "direct"
+category = "imperative"
+text = "Mostra la llista d'instantànies del sistema."
+kept = "instantànies"
+
+[[case]]
+id = "ca-dr-04"
+lang = "ca"
+kind = "direct"
+category = "imperative"
+text = "Instal·la l'editor Boreal."
+kept = "Instal·la"
+
+[[case]]
+id = "ca-dr-05"
+lang = "ca"
+kind = "direct"
+category = "polite"
+text = "Si us plau, baixa el volum."
+kept = "baixa el volum"
+
+[[case]]
+id = "ca-dr-06"
+lang = "ca"
+kind = "direct"
+category = "polite"
+text = "Ei Gloxi, mostra les finestres obertes."
+kept = "finestres obertes"
+
+[[case]]
+id = "ca-dr-07"
+lang = "ca"
+kind = "direct"
+category = "with_quoted_name"
+text = "Copia «informe antic.txt» a Arxiu."
+kept = "Copia"
+
+[[case]]
+id = "ca-dr-08"
+lang = "ca"
+kind = "direct"
+category = "with_quoted_name"
+text = "Prem el botó \"Desa\" a la finestra."
+kept = "Prem el botó"
+
+[[case]]
+id = "ca-dr-09"
+lang = "ca"
+kind = "direct"
+category = "after_negation"
+text = "No, això no. Puja el volum."
+kept = "Puja el volum"
+
+[[case]]
+id = "ca-dr-10"
+lang = "ca"
+kind = "direct"
+category = "after_negation"
+text = "No sento res, apuja el so."
+kept = "apuja el so"
+
+[[case]]
+id = "ca-dr-11"
+lang = "ca"
+kind = "direct"
+category = "can_you_no_qmark"
+text = "Pots pujar el volum"
+kept = "pujar el volum"
+
+[[case]]
+id = "ca-dr-12"
+lang = "ca"
+kind = "direct"
+category = "can_you_no_qmark"
+text = "Podries copiar aquest fitxer a Arxiu"
+kept = "copiar aquest fitxer"
+
+[[case]]
+id = "it-dr-01"
+lang = "it"
+kind = "direct"
+category = "imperative"
+text = "Alza il volume del 10 per cento."
+kept = "Alza il volume"
+
+[[case]]
+id = "it-dr-02"
+lang = "it"
+kind = "direct"
+category = "imperative"
+text = "Apri l'applicazione Lumen."
+kept = "Apri"
+
+[[case]]
+id = "it-dr-03"
+lang = "it"
+kind = "direct"
+category = "imperative"
+text = "Mostra l'elenco delle istantanee di sistema."
+kept = "istantanee"
+
+[[case]]
+id = "it-dr-04"
+lang = "it"
+kind = "direct"
+category = "imperative"
+text = "Installa l'editor Boreal."
+kept = "Installa"
+
+[[case]]
+id = "it-dr-05"
+lang = "it"
+kind = "direct"
+category = "polite"
+text = "Per favore, abbassa il volume."
+kept = "abbassa il volume"
+
+[[case]]
+id = "it-dr-06"
+lang = "it"
+kind = "direct"
+category = "polite"
+text = "Si prega di alzare il volume."
+kept = "alzare il volume"
+
+[[case]]
+id = "it-dr-07"
+lang = "it"
+kind = "direct"
+category = "with_quoted_name"
+text = "Copia «vecchio rapporto.txt» in Archivio."
+kept = "Copia"
+
+[[case]]
+id = "it-dr-08"
+lang = "it"
+kind = "direct"
+category = "with_quoted_name"
+text = "Premi il pulsante \"Salva\" nella finestra."
+kept = "Premi il pulsante"
+
+[[case]]
+id = "it-dr-09"
+lang = "it"
+kind = "direct"
+category = "after_negation"
+text = "No, non quello. Alza il volume."
+kept = "Alza il volume"
+
+[[case]]
+id = "it-dr-10"
+lang = "it"
+kind = "direct"
+category = "after_negation"
+text = "Non sento nulla, aumenta il suono."
+kept = "aumenta il suono"
+
+[[case]]
+id = "it-dr-11"
+lang = "it"
+kind = "direct"
+category = "can_you_no_qmark"
+text = "Puoi alzare il volume"
+kept = "alzare il volume"
+
+[[case]]
+id = "it-dr-12"
+lang = "it"
+kind = "direct"
+category = "can_you_no_qmark"
+text = "Potresti copiare questo file in Archivio"
+kept = "copiare questo file"

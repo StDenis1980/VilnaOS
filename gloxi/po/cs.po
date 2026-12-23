@@ -715,6 +715,11 @@ msgstr "[apps] fim_url musí být server na tomto počítači"
 
 #: src/gloxi/config.py
 #, python-brace-format
+msgid "[apps] fim_url {problem}"
+msgstr "[apps] fim_url {problem}"
+
+#: src/gloxi/config.py
+#, python-brace-format
 msgid "[apps] port must be a number from 1024 to 65535, got {value}"
 msgstr "[apps] port musí být číslo od 1024 do 65535, ne {value}"
 
@@ -741,7 +746,7 @@ msgstr "{path} nelze přečíst: {reason}"
 msgid "cloud_allowed is on, but no [cloud] url is configured"
 msgstr "cloud_allowed je zapnuté, ale v [cloud] není zadaná url"
 
-#: src/gloxi/config.py
+#: src/gloxi/config.py src/gloxi/config_edit.py
 #, python-brace-format
 msgid "expected true or false, got {value}"
 msgstr "očekáváno true nebo false, přišlo {value}"
@@ -818,6 +823,11 @@ msgstr "{path}: [{name}] musí být tabulka"
 
 #: src/gloxi/config_edit.py
 #, python-brace-format
+msgid "cannot change {path}: not a regular file"
+msgstr "nelze změnit {path}: není to běžný soubor"
+
+#: src/gloxi/config_edit.py
+#, python-brace-format
 msgid "cannot change {path}: {reason}"
 msgstr "nelze změnit {path}: {reason}"
 
@@ -825,6 +835,16 @@ msgstr "nelze změnit {path}: {reason}"
 #, python-brace-format
 msgid "cannot write {path}: {reason}"
 msgstr "nelze zapsat {path}: {reason}"
+
+#: src/gloxi/config_edit.py
+#, python-brace-format
+msgid "invalid config key name: {key}"
+msgstr "neplatný název klíče nastavení: {key}"
+
+#: src/gloxi/config_edit.py
+#, python-brace-format
+msgid "invalid config table name: {table}"
+msgstr "neplatný název tabulky nastavení: {table}"
 
 #: src/gloxi/dropping.py
 #, python-brace-format

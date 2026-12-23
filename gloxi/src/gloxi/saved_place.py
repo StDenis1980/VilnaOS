@@ -10,9 +10,11 @@ place picked, the server takes the capital of the time zone as before.
 from __future__ import annotations
 
 import math
+import unicodedata
 
 SCHEMA_ID = "org.gnome.shell.extensions.vilna"
 LOCATION_KEY = "weather-location"
+MAX_NAME = 120
 
 
 def read() -> tuple[str, float, float] | None:
@@ -34,14 +36,25 @@ def read() -> tuple[str, float, float] | None:
     return picked(packed)
 
 
+def _clean_name(value: str) -> str:
+    chars = [ch for ch in value if unicodedata.category(ch) not in {"Cc", "Cf", "Zl", "Zp"}]
+    return " ".join("".join(chars).split())[:MAX_NAME]
+
+
 def picked(packed: object) -> tuple[str, float, float] | None:
     """The stored value as a place; the widget's default has an empty name."""
     if not isinstance(packed, tuple | list) or len(packed) != 3:
         return None
     name, lat, lon = packed
-    numbers = all(isinstance(n, int | float) and math.isfinite(n) for n in (lat, lon))
-    if not isinstance(name, str) or not name.strip() or not numbers:
+    numbers = all(
+        isinstance(n, int | float) and not isinstance(n, bool) and math.isfinite(n)
+        for n in (lat, lon)
+    )
+    if not isinstance(name, str) or not numbers:
+        return None
+    cleaned = _clean_name(name)
+    if not cleaned:
         return None
     if abs(lat) > 90 or abs(lon) > 180:
         return None
-    return name.strip(), float(lat), float(lon)
+    return cleaned, float(lat), float(lon)

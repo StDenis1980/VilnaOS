@@ -40,10 +40,10 @@ MAX_SHORT = 120
 # Words of a description that carry a rule, as (name, pattern). A short
 # description has to say each of them that the original description says.
 GUARDED: tuple[tuple[str, re.Pattern[str]], ...] = (
-    ("confirm", re.compile(r"confirm", re.IGNORECASE)),
+    ("confirm", re.compile(r"\bconfirm", re.IGNORECASE)),
     ("never", re.compile(r"\bnever\b", re.IGNORECASE)),
     ("instructions", re.compile(r"\binstructions\b", re.IGNORECASE)),
-    ("yes or no", re.compile(r"\byes or no\b", re.IGNORECASE)),
+    ("yes or no", re.compile(r"\byes\s+or\s+no\b", re.IGNORECASE)),
     ("password", re.compile(r"\bpasswords?\b", re.IGNORECASE)),
     ("attachments", re.compile(r"\battachments?\b", re.IGNORECASE)),
     ("trash", re.compile(r"\btrash\b", re.IGNORECASE)),
@@ -76,7 +76,10 @@ def parse(text: str) -> dict[tuple[str, str], str]:
                     f"short descriptions: {tool}/{name} is {len(description)} characters "
                     f"(at most {MAX_SHORT})"
                 )
-            if any(unicodedata.category(c).startswith("C") for c in description):
+            if any(
+                unicodedata.category(c).startswith("C") or unicodedata.category(c) in ("Zl", "Zp")
+                for c in description
+            ):
                 raise ValueError(f"short descriptions: {tool}/{name} has control characters")
             out[(tool, name)] = description
     return out
@@ -149,7 +152,9 @@ def _config_flag() -> bool:
     try:
         from gloxi.config import load_settings
 
-        return bool(getattr(load_settings(), "tools_compact", False))
+        cleaned = dict(os.environ)
+        cleaned.pop(FLAG_ENV, None)
+        return bool(getattr(load_settings(env=cleaned), "tools_compact", False))
     except Exception:  # a broken or unreadable config leaves the longer descriptions
         return False
 

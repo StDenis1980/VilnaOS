@@ -715,6 +715,11 @@ msgstr "[apps] fim_url має бути сервером на цьому комп
 
 #: src/gloxi/config.py
 #, python-brace-format
+msgid "[apps] fim_url {problem}"
+msgstr "[apps] fim_url {problem}"
+
+#: src/gloxi/config.py
+#, python-brace-format
 msgid "[apps] port must be a number from 1024 to 65535, got {value}"
 msgstr "[apps] port має бути числом від 1024 до 65535, а не {value}"
 
@@ -741,7 +746,7 @@ msgstr "не вдалося прочитати {path}: {reason}"
 msgid "cloud_allowed is on, but no [cloud] url is configured"
 msgstr "cloud_allowed увімкнено, але адресу [cloud] не задано"
 
-#: src/gloxi/config.py
+#: src/gloxi/config.py src/gloxi/config_edit.py
 #, python-brace-format
 msgid "expected true or false, got {value}"
 msgstr "очікувалося true або false, отримано {value}"
@@ -818,6 +823,11 @@ msgstr "{path}: [{name}] має бути таблицею"
 
 #: src/gloxi/config_edit.py
 #, python-brace-format
+msgid "cannot change {path}: not a regular file"
+msgstr "не можна змінити {path}: це не звичайний файл"
+
+#: src/gloxi/config_edit.py
+#, python-brace-format
 msgid "cannot change {path}: {reason}"
 msgstr "не вдалося змінити {path}: {reason}"
 
@@ -825,6 +835,16 @@ msgstr "не вдалося змінити {path}: {reason}"
 #, python-brace-format
 msgid "cannot write {path}: {reason}"
 msgstr "не вдалося записати {path}: {reason}"
+
+#: src/gloxi/config_edit.py
+#, python-brace-format
+msgid "invalid config key name: {key}"
+msgstr "неправильна назва ключа налаштувань: {key}"
+
+#: src/gloxi/config_edit.py
+#, python-brace-format
+msgid "invalid config table name: {table}"
+msgstr "неправильна назва таблиці налаштувань: {table}"
 
 #: src/gloxi/dropping.py
 #, python-brace-format

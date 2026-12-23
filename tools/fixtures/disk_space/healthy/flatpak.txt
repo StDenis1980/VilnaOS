@@ -1,0 +1,5 @@
+Name	Application ID	Size	Installation
+Firefox	org.mozilla.firefox	285.4 MB	system
+LibreOffice	org.libreoffice.LibreOffice	840.2 MB	system
+GNOME Application Platform	org.gnome.Platform	720.0 MB	system
+Freedesktop Platform	org.freedesktop.Platform	610.5 MB	system
