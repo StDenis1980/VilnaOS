@@ -240,3 +240,19 @@ def test_waiting_for_the_name_uses_one_recognition_thread(tmp_path):
     assert rec.num_threads == 1
     ctl.set_wake_word(False)
     assert rec.num_threads is None  # dictation gets all of its threads back
+
+
+def test_catalan_wakes_through_the_own_detector_without_the_recognizer(tmp_path):
+    class Net:
+        def heard(self, sound):
+            return True
+
+    view = View(answer=True)
+    ctl = make_controller(
+        tmp_path, view, lang="ca", recognizer=FakeRecognizer("nothing like the name")
+    )
+    ctl.wake_net = Net
+    ctl.set_wake_word(True)
+    assert ctl.waiting
+    _say(FakeMic.made[-1])
+    assert ctl.listening  # the phrase opened the microphone for dictation

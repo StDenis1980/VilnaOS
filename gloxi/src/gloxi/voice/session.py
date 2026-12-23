@@ -117,6 +117,17 @@ def save_prefs(prefs: VoicePrefs, path: Path | None = None) -> None:
         pass
 
 
+# The languages that wake through Gloxi's own detector (voice/wakenet.py; kept
+# here so that listing them does not load NumPy).
+WAKE_NET_LANGUAGES = frozenset(["ca", "ca@valencia", "gl", "eu"])
+
+
+def _load_wake_net():
+    from gloxi.voice.wakenet import WakeNet
+
+    return WakeNet()
+
+
 # -- the controller ---------------------------------------------------------------
 
 
@@ -149,6 +160,7 @@ class VoiceController:
         synthesizer: Synthesizer | None = None,
         detector: Callable[[Path], Callable] = SpeechDetector,
         microphone: Callable[..., audio.Microphone] = audio.Microphone,
+        wake_net: Callable[[], object] | None = None,
         player: Callable[..., audio.Player] = audio.Player,
     ) -> None:
         self.view = view
@@ -162,6 +174,8 @@ class VoiceController:
         self.synthesizer = synthesizer or Synthesizer(self.base)
         self.detector = detector
         self.microphone = microphone
+        self.wake_net = wake_net or _load_wake_net
+        self._net = None  # our own detector, for the languages Parakeet lacks
         self.player = player
         self._lock = threading.Lock()
         self._mic: audio.Microphone | None = None
@@ -379,8 +393,10 @@ class VoiceController:
         ):
             return
         try:
+            if self.lang in WAKE_NET_LANGUAGES and self._net is None:
+                self._net = self.wake_net()
             watcher = WakeWatcher(self.detector(self.base), self._judge_wake)
-        except (RecognitionError, ImportError, RuntimeError) as exc:
+        except (RecognitionError, ImportError, RuntimeError, OSError, ValueError) as exc:
             self.view.show_error(_("Voice could not be started: {why}").format(why=exc))
             return
         mic = self.microphone(watcher.feed, on_error=self._on_wake_error)
@@ -392,7 +408,8 @@ class VoiceController:
         with self._lock:
             self._wake, self._wake_mic = watcher, mic
         self.view.set_wake_listening(True)
-        self.runner(self._preload)
+        if self._net is None:  # the own detector needs no speech model until a call
+            self.runner(self._preload)
 
     def _stop_wake(self) -> None:
         with self._lock:
@@ -411,10 +428,12 @@ class VoiceController:
     def _judge_wake(self, sound) -> None:
         """One short phrase was heard: is it "Hey Gloxi"? (the sound is wiped after this)"""
         try:
-            text = self.recognizer.transcribe(sound, 16_000)
-        except (RecognitionError, RuntimeError):
+            if self._net is not None:
+                rest = "" if self._net.heard(sound) else None
+            else:
+                rest = match(self.recognizer.transcribe(sound, 16_000))
+        except (RecognitionError, RuntimeError, ValueError):
             return  # not worth interrupting anyone; the next phrase is tried again
-        rest = match(text)
         if rest is None:
             return
         # The microphone callback runs on the sound system's thread, which must
