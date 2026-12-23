@@ -13,6 +13,7 @@ from gettext import gettext as _
 
 from gloxi import (
     actions_flow,
+    bill_block,
     calc_block,
     calc_dates,
     calc_words,
@@ -679,6 +680,7 @@ class Conversation:
         self._follow_ups -= 1
         dropped: list[str] = []  # addresses taken out of the model's words
         computed: list[calc_block.Computation] = []
+        bills: list[bill_block.Bill] = []
         if tools and self.remember_refusals:
             # Earlier "no"s lapse or, when the person asks again, are lifted.
             self.refusals.begin(text, self.user_turn, ui_lang=self.ui_lang)
@@ -867,7 +869,20 @@ class Conversation:
             numbered = listed_sources or earlier_sources
             cleaner = None
             if numbered:
-                given = " ".join(str(m.get("content") or "") for m in request)
+                # What a search or another outside read returned is not "given": a
+                # headline can carry an address of its own.
+                outside = {
+                    c.get("id")
+                    for m in request
+                    for c in m.get("tool_calls") or []
+                    if (name := c.get("function", {}).get("name")) in sources.FUNCTIONS
+                    or (tools is not None and tools.reads_outside(name))
+                }
+                given = " ".join(
+                    str(m.get("content") or "")
+                    for m in request
+                    if m.get("role") != "tool" or m.get("tool_call_id") not in outside
+                )
                 cleaner = sources.Cleaner(numbered, sources.addresses(given))
             approved, self._approved = self._approved, None
             if approved is not None and offered:
@@ -958,9 +973,15 @@ class Conversation:
                         not_sent = not_sent or outcome
                     elif outcome.code == "denied_user":
                         said_no = True
-                request.append(
-                    {"role": "tool", "tool_call_id": call.id, "content": outcome.for_model}
-                )
+                content = outcome.for_model
+                if outcome.status == "done" and call.name == "files_read":
+                    bill = bill_block.find(outcome.result)
+                    if bill is not None:
+                        # The program shows the sum and the date (#780).
+                        content = f"{content}\n{bill_block.ASK_SHORT}"
+                        if bill not in bills:
+                            bills.append(bill)
+                request.append({"role": "tool", "tool_call_id": call.id, "content": content})
                 if tools.confirm_wanted is not None:
                     break  # nothing else runs until the person answers
             if tools.confirm_wanted is not None:
@@ -999,6 +1020,23 @@ class Conversation:
                     parts.append(told)
                     yield told
                     break
+            if (
+                round_ == 0
+                and not said
+                and not parts
+                and len(calls) == 1
+                and len(bills) == 1
+                and mail_flow.language(text) == "uk"
+                and bill_block.plain_request(text, bills[0])
+                and not (refused or said_no or owed)
+            ):
+                # "Explain this bill" in Ukrainian: the program's lines only, no
+                # second model round (#780). A later question goes to the model.
+                told = bill_block.block(bills, "uk").lstrip("\n")
+                bills.clear()
+                parts.append(told)
+                yield told
+                break
             if not_sent is not None:
                 # After a send Sandro did not run, the models passed Gloxi's
                 # note on to the person, offered to try again, or answered in
@@ -1029,6 +1067,10 @@ class Conversation:
         if computed:
             # The number is the program's, shown as fixed words after the model's text.
             told = calc_block.block("".join(parts), computed, mail_flow.language(text))
+            parts.append(told)
+            yield told
+        if bills:
+            told = bill_block.block(bills, mail_flow.language(text))
             parts.append(told)
             yield told
         if general and not ran_any and "".join(parts).strip():

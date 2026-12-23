@@ -19,7 +19,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from gloxi import langid
+from gloxi import langid, number_check
 from gloxi.tools import ToolOutcome
 
 # kinds of issue, as named in the task
@@ -482,6 +482,12 @@ def check(
         issues.append(issue)
     for issue in _made_up_ids(read, events, asked):
         issues.append(issue)
+    if events and number_check.enabled():
+        num_result = number_check.check_numbers(
+            shown, user_text=asked, outcomes=events, lang=language
+        )
+        for finding in num_result.findings:
+            issues.append(Issue(finding.kind, finding.raw))
     language_issue = _wrong_language(shown, language)
     if language_issue is not None:
         issues.append(language_issue)
@@ -497,6 +503,26 @@ def check(
     if invented:
         what = ", ".join(i.detail for i in invented)
         replacement = _join(replacement, _t(language, MADE_UP_ID_NOTE, what=what))
+    ungrounded_nums = [
+        i
+        for i in issues
+        if i.kind
+        in (
+            number_check.UNGROUNDED_NUMBER,
+            number_check.UNGROUNDED_MONEY,
+            number_check.UNGROUNDED_DATE,
+            number_check.UNGROUNDED_PERCENT,
+        )
+    ]
+    if ungrounded_nums:
+        replacement = number_check.annotate(
+            replacement,
+            [
+                number_check.NumberFinding(i.kind, i.detail, i.detail, (0, 0))
+                for i in ungrounded_nums
+            ],
+            lang=language,
+        )
     if replacement == text:
         replacement = None
     return CheckResult(tuple(issues), replacement)

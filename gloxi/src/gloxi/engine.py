@@ -17,10 +17,13 @@ Rules:
 
 from __future__ import annotations
 
+import errno
 import hashlib
 import json
 import os
+import re
 import shutil
+import stat
 import subprocess
 import threading
 import time
@@ -225,6 +228,25 @@ DECIMAL_POINT = N_(".")
 Progress = Callable[[int, int], None]  # done, total
 
 
+_SAFE_FILENAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]*$")
+
+
+def _safe_filename(name: str) -> bool:
+    return isinstance(name, str) and bool(_SAFE_FILENAME.match(name)) and ".." not in name
+
+
+def _open_regular_nofollow(path: Path, flags: int, mode: str):
+    """Open a regular file without following symlinks or blocking on a FIFO."""
+    fd = os.open(path, flags | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600)
+    try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            raise EngineError(f"refusing non-regular download file: {path.name}")
+    except BaseException:
+        os.close(fd)
+        raise
+    return os.fdopen(fd, mode)
+
+
 def download(
     model: ModelFile,
     dest_dir: Path,
@@ -234,43 +256,94 @@ def download(
     client: httpx.Client | None = None,
 ) -> Path:
     """Fetch ``model`` into ``dest_dir``, resuming a partial file, and verify it."""
-    dest_dir.mkdir(parents=True, exist_ok=True)
+    if not _safe_filename(model.filename):
+        raise EngineError(f"the model has an invalid filename: {model.filename!r}")
+    try:
+        dest_dir.mkdir(parents=True, exist_ok=True)
+    except OSError as exc:
+        raise EngineError(f"the download folder could not be created: {exc}") from exc
     target = dest_dir / model.filename
     part = target.with_name(target.name + ".part")
     digest = hashlib.sha256()
     done = 0
-    if part.exists():
-        with part.open("rb") as f:
-            while block := f.read(CHUNK):
-                digest.update(block)
-                done += len(block)
-        if done > model.size:
-            part.unlink()
-            digest, done = hashlib.sha256(), 0
+    try:
+        st = os.lstat(part)
+    except FileNotFoundError:
+        st = None
+    except OSError as exc:
+        raise EngineError(f"the partial download could not be inspected: {exc}") from exc
+    if st is not None:
+        if not stat.S_ISREG(st.st_mode):
+            raise EngineError(f"refusing non-regular partial download file: {part.name}")
+        try:
+            with _open_regular_nofollow(part, os.O_RDONLY, "rb") as f:
+                while block := f.read(CHUNK):
+                    digest.update(block)
+                    done += len(block)
+            if done == model.size and digest.hexdigest() == model.sha256:
+                part.replace(target)
+                _stamp(target, model)
+                return target
+            if done >= model.size:
+                part.unlink(missing_ok=True)
+                digest, done = hashlib.sha256(), 0
+        except OSError as exc:
+            raise EngineError(f"the partial download could not be read: {exc}") from exc
 
+    initial_scheme = urlsplit(model.url).scheme.lower()
     own = client is None
     client = client or httpx.Client(follow_redirects=True, timeout=httpx.Timeout(30.0))
     try:
         headers = {"Range": f"bytes={done}-"} if done else {}
         with client.stream("GET", model.url, headers=headers) as response:
+            if initial_scheme == "https" and any(
+                r.url.scheme.lower() != "https" for r in (*response.history, response)
+            ):
+                raise EngineError("the download refused an insecure redirect from https")
             if done and response.status_code == 200:
                 # The server ignored the range: start again.
                 digest, done = hashlib.sha256(), 0
                 mode = "wb"
-            elif response.status_code in (200, 206):
-                mode = "ab" if done else "wb"
+            elif response.status_code == 206:
+                if not done:
+                    raise EngineError("the download failed: unexpected HTTP 206")
+                cr = response.headers.get("content-range")
+                if cr is not None and not cr.startswith(f"bytes {done}-"):
+                    raise EngineError(f"the download failed: mismatched Content-Range {cr!r}")
+                mode = "ab"
+            elif response.status_code == 200:
+                mode = "wb"
             else:
                 raise EngineError(f"the download failed: HTTP {response.status_code}")
-            with part.open(mode) as f:
+
+            cl = response.headers.get("content-length")
+            if cl is not None:
+                try:
+                    claimed = int(cl)
+                except ValueError:
+                    claimed = -1
+                expected_remaining = model.size if mode == "wb" else model.size - done
+                if claimed > expected_remaining:
+                    raise EngineError("the downloaded file is larger than expected")
+
+            flags = os.O_WRONLY | os.O_CREAT | (os.O_APPEND if mode == "ab" else os.O_TRUNC)
+            with _open_regular_nofollow(part, flags, mode) as f:
                 for block in response.iter_bytes(CHUNK):
                     if cancelled():
                         raise DownloadCancelled("the download was cancelled")
+                    if done + len(block) > model.size:
+                        part.unlink(missing_ok=True)
+                        raise EngineError("the downloaded file is larger than expected")
                     f.write(block)
                     digest.update(block)
                     done += len(block)
                     progress(done, model.size)
     except httpx.HTTPError as exc:
         raise EngineError(f"the download failed: {exc}") from exc
+    except OSError as exc:
+        if exc.errno == errno.ENOSPC:
+            part.unlink(missing_ok=True)
+        raise EngineError(f"the download could not be saved: {exc}") from exc
     finally:
         if own:
             client.close()
@@ -278,7 +351,10 @@ def download(
     if done != model.size or digest.hexdigest() != model.sha256:
         part.unlink(missing_ok=True)
         raise EngineError("the downloaded file is damaged or not the expected one")
-    part.replace(target)
+    try:
+        part.replace(target)
+    except OSError as exc:
+        raise EngineError(f"the download could not be finalized: {exc}") from exc
     _stamp(target, model)
     return target
 

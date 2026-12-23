@@ -14,6 +14,7 @@ larger window, not against the local 4096.
 
 from __future__ import annotations
 
+import math
 import os
 from collections.abc import Callable, Mapping, Sequence
 from functools import cache
@@ -103,7 +104,10 @@ def context_size() -> int:
         args = list(SERVER_ARGS)
         for i, item in enumerate(args):
             if item == "--ctx-size" and i + 1 < len(args):
-                return int(args[i + 1])
+                parsed = int(args[i + 1])
+                if parsed > 0:
+                    return parsed
+                return DEFAULT_CONTEXT_SIZE
     except (TypeError, ValueError, ImportError):
         pass
     return DEFAULT_CONTEXT_SIZE
@@ -137,6 +141,8 @@ def remaining_budget(
     count_tokens: Callable[[str], int] | None = None,
 ) -> int:
     """Tokens left for the history and the new message: ctx − system − tools − reserve."""
+    if type(ctx_size) is not int or ctx_size < 0:
+        raise ValueError(f"ctx_size must be a non-negative whole number, got {ctx_size!r}")
     used = (
         estimate_tokens(system, count_tokens)
         + MESSAGE_OVERHEAD_TOKENS
@@ -148,8 +154,15 @@ def remaining_budget(
 
 def first_token_seconds(tokens: int, speed: float = DEFAULT_SPEED) -> float:
     """Seconds until the first word, if the processor reads ``speed`` tokens a second."""
-    if type(speed) is bool or not isinstance(speed, int | float) or speed <= 0:
-        raise ValueError("speed must be above zero")
+    if type(tokens) is not int or tokens < 0:
+        raise ValueError(f"tokens must be a non-negative whole number, got {tokens!r}")
+    if (
+        type(speed) is bool
+        or not isinstance(speed, int | float)
+        or not math.isfinite(speed)
+        or speed <= 0
+    ):
+        raise ValueError("speed must be a finite number above zero")
     return tokens / float(speed)
 
 
