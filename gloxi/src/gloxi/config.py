@@ -92,7 +92,7 @@ from gettext import gettext as _
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from gloxi import usage_log
+from gloxi import localkey, usage_log
 
 DEFAULT_LOCAL_URL = "http://127.0.0.1:8080/v1"
 # Gloxi for other programs (gloxi.endpoint). Not llama-server's 8080, Ollama's
@@ -295,8 +295,9 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
     weather = _table(data, "weather", path)
     apps = _table(data, "apps", path)
 
+    default_url = localkey.private_url("gloxi-model", env) or DEFAULT_LOCAL_URL
     local_endpoint = ModelEndpoint(
-        url=_url(_get(env, "GLOXI_LOCAL_URL", local, "url", DEFAULT_LOCAL_URL), "[local] url"),
+        url=_url(_get(env, "GLOXI_LOCAL_URL", local, "url", default_url), "[local] url"),
         model=_text(_get(env, "GLOXI_LOCAL_MODEL", local, "model", "local"), "[local] model"),
         timeout=_seconds(_get(env, "GLOXI_LOCAL_TIMEOUT", local, "timeout", 120)),
         api_key=_key_file(env.get("GLOXI_LOCAL_KEY_FILE", "")),
@@ -518,6 +519,8 @@ def _url(raw, name: str) -> str:
 
 def address_problem(url: str, *, cloud: bool = False) -> str | None:
     """Why a client cannot use ``url``, or None. The cloud only over https."""
+    if not cloud and localkey.socket_path(url) is not None:
+        return None
     try:
         parts = urlsplit(url)
         parts.port  # noqa: B018 - raises for a port that is not a number or out of range

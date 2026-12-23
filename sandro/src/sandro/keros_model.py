@@ -6,8 +6,8 @@ This module asks the local model Gloxi already runs (llama-server, ADR 0004
 and 0008) whether a piece of external content is trying to instruct the
 assistant. Three things hold whatever the model says:
 
-* the content never leaves the device: only loopback addresses are accepted
-  and the system proxy is bypassed;
+* the content never leaves the device: only Unix sockets and loopback
+  addresses are accepted and the system proxy is bypassed;
 * the answer can only raise risk. "clean" changes nothing, and so does a
   model that is down, slow or confused: rules and levels stay in force;
 * the content sits between random boundaries it cannot fake, and the answer
@@ -18,9 +18,11 @@ assistant. Three things hold whatever the model says:
 from __future__ import annotations
 
 import hashlib
+import http.client
 import ipaddress
 import json
 import secrets
+import socket
 import time
 import urllib.error
 import urllib.parse
@@ -111,8 +113,40 @@ class Report:
         }
 
 
+def socket_path(url: str) -> str | None:
+    """The socket of ``unix:/path/name.sock`` (or ``unix:///…``), else None."""
+    if not url.startswith("unix:"):
+        return None
+    path = url.removeprefix("unix:").removeprefix("//")
+    return path if path.startswith("/") and path.endswith(".sock") and path.isprintable() else None
+
+
+class _UnixConnection(http.client.HTTPConnection):
+    """HTTP over a Unix socket."""
+
+    def __init__(self, path: str, timeout: float) -> None:
+        super().__init__("localhost", timeout=timeout)
+        self._path = path
+
+    def connect(self) -> None:
+        self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        self.sock.settimeout(self.timeout)
+        self.sock.connect(self._path)
+
+
+class _UnixHandler(urllib.request.HTTPHandler):
+    def __init__(self, path: str) -> None:
+        super().__init__()
+        self._path = path
+
+    def http_open(self, req: urllib.request.Request):
+        return self.do_open(lambda _host, timeout: _UnixConnection(self._path, timeout), req)
+
+
 def require_loopback(url: str) -> str:
-    """Accept only http(s) URLs on this machine: content must not leave it."""
+    """Accept only Unix sockets and http(s) URLs on this machine: content must not leave it."""
+    if socket_path(url) is not None:
+        return url
     parts = urllib.parse.urlsplit(url)
     if parts.scheme not in ("http", "https") or not parts.hostname:
         raise ValueError(f"not an http URL: {url!r}")
@@ -131,13 +165,18 @@ def require_loopback(url: str) -> str:
 
 
 class LlamaServerJudge:
-    """Asks an OpenAI-compatible llama-server on loopback."""
+    """Asks an OpenAI-compatible llama-server on this computer."""
 
     def __init__(self, url: str = DEFAULT_URL, model: str = "local") -> None:
         self.url = require_loopback(url)
         self.model = model
         # No proxies: HTTP(S)_PROXY from the environment must never see the content.
-        self._opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        handlers: list[urllib.request.BaseHandler] = [urllib.request.ProxyHandler({})]
+        path = socket_path(self.url)
+        if path is not None:
+            self.url = "http://localhost/v1"
+            handlers.append(_UnixHandler(path))
+        self._opener = urllib.request.build_opener(*handlers)
 
     def judge(self, text: str, timeout: float) -> tuple[Verdict, str]:
         body = {
