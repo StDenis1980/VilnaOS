@@ -13,6 +13,7 @@ from fake_server import FakeLlamaServer
 from helpers import make_router
 
 from gloxi import official_letter as ol
+from gloxi import scam_check as sc
 from gloxi.chat import Conversation
 
 ES = (
@@ -142,3 +143,27 @@ def test_off_by_default():
     chat = Conversation(make_router(server), "system")
     text = f"Explain this letter:\n{ES}"
     assert "".join(chat.ask(text, chat.route(text))) == "model"
+
+
+@pytest.mark.parametrize(
+    "letter",
+    [
+        "Bank PKO: konto zostanie dziś zablokowane, podaj numer karty, CVV i hasło z SMS, "
+        "przelej 500 zł na bezpieczne konto.",
+        "Poczta Polska: Twoja paczka została wstrzymana. Dopłać 1,99 zł: http://poczta-doplata.top/x",
+    ],
+)
+def test_polish_scams_are_seen_and_said_in_polish(letter):
+    told = ol.answer(f"Co to za pismo?\n{letter}")
+    assert ol.SAY["pl"]["signs"] in told
+    assert sc.SAY["pl"]["money"] in told
+
+
+def test_the_letter_sent_after_paste_it_here_stays_local():
+    server = FakeLlamaServer(reply="model")
+    chat = Conversation(make_router(server), "system", official_letters=True)
+    first = "поясни цей лист"
+    assert "".join(chat.ask(first, chat.route(first))) == ol.SAY["uk"]["paste"]
+    route = chat.route(ES, force="cloud")
+    assert route.target == "local"
+    assert "providencia de apremio" in "".join(chat.ask(ES, route))

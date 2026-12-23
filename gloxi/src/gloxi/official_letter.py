@@ -199,7 +199,8 @@ _DEADLINE = _rx(
     r"\bwithin \d+|\bdeadline\b|\bdue (date|by)\b|\bno later than\b|\bpay by\b",
 )
 _MONEY = re.compile(
-    r"(?i)(?:(?:€|£|\$)\s?\d[\d .,]*\d|\d[\d \u00a0.,]*\s?(?:€|£|грн|гривень|zł|PLN|EUR|UAH|USD))"
+    r"(?i)(?:(?:€|£|\$)\s?\d[\d .,]{0,20}"
+    r"|\d[\d \u00a0.,]{0,20}\s?(?:€|£|грн|гривень|zł|PLN|EUR|UAH|USD))"
 )
 _MONTHS = {
     name: number
@@ -360,6 +361,14 @@ def wants(text: str) -> bool:
         return "\n" in text.strip() or question.rstrip().endswith((":", "?"))
     # No letter yet: a short request about "this" one, answered with "paste it here".
     return len(text.strip()) < 80 and bool(_THIS.search(_fold(question)))
+
+
+def follows(text: str) -> bool:
+    """Whether a message sent after "paste it here" is the letter itself."""
+    text = text[:MAX_TEXT]
+    return len(text.strip()) >= MIN_LETTER and bool(
+        kind(text) or senders(text) or ibans(text) or _MONEY.search(text) or scam_check.links(text)
+    )
 
 
 def language(text: str, fallback: str | None) -> str:
@@ -596,7 +605,7 @@ def answer(
 
     # 2. Scam: always shown, and never "genuine".
     checked = scam_check.check(letter)
-    signs = scam_check.SAY.get(lang, scam_check.SAY["en"])
+    signs = scam_check.SAY[lang]
     fake = lookalikes(checked.links)
     strong = (fake or checked.bad_links or set(checked.signs) - scam_check._WEAK - {"money"}) or (
         "money" in checked.signs and checked.links
