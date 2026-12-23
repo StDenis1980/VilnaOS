@@ -1,10 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # The web search tool (D138) for the person with uid %i, started by the
 # system Sandro (50-sandro.rules). It runs as the person and may reach
-# only the configured SearXNG instance; the client itself refuses any
-# other host and any scheme other than https. The instance URL is not
-# set in this unit: VILNA_SEARXNG_URL stays empty until the person (or
-# the packager) configures it.
+# only Brave Search (with the person's own key from GNOME Keyring) or a
+# configured SearXNG instance; the client refuses any other host and any
+# scheme other than https. No key and no URL are set in this unit.
 [Unit]
 Description=Web search tool of Sandro for uid %i
 ConditionPathExists=/run/sandro-tools/%i/websearch.sock

@@ -3,9 +3,9 @@
 
     vilna-mcp-websearch
 
-Started by Sandro, never by Gloxi directly. It serves ``web_search`` from a
-configured SearXNG JSON API. Tests inject a fake transport so nothing goes
-on the network. The instance URL is empty by default (not configured).
+Started by Sandro, never by Gloxi directly. It serves ``web_search`` from
+Brave Search with the person's own key, or from a configured SearXNG JSON
+API. Tests inject a fake transport so nothing goes on the network. No key and no URL ship with it (not configured).
 """
 
 from __future__ import annotations
@@ -49,9 +49,9 @@ def _tool(name, description, props, required, **annotations):
 TOOLS = [
     _tool(
         "web_search",
-        "Search the web through the configured search instance. "
+        "Search the web through the configured search service. "
         "Returns title, url, a short snippet and the engine for each hit, "
-        "at most 8. If the instance is not configured, or the search cannot "
+        "at most 8. If search is not configured, or cannot "
         "be read, the result says so; hits are never invented.",
         {
             "query": {
@@ -219,6 +219,12 @@ def main(argv: list[str] | None = None) -> int:
         help="HTTPS URL of the SearXNG instance (default: VILNA_SEARXNG_URL, else empty)",
     )
     p.add_argument(
+        "--provider",
+        choices=("brave", "searxng"),
+        default=None,
+        help="search service (default: VILNA_SEARCH_PROVIDER, else searxng with a URL, else brave)",
+    )
+    p.add_argument(
         "--timeout",
         type=float,
         default=None,
@@ -228,6 +234,8 @@ def main(argv: list[str] | None = None) -> int:
     kwargs: dict[str, Any] = {}
     if args.url is not None:
         kwargs["base_url"] = args.url
+    if args.provider is not None:
+        kwargs["provider"] = args.provider
     if args.timeout is not None:
         kwargs["timeout"] = args.timeout
     try:
