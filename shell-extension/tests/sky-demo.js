@@ -19,7 +19,6 @@ const {drawShapes} = await import(`${lib}/skyDraw.js`);
 const {FPS, newSky, skyShapes, stepSky} = await import(`${lib}/weatherSky.js`);
 
 const SKIES = [
-    ['clear', true, 'Ясно: сонце дихає, промені повільно обертаються'],
     ['cloudy', true, 'Мінлива хмарність: пливуть хмари, сонце з променями'],
     ['overcast', true, 'Хмарно: пливуть хмари'],
     ['fog', true, 'Туман: пливуть смуги туману'],
@@ -34,42 +33,63 @@ const SKIES = [
     ['clear', false, 'Ясна ніч: мерехтять зорі, місяць дихає, зрідка падає зоря'],
     ['cloudy', false, 'Хмарна ніч: хмари, зорі, місяць'],
 ];
+// The first page: three looks of the clear day side by side, to choose
+// from. It stays until a click.
+const CHOICE = [
+    ['a', 'A: сяйво повільно дихає'],
+    ['b', 'B: хмаринка повз сонце'],
+    ['c', 'C: відблиски пливуть небом'],
+];
 const SECONDS = 6;
-const [WIDTH, HEIGHT] = [640, 260];
+const [WIDTH, HEIGHT] = [1020, 180];
+// One card of the three, about as the widget's.
+const [CARD, GAP] = [332, 12];
 
 const loop = GLib.MainLoop.new(null, false);
 Gtk.init();
 const window = new Gtk.Window({title: 'Небо картки погоди (перевірка)', resizable: false});
 const box = new Gtk.Box({orientation: Gtk.Orientation.VERTICAL, spacing: 12,
     margin_top: 16, margin_bottom: 16, margin_start: 16, margin_end: 16});
-const caption = new Gtk.Label({wrap: true, max_width_chars: 40});
+const caption = new Gtk.Label({wrap: true, max_width_chars: 90, justify: Gtk.Justification.CENTER});
 const area = new Gtk.DrawingArea({content_width: WIDTH, content_height: HEIGHT});
 box.append(area);
 box.append(caption);
 window.set_child(box);
 
-let index = -1;
-let sky = null;
+let index = -2;
+let skies = [];
 let started = 0;
 function next() {
-    index = (index + 1) % SKIES.length;
-    const [kind, day, words] = SKIES[index];
-    sky = newSky(kind, day, WIDTH, HEIGHT);
+    index = index + 1 >= SKIES.length ? -1 : index + 1;
     started = GLib.get_monotonic_time();
+    if (index < 0) {
+        skies = CHOICE.map(([sun], i) => ({x: i * (CARD + GAP),
+            sky: newSky('clear', true, CARD, HEIGHT, Math.random, 1, sun)}));
+        caption.label = `${CHOICE.map(c => c[1]).join('      ')}\nКлік або пробіл — решта станів неба`;
+        return;
+    }
+    const [kind, day, words] = SKIES[index];
+    skies = [{x: 0, sky: newSky(kind, day, WIDTH, HEIGHT)}];
     caption.label = `${index + 1}/${SKIES.length}. ${words}`;
 }
 next();
 
 area.set_draw_func((_area, cr) => {
-    drawShapes(cr, skyShapes(sky), WIDTH, HEIGHT);
+    for (const {x, sky} of skies) {
+        cr.save();
+        cr.translate(x, 0);
+        drawShapes(cr, skyShapes(sky), sky.w, sky.h);
+        cr.restore();
+    }
     cr.$dispose();
 });
 let last = GLib.get_monotonic_time();
 GLib.timeout_add(GLib.PRIORITY_DEFAULT, Math.round(1000 / FPS), () => {
     const now = GLib.get_monotonic_time();
-    stepSky(sky, (now - last) / 1e6);
+    for (const {sky} of skies)
+        stepSky(sky, (now - last) / 1e6);
     last = now;
-    if (now - started > SECONDS * 1e6)
+    if (index >= 0 && now - started > SECONDS * 1e6)
         next();
     area.queue_draw();
     return GLib.SOURCE_CONTINUE;

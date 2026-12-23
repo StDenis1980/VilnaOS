@@ -31,7 +31,6 @@ export const MAX_PARTICLES = 120;
 // Frames per second while the sky moves.
 export const FPS = 24;
 const RADIUS = 20;
-const SUN_RAYS = 8;
 
 const mix = (a, b, f) => a.map((v, i) => Math.round(v + (b[i] - v) * f));
 const rgba = (rgb, a) => [rgb[0] / 255, rgb[1] / 255, rgb[2] / 255, a];
@@ -85,7 +84,9 @@ const MOON_SPOTS = [[-4, -4, 4.2, 0.32], [3, -1, 3.2, 0.26], [-1, 5, 2.6, 0.28],
 
 // A new sky for a card of w x h pixels.
 // strength: 0 light, 1 moderate, 2 heavy (lib/widgets.js weatherKind).
-export function newSky(kind, day, w, h, random = Math.random, strength = 1) {
+// sun: a trial look of the clear day ('a', 'b' or 'c', tests/sky-demo.js);
+// null is the look of the card.
+export function newSky(kind, day, w, h, random = Math.random, strength = 1, sun = null) {
     w = finite(w) && w > 0 ? Math.min(w, 4000) : 1;
     h = finite(h) && h > 0 ? Math.min(h, 4000) : 1;
     const known = COUNTS[kind] ? kind : 'overcast';
@@ -102,7 +103,14 @@ export function newSky(kind, day, w, h, random = Math.random, strength = 1) {
     const r = random;
     const sky = {kind: known, day: day !== false, w, h, t: 0, random, flash: 0, nextFlash: 4 + r() * 6,
         drops: [], flakes: [], clouds: [], fog: [], streaks: [], stars: [], shimmer: [], pellets: [], glints: [],
-        meteor: null, nextMeteor: 8 + r() * 12};
+        meteor: null, nextMeteor: 8 + r() * 12, sun, spots: [], cloudlet: null};
+    if (known === 'clear' && sky.day && sun === 'b')
+        sky.cloudlet = {x: w - 150, y: 38, speed: 8};
+    if (known === 'clear' && sky.day && sun === 'c') {
+        for (let i = 0; i < 6; i++)
+            sky.spots.push({x: w * (i + r()) / 6, y: h * (0.15 + r() * 0.7), r: 28 + r() * 34, speed: 4 + r() * 6,
+                phase: r() * 6.28});
+    }
     for (let i = 0; i < (n.drops ?? 0); i++)
         sky.drops.push({x: r() * w, y: r() * h, len: 8 + r() * 10, speed: (known === 'drizzle' ? 220 : 520) + r() * 200});
     for (let i = 0; i < (n.flakes ?? 0); i++)
@@ -207,6 +215,11 @@ export function stepSky(sky, dt) {
             }
         }
     }
+    for (const p of sky.spots)
+        p.x = wrap(p.x + p.speed * dt, w, p.r);
+    if (sky.cloudlet)
+        // A long way past the card, so that it comes by only now and then.
+        sky.cloudlet.x = wrap(sky.cloudlet.x + sky.cloudlet.speed * dt, w, 130);
     for (const c of sky.clouds)
         c.x = wrap(c.x + c.speed * (sky.kind === 'wind' ? 6 : 1) * dt, w, 70 * c.scale);
     for (const b of sky.fog)
@@ -241,18 +254,17 @@ export function skyShapes(sky) {
     if (sunny) {
         const x = w - 52, y = 40;
         const big = sky.kind === 'heat' ? 1.35 : 1;
-        const breath = Math.sin(t * 1.6);
-        shapes.push({op: 'glow', x, y, r: (70 + 8 * breath) * big,
-            colour: [1, 0.86, 0.45, sky.kind === 'heat' ? 0.75 : 0.55]});
-        // Rays that turn slowly: without them a clear day looks still.
-        for (let i = 0; i < SUN_RAYS; i++) {
-            const a = t * 0.35 + i * 2 * Math.PI / SUN_RAYS;
-            const reach = 32 + 3 * Math.sin(t * 2 + i * 2.4);
-            shapes.push({op: 'line', width: 2.4, colour: [0.96, 0.76, 0.29, 0.8],
-                points: [26, reach].map(d => [x + Math.cos(a) * d * big, y + Math.sin(a) * d * big])});
+        if (sky.sun === 'a') {
+            // A: the glow breathes slowly and drifts a little; the disc is still.
+            const breath = Math.sin(t * 0.7);
+            shapes.push({op: 'glow', x: x + 5 * Math.sin(t * 0.43), y: y + 4 * Math.sin(t * 0.31),
+                r: 74 + 14 * breath, colour: [1, 0.86, 0.45, 0.55 + 0.12 * breath]});
+            shapes.push({op: 'circle', x, y, r: 20, colour: [0.96, 0.76, 0.29, 1]}); // gold #F5C24A
+        } else {
+            shapes.push({op: 'glow', x, y, r: 70 * big, colour: [1, 0.86, 0.45, sky.kind === 'heat' ? 0.75 : 0.55]});
+            const pulse = sky.sun ? 1 : 1 + 0.06 * Math.sin(t * 1.6);
+            shapes.push({op: 'circle', x, y, r: 20 * big * pulse, colour: [0.96, 0.76, 0.29, 1]}); // gold #F5C24A
         }
-        const pulse = 1 + 0.06 * breath;
-        shapes.push({op: 'circle', x, y, r: 20 * big * pulse, colour: [0.96, 0.76, 0.29, 1]}); // gold #F5C24A
     } else if (hasStars(sky)) {
         // Stars twinkle each at its own pace, from almost out to full;
         // the bright ones glint with a small cross. The moon breathes.
@@ -279,6 +291,19 @@ export function skyShapes(sky) {
         // The moon's seas and a crater or two, a little darker than it.
         for (const [dx, dy, r, a] of MOON_SPOTS)
             shapes.push({op: 'circle', x: w - 52 + dx, y: 40 + dy, r, colour: [0.62, 0.6, 0.58, a]});
+    }
+    for (const p of sky.spots) {
+        const y = p.y + 6 * Math.sin(t * 0.25 + p.phase);
+        shapes.push({op: 'glow', x: p.x, y, r: p.r, colour: [1, 1, 1, 0.3 + 0.1 * Math.sin(t * 0.4 + p.phase)]});
+    }
+    if (sky.cloudlet) {
+        // Two see-through layers, the outer one wider: a soft edge.
+        const c = sky.cloudlet;
+        const puffs = [[-34, 6, 14], [-12, -2, 19], [12, 2, 17], [34, 7, 12], [0, 8, 16]];
+        for (const [grow, alpha] of [[1.25, 0.2], [1, 0.38]]) {
+            shapes.push({op: 'cloud', colour: [1, 1, 1, alpha],
+                circles: puffs.map(([dx, dy, r]) => [c.x + dx * grow, c.y + dy, r * grow])});
+        }
     }
     for (const b of sky.shimmer) {
         const points = [];
@@ -330,5 +355,6 @@ export function skyShapes(sky) {
 // How many shapes a frame has at most, for the tests.
 export function shapeCount(sky) {
     return sky.drops.length + sky.flakes.length + sky.clouds.length + sky.fog.length + sky.streaks.length +
-        sky.stars.length * 3 + sky.shimmer.length + sky.pellets.length + sky.glints.length + MOON_SPOTS.length + 9;
+        sky.stars.length * 3 + sky.shimmer.length + sky.pellets.length + sky.spots.length + sky.glints.length +
+        (sky.cloudlet ? 2 : 0) + MOON_SPOTS.length + 9;
 }
