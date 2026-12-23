@@ -23,12 +23,22 @@ BuildRequires:  %{python_module wheel}
 BuildRequires:  fdupes
 BuildRequires:  python-rpm-macros
 Requires:       python3 >= 3.11
+# files.read on a PDF, a photo or a scan: poppler gives the text of a PDF,
+# Tesseract recognises pictures, both on this computer. The language data is
+# for Gloxi's 15 languages; script-latin covers every Latin alphabet.
+Requires:       poppler-tools
+Requires:       tesseract-ocr
+Requires:       tesseract-ocr-traineddata-osd
+Requires:       tesseract-ocr-traineddata-eng
+Requires:       tesseract-ocr-traineddata-ukr
+Requires:       tesseract-ocr-traineddata-script-latin
 BuildArch:      noarch
 
 %description
 The MCP server "files" of Vilna OS lists, searches, reads, creates, changes
-and deletes text files in the folders the person allowed. Before every change
-it keeps a backup, so the change can be undone; backups are kept 30 days.
+and deletes text files in the folders the person allowed. It also reads the
+text of PDF, DOCX and ODT documents and of photos and scans, on this computer.
+Before every change it keeps a backup, so the change can be undone; backups are kept 30 days.
 Only Sandro starts it (vilna-mcp-files@.service in the sandro package), as
 the person, and the server checks every path itself again.
 

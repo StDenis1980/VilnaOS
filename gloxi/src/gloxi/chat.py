@@ -13,6 +13,7 @@ from gettext import gettext as _
 
 from gloxi import (
     actions_flow,
+    bill_block,
     calc_block,
     calc_dates,
     calc_words,
@@ -629,6 +630,7 @@ class Conversation:
         search_results: object | None = None
         listed_sources: list[sources.Source] = []  # what news and search returned, numbered
         computed: list[calc_block.Computation] = []
+        bills: list[bill_block.Bill] = []
         if tools and self.remember_refusals:
             # Earlier "no"s lapse or, when the person asks again, are lifted.
             self.refusals.begin(text, self.user_turn, ui_lang=self.ui_lang)
@@ -878,9 +880,15 @@ class Conversation:
                         not_sent = not_sent or outcome
                     elif outcome.code == "denied_user":
                         said_no = True
-                request.append(
-                    {"role": "tool", "tool_call_id": call.id, "content": outcome.for_model}
-                )
+                content = outcome.for_model
+                if outcome.status == "done" and call.name == "files_read":
+                    bill = bill_block.find(outcome.result)
+                    if bill is not None:
+                        # The program shows the sum and the date (#780).
+                        content = f"{content}\n{bill_block.ASK_SHORT}"
+                        if bill not in bills:
+                            bills.append(bill)
+                request.append({"role": "tool", "tool_call_id": call.id, "content": content})
             if empty and not listed_sources and all(c.name in sources.FUNCTIONS for c in calls):
                 # Nothing to cite: fixed words, the model is not asked to fill the gap.
                 lang = lang_hint.choose(helpdocs.guess_language(text), self.ui_lang)
@@ -907,6 +915,23 @@ class Conversation:
                     parts.append(told)
                     yield told
                     break
+            if (
+                round_ == 0
+                and not said
+                and not parts
+                and len(calls) == 1
+                and len(bills) == 1
+                and mail_flow.language(text) == "uk"
+                and bill_block.plain_request(text, bills[0])
+                and not (refused or said_no or owed)
+            ):
+                # "Explain this bill" in Ukrainian: the program's lines only, no
+                # second model round (#780). A later question goes to the model.
+                told = bill_block.block(bills, "uk").lstrip("\n")
+                bills.clear()
+                parts.append(told)
+                yield told
+                break
             if not_sent is not None:
                 # After a send Sandro did not run, the models passed Gloxi's
                 # note on to the person, offered to try again, or answered in
@@ -937,6 +962,10 @@ class Conversation:
         if computed:
             # The number is the program's, shown as fixed words after the model's text.
             told = calc_block.block("".join(parts), computed, mail_flow.language(text))
+            parts.append(told)
+            yield told
+        if bills:
+            told = bill_block.block(bills, mail_flow.language(text))
             parts.append(told)
             yield told
         if general and not ran_any and "".join(parts).strip():

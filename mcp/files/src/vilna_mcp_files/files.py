@@ -219,12 +219,22 @@ class Files:
         return {"path": str(folder), "entries": entries, "truncated": len(entries) >= MAX_LIST}
 
     def read(self, path: str) -> dict:
+        from vilna_mcp_files import extract  # imports this module's error
+
         f = self.resolve(path, read_file=True)
         if not f.is_file():
             raise FilesError(f"{path} is not a file")
         opened = self._open_read_file(f) if f in self.read_files else self._open_file(f)
         with os.fdopen(opened, "rb") as handle:
-            data = handle.read(MAX_READ_BYTES + 1)  # never the whole of a huge file
+            head = handle.read(16)
+            what = extract.kind(head, f.name)
+            limit = MAX_READ_BYTES if what is None else extract.MAX_DOCUMENT_BYTES
+            data = head + handle.read(limit + 1 - len(head))  # never the whole of a huge file
+        if what is not None:
+            try:
+                return {"path": str(f), **extract.extract(data, what)}
+            except extract.ExtractError as exc:
+                raise FilesError(f"{path}: {exc}") from None
         truncated = len(data) > MAX_READ_BYTES
         try:
             # A cut can fall inside a letter: the decoder keeps such a tail back.
