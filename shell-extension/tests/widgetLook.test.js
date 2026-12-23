@@ -64,3 +64,10 @@ test('every border keeps the clock card\'s focus ring', () => {
         assert.match(widgetStylesheet({border}), /vilna-widget-clock:focus \{\n  border: 2px solid/, border);
     assert.match(widgetStylesheet({border: 'none'}), /\.vilna-widget \{\n  background-color: [^\n]+\n  border: none;/);
 });
+
+test('the shadow of a raised panel needs dense glass and never lands on the weather sky', () => {
+    assert.ok(!widgetStylesheet({cardTransparency: 18}).includes('box-shadow'));
+    const dense = widgetStylesheet({cardTransparency: 0});
+    assert.match(dense, /vilna-widgets-raised \.vilna-widget \{\n  box-shadow: 0 6px 18px/);
+    assert.match(dense, /vilna-widget-on-sky \{\n  box-shadow: none;/);
+});

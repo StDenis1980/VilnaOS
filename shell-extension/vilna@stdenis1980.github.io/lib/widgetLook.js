@@ -32,6 +32,9 @@ export const WIDTHS = ['narrow', 'normal', 'wide'];
 export const RADIUS = {square: 6, round: 20, extra: 28};
 export const WIDTH = {narrow: 300, normal: 340, wide: 400};
 export const PANEL_PADDING = 12;
+
+// Cards with less opacity than this (0..1) get no shadow over the windows.
+export const SHADOW_MIN_CARD = 0.9;
 export const ACCENT = [45, 107, 255]; // blue, as the focus ring
 
 const clamp = (v, lo, hi, fallback) => {
@@ -125,8 +128,14 @@ export function widgetStylesheet(stored) {
         out.push(`${root} .vilna-widget-clock:focus {\n  border: 2px solid ${rgba(ACCENT, 1)};\n}`);
         if (halo)
             out.push(`${root} .vilna-widget {\n  text-shadow: 0 0 6px ${rgba(c.halo, 0.95)};\n}`);
-        // Out over the windows (widgetPanel.js): the cards get a shadow.
-        out.push(`${root}.vilna-widgets-raised .vilna-widget {\n  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);\n}`);
+        // Out over the windows (widgetPanel.js): the cards get a shadow. Shell
+        // does not clip a shadow inside the box, so under glass or sky it
+        // shows through as a grey haze: the shadow is only for glass dense
+        // enough to hide it, and never for the weather card over its sky.
+        if (card >= SHADOW_MIN_CARD) {
+            out.push(`${root}.vilna-widgets-raised .vilna-widget {\n  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);\n}`);
+            out.push(`${root}.vilna-widgets-raised .vilna-widget.vilna-widget-on-sky {\n  box-shadow: none;\n}`);
+        }
         // The hidden panel's tab has the panel's own background: with a
         // clear panel only its icon shows, accent blue with a halo.
         out.push(`.${scheme} .vilna-widgets-tab {\n  background-color: ${rgba(c.panel, panel)};\n` +

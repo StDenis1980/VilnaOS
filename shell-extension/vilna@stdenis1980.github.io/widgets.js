@@ -54,6 +54,8 @@ import {verticalBox} from './vbox.js';
 
 const GLOXI = 'io.github.stdenis1980.Gloxi.desktop';
 const BACKUP = 'io.github.stdenis1980.VilnaBackup.desktop';
+// Space between the open panel and its tab.
+const TAB_GAP = 10;
 const MARGIN = 24;
 // The compact strip's gap from the screen edge (or a dock on the left).
 const STRIP_MARGIN = 8;
@@ -456,7 +458,7 @@ export class Widgets {
         if (this._tab) {
             // Out of the way of the panel once it is out: at its right edge.
             const [, height] = this._tab.get_preferred_height(-1);
-            const x = this._open && this._root.visible ? this._root.x + this._root.width : left;
+            const x = this._open && this._root.visible ? this._root.x + this._root.width + TAB_GAP : left;
             this._tab.set_position(Math.round(x), Math.round(monitor.y + (monitor.height - height) / 2));
         }
     }
