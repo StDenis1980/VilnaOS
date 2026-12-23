@@ -271,6 +271,7 @@ jobs:
       - name: Wave 12 tools and their tests (D188 to D197)
         run: |
           python3 tools/test_nightly_update_verdict.py
+          python3 tools/test_update_notice.py
           python3 tools/test_model_licences.py
           python3 tools/test_sbom_diff.py
           python3 tools/test_grants_calendar.py
