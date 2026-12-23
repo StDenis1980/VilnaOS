@@ -7,10 +7,17 @@ asks what was wrong, hides personal data with the privacy gateway, shows the
 whole record and, only after the person says "save", writes one small file in
 ``$XDG_DATA_HOME/gloxi/bad-answers/``.
 
-Nothing is sent from here, ever. The file is a ``gloxi-bench`` task set
-(``gloxi-bench --tasks <file>`` loads it as it is), so the person can read it,
-delete it, or hand it to us themselves; we add the checks when we take it into
-a set. Until the person says "save", nothing is written either.
+Nothing leaves the computer unless the person picks "send" after reading the
+exact text that goes. Sending is a request to ``vilna-reportd`` (the one program
+that talks to reports.vilnaos.com), as feedback of the kind ``bad-answer``: no
+name, no reply address, a second hiding of personal data on the server, and the
+person can have it deleted again with ``vilna-reportd forget``. Without that
+service (a Flatpak, a developer's machine) the choice is not offered.
+
+The saved file is a ``gloxi-bench`` task set (``gloxi-bench --tasks <file>``
+loads it as it is), so the person can read it, delete it, or hand it to us
+themselves; we add the checks when we take it into a set. Until the person says
+"send" or "save", nothing is written or sent.
 """
 
 from __future__ import annotations
@@ -18,6 +25,7 @@ from __future__ import annotations
 import json
 import os
 import secrets
+import socket
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -28,6 +36,7 @@ from privacy_gateway import Masker, detect
 
 from gloxi import __version__
 from gloxi.backup_intro import Turn
+from gloxi.crash import reportd_socket
 from gloxi.feedback import _yes, home_paths, kind_name
 from gloxi.i18n import N_
 from gloxi.llm import Message
@@ -66,6 +75,39 @@ def last_exchange(history: list[Message]) -> tuple[str, str] | None:
             return question["content"] or "", answer["content"] or ""
         return None
     return None
+
+
+def can_send() -> bool:
+    """Is ``vilna-reportd`` here to take a record? Not in a Flatpak or on a dev machine."""
+    return os.path.exists(reportd_socket())
+
+
+def send_to_team(text: str, path: str | None = None) -> str | None:
+    """Hand the record to ``vilna-reportd`` as feedback of kind ``bad-answer``.
+
+    Returns None when the service took it, else the reason in plain words.
+    """
+    request = {
+        "op": "feedback",
+        "feedback": {
+            "kind": "bad-answer",
+            "channel": "gloxi",
+            "program": "gloxi",
+            "version": __version__,
+            "text": text,
+        },
+    }
+    try:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as sock:
+            sock.settimeout(15.0)
+            sock.connect(path or reportd_socket())
+            sock.sendall((json.dumps(request) + "\n").encode("utf-8"))
+            answer = json.loads(sock.makefile("rb").readline(65536))
+    except (OSError, ValueError):
+        return _("the service that sends reports does not answer")
+    if isinstance(answer, dict) and "error" not in answer:
+        return None
+    return str(answer.get("error")) if isinstance(answer, dict) else "?"
 
 
 def _toml(value: str) -> str:
@@ -127,9 +169,13 @@ class BadAnswerTalk:
     last: Callable[[], tuple[str, str] | None] = lambda: None
     where: Callable[[], str] = lambda: "local"
     folder: Callable[[], Path] = data_dir
+    sendable: Callable[[], bool] = can_send
+    send: Callable[[str], str | None] = send_to_team
     step: str = "idle"
     record: Record = field(default_factory=Record)
     path: Path | None = None
+    ident: str = ""
+    offer_send: bool = False
 
     @property
     def active(self) -> bool:
@@ -138,6 +184,8 @@ class BadAnswerTalk:
     def start(self, text: str = "") -> Turn:
         self.record = Record()
         self.path = None
+        self.ident = secrets.token_hex(4)  # random: nothing ties two records to one computer
+        self.offer_send = False
         pair = self.last()
         if pair is None:
             self.step = "done"
@@ -181,6 +229,24 @@ class BadAnswerTalk:
         self.record.comment = text[:MAX_COMMENT]
         self._hide_personal_data()
         self.step = "confirm"
+        self.offer_send = self.sendable()
+        if self.offer_send:
+            return Turn(
+                _("This exact text goes to the Vilna team if you send it:")
+                + "\n\n"
+                + self._wire_text()
+                + "\n"
+                + self._hidden_line()
+                + "\n\n"
+                + _(
+                    "Nothing has been sent and nothing is saved yet. If you send it, it goes "
+                    "without your name or any way to reach you, and you can ask to have it "
+                    "deleted later. If you only save it, it stays in a file on this computer "
+                    "that you can read and delete. Please check that no personal data is left "
+                    "in it."
+                ),
+                self._confirm_choices(),
+            )
         return Turn(
             self.record.render()
             + "\n\n"
@@ -190,6 +256,21 @@ class BadAnswerTalk:
                 "it to us. Please check that no personal data is left in it."
             ),
             (_("Save it on this computer"), _("Cancel")),
+        )
+
+    def _confirm_choices(self) -> tuple[str, ...]:
+        if self.offer_send:
+            return (_("Send it to the Vilna team"), _("Save it on this computer"), _("Cancel"))
+        return (_("Save it on this computer"), _("Cancel"))
+
+    def _wire_text(self) -> str:
+        return self.record.to_toml(self.ident)
+
+    def _hidden_line(self) -> str:
+        if not self.record.hidden:
+            return ""
+        return "\n" + _("Hidden before showing it here: {what}.").format(
+            what=", ".join(self.record.hidden)
         )
 
     def _hide_personal_data(self) -> None:
@@ -212,13 +293,47 @@ class BadAnswerTalk:
         rec.hidden = hidden
 
     def _on_confirm(self, text: str) -> Turn:
+        if self.offer_send:
+            return self._on_confirm_send(text)
         answer = _yes(text)
         if answer is None and text.lower().startswith(("save", "збер")):
             answer = True
         if answer is None:
-            return Turn(_("Please answer 1 or 2."), (_("Save it on this computer"), _("Cancel")))
+            return Turn(_("Please answer 1 or 2."), self._confirm_choices())
         if not answer:
             return self._cancel()
+        return self._save()
+
+    def _on_confirm_send(self, text: str) -> Turn:
+        value = text.strip().lower().rstrip(".!")
+        if value in ("1", "send", "надіслати"):
+            return self._send()
+        if value in ("2", "save", "зберегти"):
+            return self._save()
+        if value in ("3", "cancel", "скасувати"):
+            return self._cancel()
+        return Turn(_("Please answer 1, 2 or 3."), self._confirm_choices())
+
+    def _send(self) -> Turn:
+        why = self.send(self._wire_text())
+        if why is not None:
+            # Still at the confirm step: nothing left, the person can try again or save.
+            return Turn(
+                _(
+                    "I could not send it: {why}. Nothing was sent. You can try again or save it."
+                ).format(why=why),
+                self._confirm_choices(),
+            )
+        self.step = "done"
+        return Turn(
+            _(
+                "Sent to the Vilna team, exactly as shown above, without your name or contact. "
+                "Thank you!"
+            ),
+            done=True,
+        )
+
+    def _save(self) -> Turn:
         try:
             self.path = self._write()
         except OSError:
@@ -237,7 +352,7 @@ class BadAnswerTalk:
     def _write(self) -> Path:
         folder = self.folder()
         folder.mkdir(parents=True, exist_ok=True)
-        ident = secrets.token_hex(4)  # random: nothing ties two records to one computer
+        ident = self.ident or secrets.token_hex(4)
         path = folder / f"bad-{ident}.toml"
         text = self.record.to_toml(ident)
         fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)

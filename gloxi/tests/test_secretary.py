@@ -532,11 +532,23 @@ def test_a_forecast_for_some_days():
         {"weather_forecast": {"available": True, "days": [DAY, {**DAY, "date": "2026-12-18"}]}}
     )
     told, _ = run(
-        tools, "What's the weather in Valencia tomorrow?", {"place": "Valencia", "days": 2}
+        tools, "What's the weather in Valencia for two days?", {"place": "Valencia", "days": 2}
     )
     assert tools.calls == [("weather_weather_forecast", {"place": "Valencia", "days": 2})]
     assert "2026-12-17: 8…15.5 °C, cloudy" in told
     assert told.count("2026-12-1") == 2
+
+
+def test_tomorrow_shows_the_day_after_today_not_today():
+    tools = Tools(
+        {"weather_forecast": {"available": True, "days": [DAY, {**DAY, "date": "2026-12-18"}]}}
+    )
+    # The model answers days=1, which alone would show today (KLX, 22.12.2026).
+    told, _ = run(
+        tools, "What's the weather in Valencia tomorrow?", {"place": "Valencia", "days": 1}
+    )
+    assert tools.calls == [("weather_weather_forecast", {"place": "Valencia", "days": 2})]
+    assert "2026-12-18" in told and "2026-12-17" not in told
 
 
 def test_no_weather_data_is_said_and_no_number_is_made_up():
@@ -550,7 +562,7 @@ def test_no_weather_data_is_said_and_no_number_is_made_up():
 
 def test_the_weather_needs_a_place():
     tools = Tools()
-    told, _ = run(tools, "What's the weather like?", {"place": "", "days": 0})
+    told, _ = run(tools, "What's the weather like?", [])  # an answer nobody can read
     assert told == SAY["en"]["need_place"]
     assert not tools.calls
 
@@ -676,3 +688,123 @@ def test_a_file_search_needs_a_folder_the_person_allowed():
         roots = ()
 
     assert detect(NoRoots(), "Find the file about the budget") is None
+
+
+def test_the_news_come_from_the_sources_the_message_names():
+    sources = {
+        "available": True,
+        "sources": [{"id": f"s{i}", "name": name} for i, name in enumerate(
+            ["Daily Orange", "Evening Paper", "Lantern Gazette", "Weekly Plum"]
+        )],
+    }  # fmt: skip
+    tools = Tools({"news_sources": sources, "news_headlines": HEADLINES})
+    run(tools, "Show me the news from Lantern Gazette and Weekly Plum")
+    assert tools.calls[1][1]["source_ids"] == ["s2", "s3"]
+
+
+def test_a_source_needs_all_its_words_to_be_named():
+    tools = Tools({"news_sources": SOURCES, "news_headlines": HEADLINES})
+    sources = {
+        "available": True,
+        "sources": [{"id": "x", "name": "Morning Lantern"}] + SOURCES["sources"],
+    }
+    tools = Tools({"news_sources": sources, "news_headlines": HEADLINES})
+    run(tools, "news from the morning")
+    assert tools.calls[1][1]["source_ids"] == ["x", "s0", "s1"]
+
+
+@pytest.mark.parametrize(
+    ("place", "text", "expected"),
+    [
+        ("Сагуно", "яка погода в сагунто?ґ", "Сагунто"),  # KLX, 22.12.2026
+        ("Валенсія", "яка погода у Валенсії?", "Валенсія"),
+        ("Kraków", "pogoda w Krakowie", "Kraków"),
+        ("Madrid", "weather in Madrid", "Madrid"),
+    ],
+)
+def test_the_place_the_model_dropped_a_letter_of_is_taken_from_the_message(place, text, expected):
+    assert secretary._as_written(place, text) == expected
+
+
+@pytest.mark.parametrize(
+    ("text", "ahead"),
+    [
+        ("яка погода завтра в Сагунто?", 1),
+        ("weather the day after tomorrow", 2),
+        ("¿qué tiempo hace por la mañana?", 0),
+        ("яка погода в Сагунто?", 0),
+    ],
+)
+def test_tomorrow_is_read_by_the_program(text, ahead):
+    assert secretary._days_ahead(text) == ahead
+
+
+@pytest.mark.parametrize(
+    ("place", "expected"), [("Валенсії", "Валенсія"), ("Чернівці", "Чернівці")]
+)
+def test_a_place_left_in_the_genitive_is_put_back(place, expected):
+    assert secretary._nominative(place) == expected
+
+
+def test_every_language_says_a_refusal_of_sandro():
+    assert set(secretary.WEATHER_DENIED) == set(secretary.SAY)
+
+
+def test_a_short_follow_up_asks_about_the_new_place_and_keeps_the_day():
+    tools = Tools(
+        {"weather_forecast": {"available": True, "days": [DAY, {**DAY, "date": "2026-12-18"}]}}
+    )
+    state = State()
+    state.remember("weather", {"place": "Madrid", "days": 2, "ahead": 1})
+    assert detect(tools, "а в Валенсії?", state) == "weather"
+    told, _ = run(tools, "а в Валенсії?", {"place": "Валенсія", "days": 0}, state=state)
+    assert tools.calls == [("weather_weather_forecast", {"place": "Валенсія", "days": 2})]
+    assert "2026-12-18" in told and "2026-12-17" not in told
+
+
+@pytest.mark.parametrize("text", ["а в суботу?", "а що ти вмієш?", "and thanks"])
+def test_not_every_and_is_about_the_weather(text):
+    tools = Tools({"weather_now": NOW_RESULT})
+    state = State()
+    state.remember("weather", {"place": "Madrid", "days": 0, "ahead": 0})
+    assert detect(tools, text, state) is None
+
+
+def test_without_the_weather_before_it_is_no_follow_up():
+    assert detect(Tools({"weather_now": NOW_RESULT}), "а в Валенсії?", State()) is None
+
+
+@pytest.mark.parametrize("text", ["яка погода?", "яка погода тут?"])
+def test_the_weather_where_the_person_is_goes_without_a_place(text):
+    tools = Tools({"weather_now": NOW_RESULT})
+    told, _ = run(tools, text, {"place": "", "days": 0})
+    assert tools.calls == [("weather_weather_now", {})]
+    assert secretary.WEATHER_HERE["uk"] in told
+
+
+def test_a_place_the_person_did_not_write_means_where_they_are():
+    tools = Tools({"weather_now": {**NOW_RESULT, "place_name": "Madrid"}})
+    tools.wrote = lambda place: False
+    told, _ = run(tools, "яка погода?", {"place": "Київ", "days": 0})  # KLX, 22.12.2026
+    assert tools.calls == [("weather_weather_now", {})]
+    assert "(Madrid)" in told and "Київ" not in told
+
+
+def test_a_named_town_the_model_rewrote_is_not_taken_for_where_they_are():
+    tools = Tools({"weather_now": NOW_RESULT})
+    tools.wrote = lambda place: False
+    told, _ = run(tools, "яка погода в Нью-Йорку?", {"place": "New York", "days": 0})
+    assert not tools.calls and told == SAY["uk"]["need_place"]
+
+
+def test_the_weather_here_uses_the_place_picked_for_the_widget(monkeypatch):
+    monkeypatch.setattr(secretary.saved_place, "read", lambda: ("Sagunt", 39.68, -0.27))
+    tools = Tools({"weather_now": NOW_RESULT})
+    told, _ = run(tools, "яка погода тут?", {"place": "", "days": 0})
+    assert tools.calls == [("weather_weather_now", {"latitude": 39.68, "longitude": -0.27})]
+    assert "(Sagunt)" in told
+
+
+@pytest.mark.parametrize("packed", [("", 0.0, 0.0), ("X", 99.0, 0.0), None])
+def test_the_widgets_default_is_not_a_picked_place(packed):
+    assert secretary.saved_place.picked(packed) is None

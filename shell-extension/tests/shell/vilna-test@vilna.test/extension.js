@@ -591,6 +591,44 @@ async function sidePanel(settings, [mx, mw, mh, top]) {
         await waitFor(() => settings.get_boolean('gloxi-panel-open'), 3000), true);
     await sleep(300);
     check('side panel: a new panel says hello again', panelRequests.filter(r => r.method === 'hello').length >= 2, true);
+    const reopened = dock.view;
+    // A click on the message field, with the typing cursor in a window:
+    // on the text itself, and on the field's padding beside it.
+    for (const [where, actor, edge] of [['text', reopened.entry, false], ['padding', reopened._field, true]]) {
+        reopened.entry.set_text('');
+        global.stage.set_key_focus(null);
+        findWindow(OTHER).activate(global.get_current_time());
+        await sleep(400);
+        const [fx, fy] = actor.get_transformed_position();
+        const [fw, fh] = actor.get_transformed_size();
+        const x = fx + (edge ? 3 : fw / 2), y = fy + fh / 2;
+        pointer.notify_absolute_motion(GLib.get_monotonic_time(), x, y);
+        await sleep(300);
+        const chain = [];
+        for (let a = global.stage.get_actor_at_pos(Clutter.PickMode.REACTIVE, x, y); a; a = a.get_parent())
+            chain.push(a.style_class || a.constructor?.name);
+        lines.push(`NOTE field ${where}: under the pointer ${chain.join(' < ')}`);
+        pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.PRESSED);
+        await sleep(100);
+        pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.RELEASED);
+        await sleep(600);
+        // A space: the same in every keyboard layout.
+        await press(Clutter.KEY_space);
+        const focus = global.stage.get_key_focus();
+        lines.push(`NOTE field ${where}: key focus ${focus?.constructor?.name} ${focus?.style_class ?? ''}, is the text ${focus === reopened.entry.clutter_text}, focus window ${global.display.focus_window?.get_wm_class() ?? null}`);
+        check(`side panel: a click on the field's ${where} takes the typing`,
+            [panelFocused(), reopened.entry.get_text()], [true, ' ']);
+    }
+    // The control: the same key after the panel focused the field itself.
+    reopened.entry.set_text('');
+    global.stage.set_key_focus(null);
+    findWindow(OTHER).activate(global.get_current_time());
+    await sleep(400);
+    reopened.focus();
+    await sleep(200);
+    await press(Clutter.KEY_space);
+    check('side panel: focused by the panel, the field takes the typing', reopened.entry.get_text(), ' ');
+    reopened.entry.set_text('');
 
     // A second monitor: the panel opens where the focused window is, and
     // only that monitor gives up the strip, also on the edge between them.
@@ -885,6 +923,8 @@ function fakeLoginDialog(users, {disabled = false} = {}) {
         _authPrompt: {hide: nothing},
         _loginOptionsButton: {clearItems: nothing, updateSensitivity: nothing},
         _sessionMenuButton: {updateSensitivity: nothing},
+        // GNOME 51 added a button for the authentication method.
+        _authMenuButton: new Proxy({}, {get: () => nothing}),
         _notListedButton: {show: nothing},
         _ensureUserListLoaded: nothing,
         _hideBannerView: nothing,
@@ -1459,6 +1499,12 @@ async function run() {
         Main.overview.hide();
     await waitFor(() => !Main.overview.visible && !Main.overview.animationInProgress);
     await sleep(500);
+    // The virtual pointer starts in the top-left corner, which is the hot
+    // corner: on GNOME 51 it opens the overview, where the widget panel is
+    // hidden by design, and the tests that move the pointer then act on the
+    // overview. Hot corners are off for the whole run (this session's own
+    // settings, not the person's).
+    new Gio.Settings({schema_id: 'org.gnome.desktop.interface'}).set_boolean('enable-hot-corners', false);
     if (mode !== 'gdm') {
         const inputSources = new Gio.Settings({schema_id: 'org.gnome.desktop.input-sources'});
         inputSources.set_value('sources', new GLib.Variant('a(ss)', [['xkb', 'ua'], ['xkb', 'us'], ['xkb', 'pl']]));

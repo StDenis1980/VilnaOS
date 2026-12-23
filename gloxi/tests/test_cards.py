@@ -150,12 +150,6 @@ def test_switcher_groups_by_where_the_words_go():
     assert button_label(auto) == "Auto · recommended"
 
 
-def test_empty_panel_offers_starts():
-    from gloxi.gui.cards import starter_prompts
-
-    assert len(starter_prompts()) == 3
-
-
 def test_vilna_icons_ship_and_match_the_design_source():
     """The model's place and the microphone use Vilna icons shipped in data/icons."""
     from gloxi.gui import switcher

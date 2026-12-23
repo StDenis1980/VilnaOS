@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from collections.abc import Callable
 from typing import Any, TextIO
@@ -25,14 +26,16 @@ from vilna_mcp_weather.client import (
     Transport,
     WeatherError,
 )
+from vilna_mcp_weather.geocode import FLAG_ENV, Geocoder, geocode_enabled, system_location
 
 PROTOCOL_VERSIONS = ("2025-06-18", "2025-03-26", "2024-11-05")
 
 _PLACE = {
     "type": "string",
     "maxLength": MAX_PLACE,
-    "description": "Place name. It is not sent to the forecast API; without "
-    "coordinates the place cannot be resolved yet.",
+    "description": "Place name. It is not sent to the forecast API; it is turned into "
+    "coordinates first, when the geocoding is switched on, and otherwise the place cannot "
+    "be resolved.",
 }
 _LAT = {
     "type": "number",
@@ -72,7 +75,8 @@ TOOLS = [
     _tool(
         "weather_now",
         "Current weather at a place or at latitude and longitude. "
-        "Give latitude and longitude, or a place name. The request to the "
+        "Give a place name, or latitude and longitude, or nothing for where the person is. "
+        "The request to the "
         "forecast API carries only coordinates, rounded to 0.1°.",
         _LOCATION,
         [],
@@ -81,7 +85,8 @@ TOOLS = [
     _tool(
         "weather_forecast",
         "Daily forecast for 1 to 7 days at a place or at latitude and longitude. "
-        "Give latitude and longitude, or a place name. The request to the "
+        "Give a place name, or latitude and longitude, or nothing for where the person is. "
+        "The request to the "
         "forecast API carries only coordinates, rounded to 0.1°.",
         {
             **_LOCATION,
@@ -237,7 +242,13 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = p.parse_args(argv)
     try:
-        client = Client(timeout=args.timeout) if args.timeout is not None else Client()
+        # A place name is turned into coordinates by the geocoder (the name is sent to
+        # geocoding-api.open-meteo.com). On unless GLOXI_WEATHER_GEOCODE is set to off.
+        options = {"timeout": args.timeout} if args.timeout is not None else {}
+        raw = os.environ.get(FLAG_ENV)
+        on = True if raw is None or not raw.strip() else geocode_enabled()
+        geocoder = Geocoder(enabled=on, **system_location(), **options)
+        client = Client(resolver=geocoder, **options)
     except WeatherError as e:
         print(f"vilna-mcp-weather: {e}", file=sys.stderr)
         return 2

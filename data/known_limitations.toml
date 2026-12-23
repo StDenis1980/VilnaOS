@@ -1,0 +1,198 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Known alpha limitations of Vilna Blavet (issue #506).
+# Read by tools/known_limitations.py to generate docs/known-limitations{,.uk,.es}.md.
+#
+# Rules:
+# - Only public issues and public facts from docs/alpha-tester-guide.md and docs/alpha-freeze.md.
+# - Every limitation must have uk, en and es text for title, summary and workaround.
+# - Open limitations cannot be hidden (hidden = true is rejected for open and mitigated items).
+
+version = 1
+release = "Vilna Blavet Alpha"
+issue = "#506"
+updated = "2026-12-22"
+repo_url = "https://github.com/StDenis1980/VilnaOS"
+
+[[limitation]]
+id = "secure-boot-alpha"
+issue = "#492"
+status = "open"
+severity = "high"
+area = "boot-and-updates"
+since = "2026-12-15"
+
+[limitation.title]
+en = "Secure Boot is not yet supported in the alpha"
+uk = "Secure Boot поки не підтримується в альфі"
+es = "Secure Boot aún no es compatible en la versión alfa"
+
+[limitation.summary]
+en = "The alpha image does not yet boot with UEFI Secure Boot enabled. Support for Secure Boot with install, update and rollback is still in progress."
+uk = "Образ альфи ще не завантажується з увімкненим UEFI Secure Boot. Підтримка Secure Boot для встановлення, оновлень і відкату ще доробляється."
+es = "La imagen alfa todavía no arranca con UEFI Secure Boot activado. El soporte de Secure Boot para instalación, actualizaciones y reversión sigue en desarrollo."
+
+[limitation.workaround]
+en = "Disable Secure Boot in your computer's UEFI firmware settings before installing the alpha."
+uk = "Вимкніть Secure Boot у налаштуваннях прошивки UEFI перед встановленням альфи."
+es = "Desactive Secure Boot en la configuración del firmware UEFI antes de instalar la versión alfa."
+
+[[limitation]]
+id = "suspend-and-lid-close"
+issue = "#486"
+status = "open"
+severity = "medium"
+area = "hardware"
+since = "2026-12-15"
+
+[limitation.title]
+en = "Suspend and lid-close are unreliable on some laptops"
+uk = "Сон і закриття кришки працюють ненадійно на деяких ноутбуках"
+es = "La suspensión y el cierre de la tapa no son fiables en algunos portátiles"
+
+[limitation.summary]
+en = "Closing the laptop lid or entering suspend can fail to wake cleanly on certain laptop models during alpha testing."
+uk = "Закриття кришки ноутбука або перехід у режим сну на окремих моделях ноутбуків може завершуватися некоректним пробудженням."
+es = "Cerrar la tapa del portátil o entrar en suspensión puede impedir que el equipo despierte correctamente en algunos modelos durante las pruebas alfa."
+
+[limitation.workaround]
+en = "Disable automatic suspend in Power settings while testing the alpha, and include vilna-doctor output if a hang occurs."
+uk = "Вимкніть автоматичний сон у налаштуваннях живлення на час тестування альфи та додайте вивід vilna-doctor у разі зависання."
+es = "Desactive la suspensión automática en la configuración de energía durante las pruebas alfa y adjunte la salida de vilna-doctor si ocurre un bloqueo."
+
+[[limitation]]
+id = "gloxi-8gb-first-answer"
+issue = "#496"
+status = "open"
+severity = "medium"
+area = "gloxi"
+since = "2026-12-15"
+
+[limitation.title]
+en = "First Gloxi answer can be slow on 8 GB of RAM"
+uk = "Перша відповідь Gloxi може бути повільною на 8 ГБ пам'яті"
+es = "La primera respuesta de Gloxi puede ser lenta con 8 GB de memoria"
+
+[limitation.summary]
+en = "On computers with 8 GB of memory, loading the local model for the first Gloxi answer can take tens of seconds. Real-hardware measurements on 8 GB are still ongoing."
+uk = "На комп'ютерах із 8 ГБ оперативної пам'яті завантаження локальної моделі для першої відповіді Gloxi може тривати десятки секунд. Заміри на реальному обладнанні з 8 ГБ ще тривають."
+es = "En equipos con 8 GB de memoria, cargar el modelo local para la primera respuesta de Gloxi puede tardar decenas de segundos. Las mediciones en equipos reales de 8 GB continúan."
+
+[limitation.workaround]
+en = "Wait for the initial model load to complete, close memory-heavy apps first, or test on a computer with 16 GB of RAM if available."
+uk = "Дочекайтеся початкового завантаження моделі, закрийте важкі програми або за можливості тестуйте на комп'ютері з 16 ГБ пам'яті."
+es = "Espere a que termine la carga inicial del modelo, cierre primero aplicaciones que consuman mucha memoria o pruebe en un equipo con 16 GB si dispone de uno."
+
+[[limitation]]
+id = "fingerprint-closed-module"
+issue = "#506"
+status = "open"
+severity = "low"
+area = "hardware"
+since = "2026-12-15"
+
+[limitation.title]
+en = "Fingerprint readers with proprietary modules may not work"
+uk = "Сканери відбитків із закритими модулями можуть не працювати"
+es = "Los lectores de huellas con módulos propietarios pueden no funcionar"
+
+[limitation.summary]
+en = "Fingerprint sensors that require proprietary vendor firmware or drivers are not supported out of the box and depend on the specific laptop model."
+uk = "Сканери відбитків пальців, які потребують закритих драйверів або прошивок виробника, не працюють із коробки — підтримка залежить від моделі ноутбука."
+es = "Los sensores de huellas que requieren controladores o firmware propietario del fabricante no funcionan de serie; la compatibilidad depende del modelo."
+
+[limitation.workaround]
+en = "Sign in with your account password and share the anonymised vilna-hw-report output if you want your sensor model recorded."
+uk = "Входьте за паролем облікового запису та за бажанням додайте знеособлений вивід vilna-hw-report, щоб ми зафіксували модель сенсора."
+es = "Inicie sesión con la contraseña de su cuenta y comparta la salida anonimizada de vilna-hw-report si desea que registremos el modelo de su sensor."
+
+[[limitation]]
+id = "gloxi-no-weather-search"
+issue = "#506"
+status = "open"
+severity = "low"
+area = "gloxi"
+since = "2026-12-15"
+
+[limitation.title]
+en = "Gloxi 0.2 does not include live weather or web search"
+uk = "Gloxi 0.2 поки не має погоди й вебпошуку"
+es = "Gloxi 0.2 aún no incluye el tiempo ni búsqueda web"
+
+[limitation.summary]
+en = "The preview version Gloxi 0.2 included in the alpha works offline by default and does not fetch live weather forecasts or web search results inside chat."
+uk = "Попередня версія Gloxi 0.2 в альфі працює локально за замовчуванням і ще не отримує живі прогнози погоди чи результати вебпошуку в чаті."
+es = "La versión preliminar Gloxi 0.2 incluida en la alfa funciona sin conexión de forma predeterminada y todavía no consulta el tiempo ni búsquedas web en el chat."
+
+[limitation.workaround]
+en = "Use the built-in Weather app for forecasts and Firefox for web searches."
+uk = "Користуйтеся вбудованою програмою «Погода» для прогнозів і Firefox для пошуку в мережі."
+es = "Utilice la aplicación integrada Meteorología para el pronóstico y Firefox para búsquedas en la web."
+
+[[limitation]]
+id = "translation-without-madlad"
+issue = "#506"
+status = "open"
+severity = "low"
+area = "gloxi"
+since = "2026-12-15"
+
+[limitation.title]
+en = "Offline translation quality is limited without MADLAD"
+uk = "Якість офлайн-перекладу обмежена без моделі MADLAD"
+es = "La calidad de la traducción sin conexión es limitada sin MADLAD"
+
+[limitation.summary]
+en = "Without the dedicated MADLAD translation model, offline translation through the default local model is noticeably weaker, especially on less common language pairs."
+uk = "Без окремої моделі перекладу MADLAD якість офлайн-перекладу базовою локальною моделлю є нижчою, особливо для менш поширених мовних пар."
+es = "Sin el modelo dedicado de traducción MADLAD, la traducción sin conexión mediante el modelo local predeterminado tiene menor calidad, especialmente en pares de idiomas menos comunes."
+
+[limitation.workaround]
+en = "Review translated text carefully before sending important messages or documents."
+uk = "Уважно перевіряйте перекладений текст перед надсиланням важливих листів або документів."
+es = "Revise con cuidado el texto traducido antes de enviar mensajes o documentos importantes."
+
+[[limitation]]
+id = "call-recording-deferred-to-beta"
+issue = "#506"
+status = "open"
+severity = "low"
+area = "gloxi"
+since = "2026-12-15"
+
+[limitation.title]
+en = "Call recording is deferred to beta"
+uk = "Запис дзвінків перенесено на бету"
+es = "La grabación de llamadas se pospone a la beta"
+
+[limitation.summary]
+en = "Voice notes are part of the alpha scope, while call recording is not included in the alpha image and is planned for the beta release."
+uk = "Голосові нотатки входять до альфи, тоді як запис дзвінків не включено до образу альфи й заплановано на бету."
+es = "Las notas de voz forman parte del alcance de la alfa, mientras que la grabación de llamadas no está incluida en la imagen alfa y se prevé para la beta."
+
+[limitation.workaround]
+en = "Use voice notes for dictation during alpha testing."
+uk = "Використовуйте голосові нотатки для диктування під час тестування альфи."
+es = "Utilice las notas de voz para el dictado durante las pruebas alfa."
+
+[[limitation]]
+id = "top-bar-island-deferred-to-beta"
+issue = "#199"
+status = "open"
+severity = "low"
+area = "desktop"
+since = "2026-12-15"
+
+[limitation.title]
+en = "Top bar status island is deferred to beta"
+uk = "Острівець стану у верхній панелі перенесено на бету"
+es = "La isla de estado en la barra superior se pospone a la beta"
+
+[limitation.summary]
+en = "The custom top bar status island is not part of the alpha desktop freeze and is scheduled for beta."
+uk = "Окремий острівець стану у верхній панелі не входить у заморожений склад альфи та запланований на бету."
+es = "La isla de estado personalizada en la barra superior no forma parte de la congelación de la alfa y está prevista para la beta."
+
+[limitation.workaround]
+en = "Use the standard GNOME top bar indicators and notification tray."
+uk = "Користуйтеся стандартними індикаторами верхньої панелі GNOME і панеллю сповіщень."
+es = "Utilice los indicadores estándar de la barra superior de GNOME y la bandeja de notificaciones."

@@ -483,6 +483,29 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn a_bad_answer_goes_as_a_case_without_contact_and_with_a_second_scrub() {
+        let (c, fake) = collector("badanswer", None);
+        let id = c
+            .feedback(
+                1000,
+                &json!({"kind": "bad-answer", "channel": "gloxi", "program": "gloxi",
+                        "text": "prompt = \"Write to anna@example.org\"",
+                        "contact": "anna@example.org", "may_publish": true}),
+                5,
+            )
+            .unwrap();
+        let posted = fake.posted.lock().unwrap().clone();
+        let body = &posted[0].1;
+        assert_eq!(body["kind"], json!("bad-answer"));
+        assert_eq!(body["channel"], json!("gloxi"));
+        assert!(body.get("contact").is_none());
+        assert_eq!(body["may_publish"], json!(false));
+        assert!(!body.to_string().contains("anna"));
+        // The person can still have it deleted from the server.
+        assert_eq!(c.spool.ids_of(1000), vec![id]);
+    }
+
+    #[test]
     fn the_installer_conversation_goes_only_when_given_and_scrubbed() {
         let (c, fake) = collector("conversation", None);
         let (_, preview) = c

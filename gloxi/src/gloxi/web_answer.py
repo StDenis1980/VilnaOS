@@ -29,6 +29,7 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from gloxi.helpdocs import EXTERNAL_NOTE, wrap_data
+from gloxi.sources import CITE_NOTE
 
 # Off until measured. Environment wins; a config field is read only when present.
 FLAG_ENV = "GLOXI_CHAT_WEB_ANSWER"
@@ -159,6 +160,9 @@ _FILE_TLDS = frozenset(
         "egg",
     }
 )
+
+# A source cited by its number (gloxi.sources).
+_NUMBER_RE = re.compile(r"\[(\d{1,3})\]")
 
 # A hostname: labels plus a letter TLD (or punycode). Used in several checks.
 _HOST_CORE = (
@@ -577,6 +581,7 @@ class SearchItem:
     domain: str
     url: str
     snippet: str
+    date: str = ""
 
 
 def _truthy(value: object) -> bool:
@@ -951,7 +956,8 @@ def _parse_item(row: Any) -> SearchItem | None:
     name = _plain(row.get("name") or row.get("source") or row.get("site") or "", MAX_FIELD)
     if not name:
         name = domain
-    return SearchItem(title=title, name=name, domain=domain, url=url, snippet=snippet)
+    date = _plain(row.get("published") or row.get("date") or "", 40)
+    return SearchItem(title=title, name=name, domain=domain, url=url, snippet=snippet, date=date)
 
 
 def _has_items(results: Any) -> bool:
@@ -1065,6 +1071,7 @@ def check(
         issues.append(Issue(TOO_MANY_FINDINGS, str(len(cited_hosts))))
 
     has_source = bool(cited_hosts) or any(_name_in_items(n, items) for n in cited_names)
+    has_source = has_source or any(1 <= int(n) <= len(items) for n in _NUMBER_RE.findall(text))
     if text.strip() and not has_source and not is_honest(text, language):
         issues.append(Issue(MISSING_SOURCE, "no source named"))
 
@@ -1125,7 +1132,7 @@ def apply(
 
 
 def format_item(item: SearchItem) -> str:
-    """One hit as plain lines. Links are a visible address, not markup."""
+    """One hit as plain lines. No address: the program adds it (gloxi.sources)."""
     lines = []
     if item.title:
         lines.append(item.title)
@@ -1135,21 +1142,18 @@ def format_item(item: SearchItem) -> str:
             lines.append(f"Source: {source} ({item.domain})")
         else:
             lines.append(f"Source: {item.domain}")
-    if item.url:
-        lines.append(f"Link: {item.url}")
+    lines.append(f"Date: {item.date or 'unknown'}")
     if item.snippet:
         lines.append(f"Snippet: {item.snippet}")
     return "\n".join(lines) if lines else item.domain
 
 
-def format_items(items: Sequence[SearchItem]) -> str:
+def format_items(items: Sequence[SearchItem], start: int = 1) -> str:
     """The hits as a numbered plain-text list, or an honest empty note."""
     rows = [format_item(item) for item in items]
     if not rows:
         return NO_DATA
-    if len(rows) == 1:
-        return rows[0]
-    return "\n\n".join(f"{i}. {row}" for i, row in enumerate(rows, start=1))
+    return "\n\n".join(f"[{i}] {row}" for i, row in enumerate(rows, start=start))
 
 
 def for_model(
@@ -1158,6 +1162,7 @@ def for_model(
     lang: str = "en",
     source: str = FUNCTION_NAME,
     warnings: Sequence[str] = (),
+    start: int = 1,
 ) -> str:
     """The function result for the model's history: header, frame, rules."""
     available = _available_flag(results)
@@ -1196,9 +1201,10 @@ def for_model(
     return (
         json.dumps(header, ensure_ascii=False)
         + "\n"
-        + wrap_data(format_items(items), source=source or FUNCTION_NAME)
+        + wrap_data(format_items(items, start), source=source or FUNCTION_NAME)
         + "\n"
         + rules(language)
+        + f" {CITE_NOTE}"
     )
 
 
@@ -1208,6 +1214,7 @@ def for_model_from_result(
     lang: str = "en",
     source: str = FUNCTION_NAME,
     warnings: Sequence[str] = (),
+    start: int = 1,
 ) -> str:
     """Frame a ``web_search`` result dict, or an honest 'no data' record."""
     if not isinstance(result, dict):
@@ -1217,7 +1224,7 @@ def for_model_from_result(
             source=source,
             warnings=warnings,
         )
-    return for_model(result, lang=lang, source=source, warnings=warnings)
+    return for_model(result, lang=lang, source=source, warnings=warnings, start=start)
 
 
 # A real frame has attributes (source, nonce). The status note mentions the

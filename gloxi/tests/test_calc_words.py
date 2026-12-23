@@ -325,7 +325,7 @@ def test_every_number_word_names_one_number():
     assert len(WORD_NUMBERS) > 200
 
 
-@pytest.mark.parametrize("name", ["calc", "calc-fn", "calc-pct", "calc-words"])
+@pytest.mark.parametrize("name", ["calc", "calc-fn", "calc-pct", "calc-words", "calc-story"])
 def test_every_rule_answer_on_the_bench_sets_is_the_right_number(name):
     from gloxi.bench import load_tasks, run_checks
 
@@ -381,3 +381,45 @@ def test_every_bench_prompt_with_words_is_read():
 
     unread = [t.id for t in load_tasks("calc-words") if expression(t.prompt) is None]
     assert unread == []
+
+
+@pytest.mark.parametrize("kind", ["down", "up", "save", "tip"])
+@pytest.mark.parametrize("lang", ["uk", "en", "es", "pl", "de", "fr", "it", "ro", "cs", "lt"])
+def test_price_stories_in_ten_languages_read_the_price_and_the_percent(lang, kind):
+    from gloxi.bench import load_tasks
+
+    task = next(t for t in load_tasks("calc-story") if t.id == f"calcstory-{lang}-{kind}")
+    expected = {
+        "down": "1200 * (1 - 23%)",
+        "up": "80 * (1 + 15%)",
+        "save": "23% of 1200",
+        "tip": "64 * (1 + 15%)",
+    }[kind]
+    assert expression(task.prompt) == expected
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        # asks for the old price: the answer is not price * (1 - rate)
+        "The price is 924 after a 23% markdown. What was the price before?",
+        "Ціна стала 92 після подорожчання на 15%. Яка була ціна раніше?",
+        # a share question, not a new price
+        "A jacket cost 1200 and was reduced by 23%. What percent is that?",
+        # no question about the result
+        "A jacket cost 1200 and was marked down by 23%. Nice, isn't it?",
+        # a rise and a cut in one story
+        "A jacket cost 1200, rose by 10% and was marked down by 23%. How much is it now?",
+        # two plain numbers
+        "A jacket cost 1200, a shirt 80 and both were reduced. How much is it now?",
+        # no price change at all
+        "I walked 1200 metres in 23%. How much is it now?",
+    ],
+)
+def test_price_stories_that_ask_for_something_else_go_to_the_model(text):
+    assert expression(text) is None
+
+
+def test_discount_with_a_question_about_the_saving_is_the_amount_off_not_the_new_price():
+    assert expression("Discount 23% on 1200. How much do I save?") == "23% of 1200"
+    assert expression("Discount 23% on 1200. How much do I pay?") == "1200 * (1 - 23%)"

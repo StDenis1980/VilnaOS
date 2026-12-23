@@ -749,6 +749,14 @@ pub enum FeedbackKind {
     Bug,
     Idea,
     Other,
+    /// A Gloxi answer a tester marked as bad, as an anonymised bench case
+    /// (`/badanswer`). Never carries a reply address and is never published.
+    #[serde(rename = "bad-answer")]
+    BadAnswer,
+    /// What a test build of Gloxi did, one line per message, without any text of
+    /// the talk; sent only after the tester said yes. Never carries a reply
+    /// address and is never published.
+    Usage,
 }
 
 /// Where the feedback was written (ADR 0018 section 5).
@@ -841,7 +849,14 @@ impl Feedback {
             "bug" => FeedbackKind::Bug,
             "idea" => FeedbackKind::Idea,
             "other" | "" => FeedbackKind::Other,
-            _ => return Err(invalid("kind", "must be bug, idea or other")),
+            "bad-answer" => FeedbackKind::BadAnswer,
+            "usage" => FeedbackKind::Usage,
+            _ => {
+                return Err(invalid(
+                    "kind",
+                    "must be bug, idea, other, bad-answer or usage",
+                ));
+            }
         };
         let channel = match w.channel.as_str() {
             "gloxi" => Channel::Gloxi,
@@ -858,7 +873,12 @@ impl Feedback {
         if w.text.chars().count() > MAX_TEXT_CHARS {
             return Err(invalid("text", "is longer than 8000 characters"));
         }
+        // A bad answer is a test case, not a conversation: no reply address is
+        // kept and nothing of it is ever put in a public issue.
+        // The usage lines of a test build are the same.
+        let nameless = matches!(kind, FeedbackKind::BadAnswer | FeedbackKind::Usage);
         let contact = match w.contact.as_deref().map(str::trim) {
+            _ if nameless => None,
             None | Some("") => None,
             Some(c) if c.len() <= 254 && matches(&EMAIL, c) => Some(c.to_owned()),
             Some(_) => {
@@ -898,7 +918,7 @@ impl Feedback {
             locale: shaped(w.locale, &LOCALE),
             program: checked(w.program, &PROGRAM),
             version: checked(w.version, &VERSION),
-            may_publish: w.may_publish,
+            may_publish: w.may_publish && !nameless,
             contact,
         })
     }

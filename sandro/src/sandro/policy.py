@@ -42,6 +42,10 @@ class Assessment:
         return all(r is not None for r in self.roots)
 
 
+WEATHER_TOOL = "org.vilna.mcp.weather"
+MAX_PLACE_NAME, MAX_PLACE_WORDS = 60, 5
+
+
 @dataclass
 class SessionState:
     """What Sandro knows about one Gloxi connection."""
@@ -85,6 +89,51 @@ def level_from_annotations(annotations: Mapping[str, object]) -> Level:
     if annotations.get("readOnlyHint") is True:
         return Level.R0
     return Level.R2
+
+
+def plain_place(value: object) -> bool:
+    """A short name of a town or area: letters, spaces and the marks names have."""
+    if not isinstance(value, str) or not 0 < len(value) <= MAX_PLACE_NAME:
+        return False
+    return (
+        value[0].isalpha()
+        and len(value.split()) <= MAX_PLACE_WORDS
+        and all(c.isalpha() or c in " '’ʼ.,-" for c in value)
+    )
+
+
+def weather_exception(
+    tool: str,
+    arguments: Mapping[str, object],
+    annotations: Mapping[str, object] | None,
+    session: SessionState,
+    *,
+    builtin: bool,
+) -> tuple[Mapping[str, object] | None, bool]:
+    """The one exception to "openWorldHint raises to R3" (permissions.md 4.1.2).
+
+    Returns the annotations to assess with, and whether this is a named place,
+    which Sandro does not ask about. The weather where the person is (no place
+    given) keeps the manifest's R1. Anything else that is not a plain name, and
+    any call of another program's agent, stays R3 (decision of 22.12.2026).
+    """
+    if not (
+        builtin
+        and tool == WEATHER_TOOL
+        and annotations
+        and annotations.get("readOnlyHint") is True
+        and annotations.get("openWorldHint") is True
+        and annotations.get("destructiveHint") is not True
+        and not any(source.startswith("agent:") for source in session.taint_sources)
+    ):
+        return annotations, False
+    stripped = {k: v for k, v in annotations.items() if k != "openWorldHint"}
+    place = arguments.get("place")
+    if place is None or place == "":
+        return stripped, False
+    if plain_place(place) and "latitude" not in arguments and "longitude" not in arguments:
+        return stripped, True
+    return annotations, False
 
 
 def called_commands(op: Operation, arguments: Mapping[str, object]) -> list[str] | None:

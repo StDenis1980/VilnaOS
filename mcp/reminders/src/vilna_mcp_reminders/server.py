@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from collections.abc import Callable
 from datetime import datetime, timedelta
@@ -24,6 +25,9 @@ from vilna_mcp_reminders.store import MAX_TEXT, REPEATS, ReminderError, Store, d
 
 PROTOCOL_VERSIONS = ("2025-06-18", "2025-03-26", "2024-11-05")
 MAX_MINUTES = 366 * 24 * 60
+
+# fromisoformat() lets through a NUL and offset minutes of 60 and more.
+_BAD_AT = re.compile(r"\x00|T.*[+-]\d\d:?[6-9]\d")
 
 _READ = {"readOnlyHint": True, "openWorldHint": False}
 _CHANGE = {"readOnlyHint": False, "destructiveHint": False, "openWorldHint": False}
@@ -140,6 +144,8 @@ class Reminders:
             due = now + timedelta(minutes=in_minutes)
         else:
             try:
+                if _BAD_AT.search(at):
+                    raise ValueError
                 due = datetime.fromisoformat(at)
             except ValueError:
                 raise ReminderError("at must look like 2026-12-09T18:00") from None
@@ -192,7 +198,9 @@ class Server:
         method, id_ = msg.get("method"), msg.get("id")
         if "id" not in msg:
             return None
-        params = msg.get("params") or {}
+        params = msg.get("params")
+        if params is None:
+            params = {}
         if not isinstance(params, dict):
             return _error(id_, -32602, "params must be an object")
         if method == "initialize":

@@ -344,6 +344,11 @@ msgid "I could not save the file, so nothing was kept."
 msgstr "Ezin izan dut fitxategia gorde, beraz ez da ezer mantendu."
 
 #: src/gloxi/bad_answer.py
+#, python-brace-format
+msgid "I could not send it: {why}. Nothing was sent. You can try again or save it."
+msgstr "Ezin izan dut bidali: {why}. Ez da ezer bidali. Berriro saia zaitezke edo gorde dezakezu."
+
+#: src/gloxi/bad_answer.py
 msgid "It answered in the wrong language"
 msgstr "Hizkuntza okerrean erantzun du"
 
@@ -363,9 +368,17 @@ msgstr "Utzi"
 msgid "Nothing has been sent and nothing is saved yet. If you save it, it stays in a file on this computer that you can read and delete; you decide whether to hand it to us. Please check that no personal data is left in it."
 msgstr "Ez da ezer bidali eta oraindik ez da ezer gorde. Gordetzen baduzu, ordenagailu honetako fitxategi batean geratuko da, irakurri eta ezaba dezakezuna; zuk erabakitzen duzu guri ematen diguzun. Egiaztatu ez dela datu pertsonalik geratu."
 
+#: src/gloxi/bad_answer.py
+msgid "Nothing has been sent and nothing is saved yet. If you send it, it goes without your name or any way to reach you, and you can ask to have it deleted later. If you only save it, it stays in a file on this computer that you can read and delete. Please check that no personal data is left in it."
+msgstr "Oraindik ez da ezer bidali edo gorde. Bidaltzen baduzu, zure izenik gabe eta zurekin harremanetan jartzeko modurik gabe joango da, eta geroago ezabatzeko eska dezakezu. Gordetzen baduzu soilik, ordenagailu honetako fitxategi batean geratuko da, irakurri eta ezabatu dezakezuna. Egiaztatu ez dela datu pertsonalik geratu."
+
 #: src/gloxi/bad_answer.py src/gloxi/feedback.py
 msgid "Please answer 1 or 2."
 msgstr "Erantzun 1 edo 2."
+
+#: src/gloxi/bad_answer.py src/gloxi/feedback.py
+msgid "Please answer 1, 2 or 3."
+msgstr "Erantzun 1, 2 edo 3."
 
 #: src/gloxi/bad_answer.py
 #, python-brace-format
@@ -380,6 +393,14 @@ msgstr "Gorde ordenagailu honetan"
 #, python-brace-format
 msgid "Saved on this computer only: {path}. Nothing was sent. Thank you! If you want to share it, attach the file to an e-mail to {address}. It is your choice."
 msgstr "Ordenagailu honetan bakarrik gorde da: {path}. Ez da ezer bidali. Eskerrik asko! Partekatu nahi baduzu, erantsi fitxategia {address} helbidera bidalitako posta elektroniko batean. Zure erabakia da."
+
+#: src/gloxi/bad_answer.py
+msgid "Send it to the Vilna team"
+msgstr "Bidali Vilna taldeari"
+
+#: src/gloxi/bad_answer.py
+msgid "Sent to the Vilna team, exactly as shown above, without your name or contact. Thank you!"
+msgstr "Vilna taldeari bidali zaio goian erakutsi bezala, zure izenik edo kontakturik gabe. Mila esker!"
 
 #: src/gloxi/bad_answer.py
 msgid "Something else"
@@ -398,6 +419,10 @@ msgid "There is no answer of mine to report yet."
 msgstr "Oraindik ez dago jakinarazteko moduko erantzunik nigandik."
 
 #: src/gloxi/bad_answer.py
+msgid "This exact text goes to the Vilna team if you send it:"
+msgstr "Testu hau bera joango da Vilna taldeari, bidaltzen baduzu:"
+
+#: src/gloxi/bad_answer.py
 msgid "What was wrong:"
 msgstr "Zer zegoen gaizki:"
 
@@ -408,6 +433,26 @@ msgstr "Zure oharra:"
 #: src/gloxi/bad_answer.py
 msgid "Your question:"
 msgstr "Zure galdera:"
+
+#: src/gloxi/bad_answer.py
+msgid "the service that sends reports does not answer"
+msgstr "txostenak bidaltzen dituen zerbitzuak ez du erantzuten"
+
+#: src/gloxi/chat.py
+msgid "Calculating…"
+msgstr "Kalkulatzen…"
+
+#: src/gloxi/chat.py
+msgid "Counting the dates…"
+msgstr "Datak kalkulatzen…"
+
+#: src/gloxi/chat.py
+msgid "Looking at your files…"
+msgstr "Zure fitxategiak begiratzen…"
+
+#: src/gloxi/chat.py
+msgid "Working on it…"
+msgstr "Horretan ari naiz…"
 
 #: src/gloxi/check.py
 msgid "Could not read the memory size; the local model may still work."
@@ -688,7 +733,7 @@ msgstr "ezin da {name} tokiko ereduaren gakoa irakurri: ez da fitxategi bat"
 msgid "cannot read the local model key {name}: {reason}"
 msgstr "ezin da {name} tokiko ereduaren gakoa irakurri: {reason}"
 
-#: src/gloxi/config.py
+#: src/gloxi/config.py src/gloxi/config_edit.py
 #, python-brace-format
 msgid "cannot read {path}: {reason}"
 msgstr "ezin da {path} irakurri: {reason}"
@@ -771,6 +816,16 @@ msgstr "{name} helbidea: {problem}"
 #, python-brace-format
 msgid "{path}: [{name}] must be a table"
 msgstr "{path}: [{name}] taula bat izan behar da"
+
+#: src/gloxi/config_edit.py
+#, python-brace-format
+msgid "cannot change {path}: {reason}"
+msgstr "ezin da aldatu {path}: {reason}"
+
+#: src/gloxi/config_edit.py
+#, python-brace-format
+msgid "cannot write {path}: {reason}"
+msgstr "ezin da idatzi {path}: {reason}"
 
 #: src/gloxi/dropping.py
 #, python-brace-format
@@ -857,10 +912,6 @@ msgstr "Ireki inprimakia"
 #, python-brace-format
 msgid "Opening the form in your browser. Thank you! If it does not open: {url}"
 msgstr "Inprimakia zure nabigatzailean irekitzen. Eskerrik asko! Irekitzen ez bada: {url}"
-
-#: src/gloxi/feedback.py
-msgid "Please answer 1, 2 or 3."
-msgstr "Erantzun 1, 2 edo 3."
 
 #: src/gloxi/feedback.py
 msgid "Please write a few words, or /cancel to stop."
@@ -1072,6 +1123,10 @@ msgstr "Gloxi, erantzun txarra"
 msgid "Gloxi, feedback"
 msgstr "Gloxi, iritzia"
 
+#: src/gloxi/gui/controller.py
+msgid "Gloxi, test build"
+msgstr "Gloxi, proba-bertsioa"
+
 #: src/gloxi/gui/controller.py src/gloxi/gui/remote.py
 msgid "Local"
 msgstr "Tokikoa"
@@ -1091,6 +1146,10 @@ msgstr "Mezu laburrak ordenagailu honetan geratzen dira, luzeak hodeira doaz"
 #: src/gloxi/gui/controller.py src/gloxi/gui/window.py
 msgid "The cloud is turned off in the settings."
 msgstr "Hodeia desaktibatuta dago ezarpenetan."
+
+#: src/gloxi/gui/controller.py src/gloxi/voice/cli.py src/gloxi/voice/session.py
+msgid "The download was cancelled."
+msgstr "Deskarga bertan behera utzi da."
 
 #: src/gloxi/gui/controller.py
 msgid "The local model is not running. Start llama-server and try again."
@@ -1131,6 +1190,14 @@ msgstr "Ahaztu hau"
 #: src/gloxi/gui/memory_dialog.py
 msgid "Gloxi remembers nothing about you yet."
 msgstr "Gloxik oraindik ez du zuri buruz ezer gogoratzen."
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "It takes effect the next time Gloxi starts."
+msgstr "Gloxi hurrengoan abiaraztean izango du eragina."
+
+#: src/gloxi/gui/memory_dialog.py
+msgid "Let Gloxi remember what I ask it to"
+msgstr "Gloxik gogoratu dezala eskatzen diodana"
 
 #: src/gloxi/gui/memory_dialog.py
 msgid "Only what you asked Gloxi to remember. It is sealed on this computer, and you can forget any of it."
@@ -1654,6 +1721,54 @@ msgstr "Programa hau Gloxiren ezarpenetan aktibatu duzu"
 msgid "Note: the cloud model changed some masked values, so they could not be put back. Check the answer before you use it."
 msgstr "Kontuz: hodeiko ereduak maskaratutako balio batzuk aldatu ditu, beraz ezin izan dira berrezarri. Berrikusi erantzuna erabili aurretik."
 
+#: src/gloxi/sources.py
+msgid "I am not allowed to use the internet for this, so I did not search."
+msgstr "Ez dut baimenik horretarako internet erabiltzeko, beraz ez dut bilatu."
+
+#: src/gloxi/sources.py
+msgid "I could not search: the source did not answer."
+msgstr "Ezin izan dut bilatu: iturriak ez du erantzun."
+
+#: src/gloxi/sources.py
+msgid "I searched and found nothing about this."
+msgstr "Bilatu dut eta ez dut ezer aurkitu honi buruz."
+
+#: src/gloxi/sources.py
+msgid "Sources:"
+msgstr "Iturriak:"
+
+#: src/gloxi/sources.py
+msgid "There is no network connection, so I could not search."
+msgstr "Ez dago sareko konexiorik, beraz ezin izan dut bilatu."
+
+#: src/gloxi/sources.py
+msgid "date unknown"
+msgstr "data ezezaguna"
+
+#: src/gloxi/starters.py
+msgid "Explain this bill"
+msgstr "Azaldu faktura hau"
+
+#: src/gloxi/starters.py
+msgid "Explain this bill in simple words: what it is for, how much to pay and by when. Here is its text:"
+msgstr "Azaldu faktura hau hitz errazetan: zergatik den, zenbat ordaindu behar den eta noiz arte. Hona hemen testua:"
+
+#: src/gloxi/starters.py
+msgid "Fix my letter"
+msgstr "Zuzendu nire gutuna"
+
+#: src/gloxi/starters.py
+msgid "Fix the mistakes in my letter. Here is its text:"
+msgstr "Zuzendu nire gutuneko akatsak. Hona hemen testua:"
+
+#: src/gloxi/starters.py
+msgid "Translate a document"
+msgstr "Itzuli dokumentu bat"
+
+#: src/gloxi/starters.py
+msgid "Translate this document into English. Here is its text:"
+msgstr "Itzuli dokumentu hau euskarara. Hona hemen testua:"
+
 #: src/gloxi/tidy_flow.py
 #, python-brace-format
 msgid "Done: {n} files are in folders by kind. Nothing was deleted or overwritten, and you can undo this from the list of actions."
@@ -1809,6 +1924,38 @@ msgstr "{what} (eginda; kontuz, edukia: {warnings})"
 msgid "{what} (error: {message})"
 msgstr "{what} (errorea: {message})"
 
+#: src/gloxi/usage_share.py
+msgid "All right. Nothing is sent. /stats changes this."
+msgstr "Ados. Ez da ezer bidaltzen. /stats aginduarekin alda dezakezu."
+
+#: src/gloxi/usage_share.py
+msgid "I could not save your answer, so nothing is sent."
+msgstr "Ezin izan dut zure erantzuna gorde, beraz ez da ezer bidaltzen."
+
+#: src/gloxi/usage_share.py
+msgid "No, keep it on this computer"
+msgstr "Ez, utzi ordenagailu honetan"
+
+#: src/gloxi/usage_share.py
+msgid "Please answer with 1 or 2."
+msgstr "Erantzun 1 edo 2."
+
+#: src/gloxi/usage_share.py
+msgid "Thank you. I will send it once a day. /stats turns it off."
+msgstr "Eskerrik asko. Egunean behin bidaliko dut. /stats aginduak desaktibatzen du."
+
+#: src/gloxi/usage_share.py
+msgid "The latest lines look like this:"
+msgstr "Azken lerroak honelakoak dira:"
+
+#: src/gloxi/usage_share.py
+msgid "This is a test build of Gloxi. To find what is slow or broken, it can send the Vilna team once a day one line for each message: the time, the language, how many seconds the answer took, which functions ran and any error. Never what you wrote or what I answered, and no name. You can change this with /stats."
+msgstr "Hau Gloxiren proba-bertsio bat da. Zer dabilen motel edo hondatzen den aurkitzeko, egunean behin mezu bakoitzeko lerro bat bidal diezaioke Vilna taldeari: ordua, hizkuntza, erantzunak zenbat segundo behar izan dituen, zer funtzio exekutatu diren eta errorerik izan den. Inoiz ez zuk idatzitakoa edo nik erantzundakoa, eta izenik gabe. /stats aginduarekin alda dezakezu."
+
+#: src/gloxi/usage_share.py
+msgid "Yes, send once a day"
+msgstr "Bai, bidali egunean behin"
+
 #: src/gloxi/voice/cli.py
 msgid "Listening… speak now."
 msgstr "Entzuten… hitz egin orain."
@@ -1816,10 +1963,6 @@ msgstr "Entzuten… hitz egin orain."
 #: src/gloxi/voice/cli.py src/gloxi/voice/session.py
 msgid "Not downloaded. Gloxi will ask when you use voice again."
 msgstr "Ez da deskargatu. Gloxik galdetuko dizu ahotsa berriro erabiltzen duzunean."
-
-#: src/gloxi/voice/cli.py src/gloxi/voice/session.py
-msgid "The download was cancelled."
-msgstr "Deskarga bertan behera utzi da."
 
 #: src/gloxi/voice/cli.py src/gloxi/voice/session.py
 #, python-brace-format

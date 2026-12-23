@@ -79,6 +79,7 @@ KNOWN_SETS = (
     "calc-fn",
     "calc-pct",
     "calc-words",
+    "calc-story",
     "calc-date",
 )
 TOML_SETS = frozenset(
@@ -91,6 +92,7 @@ TOML_SETS = frozenset(
         "calc-fn",
         "calc-pct",
         "calc-words",
+        "calc-story",
         "calc-date",
     }
 )

@@ -16,7 +16,8 @@ Search order, until one attempt returns a result:
 
 When several different places match (Valencia in Spain and in Venezuela), up
 to three variants are returned with country and region, and the person is
-asked to choose. The code does not pick one.
+asked to choose. The forecast client takes one unasked only when it is far
+larger than the others, or the only one in the home country (``obvious_place``).
 
 «My place» is read from the Shell extension setting ``weather-location``,
 never from the network. When that setting is empty, the capital of the home
@@ -45,6 +46,7 @@ import urllib.request
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from gettext import gettext as _
+from pathlib import Path
 from typing import Any, Protocol
 from urllib.parse import parse_qsl, urlencode, urlsplit
 
@@ -58,6 +60,8 @@ MAX_RESULTS = 8
 MAX_VARIANTS = 3
 # Two results this close are the same place (one city, several records).
 SAME_PLACE_KM = 50.0
+# How many times larger than the next candidate a city must be to be taken unasked.
+DOMINANT = 10
 MAX_NAME = 80
 MAX_DETAIL = 80
 # Coordinates sent or stored for a chosen place keep one decimal, as the
@@ -955,6 +959,25 @@ def home_country(
     return None
 
 
+def system_location(
+    env: Mapping[str, str] | None = None,
+    *,
+    localtime: Path = Path("/etc/localtime"),
+    zone_tab: Path = Path("/usr/share/zoneinfo/zone.tab"),
+) -> dict[str, str | None]:
+    """The computer's time zone and locale, as ``Geocoder`` takes them. Read locally."""
+    values = os.environ if env is None else env
+    zone = table = None
+    try:
+        target = str(localtime.readlink())
+        zone = target.partition("zoneinfo/")[2] or None
+        table = zone_tab.read_text(encoding="utf-8")[:MAX_BYTES]
+    except (OSError, UnicodeError):
+        pass
+    region = values.get("LC_ALL") or values.get("LC_TIME") or values.get("LANG")
+    return {"zone": zone, "zone_tab": table, "region": region}
+
+
 def chosen_place(stored: tuple[str, float, float] | None) -> Place | None:
     """A place the person picked in the extension, or ``None`` for the default."""
     if stored is None or len(stored) != 3:
@@ -1197,6 +1220,24 @@ def _place_from(row: object) -> Place | None:
     )
 
 
+def obvious_place(places: Sequence[Place], home: str | None) -> Place | None:
+    """The place meant by a name several places have, or ``None`` when it is open.
+
+    A city at least ``DOMINANT`` times as large as the next one is meant wherever the
+    person lives (Sagunto in Spain, not the village in the Philippines). Without one, the
+    only candidate in the home country is (Valencia for a person in Spain).
+    """
+    ordered = sorted(places, key=lambda p: -p.population)
+    if not ordered:
+        return None
+    top = ordered[0]
+    next_size = ordered[1].population if len(ordered) > 1 else 0
+    if next_size > 0 and top.population >= DOMINANT * next_size:
+        return top
+    at_home = [p for p in ordered if home and p.country_code == home]
+    return at_home[0] if len(at_home) == 1 else None
+
+
 def cluster_places(places: Sequence[Place]) -> list[Place]:
     """One representative per distinct city, highest population first."""
     unique: list[Place] = []
@@ -1372,13 +1413,32 @@ class Geocoder:
     def resolve(self, place: str) -> tuple[float, float] | None:
         """``PlaceResolver`` for the forecast client: one place, or ``None``.
 
-        Ambiguous names return ``None`` — the caller must not guess. Use
+        Of several places with the name, one is taken only when it clearly is the one
+        meant (``obvious_place``); otherwise ``None`` — the caller must not guess. Use
         ``lookup`` when the variants should be shown to the person.
         """
+        if is_my_place(place, self.lang):
+            # Only a call without a place means "where I am": Sandro asks about that one
+            # and not about a named place (permissions.md 4.1.2).
+            return None
         result = self.lookup(place)
+        if not (result.available or result.reason == "ambiguous") or not result.places:
+            return None
+        found = result.places[0] if len(result.places) == 1 else self._obvious(result.places)
+        return (found.latitude, found.longitude) if found is not None else None
+
+    def _obvious(self, places: Sequence[Place]) -> Place | None:
+        code = home_country(
+            zone=self.zone, zone_tab=self.zone_tab, region=self.region, lang=self.lang
+        )
+        return obvious_place(places, code)
+
+    def resolve_mine(self) -> tuple[float, float, str] | None:
+        """Where the person is: the stored place, else the capital of their time zone."""
+        result = self._from_settings()
         if result.available and len(result.places) == 1:
             found = result.places[0]
-            return found.latitude, found.longitude
+            return found.latitude, found.longitude, found.name
         return None
 
     def lookup(
@@ -1404,7 +1464,12 @@ class Geocoder:
         hint = country_code(country) if country else None
         hint = hint or query_country
         search_name = name if hint and name else query
-        return self._search(search_name, language=language or self.lang, country=hint)
+        wanted = language or self.lang
+        # Open-Meteo matches a name in the asked language only: "Мадрид" and "Валенсія"
+        # are not found in "en" (KLX, 22.12.2026).
+        if not wanted and re.search("[а-яіїєґ]", search_name, re.IGNORECASE):
+            wanted = "uk"
+        return self._search(search_name, language=wanted, country=hint)
 
     def _from_settings(self) -> GeocodeResult:
         stored = None

@@ -93,6 +93,12 @@ animation-time=0.28
 install-bundles-system-wide=false
 enable-repos-dialog=false
 
+# Alt+Shift switches the keyboard layout, as on Windows; Super+Space, GNOME's
+# own, works too (issue #776). Also on the login screen. The system's
+# keyboard options (localed), when someone set them, replace this.
+[org.gnome.desktop.input-sources]
+xkb-options=['grp:alt_shift_toggle']
+
 [org.gnome.desktop.peripherals.touchpad]
 tap-to-click=true
 

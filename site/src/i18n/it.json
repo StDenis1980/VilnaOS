@@ -69,7 +69,7 @@
   "privacy_gloxi_1": "Per impostazione predefinita Gloxi usa un modello sul tuo computer, e le tue conversazioni non ne escono.",
   "privacy_gloxi_2": "Il modello viene scaricato solo dopo il tuo consenso; viene inviata solo la richiesta del file.",
   "privacy_gloxi_3": "Il cloud lo attivi tu, con la tua chiave per il servizio che scegli. I dati personali vengono mascherati sul dispositivo prima dell'invio. Cosa fa quel servizio con il testo mascherato dipende dalla sua politica.",
-  "privacy_gloxi_4": "Gloxi non invia statistiche d'uso. Opinioni e segnalazioni di arresti anomali lasciano il tuo computer solo con il tuo consenso, come descritto sopra.",
+  "privacy_gloxi_4": "Gloxi non invia statistiche d'uso, tranne le versioni di prova (prima della 1.0) se dici di sì: tempi, funzioni ed errori, mai le conversazioni (/stats). Anche commenti e segnalazioni di arresto partono solo con il tuo consenso.",
   "privacy_contact_h": "Contatti",
   "privacy_contact_p": "Domande sulla privacy: {{contact}}. Vulnerabilità: in privato, vedi <a href=\"{{security_url}}\">Sicurezza</a>.",
   "nf_title": "Pagina non trovata",

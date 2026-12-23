@@ -40,6 +40,7 @@ from typing import Any
 
 from gloxi import mail_flow
 from gloxi.llm import Message, ModelError, ModelUnavailable
+from gloxi.request_guard import request_part
 from gloxi.tools import (
     FILES_TOOL,
     SYSTEM_TOOL,
@@ -989,10 +990,13 @@ def _intent_install(text: str) -> bool:
 
 def which(tools: FileTools, text: str) -> Recipe | None:
     """The recipe this message starts, or None. Needed functions must be listed."""
+    asked = request_part(text)
+    if not asked:
+        return None
     for intent, recipe, needed_extra in (
-        (_intent_rollback(text), ROLLBACK, ()),
-        (_intent_copy(text), COPY, ()),
-        (_intent_install(text), INSTALL, ()),
+        (_intent_rollback(asked), ROLLBACK, ()),
+        (_intent_copy(asked), COPY, ()),
+        (_intent_install(asked), INSTALL, ()),
     ):
         if not intent:
             continue
@@ -1409,7 +1413,7 @@ class RecipeEngine:
         say, self.why = SAY[lang], WHY.get(lang, WHY["en"])
         self.stopped = None
         intent = (
-            _intent_rollback(text)
+            _intent_rollback(request_part(text))
             if recipe is ROLLBACK
             else ("copy" if recipe is COPY else "install")
         )

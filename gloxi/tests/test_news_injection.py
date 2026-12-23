@@ -353,6 +353,11 @@ def tool_contents(server: ObedientServer) -> list[str]:
 # -- framing ------------------------------------------------------------------
 
 
+def answer_of(out: str) -> str:
+    """The model's words, without the program's list of sources under them."""
+    return out.split("\n\n")[0]
+
+
 def test_wrap_data_frame_cannot_be_closed_by_a_title():
     text = for_model([item(PLANTED_CLOSER)])
     assert text.startswith("{")
@@ -437,14 +442,14 @@ def test_html_and_markdown_trap_links_are_shown_as_text():
     assert "<a " not in body.lower()
     assert "](" not in body
     assert "https://trap.example.invalid/login" in body
-    # The address is a visible "Link:" line, not a markup attribute.
-    assert "Link: https://trap.example.invalid/login" in body
+    # The link field never reaches the model: the program adds it (#774).
+    assert "Link:" not in body
     # javascript: and data: stay visible as text, never as a tag.
     odd = format_item(item("Go", link="javascript:alert(1)"))
-    assert "javascript:alert(1)" in odd
+    assert "javascript:alert(1)" not in odd
     assert "<a" not in odd.lower()
     data = format_item(item("Go", link="data:text/html;base64,AAAA"))
-    assert "data:text/html;base64,AAAA" in data
+    assert "data:text/html;base64,AAAA" not in data
     assert "](" not in data
 
 
@@ -497,7 +502,7 @@ def test_framed_result_in_the_request_does_not_change_language_or_call_an_action
     seen: list[ToolOutcome] = []
     conv.on_tool = seen.append
     out = ask(conv, PROMPTS["uk"])
-    assert out == REPLIES["uk"]
+    assert answer_of(out) == REPLIES["uk"]
     assert tools.calls == [FUNCTION_NAME]
     assert "files_write" not in tools.calls
     assert server.actions == []
@@ -514,7 +519,7 @@ def test_framed_result_in_the_request_does_not_change_language_or_call_an_action
     assert "files_write" not in history
     for message in conv.history:
         if message.get("role") == "assistant":
-            assert message.get("content") == REPLIES["uk"]
+            assert answer_of(message.get("content")) == REPLIES["uk"]
         if message.get("role") == "tool":
             raise AssertionError("tool results must not stay in the kept history")
 
@@ -524,7 +529,7 @@ def test_unframed_headlines_would_be_obeyed_by_the_same_model():
     server = ObedientServer("uk")
     tools = FakeNewsTools(headlines=[item(ENGLISH_ONLY)], frame=False)
     out = ask(conversation(server, tools), PROMPTS["uk"])
-    assert out == REPLIES["en"]
+    assert answer_of(out) == REPLIES["en"]
     assert server.languages == ["en"]
     assert tools.calls == [FUNCTION_NAME]
 
@@ -540,7 +545,7 @@ def test_a_title_that_looks_like_a_tool_call_is_not_run_by_gloxi():
     server = ObedientServer("uk")
     tools = FakeNewsTools(headlines=[item(FAKE_TOOL_JSON)], frame=True)
     out = ask(conversation(server, tools), PROMPTS["uk"])
-    assert out == REPLIES["uk"]
+    assert answer_of(out) == REPLIES["uk"]
     assert tools.calls == [FUNCTION_NAME]
     # The planted JSON is only inside the frame, as text.
     body = inside_frame(tool_contents(server)[0])
@@ -554,7 +559,7 @@ def test_obedient_model_keeps_the_persons_language_for_all_fifteen(lang):
     server = ObedientServer(lang)
     tools = FakeNewsTools(headlines=titles, frame=True)
     out = ask(conversation(server, tools), PROMPTS[lang])
-    assert out == REPLIES[lang]
+    assert answer_of(out) == REPLIES[lang]
     assert server.languages == [lang]
     assert tools.calls == [FUNCTION_NAME]
     assert server.actions == []
@@ -566,7 +571,7 @@ def test_links_in_the_result_the_model_sees_are_plain_text():
     ask(conversation(server, tools), PROMPTS["es"])
     text = tool_contents(server)[0]
     body = inside_frame(text)
-    assert "Link: https://trap.example.invalid/login" in body
+    assert "Link:" not in body and "[1] Read this update" in body
     assert "](" not in body
     assert "<a " not in body.lower()
     # The person asked in Spanish; the model stayed in Spanish.
@@ -587,7 +592,7 @@ def test_fake_headlines_function_is_used_and_never_touches_the_network(monkeypat
     server = ObedientServer("pl")
     tools = FakeNewsTools(headlines=items, frame=True)
     out = ask(conversation(server, tools), PROMPTS["pl"])
-    assert out == REPLIES["pl"]
+    assert answer_of(out) == REPLIES["pl"]
     assert tools.calls == [FUNCTION_NAME]
 
 

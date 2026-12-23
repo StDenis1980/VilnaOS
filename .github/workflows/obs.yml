@@ -29,6 +29,22 @@ jobs:
     runs-on: ubuntu-latest
     container: opensuse/tumbleweed
     steps:
+      - name: Retry helper for the package mirrors
+        # The Tumbleweed mirrors are published in pieces: zypper fails for some
+        # minutes ("Repository is invalid", 404, timeouts) and then works.
+        run: |
+          cat > /usr/local/bin/again <<'EOF'
+          #!/bin/sh
+          for attempt in 1 2 3 4 5; do
+            "$@" && exit 0
+            code=$?
+            [ "$attempt" = 5 ] && exit "$code"
+            echo "::warning::$1 failed with code $code (attempt $attempt of 5)"
+            sleep $((attempt * 60))
+            zypper -n clean --metadata || true
+          done
+          EOF
+          chmod +x /usr/local/bin/again
       - name: Install build tools
         # The image can carry a newer rpm (linked to Lua 5.5) than the
         # repository's rpm-build and librpmbuild (Lua 5.4), while the
@@ -36,14 +52,14 @@ jobs:
         # with "PANIC: unprotected error in call to Lua API" (14.12.2026).
         # Install rpm-build first, then make rpm match its version.
         run: |
-          zypper -n --gpg-auto-import-keys refresh
-          zypper -n --gpg-auto-import-keys install --no-recommends \
+          again zypper -n --gpg-auto-import-keys refresh
+          again zypper -n --gpg-auto-import-keys install --no-recommends \
             git python3 rpm-build rpmlint python-rpm-macros systemd-rpm-macros sysuser-tools \
             tar gzip xz cargo python3-kiwi
           rpm -qa 'rpm*' 'librpm*' 'liblua*' | sort
           bv=$(rpm -q --qf '%{VERSION}-%{RELEASE}' rpm-build)
           if [ "$(rpm -q --qf '%{VERSION}-%{RELEASE}' rpm)" != "$bv" ]; then
-            zypper -n install --oldpackage --no-recommends "rpm = $bv"
+            again zypper -n install --oldpackage --no-recommends "rpm = $bv"
           fi
           rpm -qa 'rpm*' 'librpm*' 'liblua*' | sort
           rpm --eval '%{lua: print("lua ok")}'
@@ -79,7 +95,7 @@ jobs:
             zypper -n --gpg-auto-import-keys refresh --force local-build
             deps=$(rpmspec -q --buildrequires "$spec" | sort -u)
             if [ -n "$deps" ]; then
-              echo "$deps" | xargs -d '\n' zypper -n install --no-recommends
+              echo "$deps" | xargs -d '\n' again zypper -n install --no-recommends
             fi
             # A fresh CARGO_HOME, as on OBS: the crates cargo vendor fetched while
             # assembling must not hide a spec that misses its vendored sources.
@@ -114,8 +130,24 @@ jobs:
     container: opensuse/tumbleweed
     concurrency: obs-upload
     steps:
+      - name: Retry helper for the package mirrors
+        # The Tumbleweed mirrors are published in pieces: zypper fails for some
+        # minutes ("Repository is invalid", 404, timeouts) and then works.
+        run: |
+          cat > /usr/local/bin/again <<'EOF'
+          #!/bin/sh
+          for attempt in 1 2 3 4 5; do
+            "$@" && exit 0
+            code=$?
+            [ "$attempt" = 5 ] && exit "$code"
+            echo "::warning::$1 failed with code $code (attempt $attempt of 5)"
+            sleep $((attempt * 60))
+            zypper -n clean --metadata || true
+          done
+          EOF
+          chmod +x /usr/local/bin/again
       - name: Install osc
-        run: zypper -n --gpg-auto-import-keys install --no-recommends git python3 osc cargo
+        run: again zypper -n --gpg-auto-import-keys install --no-recommends git python3 osc cargo
       - uses: actions/checkout@v4
       - name: Configure osc
         env:

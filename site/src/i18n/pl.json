@@ -69,7 +69,7 @@
   "privacy_gloxi_1": "Domyślnie Gloxi korzysta z modelu na Twoim komputerze, a rozmowy go nie opuszczają.",
   "privacy_gloxi_2": "Model jest pobierany dopiero po Twojej zgodzie; wysyłane jest tylko żądanie pliku.",
   "privacy_gloxi_3": "Chmurę włączasz sam, własnym kluczem do wybranej usługi. Dane osobowe są maskowane na urządzeniu przed wysłaniem. Co usługa robi z zamaskowanym tekstem, określa jej własna polityka.",
-  "privacy_gloxi_4": "Gloxi nie wysyła statystyk użycia. Opinie i raporty o awariach opuszczają twój komputer tylko za twoją zgodą, jak opisano wyżej.",
+  "privacy_gloxi_4": "Gloxi nie wysyła statystyk użycia, poza wersjami testowymi (przed 1.0), jeśli się zgodzisz: czasy, funkcje i błędy, nigdy rozmowy (/stats). Opinie i raporty o awariach też tylko za twoją zgodą.",
   "privacy_contact_h": "Kontakt",
   "privacy_contact_p": "Pytania o prywatność: {{contact}}. Luki w zabezpieczeniach: prywatnie, zobacz <a href=\"{{security_url}}\">Bezpieczeństwo</a>.",
   "nf_title": "Nie znaleziono strony",

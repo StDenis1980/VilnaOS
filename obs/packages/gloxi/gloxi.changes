@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Tue Dec 22 10:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Memory about the person (ADR 0040) is on by default, so
+  python3-cryptography and secret-tool are now required.
+
+-------------------------------------------------------------------
 Wed Dec 16 18:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Memory about the person (ADR 0040): BuildRequires python3-cryptography for

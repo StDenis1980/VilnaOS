@@ -561,7 +561,7 @@ def test_for_model_frames_results_and_adds_rules():
     assert CEDAR_NAME in inside
     assert CEDAR_DOMAIN in inside
     assert "Source:" in inside
-    assert "Link: " + items[0]["url"] in inside
+    assert items[0]["url"] not in inside and "[1] " in inside
     assert items[0]["snippet"] in inside
     outside = wa.outside_frames(framed)
     assert wa.RULES in outside
