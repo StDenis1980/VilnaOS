@@ -16,7 +16,9 @@ from __future__ import annotations
 
 import importlib.machinery
 import importlib.util
+import os
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -122,6 +124,41 @@ class OverlayTest(unittest.TestCase):
             "if (!this._reauthOnly) {\n            this._log('x'.repeat(200));\n            return;\n        }\n        this._fingerprintManager = new FprintManager();",
         )
         self.assertEqual(ov.patch(changed), changed)
+
+
+class WriteAtomicTest(unittest.TestCase):
+    def test_writes_the_whole_file_and_leaves_no_temporary_one(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder) / "run" / "authServicesLegacy.js"
+            ov.write_atomic(target, "new\n")
+            self.assertEqual(target.read_text(encoding="utf-8"), "new\n")
+            self.assertEqual(os.listdir(target.parent), ["authServicesLegacy.js"])
+            self.assertEqual(target.stat().st_mode & 0o777, 0o644)
+
+    def test_replaces_the_old_file_in_one_step(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder) / "a.js"
+            target.write_text("old", encoding="utf-8")
+            ov.write_atomic(target, "new")
+            self.assertEqual(target.read_text(encoding="utf-8"), "new")
+
+    def test_a_failed_write_keeps_the_old_file_and_cleans_up(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder) / "a.js"
+            target.write_text("old", encoding="utf-8")
+            real_replace = os.replace
+
+            def broken(*_args: object) -> None:
+                raise OSError("cut short")
+
+            os.replace = broken  # type: ignore[assignment]
+            try:
+                with self.assertRaises(OSError):
+                    ov.write_atomic(target, "new")
+            finally:
+                os.replace = real_replace
+            self.assertEqual(target.read_text(encoding="utf-8"), "old")
+            self.assertEqual(os.listdir(folder), ["a.js"])
 
 
 if __name__ == "__main__":

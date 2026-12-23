@@ -10,6 +10,8 @@ Wed Dec 23 12:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github
   waited for a list that was never loaded. The reset is now soft only on
   the lock screen. If that reset is not found in the expected shape, the
   whole file is left as GNOME made it (KLX, since 0.32, found 21.12)
+- The overlay file is written to a temporary file and renamed, so a start
+  that is cut short cannot leave half a script for the login screen
 
 -------------------------------------------------------------------
 Tue Dec 22 22:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
