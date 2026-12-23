@@ -118,9 +118,9 @@ def test_only_five_units_are_listed_and_the_rest_counted():
 
 
 def test_unit_names_are_one_plain_line():
-    odd = {"failed": [{"unit": "a.service\n‮evil", "scope": "system"}], "count": 1}
+    odd = {"failed": [{"unit": "a.service\n\u202eevil", "scope": "system"}], "count": 1}
     text = run(Tools(ok(hardware_services=odd)), "Why is my computer slow?")
-    assert "‮" not in text and "\nevil" not in text
+    assert "\u202e" not in text and "\nevil" not in text
 
 
 def test_every_language_has_every_sentence():

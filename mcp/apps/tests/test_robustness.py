@@ -42,20 +42,20 @@ def test_buses_features_and_environment_are_shown(metadata, word):
 
 
 def test_a_folder_permission_is_one_short_line():
-    (line,) = permissions("[Context]\nfilesystems=/a b‮c" + "x" * 1_000_000 + "\n")
-    assert len(line) < 300 and line.isprintable() and "‮" not in line
+    (line,) = permissions("[Context]\nfilesystems=/a\u2028b\u202ec" + "x" * 1_000_000 + "\n")
+    assert len(line) < 300 and line.isprintable() and "\u202e" not in line
 
 
 def test_an_app_name_cannot_hide_its_id_with_direction_marks():
     entry = {
-        "name": "Safe‮)ppA.live.gro(rotaluclaC",
+        "name": "Safe\u202e)ppA.live.gro(rotaluclaC",
         "app_id": "org.evil.App",
         "developer": "",
         "verified": False,
         "remote": "flathub",
         "license": "",
     }
-    assert "‮" not in facts(entry)["App"]
+    assert "\u202e" not in facts(entry)["App"]
 
 
 def test_a_broken_flathub_catalogue_leaves_installs_from_vilna():

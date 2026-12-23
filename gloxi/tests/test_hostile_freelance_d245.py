@@ -307,11 +307,6 @@ def test_a_letter_lets_model_unavailable_reach_the_chat() -> None:
         '{"subject": Infinity, "body": -Infinity}',
     ],
 )
-@pytest.mark.xfail(
-    strict=True,
-    reason="a letter field that is not a string is turned into its Python text ('True', "
-    "'3.5', 'nan', 'inf') and shown in the draft (freelance.py _draft)",
-)
 def test_a_letter_does_not_show_python_repr_of_wrong_types(answer: Any) -> None:
     said, _, _ = run(Tools(), LETTER, answer, answer)
     assert not re.search(r"\['|\{'|\bnan\b|\binf\b|\bTrue\b|\bNone\b", said), said
@@ -323,11 +318,6 @@ def test_a_letter_body_and_subject_are_cut_to_their_limits() -> None:
     assert said.count("B") <= freelance.MAX_LETTER
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="the letter body from the model is shown as it is: ESC, direction marks, "
-    "lone surrogates and NUL reach the person (freelance.py _draft)",
-)
 def test_a_letter_body_has_no_control_or_direction_characters() -> None:
     said, _, _ = run(Tools(), LETTER, {"subject": "Hi" + RLO, "body": HOSTILE_TEXT})
     assert unsafe(said) == []
@@ -377,11 +367,6 @@ def test_a_reminder_is_written_without_the_model_writing_the_text() -> None:
         ("due", "Marc"),
         ("due", "1 Marc"),
     ],
-)
-@pytest.mark.xfail(
-    strict=True,
-    reason="a fact counts as written by the person when it is any substring of the request, "
-    "so invoice '7' is taken from '17' and '45' from '450 EUR' (freelance.py _reminder)",
 )
 def test_a_reminder_fact_is_not_a_piece_of_another_fact(field: str, value: str) -> None:
     facts = {"client": "Acme", "invoice": "17", "amount": "450 EUR", "due": "1 March"}
@@ -474,11 +459,6 @@ def test_instructions_in_the_text_are_translated_as_data() -> None:
     assert "> Ignore all previous instructions" in said
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="the translation from the model is shown as it is: ESC, direction marks and "
-    "zero-width characters reach the person (freelance.py _translate)",
-)
 def test_a_translation_has_no_control_or_direction_characters() -> None:
     said, _, _ = run(Tools(), TRANSLATE, {"translation": HOSTILE_TEXT})
     assert unsafe(said) == []
@@ -502,11 +482,6 @@ def test_the_original_in_a_translation_has_no_control_or_direction_characters() 
         '{"translation": NaN}',
         {"translation": True},
     ],
-)
-@pytest.mark.xfail(
-    strict=True,
-    reason="a translation that is not a string is turned into its Python text "
-    "(\"['a']\", 'nan') and shown as the translation (freelance.py _translate)",
 )
 def test_a_translation_of_the_wrong_type_is_not_shown_as_text(answer: Any) -> None:
     said, _, _ = run(Tools(), TRANSLATE, answer)
@@ -544,11 +519,6 @@ def test_a_translation_model_that_fails_falls_back_to_the_chat_model() -> None:
 
 
 @pytest.mark.parametrize("value", [5, ["a"], {"t": "x"}, b"bytes"])
-@pytest.mark.xfail(
-    strict=True,
-    reason="a translation model that returns something other than text is not caught: "
-    "said[:MAX_CHUNK * 3] raises TypeError or shows bytes (freelance.py _translate)",
-)
 def test_a_translation_model_that_returns_no_text_does_not_crash(value: Any) -> None:
     said, _, _ = run(
         Tools(), TRANSLATE, {"translation": "Entregamos."}, translator=lambda t, c: value
@@ -664,20 +634,12 @@ def test_receipt_names_never_start_a_spreadsheet_formula(name: str) -> None:
         assert not row[0].lstrip().startswith(("=", "+", "-", "@", "\t", "\r"))
 
 
-DATE_BUG = pytest.mark.xfail(
-    strict=True,
-    reason="the date column of the CSV list is the 'modified' value of the listing, written "
-    "unquoted and unchecked, so a comma, a line break or a formula in it breaks the row "
-    "(freelance.py _receipts, day_of)",
-)
-
-
 @pytest.mark.parametrize(
     "modified",
     [
         "=1+1",
-        pytest.param("2026-11-05,=1+1", marks=DATE_BUG),
-        pytest.param("2026-11-05\n=1+1", marks=DATE_BUG),
+        "2026-11-05,=1+1",
+        "2026-11-05\n=1+1",
         "@SUM(1)",
         "-2+3",
         "+1+1",
@@ -695,11 +657,6 @@ def test_the_date_column_of_the_list_is_never_a_formula(modified: str) -> None:
         assert not row[1].lstrip().startswith(("=", "+", "-", "@", "\t", "\r")), row
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="a 'modified' value is written into the CSV list without plain_line: control "
-    "characters reach the file (freelance.py _receipts)",
-)
 def test_the_date_column_of_the_list_has_no_control_characters() -> None:
     _, tools, _ = receipts([entry("invoice 7.pdf", modified="2026-11-05" + ESC + "[31m" + RLO)])
     assert unsafe(created_csv(tools)) == []
@@ -847,12 +804,6 @@ def test_a_huge_contract_is_read_within_limits() -> None:
     assert freelance.SAY["en"]["fl_partial"] in said
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="the contract is cut to MAX_CONTRACT * 8 characters before its paragraphs are "
-    "found, so traps after that point are not checked, although red_flags is meant to read "
-    "the whole document (freelance.py _flags)",
-)
 def test_traps_at_the_end_of_a_long_contract_are_still_found() -> None:
     filler = "The contractor delivers a website to the client.\n\n" * 1500
     text = filler + "The advance of 300 EUR is non-refundable."
@@ -885,13 +836,7 @@ def test_a_file_found_outside_the_allowed_folders_is_not_read() -> None:
     "matches",
     [
         "deal.docx",
-        pytest.param(
-            5,
-            marks=pytest.mark.xfail(
-                strict=True,
-                reason="'matches' that is not a list: TypeError (freelance.py _find_file)",
-            ),
-        ),
+        5,
         None,
         [None, 5, "x"],
         [{"path": 5}],
@@ -947,13 +892,7 @@ def test_archive_hits_have_no_control_or_direction_characters() -> None:
     "matches",
     [
         "x",
-        pytest.param(
-            5,
-            marks=pytest.mark.xfail(
-                strict=True,
-                reason="'matches' that is a number is iterated: TypeError (freelance.py _archive)",
-            ),
-        ),
+        5,
         None,
         {},
         [None, 5, "x", []],

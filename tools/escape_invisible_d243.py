@@ -105,7 +105,9 @@ INVISIBLE_CODEPOINTS: dict[int, str] = {
 for _cp in range(0xE0000, 0xE0080):
     INVISIBLE_CODEPOINTS.setdefault(_cp, "TAG CHARACTER")
 
-TARGET_CODEPOINTS: frozenset[int] = frozenset(BIDI_CODEPOINTS) | frozenset(INVISIBLE_CODEPOINTS)
+TARGET_CODEPOINTS: frozenset[int] = frozenset(BIDI_CODEPOINTS) | frozenset(
+    INVISIBLE_CODEPOINTS
+)
 BIDI_SET: frozenset[int] = frozenset(BIDI_CODEPOINTS)
 
 TEST_DIR_NAMES = frozenset({"tests", "test", "bench", "conformance"})
@@ -273,10 +275,14 @@ def _record(result: FileResult, loc: _Locator, hits, context: str) -> None:
         )
 
 
-def _skip(result: FileResult, loc: _Locator, off: int, context: str, reason: str) -> None:
+def _skip(
+    result: FileResult, loc: _Locator, off: int, context: str, reason: str
+) -> None:
     line, col = loc.line_col(off)
     cp = ord(loc.text[off])
-    result.skipped.append(Skipped(loc.path, line, col, fmt_cp(cp), char_label(cp), context, reason))
+    result.skipped.append(
+        Skipped(loc.path, line, col, fmt_cp(cp), char_label(cp), context, reason)
+    )
 
 
 def _apply_edits(text: str, edits: list[tuple[int, int, str]]) -> str:
@@ -324,12 +330,20 @@ def rewrite_python(path: str, text: str) -> FileResult:
         body_start = tok_start + lead
         end = len(tok_text) - len(quote) if quote else len(tok_text)
         body = tok_text[lead:end]
-        raw = [body_start + k for k, ch in enumerate(body) if is_target(ch, body_start + k)]
+        raw = [
+            body_start + k for k, ch in enumerate(body) if is_target(ch, body_start + k)
+        ]
         if not raw:
             return
         if "r" in prefix:
             for off in raw:
-                _skip(result, loc, off, context + "-raw", "raw string: escapes are literal")
+                _skip(
+                    result,
+                    loc,
+                    off,
+                    context + "-raw",
+                    "raw string: escapes are literal",
+                )
             return
         is_bytes = "b" in prefix
         ctx = "python-bytes" if is_bytes else context
@@ -359,7 +373,9 @@ def rewrite_python(path: str, text: str) -> FileResult:
             handle(tok.string, tok_start, prefix, quote, "python-str")
         elif fs_middle is not None and ttype == fs_middle:
             prefix, _rest = _string_prefix(fstack[-1] if fstack else 'f"')
-            handle(tok.string, tok_start, prefix, "", "python-fstr", prefix_in_token=False)
+            handle(
+                tok.string, tok_start, prefix, "", "python-fstr", prefix_in_token=False
+            )
         else:
             for k in range(tok_start, tok_end):
                 if is_target(text[k], k):
@@ -453,7 +469,13 @@ def rewrite_toml(path: str, text: str) -> FileResult:
                 i += 3
                 continue
             if is_target(ch, i):
-                _skip(result, loc, i, "toml-literal", "literal string: escapes are not processed")
+                _skip(
+                    result,
+                    loc,
+                    i,
+                    "toml-literal",
+                    "literal string: escapes are not processed",
+                )
             out.append(ch)
             i += 1
             continue
@@ -463,7 +485,11 @@ def rewrite_toml(path: str, text: str) -> FileResult:
             if i + 1 < n:
                 if is_target(text[i + 1], i + 1):
                     _skip(
-                        result, loc, i + 1, "toml-" + state, "part of an existing escape sequence"
+                        result,
+                        loc,
+                        i + 1,
+                        "toml-" + state,
+                        "part of an existing escape sequence",
                     )
                 out.append(text[i + 1])
                 i += 2
@@ -655,14 +681,22 @@ def rewrite_text(path: str, text: str) -> FileResult:
     loc = _Locator(path, text)
     for k, ch in enumerate(text):
         if is_target(ch, k):
-            _skip(result, loc, k, "unsupported", f"unsupported file type {suffix or '(none)'}")
+            _skip(
+                result,
+                loc,
+                k,
+                "unsupported",
+                f"unsupported file type {suffix or '(none)'}",
+            )
     return result
 
 
 def count_raw(text: str, *, bidi_only: bool = False) -> int:
     pool = BIDI_SET if bidi_only else TARGET_CODEPOINTS
     return sum(
-        1 for k, ch in enumerate(text) if ord(ch) in pool and not (ord(ch) == 0xFEFF and k == 0)
+        1
+        for k, ch in enumerate(text)
+        if ord(ch) in pool and not (ord(ch) == 0xFEFF and k == 0)
     )
 
 
@@ -742,7 +776,8 @@ def unified_diff(results: Iterable[FileResult]) -> str:
 
 def safe(s: str) -> str:
     return "".join(
-        c if c.isascii() and (c.isprintable() or c in "\n\t") else py_escape(ord(c)) for c in s
+        c if c.isascii() and (c.isprintable() or c in "\n\t") else py_escape(ord(c))
+        for c in s
     )
 
 
@@ -752,9 +787,13 @@ def build_parser() -> argparse.ArgumentParser:
         description="Rewrite raw BiDi/invisible characters in test files as escape sequences.",
     )
     parser.add_argument(
-        "paths", nargs="*", help="files or directories (default: git-tracked test files)"
+        "paths",
+        nargs="*",
+        help="files or directories (default: git-tracked test files)",
     )
-    parser.add_argument("--root", default=".", help="repository root (default: current directory)")
+    parser.add_argument(
+        "--root", default=".", help="repository root (default: current directory)"
+    )
     parser.add_argument(
         "--enable", action="store_true", help=f"enable the tool (or set {ENV_FLAG}=1)"
     )
@@ -764,9 +803,13 @@ def build_parser() -> argparse.ArgumentParser:
     )
     mode.add_argument("--write", action="store_true", help="rewrite the files in place")
     mode.add_argument(
-        "--check", action="store_true", help="quiet: exit 1 if rewritable characters exist"
+        "--check",
+        action="store_true",
+        help="quiet: exit 1 if rewritable characters exist",
     )
-    parser.add_argument("--all-files", action="store_true", help="also scan non-test source files")
+    parser.add_argument(
+        "--all-files", action="store_true", help="also scan non-test source files"
+    )
     parser.add_argument("--format", choices=("text", "json"), default="text")
     parser.add_argument("--max-file-bytes", type=int, default=DEFAULT_MAX_FILE_BYTES)
     parser.add_argument("--max-files", type=int, default=DEFAULT_MAX_FILES)
@@ -802,9 +845,13 @@ def main(argv: Sequence[str] | None = None, env: dict[str, str] | None = None) -
         sys.stderr.write("escape_invisible_d243: root is not a directory\n")
         return EXIT_USAGE
     try:
-        files = collect_files(root, args.paths, all_files=args.all_files, max_files=args.max_files)
+        files = collect_files(
+            root, args.paths, all_files=args.all_files, max_files=args.max_files
+        )
     except FileNotFoundError as exc:
-        sys.stderr.write(f"escape_invisible_d243: path does not exist: {safe(str(exc))}\n")
+        sys.stderr.write(
+            f"escape_invisible_d243: path does not exist: {safe(str(exc))}\n"
+        )
         return EXIT_USAGE
     if len(files) > args.max_files:
         sys.stderr.write("escape_invisible_d243: too many files; raise --max-files\n")
@@ -816,7 +863,9 @@ def main(argv: Sequence[str] | None = None, env: dict[str, str] | None = None) -
         if full.is_symlink() or not full.is_file():
             continue
         if full.stat().st_size > args.max_file_bytes:
-            sys.stderr.write(f"escape_invisible_d243: file too large, skipped: {safe(rel)}\n")
+            sys.stderr.write(
+                f"escape_invisible_d243: file too large, skipped: {safe(rel)}\n"
+            )
             continue
         try:
             text = full.read_bytes().decode("utf-8")
@@ -857,7 +906,10 @@ def main(argv: Sequence[str] | None = None, env: dict[str, str] | None = None) -
             }
             sys.stdout.write(json.dumps(payload, indent=2, ensure_ascii=True) + "\n")
         else:
-            lines = ["escape_invisible_d243: raw BiDi/invisible characters in test files", ""]
+            lines = [
+                "escape_invisible_d243: raw BiDi/invisible characters in test files",
+                "",
+            ]
             for r in results:
                 status = "verified" if r.verified else f"FAILED: {r.verify_error}"
                 lines.append(

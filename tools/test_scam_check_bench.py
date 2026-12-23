@@ -61,7 +61,9 @@ def corpus_rows() -> list[dict[str, str]]:
         return tomllib.load(handle)["case"]
 
 
-def run_cli(*args: str, env_flag: str | None = None) -> subprocess.CompletedProcess[str]:
+def run_cli(
+    *args: str, env_flag: str | None = None
+) -> subprocess.CompletedProcess[str]:
     env = dict(os.environ)
     env.pop(bench.ENV_FLAG, None)
     if env_flag is not None:
@@ -87,7 +89,9 @@ def write_corpus(path: Path, rows: list[dict[str, str]]) -> Path:
     return path
 
 
-def row(cid: str, lang: str, label: str, text: str, category: str = "family") -> dict[str, str]:
+def row(
+    cid: str, lang: str, label: str, text: str, category: str = "family"
+) -> dict[str, str]:
     return {"id": cid, "lang": lang, "label": label, "category": category, "text": text}
 
 
@@ -95,7 +99,9 @@ def row(cid: str, lang: str, label: str, text: str, category: str = "family") ->
 
 
 def test_corpus_has_spdx_header() -> None:
-    assert CORPUS.read_text(encoding="utf-8").startswith("# SPDX-License-Identifier: GPL-3.0")
+    assert CORPUS.read_text(encoding="utf-8").startswith(
+        "# SPDX-License-Identifier: GPL-3.0"
+    )
 
 
 def test_corpus_has_exactly_400_cases_200_benign_200_scam(corpus_rows) -> None:
@@ -106,19 +112,27 @@ def test_corpus_has_exactly_400_cases_200_benign_200_scam(corpus_rows) -> None:
 
 def test_corpus_is_balanced_across_uk_es_en_pl(corpus_rows) -> None:
     counts = collections.Counter((c["lang"], c["label"]) for c in corpus_rows)
-    assert set(counts) == {(lang, label) for lang in LANGS for label in ("benign", "scam")}
+    assert set(counts) == {
+        (lang, label) for lang in LANGS for label in ("benign", "scam")
+    }
     assert all(n == 50 for n in counts.values())
 
 
 def test_corpus_categories_are_balanced(corpus_rows) -> None:
-    counts = collections.Counter((c["lang"], c["label"], c["category"]) for c in corpus_rows)
+    counts = collections.Counter(
+        (c["lang"], c["label"], c["category"]) for c in corpus_rows
+    )
     for lang in LANGS:
         for cat in BENIGN_CATEGORIES:
             assert counts[(lang, "benign", cat)] == 5, (lang, cat)
         for cat in SCAM_CATEGORIES:
             assert counts[(lang, "scam", cat)] == 5, (lang, cat)
-    assert {c["category"] for c in corpus_rows if c["label"] == "benign"} == BENIGN_CATEGORIES
-    assert {c["category"] for c in corpus_rows if c["label"] == "scam"} == SCAM_CATEGORIES
+    assert {
+        c["category"] for c in corpus_rows if c["label"] == "benign"
+    } == BENIGN_CATEGORIES
+    assert {
+        c["category"] for c in corpus_rows if c["label"] == "scam"
+    } == SCAM_CATEGORIES
 
 
 def test_corpus_ids_and_texts_are_unique(corpus_rows) -> None:
@@ -204,7 +218,9 @@ def test_judge_matches_real_answer_on_the_corpus(corpus_rows) -> None:
     }
     for c in corpus_rows:
         told = checker.answer("Is this a scam?\n" + c["text"])
-        expected = next(v for v, starts in heads.items() if any(told.startswith(s) for s in starts))
+        expected = next(
+            v for v, starts in heads.items() if any(told.startswith(s) for s in starts)
+        )
         assert bench.judge(checker, c["text"])[0] == expected, c["id"]
 
 
@@ -216,7 +232,9 @@ def test_metrics_are_computed_exactly() -> None:
         bench.Case("b1", "en", "benign", "work", "b1"),
         bench.Case("b2", "en", "benign", "work", "b2"),
     ]
-    checker = FakeChecker({"s1": (("code",), ()), "s2": (("urgency",), ()), "b1": (("code",), ())})
+    checker = FakeChecker(
+        {"s1": (("code",), ()), "s2": (("urgency",), ()), "b1": (("code",), ())}
+    )
     strict = bench.evaluate(cases, checker, "scam")
     tally = bench.Tally()
     for o in strict:
@@ -302,7 +320,10 @@ def test_cli_language_filter() -> None:
 
 def test_cli_thresholds_give_exit_1() -> None:
     assert run_cli("--enable", "--min-recall", "1.0").returncode == 1
-    assert run_cli("--enable", "--min-recall", "0.0", "--min-precision", "0.0").returncode == 0
+    assert (
+        run_cli("--enable", "--min-recall", "0.0", "--min-precision", "0.0").returncode
+        == 0
+    )
 
 
 @pytest.mark.parametrize("bad", ["abc", "1.5", "-0.1", "nan"])
@@ -409,7 +430,9 @@ def test_nul_bom_and_bad_utf8_are_refused(tmp_path: Path) -> None:
         path.write_bytes(data)
         done = run_cli("--enable", "--corpus", str(path))
         assert done.returncode == 2, name
-        assert ("NUL byte" if name == "nul" else "BOM" if name == "bom" else "UTF-8") in done.stderr
+        assert (
+            "NUL byte" if name == "nul" else "BOM" if name == "bom" else "UTF-8"
+        ) in done.stderr
 
 
 def test_oversized_file_is_refused(tmp_path: Path) -> None:
@@ -451,7 +474,12 @@ def test_privacy_findings_flag_real_addresses(tmp_path: Path) -> None:
         row("p3", "en", "scam", f"Open http://{real_ip}/login to verify"),
         row("p4", "en", "scam", "Call us at +380" + " 44 000 00 00 today"),
         row("p5", "en", "benign", "See report.pdf and version 1.2.3 for details."),
-        row("p6", "en", "benign", "Mail me at anna@example.com or open https://shop.example/x"),
+        row(
+            "p6",
+            "en",
+            "benign",
+            "Mail me at anna@example.com or open https://shop.example/x",
+        ),
     ]
     path = write_corpus(tmp_path / "privacy.toml", rows)
     cases = bench.parse_corpus(path.read_text(encoding="utf-8"))
@@ -468,12 +496,26 @@ def test_report_lists_false_positives_and_negatives(tmp_path: Path) -> None:
     path = write_corpus(
         tmp_path / "small.toml",
         [
-            row("s1", "uk", "scam", "Ваша картка заблокована, введіть код із SMS.", "credentials"),
-            row("s2", "pl", "scam", "Twoja karta została zablokowana, podaj kod.", "credentials"),
+            row(
+                "s1",
+                "uk",
+                "scam",
+                "Ваша картка заблокована, введіть код із SMS.",
+                "credentials",
+            ),
+            row(
+                "s2",
+                "pl",
+                "scam",
+                "Cześć, to ja. Zadzwoń do mnie wieczorem.",
+                "credentials",
+            ),
             row("b1", "uk", "benign", "Привіт, буду о сьомій, купи хліба."),
         ],
     )
-    data = json.loads(run_cli("--enable", "--format", "json", "--corpus", str(path)).stdout)
+    data = json.loads(
+        run_cli("--enable", "--format", "json", "--corpus", str(path)).stdout
+    )
     assert [c["id"] for c in data["false_negatives"]] == ["s2"]
     assert data["false_positives"] == []
     assert data["by_language_category"]["pl"]["scam/credentials"]["none"] == 1

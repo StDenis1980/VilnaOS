@@ -19,8 +19,8 @@ import tomllib
 from pathlib import Path
 
 import pytest
-from gloxi.recipes import APPS_TOOL, COPY, INSTALL, ROLLBACK, Recipe, wants, which
 
+from gloxi.recipes import APPS_TOOL, COPY, INSTALL, ROLLBACK, Recipe, wants, which
 from gloxi.tools import FILES_TOOL, SYSTEM_TOOL
 
 NON_RECIPE_CORPUS = Path(__file__).parent / "data" / "non_recipe_cases.toml"
@@ -252,10 +252,6 @@ def test_copy_overlap_cases_still_route_to_copy(case_id: str, text: str) -> None
     assert got is COPY, f"{case_id} expected copy, got {got.name if got else None}: {text!r}"
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Requires proposed D239 recipes.py template & tie-breaker diff",
-)
 @pytest.mark.parametrize(
     ("case_id", "expected", "text"),
     D239_NEWLY_COVERED_CASES,

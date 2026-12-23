@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """D252: hostile tests for the settings MCP server (mcp/settings).
 
 The neighbouring ``test_hostile_settings.py`` already covers wrong kinds of
@@ -785,11 +785,6 @@ def test_environment_override_is_visible_to_the_backend(tmp_path):
 # -- the environment override of the network switch ---------------------------------------
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="D252: with GLOXI_NETWORK_LIVE set, set_network_live_data reports the new mode as "
-    "changed although the effective mode stays the one from the environment",
-)
 def test_a_change_overridden_by_the_environment_is_not_reported_as_done(tmp_path):
     cfg = tmp_path / "config.toml"
     settings, server = file_settings(cfg, env={"GLOXI_NETWORK_LIVE": "never"})

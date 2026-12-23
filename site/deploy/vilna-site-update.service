@@ -8,3 +8,25 @@ After=network-online.target
 [Service]
 Type=oneshot
 ExecStart=/usr/local/lib/vilna-site/update.sh
+
+# D240 hardening proposal: runs as root on purpose (git, writes /opt/vilna-site, /var/www and /etc/caddy, reloads caddy).
+# ProtectSystem=yes leaves /etc, /var and /opt writable; no
+# CapabilityBoundingSet= (install -g caddy, git, systemctl reload).
+NoNewPrivileges=yes
+ProtectSystem=yes
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectControlGroups=yes
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+MemoryDenyWriteExecute=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK

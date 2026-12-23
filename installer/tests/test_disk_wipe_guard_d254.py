@@ -27,12 +27,13 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from vilna_mcp_installer import machine as machines
+from vilna_mcp_installer import plan as plans
+
 from vilna_installer import confirm, encryption, start
 from vilna_installer import conversation as conv
 from vilna_installer import engine as eng
 from vilna_installer.conversation import Conversation, ModelError, ModelReply
-from vilna_mcp_installer import machine as machines
-from vilna_mcp_installer import plan as plans
 
 SRC = Path(__file__).resolve().parents[1] / "src" / "vilna_installer"
 GIB = 1 << 30
@@ -418,11 +419,6 @@ def test_instructions_in_the_persons_text_confirm_nothing(session: Session) -> N
     session.assert_untouched()
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="summary.disk_name and conversation.disk_title show the disk model as it is; "
-    "a model string with U+202E can draw another disk's name on the Sandro screen",
-)
 def test_a_disk_model_with_bidi_controls_is_not_shown_raw_on_the_sandro_screen(
     tmp_path: Path,
 ) -> None:

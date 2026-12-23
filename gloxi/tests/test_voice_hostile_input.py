@@ -76,6 +76,6 @@ def test_a_long_word_is_cut_within_the_limit():
 
 
 def test_control_and_direction_marks_are_not_spoken():
-    said = speech.spoken("до‮побачення\x00 світ⁦")
-    assert "\x00" not in said and "‮" not in said and "⁦" not in said
+    said = speech.spoken("до\u202eпобачення\x00 світ\u2066")
+    assert "\x00" not in said and "\u202e" not in said and "\u2066" not in said
     assert "побачення" in said

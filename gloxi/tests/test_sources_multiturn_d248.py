@@ -352,7 +352,6 @@ def test_numbers_beyond_the_new_search_are_removed() -> None:
     assert B not in out
 
 
-@pytest.mark.xfail(strict=True, reason=STALE)
 @pytest.mark.parametrize(
     ("second", "told"),
     [
@@ -368,7 +367,6 @@ def test_later_search_without_sources_clears_the_earlier_ones(second: Any, told:
     assert A not in out[2] and B not in out[2]
 
 
-@pytest.mark.xfail(strict=True, reason="a refused later search still lists the earlier sources")
 def test_a_refused_later_search_does_not_list_the_earlier_sources() -> None:
     talk = Talk(NEWS, "Alpha [1].", NEWS, "I did not search [1].", batches=[FIRST, "denied"])
     out = talk("Any headlines today?", "News about the fair?")

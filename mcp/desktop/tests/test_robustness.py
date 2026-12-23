@@ -87,7 +87,7 @@ def test_a_field_named_like_a_secret_is_never_read_or_filled(name):
         a.set_text("5:0.0.0", name, "x")
 
 
-@pytest.mark.parametrize("action", ["copyLink", "pasteAndGo", "ctrl+c", "co​py", "cоpy"])
+@pytest.mark.parametrize("action", ["copyLink", "pasteAndGo", "ctrl+c", "co\u200bpy", "cоpy"])
 def test_clipboard_actions_are_never_offered_however_written(action):
     button = FakeNode("push button", "B", states_=set(SH), actions_=[action])
     a = apps_for(button)

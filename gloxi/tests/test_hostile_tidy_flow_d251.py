@@ -881,9 +881,6 @@ def test_malformed_entries_in_the_plan_are_dropped(box):
 XFAIL = pytest.mark.xfail(strict=True)
 
 
-@XFAIL(
-    reason="move: if the undo journal cannot be written, the files stay moved and no id is given"
-)
 def test_a_full_disk_while_writing_the_undo_journal_does_not_leave_files_moved(box, monkeypatch):
     box.put("a.pdf")
     box.put("b.jpg")
@@ -898,7 +895,6 @@ def test_a_full_disk_while_writing_the_undo_journal_does_not_leave_files_moved(b
     assert tree(box.dl) == before or DONE in out
 
 
-@XFAIL(reason="move: 'Nothing was moved' is said although the files were moved without a journal")
 def test_the_flow_does_not_say_nothing_was_moved_when_the_files_were_moved(box, monkeypatch):
     box.put("a.pdf")
     before = tree(box.dl)
@@ -911,9 +907,6 @@ def test_the_flow_does_not_say_nothing_was_moved_when_the_files_were_moved(box, 
     assert not (tree(box.dl) != before and NOTHING_MOVED in out)
 
 
-@XFAIL(
-    reason="move: when the source cannot be unlinked after the link, the copy stays at the target"
-)
 def test_a_source_that_cannot_be_removed_leaves_no_copy_at_the_target(box, monkeypatch):
     for n in ("a.pdf", "b.jpg", "c.png"):
         box.put(n)
@@ -939,7 +932,6 @@ def test_a_source_that_cannot_be_removed_leaves_no_copy_at_the_target(box, monke
     assert tree(box.dl) == before
 
 
-@XFAIL(reason="move: a file swapped for a link to outside between the check and the link is moved")
 def test_a_file_swapped_for_a_link_to_outside_is_not_moved(box, monkeypatch):
     box.put("a.pdf")
     real = os.link
@@ -957,9 +949,6 @@ def test_a_file_swapped_for_a_link_to_outside_is_not_moved(box, monkeypatch):
     assert outside_untouched(box)
 
 
-@XFAIL(
-    reason="undo: a moved file replaced by a link to another file makes undo move that other file"
-)
 def test_undo_does_not_move_the_file_a_replaced_link_points_to(box):
     box.put("a.pdf", "A")
     box.put("other.pdf", "OTHER")
@@ -975,9 +964,6 @@ def test_undo_does_not_move_the_file_a_replaced_link_points_to(box):
     assert not (box.dl / "a.pdf").exists()
 
 
-@XFAIL(
-    reason="undo: a category folder replaced by a link lets undo move a file from another folder"
-)
 def test_undo_does_not_follow_a_category_folder_replaced_by_a_link(box):
     box.put("a.pdf", "A")
     moved = box.files.move(
@@ -994,7 +980,6 @@ def test_undo_does_not_follow_a_category_folder_replaced_by_a_link(box):
     assert not (box.dl / "a.pdf").exists()
 
 
-@XFAIL(reason="tidy_flow: a NUL byte in a path of the plan crashes the flow with ValueError")
 def test_a_nul_byte_in_the_plan_does_not_crash_the_flow(box):
     d = box.dl
     sandro = scripted_plan(
@@ -1012,7 +997,6 @@ def test_a_nul_byte_in_the_plan_does_not_crash_the_flow(box):
     assert [c["operation"] for c in sandro.calls] == ["tidy_plan"]
 
 
-@XFAIL(reason="tidy_flow: a plan path with '..' passes the allowed-folder check on the spelling")
 def test_a_plan_path_with_dotdot_is_not_sent_on_by_the_flow(box):
     d = box.dl
     sandro = scripted_plan(

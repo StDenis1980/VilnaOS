@@ -215,7 +215,10 @@ def test_download_button_and_download_size_label_are_different_contexts() -> Non
 
 def test_remove_means_uninstall_in_debapps_and_drop_partition_in_installer() -> None:
     assert _translation("debapps/src/vilna_deb/locale/uk.po", "Remove") == "Видалити"
-    assert _translation("installer/src/vilna_installer/locale/uk.po", "Remove") == "Прибрати"
+    assert (
+        _translation("installer/src/vilna_installer/locale/uk.po", "Remove")
+        == "Прибрати"
+    )
 
 
 def test_connected_feminine_agreement_with_vpn_in_spanish_and_italian() -> None:
@@ -226,7 +229,11 @@ def test_connected_feminine_agreement_with_vpn_in_spanish_and_italian() -> None:
 def test_report_has_no_finding_outside_the_known_kinds() -> None:
     report = _report()
     assert report.files_scanned == 99
-    assert {f.kind for f in report.findings} <= {"forbidden", "missing_preferred", "inconsistent"}
+    assert {f.kind for f in report.findings} <= {
+        "forbidden",
+        "missing_preferred",
+        "inconsistent",
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -234,41 +241,42 @@ def test_report_has_no_finding_outside_the_known_kinds() -> None:
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.xfail(strict=True, reason=FIX)
 def test_glossary_accepts_the_uk_interface_cloud_name() -> None:
     term = _glossary_terms()["vilna_cloud"]
     forbidden = term.forbidden.get("uk", ())
     assert "Вільна хмара" not in forbidden
-    assert any("Вільна хмара".lower().startswith(p.lower()) for p in term.preferred["uk"])
+    assert any(
+        "Вільна хмара".lower().startswith(p.lower()) for p in term.preferred["uk"]
+    )
 
 
-@pytest.mark.xfail(strict=True, reason=FIX)
 def test_glossary_still_forbids_declined_uk_cloud_name() -> None:
     term = _glossary_terms()["vilna_cloud"]
     forbidden = set(term.forbidden.get("uk", ()))
-    assert {"Вільної хмари", "Вільній хмарі", "Вільну хмару", "хмара Vilna"} <= forbidden
+    assert {
+        "Вільної хмари",
+        "Вільній хмарі",
+        "Вільну хмару",
+        "хмара Vilna",
+    } <= forbidden
     assert not any(p.lower().startswith("vilna хмар") for p in term.preferred["uk"])
 
 
-@pytest.mark.xfail(strict=True, reason=FIX)
 def test_glossary_lists_instrumental_plural_of_forbidden_folder_word() -> None:
     term = _glossary_terms()["folder"]
     assert "папками" in term.forbidden.get("uk", ())
 
 
-@pytest.mark.xfail(strict=True, reason=FIX)
 def test_no_forbidden_glossary_variant_in_any_catalogue() -> None:
     bad = [f for f in _report().findings if f.kind == "forbidden"]
     assert bad == [], [(f.language, f.path, f.line, f.term_id) for f in bad]
 
 
-@pytest.mark.xfail(strict=True, reason=FIX)
 def test_no_missing_preferred_term_in_default_report() -> None:
     bad = [f for f in _report().findings if f.kind == "missing_preferred"]
     assert bad == [], [(f.language, f.path, f.line, f.term_id) for f in bad]
 
 
-@pytest.mark.xfail(strict=True, reason=FIX)
 def test_uk_folder_is_always_teka() -> None:
     bad = [
         (path, text)
@@ -279,7 +287,6 @@ def test_uk_folder_is_always_teka() -> None:
     assert bad == []
 
 
-@pytest.mark.xfail(strict=True, reason=FIX)
 def test_uk_app_is_always_prohrama() -> None:
     bad = [
         (path, text)
@@ -290,7 +297,6 @@ def test_uk_app_is_always_prohrama() -> None:
     assert bad == []
 
 
-@pytest.mark.xfail(strict=True, reason=FIX)
 def test_uk_account_is_always_oblikovyi_zapys() -> None:
     bad = [
         (path, text)
@@ -301,7 +307,6 @@ def test_uk_account_is_always_oblikovyi_zapys() -> None:
     assert bad == []
 
 
-@pytest.mark.xfail(strict=True, reason=FIX)
 def test_german_catalogues_use_vilna_cloud_lowercase() -> None:
     bad = [
         (path, text)
@@ -312,7 +317,6 @@ def test_german_catalogues_use_vilna_cloud_lowercase() -> None:
     assert bad == []
 
 
-@pytest.mark.xfail(strict=True, reason=FIX)
 @pytest.mark.parametrize("language", sorted(FORMAL_YOU_SAID_NO))
 def test_you_said_no_uses_the_same_register_everywhere(language: str) -> None:
     variants = {
@@ -323,21 +327,24 @@ def test_you_said_no_uses_the_same_register_everywhere(language: str) -> None:
     assert variants == {FORMAL_YOU_SAID_NO[language]}
 
 
-@pytest.mark.xfail(strict=True, reason=FIX)
-@pytest.mark.parametrize(("msgid", "expected"), sorted(ROMANIAN_INSTALLER_BUTTONS.items()))
-def test_romanian_installer_buttons_match_other_catalogues(msgid: str, expected: str) -> None:
+@pytest.mark.parametrize(
+    ("msgid", "expected"), sorted(ROMANIAN_INSTALLER_BUTTONS.items())
+)
+def test_romanian_installer_buttons_match_other_catalogues(
+    msgid: str, expected: str
+) -> None:
     assert _translation("installer/src/vilna_installer/locale/ro.po", msgid) == expected
 
 
-@pytest.mark.xfail(strict=True, reason=FIX)
 def test_uk_connected_uses_one_verb() -> None:
     variants = {
-        entry.msgstr for _, entry in _entries("uk") if entry.msgid == "Connected" and entry.msgstr
+        entry.msgstr
+        for _, entry in _entries("uk")
+        if entry.msgid == "Connected" and entry.msgstr
     }
     assert variants == {"Підключено"}
 
 
-@pytest.mark.xfail(strict=True, reason=FIX)
 def test_french_apostrophe_is_typographic_in_both_mullvad_strings() -> None:
     msgid = "I have a Mullvad account number or code"
     a = _translation("gloxi/po/fr.po", msgid)
@@ -346,21 +353,23 @@ def test_french_apostrophe_is_typographic_in_both_mullvad_strings() -> None:
     assert "’" in b
 
 
-@pytest.mark.xfail(strict=True, reason=FIX)
 def test_romanian_synonyms_are_unified() -> None:
     assert _translation("sandro/src/sandro/locale/ro.po", "not given") == "neprecizat"
     assert (
-        _translation("reports/feedback/src/vilna_feedback/locale/ro.po", "Conversation with Gloxi")
+        _translation(
+            "reports/feedback/src/vilna_feedback/locale/ro.po",
+            "Conversation with Gloxi",
+        )
         == "Conversație cu Gloxi"
     )
 
 
-@pytest.mark.xfail(strict=True, reason=FIX)
 def test_remaining_inconsistencies_are_only_the_documented_contextual_ones() -> None:
-    found = {(f.language, f.msgid) for f in _report().findings if f.kind == "inconsistent"}
+    found = {
+        (f.language, f.msgid) for f in _report().findings if f.kind == "inconsistent"
+    }
     assert found == set(REMAINING_CONTEXTUAL)
 
 
-@pytest.mark.xfail(strict=True, reason=FIX)
 def test_default_report_total_is_at_most_28() -> None:
     assert len(_report().findings) <= 28

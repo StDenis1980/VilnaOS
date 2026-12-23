@@ -335,7 +335,13 @@ class Settings:
             mode = parse_network_live(mode)
         except NetworkLiveError as exc:
             raise SettingsError("'mode' must be 'never' or 'ask'") from exc
-        return self._apply({"network_live_data": mode})
+        result = self._apply({"network_live_data": mode})
+        overrides = getattr(self.network, "env_overrides", None)
+        if callable(overrides) and overrides():
+            # The file is changed, but GLOXI_NETWORK_LIVE decides the effective mode.
+            result["overridden_by_environment"] = True
+            result["effective"] = self.get()["values"].get("network_live_data")
+        return result
 
     def restore(self, values: Any) -> dict:
         """Put keys back as they were (the undo of an earlier change)."""

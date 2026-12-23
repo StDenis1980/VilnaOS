@@ -20,5 +20,27 @@ Before=xdg-desktop-autostart.target
 Type=oneshot
 ExecStart=/usr/bin/vilna-keyring-tpm unlock
 
+# D240 hardening proposal (user unit: it already runs as the person,
+# so User=/DynamicUser= are not set).
+# systemd-creds --user may reach the TPM device, so no PrivateDevices=; the key
+# file is in the home, so no ProtectHome=; the session bus needs AF_UNIX.
+NoNewPrivileges=yes
+UMask=0077
+ProtectSystem=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectControlGroups=yes
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+MemoryDenyWriteExecute=yes
+RestrictAddressFamilies=AF_UNIX
+
 [Install]
 WantedBy=graphical-session.target

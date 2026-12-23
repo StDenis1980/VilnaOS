@@ -142,14 +142,20 @@ def outcomes(run: ttr.Run) -> dict[str, str | None]:
 
 def pytest_run(results: dict[str, tuple[str, float | None]]) -> str:
     """Build a small invented pytest -vv --durations log."""
-    lines = ["============================= test session starts =============================="]
+    lines = [
+        "============================= test session starts =============================="
+    ]
     for name, (status, _) in results.items():
         lines.append(f"tests/test_gamma.py::{name} {status}")
-    lines.append("============================= slowest durations ================================")
+    lines.append(
+        "============================= slowest durations ================================"
+    )
     for name, (_, secs) in results.items():
         if secs is not None:
             lines.append(f"{secs:.3f}s call     tests/test_gamma.py::{name}")
-    lines.append("============================== 1 passed in 0.10s ===============================")
+    lines.append(
+        "============================== 1 passed in 0.10s ==============================="
+    )
     return "\n".join(lines) + "\n"
 
 
@@ -205,7 +211,9 @@ class TestPytestParsing(unittest.TestCase):
         ok = run.tests["tests/test_alpha.py::test_ok"]
         self.assertEqual(ok.phases, {"call": 0.31, "setup": 0.02, "teardown": 0.01})
         self.assertAlmostEqual(ok.seconds or 0.0, 0.34)
-        self.assertAlmostEqual(run.tests["tests/test_alpha.py::test_fail"].seconds or 0.0, 0.05)
+        self.assertAlmostEqual(
+            run.tests["tests/test_alpha.py::test_fail"].seconds or 0.0, 0.05
+        )
         self.assertAlmostEqual(run.total_seconds or 0.0, 0.45)
 
     def test_count_style_progress(self) -> None:
@@ -215,14 +223,20 @@ class TestPytestParsing(unittest.TestCase):
         )
         self.assertEqual(
             outcomes(parse(text)[0]),
-            {"tests/test_a.py::test_one": "passed", "tests/test_a.py::test_two": "failed"},
+            {
+                "tests/test_a.py::test_one": "passed",
+                "tests/test_a.py::test_two": "failed",
+            },
         )
 
     def test_classic_style_without_percent(self) -> None:
         text = "tests/test_a.py::test_one PASSED\ntests/test_a.py::test_two XPASS\n"
         self.assertEqual(
             outcomes(parse(text)[0]),
-            {"tests/test_a.py::test_one": "passed", "tests/test_a.py::test_two": "xpass"},
+            {
+                "tests/test_a.py::test_one": "passed",
+                "tests/test_a.py::test_two": "xpass",
+            },
         )
 
     def test_xdist_prefix(self) -> None:
@@ -230,7 +244,9 @@ class TestPytestParsing(unittest.TestCase):
         run = parse(text)[0]
         self.assertEqual(outcomes(run), {"tests/test_a.py::test_one": "passed"})
         text2 = "[gw1] [ 50%] tests/test_a.py::test_two FAILED\n"
-        self.assertEqual(outcomes(parse(text2)[0]), {"tests/test_a.py::test_two": "failed"})
+        self.assertEqual(
+            outcomes(parse(text2)[0]), {"tests/test_a.py::test_two": "failed"}
+        )
 
     def test_summary_only_quiet_run(self) -> None:
         text = (
@@ -275,7 +291,9 @@ class TestPytestParsing(unittest.TestCase):
             "tests/test_a.py::test_one FAILED   [100%]\nFAILED tests/test_a.py::test_one\n"
             "PASSED tests/test_a.py::test_one\n"
         )
-        self.assertEqual(outcomes(parse(text)[0])["tests/test_a.py::test_one"], "failed")
+        self.assertEqual(
+            outcomes(parse(text)[0])["tests/test_a.py::test_one"], "failed"
+        )
 
     def test_two_sessions_in_one_file_are_two_runs(self) -> None:
         runs = parse(PYTEST_VV + PYTEST_VV)
@@ -296,11 +314,11 @@ class TestPytestParsing(unittest.TestCase):
         self.assertEqual(outcomes(runs[1])["tests/test_a.py::test_one"], "failed")
 
     def test_durations_only(self) -> None:
-        text = (
-            "0.50s call     tests/test_a.py::test_one\n1.25s call     tests/test_a.py::test_two\n"
-        )
+        text = "0.50s call     tests/test_a.py::test_one\n1.25s call     tests/test_a.py::test_two\n"
         run = parse(text)[0]
-        self.assertAlmostEqual(run.tests["tests/test_a.py::test_two"].seconds or 0, 1.25)
+        self.assertAlmostEqual(
+            run.tests["tests/test_a.py::test_two"].seconds or 0, 1.25
+        )
         self.assertIsNone(run.tests["tests/test_a.py::test_two"].outcome)
 
 
@@ -341,11 +359,15 @@ class TestUnittestParsing(unittest.TestCase):
     def test_durations_section(self) -> None:
         head = UNITTEST_V.split("\n----------------------------------------")[0]
         run = parse(head + UNITTEST_DURATIONS_TAIL)[0]
-        self.assertAlmostEqual(run.tests["test_ok (test_beta.BetaTests.test_ok)"].seconds or 0, 0.2)
+        self.assertAlmostEqual(
+            run.tests["test_ok (test_beta.BetaTests.test_ok)"].seconds or 0, 0.2
+        )
         self.assertAlmostEqual(
             run.tests["test_fail (test_beta.BetaTests.test_fail)"].seconds or 0, 0.05
         )
-        self.assertEqual(outcomes(run)["test_ok (test_beta.BetaTests.test_ok)"], "passed")
+        self.assertEqual(
+            outcomes(run)["test_ok (test_beta.BetaTests.test_ok)"], "passed"
+        )
 
     def test_inline_timing(self) -> None:
         text = (
@@ -373,7 +395,9 @@ class TestUnittestParsing(unittest.TestCase):
         self.assertEqual(outcomes(parse(text)[0])["test_u (m.C.test_u)"], "xpass")
 
     def test_two_unittest_runs_in_one_file(self) -> None:
-        runs = parse(UNITTEST_V + UNITTEST_V.replace("test_ok (test_beta", "test_ok (test_beta"))
+        runs = parse(
+            UNITTEST_V + UNITTEST_V.replace("test_ok (test_beta", "test_ok (test_beta")
+        )
         self.assertEqual(len(runs), 2)
         self.assertEqual(len(runs[1].tests), 7)
 
@@ -508,12 +532,23 @@ class TestHostileText(unittest.TestCase):
         self.assertEqual(ttr.parse_seconds("0"), 0.0)
         self.assertEqual(ttr.parse_seconds(".25"), 0.25)
         self.assertEqual(ttr.parse_seconds(str(ttr.MAX_SECONDS)), ttr.MAX_SECONDS)
-        for bad in ("nan", "inf", "-inf", "-0.1", "1e999", str(ttr.MAX_SECONDS + 1), "abc"):
+        for bad in (
+            "nan",
+            "inf",
+            "-inf",
+            "-0.1",
+            "1e999",
+            str(ttr.MAX_SECONDS + 1),
+            "abc",
+        ):
             self.assertIsNone(ttr.parse_seconds(bad), bad)
 
     def test_long_line_ignored(self) -> None:
         stats = ttr.ParseStats()
-        text = "x" * (ttr.MAX_LINE_CHARS + 1) + " PASSED\ntests/a.py::test_ok PASSED [100%]\n"
+        text = (
+            "x" * (ttr.MAX_LINE_CHARS + 1)
+            + " PASSED\ntests/a.py::test_ok PASSED [100%]\n"
+        )
         runs = ttr.parse_text(text, "r", stats, ttr.DEFAULT_MAX_LINES)
         self.assertEqual(stats.ignored_long_lines, 1)
         self.assertEqual(list(runs[0].tests), ["tests/a.py::test_ok"])
@@ -549,7 +584,9 @@ class TestHostileText(unittest.TestCase):
     def test_crlf_endings(self) -> None:
         run = parse(PYTEST_VV.replace("\n", "\r\n"))[0]
         self.assertEqual(len(run.tests), 8)
-        self.assertAlmostEqual(run.tests["tests/test_alpha.py::test_ok"].seconds or 0, 0.34)
+        self.assertAlmostEqual(
+            run.tests["tests/test_alpha.py::test_ok"].seconds or 0, 0.34
+        )
 
 
 # ------------------------------------------------------------------- statistics
@@ -630,9 +667,9 @@ class TestStatistics(unittest.TestCase):
         self.assertFalse(st["tests/test_gamma.py::t"].flaky)
 
     def test_intermittent_skip(self) -> None:
-        runs = parse(pytest_run({"t": ("SKIPPED", 0.0), "u": ("SKIPPED", 0.0)})) + parse(
-            pytest_run({"t": ("PASSED", 1.0), "u": ("SKIPPED", 0.0)})
-        )
+        runs = parse(
+            pytest_run({"t": ("SKIPPED", 0.0), "u": ("SKIPPED", 0.0)})
+        ) + parse(pytest_run({"t": ("PASSED", 1.0), "u": ("SKIPPED", 0.0)}))
         st = self._stats(runs)
         self.assertTrue(st["tests/test_gamma.py::t"].intermittent_skip)
         self.assertFalse(st["tests/test_gamma.py::u"].intermittent_skip)
@@ -663,7 +700,11 @@ class TestStatistics(unittest.TestCase):
         ranked = [s.name for s in ttr.rank_slowest(stats, 10)]
         self.assertEqual(
             ranked,
-            ["tests/test_gamma.py::c", "tests/test_gamma.py::a", "tests/test_gamma.py::b"],
+            [
+                "tests/test_gamma.py::c",
+                "tests/test_gamma.py::a",
+                "tests/test_gamma.py::b",
+            ],
         )
         self.assertEqual(len(ttr.rank_slowest(stats, 2)), 2)
 
@@ -692,10 +733,14 @@ class TestCli(TempDirCase):
 
     def test_env_flag_values(self) -> None:
         p = str(self.write("a.log", PYTEST_VV))
-        self.assertEqual(self.run_cli(p, enable=False, env={"VILNA_TEST_TIME_REPORT": "1"})[0], 0)
+        self.assertEqual(
+            self.run_cli(p, enable=False, env={"VILNA_TEST_TIME_REPORT": "1"})[0], 0
+        )
         for value in ("0", "", "true", "yes", "2"):
             self.assertEqual(
-                self.run_cli(p, enable=False, env={"VILNA_TEST_TIME_REPORT": value})[0], 2, value
+                self.run_cli(p, enable=False, env={"VILNA_TEST_TIME_REPORT": value})[0],
+                2,
+                value,
             )
         self.assertFalse(ttr.enabled({}))
         self.assertTrue(ttr.enabled({}, cli_enable=True))
@@ -713,7 +758,9 @@ class TestCli(TempDirCase):
         runs = self._three_runs()
         code, report = self.run_json(*runs)
         self.assertEqual(code, 1)
-        self.assertEqual([f["name"] for f in report["flaky"]], ["tests/test_gamma.py::flip"])
+        self.assertEqual(
+            [f["name"] for f in report["flaky"]], ["tests/test_gamma.py::flip"]
+        )
         self.assertEqual(report["flaky"][0]["outcomes"], ["passed", "failed", "passed"])
         self.assertEqual(report["run_count"], 3)
         self.assertEqual(report["slowest"][0]["name"], "tests/test_gamma.py::stable")
@@ -730,7 +777,8 @@ class TestCli(TempDirCase):
         code, report = self.run_json("--slow-threshold", "0.3", p)
         self.assertEqual(code, 0)  # default fail-on=unstable
         self.assertEqual(
-            [s["name"] for s in report["over_slow_threshold"]], ["tests/test_alpha.py::test_ok"]
+            [s["name"] for s in report["over_slow_threshold"]],
+            ["tests/test_alpha.py::test_ok"],
         )
         code, report = self.run_json("--slow-threshold", "0.3", "--fail-on", "any", p)
         self.assertEqual(code, 1)
@@ -868,7 +916,9 @@ class TestCli(TempDirCase):
         self.assertIn("test_p[a\\|b]", out)
 
     def test_markdown_control_chars_never_printed(self) -> None:
-        p = str(self.write("a.log", "tests/a.py::test_\u202eevil\x1b[2J PASSED [100%]\n"))
+        p = str(
+            self.write("a.log", "tests/a.py::test_\u202eevil\x1b[2J PASSED [100%]\n")
+        )
         _, out, _ = self.run_cli(p)
         self.assertNotIn("\u202e", out)
         self.assertNotIn("\x1b", out)
@@ -898,7 +948,10 @@ class TestCli(TempDirCase):
         self.assertEqual(off.returncode, 2)
         env["VILNA_TEST_TIME_REPORT"] = "1"
         on = subprocess.run(
-            [sys.executable, str(TOOL), "--json", p], capture_output=True, env=env, check=False
+            [sys.executable, str(TOOL), "--json", p],
+            capture_output=True,
+            env=env,
+            check=False,
         )
         self.assertEqual(on.returncode, 0)
         json.loads(on.stdout)
@@ -1006,16 +1059,23 @@ class TestStrictOutputs(TempDirCase):
         self.assertEqual(outcomes(parse(text)[0])["test_sub (m.C.test_sub)"], "failed")
         res = ttr.TestResult(outcome="skipped", subtest_failed=True)
         self.assertEqual(res.final_outcome, "skipped")
-        self.assertEqual(ttr.TestResult(outcome=None, subtest_failed=True).final_outcome, "failed")
+        self.assertEqual(
+            ttr.TestResult(outcome=None, subtest_failed=True).final_outcome, "failed"
+        )
 
     def test_split_subtest(self) -> None:
         self.assertEqual(
-            ttr._split_subtest("test_a (m.C.test_a) (i=1)"), ("test_a (m.C.test_a)", True)
+            ttr._split_subtest("test_a (m.C.test_a) (i=1)"),
+            ("test_a (m.C.test_a)", True),
         )
-        self.assertEqual(ttr._split_subtest("test_a (m.C.test_a)"), ("test_a (m.C.test_a)", False))
+        self.assertEqual(
+            ttr._split_subtest("test_a (m.C.test_a)"), ("test_a (m.C.test_a)", False)
+        )
 
     def test_durations_with_space_before_s(self) -> None:
-        run = parse("0.5 s call     tests/a.py::test_one\ntest_u (m.C.test_u) ... ok (0.25 s)\n")[0]
+        run = parse(
+            "0.5 s call     tests/a.py::test_one\ntest_u (m.C.test_u) ... ok (0.25 s)\n"
+        )[0]
         self.assertAlmostEqual(run.tests["tests/a.py::test_one"].seconds or 0, 0.5)
         self.assertAlmostEqual(run.tests["test_u (m.C.test_u)"].seconds or 0, 0.25)
 
@@ -1084,7 +1144,11 @@ class TestStrictOutputs(TempDirCase):
         self.assertEqual(parse(text2)[0].tests, {})
 
     def test_long_line_clears_pending(self) -> None:
-        text = "test_doc (m.C.test_doc)\n" + "y" * (ttr.MAX_LINE_CHARS + 1) + "\nDoc. ... FAIL\n"
+        text = (
+            "test_doc (m.C.test_doc)\n"
+            + "y" * (ttr.MAX_LINE_CHARS + 1)
+            + "\nDoc. ... FAIL\n"
+        )
         runs = ttr.parse_text(text, "r", ttr.ParseStats(), 10)
         self.assertNotIn("test_doc (m.C.test_doc)", runs[0].tests)
 
@@ -1127,8 +1191,16 @@ class TestStrictOutputs(TempDirCase):
         self.assertIn("| tests/test_gamma.py::t | SP |", out)
 
     def test_always_failing_with_skips_and_unknown(self) -> None:
-        a = str(self.write("a.log", pytest_run({"t": ("FAILED", 1.0), "u": ("SKIPPED", 0.0)})))
-        b = str(self.write("b.log", pytest_run({"t": ("SKIPPED", 0.0), "u": ("PASSED", 1.0)})))
+        a = str(
+            self.write(
+                "a.log", pytest_run({"t": ("FAILED", 1.0), "u": ("SKIPPED", 0.0)})
+            )
+        )
+        b = str(
+            self.write(
+                "b.log", pytest_run({"t": ("SKIPPED", 0.0), "u": ("PASSED", 1.0)})
+            )
+        )
         _, report = self.run_json(a, b)
         self.assertEqual(report["always_failing"], ["tests/test_gamma.py::t"])
 
@@ -1144,8 +1216,16 @@ class TestStrictOutputs(TempDirCase):
     def test_markdown_full_content(self) -> None:
         runs = []
         data = [
-            {"stable": ("PASSED", 1.0), "flip": ("PASSED", 0.5), "vary": ("PASSED", 0.1)},
-            {"stable": ("PASSED", 1.0), "flip": ("ERROR", 0.5), "vary": ("PASSED", 2.0)},
+            {
+                "stable": ("PASSED", 1.0),
+                "flip": ("PASSED", 0.5),
+                "vary": ("PASSED", 0.1),
+            },
+            {
+                "stable": ("PASSED", 1.0),
+                "flip": ("ERROR", 0.5),
+                "vary": ("PASSED", 2.0),
+            },
         ]
         for i, d in enumerate(data):
             runs.append(str(self.write(f"m{i}.log", pytest_run(d))))
@@ -1155,7 +1235,8 @@ class TestStrictOutputs(TempDirCase):
         self.assertIn("| 1 | m0.log | pytest | 3 | 3 |", out)
         self.assertIn("| 2 | m1.log | pytest | 3 | 3 |", out)
         self.assertIn(
-            "| 1 | tests/test_gamma.py::vary | 2 | 1.050 | 1.050 | 1.905 | 2.000 | 2.100 |", out
+            "| 1 | tests/test_gamma.py::vary | 2 | 1.050 | 1.050 | 1.905 | 2.000 | 2.100 |",
+            out,
         )
         self.assertIn("## Unstable tests: outcome differs between runs", out)
         self.assertIn("| tests/test_gamma.py::flip | PE | 0.500 | 0.00 | 1.0 |", out)
@@ -1178,7 +1259,9 @@ class TestStrictOutputs(TempDirCase):
         self.assertIn("No test times found", out)
         p2 = str(self.write("b.log", pytest_run({"t": ("FAILED", 1.0)})))
         _, out2, _ = self.run_cli(p2)
-        self.assertIn("## Failing in every run where seen\n\n- tests/test_gamma.py::t", out2)
+        self.assertIn(
+            "## Failing in every run where seen\n\n- tests/test_gamma.py::t", out2
+        )
 
     def test_json_parse_counters_and_runs(self) -> None:
         raw = (PYTEST_VV + "\u200b\n").encode() + b"\xff\n"
@@ -1257,13 +1340,23 @@ class TestMoreEdges(TempDirCase):
         self.assertEqual(outcomes(parse(text)[0])["test_sub (m.C.test_sub)"], "failed")
 
     def test_always_failing_needs_a_failure(self) -> None:
-        a = str(self.write("a.log", pytest_run({"s": ("SKIPPED", 0.0), "f": ("FAILED", 1.0)})))
-        b = str(self.write("b.log", pytest_run({"s": ("SKIPPED", 0.0), "f": ("FAILED", 1.0)})))
+        a = str(
+            self.write(
+                "a.log", pytest_run({"s": ("SKIPPED", 0.0), "f": ("FAILED", 1.0)})
+            )
+        )
+        b = str(
+            self.write(
+                "b.log", pytest_run({"s": ("SKIPPED", 0.0), "f": ("FAILED", 1.0)})
+            )
+        )
         _, report = self.run_json(a, b)
         self.assertEqual(report["always_failing"], ["tests/test_gamma.py::f"])
 
     def test_xml_depth_counts_nesting_not_siblings(self) -> None:
-        siblings = "".join(f'<testcase classname="m" name="t{i}" time="0"/>' for i in range(100))
+        siblings = "".join(
+            f'<testcase classname="m" name="t{i}" time="0"/>' for i in range(100)
+        )
         run = parse(f'<testsuite name="s">{siblings}</testsuite>')[0]
         self.assertEqual(len(run.tests), 100)
         deep_ok = "<testsuite>" + "<a>" * 60 + "</a>" * 60 + "</testsuite>"
@@ -1274,7 +1367,9 @@ class TestMoreEdges(TempDirCase):
         self.assertIsNone(ttr.parse_seconds("1.2.3"))
 
     def test_cv_none_for_untimed(self) -> None:
-        runs = parse("tests/a.py::t PASSED [100%]\n") + parse("tests/a.py::t FAILED [100%]\n")
+        runs = parse("tests/a.py::t PASSED [100%]\n") + parse(
+            "tests/a.py::t FAILED [100%]\n"
+        )
         stats = ttr.analyse(runs, cv_threshold=0.5, unstable_ratio=3.0)
         self.assertIsNone(stats[0].cv)
         self.assertTrue(stats[0].flaky)

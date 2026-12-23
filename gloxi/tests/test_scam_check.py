@@ -107,7 +107,7 @@ def test_file_names_and_mail_addresses_are_not_links():
 
 @pytest.mark.parametrize(
     "text",
-    ["", "\x00‮" * 500, "http://" * 5000, "a." * 20000, "це " * 20000, "@.@.@ ://[" * 500],
+    ["", "\x00\u202e" * 500, "http://" * 5000, "a." * 20000, "це " * 20000, "@.@.@ ://[" * 500],
 )
 def test_hostile_input_does_not_raise_or_hang(text):
     sc.wants("Це шахрайство?\n" + text)

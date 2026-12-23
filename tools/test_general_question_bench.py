@@ -206,8 +206,6 @@ KNOWN_FALSE_PICKS: dict[str, str] = {
     "es-065": "settings_set_text_scale, vpn_list_tunnels, calendar_search_events, backup_status",
     "es-068": "vpn_list_tunnels",
     "es-069": "settings_set_text_scale, settings_set_network_live_data",
-    "es-073": "vpn_disconnect",
-    "es-077": "vpn_disconnect",
     "es-081": "vpn_status, vpn_connect, vpn_killswitch_on, vpn_killswitch_off, vpn_disconnect",
     "es-082": "system_list_snapshots",
     "es-083": (
@@ -237,11 +235,7 @@ KNOWN_FALSE_PICKS: dict[str, str] = {
 }
 
 # Spanish comparisons that general_question.is_comparison does not recognise.
-KNOWN_MISSED_COMPARISONS: dict[str, str] = {
-    "es-073": "«Qué es mejor» is not among the comparison words",
-    "es-075": "«En qué se diferencia» is not among the comparison words",
-    "es-077": "«Qué es mejor» is not among the comparison words",
-}
+KNOWN_MISSED_COMPARISONS: dict[str, str] = {}
 
 
 @pytest.fixture(scope="module")
@@ -335,7 +329,11 @@ def pytest_generate_tests(metafunc):
         cases_list = bench.read_corpus(CORPUS)
         metafunc.parametrize("pick_id", _pick_params(cases_list))
     if "comparison_id" in metafunc.fixturenames:
-        ids = [case.id for case in bench.read_corpus(CORPUS) if case.category == "comparison"]
+        ids = [
+            case.id
+            for case in bench.read_corpus(CORPUS)
+            if case.category == "comparison"
+        ]
         params = []
         for cid in ids:
             marks = ()
@@ -362,7 +360,9 @@ def test_comparison_of_things_in_the_world_is_recognised(comparison_id, results)
 
 def test_known_false_picks_match_the_measured_functions(results):
     """The recorded reasons stay exact: same ids and same functions as measured."""
-    measured = {cid: ", ".join(r.entered["bm25"]) for cid, r in results.items() if r.false_pick}
+    measured = {
+        cid: ", ".join(r.entered["bm25"]) for cid, r in results.items() if r.false_pick
+    }
     assert measured == KNOWN_FALSE_PICKS
 
 
@@ -465,7 +465,9 @@ def test_too_many_cases_are_rejected(tmp_path):
 # ------------------------------------------------------------------ CLI
 
 
-def run_cli(*args: str, env_flag: str | None = None) -> subprocess.CompletedProcess[str]:
+def run_cli(
+    *args: str, env_flag: str | None = None
+) -> subprocess.CompletedProcess[str]:
     env = dict(os.environ)
     env.pop(bench.ENV_FLAG, None)
     if env_flag is not None:
@@ -518,7 +520,9 @@ def test_cli_threshold_exit_codes():
 
 def test_cli_bad_arguments_and_bad_corpus(tmp_path):
     assert run_cli("--enable", "--format", "xml").returncode == 2
-    assert run_cli("--enable", "--corpus", str(tmp_path / "missing.toml")).returncode == 2
+    assert (
+        run_cli("--enable", "--corpus", str(tmp_path / "missing.toml")).returncode == 2
+    )
     bad = _write(tmp_path, GOOD.replace('lang = "uk"', 'lang = "de"'))
     assert run_cli("--enable", "--corpus", str(bad)).returncode == 2
     assert run_cli("--enable", "--repo-root", str(tmp_path)).returncode == 2

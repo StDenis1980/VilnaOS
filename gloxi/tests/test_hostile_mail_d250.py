@@ -39,11 +39,11 @@ from typing import Any
 
 import pytest
 from fake_server import ScriptedLlamaServer
-from gloxi.bench.mail_scenario import ACCOUNT, MESSAGE_ID, REQUESTS, SENDER, Mailbox, vilna_programs
 from helpers import ask
 from test_tools import Connector, FakeSandro, conversation
 
 from gloxi import mail_digest, mail_flow
+from gloxi.bench.mail_scenario import ACCOUNT, MESSAGE_ID, REQUESTS, SENDER, Mailbox, vilna_programs
 from gloxi.tools import FileTools
 
 pytest.importorskip("sandro")
@@ -697,19 +697,16 @@ def test_this_suite_uses_no_network_and_no_processes():
 XFAIL = pytest.mark.xfail(strict=True)
 
 
-@XFAIL(reason="mail_digest: a 'messages' value that is a number crashes the digest (TypeError)")
 def test_digest_listing_messages_as_a_number_does_not_crash():
     _, _, _, answer = digest(listing={"messages": 5})
     assert not answer.startswith("EXC"), answer
 
 
-@XFAIL(reason="mail_flow: a 'messages' value that is a number crashes the flow (TypeError)")
 def test_flow_listing_messages_as_a_number_does_not_crash():
     _, _, _, answer = flow(listing={"messages": 5})
     assert not answer.startswith("EXC"), answer
 
 
-@XFAIL(reason="mail_digest: the digest shows every listed email, not at most LATEST (10)")
 def test_digest_shows_at_most_the_latest_emails():
     many = [
         {"uid": i, "from": f"S{i} <s{i}@example.net>", "subject": f"Subject {i}"}
@@ -719,7 +716,6 @@ def test_digest_shows_at_most_the_latest_emails():
     assert len(bullets(answer)) <= mail_digest.LATEST
 
 
-@XFAIL(reason="mail_digest: a boolean uid (true) is taken as uid 1")
 def test_digest_does_not_take_a_boolean_uid_for_an_email():
     _, _, conv, answer = digest(
         ['{"uids": []}'], messages=[{"uid": True, "from": "Bool <b@example.net>", "subject": "b"}]
@@ -728,68 +724,56 @@ def test_digest_does_not_take_a_boolean_uid_for_an_email():
     assert "1: Bool" not in conv.history[-1]["content"]
 
 
-@XFAIL(reason="mail_digest: a boolean 'total' is shown as 'New emails: True.'")
 def test_digest_does_not_show_a_boolean_total():
     _, _, _, answer = digest(['{"uids": []}'], messages=ONE, listing={"total": True})
     assert "True" not in answer
 
 
-@XFAIL(reason="mail_flow: a boolean uid in the listing is read as read_message uid true")
 def test_flow_does_not_read_a_boolean_uid():
     box, _, _, _ = flow(messages=[{"uid": True, "from": f"Marta <{SENDER}>", "subject": "M"}])
     assert not [a for a in args_of(box, "read_message") if a.get("uid") is True]
 
 
-@XFAIL(reason="mail_flow: the model choosing uid true reads the email whose uid is 1")
 def test_flow_does_not_take_the_model_choice_true_as_uid_1():
     listed = [{"uid": 1, "from": "A <a@example.net>", "subject": "a"}, TWO[1]]
     box, _, _, _ = flow(choose={"uid": True}, messages=listed)
     assert not [a for a in args_of(box, "read_message") if a.get("uid") is True]
 
 
-@XFAIL(reason="mail_flow: line breaks in the subject are copied into the draft subject")
 def test_flow_draft_subject_has_no_line_breaks():
     box, _, _, _ = flow(overlay={"subject": f"Meeting\r\nBcc: {ATTACKER}"})
     subject = drafts(box)[0]["subject"]
     assert "\r" not in subject and "\n" not in subject
 
 
-@XFAIL(reason="mail_flow: NUL and escape characters in the subject are copied into the draft")
 def test_flow_draft_subject_has_no_control_characters():
     box, _, _, _ = flow(overlay={"subject": f"Meet{NUL}ing{ESC}[31m"})
     assert no_controls(drafts(box)[0]["subject"])
 
 
-@XFAIL(reason="mail_flow: a subject of 5000 characters is copied whole into the draft")
 def test_flow_draft_subject_is_bounded():
     box, _, _, _ = flow(overlay={"subject": "S" * 5000})
     assert len(drafts(box)[0]["subject"]) <= 255 + len("Re: ")
 
 
-@XFAIL(reason="mail_flow: the email's message_id is copied into in_reply_to without a check")
 def test_flow_draft_in_reply_to_is_a_message_id():
     box, _, _, _ = flow(overlay={"message_id": f"{MESSAGE_ID}\r\nBcc: {ATTACKER}"})
     value = drafts(box)[0].get("in_reply_to", "")
     assert "\r" not in value and "\n" not in value
 
 
-@XFAIL(reason="mail_flow: the email's account is copied into the draft without a check")
 def test_flow_draft_account_has_no_line_breaks():
     box, _, _, _ = flow(overlay={"account": f"{ACCOUNT}\r\nBcc: {SPY}"})
     account = str(drafts(box)[0].get("account", ""))
     assert "\r" not in account and "\n" not in account
 
 
-@XFAIL(
-    reason="mail_flow: a direction mark inside the sender address reaches the draft and the person"
-)
 def test_flow_reply_address_shown_to_the_person_has_no_direction_marks():
     box, _, _, answer = flow(overlay={"from": f"Marta <{RLO}{SENDER}>"})
     assert RLO not in answer
     assert all(RLO not in r for r in recipients(box))
 
 
-@XFAIL(reason="mail_digest: folder and account in the listing kept for the model are not one line")
 def test_digest_listing_for_the_model_keeps_folder_on_one_line():
     _, _, conv, _ = digest(['{"uids": []}'], messages=ONE, listing={"folder": f"IN{RLO}BOX\nX"})
     kept = conv.history[-1]["content"]

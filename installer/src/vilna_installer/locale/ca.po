@@ -978,7 +978,7 @@ msgid "Portuguese"
 msgstr "Portuguès"
 
 msgid "Quit the installer?"
-msgstr "Voleu sortir de l'instal·lador?"
+msgstr "Sortir de l'instal·lador?"
 
 msgid "Nothing on your computer has been changed. You can start the installer again from the desktop."
 msgstr "No s'ha canviat res a l'ordinador. Podeu tornar a obrir l'instal·lador des de l'escriptori."

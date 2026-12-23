@@ -40,7 +40,14 @@ LANGS = ("uk", "es", "ca", "ca@valencia")
 # status: "diff" = confident, in the proposed diff; "table" = offered in the table only;
 # "keep" = no shorter natural variant.
 PROPOSALS: tuple[tuple[str, str, str, str, str | None, str], ...] = (
-    ("uk", "backup/src/vilna_backup/locale/uk.po", "Block", "Заблокувати", "Блокувати", "table"),
+    (
+        "uk",
+        "backup/src/vilna_backup/locale/uk.po",
+        "Block",
+        "Заблокувати",
+        "Блокувати",
+        "table",
+    ),
     (
         "uk",
         "backup/src/vilna_backup/locale/uk.po",
@@ -107,7 +114,14 @@ PROPOSALS: tuple[tuple[str, str, str, str, str | None, str], ...] = (
         "Встановлення Вільна",
         "table",
     ),
-    ("uk", "installer/src/vilna_installer/locale/uk.po", "Send", "Надіслати", None, "keep"),
+    (
+        "uk",
+        "installer/src/vilna_installer/locale/uk.po",
+        "Send",
+        "Надіслати",
+        None,
+        "keep",
+    ),
     (
         "uk",
         "installer/src/vilna_installer/locale/uk.po",
@@ -132,8 +146,22 @@ PROPOSALS: tuple[tuple[str, str, str, str, str | None, str], ...] = (
         "Встановлення Вільна",
         "table",
     ),
-    ("uk", "installer/src/vilna_installer/locale/uk.po", "Skip", "Пропустити", None, "keep"),
-    ("uk", "installer/src/vilna_installer/locale/uk.po", "Stay", "Залишитися", "Лишитися", "diff"),
+    (
+        "uk",
+        "installer/src/vilna_installer/locale/uk.po",
+        "Skip",
+        "Пропустити",
+        None,
+        "keep",
+    ),
+    (
+        "uk",
+        "installer/src/vilna_installer/locale/uk.po",
+        "Stay",
+        "Залишитися",
+        "Лишитися",
+        "diff",
+    ),
     (
         "uk",
         "reports/feedback/src/vilna_feedback/locale/uk.po",
@@ -142,8 +170,22 @@ PROPOSALS: tuple[tuple[str, str, str, str, str | None, str], ...] = (
         "Читати",
         "table",
     ),
-    ("uk", "reports/feedback/src/vilna_feedback/locale/uk.po", "Send", "Надіслати", None, "keep"),
-    ("uk", "reports/feedback/src/vilna_feedback/locale/uk.po", "Sent", "Надіслано", None, "keep"),
+    (
+        "uk",
+        "reports/feedback/src/vilna_feedback/locale/uk.po",
+        "Send",
+        "Надіслати",
+        None,
+        "keep",
+    ),
+    (
+        "uk",
+        "reports/feedback/src/vilna_feedback/locale/uk.po",
+        "Sent",
+        "Надіслано",
+        None,
+        "keep",
+    ),
     (
         "uk",
         "reports/feedback/src/vilna_feedback/locale/uk.po",
@@ -228,7 +270,14 @@ PROPOSALS: tuple[tuple[str, str, str, str, str | None, str], ...] = (
         "Leer respuestas en voz alta",
         "diff",
     ),
-    ("es", "gloxi/po/es.po", "archives", "archivos comprimidos", "comprimidos", "table"),
+    (
+        "es",
+        "gloxi/po/es.po",
+        "archives",
+        "archivos comprimidos",
+        "comprimidos",
+        "table",
+    ),
     (
         "es",
         "gloxi/po/es.po",
@@ -277,7 +326,14 @@ PROPOSALS: tuple[tuple[str, str, str, str, str | None, str], ...] = (
         "Modelo en la nube desactivado hasta iniciar sesión",
         "diff",
     ),
-    ("es", "installer/src/vilna_installer/locale/es.po", "Next", "Siguiente", None, "keep"),
+    (
+        "es",
+        "installer/src/vilna_installer/locale/es.po",
+        "Next",
+        "Siguiente",
+        None,
+        "keep",
+    ),
     (
         "es",
         "installer/src/vilna_installer/locale/es.po",
@@ -399,7 +455,14 @@ PROPOSALS: tuple[tuple[str, str, str, str, str | None, str], ...] = (
         "No es poden llistar els dispositius",
         "diff",
     ),
-    ("ca", "gloxi/po/ca.po", "How often?", "Amb quina freqüència?", "Cada quant?", "table"),
+    (
+        "ca",
+        "gloxi/po/ca.po",
+        "How often?",
+        "Amb quina freqüència?",
+        "Cada quant?",
+        "table",
+    ),
     (
         "ca",
         "gloxi/po/ca.po",
@@ -693,7 +756,14 @@ PROPOSALS: tuple[tuple[str, str, str, str, str | None, str], ...] = (
         "Cap informe de fallades.",
         "diff",
     ),
-    ("ca@valencia", "sandro/src/sandro/locale/ca@valencia.po", "July", "de juliol", None, "keep"),
+    (
+        "ca@valencia",
+        "sandro/src/sandro/locale/ca@valencia.po",
+        "July",
+        "de juliol",
+        None,
+        "keep",
+    ),
     (
         "ca@valencia",
         "sandro/src/sandro/locale/ca@valencia.po",
@@ -790,7 +860,9 @@ def _ids(rows: list[tuple[str, str, str, str, str | None, str]]) -> list[str]:
 def _msgstr(path: str, msgid: str) -> str:
     catalog = pul.parse_po(pul.read_safe_text(REPO / path))
     found = [e for e in catalog.entries if e.msgid == msgid and e.msgctxt is None]
-    assert len(found) == 1, f"{path}: expected one entry for {msgid!r}, found {len(found)}"
+    assert len(found) == 1, (
+        f"{path}: expected one entry for {msgid!r}, found {len(found)}"
+    )
     return found[0].msgstr.get(0, "")
 
 
@@ -800,7 +872,11 @@ def _placeholders(text: str) -> list[str]:
 
 def _max_len(msgid: str) -> int:
     src = len(pul.strip_mnemonics(msgid))
-    limit = pul.DEFAULT_SHORT_MAX_RATIO if src <= pul.DEFAULT_SHORT_LIMIT else pul.DEFAULT_MAX_RATIO
+    limit = (
+        pul.DEFAULT_SHORT_MAX_RATIO
+        if src <= pul.DEFAULT_SHORT_LIMIT
+        else pul.DEFAULT_MAX_RATIO
+    )
     best = 0
     for n in range(src, 10 * src + 2):
         if n / src <= limit:
@@ -833,7 +909,11 @@ def test_every_flagged_string_is_listed() -> None:
         rel = path.relative_to(REPO).as_posix()
         catalog = pul.parse_po(pul.read_safe_text(path))
         _, findings = pul.check_catalog(
-            catalog, file=rel, component=pul.component_of(rel), language=lang, config=config
+            catalog,
+            file=rel,
+            component=pul.component_of(rel),
+            language=lang,
+            config=config,
         )
         for f in findings:
             if f.rule in {"length_ratio", "hard_limit"}:
@@ -865,7 +945,9 @@ def test_shorter_wording_keeps_placeholders_and_edges(
 
 
 @pytest.mark.parametrize("row", SHORTER_ROWS, ids=_ids(SHORTER_ROWS))
-def test_shorter_wording_fits_the_limit(row: tuple[str, str, str, str, str | None, str]) -> None:
+def test_shorter_wording_fits_the_limit(
+    row: tuple[str, str, str, str, str | None, str],
+) -> None:
     _, _, msgid, before, after, _ = row
     assert after is not None
     limit = _max_len(msgid)
@@ -877,10 +959,6 @@ def _xfail_until_applied(row: tuple[str, str, str, str, str | None, str]) -> obj
     lang, path, mid, _, _, _ = row
     return pytest.param(
         row,
-        marks=pytest.mark.xfail(
-            strict=True,
-            reason=f"D241 proposed diff for {lang} {path} {mid!r} is not applied",
-        ),
         id=f"{lang}:{Path(path).parts[0]}:{mid}",
     )
 

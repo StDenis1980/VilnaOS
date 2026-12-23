@@ -62,7 +62,9 @@ OPTIONAL_KEYS = frozenset({"channel"})
 _ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
 _CATEGORY = re.compile(r"[a-z][a-z0-9_]{0,31}")
 
-DEFAULT_CORPUS = Path(__file__).resolve().parent.parent / "bench" / "scam_check_cases.toml"
+DEFAULT_CORPUS = (
+    Path(__file__).resolve().parent.parent / "bench" / "scam_check_cases.toml"
+)
 DEFAULT_GLOXI_SRC = Path(__file__).resolve().parent.parent / "gloxi" / "src"
 
 # Reserved names that a synthetic corpus may use (RFC 2606 / RFC 6761).
@@ -90,7 +92,9 @@ _IPV4 = re.compile(r"(?<![\w.])(?:\d{1,3}\.){3}\d{1,3}(?![\w.])")
 _INTL_PHONE = re.compile(r"\+\d[\d\s()-]{6,20}\d")
 _IBAN = re.compile(r"\b[A-Z]{2}\d{2}(?:[ -]?[A-Z0-9]{4}){2,7}(?:[ -]?[A-Z0-9]{1,4})?\b")
 # File-like endings that are not domains.
-_NOT_TLD = frozenset({"pdf", "txt", "doc", "docx", "jpg", "png", "zip", "odt", "xls", "xlsx"})
+_NOT_TLD = frozenset(
+    {"pdf", "txt", "doc", "docx", "jpg", "png", "zip", "odt", "xls", "xlsx"}
+)
 
 
 class InputError(Exception):
@@ -154,7 +158,12 @@ class Tally:
         else:
             f1 = 2 * precision * recall / (precision + recall)
         accuracy = (self.tp + self.tn) / self.total if self.total else None
-        return {"precision": precision, "recall": recall, "f1": f1, "accuracy": accuracy}
+        return {
+            "precision": precision,
+            "recall": recall,
+            "f1": f1,
+            "accuracy": accuracy,
+        }
 
 
 @dataclass
@@ -218,7 +227,9 @@ def read_text_safe(path: Path, max_bytes: int) -> str:
         if not stat.S_ISREG(st.st_mode):
             raise InputError(f"not a regular file: {shown(str(path))}")
         if st.st_size > max_bytes:
-            raise InputError(f"file exceeds size limit ({st.st_size} > {max_bytes} bytes)")
+            raise InputError(
+                f"file exceeds size limit ({st.st_size} > {max_bytes} bytes)"
+            )
         chunks: list[bytes] = []
         total = 0
         while True:
@@ -272,7 +283,9 @@ def parse_corpus(text: str, source: str = "corpus") -> list[Case]:
             raise InputError(f"{where}: missing {', '.join(sorted(missing))}")
         unknown = set(row) - REQUIRED_KEYS - OPTIONAL_KEYS
         if unknown:
-            raise InputError(f"{where}: unknown keys: {shown(', '.join(sorted(unknown)))}")
+            raise InputError(
+                f"{where}: unknown keys: {shown(', '.join(sorted(unknown)))}"
+            )
         for key in REQUIRED_KEYS | (OPTIONAL_KEYS & set(row)):
             if not isinstance(row[key], str):
                 raise InputError(f"{where}: {key} must be a string")
@@ -283,7 +296,9 @@ def parse_corpus(text: str, source: str = "corpus") -> list[Case]:
             raise InputError(f"{where}: duplicate id {cid}")
         seen.add(cid)
         if row["lang"] not in LANGUAGES:
-            raise InputError(f"{where} ({cid}): lang must be one of {', '.join(LANGUAGES)}")
+            raise InputError(
+                f"{where} ({cid}): lang must be one of {', '.join(LANGUAGES)}"
+            )
         if row["label"] not in LABELS:
             raise InputError(f"{where} ({cid}): label must be benign or scam")
         if not _CATEGORY.fullmatch(row["category"]):
@@ -295,8 +310,12 @@ def parse_corpus(text: str, source: str = "corpus") -> list[Case]:
         if not body.strip():
             raise InputError(f"{where}: empty text")
         if len(body) > MAX_TEXT_CHARS:
-            raise InputError(f"{where} ({cid}): text longer than {MAX_TEXT_CHARS} characters")
-        cases.append(Case(cid, row["lang"], row["label"], row["category"], body, channel))
+            raise InputError(
+                f"{where} ({cid}): text longer than {MAX_TEXT_CHARS} characters"
+            )
+        cases.append(
+            Case(cid, row["lang"], row["label"], row["category"], body, channel)
+        )
     return cases
 
 
@@ -329,7 +348,9 @@ def privacy_findings(cases: Sequence[Case]) -> list[str]:
             if host.rsplit(".", 1)[-1].lower() in _NOT_TLD or _IPV4.fullmatch(host):
                 continue
             if not _reserved_host(host):
-                found.append(f"{case.id}: host {shown(host, 60)} is not a reserved example domain")
+                found.append(
+                    f"{case.id}: host {shown(host, 60)} is not a reserved example domain"
+                )
         for match in _IPV4.finditer(text):
             if not _doc_ip(match.group(0)):
                 found.append(f"{case.id}: IP address outside the documentation ranges")
@@ -442,7 +463,9 @@ def render_markdown(report: Report) -> str:
                 f"| {lang} | {label} | {counts['scam']} | {counts['weigh']} | {counts['none']} |"
             )
     lines += ["", "## Scam cases by language and category", ""]
-    lines.append("| lang | category | scams | flagged (TP) | missed (FN) | of them weigh | none |")
+    lines.append(
+        "| lang | category | scams | flagged (TP) | missed (FN) | of them weigh | none |"
+    )
     lines.append("| --- | --- | ---: | ---: | ---: | ---: | ---: |")
     scam_cats = sorted({o.case.category for o in outcomes if o.case.label == "scam"})
     for lang in langs:
@@ -450,7 +473,9 @@ def render_markdown(report: Report) -> str:
             rows = [
                 o
                 for o in outcomes
-                if o.case.lang == lang and o.case.label == "scam" and o.case.category == cat
+                if o.case.lang == lang
+                and o.case.label == "scam"
+                and o.case.category == cat
             ]
             if not rows:
                 continue
@@ -463,13 +488,17 @@ def render_markdown(report: Report) -> str:
     lines += ["", "## Benign cases by language and category", ""]
     lines.append("| lang | category | benign | false alarms (FP) | of them weigh |")
     lines.append("| --- | --- | ---: | ---: | ---: |")
-    benign_cats = sorted({o.case.category for o in outcomes if o.case.label == "benign"})
+    benign_cats = sorted(
+        {o.case.category for o in outcomes if o.case.label == "benign"}
+    )
     for lang in langs:
         for cat in benign_cats:
             rows = [
                 o
                 for o in outcomes
-                if o.case.lang == lang and o.case.label == "benign" and o.case.category == cat
+                if o.case.lang == lang
+                and o.case.label == "benign"
+                and o.case.category == cat
             ]
             if not rows:
                 continue
@@ -482,11 +511,15 @@ def render_markdown(report: Report) -> str:
     for title, rows in (("False positives", fps), ("False negatives", fns)):
         lines += ["", f"## {title} ({len(rows)})", ""]
         if rows:
-            lines.append("| id | lang | category | verdict | signs | bad links | text |")
+            lines.append(
+                "| id | lang | category | verdict | signs | bad links | text |"
+            )
             lines.append("| --- | --- | --- | --- | --- | --- | --- |")
             lines += [_case_row(o) for o in rows[:MAX_SHOWN]]
             if len(rows) > MAX_SHOWN:
-                lines.append(f"| ... | | | | | | {len(rows) - MAX_SHOWN} more, see --format json |")
+                lines.append(
+                    f"| ... | | | | | | {len(rows) - MAX_SHOWN} more, see --format json |"
+                )
         else:
             lines.append("None.")
     if report.privacy:
@@ -527,7 +560,9 @@ def render_json(report: Report) -> str:
     for o in outcomes:
         lang_map = by_lang_cat.setdefault(o.case.lang, {})
         key = f"{o.case.label}/{o.case.category}"
-        entry = lang_map.setdefault(key, {"cases": 0, "flagged": 0, "weigh": 0, "none": 0})
+        entry = lang_map.setdefault(
+            key, {"cases": 0, "flagged": 0, "weigh": 0, "none": 0}
+        )
         entry["cases"] += 1
         entry["flagged"] += int(o.flagged)
         entry["weigh"] += int(o.verdict == "weigh")
@@ -536,7 +571,9 @@ def render_json(report: Report) -> str:
         "corpus": report.corpus,
         "flag_on": report.flag_on,
         "overall": _tally_dict(overall),
-        "by_language": {lang: _tally_dict(by_lang[lang]) for lang in LANGUAGES if lang in by_lang},
+        "by_language": {
+            lang: _tally_dict(by_lang[lang]) for lang in LANGUAGES if lang in by_lang
+        },
         "by_language_category": {
             lang: dict(sorted(by_lang_cat[lang].items()))
             for lang in LANGUAGES
@@ -580,7 +617,9 @@ def build_parser() -> argparse.ArgumentParser:
         prog="scam_check_bench.py",
         description="Measure gloxi.scam_check on a labelled corpus of messages (offline).",
     )
-    parser.add_argument("--corpus", type=Path, default=DEFAULT_CORPUS, help="corpus TOML file")
+    parser.add_argument(
+        "--corpus", type=Path, default=DEFAULT_CORPUS, help="corpus TOML file"
+    )
     parser.add_argument(
         "--gloxi-src", type=Path, default=DEFAULT_GLOXI_SRC, help="path to gloxi/src"
     )
@@ -591,15 +630,25 @@ def build_parser() -> argparse.ArgumentParser:
         default="scam",
         help="count only the 'scam' verdict (default) or 'weigh' too as flagged",
     )
-    parser.add_argument("--lang", action="append", choices=LANGUAGES, help="only this language")
-    parser.add_argument("--min-precision", type=_ratio, help="exit 1 if precision is lower")
+    parser.add_argument(
+        "--lang", action="append", choices=LANGUAGES, help="only this language"
+    )
+    parser.add_argument(
+        "--min-precision", type=_ratio, help="exit 1 if precision is lower"
+    )
     parser.add_argument("--min-recall", type=_ratio, help="exit 1 if recall is lower")
-    parser.add_argument("--validate-only", action="store_true", help="validate the corpus and exit")
-    parser.add_argument("--enable", action="store_true", help=f"enable (or set {ENV_FLAG}=1)")
+    parser.add_argument(
+        "--validate-only", action="store_true", help="validate the corpus and exit"
+    )
+    parser.add_argument(
+        "--enable", action="store_true", help=f"enable (or set {ENV_FLAG}=1)"
+    )
     return parser
 
 
-def main(argv: Sequence[str] | None = None, env: Mapping[str, str] | None = None) -> int:
+def main(
+    argv: Sequence[str] | None = None, env: Mapping[str, str] | None = None
+) -> int:
     parser = build_parser()
     try:
         args = parser.parse_args(argv)
@@ -614,11 +663,15 @@ def main(argv: Sequence[str] | None = None, env: Mapping[str, str] | None = None
         )
         return 2
     try:
-        cases = parse_corpus(read_text_safe(args.corpus, MAX_FILE_BYTES), shown(args.corpus.name))
+        cases = parse_corpus(
+            read_text_safe(args.corpus, MAX_FILE_BYTES), shown(args.corpus.name)
+        )
         privacy = privacy_findings(cases)
         if args.validate_only:
             benign = sum(c.label == "benign" for c in cases)
-            print(f"corpus OK: {len(cases)} cases ({benign} benign, {len(cases) - benign} scam)")
+            print(
+                f"corpus OK: {len(cases)} cases ({benign} benign, {len(cases) - benign} scam)"
+            )
             for item in privacy:
                 print(f"privacy: {shown(item)}", file=sys.stderr)
             return 1 if privacy else 0
@@ -633,13 +686,18 @@ def main(argv: Sequence[str] | None = None, env: Mapping[str, str] | None = None
         print(f"error: {shown(str(exc), 300)}", file=sys.stderr)
         return 2
     report = Report(args.corpus.name, args.flag_on, outcomes, privacy)
-    sys.stdout.write(render_json(report) if args.format == "json" else render_markdown(report))
+    sys.stdout.write(
+        render_json(report) if args.format == "json" else render_markdown(report)
+    )
     overall = Tally()
     for outcome in outcomes:
         overall.add(outcome)
     metrics = overall.metrics()
     failed = bool(privacy)
-    if args.min_precision is not None and (metrics["precision"] or 0.0) < args.min_precision:
+    if (
+        args.min_precision is not None
+        and (metrics["precision"] or 0.0) < args.min_precision
+    ):
         failed = True
     if args.min_recall is not None and (metrics["recall"] or 0.0) < args.min_recall:
         failed = True

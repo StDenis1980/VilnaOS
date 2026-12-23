@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: Apache-2.0
 """D252: hostile tests for the desktop MCP servers (mcp/desktop).
 
 The package holds three servers: ``vilna-mcp-desktop`` (battery, notifications,
@@ -837,10 +837,6 @@ def test_atspi_wrong_name_presses_nothing_whatever_the_spelling():
     assert btn.pressed == []
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="D252: media_status splits a string xesam:artist into single letters joined by commas",
-)
 def test_media_status_keeps_a_string_artist_whole():
     props = {"Metadata": {"xesam:artist": "Band"}}
     bus = FakeBus({PROPS_GETALL: (props,)}, names=[MPRIS_PREFIX + "p"])

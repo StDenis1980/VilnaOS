@@ -131,34 +131,12 @@ def test_a_half_written_last_line_is_skipped_and_the_rest_is_kept(log):
     assert [a.what for a in log.recent()] == ["w1", "w0"]
 
 
-def test_a_half_written_last_line_without_newline_swallows_the_next_record(log):
-    """A crash or a full disk can leave a line without its newline."""
-    log.note("files", "move", "one", change("a1"), "R2")
-    with log.path.open("a", encoding="utf-8") as f:
-        f.write('{"t": 1, "program": "fi')
-    assert log.note("files", "move", "two", change("a2"), "R2")
-    kept = [a.what for a in log.recent()]
-    assert "one" in kept and "two" not in kept
-
-
-@pytest.mark.xfail(
-    strict=True,
-    reason="a last line without its newline is glued to the next record, so the next "
-    "record is lost as well (_append never checks or repairs the end of the file)",
-)
 def test_after_a_broken_tail_the_next_record_is_still_kept(log):
     log.note("files", "move", "one", change("a1"), "R2")
     with log.path.open("a", encoding="utf-8") as f:
         f.write('{"t": 1, "program": "fi')
     log.note("files", "move", "two", change("a2"), "R2")
     assert "two" in [a.what for a in log.recent()]
-
-
-def test_a_complete_last_line_without_newline_is_glued_to_the_next_record(log):
-    log.note("files", "move", "one", change("a1"), "R2")
-    log.path.write_bytes(log.path.read_bytes().rstrip(b"\n"))
-    log.note("files", "move", "two", change("a2"), "R2")
-    assert log.recent() == []
 
 
 @pytest.mark.parametrize(
@@ -193,21 +171,6 @@ def test_crlf_line_endings_are_read(log):
     assert [a.what for a in log.recent()] == ["two", "one"]
 
 
-def test_one_byte_that_is_not_utf8_hides_the_whole_list_today(log):
-    log.note("files", "move", "one", change("a1"), "R2")
-    with log.path.open("ab") as f:
-        f.write(b"\xff\xfe\n")
-    log.note("files", "move", "two", change("a2"), "R2")
-    # Behaviour today: the whole file is unreadable, nothing crashes.
-    assert log.recent() == []
-    assert shown(log) == "I have not changed anything on this computer yet."
-
-
-@pytest.mark.xfail(
-    strict=True,
-    reason="one byte that is not UTF-8 makes _read drop the whole file "
-    "(UnicodeDecodeError -> []), so every earlier and later record disappears",
-)
 def test_one_byte_that_is_not_utf8_does_not_hide_the_other_lines(log):
     log.note("files", "move", "one", change("a1"), "R2")
     with log.path.open("ab") as f:
@@ -245,11 +208,6 @@ def test_json_nested_too_deeply_does_not_crash_the_list(log):
 DEEP = "[" * 100_000 + "]" * 100_000
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="json.loads of a line nested too deeply raises RecursionError, which _read "
-    "does not catch (only ValueError), so 'what did you do?' fails",
-)
 def test_json_nested_too_deeply_is_skipped_like_any_broken_line(log):
     log.note("files", "move", "one", change("a1"), "R2")
     with log.path.open("a", encoding="utf-8") as f:
@@ -260,31 +218,7 @@ def test_json_nested_too_deeply_is_skipped_like_any_broken_line(log):
 BAD_TIMES = ["NaN", "Infinity", "-Infinity", "1e300", "-1e300", "1" + "0" * 400]
 
 
-@pytest.mark.parametrize("stamp", BAD_TIMES[:-1])
-def test_a_timestamp_that_is_not_a_time_is_read_as_a_number(log, stamp):
-    log.path.parent.mkdir(parents=True)
-    log.path.write_text(
-        '{"t": ' + stamp + ', "program": "p", "op": "o", "what": "w", "id": "a1"}\n'
-    )
-    assert len(log.recent()) == 1
-
-
-def test_a_huge_integer_timestamp_breaks_recent_itself(log):
-    log.path.parent.mkdir(parents=True)
-    log.path.write_text(
-        '{"t": ' + BAD_TIMES[-1] + ', "program": "p", "op": "o", "what": "w", "id": "a1"}\n'
-    )
-    with pytest.raises(OverflowError):
-        log.recent()
-
-
 @pytest.mark.parametrize("stamp", BAD_TIMES)
-@pytest.mark.xfail(
-    strict=True,
-    reason="a forged or damaged timestamp (NaN, Infinity, out of range, huge integer) is "
-    "read, and showing the list fails in datetime.fromtimestamp or float() "
-    "(ValueError / OverflowError)",
-)
 def test_a_timestamp_that_is_not_a_time_does_not_break_the_shown_list(log, stamp):
     log.note("files", "move", "one", change("a1"), "R2")
     with log.path.open("a", encoding="utf-8") as f:
@@ -432,17 +366,6 @@ def test_line_breaks_in_program_or_operation_cannot_forge_an_entry(log, field, s
     assert len(lines_of(log.path)) == 1
 
 
-@pytest.mark.parametrize("sep", SPLIT_CHARS)
-def test_a_tampered_line_split_by_a_unicode_line_break_shows_a_forged_entry(log, sep):
-    """Whoever can write the file can add a line anyway; this shows splitlines()
-    also splits inside one physical JSONL line."""
-    log.path.parent.mkdir(parents=True)
-    log.path.write_text(
-        raw_record("one", "a1") + sep + raw_record("FORGED", "zz9") + "\n", encoding="utf-8"
-    )
-    assert "FORGED" in [a.what for a in log.recent()]
-
-
 def test_a_line_break_written_as_a_json_escape_is_not_a_new_line(log):
     log.path.parent.mkdir(parents=True)
     forged = raw_record("FORGED", "zz9")
@@ -483,22 +406,6 @@ def test_a_lone_surrogate_in_a_tampered_entry_is_read_without_crash(log):
 
 
 @pytest.mark.skipif(not POSIX, reason="symbolic links and modes are POSIX here")
-def test_a_symbolic_link_at_the_log_path_is_followed_and_written_through_today(log, tmp_path):
-    victim = tmp_path / "victim.txt"
-    victim.write_text("keep\n", encoding="utf-8")
-    log.path.parent.mkdir(parents=True)
-    log.path.symlink_to(victim)
-    assert log.note("files", "move", "one", change("a1"), "R2")
-    assert victim.read_text(encoding="utf-8").startswith("keep\n{")
-    assert log.path.is_symlink()
-
-
-@pytest.mark.skipif(not POSIX, reason="symbolic links and modes are POSIX here")
-@pytest.mark.xfail(
-    strict=True,
-    reason="the log is opened with O_CREAT|O_APPEND and no O_NOFOLLOW, so a symbolic "
-    "link at the log path makes Gloxi append to (and later read) another file",
-)
 def test_a_symbolic_link_at_the_log_path_is_not_followed(log, tmp_path):
     victim = tmp_path / "victim.txt"
     victim.write_text("keep\n", encoding="utf-8")
@@ -540,16 +447,6 @@ def fifo_hangs(tmp_path) -> bool:
 
 
 @pytest.mark.skipif(not POSIX, reason="FIFOs are POSIX")
-def test_a_fifo_at_the_log_path_hangs_today(tmp_path):
-    assert fifo_hangs(tmp_path)
-
-
-@pytest.mark.skipif(not POSIX, reason="FIFOs are POSIX")
-@pytest.mark.xfail(
-    strict=True,
-    reason="opening a FIFO at the log path for writing waits for a reader, so note() "
-    "and the action that records it hang",
-)
 def test_a_fifo_at_the_log_path_does_not_hang(tmp_path):
     assert not fifo_hangs(tmp_path)
 
@@ -574,17 +471,6 @@ def test_a_dangling_symbolic_link_creates_nothing_elsewhere(log, tmp_path):
 # --------------------------------------------------------------------------
 
 
-def test_the_file_after_many_notes_today(log):
-    fill(log, KEEP * 3)
-    # Behaviour today, pinned so that a change of rotation is noticed.
-    assert len(lines_of(log.path)) == KEEP * 3
-
-
-@pytest.mark.xfail(
-    strict=True,
-    reason="_read returns only the last KEEP * 2 lines, so _trim never sees more than "
-    "KEEP * 2 records and never shortens the file: the log grows without bound",
-)
 def test_rotation_keeps_the_file_bounded(log):
     fill(log, KEEP * 3)
     assert len(lines_of(log.path)) <= KEEP * 2
@@ -681,11 +567,6 @@ def test_a_full_disk_leaves_a_partial_line_and_the_earlier_records_stay(tmp_path
 
 
 @pytest.mark.skipif(not POSIX, reason="RLIMIT_FSIZE is POSIX")
-@pytest.mark.xfail(
-    strict=True,
-    reason="when the disk is full the partial line stays without a newline, and the next "
-    "record is glued to it, so the record written after the disk has space again is lost",
-)
 def test_after_a_full_disk_the_next_record_is_kept(tmp_path):
     done = run_child(FULL_DISK, tmp_path / "state" / "actions.jsonl")
     assert done.returncode == 0, done.stderr

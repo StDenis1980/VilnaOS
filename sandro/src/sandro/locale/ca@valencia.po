@@ -344,7 +344,7 @@ msgid "Journal"
 msgstr "Registre"
 
 msgid "No answer recorded"
-msgstr "No hi ha cap resposta registrada"
+msgstr "No hi ha resposta registrada"
 
 msgid "No permissions"
 msgstr "Sense permisos"
@@ -825,19 +825,19 @@ msgid "Change how much space cloud files may take"
 msgstr "Canviar quant d’espai poden ocupar els fitxers del núvol"
 
 msgid "Pause cloud folders"
-msgstr "Posar en pausa les carpetes al núvol"
+msgstr "Pausar les carpetes al núvol"
 
 msgid "Resume cloud folders"
 msgstr "Reprendre les carpetes al núvol"
 
 msgid "Stop syncing build folders"
-msgstr "Deixar de sincronitzar les carpetes de compilació"
+msgstr "No sincronitzar carpetes de compilació"
 
 msgid "Remove the copy of a cloud folder from this device"
 msgstr "Llevar d’este dispositiu la còpia d’una carpeta del núvol"
 
 msgid "Stop syncing a cloud folder"
-msgstr "Deixar de sincronitzar una carpeta del núvol"
+msgstr "No sincronitzar una carpeta del núvol"
 
 msgid "Sync build folders too"
 msgstr "Sincronitzar també les carpetes de compilació"
@@ -913,7 +913,7 @@ msgid "Done."
 msgstr "Fet."
 
 msgid "Let other AI agents ask Sandro"
-msgstr "Permet que altres agents d’IA demanen accés a Sandro"
+msgstr "Permet que altres agents d’IA demanen a Sandro"
 
 msgid "No agents yet"
 msgstr "Encara no hi ha agents"

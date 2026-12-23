@@ -1093,7 +1093,7 @@ msgstr "O que há de novo no meu correio?"
 
 #: src/gloxi/gui/cards.py
 msgid "You said no"
-msgstr "Disseste que não"
+msgstr "Respondeu que não"
 
 #: src/gloxi/gui/controller.py
 msgid "Auto"

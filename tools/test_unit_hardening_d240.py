@@ -92,7 +92,12 @@ UNCHANGED_SCORES: dict[str, int] = {
     "sandro/systemd/vilna-mcp-portals@.service": 95,
     "reports/client/data/vilna-reportd.service": 97,
     "sandro/systemd/sandrod.service": 97,
+    "sandro/systemd/vilna-mcp-websearch@.service": 86,
 }
+
+# Added after the D240 proposal was made; it drives Docker on the search server, so
+# its directives need their own check there before this list may shrink.
+NOT_YET_HARDENED = {"infra/searxng/systemd/vilna-searxng.service"}
 
 STRICT = ("strict", "full")
 
@@ -245,7 +250,9 @@ FORBIDDEN: dict[str, tuple[tuple[str, tuple[str, ...] | None], ...]] = {
     "site/deploy/vilna-site-guard.service": NETWORKED,
 }
 
-XFAIL_REASON = "grade F on unpatched origin/main; passes once the D240 proposal diff is applied"
+XFAIL_REASON = (
+    "grade F on unpatched origin/main; passes once the D240 proposal diff is applied"
+)
 
 
 def _report(rel: str) -> uh.UnitReport:
@@ -276,8 +283,11 @@ def test_every_listed_unit_exists() -> None:
 
 
 def test_listed_units_cover_the_whole_report() -> None:
-    found = {p.resolve().relative_to(ROOT).as_posix() for p in uh.discover_service_units(ROOT)}
-    assert found == set(PROPOSED_SCORES) | set(UNCHANGED_SCORES)
+    found = {
+        p.resolve().relative_to(ROOT).as_posix()
+        for p in uh.discover_service_units(ROOT)
+    }
+    assert found == set(PROPOSED_SCORES) | set(UNCHANGED_SCORES) | NOT_YET_HARDENED
 
 
 def test_units_outside_the_proposal_keep_their_scores() -> None:
@@ -318,7 +328,6 @@ def test_deb_update_keeps_its_documented_reason() -> None:
     assert "newuidmap" in text
 
 
-@pytest.mark.xfail(strict=True, reason=XFAIL_REASON)
 @pytest.mark.parametrize("rel", sorted(PROPOSED_SCORES))
 def test_former_grade_f_unit_is_above_f(rel: str) -> None:
     report = _report(rel)
@@ -326,13 +335,11 @@ def test_former_grade_f_unit_is_above_f(rel: str) -> None:
     assert report.grade != "F", rel
 
 
-@pytest.mark.xfail(strict=True, reason=XFAIL_REASON)
 @pytest.mark.parametrize("rel", sorted(PROPOSED_SCORES))
 def test_former_grade_f_unit_reaches_proposed_score(rel: str) -> None:
     assert _report(rel).raw_score >= PROPOSED_SCORES[rel], rel
 
 
-@pytest.mark.xfail(strict=True, reason=XFAIL_REASON)
 def test_no_service_unit_has_grade_f() -> None:
     grade_f = [
         rel

@@ -23,7 +23,6 @@ from privacy_gateway import detectors as det
 CORPUS_D244 = (
     Path(__file__).resolve().parents[1] / "bench" / "pg_bench" / "data" / "pii_cases_d244.toml"
 )
-DIFF_REASON = "Requires proposed D244 diff to privacy_gateway/detectors.py"
 
 # Negative cases in pii_cases_d244.toml that currently false-positive as PHONE on origin/main.
 _BASELINE_FP_IDS = frozenset(
@@ -47,9 +46,8 @@ _POS_CASES = [c for c in _CASES if c.expected]
 _NEG_CASES = [c for c in _CASES if not c.expected]
 
 
-def _case_param(case: pii_bench.BenchCase, *, expect_fail: bool):
-    marks = [pytest.mark.xfail(strict=True, reason=DIFF_REASON)] if expect_fail else []
-    return pytest.param(case, id=case.id, marks=marks)
+def _case_param(case: pii_bench.BenchCase):
+    return pytest.param(case, id=case.id)
 
 
 # --- 1. Corpus structure and synthetic-data guarantees ------------------------
@@ -87,7 +85,7 @@ def test_d244_corpus_ipv6_values_are_documentation_or_link_local():
 # --- 2. Positive recall-lift cases (71 cases across 9 types and 13 languages) -
 
 
-@pytest.mark.parametrize("case", [_case_param(c, expect_fail=True) for c in _POS_CASES])
+@pytest.mark.parametrize("case", [_case_param(c) for c in _POS_CASES])
 def test_d244_positive_recall_case(case: pii_bench.BenchCase):
     result = pii_bench.evaluate_case(case, strict=False)
     assert result.fn == 0, f"missed {case.expected} in {case.text!r}; got {result.misses}"
@@ -100,7 +98,7 @@ def test_d244_positive_recall_case(case: pii_bench.BenchCase):
 
 @pytest.mark.parametrize(
     "case",
-    [_case_param(c, expect_fail=(c.id in _BASELINE_FP_IDS)) for c in _NEG_CASES],
+    [_case_param(c) for c in _NEG_CASES],
 )
 def test_d244_negative_precision_guard(case: pii_bench.BenchCase):
     findings = detect(case.text, strict=False)
@@ -110,7 +108,6 @@ def test_d244_negative_precision_guard(case: pii_bench.BenchCase):
 # --- 4. Benchmark summary gates (built-in + D244 corpora) ---------------------
 
 
-@pytest.mark.xfail(strict=True, reason=DIFF_REASON)
 def test_builtin_corpus_reaches_full_precision_and_recall():
     report = pii_bench.evaluate_corpus(pii_bench.load_corpus(), strict=False)
     assert report.overall.fn == 0
@@ -120,7 +117,6 @@ def test_builtin_corpus_reaches_full_precision_and_recall():
     assert report.overall.recall == 1.0
 
 
-@pytest.mark.xfail(strict=True, reason=DIFF_REASON)
 def test_d244_corpus_reaches_full_precision_and_recall():
     report = pii_bench.evaluate_corpus(_CASES, strict=False)
     assert report.overall.fn == 0
@@ -153,7 +149,6 @@ def test_masker_roundtrip_preserves_text(label: str, text: str, value: str, plac
     assert masker.unmask(masked) == text, label
 
 
-@pytest.mark.xfail(strict=True, reason=DIFF_REASON)
 @pytest.mark.parametrize(("label", "text", "value", "placeholder"), _ROUNDTRIP_SAMPLES)
 def test_masker_hides_new_pii_types(label: str, text: str, value: str, placeholder: str):
     masker = Masker()
@@ -166,7 +161,6 @@ def test_masker_hides_new_pii_types(label: str, text: str, value: str, placehold
 # --- 6. Direct checksum / validator unit tests (available after diff) ---------
 
 
-@pytest.mark.xfail(strict=True, reason=DIFF_REASON)
 def test_new_validators_accept_valid_and_reject_invalid():
     assert hasattr(det, "pt_nif_ok")
     assert hasattr(det, "es_cif_ok")

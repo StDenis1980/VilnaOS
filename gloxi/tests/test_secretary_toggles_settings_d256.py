@@ -231,13 +231,7 @@ def test_do_not_disturb_goes_on_and_off_in_every_language(lang):
     ]
 
 
-@pytest.mark.parametrize(
-    "lang",
-    lang_params({
-        "it": "«luce notturna»: the night stems have «notte», not «notturna»",
-        "pt": "«luz noturna»: the night stems have «noite», not «noturna»",
-    }),
-)  # fmt: skip
+@pytest.mark.parametrize("lang", LANGS)
 def test_night_light_goes_on_and_off_in_every_language(lang):
     talk = Talk()
     assert talk.recipe(NIGHT_ON[lang]) == "night"
@@ -248,10 +242,7 @@ def test_night_light_goes_on_and_off_in_every_language(lang):
     assert talk.desk.args_of("settings_set_night_light") == [{"enabled": True}, {"enabled": False}]
 
 
-@pytest.mark.parametrize(
-    "lang",
-    lang_params({"de": "«dunkle Design»: the dark stems have «dunkel», not the inflected forms"}),
-)
+@pytest.mark.parametrize("lang", LANGS)
 def test_the_dark_theme_goes_on_in_every_language(lang):
     talk = Talk()
     assert talk.recipe(THEME_DARK[lang]) == "theme"
@@ -259,10 +250,7 @@ def test_the_dark_theme_goes_on_in_every_language(lang):
     assert talk.desk.values["color_scheme"] == "prefer-dark"
 
 
-@pytest.mark.parametrize(
-    "lang",
-    lang_params({"ro": "«tema luminoasă»: the light stems have «luminos», not «luminoasa»"}),
-)
+@pytest.mark.parametrize("lang", LANGS)
 def test_the_light_theme_goes_on_in_every_language(lang):
     talk = Talk(Desk(color_scheme="prefer-dark"))
     assert talk.recipe(THEME_LIGHT[lang]) == "theme"
@@ -286,10 +274,6 @@ SAME_AS_SPANISH = {"ca": {"es"}}
 LANG_GAPS = {
     ("night", "gl"): "Galician «luz nocturna» is answered in English",
     ("light", "gl"): "Galician «o tema claro» is answered in Spanish",
-    ("night", "it"): "Italian «luce notturna» is not recognised",
-    ("night", "pt"): "Portuguese «luz noturna» is not recognised",
-    ("dark", "de"): "German «dunkle Design» is not recognised",
-    ("light", "ro"): "Romanian «tema luminoasă» is not recognised",
     ("bigger", "fr"): "French «Agrandis le texte» is answered in English",
     ("bigger", "pt"): "Portuguese «Aumenta o texto» is answered in English",
     ("smaller", "fr"): "French «Réduis le texte» is answered in English",
@@ -362,13 +346,7 @@ def test_put_it_back_restores_the_value_from_before_the_change(kind):
     assert talk.desk.args_of("settings_restore") == [{"values": {key: before[key]}}]
 
 
-@pytest.mark.parametrize(
-    "lang",
-    lang_params({
-        "it": "«Rimetti com'era» is in HINT_WORDS[it] but no undo stem matches it",
-        "ro": "«Pune înapoi cum era» is in HINT_WORDS[ro] but no undo stem matches it",
-    }),
-)  # fmt: skip
+@pytest.mark.parametrize("lang", LANGS)
 def test_put_it_back_works_in_every_language(lang):
     talk = Talk()
     talk.say(DND_ON[lang])
@@ -468,11 +446,6 @@ def test_a_do_not_disturb_change_the_model_made_is_followed_by_now_turn_it_off()
     assert talk.recipe("now turn it off") == "dnd"
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="note_outcome looks for «night_light_enabled», the real mcp/settings names it "
-    "«night_light»",
-)
 def test_a_night_light_change_the_model_made_is_followed_by_now_turn_it_off():
     talk = Talk()
     note_outcome(
@@ -733,18 +706,12 @@ NEGATION_BUG = "a negated request is carried out as if it were asked"
 @pytest.mark.parametrize(
     ("text", "already_on"),
     [
-        pytest.param("don't turn on Do Not Disturb", False,
-                     marks=pytest.mark.xfail(strict=True, reason=NEGATION_BUG)),
-        pytest.param("don't turn off Do Not Disturb", True,
-                     marks=pytest.mark.xfail(strict=True, reason=NEGATION_BUG)),
-        pytest.param("do not turn on night light", False,
-                     marks=pytest.mark.xfail(strict=True, reason=NEGATION_BUG)),
-        pytest.param("no actives No molestar", False,
-                     marks=pytest.mark.xfail(strict=True, reason=NEGATION_BUG)),
-        pytest.param("Don't make the text larger", False,
-                     marks=pytest.mark.xfail(strict=True, reason=NEGATION_BUG)),
-        pytest.param("не збільшуй текст", False,
-                     marks=pytest.mark.xfail(strict=True, reason=NEGATION_BUG)),
+        ("don't turn on Do Not Disturb", False),
+        ("don't turn off Do Not Disturb", True),
+        ("do not turn on night light", False),
+        ("no actives No molestar", False),
+        ("Don't make the text larger", False),
+        ("не збільшуй текст", False),
         ("don't turn on the dark theme", False),  # left to the model already
         ("не вмикай «не турбувати»", False),  # left to the model already
     ],

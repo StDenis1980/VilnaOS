@@ -14,5 +14,28 @@ ExecStart=/usr/bin/vilna-cloud-folders run-mount %i
 Restart=on-failure
 RestartSec=30
 
+# D240 hardening proposal (user unit: it already runs as the person,
+# so User=/DynamicUser= are not set).
+# rclone mount uses FUSE: /dev/fuse stays allowed while PrivateDevices=yes
+# hides the other devices. The person's folders are in the home, so no ProtectHome=.
+NoNewPrivileges=yes
+UMask=0077
+ProtectSystem=yes
+PrivateTmp=yes
+PrivateDevices=yes
+DeviceAllow=/dev/fuse rw
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectControlGroups=yes
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+
 [Install]
 WantedBy=default.target

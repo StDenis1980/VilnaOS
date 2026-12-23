@@ -32,7 +32,10 @@ _DND = re.compile(
         )
     )
 )  # fmt: skip
-NIGHT = _folded("night ніч нічн noche noct nocn nuit notte noapte noční nakt nit$ gau noite nacht")
+NIGHT = _folded(
+    "night ніч нічн noche noct nocn nuit notte notturn noapte noční nakt nit$ gau noite noturn "
+    "nacht"
+)
 GLOW = _folded(
     "light світл підсвіч освітл luz światł apšviet švies licht éclairage lumièr luce lumin "
     "světl llum argi"

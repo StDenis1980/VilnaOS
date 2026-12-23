@@ -54,6 +54,7 @@ LATEST = 10
 MAX_EMAIL_CHARS = 4000
 MAX_TITLE = 120
 MAX_REPLY = 2000
+MAX_SUBJECT = 255  # as vilna_mcp_mail.mail.MAX_SUBJECT
 EVENT_HOURS = 1
 
 # The operations the steps need, by program.
@@ -660,8 +661,9 @@ class MailFlow:
         """Steps 1–2: the email the person means, read."""
         listing = self._call(MAIL_TOOL, "list_messages", {"limit": LATEST}, self.why["find"])
         result = listing.result if isinstance(listing.result, dict) else {}
-        found = [m for m in result.get("messages") or () if isinstance(m, dict)]
-        uids = [m["uid"] for m in found if isinstance(m.get("uid"), int) and m["uid"] > 0]
+        messages = result.get("messages")
+        found = [m for m in (messages if isinstance(messages, list) else ()) if isinstance(m, dict)]
+        uids = [m["uid"] for m in found if _uid(m.get("uid"))]
         if listing.status != "done" or not uids:
             return None
         uid = uids[0] if len(uids) == 1 else self._choose(text, listing, uids)
@@ -685,7 +687,7 @@ class MailFlow:
         ]
         answer = self._json(messages, {**CHOOSE_SCHEMA, "properties": {"uid": {"enum": uids}}})
         uid = answer.get("uid") if answer else None
-        return uid if isinstance(uid, int) and uid in uids else None
+        return uid if _uid(uid) and uid in uids else None
 
     def _facts(self, text: str, read: ToolOutcome) -> Facts | None:
         """Step 3: the meeting and the answer, from the email."""
@@ -721,12 +723,15 @@ class MailFlow:
     def _draft(self, email: dict[str, Any], reply: str) -> ToolOutcome | None:
         to = _reply_address(email)
         account = email.get("account")
+        if isinstance(account, str):
+            account = plain_line(account)
         if not account:
             got = getaddresses([str(email.get("to") or "")])
             account = got[0][1] if got else ""
         if not to or not isinstance(account, str) or not account:
             return None
-        subject = str(email.get("subject") or "").strip()
+        # One plain line, bounded: no line breaks, control or direction marks.
+        subject = plain_line(str(email.get("subject") or ""))[:MAX_SUBJECT].strip()
         if not re.match(r"(?i)re\s*:", subject):
             subject = f"Re: {subject}".strip()
         arguments: dict[str, Any] = {
@@ -735,8 +740,9 @@ class MailFlow:
             "subject": subject,
             "text": reply,
         }
-        if isinstance(email.get("message_id"), str) and email["message_id"]:
-            arguments["in_reply_to"] = email["message_id"]
+        message_id = email.get("message_id")
+        if isinstance(message_id, str) and _MESSAGE_ID.fullmatch(message_id):
+            arguments["in_reply_to"] = message_id
         return self._call(MAIL_TOOL, "save_draft", arguments, self.why["draft"])
 
     def _json(self, messages: list[Message], schema: dict) -> dict | None:
@@ -811,6 +817,14 @@ def _fixed_day(day: str, weekday: str, day_of_month: Any) -> str:
     return day
 
 
+def _uid(value: Any) -> bool:
+    """A uid of the mail program: a positive integer, never a boolean (true is 1)."""
+    return isinstance(value, int) and not isinstance(value, bool) and value > 0
+
+
+_MESSAGE_ID = re.compile(r"<[^<>@\s]+@[^<>@\s]+>")
+
+
 def _draft_to(draft: ToolOutcome) -> str:
     """Whom the saved draft is to: what the person saw in the Sandro window.
 
@@ -824,10 +838,18 @@ def _draft_to(draft: ToolOutcome) -> str:
     return ", ".join(got)
 
 
+_DIRECTION = re.compile("[\\u061c\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069]")
+
+
 def _reply_address(email: dict[str, Any]) -> str:
     """Where an answer goes: Reply-To when the email has one, else its sender."""
     for key in ("reply_to", "from"):
-        got = [a for _, a in getaddresses([str(email.get(key) or "")]) if "@" in a]
+        header = email.get(key) or ""
+        if not isinstance(header, str):
+            continue
+        # Direction marks are invisible and can make an address look like another.
+        header = _DIRECTION.sub("", header)
+        got = [a for _, a in getaddresses([header]) if "@" in a]
         if got:
             return got[0]
     return ""

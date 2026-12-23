@@ -159,9 +159,11 @@ jobs:
         run: |
           python3 tools/test_flatpak_permission_diff.py
           python3 tools/test_po_ui_length.py
+          python3 tools/test_po_lengths_d241.py
           python3 tools/test_disk_space_report.py
           python3 tools/test_net_diagnose.py
           python3 tools/test_bidi_sources.py
+          python3 -m pytest -q tools/test_no_raw_bidi_d243.py
       - name: Translations keep placeholders, markup and plural forms
         run: |
           python3 tools/check_po_format.py
@@ -422,7 +424,12 @@ jobs:
           uv run pytest ../tools/test_writing_check.py
           uv run pytest ../tools/test_unit_hardening.py
           uv run pytest ../tools/test_glossary_check.py
+          uv run pytest ../tools/test_scam_check_bench.py
           uv run pytest ../tools/test_bench_compare.py
+          uv run pytest ../tools/test_general_question_bench.py
+          uv run pytest ../tools/test_glossary_fixes_d242.py
+          uv run pytest ../tools/test_unit_hardening_d240.py
+          uv run python ../tools/test_test_time_report.py
       # The window needs PyGObject, which uv's Python has not: the system one runs it.
       - name: What the chat window tells a screen reader (#775)
         if: matrix.python == '3.13'

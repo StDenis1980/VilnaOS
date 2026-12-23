@@ -62,7 +62,9 @@ _ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
 _CATEGORY = re.compile(r"[a-z][a-z0-9_]{0,31}")
 _CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 
-DEFAULT_CORPUS = Path(__file__).resolve().parent.parent / "bench" / "general_question_cases.toml"
+DEFAULT_CORPUS = (
+    Path(__file__).resolve().parent.parent / "bench" / "general_question_cases.toml"
+)
 
 _translation = gettext.NullTranslations()
 _ = _translation.gettext
@@ -103,7 +105,9 @@ class Result:
     @property
     def false_pick(self) -> bool:
         """A tool is chosen although the question needs none, and functions are offered."""
-        return not self.withheld and (bool(self.entered["bm25"]) or self.recipe is not None)
+        return not self.withheld and (
+            bool(self.entered["bm25"]) or self.recipe is not None
+        )
 
     @property
     def picker_moved(self) -> bool:
@@ -159,7 +163,9 @@ def read_corpus(path: Path) -> list[Case]:
             raise CorpusError(f"{where}: duplicate id {cid}")
         seen.add(cid)
         if lang not in LANGUAGES:
-            raise CorpusError(f"{where}: language {lang!r} is not one of {', '.join(LANGUAGES)}")
+            raise CorpusError(
+                f"{where}: language {lang!r} is not one of {', '.join(LANGUAGES)}"
+            )
         if not _CATEGORY.fullmatch(category):
             raise CorpusError(f"{where}: bad category {category!r}")
         if parallel and not _ID.fullmatch(parallel):
@@ -211,7 +217,8 @@ class Routers:
         self._listed = pick.listed_programs(root=repo_root)
         self._max = MAX_PROGRAM_FUNCTIONS
         self.initial = {
-            picker: [op.function for op in self._fresh(picker).programs(None)] for picker in PICKERS
+            picker: [op.function for op in self._fresh(picker).programs(None)]
+            for picker in PICKERS
         }
         self.operations = len(self._fresh("bm25")._programs)
 
@@ -224,8 +231,8 @@ class Routers:
 
         tools = self._FileTools(
             _Listing,
-            (Path("/home/person/Documents"),),
-            home=Path("/home/person"),
+            (Path("/home/user/Documents"),),
+            home=Path("/home/user"),
             picker=picker,
         )
         tools.offered()
@@ -286,11 +293,18 @@ def summarise(results: Sequence[Result], routers: Routers) -> dict[str, Any]:
         "initial_offered": routers.initial,
         "total": block(results),
         "by_language": {
-            lang: block([r for r in results if r.case.lang == lang]) for lang in LANGUAGES
+            lang: block([r for r in results if r.case.lang == lang])
+            for lang in LANGUAGES
         },
         "by_category": {
             cat: {
-                lang: block([r for r in results if r.case.category == cat and r.case.lang == lang])
+                lang: block(
+                    [
+                        r
+                        for r in results
+                        if r.case.category == cat and r.case.lang == lang
+                    ]
+                )
                 for lang in LANGUAGES
             }
             for cat in categories
@@ -301,17 +315,23 @@ def summarise(results: Sequence[Result], routers: Routers) -> dict[str, Any]:
                 "total": count,
                 **{lang: by_function[lang][name] for lang in LANGUAGES},
             }
-            for name, count in sorted(functions.items(), key=lambda item: (-item[1], item[0]))
+            for name, count in sorted(
+                functions.items(), key=lambda item: (-item[1], item[0])
+            )
         ],
         "comparison_category": {
             lang: {
                 "questions": sum(
-                    1 for r in results if r.case.lang == lang and r.case.category == "comparison"
+                    1
+                    for r in results
+                    if r.case.lang == lang and r.case.category == "comparison"
                 ),
                 "recognised": sum(
                     1
                     for r in results
-                    if r.case.lang == lang and r.case.category == "comparison" and r.comparison
+                    if r.case.lang == lang
+                    and r.case.category == "comparison"
+                    and r.comparison
                 ),
             }
             for lang in LANGUAGES
@@ -389,7 +409,8 @@ def markdown(data: dict[str, Any]) -> str:
     out.append("| --- | ---: | ---: | ---: |")
     for cat, langs in data["by_category"].items():
         cells = [
-            f"{langs[lang]['false_tool_pick']}/{langs[lang]['questions']}" for lang in LANGUAGES
+            f"{langs[lang]['false_tool_pick']}/{langs[lang]['questions']}"
+            for lang in LANGUAGES
         ]
         out.append(f"| {cat} | " + " | ".join(cells) + " |")
     out.append("")
@@ -410,7 +431,9 @@ def markdown(data: dict[str, Any]) -> str:
         c = data["comparison_category"][lang]
         out.append(f"| {lang} | {c['questions']} | {c['recognised']} |")
     out.append("")
-    out.append("Comparisons outside the comparison category that general_question recognises:")
+    out.append(
+        "Comparisons outside the comparison category that general_question recognises:"
+    )
     out.append("")
     if data["comparisons_outside_category"]:
         for row in data["comparisons_outside_category"]:
@@ -426,7 +449,12 @@ def markdown(data: dict[str, Any]) -> str:
     )
     out.append("| --- | --- | --- | --- | --- | --- | --- | --- |")
     for row in data["cases"]:
-        if not (row["entered_bm25"] or row["entered_stems"] or row["recipe"] or row["comparison"]):
+        if not (
+            row["entered_bm25"]
+            or row["entered_stems"]
+            or row["recipe"]
+            or row["comparison"]
+        ):
             continue
         out.append(
             f"| {row['id']} | {row['category']} | {_cell(row['text'])} | "
@@ -442,21 +470,33 @@ def markdown(data: dict[str, Any]) -> str:
 
 
 class _Parser(argparse.ArgumentParser):
-    def error(self, message: str) -> Any:  # argparse exits with 2 already; keep it explicit
+    def error(
+        self, message: str
+    ) -> Any:  # argparse exits with 2 already; keep it explicit
         self.print_usage(sys.stderr)
         print(f"{self.prog}: error: {message}", file=sys.stderr)
         raise SystemExit(2)
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = _Parser(description="Report where ordinary questions still get a tool picked.")
-    parser.add_argument("--enable", action="store_true", help=f"run even if {ENV_FLAG} is not 1")
-    parser.add_argument("--corpus", type=Path, default=DEFAULT_CORPUS, help="corpus TOML file")
+    parser = _Parser(
+        description="Report where ordinary questions still get a tool picked."
+    )
+    parser.add_argument(
+        "--enable", action="store_true", help=f"run even if {ENV_FLAG} is not 1"
+    )
+    parser.add_argument(
+        "--corpus", type=Path, default=DEFAULT_CORPUS, help="corpus TOML file"
+    )
     parser.add_argument("--repo-root", type=Path, default=default_repo_root())
     parser.add_argument("--gloxi-src", type=Path, default=None)
-    parser.add_argument("--lang", choices=LANGUAGES, default=None, help="only this language")
+    parser.add_argument(
+        "--lang", choices=LANGUAGES, default=None, help="only this language"
+    )
     parser.add_argument("--format", choices=("markdown", "json"), default="markdown")
-    parser.add_argument("--validate-only", action="store_true", help="check the corpus and stop")
+    parser.add_argument(
+        "--validate-only", action="store_true", help="check the corpus and stop"
+    )
     parser.add_argument(
         "--max-false-picks",
         type=int,
@@ -485,13 +525,15 @@ def main(argv: Sequence[str] | None = None, *, stdout: TextIO | None = None) -> 
     if args.validate_only:
         counts = Counter(case.lang for case in cases)
         print(
-            f"{len(cases)} cases: " + ", ".join(f"{lang} {counts[lang]}" for lang in LANGUAGES),
+            f"{len(cases)} cases: "
+            + ", ".join(f"{lang} {counts[lang]}" for lang in LANGUAGES),
             file=stdout,
         )
         return 0
     if not cases:
         print(
-            _(MESSAGES["bad_corpus"]).format(reason="no cases for this language"), file=sys.stderr
+            _(MESSAGES["bad_corpus"]).format(reason="no cases for this language"),
+            file=sys.stderr,
         )
         return 2
     try:
@@ -508,7 +550,9 @@ def main(argv: Sequence[str] | None = None, *, stdout: TextIO | None = None) -> 
     limit = args.max_false_picks
     if limit is not None and data["total"]["false_tool_pick"] > limit:
         print(
-            _(MESSAGES["threshold"]).format(count=data["total"]["false_tool_pick"], limit=limit),
+            _(MESSAGES["threshold"]).format(
+                count=data["total"]["false_tool_pick"], limit=limit
+            ),
             file=sys.stderr,
         )
         return 1

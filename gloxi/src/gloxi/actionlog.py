@@ -14,11 +14,16 @@ Off until measured: ``[tools] action_log`` or ``GLOXI_ACTION_LOG``.
 
 from __future__ import annotations
 
+import fcntl
 import json
+import math
 import os
+import stat
+import threading
 import time
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -102,9 +107,13 @@ class ActionLog:
                 undone.add(rec["undone"])
                 continue
             try:
+                when = float(rec["t"])
+                if not math.isfinite(when):
+                    continue
+                datetime.fromtimestamp(when)  # a time the list can show
                 out.append(
                     Action(
-                        when=float(rec["t"]),
+                        when=when,
                         program=str(rec["program"]),
                         operation=str(rec["op"]),
                         what=str(rec["what"]),
@@ -112,7 +121,7 @@ class ActionLog:
                         undoable=bool(rec.get("undo")),
                     )
                 )
-            except (KeyError, TypeError, ValueError):
+            except (KeyError, TypeError, ValueError, OverflowError, OSError):
                 continue
         shown = [
             Action(**{**a.__dict__, "undone": a.action_id in undone}) for a in out[: max(1, n)]
@@ -125,16 +134,37 @@ class ActionLog:
                 return action
         return None
 
-    def _read(self) -> list[dict]:
+    def _lines(self) -> list[str]:
+        """Every line of the file; a line that is not UTF-8 is left out, the rest kept."""
         try:
-            lines = self.path.read_text(encoding="utf-8").splitlines()
-        except (OSError, UnicodeDecodeError):
+            flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+            fd = os.open(self.path, flags)
+            try:
+                if not stat.S_ISREG(os.fstat(fd).st_mode):
+                    return []
+                with os.fdopen(fd, "rb") as f:
+                    fd = -1
+                    data = f.read()
+            finally:
+                if fd >= 0:
+                    os.close(fd)
+        except OSError:
             return []
+        # Only "\n" ends a record: str.splitlines() would also split at U+2028 etc.
+        lines = []
+        for raw in data.split(b"\n"):
+            try:
+                lines.append(raw.decode("utf-8"))
+            except UnicodeDecodeError:
+                continue
+        return lines
+
+    def _read(self) -> list[dict]:
         out = []
-        for line in lines[-KEEP * 2 :]:
+        for line in self._lines()[-KEEP * 2 :]:
             try:
                 rec = json.loads(line)
-            except ValueError:
+            except (ValueError, RecursionError):
                 continue
             if isinstance(rec, dict):
                 out.append(rec)
@@ -143,22 +173,50 @@ class ActionLog:
     def _append(self, record: dict) -> bool:
         try:
             self.path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-            fd = os.open(self.path, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600)
-            with os.fdopen(fd, "a", encoding="utf-8") as f:
-                f.write(json.dumps(record, ensure_ascii=False) + "\n")
-            self._trim()
+            flags = os.O_WRONLY | os.O_APPEND | os.O_CREAT
+            flags |= getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+            fd = os.open(self.path, flags, 0o600)
+            try:
+                if not stat.S_ISREG(os.fstat(fd).st_mode):
+                    os.close(fd)
+                    return False
+                f = os.fdopen(fd, "ab")
+            except BaseException:
+                os.close(fd)
+                raise
+            with f:
+                # One writer at a time, also across processes, so that rotation
+                # never replaces the file under another writer's append.
+                fcntl.flock(f.fileno(), fcntl.LOCK_EX)
+                # After a crash or a full disk the last line may lack its newline:
+                # start a new line, so the new record is not glued to the broken one.
+                size = os.fstat(f.fileno()).st_size
+                lead = b""
+                if size:
+                    with open(self.path, "rb") as r:
+                        r.seek(size - 1)
+                        lead = b"" if r.read(1) == b"\n" else b"\n"
+                data = lead + (json.dumps(record, ensure_ascii=False) + "\n").encode("utf-8")
+                view = memoryview(data)
+                while view:
+                    view = view[f.write(view) :]
+                f.flush()
+                self._trim()
         except OSError:
             return False
         return True
 
     def _trim(self) -> None:
-        records = self._read()
-        if len(records) <= KEEP * 2:
+        lines = [line for line in self._lines() if line.strip()]
+        if len(lines) <= KEEP * 2:
             return
-        tmp = self.path.with_suffix(".tmp")
-        tmp.write_text(
-            "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in records[-KEEP:]),
-            encoding="utf-8",
-        )
-        os.chmod(tmp, 0o600)
-        tmp.replace(self.path)
+        if self.path.is_symlink():
+            return
+        tmp = self.path.with_name(f".{self.path.name}.{os.getpid()}.{threading.get_ident()}.tmp")
+        try:
+            fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            with os.fdopen(fd, "w", encoding="utf-8") as f:
+                f.write("".join(line + "\n" for line in lines[-KEEP:]))
+            tmp.replace(self.path)
+        finally:
+            tmp.unlink(missing_ok=True)

@@ -98,8 +98,12 @@ _PYTEST_SUMMARY_RE = re.compile(
     r"^(?:\[[^\]\n]{1,40}\] )*(PASSED|FAILED|ERROR|XFAIL|XPASS) "
     r"(\S(?:.{0,4095}?\S)?)(?: - .*)?$"
 )
-_PYTEST_SKIPPED_SUMMARY_RE = re.compile(r"^SKIPPED \[(\d{1,9})\] (\S+?):(\d{1,9})(?::.*)?$")
-_PYTEST_DURATION_RE = re.compile(rf"^({_SECS})\s?s\s+(setup|call|teardown)\s+(\S.*?)\s*$")
+_PYTEST_SKIPPED_SUMMARY_RE = re.compile(
+    r"^SKIPPED \[(\d{1,9})\] (\S+?):(\d{1,9})(?::.*)?$"
+)
+_PYTEST_DURATION_RE = re.compile(
+    rf"^({_SECS})\s?s\s+(setup|call|teardown)\s+(\S.*?)\s*$"
+)
 _UNITTEST_STATUS = r"(ok|FAIL|ERROR|skipped\b.*|expected failure|unexpected success)"
 _UNITTEST_TIME = rf"(?: \(({_SECS})\s?s\))?"
 _UNITTEST_ID = r"\S+ \([^()\n]{1,4096}\)(?: \(.*\))?"
@@ -187,16 +191,22 @@ def read_input_safely(path: Path, max_bytes: int) -> tuple[str, int]:
         fd = os.open(path, flags)
     except OSError as exc:
         if exc.errno == errno.ELOOP:
-            raise InputError(_("symbolic links are not allowed: {p}").format(p=path.name)) from exc
+            raise InputError(
+                _("symbolic links are not allowed: {p}").format(p=path.name)
+            ) from exc
         if exc.errno == errno.ENOENT:
             raise InputError(_("file not found: {p}").format(p=path.name)) from exc
         raise InputError(_("cannot open input file: {p}").format(p=path.name)) from exc
     try:
         st = os.fstat(fd)
         if not stat.S_ISREG(st.st_mode):
-            raise InputError(_("input path must be a regular file: {p}").format(p=path.name))
+            raise InputError(
+                _("input path must be a regular file: {p}").format(p=path.name)
+            )
         if st.st_size > max_bytes:
-            raise InputError(_("input file exceeds size limit: {p}").format(p=path.name))
+            raise InputError(
+                _("input file exceeds size limit: {p}").format(p=path.name)
+            )
         chunks: list[bytes] = []
         total = 0
         while True:
@@ -205,7 +215,9 @@ def read_input_safely(path: Path, max_bytes: int) -> tuple[str, int]:
                 break
             total += len(block)
             if total > max_bytes:
-                raise InputError(_("input file exceeds size limit: {p}").format(p=path.name))
+                raise InputError(
+                    _("input file exceeds size limit: {p}").format(p=path.name)
+                )
             if b"\x00" in block:
                 raise InputError(
                     _("binary or NUL-containing file rejected: {p}").format(p=path.name)
@@ -406,7 +418,9 @@ class _TextParser:
                         res.subtest_failed = True
                     return
                 if status is None:
-                    self.pending = name  # docstring on the next line, or subtests follow
+                    self.pending = (
+                        name  # docstring on the next line, or subtests follow
+                    )
                     self.current.test(_norm_name(name, self.stats))
                     return
                 res = self._set_outcome(name, _unittest_outcome(status))
@@ -433,7 +447,9 @@ class _TextParser:
         if m:
             key = _norm_name(m.group(2), self.stats)
             count = int(m.group(1))
-            self.current.skipped_summary[key] = max(count, self.current.skipped_summary.get(key, 0))
+            self.current.skipped_summary[key] = max(
+                count, self.current.skipped_summary.get(key, 0)
+            )
             return
 
         m = _PYTEST_PROGRESS_RE.match(stripped)
@@ -517,15 +533,21 @@ def _xml_depth_ok(text: str) -> bool:
 def parse_junit(text: str, source: str, stats: ParseStats) -> list[Run]:
     """Parse JUnit XML. A DTD is refused; each <testsuite> holding cases is one run."""
     if _DTD_RE.search(text):
-        raise InputError(_("JUnit XML with a DTD or entities is rejected: {p}").format(p=source))
+        raise InputError(
+            _("JUnit XML with a DTD or entities is rejected: {p}").format(p=source)
+        )
     if not _xml_depth_ok(text):
         raise InputError(_("JUnit XML is nested too deeply: {p}").format(p=source))
     try:
         root = ET.fromstring(text)
     except ET.ParseError as exc:
-        raise InputError(_("JUnit XML is malformed or truncated: {p}").format(p=source)) from exc
+        raise InputError(
+            _("JUnit XML is malformed or truncated: {p}").format(p=source)
+        ) from exc
     except RecursionError as exc:
-        raise InputError(_("JUnit XML is nested too deeply: {p}").format(p=source)) from exc
+        raise InputError(
+            _("JUnit XML is nested too deeply: {p}").format(p=source)
+        ) from exc
     if root.tag == "testsuites":
         suites = [s for s in root.iter("testsuite") if s.find("testcase") is not None]
     elif root.tag == "testsuite":
@@ -550,8 +572,14 @@ def parse_junit(text: str, source: str, stats: ParseStats) -> list[Run]:
                 elif child.tag == "error":
                     outcome = "error"
                 elif child.tag == "skipped":
-                    outcome = "xfail" if child.get("type") == "pytest.xfail" else "skipped"
-            if res.outcome is None or outcome in FAIL_LIKE or res.outcome not in FAIL_LIKE:
+                    outcome = (
+                        "xfail" if child.get("type") == "pytest.xfail" else "skipped"
+                    )
+            if (
+                res.outcome is None
+                or outcome in FAIL_LIKE
+                or res.outcome not in FAIL_LIKE
+            ):
                 res.outcome = outcome
             raw_time = case.get("time")
             if raw_time is not None:
@@ -642,7 +670,9 @@ def median(values: Sequence[float]) -> float | None:
     return (ordered[mid - 1] + ordered[mid]) / 2.0
 
 
-def analyse(runs: Sequence[Run], *, cv_threshold: float, unstable_ratio: float) -> list[TestStats]:
+def analyse(
+    runs: Sequence[Run], *, cv_threshold: float, unstable_ratio: float
+) -> list[TestStats]:
     names: dict[str, None] = {}
     for run in runs:
         for name in run.tests:
@@ -683,7 +713,11 @@ def analyse(runs: Sequence[Run], *, cv_threshold: float, unstable_ratio: float) 
             sd = math.sqrt(var)
             cv = sd / mean if mean > 0 else 0.0
             lo = min(durations)
-            spread = max(durations) / lo if lo > 0 else (math.inf if max(durations) > 0 else 1.0)
+            spread = (
+                max(durations) / lo
+                if lo > 0
+                else (math.inf if max(durations) > 0 else 1.0)
+            )
         unstable_time = (
             cv is not None
             and cv >= cv_threshold
@@ -759,7 +793,9 @@ def build_report(
     slowest = rank_slowest(stats, top)
     flaky = sorted((s for s in stats if s.flaky), key=lambda s: s.name)
     skips = sorted((s for s in stats if s.intermittent_skip), key=lambda s: s.name)
-    timing = sorted((s for s in stats if s.unstable_time), key=lambda s: (-(s.cv or 0.0), s.name))
+    timing = sorted(
+        (s for s in stats if s.unstable_time), key=lambda s: (-(s.cv or 0.0), s.name)
+    )
     over = (
         sorted(
             (s for s in stats if s.max is not None and s.max >= slow_threshold),
@@ -794,7 +830,9 @@ def build_report(
                 "source": run.source,
                 "format": run.fmt,
                 "tests": len(run.tests),
-                "timed_tests": sum(1 for t in run.tests.values() if t.seconds is not None),
+                "timed_tests": sum(
+                    1 for t in run.tests.values() if t.seconds is not None
+                ),
                 "bad_durations": run.bad_durations,
             }
             for run in runs
@@ -839,7 +877,9 @@ def render_markdown(report: Mapping[str, object]) -> str:
         _("# Test time report"),
         "",
         _("Runs: {runs}; distinct tests: {tests}; tests with a time: {timed}").format(
-            runs=report["run_count"], tests=report["test_count"], timed=report["timed_test_count"]
+            runs=report["run_count"],
+            tests=report["test_count"],
+            timed=report["timed_test_count"],
         ),
         "",
         "| # | "
@@ -858,7 +898,11 @@ def render_markdown(report: Mapping[str, object]) -> str:
             f"| {i} | {_cell(str(run['source']))} | {run['format']} | {run['tests']} | "
             f"{run['timed_tests']} |"
         )
-    lines += ["", _("## Slowest tests (top {n}, by mean time)").format(n=report["top"]), ""]
+    lines += [
+        "",
+        _("## Slowest tests (top {n}, by mean time)").format(n=report["top"]),
+        "",
+    ]
     slowest = report["slowest"]
     assert isinstance(slowest, list)
     if slowest:
@@ -893,7 +937,9 @@ def render_markdown(report: Mapping[str, object]) -> str:
                 ),
             ]
     else:
-        lines.append(_("No test times found (run pytest with --durations=0 or use JUnit XML)."))
+        lines.append(
+            _("No test times found (run pytest with --durations=0 or use JUnit XML).")
+        )
 
     def section(title: str, key: str) -> None:
         items = report[key]
@@ -934,7 +980,10 @@ def render_markdown(report: Mapping[str, object]) -> str:
         )
     run_count = report["run_count"]
     if isinstance(run_count, int) and run_count < 2:
-        lines += ["", _("Only one run: unstable tests can be found with two or more runs.")]
+        lines += [
+            "",
+            _("Only one run: unstable tests can be found with two or more runs."),
+        ]
     always = report["always_failing"]
     assert isinstance(always, list)
     if always:
@@ -955,7 +1004,9 @@ def render_markdown(report: Mapping[str, object]) -> str:
             repl=parse["replacement_chars"],
             bad=parse["bad_durations"],
         ),
-        _("Legend: P passed, F failed, E error, S skipped, x xfail, X xpass, . not seen."),
+        _(
+            "Legend: P passed, F failed, E error, S skipped, x xfail, X xpass, . not seen."
+        ),
     ]
     findings = report["findings"]
     assert isinstance(findings, list)
@@ -1019,13 +1070,17 @@ def build_parser() -> argparse.ArgumentParser:
         ),
         allow_abbrev=False,
     )
-    parser.add_argument("logs", nargs="*", metavar="LOG", help=_("Output of one test run."))
+    parser.add_argument(
+        "logs", nargs="*", metavar="LOG", help=_("Output of one test run.")
+    )
     parser.add_argument(
         "--enable",
         action="store_true",
         help=_("Enable the tool without setting {flag}=1.").format(flag=ENV_FLAG),
     )
-    parser.add_argument("--json", action="store_true", help=_("Print the report as JSON."))
+    parser.add_argument(
+        "--json", action="store_true", help=_("Print the report as JSON.")
+    )
     parser.add_argument(
         "--top",
         type=_bounded_int(1, HARD_MAX_TOP),
@@ -1043,7 +1098,9 @@ def build_parser() -> argparse.ArgumentParser:
         "--cv-threshold",
         type=_bounded_float(0.0, 1000.0),
         default=DEFAULT_CV_THRESHOLD,
-        help=_("Coefficient of variation from which timing is unstable (default: 0.5)."),
+        help=_(
+            "Coefficient of variation from which timing is unstable (default: 0.5)."
+        ),
     )
     parser.add_argument(
         "--unstable-ratio",
@@ -1122,7 +1179,9 @@ def load_runs(
     return runs, stats
 
 
-def main(argv: Sequence[str] | None = None, env: Mapping[str, str] | None = None) -> int:
+def main(
+    argv: Sequence[str] | None = None, env: Mapping[str, str] | None = None
+) -> int:
     given = list(sys.argv[1:] if argv is None else argv)
     parser = build_parser()
     if any(a in ("-h", "--help") for a in given):
@@ -1148,15 +1207,21 @@ def main(argv: Sequence[str] | None = None, env: Mapping[str, str] | None = None
         return 2
     if len(args.logs) > args.max_files:
         print(
-            f"{DOMAIN}: " + _("too many input files (limit {n})").format(n=args.max_files),
+            f"{DOMAIN}: "
+            + _("too many input files (limit {n})").format(n=args.max_files),
             file=sys.stderr,
         )
         return 2
     try:
         runs, parse_stats = load_runs(
-            args.logs, max_bytes=args.max_bytes, max_lines=args.max_lines, fmt=args.format
+            args.logs,
+            max_bytes=args.max_bytes,
+            max_lines=args.max_lines,
+            fmt=args.format,
         )
-        stats = analyse(runs, cv_threshold=args.cv_threshold, unstable_ratio=args.unstable_ratio)
+        stats = analyse(
+            runs, cv_threshold=args.cv_threshold, unstable_ratio=args.unstable_ratio
+        )
     except InputError as exc:
         print(f"{DOMAIN}: {exc}", file=sys.stderr)
         return 2
@@ -1174,7 +1239,11 @@ def main(argv: Sequence[str] | None = None, env: Mapping[str, str] | None = None
     )
     try:
         if args.json:
-            print(json.dumps(report, indent=2, sort_keys=True, ensure_ascii=True, allow_nan=False))
+            print(
+                json.dumps(
+                    report, indent=2, sort_keys=True, ensure_ascii=True, allow_nan=False
+                )
+            )
         else:
             print(render_markdown(report))
     except BrokenPipeError:

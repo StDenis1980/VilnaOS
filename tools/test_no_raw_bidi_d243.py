@@ -95,7 +95,9 @@ def git(cwd: Path, *args: str) -> subprocess.CompletedProcess[str]:
         (f'x = "\\\\{RLO}"\n', 'x = "\\\\\\u202e"\n'),
     ],
 )
-def test_python_literals_are_escaped_and_keep_their_value(src: str, expected: str) -> None:
+def test_python_literals_are_escaped_and_keep_their_value(
+    src: str, expected: str
+) -> None:
     result = esc.rewrite_python("t.py", src)
     assert result.rewritten == expected
     assert result.verified, result.verify_error
@@ -165,7 +167,9 @@ def test_visible_unicode_is_not_touched() -> None:
 def test_toml_basic_strings_are_escaped_and_document_is_equal() -> None:
     src = f'a = "x{LRE}y{PDF}"\nb = "p{ZWSP}q"\nc = """m{LRM}n"""\n'
     result = esc.rewrite_toml("t.toml", src)
-    assert result.rewritten == ('a = "x\\u202ay\\u202c"\nb = "p\\u200bq"\nc = """m\\u200en"""\n')
+    assert result.rewritten == (
+        'a = "x\\u202ay\\u202c"\nb = "p\\u200bq"\nc = """m\\u200en"""\n'
+    )
     assert result.verified
     assert tomllib.loads(src) == tomllib.loads(result.rewritten)
 
@@ -343,7 +347,15 @@ def test_no_network_modules_imported() -> None:
             names.update(alias.name.split(".")[0] for alias in node.names)
         elif isinstance(node, ast.ImportFrom) and node.module:
             names.add(node.module.split(".")[0])
-    assert not names & {"socket", "ssl", "http", "urllib", "requests", "ftplib", "smtplib"}
+    assert not names & {
+        "socket",
+        "ssl",
+        "http",
+        "urllib",
+        "requests",
+        "ftplib",
+        "smtplib",
+    }
 
 
 # --------------------------------------------------------------------------
@@ -396,7 +408,9 @@ def test_rewriter_keeps_python_ast_and_toml_values_of_repo_tests() -> None:
         assert result.verified, f"{rel}: {result.verify_error}"
         assert not result.skipped, f"{rel}: {[s.reason for s in result.skipped]}"
         if rel.endswith(".py"):
-            assert ast.dump(ast.parse(text)) == ast.dump(ast.parse(result.rewritten)), rel
+            assert ast.dump(ast.parse(text)) == ast.dump(ast.parse(result.rewritten)), (
+                rel
+            )
             assert py_values(text) == py_values(result.rewritten), rel
         elif rel.endswith(".toml"):
             assert tomllib.loads(text) == tomllib.loads(result.rewritten), rel
@@ -408,7 +422,9 @@ def test_rewriter_diff_for_repo_applies_cleanly(tmp_path: Path) -> None:
     assert code == 0
     if not out:
         return
-    dirty = git(REPO_ROOT, "status", "--porcelain", "--untracked-files=no").stdout.strip()
+    dirty = git(
+        REPO_ROOT, "status", "--porcelain", "--untracked-files=no"
+    ).stdout.strip()
     if dirty:
         pytest.skip("working tree has modifications")
     patch = tmp_path / "repo.diff"
@@ -426,4 +442,6 @@ def test_no_raw_bidi_controls_in_test_files() -> None:
 @pytest.mark.xfail(strict=True, reason=XFAIL_INVISIBLE)
 def test_no_raw_invisible_characters_in_test_files() -> None:
     found = _raw_locations(bidi_only=False)
-    assert not found, f"{len(found)} raw BiDi/invisible character(s): " + ", ".join(found[:10])
+    assert not found, f"{len(found)} raw BiDi/invisible character(s): " + ", ".join(
+        found[:10]
+    )

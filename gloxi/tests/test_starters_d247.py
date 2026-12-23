@@ -34,6 +34,11 @@ from pathlib import Path
 
 import pytest
 from fake_server import ScriptedLlamaServer
+from helpers import ask
+from test_mail_digest import make_box
+from test_tools import Connector, conversation
+
+from gloxi import i18n, usage_log
 from gloxi.engine import (
     BEST_MODEL,
     DEFAULT_MODEL,
@@ -57,11 +62,6 @@ from gloxi.starters import (
     with_material,
     without_figures,
 )
-from helpers import ask
-from test_mail_digest import make_box
-from test_tools import Connector, conversation
-
-from gloxi import i18n, usage_log
 from gloxi.tools import FileTools
 
 pytest.importorskip("sandro")

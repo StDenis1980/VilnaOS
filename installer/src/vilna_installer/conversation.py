@@ -1373,8 +1373,8 @@ class Conversation:
         """«Samsung SSD 970, 512 GB»: the model and size, not the by-id name (Denys, 20.11)."""
         size = round(disk.get("size", 0) / (1 << 30))
         if disk.get("model"):
-            return self.texts(DISK_CHOICE).format(model=disk["model"], size=size)
-        return self.texts(DISK_UNNAMED).format(name=disk.get("name"), size=size)
+            return self.texts(DISK_CHOICE).format(model=_visible(disk["model"]), size=size)
+        return self.texts(DISK_UNNAMED).format(name=_visible(disk.get("name")), size=size)
 
     def disk_hint(self, disk: dict[str, Any]) -> str:
         """What is on it: systems and the names of its volumes («KALI LINUX»)."""
@@ -2124,6 +2124,13 @@ def _without_notes(content: str) -> str:
     if not content.startswith(NOTES_START) or NOTES_END not in content:
         return content
     return content.split(NOTES_END, 1)[1].lstrip("\n")
+
+
+def _visible(text: Any) -> Any:
+    """Disk names come from outside: no format or control characters on the card."""
+    if not isinstance(text, str):
+        return text
+    return "".join(" " if unicodedata.category(c) in ("Cf", "Cc") else c for c in text).strip()
 
 
 def _external(text: str) -> str:
