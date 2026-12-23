@@ -200,9 +200,7 @@ export class Widgets {
             y_align: Clutter.ActorAlign.CENTER});
         row.add_child(temps);
         row.add_child(this._weatherIcon);
-        const weatherButton = new St.Button({child: row, x_expand: true, style_class: 'vilna-widget-plain'});
-        weatherButton.connect('clicked', () => this._openPreferences?.());
-        this._weatherContent.add_child(weatherButton);
+        this._weatherContent.add_child(row);
         // Open-Meteo's licence asks for a link next to the data shown.
         this._credit = new St.Button({child: label(t.dataBy, 'vilna-widget-line vilna-widget-credit'), x_expand: true,
             x_align: Clutter.ActorAlign.START, style_class: 'vilna-widget-plain', visible: false});
@@ -229,6 +227,18 @@ export class Widgets {
         // "Attention" strip asks Gloxi.
         this._hardware = new HwCard(this._settings, text => this._askText(text), this._dir, id => this._launch(id));
         this._root.add_child(this._hardware.actor);
+
+        // The way into the preferences, always in sight at the foot of the
+        // column (the right-click menu stays too).
+        this._settingsIcon = new St.Icon({style_class: 'vilna-widgets-settings-icon'});
+        const prefsFile = this._dir?.get_child('icons').get_child('vilna-widgets-settings-symbolic.svg');
+        this._settingsIcon.gicon = prefsFile ? new Gio.FileIcon({file: prefsFile}) : Gio.ThemedIcon.new('preferences-system-symbolic');
+        this._settingsButton = new St.Button({
+            style_class: 'vilna-widgets-settings', child: this._settingsIcon, can_focus: true, track_hover: true,
+            x_align: Clutter.ActorAlign.END, accessible_name: t.customise,
+        });
+        this._settingsButton.connect('clicked', () => this._openPreferences?.());
+        this._root.add_child(this._settingsButton);
 
         this._cards = {
             clock: this._clock.actor, gloxi, calendar: this._events, weather: this._weatherCard, backup,
@@ -873,6 +883,7 @@ export class Widgets {
             this._root.set_child_at_index(actor, i);
             actor.visible = this._settings.get_boolean(CARD_KEYS[id]);
         });
+        this._root.set_child_above_sibling(this._settingsButton, null);
     }
 
     _openMenu(x, y) {

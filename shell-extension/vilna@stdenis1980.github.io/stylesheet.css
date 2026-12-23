@@ -737,3 +737,27 @@
 .vilna-dark .vilna-hw-open {
   color: #8db4ff;
 }
+
+/* The settings button at the foot of the widget column (widgets.js). */
+.vilna-widgets-settings {
+  padding: 4px 6px;
+  border-radius: 8px;
+}
+
+.vilna-widgets-settings .vilna-widgets-settings-icon {
+  icon-size: 16px;
+  color: rgba(19, 33, 58, 0.6);
+}
+
+.vilna-dark .vilna-widgets-settings .vilna-widgets-settings-icon {
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.vilna-widgets-settings:hover .vilna-widgets-settings-icon,
+.vilna-widgets-settings:focus .vilna-widgets-settings-icon {
+  color: #2d6bff;
+}
+
+.vilna-widgets-settings:focus {
+  border: 2px solid #2d6bff;
+}
