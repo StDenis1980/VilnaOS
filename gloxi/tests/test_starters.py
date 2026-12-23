@@ -2,7 +2,9 @@
 from fake_server import FakeLlamaServer
 from helpers import TODAY, ask, make_router
 
+from gloxi import letter_changes
 from gloxi.chat import Conversation
+from gloxi.engine import LARGE_MODEL
 from gloxi.gui.cards import starter_prompts
 from gloxi.starters import (
     BILL_AS_WRITTEN,
@@ -41,7 +43,7 @@ def test_a_pasted_letter_goes_to_the_model_alone():
         live_data="honest",
         recipes=True,
     )
-    assert ask(conv, text) == "corrected"
+    assert ask(conv, text).startswith("corrected")
     assert "tools" not in server.requests[0]
     assert not carries_material("Remind me to call on Friday at 15:00.")
 
@@ -76,6 +78,17 @@ def test_a_bill_without_a_clear_sum_is_quoted_not_calculated():
 
 def test_translation_is_not_offered_where_the_model_translates_badly():
     assert len(offered("uk")) < len(offered("en"))
+    assert offered("uk", LARGE_MODEL) == offered("en")
+
+
+def test_the_words_the_model_changed_are_listed_under_the_letter(monkeypatch):
+    monkeypatch.setenv("LANGUAGE", "en")
+    server = FakeLlamaServer("The boiler has not worked. Please send a plumber.")
+    conv = Conversation(make_router(server), "SYS", today=TODAY)
+    letter = "The boiler have not worked. Please send a plumber."
+    answer = ask(conv, f"{material_requests()[0]}\n{letter}")
+    assert answer.endswith("«have» → «has»")
+    assert "«" not in letter_changes.block(letter, letter.replace(".", "!"))
 
 
 def test_a_ukrainian_bill_is_answered_by_the_program_alone(monkeypatch):

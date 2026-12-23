@@ -22,6 +22,7 @@ from gloxi import (
     help_inject,
     helpdocs,
     lang_hint,
+    letter_changes,
     live_data,
     mail_digest,
     mail_flow,
@@ -994,6 +995,10 @@ class Conversation:
             yield told
         if bills:
             told = bill_block.block(bills, mail_flow.language(text))
+            parts.append(told)
+            yield told
+        letter = starters.pasted_letter(text)
+        if letter and (told := letter_changes.block(letter, "".join(parts))):
             parts.append(told)
             yield told
         if general and not ran_any and "".join(parts).strip():

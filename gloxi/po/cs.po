@@ -1570,6 +1570,18 @@ msgstr "Vy:"
 msgid "Your own size. Drag an edge of the panel to change it."
 msgstr "Vaše vlastní velikost. Změníte ji tažením za okraj panelu."
 
+#: src/gloxi/letter_changes.py
+msgid "Changed words:"
+msgstr "Změněná slova:"
+
+#: src/gloxi/letter_changes.py
+msgid "Much of the text is different: compare it with yours."
+msgstr "Velká část textu je jiná: porovnejte ho se svým."
+
+#: src/gloxi/letter_changes.py
+msgid "No words were changed."
+msgstr "Žádné slovo nebylo změněno."
+
 #: src/gloxi/live_data.py
 msgid "I cannot read the news from the chat, so anything I said would be a guess. Look at a news site you trust."
 msgstr "Zprávy z chatu přečíst neumím, takže cokoli bych řekl, by byl odhad. Podívejte se na důvěryhodný zpravodajský web."

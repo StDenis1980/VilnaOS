@@ -1570,6 +1570,18 @@ msgstr "Dumneavoastră:"
 msgid "Your own size. Drag an edge of the panel to change it."
 msgstr "Dimensiunea dumneavoastră. Trageți de o margine a panoului pentru a o schimba."
 
+#: src/gloxi/letter_changes.py
+msgid "Changed words:"
+msgstr "Cuvinte schimbate:"
+
+#: src/gloxi/letter_changes.py
+msgid "Much of the text is different: compare it with yours."
+msgstr "O mare parte din text este diferită: comparați-l cu al dvs."
+
+#: src/gloxi/letter_changes.py
+msgid "No words were changed."
+msgstr "Niciun cuvânt nu a fost schimbat."
+
 #: src/gloxi/live_data.py
 msgid "I cannot read the news from the chat, so anything I said would be a guess. Look at a news site you trust."
 msgstr "Nu pot citi știrile din chat, așa că orice aș spune ar fi o presupunere. Uită-te pe un site de știri de încredere."

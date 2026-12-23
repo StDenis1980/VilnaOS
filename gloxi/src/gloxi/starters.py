@@ -12,7 +12,9 @@ from __future__ import annotations
 
 import re
 from gettext import gettext as _
+from pathlib import Path
 
+from gloxi.engine import LARGE_MODEL, START_ORDER, ModelFile, models_dir, verified
 from gloxi.i18n import N_
 
 # (the button, what it puts in the input field)
@@ -29,11 +31,14 @@ MATERIAL_STARTERS = (
 )
 
 
-_TRANSLATE, _BILL = MATERIAL_STARTERS[1], MATERIAL_STARTERS[2]
+_LETTER, _TRANSLATE, _BILL = MATERIAL_STARTERS
 
 # Interface languages in which the local model's translation is not fit to offer
 # (KLX, 22.12.2026, Qwen3 4B, into Ukrainian: "Dear sender", a lost meaning).
 NO_TRANSLATE_START = ("uk",)
+
+# The one model measured to translate into those languages (KLX, 23.12.2026).
+TRANSLATES_WELL = LARGE_MODEL
 
 # For the model, under a pasted bill. KLX, 22.12.2026: left alone it multiplied
 # wrongly, blamed the bill for the difference and invented a late fee as charged.
@@ -65,18 +70,32 @@ BILL_AS_WRITTEN = (
 )
 
 
-def offered(language: str | None) -> list[tuple[str, str]]:
-    """The household starts shown in this interface language."""
-    if language in NO_TRANSLATE_START:
+def offered(language: str | None, model: ModelFile | None = None) -> list[tuple[str, str]]:
+    """The household starts shown in this interface language with this local model."""
+    if language in NO_TRANSLATE_START and model != TRANSLATES_WELL:
         return [s for s in MATERIAL_STARTERS if s != _TRANSLATE]
     return list(MATERIAL_STARTERS)
 
 
+def chosen_model(folder: Path | None = None) -> ModelFile | None:
+    """The downloaded model Gloxi starts (gloxi.engine.plan), or None."""
+    folder = folder or models_dir()
+    return next((m for m in START_ORDER if verified(m, folder) is not None), None)
+
+
+def _under(request: str, text: str) -> str | None:
+    text = text.lstrip()
+    return text.removeprefix(_(request)).strip() if text.startswith(_(request)) else None
+
+
 def pasted_bill(text: str) -> str | None:
     """What is pasted under the bill request, or None for any other message."""
-    request = _(_BILL[1])
-    text = text.lstrip()
-    return text.removeprefix(request).strip() if text.startswith(request) else None
+    return _under(_BILL[1], text)
+
+
+def pasted_letter(text: str) -> str | None:
+    """What is pasted under the letter request, or None for any other message."""
+    return _under(_LETTER[1], text)
 
 
 def note_for(text: str) -> str:
