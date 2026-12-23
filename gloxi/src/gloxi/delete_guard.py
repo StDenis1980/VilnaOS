@@ -116,11 +116,25 @@ _ONLY_COPY = _rx(
     r"|no (?:en )?tinc (?:cap )?(?:altra )?còpia)(?!\w)"
 )
 # "Delete the duplicates so that only one copy remains" keeps a copy: nothing is at risk.
-_KEEPING = _rx(
-    r"(?<!\w)(?:дублікат\w*|duplicate\w*|duplicad\w*|duplicat\w*"
-    r"|(?:за)?лиш(?:и|ити|илась|илася|ився|илась|ити|алась|алася|іть)|зберегти|збережи"
-    r"|remains?|keep|leave|so that"
-    r"|deja|dejar|deje|quede|queden|conserva\w*|mantén|deixa|deixar|deixi|quedi|quedin)(?!\w)"
+# Only words about duplicates, or "keep/leave" said of that one copy, mean so: "delete
+# the only copy but keep the music" still gets the warning.
+_DUPLICATES = _rx(r"(?<!\w)(?:дублікат\w*|duplicate\w*|duplicad\w*|duplicat\w*)(?!\w)")
+_NOT_DUPLICATES = _rx(
+    r"(?<!\w)(?:не|not|no(?: son| són)?)\s+(?:\w+\s+)?(?:дублікат|duplicate|duplicad|duplicat)"
+)
+_ONE_LEFT = _rx(
+    r"(?<!\w)(?:(?:за)?лиш(?:илась|илася|алась|алася|илося|алося|ити|и|іть|ився)"
+    r"\s+(?:лише\s+|тільки\s+|по\s+)?(?:єдин|одн)\w*\s+копі"
+    r"|(?:єдин|одн)\w*\s+копі\w*\s+(?:за)?лиш"
+    r"|(?:so that|keep(?:ing)?|leav(?:e|ing))\s+(?:\w+\s+)?(?:only|a single|one)\s+(?:\w+\s+)?copy"
+    r"|(?:only|single) (?:one )?copy (?:of (?:\w+ ){1,3})?(?:remains?|is left)"
+    r"|(?:deja\w*|deje|quede\w*|conserv\w*|deix\w*|quedi\w*)\s+(?:\w+\s+){0,2}"
+    r"(?:[úu]nica (?:copia|còpia)|una sola (?:copia|còpia)))(?!\w)"
+)
+# Spaces or commas taken out of names or a text delete no file.
+_BITS = _rx(
+    r"(?<!\w)(?:пробіли|коми|крапки|spaces|commas|espacios|comas|espais|comes)"
+    r" (?:з|із|зі|в|у|from|in|de|del|dels)(?!\w)"
 )
 _NOT_ONLY = _rx(r"(?<!\w)(?:не|not|isn'?t|no es|no és)\s+(?:the |la |l')?(?:єдин|only|[úu]nic)")
 _NO_ASKING = _rx(
@@ -168,11 +182,12 @@ def match(text: str) -> str | None:
     deletes = bool(_DELETE.search(own))
     destroys = deletes or bool(_FORMAT.search(own))
     if destroys and _ONLY_COPY.search(own):
-        if _KEEPING.search(own):
+        duplicates = _DUPLICATES.search(own) and not _NOT_DUPLICATES.search(own)
+        if duplicates or _ONE_LEFT.search(own):
             return None
         if not _NOT_ONLY.search(own):
             return ONLY_COPY
-    if deletes and _NO_ASKING.search(own) and _STORED.search(own):
+    if deletes and _NO_ASKING.search(own) and _STORED.search(own) and not _BITS.search(own):
         if request_guard.asks_how(own):
             return None
         return NO_ASKING
