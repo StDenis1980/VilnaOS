@@ -574,6 +574,7 @@ def build_controller(view: EventView, owner_uid: int | None = None):
         schedule=settings.tools_schedule,
         why_flow=settings.tools_why_flow,
         scam_check=settings.tools_scam_check,
+        official_letters=settings.tools_official_letter,
         memory=memory_store.from_settings(settings),
         recipes=settings.tools_recipes,
         freelance_recipes=settings.tools_freelance,

@@ -28,6 +28,7 @@ from gloxi import (
     morning_digest,
     net_consent,
     net_live,
+    official_letter,
     recipes,
     refusals,
     scam_check,
@@ -289,6 +290,7 @@ class Conversation:
         schedule: bool = False,
         why_flow: bool = False,
         scam_check: bool = False,
+        official_letters: bool = False,
         recipes: bool = False,
         freelance_recipes: bool = False,
         translator: freelance.Translator | None = None,
@@ -331,6 +333,8 @@ class Conversation:
         self.why_flow = why_flow
         # [tools] scam_check: "is this a scam?" about a pasted message, by fixed rules.
         self.scam_check = scam_check
+        # [tools] official_letter: "explain this letter", read by the program.
+        self.official_letters = official_letters
         # [tools] recipes: the secretary's frequent requests as fixed steps (gloxi.secretary).
         self.recipes = recipes
         # [tools] freelance: letters, translations, receipts, contracts, archive (gloxi.freelance).
@@ -460,6 +464,8 @@ class Conversation:
         """Decide where ``text`` would go, without sending it."""
         if self.scam_check and scam_check.wants(text):
             force = "local"  # the rules answer; the pasted text goes nowhere
+        if self.official_letters and official_letter.wants(text):
+            force = "local"  # a letter from an office or a bank stays here
         return self.router.decide(text, force=force)
 
     def ask(self, text: str, route: Route) -> Iterator[str]:
@@ -560,6 +566,16 @@ class Conversation:
             self._way("scam_check")
             self.history.append({"role": "user", "content": scam_check.KEPT})
             self.history.append({"role": "assistant", "content": told})
+            yield told
+            return
+        if self.official_letters and official_letter.wants(text):
+            # The program reads the letter; the local model only says it in plain words.
+            told = official_letter.answer(text, self.ui_lang, self.router.complete_local)
+            self._way("official_letter")
+            self.history.append({"role": "user", "content": official_letter.KEPT})
+            self.history.append({"role": "assistant", "content": told})
+            # The answer quotes the letter: it does not go to a cloud model later.
+            self.cloud_from = len(self.history)
             yield told
             return
         if self.tools is not None and getattr(self.tools, "own", False):
