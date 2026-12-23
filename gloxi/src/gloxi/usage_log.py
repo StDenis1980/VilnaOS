@@ -19,6 +19,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import stat
 import statistics
 import time
 from collections import Counter
@@ -32,7 +33,12 @@ TEST_BUILD = __version__.startswith("0.")
 KEEP = 2000
 # Trim when the file is over this: about twice KEEP lines.
 MAX_BYTES = 1_000_000
+MAX_READ_BYTES = 4 * MAX_BYTES
 _NAME = re.compile(r"[^A-Za-z0-9_.-]+")
+_SAFE_TOKEN = re.compile(r"^[A-Za-z0-9_.-]{1,60}$")
+_SAFE_IDENT = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,59}$")
+_PII_IBAN = re.compile(r"(?i)\b[A-Z]{2}\d{2}[A-Z0-9]{11,30}\b")
+_PII_LONG_DIGITS = re.compile(r"(?:\d[\s.-]*){6,}")
 
 
 def default_path(env: Mapping[str, str] | None = None) -> Path:
@@ -45,9 +51,70 @@ def default_path(env: Mapping[str, str] | None = None) -> Path:
     return base / "gloxi" / "usage.jsonl"
 
 
+def _looks_sensitive(raw: str) -> bool:
+    """True when a string looks like an email, path, IBAN, phone/digit run, or multiline text."""
+    if any(ch in raw for ch in ("@", "/", "\\", "\r", "\n")) or any(ch.isspace() for ch in raw):
+        return True
+    return bool(_PII_IBAN.search(raw) or _PII_LONG_DIGITS.search(raw))
+
+
 def _name(value: object) -> str:
-    """A function or program name, never free text."""
-    return _NAME.sub("_", str(value))[:60]
+    """A function or program name, never free text or sensitive data."""
+    raw = str(value)
+    if not raw or _looks_sensitive(raw):
+        return "redacted"
+    cleaned = _NAME.sub("_", raw)[:60]
+    return cleaned or "redacted"
+
+
+def _token(value: object, default: str = "unknown") -> str:
+    """A short identifier token (path/target/lang), never PII or multiline text."""
+    raw = str(value)
+    if not raw or _looks_sensitive(raw) or not _SAFE_TOKEN.match(raw):
+        return default
+    return raw
+
+
+def _error_name(value: str | None) -> str | None:
+    """An exception class name or 'stopped', never an error message."""
+    if value is None:
+        return None
+    if _looks_sensitive(value) or not _SAFE_IDENT.match(value):
+        return "Error"
+    return value
+
+
+def _sanitize_call(call: object) -> str:
+    parts = str(call).split()
+    if len(parts) == 2:
+        left, right = parts
+        if not _looks_sensitive(left) and not _looks_sensitive(right):
+            return f"{_NAME.sub('_', left)[:60]} {_NAME.sub('_', right)[:60]}"
+    return "redacted"
+
+
+def _read_regular_text(path: Path, max_bytes: int) -> str | None:
+    """Read a regular file without following symlinks or blocking on FIFOs."""
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+    try:
+        fd = os.open(path, flags)
+    except OSError:
+        return None
+    try:
+        st = os.fstat(fd)
+        if not stat.S_ISREG(st.st_mode) or st.st_size > max_bytes:
+            return None
+        with os.fdopen(fd, "rb") as fh:
+            fd = -1
+            data = fh.read(max_bytes + 1)
+        if len(data) > max_bytes:
+            return None
+        return data.decode("utf-8")
+    except (OSError, UnicodeDecodeError):
+        return None
+    finally:
+        if fd >= 0:
+            os.close(fd)
 
 
 class Turn:
@@ -73,8 +140,8 @@ class Turn:
             self.chars += len(piece)
 
     def called(self, label: object, operation: object, status: object, code: object) -> None:
-        how = str(status) if status == "done" else f"{status}:{code}"
-        self.calls.append(f"{_name(label)}.{_name(operation)} {_NAME.sub('_', how)[:60]}")
+        how = "done" if status == "done" else f"{_name(status)}:{_name(code)}"
+        self.calls.append(f"{_name(label)}.{_name(operation)} {how[:60]}")
 
 
 class UsageLog:
@@ -112,20 +179,29 @@ class UsageLog:
         record = {
             "t": round(self.clock()),
             "v": __version__,
-            "path": turn.path,
-            "target": turn.target,
-            "lang": turn.lang,
+            "path": _token(turn.path),
+            "target": _token(turn.target),
+            "lang": None if turn.lang is None else _token(turn.lang),
             "first_s": turn.first_s,
             "total_s": turn.seconds(),
-            "calls": turn.calls,
+            "calls": [_sanitize_call(c) for c in turn.calls],
             "empty": turn.chars == 0,
-            "error": error,
+            "error": _error_name(error),
         }
+        flags = os.O_WRONLY | os.O_APPEND | os.O_CREAT | getattr(os, "O_NOFOLLOW", 0)
         try:
             self.path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-            fd = os.open(self.path, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600)
-            with os.fdopen(fd, "a", encoding="utf-8") as f:
-                f.write(json.dumps(record) + "\n")
+            fd = os.open(self.path, flags, 0o600)
+            try:
+                if not stat.S_ISREG(os.fstat(fd).st_mode):
+                    return False
+                os.fchmod(fd, 0o600)
+                with os.fdopen(fd, "a", encoding="utf-8") as f:
+                    fd = -1
+                    f.write(json.dumps(record) + "\n")
+            finally:
+                if fd >= 0:
+                    os.close(fd)
             if self.path.stat().st_size > MAX_BYTES:
                 self._trim()
         except OSError:
@@ -133,12 +209,11 @@ class UsageLog:
         return True
 
     def read(self) -> list[dict[str, Any]]:
-        try:
-            lines = self.path.read_text(encoding="utf-8").splitlines()
-        except (OSError, UnicodeDecodeError):
+        raw = _read_regular_text(self.path, MAX_READ_BYTES)
+        if raw is None:
             return []
         out = []
-        for line in lines:
+        for line in raw.splitlines():
             try:
                 record = json.loads(line)
             except (ValueError, RecursionError):
@@ -152,9 +227,18 @@ class UsageLog:
 
     def _trim(self) -> None:
         tmp = self.path.with_suffix(".tmp")
-        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-        with os.fdopen(fd, "w", encoding="utf-8") as f:
-            f.write("".join(json.dumps(r) + "\n" for r in self.read()[-KEEP:]))
+        flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_NOFOLLOW", 0)
+        fd = os.open(tmp, flags, 0o600)
+        try:
+            if not stat.S_ISREG(os.fstat(fd).st_mode):
+                raise OSError("not a regular file")
+            os.fchmod(fd, 0o600)
+            with os.fdopen(fd, "w", encoding="utf-8") as f:
+                fd = -1
+                f.write("".join(json.dumps(r) + "\n" for r in self.read()[-KEEP:]))
+        finally:
+            if fd >= 0:
+                os.close(fd)
         os.replace(tmp, self.path)
 
 

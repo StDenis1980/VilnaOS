@@ -1,0 +1,8 @@
+Name	Application ID	Size	Installation
+LibreOffice	org.libreoffice.LibreOffice	920.0 MB	system
+GIMP	org.gimp.GIMP	540.5 MB	system
+Firefox	org.mozilla.firefox	310.2 MB	system
+GNOME Application Platform	org.gnome.Platform	780.0 MB	system
+Freedesktop Platform	org.freedesktop.Platform	650.0 MB	system
+KDE Application Platform	org.kde.Platform	940.0 MB	system
+Mesa	org.freedesktop.Platform.GL.default	420.0 MB	system

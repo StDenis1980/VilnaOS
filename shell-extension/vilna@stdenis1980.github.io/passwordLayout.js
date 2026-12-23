@@ -24,7 +24,7 @@ import * as Keyboard from 'resource:///org/gnome/shell/ui/status/keyboard.js';
 import {nextSource} from './lib/inputSources.js';
 import {PasswordSession} from './lib/passwordSession.js';
 import {
-    drawsOwnLayoutHint, indicatorAnchor, indicatorPosition, monitorAt, underFieldOffset,
+    drawsOwnLayoutHint, indicatorAnchor, indicatorPosition, monitorAt, underFieldPosition,
 } from './lib/geometry.js';
 
 function sourcesOf(manager) {
@@ -45,6 +45,7 @@ export class PasswordLayout {
         this._indicator = null;
         this._bound = null;
         this._retryId = 0;
+        this._reportId = 0;
     }
 
     enable() {
@@ -85,6 +86,10 @@ export class PasswordLayout {
         if (this._retryId) {
             GLib.source_remove(this._retryId);
             this._retryId = 0;
+        }
+        if (this._reportId) {
+            GLib.source_remove(this._reportId);
+            this._reportId = 0;
         }
         // Give the person's layout back if the field still has focus.
         if (this._session.active)
@@ -186,27 +191,42 @@ export class PasswordLayout {
         return actor && actor.mapped ? actor : null;
     }
 
-    // Bind the indicator to the field: the constraint follows the field
-    // wherever its dialog moves, so the indicator stays in one place under it.
+    // Put the indicator under the field and keep it there. The field's place
+    // on the screen is read, not bound to: a Clutter.BindConstraint took the
+    // place inside the field's own container on the login screen, and the
+    // indicator stood at the left edge (KLX, 21.12). A dialog moves while it
+    // fades in and when its hint line appears, so the place is read again
+    // 10 times a second as long as the indicator is bound.
     _bindTo(entry) {
         const indicator = this._ensureIndicator();
         if (this._bound?.entry !== entry) {
             this._unbind();
-            const x = new Clutter.BindConstraint({
-                source: entry, coordinate: Clutter.BindCoordinate.X, offset: 0,
-            });
-            const y = new Clutter.BindConstraint({
-                source: entry, coordinate: Clutter.BindCoordinate.Y, offset: 0,
-            });
-            indicator.add_constraint(x);
-            indicator.add_constraint(y);
-            const heightId = entry.connect('notify::height', () => {
-                y.offset = underFieldOffset(entry.height);
-            });
             const destroyId = entry.connect('destroy', () => this._unbind());
-            this._bound = {entry, x, y, heightId, destroyId};
+            const timerId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 100, () => {
+                this._place(entry, indicator);
+                return GLib.SOURCE_CONTINUE;
+            });
+            this._bound = {entry, destroyId, timerId};
+            this._place(entry, indicator);
+            this._report(entry, indicator, 'bound');
+            this._reportLater(entry, indicator);
+            return;
         }
-        this._bound.y.offset = underFieldOffset(entry.height);
+        this._place(entry, indicator);
+    }
+
+    _place(entry, indicator) {
+        try {
+            const extents = entry.get_transformed_extents();
+            const {x, y} = underFieldPosition({
+                x: extents.get_x(), y: extents.get_y(),
+                width: extents.get_width(), height: extents.get_height(),
+            });
+            if (indicator.x !== x || indicator.y !== y)
+                indicator.set_position(x, y);
+        } catch (e) {
+            // The field is going away; the next check unbinds.
+        }
     }
 
     _unbind() {
@@ -214,14 +234,45 @@ export class PasswordLayout {
         if (!bound)
             return;
         this._bound = null;
+        GLib.source_remove(bound.timerId);
         try {
-            bound.entry.disconnect(bound.heightId);
             bound.entry.disconnect(bound.destroyId);
         } catch (e) {
             // The field is already gone.
         }
-        this._indicator?.remove_constraint(bound.x);
-        this._indicator?.remove_constraint(bound.y);
+    }
+
+    // On the login screen only: where the field and the indicator really are,
+    // right after binding and a second later (the dialog animates in), so a
+    // layout indicator that is not under the password field can be placed
+    // from the journal (KLX, 21.12). One line each, as warnings.
+    _report(entry, indicator, when) {
+        if (Main.sessionMode.currentMode !== 'gdm')
+            return;
+        try {
+            const [ex, ey] = entry.get_transformed_position();
+            const [ix, iy] = indicator.get_transformed_position();
+            const box = rect => `${Math.round(rect[0])},${Math.round(rect[1])}`;
+            console.warn(`Vilna: layout indicator ${when}: field ${box([ex, ey])} ` +
+                `${Math.round(entry.width)}x${Math.round(entry.height)} mapped=${entry.mapped} ` +
+                `opacity=${entry.get_paint_opacity()}, indicator ${box([ix, iy])} ` +
+                `visible=${indicator.visible} mapped=${indicator.mapped} ` +
+                `parent=${indicator.get_parent()?.constructor?.name}, ` +
+                `timer=${this._bound?.timerId ?? 0}`);
+        } catch (e) {
+            console.warn(`Vilna: layout indicator ${when}: ${e}`);
+        }
+    }
+
+    _reportLater(entry, indicator) {
+        if (Main.sessionMode.currentMode !== 'gdm' || this._reportId)
+            return;
+        this._reportId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 1000, () => {
+            this._reportId = 0;
+            if (this._bound?.entry === entry)
+                this._report(entry, indicator, 'after 1 s');
+            return GLib.SOURCE_REMOVE;
+        });
     }
 
     _retryLater() {
@@ -269,6 +320,8 @@ export class PasswordLayout {
             this._retryLater();
             return;
         }
+        if (!entry && Main.sessionMode.currentMode === 'gdm')
+            console.warn('Vilna: layout indicator: no Shell field has the focus, the indicator is placed by the cursor');
         if (entry) {
             this._bindTo(entry);
             indicator.visible = true;
