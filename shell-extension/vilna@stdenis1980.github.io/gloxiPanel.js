@@ -24,7 +24,9 @@ import St from 'gi://St';
 import {
     MAX_INPUT, PanelChat, helloLanguage, owlFile, panelText, requestLine, safeUri, stateText,
 } from './lib/gloxiPanel.js';
+import {languageOf, widgetText} from './lib/widgets.js';
 import {verticalBox} from './vbox.js';
+import {answerCard} from './weatherCard.js';
 
 const GLOXI_DESKTOP = 'io.github.stdenis1980.Gloxi.desktop';
 const CALL_SECONDS = 15;
@@ -460,6 +462,12 @@ export class PanelView {
 
     _lineActor(line) {
         const t = this._t;
+        if (line.kind === 'weather') {
+            const code = languageOf(GLib.get_language_names());
+            const card = answerCard(line.card, code, widgetText(GLib.get_language_names()));
+            card._vilnaText = null;
+            return card;
+        }
         const box = verticalBox({style_class: `vilna-gloxi-line ${line.kind}`, x_expand: true});
         if (line.caption)
             box.add_child(new St.Label({
@@ -501,6 +509,8 @@ export class PanelView {
                 this._list.add_child(actor);
             }
             this._list.set_child_at_index(actor, i + 1);
+            if (line.kind === 'weather')
+                return;
             const text = this._lineText(line);
             if (actor._vilnaText.text !== text)
                 actor._vilnaText.text = text;

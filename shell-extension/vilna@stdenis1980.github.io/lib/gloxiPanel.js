@@ -5,6 +5,8 @@
 // owl's state, the requests it sends and its words in Vilna's ten
 // languages. gloxiPanel.js draws it; nothing here touches the Shell.
 
+import {answerModel} from './weatherCard.js';
+
 // Kept on screen at most; older lines leave the panel (not the history).
 export const MAX_MESSAGES = 200;
 // A line typed in the panel is at most this long (gloxid takes more, the
@@ -202,6 +204,15 @@ export class PanelChat {
             this.error = true;
             this._tell(this._push({kind: 'error', text: text(message.text)}), true, true);
             return true;
+        case 'weather_card': {
+            const card = answerModel(message.card);
+            if (!card)
+                return false;
+            // Drawn under the answer's words, which say the same for a
+            // screen reader: the card is not announced on its own.
+            this._push({kind: 'weather', text: '', card});
+            return true;
+        }
         case 'action': {
             const card = message.card && typeof message.card === 'object' ? message.card : {};
             const status = ['done', 'denied', 'error'].includes(card.status) ? card.status : 'error';

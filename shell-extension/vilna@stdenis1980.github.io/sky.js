@@ -86,6 +86,7 @@ export function drawShapes(cr, shapes, w, h) {
 export class Sky {
     constructor() {
         this._sky = null;
+        this._held = false;
         this._kind = null;
         this._day = true;
         this._frame = 0;
@@ -96,17 +97,21 @@ export class Sky {
         this.actor.connect('repaint', area => this._repaint(area));
         for (const property of ['notify::width', 'notify::height'])
             this.actor.connect(property, () => this._resize());
-        this.actor.connect('destroy', () => this._stopAll());
+        this.actor.connect('destroy', () => this._release());
         this._settings = St.Settings.get();
         this._animId = this._settings.connect('notify::enable-animations', () => this._update());
         this._lockId = Main.sessionMode.connect('updated', () => this._update());
     }
 
     destroy() {
+        this.actor.destroy();
+    }
+
+    // Also when the actor goes with its parent (a card in Gloxi's panel).
+    _release() {
         this._stopAll();
         this._settings.disconnect(this._animId);
         Main.sessionMode.disconnect(this._lockId);
-        this.actor.destroy();
     }
 
     // For the headless test.
@@ -138,13 +143,21 @@ export class Sky {
         this._update();
     }
 
+    // While the card grows or shrinks the sky keeps its clouds and drops
+    // and only takes the size: a new one each frame would jump about.
+    hold(held) {
+        this._held = held;
+        if (!held)
+            this._resize();
+    }
+
     _resize() {
         // get_surface_size() is for the repaint handler only.
         const box = this.actor.get_allocation_box();
         const [w, h] = [Math.round(box.get_width()), Math.round(box.get_height())];
         if (!this._kind || w < 2 || h < 2)
             return;
-        if (keepSky(this._sky, w, h)) {
+        if (this._sky && this._held || keepSky(this._sky, w, h)) {
             // Only a few pixels: the shapes stay, the sky takes the new size.
             this._sky.w = w;
             this._sky.h = h;

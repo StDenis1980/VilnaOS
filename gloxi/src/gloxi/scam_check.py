@@ -13,8 +13,9 @@ The pasted text is not kept in the conversation (``KEPT``), so a later turn
 cannot act on it and it does not reach a cloud model; the codes and card
 numbers in it are not stored either.
 
-Ukrainian, English and Spanish (Russian signs too: such messages arrive);
-other languages get the English answer. Off until measured: ``[tools]
+Ukrainian, English and Spanish (Russian and Polish signs too: such messages
+arrive); other languages get the English answer. The Polish sentences are used
+by gloxi.official_letter. Off until measured: ``[tools]
 scam_check`` or ``GLOXI_SCAM_CHECK``.
 """
 
@@ -71,9 +72,13 @@ _WARNS = _rx(
     r"\b(nunca|no) (compartas?|comparta|facilites?|facilite|des|de|digas?|diga)\b[^.!?\n]*",
     r"\bwe will never ask\b[^.!?\n]*",
     r"\bnunca (te|le) pediremos\b[^.!?\n]*",
+    r"\b(nigdy )?nie (podawaj|udostępniaj|przekazuj)\b[^.!?\n]*",
+    r"\bnigdy nie (prosimy|poprosimy)\b[^.!?\n]*",
 )
 
 _SECRET = r"(код\b|коду\b|кодом\b|пароль|паролі|пін-?код|\bpin\b|cvv|cvc|\bcode\b|password|\botp\b|clave\b|contrasena|codigo)"  # noqa: E501
+_SECRET_PL = r"(\bkod\b|kodu\b|kodem\b|hasł|\bpin\b|cvv|cvc|numer karty|dane karty)"
+_GIVE_PL = r"(podaj|podać|wpisz|wyślij|prześlij|przekaż|potwierdź|potwierdzić|zweryfikuj)"
 _GIVE = r"(повідом|назв|надішл|відправ|введ|продикт|підтверд|скажіть|скажи|сообщ|назов|отправ|введит|send|tell|enter|confirm|share|verify|reply with|envia|enviame|introduce|introduzca|dinos|dime|confirma|confirme|facilit)"  # noqa: E501
 
 # (id, pattern); the order is the order in the answer, the gravest first.
@@ -86,6 +91,8 @@ _SIGNS: tuple[tuple[str, re.Pattern[str]], ...] = (
             r"(номер|реквізит|дані|данные)[^.!?\n]{0,20}(картк|карт[ыу])",
             r"\bcard (number|details)\b",
             r"(numero|datos) de (la |tu |su )?tarjeta",
+            _GIVE_PL + r"[^.!?\n]{0,50}" + _SECRET_PL,
+            _SECRET_PL + r"[^.!?\n]{0,50}" + _GIVE_PL,
         ),
     ),
     (
@@ -94,6 +101,7 @@ _SIGNS: tuple[tuple[str, re.Pattern[str]], ...] = (
             r"any ?desk|team ?viewer|rust ?desk|quick ?support|anyviewer|ultraviewer",
             r"віддален\w* (доступ|керуван)|удаленн\w* доступ|remote (access|control)|"
             r"acceso remoto",
+            r"zdaln\w* (dostęp|pulpit)",
             r"(вірус|вирус|virus)[^\n]{0,120}(подзвон|зателефон|позвон|call|llam)",
         ),
     ),
@@ -106,6 +114,7 @@ _SIGNS: tuple[tuple[str, re.Pattern[str]], ...] = (
             r"lost my phone|it'?s me)",
             r"\b(mama|papa|abuela|abuelo)\b[^\n]{0,80}(nuevo numero|soy yo|se me ha roto)",
             r"(потрапив|потрапила|попал|попала) (в|у) (біду|аварію|дтп|беду)",
+            r"\b(mamo|tato|babciu|dziadku)\b[^\n]{0,80}(nowy numer|to ja|zepsuł|zgubił)",
         ),
     ),
     (
@@ -117,6 +126,9 @@ _SIGNS: tuple[tuple[str, re.Pattern[str]], ...] = (
             r"\b(send|transfer|wire|pay)\b[^.!?\n]{0,60}(money|fee|[$€£]|\beur\b|\busd\b)",
             r"\b(paga|pague|abona|abone|transfiere|ingresa|haz)\b[^.!?\n]{0,60}(dinero|tasa|"
             r"importe|€|euros|bizum|transferencia)",
+            r"\b(przelej|wpłać|zapłać|dopłać|opłać|prześlij)\w*[^.!?\n]{0,60}(zł|pln|pieniądz|"
+            r"dopłat|opłat|blik|bezpieczne konto)",
+            r"bezpieczn\w* konto|kod blik",
             r"gift ?cards?|подарунков\w* (карт|сертифікат)|tarjetas? regalo",
             r"bitcoin|біткоін|биткоин|\busdt\b|криптовалют|criptomoneda",
         ),
@@ -129,6 +141,8 @@ _SIGNS: tuple[tuple[str, re.Pattern[str]], ...] = (
             r"(account|card)[^.!?\n]{0,40}(blocked|suspended|locked|closed)",
             r"\b(arrest warrant|legal action|you will be fined)\b",
             r"(cuenta|tarjeta)[^.!?\n]{0,40}(bloquead|suspendid|cancelad)|\bmulta\b|embargo",
+            r"zablokowan|zablokujemy|zawieszon\w* konto|komornik|egzekucj|grzywn|wstrzyman\w* "
+            r"(paczk|przesyłk)|(paczk|przesyłk)\w* (została )?wstrzyman",
         ),
     ),
     (
@@ -138,6 +152,7 @@ _SIGNS: tuple[tuple[str, re.Pattern[str]], ...] = (
             r"(виплат|компенсаці|допомог)\w*[^.!?\n]{0,40}(оформ|отрима|перейдіть|за посиланням)",
             r"\b(you('ve| have)? won|claim your (prize|refund)|inheritance|lottery)\b",
             r"\b(has ganado|ha ganado|premio|herencia|reembolso pendiente)\b",
+            r"\b(wygrałeś|wygrałaś|nagrod[aęy]|spadek|zwrot podatku)\b",
         ),
     ),
     (
@@ -156,6 +171,7 @@ _SIGNS: tuple[tuple[str, re.Pattern[str]], ...] = (
             r"терміново|негайно|срочно|немедленно|протягом \d+ (год|хв)|в течение \d+",
             r"\b(urgent(ly)?|immediately|right now|act now|within \d+ (hours?|minutes?))\b",
             r"\b(urgente(mente)?|inmediatamente|ahora mismo|en \d+ horas)\b",
+            r"\b(pilne|pilnie|natychmiast|jeszcze dziś|dziś zostanie|w ciągu \d+ (godzin|minut))",
         ),
     ),
 )
@@ -406,6 +422,29 @@ SAY: dict[str, dict[str, str]] = {
         "Call your family, bank or post office yourself, on a number you already know, not one "
         "from the message. If you have already given a code or sent money, call your bank at "
         "once (the number is on your card).",
+    },
+    "pl": {
+        "paste": "Wklej tu treść wiadomości razem z pytaniem, a ją sprawdzę.",
+        "head": "To wygląda na oszustwo. Dlaczego:",
+        "some": "Warto wziąć pod uwagę:",
+        "none": "Nie widzę wyraźnych oznak oszustwa. To nie znaczy, że wiadomość jest bezpieczna.",
+        "code": "Proszą o kod, hasło lub dane karty. Bank i poczta tak nie robią.",
+        "remote": "Proszą o instalację programu zdalnego dostępu lub telefon w sprawie „wirusa”.",
+        "relative": "Ktoś podaje się za bliską osobę z nowym numerem lub w kłopotach.",
+        "money": "Proszą o pieniądze, opłatę, karty podarunkowe lub kryptowaluty.",
+        "threat": "Straszą blokadą, karą lub egzekucją.",
+        "prize": "Obiecują wygraną, zwrot lub spadek.",
+        "secrecy": "Proszą, by nikomu nie mówić.",
+        "urgency": "Ponaglają, by działać natychmiast.",
+        "brand": "Adres {host} tylko przypomina znany: nie ma go wśród tych, które znam.",
+        "ip": "Liczby zamiast nazwy strony: {host}.",
+        "disguised": "Adres {host} jest przebrany za inny.",
+        "short": "Krótki link {host} ukrywa, dokąd prowadzi.",
+        "other": "Wiadomość wymienia adres: {host}. Nie otwierałam go.",
+        "advice": "Nie otwieraj linków, nie podawaj kodów ani haseł, nie wysyłaj pieniędzy. Sam "
+        "zadzwoń do rodziny, banku lub poczty pod numer, który już znasz, a nie z wiadomości. "
+        "Jeśli kod już podany lub pieniądze wysłane, od razu dzwoń do banku (numer jest na "
+        "karcie).",
     },
     "es": {
         "paste": "Pega aquí el texto del mensaje junto con tu pregunta y lo reviso.",

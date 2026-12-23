@@ -84,7 +84,7 @@ TOOLS = [
     ),
     _tool(
         "weather_forecast",
-        "Daily forecast for 1 to 7 days at a place or at latitude and longitude. "
+        "Daily forecast for 1 to 16 days at a place or at latitude and longitude. "
         "Give a place name, or latitude and longitude, or nothing for where the person is. "
         "The request to the "
         "forecast API carries only coordinates, rounded to 0.1°.",
@@ -94,7 +94,7 @@ TOOLS = [
                 "type": "integer",
                 "minimum": MIN_DAYS,
                 "maximum": MAX_DAYS,
-                "description": "How many days of forecast, 1 to 7 (7 if left out)",
+                "description": "How many days of forecast, 1 to 16 (7 if left out)",
             },
         },
         [],

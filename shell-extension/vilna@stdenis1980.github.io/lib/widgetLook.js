@@ -49,8 +49,8 @@ export function opacity(transparency, fallback) {
 }
 
 // The live sky behind the weather card fades with the cards, but stays
-// visible: it is what that card shows.
-export const SKY_MIN_OPACITY = 0.4;
+// visible and solid enough for its dark words to read on a dark wallpaper.
+export const SKY_MIN_OPACITY = 0.8;
 
 export function skyOpacity(cardTransparency) {
     return Math.max(SKY_MIN_OPACITY, opacity(cardTransparency, CARD_TRANSPARENCY_DEFAULT));
@@ -125,8 +125,6 @@ export function widgetStylesheet(stored) {
         out.push(`${root} .vilna-widget-clock:focus {\n  border: 2px solid ${rgba(ACCENT, 1)};\n}`);
         if (halo)
             out.push(`${root} .vilna-widget {\n  text-shadow: 0 0 6px ${rgba(c.halo, 0.95)};\n}`);
-        // Out over the windows (widgetPanel.js): the cards get a shadow.
-        out.push(`${root}.vilna-widgets-raised .vilna-widget {\n  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);\n}`);
         // The hidden panel's tab has the panel's own background: with a
         // clear panel only its icon shows, accent blue with a halo.
         out.push(`.${scheme} .vilna-widgets-tab {\n  background-color: ${rgba(c.panel, panel)};\n` +

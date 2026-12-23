@@ -542,7 +542,7 @@ def test_invalid_coordinates_are_errors(kwargs):
     assert transport.calls == []
 
 
-@pytest.mark.parametrize("days", [0, 8, -1, 10, True, False, 1.5, "3"])
+@pytest.mark.parametrize("days", [0, 17, -1, 100, True, False, 1.5, "3"])
 def test_invalid_days_are_errors(days):
     from vilna_mcp_weather.client import WeatherError
 
@@ -655,3 +655,24 @@ def test_where_the_person_is_says_which_town_was_taken():
     client, _transport = now_client()
     client.resolver = Mine()
     assert client.weather_now()["place_name"] == "Madrid"
+
+
+def test_a_forecast_carries_the_conditions_now_and_the_extras_when_they_come():
+    daily = {
+        "time": ["2026-12-22", "2026-12-23"],
+        "temperature_2m_min": [9, 10], "temperature_2m_max": [18, 17],
+        "apparent_temperature_min": [7, 8], "apparent_temperature_max": [16, 15],
+        "precipitation_sum": [0, 1], "weather_code": [0, 61], "wind_speed_10m_max": [18, 22],
+        "relative_humidity_2m_mean": [68, None],
+    }  # fmt: skip
+    current = {
+        "temperature_2m": 16, "apparent_temperature": 14, "wind_speed_10m": 18,
+        "precipitation": 0, "weather_code": 0, "time": "2026-12-22T17:00",
+        "relative_humidity_2m": 61,
+    }  # fmt: skip
+    body = {"timezone": "Europe/Madrid", "daily": daily, "current": current}
+    transport = FakeTransport(json.dumps(body).encode())
+    out = Client(transport, use_cache=False).weather_forecast(latitude=39.5, longitude=-0.4, days=2)
+    assert out["current"]["temperature_c"] == 16 and out["current"]["humidity_percent"] == 61
+    assert out["days"][0]["humidity_percent"] == 68
+    assert "humidity_percent" not in out["days"][1], "a missing extra is left out"

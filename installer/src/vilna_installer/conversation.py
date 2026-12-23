@@ -34,9 +34,11 @@ says so and the person goes on in the classic wizard with the same plan.
 from __future__ import annotations
 
 import contextlib
+import http.client
 import json
 import os
 import re
+import socket
 import subprocess
 import sys
 import threading
@@ -52,7 +54,7 @@ from typing import Any
 from vilna_installer import start
 
 # The local model as vilna-llm.service serves it (ADR 0025).
-MODEL_URL = os.environ.get("VILNA_INSTALLER_MODEL_URL", "http://127.0.0.1:8080/v1")
+MODEL_URL = os.environ.get("VILNA_INSTALLER_MODEL_URL", "unix:/run/vilna-llm/llm.sock")
 MODEL_KEY_FILE = Path(os.environ.get("VILNA_INSTALLER_MODEL_KEY_FILE", "/var/lib/vilna-llm/key"))
 # A 4B model on four CPU threads under memory pressure took up to 2 minutes per
 # answer on a laptop with 8 GB (Build10.11); 120 s cut two turns off.
@@ -774,13 +776,44 @@ class ModelReply:
     calls: list[dict[str, Any]]  # OpenAI tool_calls
 
 
+class _UnixConnection(http.client.HTTPConnection):
+    """HTTP over the model's Unix socket."""
+
+    def __init__(self, path: str, timeout: float) -> None:
+        super().__init__("localhost", timeout=timeout)
+        self._path = path
+
+    def connect(self) -> None:
+        self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        self.sock.settimeout(self.timeout)
+        self.sock.connect(self._path)
+
+
+class _UnixHandler(urllib.request.HTTPHandler):
+    def __init__(self, path: str) -> None:
+        super().__init__()
+        self._path = path
+
+    def http_open(self, req: urllib.request.Request):
+        return self.do_open(lambda _host, timeout: _UnixConnection(self._path, timeout), req)
+
+
+def _local_opener(url: str) -> tuple[str, urllib.request.OpenerDirector]:
+    """The base address and the way there: ``unix:/path`` is the model's socket."""
+    handlers: list[urllib.request.BaseHandler] = [urllib.request.ProxyHandler({})]
+    if url.startswith("unix:"):
+        handlers.append(_UnixHandler(url.removeprefix("unix:").removeprefix("//")))
+        url = "http://localhost/v1"
+    return url.rstrip("/"), urllib.request.build_opener(*handlers)
+
+
 class LocalModel:
     """The local model's OpenAI-compatible API; stdlib only, it runs in the live image."""
 
     def __init__(
         self, url: str = MODEL_URL, key_file: Path = MODEL_KEY_FILE, model: str = "local"
     ) -> None:
-        self.url = url.rstrip("/")
+        self.url, self._opener = _local_opener(url)
         self.model = model
         self.key_file = key_file
         self.key = ""
@@ -803,7 +836,7 @@ class LocalModel:
         if self.key:
             req.add_header("Authorization", f"Bearer {self.key}")
         try:
-            with urllib.request.urlopen(req, timeout=timeout) as response:
+            with self._opener.open(req, timeout=timeout) as response:
                 return json.loads(response.read().decode("utf-8"))
         except (OSError, ValueError) as e:  # URLError and timeouts are OSError
             raise ModelError(str(e)) from e

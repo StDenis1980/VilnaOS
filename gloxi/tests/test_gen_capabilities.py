@@ -169,6 +169,7 @@ def test_image_groups(image):
         "hardware",
         "internet_speed",
         "news",
+        "web_search",
         "reminders",
     ]
     assert image.group_ids(gc.PERSON) == ["mail", "documents"]
@@ -221,6 +222,7 @@ def test_flags_come_from_gloxi_tools_and_config():
     gates = gc.find_gates()
     assert {g.key: g.env for g in gates.values()} == {
         "news": "GLOXI_NEWS",
+        "websearch": "GLOXI_WEBSEARCH",
         "weather": "GLOXI_WEATHER",
         "hardware": "GLOXI_HARDWARE",
         "reminders": "GLOXI_REMINDERS",

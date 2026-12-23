@@ -415,6 +415,9 @@ pub enum CrashKind {
     /// A program was killed because the computer ran out of memory (the
     /// kernel's OOM killer or `systemd-oomd`); `reason` says which.
     Oom,
+    /// The Linux kernel panicked, oopsed or hung a task; found after the
+    /// reboot in the archive of `systemd-pstore`. `reason` says which.
+    Kernel,
 }
 
 impl CrashKind {
@@ -425,6 +428,7 @@ impl CrashKind {
             CrashKind::Panic => "panic",
             CrashKind::Service => "service",
             CrashKind::Oom => "oom",
+            CrashKind::Kernel => "kernel",
         }
     }
 }
@@ -586,14 +590,18 @@ impl Crash {
             "panic" => CrashKind::Panic,
             "service" => CrashKind::Service,
             "oom" => CrashKind::Oom,
+            "kernel" => CrashKind::Kernel,
             _ => {
                 return Err(invalid(
                     "kind",
-                    "must be signal, exception, panic, service or oom",
+                    "must be signal, exception, panic, service, oom or kernel",
                 ));
             }
         };
-        let with_reason = matches!(kind, CrashKind::Service | CrashKind::Oom);
+        let with_reason = matches!(
+            kind,
+            CrashKind::Service | CrashKind::Oom | CrashKind::Kernel
+        );
         let reason = shaped(w.reason, &REASON).filter(|_| with_reason);
         if with_reason && reason.is_none() {
             return Err(invalid(
@@ -694,6 +702,17 @@ impl Crash {
             (CrashKind::Oom, Some(reason)) => {
                 return truncate(
                     &format!("{}: killed, out of memory ({reason})", self.program),
+                    120,
+                );
+            }
+            (CrashKind::Kernel, Some(reason)) => {
+                let place = self
+                    .frames
+                    .first()
+                    .map(Frame::signature_part)
+                    .unwrap_or_else(|| "unknown place".to_owned());
+                return truncate(
+                    &format!("{}: kernel {reason} in {place}", self.program),
                     120,
                 );
             }

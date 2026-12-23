@@ -551,13 +551,11 @@ export default class VilnaPreferences extends ExtensionPreferences {
     // size, transparency of the cards and of the panel, border, corners,
     // width. Sliders write a moment after the last move.
     // The panel's mode (lib/widgetPanel.js): always visible, hidden behind
-    // a tab, compact; over the windows; open on hover; the key.
+    // a tab, compact; open on hover; the key.
     _panelGroup(settings, t) {
         const group = new Adw.PreferencesGroup({title: t.panel});
         settings.bind('widgets', group, 'sensitive', Gio.SettingsBindFlags.GET);
         const mode = new Adw.ComboRow({title: t.panelMode, model: Gtk.StringList.new(t.modes)});
-        const above = new Adw.SwitchRow({title: t.aboveWindows, subtitle: t.aboveHint});
-        settings.bind('widgets-above-windows', above, 'active', Gio.SettingsBindFlags.DEFAULT);
         const hover = new Adw.SwitchRow({title: t.revealOnHover, subtitle: t.hoverHint});
         settings.bind('widgets-reveal-on-hover', hover, 'active', Gio.SettingsBindFlags.DEFAULT);
         const show = () => {
@@ -565,7 +563,6 @@ export default class VilnaPreferences extends ExtensionPreferences {
             const i = MODES.indexOf(value);
             if (mode.selected !== i)
                 mode.selected = i;
-            above.sensitive = value === 'always';
             hover.sensitive = value !== 'always';
         };
         mode.connect('notify::selected', () => {
@@ -608,7 +605,6 @@ export default class VilnaPreferences extends ExtensionPreferences {
         group.add(faceWeather);
         group.add(facePlayer);
         group.add(mode);
-        group.add(above);
         group.add(hover);
         group.add(shortcut);
         return group;

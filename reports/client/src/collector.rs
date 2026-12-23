@@ -101,6 +101,23 @@ impl Collector {
         }
     }
 
+    /// A kernel log saved by `systemd-pstore`, handed over by the root unit
+    /// that reads it (`vilna-reportd pstore`). `Ok(None)`: no failure in the
+    /// log, or the same one waits already.
+    pub fn kernel(&self, log: &str, now: u64) -> Result<Option<String>, Refusal> {
+        let id = crate::device::new_id().ok_or("the system has no randomness for an id")?;
+        let Some(crash) =
+            crate::kernel::report(log, &self.device, &id).map_err(|e| e.to_string())?
+        else {
+            return Ok(None);
+        };
+        let report = Report::new(crash, None, now);
+        match self.spool.add(&report, now).map_err(|e| e.to_string())? {
+            Added::Added => Ok(Some(id)),
+            Added::Duplicate => Ok(None),
+        }
+    }
+
     /// An unhandled exception of one of our Python programs (Gloxi), handed
     /// over by the program itself through the control socket. The program
     /// gives its name and version, the exception *type* and frames of its own

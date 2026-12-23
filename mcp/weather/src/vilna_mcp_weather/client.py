@@ -38,7 +38,8 @@ MAX_BYTES = 256 * 1024
 DEFAULT_TIMEOUT = 10.0
 COORD_PLACES = 1
 MIN_DAYS = 1
-MAX_DAYS = 7
+MAX_DAYS = 16  # what Open-Meteo forecasts
+DEFAULT_DAYS = 7
 MAX_PLACE = 200
 # Open-Meteo current / daily fields this client reads.
 CURRENT_FIELDS = (
@@ -57,6 +58,20 @@ DAILY_FIELDS = (
     "weather_code",
     "wind_speed_10m_max",
 )
+# Asked for with a forecast and passed on when they come: a forecast without
+# them is still a forecast. The answer's name for each.
+EXTRA_CURRENT = {
+    "relative_humidity_2m": "humidity_percent",
+    "wind_gusts_10m": "gusts_kmh",
+    "wind_direction_10m": "wind_direction",
+    "is_day": "is_day",
+}
+EXTRA_DAILY = {
+    "relative_humidity_2m_mean": "humidity_percent",
+    "wind_gusts_10m_max": "gusts_kmh",
+    "wind_direction_10m_dominant": "wind_direction",
+    "precipitation_probability_max": "rain_chance_percent",
+}
 
 NO_DATA = _("No weather data.")
 PLACE_UNRESOLVED = _("No weather data.")  # same honest sentence; reason is machine-readable
@@ -124,9 +139,9 @@ def check_coords(latitude: float | int, longitude: float | int) -> Coords:
 
 def check_days(days: Any) -> int:
     if isinstance(days, bool) or not isinstance(days, int):
-        raise WeatherError("days must be a whole number from 1 to 7")
+        raise WeatherError("days must be a whole number from 1 to 16")
     if not MIN_DAYS <= days <= MAX_DAYS:
-        raise WeatherError("days must be a whole number from 1 to 7")
+        raise WeatherError("days must be a whole number from 1 to 16")
     return days
 
 
@@ -168,7 +183,8 @@ def forecast_url(coords: Coords, *, kind: str, days: int) -> str:
     if kind == "now":
         query.append(("current", ",".join(CURRENT_FIELDS)))
     elif kind == "forecast":
-        query.append(("daily", ",".join(DAILY_FIELDS)))
+        query.append(("daily", ",".join((*DAILY_FIELDS, *EXTRA_DAILY))))
+        query.append(("current", ",".join((*CURRENT_FIELDS, *EXTRA_CURRENT))))
     else:
         raise WeatherError(f"unknown request kind {kind}")
     url = f"{SCHEME}://{configured_host()}{FORECAST_PATH}?{urlencode(query)}"
@@ -344,8 +360,14 @@ def _forecast_from(data: dict[str, Any], coords: Coords, days: int) -> dict[str,
         code = _code(columns["weather_code"][i])
         if None in (date, tmin, tmax, fmin, fmax, wind, precip, code):
             return unavailable("missing_fields")
+        extra = {
+            name: value
+            for field, name in EXTRA_DAILY.items()
+            if (value := _at(daily.get(field), i)) is not None
+        }
         out_days.append(
             {
+                **extra,
                 "date": date,
                 "temperature_min_c": tmin,
                 "temperature_max_c": tmax,
@@ -356,13 +378,29 @@ def _forecast_from(data: dict[str, Any], coords: Coords, days: int) -> dict[str,
                 "weather_code": code,
             }
         )
-    return {
+    out = {
         "available": True,
         "latitude": coords.latitude,
         "longitude": coords.longitude,
         "timezone": zone,
         "days": out_days,
     }
+    # The conditions now, for a card that shows them next to the days.
+    now = _now_from(data, coords)
+    if now.get("available"):
+        current = _object(data.get("current")) or {}
+        extra = {
+            name: value
+            for field, name in EXTRA_CURRENT.items()
+            if (value := _number(current.get(field))) is not None
+        }
+        kept = ("temperature_c", "feels_like_c", "wind_kmh", "precipitation_mm", "weather_code")
+        out["current"] = {**{k: now[k] for k in kept}, **extra}
+    return out
+
+
+def _at(column: Any, i: int) -> float | None:
+    return _number(column[i]) if isinstance(column, list) and i < len(column) else None
 
 
 class Client:
@@ -472,9 +510,9 @@ class Client:
         place: Any = None,
         latitude: Any = None,
         longitude: Any = None,
-        days: Any = MAX_DAYS,
+        days: Any = DEFAULT_DAYS,
     ) -> dict[str, Any]:
-        wanted = check_days(MAX_DAYS if days is None else days)
+        wanted = check_days(DEFAULT_DAYS if days is None else days)
         coords = self.resolve(place, latitude, longitude)
         if isinstance(coords, dict):
             return coords

@@ -201,6 +201,8 @@ class ChatController:
         self.disclosed = False
         conversation.on_tool = lambda outcome: show_outcome(view, outcome)
         conversation.on_status = lambda text: show_status(view, text)
+        if callable(getattr(view, "show_weather", None)):
+            conversation.on_weather = view.show_weather
 
     def _first_words(self, text: str | None = None) -> None:
         """Start Gloxi's first message of the conversation with the AI notice.

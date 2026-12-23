@@ -28,6 +28,7 @@ environment variables. The config file lives at
     [tools]
     enabled = true               # files tool through Sandro, when Sandro is running
     picker = "bm25"              # bm25 (gloxi.toolpick) | stems (the earlier word-stem score)
+    websearch = false            # offer mcp/websearch (D138); off until measured
     news = false                 # offer mcp/news (D132); off until measured
     open_meteo_credit = false    # show Open-Meteo (CC BY 4.0) on weather cards (D129); off
     compact = false              # shorter descriptions of program functions (gloxi.compact, D115)
@@ -41,6 +42,7 @@ environment variables. The config file lives at
     schedule = false             # "every morning at 8 the digest", told daily; off
     why_flow = false             # "why does it not work": services, health, backups; off
     scam_check = false           # "is this a scam?" about a pasted message; off
+    official_letter = false      # "explain this letter": kind, IBAN, deadline, scam signs; off
     recipes = true               # fixed steps: calendar, mail, reminders, volume, ...; off = false
     freelance = false            # recipes for freelancers: letters, receipts, contracts, archive
     speedtest = false            # offer mcp/speedtest (speed of the internet, with consent); off
@@ -92,7 +94,7 @@ from gettext import gettext as _
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from gloxi import usage_log
+from gloxi import localkey, usage_log
 
 DEFAULT_LOCAL_URL = "http://127.0.0.1:8080/v1"
 # Gloxi for other programs (gloxi.endpoint). Not llama-server's 8080, Ollama's
@@ -207,6 +209,8 @@ class Settings:
     chat_web_answer: bool = False
     # Off until measured: gloxi.chat_budget, history from context_budget.fit.
     chat_context_budget: bool = False
+    # Offer org.vilna.mcp.websearch (D138). Off until measured; GLOXI_WEBSEARCH overrides.
+    tools_websearch: bool = False
     # Offer org.vilna.mcp.news (D132). Off until measured; GLOXI_NEWS overrides.
     tools_news: bool = False
     # Forecast cache and caps (D128). Off until the weather client is wired.
@@ -242,6 +246,8 @@ class Settings:
     tools_why_flow: bool = False
     # "Is this a scam?" about a pasted message, by fixed rules (gloxi.scam_check). Off by default.
     tools_scam_check: bool = False
+    # "Explain this letter": an official letter read by the program (gloxi.official_letter).
+    tools_official_letter: bool = False
     # [memory] (ADR 0040): remember what the person asks to; on by default.
     memory_enabled: bool = True
     memory_share_with_cloud: bool = False
@@ -295,8 +301,9 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
     weather = _table(data, "weather", path)
     apps = _table(data, "apps", path)
 
+    default_url = localkey.private_url("gloxi-model", env) or DEFAULT_LOCAL_URL
     local_endpoint = ModelEndpoint(
-        url=_url(_get(env, "GLOXI_LOCAL_URL", local, "url", DEFAULT_LOCAL_URL), "[local] url"),
+        url=_url(_get(env, "GLOXI_LOCAL_URL", local, "url", default_url), "[local] url"),
         model=_text(_get(env, "GLOXI_LOCAL_MODEL", local, "model", "local"), "[local] model"),
         timeout=_seconds(_get(env, "GLOXI_LOCAL_TIMEOUT", local, "timeout", 120)),
         api_key=_key_file(env.get("GLOXI_LOCAL_KEY_FILE", "")),
@@ -368,6 +375,7 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
         else _text(raw_prompt, "system_prompt")
     )
     return Settings(
+        tools_websearch=_flag(_get(env, "GLOXI_WEBSEARCH", tools, "websearch", False)),
         tools_news=_flag(_get(env, "GLOXI_NEWS", tools, "news", False)),
         open_meteo_credit=_flag(
             _get(env, "GLOXI_OPEN_METEO_CREDIT", tools, "open_meteo_credit", False)
@@ -418,6 +426,9 @@ def load_settings(path: Path | None = None, env: dict[str, str] | None = None) -
         tools_schedule=_flag(_get(env, "GLOXI_SCHEDULE", tools, "schedule", False)),
         tools_why_flow=_flag(_get(env, "GLOXI_WHY_FLOW", tools, "why_flow", False)),
         tools_scam_check=_flag(_get(env, "GLOXI_SCAM_CHECK", tools, "scam_check", False)),
+        tools_official_letter=_flag(
+            _get(env, "GLOXI_OFFICIAL_LETTER", tools, "official_letter", False)
+        ),
         memory_enabled=_flag(_get(env, "GLOXI_MEMORY", memory, "enabled", True)),
         memory_share_with_cloud=_flag(
             _get(env, "GLOXI_MEMORY_CLOUD", memory, "share_with_cloud", False)
@@ -518,6 +529,8 @@ def _url(raw, name: str) -> str:
 
 def address_problem(url: str, *, cloud: bool = False) -> str | None:
     """Why a client cannot use ``url``, or None. The cloud only over https."""
+    if not cloud and localkey.socket_path(url) is not None:
+        return None
     try:
         parts = urlsplit(url)
         parts.port  # noqa: B018 - raises for a port that is not a number or out of range

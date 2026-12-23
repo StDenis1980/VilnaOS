@@ -23,7 +23,7 @@ import {attentionText, hwText, rowsFor} from './lib/hwText.js';
 import {ACCENT} from './lib/widgetLook.js';
 import {verticalBox} from './vbox.js';
 
-const SPARK_W = 96;
+const SPARK_W = 64; // narrower, so the line under a name wraps less
 const SPARK_H = 16;
 const FAST_MS = 1000;
 const SLOW_MS = 2000;

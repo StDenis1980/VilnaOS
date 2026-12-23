@@ -7,7 +7,7 @@ import json
 import posixpath
 import re
 import threading
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from datetime import date
 from gettext import gettext as _
 
@@ -23,15 +23,18 @@ from gloxi import (
     help_inject,
     helpdocs,
     lang_hint,
+    letter_changes,
     live_data,
     mail_digest,
     mail_flow,
     morning_digest,
     net_consent,
     net_live,
+    official_letter,
     recipes,
     refusals,
     scam_check,
+    search_confirm,
     secretary,
     sources,
     starters,
@@ -290,6 +293,7 @@ class Conversation:
         schedule: bool = False,
         why_flow: bool = False,
         scam_check: bool = False,
+        official_letters: bool = False,
         recipes: bool = False,
         freelance_recipes: bool = False,
         translator: freelance.Translator | None = None,
@@ -311,6 +315,9 @@ class Conversation:
         self.permission = net_consent.person_permission() if session_permission else None
         # The question waiting for a yes or a no: (scope, the message that needed it).
         self._asking: tuple[str, str] | None = None
+        # A web search waiting for the person's yes: their message, the route, the call.
+        self._confirming: tuple[str, Route, ToolCall] | None = None
+        self._approved: ToolCall | None = None
         # The sources of the last search, and for how many more messages (gloxi.sources).
         self._recent_sources: list[sources.Source] = []
         self._follow_ups = 0
@@ -332,6 +339,10 @@ class Conversation:
         self.why_flow = why_flow
         # [tools] scam_check: "is this a scam?" about a pasted message, by fixed rules.
         self.scam_check = scam_check
+        # [tools] official_letter: "explain this letter", read by the program.
+        self.official_letters = official_letters
+        # The request that was answered with "paste it here": the next message may be the letter.
+        self._letter_asked: str | None = None
         # [tools] recipes: the secretary's frequent requests as fixed steps (gloxi.secretary).
         self.recipes = recipes
         # [tools] freelance: letters, translations, receipts, contracts, archive (gloxi.freelance).
@@ -365,6 +376,8 @@ class Conversation:
         # Called with a short line (or None to clear it) while the model prepares a function
         # call: it says nothing until the call is whole, seconds later on a slow computer.
         self.on_status: Callable[[str | None], None] | None = None
+        # Called with the data of a weather card (weather_card.py) by a view that draws one.
+        self.on_weather: Callable[[dict], None] | None = None
         self.history: list[Message] = []
         self.last_route: Route | None = None
         self.user_turn = 0
@@ -381,7 +394,9 @@ class Conversation:
         self._last_language = None
         self.cloud_from = 0
         self.sent_to_cloud = False
+        self._letter_asked = None
         self._asking = None  # a grant already given lasts until the service ends
+        self._confirming = self._approved = None
         self._recent_sources, self._follow_ups = [], 0
         self.refusals.reset()
         self.router.new_conversation()
@@ -457,10 +472,22 @@ class Conversation:
     def _hidden_tools(self, query: str | None = None) -> list[dict]:
         return self._offered_split(query)[1]
 
+    def _letter(self, text: str) -> str | None:
+        """The request and the letter to explain, or None when this is not one."""
+        if not self.official_letters:
+            return None
+        if official_letter.wants(text):
+            return text
+        if self._letter_asked and official_letter.follows(text):
+            return f"{self._letter_asked.rstrip(':')}:\n{text}"
+        return None
+
     def route(self, text: str, *, force: Target | None = None) -> Route:
         """Decide where ``text`` would go, without sending it."""
         if self.scam_check and scam_check.wants(text):
             force = "local"  # the rules answer; the pasted text goes nowhere
+        if self._letter(text) is not None:
+            force = "local"  # a letter from an office or a bank stays here
         return self.router.decide(text, force=force)
 
     def ask(self, text: str, route: Route) -> Iterator[str]:
@@ -509,6 +536,23 @@ class Conversation:
         if self.tools is not None:
             self.tools.permission = self._gate()
             self.tools.permission_wanted = None
+            self.tools.confirm_wanted = None
+            self.tools.approved_query = None
+        confirming, self._confirming = self._confirming, None
+        self._approved = None
+        if confirming is not None and self.tools is not None:
+            first, first_route, call = confirming
+            answer = net_consent.reply(text)
+            if answer is True:
+                self._approved = call
+                self.tools.approved_query = json.loads(call.arguments).get("query")
+                text, route = first, first_route  # now send what was shown
+            elif answer is False:
+                told = net_consent.refused(self._language(first))
+                self.history.append({"role": "user", "content": text})
+                self.history.append({"role": "assistant", "content": told})
+                yield told
+                return
         if asking is not None and self.permission is not None:
             scope, first = asking
             answer = net_consent.reply(text)
@@ -563,6 +607,20 @@ class Conversation:
             self.history.append({"role": "assistant", "content": told})
             yield told
             return
+        letter = self._letter(text)
+        self._letter_asked = None
+        if letter is not None:
+            # The program reads the letter; the local model only says it in plain words.
+            told = official_letter.answer(letter, self.ui_lang, self.router.complete_local)
+            if told in (say["paste"] for say in official_letter.SAY.values()):
+                self._letter_asked = text.strip()
+            self._way("official_letter")
+            self.history.append({"role": "user", "content": official_letter.KEPT})
+            self.history.append({"role": "assistant", "content": told})
+            # The answer quotes the letter: it does not go to a cloud model later.
+            self.cloud_from = len(self.history)
+            yield told
+            return
         if self.tools is not None and getattr(self.tools, "own", False):
             # A message that is only a sum: the program answers, the model is not asked.
             lang = mail_flow.language(text)
@@ -580,6 +638,9 @@ class Conversation:
         added = ""
         # Someone's letter or bill pasted under a start: the model only reads it.
         material = starters.carries_material(text)
+        # A pasted bill on the local model: the program picks the sum and the date (#786).
+        pasted = starters.pasted_bill(text) if route.target == "local" else None
+        bill = bill_block.from_text(pasted) if pasted else None
         if route.target == "local":
             # Reminders and help go only into this request: at the end, so the
             # cached start stays, and not into the history (which may go to
@@ -601,6 +662,12 @@ class Conversation:
                 # Every time: the quote pulls a later message into Spanish too.
                 quote_hint=self.language_hint == "inline",
             )
+            if pasted:
+                whole = bill is not None and bill.total and bill.due
+                added += "\n\n" + (starters.BILL_SHORT if whole else starters.BILL_AS_WRITTEN)
+                bill = bill if whole else None
+            elif material:
+                added += "\n\n" + starters.note_for(text)
         # A comparison of things in the world goes to the model with its own short system
         # prompt and no functions. A comparison of weather or news still needs them.
         general = bool(
@@ -649,6 +716,25 @@ class Conversation:
                         "role": "system",
                         "content": request[0]["content"] + tools.prompt(),
                     }
+
+        if bill is not None:
+            # A pasted bill with a clear sum and date: the program's lines, and at most
+            # the model's words without figures. In Ukrainian the model is not asked:
+            # its explanation came out broken (#780, KLX 23.12.2026).
+            self._way("bill")
+            said = self.ui_lang or mail_flow.language(text)
+            words = ""
+            # What it is for is in the block when the bill says so.
+            if said != "uk" and not bill.subject:
+                words = starters.without_figures("".join(self.router.stream(request, route)))
+            lines, check = bill_block.block([bill], said).strip().rsplit("\n", 1)
+            quoted = [f"«{line}»" for line in starters.late_fee(pasted)]
+            fixed = "\n".join([lines, *quoted, check])
+            told = f"{words}\n\n{fixed}" if words else fixed
+            yield told
+            self.history.append(pending)
+            self.history.append({"role": "assistant", "content": told})
+            return
 
         parts: list[str] = []
         search_results: object | None = None
@@ -812,6 +898,7 @@ class Conversation:
                 state=self.secretary_state,
                 on_tool=self._tool_done,
                 ui_lang=self.ui_lang,
+                show_card=self.on_weather,
             ).run(text):
                 parts.append(piece)
                 yield piece
@@ -862,7 +949,12 @@ class Conversation:
                     if m.get("role") != "tool" or m.get("tool_call_id") not in outside
                 )
                 cleaner = sources.Cleaner(numbered, sources.addresses(given))
-            for event in self.router.stream_events(request, route, offered):
+            approved, self._approved = self._approved, None
+            if approved is not None and offered:
+                events: Iterable = [approved]  # the call the person said yes to, as it was
+            else:
+                events = self.router.stream_events(request, route, offered)
+            for event in events:
                 if isinstance(event, ToolStarted):
                     if self.on_status is not None:
                         self.on_status(status_line(event.name))
@@ -921,6 +1013,7 @@ class Conversation:
                     outcome = tools.call(call.name, call.arguments, user_turn=self.user_turn)
                     # A call held back for consent did not search: the question follows.
                     asked = getattr(tools, "permission_wanted", None)
+                    asked = asked or getattr(tools, "confirm_wanted", None)
                     if call.name in sources.FUNCTIONS and outcome.status != "denied" and not asked:
                         new = sources.from_result(call.name, outcome.result)
                         listed_sources.extend(new)
@@ -954,6 +1047,18 @@ class Conversation:
                         if bill not in bills:
                             bills.append(bill)
                 request.append({"role": "tool", "tool_call_id": call.id, "content": content})
+                if tools.confirm_wanted is not None:
+                    break  # nothing else runs until the person answers
+            if tools.confirm_wanted is not None:
+                name, arguments, query = tools.confirm_wanted
+                tools.confirm_wanted = None
+                self._confirming = (text, route, ToolCall("approved", name, arguments))
+                lang = lang_hint.choose(helpdocs.guess_language(text), self.ui_lang)
+                told = search_confirm.question(query, lang)
+                told = f"\n\n{told}" if parts else told
+                parts.append(told)
+                yield told
+                break
             if empty and not listed_sources and all(c.name in sources.FUNCTIONS for c in calls):
                 # Nothing to cite: fixed words, the model is not asked to fill the gap.
                 lang = lang_hint.choose(helpdocs.guess_language(text), self.ui_lang)
@@ -1031,6 +1136,10 @@ class Conversation:
             yield told
         if bills:
             told = bill_block.block(bills, mail_flow.language(text))
+            parts.append(told)
+            yield told
+        letter = starters.pasted_letter(text)
+        if letter and (told := letter_changes.block(letter, "".join(parts))):
             parts.append(told)
             yield told
         if general and not ran_any and "".join(parts).strip():

@@ -275,6 +275,14 @@ EXCEPTIONS: tuple[AllowedRow, ...] = (
         "specimen IBANs that banks and standards publish as examples, and one with wrong "
         "check digits, used as test input of the IBAN detector; none is a real account",
     ),
+    AllowedRow(
+        "iban",
+        "gloxi/tests/test_official_letter.py",
+        "ES9121000418450200051332|PL61109010140000071219812874"
+        "|PL61109010140000071219812875|UA213223130000026007233566001|ES9121OO0418450200051332",
+        "published specimen IBANs, and copies with a typo in them, as test input of the "
+        "IBAN check; none is a real account",
+    ),
     # --- home folders ---------------------------------------------------------------------
     AllowedRow(
         "home",

@@ -46,7 +46,7 @@ def test_initialize_and_list_tools():
     assert "latitude" in now["inputSchema"]["properties"]
     assert "place" in now["inputSchema"]["properties"]
     assert "days" in forecast["inputSchema"]["properties"]
-    assert forecast["inputSchema"]["properties"]["days"]["maximum"] == 7
+    assert forecast["inputSchema"]["properties"]["days"]["maximum"] == 16
 
 
 def test_weather_now_returns_compact_json():
@@ -97,7 +97,7 @@ def test_unknown_tool_and_bad_arguments_are_tool_errors():
     missing = call(server, "weather_now")["result"]
     # Neither place nor coordinates: where the person is, which this server cannot know.
     assert missing["structuredContent"]["available"] is False
-    bad_days = call(server, "weather_forecast", {"latitude": LAT, "longitude": LON, "days": 10})
+    bad_days = call(server, "weather_forecast", {"latitude": LAT, "longitude": LON, "days": 17})
     assert bad_days["result"]["isError"] is True
     unknown = call(server, "weather_now", {"latitude": LAT, "longitude": LON, "unit": "K"})
     assert unknown["result"]["isError"] is True

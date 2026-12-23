@@ -49,6 +49,7 @@ FILES_TOOL = "org.vilna.mcp.files"
 PORTAL_FOLDER = re.compile(r"^/run/(?:flatpak|user/\d+)/doc/([0-9A-Za-z_-]+)((?:/[^\0]*)?)$")
 MAIL_TOOL = "org.vilna.mcp.mail"
 CALENDAR_TOOL = "org.vilna.mcp.calendar"
+WEBSEARCH_TOOL = "org.vilna.mcp.websearch"
 NEWS_TOOL = "org.vilna.mcp.news"
 WEATHER_TOOL = "org.vilna.mcp.weather"
 HARDWARE_TOOL = "org.vilna.mcp.hardware"
@@ -400,6 +401,11 @@ class FileTools:
         # in the "ask" mode; the scope a call without it wanted.
         self.permission: NetPermission | None = None
         self.permission_wanted: str | None = None
+        # A web search held back because the query names personal data: what the
+        # model asked, and the exact text that would be sent (D141).
+        self.confirm_wanted: tuple[str, str, str] | None = None
+        # The query the person said yes to; used once.
+        self.approved_query: str | None = None
         # Set once a connection that may carry taint is lost; cleared by reset().
         self._lost = False
         # The operations Sandro lists for this connection (sandro.tools).
@@ -877,6 +883,11 @@ class FileTools:
                 self._called.remove(name)
             self._called.append(name)
             outcome = self._call_program(program, raw_arguments, user_turn)
+            result = outcome.result
+            if isinstance(result, Mapping) and result.get("reason") == "needs_confirm":
+                query = result.get("query")
+                if program.tool == WEBSEARCH_TOOL and isinstance(query, str):
+                    self.confirm_wanted = (name, raw_arguments, query)
             return replace(outcome, label=program.label)
         op_name = name.removeprefix("files_")
         op = OPERATIONS.get(op_name) if name.startswith("files_") else None
@@ -961,6 +972,12 @@ class FileTools:
             return _error(op.name, None, "the arguments must be a JSON object")
         reason = plain_line(str(args.pop("reason", "") or ""))
         reason = reason or f"Gloxi wants to use {op.label}: {op.name}"
+        if op.tool == WEBSEARCH_TOOL:
+            # Only the person's yes sets this, never the model's arguments.
+            args.pop("confirmed", None)
+            if self.approved_query is not None and args.get("query") == self.approved_query:
+                args["confirmed"] = True
+                self.approved_query = None
         # Sandro checks the files an action names against its resources: send
         # each resource argument as an absolute path, and the same path as a resource.
         paths = []
@@ -1668,6 +1685,30 @@ def _own_tool(tool: Any) -> bool:
     return isinstance(tool, str) and tool.startswith("org.vilna.")
 
 
+WEBSEARCH_FLAG_ENV = "GLOXI_WEBSEARCH"
+
+
+def websearch_enabled(env: Mapping[str, str] | None = None) -> bool:
+    """Whether Gloxi offers the web search program (off by default).
+
+    ``GLOXI_WEBSEARCH`` wins when it is set (``1`` / ``true`` / ``yes`` / ``on``);
+    otherwise ``[tools] websearch`` in the config file, which is false if missing
+    or unreadable.
+    """
+    env = os.environ if env is None else env
+    if WEBSEARCH_FLAG_ENV in env:
+        return str(env[WEBSEARCH_FLAG_ENV]).strip().lower() in {"1", "true", "yes", "on"}
+    try:
+        from gloxi.config import config_path, load_settings
+
+        path = config_path(env)
+        if not path.is_file():
+            return False
+        return load_settings(path, env).tools_websearch
+    except Exception:
+        return False
+
+
 NEWS_FLAG_ENV = "GLOXI_NEWS"
 
 
@@ -1815,6 +1856,8 @@ def _program_operations(listed: Sequence[Any]) -> dict[str, ProgramOperation]:
             continue
         if tool in NOT_GENERIC:
             continue
+        if tool == WEBSEARCH_TOOL and not websearch_enabled():
+            continue
         if tool == NEWS_TOOL and not news_enabled():
             continue
         if tool == WEATHER_TOOL and not weather_enabled():
@@ -1853,6 +1896,8 @@ def _program_operation(
     if any(a not in properties for a in resource_args):
         return None
     required = [r for r in schema.get("required") or [] if isinstance(r, str)]
+    if tool == WEBSEARCH_TOOL:
+        properties = {k: v for k, v in properties.items() if k != "confirmed"}
     parameters = {
         **schema,
         "type": "object",
@@ -1900,7 +1945,8 @@ def _function_name(
     op = _slug(name)
     if not op:
         return None
-    first = (op,) if op == label or op.startswith(f"{label}_") else ()
+    compact = op.replace("_", "")
+    first = (op,) if op == label or op.startswith(f"{label}_") or compact == label else ()
     for candidate in (*first, *(f"{prefix}_{op}" for prefix in (label, _slug(tool)))):
         if (
             len(candidate) <= MAX_FUNCTION_NAME

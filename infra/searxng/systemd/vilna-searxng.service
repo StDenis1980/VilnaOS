@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# systemd unit that starts the Vilna SearXNG compose stack (D139).
+# Template: the working directory is a placeholder. Copy this file to
+# /etc/systemd/system/ on the host only after the tree lives at
+# /opt/vilna/searxng (or edit WorkingDirectory). Do not enable this unit
+# on a developer machine.
+
+[Unit]
+Description=Vilna SearXNG (compose)
+After=docker.service network-online.target
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/opt/vilna/searxng
+EnvironmentFile=-/opt/vilna/searxng/.env
+ExecStart=/usr/bin/docker compose up -d --remove-orphans
+ExecStop=/usr/bin/docker compose down
+TimeoutStartSec=180
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/opt/vilna/searxng
+ReadWritePaths=/run/docker.sock
+
+[Install]
+WantedBy=multi-user.target
