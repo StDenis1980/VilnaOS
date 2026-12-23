@@ -1590,6 +1590,18 @@ msgstr "Jūs:"
 msgid "Your own size. Drag an edge of the panel to change it."
 msgstr "Jūsų pačių dydis. Norėdami pakeisti, tempkite skydelio kraštą."
 
+#: src/gloxi/letter_changes.py
+msgid "Changed words:"
+msgstr "Pakeisti žodžiai:"
+
+#: src/gloxi/letter_changes.py
+msgid "Much of the text is different: compare it with yours."
+msgstr "Didelė teksto dalis kitokia: palyginkite su savo."
+
+#: src/gloxi/letter_changes.py
+msgid "No words were changed."
+msgstr "Nepakeistas nė vienas žodis."
+
 #: src/gloxi/live_data.py
 msgid "I cannot read the news from the chat, so anything I said would be a guess. Look at a news site you trust."
 msgstr "Naujienų iš pokalbio perskaityti negaliu, todėl bet kas, ką pasakyčiau, būtų spėjimas. Pažiūrėkite patikimoje naujienų svetainėje."

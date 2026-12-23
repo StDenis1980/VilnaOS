@@ -1590,6 +1590,18 @@ msgstr "Ви:"
 msgid "Your own size. Drag an edge of the panel to change it."
 msgstr "Ваш власний розмір. Щоб змінити, потягніть за край панелі."
 
+#: src/gloxi/letter_changes.py
+msgid "Changed words:"
+msgstr "Змінені слова:"
+
+#: src/gloxi/letter_changes.py
+msgid "Much of the text is different: compare it with yours."
+msgstr "Значна частина тексту інша: порівняйте зі своїм."
+
+#: src/gloxi/letter_changes.py
+msgid "No words were changed."
+msgstr "Жодного слова не змінено."
+
 #: src/gloxi/live_data.py
 msgid "I cannot read the news from the chat, so anything I said would be a guess. Look at a news site you trust."
 msgstr "Новини я з чату прочитати не можу, тож усе, що я скажу, буде здогадкою. Подивіться на надійному новинному сайті."
