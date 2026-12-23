@@ -57,6 +57,10 @@ class ExtractError(Exception):
     """A message for the caller: why this document cannot be read."""
 
 
+class SlowPage(ExtractError):
+    """One page took the time that was left."""
+
+
 def kind(head: bytes, name: str) -> str | None:
     """What ``head`` (the first bytes) is; ``None`` for anything read as plain text."""
     suffix = Path(name).suffix.lower()
@@ -82,13 +86,14 @@ def extract(data: bytes, what: str, max_chars: int = MAX_TEXT_CHARS) -> dict:
     if what == "heic":
         raise ExtractError("HEIC and AVIF photos are not supported yet; save the photo as JPEG")
     notes: list[str] = []
+    unread = 0
     if what in ("docx", "odt"):
         text = _office(data, what)
     else:
         deadline = time.monotonic() + TIME_BUDGET
         with tempfile.TemporaryDirectory(prefix="vilna-doc-") as tmp:
             if what == "pdf":
-                text = _pdf(data, tmp, deadline, notes)
+                text, unread = _pdf(data, tmp, deadline, notes)
             else:
                 text = _Ocr(tmp, deadline).read(data)
                 notes.append(OCR_NOTE)
@@ -99,6 +104,8 @@ def extract(data: bytes, what: str, max_chars: int = MAX_TEXT_CHARS) -> dict:
     if notes:
         # Before the text, so that a cut result still carries it.
         result["note"] = " ".join(notes)
+    if unread:
+        result["unread_pages"] = unread
     result["truncated"] = len(text) > max_chars
     result["text"] = text[:max_chars]
     return result
@@ -153,7 +160,8 @@ def _letters(text: str) -> int:
     return sum(c.isalnum() for c in text)
 
 
-def _pdf(data: bytes, tmp: str, deadline: float, notes: list[str]) -> str:
+def _pdf(data: bytes, tmp: str, deadline: float, notes: list[str]) -> tuple[str, int]:
+    """The text, and how many scanned pages were left unread."""
     pdftotext = _program("pdftotext", "poppler-tools")
     last = str(MAX_PDF_PAGES + 1)
     try:
@@ -170,14 +178,14 @@ def _pdf(data: bytes, tmp: str, deadline: float, notes: list[str]) -> str:
         notes.append(f"Only the first {MAX_PDF_PAGES} pages were read.")
     scanned = [n for n, page in enumerate(pages) if _letters(page) < MIN_PAGE_TEXT]
     if not scanned:
-        return "\n\n".join(pages)
+        return "\n\n".join(pages), 0
     try:
         ocr = _Ocr(tmp, deadline)
     except ExtractError:
         if len(scanned) == len(pages):
             raise
         notes.append("Some pages are pictures and could not be read here.")
-        return "\n\n".join(pages)
+        return "\n\n".join(pages), len(scanned)
     pdftoppm = _program("pdftoppm", "poppler-tools")
     done, recognised = 0, False
     for n in scanned[:MAX_OCR_PAGES]:
@@ -191,7 +199,8 @@ def _pdf(data: bytes, tmp: str, deadline: float, notes: list[str]) -> str:
                 data,
             )  # fmt: skip
             seen = ocr.read(Path(tmp, "page.png").read_bytes())
-        except subprocess.TimeoutExpired:
+        except (subprocess.TimeoutExpired, SlowPage):
+            # What was read so far is kept.
             break
         done += 1
         # A page with little text of its own keeps it, unless the picture says more.
@@ -200,9 +209,12 @@ def _pdf(data: bytes, tmp: str, deadline: float, notes: list[str]) -> str:
             recognised = True
     if recognised:
         notes.append(OCR_NOTE)
-    if done < len(scanned):
-        notes.append(f"{len(scanned) - done} scanned pages were not read.")
-    return "\n\n".join(pages)
+    unread = len(scanned) - done
+    if unread:
+        if not any(_letters(page) >= MIN_PAGE_TEXT for page in pages):
+            raise ExtractError("recognising these pages takes too long")
+        notes.append(f"{unread} scanned pages were not read: tell the person so.")
+    return "\n\n".join(pages), unread
 
 
 class _Ocr:
@@ -224,7 +236,7 @@ class _Ocr:
                 return self._better(image, turned)
             return self._text(image, languages(self.installed, script), turned)
         except subprocess.TimeoutExpired:
-            raise ExtractError("recognising this picture takes too long") from None
+            raise SlowPage("recognising this picture takes too long") from None
 
     def _command(self, langs: str) -> list[str]:
         # 1: find the page layout, and turn a page photographed sideways.

@@ -15,7 +15,7 @@ or the network.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 # What files.read returns for a document; a plain text file has no format.
 DOCUMENT_FORMATS = frozenset({"pdf", "image", "docx", "odt"})
@@ -161,6 +161,15 @@ WORDS = {
            "a pagar", "vencimento", "Confirme no original."),
 }  # fmt: skip
 
+UNREAD = {
+    "uk": "не прочитано сторінок", "en": "pages not read", "es": "páginas sin leer",
+    "pl": "nieprzeczytane strony", "de": "nicht gelesene Seiten", "fr": "pages non lues",
+    "it": "pagine non lette", "ro": "pagini necitite", "cs": "nepřečtené stránky",
+    "lt": "neperskaityta puslapių", "ca": "pàgines sense llegir",
+    "ca@valencia": "pàgines sense llegir", "gl": "páxinas sen ler",
+    "eu": "irakurri gabeko orriak", "pt": "páginas não lidas",
+}  # fmt: skip
+
 # For the model, after the document: English, as the rest of the tool text.
 ASK_SHORT = (
     "Gloxi itself shows the person the amount to pay and the due date from this document "
@@ -176,6 +185,7 @@ class Bill:
     due: str = ""
     sender: str = ""
     subject: str = ""
+    unread: int = 0  # scanned pages nobody read: the sum may be on one of them
 
 
 # The words of "explain this bill" in Ukrainian, and of the request Gloxi puts in
@@ -324,7 +334,9 @@ def find(result: object) -> Bill | None:
     if not isinstance(result, dict) or result.get("format") not in DOCUMENT_FORMATS:
         return None
     text = result.get("text")
-    return from_text(text) if isinstance(text, str) else None
+    bill = from_text(text) if isinstance(text, str) else None
+    unread = result.get("unread_pages")
+    return replace(bill, unread=unread) if bill and isinstance(unread, int) else bill
 
 
 def from_text(text: str) -> Bill | None:
@@ -353,4 +365,6 @@ def block(bills: list[Bill], lang: str = "en") -> str:
             f"{total}: {bill.total or unknown}",
             f"{due}: {bill.due or unknown}",
         ]
+        if bill.unread:
+            lines.append(f"{UNREAD.get(lang, UNREAD['en'])}: {bill.unread}")
     return "\n\n" + "\n".join([*lines, check])
