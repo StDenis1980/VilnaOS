@@ -70,6 +70,11 @@ TOOLS = [
                 "maximum": MAX_LIMIT,
                 "description": "How many hits, 1 to 8 (8 if left out)",
             },
+            "confirmed": {
+                "type": "boolean",
+                "description": "Set by the app after the person has seen the query and "
+                "said yes. Never set by a model.",
+            },
         },
         ["query"],
         **_READ,
@@ -78,6 +83,7 @@ TOOLS = [
 _SCHEMAS = {t["name"]: t["inputSchema"] for t in TOOLS}
 _TYPES: dict[str, Callable[[Any], bool]] = {
     "string": lambda v: isinstance(v, str),
+    "boolean": lambda v: isinstance(v, bool),
     "integer": lambda v: isinstance(v, int) and not isinstance(v, bool),
     "number": lambda v: isinstance(v, int | float) and not isinstance(v, bool),
 }

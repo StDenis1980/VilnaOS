@@ -167,14 +167,18 @@ class SearchHit:
     url: str
     snippet: str = ""
     engine: str = ""
+    published: str = ""
 
     def as_dict(self) -> dict[str, str]:
-        return {
+        out = {
             "title": self.title,
             "url": self.url,
             "snippet": self.snippet,
             "engine": self.engine,
         }
+        if self.published:
+            out["published"] = self.published
+        return out
 
 
 @dataclass(frozen=True)
@@ -501,7 +505,8 @@ def sanitize_hit(item: Any) -> SearchHit | None:
         snippet_raw = item.get("content")
     snippet = sanitize_text(snippet_raw, max_len=MAX_SNIPPET)
     engine = sanitize_text(item.get("engine"), max_len=MAX_ENGINE)
-    return SearchHit(title=title, url=url, snippet=snippet, engine=engine)
+    published = sanitize_text(item.get("published"), max_len=MAX_ENGINE)
+    return SearchHit(title=title, url=url, snippet=snippet, engine=engine, published=published)
 
 
 def sanitize_results(items: Any) -> list[SearchHit]:

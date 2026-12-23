@@ -401,6 +401,11 @@ class FileTools:
         # in the "ask" mode; the scope a call without it wanted.
         self.permission: NetPermission | None = None
         self.permission_wanted: str | None = None
+        # A web search held back because the query names personal data: what the
+        # model asked, and the exact text that would be sent (D141).
+        self.confirm_wanted: tuple[str, str, str] | None = None
+        # The query the person said yes to; used once.
+        self.approved_query: str | None = None
         # Set once a connection that may carry taint is lost; cleared by reset().
         self._lost = False
         # The operations Sandro lists for this connection (sandro.tools).
@@ -877,6 +882,11 @@ class FileTools:
                 self._called.remove(name)
             self._called.append(name)
             outcome = self._call_program(program, raw_arguments, user_turn)
+            result = outcome.result
+            if isinstance(result, Mapping) and result.get("reason") == "needs_confirm":
+                query = result.get("query")
+                if program.tool == WEBSEARCH_TOOL and isinstance(query, str):
+                    self.confirm_wanted = (name, raw_arguments, query)
             return replace(outcome, label=program.label)
         op_name = name.removeprefix("files_")
         op = OPERATIONS.get(op_name) if name.startswith("files_") else None
@@ -961,6 +971,12 @@ class FileTools:
             return _error(op.name, None, "the arguments must be a JSON object")
         reason = plain_line(str(args.pop("reason", "") or ""))
         reason = reason or f"Gloxi wants to use {op.label}: {op.name}"
+        if op.tool == WEBSEARCH_TOOL:
+            # Only the person's yes sets this, never the model's arguments.
+            args.pop("confirmed", None)
+            if self.approved_query is not None and args.get("query") == self.approved_query:
+                args["confirmed"] = True
+                self.approved_query = None
         # Sandro checks the files an action names against its resources: send
         # each resource argument as an absolute path, and the same path as a resource.
         paths = []
@@ -1879,6 +1895,8 @@ def _program_operation(
     if any(a not in properties for a in resource_args):
         return None
     required = [r for r in schema.get("required") or [] if isinstance(r, str)]
+    if tool == WEBSEARCH_TOOL:
+        properties = {k: v for k, v in properties.items() if k != "confirmed"}
     parameters = {
         **schema,
         "type": "object",

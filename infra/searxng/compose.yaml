@@ -1,0 +1,67 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Compose stack for a private Vilna SearXNG instance (D139).
+# Adapted from the official template
+# https://raw.githubusercontent.com/searxng/searxng/master/container/docker-compose.yml
+# (documentation: https://docs.searxng.org/admin/installation-docker.html).
+#
+# This file is a template. It does not deploy anything. Do not run it
+# from a developer machine against a VPS. On the host, copy this
+# directory, create .env from env.example, pin image versions, then
+# follow RUNBOOK.md.
+#
+# The core port is published only on 127.0.0.1. nginx on the host (see
+# nginx/) is the public entry. Valkey is not published.
+
+name: vilna-searxng
+
+services:
+  core:
+    container_name: vilna-searxng-core
+    image: docker.io/searxng/searxng:${SEARXNG_VERSION:-latest}
+    restart: unless-stopped
+    depends_on:
+      - valkey
+    ports:
+      # Host loopback only. Never publish port 8080 on every host interface.
+      - "127.0.0.1:8080:8080"
+    environment:
+      SEARXNG_BIND_ADDRESS: "0.0.0.0"
+      SEARXNG_PORT: "8080"
+      SEARXNG_LIMITER: "true"
+      SEARXNG_VALKEY_URL: "valkey://valkey:6379/0"
+      SEARXNG_DEBUG: "false"
+      SEARXNG_PUBLIC_INSTANCE: "false"
+      SEARXNG_IMAGE_PROXY: "false"
+      # Access log off (Granian default is also off; set explicitly).
+      GRANIAN_LOG_ACCESS_ENABLED: "false"
+      GRANIAN_LOG_LEVEL: "warning"
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ./core-config/:/etc/searxng/:Z
+      - core-data:/var/cache/searxng/
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+  valkey:
+    container_name: vilna-searxng-valkey
+    image: docker.io/valkey/valkey:9-alpine
+    # No snapshots and no AOF: rate-limit state stays in memory and is
+    # dropped on restart. That is intentional (see WHAT-IS-COLLECTED.md).
+    command: valkey-server --save "" --appendonly no --loglevel warning
+    restart: unless-stopped
+    volumes:
+      - valkey-data:/data/
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    # No "ports:" on purpose: only the compose network may connect.
+
+volumes:
+  core-data:
+  valkey-data:

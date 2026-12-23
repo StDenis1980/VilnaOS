@@ -193,15 +193,21 @@ def test_invalid_configured_url_is_an_error_at_init(url):
 # --- typical parse ------------------------------------------------------------
 
 
-def test_normal_response_keeps_only_the_four_fields():
+def test_normal_response_keeps_only_the_named_fields():
     client, transport = client_with()
     out = client.web_search(QUERY)
     assert out["available"] is True
     assert out["results"] == [
-        {"title": TITLE, "url": HIT_URL, "snippet": SNIPPET, "engine": ENGINE}
+        {
+            "title": TITLE,
+            "url": HIT_URL,
+            "snippet": SNIPPET,
+            "engine": ENGINE,
+            "published": "2027-03-10T14:00:00+01:00",
+        }
     ]
     row = out["results"][0]
-    assert set(row) == {"title", "url", "snippet", "engine"}
+    assert set(row) == {"title", "url", "snippet", "engine", "published"}
     assert "score" not in row
     assert "content" not in row
     assert "answers" not in out

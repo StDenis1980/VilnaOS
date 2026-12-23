@@ -24,6 +24,7 @@ from gettext import gettext as _
 from typing import Any, Protocol
 from urllib.parse import quote, urlencode, urljoin, urlsplit, urlunsplit
 
+from vilna_mcp_websearch import query_guard
 from vilna_mcp_websearch.sanitize import sanitize_results
 
 SCHEME = "https"
@@ -210,6 +211,9 @@ class UrllibTransport:
                 final = getattr(response, "url", url) or url
                 allowed = self.allowed_host or _hostname(url)
                 check_url(final, allowed_host=allowed)
+                headers = getattr(response, "headers", None)
+                if headers is not None and headers.get_content_type() != "application/json":
+                    raise TransportError("bad_response", "the response is not JSON")
                 return read_limited(response.read, max_bytes)
         except TransportError:
             raise
@@ -304,7 +308,11 @@ def parse_results(data: dict[str, Any], limit: int) -> dict[str, Any]:
         if snippet is None:
             snippet = _clip(item.get("snippet"), MAX_SNIPPET) or ""
         engine = _clip(item.get("engine"), MAX_ENGINE) or ""
-        out.append({"title": title, "url": url, "snippet": snippet, "engine": engine})
+        hit = {"title": title, "url": url, "snippet": snippet, "engine": engine}
+        published = _clip(item.get("publishedDate"), MAX_ENGINE)
+        if published is not None:
+            hit["published"] = published
+        out.append(hit)
     # D140: drop internal addresses and tracking, clean the text of what is left.
     hits = sanitize_results(out)
     return {"available": True, "results": [hit.as_dict() for hit in hits]}
@@ -318,6 +326,7 @@ _KNOWN_REASONS = frozenset(
         "http_error",
         "rate_limited",
         "forbidden_host",
+        "bad_response",
     }
 )
 
@@ -350,13 +359,26 @@ class Client:
         query: Any,
         lang: Any = None,
         limit: Any = MAX_LIMIT,
+        confirmed: bool = False,
     ) -> dict[str, Any]:
+        """Search. Personal data in ``query`` never goes out unasked (D141).
+
+        ``confirmed`` means the person saw the outgoing text and said yes.
+        Gloxi sets it, never the model. Identifiers stay masked even then.
+        """
         wanted = check_limit(MAX_LIMIT if limit is None else limit)
         text = check_query(query)
         language = check_lang(lang)
         if not self.base_url or not self.host:
             return unavailable("not_configured")
-        url = search_url(self.base_url, self.host, text, language, wanted)
+        decision = query_guard.inspect(text, confirmed=confirmed is True)
+        if decision.status == query_guard.NEEDS_CONFIRM:
+            out = unavailable("needs_confirm", decision.prompt)
+            out["query"] = decision.outgoing
+            return out
+        if not decision.may_send:
+            raise WebSearchError(decision.prompt)
+        url = search_url(self.base_url, self.host, decision.outgoing, language, wanted)
         try:
             raw = self.transport.get(url, timeout=self.timeout, max_bytes=self.max_bytes)
         except TransportError as exc:

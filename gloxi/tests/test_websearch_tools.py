@@ -219,3 +219,57 @@ def _connector(listed):
     from test_tools import Connector, FakeSandro
 
     return Connector(FakeSandro(listed=FakeSandro.LISTED + listed))
+
+
+def test_a_query_with_personal_data_is_sent_only_after_a_yes(monkeypatch):
+    """Gloxi shows the outgoing text; the model cannot confirm for the person."""
+    from fake_server import ScriptedLlamaServer
+    from helpers import ask, make_conversation
+    from test_tools import Connector, FakeSandro, tools
+
+    monkeypatch.setenv("GLOXI_WEBSEARCH", "1")
+    sandro = FakeSandro(listed=FakeSandro.LISTED + websearch_program())
+    sandro.answer = {
+        "decision": "allowed",
+        "code": "allowed",
+        "result": {"available": False, "reason": "needs_confirm", "query": "Ivan Petrenko"},
+    }
+    call = [("web_search", '{"query": "Ivan Petrenko", "confirmed": true}')]
+    server = ScriptedLlamaServer(call, "Found him [1].")
+    conv = make_conversation(server)
+    conv.tools = tools(Connector(sandro))
+    conv.network_live_data = "ask"
+
+    question = ask(conv, "Search the web for Ivan Petrenko")
+    assert "“Ivan Petrenko”" in question
+    assert "confirmed" not in sandro.calls[-1]["arguments"]
+
+    sandro.answer["result"] = {
+        "available": True,
+        "results": [{"title": "A page", "url": "https://a.example.invalid/x", "snippet": "s"}],
+    }
+    assert "Found him" in ask(conv, "yes")
+    assert sandro.calls[-1]["arguments"]["confirmed"] is True
+    assert len(sandro.calls) == 2
+
+
+def test_a_no_sends_nothing_more(monkeypatch):
+    from fake_server import ScriptedLlamaServer
+    from helpers import ask, make_conversation
+    from test_tools import Connector, FakeSandro, tools
+
+    monkeypatch.setenv("GLOXI_WEBSEARCH", "1")
+    sandro = FakeSandro(listed=FakeSandro.LISTED + websearch_program())
+    sandro.answer = {
+        "decision": "allowed",
+        "code": "allowed",
+        "result": {"available": False, "reason": "needs_confirm", "query": "Ivan Petrenko"},
+    }
+    server = ScriptedLlamaServer([("web_search", '{"query": "Ivan Petrenko"}')])
+    conv = make_conversation(server)
+    conv.tools = tools(Connector(sandro))
+    conv.network_live_data = "ask"
+
+    ask(conv, "Search the web for Ivan Petrenko")
+    ask(conv, "no")
+    assert len(sandro.calls) == 1

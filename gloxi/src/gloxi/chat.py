@@ -7,7 +7,7 @@ import json
 import posixpath
 import re
 import threading
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from datetime import date
 from gettext import gettext as _
 
@@ -31,6 +31,7 @@ from gloxi import (
     recipes,
     refusals,
     scam_check,
+    search_confirm,
     secretary,
     sources,
     starters,
@@ -310,6 +311,9 @@ class Conversation:
         self.permission = net_consent.person_permission() if session_permission else None
         # The question waiting for a yes or a no: (scope, the message that needed it).
         self._asking: tuple[str, str] | None = None
+        # A web search waiting for the person's yes: their message, the route, the call.
+        self._confirming: tuple[str, Route, ToolCall] | None = None
+        self._approved: ToolCall | None = None
         # The sources of the last search, and for how many more messages (gloxi.sources).
         self._recent_sources: list[sources.Source] = []
         self._follow_ups = 0
@@ -381,6 +385,7 @@ class Conversation:
         self.cloud_from = 0
         self.sent_to_cloud = False
         self._asking = None  # a grant already given lasts until the service ends
+        self._confirming = self._approved = None
         self._recent_sources, self._follow_ups = [], 0
         self.refusals.reset()
         self.router.new_conversation()
@@ -508,6 +513,23 @@ class Conversation:
         if self.tools is not None:
             self.tools.permission = self._gate()
             self.tools.permission_wanted = None
+            self.tools.confirm_wanted = None
+            self.tools.approved_query = None
+        confirming, self._confirming = self._confirming, None
+        self._approved = None
+        if confirming is not None and self.tools is not None:
+            first, first_route, call = confirming
+            answer = net_consent.reply(text)
+            if answer is True:
+                self._approved = call
+                self.tools.approved_query = json.loads(call.arguments).get("query")
+                text, route = first, first_route  # now send what was shown
+            elif answer is False:
+                told = net_consent.refused(self._language(first))
+                self.history.append({"role": "user", "content": text})
+                self.history.append({"role": "assistant", "content": told})
+                yield told
+                return
         if asking is not None and self.permission is not None:
             scope, first = asking
             answer = net_consent.reply(text)
@@ -847,7 +869,12 @@ class Conversation:
             if numbered:
                 given = " ".join(str(m.get("content") or "") for m in request)
                 cleaner = sources.Cleaner(numbered, sources.addresses(given))
-            for event in self.router.stream_events(request, route, offered):
+            approved, self._approved = self._approved, None
+            if approved is not None and offered:
+                events: Iterable = [approved]  # the call the person said yes to, as it was
+            else:
+                events = self.router.stream_events(request, route, offered)
+            for event in events:
                 if isinstance(event, ToolStarted):
                     if self.on_status is not None:
                         self.on_status(status_line(event.name))
@@ -906,6 +933,7 @@ class Conversation:
                     outcome = tools.call(call.name, call.arguments, user_turn=self.user_turn)
                     # A call held back for consent did not search: the question follows.
                     asked = getattr(tools, "permission_wanted", None)
+                    asked = asked or getattr(tools, "confirm_wanted", None)
                     if call.name in sources.FUNCTIONS and outcome.status != "denied" and not asked:
                         new = sources.from_result(call.name, outcome.result)
                         listed_sources.extend(new)
@@ -933,6 +961,18 @@ class Conversation:
                 request.append(
                     {"role": "tool", "tool_call_id": call.id, "content": outcome.for_model}
                 )
+                if tools.confirm_wanted is not None:
+                    break  # nothing else runs until the person answers
+            if tools.confirm_wanted is not None:
+                name, arguments, query = tools.confirm_wanted
+                tools.confirm_wanted = None
+                self._confirming = (text, route, ToolCall("approved", name, arguments))
+                lang = lang_hint.choose(helpdocs.guess_language(text), self.ui_lang)
+                told = search_confirm.question(query, lang)
+                told = f"\n\n{told}" if parts else told
+                parts.append(told)
+                yield told
+                break
             if empty and not listed_sources and all(c.name in sources.FUNCTIONS for c in calls):
                 # Nothing to cite: fixed words, the model is not asked to fill the gap.
                 lang = lang_hint.choose(helpdocs.guess_language(text), self.ui_lang)

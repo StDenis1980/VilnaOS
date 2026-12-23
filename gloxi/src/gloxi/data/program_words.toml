@@ -757,24 +757,25 @@ clear_cache = [
 
 ["org.vilna.mcp.websearch"]
 words = [
-  "інтернет",
-  "internet", "websearch", "web$",
-  "internet", "web$",
-  "internecie",
-  "internet", "web$",
-  "internet", "web$",
-  "internet", "web$",
-  "internet", "web$",
-  "internetu", "web$",
-  "internete", "web$",
-  "internet", "web$",
-  "internet", "web$",
-  "internet", "webean",
-  "internet", "web$",
+  "вебпошук", "вебі$",
+  "websearch", "web$",
+  "web$",
+  "web$",
+  "web$",
+  "web$",
+  "web$",
+  "web$",
+  "web$",
+  "web$",
+  "web$",
+  "web$",
+  "webean", "web$",
+  "web$",
 ]
 
 ["org.vilna.mcp.websearch".operations]
 web_search = [
+  "інтернет", "internet", "internecie", "internetu", "internete",
   "пошукай", "знайд",
   "search", "lookup",
   "busca", "busqu",

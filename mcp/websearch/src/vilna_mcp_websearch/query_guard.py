@@ -1095,8 +1095,12 @@ def _gateway_detect() -> Any:
 
 
 def _offer_gateway_path() -> None:
-    # mcp/websearch/query_guard.py → repository root is parents[2].
-    root = Path(__file__).resolve().parents[2]
+    # A checkout: mcp/websearch/src/vilna_mcp_websearch/ under the repository root.
+    # An installed package imports privacy_gateway from the system instead.
+    parents = Path(__file__).resolve().parents
+    if len(parents) <= 4:
+        return
+    root = parents[4]
     src = root / "privacy-gateway" / "src"
     if src.is_dir() and str(src) not in sys.path:
         sys.path.append(str(src))

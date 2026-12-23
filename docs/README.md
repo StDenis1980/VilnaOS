@@ -33,3 +33,4 @@
 - Копії: [`design.md`](../backup/docs/design.md).
 - Сервер звітів: [`protocol.md`](../reports/docs/protocol.md), [`deploy.md`](../reports/docs/deploy.md), [`operations.md`](../reports/docs/operations.md).
 - Тестери альфи: [`alpha-tester-guide.md`](alpha-tester-guide.md) (посібник, #503), набір: [`alpha-testers.md`](alpha-testers.md) (#625).
+- SearXNG на VPS (шаблони, хвиля 8): [`../infra/searxng/README.md`](../infra/searxng/README.md).
