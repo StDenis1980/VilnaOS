@@ -275,6 +275,10 @@ def extras(
     return "".join(f"\n\n{part}" for part in added)
 
 
+# For how many messages after a letter questions about it are answered from its lines.
+LETTER_TURNS = 6
+
+
 class Conversation:
     def __init__(
         self,
@@ -646,7 +650,7 @@ class Conversation:
                 body = official_letter.letter_of(letter)
                 self._letter_facts = official_letter.facts(body)
                 self._letter_suspect = official_letter.is_suspect(body)
-                self._letter_turns = 3
+                self._letter_turns = LETTER_TURNS
             self._way("official_letter")
             self.history.append({"role": "user", "content": official_letter.KEPT})
             self.history.append({"role": "assistant", "content": told})

@@ -78,7 +78,7 @@ _ASK = _rx(
     r"\bo co chodzi\b[^.\n]{0,30}\b(piśmie|liście|wezwaniu|decyzji)\b",
     r"\bwhat does\b[^.\n]{0,20}\b(letter|notice)\b[^.\n]{0,10}\b(mean|say)\b",
 )
-_THIS = _rx(r"\b(цей|це|ця|цю|this|esta|este|to|tym)\b|офіційн|official|oficial|urzędow")
+_THIS = _rx(r"\b(цей|це|ця|цю|this|esta|este|to|tym)\b|пишуть|офіційн|official|oficial|urzędow")
 # "Write an official letter" is another job.
 _WRITE = _rx(r"\b(напиши|склади|підготуй|write|draft|escribe|redacta|napisz|przygotuj)\b")
 
@@ -235,6 +235,13 @@ _ABOUT = re.compile(
             r"\b(what|when)('s| is) the (deadline|amount)\b",
             r"^\W*до (якого|коли)( числа| дня)?[?.!]*$",
             r"^\W*(hasta cuando|do kiedy|by when)[?.!]*$",
+            # Any short question about paying or what to do: the model made up
+            # "yes, pay" about a phishing letter (KLX, #807).
+            r"\b(за|с|о)?плати(ти|ть)\b|\bсплачувати\b",
+            r"\b(tengo|hay) que pagar\b|\bdebo pagar\b|\bpago\?",
+            r"\bque hago\b(?: ahora| con esto| con la carta)?[?.!]*$",
+            r"\b(do|must|should) i (have to |need to )?pay\b",
+            r"\b(musze|trzeba|mam)\b.{0,20}\b(za)?płacic\b|\bczy .{0,20}płacic\b",
             r"\bwhat (should|do) i (have to |need to )?do"
             r"(?: now| with (it|this|the letter))?[?.!]*$",
         )
@@ -414,10 +421,12 @@ def wants(text: str) -> bool:
 
 def follows(text: str) -> bool:
     """Whether a message sent after "paste it here" is the letter itself."""
-    text = text[:MAX_TEXT]
-    return len(text.strip()) >= MIN_LETTER and bool(
-        kind(text) or senders(text) or ibans(text) or _MONEY.search(text) or scam_check.links(text)
-    )
+    text = text[:MAX_TEXT].strip()
+    if len(text) < MIN_LETTER:
+        return False
+    marked = kind(text) or senders(text) or ibans(text) or _MONEY.search(text)
+    # A letter need not have any of those; a long statement is taken for it too.
+    return bool(marked or scam_check.links(text)) or not text.endswith("?")
 
 
 def facts(letter: str) -> tuple[str, ...]:
@@ -461,6 +470,11 @@ def follow_up(
         # The demands of a possible scam are not repeated back as the answer.
         return "\n".join([say["signs"], scam_check.SAY[lang]["advice"], "", say["check_other"]])
     found = [f"- {line}" for line in lines] or [say["nothing"]]
+    found += [
+        "- " + say["iban_bad"].format(iban=f"`{plain_line(i.shown)}`")
+        for i in ibans("\n".join(lines))
+        if not i.ok
+    ]
     return "\n".join([say["again"], *found, "", say["count"], say["advice"]])
 
 
@@ -470,7 +484,9 @@ def language(text: str, fallback: str | None) -> str:
     question = _fold(split[0] if split else text[:MAX_REQUEST])
     if re.search(r"[\u0400-\u04ff]", question):
         return "uk"
-    if re.search(_fold(r"\b(wyjaśnij|wytłumacz|co to za|nie rozumiem|pismo)\b"), question):
+    if re.search(
+        _fold(r"\b(wyjaśnij|wytłumacz|co to za|nie rozumiem|pismo|o co chodzi|piśmie)\b"), question
+    ):
         return "pl"
     if re.search(r"\b(explica|explicame|carta|que|entiendo|cuanto|cuando|plazo|pagar)\b", question):
         return "es"

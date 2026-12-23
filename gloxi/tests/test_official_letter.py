@@ -279,3 +279,26 @@ def test_other_questions_are_not_about_the_letter(text):
 )
 def test_questions_about_the_letter(text):
     assert ol.asks_about(text)
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["А платити треба?", "¿Tengo que pagar?", "¿Qué hago ahora?", "Do I have to pay?"],
+)
+def test_short_questions_about_paying_or_acting(text):
+    assert ol.asks_about(text)
+
+
+def test_a_request_without_the_letter_then_the_letter():
+    server = FakeLlamaServer(reply="model")
+    chat = Conversation(make_router(server), "system", official_letters=True)
+    first = "Що мені пишуть?"
+    assert "".join(chat.ask(first, chat.route(first))) == ol.SAY["uk"]["paste"]
+    letter = "Шановний клієнте, ваш договір буде змінено з наступного місяця, зайдіть у відділення."
+    assert ol.SAY["uk"]["what"] in "".join(chat.ask(letter, chat.route(letter)))
+
+
+def test_a_wrong_iban_is_still_warned_about_later():
+    lines = ol.facts("Zapłać na konto PL61 1090 1014 0000 0712 1981 2875 do dnia 5 maja.")
+    assert "NIE zgadza" in ol.follow_up("Ile mam zapłacić?", lines)
+    assert ol.language("O co chodzi w tym piśmie?", "uk") == "pl"
