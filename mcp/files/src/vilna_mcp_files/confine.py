@@ -1,0 +1,87 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Run a document tool (pdftotext, tesseract) with no way to the person's files.
+
+A PDF or a picture from a stranger is parsed by C code. The tool gets the
+document on stdin, may write only into its own temporary folder, and may read
+only the system (Landlock). Used as ``python -m vilna_mcp_files.confine
+TMPDIR PROGRAM ARGS...``. A kernel without Landlock runs the program with the
+size and time limits only.
+"""
+
+from __future__ import annotations
+
+import ctypes
+import os
+import resource
+import sys
+
+# Landlock system calls: the same numbers on every architecture.
+_CREATE_RULESET, _ADD_RULE, _RESTRICT_SELF = 444, 445, 446
+_PR_SET_NO_NEW_PRIVS = 38
+_RULE_PATH_BENEATH = 1
+_EXECUTE, _WRITE_FILE, _READ_FILE, _READ_DIR = 1, 2, 4, 8
+_ABI1 = (1 << 13) - 1
+_TRUNCATE = 1 << 14  # ABI 3
+
+_READ = _EXECUTE | _READ_FILE | _READ_DIR
+_SYSTEM = ("/usr", "/etc", "/lib", "/lib64", "/var/cache/fontconfig", "/proc/self")
+
+MAX_OUTPUT_FILE = 64 * 1024 * 1024
+MAX_MEMORY = 2 * 1024 * 1024 * 1024
+
+
+class _Ruleset(ctypes.Structure):
+    _fields_ = [("handled_access_fs", ctypes.c_uint64)]
+
+
+class _PathBeneath(ctypes.Structure):
+    _pack_ = 1
+    _fields_ = [("allowed_access", ctypes.c_uint64), ("parent_fd", ctypes.c_int32)]
+
+
+def restrict(tmp: str) -> bool:
+    """Confine this process to reading the system and writing ``tmp``."""
+    libc = ctypes.CDLL(None, use_errno=True)
+    libc.syscall.restype = ctypes.c_long
+    abi = libc.syscall(_CREATE_RULESET, None, 0, 1)
+    if abi < 1:
+        return False
+    handled = _ABI1 | (_TRUNCATE if abi >= 3 else 0)
+    attr = _Ruleset(handled)
+    ruleset = libc.syscall(_CREATE_RULESET, ctypes.byref(attr), ctypes.sizeof(attr), 0)
+    if ruleset < 0:
+        return False
+    rules = [(p, _READ) for p in _SYSTEM]
+    rules += [(tmp, handled), ("/dev/null", _READ_FILE | _WRITE_FILE)]
+    for path, access in rules:
+        try:
+            fd = os.open(path, os.O_PATH | os.O_CLOEXEC)
+        except OSError:
+            continue
+        if not os.path.isdir(path):
+            access &= _EXECUTE | _WRITE_FILE | _READ_FILE | _TRUNCATE
+        rule = _PathBeneath(access, fd)
+        libc.syscall(_ADD_RULE, ruleset, _RULE_PATH_BENEATH, ctypes.byref(rule), 0)
+        os.close(fd)
+    if libc.prctl(_PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0) != 0:
+        return False
+    done = libc.syscall(_RESTRICT_SELF, ruleset, 0) == 0
+    os.close(ruleset)
+    return done
+
+
+def main(argv: list[str]) -> None:
+    tmp, program = argv[0], argv[1:]
+    for what, limit in (
+        (resource.RLIMIT_FSIZE, MAX_OUTPUT_FILE),
+        (resource.RLIMIT_AS, MAX_MEMORY),
+        (resource.RLIMIT_CORE, 0),
+    ):
+        hard = resource.getrlimit(what)[1]
+        resource.setrlimit(what, (limit if hard < 0 else min(limit, hard), hard))
+    restrict(tmp)
+    os.execv(program[0], program)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

@@ -5,8 +5,10 @@
 // GNOME imports, so that node can test it). Mockups
 // design/desktop/2026-12-07-data-pohoda-pleier/ (Denys, 7.12.2026):
 // - date:     «Big date»: the day of the month huge and see-through at the
-//             top left, the month over it, the weekday under the month
-//             (horizontal), then the time, the weather and the player;
+//             at the left, a little above the middle, the month over it,
+//             the weekday flat under the month (mock-up v3),
+//             then the time, the weather (icon, big temperature, words,
+//             the day's range) and the player, all sized to the screen;
 // - time:     «Time at the bottom»: the time huge and see-through at the
 //             bottom left, the weekday and date and the weather under it,
 //             then the player;
@@ -15,7 +17,7 @@
 // The idea is common to desktop widget styles; no skin or wallpaper of
 // anyone else is used.
 
-export const FACES = ['off', 'date', 'time', 'sentence'];
+export const FACES = ['off', 'date', 'glass', 'contour', 'thin', 'tiles', 'time', 'sentence'];
 export const FACE_DEFAULT = 'off';
 
 export function faceName(stored) {
@@ -33,7 +35,41 @@ export function facePlacement(style, monitor, height) {
     const x = monitor.x + MARGIN;
     if (faceName(style) === 'time')
         return {x, y: monitor.y + monitor.height - LOGO_CLEARANCE - height};
+    // The big date stands at the left, a little above the middle (mock-up A).
+    if (faceName(style) === 'date') {
+        const y = Math.round((monitor.height - height) / 2 - monitor.height * 0.03);
+        return {x, y: monitor.y + Math.max(MARGIN, y)};
+    }
     return {x, y: monitor.y + MARGIN};
+}
+
+// The sizes of the big date are drawn for a 1080 px high screen and grow or
+// shrink with the monitor, as the wallpaper does.
+// Sizes in px for a 1080 px high screen, per style; the keys are the names
+// of the labels (wallpaperFace.js). 'digit' is the height of the font of the
+// outlined day number (contour).
+export const FACE_SIZES = {
+    date: {number: 620, month: 84, weekday: 20, time: 72, icon: 40, temp: 44, kind: 17, range: 16, track: 16},
+    glass: {number: 330, month: 38, weekday: 18, time: 46, icon: 38, temp: 40, kind: 17, range: 15, track: 14},
+    contour: {digit: 360, month: 40, weekday: 20, time: 84, icon: 40, temp: 40, kind: 16, range: 15, track: 14},
+    thin: {time: 180, dateline: 22, month: 22, icon: 44, temp: 46, kind: 18, range: 16, track: 15},
+    tiles: {number: 64, month: 15, weekday: 15, time: 58, icon: 46, temp: 46, kind: 17, range: 15, track: 14},
+};
+export const DATE_SIZES = FACE_SIZES.date;
+// The styles whose weekday stands upright, and the styles with the weather in a row.
+export const UPRIGHT_WEEKDAY = ['glass'];
+export const SCALE_BASE = 1080;
+
+export function faceScale(monitorHeight) {
+    const s = Number(monitorHeight) / SCALE_BASE;
+    return Number.isFinite(s) ? Math.round(Math.min(2.5, Math.max(0.6, s)) * 1000) / 1000 : 1;
+}
+
+// «↑17° ↓10°» for a second line of the weather, or null when unknown.
+export function rangeLine(weather) {
+    if (!weather || !Number.isFinite(weather.high) || !Number.isFinite(weather.low))
+        return null;
+    return `↑${weather.high}° ↓${weather.low}°`;
 }
 
 // 7 -> '07'.
@@ -52,6 +88,15 @@ export function weatherLine(weather, {range = false} = {}) {
     if (range && Number.isFinite(weather.high) && Number.isFinite(weather.low))
         parts.push(`↑${weather.high}° ↓${weather.low}°`);
     return parts.join(' · ');
+}
+
+// «Tomorrow 14° · rain» for the line under the weather, or null when the
+// forecast has no second day. word: «Tomorrow» in the person's language.
+export function tomorrowLine(weather, word) {
+    const t = weather?.tomorrow;
+    if (!t || !word || !Number.isFinite(t.high))
+        return null;
+    return [`${word} ${t.high}°`, t.kind ? String(t.kind).toLocaleLowerCase() : ''].filter(Boolean).join(' · ');
 }
 
 // The player to show: one that plays, else one that is paused, else none.

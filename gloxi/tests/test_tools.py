@@ -216,7 +216,7 @@ def test_reason_is_cut_to_the_protocol_limit_and_has_a_default():
     t.call("files_read", args(path="/home/u/Documents/a", reason=" "), user_turn=1)
     first, second = conn.made[0].calls
     assert len(first["reason"]) == MAX_REASON
-    assert second["reason"] == "Gloxi wants to read a text file"
+    assert second["reason"] == "Gloxi wants to read a file"
 
 
 @pytest.mark.parametrize(
