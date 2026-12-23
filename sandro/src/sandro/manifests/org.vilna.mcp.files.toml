@@ -36,6 +36,12 @@ summary = "Read a file"
 returns_external = true
 resource_args = ["path"]
 
+[operations.read_document]
+level = "R1"
+summary = "Read a file"
+returns_external = true
+resource_args = ["path"]
+
 [operations.create]
 level = "R2"
 summary = "Create a file"

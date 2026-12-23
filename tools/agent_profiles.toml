@@ -130,6 +130,10 @@ operation = "org.vilna.mcp.files.read"
 how = "pending"
 
 [[masking]]
+operation = "org.vilna.mcp.files.read_document"
+how = "pending"
+
+[[masking]]
 operation = "org.vilna.mcp.files.tidy_plan"
 how = "pending"
 

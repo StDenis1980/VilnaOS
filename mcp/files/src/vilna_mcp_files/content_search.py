@@ -226,6 +226,16 @@ def query_stems(query: str) -> list[str]:
     return _unique(stems)
 
 
+def document_text(data: bytes, suffix: str) -> str | None:
+    """The text of one document, a line per paragraph, or None when it cannot be read."""
+    try:
+        if suffix.casefold() in ODF_SUFFIXES | DOCX_SUFFIXES:
+            return _office_text(data, suffix.casefold(), lines=True)
+        return extract_text(data, suffix)[0]
+    except _Skip:
+        return None
+
+
 def extract_text(data: bytes, suffix: str) -> tuple[str, str]:
     """Plain text and a short format label, or :class:`_Skip` if it cannot be read."""
     kind = suffix.casefold()
@@ -468,7 +478,7 @@ def _read_regular(path: Path, roots: Sequence[Path], max_file_bytes: int) -> byt
         os.close(fd)
 
 
-def _office_text(data: bytes, suffix: str) -> str:
+def _office_text(data: bytes, suffix: str, *, lines: bool = False) -> str:
     if not data.startswith(b"PK"):
         raise _Skip("not a zip")
     try:
@@ -494,8 +504,8 @@ def _office_text(data: bytes, suffix: str) -> str:
         parts: list[str] = []
         for info in wanted:
             raw = _read_zip_member(zf, info)
-            parts.append(_xml_text(raw))
-        text = " ".join(p for p in parts if p)
+            parts.append(_xml_text(raw, lines=lines))
+        text = ("\n" if lines else " ").join(p for p in parts if p)
         if not text:
             raise _Skip("empty document")
         return text
@@ -523,7 +533,7 @@ def _read_zip_member(zf: zipfile.ZipFile, info: zipfile.ZipInfo) -> bytes:
     return data
 
 
-def _xml_text(data: bytes) -> str:
+def _xml_text(data: bytes, *, lines: bool = False) -> str:
     # External entities and a DTD are refused: this tool only needs the text
     # of an office document, never a custom entity expansion.
     if b"<!DOCTYPE" in data or b"<!ENTITY" in data:
@@ -532,7 +542,30 @@ def _xml_text(data: bytes) -> str:
         root = ET.fromstring(data)
     except ET.ParseError as exc:
         raise _Skip("bad xml") from exc
+    if lines:
+        return "\n".join(line for line in _paragraphs(root) if line)
     return " ".join(part.strip() for part in root.itertext() if part.strip())
+
+
+def _paragraphs(root: ET.Element) -> Iterable[str]:
+    """One line per paragraph or heading; the runs of a word stay together."""
+    pending = [root]
+    while pending:
+        element = pending.pop()
+        if element.tag.rsplit("}", 1)[-1] not in ("p", "h"):
+            pending.extend(reversed(element))
+            continue
+        pieces: list[str] = []
+        for node in element.iter():
+            tag = node.tag.rsplit("}", 1)[-1]
+            if tag in ("tab", "br", "s", "line-break"):
+                pieces.append(" ")
+            # Word keeps its text in <w:t> only; field codes and the like are not text.
+            if node.text and (tag == "t" or "wordprocessingml" not in node.tag):
+                pieces.append(node.text)
+            if node is not element and node.tail and "wordprocessingml" not in node.tag:
+                pieces.append(node.tail)
+        yield " ".join("".join(pieces).split())
 
 
 def _rank(docs: list[_Doc], stems: list[str], cap: int) -> list[dict]:

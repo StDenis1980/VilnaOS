@@ -168,6 +168,11 @@ OPERATIONS = {
 FLOW_OPERATIONS = {
     "tidy_plan": Operation("tidy_plan", "Plan how to tidy a folder", {"path": _PATH}, True),
     "move": Operation("move", "Move files into subfolders", {"folder": _PATH}, False),
+    # For gloxi.freelance: documents as text, and a ranked search of what they say.
+    "read_document": Operation("read_document", "Read a document", {"path": _PATH}, True),
+    "search_content": Operation(
+        "search_content", "Find documents by what they say", {"path": _PATH}, True
+    ),
 }
 # What Gloxi offers when Sandro is too old to answer sandro.tools: what
 # Sandro-lite runs. Deleting is R3, which Sandro-lite never runs.

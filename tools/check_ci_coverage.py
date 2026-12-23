@@ -106,6 +106,10 @@ NOT_A_CHECK: dict[str, str] = {
         "a bench of writing answers, off without its flag; "
         "its tests run in ci.yml"
     ),
+    "tools/freelance_smoke.py": (
+        "run by hand with a local model (llama-server); "
+        "the recipes are tested in gloxi/tests/test_freelance.py"
+    ),
     "tools/everyday_coverage.py": (
         "a report over everyday requests, run by hand; "
         "its tests run in ci.yml"
