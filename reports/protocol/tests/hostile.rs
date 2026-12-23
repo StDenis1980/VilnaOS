@@ -1046,7 +1046,7 @@ fn refusals_read_as_field_and_reason() {
     let err = crash(serde_json::json!({"kind": "telemetry"})).unwrap_err();
     assert_eq!(
         err,
-        "kind: must be signal, exception, panic, service or oom"
+        "kind: must be signal, exception, panic, service, oom or kernel"
     );
     for kind in [
         CrashKind::Signal,
@@ -1054,6 +1054,7 @@ fn refusals_read_as_field_and_reason() {
         CrashKind::Panic,
         CrashKind::Service,
         CrashKind::Oom,
+        CrashKind::Kernel,
     ] {
         let json = serde_json::to_string(&kind).unwrap();
         assert_eq!(json, format!("\"{}\"", kind.as_str()));

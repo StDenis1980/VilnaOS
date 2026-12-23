@@ -176,6 +176,36 @@ fn parse(source: &str) -> ExitCode {
     print(&json!(out))
 }
 
+/// `vilna-reportd pstore [DIR]`: forward the saved kernel logs (run as root).
+fn pstore(dir: &str) -> ExitCode {
+    let dir = if dir.is_empty() {
+        "/var/lib/systemd/pstore"
+    } else {
+        dir
+    };
+    let state = env_path("STATE_DIRECTORY", "/var/lib/vilna-reportd-pstore");
+    let socket = socket_path();
+    let sent =
+        vilna_reportd::pstore::scan(
+            Path::new(dir),
+            &state.join("seen"),
+            |log| match control::ask(&socket, &json!({ "op": "kernel", "log": log }))? {
+                answer if answer.get("error").is_some() => Err(answer["error"].to_string()),
+                _ => Ok(()),
+            },
+        );
+    match sent {
+        Ok(n) => {
+            eprintln!("vilna-reportd: handed over {n} saved kernel logs");
+            ExitCode::SUCCESS
+        }
+        Err(e) => {
+            eprintln!("vilna-reportd: {e}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let arg = |i: usize| args.get(i).map(String::as_str).unwrap_or_default();
@@ -187,6 +217,7 @@ fn main() -> ExitCode {
                 ExitCode::FAILURE
             }
         },
+        "pstore" => pstore(arg(1)),
         "consent" if args.len() == 1 => {
             let answer = consent::read(Path::new("/"));
             print(&json!({ "consent": answer.map(Consent::as_str) }))
