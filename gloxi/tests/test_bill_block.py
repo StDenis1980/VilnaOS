@@ -148,6 +148,11 @@ def test_the_loose_words_do_not_settle_a_disagreement() -> None:
     assert got and got.total == ""
 
 
+def test_the_block_says_how_many_pages_were_not_read() -> None:
+    bill = bill_block.find({"format": "pdf", "text": "Total due: 10.00 EUR", "unread_pages": 2})
+    assert bill and "pages not read: 2" in bill_block.block([bill], "en")
+
+
 def test_two_different_totals_are_not_chosen_between() -> None:
     got = _find("Total due: 10.00 EUR\nTotal due: 12.00 EUR\nPay by 2027-01-20")
     assert got == bill_block.Bill("", "2027-01-20")

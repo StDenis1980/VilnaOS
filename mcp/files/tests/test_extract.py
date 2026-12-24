@@ -177,3 +177,30 @@ def test_a_turned_and_tilted_page_is_put_back_into_lines() -> None:
         "Total a pagar:  30,00",
         "Fecha limite",
     ]
+
+
+def test_a_slow_late_page_keeps_the_pages_already_read(monkeypatch) -> None:
+    read: list[int] = []
+
+    class Ocr:
+        def __init__(self, tmp: str, deadline: float) -> None:
+            pass
+
+        def read(self, image: bytes) -> str:
+            if read:
+                raise extract.SlowPage("too long")
+            read.append(1)
+            return "The first page, long enough to count as text."
+
+    def run(command: list[str], tmp: str, deadline: float, stdin: bytes = b"") -> str:
+        if command[0] == "pdftoppm":
+            Path(tmp, "page.png").write_bytes(b"png")
+            return ""
+        return "\f\f\f"  # three pages without text of their own
+
+    monkeypatch.setattr(extract, "_Ocr", Ocr)
+    monkeypatch.setattr(extract, "_run", run)
+    monkeypatch.setattr(extract, "_program", lambda name, package: name)
+    got = extract.extract(b"%PDF-1.7", "pdf")
+    assert got["text"].startswith("The first page") and got["unread_pages"] == 2
+    assert "2 scanned pages were not read" in got["note"]
