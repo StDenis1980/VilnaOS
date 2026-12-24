@@ -46,7 +46,7 @@ msgid "Gloxi is thinking…"
 msgstr "Gloxi se gândește…"
 
 msgid "Send"
-msgstr "Trimiteți"
+msgstr "Trimite"
 
 msgid "Message to Gloxi"
 msgstr "Mesaj pentru Gloxi"
@@ -258,7 +258,7 @@ msgid "Add a partition"
 msgstr "Adăugați o partiție"
 
 msgid "Remove"
-msgstr "Eliminați"
+msgstr "Elimină"
 
 msgid "Suggest a layout"
 msgstr "Propuneți o partiționare"
@@ -620,7 +620,7 @@ msgid "Erase and install"
 msgstr "Ștergeți și instalați"
 
 msgid "Install"
-msgstr "Instalați"
+msgstr "Instalează"
 
 msgid "Read the changes first…"
 msgstr "Citiți mai întâi schimbările…"
@@ -659,7 +659,7 @@ msgid "Restart"
 msgstr "Reporniți"
 
 msgid "Close"
-msgstr "Închideți"
+msgstr "Închide"
 
 msgid "What went wrong (for a bug report):"
 msgstr "Ce nu a mers (pentru un raport de eroare):"

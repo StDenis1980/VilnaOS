@@ -266,7 +266,7 @@ def test_nothing_to_go_by_uses_the_context_or_says_so(text):
 
 def test_emoji_do_not_change_the_language():
     base = "Przypomnij mi jutro o dziewiątej o spotkaniu w sprawie płotu."
-    for decorated in (f"🙏 {base} 🎉🎉", base.replace(" ", " 😀 "), f"{base}❤️‍🔥"):
+    for decorated in (f"🙏 {base} 🎉🎉", base.replace(" ", " 😀 "), f"{base}❤️\u200d🔥"):
         assert detect(decorated)[0] == "pl"
 
 

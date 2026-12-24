@@ -194,11 +194,11 @@ def test_two_phones_with_only_a_space_between(sep):
 @pytest.mark.parametrize(
     ("text", "kind"),
     [
-        ("ole​na@example.org", Kind.EMAIL),
-        ("olena@exam­ple.org", Kind.EMAIL),
+        ("ole\u200bna@example.org", Kind.EMAIL),
+        ("olena@exam\u00adple.org", Kind.EMAIL),
         ("olena＠example.org", Kind.EMAIL),
-        ("+380 67 ​123 45 67", Kind.PHONE),
-        ("4111 1111​ 1111 1111", Kind.CARD),
+        ("+380 67 \u200b123 45 67", Kind.PHONE),
+        ("4111 1111\u200b 1111 1111", Kind.CARD),
         ("４１１１ １１１１ １１１１ １１１１", Kind.CARD),
         ("٤١١١ ١١١١ ١١١١ ١١١١", Kind.CARD),
         ("4111 1111 1111 1111", Kind.CARD),

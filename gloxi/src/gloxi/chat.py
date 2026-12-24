@@ -776,6 +776,7 @@ class Conversation:
         parts: list[str] = []
         search_results: object | None = None
         listed_sources: list[sources.Source] = []  # what news and search returned, numbered
+        searched_in_vain = False  # a search ran in this message and gave no source
         # "Give me the link" comes as a later message, with no new search (#774).
         earlier_sources = self._recent_sources if self._follow_ups > 0 else []
         self._follow_ups -= 1
@@ -1056,6 +1057,9 @@ class Conversation:
                         listed_sources.extend(new)
                         if not new:
                             empty = outcome
+                            searched_in_vain = True
+                    elif call.name in sources.FUNCTIONS and outcome.status == "denied":
+                        searched_in_vain = True  # the person refused this search
                     if outcome.status == "done" and call.name == "web_search":
                         search_results = outcome.result
                     if outcome.status == "done" and call.name == "calculate":
@@ -1198,7 +1202,15 @@ class Conversation:
         answer = "".join(parts)
         if listed_sources:
             self._recent_sources, self._follow_ups = listed_sources, sources.FOLLOW_UPS
-        elif earlier_sources and (dropped or sources.numbers_in(answer, len(earlier_sources))):
+        elif searched_in_vain and not listed_sources:
+            # A later search that found nothing, failed or was refused ends the
+            # earlier sources: a follow-up must not bring their addresses back.
+            self._recent_sources, self._follow_ups = [], 0
+        elif (
+            earlier_sources
+            and not searched_in_vain
+            and (dropped or sources.numbers_in(answer, len(earlier_sources)))
+        ):
             listed_sources = earlier_sources  # a follow-up about the last search
         if listed_sources:
             # The list is the program's: title and address as the source sent them.

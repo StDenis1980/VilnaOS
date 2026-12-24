@@ -132,7 +132,7 @@ msgid "External disk"
 msgstr "Disco externo"
 
 msgid "No folder chosen yet"
-msgstr "Aún no se ha elegido ninguna carpeta"
+msgstr "Aún no se ha elegido carpeta"
 
 msgid "Your own server"
 msgstr "Tu propio servidor"
@@ -441,7 +441,7 @@ msgid "Block…"
 msgstr "Bloquear…"
 
 msgid "Cannot list the devices"
-msgstr "No se puede mostrar la lista de dispositivos"
+msgstr "No se pueden listar los dispositivos"
 
 msgid "Code for a new device"
 msgstr "Código para un dispositivo nuevo"

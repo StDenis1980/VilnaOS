@@ -49,7 +49,7 @@ msgid "It may have your name, the computer's name or a Wi-Fi network. You read i
 msgstr "Poate conține numele dumneavoastră, numele calculatorului sau o rețea Wi-Fi. O citiți înainte să fie adăugată."
 
 msgid "Conversation with Gloxi"
-msgstr "Conversația cu Gloxi"
+msgstr "Conversație cu Gloxi"
 
 msgid "Read"
 msgstr "Citește"

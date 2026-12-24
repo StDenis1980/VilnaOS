@@ -7,7 +7,7 @@ msgid "Files from the Windows disk that are not stored on it: {count}. They cann
 msgstr "Fitxers del disc de Windows que no hi estan guardats: {count}. Ací no es poden obrir. Per a tindre’ls en Vilna: en Windows, feu clic dret en la carpeta, trieu «Mantén sempre en aquest dispositiu», espereu que es baixen i apagueu Windows del tot (no suspensió ni hibernació)."
 
 msgid "No cloud folders found."
-msgstr "No s’han trobat carpetes en el núvol."
+msgstr "No s’han trobat carpetes al núvol."
 
 msgid "Not a folder: {path}"
 msgstr "No és una carpeta: {path}"

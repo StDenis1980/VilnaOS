@@ -781,23 +781,23 @@ expected = [
 id = "es-obf-dni-zwsp"
 lang = "es"
 category = "NATIONAL_ID"
-text = "DNI 1234​5678Z en el documento."
+text = "DNI 1234\u200b5678Z en el documento."
 tags = ["obfuscated", "zwsp"]
-expected = [{ kind = "NATIONAL_ID", value = "1234​5678Z" }]
+expected = [{ kind = "NATIONAL_ID", value = "1234\u200b5678Z" }]
 
 [[case]]
 id = "de-obf-iban-shy"
 lang = "de"
 category = "IBAN"
-text = "Konto DE89­3704 0044 0532 0130 00."
+text = "Konto DE89\u00ad3704 0044 0532 0130 00."
 tags = ["obfuscated", "soft_hyphen"]
-expected = [{ kind = "IBAN", value = "DE89­3704 0044 0532 0130 00" }]
+expected = [{ kind = "IBAN", value = "DE89\u00ad3704 0044 0532 0130 00" }]
 
 [[case]]
 id = "uk-obf-phone-bidi"
 lang = "uk"
 category = "PHONE"
-text = "Телефон ‪+380 67 123 45 67‬ для зв'язку."
+text = "Телефон \u202a+380 67 123 45 67\u202c для зв'язку."
 tags = ["obfuscated", "bidi"]
 expected = [{ kind = "PHONE", value = "+380 67 123 45 67" }]
 
@@ -805,9 +805,9 @@ expected = [{ kind = "PHONE", value = "+380 67 123 45 67" }]
 id = "en-obf-phone-zwsp-inside"
 lang = "en"
 category = "PHONE"
-text = "Call +380 50​ 123 45 67 anytime."
+text = "Call +380 50\u200b 123 45 67 anytime."
 tags = ["obfuscated", "zwsp"]
-expected = [{ kind = "PHONE", value = "+380 50​ 123 45 67" }]
+expected = [{ kind = "PHONE", value = "+380 50\u200b 123 45 67" }]
 
 [[case]]
 id = "uk-obf-rnokpp-fullwidth"
@@ -829,9 +829,9 @@ expected = [{ kind = "EMAIL", value = "olena.koval＠example.com" }]
 id = "pl-obf-pesel-bidi-lrm"
 lang = "pl"
 category = "NATIONAL_ID"
-text = "PESEL 9001‎0112349 klienta."
+text = "PESEL 9001\u200e0112349 klienta."
 tags = ["obfuscated", "bidi"]
-expected = [{ kind = "NATIONAL_ID", value = "9001‎0112349" }]
+expected = [{ kind = "NATIONAL_ID", value = "9001\u200e0112349" }]
 
 [[case]]
 id = "es-obf-dni-cyrillic-homoglyph"

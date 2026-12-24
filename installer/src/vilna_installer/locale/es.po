@@ -121,7 +121,7 @@ msgid "Not encrypted"
 msgstr "Sin cifrar"
 
 msgid "Cloud model off until the first login"
-msgstr "Modelo en la nube desactivado hasta el primer inicio de sesión"
+msgstr "Modelo en la nube desactivado hasta iniciar sesión"
 
 msgid "Languages and keyboard"
 msgstr "Idiomas y teclado"

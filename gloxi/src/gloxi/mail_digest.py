@@ -216,6 +216,17 @@ def wants(tools: FileTools, text: str) -> bool:
     )
 
 
+def _uid(value: Any) -> bool:
+    """A uid of the mail program: a positive integer, never a boolean (true is 1)."""
+    return isinstance(value, int) and not isinstance(value, bool) and value > 0
+
+
+def _messages(result: dict[str, Any]) -> list[Any]:
+    """The listed emails; anything but a list (a hostile or broken answer) is none."""
+    messages = result.get("messages")
+    return messages if isinstance(messages, list) else []
+
+
 def _line(m: dict[str, Any]) -> str:
     who = plain_line(str(m.get("from") or ""))
     subject = plain_line(str(m.get("subject") or "")) or "—"
@@ -251,10 +262,9 @@ class MailDigest:
         if self.on_tool:
             self.on_tool(listing)
         result = listing.result if isinstance(listing.result, dict) else {}
-        found = [
-            m
-            for m in result.get("messages") or ()
-            if isinstance(m, dict) and isinstance(m.get("uid"), int) and m["uid"] > 0
+        # At most LATEST, as asked: a listing longer than that is not shown.
+        found = [m for m in _messages(result) if isinstance(m, dict) and _uid(m.get("uid"))][
+            :LATEST
         ]
         if listing.status != "done":
             flow = FLOW_SAY[lang]
@@ -265,9 +275,12 @@ class MailDigest:
             yield say["none"]
             return
         total = result.get("total")
-        n = total if isinstance(total, int) and total >= len(found) else len(found)
+        counted = isinstance(total, int) and not isinstance(total, bool)
+        n = total if counted and total >= len(found) else len(found)
         folder = result.get("folder") if isinstance(result.get("folder"), str) else "INBOX"
         account = result.get("account") if isinstance(result.get("account"), str) else ""
+        # One plain line: a folder or account name cannot add lines or direction marks.
+        folder, account = plain_line(folder) or "INBOX", plain_line(account)
         self.listing = (
             f"[Emails shown above, account {account or '?'}, folder {folder}; "
             "uid: sender: subject]\n" + "\n".join(f"{m['uid']}: {_line(m)}" for m in found)

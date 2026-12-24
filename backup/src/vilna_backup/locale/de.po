@@ -123,7 +123,7 @@ msgid "The server address is not right: {why}"
 msgstr "Die Serveradresse stimmt nicht: {why}"
 
 msgid "Vilna cloud"
-msgstr "Vilna Cloud"
+msgstr "Vilna cloud"
 
 msgid "In the EU · coming later"
 msgstr "In der EU · kommt später"

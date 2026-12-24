@@ -229,7 +229,7 @@ def test_wav_huge_preceding_chunk_does_not_allocate():
 
 
 BIDI = "Hello \u202eDLROW\u202c مرحبا שלום"
-EMOJI = "Hi 👋🌍🇺🇦 family 👨‍👩‍👧"
+EMOJI = "Hi 👋🌍🇺🇦 family 👨\u200d👩\u200d👧"
 MIXED = "Привіт, hello, ¿qué tal? the weather є добре сьогодні."
 MEGABYTE = "a" * (1024 * 1024)
 MEGABYTE_UK = "а" * (1024 * 1024)
