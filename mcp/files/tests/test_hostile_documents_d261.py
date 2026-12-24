@@ -386,7 +386,8 @@ def test_damaged_documents_leave_the_server_answering(files: Files) -> None:
         }
         answer = server.handle(request)
         assert answer["id"] == 7
-        assert answer["result"]["isError"] is (name == "b.docx" or _POPPLER)
+        # Also without poppler: then the answer says that PDF files cannot be read.
+        assert answer["result"]["isError"] is True
 
 
 # ---------------------------------------------------------------------------------
