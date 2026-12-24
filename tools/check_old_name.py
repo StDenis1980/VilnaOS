@@ -29,6 +29,7 @@ ALLOWED: dict[str, str] = {
     "sandro/systemd/sandro-migrate.service": "runs only while /var/lib/herkos exists",
     "sandro/src/sandro/config.py": "renames a person's old herkos folders once",
     "gloxi/src/gloxi/sandro_local.py": "renames the old Gloxi Flatpak folder once",
+    "image/tests/unit-sandbox-check.sh": "makes an old /var/lib/herkos to test sandro-migrate",
     "tools/check_old_name.py": "this check",
     "tools/test_check_old_name.py": "its tests",
     "tools/check_site_terms.py": "forbids the old name on the site",
