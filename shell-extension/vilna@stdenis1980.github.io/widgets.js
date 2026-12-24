@@ -49,7 +49,8 @@ import {skyColours} from './lib/weatherSky.js';
 import {backDays, cardText} from './lib/weatherCard.js';
 import {conditions, forecast as forecastBack, OPEN_MS, turn, turnButton} from './weatherCard.js';
 import {ClockCard} from './clockCard.js';
-import {HwCard} from './hwCard.js';
+import {HwCard, hwEnv} from './hwCard.js';
+import {HwSampler} from './lib/hwStats.js';
 import {WallpaperFace} from './wallpaperFace.js';
 import {Sky} from './sky.js';
 import {WeatherAlerts} from './weatherAlerts.js';
@@ -400,6 +401,8 @@ export class Widgets {
         if (this._leaveTimer)
             GLib.source_remove(this._leaveTimer);
         this._leaveTimer = 0;
+        this._strip.visible = false;
+        this._syncStripHw();
         for (const actor of [this._tab, this._strip])
             Main.layoutManager.removeChrome(actor);
         this._tab.destroy();
@@ -638,6 +641,7 @@ export class Widgets {
         // Under the opened panel the strip fades but stays, so that its
         // strut keeps the windows where they are.
         this._strip.opacity = this._open ? 0 : 255;
+        this._syncStripHw();
         this._place();
     }
 
@@ -728,6 +732,41 @@ export class Widgets {
         this._syncStrip();
     }
 
+    // The computer's load for the strip: processor, memory and disk, read every
+    // three seconds, and only while the strip is on the screen and the
+    // "Computer" card is on (the card itself reads nothing while hidden).
+    _syncStripHw() {
+        const want = Boolean(this._strip?.visible) && this._settings.get_boolean('widget-hardware');
+        if (!want) {
+            if (this._stripHwTimer)
+                GLib.source_remove(this._stripHwTimer);
+            this._stripHwTimer = 0;
+            this._stripSampler = null;
+            if (this._stripHw) {
+                this._stripHw = null;
+                this._syncStrip();
+            }
+            return;
+        }
+        if (this._stripHwTimer)
+            return;
+        this._stripSampler = new HwSampler(hwEnv, ['cpu', 'mem', 'disk'].filter(id => this._settings.get_boolean(`hw-${id}`)));
+        const tick = () => {
+            const sample = this._stripSampler?.sample(GLib.get_monotonic_time() / 1000);
+            if (!sample)
+                return GLib.SOURCE_REMOVE;
+            this._stripHw = {
+                cpu: sample.cpu?.percent ?? null,
+                mem: sample.mem?.total ? 100 * sample.mem.used / sample.mem.total : null,
+                disk: sample.disk?.total ? 100 * sample.disk.used / sample.disk.total : null,
+            };
+            this._syncStrip();
+            return GLib.SOURCE_CONTINUE;
+        };
+        tick();
+        this._stripHwTimer = GLib.timeout_add_seconds(GLib.PRIORITY_LOW, 3, tick);
+    }
+
     _syncStrip() {
         if (!this._stripBox)
             return;
@@ -737,7 +776,9 @@ export class Widgets {
         const next = (this._todayEvents ?? []).find(e => !e.allDay && e.start > new Date());
         const lines = stripLines({
             time: now.format(twelve ? '%-l:%M' : '%H:%M'),
+            date: now.format('%-d %b'),
             temp: this._weatherNow?.temp ?? null,
+            hw: this._stripHw ?? null,
             nextEvent: next ? hhmm(next.start) : null,
             backupOk: this._backupOk ?? null,
         });
