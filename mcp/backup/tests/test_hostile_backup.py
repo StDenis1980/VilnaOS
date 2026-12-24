@@ -1080,7 +1080,10 @@ def test_wired_restore_asks_restic_for_the_snapshot_and_its_home_only(rig: Rig, 
     call(wired, "restore", {"target": home_folder(rig, "R")})
     (restore,) = rig.fake.named("restore")
     assert restore.args[1] == f"{snap['id']}:{rig.home}"
-    assert restore.args[restore.args.index("--target") + 1] == home_folder(rig, "R")
+    # restic writes beside the new folder, which appears only once all is there.
+    target = Path(restore.args[restore.args.index("--target") + 1])
+    assert target.parent == rig.home and target.name.startswith(".vilna-restore-")
+    assert (rig.home / "R").is_dir() and not target.exists()
 
 
 @pytest.mark.parametrize(

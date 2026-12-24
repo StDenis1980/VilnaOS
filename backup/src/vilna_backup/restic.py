@@ -210,6 +210,10 @@ class Restic:
     def snapshots(self) -> list[dict[str, Any]]:
         return _json_list(self.run(["snapshots", "--json"]), "snapshots")
 
+    def ls(self, snapshot: str) -> Iterator[dict[str, Any]]:
+        """Every entry of a snapshot, with its ``path`` and ``type``."""
+        return self.stream(["ls", "--json", snapshot])
+
     def backup(
         self, files_from: Path, exclude_file: Path, tags: Sequence[str]
     ) -> Iterator[dict[str, Any]]:
@@ -253,12 +257,15 @@ class Restic:
         excludes: Sequence[str] = (),
         dry_run: bool = False,
         overwrite: str | None = None,
+        include_file: Path | None = None,
     ) -> Iterator[dict[str, Any]]:
-        if includes and excludes:
+        if (includes or include_file) and excludes:
             raise ResticError("restic restores either some paths or all but some, not both")
         args = ["restore", snapshot, "--target", str(target), "--json"]
         for inc in includes:
             args += ["--include", inc]
+        if include_file:
+            args += ["--include-file", str(include_file)]
         for exc in excludes:
             args += ["--exclude", exc]
         if dry_run:

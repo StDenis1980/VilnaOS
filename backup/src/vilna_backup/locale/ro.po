@@ -341,6 +341,9 @@ msgstr "Nu s-a putut activa: {why}"
 msgid "Files changed while you were reading the list; nothing was replaced. Try again."
 msgstr "Fișierele s-au schimbat cât citeați lista; nu s-a înlocuit nimic. Încercați din nou."
 
+msgid "{n} files were left as they are: they changed meanwhile, or a link or a folder is in the way."
+msgstr "{n} fișiere au fost lăsate așa cum erau: s-au schimbat între timp sau o legătură ori un dosar stă în cale."
+
 msgid "Files from the latest backup come back into your home folder. First you see which files would change. Then turn backups on to keep this computer safe too."
 msgstr "Fișierele din ultima copie revin în dosarul personal. Mai întâi vedeți ce fișiere s-ar schimba. Apoi activați copiile ca să protejați și acest calculator."
 

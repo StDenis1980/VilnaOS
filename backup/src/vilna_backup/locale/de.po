@@ -341,6 +341,9 @@ msgstr "Konnte nicht eingeschaltet werden: {why}"
 msgid "Files changed while you were reading the list; nothing was replaced. Try again."
 msgstr "Dateien haben sich geändert, während Sie die Liste gelesen haben; nichts wurde ersetzt. Versuchen Sie es erneut."
 
+msgid "{n} files were left as they are: they changed meanwhile, or a link or a folder is in the way."
+msgstr "{n} Dateien blieben unverändert: Sie haben sich inzwischen geändert, oder eine Verknüpfung oder ein Ordner ist im Weg."
+
 msgid "Files from the latest backup come back into your home folder. First you see which files would change. Then turn backups on to keep this computer safe too."
 msgstr "Dateien aus der letzten Sicherung kommen zurück in Ihren persönlichen Ordner. Zuerst sehen Sie, welche Dateien sich ändern würden. Schalten Sie danach die Sicherungen ein, um auch diesen Computer zu schützen."
 

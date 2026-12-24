@@ -909,6 +909,7 @@ class StatusPage(Gtk.Box):
             _in_thread(
                 lambda: self.win.backup.restore_in_place(
                     snapshot=preview["snapshot"],
+                    shown=preview,
                     # Only the files the person saw: if more would change now, stop.
                     confirm=lambda now, _new: set(now) <= shown,
                 ),

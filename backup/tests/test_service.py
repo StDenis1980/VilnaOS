@@ -4,11 +4,12 @@
 from __future__ import annotations
 
 import json
+import shutil
 
 import pytest
 from conftest import needs_restic
 
-from vilna_backup import keys
+from vilna_backup import keys, service
 from vilna_backup.service import Backup, BackupError
 from vilna_backup.settings import parse_destination
 
@@ -271,3 +272,72 @@ def test_set_up_keeps_the_choices_from_the_dialog(backup, tmp_path, layout):
     assert s.preset == "settings" and s.include == (str(layout.home / "Videos"),)
     assert s.gloxi_history and s.limit_bytes == 10**9 and s.schedule == "weekly"
     assert not s.enabled
+
+
+def test_restore_in_place_leaves_what_changed_after_the_person_saw_the_list(ready, layout):
+    backup, _ = ready
+    backup.run()
+    zvit = layout.home / "Documents" / "zvit.txt"
+    zvit.write_text("змінено")
+    shown = backup.preview_in_place()
+    zvit.write_text("написано, поки людина читала список")
+    out = backup.restore_in_place(confirm=lambda r, n: True, shown=shown)
+    assert zvit.read_text() == "написано, поки людина читала список"
+    assert out["left"] == [str(zvit)]
+    assert out["replaced"] == 0
+
+
+def test_restore_in_place_names_what_a_link_keeps_out(ready, layout, tmp_path):
+    backup, _ = ready
+    backup.run()
+    elsewhere = tmp_path / "elsewhere"
+    shutil.move(layout.home / "Pictures", elsewhere)
+    (layout.home / "Pictures").symlink_to(elsewhere)
+    (elsewhere / "2024" / "b.jpg").unlink()
+    out = backup.restore_in_place(confirm=lambda r, n: True)
+    assert not (elsewhere / "2024" / "b.jpg").exists()
+    assert str(layout.home / "Pictures" / "2024" / "b.jpg") in out["left"]
+    assert (layout.home / "Pictures").is_symlink()
+
+
+@pytest.mark.parametrize("many", [1000, 0], ids=["by name", "everything"])
+def test_restore_in_place_brings_back_odd_names(ready, layout, monkeypatch, many):
+    # Past MAX_INCLUDES everything is restored beside; both ways place the same files.
+    monkeypatch.setattr(service, "MAX_INCLUDES", many)
+    backup, _ = ready
+    folder = layout.home / "Documents" / "$HOME [1]"
+    (folder / "empty").mkdir(parents=True)
+    names = ["a*?", "line\nbreak", "space ", "#hash"]
+    for name in names:
+        (folder / name).write_text(name)
+    (layout.home / "Documents" / "kept.txt").write_text("kept")
+    backup.run()
+    for name in names[:2]:
+        (folder / name).write_text("changed")
+    for name in names[2:]:
+        (folder / name).unlink()
+    (folder / "empty").rmdir()
+    (layout.home / "Documents" / "kept.txt").write_text("kept, then changed")
+    out = backup.restore_in_place(confirm=lambda r, n: True)
+    assert [(folder / n).read_text() for n in names] == names
+    assert (folder / "empty").is_dir()
+    assert (layout.home / "Documents" / "kept.txt").read_text() == "kept"
+    assert out["left"] == []
+    assert not list(layout.home.rglob(".vilna-restore-*"))
+    assert not (backup.state / "restore-staging").exists()
+
+
+def test_restore_in_place_names_files_that_are_folders_now(ready, layout):
+    backup, _ = ready
+    documents = layout.home / "Documents"
+    (documents / "plan").write_text("plan")
+    (documents / "blank").write_text("")
+    (documents / "drawer").mkdir()
+    backup.run()
+    for name in ("plan", "blank"):
+        (documents / name).unlink()
+        (documents / name).mkdir()
+    out = backup.restore_in_place(confirm=lambda r, n: True)
+    # The empty folder that is still a folder is not reported.
+    assert out["left"] == [str(documents / "blank"), str(documents / "plan")]
+    assert (documents / "plan").is_dir()

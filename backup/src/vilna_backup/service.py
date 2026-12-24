@@ -16,17 +16,19 @@ import contextlib
 import fcntl
 import json
 import os
+import re
 import shutil
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from vilna_backup import devices, keys, plan, schedule
+from vilna_backup import devices, keys, plan, schedule, staging
 from vilna_backup.restic import Restic, ResticError
 from vilna_backup.settings import (
     PRESETS,
@@ -45,6 +47,9 @@ from vilna_backup.settings import (
 READ_DATA_SUBSET = "5%"
 READ_DATA_EVERY = 30 * 86400
 MAX_LOG_LINES = 500
+# restic compares every file with every name asked for. Past this many names it
+# is far quicker to restore everything, if there is room for it.
+MAX_INCLUDES = 500
 TAG = "vilna"
 
 
@@ -505,6 +510,8 @@ class Backup:
         if real == real_home or not real.is_relative_to(real_home):
             # A link inside the home that leads out of it.
             raise BackupError("restore into a new folder inside the home folder")
+        if dest.is_symlink():
+            raise BackupError(f"{dest} is a link; choose a new folder")
         if dest.exists() and (not dest.is_dir() or any(dest.iterdir())):
             raise BackupError(f"{dest} is not empty; choose a new folder")
         snap = self._snapshot(snapshot)
@@ -515,8 +522,7 @@ class Backup:
             if not rel or ".." in Path(rel).parts:
                 raise BackupError("path must be inside the home folder of the backup")
             includes.append("/" + rel)
-        dest.mkdir(parents=True, exist_ok=True)
-        summary = self._restore(f"{snap['id']}:{root}", dest, includes)
+        summary = self._restore_whole(f"{snap['id']}:{root}", dest, includes)
         return {
             "snapshot": snap["id"][:8],
             "target": str(dest),
@@ -545,63 +551,232 @@ class Backup:
         ]
         return out, keyrings if keyrings.is_relative_to(home) else None
 
+    def _restore_whole(self, source: str, dest: Path, includes: list[str]) -> dict[str, Any]:
+        """Restore into ``dest``, new or empty: all of it, or nothing is left behind."""
+        made: list[Path] = []
+        work: Path | None = None
+        done = False
+        try:
+            there = dest.is_dir()
+            if not there:
+                made = staging.make_folders(dest.parent)
+            # An empty folder that is here keeps its own permissions (and may be a disk).
+            work = Path(tempfile.mkdtemp(prefix=staging.PREFIX, dir=dest if there else dest.parent))
+            summary = self._restore(source, work, includes)
+            if there:
+                if os.listdir(dest) != [work.name]:
+                    raise BackupError(f"{dest} is not empty; choose a new folder")
+                for item in list(work.iterdir()):
+                    os.rename(item, dest / item.name)
+            else:
+                mask = os.umask(0)
+                os.umask(mask)
+                work.chmod(0o777 & ~mask)
+                os.rename(work, dest)
+            done = True
+            return summary
+        except OSError as e:
+            raise BackupError(f"could not restore into {dest}: {e}") from None
+        finally:
+            if work is not None and work.exists():
+                staging.remove_tree(work)
+            if not done:
+                staging.remove_empty(made)
+
     def preview_in_place(self, *, snapshot: str = "latest") -> dict[str, Any]:
         """What a restore over the home folder would do, touching nothing.
 
         ``replaced`` lists the files that would be replaced by their older
         version from the backup; ``new`` counts the files that would come back.
-        Files made after the backup are never deleted.
+        ``blocked`` lists what cannot come back because a link or a file is
+        where its folder was, or a folder where the file was. Files made after the
+        backup are never deleted.
+        The other keys are for :meth:`restore_in_place`.
         """
         snap = self._snapshot(snapshot)
         source = f"{snap['id']}:{self._home_of(snap)}"
         home = self.layout.home
         excludes, _keyrings = self._kept_out()
         replaced: list[str] = []
+        blocked: list[str] = []
+        seen: dict[str, staging.Signature] = {}
+        others: list[str] = []
+        total = 0
         new = 0
+        listed: list[tuple[Path, str, int]] = []
+        parents: set[Path] = set()
         for msg in self.restic().restore(
             source, home, excludes=excludes, dry_run=True, overwrite="if-changed"
         ):
             if msg.get("message_type") != "verbose_status":
                 continue
             # Items are relative to the snapshot folder, which is the home folder.
-            # restic reports folders too (their times and modes); they are not files.
             item = home / msg.get("item", "").lstrip("/")
-            if item.is_dir():
+            total += msg.get("size", 0)
+            listed.append((item, str(msg.get("action")), msg.get("size", 0)))
+            parents.update(item.parents)
+        unsure: list[Path] = []  # no size and no contents: a folder, or not
+        for item, action, size in listed:
+            if item == home or action not in ("updated", "restored"):
+                others.append(str(item))
                 continue
-            if msg.get("action") == "updated":
+            if staging.blocked(home, item):
+                blocked.append(str(item))
+                others.append(str(item))
+                continue
+            # restic reports folders too (their times and modes); they are not files.
+            if item.is_dir() and not item.is_symlink():
+                if item not in parents:
+                    if size:
+                        blocked.append(str(item))  # a folder where the backup has a file
+                        others.append(str(item))
+                    else:
+                        unsure.append(item)
+                continue
+            there = os.path.lexists(item)
+            if there and item in parents:
+                others.append(str(item))  # a link or a file where the backup has a folder
+                continue
+            if action == "updated" or there:
+                # "restored" over something that is here: another kind of file, as a link.
                 replaced.append(str(item))
-            elif msg.get("action") == "restored" and not item.exists():
+            else:
                 new += 1
-        return {"snapshot": snap["id"], "time": snap.get("time"), "replaced": replaced, "new": new}
+            seen[str(item)] = staging.signature(item)
+        if unsure:
+            root = Path(self._home_of(snap))
+            folders = {
+                node.get("path")
+                for node in self.restic().ls(snap["id"])
+                if node.get("type") == "dir"
+            }
+            for item in unsure:
+                if str(root / item.relative_to(home)) not in folders:
+                    blocked.append(str(item))
+                    others.append(str(item))
+        return {
+            "snapshot": snap["id"],
+            "time": snap.get("time"),
+            "replaced": replaced,
+            "new": new,
+            "blocked": blocked,
+            "seen": seen,
+            "others": others,
+            "bytes": total,
+        }
 
     def restore_in_place(
-        self, *, snapshot: str = "latest", confirm: Callable[[list[str], int], bool]
+        self,
+        *,
+        snapshot: str = "latest",
+        confirm: Callable[[list[str], int], bool],
+        shown: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         """R3, the person in the terminal or the Backups window: bring the home folder back.
 
         Lists the files that would be replaced and asks before touching them.
-        The list is made again right before restoring, so ``confirm`` always
-        sees what will really happen.
+        The list is made again right before asking; ``shown`` is the preview the
+        person read, when the caller made one. A file that changes after the
+        person saw the list is left as it is and named in ``left``.
+
+        Everything is restored beside the home folder's files first, so a full
+        disk or a damaged backup changes none of them.
         """
         preview = self.preview_in_place(snapshot=snapshot)
         replaced = preview["replaced"]
         short = preview["snapshot"][:8]
+        seen = dict(preview["seen"])
+        for name, was in (shown or {}).get("seen", {}).items():
+            if name in seen:
+                seen[name] = was
         if not confirm(replaced, preview["new"]):
             return {"snapshot": short, "restored": False}
         snap = self._snapshot(preview["snapshot"])
         source = f"{snap['id']}:{self._home_of(snap)}"
-        excludes, keyrings = self._kept_out()
-        summary = self._restore(
-            source, self.layout.home, [], overwrite="if-changed", excludes=excludes
-        )
+        _excludes, keyrings = self._kept_out()
+        home = self.layout.home
+        placed: list[Path] = []
+        left: list[Path] = []
+        if seen:
+            with self._staging() as work:
+                self._restore_listed(source, work, preview)
+                files: dict[Path, staging.Signature] = {}
+                folders: list[Path] = []
+                for name, was in seen.items():
+                    item = Path(name)
+                    staged = work / item.relative_to(home)
+                    if was is None and staged.is_dir() and not staged.is_symlink():
+                        folders.append(item)
+                    else:
+                        files[item] = was
+                try:
+                    placed, left = staging.place(work, home, files, folders)
+                except OSError as e:
+                    raise BackupError(f"could not restore: {e}") from None
         kept = self._restore_keyrings(snap, keyrings) if keyrings else []
+        done = {str(p) for p in placed}
         return {
             "snapshot": short,
             "restored": True,
-            "replaced": len(replaced),
-            "files": summary.get("files_restored", 0),
+            "replaced": sum(1 for name in replaced if name in done),
+            "files": len(placed),
+            "left": sorted([str(p) for p in left] + preview["blocked"]),
             "keyrings": kept,
         }
+
+    @contextlib.contextmanager
+    def _staging(self) -> Iterator[Path]:
+        """An empty folder for one restore at a time, removed afterwards."""
+        self.state.mkdir(parents=True, exist_ok=True)
+        with open(self.state / "restore.lock", "w") as f:
+            try:
+                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                raise BackupError("a restore is already running") from None
+            work = self.state / "restore-staging"
+            staging.remove_tree(work)  # left by a restore that was cut off
+            work.mkdir(mode=0o700)
+            try:
+                yield work
+            finally:
+                staging.remove_tree(work)
+
+    def _restore_listed(self, source: str, work: Path, preview: dict[str, Any]) -> None:
+        """Restore into ``work`` at least every name in ``preview["seen"]``."""
+        home = self.layout.home
+        wanted = set(preview["seen"])
+        # A folder whose whole content is wanted is asked for by its name alone.
+        partly: set[str] = set()
+        for name in preview["others"]:
+            partly.update(str(p) for p in Path(name).parents)
+        names = []
+        covered: set[str] = set()
+        for name in sorted(wanted, key=lambda n: len(Path(n).parts)):
+            if any(str(p) in covered for p in Path(name).parents):
+                continue
+            item = Path(name)
+            for folder in reversed(item.relative_to(home).parents[:-1]):
+                if str(home / folder) not in partly:
+                    item = home / folder
+                    break
+            if str(item) not in covered:
+                covered.add(str(item))
+                names.append("/" + item.relative_to(home).as_posix())
+        room = shutil.disk_usage(work).free
+        if len(names) > MAX_INCLUDES and preview["bytes"] < room:
+            excludes, _keyrings = self._kept_out()
+            self._restore(source, work, [], excludes=excludes)
+            return
+        in_file = [n for n in names if not bad_path_char(n)]
+        # A name with a line break cannot go into a file of names.
+        on_line = [re.sub(r"([\\*?\[])", r"\\\1", n) for n in names if bad_path_char(n)]
+        include_file = None
+        if in_file:
+            include_file = work.parent / "restore-include.txt"
+            include_file.write_text(
+                "".join(plan.literal_pattern(n) + "\n" for n in in_file), encoding="utf-8"
+            )
+        self._restore(source, work, on_line, include_file=include_file)
 
     def _restore_keyrings(self, snap: dict[str, Any], keyrings: Path) -> list[str]:
         """Old key rings come back beside the current ones, never over them.
@@ -632,8 +807,15 @@ class Backup:
                     dest = keyrings / f"{f.stem}-restored-{stamp}{f.suffix}"
                     if dest.exists():
                         continue
-                shutil.copy2(f, dest)
-                dest.chmod(0o600)
+                # Complete or not there at all, and never over another key ring.
+                temporary = keyrings / f"{staging.PREFIX}{f.name}"
+                temporary.unlink(missing_ok=True)
+                try:
+                    shutil.copy2(f, temporary)
+                    temporary.chmod(0o600)
+                    os.link(temporary, dest)
+                finally:
+                    temporary.unlink(missing_ok=True)
                 written.append(dest.name)
             return written
         finally:
@@ -644,12 +826,16 @@ class Backup:
         source: str,
         target: Path,
         includes: list[str],
-        overwrite: str | None = None,
         excludes: Sequence[str] = (),
+        include_file: Path | None = None,
     ) -> dict[str, Any]:
         summary: dict[str, Any] = {}
         for msg in self.restic().restore(
-            source, target, includes=includes, excludes=excludes, overwrite=overwrite
+            source,
+            target,
+            includes=includes,
+            excludes=excludes,
+            include_file=include_file,
         ):
             if msg.get("message_type") == "summary":
                 summary = msg
