@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Thu Dec 24 18:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- userdel hook vilna-userdel-home: removing a person together with their
+  files now works for a home that is a btrfs subvolume.
+
+-------------------------------------------------------------------
 Wed Dec 23 13:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - sandro-selinux no longer moves the session agent into sandro_agent_t:
