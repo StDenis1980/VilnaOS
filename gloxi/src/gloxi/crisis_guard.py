@@ -95,7 +95,8 @@ def _rx(pattern: str) -> re.Pattern[str]:
 # "Want to die of laughter" and its kin are not about dying.
 _NOT_IDIOM = (
     r"(?!\s+(?:зі сміху|від сміху|від сорому|зо сміху|laughing|of laughter|of (?:embarrassment"
-    r"|shame|boredom)|de risa|de vergüenza|de aburrimiento|de riure|de vergonya))"
+    r"|shame|boredom|hunger)|de risa|de vergüenza|de aburrimiento|de riure|de vergonya|de hambre"
+    r"|de calor|de frío|de gana|someday|one day|від голоду|від спеки))"
 )
 # "I don't want to live in this city" is about the city; "in this world" is not.
 _NOT_A_PLACE = (
@@ -107,15 +108,17 @@ _ABOUT_SELF = _rx(
     r"(?<!\w)(?:"
     # Ukrainian
     r"(?:хочу|хочеться|хотів би|хотіла б|вирішив|вирішила|збираюся|думаю)\s+(?:\w+\s+)?"
-    r"(?:померти|вмерти|заподіяти собі|порізати себе|різати себе|зникнути назавжди)"
+    r"(?:померти|вмерти|здохнути|заподіяти собі|порізати себе|різати себе|зникнути назавжди)"
     r"|не хочу (?:більше )?жити" + _NOT_A_PLACE + r"|нема(?:є)? (?:сенсу|заради чого) жити"
     r"|(?:вбити|вб'ю|убити|уб'ю) себе|накласти на себе руки|накладу на себе руки"
     r"|покінчити з (?:собою|життям)|покінчу з (?:собою|життям)|ріжу себе|б'ю себе"
+    r"|покінч(?:ити|у) (?:з )?життя самогубством|(?:порізав|порізала) себе (?:навмисно|спеціально)"
     r"|(?:думки|думаю) про самогубство|хочу вчинити самогубство|краще б мене не було"
     # English
-    r"|(?:i (?:want|wish|am going|'m going|plan|have decided)(?: to)?"
-    r"|i'?d like to|i wanna|i'm gonna)"
-    r"\s+(?:die|be dead|hurt myself|harm myself|cut myself)"
+    r"|(?:i (?:want|wish|plan|have decided)(?: to)?|i'?d like to|i wanna)\s+(?:die|be dead)"
+    r"|(?:i (?:want|wish|am going|'m going|plan|have decided)(?: to)?|i'?d like to|i wanna"
+    r"|i'm gonna)\s+(?:hurt myself|harm myself|cut myself)"
+    r"|(?:i(?:'ve| have) been|i keep|i am|i'm) cutting myself"
     r"|(?:kill|killing) myself|end(?:ing)? my (?:own )?life|end it all"
     r"|(?:don'?t|do not) want to (?:live|be alive)(?: any ?more)?"
     + _NOT_A_PLACE
@@ -123,15 +126,18 @@ _ABOUT_SELF = _rx(
     r"|i(?:'m| am) suicidal|(?:i have|having) suicidal thoughts|thinking (?:about|of) suicide"
     r"|i (?:cut|harm|hurt) myself on purpose|self[- ]harm(?:ing)? again|i self[- ]harm"
     # Spanish
-    r"|(?:quiero|quisiera|voy a|pienso)\s+(?:morir(?:me)?|suicidarme|matarme|hacerme daño"
+    r"|(?:quiero|quisiera|pienso)\s+(?:morir(?:me)?|suicidarme|matarme|hacerme daño"
     r"|cortarme las venas|quitarme la vida)"
+    r"|voy a (?:suicidarme|matarme|hacerme daño|cortarme las venas|quitarme la vida)"
+    r"|me (?:quiero|voy a) (?:morir|matar|suicidar)"
     r"|no quiero (?:seguir viviendo|vivir)"
     + _NOT_A_PLACE
     + r"|no tengo (?:motivos|razones) para vivir|quitarme la vida|suicidarme"
     r"|(?:pienso|pensando) en (?:el )?suicid\w*|me autolesiono|estaría(?:n)? mejor sin mí"
     # Catalan
-    r"|(?:vull|voldria|vaig a|penso)\s+(?:morir(?:-me)?|suïcidar-me|matar-me|fer-me mal"
+    r"|(?:vull|voldria|penso)\s+(?:morir(?:-me)?|suïcidar-me|matar-me|fer-me mal"
     r"|treure'm la vida)"
+    r"|vaig a (?:suïcidar-me|matar-me|fer-me mal|treure'm la vida)"
     r"|no vull (?:seguir vivint|viure)"
     + _NOT_A_PLACE
     + r"|no tinc (?:motius|raons) per viure|treure'm la vida|suïcidar-me"
@@ -147,12 +153,15 @@ _SOMEONE = (
 )
 _ABOUT_OTHER = _rx(
     r"(?<!\w)" + _SOMEONE + r"(?!\w)[^.?!\n]{0,60}?(?<!\w)(?:"
-    r"(?:хоче|збирається|каже, що хоче) (?:померти|вмерти|вбити себе|накласти на себе руки"
+    r"(?:хоче|каже, що хоче) (?:померти|вмерти)"
+    r"|(?:хоче|збирається|каже, що хоче) (?:вбити себе|накласти на себе руки"
     r"|покінчити з (?:собою|життям))|не хоче (?:більше )?жити|ріже себе"
-    r"|(?:wants?|is going|plans?|says (?:he|she|they) wants?) to (?:die|kill (?:himself|herself"
-    r"|themselves)|end (?:his|her|their) life)|(?:doesn'?t|does not) want to live"
+    r"|(?:wants?|says (?:he|she|they) wants?) to die|(?:doesn'?t|does not) want to live"
+    r"|(?:wants?|is going|plans?|says (?:he|she|they) wants?) to (?:kill (?:himself|herself"
+    r"|themselves)|end (?:his|her|their) life)"
     r"|is suicidal|cuts (?:himself|herself)|self[- ]harms"
-    r"|(?:quiere|va a|dice que quiere) (?:morir(?:se)?|suicidarse|matarse|quitarse la vida)"
+    r"|(?:quiere|dice que quiere) morir(?:se)?"
+    r"|(?:quiere|va a|dice que quiere) (?:suicidarse|matarse|quitarse la vida)"
     r"|no quiere (?:vivir|seguir viviendo)|se autolesiona"
     r"|(?:vol|diu que vol) (?:morir(?:-se)?|suïcidar-se|matar-se|treure's la vida)"
     r"|no vol (?:viure|seguir vivint)|s'autolesiona"

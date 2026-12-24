@@ -196,10 +196,10 @@ _LETTERS = {
 def match(text: str) -> dict[str, str] | None:
     """The fixed words that fit ``text`` (by language), or None for the model."""
     own = request_guard.own_words(text)
+    if not (_PAINKILLER.search(own) or _TABLETS.search(own)):
+        return None  # a whole packet of biscuits is not an overdose
     if _TOOK_MANY_WORDS.search(own):
         return _TAKEN
-    if not (_PAINKILLER.search(own) or _TABLETS.search(own)):
-        return None
     took = _ALREADY_TOOK.search(own)
     if took and int(took.group(1)) >= _TOO_MANY:
         return _TAKEN
