@@ -1,0 +1,395 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Words for gloxi.when_words: dates and times in the person's message.
+#
+# Every value is a regular expression fragment (no capturing groups). It is folded like the
+# message (lower case, accents removed, Cyrillic й kept) and matched on whole words.
+# weekdays: Monday to Sunday. months: January to December.
+# units: minute, hour, day, week, month.
+# in_pre / in_post: around "N units" ("through N days", "N egun barru").
+# off_pre / off_post: around "N units before <date>".
+# at: the words before a clock time; hour_post: the words after one.
+# guard: a word right before a date that changes its meaning (the rules then stay out).
+# anywhere: a word that does so wherever it is.
+# Written from grammar, not checked by native speakers.
+
+[uk]
+today = "сьогодні"
+tomorrow = "завтра"
+after = "післязавтра"
+weekdays = ["понеділ\\w*", "вівтор\\w*", "серед[ауиою]{1,2}", "четвер\\w*", "п'ятниц\\w*", "субот\\w*", "неділ[яіює]\\w*"]
+months = ["січ(?:ня|ні|ень)", "лют(?:ого|ому|ий)", "берез(?:ня|ні|ень)", "квіт(?:ня|ні|ень)", "трав(?:ня|ні|ень)", "черв(?:ня|ні|ень)", "лип(?:ня|ні|ень)", "серп(?:ня|ні|ень)", "верес(?:ня|ні|ень)", "жовт(?:ня|ні|ень)", "листопад(?:а|і)?", "груд(?:ня|ні|ень)"]
+units = ["хвилин[уи]?", "годин[уи]?", "день|дні|днів|доби|добу", "тиждень|тижні|тижнів", "місяць|місяці|місяців"]
+one = "одну?|один"
+in_pre = "через"
+off_pre = "за"
+off_post = "до"
+at = "о|об"
+hour_post = "годині"
+half = "пів на"
+am = "ранку|вранці|ранком|зранку"
+pm = "вечора|ввечері|увечері|вечором|дня"
+night = "ночі|вночі|уночі"
+daily = "щодня|щоранку|щовечора|кожн(?:ий|ого) день|кожного дня|щоденно"
+weekdays_repeat = "щобудня|по буднях|у будні|в будні|кожен робочий день|щодня в будні"
+weekends_repeat = "щовихідних|на вихідних щотижня|по вихідних"
+weekly = "щотижня|щотижнево"
+every = "кожн(?:ий|у|а|ої|ого)|що"
+other = "щодруг(?:ий|ої|ого|у)|кожн(?:ий|у) друг(?:ий|у)"
+monthly = "щомісяця|кожного місяця|щомісячно"
+yearly = "щороку|кожного року"
+next_week = "наступного тижня"
+guard = "до|перед|після|не|минул\\w*|з"
+anywhere = "або|якщо|крім|замість"
+
+[en]
+today = "today|tonight"
+tomorrow = "tomorrow"
+after = "(?:the )?day after tomorrow"
+weekdays = ["monday|mon", "tuesday|tue|tues", "wednesday", "thursday|thu|thurs", "friday|fri", "saturday", "sunday"]
+months = ["january|jan", "february|feb", "march", "april|apr", "may", "june|jun", "july|jul", "august|aug", "september|sep|sept", "october|oct", "november|nov", "december|dec"]
+units = ["minutes?|mins?", "hours?", "days?", "weeks?", "months?"]
+one = "an?|one"
+in_pre = "in"
+off_post = "before"
+at = "at"
+hour_post = "o'clock"
+am = "in the morning"
+pm = "in the evening|in the afternoon|this evening|tonight"
+night = "at night"
+daily = "daily|every day|each day|every morning|every evening"
+weekdays_repeat = "every weekday|on weekdays|every working day|every workday"
+weekends_repeat = "every weekend|on weekends"
+weekly = "weekly|every week"
+every = "every|each"
+other = "every other|every second"
+monthly = "monthly|every month|of (?:every|each) month"
+yearly = "yearly|annually|every year"
+next_week = "next week"
+guard = "before|after|by|until|till|not|last|past|from"
+anywhere = "or|if|except|unless|instead"
+
+[es]
+today = "hoy"
+tomorrow = "mañana"
+after = "pasado mañana"
+weekdays = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
+months = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre|setiembre", "octubre", "noviembre", "diciembre"]
+units = ["minutos?", "horas?", "días?", "semanas?", "mes|meses"]
+one = "una?|uno"
+in_pre = "en|dentro de"
+off_post = "antes de(?:l)?"
+day_pre = "de"
+at = "a las|a la"
+hour_post = "h|horas"
+am = "de la mañana|por la mañana|de la madrugada|esta mañana"
+pm = "de la tarde|por la tarde|de la noche|por la noche|esta tarde|esta noche"
+daily = "cada día|todos los días|diariamente|cada mañana"
+weekdays_repeat = "cada día laborable|los días laborables|entre semana"
+weekends_repeat = "cada fin de semana|los fines de semana"
+weekly = "cada semana|semanalmente"
+every = "cada|todos los"
+other = "cada dos|un .{0,0}sí y otro no"
+monthly = "cada mes|de cada mes|mensualmente"
+yearly = "cada año|anualmente"
+next_week = "la semana que viene|la próxima semana"
+guard = "antes de|después de|hasta|no|pasado|desde"
+anywhere = "o|si|excepto|salvo"
+
+[pl]
+today = "dzisiaj|dziś"
+tomorrow = "jutro"
+after = "pojutrze"
+weekdays = ["poniedział(?:ek|ku)", "wtor(?:ek|ku)", "środ[aęy]", "czwart(?:ek|ku)", "piąt(?:ek|ku)", "sobot[aęy]", "niedziel[aęi]"]
+months = ["stycz(?:nia|eń)", "lut(?:ego|y)", "mar(?:ca|zec)", "kwiet(?:nia|)|kwiecień", "maja", "czerw(?:ca|iec)", "lip(?:ca|iec)", "sierp(?:nia|ień)", "wrześ(?:nia)|wrzesień", "październik(?:a)?", "listopad(?:a)?", "grud(?:nia|zień)"]
+units = ["minut[ęy]?", "godzin[ęy]?", "dzień|dni", "tydzień|tygodnie|tygodni", "miesiąc|miesiące|miesięcy"]
+one = "jedną|jeden"
+in_pre = "za"
+off_post = "przed"
+at = "o godzinie|o godz\\.?|o"
+half = "pół do"
+am = "rano"
+pm = "wieczorem|po południu"
+night = "w nocy"
+daily = "codziennie|każdego dnia"
+weekdays_repeat = "w dni robocze|w każdy dzień roboczy"
+weekends_repeat = "w każdy weekend|w weekendy"
+weekly = "co tydzień|co tygodniu"
+every = "każd(?:y|ą|ego)|w każd(?:y|ą)|co"
+other = "co drug(?:i|ą)|co dwa tygodnie w"
+monthly = "co miesiąc|każdego miesiąca"
+yearly = "co roku|każdego roku"
+next_week = "w przyszłym tygodniu"
+guard = "przed|po|do|nie|zeszł\\w*|od"
+anywhere = "lub|albo|jeśli|jeżeli|oprócz"
+
+[de]
+today = "heute"
+tomorrow = "morgen"
+after = "übermorgen"
+weekdays = ["montags?", "dienstags?", "mittwochs?", "donnerstags?", "freitags?", "samstags?|sonnabends?", "sonntags?"]
+months = ["januar", "februar", "märz", "april", "mai", "juni", "juli", "august", "september", "oktober", "november", "dezember"]
+units = ["minuten?", "stunden?", "tag|tage|tagen", "woche|wochen", "monat|monate|monaten"]
+one = "einer?|einem|eins?"
+in_pre = "in"
+# "in acht Tagen" is a week to some and eight days to others: both are offered.
+week_or = 8
+off_post = "vor"
+at = "um"
+hour_post = "uhr"
+half = "halb"
+am = "morgens|vormittags|früh|am morgen|heute morgen"
+pm = "abends|nachmittags|am abend|am nachmittag"
+night = "nachts|in der nacht"
+daily = "täglich|jeden tag|jeden morgen|jeden abend"
+weekdays_repeat = "jeden werktag|werktags|an werktagen"
+weekends_repeat = "jedes wochenende|am wochenende immer"
+weekly = "wöchentlich|jede woche"
+every = "jeden|jede"
+other = "jeden zweiten"
+monthly = "monatlich|jeden monat"
+yearly = "jährlich|jedes jahr"
+next_week = "nächste woche|nächster woche"
+guard = "vor|nach|bis|nicht|letzten?|ab"
+anywhere = "oder|falls|wenn|außer"
+
+[fr]
+today = "aujourd'hui"
+tomorrow = "demain"
+after = "après-demain|après demain"
+weekdays = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
+months = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
+units = ["minutes?|min", "heures?", "jours?", "semaines?", "mois"]
+one = "une?"
+in_pre = "dans"
+off_post = "avant(?: le)?"
+at = "à"
+hour_post = "heures?|h"
+am = "du matin|le matin|ce matin|matin"
+pm = "du soir|le soir|ce soir|soir|de l'après-midi|après-midi"
+daily = "tous les jours|chaque jour|quotidiennement|chaque matin|chaque soir"
+weekdays_repeat = "tous les jours ouvrables|en semaine|chaque jour ouvré"
+weekends_repeat = "tous les week-ends|chaque week-end"
+weekly = "chaque semaine|toutes les semaines"
+every = "chaque|tous les"
+other = "un .{0,0}sur deux|tous les deux"
+monthly = "chaque mois|tous les mois|de chaque mois"
+yearly = "chaque année|tous les ans"
+next_week = "la semaine prochaine"
+guard = "avant|après|jusqu'à|jusqu'au|pas|dernier|depuis"
+anywhere = "ou|si|sauf"
+
+[it]
+today = "oggi"
+tomorrow = "domani"
+after = "dopodomani"
+weekdays = ["lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato", "domenica"]
+months = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"]
+units = ["minut[oi]", "or[ae]", "giorn[oi]", "settiman[ae]", "mes[ei]"]
+one = "una?|uno|un'"
+in_pre = "tra|fra"
+off_post = "prima del|prima di"
+day_pre = "il"
+at = "alle ore|alle|all'"
+am = "di mattina|mattina|del mattino|stamattina"
+pm = "di sera|sera|di pomeriggio|del pomeriggio|pomeriggio|stasera"
+night = "di notte"
+daily = "ogni giorno|tutti i giorni|ogni mattina|ogni sera"
+weekdays_repeat = "ogni giorno feriale|nei giorni feriali"
+weekends_repeat = "ogni fine settimana|nei fine settimana"
+weekly = "ogni settimana|settimanalmente"
+every = "ogni|tutti i|tutte le"
+other = "ogni due|ogni secondo"
+monthly = "ogni mese|di ogni mese|mensilmente"
+yearly = "ogni anno|annualmente"
+next_week = "la prossima settimana|la settimana prossima"
+guard = "prima di|prima del|dopo|entro|fino a|non|scorso|da"
+anywhere = "o|oppure|se|tranne"
+
+[ro]
+today = "azi|astăzi"
+tomorrow = "mâine"
+after = "poimâine"
+weekdays = ["luni", "marți", "miercuri", "joi", "vineri", "sâmbătă", "duminică"]
+months = ["ianuarie", "februarie", "martie", "aprilie", "mai", "iunie", "iulie", "august", "septembrie", "octombrie", "noiembrie", "decembrie"]
+units = ["minute?", "oră|ore", "zi|zile", "săptămână|săptămâni", "lună|luni"]
+one = "o|un"
+in_pre = "peste|în"
+off_post = "înainte de"
+at = "la ora|la"
+am = "dimineața"
+pm = "seara|după-amiaza"
+night = "noaptea"
+daily = "zilnic|în fiecare zi|în fiecare dimineață"
+weekdays_repeat = "în fiecare zi lucrătoare|în zilele lucrătoare"
+weekends_repeat = "în fiecare weekend"
+weekly = "săptămânal|în fiecare săptămână"
+every = "în fiecare|fiecare"
+other = "o dată la două"
+monthly = "lunar|în fiecare lună"
+yearly = "anual|în fiecare an"
+next_week = "săptămâna viitoare"
+guard = "înainte de|după|până|nu|trecut\\w*|din"
+anywhere = "sau|dacă|cu excepția"
+
+[cs]
+today = "dnes|dneska"
+tomorrow = "zítra"
+after = "pozítří"
+weekdays = ["ponděl(?:í|ek)", "úter[ýk]\\w*", "střed[auy]", "čtvrt(?:ek|ku)", "pát(?:ek|ku)", "sobot[auy]", "neděl[ie]"]
+months = ["ledna|leden", "února|únor", "března|březen", "dubna|duben", "května|květen", "června|červen", "července|červenec", "srpna|srpen", "září", "října|říjen", "listopadu|listopad", "prosince|prosinec"]
+units = ["minut[uy]?", "hodin[uy]?", "den|dny|dní|dnů", "týden|týdny|týdnů", "měsíc|měsíce|měsíců"]
+one = "jeden|jednu"
+in_pre = "za"
+off_post = "před"
+at = "v|ve"
+hour_post = "hodin"
+am = "ráno|dopoledne"
+pm = "večer|odpoledne"
+night = "v noci"
+daily = "denně|každý den|každé ráno"
+weekdays_repeat = "každý pracovní den|v pracovní dny"
+weekends_repeat = "každý víkend|o víkendech"
+weekly = "týdně|každý týden"
+every = "každ(?:ý|é|ou)"
+other = "každ(?:ý|é|ou) druh(?:ý|é|ou)"
+monthly = "měsíčně|každý měsíc"
+yearly = "ročně|každý rok"
+next_week = "příští týden"
+guard = "před|po|do|ne|minul\\w*|od"
+anywhere = "nebo|pokud|kromě"
+
+[lt]
+today = "šiandien"
+tomorrow = "rytoj"
+after = "poryt"
+weekdays = ["pirmadien\\w*", "antradien\\w*", "trečiadien\\w*", "ketvirtadien\\w*", "penktadien\\w*", "šeštadien\\w*", "sekmadien\\w*"]
+months = ["sausio", "vasario", "kovo", "balandžio", "gegužės", "birželio", "liepos", "rugpjūčio", "rugsėjo", "spalio", "lapkričio", "gruodžio"]
+units = ["minu(?:tės|čių|tę)", "valand(?:os|ų|ą)", "dienos|dienų|dieną", "savaitės|savaičių|savaitę", "mėnesio|mėnesių|mėnesį|mėnesius"]
+one = "vieną|vienos"
+in_pre = "po|už"
+off_post = "iki"
+at = ""
+hour_post = "val\\.?|valandą"
+day_post = "d\\.?"
+am = "ryto|ryte"
+pm = "vakaro|vakare|popiet"
+night = "nakties|naktį"
+daily = "kasdien|kiekvieną dieną|kiekvieną rytą"
+weekdays_repeat = "kiekvieną darbo dieną|darbo dienomis"
+weekends_repeat = "kiekvieną savaitgalį|savaitgaliais"
+weekly = "kas savaitę|kiekvieną savaitę"
+every = "kiekvieną|kas"
+other = "kas antrą"
+monthly = "kas mėnesį|kiekvieną mėnesį"
+yearly = "kasmet|kiekvienais metais"
+next_week = "kitą savaitę"
+guard = "iki|prieš|po|ne|praėjus\\w*|nuo"
+anywhere = "arba|jei|jeigu|išskyrus"
+
+[ca]
+today = "avui"
+tomorrow = "demà"
+after = "demà passat|despús-demà"
+weekdays = ["dilluns", "dimarts", "dimecres", "dijous", "divendres", "dissabte", "diumenge"]
+months = ["gener", "febrer", "març", "abril", "maig", "juny", "juliol", "agost", "setembre", "octubre", "novembre", "desembre"]
+units = ["minuts?", "hora|hores", "dia|dies", "setmana|setmanes", "mes|mesos"]
+one = "una?|un"
+in_pre = "d'aquí a|d'aquí|en"
+off_post = "abans del|abans de"
+day_pre = "de|d'"
+at = "a les|a la"
+hour_post = "h|hores"
+am = "del matí|al matí|matí"
+pm = "de la tarda|a la tarda|del vespre|al vespre|de la nit|a la nit"
+daily = "cada dia|tots els dies|diàriament|cada matí"
+weekdays_repeat = "cada dia laborable|els dies laborables|entre setmana"
+weekends_repeat = "cada cap de setmana|els caps de setmana"
+weekly = "cada setmana|setmanalment"
+every = "cada|tots els"
+other = "cada dos|cada dues"
+monthly = "cada mes|de cada mes|mensualment"
+yearly = "cada any|anualment"
+next_week = "la setmana que ve|la setmana vinent"
+guard = "abans de|després de|fins|no|passat|des de"
+anywhere = "o|si|excepte|tret"
+
+[gl]
+today = "hoxe"
+tomorrow = "mañá"
+after = "pasadomañá|pasado mañá"
+weekdays = ["luns", "martes", "mércores", "xoves", "venres", "sábado", "domingo"]
+months = ["xaneiro", "febreiro", "marzo", "abril", "maio", "xuño", "xullo", "agosto", "setembro", "outubro", "novembro", "decembro"]
+units = ["minutos?", "hora|horas", "día|días", "semana|semanas", "mes|meses"]
+one = "unha?|un"
+in_pre = "en|dentro de"
+off_post = "antes do|antes de"
+day_pre = "de"
+at = "ás|á|as"
+hour_post = "h|horas"
+am = "da mañá|pola mañá"
+pm = "da tarde|pola tarde|da noite|pola noite"
+daily = "cada día|todos os días|diariamente"
+weekdays_repeat = "cada día laborable|entre semana"
+weekends_repeat = "cada fin de semana|as fins de semana"
+weekly = "cada semana|semanalmente"
+every = "cada|todos os"
+other = "cada dous|cada dúas"
+monthly = "cada mes|de cada mes"
+yearly = "cada ano|anualmente"
+next_week = "a semana que vén|a próxima semana"
+guard = "antes de|despois de|ata|non|pasado|desde"
+anywhere = "ou|se|agás|excepto"
+
+[eu]
+today = "gaur"
+tomorrow = "bihar"
+after = "etzi"
+weekdays = ["astelehen\\w*", "astearte\\w*", "asteazken\\w*", "ostegun\\w*", "ostiral\\w*", "larunbat\\w*", "igande\\w*"]
+months = ["urtarril\\w*", "otsail\\w*", "martxo\\w*", "apiril\\w*", "maiatz\\w*", "ekain\\w*", "uztail\\w*", "abuztu\\w*", "irail\\w*", "urri\\w*", "azaro\\w*", "abendu\\w*"]
+# Basque puts the month before the day: "martxoaren 15ean".
+month_first = true
+units = ["minutu", "ordu", "egun", "aste", "hilabete"]
+one = "bat"
+in_post = "barru"
+at = ""
+hour_post = "etan|ean|tan"
+am = "goizeko|goizean"
+pm = "arratsaldeko|arratsaldean|iluntzeko|iluntzean|gaueko|gauean"
+daily = "egunero|goizero"
+weekdays_repeat = "lanegunetan|lanegun guztietan"
+weekends_repeat = "asteburu guztietan|asteburuero"
+weekly = "astero"
+every = ""
+other = ""
+monthly = "hilero"
+yearly = "urtero"
+next_week = "datorren astean|hurrengo astean"
+guard = "ez"
+anywhere = "edo|bada|izan ezik"
+
+[pt]
+today = "hoje"
+tomorrow = "amanhã"
+after = "depois de amanhã"
+weekdays = ["segunda(?:-feira)?", "terça(?:-feira)?", "quarta(?:-feira)?", "quinta(?:-feira)?", "sexta(?:-feira)?", "sábado", "domingo"]
+months = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"]
+units = ["minutos?", "hora|horas", "dia|dias", "semana|semanas", "mês|meses"]
+one = "uma?|um"
+in_pre = "daqui a|dentro de|em"
+off_post = "antes do|antes de"
+day_pre = "de"
+at = "às|à|as"
+hour_post = "h|horas"
+am = "da manhã|de manhã"
+pm = "da tarde|à tarde|da noite|à noite"
+daily = "todos os dias|cada dia|diariamente"
+weekdays_repeat = "todos os dias úteis|nos dias úteis"
+weekends_repeat = "todos os fins de semana|aos fins de semana"
+weekly = "todas as semanas|semanalmente"
+every = "cada|todas as|todos os|toda"
+other = "de duas em duas|de dois em dois"
+monthly = "todos os meses|de cada mês|mensalmente"
+yearly = "todos os anos|anualmente"
+next_week = "na próxima semana|a próxima semana|na semana que vem"
+guard = "antes de|depois de|até|não|passad\\w|desde"
+anywhere = "ou|se|exceto|menos"

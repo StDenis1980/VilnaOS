@@ -46,6 +46,7 @@ from gloxi import (
     secretary_settings,
     secretary_toggles,
     weather_card,
+    when_words,
 )
 from gloxi import sources as source_list
 from gloxi.llm import Message, ModelError, ModelUnavailable
@@ -1359,6 +1360,15 @@ class Secretary:
     # -- 2. add an event ---------------------------------------------------------
 
     def _event_add(self, text: str, say: dict[str, str]) -> Iterator[str]:
+        # When the event is, read by rules; the model says what it is.
+        now = datetime.combine(self.today, self.now().time())
+        ruled = when_words.read(text, now, self.lang)
+        if ruled and ruled.ask:
+            yield when_words.question(ruled, self.lang)
+            return
+        if ruled and ruled.rrule:
+            yield when_words.no_repeat(self.lang)
+            return
         facts = None
         mails = self.state.recent_mails()
         if (
@@ -1377,6 +1387,8 @@ class Secretary:
                 ],
                 EVENT_SCHEMA,
             )
+            if answer and ruled:
+                answer = _ruled_event(answer, ruled, now)
             facts = mail_flow._checked(answer, fallback_title="") if answer else None
         if facts is None or not facts.start or not facts.title:
             yield say["need_event"]
@@ -1392,7 +1404,8 @@ class Secretary:
                 if isinstance(result.get("calendar"), str):
                     made["calendar"] = result["calendar"]
                 self.state.remember_events([made])
-            yield say["event_added"].format(title=facts.title, when=_when(facts.start))
+            when = self._shown(facts.start)
+            yield say["event_added"].format(title=facts.title, when=when)
         else:
             yield self._not_done(say, outcome, "event_failed")
 
@@ -1416,6 +1429,16 @@ class Secretary:
         )
         flow.why = mail_flow.WHY[self.lang]
         return flow
+
+    def _shown(self, start: str) -> str:
+        """ "18.12.2026 (Friday), 10:00": the person checks the day by its name."""
+        shown = _when(start)
+        day, comma, clock = shown.partition(",")
+        try:
+            name = when_words.weekday_name(date.fromisoformat(start[:10]), self.lang)
+        except ValueError:
+            return shown
+        return f"{day} ({name}){comma}{clock}"
 
     # -- 3. move or cancel an event ----------------------------------------------
 
@@ -1488,6 +1511,13 @@ class Secretary:
 
     def _reminder(self, text: str, say: dict[str, str]) -> Iterator[str]:
         now = self.now()
+        ruled = when_words.read(text, datetime.combine(self.today, now.time()), self.lang)
+        if ruled and ruled.ask:
+            yield when_words.question(ruled, self.lang)
+            return
+        if ruled and ruled.rrule and not ruled.repeat:
+            yield when_words.no_repeat(self.lang)
+            return
         answer = self._json(
             [
                 {
@@ -1500,13 +1530,16 @@ class Secretary:
             REMINDER_SCHEMA,
         )
         what = plain_line(str(answer.get("text") or ""))[:MAX_REMINDER] if answer else ""
+        repeat = answer.get("repeat") if answer else ""
+        if answer and ruled:
+            answer = _ruled_reminder(answer, ruled, now)
+            repeat = ruled.repeat or repeat
         when = _reminder_time(answer or {}, now)
         if not what or when is None:
             yield say["need_reminder"]
             return
         arguments: dict[str, Any] = {"text": what}
         arguments.update({"in_minutes": when} if isinstance(when, int) else {"at": when})
-        repeat = answer.get("repeat") if answer else ""
         if repeat in ("daily", "weekdays", "weekends"):
             arguments["repeat"] = repeat
         outcome = self._call(REMINDERS_TOOL, "set", arguments)
@@ -1515,7 +1548,7 @@ class Secretary:
             return
         result = outcome.result if isinstance(outcome.result, dict) else {}
         due = str(result.get("due") or "")
-        shown = _when(due) if due else (_when(when) if isinstance(when, str) else "")
+        shown = self._shown(due) if due else (self._shown(when) if isinstance(when, str) else "")
         yield say["reminder_set"].format(when=shown, text=what).replace("  ", " ")
 
     # -- 5. an answer to an email (a draft, nothing is sent) -----------------------
@@ -2328,6 +2361,49 @@ def _new_start(answer: dict[str, Any], old_start: str) -> str:
         return datetime.fromisoformat(f"{day}T{clock}").strftime("%Y-%m-%dT%H:%M")
     except ValueError:
         return ""
+
+
+def _ruled_reminder(
+    answer: dict[str, Any], ruled: when_words.When, now: datetime
+) -> dict[str, Any]:
+    """The model's answer with what the rules read put over its own day and time."""
+    if ruled.minutes is not None:
+        return {**answer, "in_minutes": ruled.minutes}
+    if ruled.day is None and ruled.clock is None:
+        return answer
+    minutes = answer.get("in_minutes")
+    counted = isinstance(minutes, int) and not isinstance(minutes, bool) and minutes > 0
+    out = {**answer, "in_minutes": 0}
+    if ruled.clock is not None:
+        out["time"] = f"{ruled.clock:%H:%M}"
+    elif counted and not answer.get("time"):
+        out["time"] = f"{now:%H:%M}"  # "in three days" keeps the time of day
+    if ruled.day is not None:
+        out.update(date=ruled.day.isoformat(), weekday="", day_of_month=0)
+    return out
+
+
+def _ruled_event(answer: dict[str, Any], ruled: when_words.When, now: datetime) -> dict[str, Any]:
+    """The same for an event; an end the model gave moves with the start."""
+    day, clock = ruled.day, ruled.clock
+    if ruled.minutes is not None:
+        begins = now + timedelta(minutes=ruled.minutes)
+        day, clock = begins.date(), begins.time()
+    out = dict(answer)
+    if day is not None:
+        out.update(date=day.isoformat(), weekday="", day_of_month=0)
+    if clock is None:
+        return out
+    out["start_time"] = f"{clock:%H:%M}"
+    try:
+        old = datetime.strptime(str(answer.get("start_time")), "%H:%M")
+        end = datetime.strptime(str(answer.get("end_time")), "%H:%M")
+    except ValueError:
+        out["end_time"] = ""
+        return out
+    moved = datetime.combine(old.date(), clock) + (end - old)
+    out["end_time"] = f"{moved:%H:%M}" if end > old and moved.date() == old.date() else ""
+    return out
 
 
 def _reminder_time(answer: dict[str, Any], now: datetime) -> int | str | None:
