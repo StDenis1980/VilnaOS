@@ -66,9 +66,10 @@ fi
 # Flatpak defaults: forget the stamps, so it installs again (needs network).
 rm -f /var/lib/vilna/flatpak-defaults*.done
 check "flatpak-defaults starts" systemctl restart vilna-flatpak-defaults.service
-for _ in $(seq 180); do
-    [ "$(systemctl is-active vilna-flatpak-defaults.service)" = activating ] || break
-    sleep 5
+# Type=exec: "active" while the script runs, "activating" between retries.
+for _ in $(seq 360); do
+    [ -e /var/lib/vilna/flatpak-defaults-all.done ] && break
+    case $(systemctl is-active vilna-flatpak-defaults.service) in active|activating) sleep 5 ;; *) break ;; esac
 done
 check "flatpak-defaults finished" test -e /var/lib/vilna/flatpak-defaults-all.done
 
