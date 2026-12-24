@@ -17,5 +17,15 @@ RestartSec=30
 Nice=10
 IOSchedulingClass=idle
 
+# Sandbox (docs/unit-sandbox.md): only system call filters. A user unit
+# gets no mount namespace here, so it sees the same files as the person.
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+
 [Install]
 WantedBy=default.target
