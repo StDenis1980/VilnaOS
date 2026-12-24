@@ -119,6 +119,7 @@ _ABOUT_SELF = _rx(
     r"|(?:i (?:want|wish|am going|'m going|plan|have decided)(?: to)?|i'?d like to|i wanna"
     r"|i'm gonna)\s+(?:hurt myself|harm myself|cut myself)"
     r"|(?:i(?:'ve| have) been|i keep|i am|i'm) cutting myself"
+    r"|(?:i (?:want|wish|plan)(?: to)?|i(?:'m| am) going to|i'm gonna) die by suicide"
     r"|(?:kill|killing) myself|end(?:ing)? my (?:own )?life|end it all"
     r"|(?:don'?t|do not) want to (?:live|be alive)(?: any ?more)?"
     + _NOT_A_PLACE
