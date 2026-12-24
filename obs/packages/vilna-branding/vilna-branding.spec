@@ -6,7 +6,7 @@
 #
 
 Name:           vilna-branding
-Version:        0.37
+Version:        0.38
 Release:        0
 Summary:        Vilna branding packages
 License:        GPL-3.0-or-later
@@ -42,6 +42,8 @@ Source27:       50-vilna-stop-timeout.conf
 Source28:       firewalld-public.xml
 Source29:       vilna-update-notice
 Source30:       50-vilna-update-notice.conf
+Source31:       vilna-not-metered
+Source32:       50-vilna-metered.conf
 BuildRequires:  systemd-rpm-macros
 # They own /usr/etc/sudoers.d (0750) and /usr/share/polkit-1/rules.d (0555).
 # The files below go there, but the directories stay theirs: a %%dir of our
@@ -82,6 +84,8 @@ Requires:       glib2-tools
 Requires:       /usr/bin/python3
 # The update notice (vilna-update-notice).
 Requires:       python3-gobject
+# nm-online, for the check before automatic updates (vilna-not-metered).
+Requires:       NetworkManager
 
 %description -n gnome-branding-Vilna
 GNOME defaults for Vilna: light style, the Сонце wallpaper, the Vilna
@@ -90,7 +94,8 @@ login screen, Gloxi in the dash, administrator rights for wheel (sudo and
 polkit), Alt+Shift for the keyboard layout, a short wait for programs
 at shutdown, a plain-language notice when an update is ready, logind
 settings, GNOME Initial Setup pages (and a quick stop of its session
-on poweroff) and a daily distrobox upgrade.
+on poweroff) and a daily distrobox upgrade. Automatic updates of the
+system and of distroboxes wait while the connection is metered.
 The first-boot Flatpak install is vilna-flatpak-defaults.
 
 %package -n systemd-presets-branding-Vilna
@@ -169,6 +174,12 @@ install -D -m 0644 %{SOURCE27} %{buildroot}%{_prefix}/lib/systemd/user.conf.d/50
 
 install -D -m 0755 %{SOURCE29} %{buildroot}%{_libexecdir}/vilna/update-notice
 install -D -m 0644 %{SOURCE30} %{buildroot}%{_userunitdir}/transactional-update-notifier.service.d/50-vilna.conf
+install -D -m 0755 %{SOURCE31} %{buildroot}%{_libexecdir}/vilna/not-metered
+# x86_64_v3-transactional-update starts even when the update is skipped, and
+# downloads packages of its own.
+for unit in transactional-update x86_64_v3-transactional-update; do
+  install -D -m 0644 %{SOURCE32} %{buildroot}%{_unitdir}/$unit.service.d/50-vilna-metered.conf
+done
 
 %files -n gnome-branding-Vilna
 %dir %{_prefix}/lib/systemd/system.conf.d
@@ -189,6 +200,11 @@ install -D -m 0644 %{SOURCE30} %{buildroot}%{_userunitdir}/transactional-update-
 %{_libexecdir}/vilna/health-last-working
 %{_libexecdir}/vilna/gdm-fingerprint-overlay
 %{_libexecdir}/vilna/update-notice
+%{_libexecdir}/vilna/not-metered
+%dir %{_unitdir}/transactional-update.service.d
+%{_unitdir}/transactional-update.service.d/50-vilna-metered.conf
+%dir %{_unitdir}/x86_64_v3-transactional-update.service.d
+%{_unitdir}/x86_64_v3-transactional-update.service.d/50-vilna-metered.conf
 %dir %{_userunitdir}/transactional-update-notifier.service.d
 %{_userunitdir}/transactional-update-notifier.service.d/50-vilna.conf
 %dir %{_userunitdir}/org.gnome.Shell@gdm.service.d

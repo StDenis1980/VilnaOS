@@ -8,7 +8,7 @@
 
 ## 1. Що вже є в коді
 
-- **Оновлення.** `transactional-update.timer` увімкнено пресетом (`vilna-branding`, `87-default-Vilna.preset`): щодня `transactional-update dup` у новому знімку кореня; новий знімок стартує після перезапуску. `transactional-update-notifier` каже людині, що треба перезапустити.
+- **Оновлення.** `transactional-update.timer` увімкнено пресетом (`vilna-branding`, `87-default-Vilna.preset`): щодня `transactional-update dup` у новому знімку кореня; новий знімок стартує після перезапуску. `transactional-update-notifier` каже людині, що треба перезапустити. На лімітному з'єднанні (NetworkManager: «так» або «вгадано так», напр. точка доступу з телефона) автоматичне оновлення системи і щоденне оновлення distrobox пропускаються до наступного запуску таймера (`/usr/libexec/vilna/not-metered`); ручний `transactional-update dup` це не зачіпає.
 - **Автоматичний відкат.** `health-checker.service` увімкнено тим самим пресетом: якщо після оновлення система завантажилась з помилкою, він позначає знімок поганим і повертає попередній.
 - **Відкат вручну.** Меню systemd-boot має запис для кожного знімка (`sdbootutil`). Gloxi просить Sandro: інструмент «система» (`sandrod system-tool`, `org.vilna.mcp.system`) — `list_snapshots` (R0), `rollback` і `restore` (R4, лише адміністратор, після перезапуску).
 - **Встановлення.** Рушій копіює систему з образу `tik-osimage-Vilna` у LUKS2, ставить завантажувач через `sdbootutil`, TPM2 запечатується на першому завантаженні за PCR 4, 5, 7, 9 з прогнозами `systemd-pcrlock` (`sdbootutil`), тож оновлення ядра чи завантажувача не має просити пароль, доки прогнози покривають запис, з якого стартуємо ([`installer.md`](installer.md), розд. 8а).
