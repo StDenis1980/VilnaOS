@@ -394,10 +394,17 @@ def damage_flip_bits(env: Env) -> None:
         rewrite(p, flip_middle)
 
 
+def flip_quarter(d: bytes) -> bytes:
+    at = len(d) // 4
+    return d[:at] + bytes([d[at] ^ 0xFF]) + d[at + 1 :]
+
+
 def damage_flip_data(env: Env) -> None:
+    # A quarter in is always inside a big file. The middle may be one of the small
+    # files restic packed between the two, which a restore need not read at all.
     for p in packs(env):
         if p.stat().st_size > 100_000:
-            rewrite(p, flip_middle)
+            rewrite(p, flip_quarter)
 
 
 def damage_truncate(env: Env) -> None:

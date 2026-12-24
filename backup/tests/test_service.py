@@ -325,3 +325,19 @@ def test_restore_in_place_brings_back_odd_names(ready, layout, monkeypatch, many
     assert out["left"] == []
     assert not list(layout.home.rglob(".vilna-restore-*"))
     assert not (backup.state / "restore-staging").exists()
+
+
+def test_restore_in_place_names_files_that_are_folders_now(ready, layout):
+    backup, _ = ready
+    documents = layout.home / "Documents"
+    (documents / "plan").write_text("plan")
+    (documents / "blank").write_text("")
+    (documents / "drawer").mkdir()
+    backup.run()
+    for name in ("plan", "blank"):
+        (documents / name).unlink()
+        (documents / name).mkdir()
+    out = backup.restore_in_place(confirm=lambda r, n: True)
+    # The empty folder that is still a folder is not reported.
+    assert out["left"] == [str(documents / "blank"), str(documents / "plan")]
+    assert (documents / "plan").is_dir()

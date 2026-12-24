@@ -589,7 +589,8 @@ class Backup:
         ``replaced`` lists the files that would be replaced by their older
         version from the backup; ``new`` counts the files that would come back.
         ``blocked`` lists what cannot come back because a link or a file is
-        where its folder was. Files made after the backup are never deleted.
+        where its folder was, or a folder where the file was. Files made after the
+        backup are never deleted.
         The other keys are for :meth:`restore_in_place`.
         """
         snap = self._snapshot(snapshot)
@@ -602,7 +603,7 @@ class Backup:
         others: list[str] = []
         total = 0
         new = 0
-        listed: list[tuple[Path, str]] = []
+        listed: list[tuple[Path, str, int]] = []
         parents: set[Path] = set()
         for msg in self.restic().restore(
             source, home, excludes=excludes, dry_run=True, overwrite="if-changed"
@@ -612,9 +613,10 @@ class Backup:
             # Items are relative to the snapshot folder, which is the home folder.
             item = home / msg.get("item", "").lstrip("/")
             total += msg.get("size", 0)
-            listed.append((item, str(msg.get("action"))))
+            listed.append((item, str(msg.get("action")), msg.get("size", 0)))
             parents.update(item.parents)
-        for item, action in listed:
+        unsure: list[Path] = []  # no size and no contents: a folder, or not
+        for item, action, size in listed:
             if item == home or action not in ("updated", "restored"):
                 others.append(str(item))
                 continue
@@ -624,6 +626,12 @@ class Backup:
                 continue
             # restic reports folders too (their times and modes); they are not files.
             if item.is_dir() and not item.is_symlink():
+                if item not in parents:
+                    if size:
+                        blocked.append(str(item))  # a folder where the backup has a file
+                        others.append(str(item))
+                    else:
+                        unsure.append(item)
                 continue
             there = os.path.lexists(item)
             if there and item in parents:
@@ -635,6 +643,17 @@ class Backup:
             else:
                 new += 1
             seen[str(item)] = staging.signature(item)
+        if unsure:
+            root = Path(self._home_of(snap))
+            folders = {
+                node.get("path")
+                for node in self.restic().ls(snap["id"])
+                if node.get("type") == "dir"
+            }
+            for item in unsure:
+                if str(root / item.relative_to(home)) not in folders:
+                    blocked.append(str(item))
+                    others.append(str(item))
         return {
             "snapshot": snap["id"],
             "time": snap.get("time"),

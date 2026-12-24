@@ -210,6 +210,10 @@ class Restic:
     def snapshots(self) -> list[dict[str, Any]]:
         return _json_list(self.run(["snapshots", "--json"]), "snapshots")
 
+    def ls(self, snapshot: str) -> Iterator[dict[str, Any]]:
+        """Every entry of a snapshot, with its ``path`` and ``type``."""
+        return self.stream(["ls", "--json", snapshot])
+
     def backup(
         self, files_from: Path, exclude_file: Path, tags: Sequence[str]
     ) -> Iterator[dict[str, Any]]:
