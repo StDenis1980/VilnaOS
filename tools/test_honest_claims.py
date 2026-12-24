@@ -156,6 +156,14 @@ class Claims(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertIn("HC08", rules(text))
         self.assertNotIn("HC08", rules("Certification of Vilna is planned."))
+        for text in (
+            "El certificado FNMT es un archivo.",
+            "Entra sin certificado.",
+            "Certificado digital.",
+        ):
+            with self.subTest(text=text):
+                self.assertNotIn("HC08", rules(text))
+        self.assertIn("HC08", rules("Vilna es un sistema certificado."))
 
     def test_hc09_compliance(self) -> None:
         for text in (
@@ -615,4 +623,3 @@ class Repository(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-
