@@ -7,7 +7,7 @@ speakers.
 
 from __future__ import annotations
 
-KEYS = ("days", "which", "weekday", "past", "invalid", "no_repeat")
+KEYS = ("days", "which", "weekday", "past", "invalid", "no_repeat", "hour")
 
 _TEXTS: dict[str, tuple[str, ...]] = {
     "uk": (
@@ -23,6 +23,7 @@ _TEXTS: dict[str, tuple[str, ...]] = {
             "Такого повторення я ще не вмію задати, тому нічого не записано. Нагадування "
             "можуть повторюватися щодня, у будні або у вихідні."
         ),
+        ("О котрій: {first} чи {second}? Напишіть прохання ще раз із часом у такому вигляді."),
     ),
     "en": (
         "Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday",
@@ -37,6 +38,7 @@ _TEXTS: dict[str, tuple[str, ...]] = {
             "I cannot set that repeat yet, so nothing was saved. A reminder can repeat "
             "every day, on weekdays or at weekends."
         ),
+        ("Which time: {first} or {second}? Please say it again with the time written like that."),
     ),
     "es": (
         "lunes,martes,miércoles,jueves,viernes,sábado,domingo",
@@ -48,6 +50,7 @@ _TEXTS: dict[str, tuple[str, ...]] = {
             "Todavía no sé programar esa repetición, así que no he guardado nada. Un "
             "recordatorio puede repetirse cada día, entre semana o los fines de semana."
         ),
+        ("¿A qué hora: {first} o {second}? Repítelo con la hora escrita así."),
     ),
     "pl": (
         "poniedziałek,wtorek,środa,czwartek,piątek,sobota,niedziela",
@@ -62,6 +65,7 @@ _TEXTS: dict[str, tuple[str, ...]] = {
             "Nie umiem jeszcze ustawić takiego powtarzania, więc nic nie zapisano. "
             "Przypomnienie może się powtarzać codziennie, w dni robocze lub w weekendy."
         ),
+        ("O której: {first} czy {second}? Powiedz jeszcze raz z godziną zapisaną w ten sposób."),
     ),
     "de": (
         "Montag,Dienstag,Mittwoch,Donnerstag,Freitag,Samstag,Sonntag",
@@ -77,6 +81,10 @@ _TEXTS: dict[str, tuple[str, ...]] = {
             "gespeichert. Eine Erinnerung kann sich täglich, werktags oder am Wochenende "
             "wiederholen."
         ),
+        (
+            "Um wie viel Uhr: {first} oder {second}? Sag es bitte noch einmal mit "
+            "der Uhrzeit so geschrieben."
+        ),
     ),
     "fr": (
         "lundi,mardi,mercredi,jeudi,vendredi,samedi,dimanche",
@@ -89,6 +97,7 @@ _TEXTS: dict[str, tuple[str, ...]] = {
             "enregistré. Un rappel peut se répéter chaque jour, en semaine ou le week-"
             "end."
         ),
+        ("À quelle heure : {first} ou {second} ? Redites-le avec l'heure écrite ainsi."),
     ),
     "it": (
         "lunedì,martedì,mercoledì,giovedì,venerdì,sabato,domenica",
@@ -101,6 +110,7 @@ _TEXTS: dict[str, tuple[str, ...]] = {
             "promemoria può ripetersi ogni giorno, nei giorni feriali o nel fine "
             "settimana."
         ),
+        ("A che ora: {first} o {second}? Ripetilo con l'ora scritta così."),
     ),
     "ro": (
         "luni,marți,miercuri,joi,vineri,sâmbătă,duminică",
@@ -112,6 +122,7 @@ _TEXTS: dict[str, tuple[str, ...]] = {
             "Nu pot încă seta această repetare, așa că nu s-a salvat nimic. Un memento se"
             " poate repeta zilnic, în zilele lucrătoare sau în weekend."
         ),
+        ("La ce oră: {first} sau {second}? Spuneți din nou, cu ora scrisă astfel."),
     ),
     "cs": (
         "pondělí,úterý,středa,čtvrtek,pátek,sobota,neděle",
@@ -126,6 +137,7 @@ _TEXTS: dict[str, tuple[str, ...]] = {
             "Takové opakování zatím nastavit neumím, takže se nic neuložilo. Připomínka "
             "se může opakovat denně, v pracovní dny nebo o víkendech."
         ),
+        ("V kolik: {first}, nebo {second}? Řekněte to prosím znovu s časem zapsaným takto."),
     ),
     "lt": (
         (
@@ -143,6 +155,7 @@ _TEXTS: dict[str, tuple[str, ...]] = {
             "Tokio kartojimo dar nemoku nustatyti, todėl niekas neįrašyta. Priminimas "
             "gali kartotis kasdien, darbo dienomis arba savaitgaliais."
         ),
+        ("Kurią valandą: {first} ar {second}? Pasakykite dar kartą, laiką užrašę taip."),
     ),
     "ca": (
         "dilluns,dimarts,dimecres,dijous,divendres,dissabte,diumenge",
@@ -155,6 +168,7 @@ _TEXTS: dict[str, tuple[str, ...]] = {
             "recordatori es pot repetir cada dia, els dies laborables o els caps de "
             "setmana."
         ),
+        ("A quina hora: {first} o {second}? Torna-ho a dir amb l'hora escrita així."),
     ),
     "gl": (
         "luns,martes,mércores,xoves,venres,sábado,domingo",
@@ -167,6 +181,7 @@ _TEXTS: dict[str, tuple[str, ...]] = {
             "recordatorio pode repetirse cada día, nos días laborables ou nas fins de "
             "semana."
         ),
+        ("A que hora: {first} ou {second}? Repíteo coa hora escrita así."),
     ),
     "eu": (
         "astelehena,asteartea,asteazkena,osteguna,ostirala,larunbata,igandea",
@@ -178,6 +193,7 @@ _TEXTS: dict[str, tuple[str, ...]] = {
             "Oraindik ezin dut errepikapen hori ezarri, beraz ez dut ezer gorde. "
             "Oroigarri bat egunero, lanegunetan edo asteburuetan errepika daiteke."
         ),
+        ("Zer ordutan: {first} edo {second}? Esan berriro ordua horrela idatzita."),
     ),
     "pt": (
         "segunda-feira,terça-feira,quarta-feira,quinta-feira,sexta-feira,sábado,domingo",
@@ -190,6 +206,7 @@ _TEXTS: dict[str, tuple[str, ...]] = {
             "lembrete pode repetir-se todos os dias, nos dias úteis ou aos fins de "
             "semana."
         ),
+        ("A que horas: {first} ou {second}? Diga de novo com a hora escrita assim."),
     ),
 }
 

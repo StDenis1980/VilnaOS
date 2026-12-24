@@ -19,7 +19,8 @@ Policy for the ambiguous forms:
   (weeks start on Monday);
 * numeric dates are day, month, year; in English both orders exist, so "03/04" is asked about;
 * German "in 8 Tagen" is asked about: a week or eight days;
-* an hour with no part of the day is read on the 24-hour clock;
+* an hour from 1 to 6 with no part of the day ("at 3") is asked about: night or afternoon.
+  Written as "03:00", and every other hour, it is read on the 24-hour clock;
 * the reply always shows the computed date with its weekday.
 """
 
@@ -46,7 +47,8 @@ _BYDAY = ("MO", "TU", "WE", "TH", "FR", "SA", "SU")
 class When:
     """What the message says about time. Unsaid parts are ``None`` or empty.
 
-    ``ask`` names why the person has to say it again: "which" (two readings),
+    ``ask`` names why the person has to say it again: "which" (two readings), "hour" (night or
+    afternoon),
     "weekday" (the weekday is not that of the date), "invalid" (no such day) or "past".
     ``repeat`` is "daily", "weekdays" or "weekends"; any other repeat is only in ``rrule``.
     """
@@ -323,12 +325,14 @@ def _part_of_day(lang: str, text: _Text) -> str:
     return found[0] if len(found) == 1 else "mixed"
 
 
-def _clock(lang: str, text: _Text) -> tuple[list[time], str, bool]:
-    """The clock times named, the part of the day, and whether one could not be read."""
+def _clock(lang: str, text: _Text) -> tuple[list[time], bool, bool]:
+    """The clock times named, whether one may be night or afternoon, and whether one could
+    not be read."""
     at = _words(lang, "at")
     post = _words(lang, "hour_post")
     has_at = bool(_data()[lang].get("at"))
-    times: list[tuple[int, int, bool]] = []  # hour, minute, fixed (am/pm already applied)
+    # hour, minute, fixed: am/pm already applied, or written as on a 24-hour clock ("03:00")
+    times: list[tuple[int, int, bool]] = []
 
     # "8 pm", "8:30am" in any language.
     for match in text.take(r"(?<![\w.:])(1[0-2]|0?[1-9])(?:[:.]([0-5]\d))?\s?([ap])\.?m\.?(?!\w)"):
@@ -355,14 +359,17 @@ def _clock(lang: str, text: _Text) -> tuple[list[time], str, bool]:
     )
     for pattern in patterns:
         for match in text.take(pattern):
-            times.append((int(match.group(1)), int(match.group(2) or 0), False))
+            written = match.group(1)
+            times.append((int(written), int(match.group(2) or 0), written.startswith("0")))
     for word, hour in (("noon|опівдні|полудень|mediodia|mittag|midi|mezzogiorno", 12),):
         if text.take(_bounded(_fold(word))):
             times.append((hour, 0, True))
 
     part = _part_of_day(lang, text)
     out: list[time] = []
+    either = False
     for hour, minute, fixed in times:
+        either = either or (not fixed and not part and 1 <= hour <= 6)
         if not fixed:
             if part == "pm" and hour < 12:
                 hour += 12
@@ -376,7 +383,7 @@ def _clock(lang: str, text: _Text) -> tuple[list[time], str, bool]:
             elif part == "mixed":
                 unread = True
         out.append(time(hour, minute))
-    return out, part, unread
+    return out, either, unread
 
 
 def _read(lang: str, folded: str, now: datetime) -> _Reading:
@@ -450,7 +457,7 @@ def _read(lang: str, folded: str, now: datetime) -> _Reading:
         if read_as_day and not any(s <= start < e for s, e in part_spans):
             unsure = True
 
-    clocks, part, unread = _clock(lang, text)
+    clocks, either, unread = _clock(lang, text)
     unsure = unsure or unread
     if len(set(clocks)) > 1:
         unsure = True
@@ -463,7 +470,10 @@ def _read(lang: str, folded: str, now: datetime) -> _Reading:
     elif distinct:
         day = distinct[0]
         if weekdays and day.weekday() != weekdays[0]:
-            ask, candidates = "weekday", (day,)
+            if dates:
+                ask, candidates = "weekday", (day,)
+            else:
+                unsure = True  # "the Sunday recipe tomorrow": which of the two is meant
     elif weekdays:
         wanted = weekdays[0]
         if next_week:
@@ -493,6 +503,8 @@ def _read(lang: str, folded: str, now: datetime) -> _Reading:
         ask, candidates = "past", (day,)
     if minutes and (day or clock):
         unsure = True
+    if either and not ask:
+        ask = "hour"
 
     when = When(
         day=day,
@@ -551,6 +563,9 @@ def question(when: When, lang: str) -> str:
         return say["which"].format(first=shown[0], second=shown[1])
     if when.ask in ("weekday", "past") and shown:
         return say[when.ask].format(date=shown[0])
+    if when.ask == "hour" and when.clock:
+        later = when.clock.replace(hour=when.clock.hour + 12)
+        return say["hour"].format(first=f"{when.clock:%H:%M}", second=f"{later:%H:%M}")
     return say["invalid"]
 
 

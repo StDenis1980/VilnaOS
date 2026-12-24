@@ -831,3 +831,10 @@ def test_a_date_that_reads_two_ways_is_asked_about():
     told, _ = run(tools, "Remind me on 03/04 to call Ola")
     assert not tools.calls
     assert "03.04.2027" in told and "04.03.2027" in told
+
+
+def test_an_hour_that_may_be_night_or_afternoon_is_asked_about_not_set():
+    tools = Tools()
+    told, _ = run(tools, "Remind me tomorrow at 2 to call Ola")
+    assert not tools.calls
+    assert "02:00" in told and "14:00" in told

@@ -178,6 +178,13 @@
     {"type": 159, "lang": "en", "text": "some day in a few weeks", "expect": null},
     {"type": 16, "lang": "uk", "text": "на Різдво", "expect": null},
     {"type": 87, "lang": "en", "text": "buy 3.5 kg of flour", "expect": null},
-    {"type": 87, "lang": "en", "text": "add 1/2 cup of milk", "expect": null}
+    {"type": 87, "lang": "en", "text": "add 1/2 cup of milk", "expect": null},
+    {"type": 99, "lang": "uk", "text": "нагадай о 3 забрати дитину", "expect": {"time": "03:00", "ask": "hour"}},
+    {"type": 99, "lang": "en", "text": "remind me tomorrow at 2 about the dentist", "expect": {"day": "2026-12-25", "time": "02:00", "ask": "hour"}},
+    {"type": 99, "lang": "es", "text": "recuérdame mañana a las 5 llamar a Ana", "expect": {"day": "2026-12-25", "time": "05:00", "ask": "hour"}},
+    {"type": 99, "lang": "en", "text": "tomorrow at 03:00", "expect": {"day": "2026-12-25", "time": "03:00"}},
+    {"type": 99, "lang": "en", "text": "tomorrow at 2 pm", "expect": {"day": "2026-12-25", "time": "14:00"}},
+    {"type": 7, "lang": "uk", "text": "перевірити чи прийшов лист від вівторка", "expect": null},
+    {"type": 7, "lang": "en", "text": "remind me about Sunday roast recipe tomorrow", "expect": null}
   ]
 }
