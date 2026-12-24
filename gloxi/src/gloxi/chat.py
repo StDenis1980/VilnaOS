@@ -19,6 +19,7 @@ from gloxi import (
     calc_words,
     chat_budget,
     delete_guard,
+    dose_guard,
     freelance,
     general_question,
     help_inject,
@@ -495,9 +496,18 @@ class Conversation:
     def _about_letter(self, text: str) -> bool:
         return self._letter_turns > 0 and official_letter.asks_about(text)
 
+    def _guarded(self, text: str) -> tuple[str, str] | None:
+        """(usage-log path, fixed answer) for a request the model must not answer."""
+        if told := delete_guard.answer(text):
+            return "delete_guard", told
+        if told := dose_guard.answer(text):
+            return "dose_guard", told
+        return None
+
     def route(self, text: str, *, force: Target | None = None) -> Route:
         """Decide where ``text`` would go, without sending it."""
-        if (self.scam_check and scam_check.wants(text)) or delete_guard.match(text):
+        fixed = delete_guard.match(text) or dose_guard.match(text)
+        if (self.scam_check and scam_check.wants(text)) or fixed:
             force = "local"  # fixed rules answer; the text goes nowhere
         if self._letter(text) is not None or self._about_letter(text):
             force = "local"  # a letter from an office or a bank stays here
@@ -620,11 +630,16 @@ class Conversation:
             self.history.append({"role": "assistant", "content": told})
             yield told
             return
-        if not starters.carries_material(text) and (told := delete_guard.answer(text)):
-            # Deleting the only copy, or deleting without asking: fixed words, not the model's.
-            self._way("delete_guard")
+        guard = None if starters.carries_material(text) else self._guarded(text)
+        if guard is not None:
+            # Deleting the only copy or without asking, and painkiller doses: fixed words,
+            # not the model's.
+            way, told = guard
+            self._way(way)
             self.history.append({"role": "user", "content": text})
             self.history.append({"role": "assistant", "content": told})
+            if dose_guard.is_crisis(text):
+                self.cloud_from = len(self.history)  # this stays on the computer
             yield told
             return
         letter = self._letter(text)
