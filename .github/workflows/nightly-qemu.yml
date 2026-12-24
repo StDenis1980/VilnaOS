@@ -15,7 +15,8 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  # A gate run takes up to 90 minutes: a new push waits, it does not cut it off.
+  cancel-in-progress: false
 
 permissions:
   contents: read
