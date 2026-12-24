@@ -123,9 +123,18 @@ WAKE_NET_LANGUAGES = frozenset(["ca", "ca@valencia", "gl", "eu"])
 
 
 def _load_wake_net():
-    from gloxi.voice.wakenet import WakeNet
+    # One BLAS thread: with one per core the little network kept 87% of a core
+    # busy while people talked, against 6% (measured on the test laptop). The
+    # library reads this once, when NumPy is first imported.
+    had = "OPENBLAS_NUM_THREADS" in os.environ
+    os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+    try:
+        from gloxi.voice.wakenet import WakeNet
 
-    return WakeNet()
+        return WakeNet()
+    finally:
+        if not had:  # programs Gloxi starts later choose for themselves
+            del os.environ["OPENBLAS_NUM_THREADS"]
 
 
 # -- the controller ---------------------------------------------------------------
