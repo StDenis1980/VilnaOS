@@ -127,7 +127,7 @@ msgid "We already know about this crash"
 msgstr "Ми вже знаємо про цей збій"
 
 msgid "Fixed in {version}"
-msgstr "Виправлено у версії {version}"
+msgstr "Виправлено у {version}"
 
 msgid "View"
 msgstr "Переглянути"

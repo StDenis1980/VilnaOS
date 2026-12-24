@@ -1,0 +1,800 @@
+# SPDX-License-Identifier: Apache-2.0
+# Synthetic multilingual PII recall-lift benchmark corpus for D244.
+# Every name, phone, IBAN, tax/national ID, passport, password, and IPv6
+# address (RFC 3849 2001:db8::/32 or link-local fe80::) is completely invented.
+
+# =============================================================================
+# 1. 9-DIGIT EUROPEAN LOCAL PHONES (PT, ES, CA, PL, CS)
+# =============================================================================
+
+[[case]]
+id = "d244-pt-phone-9-spaces"
+lang = "pt"
+category = "PHONE"
+text = "O meu telemóvel de contacto é 912 345 678."
+tags = ["phone", "local_phone_9"]
+expected = [{ kind = "PHONE", value = "912 345 678" }]
+
+[[case]]
+id = "d244-pt-phone-9-dashes"
+lang = "pt"
+category = "PHONE"
+text = "Ligue para o número 912-345-678 durante a manhã."
+tags = ["phone", "local_phone_9"]
+expected = [{ kind = "PHONE", value = "912-345-678" }]
+
+[[case]]
+id = "d244-es-phone-9-spaces"
+lang = "es"
+category = "PHONE"
+text = "Mi móvil personal es 612 345 678."
+tags = ["phone", "local_phone_9"]
+expected = [{ kind = "PHONE", value = "612 345 678" }]
+
+[[case]]
+id = "d244-es-phone-9-pairs"
+lang = "es"
+category = "PHONE"
+text = "Llámame al teléfono 912 34 56 78 por la tarde."
+tags = ["phone", "local_phone_9"]
+expected = [{ kind = "PHONE", value = "912 34 56 78" }]
+
+[[case]]
+id = "d244-ca-phone-9-spaces"
+lang = "ca"
+category = "PHONE"
+text = "El meu telèfon mòbil és 612 345 678."
+tags = ["phone", "local_phone_9"]
+expected = [{ kind = "PHONE", value = "612 345 678" }]
+
+[[case]]
+id = "d244-ca-phone-9-bare"
+lang = "ca"
+category = "PHONE"
+text = "Truca'm al 612345678 quan arribis."
+tags = ["phone", "local_phone_9"]
+expected = [{ kind = "PHONE", value = "612345678" }]
+
+[[case]]
+id = "d244-pl-phone-9-spaces"
+lang = "pl"
+category = "PHONE"
+text = "Zadzwoń na moją komórkę 601 234 567."
+tags = ["phone", "local_phone_9"]
+expected = [{ kind = "PHONE", value = "601 234 567" }]
+
+[[case]]
+id = "d244-pl-phone-9-dashes"
+lang = "pl"
+category = "PHONE"
+text = "Kontakt tel. 501-234-567 po południu."
+tags = ["phone", "local_phone_9"]
+expected = [{ kind = "PHONE", value = "501-234-567" }]
+
+[[case]]
+id = "d244-cs-phone-9-spaces"
+lang = "cs"
+category = "PHONE"
+text = "Volejte prosím na telefon 601 234 567."
+tags = ["phone", "local_phone_9"]
+expected = [{ kind = "PHONE", value = "601 234 567" }]
+
+[[case]]
+id = "d244-cs-phone-9-dashes"
+lang = "cs"
+category = "PHONE"
+text = "Můj mobil je 721-234-567."
+tags = ["phone", "local_phone_9"]
+expected = [{ kind = "PHONE", value = "721-234-567" }]
+
+# =============================================================================
+# 2. CYRILLIC HOMOGLYPH OBFUSCATION IN LATIN IDs AND IBANs
+# =============================================================================
+
+[[case]]
+id = "d244-es-homoglyph-nie-x"
+lang = "es"
+category = "NATIONAL_ID"
+text = "NIE \u04251234567L en el borrador."
+tags = ["obfuscated", "homoglyph", "eu_id"]
+expected = [{ kind = "NATIONAL_ID", value = "\u04251234567L" }]
+
+[[case]]
+id = "d244-es-homoglyph-nie-y"
+lang = "es"
+category = "NATIONAL_ID"
+text = "Titular con NIE \u04232345678Z."
+tags = ["obfuscated", "homoglyph", "eu_id"]
+expected = [{ kind = "NATIONAL_ID", value = "\u04232345678Z" }]
+
+[[case]]
+id = "d244-es-homoglyph-dni-letter"
+lang = "es"
+category = "NATIONAL_ID"
+text = "Documento DNI 87654321\u0425 confirmado."
+tags = ["obfuscated", "homoglyph", "eu_id"]
+expected = [{ kind = "NATIONAL_ID", value = "87654321\u0425" }]
+
+[[case]]
+id = "d244-it-homoglyph-cf-1"
+lang = "it"
+category = "NATIONAL_ID"
+text = "Codice fiscale RSS\u041cR\u041085\u042210\u0410562S per la pratica."
+tags = ["obfuscated", "homoglyph", "eu_id"]
+expected = [{ kind = "NATIONAL_ID", value = "RSS\u041cR\u041085\u042210\u0410562S" }]
+
+[[case]]
+id = "d244-it-homoglyph-cf-2"
+lang = "it"
+category = "NATIONAL_ID"
+text = "CF BNCGPP92\u042115\u041d501\u0410 inserito."
+tags = ["obfuscated", "homoglyph", "eu_id"]
+expected = [{ kind = "NATIONAL_ID", value = "BNCGPP92\u042115\u041d501\u0410" }]
+
+[[case]]
+id = "d244-es-homoglyph-iban"
+lang = "es"
+category = "IBAN"
+text = "Cuenta \u0415S91 2100 0418 4502 0005 1332 para el ingreso."
+tags = ["obfuscated", "homoglyph", "iban"]
+expected = [{ kind = "IBAN", value = "\u0415S91 2100 0418 4502 0005 1332" }]
+
+[[case]]
+id = "d244-uk-homoglyph-iban"
+lang = "uk"
+category = "IBAN"
+text = "Рахунок U\u041021 3223 1300 0002 6007 2335 6600 1 для оплати."
+tags = ["obfuscated", "homoglyph", "iban"]
+expected = [{ kind = "IBAN", value = "U\u041021 3223 1300 0002 6007 2335 6600 1" }]
+
+[[case]]
+id = "d244-pl-homoglyph-iban"
+lang = "pl"
+category = "IBAN"
+text = "Konto \u0420L61 1090 1014 0000 0712 1981 2874 do przelewu."
+tags = ["obfuscated", "homoglyph", "iban"]
+expected = [{ kind = "IBAN", value = "\u0420L61 1090 1014 0000 0712 1981 2874" }]
+
+# =============================================================================
+# 3. MULTILINGUAL BIRTH_DATE LABELS (11 LANGUAGES)
+# =============================================================================
+
+[[case]]
+id = "d244-es-birth-label"
+lang = "es"
+category = "BIRTH_DATE"
+text = "Fecha de nacimiento: 14/05/1990"
+tags = ["birth_date", "multilingual_label"]
+expected = [{ kind = "BIRTH_DATE", value = "14/05/1990" }]
+
+[[case]]
+id = "d244-ca-birth-label"
+lang = "ca"
+category = "BIRTH_DATE"
+text = "Data de naixement: 14/05/1990"
+tags = ["birth_date", "multilingual_label"]
+expected = [{ kind = "BIRTH_DATE", value = "14/05/1990" }]
+
+[[case]]
+id = "d244-pt-birth-label"
+lang = "pt"
+category = "BIRTH_DATE"
+text = "Data de nascimento: 14/05/1990"
+tags = ["birth_date", "multilingual_label"]
+expected = [{ kind = "BIRTH_DATE", value = "14/05/1990" }]
+
+[[case]]
+id = "d244-pl-birth-label"
+lang = "pl"
+category = "BIRTH_DATE"
+text = "Data urodzenia: 14.05.1990"
+tags = ["birth_date", "multilingual_label"]
+expected = [{ kind = "BIRTH_DATE", value = "14.05.1990" }]
+
+[[case]]
+id = "d244-de-birth-label"
+lang = "de"
+category = "BIRTH_DATE"
+text = "Geburtsdatum: 14.05.1990"
+tags = ["birth_date", "multilingual_label"]
+expected = [{ kind = "BIRTH_DATE", value = "14.05.1990" }]
+
+[[case]]
+id = "d244-fr-birth-label"
+lang = "fr"
+category = "BIRTH_DATE"
+text = "Date de naissance: 14/05/1990"
+tags = ["birth_date", "multilingual_label"]
+expected = [{ kind = "BIRTH_DATE", value = "14/05/1990" }]
+
+[[case]]
+id = "d244-it-birth-label"
+lang = "it"
+category = "BIRTH_DATE"
+text = "Data di nascita: 14/05/1990"
+tags = ["birth_date", "multilingual_label"]
+expected = [{ kind = "BIRTH_DATE", value = "14/05/1990" }]
+
+[[case]]
+id = "d244-ro-birth-label"
+lang = "ro"
+category = "BIRTH_DATE"
+text = "Data nașterii: 14.05.1990"
+tags = ["birth_date", "multilingual_label"]
+expected = [{ kind = "BIRTH_DATE", value = "14.05.1990" }]
+
+[[case]]
+id = "d244-cs-birth-label"
+lang = "cs"
+category = "BIRTH_DATE"
+text = "Datum narození: 14.05.1990"
+tags = ["birth_date", "multilingual_label"]
+expected = [{ kind = "BIRTH_DATE", value = "14.05.1990" }]
+
+[[case]]
+id = "d244-lt-birth-label"
+lang = "lt"
+category = "BIRTH_DATE"
+text = "Gimimo data: 1990-05-14"
+tags = ["birth_date", "multilingual_label"]
+expected = [{ kind = "BIRTH_DATE", value = "1990-05-14" }]
+
+[[case]]
+id = "d244-eu-birth-label"
+lang = "eu"
+category = "BIRTH_DATE"
+text = "Jaiotze-data: 1990-05-14"
+tags = ["birth_date", "multilingual_label"]
+expected = [{ kind = "BIRTH_DATE", value = "1990-05-14" }]
+
+# =============================================================================
+# 4. MULTILINGUAL PASSPORT AND ID-CARD LABELS (10 LANGUAGES)
+# =============================================================================
+
+[[case]]
+id = "d244-es-passport-label"
+lang = "es"
+category = "PASSPORT"
+text = "Pasaporte: AAB123456"
+tags = ["passport", "multilingual_label"]
+expected = [{ kind = "PASSPORT", value = "AAB123456" }]
+
+[[case]]
+id = "d244-ca-passport-label"
+lang = "ca"
+category = "PASSPORT"
+text = "Passaport: CAB654321"
+tags = ["passport", "multilingual_label"]
+expected = [{ kind = "PASSPORT", value = "CAB654321" }]
+
+[[case]]
+id = "d244-pt-passport-label"
+lang = "pt"
+category = "PASSPORT"
+text = "Passaporte: CB123456"
+tags = ["passport", "multilingual_label"]
+expected = [{ kind = "PASSPORT", value = "CB123456" }]
+
+[[case]]
+id = "d244-pt-idcard-label"
+lang = "pt"
+category = "PASSPORT"
+text = "Cartão de cidadão: 12345678 9 ZZ0"
+tags = ["passport", "multilingual_label"]
+expected = [{ kind = "PASSPORT", value = "12345678 9 ZZ0" }]
+
+[[case]]
+id = "d244-pl-passport-label"
+lang = "pl"
+category = "PASSPORT"
+text = "Paszport: EC1234567"
+tags = ["passport", "multilingual_label"]
+expected = [{ kind = "PASSPORT", value = "EC1234567" }]
+
+[[case]]
+id = "d244-pl-idcard-label"
+lang = "pl"
+category = "PASSPORT"
+text = "Dowód osobisty: ABC123456"
+tags = ["passport", "multilingual_label"]
+expected = [{ kind = "PASSPORT", value = "ABC123456" }]
+
+[[case]]
+id = "d244-de-passport-label"
+lang = "de"
+category = "PASSPORT"
+text = "Reisepass: C01X00T47"
+tags = ["passport", "multilingual_label"]
+expected = [{ kind = "PASSPORT", value = "C01X00T47" }]
+
+[[case]]
+id = "d244-fr-passport-label"
+lang = "fr"
+category = "PASSPORT"
+text = "Passeport: 12AB34567"
+tags = ["passport", "multilingual_label"]
+expected = [{ kind = "PASSPORT", value = "12AB34567" }]
+
+[[case]]
+id = "d244-it-passport-label"
+lang = "it"
+category = "PASSPORT"
+text = "Passaporto: YA1234567"
+tags = ["passport", "multilingual_label"]
+expected = [{ kind = "PASSPORT", value = "YA1234567" }]
+
+[[case]]
+id = "d244-ro-passport-label"
+lang = "ro"
+category = "PASSPORT"
+text = "Pașaport: 051234567"
+tags = ["passport", "multilingual_label"]
+expected = [{ kind = "PASSPORT", value = "051234567" }]
+
+[[case]]
+id = "d244-cs-passport-label"
+lang = "cs"
+category = "PASSPORT"
+text = "Cestovní pas: 41234567"
+tags = ["passport", "multilingual_label"]
+expected = [{ kind = "PASSPORT", value = "41234567" }]
+
+[[case]]
+id = "d244-lt-passport-label"
+lang = "lt"
+category = "PASSPORT"
+text = "Pasas: 12345678"
+tags = ["passport", "multilingual_label"]
+expected = [{ kind = "PASSPORT", value = "12345678" }]
+
+# =============================================================================
+# 5. MULTILINGUAL SECRET LINE LABELS (11 LANGUAGES)
+# =============================================================================
+
+[[case]]
+id = "d244-es-secret-label"
+lang = "es"
+category = "SECRET"
+text = "Contraseña: mariposa-azul"
+tags = ["secret", "multilingual_label"]
+expected = [{ kind = "SECRET", value = "mariposa-azul" }]
+
+[[case]]
+id = "d244-ca-secret-label"
+lang = "ca"
+category = "SECRET"
+text = "Contrasenya: muntanya-verda"
+tags = ["secret", "multilingual_label"]
+expected = [{ kind = "SECRET", value = "muntanya-verda" }]
+
+[[case]]
+id = "d244-pt-secret-label"
+lang = "pt"
+category = "SECRET"
+text = "Palavra-passe: estrela-norte"
+tags = ["secret", "multilingual_label"]
+expected = [{ kind = "SECRET", value = "estrela-norte" }]
+
+[[case]]
+id = "d244-pl-secret-label"
+lang = "pl"
+category = "SECRET"
+text = "Hasło: zielony-las"
+tags = ["secret", "multilingual_label"]
+expected = [{ kind = "SECRET", value = "zielony-las" }]
+
+[[case]]
+id = "d244-de-secret-label"
+lang = "de"
+category = "SECRET"
+text = "Passwort: winter-sonne"
+tags = ["secret", "multilingual_label"]
+expected = [{ kind = "SECRET", value = "winter-sonne" }]
+
+[[case]]
+id = "d244-fr-secret-label"
+lang = "fr"
+category = "SECRET"
+text = "Mot de passe: nuage-blanc"
+tags = ["secret", "multilingual_label"]
+expected = [{ kind = "SECRET", value = "nuage-blanc" }]
+
+[[case]]
+id = "d244-it-secret-label"
+lang = "it"
+category = "SECRET"
+text = "Parola d'ordine: cielo-chiaro"
+tags = ["secret", "multilingual_label"]
+expected = [{ kind = "SECRET", value = "cielo-chiaro" }]
+
+[[case]]
+id = "d244-ro-secret-label"
+lang = "ro"
+category = "SECRET"
+text = "Parolă: padure-verde"
+tags = ["secret", "multilingual_label"]
+expected = [{ kind = "SECRET", value = "padure-verde" }]
+
+[[case]]
+id = "d244-cs-secret-label"
+lang = "cs"
+category = "SECRET"
+text = "Heslo: modra-reka"
+tags = ["secret", "multilingual_label"]
+expected = [{ kind = "SECRET", value = "modra-reka" }]
+
+[[case]]
+id = "d244-lt-secret-label"
+lang = "lt"
+category = "SECRET"
+text = "Slaptažodis: geltona-saule"
+tags = ["secret", "multilingual_label"]
+expected = [{ kind = "SECRET", value = "geltona-saule" }]
+
+[[case]]
+id = "d244-eu-secret-label"
+lang = "eu"
+category = "SECRET"
+text = "Pasahitza: mendi-urdina"
+tags = ["secret", "multilingual_label"]
+expected = [{ kind = "SECRET", value = "mendi-urdina" }]
+
+# =============================================================================
+# 6. MULTILINGUAL NAME LABELS (CA, PT, EU)
+# =============================================================================
+
+[[case]]
+id = "d244-ca-name-label"
+lang = "ca"
+category = "NAME"
+text = "Nom i cognoms: Marta Puig Ferrer"
+tags = ["name", "multilingual_label"]
+expected = [{ kind = "NAME", value = "Marta Puig Ferrer" }]
+
+[[case]]
+id = "d244-pt-name-label"
+lang = "pt"
+category = "NAME"
+text = "Nome completo: João Silva Costa"
+tags = ["name", "multilingual_label"]
+expected = [{ kind = "NAME", value = "João Silva Costa" }]
+
+[[case]]
+id = "d244-eu-name-label"
+lang = "eu"
+category = "NAME"
+text = "Izen-abizenak: Ane Etxebarria"
+tags = ["name", "multilingual_label"]
+expected = [{ kind = "NAME", value = "Ane Etxebarria" }]
+
+# =============================================================================
+# 7. NEW EU / UA TAX AND NATIONAL IDs (PT NIF, ES CIF, UA UNZR)
+# =============================================================================
+
+[[case]]
+id = "d244-pt-nif-compact"
+lang = "pt"
+category = "TAX_ID"
+text = "Fatura emitida com NIF: 200000012."
+tags = ["tax_id", "eu_id"]
+expected = [{ kind = "TAX_ID", value = "200000012" }]
+
+[[case]]
+id = "d244-pt-nif-spaced"
+lang = "pt"
+category = "TAX_ID"
+text = "Contribuinte 214 567 893 confirmado."
+tags = ["tax_id", "eu_id"]
+expected = [{ kind = "TAX_ID", value = "214 567 893" }]
+
+[[case]]
+id = "d244-pt-nipc"
+lang = "pt"
+category = "TAX_ID"
+text = "Entidade NIPC: 501234560 no contrato."
+tags = ["tax_id", "eu_id"]
+expected = [{ kind = "TAX_ID", value = "501234560" }]
+
+[[case]]
+id = "d244-es-cif-b"
+lang = "es"
+category = "TAX_ID"
+text = "Proveedor con CIF: B12345674."
+tags = ["tax_id", "eu_id"]
+expected = [{ kind = "TAX_ID", value = "B12345674" }]
+
+[[case]]
+id = "d244-es-cif-hyphen"
+lang = "es"
+category = "TAX_ID"
+text = "Sociedad CIF A-58818501 en la factura."
+tags = ["tax_id", "eu_id"]
+expected = [{ kind = "TAX_ID", value = "A-58818501" }]
+
+[[case]]
+id = "d244-es-cif-letter-ctrl"
+lang = "es"
+category = "TAX_ID"
+text = "Organismo público NIF: P2800001F."
+tags = ["tax_id", "eu_id"]
+expected = [{ kind = "TAX_ID", value = "P2800001F" }]
+
+[[case]]
+id = "d244-es-cif-either-ctrl"
+lang = "es"
+category = "TAX_ID"
+text = "Asociación CIF: G8000001A registrada."
+tags = ["tax_id", "eu_id"]
+expected = [{ kind = "TAX_ID", value = "G8000001A" }]
+
+[[case]]
+id = "d244-uk-unzr-1"
+lang = "uk"
+category = "NATIONAL_ID"
+text = "УНЗР заявника: 19900512-00123."
+tags = ["eu_id", "unzr"]
+expected = [{ kind = "NATIONAL_ID", value = "19900512-00123" }]
+
+[[case]]
+id = "d244-uk-unzr-2"
+lang = "uk"
+category = "NATIONAL_ID"
+text = "Запис у демографічному реєстрі 20011231-98765."
+tags = ["eu_id", "unzr"]
+expected = [{ kind = "NATIONAL_ID", value = "20011231-98765" }]
+
+[[case]]
+id = "d244-uk-unzr-3"
+lang = "uk"
+category = "NATIONAL_ID"
+text = "ID-картка містить запис 19850320-04321."
+tags = ["eu_id", "unzr"]
+expected = [{ kind = "NATIONAL_ID", value = "19850320-04321" }]
+
+# =============================================================================
+# 8. IPv6 ADDRESSES (RFC 3849 DOCUMENTATION RANGE + LINK-LOCAL)
+# =============================================================================
+
+[[case]]
+id = "d244-en-ipv6-compressed"
+lang = "en"
+category = "IP"
+text = "Server at 2001:db8:85a3::8a2e:370:7334 responded."
+tags = ["ip", "ipv6"]
+expected = [{ kind = "IP", value = "2001:db8:85a3::8a2e:370:7334" }]
+
+[[case]]
+id = "d244-uk-ipv6-short"
+lang = "uk"
+category = "IP"
+text = "Вузол має адресу 2001:db8::1 у тестовій мережі."
+tags = ["ip", "ipv6"]
+expected = [{ kind = "IP", value = "2001:db8::1" }]
+
+[[case]]
+id = "d244-de-ipv6-full"
+lang = "de"
+category = "IP"
+text = "Verbindung zu 2001:0db8:0000:0000:0000:ff00:0042:8329 fehlgeschlagen."
+tags = ["ip", "ipv6"]
+expected = [{ kind = "IP", value = "2001:0db8:0000:0000:0000:ff00:0042:8329" }]
+
+[[case]]
+id = "d244-es-ipv6-linklocal"
+lang = "es"
+category = "IP"
+text = "El servidor fe80::1ff:fe23:4567:890a está activo."
+tags = ["ip", "ipv6"]
+expected = [{ kind = "IP", value = "fe80::1ff:fe23:4567:890a" }]
+
+[[case]]
+id = "d244-pl-ipv6-host"
+lang = "pl"
+category = "IP"
+text = "Host 2001:db8:abcd:0012::10 odpowiedział."
+tags = ["ip", "ipv6"]
+expected = [{ kind = "IP", value = "2001:db8:abcd:0012::10" }]
+
+[[case]]
+id = "d244-fr-ipv6-eight"
+lang = "fr"
+category = "IP"
+text = "Adresse 2001:db8:1:2:3:4:5:6 enregistrée."
+tags = ["ip", "ipv6"]
+expected = [{ kind = "IP", value = "2001:db8:1:2:3:4:5:6" }]
+
+# =============================================================================
+# 9. HARD NEGATIVE CONTROLS (PRECISION / ZERO-FP GUARDS)
+# =============================================================================
+
+[[case]]
+id = "d244-neg-pt-9digit-order"
+lang = "pt"
+category = "NEGATIVE"
+text = "Encomenda número 912 345 678 expedida ontem."
+tags = ["negative", "untied_number"]
+expected = []
+
+[[case]]
+id = "d244-neg-es-9digit-invoice"
+lang = "es"
+category = "NEGATIVE"
+text = "Factura referencia 612 345 678 archivada."
+tags = ["negative", "untied_number"]
+expected = []
+
+[[case]]
+id = "d244-neg-pl-9digit-parcel"
+lang = "pl"
+category = "NEGATIVE"
+text = "Paczka magazynowa 601-234-567 dotarła."
+tags = ["negative", "untied_number"]
+expected = []
+
+[[case]]
+id = "d244-neg-cs-9digit-catalog"
+lang = "cs"
+category = "NEGATIVE"
+text = "Katalogová položka 601234567 není skladem."
+tags = ["negative", "untied_number"]
+expected = []
+
+[[case]]
+id = "d244-neg-uk-bad-rnokpp"
+lang = "uk"
+category = "NEGATIVE"
+text = "РНОКПП з помилкою 2854301982 не приймається."
+tags = ["negative", "invalid_checksum"]
+expected = []
+
+[[case]]
+id = "d244-neg-pl-bad-pesel"
+lang = "pl"
+category = "NEGATIVE"
+text = "Niepoprawny PESEL 90010112340 w formularzu."
+tags = ["negative", "invalid_checksum"]
+expected = []
+
+[[case]]
+id = "d244-neg-de-bad-steuer"
+lang = "de"
+category = "NEGATIVE"
+text = "Ungültige Steuer-ID 86095742718 im Muster."
+tags = ["negative", "invalid_checksum"]
+expected = []
+
+[[case]]
+id = "d244-neg-lt-bad-kodas"
+lang = "lt"
+category = "NEGATIVE"
+text = "Neteisingas kodas 39001011238 pavyzdyje."
+tags = ["negative", "invalid_checksum"]
+expected = []
+
+[[case]]
+id = "d244-neg-ro-bad-cnp"
+lang = "ro"
+category = "NEGATIVE"
+text = "CNP invalid 1901301123452 pentru verificare."
+tags = ["negative", "invalid_checksum"]
+expected = []
+
+[[case]]
+id = "d244-neg-fr-bad-nir"
+lang = "fr"
+category = "NEGATIVE"
+text = "Numéro NIR erroné 1 85 05 78 006 084 92."
+tags = ["negative", "invalid_checksum"]
+expected = []
+
+[[case]]
+id = "d244-neg-pt-bad-nif"
+lang = "pt"
+category = "NEGATIVE"
+text = "NIF inválido: 200000013 no teste."
+tags = ["negative", "invalid_checksum"]
+expected = []
+
+[[case]]
+id = "d244-neg-es-bad-cif"
+lang = "es"
+category = "NEGATIVE"
+text = "CIF incorrecto: B12345675 en el ejemplo."
+tags = ["negative", "invalid_checksum"]
+expected = []
+
+[[case]]
+id = "d244-neg-pt-unlabelled-nif"
+lang = "pt"
+category = "NEGATIVE"
+text = "Lote 200000012 guardado no armazém."
+tags = ["negative", "untied_number"]
+expected = []
+
+[[case]]
+id = "d244-neg-es-unlabelled-cif"
+lang = "es"
+category = "NEGATIVE"
+text = "Código de pieza B12345674 en inventario."
+tags = ["negative", "untied_number"]
+expected = []
+
+[[case]]
+id = "d244-neg-pl-unlabelled-nip"
+lang = "pl"
+category = "NEGATIVE"
+text = "Numer zamówienia w magazynie 123-456-32-18."
+tags = ["negative", "untied_number"]
+expected = []
+
+[[case]]
+id = "d244-neg-es-bad-homoglyph-nie"
+lang = "es"
+category = "NEGATIVE"
+text = "NIE erróneo \u04251234567\u0410 sin letra válida."
+tags = ["negative", "invalid_checksum", "homoglyph"]
+expected = []
+
+[[case]]
+id = "d244-neg-es-bad-homoglyph-iban"
+lang = "es"
+category = "NEGATIVE"
+text = "IBAN inválido \u0415S00 0000 0000 0000 0000 0000."
+tags = ["negative", "invalid_checksum", "homoglyph"]
+expected = []
+
+[[case]]
+id = "d244-neg-uk-bad-unzr-month"
+lang = "uk"
+category = "NEGATIVE"
+text = "Помилковий запис 19901312-00123 із місяцем 13."
+tags = ["negative", "invalid_checksum"]
+expected = []
+
+[[case]]
+id = "d244-neg-uk-bad-unzr-year"
+lang = "uk"
+category = "NEGATIVE"
+text = "Архівний шифр 18500512-00123 у каталозі."
+tags = ["negative", "ordinary_text"]
+expected = []
+
+[[case]]
+id = "d244-neg-uk-version-1"
+lang = "uk"
+category = "NEGATIVE"
+text = "Оновлення пакета версії 1.12345678901.2 доступне."
+tags = ["negative", "version"]
+expected = []
+
+[[case]]
+id = "d244-neg-en-version-2"
+lang = "en"
+category = "NEGATIVE"
+text = "Release build 2.9876543210.0 passed verification."
+tags = ["negative", "version"]
+expected = []
+
+[[case]]
+id = "d244-neg-en-time-colons"
+lang = "en"
+category = "NEGATIVE"
+text = "The backup completed at 12:30:45 without errors."
+tags = ["negative", "ordinary_text"]
+expected = []
+
+[[case]]
+id = "d244-neg-en-cpp-scope"
+lang = "en"
+category = "NEGATIVE"
+text = "Use std::vector or ::1 loopback in documentation."
+tags = ["negative", "ordinary_text"]
+expected = []
+
+[[case]]
+id = "d244-neg-en-bad-ipv6"
+lang = "en"
+category = "NEGATIVE"
+text = "Malformed address 2001:db8:::1 was rejected."
+tags = ["negative", "invalid_checksum"]
+expected = []

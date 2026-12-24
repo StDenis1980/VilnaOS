@@ -276,6 +276,10 @@ def extras(
     return "".join(f"\n\n{part}" for part in added)
 
 
+# For how many messages after a letter questions about it are answered from its lines.
+LETTER_TURNS = 6
+
+
 class Conversation:
     def __init__(
         self,
@@ -345,6 +349,10 @@ class Conversation:
         self.official_letters = official_letters
         # The request that was answered with "paste it here": the next message may be the letter.
         self._letter_asked: str | None = None
+        # Lines of the last explained letter and for how many messages questions use them.
+        self._letter_facts: tuple[str, ...] = ()
+        self._letter_turns = 0
+        self._letter_suspect = False
         # [tools] recipes: the secretary's frequent requests as fixed steps (gloxi.secretary).
         self.recipes = recipes
         # [tools] freelance: letters, translations, receipts, contracts, archive (gloxi.freelance).
@@ -397,6 +405,7 @@ class Conversation:
         self.cloud_from = 0
         self.sent_to_cloud = False
         self._letter_asked = None
+        self._letter_facts, self._letter_turns = (), 0
         self._asking = None  # a grant already given lasts until the service ends
         self._confirming = self._approved = None
         self._recent_sources, self._follow_ups = [], 0
@@ -484,6 +493,9 @@ class Conversation:
             return f"{self._letter_asked.rstrip(':')}:\n{text}"
         return None
 
+    def _about_letter(self, text: str) -> bool:
+        return self._letter_turns > 0 and official_letter.asks_about(text)
+
     def _guarded(self, text: str) -> tuple[str, str] | None:
         """(usage-log path, fixed answer) for a request the model must not answer."""
         if told := delete_guard.answer(text):
@@ -497,7 +509,7 @@ class Conversation:
         fixed = delete_guard.match(text) or dose_guard.match(text)
         if (self.scam_check and scam_check.wants(text)) or fixed:
             force = "local"  # fixed rules answer; the text goes nowhere
-        if self._letter(text) is not None:
+        if self._letter(text) is not None or self._about_letter(text):
             force = "local"  # a letter from an office or a bank stays here
         return self.router.decide(text, force=force)
 
@@ -632,11 +644,28 @@ class Conversation:
             return
         letter = self._letter(text)
         self._letter_asked = None
+        if letter is None and self._about_letter(text):
+            told = official_letter.follow_up(
+                text, self._letter_facts, self.ui_lang, suspect=self._letter_suspect
+            )
+            self._letter_turns -= 1
+            self._way("official_letter")
+            self.history.append({"role": "user", "content": text})
+            self.history.append({"role": "assistant", "content": told})
+            self.cloud_from = len(self.history)
+            yield told
+            return
+        self._letter_turns -= 1
         if letter is not None:
             # The program reads the letter; the local model only says it in plain words.
             told = official_letter.answer(letter, self.ui_lang, self.router.complete_local)
             if told in (say["paste"] for say in official_letter.SAY.values()):
                 self._letter_asked = text.strip()
+            else:
+                body = official_letter.letter_of(letter)
+                self._letter_facts = official_letter.facts(body)
+                self._letter_suspect = official_letter.is_suspect(body)
+                self._letter_turns = LETTER_TURNS
             self._way("official_letter")
             self.history.append({"role": "user", "content": official_letter.KEPT})
             self.history.append({"role": "assistant", "content": told})
@@ -762,6 +791,7 @@ class Conversation:
         parts: list[str] = []
         search_results: object | None = None
         listed_sources: list[sources.Source] = []  # what news and search returned, numbered
+        searched_in_vain = False  # a search ran in this message and gave no source
         # "Give me the link" comes as a later message, with no new search (#774).
         earlier_sources = self._recent_sources if self._follow_ups > 0 else []
         self._follow_ups -= 1
@@ -1042,6 +1072,9 @@ class Conversation:
                         listed_sources.extend(new)
                         if not new:
                             empty = outcome
+                            searched_in_vain = True
+                    elif call.name in sources.FUNCTIONS and outcome.status == "denied":
+                        searched_in_vain = True  # the person refused this search
                     if outcome.status == "done" and call.name == "web_search":
                         search_results = outcome.result
                     if outcome.status == "done" and call.name == "calculate":
@@ -1086,6 +1119,9 @@ class Conversation:
                 # Nothing to cite: fixed words, the model is not asked to fill the gap.
                 lang = lang_hint.choose(helpdocs.guess_language(text), self.ui_lang)
                 told = sources.why_nothing(empty.status, empty.result, lang)
+                result = empty.result if isinstance(empty.result, dict) else {}
+                if result.get("reason") == "not_configured":
+                    told = search_confirm.no_key(lang)
                 told = f"\n\n{told}" if parts else told
                 parts.append(told)
                 yield told
@@ -1181,7 +1217,15 @@ class Conversation:
         answer = "".join(parts)
         if listed_sources:
             self._recent_sources, self._follow_ups = listed_sources, sources.FOLLOW_UPS
-        elif earlier_sources and (dropped or sources.numbers_in(answer, len(earlier_sources))):
+        elif searched_in_vain and not listed_sources:
+            # A later search that found nothing, failed or was refused ends the
+            # earlier sources: a follow-up must not bring their addresses back.
+            self._recent_sources, self._follow_ups = [], 0
+        elif (
+            earlier_sources
+            and not searched_in_vain
+            and (dropped or sources.numbers_in(answer, len(earlier_sources)))
+        ):
             listed_sources = earlier_sources  # a follow-up about the last search
         if listed_sources:
             # The list is the program's: title and address as the source sent them.

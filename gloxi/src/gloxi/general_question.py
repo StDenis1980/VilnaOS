@@ -26,7 +26,8 @@ SYSTEM = (
 _COMPARE = re.compile(
     r"\b(?:порівня|compar(?!t)|porówn|vergleich|confront|paragon|porovn|srovn|palygin"
     r"|difference between|what's better|which is better|чим відрізня|яка різниця|що краще"
-    r"|diferencia entre|różnic[aę] między|unterschied zwischen|différence entre"
+    r"|diferencia entre|en qu[eé] se diferencia|qu[eé] es mejor|cuál es mejor"
+    r"|różnic[aę] między|unterschied zwischen|différence entre"
     r"|differenza tra|diferența dintre|rozdíl mezi|kuo skiriasi)"
 )
 # The person's own things, and things Gloxi has functions for: then the usual prompt.

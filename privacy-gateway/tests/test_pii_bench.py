@@ -225,12 +225,31 @@ def test_cli_enable_flag_json_output_and_strict(monkeypatch, capsys):
     assert "negative_fp_rate" in payload
 
 
-def test_cli_thresholds_return_exit_code_1(monkeypatch, capsys):
+def test_cli_thresholds_return_exit_code_1(monkeypatch, capsys, tmp_path):
     monkeypatch.setenv(pii_bench.ENV_FLAG, "1")
-    assert pii_bench.main(["--min-recall", "1.0"]) == 1
-    assert pii_bench.main(["--max-fp", "0"]) == 1
-    assert pii_bench.main(["--max-leaks", "0"]) == 1
-    assert pii_bench.main(["--min-recall", "0.5", "--min-precision", "0.5"]) == 0
+    # Synthetic corpus with one intentional miss (unlabelled name) and one FP-like
+    # case (valid email in a negative control) so threshold enforcement is tested
+    # independently of the built-in corpus's improving accuracy.
+    corpus = tmp_path / "thresholds.toml"
+    corpus.write_text(
+        "[[case]]\n"
+        'id = "t-miss"\n'
+        'lang = "en"\n'
+        'category = "NAME"\n'
+        'text = "Hello Taras Melnyk in free text."\n'
+        'expected = [{ kind = "NAME", value = "Taras Melnyk" }]\n\n'
+        "[[case]]\n"
+        'id = "t-fp"\n'
+        'lang = "en"\n'
+        'category = "NEGATIVE"\n'
+        'text = "Contact olena@example.com for info."\n'
+        "expected = []\n",
+        encoding="utf-8",
+    )
+    assert pii_bench.main(["--corpus", str(corpus), "--min-recall", "1.0"]) == 1
+    assert pii_bench.main(["--corpus", str(corpus), "--max-fp", "0"]) == 1
+    assert pii_bench.main(["--corpus", str(corpus), "--max-leaks", "0"]) == 1
+    assert pii_bench.main(["--min-recall", "0.95", "--min-precision", "0.95"]) == 0
     capsys.readouterr()
 
 

@@ -15,7 +15,8 @@ phishing letter (research g100). So the program, not a model:
 
 Only "in plain words" comes from the local model, in up to three sentences;
 sentences with digits, links or a verdict (genuine, fake, ignore) are dropped.
-The model is not asked in Ukrainian (Qwen3 4B writes it badly, #780). The
+The model is not asked in Ukrainian or Polish (Qwen3 4B writes them badly or
+makes things up), nor about a letter with scam signs or a foreign address. The
 letter stays on this computer and is not kept in the conversation.
 
 Ukrainian, English, Spanish and Polish. Off until measured: ``[tools]
@@ -71,8 +72,13 @@ _ASK = _rx(
     r"\b(wyjaśnij|wytłumacz|co to za|nie rozumiem)\b[^.\n]{0,40}\b(pismo|pisma|list|"
     r"wezwanie|decyzj\w+|upomnienie)\b",
     r"\bpismo urzędowe\b",
+    r"\bщо (мені |тут )?(пишуть|написано)\b",
+    r"\bщо (від мене )?хочуть\b[^.\n]{0,30}(лист|повідомленн)",
+    r"\bque (dice|pone)\b[^.\n]{0,20}\b(carta|notificacion)\b",
+    r"\bo co chodzi\b[^.\n]{0,30}\b(piśmie|liście|wezwaniu|decyzji)\b",
+    r"\bwhat does\b[^.\n]{0,20}\b(letter|notice)\b[^.\n]{0,10}\b(mean|say)\b",
 )
-_THIS = _rx(r"\b(цей|це|ця|цю|this|esta|este|to)\b|офіційн|official|oficial|urzędow")
+_THIS = _rx(r"\b(цей|це|ця|цю|this|esta|este|to|tym)\b|пишуть|офіційн|official|oficial|urzędow")
 # "Write an official letter" is another job.
 _WRITE = _rx(r"\b(напиши|склади|підготуй|write|draft|escribe|redacta|napisz|przygotuj)\b")
 
@@ -89,7 +95,13 @@ _KINDS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("ua_vymoha", _rx(r"податков\w+ вимог")),
     ("ua_ppr", _rx(r"податков\w+ повідомленн\w+[- ]рішенн")),
     ("ua_akt", _rx(r"акт\w* (документальної |камеральної |фактичної )?перевірки")),
-    ("ua_pension", _rx(r"(припинен|перерахун)\w*[^.\n]{0,40}(виплат|пенсі|допомог)\w*")),
+    (
+        "ua_pension",
+        _rx(
+            r"(припинен|перерахун)\w*[^.\n]{0,40}(виплат|пенсі|допомог)\w*",
+            r"(виплат|пенсі|допомог)\w*[^.\n]{0,40}(припинен|припинят|перераху)\w*",
+        ),
+    ),
     ("pl_tytul", _rx(r"tytuł\w* wykonawcz")),
     ("pl_upomnienie", _rx(r"\bupomnieni[ea]\b")),
     ("pl_zaplata", _rx(r"wezwani[ea] do zapłaty")),
@@ -198,9 +210,50 @@ _DEADLINE = _rx(
     r"\bw terminie\b|\bdo dnia\b|\bdni od\b|termin płatności",
     r"\bwithin \d+|\bdeadline\b|\bdue (date|by)\b|\bno later than\b|\bpay by\b",
 )
+# "Do not pay yet" has no sum in it, yet it is what matters most about one.
+_PAY = _rx(r"сплат|сплач|плати|оплат|\bpag(ar|o|ue|a)\b|ingres|płac|zapłat|wpłat|\bpay(ment)?\b")
+# A question about the letter just explained: paying, its deadline or what to do
+# with it. A bare "when" or "what" is a question about something else.
+_ABOUT = re.compile(
+    "|".join(
+        _fold(p)
+        for p in (
+            r"\bскільки\b.{0,30}\b(с|за|о)?плати(ти)?\b",
+            r"\bдо (якого|коли)\b.{0,30}\b((с|за|о)?плат|відпов)",
+            r"\b(який|коли) .{0,12}(строк|термін)\b|\bяка .{0,12}сума\b",
+            r"\bщо (мені )?(тепер |зараз )?(з цим )?робити(?: тепер| з цим| з листом)?[?.!]*$",
+            r"\bcuanto\b.{0,30}\bpagar\b",
+            r"\bcuando\b.{0,30}\b(pagar|contestar|responder|recurrir)\b",
+            r"\b(que|cual es el) (plazo|importe)\b",
+            r"\bque (tengo que |debo )?hacer(?: ahora| con esto| con la carta)?[?.!]*$",
+            r"\bile\b.{0,30}\b(za)?płacic\b",
+            r"\b(do )?kiedy\b.{0,30}\b((za)?płac|odpowied)",
+            r"\b(jaki|jaka) .{0,12}(termin|kwota)\b",
+            r"\bco (mam )?(teraz )?(z tym )?(z)?robić(?: teraz| z tym| z pismem)?[?.!]*$",
+            r"\bhow much (do|must|should) i\b.{0,20}\bpay\b",
+            r"\bwhen (do|must|should) i\b.{0,20}\b(pay|reply|answer|appeal)\b",
+            r"\b(what|when)('s| is) the (deadline|amount)\b",
+            r"\bwhat (should|do) i (have to |need to )?do"
+            r"(?: now| with (it|this|the letter))?[?.!]*$",
+            r"^[^\w]*до (якого|коли)( числа| дня)?[?.!]*$",
+            r"^[^\w]*(hasta cuando|do kiedy|by when)[?.!]*$",
+            # Paying or acting, asked with no other topic: the whole message is the
+            # question. The model made up "yes, pay" about a phishing letter (KLX, #807).
+            r"^[^\w]*((а|то|і|чи|мені|це|треба|потрібно|маю|я) )*(за|с|о)?плати(ти|ть)"
+            r"( (треба|потрібно|це|щось|зараз))*[^\w]*$",
+            r"^[^\w]*((entonces|y) )?(tengo que|hay que|debo) pagar( algo| esto| ahora)?[^\w]*$",
+            r"^[^\w]*¿?(y )?(que )?pago[^\w]*$",
+            r"^[^\w]*¿?(y )?que hago(?: ahora| con esto| con la carta)?[^\w]*$",
+            r"^[^\w]*((so|and) )?(do|must|should) i (have to |need to )?pay"
+            r"( it| this| anything| now)?[^\w]*$",
+            r"^[^\w]*((a|to) )?(czy )?(mam|trzeba|musze)( to)?( za)? ?płacic( teraz| coś)?[^\w]*$",
+        )
+    )
+)
+MAX_FACTS = 8
 _MONEY = re.compile(
     r"(?i)(?:(?:€|£|\$)\s?\d[\d .,]{0,20}"
-    r"|\d[\d \u00a0.,]{0,20}\s?(?:€|£|грн|гривень|zł|PLN|EUR|UAH|USD))"
+    r"|\d[\d \u00a0.,]{0,20}\s?(?:€|£|(?:грн|гривень|zł|PLN|EUR|UAH|USD)(?![^\W\d_])))"
 )
 _MONTHS = {
     name: number
@@ -334,6 +387,12 @@ def lookalikes(links: tuple[scam_check.Link, ...]) -> tuple[str, ...]:
     return tuple(found)
 
 
+def unofficial(links: tuple[scam_check.Link, ...]) -> tuple[scam_check.Link, ...]:
+    """Addresses that are not of any body in the directory."""
+    own = [d for body in channels().values() for d in body["domains"]]
+    return tuple(x for x in links if not any(x.host == d or x.host.endswith("." + d) for d in own))
+
+
 def kind(text: str) -> str | None:
     folded = _fold(text)
     return next((name for name, pattern in _KINDS if pattern.search(folded)), None)
@@ -365,10 +424,66 @@ def wants(text: str) -> bool:
 
 def follows(text: str) -> bool:
     """Whether a message sent after "paste it here" is the letter itself."""
-    text = text[:MAX_TEXT]
-    return len(text.strip()) >= MIN_LETTER and bool(
-        kind(text) or senders(text) or ibans(text) or _MONEY.search(text) or scam_check.links(text)
+    text = text[:MAX_TEXT].strip()
+    if len(text) < MIN_LETTER:
+        return False
+    marked = kind(text) or senders(text) or ibans(text) or _MONEY.search(text)
+    # A letter need not have any of those: several lines or a salutation will do.
+    # One long line with neither is most likely an order about something else.
+    greeted = re.match(_fold(r"\W*(шановн|estimad|dear\b|szanown)"), _fold(text))
+    return bool(marked or scam_check.links(text) or greeted) or text.count("\n") >= 2
+
+
+def facts(letter: str) -> tuple[str, ...]:
+    """The lines about money, paying and deadlines, quoted, for later questions."""
+    return tuple(
+        _quote(s)
+        for s in _sentences(letter[:MAX_TEXT])
+        if _MONEY.search(s) or _PAY.search(_fold(s)) or _DEADLINE.search(_fold(s))
+    )[:MAX_FACTS]
+
+
+def is_suspect(letter: str) -> bool:
+    """Signs of a scam, as in the answer about the letter."""
+    checked = scam_check.check(letter)
+    foreign = unofficial(checked.links)
+    return bool(
+        lookalikes(checked.links)
+        or checked.bad_links
+        or set(checked.signs) - scam_check._WEAK - {"money"}
+        or (checked.signs and foreign)
     )
+
+
+def letter_of(text: str) -> str:
+    split = _split(text)
+    return split[1] if split else ""
+
+
+def asks_about(text: str) -> bool:
+    """A short question about money, a deadline or what to do, after a letter."""
+    folded = _fold(text.strip())
+    if len(text) >= MAX_REQUEST or "\n" in folded or _WRITE.search(folded):
+        return False
+    return bool(_ABOUT.search(folded))
+
+
+def follow_up(
+    text: str, lines: tuple[str, ...], ui_lang: str | None = None, *, suspect: bool = False
+) -> str:
+    """The letter's own lines: a model retelling them gets sums and dates wrong (KLX, #807)."""
+    lang = language(text, ui_lang)
+    say = SAY[lang]
+    if suspect:
+        # The demands of a possible scam are not repeated back as the answer.
+        return "\n".join([say["signs"], scam_check.SAY[lang]["advice"], "", say["check_other"]])
+    found = [f"- {line}" for line in lines] or [say["nothing"]]
+    found += [
+        "- " + say["iban_bad"].format(iban=f"`{plain_line(i.shown)}`")
+        for i in ibans("\n".join(lines))
+        if not i.ok
+    ]
+    return "\n".join([say["again"], *found, "", say["count"], say["advice"]])
 
 
 def language(text: str, fallback: str | None) -> str:
@@ -377,11 +492,15 @@ def language(text: str, fallback: str | None) -> str:
     question = _fold(split[0] if split else text[:MAX_REQUEST])
     if re.search(r"[\u0400-\u04ff]", question):
         return "uk"
-    if re.search(_fold(r"\b(wyjaśnij|wytłumacz|co to za|nie rozumiem|pismo)\b"), question):
+    if re.search(
+        _fold(r"\b(wyjaśnij|wytłumacz|co to za|nie rozumiem|pismo|o co chodzi|piśmie)\b"), question
+    ):
         return "pl"
-    if re.search(r"\b(explica|explicame|carta|que|entiendo)\b", question):
+    if re.search(r"\b(explica|explicame|carta|que|entiendo|cuanto|cuando|plazo|pagar)\b", question):
         return "es"
-    if re.search(r"\b(explain|what|letter|notice|understand)\b", question):
+    if re.search(r"\b(ile|kiedy|termin|zapłacic|płacic)\b", question):
+        return "pl"
+    if re.search(r"\b(explain|what|letter|notice|understand|how|when|pay|deadline)\b", question):
         return "en"
     return fallback if fallback in LANGS else "en"
 
@@ -389,6 +508,7 @@ def language(text: str, fallback: str | None) -> str:
 SAY: dict[str, dict[str, str]] = {
     "uk": {
         "paste": "Встав сюди текст листа разом із запитанням — я розберу його.",
+        "again": "Переказувати не буду, щоб не помилитися. Ось що сказано в самому листі:",
         "what": "Що це за лист",
         "sender": "Відправник, названий у листі",
         "unknown_sender": "Відправника серед відомих мені установ я не впізнала.",
@@ -424,6 +544,7 @@ SAY: dict[str, dict[str, str]] = {
     },
     "en": {
         "paste": "Paste the text of the letter here with your question and I will go through it.",
+        "again": "I will not retell it, to avoid mistakes. This is what the letter itself says:",
         "what": "What this letter is",
         "sender": "Sender named in the letter",
         "unknown_sender": "I did not recognise the sender among the bodies I know.",
@@ -458,6 +579,7 @@ SAY: dict[str, dict[str, str]] = {
     },
     "es": {
         "paste": "Pega aquí el texto de la carta junto con tu pregunta y la reviso.",
+        "again": "No lo resumo para no equivocarme. Esto es lo que dice la propia carta:",
         "what": "Qué es esta carta",
         "sender": "Remitente que figura en la carta",
         "unknown_sender": "No reconozco al remitente entre los organismos que conozco.",
@@ -493,6 +615,7 @@ SAY: dict[str, dict[str, str]] = {
     },
     "pl": {
         "paste": "Wklej tu treść pisma razem z pytaniem, a je przejrzę.",
+        "again": "Nie streszczam, by się nie pomylić. Oto co mówi samo pismo:",
         "what": "Co to za pismo",
         "sender": "Nadawca wskazany w piśmie",
         "unknown_sender": "Nie rozpoznaję nadawcy wśród znanych mi urzędów.",
@@ -537,9 +660,18 @@ _VERDICT = _rx(
 )
 
 
+# Nor retell a demand for data, a click, haste or silence.
+_DEMAND = _rx(
+    r"card (number|details)|password|\bpin\b|\bcode\b|click|\blink\b|personal (information|data|"
+    r"details)|immediately|right away|urgent|do not (discuss|tell|mention)",
+    r"tarjeta|contrasena|\bclave\b|codigo|enlace|\bclic|datos personales|inmediat|urgente|"
+    r"no (hable|comente|diga|cuente)",
+)
+
+
 def plain_words(letter: str, lang: str, complete: Callable[[list[Message], dict], str]) -> str:
     """Up to three sentences of the model on what the sender asks; "" when none may stand."""
-    if lang == "uk":
+    if lang in ("uk", "pl"):
         return ""
     system = (
         f"In {_ENGLISH_NAMES[lang]}, say in at most three short sentences what the sender of "
@@ -569,6 +701,7 @@ def plain_words(letter: str, lang: str, complete: Callable[[list[Message], dict]
         for s in _sentences(said)
         if not re.search(r"\d|://|www\.", s)
         and not _VERDICT.search(_fold(s))
+        and not _DEMAND.search(_fold(s))
         and not scam_check.links(s)
     ]
     return " ".join(kept[:MAX_SENTENCES])
@@ -607,23 +740,23 @@ def answer(
     checked = scam_check.check(letter)
     signs = scam_check.SAY[lang]
     fake = lookalikes(checked.links)
-    strong = (fake or checked.bad_links or set(checked.signs) - scam_check._WEAK - {"money"}) or (
-        "money" in checked.signs and checked.links
-    )
+    foreign = [x for x in unofficial(checked.links) if x.host not in fake]
+    strong = is_suspect(letter)
     scam = [say["signs"] if strong else say["weigh"] if checked.signs else say["none"]]
     scam += [f"- {signs[s]}" for s in checked.signs]
     scam += [f"- {say['lookalike'].format(host=scam_check._shown(h))}" for h in fake]
     scam += [
         f"- {signs[x.why].format(host=scam_check._shown(x.host))}"
-        for x in checked.bad_links[: scam_check.MAX_HOSTS]
-        if x.host not in fake
+        for x in foreign[: scam_check.MAX_HOSTS]
     ]
     scam += [say["check"].format(site=b["site"]) for b in bodies] or [say["check_other"]]
 
     parts = [(say["what"], what), (say["scam"], scam)]
 
-    # 3. In plain words, from the model.
-    if complete is not None and (said := plain_words(letter, lang, complete)):
+    # 3. In plain words, from the model. Never for a letter that may be a scam or
+    # carries an address: the model retells what the sender demands (KLX, #807).
+    suspect = strong or unofficial(checked.links)
+    if complete is not None and not suspect and (said := plain_words(letter, lang, complete)):
         parts.append((say["plain"], [said]))
 
     # 4. Data.

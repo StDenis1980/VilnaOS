@@ -10,6 +10,7 @@ plan's values and the survey of the disks.
 
 from __future__ import annotations
 
+import unicodedata
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
@@ -219,9 +220,18 @@ def short_disk_name(disk: dict[str, Any] | None, _: Texts) -> str | None:
     return _(conv.DISK_UNNAMED).format(name=disk.get("name"), size=gib)
 
 
+def visible(text: Any) -> Any:
+    """Disk names come from outside: no format or control characters (such as
+    U+202E) that could draw another disk's name on the Sandro screen."""
+    if not isinstance(text, str):
+        return text
+    return "".join(" " if unicodedata.category(c) in ("Cf", "Cc") else c for c in text).strip()
+
+
 def disk_name(disk: dict[str, Any] | None, _: Texts) -> str | None:
     if not disk:
         return None
+    disk = {**disk, "model": visible(disk.get("model")), "name": visible(disk.get("name"))}
     if disk.get("model"):
         return _(DISK).format(
             model=disk["model"], name=disk.get("name"), size=size(disk.get("size"), _)

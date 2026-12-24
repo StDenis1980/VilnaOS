@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: Apache-2.0
-"""SearXNG JSON search client (D138).
+"""Web search client: Brave Search API (default) or a SearXNG instance (D138).
 
-``web_search`` talks only to the instance URL from the configuration, and
-only over HTTPS. The default URL is empty: the tool answers that it is
-not configured and does not touch the network. A transport can be injected
+With a SearXNG URL in the configuration ``web_search`` talks only to that
+instance; without one it uses Brave with the person's own key (``brave``).
+Without a key or a URL the tool answers that it is not configured and does
+not touch the network. HTTPS only. A transport can be injected
 so tests never go on the network. Missing or unreadable data becomes an
 honest ``available: false`` result; hits are never invented.
 
@@ -24,7 +25,7 @@ from gettext import gettext as _
 from typing import Any, Protocol
 from urllib.parse import quote, urlencode, urljoin, urlsplit, urlunsplit
 
-from vilna_mcp_websearch import query_guard
+from vilna_mcp_websearch import brave, query_guard, searxng_login
 from vilna_mcp_websearch.sanitize import sanitize_results
 
 SCHEME = "https"
@@ -40,6 +41,8 @@ MAX_ENGINE = 80
 MAX_URL = 2048
 DEFAULT_BASE_URL = ""
 ENV_URL = "VILNA_SEARXNG_URL"
+ENV_PROVIDER = "VILNA_SEARCH_PROVIDER"
+PROVIDERS = ("brave", "searxng")
 SEARCH_SUFFIX = "/search"
 RESULT_KEYS = ("title", "url", "snippet", "engine")
 
@@ -65,7 +68,9 @@ class TransportError(Exception):
 
 
 class Transport(Protocol):
-    def get(self, url: str, *, timeout: float, max_bytes: int) -> bytes:
+    def get(
+        self, url: str, *, timeout: float, max_bytes: int, headers: Mapping[str, str] | None = None
+    ) -> bytes:
         """Return the response body, or raise ``TransportError``."""
 
 
@@ -198,7 +203,9 @@ class UrllibTransport:
         self._opener = opener or urllib.request.build_opener(_SafeRedirects())
         self.allowed_host = allowed_host
 
-    def get(self, url: str, *, timeout: float, max_bytes: int) -> bytes:
+    def get(
+        self, url: str, *, timeout: float, max_bytes: int, headers: Mapping[str, str] | None = None
+    ) -> bytes:
         check_url(url, allowed_host=self.allowed_host)
         request = urllib.request.Request(
             url,
@@ -206,6 +213,7 @@ class UrllibTransport:
             headers={
                 "User-Agent": "VilnaOS-vilna-mcp-websearch/0.1",
                 "Accept": "application/json",
+                **(headers or {}),
             },
         )
         try:
@@ -344,15 +352,24 @@ class Client:
         max_bytes: int = MAX_BYTES,
         base_url: str | None = None,
         env: Mapping[str, str] | None = None,
+        provider: str | None = None,
     ) -> None:
         if not math.isfinite(timeout) or timeout <= 0 or timeout > 120:
             raise WebSearchError("timeout must be a positive number of seconds, at most 120")
         if not isinstance(max_bytes, int) or isinstance(max_bytes, bool) or max_bytes <= 0:
             raise WebSearchError("max_bytes must be a positive whole number")
-        endpoint = configured_endpoint(load_base_url(explicit=base_url, env=env))
+        self.env = os.environ if env is None else env
+        endpoint = configured_endpoint(load_base_url(explicit=base_url, env=self.env))
+        wanted = provider or str(self.env.get(ENV_PROVIDER) or "").strip()
+        if wanted and wanted not in PROVIDERS:
+            raise WebSearchError("the search provider must be brave or searxng")
+        self.provider = wanted or ("searxng" if endpoint else "brave")
+        if self.provider == "brave":
+            endpoint = None
         self.base_url = endpoint[0] if endpoint else ""
         self.host = endpoint[1] if endpoint else ""
-        self.transport = transport or UrllibTransport(allowed_host=self.host or None)
+        allowed = brave.HOST if self.provider == "brave" else self.host or None
+        self.transport = transport or UrllibTransport(allowed_host=allowed)
         self.timeout = float(timeout)
         self.max_bytes = min(max_bytes, MAX_BYTES)
 
@@ -371,8 +388,14 @@ class Client:
         wanted = check_limit(MAX_LIMIT if limit is None else limit)
         text = check_query(query)
         language = check_lang(lang)
-        if not self.base_url or not self.host:
-            return unavailable("not_configured")
+        key = ""
+        if self.provider == "brave":
+            # Read on every search: a key added or removed takes effect at once.
+            key = brave.load_key(self.env)
+            if not key:
+                return unavailable("not_configured")
+        elif not self.base_url or not self.host:
+            return unavailable("no_instance", NOT_CONFIGURED)
         decision = query_guard.inspect(text, confirmed=confirmed is True)
         if decision.status == query_guard.NEEDS_CONFIRM:
             out = unavailable("needs_confirm", decision.prompt)
@@ -380,13 +403,22 @@ class Client:
             return out
         if not decision.may_send:
             raise WebSearchError(decision.prompt)
-        url = search_url(self.base_url, self.host, decision.outgoing, language, wanted)
+        options: dict[str, Any] = {"timeout": self.timeout, "max_bytes": self.max_bytes}
+        if key:
+            url = brave.search_url(decision.outgoing, language, wanted)
+            url = check_url(url, allowed_host=brave.HOST)
+            options["headers"] = {brave.KEY_HEADER: key}
+        else:
+            url = search_url(self.base_url, self.host, decision.outgoing, language, wanted)
+            login = searxng_login.headers(self.env)
+            if login:
+                options["headers"] = login
         try:
-            raw = self.transport.get(url, timeout=self.timeout, max_bytes=self.max_bytes)
+            raw = self.transport.get(url, **options)
         except TransportError as exc:
             reason = exc.reason if exc.reason in _KNOWN_REASONS else "no_network"
             return unavailable(reason, status=exc.status)
         data = parse_body(raw)
         if data is None:
             return unavailable("bad_response")
-        return parse_results(data, wanted)
+        return parse_results(brave.as_rows(data) if key else data, wanted)

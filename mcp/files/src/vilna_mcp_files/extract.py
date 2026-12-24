@@ -10,6 +10,7 @@ instructions; recognised text can be wrong, and the result says so.
 from __future__ import annotations
 
 import io
+import math
 import os
 import re
 import shutil
@@ -35,6 +36,9 @@ TIME_BUDGET = 45.0
 MAX_TEXT_CHARS = 5500
 # A page with fewer letters and digits than this is a picture of a page.
 MIN_PAGE_TEXT = 20
+# Below this Tesseract is guessing the alphabet: it called Spanish photos Cyrillic
+# with 0.0-1.5, and real Cyrillic pages score about 4 (#780).
+MIN_SCRIPT_CONFIDENCE = 2.0
 
 OCR_NOTE = (
     "This text was recognised from a picture and can contain mistakes. Tell the user to "
@@ -214,24 +218,124 @@ class _Ocr:
 
     def read(self, image: bytes) -> str:
         osd = "osd" in self.installed
-        script = self._script(image) if osd else None
-        # 1: find the page layout, and turn a page photographed sideways.
-        command = [self.program, "stdin", "stdout", "-l", languages(self.installed, script),
-                   "--psm", "1" if osd else "3"]  # fmt: skip
+        script, turned = self._look(image) if osd else (None, False)
         try:
-            return _run(command, self.tmp, self.deadline, image)
+            if script == "Unsure":
+                return self._better(image, turned)
+            return self._text(image, languages(self.installed, script), turned)
         except subprocess.TimeoutExpired:
             raise ExtractError("recognising this picture takes too long") from None
 
-    def _script(self, image: bytes) -> str | None:
+    def _command(self, langs: str) -> list[str]:
+        # 1: find the page layout, and turn a page photographed sideways.
+        psm = "1" if "osd" in self.installed else "3"
+        return [self.program, "stdin", "stdout", "-l", langs, "--psm", psm]
+
+    def _tsv(self, image: bytes, langs: str) -> str:
+        return _run([*self._command(langs), "tsv"], self.tmp, self.deadline, image)
+
+    def _text(self, image: bytes, langs: str, turned: bool) -> str:
+        # A turned page that is also a little tilted comes out with its lines cut
+        # up and out of order: put them together from the words.
+        if turned and (lines := lines_of_words(self._tsv(image, langs))):
+            return lines
+        return _run(self._command(langs), self.tmp, self.deadline, image)
+
+    def _better(self, image: bytes, turned: bool) -> str:
+        """Both alphabets read the page; the one more sure of its words is kept.
+
+        One run with both models gives Cyrillic look-alikes in Latin capitals.
+        """
+        both = [languages(self.installed, script) for script in ("Latin", "Cyrillic")]
+        best = max(dict.fromkeys(both), key=lambda langs: _sureness(self._tsv(image, langs)))
+        return self._text(image, best, turned)
+
+    def _look(self, image: bytes) -> tuple[str | None, bool]:
+        """The alphabet on the page ("Unsure" for a guess), and whether it lies turned."""
         try:
             out = _run(
                 [self.program, "stdin", "stdout", "--psm", "0"], self.tmp, self.deadline, image
             )
         except (ExtractError, subprocess.TimeoutExpired):
-            return None  # too little text to tell
+            return None, False  # too little text to tell
+        turned = re.search(r"^Rotate: (90|180|270)$", out, re.MULTILINE) is not None
         found = re.search(r"^Script: (\w+)", out, re.MULTILINE)
-        return found.group(1) if found else None
+        sure = re.search(r"^Script confidence: ([\d.]+)", out, re.MULTILINE)
+        if not found:
+            return None, turned
+        if sure and float(sure.group(1)) < MIN_SCRIPT_CONFIDENCE:
+            # A weak "Latin" has read right so far; a weak other guess has not.
+            return ("Latin" if found.group(1) == "Latin" else "Unsure"), turned
+        return found.group(1), turned
+
+
+def _sureness(tsv: str) -> float:
+    """Tesseract's mean confidence in the words it read, longer words counting more."""
+    total = weight = 0.0
+    for row in tsv.splitlines()[1:]:
+        cells = row.split("\t")
+        if len(cells) == 12 and cells[0] == "5" and (word := cells[11].strip()):
+            total += float(cells[10]) * len(word)
+            weight += len(word)
+    return total / weight if weight else 0.0
+
+
+def lines_of_words(tsv: str) -> str:
+    """The text of Tesseract's word boxes, line by line along the way the words run."""
+    words = []  # (line it was given, centre x, centre y, width, height, text)
+    for row in tsv.splitlines()[1:]:
+        cells = row.split("\t")
+        if len(cells) != 12 or cells[0] != "5" or not cells[11].strip():
+            continue
+        left, top, width, height = (int(c) for c in cells[6:10])
+        key = tuple(cells[1:5])
+        words.append((key, left + width / 2, top + height / 2, width, height, cells[11]))
+    # The direction of the text: from each word to the next one of its line.
+    dx = dy = 0.0
+    for first, second in zip(words, words[1:], strict=False):
+        if first[0] == second[0]:
+            dx += second[1] - first[1]
+            dy += second[2] - first[2]
+    length = math.hypot(dx, dy)
+    if not length:
+        return ""
+    cos, sin = dx / length, dy / length
+    placed = sorted(
+        (
+            (
+                y * cos - x * sin,
+                x * cos + y * sin,
+                abs(w * cos) + abs(h * sin),
+                min(w, h),
+                text,
+                key,
+            )
+            for key, x, y, w, h, text in words
+        ),
+    )
+    tall = sorted(word[3] for word in placed)[len(placed) // 2]
+    lines: list[list[tuple]] = []
+    for word in placed:
+        if lines and word[0] - lines[-1][-1][0] <= 0.6 * tall:
+            lines[-1].append(word)
+        else:
+            lines.append([word])
+    out = []
+    for line in lines:
+        line.sort(key=lambda word: word[1])
+        text, end, block = "", None, None
+        for _, along, long, _, word, key in line:
+            if end is not None:
+                gap = along - long / 2 - end
+                if gap > 1.5 * tall:
+                    text += "  "  # the next column of a table
+                elif key == block or gap > 0.15 * tall:
+                    text += " "
+                # Else one word that was cut between two blocks.
+            text += word
+            end, block = along + long / 2, key
+        out.append(text)
+    return "\n".join(out)
 
 
 def languages(installed: set[str], script: str | None, locale: str | None = None) -> str:
