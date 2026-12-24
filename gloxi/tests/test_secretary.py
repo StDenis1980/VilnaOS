@@ -632,6 +632,21 @@ def test_a_failed_or_missing_backup_is_told_as_it_is():
     assert told == morning_digest_say("en", "backup_off")
 
 
+def test_a_refused_weather_request_says_it_was_not_allowed():
+    for code in ("denied_user", "denied_timeout"):
+        tools = Tools(outcomes={"weather_now": ("denied", code)})
+        told, _ = run(
+            tools, "What's the weather in Valencia now?", {"place": "Valencia", "days": 0}
+        )
+        assert told.startswith(secretary.WEATHER_DENIED["en"]), told
+
+
+def test_a_failed_weather_request_is_not_called_a_refusal():
+    tools = Tools(outcomes={"weather_now": ("error", "failed")})
+    told, _ = run(tools, "What's the weather in Valencia now?", {"place": "Valencia", "days": 0})
+    assert told == SAY["en"]["weather_none"]
+
+
 def morning_digest_say(lang, key):
     from gloxi import morning_digest
 

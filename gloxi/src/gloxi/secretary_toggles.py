@@ -115,9 +115,25 @@ _STATE_WORD = re.compile(
 _ON_OR_OFF_ASKED = re.compile(r"\b(?:is|are) (?:it |that |this )?(?:still )?(?:on|off)\s*\?")
 
 
+# "Can you …?" and "Is it possible to …?" ask for the change; "can you check whether …?" asks.
+_REQUEST = re.compile(
+    r"^\W*(?:(?:and|so|hey|gloxi|а|і|y|e)\W+)*"
+    r"(?:(?:can|could|would|will) you|is it (?:possible|ok|okay) (?:to|for you to)"
+    r"|would it be possible to|(?:você |voce )?pode[sr]?|poderia|puedes|podrías|es posible"
+    r"|(?:ти )?(?:не )?(?:можеш|могла? б)|чи (?:не )?(?:можеш|можна|міг|могла)"
+    r"|czy (?:możesz|można|mógłbyś|mogłabyś)|możesz|kannst du|könntest du|peux-tu|pourrais-tu"
+    r"|puoi|potresti|pots|podries|poți|ai putea|můžeš|mohl[a]? bys|ar gali|gal gali"
+    r"|ahal duzu|podes|poderías)(?!\w)"
+    r"(?!\W+(?:check|tell|see|say|confirm|перевір|скажи|подивись|comprobar|decirme|verificar"
+    r"|dizer|sprawdzić|powiedzieć))"
+)
+
+
 def asks_state(text: str) -> bool:
     """Whether the message asks how a setting is, rather than asking to change it."""
     low = text.casefold().replace("’", "'").strip()
+    if _REQUEST.match(low):
+        return False
     if _EN_STATE.match(low):
         return True
     if "?" not in low:

@@ -1776,8 +1776,6 @@ class Secretary:
         result = outcome.result if isinstance(outcome.result, dict) else {}
         if outcome.status == "denied":
             why = MailFlow._why_not(mail_flow.SAY[self.lang], outcome)
-        if outcome.status == "error" and outcome.label not in ("mail", "calendar"):
-            why = ""  # the sentence for an error names the mail and calendar program
             yield " ".join(filter(None, (WEATHER_DENIED[self.lang], why)))
             return
         if outcome.status != "done" or not result.get("available"):

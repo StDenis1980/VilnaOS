@@ -751,12 +751,25 @@ def test_a_question_about_the_state_is_answered_from_the_setting(text, values, t
         "чи можеш увімкнути нічне світло?",
         "czy możesz włączyć światło nocne?",
         "puedes activar la luz nocturna?",
+        "Is it possible to turn on night light?",
+        "Can you make sure night light is turned on?",
     ],
 )
 def test_a_polite_request_in_the_form_of_a_question_still_changes_the_setting(text):
     talk = Talk()
     talk.say(text)
     assert talk.desk.values["night_light"] is True
+
+
+def test_a_portuguese_polite_request_is_not_taken_for_a_question():
+    # No recipe knows "deixar ... ligada", so the model gets it, as before.
+    assert Talk().recipe("Você pode deixar a luz noturna ligada?") != "settings_state"
+
+
+def test_can_you_check_whether_it_is_on_only_reads():
+    talk = Talk()
+    talk.say("Can you check whether night light is enabled?")
+    assert talk.desk.names() == ["settings_get"]
 
 
 def test_a_negated_theme_request_is_left_to_the_model():
