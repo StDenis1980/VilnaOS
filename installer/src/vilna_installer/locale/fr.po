@@ -795,7 +795,7 @@ msgid "5 countries, 1 device at a time. After the first login Gloxi opens Proton
 msgstr "5 pays, 1 appareil à la fois. Après la première ouverture de session, Gloxi ouvre la page d'inscription de Proton, puis l'application."
 
 msgid "I have a Mullvad account number or code"
-msgstr "J'ai un numéro de compte ou un code Mullvad"
+msgstr "J’ai un numéro de compte ou un code Mullvad"
 
 msgid "For the most anonymity: no email, only an account number. After the first login Gloxi opens the Mullvad app."
 msgstr "Pour le plus d'anonymat : pas d'e-mail, seulement un numéro de compte. Après la première ouverture de session, Gloxi ouvre l'application Mullvad."

@@ -441,6 +441,35 @@ def test_allowed_forecast_url_passes():
     assert ALLOWED_HOST in url
 
 
+def test_own_server_is_used_only_when_the_setting_names_it(monkeypatch):
+    own = "weather.example.org"
+    assert own not in forecast_url(Coords(LAT, LON), kind="now", days=1)
+    with pytest.raises(TransportError):
+        check_url(f"https://{own}/v1/forecast?latitude=41.3&longitude=2.1")
+    monkeypatch.setenv("VILNA_WEATHER_HOST", own)
+    url = forecast_url(Coords(LAT, LON), kind="now", days=1)
+    assert url.startswith(f"https://{own}/")
+    assert check_url(url) == url
+    with pytest.raises(TransportError):
+        check_url("https://other.example.net/v1/forecast?latitude=41.3&longitude=2.1")
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        "127.0.0.1",
+        "localhost",
+        "a b.example.org",
+        "host.local",
+        "x/y.example.org",
+        "-a.example.org",
+    ],
+)
+def test_odd_host_setting_falls_back_to_the_public_host(monkeypatch, bad):
+    monkeypatch.setenv("VILNA_WEATHER_HOST", bad)
+    assert ALLOWED_HOST in forecast_url(Coords(LAT, LON), kind="now", days=1)
+
+
 def test_urllib_transport_rejects_a_foreign_host_without_opening_it(monkeypatch):
     opened = []
 

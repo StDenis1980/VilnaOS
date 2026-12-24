@@ -133,6 +133,8 @@ class Desktop:
                 continue  # it closed meanwhile
             meta = props.get("Metadata") or {}
             artists = meta.get("xesam:artist") or []
+            if isinstance(artists, str):
+                artists = [artists]  # a player that gives one artist as a string
             players.append(
                 {
                     "player": name.removeprefix(MPRIS_PREFIX),

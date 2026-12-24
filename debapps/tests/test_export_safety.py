@@ -57,7 +57,7 @@ def test_system_icons_names_and_invisible_marks_are_not_taken():
     assert "Icon[uk]" not in text
     assert values(text, "StartupWMClass") == ["pkg"]
     named = export.rewrite_desktop(
-        BASE.replace("Name=Example", "Name=‮Settings‬\nName[uk]=Налаштування"),
+        BASE.replace("Name=Example", "Name=\u202eSettings\u202c\nName[uk]=Налаштування"),
         "pkg",
         "pkg.desktop",
         taken_names=["settings", "налаштування"],

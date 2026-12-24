@@ -608,7 +608,21 @@ class Files:
                 raise FilesError(f"no file was moved: {reason}") from None
         finally:
             os.close(root_fd)
-        backup_id = self._journal_moves(root, done, made)
+        try:
+            backup_id = self._journal_moves(root, done, made)
+        except OSError as e:
+            # Without the journal the move could not be undone: take it back.
+            _, left = self._undo_moves(root, done, made)
+            if left:
+                where = ", ".join(str(item["path"]) for item in left[:5])
+                raise FilesError(
+                    f"the undo record could not be written ({e.strerror}) and the move could "
+                    f"not be taken back for {len(left)} file(s), which stay where they are "
+                    f"now: {where}"
+                ) from None
+            raise FilesError(
+                f"no file was moved: the undo record could not be written ({e.strerror})"
+            ) from None
         return {
             "path": str(root),
             "moved": len(done),
@@ -617,14 +631,30 @@ class Files:
         }
 
     def _move_one(self, src: Path, dst: Path) -> None:
-        """Hard-link then unlink: unlike a rename, it never replaces an existing file."""
+        """Hard-link then unlink: unlike a rename, it never replaces an existing file.
+
+        The source is checked again once it is linked: if it was swapped for a
+        link or another file after the check, the link is taken away. If the
+        source cannot be removed, the new link is taken away too, so a failed
+        move leaves no copy behind.
+        """
         sfd, dfd = self._open_dir(src.parent), self._open_dir(dst.parent)
         try:
             try:
                 os.link(src.name, dst.name, src_dir_fd=sfd, dst_dir_fd=dfd, follow_symlinks=False)
             except OSError as e:
                 raise FilesError(f"cannot move {src.name}: {e.strerror}") from None
-            os.unlink(src.name, dir_fd=sfd)
+            try:
+                st = os.stat(dst.name, dir_fd=dfd, follow_symlinks=False)
+                if not stat.S_ISREG(st.st_mode):
+                    raise FilesError(f"{src.name} is not a file")
+                os.unlink(src.name, dir_fd=sfd)
+            except (OSError, FilesError) as e:
+                with contextlib.suppress(OSError):
+                    os.unlink(dst.name, dir_fd=dfd)
+                if isinstance(e, FilesError):
+                    raise
+                raise FilesError(f"cannot move {src.name}: {e.strerror}") from None
         finally:
             os.close(sfd)
             os.close(dfd)
@@ -671,7 +701,7 @@ class Files:
         if root != Path(meta["path"]) or not root.is_dir():
             raise FilesError(f"backup {backup_id} belongs to another folder")
         try:
-            done = [(self.resolve(a), self.resolve(b)) for a, b in meta["moves"]]
+            done = [(self._recorded(a), self._recorded(b)) for a, b in meta["moves"]]
             made = list(meta["made"])
             if not all(
                 isinstance(m, str) and "/" not in m and m not in ("", ".", "..") for m in made
@@ -681,6 +711,25 @@ class Files:
             raise FilesError(f"backup {backup_id} is damaged") from None
         restored, skipped = self._undo_moves(root, done, made)
         return {"path": str(root), "restored": restored, "skipped": skipped, "undone": backup_id}
+
+    def _recorded(self, path: object) -> Path:
+        """A path of the undo journal of a move, as it was written: never followed.
+
+        ``resolve`` follows links, so a moved file or its folder that was
+        replaced by a link since would make the undo move the file the link
+        points to. The path is taken as spelled, must stay inside the allowed
+        folders, and a link anywhere on the way inside them is refused.
+        """
+        if not isinstance(path, str) or not os.path.isabs(path) or "\x00" in path:
+            raise ValueError("not a recorded path")
+        named = Path(os.path.normpath(path))
+        if str(named) != path.rstrip("/") and str(named) != path:
+            raise ValueError("not a recorded path")
+        parent = Path(os.path.realpath(named.parent))
+        if not self._inside_roots(parent / named.name):
+            raise FilesError(f"{path} is outside the allowed folders")
+        self._own(str(named))
+        return named
 
     def _own(self, path: str) -> None:
         """A link is not changed through: the change would land on another file.

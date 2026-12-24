@@ -178,11 +178,11 @@ def test_long_errors_are_cut_and_line_separators_escaped():
     server = Server(["vilna-backup"], FakeProgram({"error": "x" * 100_000}, code=1))
     text = call(server, "status")["content"][0]["text"]
     assert len(text) < 2000
-    server = Server(["vilna-backup"], FakeProgram({"name": "a b"}))
+    server = Server(["vilna-backup"], FakeProgram({"name": "a\u2028b"}))
     (line,) = serve_lines(
         server, '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"status"}}'
     )
-    assert line["result"]["structuredContent"] == {"name": "a b"}
+    assert line["result"]["structuredContent"] == {"name": "a\u2028b"}
     out = io.StringIO()
     server.serve(
         io.StringIO('{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"status"}}\n'),

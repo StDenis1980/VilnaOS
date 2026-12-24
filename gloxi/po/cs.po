@@ -1092,7 +1092,7 @@ msgstr "Co je nového v mé poště?"
 
 #: src/gloxi/gui/cards.py
 msgid "You said no"
-msgstr "Odmítl jsi"
+msgstr "Odmítli jste"
 
 #: src/gloxi/gui/controller.py
 msgid "Auto"

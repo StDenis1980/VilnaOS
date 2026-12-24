@@ -37,7 +37,7 @@ msgid "You may answer me by e-mail"
 msgstr "Pueden responderme por correo electrónico"
 
 msgid "E-mail address"
-msgstr "Dirección de correo electrónico"
+msgstr "Correo electrónico"
 
 msgid "You may publish it, without my address, after reading it"
 msgstr "Pueden publicarlo, sin mi dirección, después de leerlo"

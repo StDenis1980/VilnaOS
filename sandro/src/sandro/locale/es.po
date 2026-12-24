@@ -624,7 +624,7 @@ msgid "Undo an install or a removal of an app"
 msgstr "Deshacer la instalación o eliminación de una aplicación"
 
 msgid "Add a source of apps"
-msgstr "Añadir una fuente de aplicaciones"
+msgstr "Añadir fuente de aplicaciones"
 
 msgid "Install an app from a .flatpakref or .flatpak file"
 msgstr "Instalar una aplicación desde un archivo .flatpakref o .flatpak"
@@ -664,7 +664,7 @@ msgid "yes"
 msgstr "sí"
 
 msgid "a Vilna app"
-msgstr "una aplicación de Vilna"
+msgstr "aplicación de Vilna"
 
 msgid "no: Flathub has not checked who makes it"
 msgstr "no: Flathub no ha comprobado quién la hace"
@@ -830,7 +830,7 @@ msgid "Resume cloud folders"
 msgstr "Reanudar las carpetas en la nube"
 
 msgid "Stop syncing build folders"
-msgstr "Dejar de sincronizar las carpetas de compilación"
+msgstr "No sincronizar carpetas de compilación"
 
 msgid "Remove the copy of a cloud folder from this device"
 msgstr "Quitar de este equipo la copia de una carpeta de la nube"
@@ -900,7 +900,7 @@ msgid "Agents"
 msgstr "Agentes"
 
 msgid "Agents you let in"
-msgstr "Agentes a los que has dejado entrar"
+msgstr "Agentes que dejaste entrar"
 
 msgid "An agent appears here after you let it in."
 msgstr "Un agente aparece aquí cuando le dejas entrar."
@@ -912,7 +912,7 @@ msgid "Done."
 msgstr "Hecho."
 
 msgid "Let other AI agents ask Sandro"
-msgstr "Permitir que otros agentes de IA pidan acceso a Sandro"
+msgstr "Permitir que otros agentes de IA pidan a Sandro"
 
 msgid "No agents yet"
 msgstr "Aún no hay agentes"

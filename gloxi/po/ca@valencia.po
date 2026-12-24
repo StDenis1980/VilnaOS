@@ -1241,7 +1241,7 @@ msgstr "Gloxi t'escolta"
 
 #: src/gloxi/gui/panel.py
 msgid "Gloxi is ready"
-msgstr "Gloxi espera la teua pregunta"
+msgstr "Gloxi espera la pregunta"
 
 #: src/gloxi/gui/panel.py
 msgid "Gloxi is thinking"
@@ -1458,7 +1458,7 @@ msgstr "Programes per a Gloxi"
 
 #: src/gloxi/gui/window.py
 msgid "Read answers aloud"
-msgstr "Llig les respostes en veu alta"
+msgstr "Llig respostes en veu alta"
 
 #: src/gloxi/gui/window.py
 msgid "Report a problem or suggest something"

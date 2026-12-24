@@ -26,11 +26,12 @@ THEME = _folded((
     "mode", "modo", "gai$", "mod$", "aparen",
 ))  # fmt: skip
 DARK = _folded((
-    "темн", "dark", "oscur", "ciemn", "dunkel", "sombre", "scur", "întunec", "tmav", "tams",
+    "темн", "dark", "oscur", "ciemn", "dunk", "sombre", "scur", "întunec", "tmav", "tams",
     "fosc", "escur", "ilun",
 ))  # fmt: skip
 LIGHT = _folded((
-    "світл", "light", "claro", "clar", "jasn", "hell", "clair", "chiar", "luminos", "světl",
+    "світл", "light", "claro", "clar", "jasn", "hell", "clair", "chiar", "luminos", "luminoas",
+    "světl",
     "šviesi", "argi", "luz",
 ))  # fmt: skip
 # "Night light" is another setting.
@@ -48,7 +49,8 @@ RETRY = _folded((
 UNDO = _folded((
     "поверн", "верни", "скас", "назад", "undo", "revert", "back$", "estaba", "antes$",
     "przywr", "cofn", "poprzedn", "zurück", "rückgängig", "vorher", "avant", "annul",
-    "rétabl", "reviens", "prima$", "indietro", "ripristin", "annull", "anul", "revino",
+    "rétabl", "reviens", "prima$", "indietro", "ripristin", "rimett", "annull", "anul", "revino",
+    "inapoi",
     "vrať", "vrat", "původn", "grąžin", "buvo$", "atšauk", "abans", "desf", "restaur",
     "estava", "voltar", "volta", "itzuli", "lehengo",
 ))  # fmt: skip

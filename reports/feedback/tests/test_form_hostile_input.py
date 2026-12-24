@@ -20,12 +20,12 @@ def test_a_language_with_a_hyphen_is_found():
 
 
 def test_unseen_signs_do_not_make_a_message():
-    assert Form(text="  \x00 ‮ ​ ").problem() == t.EMPTY_TEXT
+    assert Form(text="  \x00 \u202e \u200b ").problem() == t.EMPTY_TEXT
 
 
 def test_unseen_signs_are_not_sent():
-    body = Form(text="до‮побачення\x00", locale="uk").body()
-    assert "\x00" not in body["text"] and "‮" not in body["text"]
+    body = Form(text="до\u202eпобачення\x00", locale="uk").body()
+    assert "\x00" not in body["text"] and "\u202e" not in body["text"]
     assert "побачення" in body["text"]
 
 
@@ -34,6 +34,6 @@ def test_an_unknown_locale_is_sent_as_english():
 
 
 def test_an_address_with_unseen_signs_or_too_long_is_refused():
-    for contact in ("a\x00b@example.org", "a‮b@example.org", "a@" + "b" * 250 + ".org"):
+    for contact in ("a\x00b@example.org", "a\u202eb@example.org", "a@" + "b" * 250 + ".org"):
         assert Form(text="x", reply=True, contact=contact).problem() == t.BAD_EMAIL
     assert Form(text="x", reply=True, contact="ana@example.org").problem() is None

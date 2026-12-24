@@ -37,6 +37,7 @@ from datetime import date, datetime, timedelta
 from typing import Any
 
 from gloxi import (
+    city_cases,
     mail_flow,
     morning_digest,
     recipes,
@@ -315,6 +316,14 @@ def _quick(tools: FileTools, text: str, folded: set[str], state: State | None) -
     return None
 
 
+# A negation at the very start of the message ("don't ...", "не ...", "no actives ...").
+_OPENING_NEGATION = re.compile(
+    r"^\W*(?:don'?t|do not|never|не|ні|no|non|não|nicht|nie)\s+"
+    r"(?!molest|incomod|perturb|disturb|dérang|stör)",
+    re.IGNORECASE,
+)
+
+
 def _settings_follow(tools: FileTools, folded: set[str], state: State | None) -> str | None:
     """The theme, "put it back", "try again" after a no, and the size of the backup."""
     w = secretary_settings
@@ -447,6 +456,10 @@ def detect(tools: FileTools, text: str, state: State | None = None) -> str | Non
         return "news"
     asked = request_part(text)
     follow = _toggles(tools, text, folded, state)
+    # A change needs a request: "don't turn on Do Not Disturb" is not one. The name
+    # "Do Not Disturb" itself holds "not", so only a negation that opens the message counts.
+    if follow in ("dnd", "night", "text_scale") and _OPENING_NEGATION.match(text.replace("’", "'")):
+        follow = None
     if not follow:
         follow = _settings_follow(tools, folded, state)
         # A change needs a request: "don't switch to dark" is not one.
@@ -556,7 +569,9 @@ def note_outcome(state: State, outcome: ToolOutcome) -> None:
             state.remember("settings_undo", dict(before))
         changed = outcome.result.get("changed")
         if isinstance(changed, dict):
-            for key, switch in (("show_banners", "dnd"), ("night_light_enabled", "night")):
+            switches = (("show_banners", "dnd"), ("night_light", "night"),
+                        ("night_light_enabled", "night"))  # fmt: skip
+            for key, switch in switches:
                 if key in changed:
                     state.remember("switch", switch)
             if "text_scale" in changed:
@@ -1666,7 +1681,7 @@ class Secretary:
             days = days if isinstance(days, int) and not isinstance(days, bool) else 0
             days = max(0, min(days, 7))
             # No place named: the weather where the person is, which Sandro asks about.
-            place = _nominative(_as_written(place, text))
+            place = _nominative(_as_written(place, text), lang=self.lang)
             wrote = getattr(self.tools, "wrote", None)
             if place and wrote and not wrote(place):
                 if _place_named(text):  # they named a town the model rewrote: not "here"
@@ -2186,11 +2201,13 @@ def _as_written(place: str, text: str) -> str:
     return place
 
 
-def _nominative(place: str) -> str:
+def _nominative(place: str, *, lang: str | None = None) -> str:
     """Turn "Валенсії" into "Валенсія": the model keeps the case of the message (KLX, 22.12.2026).
 
     Only this ending: no Ukrainian place name is called "…ії", while "…і" may be its own.
     """
+    if city_cases.enabled():
+        return city_cases.to_nominative(place, lang=lang, force=True)
     return place[:-2] + "ія" if place.endswith("ії") else place
 
 

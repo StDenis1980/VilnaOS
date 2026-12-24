@@ -16,7 +16,7 @@ DAY = 86400
 EVENTS = {
     "events": [
         {"title": "Dentist", "start": "2026-12-10T10:30", "all_day": False},
-        {"title": "Holiday‮", "start": "2026-12-10", "all_day": True},
+        {"title": "Holiday\u202e", "start": "2026-12-10", "all_day": True},
     ]
 }
 GOOD_BACKUP = {"enabled": True, "last_backup": {"ok": True, "time": NOW - 3600}}
@@ -88,7 +88,7 @@ def test_nothing_to_read_means_no_digest():
 
 def test_events_and_problems_are_told_in_fixed_words():
     out = told(Tools({"list_events": EVENTS, "status": OLD_BACKUP, "hardware_health": HEALTH}))
-    assert "10:30 Dentist" in out and "Holiday" in out and "‮" not in out
+    assert "10:30 Dentist" in out and "Holiday" in out and "\u202e" not in out
     assert "5" in out and "3.2" in out
 
 

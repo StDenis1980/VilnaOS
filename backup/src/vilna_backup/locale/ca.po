@@ -355,7 +355,7 @@ msgid "Into a new folder…"
 msgstr "En una carpeta nova…"
 
 msgid "Keep system secrets in backups?"
-msgstr "Vols guardar els secrets del sistema a les còpies?"
+msgstr "Guardar els secrets del sistema a les còpies?"
 
 msgid "Keep them"
 msgstr "Guarda'ls"
@@ -442,7 +442,7 @@ msgid "Block…"
 msgstr "Bloqueja…"
 
 msgid "Cannot list the devices"
-msgstr "No es pot mostrar la llista de dispositius"
+msgstr "No es poden llistar els dispositius"
 
 msgid "Code for a new device"
 msgstr "Codi per a un dispositiu nou"

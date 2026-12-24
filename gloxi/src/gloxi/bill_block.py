@@ -31,7 +31,8 @@ _TOTAL = (
     "valor a pagar",
     # "Всього найменувань 1, на суму ...": the last line of the common Ukrainian
     # invoice, which has no "to pay" words.
-    "найменувань",
+    # The second is how a scan of a turned photo reads it.
+    "найменувань", "найменуване",
 )  # fmt: skip
 # Read only when no line above is there: a Spanish electricity bill also prints
 # "IMPORTE TOTAL" under the sum before tax.
@@ -108,7 +109,7 @@ _ROW_END = re.compile(
     re.IGNORECASE,
 )
 _AFTER_ROWS = re.compile(r"\d+\.?\s|разом|всього|усього|сума|total", re.IGNORECASE)
-_COUNT = re.compile(r"найменувань\s+(\d+)", re.IGNORECASE)
+_COUNT = re.compile(r"найменуван\w*\s+(\d+)", re.IGNORECASE)
 
 _CURRENCY = r"(?:€|\$|£|₴|грн\.?|uah\b|eur\b|usd\b|gbp\b|zł|pln\b|kč|czk\b|lei\b|ron\b)"
 _NUMBER = r"\d{1,3}(?:[ \u00a0\u202f.,]\d{3})+(?:[.,]\d{2})?|\d+(?:[.,]\d{2})?"

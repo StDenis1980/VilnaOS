@@ -673,7 +673,7 @@ msgid "no: Vilna has not checked this app"
 msgstr "nu: Vilna nu a verificat această aplicație"
 
 msgid "not given"
-msgstr "nespecificat"
+msgstr "neprecizat"
 
 msgid "unknown"
 msgstr "necunoscut"

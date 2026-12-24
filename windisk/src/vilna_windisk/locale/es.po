@@ -7,7 +7,7 @@ msgid "Files from the Windows disk that are not stored on it: {count}. They cann
 msgstr "Archivos del disco de Windows que no están guardados en él: {count}. Aquí no se pueden abrir. Para tenerlos en Vilna: en Windows, haga clic derecho en la carpeta, elija «Mantener siempre en este dispositivo», espere a que se descarguen y apague Windows por completo (no suspensión ni hibernación)."
 
 msgid "No cloud folders found."
-msgstr "No se han encontrado carpetas en la nube."
+msgstr "No hay carpetas en la nube."
 
 msgid "Not a folder: {path}"
 msgstr "No es una carpeta: {path}"
