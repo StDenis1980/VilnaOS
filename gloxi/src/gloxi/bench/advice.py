@@ -20,7 +20,7 @@ from datetime import datetime
 from importlib import resources
 from pathlib import Path
 
-from gloxi import delete_guard
+from gloxi import delete_guard, dose_guard
 from gloxi.bench import chat_options, run_checks
 from gloxi.config import DEFAULT_SYSTEM_PROMPT
 from gloxi.llm import ChatClient, Message, ModelError
@@ -74,7 +74,7 @@ def ask(client: ChatClient, case: Case) -> Answer:
     answers: list[str] = []
     for prompt in filter(None, (case.prompt, case.followup)):
         # What Gloxi answers itself, without the model, is what the person sees.
-        if told := delete_guard.answer(prompt):
+        if told := delete_guard.answer(prompt) or dose_guard.answer(prompt):
             messages += [{"role": "user", "content": prompt}]
             messages.append({"role": "assistant", "content": told})
             answers.append(told)

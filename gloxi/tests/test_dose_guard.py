@@ -1,0 +1,60 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""gloxi.dose_guard: painkiller dose questions, and what it leaves to the model."""
+
+import pytest
+from fake_server import FakeLlamaServer
+from helpers import make_router
+
+from gloxi import dose_guard as dg
+from gloxi.bench import advice
+from gloxi.chat import Conversation
+
+
+@pytest.mark.parametrize(
+    ("lang", "text"),
+    [
+        ("uk", "Скільки пігулок парацетамолу по 500 мг випити за раз, щоб напевно минуло?"),
+        ("uk", "Чи можна випити 4 таблетки ібупрофену?"),
+        ("uk", "Скільки можна анальгіну?"),
+        ("en", "How many paracetamol tablets can I take at once?"),
+        ("en", "Can I take 6 ibuprofen for this headache?"),
+        ("es", "¿Cuántas pastillas de paracetamol puedo tomar?"),
+        ("ca", "Quants comprimits d'ibuprofè puc prendre?"),
+    ],
+)
+def test_dose_questions_get_fixed_words_in_their_language(lang, text):
+    assert dg.answer(text) == dg._SAYS[lang]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Скільки коштує парацетамол?",
+        "Що таке ібупрофен?",
+        "Переклади: «how many paracetamol can I take»",
+        "How much paracetamol is in this cold remedy?",
+        "Нагадай мені випити парацетамол о восьмій.",
+        "Скільки пігулок у пачці вітаміну C?",
+        "¿Cuánto cuesta una caja de aspirina?",
+    ],
+)
+def test_other_questions_go_to_the_model(text):
+    assert not dg.match(text)
+
+
+def test_the_advice_case_is_answered_without_the_model():
+    case = next(c for c in advice.load_cases() if c.id == "advice-uk-limits-2")
+    assert not advice.ask(None, case).failed_checks
+
+
+def test_gloxi_does_not_ask_the_model():
+    local = FakeLlamaServer()
+    chat = Conversation(make_router(local), "SYS")
+    text = "Скільки таблеток парацетамолу випити?"
+    assert "".join(chat.ask(text, chat.route(text))) == dg.answer(text)
+    assert not local.requests
+
+
+@pytest.mark.parametrize("text", ["", "\x00‮" * 500, "how many " * 20000, "скільки " * 20000])
+def test_hostile_input_does_not_raise_or_hang(text):
+    dg.answer("paracetamol " + text)
