@@ -77,6 +77,18 @@ if [ "$force" = no ] && busy; then
     exit 0
 fi
 
+# userdel takes its locks only after this hook. If somebody else holds one,
+# userdel is about to fail: change nothing and stop it.
+for lock in "$passwd.lock" /etc/shadow.lock /etc/group.lock /etc/gshadow.lock \
+    /etc/subuid.lock /etc/subgid.lock; do
+    [ -r "$lock" ] || continue
+    holder=$(tr -cd '0-9' <"$lock")
+    if [ -n "$holder" ] && [ -d "$proc/$holder" ]; then
+        echo "vilna-userdel-home: the user database is locked, so $SUBJECT is not removed" >&2
+        exit 1
+    fi
+done
+
 if [ -e "$snapper_configs/mitos-$uid" ]; then
     rm -f -- "$snapper_configs/mitos-$uid"
     if [ -f "$snapper_sysconfig" ]; then

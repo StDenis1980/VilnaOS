@@ -109,3 +109,16 @@ def test_failed_removal_stops_userdel(machine) -> None:
     (stubs / "btrfs-fails").touch()
     assert userdel("-r").returncode != 0
     assert (home / "secret.txt").exists()
+
+
+def test_locked_user_database_stops_userdel(machine) -> None:
+    stubs, home, config, _, userdel = machine
+    (stubs.parent / "proc" / "7").mkdir()
+    (stubs.parent / "passwd.lock").write_text("7\0")
+    assert userdel("-f", "-r").returncode != 0
+    assert (home / "secret.txt").exists()
+    assert config.exists()
+    # A lock left by a process that is gone does not matter.
+    (stubs.parent / "proc" / "7").rmdir()
+    assert userdel("-f", "-r").returncode == 0
+    assert not (home / "secret.txt").exists()
