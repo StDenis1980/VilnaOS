@@ -26,5 +26,18 @@ RestartMaxDelaySec=15min
 Nice=10
 IOSchedulingClass=idle
 
+# Sandbox (docs/unit-sandbox.md): runs as root for flatpak --system. Flatpak
+# runs bwrap, so namespaces, devices and system calls stay unrestricted.
+ProtectSystem=yes
+ProtectHome=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictRealtime=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+
 [Install]
 WantedBy=multi-user.target

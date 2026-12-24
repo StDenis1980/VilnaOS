@@ -12,5 +12,24 @@ Before=systemd-user-sessions.service
 Type=oneshot
 ExecStart=/usr/libexec/sandro/vilna-home-setup
 
+# Sandbox (docs/unit-sandbox.md): runs as root, but sees less of the system.
+# No NoNewPrivileges=: restorecon must still change SELinux domain.
+ProtectSystem=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectControlGroups=yes
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+RestrictAddressFamilies=AF_UNIX AF_NETLINK
+PrivateNetwork=yes
+
 [Install]
 WantedBy=multi-user.target
