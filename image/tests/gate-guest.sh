@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 # The guest half of the update gate (image/docs/update-gate.md). It runs
-# inside the VM that image/tools/update_gate.py starts: combustion installs it
-# as vilna-gate.service on the first boot, and it goes on after every reboot,
+# inside the VM that image/tools/update_gate.py starts, as vilna-gate.service
+# (a systemd credential of that VM), and it goes on after every reboot,
 # one stage per boot, state in /var/lib/vilna-gate (/var is shared by all
 # snapshots, so a rollback does not lose it).
 #

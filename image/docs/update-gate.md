@@ -18,7 +18,7 @@
 
 Вердикт — на боці хоста (`image/tools/update_gate.py`): PASS лише коли всі етапи пройшли по порядку і гість написав `VILNA-GATE-END PASS`. Тиша, вихід QEMU, таймаут — FAIL, ніколи не PASS. Хост пише `gate-result.json` (вердикт, етапи, образ, тестовий канал, `srcmd5` пакетів тестового проєкту).
 
-Гість: `image/tests/gate-guest.sh` (його кладе у VM `combustion`, диск із міткою `combustion` збирається `mkfs.vfat` + `mcopy`), хост: `image/tools/update_gate.py`, S6 бере готовий `image/tests/update-rollback.sh break-next`.
+Гість: `image/tests/gate-guest.sh` (лежить на диску з міткою `VILNAGATE`, зібраному `mkfs.vfat` + `mcopy`; запускає його `vilna-gate.service`, переданий у VM як systemd credential через SMBIOS, тож образ не змінюється. `combustion` не годиться: без `combustion.firstboot` чи відсутнього `/etc/machine-id` він не запускається), хост: `image/tools/update_gate.py`, S6 бере готовий `image/tests/update-rollback.sh break-next`.
 
 ## Запуск
 
@@ -44,8 +44,8 @@ python3 image/tools/update_gate.py --image Vilna.x86_64-<версія>.qcow2 --o
 1. **Denys:** створити тестовий проєкт OBS (мета як `obs/project/_meta` з іншою назвою, репозиторії `openSUSE_Tumbleweed` і `images`). Публікація — крок, який не відкотити, тож лише за згодою Denys.
 2. **Окремий PR у `.github/workflows/`** (правила репо: CI — своїм PR): `obs.yml` вантажить `main` у тестовий проєкт; нічний workflow (за зразком `nightly-qemu`, PR #527) на виконавці з KVM або на iapc/KLX запускає ворота й, лише за PASS і після дозволу Denys, `promote --yes`.
 3. Установлення з Live ISO (S1) тут не автоматизоване: ворота беруть готовий OEM-образ, тож установник (розмова з Gloxi, LUKS, TPM) перевіряє S7 на залізі. Автоматизувати можна після ADR про безлюдний режим установника.
-4. Перший справжній прогін, щоб підібрати: шлях до OVMF, мітку диска `combustion`, чи гість пише в `/dev/ttyS0`, час етапів. Заміри — після VM-матриці агентів (#604).
+4. Перший справжній прогін, щоб підібрати: шлях до OVMF, чи гість пише в `/dev/ttyS0`, час етапів. Заміри — після VM-матриці агентів (#604).
 
 ## Не перевірено
 
-Нічого з VM: у середовищі розробки немає QEMU, swtpm, mtools та доступу до OBS. Перевірено лише логіку вердикту й промоції (`test_update_gate.py`), синтаксис `bash -n` гостьового скрипту й згенерованого `combustion`-скрипту. Відомі припущення: `combustion` у образі читає диск із міткою `combustion`; `snapper list --columns number` і `findmnt` дають очікуваний вигляд у Vilna; `transactional-update rollback N` працює з `sdbootutil` (так було в S4/S5, розд. 5 `update-rollback.md`).
+Нічого з VM: у середовищі розробки немає QEMU, swtpm, mtools та доступу до OBS. Перевірено лише логіку вердикту й промоції (`test_update_gate.py`), синтаксис `bash -n` гостьового скрипту. Відомі припущення: systemd гостя бере `systemd.extra-unit.*` з SMBIOS; `snapper list --columns number` і `findmnt` дають очікуваний вигляд у Vilna; `transactional-update rollback N` працює з `sdbootutil` (так було в S4/S5, розд. 5 `update-rollback.md`).
