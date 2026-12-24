@@ -12,3 +12,23 @@ ConditionPathIsDirectory=/var/lib/herkos
 [Service]
 Type=oneshot
 ExecStart=/usr/libexec/sandro/sandro-migrate
+
+# Sandbox (docs/unit-sandbox.md): runs as root, but sees less of the system.
+# No NoNewPrivileges=: restorecon must still change SELinux domain.
+ProtectSystem=yes
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectControlGroups=yes
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+RestrictAddressFamilies=AF_UNIX AF_NETLINK
+PrivateNetwork=yes

@@ -53,6 +53,11 @@ jobs:
         # Install rpm-build first, then make rpm match its version.
         run: |
           again zypper -n --gpg-auto-import-keys refresh
+          # The container image can be newer than what the repositories serve
+          # (24.12.2026: libglib 2.90.3 in the image, glib2-devel 2.90.2 in the
+          # repository), and then no -devel package installs. Bring the image
+          # to the repositories' versions, down or up, before anything else.
+          again zypper -n dup --no-recommends --allow-downgrade
           again zypper -n --gpg-auto-import-keys install --no-recommends \
             git python3 rpm-build rpmlint python-rpm-macros systemd-rpm-macros sysuser-tools \
             tar gzip xz cargo python3-kiwi
@@ -151,7 +156,12 @@ jobs:
           EOF
           chmod +x /usr/local/bin/again
       - name: Install osc
-        run: again zypper -n --gpg-auto-import-keys install --no-recommends git python3 osc cargo
+        # dup first, as in the rpm job above: the image can be newer than the
+        # repositories, and then installing fails.
+        run: |
+          again zypper -n --gpg-auto-import-keys refresh
+          again zypper -n dup --no-recommends --allow-downgrade
+          again zypper -n --gpg-auto-import-keys install --no-recommends git python3 osc cargo
       - uses: actions/checkout@v4
       - name: Configure osc
         env:
