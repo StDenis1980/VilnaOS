@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # Sandbox of Vilna's background services
 
 systemd can hide parts of the system from a service. This page says which of

@@ -9,7 +9,7 @@
 #
 # Run as root. The units from the checkout are copied to /etc/systemd, where
 # they win over the packaged ones. Every result is one line: PASS, FAIL or SKIP.
-set -u
+set -euo pipefail
 
 [ "${2:-}" = --throwaway-vm ] || { echo "usage: $0 <checkout> --throwaway-vm" >&2; exit 2; }
 [ "$(id -u)" = 0 ] || { echo "run as root" >&2; exit 2; }
@@ -28,20 +28,23 @@ obs/packages/vilna-flatpak-defaults/vilna-flatpak-defaults.service"
 user_units="cloudfolders/data/systemd/vilna-cloud-sync@.service
 obs/packages/vilna-keyring-tpm/vilna-keyring-tpm.service
 windisk/data/vilna-windisk.service"
+# /etc wins over the packaged units in /usr, which is read-only on Vilna.
 for u in $system_units; do install -m 0644 "$src/$u" /etc/systemd/system/ || exit 2; done
+# The same for the user units.
 for u in $user_units; do install -m 0644 "$src/$u" /etc/systemd/user/ || exit 2; done
 systemctl daemon-reload
 
 # A person added and removed: people-sync (useradd, userdel) and home-setup.
-useradd -m vilnacheck
+useradd -m vilnacheck || exit 2
 uid=$(id -u vilnacheck)
 check "people-sync starts" systemctl restart vilna-people-sync.service
 check "people-sync made gloxi-$uid" id "gloxi-$uid"
 check "people-sync listed the person" grep -q vilnacheck /etc/sandro/system.toml
 check "home-setup starts" systemctl restart vilna-home-setup.service
-check "home belongs to the person" test "$(stat -c %U /home/vilnacheck)" = vilnacheck
-check "home is labelled" sh -c 'stat -c %C /home/vilnacheck | grep -q user_home_dir_t'
-userdel -r vilnacheck
+home=$(getent passwd vilnacheck | cut -d: -f6)
+check "home belongs to the person" test "$(stat -c %U "$home")" = vilnacheck
+check "home is labelled" sh -c 'stat -c %C "$1" | grep -q user_home_dir_t' sh "$home"
+check "person removed" userdel -r vilnacheck
 check "people-sync after removal" systemctl restart vilna-people-sync.service
 check "people-sync removed gloxi-$uid" sh -c "! id gloxi-$uid"
 
@@ -49,7 +52,7 @@ check "people-sync removed gloxi-$uid" sh -c "! id gloxi-$uid"
 if [ -e /var/lib/herkos ] || [ -e /var/lib/sandro.check ]; then
     echo "SKIP sandro-migrate: /var/lib/herkos or /var/lib/sandro.check exists"
 else
-    systemctl stop sandrod.socket sandrod.service
+    systemctl stop sandrod.socket sandrod.service || fail "sandrod stops"
     [ -e /var/lib/sandro ] && mv /var/lib/sandro /var/lib/sandro.check
     mkdir -p /var/lib/herkos && echo '{}' >/var/lib/herkos/check.json
     check "sandro-migrate starts" systemctl restart sandro-migrate.service
@@ -57,7 +60,7 @@ else
     check "state belongs to sandro" test "$(stat -c %U /var/lib/sandro/check.json)" = sandro
     rm -rf /var/lib/sandro /var/lib/herkos
     [ -e /var/lib/sandro.check ] && mv /var/lib/sandro.check /var/lib/sandro
-    systemctl start sandrod.socket
+    systemctl start sandrod.socket || fail "sandrod.socket starts again"
 fi
 
 # Flatpak defaults: forget the stamps, so it installs again (needs network).
@@ -75,7 +78,7 @@ if [ -z "$person" ]; then
     echo "SKIP user units: nobody is logged in"
 else
     as() { systemctl --user -M "$person@" "$@"; }
-    as daemon-reload
+    as daemon-reload || fail "user daemon-reload"
     for u in vilna-keyring-tpm.service vilna-windisk.service; do
         check "$u starts" as restart "$u"
         check "$u did not fail" sh -c "! systemctl --user -M $person@ is-failed $u"
