@@ -1756,7 +1756,7 @@ msgstr "Respuesta del modelo de este ordenador"
 
 #: src/gloxi/origin.py
 msgid "connection speed test"
-msgstr "prueba de velocidad de la conexión"
+msgstr "prueba de velocidad"
 
 #: src/gloxi/origin.py
 #, python-brace-format
