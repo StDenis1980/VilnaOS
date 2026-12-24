@@ -27,7 +27,8 @@ vilna_showcase_set_cover (GsApp *app, const gchar *page_id)
 	const gchar *text = dark ? "#FFFFFF" : "#13213A";
 	g_autofree gchar *css = NULL;
 
-	if (g_strcmp0 (page_id, "home") == 0)
+	/* "home" and "home-card" (vilna-mosaic.c) are not sections. */
+	if (g_str_has_prefix (page_id, "home"))
 		return;
 	css = g_strdup_printf ("#tile {\n"
 			       "  background-image: url('file://%s/%s-%s.svg');\n"

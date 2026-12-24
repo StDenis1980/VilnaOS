@@ -27,7 +27,7 @@
 %global upstream_version 51.1
 
 Name:           gnome-software
-Version:        %{upstream_version}+vilna14
+Version:        %{upstream_version}+vilna16
 Release:        0
 Summary:        GNOME Software Store
 License:        GPL-2.0-or-later
@@ -51,6 +51,9 @@ Source8:        vilna-showcase.h
 Source9:        vilna-privacy.c
 Source10:       vilna-privacy.h
 Source11:       vilna-privacy-test.c
+# The mosaic of cards on the Explore page (ADR 0037 point 3).
+Source12:       vilna-mosaic.c
+Source13:       vilna-mosaic.h
 Patch0:         vilna-layout-search.patch
 
 BuildRequires:  c_compiler
@@ -91,7 +94,7 @@ Requires:       vilna-icon-theme >= 0.6
 # «Вибране» of each section asks for the category vilna-software-picks gives.
 Requires:       vilna-software-picks >= 0.7
 # The banner of every section, the texts about apps and the hidden apps.
-Requires:       vilna-store-content >= 0.7
+Requires:       vilna-store-content >= 0.11
 Requires:       iso-codes
 # The layouts a search is retried in; without them it only finds what was typed.
 Recommends:     xkeyboard-config
@@ -128,7 +131,7 @@ the GNOME software store.
 
 %prep
 %autosetup -p1 -n %{name}-%{upstream_version}
-cp %{SOURCE1} %{SOURCE2} %{SOURCE7} %{SOURCE8} %{SOURCE9} %{SOURCE10} src/
+cp %{SOURCE1} %{SOURCE2} %{SOURCE7} %{SOURCE8} %{SOURCE9} %{SOURCE10} %{SOURCE12} %{SOURCE13} src/
 python3 %{SOURCE5} %{SOURCE6}
 
 %build
@@ -178,6 +181,10 @@ grep -q 'vilna_sidebar_sync (shell);' src/gs-shell.c
 grep -q 'vilna_showcase_pick (data->apps' src/gs-category-page.c
 grep -q 'vilna_showcase_pick (found, "home"' src/gs-overview-page.c
 grep -q 'id="vilna_sidebar_list"' src/gs-shell.ui
+# The Explore page is a mosaic: the banner and the cards beside it.
+grep -q 'vilna_mosaic_attach (self->featured_carousel' src/gs-overview-page.c
+grep -q 'vilna_mosaic_set_categories (self->featured_carousel, list)' src/gs-overview-page.c
+grep -q "'vilna-mosaic.c'," src/meson.build
 # The app page shows the texts of the store.
 grep -q 'vilna_showcase_about (self->app)' src/gs-details-page.c
 grep -q 'vilna_showcase_privacy (self->app)' src/gs-details-page.c
