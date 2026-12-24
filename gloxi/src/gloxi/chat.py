@@ -1071,6 +1071,9 @@ class Conversation:
                 # Nothing to cite: fixed words, the model is not asked to fill the gap.
                 lang = lang_hint.choose(helpdocs.guess_language(text), self.ui_lang)
                 told = sources.why_nothing(empty.status, empty.result, lang)
+                result = empty.result if isinstance(empty.result, dict) else {}
+                if result.get("reason") == "not_configured":
+                    told = search_confirm.no_key(lang)
                 told = f"\n\n{told}" if parts else told
                 parts.append(told)
                 yield told
