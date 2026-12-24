@@ -83,6 +83,10 @@ NOT_A_CHECK: dict[str, str] = {
         "a rewriting helper for raw invisible characters in tests, off without its flag; "
         "its tests run in ci.yml"
     ),
+    "tools/build_city_names.py": (
+        "builds the list of city names from a downloaded package, run by hand each quarter; "
+        "the list is tested in mcp/weather"
+    ),
     "tools/bidi_sources.py": (
         "a report on invisible and direction characters; its tests run in ci.yml"
     ),

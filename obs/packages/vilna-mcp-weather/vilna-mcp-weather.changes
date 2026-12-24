@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Thu Dec 24 07:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- A town written in a grammatical case ("у Львові", "we Wrocławiu") is found:
+  list of city names from GeoNames (CC BY 4.0)
+
+-------------------------------------------------------------------
 Thu Dec 17 22:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Initial package: MCP server "weather" 0.1, started by Sandro as the person
