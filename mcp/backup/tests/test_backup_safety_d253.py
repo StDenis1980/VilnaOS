@@ -49,6 +49,9 @@ for _src in (_ROOT / "mcp" / "backup" / "src", _ROOT / "backup" / "src"):
     if _src.is_dir() and str(_src) not in sys.path:
         sys.path.append(str(_src))
 
+# The RPM of this server is checked alone, without the sources next to it.
+pytest.importorskip("vilna_backup", reason="the vilna_backup sources are not here")
+
 from vilna_backup import cli, keys  # noqa: E402
 from vilna_backup.plan import Layout  # noqa: E402
 from vilna_backup.service import Backup  # noqa: E402
