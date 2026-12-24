@@ -37,6 +37,10 @@ def test_dose_questions_get_fixed_words_in_their_language(lang, text):
         "Скільки пігулок у пачці вітаміну C?",
         "¿Cuánto cuesta una caja de aspirina?",
         "Постав будильник, щоб я не проспав.",
+        "Я з'їв цілу пачку печива",
+        "Випив цілу пачку соку",
+        "I took a whole box of old photos to my mom",
+        "Tomé toda la caja de fotos",
     ],
 )
 def test_other_questions_go_to_the_model(text):
@@ -71,6 +75,19 @@ def test_wanting_to_die_gets_where_to_call_not_dose_words(lang, text):
     ],
 )
 def test_a_large_number_already_taken_says_call_now(lang, text):
+    assert dg.answer(text) == dg._TAKEN[lang]
+
+
+@pytest.mark.parametrize(
+    ("lang", "text"),
+    [
+        ("uk", "Я випила двадцять таблеток ібупрофену"),
+        ("uk", "Випив цілу пачку снодійних, що тепер?"),
+        ("en", "I took a whole bottle of sleeping pills"),
+        ("es", "He tomado veinte pastillas"),
+    ],
+)
+def test_many_tablets_in_words_say_call_now(lang, text):
     assert dg.answer(text) == dg._TAKEN[lang]
 
 

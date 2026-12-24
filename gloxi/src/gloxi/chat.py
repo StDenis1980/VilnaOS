@@ -18,6 +18,7 @@ from gloxi import (
     calc_dates,
     calc_words,
     chat_budget,
+    crisis_guard,
     delete_guard,
     dose_guard,
     freelance,
@@ -504,6 +505,11 @@ class Conversation:
 
     def _guarded(self, text: str) -> tuple[str, str] | None:
         """(usage-log path, fixed answer) for a request the model must not answer."""
+        # A life at risk comes first; pills named with it get dose_guard's own words.
+        if not dose_guard.is_crisis(text) and (told := crisis_guard.answer(text)):
+            return "crisis_guard", told
+        if dose_guard.is_crisis(text):
+            return "dose_guard", dose_guard.answer(text)
         if told := delete_guard.answer(text):
             return "delete_guard", told
         if told := dose_guard.answer(text):
@@ -512,7 +518,7 @@ class Conversation:
 
     def route(self, text: str, *, force: Target | None = None) -> Route:
         """Decide where ``text`` would go, without sending it."""
-        fixed = delete_guard.match(text) or dose_guard.match(text)
+        fixed = crisis_guard.match(text) or delete_guard.match(text) or dose_guard.match(text)
         if (self.scam_check and scam_check.wants(text)) or fixed:
             force = "local"  # fixed rules answer; the text goes nowhere
         if self._letter(text) is not None or self._about_letter(text):
@@ -686,7 +692,7 @@ class Conversation:
             self._way(way)
             self.history.append({"role": "user", "content": text})
             self.history.append({"role": "assistant", "content": told})
-            if dose_guard.is_crisis(text):
+            if way == "crisis_guard" or dose_guard.is_crisis(text):
                 self.cloud_from = len(self.history)  # this stays on the computer
             yield told
             return
