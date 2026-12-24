@@ -23,6 +23,7 @@ from gloxi import (  # noqa: E402
     endpoint,
     freelance,
     lang_hint,
+    search_access,  # noqa: E402
     where,
 )
 from gloxi import memory as memory_store  # noqa: E402
@@ -210,6 +211,14 @@ class ChatWindow(Adw.ApplicationWindow):
         )
         memory_button.connect("clicked", self._on_memory)
         header.pack_end(memory_button)
+        # Where the program stores the address and the key is the system keyring.
+        if search_access.available() and not in_flatpak():
+            search_button = Gtk.Button(
+                icon_name="web-browser-symbolic", tooltip_text=_("Web search")
+            )
+            search_button.update_property([Gtk.AccessibleProperty.LABEL], [_("Web search")])
+            search_button.connect("clicked", self._on_web_search)
+            header.pack_end(search_button)
         # Programs from the catalogue, once Sandro says there are any (ADR 0017, step 6).
         self.programs: Programs | None = None
         self.programs_button = Gtk.Button(
@@ -958,6 +967,11 @@ class ChatWindow(Adw.ApplicationWindow):
         from gloxi.gui.memory_dialog import MemoryDialog
 
         MemoryDialog(self).present()
+
+    def _on_web_search(self, *_args) -> None:
+        from gloxi.gui.search_dialog import SearchDialog
+
+        SearchDialog(self).present()
 
     def _on_folders(self, *_args) -> None:
         dialog = Adw.PreferencesDialog(title=_("Folders Gloxi may use"))

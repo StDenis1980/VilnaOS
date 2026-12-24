@@ -47,6 +47,10 @@ En los ajustes del sistema abre «Apariencia» y elige el estilo oscuro. Tambié
 
 No. Por defecto Gloxi usa el modelo de tu ordenador y tus conversaciones no salen de él. La nube la activas tú, con tu propia clave de un servicio que elijas, y los datos personales se enmascaran en tu dispositivo antes de enviar. Lo que el servicio haga con el texto enmascarado lo fija su propia política. Gloxi no envía estadísticas de uso; los comentarios y los informes de fallos salen del ordenador solo con tu consentimiento.
 
+## ¿Cómo activo la búsqueda web en Gloxi, dónde pongo la contraseña de probador o la clave de Brave?
+
+Abra la ventana de Gloxi y pulse el botón «Búsqueda web» de arriba (el icono del globo). Active «Permitir que Gloxi busque en la web» (desactivado por defecto; se aplica la próxima vez que arranque Gloxi). Los probadores eligen «Un servidor SearXNG», dejan la dirección https://search.vilnaos.com y escriben el nombre y la contraseña que recibieron; un servidor SearXNG propio se escribe igual. La otra opción es Brave Search con su propia clave, que se obtiene en Brave según sus condiciones. Pulse «Guardar». La contraseña y la clave se guardan en el anillo de claves de GNOME. El servicio elegido recibe lo que usted busca. «Quitar» borra lo guardado.
+
 ## ¿Puedo jugar en Vilna, se admiten Steam y Epic Games?
 
 Sí, con límites. Steam está en la Tienda (sección «Juegos») como Flatpak y aparece marcado como software no libre, porque es un programa cerrado de Valve; la mayoría de los juegos de Windows funcionan en él con Proton. Epic Games no tiene cliente para Linux, así que Vilna ofrece Heroic Games Launcher, un programa libre que abre tus bibliotecas de Epic, GOG y Amazon. Lutris también está en la Tienda. Los juegos con antitrampas a nivel de núcleo (por ejemplo Fortnite y Valorant) no funcionan en Linux, y algunos más se niegan a arrancar. Gloxi puede encontrar e instalar estos programas, y Sandro pide tu confirmación antes.
