@@ -66,6 +66,12 @@ type = "A"
 values = ["217.160.125.31"]
 
 [[rrset]]
+# Web search for Gloxi testers (infra/searxng/vps), same VPS.
+name = "search"
+type = "A"
+values = ["217.160.125.31"]
+
+[[rrset]]
 # Flatpak repository on bunny.net (ADR 0024).
 name = "flatpak"
 type = "CNAME"

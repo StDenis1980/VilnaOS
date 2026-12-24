@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+[Unit]
+Description=SearXNG for Gloxi testers (web search behind Caddy)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# Pinned by digest (24.12.2026: SearXNG 2026.12.23-83df62b08). To update: pull the new
+# image, check it, replace the digest here in a PR.
+Environment=IMAGE=docker.io/searxng/searxng@sha256:12a3ae4fb007c08a874606c05d9ba6d1a54e071c7dd1774c7929b3a4e53c8464
+ExecStartPre=-/usr/bin/podman rm -f vilna-searxng
+# Loopback only: Caddy asks for the password. The memory limit protects reports and
+# monitoring on the same server (no swap). The secret is in the env file.
+ExecStart=/usr/bin/podman run --rm --name vilna-searxng -p 127.0.0.1:8095:8080 \
+  -v /etc/vilna-searxng/config:/etc/searxng \
+  --env-file /etc/vilna-searxng/env \
+  -e GRANIAN_LOG_ACCESS_ENABLED=false \
+  --cap-drop all --security-opt no-new-privileges \
+  --memory 400m $IMAGE
+ExecStop=/usr/bin/podman stop -t 10 vilna-searxng
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

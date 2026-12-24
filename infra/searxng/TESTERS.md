@@ -1,52 +1,48 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
-# SearXNG для тестерів: пароль замість адреси
+# Пошук для тестерів: search.vilnaos.com
 
-Перший етап вебпошуку: кожен тестер має своє ім'я й пароль. Це доповнення до
-[`RUNBOOK.md`](RUNBOOK.md); наживо ще не перевірялось.
+Перший етап вебпошуку Gloxi: SearXNG на нашому IONOS (2 ГБ) поруч зі звітами й
+моніторингом, під Caddy і podman. Кожен тестер має своє ім'я й пароль.
+Перший шаблон (`compose.yaml`, `nginx/`) тут не використовується.
 
 ## Сервер
 
-Перед початком: `docker`, `docker compose`, `nginx`, DNS-ім'я, сертифікат і
-вільна пам'ять (`free -h`; на хості можуть працювати інші служби).
+1. Запис DNS `search` (`site/dns/vilnaos.com.toml`) має бути опублікований:
+   PR злито, workflow DNS зелений.
+2. На IONOS, root, із checkout:
+   ```sh
+   cd /opt/VilnaOS && git pull
+   bash infra/searxng/vps/install.sh
+   bash infra/searxng/vps/install.sh add tester-1
+   ```
+   Останній рядок друкує `tester-1:пароль` один раз. Передайте особисто, у чат
+   і репозиторій не пишіть. Ім'я без пошти й прізвища.
+3. Забрати доступ: `bash infra/searxng/vps/install.sh remove tester-1`.
 
-Виконайте кроки 1–2, 4, 6 розділу «Перший запуск» з RUNBOOK. Замість кроків 3 і 5:
-
-```sh
-cp /opt/vilna/searxng/compose.testers.yaml /opt/vilna/searxng/compose.override.yaml
-# у копії сайту впишіть справжнє ім'я хоста й шляхи сертифікатів
-ln -s /opt/vilna/searxng/nginx/searxng-testers-site.conf /etc/nginx/sites-enabled/
-```
-
-Фрагмент `nginx/http-rate-limit.conf` підключіть у контекст `http`.
-
-## Додати тестера
-
-Ім'я — латиницею, без пошти й прізвища (`tester-1`). Пароль:
-
-```sh
-openssl rand -base64 24          # пароль, передати тестеру особисто
-printf 'tester-1:%s\n' "$(openssl passwd -6)" >> /etc/nginx/vilna-searxng.htpasswd
-chown root:www-data /etc/nginx/vilna-searxng.htpasswd
-chmod 640 /etc/nginx/vilna-searxng.htpasswd
-nginx -t && systemctl reload nginx
-```
-
-`openssl passwd -6` сам спитає пароль, тож він не лишається в історії команд.
-Щоб забрати доступ, видаліть рядок і перезавантажте nginx.
+SearXNG займає близько 80 МБ у спокої (замір локально), ліміт контейнера
+400 МБ. Навантаження на сервері й блокування пошуковиками видно лише наживо.
 
 ## Комп'ютер тестера
 
+Потрібен пакет `vilna-mcp-websearch` (в образі його ще немає).
+
 ```sh
 sudo mkdir -p /etc/vilna
-echo 'VILNA_SEARXNG_URL=https://search.example.invalid' | sudo tee /etc/vilna/websearch.env
+echo 'VILNA_SEARXNG_URL=https://search.vilnaos.com' | sudo tee /etc/vilna/websearch.env
 secret-tool store --label="Vilna search" service vilna-websearch provider searxng
 # на запит введіть: tester-1:пароль
 ```
 
 ## Перевірити
 
-- Без пароля `https://search.example.invalid/search?q=test&format=json` дає `401`.
-- З паролем (`curl -u tester-1 …`, пароль curl спитає сам) дає JSON.
-- Пошук із Gloxi повертає результати; які рушії блокують сервер, видно тут.
-- У error-логу nginx при хибному паролі є ім'я й адреса клієнта: це треба
-  врахувати в тому, що кажемо тестерам про збір даних.
+- `curl -s -o /dev/null -w '%{http_code}\n' 'https://search.vilnaos.com/search?q=test&format=json'` дає `401`.
+- `curl -u tester-1 'https://search.vilnaos.com/search?q=test&format=json'`
+  (пароль curl спитає) дає JSON; `unresponsive_engines` покаже, які пошуковики
+  не відповідають.
+- `free -h` і `systemctl status vilna-searxng-testers` на сервері.
+
+## Що лишається в журналах
+
+Access-логу немає. Коли SearXNG не відповідає, Caddy пише помилку без запиту,
+адрес і заголовків (фільтр у `reports/deploy/Caddyfile`). Запити бачать
+пошуковики, яким SearXNG їх передає.

@@ -16,6 +16,10 @@
 				request>remote_port delete
 				request>client_ip delete
 				request>headers delete
+				# A search query (infra/searxng/vps) never reaches the log.
+				request>uri query {
+					delete q
+				}
 			}
 		}
 	}
