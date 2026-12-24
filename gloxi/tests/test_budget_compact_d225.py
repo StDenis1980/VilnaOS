@@ -78,7 +78,7 @@ def test_d225_module_has_no_network_imports() -> None:
     "text",
     [
         "中文日本語한국어",
-        "😀🚀🇺🇦👨‍👩‍👧‍👦",
+        "😀🚀🇺🇦👨\u200d👩\u200d👧\u200d👦",
         "e\u0301a\u0300\u0308\u0327" * 20,
         "\x00\x07\x1b[31mred\x1b[0m\x7f",
         "\u202ereversed\u202c \u2066isolated\u2069 \u200bzero-width",

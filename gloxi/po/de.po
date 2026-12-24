@@ -213,7 +213,7 @@ msgstr "Soll ich Ihre Daten sichern, damit Sie sie nicht zusammen mit dem Comput
 
 #: src/gloxi/backup_intro.py
 msgid "The Vilna cloud is not open yet in this preview. Choose another place."
-msgstr "Die Vilna Cloud ist in dieser Vorschau noch nicht verfügbar. Wählen Sie einen anderen Ort."
+msgstr "Die Vilna cloud ist in dieser Vorschau noch nicht verfügbar. Wählen Sie einen anderen Ort."
 
 #: src/gloxi/backup_intro.py
 msgid "The last step is yours, because it is about keys: run this in a terminal. It shows the recovery key once; write it on paper and keep it away from the computer. Without it, backups cannot be restored if this computer is lost. The first backup starts right after."
@@ -237,7 +237,7 @@ msgstr "Videos"
 
 #: src/gloxi/backup_intro.py
 msgid "Vilna cloud (EU)"
-msgstr "Vilna Cloud (EU)"
+msgstr "Vilna cloud (EU)"
 
 #: src/gloxi/backup_intro.py
 msgid "We are not talking about backups now."
@@ -1092,7 +1092,7 @@ msgstr "Was gibt es Neues in meiner Post?"
 
 #: src/gloxi/gui/cards.py
 msgid "You said no"
-msgstr "Du hast abgelehnt"
+msgstr "Sie haben abgelehnt"
 
 #: src/gloxi/gui/controller.py
 msgid "Auto"

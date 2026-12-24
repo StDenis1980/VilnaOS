@@ -28,10 +28,16 @@ def test_internal_addresses_are_dropped_from_the_results():
 
 
 def test_bidi_and_control_characters_are_removed_from_the_text():
-    data = {"results": [_row("https://cedar-review.test/a", "Cedar‮ Review", "Note⁦ text\x00")]}
+    data = {
+        "results": [
+            _row("https://cedar-review.test/a", "Cedar\u202e Review", "Note\u2066 text\x00")
+        ]
+    }
     hit = parse_results(data, 10)["results"][0]
     for field in ("title", "snippet"):
-        assert "‮" not in hit[field] and "⁦" not in hit[field] and "\x00" not in hit[field]
+        assert (
+            "\u202e" not in hit[field] and "\u2066" not in hit[field] and "\x00" not in hit[field]
+        )
 
 
 class _Transport:

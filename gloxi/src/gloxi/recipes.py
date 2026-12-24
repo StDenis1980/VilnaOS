@@ -112,6 +112,27 @@ _RETURN = (
     "atsauk",
     "pune$",
     "ruckgangig",
+    "скасу",
+    "анулю",
+    "undo$",
+    "retroced",
+    "regres",
+)
+# Explicit snapshot nouns (uk/en/es), used to gate weak rollback verbs.
+_SNAPSHOT = (
+    "знімок",
+    "знімку",
+    "знімк",
+    "snapshot",
+    "instantanea",
+)
+# Weak verbs that mean rollback only when paired with an explicit snapshot.
+_SNAPSHOT_RETURN = (
+    "завантаж",
+    "перемкн",
+    "boot$",
+    "arranc",
+    "pon$",
 )
 _CHANGED = (
     "що$",
@@ -169,6 +190,42 @@ _COPY = (
     "kopiatu",
     "copiar",
 )
+# Colloquial copy verbs/nouns that require a file, folder, or path cue.
+_COPY_SYNONYM = (
+    "здублю",
+    "продублю",
+    "дублікат",
+    "склону",
+    "duplicat",
+    "duplic",
+    "clone$",
+    "clona$",
+    "clonar",
+    "replicat",
+    "replica$",
+    "replicar",
+)
+_COPY_TARGET = (
+    "фаил",
+    "тек",
+    "папк",
+    "каталог",
+    "диск",
+    "флешк",
+    "документ",
+    "архів",
+    "file",
+    "folder",
+    "director",
+    "drive",
+    "document",
+    "archive",
+    "archivo",
+    "carpeta",
+    "directorio",
+    "disco",
+    "documento",
+)
 # A backup is a different program; "зроби резервну копію" must not start a copy.
 _BACKUP = (
     "резерв",
@@ -187,6 +244,8 @@ _BACKUP = (
 )
 _INSTALL = (
     "встанови",
+    "встановлю",
+    "інсталю",
     "постав$",
     "постави",
     "install$",
@@ -209,6 +268,75 @@ _INSTALL = (
 )
 # "постав гучність" is not "install a program"; need a program word too.
 _WEAK_INSTALL = ("постав$", "постави")
+# Colloquial install verbs (uk/en/es) that require an explicit program word.
+_PROGRAM_INSTALL = (
+    "завантаж",
+    "додаи",
+    "дістан",
+    "add$",
+    "grab$",
+    "anad",
+    "bajame$",
+    "mete$",
+    "consiguem",
+)
+# Weak install verbs that also accept an explicit computer/laptop cue when
+# the message is not about settings, files, or hardware.
+_DEVICE_INSTALL = ("постав$", "постави", "put$", "ponme$")
+_DEVICE = (
+    "комп",
+    "ноутбук",
+    "computer",
+    "laptop",
+    "ordenador",
+    "equipo",
+    "portatil",
+)
+_NOT_DEVICE_INSTALL = (
+    "гучніст",
+    "яскрав",
+    "таимер",
+    "будильник",
+    "шпалер",
+    "тему$",
+    "фаил",
+    "тек",
+    "папк",
+    "мереж",
+    "принтер",
+    "пошт",
+    "volume",
+    "brightness",
+    "timer",
+    "alarm",
+    "wallpaper",
+    "theme",
+    "file",
+    "folder",
+    "wifi",
+    "wi$",
+    "fi$",
+    "vpn$",
+    "network",
+    "printer",
+    "email",
+    "mail$",
+    "account",
+    "password",
+    "backup",
+    "volumen",
+    "brillo",
+    "temporizador",
+    "alarma",
+    "fondo",
+    "tema$",
+    "archivo",
+    "carpeta",
+    "red$",
+    "impresora",
+    "correo",
+)
+_INSTALL_QUERY_GUARD = ("what$", "know$", "see$", "check$", "tell$")
 _PROGRAM = (
     "програм",
     "program",
@@ -957,6 +1085,27 @@ _UPDATE = (
 )
 
 
+def _ordered_folded_words(text: str) -> list[str]:
+    """Folded words in surface order, for breaking copy/install ties."""
+    words: list[str] = []
+    for token in re.findall(r"[^\W\d_]+", text):
+        folded = _folded_words(token)
+        if folded:
+            words.append(next(iter(folded)))
+    return words
+
+
+def _first_stem_pos(
+    words: Sequence[str], stems: Sequence[str], excepted: Sequence[str] = ()
+) -> int | None:
+    for idx, word in enumerate(words):
+        if excepted and any(_word_matches(word, e) for e in excepted):
+            continue
+        if any(_word_matches(word, s) for s in stems):
+            return idx
+    return None
+
+
 def _intent_rollback(text: str) -> str | None:
     """``restore``, ``changed``, or None. Needs a system/update/snapshot word."""
     folded = _folded_words(text)
@@ -967,6 +1116,15 @@ def _intent_rollback(text: str) -> str | None:
         return None
     if _said(folded, _RETURN):
         return "restore"
+    if _said(folded, _SNAPSHOT) and _said(folded, _SNAPSHOT_RETURN):
+        return "restore"
+    if _said(folded, _UPDATE):
+        if _said(folded, ("скинь", "скинут")) and _said(folded, ("точк", *_SNAPSHOT)):
+            return "restore"
+        if _said(folded, ("echa", "ech")) and _said(folded, ("atras$",)):
+            return "restore"
+        if _said(folded, ("quita$", "quitar")):
+            return "restore"
     if _said(folded, _CHANGED) and _said(folded, _UPDATE):
         return "changed"
     return None
@@ -976,23 +1134,59 @@ def _intent_copy(text: str) -> bool:
     folded = _folded_words(text)
     if _said(folded, _BACKUP):
         return False
-    return _said(folded, _COPY)
+    if _said(folded, _COPY):
+        return True
+    if _said(folded, _COPY_SYNONYM):
+        return _said(folded, _COPY_TARGET) or any(
+            "." in tok or "/" in tok for tok in path_tokens(text)
+        )
+    return False
 
 
 def _intent_install(text: str) -> bool:
     folded = _folded_words(text)
-    if not _said_except(folded, _INSTALL, _ALREADY):
-        return False
     if _said(folded, _LISTING) and _said(folded, _ALREADY):
         return False
-    weak_only = not _said_except(
-        folded, tuple(s for s in _INSTALL if s not in _WEAK_INSTALL), _ALREADY
+    strong_stems = tuple(s for s in _INSTALL if s not in _WEAK_INSTALL)
+    has_strong = _said_except(folded, strong_stems, _ALREADY)
+    has_weak = _said_except(folded, _WEAK_INSTALL, _ALREADY)
+    has_program_install = _said(folded, _PROGRAM) and _said(folded, _PROGRAM_INSTALL)
+    has_device_install = (
+        _said(folded, _DEVICE)
+        and not _said(folded, _NOT_DEVICE_INSTALL)
+        and (
+            _said(folded, _DEVICE_INSTALL) or (_said(folded, ("set$",)) and _said(folded, ("up$",)))
+        )
     )
-    if weak_only and not _said(folded, _PROGRAM):
+    has_want_installed = (
+        _said(folded, ("want$",))
+        and _said(folded, ("installed$",))
+        and not _said(folded, _LISTING)
+        and not _said(folded, _INSTALL_QUERY_GUARD)
+    )
+    if not (
+        has_strong
+        or (has_weak and _said(folded, _PROGRAM))
+        or has_program_install
+        or has_device_install
+        or has_want_installed
+    ):
         return False
     if _said(folded, _NOT_APP_INSTALL):
         return bool(_leftover_query(text, _INSTALL + _NOT_APP_INSTALL))
     return True
+
+
+def _install_leads_copy(text: str) -> bool:
+    """True when an explicit install request merely describes a copy app."""
+    folded = _folded_words(text)
+    if not _said(folded, _PROGRAM):
+        return False
+    strong_stems = tuple(s for s in _INSTALL if s not in _WEAK_INSTALL)
+    words = _ordered_folded_words(text)
+    install_pos = _first_stem_pos(words, strong_stems, _ALREADY)
+    copy_pos = _first_stem_pos(words, _COPY + _COPY_SYNONYM)
+    return install_pos is not None and (copy_pos is None or install_pos < copy_pos)
 
 
 def which(tools: FileTools, text: str) -> Recipe | None:
@@ -1000,10 +1194,16 @@ def which(tools: FileTools, text: str) -> Recipe | None:
     asked = request_part(text)
     if not asked:
         return None
+    copy_intent = _intent_copy(asked)
+    install_intent = _intent_install(asked)
+    copy_and_install = (
+        ((install_intent, INSTALL, ()), (copy_intent, COPY, ()))
+        if copy_intent and install_intent and _install_leads_copy(asked)
+        else ((copy_intent, COPY, ()), (install_intent, INSTALL, ()))
+    )
     for intent, recipe, needed_extra in (
         (_intent_rollback(asked), ROLLBACK, ()),
-        (_intent_copy(asked), COPY, ()),
-        (_intent_install(asked), INSTALL, ()),
+        *copy_and_install,
     ):
         if not intent:
             continue

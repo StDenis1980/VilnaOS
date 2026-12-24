@@ -99,6 +99,15 @@ export function roundForPrivacy(value) {
     return finite(value) ? Math.round(value * f) / f : null;
 }
 
+// The forecast address: the person's own Open-Meteo server when the setting
+// names a valid host, the public one otherwise.
+export function forecastBase(host) {
+    const name = typeof host === 'string' ? host.trim().toLowerCase() : '';
+    const ok = /^(?=.{4,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(name) &&
+        !name.endsWith('.local');
+    return ok ? `https://${name}/v1/forecast` : FORECAST_URL;
+}
+
 export function forecastUrl(place, base = FORECAST_URL) {
     const q = [
         `latitude=${place.lat.toFixed(2)}`, `longitude=${place.lon.toFixed(2)}`,

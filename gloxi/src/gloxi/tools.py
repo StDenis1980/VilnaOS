@@ -960,9 +960,13 @@ class FileTools:
         A folder the person picked in a sandbox is given as /run/user/<uid>/doc/…,
         and the files program names its files by the real path /run/flatpak/doc/…
         """
-        real = Path(os.path.realpath(path))
+        try:
+            real = Path(os.path.realpath(path))
+        except (ValueError, OSError):  # an embedded NUL, a name too long
+            return False
+        spelled = ".." not in path.parts
         for root in self.roots:
-            if path == root or path.is_relative_to(root):
+            if spelled and (path == root or path.is_relative_to(root)):
                 return True
             real_root = Path(os.path.realpath(root))
             if real == real_root or real.is_relative_to(real_root):
@@ -1342,6 +1346,8 @@ def _unavailable(operation: str, path: str | None, detail: str) -> ToolOutcome:
 
 
 _MESSAGE_ID = re.compile(r"<[^<>@\s]+@[^<>@\s]+>")
+MAX_MAIL_SUBJECT = 255  # as vilna_mcp_mail.mail.MAX_SUBJECT
+_DIRECTION_MARKS = re.compile("[\\u061c\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069]")
 _RE = re.compile(r"(?i)\s*(re|aw|sv|odp|vs|r|rif|ynt)\s*:")
 
 
@@ -1403,7 +1409,9 @@ class _MailSeen:
                 self.listed_account = listed
                 if listed not in self.accounts:
                     self.accounts.append(listed)
-            for m in result.get("messages") or ():
+            messages = result.get("messages")
+            # A hostile or broken answer may give something but a list.
+            for m in messages if isinstance(messages, list) else ():
                 if isinstance(m, dict):
                     self._label(folder, m)
         if operation == "list_accounts":
@@ -1417,18 +1425,26 @@ class _MailSeen:
             account, message_id = result.get("account"), result.get("message_id")
             sender = parseaddr(str(result.get("from") or ""))[1]
             if isinstance(account, str) and account:
+                account = plain_line(account)  # one line: no line breaks or direction marks
                 self.account = account
                 if account not in self.accounts:
                     self.accounts.append(account)
-            self.sender = sender.casefold()
+            self.sender = _DIRECTION_MARKS.sub("", sender).casefold()
             people = []
             for k in ("to", "cc", "reply_to"):
                 value = result.get(k)
                 people += value if isinstance(value, list) else [value] if value else []
             self.others = {a.casefold() for _, a in getaddresses([str(p) for p in people]) if a}
-            self.message_id = message_id if isinstance(message_id, str) else ""
+            # Only a real Message-ID: one with line breaks could add headers.
+            self.message_id = (
+                message_id
+                if isinstance(message_id, str) and _MESSAGE_ID.fullmatch(message_id)
+                else ""
+            )
             subject = result.get("subject")
-            self.subject = " ".join(subject.split()) if isinstance(subject, str) else ""
+            self.subject = (
+                plain_line(subject)[:MAX_MAIL_SUBJECT] if isinstance(subject, str) else ""
+            )
             self.draft = {}
 
     def not_listed(self, operation: str, arguments: dict[str, Any]) -> bool:

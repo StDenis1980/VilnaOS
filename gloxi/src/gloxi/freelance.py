@@ -815,6 +815,22 @@ def _short(clause: str) -> str:
     return clause if len(clause) <= MAX_EXCERPT else clause[:MAX_EXCERPT] + "…"
 
 
+def plain_block(text: str) -> str:
+    """Text as written, line by line: no control or direction marks, line breaks kept."""
+    lines = text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+    return "\n".join(plain_line(line) for line in lines)
+
+
+def said_by_person(value: str, words: str) -> bool:
+    """Whether value is in words as the person wrote it, not as a piece of a
+    longer word or number ("7" is not in "invoice 17", "45" is not in "450")."""
+    pattern = r"(?<!\w)" + re.escape(value.casefold()) + r"(?!\w)"
+    return re.search(pattern, words.casefold()) is not None
+
+
+_DAY = re.compile(r"\d{4}-\d\d-\d\d")
+
+
 def _cell(value: str) -> str:
     """One CSV cell; a name must not start a formula in a spreadsheet."""
     value = plain_line(value)
@@ -893,7 +909,8 @@ class Freelance:
         for root in list(self.tools.roots)[:MAX_ROOTS]:
             outcome = self._file_call("search", {"path": str(root), "query": name})
             result = outcome.result if isinstance(outcome.result, dict) else {}
-            for match in result.get("matches") or []:
+            matches = result.get("matches")
+            for match in matches if isinstance(matches, list) else []:
                 path = match.get("path") if isinstance(match, dict) else None
                 if isinstance(path, str) and PurePath(path).name.casefold() == name.casefold():
                     return path
@@ -963,8 +980,11 @@ class Freelance:
         answer = self._json(system, asked, LETTER_SCHEMA)
         if not answer:
             return "", ""
-        subject = plain_line(str(answer.get("subject") or ""))[:MAX_NOTE]
-        return subject, str(answer.get("body") or "").strip()[:MAX_LETTER]
+        subject, body = answer.get("subject"), answer.get("body")
+        # Only text: a number, a list or NaN is not a letter.
+        subject = plain_line(subject)[:MAX_NOTE] if isinstance(subject, str) else ""
+        body = plain_block(body).strip()[:MAX_LETTER] if isinstance(body, str) else ""
+        return subject, body
 
     def _reminder(self, code: str, words: str) -> str:
         answer = self._json(REMINDER_PROMPT, words, REMINDER_SCHEMA) or {}
@@ -972,7 +992,7 @@ class Freelance:
         for name in _REMINDER_FIELDS:
             value = plain_line(str(answer.get(name) or "")).strip(" .,")[:80]
             # Only what the person wrote goes into the letter.
-            facts[name] = value if value and value.casefold() in words.casefold() else ""
+            facts[name] = value if value and said_by_person(value, words) else ""
         subject, body = reminder(code, facts)
         shown = f"{self.say['letter_head']}\n\n{subject}\n\n{body}"
         lost = missing_numbers(words, f"{subject} {body}")
@@ -996,7 +1016,8 @@ class Freelance:
             nonlocal rough
             rough = True
             answer = self._json(system, piece, TRANSLATE_SCHEMA)
-            return str(answer.get("translation") or "").strip() if answer else ""
+            found = answer.get("translation") if answer else ""
+            return found.strip() if isinstance(found, str) else ""
 
         translate = by_chat_model
         if self.translator is not None:
@@ -1005,6 +1026,11 @@ class Freelance:
         translated = 0
         for piece in chunks(text[:MAX_PASTED]):
             said = translate(piece, code)
+            if said is not None and not isinstance(said, str):  # answered no text
+                said = by_chat_model(piece, code) if translate is not by_chat_model else ""
+            if said is None:
+                said = ""
+            said = plain_block(said).strip() if isinstance(said, str) else ""
             if not said:
                 yield "\n\n" + self.say["tr_fail"]
                 break
@@ -1068,7 +1094,8 @@ class Freelance:
         said = "\n\n" + self.say["rc_done"].format(n=len(found))
         table = ["file,date,bytes"]
         table += [
-            f"{_cell(e['name'])},{day_of(e)},{e.get('size') if type(e.get('size')) is int else ''}"
+            f"{_cell(e['name'])},{_cell(day if _DAY.fullmatch(day := day_of(e)) else '')},"
+            f"{e.get('size') if type(e.get('size')) is int else ''}"
             for e in found
         ]
         name = f"{sub}.csv"
@@ -1091,7 +1118,7 @@ class Freelance:
         if problem:
             yield problem
             return
-        found = paragraphs(text[: MAX_CONTRACT * 8])
+        found = paragraphs(text)
         part, partial = readable_part(found)
         partial = partial or len(text) > MAX_CONTRACT * 8
         numbered = "\n".join(f"[{n}] {p}" for n, p in part)
@@ -1140,7 +1167,10 @@ class Freelance:
             if outcome.status != "done" or result is None:
                 continue
             searched = True
-            hits += [m for m in result.get("matches") or [] if isinstance(m, dict)]
+            matches = result.get("matches")
+            hits += [
+                m for m in (matches if isinstance(matches, list) else []) if isinstance(m, dict)
+            ]
             skipped = result.get("skipped_pdf")
             pdfs += skipped if type(skipped) is int else 0
         if not searched:

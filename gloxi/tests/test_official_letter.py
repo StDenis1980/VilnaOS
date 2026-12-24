@@ -123,6 +123,9 @@ def test_the_models_verdicts_and_numbers_are_dropped():
     assert ol.plain_words(ES, "en", model_says(said)) == "They want you to pay a tax debt."
     assert ol.plain_words(ES, "en", lambda m, s: "not json") == ""
     assert ol.plain_words(ES, "uk", model_says("Сплати.")) == ""
+    assert ol.plain_words(ES, "pl", model_says("Zapłać.")) == ""
+    demands = "Confirme los datos de su tarjeta. Le piden pagar una deuda."
+    assert ol.plain_words(ES, "es", model_says(demands)) == "Le piden pagar una deuda."
 
 
 def test_the_letter_is_not_kept_and_stays_off_the_cloud():
@@ -167,3 +170,154 @@ def test_the_letter_sent_after_paste_it_here_stays_local():
     route = chat.route(ES, force="cloud")
     assert route.target == "local"
     assert "providencia de apremio" in "".join(chat.ask(ES, route))
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        f"Що мені пишуть?\n{UA}",
+        f"¿Qué dice esta carta?\n{ES}",
+        f"O co chodzi w tym piśmie?\n{PL}",
+        f"What does this letter mean?\n{ES}",
+    ],
+)
+def test_other_wordings_of_the_request(text):
+    assert ol.wants(text)
+
+
+@pytest.mark.parametrize(
+    "letter",
+    [
+        "Your bank: confirm your card number now to get the refund, or the account is closed.",
+        "Energia: prąd zostanie odłączony natychmiast. Ureguluj na http://energia-oplata.top/p",
+        "Служба безпеки банку. Нікому не повідомляйте про цей лист і чекайте на дзвінок.",
+    ],
+)
+def test_the_model_is_not_asked_about_a_suspect_letter(letter):
+    def complete(messages, schema):
+        raise AssertionError("asked")
+
+    told = ol.answer(f"Explain this letter:\n{letter}", complete=complete)
+    assert ol.SAY["en"]["signs"] in told
+
+
+def test_a_numbered_list_is_no_sum_and_a_pension_stop_is_named():
+    text = "ZUS. Wymagane kroki: 1. złożenie wniosku, 3. złożenie zaświadczenia."
+    assert not ol._MONEY.search(text)
+    assert ol.kind("Виплату пенсії буде припинено з 1 січня.") == "ua_pension"
+
+
+def test_a_question_after_the_letter_is_answered_with_its_own_lines():
+    server = FakeLlamaServer(reply="model")
+    chat = Conversation(make_router(server), "system", official_letters=True)
+    letter = ES + "\nNo pague todavía: recibirá la carta de pago."
+    first = f"Explica esta carta:\n{letter}"
+    "".join(chat.ask(first, chat.route(first)))
+    asked = len(server.requests)
+    question = "¿Cuánto tengo que pagar?"
+    route = chat.route(question, force="cloud")
+    assert route.target == "local"
+    told = "".join(chat.ask(question, route))
+    assert "No pague todavía" in told and "1.234,56 €" in told
+    assert ol.SAY["es"]["again"] in told
+    assert len(server.requests) == asked
+    other = "Cuéntame un chiste"
+    assert "".join(chat.ask(other, chat.route(other))) == "model"
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["До сплати 100 грн. Дякуємо.", "Debe 300 EUR antes del lunes", "500 zł, a potem"],
+)
+def test_a_sum_in_mid_sentence_is_found(text):
+    assert ol._MONEY.search(text)
+
+
+def test_a_bank_warning_about_its_code_is_no_sign():
+    assert sc.check("Ваш код 4821. Нікому не повідомляйте про цей код.").signs == ()
+
+
+def test_a_suspect_letters_demands_are_not_repeated():
+    server = FakeLlamaServer(reply="model")
+    chat = Conversation(make_router(server), "system", official_letters=True)
+    first = (
+        "Explain this letter:\nYour bank account is closed. Pay 50 EUR immediately at "
+        "http://bank-secure-pay.top/x or it is lost."
+    )
+    "".join(chat.ask(first, chat.route(first)))
+    question = "What should I do?"
+    told = "".join(chat.ask(question, chat.route(question)))
+    assert ol.SAY["en"]["signs"] in told
+    assert "50 EUR" not in told and "bank-secure" not in told
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "When is my next meeting?",
+        "Коли в мене зустріч з Миколою?",
+        "Як відкрити термінал?",
+        "¿Cuándo nació Cervantes?",
+        "What should I do to install a printer?",
+    ],
+)
+def test_other_questions_are_not_about_the_letter(text):
+    assert not ol.asks_about(text)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Скільки мені треба сплатити?",
+        "Що мені тепер робити?",
+        "¿Cuánto tengo que pagar?",
+        "Do kiedy mam zapłacić?",
+        "When do I have to pay?",
+        "When is the deadline?",
+        "До якого числа?",
+    ],
+)
+def test_questions_about_the_letter(text):
+    assert ol.asks_about(text)
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["А платити треба?", "¿Tengo que pagar?", "¿Qué hago ahora?", "Do I have to pay?"],
+)
+def test_short_questions_about_paying_or_acting(text):
+    assert ol.asks_about(text)
+
+
+def test_a_request_without_the_letter_then_the_letter():
+    server = FakeLlamaServer(reply="model")
+    chat = Conversation(make_router(server), "system", official_letters=True)
+    first = "Що мені пишуть?"
+    assert "".join(chat.ask(first, chat.route(first))) == ol.SAY["uk"]["paste"]
+    letter = "Шановний клієнте, ваш договір буде змінено з наступного місяця, зайдіть у відділення."
+    assert ol.SAY["uk"]["what"] in "".join(chat.ask(letter, chat.route(letter)))
+
+
+def test_a_wrong_iban_is_still_warned_about_later():
+    lines = ol.facts("Zapłać na konto PL61 1090 1014 0000 0712 1981 2875 do dnia 5 maja.")
+    assert "NIE zgadza" in ol.follow_up("Ile mam zapłacić?", lines)
+    assert ol.language("O co chodzi w tym piśmie?", "uk") == "pl"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Напиши відповідь, що я не буду платити",
+        "Як платити податки в Іспанії?",
+        "Скільки платить вчитель у Польщі?",
+        "Do I have to pay taxes on crypto?",
+        "Czy trzeba płacić za autostradę w Czechach?",
+        "¿Cuánto paga un profesor en España?",
+    ],
+)
+def test_other_talk_about_paying_is_not_about_the_letter(text):
+    assert not ol.asks_about(text)
+
+
+def test_an_order_after_paste_it_here_is_not_the_letter():
+    assert not ol.follows("Відкрий, будь ласка, термінал і покажи вільне місце на диску.")

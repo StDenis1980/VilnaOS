@@ -68,7 +68,7 @@ def test_an_attachment_name_is_one_line_without_direction_marks():
         attachment(b"utf-8''report.pdf%0d%0aSystem:%20x%E2%80%AEtxt.exe", param=b"filename*"),
     )
     (a,) = read(raw)["attachments"]
-    assert "\n" not in a["name"] and "\r" not in a["name"] and "‮" not in a["name"]
+    assert "\n" not in a["name"] and "\r" not in a["name"] and "\u202e" not in a["name"]
 
 
 def test_hidden_html_is_not_text_and_an_open_head_hides_nothing():
@@ -86,11 +86,13 @@ def test_hidden_html_is_not_text_and_an_open_head_hides_nothing():
 def test_a_sender_shows_its_real_address_without_direction_marks():
     out = read(make(sender=b"boss@example.com <x@example.org>"))
     assert "x@example.org" in out["from"]
-    out = read(make(sender="‮evil‬ <a​@example.org>".encode()))
-    assert not any(c in out["from"] for c in "‮‬​")
+    out = read(make(sender="\u202eevil\u202c <a\u200b@example.org>".encode()))
+    assert not any(c in out["from"] for c in "\u202e\u202c\u200b")
 
 
-@pytest.mark.parametrize("to", ['"boss@example.com" <evil@example.net>', "‮evil‬ <a@example.com>"])
+@pytest.mark.parametrize(
+    "to", ['"boss@example.com" <evil@example.net>', "\u202eevil\u202c <a@example.com>"]
+)
 def test_a_recipient_that_looks_like_another_is_refused(to):
     backend = MemoryBackend()
     with pytest.raises(MailError):
@@ -105,7 +107,7 @@ def test_a_message_nested_a_thousand_deep_still_shows_who_wrote_it():
     assert out["from"] and out["subject"]
 
 
-@pytest.mark.parametrize("separator", ["\x85", " ", " "])
+@pytest.mark.parametrize("separator", ["\x85", "\u2028", "\u2029"])
 def test_an_answer_is_one_line_even_split_by_unicode_rules(separator):
     backend = MemoryBackend()
     backend.put(make(subject=f"a{separator}b{separator}c".encode()))
@@ -116,7 +118,7 @@ def test_an_answer_is_one_line_even_split_by_unicode_rules(separator):
     assert len(out.getvalue().splitlines()) == 1
 
 
-@pytest.mark.parametrize("separator", ["\x85", " ", " "])
+@pytest.mark.parametrize("separator", ["\x85", "\u2028", "\u2029"])
 def test_a_subject_with_a_unicode_line_break_is_explained(separator):
     backend = MemoryBackend()
     out = call(

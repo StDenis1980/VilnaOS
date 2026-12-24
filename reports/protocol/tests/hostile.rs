@@ -104,7 +104,7 @@ impl Rng {
             "ї",
             "é",
             "e\u{301}",
-            "👩‍💻",
+            "👩\u{200d}💻",
             "\u{200b}",
             "\u{202e}",
             "\u{feff}",
@@ -252,7 +252,7 @@ fn scrub_keeps_whitespace_and_hostile_unicode_without_panicking() {
         "\u{202e}gpj.exe",
         "\u{feff}\u{200b}\u{200d}",
         "e\u{301}\u{301}\u{301}",
-        "👩‍💻👩‍💻",
+        "👩\u{200d}💻👩\u{200d}💻",
         "\r\n\t\u{a0}\u{3000}\u{2028}",
         "\u{10ffff}\u{fffd}",
     ] {
@@ -316,7 +316,7 @@ fn scrub_hides_forms_glued_to_punctuation_quotes_and_urls() {
 
 #[test]
 fn scrub_handles_a_megabyte_of_text() {
-    let line = "anna@example.org /home/anna 192.0.2.1 0501234567 ї👩‍💻\n";
+    let line = "anna@example.org /home/anna 192.0.2.1 0501234567 ї👩\u{200d}💻\n";
     let big = line.repeat((1 << 20) / line.len() + 1);
     assert!(big.len() > 1 << 20);
     let out = scrub(&big, usize::MAX);
@@ -345,7 +345,7 @@ fn scrub_takes_lossy_decoded_bytes_and_control_characters() {
 
 #[test]
 fn truncate_and_tail_count_characters_not_bytes() {
-    let s = "аб👩‍💻в";
+    let s = "аб👩\u{200d}💻в";
     assert_eq!(truncate(s, 0), "");
     assert_eq!(truncate(s, 2), "аб");
     assert_eq!(truncate(s, 3), "аб👩");
@@ -786,7 +786,7 @@ fn the_signature_changes_with_what_the_crash_is() {
 fn titles_stay_short() {
     for extra in [
         serde_json::json!({"kind": "panic", "location": "ї".repeat(1000)}),
-        serde_json::json!({"frames": [{"file": "gloxi/chat.py", "function": "👩‍💻".repeat(500)}]}),
+        serde_json::json!({"frames": [{"file": "gloxi/chat.py", "function": "👩\u{200d}💻".repeat(500)}]}),
         serde_json::json!({"frames": []}),
         serde_json::json!({"kind": "signal", "frames": []}),
     ] {
@@ -804,7 +804,7 @@ fn titles_stay_short() {
 fn a_stored_hostile_report_goes_back_on_the_wire_unchanged() {
     for extra in [
         serde_json::json!({"kind": "panic", "location": "anna@example.org at /home/anna/src/a.rs:1"}),
-        serde_json::json!({"frames": [{"file": "gloxi/chat.py", "function": "f 192.0.2.1 ї👩‍💻"}]}),
+        serde_json::json!({"frames": [{"file": "gloxi/chat.py", "function": "f 192.0.2.1 ї👩\u{200d}💻"}]}),
         serde_json::json!({"kind": "panic", "location": "x".repeat(5000)}),
         serde_json::json!({"memory_gb": 4096, "frames": []}),
     ] {

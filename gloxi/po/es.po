@@ -839,7 +839,7 @@ msgstr "no se puede escribir {path}: {reason}"
 #: src/gloxi/config_edit.py
 #, python-brace-format
 msgid "invalid config key name: {key}"
-msgstr "nombre de clave de configuración no válido: {key}"
+msgstr "clave de configuración no válida: {key}"
 
 #: src/gloxi/config_edit.py
 #, python-brace-format
@@ -1457,7 +1457,7 @@ msgstr "Programas para Gloxi"
 
 #: src/gloxi/gui/window.py
 msgid "Read answers aloud"
-msgstr "Leer las respuestas en voz alta"
+msgstr "Leer respuestas en voz alta"
 
 #: src/gloxi/gui/window.py
 msgid "Report a problem or suggest something"

@@ -91,7 +91,7 @@ msgid "Crash reports stay on this computer until they are sent. Each one has onl
 msgstr "Els informes de fallades es queden en aquest ordinador fins que s'envien. Cadascun només té el que veus aquí: quin programa ha fallat i en quina part del seu codi."
 
 msgid "No crash reports."
-msgstr "No hi ha informes de fallades."
+msgstr "Cap informe de fallades."
 
 msgid "If a program crashes, send us a crash report?"
 msgstr "Si un programa falla, ens n'envies un informe?"

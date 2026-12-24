@@ -89,7 +89,7 @@ msgid "content read earlier {kinds}"
 msgstr "прочитаний раніше вміст {kinds}"
 
 msgid "it touches something outside the allowed folders"
-msgstr "дія зачіпає щось поза дозволеними папками"
+msgstr "дія зачіпає щось поза дозволеними теками"
 
 msgid "it touches more than {n} items at once"
 msgstr "дія зачіпає понад {n} об'єктів одразу"
@@ -133,7 +133,7 @@ msgstr "локальна перевірка знайшла текст, звер�
 
 # Tool operations (manifest summaries)
 msgid "List a folder"
-msgstr "Переглянути папку"
+msgstr "Переглянути теку"
 
 msgid "Search files by name and text"
 msgstr "Шукати файли за назвою і текстом"
@@ -167,7 +167,7 @@ msgid "List the backups"
 msgstr "Переглянути список копій"
 
 msgid "See how much space the folders take"
-msgstr "Подивитися, скільки місця займають папки"
+msgstr "Подивитися, скільки місця займають теки"
 
 msgid "Make a backup now"
 msgstr "Зробити копію зараз"
@@ -179,7 +179,7 @@ msgid "Change what goes into backups"
 msgstr "Змінити, що потрапляє в копії"
 
 msgid "Bring a backup back into a new folder"
-msgstr "Відновити копію в нову папку"
+msgstr "Відновити копію в нову теку"
 
 msgid "Choose where backups are kept"
 msgstr "Вибрати, де зберігати копії"
@@ -465,7 +465,7 @@ msgstr "Скасувати попередню зміну налаштувань"
 
 # Calendar (org.vilna.mcp.calendar, ADR 0023)
 msgid "List the calendars"
-msgstr "Переглянути список календарів"
+msgstr "Показати список календарів"
 
 msgid "Read the calendar"
 msgstr "Прочитати календар"
@@ -842,10 +842,10 @@ msgid "Sync build folders too"
 msgstr "Синхронізувати й теки збірки"
 
 msgid "Sign in to a cloud account"
-msgstr "Увійти в хмарний акаунт"
+msgstr "Увійти в хмарний обліковий запис"
 
 msgid "Remove a cloud account from this device"
-msgstr "Прибрати хмарний акаунт з цього пристрою"
+msgstr "Прибрати хмарний обліковий запис з цього пристрою"
 
 msgid "Clear the cache of cloud files"
 msgstr "Очистити кеш хмарних файлів"
@@ -906,7 +906,7 @@ msgid "An agent appears here after you let it in."
 msgstr "Агент з’явиться тут після того, як ви його впустите."
 
 msgid "App from a store"
-msgstr "Застосунок із магазину"
+msgstr "Програма з магазину"
 
 msgid "Done."
 msgstr "Готово."

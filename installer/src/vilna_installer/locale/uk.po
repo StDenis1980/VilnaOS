@@ -584,7 +584,7 @@ msgid "The plan cannot be installed yet. Go back and change it:"
 msgstr "План поки не можна встановити. Поверніться й змініть його:"
 
 msgid "Note"
-msgstr "Зверніть увагу"
+msgstr "Примітка"
 
 msgid "Recovery key"
 msgstr "Ключ відновлення"
@@ -792,19 +792,19 @@ msgid "Sign in to Proton VPN"
 msgstr "Увійти в Proton VPN"
 
 msgid "After the first login Gloxi opens the Proton VPN app, and you sign in there."
-msgstr "Після першого входу в систему Gloxi відкриє застосунок Proton VPN, і ви ввійдете в ньому."
+msgstr "Після першого входу в систему Gloxi відкриє програму Proton VPN, і ви ввійдете в ньому."
 
 msgid "Create a free Proton account"
-msgstr "Створити безкоштовний акаунт Proton"
+msgstr "Створити безкоштовний обліковий запис Proton"
 
 msgid "5 countries, 1 device at a time. After the first login Gloxi opens Proton's sign-up page, then the app."
-msgstr "5 країн, 1 пристрій одночасно. Після першого входу в систему Gloxi відкриє сторінку реєстрації Proton, а потім застосунок."
+msgstr "5 країн, 1 пристрій одночасно. Після першого входу в систему Gloxi відкриє сторінку реєстрації Proton, а потім програму."
 
 msgid "I have a Mullvad account number or code"
-msgstr "У мене є номер акаунта чи код Mullvad"
+msgstr "У мене є номер облікового запису чи код Mullvad"
 
 msgid "For the most anonymity: no email, only an account number. After the first login Gloxi opens the Mullvad app."
-msgstr "Для максимальної анонімності: без email, лише номер акаунта. Після першого входу в систему Gloxi відкриє застосунок Mullvad."
+msgstr "Для максимальної анонімності: без email, лише номер облікового запису. Після першого входу в систему Gloxi відкриє програму Mullvad."
 
 msgid "Skip"
 msgstr "Пропустити"
@@ -813,7 +813,7 @@ msgid "You can turn on a VPN later: ask Gloxi, or type /vpn in its window."
 msgstr "VPN можна ввімкнути пізніше: попросіть Gloxi або наберіть /vpn у його вікні."
 
 msgid "You sign in only in the provider's own app: Vilna and Gloxi never see your password, account number or code."
-msgstr "Ви входите лише в застосунку самого провайдера: Вільна і Gloxi ніколи не бачать вашого пароля, номера акаунта чи коду."
+msgstr "Ви входите лише в програмі самого провайдера: Вільна і Gloxi ніколи не бачать вашого пароля, номера облікового запису чи коду."
 
 msgid "Choose an answer about the VPN."
 msgstr "Оберіть відповідь про VPN."
@@ -984,7 +984,7 @@ msgid "Nothing on your computer has been changed. You can start the installer ag
 msgstr "На вашому комп'ютері нічого не змінено. Установник можна запустити знову з робочого столу."
 
 msgid "Stay"
-msgstr "Залишитися"
+msgstr "Лишитися"
 
 msgid "Quit"
 msgstr "Вийти"

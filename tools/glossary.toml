@@ -76,10 +76,10 @@ id = "vilna_cloud"
 kind = "do_not_translate"
 source = ["Vilna cloud"]
 always_check_forbidden = true
-notes = "Cloud service name: 'Vilna cloud' (lowercase c in English), 'Vilna хмара' in Ukrainian."
+notes = "Cloud service name: 'Vilna cloud' (lowercase c in English); the Ukrainian interface uses «Вільна хмара» (ADR 0009)."
 
 [terms.preferred]
-uk = ["Vilna хмар"]
+uk = ["Вільна хмар"]
 en = ["Vilna cloud"]
 es = ["Nube Vilna", "Vilna cloud"]
 pl = ["Chmura Vilna", "Chmurze Vilna", "Chmury Vilna", "Vilna cloud"]
@@ -97,7 +97,7 @@ pt = ["Nuvem Vilna", "Vilna cloud"]
 
 [terms.forbidden]
 "*" = ["VilnaCloud"]
-uk = ["Вільна хмара", "Вільної хмари", "Вільній хмарі", "Вільну хмару", "хмара Vilna"]
+uk = ["Вільної хмари", "Вільній хмарі", "Вільну хмару", "хмара Vilna"]
 
 [terms.forbidden_exact]
 "*" = ["Vilna Cloud"]
@@ -349,7 +349,7 @@ eu = ["karpet", "Karpet"]
 pt = ["past", "Past"]
 
 [terms.forbidden]
-uk = ["папка", "папки", "папку", "папці", "папок", "папках", "папкою"]
+uk = ["папка", "папки", "папку", "папці", "папок", "папках", "папкою", "папками"]
 
 [[terms]]
 id = "file"

@@ -70,73 +70,72 @@ UNKNOWN = "?"  # a working directory we cannot work out (a variable, a matrix va
 # is not a check when its name does not start with check_ or test_; if it is
 # really a check, rename it and call it from ci.yml instead of listing it here.
 NOT_A_CHECK: dict[str, str] = {
-    "tools/bidi_sources.py": (
-        "a report on invisible and direction characters; "
+    "tools/general_question_bench.py": (
+        "measures tool picks on general questions, off without its flag; its tests run in ci.yml"
+    ),
+    "tools/scam_check_bench.py": (
+        "measures the scam check on a corpus, off without its flag; its tests run in ci.yml"
+    ),
+    "tools/time_report.py": (
+        "a report on test durations and flaky tests, not a test; its tests run in ci.yml"
+    ),
+    "tools/escape_invisible_d243.py": (
+        "a rewriting helper for raw invisible characters in tests, off without its flag; "
         "its tests run in ci.yml"
     ),
+    "tools/bidi_sources.py": (
+        "a report on invisible and direction characters; its tests run in ci.yml"
+    ),
     "tools/disk_space_report.py": (
-        "a report on disk space, run by hand; "
-        "its tests run in ci.yml"
+        "a report on disk space, run by hand; its tests run in ci.yml"
     ),
     "tools/flatpak_permission_diff.py": (
         "compares the permissions of two Flatpak builds, run by hand; "
         "its tests run in ci.yml"
     ),
     "tools/glossary_check.py": (
-        "a report on terms in translations; "
-        "its tests run in ci.yml"
+        "a report on terms in translations; its tests run in ci.yml"
     ),
     "tools/net_diagnose.py": (
-        "a network diagnosis, run by hand; "
-        "its tests run in ci.yml"
+        "a network diagnosis, run by hand; its tests run in ci.yml"
     ),
     "tools/po_ui_length.py": (
-        "a report on long interface strings; "
-        "its tests run in ci.yml"
+        "a report on long interface strings; its tests run in ci.yml"
     ),
     "tools/recipe_coverage.py": (
-        "a report on the phrases the recipes match; "
-        "its tests run in ci.yml"
+        "a report on the phrases the recipes match; its tests run in ci.yml"
     ),
     "tools/unit_hardening.py": (
-        "a report on systemd unit hardening; "
-        "its tests run in ci.yml"
+        "a report on systemd unit hardening; its tests run in ci.yml"
     ),
     "tools/writing_check.py": (
-        "a bench of writing answers, off without its flag; "
-        "its tests run in ci.yml"
+        "a bench of writing answers, off without its flag; its tests run in ci.yml"
     ),
     "tools/freelance_smoke.py": (
         "run by hand with a local model (llama-server); "
         "the recipes are tested in gloxi/tests/test_freelance.py"
     ),
     "tools/everyday_coverage.py": (
-        "a report over everyday requests, run by hand; "
-        "its tests run in ci.yml"
+        "a report over everyday requests, run by hand; its tests run in ci.yml"
     ),
     "tools/help_parity.py": (
         "a report on the Vilna help documents, off without its flag; "
         "its tests run in ci.yml"
     ),
     "tools/i18n_coverage.py": (
-        "a translation coverage report, run by hand; "
-        "its tests run in ci.yml"
+        "a translation coverage report, run by hand; its tests run in ci.yml"
     ),
     "tools/llm_timing_report.py": (
-        "a report over llama-server logs, run by hand; "
-        "its tests run in ci.yml"
+        "a report over llama-server logs, run by hand; its tests run in ci.yml"
     ),
     "tools/bench_compare.py": (
-        "compares two bench result files, run by hand; "
-        "its tests run in ci.yml"
+        "compares two bench result files, run by hand; its tests run in ci.yml"
     ),
     "tools/tester_selfcheck.py": (
-        "an interactive checklist for alpha testers; "
-        "its tests run in ci.yml"
+        "an interactive checklist for alpha testers; its tests run in ci.yml"
     ),
     "tools/dualboot_report.py": (
-        "a report over one computer's boot tools output; "
-        "its tests run in ci.yml"
+        "a report over one computer's boot tools output; its tests run in ci.yml"
     ),
     "gloxi/tools/check_calibration.py": (
         "a bench tool, not a check: it counts false failures and false passes of the bench "
@@ -273,7 +272,9 @@ PYTHON = re.compile(r"^python(?:\d+(?:\.\d+)*)?$")
 ENV_ASSIGN = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=")
 HEREDOC = re.compile(r"<<-?\s*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\1(?!<)")
 OPERATOR_PARTS = re.compile(r"\(|\)|[;|&]+|[<>][<>&|]*")
-SHELL_KEYWORDS = frozenset({"if", "then", "else", "elif", "do", "while", "until", "!", "{", "time"})
+SHELL_KEYWORDS = frozenset(
+    {"if", "then", "else", "elif", "do", "while", "until", "!", "{", "time"}
+)
 SHELLS = frozenset({"sh", "bash", "dash", "zsh"})
 # Commands that make or move files: their arguments need not exist yet.
 WRITERS = wordset("""
@@ -357,7 +358,16 @@ KEY = re.compile(
     r"""|(?P<plain>[^\s'"\[\]{}#&*!|>%@`,][^\n]*?))\s*:(?:\s+(?P<rest>.*))?$"""
 )
 BLOCK_HEADER = re.compile(r"^[|>][+-]?[1-9]?[+-]?(?:\s+#.*)?$")
-ESCAPES = {"n": "\n", "t": "\t", "r": "\r", "0": "\0", "\\": "\\", '"': '"', "/": "/", " ": " "}
+ESCAPES = {
+    "n": "\n",
+    "t": "\t",
+    "r": "\r",
+    "0": "\0",
+    "\\": "\\",
+    '"': '"',
+    "/": "/",
+    " ": " ",
+}
 
 
 def cut_comment(text: str) -> str:
@@ -475,7 +485,11 @@ class Parser:
         while self.pos < len(self.lines):
             raw = self.lines[self.pos]
             text = raw.strip()
-            if not text or text.startswith("#") or (text in ("---", "...") and raw[0] != " "):
+            if (
+                not text
+                or text.startswith("#")
+                or (text in ("---", "...") and raw[0] != " ")
+            ):
                 self.pos += 1
                 continue
             indent = len(raw) - len(raw.lstrip(" "))
@@ -508,14 +522,20 @@ class Parser:
         result.line = self.pos + 1
         while True:
             tok = self.significant()
-            if tok is None or tok[1] != indent or not (tok[2] == "-" or tok[2].startswith("- ")):
+            if (
+                tok is None
+                or tok[1] != indent
+                or not (tok[2] == "-" or tok[2].startswith("- "))
+            ):
                 return result
             text = tok[2]
             after = text[1:].lstrip(" ")
             if not after or after.startswith("#"):
                 self.pos += 1
                 nxt = self.significant()
-                result.append(self.block(indent + 1) if nxt and nxt[1] > indent else Scalar(""))
+                result.append(
+                    self.block(indent + 1) if nxt and nxt[1] > indent else Scalar("")
+                )
             else:
                 column = indent + len(text) - len(after)
                 self.lines[self.pos] = " " * column + after
@@ -554,7 +574,9 @@ class Parser:
             nxt = self.significant()
             if nxt and nxt[1] > indent:
                 result[key] = self.block(indent + 1)
-            elif nxt and nxt[1] == indent and (nxt[2] == "-" or nxt[2].startswith("- ")):
+            elif (
+                nxt and nxt[1] == indent and (nxt[2] == "-" or nxt[2].startswith("- "))
+            ):
                 result[key] = self.sequence(indent)
             else:
                 result[key] = Scalar("")
@@ -604,7 +626,9 @@ class Parser:
         try:
             value, end = flow_value(text, 0)
         except IndexError:
-            raise YamlError(f"line {line}: cannot read the list or mapping {text!r}") from None
+            raise YamlError(
+                f"line {line}: cannot read the list or mapping {text!r}"
+            ) from None
         if text[end:].strip():
             raise YamlError(f"line {line}: text after a list or mapping")
         return value
@@ -700,7 +724,9 @@ def trigger_names(value: object) -> frozenset[str]:
 
 
 def default_directory(node: Map) -> str | None:
-    return text_of(as_map(as_map(node.get("defaults")).get("run")).get("working-directory"))
+    return text_of(
+        as_map(as_map(node.get("defaults")).get("run")).get("working-directory")
+    )
 
 
 def step_label(step: Map, index: int) -> str:
@@ -839,7 +865,9 @@ def unwrap(words: list[str]) -> list[str]:
     """The command itself, without VAR=x, sudo, env, timeout, ``uv run`` and the like."""
     current = list(words)
     for _ in range(8):
-        while current and (ENV_ASSIGN.match(current[0]) or current[0] in SHELL_KEYWORDS):
+        while current and (
+            ENV_ASSIGN.match(current[0]) or current[0] in SHELL_KEYWORDS
+        ):
             current = current[1:]
         if not current:
             return current
@@ -870,7 +898,11 @@ def join_path(base: str, relative: str) -> str | None:
     joined = posixpath.normpath(posixpath.join(base or ".", relative))
     if joined == ".":
         return ""
-    return None if joined == ".." or joined.startswith("../") or joined.startswith("/") else joined
+    return (
+        None
+        if joined == ".." or joined.startswith("../") or joined.startswith("/")
+        else joined
+    )
 
 
 def is_script_path(word: str) -> bool:
@@ -941,8 +973,12 @@ def nearest_folder(path: str, folders: set[str]) -> str | None:
 class Usage:
     """What the run steps of the workflows do, as the checker understands them."""
 
-    executed: dict[str, set[str]] = field(default_factory=dict)  # file -> workflow paths
-    pytest_folders: dict[str, set[str]] = field(default_factory=dict)  # working dir -> workflows
+    executed: dict[str, set[str]] = field(
+        default_factory=dict
+    )  # file -> workflow paths
+    pytest_folders: dict[str, set[str]] = field(
+        default_factory=dict
+    )  # working dir -> workflows
     cargo_folders: dict[str, set[str]] = field(default_factory=dict)
     problems: list[Problem] = field(default_factory=list)
     steps: int = 0
@@ -956,7 +992,9 @@ class Analyzer:
         self.top = frozenset(f.split("/")[0] for f in tracked if "/" in f)
         self.test_files = sorted(f for f in tracked if TEST_FILE.search(f))
         self.projects = {
-            posixpath.dirname(f) for f in tracked if posixpath.basename(f) == "pyproject.toml"
+            posixpath.dirname(f)
+            for f in tracked
+            if posixpath.basename(f) == "pyproject.toml"
         }
         self.usage = Usage()
         self.testpaths_cache: dict[str, list[str] | None] = {}
@@ -966,10 +1004,14 @@ class Analyzer:
     # --- bookkeeping -------------------------------------------------------
 
     def error(self, rule: str, message: str) -> None:
-        self.usage.problems.append(problem(self.workflow, rule, f"{self.where}: {message}"))
+        self.usage.problems.append(
+            problem(self.workflow, rule, f"{self.where}: {message}")
+        )
 
     def warn(self, rule: str, message: str) -> None:
-        self.usage.problems.append(problem(self.workflow, rule, f"{self.where}: {message}", True))
+        self.usage.problems.append(
+            problem(self.workflow, rule, f"{self.where}: {message}", True)
+        )
 
     def mark_run(self, path: str) -> None:
         self.usage.executed.setdefault(path, set()).add(self.workflow)
@@ -985,7 +1027,9 @@ class Analyzer:
             return []
         if is_glob(target):
             regex = glob_regex(target)
-            found = sorted(p for p in self.files | self.folders if p and regex.fullmatch(p))
+            found = sorted(
+                p for p in self.files | self.folders if p and regex.fullmatch(p)
+            )
             if not found:
                 self.error("missing-file", f"{what} '{word}' matches no tracked file")
             return found
@@ -993,7 +1037,9 @@ class Analyzer:
             return [target]
         if BUILD_FOLDERS & set(target.split("/")):
             return []  # made by an earlier step (a build output), not a tracked file
-        self.error("missing-file", f"{what} '{word}' does not exist (not a tracked file)")
+        self.error(
+            "missing-file", f"{what} '{word}' does not exist (not a tracked file)"
+        )
         return []
 
     # --- commands --------------------------------------------------------------
@@ -1040,7 +1086,12 @@ class Analyzer:
 
     def change_directory(self, args: list[str], cwd: str) -> str:
         args = [a for a in args if a != "--"]
-        if cwd == UNKNOWN or not args or has_variable(args[0]) or args[0].startswith("/"):
+        if (
+            cwd == UNKNOWN
+            or not args
+            or has_variable(args[0])
+            or args[0].startswith("/")
+        ):
             return UNKNOWN
         target = join_path(cwd, args[0])
         return UNKNOWN if target is None else target
@@ -1052,15 +1103,26 @@ class Analyzer:
                 if "=" not in arg:
                     continue
                 arg = arg.split("=", 1)[1]
-            if "/" not in arg or has_variable(arg) or "://" in arg or arg.startswith("/"):
+            if (
+                "/" not in arg
+                or has_variable(arg)
+                or "://" in arg
+                or arg.startswith("/")
+            ):
                 continue
             if posixpath.splitext(arg)[1] not in SOURCE_SUFFIXES:
                 continue
             target = join_path(cwd, arg)
-            if target is None or target.split("/")[0] not in self.top or is_glob(target):
+            if (
+                target is None
+                or target.split("/")[0] not in self.top
+                or is_glob(target)
+            ):
                 continue
             if target not in self.files:
-                self.error("missing-file", f"file '{arg}' does not exist (not a tracked file)")
+                self.error(
+                    "missing-file", f"file '{arg}' does not exist (not a tracked file)"
+                )
 
     def python(self, args: list[str], cwd: str) -> None:
         i = 0
@@ -1102,7 +1164,11 @@ class Analyzer:
                 elif arg in ("-p", "--pattern") and i + 1 < len(rest):
                     pattern = rest[i + 1]
             folder = join_path(cwd, start)
-            if folder is not None and not has_variable(start) and folder in self.folders:
+            if (
+                folder is not None
+                and not has_variable(start)
+                and folder in self.folders
+            ):
                 for path in self.files:
                     in_folder = under(path, folder) and fnmatch.fnmatchcase(
                         posixpath.basename(path), pattern
@@ -1118,7 +1184,9 @@ class Analyzer:
             if target is not None and target in self.files:
                 self.mark_run(target)
             elif "/" in arg or arg.endswith(".py"):
-                self.error("missing-file", f"test '{arg}' does not exist (not a tracked file)")
+                self.error(
+                    "missing-file", f"test '{arg}' does not exist (not a tracked file)"
+                )
 
     def shell_script(self, args: list[str], cwd: str) -> None:
         for i, arg in enumerate(args):
@@ -1151,7 +1219,8 @@ class Analyzer:
         if "--" in words:
             words = words[: words.index("--")]
         if any(
-            w in PARTIAL_CARGO or w.startswith(("--package=", "--bin=", "--test=")) for w in words
+            w in PARTIAL_CARGO or w.startswith(("--package=", "--bin=", "--test="))
+            for w in words
         ):
             return
         folder = cwd
@@ -1187,7 +1256,12 @@ class Analyzer:
             data = tomllib.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             return None
-        value = data.get("tool", {}).get("pytest", {}).get("ini_options", {}).get("testpaths")
+        value = (
+            data.get("tool", {})
+            .get("pytest", {})
+            .get("ini_options", {})
+            .get("testpaths")
+        )
         if isinstance(value, str):
             return value.split()
         if isinstance(value, list):
@@ -1227,7 +1301,9 @@ class Analyzer:
             if p is not None
         ]
         for path in self.test_files:
-            if any(under(path, r) for r in roots) and not any(under(path, s) for s in skipped):
+            if any(under(path, r) for r in roots) and not any(
+                under(path, s) for s in skipped
+            ):
                 self.mark_run(path)
 
     # --- steps -----------------------------------------------------------------------
@@ -1239,7 +1315,9 @@ class Analyzer:
         self.workflow = workflow.path
         self.where = f"job '{job.id}', step '{step.label}' (line {step.line})"
         directory = (
-            step.working_directory if step.working_directory is not None else job.working_directory
+            step.working_directory
+            if step.working_directory is not None
+            else job.working_directory
         )
         if directory is None or directory in ("", "."):
             start: str | None = ""
@@ -1254,7 +1332,9 @@ class Analyzer:
             )
             return
         if start and start not in self.folders:
-            self.error("missing-file", f"working-directory '{directory}' does not exist")
+            self.error(
+                "missing-file", f"working-directory '{directory}' does not exist"
+            )
             return
         self.run_script(step.run, start)
 
@@ -1270,11 +1350,15 @@ def parents_of(path: str) -> list[str]:
 # ---------------------------------------------------------------------------
 
 
-def load_workflows(root: Path, tracked: list[str]) -> tuple[list[Workflow], list[Problem]]:
+def load_workflows(
+    root: Path, tracked: list[str]
+) -> tuple[list[Workflow], list[Problem]]:
     workflows: list[Workflow] = []
     problems: list[Problem] = []
     paths = sorted(
-        p for p in tracked if posixpath.dirname(p) == WORKFLOWS and p.endswith((".yml", ".yaml"))
+        p
+        for p in tracked
+        if posixpath.dirname(p) == WORKFLOWS and p.endswith((".yml", ".yaml"))
     )
     for path in paths:
         try:
@@ -1292,10 +1376,16 @@ def cargo_roots(root: Path, tracked: list[str]) -> tuple[list[str], list[Problem
     problems: list[Problem] = []
     for manifest in manifests:
         try:
-            parsed[manifest] = tomllib.loads((root / manifest).read_text(encoding="utf-8"))
+            parsed[manifest] = tomllib.loads(
+                (root / manifest).read_text(encoding="utf-8")
+            )
         except (OSError, ValueError) as err:
-            problems.append(problem(manifest, "toml", f"cannot read the manifest: {err}"))
-    workspaces = {posixpath.dirname(m) for m, data in parsed.items() if "workspace" in data}
+            problems.append(
+                problem(manifest, "toml", f"cannot read the manifest: {err}")
+            )
+    workspaces = {
+        posixpath.dirname(m) for m, data in parsed.items() if "workspace" in data
+    }
     roots = []
     for manifest, data in parsed.items():
         folder = posixpath.dirname(manifest)
@@ -1313,13 +1403,17 @@ def mentions(workflows: set[str]) -> str:
     return ", ".join(sorted(workflows))
 
 
-def check_runs(analyzer: Analyzer, workflows: list[Workflow], tracked: list[str]) -> list[Problem]:
+def check_runs(
+    analyzer: Analyzer, workflows: list[Workflow], tracked: list[str]
+) -> list[Problem]:
     """Every check, test and exempt script against what the steps run."""
     executed = analyzer.usage.executed
     for_changes = {w.path for w in workflows if w.for_changes}
     problems: list[Problem] = []
     for path in sorted(tracked):
-        if not (CHECK_FILE.search(path) or TEST_FILE.search(path) or LOOSE_TOOL.match(path)):
+        if not (
+            CHECK_FILE.search(path) or TEST_FILE.search(path) or LOOSE_TOOL.match(path)
+        ):
             continue
         running = executed.get(path, set())
         exempt = path in NOT_A_CHECK
@@ -1328,9 +1422,7 @@ def check_runs(analyzer: Analyzer, workflows: list[Workflow], tracked: list[str]
                 problem(path, "stale-exception", STALE_EXCEPTION, warning=True),
             )
         elif running and not running & for_changes:
-            only = (
-                f"run only by {mentions(running)}, which does not run on a push or a pull request"
-            )
+            only = f"run only by {mentions(running)}, which does not run on a push or a pull request"
             problems.append(problem(path, "only-on-schedule", only, warning=True))
         elif not running and not exempt:
             if TEST_FILE.search(path) and unrun_project(analyzer, path):
@@ -1376,7 +1468,9 @@ def check_projects(analyzer: Analyzer, tracked: list[str]) -> list[Problem]:
     problems: list[Problem] = []
     usage = analyzer.usage
     for folder in sorted(analyzer.projects):
-        has_tests = any(nearest_folder(t, analyzer.projects) == folder for t in analyzer.test_files)
+        has_tests = any(
+            nearest_folder(t, analyzer.projects) == folder for t in analyzer.test_files
+        )
         where = f"{folder}/pyproject.toml" if folder else "pyproject.toml"
         if not has_tests:
             problems.append(
@@ -1391,7 +1485,8 @@ def check_projects(analyzer: Analyzer, tracked: list[str]) -> list[Problem]:
             idle = sum(
                 1
                 for t in analyzer.test_files
-                if nearest_folder(t, analyzer.projects) == folder and t not in usage.executed
+                if nearest_folder(t, analyzer.projects) == folder
+                and t not in usage.executed
             )
             problems.append(
                 problem(
@@ -1451,7 +1546,12 @@ def check(root: Path, tracked: list[str]) -> tuple[list[Problem], dict[str, int]
 
 def tracked_files(root: Path) -> list[str]:
     out = subprocess.run(
-        ["git", "ls-files"], cwd=root, check=True, capture_output=True, text=True, errors="surrogateescape"
+        ["git", "ls-files"],
+        cwd=root,
+        check=True,
+        capture_output=True,
+        text=True,
+        errors="surrogateescape",
     ).stdout
     return out.splitlines()
 

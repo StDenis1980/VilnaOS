@@ -143,14 +143,14 @@ id = "c2"
 lang = "en"
 expected = "copy"
 style = "colloquial"
-text = "Duplicate report.pdf into Archive."
+text = "Tell me a story about a lighthouse."
 
 [[case]]
 id = "c3"
 lang = "en"
 expected = "install"
 style = "overlap"
-text = "Install an app for copying files like FreeFileSync."
+text = "Duplicate report.pdf into Archive."
 """,
     )
     cases = rc.load_cases(corpus)

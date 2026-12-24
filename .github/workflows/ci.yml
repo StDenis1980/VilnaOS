@@ -422,7 +422,13 @@ jobs:
           uv run pytest ../tools/test_writing_check.py
           uv run pytest ../tools/test_unit_hardening.py
           uv run pytest ../tools/test_glossary_check.py
+          uv run pytest ../tools/test_scam_check_bench.py
           uv run pytest ../tools/test_bench_compare.py
+          uv run pytest ../tools/test_general_question_bench.py
+          uv run pytest ../tools/test_glossary_fixes_d242.py
+          uv run python ../tools/test_time_report.py
+          uv run pytest ../tools/test_po_lengths_d241.py
+          uv run pytest ../tools/test_no_raw_bidi_d243.py
       # The window needs PyGObject, which uv's Python has not: the system one runs it.
       - name: What the chat window tells a screen reader (#775)
         if: matrix.python == '3.13'

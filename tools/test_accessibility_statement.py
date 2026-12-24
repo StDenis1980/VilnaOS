@@ -46,7 +46,11 @@ def toml_value(v: object) -> str:
     if isinstance(v, list):
         return "[" + ", ".join(toml_value(x) for x in v) + "]"
     if isinstance(v, dict):
-        return "{" + ", ".join(f"{json.dumps(k)} = {toml_value(x)}" for k, x in v.items()) + "}"
+        return (
+            "{"
+            + ", ".join(f"{json.dumps(k)} = {toml_value(x)}" for k, x in v.items())
+            + "}"
+        )
     return json.dumps(v, ensure_ascii=False)
 
 
@@ -86,7 +90,9 @@ class TmpCase(unittest.TestCase):
         p.write_bytes(text if isinstance(text, bytes) else text.encode("utf-8"))
         return p
 
-    def run_tool(self, *args: str, flag: str | None = "1") -> subprocess.CompletedProcess:
+    def run_tool(
+        self, *args: str, flag: str | None = "1"
+    ) -> subprocess.CompletedProcess:
         env = dict(os.environ)
         env.pop("VILNA_ACCESSIBILITY_STATEMENT", None)
         if flag is not None:
@@ -100,7 +106,9 @@ class TmpCase(unittest.TestCase):
             cwd=self.tmp,
         )
 
-    def build(self, text: str | bytes, *extra: str, **kw: str) -> subprocess.CompletedProcess:
+    def build(
+        self, text: str | bytes, *extra: str, **kw: str
+    ) -> subprocess.CompletedProcess:
         p = self.write(text)
         args = [
             "build",
@@ -151,7 +159,9 @@ class Build(TmpCase):
         self.assertTrue(r.stdout.startswith("# Declaración"))
 
     def test_contact_and_date_from_parameters(self) -> None:
-        r = self.build(issues(issue()), "--lang", "en", contact="https://example.invalid/a11y")
+        r = self.build(
+            issues(issue()), "--lang", "en", contact="https://example.invalid/a11y"
+        )
         self.assertIn("https://example\\.invalid/a11y", r.stdout)
         self.assertIn("Date of the last check: 2026-12-10", r.stdout)
         src = TOOL.read_text(encoding="utf-8")
@@ -196,7 +206,9 @@ class Build(TmpCase):
 
     def test_open_issues_listed_in_every_language(self) -> None:
         text = issues(
-            issue(), issue(id="made-up-2", status="wontfix"), issue(id="made-up-3", status="fixed")
+            issue(),
+            issue(id="made-up-2", status="wontfix"),
+            issue(id="made-up-3", status="fixed"),
         )
         d = drafts(self.build(text).stdout)
         for lang in ("uk", "en", "es"):
@@ -205,13 +217,20 @@ class Build(TmpCase):
             self.assertIn("### made\\-up\\-3:", d[lang])
 
     def test_statuses_in_separate_sections(self) -> None:
-        text = issues(issue(), issue(id="w", status="wontfix"), issue(id="f", status="fixed"))
-        out = self.build(text, "--lang", "en").stdout
-        self.assertLess(out.index("## Known limitations"), out.index("### made\\-up\\-1:"))
-        self.assertLess(
-            out.index("### made\\-up\\-1:"), out.index("## Issues that will not be fixed")
+        text = issues(
+            issue(), issue(id="w", status="wontfix"), issue(id="f", status="fixed")
         )
-        self.assertLess(out.index("## Issues that will not be fixed"), out.index("### w:"))
+        out = self.build(text, "--lang", "en").stdout
+        self.assertLess(
+            out.index("## Known limitations"), out.index("### made\\-up\\-1:")
+        )
+        self.assertLess(
+            out.index("### made\\-up\\-1:"),
+            out.index("## Issues that will not be fixed"),
+        )
+        self.assertLess(
+            out.index("## Issues that will not be fixed"), out.index("### w:")
+        )
         self.assertLess(out.index("### w:"), out.index("## Fixed issues"))
 
     def test_no_open_issues_does_not_claim_none(self) -> None:
@@ -238,7 +257,9 @@ class Build(TmpCase):
 
     def test_markdown_injection_escaped(self) -> None:
         out = self.build(
-            issues(issue(description="[link](https://x.invalid) **bold** <b>")), "--lang", "en"
+            issues(issue(description="[link](https://x.invalid) **bold** <b>")),
+            "--lang",
+            "en",
         ).stdout
         self.assertIn("\\[link\\]\\(https://x\\.invalid\\)", out)
         self.assertIn("\\<b\\>", out)
@@ -295,7 +316,9 @@ class Honesty(TmpCase):
                 self.assertEqual(r.returncode, 1, r.stdout)
 
     def test_similar_words_allowed(self) -> None:
-        r = self.build(issues(issue(description="The button is accessible by keyboard.")))
+        r = self.build(
+            issues(issue(description="The button is accessible by keyboard."))
+        )
         self.assertEqual(r.returncode, 0, r.stderr)
 
     def test_honesty_detects_missing_open_issue(self) -> None:
@@ -374,7 +397,9 @@ class Hostile(TmpCase):
         self.assertEqual(self.build(b"schema = 1\n# \xff\n").returncode, 2)
 
     def test_bom(self) -> None:
-        self.assertEqual(self.build(b"\xef\xbb\xbf" + issues(issue()).encode()).returncode, 0)
+        self.assertEqual(
+            self.build(b"\xef\xbb\xbf" + issues(issue()).encode()).returncode, 0
+        )
 
     def test_too_large(self) -> None:
         r = self.build(b"#" + b"x" * (st.MAX_BYTES + 5))
@@ -390,13 +415,20 @@ class Hostile(TmpCase):
         self.assertEqual(r.returncode, 2)
 
     def test_deep_nesting(self) -> None:
-        self.assertEqual(self.build("x = " + "[" * 3000 + "]" * 3000 + "\n").returncode, 2)
+        self.assertEqual(
+            self.build("x = " + "[" * 3000 + "]" * 3000 + "\n").returncode, 2
+        )
         r = self.build("x = " + "[" * 9 + "]" * 9 + "\n")
         self.assertEqual(r.returncode, 2)
         self.assertIn("nested deeper", r.stderr)
 
     def test_brackets_in_strings_and_comments(self) -> None:
-        text = "# " + "[" * 30 + "\n" + issues(issue(description="[" * 20 + '"""' + "{" * 20))
+        text = (
+            "# "
+            + "[" * 30
+            + "\n"
+            + issues(issue(description="[" * 20 + '"""' + "{" * 20))
+        )
         self.assertEqual(st.nesting(text), 2)
         self.assertEqual(self.build(text).returncode, 0)
 
@@ -408,10 +440,11 @@ class Hostile(TmpCase):
                 self.assertIn("invisible", r.stderr)
 
     def test_check_sees_through_invisible_characters(self) -> None:
-        for sep in ("​", "­", "⁠"):
+        for sep in ("\u200b", "\u00ad", "\u2060"):
             with self.subTest(sep=ascii(sep)):
                 p = self.write(
-                    "# Statement\n\nVilna is ful" + sep + "ly accessible.\n", "edited.md"
+                    "# Statement\n\nVilna is ful" + sep + "ly accessible.\n",
+                    "edited.md",
                 )
                 r = self.run_tool("check", str(p))
                 self.assertEqual(r.returncode, 1, r.stdout)
@@ -451,7 +484,15 @@ class CommandLine(TmpCase):
             (),
             ("build",),
             ("build", "--issues", str(p)),
-            ("build", "--issues", str(p), "--contact", CONTACT, "--checked-on", "10.12.2026"),
+            (
+                "build",
+                "--issues",
+                str(p),
+                "--contact",
+                CONTACT,
+                "--checked-on",
+                "10.12.2026",
+            ),
             ("check",),
             ("frob",),
         ]
@@ -460,12 +501,19 @@ class CommandLine(TmpCase):
                 self.assertEqual(self.run_tool(*args).returncode, 2)
 
     def test_bad_contact(self) -> None:
-        for bad in ("javascript:alert(1)", "http://example.invalid", "no address", "[x](y)"):
+        for bad in (
+            "javascript:alert(1)",
+            "http://example.invalid",
+            "no address",
+            "[x](y)",
+        ):
             with self.subTest(bad=bad):
                 self.assertEqual(self.build(issues(issue()), contact=bad).returncode, 2)
 
     def test_future_checked_on(self) -> None:
-        self.assertEqual(self.build(issues(issue()), checked="2027-01-01").returncode, 2)
+        self.assertEqual(
+            self.build(issues(issue()), checked="2027-01-01").returncode, 2
+        )
 
     def test_flag_values(self) -> None:
         for v in ("1", "true", "YES", "on"):

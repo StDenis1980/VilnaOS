@@ -16,6 +16,7 @@ is labelled (``Ім'я: ...``, ``Name: ...``).
 from __future__ import annotations
 
 import bisect
+import ipaddress
 import re
 import unicodedata
 from collections.abc import Callable, Iterable, Iterator
@@ -52,6 +53,22 @@ class Finding:
     value: str
 
 
+# Visually identical Cyrillic letters used to disguise Latin-script identifiers
+# (for example Cyrillic "Х" U+0425 in a Spanish NIE "Х1234567L").
+_CYRILLIC_TO_LATIN = str.maketrans(
+    "\u0410\u0412\u0421\u0415\u041d\u0406\u041a\u041c\u041e\u0420\u0422\u0425\u0423"
+    "\u0430\u0441\u0435\u0456\u043e\u0440\u0445\u0443",
+    "ABCEHIKMOPTXYaceiopxy",
+)
+_CYR_LATIN_UPPER = "\u0410\u0412\u0421\u0415\u041d\u0406\u041a\u041c\u041e\u0420\u0422\u0425\u0423"
+_CYR_LATIN_ALL = _CYR_LATIN_UPPER + "\u0430\u0441\u0435\u0456\u043e\u0440\u0445\u0443"
+
+
+def _latin_homoglyphs(s: str) -> str:
+    """Fold Cyrillic homoglyphs of Latin letters to ASCII for Latin-script ID checks."""
+    return s if s.isascii() else s.translate(_CYRILLIC_TO_LATIN)
+
+
 # --- contacts -----------------------------------------------------------------
 
 EMAIL_RE = re.compile(
@@ -83,14 +100,16 @@ PROFILE_RE = re.compile(
 
 # A full stop after the address ends the sentence; only a fifth number makes it a version.
 IPV4_RE = re.compile(r"(?<!\d)(?<!\d\.)(?:\d{1,3}\.){3}\d{1,3}(?!\d|\.\d)")
+# IPv6 addresses (full or compressed); validated via ipaddress.IPv6Address.
+IPV6_RE = re.compile(r"(?<![0-9A-Fa-f:])(?:[0-9A-Fa-f]{0,4}:){2,7}[0-9A-Fa-f]{0,4}(?![0-9A-Fa-f:])")
 
 # --- identifiers and money ----------------------------------------------------
 
 # Groups split by a space or a hyphen, in either case; a country in capitals may
 # stand right after a word ("abcUA21..."), since a lower-case run there is a word.
 IBAN_RE = re.compile(
-    r"(?:(?<![A-Za-z0-9])[A-Za-z]{2}|(?<![A-Z0-9])[A-Z]{2})\d{2}"
-    r"(?:[ -]?[A-Za-z0-9]{4}){2,7}(?:[ -]?[A-Za-z0-9]{1,4})?"
+    rf"(?:(?<![A-Za-z0-9])[A-Za-z{_CYR_LATIN_ALL}]{{2}}|(?<![A-Z0-9])[A-Z{_CYR_LATIN_UPPER}]{{2}})\d{{2}}"
+    rf"(?:[ -]?[A-Za-z0-9{_CYR_LATIN_ALL}]{{4}}){{2,7}}(?:[ -]?[A-Za-z0-9{_CYR_LATIN_ALL}]{{1,4}})?"
 )
 # Digits split by a space, a hyphen, a tab or two spaces, or in dotted groups of four.
 CARD_RE = re.compile(
@@ -142,19 +161,45 @@ NAME_LABEL_RE = _labelled(
     r"ПІБ|П\.І\.Б\.|ім.?я(?:[ \t]+(?:та|і)[ \t]+прізвище)?|прізвище|по[ \t]+батькові"
     r"|full[ \t]*name|first[ \t]*name|last[ \t]*name|surname|name"
     r"|nombre(?:[ \t]+completo)?|apellidos?|imię(?:[ \t]+i[ \t]+nazwisko)?|nazwisko"
-    r"|vorname|nachname|nom(?:[ \t]+et[ \t]+prénom)?|prénom|nome|cognome|nume|prenume"
+    r"|vorname|nachname|nom(?:[ \t]+(?:et[ \t]+prénom|i[ \t]+cognoms))?|prénom"
+    r"|nome(?:[ \t]+completo)?|apelido|cognome|cognoms?|nume|prenume"
     r"|jméno(?:[ \t]+a[ \t]+příjmení)?|příjmení|vardas(?:[ \t]+ir[ \t]+pavardė)?|pavardė"
+    r"|izen-abizenak"
 )
 BIRTH_LABEL_RE = _labelled(
     r"дата[ \t]+народження|народи(?:вся|лася)|date[ \t]+of[ \t]+birth|d\.?o\.?b\.?|birthday|born"
+    r"|fecha[ \t]+de[ \t]+nacimiento|f\.?[ \t]*nac\.?"
+    r"|data[ \t]+de[ \t]+naixement|data[ \t]+de[ \t]+nascimento"
+    r"|data[ \t]+urodzenia|geburtsdatum|geboren(?:[ \t]+am)?"
+    r"|date[ \t]+de[ \t]+naissance|n[ée]e?[ \t]+le"
+    r"|data[ \t]+di[ \t]+nascita|data[ \t]+na[șşs]terii"
+    r"|datum[ \t]+narozen[íi]|gimimo[ \t]+data|jaiotze[- \t]+data|jaioteguna"
 )
 ADDRESS_LABEL_RE = _labelled(
     r"адреса(?:[ \t]+проживання|[ \t]+реєстрації)?|address|home[ \t]+address|місце[ \t]+проживання"
     r"|direcci[oó]n|domicilio|adres(?:[ \t]+zamieszkania)?|adresse|anschrift"
     r"|indirizzo|adres[ăa]|adresa|adresas|adre[çc]a|morada"
 )
-PASSPORT_LABEL_RE = _labelled(r"паспорт|passport(?:[ \t]+(?:no\.?|number))?|ID[ \t]+card|ID-картка")
-SECRET_LABEL_RE = _labelled(r"пароль|password|passwd|pin|PIN-код|api[ _-]?key|token|secret")
+PASSPORT_LABEL_RE = _labelled(
+    r"паспорт|passport(?:[ \t]+(?:no\.?|number))?|ID[ \t]+card|ID-картка"
+    r"|pasaporte|documento[ \t]+de[ \t]+identidad"
+    r"|passaport|document[ \t]+d'identitat"
+    r"|passaporte|cart[ãa]o[ \t]+de[ \t]+cidad[ãa]o"
+    r"|paszport|dow[óo]d[ \t]+osobisty"
+    r"|reisepass|personalausweis"
+    r"|passeport|carte[ \t]+(?:nationale[ \t]+)?d'identit[ée]"
+    r"|passaporto|carta[ \t]+d'identit[àa]"
+    r"|pa[șşs]aport|carte[ \t]+de[ \t]+identitate"
+    r"|cestovn[íi][ \t]+pas|ob[čc]ansk[ýy][ \t]+pr[ůu]kaz"
+    r"|pasas|asmens[ \t]+tapatyb[ėe]s[ \t]+kortel[ėe]"
+)
+SECRET_LABEL_RE = _labelled(
+    r"пароль|password|passwd|pin|PIN-код|api[ _-]?key|token|secret"
+    r"|access[ _-]?key|client[ _-]?secret|private[ _-]?key|bearer[ _-]?token"
+    r"|contrase[ñn]a|clave|contrasenya|palavra-passe|senha"
+    r"|has[łl]o|passwort|kennwort|mot[ \t]+de[ \t]+passe"
+    r"|parola[ \t]+d'ordine|parol[ăa]|heslo|slapta[žz]odis|pasahitza"
+)
 
 # --- passwords in a sentence: ``мій пароль від пошти Kvitka-7731`` ---------------
 #
@@ -280,8 +325,11 @@ def tax_id_ok(number: str) -> bool:
 # numbers in the text are left alone.
 
 _DNI_LETTERS = "TRWAGMYFPDXBNJZSQVHLCKE"
-# Spain: DNI 12345678Z and NIE X1234567L.
-DNI_RE = re.compile(r"(?<![\w])(?P<num>[XYZ]?\d{7,8})[- ]?(?P<letter>[A-Z])(?![\w])")
+# Spain: DNI 12345678Z and NIE X1234567L (also with Cyrillic lookalike letters).
+DNI_RE = re.compile(
+    rf"(?<![\w])(?P<num>[XYZ\u0425\u0423]?\d{{7,8}})[- ]?"
+    rf"(?P<letter>[A-Z{_CYR_LATIN_UPPER}])(?![\w])"
+)
 
 
 def dni_ok(num: str, letter: str) -> bool:
@@ -298,7 +346,9 @@ def dni_ok(num: str, letter: str) -> bool:
 
 def _dnis(text: str) -> Iterator[Span]:
     for m in DNI_RE.finditer(text):
-        if dni_ok(m.group("num"), m.group("letter")):
+        num = _latin_homoglyphs(m.group("num"))
+        letter = _latin_homoglyphs(m.group("letter"))
+        if dni_ok(num, letter):
             yield m.span()
 
 
@@ -390,9 +440,14 @@ def nir_ok(raw: str) -> bool:
     return 97 - int(body) % 97 == int(nir[13:])
 
 
-# Italy: codice fiscale, 16 characters (digits may be replaced by letters, "omocodia").
+# Italy: codice fiscale, 16 characters (digits may be replaced by letters, "omocodia";
+# also tolerates Cyrillic lookalike letters).
+_CF_L = f"A-Z{_CYR_LATIN_UPPER}"
+_CF_D = r"\dLMNPQRSTUV\u041c\u0420\u0422"
+_CF_MONTH = "ABCDEHLMPRST\u0410\u0412\u0421\u0415\u041d\u041c\u0420\u0422"
 CODICE_FISCALE_RE = re.compile(
-    r"(?<![\w])[A-Z]{6}[\dLMNPQRSTUV]{2}[ABCDEHLMPRST][\dLMNPQRSTUV]{2}[A-Z][\dLMNPQRSTUV]{3}[A-Z](?![\w])",
+    rf"(?<![\w])[{_CF_L}]{{6}}[{_CF_D}]{{2}}[{_CF_MONTH}][{_CF_D}]{{2}}"
+    rf"[{_CF_L}][{_CF_D}]{{3}}[{_CF_L}](?![\w])",
     re.I,
 )
 # Values of characters in odd positions: A-M, then N-Z; a digit counts as the letter at its index.
@@ -451,21 +506,137 @@ def nip_ok(raw: str) -> bool:
     return check != 10 and check == d[9]
 
 
+def _codici_fiscali(text: str) -> Iterator[Span]:
+    for m in CODICE_FISCALE_RE.finditer(text):
+        if codice_fiscale_ok(_latin_homoglyphs(m.group(0))):
+            yield m.span()
+
+
 def _nips(text: str) -> Iterator[Span]:
     for m in NIP_RE.finditer(text):
         if nip_ok(m.group("value")):
             yield m.span("value")
 
 
+# Portugal: NIF / NIPC (9 digits, mod-11 check), only when labelled.
+PT_NIF_RE = re.compile(
+    r"(?i)(?<![\w])(?:NIF|NIPC|contribuinte(?:[ \t]+n\.?[ºo°]?)?)[:\s]*"
+    r"(?P<value>\d{3}[ -]?\d{3}[ -]?\d{3})(?![\w-])"
+)
+_PT_NIF_TWO_PREFIXES = frozenset(
+    {"45", "70", "71", "72", "74", "75", "77", "79", "90", "91", "98", "99"}
+)
+
+
+def pt_nif_ok(raw: str) -> bool:
+    """Checksum of the Portuguese tax number (NIF / NIPC)."""
+    digits = _digits(raw)
+    if len(digits) != 9 or not digits.isascii() or not digits.isdigit():
+        return False
+    if digits[0] not in "123568" and digits[:2] not in _PT_NIF_TWO_PREFIXES:
+        return False
+    d = [int(c) for c in digits]
+    rem = sum(d[i] * (9 - i) for i in range(8)) % 11
+    return (0 if rem < 2 else 11 - rem) == d[8]
+
+
+def _pt_nifs(text: str) -> Iterator[Span]:
+    for m in PT_NIF_RE.finditer(text):
+        if pt_nif_ok(m.group("value")):
+            yield m.span("value")
+
+
+# Spain: CIF (organisation tax number), only when labelled.
+ES_CIF_RE = re.compile(
+    r"(?i)(?<![\w])(?:CIF|NIF)[:\s]*"
+    r"(?P<value>[ABCDEFGHJNPQRSUVW][- ]?\d{7}[- ]?[0-9A-J])(?![\w-])"
+)
+_CIF_LETTERS = "JABCDEFGHI"
+
+
+def es_cif_ok(raw: str) -> bool:
+    """Checksum of the Spanish organisation tax number (CIF)."""
+    cif = raw.replace("-", "").replace(" ", "").upper()
+    if len(cif) != 9 or not cif.isascii() or cif[0] not in "ABCDEFGHJNPQRSUVW":
+        return False
+    if not cif[1:8].isdigit():
+        return False
+    d = [int(c) for c in cif[1:8]]
+    even_sum = d[1] + d[3] + d[5]
+    odd_sum = sum((v * 2) // 10 + (v * 2) % 10 for v in (d[0], d[2], d[4], d[6]))
+    ctrl = (10 - (even_sum + odd_sum) % 10) % 10
+    if cif[0] in "KPQRSW":
+        return cif[8] == _CIF_LETTERS[ctrl]
+    if cif[0] in "ABEH":
+        return cif[8] == str(ctrl)
+    return cif[8] in (str(ctrl), _CIF_LETTERS[ctrl])
+
+
+def _es_cifs(text: str) -> Iterator[Span]:
+    for m in ES_CIF_RE.finditer(text):
+        if es_cif_ok(m.group("value")):
+            yield m.span("value")
+
+
+# Ukraine: ID-card demographic registry number (UNZR / УНЗР), YYYYMMDD-XXXXX.
+UNZR_RE = re.compile(
+    r"(?<![\w-])(?:19|20)\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])-\d{5}(?![\w-])"
+)
+
+
 # 1 250 000 000 or 6,500,000: an amount, not a phone.
 AMOUNT_RE = re.compile(r"\d{1,3}(?:([ ,\u00a0])\d{3})(?:\1\d{3})+")
+
+
+# 9-digit European local phone numbers (PT, ES, CA, PL, CZ, SK), e.g. "912 345 678".
+# Matched only when a phone keyword is nearby so ordinary 9-digit numbers stay untouched.
+LOCAL_PHONE_9_RE = re.compile(
+    r"(?<![\w+.,/-])"
+    r"(?:[1-9]\d{2}[ -]\d{3}[ -]\d{3}|[1-9]\d{2}[ -]\d{2}[ -]\d{2}[ -]\d{2}|[1-9]\d{8})"
+    r"(?![\w-])(?![.,/-]\d)"
+)
+# Polish NIP-shaped 4-group hyphenated numbers not starting with 0/+/( (e.g. 123-456-32-18).
+_NIP_SHAPE_RE = re.compile(r"[1-9]\d{2}-(?:\d{3}-\d{2}-\d{2}|\d{2}-\d{2}-\d{3})")
 
 
 def looks_like_phone(raw: str) -> bool:
     digits = _digits(raw)
     if not 10 <= len(digits) <= 15:
         return False
+    if "." in raw and any(len(part) > 4 for part in raw.split(".")):
+        return False
+    if (
+        "-" in raw
+        and not raw.startswith(("+", "00", "("))
+        and any(len(part) > 6 for part in raw.split("-"))
+    ):
+        return False
     return not _LONE_DATE_RE.search(raw) and not AMOUNT_RE.fullmatch(raw)
+
+
+def _in_dotted_version(text: str, start: int, end: int) -> bool:
+    """True if the span sits inside a longer dotted version like 1.12345678901.2."""
+    if start >= 2 and text[start - 1] == "." and text[start - 2].isdigit():
+        return True
+    return end + 1 < len(text) and text[end] == "." and text[end + 1].isdigit()
+
+
+def _id_labelled_not_phone(text: str, start: int, raw: str) -> bool:
+    """True when a non-prefixed number sits right after an ID label (e.g. bad PESEL/CNP/NIR)."""
+    if raw.startswith(("+", "00", "(")):
+        return False
+    line_start = text.rfind("\n", 0, start) + 1
+    before = text[max(line_start, start - _KEY_BEFORE) : start]
+    return bool(_ID_KEY_WORD_RE.search(before) and not _PHONE_KEY_WORD_RE.search(before))
+
+
+def _phone_word_near(text: str, start: int, end: int) -> bool:
+    line_start = text.rfind("\n", 0, start) + 1
+    line_end = text.find("\n", end)
+    line_end = len(text) if line_end == -1 else line_end
+    before = text[max(line_start, start - _KEY_BEFORE) : start]
+    after = text[end : min(line_end, end + _KEY_AFTER)]
+    return bool(_PHONE_KEY_WORD_RE.search(before) or _PHONE_KEY_WORD_RE.search(after))
 
 
 _GAP_RE = re.compile(r"[^\S\n]+")
@@ -487,6 +658,12 @@ def _phones(text: str) -> Iterator[Span]:
         raw = m.group(0)
         pos = m.end()
         if looks_like_phone(raw):
+            if _in_dotted_version(text, m.start(), m.end()):
+                continue
+            if _id_labelled_not_phone(text, m.start(), raw):
+                continue
+            if _NIP_SHAPE_RE.fullmatch(raw) and not _phone_word_near(text, m.start(), m.end()):
+                continue
             yield m.span()
             continue
         if len(_digits(raw)) <= 15 or not _NATIONAL_RE.match(raw):
@@ -502,10 +679,30 @@ def _phones(text: str) -> Iterator[Span]:
                 pos = m.start() + gap.start()
                 break
 
+    for m in LOCAL_PHONE_9_RE.finditer(text):
+        if _in_dotted_version(text, m.start(), m.end()):
+            continue
+        if _phone_word_near(text, m.start(), m.end()):
+            yield m.span()
+
 
 def ipv4_ok(raw: str) -> bool:
     parts = raw.split(".")
     return all(int(p) <= 255 and (p == "0" or not p.startswith("0")) for p in parts)
+
+
+def ipv6_ok(raw: str) -> bool:
+    if len(raw) < 5 or raw.count(":") < 2 or ":::" in raw:
+        return False
+    if raw.startswith(":") and not raw.startswith("::"):
+        return False
+    if raw.endswith(":") and not raw.endswith("::"):
+        return False
+    try:
+        ipaddress.IPv6Address(raw)
+    except ValueError:
+        return False
+    return True
 
 
 # --- finders --------------------------------------------------------------------
@@ -579,13 +776,14 @@ def _cards(text: str) -> Iterator[Span]:
 def _ibans(text: str) -> Iterator[Span]:
     for m in IBAN_RE.finditer(text):
         raw = m.group(0)
-        if iban_ok(raw):
+        folded = _latin_homoglyphs(raw)
+        if iban_ok(folded):
             yield m.span()
             continue
         # A short word after the IBAN ("... 2874 PLN", "... OK", "...001def") is
         # taken as its last group; try without its last characters.
         for cut in range(len(raw) - 1, max(14, len(raw) - 10), -1):
-            if raw[cut - 1] not in " -" and iban_ok(raw[:cut]):
+            if raw[cut - 1] not in " -" and iban_ok(folded[:cut]):
                 yield m.start(), m.start() + cut
                 break
 
@@ -623,11 +821,15 @@ RULES: tuple[Rule, ...] = (
     Rule(Kind.NATIONAL_ID, _eleven_digit_ids),
     Rule(Kind.NATIONAL_ID, _spans(CNP_RE, cnp_ok)),
     Rule(Kind.NATIONAL_ID, _spans(NIR_RE, nir_ok)),
-    Rule(Kind.NATIONAL_ID, _spans(CODICE_FISCALE_RE, codice_fiscale_ok)),
+    Rule(Kind.NATIONAL_ID, _codici_fiscali),
     Rule(Kind.NATIONAL_ID, _spans(RODNE_CISLO_RE, rodne_cislo_ok)),
+    Rule(Kind.NATIONAL_ID, _spans(UNZR_RE)),
     Rule(Kind.TAX_ID, _nips),
+    Rule(Kind.TAX_ID, _pt_nifs),
+    Rule(Kind.TAX_ID, _es_cifs),
     Rule(Kind.PASSPORT, _spans(PASSPORT_RE)),
     Rule(Kind.IP, _spans(IPV4_RE, ipv4_ok)),
+    Rule(Kind.IP, _spans(IPV6_RE, ipv6_ok)),
     Rule(Kind.PHONE, _phones),
 )
 
@@ -695,24 +897,30 @@ _TIE_KINDS = frozenset(
         Kind.CARD,
     }
 )
+_ID_KEY_WORDS = (
+    r"pesel|nip|nipc|dni|nie|nif|cif|steuer[\w-]*|idnr|nir|insee|s[ée]cu\w*"
+    r"|codice\s+fiscale|c\.?f\.?|cnp|rodn[ée]\w*|r\.?č\.?|asmens\s+kod\w*|kod\w*"
+    r"|рнокпп|іпн|інн|унзр|ідентифікац\w*|податков\w*|tax\w*|ssn|ident\w*"
+    r"|personal\w*|persoonl\w*|nan|ifz|contribuinte\w*"
+)
+_PHONE_KEY_WORDS = (
+    r"тел\.?|телефон\w*|моб\.?|мобільн\w*|phone|tel\.?|t[ée]l[ée]phone|telefon\w*|tel[ée]fono"
+    r"|handy|mobile?|mob\.?|m[óo]vil\w*|cell\w*|kom[óo]rk\w*|whats\s?app|viber|signal"
+    r"|telegram|sms|dzwo\w*|llam\w*|(?:пере|за|по)?дзвон\w*|зателефон\w*|call|ruft?"
+    r"|appel\w*|chiam\w*|sun\w*|volej\w*|skambin\w*|tel[èé]fon\w*|m[òó]bil\w*"
+    r"|telem[óo]vel\w*|trucar|truca\w*|truqu\w*|chama\w*|chame\w*|deitu\w*|ligue\w*|ligar"
+)
+_ID_KEY_WORD_RE = re.compile(rf"(?i)(?<!\w)(?:{_ID_KEY_WORDS})(?!\w)")
+_PHONE_KEY_WORD_RE = re.compile(rf"(?i)(?<!\w)(?:{_PHONE_KEY_WORDS})(?!\w)")
 _KEY_WORD_RE = re.compile(
-    r"(?i)(?<!\w)(?:"
-    # identity and tax numbers, by country
-    r"pesel|nip|dni|nie|nif|steuer[\w-]*|idnr|nir|insee|s[ée]cu\w*|codice\s+fiscale|c\.?f\.?"
-    r"|cnp|rodn[ée]\w*|r\.?č\.?|asmens\s+kod\w*|kod\w*|рнокпп|іпн|інн|ідентифікац\w*"
-    r"|податков\w*|tax\w*|ssn|id|ident\w*|personal\w*|persoonl\w*"
+    rf"(?i)(?<!\w)(?:{_ID_KEY_WORDS}|id"
     # "number"
     r"|номер\w*|number|no\.|nr\.?|numer\w*|n[uú]mero|num[ée]ro|nummer|číslo|numărul|numeris"
-    # phones
-    r"|тел\.?|телефон\w*|моб\.?|мобільн\w*|phone|tel\.?|t[ée]l[ée]phone|telefon\w*|tel[ée]fono"
-    r"|handy|mobile?|mob\.?|cell\w*|whats\s?app|viber|signal|telegram|sms|dzwo\w*|llam\w*"
-    r"|(?:пере|за|по)?дзвон\w*|зателефон\w*|call|ruft?|appel\w*|chiam\w*|sun\w*|volej\w*|skambin\w*"
+    rf"|{_PHONE_KEY_WORDS}"
     # people
     r"|клієнт\w*|пацієнт\w*|особ\w*|громадян\w*|client\w*|cliente\w*|klient\w*|kunde\w*"
     r"|patient\w*|pacient\w*|pacjent\w*|paziente\w*|employee|працівник\w*|pracownik\w*"
-    # Catalan, Galician, Basque and Portuguese words the lines above miss
-    r"|nan|ifz|contribuinte\w*|utente\w*|zenbaki\w*|tel[èé]fon\w*|m[òó]bil\w*|telem[óo]vel\w*"
-    r"|trucar|truca\w*|truqu\w*|chama\w*|chame\w*|deitu\w*|ligue\w*|ligar|bezero\w*"
+    r"|utente\w*|zenbaki\w*|bezero\w*"
     r")(?!\w)"
 )
 _KEY_BEFORE = 40

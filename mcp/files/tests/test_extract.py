@@ -151,3 +151,29 @@ def test_text_pdf_and_a_picture_of_it(files: Files, tmp_path: Path) -> None:
     )
     got = _read(files, "scan.png", (tmp_path / "p.png").read_bytes())
     assert "51.00" in got["text"] and got["note"] == extract.OCR_NOTE
+
+
+def _tsv(words: list[tuple[int, int, int, int, int, str]]) -> str:
+    """Tesseract's word table: (block, left, top, width, height, text)."""
+    rows = ["level\tpage\tblock\tpar\tline\tword\tleft\ttop\twidth\theight\tconf\ttext"]
+    rows += [f"5\t1\t{b}\t1\t1\t1\t{x}\t{y}\t{w}\t{h}\t90\t{t}" for b, x, y, w, h, t in words]
+    return "\n".join(rows)
+
+
+def test_a_turned_and_tilted_page_is_put_back_into_lines() -> None:
+    # A page lying on its side: words run upwards, the next line is to the right,
+    # and a tilt moves x along the line. The first line is cut between two blocks,
+    # inside a word.
+    words = [
+        (1, 200, 900, 20, 100, "Total"),
+        (1, 196, 850, 20, 40, "a"),
+        (1, 192, 760, 20, 80, "paga"),
+        (2, 190, 746, 20, 14, "r:"),
+        (2, 184, 600, 20, 60, "30,00"),
+        (3, 260, 900, 20, 100, "Fecha"),
+        (3, 256, 830, 20, 60, "limite"),
+    ]
+    assert extract.lines_of_words(_tsv(words)).splitlines() == [
+        "Total a pagar:  30,00",
+        "Fecha limite",
+    ]

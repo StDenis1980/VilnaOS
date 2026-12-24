@@ -10,7 +10,7 @@ msgid "A full copy here; works without the internet"
 msgstr "Повна копія тут; працює без інтернету"
 
 msgid "Account added"
-msgstr "Акаунт додано"
+msgstr "Обліковий запис додано"
 
 msgid "Add a folder inside the cloud, e.g. Documents/Work"
 msgstr "Додати теку з хмари, напр. Documents/Робота"
@@ -130,7 +130,7 @@ msgid "Sync build folders too?"
 msgstr "Синхронізувати й теки збірки?"
 
 msgid "Sync paused"
-msgstr "Синхронізацію призупинено"
+msgstr "Синхронізація на паузі"
 
 msgid "Sync resumed"
 msgstr "Синхронізацію відновлено"
@@ -175,7 +175,7 @@ msgid ""
 "Once, in the browser, through Tinta Drive, the Tinta Office app for "
 "OneDrive: for folders on demand and folders kept here"
 msgstr ""
-"Один раз, у браузері, через Tinta Drive, застосунок Tinta Office для "
+"Один раз, у браузері, через Tinta Drive, програму Tinta Office для "
 "OneDrive: для тек на вимогу і тек на пристрої"
 
 msgid "Sign in once in the browser, and your cloud folders appear here and in Files."
