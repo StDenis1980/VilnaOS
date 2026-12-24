@@ -1,0 +1,25 @@
+{
+  "policies": {
+    "DisableFirefoxStudies": true,
+    "FirefoxHome": {
+      "SponsoredTopSites": false,
+      "SponsoredStories": false,
+      "Locked": false
+    },
+    "FirefoxSuggest": {
+      "SponsoredSuggestions": false,
+      "Locked": false
+    },
+    "UserMessaging": {
+      "ExtensionRecommendations": false,
+      "FeatureRecommendations": false,
+      "MoreFromMozilla": false,
+      "Locked": false
+    },
+    "AIControls": {
+      "SidebarChatbot": {"Value": "blocked", "Locked": false},
+      "SmartWindow": {"Value": "blocked", "Locked": false},
+      "CustomWidgets": {"Value": "blocked", "Locked": false}
+    }
+  }
+}

@@ -6,7 +6,7 @@
 #
 
 Name:           vilna-flatpak-defaults
-Version:        0.10
+Version:        0.11
 Release:        0
 Summary:        Installs Vilna's default Flatpak apps on first boot
 License:        GPL-3.0-or-later
@@ -21,6 +21,11 @@ Source4:        gnome-mimeapps.list
 # https://flatpak.vilnaos.com/vilna.flatpakrepo. A SourceN, so a build
 # without it fails instead of shipping an image where Tinta never installs.
 Source5:        vilna.flatpakrepo
+# Firefox without sponsored content, studies and the AI sidebar by default
+# (issue #834). Only studies stay off (Firefox has no unlocked way for a policy to
+# say so); the person can turn everything else back on.
+Source6:        firefox-policies.json
+Source7:        vilna-firefox.conf
 BuildRequires:  systemd-rpm-macros
 Requires:       flatpak
 BuildArch:      noarch
@@ -33,7 +38,9 @@ KeePassXC from Flathub, and Tinta Office (ADR 0011) from Vilna's own
 signed Flatpak repository (ADR 0024). It retries on every boot until it
 succeeds. It also makes Tinta Office the default for office documents,
 PDF, mail, calendar files and contacts in GNOME, and vilna-deb the default
-for .deb files (ADR 0034).
+for .deb files (ADR 0034). It sets
+Firefox's policies so that by default it shows no sponsored content, runs no
+studies and has no AI sidebar.
 
 %prep
 
@@ -46,6 +53,8 @@ install -D -m 0644 %{SOURCE2} %{buildroot}%{_unitdir}/vilna-flatpak-defaults.ser
 install -D -m 0644 %{SOURCE3} %{buildroot}%{_datadir}/vilna/flatpaks-vilna.list
 install -D -m 0644 %{SOURCE4} %{buildroot}%{_sysconfdir}/xdg/gnome-mimeapps.list
 install -D -m 0644 %{SOURCE5} %{buildroot}%{_datadir}/vilna/vilna.flatpakrepo
+install -D -m 0644 %{SOURCE6} %{buildroot}%{_datadir}/vilna/firefox-policies.json
+install -D -m 0644 %{SOURCE7} %{buildroot}%{_tmpfilesdir}/vilna-firefox.conf
 
 %pre
 %service_add_pre vilna-flatpak-defaults.service
@@ -66,6 +75,8 @@ install -D -m 0644 %{SOURCE5} %{buildroot}%{_datadir}/vilna/vilna.flatpakrepo
 %{_unitdir}/vilna-flatpak-defaults.service
 %{_datadir}/vilna/flatpaks-vilna.list
 %{_datadir}/vilna/vilna.flatpakrepo
+%{_datadir}/vilna/firefox-policies.json
+%{_tmpfilesdir}/vilna-firefox.conf
 %dir %{_sysconfdir}/xdg
 %config(noreplace) %{_sysconfdir}/xdg/gnome-mimeapps.list
 

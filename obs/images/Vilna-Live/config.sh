@@ -221,6 +221,9 @@ JS
 # image does not carry (a Flatpak lands in the RAM overlay), so they are
 # pinned only on the installed system (30_Vilna.gschema.override).
 test -e /usr/share/applications/firefox.desktop
+# The same policies as the installed system's Flatpak Firefox (issue #834);
+# the RPM reads them from /etc/firefox.
+install -D -m 0644 /usr/share/vilna/firefox-policies.json /etc/firefox/policies/policies.json
 test -e /usr/share/applications/org.gnome.Ptyxis.desktop
 test -e /usr/share/gnome-shell/extensions/dash-to-dock@micxgx.gmail.com/metadata.json
 cat >/usr/share/glib-2.0/schemas/40_Vilna-Live.gschema.override <<'GSCHEMA'

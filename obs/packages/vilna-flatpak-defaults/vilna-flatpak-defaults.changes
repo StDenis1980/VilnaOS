@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Thu Dec 24 08:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Update to 0.11: Firefox policies (issue #834): no sponsored content,
+  studies or recommendations and no AI sidebar by default; only studies are locked off
+
+-------------------------------------------------------------------
 Mon Dec 21 14:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Update to 0.10: pictures (JPEG, PNG, GIF, WebP, TIFF, BMP, SVG, AVIF,
