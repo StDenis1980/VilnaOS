@@ -1041,7 +1041,8 @@ def _names(text: str, taken: list[tuple[int, int]]) -> list[Span]:
     out: list[Span] = [
         Span("name", *m.span("name"), m.group("name"), mask=False)
         for m in _SAID_NAME_RE.finditer(text)
-        if not _overlaps(*m.span("name"), taken)
+        if m.group("name").split()[0].casefold() not in _STOP
+        and not _overlaps(*m.span("name"), taken)
     ]
     i = 0
     while i < len(tokens):

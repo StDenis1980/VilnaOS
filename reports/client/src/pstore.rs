@@ -122,6 +122,10 @@ pub fn scan(
     found.sort();
     found.reverse();
     let mut seen = read_seen(seen_file);
+    // Logs that are gone are forgotten, so the list stays as small as the archive.
+    let names: BTreeSet<&str> = found.iter().map(|(name, _)| name.as_str()).collect();
+    seen.retain(|key| key.split_once('|').is_some_and(|(n, _)| names.contains(n)));
+    drop(names);
     let mut sent = 0;
     for (name, path) in found {
         let Ok(text) = tail(&path) else {
@@ -138,6 +142,8 @@ pub fn scan(
             }
             return Err(e);
         }
+        // One key per file: an overwritten log replaces the old one.
+        seen.retain(|k| k.split_once('|').is_none_or(|(n, _)| n != name));
         seen.insert(key);
         sent += 1;
         if sent >= MAX_LOGS {
@@ -150,16 +156,9 @@ pub fn scan(
     Ok(sent)
 }
 
-/// Write the remembered keys, the last MAX_LOGS * 5 only.
+/// Write the remembered keys: at most one for each log in the archive.
 fn remember(seen_file: &Path, seen: &BTreeSet<String>) -> Result<(), String> {
-    // The last runs only: the archive is bounded, so is this.
-    let keep: Vec<&String> = seen.iter().rev().take(MAX_LOGS * 5).collect();
-    let text = keep
-        .iter()
-        .map(|s| s.as_str())
-        .collect::<Vec<_>>()
-        .join("\n")
-        + "\n";
+    let text: String = seen.iter().map(|key| format!("{key}\n")).collect();
     fs::write(seen_file, text).map_err(|e| format!("{}: {e}", seen_file.display()))
 }
 
@@ -194,6 +193,21 @@ mod tests {
         assert_eq!(scan(&root, &seen, |_| Ok(())).unwrap(), 0);
         log(&root, "1766500000", "Kernel panic - not syncing: c");
         assert_eq!(scan(&root, &seen, |_| Ok(())).unwrap(), 1);
+    }
+
+    #[test]
+    fn a_large_archive_is_sent_once_in_full() {
+        let root = dir();
+        for i in 0..MAX_LOGS * 6 {
+            log(&root, &format!("{i:04}"), "Kernel panic - not syncing: x");
+        }
+        let seen = root.join("seen");
+        let mut total = 0;
+        for _ in 0..7 {
+            total += scan(&root, &seen, |_| Ok(())).unwrap();
+        }
+        assert_eq!(total, MAX_LOGS * 6);
+        assert_eq!(scan(&root, &seen, |_| Ok(())).unwrap(), 0);
     }
 
     #[test]

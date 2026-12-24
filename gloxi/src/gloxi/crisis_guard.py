@@ -100,14 +100,14 @@ _NOT_IDIOM = (
     r"|de calor|de frío|de gana|someday|one day|від голоду|від спеки))"
 )
 # "I don't want to live in this city" is about the city; "in this world" is not.
+# "Without my phone" is about the phone; without a person, alone or "here" is answered:
+# an unneeded number costs less than a missed one.
 _NOT_A_PLACE = (
-    r"(?!\s+(?:(?:в|у|з|із|на|in|with|near|at|en|con|amb|a|al|als|без|without|sin|sense)\s+"
-    r"(?!(?:цьому |this |este |aquest )?(?:світ|world|mundo|món))"
-    r"|(?:тут|там|here|there|aquí|allí|allà)(?!\w)"
-    # "live alone" is about company, unless it is "alone in this world".
-    r"|(?:сама|сам|самою|самим|самому|самій|один|одна|одному|одній|alone|solo|sola|sol)(?!\w)"
-    r"(?!\s+(?:(?:в|у|in|en)\s+)?(?:(?:цьому|this|este|aquest)\s+)?(?:світі|world|mundo|món)"
-    r"(?!\w))))"
+    r"(?!\s+(?:в|у|з|із|на|in|with|near|at|en|con|amb|a|al|als)\s+"
+    r"(?!(?:цьому |this |este |aquest )?(?:світ|world|mundo|món)))"
+    r"(?!\s+(?:без|without|sin|sense)\s+(?:(?:my|the|a|мого|свого|своєї|mi|el meu|la meva)\s+)?"
+    r"(?:собак\w*|інтернет\w*|телефон\w*|кав[иу]|dog|internet|phone|coffee|perro|móvil|gos|mòbil)"
+    r"(?!\w))"
 )
 
 # More ways of saying it, added from the crisis phrasing tests (24.12.2026).
