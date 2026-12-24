@@ -25,7 +25,14 @@ from pathlib import Path
 from typing import Any
 
 from gloxi import ai_notice
-from gloxi.gui.controller import ChatView, ModelChoice, mark_answer, mark_place, show_action
+from gloxi.gui.controller import (
+    ChatView,
+    ModelChoice,
+    mark_answer,
+    mark_place,
+    show_action,
+    show_origin,
+)
 from gloxi.vpn_intro import LAUNCHABLE, installer_choice, mark_handed
 
 TIMEOUT = 10.0
@@ -160,11 +167,15 @@ class RemoteController:
             elif item.get("role") == "assistant":
                 mark = item.get("mark")
 
-                def answer(text: str = text, mark: Any = mark) -> None:
+                origin = item.get("origin")
+
+                def answer(text: str = text, mark: Any = mark, origin: Any = origin) -> None:
                     view.start_answer(_("Gloxi"))
                     if isinstance(mark, dict):
                         mark_answer(view, mark)
                     view.append_answer(text)
+                    if isinstance(origin, str):
+                        show_origin(view, origin)
                     view.finish_answer()
 
                 self.dispatch(answer)
@@ -241,6 +252,8 @@ class RemoteController:
         elif name == "append_answer":
             piece = str(m.get("piece", ""))
             self.dispatch(lambda: view.append_answer(piece))
+        elif name == "answer_origin":
+            self.dispatch(lambda: show_origin(view, text))
         elif name == "finish_answer":
             self.dispatch(view.finish_answer)
         elif name == "error":

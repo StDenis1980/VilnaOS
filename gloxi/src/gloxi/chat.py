@@ -33,6 +33,7 @@ from gloxi import (
     net_consent,
     net_live,
     official_letter,
+    origin,
     recipes,
     refusals,
     scam_check,
@@ -358,6 +359,9 @@ class Conversation:
         # [tools] freelance: letters, translations, receipts, contracts, archive (gloxi.freelance).
         self.freelance_recipes = freelance_recipes
         self.translator = translator
+        # The line under the last answer (gloxi.origin), and the line of each kept answer.
+        self.last_origin = ""
+        self.origins: dict[int, str] = {}
         self.secretary_state = secretary.State()
         # [tools] action_log: "what did you do" and "undo that" (off until measured).
         self.action_log = action_log
@@ -400,6 +404,8 @@ class Conversation:
 
     def reset(self) -> None:
         self.history.clear()
+        self.origins.clear()
+        self.last_origin = ""
         self.user_turn = 0
         self._last_language = None
         self.cloud_from = 0
@@ -511,7 +517,23 @@ class Conversation:
             force = "local"  # fixed rules answer; the text goes nowhere
         if self._letter(text) is not None or self._about_letter(text):
             force = "local"  # a letter from an office or a bank stays here
+        if self._quick_answer(text) is not None or (
+            self.memory is not None
+            and self.memory.enabled
+            and memory_store.parse_intent(text).action != "none"
+        ):
+            force = "local"  # the program answers: the caption must not say "cloud"
         return self.router.decide(text, force=force)
+
+    def _quick_answer(self, text: str) -> str | None:
+        """The answer to a message that is only a sum or a date, made without a model."""
+        if self.tools is None or not getattr(self.tools, "own", False):
+            return None
+        lang = mail_flow.language(text)
+        quick = calc_block.quick_answer(text, lang) or calc_words.quick_answer(
+            text, lang, self.today()
+        )
+        return quick or calc_dates.from_today(text, self.today(), lang)
 
     def ask(self, text: str, route: Route) -> Iterator[str]:
         """Send ``text`` along ``route`` and yield the answer as it streams in.
@@ -526,6 +548,11 @@ class Conversation:
         if callable(cancel):
             cancel()
         with self._model_lock:
+            self.last_origin = ""
+            self.router.begin_answer()
+            if self.tools is not None:
+                self.tools.answered = []
+            before = len(self.history)
             try:
                 answer = self._consented(text, route)
                 if self.usage_log is not None:
@@ -534,12 +561,21 @@ class Conversation:
                     self._turn.lang = helpdocs.guess_language(lang_hint.own_words(text))
                     answer = self.usage_log.follow(self._turn, answer)
                 yield from answer
+                self._say_origin(route, before)
             finally:
                 self._turn = None
                 if self.usage_log is not None and self.after_usage is not None:
                     self.after_usage()
                 if self.on_status is not None:
                     self.on_status(None)
+
+    def _say_origin(self, route: Route, before: int) -> None:
+        """Keep the line that goes under the answer just finished."""
+        models = [origin.ModelUse(*use) for use in self.router.models_used()]
+        online = self.tools.answered if self.tools is not None else []
+        self.last_origin = origin.line(models, online, asked_cloud=route.target == "cloud")
+        if len(self.history) > before and self.history[-1]["role"] == "assistant":
+            self.origins[id(self.history[-1])] = self.last_origin
 
     def _gate(self) -> NetPermission | None:
         """The grant to check calls against, or None when nothing has to be asked."""
@@ -600,6 +636,18 @@ class Conversation:
             if self.history and self.history[-1]["role"] == "assistant":
                 self.history[-1]["content"] += told
             yield told
+
+    def _noted_translator(self) -> freelance.Translator | None:
+        """The translation model, counted as a model on this computer (gloxi.origin)."""
+        translate = self.translator
+        if translate is None:
+            return None
+
+        def noted(text: str, language: str) -> str:
+            self.router.note_model("local")
+            return translate(text, language)
+
+        return noted
 
     def _way(self, path: str) -> None:
         if self._turn is not None:
@@ -673,19 +721,14 @@ class Conversation:
             self.cloud_from = len(self.history)
             yield told
             return
-        if self.tools is not None and getattr(self.tools, "own", False):
-            # A message that is only a sum: the program answers, the model is not asked.
-            lang = mail_flow.language(text)
-            quick = calc_block.quick_answer(text, lang) or calc_words.quick_answer(
-                text, lang, self.today()
-            )
-            quick = quick or calc_dates.from_today(text, self.today(), lang)
-            if quick is not None:
-                self._way("quick_sum")
-                self.history.append({"role": "user", "content": text})
-                self.history.append({"role": "assistant", "content": quick})
-                yield quick
-                return
+        # A message that is only a sum: the program answers, the model is not asked.
+        quick = self._quick_answer(text)
+        if quick is not None:
+            self._way("quick_sum")
+            self.history.append({"role": "user", "content": text})
+            self.history.append({"role": "assistant", "content": quick})
+            yield quick
+            return
         pending: Message = {"role": "user", "content": text}
         added = ""
         # Someone's letter or bill pasted under a start: the model only reads it.
@@ -842,7 +885,7 @@ class Conversation:
             for piece in freelance.Freelance(
                 tools,
                 self.router.complete_local,
-                translator=self.translator,
+                translator=self._noted_translator(),
                 today=self.today(),
                 user_turn=self.user_turn,
                 on_tool=self._tool_done,

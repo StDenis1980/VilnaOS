@@ -425,6 +425,8 @@ class FileTools:
         # Program functions the model called since the last message settled, and
         # those of the last message that called any (kept in the set, ``programs``).
         self._called: list[str] = []
+        # The programs that returned data for the answer being made (gloxi.origin).
+        self.answered: list[str] = []
         self._recent: list[str] = []
         # stems: built-in _scores; bm25: gloxi.toolpick. Default is stems.
         self.picker = picker
@@ -884,6 +886,10 @@ class FileTools:
             self._called.append(name)
             outcome = self._call_program(program, raw_arguments, user_turn)
             result = outcome.result
+            if outcome.status == "done" and not (
+                isinstance(result, Mapping) and result.get("available") is False
+            ):
+                self.answered.append(program.tool)
             if isinstance(result, Mapping) and result.get("reason") == "needs_confirm":
                 query = result.get("query")
                 if program.tool == WEBSEARCH_TOOL and isinstance(query, str):

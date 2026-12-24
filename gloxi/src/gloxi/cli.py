@@ -417,6 +417,8 @@ def _answer(
         for piece in conversation.ask(text, route):
             out.write(piece)
             out.flush()
+        if conversation.last_origin:
+            out.write(f"\n({conversation.last_origin})")
     except CloudNotAllowed as exc:
         print(f"\n{exc}", file=sys.stderr)
         return False

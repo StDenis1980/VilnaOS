@@ -197,6 +197,9 @@ class EventView:
     def append_answer(self, piece: str) -> None:
         self._event("append_answer", piece=piece)
 
+    def show_origin(self, text: str) -> None:
+        self._event("answer_origin", text=text)
+
     def finish_answer(self) -> None:
         self._event("finish_answer")
 
@@ -339,6 +342,8 @@ class Service:
             if role == "assistant":
                 # Every answer kept here is the model's (ADR 0033).
                 item["mark"] = ai_notice.mark()
+                if line := getattr(conversation, "origins", {}).get(id(message)):
+                    item["origin"] = line
             out.append(item)
         out.reverse()
         return out

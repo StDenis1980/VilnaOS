@@ -175,3 +175,12 @@ test('a weather card becomes a line of its own, a broken one is ignored', () => 
     assert.deepEqual([line.card.now.temp, line.card.date, line.card.days.length], [16, '2026-12-23', 2]);
     assert.deepEqual(chat.takeNews(true), [], 'the answer\u2019s words are read, not the card');
 });
+
+test('the line about where an answer came from stays with it, also when shown again', () => {
+    const chat = new PanelChat();
+    feed(chat, {event: 'start_answer', label: 'x'}, {event: 'append_answer', piece: 'Так'},
+        {event: 'answer_origin', text: 'model'}, {event: 'finish_answer'});
+    assert.equal(chat.lines[0].origin, 'model');
+    chat.loadHistory([{role: 'assistant', text: 'Так', origin: 'model'}]);
+    assert.equal(chat.lines[0].origin, 'model');
+});

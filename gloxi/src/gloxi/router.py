@@ -21,6 +21,7 @@ measurements (roadmap 2.4).
 from __future__ import annotations
 
 import re
+import threading
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, replace
 from gettext import gettext as _
@@ -95,6 +96,21 @@ class Router:
         self._guard_factory = guard_factory
         self.guard: CloudGuard | None = guard_factory() if guard_factory else None
         self.secrets = _secret_hider()
+        # The models asked for the answer this thread is making (gloxi.origin).
+        self._used = threading.local()
+
+    def begin_answer(self) -> None:
+        self._used.models = []
+
+    def models_used(self) -> list[tuple[str, str]]:
+        """``(target, destination)`` of each model asked since ``begin_answer``."""
+        return list(getattr(self._used, "models", []))
+
+    def note_model(self, target: Target) -> None:
+        """Record that a model is being asked (also one the router does not call)."""
+        models = getattr(self._used, "models", None)
+        if models is not None:
+            models.append((target, self._route(target, "").destination))
 
     @property
     def cloud_enabled(self) -> bool:
@@ -153,6 +169,7 @@ class Router:
 
     def _stream(self, messages: Sequence[Message], route: Route) -> Iterator[str]:
         if route.target == "local":
+            self.note_model("local")
             yield from self.local.stream(messages)
             return
         if route.target != "cloud":
@@ -167,12 +184,14 @@ class Router:
                 raise MaskingError("cloud masking is enabled but no privacy guard is configured")
             if self.network is not None:
                 self.network()
+            self.note_model("cloud")
             yield from self.cloud.stream(cloud_messages)
             return
         masked = _mask_for_cloud(self.guard, cloud_messages)
         if self.network is not None:
             self.network()
         answer = []
+        self.note_model("cloud")
         for piece in self.guard.unmask_stream(self.cloud.stream(masked)):
             answer.append(piece)
             yield piece
@@ -188,6 +207,7 @@ class Router:
         Only the local model: what Gloxi asks this way (gloxi.mail_flow)
         carries an email, which stays on this computer.
         """
+        self.note_model("local")
         return self.secrets.conceal(
             self.local.complete(self.secrets.mask_messages(messages, hint=False), schema)
         )
@@ -206,6 +226,7 @@ class Router:
         if route.target != "local":
             raise ValueError(f"unknown route target {route.target!r}")
         held = ""
+        self.note_model("local")
         for event in self.local.stream_events(
             self.secrets.mask_messages(messages, hint=False), tools
         ):

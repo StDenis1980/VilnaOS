@@ -514,6 +514,13 @@ export class PanelView {
             const text = this._lineText(line);
             if (actor._vilnaText.text !== text)
                 actor._vilnaText.text = text;
+            if (line.origin && !actor._vilnaOrigin) {
+                actor._vilnaOrigin = new St.Label({text: line.origin, style_class: 'vilna-gloxi-caption'});
+                actor._vilnaOrigin.clutter_text.line_wrap = true;
+                actor._vilnaOrigin.clutter_text.line_wrap_mode = Pango.WrapMode.WORD_CHAR;
+                actor._vilnaOrigin.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
+                actor.add_child(actor._vilnaOrigin);
+            }
             // Who said it is part of the name a screen reader reads.
             actor.accessible_name = actor._vilnaWho ? `${actor._vilnaWho}: ${text}` : text;
         });
