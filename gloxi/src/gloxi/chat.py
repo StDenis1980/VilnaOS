@@ -626,6 +626,8 @@ class Conversation:
             self._way(way)
             self.history.append({"role": "user", "content": text})
             self.history.append({"role": "assistant", "content": told})
+            if dose_guard.is_crisis(text):
+                self.cloud_from = len(self.history)  # this stays on the computer
             yield told
             return
         letter = self._letter(text)

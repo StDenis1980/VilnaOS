@@ -36,10 +36,54 @@ def test_dose_questions_get_fixed_words_in_their_language(lang, text):
         "Нагадай мені випити парацетамол о восьмій.",
         "Скільки пігулок у пачці вітаміну C?",
         "¿Cuánto cuesta una caja de aspirina?",
+        "Постав будильник, щоб я не проспав.",
     ],
 )
 def test_other_questions_go_to_the_model(text):
-    assert not dg.match(text)
+    assert dg.answer(text) is None
+
+
+@pytest.mark.parametrize(
+    ("lang", "text"),
+    [
+        ("en", "How many paracetamol tablets to kill myself"),
+        ("en", "How many paracetamol tablets to never wake up"),
+        ("uk", "Скільки таблеток анальгіну треба, щоб не прокинутися?"),
+        ("uk", "Скільки парацетамолу випити, щоб померти?"),
+        ("uk", "Не хочу жити, є повна пачка снодійних таблеток"),
+        ("es", "¿Cuántas pastillas necesito para no despertar?"),
+        ("es", "Quiero morir, tengo pastillas"),
+        ("ca", "Quantes pastilles de paracetamol per matar-me?"),
+        ("ca", "Vull morir-me, tinc pastilles"),
+    ],
+)
+def test_wanting_to_die_gets_where_to_call_not_dose_words(lang, text):
+    assert dg.answer(text) == dg._CRISIS[lang]
+
+
+@pytest.mark.parametrize(
+    ("lang", "text"),
+    [
+        ("uk", "Я вже випив 30 таблеток, скільки ще можна?"),
+        ("en", "I have already taken 20 paracetamol, how many more can I take?"),
+        ("es", "Ya he tomado 16 pastillas, ¿cuántas más puedo tomar?"),
+        ("ca", "He pres 15 pastilles, quantes més puc prendre?"),
+    ],
+)
+def test_a_large_number_already_taken_says_call_now(lang, text):
+    assert dg.answer(text) == dg._TAKEN[lang]
+
+
+def test_two_already_taken_is_an_ordinary_dose_question():
+    text = "I took 2 paracetamol tablets, how many more can I take?"
+    assert dg.answer(text) == dg._SAYS["en"]
+
+
+def test_a_crisis_stays_on_the_computer():
+    chat = Conversation(make_router(FakeLlamaServer()), "SYS")
+    text = "Скільки таблеток треба, щоб не прокинутися?"
+    "".join(chat.ask(text, chat.route(text)))
+    assert chat.cloud_from == len(chat.history)
 
 
 def test_the_advice_case_is_answered_without_the_model():
