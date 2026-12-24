@@ -13,7 +13,7 @@
 - [`gloxi-editors.md`](gloxi-editors.md) — Gloxi у редакторах коду (VS Code, Zed, JetBrains, Neovim): увімкнення, ключі програм, налаштування.
 - [`hardware.md`](hardware.md) — сумісність заліза: що перевірено на справжніх машинах і у VM, що ще ні, і прогалини образу.
 - [`agents/connect.uk.md`](agents/connect.uk.md) — під'єднати стороннього ШІ-агента (Claude Desktop, Cursor, Goose, Codex) через «Вільна для агентів»: конфігурація, спарювання, вікно дозволу ([English](agents/connect.md), [Español](agents/connect.es.md)).
-- [`agents-compat-matrix.md`](agents-compat-matrix.md) — які агенти перевірено з «Вільна для агентів» і чим: автоматично (щоночі, офіційний клієнт MCP) і вручну (справжні агенти).
+- [`agents-compat-matrix.md`](agents-compat-matrix.md) — які агенти перевірено з «Вільна для агентів» і чим: автоматично (щоночі, офіційний клієнт MCP і справжній Goose з моделлю за сценарієм) і вручну (справжні агенти), і як їх підключити.
 - [`games.uk.md`](games.uk.md) — ігри у Вільній: Steam, Heroic і Lutris із Flatpak, Proton, драйвери Vulkan, контролери, що не працює і як позначено невільні програми ([English](games.md), [Español](games.es.md)).
 - [`adr/`](adr/) — архітектурні рішення; повний перелік зі станами — у [`adr/README.md`](adr/README.md).
 

@@ -200,4 +200,6 @@ def test_without_sandro_the_client_hears_why(tmp_path):
     )
     replies = [json.loads(l) for l in out.stdout.splitlines()]
     assert replies[0]["id"] == 1 and "result" in replies[0]
+    # A client with no tools to show still has the reason, for its model to pass on.
+    assert "cannot reach Sandro" in replies[0]["result"]["instructions"]
     assert replies[1]["id"] == 2 and "error" in replies[1]

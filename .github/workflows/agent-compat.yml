@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Nightly: the Vilna agent bridge against the NEWEST official MCP Python SDK (ci.yml pins
-# one). A new protocol version or a stricter client shows up here before an agent product
+# Nightly: the Vilna agent bridge against the NEWEST official MCP Python SDK and the NEWEST
+# Goose (ci.yml pins both). A new protocol version or a stricter client shows up here before an agent product
 # ships it. Results go to the run as a JSON artifact (client, client_version, server_version,
 # scenario, result, reason, date), the input of the compatibility matrix
 # (docs/agents-compat-matrix.md, tools/mcp_matrix.py).
@@ -35,8 +35,14 @@ jobs:
       - run: cargo build --locked
       - name: Newest MCP SDK
         run: python3 -m venv /tmp/compat && /tmp/compat/bin/pip install --upgrade mcp pytest
-      - name: Test the bridge as a strict MCP client
+      - name: Newest Goose
+        run: |
+          curl -sSLf -o /tmp/goose.tar.bz2 https://github.com/aaif-goose/goose/releases/latest/download/goose-x86_64-unknown-linux-gnu.tar.bz2
+          mkdir -p /tmp/goose && tar -xjf /tmp/goose.tar.bz2 -C /tmp/goose
+          /tmp/goose/goose --version
+      - name: Test the bridge as a strict MCP client and as Goose uses it
         env:
+          GOOSE: /tmp/goose/goose
           COMPAT_RESULTS_DIR: ${{ runner.temp }}/compat-results
         run: BRIDGE="$PWD/target/debug/vilna-agent-bridge" /tmp/compat/bin/python -m pytest compat -q
       - name: Keep the results
