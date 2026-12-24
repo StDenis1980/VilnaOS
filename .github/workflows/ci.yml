@@ -364,6 +364,7 @@ jobs:
         run: |
           python3 tools/check_obs.py
           python3 tools/test_check_obs.py
+          python3 tools/test_changed_packages.py
       - name: Flatpak defaults are consistent
         run: |
           python3 tools/check_flatpak_defaults.py
