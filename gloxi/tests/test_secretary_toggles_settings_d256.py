@@ -271,27 +271,11 @@ def test_the_text_grows_and_shrinks_in_every_language(lang):
 
 # Catalan "Activa No molestar" is spelled like Spanish, so an answer in Spanish is not wrong.
 SAME_AS_SPANISH = {"ca": {"es"}}
-LANG_GAPS = {
-    ("night", "gl"): "Galician «luz nocturna» is answered in English",
-    ("light", "gl"): "Galician «o tema claro» is answered in Spanish",
-    ("bigger", "fr"): "French «Agrandis le texte» is answered in English",
-    ("bigger", "pt"): "Portuguese «Aumenta o texto» is answered in English",
-    ("smaller", "fr"): "French «Réduis le texte» is answered in English",
-    ("smaller", "pt"): "Portuguese «Diminui o texto» is answered in English",
-    ("smaller", "cs"): "Czech «Zmenši text» is answered in English",
-}
-
-
-def language_param(kind: str, lang: str) -> Any:
-    reason = LANG_GAPS.get((kind, lang))
-    if reason:
-        return pytest.param(kind, lang, marks=pytest.mark.xfail(strict=True, reason=reason))
-    return (kind, lang)
 
 
 @pytest.mark.parametrize(
     ("kind", "lang"),
-    [language_param(kind, lang) for kind in ("dnd", "night", "dark", "light", "bigger", "smaller")
+    [(kind, lang) for kind in ("dnd", "night", "dark", "light", "bigger", "smaller")
      for lang in LANGS],
 )  # fmt: skip
 def test_the_answer_is_in_the_language_of_the_request(kind, lang):
@@ -681,11 +665,6 @@ def test_a_failed_change_does_not_leave_a_switch_for_a_follow_up():
     assert talk.recipe("now turn it off") is None
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="a settings error is explained with the mail/calendar sentence «The mail or calendar "
-    "program reported an error.»",
-)
 @pytest.mark.parametrize(
     "text", ["Turn on dark theme", "Turn on Do Not Disturb", "Make the text larger"]
 )
@@ -726,25 +705,58 @@ def test_a_negated_request_does_not_change_the_setting(text, already_on):
 @pytest.mark.parametrize(
     "text",
     [
-        pytest.param(q, marks=pytest.mark.xfail(
-            strict=True, reason="a question about the current state changes the setting"))
-        for q in (
-            "is Do Not Disturb on?",
-            "is Do Not Disturb off?",
-            "Is night light on?",
-            "is the dark theme on?",
-            "Is the text larger now?",
-            "¿Está activado No molestar?",
-            "Чи увімкнено «не турбувати»?",
-        )
+        "is Do Not Disturb on?",
+        "is Do Not Disturb off?",
+        "Is night light on?",
+        "Is night light on",
+        "is the dark theme on?",
+        "Is the text larger now?",
+        "¿Está activado No molestar?",
+        "Чи увімкнено «не турбувати»?",
+        "Нічне світло увімкнене?",
+        "Czy światło nocne jest włączone?",
+        "Ist das Nachtlicht an?",
+        "La luce notturna è attiva?",
+        "A luz noturna está ligada?",
     ],
-)  # fmt: skip
+)
 def test_a_question_about_the_state_does_not_change_the_setting(text):
     # Start from the opposite state, so that acting on the question would show.
     talk = Talk(Desk(show_banners="off?" not in text))
     before = dict(talk.desk.values)
     talk.say(text)
     assert talk.desk.values == before
+
+
+@pytest.mark.parametrize(
+    ("text", "values", "table", "key", "fmt"),
+    [
+        ("Is night light on?", {"night_light": True}, T, "night_on", {}),
+        ("Is night light on?", {"night_light": False}, T, "night_off", {}),
+        ("is Do Not Disturb on?", {"show_banners": False}, T, "dnd_on", {}),
+        ("is the dark theme on?", {"color_scheme": "prefer-dark"}, W, "scheme_dark", {}),
+        ("Is the text larger now?", {"text_scale": 1.5}, T, "text_size", {"percent": 150}),
+    ],
+)
+def test_a_question_about_the_state_is_answered_from_the_setting(text, values, table, key, fmt):
+    talk = Talk(Desk(**values))
+    assert talk.say(text) == sentence(table, "en", key, **fmt)
+    assert talk.desk.names() == ["settings_get"]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "can you turn on night light?",
+        "чи можеш увімкнути нічне світло?",
+        "czy możesz włączyć światło nocne?",
+        "puedes activar la luz nocturna?",
+    ],
+)
+def test_a_polite_request_in_the_form_of_a_question_still_changes_the_setting(text):
+    talk = Talk()
+    talk.say(text)
+    assert talk.desk.values["night_light"] is True
 
 
 def test_a_negated_theme_request_is_left_to_the_model():
