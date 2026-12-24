@@ -1733,6 +1733,49 @@ msgstr "A nuvem está desligada."
 msgid "Weather data by Open-Meteo.com ({url}). Open-Meteo (CC BY 4.0)."
 msgstr "Dados meteorológicos da Open-Meteo.com ({url}). Open-Meteo (CC BY 4.0)."
 
+#: src/gloxi/origin.py
+msgid "Answer from Gloxi itself, no language model: nothing went to the cloud"
+msgstr "Resposta do próprio Gloxi, sem modelo de linguagem: nada foi para a nuvem"
+
+#: src/gloxi/origin.py
+msgid "Answer from Gloxi itself, without a language model"
+msgstr "Resposta do próprio Gloxi, sem modelo de linguagem"
+
+#: src/gloxi/origin.py
+#, python-brace-format
+msgid "Answer from a local model on {host}"
+msgstr "Resposta de um modelo local em {host}"
+
+#: src/gloxi/origin.py
+#, python-brace-format
+msgid "Answer from the cloud model at {host}"
+msgstr "Resposta do modelo na nuvem em {host}"
+
+#: src/gloxi/origin.py
+msgid "Answer from the model on this computer"
+msgstr "Resposta do modelo neste computador"
+
+#: src/gloxi/origin.py
+msgid "connection speed test"
+msgstr "teste de velocidade da ligação"
+
+#: src/gloxi/origin.py
+#, python-brace-format
+msgid "data from the internet: {sources}"
+msgstr "dados da internet: {sources}"
+
+#: src/gloxi/origin.py
+msgid "news feeds"
+msgstr "fontes de notícias"
+
+#: src/gloxi/origin.py
+msgid "weather (Open-Meteo)"
+msgstr "meteorologia (Open-Meteo)"
+
+#: src/gloxi/origin.py
+msgid "web search"
+msgstr "pesquisa na web"
+
 #: src/gloxi/programs.py
 msgid "Off: Gloxi cannot use it"
 msgstr "Desligado: o Gloxi não o pode usar"

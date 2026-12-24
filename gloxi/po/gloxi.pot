@@ -1724,6 +1724,49 @@ msgstr ""
 msgid "Weather data by Open-Meteo.com ({url}). Open-Meteo (CC BY 4.0)."
 msgstr ""
 
+#: src/gloxi/origin.py
+msgid "Answer from Gloxi itself, no language model: nothing went to the cloud"
+msgstr ""
+
+#: src/gloxi/origin.py
+msgid "Answer from Gloxi itself, without a language model"
+msgstr ""
+
+#: src/gloxi/origin.py
+#, python-brace-format
+msgid "Answer from a local model on {host}"
+msgstr ""
+
+#: src/gloxi/origin.py
+#, python-brace-format
+msgid "Answer from the cloud model at {host}"
+msgstr ""
+
+#: src/gloxi/origin.py
+msgid "Answer from the model on this computer"
+msgstr ""
+
+#: src/gloxi/origin.py
+msgid "connection speed test"
+msgstr ""
+
+#: src/gloxi/origin.py
+#, python-brace-format
+msgid "data from the internet: {sources}"
+msgstr ""
+
+#: src/gloxi/origin.py
+msgid "news feeds"
+msgstr ""
+
+#: src/gloxi/origin.py
+msgid "weather (Open-Meteo)"
+msgstr ""
+
+#: src/gloxi/origin.py
+msgid "web search"
+msgstr ""
+
 #: src/gloxi/programs.py
 msgid "Off: Gloxi cannot use it"
 msgstr ""

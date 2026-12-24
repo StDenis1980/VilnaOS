@@ -152,7 +152,8 @@ export class PanelChat {
             if (m?.role === 'user' || m?.role === 'assistant') {
                 const t = text(m.text, MAX_TEXT);
                 if (t)
-                    this._push({kind: m.role === 'user' ? 'user' : 'gloxi', text: t});
+                    this._push({kind: m.role === 'user' ? 'user' : 'gloxi', text: t,
+                        ...m.role === 'assistant' && m.origin ? {origin: text(m.origin)} : {}});
             }
         }
         if (this.lines.length && notice) {
@@ -185,6 +186,12 @@ export class PanelChat {
             if (!this._answer)
                 this._answer = this._push({kind: 'gloxi', text: ''});
             this._answer.text = text(this._answer.text + String(message.piece ?? ''), MAX_TEXT);
+            return true;
+        case 'answer_origin':
+            // Who wrote the answer and what came from the internet, under it.
+            if (!this._answer?.text)
+                return false;
+            this._answer.origin = text(message.text);
             return true;
         case 'finish_answer':
             // An answer that never got a word is not left as an empty line.

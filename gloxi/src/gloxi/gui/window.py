@@ -1300,6 +1300,17 @@ class ChatWindow(Adw.ApplicationWindow):
         self._answer_label = self._bubble("…", "assistant", caption=label)
         self._answer_text = ""
 
+    @_idle
+    def show_origin(self, text: str) -> None:
+        """Who wrote the answer and what came from the internet, under the bubble."""
+        if self._answer_label is None or not self._answer_text:
+            return
+        small = Gtk.Label(label=text, xalign=0, wrap=True, max_width_chars=48)
+        small.add_css_class("caption")
+        small.add_css_class("dim-label")
+        self._answer_label.get_parent().get_parent().append(small)
+        self._scroll_to_end()
+
     def mark_place(self, place: str) -> None:
         """Colour the caption of the answer just started by where it is thought."""
         if self._caption_label is not None and place in where.PLACES:

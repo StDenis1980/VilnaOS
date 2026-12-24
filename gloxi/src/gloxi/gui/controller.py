@@ -119,6 +119,13 @@ def mark_place(view: object, place: str) -> None:
         draw(place)
 
 
+def show_origin(view: object, text: str) -> None:
+    """Tell a view that draws it the line under the answer (gloxi.origin)."""
+    draw = getattr(view, "show_origin", None)
+    if callable(draw) and text:
+        draw(text)
+
+
 def cloud_status(conversation: Conversation) -> str:
     router = conversation.router
     if not router.cloud_enabled:
@@ -499,6 +506,7 @@ class ChatController:
         try:
             for piece in self.conversation.ask(text, route):
                 self.view.append_answer(piece)
+            show_origin(self.view, self.conversation.last_origin)
         except ModelUnavailable:
             if route.target == "local" and self.model_declined():
                 # In the conversation, where the person looks: a toast is gone in seconds

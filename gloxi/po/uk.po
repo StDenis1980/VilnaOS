@@ -1732,6 +1732,49 @@ msgstr "Хмару вимкнено."
 msgid "Weather data by Open-Meteo.com ({url}). Open-Meteo (CC BY 4.0)."
 msgstr "Дані про погоду: Open-Meteo.com ({url}). Open-Meteo (CC BY 4.0)."
 
+#: src/gloxi/origin.py
+msgid "Answer from Gloxi itself, no language model: nothing went to the cloud"
+msgstr "Відповідь самого Gloxi, без мовної моделі: у хмару нічого не пішло"
+
+#: src/gloxi/origin.py
+msgid "Answer from Gloxi itself, without a language model"
+msgstr "Відповідь самого Gloxi, без мовної моделі"
+
+#: src/gloxi/origin.py
+#, python-brace-format
+msgid "Answer from a local model on {host}"
+msgstr "Відповідь локальної моделі на {host}"
+
+#: src/gloxi/origin.py
+#, python-brace-format
+msgid "Answer from the cloud model at {host}"
+msgstr "Відповідь хмарної моделі на {host}"
+
+#: src/gloxi/origin.py
+msgid "Answer from the model on this computer"
+msgstr "Відповідь моделі на цьому комп'ютері"
+
+#: src/gloxi/origin.py
+msgid "connection speed test"
+msgstr "перевірка швидкості з'єднання"
+
+#: src/gloxi/origin.py
+#, python-brace-format
+msgid "data from the internet: {sources}"
+msgstr "дані з інтернету: {sources}"
+
+#: src/gloxi/origin.py
+msgid "news feeds"
+msgstr "стрічки новин"
+
+#: src/gloxi/origin.py
+msgid "weather (Open-Meteo)"
+msgstr "погода (Open-Meteo)"
+
+#: src/gloxi/origin.py
+msgid "web search"
+msgstr "вебпошук"
+
 #: src/gloxi/programs.py
 msgid "Off: Gloxi cannot use it"
 msgstr "Вимкнено: Gloxi не може нею користуватися"
