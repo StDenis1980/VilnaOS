@@ -1,2 +1,6 @@
 SPDX-License-Identifier: CC-BY-4.0
 SPDX-FileCopyrightText: GeoNames (https://www.geonames.org/)
+
+Licence: https://creativecommons.org/licenses/by/4.0/
+Changed by Vilna OS: filtered to city names in Latin and Cyrillic letters and
+lowercased (tools/build_city_names.py).
