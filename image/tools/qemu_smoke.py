@@ -41,10 +41,12 @@ import zlib
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
+# "-bios" needs one image with code and variables in it: a CODE-only split
+# file (OVMF_CODE_4M.fd of Ubuntu 24.04) is refused with "could not load".
 OVMF_CANDIDATES = (
     "/usr/share/qemu/ovmf-x86_64.bin",
+    "/usr/share/ovmf/OVMF.fd",
     "/usr/share/OVMF/OVMF_CODE.fd",
-    "/usr/share/OVMF/OVMF_CODE_4M.fd",
     "/usr/share/edk2/ovmf/OVMF_CODE.fd",
     "/usr/share/edk2/x64/OVMF_CODE.fd",
 )
@@ -334,6 +336,8 @@ def run(args: argparse.Namespace) -> int:
                 _, stderr = process.communicate()
         elif process.stderr:
             stderr = process.stderr.read()
+        if not frames and stderr:  # QEMU did not even start: say why
+            print(stderr.decode(errors="replace")[-2000:], file=sys.stderr)
         shutil.rmtree(tmp, ignore_errors=True)
     serial = serial_path.read_text(errors="replace")
     verdict = judge(
