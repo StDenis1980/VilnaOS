@@ -247,6 +247,13 @@ def _restore(b: Backup, args: argparse.Namespace) -> int:
         out = b.restore_in_place(snapshot=args.snapshot, confirm=confirm)
         for name in out.get("keyrings", []):
             print(f"Стара ключниця повернулася поруч: {name} (відкривається старим паролем входу)")
+        left = out.get("left", [])
+        if left:
+            print(f"Залишено як є ({len(left)}): файл змінився, або на заваді посилання чи тека:")
+            for item in left[:20]:
+                print(f"  {item}")
+            if len(left) > 20:
+                print(f"  ... ще {len(left) - 20}")
         _out(args, out)
         return 0
     if not args.target:

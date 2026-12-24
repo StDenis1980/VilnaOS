@@ -342,6 +342,9 @@ msgstr "Ezin izan da aktibatu: {why}"
 msgid "Files changed while you were reading the list; nothing was replaced. Try again."
 msgstr "Fitxategiak aldatu dira zerrenda irakurtzen ari zinen bitartean; ez da ezer ordeztu. Saiatu berriro."
 
+msgid "{n} files were left as they are: they changed meanwhile, or a link or a folder is in the way."
+msgstr "{n} fitxategi zeuden bezala utzi dira: bitartean aldatu egin dira, edo esteka edo karpeta bat dago bidean."
+
 msgid "Files from the latest backup come back into your home folder. First you see which files would change. Then turn backups on to keep this computer safe too."
 msgstr "Azken babeskopiako fitxategiak zure karpeta pertsonalera itzultzen dira. Lehenik ikusiko duzu zein fitxategi aldatuko liratekeen. Gero aktibatu babeskopiak ordenagailu hau ere babesteko."
 

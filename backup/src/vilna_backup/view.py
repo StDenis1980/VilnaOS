@@ -356,6 +356,11 @@ def in_place_done(result: dict[str, Any]) -> str:
     text = _("Restored: {files} files back, {replaced} replaced.").format(
         files=result.get("files", 0), replaced=result.get("replaced", 0)
     )
+    if result.get("left"):
+        text += " " + _(
+            "{n} files were left as they are: they changed meanwhile, or a link or "
+            "a folder is in the way."
+        ).format(n=len(result["left"]))
     if result.get("keyrings"):
         text += " " + _("Old saved passwords came back as a separate key ring.")
     return text

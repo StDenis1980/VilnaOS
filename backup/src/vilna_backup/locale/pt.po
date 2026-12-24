@@ -342,6 +342,9 @@ msgstr "Não foi possível ativar: {why}"
 msgid "Files changed while you were reading the list; nothing was replaced. Try again."
 msgstr "Os ficheiros mudaram enquanto lia a lista; nada foi substituído. Tente novamente."
 
+msgid "{n} files were left as they are: they changed meanwhile, or a link or a folder is in the way."
+msgstr "{n} ficheiros ficaram como estavam: mudaram entretanto, ou há uma ligação ou uma pasta no caminho."
+
 msgid "Files from the latest backup come back into your home folder. First you see which files would change. Then turn backups on to keep this computer safe too."
 msgstr "Os ficheiros da última cópia voltam para a sua pasta pessoal. Primeiro vê que ficheiros mudariam. Depois ative as cópias para proteger também este computador."
 

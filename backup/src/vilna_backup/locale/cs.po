@@ -341,6 +341,9 @@ msgstr "Nelze zapnout: {why}"
 msgid "Files changed while you were reading the list; nothing was replaced. Try again."
 msgstr "Soubory se změnily, zatímco jste četli seznam; nic nebylo nahrazeno. Zkuste to znovu."
 
+msgid "{n} files were left as they are: they changed meanwhile, or a link or a folder is in the way."
+msgstr "Ponecháno beze změny souborů: {n}. Mezitím se změnily, nebo v cestě stojí odkaz či složka."
+
 msgid "Files from the latest backup come back into your home folder. First you see which files would change. Then turn backups on to keep this computer safe too."
 msgstr "Soubory z poslední zálohy se vrátí do vaší domovské složky. Nejdřív uvidíte, které soubory by se změnily. Pak zapněte zálohy, abyste chránili i tento počítač."
 
