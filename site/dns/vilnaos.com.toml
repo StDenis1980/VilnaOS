@@ -107,6 +107,12 @@ name = "mrtc"
 type = "A"
 values = ["84.246.213.250"]
 
+# Own weather server pilot (Open-Meteo, issue #701): the same VPS.
+[[rrset]]
+name = "weather-test"
+type = "A"
+values = ["84.246.213.250"]
+
 # Speed test server (mcp/speedtest, infra/speedtest): LibreSpeed on the same VPS.
 [[rrset]]
 name = "speed"
