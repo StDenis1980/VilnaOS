@@ -1694,7 +1694,7 @@ class Secretary:
                 WEATHER_SCHEMA,
             )
             place = plain_line(str(answer.get("place") or ""))[:MAX_PLACE] if answer else ""
-            if answer is None:
+            if answer is None and not (_place_named(text) and _named_after(text)):
                 yield say["need_place"]
                 return
             days = answer.get("days") if answer else 0

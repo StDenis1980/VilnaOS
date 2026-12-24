@@ -828,6 +828,12 @@ def test_the_town_is_asked_for_in_the_persons_own_words(text, model, used):
     assert tools.calls == [("weather_weather_now", {"place": used})]
 
 
+def test_a_town_in_the_message_is_asked_for_when_the_models_answer_cannot_be_read():
+    tools = Tools({"weather_now": NOW_RESULT})
+    run(tools, "Pogoda w Łodzi", [])
+    assert tools.calls == [("weather_weather_now", {"place": "Łodzi"})]
+
+
 def test_the_models_name_is_tried_when_the_persons_own_finds_nothing():
     class Picky(Tools):
         def call(self, name, raw_arguments, *, user_turn):
