@@ -72,16 +72,14 @@ SESSION_CONTEXT=unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023
 # Sandro's session agent must start under the image's policy (#818). The gate
 # has no graphical session, and a user unit that restarts for ever never shows
 # as failed, so start it the way a session does: from a shell in the person's
-# domain, where the policy's own transition for the file applies. systemd
-# starts that shell, so it does not matter which domain the gate itself runs
-# in. --help loads python and the agent's modules and connects to nothing.
+# domain, where the policy's own transition for the file applies. runcon from
+# the gate itself, not systemd-run: in the image systemd refuses the transient
+# unit ("Failed to set unit properties: Bad message", CI 24.12.2026). --help
+# loads python and the agent's modules and connects to nothing.
 agent_starts() {  # agent_starts STAGE
     local stage=$1 out
     [ -e /usr/bin/sandro-agent ] || return 0
-    # runcon, not "-p SELinuxContext=": systemd-run refuses that property for
-    # a transient unit ("Failed to set unit properties: Bad message").
-    if ! out=$(systemd-run --wait --pipe --quiet --collect /usr/bin/runcon "$SESSION_CONTEXT" \
-        /bin/sh -c '/usr/bin/sandro-agent --help' 2>&1); then
+    if ! out=$(runcon "$SESSION_CONTEXT" /bin/sh -c '/usr/bin/sandro-agent --help' 2>&1); then
         say "$stage" FAIL "sandro-agent does not start: $(printf '%s' "$out" | tail -n 3 | tr '\n' '|' | cut -c1-300) $(ls -Z /usr/bin/sandro-agent 2>/dev/null)"
         return 1
     fi
