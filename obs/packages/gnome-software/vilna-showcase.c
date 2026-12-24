@@ -390,8 +390,7 @@ vilna_showcase_privacy (GsApp *app)
 {
 	g_autoptr(GsAppPermissions) permissions = NULL;
 	g_autoptr(GPtrArray) rules = NULL;
-	const gchar * const *langs = g_get_language_names ();
-	const gchar *lang = "en";
+	VilnaPrivacyLang lang = vilna_privacy_language (g_get_language_names ());
 	GtkWidget *box, *marks;
 
 	if (gs_app_get_bundle_kind (app) != AS_BUNDLE_KIND_FLATPAK)
@@ -400,20 +399,11 @@ vilna_showcase_privacy (GsApp *app)
 	permissions = gs_app_dup_permissions (app);
 	if (permissions == NULL)
 		return NULL;
-	for (guint i = 0; langs[i] != NULL; i++) {
-		if (g_str_has_prefix (langs[i], "uk")) {
-			lang = "uk";
-			break;
-		}
-		if (g_str_has_prefix (langs[i], "en"))
-			break;
-	}
 	rules = vilna_privacy_rules_for (gs_app_permissions_get_flags (permissions));
 
 	box = gtk_box_new (GTK_ORIENTATION_VERTICAL, 6);
 	gtk_widget_set_margin_top (box, 6);
-	gtk_box_append (GTK_BOX (box), vilna_about_label (g_strcmp0 (lang, "uk") == 0 ?
-							 "Що програма може" : "What the app can do",
+	gtk_box_append (GTK_BOX (box), vilna_about_label (vilna_privacy_heading (lang),
 							 "heading"));
 	marks = adw_wrap_box_new ();
 	adw_wrap_box_set_child_spacing (ADW_WRAP_BOX (marks), 6);
@@ -426,7 +416,7 @@ vilna_showcase_privacy (GsApp *app)
 
 		/* A warning is told by a word and a dashed border, not by colour. */
 		if (rule->level == VILNA_PRIVACY_WARNING)
-			text = g_strdup_printf ("%s %s", g_strcmp0 (lang, "uk") == 0 ? "Увага:" : "Warning:", words);
+			text = g_strdup_printf ("%s %s", vilna_privacy_warning (lang), words);
 		else
 			text = g_strdup (words);
 		mark = vilna_about_label (text, "vilna-trust");

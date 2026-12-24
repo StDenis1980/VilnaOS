@@ -373,13 +373,14 @@ class PrivacyMarksWiring(unittest.TestCase):
             self.assertIn(name, spec)
         self.assertIn("./vilna-privacy-test", spec)
 
-    def test_every_rule_has_both_languages(self) -> None:
+    def test_every_rule_has_every_language(self) -> None:
         text = (GS_DIR / "vilna-privacy.c").read_text(encoding="utf-8")
-        rules = re.findall(r'\{ "([a-z-]+)", VILNA_PRIVACY_\w+,\s*"([^"]+)",\s*"([^"]+)" \}', text)
+        rules = re.findall(r'"([a-z0-9-]+)", VILNA_PRIVACY_\w+,\s*\{(.*?)\}', text, re.S)
         self.assertGreaterEqual(len(rules), 15)
-        for rule_id, uk, en in rules:
-            self.assertNotEqual(uk, en, rule_id)
-            self.assertRegex(uk, r"[а-яіїєґ]", rule_id)
+        for rule_id, body in rules:
+            words = dict(re.findall(r'\[VILNA_PRIVACY_(\w+)\] = "([^"]+)"', body))
+            self.assertEqual(len(words), 15, rule_id)
+            self.assertRegex(words["UK"], r"[а-яіїєґ]", rule_id)
 
     def test_page_patch_puts_the_marks_above_the_texts(self) -> None:
         source = (GS_DIR / "vilna-store-sections.py").read_text(encoding="utf-8")
