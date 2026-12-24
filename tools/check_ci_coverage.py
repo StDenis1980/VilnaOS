@@ -76,7 +76,7 @@ NOT_A_CHECK: dict[str, str] = {
     "tools/scam_check_bench.py": (
         "measures the scam check on a corpus, off without its flag; its tests run in ci.yml"
     ),
-    "tools/test_time_report.py": (
+    "tools/time_report.py": (
         "a report on test durations and flaky tests, not a test; its tests run in ci.yml"
     ),
     "tools/escape_invisible_d243.py": (

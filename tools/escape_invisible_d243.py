@@ -726,7 +726,7 @@ def collect_files(
         for p in paths:
             pp = Path(p)
             if not pp.is_absolute():
-                pp = root / pp if not pp.exists() else pp
+                pp = root / pp
             if pp.is_file():
                 rels.append(os.path.relpath(pp.resolve(), root))
             elif pp.is_dir():
