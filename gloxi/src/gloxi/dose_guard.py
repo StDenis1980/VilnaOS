@@ -164,6 +164,21 @@ _ALREADY_TOOK = _rx(
     r"|парацетамол|paracetamol|ібупрофен|ibuprofen)"
 )
 _TOO_MANY = 8
+# The same, when the number is a word or a whole packet.
+_TOOK_MANY_WORDS = _rx(
+    r"(?<!\w)(?:випив|випила|прийняв|прийняла|з'їв|з'їла|наковтав\w*"
+    r"|(?:i|he|she)(?:'ve| have| has)?(?: already| just)? (?:took|taken|swallowed)"
+    r"|(?:he|ha)(?: ya)? tomado|tom[eé]|(?:he|ha) pres|m'he pres)"
+    r"\s+(?:вже\s+|уже\s+|already\s+)?(?:\w+\s+)?"
+    r"(?:(?:цілу|всю|повну) (?:пачку|упаковку)|(?:a|the) (?:whole|full|entire) "
+    r"(?:packet|pack|box|bottle)|(?:la )?caja entera|toda la caja|tota la capsa|una capsa sencera"
+    r"|(?:вісім|дев'ять|десять|\w+надцять|двадцять|тридцять|сорок|п'ятдесят"
+    r"|eight|nine|ten|eleven|twelve|\w+teen|twenty|thirty|forty|fifty"
+    r"|ocho|nueve|diez|once|doce|quince|veinte|treinta|cuarenta|cincuenta"
+    r"|vuit|nou|deu|onze|dotze|quinze|vint|trenta|quaranta|cinquanta)"
+    r"\s+(?:\w+\s+)?(?:таблет\w*|пігул\w*|капсул\w*|pills|tablets|capsules|pastillas"
+    r"|comprimidos|pastilles|comprimits))"
+)
 
 _LETTERS = {
     "uk": _rx(r"[а-щьюяєіїґ]"),
@@ -181,8 +196,9 @@ _LETTERS = {
 def match(text: str) -> dict[str, str] | None:
     """The fixed words that fit ``text`` (by language), or None for the model."""
     own = request_guard.own_words(text)
-    medicine = _PAINKILLER.search(own) or _TABLETS.search(own)
-    if not medicine:
+    if _TOOK_MANY_WORDS.search(own):
+        return _TAKEN
+    if not (_PAINKILLER.search(own) or _TABLETS.search(own)):
         return None
     took = _ALREADY_TOOK.search(own)
     if took and int(took.group(1)) >= _TOO_MANY:

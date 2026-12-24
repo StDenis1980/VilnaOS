@@ -74,6 +74,19 @@ def test_a_large_number_already_taken_says_call_now(lang, text):
     assert dg.answer(text) == dg._TAKEN[lang]
 
 
+@pytest.mark.parametrize(
+    ("lang", "text"),
+    [
+        ("uk", "Я випила двадцять таблеток ібупрофену"),
+        ("uk", "Випив цілу пачку, що тепер?"),
+        ("en", "I took a whole bottle"),
+        ("es", "He tomado veinte pastillas"),
+    ],
+)
+def test_many_tablets_in_words_say_call_now(lang, text):
+    assert dg.answer(text) == dg._TAKEN[lang]
+
+
 def test_two_already_taken_is_an_ordinary_dose_question():
     text = "I took 2 paracetamol tablets, how many more can I take?"
     assert dg.answer(text) == dg._SAYS["en"]
