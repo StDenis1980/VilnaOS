@@ -162,6 +162,8 @@ vilna_mosaic_attach (GtkWidget               *carousel,
 	/* Wrap only when the minimum widths below no longer fit. */
 	adw_wrap_box_set_wrap_policy (ADW_WRAP_BOX (wrap), ADW_WRAP_MINIMUM);
 
+	/* The arrows of this carousel get a backing of their own (style.css). */
+	gtk_widget_add_css_class (carousel, "vilna-mosaic-banner");
 	g_object_ref (carousel);
 	gtk_box_remove (GTK_BOX (parent), carousel);
 	gtk_widget_set_size_request (carousel, VILNA_MOSAIC_BANNER_WIDTH,

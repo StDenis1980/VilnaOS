@@ -905,6 +905,12 @@ def mosaic_css(sections: list[dict]) -> str:
     vilna-store-content) with its motif, on the light cover in the light
     style and the dark one in the dark style."""
     out = ["\n/* Vilna: the mosaic of the Explore page. */\n"
+           # White on a dark disc reads on whatever the banner shows.
+           ".vilna-mosaic-banner button.circular {\n\tcolor: white;\n"
+           "\tbackground-color: alpha(black, 0.45);\n"
+           "\tborder: 12px solid transparent;\n\tbackground-clip: padding-box;\n}\n"
+           ".vilna-mosaic-banner button.circular:hover {\n"
+           "\tbackground-color: alpha(black, 0.65);\n}\n"
            ".vilna-mosaic-app {\n\tpadding: 18px 24px;\n\tborder-radius: 18px;\n"
            "\tbackground-color: alpha(@accent_bg_color, 0.10);\n}\n"
            ".vilna-mosaic-app:hover {\n\tbackground-color: alpha(@accent_bg_color, 0.16);\n}\n"
