@@ -2,8 +2,8 @@
 """vilna-userdel-home: a removed person's files really go (userdel hook).
 
 The script reads its flags from the command line of its parent (userdel),
-so here a shell with those flags on its own command line starts it. btrfs,
-stat and pgrep are stand-ins on PATH.
+so here a shell with those flags on its own command line starts it. btrfs and
+stat are stand-ins on PATH, /proc is a scratch folder.
 """
 
 from __future__ import annotations
@@ -17,7 +17,6 @@ import pytest
 SCRIPT = Path(__file__).resolve().parents[1] / "systemd" / "vilna-userdel-home"
 
 STUBS = {
-    "pgrep": 'test -e "$STUB_DIR/logged-in"',
     "btrfs": 'test ! -e "$STUB_DIR/btrfs-fails" && for last; do :; done && rm -rf -- "$last"',
     "stat": '[ "$2" = %i ] && { echo 256; exit 0; }; exec /usr/bin/stat "$@"',
     "restorecon": "exit 0",
@@ -47,6 +46,10 @@ def machine(tmp_path: Path):
     sysconfig = tmp_path / "snapper"
     sysconfig.write_text(f'SNAPPER_CONFIGS="root mitos-{uid} mitos-{uid}0"\n')
 
+    subuid = tmp_path / "subuid"
+    subuid.write_text("olena:100000:65536\n")
+    (tmp_path / "proc").mkdir()
+
     def userdel(*flags: str) -> subprocess.CompletedProcess:
         return subprocess.run(
             ["sh", "-c", '"$0"; exit $?', str(SCRIPT), *flags, "--", "olena"],
@@ -60,6 +63,8 @@ def machine(tmp_path: Path):
                 "VILNA_HOME_ROOT": str(tmp_path / "home"),
                 "VILNA_SNAPPER_CONFIGS": str(configs),
                 "VILNA_SNAPPER_SYSCONFIG": str(sysconfig),
+                "VILNA_SUBUID": str(subuid),
+                "VILNA_PROC": str(tmp_path / "proc"),
             },
             capture_output=True,
             text=True,
@@ -87,9 +92,13 @@ def test_keeping_files_drops_only_the_snapper_config(machine) -> None:
     assert not config.exists()
 
 
-def test_logged_in_without_force_changes_nothing(machine) -> None:
+@pytest.mark.parametrize("running_as", ["own", 100999])
+def test_running_processes_without_force_change_nothing(machine, running_as) -> None:
     stubs, home, config, _, userdel = machine
-    (stubs / "logged-in").touch()
+    uid = config.name.removeprefix("mitos-") if running_as == "own" else running_as
+    status = stubs.parent / "proc" / "42" / "status"
+    status.parent.mkdir()
+    status.write_text(f"Uid:\t{uid}\t{uid}\t{uid}\t{uid}\n")
     assert userdel("-r").returncode == 0
     assert (home / "secret.txt").exists()
     assert config.exists()

@@ -21,6 +21,8 @@ passwd=${VILNA_PASSWD:-/etc/passwd}
 home_root=${VILNA_HOME_ROOT:-/home}
 snapper_configs=${VILNA_SNAPPER_CONFIGS:-/etc/snapper/configs}
 snapper_sysconfig=${VILNA_SNAPPER_SYSCONFIG:-/etc/sysconfig/snapper}
+subuid=${VILNA_SUBUID:-/etc/subuid}
+proc=${VILNA_PROC:-/proc}
 
 [ "${ACTION:-}" = userdel ] && [ -n "${SUBJECT:-}" ] || exit 0
 
@@ -54,8 +56,24 @@ gid=${rest%%:*}
 home=${rest#*:}
 [ "$uid" -ge 1000 ] 2>/dev/null || exit 0
 
-# Without -f userdel refuses a person who is still logged in.
-if [ "$force" = no ] && pgrep -u "$uid" >/dev/null 2>&1; then
+# Without -f userdel refuses a person whose processes still run, under
+# their uid or a subordinate one (rootless containers), so change nothing.
+busy() {
+    ranges=$(awk -F: -v n="$SUBJECT" -v u="$uid" '$1 == n || $1 == u { print $2 "+" $3 }' "$subuid" 2>/dev/null)
+    cat "$proc"/[0-9]*/status 2>/dev/null | awk -v uid="$uid" -v ranges="$ranges" '
+        BEGIN { n = split(ranges, r, "\n") }
+        /^Uid:/ {
+            for (f = 2; f <= 4; f++) {
+                if ($f == uid) found = 1
+                for (i = 1; i <= n; i++) {
+                    split(r[i], a, "+")
+                    if ($f + 0 >= a[1] + 0 && $f + 0 < a[1] + a[2]) found = 1
+                }
+            }
+        }
+        END { exit !found }'
+}
+if [ "$force" = no ] && busy; then
     exit 0
 fi
 
