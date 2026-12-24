@@ -469,13 +469,14 @@ def test_templates_do_not_claim_live_verification() -> None:
             assert phrase not in text, f"{path.name} claims live verification ({phrase})"
 
 
-def test_testers_site_needs_a_password_and_hides_the_tester() -> None:
-    site = _read(ROOT / "nginx" / "searxng-testers-site.conf")
-    assert "auth_basic_user_file" in site
-    assert "satisfy any" not in site and "auth_basic off" not in site
-    assert "limit_req zone=vilna_searxng" in site
-    assert site.count("access_log off;") >= 2
-    assert 'proxy_set_header Authorization     "";' in site
-    assert "X-Forwarded-For   $remote_addr" not in site
-    override = _read(ROOT / "compose.testers.yaml")
-    assert 'SEARXNG_LIMITER: "false"' in override and "ports:" not in override
+def test_testers_site_needs_a_password_and_keeps_queries_out_of_logs() -> None:
+    site = _read(ROOT / "vps" / "searxng-testers.caddy")
+    assert "search.vilnaos.com {" in site and "basicauth {" in site
+    assert not re.search(r"(?m)^\s*log\b", site)
+    assert "header_up -Authorization" in site
+    assert "header_up X-Forwarded-For 127.0.0.1" in site
+    unit = _read(ROOT / "vps" / "vilna-searxng-testers.service")
+    assert "-p 127.0.0.1:8095:8080" in unit and "--memory" in unit
+    assert "@sha256:" in unit
+    caddyfile = _read(ROOT.parents[1] / "reports" / "deploy" / "Caddyfile")
+    assert "delete q" in caddyfile

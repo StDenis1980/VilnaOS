@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Web search for testers: a name and password per tester, no access log. Installed by
+# install.sh after the first tester exists (the users file must not be empty).
+search.vilnaos.com {
+	header {
+		-Server
+		Strict-Transport-Security "max-age=31536000"
+		X-Robots-Tag "noindex"
+		Referrer-Policy "no-referrer"
+	}
+	basicauth {
+		import /etc/caddy/searxng-users
+	}
+	reverse_proxy 127.0.0.1:8095 {
+		# SearXNG learns neither the tester's address nor the password.
+		header_up -Authorization
+		header_up X-Forwarded-For 127.0.0.1
+		header_up X-Real-IP 127.0.0.1
+	}
+}
