@@ -44,6 +44,20 @@ class UpdateNoticeTest(unittest.TestCase):
             notice.notification("failure", "uk")[0], notice.notification("success", "uk")[0]
         )
 
+    def test_a_long_wait_is_said_once_a_week(self):
+        now = 100 * notice.DAY
+        old = now - notice.DEFERRED_AFTER
+        self.assertTrue(notice.deferred_due(old, 0, now))
+        self.assertFalse(notice.deferred_due(now - notice.DAY, 0, now))
+        self.assertFalse(notice.deferred_due(old, now - notice.DAY, now))
+        self.assertTrue(notice.deferred_due(old, now - notice.DEFERRED_REPEAT, now))
+
+    def test_the_long_wait_has_words_in_all_languages(self):
+        self.assertEqual(sorted(notice.DEFERRED), sorted(LANGUAGES))
+        for code, texts in notice.DEFERRED.items():
+            self.assertEqual(len(texts), 5, code)
+            self.assertTrue(all(text.strip() for text in texts), code)
+
 
 if __name__ == "__main__":
     unittest.main()

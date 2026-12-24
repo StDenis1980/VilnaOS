@@ -5,6 +5,11 @@
 # unit, when NetworkManager says the connection is metered. The timer tries
 # again the next day. An update the person starts by hand is not affected.
 
+# Since when the system update has been waiting, for the notice after two
+# weeks (vilna-update-notice). Only root can write it: the distrobox run
+# changes nothing.
+mark=${VILNA_METERED_MARK:-/var/lib/misc/vilna-update-deferred}
+
 # The timer catches up right after a boot, when the network is not up yet
 # and NetworkManager cannot tell. Offline or without an answer: run, as before.
 nm-online -q -t 60 >/dev/null 2>&1
@@ -13,8 +18,13 @@ nm-online -q -t 60 >/dev/null 2>&1
 case $(busctl --system get-property org.freedesktop.NetworkManager \
     /org/freedesktop/NetworkManager org.freedesktop.NetworkManager Metered 2>/dev/null) in
     "u 1" | "u 3")
+        [ -s "$mark" ] || date +%s 2>/dev/null >"$mark"
         echo "The connection is metered: the automatic update is skipped until the next run."
         exit 1
+        ;;
+    "u 2" | "u 4")
+        # Not offline or unknown: there the run may well not update anything.
+        rm -f "$mark" 2>/dev/null
         ;;
 esac
 exit 0
