@@ -34,10 +34,10 @@ from pathlib import Path
 
 import httpx
 import pytest
-from gloxi.config import ConfigError, check_addresses, load_settings
-from gloxi.engine import Engine, EngineError
 
 from gloxi import localkey
+from gloxi.config import ConfigError, check_addresses, load_settings
+from gloxi.engine import Engine, EngineError
 
 REAL_SERVER = os.environ.get("D271_LLAMA_SERVER")
 REAL_MODEL = os.environ.get("D271_LLAMA_MODEL", "/nonexistent.gguf")
@@ -193,8 +193,11 @@ def listening_sockets(pid: int) -> list[tuple[str, str]]:
             inodes.add(target[8:-1])
     found = []
     for kind in ("tcp", "tcp6", "unix"):
-        with open(f"/proc/{pid}/net/{kind}") as f:
-            lines = f.read().splitlines()[1:]
+        try:
+            with open(f"/proc/{pid}/net/{kind}") as f:
+                lines = f.read().splitlines()[1:]
+        except FileNotFoundError:  # a kernel without IPv6 has no tcp6 table
+            continue
         for line in lines:
             parts = line.split()
             inode = parts[6] if kind == "unix" else parts[9]
@@ -354,7 +357,6 @@ def test_a_symlink_to_a_live_socket_of_another_server_is_left_alone(
 # -- two launches -------------------------------------------------------------------------
 
 
-@LIVE_SOCKET_REMOVED
 def test_a_second_engine_does_not_take_over_a_live_socket(engines, binary, model, short_dir):
     path = short_dir / "m.sock"
     first = start(engines, binary, model, f"unix:{path}")
@@ -369,7 +371,6 @@ def test_a_second_engine_does_not_take_over_a_live_socket(engines, binary, model
     assert health(path) == 200
 
 
-@LIVE_SOCKET_REMOVED
 def test_a_live_socket_of_another_program_is_not_removed(engines, binary, model, short_dir):
     path = short_dir / "m.sock"
     listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
@@ -384,7 +385,6 @@ def test_a_live_socket_of_another_program_is_not_removed(engines, binary, model,
         listener.close()
 
 
-@LIVE_SOCKET_REMOVED
 def test_a_failed_second_engine_does_not_remove_the_first_socket_on_stop(
     engines, binary, model, short_dir
 ):
@@ -474,7 +474,6 @@ def test_settings_refuse_a_unix_address_that_cannot_work(url, tmp_path):
         check_addresses(load_settings(tmp_path / "none.toml", {"GLOXI_LOCAL_URL": url}))
 
 
-@UNIX_FALLS_BACK_TO_TCP
 @pytest.mark.parametrize("url", BAD_UNIX_URLS)
 def test_the_engine_never_falls_back_to_tcp_for_a_unix_address(binary, model, url):
     assert localkey.socket_path(url) is None

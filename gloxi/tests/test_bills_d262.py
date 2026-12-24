@@ -47,12 +47,10 @@ KNOWN_GAPS = {
     "es-25": "a relative due term (30 días desde la fecha de la factura) is not read",
     "es-30": "the cues «Importe a pagar» and «Fecha de pago» are not known",
     "es-31": "the due cue «Domiciliación bancaria el» is not known",
-    "es-37": "the minus sign of a refund (-12,00 €) is dropped",
     "pl-21": "a relative due term (w ciągu 14 dni) is not read",
     "pl-22": "a relative due term (do końca miesiąca) is not read",
     "pl-26": "the due cue «Termin zapłaty» is not known",
     "pl-27": "the total cue «Należność ogółem» is not known",
-    "pl-34": "the minus sign of a correction (-23,00 zł) is dropped",
 }
 
 _SPACES = str.maketrans({"\u00a0": " ", "\u202f": " "})

@@ -60,14 +60,15 @@ class Fixture:
         self.make_clean()
 
     def make_clean(self) -> None:
-        """Fix the two findings of origin/main so the fixture is clean."""
-        self.replace(
-            NGINX_SITE,
-            "    server_tokens off;\n\n    # Placeholder paths.",
-            "    server_tokens off;\n"
-            '    add_header Strict-Transport-Security "max-age=31536000" always;\n'
-            "\n    # Placeholder paths.",
-        )
+        """Fix the findings of the repository's folder so the fixture is clean."""
+        if "Strict-Transport-Security" not in self.read(NGINX_SITE):
+            self.replace(
+                NGINX_SITE,
+                "    server_tokens off;\n\n    # Placeholder paths.",
+                "    server_tokens off;\n"
+                '    add_header Strict-Transport-Security "max-age=31536000" always;\n'
+                "\n    # Placeholder paths.",
+            )
         text = self.read(INSTALL)
         lines = [
             line

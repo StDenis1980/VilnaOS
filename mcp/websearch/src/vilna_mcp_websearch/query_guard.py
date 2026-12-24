@@ -146,6 +146,27 @@ _BIDI = frozenset(
     }
 )
 
+# An address written so as not to be read by programs: "name [at] host.org".
+_HIDDEN_EMAIL_RE = re.compile(
+    r"(?<![\w.+-])[A-Za-z0-9._%+-]+?(?:[ \t]*(?:\[at\]|\(at\))[ \t]*|%40|[ \t]+@[ \t]+)"
+    r"[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}",
+    re.IGNORECASE,
+)
+_IBAN_DASHED_RE = re.compile(
+    r"(?<![A-Za-z0-9-])[A-Za-z]{2}\d{2}(?:-\d{4}){2,7}(?:-\d{1,3})?(?![A-Za-z0-9-])"
+)
+# A national number written with dots: 612.345.678.
+_DOTTED_PHONE_RE = re.compile(r"(?<![\w.])[6-9]\d{2}\.\d{3}\.\d{3}(?![\w]|\.\d)")
+# A US social security number.
+_SSN_RE = re.compile(r"(?<![\w-])\d{3}-\d{2}-\d{4}(?![\w-])")
+# A key shorter than the shapes the gateway knows.
+_SHORT_KEY_RE = re.compile(r"(?<![\w-])sk-(?=[A-Za-z0-9_-]*\d)[A-Za-z0-9_-]{12,}")
+_BIRTH_RE = re.compile(
+    r"(?:date of birth|born on|дата народження|дата рождения|fecha de nacimiento"
+    r"|data de naixement|data urodzenia)(?: is)?[ \t]*[:\-]?[ \t]*"
+    r"(?P<date>\d{1,4}[./-]\d{1,2}[./-]\d{1,4})",
+    re.IGNORECASE,
+)
 _EMAIL_RE = re.compile(
     r"(?<![\w.+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}"
 )
@@ -191,6 +212,13 @@ _STREET_ABBR = (
     r"blvd\.|ave\.|str\.|rd\.|ln\.|dr\.|sq\.|ct\.|st\.|avda\.|av\.|"
     r"ul\.|al\.|bd\.|nám\.|tř\."
 )
+# "my address: Kvitkova 5", with no street word.
+_LABELLED_ADDRESS_RE = re.compile(
+    r"(?:my address|home address|моя адреса|мій адрес|mi dirección|la meva adreça)"
+    r"(?: is)?[ \t]*[:\-]?[ \t]*"
+    r"(?P<address>(?:[^\W\d_][\w'’-]{0,40}[ \t]+){1,3}\d{1,4}\w?)\b",
+    re.IGNORECASE,
+)
 # A keyword is a full street word (boundaries on both sides) or an abbreviation
 # that ends with a dot (no boundary after the dot).
 _KEYWORD = rf"(?:(?:{_STREET_WORD})\b|\b(?:{_STREET_ABBR}))"
@@ -202,6 +230,8 @@ _COMPOUND_RE = re.compile(rf"\b{_COMPOUND}\b", re.IGNORECASE)
 _WORD = r"[^\W\d_][^\W\d_''’\-]{0,40}(?:[-'’][^\W\d_][^\W\d_]{0,40})*"
 _WORD_RE = re.compile(_WORD)
 _NUM = r"\d{1,4}[A-Za-zА-ЯІЇЄҐа-яіїєґ]?"
+# "вул. Квіткова, буд. 5", "Kvitkova street, number 5".
+_NUM_WORD = r"(?:(?:буд\.|будинок|дім|number|no\.|номер|número|núm\.|nº|№)[ \t]*)?"
 
 # Tokens that look like a given name or surname when written in title case.
 _TOKEN_RE = re.compile(rf"(?P<tok>{_WORD})|\S")
@@ -860,15 +890,26 @@ def _clean(text: str) -> str:
     """NFKC, drop bidi and control characters, fold newlines into spaces."""
     text = unicodedata.normalize("NFKC", text)
     out: list[str] = []
-    for ch in text:
+    for i, ch in enumerate(text):
         if ch in "\t\n\r":
             out.append(" ")
             continue
         code = ord(ch)
+        # "Name<invisible>Surname" stays two words, so that it is seen as a name.
+        if unicodedata.category(ch) == "Cf" and _joins_two_words(text, i):
+            out.append(" ")
+            continue
         if code in _BIDI or unicodedata.category(ch) in {"Cf", "Cc", "Cs"}:
             continue
         out.append(ch)
     return re.sub(r" {2,}", " ", "".join(out)).strip()
+
+
+def _joins_two_words(text: str, i: int) -> bool:
+    """A small letter before the character at ``i`` and a capitalised word after it."""
+    return 0 < i < len(text) - 2 and (
+        text[i - 1].islower() and text[i + 1].isupper() and text[i + 2].islower()
+    )
 
 
 class GatewayUnavailable(Exception):
@@ -887,6 +928,7 @@ def _find(text: str) -> list[Span]:
     for span in gateway:
         if span.mask and not _overlaps(span.start, span.end, [(s.start, s.end) for s in found]):
             found.append(span)
+    found.extend(_identifiers(text, [(s.start, s.end) for s in found]))
     taken = [(s.start, s.end) for s in found]
     found.extend(s for s in _addresses(text) if not _overlaps(s.start, s.end, taken))
     taken = [(s.start, s.end) for s in found]
@@ -908,6 +950,24 @@ def _ibans(text: str, taken: list[tuple[int, int]]) -> list[Span]:
     ]
 
 
+def _identifiers(text: str, taken: list[tuple[int, int]]) -> list[Span]:
+    """Shapes of identifiers that the rules above and the gateway pass over."""
+    out: list[Span] = []
+    for kind, pattern, group in (
+        ("email", _HIDDEN_EMAIL_RE, 0),
+        ("iban", _IBAN_DASHED_RE, 0),
+        ("phone", _DOTTED_PHONE_RE, 0),
+        ("national_id", _SSN_RE, 0),
+        ("secret", _SHORT_KEY_RE, 0),
+        ("birth_date", _BIRTH_RE, "date"),
+    ):
+        for m in pattern.finditer(text):
+            start, end = m.span(group)
+            if not _overlaps(start, end, taken + [(s.start, s.end) for s in out]):
+                out.append(Span(kind, start, end, text[start:end], mask=True))
+    return out
+
+
 def _overlaps(start: int, end: int, taken: list[tuple[int, int]]) -> bool:
     return any(start < other_end and other_start < end for other_start, other_end in taken)
 
@@ -923,6 +983,9 @@ def _addresses(text: str) -> list[Span]:
         span = _around_street(text, match.start(), match.end(), number_only=False)
         if span is not None:
             out.append(span)
+    for match in _LABELLED_ADDRESS_RE.finditer(text):
+        start, end = match.span("address")
+        out.append(Span("address", start, end, text[start:end], mask=False))
     return _merge(out)
 
 
@@ -935,8 +998,10 @@ def _around_street(text: str, kw_start: int, kw_end: int, *, number_only: bool) 
     after = text[kw_end:]
     before = text[:kw_start]
     # Keyword, then the street name, then a number: "вулиця Шевченка 5".
-    right_full = re.match(rf"(?:[ \t]+{_WORD}){{1,3}}[ \t,]+{_NUM}\b", after, re.IGNORECASE)
-    right_num = re.match(rf"[ \t,]+{_NUM}\b", after, re.IGNORECASE)
+    right_full = re.match(
+        rf"(?:[ \t]+{_WORD}){{1,3}}[ \t,]+{_NUM_WORD}{_NUM}\b", after, re.IGNORECASE
+    )
+    right_num = re.match(rf"[ \t,]+{_NUM_WORD}{_NUM}\b", after, re.IGNORECASE)
     # Number, then optional street name, then the keyword: "5 Shevchenko Street".
     left_full = re.search(rf"{_NUM}\b(?:[ \t]+{_WORD}){{0,3}}[ \t]+$", before, re.IGNORECASE)
     # Street name before the keyword, number after: "Ševčenkos gatvė 5".
@@ -958,6 +1023,14 @@ def _around_street(text: str, kw_start: int, kw_end: int, *, number_only: bool) 
     return Span("address", start, end, piece, mask=False)
 
 
+# A name the person says is theirs, however it is written.
+_SAID_NAME_RE = re.compile(
+    r"(?:my name is|мене звати|моє ім'я|me llamo|mi nombre es|em dic|nazywam się)[ \t]+"
+    r"(?P<name>[^\W\d_][\w'’-]{1,40}(?:[ \t]+[^\W\d_][\w'’-]{1,40})?)",
+    re.IGNORECASE,
+)
+
+
 def _names(text: str, taken: list[tuple[int, int]]) -> list[Span]:
     tokens: list[tuple[int, int, str, str]] = []
     for match in _TOKEN_RE.finditer(text):
@@ -965,7 +1038,11 @@ def _names(text: str, taken: list[tuple[int, int]]) -> list[Span]:
         if not raw:
             continue
         tokens.append((match.start(), match.end(), raw, raw.casefold()))
-    out: list[Span] = []
+    out: list[Span] = [
+        Span("name", *m.span("name"), m.group("name"), mask=False)
+        for m in _SAID_NAME_RE.finditer(text)
+        if not _overlaps(*m.span("name"), taken)
+    ]
     i = 0
     while i < len(tokens):
         start, end, raw, folded = tokens[i]

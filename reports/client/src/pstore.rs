@@ -49,6 +49,11 @@ fn plain_name(name: &str) -> bool {
             .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.'))
 }
 
+/// A regular file that is not reached through a symbolic link.
+fn plain_file(path: &Path) -> bool {
+    fs::symlink_metadata(path).is_ok_and(|m| m.is_file())
+}
+
 /// The saved kernel logs under `dir`, as (name for the list, path). The
 /// archive of `systemd-pstore` has more than one shape: `<id>/dmesg.txt`,
 /// `<id>/<number>/dmesg.txt` (EFI) and flat `dmesg-ramoops-0` (ramoops).
@@ -68,7 +73,7 @@ fn logs(dir: &Path) -> std::io::Result<Vec<(String, std::path::PathBuf)>> {
             out.push((name, entry.path()));
         } else if kind.is_dir() {
             let direct = entry.path().join("dmesg.txt");
-            if direct.is_file() {
+            if plain_file(&direct) {
                 out.push((format!("{name}/dmesg.txt"), direct));
             }
             let Ok(inner) = fs::read_dir(entry.path()) else {
@@ -81,7 +86,7 @@ fn logs(dir: &Path) -> std::io::Result<Vec<(String, std::path::PathBuf)>> {
                 let file = sub.path().join("dmesg.txt");
                 if plain_name(&sub_name)
                     && sub.file_type().is_ok_and(|t| t.is_dir())
-                    && file.is_file()
+                    && plain_file(&file)
                 {
                     out.push((format!("{name}/{sub_name}/dmesg.txt"), file));
                 }
@@ -116,7 +121,6 @@ pub fn scan(
     };
     found.sort();
     found.reverse();
-    found.truncate(MAX_LOGS);
     let mut seen = read_seen(seen_file);
     let mut sent = 0;
     for (name, path) in found {
@@ -127,22 +131,36 @@ pub fn scan(
         if seen.contains(&key) {
             continue;
         }
-        send(&text)?;
+        if let Err(e) = send(&text) {
+            // Keep what was already forwarded, so it is not sent again.
+            if sent > 0 {
+                remember(seen_file, &seen)?;
+            }
+            return Err(e);
+        }
         seen.insert(key);
         sent += 1;
+        if sent >= MAX_LOGS {
+            break;
+        }
     }
     if sent > 0 {
-        // The last runs only: the archive is bounded, so is this.
-        let keep: Vec<&String> = seen.iter().rev().take(MAX_LOGS * 5).collect();
-        let text = keep
-            .iter()
-            .map(|s| s.as_str())
-            .collect::<Vec<_>>()
-            .join("\n")
-            + "\n";
-        fs::write(seen_file, text).map_err(|e| format!("{}: {e}", seen_file.display()))?;
+        remember(seen_file, &seen)?;
     }
     Ok(sent)
+}
+
+/// Write the remembered keys, the last MAX_LOGS * 5 only.
+fn remember(seen_file: &Path, seen: &BTreeSet<String>) -> Result<(), String> {
+    // The last runs only: the archive is bounded, so is this.
+    let keep: Vec<&String> = seen.iter().rev().take(MAX_LOGS * 5).collect();
+    let text = keep
+        .iter()
+        .map(|s| s.as_str())
+        .collect::<Vec<_>>()
+        .join("\n")
+        + "\n";
+    fs::write(seen_file, text).map_err(|e| format!("{}: {e}", seen_file.display()))
 }
 
 #[cfg(test)]

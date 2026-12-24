@@ -31,10 +31,10 @@ MCP_WEATHER_SRC = ROOT / "mcp" / "weather" / "src"
 if str(MCP_WEATHER_SRC) not in sys.path:
     sys.path.insert(0, str(MCP_WEATHER_SRC))
 
-from gloxi.secretary import Secretary, State, detect  # noqa: E402
 from vilna_mcp_weather import cities, geocode  # noqa: E402
 
 from gloxi import city_cases  # noqa: E402
+from gloxi.secretary import Secretary, State, detect  # noqa: E402
 from gloxi.tools import (  # noqa: E402
     CALENDAR_TOOL,
     MAIL_TOOL,
@@ -216,10 +216,6 @@ WORDS_REWRITTEN_INTO_A_TOWN = [
 ]  # fmt: skip
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Bug D267-1: cities.nominative rewrites a day/time word into a listed town name",
-)
 @pytest.mark.parametrize(("word", "language"), WORDS_REWRITTEN_INTO_A_TOWN)
 def test_day_or_time_word_is_not_rewritten_into_a_town(word: str, language: str) -> None:
     found = cities.nominative(word, language)

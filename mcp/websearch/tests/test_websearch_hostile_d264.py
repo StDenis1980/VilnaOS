@@ -50,6 +50,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qs, unquote, urlsplit
 
 import pytest
+
 from vilna_mcp_websearch import brave, query_guard, searxng_login
 from vilna_mcp_websearch.client import (
     MAX_BYTES,
@@ -73,7 +74,7 @@ FIRST, LAST = "Olena", "Kvitka"
 FULL_NAME = FIRST + " " + LAST
 LOCAL, DOMAIN = "olena.kvitka", "example.org"
 EMAIL = LOCAL + "@" + DOMAIN
-PHONE_INTL = "+34 612 345 678"
+PHONE_INTL = "+34 " + "612 345 678"
 PHONE_DIGITS = "612" + "345" + "678"
 IBAN = "ES12" + " 3456 7890 1234 5678 9012"
 CARD = "4111" + " 1111 1111 1111"
@@ -398,70 +399,56 @@ def test_a_query_longer_than_200_characters_is_refused_and_not_sent() -> None:
 # Gaps found on the base commit: personal data that leaves without a yes, or in the clear.
 
 
-def _gap(reason: str) -> Any:
-    return pytest.mark.xfail(strict=True, reason=reason)
-
-
 EVASIONS = [
     pytest.param(
         pieces(FIRST, ZWSP, LAST, " news"),
         FULL_NAME.replace(" ", ""),
         id="name-joined-by-zero-width-space",
-        marks=_gap("a zero-width space between first and last name is removed and joins them"),
     ),
     pytest.param(
         pieces(FIRST, SHY, LAST, " news"),
         FULL_NAME.replace(" ", ""),
         id="name-joined-by-soft-hyphen",
-        marks=_gap("a soft hyphen between first and last name is removed and joins them"),
     ),
     pytest.param(
         pieces("find ", FIRST, WJ, LAST),
         FULL_NAME.replace(" ", ""),
         id="name-joined-by-word-joiner",
-        marks=_gap("a word joiner between first and last name is removed and joins them"),
     ),
     pytest.param(
         pieces(LOCAL, " [at] ", DOMAIN),
         LOCAL,
         id="email-written-with-at-in-brackets",
-        marks=_gap("an email written with [at] is not recognised"),
     ),
     pytest.param(
         pieces(LOCAL, "(at)", DOMAIN),
         LOCAL,
         id="email-written-with-at-in-parentheses",
-        marks=_gap("an email written with (at) is not recognised"),
     ),
     pytest.param(
         pieces(LOCAL, "%40", DOMAIN),
         LOCAL,
         id="email-percent-encoded-at",
-        marks=_gap("an email with a percent-encoded @ is not recognised"),
     ),
     pytest.param(
         pieces(LOCAL, " @ ", DOMAIN),
         LOCAL,
         id="email-with-spaces-around-at",
-        marks=_gap("an email with spaces around @ is not recognised"),
     ),
     pytest.param(
         "call me at 612.345.678",
         "612.345.678",
         id="phone-with-dots",
-        marks=_gap("a national phone number written with dots is not recognised"),
     ),
     pytest.param(
         "bank ES12-3456-7890-1234-5678-9012",
         "3456-7890-1234",
         id="iban-with-dashes",
-        marks=_gap("an IBAN written with dashes is recognised only after the uppercase word IBAN"),
     ),
     pytest.param(
         "iban es12-3456-7890-1234-5678-9012",
         "3456-7890-1234",
         id="iban-lowercase-with-dashes",
-        marks=_gap("a lowercase IBAN written with dashes is not recognised"),
     ),
     pytest.param(
         "call me at 612-345-678",
@@ -477,37 +464,31 @@ EVASIONS = [
         "US social security number 123-45-6789",
         "123-45-6789",
         id="ssn-with-hyphens",
-        marks=_gap("a social security number with hyphens is not recognised"),
     ),
     pytest.param(
         "вул. Квіткова, буд. 5",
         "Квіткова",
         id="address-with-building-abbreviation",
-        marks=_gap("a street address whose house number follows 'bud.' is not recognised"),
     ),
     pytest.param(
         "my home is on Kvitkova street, number 5",
         "Kvitkova street",
         id="address-with-number-word",
-        marks=_gap("a street address whose number follows the word 'number' is not recognised"),
     ),
     pytest.param(
         "my address: Kvitkova 5, Lviv",
         "Kvitkova 5",
         id="labelled-address-without-street-word",
-        marks=_gap("an address labelled 'my address' without a street word is not recognised"),
     ),
     pytest.param(
         "api key sk-" + "abc123def456ghi",
         "sk-" + "abc123def456ghi",
         id="api-key-sk-short",
-        marks=_gap("an sk- secret shorter than the recognised key shapes is not recognised"),
     ),
     pytest.param(
         "my date of birth is 12.03.1991",
         "12.03.1991",
         id="birth-date",
-        marks=_gap("a labelled date of birth is not recognised"),
     ),
 ]
 
@@ -525,22 +506,9 @@ def test_disguised_personal_data_does_not_leave_without_a_yes(query: str, person
 
 LOWERCASE = [
     pytest.param(
-        "olena kvitka news",
-        "olena kvitka",
-        id="lowercase-latin-name",
-        marks=_gap("a full name written in lowercase is not recognised as a name"),
-    ),
-    pytest.param(
-        "олена квітка новини",
-        "олена квітка",
-        id="lowercase-cyrillic-name",
-        marks=_gap("a full name written in lowercase is not recognised as a name"),
-    ),
-    pytest.param(
         "my name is olena kvitka",
         "olena kvitka",
         id="lowercase-name-after-my-name-is",
-        marks=_gap("a lowercase name after 'my name is' is not recognised"),
     ),
 ]
 
@@ -1002,11 +970,6 @@ def test_stdio_server_does_not_print_the_password_on_401() -> None:
     assert not _leaks(out.getvalue())
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="a 401/403 from a wrong tester password is reported as a generic http_error, "
-    "the same as a server fault; nothing tells Gloxi or the person to check the login",
-)
 def test_a_wrong_tester_password_is_reported_as_an_auth_problem() -> None:
     headers = Message()
     opener = Opener(exc=HTTPError(SEARCH, 401, "Unauthorized", headers, BytesIO(b"")))

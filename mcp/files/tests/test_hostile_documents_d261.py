@@ -470,13 +470,6 @@ def test_dtd_is_refused_whatever_the_xml_encoding(files: Files, encoding: str) -
     assert "DTD" in str(caught.value)
 
 
-# The encodings that hide the DTD from the byte search are a known defect: mark them.
-test_dtd_is_refused_whatever_the_xml_encoding = pytest.mark.xfail(
-    strict=True,
-    reason="a DTD in UTF-16 is not seen by the b'<!DOCTYPE' check and its entities expand",
-)(test_dtd_is_refused_whatever_the_xml_encoding)
-
-
 @pytest.mark.parametrize("levels", [6, 8])
 def test_billion_laughs_in_utf16_stays_bounded(files: Files, levels: int) -> None:
     start = time.monotonic()
@@ -833,12 +826,6 @@ def test_pdf_text_extraction_timeout_keeps_the_text_already_written(
     except FilesError as error:
         pytest.fail(f"the text already extracted was lost: {error}")
     assert "First page already read by the tool" in got["text"]
-
-
-test_pdf_text_extraction_timeout_keeps_the_text_already_written = pytest.mark.xfail(
-    strict=True,
-    reason="pdftotext timeout raises 'reading this PDF takes too long' and drops its output",
-)(test_pdf_text_extraction_timeout_keeps_the_text_already_written)
 
 
 def _tesseract_stand_in(slow_from: int) -> str:

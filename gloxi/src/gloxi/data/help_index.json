@@ -379,6 +379,12 @@
       "text": "En los ajustes del sistema abre «Apariencia» y elige el estilo oscuro. También puedes pedírselo a Gloxi, por ejemplo «Activa el tema oscuro», y cambia el estilo a petición tuya. El tema claro vuelve igual."
     },
     {
+      "heading": "¿Cómo explica Gloxi una factura?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "El panel vacío tiene un botón «Explícame esta factura»: pone en el campo de escritura la petición «Explícame esta factura con palabras sencillas: de qué es, cuánto hay que pagar y hasta cuándo. Este es su texto:», y tú pegas debajo el texto de la factura. También puedes pedir a Gloxi que lea el archivo de una factura (PDF, DOCX, ODT, una foto o un escaneo) de una carpeta permitida, o arrastrar el archivo a la ventana de Gloxi. Quién emitió la factura, de qué es, cuánto hay que pagar y hasta cuándo, el programa lo toma de las líneas que lo dicen y lo muestra tal como está en el documento, en un bloque aparte «El programa encontró en el documento» con el consejo de comprobarlo con el original. No se adivina nada: si no hay tales líneas, o dos líneas dan importes distintos, el valor dice «no encontrado». Si algunas páginas escaneadas no se leyeron, el bloque dice cuántas. Para el texto pegado bajo el botón, el bloque solo aparece cuando se encuentran tanto el importe como la fecha límite, y solo cuando responde el modelo de este ordenador. Si el texto pegado bajo el botón tiene frases sobre un recargo por demora, se citan tal como están escritas. Gloxi no paga la factura."
+    },
+    {
       "heading": "¿Cómo instalo un programa con Gloxi, de dónde lo saca, me pregunta?",
       "lang": "es",
       "path": "docs/help-vilna.es.md",
@@ -409,10 +415,40 @@
       "text": "Sí. Gloxi piensa en tu ordenador. El primer arranque descarga el modelo (unos 2,5 GB); después funciona sin internet: conversaciones, archivos en las carpetas permitidas, ajustes. Solo no responden las funciones que necesitan datos en vivo de la red, y Gloxi dice claramente que no hay datos."
     },
     {
+      "heading": "¿Puede Gloxi explicarme una carta oficial?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "Sí, cuando esta función está activada (por defecto está desactivada). Pega el texto de la carta y pide, por ejemplo, «explícame esta carta» o «¿qué es esta carta?». Si aún no hay carta, Gloxi te pide que la pegues, y entonces tu siguiente mensaje puede ser la propia carta. La carta la lee el programa. Nombra el organismo si lo encuentra entre los que conoce (organismos tributarios y de la seguridad social de España, Ucrania y Polonia), y el tipo de documento si reconoce su nombre en la carta. Después viene siempre la parte sobre si puede ser una estafa, con las señales de estafa y las direcciones que solo parecen oficiales, y el consejo de comprobar la carta en la sede electrónica oficial del organismo, escribiendo la dirección tú mismo. El programa cita los importes de la carta tal como están escritos y da el plazo tal como lo escribe la carta: no calcula la fecha final. Comprueba un IBAN por su suma de control y nunca lo corrige; si la suma de control no cuadra, te aconseja no pagar a esa cuenta. Si la suma de control cuadra, eso solo significa que no hay una errata en el número, no que la cuenta pertenezca a ese organismo. Una fecha que no existe, por ejemplo 31.02, se indica"
+    },
+    {
+      "heading": "¿Puede Gloxi explicarme una carta oficial?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "aparte. En español el modelo local puede añadir hasta tres frases «con palabras sencillas», que pueden estar equivocadas; no se le pregunta por una carta con señales de estafa o con una dirección que no es oficial. Después puedes preguntar cuánto pagar, hasta cuándo o qué hacer: Gloxi no repetirá la carta con otras palabras, sino que volverá a mostrar sus propias líneas sobre el dinero y el plazo. Esto explica lo que dice la carta; no es asesoramiento jurídico. El texto de la carta no se guarda en la conversación, y la respuesta no se pasa a un modelo en la nube. Explica texto pegado: un archivo o un escaneo de una carta no se lee de esta forma."
+    },
+    {
       "heading": "¿Puede Gloxi instalar solo un programa desde un archivo .deb?",
       "lang": "es",
       "path": "docs/help-vilna.es.md",
       "text": "No. Gloxi no instala archivos `.deb`: instalar desde un archivo le está prohibido. Lo haces tú en la ventana `vilna-deb`. Gloxi tampoco puede añadir fuentes de programas nuevas ni instalar archivos `.flatpak`."
+    },
+    {
+      "heading": "¿Puede Gloxi leer un PDF?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "Sí. Gloxi puede leer un PDF de una carpeta permitida (al principio `~/Documents`) o un archivo que arrastraste a su ventana: entonces solo puede leer ese archivo y solo hasta que termine la conversación, y en el campo de escritura aparece una petición que tú envías o cambias. Se pueden arrastrar hasta tres archivos a la vez. La lectura ocurre en este ordenador. Si el PDF tiene texto, el programa lo toma; las páginas que son solo una imagen (un escaneo) se reconocen, y entonces Gloxi recibe una nota de que el texto reconocido puede tener errores y de que conviene comprobar los importes, las fechas y los números de cuenta con el original. Los límites son: un archivo de hasta 25 MB, las primeras 20 páginas, de las cuales se reconocen hasta 5 páginas escaneadas; si el PDF es más largo, solo se leen las primeras 20 páginas. Gloxi ve el principio del texto, hasta 5500 caracteres. Un PDF con contraseña o un archivo dañado no se puede leer. La búsqueda por contenido de documentos no busca en los PDF."
+    },
+    {
+      "heading": "¿Puede Gloxi revisar si una carta o un mensaje es una estafa?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "Sí, cuando esta función está activada (por defecto está desactivada). Pega en la conversación el texto de una carta, un SMS o un mensaje de chat y pregunta, por ejemplo, «¿es esto una estafa?» o «revisa este mensaje sospechoso». La respuesta la da el propio programa con reglas fijas, no el modelo: busca las señales habituales de una estafa. Son la petición de un código, una contraseña o datos de la tarjeta; la petición de instalar un programa de acceso remoto; alguien que dice ser un familiar con un número nuevo; la petición de enviar dinero, pagar, comprar tarjetas regalo o criptomonedas; amenazas de bloqueo, multa o juicio; promesas de un premio, un reembolso o una herencia; la petición de no contárselo a nadie; las prisas. El programa solo lee las direcciones web del texto y no las abre: detecta una dirección que solo se parece a una conocida, números en lugar del nombre del sitio, una dirección disfrazada y un enlace corto que oculta adónde lleva. Gloxi nunca dice que un mensaje sea seguro: si no hay señales claras, lo dice y aun así te aconseja no abrir los enlaces, no dar códigos ni contraseñas, no enviar dinero y llamar tú a tu familia, a tu banco o a Correos a un número"
+    },
+    {
+      "heading": "¿Puede Gloxi revisar si una carta o un mensaje es una estafa?",
+      "lang": "es",
+      "path": "docs/help-vilna.es.md",
+      "text": "que ya conozcas, no al del mensaje. Si solo preguntaste y no pegaste el texto, Gloxi te pide que lo pegues. El texto no se guarda en la conversación: en su lugar queda una nota breve. La respuesta es en ucraniano, inglés, español o polaco, según el idioma de tu pregunta. Revisa texto pegado, no un archivo."
     },
     {
       "heading": "¿Puedo jugar en Vilna, se admiten Steam y Epic Games?",
@@ -451,10 +487,28 @@
       "text": "<!-- SPDX-License-Identifier: GPL-3.0-or-later -->"
     },
     {
+      "heading": "Can Gloxi explain an official letter?",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "Yes, when this ability is turned on (it is off by default). Paste the text of the letter and ask, for example, \"explain this letter\" or \"what is this letter?\". If there is no letter yet, Gloxi asks you to paste it, and then your next message can be the letter itself. The program reads the letter. It names the office if it finds it among those it knows (tax and social security offices of Spain, Ukraine and Poland), and the kind of document if it recognises its name in the letter. Then always comes the part \"Could this be a scam?\" with the signs of a scam and addresses that only look official, and advice to check the letter on the office's official site, typing the address yourself. The program quotes the amounts from the letter as they are written, and gives the deadline as the letter writes it: it does not work out the end date. It checks an IBAN by its checksum and never corrects it; if the checksum does not match, it advises you not to pay to that account. If the checksum matches, this only means there is no typo in the number, not that the account belongs to that office. A date that does not exist, for example 31.02, is named separately. In English the local model may add up to"
+    },
+    {
+      "heading": "Can Gloxi explain an official letter?",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "three sentences \"in plain words\", which can be wrong; it is not asked about a letter with signs of a scam or an address that is not official. Later you can ask how much to pay, by when, or what to do: Gloxi will not retell the letter but will show its own lines about money and the deadline again. This explains what the letter says; it is not legal advice. The text of the letter is not kept in the conversation, and the answer is not passed on to a cloud model. It explains pasted text: a file or a scan of a letter is not read this way."
+    },
+    {
       "heading": "Can Gloxi install a program from a .deb file by itself?",
       "lang": "en",
       "path": "docs/help-vilna.md",
       "text": "No. Gloxi does not install `.deb` files: installing from a file is forbidden for it. You do it yourself in the `vilna-deb` window. Gloxi also cannot add new software sources or install `.flatpak` files."
+    },
+    {
+      "heading": "Can Gloxi read a PDF?",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "Yes. Gloxi can read a PDF from an allowed folder (at first `~/Documents`) or a file you dropped on its window: then it can read only that file and only until the conversation ends, and a request appears in the input field, which you send or change. Up to three files can be dropped at once. The reading happens on this computer. If the PDF has text, the program takes it; pages that are only a picture (a scan) are recognised, and then Gloxi gets a note that recognised text can contain mistakes and that amounts, dates and account numbers should be checked against the original. The limits are: a file up to 25 MB, the first 20 pages, of which up to 5 scanned pages are recognised; if the PDF is longer, only the first 20 pages are read. Gloxi sees the beginning of the text, up to 5500 characters. A PDF with a password or a damaged file cannot be read. Search by document content does not search PDFs."
     },
     {
       "heading": "Can I play games on Vilna, are Steam and Epic Games supported?",
@@ -467,6 +521,18 @@
       "lang": "en",
       "path": "docs/help-vilna.md",
       "text": "No. By default Gloxi uses the model on your computer and your conversations do not leave it. You turn the cloud on yourself, with your own key to a service you choose, and personal data is masked on your device before sending. What the service does with the masked text is set by its own policy. Gloxi sends no usage statistics; feedback and crash reports leave the computer only with your consent."
+    },
+    {
+      "heading": "Does Gloxi tell whether a letter or a message is a scam?",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "Yes, when this ability is turned on (it is off by default). Paste the text of a letter, an SMS or a chat message into the conversation and ask, for example, \"is this a scam?\" or \"check this message for fraud\". The answer comes from the program by fixed rules, not from the model: it looks for the usual signs of a scam. These are a request for a code, a password or card details; a request to install a remote access program; someone claiming to be a relative with a new number; a request to send money, pay, buy gift cards or cryptocurrency; threats to block, fine or sue; promises of a prize, a payout or an inheritance; a request to tell nobody; haste. The program only reads the web addresses in the text and does not open them: it notices an address that only looks like a known one, numbers instead of a site name, a disguised address and a short link that hides where it leads. Gloxi never says that a message is safe: if there is no clear sign, it says so and still advises you not to open the links, to tell nobody your codes or passwords, to send no money, and to call your family, bank or post office yourself on a number you already know, not one from the message. If you only asked and"
+    },
+    {
+      "heading": "Does Gloxi tell whether a letter or a message is a scam?",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "pasted no text, Gloxi asks you to paste it. The text itself is not kept in the conversation: a short note stands in its place. The answer is in Ukrainian, English, Spanish or Polish, depending on the language of your question. It checks pasted text, not a file."
     },
     {
       "heading": "Does Gloxi work without the internet, offline?",
@@ -497,6 +563,12 @@
       "lang": "en",
       "path": "docs/help-vilna.md",
       "text": "Open \"Appearance\" in the system settings and choose the dark style (dark mode). You can also ask Gloxi, for example \"Turn on the dark theme\", and it changes the style at your request. The light theme comes back the same way."
+    },
+    {
+      "heading": "How does Gloxi explain a bill?",
+      "lang": "en",
+      "path": "docs/help-vilna.md",
+      "text": "The empty panel has a button \"Explain this bill\": it puts the request \"Explain this bill in simple words: what it is for, how much to pay and by when. Here is its text:\" into the input field, and you paste the text of the bill under it. You can also ask Gloxi to read a bill file (PDF, DOCX, ODT, a photo or a scan) from an allowed folder, or drop the file on the Gloxi window. Who sent the bill, what it is for, how much to pay and by when, the program takes from the lines that say so and shows as written in the document, in a separate block \"The program found in the document\" with advice to check the original. Nothing is guessed: if there are no such lines, or two lines give different amounts, the value says \"not found\". If some scanned pages were not read, the block says how many. For text pasted under the button, the block is shown only when both the amount and the due date are found, and only when the model on this computer answers. If the text pasted under the button has sentences about a late fee, they are quoted as written. Gloxi does not pay the bill."
     },
     {
       "heading": "Vilna: short answers to common questions",
@@ -559,6 +631,12 @@
       "text": "Так, коли цю можливість увімкнено в налаштуваннях Gloxi (типово вона вимкнена). Gloxi читає лише ті джерела з каталогу, які ви самі обрали, і показує заголовки з назвою джерела, часом і посиланням. Тексти статей він не повертає й нічого не вигадує: якщо мережі немає або джерело не відповіло, чесно скаже, що новин немає. Новини це живі дані, тому потрібен доступ до мережі, і Gloxi питає на це дозволу."
     },
     {
+      "heading": "Чи вміє Gloxi читати PDF?",
+      "lang": "uk",
+      "path": "docs/help-vilna.uk.md",
+      "text": "Так. Gloxi може прочитати PDF із дозволеної папки (спочатку це `~/Documents`) або файл, який ви перетягнули на його вікно: тоді він може прочитати лише цей файл і лише до кінця розмови, а в полі вводу з'являється запит, який ви надсилаєте або змінюєте. За один раз можна перетягнути до трьох файлів. Читання відбувається на цьому комп'ютері. Якщо в PDF є текст, його бере програма; сторінки, які є лише картинкою (скан), розпізнаються, і тоді Gloxi отримує примітку, що розпізнаний текст може містити помилки, а суми, дати й номери рахунків треба звірити з оригіналом. Межі такі: файл до 25 МБ, перші 20 сторінок, з них розпізнається до 5 сторінок-сканів; якщо PDF довший, читаються лише перші 20 сторінок. Gloxi бачить початок тексту, до 5500 символів. PDF із паролем або пошкоджений файл прочитати не вдасться. Пошук за змістом документів PDF не шукає."
+    },
+    {
       "heading": "Чи відправляє Gloxi мої слова в хмару сам, чи покидають мої розмови комп'ютер?",
       "lang": "uk",
       "path": "docs/help-vilna.uk.md",
@@ -569,6 +647,30 @@
       "lang": "uk",
       "path": "docs/help-vilna.uk.md",
       "text": "Погоду і прогноз на 1–7 днів Gloxi бере з Open-Meteo, коли ввімкнено інструмент погоди й ви дозволили мережу. У запит ідуть лише координати, округлені до 0,1°, без назви місця. Якщо інструмента немає або мережа вимкнена, Gloxi чесно скаже «даних немає», а не вигадуватиме температуру чи прогноз."
+    },
+    {
+      "heading": "Чи може Gloxi перевірити лист або повідомлення на шахрайство?",
+      "lang": "uk",
+      "path": "docs/help-vilna.uk.md",
+      "text": "Так, коли цю можливість увімкнено (типово вона вимкнена). Вставте в розмову текст листа, SMS чи повідомлення й спитайте, наприклад, «це шахрайство?» або «перевір це повідомлення на шахрайство». Відповідь дає сама програма за сталими правилами, а не модель: вона шукає звичні ознаки шахрайства. Це прохання назвати код, пароль чи дані картки; прохання поставити програму для віддаленого доступу; хтось видає себе за рідного з новим номером; прохання переказати гроші, заплатити, купити подарункові картки чи криптовалюту; погрози заблокувати, оштрафувати чи подати до суду; обіцянки виграшу, виплати чи спадщини; прохання нікому не розповідати; поспіх. Адреси сайтів у тексті програма лише читає й не відкриває: вона помічає адресу, яка тільки схожа на відому, числа замість назви сайту, замасковану адресу й коротке посилання, яке ховає, куди веде. Gloxi ніколи не каже, що повідомлення безпечне: якщо явних ознак немає, він так і каже й однаково радить не відкривати посилань, нікому не називати кодів і паролів, не переказувати грошей і зателефонувати рідним, у банк чи на пошту за номером, який ви вже знаєте, а не за номером із повідомлення. Якщо ви лише спитали, а тексту не вставили, Gloxi"
+    },
+    {
+      "heading": "Чи може Gloxi перевірити лист або повідомлення на шахрайство?",
+      "lang": "uk",
+      "path": "docs/help-vilna.uk.md",
+      "text": "попросить вставити його. Сам текст у розмові не зберігається: замість нього лишається коротка позначка. Відповідь буває українською, англійською, іспанською чи польською, залежно від мови вашого питання. Перевіряється вставлений текст, а не файл."
+    },
+    {
+      "heading": "Чи може Gloxi пояснити офіційний лист?",
+      "lang": "uk",
+      "path": "docs/help-vilna.uk.md",
+      "text": "Так, коли цю можливість увімкнено (типово вона вимкнена). Вставте текст листа й попросіть, наприклад, «поясни цей лист» або «що це за лист?». Якщо листа ще немає, Gloxi попросить вставити його, і тоді наступне повідомлення може бути самим листом. Лист читає програма. Вона називає установу, якщо знаходить її серед відомих їй (податкові й соціальні служби Іспанії, України й Польщі), і тип документа, якщо впізнає його назву в листі. Далі завжди йде частина «Чи це може бути шахрайство» з ознаками шахрайства й адресами, які лише схожі на офіційні, і порада перевірити лист на офіційному сайті установи, набравши адресу вручну. Суми з листа програма цитує так, як вони написані, а строк наводить так, як його написано в листі: кінцеву дату вона не рахує. IBAN вона перевіряє за контрольною сумою й ніколи не виправляє; якщо сума не сходиться, радить не платити на цей рахунок. Якщо контрольна сума сходиться, це лише означає, що в номері немає описки, а не що рахунок належить цій установі. Дату, якої не буває, наприклад 31.02, програма називає окремо. Українською пояснення пише лише програма, без моделі. Потім можна спитати, скільки платити, до якого строку чи що робити: Gloxi не переказуватиме"
+    },
+    {
+      "heading": "Чи може Gloxi пояснити офіційний лист?",
+      "lang": "uk",
+      "path": "docs/help-vilna.uk.md",
+      "text": "лист, а знову покаже його власні рядки про гроші й строк. Це пояснення змісту, а не юридична консультація. Текст листа в розмові не зберігається, і відповідь не передається хмарній моделі. Пояснюється вставлений текст: файл чи скан листа цим способом не читається."
     },
     {
       "heading": "Чи може Gloxi сам установити програму з файлу .deb?",
@@ -611,6 +713,12 @@
       "lang": "uk",
       "path": "docs/help-vilna.uk.md",
       "text": "Між Gloxi і комп'ютером стоїть шар безпеки Sandro. Звичайні дії (прочитати файл) він пропускає. Ризикована дія, наприклад змінити систему, поставити програму чи відкотити оновлення, чекає, поки ви скажете «так». Ви бачите, що саме станеться, і можете повернути, як було."
+    },
+    {
+      "heading": "Як Gloxi пояснює рахунок?",
+      "lang": "uk",
+      "path": "docs/help-vilna.uk.md",
+      "text": "На порожній панелі є кнопка «Поясни цей рахунок»: вона вставляє в поле вводу прохання «Поясни цей рахунок простими словами: за що він, скільки й до якої дати платити. Ось його текст:», а ви вставляєте під ним текст рахунку. Можна також попросити Gloxi прочитати файл рахунку (PDF, DOCX, ODT, фото чи скан) із дозволеної папки або перетягнути файл на вікно Gloxi. Від кого рахунок, за що він, скільки й до якої дати платити, програма бере з рядків, де це написано, і показує так, як у документі, окремим блоком «Програма знайшла в документі» з порадою звірити з оригіналом. Нічого не вгадується: якщо таких рядків немає або два рядки називають різні суми, замість значення стоїть «не визначено». Якщо частину сторінок скану не прочитано, блок каже, скільки їх. Для тексту, вставленого під кнопкою, блок показується, лише коли знайдено і суму, і строк, і лише коли відповідає модель на цьому комп'ютері. Українською на прохання пояснити рахунок із файлу Gloxi показує лише рядки програми. Якщо в тексті, вставленому під кнопкою, є речення про пеню чи штраф за прострочення, його наводять так, як написано. Gloxi рахунок не оплачує."
     },
     {
       "heading": "Як змінити тему на темну?",

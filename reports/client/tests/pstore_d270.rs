@@ -13,9 +13,7 @@
 //! personal or secret data in the stack, registers, command line and names.
 //!
 //! No network, no root, no systemd. Every name, path, address and identifier
-//! is invented and assembled from pieces at run time. Tests of known bugs are
-//! marked `#[ignore = "D270 known bug: ..."]`, so `cargo test` stays green;
-//! `cargo test -- --ignored` shows them.
+//! is invented and assembled from pieces at run time.
 
 use std::ffi::OsStr;
 use std::fs;
@@ -532,7 +530,6 @@ fn thousands_of_saved_logs_send_at_most_max_logs_newest_first() {
 }
 
 #[test]
-#[ignore = "D270 known bug: only the MAX_LOGS newest names are ever looked at, so older saved logs are never forwarded"]
 fn saved_logs_older_than_the_newest_max_logs_are_forwarded_on_later_boots() {
     let (root, dir) = archive("older");
     let total = MAX_LOGS + 5;
@@ -646,7 +643,6 @@ fn linked_boot_folders_are_not_followed() {
 }
 
 #[test]
-#[ignore = "D270 known bug: <id>/dmesg.txt that is a symbolic link is followed, even outside the archive"]
 fn a_symlinked_dmesg_file_in_a_boot_folder_is_not_followed() {
     let (root, dir) = archive("file-link");
     let outside = root.path().join("outside.txt");
@@ -704,7 +700,6 @@ fn a_seen_list_that_cannot_be_written_is_an_error_after_forwarding() {
 }
 
 #[test]
-#[ignore = "D270 known bug: when send refuses a log, the logs already forwarded in the same run are not remembered"]
 fn logs_forwarded_before_a_refusal_are_remembered() {
     let (root, dir) = archive("refusal");
     for n in ["1", "2", "3"] {
@@ -999,7 +994,6 @@ fn a_saved_file_name_with_personal_data_is_not_part_of_the_report() {
 }
 
 #[test]
-#[ignore = "D270 known bug: an IPv4 address glued to a letter in a frame name is kept in the report"]
 fn an_ipv4_address_glued_to_a_letter_in_a_frame_name_is_scrubbed() {
     let s = Secrets::new();
     let text = format!(

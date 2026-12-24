@@ -140,16 +140,23 @@ def _run(command: list[str], tmp: str, deadline: float, stdin: bytes = b"") -> s
     if "TESSDATA_PREFIX" in os.environ:
         env["TESSDATA_PREFIX"] = os.environ["TESSDATA_PREFIX"]
     with out.open("wb") as handle:
-        done = subprocess.run(
-            [sys.executable, "-m", "vilna_mcp_files.confine", tmp, *command],
-            input=stdin,
-            stdout=handle,
-            stderr=subprocess.DEVNULL,
-            env=env,
-            cwd=tmp,
-            timeout=left,
-            check=False,
-        )
+        try:
+            done = subprocess.run(
+                [sys.executable, "-m", "vilna_mcp_files.confine", tmp, *command],
+                input=stdin,
+                stdout=handle,
+                stderr=subprocess.DEVNULL,
+                env=env,
+                cwd=tmp,
+                timeout=left,
+                check=False,
+            )
+        except subprocess.TimeoutExpired as expired:
+            # Keep what the tool had already written, for the caller to decide.
+            handle.flush()
+            with out.open("rb") as written:
+                expired.output = written.read(1024 * 1024)
+            raise
     if done.returncode != 0:
         raise ExtractError("the document is damaged or cannot be opened (a password?)")
     with out.open("rb") as handle:
@@ -168,8 +175,15 @@ def _pdf(data: bytes, tmp: str, deadline: float, notes: list[str]) -> tuple[str,
         out = _run(
             [pdftotext, "-layout", "-enc", "UTF-8", "-l", last, "-", "-"], tmp, deadline, data
         )
-    except subprocess.TimeoutExpired:
-        raise ExtractError("reading this PDF takes too long") from None
+    except subprocess.TimeoutExpired as expired:
+        partial = (expired.output or b"").decode("utf-8", errors="replace")
+        pages = partial.split("\f")
+        # The last piece is the page that was being written: it may be incomplete.
+        pages = [page for page in pages[:-1][:MAX_PDF_PAGES] if page.strip()]
+        if not any(_letters(page) >= MIN_PAGE_TEXT for page in pages):
+            raise ExtractError("reading this PDF takes too long") from None
+        notes.append("Reading this PDF took too long: only the pages read so far are shown.")
+        return "\n\n".join(pages), 0
     pages = out.split("\f")
     if pages and not pages[-1].strip():
         pages.pop()
@@ -374,6 +388,14 @@ _T = "{urn:oasis:names:tc:opendocument:xmlns:text:1.0}"
 _TABLE = "{urn:oasis:names:tc:opendocument:xmlns:table:1.0}"
 
 
+def _has_dtd(raw: bytes) -> bool:
+    """A DTD or entity declaration, also when the XML is UTF-16 (ASCII with NUL bytes)."""
+    for data in (raw, raw.replace(b"\x00", b"")):
+        if b"<!DOCTYPE" in data or b"<!ENTITY" in data:
+            return True
+    return False
+
+
 def _office(data: bytes, what: str) -> str:
     suffix = f".{what}"
     main = "word/document.xml" if what == "docx" else "content.xml"
@@ -387,7 +409,7 @@ def _office(data: bytes, what: str) -> str:
             raw = content_search._read_zip_member(zf, info)
     except (zipfile.BadZipFile, KeyError, content_search._Skip):
         raise ExtractError(f"the {suffix} document is damaged") from None
-    if b"<!DOCTYPE" in raw or b"<!ENTITY" in raw:
+    if _has_dtd(raw):
         raise ExtractError("the document has a DTD, which is refused")
     try:
         lines = _lines(ET.fromstring(raw))

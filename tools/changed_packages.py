@@ -149,6 +149,7 @@ IGNORED_FILES = frozenset(
         "docs/sandro-threat-model.uk.md",
         "docs/sbom.md",
         "docs/tracker.md",
+        "docs/unit-sandbox.md",
         "image/README.md",
         "image/packages.yaml",
         "image/tinta-bundles.toml",

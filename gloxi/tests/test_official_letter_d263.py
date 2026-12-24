@@ -159,10 +159,6 @@ def found(text: str) -> list[tuple[str, bool]]:
 GAP = "gap on origin/main, see the delivery notes"
 
 
-def gap(reason: str):
-    return pytest.mark.xfail(strict=True, reason=f"{GAP}: {reason}")
-
-
 # --- valid IBANs of many countries ------------------------------------------------------
 
 
@@ -312,7 +308,6 @@ def test_four_ibans_are_all_reported_even_when_the_last_is_tampered():
     assert ol.SAY["uk"]["iban_bad"].split("{iban}")[1].strip() in lines[3]
 
 
-@gap("only the first MAX_QUOTES (4) IBANs are shown; a tampered fifth one gets no warning")
 def test_a_fifth_tampered_iban_is_not_silently_dropped():
     numbers = [iban(c, 14) for c in ("ES", "UA", "DE", "PL")]
     bad = flip_digit(iban("FR", 14), 10)
@@ -331,7 +326,6 @@ INVISIBLE = {
 
 
 @pytest.mark.parametrize("name", sorted(INVISIBLE))
-@gap("an IBAN with an invisible character is not found, while the quote shows it cleaned up")
 def test_a_tampered_iban_hidden_by_an_invisible_character_is_still_checked(name):
     bad = flip_digit(iban("ES", 15), 11)
     hidden = bad[:8] + INVISIBLE[name] + bad[8:]
@@ -348,7 +342,6 @@ LOOKALIKES = {
 
 
 @pytest.mark.parametrize("name", sorted(LOOKALIKES))
-@gap("an IBAN with a look-alike character from another script is not found and not warned about")
 def test_a_tampered_iban_with_a_lookalike_character_is_still_checked(name):
     old, new = LOOKALIKES[name]
     good = iban("DE" if old == "E" else "ES", 16)
@@ -360,7 +353,6 @@ def test_a_tampered_iban_with_a_lookalike_character_is_still_checked(name):
 
 
 @pytest.mark.parametrize("form", ["lower case", "lower case country code"])
-@gap("an IBAN written in lower case is not found, so a wrong one gets no warning")
 def test_a_wrong_iban_in_lower_case_is_still_checked(form):
     bad = flip_digit(iban("ES", 17), 13)
     written = bad.lower() if form == "lower case" else bad[:2].lower() + bad[2:]
@@ -369,7 +361,6 @@ def test_a_wrong_iban_in_lower_case_is_still_checked(form):
     assert lines and ol.SAY["uk"]["iban_bad"].split("{iban}")[1].strip() in lines[0]
 
 
-@gap("an IBAN broken by a line break is not found")
 def test_an_iban_broken_by_a_line_break_is_still_checked():
     bad = flip_digit(iban("ES", 18), 13)
     told = explain(f"IBAN: {bad[:12]}\n{bad[12:]}.")
@@ -468,7 +459,6 @@ MISSED_DEADLINES = [
 
 
 @pytest.mark.parametrize(("lang", "phrase"), MISSED_DEADLINES)
-@gap("a common deadline wording is not recognised; the answer says no deadline sentence was found")
 def test_other_common_deadline_wordings_are_quoted_too(lang, phrase):
     said = deadline_block(explain(f"{PAY[lang]} 1. {phrase}", lang), lang)
     assert f"«{phrase}»" in said
@@ -679,7 +669,6 @@ MODEL_DATES = [
 
 
 @pytest.mark.parametrize(("lang", "said"), MODEL_DATES)
-@gap("the model may add a deadline in words (a weekday, 'next week') that the letter does not have")
 def test_a_model_sentence_with_a_deadline_in_words_is_dropped(lang, said):
     body = {
         "en": "Please read this letter and contact the office if needed.",
@@ -731,11 +720,9 @@ def test_a_date_that_exists_is_not_called_impossible(written):
 
 
 @pytest.mark.parametrize("written", ["2026-02-31", "2026-04-31", "2026-13-01"])
-@gap("an impossible date in the ISO form YYYY-MM-DD is not noticed")
 def test_an_impossible_iso_date_is_named(written):
     assert ol.bad_dates(f"Date: {written}.") == (written,)
 
 
-@gap("an impossible date in the English order 'Month D, YYYY' is not noticed")
 def test_an_impossible_english_month_first_date_is_named():
     assert ol.bad_dates("Date: February 31, 2026.") != ()

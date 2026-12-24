@@ -96,7 +96,6 @@ def _sent(task: Task = UK_TASK) -> list[dict]:
 # --- the crash itself -------------------------------------------------------------
 
 
-@pytest.mark.xfail(strict=True, reason=CRASH)
 @pytest.mark.parametrize("source", SOURCES)
 @pytest.mark.parametrize("kind", ["few", "full"])
 def test_run_task_with_bench_memory_does_not_raise(monkeypatch, kind, source):
@@ -106,7 +105,6 @@ def test_run_task_with_bench_memory_does_not_raise(monkeypatch, kind, source):
     assert messages[-1]["role"] == "user"
 
 
-@pytest.mark.xfail(strict=True, reason=CRASH)
 @pytest.mark.parametrize("kind", ["maybe", "off", "0", "none"])
 def test_run_task_with_an_unknown_or_off_value_does_not_raise(monkeypatch, kind):
     # Even a value that builds no memory puts "memory": None into chat_options().
@@ -115,7 +113,6 @@ def test_run_task_with_an_unknown_or_off_value_does_not_raise(monkeypatch, kind)
     _sent()
 
 
-@pytest.mark.xfail(strict=True, reason=CRASH)
 @pytest.mark.parametrize("source", SOURCES)
 @pytest.mark.parametrize("kind", [" FEW ", "Full", "\tfull\n"])
 def test_run_task_accepts_the_value_as_chat_options_reads_it(monkeypatch, kind, source):
@@ -124,7 +121,6 @@ def test_run_task_accepts_the_value_as_chat_options_reads_it(monkeypatch, kind, 
     _sent()
 
 
-@pytest.mark.xfail(strict=True, reason=CRASH)
 @pytest.mark.parametrize("source", SOURCES)
 @pytest.mark.parametrize(
     ("help_mode", "hint"),
@@ -138,7 +134,6 @@ def test_run_task_with_memory_works_for_every_chat_setting(monkeypatch, help_mod
     _sent(EN_TASK)
 
 
-@pytest.mark.xfail(strict=True, reason=CRASH)
 def test_the_error_is_not_hidden_as_a_model_error(monkeypatch):
     # The TypeError escapes run_task instead of becoming Result.error, so the
     # whole run stops at the first task.
@@ -150,7 +145,6 @@ def test_the_error_is_not_hidden_as_a_model_error(monkeypatch):
 # --- what the fix must keep -------------------------------------------------------
 
 
-@pytest.mark.xfail(strict=True, reason=CRASH)
 @pytest.mark.parametrize("source", SOURCES)
 @pytest.mark.parametrize("kind", ["few", "full", "maybe", "off"])
 @pytest.mark.parametrize(
@@ -171,7 +165,6 @@ def test_memory_does_not_change_what_a_plain_task_sends(monkeypatch, kind, help_
         assert with_memory == without
 
 
-@pytest.mark.xfail(strict=True, reason=CRASH)
 def test_a_task_system_prompt_is_kept_with_memory(monkeypatch):
     _set_memory(monkeypatch, "few", "fake")
     task = Task("j", "структура", "анекдот", system="JSON only", checks={"json_keys": ["tool"]})

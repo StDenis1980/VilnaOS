@@ -42,11 +42,6 @@ from typing import Any
 import httpx
 import pytest
 from fake_server import FakeLlamaServer, ScriptedLlamaServer
-from gloxi.chat import Conversation
-from gloxi.config import ModelEndpoint, RouterPolicy
-from gloxi.gui.controller import ChatController
-from gloxi.llm import ChatClient
-from gloxi.router import Router
 from helpers import CLOUD, LOCAL, TODAY, make_router
 from test_gui_controller import RecordingView, sync
 from test_tools import Connector, FakeSandro
@@ -54,6 +49,11 @@ from test_weather_tools import weather_program
 from test_websearch_tools import websearch_program
 
 from gloxi import i18n, origin
+from gloxi.chat import Conversation
+from gloxi.config import ModelEndpoint, RouterPolicy
+from gloxi.gui.controller import ChatController
+from gloxi.llm import ChatClient
+from gloxi.router import Router
 from gloxi.tools import FileTools
 
 LANGS = ("en", "uk", "es", "ca", "ca@valencia", "pl", "de", "fr", "it", "ro", "cs", "lt")

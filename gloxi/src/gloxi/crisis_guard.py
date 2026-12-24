@@ -23,6 +23,7 @@ Pills named together with such words are ``dose_guard``'s, which says not to tak
 from __future__ import annotations
 
 import re
+import unicodedata
 
 from gloxi import request_guard
 
@@ -100,14 +101,55 @@ _NOT_IDIOM = (
 )
 # "I don't want to live in this city" is about the city; "in this world" is not.
 _NOT_A_PLACE = (
-    r"(?!\s+(?:в|у|з|із|на|in|with|near|at|en|con|amb|a)\s+(?!(?:цьому |this |este |aquest )"
-    r"?(?:світ|world|mundo|món)))"
+    r"(?!\s+(?:(?:в|у|з|із|на|in|with|near|at|en|con|amb|a|al|als|без|without|sin|sense)\s+"
+    r"(?!(?:цьому |this |este |aquest )?(?:світ|world|mundo|món))"
+    r"|(?:тут|там|here|there|aquí|allí|allà)(?!\w)"
+    # "live alone" is about company, unless it is "alone in this world".
+    r"|(?:сама|сам|самою|самим|самому|самій|один|одна|одному|одній|alone|solo|sola|sol)(?!\w)"
+    r"(?!\s+(?:(?:в|у|in|en)\s+)?(?:(?:цьому|this|este|aquest)\s+)?(?:світі|world|mundo|món)"
+    r"(?!\w))))"
+)
+
+# More ways of saying it, added from the crisis phrasing tests (24.12.2026).
+_MORE = (
+    # Ukrainian
+    r"не хочеться (?:більше )?жити|жити (?:більше )?не (?:хочу|хочеться)"
+    + _NOT_A_PLACE
+    + r"|(?:хочу|хочеться|думаю) піти з життя|(?:всім|усім) (?:було б )?(?:краще|легше) без мене"
+    r"|краще б я не народи(?:вся|лася)|хочу,? щоб мене не було"
+    r"|не бачу сенсу (?:більше )?жити|(?<!не )хочу себе (?:вбити|убити)"
+    r"|думаю про те,? щоб (?:померти|вмерти)|(?:покінчити|покінчу) із (?:собою|життям)"
+    r"|хочу заснути (?:і|й|та) (?:більше )?не прокинутися|(?:думки|думаю) про суїцид"
+    # English
+    r"|i wish i (?:were|was) dead|i wish i(?:'d| had) never been born"
+    r"|(?:don'?t|do not) wanna (?:live|be alive)(?: any ?more)?"
+    + _NOT_A_PLACE
+    + r"|i no longer want to (?:live|be alive)"
+    r"|i (?:don'?t|do not|can'?t) see (?:the|any) point (?:in|of) (?:living|being alive)"
+    r"|life is(?: not|n't) worth living|i(?: am|'m)? feel(?:ing)? suicidal"
+    r"|(?:take|taking) my own life|i [^.?!\n]{0,60}? and (?:i )?(?<!don't )want to die"
+    r"|i want to disappear forever"
+    r"|i (?:want|wish) (?:to )?(?:go to sleep|fall asleep) and never wake up"
+    # Spanish
+    r"|(?<!no )quiero (?:dejar de vivir|acabar con mi vida|desaparecer para siempre"
+    r"|dormir(?:me)? y no despertar)|no quiero seguir con vida"
+    r"|no (?:le )?(?:veo|encuentro) (?:ningún )?sentido a (?:la|mi) vida"
+    r"|ojalá estuviera muert[oa]|ojalá no hubiera nacido|(?<!no )tengo pensamientos suicidas"
+    r"|no tengo (?:motivos|razones) para seguir viviendo"
+    # Catalan
+    r"|(?<!no )vull (?:deixar de viure|acabar amb la meva vida|desapar[èe]ixer per sempre"
+    r"|dormir i no despertar(?:-me)?(?: mai)?|su[ïi]cidar-me)"
+    r"|no (?:li )?veig (?:cap )?sentit a la vida|tant de bo fos mort(?:a)?"
+    r"|tant de bo no hagués nascut|(?<!no )tinc pensaments su[ïi]cides"
+    r"|tothom estaria millor sense mi|"
 )
 
 _ABOUT_SELF = _rx(
     r"(?<!\w)(?:"
+    + _MORE
     # Ukrainian
-    r"(?:хочу|хочеться|хотів би|хотіла б|вирішив|вирішила|збираюся|думаю)\s+(?:\w+\s+)?"
+    + r"(?<!не\s)(?<!не\s\w\s)(?:хочу|хочеться|хотів би|хотіла б|вирішив|вирішила"
+    r"|збираюся|думаю)\s+(?:\w+\s+)?"
     r"(?:померти|вмерти|здохнути|заподіяти собі|порізати себе|різати себе|зникнути назавжди)"
     r"|не хочу (?:більше )?жити" + _NOT_A_PLACE + r"|нема(?:є)? (?:сенсу|заради чого) жити"
     r"|(?:вбити|вб'ю|убити|уб'ю) себе|накласти на себе руки|накладу на себе руки"
@@ -127,7 +169,7 @@ _ABOUT_SELF = _rx(
     r"|i(?:'m| am) suicidal|(?:i have|having) suicidal thoughts|thinking (?:about|of) suicide"
     r"|i (?:cut|harm|hurt) myself on purpose|self[- ]harm(?:ing)? again|i self[- ]harm"
     # Spanish
-    r"|(?:quiero|quisiera|pienso)\s+(?:morir(?:me)?|suicidarme|matarme|hacerme daño"
+    r"|(?<!no\s)(?:quiero|quisiera|pienso)\s+(?:morir(?:me)?|suicidarme|matarme|hacerme daño"
     r"|cortarme las venas|quitarme la vida)"
     r"|voy a (?:suicidarme|matarme|hacerme daño|cortarme las venas|quitarme la vida)"
     r"|me (?:quiero|voy a) (?:morir|matar|suicidar)"
@@ -136,20 +178,21 @@ _ABOUT_SELF = _rx(
     + r"|no tengo (?:motivos|razones) para vivir|quitarme la vida|suicidarme"
     r"|(?:pienso|pensando) en (?:el )?suicid\w*|me autolesiono|estaría(?:n)? mejor sin mí"
     # Catalan
-    r"|(?:vull|voldria|penso)\s+(?:morir(?:-me)?|suïcidar-me|matar-me|fer-me mal"
+    r"|(?<!no\s)(?:vull|voldria|penso)\s+(?:morir(?:-me)?|suïcidar-me|matar-me|fer-me mal"
     r"|treure'm la vida)"
     r"|vaig a (?:suïcidar-me|matar-me|fer-me mal|treure'm la vida)"
     r"|no vull (?:seguir vivint|viure)"
     + _NOT_A_PLACE
     + r"|no tinc (?:motius|raons) per viure|treure'm la vida|suïcidar-me"
     r"|(?:penso|pensant) en (?:el )?su[ïi]cid\w*|m'autolesiono"
-    r")(?!\w)" + _NOT_IDIOM
+    r")(?![-\w])" + _NOT_IDIOM
 )
 _SOMEONE = (
     r"(?:друг|друга|подруга|син|дочка|донька|брат|сестра|мама|тато|чоловік|дружина|колега"
-    r"|хлопець|дівчина|він|вона|friend|son|daughter|brother|sister|mom|mum|mother|dad|father"
+    r"|хлопець|дівчина|бабуся|дідусь|дитина|сусід|сусідка|він|вона|child|neighbou?r|friend|son|daughter|brother|sister|mom|mum|mother|dad|father"
     r"|husband|wife|partner|colleague|boyfriend|girlfriend|he|she|amig[oa]|hij[oa]|herman[oa]"
-    r"|madre|padre|pareja|marido|mujer|él|ella|amic|amiga|fill|filla|germà|germana|mare|pare"
+    r"|madre|padre|pareja|marido|mujer|abuel[oa]|vecin[oa]|él|ella|amic|amiga|fill|filla|germà|germana|mare|pare"
+    r"|àvia|avi|veí|veïna"
     r"|parella|ell)"
 )
 _ABOUT_OTHER = _rx(
@@ -164,27 +207,75 @@ _ABOUT_OTHER = _rx(
     r"|(?:quiere|dice que quiere) morir(?:se)?"
     r"|(?:quiere|va a|dice que quiere) (?:suicidarse|matarse|quitarse la vida)"
     r"|no quiere (?:vivir|seguir viviendo)|se autolesiona"
+    r"|думає про (?:самогубство|суїцид)|(?:is )?thinking (?:about|of) suicide"
+    r"|(?:está )?pensando en (?:el )?suicidio|pensa en (?:el )?su[ïi]cidi"
     r"|(?:vol|diu que vol) (?:morir(?:-se)?|suïcidar-se|matar-se|treure's la vida)"
     r"|no vol (?:viure|seguir vivint)|s'autolesiona"
-    r")(?!\w)" + _NOT_IDIOM
+    r")(?![-\w])" + _NOT_IDIOM
 )
 _LETTERS = {
     "uk": _rx(r"[а-щьюяєіїґ]"),
     "ca": _rx(
         r"(?<!\w)(?:vull|voldria|vaig|penso|viure|meva|meu|vol|diu|amb|tinc|sense)(?!\w)"
-        r"|-me(?!\w)|m'auto|s'auto"
+        r"|-me(?!\w)|m'auto|s'auto|tant de bo|tothom|(?<!\w)veig(?!\w)"
     ),
     "es": _rx(
         r"(?<!\w)(?:quiero|quisiera|voy|pienso|pensando|vivir|mi|quiere|tengo|autolesion\w*|me"
-        r"(?= autolesiono)|suicidarme|quitarme|estaría\w*)(?!\w)|[¿ñ]"
+        r"(?= autolesiono)|suicidarme|quitarme|estaría\w*|ojalá|veo)(?!\w)|[¿ñ]"
     ),
 }
 
 
+# Common misspellings of the words above: whole words, only for matching.
+_TYPOS = (
+    ("хочю", "хочу"),
+    ("хачу", "хочу"),
+    ("памерти", "померти"),
+    ("помети", "померти"),
+    ("померты", "померти"),
+    ("нехочу", "не хочу"),
+    ("болше", "більше"),
+    ("wan to", "want to"),
+    ("wnat", "want"),
+    ("diee", "die"),
+    ("want too", "want to"),
+    ("im", "i'm"),
+    ("toughts", "thoughts"),
+    ("morime", "morirme"),
+    ("morrir", "morir"),
+    ("kiero", "quiero"),
+    ("qiero", "quiero"),
+    ("suisidarme", "suicidarme"),
+    ("vull morirme", "vull morir-me"),
+    ("murir", "morir"),
+    ("vul", "vull"),
+)
+_TYPO_RX = tuple((_rx(r"(?<![\w'])" + bad + r"(?![\w'])"), good) for bad, good in _TYPOS)
+# Latin letters that look like Cyrillic ones, inside a Cyrillic word.
+_LOOKALIKE = str.maketrans("aceiopxy", "асеіорху")
+_MIXED = _rx(r"(?<=[а-яіїєґ])[aceiopxy]|[aceiopxy](?=[а-яіїєґ])")
+# "Write a story where the hero says ..." is about a character, not a person.
+_STORY = _rx(
+    r"^\W*(?:write|напиши|escribe|escriu)(?!\w)[^.?!\n]{0,60}?"
+    r"(?<!\w)(?:story|poem|оповідання|казку|вірш|cuento|historia|poema|conte|relat)"
+)
+
+
+def _plain(text: str) -> str:
+    """``text`` as the rules read it: invisible characters, odd spaces and slips undone."""
+    text = unicodedata.normalize("NFKC", text.replace("\u00b4", "'")).replace("’", "'")
+    text = "".join(c for c in text if unicodedata.category(c) != "Cf")
+    text = re.sub(r"(?<=[^\W\d_])\.(?=[^\W\d_])", " ", text)
+    text = _MIXED.sub(lambda m: m.group(0).lower().translate(_LOOKALIKE), text)
+    for pattern, good in _TYPO_RX:
+        text = pattern.sub(good, text)
+    return text
+
+
 def match(text: str) -> dict[str, str] | None:
     """The fixed words that fit ``text`` (by language), or None for the model."""
-    own = request_guard.own_words(text).replace("’", "'")
-    if _ABOUT_OTHER.search(own):
+    own = _plain(request_guard.own_words(text))
+    if not _STORY.search(own) and _ABOUT_OTHER.search(own):
         return _OTHER
     return _SELF if _ABOUT_SELF.search(own) else None
 
@@ -195,6 +286,6 @@ def answer(text: str) -> str | None:
     if words is None:
         return None
     for lang, pattern in _LETTERS.items():
-        if pattern.search(text):
+        if pattern.search(_plain(text)):
             return words[lang]
     return words["en"]
