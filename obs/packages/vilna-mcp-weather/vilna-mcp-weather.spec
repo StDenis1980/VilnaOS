@@ -12,7 +12,8 @@ Name:           vilna-mcp-weather
 Version:        0.1.0~dev0
 Release:        0
 Summary:        Sandro's tool for the weather forecast of Vilna OS
-License:        Apache-2.0
+# The list of city names (data/city_names.txt.gz) is GeoNames data.
+License:        Apache-2.0 AND CC-BY-4.0
 URL:            https://github.com/StDenis1980/VilnaOS
 Source0:        %{name}-%{version}.tar.gz
 BuildRequires:  %{python_module base >= 3.11}
@@ -33,7 +34,8 @@ The MCP server "weather" of Vilna OS gives the forecast and the weather now from
 Open-Meteo for a place the person names. It is the one tool that goes out on the
 network with a place (no name, no account); Sandro asks before the first use.
 Only Sandro starts it (vilna-mcp-weather@.service in the sandro package), as the
-person.
+person. A town written in a grammatical case is read with a list of city names
+from GeoNames (https://www.geonames.org/, CC BY 4.0).
 
 %prep
 %autosetup -p1

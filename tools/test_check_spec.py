@@ -43,6 +43,10 @@ Apache-2.0 for `privacy-gateway/`, `mcp/`, `sdk/`.
 
 Also the package `plymouth-demo`.
 
+## Data under CC-BY-4.0
+
+The names in `mcp/demo/data/names.txt`.
+
 ## Contributions
 
 `obs/packages/demo/` is mentioned here, outside the CC-BY-SA-4.0 part.
@@ -444,6 +448,16 @@ class Licences(unittest.TestCase):
                 name = folder.rsplit("/", 1)[-1]
                 text = spec(name=name, licence=both)
                 self.assertEqual(errors_of(package(folder, text)), [])
+
+    def test_cc_by_data_only_where_licensing_md_lists_it(self) -> None:
+        both = "Apache-2.0 AND CC-BY-4.0"
+        listed = spec(name="mcp-demo", header="Apache-2.0", licence=both)
+        self.assertEqual(errors_of(package("obs/packages/mcp-demo", listed)), [])
+        self.assertIn(
+            f"{SPEC}: line 12: License of demo has CC-BY-4.0, but LICENSING.md does not "
+            "list obs/packages/demo/ or demo under it",
+            spec_errors(licence="GPL-3.0-or-later AND CC-BY-4.0"),
+        )
 
     def test_vendored_crates_bring_their_licences(self) -> None:
         folder = "obs/packages/rusty"

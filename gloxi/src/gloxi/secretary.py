@@ -1719,6 +1719,8 @@ class Secretary:
             name = stored[0] if stored else str(result.get("place_name") or "")
             name = plain_line(name)[:MAX_PLACE]
             place = f"{WEATHER_HERE[self.lang]} ({name})" if name else WEATHER_HERE[self.lang]
+        elif result.get("place_name"):  # "Львові" was looked up as "Львів": show the town
+            place = plain_line(str(result["place_name"]))[:MAX_PLACE] or place
         credit = "Weather data by Open-Meteo.com (https://open-meteo.com/, CC BY 4.0)"
         card = weather_card.card(full, place, ahead) if self.show_card else None
         if card:

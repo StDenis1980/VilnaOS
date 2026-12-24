@@ -14,6 +14,10 @@ Search order, until one attempt returns a result:
 3. the same name without diacritics;
 4. the same attempts with a country, when the query or the caller named one.
 
+A name in a grammatical case («у Львові», «we Wrocławiu») is also searched in
+its nominative (``cities``, a list on this computer): first for Ukrainian and
+for the language of the computer, else only after the steps above found nothing.
+
 When several different places match (Valencia in Spain and in Venezuela), up
 to three variants are returned with country and region, and the person is
 asked to choose. The forecast client takes one unasked only when it is far
@@ -50,6 +54,8 @@ from pathlib import Path
 from typing import Any, Protocol
 from urllib.parse import parse_qsl, urlencode, urlsplit
 
+from vilna_mcp_weather import cities
+
 ALLOWED_HOST = "geocoding-api.open-meteo.com"
 SEARCH_PATH = "/v1/search"
 SCHEME = "https"
@@ -63,6 +69,7 @@ SAME_PLACE_KM = 50.0
 # How many times larger than the next candidate a city must be to be taken unasked.
 DOMINANT = 10
 MAX_NAME = 80
+NOMINATIVE = "nominative"
 MAX_DETAIL = 80
 # Coordinates sent or stored for a chosen place keep one decimal, as the
 # Shell extension does for privacy.
@@ -1417,6 +1424,8 @@ class Geocoder:
         self.zone_tab = zone_tab
         self.region = region
         self.lang = lang
+        # The names ``resolve`` found only in their nominative: as asked → as found.
+        self._read: dict[str, str] = {}
 
     @property
     def enabled(self) -> bool:
@@ -1437,11 +1446,18 @@ class Geocoder:
             # Only a call without a place means "where I am": Sandro asks about that one
             # and not about a named place (permissions.md 4.1.2).
             return None
+        self._read.pop(place, None)
         result = self.lookup(place)
         if not (result.available or result.reason == "ambiguous") or not result.places:
             return None
         found = result.places[0] if len(result.places) == 1 else self._obvious(result.places)
+        if found is not None and result.attempt == NOMINATIVE:
+            self._read[place] = found.name
         return (found.latitude, found.longitude) if found is not None else None
+
+    def read_as(self, place: str) -> str | None:
+        """The town ``resolve`` took for a ``place`` written in a case, else ``None``."""
+        return self._read.get(place)
 
     def _obvious(self, places: Sequence[Place]) -> Place | None:
         code = home_country(
@@ -1509,11 +1525,11 @@ class Geocoder:
         return unavailable("no_data", source="settings", attempt="settings")
 
     def _search(self, name: str, *, language: str | None, country: str | None) -> GeocodeResult:
-        attempts = _attempts(name, country)
+        attempts = self._steps(name, language, country)
         last_error: GeocodeResult | None = None
         last_empty_frame = ""
-        for kind, query_name, code in attempts:
-            url = geocode_url(query_name, language, code)
+        for kind, query_name, code, asked in attempts:
+            url = geocode_url(query_name, asked, code)
             try:
                 raw = self.transport.get(url, timeout=self.timeout, max_bytes=self.max_bytes)
             except TransportError as exc:
@@ -1554,6 +1570,19 @@ class Geocoder:
             attempt=attempts[-1][0] if attempts else "",
             external_data=last_empty_frame,
         )
+
+    def _steps(
+        self, name: str, language: str | None, country: str | None
+    ) -> list[tuple[str, str, str | None, str | None]]:
+        """(kind, name to send, country, language to ask in) in the order to try."""
+        written = [(*step, language) for step in _attempts(name, country)]
+        mine = api_language(self.lang or (self.region or "").split("_")[0].split(".")[0])
+        read = cities.nominative(name, mine)
+        if read is None:
+            return written
+        town, code = read
+        changed = [(NOMINATIVE, query, where, code) for _, query, where in _attempts(town, country)]
+        return changed + written if code in ("uk", mine) else written + changed
 
 
 def _attempts(name: str, country: str | None) -> list[tuple[str, str, str | None]]:

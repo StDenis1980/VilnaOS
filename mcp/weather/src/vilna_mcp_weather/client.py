@@ -508,7 +508,12 @@ class Client:
         return self._named(out, place, latitude)
 
     def _named(self, out: dict[str, Any], place: Any, latitude: Any) -> dict[str, Any]:
-        """For "where the person is", the town that was taken for it."""
+        """The town taken for "where the person is", or for a name written in a case."""
+        if isinstance(place, str) and out.get("available"):
+            read_as = getattr(self.resolver, "read_as", None)
+            town = read_as(place.strip()) if read_as else None
+            if town:
+                return {**out, "place_name": town}
         if place is None and latitude is None and out.get("available"):
             mine = getattr(self.resolver, "resolve_mine", None)
             found = mine() if mine else None

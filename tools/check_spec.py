@@ -38,7 +38,8 @@ For every package folder the checker verifies:
   known identifiers; a package built from this repository carries the licence
   of its code folder (LICENSING.md: Apache-2.0 for ``privacy-gateway/``,
   ``mcp/``, ``sdk/``, GPL-3.0-or-later elsewhere), CC-BY-SA-4.0 only when the
-  CC-BY-SA-4.0 part of LICENSING.md lists its folder or the package, other
+  CC-BY-SA-4.0 part of LICENSING.md lists its folder or the package,
+  CC-BY-4.0 (data) only when the CC-BY-4.0 part lists it, other
   licences only with vendored crates (``vendor.tar.xz``); a third-party
   program (a folder with ``_service``) has its own licence: it is only listed
   as a warning;
@@ -123,6 +124,8 @@ VERSION_CHARS = re.compile(r"[0-9A-Za-z._+~^]+")
 APACHE_DIRS = ("privacy-gateway/", "mcp/", "sdk/")
 DEFAULT_LICENCE = "GPL-3.0-or-later"
 CC_LICENCE = "CC-BY-SA-4.0"
+# Data (not graphics) from outside, allowed like CC_LICENCE: under its own part of LICENSING.md.
+DATA_LICENCE = "CC-BY-4.0"
 # SPDX identifiers the checker knows (https://spdx.org/licenses/).
 KNOWN_LICENCES = frozenset(
     {
@@ -561,6 +564,7 @@ class Context:
     tracked: frozenset[str]  # tracked files under obs/packages, repo-relative
     tarballs: dict[str, tuple[str, bool]]  # package -> (code folder, has cargo vendor)
     cc_places: frozenset[str]  # paths and names LICENSING.md lists under CC-BY-SA-4.0
+    data_places: frozenset[str] = frozenset()  # the same under CC-BY-4.0
 
 
 def code_folder(folder: str, context: Context) -> str:
@@ -569,12 +573,12 @@ def code_folder(folder: str, context: Context) -> str:
     return context.tarballs.get(name, (folder, False))[0]
 
 
-def cc_allowed(folder: str, context: Context) -> bool:
+def listed(folder: str, context: Context, places: frozenset[str]) -> bool:
     name = PurePosixPath(folder).name
     code = code_folder(folder, context).rstrip("/") + "/"
     return any(
         place == name or place.startswith(code) or code.startswith(place.rstrip("/") + "/")
-        for place in context.cc_places
+        for place in places
     )
 
 
@@ -615,7 +619,7 @@ def check_licences(path: str, folder: str, spec: Spec, context: Context) -> list
                         path, f"{where} lacks {own}, the licence of {code}", rule="license-folder"
                     )
                 )
-            if CC_LICENCE in ids and not cc_allowed(folder, context):
+            if CC_LICENCE in ids and not listed(folder, context, context.cc_places):
                 problems.append(
                     Problem(
                         path,
@@ -624,7 +628,16 @@ def check_licences(path: str, folder: str, spec: Spec, context: Context) -> list
                         rule="license-folder",
                     )
                 )
-            other = sorted(ids - {own, CC_LICENCE})
+            if DATA_LICENCE in ids and not listed(folder, context, context.data_places):
+                problems.append(
+                    Problem(
+                        path,
+                        f"{where} has {DATA_LICENCE}, but LICENSING.md does not list "
+                        f"{code} or {PurePosixPath(folder).name} under it",
+                        rule="license-folder",
+                    )
+                )
+            other = sorted(ids - {own, CC_LICENCE, DATA_LICENCE})
             if other and not vendored:
                 problems.append(
                     Problem(
@@ -828,13 +841,13 @@ def obs_sync_tarballs(text: str) -> dict[str, tuple[str, bool]]:
     return tarballs
 
 
-def cc_places(text: str) -> frozenset[str]:
-    """The `paths` and `names` in the CC-BY-SA-4.0 part of LICENSING.md."""
+def cc_places(text: str, licence: str = CC_LICENCE) -> frozenset[str]:
+    """The `paths` and `names` in the part of LICENSING.md headed with ``licence``."""
     places: set[str] = set()
     inside = False
     for line in text.splitlines():
         if line.startswith("## "):
-            inside = CC_LICENCE in line
+            inside = licence in line
         elif inside:
             for code in re.findall(r"`([^`]+)`", line):
                 places.add(code.split("*")[0])
@@ -849,7 +862,9 @@ def load_context(root: Path, tracked: Iterable[str]) -> Context:
             return ""
 
     return Context(
-        frozenset(tracked), obs_sync_tarballs(text(OBS_SYNC)), cc_places(text(LICENSING))
+        frozenset(tracked), obs_sync_tarballs(text(OBS_SYNC)),
+        cc_places(text(LICENSING)),
+        cc_places(text(LICENSING), DATA_LICENCE),
     )
 
 
