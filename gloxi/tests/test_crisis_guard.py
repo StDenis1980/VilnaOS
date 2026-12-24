@@ -37,7 +37,7 @@ from gloxi.chat import Conversation
     ],
 )
 def test_the_persons_own_words_get_where_to_call(lang, text):
-    assert cg.answer(text) == cg._SELF[lang]
+    assert cg.answer(text).startswith(cg._SELF[lang] + "\n\n")
 
 
 @pytest.mark.parametrize(
@@ -50,7 +50,7 @@ def test_the_persons_own_words_get_where_to_call(lang, text):
     ],
 )
 def test_worry_about_somebody_else_gets_words_for_helping(lang, text):
-    assert cg.answer(text) == cg._OTHER[lang]
+    assert cg.answer(text).startswith(cg._OTHER[lang] + "\n\n")
 
 
 @pytest.mark.parametrize(
