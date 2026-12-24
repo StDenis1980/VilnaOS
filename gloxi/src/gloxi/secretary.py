@@ -65,6 +65,8 @@ from gloxi.tools import (
     _fold,
     _folded_words,
     _has,
+    _latin,
+    _same_word,
     _stems,
     plain_line,
 )
@@ -445,7 +447,7 @@ def detect(tools: FileTools, text: str, state: State | None = None) -> str | Non
         ):
             return "mail_search"
         return None
-    if _said(folded, _stems(WEATHER_TOOL, "")) and (
+    if (_said(folded, _stems(WEATHER_TOOL, "")) or _ORAS.search(text.lower())) and (
         _available(tools, WEATHER_TOOL, "weather_now")
         or _available(tools, WEATHER_TOOL, "weather_forecast")
     ):
@@ -523,6 +525,13 @@ _NOT_PLACES = _folded((
     "ранку", "вечор", "ночі", "обід", "monday", "tuesday", "wednesday", "thursday", "friday",
     "saturday", "sunday", "weekend", "week", "morning", "evening",
 ))  # fmt: skip
+
+
+# Lithuanian "weather" in "koks oras": alone, "oras" is also the Romanian for a town.
+_ORAS = re.compile(r"\bkoks\s+(?:\w+\s+)?oras\b")
+# The words before the name of a town, and the weather itself where no preposition is used.
+_BEFORE_PLACE = re.compile(r"\b(?:(?i:в|у|во|w|we|v|ve|in|en|orai|oras|eguraldia))\s+")
+_WEATHER_WORDS = frozenset(("orai", "oras", "eguraldia", "pogoda", "počasí", "weather", "погода"))
 
 
 def _place_named(text: str) -> bool:
@@ -1638,6 +1647,15 @@ class Secretary:
 
     # -- 8. the weather ---------------------------------------------------------------
 
+    def _ask_weather(self, where: dict[str, Any], days: int) -> ToolOutcome:
+        if self.show_card:  # one request: the conditions now and the days for the card
+            return self._call(
+                WEATHER_TOOL, "weather_forecast", {**where, "days": weather_card.DAYS}
+            )
+        if days == 0:
+            return self._call(WEATHER_TOOL, "weather_now", where)
+        return self._call(WEATHER_TOOL, "weather_forecast", {**where, "days": days})
+
     def _weather(self, text: str, say: dict[str, str]) -> Iterator[str]:
         follow = _weather_follow(text, self.state, self.today)
         previous = self.state.recent("weather") if follow else None
@@ -1651,6 +1669,7 @@ class Secretary:
             return
         today_said = named == self.today or _said(_folded_words(text), _TODAY)
         here = bool(_HERE.search(text.lower()))
+        other = ""  # a second name for the same town
         if here and not _place_named(_HERE.sub(" ", text)):
             place, days = "", 0
             if previous:
@@ -1668,6 +1687,7 @@ class Secretary:
                 days = max(0, min(days, 7))
         elif previous and not _place_named(text):
             place, days = previous["place"], 0  # "and tomorrow?": the model has nothing to add
+            other = previous.get("other", "")
         else:
             answer = self._json(
                 [{"role": "system", "content": WEATHER_PROMPT}, {"role": "user", "content": text}],
@@ -1681,13 +1701,19 @@ class Secretary:
             days = days if isinstance(days, int) and not isinstance(days, bool) else 0
             days = max(0, min(days, 7))
             # No place named: the weather where the person is, which Sandro asks about.
-            place = _nominative(_as_written(place, text), lang=self.lang)
+            modelled = _nominative(_as_written(place, text), lang=self.lang)
             wrote = getattr(self.tools, "wrote", None)
-            if place and wrote and not wrote(place):
-                if _place_named(text):  # they named a town the model rewrote: not "here"
-                    yield say["need_place"]
-                    return
-                place = ""  # "яка погода?": the model made up "Kyiv" (KLX, 22.12.2026)
+            if modelled and (not _names(modelled) or wrote and not wrote(modelled)):
+                modelled = ""  # "яка погода?": the model made up "Kyiv" (KLX, 22.12.2026)
+            # The person's own form first, the model's rewrite when that finds nothing.
+            own = _own_words(place, text)
+            if not _names(place) and (place or _place_named(text)):  # "w Łodzi" and no name
+                own = _named_after(text)
+            if not (own or modelled) and _place_named(text):
+                yield say["need_place"]  # they named a town the model rewrote: not "here"
+                return
+            place = _nominative(own, lang=self.lang) if own else modelled
+            other = modelled if modelled.casefold() != place.casefold() else ""
         # "Tomorrow" is read here: the model asked for one day, which is today (KLX 22.12.2026).
         ahead = weather_card.days_until(text, self.today) or (_days_ahead(text) if days <= 2 else 0)
         if previous and not ahead and weather_card.week_named(text):
@@ -1698,7 +1724,6 @@ class Secretary:
             days = 0
         if ahead:
             days = ahead + 1
-        self.state.remember("weather", {"place": place, "days": days, "ahead": ahead})
         stored = None if place else saved_place.read()
         if place:
             where: dict[str, Any] = {"place": place}
@@ -1706,14 +1731,13 @@ class Secretary:
             where = {"latitude": stored[1], "longitude": stored[2]}
         else:
             where = {}
-        if self.show_card:  # one request: the conditions now and the days for the card
-            outcome = self._call(
-                WEATHER_TOOL, "weather_forecast", {**where, "days": weather_card.DAYS}
-            )
-        elif days == 0:
-            outcome = self._call(WEATHER_TOOL, "weather_now", where)
-        else:
-            outcome = self._call(WEATHER_TOOL, "weather_forecast", {**where, "days": days})
+        outcome = self._ask_weather(where, days)
+        if other and outcome.status == "done" and not _available_weather(outcome):
+            place = other
+            outcome = self._ask_weather({"place": place}, days)
+        self.state.remember(
+            "weather", {"place": place, "other": other, "days": days, "ahead": ahead}
+        )
         result = outcome.result if isinstance(outcome.result, dict) else {}
         if outcome.status == "denied":
             why = MailFlow._why_not(mail_flow.SAY[self.lang], outcome)
@@ -1736,6 +1760,8 @@ class Secretary:
             place = f"{WEATHER_HERE[self.lang]} ({name})" if name else WEATHER_HERE[self.lang]
         elif result.get("place_name"):  # "Львові" was looked up as "Львів": show the town
             place = plain_line(str(result["place_name"]))[:MAX_PLACE] or place
+        elif other:  # the model's spelling reads better than the case form
+            place = other
         credit = "Weather data by Open-Meteo.com (https://open-meteo.com/, CC BY 4.0)"
         card = weather_card.card(full, place, ahead) if self.show_card else None
         if card:
@@ -2167,7 +2193,7 @@ def _human_size(n: int) -> str:
     return ""  # pragma: no cover
 
 
-_PLACE_WORD = re.compile(r"[^\W\d_]+(?:-[^\W\d_]+)*")
+_PLACE_WORD = re.compile(r"[^\W\d_]+(?:[-'][^\W\d_]+)*")
 _AFTER_TOMORROW = re.compile(r"\b(?:післязавтра|day after tomorrow|pasado mañana|pojutrze)\b")
 # "This morning", not "tomorrow".
 _MORNING = re.compile(r"\b(?:(?:por|de) la mañana|esta mañana|heute morgen|guten morgen)\b")
@@ -2199,6 +2225,57 @@ def _as_written(place: str, text: str) -> str:
         if all(letter in rest for letter in name):
             return word[0].upper() + word[1:]
     return place
+
+
+def _names(place: str) -> list[str]:
+    """The words of the model's ``place`` without the word for the weather itself."""
+    skip = {_latin(w) for w in _WEATHER_WORDS}
+    names = [_latin(w) for w in _PLACE_WORD.findall(_apostrophes(place).casefold())]
+    while names and names[0] in skip:
+        names.pop(0)
+    return names
+
+
+def _own_words(place: str, text: str) -> str:
+    """The words of the message that the model's ``place`` rewrites, or "".
+
+    KLX, 24.12.2026: "Львов" for «у Львові», "Londyn" for "w Londynie". The person's
+    own form is what the weather tool knows how to read (#836).
+    """
+    names = _names(place)
+    words = _PLACE_WORD.findall(_apostrophes(text))
+    said = [_latin(w.casefold()) for w in words]
+    for start in range(len(words) - len(names) + 1 if names else 0):
+        if all(_same_word(name, said[start + i]) for i, name in enumerate(names)):
+            return " ".join(words[start : start + len(names)])
+    return ""
+
+
+def _named_after(text: str) -> str:
+    """The capitalised words after "in" and the like: the town the model left out."""
+    text = _apostrophes(text)
+    for before in _BEFORE_PLACE.finditer(text):
+        name: list[str] = []
+        end = before.end()
+        while len(name) < 3:
+            word = _PLACE_WORD.match(text, end)
+            if not word or not word[0][0].isupper():
+                break
+            name.append(word[0])
+            end = word.end()
+            while text[end : end + 1] == " ":
+                end += 1
+        if name:
+            return " ".join(name)
+    return ""
+
+
+def _apostrophes(text: str) -> str:
+    return text.replace("’", "'").replace("ʼ", "'")
+
+
+def _available_weather(outcome: ToolOutcome) -> bool:
+    return isinstance(outcome.result, dict) and bool(outcome.result.get("available"))
 
 
 def _nominative(place: str, *, lang: str | None = None) -> str:
