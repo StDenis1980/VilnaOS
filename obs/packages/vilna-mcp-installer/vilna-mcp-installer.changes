@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Thu Dec 24 22:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- The live medium is found on /run/overlay/live: a USB stick the person
+  plugged in is no longer taken for the one Vilna runs from.
+
+-------------------------------------------------------------------
 Mon Nov 30 20:30:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - A USB disk that GNOME mounted in the live session is offered when the
