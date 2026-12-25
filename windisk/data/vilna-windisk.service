@@ -15,5 +15,14 @@ Nice=10
 IOSchedulingClass=idle
 NoNewPrivileges=yes
 
+# Sandbox (docs/unit-sandbox.md): only system call filters. A user unit
+# gets no mount namespace here, so it sees the same files as the person.
+RestrictAddressFamilies=AF_UNIX AF_NETLINK
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+
 [Install]
 WantedBy=graphical-session.target
