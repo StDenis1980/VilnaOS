@@ -22,11 +22,30 @@ typedef enum {
 	VILNA_PRIVACY_WARNING,	/* it can reach beyond its sandbox */
 } VilnaPrivacyLevel;
 
+/* The 15 languages of ADR 0009. */
+typedef enum {
+	VILNA_PRIVACY_UK,
+	VILNA_PRIVACY_EN,
+	VILNA_PRIVACY_ES,
+	VILNA_PRIVACY_PL,
+	VILNA_PRIVACY_DE,
+	VILNA_PRIVACY_FR,
+	VILNA_PRIVACY_IT,
+	VILNA_PRIVACY_RO,
+	VILNA_PRIVACY_CS,
+	VILNA_PRIVACY_LT,
+	VILNA_PRIVACY_CA,
+	VILNA_PRIVACY_VA,
+	VILNA_PRIVACY_GL,
+	VILNA_PRIVACY_EU,
+	VILNA_PRIVACY_PT,
+	VILNA_PRIVACY_N_LANGS
+} VilnaPrivacyLang;
+
 typedef struct {
 	const gchar		*id;
 	VilnaPrivacyLevel	 level;
-	const gchar		*uk;
-	const gchar		*en;
+	const gchar		*text[VILNA_PRIVACY_N_LANGS];
 } VilnaPrivacyRule;
 
 /* The marks for an app with @flags, most serious first, then in the order of
@@ -34,8 +53,15 @@ typedef struct {
  * one mark "isolated". Free with g_ptr_array_unref (the rules are static). */
 GPtrArray		*vilna_privacy_rules_for	(GsAppPermissionsFlags flags);
 
-/* The words of @rule in @lang ("uk"; anything else gets English). */
+/* The language of the marks: the first of @names (g_get_language_names) that
+ * is one of ours, else English. */
+VilnaPrivacyLang	 vilna_privacy_language		(const gchar * const *names);
+
+/* The words of @rule, the heading over the marks and the word that starts a
+ * warning, in @lang. */
 const gchar		*vilna_privacy_rule_text	(const VilnaPrivacyRule *rule,
-							 const gchar *lang);
+							 VilnaPrivacyLang lang);
+const gchar		*vilna_privacy_heading		(VilnaPrivacyLang lang);
+const gchar		*vilna_privacy_warning		(VilnaPrivacyLang lang);
 
 G_END_DECLS
