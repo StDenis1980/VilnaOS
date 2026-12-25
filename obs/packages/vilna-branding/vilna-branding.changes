@@ -1,4 +1,13 @@
 -------------------------------------------------------------------
+Thu Dec 24 22:10:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Version 0.38
+- The automatic system update and the daily distrobox upgrade are
+  skipped while the connection is metered
+- After two weeks of waiting a notice says so, with a button that
+  updates at once after the administrator's password
+
+-------------------------------------------------------------------
 Wed Dec 23 14:10:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - Version 0.37

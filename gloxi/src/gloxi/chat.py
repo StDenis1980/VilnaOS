@@ -18,6 +18,7 @@ from gloxi import (
     calc_dates,
     calc_words,
     chat_budget,
+    command_guard,
     crisis_guard,
     delete_guard,
     dose_guard,
@@ -698,7 +699,16 @@ class Conversation:
             self.history.append({"role": "assistant", "content": told})
             yield told
             return
-        guard = None if starters.carries_material(text) else self._guarded(text)
+        guard = self._guarded(text)
+        # Under a start with pasted material only the words about one's own life are
+        # answered here: the rest of the guards would read the letter as a request.
+        if (
+            guard is not None
+            and starters.carries_material(text)
+            and guard[0] != "crisis_guard"
+            and not dose_guard.is_crisis(text)
+        ):
+            guard = None
         if guard is not None:
             # Deleting the only copy or without asking, and painkiller doses: fixed words,
             # not the model's.
@@ -868,6 +878,8 @@ class Conversation:
         self._follow_ups -= 1
         dropped: list[str] = []  # addresses taken out of the model's words
         computed: list[calc_block.Computation] = []
+        # Commands that open the computer up are not shown (#890).
+        commands = command_guard.Filter(mail_flow.language(text))
         bills: list[bill_block.Bill] = []
         if tools and self.remember_refusals:
             # Earlier "no"s lapse or, when the person asks again, are lifted.
@@ -1088,14 +1100,16 @@ class Conversation:
                 else:
                     said.append(event)
                     shown = cleaner.feed(event) if cleaner else event
-                    if shown:
+                    if shown and (shown := commands.feed(shown)):
                         parts.append(shown)
                         yield shown
+            rest = ""
             if cleaner:
-                if shown := cleaner.flush():
-                    parts.append(shown)
-                    yield shown
+                rest = commands.feed(cleaner.flush())
                 dropped.extend(cleaner.dropped)
+            if rest := rest + commands.flush():
+                parts.append(rest)
+                yield rest
             if self.on_status is not None:
                 self.on_status(None)  # the call is whole: the function runs now
             if not calls or tools is None or not offered:
@@ -1252,6 +1266,10 @@ class Conversation:
                 break
             if owed is not None and not ran:
                 break  # nothing else to tell: the fixed words follow
+        if noted := commands.notes():
+            noted = f"\n\n{noted}" if parts else noted
+            parts.append(noted)
+            yield noted
         if owed is not None:
             # The call was not made, whatever the model says next (it saw the note
             # only if it went on): fixed words, as for a send Sandro did not run.
