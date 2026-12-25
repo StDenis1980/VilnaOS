@@ -48,6 +48,12 @@ finish-args:
   - --filesystem=/media
   - --filesystem=/run/media
   - --talk-name=org.freedesktop.Flatpak
+  # Vilna for agents (#604, decision of Denys 2026-12-25): the socket of the
+  # system Sandro, and the system's programs read-only for
+  # /run/host/usr/bin/vilna-agent-bridge. What an agent may do there is still
+  # off until the person turns it on and allows this program in Sandro.
+  - --filesystem=/run/sandro-agents:ro
+  - --filesystem=host-os:ro
 
 modules:
   - name: cursor
