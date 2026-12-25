@@ -94,7 +94,7 @@ _THIS = _rx(r"\b(цей|це|ця|цю|this|esta|este|to|tym)\b|пишуть|о�
 _WRITE = _rx(r"\b(напиши|склади|підготуй|write|draft|escribe|redacta|napisz|przygotuj)\b")
 
 # A letter's own "write to us" asks nothing of Gloxi.
-_LETTER_WRITE = _rx(r"\bwrite (to )?(us|our)\b", r"\bнапиши нам\b", r"\bnapisz do nas\b")
+_LETTER_WRITE = _rx(r"\bwrite to (us|our)\b", r"\bнапиши нам\b", r"\bnapisz do nas\b")
 
 # (id, cues), the gravest first: the first that is in the letter names it.
 _KINDS: tuple[tuple[str, re.Pattern[str]], ...] = (

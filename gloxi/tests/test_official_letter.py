@@ -366,6 +366,7 @@ def test_a_later_letter_that_says_write_to_us_is_still_a_letter():
         "UA213223130000026007233566001",
         "Для мого сайту https://example.com/shop/catalog напиши короткий опис",
         "https://www.example.com/news/2026/12/24/article напиши коротко про що це",
+        "Write us a short reply to the message at http://example.com/page please",
     ],
 )
 def test_a_later_request_to_write_is_not_a_letter(order):
