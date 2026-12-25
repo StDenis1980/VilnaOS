@@ -147,7 +147,7 @@ ATSPI_TOOL = "org.vilna.mcp.atspi"
 VOLUME_STEP = 10
 FOLLOW_UPS = frozenset({
     "theme", "settings_undo", "denied_again", "backup_size", "backup_copy",
-    "dnd", "night", "text_scale", "rollback_last",
+    "dnd", "night", "text_scale", "rollback_last", "settings_state",
 })  # fmt: skip
 # "Go back to the last one", after the list of saved states.
 _ROLL_BACK = tuple(_fold(w) for w in (*recipes._RETURN, "wroc$", "wracaj"))
@@ -393,6 +393,21 @@ def _toggles(tools: FileTools, text: str, folded: set[str], state: State | None)
     return None
 
 
+def _state_asked(tools: FileTools, text: str, folded: set[str], state: State | None) -> str | None:
+    """The setting a question is about: ``dnd``, ``night``, ``text_size`` or ``theme``."""
+    w = secretary_settings
+    if len(folded) > 10 or not _available(tools, SETTINGS_TOOL, "get"):
+        return None
+    if _said(folded, secretary_toggles.HOW):
+        return None
+    thing = secretary_toggles.named_thing(text, folded)
+    if thing:
+        return thing
+    if _said(folded, w.THEME) and _said(folded, w.DARK + w.LIGHT) and not _said(folded, w.NIGHT):
+        return "theme"
+    return None
+
+
 def _app_named(folded: set[str], apps: list[dict[str, Any]]) -> dict[str, Any] | None:
     for app in apps:
         name = _fold(str(app.get("name") or ""))
@@ -412,7 +427,42 @@ def _pick(items: list[Any], folded: set[str]) -> Any | None:
         return None
 
 
+# The recipes that change something: a question about how things are starts none of them.
+_CHANGES = frozenset({
+    "dnd", "night", "text_scale", "theme", "settings_undo", "backup_copy", "rollback_last",
+})  # fmt: skip
+
+
 def detect(tools: FileTools, text: str, state: State | None = None) -> str | None:
+    """The recipe a message starts, or None; a question about a setting only reads it."""
+    if not secretary_toggles.asks_state(text) or len(text) > MAX_TEXT_CHARS:
+        return _detect(tools, text, state)
+    if _state_asked(tools, text, _folded_words(text), state):
+        return "settings_state"
+    recipe = _detect(tools, text, state)
+    if recipe == "volume":
+        folded = _folded_words(text)
+        q = secretary_quick
+        if _said(folded, q.QUIETER) or _said(folded, q.LOUDER) or "%" in text:
+            return None  # "is the volume at 50%?" must not set it
+    return None if recipe in _CHANGES else recipe
+
+
+# "What do I have today?", the first button of the empty window (gloxi.gui.cards.STARTERS)
+# and its translations in po/: none of them names the calendar. Only these whole sentences.
+_TODAY_STARTERS = frozenset(
+    tuple(re.findall(r"\w+", _fold(phrase)))
+    for phrase in (
+        "Що в мене на сьогодні?", "Що в мене сьогодні?", "What do I have today?",
+        "¿Qué tengo hoy?", "Co mam dzisiaj?", "Was steht heute an?",
+        "Qu'est-ce que j'ai aujourd'hui ?", "Cosa ho oggi?", "Ce am azi?", "Co mám dnes?",
+        "Ką šiandien turiu?", "Què tinc avui?", "Què tinc hui?", "Que teño hoxe?",
+        "Zer daukat gaur?", "O que tenho hoje?",
+    )
+)  # fmt: skip
+
+
+def _detect(tools: FileTools, text: str, state: State | None) -> str | None:
     """The recipe a message starts, or None (the model handles it as before).
 
     Needs the functions the recipe calls to be offered, so a program that is
@@ -432,6 +482,10 @@ def detect(tools: FileTools, text: str, state: State | None = None) -> str | Non
         and _available(tools, MAIL_TOOL, "read_message", "save_draft")
     ):
         return "mail_reply"  # "reply to her that I agree", right after a search
+    if tuple(re.findall(r"\w+", _fold(text))) in _TODAY_STARTERS and _available(
+        tools, CALENDAR_TOOL, "list_events"
+    ):
+        return "agenda"
     if _mail_words(folded):
         # The mail and calendar scenario is mail_flow's, "what is new" is mail_digest's.
         if _calendar_words(folded):
@@ -1240,6 +1294,11 @@ WHY["backup_copy"] = {
     "en": "Make the backup you asked for",
     "es": "Hacer la copia que has pedido",
 }
+WHY["settings_state"] = {
+    "uk": "Подивитися, як зараз стоїть налаштування",
+    "en": "Look at how the setting is now",
+    "es": "Ver cómo está ahora el ajuste",
+}
 WHY["dnd"] = {
     "uk": "Увімкнути чи вимкнути «Не турбувати», як ти просиш",
     "en": "Turn Do Not Disturb on or off as you asked",
@@ -1896,6 +1955,25 @@ class Secretary:
         self._remember_undo(outcome)
         yield say[f"{switch}_{'on' if on else 'off'}"]
 
+    def _settings_state(self, text: str, say: dict[str, str]) -> Iterator[str]:
+        thing = _state_asked(self.tools, text, _folded_words(text), self.state)
+        read = self._call(SETTINGS_TOOL, "get", {})
+        values = read.result.get("values") if isinstance(read.result, dict) else None
+        key = {"dnd": "show_banners", "night": "night_light", "theme": "color_scheme",
+               "text_size": "text_scale"}[str(thing)]  # fmt: skip
+        value = values.get(key) if read.status == "done" and isinstance(values, dict) else None
+        if thing in ("dnd", "night") and isinstance(value, bool):
+            on = not value if thing == "dnd" else value
+            self.state.remember("switch", thing)  # "turn it off" means this one
+            yield say[f"{thing}_{'on' if on else 'off'}"]
+        elif thing == "theme" and isinstance(value, str):
+            yield say["scheme_dark" if value == "prefer-dark" else "scheme_light"]
+        elif thing == "text_size" and isinstance(value, (int, float)) and 0 < value < 100:
+            self.state.remember("text_size", True)
+            yield say["text_size"].format(percent=round(value * 100))
+        else:
+            yield self._not_done(say, read, "settings_unread")
+
     def _dnd(self, text: str, say: dict[str, str]) -> Iterator[str]:
         yield from self._switch(text, say, "dnd")
 
@@ -2124,6 +2202,8 @@ class Secretary:
     def _not_done(self, say: dict[str, str], outcome: ToolOutcome, key: str) -> str:
         """What was not done and, when Sandro said so, why ("no", no answer in time)."""
         why = MailFlow._why_not(mail_flow.SAY[self.lang], outcome)
+        if outcome.status == "error" and outcome.label not in ("mail", "calendar"):
+            why = ""  # the sentence for an error names the mail and calendar program
         return f"{say[key]} {why}" if why else say[key]
 
     def _json(self, messages: list[Message], schema: dict) -> dict | None:
