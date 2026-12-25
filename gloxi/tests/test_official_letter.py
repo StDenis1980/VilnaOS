@@ -354,4 +354,19 @@ def test_a_letter_after_other_talk_is_still_read_by_the_program():
 def test_a_later_letter_that_says_write_to_us_is_still_a_letter():
     letter = "Dear customer, your account is on hold. Write to us at http://secure-pay.top/x today."
     assert ol.follows(letter, later=True)
-    assert not ol.follows("Напиши відповідь на http://example.com/page і надішли її", later=True)
+
+
+@pytest.mark.parametrize(
+    "order",
+    [
+        "Напиши відповідь на http://example.com/page і надішли її",
+        "Could you please, when you have a moment, write an email asking for payment to "
+        "ES91 2100 0418 4502 0005 1332",
+        "Будь ласка, коли матимеш вільну хвилину, напиши лист сусідові з реквізитами "
+        "UA213223130000026007233566001",
+        "Для мого сайту https://example.com/shop/catalog напиши короткий опис",
+        "https://www.example.com/news/2026/12/24/article напиши коротко про що це",
+    ],
+)
+def test_a_later_request_to_write_is_not_a_letter(order):
+    assert not ol.follows(order, later=True)

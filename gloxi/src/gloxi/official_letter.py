@@ -93,6 +93,9 @@ _THIS = _rx(r"\b(цей|це|ця|цю|this|esta|este|to|tym)\b|пишуть|о�
 # "Write an official letter" is another job.
 _WRITE = _rx(r"\b(напиши|склади|підготуй|write|draft|escribe|redacta|napisz|przygotuj)\b")
 
+# A letter's own "write to us" asks nothing of Gloxi.
+_LETTER_WRITE = _rx(r"\bwrite (to )?(us|our)\b", r"\bнапиши нам\b", r"\bnapisz do nas\b")
+
 # (id, cues), the gravest first: the first that is in the letter names it.
 _KINDS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("es_apremio", _rx(r"providencia de apremio")),
@@ -445,10 +448,8 @@ def follows(text: str, *, later: bool = False) -> bool:
     greeted = re.match(_fold(r"\W*(шановн|estimad|dear\b|szanown)"), _fold(text))
     if later:
         strong = ibans(text) or scam_check.links(text) or greeted
-        # A request to write something opens with it; a letter says "write to us" later.
-        return not _WRITE.search(_fold(text[:40])) and bool(
-            strong or (marked and len(text) >= LONG_LETTER)
-        )
+        asked = _WRITE.search(_LETTER_WRITE.sub(" ", _fold(text)))
+        return not asked and bool(strong or (marked and len(text) >= LONG_LETTER))
     # A letter need not have any of those: several lines or a salutation will do.
     # One long line with neither is most likely an order about something else.
     return bool(marked or scam_check.links(text) or greeted) or text.count("\n") >= 2
