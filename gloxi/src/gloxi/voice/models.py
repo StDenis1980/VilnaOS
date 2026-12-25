@@ -2,11 +2,14 @@
 """What Gloxi downloads for its voice (ADR 0015, sections 1, 2 and 4).
 
 Every file is pinned by size and SHA-256, as the language model is
-(``gloxi.engine``). They come from the releases of sherpa-onnx on GitHub,
-which repackages the original models for the engine Gloxi uses; the
-licence is that of the original model, named here and shown to the person.
-The Ukrainian stress dictionary comes from PyPI instead (``STRESS_UK``).
-``tools/check_voice.py`` checks these values against GitHub and PyPI.
+(``gloxi.engine``). sherpa-onnx repackages the original models for the engine
+Gloxi uses; the licence is that of the original model, named here and shown
+to the person. The voices and the speech detector come from the releases of
+sherpa-onnx on GitHub. The speech recognition model comes file by file from
+the Hugging Face repository of the sherpa-onnx author, at a fixed commit
+(``PARAKEET``): a release file on GitHub can be replaced under the same name,
+a commit cannot. The Ukrainian stress dictionary comes from PyPI
+(``STRESS_UK``). ``tools/check_voice.py`` checks these values against all three.
 
 Languages without a voice here are read by eSpeak NG (``VOICES``): it is
 part of the package, needs no download, and sounds mechanical but clear.
@@ -14,6 +17,7 @@ part of the package, needs no download, and sounds mechanical but clear.
 
 from __future__ import annotations
 
+import hashlib
 from dataclasses import dataclass
 
 from gloxi.engine import ModelFile
@@ -21,11 +25,14 @@ from gloxi.i18n import N_
 
 RELEASES = "https://github.com/k2-fsa/sherpa-onnx/releases/download"
 PYPI = "https://files.pythonhosted.org/packages"
+HUGGING_FACE = "https://huggingface.co"
+PARAKEET_REPO = "csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8"
+PARAKEET_COMMIT = "1b9656b62082e659d631466eedad15e7fa75b2e0"
 
 
 @dataclass(frozen=True)
 class Pack:
-    """One download: an archive unpacked into ``folder``, or a single file."""
+    """One model: an archive unpacked into ``folder``, or one or more files."""
 
     key: str
     kind: str  # "stt", "vad", "piper", "kokoro" or "stress"
@@ -38,6 +45,8 @@ class Pack:
     base: str = ""
     # For a wheel (.whl, a zip): the only files taken from it, put flat in ``folder``.
     members: tuple[str, ...] = ()
+    # The other files of a model that is downloaded file by file, beside ``file``.
+    more: tuple[ModelFile, ...] = ()
 
     @property
     def archive(self) -> bool:
@@ -48,22 +57,69 @@ class Pack:
         return self.file.filename.endswith(".whl")
 
     @property
+    def files(self) -> tuple[ModelFile, ...]:
+        return (self.file, *self.more)
+
+    @property
     def size(self) -> int:
-        return self.file.size
+        return sum(f.size for f in self.files)
+
+    @property
+    def stamp(self) -> str:
+        """What the installed folder records: which pinned files it came from."""
+        if not self.more:
+            return self.file.sha256
+        return hashlib.sha256("".join(f.sha256 for f in self.files).encode()).hexdigest()
+
+
+_PARAKEET_NAME = "NVIDIA Parakeet TDT 0.6B v3 (int8)"
+_PARAKEET_FILES = f"{HUGGING_FACE}/{PARAKEET_REPO}/resolve/{PARAKEET_COMMIT}"
+_PARAKEET_SOURCE = N_("NVIDIA via sherpa-onnx on Hugging Face")
 
 
 # Section 1: NVIDIA Parakeet TDT 0.6B v3, int8 (25 European languages: ours but ca, gl, eu).
 PARAKEET = Pack(
     key="parakeet-tdt-0.6b-v3",
     kind="stt",
+    # Each file spelled out: tools/sbom_cdx.py and tools/test_model_licences.py
+    # read these calls without running them.
     file=ModelFile(
-        name="NVIDIA Parakeet TDT 0.6B v3 (int8)",
-        filename="sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2",
-        url=f"{RELEASES}/asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2",
-        sha256="daf34ca320386195087cf4a8fe1080b50cc3da2a5648a6a06291f69be5ca18e8",
-        size=488_343_609,
-        source=N_("NVIDIA via sherpa-onnx on GitHub"),
+        name=_PARAKEET_NAME,
+        filename="encoder.int8.onnx",
+        url=f"{_PARAKEET_FILES}/encoder.int8.onnx",
+        sha256="75746d7d8c3c386eb12e4a853f97bc821c577f2635aba078777ed3466c5dfd2f",
+        size=653_312_901,
+        source=_PARAKEET_SOURCE,
         licence="CC-BY-4.0",
+    ),
+    more=(
+        ModelFile(
+            name=_PARAKEET_NAME,
+            filename="decoder.int8.onnx",
+            url=f"{_PARAKEET_FILES}/decoder.int8.onnx",
+            sha256="0222a86147299d4dee90edf95b6d13827edb42ad8b7c9cf0b2582f030937c0b5",
+            size=11_845_274,
+            source=_PARAKEET_SOURCE,
+            licence="CC-BY-4.0",
+        ),
+        ModelFile(
+            name=_PARAKEET_NAME,
+            filename="joiner.int8.onnx",
+            url=f"{_PARAKEET_FILES}/joiner.int8.onnx",
+            sha256="cbd02f3696e9944970111fb439d9c3fd365a80374565f13f2b9c7007d253fc98",
+            size=6_355_277,
+            source=_PARAKEET_SOURCE,
+            licence="CC-BY-4.0",
+        ),
+        ModelFile(
+            name=_PARAKEET_NAME,
+            filename="tokens.txt",
+            url=f"{_PARAKEET_FILES}/tokens.txt",
+            sha256="d58544679ea4bc6ac563d1f545eb7d474bd6cfa467f0a6e2c1dc1c7d37e3c35d",
+            size=93_939,
+            source=_PARAKEET_SOURCE,
+            licence="CC-BY-4.0",
+        ),
     ),
     folder="sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8",
     author="NVIDIA (nvidia/parakeet-tdt-0.6b-v3)",

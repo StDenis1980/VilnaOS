@@ -36,10 +36,14 @@ from gloxi.voice.tts import Audio, SpeechError, Synthesizer, wav_to_audio
 
 def test_every_pack_is_pinned():
     for pack in models.PACKS:
-        assert re.fullmatch(r"[0-9a-f]{64}", pack.file.sha256), pack.key
-        assert pack.file.size > 0
-        assert pack.file.url.startswith((models.RELEASES + "/", models.PYPI + "/"))
-        assert pack.file.url.endswith("/" + pack.file.filename)
+        for model in pack.files:
+            assert re.fullmatch(r"[0-9a-f]{64}", model.sha256), pack.key
+            assert model.size > 0
+            # A GitHub release or PyPI file, or Hugging Face at a commit, never a branch.
+            assert model.url.startswith((models.RELEASES + "/", models.PYPI + "/")) or re.match(
+                rf"{models.HUGGING_FACE}/[^/]+/[^/]+/resolve/[0-9a-f]{{40}}/", model.url
+            ), model.url
+            assert model.url.endswith("/" + model.filename)
         assert pack.wheel == bool(pack.members), pack.key
         assert pack.file.licence in {"CC-BY-4.0", "MIT", "CC0-1.0", "Apache-2.0"}
         assert pack.author
@@ -652,7 +656,7 @@ def _fetching(tmp_path):
     """A fetch that 'downloads' tiny archives with the real packs' folder names."""
 
     def fetch(model, dest, **kw):
-        pack = next(p for p in models.PACKS if p.file is model)
+        pack = next(p for p in models.PACKS if model in p.files)
         kw["progress"](model.size, model.size)
         dest.mkdir(parents=True, exist_ok=True)
         target = dest / model.filename
@@ -666,11 +670,40 @@ def _fetching(tmp_path):
                 for member in pack.members:
                     zf.writestr(member, b"x")
         else:
-            target.write_bytes(b"vad")
+            target.write_bytes(b"one file")
         STAND_INS.add(target)  # counts as the pinned file (conftest.py)
         return target
 
     return fetch
+
+
+def test_a_model_of_several_files_keeps_what_it_has(tmp_path):
+    base = tmp_path / "voice"
+    fetch = _fetching(tmp_path)
+    fetched, seen = [], []
+
+    def failing(model, dest, **kw):
+        if model is models.PARAKEET.files[-1]:
+            raise EngineError("offline")
+        fetched.append(model.filename)
+        return fetch(model, dest, **kw)
+
+    with pytest.raises(EngineError):
+        store.install(models.PARAKEET, base, fetch=failing)
+    assert store.installed(models.PARAKEET, base) is None
+
+    def rest(model, dest, **kw):
+        fetched.append(model.filename)
+        return fetch(model, dest, **kw)
+
+    folder = store.install(
+        models.PARAKEET, base, fetch=rest, progress=lambda done, total: seen.append(done / total)
+    )
+    names = [f.filename for f in models.PARAKEET.files]
+    assert fetched == names  # each once: the retry fetched only the missing one
+    assert sorted(p.name for p in folder.iterdir()) == sorted([store.MARKER, *names])
+    assert store.installed(models.PARAKEET, base) == folder
+    assert seen == sorted(seen) and seen[-1] == 1.0
 
 
 def make_controller(tmp_path, view, **kwargs):
