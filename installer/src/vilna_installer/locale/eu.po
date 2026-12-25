@@ -592,18 +592,6 @@ msgstr "Idatzi gako hau edo atera iezaiozu argazki bat, eta gorde ordenagailutik
 msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if you forget the passphrase. Nobody else has it, not even Vilna."
 msgstr "Idatzi gako hau edo atera iezaiozu argazki bat, eta gorde ordenagailutik urrun. Pasaesaldia ahazten baduzu beharko duzu. Beste inork ez du, ezta Vilnak ere."
 
-msgid "To show that you saved it, type the last group of the key (8 letters):"
-msgstr "Gorde duzula baieztatzeko, idatzi gakoaren azken taldea (8 letra):"
-
-msgid "The last group of the recovery key"
-msgstr "Berreskuratze-gakoaren azken taldea"
-
-msgid "That is not the last group. Look at the key again."
-msgstr "Hori ez da azken taldea. Begiratu gakoa berriro."
-
-msgid "Right. The key is saved."
-msgstr "Zuzena. Gakoa gorde da."
-
 msgid "Recovery key, letter by letter: {key}"
 msgstr "Berreskuratze-gakoa, letraz letra: {key}"
 
@@ -724,6 +712,60 @@ msgstr "Berreskuratze-gakoa. Pantailan marraztuta dago soilik, beste programek i
 
 msgid "Read the key aloud"
 msgstr "Irakurri gakoa ozen"
+
+msgid "The disk is encrypted. Without this key, if the disk does not open any other way, nobody can get your files back: not you and not Vilna."
+msgstr "Diskoa zifratuta dago. Gako hau gabe, diskoa beste modu batean irekitzen ez bada, inork ezin ditu zure fitxategiak berreskuratu: ez zuk, ez Vilnak."
+
+msgid "Save it in two places if you can. Do not keep the only copy on this computer, in its bag or in a password manager on this computer."
+msgstr "Ahal baduzu, gorde bi lekutan. Ez utzi kopia bakarra ordenagailu honetan, bere zorroan edo ordenagailu honetako pasahitz-kudeatzaile batean."
+
+msgid "The key is typed with the dashes, exactly as shown. The small numbers are not part of it."
+msgstr "Gakoa marratxoekin idazten da, erakusten den bezala. Zenbaki txikiak ez dira gakoaren zati."
+
+msgid "Save to a USB stick"
+msgstr "Gorde USB memoria batean"
+
+msgid "Show as a QR code for a phone"
+msgstr "Erakutsi telefonorako QR kode gisa"
+
+msgid "Hide the QR code"
+msgstr "Ezkutatu QR kodea"
+
+msgid "QR code of the recovery key, for the camera of a phone"
+msgstr "Berreskuratze-gakoaren QR kodea, telefonoaren kamerarako"
+
+msgid "No USB stick to save to. Plug one in, wait a few seconds and press the button again."
+msgstr "Ez dago gordetzeko USB memoriarik. Konektatu bat, itxaron segundo batzuk eta sakatu botoia berriro."
+
+msgid "There is more than one USB stick. Leave only the one for the key and press again."
+msgstr "USB memoria bat baino gehiago dago. Utzi gakorako dena bakarrik eta sakatu berriro."
+
+msgid "Saved to the stick “{name}” as {file}. Keep the stick away from the computer."
+msgstr "«{name}» memorian gorde da, {file} izenarekin. Gorde memoria ordenagailutik aparte."
+
+msgid "The key could not be saved to this stick. Try another one."
+msgstr "Ezin izan da gakoa memoria honetan gorde. Saiatu beste batekin."
+
+msgid "Take the USB stick with the key out first, then press «{button}» again."
+msgstr "Lehenik atera gakoa duen USB memoria, eta gero sakatu «{button}» berriro."
+
+msgid "Vilna disk recovery key. When the computer asks for it at start, type it with the dashes:"
+msgstr "Vilna diskoaren berreskuratze-gakoa. Ordenagailuak abiaraztean eskatzen duenean, idatzi marratxoekin:"
+
+msgid "To show that you copied it right, type groups {first} and {second} (8 letters each):"
+msgstr "Ondo kopiatu duzula egiaztatzeko, idatzi {first}. eta {second}. taldeak (8 letra bakoitzak):"
+
+msgid "Group {n} of the recovery key"
+msgstr "Berreskuratze-gakoaren {n}. taldea"
+
+msgid "Group {n} does not match. Look at the key again."
+msgstr "{n}. taldea ez dator bat. Begiratu gakoa berriro."
+
+msgid "Right. Both groups match."
+msgstr "Ondo. Bi taldeak bat datoz."
+
+msgid "I saved the key, and not only on this computer"
+msgstr "Gakoa gorde dut, eta ez ordenagailu honetan bakarrik"
 
 msgid "Press the button yourself, with the keyboard or the mouse: Sandro does not take presses from other programs."
 msgstr "Sakatu botoia zeuk, teklatuarekin edo saguarekin: Sandrok ez ditu onartzen beste programen sakatzeak."

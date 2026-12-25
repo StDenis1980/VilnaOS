@@ -45,6 +45,7 @@
   "gloxi_need_ram": "Bent 8 GB operatyviosios atminties, geriau 16 GB; apie 3 GB laisvos vietos modeliui.",
   "gloxi_install_h": "Įdiegimas",
   "gloxi_install_soon": "Gloxi 0.1 pasirodys 2027 m. sausio pabaigoje. Iki tol galite <a href=\"{{guide_url}}\">jį sukompiliuoti iš pradinio kodo</a>.",
+  "gloxi_cra": "Bandomoji versija: ji dar neatitinka ES Kibernetinio atsparumo akto (CRA) reikalavimų ir teikiama tik bandymams.",
   "gloxi_step_download": "Atsisiųskite <code>gloxi.flatpak</code> ir <code>gloxi.flatpak.sha256</code> iš naujausios laidos:",
   "gloxi_releases": "Laidos GitHub",
   "gloxi_step_verify": "Patikrinkite, ar failas pilnas ir nebuvo pakeistas:",

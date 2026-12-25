@@ -291,9 +291,8 @@ jobs:
           python3 tools/test_hostile_text_corpus.py
           python3 tools/test_release_notes.py
           python3 tools/test_honest_claims.py
-      - name: Wave 16 tools and their tests (D259, D268 to D274, D277)
+      - name: Wave 16 tools and their tests (D268 to D274, D277)
         run: |
-          python3 tools/test_changed_packages.py
           python3 tools/test_check_firefox_policies.py
           VILNA_CHECK_FIREFOX_POLICIES=1 python3 tools/check_firefox_policies.py
           python3 tools/test_check_update_notices.py
@@ -376,6 +375,7 @@ jobs:
         run: |
           python3 tools/check_obs.py
           python3 tools/test_check_obs.py
+          python3 tools/test_changed_packages.py
       - name: Flatpak defaults are consistent
         run: |
           python3 tools/check_flatpak_defaults.py

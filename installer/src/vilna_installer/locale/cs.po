@@ -592,18 +592,6 @@ msgstr "Tento klíč si zapište nebo vyfoťte a uchovávejte ho mimo počítač
 msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if you forget the passphrase. Nobody else has it, not even Vilna."
 msgstr "Tento klíč si zapište nebo vyfoťte a uchovávejte ho mimo počítač. Budete ho potřebovat, když zapomenete heslovou frázi. Nikdo jiný ho nemá, ani Vilna."
 
-msgid "To show that you saved it, type the last group of the key (8 letters):"
-msgstr "Na potvrzení, že je klíč uložený, zadejte jeho poslední skupinu (8 písmen):"
-
-msgid "The last group of the recovery key"
-msgstr "Poslední skupina klíče pro obnovení"
-
-msgid "That is not the last group. Look at the key again."
-msgstr "To není poslední skupina. Podívejte se na klíč znovu."
-
-msgid "Right. The key is saved."
-msgstr "Správně. Klíč je uložený."
-
 msgid "Recovery key, letter by letter: {key}"
 msgstr "Klíč pro obnovení, písmeno po písmenu: {key}"
 
@@ -724,6 +712,60 @@ msgstr "Klíč pro obnovení. Je jen nakreslený na obrazovce, aby ho jiné prog
 
 msgid "Read the key aloud"
 msgstr "Přečíst klíč nahlas"
+
+msgid "The disk is encrypted. Without this key, if the disk does not open any other way, nobody can get your files back: not you and not Vilna."
+msgstr "Disk je zašifrovaný. Bez tohoto klíče, pokud se disk neotevře jinak, vaše soubory už nikdo nezíská zpět: ani vy, ani Vilna."
+
+msgid "Save it in two places if you can. Do not keep the only copy on this computer, in its bag or in a password manager on this computer."
+msgstr "Pokud můžete, uložte ho na dvě místa. Jedinou kopii nenechávejte v tomto počítači, v jeho brašně ani ve správci hesel v tomto počítači."
+
+msgid "The key is typed with the dashes, exactly as shown. The small numbers are not part of it."
+msgstr "Klíč se zadává se spojovníky, přesně jak je zobrazen. Malá čísla k němu nepatří."
+
+msgid "Save to a USB stick"
+msgstr "Uložit na USB flash disk"
+
+msgid "Show as a QR code for a phone"
+msgstr "Zobrazit jako QR kód pro telefon"
+
+msgid "Hide the QR code"
+msgstr "Skrýt QR kód"
+
+msgid "QR code of the recovery key, for the camera of a phone"
+msgstr "QR kód obnovovacího klíče pro fotoaparát telefonu"
+
+msgid "No USB stick to save to. Plug one in, wait a few seconds and press the button again."
+msgstr "Není žádný USB flash disk, na který uložit. Zasuňte ho, počkejte pár sekund a stiskněte tlačítko znovu."
+
+msgid "There is more than one USB stick. Leave only the one for the key and press again."
+msgstr "Je zasunuto více USB flash disků. Nechte jen ten pro klíč a stiskněte znovu."
+
+msgid "Saved to the stick “{name}” as {file}. Keep the stick away from the computer."
+msgstr "Uloženo na flash disk „{name}“ jako {file}. Flash disk uchovávejte mimo počítač."
+
+msgid "The key could not be saved to this stick. Try another one."
+msgstr "Klíč se na tento flash disk nepodařilo uložit. Zkuste jiný."
+
+msgid "Take the USB stick with the key out first, then press «{button}» again."
+msgstr "Nejprve vyjměte USB flash disk s klíčem a pak znovu stiskněte „{button}“."
+
+msgid "Vilna disk recovery key. When the computer asks for it at start, type it with the dashes:"
+msgstr "Obnovovací klíč disku Vilna. Když si ho počítač při spuštění vyžádá, zadejte ho se spojovníky:"
+
+msgid "To show that you copied it right, type groups {first} and {second} (8 letters each):"
+msgstr "Pro kontrolu, že jste ho opsali správně, zadejte skupiny {first} a {second} (po 8 písmenech):"
+
+msgid "Group {n} of the recovery key"
+msgstr "Skupina {n} obnovovacího klíče"
+
+msgid "Group {n} does not match. Look at the key again."
+msgstr "Skupina {n} nesouhlasí. Podívejte se na klíč znovu."
+
+msgid "Right. Both groups match."
+msgstr "Správně. Obě skupiny souhlasí."
+
+msgid "I saved the key, and not only on this computer"
+msgstr "Klíč je uložený, a to nejen v tomto počítači"
 
 msgid "Press the button yourself, with the keyboard or the mouse: Sandro does not take presses from other programs."
 msgstr "Stiskněte tlačítko přímo, klávesnicí nebo myší: Sandro nepřijímá stisky od jiných programů."

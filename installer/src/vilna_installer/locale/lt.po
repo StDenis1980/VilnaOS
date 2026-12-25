@@ -592,18 +592,6 @@ msgstr "Užsirašykite šį raktą arba jį nufotografuokite ir laikykite atskir
 msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if you forget the passphrase. Nobody else has it, not even Vilna."
 msgstr "Užsirašykite šį raktą arba jį nufotografuokite ir laikykite atskirai nuo kompiuterio. Jo prireiks, jei pamiršite slaptafrazę. Daugiau niekas jo neturi, net Vilna."
 
-msgid "To show that you saved it, type the last group of the key (8 letters):"
-msgstr "Kad patvirtintumėte, jog raktas išsaugotas, įveskite paskutinę jo grupę (8 raidės):"
-
-msgid "The last group of the recovery key"
-msgstr "Paskutinė atkūrimo rakto grupė"
-
-msgid "That is not the last group. Look at the key again."
-msgstr "Tai ne paskutinė grupė. Pažiūrėkite į raktą dar kartą."
-
-msgid "Right. The key is saved."
-msgstr "Teisingai. Raktas išsaugotas."
-
 msgid "Recovery key, letter by letter: {key}"
 msgstr "Atkūrimo raktas, raidė po raidės: {key}"
 
@@ -724,6 +712,60 @@ msgstr "Atkūrimo raktas. Jis tik nupieštas ekrane, kad kitos programos negalė
 
 msgid "Read the key aloud"
 msgstr "Perskaityti raktą balsu"
+
+msgid "The disk is encrypted. Without this key, if the disk does not open any other way, nobody can get your files back: not you and not Vilna."
+msgstr "Diskas užšifruotas. Be šio rakto, jei diskas neatsidarys kitaip, jūsų failų niekas nebeatgaus: nei jūs, nei Vilna."
+
+msgid "Save it in two places if you can. Do not keep the only copy on this computer, in its bag or in a password manager on this computer."
+msgstr "Jei galite, išsaugokite jį dviejose vietose. Nelaikykite vienintelės kopijos šiame kompiuteryje, jo krepšyje ar šio kompiuterio slaptažodžių tvarkytuvėje."
+
+msgid "The key is typed with the dashes, exactly as shown. The small numbers are not part of it."
+msgstr "Raktas įvedamas su brūkšneliais, tiksliai kaip parodyta. Maži skaičiai nėra rakto dalis."
+
+msgid "Save to a USB stick"
+msgstr "Išsaugoti USB atmintinėje"
+
+msgid "Show as a QR code for a phone"
+msgstr "Rodyti kaip QR kodą telefonui"
+
+msgid "Hide the QR code"
+msgstr "Slėpti QR kodą"
+
+msgid "QR code of the recovery key, for the camera of a phone"
+msgstr "Atkūrimo rakto QR kodas telefono kamerai"
+
+msgid "No USB stick to save to. Plug one in, wait a few seconds and press the button again."
+msgstr "Nėra USB atmintinės, į kurią būtų galima išsaugoti. Įkiškite ją, palaukite kelias sekundes ir vėl paspauskite mygtuką."
+
+msgid "There is more than one USB stick. Leave only the one for the key and press again."
+msgstr "Įkišta daugiau nei viena USB atmintinė. Palikite tik skirtą raktui ir paspauskite dar kartą."
+
+msgid "Saved to the stick “{name}” as {file}. Keep the stick away from the computer."
+msgstr "Išsaugota atmintinėje „{name}“ kaip {file}. Laikykite atmintinę atskirai nuo kompiuterio."
+
+msgid "The key could not be saved to this stick. Try another one."
+msgstr "Nepavyko išsaugoti rakto šioje atmintinėje. Pabandykite kitą."
+
+msgid "Take the USB stick with the key out first, then press «{button}» again."
+msgstr "Pirmiausia ištraukite USB atmintinę su raktu, tada vėl paspauskite „{button}“."
+
+msgid "Vilna disk recovery key. When the computer asks for it at start, type it with the dashes:"
+msgstr "Vilna disko atkūrimo raktas. Kai kompiuteris jo paprašys įsijungdamas, įveskite su brūkšneliais:"
+
+msgid "To show that you copied it right, type groups {first} and {second} (8 letters each):"
+msgstr "Kad patikrintumėte, ar teisingai nusirašėte, įveskite {first} ir {second} grupes (po 8 raides):"
+
+msgid "Group {n} of the recovery key"
+msgstr "Atkūrimo rakto {n} grupė"
+
+msgid "Group {n} does not match. Look at the key again."
+msgstr "{n} grupė nesutampa. Dar kartą pažiūrėkite į raktą."
+
+msgid "Right. Both groups match."
+msgstr "Teisingai. Abi grupės sutampa."
+
+msgid "I saved the key, and not only on this computer"
+msgstr "Raktą išsaugojau, ir ne tik šiame kompiuteryje"
 
 msgid "Press the button yourself, with the keyboard or the mouse: Sandro does not take presses from other programs."
 msgstr "Mygtuką paspauskite patys, klaviatūra ar pele: Sandro nepriima paspaudimų iš kitų programų."

@@ -50,6 +50,10 @@ HEADLINE_REQUIRED = ("uk", "en")
 KINDS = ("editorial", "vilna-pick", "sponsored")
 OTHER = "other"
 HOME = "home"
+# The small card beside the banner of the home page (the mosaic, point 3).
+HOME_CARD = "home-card"
+# The sections with a card there.
+HOME_SECTIONS = 2
 FORMAT = 1
 
 APP_ID = re.compile(r"^[A-Za-z_][\w-]*(\.[A-Za-z_][\w-]*){2,}$")
@@ -225,13 +229,19 @@ def _overlaps(a: tuple, b: tuple) -> bool:
 
 def validate_showcase(showcase: dict, sections: dict, picks: set[str] | None) -> list[str]:
     errors: list[str] = []
-    pages = {HOME} | {s.get("id") for s in sections.get("section", []) if isinstance(s, dict)}
+    section_ids = {s.get("id") for s in sections.get("section", []) if isinstance(s, dict)}
+    pages = {HOME, HOME_CARD} | section_ids
     enabled = showcase.get("sponsored_enabled", False)
     if not isinstance(enabled, bool):
         errors.append("showcase.toml: sponsored_enabled must be true or false")
         enabled = False
-    for key in sorted(set(showcase) - {"sponsored_enabled", "slot"}):
+    for key in sorted(set(showcase) - {"sponsored_enabled", "slot", "home_sections"}):
         errors.append(f"showcase.toml: unknown field {key!r}")
+    home = showcase.get("home_sections", [])
+    if (not isinstance(home, list) or len(home) > HOME_SECTIONS
+            or not all(isinstance(s, str) and s in section_ids and s != OTHER for s in home)
+            or len(set(home)) != len(home)):
+        errors.append(f"showcase.toml: home_sections is up to {HOME_SECTIONS} different section ids, not «{OTHER}»")
     slots = showcase.get("slot", [])
     if not isinstance(slots, list):
         return errors + ["showcase.toml: [[slot]] must be an array of tables"]
@@ -248,7 +258,7 @@ def validate_showcase(showcase: dict, sections: dict, picks: set[str] | None) ->
         where = f"slot {i + 1} ({page}, {app})"
         ok = True
         if page not in pages:
-            errors.append(f"{where}: no such page; use «{HOME}» or a section id")
+            errors.append(f"{where}: no such page; use «{HOME}», «{HOME_CARD}» or a section id")
             ok = False
         if kind not in KINDS:
             errors.append(f"{where}: kind must be one of {', '.join(KINDS)}")
@@ -278,6 +288,9 @@ def validate_showcase(showcase: dict, sections: dict, picks: set[str] | None) ->
                 errors.append(f"{where}: headline in a language outside ADR 0009: {lang}")
         sponsor = s.get("sponsor")
         if kind == "sponsored":
+            # The card has no «Реклама» mark yet, so nothing paid goes there.
+            if page == HOME_CARD:
+                errors.append(f"{where}: no sponsored slot on «{HOME_CARD}» until the card shows the ad mark")
             if not enabled:
                 errors.append(f"{where}: paid promotion is off (sponsored_enabled = false, ADR 0037 п. 8)")
             if not isinstance(sponsor, dict) or any(
@@ -378,7 +391,8 @@ def build(showcase: dict, sections: dict, texts: dict | None = None) -> dict:
         "categories": list(s["categories"]),
     } for s in sections["section"]]
     order = {s["id"]: n for n, s in enumerate(sections["section"], start=1)}
-    order[HOME] = 0
+    order[HOME] = -1
+    order[HOME_CARD] = 0
     slots = []
     for s in sorted(showcase.get("slot", []), key=lambda s: (order[s["page"]], s["position"], str(s["start"]))):
         slot = {
@@ -397,6 +411,7 @@ def build(showcase: dict, sections: dict, texts: dict | None = None) -> dict:
     return {
         "format": FORMAT,
         "sponsored_enabled": bool(showcase.get("sponsored_enabled", False)),
+        "home_sections": list(showcase.get("home_sections", [])),
         "sections": out_sections,
         "slots": slots,
         "texts": {a["id"]: {"hook": a["hook"], "reasons": a["reasons"], "trust": a["trust"]}

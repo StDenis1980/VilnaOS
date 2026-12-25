@@ -170,3 +170,22 @@ def test_a_village_the_list_does_not_have_is_still_found_as_written():
     coder = Geocoder(geo, enabled=True)
     assert coder.resolve("Львова") is not None
     assert coder.read_as("Львова") is None
+
+
+class Namesakes(Geo):
+    """A large city and a hamlet of unknown population under one name."""
+
+    def get(self, url: str, *, timeout: float, max_bytes: int) -> bytes:
+        if parse_qs(urlsplit(url).query)["name"][0] != "Wrocław":
+            return b"{}"
+        rows = [
+            {"name": "Wroclaw", "latitude": 51.1, "longitude": 17.0, "population": 672545},
+            {"name": "Wrocławki", "latitude": 53.3, "longitude": 18.6},
+        ]
+        return json.dumps({"results": rows}).encode()
+
+
+def test_a_city_read_from_a_case_beats_a_namesake_of_unknown_size():
+    coder = Geocoder(Namesakes(), enabled=True, region="pl_PL.UTF-8")
+    assert coder.resolve("Wrocławiu") == pytest.approx((51.1, 17.0))
+    assert coder.resolve("Wrocław") is None  # as written: still a choice, as before

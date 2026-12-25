@@ -32,11 +32,13 @@ _TOTAL = (
     # "Всього найменувань 1, на суму ...": the last line of the common Ukrainian
     # invoice, which has no "to pay" words.
     # The second is how a scan of a turned photo reads it.
-    "найменувань", "найменуване",
+    "найменувань", "найменуване", "найменуван»",
 )  # fmt: skip
 # Read only when no line above is there: a Spanish electricity bill also prints
 # "IMPORTE TOTAL" under the sum before tax.
 _TOTAL_LOOSE = ("importe total",)
+# A sum this much larger elsewhere on the page is that one plus the tax.
+_MAX_TAX = 1.3
 _DUE = (
     "сплатити до", "оплатити до", "термін сплати", "строк сплати", "термін оплати",
     "строк оплати", "pay by", "due date", "payment due", "due by", "fecha límite",
@@ -113,6 +115,7 @@ _COUNT = re.compile(r"найменуван\w*\s+(\d+)", re.IGNORECASE)
 
 _CURRENCY = r"(?:€|\$|£|₴|грн\.?|uah\b|eur\b|usd\b|gbp\b|zł|pln\b|kč|czk\b|lei\b|ron\b)"
 _NUMBER = r"\d{1,3}(?:[ \u00a0\u202f.,]\d{3})+(?:[.,]\d{2})?|\d+(?:[.,]\d{2})?"
+_MONEY_DIGITS = re.compile(_NUMBER)
 # A sum has a currency or two decimals, so "20 %" or an invoice number is none.
 # A minus or a typographic minus right before the sum is part of it (a refund).
 _SIGN = r"(?:(?<!\w)[-−]\s?)?"
@@ -241,6 +244,19 @@ def _values(lines: list[str], cues: tuple[str, ...], pattern: re.Pattern[str]) -
     return list(found.values())
 
 
+def _amount(value: str) -> float:
+    digits = re.sub(r"\D", "", _MONEY_DIGITS.search(value).group())
+    decimals = re.search(r"[.,]\d{2}(?!\d)", value)
+    return int(digits) / (100 if decimals else 1)
+
+
+def _loose(lines: list[str]) -> list[str]:
+    """The sums of the loose words, without one that may be the sum before tax."""
+    found = _values(lines, _TOTAL_LOOSE, _MONEY)
+    sums = [_amount(m) for line in lines for m in _MONEY.findall(line)]
+    return [v for v in found if not any(_amount(v) < s <= _amount(v) * _MAX_TAX for s in sums)]
+
+
 def _plain(value: str) -> str:
     """``value`` without links, addresses or markup; "" when it has one of the first two.
 
@@ -345,7 +361,7 @@ def from_text(text: str) -> Bill | None:
     """The bill in a text, or None."""
     lines = [line.strip() for line in text.splitlines() if line.strip()]
     # Sums that disagree leave the total out; the loose words do not settle them.
-    totals = _values(lines, _TOTAL, _MONEY) or _values(lines, _TOTAL_LOOSE, _MONEY)
+    totals = _values(lines, _TOTAL, _MONEY) or _loose(lines)
     total = totals[0] if len(totals) == 1 else ""
     due = _value(lines, _DUE, _DATE)
     if not (total or due):

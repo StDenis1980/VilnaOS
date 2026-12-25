@@ -70,9 +70,6 @@ UNKNOWN = "?"  # a working directory we cannot work out (a variable, a matrix va
 # is not a check when its name does not start with check_ or test_; if it is
 # really a check, rename it and call it from ci.yml instead of listing it here.
 NOT_A_CHECK: dict[str, str] = {
-    "tools/changed_packages.py": (
-        "it lists the packages a set of changed files needs rebuilt, run on demand; tools/test_changed_packages.py tests it in ci.yml"
-    ),
     "tools/check_searxng.py": (
         "lints the infra/searxng templates and is off unless VILNA_CHECK_SEARXNG=1; the folder still has findings, so ci.yml runs only tools/test_check_searxng.py for now"
     ),

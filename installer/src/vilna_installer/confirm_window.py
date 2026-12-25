@@ -21,14 +21,17 @@ Every program of the same user can reach this window through accessibility
 - The recovery key is drawn (``KeyView``), not a label: accessibility
   software gets only its name, not the letters. «Read the key aloud» says
   it through speech-dispatcher (``speech``), again only on a real press.
-- The last group is typed back into a password field, which does not give
-  its text to accessibility software either.
+- The QR code and the file on a USB stick (``keysave``) also come only from
+  a real press.
+- Two groups are typed back into password fields, which do not give their
+  text to accessibility software either.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
 from collections.abc import Callable
@@ -39,12 +42,14 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
+gi.require_version("Graphene", "1.0")
+from gi.repository import Adw, Gdk, Gio, GLib, Graphene, Gtk  # noqa: E402
 
 from vilna_installer import (  # noqa: E402
     a11y,
     confirm,
     encryption,
+    keysave,
     layout_hint,
     real_input,
     speech,
@@ -76,26 +81,90 @@ class KeyView(Gtk.Widget):
 
     A Gtk.Label would give its text to every program on the accessibility
     bus (AT-SPI Text); a plain widget that draws a Pango layout has no text
-    there, only the accessible name set here.
+    there, only the accessible name set here. Two rows of four groups, each
+    with its dash (the disk prompt takes the key only with them) and its
+    number above, small, for «type groups 3 and 6».
     """
 
-    def __init__(self, text: str, name: str) -> None:
+    COLUMNS = 4
+    GAP = 16  # between groups
+    ROW_GAP = 8
+
+    def __init__(self, groups: list[str], name: str) -> None:
         super().__init__(accessible_role=Gtk.AccessibleRole.IMG)
-        self._text = text
+        last = len(groups) - 1
+        self._groups = [g + ("-" if i < last else "") for i, g in enumerate(groups)]
         self.add_css_class("vilna-key")
         self.set_halign(Gtk.Align.START)
         self.update_property([Gtk.AccessibleProperty.LABEL], [name])
 
-    def _layout(self):
-        return self.create_pango_layout(self._text)
+    def _cells(self):
+        cells = []
+        for i, group in enumerate(self._groups):
+            number = self.create_pango_layout("")
+            number.set_markup(f'<span size="60%">{i + 1}</span>')
+            cells.append((number, self.create_pango_layout(group)))
+        width = max(text.get_pixel_size()[0] for _n, text in cells)
+        height = sum(layout.get_pixel_size()[1] for layout in cells[0])
+        return cells, width, height
 
     def do_measure(self, orientation, _for_size):
-        width, height = self._layout().get_pixel_size()
-        size = width if orientation == Gtk.Orientation.HORIZONTAL else height
+        cells, width, height = self._cells()
+        rows = (len(cells) + self.COLUMNS - 1) // self.COLUMNS
+        if orientation == Gtk.Orientation.HORIZONTAL:
+            size = self.COLUMNS * width + (self.COLUMNS - 1) * self.GAP
+        else:
+            size = rows * height + (rows - 1) * self.ROW_GAP
         return size, size, -1, -1
 
     def do_snapshot(self, snapshot) -> None:
-        snapshot.append_layout(self._layout(), self.get_color())
+        cells, width, height = self._cells()
+        color = self.get_color()
+        faint = color.copy()
+        faint.alpha *= 0.7
+        for i, (number, text) in enumerate(cells):
+            row, column = divmod(i, self.COLUMNS)
+            x, y = column * (width + self.GAP), row * (height + self.ROW_GAP)
+            for layout, ink in ((number, faint), (text, color)):
+                snapshot.save()
+                snapshot.translate(Graphene.Point().init(x, y))
+                snapshot.append_layout(layout, ink)
+                snapshot.restore()
+                y += layout.get_pixel_size()[1]
+
+
+class QrView(Gtk.Widget):
+    """A QR code, black on white in either theme: cameras expect it so."""
+
+    SQUARE = 6
+
+    def __init__(self, matrix: list[list[bool]], name: str) -> None:
+        super().__init__(accessible_role=Gtk.AccessibleRole.IMG)
+        self._matrix = matrix
+        self.set_halign(Gtk.Align.START)
+        self.update_property([Gtk.AccessibleProperty.LABEL], [name])
+
+    def do_measure(self, _orientation, _for_size):
+        size = len(self._matrix) * self.SQUARE
+        return size, size, -1, -1
+
+    def do_snapshot(self, snapshot) -> None:
+        black, white = Gdk.RGBA(), Gdk.RGBA()
+        black.parse("black")
+        white.parse("white")
+        side = len(self._matrix) * self.SQUARE
+        snapshot.append_color(white, Graphene.Rect().init(0, 0, side, side))
+        for y, row in enumerate(self._matrix):
+            for x, dark in enumerate(row):
+                if dark:
+                    square = Graphene.Rect().init(
+                        x * self.SQUARE, y * self.SQUARE, self.SQUARE, self.SQUARE
+                    )
+                    snapshot.append_color(black, square)
+
+
+def _text(label: str) -> Gtk.Label:
+    return Gtk.Label(label=label, xalign=0, wrap=True)
 
 
 def _row(title: str, subtitle: str | None = None, icon: str | None = None) -> Adw.ActionRow:
@@ -188,7 +257,11 @@ class ConfirmWindow(Adw.ApplicationWindow):
                 warn.add(_row(text, icon="dialog-information-symbolic"))
             page.append(warn)
 
+        self.survey = checked.survey
         self.entry: Gtk.Entry | None = None
+        self.entries: dict[int, Gtk.Entry] = {}
+        self.saved: Gtk.CheckButton | None = None
+        self.usb_disk: str | None = None  # the stick the key was written to
         if self.encrypted and s.ready:
             page.append(self._key_group())
 
@@ -250,34 +323,127 @@ class ConfirmWindow(Adw.ApplicationWindow):
             title=_(confirm.KEY_HEAD), description=_(confirm.key_lead(self.seen))
         )
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
-        # Two lines of four groups: readable and easy to copy by hand.
-        parts = encryption.groups(self.key)
-        shown = "  ".join(parts[:4]) + "\n" + "  ".join(parts[4:])
-        box.append(KeyView(shown, _(confirm.KEY_HIDDEN)))
+        box.append(_text(_(confirm.KEY_LOSS)))
+        box.append(KeyView(encryption.groups(self.key), _(confirm.KEY_HIDDEN)))
+        box.append(_text(_(confirm.KEY_EXACT)))
+        box.append(_text(_(confirm.KEY_SAVE)))
+
+        # One under another: the labels are long in some languages.
+        ways = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, halign=Gtk.Align.START)
         self.aloud: Gtk.Button | None = None
         if self.voice.available():
-            self.aloud = Gtk.Button(label=_(confirm.KEY_ALOUD), halign=Gtk.Align.START)
-            self.aloud.connect("clicked", self._on_aloud)
-            real_input.guard(self.aloud, self.gate)
-            box.append(self.aloud)
-        box.append(Gtk.Label(label=_(confirm.KEY_TYPE), xalign=0, wrap=True))
-        # A password field: its text does not go to accessibility software.
-        self.entry = Gtk.PasswordEntry(show_peek_icon=True, width_chars=14, halign=Gtk.Align.START)
-        self.entry.add_css_class("monospace")
-        self.entry.update_property([Gtk.AccessibleProperty.LABEL], [_(confirm.KEY_FIELD)])
-        self.entry.connect("changed", self._on_key)
-        box.append(self.entry)
+            self.aloud = self._way(ways, _(confirm.KEY_ALOUD), self._on_aloud)
+        self.usb = self._way(ways, _(confirm.KEY_USB), self._on_usb)
+        matrix = keysave.qr_matrix(self.key)
+        self.qr: QrView | None = None
+        self.qr_button: Gtk.Button | None = None
+        if matrix:
+            self.qr_button = self._way(ways, _(confirm.KEY_QR), self._on_qr)
+            self.qr = QrView(matrix, _(confirm.KEY_QR_NAME))
+            self.qr.set_visible(False)
+        box.append(ways)
+        self.usb_note = _text("")
+        self.usb_note.set_visible(False)
+        box.append(self.usb_note)
+        if self.qr:
+            box.append(self.qr)
+
+        asked = confirm.pick_groups(len(encryption.groups(self.key)))
+        box.append(_text(_(confirm.KEY_TYPE).format(first=asked[0] + 1, second=asked[1] + 1)))
+        fields = Gtk.Box(spacing=12)
+        for index in asked:
+            # A password field: its text does not go to accessibility software.
+            entry = Gtk.PasswordEntry(show_peek_icon=True, width_chars=12)
+            entry.add_css_class("monospace")
+            name = _(confirm.KEY_FIELD).format(n=index + 1)
+            entry.update_property([Gtk.AccessibleProperty.LABEL], [name])
+            entry.connect("changed", lambda _e, i=index: self._on_key(i))
+            column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+            number = Gtk.Label(
+                label=str(index + 1), xalign=0, accessible_role=Gtk.AccessibleRole.PRESENTATION
+            )
+            column.append(number)
+            column.append(entry)
+            fields.append(column)
+            self.entries[index] = entry
+        self.entry = self.entries[asked[0]]
+        box.append(fields)
         # Right under the field, at its left edge, in the window's colours (layout_hint.py).
         box.append(layout_hint.hint(_))
         self.key_note = Gtk.Label(xalign=0, wrap=True)
         box.append(self.key_note)
+        self.saved = Gtk.CheckButton(label=_(confirm.KEY_TICK))
+        self.saved.connect("toggled", lambda *_a: self._update())
+        box.append(self.saved)
         group.add(box)
         return group
 
-    def _on_aloud(self, button: Gtk.Button) -> None:
-        if not self.gate.allows(button):
-            self._not_real()
+    def _way(self, box: Gtk.Box, label: str, action: Callable) -> Gtk.Button:
+        """One way to keep or hear the key: only on a real press (ADR 0029)."""
+        button = Gtk.Button(label=label, halign=Gtk.Align.START)
+
+        def pressed(_b) -> None:
+            if not self.gate.allows(button):
+                self._not_real()
+                return
+            action()
+
+        button.connect("clicked", pressed)
+        real_input.guard(button, self.gate)
+        box.append(button)
+        return button
+
+    def _say_usb(self, text: str) -> None:
+        self.usb_note.set_label(text)
+        self.usb_note.set_visible(True)
+        a11y.announce(self.usb_note, text)
+
+    def _on_usb(self) -> None:
+        _ = self._
+        try:
+            # Looked at now: the stick may have been plugged in a moment ago.
+            survey = confirm.machines.survey(self.machine.disks())
+        except confirm.machines.MachineError:
+            survey = {"disks": []}
+        allowed = keysave.usb_devices(self.seen, survey)
+        sticks = [s for s in self.sticks() if s[0] in allowed]
+        if not sticks:
+            self._say_usb(_(confirm.USB_NONE))
             return
+        if len({allowed[device] for device, _name, _dir in sticks}) > 1:
+            self._say_usb(_(confirm.USB_MANY))
+            return
+        device, name, directory = sticks[0]
+        try:
+            path = keysave.write(directory, self.key, _(confirm.USB_HEADING))
+        except OSError:
+            self._say_usb(_(confirm.USB_FAILED))
+            return
+        self.usb_disk = allowed[device]
+        text = _(confirm.USB_SAVED).format(name=name, file=path.name)
+        # A stick that was not there when the plan was made has to go before
+        # the install: the plan is checked against the disks as they were.
+        if self.usb_disk not in {d.get("id") for d in self.survey.get("disks", [])}:
+            text += " " + _(confirm.USB_OUT).format(button=self.install.get_label())
+        self._say_usb(text)
+
+    def sticks(self) -> list[tuple[str, str, Path]]:
+        """Mounted, writable volumes: (device name, name shown, folder)."""
+        found = []
+        for mount in Gio.VolumeMonitor.get().get_mounts():
+            volume = mount.get_volume()
+            device = volume.get_identifier("unix-device") if volume else None
+            folder = mount.get_root().get_path()
+            if device and folder and os.access(folder, os.W_OK):
+                found.append((Path(device).name, mount.get_name(), Path(folder)))
+        return found
+
+    def _on_qr(self) -> None:
+        shown = not self.qr.get_visible()
+        self.qr.set_visible(shown)
+        self.qr_button.set_label(self._(confirm.KEY_QR_HIDE if shown else confirm.KEY_QR))
+
+    def _on_aloud(self) -> None:
         spoken = self._(confirm.KEY_SPOKEN).format(key=encryption.spoken(self.key))
         self.voice.say(spoken, self._.code)
 
@@ -299,15 +465,20 @@ class ConfirmWindow(Adw.ApplicationWindow):
     def _armed(self) -> bool:
         return time.monotonic() - self.shown_at >= confirm.ARM_SECONDS
 
-    def _on_key(self, entry: Gtk.Entry) -> None:
+    def _on_key(self, index: int) -> None:
         _ = self._
-        typed = entry.get_text()
-        self.key_ok = encryption.check_group(self.key, typed, confirm.CHECK_GROUP)
+        right = {
+            i: encryption.check_group(self.key, entry.get_text(), i)
+            for i, entry in self.entries.items()
+        }
+        self.key_ok = all(right.values())
+        entry = self.entries[index]
+        typed = encryption.normalize(entry.get_text())
         before = self.key_note.get_label()
         if self.key_ok:
             self.key_note.set_label(_(confirm.KEY_OK))
-        elif len(encryption.normalize(typed)) >= encryption.GROUP:
-            self.key_note.set_label(_(confirm.KEY_WRONG))
+        elif not right[index] and len(typed) >= encryption.GROUP:
+            self.key_note.set_label(_(confirm.KEY_WRONG).format(n=index + 1))
         else:
             self.key_note.set_label("")
         note = self.key_note.get_label()
@@ -320,7 +491,7 @@ class ConfirmWindow(Adw.ApplicationWindow):
     def ready(self) -> bool:
         if not self.summary.ready or not self._armed():
             return False
-        if self.encrypted and not self.key_ok:
+        if self.encrypted and not (self.key_ok and self.saved.get_active()):
             return False
         return not (self.understand is not None and not self.understand.get_active())
 
@@ -332,6 +503,12 @@ class ConfirmWindow(Adw.ApplicationWindow):
             self._not_real()
             return
         if not self.ready():
+            return
+        if self._stick_still_in():
+            note = self._(confirm.USB_OUT).format(button=self.install.get_label())
+            self._say_usb(note)
+            self.waiting.set_label(note)
+            self.waiting.set_visible(True)
             return
         try:
             digest = confirm.confirm(
@@ -350,6 +527,16 @@ class ConfirmWindow(Adw.ApplicationWindow):
         key = self.key if self.encrypted else None
         self.voice.close()
         self.finish(confirm.Outcome(True, digest, key))
+
+    def _stick_still_in(self) -> bool:
+        """The stick the key went to was plugged in after the plan was made, and still is."""
+        if self.usb_disk in {None, *(d.get("id") for d in self.survey.get("disks", []))}:
+            return False
+        try:
+            now = confirm.machines.survey(self.machine.disks())
+        except confirm.machines.MachineError:
+            return False  # the check below says what is wrong
+        return self.usb_disk in {d.get("id") for d in now["disks"]}
 
     def _go_back(self) -> None:
         # The key goes back too: shown once, it stays the same if the person returns.

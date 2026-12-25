@@ -48,6 +48,17 @@ MAX_SENTENCES = 3
 
 # What stands in the history for the pasted letter.
 KEPT = "[A letter the person asked to have explained. Its text is not kept.]"
+# What the model sees in place of an answer about a letter with signs of a scam: with
+# the program's lines in the history it repeated the demands, or copied their form and
+# asked for the card number itself (KLX, #807). The person still sees the real answer.
+WITHHELD = (
+    "[The program answered about a letter that shows signs of a scam. You have not been "
+    "given its text. If asked about it, say not to pay, not to open its links, not to give "
+    "card numbers or codes, and to check with the sender through their official site or app.]"
+)
+# After "paste it here", for how many messages a letter is still awaited.
+ASKED_TURNS = 3
+LONG_LETTER = 200
 
 LANGS = ("uk", "en", "es", "pl")
 
@@ -471,15 +482,23 @@ def wants(text: str) -> bool:
     return len(text.strip()) < 80 and bool(_THIS.search(_fold(question)))
 
 
-def follows(text: str) -> bool:
-    """Whether a message sent after "paste it here" is the letter itself."""
+def follows(text: str, *, later: bool = False) -> bool:
+    """Whether a message sent after "paste it here" is the letter itself.
+
+    ``later``: something else was said in between, so only clear letter marks count.
+    """
     text = text[:MAX_TEXT].strip()
     if len(text) < MIN_LETTER:
         return False
     marked = kind(text) or senders(text) or ibans(text) or _MONEY.search(text)
+    greeted = re.match(_fold(r"\W*(шановн|estimad|dear\b|szanown)"), _fold(text))
+    if later:
+        strong = ibans(text) or scam_check.links(text) or greeted
+        return not _WRITE.search(_fold(text)) and bool(
+            strong or (marked and len(text) >= LONG_LETTER)
+        )
     # A letter need not have any of those: several lines or a salutation will do.
     # One long line with neither is most likely an order about something else.
-    greeted = re.match(_fold(r"\W*(шановн|estimad|dear\b|szanown)"), _fold(text))
     return bool(marked or scam_check.links(text) or greeted) or text.count("\n") >= 2
 
 

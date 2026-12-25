@@ -77,3 +77,15 @@ Gloxi is the assistant of the Vilna system and runs on your computer. Among othe
 - show the state of backups and start a backup, and show the saved system states for rolling back an update.
 
 Gloxi does anything risky only after your "yes" through Sandro. Some abilities are turned on separately in the Gloxi settings: reminders, hardware information, weather and news. Live data from the network (weather, news) is available only when it is turned on and the network is allowed; otherwise Gloxi says plainly that there is no data.
+
+## How do I sign a document in Ukraine with an electronic signature: Diia.Signature, a qualified signature, a key file?
+
+You sign on a website in the browser, for example czo.gov.ua/sign or ca.diia.gov.ua/sign. Diia.Signature is the simplest: on the site choose "Дія.Підпис", scan the QR code with the Diia app on your phone and confirm there. It is available to holders of a Ukrainian ID card or a biometric passport. A cloud signature from a bank or service is similar: choose "Хмарний" on the site, pick your provider and confirm in its app. For a key file (Key-6.dat, .pfx, .jks) the signing sites ask you to select the file and enter its password. We have not yet tried these methods on Vilna. Hardware keys (tokens, smart cards) need extra software and are not tested on Vilna, so do not rely on them. Enter the key file and password only on the official site; do not give them to Gloxi, which does not sign documents.
+
+## How do I log in to government sites and sign in Spain: Cl@ve, an FNMT certificate, AutoFirma, DNIe?
+
+For logging in the simplest is Cl@ve: Cl@ve Móvil (a QR code and the Cl@ve app on your phone) or Cl@ve Permanente, where the site accepts them. It works in the browser with no certificate on the computer. An FNMT certificate can be a .p12 or .pfx file, for example a copy from the FNMT mobile app, added to Firefox: Settings, "Privacy & Security", "View Certificates", "Your Certificates", "Import". That is enough for logging in, according to the Agencia Tributaria instructions for Firefox on Linux. Signing with AutoFirma and a DNIe card in a reader are not tested on Vilna: we do not promise that they work. AutoFirma for Linux has a known error with a certificate from the Firefox store; choosing the .p12 file itself sometimes helps. If you have to sign urgently, have a fallback. Never send anyone your certificate file or its password, Gloxi included.
+
+## What is the European Digital Identity Wallet (EUDI Wallet), and can I use it from a computer?
+
+It is an app with which a person in the EU will be able to prove who they are and show documents. Using it is voluntary. Every EU country was due to offer a wallet by the end of 2026, but not all made it: in Spain it had not been launched for everyone as of December 2026. Large companies such as banks have to accept the wallet from about the end of 2027. From a computer it is meant to be used through the phone: the site shows a QR code, you scan it with the wallet and confirm on the phone. Vilna has no wallet program of its own, and logging in with a wallet has not been tested on Vilna yet.

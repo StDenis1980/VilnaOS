@@ -2049,6 +2049,16 @@ def test_the_disks_the_live_system_started_from_are_read_from_odd_answers(monkey
     assert isinstance(names, set) and all(isinstance(n, str) and n for n in names)
 
 
+def test_the_medium_of_vilnas_live_image_is_found(monkeypatch):
+    # Missed, the guess took the person's own USB stick for the live medium (VM, 24.12.2026).
+    def reply(argv, **kwargs):
+        out = "/dev/zz9\n" if argv[-1] == "/run/overlay/live" else "overlay\n"
+        return subprocess.CompletedProcess(argv, 0, stdout=out, stderr="")
+
+    monkeypatch.setattr(subprocess, "run", reply)
+    assert machine.live_boot_disks() == {"zz9"}
+
+
 def test_a_missing_findmnt_means_no_boot_disk_is_known(monkeypatch):
     def boom(argv, **kwargs):
         raise OSError("no findmnt")

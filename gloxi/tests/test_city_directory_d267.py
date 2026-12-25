@@ -644,16 +644,25 @@ def test_polish_follow_up_with_a_model_that_echoes_the_weekday() -> None:
     assert _places(calls) == ["Краків"]
 
 
+def _sent_word_for(calls: list[tuple[str, dict[str, Any]]], town: str) -> bool:
+    """The person's own word was sent (#836), and the weather server reads it as ``town``."""
+    places = _places(calls)
+    if len(places) != 1:
+        return False
+    found = cities.nominative(places[0])
+    return found is not None and found[0] == town
+
+
 def test_follow_up_about_a_new_town_still_asks_the_model() -> None:
     recipe, calls, asked = _follow_up("а у Львові?", {"place": "Львів", "days": 0}, "Київ")
     assert recipe == "weather" and asked == 1
-    assert _places(calls) == ["Львів"]
+    assert _places(calls) == ["Львові"] and _sent_word_for(calls, "Львів")
 
 
 @pytest.mark.parametrize(("text", "town"), [("а в Рівному?", "Рівне"), ("а в Сумах?", "Суми")])
 def test_follow_up_about_a_town_whose_name_is_also_a_common_word(text: str, town: str) -> None:
     _, calls, asked = _follow_up(text, {"place": town, "days": 0}, "Київ")
-    assert asked == 1 and _places(calls) == [town]
+    assert asked == 1 and _sent_word_for(calls, town), _places(calls)
 
 
 def _question(text: str, model_answer: dict[str, Any]) -> list[Any]:
