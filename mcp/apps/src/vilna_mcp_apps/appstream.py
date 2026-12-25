@@ -32,6 +32,11 @@ PICKS_FILES = (
     Path("/usr/share/swcatalog/xml/vilna-software-picks.xml"),
     Path("/var/lib/swcatalog/xml/vilna-software-picks.xml"),
 )
+# What «Крамниця» does not show (obs/packages/vilna-store-content, ADR 0037 p. 11).
+HIDDEN_FILES = (
+    Path("/usr/share/swcatalog/xml/vilna-store-hidden.xml"),
+    Path("/var/lib/swcatalog/xml/vilna-store-hidden.xml"),
+)
 PICK_KEY = "Vilna::Pick"
 VERIFIED_KEY = "flathub::verification::verified"
 
@@ -171,3 +176,20 @@ def read_picks(files: Iterable[Path] = PICKS_FILES) -> dict[str, str]:
             if c.custom.get(PICK_KEY):
                 picks[c.id] = c.custom[PICK_KEY]
     return picks
+
+
+def read_hidden(files: Iterable[Path] = HIDDEN_FILES) -> frozenset[str]:
+    """The ids of ``merge="remove-component"`` entries; missing files are skipped."""
+    hidden: set[str] = set()
+    for path in files:
+        try:
+            with path.open("rb") as f:
+                raw = f.read(MAX_APPSTREAM_BYTES + 1)
+            if len(raw) > MAX_APPSTREAM_BYTES:
+                continue
+            for el in ET.fromstring(raw).iter("component"):
+                if el.get("merge") == "remove-component":
+                    hidden.add(_app_id((el.findtext("id") or "").strip()))
+        except (OSError, ValueError, LookupError, ET.ParseError):
+            continue
+    return frozenset(h for h in hidden if is_app_id(h))

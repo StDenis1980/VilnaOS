@@ -27,7 +27,7 @@ from vilna_mcp_apps.apps import (
     Installed,
     MemoryBackend,
 )
-from vilna_mcp_apps.appstream import Component, read_picks
+from vilna_mcp_apps.appstream import Component, read_hidden, read_picks
 
 PROTOCOL_VERSIONS = ("2025-06-18", "2025-03-26", "2024-11-05")
 
@@ -364,6 +364,6 @@ def main(argv: list[str] | None = None) -> int:
         except (ImportError, ValueError) as e:
             print(f"vilna-mcp-apps: libflatpak is not available ({e})", file=sys.stderr)
             return 2
-        apps = Apps(backend, picks=read_picks())
+        apps = Apps(backend, picks=read_picks(), hidden=read_hidden())
     Server(apps).serve(sys.stdin, sys.stdout)
     return 0

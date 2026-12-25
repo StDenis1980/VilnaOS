@@ -42,6 +42,7 @@ from gloxi import (
     morning_digest,
     recipes,
     saved_place,
+    secretary_find,
     secretary_quick,
     secretary_settings,
     secretary_toggles,
@@ -52,7 +53,7 @@ from gloxi import sources as source_list
 from gloxi.llm import Message, ModelError, ModelUnavailable
 from gloxi.mail_flow import MailFlow
 from gloxi.recipes import function_for
-from gloxi.request_guard import request_part
+from gloxi.request_guard import negated, own_words, request_part
 from gloxi.tools import (
     CALENDAR_TOOL,
     FILES_TOOL,
@@ -162,6 +163,7 @@ QUICK = frozenset(
 MAX_REPLY = 2000
 MAX_EMAIL_CHARS = 4000
 MAX_LISTED = 8
+MAX_FOUND = 5  # apps offered for one purpose
 MAX_LINE = 120
 MAX_EXCERPT = 240
 MAX_PLACE = 80
@@ -451,6 +453,23 @@ def detect(tools: FileTools, text: str, state: State | None = None) -> str | Non
     return None if recipe in _CHANGES else recipe
 
 
+def _app_wanted(tools: FileTools, text: str) -> str | None:
+    """What a request for an app says it is for (``secretary_find.query``), or None."""
+    # A search changes nothing, so a question is a request too ("which app can I use…?"):
+    # only quoted or reported words and a "no" keep the recipe away.
+    asked = own_words(text)
+    if not asked or negated(asked):
+        return None
+    folded = _folded_words(asked)
+    if (
+        not _available(tools, APPS_TOOL, "search")
+        or _said(folded, secretary_find.ALREADY)
+        or _said(folded, secretary_quick.OPEN_WORD)
+    ):
+        return None
+    return secretary_find.query(asked)
+
+
 # "What do I have today?", the first button of the empty window (gloxi.gui.cards.STARTERS)
 # and its translations in po/: none of them names the calendar. Only these whole sentences.
 _TODAY_STARTERS = frozenset(
@@ -485,6 +504,8 @@ def _detect(tools: FileTools, text: str, state: State | None) -> str | None:
         and _available(tools, MAIL_TOOL, "read_message", "save_draft")
     ):
         return "mail_reply"  # "reply to her that I agree", right after a search
+    if _app_wanted(tools, text) is not None:
+        return "apps_find"  # before mail and weather: "an app for the weather" is an app
     if tuple(re.findall(r"\w+", _fold(text))) in _TODAY_STARTERS and _available(
         tools, CALENDAR_TOOL, "list_events"
     ):
@@ -1334,6 +1355,7 @@ WHY["apps_list"] = {
     "en": "Show the installed programs",
     "es": "Mostrar los programas instalados",
 }
+WHY["apps_find"] = secretary_find.WHY
 WHY["apps_open"] = {
     "uk": "Відкрити програму, про яку ти просиш",
     "en": "Open the program you asked for",
@@ -1397,6 +1419,7 @@ class Secretary:
             **secretary_quick.SAY[self.lang],
             **secretary_settings.SAY[self.lang],
             **secretary_toggles.SAY[self.lang],
+            **secretary_find.SAY[self.lang],
         }
         yield from getattr(self, f"_{recipe}")(text, say)
 
@@ -2171,6 +2194,43 @@ class Secretary:
             yield say["apps_none"]
             return
         yield say["apps_head"] + "\n" + "\n".join(f"• {a['name']}" for a in apps)
+
+    def _apps_find(self, text: str, say: dict[str, str]) -> Iterator[str]:
+        wanted = _app_wanted(self.tools, text)
+        if not wanted:
+            yield say["find_need"]
+            return
+        arguments = {"query": wanted, "limit": MAX_FOUND, "language": self.lang.split("@")[0]}
+        outcome = self._call(APPS_TOOL, "search", arguments)
+        listed = outcome.result.get("apps") if isinstance(outcome.result, dict) else None
+        if outcome.status != "done" or not isinstance(listed, list):
+            yield self._not_done(say, outcome, "find_failed")
+            return
+        rows, offer, names = [], None, []
+        for app in [a for a in listed if isinstance(a, dict)][:MAX_FOUND]:
+            name = plain_line(str(app.get("name") or app.get("app_id") or ""))[:MAX_TITLE]
+            if not name:
+                continue
+            names.append(name.casefold())
+            summary = plain_line(str(app.get("summary") or ""))[:MAX_LINE]
+            marks = [say["find_pick"]] if app.get("pick") else []
+            if app.get("installed") is True:
+                marks.append(say["find_installed"])
+            else:
+                offer = offer or (name, plain_line(str(app.get("app_id") or name))[:MAX_LINE])
+            row = f"• {name} — {summary}" if summary else f"• {name}"
+            rows.append(f"{row} ({', '.join(marks)})" if marks else row)
+        if not rows:
+            yield say["find_none"].format(query=plain_line(wanted))
+            return
+        answer = say["find_head"] + "\n" + "\n".join(rows)
+        if offer:
+            name, app_id = offer
+            # "Firefox" also finds "Firefox ESR", and the install would ask which: the id then.
+            if sum(name.casefold() in other for other in names) > 1:
+                name = app_id
+            answer += "\n\n" + say["find_how"].format(name=name)
+        yield answer
 
     def _apps_open(self, text: str, say: dict[str, str]) -> Iterator[str]:
         folded = _folded_words(text)
