@@ -179,6 +179,14 @@ EXCEPTIONS: tuple[AllowedRow, ...] = (
         "invented values that these tests pass in on purpose (hostile input, checks of checks)",
     ),
     AllowedRow(
+        "phone",
+        "gloxi/src/gloxi/data/crisis_lines.toml|gloxi/tests/test_crisis_lines.py",
+        "43800017967|3280011728|420800012058|498000002600|34900861441|33805080466"
+        "|448081642432|3531800817519|39800939092|37080000414|318002300405|48800088141"
+        "|351800780756|40800400597",
+        "public free helplines of the Ukrainian psychological association (help.npa-ua.org)",
+    ),
+    AllowedRow(
         "iban",
         HOSTILE_TESTS,
         "de89370400440532013000",
