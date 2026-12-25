@@ -30,6 +30,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The pull request's merge commit and its base: see the next step.
+          fetch-depth: 2
+      - name: Did this pull request change the checks themselves?
+        id: changed
+        run: |
+          checks=true
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            files=$(git diff --no-renames --name-only HEAD^1 HEAD)
+            grep -qE '^(tools/|\.github/workflows/ci\.yml$)' <<<"$files" || checks=false
+          fi
+          echo "checks=$checks" >> "$GITHUB_OUTPUT"
       - name: Check SPDX headers
         run: python3 tools/check_spdx.py
       - name: Check the site (site/README.md)
@@ -395,6 +407,9 @@ jobs:
           python3 tools/test_tester_selfcheck.py
           python3 tools/test_dualboot_report.py
       - name: The checks survive hostile input
+        # About 45 minutes. A pull request runs it only when it changes tools/
+        # or this file; every push to main and the nightly run always do.
+        if: steps.changed.outputs.checks == 'true'
         run: |
           python3 tools/test_hostile_checks.py
       - name: The quality report works
