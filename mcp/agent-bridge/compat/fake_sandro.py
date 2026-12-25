@@ -105,10 +105,15 @@ class FakeSandro:
         self.path = os.path.join(directory, "agents.sock")
         self.log: list = []
         log = self.log
+        # Clear it to play a person who has not answered the pairing window yet.
+        self.answered = threading.Event()
+        self.answered.set()
+        answered = self.answered
 
         class Handler(socketserver.StreamRequestHandler):
             def handle(self):
                 for line in self.rfile:
+                    answered.wait()
                     try:
                         reply = answer(json.loads(line), log)
                     except ValueError:
