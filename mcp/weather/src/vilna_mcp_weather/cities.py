@@ -75,6 +75,43 @@ _CYRILLIC = re.compile(r"[\u0400-\u04ff]")
 _SPLIT = re.compile(r"([ -])")
 
 
+# Day, month, season and time words whose endings the case rules would otherwise
+# turn into a listed town name: "monday" -> "monda", "today" -> "toda",
+# "środy" -> "środa". Written as folded by ``fold``; compared without diacritics.
+_NOT_PLACES = frozenset(
+    [
+        "monday",
+        "today",
+        "noon",
+        "lundi",
+        "mardi",
+        "jeudi",
+        "matin",
+        "hoy",
+        "june",
+        "july",
+        "junio",
+        "julio",
+        "domani",
+        "ieri",
+        "srody",
+        "soboty",
+        "березні",
+        "липні",
+        "зими",
+    ]
+)
+
+
+def _plain(text: str) -> str:
+    """``text`` without diacritics, so that "środy" and "srody" are one word."""
+    decomposed = unicodedata.normalize("NFD", text).replace("ł", "l")
+    return "".join(ch for ch in decomposed if not unicodedata.combining(ch))
+
+
+_NOT_PLACES_PLAIN = frozenset(_plain(word) for word in _NOT_PLACES)
+
+
 def fold(name: str) -> str:
     text = unicodedata.normalize("NFC", name).casefold()
     return " ".join(text.replace("’", "'").replace("ʼ", "'").split())
@@ -130,6 +167,8 @@ def nominative(place: str, language: str | None = None) -> tuple[str, str] | Non
         return None
     text = fold(place)
     if not text or len(text) > 100 or is_city(text):
+        return None
+    if _plain(text) in _NOT_PLACES_PLAIN:
         return None
     pieces = _SPLIT.split(text)
     if len(pieces) > 2 * MAX_WORDS - 1:

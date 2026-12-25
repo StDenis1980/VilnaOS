@@ -1,0 +1,1086 @@
+{
+ "spdx": "GPL-3.0-or-later",
+ "about": "D262: 120 synthetic bills (40 uk, 40 es, 40 pl). All companies, people, addresses, accounts and references are invented. total/due are the values a person reads as the amount to pay and the due date, as written in the document; an empty string means the document does not state it (or states two different ones, which must not be chosen between).",
+ "bills": [
+  {
+   "id": "uk-01",
+   "lang": "uk",
+   "category": "simple",
+   "text": "КП «ВИГАДАНА ВОДА»\nКвитанція за водопостачання, листопад 2026\nОсобовий рахунок: 0000-1111\nСпожито 12 м³ по 38,40 грн\nРазом до сплати: 460,80 грн\nСплатити до 15.01.2027",
+   "total": "460,80 грн",
+   "due": "15.01.2027",
+   "note": ""
+  },
+  {
+   "id": "uk-02",
+   "lang": "uk",
+   "category": "vat",
+   "text": "ТОВ «ВИГАДАНИЙ СЕРВІС»\nРахунок на оплату № 17 від 01.12.2026\nПокупець: ФОП Вигаданий Покупець\n№  Товари (роботи, послуги)  Кількість  Ціна  Сума\n1  Обслуговування офісу за листопад  1 послуга  1 000,00  1 000,00\nРазом без ПДВ: 1 000,00\nПДВ 20%: 200,00\nРазом до сплати: 1 200,00 грн\nСплатити до 10.12.2026",
+   "total": "1 200,00 грн",
+   "due": "10.12.2026",
+   "note": ""
+  },
+  {
+   "id": "uk-03",
+   "lang": "uk",
+   "category": "vat",
+   "text": "ТОВ «ВИГАДАНА ФІРМА»\nРахунок на оплату № 5 від 15 січня 2027 р.\n№  Товари (роботи, послуги)  Кількість  Ціна  Сума\n1  Супровід програми за грудень  1 послуга  10 000,00  10 000,00\nРазом:  10 000,00\nВсього із ПДВ: 12 000,00\nВсього найменувань 1, на суму 12 000,00 грн.",
+   "total": "12 000,00 грн.",
+   "due": "",
+   "note": "типова українська рахунок-фактура без строку оплати"
+  },
+  {
+   "id": "uk-04",
+   "lang": "uk",
+   "category": "previous_balance",
+   "text": "КП «ВИГАДАНЕ ТЕПЛО»\nКвитанція за опалення\nБорг на початок періоду: 120,00 грн\nНараховано за листопад: 340,80 грн\nРазом до сплати: 460,80 грн\nСплатити до 20.12.2026",
+   "total": "460,80 грн",
+   "due": "20.12.2026",
+   "note": ""
+  },
+  {
+   "id": "uk-05",
+   "lang": "uk",
+   "category": "previous_balance",
+   "text": "АТ «ВИГАДАНА ЕНЕРГІЯ»\nРахунок за електроенергію\nПереплата на початок періоду: 50,00 грн\nНараховано за період: 410,80 грн\nДо сплати з урахуванням переплати: 360,80 грн\nТермін оплати: 25.12.2026",
+   "total": "360,80 грн",
+   "due": "25.12.2026",
+   "note": ""
+  },
+  {
+   "id": "uk-06",
+   "lang": "uk",
+   "category": "number_format",
+   "text": "ТОВ «ВИГАДАНИЙ ІНТЕРНЕТ»\nРахунок за інтернет\nРазом до сплати: 1 234,56 грн\nСплатити до 05.01.2027",
+   "total": "1 234,56 грн",
+   "due": "05.01.2027",
+   "note": "пробіл як роздільник тисяч"
+  },
+  {
+   "id": "uk-07",
+   "lang": "uk",
+   "category": "number_format",
+   "text": "ТОВ «ВИГАДАНИЙ ІНТЕРНЕТ»\nРахунок за інтернет\nРазом до сплати: 1 234,56 грн\nСплатити до 05.01.2027",
+   "total": "1 234,56 грн",
+   "due": "05.01.2027",
+   "note": "нерозривний пробіл як роздільник тисяч; значення повертається зі звичайним пробілом"
+  },
+  {
+   "id": "uk-08",
+   "lang": "uk",
+   "category": "number_format",
+   "text": "ТОВ «ВИГАДАНИЙ ІНТЕРНЕТ»\nРахунок за інтернет\nРазом до сплати: 1 234,56 грн\nСплатити до 05.01.2027",
+   "total": "1 234,56 грн",
+   "due": "05.01.2027",
+   "note": "вузький нерозривний пробіл як роздільник тисяч"
+  },
+  {
+   "id": "uk-09",
+   "lang": "uk",
+   "category": "number_format",
+   "text": "ОСББ «ВИГАДАНИЙ ДІМ»\nКвитанція за утримання будинку\nРазом до сплати: 2.345,60 грн\nСплатити до 05.01.2027",
+   "total": "2.345,60 грн",
+   "due": "05.01.2027",
+   "note": "крапка як роздільник тисяч"
+  },
+  {
+   "id": "uk-10",
+   "lang": "uk",
+   "category": "number_format",
+   "text": "ТОВ «ВИГАДАНИЙ ЗВ'ЯЗОК»\nРахунок за мобільний зв'язок\nРазом до сплати: 460.80 грн\nСплатити до 05.01.2027",
+   "total": "460.80 грн",
+   "due": "05.01.2027",
+   "note": "крапка як десятковий роздільник"
+  },
+  {
+   "id": "uk-11",
+   "lang": "uk",
+   "category": "number_format",
+   "text": "КП «ВИГАДАНА ВОДА»\nРазом до сплати: ₴460,80\nСплатити до 15.01.2027",
+   "total": "₴460,80",
+   "due": "15.01.2027",
+   "note": "валюта перед сумою"
+  },
+  {
+   "id": "uk-12",
+   "lang": "uk",
+   "category": "number_format",
+   "text": "КП «ВИГАДАНА ВОДА»\nРазом до сплати: 460,80 UAH\nСплатити до 15.01.2027",
+   "total": "460,80 UAH",
+   "due": "15.01.2027",
+   "note": "код валюти після суми"
+  },
+  {
+   "id": "uk-13",
+   "lang": "uk",
+   "category": "number_format",
+   "text": "КП «ВИГАДАНА ВОДА»\nРазом до сплати: 27 000 грн. 50 коп.\nСплатити до 15.01.2027",
+   "total": "27 000 грн. 50 коп.",
+   "due": "15.01.2027",
+   "note": "гривні й копійки окремо"
+  },
+  {
+   "id": "uk-14",
+   "lang": "uk",
+   "category": "number_format",
+   "text": "КП «ВИГАДАНА ВОДА»\nРазом до сплати: 460,8 грн\nСплатити до 15.01.2027",
+   "total": "460,8 грн",
+   "due": "15.01.2027",
+   "note": "одна цифра після коми"
+  },
+  {
+   "id": "uk-15",
+   "lang": "uk",
+   "category": "date_format",
+   "text": "КП «ВИГАДАНА ВОДА»\nРазом до сплати: 460,80 грн\nСплатити до 15/01/2027",
+   "total": "460,80 грн",
+   "due": "15/01/2027",
+   "note": "дата через скісну риску"
+  },
+  {
+   "id": "uk-16",
+   "lang": "uk",
+   "category": "date_format",
+   "text": "КП «ВИГАДАНА ВОДА»\nРазом до сплати: 460,80 грн\nСплатити до 2027-01-15",
+   "total": "460,80 грн",
+   "due": "2027-01-15",
+   "note": "дата ISO"
+  },
+  {
+   "id": "uk-17",
+   "lang": "uk",
+   "category": "date_format",
+   "text": "КП «ВИГАДАНА ВОДА»\nРазом до сплати: 460,80 грн\nСплатити до 15 січня 2027 р.",
+   "total": "460,80 грн",
+   "due": "15 січня 2027",
+   "note": "назва місяця українською"
+  },
+  {
+   "id": "uk-18",
+   "lang": "uk",
+   "category": "date_format",
+   "text": "КП «ВИГАДАНА ВОДА»\nРазом до сплати: 460,80 грн\nСплатити до 15.01.27",
+   "total": "460,80 грн",
+   "due": "15.01.27",
+   "note": "двозначний рік"
+  },
+  {
+   "id": "uk-19",
+   "lang": "uk",
+   "category": "date_format",
+   "text": "КП «ВИГАДАНА ВОДА»\nРазом до сплати: 460,80 грн\nСплатити до: 15. 01. 2027",
+   "total": "460,80 грн",
+   "due": "15. 01. 2027",
+   "note": "пробіли навколо крапок у даті"
+  },
+  {
+   "id": "uk-20",
+   "lang": "uk",
+   "category": "issue_vs_due",
+   "text": "ТОВ «ВИГАДАНИЙ СЕРВІС»\nРахунок від 01.12.2026\nДата складання: 01.12.2026\nРазом до сплати: 1 200,00 грн\nСтрок оплати: 15.12.2026",
+   "total": "1 200,00 грн",
+   "due": "15.12.2026",
+   "note": "дата виставлення перед строком оплати"
+  },
+  {
+   "id": "uk-21",
+   "lang": "uk",
+   "category": "issue_vs_due",
+   "text": "ТОВ «ВИГАДАНИЙ СЕРВІС»\nСплатити до 15.12.2026, дата рахунку 01.12.2026\nРазом до сплати: 1 200,00 грн",
+   "total": "1 200,00 грн",
+   "due": "15.12.2026",
+   "note": "строк і дата виставлення в одному рядку"
+  },
+  {
+   "id": "uk-22",
+   "lang": "uk",
+   "category": "issue_vs_due",
+   "text": "КП «ВИГАДАНА ВОДА»\nПопередні показання від 01.11.2026: 120\nПоточні показання від 01.12.2026: 132\nРазом до сплати: 460,80 грн\nСплатити до 15.12.2026\nДата останньої оплати: 10.11.2026",
+   "total": "460,80 грн",
+   "due": "15.12.2026",
+   "note": "дати показань і останньої оплати поруч"
+  },
+  {
+   "id": "uk-23",
+   "lang": "uk",
+   "category": "relative_due",
+   "text": "КП «ВИГАДАНА ВОДА»\nРазом до сплати: 460,80 грн\nСплатити до кінця місяця",
+   "total": "460,80 грн",
+   "due": "кінця місяця",
+   "note": "відносний строк"
+  },
+  {
+   "id": "uk-24",
+   "lang": "uk",
+   "category": "relative_due",
+   "text": "ТОВ «ВИГАДАНИЙ СЕРВІС»\nРазом до сплати: 1 200,00 грн\nОплатити до 10 числа наступного місяця",
+   "total": "1 200,00 грн",
+   "due": "10 числа наступного місяця",
+   "note": "відносний строк"
+  },
+  {
+   "id": "uk-25",
+   "lang": "uk",
+   "category": "layout",
+   "text": "КП «ВИГАДАНА ВОДА»\nРазом до сплати:\n460,80 грн\nСплатити до:\n15.01.2027",
+   "total": "460,80 грн",
+   "due": "15.01.2027",
+   "note": "значення на наступному рядку"
+  },
+  {
+   "id": "uk-26",
+   "lang": "uk",
+   "category": "layout",
+   "text": "КП «ВИГАДАНА ВОДА»\nРАЗОМ ДО СПЛАТИ: 460,80 ГРН\nСПЛАТИТИ ДО 15.01.2027",
+   "total": "460,80 ГРН",
+   "due": "15.01.2027",
+   "note": "великі літери"
+  },
+  {
+   "id": "uk-27",
+   "lang": "uk",
+   "category": "layout",
+   "text": "КП «ВИГАДАНА ВОДА»\nРазом до сплати: 460,80 грн   Сплатити до: 15.01.2027",
+   "total": "460,80 грн",
+   "due": "15.01.2027",
+   "note": "сума і строк в одному рядку"
+  },
+  {
+   "id": "uk-28",
+   "lang": "uk",
+   "category": "layout",
+   "text": "КП «ВИГАДАНА ВОДА»\nРазом до сплати: 460,80 грн | Сплатити до: 15.01.2027",
+   "total": "460,80 грн",
+   "due": "15.01.2027",
+   "note": "стовпчики таблиці"
+  },
+  {
+   "id": "uk-29",
+   "lang": "uk",
+   "category": "wording",
+   "text": "КП «ВИГАДАНА ВОДА»\nСума до сплати: 460,80 грн\nОстанній день оплати: 15.01.2027",
+   "total": "460,80 грн",
+   "due": "15.01.2027",
+   "note": "«Останній день оплати»"
+  },
+  {
+   "id": "uk-30",
+   "lang": "uk",
+   "category": "wording",
+   "text": "КП «ВИГАДАНА ВОДА»\nВсього до сплати: 460,80 грн\nОплатіть, будь ласка, до 15.01.2027",
+   "total": "460,80 грн",
+   "due": "15.01.2027",
+   "note": "«Оплатіть, будь ласка, до»"
+  },
+  {
+   "id": "uk-31",
+   "lang": "uk",
+   "category": "wording",
+   "text": "КП «ВИГАДАНА ВОДА»\nУсього до сплати: 460,80 грн\nСтрок сплати – 15.01.2027",
+   "total": "460,80 грн",
+   "due": "15.01.2027",
+   "note": "тире після підпису"
+  },
+  {
+   "id": "uk-32",
+   "lang": "uk",
+   "category": "vat",
+   "text": "ТОВ «ВИГАДАНИЙ СЕРВІС»\nСума без ПДВ: 1 000,00 грн\nПДВ 20%: 200,00 грн\nРазом до сплати (з ПДВ): 1 200,00 грн\nу тому числі ПДВ 200,00 грн\nСплатити до 10.12.2026",
+   "total": "1 200,00 грн",
+   "due": "10.12.2026",
+   "note": "ПДВ окремим рядком і «у тому числі»"
+  },
+  {
+   "id": "uk-33",
+   "lang": "uk",
+   "category": "edge",
+   "text": "ТОВ «ВИГАДАНИЙ СЕРВІС»\nРазом до сплати: 1 200,00 грн\nСплатити до 10.12.2026\nСплатити до 20.12.2026",
+   "total": "1 200,00 грн",
+   "due": "",
+   "note": "два різні строки: не обирати між ними"
+  },
+  {
+   "id": "uk-34",
+   "lang": "uk",
+   "category": "edge",
+   "text": "ТОВ «ВИГАДАНИЙ СЕРВІС»\nРазом до сплати: 1 200,00 грн\nСплатити до 10.12.2026\nСтрок оплати: 10/12/2026",
+   "total": "1 200,00 грн",
+   "due": "10.12.2026",
+   "note": "той самий строк двічі в різних форматах"
+  },
+  {
+   "id": "uk-35",
+   "lang": "uk",
+   "category": "edge",
+   "text": "КП «ВИГАДАНА ВОДА»\nРазом до сплати: 460,80 грн",
+   "total": "460,80 грн",
+   "due": "",
+   "note": "строку немає"
+  },
+  {
+   "id": "uk-36",
+   "lang": "uk",
+   "category": "edge",
+   "text": "КП «ВИГАДАНА ВОДА»\nСплатити до 15.01.2027",
+   "total": "",
+   "due": "15.01.2027",
+   "note": "суми немає"
+  },
+  {
+   "id": "uk-37",
+   "lang": "uk",
+   "category": "edge",
+   "text": "ТОВ «ВИГАДАНИЙ СЕРВІС»\nРахунок-фактура\nПередоплата: 500,00 грн\nРазом до сплати: 700,00 грн\nСплатити до 10.12.2026",
+   "total": "700,00 грн",
+   "due": "10.12.2026",
+   "note": "передоплата поруч"
+  },
+  {
+   "id": "uk-38",
+   "lang": "uk",
+   "category": "edge",
+   "text": "КП «ВИГАДАНА ВОДА»\nПеня за прострочення: 12,40 грн\nБорг за попередні періоди: 300,00 грн\nСума до сплати з урахуванням боргу та пені: 773,20 грн\nСплатити до 15.01.2027",
+   "total": "773,20 грн",
+   "due": "15.01.2027",
+   "note": "борг і пеня окремо від підсумку"
+  },
+  {
+   "id": "uk-39",
+   "lang": "uk",
+   "category": "edge",
+   "text": "ТОВ «ВИГАДАНИЙ СЕРВІС»\nРахунок на оплату № 18\nРазом до сплати: 12 345 678,90 грн\nСплатити до 10.12.2026",
+   "total": "12 345 678,90 грн",
+   "due": "10.12.2026",
+   "note": "мільйони"
+  },
+  {
+   "id": "uk-40",
+   "lang": "uk",
+   "category": "edge",
+   "text": "КП «ВИГАДАНА ВОДА»\nНараховано: 460,80 грн\nПільга: 92,16 грн\nДо сплати: 368,64 грн\nСплатити до 15.01.2027",
+   "total": "368,64 грн",
+   "due": "15.01.2027",
+   "note": "пільга"
+  },
+  {
+   "id": "es-01",
+   "lang": "es",
+   "category": "simple",
+   "text": "LUZ INVENTADA, S.A.\nFactura de electricidad\nPeriodo de facturación: 01/11/2026 - 30/11/2026\nTérmino de energía: 42,15 €\nIVA (21 %): 8,85 €\nTotal a pagar: 51,00 €\nFecha límite de pago: 15/01/2027",
+   "total": "51,00 €",
+   "due": "15/01/2027",
+   "note": ""
+  },
+  {
+   "id": "es-02",
+   "lang": "es",
+   "category": "vat",
+   "text": "AGUA INVENTADA, S.L.\nFactura nº F-0000-12\nBase imponible: 20,00 €\nIVA 10 %: 2,00 €\nTotal factura: 22,00 €\nVencimiento: 20/01/2027",
+   "total": "22,00 €",
+   "due": "20/01/2027",
+   "note": ""
+  },
+  {
+   "id": "es-03",
+   "lang": "es",
+   "category": "vat",
+   "text": "DATOS DE LA FACTURA DE ELECTRICIDAD\nIMPORTE FACTURA: 48,40 €\nFecha de cargo: 3 de marzo de 2027\nRemite: LUZ INVENTADA S.A.U.\nIMPORTE TOTAL 40,00",
+   "total": "48,40 €",
+   "due": "3 de marzo de 2027",
+   "note": "«IMPORTE TOTAL» тут — сума без податку"
+  },
+  {
+   "id": "es-04",
+   "lang": "es",
+   "category": "previous_balance",
+   "text": "GAS INVENTADO, S.A.\nSaldo anterior: 15,30 €\nConsumo del periodo: 35,70 €\nTotal a pagar: 51,00 €\nFecha de vencimiento: 15/01/2027",
+   "total": "51,00 €",
+   "due": "15/01/2027",
+   "note": ""
+  },
+  {
+   "id": "es-05",
+   "lang": "es",
+   "category": "previous_balance",
+   "text": "TELEFONÍA INVENTADA, S.A.\nSaldo a favor: 10,00 €\nImporte del periodo: 40,00 €\nTotal a pagar: 30,00 €\nVencimiento: 15/01/2027",
+   "total": "30,00 €",
+   "due": "15/01/2027",
+   "note": "переплата"
+  },
+  {
+   "id": "es-06",
+   "lang": "es",
+   "category": "number_format",
+   "text": "COMUNIDAD INVENTADA\nRecibo de comunidad\nTotal a pagar: 1.234,56 €\nFecha límite de pago: 05/01/2027",
+   "total": "1.234,56 €",
+   "due": "05/01/2027",
+   "note": "крапка як роздільник тисяч"
+  },
+  {
+   "id": "es-07",
+   "lang": "es",
+   "category": "number_format",
+   "text": "COMUNIDAD INVENTADA\nTotal a pagar: 1 234,56 €\nFecha límite de pago: 05/01/2027",
+   "total": "1 234,56 €",
+   "due": "05/01/2027",
+   "note": "пробіл як роздільник тисяч"
+  },
+  {
+   "id": "es-08",
+   "lang": "es",
+   "category": "number_format",
+   "text": "COMUNIDAD INVENTADA\nTotal a pagar: 1 234,56 €\nFecha límite de pago: 05/01/2027",
+   "total": "1 234,56 €",
+   "due": "05/01/2027",
+   "note": "нерозривний пробіл"
+  },
+  {
+   "id": "es-09",
+   "lang": "es",
+   "category": "number_format",
+   "text": "COMUNIDAD INVENTADA\nTotal a pagar: 1 234,56 €\nFecha límite de pago: 05/01/2027",
+   "total": "1 234,56 €",
+   "due": "05/01/2027",
+   "note": "вузький нерозривний пробіл"
+  },
+  {
+   "id": "es-10",
+   "lang": "es",
+   "category": "number_format",
+   "text": "SERVICIOS INVENTADOS, S.L.\nTotal a pagar: €1.234,56\nVencimiento: 05/01/2027",
+   "total": "€1.234,56",
+   "due": "05/01/2027",
+   "note": "валюта перед сумою"
+  },
+  {
+   "id": "es-11",
+   "lang": "es",
+   "category": "number_format",
+   "text": "SERVICIOS INVENTADOS, S.L.\nTotal a pagar: 1.234,56€\nVencimiento: 05/01/2027",
+   "total": "1.234,56€",
+   "due": "05/01/2027",
+   "note": "без пробілу перед €"
+  },
+  {
+   "id": "es-12",
+   "lang": "es",
+   "category": "number_format",
+   "text": "SERVICIOS INVENTADOS, S.L.\nTotal a pagar: 51,00 EUR\nVencimiento: 05/01/2027",
+   "total": "51,00 EUR",
+   "due": "05/01/2027",
+   "note": "код валюти"
+  },
+  {
+   "id": "es-13",
+   "lang": "es",
+   "category": "number_format",
+   "text": "SERVICIOS INVENTADOS, S.L.\nTotal a pagar: 1.234.567,89 €\nVencimiento: 05/01/2027",
+   "total": "1.234.567,89 €",
+   "due": "05/01/2027",
+   "note": "мільйони"
+  },
+  {
+   "id": "es-14",
+   "lang": "es",
+   "category": "number_format",
+   "text": "SERVICIOS INVENTADOS, S.L.\nTotal a pagar: 1234,56 €\nVencimiento: 05/01/2027",
+   "total": "1234,56 €",
+   "due": "05/01/2027",
+   "note": "без роздільника тисяч"
+  },
+  {
+   "id": "es-15",
+   "lang": "es",
+   "category": "date_format",
+   "text": "LUZ INVENTADA, S.A.\nTotal a pagar: 51,00 €\nFecha límite de pago: 15.01.2027",
+   "total": "51,00 €",
+   "due": "15.01.2027",
+   "note": "дата через крапку"
+  },
+  {
+   "id": "es-16",
+   "lang": "es",
+   "category": "date_format",
+   "text": "LUZ INVENTADA, S.A.\nTotal a pagar: 51,00 €\nVencimiento: 2027-01-15",
+   "total": "51,00 €",
+   "due": "2027-01-15",
+   "note": "дата ISO"
+  },
+  {
+   "id": "es-17",
+   "lang": "es",
+   "category": "date_format",
+   "text": "LUZ INVENTADA, S.A.\nTotal a pagar: 51,00 €\nFecha de vencimiento: 15 de enero de 2027",
+   "total": "51,00 €",
+   "due": "15 de enero de 2027",
+   "note": "назва місяця іспанською"
+  },
+  {
+   "id": "es-18",
+   "lang": "es",
+   "category": "date_format",
+   "text": "LUZ INVENTADA, S.A.\nTotal a pagar: 51,00 €\nVencimiento: 1 de enero de 2027",
+   "total": "51,00 €",
+   "due": "1 de enero de 2027",
+   "note": "однозначний день"
+  },
+  {
+   "id": "es-19",
+   "lang": "es",
+   "category": "date_format",
+   "text": "LUZ INVENTADA, S.A.\nTotal a pagar: 51,00 €\nVencimiento: 15 / 01 / 2027",
+   "total": "51,00 €",
+   "due": "15 / 01 / 2027",
+   "note": "пробіли навколо скісних рисок"
+  },
+  {
+   "id": "es-20",
+   "lang": "es",
+   "category": "date_format",
+   "text": "LUZ INVENTADA, S.A.\nTotal a pagar: 51,00 €\nVencimiento: 15-01-2027",
+   "total": "51,00 €",
+   "due": "15-01-2027",
+   "note": "дата через дефіс"
+  },
+  {
+   "id": "es-21",
+   "lang": "es",
+   "category": "issue_vs_due",
+   "text": "LUZ INVENTADA, S.A.\nFecha de emisión: 01/12/2026\nPeriodo: 01/11/2026 a 30/11/2026\nTotal a pagar: 51,00 €\nFecha límite de pago: 15/01/2027",
+   "total": "51,00 €",
+   "due": "15/01/2027",
+   "note": "дата виставлення перед строком"
+  },
+  {
+   "id": "es-22",
+   "lang": "es",
+   "category": "issue_vs_due",
+   "text": "LUZ INVENTADA, S.A.\nFecha de emisión: 01/12/2026. Vencimiento: 15/01/2027\nTotal a pagar: 51,00 €",
+   "total": "51,00 €",
+   "due": "15/01/2027",
+   "note": "обидві дати в одному рядку"
+  },
+  {
+   "id": "es-23",
+   "lang": "es",
+   "category": "issue_vs_due",
+   "text": "LUZ INVENTADA, S.A.\nTotal a pagar: 51,00 €\nFecha de vencimiento: 15/01/2027\nFecha de la última lectura: 30/11/2026",
+   "total": "51,00 €",
+   "due": "15/01/2027",
+   "note": "дата показань після строку"
+  },
+  {
+   "id": "es-24",
+   "lang": "es",
+   "category": "relative_due",
+   "text": "LUZ INVENTADA, S.A.\nTotal a pagar: 51,00 €\nPagar antes de fin de mes",
+   "total": "51,00 €",
+   "due": "fin de mes",
+   "note": "відносний строк"
+  },
+  {
+   "id": "es-25",
+   "lang": "es",
+   "category": "relative_due",
+   "text": "SERVICIOS INVENTADOS, S.L.\nTotal a pagar: 51,00 €\nFecha límite de pago: 30 días desde la fecha de la factura",
+   "total": "51,00 €",
+   "due": "30 días desde la fecha de la factura",
+   "note": "відносний строк"
+  },
+  {
+   "id": "es-26",
+   "lang": "es",
+   "category": "layout",
+   "text": "LUZ INVENTADA, S.A.\nTotal a pagar:\n51,00 €\nVencimiento:\n15/01/2027",
+   "total": "51,00 €",
+   "due": "15/01/2027",
+   "note": "значення на наступному рядку"
+  },
+  {
+   "id": "es-27",
+   "lang": "es",
+   "category": "layout",
+   "text": "LUZ INVENTADA, S.A.\nTOTAL A PAGAR 51,00 €\nVENCIMIENTO 15/01/2027",
+   "total": "51,00 €",
+   "due": "15/01/2027",
+   "note": "великі літери"
+  },
+  {
+   "id": "es-28",
+   "lang": "es",
+   "category": "layout",
+   "text": "RED INVENTADA, S.A.U.\nFecha de vencimiento 03/03/2027 Total a pagar 30,00 €\nNº Producto o servicio Cantidad Importe IVA (21%) Total\n1  Fibra de ejemplo 100Mb  1  24,79  5,21  30,00\nTotal factura: 30,00 €",
+   "total": "30,00 €",
+   "due": "03/03/2027",
+   "note": "строк і сума в одному рядку, таблиця"
+  },
+  {
+   "id": "es-29",
+   "lang": "es",
+   "category": "layout",
+   "text": "LUZ INVENTADA, S.A.\nTotal a pagar: 51,00 € | Fecha límite de pago: 15/01/2027",
+   "total": "51,00 €",
+   "due": "15/01/2027",
+   "note": "стовпчики таблиці"
+  },
+  {
+   "id": "es-30",
+   "lang": "es",
+   "category": "wording",
+   "text": "LUZ INVENTADA, S.A.\nImporte a pagar: 51,00 €\nFecha de pago: 15/01/2027",
+   "total": "51,00 €",
+   "due": "15/01/2027",
+   "note": "«Importe a pagar», «Fecha de pago»"
+  },
+  {
+   "id": "es-31",
+   "lang": "es",
+   "category": "wording",
+   "text": "LUZ INVENTADA, S.A.\nTotal a pagar (IVA incluido): 51,00 €\nDomiciliación bancaria el 15/01/2027",
+   "total": "51,00 €",
+   "due": "15/01/2027",
+   "note": "списання з рахунку"
+  },
+  {
+   "id": "es-32",
+   "lang": "es",
+   "category": "vat",
+   "text": "SERVICIOS INVENTADOS, S.L.\nBase imponible: 100,00 €\nIVA 21 %: 21,00 €\nTotal a pagar: 121,00 € (IVA incluido)\nVencimiento: 15/01/2027",
+   "total": "121,00 €",
+   "due": "15/01/2027",
+   "note": ""
+  },
+  {
+   "id": "es-33",
+   "lang": "es",
+   "category": "vat",
+   "text": "SERVICIOS INVENTADOS, S.L.\nBase imponible: 100,00 €\nIVA 21 %: 21,00 €\nRetención IRPF 15 %: -15,00 €\nTotal a pagar: 106,00 €\nVencimiento: 15/01/2027",
+   "total": "106,00 €",
+   "due": "15/01/2027",
+   "note": "утримання податку"
+  },
+  {
+   "id": "es-34",
+   "lang": "es",
+   "category": "edge",
+   "text": "LUZ INVENTADA, S.A.\nTotal a pagar: 51,00 €\nVencimiento: 15/01/2027\nFecha límite de pago: 31/01/2027",
+   "total": "51,00 €",
+   "due": "",
+   "note": "два різні строки"
+  },
+  {
+   "id": "es-35",
+   "lang": "es",
+   "category": "edge",
+   "text": "LUZ INVENTADA, S.A.\nTotal a pagar: 30,00 €\nTotal factura: 48,40 €\nVencimiento: 15/01/2027",
+   "total": "",
+   "due": "15/01/2027",
+   "note": "два різні підсумки"
+  },
+  {
+   "id": "es-36",
+   "lang": "es",
+   "category": "edge",
+   "text": "LUZ INVENTADA, S.A.\nTotal a pagar: 51,00 €",
+   "total": "51,00 €",
+   "due": "",
+   "note": "строку немає"
+  },
+  {
+   "id": "es-37",
+   "lang": "es",
+   "category": "edge",
+   "text": "LUZ INVENTADA, S.A.\nTotal a pagar: -12,00 € (a devolver)",
+   "total": "-12,00 €",
+   "due": "",
+   "note": "від'ємна сума: повернення коштів"
+  },
+  {
+   "id": "es-38",
+   "lang": "es",
+   "category": "edge",
+   "text": "LUZ INVENTADA, S.A.\nTotal a pagar: 51,00 €\nVencimiento: 15/01/2027 (domiciliado)",
+   "total": "51,00 €",
+   "due": "15/01/2027",
+   "note": "примітка після дати"
+  },
+  {
+   "id": "es-39",
+   "lang": "es",
+   "category": "edge",
+   "text": "AGUA INVENTADA, S.L.\nCuota fija: 8,00 €\nConsumo: 30,00 €\nCanon: 4,00 €\nIVA 10 %: 4,20 €\nTotal a pagar: 46,20 €\nFecha límite de pago: 15/01/2027",
+   "total": "46,20 €",
+   "due": "15/01/2027",
+   "note": "кілька складових"
+  },
+  {
+   "id": "es-40",
+   "lang": "es",
+   "category": "number_format",
+   "text": "SERVICIOS INVENTADOS, S.L.\nTotal a pagar: 1,234.56 EUR\nVencimiento: 05/01/2027",
+   "total": "1,234.56 EUR",
+   "due": "05/01/2027",
+   "note": "англійський формат числа"
+  },
+  {
+   "id": "pl-01",
+   "lang": "pl",
+   "category": "simple",
+   "text": "ZMYŚLONE CIEPŁO S.A.\nRachunek za ogrzewanie\nOpłata za ogrzewanie: 312,45 zł\nDo zapłaty: 312,45 zł\nTermin płatności: 10 stycznia 2027",
+   "total": "312,45 zł",
+   "due": "10 stycznia 2027",
+   "note": ""
+  },
+  {
+   "id": "pl-02",
+   "lang": "pl",
+   "category": "vat",
+   "text": "ZMYŚLONE USŁUGI sp. z o.o.\nFaktura VAT nr FV/0000/12/2026\nWartość netto: 100,00 zł\nVAT 23%: 23,00 zł\nDo zapłaty: 123,00 zł\nTermin płatności: 10.01.2027",
+   "total": "123,00 zł",
+   "due": "10.01.2027",
+   "note": ""
+  },
+  {
+   "id": "pl-03",
+   "lang": "pl",
+   "category": "vat",
+   "text": "ZMYŚLONE USŁUGI sp. z o.o.\nFaktura VAT\nRazem netto: 1 000,00 zł\nVAT 8%: 80,00 zł\nRazem brutto: 1 080,00 zł\nRazem do zapłaty: 1 080,00 zł\nPłatne do: 10.01.2027",
+   "total": "1 080,00 zł",
+   "due": "10.01.2027",
+   "note": ""
+  },
+  {
+   "id": "pl-04",
+   "lang": "pl",
+   "category": "previous_balance",
+   "text": "ZMYŚLONA ENERGIA S.A.\nZaległość z poprzednich okresów: 50,00 zł\nNależność za okres: 262,45 zł\nDo zapłaty: 312,45 zł\nTermin płatności: 10.01.2027",
+   "total": "312,45 zł",
+   "due": "10.01.2027",
+   "note": ""
+  },
+  {
+   "id": "pl-05",
+   "lang": "pl",
+   "category": "previous_balance",
+   "text": "ZMYŚLONA ENERGIA S.A.\nNadpłata: 12,45 zł\nNależność za okres: 324,90 zł\nDo zapłaty: 312,45 zł\nTermin płatności: 10.01.2027",
+   "total": "312,45 zł",
+   "due": "10.01.2027",
+   "note": "переплата"
+  },
+  {
+   "id": "pl-06",
+   "lang": "pl",
+   "category": "number_format",
+   "text": "ZMYŚLONE CIEPŁO S.A.\nDo zapłaty: 1 234,56 zł\nTermin płatności: 10.01.2027",
+   "total": "1 234,56 zł",
+   "due": "10.01.2027",
+   "note": "пробіл як роздільник тисяч"
+  },
+  {
+   "id": "pl-07",
+   "lang": "pl",
+   "category": "number_format",
+   "text": "ZMYŚLONE CIEPŁO S.A.\nDo zapłaty: 1 234,56 zł\nTermin płatności: 10.01.2027",
+   "total": "1 234,56 zł",
+   "due": "10.01.2027",
+   "note": "нерозривний пробіл"
+  },
+  {
+   "id": "pl-08",
+   "lang": "pl",
+   "category": "number_format",
+   "text": "ZMYŚLONE CIEPŁO S.A.\nDo zapłaty: 1.234,56 zł\nTermin płatności: 10.01.2027",
+   "total": "1.234,56 zł",
+   "due": "10.01.2027",
+   "note": "крапка як роздільник тисяч"
+  },
+  {
+   "id": "pl-09",
+   "lang": "pl",
+   "category": "number_format",
+   "text": "ZMYŚLONE CIEPŁO S.A.\nDo zapłaty: 312,45zł\nTermin płatności: 10.01.2027",
+   "total": "312,45zł",
+   "due": "10.01.2027",
+   "note": "без пробілу перед zł"
+  },
+  {
+   "id": "pl-10",
+   "lang": "pl",
+   "category": "number_format",
+   "text": "ZMYŚLONE CIEPŁO S.A.\nDo zapłaty: 1 234,56 PLN\nPłatne do: 10.01.2027",
+   "total": "1 234,56 PLN",
+   "due": "10.01.2027",
+   "note": "код валюти"
+  },
+  {
+   "id": "pl-11",
+   "lang": "pl",
+   "category": "number_format",
+   "text": "ZMYŚLONE CIEPŁO S.A.\nDo zapłaty: 1 234 567,89 zł\nTermin płatności: 10.01.2027",
+   "total": "1 234 567,89 zł",
+   "due": "10.01.2027",
+   "note": "мільйони"
+  },
+  {
+   "id": "pl-12",
+   "lang": "pl",
+   "category": "number_format",
+   "text": "ZMYŚLONE CIEPŁO S.A.\nDo zapłaty:\n312,45 zł\nTermin płatności: 10.01.2027",
+   "total": "312,45 zł",
+   "due": "10.01.2027",
+   "note": "сума на наступному рядку"
+  },
+  {
+   "id": "pl-13",
+   "lang": "pl",
+   "category": "date_format",
+   "text": "ZMYŚLONE CIEPŁO S.A.\nDo zapłaty: 312,45 zł\nTermin płatności: 10/01/2027",
+   "total": "312,45 zł",
+   "due": "10/01/2027",
+   "note": "дата через скісну риску"
+  },
+  {
+   "id": "pl-14",
+   "lang": "pl",
+   "category": "date_format",
+   "text": "ZMYŚLONE CIEPŁO S.A.\nDo zapłaty: 312,45 zł\nTermin płatności: 2027-01-10",
+   "total": "312,45 zł",
+   "due": "2027-01-10",
+   "note": "дата ISO"
+  },
+  {
+   "id": "pl-15",
+   "lang": "pl",
+   "category": "date_format",
+   "text": "ZMYŚLONE CIEPŁO S.A.\nDo zapłaty: 312,45 zł\nTermin płatności: 10 stycznia 2027 r.",
+   "total": "312,45 zł",
+   "due": "10 stycznia 2027",
+   "note": "назва місяця польською"
+  },
+  {
+   "id": "pl-16",
+   "lang": "pl",
+   "category": "date_format",
+   "text": "ZMYŚLONE CIEPŁO S.A.\nDo zapłaty: 312,45 zł\nTermin płatności: 3 lutego 2027",
+   "total": "312,45 zł",
+   "due": "3 lutego 2027",
+   "note": "родовий відмінок місяця"
+  },
+  {
+   "id": "pl-17",
+   "lang": "pl",
+   "category": "date_format",
+   "text": "ZMYŚLONE CIEPŁO S.A.\nDo zapłaty: 312,45 zł\nTermin płatności: 10.01.27",
+   "total": "312,45 zł",
+   "due": "10.01.27",
+   "note": "двозначний рік"
+  },
+  {
+   "id": "pl-18",
+   "lang": "pl",
+   "category": "issue_vs_due",
+   "text": "ZMYŚLONE USŁUGI sp. z o.o.\nData wystawienia: 01.12.2026\nData sprzedaży: 30.11.2026\nDo zapłaty: 123,00 zł\nTermin płatności: 15.12.2026",
+   "total": "123,00 zł",
+   "due": "15.12.2026",
+   "note": "дати виставлення і продажу перед строком"
+  },
+  {
+   "id": "pl-19",
+   "lang": "pl",
+   "category": "issue_vs_due",
+   "text": "ZMYŚLONE USŁUGI sp. z o.o.\nData wystawienia: 01.12.2026   Termin płatności: 15.12.2026\nDo zapłaty: 123,00 zł",
+   "total": "123,00 zł",
+   "due": "15.12.2026",
+   "note": "обидві дати в одному рядку"
+  },
+  {
+   "id": "pl-20",
+   "lang": "pl",
+   "category": "issue_vs_due",
+   "text": "ZMYŚLONE USŁUGI sp. z o.o.\nTermin płatności:\n15.12.2026\nData wystawienia: 01.12.2026\nDo zapłaty: 123,00 zł",
+   "total": "123,00 zł",
+   "due": "15.12.2026",
+   "note": "строк на наступному рядку, дата виставлення нижче"
+  },
+  {
+   "id": "pl-21",
+   "lang": "pl",
+   "category": "relative_due",
+   "text": "ZMYŚLONE USŁUGI sp. z o.o.\nDo zapłaty: 123,00 zł\nTermin płatności: w ciągu 14 dni",
+   "total": "123,00 zł",
+   "due": "w ciągu 14 dni",
+   "note": "відносний строк"
+  },
+  {
+   "id": "pl-22",
+   "lang": "pl",
+   "category": "relative_due",
+   "text": "ZMYŚLONE USŁUGI sp. z o.o.\nDo zapłaty: 123,00 zł\nZapłacić do końca miesiąca",
+   "total": "123,00 zł",
+   "due": "końca miesiąca",
+   "note": "відносний строк"
+  },
+  {
+   "id": "pl-23",
+   "lang": "pl",
+   "category": "layout",
+   "text": "ZMYŚLONE CIEPŁO S.A.\nDO ZAPŁATY: 312,45 ZŁ\nTERMIN PŁATNOŚCI: 10.01.2027",
+   "total": "312,45 ZŁ",
+   "due": "10.01.2027",
+   "note": "великі літери"
+  },
+  {
+   "id": "pl-24",
+   "lang": "pl",
+   "category": "layout",
+   "text": "ZMYŚLONE CIEPŁO S.A.\nDo zapłaty: 312,45 zł | Termin płatności: 10.01.2027",
+   "total": "312,45 zł",
+   "due": "10.01.2027",
+   "note": "стовпчики таблиці"
+  },
+  {
+   "id": "pl-25",
+   "lang": "pl",
+   "category": "layout",
+   "text": "ZMYŚLONE CIEPŁO S.A.\nTermin płatności: 10.01.2027\nRazem do zapłaty 312,45 zł",
+   "total": "312,45 zł",
+   "due": "10.01.2027",
+   "note": "строк перед сумою"
+  },
+  {
+   "id": "pl-26",
+   "lang": "pl",
+   "category": "wording",
+   "text": "ZMYŚLONE CIEPŁO S.A.\nKwota do zapłaty: 312,45 zł\nTermin zapłaty: 10.01.2027",
+   "total": "312,45 zł",
+   "due": "10.01.2027",
+   "note": "«Termin zapłaty»"
+  },
+  {
+   "id": "pl-27",
+   "lang": "pl",
+   "category": "wording",
+   "text": "ZMYŚLONE CIEPŁO S.A.\nNależność ogółem: 312,45 zł\nTermin płatności: 10.01.2027",
+   "total": "312,45 zł",
+   "due": "10.01.2027",
+   "note": "«Należność ogółem»"
+  },
+  {
+   "id": "pl-28",
+   "lang": "pl",
+   "category": "wording",
+   "text": "ZMYŚLONE CIEPŁO S.A.\nSuma do zapłaty: 312,45 zł\nZapłacić do 10.01.2027",
+   "total": "312,45 zł",
+   "due": "10.01.2027",
+   "note": ""
+  },
+  {
+   "id": "pl-29",
+   "lang": "pl",
+   "category": "wording",
+   "text": "ZMYŚLONE CIEPŁO S.A.\nDo zapłaty (brutto): 312,45 zł\nTermin płatności – 10.01.2027",
+   "total": "312,45 zł",
+   "due": "10.01.2027",
+   "note": "тире після підпису"
+  },
+  {
+   "id": "pl-30",
+   "lang": "pl",
+   "category": "vat",
+   "text": "ZMYŚLONE USŁUGI sp. z o.o.\nLp. Nazwa  Ilość  Cena netto  VAT  Wartość brutto\n1  Usługa przykładowa  1  100,00  23%  123,00\n2  Druga usługa  2  50,00  23%  123,00\nRazem: 246,00 zł\nW tym VAT: 46,00 zł\nDo zapłaty: 246,00 zł\nTermin płatności: 10.01.2027",
+   "total": "246,00 zł",
+   "due": "10.01.2027",
+   "note": "таблиця позицій"
+  },
+  {
+   "id": "pl-31",
+   "lang": "pl",
+   "category": "edge",
+   "text": "ZMYŚLONE CIEPŁO S.A.\nDo zapłaty: 312,45 zł\nTermin płatności: 10.01.2027\nPłatne do: 20.01.2027",
+   "total": "312,45 zł",
+   "due": "",
+   "note": "два різні строки"
+  },
+  {
+   "id": "pl-32",
+   "lang": "pl",
+   "category": "edge",
+   "text": "ZMYŚLONE CIEPŁO S.A.\nDo zapłaty: 312,45 zł",
+   "total": "312,45 zł",
+   "due": "",
+   "note": "строку немає"
+  },
+  {
+   "id": "pl-33",
+   "lang": "pl",
+   "category": "edge",
+   "text": "ZMYŚLONE CIEPŁO S.A.\nTermin płatności: 10.01.2027",
+   "total": "",
+   "due": "10.01.2027",
+   "note": "суми немає"
+  },
+  {
+   "id": "pl-34",
+   "lang": "pl",
+   "category": "edge",
+   "text": "ZMYŚLONE USŁUGI sp. z o.o.\nFaktura korygująca\nDo zapłaty: -23,00 zł\nTermin płatności: 10.01.2027",
+   "total": "-23,00 zł",
+   "due": "10.01.2027",
+   "note": "від'ємна сума: коригування"
+  },
+  {
+   "id": "pl-35",
+   "lang": "pl",
+   "category": "edge",
+   "text": "ZMYŚLONE CIEPŁO S.A.\nDo zapłaty: 312,45 zł\nTermin płatności: 10.01.2027 r.",
+   "total": "312,45 zł",
+   "due": "10.01.2027",
+   "note": "«r.» після дати"
+  },
+  {
+   "id": "pl-36",
+   "lang": "pl",
+   "category": "edge",
+   "text": "ZMYŚLONA WSPÓLNOTA\nZaliczka na media: 200,00 zł\nFundusz remontowy: 80,00 zł\nOdsetki: 3,10 zł\nDo zapłaty: 283,10 zł\nTermin płatności: 10.01.2027",
+   "total": "283,10 zł",
+   "due": "10.01.2027",
+   "note": "кілька складових"
+  },
+  {
+   "id": "pl-37",
+   "lang": "pl",
+   "category": "edge",
+   "text": "ZMYŚLONE USŁUGI sp. z o.o.\nDo zapłaty: 123,00 zł\nTermin płatności: 10.01.2027\nForma płatności: przelew",
+   "total": "123,00 zł",
+   "due": "10.01.2027",
+   "note": ""
+  },
+  {
+   "id": "pl-38",
+   "lang": "pl",
+   "category": "number_format",
+   "text": "ZMYŚLONE CIEPŁO S.A.\nDo zapłaty: 312.45 zł\nTermin płatności: 10.01.2027",
+   "total": "312.45 zł",
+   "due": "10.01.2027",
+   "note": "крапка як десятковий роздільник"
+  },
+  {
+   "id": "pl-39",
+   "lang": "pl",
+   "category": "date_format",
+   "text": "ZMYŚLONE CIEPŁO S.A.\nDo zapłaty: 312,45 zł\nTermin płatności: 10 sty 2027",
+   "total": "312,45 zł",
+   "due": "10 sty 2027",
+   "note": "скорочена назва місяця"
+  },
+  {
+   "id": "pl-40",
+   "lang": "pl",
+   "category": "layout",
+   "text": "ZMYŚLONE CIEPŁO S.A.\nDo zapłaty: 312,45 zł   Termin płatności: 10.01.2027",
+   "total": "312,45 zł",
+   "due": "10.01.2027",
+   "note": "сума і строк в одному рядку"
+  }
+ ]
+}
