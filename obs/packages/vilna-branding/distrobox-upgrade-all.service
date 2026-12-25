@@ -5,6 +5,8 @@ StartLimitIntervalSec=60
 StartLimitBurst=4
 
 [Service]
+# Not over a metered connection.
+ExecCondition=/usr/libexec/vilna/not-metered
 ExecStart=/usr/bin/distrobox-upgrade --all
 Restart=on-failure
 RestartSec=1
