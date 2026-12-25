@@ -68,6 +68,8 @@ MAX_VARIANTS = 3
 SAME_PLACE_KM = 50.0
 # How many times larger than the next candidate a city must be to be taken unasked.
 DOMINANT = 10
+# Large enough to be meant over a namesake whose population is not known.
+LARGE_CITY = 100_000
 MAX_NAME = 80
 NOMINATIVE = "nominative"
 MAX_DETAIL = 80
@@ -1242,12 +1244,17 @@ def _place_from(row: object) -> Place | None:
     )
 
 
-def obvious_place(places: Sequence[Place], home: str | None) -> Place | None:
+def obvious_place(
+    places: Sequence[Place], home: str | None, *, from_case: bool = False
+) -> Place | None:
     """The place meant by a name several places have, or ``None`` when it is open.
 
     A city at least ``DOMINANT`` times as large as the next one is meant wherever the
     person lives (Sagunto in Spain, not the village in the Philippines). Without one, the
     only candidate in the home country is (Valencia for a person in Spain).
+
+    ``from_case``: the name is one of the city list, read from a grammatical case, so a
+    large city is meant over a namesake of unknown population (Londyn, not Londýn).
     """
     ordered = sorted(places, key=lambda p: -p.population)
     if not ordered:
@@ -1255,6 +1262,8 @@ def obvious_place(places: Sequence[Place], home: str | None) -> Place | None:
     top = ordered[0]
     next_size = ordered[1].population if len(ordered) > 1 else 0
     if next_size > 0 and top.population >= DOMINANT * next_size:
+        return top
+    if from_case and len(ordered) > 1 and next_size == 0 and top.population >= LARGE_CITY:
         return top
     at_home = [p for p in ordered if home and p.country_code == home]
     return at_home[0] if len(at_home) == 1 else None
@@ -1450,8 +1459,10 @@ class Geocoder:
         result = self.lookup(place)
         if not (result.available or result.reason == "ambiguous") or not result.places:
             return None
-        found = result.places[0] if len(result.places) == 1 else self._obvious(result.places)
-        if found is not None and result.attempt == NOMINATIVE:
+        from_case = result.attempt == NOMINATIVE
+        found = result.places[0] if len(result.places) == 1 else None
+        found = found or self._obvious(result.places, from_case=from_case)
+        if found is not None and from_case:
             self._read[place] = found.name
         return (found.latitude, found.longitude) if found is not None else None
 
@@ -1459,11 +1470,11 @@ class Geocoder:
         """The town ``resolve`` took for a ``place`` written in a case, else ``None``."""
         return self._read.get(place)
 
-    def _obvious(self, places: Sequence[Place]) -> Place | None:
+    def _obvious(self, places: Sequence[Place], *, from_case: bool = False) -> Place | None:
         code = home_country(
             zone=self.zone, zone_tab=self.zone_tab, region=self.region, lang=self.lang
         )
-        return obvious_place(places, code)
+        return obvious_place(places, code, from_case=from_case)
 
     def resolve_mine(self) -> tuple[float, float, str] | None:
         """Where the person is: the stored place, else the capital of their time zone."""
