@@ -4,10 +4,10 @@
 Layout, next to the language model (``gloxi.engine.models_dir``)::
 
     ~/.local/share/gloxi/models/voice/
-        sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8/   unpacked archive
+        sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8/   files downloaded one by one
         silero-vad/silero_vad.onnx                    single file
         ukrainian-word-stress/stress.trie, LICENSE    the files taken from a wheel
-        <folder>/.gloxi-pack                          the SHA-256 it came from
+        <folder>/.gloxi-pack                          the SHA-256 it came from (Pack.stamp)
 
 An archive is checked against its pinned SHA-256 before it is opened
 (``gloxi.engine.download``), unpacked into a temporary folder and only then
@@ -91,7 +91,7 @@ def installed(pack: Pack, base: Path) -> Path | None:
             os.close(fd)
             return None
         with os.fdopen(fd, "r", encoding="utf-8") as fh:
-            if fh.read(256).strip() == pack.file.sha256:
+            if fh.read(256).strip() == pack.stamp:
                 return folder
     except (OSError, UnicodeDecodeError):
         return None
@@ -112,7 +112,7 @@ def install(
 ) -> Path:
     """Download ``pack`` (resuming), verify it and put it in place.
 
-    The file ``fetch`` returns is checked against the pinned size and SHA-256
+    Every file ``fetch`` returns is checked against its pinned size and SHA-256
     here too, whatever fetched it: the marker says the pack is the pinned one.
     """
     found = installed(pack, base)
@@ -121,11 +121,7 @@ def install(
     folder = _folder(pack, base)
     if folder is None:
         raise EngineError(f"the voice model has a bad folder name: {pack.folder!r}")
-    downloads = base / ".downloads"
-    path = fetch(pack.file, downloads, progress=progress, cancelled=cancelled)
-    if not pinned(path, pack.file):
-        path.unlink(missing_ok=True)
-        raise EngineError("the voice model is not the expected file")
+    paths = _fetch_files(pack, base / ".downloads", progress, cancelled, fetch)
     tmp = base / f".{pack.folder}.unpacking"
     if tmp.is_symlink() or tmp.is_file():
         tmp.unlink(missing_ok=True)
@@ -133,15 +129,19 @@ def install(
         shutil.rmtree(tmp, ignore_errors=True)
     try:
         if pack.archive:
-            unpack(path, tmp, pack.folder, limit=pack.size * MAX_UNPACKED_RATIO)
+            unpack(paths[0], tmp, pack.folder, limit=pack.size * MAX_UNPACKED_RATIO)
         elif pack.wheel:
-            take(path, tmp, pack.members, limit=pack.size * MAX_UNPACKED_RATIO)
+            take(paths[0], tmp, pack.members, limit=pack.size * MAX_UNPACKED_RATIO)
         else:
-            if not _safe_name(pack.file.filename):
-                raise EngineError(f"the voice model has a bad filename: {pack.file.filename!r}")
             tmp.mkdir(parents=True)
-            shutil.copyfile(path, tmp / pack.file.filename)
-        (tmp / MARKER).write_text(pack.file.sha256 + "\n", encoding="utf-8")
+            for model, path in zip(pack.files, paths, strict=True):
+                if not _safe_name(model.filename):
+                    raise EngineError(f"the voice model has a bad filename: {model.filename!r}")
+                if pack.more:  # moved: a copy of the speech model needs 650 MB more
+                    os.replace(path, tmp / model.filename)
+                else:
+                    shutil.copyfile(path, tmp / model.filename)
+        (tmp / MARKER).write_text(pack.stamp + "\n", encoding="utf-8")
         if folder.is_symlink() or folder.is_file():
             folder.unlink(missing_ok=True)
         else:
@@ -154,8 +154,37 @@ def install(
             tmp.unlink(missing_ok=True)
         else:
             shutil.rmtree(tmp, ignore_errors=True)
-    path.unlink(missing_ok=True)
+    for path in paths:
+        path.unlink(missing_ok=True)
     return folder
+
+
+def _fetch_files(
+    pack: Pack,
+    downloads: Path,
+    progress: Progress,
+    cancelled: Callable[[], bool],
+    fetch: Callable[..., Path],
+) -> list[Path]:
+    """Every file of ``pack`` downloaded and checked; progress counts the whole pack."""
+    paths = []
+    before = 0
+    for model in pack.files:
+        # A file that was already whole when a later one failed is not fetched again.
+        path = downloads / model.filename
+        if not (pack.more and _safe_name(model.filename) and pinned(path, model)):
+
+            def step(done: int, _total: int, before: int = before) -> None:
+                progress(before + done, pack.size)
+
+            path = fetch(model, downloads, progress=step, cancelled=cancelled)
+            if not pinned(path, model):
+                path.unlink(missing_ok=True)
+                raise EngineError("the voice model is not the expected file")
+        paths.append(path)
+        before += model.size
+        progress(before, pack.size)
+    return paths
 
 
 def unpack(archive: Path, dest: Path, top: str, *, limit: int) -> None:

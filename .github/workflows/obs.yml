@@ -117,7 +117,11 @@ jobs:
             fi
             # A fresh CARGO_HOME, as on OBS: the crates cargo vendor fetched while
             # assembling must not hide a spec that misses its vendored sources.
-            CARGO_HOME="$(mktemp -d)" rpmbuild -ba --define "_sourcedir $PWD/$dir" --define "_topdir $PWD/build/rpm" "$spec"
+            # Lines are cut: %pytest -v prints every parameter in the test's
+            # name, some of them megabytes long, and the runner takes many
+            # minutes to take in each such line (74-240 minutes in this step,
+            # nearly all of it six tests). pipefail keeps rpmbuild's status.
+            CARGO_HOME="$(mktemp -d)" rpmbuild -ba --define "_sourcedir $PWD/$dir" --define "_topdir $PWD/build/rpm" "$spec" 2>&1 | cut -b1-2000
             echo "::endgroup::"
           done
       - name: Check image descriptions

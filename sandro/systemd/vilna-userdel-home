@@ -1,0 +1,120 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Run by userdel before it removes a person
+# (/etc/shadow-maint/userdel-pre.d, with SUBJECT=<name>).
+#
+# A home on Vilna is a btrfs subvolume with more subvolumes inside (the
+# Mitos snapshots, ADR 0026). userdel cannot remove that: under SELinux it
+# runs as useradd_t, which may not delete subvolumes, and it never deletes
+# the nested ones. So when the files are to go too (userdel -r), this
+# removes the subvolume and leaves an empty folder for userdel to remove.
+# The person's snapper config is removed with them in any case.
+#
+# A failure here stops userdel, so the person is not removed while their
+# files stay behind. sandro.cil runs this file outside useradd_t.
+#
+# Tests point the VILNA_* variables at scratch files.
+set -u
+
+passwd=${VILNA_PASSWD:-/etc/passwd}
+home_root=${VILNA_HOME_ROOT:-/home}
+snapper_configs=${VILNA_SNAPPER_CONFIGS:-/etc/snapper/configs}
+snapper_sysconfig=${VILNA_SNAPPER_SYSCONFIG:-/etc/sysconfig/snapper}
+subuid=${VILNA_SUBUID:-/etc/subuid}
+proc=${VILNA_PROC:-/proc}
+
+[ "${ACTION:-}" = userdel ] && [ -n "${SUBJECT:-}" ] || exit 0
+
+# What userdel was asked for, from its own command line.
+remove=no
+force=no
+options=$(tr '\n\0' ' \n' <"/proc/$PPID/cmdline") || exit 1
+while IFS= read -r arg; do
+    case $arg in
+        --) break ;;
+        --remove) remove=yes ;;
+        --force) force=yes ;;
+        --root* | --prefix*) exit 0 ;;
+        --*) ;;
+        -*[RP]*) exit 0 ;;
+        -*)
+            case $arg in *r*) remove=yes ;; esac
+            case $arg in *f*) force=yes ;; esac
+            ;;
+    esac
+done <<EOT
+$options
+EOT
+
+# The person, from the local passwd file (userdel removes no others).
+entry=$(awk -F: -v n="$SUBJECT" '$1 == n { print $3 ":" $4 ":" $6; exit }' "$passwd")
+[ -n "$entry" ] || exit 0
+uid=${entry%%:*}
+rest=${entry#*:}
+gid=${rest%%:*}
+home=${rest#*:}
+[ "$uid" -ge 1000 ] 2>/dev/null || exit 0
+
+# Without -f userdel refuses a person whose processes still run, under
+# their uid or a subordinate one (rootless containers), so change nothing.
+busy() {
+    ranges=$(awk -F: -v n="$SUBJECT" -v u="$uid" '$1 == n || $1 == u { print $2 "+" $3 }' "$subuid" 2>/dev/null)
+    cat "$proc"/[0-9]*/status 2>/dev/null | awk -v uid="$uid" -v ranges="$ranges" '
+        BEGIN { n = split(ranges, r, "\n") }
+        /^Uid:/ {
+            for (f = 2; f <= 4; f++) {
+                if ($f == uid) found = 1
+                for (i = 1; i <= n; i++) {
+                    split(r[i], a, "+")
+                    if ($f + 0 >= a[1] + 0 && $f + 0 < a[1] + a[2]) found = 1
+                }
+            }
+        }
+        END { exit !found }'
+}
+if [ "$force" = no ] && busy; then
+    exit 0
+fi
+
+# userdel takes its locks only after this hook. If somebody else holds one,
+# userdel is about to fail: change nothing and stop it.
+for lock in "$passwd.lock" /etc/shadow.lock /etc/group.lock /etc/gshadow.lock \
+    /etc/subuid.lock /etc/subgid.lock; do
+    [ -r "$lock" ] || continue
+    holder=$(tr -cd '0-9' <"$lock")
+    if [ -n "$holder" ] && [ -d "$proc/$holder" ]; then
+        echo "vilna-userdel-home: the user database is locked, so $SUBJECT is not removed" >&2
+        exit 1
+    fi
+done
+
+if [ -e "$snapper_configs/mitos-$uid" ]; then
+    rm -f -- "$snapper_configs/mitos-$uid"
+    if [ -f "$snapper_sysconfig" ]; then
+        sed -i "/^SNAPPER_CONFIGS=/ { s/\([\" ]\)mitos-$uid\([\" ]\)/\1\2/; s/  / /; s/\" /\"/; s/ \"\$/\"/; }" "$snapper_sysconfig"
+    fi
+fi
+
+[ "$remove" = yes ] || exit 0
+
+# Only a subvolume right under /home (inode 256), owned by this person
+# and by nobody else in passwd: the cases userdel itself would remove.
+case $home in
+    "$home_root"/*/* | */. | */..) exit 0 ;;
+    "$home_root"/?*) ;;
+    *) exit 0 ;;
+esac
+[ -d "$home" ] && [ ! -L "$home" ] || exit 0
+[ "$(stat -c %i -- "$home")" = 256 ] || exit 0
+[ "$(stat -c %u -- "$home")" = "$uid" ] || exit 0
+[ "$(awk -F: -v h="$home" '$6 == h' "$passwd" | wc -l)" -eq 1 ] || exit 0
+
+if ! btrfs subvolume delete --recursive -C "$home"; then
+    echo "vilna-userdel-home: cannot remove the files in $home, so $SUBJECT is not removed" >&2
+    exit 1
+fi
+mkdir -m 0700 -- "$home" && chown -- "$uid:$gid" "$home" || exit 1
+if command -v restorecon >/dev/null 2>&1; then
+    restorecon -F -- "$home" || :
+fi
