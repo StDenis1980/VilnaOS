@@ -664,6 +664,11 @@ fn unreadable_files_are_skipped_and_an_unreadable_folder_is_an_error_not_a_panic
     boot_log(&dir, "open", b"OPEN");
     fs::set_permissions(&locked, fs::Permissions::from_mode(0o000))
         .unwrap_or_else(|e| panic!("{e:?}"));
+    if fs::read(&locked).is_ok() {
+        // Root reads any file (the RPM build runs the tests as root), so there is
+        // no unreadable file to test with.
+        return;
+    }
     let (n, got) = forwarded(&dir, &root.path().join("seen"));
     assert_eq!(n, Ok(1), "{got:?}");
     assert_eq!(got, ["OPEN"]);
