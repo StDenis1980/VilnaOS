@@ -10,7 +10,8 @@ Identifiers (email, phone, government and bank numbers, cards, secrets,
 profile links, IP addresses, dates of birth) are replaced with placeholders
 and never leave this computer in the clear. Names and addresses stay in
 the outgoing text only after the person has been shown exactly what will
-be sent and has answered yes.
+be sent and has answered yes. A name in lower case is noticed when its given
+name or patronymic is known (``given_names``); a bare surname is not.
 
 The privacy gateway finds labelled fields, IDs, cards, secrets and
 checksummed numbers; without it nothing is sent. Free-text names and street
@@ -29,6 +30,13 @@ import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+
+from vilna_mcp_websearch.given_names import (
+    AMBIGUOUS,
+    GIVEN_NAMES,
+    looks_like_patronymic,
+    looks_like_surname,
+)
 
 MAX_QUERY = 200
 
@@ -668,6 +676,16 @@ _STOP = frozenset(
     }
 )
 
+# Words that often stand next to a name without being a surname. They only
+# matter for names in lower case.
+_NOT_SURNAME_WORDS = """
+чи або не а але вірші пісні фільм фільми книга книги новини погода рецепт рецепти
+ціна купити відео фото день народження святий свята вулиця площа
+weather news recipe recipes song songs movie book books price buy video photo
+day birthday vs not but street square saint
+"""
+_NOT_SURNAME = frozenset(_NOT_SURNAME_WORDS.split())
+
 # Lowercase particles allowed between name tokens (not themselves a name).
 _PARTICLES = frozenset(
     {
@@ -892,6 +910,8 @@ def _find(text: str) -> list[Span]:
     taken = [(s.start, s.end) for s in found]
     found.extend(_names(text, taken))
     taken = [(s.start, s.end) for s in found]
+    found.extend(_lowercase_names(text, taken))
+    taken = [(s.start, s.end) for s in found]
     found.extend(_emails(text, taken))
     found.extend(_phones(text, taken))
     found.extend(_long_numbers(text, taken))
@@ -1011,6 +1031,47 @@ def _names(text: str, taken: list[tuple[int, int]]) -> list[Span]:
             i = j
             continue
         i += 1
+    return out
+
+
+def _lowercase_names(text: str, taken: list[tuple[int, int]]) -> list[Span]:
+    """Names that the title-case rule misses: «іван петренко», "marta viltova".
+
+    A listed given name or a patronymic, with another word beside it that can
+    be the rest of the name. One word alone is not a name, as in title case.
+    """
+    words = [
+        (m.start(), m.end(), m.group(0).casefold().replace("’", "'"))
+        for m in _WORD_RE.finditer(text)
+    ]
+    out: list[Span] = []
+    for i, (start, end, word) in enumerate(words):
+        given = word in GIVEN_NAMES or word in AMBIGUOUS
+        if not given and not looks_like_patronymic(word):
+            continue
+        for step in (1, -1):
+            j = i + step
+            # "maria de santos": look past the particle.
+            while 0 <= j < len(words) and words[j][2] in _PARTICLES:
+                j += step
+            if not 0 <= j < len(words):
+                continue
+            n_start, n_end, other = words[j]
+            low, high = min(start, n_start), max(end, n_end)
+            # Only words written next to each other, with at most a comma.
+            between = text[min(end, n_end) : max(start, n_start)]
+            if not all(part in _PARTICLES for part in between.replace(",", " ").split()):
+                continue
+            if word in AMBIGUOUS:
+                if not looks_like_surname(other):
+                    continue
+            elif len(other) < 3 or other in _STOP or other in _NOT_SURNAME:
+                continue
+            spans = [(s.start, s.end) for s in out]
+            if _overlaps(low, high, taken) or _overlaps(low, high, spans):
+                continue
+            out.append(Span("name", low, high, text[low:high], mask=False))
+            break
     return out
 
 
