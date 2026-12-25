@@ -1001,3 +1001,9 @@ msgstr "Program žádá o připojení a nic nedostává. Přístup agentů můž
 
 msgid "asks you each time it connects"
 msgstr "ptá se při každém připojení"
+
+msgid "Nothing was allowed"
+msgstr "Nic nebylo povoleno"
+
+msgid "«{program}» asked to connect, and the question closed without an answer. Connect it again from that program to be asked once more."
+msgstr "«{program}» požádal o připojení a otázka se zavřela bez odpovědi. Připojte se z tohoto programu znovu a dotaz se zobrazí ještě jednou."

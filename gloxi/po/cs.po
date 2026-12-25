@@ -1194,6 +1194,10 @@ msgstr "{model} na {host}, soukromé údaje maskované"
 msgid "{model}, on this computer"
 msgstr "{model}, na tomto počítači"
 
+#: src/gloxi/gui/memory_dialog.py src/gloxi/gui/memory_import_dialog.py
+msgid "Bring memory from another assistant"
+msgstr "Přenést paměť z jiného asistenta"
+
 #: src/gloxi/gui/memory_dialog.py
 msgid "Erase everything"
 msgstr "Smazat vše"
@@ -1229,6 +1233,90 @@ msgstr "Tuto akci nelze vrátit zpět."
 #: src/gloxi/gui/memory_dialog.py src/gloxi/gui/window.py
 msgid "What Gloxi remembers about you"
 msgstr "Co si Gloxi o vás pamatuje"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "A card number: never saved"
+msgstr "Číslo karty: nikdy se neukládá"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "A password or secret: never saved"
+msgstr "Heslo nebo tajný údaj: nikdy se neukládá"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Already remembered"
+msgstr "Už zapamatováno"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "An IBAN: never saved"
+msgstr "IBAN: nikdy se neukládá"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Ask your old assistant to write out what it remembers about you and your instructions to it, then paste the answer here. Or choose its memory export file. Everything stays on this computer."
+msgstr "Požádejte svého dosavadního asistenta, aby vypsal, co si o vás pamatuje, a pokyny, které jste mu dali, a odpověď vložte sem. Nebo vyberte soubor s exportem jeho paměti. Vše zůstává v tomto počítači."
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Choose a file…"
+msgstr "Vybrat soubor…"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Copied."
+msgstr "Zkopírováno."
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Copy the request"
+msgstr "Zkopírovat žádost"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Gloxi cannot read that file."
+msgstr "Gloxi tento soubor nedokáže přečíst."
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Gloxi found nothing to remember there."
+msgstr "Gloxi tam nenašel nic k zapamatování."
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Gloxi keeps at most 50 facts. A small model is given only as many as fit."
+msgstr "Gloxi uchovává nejvýše 50 údajů. Malý model jich dostane jen tolik, kolik se vejde."
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Not everything in the file could be shown."
+msgstr "Ne vše ze souboru se podařilo zobrazit."
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Pasted text"
+msgstr "Vložený text"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Reads like an order to the assistant: check it"
+msgstr "Vypadá to jako příkaz asistentovi: zkontrolujte"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Save ticked"
+msgstr "Uložit zaškrtnuté"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Show entries"
+msgstr "Zobrazit záznamy"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "That is a chat history. It cannot be imported yet."
+msgstr "To je historie konverzací. Zatím ji nelze importovat."
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "That is too large for a memory export."
+msgstr "Na export paměti je to příliš velké."
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Tick what Gloxi should remember"
+msgstr "Zaškrtněte, co si má Gloxi zapamatovat"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Too long to remember"
+msgstr "Příliš dlouhé k zapamatování"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Write out everything you remember about me and the instructions I gave you. One short fact per line, as a list, in my words where you can. Leave out passwords, card numbers and other secrets."
+msgstr "Vypiš všechno, co si o mně pamatuješ, a pokyny, které jsem ti dal. Jeden krátký údaj na řádek, jako seznam, pokud možno mými slovy. Vynech hesla, čísla karet a jiné tajné údaje."
 
 #: src/gloxi/gui/panel.py
 msgid "Gloxi is answering"

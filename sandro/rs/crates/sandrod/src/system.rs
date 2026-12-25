@@ -156,6 +156,9 @@ struct Link {
     pid: Option<i32>,
 }
 
+/// How long a person has to answer the pairing of a new agent.
+const PAIR_TIMEOUT_MS: u64 = 120_000;
+
 /// At most this many "agent access is off" notifications for one person.
 const MAX_OFF_NOTICES: usize = 8;
 
@@ -168,6 +171,8 @@ pub struct Agents {
     told_off: Mutex<HashSet<(u32, String)>>,
     /// [`AWAY_CAP`]; shorter in tests.
     away_cap: f64,
+    /// How long the pairing window waits, ms; shorter in tests.
+    pub(crate) pair_timeout_ms: AtomicU64,
 }
 
 impl Default for Agents {
@@ -177,6 +182,7 @@ impl Default for Agents {
             next: AtomicU64::default(),
             told_off: Mutex::default(),
             away_cap: AWAY_CAP,
+            pair_timeout_ms: AtomicU64::new(PAIR_TIMEOUT_MS),
         }
     }
 }
@@ -238,6 +244,24 @@ impl Agents {
         drop(told);
         let msg = json!({"jsonrpc": "2.0", "method": "sandro.agent.notice",
                          "params": {"kind": "agent_access_off", "program": program}});
+        send(&writer, &msg);
+    }
+
+    /// A notification that the pairing window closed with no answer. The window
+    /// goes away by itself, so without this the person cannot tell that a
+    /// program asked and got nothing. It stays in the list of notifications.
+    pub fn notice_pairing_unanswered(&self, uid: u32, program: &str) {
+        let program: String = program.chars().take(80).collect();
+        let Some(writer) = self
+            .links
+            .lock()
+            .ok()
+            .and_then(|l| l.get(&uid).map(|l| Arc::clone(&l.writer)))
+        else {
+            return;
+        };
+        let msg = json!({"jsonrpc": "2.0", "method": "sandro.agent.notice",
+                         "params": {"kind": "agent_pairing_unanswered", "program": program}});
         send(&writer, &msg);
     }
 
@@ -1124,6 +1148,26 @@ mod tests {
     }
 
     #[test]
+    fn an_unanswered_pairing_leaves_a_notification() {
+        use crate::agents::{AgentStore, admit};
+        let (system, person, bridge) = agent_system("late");
+        let pid = i32::try_from(bridge.0.id()).expect("pid");
+        let store = AgentStore::new(&system.state_root.join("1000"));
+        let mut state = store.load();
+        state.enabled = true;
+        store.save(&state).expect("save");
+        let mut fake = FakeAgent::start(&system.agents);
+        system.agents.pair_timeout_ms.store(100, Ordering::Relaxed);
+        let refused = admit(&system, &person, &store, pid).err().expect("late");
+        assert!(refused.1.contains("in time"), "{}", refused.1);
+        assert_eq!(fake.read()["method"], "sandro.agent.ask");
+        assert_eq!(fake.read()["method"], "sandro.agent.cancel");
+        let note = fake.read();
+        assert_eq!(note["params"]["kind"], "agent_pairing_unanswered", "{note}");
+        assert!(store.load().agents.is_empty());
+    }
+
+    #[test]
     fn only_the_session_agent_unit_may_register() {
         let user = "0::/user.slice/user-1000.slice/user@1000.service/app.slice/";
         assert!(cgroup_is_agent_unit(&format!(
@@ -1286,6 +1330,7 @@ mod tests {
         // later the action was refused though nobody had said no.
         let agents = Arc::new(Agents {
             away_cap: 3.0,
+            pair_timeout_ms: AtomicU64::new(PAIR_TIMEOUT_MS),
             ..Agents::default()
         });
         let mut fake = FakeAgent::start(&agents);

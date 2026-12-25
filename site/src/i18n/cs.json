@@ -178,6 +178,7 @@
   "sec_report_h": "Nahlaste ji soukromě",
   "sec_report_p": "Použijte soukromé hlášení zranitelností na GitHubu: hlášení vidíte jen vy a my. Neotevírejte prosím veřejné issue a nepište o tom ve veřejné zpětné vazbě.",
   "sec_report_btn": "Nahlásit zranitelnost",
+  "sec_mail_p": "Pokud nemáte účet na GitHubu, napište nám e-mail. Poštu zatím nešifrujeme, proto začněte krátkým popisem bez podrobností o zneužití:",
   "sec_include_h": "Co nám pomůže",
   "sec_include_1": "Které části se týká (Vilna OS, Gloxi, Sandro, web nebo server hlášení) a jaké verze.",
   "sec_include_2": "Kroky k reprodukci, co nejkratší.",

@@ -178,6 +178,7 @@
   "sec_report_h": "Vertraulich melden",
   "sec_report_p": "Nutzen Sie die private Meldung von Sicherheitslücken auf GitHub: Nur Sie und wir sehen die Meldung. Bitte öffnen Sie kein öffentliches Issue und schreiben Sie nicht in öffentlichem Feedback darüber.",
   "sec_report_btn": "Sicherheitslücke melden",
+  "sec_mail_p": "Wenn Sie kein GitHub-Konto haben, schreiben Sie uns eine E-Mail. Wir verschlüsseln E-Mails noch nicht, beginnen Sie daher mit einer kurzen Beschreibung ohne Exploit-Details:",
   "sec_include_h": "Was uns hilft",
   "sec_include_1": "Welcher Teil betroffen ist (Vilna OS, Gloxi, Sandro, die Website oder der Berichtsserver) und welche Version.",
   "sec_include_2": "Schritte zum Nachstellen, so kurz wie möglich.",

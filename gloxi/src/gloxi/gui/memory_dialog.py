@@ -35,6 +35,10 @@ class MemoryDialog:
         self.switch.set_active(self._enabled())
         self._switch_handler = self.switch.connect("notify::active", self._on_switch)
         switch_group.add(self.switch)
+        bring = Adw.ActionRow(title=_("Bring memory from another assistant"), activatable=True)
+        bring.add_suffix(Gtk.Image(icon_name="go-next-symbolic"))
+        bring.connect("activated", self._on_import)
+        switch_group.add(bring)
         page.add(switch_group)
         self.group = Adw.PreferencesGroup(
             description=_(
@@ -68,6 +72,11 @@ class MemoryDialog:
             self.switch.handler_unblock(self._switch_handler)
             self.dialog.add_toast(Adw.Toast(title=str(exc)))
 
+    def _on_import(self, *_args) -> None:
+        from gloxi.gui.memory_import_dialog import MemoryImportDialog
+
+        MemoryImportDialog(self.dialog, self.store, self.refresh).present()
+
     def present(self) -> None:
         self.dialog.present(self.parent)
 
@@ -90,7 +99,9 @@ class MemoryDialog:
         elif not facts:
             self._add_row(Adw.ActionRow(title=_("Gloxi remembers nothing about you yet.")))
         for number, fact in enumerate(facts, start=1):
-            row = Adw.ActionRow(title=fact, title_lines=0)
+            # The words are the person's or an imported file's, not markup.
+            row = Adw.ActionRow(use_markup=False, title_lines=0)
+            row.set_title(fact)
             forget = Gtk.Button(
                 icon_name="user-trash-symbolic",
                 tooltip_text=_("Forget this"),

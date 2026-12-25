@@ -1195,6 +1195,10 @@ msgstr "{model} em {host}, dados privados ocultados"
 msgid "{model}, on this computer"
 msgstr "{model}, neste computador"
 
+#: src/gloxi/gui/memory_dialog.py src/gloxi/gui/memory_import_dialog.py
+msgid "Bring memory from another assistant"
+msgstr "Trazer a memória de outro assistente"
+
 #: src/gloxi/gui/memory_dialog.py
 msgid "Erase everything"
 msgstr "Apagar tudo"
@@ -1230,6 +1234,90 @@ msgstr "Esta ação não pode ser anulada."
 #: src/gloxi/gui/memory_dialog.py src/gloxi/gui/window.py
 msgid "What Gloxi remembers about you"
 msgstr "O que o Gloxi recorda sobre si"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "A card number: never saved"
+msgstr "Um número de cartão: nunca é guardado"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "A password or secret: never saved"
+msgstr "Uma palavra-passe ou um segredo: nunca é guardado"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Already remembered"
+msgstr "Já memorizado"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "An IBAN: never saved"
+msgstr "Um IBAN: nunca é guardado"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Ask your old assistant to write out what it remembers about you and your instructions to it, then paste the answer here. Or choose its memory export file. Everything stays on this computer."
+msgstr "Peça ao seu antigo assistente que escreva o que se lembra sobre si e as instruções que lhe deu, e cole aqui a resposta. Ou escolha o ficheiro de exportação da memória. Tudo fica neste computador."
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Choose a file…"
+msgstr "Escolher um ficheiro…"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Copied."
+msgstr "Copiado."
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Copy the request"
+msgstr "Copiar o pedido"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Gloxi cannot read that file."
+msgstr "O Gloxi não consegue ler esse ficheiro."
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Gloxi found nothing to remember there."
+msgstr "O Gloxi não encontrou aí nada para memorizar."
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Gloxi keeps at most 50 facts. A small model is given only as many as fit."
+msgstr "O Gloxi guarda no máximo 50 factos. Um modelo pequeno recebe apenas os que cabem."
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Not everything in the file could be shown."
+msgstr "Não foi possível mostrar tudo o que está no ficheiro."
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Pasted text"
+msgstr "Texto colado"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Reads like an order to the assistant: check it"
+msgstr "Parece uma ordem ao assistente: verifique"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Save ticked"
+msgstr "Guardar os assinalados"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Show entries"
+msgstr "Mostrar as entradas"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "That is a chat history. It cannot be imported yet."
+msgstr "Isso é um histórico de conversas. Ainda não pode ser importado."
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "That is too large for a memory export."
+msgstr "É demasiado grande para uma exportação de memória."
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Tick what Gloxi should remember"
+msgstr "Assinale o que o Gloxi deve memorizar"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Too long to remember"
+msgstr "Demasiado longo para memorizar"
+
+#: src/gloxi/gui/memory_import_dialog.py
+msgid "Write out everything you remember about me and the instructions I gave you. One short fact per line, as a list, in my words where you can. Leave out passwords, card numbers and other secrets."
+msgstr "Escreve tudo o que te lembras sobre mim e as instruções que te dei. Um facto curto por linha, em lista, com as minhas palavras sempre que possível. Não incluas palavras-passe, números de cartão nem outros segredos."
 
 #: src/gloxi/gui/panel.py
 msgid "Gloxi is answering"

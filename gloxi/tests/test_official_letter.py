@@ -371,3 +371,16 @@ def test_a_later_letter_that_says_write_to_us_is_still_a_letter():
 )
 def test_a_later_request_to_write_is_not_a_letter(order):
     assert not ol.follows(order, later=True)
+
+
+def test_a_bare_question_about_paying_is_the_programs_long_after_the_letter():
+    server = FakeLlamaServer(reply="model")
+    chat = Conversation(make_router(server), "system", official_letters=True)
+    said = f"Explica esta carta:\n{ES}"
+    "".join(chat.ask(said, chat.route(said)))
+    for _ in range(8):
+        "".join(chat.ask("Cuéntame un chiste", chat.route("Cuéntame un chiste")))
+    question = "¿Tengo que pagar?"
+    assert ol.SAY["es"]["again"] in "".join(chat.ask(question, chat.route(question)))
+    other = "¿Cuándo tengo que contestar al correo de Marta?"
+    assert "".join(chat.ask(other, chat.route(other))) == "model"

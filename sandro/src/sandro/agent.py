@@ -74,14 +74,21 @@ NOTIFY = [
 NOTICE_END = " You can turn agent access on in Permissions."
 NOTICE_PROGRAM = "«{program}» asked to connect and got nothing." + NOTICE_END
 NOTICE_SOMEONE = "A program asked to connect and got nothing." + NOTICE_END
-NOTICE_MESSAGES = (NOTICE_PROGRAM, NOTICE_SOMEONE)
+NOTICE_LATE_TITLE = "Nothing was allowed"
+NOTICE_LATE = (
+    "«{program}» asked to connect, and the question closed without an answer. "
+    "Connect it again from that program to be asked once more."
+)
+NOTICE_MESSAGES = (NOTICE_PROGRAM, NOTICE_SOMEONE, NOTICE_LATE_TITLE, NOTICE_LATE)
 
 
 def notice_text(params: dict[str, Any]) -> tuple[str, str] | None:
     """Title and text of a ``sandro.agent.notice``; None for one we do not know."""
+    program = " ".join(str(params.get("program") or "").split())[:80]
+    if params.get("kind") == "agent_pairing_unanswered" and program:
+        return _(NOTICE_LATE_TITLE), _(NOTICE_LATE).format(program=program)
     if params.get("kind") != "agent_access_off":
         return None
-    program = " ".join(str(params.get("program") or "").split())[:80]
     body = _(NOTICE_PROGRAM if program else NOTICE_SOMEONE)
     return _("Agent access is off"), body.format(program=program)
 
