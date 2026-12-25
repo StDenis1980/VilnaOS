@@ -8,12 +8,14 @@ ones that are due and removes them. Times are stored with their UTC offset.
 
 from __future__ import annotations
 
+import calendar
 import contextlib
 import json
 import os
 import re
 import tempfile
 import unicodedata
+from collections.abc import Iterator
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -23,11 +25,15 @@ MAX_REMINDERS = 100
 MAX_TEXT = 200
 MAX_AHEAD = timedelta(days=366)
 # Days of the week a repeating reminder rings on (Monday is 0).
-REPEATS = {
+_DAYS = {
     "daily": range(7),
     "weekdays": range(5),
     "weekends": range(5, 7),
 }
+# Repeats counted from the first ring: every so many weeks or months.
+_WEEKS = {"weekly": 1, "fortnightly": 2}
+_MONTHS = {"monthly": 1, "yearly": 12}
+REPEATS = (*_DAYS, *_WEEKS, *_MONTHS)
 
 
 class ReminderError(Exception):
@@ -40,24 +46,47 @@ def default_path(env: dict[str, str] | None = None) -> Path:
     return Path(base) / "vilna" / FILE_NAME
 
 
-def next_ring(due: datetime, repeat: str, now: datetime) -> datetime:
-    """The next moment after ``now`` on a day the repeat allows, at the same wall time.
+def next_ring(due: datetime, repeat: str, now: datetime, anchor: str | None = None) -> datetime:
+    """The next moment after ``now`` that the repeat allows, at the same wall time.
 
     The wall time is the person's own, so a reminder at 07:00 stays at 07:00
-    when the clocks change.
+    when the clocks change. ``anchor`` is the wall time of the first ring: it
+    keeps the hour after a night that had no such hour, and the day of the
+    month after a month that is too short for it (31 January, 28 February,
+    31 March).
     """
-    days = REPEATS[repeat]
     try:
-        local = due.astimezone()
-        day: date = max(local.date(), now.astimezone().date())
-        for _ in range(9):
-            moment = datetime.combine(day, local.time().replace(tzinfo=None)).astimezone()
-            if moment > now and day.weekday() in days:
+        local = due.astimezone().replace(tzinfo=None)
+        first = datetime.fromisoformat(anchor) if anchor else local
+        after = max(local.date(), now.astimezone().date())
+        for day in _ring_days(repeat, first.date(), after):
+            moment = datetime.combine(day, first.time()).astimezone()
+            if moment > now and moment > due:
                 return moment.replace(second=0, microsecond=0)
-            day += timedelta(days=1)
     except (OverflowError, ValueError):  # past the last date there is
         pass
     raise ReminderError("no such day")
+
+
+def _ring_days(repeat: str, first: date, after: date) -> Iterator[date]:
+    """The first few days from ``after`` on which the repeat rings."""
+    if repeat in _DAYS:
+        for ahead in range(9):
+            day = after + timedelta(days=ahead)
+            if day.weekday() in _DAYS[repeat]:
+                yield day
+    elif repeat in _WEEKS:
+        step = 7 * _WEEKS[repeat]
+        passed = max((after - first).days // step, 0)
+        for n in range(passed, passed + 3):
+            yield first + timedelta(days=n * step)
+    else:
+        step = _MONTHS[repeat]
+        passed = max(((after.year - first.year) * 12 + after.month - first.month) // step, 0)
+        for n in range(passed, passed + 3):
+            years, month = divmod(first.month - 1 + n * step, 12)
+            year = first.year + years
+            yield date(year, month + 1, min(first.day, calendar.monthrange(year, month + 1)[1]))
 
 
 def clean_text(text: Any) -> str:
@@ -136,6 +165,7 @@ class Store:
         }
         if repeat is not None:
             item["repeat"] = repeat
+            item["anchor"] = due.astimezone().replace(tzinfo=None).isoformat(timespec="minutes")
         data["next_id"] += 1
         data["items"].append(item)
         self._write(data)
@@ -146,7 +176,7 @@ class Store:
         if not _valid(item):
             raise ReminderError("not a reminder")
         data = self._read()
-        clean = {k: item[k] for k in ("id", "text", "due", "repeat") if k in item}
+        clean = {k: item[k] for k in ("id", "text", "due", "repeat", "anchor") if k in item}
         same = [i for i in data["items"] if i["id"] == item["id"]]
         if same and "repeat" in clean:
             # A repeating reminder the bus refused: its old moment comes back.
@@ -181,7 +211,8 @@ class Store:
                     kept.append(i)
                 elif "repeat" in i:
                     with contextlib.suppress(ReminderError):  # no next day: it ends
-                        ring = next_ring(datetime.fromisoformat(i["due"]), i["repeat"], now)
+                        due_at = datetime.fromisoformat(i["due"])
+                        ring = next_ring(due_at, i["repeat"], now, i.get("anchor"))
                         kept.append({**i, "due": ring.isoformat(timespec="minutes")})
             data["items"] = kept
             self._write(data)
@@ -198,6 +229,8 @@ def _valid(item: Any) -> bool:
         return False
     if item.get("repeat", "daily") not in REPEATS:
         return False
+    if "anchor" in item and not _is_wall_time(item["anchor"]):
+        return False
     try:
         if not isinstance(due, str) or "\0" in due:
             return False
@@ -205,3 +238,14 @@ def _valid(item: Any) -> bool:
         return moment.tzinfo is not None and 1 < moment.year < 9999
     except ValueError:
         return False
+
+
+def _is_wall_time(text: Any) -> bool:
+    """A date and time without an offset, as ``anchor`` is stored."""
+    if not isinstance(text, str) or len(text) != len("2026-12-09T18:00") or "\0" in text:
+        return False
+    try:
+        moment = datetime.fromisoformat(text)
+    except ValueError:
+        return False
+    return moment.tzinfo is None and 1 < moment.year < 9999

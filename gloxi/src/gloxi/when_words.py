@@ -40,6 +40,7 @@ from gloxi.when_say import SAY
 MAX_CHARS = 200
 MAX_MINUTES = 7 * 24 * 60
 _UNITS = ("minute", "hour", "day", "week", "month")
+REPEATS = ("daily", "weekdays", "weekends", "weekly", "fortnightly", "monthly", "yearly")
 _BYDAY = ("MO", "TU", "WE", "TH", "FR", "SA", "SU")
 
 
@@ -51,6 +52,10 @@ class When:
     afternoon),
     "weekday" (the weekday is not that of the date), "invalid" (no such day) or "past".
     ``repeat`` is "daily", "weekdays" or "weekends"; any other repeat is only in ``rrule``.
+    ``every`` is "weekly", "fortnightly", "monthly" or "yearly" when such a repeat is clear
+    enough to set as a reminder, and ``day`` is then its first day. ``need`` is what was not
+    said for it: "month_day" or "year_date"; "no_end" when the repeat was given an end, which
+    no reminder has.
     """
 
     day: date | None = None
@@ -60,6 +65,8 @@ class When:
     rrule: str = ""
     ask: str = ""
     candidates: tuple[date, ...] = ()
+    every: str = ""
+    need: str = ""
 
 
 @cache
@@ -298,15 +305,37 @@ def _repeat(lang: str, text: _Text) -> tuple[str, str, int | None]:
     ):
         if text.take(_bounded(_words(lang, key))):
             return repeat, rrule, None
-    weekdays = _list(lang, "weekdays")
-    for index, name in enumerate(weekdays):
+
+    # "every N weeks": two weeks can be set, any other N cannot.
+    number = rf"(?<!\w){_words(lang, 'every_n')}\s+(\d{{1,3}})\s+"
+    for unit, words in zip(_UNITS, _list(lang, "units"), strict=True):
+        for match in text.take(rf"{number}{words}(?!\w)"):
+            count = int(match.group(1))
+            if unit == "week" and count == 2:
+                return "", "FREQ=WEEKLY;INTERVAL=2", None
+            return "", "FREQ=OTHER", None
+
+    named: list[tuple[int, str]] = []
+    for index, name in enumerate(_list(lang, "weekdays")):
         for key, interval in (("other", ";INTERVAL=2"), ("every", "")):
             if not _data()[lang].get(key):
                 continue
             # "що" is joined to its word in Ukrainian: "щовівторка".
             joint = r"\s*" if lang == "uk" else r"\s+"
             if text.take(rf"(?<!\w){_words(lang, key)}{joint}{name}(?!\w)"):
-                return "", f"FREQ=WEEKLY{interval};BYDAY={_BYDAY[index]}", index
+                named.append((index, interval))
+    # "on Mondays", "tous les lundis": a form of the day that says "every" by itself.
+    if _data()[lang].get("every_forms"):
+        for index, name in enumerate(_list(lang, "every_forms")):
+            if text.take(_bounded(name)):
+                named.append((index, ""))
+    if len({index for index, _ in named}) > 1:
+        return "", "FREQ=OTHER", None
+    if named:
+        index, interval = named[0]
+        text.take(_bounded(_words(lang, "weekly")))  # "every week, every Monday"
+        return "", f"FREQ=WEEKLY{interval};BYDAY={_BYDAY[index]}", index
+
     for key, rrule in (
         ("daily", "FREQ=DAILY"),
         ("monthly", "FREQ=MONTHLY"),
@@ -316,6 +345,57 @@ def _repeat(lang: str, text: _Text) -> tuple[str, str, int | None]:
         if text.take(_bounded(_words(lang, key))):
             return ("daily" if key == "daily" else ""), rrule, None
     return "", "", None
+
+
+def _month_days(lang: str, text: _Text) -> set[int]:
+    """The days of the month named without the month: "on the 5th", "5-го числа"."""
+    found: set[int] = set()
+    for pattern in _data()[lang].get("monthday", []):
+        fragment = _fold_pattern(pattern).replace("{n}", r"(\d{1,2})")
+        for match in text.take(rf"(?<![\w.:])(?:{fragment})(?![\w:]|\.\d)"):
+            found.add(int(next(g for g in match.groups() if g)))
+    return found
+
+
+def _first_of_month(today: date, day_of: int, clock: time | None, now: datetime) -> date | None:
+    """The first month from this one that has the day still ahead."""
+    month = today.replace(day=1)
+    for _ in range(3):
+        found = _make(month.year, month.month, day_of)
+        if found and (found > today or (found == today and clock and clock > now.time())):
+            return found
+        month = (month + timedelta(days=32)).replace(day=1)
+    return None
+
+
+def _bounded_repeat(lang: str, folded: str, daily: bool) -> bool:
+    """Whether the repeat is to stop: "until March", "for a month", "5 times".
+
+    A number alone is no end: "drink up to 2 litres every day" is what to remind of.
+    """
+    data = _data()[lang]
+    if data.get("until") and re.search(_bounded(_words(lang, "until")), folded):
+        return True
+    if data.get("until_before"):
+        # "до", "bis": an end only when a month, a date or "the end" follows.
+        ends = "|".join((*_list(lang, "months"), _words(lang, "until_end")))
+        pattern = (
+            rf"(?<!\w){_words(lang, 'until_before')}\s+"
+            rf"(?:(?:\S{{1,6}}\s+){{0,3}}(?:{ends})(?!\w)|\d{{1,2}}[./]\d{{1,2}})"
+        )
+        if re.search(pattern, folded):
+            return True
+    # "20 times" each day is the task itself; beside a weekly or longer repeat it is an end.
+    if not daily and re.search(rf"\d+\s+{_words(lang, 'times')}(?!\w)", folded):
+        return True
+    if not data.get("span"):
+        return False
+    span, fill = _words(lang, "span"), _words(lang, "span_fill")
+    days, longer = _words(lang, "span_days"), _words(lang, "span_long")
+    # "During the day" is no end, so days need their number; a week or a month does not.
+    length = rf"(?:\d+\s+{days}|(?:(?:{fill}|\d+)\s+){{0,3}}{longer})"
+    pattern = rf"(?<!\w)(?:{span}\s+{length}(?!\w)|\d+\s+(?:{days}|{longer})\s+{span}(?!\w))"
+    return bool(re.search(pattern, folded))
 
 
 def _part_of_day(lang: str, text: _Text) -> str:
@@ -401,6 +481,8 @@ def _read(lang: str, folded: str, now: datetime) -> _Reading:
     ]
 
     repeat, rrule, every_day = _repeat(lang, text)
+    endless = not (rrule and _bounded_repeat(lang, folded, bool(repeat)))
+    month_days = _month_days(lang, text) if rrule == "FREQ=MONTHLY" else set()
     offset = _offset(lang, text)
     minutes, days, bad = _offsets_in(lang, text, today)
     # What is read already ("a week before", "po 3 dienų") holds no guard word, and neither
@@ -491,6 +573,33 @@ def _read(lang: str, folded: str, now: datetime) -> _Reading:
     elif next_week:
         unsure = True  # which day of that week is not said
 
+    # A weekly or longer repeat is set only when its first day is certain.
+    every, need = "", ""
+    if rrule.startswith("FREQ=WEEKLY") and not repeat:
+        # "every Monday in 2 weeks": the day counted may not be a Monday.
+        other_days = every_day is not None and (days or dates or weekdays)
+        if not other_days and not relative:
+            every = "fortnightly" if "INTERVAL=2" in rrule else "weekly"
+            if every_day is None and day is None:
+                day = today if clock and clock > now.time() else today + timedelta(days=7)
+    elif rrule == "FREQ=MONTHLY" and not weekdays and len(month_days) < 2:
+        if month_days and not (dates or days):
+            day = _first_of_month(today, month_days.pop(), clock, now)
+            every = "monthly" if day else ""
+        elif dates and not (month_days or days):
+            every = "monthly"
+        elif not (dates or days):
+            need = "month_day"
+    elif rrule == "FREQ=YEARLY" and not weekdays:
+        if dates:
+            every = "yearly"
+        else:
+            need = "year_date"
+    if unsure or ask or minutes:
+        every = ""
+    if not endless:
+        repeat, every, need = "", "", "no_end"
+
     if offset and not unsure and not ask:
         unit, count = offset
         day = _add(day, unit, -count) if day else None
@@ -514,6 +623,8 @@ def _read(lang: str, folded: str, now: datetime) -> _Reading:
         rrule=rrule,
         ask=ask,
         candidates=candidates,
+        every=every,
+        need=need,
     )
     return _Reading(None if when == When() else when, text.used, unsure)
 
@@ -547,7 +658,8 @@ def read(message: str, now: datetime, lang: str | None = None) -> When | None:
     # A repeat nothing here can set must be said so, even when the rest is unclear:
     # otherwise one single reminder would pass for "every month".
     if chosen.when and chosen.when.rrule and not chosen.when.repeat:
-        return When(rrule=chosen.when.rrule)
+        need = "no_end" if chosen.when.need == "no_end" else ""
+        return When(rrule=chosen.when.rrule, need=need)
     return None
 
 
@@ -569,8 +681,15 @@ def question(when: When, lang: str) -> str:
     return say["invalid"]
 
 
-def no_repeat(lang: str) -> str:
-    return SAY.get(lang.split("@")[0], SAY["en"])["no_repeat"]
+def no_repeat(lang: str, need: str = "") -> str:
+    """Why a repeat was not set: what was not said for it, or that it cannot be done."""
+    return SAY.get(lang.split("@")[0], SAY["en"])[need or "no_repeat"]
 
 
-__all__ = ["SAY", "When", "no_repeat", "question", "read", "weekday_name"]
+def repeats(repeat: str, lang: str) -> str:
+    """The line that says how often a reminder rings."""
+    say = SAY.get(lang.split("@")[0], SAY["en"])
+    return say["repeats"].format(how=say["kinds"].split("|")[REPEATS.index(repeat)])
+
+
+__all__ = ["REPEATS", "SAY", "When", "no_repeat", "question", "read", "repeats", "weekday_name"]

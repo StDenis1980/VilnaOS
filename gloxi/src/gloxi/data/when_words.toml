@@ -10,6 +10,11 @@
 # at: the words before a clock time; hour_post: the words after one.
 # guard: a word right before a date that changes its meaning (the rules then stay out).
 # anywhere: a word that does so wherever it is.
+# every_n: the words before "N weeks" in "every N weeks".
+# monthday: the day of a month said without the month; {n} is the number.
+# every_forms: Monday to Sunday, forms that mean "every Monday" by themselves.
+# until, until_before + until_end, span + span_fill + span_days/span_long, times: a repeat
+# that is to stop.
 # Written from grammar, not checked by native speakers.
 
 [uk]
@@ -40,6 +45,16 @@ yearly = "щороку|кожного року"
 next_week = "наступного тижня"
 guard = "до|перед|після|не|минул\\w*|з|від"
 anywhere = "або|якщо|крім|замість"
+every_n = "кожні|кожен|кожну|раз на"
+monthday = ['{n}(?:-?го)? числа', '{n}-?го']
+every_forms = ['по понеділках', 'по вівторках', 'по середах', 'по четвергах', "по п'ятницях", 'по суботах', 'по неділях']
+until_before = 'до|по'
+until_end = 'кінця|кінець|літа|зими|весни|осені|нового'
+span = 'протягом|впродовж|упродовж'
+span_fill = 'наступн\w*|найближч\w*|одн\w*|ц\w+ого'
+span_days = 'днів|дні|доби'
+span_long = 'тиждень|тижня|тижні|тижнів|місяць|місяця|місяці|місяців|рік|року|роки|років'
+times = 'разів|рази'
 
 [en]
 today = "today|tonight"
@@ -67,6 +82,17 @@ yearly = "yearly|annually|every year"
 next_week = "next week"
 guard = "before|after|by|until|till|not|last|past|from"
 anywhere = "or|if|except|unless|instead"
+every_n = "every"
+monthday = ['on the {n}(?:st|nd|rd|th)?', '{n}(?:st|nd|rd|th)', 'on day {n}']
+every_forms = ['on mondays', 'on tuesdays', 'on wednesdays', 'on thursdays', 'on fridays', 'on saturdays', 'on sundays']
+until = 'until|till|ending'
+until_before = 'through|up to'
+until_end = 'end|next|summer|winter|spring|autumn|christmas'
+span = 'for'
+span_fill = 'the next|the whole|the coming|next|a|an|one'
+span_days = 'days?'
+span_long = 'weeks?|months?|years?'
+times = 'times'
 
 [es]
 today = "hoy"
@@ -94,6 +120,16 @@ yearly = "cada año|anualmente"
 next_week = "la semana que viene|la próxima semana"
 guard = "antes de|después de|hasta|no|pasado|desde"
 anywhere = "o|si|excepto|salvo"
+every_n = "cada"
+monthday = ['(?:el )?día {n}', 'el {n}']
+every_forms = ['los lunes', 'los martes', 'los miércoles', 'los jueves', 'los viernes', 'los sábados', 'los domingos']
+until_before = 'hasta'
+until_end = 'fin|final|finales|verano|navidad'
+span = 'durante'
+span_fill = 'una?|el próximo|la próxima|todo el|toda la'
+span_days = 'días?'
+span_long = 'semanas?|mes|meses|años?'
+times = 'veces'
 
 [pl]
 today = "dzisiaj|dziś"
@@ -121,6 +157,16 @@ yearly = "co roku|każdego roku"
 next_week = "w przyszłym tygodniu"
 guard = "przed|po|do|nie|zeszł\\w*|od"
 anywhere = "lub|albo|jeśli|jeżeli|oprócz"
+every_n = "co"
+monthday = ['{n}-?go', '{n} dnia']
+every_forms = ['w poniedziałki', 'we wtorki', 'w środy', 'w czwartki', 'w piątki', 'w soboty', 'w niedziele']
+until_before = 'do'
+until_end = 'końca|świąt|lata|wakacji'
+span = 'przez'
+span_fill = 'następn\w*|najbliższ\w*|cał\w*|jeden'
+span_days = 'dni|dzień'
+span_long = 'tydzień|tygodnie|tygodni|miesiąc|miesiące|miesięcy|rok|lata|lat'
+times = 'razy'
 
 [de]
 today = "heute"
@@ -151,6 +197,16 @@ yearly = "jährlich|jedes jahr"
 next_week = "nächste woche|nächster woche"
 guard = "vor|nach|bis|nicht|letzten?|ab"
 anywhere = "oder|falls|wenn|außer"
+every_n = "alle"
+monthday = ['am {n}\.?', 'zum {n}\.?']
+every_forms = ['montags', 'dienstags', 'mittwochs', 'donnerstags', 'freitags', 'samstags', 'sonntags']
+until_before = 'bis'
+until_end = 'ende|sommer|weihnachten|jahresende|nächst\w*'
+span = 'für|lang'
+span_fill = 'einen?|ein|den nächsten|die nächste|den ganzen|die ganze'
+span_days = 'tage?n?'
+span_long = 'wochen?|monate?n?|jahre?n?'
+times = 'mal'
 
 [fr]
 today = "aujourd'hui"
@@ -177,6 +233,16 @@ yearly = "chaque année|tous les ans"
 next_week = "la semaine prochaine"
 guard = "avant|après|jusqu'à|jusqu'au|pas|dernier|depuis"
 anywhere = "ou|si|sauf"
+every_n = "tous les|toutes les"
+monthday = ['le {n}(?:er)?(?: du mois)?']
+every_forms = ['(?:tous les|les) lundis', '(?:tous les|les) mardis', '(?:tous les|les) mercredis', '(?:tous les|les) jeudis', '(?:tous les|les) vendredis', '(?:tous les|les) samedis', '(?:tous les|les) dimanches']
+until_before = "jusqu'à|jusqu'au|jusqu'en|jusque"
+until_end = 'fin|été|noël'
+span = 'pendant|durant'
+span_fill = 'une?|le prochain|la prochaine|tout le|toute la'
+span_days = 'jours?'
+span_long = 'semaines?|mois|ans?|années?'
+times = 'fois'
 
 [it]
 today = "oggi"
@@ -204,6 +270,15 @@ yearly = "ogni anno|annualmente"
 next_week = "la prossima settimana|la settimana prossima"
 guard = "prima di|prima del|dopo|entro|fino a|non|scorso|da"
 anywhere = "o|oppure|se|tranne"
+every_n = "ogni"
+monthday = ['il (?:giorno )?{n}']
+until_before = "fino a|fino al|fino alla|fino all'"
+until_end = 'fine|estate|natale'
+span = 'per'
+span_fill = "una?|un'|il prossimo|la prossima|tutto il"
+span_days = 'giorn[oi]'
+span_long = 'settiman[ae]|mes[ei]|ann[oi]'
+times = 'volte'
 
 [ro]
 today = "azi|astăzi"
@@ -230,6 +305,15 @@ yearly = "anual|în fiecare an"
 next_week = "săptămâna viitoare"
 guard = "înainte de|după|până|nu|trecut\\w*|din"
 anywhere = "sau|dacă|cu excepția"
+every_n = "la fiecare|o dată la"
+monthday = ['pe {n}', 'în data de {n}']
+until_before = 'până'
+until_end = 'sfârșit\w*|vară|crăciun'
+span = 'timp de|pentru'
+span_fill = 'o|un|următoarea|următoarele'
+span_days = 'zile'
+span_long = 'săptămân[ăai]|săptămâni|lun[ăai]|luni de zile|an|ani'
+times = 'ori'
 
 [cs]
 today = "dnes|dneska"
@@ -257,6 +341,15 @@ yearly = "ročně|každý rok"
 next_week = "příští týden"
 guard = "před|po|do|ne|minul\\w*|od"
 anywhere = "nebo|pokud|kromě"
+every_n = "každé|každých|každý|co"
+monthday = ['{n}\. (?:dne|den)', '{n}\.(?=\s+v)']
+until_before = 'do'
+until_end = 'konce|léta|vánoc'
+span = 'po dobu'
+span_fill = 'příští\w*|cel\w*|jedno\w*'
+span_days = 'dní|dnů|dny'
+span_long = 'týdn[euy]?|týdnů|měsíc[eůi]?|rok\w*|let'
+times = 'krát'
 
 [lt]
 today = "šiandien"
@@ -285,6 +378,11 @@ yearly = "kasmet|kiekvienais metais"
 next_week = "kitą savaitę"
 guard = "iki|prieš|po|ne|praėjus\\w*|nuo"
 anywhere = "arba|jei|jeigu|išskyrus"
+every_n = "kas"
+monthday = ['{n} d\.?', '{n} dieną']
+until_before = 'iki'
+until_end = 'pabaig\w*|vasaros|kalėdų'
+times = 'kartus|kartų|kartai'
 
 [ca]
 today = "avui"
@@ -312,6 +410,15 @@ yearly = "cada any|anualment"
 next_week = "la setmana que ve|la setmana vinent"
 guard = "abans de|després de|fins|no|passat|des de"
 anywhere = "o|si|excepte|tret"
+every_n = "cada"
+monthday = ['(?:el )?dia {n}', 'el {n}']
+until_before = 'fins'
+until_end = 'final|finals|estiu|nadal'
+span = 'durant'
+span_fill = 'una?|el proper|la propera|tot el|tota la'
+span_days = 'dies'
+span_long = 'setmana|setmanes|mes|mesos|anys?'
+times = 'vegades'
 
 [gl]
 today = "hoxe"
@@ -339,6 +446,16 @@ yearly = "cada ano|anualmente"
 next_week = "a semana que vén|a próxima semana"
 guard = "antes de|despois de|ata|non|pasado|desde"
 anywhere = "ou|se|agás|excepto"
+every_n = "cada"
+monthday = ['(?:o )?día {n}', 'o {n}']
+every_forms = ['os luns', 'os martes', 'os mércores', 'os xoves', 'os venres', 'os sábados', 'os domingos']
+until_before = 'ata'
+until_end = 'fin|final|verán|nadal'
+span = 'durante'
+span_fill = 'unha?|un|o próximo|a próxima|todo o|toda a'
+span_days = 'días?'
+span_long = 'semanas?|mes|meses|anos?'
+times = 'veces'
 
 [eu]
 today = "gaur"
@@ -366,6 +483,10 @@ yearly = "urtero"
 next_week = "datorren astean|hurrengo astean"
 guard = "ez"
 anywhere = "edo|bada|izan ezik"
+monthday = ['{n}(?:an|ean)']
+every_forms = ['astelehenero', 'asteartero', 'asteazkenero', 'ostegunero', 'ostiralero', 'larunbatero', 'igandero']
+until = '\w+ra arte'
+times = 'aldiz'
 
 [pt]
 today = "hoje"
@@ -393,3 +514,13 @@ yearly = "todos os anos|anualmente"
 next_week = "na próxima semana|a próxima semana|na semana que vem"
 guard = "antes de|depois de|até|não|passad\\w|desde"
 anywhere = "ou|se|exceto|menos"
+every_n = "a cada"
+monthday = ['(?:no )?dia {n}']
+every_forms = ['às segundas(?:-feiras)?', 'às terças(?:-feiras)?', 'às quartas(?:-feiras)?', 'às quintas(?:-feiras)?', 'às sextas(?:-feiras)?', 'aos sábados', 'aos domingos']
+until_before = 'até'
+until_end = 'fim|final|verão|natal'
+span = 'durante|por'
+span_fill = 'uma?|um|o próximo|a próxima|todo o|toda a'
+span_days = 'dias?'
+span_long = 'semanas?|mês|meses|anos?'
+times = 'vezes'

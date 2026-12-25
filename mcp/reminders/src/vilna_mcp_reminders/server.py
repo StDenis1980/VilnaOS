@@ -52,8 +52,10 @@ TOOLS = [
         "set",
         "Remind the person of something. Give `text` and either `in_minutes` "
         "(minutes from now) or `at` (the date and time in the person's own time, "
-        "like 2026-12-09T18:00). For an alarm that rings again, add `repeat`: daily, "
-        "weekdays or weekends; it rings first at the given time. "
+        "like 2026-12-09T18:00). For a reminder that rings again, add `repeat`: daily, "
+        "weekdays, weekends, weekly, fortnightly, monthly or yearly; it rings first "
+        "at the given time, and the later ones follow from it (weekly: the same "
+        "weekday; monthly: the same day of the month). "
         "The answer says when it will ring.",
         {
             "text": {"type": "string", "maxLength": MAX_TEXT},
@@ -163,7 +165,7 @@ class Reminders:
 
     def cancel(self, id: str) -> dict:  # noqa: A002 - the argument name is the API
         item = self.store.remove(id)
-        return {**_view(item), "undo_arguments": {"values": {"put": [_view(item)]}}}
+        return {**_view(item), "undo_arguments": {"values": {"put": [item]}}}
 
     def restore(self, values: dict) -> dict:
         unknown = sorted(set(values) - {"remove", "put"})
