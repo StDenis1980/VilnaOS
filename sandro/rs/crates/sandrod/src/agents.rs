@@ -591,25 +591,16 @@ pub(crate) fn admit(
             if !matches!(answer, Answer::Once | Answer::Always) {
                 return Err((NOT_PAIRED, "the person did not allow this agent".to_owned()));
             }
-            let mut record = Record {
+            let record = Record {
                 id: identity.id(),
                 name: identity.name(),
                 kind: identity.kind.name().to_owned(),
                 key: identity.key.clone(),
-                cloud: true,
+                // What the person said about its model still holds.
+                cloud: known.is_none_or(|a| a.cloud),
                 remember: answer == Answer::Always,
                 paired: crate::grants::now() as u64,
             };
-            let mut next = store.load();
-            match next.agents.iter_mut().find(|a| a.id == record.id) {
-                Some(old) => {
-                    // What the person said about its model still holds.
-                    record.cloud = old.cloud;
-                    *old = record.clone();
-                }
-                None => next.agents.push(record.clone()),
-            }
-            store.save(&next).map_err(|e| (rpc::INTERNAL_ERROR, e))?;
             (record, true)
         }
     };
@@ -617,9 +608,22 @@ pub(crate) fn admit(
         .agent_gate(person, &record)
         .map_err(|e| (rpc::INTERNAL_ERROR, e))?;
     if asked {
-        // Let in anew: nothing allowed before (for a removed agent too) comes back.
+        // Let in anew: nothing allowed before (for a removed agent too) comes
+        // back. Only then is the answer written down: if this fails, the next
+        // connection asks again instead of finding the old permissions.
         gate.forget_permissions()
             .map_err(|e| (rpc::INTERNAL_ERROR, e))?;
+        let mut next = store.load();
+        match next.agents.iter_mut().find(|a| a.id == record.id) {
+            Some(old) => {
+                *old = Record {
+                    cloud: old.cloud,
+                    ..record.clone()
+                };
+            }
+            None => next.agents.push(record.clone()),
+        }
+        store.save(&next).map_err(|e| (rpc::INTERNAL_ERROR, e))?;
     }
     Ok((gate, record))
 }
