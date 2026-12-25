@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import os
+import select
 import subprocess
 import sys
 import tempfile
@@ -190,6 +191,24 @@ def test_a_progress_token_is_accepted_on_a_call(sandro):
                               "params": {"name": "settings_get", "arguments": {},
                                          "_meta": {"progressToken": "p1"}}}])
     assert out[1]["id"] == 4 and out[1]["result"]["isError"] is False
+
+
+def test_a_probe_is_answered_while_the_person_has_not_answered_yet(sandro):
+    # Goose asks ``server/discover`` first and gives up after a while; an answer that waits
+    # for the pairing window then arrives as the answer to its ``initialize`` and breaks it.
+    sandro.answered.clear()
+    bridge = subprocess.Popen([BRIDGE, "--socket", sandro.path], stdin=subprocess.PIPE,
+                              stdout=subprocess.PIPE, text=True)
+    try:
+        bridge.stdin.write(json.dumps({"jsonrpc": "2.0", "id": 0, "method": "server/discover"}) + "\n")
+        bridge.stdin.flush()
+        assert select.select([bridge.stdout], [], [], 20)[0], "no answer before the pairing"
+        assert json.loads(bridge.stdout.readline())["error"]["code"] == -32601
+        assert not sandro.log  # nobody has been asked yet
+    finally:
+        sandro.answered.set()
+        bridge.kill()
+        bridge.wait()
 
 
 def test_without_sandro_the_client_hears_why(tmp_path):

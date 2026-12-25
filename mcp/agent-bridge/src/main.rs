@@ -335,6 +335,14 @@ fn say(out: &Mutex<std::io::Stdout>, msg: &Value) {
     }
 }
 
+/// The methods whose answer depends on Sandro.
+fn needs_sandro(msg: &Value) -> bool {
+    matches!(
+        msg["method"].as_str(),
+        Some("initialize" | "tools/list" | "tools/call")
+    )
+}
+
 fn run() -> Result<(), String> {
     let mut socket = DEFAULT_SOCKET.to_owned();
     let mut args = std::env::args().skip(1);
@@ -352,16 +360,15 @@ fn run() -> Result<(), String> {
             }
         }
     }
-    // Sandro may ask the person now (the first time this agent connects):
-    // the agent waits for our answer to `initialize` meanwhile.
-    let sandro = Socket::connect(&socket);
-    if let Err(e) = &sandro {
-        eprintln!("vilna-agent-bridge: {e}");
-    }
-    let mut bridge = Bridge {
-        sandro,
+    // Connected at the first message that needs Sandro, not before: the first
+    // connection waits for the person, and a client may probe the server first
+    // (`server/discover`). Goose 1.64.0 gives up on a probe that is not
+    // answered and then takes its late answer for the one to `initialize`.
+    let mut bridge: Bridge<Socket> = Bridge {
+        sandro: Err("not connected to Sandro yet".to_owned()),
         targets: None,
     };
+    let mut connected = false;
     let out = Arc::new(Mutex::new(std::io::stdout()));
     let mut input = BufReader::new(std::io::stdin());
     loop {
@@ -377,6 +384,15 @@ fn run() -> Result<(), String> {
         let Ok(msg) = serde_json::from_str::<Value>(&line) else {
             continue;
         };
+        if !connected && msg.get("id").is_some() && needs_sandro(&msg) {
+            // Sandro may ask the person now (the first time this agent
+            // connects): the agent waits for our answer meanwhile.
+            bridge.sandro = Socket::connect(&socket);
+            if let Err(e) = &bridge.sandro {
+                eprintln!("vilna-agent-bridge: {e}");
+            }
+            connected = true;
+        }
         // A call that waits for the person: tell the client it is alive.
         let ticker = msg["params"]["_meta"]["progressToken"]
             .clone()
