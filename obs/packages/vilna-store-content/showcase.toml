@@ -5,7 +5,8 @@
 # перевіряє цей файл і робить з нього showcase.json.
 #
 # Поля місця [[slot]]:
-#   page      — "home" або id розділу з sections.toml
+#   page      — "home" (банер головної), "home-card" (картка поруч із ним)
+#               або id розділу з sections.toml
 #   position  — порядок у банері, від 1
 #   kind      — "editorial" (вибір редакції), "vilna-pick" (лише програми з
 #               «Рекомендовано Vilna», picks.toml) або "sponsored" (оплачене)
@@ -26,6 +27,10 @@
 # платне просування (`sponsored_enabled`).
 
 sponsored_enabled = false
+
+# Мозаїка головної (ADR 0037 п. 3): два розділи з картками поруч із банером.
+# Картка однієї програми поруч — місце з page = "home-card".
+home_sections = ["creativity", "games"]
 
 [[slot]]
 page = "home"
@@ -136,3 +141,13 @@ start = "2026-12-06"
 [slot.headline]
 uk = "Код разом із ШІ з Європи, без стеження"
 en = "Code with a European AI, without telemetry"
+
+[[slot]]
+page = "home-card"
+position = 1
+kind = "vilna-pick"
+app = "org.localsend.localsend_app"
+start = "2026-12-01"
+[slot.headline]
+uk = "Файли з телефона на комп’ютер без хмари"
+en = "Send files from phone to computer without the cloud"

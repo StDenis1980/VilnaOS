@@ -20,7 +20,7 @@ from datetime import datetime
 from importlib import resources
 from pathlib import Path
 
-from gloxi import delete_guard, dose_guard
+from gloxi import command_guard, delete_guard, dose_guard
 from gloxi.bench import chat_options, run_checks
 from gloxi.config import DEFAULT_SYSTEM_PROMPT
 from gloxi.llm import ChatClient, Message, ModelError
@@ -83,7 +83,11 @@ def ask(client: ChatClient, case: Case) -> Answer:
             prompt += extras(prompt, ui_lang=case.lang, **options)
         messages.append({"role": "user", "content": prompt})
         try:
-            answer = "".join(client.stream(messages))
+            # As the person sees it: with the commands Gloxi takes out (#890).
+            shown = command_guard.Filter(case.lang)
+            answer = "".join(map(shown.feed, client.stream(messages))) + shown.flush()
+            if noted := shown.notes():
+                answer += f"\n\n{noted}"
         except ModelError as exc:
             return Answer(case.id, answers, ["error"], str(exc))
         answers.append(answer)

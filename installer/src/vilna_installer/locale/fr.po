@@ -592,18 +592,6 @@ msgstr "Notez cette clé ou prenez-la en photo, et gardez-la loin de l’ordinat
 msgid "Write this key down or take a photo of it, and keep it away from the computer. You need it if you forget the passphrase. Nobody else has it, not even Vilna."
 msgstr "Notez cette clé ou prenez-la en photo, et gardez-la loin de l’ordinateur. Vous en aurez besoin si vous oubliez la phrase secrète. Personne d’autre ne l’a, pas même Vilna."
 
-msgid "To show that you saved it, type the last group of the key (8 letters):"
-msgstr "Pour montrer que vous l’avez sauvegardée, tapez le dernier groupe de la clé (8 lettres) :"
-
-msgid "The last group of the recovery key"
-msgstr "Le dernier groupe de la clé de récupération"
-
-msgid "That is not the last group. Look at the key again."
-msgstr "Ce n’est pas le dernier groupe. Regardez à nouveau la clé."
-
-msgid "Right. The key is saved."
-msgstr "Exact. La clé est sauvegardée."
-
 msgid "Recovery key, letter by letter: {key}"
 msgstr "Clé de récupération, lettre par lettre : {key}"
 
@@ -724,6 +712,60 @@ msgstr "Clé de récupération. Elle est seulement dessinée à l’écran, pour
 
 msgid "Read the key aloud"
 msgstr "Lire la clé à voix haute"
+
+msgid "The disk is encrypted. Without this key, if the disk does not open any other way, nobody can get your files back: not you and not Vilna."
+msgstr "Le disque est chiffré. Sans cette clé, si le disque ne s’ouvre pas autrement, personne ne peut récupérer vos fichiers : ni vous, ni Vilna."
+
+msgid "Save it in two places if you can. Do not keep the only copy on this computer, in its bag or in a password manager on this computer."
+msgstr "Si possible, conservez-la à deux endroits. Ne gardez pas la seule copie sur cet ordinateur, dans sa sacoche ou dans un gestionnaire de mots de passe de cet ordinateur."
+
+msgid "The key is typed with the dashes, exactly as shown. The small numbers are not part of it."
+msgstr "La clé se saisit avec les tirets, exactement comme affichée. Les petits chiffres n’en font pas partie."
+
+msgid "Save to a USB stick"
+msgstr "Enregistrer sur une clé USB"
+
+msgid "Show as a QR code for a phone"
+msgstr "Afficher en code QR pour un téléphone"
+
+msgid "Hide the QR code"
+msgstr "Masquer le code QR"
+
+msgid "QR code of the recovery key, for the camera of a phone"
+msgstr "Code QR de la clé de récupération, pour l’appareil photo d’un téléphone"
+
+msgid "No USB stick to save to. Plug one in, wait a few seconds and press the button again."
+msgstr "Aucune clé USB où enregistrer. Branchez-en une, attendez quelques secondes et appuyez de nouveau sur le bouton."
+
+msgid "There is more than one USB stick. Leave only the one for the key and press again."
+msgstr "Plusieurs clés USB sont branchées. Ne laissez que celle destinée à la clé et appuyez de nouveau."
+
+msgid "Saved to the stick “{name}” as {file}. Keep the stick away from the computer."
+msgstr "Enregistrée sur la clé USB « {name} » sous {file}. Gardez la clé USB loin de l’ordinateur."
+
+msgid "The key could not be saved to this stick. Try another one."
+msgstr "Impossible d’enregistrer la clé sur cette clé USB. Essayez-en une autre."
+
+msgid "Take the USB stick with the key out first, then press «{button}» again."
+msgstr "Retirez d’abord la clé USB qui contient la clé, puis appuyez de nouveau sur « {button} »."
+
+msgid "Vilna disk recovery key. When the computer asks for it at start, type it with the dashes:"
+msgstr "Clé de récupération du disque Vilna. Quand l’ordinateur la demande au démarrage, saisissez-la avec les tirets :"
+
+msgid "To show that you copied it right, type groups {first} and {second} (8 letters each):"
+msgstr "Pour vérifier que vous l’avez bien recopiée, saisissez les groupes {first} et {second} (8 lettres chacun) :"
+
+msgid "Group {n} of the recovery key"
+msgstr "Groupe {n} de la clé de récupération"
+
+msgid "Group {n} does not match. Look at the key again."
+msgstr "Le groupe {n} ne correspond pas. Regardez de nouveau la clé."
+
+msgid "Right. Both groups match."
+msgstr "C’est juste. Les deux groupes correspondent."
+
+msgid "I saved the key, and not only on this computer"
+msgstr "J’ai enregistré la clé, et pas seulement sur cet ordinateur"
 
 msgid "Press the button yourself, with the keyboard or the mouse: Sandro does not take presses from other programs."
 msgstr "Appuyez vous-même sur le bouton, au clavier ou à la souris : Sandro n’accepte pas les appuis venant d’autres programmes."

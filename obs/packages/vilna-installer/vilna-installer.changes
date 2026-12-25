@@ -1,4 +1,12 @@
 -------------------------------------------------------------------
+Thu Dec 24 22:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
+
+- Sandro screen, recovery key: what losing it costs, groups numbered
+  and shown with their dashes, saving to a USB stick or as a QR code
+  for a phone, two random groups typed back and a tick that it is
+  saved. Requires python3-qrcode. All 15 languages.
+
+-------------------------------------------------------------------
 Sat Dec 12 18:00:00 UTC 2026 - Denys <288736242+StDenis1980@users.noreply.github.com>
 
 - The "Done" screen of the installer follows the designer's mock-up

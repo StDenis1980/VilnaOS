@@ -20,7 +20,7 @@ STUBS = {
     "btrfs": 'test ! -e "$STUB_DIR/btrfs-fails" && for last; do :; done && rm -rf -- "$last"',
     "stat": '[ "$2" = %i ] && { echo 256; exit 0; }; exec /usr/bin/stat "$@"',
     "restorecon": "exit 0",
-    "chown": "exit 0",
+    "chown": 'echo "$*" >>"$STUB_DIR/chown.log"',
 }
 
 
@@ -85,11 +85,17 @@ def test_removing_with_files_empties_the_home(machine, flags) -> None:
     assert sysconfig.read_text() == f'SNAPPER_CONFIGS="root mitos-{uid}0"\n'
 
 
-def test_keeping_files_drops_only_the_snapper_config(machine) -> None:
-    _, home, config, _, userdel = machine
-    assert userdel("-f").returncode == 0
-    assert (home / "secret.txt").exists()
+def test_kept_files_are_set_aside_for_the_administrator(machine) -> None:
+    stubs, home, config, _, userdel = machine
+    result = userdel("-f")
+    assert result.returncode == 0, result.stderr
     assert not config.exists()
+    # The old path is free for a new person of the same name.
+    assert not home.exists()
+    (kept,) = home.parent.iterdir()
+    assert (kept / "secret.txt").read_text() == "secret"
+    assert kept.stat().st_mode & 0o777 == 0o700
+    assert f"root:root {home}" in (stubs / "chown.log").read_text()
 
 
 @pytest.mark.parametrize("running_as", ["own", 100999])
@@ -122,3 +128,15 @@ def test_locked_user_database_stops_userdel(machine) -> None:
     (stubs.parent / "proc" / "7").rmdir()
     assert userdel("-f", "-r").returncode == 0
     assert not (home / "secret.txt").exists()
+
+
+def test_a_home_that_cannot_be_set_aside_stays_the_persons(machine) -> None:
+    stubs, home, _, _, userdel = machine
+    mv = stubs / "mv"
+    mv.write_text("#!/bin/sh\nexit 1\n")
+    mv.chmod(0o755)
+    home.chmod(0o750)
+    assert userdel("-f").returncode != 0
+    assert home.stat().st_mode & 0o777 == 0o750
+    owner = (stubs / "chown.log").read_text().splitlines()[-1]
+    assert owner.endswith(str(home)) and not owner.startswith("root:")

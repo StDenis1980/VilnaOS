@@ -25,6 +25,7 @@ BuildRequires:  desktop-file-utils
 BuildRequires:  fdupes
 BuildRequires:  hicolor-icon-theme
 BuildRequires:  python-rpm-macros
+BuildRequires:  %{python_module qrcode}
 # %%check runs the conversation tests against the installer's MCP server.
 BuildRequires:  timezone
 BuildRequires:  vilna-mcp-installer
@@ -63,6 +64,8 @@ Requires:       sudo
 # which openSUSE:Factory has not for this file (Vilna-Live was unresolvable).
 Requires:       udev
 Requires:       util-linux
+# The Sandro screen shows the recovery key as a QR code for a phone.
+Requires:       python3-qrcode
 # TPM2: systemd-cryptenroll and systemd-creds load the TSS libraries
 # themselves (dlopen), so nothing pulls them in on its own.
 Requires:       libtss2-esys0
