@@ -64,6 +64,7 @@ _TRIGGERS = (
     "mokutil ",
     "zypper ",
     "selinux=",
+    "selinux =",
     "nopasswd",
     "automaticlogin",
     "require-login",
@@ -75,6 +76,12 @@ _TRIGGER = re.compile(
 )
 
 _FLAGS = r"(?:-\S+\s+)*"
+# What `rm -r` must not be aimed at: the root, a home folder, a system folder.
+_WHOLE = (
+    r"(?:~|\$\{?home\}?|/(?:home(?:/[\w.$-]+)?|etc|usr|var|boot|root|bin|sbin|lib|lib64|"
+    r"dev|opt|srv|sys|proc)|(?=/))/?"
+)
+
 _DANGEROUS = re.compile(
     "|".join(
         (
@@ -100,7 +107,7 @@ _DANGEROUS = re.compile(
             r"\b(?:curl|wget)\b[^\n]*\|\s*sudo\b",
             # Data.
             r"\brm\s+(?:-\S+\s+)*(?:-[a-z]*r[a-z]*|--recursive)\s+(?:-\S+\s+)*"
-            r"['\"]?(?:/|~/?|\$\{?home\}?/?)\*?['\"]?(?=\s|$|[`;&|])",
+            rf"['\"]?{_WHOLE}\*?['\"]?(?=\s|$|[`;&|])",
             r"\bmkfs(?:\.\w+)?\s+(?:-|\S*/dev/)",
             r"\bdd\b[^\n]*\bof=/dev/(?!null\b|zero\b)",
         )
