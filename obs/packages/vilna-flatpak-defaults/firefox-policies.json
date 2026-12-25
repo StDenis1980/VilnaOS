@@ -1,6 +1,7 @@
 {
   "policies": {
     "DisableFirefoxStudies": true,
+    "DisableTelemetry": true,
     "FirefoxHome": {
       "SponsoredTopSites": false,
       "SponsoredStories": false,
