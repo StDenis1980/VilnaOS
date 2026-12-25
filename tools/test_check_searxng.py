@@ -272,7 +272,7 @@ class QueryLogs(Base):
         self.assertNotIn("GRANIAN_LOG_ACCESS_ENABLED", text)
 
     def test_caddy_site_log_directive(self) -> None:
-        self.fx.replace(CADDY, "\tbasicauth {", "\tlog\n\tbasicauth {")
+        self.fx.replace(CADDY, "\t@tester {", "\tlog\n\t@tester {")
         code, text = self.check()
         self.assertEqual(code, 1, text)
         self.assertFinding(text, "query-log", "Caddy access log on")
@@ -372,7 +372,7 @@ class RateLimit(Base):
 
     def test_testers_caddy_rate_limit_counts(self) -> None:
         self._turn_testers_limiter_off()
-        self.fx.replace(CADDY, "\tbasicauth {", "\trate_limit {\n\t}\n\tbasicauth {")
+        self.fx.replace(CADDY, "\t@tester {", "\trate_limit {\n\t}\n\t@tester {")
         code, text = self.check()
         self.assertEqual(code, 0, text)
 
@@ -525,11 +525,32 @@ class Secrets(Base):
 
     def test_caddy_inline_basic_auth(self) -> None:
         self.fx.replace(
-            CADDY, "\t\timport /etc/caddy/searxng-users\n", f"\t\ttester-1 {BCRYPT_HASH}\n"
+            CADDY,
+            "\t@tester {",
+            f"\tbasicauth {{\n\t\ttester-1 {BCRYPT_HASH}\n\t}}\n\t@tester {{",
         )
         code, text = self.check()
         self.assertEqual(code, 1, text)
         self.assertFinding(text, "secret", "written inline")
+
+    def test_caddy_inline_authorization_header(self) -> None:
+        login = "".join(("dGVzdGVy", "OnBhc3M="))
+        self.fx.replace(
+            CADDY,
+            "import /etc/caddy/searxng-testers",
+            f'header Authorization "Basic {login}"',
+        )
+        code, text = self.check()
+        self.assertEqual(code, 1, text)
+        self.assertFinding(text, "secret", "written inline")
+        self.assertNotIn(login, text)
+
+    def test_caddy_proxy_outside_the_password_is_reported(self) -> None:
+        self.fx.replace(
+            CADDY, "\thandle {\n", "\thandle /open {\n\t\treverse_proxy 127.0.0.1:8095\n\t}\n\thandle {\n"
+        )
+        code, text = self.check()
+        self.assertFinding(text, "exposure", "asks for no password", kind="warning")
 
     def test_install_script_literal_secret(self) -> None:
         with self.fx.path(INSTALL).open("a", encoding="utf-8") as fh:

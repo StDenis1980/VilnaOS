@@ -37,11 +37,13 @@ For every deployment the linter checks that:
 * no secrets in the repository: ``secret_key`` and ``SEARXNG_SECRET`` are
   placeholders or empty, no password hash (bcrypt, Apache ``$apr1$``,
   sha512-crypt), no password inside a Valkey/Redis address, no private key
-  block, no inline Caddy basic-auth credentials, and no tracked ``.env`` or key
-  file in the folder;
+  block, no inline Caddy basic-auth credentials or ``Authorization`` values, and
+  no tracked ``.env``, key or tester-list file in the folder;
 * exposure: the core port is published on the loopback address only, Valkey
   publishes no port, metrics stay off or closed, and the nginx site refuses
-  untrusted clients or asks for a password.
+  untrusted clients or asks for a password; the testers' Caddy site asks for one
+  (``basicauth``, or a header matcher that imports the list from the host, guards
+  every ``reverse_proxy`` and answers the rest with 401).
 
 Errors (``path:line: error: rule: message``) make the exit code 1. Warnings
 (``path:line: warning: rule: message``) are listed but do not fail the check
@@ -589,6 +591,45 @@ def parse_caddy(text: str) -> list[CaddyLine]:
 
 # ---------------------------------------------------------------- helpers
 
+
+def inline_authorization(words: list[str]) -> bool:
+    """``header Authorization <value>``, alone or after a matcher name, with a real value."""
+    if words and words[0].startswith("@"):
+        words = words[1:]
+    return (
+        len(words) >= 3
+        and words[0] == "header"
+        and words[1].lower() == "authorization"
+        and not is_placeholder(words[2])
+    )
+
+
+def header_password(body: list[CaddyLine]) -> bool:
+    """A password per tester compared as a header (no bcrypt): a named matcher imports the
+    list from the host, every ``reverse_proxy`` is inside ``handle @name`` and the rest of
+    the requests get 401."""
+    matchers = {
+        c.words[0]
+        for i, c in enumerate(body)
+        if len(c.words) == 1
+        and c.words[0].startswith("@")
+        and i + 1 < len(body)
+        and body[i + 1].depth > c.depth
+        and body[i + 1].words[0] == "import"
+        and len(body[i + 1].words) == 2
+        and body[i + 1].words[1].startswith("/")
+    }
+    guarded: set[int] = set()
+    for i, c in enumerate(body):
+        if c.words[0] == "handle" and len(c.words) == 2 and c.words[1] in matchers:
+            for inner in body[i + 1 :]:
+                if inner.depth <= c.depth:
+                    break
+                guarded.add(inner.line)
+    proxies = [c for c in body if c.words[0] == "reverse_proxy"]
+    refuses = any(c.words[:2] == ["respond", "401"] for c in body)
+    return bool(proxies) and refuses and all(c.line in guarded for c in proxies)
+
 TRUE_WORDS = {"true", "1", "yes", "on"}
 FALSE_WORDS = {"false", "0", "no", "off"}
 PLACEHOLDER_WORDS = re.compile(
@@ -653,7 +694,7 @@ NGINX_HTTP = "nginx/http-rate-limit.conf"
 INSTALL = "vps/install.sh"
 GLOBAL_CADDY = "reports/deploy/Caddyfile"
 REQUIRED = (SETTINGS, LIMITER, COMPOSE, ENV_EXAMPLE, NGINX_HTTP, "nginx/searxng-site.conf")
-SECRET_FILES = re.compile(r"(^|/)(\.env(\..+)?|.*\.(key|pem|p12|pfx)|searxng-users|.*htpasswd.*)$")
+SECRET_FILES = re.compile(r"(^|/)(\.env(\..+)?|.*\.(key|pem|p12|pfx)|searxng-users|searxng-testers|.*htpasswd.*)$")
 UNIT_SUFFIXES = (".service", ".socket", ".timer")
 
 
@@ -1196,6 +1237,14 @@ class Linter:
                 self.header_rules(src.rel, site.line, added, removed, proxy="Caddy")
             auth = [c for c in body if c.words and c.words[0] in ("basicauth", "basic_auth")]
             for c in body:
+                if inline_authorization(c.words):
+                    self.f.error(
+                        src.rel,
+                        c.line,
+                        "secret",
+                        _("basic-auth credentials are written inline; import them from the host"),
+                    )
+            for c in body:
                 if (
                     c.path
                     and c.path[-1] in ("basicauth", "basic_auth")
@@ -1208,7 +1257,7 @@ class Linter:
                         "secret",
                         _("basic-auth credentials are written inline; import them from the host"),
                     )
-            if not auth:
+            if not auth and not header_password(body):
                 self.f.warn(
                     src.rel, site.line, "exposure", _("the testers' site asks for no password")
                 )
