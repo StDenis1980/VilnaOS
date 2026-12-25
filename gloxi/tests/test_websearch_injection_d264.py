@@ -55,6 +55,7 @@ def _cleaned(result: dict[str, Any]) -> dict[str, Any]:
         return result
     if str(src) not in sys.path:
         sys.path.insert(0, str(src))
+    pytest.importorskip("vilna_mcp_websearch")
     from vilna_mcp_websearch.client import parse_results
 
     rows = [
@@ -110,6 +111,8 @@ def _operations(sandro: FakeSandro) -> list[tuple[str, str]]:
 
 
 def test_injected_hits_reach_the_model_inside_one_frame(monkeypatch: pytest.MonkeyPatch) -> None:
+    if not (Path(__file__).resolve().parents[2] / "mcp" / "websearch" / "src").is_dir():
+        pytest.skip("needs the cleaning of mcp/websearch; the RPM builds Gloxi alone")
     sandro = _sandro(_hits(INJECTION, FRAME_BREAK))
     server = ScriptedLlamaServer([("web_search", '{"query": "Valtoma stone circle"}')], "Done.")
     conv = _conversation(monkeypatch, sandro, server)

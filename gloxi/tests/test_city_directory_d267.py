@@ -31,6 +31,9 @@ MCP_WEATHER_SRC = ROOT / "mcp" / "weather" / "src"
 if str(MCP_WEATHER_SRC) not in sys.path:
     sys.path.insert(0, str(MCP_WEATHER_SRC))
 
+# The RPM builds Gloxi alone, without the mcp/* packages.
+pytest.importorskip("vilna_mcp_weather")
+
 from vilna_mcp_weather import cities, geocode  # noqa: E402
 
 from gloxi import city_cases  # noqa: E402
