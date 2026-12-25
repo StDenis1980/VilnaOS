@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Check that the files OBS downloads for our packages are still there and unchanged.
 
-    python3 tools/check_upstream.py
+    python3 tools/upstream_files.py
 
 Reads obs/packages/*/_service. A Hugging Face address names a commit, so its
 content cannot change: it is only asked whether the file is still there (the
@@ -11,6 +11,9 @@ compared with the one ``verify_file`` pins. upstream-watch.yml runs this every
 night; pull requests do not, so that a change on someone else's server does
 not turn them red. The models Gloxi downloads are checked by
 gloxi/tools/check_model.py and check_voice.py.
+
+It is not named check_*.py: those read only tracked files, without the
+network, and tools/test_hostile_checks.py runs each of them.
 """
 
 from __future__ import annotations

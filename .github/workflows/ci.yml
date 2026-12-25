@@ -37,7 +37,7 @@ jobs:
           python3 tools/check_site.py
           python3 tools/test_check_site.py
       - name: The nightly check of upstream files (upstream-watch.yml)
-        run: python3 tools/test_check_upstream.py
+        run: python3 tools/test_upstream_files.py
       - name: The .desktop files are well formed and translated
         run: |
           python3 tools/check_desktop.py

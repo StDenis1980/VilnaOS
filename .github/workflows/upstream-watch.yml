@@ -42,7 +42,7 @@ jobs:
         shell: bash
       - name: Files OBS downloads for the packages
         if: success() || failure()
-        run: python3 tools/check_upstream.py 2>&1 | tee -a "$RUNNER_TEMP/upstream.log"
+        run: python3 tools/upstream_files.py 2>&1 | tee -a "$RUNNER_TEMP/upstream.log"
         shell: bash
       - name: Open an issue, or add to the open one
         if: failure()
