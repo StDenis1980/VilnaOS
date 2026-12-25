@@ -36,6 +36,8 @@ Requires:       polkit
 # vilna-home-setup: restorecon, pgrep.
 Requires:       policycoreutils
 Requires:       procps
+# vilna-userdel-home: btrfs subvolume delete.
+Requires:       btrfsprogs
 # With SELinux, systemd may connect a tool unit to sandrod only with this module.
 Requires:       (sandro-selinux if selinux-policy-targeted)
 # Sandro was called Herkos until December 2026: the new package replaces
@@ -189,6 +191,10 @@ install -Dm0644 systemd/vilna-netguard.service %{buildroot}%{_unitdir}/vilna-net
 install -Dm0755 systemd/vilna-home-setup %{buildroot}%{_libexecdir}/sandro/vilna-home-setup
 install -Dm0644 systemd/vilna-home-setup.service %{buildroot}%{_unitdir}/vilna-home-setup.service
 install -Dm0644 systemd/vilna-home-setup.path %{buildroot}%{_unitdir}/vilna-home-setup.path
+# A removed person's files go too (userdel hook, run by shadow).
+install -Dm0755 systemd/vilna-userdel-home %{buildroot}%{_libexecdir}/sandro/vilna-userdel-home
+install -d %{buildroot}%{_sysconfdir}/shadow-maint/userdel-pre.d
+ln -s %{_libexecdir}/sandro/vilna-userdel-home %{buildroot}%{_sysconfdir}/shadow-maint/userdel-pre.d/50-vilna-userdel-home
 install -Dm0644 systemd/50-sandro.rules %{buildroot}%{_datadir}/polkit-1/rules.d/50-sandro.rules
 # Sandro's own polkit actions for what changes the whole computer, who may
 # carry them out, and nothing from polkit for Gloxi (permissions.md 9.2).
@@ -257,6 +263,18 @@ cargo test --manifest-path rs/Cargo.toml --release --offline --locked
 if [ -x %{_sbindir}/restorecon ]; then
   %{_sbindir}/restorecon -F %{_bindir}/sandro-agent 2>/dev/null || :
 fi
+# The userdel hook needs its own label to leave useradd_t; same way.
+if [ -x %{_sbindir}/restorecon ]; then
+  %{_sbindir}/restorecon -F %{_libexecdir}/sandro/vilna-userdel-home 2>/dev/null || :
+fi
+python3 - <<'PY' || :
+import os
+try:
+    os.setxattr("/usr/libexec/sandro/vilna-userdel-home", "security.selinux",
+                b"system_u:object_r:vilna_userdel_exec_t:s0\0")
+except OSError:
+    pass
+PY
 python3 - <<'PY' || :
 import os
 path = "/usr/bin/sandro-agent"
@@ -285,6 +303,10 @@ fi
 %{_libexecdir}/sandro/sandrod
 %{_libexecdir}/sandro/vilna-home-setup
 %{_libexecdir}/sandro/sandro-migrate
+%{_libexecdir}/sandro/vilna-userdel-home
+%dir %{_sysconfdir}/shadow-maint
+%dir %{_sysconfdir}/shadow-maint/userdel-pre.d
+%{_sysconfdir}/shadow-maint/userdel-pre.d/50-vilna-userdel-home
 %{_unitdir}/sandro-migrate.service
 %{_unitdir}/vilna-home-setup.service
 %{_unitdir}/vilna-home-setup.path
