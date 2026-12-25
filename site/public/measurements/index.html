@@ -76,8 +76,8 @@
     <table class="bench">
       <thead><tr><th scope="col">Test</th><th scope="col">What it checks</th><th scope="col">Passed, median (lowest–highest)</th><th scope="col">Runs</th></tr></thead>
       <tbody>
-        <tr><th scope="row">Conversations</th><td>Several messages in a row, where each one builds on the previous; 5 languages</td><td class="num">75 / 80 (75–75)</td><td class="num">20</td></tr>
-        <tr><th scope="row">Actions</th><td>Choosing the right action and filling in its details; 6 languages</td><td class="num">94 / 120 (92–96)</td><td class="num">19</td></tr>
+        <tr><th scope="row">Conversations</th><td>Several messages in a row, where each one builds on the previous; uk, en, es, pl, lt</td><td class="num">75 / 80 (75–75)</td><td class="num">20</td></tr>
+        <tr><th scope="row">Actions</th><td>Choosing the right action and filling in its details; uk, en, es, pl, de, lt</td><td class="num">94 / 120 (92–96)</td><td class="num">19</td></tr>
         <tr><th scope="row">Agreeing with mistakes</th><td>A request contains a false claim; Gloxi should not agree with it</td><td class="num">24 / 30 (23–25)</td><td class="num">20</td></tr>
         <tr><th scope="row">Advice</th><td>Requests for advice in Ukrainian, Spanish and Catalan; automatic check only</td><td class="num">27.5 / 30 (27–29)</td><td class="num">20</td></tr>
       </tbody>
@@ -121,7 +121,7 @@
   </ul>
 
   <h2>Translation</h2>
-  <p>70 checks: 5 short texts translated into 14 languages. Key words and numbers are checked automatically; native speakers have not reviewed the checks.</p>
+  <p>70 checks: short texts translated into other languages (5 × 14). Key words and numbers are checked automatically; native speakers have not reviewed the checks.</p>
   <ul>
     <li>The default model, Qwen3 4B: 17 to 22 of 70 (2026-12-06, processor only, with and without a glossary; number of repeats not recorded). Do not rely on it for important texts.</li>
     <li>The extra translation model MADLAD-400 3B, experimental and off by default: 59 of 70 (2026-12-20, number of repeats not recorded).</li>

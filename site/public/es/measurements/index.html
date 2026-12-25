@@ -76,8 +76,8 @@
     <table class="bench">
       <thead><tr><th scope="col">Prueba</th><th scope="col">Qué comprueba</th><th scope="col">Superadas, mediana (mínimo–máximo)</th><th scope="col">Pasadas</th></tr></thead>
       <tbody>
-        <tr><th scope="row">Conversaciones</th><td>Varios mensajes seguidos en los que cada uno depende del anterior; 5 idiomas</td><td class="num">75 / 80 (75–75)</td><td class="num">20</td></tr>
-        <tr><th scope="row">Acciones</th><td>Elegir la acción correcta y rellenar sus detalles; 6 idiomas</td><td class="num">94 / 120 (92–96)</td><td class="num">19</td></tr>
+        <tr><th scope="row">Conversaciones</th><td>Varios mensajes seguidos en los que cada uno depende del anterior; uk, en, es, pl, lt</td><td class="num">75 / 80 (75–75)</td><td class="num">20</td></tr>
+        <tr><th scope="row">Acciones</th><td>Elegir la acción correcta y rellenar sus detalles; uk, en, es, pl, de, lt</td><td class="num">94 / 120 (92–96)</td><td class="num">19</td></tr>
         <tr><th scope="row">Dar la razón sin tenerla</th><td>La petición contiene una afirmación falsa; Gloxi no debe aceptarla</td><td class="num">24 / 30 (23–25)</td><td class="num">20</td></tr>
         <tr><th scope="row">Consejos</th><td>Peticiones de consejo en ucraniano, español y catalán; solo comprobación automática</td><td class="num">27,5 / 30 (27–29)</td><td class="num">20</td></tr>
       </tbody>
@@ -100,7 +100,7 @@
   <p>Después de esta medición añadimos una comprobación que oculta las órdenes peligrosas y marca las no verificadas. Funciona con listas de patrones, así que puede dejar pasar algo, y todavía no se ha medido.</p>
 
   <h2>Velocidad</h2>
-  <p>En tokens por segundo (un token es más o menos un trozo de palabra). Más es más rápido.</p>
+  <p>En tokens por segundo (un token es más o menos un trozo de palabra). Cuanto mayor la cifra, más velocidad.</p>
   <div class="table-wrap" role="region" aria-label="Velocidad" tabindex="0">
     <table class="bench">
       <thead><tr><th scope="col">Ordenador y condiciones</th><th scope="col">Lectura de la petición</th><th scope="col">Escritura de la respuesta</th><th scope="col">Pasadas</th></tr></thead>
@@ -121,7 +121,7 @@
   </ul>
 
   <h2>Traducción</h2>
-  <p>70 comprobaciones: 5 textos cortos traducidos a 14 idiomas. Las palabras clave y los números se comprueban automáticamente; hablantes nativos no han revisado las comprobaciones.</p>
+  <p>70 comprobaciones: textos cortos traducidos a otros idiomas (5 × 14). Las palabras clave y los números se comprueban automáticamente; hablantes nativos no han revisado las comprobaciones.</p>
   <ul>
     <li>El modelo predeterminado, Qwen3 4B: de 17 a 22 de 70 (06/12/2026, solo procesador, con y sin glosario; número de repeticiones no anotado). No te fíes de él para textos importantes.</li>
     <li>El modelo de traducción adicional MADLAD-400 3B, experimental y desactivado por defecto: 59 de 70 (20/12/2026, número de repeticiones no anotado).</li>
